@@ -689,7 +689,7 @@ export interface GameState {
   /** Dia do jogador em que concluiu uma sessão da Oficina: abre o Calabouço naquele dia (§239). */
   dungeonKeyDay?: string;
   /** Recibos da jornada do foco já creditados no dia (§247). */
-  journeyCredited?: { day: string; ids: string[] };
+  journeyCredited?: { day: string; ids: string[]; older?: { day: string; ids: string[] } };
   /** beta12 §G: balões dourados já tocados HOJE (`balaoDourado:<tipo>:<AAAA-MM-DD>` → true; só o dia corrente; `utils/balaoDourado.ts`). Opcional: save antigo não tem. */
   balaoDourado?: BalaoDispensados;
   /** beta12 §J: check automático por recurso já feito (`<AAAA-MM-DD>|<id da atividade>`; só o dia corrente; `utils/tarefaLink.ts`). Garante 1×/dia e nunca desmarca. Opcional. */

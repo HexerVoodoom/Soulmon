@@ -4847,9 +4847,9 @@ Crédito idempotente das cartas do Mensageiro no save (`mailClaimed`), separaç�
 Regra pura da jornada do foco: baús pela seed, relógio sem pausas, loot por chave, tetos diários e a espinha da trilha. Decisão: REGISTRO §247. **Régua:** `focusJourney.test.ts`, `focusJourney.parity.test.ts`.
 
 ### `src/utils/focusBoard.ts` · `src/utils/focusJourneyApi.ts`
-**Sincronização 09/11/2026:** cliente de `/api/focus-journey` (§247; o servidor é o relógio e o caixa). Tipos `ActiveJourney` (`sid`, `seed`, `mode`, `env`, `keys`, `day`, `startAt`, `pausedMs`, `pausedAt`, `pauses`) e `JourneyResponse` (`active`, `ledger`, `grants`, `dungeonKeyDay`, `now`, `error`); `journeyState(saveId, day)`, `journeyStart(saveId, { mode, env, keys, day })`, `journeyAction(saveId, 'pause' | 'resume' | 'claim' | 'end')`. Chamado por `components/play/FocusBoard.tsx` e `components/play/JourneyScreen.tsx`.
+**Sincronização 09/11/2026:** cliente de `/api/focus-journey` (§247; o servidor é o relógio e o caixa). Tipos `ActiveJourney` (`sid`, `seed`, `mode`, `env`, `keys`, `day`, `startAt`, `pausedMs`, `pausedAt`, `pauses`) e `JourneyResponse` (`active`, `ledger`, `grants`, `previous` = recibos do dia anterior no GET, `dungeonKeyDay`, `now`, `error`); `journeyState(saveId, day)`, `journeyStart(saveId, { mode, env, keys, day })`, `journeyAction(saveId, 'pause' | 'resume' | 'claim' | 'end')`. Chamado por `components/play/FocusBoard.tsx` e `components/play/JourneyScreen.tsx`.
 
-O quadro da Oficina: critério de cada chave (`keyEarned`), chaves da sessão no aparelho e o crédito idempotente dos recibos da jornada no save (`applyJourneyGrants`, campo `journeyCredited`); e o cliente de `/api/focus-journey`. Decisão: REGISTRO §247. **Régua:** `focusBoard.test.ts`.
+O quadro da Oficina: critério de cada chave (`keyEarned`), chaves da sessão no aparelho e o crédito idempotente dos recibos da jornada no save (`applyJourneyGrants`, campo `journeyCredited`; os achados da SESSÃO somam por recibo em `focusSession.collectGrants`); e o cliente de `/api/focus-journey`. Decisão: REGISTRO §247. **Régua:** `focusBoard.test.ts`.
 
 ### `src/utils/treinoTickets.ts` (10/11/2026 — REGISTRO §280)
 

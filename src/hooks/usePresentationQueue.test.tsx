@@ -254,8 +254,10 @@ describe('usePresentationQueue — início de dia (acordar, teto de 3)', () => {
     fecha();
     expect(a.getByTestId('atual').textContent).toBe('dayGoals');
     fecha();
+    expect(a.getByTestId('atual').textContent).toBe('stepsInvite');
+    fecha();
     expect(a.getByTestId('atual').textContent).toBe(PRESENTATION_IDLE);
-    expect(vistos).toEqual(['nightmare', 'dailyReport', 'dayGoals']);
+    expect(vistos).toEqual(['nightmare', 'dailyReport', 'dayGoals', 'stepsInvite']);
     a.unmount();
     // próxima ABERTURA (hook novo, `shown` vazio): o que sobrou aparece
     const b = renderHook(() => usePresentationQueue({ ready: { levelUp: true, evolveTask: true, stepsInvite: true } }));

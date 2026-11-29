@@ -28,7 +28,9 @@ export function loadBoardKeys(): JourneyKeyId[] {
 }
 export const saveBoardKeys = (keys: readonly JourneyKeyId[]): void => { writeJson(STORAGE_KEYS.FOCO_JOURNEY_KEYS, [...keys], { silent: true }); };
 
-export interface JourneyCredited { day: string; ids: string[] }
+export interface JourneyCreditedDay { day: string; ids: string[] }
+/** O dia mais novo já creditado e o anterior a ele: um recibo de ontem que chega depois do de hoje ainda é reconhecido. */
+export interface JourneyCredited extends JourneyCreditedDay { older?: JourneyCreditedDay }
 export interface JourneyCreditState {
   essences?: Record<string, number>;
   foodInventory: Record<string, number>;
@@ -37,20 +39,39 @@ export interface JourneyCreditState {
   dungeonKeyDay?: string;
 }
 
-/** Lixo → `undefined`. */
-export function sanitizeJourneyCredited(raw: unknown): JourneyCredited | undefined {
+function diaCreditado(raw: unknown): JourneyCreditedDay | undefined {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return undefined;
   const r = raw as Record<string, unknown>;
   if (typeof r.day !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(r.day) || !Array.isArray(r.ids)) return undefined;
   return { day: r.day, ids: [...new Set(r.ids.filter((x): x is string => typeof x === 'string' && x.length > 0 && x.length <= 60))].slice(-80) };
 }
 
+/** Lixo → `undefined`. */
+export function sanitizeJourneyCredited(raw: unknown): JourneyCredited | undefined {
+  const base = diaCreditado(raw);
+  if (!base) return undefined;
+  const older = diaCreditado((raw as { older?: unknown }).older);
+  return older && older.day < base.day ? { ...base, older } : base;
+}
+
+/**
+ * Onde os recibos de `day` entram no registro: os já creditados e como guardar a lista nova. `null` = não dá para saber se já
+ * foram pagos (dia anterior sem registro dele, ou velho demais) e creditar de novo duplicaria.
+ */
+function registroDoDia(c: JourneyCredited | undefined, day: string): { cur: string[]; gravar: (ids: string[]) => JourneyCredited } | null {
+  if (!c) return { cur: [], gravar: ids => ({ day, ids }) };
+  if (c.day === day) return { cur: c.ids, gravar: ids => ({ ...c, ids }) };
+  if (day > c.day) return { cur: [], gravar: ids => ({ day, ids, older: { day: c.day, ids: c.ids } }) };
+  if (!c.older || day < c.older.day) return null;
+  return { cur: c.older.day === day ? c.older.ids : [], gravar: ids => ({ ...c, older: { day, ids } }) };
+}
+
 /** Credita os recibos do dia que ainda não estão no save. Nada novo → a MESMA referência. */
 export function applyJourneyGrants<T extends JourneyCreditState>(prev: T, day: string, grants: JourneyGrants, dungeonKeyDay?: string): T {
-  const cur = prev.journeyCredited?.day === day ? prev.journeyCredited.ids : [];
-  const novos = Object.keys(grants).filter(id => !cur.includes(id));
+  const registro = registroDoDia(prev.journeyCredited, day);
+  const novos = registro ? Object.keys(grants).filter(id => !registro.cur.includes(id)) : [];
   const comChave = dungeonKeyDay && prev.dungeonKeyDay !== dungeonKeyDay ? { dungeonKeyDay } : {};
-  if (!novos.length) return Object.keys(comChave).length ? { ...prev, ...comChave } : prev;
+  if (!registro || !novos.length) return Object.keys(comChave).length ? { ...prev, ...comChave } : prev;
   const materials = { ...(prev.buildingQuests?.materials ?? {}) };
   const foodInventory = { ...prev.foodInventory };
   const essencias: Array<{ id: string; qty: number }> = [];
@@ -65,6 +86,6 @@ export function applyJourneyGrants<T extends JourneyCreditState>(prev: T, day: s
   return {
     ...base, ...comChave, foodInventory,
     buildingQuests: { ...(prev.buildingQuests ?? { day, visited: [], claimed: [], materials: {} }), materials },
-    journeyCredited: { day, ids: [...cur, ...novos].slice(-80) },
+    journeyCredited: registro.gravar([...registro.cur, ...novos].slice(-80)),
   } as T;
 }

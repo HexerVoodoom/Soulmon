@@ -6892,6 +6892,20 @@ export default function App() {
     setGameState(prev => ({ ...prev, stepsConsent: 'declined' }));
   }, [setGameState]);
 
+  /** "Agora não" no CONVITE: grava a recusa e leva ao cartão dos passos nas Configurações (menu), onde dá para mudar de ideia. */
+  const irAoCartaoDePassos = useRef(false);
+  const handleStepsInviteDecline = useCallback(() => {
+    handleStepsDecline();
+    irAoCartaoDePassos.current = true;
+    goTo('page:settings');
+  }, [handleStepsDecline, goTo]);
+  const mostrarCartaoDePassos = useCallback((el: HTMLDivElement | null) => {
+    if (!el || !irAoCartaoDePassos.current) return;
+    irAoCartaoDePassos.current = false;
+    // a página de Configurações é `lazy`: espera ela ocupar o lugar acima do cartão antes de rolar
+    window.setTimeout(() => el.scrollIntoView?.({ block: 'center' }), 400);
+  }, []);
+
   /** O convite curto (§283): grava a meta escolhida e SÓ DEPOIS pede a permissão (consentimento antes do diálogo do sistema). */
   const handleStepsInviteAccept = useCallback((goal: number) => {
     setGameState(prev => ({ ...prev, stepGoal: sanitizeStepGoal(goal) }));
@@ -9749,7 +9763,7 @@ export default function App() {
               (é a porta para mudar de ideia sozinho): o convite não volta, o cartão
               só espera ser aberto. */}
           {pane === 'settings' && shouldShowStepsSettingsEntry(stepsAvailable) && (
-            <div style={{ marginTop: 16 }}>
+            <div ref={mostrarCartaoDePassos} data-steps-settings="" style={{ marginTop: 16 }}>
               <StepsCard
                 steps={stepsToday}
                 available
@@ -10564,7 +10578,7 @@ export default function App() {
             language={language}
             initialGoal={sanitizeStepGoal(gameState.stepGoal)}
             onAccept={handleStepsInviteAccept}
-            onDecline={handleStepsDecline}
+            onDecline={handleStepsInviteDecline}
           />
         </PresentationSlot>
       )}

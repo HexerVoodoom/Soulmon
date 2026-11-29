@@ -46,6 +46,7 @@ describe('a ORDEM da fila é explícita e única', () => {
     expect(r('dayGoals')).toBeLessThan(r('checkIn'));
     for (const cel of CELEBRATION_IDS) expect(r('checkIn')).toBeLessThan(r(cel));
     for (const conv of INVITE_IDS) for (const cel of CELEBRATION_IDS) expect(r(cel)).toBeLessThan(r(conv));
+    for (const cel of CELEBRATION_IDS) expect(r(cel)).toBeLessThan(r('stepsInvite'));
     expect(r('stepsInvite')).toBeLessThan(r('unlockToast'));
   });
 });
@@ -126,13 +127,13 @@ describe('D-64 — o INÍCIO DE DIA (REGISTRO §111): ordem e TETO de 3 modais',
 
   it('manhã com tudo pronto: NO MÁXIMO 3 modais, na ordem pesadelo -> resumo -> "Hoje"; o resto fica para a próxima abertura', () => {
     const vistos = sessao(TUDO);
-    expect(vistos).toEqual(['nightmare', 'dailyReport', 'dayGoals']);
-    expect(vistos.length).toBeLessThanOrEqual(START_OF_DAY_MODAL_CAP);
+    expect(vistos).toEqual(['nightmare', 'dailyReport', 'dayGoals', 'stepsInvite']);
+    expect(countedModals(new Set(vistos))).toBeLessThanOrEqual(START_OF_DAY_MODAL_CAP);
     expect(countedModals(new Set(vistos))).toBe(3);
     // o que ficou de fora: o sonho (no lugar do pesadelo), celebrações (teto) e convites/config (fora do início de dia) — nada some, só espera
     const sobra: PresentationReady = { ...TUDO, nightmare: false, dailyReport: false, dayGoals: false, checkIn: false };
     expect(presentationDeferred(sobra, undefined, { shown: new Set(vistos) }).sort())
-      .toEqual(['catalogLevelInvite', 'dream', 'evolveTask', 'groveMilestone', 'levelUp', 'stepsInvite'].sort());
+      .toEqual(['catalogLevelInvite', 'dream', 'evolveTask', 'groveMilestone', 'levelUp'].sort());
   });
 
   it('pesadelo OU sonho, nunca os dois: com pesadelo o sonho não entra; sem pesadelo, o sonho entra no lugar', () => {
@@ -160,14 +161,19 @@ describe('D-64 — o INÍCIO DE DIA (REGISTRO §111): ordem e TETO de 3 modais',
   });
 
   it('abertura SEM início de dia (já visto de manhã): as celebrações entram (teto de 3) e os convites esperam por elas', () => {
-    expect(sessao(all(['levelUp', 'evolveTask', 'groveMilestone', 'catalogLevelInvite', 'stepsInvite']))).toEqual(['levelUp', 'evolveTask', 'groveMilestone']);
+    expect(sessao(all(['levelUp', 'evolveTask', 'groveMilestone', 'catalogLevelInvite', 'stepsInvite']))).toEqual(['levelUp', 'evolveTask', 'groveMilestone', 'stepsInvite']);
   });
 
   it('convites e configuração SAEM do início de dia: só aparecem numa abertura em que nada do início de dia/celebração foi mostrado nem está pronto', () => {
     expect(sessao(all(['catalogLevelInvite', 'stepsInvite']))).toEqual(['catalogLevelInvite', 'stepsInvite']);
-    expect(sessao(all(['catalogLevelInvite', 'stepsInvite', 'dailyReport']))).toEqual(['dailyReport']);
+    expect(sessao(all(['catalogLevelInvite', 'dailyReport']))).toEqual(['dailyReport']);
     // mesmo depois que o resumo foi mostrado e fechado, nesta abertura os convites seguem de fora
-    expect(sessao(all(['catalogLevelInvite', 'stepsInvite']), { shown: new Set<PresentationId>(['dailyReport']) })).toEqual([]);
+    expect(sessao(all(['catalogLevelInvite']), { shown: new Set<PresentationId>(['dailyReport']) })).toEqual([]);
+  });
+
+  it('o convite dos passos aparece na primeira entrada mesmo com início de dia, DEPOIS dele (spec 29/11/2026)', () => {
+    expect(sessao(all(['stepsInvite', 'dailyReport']))).toEqual(['dailyReport', 'stepsInvite']);
+    expect(sessao(all(['stepsInvite']), { holdDayStart: true })).toEqual([]);
   });
 
   it('o convite que já está na tela NÃO é expulso quando algo do início de dia fica pronto depois (regra 3 vale)', () => {
