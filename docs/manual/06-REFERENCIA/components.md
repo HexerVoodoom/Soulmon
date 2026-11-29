@@ -2602,6 +2602,10 @@ O ícone de carta da Home, linha 1 da pilha do canto direito (entre o Mapa e as 
 Portão do Calabouço sem a chave do dia: Bastion (NPC 412) no modal padrão `NpcSequence` manda à Oficina do Foco. Decisão: REGISTRO §239. **Régua:** `RogueKeyGate.render.test.tsx`.
 **Delta 13/11/2026 (REGISTRO §319):** prop `onGoToWorkshop?` — com ela, a fala ("Você precisa de uma chave…") ganha o `CtaButton` "Ir para a Oficina do Foco" / "Go to the Focus Workshop" (`data-rogue-gate-workshop`); o `AreaView` fecha o portão e pede `requestGoToBuilding('forja.oficina')`.
 
+### `src/components/play/FocusSummary.tsx`
+
+O resumo ao encerrar a sessão de foco (spec 15.2, 29/11/2026): tarefa, focos, itens, essências e a chave do Calabouço; só exibe o que os recibos já pagaram. Tocar na tarefa durante a jornada pergunta "Você concluiu essa tarefa?" e depois "Deseja encerrar a sessão?" (15.3, `JourneyScreen` + `EndSessionModal`). **Régua:** `FocusBoard.render.test.tsx`, `FocusTaskDock.render.test.tsx`.
+
 ### `src/components/play/FocusBoard.tsx` · `src/components/play/JourneyScreen.tsx` · `src/components/play/FocusTaskDock.tsx` · `src/components/play/journeyArt.ts`
 **Sync 16/11/2026 (`b0c1e59c..6b7773143`) — `JourneyScreen.tsx`:** export `JOURNEY_LEAVE_MS` (900 ms: o mapa se dissolve na cor da sala de descanso); props `collected`, `focusTaskId`, `tasks`, `onToggleTask`, `onToggleStep` (`FocusTaskDock`); tela sempre acordada só com o timer rodando; achados saem do baú do mapa para o baú do canto.
 **Sync 16/11/2026 (`b0c1e59c..6b7773143`) — `journeyArt.ts`:** exports novos `OASIS_ART` (arte da sala de descanso por ambiente, por glob `oasis-*`), `OasisTone`, `OASIS_TONE`; `ARRIVAL_ART` saiu (§315).

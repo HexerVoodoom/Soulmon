@@ -5,6 +5,8 @@
  * `ocultasDaForma` interrogações (3, a menos que todos os elementos já tenham sido feitos). Sem nenhuma alternativa ainda, a
  * tela ensina o caminho: degenerar e evoluir de novo com uma poção elemental. A regra mora em `utils/formasAlternativas.ts`.
  */
+import { useState } from 'react';
+import { ElementModal } from '../ElementModal';
 import { RitualDialog } from '../ritual/RitualKit';
 import { sm2Button, sm2Hint, sm2Text } from '../form/FormKit';
 import { SoulNode } from './SoulNode';
@@ -41,11 +43,12 @@ interface Props {
 export function FormasAlternativasSheet({ isPt, formId, nomeDaForma, nomeDoEstagio, itens, formasAlt, equipada, onEquip, modo = 'equipar', ehAtual = true, onClose }: Props) {
   const ocultas = ocultasDaForma(formasAlt, formId, new Set([...ALL_ELEMENT_IDS, ...CURATED_ELEMENT_IDS]).size);
   const equipadaEf = equipada ?? itens[0]?.elemento;
+  const [elemento, setElemento] = useState<string | null>(null);
   const nomeEl = (el: string) => (el === ALT_ORIGINAL || el === '__atual' ? (isPt ? 'Original' : 'Original') : (isPt ? elementoNomeDe(el).pt : elementoNomeDe(el).en));
   const fraseModo = modo === 'degenerar' ? (isPt ? 'Degenerar para…' : 'Degenerate to…') : (isPt ? 'Formas alternativas' : 'Alternate forms');
   const titulo = nomeDoEstagio || fraseModo;
-  return (
-    <RitualDialog label={titulo} title={titulo} onClose={onClose} zIndex={130} maxWidth={360} closeLabel={isPt ? 'Fechar' : 'Close'} closeOnBackdrop>
+  return (<>
+    <RitualDialog label={titulo} title={titulo} onClose={elemento ? () => {} : onClose} zIndex={130} maxWidth={360} closeLabel={isPt ? 'Fechar' : 'Close'} closeOnBackdrop>
       <div data-testid="sm-formas-alt" style={{ display: 'flex', flexDirection: 'column', gap: 12, maxHeight: '70vh', overflowY: 'auto' }}>
         <div>
           {/* O estágio mora na PLACA (title); aqui só o subtítulo, sem repetir o título. */}
@@ -69,7 +72,8 @@ export function FormasAlternativasSheet({ isPt, formId, nomeDaForma, nomeDoEstag
                   {it.elemento === ALT_ORIGINAL || it.elemento === '__atual' ? nomeDaForma : `${nomeDaForma} ${nomeEl(it.elemento)}`}
                 </p>
                 <p style={{ ...sm2Hint, margin: 0, display: 'flex', alignItems: 'center', gap: 4 }} data-testid="sm-forma-alt-elemento">
-                  {it.elemento !== ALT_ORIGINAL && it.elemento !== '__atual' && <ElementIcon id={it.elemento} size={16} />}
+                  {it.elemento !== ALT_ORIGINAL && it.elemento !== '__atual' && <button type="button" data-forma-alt-element-open={it.elemento} aria-haspopup="dialog" aria-label={`${isPt ? 'Ver o elemento' : 'See element'}: ${nomeEl(it.elemento)}`} onClick={() => setElemento(it.elemento)}
+                    style={{ width: 44, height: 44, flex: 'none', padding: 0, background: 'none', border: 0, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><ElementIcon id={it.elemento} size={24} /></button>}
                   <span>{nomeEl(it.elemento)}</span>
                 </p>
                 {!it.sprite && <p style={{ ...sm2Hint, margin: 0 }}>{isPt ? 'sendo desenhada…' : 'being drawn…'}</p>}
@@ -90,5 +94,7 @@ export function FormasAlternativasSheet({ isPt, formId, nomeDaForma, nomeDoEstag
         ))}
       </div>
     </RitualDialog>
-  );
+    {/* Por cima do diálogo (z 130): a ficha do elemento, a mesma do Drive (spec 24.6). Destrancados aqui = os das formas vividas. */}
+    {elemento && <div style={{ position: 'relative', zIndex: 140 }}><ElementModal id={elemento} unlocked={new Set(itens.map(i => i.elemento))} isPt={isPt} onClose={() => setElemento(null)} /></div>}
+  </>);
 }

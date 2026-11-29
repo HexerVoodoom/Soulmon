@@ -6973,3 +6973,16 @@ Estado da `origin/main` ao reconciliar: o último § é o **§511** (Cristal Fun
 - Alternativa que perdeu: renumerar os andares (mexeria em recorde e ranking).
 - Falsifica: reclamação de recompensa perdida nas camadas 50k, ou ranking recusando recorde legítimo.
 - Correção junto: o servidor ancorava o ranking em R (não R+1) para recorde ímpar, herdado do §477; `riftStartLayer` do servidor agora é igual a `startLayerFor`. Âncora já gravada no mês corrente não é reescrita.
+
+## §542 — Torneio lento: causa e medição (29/11/2026; spec §11)
+
+- **Causa:** `action=opponents` lia até 300 perfis do KV em série (um round-trip por perfil) e `action=rank&id=` também lia em série. Corrigido em `145fe01d4` (22/11): leitura em lotes paralelos; resposta idêntica; `publicProfile` só para os 3 sorteados.
+- **Medição (29/11, KV falso, 3 ms por operação, mesmas condições, antes = `145fe01d4^`):** N=120: `opponents` 520→111 ms; `rank` frio 854→77, morno 382→33. N=300: `opponents` 1279→113 ms; `rank` frio 1505→120, morno 432→42.
+- **Falha de carregamento:** a tela mostra o estado de falha (`loadFailed`/`rankFailed`); nada é preenchido com dado falso.
+- **Não medido:** latência real em produção. `opponents` ainda faz cerca de 2 operações por perfil (612 com N=300).
+- **Gatilho de revisão:** lentidão relatada com a base acima de 300 perfis.
+## §P5-ENCERRAR (provisório, a numerar pela dona dos docs) — Concluir a tarefa na jornada e resumo (29/11/2026, spec 15.2 e 15.3)
+
+- Tocar na tarefa da jornada pergunta "Você concluiu essa tarefa?"; sim registra na hora e pergunta "Deseja encerrar a sessão?"; não, a sessão segue.
+- Tarefa com etapas por fazer não abre pergunta (o app já recusa a conclusão).
+- Encerrar (pela jornada ou pela sala de descanso) abre o resumo com itens, essências, focos e a chave do Calabouço.
