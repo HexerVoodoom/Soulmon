@@ -559,3 +559,9 @@ Notas: a cota do ChatGPT foi atingida em 23/11 (retoma ao liberar); arquivo novo
 
 ## P6 — discos voltar/fechar sem os cristais laterais (24/11/2026, dono)
 `ui/sm2/sm2-{voltar,voltar-press,fechar,fechar-press,fechar-disabled}.webp` refeitos por edição de pixel (cristais laterais removidos, aro de cobre liso; mesmos nomes e tamanhos 244/245×239, alfa real, seta/✕ intactos). Originais: `E:\Soulmon-assets\p6-sm2-sem-gema\disco\`.
+
+## Botão EVOLVE v2 (29/11/2026, P6)
+
+- `src/assets/icons/evoluir-btn.png`: arte nova sem cristais nas pontas, 468×137, alfa real, sem texto (substitui a de 04/10).
+- `src/assets/icons/evoluir-btn-press.png`: estado pressionado, mesma geometria; sem consumidor ainda (P7 liga por CSS).
+- Original e script: `E:\Soulmon-assets\p6-lote4\`.
