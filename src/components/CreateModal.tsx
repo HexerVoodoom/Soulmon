@@ -16,6 +16,7 @@ import {
   CheckRow, Chip, Field, ModalSheet, Segment, sm2Button, sm2Hint, sm2Label,
 } from './form/FormKit';
 import { DaySquares, type WeekDay } from './DaySquares';
+import { TipoIcon } from './TipoIcon';
 import {
   useItemForm, useHabitSchedule, anchorSentence, todayIso, chaveDoItem,
   type Step, type ScheduleKind, type ItemFormInitialData,
@@ -721,7 +722,8 @@ export function CreateModal({ isOpen, initialKind = 'habit', onClose, onSaveTask
       <div className="sm2-nova-corpo" data-edit-corpo={edicao?.onDelete ? 'excluir' : undefined}>
       {edicao?.topo}
       {/* 1. CAPTURA RÁPIDA — o caminho primário. Na edição o mesmo campo é só o nome (o parser não reescreve o que já existe). */}
-      <div>
+      <div className="sm2-nova-nome">
+        <TipoIcon kind={kind} />
         {edicao ? (
           <Field id="sm-edit-name" type="text" autoComplete="off" aria-label={isPt ? 'Nome' : 'Name'} value={name} maxLength={60}
             onChange={(e) => setName(e.target.value)} placeholder={categoryExample(category, isPt)} />

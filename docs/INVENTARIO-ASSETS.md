@@ -578,7 +578,7 @@ Notas: a cota do ChatGPT foi atingida em 23/11 (retoma ao liberar); arquivo novo
 
 ## P6, 29/11/2026: ícones de tipo Hábito e Tarefa
 
-- `soulmon/tipos/icon-tipo-habito.png` e `icon-tipo-tarefa.png` (128×128, alfa): spec §3.4, aprovados pelo dono; falta ligar na tela.
+- `soulmon/tipos/icon-tipo-habito.png` e `icon-tipo-tarefa.png` (128×128, alfa): spec §3.4, aprovados pelo dono; ligados nos modais de criar/editar e nas linhas do `View all` (`TipoIcon`).
 
 ## P6, 29/11/2026: cards do Bosque e slots do Evolution Center
 

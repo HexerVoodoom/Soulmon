@@ -7997,6 +7997,10 @@ html:not([data-ui="minimal"]) .sm2-moldura-card__base { bottom: 0; height: calc(
 .sm2-coach__nome { display: block; margin-bottom: 2px; font-size: var(--sm2-text-xs); color: var(--sm2-primary-ink); }
 .sm2-coach__botoes { grid-column: 1 / -1; display: flex; justify-content: space-between; gap: var(--sm2-space-2); }
 .sm2-coach__botoes > [data-coach-continuar] { margin-left: auto; }
+/* Ícone de tipo (spec §3.4) à esquerda do nome nos modais de criar/editar. */
+.sm2-nova-nome { display: flex; align-items: center; gap: var(--sm2-space-2); }
+.sm2-nova-nome > :not(img) { flex: 1; min-width: 0; }
+
 /* MODAL DE RESULTADO DE FORJA (23/11/2026): arte + nome + efeito no popup central; largura vem do `ModalSheet` (<= 328px), nada fixo aqui. */
 .sm2-forja-resultado { display: grid; justify-items: center; gap: var(--sm2-space-2); text-align: center; padding: var(--sm2-space-2) 0; }
 .sm2-forja-resultado-arte { display: inline-flex; align-items: center; justify-content: center; min-width: 56px; min-height: 56px; }
