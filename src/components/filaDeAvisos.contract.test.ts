@@ -186,8 +186,8 @@ describe('o marco do Bosque tem POSIÇÃO na fila (L3 A2)', () => {
   // 14/10/2026: a cadeia ternária `interstitial` virou a fila central (`PRESENTATION_ORDER`); a posição agora é lida dela.
   const ordem = PRESENTATION_ORDER as readonly string[];
 
-  it('a ordem declarada é (19/10/2026, D-64): TOUR → triagem → PESADELO → sonho → resumo do dia → PRÉDIO NOVO → metas → "HOJE" (reafirmar + check-in) → LEVEL UP → modal de evolução → MARCO → convite de nível → sono → ocioso', () => {
-    expect(ordem).toEqual(['welcomeTour', 'triage', 'dungeonReturn', 'feiraEvento', 'evoStats', 'elementoNovo', 'nightmare', 'dream', 'dailyReport', 'evoRecap', 'buildingIntro', 'mapTutorial', 'catalogOnboarding', 'dayGoals', 'checkIn', 'fundador', 'levelUp', 'evolveTask', 'groveMilestone', 'messenger', 'catalogLevelInvite', 'restSetup', 'stepsInvite', 'unlockToast', 'noticeToast', 'welcome']);
+  it('a ordem declarada é (19/10/2026, D-64): TOUR → triagem → PESADELO → sonho → resumo do dia → PRÉDIO NOVO → metas → "HOJE" (reafirmar + check-in) → LEVEL UP → modal de evolução → MARCO → convite de nível → passos → ocioso (o sono virou passo do onboarding, 25/11/2026)', () => {
+    expect(ordem).toEqual(['welcomeTour', 'homeCoach', 'triage', 'dungeonReturn', 'feiraEvento', 'evoStats', 'elementoNovo', 'nightmare', 'dream', 'dailyReport', 'evoRecap', 'areaIntro', 'mapTutorial', 'catalogOnboarding', 'dayGoals', 'checkIn', 'fundador', 'levelUp', 'evolveTask', 'groveMilestone', 'messenger', 'catalogLevelInvite', 'stepsInvite', 'unlockToast', 'noticeToast', 'welcome']);
   });
 
   it('o marco vem DEPOIS do relatório e do check-in (celebração depois do início de dia) e ANTES dos convites (posições, não só presença)', () => {
@@ -236,29 +236,27 @@ describe('o tour do corvo tem POSIÇÃO na fila e monta UMA vez', () => {
 // level-up e do resumo do dia; é marcada como VISTA ao ser MOSTRADA (não ao fechar) — o bug "abri de novo e vieram dois
 // modais do mapa".
 // ---------------------------------------------------------------------------
-describe('a apresentação do prédio novo tem POSIÇÃO na fila e monta UMA vez', () => {
-  it('montada num único ponto, só com a sequência já capturada (`introShown`)', () => {
-    expect((app.match(/interstitial === 'buildingIntro'/g) ?? [])).toHaveLength(1);
-    expect((app.match(/<BuildingIntro /g) ?? [])).toHaveLength(1);
-    expect(app).toContain("{interstitial === 'buildingIntro' && introShown.length > 0 && (");
-    expect(app).toContain('buildingIntro: introShown.length > 0,');
+// A INTRO DO PRÉDIO (29/11/2026): `NpcSequence` em tela cheia na 1ª visita à área. Vem DEPOIS do resumo do dia; é
+// marcada como VISTA ao ser MOSTRADA (não ao fechar).
+// ---------------------------------------------------------------------------
+describe('a intro do prédio tem POSIÇÃO na fila e monta UMA vez', () => {
+  it('montada num único ponto, só com a área já capturada (`areaIntroShown`)', () => {
+    expect((app.match(/interstitial === 'areaIntro'/g) ?? [])).toHaveLength(1);
+    expect((app.match(/<AreaIntro /g) ?? [])).toHaveLength(1);
+    expect(app).toContain("{interstitial === 'areaIntro' && areaIntroShown !== null && (");
+    expect(app).toContain('areaIntro: areaIntroShown !== null || areaIntroPendente !== null,');
   });
-  it('fechar/pular esvazia a sequência', () => {
-    expect(app).toContain('<BuildingIntro ids={introShown} language={language} onFinish={() => setIntroShown([])} />');
+  it('fechar/pular esvazia', () => {
+    expect(app).toContain('<AreaIntro area={areaIntroShown} language={language} onFinish={() => setAreaIntroShown(null)} />');
   });
-  it('14/10/2026: dispara SÓ na primeira entrada no prédio (`visitarPredio`), marcando visto na hora; o level-up NÃO a dispara', () => {
-    expect((app.match(/markBuildingIntroSeen\(/g) ?? [])).toHaveLength(1);
-    expect(app).toMatch(/!vistos\.includes\(id\)\)\s*\{\s*setIntroShown\(\[id\]\);/);
-    expect(app).not.toContain('pendingBuildingIntros');
-    expect(app).not.toContain('buildingIntroReady');
+  it('dispara na 1ª visita à área (nunca no Mapa) e grava o visto ao mostrar', () => {
+    expect(app).toContain('pendingAreaIntro(currentView, gameState.areaIntrosSeen)');
+    expect((app.match(/markAreaIntroSeen\(/g) ?? [])).toHaveLength(1);
   });
   it('desbloqueio de prédio vira BALÃO (`unlockToast`), com os prédios do mesmo level-up juntos, gravado ao mostrar o level-up', () => {
     expect(app).toContain('buildingsUnlockedBetween(levelUpEvent.from, levelUpEvent.to)');
     expect(app).toContain('unlockToast: unlockToastIds.length > 0,');
     expect((app.match(/<UnlockToast /g) ?? [])).toHaveLength(1);
-  });
-  it('save sem o campo não dispara nada (undefined → sem pendente)', () => {
-    expect(app).toContain('vistos !== undefined');
   });
 });
 

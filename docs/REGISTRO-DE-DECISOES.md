@@ -415,7 +415,7 @@ dado existir):
 | **Rota de redenção visível** (o Numemon → Monzaemon) | V-Pet 97 📰: a forma-castigo tem saída, com janela de 48h. *"O bicho ruim não é um beco; é um retrato com saída"* | — | — | ⬜ **Não implementado.** O `carePattern` já é seletor sem "melhor"; falta a narrativa |
 | **Atividades acopladas a alguma necessidade mesmo depois de comprar tudo** | "Motivational sand traps" (Far Cry 3) 🎥: atividade desconectada vira **ruído**, não oportunidade | — | — | ⏸️ **Eixo D30–D90, o mais fraco do produto** |
 | **Camada 3 CONGELADA até 10 usuários × 14 dias de dado** (21/09/2026) | 🧭 dono, QA GERAL #13. Camada 3 = o que está ACIMA do núcleo tarefas→cuidado→evolução: Steam, coop, som novo, arte extra, narrativa. `PLANO-PRODUTO` Parte 5 mandou "só isso" há 5 semanas e a Camada 3 ganhou som, arte, torneio por season e coop enquanto a Camada 1 continua sem gerar moeda (`08-produto-maestro.md` §"Já coberto, NÃO corrigido") — drift sem registro | Continuar a Camada 3 e registrar o contrário (o que não pode é drift sem decisão) | `docs/reviews/2026-09-21-qa-geral/08-produto-maestro.md` item 8; `PERGUNTAS-DO-DONO.md` #11/#13 | ✅ decidido. **Gatilho de revisão:** 10 usuários conhecidos (PWA) com 14 dias de dado cada (`METRICS_ADMIN_KEY` + `scripts/metrics-report.mjs`). **Exceção registrada (22/09/2026, QA Rodada 2 `05` §3.1):** `docs/BOOKLET-UNIVERSO.md` (`959e3bee`, 1 084 linhas de narrativa PT+EN) entrou em 22/09 **sob o congelamento** — é "narrativa", que esta linha lista. Fica como **exceção**: é doc de jogador derivado da bíblia, **sem asset, sem código, sem regra**; não abre precedente para som/arte/coop/Steam. Se o dono não a aceitar, o booklet é datado como pós-E0 e sai do MAPA §6.2 (etiqueta plano) ⚠️ **Exceção registrada (29/09/2026, ordem do dono): a GUILDA (Bosque + Feira, `docs/PLANO-GUILDA.md`) entra em execução sob o congelamento.** Diferente do booklet, esta exceção É de código e regra (evolui o coop, listado acima): o dono ordenou implementar, e as decisões G1..G17 do plano valem como a medição disponível na hora. Não abre precedente para som/arte/Steam; o gatilho de revisão desta linha continua o mesmo |
-| **Teto de bytes re-medido, corte real como tarefa própria** (30/09/2026) | 🧭 dono, modal de 30/09: 're-medir e registrar o novo teto'. JS de entrada 649.474 → 718.798 B e CSS 142.696 → 153.795 B pelo lote da Guilda, administrador, corvinho e mapas (justificativa datada em `src/deploy/orcamentoDeBytes.contract.test.ts`) | Cortar do chunk de entrada agora (risco de regressão na inicialização) ou deixar vermelho | `orcamentoDeBytes.contract.test.ts` (`DIVIDA_ATUAL`) | ✅ decidido. **Gatilho de revisão:** o próximo crescimento acima da folga de 8 KB, ou a correção #2 (auditar o chunk de entrada) ⚠️ **Re-medido em 24/11/2026 (dist em lote):** JS de entrada 1.062.299 → 1.072.142 B (+9,6 KB) e CSS 206.369 → 220.610 B (+13,9 KB), crescimento justificado pelos pedidos do dono do dia (moldura cristal nova + quinas, título inline sem placa em ~22 modais, Fundador, popups do Passeio/NPC, Evolution Center e pílulas); teto e folga inalterados, o corte real segue sendo code-split / partir o `App.tsx`. **Lote 2 (24/11/2026, main @ d876934a4):** JS 1.072.142 → 1.085.676 B (+13,2 KB) e CSS 220.610 → 231.756 B (+10,9 KB), pedidos do dono: data-ui / duas interfaces (fase 1) e modais; mesmo critério. **Lote 3 (24/11/2026, main @ f00d16b57):** CSS 231.756 → 241.020 B (+9,3 KB; JS 1.088.079 B, dentro da folga), escopo data-ui minimal e arte nos botões (#1264/#1266/#1268/#1273); mesmo critério. |
+| **Teto de bytes re-medido, corte real como tarefa própria** (30/09/2026) | 🧭 dono, modal de 30/09: 're-medir e registrar o novo teto'. JS de entrada 649.474 → 718.798 B e CSS 142.696 → 153.795 B pelo lote da Guilda, administrador, corvinho e mapas (justificativa datada em `src/deploy/orcamentoDeBytes.contract.test.ts`) | Cortar do chunk de entrada agora (risco de regressão na inicialização) ou deixar vermelho | `orcamentoDeBytes.contract.test.ts` (`DIVIDA_ATUAL`) | ✅ decidido. **Gatilho de revisão:** o próximo crescimento acima da folga de 8 KB, ou a correção #2 (auditar o chunk de entrada) ⚠️ **Re-medido em 24/11/2026 (dist em lote):** JS de entrada 1.062.299 → 1.072.142 B (+9,6 KB) e CSS 206.369 → 220.610 B (+13,9 KB), crescimento justificado pelos pedidos do dono do dia (moldura cristal nova + quinas, título inline sem placa em ~22 modais, Fundador, popups do Passeio/NPC, Evolution Center e pílulas); teto e folga inalterados, o corte real segue sendo code-split / partir o `App.tsx`. **Lote 2 (24/11/2026, main @ d876934a4):** JS 1.072.142 → 1.085.676 B (+13,2 KB) e CSS 220.610 → 231.756 B (+10,9 KB), pedidos do dono: data-ui / duas interfaces (fase 1) e modais; mesmo critério. **Lote 3 (24/11/2026, main @ f00d16b57):** CSS 231.756 → 241.020 B (+9,3 KB; JS 1.088.079 B, dentro da folga), escopo data-ui minimal e arte nos botões (#1264/#1266/#1268/#1273); mesmo critério. **Lote de 29/11/2026 (main @ ca0d8eb3c):** JS 1.085.676 → 1.094.867 B (+9,0 KB; CSS 245.484 B, dentro da folga), pedidos do dono: intro por prédio, onboarding, tutorial da Ambra, conquistas, porte do sprite e Rift (#1289 #1296-#1306); mesmo critério. **Lote do prazo 30/11 (29/11/2026, main @ 9c723c49d):** JS 1.094.867 → 1.105.265 B (+10,2 KB; CSS 246.453 B, dentro da folga), pedidos do dono: presente pelo correio, comida, Centro de Evolução e Bosque (#1342-#1352); mesmo critério. |
 | **Três prédios em Jogos: Salão de Jogos (Dino + PPT), Ateliê da Mente (Eco, Bolhas do Sonho, Troca de Regra, Picross da Malha, Revisão da Malha) e Refúgio (respiração + bolhas calmas)** (30/09/2026) | 🧭 dono, depois do `docs/BENCHMARK-MINIJOGOS.md`: "Gostei dos 5! mas mantenha o PPT, dino run e a mecânica de pesadelos atuais… um prédio para os jogos livres, outro para os com benefícios cognitivos e outro para momentos críticos como onde respiração". Evidência do benchmark §1: transferência distante ≈ nula (Simons 2016, Melby-Lervåg 2016, Sala & Gobet 2019); FTC × Lumosity 2016; recuperação espaçada = utilidade alta (Dunlosky 2013) | Um lote só com todos os jogos; ou prometer efeito cognitivo na copy | `src/utils/playAreaLots.ts`, `src/components/play/PlaySheets.tsx`, `src/components/mente/`, `src/components/refugio/`, `src/utils/mente/`, `src/utils/refugio/` | ✅ decidido. **Exceção registrada ao congelamento da Camada 3** (como a Guilda): é código e regra, ordenado pelo dono. Regras que valem: os jogos do Ateliê pagam Bits só pelo funil único (`handleEarnGamePoints`, teto `MINIGAME_BITS_PER_DAY`); **o Refúgio não paga, não pontua e não mede nada** e mostra o aviso de ajuda profissional (CVV 188 / 988 / 116 123); nenhuma copy promete efeito cognitivo (teste em `playArea.render.test.tsx`); jogos nascem mudos (R-NOVA). A Corrida do Dino saiu da Exploração para o Salão; a Masmorra e o Pesadelo não mudaram. **Gatilho de revisão:** relato de alguém entendendo o Refúgio como tratamento, ou os jogos do Ateliê virarem fonte dominante de Bits |
 | **Masmorra vira DESCIDA IDLE: lutas automáticas, HP que não enche e volta com o tempo, andares infinitos** (08/10/2026) | 🧭 dono: "As dungeons precisam ser mais 'idle'. Tira o botão pra desafiar o oponente seguinte, e o HP do user não enche entre uma run e outra. A cada 6 batalhas ele desce um andar até acabar o HP." Respostas no modal: (a) o HP **recupera com o tempo**, até com o app fechado, e nunca custa coração nem Bits; (b) descida **infinita** até o HP acabar, os 5 andares/Glitchtama viram **marco**; (c) lutas automáticas ≈3–5 s entre uma e outra, com pausar/sair. Evidência: a calibração do combate v3 já tinha a parede no andar 5–6 (mediu 36% / 0%), então "até acabar o HP" termina sozinho (simulação: média 5,35 andares, máx 6, ≤ ~21 min); o teto diário de Bits (`MINIGAME_BITS_PER_DAY`) segue sendo o freio de farm | Manter o botão "Desafiar" e o HP cheio a cada run (o desenho anterior, run de 5 andares); enchimento por Bits/Créditos (vender HP = pay-to-skip e fura a regra de que dinheiro não compra vantagem); regeneração por TICK (não sobrevive ao app fechado e vira spam de cloud save) | `src/utils/dungeonIdle.ts` (constantes + `hpAgora`), `src/components/DungeonGame.tsx`, `GameState.dungeonHp` | ✅ implementado. Constantes **escolhidas pela squad, o dono ajusta**: 4 h zero→cheio, piso 25%, 4 s entre lutas. Duas escolhas de desenho a rever: (1) a cura de ~25% ao limpar um andar **ficou** (é dentro da descida; a parede calibrada, o ofício `curaAndar` e o talento `healBoost` dependem dela); (2) o marco paga ao **limpar** o andar 5 (equivale ao antigo "concluir"), não ao chegar nele. **Gatilho de revisão:** descidas que terminam em < 1 min de jogo ativo (parede cedo demais), jogadores relatando espera como punição, ou o idle virar fonte dominante de Bits |
 | **Masmorra paga ×0,4 (`DUNGEON_BITS_FACTOR`)** — Bits por inimigo, bônus de andar (4/6/8/10/12) e o custo de começar mais fundo (16/nível) (30/09/2026) | 🧭 dono, modal de 30/09 sobre o `BALANCO-MINIJOGOS.md` §4: uma run completa pagava 327–417 Bits, 2–3× o teto diário de 150, enchia o teto no 2º/3º andar e zerava os outros jogos no dia | manter; tetos separados por prédio | `src/utils/dungeon.ts` › `DUNGEON_BITS_FACTOR`; `DungeonGame` › `clearBonus` | ✅ run completa ~130–170. Régua: `utils/mente/balanco.test.ts`. A Arena (50 Bits por run completa) foi medida e ficou como está. ⚰️ 14/11/2026: fator 0,4 → 0,2 (bônus 2/3/4/5/6), §372 |
@@ -6903,10 +6903,185 @@ Estado da `origin/main` ao reconciliar: o último § é o **§511** (Cristal Fun
 - **Lição para os próximos lotes:** a contagem de `<button` do INVENTARIO-BOTOES inclui botões que JÁ usam `sm2Button` (a função devolve só `style`, então o `<button>` continua cru no JSX). Antes de cada lote, filtrar `<button` sem `sm2Button(` nem `CtaButton` no próprio elemento; a pasta pode estar quase pronta.
 - **Alternativa que perdeu:** migrar também os 3 só-ícone para `sm2Button` (mudaria o visual e o alvo). **Gatilho:** se o dono pedir arte para ícone-só (voltar/fechar), vira lote próprio com uma peça de ícone.
 
-## §P3-EXCHANGER (provisório, a renumerar pela dona dos docs) — Exchanger: Recuperar energia/vida por Créditos, essências ×3 (24/11/2026, dono)
+## §535 — Exchanger: Recuperar energia/vida por Créditos, essências ×3 (24/11/2026, dono)
 
 - **Decisão (REVERTE a D7+D15 de 06/09/2026, "sem cura por Créditos"):** a aba **Outros** do Cambista vende, só por **Créditos** (nada de Bits/Honra), (1) **Recuperar energia** = a poção que devolve **+5 de energia**, e (2) **Recuperar vida** = **+1 coração**. Preço dos dois: **150 Créditos**, aprovado pelo dono em 24/11/2026. Conta: R$ 10,00 ÷ (R$ 9,90 ÷ 150 créditos do pacote padrão `soulmon.credits.150`) = 151,5 → 150 (≈ R$ 9,90). **Contrapeso:** teto **SEMANAL por jogador: energia até 5 poções (+5 cada = até 25 de energia/semana) e vida 1** (dono, 24/11/2026; a versão inicial era 1 de cada) (semana ISO, segunda a domingo, UTC; a mesma chave `semanaDe` das semanais do Coop), contado no servidor.
 - **Onde mora:** servidor `functions/api/_recoveryShop.js` (`POST /api/entitlements?action=buy-recovery {kind, opId}`): preço, teto semanal e idempotência por `opId`, na MESMA escrita do débito (`ent.recov = {w, energy, life}`, `ent.recovOps`), com a trava da conta (`409 busy` em duplo toque). Cliente `src/utils/recoveryShop.ts` (espelho, paridade em `functions/api/recoveryShop.parity.test.js`) e `buyRecovery` em `src/utils/entitlements.ts`. **"Cheio"** (energia/coração no máximo) é checado no CLIENTE (`App.handleBuyRecovery`; o servidor não lê o save por forma opaca); o efeito só entra depois do `ok` do servidor. Mensagem do teto: "Limite semanal atingido: volta na próxima semana." / "Weekly limit reached: back next week."
 - **Contrato atualizado:** `x6Updaters.contract.test.ts` deixou de proibir qualquer cura por Créditos; agora exige que ela more só em `utils/recoveryShop.ts` com `weeklyCap: 1`. `HEART_COST_CREDITS` continua proibido em `monetization.ts`.
 - **Essências em R$ equivalentes (24/11/2026, SUBSTITUI o "×3"):** alvo do dono = 100 essências BASE R$ 50 (R$ 0,50 cada), 50 de 2 elementos R$ 100 (R$ 2,00), 50 TRIPLAS R$ 200 (R$ 4,00). Taxa real do pacote padrão: R$ 9,90 ÷ 150 Créditos = **R$ 0,066/Crédito**. Critério: pacote de 5 = 5 × R$ ÷ 0,066 arredondado ao Crédito inteiro mais próximo (**38 / 151 / 303**); unitário avulso = R$ ÷ 0,066 arredondado ao inteiro mais próximo (**8 / 30 / 61**; nenhum unitário fica abaixo de 1 Crédito, então não há venda só por lote). Antes: 1 / 2 / 3 (pacote 4 / 9 / 13). Lotes: 100 base = 20 × 38 = 760 Cr (alvo 757,6); 50 duplas = 10 × 151 = 1.510 Cr (1.515,2); 50 triplas = 10 × 303 = 3.030 Cr (3.030,3). Ponto único: `essenceUnitPrice`/`essencePackPrice` (cliente `src/utils/essenceShop.ts`, servidor `functions/api/_essenceShop.js`, paridade travada); o servidor valida o preço em `buy-essence`. Único ponto de compra de essência por moeda: Cambista › Essências.
 - **Alternativa que perdeu:** teto diário (o dono quis semanal, como contrapeso à cura paga); preço da energia por Bits/Honra (o Exchanger só vende por Créditos). **Gatilho de revisão:** se a compra semanal de vida virar muleta contra a barra de cuidado, voltar a banir a cura (e o contrato) ou subir o preço.
+
+## §536 — Pedidos do dono de 25/11 (retomada em 29/11)
+
+- **Higgsfield:** `moderation: "low"` em toda geração de imagem do servidor (`hfRequestBody`, `functions/api/generate-sprite.js`; era `auto`). Alternativa que perdeu: `auto`. Gatilho de revisão: imagem imprópria em produção ou exigência da loja.
+- **Onboarding e login:** saem as linhas de debug e os textos explicativos; seta de voltar minimalista; chips centralizados; data MM/DD/AAAA em inglês; janela de sono vai para o onboarding; ovo com "TAP TO HATCH"; bebê com 1 coração; mini-tutorial da Home (P2).
+- **NPC na 1ª visita a cada prédio** (mapa central sem abordagem), com os textos do pedido (P3).
+- **Evolução, tamanhos e perfil:** tamanhos por estágio com huge/mini só em escala; sprite novo só aparece na tela de evolução pronta; aviso de até 5 minutos; missão da feira vira conquista com tooltip "?" (P5).
+- **Arte:** botão EVOLVE com asset em fonte pixelada; popups "First task done!" e de ritual no modelo de linha turquesa sem placa; inventário de itens sem uso (P6/P7). Toggle da UI minimalista em Configurações › Aparência (P7).
+- **Lançamento:** teste fechado da Play terminou em 26/11; pre-season em dezembro, lançamento em janeiro; versão Steam para o dia 01.
+- Estes itens são **pedidos registrados**; o estado de cada um fica em `docs/STATUS.md`. Fonte: lista de pedidos de 25/11 repassada pela orquestração.
+## §537 — Tamanho do Soulmon por estágio e porte (25/11/2026, dono)
+
+- **Decisão:** bebê bem pequeno (0,24); rookie no máximo o quadrado do print 17 (0,33 padrão, teto 0,41); o tamanho que se via no rookie (sprite a 100%) passa a ser o de ultimate/mega (0,86/0,90); champion 0,62. Porte enorme/minúsculo atravessa as evoluções, só escala o desenho, é avisado no nascimento.
+- **Causa achada:** `petScaleStyle` devolvia número e o React 18 escrevia "0.3px": a escala nunca aplicou em tela nenhuma. Agora é string.
+- **Porte (dono, 29/11/2026):** 5% enorme e 5% minúsculo (antes 2% e 10%); pequeno segue 20%. O porte sai do hash da semente: save antigo ganha o seu uma vez, com essas chances, e não muda mais.
+- **Brilho "feliz" (dono, 29/11/2026):** o filtro 1,1 fica; só o humor cansado deixou de escurecer.
+- **Alternativa que perdeu:** rookie grande a 0,84 (`bigRookie`), incompatível com o teto do rookie.
+- **O que falsificaria:** o dono achar rookie ou bebê pequeno demais no aparelho.
+## §538 — Centro de Evolução na forma BB e Perfil sem 2 textos (25/11/2026, dono)
+
+- **BB no Centro de Evolução:** o bebê aparece pequeno ao lado do nó do rookie; o rookie passa a ser a próxima forma (oculta, "???", prevista). A barra e o contador de fragmentos somem no BB (ele não tem gauge): entra a frase do Vínculo (nível 2) e, com o Vínculo pronto, o botão Evoluir.
+- **Perfil:** saem os subtítulos do ataque básico e do especial (`PERFIL_IMPACTO.basico`/`especial` removidos). Os de atributo, equipamento, personalidade e ritmo ficam.
+- **Confirmado pelo dono (29/11/2026):** rookie oculto no bebê e título "Your Soulmon".
+## §539 — A diária da Feira virou conquista (29/11/2026, dono)
+
+- **Decisão:** a missão diária "Compre 1 oferta da Feira" (`n-fanfare`) sai das diárias e vira a conquista `mission-fair-buy`, com fundo próprio (`bg-mission-feira`).
+- **Economia (escolhas da execução):** o prêmio é o da diária (1 fita), pago uma vez no resgate; o cenário custa 1500 Bits como os demais de conquista; sem Pontos de Conquista nem Bits novos (o sistema de emblemas `ACHIEVEMENT_IDS` não mudou). Quem já recebeu a fita pela diária (registro no save) nasce resgatado.
+- **Confirmado pelo dono (29/11/2026):** 1 fita e o cenário por 1500 Bits.
+- **Alternativa que perdeu:** 16º emblema em `ACHIEVEMENT_IDS` (exigiria inventar Pontos, Bits e emblema, e não tem fundo).
+- **Limite:** compras antigas sem rastro no save não contam.
+
+## §540 — "?" no canto de cada conquista (29/11/2026, dono)
+
+- Cada card de conquista tem um "?" em círculo no canto; o toque abre a dica "como conseguir" (a descrição PT/EN), fecha com Esc, novo toque ou toque fora; alvo de 44px.
+- A lista de emblemas da Ficha do pet não ganha o "?" (dono: só se fosse o mesmo componente; é outro, e o toque no emblema já mostra como ganhar).
+- Substitui o "i" ao lado do nome (que, dentro da moldura do prédio, era recolhido no "i" único do canto). Exceção, só aqui, à regra da rodada 7 ("?" é das quests): glifo em cor de texto, não amarelo.
+
+## §543 — 7 intros de prédio no lugar das 26 por lote (29/11/2026, dono)
+
+- O NPC apresenta cada PRÉDIO na 1ª visita (Mercado, Games, Arena, Exploração, Forja, Cidadela, Laboratório); o Mapa central não tem intro. Textos PT do dono, EN no mesmo tom. Arena e Forja têm dois NPCs em sequência. Dá para pular.
+- As intros por lote e a copy delas saíram. Campo novo `areaIntrosSeen`; sem migração: todos veem cada intro uma vez.
+- Reverte o desligamento de 17/11/2026 (a intro por lote não abria sozinha). Alternativa que perdeu: somar a intro por área às atuais.
+- Falsifica: relato de que a intro interrompe quem já joga (aí passaria a semear o visto para saves antigos).
+
+## §544 — Achados do foco: um recibo soma uma vez (29/11/2026, spec 15.4)
+
+- **Defeitos:** reabrir o quadro somava de novo todos os recibos do dia nos achados da sessão; o recibo pago no razão de ontem não voltava no GET (a consulta usava só o dia de hoje).
+- **Decisão:** a sessão guarda as jornadas e os recibos já somados; o GET devolve também `previous` (dia anterior); `journeyCredited` guarda o dia novo e o anterior (`older`).
+- **Limite:** save no formato antigo cujo dia mais novo já é hoje não credita ontem (não dá para saber se foi pago; creditar de novo duplicaria).
+
+## §541 — Pesadelo: o pet só causa dano extra no especial, nunca contínuo (29/11/2026, dono; spec §26)
+
+- **Decisão:** no Pesadelo, todo ataque do companheiro invocado (pet `dot`, `direct` ou misto) vira UM golpe extra logo após o especial, com o mesmo total dos ticks que substitui. Buff e cura continuam; outros modos inalterados. Amplia o §495 (que cobria só o `dot`).
+- **Alternativa que perdeu:** ataque extra a cada ataque básico do jogador (aumentaria o dano total).
+- **Gatilho de revisão:** o Pesadelo ficar fácil ou difícil demais.
+
+## §545 — o portal do Rift é uma etapa sem combate (29/11/2026, dono)
+
+- Decisão: camada 50k = portal, sem luta, entre os andares (99 combate, 100 portal, 101 combate). Numeração, recorde e ranking preservados; sem migração de save.
+- Escolhas da P3 onde o dono não falou: o portal não gasta energia nem paga Bits/Vínculo/sorteio de marco; conta como camada do dia (o servidor limita o ranking pela contagem); marcos de profundidade e faixas do mês seguem pagos.
+- Alternativa que perdeu: renumerar os andares (mexeria em recorde e ranking).
+- Falsifica: reclamação de recompensa perdida nas camadas 50k, ou ranking recusando recorde legítimo.
+- Correção junto: o servidor ancorava o ranking em R (não R+1) para recorde ímpar, herdado do §477; `riftStartLayer` do servidor agora é igual a `startLayerFor`. Âncora já gravada no mês corrente não é reescrita.
+
+## §542 — Torneio lento: causa e medição (29/11/2026; spec §11)
+
+- **Causa:** `action=opponents` lia até 300 perfis do KV em série (um round-trip por perfil) e `action=rank&id=` também lia em série. Corrigido em `145fe01d4` (22/11): leitura em lotes paralelos; resposta idêntica; `publicProfile` só para os 3 sorteados.
+- **Medição (29/11, KV falso, 3 ms por operação, mesmas condições, antes = `145fe01d4^`):** N=120: `opponents` 520→111 ms; `rank` frio 854→77, morno 382→33. N=300: `opponents` 1279→113 ms; `rank` frio 1505→120, morno 432→42.
+- **Falha de carregamento:** a tela mostra o estado de falha (`loadFailed`/`rankFailed`); nada é preenchido com dado falso.
+- **Não medido:** latência real em produção. `opponents` ainda faz cerca de 2 operações por perfil (612 com N=300).
+- **Gatilho de revisão:** lentidão relatada com a base acima de 300 perfis.
+## §546 — Concluir a tarefa na jornada e resumo (29/11/2026, spec 15.2 e 15.3)
+
+- Tocar na tarefa da jornada pergunta "Você concluiu essa tarefa?"; sim registra na hora e pergunta "Deseja encerrar a sessão?"; não, a sessão segue.
+- Tarefa com etapas por fazer não abre pergunta (o app já recusa a conclusão).
+- Encerrar (pela jornada ou pela sala de descanso) abre o resumo com itens, essências, focos e a chave do Calabouço.
+## §547 — Pago com inicial ganha o botão na Home (29/11/2026, dono; spec 13)
+
+- **Decisão:** a regra de que o inicial não evolui continua; a conta paga com inicial vê Evoluir na Home (barra cheia, sem cadeado) e o toque abre o ritual de revelação.
+- **Alternativa que perdeu:** inicial de conta paga evoluir.
+- **Não confirmado:** que esta seja a causa do caso relatado (conta da Maslin); o save não foi visto.
+## §548 — Essência do Foco com 1 a 4 elementos (29/11/2026, dono)
+
+- Chances por tamanho: 60/25/10/5% (dono). Todo drop contém um elemento do cenário (sorteado entre os dele); sem combinação do tamanho, desce um. Quantidades e tetos diários iguais.
+- "Elemento principal com mais chance" foi lido como: o do cenário está sempre na essência. Peso diferente entre os elementos do mesmo cenário não foi criado.
+- `ESSENCE_MAX_KEYS` 271 → 290: com o catálogo inteiro alcançável o teto antigo cortaria essências do save.
+
+## §P-NPC-TRAVA (provisório, a numerar pela dona dos docs) — A fala do NPC não vira inerte quando é irmã direta (29/11/2026, bug do dono)
+
+- **Causa:** `useDialogA11y.hideOthers` poupava `[data-npc-sequence]` só como DESCENDENTE do irmão (`querySelector`). No `App` a fala é irmã direta do `<main>`: um diálogo montado depois a inertizava (pintada por cima, sem toque). O teste de 20/10 (`f33fd5ce9`) embrulhava a fala numa `div` que o app não tem.
+- **Decisão:** o mesmo seletor vale para `matches` e `querySelector`. Régua: `useDialogA11y.introDePredio.render.test.tsx`.
+- **Não confirmado:** o fluxo exato do aparelho não foi reproduzido.
+- **Em aberto:** com a folha montada sob a fala, o 1º voltar fecha a folha escondida e o 2º pula a fala.
+
+## §549 — Essência do foco: 8 por jornada, 24 por dia (29/11/2026, dono)
+
+- Teto diário 8 → 24 e teto novo por jornada de 8, no cliente e no servidor. Itens (28/dia) e chances dos baús não mudaram.
+- Chances (dono, mesmo dia): cada baú da trilha ganha 1 essência certa + 2ª em 60%, para quase toda jornada bater 8; itens e a proporção 60/25/10/5 iguais.
+- Elemento do cenário presente em toda essência, sem peso extra (confirmado). Revelar o Soulmon mantém os Fragmentos (confirmado).
+
+## §P-CARTA-PRESENTE (provisório, a numerar pela dona dos docs) — Carta-presente de 50 Créditos (29/11/2026, dono)
+
+- **Decisão:** quem abrir a caixa de 29/11 00:00 até 30/11 23:59 BRT recebe uma carta do Papus com 50 Créditos, resgatável por 7 dias da entrega. Plano grátis e conta nova incluídos; a demo local (sem conta e sem rede) não recebe.
+- **Dinheiro:** valor só em `_cartasGlobais.js` (`creditos`); crédito pela via das compras (`applyVerifiedPurchase`, pedido `gift:<campanha>:<saveId>`). Sem D1 ou sem `FIREBASE_PROJECT_ID` não entrega nem paga. O pedido `gift:` não vai à conferência de reembolso e sobrevive à exclusão da conta.
+- **Farming:** 1 por e-mail verificado (não há login anônimo; `+tag` conta como outro e-mail). Sem proteção nova: o saldo não se transfere.
+- **Desligar:** `ativa: false` para entrega e resgate.
+
+## §550 — Doar ao clã cumpre a Missão do Clã; conquista vira Doador do clã (29/11/2026, dono)
+
+**Decisão.** A diária `n-aurea` se cumpre doando ao clã OU mandando o Soulmon investigar na Feira (paga uma vez por dia). A conquista `mission-clan-shop-3` passa a pedir 3 doações aceitas pelo servidor, mantendo a chave `clanShopBuys` (progresso e resgates preservados); a compra de Buff deixa de contar. Dono da regra: `src/utils/claDoacao.ts`.
+
+**Alternativa que perdeu:** só Investigar contar, com a conquista presa à extinta Loja do clã. **Gatilho de revisão:** a doação deixar de ser limitada a uma por dia no servidor.
+
+## §P5-ARTE-EVO (provisório, a numerar pela dona dos docs) — Aros de arte no Centro de Evolução e cabeçalhos no Bosque (29/11/2026, dono)
+
+- O nó da árvore e das formas usa o aro do estágio (1 a 5) no lugar do anel em CSS (substitui o de 24/11); a pele sem arte mantém o anel. Estado: brilho (atual), meio apagado (previsto), cinza (trancado).
+- Os três cards do Bosque ganham cabeçalho ilustrado.
+- Falsifica: o dono achar o estado do nó menos legível que no anel, ou o aro apertar o nome no aparelho.
+
+## §P-NOTIF-TOQUE (provisório, a numerar pela dona dos docs) — Notificação abre o app e tem imagem do tipo (29/11/2026, dono)
+
+- **Causa do toque morto:** `AlarmReceiver.kt` publicava a notificação local sem `setContentIntent`; como a local usa a mesma tag do FCM, também substituía o push (que abria o app) por um aviso sem ação.
+- **Decisão:** `PendingIntent.getActivity` imutável para a `MainActivity`. Abre ou foca o app, sem tela específica (não há rota/deeplink). No `sw.js`, só a janela do app conta e foco recusado cai em `openWindow`.
+- **Imagem por tipo:** dono único `functions/api/_pushArt.js` (cópias travadas em `sw.js` e `PushArt.kt`); PNGs montados por `scripts/gen-push-art.mjs` com arte existente. Sem tipo, a chama.
+- **Reverte parte de D-F15** ("FCM sem `image`"): o FCM passa a mandar `image` (faixa 2:1). Rever se a expansão da bandeja incomodar no aparelho.
+- **Não confirmado:** nada foi provado em aparelho.
+
+## §551 — O clã aceita até 6 membros (29/11/2026, dono)
+
+- **Decisão:** `COOP_MAX_MEMBERS` 12 → **6** (fonte única em `functions/api/_coop.js`; espelho `GUILD_MAX_MEMBERS`). Emenda a D-G1.
+- **Clã com 7+ nessa data** (dono): teto **12** para sempre, mesmo caindo abaixo de 7. A marca `teto: 12` é gravada no registro do clã de forma idempotente (`marcarTeto`, em toda leitura e gravação), sem script em produção. Com 6 ou menos: teto 6.
+- **Buff** (dono sem preferência, recomendada aplicada): `round(0,9 × teto × 100 × 7)` = **3780** no teto 6; **7560** no teto 12.
+- **Casa** (idem): no teto 6 a seiva de doação, missão (roda ativa contada em dobro), chefe e Trilha vale **2×**, e o clã cheio cresce no ritmo do cheio de 12. Tesouro não dobra; guerra não muda (esquadrão de até 4 nos dois); teto 12 inalterado; progresso acumulado intacto.
+- **Clãs semente:** como estão (dono); com 12, entram na regra do teto 12.
+- **Alternativa que perdeu:** barrar o clã antigo em 6 e manter um preço único de 7560. **Gatilho:** ritmo do tesouro ou da Casa destoando no beta.
+
+## §552 — Inimigo grande desenhado como rookie; minúsculo fica em 70% (29/11/2026, dono)
+
+- **Decisão:** o porte minúsculo segue ×0,70 do normal (§537 sem mudança).
+- **Bug corrigido (LumenMantralun):** `scaleStageOf` lia só o começo da chave; `mantralun-ultimate` virava rookie e o palco o desenhava a ~1/3 do normal. Agora vale o estágio no começo ou no fim.
+- **Alternativa que perdeu:** minúsculo a 50% do normal.
+- **O que falsificaria:** inimigo champion ou maior voltar a aparecer pequeno no combate.
+
+## §P-REF-REDESENHO (provisório, a numerar pela dona dos docs) — Todo redesenho leva a forma anterior como referência (29/11/2026, dono)
+
+- **Defeito:** "Gerar de novo" (Centro de Evolução), "Tentar de novo" e a regeneração do "Pedir revisão do meu Soulmon" podiam ir ao provedor sem a imagem da forma anterior; a revisão só usava `refs` gravadas na geração.
+- **Agora:** o app manda a arte da forma anterior equipada (`utils/referenciaVisual.ts`); o pedido de revisão leva `referenceUrl` (aditivo; só o token é aceito, o host é o nosso) e o servidor a prefere às `refs` do registro, nunca o sprite reclamado. App antigo continua com as `refs` gravadas.
+- **De fora:** "Gerar personagem" (`force`) sorteia outra criatura e segue sem referência; o grátis do cristal (`free-rookie`) também.
+
+## §P-REVISAO-MANUAL (provisório, a numerar pela dona dos docs) — Revisão de sprite é manual (29/11/2026, dono)
+
+- **Gatilho:** desenho com anatomia imprópria recebeu "tudo certo" da avaliação automática.
+- **Decisão:** nenhum veredito nem regeneração sem o dono. Todo pedido fica `aguardando-equipe` (sem prazo), o dono recebe e-mail (Resend) e decide em `/gm/reviews`: `regenerar` (forma anterior como referência; troca o sprite do jogador; falha devolve o pedido à fila) ou `sem-problema`. Vale também para pedidos antigos, inclusive os respondidos "tudo certo" (guardados 90 dias).
+- **Esteira antiga:** só com a variável `REVIEW_AUTO=1` (desligada). Sobrescreve a decisão de 10/11/2026.
+
+## §P-REVISAO-PREVIA (provisório, a numerar pela dona dos docs) — Prévia antes de aplicar e correção escrita (29/11/2026, dono)
+
+- `/gm/reviews`: a ação `regenerar` virou `previa` (gera, não toca no jogador) + `aplicar` (troca pela prévia vista; recusa se o desenho do jogador mudou depois dela).
+- Instrução extra opcional (até 300 caracteres) anexada ao fim do prompt só naquela geração; o registro guarda o prompt sem ela.
+- Cada prévia custa uma imagem; sem teto próprio (só admin autenticado, com limite de requisições).
+
+## §P7-CTA (provisório, a numerar pela dona dos docs) — CTA de canos e folhas aposentado (29/11/2026, dono)
+
+- **Decisão:** todo `CtaButton` usa a placa dourada (`.sm2-especial`). Saem `.sm2-cta`, `btn-cta*.webp` e o tom `acao`. EVOLVE fica fora (arte própria).
+- **Perdeu:** manter o CTA do site do beta (§316, §316b). Revoga a exclusividade da placa para compras (18/11): o custo no rótulo marca a compra.
+- **Rever se:** a pessoa confundir CTA grátis com compra.
+
+## §P-NOTIF-DESTINO (provisório, a numerar pela dona dos docs) — O toque na notificação abre a tela relacionada (29/11/2026, dono)
+
+- **Decisão:** destino é id de lista fechada, derivado da tag (`pushDestination`): comida (Home + Mochila), banho e sono (Home), foco (Forja > Foco), feira (Cidadela > Feira); o resto, Home. Nenhum canal aceita URL do payload. A imagem no FCM fica (confirmada pelo dono).
+- **Quando não navega:** com modal aberto espera (até 2 min); quem está em Arena, Jogos ou Exploração fica onde está. Nada é executado pelo toque.
+- **Guerra:** não há notificação de guerra no código; sem destino.
+- **Substitui** o trecho "sem tela específica" de §P-NOTIF-TOQUE.
+- **Não confirmado:** nada foi provado em aparelho.
+

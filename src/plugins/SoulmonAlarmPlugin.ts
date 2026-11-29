@@ -1,4 +1,4 @@
-import { registerPlugin } from '@capacitor/core';
+import { registerPlugin, type PluginListenerHandle } from '@capacitor/core';
 
 export interface SoulmonAlarmPlugin {
   scheduleAlarm(options: { id: string; title: string; body: string; scheduledTime: string }): Promise<void>;
@@ -13,6 +13,8 @@ export interface SoulmonAlarmPlugin {
   canScheduleExactAlarms(): Promise<{ value: boolean }>;
   /** Abre as notificações do app nas configurações do sistema. Só por gesto. */
   openNotificationSettings(): Promise<void>;
+  /** Toque numa notificação local: o id da tela (lista fechada). Só no APK. */
+  addListener(event: 'notificationDestination', handler: (e: { dest: string }) => void): Promise<PluginListenerHandle>;
 }
 
 export const SoulmonAlarm = registerPlugin<SoulmonAlarmPlugin>('SoulmonAlarm', {
@@ -22,5 +24,6 @@ export const SoulmonAlarm = registerPlugin<SoulmonAlarmPlugin>('SoulmonAlarm', {
     async scheduleExactAlarm() { return { exact: false }; },
     async canScheduleExactAlarms() { return { value: false }; },
     async openNotificationSettings() {},
+    async addListener() { return { remove: async () => {} }; },
   },
 });

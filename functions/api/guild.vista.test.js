@@ -117,11 +117,11 @@ describe('vistaDaGuilda por tamanho', () => {
     expect(g2.threadedToday).toBe(true);
   });
 
-  it('12 membros: threadedToday é true ou null — com 1, 7 ou 12 fios é SEMPRE true', async () => {
-    for (const quantos of [1, 7, 12]) {
-      const { txt, g } = await guildaDe(12, { fios: Array.from({ length: quantos }, (_, i) => i) });
+  it('6 membros (cheio): threadedToday é true ou null — com 1, 4 ou 6 fios é SEMPRE true', async () => {
+    for (const quantos of [1, 4, 6]) {
+      const { txt, g } = await guildaDe(6, { fios: Array.from({ length: quantos }, (_, i) => i) });
       semVazamento(txt);
-      expect(g.size).toBe(12);
+      expect(g.size).toBe(6);
       expect(g.full).toBe(true);
       expect(g.threadedToday).toBe(true);
       expect(typeof g.threadedToday).not.toBe('number');

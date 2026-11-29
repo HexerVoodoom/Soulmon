@@ -10,7 +10,6 @@
 import { describe, it, expect } from 'vitest';
 import { playerDayKey, dayKeyToIso, dayKeyParts } from './playerDay';
 import { daysTogether, anniversaryOn } from './anniversary';
-import { shouldShowRestSetup } from './restSetup';
 import { normalizeCrossings } from './travessiasSave';
 
 describe('chave de dia do jogador × leitores', () => {
@@ -32,11 +31,6 @@ describe('chave de dia do jogador × leitores', () => {
   it('anniversaryOn lê o formato do playerDayKey', () => {
     const mes = playerDayKey(new Date('2026-11-01T15:00:00Z'), anchor);
     expect(anniversaryOn(nasc, mes)).toBe('month');
-  });
-
-  it('o horário de dormir é pedido até ser confirmado (D-24)', () => {
-    expect(shouldShowRestSetup({ confirmed: false })).toBe(true);
-    expect(shouldShowRestSetup({ confirmed: true })).toBe(false);
   });
 
   it('dayKeyToIso converte os dois formatos e recusa lixo', () => {

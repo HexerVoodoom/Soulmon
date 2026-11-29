@@ -25,7 +25,7 @@ import {
   numDia, diaDeNum, membrosAtivos, lerCartoes, fiosDosCartoes,
   FEIRA_TTL, FEIRA_PESSOAL_TTL, FEIRA_TRILHA_TTL,
   feiraEvtKey, feiraDoneKey, feiraDeadKey, feiraHitKey, feiraTrailKey, feiraClaimKey, feiraPartKey, feiraGateKey, feiraRightKey, feiraTrofeusKey,
-  lerFeiraHit, lerConjunto, unirConjunto,
+  lerFeiraHit, lerConjunto, unirConjunto, ritmoDaSeiva,
 } from './_coop.js';
 import { somarPontos, somarBitsDesafio, CASA_PTS_FONTE_DIA_MAX } from './_casa.js';
 import { scoreIsPlausible } from './_rankings.js';
@@ -432,7 +432,9 @@ export async function resgatarChefe(env, g, save, pedidoK) {
     // Dois aparelhos ao mesmo tempo (o KV não tem CAS): cada um grava um selo e relê; só quem encontra o PRÓPRIO resgatou.
     const selo = crypto.randomUUID();
     const trofeus = await lerConjunto(env, feiraTrofeusKey(save));
-    const reward = recompensaDoChefe(level, chefe.id, chefe.element, !trofeus.includes(chefe.id));
+    const base = recompensaDoChefe(level, chefe.id, chefe.element, !trofeus.includes(chefe.id));
+    // A seiva segue o ritmo do clã ATUAL (o de teto 6 rende em dobro, ver `ritmoDaSeiva`).
+    const reward = g && g.id === c.gid ? { ...base, sap: base.sap * ritmoDaSeiva(g) } : base;
     await kvs.put(feiraClaimKey(c.gid, c.k, save), JSON.stringify({ at: Date.now(), selo, reward }), { expirationTtl: FEIRA_PESSOAL_TTL });
     const gravado = await lerJson(env, feiraClaimKey(c.gid, c.k, save));
     if (gravado?.selo !== selo) return { ok: false, reason: 'claimed', claimed: { k: c.k, level, bossId: chefe.id, receipt: recibo2, reward: gravado?.reward ?? reward } };
@@ -820,9 +822,10 @@ export async function entregarTrilha(env, g, save, hoje, estado, corpo) {
   }
   await kvs.put(feiraTrailKey(g.id, estado.k, save), JSON.stringify({ ...reg, attempts: tentativas, clearedDay: hoje }), { expirationTtl: FEIRA_TRILHA_TTL });
   await kvs.put(feiraGateKey(save), JSON.stringify({ k: estado.k, day: hoje, open: true }), { expirationTtl: FEIRA_TRILHA_TTL });
-  await somarPontos(env, g.id, save, 'missao', TRILHA_SEIVA);
+  const seiva = TRILHA_SEIVA * ritmoDaSeiva(g);
+  await somarPontos(env, g.id, save, 'missao', seiva);
   // O DESAFIO DO MERCADOR (estado sintético da volta, `_encontro.js`) também enche o tesouro do clã; a Trilha do mistério não muda.
   const clanBits = estado.desafio === true ? await somarBitsDesafio(env, g.id, save, hoje) : 0;
-  return { ok: true, receipt, reward: { emblems: TRILHA_EMBLEMAS, sap: TRILHA_SEIVA, ...(estado.desafio === true ? { clanBits } : {}) } };
+  return { ok: true, receipt, reward: { emblems: TRILHA_EMBLEMAS, sap: seiva, ...(estado.desafio === true ? { clanBits } : {}) } };
 }
 

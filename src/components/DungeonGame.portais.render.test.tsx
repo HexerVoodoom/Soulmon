@@ -24,7 +24,7 @@ function montar(save: Record<string, unknown>, onOpenRiftMap?: () => void) {
   );
 }
 const saved = () => JSON.parse(localStorage.getItem(STORAGE_KEYS.GAME_STATE) ?? '{}');
-const away50 = () => ({ since: Date.now(), seed: 1, layer: 50, slot: 6, hp: 1, en: 0, ms: false, player: { level: 1, atk: 10, def: 10, spd: 10, hp: 100, bonus: 0, fam: 'v', stage: 'rookie' } });
+const away49 = () => ({ since: Date.now(), seed: 1, layer: 49, slot: 6, hp: 1, en: 0, ms: false, player: { level: 1, atk: 10, def: 10, spd: 10, hp: 100, bonus: 0, fam: 'v', stage: 'rookie' } });
 
 describe('DungeonGame — portais', () => {
   it('recorde liberou um portal ainda não avisado: aviso "Portal desbloqueado" no topo', async () => {
@@ -42,20 +42,23 @@ describe('DungeonGame — portais', () => {
     await act(async () => { await Promise.resolve(); });
     expect(document.querySelector('[data-rift-portal-toast]')).toBeNull();
   });
-  it('andar 50 limpo com o portal 100 liberado: em vez de descer, abre o mapa parado no nó do portal', async () => {
+  it('andar 49 limpo com o portal 100 liberado: atravessa o portal 50 e abre o mapa parado nele', async () => {
     vi.useFakeTimers();
     const abrir = vi.fn();
-    montar({ dungeonDepthRecord: 120, riftPortalsSeen: 2, dungeonAway: away50() }, abrir);
+    montar({ dungeonDepthRecord: 120, riftPortalsSeen: 2, dungeonAway: away49() }, abrir);
     await act(async () => { await vi.advanceTimersByTimeAsync(20000); });
     expect(abrir).toHaveBeenCalledTimes(1);
-    expect(saved().dungeonResumeLayer).toBe(49);
+    expect(saved().dungeonResumeLayer).toBe(51);
+    expect(saved().energyPoints).toBe(12); // o portal não gasta energia
+    expect(saved().dungeonDaily?.layers).toBe(1); // mas conta no lastro do ranking
     expect(saved().dungeonAway).toBeUndefined();
   });
-  it('andar 50 limpo sendo o portal mais fundo: segue para o 51 (não abre o mapa)', async () => {
+  it('andar 49 limpo sendo o portal 50 o mais fundo: atravessa e segue para o 51 (não abre o mapa)', async () => {
     vi.useFakeTimers();
     const abrir = vi.fn();
-    montar({ dungeonDepthRecord: 50, riftPortalsSeen: 1, dungeonAway: away50() }, abrir);
+    montar({ dungeonDepthRecord: 50, riftPortalsSeen: 1, dungeonAway: away49() }, abrir);
     await act(async () => { await vi.advanceTimersByTimeAsync(20000); });
     expect(abrir).not.toHaveBeenCalled();
+    expect(saved().dungeonDepthRecord).toBeGreaterThanOrEqual(50);
   });
 });

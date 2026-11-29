@@ -59,6 +59,8 @@ import rankPrata from '../ranks/rank-prata.png';
 import rankOuro from '../ranks/rank-ouro.png';
 import rankPlatina from '../ranks/rank-platina.png';
 import rankDiamante from '../ranks/rank-diamante.png';
+import rankMestre from '../ranks/rank-mestre.png';
+import rankGraoMestre from '../ranks/rank-grao-mestre.png';
 
 export const UI_ICON_ART = {
   mapa: iconMapa,
@@ -103,8 +105,9 @@ export const CHIP_MOEDA_SLICE = { top: 18, right: 48, bottom: 18, left: 48 } as 
  * glifo. Arte nova de metal por faixa = prompt P3 do dono (`docs/AJUSTES-RODADA-7-2026-10-04.md`).
  */
 export const TIER_INSIGNIA_ART: Partial<Record<string, string>> = {
-  // Rodada 5 (03/11/2026): os 6 brasões de metal (`ranks/rank-<faixa>.png`, fatiados de `folha-ranks.png`). Mestre e Grão-Mestre seguem no glifo.
+  // Rodada 5 (03/11/2026): os 6 brasões de metal (`ranks/rank-<faixa>.png`, fatiados de `folha-ranks.png`); Mestre e Grão-Mestre entraram em 29/11/2026.
   madeira: rankMadeira, bronze: rankBronze, prata: rankPrata, ouro: rankOuro, platina: rankPlatina, diamante: rankDiamante,
+  mestre: rankMestre, 'grao-mestre': rankGraoMestre,
 };
 
 /** Céu do visor (64²): sol + 5 fases da lua. ⚠️ SEM CHAMADA (30/09/2026): nenhum visor

@@ -9,7 +9,7 @@ Fontes do DS (dispersas, nesta ordem de autoridade): `src/index.css` (tokens `--
 ## 1. Princípios
 
 1. **Tinta × fill.** Cada acento tem dois tokens (`*-ink` texto, `*-fill` preenchimento) e `--sm2-on-*` para texto sobre fill. Tokens separados por PAPEL; o valor pode coincidir hoje (primary, danger), mas nunca troque um pelo outro, para poder separar depois sem caçar call-site. *Origem: bug recorrente de contraste "no screenshot parecia ok".*
-2. **Um componente, um dono.** O visual vive em uma classe/componente só (`.sm2-cta`, `.sm2-moldura-modal`, `.sm2-moldura-card`); as telas só compõem. Não criar padrão isolado onde já há compartilhado.
+2. **Um componente, um dono.** O visual vive em uma classe/componente só (`.sm2-especial`, `.sm2-moldura-modal`, `.sm2-moldura-card`); as telas só compõem. Não criar padrão isolado onde já há compartilhado.
 3. **Identidade só onde a marca precisa aparecer.** Molduras, botões, HUD, prédios, NPCs e mapas usam o vocabulário (turquesa escuro, cobre, cipó, cristal). Criaturas, efeitos e ícones de elemento seguem o próprio elemento (`docs/REGRA-IDENTIDADE-SOULMON.md`).
 4. **Polegar primeiro.** Alvo ≥ 44 px (botão padrão 48), ação principal embaixo, folhas sobem de baixo.
 5. **Escala fechada.** Texto 12–32 px por token, espaço em 6 degraus + meio-passo, nada abaixo de 12 px.
@@ -36,9 +36,9 @@ Levantamento (código, 22/11/2026): **~718 `<button` em 223 arquivos .tsx**; ~13
 
 | Categoria (função) | Componente / token | Tamanhos | Arte própria? |
 |---|---|---|---|
-| **CTA principal** (a ação que a pessoa veio fazer) | `CtaButton` (`tone` padrao/acao, `width` full/auto, `fillMs`): moldura de cobre 9-slice, um arquivo por estado (`btn-cta`, `-hover`, `-press`, `-off`) | altura ≥ 44, texto `--sm2-text-*` | **Sim** |
+| **CTA principal** (a ação que a pessoa veio fazer) | `CtaButton` (`width` full/auto, `fillMs`), que desenha o `BotaoEspecial` dourado: placa 3-slice, um arquivo por estado (`btn-especial`, `-press`, `-off`); rótulo curto, não quebra linha | altura 56 fixa, texto `--sm2-text-md` | **Sim** |
 | CTA de texto (secundário ao lado de CTA) | `CtaTextButton`: só texto, empilhado abaixo | — | n/a (sem fundo) |
-| **Ação especial de combate/ranking** | `BotaoEspecial` `variant` dourado/pve/pvp/ranking (`btn-especial\|pve\|pvp\|ranking` + `-off`/`-press`) | full/auto | **Sim** |
+| **Compra com custo, combate e ranking** | `BotaoEspecial` `variant` dourado/pve/pvp/ranking (`btn-especial\|pve\|pvp\|ranking` + `-off`/`-press`) | full/auto | **Sim** |
 | **Padrão de formulário/modal** (primary, outline, ghost, quiet) | `sm2Button(variant, disabled, size)` em `FormKit.tsx` devolve só `style` inline (sem classe). As classes `sm2-kit-btn sm2-kit-btn-{sm,md,lg} sm2-kit-btn-{primary,outline,quiet,ghost}` (+ `-busy`) são do `PixelButton` (`pixel/PixelKit.tsx`; CSS em `index.css` ~6724) | sm 44 · md 48 · lg 56 | **Não** (só CSS; §316c revogado pelo dono em 22/11: vai ganhar arte própria (P6)) |
 | Escolha de linha / sorteio | `EscolhaLinha`, `SortearNovos` (Torneio, Match-3; Arena no PR #1093) | — | Não |
 | Voltar / fechar | `BackArrow`, `BackCircleButton`, `ChevronAcao`; ✕ da moldura de aço (`sm2-moldura-aco__fechar`, sobre o disco da arte) | 44 | Glifo; ✕ de aço usa o disco da arte |
@@ -119,6 +119,7 @@ Regras:
 3. Medidas que a arte impõe (pads, caps, largura de gema) viram tokens com valor por pele; peças com `<img>` escolhem a peça num único ponto (mapa por pele), nunca `if` espalhado.
 
 ## 8. Changelog
+- 2026-11-29 — dono aposentou o CTA de canos e folhas (`.sm2-cta`, `btn-cta*`): o CTA principal e a compra usam a mesma placa dourada; o tom `acao` deixou de existir. O custo à vista no rótulo é o que marca a compra. EVOLVE fica fora (arte própria).
 - 2026-11-24 — duas interfaces, fase 1: chave `data-ui="arte"|"minimal"` + contexto + opção em Configurações (atrás de flag) + guard de CSS; nenhum visual mudou.
 - 2026-11-24 (noite) — decisões do dono (REGISTRO §524, §525): borda longa do popup cristal = variante A (faixa turquesa lisa fina, sem fio de bronze), quinas geradas pelo dono; título de modal central INLINE sem placa e ✕ glifo à direita em ~22 modais, margem externa 16 px; as folhas de baixo (`AreaSheet`/`SheetFrame`) AINDA usam a placa (está desenhada na arte) até existir arte de topo sem placa.
 - 2026-11-24 — arte dos botões sm2 ligada por escopo `.sm2-btn-arte` (CreateModal primeiro); ver §3.1.

@@ -4,7 +4,7 @@ import { categoryIconArt } from '../../assets/soulmon/icons/categories';
 import { PixelIcon } from '../ui/PixelIcon';
 import { ACTIVITY_ICON_ART } from '../../assets/soulmon/icones-ui/interacao';
 import { ModalSheet, Segment, sm2Button, sm2Hint, sm2Text, Field } from '../form/FormKit';
-import { AttributePointsRow } from '../CreateModal';
+import { AttributePointsRow } from '../ui/AttributePointsRow';
 import { CATEGORY_ATTRIBUTES, type ActivityCategory } from '../../types/attributes';
 import { categoryLabel } from '../../types/category-icons';
 import { CatalogMindNotice } from './CatalogMindNotice';
@@ -95,7 +95,8 @@ export function CatalogBrowserModal({ isOpen, onClose, language = 'en-US', onAdd
   };
 
   return (
-    <ModalSheet open={isOpen} onClose={onClose} onBack={pendingMindItem ? () => setPendingMindItem(null) : undefined} language={language} title={isPt ? 'Catálogo de atividades' : 'Activity catalog'}>
+    <ModalSheet open={isOpen} onClose={onClose} onBack={pendingMindItem ? () => setPendingMindItem(null) : undefined} moldura="dono" fundoVazio language={language} title={isPt ? 'Catálogo de atividades' : 'Activity catalog'}>
+      <div className="sm2-nova-corpo">
       {pendingMindItem ? (
         <CatalogMindNotice
           item={pendingMindItem}
@@ -213,6 +214,7 @@ export function CatalogBrowserModal({ isOpen, onClose, language = 'en-US', onAdd
           </button>
         </div>
       )}
+      </div>
     </ModalSheet>
   );
 }

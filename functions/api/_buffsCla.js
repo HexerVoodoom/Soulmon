@@ -12,8 +12,7 @@
 // lembrança do que foi doado e nunca encolhe quando o tesouro é gasto.
 //
 // PREÇO (uma conta só, de constantes; nunca à mão): um clã CHEIO compra UM buff por semana e sobra pouco.
-//   doação semanal máxima de um clã cheio = COOP_MAX_MEMBERS × CASA_BITS_POR_DIA × 7 = 12 × 100 × 7 = 8400
-//   BUFF_PRECO = round(0,9 × 8400) = 7560 (90%)
+//   round(0,9 × tetoDoCla × CASA_BITS_POR_DIA × 7): teto 6 = 3780 (doa até 4200) · clã antigo, teto 12 = 7560 (até 8400)
 //
 // Chave do clã (campo novo e ADITIVO; ausente = vazio):
 //   coopBuffs:<gid> = { v:1, gasto, buffs:{ [id]:{ desde, ate } }, ops:{ [opId]: id } }   (instantes em ms)
@@ -22,13 +21,15 @@
 // ---------------------------------------------------------------------------
 import { kvOrThrow } from './_kv.js';
 import { CASA_TTL, CASA_BITS_POR_DIA, bitsDaCasa } from './_casa.js';
-import { COOP_MAX_MEMBERS } from './_coop.js';
+import { COOP_MAX_MEMBERS, tetoDoCla } from './_coop.js';
 
 export const BUFF_DIAS = 7;
 export const BUFF_MS = BUFF_DIAS * 86400000;
 /** Fração da doação semanal máxima de um clã cheio que custa UM buff. */
 export const BUFF_PRECO_FRACAO = 0.9;
-export const BUFF_PRECO = Math.round(BUFF_PRECO_FRACAO * COOP_MAX_MEMBERS * CASA_BITS_POR_DIA * BUFF_DIAS);
+export const precoDoBuff = teto => Math.round(BUFF_PRECO_FRACAO * teto * CASA_BITS_POR_DIA * BUFF_DIAS);
+/** O preço no clã de teto 6 (o clã antigo paga `precoDoBuff(12)`). */
+export const BUFF_PRECO = precoDoBuff(COOP_MAX_MEMBERS);
 
 /** Catálogo (ids ESTÁVEIS; nunca renomear). Os efeitos moram onde a regra mora (ver o espelho `src/utils/guildBuffs.ts`). */
 export const BUFFS = Object.freeze(['gauge', 'feira', 'drop', 'energia']);
@@ -83,7 +84,7 @@ export async function vistaDosBuffs(env, g, cartoes, agora = Date.now()) {
   const b = await lerBuffs(env, g.id);
   const ativos = {};
   for (const id of BUFFS) { const a = buffAtivo(b, id, agora); if (a) ativos[id] = { desde: a.desde, ate: a.ate }; }
-  return { saldo: await tesouroDoCla(env, g, cartoes, b), preco: BUFF_PRECO, dias: BUFF_DIAS, ativos };
+  return { saldo: await tesouroDoCla(env, g, cartoes, b), preco: precoDoBuff(tetoDoCla(g)), dias: BUFF_DIAS, ativos };
 }
 
 /**
@@ -95,10 +96,11 @@ export async function comprarBuff(env, g, cartoes, buffId, opId, agora = Date.no
   if (typeof opId !== 'string' || !BUFF_OP_RE.test(opId)) return { ok: false, reason: 'invalid-op' };
   const b = await lerBuffs(env, g.id);
   if (b.ops[opId] !== undefined) return b.ops[opId] === buffId ? { ok: true, repeated: true } : { ok: false, reason: 'op-reuse' };
-  if ((await tesouroDoCla(env, g, cartoes, b)) < BUFF_PRECO) return { ok: false, reason: 'insufficient' };
+  const preco = precoDoBuff(tetoDoCla(g));
+  if ((await tesouroDoCla(env, g, cartoes, b)) < preco) return { ok: false, reason: 'insufficient' };
   const a = buffAtivo(b, buffId, agora);
   b.buffs[buffId] = a ? { desde: a.desde, ate: a.ate + BUFF_MS } : { desde: agora, ate: agora + BUFF_MS };
-  b.gasto += BUFF_PRECO;
+  b.gasto += preco;
   b.ops[opId] = buffId;
   const chaves = Object.keys(b.ops);
   for (const k of chaves.slice(0, Math.max(0, chaves.length - BUFF_OPS_MAX))) delete b.ops[k];

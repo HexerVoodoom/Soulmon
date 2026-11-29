@@ -3,7 +3,7 @@ import { CtaButton } from '../ui/CtaButton';
  * O QUADRO DA OFICINA (§247): card Sessão em destaque + 6 cards de chave (as técnicas de antes, agora opcionais).
  * O servidor guarda a jornada; aqui se escolhe ritmo, cenário e chaves, se começa e se volta à jornada em andamento.
  */
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useBackLayer } from '../../utils/backStack';
 import { sm2Button, sm2Hint, sm2Text } from '../form/FormKit';
@@ -26,8 +26,8 @@ import { RestRoom } from './RestRoom';
 import { loadRest, restFromFocusEnd, restLeftMs, restEndsAt, saveRest, type RestState } from '../../utils/focusRest';
 import { cancelFocusAlarm, scheduleFocusAlarm } from '../../utils/focusNotify';
 import { FocusTaskPicker } from './FocusTaskPicker';
-import { loadFocusSession, saveFocusSession, type FocusSessionState } from '../../utils/focusSession';
-import { mergeItems } from '../../utils/journeyItemInfo';
+import { FocusSummary, type FocusSummaryData } from './FocusSummary';
+import { collectGrants, journeyItemsOf, loadFocusSession, saveFocusSession, type FocusSessionState } from '../../utils/focusSession';
 import { JourneyScreen, KEY_COLOR, KeyGlyph } from './JourneyScreen';
 import { useRequireAwake } from '../WakeToEnter';
 
@@ -74,6 +74,7 @@ export function FocusBoard({ language, todayKey, saveId, tasks = [], petSprite, 
   const [lastItems, setLastItems] = useState<JourneyItem[] | null>(null);
   const [tetoDia, setTetoDia] = useState(false);
   const [doneNote, setDoneNote] = useState<string | null>(null);
+  const [summary, setSummary] = useState<FocusSummaryData | null>(null);
   const [listOpen, setListOpen] = useState(false);
   const [envOpen, setEnvOpen] = useState(false);
   const [session, setSession] = useState<FocusSessionState | null>(loadFocusSession);
@@ -95,17 +96,25 @@ export function FocusBoard({ language, todayKey, saveId, tasks = [], petSprite, 
     setSession(prev => { if (!prev) return prev; const n = fn(prev); saveFocusSession(n); return n; });
   }, []);
 
-  const absorb = useCallback((r: JourneyResponse, prevGrants?: Set<string>) => {
+  /** Recibos que esta tela já viu: "achado agora" (voo para o baú, sala de descanso) é só o que ainda não estava aqui. */
+  const vistos = useRef(new Set<string>());
+  /** `paidSid` = a jornada que este pedido pagou (POST); sem ele (consulta) nada vira "achado agora". Devolve os itens novos. */
+  const absorb = useCallback((r: JourneyResponse, paidSid?: string): JourneyItem[] => {
     setDelta(r.now - Date.now());
     if (r.ledger) setTetoDia(journeyItemsCapReached(r.ledger));
+    // O dia anterior entra primeiro: o registro do save anda do mais velho para o mais novo.
+    if (r.previous) onGrants(r.previous.day, r.previous.grants);
+    let novos: JourneyItem[] = [];
     if (r.grants && r.ledger) {
-      const novos = Object.keys(r.grants).filter(k => !prevGrants?.has(k));
-      if (novos.length) { const itens = novos.flatMap(k => r.grants![k]); setLastItems(itens); updateSession(s => ({ ...s, collected: mergeItems(s.collected, itens) })); }
+      novos = paidSid ? journeyItemsOf(r.grants, paidSid, vistos.current) : [];
+      if (novos.length) setLastItems(novos);
+      Object.keys(r.grants).forEach(id => vistos.current.add(id));
       onGrants(r.ledger.day, r.grants, r.dungeonKeyDay);
     }
+    updateSession(s => collectGrants(s, { ...r.previous?.grants, ...r.grants }, r.active?.sid ?? paidSid));
     setActive(r.active);
+    return novos;
   }, [onGrants, updateSession]);
-  const [seen, setSeen] = useState<Set<string>>(new Set());
   /* Avisos com o app fechado (§301): «hora do descanso» no fim do foco (anda com as pausas) e «descanso acabou» no fim do descanso. */
   useEffect(() => {
     const end = active ? focusEndAt(active) : null;
@@ -118,7 +127,7 @@ export function FocusBoard({ language, todayKey, saveId, tasks = [], petSprite, 
 
   const refresh = useCallback(() => {
     if (!saveId) { setOnline(false); return; }
-    journeyState(saveId, todayKey).then(r => { setOnline(true); setSeen(new Set(Object.keys(r.grants ?? {}))); absorb(r); }).catch(() => setOnline(false));
+    journeyState(saveId, todayKey).then(r => { setOnline(true); absorb(r); }).catch(() => setOnline(false));
   }, [saveId, todayKey, absorb]);
   useEffect(() => {
     refresh();
@@ -131,20 +140,22 @@ export function FocusBoard({ language, todayKey, saveId, tasks = [], petSprite, 
     if (!saveId) return;
     journeyAction(saveId, action).then(r => {
       const had = active;
-      absorb(r, seen);
-      setSeen(new Set(Object.keys(r.grants ?? {})));
+      const novos = absorb(r, had?.sid);
       if (!r.active && had) {
         setKeys([]); saveBoardKeys([]);
         setDraft(emptyDraft()); saveDraft(emptyDraft());
         if (action === 'claim') {
           /* O foco acabou: o Soulmon atravessa a porta e chega à sala de descanso (§301). A sessão (tarefa, achados) continua. */
-          const itens = Object.keys(r.grants ?? {}).filter(k => !seen.has(k)).flatMap(k => r.grants![k]);
           const dKey = !!r.dungeonKeyDay;
-          setRestState(restFromFocusEnd(focusEndAt(had), r.now - Date.now(), Date.now(), { mode: had.mode, env: had.env, items: itens, key: dKey }));
+          setRestState(restFromFocusEnd(focusEndAt(had), r.now - Date.now(), Date.now(), { mode: had.mode, env: had.env, items: novos, key: dKey }));
           updateSession(s => ({ ...s, cycles: s.cycles + 1, ...(dKey ? { key: true } : {}) }));
           setRestNote(null); setDoneNote(null);
           onFocusCycle?.(session?.taskId);
           return;
+        }
+        if (session) {
+          const fim = collectGrants(session, { ...r.previous?.grants, ...r.grants }, had.sid);
+          setSummary({ taskName: fim.taskName, items: fim.collected, cycles: fim.cycles, key: !!(fim.key || r.dungeonKeyDay) });
         }
         setSession(null); saveFocusSession(null);
         setRestState(null);
@@ -185,6 +196,7 @@ export function FocusBoard({ language, todayKey, saveId, tasks = [], petSprite, 
   const finishMission = () => {
     const n = session?.cycles ?? 1;
     const key = !!(session?.key || rest?.key);
+    if (session) setSummary({ taskName: session.taskName, items: session.collected, cycles: n, key });
     setRestState(null); setSession(null); saveFocusSession(null); setShowJourney(false); setRestNote(null);
     setDoneNote(isPt
       ? `Missão concluída: ${n} ${n === 1 ? 'foco' : 'focos'}. O que o Soulmon achou já é seu.${key ? ' A chave do Calabouço é sua hoje.' : ''}`
@@ -238,7 +250,7 @@ export function FocusBoard({ language, todayKey, saveId, tasks = [], petSprite, 
             {keys.map(k => <KeyGlyph key={k} k={k} size={24} />)}
           </div>}
           {online === false && <p role="status" data-focus-offline style={{ ...sm2Hint, margin: 0 }}>{isPt ? 'Precisa de conexão para começar.' : 'Needs a connection to start.'}</p>}
-          <CtaButton data-focus-start tone="acao" disabled={online === false || busy || !saveId} onClick={start}>{isPt ? 'Começar jornada' : 'Start journey'}</CtaButton>
+          <CtaButton data-focus-start disabled={online === false || busy || !saveId} onClick={start}>{isPt ? 'Começar jornada' : 'Start journey'}</CtaButton>
         </>}
         {doneNote && <p role="status" data-focus-done style={{ ...sm2Text, margin: 0 }}>{doneNote}</p>}
       </article>
@@ -265,6 +277,7 @@ export function FocusBoard({ language, todayKey, saveId, tasks = [], petSprite, 
         })}
       </section>}
 
+      {summary && <FocusSummary language={language} data={summary} onClose={() => setSummary(null)} />}
       {pickOpen && <FocusTaskPicker language={language} tasks={tasks} initialId={session?.taskId} busy={busy} onClose={() => setPickOpen(false)} onPick={begin} onCreate={onCreateTask} />}
       {envOpen && <EnvModal isPt={isPt} current={prefs.env} onPick={id => { setPref({ env: id }); setEnvOpen(false); }} onClose={() => setEnvOpen(false)} />}
 

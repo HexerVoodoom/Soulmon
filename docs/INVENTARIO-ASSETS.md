@@ -549,9 +549,9 @@ Notas: a cota do ChatGPT foi atingida em 23/11 (retoma ao liberar); arquivo novo
 
 ## P6 — lote 3 (24/11/2026, aprovado pelo dono)
 - **Decoração apagada (6)** `src/assets/decor-apagadas/{lamp,lantern,campfire,cerejeira-lanterna-de-petalas,lava-altar-de-magma,lava-flor-de-brasa}-apagada.png` (pasta própria: o guard de `decor/` reprova PNG sem item): mesma moldura/pé da peça acesa, sem luz (substituem o filtro de `decorLuz.ts`; sem consumidor ainda).
-- **Chips redutores (6 + variação B)** `items/item-chip-reduce-{power,harmony,benevolence}-{a,b}.png` (96², alfa real; sinal "−" no canto sup. esq. (A) ou inf. esq. (B); sem consumidor).
+- **Chips redutores** `items/item-chip-reduce-{power,harmony,benevolence}-a.png` (96², alfa real): em uso na loja, folha do item e Mochila desde 29/11/2026 (variação A; o "−6" é desenhado por cima). Variação `-b` (sinal embaixo) sem consumidor.
 - **Sortear de novo** `icones-ui/interacao/icon-sortear-de-novo.png` (96², sem consumidor; `DueloSheet` hoje só texto).
-- **Rift** `rift/rift-camada.png` (165×192, marcador de camada) e `rift/rift-portal.png` (331×420); sem consumidor.
+- **Rift** `rift/rift-camada.png` (165×192, caixa da camada atual na folha) e `rift/rift-portal.png` (331×420, emoldura os nós de portal no mapa; cinza quando trancado) — em uso desde 29/11/2026.
 - Originais e folhas de contato: `E:\Soulmon-assets\p6-novos-lote3\`.
 
 ## P6 — botões sm2 sem as gemas das pontas (24/11/2026, dono)
@@ -559,3 +559,32 @@ Notas: a cota do ChatGPT foi atingida em 23/11 (retoma ao liberar); arquivo novo
 
 ## P6 — discos voltar/fechar sem os cristais laterais (24/11/2026, dono)
 `ui/sm2/sm2-{voltar,voltar-press,fechar,fechar-press,fechar-disabled}.webp` refeitos por edição de pixel (cristais laterais removidos, aro de cobre liso; mesmos nomes e tamanhos 244/245×239, alfa real, seta/✕ intactos). Originais: `E:\Soulmon-assets\p6-sm2-sem-gema\disco\`.
+
+## Botão EVOLVE v2 (29/11/2026, P6)
+
+- `src/assets/icons/evoluir-btn.png`: arte nova sem cristais nas pontas, 468×137, alfa real, sem texto (substitui a de 04/10).
+- `src/assets/icons/evoluir-btn-press.png`: estado pressionado, mesma geometria; sem consumidor ainda (P7 liga por CSS).
+- Original e script: `E:\Soulmon-assets\p6-lote4\`.
+
+## P6, 29/11/2026: Feira, brasões e luva (aprovados pelo dono)
+
+- `backgrounds/bg-mission-feira.png` (1200×648) + miniatura 96×52: fundo próprio da conquista da Feira, ligado.
+- `soulmon/ranks/rank-mestre.png` (166×160) e `rank-grao-mestre.png` (185×160): falta ligar em `TIER_INSIGNIA_ART`.
+- `soulmon/coach/luva-{apontar,tocar,arrastar}.png` (192², dedo para cima): falta ligar no `CoachMark` (hoje SVG `LuvaApontando`).
+
+## P6, 29/11/2026: cards dos jogos v2
+
+- `soulmon/cards/<id>.webp` (10, 600×800): refeitos com cor própria por jogo e identidade Soulmon (spec §8). Aprovados pelo dono.
+
+## P6, 29/11/2026: ícones de tipo Hábito e Tarefa
+
+- `soulmon/tipos/icon-tipo-habito.png` e `icon-tipo-tarefa.png` (128×128, alfa): spec §3.4, aprovados pelo dono; ligados nos modais de criar/editar e nas linhas do `View all` (`TipoIcon`).
+
+## P6, 29/11/2026: cards do Bosque e slots do Evolution Center
+
+- `soulmon/grove-cards/grove-card-{plantio,arvore,mural}.webp` (960×320): spec §13, aprovados pelo dono; ligados em `GuildSheet` (29/11/2026).
+- `soulmon/evo/slot-evo-{1..5}.png` (192×192, miolo transparente; 1 = primeiro estágio, 5 = ápice): spec §25.1, aprovados; ligados no `SoulNode` (29/11/2026, `nodeArt.medidasDoSlot`). Nos anéis 3 a 5 a crista deixa o furo abaixo do centro da tela.
+
+## P6, 29/11/2026: EVOLVE em placa dourada
+
+- `icons/evoluir-btn.png` e `evoluir-btn-press.png` (633×146): substituem a arte pixelada; modelo do botão especial, exclusivo da evolução. Aprovados pelo dono. Desabilitado fica em `E:\Soulmon-assets\p6-lote8` (o botão não tem esse estado).

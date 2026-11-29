@@ -81,7 +81,7 @@ import { BB_LOCKED_MESSAGE } from './_velado.js';
 import { getProfile, newPid, stagePower, saveIdForPublicId } from './_profile.js';
 import { enqueueInvite, falhaDaCarta, removerConvitesDeCla } from './_mensageiro.js';
 import {
-  COOP_MAX_MEMBERS, PRESENCA_NOMINAL_MAX,
+  COOP_MAX_MEMBERS, COOP_MAX_LEGADO, tetoDoCla, ritmoDaSeiva, PRESENCA_NOMINAL_MAX,
   coopKey, coopOfKey, coopCodeKey, semanaDoDia, diaDoJogador, sortearCodigoLivre,
   lerGrupo, gravarGrupo, renovarPrazos, lerCheckins, gravarCheckins, rolarSemana, grupoDe, coopLeave,
   sanitizarNomeDeGuilda,
@@ -298,7 +298,8 @@ export async function vistaDaGuilda(env, g, euSave, hoje = new Date().toISOStrin
     // §203: "Aceitar pedidos" (padrão ligado). Só o anfitrião lê; um booleano do clã, nada por pessoa.
     requestsOpen: g.dirClosed !== true,
     size,
-    full: size >= COOP_MAX_MEMBERS,
+    full: size >= tetoDoCla(g),
+    max: tetoDoCla(g),
     members: membros,
     presence: nominal ? membros.map(m => ({ memberId: m.memberId, ...(m.apareceuHoje ? { cameToday: true } : {}) })) : null,
     // B-2: "o bosque recebeu fios hoje" — só FIO firmado, nunca check-in.
@@ -420,7 +421,7 @@ export async function handleGuild({ request, env }) {
     if (!g) return { erro: 'no {g}' };
     rolarSemana(g, semana);
     if (g.members.includes(quem)) { await apagarPedido(env, quem); return { g }; }
-    if (g.members.length >= COOP_MAX_MEMBERS) return { erro: '{g} full' };
+    if (g.members.length >= tetoDoCla(g)) return { erro: '{g} full' };
     g.members.push(quem);
     g.desde = { ...(g.desde || {}), [quem]: hoje };
     await gravarGrupo(env, g, { novosMembros: [quem] });
@@ -428,7 +429,7 @@ export async function handleGuild({ request, env }) {
     // perdendo as duas, erro honesto em vez de "você entrou" falso.
     let confirmado = await lerGrupo(env, g.id);
     if (confirmado && !confirmado.members.includes(quem)) {
-      if (confirmado.members.length >= COOP_MAX_MEMBERS) {
+      if (confirmado.members.length >= tetoDoCla(confirmado)) {
         await kvOrThrow(env).delete(coopOfKey(quem));
         return { erro: '{g} full' };
       }
@@ -455,7 +456,7 @@ export async function handleGuild({ request, env }) {
     const pend = await lerPedido(env, id);
     const pending = pend ? { dirId: pend.dirId, name: (await lerEntrada(env, pend.dirId))?.n ?? null } : null;
     // §322: os com vaga primeiro (até 30), os cheios depois (até 12, `full: true`); ordem e tetos são do módulo.
-    const clans = await listarDiretorio(env, COOP_MAX_MEMBERS);
+    const clans = await listarDiretorio(env, COOP_MAX_MEMBERS, COOP_MAX_LEGADO);
     return json({ clans, pending });
   }
 
@@ -477,7 +478,7 @@ export async function handleGuild({ request, env }) {
     if (atual && atual.gid === g.id) return json({ pending: { dirId, name: g.name } });
     if (atual) return erro('request pending', 409, { pending: { dirId: atual.dirId, name: (await lerEntrada(env, atual.dirId))?.n ?? null } });
     if (g.dirClosed === true) return erro('requests closed', 409);
-    if (g.members.length >= COOP_MAX_MEMBERS) return erro('{g} full', 409);
+    if (g.members.length >= tetoDoCla(g)) return erro('{g} full', 409);
     const gate = takeToken('guildRequest', id, GUILD_REQUEST_LIMIT);
     if (!gate.ok) return tooManyRequests(gate.retryAfter, CORS);
     const rid = await idOpacoDoMembro(env, g.id, id);
@@ -535,7 +536,7 @@ export async function handleGuild({ request, env }) {
     const perfil = alvo ? await getProfile(env, alvo).catch(() => null) : null;
     if (!alvo || !perfil || perfil.publicHidden === true) return erro('player not found', 404);
     if (alvo === id || g.members.includes(alvo)) return erro('already member', 409);
-    if (g.members.length >= COOP_MAX_MEMBERS) return erro('{g} full', 409);
+    if (g.members.length >= tetoDoCla(g)) return erro('{g} full', 409);
     if (await grupoDe(env, alvo, semana)) return erro('already in a {g}', 409);
     const gate = takeToken('guildInvite', id, GUILD_INVITE_LIMIT);
     if (!gate.ok) return tooManyRequests(gate.retryAfter, CORS);
@@ -698,7 +699,7 @@ export async function handleGuild({ request, env }) {
     // devolve `accepted`: o cliente só desconta isso. Escreve SÓ a chave pessoal.
     const g = await grupoDe(env, id, semana);
     if (!g) return erro('no {g}', 404);
-    const r = await doarBits(env, g.id, id, hoje, body.bits);
+    const r = await doarBits(env, g.id, id, hoje, body.bits, ritmoDaSeiva(g));
     if (r.invalid) return erro('invalid bits', 400);
     if (r.accepted === 0) return erro('daily limit', 429);
     await cartao(g);
@@ -905,7 +906,9 @@ export async function handleGuild({ request, env }) {
     await marcarParticipacao(env, g.id, id, semana, hoje);
     // A MISSÃO também rega a CASA (PR3): seiva que cresce com o level do Soulmon e com o tamanho da roda ativa.
     // Escreve só a chave pessoal da casa; o servidor decide o valor (o cliente nunca manda pontos).
-    await somarPontos(env, g.id, id, 'missao', pontosDeMissao(stagePower(perfil?.stage), membrosAtivos(g, fiosDosCartoes(g, cartoesDaRoda), hoje).length));
+    // No clã de teto 6 (`ritmo` 2) a roda ativa conta em dobro e a seiva também: cheio, rende como o cheio de 12.
+    const ritmo = ritmoDaSeiva(g);
+    await somarPontos(env, g.id, id, 'missao', ritmo * pontosDeMissao(stagePower(perfil?.stage), ritmo * membrosAtivos(g, fiosDosCartoes(g, cartoesDaRoda), hoje).length));
     await cartao(g);
     // O EVENTO DA VOLTA (Feira: Chefe ou Desafio): calculado DEPOIS de tudo acima, para que a Missão, o fenômeno e a seiva
     // fiquem idênticos; campo ADITIVO (cliente antigo ignora), ausente com a Feira desligada, e falha aqui nunca derruba o golpe.

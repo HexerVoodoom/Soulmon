@@ -203,8 +203,8 @@ export function ElementPotionSheet({ open, language, essences, inventory, pendin
   );
   if (inline) return open ? <div data-element-potion-inline style={{ display: 'grid', gap: 12 }}>{corpo}{footerNode}</div> : null;
   return (
-    <ModalSheet open={open} title={t.title} onClose={onBack} onBack={back} language={language} footer={footerNode}>
-      {corpo}
+    <ModalSheet open={open} title={t.title} onClose={onBack} onBack={back} moldura="dono" fundoVazio language={language} footer={footerNode}>
+      <div className="sm2-nova-corpo">{corpo}</div>
     </ModalSheet>
   );
 }

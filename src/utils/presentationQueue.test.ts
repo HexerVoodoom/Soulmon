@@ -40,13 +40,14 @@ describe('a ORDEM da fila é explícita e única', () => {
     expect(r('triage')).toBeLessThan(r('nightmare'));
     expect(r('nightmare')).toBeLessThan(r('dream'));
     expect(r('dream')).toBeLessThan(r('dailyReport'));
-    expect(r('dailyReport')).toBeLessThan(r('buildingIntro'));
-    expect(r('buildingIntro')).toBeLessThan(r('catalogOnboarding'));
+    expect(r('dailyReport')).toBeLessThan(r('areaIntro'));
+    expect(r('areaIntro')).toBeLessThan(r('catalogOnboarding'));
     expect(r('catalogOnboarding')).toBeLessThan(r('dayGoals'));
     expect(r('dayGoals')).toBeLessThan(r('checkIn'));
     for (const cel of CELEBRATION_IDS) expect(r('checkIn')).toBeLessThan(r(cel));
     for (const conv of INVITE_IDS) for (const cel of CELEBRATION_IDS) expect(r(cel)).toBeLessThan(r(conv));
-    expect(r('restSetup')).toBeLessThan(r('unlockToast'));
+    for (const cel of CELEBRATION_IDS) expect(r(cel)).toBeLessThan(r('stepsInvite'));
+    expect(r('stepsInvite')).toBeLessThan(r('unlockToast'));
   });
 });
 
@@ -56,14 +57,14 @@ describe('pickPresentation: UM por vez', () => {
   });
 
   it('com vários prontos entra o mais prioritário; o resto espera', () => {
-    const ready = all(['checkIn', 'buildingIntro', 'dailyReport', 'levelUp']);
+    const ready = all(['checkIn', 'areaIntro', 'dailyReport', 'levelUp']);
     expect(pickPresentation(ready)).toBe('dailyReport');
-    expect(presentationBacklog(ready)).toEqual(['dailyReport', 'buildingIntro', 'checkIn', 'levelUp']);
+    expect(presentationBacklog(ready)).toEqual(['dailyReport', 'areaIntro', 'checkIn', 'levelUp']);
   });
 
   it('quando o atual fecha, entra o próximo mais prioritário (a sequência inteira, sem pular nem repetir)', () => {
-    const ready: PresentationReady = all(['checkIn', 'buildingIntro', 'dailyReport', 'levelUp', 'catalogOnboarding']);
-    expect(sessao(ready)).toEqual(['dailyReport', 'buildingIntro', 'catalogOnboarding', 'checkIn', 'levelUp']);
+    const ready: PresentationReady = all(['checkIn', 'areaIntro', 'dailyReport', 'levelUp', 'catalogOnboarding']);
+    expect(sessao(ready)).toEqual(['dailyReport', 'areaIntro', 'catalogOnboarding', 'checkIn', 'levelUp']);
   });
 
   it('NÃO expulsa quem está na tela: um mais prioritário que fica pronto depois espera', () => {
@@ -116,7 +117,7 @@ describe('D-64 — o INÍCIO DE DIA (REGISTRO §111): ordem e TETO de 3 modais',
   /** A manhã com TUDO pronto ao mesmo tempo (o cenário do dono: "aparece muito modal e confuso"). */
   const TUDO: PresentationReady = all([
     'nightmare', 'dream', 'dailyReport', 'dayGoals', 'checkIn',
-    'levelUp', 'evolveTask', 'groveMilestone', 'catalogLevelInvite', 'restSetup',
+    'levelUp', 'evolveTask', 'groveMilestone', 'catalogLevelInvite', 'stepsInvite',
   ]);
 
   it('o teto é 3 e o início de dia tem 3 TELAS (sono, resumo, "Hoje")', () => {
@@ -126,13 +127,13 @@ describe('D-64 — o INÍCIO DE DIA (REGISTRO §111): ordem e TETO de 3 modais',
 
   it('manhã com tudo pronto: NO MÁXIMO 3 modais, na ordem pesadelo -> resumo -> "Hoje"; o resto fica para a próxima abertura', () => {
     const vistos = sessao(TUDO);
-    expect(vistos).toEqual(['nightmare', 'dailyReport', 'dayGoals']);
-    expect(vistos.length).toBeLessThanOrEqual(START_OF_DAY_MODAL_CAP);
+    expect(vistos).toEqual(['nightmare', 'dailyReport', 'dayGoals', 'stepsInvite']);
+    expect(countedModals(new Set(vistos))).toBeLessThanOrEqual(START_OF_DAY_MODAL_CAP);
     expect(countedModals(new Set(vistos))).toBe(3);
     // o que ficou de fora: o sonho (no lugar do pesadelo), celebrações (teto) e convites/config (fora do início de dia) — nada some, só espera
     const sobra: PresentationReady = { ...TUDO, nightmare: false, dailyReport: false, dayGoals: false, checkIn: false };
     expect(presentationDeferred(sobra, undefined, { shown: new Set(vistos) }).sort())
-      .toEqual(['catalogLevelInvite', 'dream', 'evolveTask', 'groveMilestone', 'levelUp', 'restSetup'].sort());
+      .toEqual(['catalogLevelInvite', 'dream', 'evolveTask', 'groveMilestone', 'levelUp'].sort());
   });
 
   it('pesadelo OU sonho, nunca os dois: com pesadelo o sonho não entra; sem pesadelo, o sonho entra no lugar', () => {
@@ -160,29 +161,34 @@ describe('D-64 — o INÍCIO DE DIA (REGISTRO §111): ordem e TETO de 3 modais',
   });
 
   it('abertura SEM início de dia (já visto de manhã): as celebrações entram (teto de 3) e os convites esperam por elas', () => {
-    expect(sessao(all(['levelUp', 'evolveTask', 'groveMilestone', 'catalogLevelInvite', 'restSetup']))).toEqual(['levelUp', 'evolveTask', 'groveMilestone']);
+    expect(sessao(all(['levelUp', 'evolveTask', 'groveMilestone', 'catalogLevelInvite', 'stepsInvite']))).toEqual(['levelUp', 'evolveTask', 'groveMilestone', 'stepsInvite']);
   });
 
   it('convites e configuração SAEM do início de dia: só aparecem numa abertura em que nada do início de dia/celebração foi mostrado nem está pronto', () => {
-    expect(sessao(all(['catalogLevelInvite', 'restSetup']))).toEqual(['catalogLevelInvite', 'restSetup']);
-    expect(sessao(all(['catalogLevelInvite', 'restSetup', 'dailyReport']))).toEqual(['dailyReport']);
+    expect(sessao(all(['catalogLevelInvite', 'stepsInvite']))).toEqual(['catalogLevelInvite', 'stepsInvite']);
+    expect(sessao(all(['catalogLevelInvite', 'dailyReport']))).toEqual(['dailyReport']);
     // mesmo depois que o resumo foi mostrado e fechado, nesta abertura os convites seguem de fora
-    expect(sessao(all(['catalogLevelInvite', 'restSetup']), { shown: new Set<PresentationId>(['dailyReport']) })).toEqual([]);
+    expect(sessao(all(['catalogLevelInvite']), { shown: new Set<PresentationId>(['dailyReport']) })).toEqual([]);
+  });
+
+  it('o convite dos passos aparece na primeira entrada mesmo com início de dia, DEPOIS dele (spec 29/11/2026)', () => {
+    expect(sessao(all(['stepsInvite', 'dailyReport']))).toEqual(['dailyReport', 'stepsInvite']);
+    expect(sessao(all(['stepsInvite']), { holdDayStart: true })).toEqual([]);
   });
 
   it('o convite que já está na tela NÃO é expulso quando algo do início de dia fica pronto depois (regra 3 vale)', () => {
-    const ready: PresentationReady = all(['restSetup']);
-    const shown = new Set<PresentationId>(['restSetup']);
-    expect(pickPresentation(ready, 'restSetup', undefined, { shown })).toBe('restSetup');
+    const ready: PresentationReady = all(['stepsInvite']);
+    const shown = new Set<PresentationId>(['stepsInvite']);
+    expect(pickPresentation(ready, 'stepsInvite', undefined, { shown })).toBe('stepsInvite');
     ready.dailyReport = true;
-    expect(pickPresentation(ready, 'restSetup', undefined, { shown })).toBe('restSetup');
+    expect(pickPresentation(ready, 'stepsInvite', undefined, { shown })).toBe('stepsInvite');
   });
 
   it('Soulmon dormindo à espera de ser acordado (`holdDayStart`): NADA do início de dia, celebração ou convite entra; o que nasce de gesto, sim', () => {
     const ctx: PresentationContext = { holdDayStart: true };
     expect(sessao(TUDO, ctx)).toEqual([]);
     expect(pickPresentation(all(['triage', 'dailyReport']), null, undefined, ctx)).toBe('triage');
-    expect(pickPresentation(all(['buildingIntro', 'nightmare']), null, undefined, ctx)).toBe('buildingIntro');
+    expect(pickPresentation(all(['areaIntro', 'nightmare']), null, undefined, ctx)).toBe('areaIntro');
     expect(pickPresentation(all(['mapTutorial']), null, undefined, ctx)).toBe('mapTutorial');
     expect(pickPresentation(all(['catalogOnboarding']), null, undefined, ctx)).toBe('catalogOnboarding');
     // acordou: a mesma fila libera o pesadelo logo em seguida (D-68)
@@ -196,7 +202,7 @@ describe('D-64 — o INÍCIO DE DIA (REGISTRO §111): ordem e TETO de 3 modais',
     expect(isDayStartActive(all(['levelUp']))).toBe(true);
     expect(isDayStartActive({}, { shown: new Set<PresentationId>(['dayGoals']) })).toBe(true);
     // convite/balão não são início de dia
-    expect(isDayStartActive(all(['restSetup', 'unlockToast', 'noticeToast']))).toBe(false);
+    expect(isDayStartActive(all(['stepsInvite', 'unlockToast', 'noticeToast']))).toBe(false);
   });
 
   it('sem `ctx` nada muda: a fila continua a de sempre (sem teto, sem espera)', () => {

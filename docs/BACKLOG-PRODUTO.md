@@ -46,6 +46,7 @@
   `spriteUrlFacesLeft` em `utils/sprites.ts`). Conferir no aparelho, lado a lado, antes de dar como feito.
 
 ## Evolução
+- **Zênite usa a aparência de uma forma Apoteose** (29/11/2026, pedido do dono na sessão de marketing; SÓ BACKLOG, prioridade baixa): o jogador no Zênite pode usar a aparência de uma forma Apoteose, mantendo o estágio e o poder do Zênite. Hoje não existe (`trocaLateral.ts` exclui `rookie` e `ultra`). Prazo de referência: antes de os primeiros jogadores chegarem ao Zênite (cerca de 3 meses). Nas palavras do dono: "ainda demorará 3 meses até alguém chegar a esse ponto, até lá vamos implementar mas agora temos que priorizar outras coisas". Os posts fixos do Zênite saem sem essa nota até a função existir; ao implementar, avisar a sessão de marketing.
 - ✅ **FEITO (20/10/2026, REGISTRO §153; fragmento por esforço, `utils/soulFragment.ts`)** — **"Steps" viram Fragmentos de Alma** (20/10/2026, dono): trocar o nome/medida "steps" da evolução por uma MOEDA nova, **Fragmento de Alma**,
   para ficar claro. Ideia do dono: cada ação concluída dá 1 fragmento; ao juntar X fragmentos eles são CONSUMIDOS e o Soulmon evolui.
   A pensar antes de construir (hoje a regra mora em `utils/evolutionGauge.ts`, decisão de 11/10/2026):

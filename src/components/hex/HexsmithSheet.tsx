@@ -303,7 +303,7 @@ function SlotPanel({ slot, isPt, language, gs, aviso, onClose, onForge, onEquip,
   const selName = sel ? hexValueName(slot, selValue, isPt) : '';
 
   return (
-    <ModalSheet open title={`${tx(HEX_SLOT_COPY[slot].port, isPt)} · ${tx(HEX_SLOT_COPY[slot].effect, isPt)}`} onClose={onClose} onBack={onClose} language={language as Language}
+    <ModalSheet open title={`${tx(HEX_SLOT_COPY[slot].port, isPt)} · ${tx(HEX_SLOT_COPY[slot].effect, isPt)}`} onClose={onClose} onBack={onClose} moldura="dono" fundoVazio language={language as Language}
       info={{ label: tx(HEX_SLOT_COPY[slot].port, isPt), content: <span data-hex-slot-info>{tx(HEX_SLOT_COPY[slot].desc, isPt)}</span> }}
       footer={sel ? (
         <div data-hex-forge-footer className="sm2-hex-footer">
@@ -317,6 +317,7 @@ function SlotPanel({ slot, isPt, language, gs, aviso, onClose, onForge, onEquip,
           {selRefusal && <p id={refusalId} data-hex-refusal={selRefusal} style={{ ...sm2Hint, textAlign: 'center' }}>{hexRefusalText(selRefusal, isPt, isEl ? selName : undefined)}</p>}
         </div>
       ) : undefined}>
+      <div className="sm2-nova-corpo">
       <div data-hex-panel={slot} className="sm2-hex-panel">
         {/* 09/11/2026 (dono): embaixo do título, o que a Porta FAZ — mesma fonte, branco, bold, menor. */}
         <p data-hex-desc={slot} className="sm2-hex-desc">{tx(HEX_SLOT_COPY[slot].desc, isPt)}</p>
@@ -431,6 +432,7 @@ function SlotPanel({ slot, isPt, language, gs, aviso, onClose, onForge, onEquip,
             </div>
           )}
         </section>
+      </div>
       </div>
     </ModalSheet>
   );

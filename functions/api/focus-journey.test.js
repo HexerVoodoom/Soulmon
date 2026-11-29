@@ -22,6 +22,27 @@ const at = (min) => vi.setSystemTime(T0 + min * 60_000);
 afterEach(() => vi.useRealTimers());
 
 describe('/api/focus-journey (§247)', () => {
+  it('uma jornada não passa de 8 essências, somando os recibos que ela já tinha', async () => {
+    vi.useFakeTimers(); at(0);
+    const env = envFake();
+    const { active } = await call(env, { action: 'start', mode: 'p50', env: 'forest', keys: ['brejo'], day: DIA });
+    env.store.set(`fjd:${ID}:${DIA}`, JSON.stringify({ day: DIA, items: 0, ess: 8, done: 0, claims: [`${active.sid}:x`], grants: { [`${active.sid}:x`]: [{ kind: 'essence', id: 'agua', qty: 8 }] } }));
+    at(60);
+    const r = await call(env, { action: 'claim' });
+    expect(r.ledger.ess).toBe(8);
+  });
+  it('o GET de hoje devolve o que ontem pagou (resposta do claim perdida)', async () => {
+    vi.useFakeTimers(); at(0);
+    const env = envFake();
+    const { active } = await call(env, { action: 'start', mode: 'p25', env: 'forest', keys: [], day: DIA });
+    at(30);
+    await call(env, { action: 'claim' });
+    at(24 * 60);
+    const r = await onRequest({ request: new Request(`https://x/api/focus-journey?id=${ID}&day=2026-11-09`, { headers: { 'X-Dono': ID } }), env }).then(x => x.json());
+    expect(r.grants).toEqual({});
+    expect(r.previous.day).toBe(DIA);
+    expect(r.previous.grants[`${active.sid}:done`]).toBeDefined();
+  });
   it('outra conta não mexe na jornada', async () => {
     const env = envFake();
     expect((await call(env, { action: 'start', mode: 'p25', env: 'forest', keys: [], day: DIA }, 'c'.repeat(32))).status).toBe(403);

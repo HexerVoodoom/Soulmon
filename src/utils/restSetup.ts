@@ -1,24 +1,18 @@
 /**
- * O HORÁRIO DE DORMIR É OBRIGATÓRIO (D-24, dono, 18/10/2026).
+ * O HORÁRIO DE DORMIR é perguntado no ONBOARDING (dono, 25/11/2026), no passo logo depois das dificuldades e forças.
+ * Revoga o intersticial obrigatório da Home (D-24): quem já passou do onboarding não vê pergunta nenhuma, mantém o
+ * horário salvo (ou o padrão) e edita em Configurações. Mesmos campos de sempre (`rest.window`/`windowConfirmed`).
  *
- * Antes (G8, 01/10/2026) o convite do sono era opcional e esperava o 2º dia de
- * uso. Agora o intersticial `restSetup` está pronto SEMPRE que a pessoa ainda
- * não confirmou o horário (`rest.windowConfirmed !== true`) — jogador novo
- * (logo depois do tour) e save antigo — e só fecha confirmando.
- *
- * Por que obrigatório: sem horário escolhido, o lembrete, o sono automático, a
- * noite e o pesadelo da manhã rodam em cima de um padrão que a pessoa nunca viu.
- *
- * Função PURA.
+ * Funções PURAS.
  */
-export function shouldShowRestSetup({ confirmed }: { confirmed: boolean | undefined }): boolean {
-  return confirmed !== true;
-}
+import type { RestWindow } from './restWindow';
 
-/** "Manhã" para efeito de texto (o convite aparece de qualquer jeito). */
-export const REST_SETUP_MORNING_END_HOUR = 12;
+export const DEFAULT_SLEEP_WINDOW: RestWindow = { start: '23:00', end: '07:00' };
 
-/** É manhã? Só muda o "bom dia" do texto, nunca se o convite aparece. */
-export function isMorning(now: Date): boolean {
-  return now.getHours() < REST_SETUP_MORNING_END_HOUR;
+const HORA = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+/** Leitura tolerante: campo vazio ou ilegível vale o padrão daquele lado. Nunca tranca o onboarding. */
+export function onboardingSleepWindow(start: unknown, end: unknown): RestWindow {
+  const ok = (v: unknown, padrao: string) => (typeof v === 'string' && HORA.test(v) ? v : padrao);
+  return { start: ok(start, DEFAULT_SLEEP_WINDOW.start), end: ok(end, DEFAULT_SLEEP_WINDOW.end) };
 }

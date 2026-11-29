@@ -38,6 +38,8 @@ import { sanitizeConquistasPagas } from './_conquistas.js';
 import { sanitizeMercMission } from './_mercMission.js';
 import { sanitizeBossShards } from './_bossShards.js';
 import { sanitizeDayPlan } from './_dayPlan.js';
+import { sanitizeCoachSeen } from './_coachSeen.js';
+import { sanitizeAreaIntrosSeen } from './_areaIntros.js';
 import { sanitizeNightmares } from './_nightmares.js';
 import { sanitizeFichaJornada, enforceImmutableFicha } from './_fichaJornada.js';
 import { enforceImmutableElementoJornada } from './_elementoJornada.js';
@@ -444,8 +446,11 @@ async function onRequestBruto({ request, env }) {
     // Recibos da jornada do foco já creditados (§247): só a forma. Quem paga é `/api/focus-journey` (razão `fjd:`).
     if ('journeyCredited' in state) {
       const j = state.journeyCredited;
-      const ok = j && typeof j === 'object' && typeof j.day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(j.day) && Array.isArray(j.ids);
-      if (ok) state.journeyCredited = { day: j.day, ids: [...new Set(j.ids.filter(x => typeof x === 'string' && x.length > 0 && x.length <= 60))].slice(-80) };
+      const dia = d => (d && typeof d === 'object' && typeof d.day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d.day) && Array.isArray(d.ids)
+        ? { day: d.day, ids: [...new Set(d.ids.filter(x => typeof x === 'string' && x.length > 0 && x.length <= 60))].slice(-80) } : null);
+      const base = dia(j);
+      const older = dia(j?.older);
+      if (base) state.journeyCredited = older && older.day < base.day ? { ...base, older } : base;
       else delete state.journeyCredited;
     }
     // Cartas do Mensageiro já creditadas (§241): só a forma e o teto.
@@ -541,6 +546,16 @@ async function onRequestBruto({ request, env }) {
     if ('dayPlan' in state) {
       const q = sanitizeDayPlan(state.dayPlan);
       if (q) state.dayPlan = q; else delete state.dayPlan;
+    }
+    // Tutoriais de apontar vistos (`coachSeen`): chaves curtas, teto 50. Espelho de `sanitizeCoachSeen` (cliente).
+    if ('coachSeen' in state) {
+      const q = sanitizeCoachSeen(state.coachSeen);
+      if (q.length) state.coachSeen = q; else delete state.coachSeen;
+    }
+    // Intros de prédio vistas (`areaIntrosSeen`): só ids de área. Espelho de `sanitizeAreaIntrosSeen` (cliente).
+    if ('areaIntrosSeen' in state) {
+      const q = sanitizeAreaIntrosSeen(state.areaIntrosSeen);
+      if (q.length) state.areaIntrosSeen = q; else delete state.areaIntrosSeen;
     }
     // Pesadelos (15/10/2026): `fought` so strings, ciclo do sonho bom (`lurkDays` <= 6, `goodDream` booleano, `goodDreams` 0..9999).
     // Espelho de `sanitizeNightmareState` (cliente); nunca recusa o save.

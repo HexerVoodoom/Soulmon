@@ -7,6 +7,8 @@ import { grantGuildTrophy } from './guildClaimLocal';
  */
 export interface MailItem {
   mid: string; bodyPt: string; bodyEn: string; bits: number; emblems: number;
+  /** Créditos do presente. Creditados SÓ pelo servidor no resgate; o save não soma nada (o saldo é espelho do entitlement). */
+  credits?: number;
   /** ANEXO (§482): id de uma decoração que a carta entrega ao resgatar (ex.: o Fliperama de Canto). Só o servidor define. */
   item?: string;
   /** Caixa de cartas (§246). Cartas de servidor antigo chegam sem estes campos: lidos como carta nova e sem resgate. */
@@ -28,8 +30,8 @@ export interface MailItem {
 }
 export type MailKind = 'gift' | 'friend-invite' | 'guild-invite' | 'global' | 'guild-war';
 /** O que o servidor entregou num resgate: só o prêmio e o título. */
-export interface MailGrant { mid: string; titlePt?: string; titleEn?: string; bits: number; emblems: number; item?: string }
-export interface MailState { gamePoints?: number; emblems?: number; mailClaimed?: string[]; ownedFurniture?: string[] }
+export interface MailGrant { mid: string; titlePt?: string; titleEn?: string; bits: number; emblems: number; credits?: number; item?: string }
+export interface MailState { gamePoints?: number; emblems?: number; mailClaimed?: string[]; ownedFurniture?: string[]; credits?: number; accountTier?: 'demo' | 'paid' }
 
 const CLAIMED_MAX = 100;
 
@@ -54,7 +56,7 @@ export function applyMail<T extends MailState>(prev: T, mail: MailItem): T {
 }
 
 /** Tem item a resgatar. */
-export const hasPendingReward = (m: MailItem): boolean => (m.bits > 0 || m.emblems > 0 || !!m.item) && !m.claimedAt;
+export const hasPendingReward = (m: MailItem): boolean => (m.bits > 0 || m.emblems > 0 || (m.credits ?? 0) > 0 || !!m.item) && !m.claimedAt;
 /** Convite de amizade com o que o servidor precisa para responder. */
 export const isFriendInvite = (m: MailItem): m is MailItem & { fromPid: string } => m.kind === 'friend-invite' && typeof m.fromPid === 'string' && m.fromPid.length > 0;
 /** Carta de guerra de clã (22/11/2026): "Batalha encontrada", com o botão Assistir (reproduz pela semente gravada). Sem prêmio e sem push. */
@@ -73,22 +75,24 @@ export const mailTitle = (m: MailItem, isPt: boolean): string => (isPt ? m.title
 export const mailBody = (m: MailItem, isPt: boolean): string => (isPt ? m.bodyPt : m.bodyEn);
 
 /** Ex.: "6 de Honra e 10 Bits". Vazio se não há item. */
-export function rewardText(r: { bits: number; emblems: number; item?: string; items?: readonly string[] }, isPt: boolean): string {
+export function rewardText(r: { bits: number; emblems: number; credits?: number; item?: string; items?: readonly string[] }, isPt: boolean): string {
   const nomes = [...(r.items ?? (r.item ? [r.item] : []))].map(id => {
     const it = ALL_SHOP_ITEMS.find(i => i.id === id);
     return it ? (isPt ? it.namePt : it.nameEn) : '';
   }).filter(Boolean);
   return [
     ...nomes,
+    (r.credits ?? 0) > 0 ? `${r.credits} ${isPt ? 'Créditos' : 'Credits'}` : '',
     r.emblems > 0 ? `${r.emblems} ${isPt ? 'de Honra' : 'Honor'}` : '',
     r.bits > 0 ? `${r.bits} Bits` : '',
   ].filter(Boolean).join(isPt ? ' e ' : ' and ');
 }
 
 /** O total do pop-up do "Resgatar tudo". */
-export function sumGrants(list: readonly { bits: number; emblems: number; item?: string }[]): { bits: number; emblems: number; items?: string[] } {
+export function sumGrants(list: readonly { bits: number; emblems: number; credits?: number; item?: string }[]): { bits: number; emblems: number; credits?: number; items?: string[] } {
   const items = list.flatMap(g => (g.item ? [g.item] : []));
-  return { bits: list.reduce((t, g) => t + g.bits, 0), emblems: list.reduce((t, g) => t + g.emblems, 0), ...(items.length ? { items } : {}) };
+  const credits = list.reduce((t, g) => t + (g.credits ?? 0), 0);
+  return { ...(credits ? { credits } : {}), bits: list.reduce((t, g) => t + g.bits, 0), emblems: list.reduce((t, g) => t + g.emblems, 0), ...(items.length ? { items } : {}) };
 }
 
 /** Cartas que o servidor já entregou mas que o save ainda não registrou (app fechou entre o resgate e o crédito): creditar de novo é seguro, `applyMail` deduplica. */

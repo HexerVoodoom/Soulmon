@@ -110,8 +110,12 @@ describe('funil grátis — identidade do canvas', () => {
     expect(screen.getByText("What's already a strength?")).toBeTruthy();
     fireEvent.click(screen.getByRole('group').querySelector('button')!);
     fireEvent.click(btn('Continue'));
+    expect(screen.getByText('When does your Soulmon sleep?')).toBeTruthy();
+    fireEvent.click(btn('Continue'));
     expect(screen.getByText('Add tasks to list')).toBeTruthy();
     // voltar pela seta
+    fireEvent.click(btn('Back'));
+    expect(screen.getByText('When does your Soulmon sleep?')).toBeTruthy();
     fireEvent.click(btn('Back'));
     expect(screen.getByText("What's already a strength?")).toBeTruthy();
   });
@@ -122,6 +126,7 @@ describe('funil grátis — identidade do canvas', () => {
       fireEvent.click(screen.getByRole('group').querySelector('button')!);
       fireEvent.click(btn('Continue'));
     }
+    fireEvent.click(btn('Continue')); // horário de dormir
     const caixas = Array.from(document.querySelectorAll('[data-starter-item] input[type=checkbox]')) as HTMLInputElement[];
     expect(caixas.length).toBeGreaterThan(0);
     expect(caixas.every(c => c.checked)).toBe(true);
@@ -137,6 +142,7 @@ describe('funil grátis — identidade do canvas', () => {
       fireEvent.click(screen.getByRole('group').querySelector('button')!);
       fireEvent.click(btn('Continue'));
     }
+    fireEvent.click(btn('Continue')); // horário de dormir
     const campo = document.querySelector('[data-first-task] input') as HTMLInputElement;
     expect(campo.value.length).toBeGreaterThan(5);
     expect(screen.getByText('One task to finish (optional)')).toBeTruthy();
@@ -269,6 +275,8 @@ describe('01/10/2026 — fechar no meio e voltar de onde parou', () => {
     fireEvent.click(btn('Continue'));
     fireEvent.click(screen.getByRole('group').querySelector('button')!);
     fireEvent.click(btn('Continue'));
+    fireEvent.change(screen.getByLabelText('Sleeps'), { target: { value: '22:15' } }); // horário de dormir
+    fireEvent.click(btn('Continue'));
     fireEvent.click(btn('Continue'));
     responderNascimento();
     entrarNaDemoPeloOvo();
@@ -276,5 +284,6 @@ describe('01/10/2026 — fechar no meio e voltar de onde parou', () => {
     expect(data.userName).toBe('Ana Lua');
     expect(data.catalogChoice.areas.length).toBe(1);
     expect(data.catalogChoice.struggles.length).toBe(1);
+    expect(data.restWindow).toEqual({ start: '22:15', end: '07:00' });
   });
 });

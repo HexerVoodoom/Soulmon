@@ -6,9 +6,8 @@ import { usePresentationQueue } from './usePresentationQueue';
 import { closeTopBackLayer } from '../utils/backStack';
 import { PRESENTATION_IDLE, type PresentationId, type PresentationReady } from '../utils/presentationQueue';
 import { PresentationSlot } from '../components/PresentationSlot';
-import { pendingBuildingIntros, markBuildingIntroSeen, seedBuildingIntrosSeen } from '../utils/buildingIntro';
+import { pendingAreaIntro, markAreaIntroSeen } from '../utils/areaIntro';
 import { levelUpPending, applyLevelUpCelebrated } from '../utils/levelUp';
-import { bondLevelFor } from '../utils/bond';
 
 afterEach(() => { cleanup(); vi.useRealTimers(); });
 
@@ -121,11 +120,11 @@ describe('PresentationSlot: erro de render e chunk que não carrega não travam 
 // ---------------------------------------------------------------------------
 // O CENÁRIO EXATO DO DONO (14/10/2026): "começou um dia novo, subiu de nível, apareceu um modal de um mapa e o de se
 // comprometer com as três tarefas, e quebrou tudo. Fechei o jogo, abri de novo, veio um modal, depois outro modal do mapa."
-// O save abaixo usa as MESMAS funções puras do App (`pendingBuildingIntros`, `markBuildingIntroSeen`, `levelUpPending`,
+// O save abaixo usa as MESMAS funções puras do App (`pendingAreaIntro`, `markAreaIntroSeen`, `levelUpPending`,
 // `applyLevelUpCelebrated`, `bondLevelFor`) e a mesma regra "marca ao MOSTRAR"; "reiniciar" = desmontar tudo e montar de
 // novo com o save e o "visto do aparelho" que sobraram.
 // ---------------------------------------------------------------------------
-interface Save { totalXP: number; lastCelebratedLevel: number; buildingIntrosSeen: readonly string[]; checkInDone: boolean }
+interface Save { totalXP: number; lastCelebratedLevel: number; areaIntrosSeen: string[]; checkInDone: boolean }
 interface Device { reportShownFor: string | null }
 
 let ultimoSave: Save | null = null;
@@ -134,16 +133,16 @@ function Jogo({ save0, device, log }: { save0: Save; device: Device; log: Presen
   const [save, setSave] = useState(save0);
   ultimoSave = save;
   const [levelUpShown, setLevelUpShown] = useState<{ from: number; to: number } | null>(null);
-  const [introShown, setIntroShown] = useState<readonly string[]>([]);
+  const [introShown, setIntroShown] = useState<string | null>(null);
   const [reportOpen, setReportOpen] = useState(() => device.reportShownFor !== 'dia-2'); // o relatório do dia novo
   const [checkInOpen, setCheckInOpen] = useState(() => !save0.checkInDone);
   const levelUpEvent = levelUpPending(save.totalXP, save.lastCelebratedLevel);
-  const pend = pendingBuildingIntros(save.buildingIntrosSeen, bondLevelFor(save.totalXP));
+  const pend = pendingAreaIntro('area:mercado', save.areaIntrosSeen);
   const q = usePresentationQueue({
     ready: {
       levelUp: Boolean(levelUpEvent) || levelUpShown !== null,
       dailyReport: reportOpen,
-      buildingIntro: introShown.length > 0 || pend.length > 0,
+      areaIntro: introShown !== null || pend !== null,
       checkIn: checkInOpen,
     },
     // ao MOSTRAR: grava o "visto" (a mesma regra do App)
@@ -154,28 +153,27 @@ function Jogo({ save0, device, log }: { save0: Save; device: Device; log: Presen
         setSave(s => ({ ...s, lastCelebratedLevel: applyLevelUpCelebrated({ lastCelebratedLevel: s.lastCelebratedLevel, energyPoints: 0, evolutionStage: 'rookie' }, levelUpEvent.to).lastCelebratedLevel ?? s.lastCelebratedLevel }));
       }
       if (id === 'dailyReport') device.reportShownFor = 'dia-2';
-      if (id === 'buildingIntro' && pend.length > 0) {
-        const ids = pend;
-        setIntroShown(ids);
-        setSave(s => ({ ...s, buildingIntrosSeen: ids.reduce<readonly string[]>((a, b) => markBuildingIntroSeen(a, b) as readonly string[], s.buildingIntrosSeen) }));
+      if (id === 'areaIntro' && pend) {
+        setIntroShown(pend);
+        setSave(s => markAreaIntroSeen(s, pend));
       }
     },
   });
   const fecha = () => {
     if (q.current === 'levelUp') setLevelUpShown(null);
     if (q.current === 'dailyReport') setReportOpen(false);
-    if (q.current === 'buildingIntro') setIntroShown([]);
+    if (q.current === 'areaIntro') setIntroShown(null);
     if (q.current === 'checkIn') { setCheckInOpen(false); setSave(s => ({ ...s, checkInDone: true })); }
   };
   return <button type="button" data-testid="atual" onClick={fecha}>{q.current}</button>;
 }
 
 describe('cenário do dono: dia novo + level-up + prédio do mapa + compromisso das tarefas, tudo ao mesmo tempo', () => {
-  const inicial: Save = { totalXP: 100000, lastCelebratedLevel: 1, buildingIntrosSeen: [], checkInDone: false }; // sem limite por level (dono 12/11/2026): tudo abre no 1, então nada vem pré-marcado como visto
+  const inicial: Save = { totalXP: 100000, lastCelebratedLevel: 1, areaIntrosSeen: [], checkInDone: false }; // sem limite por level (dono 12/11/2026): tudo abre no 1, então nada vem pré-marcado como visto
   const toca = (el: HTMLElement) => act(() => { el.click(); });
 
   it('a sequência é resumo do dia -> mapa -> compromisso -> level-up (celebração por último), sem sobreposição; reiniciar NÃO repete o que foi mostrado', () => {
-    expect(pendingBuildingIntros(inicial.buildingIntrosSeen, bondLevelFor(inicial.totalXP)).length).toBeGreaterThan(0);
+    expect(pendingAreaIntro('area:mercado', inicial.areaIntrosSeen)).toBe('mercado');
     expect(levelUpPending(inicial.totalXP, inicial.lastCelebratedLevel)).not.toBeNull();
     const device: Device = { reportShownFor: null };
     const log1: PresentationId[] = [];
@@ -184,7 +182,7 @@ describe('cenário do dono: dia novo + level-up + prédio do mapa + compromisso 
     // D-64 (REGISTRO 111): o resumo vem primeiro; o level-up é celebração e entra DEPOIS do início de dia
     expect(atual().textContent).toBe('dailyReport');
     toca(atual());
-    expect(atual().textContent).toBe('buildingIntro');
+    expect(atual().textContent).toBe('areaIntro');
     // --- o dono fecha o jogo NO MEIO do mapa (sem terminar) e abre de novo ---
     const salvo = ultimoSave!;
     a.unmount();
@@ -198,31 +196,26 @@ describe('cenário do dono: dia novo + level-up + prédio do mapa + compromisso 
     toca(b.getByTestId('atual'));
     expect(b.getByTestId('atual').textContent).toBe(PRESENTATION_IDLE);
     expect(log2).toEqual(['checkIn', 'levelUp']);
-    expect(log1).toEqual(['dailyReport', 'buildingIntro']);
+    expect(log1).toEqual(['dailyReport', 'areaIntro']);
   });
 
   it('REPRODUÇÃO DO BUG ANTIGO: marcar "visto" só ao FECHAR faz o mapa voltar na abertura seguinte', () => {
-    // o desenho antigo: `buildingIntrosSeen` só era gravado em "Depois"/"Ir lá" (ao fechar)
-    const seenAoFechar = inicial.buildingIntrosSeen;
-    const antes = pendingBuildingIntros(seenAoFechar, bondLevelFor(inicial.totalXP));
-    expect(antes.length).toBeGreaterThan(0);
-    // fechou o app no meio: nada foi gravado, então a próxima abertura traz TODOS de novo
-    expect(pendingBuildingIntros(seenAoFechar, bondLevelFor(inicial.totalXP))).toEqual(antes);
-    // o desenho novo grava ao MOSTRAR: a próxima abertura não traz nenhum
-    const seenAoMostrar = antes.reduce<readonly string[]>((a, id) => markBuildingIntroSeen(a, id) as readonly string[], seenAoFechar);
-    expect(pendingBuildingIntros(seenAoMostrar, bondLevelFor(inicial.totalXP))).toEqual([]);
+    // o desenho antigo só gravava o "visto" ao fechar: fechar o app no meio trazia a intro de novo
+    expect(pendingAreaIntro('area:mercado', inicial.areaIntrosSeen)).toBe('mercado');
+    // o desenho novo grava ao MOSTRAR: a próxima abertura não traz nada
+    expect(pendingAreaIntro('area:mercado', markAreaIntroSeen(inicial, 'mercado').areaIntrosSeen)).toBeNull();
   });
 
   it('REPRODUÇÃO DO BUG ANTIGO: a cadeia recalculada a cada render expulsava o resumo do dia da tela', () => {
     // cadeia antiga (App.tsx antes de 14/10/2026): o prédio novo (2º) ficava ACIMA do resumo do dia
-    const antiga = (r: PresentationReady) => (r.buildingIntro ? 'buildingIntro' : r.dailyReport ? 'dailyReport' : r.checkIn ? 'checkIn' : 'welcome');
+    const antiga = (r: PresentationReady) => (r.areaIntro ? 'areaIntro' : r.dailyReport ? 'dailyReport' : r.checkIn ? 'checkIn' : 'welcome');
     expect(antiga({ dailyReport: true })).toBe('dailyReport'); // a pessoa está lendo o resumo...
-    expect(antiga({ dailyReport: true, buildingIntro: true })).toBe('buildingIntro'); // ...e o mapa DESMONTA o resumo
+    expect(antiga({ dailyReport: true, areaIntro: true })).toBe('areaIntro'); // ...e o mapa DESMONTA o resumo
     // a fila nova: quem está na tela fica
     const { result, rerender } = renderHook((p: { ready: PresentationReady }) => usePresentationQueue({ ready: p.ready }), {
       initialProps: { ready: { dailyReport: true } as PresentationReady },
     });
-    rerender({ ready: { dailyReport: true, buildingIntro: true } });
+    rerender({ ready: { dailyReport: true, areaIntro: true } });
     expect(result.current.current).toBe('dailyReport');
   });
 });
@@ -232,7 +225,7 @@ describe('cenário do dono: dia novo + level-up + prédio do mapa + compromisso 
 // depois; o teto de 3 modais vale POR ABERTURA do app (o hook acumula o que já foi mostrado).
 // ---------------------------------------------------------------------------
 describe('usePresentationQueue — início de dia (acordar, teto de 3)', () => {
-  const MANHA: PresentationReady = { nightmare: true, dream: true, dailyReport: true, dayGoals: true, checkIn: true, levelUp: true, evolveTask: true, restSetup: true };
+  const MANHA: PresentationReady = { nightmare: true, dream: true, dailyReport: true, dayGoals: true, checkIn: true, levelUp: true, evolveTask: true, stepsInvite: true };
 
   it('dormindo à espera de ser acordado: a fila fica ociosa; ao acordar o PESADELO entra logo (D-68)', () => {
     const { result, rerender } = renderHook((p: { hold: boolean }) => usePresentationQueue({ ready: MANHA, holdDayStart: p.hold }), { initialProps: { hold: true } });
@@ -261,11 +254,13 @@ describe('usePresentationQueue — início de dia (acordar, teto de 3)', () => {
     fecha();
     expect(a.getByTestId('atual').textContent).toBe('dayGoals');
     fecha();
+    expect(a.getByTestId('atual').textContent).toBe('stepsInvite');
+    fecha();
     expect(a.getByTestId('atual').textContent).toBe(PRESENTATION_IDLE);
-    expect(vistos).toEqual(['nightmare', 'dailyReport', 'dayGoals']);
+    expect(vistos).toEqual(['nightmare', 'dailyReport', 'dayGoals', 'stepsInvite']);
     a.unmount();
     // próxima ABERTURA (hook novo, `shown` vazio): o que sobrou aparece
-    const b = renderHook(() => usePresentationQueue({ ready: { levelUp: true, evolveTask: true, restSetup: true } }));
+    const b = renderHook(() => usePresentationQueue({ ready: { levelUp: true, evolveTask: true, stepsInvite: true } }));
     expect(b.result.current.current).toBe('levelUp');
   });
 });

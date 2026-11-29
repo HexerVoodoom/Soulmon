@@ -13,8 +13,9 @@ function dia(sessoes: number, chaves: readonly JourneyKeyId[], seed0: number) {
   let l = emptyLedger('2026-11-08');
   for (let s = 0; s < sessoes; s++) {
     const seed = seed0 * 31 + s;
-    for (const ch of journeyChests(seed, 'p25')) l = capLoot(l, `${seed}:${ch.k}`, chestLoot(seed, ch, chaves, 'forest')).ledger;
-    l = capLoot({ ...l, done: l.done + 1 }, `${seed}:done`, completionLoot(seed, l.done + 1, 'forest')).ledger;
+    const antes = l.ess;
+    for (const ch of journeyChests(seed, 'p25')) l = capLoot(l, `${seed}:${ch.k}`, chestLoot(seed, ch, chaves, 'forest'), l.ess - antes).ledger;
+    l = capLoot({ ...l, done: l.done + 1 }, `${seed}:done`, completionLoot(seed, l.done + 1, 'forest'), l.ess - antes).ledger;
   }
   return l;
 }
@@ -29,9 +30,9 @@ describe('balanço da jornada (§247)', () => {
   it.skipIf(!process.env.JORNADA_MEDIR)('tabela', () => {
     for (const [n, m] of Object.entries({ sem1, com1, sem2, com2, com4 })) console.log(`MED ${n} itens=${m.itens.toFixed(2)} ess=${m.ess.toFixed(2)}`);
   });
-  it('uma sessão sem chave rende ~5,2 itens + ~1,8 essência (6 baús + a conclusão; 25% dos baús comuns da floresta, de 4 elementos, viram essência: §512)', () => {
-    expect(sem1.itens + sem1.ess).toBeCloseTo(7, 1);
-    expect(sem1.ess).toBeCloseTo(1.76, 1);
+  it('uma sessão sem chave rende ~5,2 itens e ~8 essências, o teto por jornada (dono, 29/11/2026)', () => {
+    expect(sem1.itens).toBeCloseTo(5.24, 1);
+    expect(sem1.ess).toBeGreaterThan(7.9);
   });
   it('teto por sessão: itens (fora essência) de uma sessão nunca passam de 1 por baú (6 no p25, 10 no p50)', () => {
     for (const mode of ['p25', 'p50'] as const) for (let s = 0; s < 500; s++) {
@@ -45,12 +46,12 @@ describe('balanço da jornada (§247)', () => {
     expect(taxa(2)).toBeCloseTo(0.15, 1);
     expect(taxa(3)).toBeCloseTo(0.20, 1);
     expect(taxa(4)).toBeCloseTo(0.25, 1);
-    expect(chestLoot(3, { k: 0, at: 0.1, type: 'brejo' }, ['brejo'], 'forest', 3)).toEqual([{ kind: 'essence', id: expect.stringMatching(/^(planta|vida|vigor|ar)$/), qty: 2 }]);
+    expect(chestLoot(3, { k: 0, at: 0.1, type: 'brejo' }, ['brejo'], 'forest', 3, false)).toEqual([{ kind: 'essence', id: expect.stringMatching(/^[a-z_]{2,24}$/), qty: 2 }]);
   });
   it('as chaves rendem mais, sem passar dos tetos do dia', () => {
     /* Opção A (22/11/2026): especial paga 1 item raro, então as chaves mudam a qualidade, não a contagem. */
     expect(com1.itens + com1.ess).toBeGreaterThanOrEqual(sem1.itens + sem1.ess - 0.01);
-    expect(com1.ess).toBeGreaterThan(sem1.ess);
+    expect(com1.ess).toBeGreaterThan(7.9); // os dois no teto da jornada
     expect(com4.itens).toBeLessThanOrEqual(JOURNEY_ITEMS_DAILY_CAP);
     expect(com4.ess).toBeLessThanOrEqual(JOURNEY_ESSENCES_DAILY_CAP);
   });

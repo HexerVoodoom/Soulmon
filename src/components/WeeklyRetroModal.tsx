@@ -8,7 +8,7 @@
  *
  * Layout (redo de 16/11, críticas do dono): UM card liso (sem `border-image`, nada esticado) e a chama como ARTE PELADA no topo,
  * centrada, METADE DENTRO e METADE FORA da borda de cima (o mesmo recurso do `TicketBuyModal`/`ShopItemSheet`); o Soulmon fica
- * por baixo da chama, inteiro, sem ninguém por cima. O botão é o `CtaButton` tom `acao` (o mesmo do site e de "Criar poção elemental").
+ * por baixo da chama, inteiro, sem ninguém por cima. O botão é o `CtaButton` (o mesmo de "Criar poção elemental").
  *
  * A regra (quem ganha o bônus, contagens, semana) mora em `utils/weeklyRetro.ts`; aqui é só a
  * apresentação. Ver o cartão do bônus NÃO conclui nada: o bônus paga na conclusão real.
@@ -223,7 +223,7 @@ function WeeklyRetroDialog({ language, retro, spriteNow, spritePrev, petName, on
           {isPt ? 'Toque para ver' : 'Tap to see'}
         </button>
       ) : (
-        <CtaButton tone="acao" width="auto" onClick={() => setStep('main')} autoFocus>
+        <CtaButton width="auto" onClick={() => setStep('main')} autoFocus>
           {isPt ? 'Continuar' : 'Continue'}
         </CtaButton>
       )}
@@ -320,7 +320,7 @@ function WeeklyRetroDialog({ language, retro, spriteNow, spritePrev, petName, on
         </div>
         <div className="rt-dock" data-retro-dock>
           <div className="rt-dock-in">
-            <CtaButton ref={ctaRef} tone="acao" fillMs={RETRO_FILL_MS} onFillComplete={onClose}>
+            <CtaButton ref={ctaRef} fillMs={RETRO_FILL_MS} onFillComplete={onClose}>
               {isPt ? 'Vamos começar a semana' : "Let's start the week"}
             </CtaButton>
           </div>

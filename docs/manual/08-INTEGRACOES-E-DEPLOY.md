@@ -473,7 +473,7 @@ o cliente exibe esses, nunca uma constante própria.
 
 | | |
 |---|---|
-| **Para quê** | A roda de até 12: Bosque, fio, marés, gestos, Feira, resgate, a Guerra de Guildas 4×4, a Casa/Loja e os três prédios do clã ([02 §56-A](02-REGRAS-DE-NEGOCIO.md#guilda)). O estado continua nas chaves `coop*` (sem migrar para `guild:*`). |
+| **Para quê** | A roda de até 6: Bosque, fio, marés, gestos, Feira, resgate, a Guerra de Guildas 4×4, a Casa/Loja e os três prédios do clã ([02 §56-A](02-REGRAS-DE-NEGOCIO.md#guilda)). O estado continua nas chaves `coop*` (sem migrar para `guild:*`). |
 | **Cliente** | `src/utils/community.ts` (bloco da Guilda: `getGuild`, `createGuild`, `joinGuild`, `guildThread`, `guildGesture`, `hitGuildRaid`, `getGuildRewards`, `claimGuildReward`, `leaveGuild`, …). Toda chamada leva `Authorization` e o `dayKey` do JOGADOR. |
 | **Servidor** | `functions/api/guild.js` (a resposta, `vistaDaGuilda`) + `functions/api/_coop.js` (estado e constantes) + `functions/api/_profile.js`. Classe de rate limit ÚNICA e leve: `GUILD_LIGHT` (60/min/IP, bucket `guild`) — nenhuma ação varre prefixo. |
 | **Credencial** | `GUILD_MEMBER_SECRET` — `wrangler secret put GUILD_MEMBER_SECRET` (só o NOME aqui, nunca o valor). Entra no id opaco do membro (`idOpacoDoMembro`, SHA-256 de `soulmon-guild-member|<segredo>|gid|save`, 16 hex). |

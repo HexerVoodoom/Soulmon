@@ -52,8 +52,8 @@ describe('forma BB — o interruptor', () => {
 });
 
 describe('forma BB — HP e nível', () => {
-  it('HP máx 6; o resto da escada segue igual', () => {
-    expect(getMaxHPForStage('bb')).toBe(6);
+  it('HP máx 1; o resto da escada segue igual', () => {
+    expect(getMaxHPForStage('bb')).toBe(1);
     expect(getMaxHPForStage('rookie')).toBe(3);
     expect(getMaxHPForStage('mega-power')).toBe(4);
   });
@@ -66,8 +66,8 @@ describe('forma BB — a virada não cobra nada', () => {
   it('sem requisito, sem perda de coração, sem dia perfeito, sem gauge, sem folga gasta', () => {
     const prev = base('bb');
     const r = computeDailyReset(prev, { now: WEDNESDAY }) as any;
-    expect(r.healthPoints).toBe(6);
-    expect(r.maxHealthPoints).toBe(6);
+    expect(r.healthPoints).toBe(1);
+    expect(r.maxHealthPoints).toBe(1);
     expect(r.perfectDays).toBe(0);
     expect(r.evolutionPoints ?? 0).toBe(0);
     expect(r.degeneratedByHP).toBe(false);
@@ -100,7 +100,7 @@ describe('forma BB — a virada não cobra nada', () => {
 
 describe('forma BB — sem dreno de fome nem de cocô', () => {
   it('fome (faminto há dias) não tira coração', () => {
-    const s: any = { evolutionStage: 'bb', healthPoints: 6, hunger: { v: 0, at: 0 } };
+    const s: any = { evolutionStage: 'bb', healthPoints: 1, hunger: { v: 0, at: 0 } };
     expect(applyHungerPenalty(s, 10 * 86_400_000)).toBe(s);
     const rookie = applyHungerPenalty({ ...s, evolutionStage: 'rookie', healthPoints: 3 }, 10 * 86_400_000);
     expect(rookie.healthPoints).toBeLessThan(3); // o mesmo save em rookie ainda perde (controle)
@@ -108,7 +108,7 @@ describe('forma BB — sem dreno de fome nem de cocô', () => {
   it('cocô não limpo não tira coração', () => {
     const now = new Date('2026-08-05T20:00:00').getTime();
     const s: any = {
-      evolutionStage: 'bb', healthPoints: 6, maxHealthPoints: 6, poopEventsShown: [0], poopEventsCompleted: [],
+      evolutionStage: 'bb', healthPoints: 1, maxHealthPoints: 1, poopEventsShown: [0], poopEventsCompleted: [],
       poopPenaltyClockAt: now - 20 * 3_600_000, lastResetDate: new Date(now).toDateString(), lastDayReport: { saveDay: 90 },
     };
     expect(applyPoopDrain(s, { now, isSleeping: false })).toBe(s);

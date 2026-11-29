@@ -29,9 +29,12 @@ const veladoLigado = () => VELADO_BUILD || isOnboardingVelado();
 import { ROTEIRO, BERCO, ANCIAO, t as tVelado } from './onboarding/sequencia/copy';
 import { urlDoAsset } from './onboarding/sequencia/assets';
 import { soulmonIntroLines } from '../utils/soulmonIntro';
+import { sizeNotice, sizeSeedOf } from '../utils/spriteScale';
 import { getPassive, rollPetPassive } from '../utils/passives';
 import { ScreenSkeleton } from './ui/ScreenSkeleton';
-import { sm2Button, sm2Hint, sm2Label, sm2Text, sm2TitleStyle, Field, FieldWarn, CheckRow, Chip } from './form/FormKit';
+import { sm2Button, sm2Hint, sm2Label, sm2Text, sm2TitleStyle, Field, FieldWarn, CheckRow, Chip, TimeField } from './form/FormKit';
+import { DEFAULT_SLEEP_WINDOW, onboardingSleepWindow } from '../utils/restSetup';
+import type { RestWindow } from '../utils/restWindow';
 import { STORAGE_KEYS } from '../utils/storageKeys';
 import { readLocal, writeLocal, writeJson, removeLocal } from '../utils/safeStorage';
 import { readOracleDraft, writeOracleDraft, clearOracleDraft } from '../utils/oracleDraft';
@@ -56,7 +59,7 @@ import { DEMO_BOND_LEVEL } from '../utils/demoMode';
 import { fetchBetaFull, fetchEntitlement } from '../utils/entitlements';
 import { isEmbedMode } from '../utils/embedMode';
 import { checarContaExcluidaNoLogin, restaurarContaNoLogin } from '../utils/cloudSave';
-import { assinarDiagnostico, textoDiagnosticoLogin } from '../utils/loginDiag';
+import { formatBirthDate, maskBirthDate, parseBirthDate } from '../utils/birthDate';
 import {
   isAuthConfigured, getCurrentEmail, entrarComGoogle, type AuthErro,
 } from '../utils/auth';
@@ -210,6 +213,8 @@ export type OnboardingCompleteData = {
   /** 11/10/2026: a PRIMEIRA TAREFA (editável; `undefined` = a pessoa esvaziou o
    *  campo). Esforço 1; o `App.tsx` a grava em `tasks`. */
   firstTask?: FirstTaskDraft;
+  /** O horário de dormir/acordar do passo de sono (25/11/2026). Ausente no 'upgrade': o horário salvo fica. */
+  restWindow?: RestWindow;
   catalogChoice?: {
     areas: LifeArea[];
     struggles: StruggleId[];
@@ -348,20 +353,6 @@ export function gateLoginOutcome(erro?: AuthErro): number {
     case 'dominio-nao-autorizado': case 'provedor-desligado': case 'popup-bloqueado': return 5;
     default: return 6;
   }
-}
-
-/** Linha técnica discreta (dono lê na tela do APK, sem logs): versão, plataforma, restauração, HTTP do GET /api/save, saveId[0..6]. */
-function LoginDiag() {
-  const [texto, setTexto] = useState(textoDiagnosticoLogin);
-  useEffect(() => {
-    setTexto(textoDiagnosticoLogin());
-    return assinarDiagnostico(() => setTexto(textoDiagnosticoLogin()));
-  }, []);
-  return (
-    <p data-login-diag style={{ margin: '12px 0 0', fontSize: 'var(--sm2-text-xs, 11px)', opacity: 0.6, color: 'var(--sm2-muted)', textAlign: 'center', wordBreak: 'break-all' }}>
-      {texto}
-    </p>
-  );
 }
 
 interface SavedProfile extends OracleInput { seed: number }
@@ -515,6 +506,8 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
   const STARTER_STEP = -12;
   // DEMO LOCAL: a escolha dos 5 iniciais aberta pelo botão DEMO do portão (código de telemetria 37).
   const DEMO_LOCAL_PICK = -13;
+  // O HORÁRIO DE DORMIR (dono, 25/11/2026): era um modal da Home; mora entre as forças e o ponto de partida (telemetria 51, código novo; `onboardingStepCode`).
+  const SLEEP_STEP = -16;
   /** A ordem do onboarding ANTES da escolha grátis/próprio — é o trecho que o
    *  rascunho do portão (`gateDraft.ts`) sabe retomar. */
   const QUIZ_STEPS = ORACLE_QUESTIONS.map((_, i) => QUIZ_START + i);
@@ -524,7 +517,7 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
   const RITUAL_PAGO = [1, 2, 3, 4];
   const PRE_ESCOLHA = [
     NAME_STEP, ...QUIZ_STEPS, ...DEEP_STEPS,
-    GOAL_STEP, STRUGGLE_STEP, STRENGTH_STEP, STARTER_STEP, ...RITUAL_PAGO, CHOICE_STEP,
+    GOAL_STEP, STRUGGLE_STEP, STRENGTH_STEP, SLEEP_STEP, STARTER_STEP, ...RITUAL_PAGO, CHOICE_STEP,
   ];
 
   // No upgrade o ritual começa direto na primeira pergunta: a intro só existe
@@ -649,6 +642,8 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
   const [areas, setAreas] = useState<LifeArea[]>(gate?.areas ?? []);
   const [struggles, setStruggles] = useState<StruggleId[]>(gate?.struggles ?? []);
   const [strengths, setStrengths] = useState<StrengthId[]>(gate?.strengths ?? []);
+  const [sleepStart, setSleepStart] = useState(gate?.sleepStart ?? DEFAULT_SLEEP_WINDOW.start);
+  const [sleepEnd, setSleepEnd] = useState(gate?.sleepEnd ?? DEFAULT_SLEEP_WINDOW.end);
   /** Itens do ponto de partida que a pessoa DESMARCOU (o resto entra). */
   const [starterOff, setStarterOff] = useState<string[]>(gate?.starterOff ?? []);
   const starterSet = useMemo(
@@ -769,14 +764,17 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
   const introLinhas = useMemo<NpcSequenceLine[]>(() => {
     if (!result) return [];
     const art = revealSprite?.url ?? PLACEHOLDER_ART.dormant;
-    return soulmonIntroLines({
+    const aviso = sizeNotice(sizeSeedOf({ soulmonMeta: { seed: result.seed } }), isPt);
+    const falas = soulmonIntroLines({
       name: introNome,
       element: result.dominantElement,
       alignment: result.dominantAlignment,
       petPassive: introPassive,
       categories: isUpgrade ? introCategories : starterKept.map(i => i.category),
       bio: result.creature.bio,
-    }, isPt ? 'pt' : 'en').map(text => ({ speaker: introNome, art, text }));
+    }, isPt ? 'pt' : 'en');
+    // A saudação ("Hi, I'm X") abre sempre; o aviso de porte vem logo depois dela.
+    return [falas[0], ...(aviso ? [aviso] : []), ...falas.slice(1)].map(text => ({ speaker: introNome, art, text }));
     // eslint-disable-next-line react-hooks/exhaustive-deps -- starterKept é derivado dos mesmos estados do ritual
   }, [result, revealSprite, introNome, introPassive, isUpgrade, introCategories, isPt, starterOff, starterSet]);
 
@@ -789,7 +787,7 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
     isUpgrade ? 0
       : step >= QUIZ_START && step < QUIZ_END ? 1
         : step >= DEEP_START && step < DEEP_END ? 2
-          : [GOAL_STEP, STRUGGLE_STEP, STRENGTH_STEP, STARTER_STEP].includes(step) ? 3
+          : [GOAL_STEP, STRUGGLE_STEP, STRENGTH_STEP, SLEEP_STEP, STARTER_STEP].includes(step) ? 3
             : 0;
 
   /** Um passo está respondido? B1/B4/B5 + 01/10/2026 — tudo obrigatório,
@@ -800,6 +798,8 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
     if (s === GOAL_STEP) return areas.length > 0;
     if (s === STRUGGLE_STEP) return struggles.length > 0;
     if (s === STRENGTH_STEP) return strengths.length > 0;
+    // Horário de dormir: já vem preenchido; esvaziar vale o padrão (`onboardingSleepWindow`).
+    if (s === SLEEP_STEP) return true;
     // Ponto de partida: ≥1 item mantido (catálogo sem sugestão nenhuma não
     // tranca ninguém — o tutorial do app cobre esse caso).
     if (s === STARTER_STEP) return starterSet.length === 0 || starterKept.length > 0;
@@ -986,11 +986,11 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
   useEffect(() => {
     if (!noPortao) return;
     writeGateDraft({
-      soulGoal, soulStruggle, consent, areas, struggles, strengths,
+      soulGoal, soulStruggle, consent, areas, struggles, strengths, sleepStart, sleepEnd,
       step: passoGravado, nickname, answers, testAnswers, starterOff,
       fullName, birthDate, birthDateText, birthTime, birthCity, timeUnknown,
     });
-  }, [noPortao, passoGravado, soulGoal, soulStruggle, consent, areas, struggles, strengths,
+  }, [noPortao, passoGravado, soulGoal, soulStruggle, consent, areas, struggles, strengths, sleepStart, sleepEnd,
     nickname, answers, testAnswers, starterOff, fullName, birthDate, birthDateText, birthTime, birthCity, timeUnknown]);
 
   // WP1.7 — grava o rascunho a cada mudança, só DENTRO do ritual pago (do nome
@@ -1217,7 +1217,8 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
     if (step === NAME_STEP) { setStep(gate?.step === undefined && !ambraVista.current ? AMBRA_INTRO : QUIZ_START); return; }
     if (step === GOAL_STEP) { setStep(STRUGGLE_STEP); return; }
     if (step === STRUGGLE_STEP) { setStep(STRENGTH_STEP); return; }
-    if (step === STRENGTH_STEP) { setStarterOff([]); setStep(STARTER_STEP); return; }
+    if (step === STRENGTH_STEP) { setStep(SLEEP_STEP); return; }
+    if (step === SLEEP_STEP) { setStarterOff([]); setStep(STARTER_STEP); return; }
     // Faixa E: nome completo, data, hora e cidade vêm ANTES do ovo (no upgrade/ritual o fluxo antigo segue).
     if (step === STARTER_STEP) { setStep(1); return; }
     // Gate 18+ (D-06): a MESMA data do mapa astral confirma a idade mínima.
@@ -1265,7 +1266,8 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
     if (step === GOAL_STEP) { setStep(DEEP_END - 1); return; }
     if (step === STRUGGLE_STEP) { setStep(GOAL_STEP); return; }
     if (step === STRENGTH_STEP) { setStep(STRUGGLE_STEP); return; }
-    if (step === STARTER_STEP) { setStep(STRENGTH_STEP); return; }
+    if (step === SLEEP_STEP) { setStep(STRENGTH_STEP); return; }
+    if (step === STARTER_STEP) { setStep(SLEEP_STEP); return; }
     if (step === CHOICE_STEP) { setStep(FAVORITE_STEP - 1); return; }
     // 13.19: da escolha do personagem volta-se ao reveal demo (a leitura
     // continua lá).
@@ -1312,28 +1314,18 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
   };
 
 
-  // Máscara DD/MM/AAAA: só dígitos, insere as barras sozinho enquanto digita.
+  // Digitação na ordem do idioma (`utils/birthDate.ts`); o valor salvo é sempre ISO.
   /** Oito dígitos digitados que não formam uma data real (31/02, ano fora de 1900..hoje): `birthDate` fica vazio. */
   const dataImpossivel = birthDateText.replace(/\D/g, '').length === 8 && !birthDate;
   const handleBirthDateChange = (raw: string) => {
-    const digits = raw.replace(/\D/g, '').slice(0, 8);
-    let masked = digits;
-    if (digits.length > 4) masked = `${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4)}`;
-    else if (digits.length > 2) masked = `${digits.slice(0, 2)}/${digits.slice(2)}`;
+    const masked = maskBirthDate(raw);
     setBirthDateText(masked);
-
-    if (digits.length === 8) {
-      const day = Number(digits.slice(0, 2));
-      const month = Number(digits.slice(2, 4));
-      const year = Number(digits.slice(4, 8));
-      const valid = year >= 1900 && year <= new Date().getFullYear()
-        && month >= 1 && month <= 12
-        && day >= 1 && day <= new Date(year, month, 0).getDate();
-      setBirthDate(valid ? `${digits.slice(4, 8)}-${digits.slice(2, 4)}-${digits.slice(0, 2)}` : '');
-    } else {
-      setBirthDate('');
-    }
+    setBirthDate(parseBirthDate(masked, lang));
   };
+  // Idioma trocado ou rascunho retomado: o texto é redesenhado a partir do ISO, senão 03/04 trocaria de sentido.
+  useEffect(() => {
+    if (birthDate) setBirthDateText(formatBirthDate(birthDate, lang));
+  }, [lang, birthDate]);
   /** Texto do erro de autenticação, nos dois idiomas. */
   const textoErroAuth = (() => {
     if (!authErro) return '';
@@ -1491,9 +1483,6 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
         >
           {isPt ? 'Ler a Política de Privacidade' : 'Read the Privacy Policy'}
         </a>
-        <p style={{ ...sm2Hint, marginLeft: 8, marginBottom: 8 }}>
-          {isPt ? '(aba nova; nada aqui se perde)' : '(new tab; nothing here is lost)'}
-        </p>
       </div>
       {/* AS DUAS CAIXAS JUNTAS, aceite em cima e idade logo abaixo — pedido
           do dono. Continuam sendo DUAS, e não uma frase só: juntar "sou
@@ -1513,11 +1502,6 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
               ? `Tenho ${MIN_AGE_YEARS} anos ou mais`
               : `I am ${MIN_AGE_YEARS} or older`}
           </CheckRow>
-          <p style={{ ...sm2Hint, marginTop: 6 }}>
-            {isPt
-              ? `${MIN_AGE_YEARS} anos é a idade mínima do Soulmon. Mais adiante pedimos sua data de nascimento, para o ritual do Oráculo; ela fica só no seu aparelho.`
-              : `${MIN_AGE_YEARS} is Soulmon's minimum age. Further on we ask for your date of birth, for the Oracle ritual; it stays only on your device.`}
-          </p>
         </div>
       )}
     </>
@@ -1570,6 +1554,7 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
     clearGateDraft();
     const catalogChoice = { areas, struggles, strengths, itemIds: starterKept.map(i => i.id) };
     const firstTask = firstTaskFrom(firstTaskValue, areas, isPt) ?? undefined;
+    const restWindow = isUpgrade ? undefined : onboardingSleepWindow(sleepStart, sleepEnd);
     if (flow === 'demo' && demoCharacterId) {
       await onComplete({
         mode: 'demo',
@@ -1580,6 +1565,7 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
         initialActivities: [],
         catalogChoice,
         firstTask,
+        restWindow,
         soulGoal: soulGoal.trim(),
         soulStruggle: soulStruggle.trim(),
         consent: consent ?? undefined,
@@ -1599,6 +1585,7 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
         initialActivities: [],
         catalogChoice,
         firstTask,
+        restWindow,
         soulGoal: soulGoal.trim(),
         soulStruggle: soulStruggle.trim(),
         consent: consent ?? undefined,
@@ -1720,7 +1707,7 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
 
   /** Onde a seta de voltar existe (B6). Espelha os ramos de `back()`. */
   const temVolta = !oracleDebugOpen && (
-    [GOAL_STEP, STRUGGLE_STEP, STRENGTH_STEP, STARTER_STEP, DEMO_PICK].includes(step)
+    [GOAL_STEP, STRUGGLE_STEP, STRENGTH_STEP, SLEEP_STEP, STARTER_STEP, DEMO_PICK].includes(step)
     || (step === CHOICE_STEP && !comprado && luz.fase === null) // comprou: não se volta atrás do que já foi pago
     || (step === DEMO_LOCAL_PICK && !isEmbedMode())
     || (step >= 1 && step < FAVORITE_STEP)
@@ -1830,7 +1817,7 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
             "Back" de texto no pé de cada tela saíram. Onde não há volta (a
             primeira tela, o nome logo depois da conta, a tela de tentar de
             novo, a geração, os reveals), a seta não aparece. */}
-        {temVolta && <BackArrow onClick={back} language={isPt ? 'pt-BR' : 'en-US'} />}
+        {temVolta && <BackArrow minimal onClick={back} language={isPt ? 'pt-BR' : 'en-US'} />}
 
         {/* Três pontos, um por bloco (ver `bloco`). `role=progressbar` com
             valuetext falado — leitor de tela diz "bloco 2 de 3", sem contar
@@ -1866,7 +1853,6 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
             sem checagem de idade por um lado da bifurcação. */}
         {step === IDENTITY_STEP && (
           <>
-          <LoginDiag />
           {/* A1 (checklist do dono, 01/10/2026): A MARCA é o LOGO do app
               (`src/assets/brand/final/logo-wordmark.png`, o wordmark SOUL/MON
               — DEFINITIVO desde 04/10/2026: gerado pelo dono com alfa real,
@@ -1905,10 +1891,7 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
               não mostra botão: sem auth o fluxo segue direto para os termos. */}
           {mostrarAuth && (
           <StepShell
-            title={isPt ? 'Entrar no Soulmon' : 'Sign in to Soulmon'}
-            hint={isPt
-              ? 'Sua conta guarda o progresso e amarra qualquer compra a você. A sessão fica salva — não precisa entrar de novo a cada vez.'
-              : 'Your account keeps your progress and ties any purchase to you. The session is saved — no need to sign in every time.'}>
+            title={isPt ? 'Entrar no Soulmon' : 'Sign in to Soulmon'}>
             {authErro && (
               <p role="alert" style={{ ...alertStyle, marginBottom: 12 }}>
                 {textoErroAuth}
@@ -1958,13 +1941,9 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
         {/* A3 — TERMOS DEPOIS DO LOGIN: aceite + 18+, e só então o onboarding. */}
         {step === TERMS_STEP && (
           <StepShell
-            title={isPt ? 'Antes de começar' : 'Before we start'}
-            hint={isPt
-              ? 'Sua conta está pronta. Confirme os dois documentos e sua idade para continuar.'
-              : 'Your account is ready. Confirm the two documents and your age to continue.'}>
+            title={isPt ? 'Antes de começar' : 'Before we start'}>
             {blocoLegal}
-            <LoginDiag />
-            <button
+                        <button
               type="button"
               style={{ ...sm2Button('primary', !podeAutenticar), width: '100%', marginTop: 20 }}
               onClick={aoAceitarTermos}
@@ -2145,7 +2124,7 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
                 : STRENGTH_IDS.map(id => ({ id, label: isPt ? STRENGTH_LABEL[id].pt : STRENGTH_LABEL[id].en, on: strengths.includes(id), toggle: () => setStrengths(v => toggleUpTo(v, id, 3)) }));
           return (
             <StepShell title={titulo} hint={isPt ? 'Escolha de 1 a 3.' : 'Pick 1 to 3.'}>
-              <div role="group" aria-label={titulo} style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+              <div role="group" aria-label={titulo} className="sm2-onb-chips">
                 {opcoes.map(o => (
                   <Chip key={o.id} selected={o.on} onToggle={o.toggle}>{o.label}</Chip>
                 ))}
@@ -2157,6 +2136,20 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
             </StepShell>
           );
         })()}
+
+        {/* SLEEP_STEP — o horário de dormir (25/11/2026). A tela não julga a noite nem sugere duração. */}
+        {step === SLEEP_STEP && (
+          <StepShell title={isPt ? 'A que horas seu Soulmon dorme?' : 'When does your Soulmon sleep?'}
+            hint={isPt ? 'Escolha a hora de dormir e a de acordar.' : 'Pick a bedtime and a wake-up time.'}>
+            <div className="sm2-conta-times">
+              <TimeField ariaLabel={isPt ? 'Dorme' : 'Sleeps'} value={sleepStart} onChange={setSleepStart} />
+              <TimeField ariaLabel={isPt ? 'Acorda' : 'Wakes'} value={sleepEnd} onChange={setSleepEnd} />
+            </div>
+            <button type="button" style={{ ...sm2Button('primary'), width: '100%', marginTop: 24 }} onClick={next}>
+              {isPt ? 'Continuar' : 'Continue'}
+            </button>
+          </StepShell>
+        )}
 
         {/* STARTER_STEP — B4: o ponto de partida (o starter set do catálogo,
             `recommendStarterSet`) agora mora no onboarding. Tudo vem marcado;
@@ -2284,18 +2277,17 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
 
         {/* 2 — Data */}
         {step === 2 && (
-          /* A data tem DOIS propósitos e a tela diz os dois: mapa astral E
-             confirmação de 18+ (D-06). Um campo que verifica idade sem avisar
-             é coleta silenciosa. */
+          /* A data serve ao mapa astral e ao bloqueio de 18+ (D-06). O dono tirou a frase da idade desta tela (25/11/2026);
+             o 18+ é declarado nos Termos e o bloqueio (`isAgeBlocked`) segue igual. */
           <StepShell title={isPt ? 'Quando você nasceu?' : 'When were you born?'}
             hint={isPt
-              ? `Sua data de nascimento define os elementos do seu mapa astral e confirma que você tem ${MIN_AGE_YEARS} anos ou mais, a idade mínima.`
-              : `Your birth date sets your astral chart's elements and confirms you're ${MIN_AGE_YEARS} or older, the minimum age.`}>
+              ? 'Sua data de nascimento define os elementos do seu mapa astral.'
+              : "Your birth date sets your astral chart's elements."}>
             {/* QA L05-06/L05-07: data completa que não existe (31/02, ano fora de 1900..hoje) antes só "não avançava", sem dizer
                 por quê. O aviso é âmbar, em texto, e liga ao campo por aria-describedby. */}
             <Field type="text" inputMode="numeric" autoComplete="off"
               value={birthDateText} autoFocus
-              placeholder={isPt ? '__/__/____ (DD/MM/AAAA)' : '__/__/____ (DD/MM/YYYY)'}
+              placeholder={isPt ? '__/__/____ (DD/MM/AAAA)' : '__/__/____ (MM/DD/YYYY)'}
               onChange={e => handleBirthDateChange(e.target.value)}
               onKeyDown={e => e.key === 'Enter' && next()}
               warn={dataImpossivel} aria-invalid={dataImpossivel || undefined}
@@ -2333,13 +2325,6 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
                 {isPt ? 'Não sei a hora que nasci' : "I don't know my birth time"}
               </CheckRow>
             </div>
-            {timeUnknown && (
-              <p style={{ ...sm2Hint, marginTop: 4 }}>
-                {isPt
-                  ? 'Sem problema: usamos meio-dia, e o mapa fica sem Ascendente em vez de fingir precisão.'
-                  : 'No problem: we use noon, and the chart goes without an Ascendant instead of faking precision.'}
-              </p>
-            )}
           </StepShell>
         )}
 
@@ -2717,6 +2702,7 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
             language={lang}
             label={isPt ? `${introNome} se apresenta` : `${introNome} introduces itself`}
             lines={introLinhas}
+            smallArt
             onFinish={() => {
               if (isUpgrade) { onRevealed?.(result, revealSprite ?? undefined); return; }
               // Volta ao cartão do reveal (com o spinner do "Hatch") enquanto o save sai: se `finish` falhar, a pessoa
@@ -2758,7 +2744,7 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
 function StepShell({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
   return (
     <div style={{ paddingTop: 20 }}>
-      <h2 className="sm2-title" style={{ ...tituloOnboarding, marginBottom: 6 }}>{title}</h2>
+      <h2 className="sm2-title" style={{ ...tituloOnboarding, marginBottom: hint ? 6 : 18 }}>{title}</h2>
       {hint && <p style={{ ...sm2Hint, marginBottom: 18 }}>{hint}</p>}
       {children}
     </div>

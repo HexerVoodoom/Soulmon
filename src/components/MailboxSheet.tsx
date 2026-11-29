@@ -1,13 +1,15 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
-import { ModalSheet, sm2Button, sm2Hint, sm2Text, SM2_SHADOW_CARD } from './form/FormKit';
+import { ModalSheet, sm2Button, sm2Text } from './form/FormKit';
 import { Icon } from './ui/Icon';
 import { AreaSheet } from './nav/AreaSheet';
-import { CartaTutorialWidget } from './CartaTutorialWidget';
+import { LetterModal } from './LetterModal';
+import { BotaoEspecial } from './ui/BotaoEspecial';
+import { CtaTextButton } from './ui/CtaButton';
+import { CARTA_ART } from '../assets/soulmon/icones-ui/carta';
 import { NPC_MENSAGEIRO_ART } from '../assets/soulmon/npcs';
-import npcHexsmith from '../assets/soulmon/npcs/npc-forja-hexsmith.png';
 import {
-  deletableRead, hasPendingReward, isFriendInvite, isGuildInvite, isGuildWar, isUnread, mailBody, mailTitle, rewardText, sumGrants,
+  deletableRead, hasPendingReward, isUnread, mailTitle, rewardText, sumGrants,
   type MailGrant, type MailItem,
 } from '../utils/mensageiro';
 import type { Language } from '../utils/i18n';
@@ -16,14 +18,12 @@ import type { GuildLetterResult } from '../hooks/useMailbox';
 /**
  * A CAIXA DE CARTAS do Papus (§246), aberta pelo ícone de carta da Home. Folha padrão de NPC (`AreaSheet`): o Papus aparece GRANDE, por cima da folha e por fora, com a fala (pedido do dono, 08/11/2026: "o NPC tem que aparecer grande, em cima, por fora"); as confirmações seguem `ModalSheet`.
  *
- *  · accordion: o título é um botão; tocar expande o conteúdo, e abrir outra fecha a anterior (UMA aberta por vez, `aberta` é um `mid` só);
+ *  · o título é um botão; tocar abre a CARTA no modal próprio (`LetterModal`, cara de papel) POR CIMA da lista; fechar volta à lista (`aberta` é um `mid` só);
  *  · carta com item: "Resgatar"; toda carta: "Deletar". Apagar carta com item NÃO resgatado pede confirmação (o servidor também recusa sem `force`);
  *  · rodapé fixo: "Excluir todas lidas" (nunca apaga carta com item pendente) e "Resgatar tudo" (pop-up com o total e a lista);
  *  · sem deslocar layout: o rodapé está sempre montado (desativado quando não há o que fazer), o ponto de "nova" ocupa sempre o mesmo espaço
- *    e a linha do título tem altura mínima fixa. Só a carta aberta cresce, para baixo.
+ *    e a linha do título tem altura mínima fixa. A lista não se mexe ao abrir uma carta.
  */
-const CARTA_NPC_ART = { mensageiro: NPC_MENSAGEIRO_ART, hexsmith: npcHexsmith } as const;
-
 export function MailboxSheet({ open, language, mail, onClose, onOpenLetter, onClaim, onClaimAll, onDelete, onDeleteRead, onAnswerInvite, onJoinGuild, onWatchWar }: {
   open: boolean;
   language: Language;
@@ -54,11 +54,19 @@ export function MailboxSheet({ open, language, mail, onClose, onOpenLetter, onCl
     try { await fn(); } catch { falhou(); } finally { setOcupado(false); }
   };
 
-  const alternar = (m: MailItem) => {
-    const abrir = aberta !== m.mid;
-    setAberta(abrir ? m.mid : null);
-    if (abrir) onOpenLetter(m.mid);
+  const abrirCarta = (m: MailItem) => {
+    setAberta(m.mid);
+    onOpenLetter(m.mid);
   };
+  const carta = open ? mail.find(m => m.mid === aberta) : undefined;
+  // A caixa fechada não guarda carta aberta.
+  useEffect(() => { if (!open) setAberta(null); }, [open]);
+  // Carta apagada: o botão que a abriu sumiu junto, então o foco volta para dentro da caixa (nunca fica no `<body>`).
+  const lista = useRef<HTMLDivElement>(null);
+  const temCarta = !!carta;
+  useEffect(() => {
+    if (!temCarta && document.activeElement === document.body) lista.current?.querySelector<HTMLElement>('[data-area-sheet-close]')?.focus();
+  }, [temCarta, mail]);
   const resgatar = (m: MailItem) => rodar(async () => {
     const g = await onClaim(m.mid);
     toast(g.length
@@ -117,8 +125,9 @@ export function MailboxSheet({ open, language, mail, onClose, onOpenLetter, onCl
     <>
       {/* O wrapper `fixed` é o das Missões (a folha de NPC mora numa cena; aqui não há). Abaixo do z 120 do `ModalSheet`, para a confirmação e o pop-up ficarem por cima. */}
       {open && (
-      <div data-mailbox-frame style={{ position: 'fixed', inset: 0, zIndex: 110 }}>
+      <div ref={lista} data-mailbox-frame style={{ position: 'fixed', inset: 0, zIndex: 110, opacity: carta ? 0 : 1 /* o NPC/balão da lista vazavam atrás da carta; `opacity` mantém o foco devolvível */ }}>
       <AreaSheet
+        moldura="correio"
         open={open}
         title={isPt ? 'Caixa de cartas' : 'Mailbox'}
         closeLabel={isPt ? 'Fechar' : 'Close'}
@@ -127,103 +136,61 @@ export function MailboxSheet({ open, language, mail, onClose, onOpenLetter, onCl
         npcArt={NPC_MENSAGEIRO_ART}
         npcVoice={{ name: 'Papus', line: isPt ? 'As cartas dos últimos dias. As sem item somem em 3 dias.' : 'The last few days of letters. Ones without an item vanish in 3 days.' }}
         footer={(
-          <div data-mail-footer style={{ display: 'flex', gap: 8 }}>
-            <button type="button" data-mail-delete-read disabled={!temLida || ocupado} onClick={() => void excluirLidas()}
-              style={{ ...sm2Button('outline', !temLida || ocupado, 'sm', { wide: true }), flex: 1 }}>
-              {isPt ? 'Excluir todas lidas' : 'Delete all read'}
-            </button>
-            <button type="button" data-mail-claim-all disabled={!temItem || ocupado} onClick={() => void resgatarTudo()}
-              style={{ ...sm2Button('primary', !temItem || ocupado, 'sm', { wide: true }), flex: 1 }}>
+          <div data-mail-footer data-correio-acoes>
+            <BotaoEspecial data-mail-claim-all disabled={!temItem || ocupado} onClick={() => void resgatarTudo()}>
               {isPt ? 'Resgatar tudo' : 'Claim all'}
-            </button>
+            </BotaoEspecial>
+            <CtaTextButton data-mail-delete-read surface="escuro" width="full" disabled={!temLida || ocupado} onClick={() => void excluirLidas()}>
+              {isPt ? 'Excluir todas lidas' : 'Delete all read'}
+            </CtaTextButton>
           </div>
         )}
       >
         <div data-mailbox style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
           {mail.length === 0 && (
-            <p data-mail-empty style={{ ...sm2Hint, textAlign: 'center', padding: '24px 0' }}>
-              {isPt ? 'Nenhuma carta por enquanto.' : 'No letters for now.'}
-            </p>
+            <div className="sm2-correio-vazio">
+              <span className="sm2-correio-vazio__icone" aria-hidden="true" />
+              <p data-mail-empty>{isPt ? 'Nenhuma carta por enquanto.' : 'No letters for now.'}</p>
+            </div>
           )}
 
           {mail.map(m => {
-            const aberto = aberta === m.mid;
             const item = hasPendingReward(m);
-            const premio = rewardText(m, isPt);
             const nova = isUnread(m);
-            // §389: enquanto o convite mostra "Recusar", o "Deletar" some (recusar já tira a carta da caixa).
-            const temRecusar = (isFriendInvite(m) && !!onAnswerInvite) || (isGuildInvite(m) && !!onJoinGuild);
             return (
-              <section key={m.mid} data-mail-letter={m.mid} data-mail-open={aberto ? 'true' : 'false'}
-                style={{ border: '1px solid var(--sm2-muted)', borderRadius: 'var(--sm2-radius-md)', background: 'var(--sm2-surface)', boxShadow: SM2_SHADOW_CARD }}>
-                <button type="button" aria-expanded={aberto} aria-controls={`mail-${m.mid}`} onClick={() => alternar(m)}
-                  style={{
-                    ...sm2Text, width: '100%', minHeight: 56, padding: '0 14px', display: 'flex', alignItems: 'center', gap: 10, textAlign: 'left',
-                    background: 'none', border: 'none', cursor: 'pointer', fontWeight: nova ? 700 : 400,
-                  }}>
-                  <span data-mail-new={nova ? 'true' : 'false'} aria-hidden="true"
-                    style={{ width: 8, height: 8, borderRadius: '50%', flex: 'none', background: nova ? '#E5484D' : 'transparent' }} />
-                  <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+              <section key={m.mid} data-mail-letter={m.mid} data-mail-open={aberta === m.mid ? 'true' : 'false'}>
+                <button type="button" className="sm2-correio-envelope" data-nova={nova ? '' : undefined} aria-haspopup="dialog" onClick={() => abrirCarta(m)}>
+                  <span data-mail-new={nova ? 'true' : 'false'} className="sm2-correio-envelope__lacre" aria-hidden="true" />
+                  <span className="sm2-correio-envelope__titulo">
                     {mailTitle(m, isPt)}{nova ? <span style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)' }}>{isPt ? ' (nova)' : ' (new)'}</span> : null}
                   </span>
-                  {item && <Icon name="volunteer_activism" size={20} tone="gold" />}
-                  <Icon name={aberto ? 'expand_less' : 'expand_more'} size={24} tone="muted" />
+                  {item && <Icon name="volunteer_activism" size={20} tone="inherit" />}
+                  <span className="sm2-correio-envelope__selo" aria-hidden="true">
+                    {CARTA_ART && <img src={CARTA_ART} alt="" width={28} height={28} draggable={false} />}
+                  </span>
                 </button>
-                {aberto && (
-                  <div id={`mail-${m.mid}`} role="region" aria-label={mailTitle(m, isPt)} style={{ padding: '0 14px 14px', display: 'flex', flexDirection: 'column', gap: 10 }}>
-                    <p style={{ ...sm2Text, margin: 0 }}>{mailBody(m, isPt)}</p>
-                    {m.npc && CARTA_NPC_ART[m.npc] && (
-                      <img data-mail-npc={m.npc} src={CARTA_NPC_ART[m.npc]} alt="" aria-hidden="true" width={96} height={96} draggable={false}
-                        style={{ width: 96, height: 96, objectFit: 'contain', imageRendering: 'pixelated', alignSelf: 'center' }} />
-                    )}
-                    {m.kind === 'global' && m.tutorial === 'widget' && <CartaTutorialWidget isPt={isPt} />}
-                    {premio && (
-                      <p data-mail-reward style={{ ...sm2Hint, margin: 0 }}>
-                        {m.claimedAt ? (isPt ? 'Resgatado: ' : 'Claimed: ') : (isPt ? 'Na bolsa: ' : 'In the bag: ')}{premio}
-                      </p>
-                    )}
-                    {isFriendInvite(m) && onAnswerInvite && (
-                      <div data-mail-invite style={{ display: 'flex', gap: 8 }}>
-                        <button type="button" data-mail-invite-accept disabled={ocupado} onClick={() => void responder(m, false)}
-                          style={{ ...sm2Button('primary', ocupado, 'sm', { wide: true }), flex: 1 }}>{isPt ? 'Aceitar' : 'Accept'}</button>
-                        <button type="button" data-mail-invite-decline disabled={ocupado} onClick={() => void responder(m, true)}
-                          style={{ ...sm2Button('outline', ocupado, 'sm', { wide: true }), flex: 1 }}>{isPt ? 'Recusar' : 'Decline'}</button>
-                      </div>
-                    )}
-                    {isGuildWar(m) && onWatchWar && (
-                      <button type="button" data-mail-war-watch disabled={ocupado} onClick={onWatchWar}
-                        style={{ ...sm2Button('primary', ocupado, 'sm', { wide: true }), flex: 1 }}>{isPt ? 'Assistir batalha' : 'Watch Battle'}</button>
-                    )}
-                    {isGuildInvite(m) && onJoinGuild && (
-                      <div data-mail-guild-invite style={{ display: 'flex', gap: 8 }}>
-                        <button type="button" data-mail-guild-join disabled={ocupado} onClick={() => void entrarNoCla(m)}
-                          style={{ ...sm2Button('primary', ocupado, 'sm', { wide: true }), flex: 1 }}>{isPt ? 'Entrar no clã' : 'Join clan'}</button>
-                        <button type="button" data-mail-guild-decline disabled={ocupado} onClick={() => void recusarCla(m)}
-                          style={{ ...sm2Button('outline', ocupado, 'sm', { wide: true }), flex: 1 }}>{isPt ? 'Recusar' : 'Decline'}</button>
-                      </div>
-                    )}
-                    <div style={{ display: 'flex', gap: 8 }}>
-                      {item && (
-                        <button type="button" data-mail-claim disabled={ocupado} onClick={() => void resgatar(m)}
-                          style={{ ...sm2Button('primary', ocupado, 'sm', { wide: true }), flex: 1 }}>
-                          {isPt ? 'Resgatar' : 'Claim'}
-                        </button>
-                      )}
-                      {!temRecusar && (
-                        <button type="button" data-mail-delete disabled={ocupado} onClick={() => void deletar(m)}
-                          style={{ ...sm2Button('outline', ocupado, 'sm', { wide: true }), flex: 1, color: 'var(--sm2-danger-ink)' }}>
-                          {isPt ? 'Deletar' : 'Delete'}
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                )}
               </section>
             );
           })}
         </div>
       </AreaSheet>
       </div>
+      )}
+
+      {carta && (
+        <LetterModal
+          key={carta.mid}
+          letter={carta}
+          language={language}
+          busy={ocupado}
+          onClose={() => setAberta(null)}
+          onClaim={() => void resgatar(carta)}
+          onDelete={() => void deletar(carta)}
+          onAnswerInvite={onAnswerInvite && (decline => void responder(carta, decline))}
+          onJoinGuild={onJoinGuild && (() => void entrarNoCla(carta))}
+          onDeclineGuild={() => void recusarCla(carta)}
+          onWatchWar={onWatchWar}
+        />
       )}
 
       {/* Confirmação: carta com item NÃO resgatado. Escolha padrão = não apagar (o fundo não fecha). */}

@@ -21,7 +21,7 @@ import { completeTask, type FeedRefusal, type TaskState } from '../../../src/uti
 // o DOM no topo e por isso nenhum teste consegue importá-lo — foi assim que o
 // teto de carinho ficou por aparelho sem ninguém ver. Ver o cabeçalho de lá.
 import {
-  remoteRub, remoteFeed, localRub, localFeed, remoteShower, remoteSleep, remoteWake,
+  remoteRub, remoteFeed, feedGains, localRub, localFeed, remoteShower, remoteSleep, remoteWake,
 } from './care';
 import { eventPhrase } from './phrases';
 
@@ -582,9 +582,12 @@ function doFeed() {
   // "refused"; a fala do pet precisa distinguir "acabou a comida" de "tá cheio".
   const now = Date.now();
   let motivo: FeedRefusal | undefined;
+  let ganho = '';
   void pushCareAction(state.syncEmail, remote => {
     const r = remoteFeed(remote, emoji, now);
     motivo = r.refused;
+    // O que ENTROU, medido sobre o save real que a regra recebeu.
+    ganho = feedGains(remote, emoji, now, state.language === 'pt-BR');
     return r.next;
   }).then(res => {
     if (res.ok) {
@@ -592,6 +595,7 @@ function doFeed() {
       persist();
       status = eventPhrase('feed', state.language);
       window.soulmonDesktop?.sendEffect('🍖', status);
+      if (ganho) status = `${status} ${ganho}`;
       render();
     } else if (res.reason === 'refused') {
       // O save real discorda do cache: ou a comida acabou no celular, ou a

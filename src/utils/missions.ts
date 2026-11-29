@@ -5,6 +5,7 @@
 import { getStageLevel, type EvolutionStage } from '../types/progression';
 import type { ShopItem } from './shop';
 import type { Feats } from './feats';
+import { MATERIAL_CAP, MATERIAL_PER_QUEST, forDay, type BuildingQuestState, type MaterialId } from './buildingQuests';
 // Missão é INTERFACE (aparece na aba da loja), não conteúdo do visor: o ícone
 // deixou de ser PNG emoldurado e virou o nome de uma ligature da Material
 // Symbols Rounded, desenhada pelo `<Icon>`. Este módulo é de DADOS e não
@@ -68,6 +69,8 @@ export interface Mission {
   /** Shop item whose PURCHASE this mission unlocks (id into SHOP_ITEMS). Ausente = conquista de RECONHECIMENTO (rodada 6): sem cenário,
    *  sem resgate — fica marcada como feita e pronto (nada a cobrar, nada a "esquecer de pegar"). */
   bgReward?: string;
+  /** Material pago UMA vez no resgate (`claimMission`). Só a conquista que herdou o prêmio de uma missão diária. */
+  material?: MaterialId;
   progress: (s: MissionState) => number;
 }
 
@@ -155,7 +158,7 @@ export const MISSIONS: Mission[] = [
     namePt: 'Guardião da Fenda', nameEn: 'Rift Warden', descPt: 'Derrote 500 inimigos na Fenda', descEn: 'Defeat 500 Endless Rift enemies',
     progress: s => s.dungeonKills },
   { id: 'mission-clan-shop-3', category: 'constancy', icon: '🏪', iconName: 'storefront', target: 3, bgReward: 'bg-mission-cliente',
-    namePt: 'Cliente do clã', nameEn: 'Clan Regular', descPt: 'Compre 3 itens na Loja do Clã', descEn: 'Buy 3 items from the Clan Shop',
+    namePt: 'Doador do clã', nameEn: 'Clan Donor', descPt: 'Doe Bits ao clã 3 vezes', descEn: 'Donate Bits to your clan 3 times',
     progress: s => s.feats?.clanShopBuys ?? 0 },
   { id: 'mission-regen-1', category: 'constancy', icon: '🎨', iconName: 'palette', target: 1, bgReward: 'bg-mission-traco',
     namePt: 'Outro traço', nameEn: 'Another Stroke', descPt: 'Use "Gerar de novo" na aparência do seu Soulmon', descEn: 'Use "Generate again" on your Soulmon’s look',
@@ -167,6 +170,12 @@ export const MISSIONS: Mission[] = [
     namePt: 'Faixa de ouro', nameEn: 'Gold Band', descPt: 'Alcance a faixa de ouro em qualquer ranking', descEn: 'Reach the gold band in any ranking',
     // `rankTier` guarda índice+1 (madeira 1 … ouro 4 … diamante 6).
     progress: s => s.feats?.rankTier ?? 0 },
+  // 29/11/2026 (dono): a antiga missão diária da Fanfare (`n-fanfare`) vira conquista; o prêmio dela (1 fita) sai UMA vez, no resgate.
+  { id: 'mission-fair-buy', category: 'constancy', icon: '🎪', iconName: 'storefront', target: 1, bgReward: 'bg-mission-feira', material: 'ribbon',
+    namePt: 'Oferta da Feira', nameEn: 'Fair offer',
+    descPt: 'Compre 1 oferta do mercador que às vezes aparece quando o seu Soulmon volta da Missão da Feira',
+    descEn: 'Buy 1 offer from the merchant who sometimes appears when your Soulmon returns from the Fair Mission',
+    progress: s => s.feats?.fairBuys ?? 0 },
 ];
 
 /** Só as conquistas COM cenário pedem Resgatar; as de reconhecimento já nascem resolvidas. */
@@ -206,6 +215,37 @@ export function isShopItemUnlocked(
   // RESGATE EXPLÍCITO (dono, 14/10/2026, REGISTRO §56): cumprir NÃO basta, a pessoa resgata a conquista no ícone "!" e só então a
   // compra abre — o resgate libera, NUNCA concede o item. `claimed` ausente = save ainda não migrado (a liberação segue automática).
   return claimed === undefined || claimed.includes(item.unlock.missionId);
+}
+
+/**
+ * Resgata UMA conquista: marca em `missionsClaimed` e paga o material dela (se houver, até o teto). PURA e idempotente: já resgatada
+ * devolve o MESMO `prev` (o updater do React roda 2×). Quem chama confere antes se está cumprida.
+ */
+export function claimMission<T extends { missionsClaimed?: string[]; buildingQuests?: BuildingQuestState }>(prev: T, day: string, id: string): { state: T; paid: MaterialId | null } {
+  const m = MISSIONS.find(x => x.id === id);
+  if (!m || (prev.missionsClaimed ?? []).includes(id)) return { state: prev, paid: null };
+  const state: T = { ...prev, missionsClaimed: [...(prev.missionsClaimed ?? []), id] };
+  if (!m.material) return { state, paid: null };
+  const bq = forDay(prev.buildingQuests, day);
+  const had = bq.materials[m.material] ?? 0;
+  const materials = { ...bq.materials, [m.material]: Math.min(MATERIAL_CAP, had + MATERIAL_PER_QUEST) };
+  return { state: { ...state, buildingQuests: { ...bq, materials } }, paid: had < MATERIAL_CAP ? m.material : null };
+}
+
+/**
+ * Migração da diária da Feira (29/11/2026), no load: quem tem no save a compra do dia (`counts.feira`) ou a diária paga (`n-fanfare`)
+ * nasce com o feito; se a diária JÁ PAGOU a fita, a conquista nasce resgatada (não paga de novo). `claimed` ausente continua ausente
+ * (o App semeia pelo progresso, sem pagar). Idempotente.
+ */
+export function migrateFairMission(
+  daily: { counts: { feira?: number }; claimed: string[] } | undefined, feats: Feats | undefined, claimed: string[] | undefined,
+): { feats: Feats | undefined; missionsClaimed: string[] | undefined } {
+  const paga = !!daily?.claimed.includes('n-fanfare');
+  if (!paga && !((daily?.counts.feira ?? 0) > 0)) return { feats, missionsClaimed: claimed };
+  return {
+    feats: feats?.fairBuys ? feats : { ...feats, fairBuys: 1 },
+    missionsClaimed: paga && claimed && !claimed.includes('mission-fair-buy') ? [...claimed, 'mission-fair-buy'] : claimed,
+  };
 }
 
 /** Higienização do "resgatado" (load e servidor): só ids de conquistas do catálogo, sem repetição. Ausente/lixo = `undefined`. */

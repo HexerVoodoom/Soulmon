@@ -299,13 +299,13 @@ describe('F-04 o resgate do abate', () => {
     expect(Object.keys(c).sort()).toEqual(['bossId', 'k', 'level', 'receipt', 'reward']);
     expect(c.k).toBe(0);
     expect(c.level).toBe(1);
-    expect(c.reward).toMatchObject({ emblems: 2, bits: 40, sap: 10, essences: [{ n: 5 }], trophyId: `trophy-boss-${c.bossId}` });
+    expect(c.reward).toMatchObject({ emblems: 2, bits: 40, sap: 20, essences: [{ n: 5 }], trophyId: `trophy-boss-${c.bossId}` });
     expect(typeof c.reward.element).toBe('string');
     expect(Object.keys(c.reward).sort()).toEqual(['bits', 'element', 'emblems', 'essences', 'sap', 'trophyId']);
     expect(kv.store.get(feiraClaimKey(gid, 0, M[0]))).toBeTruthy();
     // a seiva da missão entrou na casa dele
     const casa = JSON.parse(kv.store.get(`coopCasa:${gid}:${M[0]}`));
-    expect(casa.pts.missao).toBeGreaterThanOrEqual(10);
+    expect(casa.pts.missao).toBeGreaterThanOrEqual(20);
     const antes = kv.store.get(`coopCasa:${gid}:${M[0]}`);
     const r2 = await chamar(e, 'guildFeiraClaim', { id: M[0] });
     expect(r2.status).toBe(409);

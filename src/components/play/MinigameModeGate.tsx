@@ -57,6 +57,7 @@ export function MinigameModeGate<C = unknown>({ language, gameName, rankings, sa
   const current = porModo ? rankings[Math.min(sel - 1, rankings.length - 1)] : rankings[Math.min(tab, rankings.length - 1)];
   return (
     <AreaSheet
+      fundoVazio
       areaId="jogos" lotId="salao" language={language} title={gameName}
       closeLabel={isPt ? 'Voltar' : 'Back'} open onClose={onBack}
       npcArt={lotNpcArt('jogos', 'salao')} npcVoice={{ name: voice.name, line }}

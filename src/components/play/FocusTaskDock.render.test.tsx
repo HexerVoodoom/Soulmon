@@ -76,6 +76,37 @@ describe('box da tarefa na sessão do Foco (§304, reduzido em §312)', () => {
 
 const ACTIVE = (over: Partial<ActiveJourney> = {}): ActiveJourney => ({ sid: 's1', seed: 7, mode: 'p25', env: 'forest', keys: [], day: '2026-11-11', startAt: Date.now(), pausedMs: 0, pausedAt: null, pauses: 0, ...over } as ActiveJourney);
 
+describe('concluir a tarefa na jornada (spec 15.3)', () => {
+  const abrir = (onToggle = vi.fn(), onEnd = vi.fn()) => {
+    render(<JourneyScreen language="pt-BR" active={ACTIVE()} delta={0} lastItems={null} tasks={TASKS} focusTaskId="a" onToggleTask={onToggle} onPause={() => {}} onResume={() => {}} onClaim={() => {}} onEnd={onEnd} onClose={() => {}} />);
+    fireEvent.click(document.querySelector('[aria-label="Marcar tarefa como concluída: Pagar conta"]')!);
+    return { onToggle, onEnd };
+  };
+  it('pergunta antes; "não" não registra nada', () => {
+    const { onToggle } = abrir();
+    expect(document.body.textContent).toContain('Você concluiu essa tarefa?');
+    expect(onToggle).not.toHaveBeenCalled();
+    fireEvent.click(q('[data-end-session-no]')!);
+    expect(onToggle).not.toHaveBeenCalled();
+    expect(q('[data-task-done-ask]')).toBeNull();
+  });
+  it('"sim" registra e pergunta se encerra; "não" mantém a sessão com a tarefa registrada', () => {
+    const { onToggle, onEnd } = abrir();
+    fireEvent.click(q('[data-end-session-yes]')!);
+    expect(onToggle).toHaveBeenCalledWith('a');
+    expect(document.body.textContent).toContain('Deseja encerrar a sessão?');
+    fireEvent.click(q('[data-end-session-no]')!);
+    expect(onEnd).not.toHaveBeenCalled();
+    expect(onToggle).toHaveBeenCalledTimes(1);
+  });
+  it('"sim" duas vezes encerra a sessão', () => {
+    const { onEnd } = abrir();
+    fireEvent.click(q('[data-end-session-yes]')!);
+    fireEvent.click(q('[data-end-session-yes]')!);
+    expect(onEnd).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe('tela acordada na jornada (§304)', () => {
   const stub = () => {
     const release = vi.fn(async () => {});

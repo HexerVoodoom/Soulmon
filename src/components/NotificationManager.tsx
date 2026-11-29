@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { Capacitor } from '@capacitor/core';
 import { SoulmonAlarm } from '../plugins/SoulmonAlarmPlugin';
+import { emitNotificationDestination, sanitizeDestination } from '../utils/notificationRoute';
 // WP3.4 — dono único do texto e do horário das notificações agendadas. Este
 // import é a fronteira que faltava: as três árvores (cliente, worker, cron)
 // passam a ler a MESMA função. Ver o cabeçalho de `_pushCopy.js`.
@@ -215,8 +216,15 @@ export function NotificationManager({
 
     if (enabled) {
       if (isNativeAndroid) {
-        registerForPushNotifications(petName, language, (title, body) => {
-          toast(title, { description: body });
+        registerForPushNotifications(petName, language, (title, body, valor) => {
+          // App à vista: não há notificação do sistema para tocar, o atalho vai no próprio aviso.
+          const dest = sanitizeDestination(valor);
+          toast(title, {
+            description: body,
+            ...(dest && dest !== 'home'
+              ? { action: { label: language === 'pt-BR' ? 'Ver' : 'Open', onClick: () => emitNotificationDestination(dest) } }
+              : {}),
+          });
         }, saveId, mealsPayload, sleepPayload, skipPayload, poopPayload);
       } else {
         // WP1.17 — a idade vai junto: é ela que dá voz própria aos dias 1 e 2.

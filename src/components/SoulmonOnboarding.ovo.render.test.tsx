@@ -142,26 +142,60 @@ describe('QA L05-06/L05-07 — data de nascimento impossível avisa', () => {
     responderMetas(pt);
     fireEvent.change(screen.getByPlaceholderText(pt ? 'Ex.: Maria da Silva' : 'E.g.: Jane Doe'), { target: { value: 'Jane Doe' } });
     fireEvent.click(btn(pt ? 'Continuar' : 'Continue'));
-    return screen.getByPlaceholderText(pt ? '__/__/____ (DD/MM/AAAA)' : '__/__/____ (DD/MM/YYYY)') as HTMLInputElement;
+    return screen.getByPlaceholderText(pt ? '__/__/____ (DD/MM/AAAA)' : '__/__/____ (MM/DD/YYYY)') as HTMLInputElement;
   }
 
   for (const pt of [false, true]) {
     it(`31/02/2000 (${pt ? 'PT' : 'EN'}): não avança e diz por quê; uma data real some o aviso`, async () => {
       const campo = await atePassoDaData(pt);
-      fireEvent.change(campo, { target: { value: '31/02/2000' } });
+      fireEvent.change(campo, { target: { value: pt ? '31/02/2000' : '02/31/2000' } });
       const aviso = document.getElementById('onb-birth-warn');
       expect(aviso?.textContent).toBe(pt ? 'Essa data não existe. Confira o dia, o mês e o ano.' : "That date doesn't exist. Check the day, month and year.");
       expect(campo.getAttribute('aria-invalid')).toBe('true');
-      fireEvent.change(campo, { target: { value: '28/02/2000' } });
+      fireEvent.change(campo, { target: { value: pt ? '28/02/2000' : '02/28/2000' } });
       expect(document.getElementById('onb-birth-warn')).toBeNull();
     });
   }
+
+  it('EN lê MM/DD: 25/12 é recusada e 12/25 é aceita', async () => {
+    const campo = await atePassoDaData(false);
+    fireEvent.change(campo, { target: { value: '25/12/2000' } });
+    expect(document.getElementById('onb-birth-warn')).toBeTruthy();
+    fireEvent.change(campo, { target: { value: '12/25/2000' } });
+    expect(document.getElementById('onb-birth-warn')).toBeNull();
+  });
 
   it('data incompleta (digitando) não acusa nada', async () => {
     const campo = await atePassoDaData(false);
     fireEvent.change(campo, { target: { value: '31/02' } });
     expect(document.getElementById('onb-birth-warn')).toBeNull();
   });
+});
+
+describe('o horário de dormir é um passo do onboarding (25/11/2026)', () => {
+  beforeEach(() => { vi.useFakeTimers(); installFakeStorage(); resetTelemetryForTest(); movimentoReduzido(false); });
+  afterEach(() => { vi.useRealTimers(); });
+
+  for (const pt of [false, true]) {
+    it(`vem depois das forças, já preenchido, e "voltar" retorna a elas (${pt ? 'PT' : 'EN'})`, async () => {
+      if (pt) localStorage.setItem('soulmon-language', 'pt-BR');
+      renderWithCss(<SoulmonOnboarding onComplete={() => {}} />);
+      passarTermos(pt);
+      await ateAsMetas(pt);
+      for (let i = 0; i < 3; i++) {
+        fireEvent.click(screen.getByRole('group').querySelector('button')!);
+        fireEvent.click(btn(pt ? 'Continuar' : 'Continue'));
+      }
+      expect(screen.getByText(pt ? 'A que horas seu Soulmon dorme?' : 'When does your Soulmon sleep?')).toBeTruthy();
+      expect((screen.getByLabelText(pt ? 'Dorme' : 'Sleeps') as HTMLInputElement).value).toBe('23:00');
+      expect((screen.getByLabelText(pt ? 'Acorda' : 'Wakes') as HTMLInputElement).value).toBe('07:00');
+      expect(document.body.textContent).not.toMatch(/never poops|não faz cocô/);
+      const voltar = btn(pt ? 'Voltar' : 'Back');
+      expect(voltar.className).toBe('sm2-onb-voltar');
+      fireEvent.click(voltar);
+      expect(screen.getByRole('group')).toBeTruthy();
+    });
+  }
 });
 
 describe('§81 — o ovo-cristal', () => {

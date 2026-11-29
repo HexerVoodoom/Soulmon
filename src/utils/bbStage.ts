@@ -4,7 +4,7 @@
  * do app só pergunta aqui.
  *
  * Regras (todas pelo ID do estágio, `'bb'`, nunca por um segundo número):
- *  · HP máx 6 (`BB_MAX_HP`); NADA o tira: sem requisito diário, sem gauge, sem
+ *  · HP máx 1 (`BB_MAX_HP`); NADA o tira: sem requisito diário, sem gauge, sem
  *    perda de coração, sem dreno de cocô/fome, sem folga a gastar
  *    (`computeDailyReset`, `applyHungerPenalty`, `applyPoopDrain`).
  *  · Evolui para rookie quando `bondLevelFor(totalXP) >= 2` (D4) — cerimônia

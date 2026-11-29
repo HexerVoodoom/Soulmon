@@ -8,8 +8,9 @@ ilustração sangrando até a borda (o nome entra por cima numa faixa, na parte 
 baixo; deixar o terço inferior sem detalhe importante). Sem o arquivo, a carta
 mostra um placeholder procedural — o build não depende da arte.
 
-Estilo comum: `docs/REGRA-IDENTIDADE-SOULMON.md` (pixel art, turquesa escuro, cristal com chama, cobre, circuito, cabo, folhinhas), noturno, expressão
-calma; **nada de engrenagem/steampunk**; sem texto na imagem.
+Estilo comum (v2, 29/11/2026, aprovado pelo dono): pixel art pintada, **uma cor dominante por jogo** e a identidade Soulmon bem visível (cristais e **chama turquesa**, canos e placas de bronze, fios e malha de circuito, plantas discretas). Sem criatura, sem texto, **nada de engrenagem/steampunk**.
+
+Cores: `match3` violeta · `dino` laranja de pôr do sol · `ppt` carmim · `barrage` índigo · `eco` dourado · `zip` verde-folha · `selo` areia/terracota · `respiracao` água-marinha · `bolhas-calmas` rosa/lavanda · `chama` noite ameixa. Os conceitos abaixo são os originais; onde citam Soulmon ou fogo comum, vale esta regra.
 
 | id | jogo (PT / EN) | menu | conceito da ilustração |
 |---|---|---|---|

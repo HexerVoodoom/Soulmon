@@ -59,11 +59,12 @@ function escolherPrimeira(pt: boolean): void {
   clicarContinuar(pt);
 }
 
-/** Áreas → dificuldades → forças → ponto de partida, e para na 1ª pergunta de nascimento (Faixa E: o nome completo). */
+/** Áreas → dificuldades → forças → sono → ponto de partida, e para na 1ª pergunta de nascimento (Faixa E: o nome completo). */
 export function responderMetas(pt = false): void {
   escolherPrimeira(pt); // o que melhorar
   escolherPrimeira(pt); // o que atrapalha
   escolherPrimeira(pt); // forças
+  clicarContinuar(pt);  // horário de dormir (já vem preenchido)
   clicarContinuar(pt);  // ponto de partida (tudo vem marcado)
 }
 
@@ -71,7 +72,7 @@ export function responderMetas(pt = false): void {
 export function responderNascimento(pt = false, nomeCompleto = 'Jane Doe'): void {
   fireEvent.change(screen.getByPlaceholderText(pt ? 'Ex.: Maria da Silva' : 'E.g.: Jane Doe'), { target: { value: nomeCompleto } });
   clicarContinuar(pt);
-  fireEvent.change(screen.getByPlaceholderText(pt ? '__/__/____ (DD/MM/AAAA)' : '__/__/____ (DD/MM/YYYY)'), { target: { value: '03/09/1994' } });
+  fireEvent.change(screen.getByPlaceholderText(pt ? '__/__/____ (DD/MM/AAAA)' : '__/__/____ (MM/DD/YYYY)'), { target: { value: pt ? '03/09/1994' : '09/03/1994' } });
   clicarContinuar(pt);
   clicarContinuar(pt); // hora (o meio-dia já vem preenchido)
   fireEvent.change(screen.getByLabelText(pt ? 'Cidade de nascimento' : 'Birth city'), { target: { value: pt ? 'São Paulo' : 'London' } });

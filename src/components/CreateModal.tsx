@@ -1,12 +1,12 @@
-import { useEffect, useId, useRef, useState, type KeyboardEvent, type MutableRefObject } from 'react';
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type MutableRefObject, type ReactNode } from 'react';
 import { ACTIVITY_CATEGORIES } from '../types/categories';
 import { Icon } from './ui/Icon';
 import { categoryIconArt } from '../assets/soulmon/icons/categories';
-import { PowerIcon, HarmonyIcon, BenevolenceIcon } from './AlignmentIcons';
+import { AttributePointsRow } from './ui/AttributePointsRow';
 import { InfoTip } from './ui/InfoTip';
 import {
-  CATEGORY_ATTRIBUTES, ATTR_INK, ATTR_LABEL,
-  ActivityCategory, type BranchType, type AttributePoints,
+  CATEGORY_ATTRIBUTES,
+  ActivityCategory,
 } from '../types/attributes';
 import { CATEGORY_ICONS, CATEGORY_ICON_NAME, categoryLabel } from '../types/category-icons';
 import { Language, useTranslation } from '../utils/i18n';
@@ -16,16 +16,34 @@ import {
   CheckRow, Chip, Field, ModalSheet, Segment, sm2Button, sm2Hint, sm2Label,
 } from './form/FormKit';
 import { DaySquares, type WeekDay } from './DaySquares';
+import { TipoIcon } from './TipoIcon';
 import {
-  useItemForm, useHabitSchedule, anchorSentence, todayIso,
-  type Step, type ScheduleKind,
+  useItemForm, useHabitSchedule, anchorSentence, todayIso, chaveDoItem,
+  type Step, type ScheduleKind, type ItemFormInitialData,
 } from '../hooks/useItemForm';
 import { UnlockNudge } from './UnlockAccountModal';
 import { sm2Tag } from './TaskMeta';
 import { minimumViableHint } from '../utils/taskSuggestions';
 import { parseQuickAdd, type QuickAddResult } from '../utils/quickAdd';
 import { categoryExample } from '../utils/categoryExamples';
-import type { Effort, HabitAnchor, Schedule } from '../types/taskModel';
+import { normalizeSchedule, weekDaysForSchedule, type Effort, type HabitAnchor, type Schedule } from '../types/taskModel';
+
+/** O que o formulário precisa para EDITAR em vez de criar (`EditModal` e `TaskEditModal`). */
+export interface EdicaoDoItem {
+  /** Campos do formulário; o `id` é o que decide quando recarregar. */
+  campos?: ItemFormInitialData;
+  /** Agenda da atividade repetida (ausente na tarefa pontual). */
+  agenda?: { schedule?: Schedule; weekDays?: number[]; anchor?: HabitAnchor };
+  /** A tarefa nasceu pontual ("Uma vez")? */
+  umaVez: boolean;
+  /** `false` = a tela de quem salva não sabe converter pontual ↔ repetida; "Uma vez" some. */
+  converte: boolean;
+  /** `false` = os dias não se editam: "Quando" some e a agenda original fica. */
+  diasEditaveis?: boolean;
+  /** Bloco acima do formulário (a ficha do hábito). */
+  topo?: ReactNode;
+  onDelete?: () => void;
+}
 
 /**
  * ONDA 5 — o formulário de criação sobre as primitivas limpas de
@@ -40,7 +58,8 @@ import type { Effort, HabitAnchor, Schedule } from '../types/taskModel';
 
 interface CreateModalProps {
   isOpen: boolean;
-  /** Tipo inicial escolhido no atalho “+”; continua alterável no formulário. */
+  /** Tipo escolhido no atalho “+”; não muda com o modal aberto. */
+  edicao?: EdicaoDoItem;
   initialKind?: 'task' | 'habit';
   onClose: () => void;
   onSaveTask: (data: {
@@ -104,14 +123,36 @@ function HintTip({ language, label, children }: { language: Language; label: str
   );
 }
 
+/** "Quando": título com "Marcar todos" à direita e os 7 quadrados (spec 3.5). O mesmo na criação e na edição. */
+function QuandoDias({ sched, language, disabled = false }: { sched: HabitScheduleState; language: Language; disabled?: boolean }) {
+  const isPt = language === 'pt-BR';
+  const titulo = isPt ? 'Quando' : 'When';
+  return (
+    <>
+      <div data-quando-titulo>
+        <label style={{ ...sm2Label, marginBottom: 0 }}>{titulo}</label>
+        <CheckRow
+          checked={sched.weekDays.length === 7}
+          disabled={disabled}
+          onChange={(v) => sched.setWeekDays(v ? [0, 1, 2, 3, 4, 5, 6] : [])}
+        >
+          {isPt ? 'Marcar todos' : 'Mark all'}
+        </CheckRow>
+      </div>
+      <DaySquares
+        mode="multi"
+        language={language}
+        days={sched.weekDays as WeekDay[]}
+        onToggle={(d) => sched.toggleWeekDay(d)}
+        groupLabel={titulo}
+        disabled={disabled}
+      />
+    </>
+  );
+}
+
 export function HabitScheduleFields({ sched, language }: { sched: HabitScheduleState; language: Language }) {
   const isPt = language === 'pt-BR';
-  /** Qual preset descreve a seleção atual — `null` quando é personalizada. */
-  const presetAtual = presetDeRotina(sched.weekDays);
-  /** A grade só é escondida quando um preset descreve a escolha. Quem está
-   *  editando algo personalizado abre com a grade JÁ aberta, senão o controle
-   *  esconderia a própria configuração da pessoa. */
-  const [gradeAberta, setGradeAberta] = useState(false);
   const t = {
     repeat: isPt ? 'Repetição' : 'Repeat',
     weekdays: isPt ? 'Dias da semana' : 'Weekdays',
@@ -120,12 +161,6 @@ export function HabitScheduleFields({ sched, language }: { sched: HabitScheduleS
     timesHelp: isPt
       ? 'Você escolhe os dias na hora — um dia ruim é uma remarcação, não uma falha.'
       : 'You pick the days as you go — a bad day is a reschedule, not a failure.',
-    diario: isPt ? 'Todo dia' : 'Every day',
-    uteis: isPt ? 'Dias úteis' : 'Weekdays',
-    leve: isPt ? 'Leve' : 'Light',
-    personalizar: isPt ? 'Personalizar' : 'Customize',
-    levePista: isPt ? 'Seg · Qua · Sex' : 'Mon · Wed · Fri',
-    uteisPista: isPt ? 'Seg a Sex' : 'Mon to Fri',
     fromCompletion: isPt ? 'Contar de quando eu concluir' : 'Count from when I complete it',
     fromCompletionOn: isPt ? 'Nunca acumula atrasadas.' : 'It never piles up overdue copies.',
     fromCompletionOff: isPt
@@ -146,69 +181,9 @@ export function HabitScheduleFields({ sched, language }: { sched: HabitScheduleS
         ))}
       </div>
 
-      {/* PRESETS DE ROTINA (P4) — três escolhas de um toque no lugar de uma
-          decisão de sete partes. A pesquisa do dossiê é conclusiva: ninguém
-          planeja a semana num app de hábito, e nenhum benchmark resolve isso
-          com um planejador; todos resolvem com preset na criação.
-          A grade completa NÃO sumiu — ela fica atrás de "Personalizar", e
-          abre sozinha quando os dias escolhidos não são nenhum preset (é o
-          caso de quem está editando algo que já era personalizado). */}
       {sched.kind === 'weekdays' && (
-        <div>
-          <div role="group" aria-label={t.repeat} style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-            {(['diario', 'uteis', 'leve'] as RoutinePreset[]).map(nome => (
-              <Chip
-                key={nome}
-                selected={presetAtual === nome}
-                onToggle={() => { sched.setWeekDays([...ROUTINE_PRESETS[nome]]); setGradeAberta(false); }}
-                title={nome === 'uteis' ? t.uteisPista : nome === 'leve' ? t.levePista : t.diario}
-                ariaLabel={t[nome]}
-                style={{ padding: '0 12px' }}
-              >
-                {/* Chip de escolha com a PISTA em 2ª linha (canvas
-                    `CriarAtividade`: "Weekdays / Mon to Fri") — em tinta,
-                    12/400, nunca alfa. */}
-                <span style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.2, textAlign: 'left' }}>
-                  {t[nome]}
-                  {nome !== 'diario' && (
-                    <span style={{ fontSize: 'var(--sm2-text-xs)', fontWeight: 400, color: presetAtual === nome ? 'var(--sm2-primary-ink)' : 'var(--sm2-muted)' }}>
-                      {nome === 'uteis' ? t.uteisPista : t.levePista}
-                    </span>
-                  )}
-                </span>
-              </Chip>
-            ))}
-            <Chip
-              selected={gradeAberta || presetAtual === null}
-              onToggle={() => setGradeAberta(v => !v)}
-              title={t.personalizar}
-              ariaLabel={t.personalizar}
-              style={{ padding: '0 12px' }}
-            >
-              {t.personalizar}
-            </Chip>
-          </div>
-
-          {(gradeAberta || presetAtual === null) && (
-            <div
-              role="group"
-              aria-label={t.weekdays}
-              style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: 6, marginTop: 10 }}
-            >
-              {WEEKDAY_INDEXES.map(index => (
-                <Chip
-                  key={index}
-                  selected={sched.weekDays.includes(index)}
-                  onToggle={() => sched.toggleWeekDay(index)}
-                  title={weekdayFull(index, language)}
-                  ariaLabel={weekdayFull(index, language)}
-                  style={{ padding: 0, minWidth: 44 }}
-                >
-                  {weekdayShort(index, language)}
-                </Chip>
-              ))}
-            </div>
-          )}
+        <div data-quando>
+          <QuandoDias sched={sched} language={language} />
         </div>
       )}
 
@@ -362,7 +337,6 @@ function CategorySelect({ category, setCategory, isPt, apiRef }: { category: Act
           ))}
         </div>
       )}
-      <StrengthensLine category={category} isPt={isPt} />
     </div>
   );
 }
@@ -391,7 +365,6 @@ export function CategoryChips({
           </Chip>
         ))}
       </div>
-      <StrengthensLine category={category} isPt={isPt} />
     </div>
   );
 }
@@ -405,46 +378,6 @@ export function StrengthensLine({ category, isPt }: { category: ActivityCategory
   const attributes = CATEGORY_ATTRIBUTES[category];
   if (!attributes) return null; // categoria fora do catálogo (save velho): sem a linha, em vez de derrubar a folha
   return <AttributePointsRow attributes={attributes} isPt={isPt} />;
-}
-
-/** Os 3 valores (Poder/Harmonia/Benevolência) com ícone e cor do caminho. */
-export function AttributePointsRow({ attributes, isPt }: { attributes: AttributePoints; isPt: boolean }) {
-  const keys: BranchType[] = ['power', 'harmony', 'benevolence'];
-  const Icons = { power: PowerIcon, harmony: HarmonyIcon, benevolence: BenevolenceIcon };
-  return (
-    <div data-testid="category-points" style={{ ...sm2Hint, display: 'flex', flexWrap: 'wrap', gap: '4px 14px', alignItems: 'center' }}>
-      {keys.map(a => {
-        const AttrIcon = Icons[a];
-        const label = isPt ? ATTR_LABEL[a].pt : ATTR_LABEL[a].en;
-        const value = attributes[a];
-        // Zero fica todo cinza (ícone, nome e número); positivo ganha a cor do
-        // atributo em negrito; o +2 (o atributo dominante) vira destaque em pílula.
-        const state = value <= 0 ? 'zero' : value >= 2 ? 'high' : 'low';
-        const tone = state === 'zero' ? 'var(--sm2-muted)' : ATTR_INK[a];
-        return (
-          <span
-            key={a}
-            data-attr={a}
-            data-points={state}
-            style={{
-              color: tone,
-              fontWeight: state === 'zero' ? 400 : 700,
-              opacity: state === 'zero' ? 0.75 : 1,
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 4,
-              ...(state === 'high'
-                ? { padding: '2px 8px', borderRadius: 999, boxShadow: `inset 0 0 0 1.5px ${ATTR_INK[a]}`, background: 'color-mix(in srgb, currentColor 14%, transparent)' }
-                : null),
-            }}
-          >
-            <AttrIcon size={18} color={tone} />
-            {label}{' '}<span className="sm2-num">+{value}</span>
-          </span>
-        );
-      })}
-    </div>
-  );
 }
 
 /** A lista de passos, idêntica nos três formulários. */
@@ -515,18 +448,21 @@ export function EffortFields({
   );
 }
 
-export function CreateModal({ isOpen, initialKind = 'habit', onClose, onSaveTask, onSaveActivity, language = 'en-US', evolutionStage = 'rookie', activitiesCount = 0, activitiesCap = 2, capIsDemoBoundary = false, onUnlock }: CreateModalProps) {
+export function CreateModal({ isOpen, initialKind = 'habit', onClose, onSaveTask, onSaveActivity, language = 'en-US', evolutionStage = 'rookie', activitiesCount = 0, activitiesCap = 2, capIsDemoBoundary = false, onUnlock, edicao }: CreateModalProps) {
   const isPt = language === 'pt-BR';
   const t = useTranslation(language);
 
   /* Hábito = TODO DIA (sempre no Hoje). Tarefa = pontual OU em dias específicos
      (a cada X dias, dias da semana). A tarefa em dias específicos é gravada como
      atividade com `schedule`; o Hoje a mostra só nos dias dela (14/10/2026). */
-  const [kind, setKind] = useState<'habit' | 'task'>(initialKind === 'task' ? 'task' : 'habit');
+  /* O TIPO vem do "+" (escolhedor) e NÃO muda com o modal aberto (dono, 29/11/2026). */
+  const kind: 'habit' | 'task' = initialKind === 'task' ? 'task' : 'habit';
   /* "Uma vez" (checkbox do Quando): tarefa pontual. Desmarcado = dias da semana (ou o schedule do quick-add). */
-  const [oneTime, setOneTime] = useState(false);
+  const [oneTime, setOneTime] = useState(edicao?.umaVez ?? false);
+  const chaveEdicao = chaveDoItem(edicao?.campos);
+  useEffect(() => { if (isOpen) setOneTime(edicao?.umaVez ?? false); }, [isOpen, chaveEdicao, edicao?.umaVez]);
+  const diasEditaveis = edicao?.diasEditaveis !== false;
   const isSingleExecution = kind === 'task' && oneTime;
-  const setIsSingleExecution = (single: boolean) => { setKind(single ? 'task' : 'habit'); setOneTime(single); };
   // Captura rápida: uma linha vira o formulário inteiro. Não é enfeite — se
   // cadastrar custa três telas, a pessoa para de cadastrar, e um app de tarefas
   // onde ninguém cadastra não é usado errado, é desinstalado.
@@ -557,9 +493,9 @@ export function CreateModal({ isOpen, initialKind = 'habit', onClose, onSaveTask
     handleDeleteStep,
     buildAlarm,
     buildDeadline,
-  } = useItemForm({ isOpen });
+  } = useItemForm({ isOpen, initialData: edicao?.campos });
 
-  const sched = useHabitSchedule({ isOpen });
+  const sched = useHabitSchedule({ isOpen, initial: edicao?.agenda });
 
   // Nudge de tarefa mínima (utils/taskSuggestions.ts): o gargalo do modelo de
   // Fogg é Habilidade, não Motivação.
@@ -568,11 +504,13 @@ export function CreateModal({ isOpen, initialKind = 'habit', onClose, onSaveTask
   // Tarefa avulsa (`isSingleExecution`) NUNCA bate no teto — D-12: ela é o uso
   // espontâneo, e no desenho antigo custava a mesma cota de um hábito.
   // Só o HÁBITO (todo dia) gasta cota; a tarefa em dias específicos também não (dono, 14/10/2026).
-  const isAtCap = kind === 'habit' && Number.isFinite(activitiesCap) && activitiesCount >= activitiesCap; // teto infinito = sem teto (nunca imprime "até Infinity")
+  const isAtCap = !edicao && kind === 'habit' && Number.isFinite(activitiesCap) && activitiesCount >= activitiesCap; // teto infinito = sem teto (nunca imprime "até Infinity")
   const isBlocked = isAtCap;
   const currentEmoji = CATEGORY_ICONS[category];
   /** Sem dia marcado e sem "Uma vez" não há quando: Salvar fica bloqueado. */
-  const quandoInvalido = kind === 'task' && !isSingleExecution && !sched.isValid;
+  const quandoInvalido = kind === 'task' && !isSingleExecution && diasEditaveis && !sched.isValid;
+  /* O alarme por antecedência ("1h antes") não tem horário no campo: sem isto, salvar a edição o apagaria. */
+  const alarmeDaTarefa = () => buildAlarm() ?? (edicao && selectedPreset ? { type: selectedPreset } : undefined);
 
   const handleSave = () => {
     if (!name.trim()) return;
@@ -585,29 +523,30 @@ export function CreateModal({ isOpen, initialKind = 'habit', onClose, onSaveTask
         emoji: currentEmoji,
         steps: steps.length > 0 ? steps : undefined,
         deadline: buildDeadline(),
-        alarm: buildAlarm(),
+        alarm: alarmeDaTarefa(),
         effort,
         startDate: buildStartDate(),
-        status: 'open',
-        createdAt: nowIso,
+        ...(edicao ? {} : { status: 'open' as const, createdAt: nowIso }),
         lastTouchedAt: nowIso,
       });
     } else {
       // HÁBITO = todo dia, sem perguntar. Só a TAREFA lê o Quando (dias marcados).
       const isHabit = kind === 'habit';
-      if (!isHabit && !sched.isValid) {
+      if (!isHabit && diasEditaveis && !sched.isValid) {
         return;
       }
-      const schedule: Schedule = isHabit ? { kind: 'weekdays', days: [0, 1, 2, 3, 4, 5, 6] } : sched.buildSchedule();
+      // Editando hábito, ou sem edição de dias, a agenda original fica (renomear não pode zerá-la).
+      const mantida = edicao && (isHabit || !diasEditaveis) ? normalizeSchedule(edicao.agenda ?? {}) : undefined;
+      const schedule: Schedule = mantida ?? (isHabit ? { kind: 'weekdays', days: [0, 1, 2, 3, 4, 5, 6] } : sched.buildSchedule());
       onSaveActivity({
         name,
         category,
         emoji: currentEmoji,
         steps,
-        weekDays: isHabit ? [0, 1, 2, 3, 4, 5, 6] : sched.buildWeekDays(),
+        weekDays: mantida ? weekDaysForSchedule(mantida) : isHabit ? [0, 1, 2, 3, 4, 5, 6] : sched.buildWeekDays(),
         alarm: customAlarmTime ? { time: customAlarmTime } : undefined,
         schedule,
-        anchor: kind === 'habit' ? sched.buildAnchor() : undefined,
+        anchor: kind === 'habit' || edicao ? sched.buildAnchor() : undefined,
       });
     }
     onClose();
@@ -627,24 +566,26 @@ export function CreateModal({ isOpen, initialKind = 'habit', onClose, onSaveTask
       now: new Date(),
       language: isPt ? 'pt-BR' : 'en',
     });
-    setName(parsed.name);
+    // Hábito é todo dia: data ou repetição no texto não mudam nada, e o texto fica inteiro no nome.
+    const ignoraQuando = kind === 'habit' && Boolean(parsed.schedule || parsed.date);
+    const nome = ignoraQuando ? raw : parsed.name;
+    setName(nome);
     if (parsed.category) setCategory(parsed.category);
     if (parsed.effort) setEffort(parsed.effort);
-    if (parsed.schedule) {
-      setKind('task');
+    if (kind === 'task' && parsed.schedule) {
       setOneTime(false);
       sched.applySchedule(parsed.schedule);
-    } else if (parsed.date) {
-      setIsSingleExecution(true);
+    } else if (kind === 'task' && parsed.date) {
+      setOneTime(true);
       // Data solta é "quando pretendo fazer", não prazo: é o que traz a tarefa
       // para o Hoje. Quem quiser prazo marca o prazo, que é outra decisão.
       setHasStart(true);
       setStartDate(parsed.date);
     }
     if (parsed.time) handleCustomTimeChange(parsed.time);
-    setQuickTokens(parsed.tokens);
-    setQuickText(parsed.name);
-    appliedQuick.current = parsed.name.trim();
+    setQuickTokens(ignoraQuando ? [] : parsed.tokens);
+    setQuickText(nome);
+    appliedQuick.current = nome.trim();
   };
 
   /** O nome acompanha o que está digitado (salvar sem blur funciona; apagar zera). */
@@ -660,14 +601,7 @@ export function CreateModal({ isOpen, initialKind = 'habit', onClose, onSaveTask
   // Habit e Task: tudo visível (sem 'Mais opções'), um só campo de nome (a captura).
 
   const txt = {
-    kindLabel: isPt ? 'Tipo' : 'Type',
-    habit: isPt ? 'Hábito' : 'Habit',
-    task: isPt ? 'Tarefa' : 'Task',
-    kindHint: isPt
-      ? 'Hábito: acontece todo dia e aparece sempre no Hoje. Tarefa: pontual ou em dias específicos, do seu jeito.'
-      : 'Habit: happens every day and always shows in Today. Task: one-off or on specific days, your way.',
     oneTime: isPt ? 'Uma vez' : 'One-time',
-    allDays: isPt ? 'Marcar todos' : 'Mark all',
     quandoHint: isPt ? 'Marque ao menos um dia ou "Uma vez".' : 'Pick at least one day or "One-time".',
     onDays: isPt ? 'Dias específicos' : 'Specific days',
     frequency: isPt ? 'Quando' : 'When',
@@ -716,6 +650,13 @@ export function CreateModal({ isOpen, initialKind = 'habit', onClose, onSaveTask
           {isAtCap ? txt.limitReached : txt.save}
         </button>
       </div>
+      {/* `quiet` + `danger-ink`: o TEXTO de uma ação destrutiva, abaixo e separado do primário. */}
+      {edicao?.onDelete && (
+        <button type="button" onClick={edicao.onDelete}
+          style={{ ...sm2Button('quiet'), width: '100%', marginTop: 8, color: 'var(--sm2-danger-ink)' }}>
+          {isPt ? 'Excluir' : 'Delete'}
+        </button>
+      )}
       {isAtCap && (
         <p id="sm-create-cap-hint" data-create-cap-hint style={{ ...sm2Hint, margin: '8px 0 0' }}>
           {capIsDemoBoundary ? txt.demoCapHint : txt.stageCapHint}
@@ -730,16 +671,24 @@ export function CreateModal({ isOpen, initialKind = 'habit', onClose, onSaveTask
       dismissOnBackdrop={false} /* formulário com texto digitado */
       moldura="dono"
       fundoVazio
-      title={isPt ? (kind === 'task' ? 'Nova tarefa' : 'Novo hábito') : (kind === 'task' ? 'New task' : 'New habit')}
+      sobreTelas={Boolean(edicao)} /* a edição abre também de dentro do `View all` */
+      title={edicao
+        ? (isPt ? (kind === 'task' ? 'Editar tarefa' : 'Editar hábito') : (kind === 'task' ? 'Edit task' : 'Edit habit'))
+        : (isPt ? (kind === 'task' ? 'Nova tarefa' : 'Novo hábito') : (kind === 'task' ? 'New task' : 'New habit'))}
       onClose={() => { if (catApi.current.open) catApi.current.close(); else onClose(); }}
       language={language}
       footer={footer}
     >
       {/* Um filho só: o respiro do topo/rodapé e o gap entre seções são tokens do CSS (`.sm2-nova-corpo`). */}
-      <div className="sm2-nova-corpo">
-      {/* 1. CAPTURA RÁPIDA — o caminho primário. */}
-      <div>
-        <Field
+      <div className="sm2-nova-corpo" data-edit-corpo={edicao?.onDelete ? 'excluir' : undefined}>
+      {edicao?.topo}
+      {/* 1. CAPTURA RÁPIDA — o caminho primário. Na edição o mesmo campo é só o nome (o parser não reescreve o que já existe). */}
+      <div className="sm2-nova-nome">
+        <TipoIcon kind={kind} />
+        {edicao ? (
+          <Field id="sm-edit-name" type="text" autoComplete="off" aria-label={isPt ? 'Nome' : 'Name'} value={name} maxLength={60}
+            onChange={(e) => setName(e.target.value)} placeholder={categoryExample(category, isPt)} />
+        ) : <Field
           id="sm-quick-add"
           type="text"
           autoComplete="off"
@@ -750,12 +699,12 @@ export function CreateModal({ isOpen, initialKind = 'habit', onClose, onSaveTask
           onBlur={applyQuickAdd}
           onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); applyQuickAdd(); } }}
           placeholder={categoryExample(category, isPt)}
-        />
+        />}
       </div>
 
       {/* O que foi entendido (chips da captura e a dica). O nome vive no próprio campo;
           não há campo Name duplicado (spec 3.1b). */}
-      {name.trim() && (quickTokens.length > 0 || minHint) && (
+      {!edicao && name.trim() && (quickTokens.length > 0 || minHint) && (
         <div>
           {quickTokens.length > 0 && (
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
@@ -774,45 +723,19 @@ export function CreateModal({ isOpen, initialKind = 'habit', onClose, onSaveTask
           <div className="sm2-nova-form">
             <CategoryChips dropdown apiRef={catApi} category={category} setCategory={setCategory} isPt={isPt} />
 
-            <div>
-              <label style={sm2Label}>{txt.kindLabel}</label>
-              <div role="radiogroup" aria-label={txt.kindLabel} style={{ display: 'flex', gap: 8 }}>
-                <Segment selected={kind === 'habit'} onSelect={() => { setKind('habit'); setOneTime(false); }} label={txt.habit} />
-                <Segment selected={kind === 'task'} onSelect={() => { setKind('task'); }} label={txt.task} />
-              </div>
-              <HintTip language={language} label={isPt ? 'Hábito ou tarefa?' : 'Habit or task?'}>{txt.kindHint}</HintTip>
-            </div>
-
             {/* QUANDO — 7 quadrados Dom→Sáb (desmarcados na criação), "Marcar todos" ao lado
                 do título e "Uma vez" abaixo, que desliga os quadrados. */}
-            {kind === 'task' && (
+            {kind === 'task' && (diasEditaveis || isSingleExecution) && (
             <div data-quando>
-              <label style={{ ...sm2Label, marginBottom: 0 }}>{txt.frequency}</label>
-              {/* Uma linha só de controles: Marcar todos + Uma vez lado a lado (quebra só se faltar espaço). */}
-              <div data-quando-controles>
-                {sched.kind === 'weekdays' && (
-                  <CheckRow
-                    checked={sched.weekDays.length === 7}
-                    onChange={(v) => sched.setWeekDays(v ? [0, 1, 2, 3, 4, 5, 6] : [])}
-                  >
-                    {txt.allDays}
-                  </CheckRow>
-                )}
-                <CheckRow checked={isSingleExecution} onChange={(v) => (v ? setIsSingleExecution(true) : setOneTime(false))}>
-                  {txt.oneTime}
-                </CheckRow>
-              </div>
-              {sched.kind === 'weekdays' ? (
-                <DaySquares
-                  mode="multi"
-                  language={language}
-                  days={sched.weekDays as WeekDay[]}
-                  onToggle={(d) => sched.toggleWeekDay(d)}
-                  groupLabel={txt.frequency}
-                  disabled={isSingleExecution}
-                />
+              {sched.kind === 'weekdays' || isSingleExecution ? (
+                <QuandoDias sched={sched} language={language} disabled={isSingleExecution} />
               ) : (
                 <HabitScheduleFields sched={sched} language={language} />
+              )}
+              {(!edicao || edicao.converte) && (
+                <CheckRow checked={isSingleExecution} onChange={setOneTime}>
+                  {txt.oneTime}
+                </CheckRow>
               )}
               {quandoInvalido && <p data-quando-hint style={sm2Hint}>{txt.quandoHint}</p>}
             </div>
@@ -878,6 +801,9 @@ export function CreateModal({ isOpen, initialKind = 'habit', onClose, onSaveTask
               <Field id="sm-create-alarm" type="time" value={customAlarmTime}
                 onChange={(e) => handleCustomTimeChange(e.target.value)} />
             </div>
+
+            {/* Recompensa da categoria, abaixo das configurações (spec 3.3, 29/11/2026). */}
+            <StrengthensLine category={category} isPt={isPt} />
           </div>
         )}
       </div>

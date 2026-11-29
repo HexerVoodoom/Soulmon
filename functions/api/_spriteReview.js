@@ -24,9 +24,17 @@ import { kvOrThrow } from './_kv.js';
 import { decodePng, encodePng } from './_png.js';
 import { chromaKeyPng, chromaKeyPngChecked, chromaKeyOfPrompt, BadChromaError, medirBuracosInternos, HOLE_REJECT_FRACTION } from './_chroma.js';
 import { escolherChaveDeMatiz, coresDoTexto, distanciaMinimaDaChave, GREEN_KEEP_DISTANCE } from './_chromaHue.js';
-export { notificarEquipe } from './_reviewTeam.js';
+import { notificarEquipe } from './_reviewTeam.js';
+export { notificarEquipe };
 import { generateWithProviders, republicar, RAW_PREFIX, RAW_TTL_SECONDS } from './generate-sprite.js';
 import { VALID_FORM_ID } from './_aiGuard.js';
+import { flagOn } from './_killSwitch.js';
+
+/**
+ * A avaliação é MANUAL (dono, 29/11/2026, depois de a IA responder "tudo certo" a um desenho com defeito): todo pedido vai para
+ * `aguardando-equipe`, sem prazo, e só o dono decide (`decidirReport`). A esteira automática descrita no topo só roda com `REVIEW_AUTO=1`.
+ */
+export const revisaoAutomatica = env => flagOn(env?.REVIEW_AUTO);
 
 export const REVIEW_PREFIX = 'review:';
 export const REVIEW_BY_PREFIX = 'review-by:';
@@ -81,7 +89,7 @@ const ELEMENT_RE = /^[a-z][a-z0-9-]{0,31}$/;
 const STAGE_RE = /^[A-Za-z0-9_-]{1,40}$/;
 const SOULMON_RE = /^[A-Za-z0-9_.:-]{1,64}$/;
 const MAX_NOTE = 300;
-const ALLOWED_KEYS = ['id', 'formId', 'soulmonId', 'spriteUrl', 'stage', 'element', 'note', 'prompt', 'motivo', 'action', 'reportId'];
+const ALLOWED_KEYS = ['id', 'formId', 'soulmonId', 'spriteUrl', 'stage', 'element', 'note', 'prompt', 'motivo', 'action', 'reportId', 'referenceUrl'];
 /** Motivo escolhido pelo jogador (campo ADITIVO: ausente = comportamento anterior). */
 export const MOTIVOS = ['estilo', 'recorte'];
 /** Mesmo teto do generate-sprite.js (MAX_PROMPT_CHARS). */
@@ -131,8 +139,11 @@ export function sanitizeReportBody(body) {
   if (body.note != null && typeof body.note !== 'string') return { error: 'invalid-body' };
   if (body.prompt != null && (typeof body.prompt !== 'string' || body.prompt.length > MAX_PROMPT)) return { error: 'invalid-body' };
   if (body.motivo != null && !MOTIVOS.includes(body.motivo)) return { error: 'invalid-body' };
+  // Forma ANTERIOR equipada, referencia do redesenho (campo ADITIVO). Invalida ou igual ao sprite reclamado = ignorada, nunca recusa o pedido.
+  const ref = tokenOfSpriteUrl(body.referenceUrl);
   return {
     saveId: body.id,
+    refKey: ref !== token ? ref : null,
     formId: body.formId,
     soulmonId: body.soulmonId ?? null,
     spriteKey: token,
@@ -370,7 +381,7 @@ export async function readReport(env, id, now = Date.now()) {
   let r = null;
   try { r = JSON.parse((await kvOrThrow(env).get(reportKey(id))) || 'null'); } catch { return null; }
   // 24 h sem resolver => falhou (o botao do jogador volta). Persistido na hora da leitura.
-  if (r && ATIVOS.has(r.status) && now - (r.createdAt ?? now) > GIVE_UP_MS) {
+  if (r && !r.manual && r.status !== STATUS.EQUIPE && ATIVOS.has(r.status) && now - (r.createdAt ?? now) > GIVE_UP_MS) {
     r.status = STATUS.FALHOU; r.detail = 'timeout-24h';
     try { await saveReport(env, r, now); } catch { /* segue */ }
   }
@@ -427,11 +438,13 @@ export async function createReport(env, clean, now = Date.now()) {
     const hoje = (await listByAccount(env, clean.saveId, 50)).filter(r => r.formId === clean.formId && diaUtc(r.createdAt ?? 0) === diaUtc(now));
     primeiro = hoje.sort((a, b) => a.createdAt - b.createdAt)[0] ?? null;
   } catch { primeiro = null; }
-  const equipe = deveEscalarParaEquipe(primeiro);
+  const manual = !revisaoAutomatica(env);
+  const equipe = !manual && deveEscalarParaEquipe(primeiro);
   const id = crypto.randomUUID().replace(/-/g, '');
   const report = {
     id, saveId: clean.saveId, formId: clean.formId, soulmonId: clean.soulmonId, stage: clean.stage, element: clean.element,
-    note: clean.note, ...(clean.motivo ? { motivo: clean.motivo } : {}), clientPrompt: clean.clientPrompt ?? null, beforeKey: clean.spriteKey, status: equipe ? STATUS.EQUIPE : STATUS.PENDENTE, createdAt: now, updatedAt: now, applied: false, evalVersion: EVAL_VERSION,
+    note: clean.note, ...(clean.motivo ? { motivo: clean.motivo } : {}), ...(clean.refKey ? { refKey: clean.refKey } : {}), clientPrompt: clean.clientPrompt ?? null, beforeKey: clean.spriteKey, status: manual || equipe ? STATUS.EQUIPE : STATUS.PENDENTE, createdAt: now, updatedAt: now, applied: false, evalVersion: EVAL_VERSION,
+    ...(manual ? { manual: true, method: 'equipe' } : {}),
     ...(equipe ? { method: 'equipe', primeiroId: primeiro.id } : {}),
   };
   await saveReport(env, report, now);
@@ -608,6 +621,8 @@ export async function evaluateReport(env, reportId, deps = {}) {
  * sem prompt guardado no registro => `precisa-manual`. `deps.generate`/`deps.republish` entram nos testes.
  */
 export async function regenerateReport(env, reportId, deps = {}) {
+  // `deps.previa` = pedido do dono: desenha de novo (sem re-recorte do raw, sem os tetos da esteira automática), guarda em
+  // `report.previa` e NÃO toca no jogador; quem aplica é `aplicarPrevia`. `deps.instrucao` = correção escrita por ele.
   const now = deps.now ?? Date.now();
   const report = await readReport(env, reportId);
   if (!report) return null;
@@ -645,7 +660,7 @@ export async function regenerateReport(env, reportId, deps = {}) {
   }
   // RE-RECORTE ANTES DA COTA: problema de recorte + raw pre-recorte guardado => re-chaveia o raw com o recorte de HOJE, sem provedor e sem
   // gastar a cota de regeneracao. So cai para a regeneracao se o resultado ainda reprovar na medicao (ou nao houver raw / o recorte falhar).
-  if (!retomada && problemaDeRecorte(report)) {
+  if (!retomada && !deps.previa && problemaDeRecorte(report)) {
     try {
       const raw = await lerFonteBruta(env, report.saveId, report.formId);
       if (raw) {
@@ -665,7 +680,7 @@ export async function regenerateReport(env, reportId, deps = {}) {
       } else report.recutError = 'sem-raw';
     } catch (err) { report.recutError = String(err?.message ?? err).slice(0, 120); }
   }
-  if (!retomada && (!(await takeDaily(env, 'regen-acct', report.saveId, REVIEW_LIMITS.regenPerAccountPerDay, now))
+  if (!retomada && !deps.previa && (!(await takeDaily(env, 'regen-acct', report.saveId, REVIEW_LIMITS.regenPerAccountPerDay, now))
     || !(await takeDaily(env, 'regen', 'global', REVIEW_LIMITS.regenPerDay, now)))) {
     report.status = STATUS.LIMITE; report.detail = 'regen-limit';
     await saveReport(env, report, now);
@@ -677,14 +692,25 @@ export async function regenerateReport(env, reportId, deps = {}) {
     // Fundo: reutiliza o da geracao original (troca so no motivo "recorte" ou se a chave antiga colide com a paleta); ver `chaveDaRegeneracao`.
     const prompt = aplicarChroma(basePrompt, chaveDaRegeneracao(report, basePrompt, typeof registro?.prompt === 'string' && registro.prompt ? registro.prompt : null));
     report.chroma = chromaKeyOfPrompt(prompt);
-    const refs = Array.isArray(registro?.refs) ? registro.refs.filter(u => typeof u === 'string').slice(0, 4) : [];
-    const out = await generate(env, prompt, refs);
+    // Referencia: a forma anterior equipada mandada no pedido (so o token; o host e o nosso); sem ela, a gravada na geracao. Nunca o
+    // proprio sprite reclamado (o provedor copiaria o defeito).
+    const gravadas = Array.isArray(registro?.refs) ? registro.refs.filter(u => typeof u === 'string' && tokenOfSpriteUrl(u) !== report.beforeKey) : [];
+    const anterior = report.refKey ?? await formaAnteriorDoSave(env, report.saveId, report.formId);
+    const refs = anterior && anterior !== report.beforeKey ? [`${origin}/api/sprite-image?k=${anterior}`] : gravadas.slice(0, 4);
+    const instrucao = deps.previa ? deps.instrucao : '';
+    const out = await generate(env, instrucao ? `${prompt} Reviewer correction (follow it): ${instrucao}` : prompt, refs);
     const url = typeof out?.image === 'string' ? await republish(env, origemFalsa(origin), out.image) : null;
     if (!url) throw new Error('republish-failed');
+    if (deps.previa) {
+      // `sobre` = o desenho que a prévia pretende substituir; `prompt` vai sem a correção (ela não se acumula no registro).
+      report.previa = { url, instrucao: instrucao || null, prompt, refs, provider: out.provider ?? 'higgsfield', sobre: registro.image, at: now };
+      await saveReport(env, report, now);
+      return report;
+    }
     if (out.raw instanceof Uint8Array && out.raw.length > 0 && out.raw.length <= 8 * 1024 * 1024) {
       try { await kvOrThrow(env).put(`${RAW_PREFIX}${report.saveId}:${report.formId}`, out.raw.buffer.slice(out.raw.byteOffset, out.raw.byteOffset + out.raw.byteLength), { expirationTtl: RAW_TTL_SECONDS }); } catch { /* melhor esforco */ }
     }
-    await trocarSprite(env, report, registro, url, out.provider ?? 'higgsfield', { prompt, regenBy: 'review' });
+    await trocarSprite(env, report, registro, url, out.provider ?? 'higgsfield', { prompt, regenBy: 'review', ...(refs.length ? { refs } : {}) });
     report.afterUrl = url; report.method = 'regeneracao'; report.status = STATUS.CONSERTADO;
     await saveReport(env, report, now);
     return report;
@@ -733,6 +759,14 @@ export async function advanceReport(env, reportId, deps = {}) {
   const now = deps.now ?? Date.now();
   let r = await readReport(env, reportId, now);
   if (!r) return null;
+  if (!revisaoAutomatica(env)) {
+    // Manual: o app só lê. Pedido que sobrou da esteira automática entra na fila do dono, sem gerar nada.
+    if (r.manual || r.status === STATUS.EQUIPE || !ATIVOS.has(r.status)) return r;
+    r.status = STATUS.EQUIPE; r.manual = true; r.method = 'equipe';
+    await saveReport(env, r, now);
+    await notificarEquipe(env, r, null, { origin: deps.origin, takeDaily, referenceKey: await referenciaDoReport(env, r) });
+    return r;
+  }
   const parada = r.status === STATUS.AVALIANDO && now - (r.startedAt ?? 0) > STALE_MS;
   const pendenteVelho = r.status === STATUS.PENDENTE && now - (r.createdAt ?? now) > STALE_MS; // o waitUntil morreu antes de comecar
   if (r.status === STATUS.SEM_CHAVE || r.status === STATUS.LIMITE || parada || pendenteVelho) {
@@ -742,6 +776,106 @@ export async function advanceReport(env, reportId, deps = {}) {
   }
   if (r.status === STATUS.REGENERAR || r.status === STATUS.REGENERANDO) r = await regenerateReport(env, reportId, deps) ?? r;
   return r;
+}
+
+// ---------------------------------------------------------------- forma anterior e decisão do dono
+
+const nivelDe = id => (id === 'ultra' ? 'ultra' : ['champion', 'ultimate', 'mega'].find(n => String(id).startsWith(`${n}-`)) ?? 'rookie');
+
+/**
+ * Token do sprite da forma ANTERIOR equipada, lido do save da conta. Espelho de `urlDaFormaAnterior`
+ * (`src/utils/referenciaVisual.ts`), travado por paridade em `review-soulmon.manual.test.js`. Cobre pedido de app sem `referenceUrl`.
+ */
+export async function formaAnteriorDoSave(env, saveId, formId) {
+  let s = null;
+  try { s = JSON.parse((await kvOrThrow(env).get(saveId)) || 'null'); } catch { return null; }
+  const lib = s?.spriteLibrary;
+  const forma = String(formId).split('@')[0];
+  if (!lib?.sprites || forma === 'bb') return null;
+  let candidatas = ['bb'];
+  if (forma !== 'rookie') {
+    const galho = forma.split('-')[1];
+    const nivel = nivelDe(forma);
+    const daLinha = nivel === 'ultra' ? `mega-${s.currentBranch ?? 'harmony'}`
+      : nivel === 'mega' ? `ultimate-${galho}`
+        : nivel === 'ultimate' ? `champion-${galho}` : 'rookie';
+    const vividas = (Array.isArray(s.unlockedEvolutions) ? s.unlockedEvolutions : [])
+      .filter(id => id !== 'bb' && nivelDe(id) === nivelDe(daLinha)).reverse();
+    candidatas = [daLinha, ...vividas];
+  }
+  for (const id of candidatas) {
+    const el = s.formaAltEquipada?.[id];
+    const lista = s.formasAlt?.[id];
+    const alternativa = el && nivelDe(id) !== 'rookie' && lista?.length && lista[0] !== el;
+    for (const k of [alternativa ? `${id}@${el}` : id, id]) {
+      const escondida = lib.pendingTune?.formId === k || (Array.isArray(lib.reverted) && lib.reverted.includes(k));
+      const arte = (escondida ? lib.previousSprites?.[k] : null) ?? lib.sprites[k];
+      if (arte) return tokenOfSpriteUrl(arte.url);
+    }
+  }
+  return null;
+}
+
+/** A referência que a regeneração deste pedido vai usar (token), ou `null`. */
+export async function referenciaDoReport(env, report) {
+  const anterior = report.refKey ?? await formaAnteriorDoSave(env, report.saveId, report.formId);
+  if (anterior && anterior !== report.beforeKey) return anterior;
+  const registro = await lerRegistro(env, report.saveId, report.formId);
+  const gravadas = Array.isArray(registro?.refs) ? registro.refs : [];
+  return gravadas.map(tokenOfSpriteUrl).find(k => k && k !== report.beforeKey) ?? null;
+}
+
+export const DECISOES = ['previa', 'aplicar', 'sem-problema'];
+/** Teto da correção escrita pelo dono no painel. */
+export const MAX_INSTRUCAO = 300;
+
+/**
+ * Troca o sprite do jogador pela prévia que o dono VIU. Recusa outra URL e desenho que mudou depois da prévia.
+ * @returns {Promise<{ ok: true, report: any } | { ok: false, status: number, error: string }>}
+ */
+async function aplicarPrevia(env, report, previewUrl, now) {
+  const p = report.previa;
+  if (!p || p.url !== previewUrl) return { ok: false, status: 409, error: 'sem-previa' };
+  const registro = await lerRegistro(env, report.saveId, report.formId);
+  if (registro?.image !== p.sobre) return { ok: false, status: 409, error: 'sprite-mudou' };
+  await trocarSprite(env, report, registro, p.url, p.provider, { prompt: p.prompt, regenBy: 'review', ...(p.refs.length ? { refs: p.refs } : {}) });
+  // A fonte crua guardada era do desenho antigo: um re-recorte futuro o traria de volta.
+  await kvOrThrow(env).delete(`${RAW_PREFIX}${report.saveId}:${report.formId}`);
+  delete report.previa; delete report.detail;
+  Object.assign(report, { manual: true, applied: false, status: STATUS.CONSERTADO, method: 'regeneracao', afterUrl: p.url, decididoEm: now });
+  await saveReport(env, report, now);
+  return { ok: true, report };
+}
+
+/**
+ * A decisão do DONO sobre um pedido (qualquer estado, inclusive um antigo `sem-problema`).
+ *  - `previa`: gera na própria requisição (com `deps.instrucao`, se houver) sem tocar no jogador; o pedido volta ao estado anterior
+ *    (um pedido ainda aberto fica na fila, "em análise"), com ou sem sucesso;
+ *  - `aplicar`: troca o sprite pela prévia (`deps.previewUrl`);
+ *  - `sem-problema`: responde que está tudo certo e descarta a prévia.
+ * @returns {Promise<{ ok: true, report: any } | { ok: false, status: number, error: string }>}
+ */
+export async function decidirReport(env, reportId, decisao, deps = {}) {
+  const now = deps.now ?? Date.now();
+  const report = await readReport(env, reportId, now);
+  if (!report) return { ok: false, status: 404, error: 'not-found' };
+  if (report.status === STATUS.REGENERANDO && now - (report.startedAt ?? 0) <= STALE_MS) return { ok: false, status: 409, error: 'em-andamento' };
+  if (decisao === 'aplicar') return aplicarPrevia(env, report, deps.previewUrl, now);
+  if (decisao === 'sem-problema') {
+    delete report.previa; delete report.detail;
+    Object.assign(report, { manual: true, applied: false, status: STATUS.SEM_PROBLEMA, decididoEm: now });
+    await saveReport(env, report, now);
+    return { ok: true, report };
+  }
+  const antes = FINAIS.has(report.status) ? report.status : STATUS.EQUIPE;
+  delete report.previa; delete report.detail; delete report.retomadas;
+  report.manual = true; report.status = STATUS.REGENERAR;
+  await saveReport(env, report, now);
+  const r = await regenerateReport(env, reportId, { ...deps, previa: true }) ?? report;
+  if (!r.previa) r.detail = r.detail ?? 'regen-sem-resultado';
+  r.status = antes;
+  await saveReport(env, r, now);
+  return { ok: true, report: r };
 }
 
 export { BadChromaError };

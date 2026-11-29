@@ -15,8 +15,8 @@ import { bumpDailyIn } from './dailyMissions';
 
 /** Teto por elemento no save (sanidade, não regra de jogo). */
 export const ESSENCE_MAX_PER_ELEMENT = 1_000_000;
-/** 273 do catálogo (210 + 63 curados) + `pesadelo` + `neutro`. */
-export const ESSENCE_MAX_KEYS = 271;
+/** Sanidade: cabe o catálogo inteiro (210 + curados) + `pesadelo` + `neutro`, com folga (régua em `focusEssencia.test.ts`). */
+export const ESSENCE_MAX_KEYS = 290;
 /** Teto diário da descida AUTOMÁTICA (jogador fora / relatório de volta). Constante ÚNICA (o servidor limita o contador a 999). */
 export const ESSENCE_AWAY_DAILY_CAP = 30;
 

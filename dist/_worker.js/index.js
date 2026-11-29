@@ -529,6 +529,7 @@ async function aplicarCompraVerificada(env, saveId, {
 }
 __name(aplicarCompraVerificada, "aplicarCompraVerificada");
 var COURTESY_PROVIDER = "courtesy";
+var GIFT_PROVIDER = "gift";
 var COURTESY_COUNT_KEY = "courtesy:count";
 var COURTESY_DEFAULT_MAX = 25;
 function courtesyOrderId(saveId) {
@@ -568,7 +569,7 @@ var AUDIT_MAX_ORDERS = 20;
 async function auditRefunds(env, saveId, isVoided, now = Date.now()) {
   const ent = await readEntitlement(env, saveId);
   if (now - (ent.auditedAt || 0) < AUDIT_INTERVAL_MS) return { ent, revoked: [] };
-  const pending = ent.orderDetails.filter((o) => !o.voided).slice(-AUDIT_MAX_ORDERS);
+  const pending = ent.orderDetails.filter((o) => !o.voided && o.provider !== GIFT_PROVIDER).slice(-AUDIT_MAX_ORDERS);
   if (pending.length === 0) return { ent, revoked: [] };
   const voidedIds = [];
   for (const order of pending) {
@@ -1330,11 +1331,13 @@ function normalizarCasa(r) {
     // Bits que o DESAFIO DO MERCADOR deu ao tesouro do clã (11/11/2026): `DESAFIO_BITS_CLA` por dia no máximo, 1× por dia (`desafioDay`).
     desafioBits: int0(r?.desafioBits),
     desafioDay: typeof r?.desafioDay === "string" ? r.desafioDay : null,
-    slot: typeof r?.slot === "string" && CASA_ITEM_RE.test(r.slot) ? r.slot : null
+    slot: typeof r?.slot === "string" && CASA_ITEM_RE.test(r.slot) ? r.slot : null,
+    // Seiva EXTRA das doações no clã de teto 6 (campo aditivo): só seiva, nunca entra no tesouro (`pts.doacao`).
+    ...int0(r?.bonus) ? { bonus: int0(r.bonus) } : {}
   };
 }
 __name(normalizarCasa, "normalizarCasa");
-var pontosDaCasa = /* @__PURE__ */ __name((c) => c ? c.pts.doacao + c.pts.missao + c.pts.guerra : 0, "pontosDaCasa");
+var pontosDaCasa = /* @__PURE__ */ __name((c) => c ? c.pts.doacao + c.pts.missao + c.pts.guerra + (c.bonus ?? 0) : 0, "pontosDaCasa");
 async function lerCasa(env, gid, save) {
   const raw = await kvOrThrow(env).get(coopCasaKey(gid, save));
   try {
@@ -1358,13 +1361,15 @@ function casaStageFor(total) {
   return { stage: CASA_STAGES[i2], stageIndex: i2, perto };
 }
 __name(casaStageFor, "casaStageFor");
-async function doarBits(env, gid, save, day2, bits2) {
+async function doarBits(env, gid, save, day2, bits2, ritmo = 1) {
   if (!CASA_DOACOES.includes(bits2)) return { accepted: 0, capped: false, invalid: true };
   const c = await lerCasa(env, gid, save);
   if (c.day && c.bitsToday > 0 && day2 <= c.day) return { accepted: 0, capped: true };
   c.day = day2;
   c.bitsToday = bits2;
   c.pts.doacao += bits2 / CASA_BITS_POR_PONTO;
+  const extra = bits2 / CASA_BITS_POR_PONTO * (ritmo - 1);
+  if (extra > 0) c.bonus = (c.bonus ?? 0) + extra;
   await gravarCasa(env, gid, save, c);
   return { accepted: bits2, capped: false };
 }
@@ -3537,8 +3542,9 @@ async function sincronizarDiretorio(env, g, max2, { prazo = {}, antes } = {}) {
   const kv2 = kvOrThrow(env);
   const apagar = /* @__PURE__ */ __name((t) => tipoAntes === "?" || tipoAntes === t, "apagar");
   if (tipo) {
-    const valor = JSON.stringify({ gid: g.id, n: g.name, s: size });
-    await kv2.put(tipo === "cheia" ? coopDirFullKey(dirId) : coopDirKey(dirId), valor, { ...prazo, metadata: { n: g.name, s: size } });
+    const m = g.teto ? { m: g.teto } : {};
+    const valor = JSON.stringify({ gid: g.id, n: g.name, s: size, ...m });
+    await kv2.put(tipo === "cheia" ? coopDirFullKey(dirId) : coopDirKey(dirId), valor, { ...prazo, metadata: { n: g.name, s: size, ...m } });
   }
   if (tipo !== "aberta" && apagar("aberta")) await kv2.delete(coopDirKey(dirId));
   if (tipo !== "cheia" && apagar("cheia")) await kv2.delete(coopDirFullKey(dirId));
@@ -3573,7 +3579,7 @@ async function apagarEntrada(env, dirId) {
   await kvOrThrow(env).delete(coopDirFullKey(dirId));
 }
 __name(apagarEntrada, "apagarEntrada");
-async function listarPrefixo(env, prefixo, teto, aceita) {
+async function listarPrefixo(env, prefixo, teto, max2, legado) {
   const r = await kvOrThrow(env).list({ prefix: prefixo, limit: teto * 2 });
   const out = [];
   for (const k of r?.keys ?? []) {
@@ -3591,21 +3597,23 @@ async function listarPrefixo(env, prefixo, teto, aceita) {
     }
     const size = Math.floor(Number(meta.s));
     const name = typeof meta.n === "string" ? meta.n : "";
-    if (!name || !(size > 0) || !aceita(size)) continue;
-    out.push({ dirId, name, size });
+    if (!name || !(size > 0)) continue;
+    out.push({ dirId, name, size, max: meta.m === legado || size > max2 ? legado : max2 });
   }
   return out;
 }
 __name(listarPrefixo, "listarPrefixo");
-async function listarDiretorio(env, max2) {
+async function listarDiretorio(env, max2, legado = max2) {
   const porNome = /* @__PURE__ */ __name((a, b) => a.name.localeCompare(b.name), "porNome");
   const [abertas, cheias] = await Promise.all([
-    listarPrefixo(env, DIR_PREFIX, DIRETORIO_MAX, (s) => s < max2),
-    listarPrefixo(env, DIR_FULL_PREFIX, DIRETORIO_CHEIOS_MAX, (s) => s >= max2)
+    listarPrefixo(env, DIR_PREFIX, DIRETORIO_MAX, max2, legado),
+    listarPrefixo(env, DIR_FULL_PREFIX, DIRETORIO_CHEIOS_MAX, max2, legado)
   ]);
+  const comVaga = abertas.filter((c) => c.size < c.max);
+  const semVaga = [...cheias.filter((c) => c.size >= c.max), ...abertas.filter((c) => c.size >= c.max)];
   return [
-    ...abertas.sort((a, b) => b.size - a.size || porNome(a, b)).slice(0, DIRETORIO_MAX).map((c) => ({ ...c, max: max2 })),
-    ...cheias.sort(porNome).slice(0, DIRETORIO_CHEIOS_MAX).map((c) => ({ ...c, size: max2, max: max2, full: true }))
+    ...comVaga.sort((a, b) => b.size - a.size || porNome(a, b)).slice(0, DIRETORIO_MAX),
+    ...semVaga.sort(porNome).slice(0, DIRETORIO_CHEIOS_MAX).map((c) => ({ ...c, size: c.max, full: true }))
   ];
 }
 __name(listarDiretorio, "listarDiretorio");
@@ -3664,7 +3672,15 @@ async function listarPedidos(env, gid) {
 __name(listarPedidos, "listarPedidos");
 
 // api/_coop.js
-var COOP_MAX_MEMBERS = 12;
+var COOP_MAX_MEMBERS = 6;
+var COOP_MAX_LEGADO = 12;
+function marcarTeto(g) {
+  if (g && Array.isArray(g.members) && g.members.length > COOP_MAX_MEMBERS) g.teto = COOP_MAX_LEGADO;
+  return g;
+}
+__name(marcarTeto, "marcarTeto");
+var tetoDoCla = /* @__PURE__ */ __name((g) => marcarTeto(g)?.teto === COOP_MAX_LEGADO ? COOP_MAX_LEGADO : COOP_MAX_MEMBERS, "tetoDoCla");
+var ritmoDaSeiva = /* @__PURE__ */ __name((g) => COOP_MAX_LEGADO / tetoDoCla(g), "ritmoDaSeiva");
 var PRESENCA_NOMINAL_MAX = 4;
 var COOP_TTL = 86400 * 120;
 function semanaDe(d = /* @__PURE__ */ new Date()) {
@@ -3755,7 +3771,7 @@ __name(sortearCodigoLivre, "sortearCodigoLivre");
 async function lerGrupo(env, groupId) {
   if (!VALID_ID.test(groupId || "")) return null;
   const raw = await kvOrThrow(env).get(coopKey(groupId));
-  return raw ? JSON.parse(raw) : null;
+  return raw ? marcarTeto(JSON.parse(raw)) : null;
 }
 __name(lerGrupo, "lerGrupo");
 var PRAZO_RENOVA_ANTES_MS = 30 * 86400 * 1e3;
@@ -3775,7 +3791,8 @@ async function gravarGrupo(env, g, opcoes = {}) {
     conjunta = true;
   }
   const blobPrazo = semPrazo ? {} : { expirationTtl: Math.max(60, Math.floor((g.prazoAte - agora) / 1e3)) };
-  const sigDir = assinaturaDoDiretorio(g, COOP_MAX_MEMBERS);
+  const teto = tetoDoCla(g);
+  const sigDir = assinaturaDoDiretorio(g, teto);
   const sigAntes = g.dirSig;
   const diretorio = conjunta || sigAntes !== sigDir;
   g.dirSig = sigDir;
@@ -3783,7 +3800,7 @@ async function gravarGrupo(env, g, opcoes = {}) {
   try {
     await gravarIndices(env, g, { novosMembros, codigoNovo, conjunta, semPrazo });
   } finally {
-    if (diretorio) await sincronizarDiretorio(env, g, COOP_MAX_MEMBERS, { prazo: blobPrazo, antes: sigAntes });
+    if (diretorio) await sincronizarDiretorio(env, g, teto, { prazo: blobPrazo, antes: sigAntes });
   }
 }
 __name(gravarGrupo, "gravarGrupo");
@@ -5547,7 +5564,7 @@ async function handleDeleteConfirm(env, saveId, body) {
   for (const k of c.steamLicenseKeys) await tentar(k, () => store.delete(k));
   let semAnonimizar = [];
   if (c.entitlement) {
-    const ids3 = (Array.isArray(c.entitlement.consumedOrders) ? c.entitlement.consumedOrders : []).filter((o) => typeof o === "string" && !o.startsWith("steam:own:") && !o.startsWith("courtesy:"));
+    const ids3 = (Array.isArray(c.entitlement.consumedOrders) ? c.entitlement.consumedOrders : []).filter((o) => typeof o === "string" && !o.startsWith("steam:own:") && !o.startsWith("courtesy:") && !o.startsWith("gift:"));
     if (c.entitlement.sub?.rootHash) ids3.push(`play:sub:${c.entitlement.sub.rootHash}`);
     semAnonimizar = await anonimizarClaims(env, ids3);
     for (const o of semAnonimizar) falhou.push(`ord:${o}`);
@@ -5564,7 +5581,7 @@ async function handleDeleteConfirm(env, saveId, body) {
       tier: ehCortesia ? "paid" : "demo",
       credits: 0,
       // `semAnonimizar`: só fica o que falhou, para o retry reencontrar o pedido.
-      consumedOrders: (Array.isArray(ent.consumedOrders) ? ent.consumedOrders : []).filter((o) => typeof o === "string" && (o.startsWith(COURTESY_PREFIX) || semAnonimizar.includes(o))),
+      consumedOrders: (Array.isArray(ent.consumedOrders) ? ent.consumedOrders : []).filter((o) => typeof o === "string" && (o.startsWith(COURTESY_PREFIX) || o.startsWith("gift:") || semAnonimizar.includes(o))),
       orderDetails: (Array.isArray(ent.orderDetails) ? ent.orderDetails : []).filter((o) => typeof o?.orderId === "string" && o.orderId.startsWith(COURTESY_PREFIX)),
       auditedAt: ent.auditedAt,
       // ANTIABUSO (dono, 11/10/2026; `abuso-e-custo` V1.2): os contadores de
@@ -6318,6 +6335,30 @@ function tooManyRequests(retryAfter, cors = {}) {
 }
 __name(tooManyRequests, "tooManyRequests");
 
+// api/_pushArt.js
+var PUSH_ART_PREFIXES = [
+  ["poop-", "banho"],
+  ["pet-pantry", "comida"],
+  ["meal-", "comida"],
+  ["pet-energy-full", "energia"],
+  ["pet-progress", "progresso"],
+  ["pet-sleep-reminder", "sono"],
+  ["pet-goodnight", "sono"],
+  ["foco-", "foco"],
+  ["task-", "lembrete"],
+  ["activity-", "lembrete"],
+  ["feira-", "feira"]
+];
+function pushArtKind(tag) {
+  if (typeof tag !== "string") return null;
+  return PUSH_ART_PREFIXES.find(([p]) => tag.startsWith(p))?.[1] ?? null;
+}
+__name(pushArtKind, "pushArtKind");
+function pushWideImage(tag) {
+  return `/push/${pushArtKind(tag) ?? "chama"}-wide.png`;
+}
+__name(pushWideImage, "pushWideImage");
+
 // ../workers/fcm.js
 var enc2 = new TextEncoder();
 function b64url2(buf) {
@@ -6388,7 +6429,7 @@ async function trocarToken(serviceAccount, now) {
   return cachedToken2;
 }
 __name(trocarToken, "trocarToken");
-async function sendFcmPush(token, notif, projectId, accessToken) {
+async function sendFcmPush(token, notif, projectId, accessToken, appUrl) {
   const res = await fetch(
     `https://fcm.googleapis.com/v1/projects/${projectId}/messages:send`,
     {
@@ -6408,13 +6449,14 @@ async function sendFcmPush(token, notif, projectId, accessToken) {
               tag: notif.tag,
               // O ícone mono é a CHAMA (`ic_notification.xml`, silhueta que o
               // Android pinta no acento) e o acento é `#0B6F68` (`primary-ink`
-              // claro: 6,02:1 sobre a bandeja clara; o ciano escuro daria
-              // 1,37 — canvas Fora do app, D-F14/D-F15). Sem `image`: no FCM
-              // v1 não existe `largeIcon` — `image` vira BigPictureStyle
-              // (expande a foto), e um mini-visor de 192 esticado não é o
-              // desenho; o largeIcon redondo fica só no Web Push (`sw.js`).
+              // claro: 6,02:1 sobre a bandeja clara — canvas Fora do app,
+              // D-F14/D-F15). `image` = a faixa 2:1 do tipo (dono, 29/11/2026):
+              // o FCM v1 não tem `largeIcon`; fechada, o Android mostra o
+              // centro da faixa como miniatura. O TOQUE fica no padrão (abre o
+              // launcher), por isso não há `click_action`.
               icon: "ic_notification",
-              color: "#0B6F68"
+              color: "#0B6F68",
+              ...appUrl ? { image: `${appUrl}${pushWideImage(notif.tag)}` } : {}
             }
           }
         }
@@ -7235,8 +7277,8 @@ var KNOWLEDGE = [
   { "id": "regra-54", "t": "Minijogos: PPT, Corrida com obst\xE1culos e os tr\xEAs pr\xE9dios de Jogos", "x": "Dois jogos curtos que pagam Bits e n\xE3o tocam em mais nada do jogo \u2014 exceto o recorde da Corrida com obst\xE1culos (dinoBest), que alimenta uma miss\xE3o permanente." },
   { "id": "regra-55", "t": "V\xEDnculo e o gate de PvP", "x": "Um n\xFAmero \xFAnico que rel\xEA o esfor\xE7o que as outras trilhas j\xE1 registram, nunca desce, e destrava exatamente uma coisa n\xE3o-cosm\xE9tica: a possibilidade de ligar o PvP. Dono. src/utils/bond.ts (curva, XP, tetos, recompensas, o gate do lado do cliente) \xB7 functions/api/_bond.js (a curva do lado do servidor) \xB7 functions/api/community.js a\xE7\xE3o profile (a decis\xE3o)." },
   { "id": "regra-55-b", "t": "Combate v3: level, talentos, equipamento e o teto de 5%", "x": "O Soulmon tem um level (Lv N) que vem dos dias completos e da evolu\xE7\xE3o, a pessoa tem um level (V\xEDnculo N) que vira pontos de talento, e tudo o que d\xE1 vantagem em luta passa por UM teto de 5%. O motor \xE9 o n\xFAcleo puro src/utils/combate/ (curva, level, golpe normalizado, sorte, especiais, r\xE9gua pareada), espelhado no servidor em functions/api/_combate.js, _gates.js, _talents.js e _equipment.js, cada um travado por um teste *.parity.test.js." },
-  { "id": "regra-56", "t": "Comunidade e cooperativo", "x": "Um diret\xF3rio onde a pessoa s\xF3 entra se escolher entrar, com verbos de DAR e nenhum de comparar \u2014 e o cooperativo, que desde 29/09/2026 \xE9 a Cl\xE3 (roda de at\xE9 12, \xA756-A): nada nela se ordena entre pessoas. Duas superf\xEDcies, um servidor: o diret\xF3rio (quem aparece, e o que dele trafega) e o cooperativo (o grupo da semana). As duas obedecem \xE0 mesma invariante \u2014 nada que se possa ordenar entre pessoas sai do servidor." },
-  { "id": "regra-56-a", "t": "O Cl\xE3: Bosque, fio, mar\xE9s, Feira e resgate", "x": 'Uma roda de at\xE9 12 pessoas que constr\xF3i junto e nunca cobra: cada dia de presen\xE7a \xE9 um fio, os fios fecham o dia e o Bosque s\xF3 cresce; uma vez por semana a roda encontra um fen\xF4meno da Malha e o dissipa (ou ele recua) sem que ningu\xE9m saiba quem bateu quanto. O que N\xC3O faz. Sem ranking, sem cl\xE3 \xD7 cl\xE3, sem n\xFAmero por pessoa, sem barra da semana, sem push (nem widget: WPG-14 ainda n\xE3o existe), sem meta que "n\xE3o bateu", sem Glitchtama ou Cr\xE9ditos como pr\xEAmio, sem expuls\xE3o.' },
+  { "id": "regra-56", "t": "Comunidade e cooperativo", "x": "Um diret\xF3rio onde a pessoa s\xF3 entra se escolher entrar, com verbos de DAR e nenhum de comparar \u2014 e o cooperativo, que desde 29/09/2026 \xE9 a Cl\xE3 (roda de at\xE9 6, \xA756-A): nada nela se ordena entre pessoas. Duas superf\xEDcies, um servidor: o diret\xF3rio (quem aparece, e o que dele trafega) e o cooperativo (o grupo da semana). As duas obedecem \xE0 mesma invariante \u2014 nada que se possa ordenar entre pessoas sai do servidor." },
+  { "id": "regra-56-a", "t": "O Cl\xE3: Bosque, fio, mar\xE9s, Feira e resgate", "x": 'Uma roda de at\xE9 6 pessoas que constr\xF3i junto e nunca cobra: cada dia de presen\xE7a \xE9 um fio, os fios fecham o dia e o Bosque s\xF3 cresce; uma vez por semana a roda encontra um fen\xF4meno da Malha e o dissipa (ou ele recua) sem que ningu\xE9m saiba quem bateu quanto. O que N\xC3O faz. Sem ranking, sem cl\xE3 \xD7 cl\xE3, sem n\xFAmero por pessoa, sem barra da semana, sem push (nem widget: WPG-14 ainda n\xE3o existe), sem meta que "n\xE3o bateu", sem Glitchtama ou Cr\xE9ditos como pr\xEAmio, sem expuls\xE3o.' },
   { "id": "regra-57", "t": "Esta\xE7\xF5es", "x": 'Quatro janelas trimestrais que destacam sonhos e oferecem uma medalha por tr\xEAs caminhos alternativos \u2014 e nada nelas expira, nunca. Os temas s\xE3o hemisf\xE9rio-agn\xF3sticos de prop\xF3sito (broto, brasa, mar\xE9, estrelada, e n\xE3o "ver\xE3o"/"inverno"): a base \xE9 PT e EN ao mesmo tempo, e "Summer Season" em junho \xE9 errado para metade do mundo.' },
   { "id": "regra-57-b", "t": "Mapas de arte que carregam regra", "x": 'M\xF3dulos de src/utils/ que s\xF3 mapeiam id \u2192 URL de arte, mas cujo cabe\xE7alho fixa uma regra de USO (o que pode e o que n\xE3o pode ser desenhado) \u2014 a regra \xE9 o que interessa aqui; a pe\xE7a em si \xE9 de 04-IDENTIDADE-VISUAL.md e o s\xEDmbolo de 06-REFERENCIA/. O que N\xC3O faz. Nenhum destes m\xF3dulos decide regra de jogo: n\xE3o pontua, n\xE3o grava no save, n\xE3o escolhe galho. Onde um cabe\xE7alho diz "sem chamada", \xE9 porque o momento \xE9 decis\xE3o de canvas, n\xE3o porque a arte falte.' },
   { "id": "regra-58", "t": "Notifica\xE7\xF5es como regra", "x": 'Existem quatro coisas que podem chegar sem o app aberto, cada uma com uma condi\xE7\xE3o escrita \u2014 e nenhuma delas cobra. Tr\xEAs coisas que o lembrete de deitar N\xC3O faz, e as tr\xEAs s\xE3o a regra da Janela de Descanso (\xA740): n\xE3o diz a hora ("s\xE3o 22h30" \xE9 um rel\xF3gio cobrando); n\xE3o fala de desempenho (todo feedback dessa mec\xE2nica \xE9 de MANH\xC3, dentro do app, em forma de sonho); e n\xE3o condiciona a nada \u2014 um push de cobran\xE7a perto da hora de dormir \xE9 exatamente o est\xEDmulo que atrapalha o sono que ele alega proteger.' },
@@ -7316,7 +7358,7 @@ var KNOWLEDGE = [
   { "id": "termo-galho", "t": "Galho", "x": "O ramo da evolu\xE7\xE3o: power, harmony ou benevolence. Decidido pelos atributos; no empate, quem decide \xE9 o ritmo de cuidado." },
   { "id": "termo-glitchtama", "t": "Glitchtama", "x": "Recompensa por concluir os cinco andares da masmorra. Usado na pastinha, d\xE1 +1 dia completo \u2014 no m\xE1ximo um por dia do jogador, e a recusa acontece antes do decremento (o item volta e vale amanh\xE3). Nunca \xE9 vendido." },
   { "id": "termo-groq", "t": "Groq", "x": "O provedor de IA das falas do pet e do chat (modelo pequeno e r\xE1pido). A chave \xE9 secret de servidor." },
-  { "id": "termo-cla", "t": "Cl\xE3", "x": '(antes chamado Guilda) A roda de at\xE9 12 pessoas (o antigo grupo cooperativo da Fase 4.3, com o teto de 4 \u2192 12): constr\xF3i o Bosque junto, cumprimenta por tr\xEAs gestos an\xF4nimos e enfrenta a Feira. Nunca cobra: sem n\xFAmero por pessoa, sem barra da semana, sem push, sem ranking, sem expuls\xE3o. Um coletivo por pessoa. Nada dela vai ao save. Nome: Cl\xE3 na tela e "roda" na fala (G2).' },
+  { "id": "termo-cla", "t": "Cl\xE3", "x": "(antes chamado Guilda) A roda de at\xE9 6 pessoas (12 nos cl\xE3s que j\xE1 eram maiores) (o antigo grupo cooperativo da Fase 4.3, com o teto de 4 \u2192 12 \u2192 6): constr\xF3i o Bosque junto, cumprimenta por tr\xEAs gestos an\xF4nimos e enfrenta a Feira. Nunca cobra: sem n\xFAmero por pessoa, sem barra da semana, sem push, sem ranking, sem expuls\xE3o. Um coletivo por pessoa. Nada dela vai ao save." },
   { "id": "termo-guard-contract-test", "t": "Guard / contract test", "x": "Um teste que trava uma decis\xE3o em vez de exercitar uma fun\xE7\xE3o: ele reprova o RETORNO de uma regra morta, a c\xF3pia de uma constante, uma fia\xE7\xE3o ausente. \xC9 o que sobra quando um coment\xE1rio some no build." },
   { "id": "termo-guarda", "t": "Guarda", "x": "O agente respons\xE1vel por um pacote de trabalho (WP) do plano de melhorias: ele confere o aceite contra o c\xF3digo real antes do commit e atualiza o ledger." },
   { "id": "termo-guarda-plataforma", "t": "Guarda-plataforma", "x": "O oitavo guarda (desde 42b07bec, #28): paridade web \xD7 APK/widget \xD7 overlay, EN como base, a11y de c\xF3digo. Dono de android/ e desktop/ como c\xF3digo e do ledger plataforma.md (PL-1\u2026PL-9). N\xE3o decide regra de jogo." },
@@ -7361,7 +7403,7 @@ var KNOWLEDGE = [
   { "id": "termo-paralelo-criatura", "t": "Paralelo (criatura)", "x": "Inimigo kind:'paralelo' do roster: criatura de DOIS elementos (champion e ultimate) que n\xE3o \xE9 forma de Soulmon do jogador; usa os golpes do elemento de golpesDe. Entra na Fenda junto com os combinados-formas." },
   { "id": "termo-quatro-superficies", "t": "Quatro superf\xEDcies", "x": "Os quatro lugares onde o Soulmon aparece: o app web/PWA, o APK Android (com widgets), o overlay de desktop e as notifica\xE7\xF5es. A regra web vale para todas \u2014 o APK carrega a URL de produ\xE7\xE3o." },
   { "id": "termo-ruptura-trama-guarda", "t": "Ruptura / Trama / Guarda", "x": "Vocabul\xE1rio de MUNDO (lore) para os caminhos: Ruptura = Poder, Trama = Harmonia, Guarda = Benevol\xEAncia. Nunca r\xF3tulo de interface." },
-  { "id": "termo-roda", "t": "Roda", "x": 'O nome, para a pessoa, do grupo do Cl\xE3 ("da sua roda", "a roda vai at\xE9 ele"). At\xE9 12 pessoas; a presen\xE7a \xE9 nominal s\xF3 com \u2264 4. Na Roda (se\xE7\xE3o do Sal\xE3o) moram os tr\xEAs gestos: aceno, luz, descanso.' },
+  { "id": "termo-roda", "t": "Roda", "x": 'O nome, para a pessoa, do grupo do Cl\xE3 ("da sua roda", "a roda vai at\xE9 ele"). At\xE9 6 pessoas (12 nos cl\xE3s que j\xE1 eram maiores); a presen\xE7a \xE9 nominal s\xF3 com \u2264 4. Na Roda (se\xE7\xE3o do Sal\xE3o) moram os tr\xEAs gestos: aceno, luz, descanso.' },
   { "id": "termo-recado-falado", "t": "Recado falado", "x": "A mensagem de voz do ChatBox. Passa por /api/transcribe (mesma origem, credencial no servidor) e fica desligada enquanto o ambiente n\xE3o tiver as GROQ_API_KEY \u2014 sem ela o bot\xE3o de microfone nem \xE9 desenhado." },
   { "id": "termo-regua-viva", "t": "R\xE9gua viva", "x": "O teste que decide, quando um doc e o c\xF3digo discordam. \xC9 sempre ele que se cita como prova \u2014 nunca um par\xE1grafo de documenta\xE7\xE3o, que envelhece sem ficar vermelho." },
   { "id": "termo-relatorio-diario", "t": "Relat\xF3rio di\xE1rio", "x": "O resumo do dia escrito na virada e mostrado uma vez por dia. Carrega o check-in de humor, a mem\xF3ria do dia e o objetivo do jogador em dias completos." },
@@ -8237,7 +8279,7 @@ var CORS5 = {
 var METRICS_PREFIX = "m:";
 var EVENT_SCHEMA = {
   install: null,
-  onboarding_step: { step: { min: 0, max: 50 }, funnel: { min: 0, max: 2 } },
+  onboarding_step: { step: { min: 0, max: 51 }, funnel: { min: 0, max: 2 } },
   demo_pick: null,
   first_task_done: { tier: { min: 0, max: 2 } },
   day_active: { effort: { min: 0, max: 500 }, tier: { min: 0, max: 2 } },
@@ -10659,7 +10701,7 @@ function hfRequestBody(env, model, prompt, referenceImageUrls) {
     quality: spriteQuality(env, model),
     resolution: "1k",
     aspect_ratio: "1:1",
-    moderation: "auto",
+    moderation: "low",
     enhance_prompt: false,
     ...hasRef ? { image_urls: referenceImageUrls } : {}
   };
@@ -10874,17 +10916,20 @@ function referenciasSeguras(request, referenceImageUrls) {
   const origem = new URL(request.url).origin;
   const ok3 = [];
   for (const raw of referenceImageUrls.slice(0, MAX_REFERENCE_URLS)) {
-    if (typeof raw !== "string" || raw.length > 512) continue;
-    let u;
-    try {
-      u = new URL(raw);
-    } catch {
+    let u = null;
+    if (typeof raw === "string" && raw.length <= 512) {
+      try {
+        u = new URL(raw, raw.startsWith("/") ? origem : void 0);
+      } catch {
+        u = null;
+      }
+    }
+    const token = u?.searchParams.get("k") || "";
+    if (!u || u.protocol !== "https:" || u.pathname !== "/api/sprite-image" || !SPRITE_TOKEN2.test(token)) {
+      console.warn("generate-sprite: refer\xEAncia descartada", u?.hostname || typeof raw);
       continue;
     }
-    if (u.protocol !== "https:" || u.origin !== origem) continue;
-    if (u.pathname !== "/api/sprite-image") continue;
-    if (!SPRITE_TOKEN2.test(u.searchParams.get("k") || "")) continue;
-    ok3.push(u.toString());
+    ok3.push(u.origin === origem ? u.toString() : `${origem}/api/sprite-image?k=${token}`);
   }
   return ok3.length ? ok3 : void 0;
 }
@@ -10903,7 +10948,7 @@ __name(guardarFonteBruta, "guardarFonteBruta");
 function guardarPromptParaRevisao(out, prompt, promptFallback, referenceImageUrls) {
   const usado = out?.usedFallbackPrompt && typeof promptFallback === "string" ? promptFallback : prompt;
   if (typeof usado !== "string" || !usado) return {};
-  const refs = out?.usedFallbackPrompt ? [] : Array.isArray(referenceImageUrls) ? referenceImageUrls.slice(0, MAX_REFERENCE_URLS) : [];
+  const refs = Array.isArray(referenceImageUrls) ? referenceImageUrls.slice(0, MAX_REFERENCE_URLS) : [];
   return { prompt: usado, ...refs.length ? { refs } : {} };
 }
 __name(guardarPromptParaRevisao, "guardarPromptParaRevisao");
@@ -11713,8 +11758,29 @@ var CARTAS_GLOBAIS = [
       bodyEn: "Now, here at the Hexsmith, you can rename your Soulmon (pencil button) and its special (flame button), for 200 Bits each.",
       npc: "hexsmith"
     }
+  },
+  // PRESENTE DE 50 CRÉDITOS (dono, 29/11/2026). `creditos` é a ÚNICA fonte do valor: nunca vem da carta gravada nem do cliente.
+  // Entregue a quem abrir a caixa entre `desde` e `ate` (até 30/11 23:59 BRT); resgatável por `PRAZO_PRESENTE_MS` a partir da entrega.
+  {
+    id: "presente-50-creditos-2026-11",
+    ativa: true,
+    desde: Date.UTC(2026, 10, 29, 3, 0),
+    ate: Date.UTC(2026, 11, 1, 3, 0),
+    creditos: 50,
+    carta: {
+      titlePt: "Um presente para voc\xEA",
+      titleEn: "A gift for you",
+      bodyPt: "Um presente para voc\xEA: obrigado por jogar! Aqui v\xE3o 50 diamantes para o seu Soulmon.",
+      bodyEn: "A gift for you: thank you for playing! Here are 50 diamonds for your Soulmon.",
+      npc: "mensageiro"
+    }
   }
 ];
+var PRAZO_PRESENTE_MS = 7 * 864e5;
+function presenteDe(mid) {
+  return CARTAS_GLOBAIS.find((g) => g.ativa === true && (g.creditos ?? 0) > 0 && `global:${g.id}` === mid) ?? null;
+}
+__name(presenteDe, "presenteDe");
 function cartasGlobaisAtivas(now = Date.now()) {
   return CARTAS_GLOBAIS.filter((g) => g.ativa === true && now >= g.desde && now < g.ate).map((g) => ({ ...g.carta, mid: `global:${g.id}`, kind: "global" }));
 }
@@ -11736,6 +11802,7 @@ function sanitizeMail(m) {
   const bodyPt = texto(m.bodyPt, 400);
   const bodyEn = texto(m.bodyEn, 400);
   if (!mid || !bodyPt || !bodyEn) return null;
+  const presente = m.kind === "global" ? presenteDe(mid) : null;
   return {
     mid,
     bodyPt,
@@ -11745,6 +11812,7 @@ function sanitizeMail(m) {
     bits: inteiro(m.bits, MAIL_BITS_MAX),
     emblems: inteiro(m.emblems, MAIL_EMBLEMS_MAX),
     ...MAIL_ITEMS.has(m.item) ? { item: m.item } : {},
+    ...presente ? { credits: presente.creditos } : {},
     at: inteiro(m.at, Number.MAX_SAFE_INTEGER),
     read: m.read === true || inteiro(m.claimedAt, Number.MAX_SAFE_INTEGER) > 0,
     claimedAt: inteiro(m.claimedAt, Number.MAX_SAFE_INTEGER),
@@ -11768,8 +11836,14 @@ var tituloDe = /* @__PURE__ */ __name((corpo) => {
   const f = corpo.split(/(?<=[.!?])\s/)[0] || corpo;
   return f.length > 60 ? `${f.slice(0, 57)}...` : f;
 }, "tituloDe");
-var pendingReward = /* @__PURE__ */ __name((m) => (m.bits > 0 || m.emblems > 0 || !!m.item) && !m.claimedAt, "pendingReward");
-var expirada = /* @__PURE__ */ __name((m, now) => !pendingReward(m) && m.at > 0 && now - Math.max(m.at, m.claimedAt) > MAIL_TTL_MS, "expirada");
+var pendingReward = /* @__PURE__ */ __name((m) => (m.bits > 0 || m.emblems > 0 || m.credits > 0 || !!m.item) && !m.claimedAt, "pendingReward");
+var presenteVencido = /* @__PURE__ */ __name((m, now) => {
+  if (!(m.credits > 0) || m.claimedAt) return false;
+  const p = presenteDe(m.mid);
+  return !p || now >= Math.min(m.at, p.ate) + PRAZO_PRESENTE_MS;
+}, "presenteVencido");
+var podePagarPresente = /* @__PURE__ */ __name((env) => !!env?.DB && !!env?.FIREBASE_PROJECT_ID, "podePagarPresente");
+var expirada = /* @__PURE__ */ __name((m, now) => presenteVencido(m, now) || !pendingReward(m) && m.at > 0 && now - Math.max(m.at, m.claimedAt) > MAIL_TTL_MS, "expirada");
 function cortar(q) {
   const out = [...q];
   while (out.length > QUEUE_MAX) {
@@ -11879,6 +11953,7 @@ async function readMail(env, kv2, id, now = Date.now()) {
   if (!isSimuladoId(id)) {
     for (const g of cartasGlobaisAtivas(now)) {
       if (rec.done.includes(g.mid) || rec.q.some((m) => m.mid === g.mid)) continue;
+      if (presenteDe(g.mid) && !podePagarPresente(env)) continue;
       const msg = sanitizeMail({ ...g, at: now });
       if (!msg) continue;
       msg.read = false;
@@ -11919,24 +11994,42 @@ async function reivindicar(db, id, mid, now) {
   }
 }
 __name(reivindicar, "reivindicar");
-async function claimMail(kv2, id, mids, now = Date.now(), db) {
+async function claimMail(kv2, id, mids, now = Date.now(), db, env) {
   const rec = await ler(kv2, id);
   const alvo = mids === null ? null : alvoDe(mids);
-  const candidatas = rec.q.filter((m) => pendingReward(m) && (!alvo || alvo.has(m.mid)));
+  const candidatas = rec.q.filter((m) => pendingReward(m) && (!alvo || alvo.has(m.mid)) && !(m.credits > 0 && (!podePagarPresente(env) || isSimuladoId(id) || presenteVencido(m, now))));
   if (!candidatas.length) return [];
   const ganhas = /* @__PURE__ */ new Set();
-  for (const m of candidatas) if (!db || await reivindicar(db, id, m.mid, now)) ganhas.add(m.mid);
+  for (const m of candidatas.filter((c) => c.credits > 0)) {
+    const { duplicate } = await applyVerifiedPurchase(env, id, {
+      orderId: `${GIFT_PROVIDER}:${m.mid.slice("global:".length)}:${id}`,
+      grantTier: null,
+      grantCredits: m.credits,
+      grantFrame: null,
+      provider: GIFT_PROVIDER,
+      productId: m.mid,
+      purchaseToken: null
+    });
+    if (!duplicate) ganhas.add(m.mid);
+  }
+  const reivindicadas = [];
+  for (const m of candidatas.filter((c) => !(c.credits > 0))) {
+    if (!db || await reivindicar(db, id, m.mid, now)) {
+      ganhas.add(m.mid);
+      reivindicadas.push(m.mid);
+    }
+  }
   const granted = [];
   const resgatadas = new Set(candidatas.map((m) => m.mid));
   rec.q = rec.q.map((m) => {
     if (!resgatadas.has(m.mid)) return m;
-    if (ganhas.has(m.mid)) granted.push({ mid: m.mid, titlePt: m.titlePt, titleEn: m.titleEn, bits: m.bits, emblems: m.emblems, ...m.item ? { item: m.item } : {} });
+    if (ganhas.has(m.mid)) granted.push({ mid: m.mid, titlePt: m.titlePt, titleEn: m.titleEn, bits: m.bits, emblems: m.emblems, ...m.credits ? { credits: m.credits } : {}, ...m.item ? { item: m.item } : {} });
     return { ...m, read: true, claimedAt: now };
   });
   try {
     await gravar2(kv2, id, rec);
   } catch (err2) {
-    if (db) for (const mid of ganhas) await db.prepare("DELETE FROM order_claims WHERE order_id = ?").bind(claimRow(id, mid)).run();
+    if (db) for (const mid of reivindicadas) await db.prepare("DELETE FROM order_claims WHERE order_id = ?").bind(claimRow(id, mid)).run();
     throw err2;
   }
   return granted;
@@ -13239,7 +13332,8 @@ async function resgatarChefe(env, g, save, pedidoK) {
     }
     const selo = crypto.randomUUID();
     const trofeus = await lerConjunto(env, feiraTrofeusKey(save));
-    const reward = recompensaDoChefe(level, chefe.id, chefe.element, !trofeus.includes(chefe.id));
+    const base = recompensaDoChefe(level, chefe.id, chefe.element, !trofeus.includes(chefe.id));
+    const reward = g && g.id === c.gid ? { ...base, sap: base.sap * ritmoDaSeiva(g) } : base;
     await kvs.put(feiraClaimKey(c.gid, c.k, save), JSON.stringify({ at: Date.now(), selo, reward }), { expirationTtl: FEIRA_PESSOAL_TTL });
     const gravado = await lerJson(env, feiraClaimKey(c.gid, c.k, save));
     if (gravado?.selo !== selo) return { ok: false, reason: "claimed", claimed: { k: c.k, level, bossId: chefe.id, receipt: recibo2, reward: gravado?.reward ?? reward } };
@@ -13640,9 +13734,10 @@ async function entregarTrilha(env, g, save, hoje, estado2, corpo) {
   }
   await kvs.put(feiraTrailKey(g.id, estado2.k, save), JSON.stringify({ ...reg, attempts: tentativas, clearedDay: hoje }), { expirationTtl: FEIRA_TRILHA_TTL });
   await kvs.put(feiraGateKey(save), JSON.stringify({ k: estado2.k, day: hoje, open: true }), { expirationTtl: FEIRA_TRILHA_TTL });
-  await somarPontos(env, g.id, save, "missao", TRILHA_SEIVA);
+  const seiva = TRILHA_SEIVA * ritmoDaSeiva(g);
+  await somarPontos(env, g.id, save, "missao", seiva);
   const clanBits = estado2.desafio === true ? await somarBitsDesafio(env, g.id, save, hoje) : 0;
-  return { ok: true, receipt, reward: { emblems: TRILHA_EMBLEMAS, sap: TRILHA_SEIVA, ...estado2.desafio === true ? { clanBits } : {} } };
+  return { ok: true, receipt, reward: { emblems: TRILHA_EMBLEMAS, sap: seiva, ...estado2.desafio === true ? { clanBits } : {} } };
 }
 __name(entregarTrilha, "entregarTrilha");
 
@@ -13989,7 +14084,8 @@ __name(gravarEncontro, "gravarEncontro");
 var BUFF_DIAS = 7;
 var BUFF_MS = BUFF_DIAS * 864e5;
 var BUFF_PRECO_FRACAO = 0.9;
-var BUFF_PRECO = Math.round(BUFF_PRECO_FRACAO * COOP_MAX_MEMBERS * CASA_BITS_POR_DIA * BUFF_DIAS);
+var precoDoBuff = /* @__PURE__ */ __name((teto) => Math.round(BUFF_PRECO_FRACAO * teto * CASA_BITS_POR_DIA * BUFF_DIAS), "precoDoBuff");
+var BUFF_PRECO = precoDoBuff(COOP_MAX_MEMBERS);
 var BUFFS = Object.freeze(["gauge", "feira", "drop", "energia"]);
 var BUFF_OP_RE = /^[A-Za-z0-9_-]{8,64}$/;
 var BUFF_OPS_MAX = 40;
@@ -14036,7 +14132,7 @@ async function vistaDosBuffs(env, g, cartoes, agora = Date.now()) {
     const a = buffAtivo(b, id, agora);
     if (a) ativos[id] = { desde: a.desde, ate: a.ate };
   }
-  return { saldo: await tesouroDoCla(env, g, cartoes, b), preco: BUFF_PRECO, dias: BUFF_DIAS, ativos };
+  return { saldo: await tesouroDoCla(env, g, cartoes, b), preco: precoDoBuff(tetoDoCla(g)), dias: BUFF_DIAS, ativos };
 }
 __name(vistaDosBuffs, "vistaDosBuffs");
 async function comprarBuff(env, g, cartoes, buffId, opId, agora = Date.now()) {
@@ -14044,10 +14140,11 @@ async function comprarBuff(env, g, cartoes, buffId, opId, agora = Date.now()) {
   if (typeof opId !== "string" || !BUFF_OP_RE.test(opId)) return { ok: false, reason: "invalid-op" };
   const b = await lerBuffs(env, g.id);
   if (b.ops[opId] !== void 0) return b.ops[opId] === buffId ? { ok: true, repeated: true } : { ok: false, reason: "op-reuse" };
-  if (await tesouroDoCla(env, g, cartoes, b) < BUFF_PRECO) return { ok: false, reason: "insufficient" };
+  const preco = precoDoBuff(tetoDoCla(g));
+  if (await tesouroDoCla(env, g, cartoes, b) < preco) return { ok: false, reason: "insufficient" };
   const a = buffAtivo(b, buffId, agora);
   b.buffs[buffId] = a ? { desde: a.desde, ate: a.ate + BUFF_MS } : { desde: agora, ate: agora + BUFF_MS };
-  b.gasto += BUFF_PRECO;
+  b.gasto += preco;
   b.ops[opId] = buffId;
   const chaves = Object.keys(b.ops);
   for (const k of chaves.slice(0, Math.max(0, chaves.length - BUFF_OPS_MAX))) delete b.ops[k];
@@ -14201,7 +14298,8 @@ async function vistaDaGuilda(env, g, euSave, hoje = (/* @__PURE__ */ new Date())
     // §203: "Aceitar pedidos" (padrão ligado). Só o anfitrião lê; um booleano do clã, nada por pessoa.
     requestsOpen: g.dirClosed !== true,
     size,
-    full: size >= COOP_MAX_MEMBERS,
+    full: size >= tetoDoCla(g),
+    max: tetoDoCla(g),
     members: membros,
     presence: nominal ? membros.map((m) => ({ memberId: m.memberId, ...m.apareceuHoje ? { cameToday: true } : {} })) : null,
     // B-2: "o bosque recebeu fios hoje" — só FIO firmado, nunca check-in.
@@ -14304,13 +14402,13 @@ async function handleGuild({ request, env }) {
       await apagarPedido(env, quem);
       return { g };
     }
-    if (g.members.length >= COOP_MAX_MEMBERS) return { erro: "{g} full" };
+    if (g.members.length >= tetoDoCla(g)) return { erro: "{g} full" };
     g.members.push(quem);
     g.desde = { ...g.desde || {}, [quem]: hoje };
     await gravarGrupo(env, g, { novosMembros: [quem] });
     let confirmado = await lerGrupo(env, g.id);
     if (confirmado && !confirmado.members.includes(quem)) {
-      if (confirmado.members.length >= COOP_MAX_MEMBERS) {
+      if (confirmado.members.length >= tetoDoCla(confirmado)) {
         await kvOrThrow(env).delete(coopOfKey(quem));
         return { erro: "{g} full" };
       }
@@ -14333,7 +14431,7 @@ async function handleGuild({ request, env }) {
     if (await grupoDe(env, id, semana)) return json15({ clans: [], pending: null });
     const pend = await lerPedido(env, id);
     const pending = pend ? { dirId: pend.dirId, name: (await lerEntrada(env, pend.dirId))?.n ?? null } : null;
-    const clans = await listarDiretorio(env, COOP_MAX_MEMBERS);
+    const clans = await listarDiretorio(env, COOP_MAX_MEMBERS, COOP_MAX_LEGADO);
     return json15({ clans, pending });
   }
   if (action === "guildRequestCancel") {
@@ -14353,7 +14451,7 @@ async function handleGuild({ request, env }) {
     if (atual && atual.gid === g.id) return json15({ pending: { dirId, name: g.name } });
     if (atual) return erro("request pending", 409, { pending: { dirId: atual.dirId, name: (await lerEntrada(env, atual.dirId))?.n ?? null } });
     if (g.dirClosed === true) return erro("requests closed", 409);
-    if (g.members.length >= COOP_MAX_MEMBERS) return erro("{g} full", 409);
+    if (g.members.length >= tetoDoCla(g)) return erro("{g} full", 409);
     const gate2 = takeToken("guildRequest", id, GUILD_REQUEST_LIMIT);
     if (!gate2.ok) return tooManyRequests(gate2.retryAfter, CORS7);
     const rid = await idOpacoDoMembro(env, g.id, id);
@@ -14402,7 +14500,7 @@ async function handleGuild({ request, env }) {
     const perfil = alvo ? await getProfile(env, alvo).catch(() => null) : null;
     if (!alvo || !perfil || perfil.publicHidden === true) return erro("player not found", 404);
     if (alvo === id || g.members.includes(alvo)) return erro("already member", 409);
-    if (g.members.length >= COOP_MAX_MEMBERS) return erro("{g} full", 409);
+    if (g.members.length >= tetoDoCla(g)) return erro("{g} full", 409);
     if (await grupoDe(env, alvo, semana)) return erro("already in a {g}", 409);
     const gate2 = takeToken("guildInvite", id, GUILD_INVITE_LIMIT);
     if (!gate2.ok) return tooManyRequests(gate2.retryAfter, CORS7);
@@ -14534,7 +14632,7 @@ async function handleGuild({ request, env }) {
   if (action === "guildDonate") {
     const g = await grupoDe(env, id, semana);
     if (!g) return erro("no {g}", 404);
-    const r = await doarBits(env, g.id, id, hoje, body.bits);
+    const r = await doarBits(env, g.id, id, hoje, body.bits, ritmoDaSeiva(g));
     if (r.invalid) return erro("invalid bits", 400);
     if (r.accepted === 0) return erro("daily limit", 429);
     await cartao(g);
@@ -14692,7 +14790,8 @@ async function handleGuild({ request, env }) {
       { expirationTtl: COOP_HIT_TTL }
     );
     await marcarParticipacao(env, g.id, id, semana, hoje);
-    await somarPontos(env, g.id, id, "missao", pontosDeMissao(stagePower(perfil?.stage), membrosAtivos(g, fiosDosCartoes(g, cartoesDaRoda), hoje).length));
+    const ritmo = ritmoDaSeiva(g);
+    await somarPontos(env, g.id, id, "missao", ritmo * pontosDeMissao(stagePower(perfil?.stage), ritmo * membrosAtivos(g, fiosDosCartoes(g, cartoesDaRoda), hoje).length));
     await cartao(g);
     let evento;
     if (feiraLigada(env)) {
@@ -16908,7 +17007,7 @@ async function handleCommunity(context) {
     const denied = await denyUnlessOwner(id);
     if (denied) return denied;
     if (body.all !== true && !midsValidos(body.mids)) return json3({ error: "invalid mids" }, 400);
-    return json3({ ok: true, granted: await claimMail(kvOrThrow(env), id, body.all === true ? null : body.mids, Date.now(), env.DB ?? null) });
+    return json3({ ok: true, granted: await claimMail(kvOrThrow(env), id, body.all === true ? null : body.mids, Date.now(), env.DB ?? null, env) });
   }
   if (action === "mailDelete" && method === "POST") {
     const denied = await denyUnlessOwner(id);
@@ -18351,7 +18450,7 @@ __name(onRequest6, "onRequest");
 var TEAM_PREFIX = "review-team:";
 var TEAM_TTL_SECONDS = 30 * 24 * 60 * 60;
 var TEAM_MAX_EMAILS_PER_DAY = 40;
-function teamEmail(report, primeiro, origin, receivedAt) {
+function teamEmail(report, primeiro, origin, receivedAt, referenceKey = null) {
   const url = report.beforeKey ? `${origin}/api/sprite-image?k=${report.beforeKey}` : "(sem sprite)";
   const v = primeiro?.verdict;
   const ia = primeiro ? [
@@ -18362,13 +18461,16 @@ function teamEmail(report, primeiro, origin, receivedAt) {
   ].filter(Boolean).join("\n") : "Resultado da IA: (indisponivel)";
   const subject = `[Soulmon Revisao] ${report.formId} (${report.stage ?? "?"})`.replace(/[\r\n]+/g, " ");
   const text = [
-    'Pedido de revisao de sprite enviado para a equipe (a IA ja tinha dito "sem problema" no 1o pedido do dia).',
+    primeiro ? 'Pedido de revisao de sprite enviado para a equipe (a IA ja tinha dito "sem problema" no 1o pedido do dia).' : "Pedido de revisao de sprite aguardando a sua avaliacao.",
+    `Avaliar: ${origin}/gm/reviews`,
     "",
     `Conta: ${String(report.saveId).slice(0, 8)}...`,
     `Forma: ${report.formId}`,
     `Estagio: ${report.stage ?? "?"}`,
     `Elemento: ${report.element ?? "?"}`,
     `Sprite atual: ${url}`,
+    `Forma anterior: ${referenceKey ? `${origin}/api/sprite-image?k=${referenceKey}` : "(sem arte anterior)"}`,
+    `Motivo: ${report.motivo ?? "(nao informado)"}`,
     `Nota do jogador: ${report.note || "(sem nota)"}`,
     "",
     ia,
@@ -18379,9 +18481,9 @@ function teamEmail(report, primeiro, origin, receivedAt) {
   return { subject, text };
 }
 __name(teamEmail, "teamEmail");
-async function notificarEquipe(env, report, primeiro, { origin = "https://soulmon.invalid", fetchImpl = fetch, now = Date.now(), takeDaily: takeDaily2 = null } = {}) {
+async function notificarEquipe(env, report, primeiro, { origin = "https://soulmon.invalid", fetchImpl = fetch, now = Date.now(), takeDaily: takeDaily2 = null, referenceKey = null } = {}) {
   const receivedAt = new Date(now).toISOString();
-  const { subject, text } = teamEmail(report, primeiro, origin, receivedAt);
+  const { subject, text } = teamEmail(report, primeiro, origin, receivedAt, referenceKey);
   try {
     if (!kv(env)) return "failed";
     await kvOrThrow(env).put(`${TEAM_PREFIX}${receivedAt.slice(0, 10)}:${report.id}`, JSON.stringify({ subject, text, at: receivedAt, reportId: report.id, formId: report.formId }), { expirationTtl: TEAM_TTL_SECONDS });
@@ -18405,6 +18507,7 @@ async function notificarEquipe(env, report, primeiro, { origin = "https://soulmo
 __name(notificarEquipe, "notificarEquipe");
 
 // api/_spriteReview.js
+var revisaoAutomatica = /* @__PURE__ */ __name((env) => flagOn(env?.REVIEW_AUTO), "revisaoAutomatica");
 var REVIEW_PREFIX = "review:";
 var REVIEW_BY_PREFIX = "review-by:";
 var REVIEW_TTL_SECONDS = 90 * 24 * 60 * 60;
@@ -18448,7 +18551,7 @@ var ELEMENT_RE = /^[a-z][a-z0-9-]{0,31}$/;
 var STAGE_RE = /^[A-Za-z0-9_-]{1,40}$/;
 var SOULMON_RE = /^[A-Za-z0-9_.:-]{1,64}$/;
 var MAX_NOTE = 300;
-var ALLOWED_KEYS2 = ["id", "formId", "soulmonId", "spriteUrl", "stage", "element", "note", "prompt", "motivo", "action", "reportId"];
+var ALLOWED_KEYS2 = ["id", "formId", "soulmonId", "spriteUrl", "stage", "element", "note", "prompt", "motivo", "action", "reportId", "referenceUrl"];
 var MOTIVOS = ["estilo", "recorte"];
 var MAX_PROMPT = 12e3;
 var reportKey = /* @__PURE__ */ __name((id) => `${REVIEW_PREFIX}${id}`, "reportKey");
@@ -18488,8 +18591,10 @@ function sanitizeReportBody(body) {
   if (body.note != null && typeof body.note !== "string") return { error: "invalid-body" };
   if (body.prompt != null && (typeof body.prompt !== "string" || body.prompt.length > MAX_PROMPT)) return { error: "invalid-body" };
   if (body.motivo != null && !MOTIVOS.includes(body.motivo)) return { error: "invalid-body" };
+  const ref = tokenOfSpriteUrl(body.referenceUrl);
   return {
     saveId: body.id,
+    refKey: ref !== token ? ref : null,
     formId: body.formId,
     soulmonId: body.soulmonId ?? null,
     spriteKey: token,
@@ -18686,7 +18791,7 @@ async function readReport(env, id, now = Date.now()) {
   } catch {
     return null;
   }
-  if (r && ATIVOS.has(r.status) && now - (r.createdAt ?? now) > GIVE_UP_MS) {
+  if (r && !r.manual && r.status !== STATUS.EQUIPE && ATIVOS.has(r.status) && now - (r.createdAt ?? now) > GIVE_UP_MS) {
     r.status = STATUS.FALHOU;
     r.detail = "timeout-24h";
     try {
@@ -18741,7 +18846,8 @@ async function createReport(env, clean, now = Date.now()) {
   } catch {
     primeiro = null;
   }
-  const equipe = deveEscalarParaEquipe(primeiro);
+  const manual = !revisaoAutomatica(env);
+  const equipe = !manual && deveEscalarParaEquipe(primeiro);
   const id = crypto.randomUUID().replace(/-/g, "");
   const report = {
     id,
@@ -18752,13 +18858,15 @@ async function createReport(env, clean, now = Date.now()) {
     element: clean.element,
     note: clean.note,
     ...clean.motivo ? { motivo: clean.motivo } : {},
+    ...clean.refKey ? { refKey: clean.refKey } : {},
     clientPrompt: clean.clientPrompt ?? null,
     beforeKey: clean.spriteKey,
-    status: equipe ? STATUS.EQUIPE : STATUS.PENDENTE,
+    status: manual || equipe ? STATUS.EQUIPE : STATUS.PENDENTE,
     createdAt: now,
     updatedAt: now,
     applied: false,
     evalVersion: EVAL_VERSION,
+    ...manual ? { manual: true, method: "equipe" } : {},
     ...equipe ? { method: "equipe", primeiroId: primeiro.id } : {}
   };
   await saveReport(env, report, now);
@@ -18981,7 +19089,7 @@ async function regenerateReport(env, reportId, deps = {}) {
     await saveReport(env, report, now);
     return report;
   }
-  if (!retomada && problemaDeRecorte(report)) {
+  if (!retomada && !deps.previa && problemaDeRecorte(report)) {
     try {
       const raw = await lerFonteBruta(env, report.saveId, report.formId);
       if (raw) {
@@ -19007,7 +19115,7 @@ async function regenerateReport(env, reportId, deps = {}) {
       report.recutError = String(err2?.message ?? err2).slice(0, 120);
     }
   }
-  if (!retomada && (!await takeDaily(env, "regen-acct", report.saveId, REVIEW_LIMITS.regenPerAccountPerDay, now) || !await takeDaily(env, "regen", "global", REVIEW_LIMITS.regenPerDay, now))) {
+  if (!retomada && !deps.previa && (!await takeDaily(env, "regen-acct", report.saveId, REVIEW_LIMITS.regenPerAccountPerDay, now) || !await takeDaily(env, "regen", "global", REVIEW_LIMITS.regenPerDay, now))) {
     report.status = STATUS.LIMITE;
     report.detail = "regen-limit";
     await saveReport(env, report, now);
@@ -19019,17 +19127,25 @@ async function regenerateReport(env, reportId, deps = {}) {
   try {
     const prompt = aplicarChroma(basePrompt, chaveDaRegeneracao(report, basePrompt, typeof registro?.prompt === "string" && registro.prompt ? registro.prompt : null));
     report.chroma = chromaKeyOfPrompt(prompt);
-    const refs = Array.isArray(registro?.refs) ? registro.refs.filter((u) => typeof u === "string").slice(0, 4) : [];
-    const out = await generate(env, prompt, refs);
+    const gravadas = Array.isArray(registro?.refs) ? registro.refs.filter((u) => typeof u === "string" && tokenOfSpriteUrl(u) !== report.beforeKey) : [];
+    const anterior = report.refKey ?? await formaAnteriorDoSave(env, report.saveId, report.formId);
+    const refs = anterior && anterior !== report.beforeKey ? [`${origin}/api/sprite-image?k=${anterior}`] : gravadas.slice(0, 4);
+    const instrucao = deps.previa ? deps.instrucao : "";
+    const out = await generate(env, instrucao ? `${prompt} Reviewer correction (follow it): ${instrucao}` : prompt, refs);
     const url = typeof out?.image === "string" ? await republish(env, origemFalsa(origin), out.image) : null;
     if (!url) throw new Error("republish-failed");
+    if (deps.previa) {
+      report.previa = { url, instrucao: instrucao || null, prompt, refs, provider: out.provider ?? "higgsfield", sobre: registro.image, at: now };
+      await saveReport(env, report, now);
+      return report;
+    }
     if (out.raw instanceof Uint8Array && out.raw.length > 0 && out.raw.length <= 8 * 1024 * 1024) {
       try {
         await kvOrThrow(env).put(`${RAW_PREFIX}${report.saveId}:${report.formId}`, out.raw.buffer.slice(out.raw.byteOffset, out.raw.byteOffset + out.raw.byteLength), { expirationTtl: RAW_TTL_SECONDS });
       } catch {
       }
     }
-    await trocarSprite(env, report, registro, url, out.provider ?? "higgsfield", { prompt, regenBy: "review" });
+    await trocarSprite(env, report, registro, url, out.provider ?? "higgsfield", { prompt, regenBy: "review", ...refs.length ? { refs } : {} });
     report.afterUrl = url;
     report.method = "regeneracao";
     report.status = STATUS.CONSERTADO;
@@ -19076,6 +19192,15 @@ async function advanceReport(env, reportId, deps = {}) {
   const now = deps.now ?? Date.now();
   let r = await readReport(env, reportId, now);
   if (!r) return null;
+  if (!revisaoAutomatica(env)) {
+    if (r.manual || r.status === STATUS.EQUIPE || !ATIVOS.has(r.status)) return r;
+    r.status = STATUS.EQUIPE;
+    r.manual = true;
+    r.method = "equipe";
+    await saveReport(env, r, now);
+    await notificarEquipe(env, r, null, { origin: deps.origin, takeDaily, referenceKey: await referenciaDoReport(env, r) });
+    return r;
+  }
   const parada = r.status === STATUS.AVALIANDO && now - (r.startedAt ?? 0) > STALE_MS;
   const pendenteVelho = r.status === STATUS.PENDENTE && now - (r.createdAt ?? now) > STALE_MS;
   if (r.status === STATUS.SEM_CHAVE || r.status === STATUS.LIMITE || parada || pendenteVelho) {
@@ -19090,14 +19215,100 @@ async function advanceReport(env, reportId, deps = {}) {
   return r;
 }
 __name(advanceReport, "advanceReport");
+var nivelDe = /* @__PURE__ */ __name((id) => id === "ultra" ? "ultra" : ["champion", "ultimate", "mega"].find((n) => String(id).startsWith(`${n}-`)) ?? "rookie", "nivelDe");
+async function formaAnteriorDoSave(env, saveId, formId) {
+  let s = null;
+  try {
+    s = JSON.parse(await kvOrThrow(env).get(saveId) || "null");
+  } catch {
+    return null;
+  }
+  const lib = s?.spriteLibrary;
+  const forma = String(formId).split("@")[0];
+  if (!lib?.sprites || forma === "bb") return null;
+  let candidatas = ["bb"];
+  if (forma !== "rookie") {
+    const galho = forma.split("-")[1];
+    const nivel = nivelDe(forma);
+    const daLinha = nivel === "ultra" ? `mega-${s.currentBranch ?? "harmony"}` : nivel === "mega" ? `ultimate-${galho}` : nivel === "ultimate" ? `champion-${galho}` : "rookie";
+    const vividas = (Array.isArray(s.unlockedEvolutions) ? s.unlockedEvolutions : []).filter((id) => id !== "bb" && nivelDe(id) === nivelDe(daLinha)).reverse();
+    candidatas = [daLinha, ...vividas];
+  }
+  for (const id of candidatas) {
+    const el = s.formaAltEquipada?.[id];
+    const lista2 = s.formasAlt?.[id];
+    const alternativa = el && nivelDe(id) !== "rookie" && lista2?.length && lista2[0] !== el;
+    for (const k of [alternativa ? `${id}@${el}` : id, id]) {
+      const escondida = lib.pendingTune?.formId === k || Array.isArray(lib.reverted) && lib.reverted.includes(k);
+      const arte = (escondida ? lib.previousSprites?.[k] : null) ?? lib.sprites[k];
+      if (arte) return tokenOfSpriteUrl(arte.url);
+    }
+  }
+  return null;
+}
+__name(formaAnteriorDoSave, "formaAnteriorDoSave");
+async function referenciaDoReport(env, report) {
+  const anterior = report.refKey ?? await formaAnteriorDoSave(env, report.saveId, report.formId);
+  if (anterior && anterior !== report.beforeKey) return anterior;
+  const registro = await lerRegistro(env, report.saveId, report.formId);
+  const gravadas = Array.isArray(registro?.refs) ? registro.refs : [];
+  return gravadas.map(tokenOfSpriteUrl).find((k) => k && k !== report.beforeKey) ?? null;
+}
+__name(referenciaDoReport, "referenciaDoReport");
+var DECISOES = ["previa", "aplicar", "sem-problema"];
+var MAX_INSTRUCAO = 300;
+async function aplicarPrevia(env, report, previewUrl, now) {
+  const p = report.previa;
+  if (!p || p.url !== previewUrl) return { ok: false, status: 409, error: "sem-previa" };
+  const registro = await lerRegistro(env, report.saveId, report.formId);
+  if (registro?.image !== p.sobre) return { ok: false, status: 409, error: "sprite-mudou" };
+  await trocarSprite(env, report, registro, p.url, p.provider, { prompt: p.prompt, regenBy: "review", ...p.refs.length ? { refs: p.refs } : {} });
+  await kvOrThrow(env).delete(`${RAW_PREFIX}${report.saveId}:${report.formId}`);
+  delete report.previa;
+  delete report.detail;
+  Object.assign(report, { manual: true, applied: false, status: STATUS.CONSERTADO, method: "regeneracao", afterUrl: p.url, decididoEm: now });
+  await saveReport(env, report, now);
+  return { ok: true, report };
+}
+__name(aplicarPrevia, "aplicarPrevia");
+async function decidirReport(env, reportId, decisao, deps = {}) {
+  const now = deps.now ?? Date.now();
+  const report = await readReport(env, reportId, now);
+  if (!report) return { ok: false, status: 404, error: "not-found" };
+  if (report.status === STATUS.REGENERANDO && now - (report.startedAt ?? 0) <= STALE_MS) return { ok: false, status: 409, error: "em-andamento" };
+  if (decisao === "aplicar") return aplicarPrevia(env, report, deps.previewUrl, now);
+  if (decisao === "sem-problema") {
+    delete report.previa;
+    delete report.detail;
+    Object.assign(report, { manual: true, applied: false, status: STATUS.SEM_PROBLEMA, decididoEm: now });
+    await saveReport(env, report, now);
+    return { ok: true, report };
+  }
+  const antes = FINAIS.has(report.status) ? report.status : STATUS.EQUIPE;
+  delete report.previa;
+  delete report.detail;
+  delete report.retomadas;
+  report.manual = true;
+  report.status = STATUS.REGENERAR;
+  await saveReport(env, report, now);
+  const r = await regenerateReport(env, reportId, { ...deps, previa: true }) ?? report;
+  if (!r.previa) r.detail = r.detail ?? "regen-sem-resultado";
+  r.status = antes;
+  await saveReport(env, r, now);
+  return { ok: true, report: r };
+}
+__name(decidirReport, "decidirReport");
 
 // api/gm-reviews.js
 var PAGE = 30;
 var CURSOR_OK = /^[A-Za-z0-9_=-]{1,2048}$/;
 var headers2 = { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" };
 var forbidden = /* @__PURE__ */ __name(() => Response.json({ error: "forbidden" }, { status: 403, headers: headers2 }), "forbidden");
-function gmView(r) {
+function gmView(r, referenceKey = null) {
   return {
+    preview: r.previa ? { url: r.previa.url, instrucao: r.previa.instrucao } : null,
+    motivo: r.motivo ?? null,
+    referenceUrl: referenceKey ? `/api/sprite-image?k=${referenceKey}` : null,
     id: r.id,
     saveIdPrefix: String(r.saveId ?? "").slice(0, 8),
     formId: r.formId,
@@ -19133,12 +19344,32 @@ async function onRequestGet6({ request, env }) {
     const id = k.name.slice(REVIEW_PREFIX.length);
     if (!REPORT_ID_RE.test(id)) continue;
     const r = await readReport(env, id);
-    if (r) items.push(gmView(r));
+    if (r) items.push(gmView(r, await referenciaDoReport(env, r)));
   }
   items.sort((a, b) => (b.createdAt ?? 0) - (a.createdAt ?? 0));
   return Response.json({ items, cursor: page.list_complete ? null : page.cursor }, { headers: headers2 });
 }
 __name(onRequestGet6, "onRequestGet");
+async function onRequestPost8({ request, env }) {
+  const gate2 = takeToken("gm-reviews-post", clientKey(request), { limit: 20, windowMs: 6e4 });
+  if (!gate2.ok) return tooManyRequests(gate2.retryAfter);
+  if (!(await verifiedAdmin(env, request)).admin) return forbidden();
+  if (!kv(env)) return Response.json({ error: "Unavailable" }, { status: 503, headers: headers2 });
+  const body = await request.json().catch(() => null);
+  const instrucao = body?.instrucao ?? "";
+  if (!body || typeof body.reportId !== "string" || !REPORT_ID_RE.test(body.reportId) || !DECISOES.includes(body.action) || typeof instrucao !== "string" || instrucao.length > MAX_INSTRUCAO) {
+    return Response.json({ error: "invalid-body" }, { status: 400, headers: headers2 });
+  }
+  const out = await decidirReport(env, body.reportId, body.action, {
+    origin: new URL(request.url).origin,
+    instrucao: cleanNote(instrucao),
+    previewUrl: body.previewUrl
+  });
+  if (!out.ok) return Response.json({ error: out.error }, { status: out.status, headers: headers2 });
+  console.log(JSON.stringify({ event: "gm_review_decision", action: body.action, status: out.report.status }));
+  return Response.json({ item: gmView(out.report, await referenciaDoReport(env, out.report)) }, { headers: headers2 });
+}
+__name(onRequestPost8, "onRequestPost");
 
 // api/_dayCounters.js
 var ISO_DAY2 = /^\d{4}-\d{2}-\d{2}$/;
@@ -19262,8 +19493,7 @@ var prevMonthOf = /* @__PURE__ */ __name((nowMs) => {
   return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() - 1, 1)).toISOString().slice(0, 7);
 }, "prevMonthOf");
 var RIFT_MAX_LAYERS_PER_DAY = 60;
-var RETURN_EVERY = 2;
-var riftStartLayer = /* @__PURE__ */ __name((record) => 1 + RETURN_EVERY * Math.floor(Math.max(0, Math.min(DUNGEON_MAX_LAYER - 1, Math.floor(Number(record) || 0))) / RETURN_EVERY), "riftStartLayer");
+var riftStartLayer = /* @__PURE__ */ __name((record) => 1 + Math.max(0, Math.min(DUNGEON_MAX_LAYER - 1, Math.floor(Number(record) || 0))), "riftStartLayer");
 function layersDelta(antes, depois) {
   const a = sanitizeDungeonDaily(antes);
   const d = sanitizeDungeonDaily(depois);
@@ -19536,7 +19766,7 @@ async function onRequestPostBruto4({ request, env }) {
   return Response.json({ ok: true, ...r }, { headers: headers3 });
 }
 __name(onRequestPostBruto4, "onRequestPostBruto");
-var onRequestPost8 = comEntitlementLegivel(onRequestPostBruto4, { "Cache-Control": "no-store" });
+var onRequestPost9 = comEntitlementLegivel(onRequestPostBruto4, { "Cache-Control": "no-store" });
 
 // api/gm-soulmons.js
 var PAGE2 = 24;
@@ -19796,7 +20026,7 @@ async function onRequestGet9({ request, env }) {
   return json9({ reports: reports.map(userView) });
 }
 __name(onRequestGet9, "onRequestGet");
-async function onRequestPost9({ request, env, waitUntil }) {
+async function onRequestPost10({ request, env, waitUntil }) {
   if (flagOn(env?.REVIEW_DISABLED)) return json9({ error: "review-disabled" }, 503);
   const gate2 = takeToken("review-post", clientKey(request), { limit: 10, windowMs: 10 * 6e4 });
   if (!gate2.ok) return tooManyRequests(gate2.retryAfter, CORS14);
@@ -19839,8 +20069,9 @@ async function onRequestPost9({ request, env, waitUntil }) {
   const created = await createReport(env, clean);
   if (!created.ok) return json9({ error: created.error }, created.status);
   const reportId = created.report.id;
-  if (created.created && created.equipe) {
-    await bg(notificarEquipe(env, created.report, created.equipe, { origin, takeDaily }).then(() => void 0));
+  if (created.created && created.report.status === STATUS.EQUIPE) {
+    const referenceKey = await referenciaDoReport(env, created.report);
+    await bg(notificarEquipe(env, created.report, created.equipe || null, { origin, takeDaily, referenceKey }).then(() => void 0));
   } else if (created.created) {
     await bg((async () => {
       const r = await evaluateReport(env, reportId, { origin });
@@ -19850,7 +20081,7 @@ async function onRequestPost9({ request, env, waitUntil }) {
   const fresh = await readReport(env, reportId) ?? created.report;
   return json9({ ok: true, created: created.created, report: userView(fresh) });
 }
-__name(onRequestPost9, "onRequestPost");
+__name(onRequestPost10, "onRequestPost");
 
 // api/_pubsubAuth.js
 var JWKS_URL = "https://www.googleapis.com/oauth2/v3/certs";
@@ -19983,7 +20214,7 @@ async function reconcileToken(env, purchaseToken, kind) {
   return { status: 200, outcome: read2.entitled ? "active" : "closed" };
 }
 __name(reconcileToken, "reconcileToken");
-async function onRequestPost10({ request, env }) {
+async function onRequestPost11({ request, env }) {
   if (!pubsubAuthConfigured(env) || !env.ANDROID_PACKAGE_NAME) return json10({ error: "rtdn-not-configured" }, 503);
   if (!await verifyPubsubPush(request, env)) return json10({ error: "Unauthorized" }, 401);
   if (!kv(env)) return json10({ error: "Storage not bound" }, 500);
@@ -20035,7 +20266,7 @@ async function onRequestPost10({ request, env }) {
   }
   return json10({ ok: true, outcome: result.outcome });
 }
-__name(onRequestPost10, "onRequestPost");
+__name(onRequestPost11, "onRequestPost");
 
 // api/_widgetFrames.js
 function onlyCatalogFrames(raw) {
@@ -20335,7 +20566,8 @@ var MISSION_IDS = [
   "mission-clan-shop-3",
   "mission-regen-1",
   "mission-focus-prepared-10",
-  "mission-rank-gold"
+  "mission-rank-gold",
+  "mission-fair-buy"
 ];
 var FEAT_CAP = 999999;
 var FEAT_KEYS = [
@@ -20348,6 +20580,7 @@ var FEAT_KEYS = [
   "regens",
   "focusPrepared",
   "seloSolved",
+  "fairBuys",
   "barrageBest",
   "dinoNormalBest",
   "rankTier"
@@ -20639,6 +20872,24 @@ function sanitizeDayPlan(raw) {
 }
 __name(sanitizeDayPlan, "sanitizeDayPlan");
 
+// api/_coachSeen.js
+var COACH_SEEN_MAX = 50;
+var KEY_RE = /^[a-z0-9:_-]{1,60}$/;
+function sanitizeCoachSeen(raw) {
+  if (!Array.isArray(raw)) return [];
+  const ok3 = raw.filter((x2) => typeof x2 === "string" && KEY_RE.test(x2));
+  return [...new Set(ok3)].slice(-COACH_SEEN_MAX);
+}
+__name(sanitizeCoachSeen, "sanitizeCoachSeen");
+
+// api/_areaIntros.js
+var AREA_IDS = ["mercado", "jogos", "arena", "exploracao", "forja", "laboratorio", "hall"];
+function sanitizeAreaIntrosSeen(raw) {
+  if (!Array.isArray(raw)) return [];
+  return [...new Set(raw.filter((x2) => typeof x2 === "string" && AREA_IDS.includes(x2)))];
+}
+__name(sanitizeAreaIntrosSeen, "sanitizeAreaIntrosSeen");
+
 // api/_nightmares.js
 var MAX_FOUGHT_HISTORY = 30;
 var NIGHTMARE_CYCLE_DAYS = 6;
@@ -20783,7 +21034,7 @@ __name(enforceGlitchtamaUsadoEm, "enforceGlitchtamaUsadoEm");
 
 // api/_essences.js
 var ESSENCE_MAX_PER_ELEMENT2 = 1e6;
-var ESSENCE_MAX_KEYS = 271;
+var ESSENCE_MAX_KEYS = 290;
 function sanitizeEssences(raw) {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return void 0;
   const out = {};
@@ -21315,8 +21566,10 @@ async function onRequestBruto2({ request, env }) {
     if ("caderno" in state) state.caderno = clampCaderno(state.caderno);
     if ("journeyCredited" in state) {
       const j = state.journeyCredited;
-      const ok3 = j && typeof j === "object" && typeof j.day === "string" && /^\d{4}-\d{2}-\d{2}$/.test(j.day) && Array.isArray(j.ids);
-      if (ok3) state.journeyCredited = { day: j.day, ids: [...new Set(j.ids.filter((x2) => typeof x2 === "string" && x2.length > 0 && x2.length <= 60))].slice(-80) };
+      const dia = /* @__PURE__ */ __name((d) => d && typeof d === "object" && typeof d.day === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d.day) && Array.isArray(d.ids) ? { day: d.day, ids: [...new Set(d.ids.filter((x2) => typeof x2 === "string" && x2.length > 0 && x2.length <= 60))].slice(-80) } : null, "dia");
+      const base2 = dia(j);
+      const older = dia(j?.older);
+      if (base2) state.journeyCredited = older && older.day < base2.day ? { ...base2, older } : base2;
       else delete state.journeyCredited;
     }
     if ("mailClaimed" in state) {
@@ -21411,6 +21664,16 @@ async function onRequestBruto2({ request, env }) {
       const q = sanitizeDayPlan(state.dayPlan);
       if (q) state.dayPlan = q;
       else delete state.dayPlan;
+    }
+    if ("coachSeen" in state) {
+      const q = sanitizeCoachSeen(state.coachSeen);
+      if (q.length) state.coachSeen = q;
+      else delete state.coachSeen;
+    }
+    if ("areaIntrosSeen" in state) {
+      const q = sanitizeAreaIntrosSeen(state.areaIntrosSeen);
+      if (q.length) state.areaIntrosSeen = q;
+      else delete state.areaIntrosSeen;
     }
     if ("nightmares" in state) state.nightmares = sanitizeNightmares(state.nightmares);
     const acervoSprites = state.spriteLibrary;
@@ -21756,7 +22019,7 @@ async function onRequestPostBruto5({ request, env }) {
   return json11({ ok: true, formId, antes, depois: forms[formId] });
 }
 __name(onRequestPostBruto5, "onRequestPostBruto");
-var onRequestPost11 = comEntitlementLegivel(onRequestPostBruto5, { "Cache-Control": "no-store" });
+var onRequestPost12 = comEntitlementLegivel(onRequestPostBruto5, { "Cache-Control": "no-store" });
 
 // api/sprite-image.js
 var IMMUTABLE = "public, max-age=31536000, immutable";
@@ -21845,7 +22108,7 @@ async function onRequestOptions15() {
   return new Response(null, { status: 204, headers: CORS16 });
 }
 __name(onRequestOptions15, "onRequestOptions");
-async function onRequestPost12({ request, env }) {
+async function onRequestPost13({ request, env }) {
   const limited = costGate2(request);
   if (limited) return limited;
   let body;
@@ -21936,7 +22199,7 @@ async function onRequestPost12({ request, env }) {
     headers: { "Content-Type": "application/json", ...CORS16 }
   });
 }
-__name(onRequestPost12, "onRequestPost");
+__name(onRequestPost13, "onRequestPost");
 async function onRequestDelete2({ request, env }) {
   const limited = costGate2(request);
   if (limited) return limited;
@@ -22000,7 +22263,7 @@ async function onRequestOptions16() {
   return new Response(null, { headers: CORS17 });
 }
 __name(onRequestOptions16, "onRequestOptions");
-async function onRequestPost13({ request, env }) {
+async function onRequestPost14({ request, env }) {
   try {
     const body = await request.json().catch(() => null) ?? {};
     const goalMin = minimizeForAi(String(body.goalText || "").slice(0, 2e3).trim(), 300);
@@ -22073,7 +22336,7 @@ Reply with ONLY a raw JSON array (no markdown fences, no prose, no explanation).
     return Response.json({ error: "Internal error" }, { status: 500, headers: CORS17 });
   }
 }
-__name(onRequestPost13, "onRequestPost");
+__name(onRequestPost14, "onRequestPost");
 
 // api/top-ai.js
 var BUCKETS = ["chat", "sprite", "transcribe", "suggest"];
@@ -22129,7 +22392,7 @@ async function onRequestOptions17() {
   return new Response(null, { headers: CORS18 });
 }
 __name(onRequestOptions17, "onRequestOptions");
-async function onRequestPost14({ request, env }) {
+async function onRequestPost15({ request, env }) {
   const gate2 = takeToken("transcribe", clientKey(request), LIMITE);
   if (!gate2.ok) {
     console.warn("[transcribe] rate limited", { retryAfter: gate2.retryAfter });
@@ -22208,7 +22471,7 @@ async function onRequestPost14({ request, env }) {
   }
   return json13({ text: String(dados?.text ?? "").slice(0, 2e3) });
 }
-__name(onRequestPost14, "onRequestPost");
+__name(onRequestPost15, "onRequestPost");
 
 // api/velado-teste.js
 async function onRequestGet12({ request, env }) {
@@ -22278,30 +22541,40 @@ async function onRequestGet14({ env }) {
   const html = `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><title>GM \xB7 Revis\xF5es de Soulmon</title>
 <style>body{font:14px system-ui;margin:16px;background:#14121c;color:#eee}button{padding:8px 14px}#g{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-top:14px}
-.c{background:#201c2e;border-radius:8px;padding:10px;word-break:break-word}.pair{display:flex;gap:8px;margin-top:8px}.pair figure{margin:0;flex:1;text-align:center;font-size:11px;opacity:.8}
+.c textarea{display:block;width:100%;box-sizing:border-box;margin:8px 0}.c button{margin:0 6px 6px 0}.c{background:#201c2e;border-radius:8px;padding:10px;word-break:break-word}.pair{display:flex;gap:8px;margin-top:8px}.pair figure{margin:0;flex:1;text-align:center;font-size:11px;opacity:.8}
 .pair img{width:100%;aspect-ratio:1;object-fit:contain;background:repeating-conic-gradient(#0006 0 25%,#0003 0 50%) 0 0/16px 16px;border-radius:6px}.m{opacity:.75;font-size:12px;margin-top:4px}
 .s{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;background:#3a3350}.s.consertado{background:#1f5a3a}.s.sem-problema{background:#33506b}.s.falhou,.s.precisa-manual{background:#6b2d2d}</style></head><body>
-<h1>Revis\xF5es de Soulmon</h1><div id="s">Carregando\u2026</div><div id="g"></div><button id="more" hidden>Carregar mais</button>
+<h1>Revis\xF5es de Soulmon</h1><label>Mostrar <select id="f"><option value="aguardando-equipe">em an\xE1lise</option><option value="sem-problema">respondidos "tudo certo"</option><option value="">todos</option></select></label><div id="s">Carregando\u2026</div><div id="g"></div><button id="more" hidden>Carregar mais</button>
 ${firebaseScripts(nonce)}
 <script nonce="${nonce}">
 const $=id=>document.getElementById(id);let cursor=null;
 function txt(d,t){const p=document.createElement('div');p.className='m';p.textContent=t;d.appendChild(p);}
 function fig(label,src){const f=document.createElement('figure');if(src){const im=document.createElement('img');im.src=src;im.loading='lazy';im.alt='';f.appendChild(im);}else{txt(f,'\u2014');}const c=document.createElement('figcaption');c.textContent=label;f.appendChild(c);return f;}
 function card(i){const d=document.createElement('div');d.className='c';const st=document.createElement('span');st.className='s '+i.status;st.textContent=i.status;d.appendChild(st);
-const pair=document.createElement('div');pair.className='pair';pair.appendChild(fig('antes',i.beforeUrl));pair.appendChild(fig('depois',i.afterUrl));d.appendChild(pair);
+const pair=document.createElement('div');pair.className='pair';pair.appendChild(fig('antes',i.beforeUrl));pair.appendChild(fig('forma anterior',i.referenceUrl));if(i.preview)pair.appendChild(fig('pr\xE9via (n\xE3o aplicada)',i.preview.url));pair.appendChild(fig('depois',i.afterUrl));d.appendChild(pair);
 txt(d,(i.soulmonId||i.formId)+' \xB7 '+(i.stage||'?')+' \xB7 '+(i.element||'?')+' \xB7 conta '+i.saveIdPrefix);
-if(i.note)txt(d,'Nota: '+i.note);
+if(i.motivo)txt(d,'Motivo: '+i.motivo);if(i.note)txt(d,'Nota: '+i.note);
 if(i.verdict)txt(d,'Claude: '+i.verdict.problema+' \u2192 '+i.verdict.acao+(i.verdict.detalhe?' \u2014 '+i.verdict.detalhe:'')+(i.method?' (feito por '+i.method+(i.chroma?', fundo '+i.chroma:'')+')':''));
 if(i.detail)txt(d,'Detalhe: '+i.detail);
 if(i.saveSync)txt(d,'Save: '+i.saveSync+(i.applied?' \xB7 aplicado no app':''));
 txt(d,i.createdAt?new Date(i.createdAt).toLocaleString('pt-BR'):'');
+d.dataset.status=i.status;d.hidden=!visivel(i.status);
+const ins=document.createElement('textarea');ins.maxLength=300;ins.rows=2;ins.placeholder='Instru\xE7\xE3o extra (opcional, melhor em ingl\xEAs). Ex.: tail behind the body';if(i.preview&&i.preview.instrucao)ins.value=i.preview.instrucao;d.appendChild(ins);
+const botao=(rotulo,pergunta,corpo)=>{const b=document.createElement('button');b.textContent=rotulo;b.onclick=()=>decidir(d,pergunta,Object.assign({reportId:i.id},corpo()));d.appendChild(b);};
+botao(i.preview?'Gerar outra pr\xE9via':'Gerar pr\xE9via com a forma anterior','Gerar uma pr\xE9via (custa uma imagem)? O jogador n\xE3o v\xEA.',()=>({action:'previa',instrucao:ins.value}));
+if(i.preview)botao('Aplicar no jogador','Trocar o desenho do jogador por esta pr\xE9via?',()=>({action:'aplicar',previewUrl:i.preview.url}));
+botao('Est\xE1 tudo certo','Responder ao jogador que o desenho est\xE1 certo?',()=>({action:'sem-problema'}));
 return d;}
+const visivel=s=>!$('f').value||$('f').value===s;
+async function decidir(d,pergunta,corpo){if(!confirm(pergunta))return;d.querySelectorAll('button').forEach(b=>b.disabled=true);txt(d,'Processando\u2026 (pode levar at\xE9 2 minutos)');
+let r=null;try{const t=await firebase.auth().currentUser.getIdToken();r=await fetch('/api/gm-reviews',{method:'POST',headers:{Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify(corpo)});}catch(e){r=null;}
+if(!r||!r.ok){let m='';try{m=(await r.json()).error||'';}catch(e){}txt(d,'Erro '+(r?r.status+' '+m:'de rede')+'. Recarregue a p\xE1gina.');return;}const j=await r.json();d.replaceWith(card(j.item));}
 async function load(user){const t=await user.getIdToken();const r=await fetch('/api/gm-reviews'+(cursor?'?cursor='+encodeURIComponent(cursor):''),{headers:{Authorization:'Bearer '+t}});
 if(r.status===403){$('s').textContent='Acesso negado.';return;}if(!r.ok){$('s').textContent='Erro '+r.status;return;}
-const j=await r.json();$('s').textContent=(j.items.length||cursor)?'':'Nenhum pedido de revis\xE3o ainda.';j.items.forEach(i=>$('g').appendChild(card(i)));cursor=j.cursor;$('more').hidden=!cursor;}
+const j=await r.json();$('s').textContent=(j.items.length||cursor)?'':'Nenhum pedido de revis\xE3o ainda.';j.items.forEach(i=>$('g').appendChild(card(i)));cursor=j.cursor;$('more').hidden=true;if(cursor)await load(user);}
 const cfg=${cfgJson};
 if(!cfg.apiKey){$('s').textContent='Firebase n\xE3o configurado (FIREBASE_API_KEY / FIREBASE_AUTH_DOMAIN).';}else{
-firebase.initializeApp(cfg);firebase.auth().onAuthStateChanged(u=>{if(u){load(u);$('more').onclick=()=>load(firebase.auth().currentUser);}else{$('s').innerHTML='';const b=document.createElement('button');b.textContent='Entrar com Google';b.onclick=()=>firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider());$('s').appendChild(b);}});}
+$('f').onchange=()=>document.querySelectorAll('.c').forEach(c=>c.hidden=!visivel(c.dataset.status));firebase.initializeApp(cfg);firebase.auth().onAuthStateChanged(u=>{if(u){load(u);$('more').onclick=()=>load(firebase.auth().currentUser);}else{$('s').innerHTML='';const b=document.createElement('button');b.textContent='Entrar com Google';b.onclick=()=>firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider());$('s').appendChild(b);}});}
 <\/script></body></html>`;
   return new Response(html, { headers: gmHeaders(nonce) });
 }
@@ -22386,12 +22659,37 @@ async function onRequest9({ env }) {
 }
 __name(onRequest9, "onRequest");
 
+// api/_essenceCombos.js
+var ESSENCE_COMBOS = {
+  planta: ["queimada mangue raiz_profunda polen fotossintese druidismo fungo girassol espinheiro murcha seiva carvalho bambu estacoes farfalhar trepadeira arvore_mundo jardim_encantado estufa", "pestilencia clareira", "floresta_ancestral"],
+  vida: ["fenix nascente flora alento sinapse essencia parasita santidade mutacao equilibrio vitalidade lamina_viva florescer melodia ancora_vital semente_estelar coracao biomecanica seiva", "monsoes ossario_vivo jardim_eterno milagre clareira bencao_feerica fantasma morto_vivo sangue", "genesis senhor_da_praga renascimento"],
+  vigor: ["fervor correnteza tita impeto reflexo encantamento assassinio bravura carnificina ceifa vitalidade maestria frenesi brado peso_descomunal gigante_estelar graca exoesqueleto carvalho", "bencao_marcial carniceiro gladiador punho_gravitico furia", "titano_forjado sopro_do_dragao vontade_absoluta cavaleiro_absoluto colosso_blindado"],
+  ar: ["incendio gelo areia tempestade eter murmurio aurora enxofre miasma alento impeto esgrima aceleracao estampido vacuo estratosfera brisa_cintilante pneumatica polen", "vulcao relampago_seco nevasca monsoes aurora_boreal duelista_temporal", "avatar_elemental sopro_do_dragao tempestade_perfeita"],
+  agua: ["vapor pantano gelo agua_viva mare abismo prisma acido veneno nascente correnteza tempera erosao sonar voragem cometa orvalho hidraulica mangue", "geiser nevasca permafrost monsoes peste_negra coro_dos_afogados sangue", "avatar_elemental genesis tempestade_perfeita leviata senhor_da_praga"],
+  eletricidade: ["plasma agua_viva magnetismo tempestade fluxo trovao_negro fulgor tormento galvanismo sinapse reflexo aco_voltaico instante trovao magnetar pulsar glitter usina fotossintese", "cyber relampago_seco aurora_boreal pulso_cosmico", "tempestade_perfeita colosso_blindado"],
+  som: ["estrondo sonar terremoto estampido trovao cantico sussurro harmonia dissonancia requiem melodia brado cadencia eco onda_de_choque silencio_cosmico cancao_feerica britadeira farfalhar", "coro_dos_afogados pulso_cosmico hipnose coral_celeste delirio arauto farol gladiador", "tempestade_perfeita sinfonia_do_caos vontade_absoluta juizo_final corte_feerica"],
+  terra: ["lava pantano areia magnetismo cristal obsidiana ouro_vivo solo_profano ossuario flora tita aco fossil terremoto colapso asteroide circulo_feerico mineracao raiz_profunda", "geiser vulcao deserto nevasca permafrost ossario_vivo jardim_eterno alto_forno", "avatar_elemental titano_forjado cataclismo genesis floresta_ancestral"],
+  fogo: ["vapor lava incendio plasma fogo_feiticeiro fogo_negro chama_solar fogo_infernal chama_azul fenix fervor forja pira_eterna estrondo fornalha_estelar meteoro fogo_fatuo fornalha queimada", "geiser vulcao deserto relampago_seco supernova alto_forno furia", "avatar_elemental titano_forjado cataclismo sopro_do_dragao ragnarok"],
+  sombra: ["fogo_negro abismo obsidiana murmurio trovao_negro ocultismo crepusculo terror espectro parasita assassinio lamina_oculta entropia sussurro buraco_negro vazio sonho_sombrio fuligem fungo", "maldicao sabbat hipnose materia_escura cacador_de_almas presagio horizonte_de_eventos", "leviata sinfonia_do_caos ceifador_estelar"],
+  morte: ["chama_azul veneno ossuario miasma galvanismo alma espectro julgamento praga equilibrio ceifa fio_funebre ocaso requiem implosao nebulosa banshee ferro_velho murcha", "pestilencia peste_negra coro_dos_afogados ossario_vivo cacador_de_almas lamina_do_juizo carniceiro entropia_final fantasma morto_vivo", "ragnarok leviata senhor_da_praga ceifador_estelar renascimento juizo_final"],
+  fada: ["fogo_fatuo orvalho circulo_feerico brisa_cintilante glitter feerie sonho_sombrio arco_iris encanto_traicoeiro banshee coracao graca lamina_purpurina sono_encantado cancao_feerica leveza poeira_estelar brinquedo jardim_encantado", "maldicao bencao_feerica", "corte_feerica"],
+  luz: ["chama_solar prisma ouro_vivo aurora fulgor runa crepusculo heresia julgamento santidade bravura lamina_radiante eon harmonia halo_gravitacional constelacao arco_iris holofote girassol", "aurora_boreal milagre memoria coral_celeste via_lactea lamina_do_juizo bencao_marcial arauto farol clareira bencao_feerica", "genesis vontade_absoluta renascimento juizo_final cavaleiro_absoluto corte_feerica"],
+  arcano: ["fogo_feiticeiro mare cristal eter fluxo ocultismo runa pacto alma essencia encantamento arsenal cronomancia cantico singularidade portal feerie artificio druidismo", "cyber sabbat hipnose materia_escura milagre memoria coral_celeste via_lactea delirio", "sinfonia_do_caos vontade_absoluta arquiteto_da_realidade floresta_ancestral corte_feerica"],
+  industrial: ["fornalha hidraulica mineracao pneumatica usina artificio fuligem holofote poluicao ferro_velho biomecanica exoesqueleto armaria relojoaria britadeira prensa estacao_orbital brinquedo estufa", "cyber alto_forno", "colosso_blindado"],
+  marcial: ["forja tempera aco esgrima aco_voltaico arsenal lamina_oculta lamina_radiante serrilha fio_funebre lamina_viva maestria contratempo cadencia ariete lamina_sideral lamina_purpurina armaria bambu", "duelista_temporal cacador_de_almas lamina_do_juizo bencao_marcial arauto gladiador punho_gravitico", "titano_forjado sopro_do_dragao ceifador_estelar cavaleiro_absoluto colosso_blindado"],
+  vileza: ["fogo_infernal acido solo_profano enxofre tormento pacto terror heresia praga mutacao carnificina serrilha ruina dissonancia jugo devorador encanto_traicoeiro poluicao espinheiro", "pestilencia maldicao peste_negra sabbat delirio carniceiro morto_vivo sangue furia", "senhor_da_praga sinfonia_do_caos"],
+  espaco: ["meteoro cometa asteroide estratosfera pulsar portal vazio constelacao devorador nebulosa semente_estelar gigante_estelar lamina_sideral continuum silencio_cosmico dobra poeira_estelar estacao_orbital arvore_mundo", "supernova pulso_cosmico via_lactea presagio horizonte_de_eventos farol", "cataclismo arquiteto_da_realidade ceifador_estelar"],
+  tempo: ["pira_eterna erosao fossil aceleracao instante cronomancia entropia eon ruina ocaso florescer frenesi contratempo eco dilatacao continuum sono_encantado relojoaria estacoes", "deserto permafrost jardim_eterno duelista_temporal memoria presagio entropia_final fantasma", "ragnarok arquiteto_da_realidade renascimento juizo_final cavaleiro_absoluto floresta_ancestral"],
+  gravidade: ["fornalha_estelar voragem colapso vacuo magnetar singularidade buraco_negro halo_gravitacional jugo implosao ancora_vital peso_descomunal ariete dilatacao onda_de_choque dobra leveza prensa trepadeira", "supernova materia_escura horizonte_de_eventos entropia_final punho_gravitico", "cataclismo ragnarok leviata arquiteto_da_realidade"]
+};
+
 // api/_focusJourney.js
 var JOURNEY_KEYS = ["bancada", "relampago", "quadrantes", "brejo", "elo", "pena"];
 var JOURNEY_MODES = { p25: { focusMin: 25, chests: 6 }, p50: { focusMin: 50, chests: 10 } };
 var SPECIAL_CHANCE = 0.4;
 var JOURNEY_ITEMS_DAILY_CAP = 28;
-var JOURNEY_ESSENCES_DAILY_CAP = 8;
+var JOURNEY_ESSENCES_DAILY_CAP = 24;
+var JOURNEY_SESSION_ESSENCES_CAP = 8;
 var ESSENCE_BY_ELEMENTS = {
   1: { common: 0.1, special: 1 },
   2: { common: 0.15, special: 1 },
@@ -22410,10 +22708,21 @@ var ENV_ELEMENTS = {
   workshop: ["industrial", "marcial", "vileza"],
   observatory: ["espaco", "tempo", "gravidade"]
 };
-var pickElement = /* @__PURE__ */ __name((env, r) => {
+var ESSENCE_SIZE_ODDS = [0.6, 0.25, 0.1, 0.05];
+var essenceCombos = /* @__PURE__ */ __name((base) => [[base], ...(ESSENCE_COMBOS[base] ?? ["", "", ""]).map((s) => s ? s.split(" ") : [])], "essenceCombos");
+function pickEssence(env, rng) {
   const a = ENV_ELEMENTS[env];
-  return a[Math.min(a.length - 1, Math.floor(r * a.length))];
-}, "pickElement");
+  const base = a[Math.min(a.length - 1, Math.floor(rng() * a.length))];
+  const r = rng();
+  let n = 0;
+  for (let acc = ESSENCE_SIZE_ODDS[0]; n < 3 && r >= acc; acc += ESSENCE_SIZE_ODDS[++n]) ;
+  const combos = essenceCombos(base);
+  while (n > 0 && !combos[n].length) n--;
+  const lista2 = combos[n];
+  const q = rng();
+  return lista2[Math.min(lista2.length - 1, Math.floor(q * lista2.length))];
+}
+__name(pickEssence, "pickEssence");
 var ENV_MATERIALS = {
   forest: ["moss", "laurel", "down", "fang"],
   shore: ["pebble", "prism", "essence", "keepsake"],
@@ -22456,56 +22765,64 @@ function journeyProgress(c, now) {
   return Math.min(1, focusElapsed(c, now) / (JOURNEY_MODES[c.mode].focusMin * 6e4));
 }
 __name(journeyProgress, "journeyProgress");
-function chestLoot(seed, chest, keys, env, elems = ENV_ELEMENTS[env].length) {
+var ESSENCE_SECOND_CHANCE = 0.6;
+function chestLoot(seed, chest, keys, env, elems = ENV_ELEMENTS[env].length, extra = true) {
   const tier = ESSENCE_BY_ELEMENTS[Math.max(1, Math.min(4, Math.floor(elems) || 1))];
   const rng = mulberry((seed ^ Math.imul(chest.k + 1, 2654435761)) >>> 0);
   const mats = ENV_MATERIALS[env];
   const pick = /* @__PURE__ */ __name((a) => a[Math.min(a.length - 1, Math.floor(rng() * a.length))], "pick");
   const mat = /* @__PURE__ */ __name(() => ({ kind: "material", id: pick(mats), qty: 1 }), "mat");
   const food = /* @__PURE__ */ __name(() => ({ kind: "food", id: pick(JOURNEY_FOODS), qty: 1 }), "food");
-  const ess = /* @__PURE__ */ __name((qty) => ({ kind: "essence", id: pickElement(env, rng()), qty }), "ess");
+  const ess = /* @__PURE__ */ __name((qty) => ({ kind: "essence", id: pickEssence(env, rng), qty }), "ess");
   const common = /* @__PURE__ */ __name(() => rng() < tier.common ? [ess(1)] : [Math.floor(rng() * 5) < 4 ? mat() : food()], "common");
-  if (chest.type === "common" || !keys.includes(chest.type)) return common();
-  switch (chest.type) {
-    case "bancada":
-      return [food()];
-    case "relampago":
-      return [mat()];
-    case "quadrantes":
-      return [mat()];
-    case "brejo":
-      return [ess(tier.special)];
-    case "elo":
-      return [mat()];
-    case "pena":
-      return [mat()];
-    default:
-      return common();
-  }
+  const especial = /* @__PURE__ */ __name((type) => {
+    switch (type) {
+      case "bancada":
+        return [food()];
+      case "relampago":
+        return [mat()];
+      case "quadrantes":
+        return [mat()];
+      case "brejo":
+        return [ess(tier.special)];
+      case "elo":
+        return [mat()];
+      case "pena":
+        return [mat()];
+      default:
+        return common();
+    }
+  }, "especial");
+  const base = chest.type === "common" || !keys.includes(chest.type) ? common() : especial(chest.type);
+  if (!extra) return base;
+  const bonus = [ess(1)];
+  if (rng() < ESSENCE_SECOND_CHANCE) bonus.push(ess(1));
+  return [...base, ...bonus];
 }
 __name(chestLoot, "chestLoot");
 function completionLoot(seed, nth, env) {
-  if (nth === 1) return chestLoot(seed, { k: 999, at: 1, type: "common" }, [], env);
+  if (nth === 1) return chestLoot(seed, { k: 999, at: 1, type: "common" }, [], env, void 0, false);
   if (nth <= JOURNEY_COMPLETIONS_REWARDED) {
     const rng = mulberry((seed ^ 12648430) >>> 0);
-    return [{ kind: "essence", id: pickElement(env, rng()), qty: 1 }, { kind: "food", id: JOURNEY_FOODS[Math.min(JOURNEY_FOODS.length - 1, Math.floor(rng() * JOURNEY_FOODS.length))], qty: 1 }];
+    return [{ kind: "essence", id: pickEssence(env, rng), qty: 1 }, { kind: "food", id: JOURNEY_FOODS[Math.min(JOURNEY_FOODS.length - 1, Math.floor(rng() * JOURNEY_FOODS.length))], qty: 1 }];
   }
-  if (nth <= JOURNEY_COMPLETIONS_REWARDED + JOURNEY_EXTRA_COMPLETIONS) return chestLoot(seed, { k: 998, at: 1, type: "common" }, [], env);
+  if (nth <= JOURNEY_COMPLETIONS_REWARDED + JOURNEY_EXTRA_COMPLETIONS) return chestLoot(seed, { k: 998, at: 1, type: "common" }, [], env, void 0, false);
   return [];
 }
 __name(completionLoot, "completionLoot");
 var emptyLedger = /* @__PURE__ */ __name((day2) => ({ day: day2, items: 0, ess: 0, done: 0, claims: [] }), "emptyLedger");
-function capLoot(ledger, claimId, items) {
+function capLoot(ledger, claimId, items, essRun = 0) {
   if (ledger.claims.includes(claimId)) return { granted: [], ledger };
   let it = ledger.items;
   let ess = ledger.ess;
   const granted = [];
   for (const x2 of items) {
     if (x2.kind === "essence") {
-      const q = Math.min(x2.qty, JOURNEY_ESSENCES_DAILY_CAP - ess);
+      const q = Math.min(x2.qty, JOURNEY_ESSENCES_DAILY_CAP - ess, JOURNEY_SESSION_ESSENCES_CAP - essRun);
       if (q > 0) {
         granted.push({ ...x2, qty: q });
         ess += q;
+        essRun += q;
       }
     } else {
       const q = Math.min(x2.qty, JOURNEY_ITEMS_DAILY_CAP - it);
@@ -22553,6 +22870,7 @@ function diaValido2(day2, now) {
   return Math.abs(Date.parse(`${day2}T12:00:00Z`) - now) <= 36 * 36e5;
 }
 __name(diaValido2, "diaValido");
+var essenciaDaJornada = /* @__PURE__ */ __name((razao, sid) => Object.entries(razao.grants).filter(([id]) => id.startsWith(`${sid}:`)).reduce((n, [, itens]) => n + itens.reduce((q, x2) => q + (x2.kind === "essence" ? x2.qty : 0), 0), 0), "essenciaDaJornada");
 function pagar(fj, razao, now, concluir2) {
   const p = journeyProgress(fj, now);
   let dungeonKeyDay;
@@ -22560,7 +22878,7 @@ function pagar(fj, razao, now, concluir2) {
   for (const ch of journeyChests(fj.seed, fj.mode)) {
     if (ch.at > p) continue;
     const id = `${fj.sid}:${ch.k}`;
-    const r = capLoot(razao, id, chestLoot(fj.seed, ch, fj.keys, fj.env));
+    const r = capLoot(razao, id, chestLoot(fj.seed, ch, fj.keys, fj.env), essenciaDaJornada(razao, fj.sid));
     if (r.ledger !== razao) {
       Object.assign(razao, r.ledger);
       razao.grants[id] = r.granted;
@@ -22569,7 +22887,7 @@ function pagar(fj, razao, now, concluir2) {
   const doneId = `${fj.sid}:done`;
   if (concluir2 && p >= 1 && !razao.claims.includes(doneId)) {
     const nth = razao.done + 1;
-    const r = capLoot(razao, doneId, completionLoot(fj.seed, nth, fj.env));
+    const r = capLoot(razao, doneId, completionLoot(fj.seed, nth, fj.env), essenciaDaJornada(razao, fj.sid));
     Object.assign(razao, r.ledger, { done: nth });
     razao.grants[doneId] = r.granted;
     concluiu = true;
@@ -22593,8 +22911,11 @@ async function onRequest10({ request, env }) {
   const fj = await lerJson4(store, `fj:${id}`);
   if (request.method === "GET") {
     const day2 = url.searchParams.get("day");
-    const razao = await lerRazao2(store, id, diaValido2(day2, now) ? day2 : fj?.day ?? new Date(now).toISOString().slice(0, 10));
-    return json14({ active: fj, ...publico(razao), now });
+    const pedido = diaValido2(day2, now) ? day2 : fj?.day ?? new Date(now).toISOString().slice(0, 10);
+    const razao = await lerRazao2(store, id, pedido);
+    const ontem = await lerRazao2(store, id, new Date(Date.parse(`${pedido}T12:00:00Z`) - 864e5).toISOString().slice(0, 10));
+    const previous = Object.keys(ontem.grants).length ? { previous: { day: ontem.day, grants: ontem.grants } } : {};
+    return json14({ active: fj, ...publico(razao), ...previous, now });
   }
   if (request.method !== "POST") return json14({ error: "method" }, 405);
   let body = null;
@@ -22659,7 +22980,7 @@ async function onRequest10({ request, env }) {
 }
 __name(onRequest10, "onRequest");
 
-// ../.wrangler/tmp/pages-uTuFlT/functionsRoutes-0.9768223883618681.mjs
+// ../.wrangler/tmp/pages-oydWWj/functionsRoutes-0.2053466866821464.mjs
 var routes = [
   {
     routePath: "/api/account",
@@ -22816,6 +23137,13 @@ var routes = [
     modules: [onRequestGet6]
   },
   {
+    routePath: "/api/gm-reviews",
+    mountPath: "/api",
+    method: "POST",
+    middlewares: [],
+    modules: [onRequestPost8]
+  },
+  {
     routePath: "/api/gm-rift-payout",
     mountPath: "/api",
     method: "GET",
@@ -22827,7 +23155,7 @@ var routes = [
     mountPath: "/api",
     method: "POST",
     middlewares: [],
-    modules: [onRequestPost8]
+    modules: [onRequestPost9]
   },
   {
     routePath: "/api/gm-soulmons",
@@ -22883,14 +23211,14 @@ var routes = [
     mountPath: "/api",
     method: "POST",
     middlewares: [],
-    modules: [onRequestPost9]
+    modules: [onRequestPost10]
   },
   {
     routePath: "/api/rtdn",
     mountPath: "/api",
     method: "POST",
     middlewares: [],
-    modules: [onRequestPost10]
+    modules: [onRequestPost11]
   },
   {
     routePath: "/api/save",
@@ -22904,7 +23232,7 @@ var routes = [
     mountPath: "/api",
     method: "POST",
     middlewares: [],
-    modules: [onRequestPost11]
+    modules: [onRequestPost12]
   },
   {
     routePath: "/api/sprite-image",
@@ -22932,7 +23260,7 @@ var routes = [
     mountPath: "/api",
     method: "POST",
     middlewares: [],
-    modules: [onRequestPost12]
+    modules: [onRequestPost13]
   },
   {
     routePath: "/api/suggest-tasks",
@@ -22946,7 +23274,7 @@ var routes = [
     mountPath: "/api",
     method: "POST",
     middlewares: [],
-    modules: [onRequestPost13]
+    modules: [onRequestPost14]
   },
   {
     routePath: "/api/top-ai",
@@ -22967,7 +23295,7 @@ var routes = [
     mountPath: "/api",
     method: "POST",
     middlewares: [],
-    modules: [onRequestPost14]
+    modules: [onRequestPost15]
   },
   {
     routePath: "/api/velado-teste",

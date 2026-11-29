@@ -20,9 +20,25 @@ import { artLineOrNull, spriteUrlOrNull, spriteFromSaveState } from './_artLine.
 import { DUEL_SAVE_MAX_CHARS } from './_duel.js';
 import { assinaturaDoDiretorio, sincronizarDiretorio, tirarDoDiretorio } from './_claDiretorio.js';
 
-/** Teto da Guilda (D-G1: o coop EVOLUI para guilda de até 12). Era 4. */
-export const COOP_MAX_MEMBERS = 12;
+/** FONTE ÚNICA do teto do clã (dono, 29/11/2026: até 6; era 12 pela D-G1, e 4 antes). O cliente espelha em
+ *  `src/utils/guildRules.ts` (teste de paridade). O teto de UM clã é `tetoDoCla(g)`, nunca esta constante direto. */
+export const COOP_MAX_MEMBERS = 6;
 export const GUILD_MAX_MEMBERS = COOP_MAX_MEMBERS;
+/** Teto dos clãs que já tinham 7+ quando o teto caiu: seguem com 12 para sempre (dono, 29/11/2026). */
+export const COOP_MAX_LEGADO = 12;
+
+/**
+ * Grava no registro (`g.teto = 12`) a marca do clã antigo; muta e devolve `g`. Idempotente e sem script: depois da
+ * mudança nenhum clã de teto 6 passa de 6, então 7+ só pode ser antigo. Roda em toda leitura (`lerGrupo`), antes de
+ * qualquer saída tirar gente, e em toda gravação (`gravarGrupo`).
+ */
+export function marcarTeto(g) {
+  if (g && Array.isArray(g.members) && g.members.length > COOP_MAX_MEMBERS) g.teto = COOP_MAX_LEGADO;
+  return g;
+}
+export const tetoDoCla = g => (marcarTeto(g)?.teto === COOP_MAX_LEGADO ? COOP_MAX_LEGADO : COOP_MAX_MEMBERS);
+/** Multiplicador da seiva por pessoa: o clã de teto 6 cheio cresce no ritmo do cheio de 12 (2); o de 12 não muda (1). */
+export const ritmoDaSeiva = g => COOP_MAX_LEGADO / tetoDoCla(g);
 /** Até quantos membros a presença sai NOMINAL (G4). Acima disso, só o agregado
  *  qualitativo `threadedToday` — com 5+ pessoas, "quem veio" vira "quem faltou". */
 export const PRESENCA_NOMINAL_MAX = 4;
@@ -197,7 +213,7 @@ export async function sortearCodigoLivre(env) {
 export async function lerGrupo(env, groupId) {
   if (!VALID_ID.test(groupId || '')) return null;
   const raw = await kvOrThrow(env).get(coopKey(groupId));
-  return raw ? JSON.parse(raw) : null;
+  return raw ? marcarTeto(JSON.parse(raw)) : null;
 }
 
 /**
@@ -251,7 +267,8 @@ export async function gravarGrupo(env, g, opcoes = {}) {
   const blobPrazo = semPrazo ? {} : { expirationTtl: Math.max(60, Math.floor((g.prazoAte - agora) / 1000)) };
   // O DIRETÓRIO (§203) segue o blob: nome/tamanho mudaram ou o prazo renovou → a entrada é
   // regravada (o clã cheio muda para `coopDirFull:`, §322). A assinatura vai NO blob, gravado logo abaixo.
-  const sigDir = assinaturaDoDiretorio(g, COOP_MAX_MEMBERS);
+  const teto = tetoDoCla(g); // também marca o clã antigo antes de gravar
+  const sigDir = assinaturaDoDiretorio(g, teto);
   const sigAntes = g.dirSig;
   const diretorio = conjunta || sigAntes !== sigDir;
   g.dirSig = sigDir;
@@ -259,7 +276,7 @@ export async function gravarGrupo(env, g, opcoes = {}) {
   try {
     await gravarIndices(env, g, { novosMembros, codigoNovo, conjunta, semPrazo });
   } finally {
-    if (diretorio) await sincronizarDiretorio(env, g, COOP_MAX_MEMBERS, { prazo: blobPrazo, antes: sigAntes });
+    if (diretorio) await sincronizarDiretorio(env, g, teto, { prazo: blobPrazo, antes: sigAntes });
   }
 }
 

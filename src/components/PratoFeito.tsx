@@ -4,7 +4,7 @@ import { CtaButton } from './ui/CtaButton';
 import { useBackLayer } from '../utils/backStack';
 import { dishArt } from '../utils/dishArt';
 import { dishById } from '../utils/restaurantMenu';
-import { effectText } from '../utils/restaurantCopy';
+import { dishGivesText } from '../utils/itemEffects';
 import { getFileName } from './ItemsWindow';
 import { dishKey } from '../utils/dishItems';
 import type { Language } from '../utils/i18n';
@@ -38,8 +38,8 @@ export function PratoFeito({ language, dishId, made, inFolder, onClose, variant 
       </div>
       <p role="status" data-prato-texto className="sm2-potion-text">{texto}</p>
       <p data-prato-guardado className="sm2-potion-text" style={{ fontSize: 'var(--sm2-text-md, 16px)', fontWeight: 400, opacity: 0.9 }}>{guardado}</p>
-      <p data-prato-efeito className="sm2-potion-text" style={{ fontSize: 'var(--sm2-text-sm, 14px)', fontWeight: 400, opacity: 0.75 }}>{isPt ? 'Ao usar: ' : 'When used: '}{effectText(d.effect, isPt)}</p>
-      <CtaButton ref={ok} tone="acao" width="auto" data-prato-ok onClick={onClose}>OK</CtaButton>
+      <p data-prato-efeito className="sm2-potion-text" style={{ fontSize: 'var(--sm2-text-sm, 14px)', fontWeight: 400, opacity: 0.75 }}>{isPt ? 'Ao usar: ' : 'When used: '}{dishGivesText(d.id, isPt)}</p>
+      <CtaButton ref={ok} width="auto" data-prato-ok onClick={onClose}>OK</CtaButton>
     </div>
   );
   return typeof document === 'undefined' ? node : createPortal(node, document.body);

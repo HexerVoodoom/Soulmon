@@ -105,7 +105,7 @@ describe('2.3 View all', () => {
     expect(sec.getByText('Beber água')).toBeTruthy();   // hábito agora também edita aqui
     expect(sec.getByText('Pagar conta')).toBeTruthy();  // pontual de hoje também
   });
-  it('A4: busca por nome, filtro por tipo e ordem A-Z', () => {
+  it('A4: busca por nome e ordem A-Z; sem chips de tipo, ordem ou seta; fora de hoje apagado', () => {
     mount();
     abrirTudo();
     const tela = document.querySelector('[data-all-activities]') as HTMLElement;
@@ -115,12 +115,11 @@ describe('2.3 View all', () => {
     fireEvent.change(tela.querySelector('[data-all-search]') as HTMLInputElement, { target: { value: 'zzz' } });
     expect(tela.querySelector('[data-all-empty]')).not.toBeNull();
     fireEvent.change(tela.querySelector('[data-all-search]') as HTMLInputElement, { target: { value: '' } });
-    fireEvent.click(tela.querySelector('[data-all-filter="habits"]') as HTMLElement);
-    expect(nomes()).toContain('Beber água');
-    expect(nomes()).not.toContain('Pagar conta');
-    fireEvent.click(tela.querySelector('[data-all-filter="all"]') as HTMLElement);
-    // D-09: a ordem já abre em A–Z; dentro de cada grupo (Tasks, depois Habits).
-    expect(tela.querySelector('[data-all-sort]')!.getAttribute('data-all-sort')).toBe('az');
+    expect(tela.querySelector('[data-all-filter], [data-all-sort], [data-all-dir]')).toBeNull();
+    const apagadas = Array.from(tela.querySelectorAll('li.sm2-ritual-dim .sm2-ritual-name')).map(e => e.textContent);
+    expect(apagadas).toContain('Reunião de segunda');
+    expect(apagadas).toContain('Declarar imposto');
+    expect(apagadas).not.toContain('Beber água');
     const az = nomes() as string[];
     const tarefas = Array.from(tela.querySelectorAll('[data-all-section="tasks"] .sm2-ritual-name')).map(e => e.textContent as string);
     expect(tarefas).toEqual([...tarefas].sort((x, y) => x.localeCompare(y, 'en')));
@@ -141,39 +140,6 @@ describe('2.3 View all', () => {
     expect(within(habits).queryByText('Pagar conta')).toBeNull();
     expect(tasks.querySelector('h3')!.textContent).toBe('Tasks');
     expect(habits.querySelector('h3')!.textContent).toBe('Habits');
-  });
-  it('D-08: tocar em Tasks mostra só tarefas; tocar em Habits, só hábitos', () => {
-    mount();
-    abrirTudo();
-    const tela = document.querySelector('[data-all-activities]') as HTMLElement;
-    fireEvent.click(tela.querySelector('[data-all-filter="tasks"]') as HTMLElement);
-    expect(tela.querySelector('[data-all-section="habits"]')).toBeNull();
-    expect(within(tela).queryByText('Beber água')).toBeNull();
-    expect(within(tela).getByText('Pagar conta')).toBeTruthy();
-    fireEvent.click(tela.querySelector('[data-all-filter="habits"]') as HTMLElement);
-    expect(tela.querySelector('[data-all-section="tasks"]')).toBeNull();
-    expect(within(tela).queryByText('Pagar conta')).toBeNull();
-    expect(within(tela).getByText('Beber água')).toBeTruthy();
-  });
-  it('D-09/D-10: o botão cíclico percorre A–Z → Newest → Most done → A–Z, e a seta inverte', () => {
-    mount();
-    abrirTudo();
-    const tela = document.querySelector('[data-all-activities]') as HTMLElement;
-    const ordem = () => tela.querySelector('[data-all-sort]') as HTMLElement;
-    expect([ordem().getAttribute('data-all-sort'), ordem().textContent]).toEqual(['az', 'A–Z']);
-    fireEvent.click(ordem());
-    expect([ordem().getAttribute('data-all-sort'), ordem().textContent]).toEqual(['created', 'Newest']);
-    fireEvent.click(ordem());
-    expect([ordem().getAttribute('data-all-sort'), ordem().textContent]).toEqual(['done', 'Most done']);
-    fireEvent.click(ordem());
-    expect(ordem().getAttribute('data-all-sort')).toBe('az');
-    const tasks = () => Array.from(tela.querySelectorAll('[data-all-section="tasks"] .sm2-ritual-name')).map(e => e.textContent);
-    const normal = tasks();
-    const seta = tela.querySelector('[data-all-dir]') as HTMLElement;
-    expect(seta.getAttribute('data-all-dir')).toBe('default');
-    fireEvent.click(seta);
-    expect(seta.getAttribute('data-all-dir')).toBe('reversed');
-    expect(tasks()).toEqual([...normal].reverse());
   });
   it('NÃO dá para marcar: sem checkbox; tocar na linha abre a edição', () => {
     const onEditActivity = vi.fn();

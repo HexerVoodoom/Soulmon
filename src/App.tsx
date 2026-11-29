@@ -26,7 +26,8 @@ import { AvisosLink } from './components/nav/AvisosLink';
 import { MailLink } from './components/nav/MailLink';
 import { visibleBackground } from './utils/backgrounds';
 import { needsWelcomeTour, needsMapTutorial } from './utils/welcomeTourGate';
-import { buildingsUnlockedBetween, isBuildingId, markBuildingIntroSeen } from './utils/buildingIntro';
+import { buildingsUnlockedBetween } from './utils/buildingIntro';
+import { markAreaIntroSeen, pendingAreaIntro } from './utils/areaIntro';
 import { questMarks, questMarkLabel } from './utils/questMarks';
 import { markMindGameTutorial } from './utils/mente/mindTutorials';
 import { applyFeat, emitFeat, subscribeFeats } from './utils/feats';
@@ -52,12 +53,16 @@ import type { BuildingId } from './utils/gates';
 import { AreaTopBar } from './components/nav/AreaTopBar';
 import { ProfileAvatarButton } from './components/perfil/ProfileAvatarButton';
 import { readyFor } from './utils/presentationQueue';
+import { markCoachSeen } from './utils/coachSeen';
+import { HOME_COACH_KEY, ensureMeetTask, homeCoachEvent, homeCoachNext, isMeetTask, meetTask, shouldStartHomeCoach, startHomeCoach, type HomeCoachEvent, type HomeCoachState } from './utils/homeCoach';
 import { evolutionStatsDelta, type EvoStatsDelta } from './utils/evolutionStatsDelta';
 import {
   type ViewType, type AreaId, buildingDestination, buildingLot, areaOf, menuPageOf, viewBack, areaView, areaLabel, menuPageLabel,
 } from './navigation';
 import { registerAndroidBack } from './utils/androidBack';
 import { closeTopBackLayer } from './utils/backStack';
+import { useDestinoDaNotificacao } from './hooks/useDestinoDaNotificacao';
+import { useModalDepth } from './utils/modalDepth';
 import { OPEN_FRAME_SHOP_EVENT } from './utils/frameShopNav';
 import { GO_TO_BUILDING_EVENT, requestGoToBuilding } from './utils/blockedAction';
 import { CompanionHUD } from './components/CompanionHUD';
@@ -69,13 +74,14 @@ import { Toaster } from './components/ui/sonner';
 import { GamePopups } from './components/GamePopups';
 import { useSpriteGeneration, libraryOf } from './hooks/useSpriteGeneration';
 import { emptyIncubation, incubationFor, incubationReady } from './utils/spriteTrigger';
-import { activeCrystal, crystalPhase, crystalSpriteKey, startCrystalFrozen, type CrystalPhase } from './utils/evolutionCrystal';
+import { activeCrystal, crystalPhase, crystalSpriteKey, precisaRookieGratis, semArteNovaDoCristal, startCrystalFrozen, type CrystalPhase } from './utils/evolutionCrystal';
 import { baseFormOfKey, chaveDaFormaEquipada, elementoDaForma, equiparFormaAlt, mapaDeSpritesProprios, registrarFormaAoEvoluir, spriteVisorOf } from './utils/formasAlternativas';
 import { equiparFormaAltEstado, trocarFormaEstado } from './utils/formaEquip';
 import { spriteText } from './utils/spriteCopy';
 import { UNLOCK_NEEDED_EVENT } from './utils/unlockEvent';
 import { MAX_GENERATE_CHARACTER_USES, generateCharacterUsesLeft, spendGenerateCharacterUse } from './utils/generateCharacterUses';
 import { useRegenAparencia } from './hooks/useRegenAparencia';
+import { urlDaFormaAnterior } from './utils/referenciaVisual';
 import { useReviewWatcher } from './hooks/useReviewWatcher';
 import { isReviewableSpriteUrl, type ReviewReport, type ReviewSnapshot } from './utils/reviewSoulmon';
 import type { ReviewRowState } from './components/ReviewSoulmonRow';
@@ -155,6 +161,7 @@ import {
 } from './utils/careRules';
 import { feedTimesFor, rubHealFor } from './utils/careCaps';
 import { applyRub, applyFeed, rubDecision } from './utils/careUpdaters';
+import { avisarGanhoDoItem } from './components/avisarGanhoDoItem';
 import { applySpecialItem, specialRefusal, chipsUsedThisStage, CHIPS_PER_STAGE, reduceChipsUsedThisStage, REDUCE_CHIPS_PER_STAGE } from './utils/specialItemUse';
 import { playerDayKey, playerDayIso, dayKeyToIso } from './utils/playerDay';
 import { REVIEW_EMPTY } from './utils/mente/revisao';
@@ -177,13 +184,13 @@ import {
 } from './utils/notificationPermission';
 // `CHIP_BOOST`/`HEART_HEAL` saíram daqui de propósito: os números do uso de item
 // especial agora são lidos uma vez só, dentro de `utils/specialItemUse.ts`.
-import { ALL_SHOP_ITEMS, SPECIAL_ITEMS, HEART_ITEM_EMOJI, GLITCHTAMA_EMOJI, SPARK_HOME_ENERGY } from './utils/shop';
+import { ALL_SHOP_ITEMS, SPECIAL_ITEMS, HEART_ITEM_EMOJI, GLITCHTAMA_EMOJI } from './utils/shop';
 import { getDungeonBest, rollDungeonHeartDrop } from './utils/dungeonBase';
 import { heartDropBonus, rollPetPassive, getPassive } from './utils/passives';
 import { recordMood, moodFor, moodSummary, type MoodValue } from './utils/mood';
 import { computeCarePattern, resolveBranch, careHistory } from './utils/carePattern';
 import { evolutionTarget } from './utils/evolutionTarget';
-import { getMissionProgress, isShopItemUnlocked, completedMissionIds, isMissionComplete } from './utils/missions';
+import { getMissionProgress, isShopItemUnlocked, completedMissionIds, claimMission, isMissionComplete } from './utils/missions';
 // Fora do chunk de entrada: só rodam num efeito, depois do primeiro paint.
 const resgatarPresentes = (...a: Parameters<typeof import('./utils/community').resgatarPresentes>) => import('./utils/community').then(m => m.resgatarPresentes(...a));
 const getPendingTrophies = (...a: Parameters<typeof import('./utils/community').getPendingTrophies>) => import('./utils/community').then(m => m.getPendingTrophies(...a));
@@ -246,7 +253,8 @@ import { buildResultExtras } from './utils/resultExtras';
 import { bitsPackById, creditMinigameBits, minigameBitsGrantedIn, minigameBitsToday, minigameBitsCategoryToday, type BitsCategory } from './utils/currencies';
 import { arenaRerollCost, arenaRerollsThisHour, applyArenaReroll, applyArenaRunEnd } from './utils/arenaReroll';
 import { arenaRollover } from './utils/arenaLadder';
-import { noteFreeBits, noteCreditBits, spendBitsPaidFirst, spendBitsIfCovered, spendableBits } from './utils/bitsOrigin';
+import { noteFreeBits, noteCreditBits, spendBitsPaidFirst, spendableBits } from './utils/bitsOrigin';
+import { applyGuildDonation } from './utils/claDoacao';
 import { chargeTreinoTicket, TREINO_EXTRA_TICKET_BITS } from './utils/treinoTickets';
 import { applyGuildSlot } from './utils/guildHouse';
 import { startGuildMission, isMissionAway, msUntilReturn } from './utils/guildMission';
@@ -344,7 +352,7 @@ import { mostraVideoDeMarca, tocaCinematicaInicial, exigeTermo } from './utils/e
 const SeletorIdiomaAbertura = lazy(() => import('./components/onboarding/intro/SeletorIdiomaAbertura').then(m => ({ default: m.SeletorIdiomaAbertura })));
 const IntroCinematica = lazy(() => import('./components/onboarding/intro/IntroCinematica').then(m => ({ default: m.IntroCinematica })));
 import { initialStageForNewSave, isBBStage } from './utils/bbStage';
-import { aguardandoChocar, elementoDoInicial, evolucaoPaga, gravarBBNascimento, inicialNaoEvolui, lerBBNascimento, limparBBNascimento, prontoParaChocar, recusaGeracaoBB, type BBNascimento } from './utils/inicioBB';
+import { aguardandoChocar, elementoDoInicial, evolucaoPaga, gravarBBNascimento, inicialNaoEvolui, lerBBNascimento, limparBBNascimento, prontoParaChocar, recusaGeracaoBB, revelacaoPendente, type BBNascimento } from './utils/inicioBB';
 import { soulmonIntroLines } from './utils/soulmonIntro';
 const ChocarBB = lazy(() => import('./components/ChocarBB').then(m => ({ default: m.ChocarBB })));
 import { addBossShards } from './utils/bossShards';
@@ -360,7 +368,6 @@ import type { UnlockReason } from './components/unlockReason';
 import { type TriageAction } from './components/TriagePile';
 import { dreamTwin, grantDreamTwin } from './utils/dreamDecorTwin';
 import { sanitizeSoulTestAnswers } from './utils/soulTestAnswers';
-import { shouldShowRestSetup } from './utils/restSetup';
 import { shouldShowStepsInvite, shouldShowStepsSettingsEntry } from './utils/stepsInvite';
 import { chatSettingsFor, personalityProfileFromSave } from './utils/personality';
 import {
@@ -570,11 +577,13 @@ const ElementosNovosModal = lazy(() => import('./components/ElementosNovosModal'
 const EvolutionStatsModal = lazy(() => import('./components/EvolutionStatsModal').then(m => ({ default: m.EvolutionStatsModal })));
 const EvolveTaskModal = lazy(() => import('./components/EvolveTaskModal').then(m => ({ default: m.EvolveTaskModal })));
 const EvolutionCeremony = lazy(() => import('./components/EvolutionCeremony').then(m => ({ default: m.EvolutionCeremony })));
+const EvolvingNoticeModal = lazy(() => import('./components/play/EvolvingNoticeModal').then(m => ({ default: m.EvolvingNoticeModal })));
 const EvoRecapModal = lazy(() => import('./components/EvoRecapModal').then(m => ({ default: m.EvoRecapModal })));
 const DailyReportModal = lazy(() => import('./components/DailyReportModal').then(m => ({ default: m.DailyReportModal })));
 const WelcomeTour = lazy(() => import('./components/WelcomeTour').then(m => ({ default: m.WelcomeTour })));
+const HomeCoach = lazy(() => import('./components/coach/HomeCoach').then(m => ({ default: m.HomeCoach })));
 const MapTutorial = lazy(() => import('./components/MapTutorial').then(m => ({ default: m.MapTutorial })));
-const BuildingIntro = lazy(() => import('./components/BuildingIntro').then(m => ({ default: m.BuildingIntro })));
+const AreaIntro = lazy(() => import('./components/AreaIntro').then(m => ({ default: m.AreaIntro })));
 const WelcomePromptModal = lazy(() => import('./components/WelcomePromptModal').then(m => ({ default: m.WelcomePromptModal })));
 const ProtectProgressModal = lazy(() => import('./components/ProtectProgressModal').then(m => ({ default: m.ProtectProgressModal })));
 const MilestoneCeremony = lazy(() => import('./components/MilestoneCeremony').then(m => ({ default: m.MilestoneCeremony })));
@@ -584,7 +593,6 @@ const FeiraLojaSheet = lazy(() => import('./components/guild/FeiraLojaSheet').th
 const MorningCheckIn = lazy(() => import('./components/MorningCheckIn').then(m => ({ default: m.MorningCheckIn })));
 const TriagePile = lazy(() => import('./components/TriagePile').then(m => ({ default: m.TriagePile })));
 const MorningDream = lazy(() => import('./components/MorningDream').then(m => ({ default: m.MorningDream })));
-const RestSetupModal = lazy(() => import('./components/RestSetupModal').then(m => ({ default: m.RestSetupModal })));
 // O convite curto da contagem de passos (REGISTRO §283): intersticial `stepsInvite`, só no app Android com contador.
 const StepsInviteModal = lazy(() => import('./components/StepsInviteModal').then(m => ({ default: m.StepsInviteModal })));
 const DayGoalsModal = lazy(() => import('./components/DayGoalsModal').then(m => ({ default: m.DayGoalsModal })));
@@ -792,6 +800,12 @@ export default function App() {
   const [createModalOpen, setCreateModalOpen] = useState(false);
   const [createInitialKind, setCreateInitialKind] = useState<'task' | 'habit'>('habit');
   const [createChoiceOpen, setCreateChoiceOpen] = useState(false);
+  /* MINI-TUTORIAL DA HOME (Ambra, 25/11/2026; `utils/homeCoach.ts`): item `homeCoach` da fila. Cada gesto real avisa a máquina. */
+  const [coach, setCoach] = useState<HomeCoachState | null>(null);
+  const coachRef = useRef(coach);
+  coachRef.current = coach;
+  const avisarCoach = useCallback((e: HomeCoachEvent) => setCoach(s => homeCoachEvent(s, e)), []);
+  const [fecharMochilaSignal, setFecharMochilaSignal] = useState(0);
   /** "Comprometer-me com uma tarefa" (3ª opção do +): o modal do começo do dia só com o que ainda não foi comprometido hoje. */
   const [commitMoreOpen, setCommitMoreOpen] = useState(false);
   // F4 do catálogo: o CTA de "+" abre o NAVEGADOR primeiro (docs/PLANO-CATALOGO-ATIVIDADES.md
@@ -1084,7 +1098,9 @@ export default function App() {
     [petIsCorvo, gameState.spriteLibrary],
   );
   /** O acervo como o VISOR o vê: a forma alternativa equipada ocupa a chave da forma (`utils/formasAlternativas.ts`). Só exibição. */
-  const spriteVisor = useMemo(() => spriteVisorOf(spriteAcervo, gameState.formasAlt, gameState.formaAltEquipada), [spriteAcervo, gameState.formasAlt, gameState.formaAltEquipada]);
+  // A arte nova do cristal fica fora das telas até a cerimônia (`semArteNovaDoCristal`); a geração segue lendo o acervo inteiro.
+  const acervoNaTela = useMemo(() => semArteNovaDoCristal(spriteAcervo, activeCrystal(gameState), crystalSpriteKey(gameState, spriteAcervo)), [spriteAcervo, gameState.evolutionCrystal, gameState.evolutionStage]); // eslint-disable-line react-hooks/exhaustive-deps
+  const spriteVisor = useMemo(() => spriteVisorOf(acervoNaTela, gameState.formasAlt, gameState.formaAltEquipada), [acervoNaTela, gameState.formasAlt, gameState.formaAltEquipada]);
   /** A chave de acervo da forma ATUAL (a alternativa equipada, se houver). */
   const chaveAtual = chaveDaFormaEquipada(gameState.evolutionStage, gameState.formasAlt, gameState.formaAltEquipada);
   /** A chave da forma-destino do cristal: com outro elemento num estágio já visitado, é a forma alternativa (arte NOVA). */
@@ -1102,7 +1118,11 @@ export default function App() {
   useEffect(() => { void carregarDescritoresElemento(); return aoCarregarDescritores(() => setDescritoresTick(t => t + 1)); }, []);
   const pocoesDoSprite = useMemo(() => pocoesDoEstado(gameState), [gameState.potionElement, gameState.evolutionPotion, gameState.evolutionStage, gameState.evolutionCrystal]); // eslint-disable-line react-hooks/exhaustive-deps
   const stagesDoSprite = useMemo(() => stagesComElemento(gameState.soulmonStages, gameState.elementoJornada, pocoesDoSprite, gameState.soulmonMeta?.dominantElement, formasDasPocoes(gameState)), [gameState.soulmonStages, gameState.elementoJornada, pocoesDoSprite, gameState.soulmonMeta?.dominantElement, gameState.evolutionStage, gameState.potionElement, gameState.evolutionPotion, gameState.evolutionCrystal, descritoresTick]); // eslint-disable-line react-hooks/exhaustive-deps
-  const spriteGenOn = (!gameState.demoCharacterId || gameState.accountTier === 'paid') && !petIsCorvo && (gameState.soulmonStages?.length ?? 0) > 0 && descritoresCarregados(); // só gera com as pistas de elemento já carregadas (chunk lazy)
+  /** Este save tem arte própria? É a pergunta do CRISTAL: não depende do chunk das pistas ter chegado (no boot ele ainda não chegou). */
+  const temArtePropria = (!gameState.demoCharacterId || gameState.accountTier === 'paid') && !petIsCorvo && (gameState.soulmonStages?.length ?? 0) > 0;
+  const spriteGenOn = temArtePropria && descritoresCarregados(); // só gera com as pistas de elemento já carregadas (chunk lazy)
+  /** De onde a forma equipada veio: a arte da forma anterior é a referência de todo redesenho dela. */
+  const linhagemDoSprite = { branch: gameState.currentBranch, unlocked: gameState.unlockedEvolutions, formasAlt: gameState.formasAlt, formaAltEquipada: gameState.formaAltEquipada };
   const spriteGen = useSpriteGeneration({
     trigger: {
       evolutionStage: gameState.evolutionStage,
@@ -1118,6 +1138,7 @@ export default function App() {
     library: spriteAcervo,
     updateLibrary: updateSpriteLibrary,
     stages: stagesDoSprite,
+    formas: linhagemDoSprite,
     dayKey: dayKeyOf(new Date()),
     // As quatro regras de janela do §3.3: nada parte (e nada troca de rosto)
     // durante a VIRADA DO DIA, a cerimônia, o relatório diário ou uma animação
@@ -1127,7 +1148,8 @@ export default function App() {
     // — a virada faltava no valor. O sinal vem do `useDailyReset`, dono único da
     // regra, em vez de recalculado aqui: o próprio `useDailyReset.ts` avisa por
     // escrito contra a segunda cópia.
-    busy: rolloverPending || !!evolutionCeremony || showDailyReport || !!careEvent || !!feedAnim,
+    // No CRISTAL, cocô/refeição não seguram o lote: o rosto não troca (ele está no cristal) e a evolução precisa concluir com o app aberto.
+    busy: rolloverPending || !!evolutionCeremony || showDailyReport || (!cristalKey && (!!careEvent || !!feedAnim)),
     // NÃO é pré-checagem de tier (quem decide é o servidor): é o corte de quem
     // não tem árvore própria e portanto não teria prompt para mandar.
     enabled: spriteGenOn,
@@ -1145,18 +1167,32 @@ export default function App() {
   /* 💎 O CRISTAL (31/10/2026, dono): a fase vem de `utils/evolutionCrystal.ts` — gerando · falhou · pronto. */
   const cristal = activeCrystal(gameState);
   const [cristalPulado, setCristalPulado] = useState<string | null>(null);
+  /** `since` do cristal cujo aviso de espera está aberto (não vai para o save: voltar ao app não reabre). */
+  const [avisoCristal, setAvisoCristal] = useState<string | null>(null);
   const [agoraCristal, setAgoraCristal] = useState(() => Date.now());
   useEffect(() => {
     if (!cristal) return;
     const id = setInterval(() => setAgoraCristal(Date.now()), 30_000);
     return () => clearInterval(id);
   }, [cristal]);
+  const promptRookie = stagesDoSprite?.find(st => st.stage === 'rookie');
+  const esperaRookie = precisaRookieGratis({ velado: veladoOn, crystal: cristal, geraProprio: temArtePropria, temPrompt: !!promptRookie, library: spriteAcervo });
+  // ONBOARDING_VELADO: o pedido do rookie grátis parte do CRISTAL (no toque ou na volta ao app). Falha = segue com o inicial pronto.
+  useEffect(() => {
+    if (!esperaRookie || !promptRookie || freeRookie !== 'idle') return;
+    setFreeRookie('loading');
+    const dayKey = playerDayKey(new Date(), gameState.playerDayTz);
+    void pedirFreeRookie(promptRookie.imagePrompt, promptRookie.imagePromptFallback).then(image => {
+      if (image) updateSpriteLibrary(prev => recordSprite(prev, { url: image, formId: 'rookie', at: Date.now() }, { adopt: 'now', dayKey }));
+      setFreeRookie('done');
+    });
+  }, [esperaRookie, promptRookie, freeRookie, gameState.playerDayTz, updateSpriteLibrary]);
   const cristalFase: CrystalPhase | null = !cristal ? null
-    : freeRookie === 'loading' ? 'gerando'
+    : freeRookie === 'loading' || (esperaRookie && freeRookie === 'idle') ? 'gerando'
     : crystalPhase({
       crystal: cristalKey ? { ...cristal, to: cristalKey } : cristal,
       library: spriteAcervo,
-      canGenerate: spriteGenOn && (gameState.soulmonStages ?? []).some(st => creatureFormId(st) === cristal.to),
+      canGenerate: temArtePropria && (gameState.soulmonStages ?? []).some(st => creatureFormId(st) === cristal.to),
       generating: spriteGen.generating,
       now: agoraCristal,
       skipped: cristalPulado === cristal.since,
@@ -1240,6 +1276,7 @@ export default function App() {
     updateLibrary: updateSpriteLibrary,
     stages: stagesDoSprite,
     formId: chaveAtual, // a chave da forma equipada: regenerar a alternativa não sobrescreve a original
+    linhagem: linhagemDoSprite,
     accountTier: gameState.accountTier,
     credits: gameState.credits ?? 0,
     onCredits: credits => setGameState(prev => ({ ...prev, credits })),
@@ -1262,8 +1299,9 @@ export default function App() {
       stage: gameState.evolutionStage,
       element: elementoDaForma(gameState.elementoJornada, gameState.evolutionStage) ?? gameState.soulmonMeta?.dominantElement ?? null,
       prompt: stage?.imagePrompt ?? null,
+      referenceUrl: urlDaFormaAnterior(spriteAcervo, chaveAtual, linhagemDoSprite) ?? null,
     };
-  }, [spriteAcervo, chaveAtual, stagesDoSprite, gameState.soulmonMeta, gameState.evolutionStage, gameState.elementoJornada]);
+  }, [spriteAcervo, chaveAtual, stagesDoSprite, gameState.soulmonMeta, gameState.evolutionStage, gameState.elementoJornada, gameState.currentBranch, gameState.unlockedEvolutions, gameState.formasAlt, gameState.formaAltEquipada]);
   const [reviewDone, setReviewDone] = useState<ReviewReport[] | null>(null);
   const reviewWatcher = useReviewWatcher({
     snapshot: reviewSnapshot,
@@ -2316,10 +2354,6 @@ export default function App() {
   });
   const grovePendente: GroveMarcoStage | null = grove?.pending && grove.pending.index >= CEREMONY_MIN_INDEX
     ? (groveStageAt(grove.pending.index) as GroveMarcoStage | null) : null;
-  /* D-24 (18/10/2026) — O HORÁRIO DE DORMIR É OBRIGATÓRIO. O intersticial fica pronto enquanto
-     `rest.windowConfirmed` não for true (jogador novo, logo após o tour, e save antigo) e só fecha
-     CONFIRMANDO (`handleConfirmRestWindow`). Posição na fila inalterada: o último antes de 'welcome'. */
-  const needsRestSetup = shouldShowRestSetup({ confirmed: gameState.rest?.windowConfirmed });
   /**
    * "O jogador já concluiu ALGUMA coisa, algum dia?"
    *
@@ -2372,13 +2406,13 @@ export default function App() {
      inventário em `docs/FILA-DE-MODAIS.md`). UM item visível por vez, na ORDEM de `PRESENTATION_ORDER`; quem está na tela
      não é expulso por um mais prioritário que fica pronto depois. Cada evento é marcado como VISTO ao ser MOSTRADO (não ao
      fechar), por isso fechar/abrir o app não repete nada. O que já está na tela mora num instantâneo (`levelUpShown`,
-     `introShown`), porque a marca de "visto" faz o evento de origem sumir. */
+     `areaIntroShown`), porque a marca de "visto" faz o evento de origem sumir. */
   const [levelUpShown, setLevelUpShown] = useState<NonNullable<typeof levelUpEvent> | null>(null);
-  const [introShown, setIntroShown] = useState<readonly BuildingId[]>([]);
+  const [areaIntroShown, setAreaIntroShown] = useState<AreaId | null>(null);
   const levelUpOpen = Boolean(levelUpEvent) || levelUpShown !== null;
   /* 14/10/2026 (dono): prédio desbloqueado NÃO abre modal — vira um balãozinho ("<Prédio> desbloqueado em <local>", todos os do
-     MESMO level-up num só) que entra na fila como item leve (`unlockToast`). A apresentação com o NPC grande (`BuildingIntro`)
-     só dispara na PRIMEIRA ENTRADA em cada prédio (`visitarPredio`), marcada em `buildingIntrosSeen` (save antigo: semeado). */
+     MESMO level-up num só) que entra na fila como item leve (`unlockToast`). A intro com o NPC grande (`AreaIntro`)
+     é por ÁREA, na 1ª visita (`areaIntrosSeen`). */
   const [unlockToastIds, setUnlockToastIds] = useState<readonly BuildingId[]>([]);
   /* 14/10/2026 (dono, REGISTRO §56): o botão Avisos saiu da Home; os avisos ACIONÁVEIS viram um balão leve na fila (`noticeToast`), 1× por dia cada. */
   const [noticeKey, setNoticeKey] = useState<NoticeToastKey | null>(null);
@@ -2474,19 +2508,31 @@ export default function App() {
     && (retroFechada || !needsWeeklyRetro(gameState, new Date())) && fundadorPend.length > 0;
   /** Um modal por prêmio, na ordem Fundo → Moldura → Retrato → Cristal: fechar grava SÓ o id da tela; o próximo abre em seguida (mesmo item da fila). */
   const fecharFundadorAviso = useCallback((id: string) => setGameState(prev => marcarFundadorAvisados(prev, [id])), [setGameState]);
+  /* Só quem acabou o onboarding HOJE e ainda não concluiu nada; espera o BB sair do cristal e a Home estar na tela. */
+  const coachElegivel = !demo && hasCompletedOnboarding && hasCompletedTutorial && !showIntro && currentView === 'home' && !bbNoCristal
+    && shouldStartHomeCoach({ coachSeen: gameState.coachSeen, firstDayIsToday: primeiroDiaAtivo, completedSomething: jaConcluiuAlgo });
+  useEffect(() => {
+    if (!coachElegivel || coachRef.current) return;
+    setGameState(prev => ensureMeetTask(prev, language === 'pt-BR'));
+    setCoach(startHomeCoach());
+  }, [coachElegivel, language, setGameState]);
+  const encerrarCoach = useCallback(() => setCoach(null), []);
+  /* A intro do prédio na 1ª visita (29/11/2026, `utils/areaIntro.ts`). */
+  const areaIntroPendente = pendingAreaIntro(currentView, gameState.areaIntrosSeen);
   const presentation = usePresentationQueue({
     // enquanto o Soulmon dorme à espera de ser acordado: nada do início de dia, celebração ou convite entra (a fila decide)
     holdDayStart: dayWakePending,
     // §81: durante o ONBOARDING a fila é inerte (nenhum item "visto" é gravado sem aparecer, nenhum voltar é tomado).
     ready: readyFor(demo || !hasCompletedOnboarding, {
       welcomeTour: welcomeTourOpen,
+      homeCoach: coach !== null || coachElegivel, // pronto no MESMO render: um popup (ex.: Fundador) não entra na frente
       triage: Boolean(triageTasks),
       dungeonReturn: dungeonReturnSummary !== null,
       feiraEvento: feiraEvento !== null || feiraLoja !== null,
       levelUp: levelUpOpen,
       dailyReport: showDailyReport && Boolean(gameState.lastDayReport),
       evoRecap: evoRecap !== null,
-      buildingIntro: introShown.length > 0,
+      areaIntro: areaIntroShown !== null || areaIntroPendente !== null,
       mapTutorial: mapTutorialOpen,
       unlockToast: unlockToastIds.length > 0,
       noticeToast: noticeKey !== null,
@@ -2503,7 +2549,6 @@ export default function App() {
       dream: Boolean(morningDream),
       nightmare: nightmareOpen,
       catalogLevelInvite: Boolean(catalogLevelInviteCandidate),
-      restSetup: needsRestSetup,
       // O convite curto dos passos (§283): só com contador no aparelho, depois do onboarding, e só quem ainda não respondeu.
       stepsInvite: shouldShowStepsInvite({ available: stepsAvailable, consent: gameState.stepsConsent, onboarded: hasCompletedOnboarding }),
     }),
@@ -2526,12 +2571,19 @@ export default function App() {
         const gravar = recordNoticeShown(readLocal(STORAGE_KEYS.NOTICE_TOAST_SEEN), readLocal(STORAGE_KEYS.NOTICE_TOAST_ONCE), dia, noticeKey);
         writeLocal(STORAGE_KEYS.NOTICE_TOAST_SEEN, gravar.dia, { silent: true });
         writeLocal(STORAGE_KEYS.NOTICE_TOAST_ONCE, gravar.sempre, { silent: true });
+      } else if (id === 'areaIntro' && areaIntroPendente) {
+        // "visto" ao MOSTRAR (`areaIntrosSeen`)
+        setAreaIntroShown(areaIntroPendente);
+        setGameState(prev => markAreaIntroSeen(prev, areaIntroPendente));
       } else if (id === 'messenger') {
         // §390: o pop-up do Papus é UMA vez na vida da conta; "visto" ao MOSTRAR, no save (vale em qualquer aparelho)
         setGameState(prev => {
           const seen = markMessengerIntroSeen(prev.buildingIntrosSeen);
           return seen === prev.buildingIntrosSeen ? prev : { ...prev, buildingIntrosSeen: seen };
         });
+      } else if (id === 'homeCoach') {
+        // "visto" ao MOSTRAR (`coachSeen`): visto, pulado ou interrompido nunca volta
+        setGameState(prev => markCoachSeen(prev, HOME_COACH_KEY));
       } else if (id === 'mapTutorial') {
         setMapTutorialShown(true);
         setGameState(prev => (prev.mapTutorialSeen === true ? prev : { ...prev, mapTutorialSeen: true }));
@@ -2568,13 +2620,14 @@ export default function App() {
     onDismiss: id => {
       switch (id) {
         case 'welcomeTour': handleWelcomeTourDone(); break;
+        case 'homeCoach': encerrarCoach(); break;
         case 'triage': setTriageTasks(null); break;
         case 'dungeonReturn': setDungeonReturnSummary(null); break;
         case 'feiraEvento': setFeiraEvento(null); setFeiraLoja(null); break;
         case 'levelUp': setLevelUpShown(null); break;
         case 'dailyReport': closeDailyReport(); break;
         case 'evoRecap': setEvoRecap(null); break;
-        case 'buildingIntro': setIntroShown([]); break;
+        case 'areaIntro': setAreaIntroShown(null); break;
         case 'mapTutorial': setMapTutorialShown(false); break;
         case 'unlockToast': setUnlockToastIds([]); break;
         case 'noticeToast': setNoticeKey(null); break;
@@ -2590,13 +2643,15 @@ export default function App() {
         case 'nightmare': closeNightmare(); break;
         case 'catalogLevelInvite': declineCatalogLevelInvite(); break;
         case 'stepsInvite': break; // as duas saídas são os botões: voltar do Android não decide por ninguém
-        case 'restSetup': break; // obrigatório: voltar do Android não pula; só "Confirmar" fecha (o erro de render cai no `fail`)
         default: break; // catalogOnboarding: sem "pular" por decisão do dono (C11); o erro de render cai no `fail`
       }
     },
   });
   /** Quem está na tela agora (`'welcome'` = nenhum intersticial). */
   const interstitial = presentation.current;
+  // Os gestos do tutorial que são ESTADO de tela (o "+" aberto; as Configurações abertas pela foto).
+  useEffect(() => { if (createChoiceOpen) avisarCoach('plus'); }, [createChoiceOpen, coach?.step, avisarCoach]);
+  useEffect(() => { if (currentView === 'page:settings') avisarCoach('avatar'); }, [currentView, coach?.step, avisarCoach]);
   /* "Elemento novo": entrou na tela (ou sobrou gente nova depois de fechar) → tira o retrato dos pendentes e grava o "visto" de TODOS AO MOSTRAR. */
   useEffect(() => {
     if (interstitial !== 'elementoNovo' || elemMostrados !== null || elemPendentes.length === 0) return;
@@ -2646,7 +2701,7 @@ export default function App() {
   })();
   const fioMetaCumprida = dailyTotal > 0 && dailyDone >= heartGoalHoje;
   const minhaCriaturaUrl = (!petIsCorvo
-    ? (displaySprite(spriteVisor, gameState.evolutionStage)?.url ?? Object.entries(spriteAcervo.sprites).find(([k]) => k !== 'bb')?.[1]?.url)
+    ? (displaySprite(spriteVisor, gameState.evolutionStage)?.url ?? Object.entries(acervoNaTela.sprites).find(([k]) => k !== 'bb')?.[1]?.url)
     : undefined)
     ?? getSpriteForStage(gameState.evolutionStage, petLine);
   /** FEIRA DO CHEFE: o SEU bicho na luta (elemento = o do Soulmon (`petElementOf`, a mesma fonte do resto do combate)). */
@@ -3413,6 +3468,7 @@ export default function App() {
     if (!task || task.completed) return; // completed tasks cannot be unchecked
 
     if (!task.completed) {
+      if (isMeetTask(task)) avisarCoach('task');
       playTaskComplete();
       track('task_done', { kind: 0 }); // métricas: só o fato, nunca o nome
 
@@ -3462,7 +3518,9 @@ export default function App() {
         ) || gameState.tasks.some(t => t.completed && t.id !== taskId);
 
         if (!anyStepCompleted) {
-          setShowFirstTaskPopup(true);
+          // Durante o tutorial da Home a Ambra já explica a recompensa: o popup não abre por cima.
+          if (coachRef.current) track('first_task_done');
+          else setShowFirstTaskPopup(true);
           setHasShownFirstTaskPopup(true);
           writeFlag(STORAGE_KEYS.FIRST_TASK_POPUP_SHOWN, true, { silent: true });
         }
@@ -3999,6 +4057,7 @@ export default function App() {
   const handleEvolveRequest = useCallback(() => {
     // D8 (ONBOARDING_VELADO / Início BB): grátis depois do rookie pede conta paga — abre o convite (também no inicial que nasceu BB).
     if (evolucaoPaga(veladoOn, { accountTier: gameState.accountTier, evolutionStage, unlockedEvolutions })) { setUnlockReason('evolve-free'); return; }
+    if (revelacaoPendente({ accountTier: gameState.accountTier, demoCharacterId: gameState.demoCharacterId, evolutionStage })) { setUpgradeRitual(true); return; } // pago com inicial: revela o Soulmon dele
     if (inicialNaoEvolui(gameState.demoCharacterId, evolutionStage)) return; // os iniciais não evoluem (o BB que vai virar um, sim)
     const { stage: next, branch: nextBranch } = evolutionTarget({
       points: { power: powerPoints, harmony: harmonyPoints, benevolence: benevolencePoints },
@@ -4020,27 +4079,16 @@ export default function App() {
       if (cristalFaseRef.current === 'pronto') setEvolutionCeremony({ from: noCristal.from, to: noCristal.to, spent: gaugeGoalFor(evolutionStage, unlockedEvolutions) });
       return;
     }
+    const toque = new Date();
+    setAvisoCristal(toque.toISOString()); // aviso dos 5 minutos: uma vez por evolução (só o toque que cria o cristal)
     setGameState(prev => {
       if (activeCrystal(prev) || prev.evolutionStage !== evolutionStage) return prev;
       const jornada = elementoAoEvoluir(prev, next);
       // A chave da arte nasce AQUI e fica congelada no cristal (REGISTRO §404): recalculada com o acervo vivo, a imagem que acabou de chegar a mudava e pedia uma 2ª.
-      const cristalNovo = startCrystalFrozen({ ...prev, elementoJornada: jornada }, libraryOf(prev), next, nextBranch, new Date());
+      const cristalNovo = startCrystalFrozen({ ...prev, elementoJornada: jornada }, libraryOf(prev), next, nextBranch, toque);
       return { ...prev, elementoJornada: jornada, evolutionCrystal: cristalNovo };
     });
-    // ONBOARDING_VELADO (D6/D20): ao abrir a cerimônia BB→rookie, pede o rookie grátis sem bloquear a UI.
-    // Fallback/falha = segue com o inicial pronto (o acervo/`getSpriteForStage` de sempre).
-    if (veladoOn && next === 'rookie' && sanitizeStageId(String(evolutionStage)) === 'bb' && freeRookie === 'idle') {
-      const rk = stagesDoSprite?.find(st => st.stage === 'rookie');
-      if (rk) {
-        setFreeRookie('loading');
-        const dayKey = playerDayKey(new Date(), gameState.playerDayTz);
-        void pedirFreeRookie(rk.imagePrompt, rk.imagePromptFallback).then(image => {
-          if (image) updateSpriteLibrary(prev => recordSprite(prev, { url: image, formId: 'rookie', at: Date.now() }, { adopt: 'now', dayKey }));
-          setFreeRookie('done');
-        });
-      }
-    }
-  }, [powerPoints, harmonyPoints, benevolencePoints, evolutionStage, unlockedEvolutions, currentBranch, evolutionPoints, carePatternReading, degeneratedByHP, gameState.demoCharacterId, gameState.accountTier, gameState.soulmonStages, gameState.playerDayTz, gameState.evolutionCrystal, setUnlockReason, veladoOn, freeRookie, updateSpriteLibrary]);
+  }, [powerPoints, harmonyPoints, benevolencePoints, evolutionStage, unlockedEvolutions, currentBranch, evolutionPoints, carePatternReading, degeneratedByHP, gameState.demoCharacterId, gameState.accountTier, gameState.soulmonStages, gameState.evolutionCrystal, setUnlockReason, veladoOn]);
 
   const handleEvolve = useCallback(() => {
     setGameState(prev => {
@@ -4242,6 +4290,10 @@ export default function App() {
         toast(language === 'pt-BR' ? '✨ A energia já está cheia. A Faísca te espera.' : '✨ Energy is already full. The Spark will wait.');
         return;
       }
+      if (refused === 'already-full' && special.kind === 'premium') {
+        toast(language === 'pt-BR' ? '⭐ A fome está quase cheia. A comida premium te espera.' : '⭐ Hunger is almost full. The premium food will wait.');
+        return;
+      }
       if (refused === 'already-full') {
         // Copy §5.1: a vida cheia recusa PROTEGENDO o item — a fala é da
         // criatura ("Tô firme. Guarda essa."), kind `steady` de `petVoice.ts`.
@@ -4261,34 +4313,29 @@ export default function App() {
       if (special.kind === 'reset' && !window.confirm(language === 'pt-BR'
         ? 'Zerar Benevolência, Harmonia e Poder? Isso não pode ser desfeito.'
         : 'Reset Benevolence, Harmony and Power to zero? This cannot be undone.')) return;
+      // O aviso do que ENTROU é medido sobre o save de antes, pela mesma regra do updater.
+      const avisarGanho = (extra?: string) => avisarGanhoDoItem(gameState, foodEmoji, agora.getTime(), language, extra);
       setGameState(prev => applySpecialItem(prev, foodEmoji, agora).state);
       dispararFeedAnim(foodEmoji);
+      avisarCoach('feed');
 
       if (special.kind === 'chip' && special.reduce) {
         const n = reduceChipsUsedThisStage(gameState) + 1;
-        toast(language === 'pt-BR'
+        avisarGanho(language === 'pt-BR'
           ? `Este Soulmon pode receber ${REDUCE_CHIPS_PER_STAGE} chips redutores neste estágio · ${n} de ${REDUCE_CHIPS_PER_STAGE}`
           : `This Soulmon can get ${REDUCE_CHIPS_PER_STAGE} reducer chips this stage · ${n} of ${REDUCE_CHIPS_PER_STAGE}`);
       } else if (special.kind === 'chip') {
         const n = chipsUsedThisStage(gameState) + 1;
-        toast(language === 'pt-BR'
+        avisarGanho(language === 'pt-BR'
           ? `Este Soulmon pode receber ${CHIPS_PER_STAGE} chips neste estágio · ${n} de ${CHIPS_PER_STAGE}`
           : `This Soulmon can get ${CHIPS_PER_STAGE} chips this stage · ${n} of ${CHIPS_PER_STAGE}`);
       }
+      if (special.kind !== 'chip') avisarGanho();
       if (special.kind === 'glitchtama') {
         toast(language === 'pt-BR' ? '🌀 Glitchtama! +10% de progressão de evolução por 7 dias' : '🌀 Glitchtama! +10% evolution progress for 7 days');
       }
-      if (special.kind === 'spark') {
-        toast(language === 'pt-BR' ? `✨ Faísca de Alma! +${SPARK_HOME_ENERGY} de energia` : `✨ Soul Spark! +${SPARK_HOME_ENERGY} energy`);
-      }
       if (special.kind === 'potion') {
         toast(language === 'pt-BR' ? '🧪 Poção dada. Na próxima evolução o Soulmon carrega este elemento.' : '🧪 Potion given. At the next evolution your Soulmon carries this element.');
-      }
-      if (special.kind === 'dish') {
-        toast(language === 'pt-BR' ? `🍽️ ${special.namePt}! Fome cheia e o reforço do prato.` : `🍽️ ${special.nameEn}! Fully fed, with the dish boost.`);
-      }
-      if (special.kind === 'premium') {
-        toast(language === 'pt-BR' ? '⭐ Comida premium! Fome bem cheia' : '⭐ Premium food! Hunger well filled');
       }
       return;
     }
@@ -4306,6 +4353,7 @@ export default function App() {
     }
 
     playFeed();
+    avisarGanhoDoItem(gameState, foodEmoji, now, language);
     // A janela é lida do `prev`, e NÃO da leitura de fora: dois toques dentro do
     // mesmo lote do React veriam o mesmo `gameState` e a segunda comida furaria
     // o teto. Aqui a segunda passada já enxerga o timestamp da primeira. A
@@ -4318,7 +4366,8 @@ export default function App() {
     contarDiaria('comida');
     atenderRefeicao('snack');
     dispararFeedAnim(foodEmoji);
-  }, [gameState.foodInventory, gameState.careCaps, gameState.healthPoints, gameState.maxHealthPoints, language, guardWake]);
+    avisarCoach('feed');
+  }, [gameState.foodInventory, gameState.careCaps, gameState, language, guardWake]);
 
   /* ☀️🌤️🌙 CHECK-IN DA JANELA (beta-2 4.1, `utils/checkIns.ts`): a recompensa sai TODA do updater (`claimCheckIn` reconfere a janela
      sobre o `prev` — dois toques no mesmo lote pagam uma vez) e o toast vem do resultado da MESMA chamada, fora do updater. */
@@ -4339,6 +4388,7 @@ export default function App() {
   // Shower: cosmetic wash (no energy cost). Also properly completes an active poop event.
   const handleShower = useCallback(() => {
     if (guardWake('shower')) return;
+    avisarCoach('shower');
     contarMissao('shower');
     if (careEvent?.type === 'poop') {
       handleCareEventComplete();
@@ -4905,14 +4955,16 @@ export default function App() {
   const resgatarConquista = useCallback((id: string) => {
     if (!isMissionComplete(id, missionProgress)) return;
     if (!(gameStateRef.current.missionsClaimed ?? []).includes(id)) {
-      toast(language === 'pt-BR' ? 'Conquista resgatada: já dá para comprar o item no Mercado.' : 'Achievement claimed: you can now buy the item at the Market.');
+      const cur = gameStateRef.current;
+      const { paid } = claimMission(cur, playerDayKey(new Date(), cur.playerDayTz), id);
+      anunciarMaterial(language === 'pt-BR' ? 'Conquista resgatada: já dá para comprar o item no Mercado.' : 'Achievement claimed: you can now buy the item at the Market.', paid, 1);
     }
     setGameState(prev => {
       if ((prev.missionsClaimed ?? []).includes(id)) return prev;
-      const resgatou = bumpDailyIn({ ...prev, missionsClaimed: [...(prev.missionsClaimed ?? []), id] }, 'conquista'); // 12/11/2026: missão da Medra
+      const resgatou = bumpDailyIn(claimMission(prev, playerDayKey(new Date(), prev.playerDayTz), id).state, 'conquista'); // 12/11/2026: missão da Medra
       return countWeeklyMission(resgatou, 'claim-achievement', new Date()); // semanal da Medra (22/11/2026)
     });
-  }, [missionProgress, setGameState, language]);
+  }, [missionProgress, setGameState, language, anunciarMaterial]);
   /* CONQUISTAS (30/10/2026): o prêmio em Bits sai UMA vez por conquista (`conquistasPagas`); save sem o campo é semeado com as já abertas
      (sem Bits retroativos). Os Pontos de Conquista são derivados — aqui só se MOSTRA o ganho. */
   const conquistasAbertas = unlockedAchievements(gameState);
@@ -5241,7 +5293,8 @@ export default function App() {
 
   /** CASA DA GUILDA: desconta SÓ o que o servidor aceitou (nunca o pedido). Desde §373 o Bit de Crédito também doa (pago primeiro). */
   const handleGuildSpend = useCallback((bits: number) => {
-    setGameState(prev => spendBitsIfCovered(prev, bits));
+    // Só o ACEITO pelo servidor: desconta e conta a doação (diária `cla` + conquista do doador).
+    setGameState(prev => applyGuildDonation(prev, bits));
   }, [setGameState]);
 
   /** CASA DA GUILDA: o save segue o slot que o servidor diz (`applyGuildSlot`, idempotente). */
@@ -5871,7 +5924,7 @@ export default function App() {
 
   /* minimal-ui F2: a MOCHILA da Home substitui a pastinha como entrada de
      item. Abrir a mochila apaga o ponto de "item novo", como a pastinha fazia. */
-  const handleBackpackSeen = useCallback(() => setNewItemsReady(false), []);
+  const handleBackpackSeen = useCallback(() => { setNewItemsReady(false); avisarCoach('folder'); }, [avisarCoach]);
 
   // Show the daily report once when a fresh reset summary exists.
   useEffect(() => {
@@ -6773,11 +6826,6 @@ export default function App() {
     });
   }, [setGameState]);
 
-  /** D-24: grava as horas e confirma — a ÚNICA saída do intersticial `restSetup`. */
-  const handleConfirmRestWindow = useCallback((window: RestWindow) => {
-    setGameState(prev => ({ ...prev, rest: { ...(prev.rest ?? createRestState()), window, windowConfirmed: true } }));
-  }, [setGameState]);
-
   /** A Janela de Descanso (Configurações). Só o usuário escolhe os horários. */
   const handleChangeRestWindow = useCallback((window: RestWindow) => {
     setGameState(prev => ({ ...prev, rest: { ...(prev.rest ?? createRestState()), window } }));
@@ -6854,6 +6902,20 @@ export default function App() {
   const handleStepsDecline = useCallback(() => {
     setGameState(prev => ({ ...prev, stepsConsent: 'declined' }));
   }, [setGameState]);
+
+  /** "Agora não" no CONVITE: grava a recusa e leva ao cartão dos passos nas Configurações (menu), onde dá para mudar de ideia. */
+  const irAoCartaoDePassos = useRef(false);
+  const handleStepsInviteDecline = useCallback(() => {
+    handleStepsDecline();
+    irAoCartaoDePassos.current = true;
+    goTo('page:settings');
+  }, [handleStepsDecline, goTo]);
+  const mostrarCartaoDePassos = useCallback((el: HTMLDivElement | null) => {
+    if (!el || !irAoCartaoDePassos.current) return;
+    irAoCartaoDePassos.current = false;
+    // a página de Configurações é `lazy`: espera ela ocupar o lugar acima do cartão antes de rolar
+    window.setTimeout(() => el.scrollIntoView?.({ block: 'center' }), 400);
+  }, []);
 
   /** O convite curto (§283): grava a meta escolhida e SÓ DEPOIS pede a permissão (consentimento antes do diálogo do sistema). */
   const handleStepsInviteAccept = useCallback((goal: number) => {
@@ -7047,6 +7109,17 @@ export default function App() {
   const [healCapSignal, setHealCapSignal] = useState(0);
   /** Ritmo das refeições: o cartão pede a mochila aberta (bump). */
   const [backpackSignal, setBackpackSignal] = useState(0);
+  // O sinal é consumido no mesmo ciclo: o HUD desmonta fora da Home e reabriria a Mochila ao voltar.
+  useEffect(() => { if (backpackSignal) setBackpackSignal(0); }, [backpackSignal]);
+  /* Toque numa notificação → a tela dela (`utils/notificationRoute.ts`). */
+  useDestinoDaNotificacao({
+    pronto: !showIntro && hasCompletedOnboarding && hasCompletedTutorial,
+    view: currentView,
+    modais: useModalDepth(),
+    irPara: goTo,
+    abrirFolha: setPendingSheet,
+    abrirMochila: () => setBackpackSignal(1),
+  });
 
   const rubContadoDiaRef = useRef<string | null>(null);
   const handlePet = useCallback(() => {
@@ -7215,18 +7288,6 @@ export default function App() {
   /** Sai da demo: apaga o save local e volta ao portão (`utils/demoStart.ts`). */
   const handleLeaveDemo = useCallback(() => { leaveDemo(); }, []);
 
-  /** Tarefa padrão do nascimento (dono, 21/10/2026): execução única, sem perguntar nada — substitui o tutorial de 1ª atividade. */
-  const conhecerTask = (): Task => ({
-    id: `meet-${Date.now()}`,
-    name: language === 'pt-BR' ? 'Conhecer o seu Soulmon' : 'Get to know your Soulmon',
-    category: 'mente' as ActivityCategory,
-    emoji: '💫',
-    completed: false,
-    status: 'open',
-    effort: 1,
-    createdAt: new Date().toISOString(),
-  });
-
   const handleCompleteOnboarding = async (data: OnboardingCompleteData) => {
     /* O ponto de partida (B4) é resolvido ANTES de qualquer `await`, e o
        tutorial é dado como feito NO MESMO lote em que o onboarding é dado
@@ -7307,7 +7368,8 @@ export default function App() {
     const newActivities: Activity[] = [...newActivitiesBase, ...catalogActivities];
     // 11/10/2026: a primeira TAREFA do onboarding (esforço 1, sem prazo — o
     // motor de tarefas a trata como qualquer outra; nada de recompensa extra).
-    const firstTasks: Task[] = [conhecerTask(), ...(data.firstTask
+    // Tarefa padrão do nascimento (dono, 21/10/2026): execução única; é também o 1º passo do tutorial da Home.
+    const firstTasks: Task[] = [meetTask(language === 'pt-BR'), ...(data.firstTask
       ? [{
           id: `onb-${Date.now().toString(36)}`,
           name: data.firstTask.name,
@@ -7325,6 +7387,17 @@ export default function App() {
     // 20/10/2026 (dono): quem acabou de gerar o Soulmon já respondeu as metas no onboarding — o convite "Set goals" NUNCA reaparece
     // logo depois, mesmo que nenhuma atividade do catálogo tenha sido mantida (antes: só marcava com ≥1 atividade).
     const catalogSeen = markCatalogOnboardingSeen({}, new Date()) as Record<string, unknown>;
+
+    // O horário de dormir do onboarding (25/11/2026): mesmos campos do antigo modal da Home — as chaves do sono automático
+    // e `rest.window` + `windowConfirmed`. Só no nascimento: conta que adotou um save da nuvem saiu antes daqui.
+    const sono = data.restWindow;
+    if (sono) {
+      writeLocal(STORAGE_KEYS.AUTO_SLEEP_START, sono.start, { silent: true });
+      writeLocal(STORAGE_KEYS.AUTO_SLEEP_END, sono.end, { silent: true });
+    }
+    const restDoOnboarding = (prev: GameState) => (sono
+      ? { rest: { ...(prev.rest ?? createRestState()), window: sono, windowConfirmed: true } }
+      : {});
 
     // Modo demo (utils/monetization.ts): personagem pré-pronto, sem árvore do
     // oráculo — evolui num caminho ÚNICO (getSpriteForStage resolve o sprite
@@ -7364,6 +7437,7 @@ export default function App() {
         // grátis — o upgrade não pergunta de novo (`utils/soulTestAnswers.ts`).
         soulTestAnswers: sanitizeSoulTestAnswers(data.soulTestAnswers) ?? prev.soulTestAnswers,
         ...catalogSeen,
+        ...restDoOnboarding(prev),
         // Prova do consentimento (timestamp + versão dos documentos). Vem do
         // onboarding e entra no save — é o que sobrevive ao cloud save.
         consent: data.consent ?? prev.consent,
@@ -7442,6 +7516,7 @@ export default function App() {
       onboardingProfile: onboardingProfile ?? prev.onboardingProfile,
       soulTestAnswers: sanitizeSoulTestAnswers(data.soulTestAnswers) ?? prev.soulTestAnswers,
       ...catalogSeen,
+      ...restDoOnboarding(prev),
       consent: data.consent ?? prev.consent,
       petPassive: getPassive(data.petPassive)?.id ?? rollPetPassive(),
       bornAt: playerDayKey(new Date(), prev.playerDayTz),
@@ -7672,18 +7747,6 @@ export default function App() {
       const firstTimes = markFirst(entrou.firstTimes, `visit:${id}`);
       return firstTimes === entrou.firstTimes ? entrou : { ...entrou, firstTimes };
     });
-    /* 14/10/2026: a PRIMEIRA entrada no prédio abre a apresentação do NPC (uma vez só). Marca ao MOSTRAR; save sem o campo
-       não apresenta nada (migração por construção — `sanitizeBuildingIntrosSeen` semeia os já abertos). */
-    const vistos = gameStateRef.current.buildingIntrosSeen;
-    // DESLIGADO pelo dono em 17/11/2026: a apresentação do NPC não abre mais sozinha na 1ª visita (chave `buildingIntrosSeen` segue no save).
-    const BUILDING_INTRO_AUTO = false as boolean;
-    if (BUILDING_INTRO_AUTO && vistos !== undefined && isBuildingId(id) && !vistos.includes(id)) {
-      setIntroShown([id]);
-      setGameState(prev => {
-        const seen = markBuildingIntroSeen(prev.buildingIntrosSeen, id);
-        return seen === prev.buildingIntrosSeen ? prev : { ...prev, buildingIntrosSeen: seen as string[] };
-      });
-    }
   }, []);
 
   /** Resgata o material do prédio. Idempotente: a recusa é reconferida sobre o `prev` (resgate duplo não paga 2×). */
@@ -7843,7 +7906,7 @@ export default function App() {
     return (
       <Suspense fallback={<ScreenSkeleton language={language} variant="overlay" />}>
         {selo}
-        <ChocarBB language={language} spriteUrl={spriteBB} nome={nomeDoBB} falas={falasDoBB} onDone={terminarChocar} />
+        <ChocarBB language={language} spriteUrl={spriteBB} nome={nomeDoBB} falas={falasDoBB} sizeSeed={sizeSeedOf(gameState)} onDone={terminarChocar} />
       </Suspense>
     );
   }
@@ -8052,6 +8115,7 @@ export default function App() {
             <Suspense fallback={<ScreenSkeleton language={language} />}><EvolutionPath
               currentStageId={gameState.evolutionStage}
               evolucaoPaga={evolucaoPaga(veladoOn, gameState)}
+              revelacaoPendente={revelacaoPendente(gameState)}
               currentBranch={getDominantBranch() === 'balanced' ? 'harmony' : getDominantBranch() as 'power' | 'harmony' | 'benevolence'}
               powerPoints={gameState.powerPoints}
               harmonyPoints={gameState.harmonyPoints}
@@ -8059,6 +8123,7 @@ export default function App() {
               evolutionPoints={gameState.evolutionPoints ?? 0}
               todayGauge={gaugeContribution(dailyDone, gameState.evolutionStage)}
               incubating={incubandoAgora}
+              bbPronto={isBBStage(gameState.evolutionStage) && gaugeFull(gameState.evolutionPoints, gameState.evolutionStage, gameState.unlockedEvolutions, gameState.totalXP)}
               gaugeGoal={gaugeGoalFor(gameState.evolutionStage, gameState.unlockedEvolutions)}
               glitchtamaBuffAte={glitchtamaBuffAtivo(gameState.glitchtamaUsadoEm, Date.now()) ? glitchtamaExpiraEm(gameState.glitchtamaUsadoEm) : undefined}
               onDegenerate={handleDegenerate}
@@ -8075,7 +8140,7 @@ export default function App() {
               language={language}
               carePattern={carePatternReading.confident ? carePatternReading.pattern : null}
               spriteLibrary={spriteVisor}
-              spriteLibraryReal={spriteAcervo}
+              spriteLibraryReal={acervoNaTela}
               formasAlt={gameState.formasAlt}
               formaAltEquipada={gameState.formaAltEquipada}
               onEquipFormaAlt={handleEquipFormaAlt}
@@ -8103,8 +8168,8 @@ export default function App() {
                 <RegenAparencia
                   language={language}
                   state={regenAparencia}
-                  currentUrl={spriteAcervo.previousSprites?.[gameState.evolutionStage]?.url}
-                  newUrl={spriteAcervo.sprites[gameState.evolutionStage]?.url}
+                  currentUrl={spriteAcervo.previousSprites?.[chaveAtual]?.url}
+                  newUrl={spriteAcervo.sprites[chaveAtual]?.url}
                 />
               </Suspense>
             </div>
@@ -8290,6 +8355,7 @@ export default function App() {
                 }}
                 especialNome={gameState.especialNome ?? ''}
                 carePattern={carePatternReading.confident ? carePatternReading.pattern : null}
+                defeatedElements={gameState.defeatedElements}
               />
             </Suspense>
           )}
@@ -9027,7 +9093,8 @@ export default function App() {
                 canEvolve={(() => {
                   // Início BB (17/11/2026): travado pelo pagamento, o botão APARECE quando a barra enche — o toque abre o convite.
                   const paga = evolucaoPaga(veladoOn, gameState);
-                  if (!paga && inicialNaoEvolui(gameState.demoCharacterId, gameState.evolutionStage)) return false;
+                  // Inicial não evolui; o PAGO com inicial vê o botão (barra cheia) e o toque abre o ritual de revelação.
+                  if (!paga && inicialNaoEvolui(gameState.demoCharacterId, gameState.evolutionStage) && !revelacaoPendente(gameState)) return false;
                   if (gameState.evolutionLocked || !gaugeFull(gameState.evolutionPoints, gameState.evolutionStage, gameState.unlockedEvolutions, gameState.totalXP)) return false;
                   // #59 — depois de uma queda por HP, o botão só acende na
                   // virada seguinte. Mesma função que o `handleEvolve` commita.
@@ -9056,9 +9123,11 @@ export default function App() {
                 onGoToBuilding={handleMaterialGoTo}
                 demoMode={demo}
                 onFeed={handleFeed}
+                effectState={gameState}
                 onShower={handleShower}
                 hasNewItems={newItemsReady}
                 onBackpackSeen={handleBackpackSeen}
+                closeBackpackSignal={fecharMochilaSignal}
                 onSleep={handleSleep}
                 onOpenArcade={() => setArcadeOpen(true)}
                 isSleeping={isSleeping || dayWakePending}
@@ -9653,6 +9722,7 @@ export default function App() {
               onOpenGuide={() => setGuideModalOpen(true)}
               onReplayWelcomeTour={handleReplayWelcomeTour}
               onOpenGlossary={() => setShowHelpModal(true)}
+              onHelpOpen={() => avisarCoach('help')}
               review={reviewSnapshot ? reviewRow : undefined}
               onOpenStudyCards={() => setStudyCardsOpen(true)}
               notificationsEnabled={notificationsEnabled}
@@ -9719,7 +9789,7 @@ export default function App() {
               (é a porta para mudar de ideia sozinho): o convite não volta, o cartão
               só espera ser aberto. */}
           {pane === 'settings' && shouldShowStepsSettingsEntry(stepsAvailable) && (
-            <div style={{ marginTop: 16 }}>
+            <div ref={mostrarCartaoDePassos} data-steps-settings="" style={{ marginTop: 16 }}>
               <StepsCard
                 steps={stepsToday}
                 available
@@ -9911,6 +9981,16 @@ export default function App() {
               setEditingActivity(null);
             }}
             onSave={handleSaveActivity}
+            onConvertToTask={editingActivity ? (data) => {
+              // "Uma vez" no editar: nasce a tarefa pelo portão de sempre e a atividade sai.
+              const nowIso = new Date().toISOString();
+              const nova: Task = {
+                id: `task-${Date.now()}`, name: data.name, category: data.category as ActivityCategory, emoji: data.emoji,
+                completed: false, steps: data.steps, deadline: data.deadline, alarm: data.alarm, effort: data.effort,
+                startDate: data.startDate, status: 'open', createdAt: nowIso, lastTouchedAt: nowIso,
+              };
+              if (commitTaskCreate(nova, TELEMETRY_CREATE_PATH.home_edit, 'topo')) handleDeleteActivity(editingActivity);
+            } : undefined}
             onDelete={editingActivity ? () => handleDeleteActivity(editingActivity) : undefined}
             initialData={
               editingActivity
@@ -9934,6 +10014,14 @@ export default function App() {
               setEditingTask(null);
             }}
             onSave={handleSaveTask}
+            onConvertToActivity={editingTask ? (data) => {
+              // Desmarcaram "Uma vez": a atividade entra pelo portão (teto incluído) e só então a tarefa sai.
+              const id = editingTask;
+              commitHabitCreate([{ ...data, id: `activity-${Date.now()}`, category: data.category as ActivityCategory }], TELEMETRY_CREATE_PATH.home_edit, {
+                onSettled: (n) => { if (n > 0) handleDeleteTask(id); },
+              });
+              setEditingTask(null);
+            } : undefined}
             onDelete={editingTask ? () => {
               handleDeleteTask(editingTask);
               setTaskEditModalOpen(false);
@@ -9944,7 +10032,6 @@ export default function App() {
                 ? gameState.tasks.find(t => t.id === editingTask)
                 : undefined
             }
-            title={editingTask ? t.main.editTask : t.main.newTask}
             language={language}
           />
         </Suspense>
@@ -10156,6 +10243,12 @@ export default function App() {
         spriteUrl={displaySprite(spriteVisor, gameState.evolutionStage)?.url ?? getSpriteForStage(gameState.evolutionStage, petLine)}
       />
 
+      {avisoCristal !== null && cristal?.since === avisoCristal && cristalFase === 'gerando' && (
+        <Suspense fallback={null}>
+          <EvolvingNoticeModal language={language} onClose={() => setAvisoCristal(null)} />
+        </Suspense>
+      )}
+
       {evolutionCeremony && freeRookie === 'loading' && <p data-free-rookie-loading role="status" style={{ position: 'fixed', bottom: 12, left: 0, right: 0, textAlign: 'center', zIndex: 1000, pointerEvents: 'none', fontSize: 12, opacity: 0.8 }}>{language === 'pt-BR' ? 'Desenhando sua nova forma…' : 'Drawing your new form…'}</p>}
       {evolutionCeremony && (
         <Suspense fallback={<ScreenSkeleton language={language} variant="overlay" />}>
@@ -10293,9 +10386,25 @@ export default function App() {
           <WelcomeTour language={language} onDone={handleWelcomeTourDone} />
         </PresentationSlot>
       )}
-      {interstitial === 'buildingIntro' && introShown.length > 0 && (
-        <PresentationSlot id="buildingIntro" onFail={() => presentation.fail('buildingIntro')} fallback={null}>
-          <BuildingIntro ids={introShown} language={language} onFinish={() => setIntroShown([])} />
+      {interstitial === 'homeCoach' && coach && (
+        <PresentationSlot id="homeCoach" onFail={() => { encerrarCoach(); presentation.fail('homeCoach'); }} fallback={null}>
+          <HomeCoach
+            state={coach}
+            language={language}
+            meetTaskId={gameState.tasks.find(t => isMeetTask(t))?.id}
+            semComida={!Object.values(gameState.foodInventory).some(n => n > 0) || feedTimesFor(gameState.careCaps, Date.now()).length >= FOOD_LIMIT_PER_HOUR}
+            onPular={encerrarCoach}
+            onAvancar={de => {
+              if (de === 'feed') setFecharMochilaSignal(n => n + 1);
+              if (de === 'later') setCreateChoiceOpen(false);
+              setCoach(s => homeCoachNext(s, de));
+            }}
+          />
+        </PresentationSlot>
+      )}
+      {interstitial === 'areaIntro' && areaIntroShown !== null && (
+        <PresentationSlot id="areaIntro" onFail={() => presentation.fail('areaIntro')} fallback={null}>
+          <AreaIntro area={areaIntroShown} language={language} onFinish={() => setAreaIntroShown(null)} />
         </PresentationSlot>
       )}
       {/* LEVEL UP — o mais prioritário depois do tour e da triagem. z 300, só sai ao toque. */}
@@ -10504,16 +10613,6 @@ export default function App() {
       )}
 
       {/* G8 — o convite do sono (sono automático + janela), uma vez só. */}
-      {interstitial === 'restSetup' && (
-        <PresentationSlot id="restSetup" onFail={() => presentation.fail('restSetup')} fallback={<ScreenSkeleton language={language} variant="overlay" />}>
-          <RestSetupModal
-          language={language}
-          now={new Date()}
-          window={(gameState.rest ?? createRestState()).window}
-          onConfirm={handleConfirmRestWindow}
-        />
-        </PresentationSlot>
-      )}
 
       {/* O CONVITE CURTO DOS PASSOS (§283): sim/não + meta. Aceitar grava a meta e SÓ ENTÃO abre o diálogo do sistema. */}
       {interstitial === 'stepsInvite' && (
@@ -10522,7 +10621,7 @@ export default function App() {
             language={language}
             initialGoal={sanitizeStepGoal(gameState.stepGoal)}
             onAccept={handleStepsInviteAccept}
-            onDecline={handleStepsDecline}
+            onDecline={handleStepsInviteDecline}
           />
         </PresentationSlot>
       )}
