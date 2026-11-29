@@ -35,6 +35,7 @@ import { useLayoutEffect, useRef, type CSSProperties, type ReactNode, type RefOb
 import type { Language } from '../../utils/i18n';
 import { Icon } from '../ui/Icon';
 import { ChevronAcao } from '../ui/ChevronAcao';
+import { TipoIcon } from '../TipoIcon';
 import { useLongPress } from '../../hooks/useLongPress';
 import { SM2_SHADOW_CARD, sm2Button, sm2Hint } from '../form/FormKit';
 
@@ -340,9 +341,10 @@ export function RitualRow({
       >
         {/* O CHECKBOX BRONZE à ESQUERDA do nome (beta-2, 2.2). O selo do tipo
             (tarefa/hábito) saiu: a lista já se divide em `Tasks`/`Habits`, e o
-            ícone repetia a informação. */}
+            ícone repetia a informação. No `View all` (`editOnly`) a arte de tipo entra
+            (spec §3.4, 29/11/2026) no lugar do espaçador. */}
         {editOnly ? (
-          <span aria-hidden="true" style={{ flex: '0 0 12px', width: 12, height: 44 }} />
+          <span aria-hidden="true" style={{ flex: 'none', height: 44, display: 'flex', alignItems: 'center' }}><TipoIcon kind={kind} /></span>
         ) : (
           <RitualCheck
             checked={done}
