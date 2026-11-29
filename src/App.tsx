@@ -79,6 +79,7 @@ import { spriteText } from './utils/spriteCopy';
 import { UNLOCK_NEEDED_EVENT } from './utils/unlockEvent';
 import { MAX_GENERATE_CHARACTER_USES, generateCharacterUsesLeft, spendGenerateCharacterUse } from './utils/generateCharacterUses';
 import { useRegenAparencia } from './hooks/useRegenAparencia';
+import { urlDaFormaAnterior } from './utils/referenciaVisual';
 import { useReviewWatcher } from './hooks/useReviewWatcher';
 import { isReviewableSpriteUrl, type ReviewReport, type ReviewSnapshot } from './utils/reviewSoulmon';
 import type { ReviewRowState } from './components/ReviewSoulmonRow';
@@ -1116,6 +1117,8 @@ export default function App() {
   /** Este save tem arte própria? É a pergunta do CRISTAL: não depende do chunk das pistas ter chegado (no boot ele ainda não chegou). */
   const temArtePropria = (!gameState.demoCharacterId || gameState.accountTier === 'paid') && !petIsCorvo && (gameState.soulmonStages?.length ?? 0) > 0;
   const spriteGenOn = temArtePropria && descritoresCarregados(); // só gera com as pistas de elemento já carregadas (chunk lazy)
+  /** De onde a forma equipada veio: a arte da forma anterior é a referência de todo redesenho dela. */
+  const linhagemDoSprite = { branch: gameState.currentBranch, unlocked: gameState.unlockedEvolutions, formasAlt: gameState.formasAlt, formaAltEquipada: gameState.formaAltEquipada };
   const spriteGen = useSpriteGeneration({
     trigger: {
       evolutionStage: gameState.evolutionStage,
@@ -1131,6 +1134,7 @@ export default function App() {
     library: spriteAcervo,
     updateLibrary: updateSpriteLibrary,
     stages: stagesDoSprite,
+    formas: linhagemDoSprite,
     dayKey: dayKeyOf(new Date()),
     // As quatro regras de janela do §3.3: nada parte (e nada troca de rosto)
     // durante a VIRADA DO DIA, a cerimônia, o relatório diário ou uma animação
@@ -1268,6 +1272,7 @@ export default function App() {
     updateLibrary: updateSpriteLibrary,
     stages: stagesDoSprite,
     formId: chaveAtual, // a chave da forma equipada: regenerar a alternativa não sobrescreve a original
+    linhagem: linhagemDoSprite,
     accountTier: gameState.accountTier,
     credits: gameState.credits ?? 0,
     onCredits: credits => setGameState(prev => ({ ...prev, credits })),
@@ -1290,8 +1295,9 @@ export default function App() {
       stage: gameState.evolutionStage,
       element: elementoDaForma(gameState.elementoJornada, gameState.evolutionStage) ?? gameState.soulmonMeta?.dominantElement ?? null,
       prompt: stage?.imagePrompt ?? null,
+      referenceUrl: urlDaFormaAnterior(spriteAcervo, chaveAtual, linhagemDoSprite) ?? null,
     };
-  }, [spriteAcervo, chaveAtual, stagesDoSprite, gameState.soulmonMeta, gameState.evolutionStage, gameState.elementoJornada]);
+  }, [spriteAcervo, chaveAtual, stagesDoSprite, gameState.soulmonMeta, gameState.evolutionStage, gameState.elementoJornada, gameState.currentBranch, gameState.unlockedEvolutions, gameState.formasAlt, gameState.formaAltEquipada]);
   const [reviewDone, setReviewDone] = useState<ReviewReport[] | null>(null);
   const reviewWatcher = useReviewWatcher({
     snapshot: reviewSnapshot,
@@ -8147,8 +8153,8 @@ export default function App() {
                 <RegenAparencia
                   language={language}
                   state={regenAparencia}
-                  currentUrl={spriteAcervo.previousSprites?.[gameState.evolutionStage]?.url}
-                  newUrl={spriteAcervo.sprites[gameState.evolutionStage]?.url}
+                  currentUrl={spriteAcervo.previousSprites?.[chaveAtual]?.url}
+                  newUrl={spriteAcervo.sprites[chaveAtual]?.url}
                 />
               </Suspense>
             </div>

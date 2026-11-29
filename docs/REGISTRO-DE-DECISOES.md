@@ -7009,3 +7009,9 @@ Estado da `origin/main` ao reconciliar: o último § é o **§511** (Cristal Fun
 - Teto diário 8 → 24 e teto novo por jornada de 8, no cliente e no servidor. Itens (28/dia) e chances dos baús não mudaram.
 - Chances (dono, mesmo dia): cada baú da trilha ganha 1 essência certa + 2ª em 60%, para quase toda jornada bater 8; itens e a proporção 60/25/10/5 iguais.
 - Elemento do cenário presente em toda essência, sem peso extra (confirmado). Revelar o Soulmon mantém os Fragmentos (confirmado).
+
+## §P-REF-REDESENHO (provisório, a numerar pela dona dos docs) — Todo redesenho leva a forma anterior como referência (29/11/2026, dono)
+
+- **Defeito:** "Gerar de novo" (Centro de Evolução), "Tentar de novo" e a regeneração do "Pedir revisão do meu Soulmon" podiam ir ao provedor sem a imagem da forma anterior; a revisão só usava `refs` gravadas na geração.
+- **Agora:** o app manda a arte da forma anterior equipada (`utils/referenciaVisual.ts`); o pedido de revisão leva `referenceUrl` (aditivo; só o token é aceito, o host é o nosso) e o servidor a prefere às `refs` do registro, nunca o sprite reclamado. App antigo continua com as `refs` gravadas.
+- **De fora:** "Gerar personagem" (`force`) sorteia outra criatura e segue sem referência; o grátis do cristal (`free-rookie`) também.

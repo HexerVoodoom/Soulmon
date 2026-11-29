@@ -598,7 +598,7 @@ async function guardarFonteBruta(env, saveId, formId, raw) {
 function guardarPromptParaRevisao(out, prompt, promptFallback, referenceImageUrls) {
   const usado = out?.usedFallbackPrompt && typeof promptFallback === 'string' ? promptFallback : prompt;
   if (typeof usado !== 'string' || !usado) return {};
-  const refs = out?.usedFallbackPrompt ? [] : (Array.isArray(referenceImageUrls) ? referenceImageUrls.slice(0, MAX_REFERENCE_URLS) : []);
+  const refs = Array.isArray(referenceImageUrls) ? referenceImageUrls.slice(0, MAX_REFERENCE_URLS) : [];
   return { prompt: usado, ...(refs.length ? { refs } : {}) };
 }
 

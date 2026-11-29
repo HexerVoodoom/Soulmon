@@ -5029,3 +5029,10 @@ Dono da regra "OU ampulheta OU relógio" das criaturas de tempo (§324): `umMoti
 ### `src/utils/homeCoach.ts` (25/11/2026)
 
 **Dono de:** o mini-tutorial da Home com a Ambra: ordem dos passos, máquina pura (avança só com o gesto do passo), quem recebe (`shouldStartHomeCoach`: onboarding concluído hoje, nada concluído, chave `home:ambra` ausente) e a missão do 1º passo sem duplicar (`ensureMeetTask`). **Régua:** `src/utils/homeCoach.test.ts`.
+
+### `src/utils/referenciaVisual.ts` (fix/redraw-vesca, 29/11/2026)
+
+**Dono de:** a referência visual de um REDESENHO da forma atual: a arte da forma anterior (a do mesmo galho; quem trocou de galho usa a do nível anterior que viveu; a alternativa equipada vence a original; rookie usa o BB; sem arte anterior, nada). Nunca a própria arte.
+**Exports:** `urlDaFormaAnterior`, `Linhagem`.
+**Chamado por:** `src/hooks/useSpriteGeneration.ts`, `src/hooks/useRegenAparencia.ts`, `src/App.tsx` (pedido de revisão).
+**Régua:** `src/hooks/useSpriteGeneration.referenciaRedesenho.test.tsx`; no servidor, `functions/api/review-soulmon.test.js`.
