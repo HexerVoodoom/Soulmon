@@ -7010,6 +7010,12 @@ Estado da `origin/main` ao reconciliar: o último § é o **§511** (Cristal Fun
 - Chances (dono, mesmo dia): cada baú da trilha ganha 1 essência certa + 2ª em 60%, para quase toda jornada bater 8; itens e a proporção 60/25/10/5 iguais.
 - Elemento do cenário presente em toda essência, sem peso extra (confirmado). Revelar o Soulmon mantém os Fragmentos (confirmado).
 
+## §P5-ARTE-EVO (provisório, a numerar pela dona dos docs) — Aros de arte no Centro de Evolução e cabeçalhos no Bosque (29/11/2026, dono)
+
+- O nó da árvore e das formas usa o aro do estágio (1 a 5) no lugar do anel em CSS (substitui o de 24/11); a pele sem arte mantém o anel. Estado: brilho (atual), meio apagado (previsto), cinza (trancado).
+- Os três cards do Bosque ganham cabeçalho ilustrado.
+- Falsifica: o dono achar o estado do nó menos legível que no anel, ou o aro apertar o nome no aparelho.
+
 ## §P-CLA-6 (provisório, a numerar pela dona dos docs) — O clã aceita até 6 membros (29/11/2026, dono)
 
 - **Decisão:** `COOP_MAX_MEMBERS` 12 → **6** (fonte única em `functions/api/_coop.js`; espelho `GUILD_MAX_MEMBERS`). Emenda a D-G1.
