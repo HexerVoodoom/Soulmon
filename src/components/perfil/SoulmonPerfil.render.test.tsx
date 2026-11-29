@@ -70,10 +70,13 @@ describe('SoulmonPerfil', () => {
   it('cada campo explica o impacto no jogo (PT e EN)', () => {
     for (const lang of ['pt-BR', 'en-US'] as const) {
       const { container } = render(<SoulmonPerfil language={lang} input={full} />);
-      for (const id of ['personalidade', 'atributo', 'equipamento', 'elemento', 'especial']) {
+      for (const id of ['personalidade', 'atributo', 'equipamento']) {
         const hint = container.querySelector(`[data-perfil-row="${id}"] [data-perfil-hint]`);
         expect(hint?.textContent?.length, `${lang}:${id}`).toBeGreaterThan(10);
       }
+      // item 18 (25/11/2026): ataque básico e especial não têm subtítulo explicativo
+      expect(container.querySelector('[data-perfil-row="elemento"] [data-perfil-hint], [data-perfil-row="especial"] [data-perfil-hint]'), lang).toBeNull();
+      expect(container.textContent).not.toMatch(/golpe básico decide|efeito mostra o que|basic strike element decides|effect shows what/);
       cleanup();
     }
   });

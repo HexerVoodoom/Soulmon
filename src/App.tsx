@@ -8089,6 +8089,7 @@ export default function App() {
               evolutionPoints={gameState.evolutionPoints ?? 0}
               todayGauge={gaugeContribution(dailyDone, gameState.evolutionStage)}
               incubating={incubandoAgora}
+              bbPronto={isBBStage(gameState.evolutionStage) && gaugeFull(gameState.evolutionPoints, gameState.evolutionStage, gameState.unlockedEvolutions, gameState.totalXP)}
               gaugeGoal={gaugeGoalFor(gameState.evolutionStage, gameState.unlockedEvolutions)}
               glitchtamaBuffAte={glitchtamaBuffAtivo(gameState.glitchtamaUsadoEm, Date.now()) ? glitchtamaExpiraEm(gameState.glitchtamaUsadoEm) : undefined}
               onDegenerate={handleDegenerate}
