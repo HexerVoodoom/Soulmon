@@ -47,8 +47,10 @@ export function FormasAlternativasSheet({ isPt, formId, nomeDaForma, nomeDoEstag
   const nomeEl = (el: string) => (el === ALT_ORIGINAL || el === '__atual' ? (isPt ? 'Original' : 'Original') : (isPt ? elementoNomeDe(el).pt : elementoNomeDe(el).en));
   const fraseModo = modo === 'degenerar' ? (isPt ? 'Degenerar para…' : 'Degenerate to…') : (isPt ? 'Formas alternativas' : 'Alternate forms');
   const titulo = nomeDoEstagio || fraseModo;
-  return (<>
-    <RitualDialog label={titulo} title={titulo} onClose={elemento ? () => {} : onClose} zIndex={130} maxWidth={360} closeLabel={isPt ? 'Fechar' : 'Close'} closeOnBackdrop>
+  /* A ficha do elemento, a mesma do Drive (spec 24.6), TOMA o lugar do diálogo: empilhar as duas camadas abria a ficha atrás na pele com moldura. Destrancados aqui = os das formas vividas. */
+  if (elemento) return <ElementModal sobreTelas id={elemento} unlocked={new Set(itens.map(i => i.elemento))} isPt={isPt} onClose={() => setElemento(null)} />;
+  return (
+    <RitualDialog label={titulo} title={titulo} onClose={onClose} zIndex={130} maxWidth={360} closeLabel={isPt ? 'Fechar' : 'Close'} closeOnBackdrop>
       <div data-testid="sm-formas-alt" style={{ display: 'flex', flexDirection: 'column', gap: 12, maxHeight: '70vh', overflowY: 'auto' }}>
         <div>
           {/* O estágio mora na PLACA (title); aqui só o subtítulo, sem repetir o título. */}
@@ -94,7 +96,5 @@ export function FormasAlternativasSheet({ isPt, formId, nomeDaForma, nomeDoEstag
         ))}
       </div>
     </RitualDialog>
-    {/* Por cima do diálogo (z 130): a ficha do elemento, a mesma do Drive (spec 24.6). Destrancados aqui = os das formas vividas. */}
-    {elemento && <div style={{ position: 'relative', zIndex: 140 }}><ElementModal id={elemento} unlocked={new Set(itens.map(i => i.elemento))} isPt={isPt} onClose={() => setElemento(null)} /></div>}
-  </>);
+  );
 }
