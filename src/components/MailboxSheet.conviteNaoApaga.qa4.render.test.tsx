@@ -34,11 +34,11 @@ describe('D · convite não respondido sobrevive ao "Excluir todas lidas"', () =
     const { container } = render(<MailboxSheet {...base} mail={[amizade, cla, lida]} onAnswerInvite={async () => 'declined'} onJoinGuild={async () => 'joined'} />);
     for (const mid of [amizade.mid, cla.mid]) {
       fireEvent.click(container.querySelector(`[data-mail-letter="${mid}"] button`)!);
-      const carta = container.querySelector(`[data-mail-letter="${mid}"]`)!;
+      const carta = container.querySelector('[data-letter-modal]')!;
       expect(carta.querySelector('[data-mail-invite-decline], [data-mail-guild-decline]')).not.toBeNull();
       expect(carta.querySelector('[data-mail-delete]')).toBeNull();
     }
     fireEvent.click(container.querySelector(`[data-mail-letter="${lida.mid}"] button`)!);
-    expect(container.querySelector(`[data-mail-letter="${lida.mid}"] [data-mail-delete]`)).not.toBeNull();
+    expect(container.querySelector('[data-letter-modal] [data-mail-delete]')).not.toBeNull();
   });
 });
