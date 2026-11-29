@@ -35,12 +35,11 @@ describe.each([360, 375, 412])('Nova tarefa, espaçamento a %i px', (largura) =>
     expect(c).toMatch(/gap:\s*var\(--sm2-space-4\)/);
     expect(regra(css, '.sm2-nova-form')).toMatch(/gap:\s*var\(--sm2-space-4\)/);
     expect(regra(css, '.sm2-nova-form')).not.toMatch(/margin-top:\s*[1-9]/);
-    expect(regra(css, '.sm2-nova-cat [data-testid="category-points"]')).toMatch(/margin-top:\s*var\(--sm2-space-3\)/);
 
     // nenhuma regra de largura reabre esses valores
     expect(css).not.toMatch(/@media[^{]*\{\s*\.sm2-nova-/);
     // sem valor solto: todo espaço das 4 regras vem de token
-    for (const sel of ['.sm2-nova-form', '.sm2-nova-cat', '.sm2-nova-cat [data-testid="category-points"]']) {
+    for (const sel of ['.sm2-nova-form', '.sm2-nova-cat']) {
       expect(regra(css, sel)).not.toMatch(/(?:gap|margin|padding)[a-z-]*:\s*\d+px/);
     }
   });

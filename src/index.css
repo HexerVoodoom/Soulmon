@@ -8032,7 +8032,6 @@ html:not([data-ui="minimal"]) .sm2-moldura-card__base { bottom: 0; height: calc(
 .sm2-nova-corpo[data-edit-corpo="excluir"] { --sm2-nova-rodape: calc(var(--sm2-space-4) + 44px + 8px + 44px + var(--sm2-space-4) + env(safe-area-inset-bottom, 0px)); }
 .sm2-nova-form { display: flex; flex-direction: column; gap: var(--sm2-space-4); margin: 0; }
 .sm2-nova-cat { display: flex; flex-direction: column; gap: var(--sm2-space-2); }
-.sm2-nova-cat [data-testid="category-points"] { margin-top: var(--sm2-space-3); }
 
 /* Anel de ramo de evolução (tarefa 23) */
 .sm2-evo-ring { position: relative; display: inline-flex; align-items: center; justify-content: center; inline-size: 36px; block-size: 36px; }

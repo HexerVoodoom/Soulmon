@@ -16,7 +16,6 @@ import {
   CheckRow, Chip, Field, ModalSheet, Segment, sm2Button, sm2Hint, sm2Label,
 } from './form/FormKit';
 import { DaySquares, type WeekDay } from './DaySquares';
-import { ESCOLHEDOR_ICON_ART } from '../assets/soulmon/icones-ui/interacao';
 import {
   useItemForm, useHabitSchedule, anchorSentence, todayIso,
   type Step, type ScheduleKind,
@@ -105,14 +104,36 @@ function HintTip({ language, label, children }: { language: Language; label: str
   );
 }
 
+/** "Quando": título com "Marcar todos" à direita e os 7 quadrados (spec 3.5). O mesmo na criação e na edição. */
+function QuandoDias({ sched, language, disabled = false }: { sched: HabitScheduleState; language: Language; disabled?: boolean }) {
+  const isPt = language === 'pt-BR';
+  const titulo = isPt ? 'Quando' : 'When';
+  return (
+    <>
+      <div data-quando-titulo>
+        <label style={{ ...sm2Label, marginBottom: 0 }}>{titulo}</label>
+        <CheckRow
+          checked={sched.weekDays.length === 7}
+          disabled={disabled}
+          onChange={(v) => sched.setWeekDays(v ? [0, 1, 2, 3, 4, 5, 6] : [])}
+        >
+          {isPt ? 'Marcar todos' : 'Mark all'}
+        </CheckRow>
+      </div>
+      <DaySquares
+        mode="multi"
+        language={language}
+        days={sched.weekDays as WeekDay[]}
+        onToggle={(d) => sched.toggleWeekDay(d)}
+        groupLabel={titulo}
+        disabled={disabled}
+      />
+    </>
+  );
+}
+
 export function HabitScheduleFields({ sched, language }: { sched: HabitScheduleState; language: Language }) {
   const isPt = language === 'pt-BR';
-  /** Qual preset descreve a seleção atual — `null` quando é personalizada. */
-  const presetAtual = presetDeRotina(sched.weekDays);
-  /** A grade só é escondida quando um preset descreve a escolha. Quem está
-   *  editando algo personalizado abre com a grade JÁ aberta, senão o controle
-   *  esconderia a própria configuração da pessoa. */
-  const [gradeAberta, setGradeAberta] = useState(false);
   const t = {
     repeat: isPt ? 'Repetição' : 'Repeat',
     weekdays: isPt ? 'Dias da semana' : 'Weekdays',
@@ -121,12 +142,6 @@ export function HabitScheduleFields({ sched, language }: { sched: HabitScheduleS
     timesHelp: isPt
       ? 'Você escolhe os dias na hora — um dia ruim é uma remarcação, não uma falha.'
       : 'You pick the days as you go — a bad day is a reschedule, not a failure.',
-    diario: isPt ? 'Todo dia' : 'Every day',
-    uteis: isPt ? 'Dias úteis' : 'Weekdays',
-    leve: isPt ? 'Leve' : 'Light',
-    personalizar: isPt ? 'Personalizar' : 'Customize',
-    levePista: isPt ? 'Seg · Qua · Sex' : 'Mon · Wed · Fri',
-    uteisPista: isPt ? 'Seg a Sex' : 'Mon to Fri',
     fromCompletion: isPt ? 'Contar de quando eu concluir' : 'Count from when I complete it',
     fromCompletionOn: isPt ? 'Nunca acumula atrasadas.' : 'It never piles up overdue copies.',
     fromCompletionOff: isPt
@@ -147,69 +162,9 @@ export function HabitScheduleFields({ sched, language }: { sched: HabitScheduleS
         ))}
       </div>
 
-      {/* PRESETS DE ROTINA (P4) — três escolhas de um toque no lugar de uma
-          decisão de sete partes. A pesquisa do dossiê é conclusiva: ninguém
-          planeja a semana num app de hábito, e nenhum benchmark resolve isso
-          com um planejador; todos resolvem com preset na criação.
-          A grade completa NÃO sumiu — ela fica atrás de "Personalizar", e
-          abre sozinha quando os dias escolhidos não são nenhum preset (é o
-          caso de quem está editando algo que já era personalizado). */}
       {sched.kind === 'weekdays' && (
-        <div>
-          <div role="group" aria-label={t.repeat} style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-            {(['diario', 'uteis', 'leve'] as RoutinePreset[]).map(nome => (
-              <Chip
-                key={nome}
-                selected={presetAtual === nome}
-                onToggle={() => { sched.setWeekDays([...ROUTINE_PRESETS[nome]]); setGradeAberta(false); }}
-                title={nome === 'uteis' ? t.uteisPista : nome === 'leve' ? t.levePista : t.diario}
-                ariaLabel={t[nome]}
-                style={{ padding: '0 12px' }}
-              >
-                {/* Chip de escolha com a PISTA em 2ª linha (canvas
-                    `CriarAtividade`: "Weekdays / Mon to Fri") — em tinta,
-                    12/400, nunca alfa. */}
-                <span style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.2, textAlign: 'left' }}>
-                  {t[nome]}
-                  {nome !== 'diario' && (
-                    <span style={{ fontSize: 'var(--sm2-text-xs)', fontWeight: 400, color: presetAtual === nome ? 'var(--sm2-primary-ink)' : 'var(--sm2-muted)' }}>
-                      {nome === 'uteis' ? t.uteisPista : t.levePista}
-                    </span>
-                  )}
-                </span>
-              </Chip>
-            ))}
-            <Chip
-              selected={gradeAberta || presetAtual === null}
-              onToggle={() => setGradeAberta(v => !v)}
-              title={t.personalizar}
-              ariaLabel={t.personalizar}
-              style={{ padding: '0 12px' }}
-            >
-              {t.personalizar}
-            </Chip>
-          </div>
-
-          {(gradeAberta || presetAtual === null) && (
-            <div
-              role="group"
-              aria-label={t.weekdays}
-              style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: 6, marginTop: 10 }}
-            >
-              {WEEKDAY_INDEXES.map(index => (
-                <Chip
-                  key={index}
-                  selected={sched.weekDays.includes(index)}
-                  onToggle={() => sched.toggleWeekDay(index)}
-                  title={weekdayFull(index, language)}
-                  ariaLabel={weekdayFull(index, language)}
-                  style={{ padding: 0, minWidth: 44 }}
-                >
-                  {weekdayShort(index, language)}
-                </Chip>
-              ))}
-            </div>
-          )}
+        <div data-quando>
+          <QuandoDias sched={sched} language={language} />
         </div>
       )}
 
@@ -391,7 +346,6 @@ export function CategoryChips({
           </Chip>
         ))}
       </div>
-      <StrengthensLine category={category} isPt={isPt} />
     </div>
   );
 }
@@ -443,17 +397,6 @@ export function AttributePointsRow({ attributes, isPt }: { attributes: Attribute
         );
       })}
     </div>
-  );
-}
-
-/** A arte própria de cada tipo (a mesma do escolhedor do "+") ao lado do nome: Hábito e Tarefa se distinguem pela forma (spec 3.4). */
-function TipoRotulo({ tipo, texto }: { tipo: 'habit' | 'task'; texto: string }) {
-  const arte = tipo === 'habit' ? ESCOLHEDOR_ICON_ART.habito : ESCOLHEDOR_ICON_ART.tarefa;
-  return (
-    <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
-      {arte && <img data-tipo-icone={tipo} src={arte} alt="" width={24} height={24} draggable={false} />}
-      {texto}
-    </span>
   );
 }
 
@@ -532,11 +475,11 @@ export function CreateModal({ isOpen, initialKind = 'habit', onClose, onSaveTask
   /* Hábito = TODO DIA (sempre no Hoje). Tarefa = pontual OU em dias específicos
      (a cada X dias, dias da semana). A tarefa em dias específicos é gravada como
      atividade com `schedule`; o Hoje a mostra só nos dias dela (14/10/2026). */
-  const [kind, setKind] = useState<'habit' | 'task'>(initialKind === 'task' ? 'task' : 'habit');
+  /* O TIPO vem do "+" (escolhedor) e NÃO muda com o modal aberto (dono, 29/11/2026). */
+  const kind: 'habit' | 'task' = initialKind === 'task' ? 'task' : 'habit';
   /* "Uma vez" (checkbox do Quando): tarefa pontual. Desmarcado = dias da semana (ou o schedule do quick-add). */
   const [oneTime, setOneTime] = useState(false);
   const isSingleExecution = kind === 'task' && oneTime;
-  const setIsSingleExecution = (single: boolean) => { setKind(single ? 'task' : 'habit'); setOneTime(single); };
   // Captura rápida: uma linha vira o formulário inteiro. Não é enfeite — se
   // cadastrar custa três telas, a pessoa para de cadastrar, e um app de tarefas
   // onde ninguém cadastra não é usado errado, é desinstalado.
@@ -637,24 +580,26 @@ export function CreateModal({ isOpen, initialKind = 'habit', onClose, onSaveTask
       now: new Date(),
       language: isPt ? 'pt-BR' : 'en',
     });
-    setName(parsed.name);
+    // Hábito é todo dia: data ou repetição no texto não mudam nada, e o texto fica inteiro no nome.
+    const ignoraQuando = kind === 'habit' && Boolean(parsed.schedule || parsed.date);
+    const nome = ignoraQuando ? raw : parsed.name;
+    setName(nome);
     if (parsed.category) setCategory(parsed.category);
     if (parsed.effort) setEffort(parsed.effort);
-    if (parsed.schedule) {
-      setKind('task');
+    if (kind === 'task' && parsed.schedule) {
       setOneTime(false);
       sched.applySchedule(parsed.schedule);
-    } else if (parsed.date) {
-      setIsSingleExecution(true);
+    } else if (kind === 'task' && parsed.date) {
+      setOneTime(true);
       // Data solta é "quando pretendo fazer", não prazo: é o que traz a tarefa
       // para o Hoje. Quem quiser prazo marca o prazo, que é outra decisão.
       setHasStart(true);
       setStartDate(parsed.date);
     }
     if (parsed.time) handleCustomTimeChange(parsed.time);
-    setQuickTokens(parsed.tokens);
-    setQuickText(parsed.name);
-    appliedQuick.current = parsed.name.trim();
+    setQuickTokens(ignoraQuando ? [] : parsed.tokens);
+    setQuickText(nome);
+    appliedQuick.current = nome.trim();
   };
 
   /** O nome acompanha o que está digitado (salvar sem blur funciona; apagar zera). */
@@ -670,14 +615,7 @@ export function CreateModal({ isOpen, initialKind = 'habit', onClose, onSaveTask
   // Habit e Task: tudo visível (sem 'Mais opções'), um só campo de nome (a captura).
 
   const txt = {
-    kindLabel: isPt ? 'Tipo' : 'Type',
-    habit: isPt ? 'Hábito' : 'Habit',
-    task: isPt ? 'Tarefa' : 'Task',
-    kindHint: isPt
-      ? 'Hábito: acontece todo dia e aparece sempre no Hoje. Tarefa: pontual ou em dias específicos, do seu jeito.'
-      : 'Habit: happens every day and always shows in Today. Task: one-off or on specific days, your way.',
     oneTime: isPt ? 'Uma vez' : 'One-time',
-    allDays: isPt ? 'Marcar todos' : 'Mark all',
     quandoHint: isPt ? 'Marque ao menos um dia ou "Uma vez".' : 'Pick at least one day or "One-time".',
     onDays: isPt ? 'Dias específicos' : 'Specific days',
     frequency: isPt ? 'Quando' : 'When',
@@ -784,44 +722,16 @@ export function CreateModal({ isOpen, initialKind = 'habit', onClose, onSaveTask
           <div className="sm2-nova-form">
             <CategoryChips dropdown apiRef={catApi} category={category} setCategory={setCategory} isPt={isPt} />
 
-            <div>
-              <label style={sm2Label}>{txt.kindLabel}</label>
-              <div role="radiogroup" aria-label={txt.kindLabel} style={{ display: 'flex', gap: 8 }}>
-                <Segment selected={kind === 'habit'} onSelect={() => { setKind('habit'); setOneTime(false); }} label={<TipoRotulo tipo="habit" texto={txt.habit} />} />
-                <Segment selected={kind === 'task'} onSelect={() => { setKind('task'); }} label={<TipoRotulo tipo="task" texto={txt.task} />} />
-              </div>
-              <HintTip language={language} label={isPt ? 'Hábito ou tarefa?' : 'Habit or task?'}>{txt.kindHint}</HintTip>
-            </div>
-
             {/* QUANDO — 7 quadrados Dom→Sáb (desmarcados na criação), "Marcar todos" ao lado
                 do título e "Uma vez" abaixo, que desliga os quadrados. */}
             {kind === 'task' && (
             <div data-quando>
-              <div data-quando-titulo>
-                <label style={{ ...sm2Label, marginBottom: 0 }}>{txt.frequency}</label>
-                {sched.kind === 'weekdays' && (
-                  <CheckRow
-                    checked={sched.weekDays.length === 7}
-                    disabled={isSingleExecution}
-                    onChange={(v) => sched.setWeekDays(v ? [0, 1, 2, 3, 4, 5, 6] : [])}
-                  >
-                    {txt.allDays}
-                  </CheckRow>
-                )}
-              </div>
               {sched.kind === 'weekdays' || isSingleExecution ? (
-                <DaySquares
-                  mode="multi"
-                  language={language}
-                  days={sched.weekDays as WeekDay[]}
-                  onToggle={(d) => sched.toggleWeekDay(d)}
-                  groupLabel={txt.frequency}
-                  disabled={isSingleExecution}
-                />
+                <QuandoDias sched={sched} language={language} disabled={isSingleExecution} />
               ) : (
                 <HabitScheduleFields sched={sched} language={language} />
               )}
-              <CheckRow checked={isSingleExecution} onChange={(v) => (v ? setIsSingleExecution(true) : setOneTime(false))}>
+              <CheckRow checked={isSingleExecution} onChange={setOneTime}>
                 {txt.oneTime}
               </CheckRow>
               {quandoInvalido && <p data-quando-hint style={sm2Hint}>{txt.quandoHint}</p>}

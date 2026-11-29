@@ -3,7 +3,7 @@ import { CATEGORY_ICONS } from '../types/category-icons';
 import { useItemForm, todayIso } from '../hooks/useItemForm';
 import type { Language } from '../utils/i18n';
 import type { Effort } from '../types/taskModel';
-import { CategoryChips, EffortFields, StepsFields } from './CreateModal';
+import { CategoryChips, EffortFields, StepsFields, StrengthensLine } from './CreateModal';
 import { InfoTip } from './ui/InfoTip';
 import { CheckRow, Field, ModalSheet, Segment, sm2Button, sm2Hint, sm2Label } from './form/FormKit';
 
@@ -199,6 +199,8 @@ export function TaskEditModal({
             </>
           )}
         </div>
+
+        <StrengthensLine category={category} isPt={isPt} />
       </div>
     </ModalSheet>
   );

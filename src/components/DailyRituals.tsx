@@ -26,9 +26,8 @@
  *  · A linha de HOJE mostra o nome e o checkbox (+ os filhos, se houver) e, só se
  *    houver, UMA linha secundária pequena com o PRAZO e o convite da assombrada
  *    (`TaskMeta lean`, decisão §46). Sem subtítulo, selo, barra, XP, adiamentos nem categoria.
- *  · "Todos" + Dom…Sáb no topo da Home (spec 4, 29/11/2026): "Todos" mostra tudo que está ativo, o de fora de hoje apagado.
- *  · `View all` (gatilho discreto + swipe) lista TODAS as tarefas e hábitos, com busca e
- *    filtro de dia, em ordem alfabética: NÃO marca nada, é o ÚNICO lugar que edita.
+ *  · `View all` (gatilho discreto + swipe) lista TODAS as tarefas e hábitos, com busca,
+ *    filtro e ordem (revisão 2, A3/A4): NÃO marca nada, é o ÚNICO lugar que edita.
  *    Na Home, tocar em qualquer lugar da linha marca como feita (A1).
  */
 import { useOrdemCongelada } from '../hooks/useOrdemCongelada';
@@ -38,7 +37,6 @@ import type { Language } from '../utils/i18n';
 import type { Activity, CompletedTask, Task } from '../contexts/GameStateContext';
 import { normalizeSchedule, weekDaysForSchedule } from '../types/taskModel';
 import { DaySquares, type WeekDay } from './DaySquares';
-import { ESCOLHEDOR_ICON_ART } from '../assets/soulmon/icones-ui/interacao';
 import { isActive, isHaunted } from '../utils/taskTriage';
 import type { HabitRhythm } from '../utils/habitRhythm';
 import type { PlayerDayAnchor } from '../utils/playerDay';
@@ -46,7 +44,7 @@ import { Icon } from './ui/Icon';
 import { BackArrow } from './ui/BackArrow';
 import { useBackLayer } from '../utils/backStack';
 import { activityBucket, taskIsForToday, isRitualOpen, ritualOpenKey } from '../utils/atividadesLista';
-import { sm2Button, sm2Hint } from './form/FormKit';
+import { sm2Button } from './form/FormKit';
 import { RitualPanel, RitualRow } from './pixel/RitualPanel';
 import { StepRow } from './StepRow';
 import { TaskMeta } from './TaskMeta';
@@ -177,12 +175,14 @@ export function DailyRituals({
     return () => window.clearTimeout(id);
   }, [allOpen, telaMontada]);
   useBackLayer(allOpen, fecharTudo);
-  /* A4: busca do `View all`. */
+  /* A4: busca + filtro + ordem do `View all`. */
   const [busca, setBusca] = useState('');
-  /* Filtro por DIA da semana (null = Todos, o padrão). Só filtra a vista; nunca toca no schedule salvo. */
+  const [filtro, setFiltro] = useState<AllFilter>('all');
+  /* P2: filtro por DIA da semana (null = Todos, o padrão). Só filtra a vista; nunca toca no schedule salvo. */
   const [dia, setDia] = useState<WeekDay | null>(null);
-  /* O mesmo filtro na própria Home (spec 4, decisão do dono 29/11/2026: "Todos" mostra tudo que está ativo; o que não é de hoje vem apagado). */
-  const [diaHome, setDiaHome] = useState<WeekDay | null>(null);
+  const [ordem, setOrdem] = useState<AllSort>('az');
+  /* D-10: a seta inverte a ordem atual (A–Z ↔ Z–A, mais recente ↔ mais antiga, mais feito ↔ menos feito). */
+  const [invertida, setInvertida] = useState(false);
   const swipeRef = useRef<{ x: number; y: number; t: number } | null>(null);
   const swipeStart = (e: ReactPointerEvent) => { swipeRef.current = { x: e.clientX, y: e.clientY, t: Date.now() }; };
   const swipeEnd = (e: ReactPointerEvent, aoAcionar: (dx: number) => void) => {
@@ -233,37 +233,23 @@ export function DailyRituals({
     + devidos.filter(a => a.isComplete).length
     + feitasHoje.length;
 
-  /* A LISTA da Home (a contagem acima segue sendo só a de hoje). "Todos": tudo que está ativo, o de fora de hoje apagado e sem marcar.
-     Um dia: só o programado para ele. O "plano do dia" só esconde o que é de hoje, na vista de Todos ou na do próprio dia. */
-  const hojeSemana = now.getDay() as WeekDay;
-  const vistaDeHoje = diaHome === hojeSemana;
-  const noDia = (dias: readonly number[] | null) => diaHome === null || !dias || dias.includes(diaHome);
-  const planoEsconde = (id: string) => (diaHome === null || vistaDeHoje) && oculto(id);
-  const tarefasLista = ativas
-    .map(t => ({ task: t, deHoje: taskIsForToday(t, now) }))
-    .filter(({ task, deHoje }) => noDia(diasDaTarefa(task, now)) && (deHoje ? task.completed || !planoEsconde(task.id) : !vistaDeHoje))
-;
-  const atividadesLista = atividades
-    .filter(a => noDia(diasDaAtividade(a)) && (a.disponivelHoje ? a.isComplete || !planoEsconde(a.id) : !vistaDeHoje))
-    .sort((a, b) => Number(!a.disponivelHoje) - Number(!b.disponivelHoje));
-  const habitosLista = atividadesLista.filter(a => activityBucket(a) === 'habit');
-  const agendadasLista = atividadesLista.filter(a => activityBucket(a) === 'scheduled');
-  const feitasLista = noDia([hojeSemana]) ? feitasHoje : [];
-  const temTarefas = tarefasLista.length + feitasLista.length + agendadasLista.length > 0;
+  /* Hoje: diárias = Habits; as agendadas que caem hoje entram em Tasks. */
+  const habitosHoje = devidos.filter(a => activityBucket(a) === 'habit');
+  const agendadasHoje = devidos.filter(a => activityBucket(a) === 'scheduled');
 
-  /* View all (A3/A4): TODA tarefa e hábito, para editar. Busca por nome e filtro de dia. */
+  /* View all (A3/A4): TODA tarefa e hábito, para editar. Busca por nome, filtro por tipo, ordem. */
   const quandoDe = (t: Task): string => {
     const d = parseDayValue(t.startDate ?? '') ?? new Date(NaN);
     return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString(isPt ? 'pt-BR' : 'en-US', { weekday: 'short', day: 'numeric', month: 'short' });
   };
   const todasLinhas: AllLine[] = [
-    ...ativas.map((t): AllLine => ({ key: `t:${t.id}`, kind: 'task', name: t.name, preview: quandoDe(t), days: diasDaTarefa(t, now), onEdit: () => onEditTask(t.id) })),
+    ...ativas.map((t): AllLine => ({ key: `t:${t.id}`, kind: 'task', name: t.name, preview: quandoDe(t), days: diasDaTarefa(t), created: createdStamp(t.id, t.createdAt), done: 0, onEdit: () => onEditTask(t.id) })),
     ...atividades.map((a): AllLine => ({
       key: `h:${a.id}`, kind: activityBucket(a) === 'habit' ? 'habit' : 'task', name: a.name,
-      preview: frequencyLabel(a, isPt, diasCurtos), days: diasDaAtividade(a), onEdit: () => onEditActivity(a.id),
+      preview: frequencyLabel(a, isPt, diasCurtos), days: weekDaysForSchedule(normalizeSchedule(a as Parameters<typeof normalizeSchedule>[0])), created: createdStamp(a.id), done: habitRhythms?.[a.id]?.totalDone ?? 0, onEdit: () => onEditActivity(a.id),
     })),
   ];
-  const linhasTodas = filterAndSortLines(todasLinhas, busca, language, dia);
+  const linhasTodas = filterAndSortLines(todasLinhas, busca, filtro, ordem, language, invertida, dia);
   /* D-07: Tasks em cima, Habits embaixo (cada grupo com o seu cabeçalho; a ordem escolhida vale dentro do grupo). */
   const gruposTodas = groupLines(linhasTodas);
 
@@ -273,8 +259,8 @@ export function DailyRituals({
   const tTasks = isPt ? 'Tarefas' : 'Tasks';
   const tHabits = isPt ? 'Hábitos' : 'Habits';
 
-  const secao = (titulo: string, key: 'tasks' | 'habits') => (
-    <li key={`sec-${key}`} className="sm3-secao" data-ritual-section={key}><h3><TipoIcone tipo={key} />{titulo}</h3></li>
+  const secao = (titulo: string, key: string) => (
+    <li key={`sec-${key}`} className="sm3-secao" data-ritual-section={key}><h3>{titulo}</h3></li>
   );
 
   const verTudo = (
@@ -287,12 +273,12 @@ export function DailyRituals({
   );
 
   /** Linha de TAREFA (pontual). Só nome + checkbox; com subitens, os filhos. O pai nunca conclui direto. */
-  function renderTask(task: Task, deHoje: boolean): ReactNode {
+  function renderTask(task: Task): ReactNode {
     const etapas = task.steps ?? [];
     const feitasEtapas = etapas.filter(st => st.completed).length;
     const todasFeitas = task.completed || (etapas.length > 0 && feitasEtapas === etapas.length);
     const comFilhos = etapas.length > 0 && !!onToggleTaskStep;
-    const aberta = isRitualOpen(expanded, task.id, todasFeitas || !deHoje);
+    const aberta = isRitualOpen(expanded, task.id, todasFeitas);
     return (
       <RitualRow
         key={task.id}
@@ -302,7 +288,6 @@ export function DailyRituals({
         value={task.completed ? (etapas.length || 1) : feitasEtapas}
         max={Math.max(1, etapas.length || 1)}
         done={task.completed}
-        dimmed={!deHoje}
         haunted={isHaunted(task, now)}
         onToggle={() => { if (!task.completed) onToggleTask(task.id); }}
         /* Segurar: pendente → edição; marcada → "Desmarcar / Editar". */
@@ -310,12 +295,12 @@ export function DailyRituals({
         language={language}
         expandable={comFilhos}
         expanded={aberta}
-        onExpand={() => onExpand(ritualOpenKey(task.id, todasFeitas || !deHoje), !aberta)}
-        toggleLabelPt={!deHoje ? `Não é de hoje: ${task.name}` : comFilhos
+        onExpand={() => onExpand(ritualOpenKey(task.id, todasFeitas), !aberta)}
+        toggleLabelPt={comFilhos
           ? `${task.completed ? 'Tarefa concluída' : 'Conclua as etapas'}: ${task.name}`
           : `${task.completed ? 'Tarefa concluída' : 'Marcar tarefa como concluída'}: ${task.name}`}
         below={<TaskMeta task={task} now={now} language={language} lean />}
-        toggleLabelEn={!deHoje ? `Not for today: ${task.name}` : comFilhos
+        toggleLabelEn={comFilhos
           ? `${task.completed ? 'Task completed' : 'Complete the steps'}: ${task.name}`
           : `${task.completed ? 'Task completed' : 'Mark task as completed'}: ${task.name}`}
       >
@@ -325,8 +310,7 @@ export function DailyRituals({
             id={step.id}
             label={step.label}
             completed={step.completed}
-            onToggle={deHoje ? (stepId) => onToggleTaskStep?.(task.id, stepId) : () => {}}
-            disabled={!deHoje}
+            onToggle={(stepId) => onToggleTaskStep?.(task.id, stepId)}
             language={language}
           />
         ))}
@@ -388,16 +372,14 @@ export function DailyRituals({
         titleIconName="task_alt"
         language={language}
         ctaLabel={ctaLabel}
-        onCta={() => { setDiaHome(null); onCreate(); }}
+        onCta={onCreate}
         /* Vazio de VERDADE: nada cadastrado — um hábito fora do dia ainda é lista. */
         emptyMessage={ativas.length + atividades.length + feitasHoje.length === 0 ? emptyMessage : undefined}
         variant={variant}
         dayComplete={dayComplete}
         goal={goal}
         footer={variant === 'home' ? verTudo : undefined}
-        lead={<>
-          {variant === 'home' && <DayFilter language={language} dia={diaHome} onDia={setDiaHome} />}
-          {dayPlan?.invite && dayPlan.onInvite && (
+        lead={dayPlan?.invite && dayPlan.onInvite ? (
           <button
             type="button"
             data-day-plan-invite
@@ -406,24 +388,18 @@ export function DailyRituals({
           >
             {isPt ? 'Montar o meu dia' : 'Plan my day'}
           </button>
-          )}
-        </>}
+        ) : undefined}
       >
-        {temTarefas && secao(tTasks, 'tasks')}
-        {tarefasLista.filter(t => t.deHoje).map(({ task }) => renderTask(task, true))}
-        {agendadasLista.filter(a => a.disponivelHoje && !a.isComplete).map(activity => renderHabit(activity))}
-        {agendadasLista.filter(a => a.isComplete).map(activity => renderHabit(activity))}
-        {feitasLista.map(c => renderDoneTask(c))}
-        {tarefasLista.filter(t => !t.deHoje).map(({ task }) => renderTask(task, false))}
-        {agendadasLista.filter(a => !a.disponivelHoje).map(activity => renderHabit(activity))}
+        {(tarefas.length > 0 || feitasHoje.length > 0 || agendadasHoje.length > 0) && secao(tTasks, 'tasks')}
+        {tarefas.map(task => renderTask(task))}
+        {agendadasHoje.filter(a => !a.isComplete).map(activity => renderHabit(activity))}
+        {agendadasHoje.filter(a => a.isComplete).map(activity => renderHabit(activity))}
+        {feitasHoje.map(c => renderDoneTask(c))}
 
-        {habitosLista.length > 0 && secao(tHabits, 'habits')}
-        {habitosLista.filter(a => !a.isComplete).map(activity => renderHabit(activity))}
+        {habitosHoje.length > 0 && secao(tHabits, 'habits')}
+        {habitosHoje.filter(a => !a.isComplete).map(activity => renderHabit(activity))}
         {/* Concluídas de hoje, no fim do grupo. */}
-        {habitosLista.filter(a => a.isComplete).map(activity => renderHabit(activity))}
-        {diaHome !== null && !temTarefas && habitosLista.length === 0 && (
-          <li className="sm3-secao" data-ritual-dia-vazio><p style={sm2Hint}>{isPt ? 'Nada neste dia.' : 'Nothing on this day.'}</p></li>
-        )}
+        {habitosHoje.filter(a => a.isComplete).map(activity => renderHabit(activity))}
       </RitualPanel>
       </div>
 
@@ -438,13 +414,16 @@ export function DailyRituals({
           <AllFilters
             language={language}
             busca={busca} onBusca={setBusca}
+            filtro={filtro} onFiltro={setFiltro}
+            ordem={ordem} onOrdem={setOrdem}
+            invertida={invertida} onInvertida={setInvertida}
             dia={dia} onDia={setDia}
           />
           {linhasTodas.length > 0 ? (
             <>
               {([['tasks', tTasks, gruposTodas.tasks], ['habits', tHabits, gruposTodas.habits]] as const).map(([k, titulo, linhas]) => linhas.length > 0 && (
                 <section key={k} aria-label={titulo} data-all-section={k}>
-                  <h3 className="sm3-secao-h"><TipoIcone tipo={k} />{titulo}</h3>
+                  <h3 className="sm3-secao-h">{titulo}</h3>
                   <ul className="sm2-ritual-list">
                     {linhas.map(l => renderEditOnly(l.key, l.name, l.preview, l.onEdit))}
                   </ul>
@@ -453,12 +432,16 @@ export function DailyRituals({
             </>
           ) : (
             <p data-all-empty style={{ color: 'var(--sm2-muted)', fontSize: 'var(--sm2-text-sm)' }}>
-              {/* QA L05-09: cada vazio diz a SUA causa (busca ou dia), em vez de um "Nothing found." só. */}
+              {/* QA L05-09: cada vazio diz a SUA causa (busca, filtro de tarefas, filtro de hábitos), em vez de um "Nothing found." só. */}
               {busca.trim()
                 ? (isPt ? `Nada encontrado para “${busca.trim()}”.` : `Nothing found for “${busca.trim()}”.`)
                 : dia !== null
                   ? (isPt ? 'Nada neste dia.' : 'Nothing on this day.')
-                  : (isPt ? 'Nenhuma tarefa ainda. Crie uma com o botão +.' : 'No tasks yet. Create one with the + button.')}
+                : filtro === 'tasks'
+                  ? (isPt ? 'Nenhuma tarefa por aqui.' : 'No tasks here.')
+                  : filtro === 'habits'
+                    ? (isPt ? 'Nenhum hábito por aqui.' : 'No habits here.')
+                    : (isPt ? 'Nenhuma tarefa ainda. Crie uma com o botão +.' : 'No tasks yet. Create one with the + button.')}
             </p>
           )}
         </AllActivitiesScreen>,
@@ -512,8 +495,7 @@ export function DailyRituals({
   function renderHabit(activity: Activity & { disponivelHoje: boolean; isComplete: boolean }): ReactNode {
     const etapas = activity.steps ?? [];
     const feitasEtapas = etapas.filter(s => s.completed).length;
-    const recolhida = activity.isComplete || !activity.disponivelHoje;
-    const aberta = isRitualOpen(expanded, activity.id, recolhida);
+    const aberta = isRitualOpen(expanded, activity.id, activity.isComplete);
     const recurso = recursoDaAtividade(activity);
     const predio = predioDoRecurso(recurso);
     const irLa = irLaLabel(recurso, language);
@@ -541,14 +523,14 @@ export function DailyRituals({
         dimmed={!activity.disponivelHoje}
         expandable={etapas.length > 0}
         expanded={aberta}
-        onExpand={() => onExpand(ritualOpenKey(activity.id, recolhida), !aberta)}
+        onExpand={() => onExpand(ritualOpenKey(activity.id, activity.isComplete), !aberta)}
         onToggle={etapas.length > 0 ? undefined : () => onToggleActivity(activity.id)}
         language={language}
         /* O check é de HOJE, e o rótulo diz isso. */
-        toggleLabelPt={!activity.disponivelHoje ? `Não é de hoje: ${activity.name}` : etapas.length > 0
+        toggleLabelPt={etapas.length > 0
           ? `${activity.isComplete ? 'Hoje concluído' : 'Conclua as etapas de hoje'}: ${activity.name}`
           : `${activity.isComplete ? 'Hoje concluído' : 'Marcar como feito hoje'}: ${activity.name}`}
-        toggleLabelEn={!activity.disponivelHoje ? `Not for today: ${activity.name}` : etapas.length > 0
+        toggleLabelEn={etapas.length > 0
           ? `${activity.isComplete ? 'Done today' : "Complete today's steps"}: ${activity.name}`
           : `${activity.isComplete ? 'Done today' : 'Mark as done today'}: ${activity.name}`}
       >
@@ -568,30 +550,47 @@ export function DailyRituals({
   }
 }
 
+export type AllFilter = 'all' | 'tasks' | 'habits';
+/** D-09: a ordem do botão cíclico — alfabética → criação (mais recente primeiro) → mais feito. */
+export type AllSort = 'az' | 'created' | 'done';
+export const ALL_SORT_CYCLE: readonly AllSort[] = ['az', 'created', 'done'];
+export const nextAllSort = (s: AllSort): AllSort => ALL_SORT_CYCLE[(ALL_SORT_CYCLE.indexOf(s) + 1) % ALL_SORT_CYCLE.length];
 /** `days` = os dias da semana (Dom=0…Sáb=6) em que o item ocorre; ausente/`null` = qualquer dia. Só leitura: vem do schedule, nunca volta para ele. */
-export interface AllLine { key: string; kind: 'task' | 'habit'; name: string; preview: string; days?: readonly number[] | null; onEdit: () => void }
+export interface AllLine { key: string; kind: 'task' | 'habit'; name: string; preview: string; days?: readonly number[] | null; created?: number; done?: number; onEdit: () => void }
 
-/** Tarefa "uma vez": cai no dia da data dela; sem data (ou vencida) é de HOJE; com data a mais de 6 dias não entra em dia nenhum. */
-export function diasDaTarefa(t: { startDate?: string }, now: Date): number[] {
-  const hoje = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+/** Tarefa "uma vez": com data (`startDate`) ocorre só no dia da semana dela; sem data está aberta e vale em qualquer dia. */
+export function diasDaTarefa(t: { startDate?: string }): number[] | null {
   const d = t.startDate ? parseDayValue(t.startDate) : null;
-  if (!d || Number.isNaN(d.getTime()) || d.getTime() <= hoje.getTime()) return [hoje.getDay()];
-  return Math.round((d.getTime() - hoje.getTime()) / 86_400_000) < 7 ? [d.getDay()] : [];
+  return d && !Number.isNaN(d.getTime()) ? [d.getDay()] : null;
 }
 
-/** Os dias da semana em que a atividade ocorre; `null` = qualquer dia (a cada N dias, N vezes por semana). */
-function diasDaAtividade(a: Activity): readonly number[] | null {
-  return weekDaysForSchedule(normalizeSchedule(a as Parameters<typeof normalizeSchedule>[0]));
+/** Quando o item nasceu (ms): `createdAt` da tarefa; senão o carimbo que vai no id (`task-1760000000000`, `activity-…`). 0 = desconhecido. */
+export function createdStamp(id: string, createdAt?: string): number {
+  const t = createdAt ? Date.parse(createdAt) : NaN;
+  if (Number.isFinite(t)) return t;
+  const m = /\d{12,}/.exec(id);
+  return m ? Number(m[0]) : 0;
 }
 
-/** Busca (sem acento/caixa) + filtro de dia, em ordem alfabética. Pura. */
-export function filterAndSortLines(lines: AllLine[], busca: string, language: Language, dia: WeekDay | null = null): AllLine[] {
-  const norm = (x: string) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+/**
+ * A4: busca (sem acento/caixa) + filtro por tipo + ordem. Pura.
+ * Padrão de cada ordem: A–Z; criação com o MAIS RECENTE primeiro; mais feito primeiro. `invertida` vira a lista do avesso (D-10).
+ * Empate cai no nome, então a ordem não pula entre renders.
+ */
+export function filterAndSortLines(lines: AllLine[], busca: string, filtro: AllFilter, ordem: AllSort, language: Language, invertida = false, dia: WeekDay | null = null): AllLine[] {
+  const norm = (x: string) => x.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
   const q = norm(busca.trim());
   const loc = language === 'pt-BR' ? 'pt-BR' : 'en';
-  return lines
-    .filter(l => (dia === null || !l.days || l.days.includes(dia)) && (!q || norm(l.name).includes(q)))
-    .sort((a, b) => a.name.localeCompare(b.name, loc));
+  const out = lines.filter(l =>
+    (filtro === 'all' || (filtro === 'tasks' ? l.kind === 'task' : l.kind === 'habit'))
+    && (dia === null || !l.days || l.days.includes(dia))
+    && (!q || norm(l.name).includes(q)));
+  const porNome = (a: AllLine, b: AllLine) => a.name.localeCompare(b.name, loc);
+  const cmp = ordem === 'az' ? porNome
+    : ordem === 'created' ? (a: AllLine, b: AllLine) => (b.created ?? 0) - (a.created ?? 0) || porNome(a, b)
+    : (a: AllLine, b: AllLine) => (b.done ?? 0) - (a.done ?? 0) || porNome(a, b);
+  out.sort(cmp);
+  return invertida ? out.reverse() : out;
 }
 
 /** D-07: Tasks primeiro, Habits depois (a ordem de cada lista é a que veio). */
@@ -599,35 +598,21 @@ export function groupLines(lines: AllLine[]): { tasks: AllLine[]; habits: AllLin
   return { tasks: lines.filter(l => l.kind === 'task'), habits: lines.filter(l => l.kind === 'habit') };
 }
 
-/** A arte própria do tipo no cabeçalho de Tarefas e de Hábitos (spec 3.4). */
-function TipoIcone({ tipo }: { tipo: 'tasks' | 'habits' }) {
-  const arte = tipo === 'tasks' ? ESCOLHEDOR_ICON_ART.tarefa : ESCOLHEDOR_ICON_ART.habito;
-  return arte ? <img data-tipo-icone={tipo} src={arte} alt="" width={20} height={20} draggable={false} style={{ display: 'inline-block', verticalAlign: 'middle', marginRight: 6 }} /> : null;
-}
-
-/** "Todos" + os 7 dias: o mesmo filtro na Home e no `View all`. */
-function DayFilter({ language, dia, onDia }: { language: Language; dia: WeekDay | null; onDia: (v: WeekDay | null) => void }) {
-  const isPt = language === 'pt-BR';
-  return (
-    <div data-all-day-filter style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 8 }}>
-      <button type="button" data-all-day="all" aria-pressed={dia === null} onClick={() => onDia(null)} style={{ ...sm2Button(dia === null ? 'primary' : 'outline', false, 'sm'), padding: '0 12px', alignSelf: 'flex-start' }}>{isPt ? 'Todos' : 'All'}</button>
-      <DaySquares
-        mode="single-filter"
-        language={language}
-        days={dia === null ? [] : [dia]}
-        onToggle={d => onDia(dia === d ? null : d)}
-        groupLabel={isPt ? 'Filtrar por dia da semana' : 'Filter by day of the week'}
-      />
-    </div>
-  );
-}
-
-/** Busca + filtro de dia do `View all`. */
-function AllFilters({ language, busca, onBusca, dia, onDia }: {
+/** Busca + filtro + ordem do `View all` (A4). */
+function AllFilters({ language, busca, onBusca, filtro, onFiltro, ordem, onOrdem, invertida, onInvertida, dia, onDia }: {
   language: Language; busca: string; onBusca: (v: string) => void;
+  filtro: AllFilter; onFiltro: (v: AllFilter) => void; ordem: AllSort; onOrdem: (v: AllSort) => void;
+  invertida: boolean; onInvertida: (v: boolean) => void;
   dia: WeekDay | null; onDia: (v: WeekDay | null) => void;
 }) {
   const isPt = language === 'pt-BR';
+  const chip = (ativo: boolean): CSSProperties => ({ ...sm2Button(ativo ? 'primary' : 'outline', false, 'sm'), padding: '0 12px' });
+  const filtros: [AllFilter, string][] = [['all', isPt ? 'Todas' : 'All'], ['tasks', isPt ? 'Tarefas' : 'Tasks'], ['habits', isPt ? 'Hábitos' : 'Habits']];
+  const ordemRotulo: Record<AllSort, string> = {
+    az: 'A–Z',
+    created: isPt ? 'Recentes' : 'Newest',
+    done: isPt ? 'Mais feitos' : 'Most done',
+  };
   return (
     <div data-all-filters style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 12 }}>
       <input
@@ -639,7 +624,39 @@ function AllFilters({ language, busca, onBusca, dia, onDia }: {
         aria-label={isPt ? 'Buscar por nome' : 'Search by name'}
         style={{ minHeight: 44, boxSizing: 'border-box', padding: '0 12px', borderRadius: 10, border: '1px solid var(--sm2-line)', background: 'var(--sm2-surface)', color: 'var(--sm2-ink)', fontFamily: 'var(--sm2-font-text)', fontSize: 'var(--sm2-text-md)' }}
       />
-      <DayFilter language={language} dia={dia} onDia={onDia} />
+      <div data-all-day-filter style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+        <button type="button" data-all-day="all" aria-pressed={dia === null} onClick={() => onDia(null)} style={{ ...chip(dia === null), alignSelf: 'flex-start' }}>{isPt ? 'Todos' : 'All days'}</button>
+        <DaySquares
+          mode="single-filter"
+          language={language}
+          days={dia === null ? [] : [dia]}
+          onToggle={d => onDia(dia === d ? null : d)}
+          groupLabel={isPt ? 'Filtrar por dia da semana' : 'Filter by day of the week'}
+        />
+      </div>
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+        {filtros.map(([k, rot]) => (
+          <button key={k} type="button" data-all-filter={k} aria-pressed={filtro === k} onClick={() => onFiltro(k)} style={chip(filtro === k)}>{rot}</button>
+        ))}
+        <span style={{ marginLeft: 'auto', display: 'inline-flex', gap: 4 }}>
+          <button type="button" data-all-sort={ordem} aria-label={isPt ? `Ordem: ${ordemRotulo[ordem]}` : `Sort: ${ordemRotulo[ordem]}`} onClick={() => onOrdem(nextAllSort(ordem))} style={chip(false)}>
+            {ordemRotulo[ordem]}
+          </button>
+          <button
+            type="button"
+            data-all-dir={invertida ? 'reversed' : 'default'}
+            aria-pressed={invertida}
+            aria-label={isPt ? 'Inverter a ordem' : 'Reverse the order'}
+            onClick={() => onInvertida(!invertida)}
+            style={{ ...chip(invertida), padding: 0, width: 44, justifyContent: 'center' }}
+          >
+            {/* Seta própria (SVG): ↓ ordem normal, ↑ invertida. Não depende do subset da fonte de ícones. */}
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ transform: invertida ? 'rotate(180deg)' : undefined }}>
+              <path d="M12 5v14M6 13l6 6 6-6" />
+            </svg>
+          </button>
+        </span>
+      </div>
     </div>
   );
 }

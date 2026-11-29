@@ -3,7 +3,7 @@ import { ACTIVITY_CATEGORIES } from '../types/categories';
 import { ActivityCategory } from '../types/attributes';
 import { CATEGORY_ICONS } from '../types/category-icons';
 import { chaveDoItem, useHabitSchedule } from '../hooks/useItemForm';
-import { CategoryChips, HabitAnchorFields, HabitScheduleFields, StepsFields } from './CreateModal';
+import { CategoryChips, HabitAnchorFields, HabitScheduleFields, StepsFields, StrengthensLine } from './CreateModal';
 import { Field, ModalSheet, SM2_SHADOW_CARD, sm2Button, sm2Label } from './form/FormKit';
 import { HabitConstancy } from './HabitConstancy';
 import { normalizeSchedule, weekDaysForSchedule, type HabitAnchor, type Schedule } from '../types/taskModel';
@@ -175,8 +175,6 @@ export function EditModal({
             onChange={(e) => setName(e.target.value)} />
         </div>
 
-        {/* O card "Atributos por atividade completa" com os três +N saiu: a linha
-            de "Fortalece" dentro dos chips diz o mesmo em uma linha, sem caixa. */}
         <CategoryChips category={category} setCategory={setCategory} isPt={isPt} />
 
         {canEditWeekdays && <HabitScheduleFields sched={sched} language={language} />}
@@ -193,6 +191,8 @@ export function EditModal({
           <Field id="sm-edit-time" type="time" value={alarmTime}
             onChange={(e) => setAlarmTime(e.target.value)} />
         </div>
+
+        <StrengthensLine category={category} isPt={isPt} />
       </div>
     </ModalSheet>
   );

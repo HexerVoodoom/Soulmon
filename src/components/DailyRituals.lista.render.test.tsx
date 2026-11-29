@@ -53,7 +53,7 @@ describe('Lista única (sem abas)', () => {
     expect(container.querySelector('.sm2-ritual')!.textContent).not.toMatch(/\d\/\d steps/);
     expect(container.querySelector('[aria-checked="mixed"]')).not.toBeNull();
   });
-  it('recorrente fora do dia aparece APAGADA em "Todos" (spec 4, 29/11/2026), sem seção Programadas', () => {
+  it('recorrente fora do dia NÃO aparece na Home (vai para o `View all` > Scheduled)', () => {
     const { container } = renderWithCss(
       <DailyRituals tasks={[]} activities={[diario, mensal]} completedTasks={[]}
         habitRhythms={{ a3: { done: ['2026-10-05'], lastCompletedDate: '2026-10-05', totalDone: 1 } } as never}
@@ -64,7 +64,7 @@ describe('Lista única (sem abas)', () => {
     expect(container.querySelector('[data-scheduled-sep]')).toBeNull();
     const txt = container.textContent ?? '';
     expect(txt).toContain('Beber água');
-    expect(Array.from(container.querySelectorAll('li.sm2-ritual-dim')).map(l => l.textContent)).toEqual(['Trocar filtro']);
+    expect(txt).not.toContain('Trocar filtro');
     expect(txt).not.toContain('Programadas');
   });
 });
