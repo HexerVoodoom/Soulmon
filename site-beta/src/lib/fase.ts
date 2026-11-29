@@ -1,5 +1,5 @@
-// Fase da entrada (campanha de dezembro). false = grupo + opt-in; true = app público na Play, botão direto.
-// Virar no dia: trocar para true só depois de a ficha da Play abrir sem login, com OK do dono.
-// Prévia sem mudar o código: PUBLIC_PLAY_PUBLICA=1 npm run build
-export const PLAY_PUBLICA: boolean = false || import.meta.env.PUBLIC_PLAY_PUBLICA === '1';
+// Lançamento do acesso antecipado (dono, 29/11): entrada direta pela Play, sem grupo + opt-in obrigatório.
+// Quando a versão aberta subir: conferir PLAY_URL (abrir sem login), build e deploy manual com OK do dono.
+// Fluxo antigo (grupo + opt-in): PUBLIC_PLAY_PUBLICA=0 npm run build
+export const PLAY_PUBLICA: boolean = import.meta.env.PUBLIC_PLAY_PUBLICA !== '0';
 export const PLAY_URL = 'https://play.google.com/store/apps/details?id=com.soulmon';
