@@ -347,7 +347,7 @@ import { mostraVideoDeMarca, tocaCinematicaInicial, exigeTermo } from './utils/e
 const SeletorIdiomaAbertura = lazy(() => import('./components/onboarding/intro/SeletorIdiomaAbertura').then(m => ({ default: m.SeletorIdiomaAbertura })));
 const IntroCinematica = lazy(() => import('./components/onboarding/intro/IntroCinematica').then(m => ({ default: m.IntroCinematica })));
 import { initialStageForNewSave, isBBStage } from './utils/bbStage';
-import { aguardandoChocar, elementoDoInicial, evolucaoPaga, gravarBBNascimento, inicialNaoEvolui, lerBBNascimento, limparBBNascimento, prontoParaChocar, recusaGeracaoBB, type BBNascimento } from './utils/inicioBB';
+import { aguardandoChocar, elementoDoInicial, evolucaoPaga, gravarBBNascimento, inicialNaoEvolui, lerBBNascimento, limparBBNascimento, prontoParaChocar, recusaGeracaoBB, revelacaoPendente, type BBNascimento } from './utils/inicioBB';
 import { soulmonIntroLines } from './utils/soulmonIntro';
 const ChocarBB = lazy(() => import('./components/ChocarBB').then(m => ({ default: m.ChocarBB })));
 import { addBossShards } from './utils/bossShards';
@@ -4047,6 +4047,7 @@ export default function App() {
   const handleEvolveRequest = useCallback(() => {
     // D8 (ONBOARDING_VELADO / Início BB): grátis depois do rookie pede conta paga — abre o convite (também no inicial que nasceu BB).
     if (evolucaoPaga(veladoOn, { accountTier: gameState.accountTier, evolutionStage, unlockedEvolutions })) { setUnlockReason('evolve-free'); return; }
+    if (revelacaoPendente({ accountTier: gameState.accountTier, demoCharacterId: gameState.demoCharacterId, evolutionStage })) { setUpgradeRitual(true); return; } // pago com inicial: revela o Soulmon dele
     if (inicialNaoEvolui(gameState.demoCharacterId, evolutionStage)) return; // os iniciais não evoluem (o BB que vai virar um, sim)
     const { stage: next, branch: nextBranch } = evolutionTarget({
       points: { power: powerPoints, harmony: harmonyPoints, benevolence: benevolencePoints },
@@ -9070,7 +9071,8 @@ export default function App() {
                 canEvolve={(() => {
                   // Início BB (17/11/2026): travado pelo pagamento, o botão APARECE quando a barra enche — o toque abre o convite.
                   const paga = evolucaoPaga(veladoOn, gameState);
-                  if (!paga && inicialNaoEvolui(gameState.demoCharacterId, gameState.evolutionStage)) return false;
+                  // Inicial não evolui; o PAGO com inicial vê o botão (barra cheia) e o toque abre o ritual de revelação.
+                  if (!paga && inicialNaoEvolui(gameState.demoCharacterId, gameState.evolutionStage) && !revelacaoPendente(gameState)) return false;
                   if (gameState.evolutionLocked || !gaugeFull(gameState.evolutionPoints, gameState.evolutionStage, gameState.unlockedEvolutions, gameState.totalXP)) return false;
                   // #59 — depois de uma queda por HP, o botão só acende na
                   // virada seguinte. Mesma função que o `handleEvolve` commita.

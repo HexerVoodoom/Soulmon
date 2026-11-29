@@ -115,7 +115,7 @@ export function SoulmonPerfil({ language, input, especialNome, carePattern, defe
           {p.especial && <EspecialNomeLeitura language={language} nome={especialNome ?? ''} />}
         </li>
       </ul>
-      {elemento && <ElementModal id={elemento} unlocked={new Set([...dexUnlockedSet(defeatedElements ? [...defeatedElements] : undefined), ...doSoulmon])} isPt={isPt} onClose={() => setElemento(null)} />}
+      {elemento && <ElementModal sobreTelas id={elemento} unlocked={new Set([...dexUnlockedSet(defeatedElements ? [...defeatedElements] : undefined), ...doSoulmon])} isPt={isPt} onClose={() => setElemento(null)} />}
     </div>
   );
 }

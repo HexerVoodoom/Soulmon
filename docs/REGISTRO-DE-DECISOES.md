@@ -6986,3 +6986,8 @@ Estado da `origin/main` ao reconciliar: o último § é o **§511** (Cristal Fun
 - Tocar na tarefa da jornada pergunta "Você concluiu essa tarefa?"; sim registra na hora e pergunta "Deseja encerrar a sessão?"; não, a sessão segue.
 - Tarefa com etapas por fazer não abre pergunta (o app já recusa a conclusão).
 - Encerrar (pela jornada ou pela sala de descanso) abre o resumo com itens, essências, focos e a chave do Calabouço.
+## §P5-REVELAR (provisório, a numerar pela dona dos docs) — Pago com inicial ganha o botão na Home (29/11/2026, dono; spec 13)
+
+- **Decisão:** a regra de que o inicial não evolui continua; a conta paga com inicial vê Evoluir na Home (barra cheia, sem cadeado) e o toque abre o ritual de revelação.
+- **Alternativa que perdeu:** inicial de conta paga evoluir.
+- **Não confirmado:** que esta seja a causa do caso relatado (conta da Maslin); o save não foi visto.
