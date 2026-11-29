@@ -779,7 +779,8 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
       categories: isUpgrade ? introCategories : starterKept.map(i => i.category),
       bio: result.creature.bio,
     }, isPt ? 'pt' : 'en');
-    return [...(aviso ? [aviso] : []), ...falas].map(text => ({ speaker: introNome, art, text }));
+    // A saudação ("Hi, I'm X") abre sempre; o aviso de porte vem logo depois dela.
+    return [falas[0], ...(aviso ? [aviso] : []), ...falas.slice(1)].map(text => ({ speaker: introNome, art, text }));
     // eslint-disable-next-line react-hooks/exhaustive-deps -- starterKept é derivado dos mesmos estados do ritual
   }, [result, revealSprite, introNome, introPassive, isUpgrade, introCategories, isPt, starterOff, starterSet]);
 
