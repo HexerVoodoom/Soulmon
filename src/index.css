@@ -7981,6 +7981,51 @@ html:not([data-ui="minimal"]) .sm2-moldura-card__base { bottom: 0; height: calc(
 .sm2-nova-nome { display: flex; align-items: center; gap: var(--sm2-space-2); }
 .sm2-nova-nome > :not(img) { flex: 1; min-width: 0; }
 
+/* ── MOLDURA DO CORREIO (29/11/2026, pedido do dono: o MODAL INTEIRO do Papus com cara de correio). `AreaSheet moldura="correio"`: mesma
+   estrutura e posições da moldura do dono (✕ no canto esquerdo, placa de título, encaixe à direita); só a pele muda: borda de envelope
+   aéreo (turquesa/papel/cobre), base turquesa escura, etiqueta de papel no título, lacre no ✕ e carimbo à direita. Só CSS + ícones que já existem. */
+.sm2-moldura-modal.sm2-moldura-modal--correio {
+  --sm2-moldura-pad-t: calc(var(--u) * 16); --sm2-moldura-pad-b: 12px; --sm2-moldura-pad-x: calc(var(--u) * 2.5 + 8px); --sm2-moldura-pad-x-rodape: calc(var(--u) * 2.5 + 14px);
+  border: calc(var(--u) * 2.5) solid transparent; border-bottom: 0; border-radius: 18px 18px 0 0;
+  background:
+    repeating-linear-gradient(45deg, transparent 0 22px, rgba(95, 243, 224, .04) 22px 23px) padding-box,
+    linear-gradient(#12302e, #0a1c1b) padding-box,
+    repeating-linear-gradient(135deg, #1f6f68 0 12px, #f1e2bd 12px 18px, #b8713d 18px 30px, #f1e2bd 30px 36px) border-box;
+  box-shadow: 0 -8px 24px rgba(0, 0, 0, .5);
+}
+.sm2-moldura-modal--correio .sm2-moldura-modal__fundo, .sm2-moldura-modal--correio .sm2-moldura-modal__lado,
+.sm2-moldura-modal--correio .sm2-moldura-modal__topo, .sm2-moldura-modal--correio .sm2-moldura-modal__base { display: none; }
+/* Cabeçalho: aba de envelope atrás da etiqueta. As posições descontam a borda (2.5u), então ✕ e título ficam onde ficam nos prédios. */
+.sm2-moldura-modal--correio::before { content: ''; position: absolute; z-index: -1; left: 0; right: 0; top: 0; height: calc(var(--u) * 18); background: linear-gradient(#2a6a63, #17433f); clip-path: polygon(0 0, 100% 0, 100% 45%, 50% 100%, 0 45%); pointer-events: none; }
+.sm2-moldura-modal--correio .sm2-moldura-modal__placa { left: calc(var(--u) * 16); width: calc(var(--u) * 63); top: calc(var(--u) * 1.8); height: calc(var(--u) * 8.4); min-height: 30px; padding: 0 8px; box-sizing: border-box; background: #f3e4bd; border-radius: 4px; outline: 1px dashed #8a6a3c; outline-offset: -4px; box-shadow: 0 3px 8px rgba(0, 0, 0, .45); }
+.sm2-moldura-modal--correio .sm2-moldura-modal__titulo { font-family: var(--sm2-font-display); color: #2e2113; text-shadow: none; text-transform: uppercase; letter-spacing: .04em; }
+.sm2-moldura-modal--correio .sm2-moldura-dono__fechar { left: calc(var(--u) * 6); top: calc(var(--u) * 6); }
+html:not([data-ui="minimal"]) .sm2-moldura-modal--correio .sm2-area-back[data-back-icon="arrow_back"] { background: radial-gradient(circle at 35% 30%, #2f8f86, #0f4a46 72%) !important; border: 2px solid #f1e2bd !important; border-radius: 50% !important; box-shadow: 0 2px 5px rgba(0, 0, 0, .5); }
+html:not([data-ui="minimal"]) .sm2-moldura-modal--correio .sm2-area-back[data-back-icon="arrow_back"]:active:not(:disabled) { filter: brightness(.85); }
+html:not([data-ui="minimal"]) .sm2-moldura-modal--correio .sm2-area-back[data-back-icon="arrow_back"] > * { opacity: 1; color: #f7ecd0; }
+/* Carimbo postal decorativo, no lugar do ornamento da direita. */
+.sm2-moldura-modal--correio::after { content: ''; position: absolute; z-index: 3; right: calc(var(--u) * 1); top: calc(var(--u) * 1); width: calc(var(--u) * 10); height: calc(var(--u) * 10); border-radius: 50%; border: 2px dashed rgba(241, 226, 189, .75); background: url('./assets/soulmon/icones-ui/carta-correio.png') center / 68% no-repeat; transform: rotate(-12deg); pointer-events: none; }
+.sm2-moldura-modal--correio [data-area-sheet-footer] { border-top: 2px dashed rgba(241, 226, 189, .35) !important; }
+.sm2-moldura-modal--correio [data-correio-acoes] { display: flex; flex-direction: column; gap: 4px; }
+.sm2-moldura-modal--correio .sm2-cta-texto:disabled { opacity: .5; cursor: not-allowed; text-decoration: none; }
+/* Véu turquesa e balão do Papus em papel. */
+[data-area-sheet-backdrop][data-correio] { background: radial-gradient(120% 60% at 50% 18%, rgba(20, 70, 65, .82), rgba(4, 14, 14, .86)) !important; }
+[data-correio] [data-area-sheet-npc-line] { background: #f7ecd0 !important; border: 1px solid #8a6a3c !important; color: #2e2113 !important; }
+[data-correio] [data-area-sheet-npc-line] b { color: #7a4318 !important; }
+/* Caixa de entrada: cada carta é um envelope. Nova = papel claro, lacre e título forte; lida = papel pardo, sem lacre. */
+.sm2-correio-envelope { width: 100%; min-height: 64px; box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 10px 10px 10px 12px; text-align: left; cursor: pointer; font: 400 var(--sm2-text-sm)/1.35 var(--sm2-font-text); color: #2e2113; border: 1px solid #8a6a3c; border-radius: 6px; background: linear-gradient(to top right, transparent 49.2%, rgba(138, 106, 60, .3) 50%, transparent 50.8%) left top / 50% 38% no-repeat, linear-gradient(to top left, transparent 49.2%, rgba(138, 106, 60, .3) 50%, transparent 50.8%) right top / 50% 38% no-repeat, #d9c59a; box-shadow: 0 3px 6px rgba(0, 0, 0, .35); }
+.sm2-correio-envelope[data-nova] { background-color: #f7ecd0; font-weight: 700; }
+.sm2-correio-envelope:active { filter: brightness(.94); }
+.sm2-correio-envelope:focus-visible { outline: 3px solid #5ff3e0; outline-offset: 2px; }
+.sm2-correio-envelope__lacre { flex: none; width: 12px; height: 12px; border-radius: 50%; }
+.sm2-correio-envelope[data-nova] .sm2-correio-envelope__lacre { background: radial-gradient(circle at 35% 30%, #e86a5c, #9b2c22 75%); box-shadow: 0 0 0 2px #9b2c22; }
+.sm2-correio-envelope__titulo { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sm2-correio-envelope__selo { flex: none; display: flex; padding: 3px; background: #fff8e6; border: 2px dotted #8a6a3c; transform: rotate(4deg); }
+.sm2-correio-envelope__selo img { width: 28px; height: 28px; object-fit: contain; image-rendering: pixelated; }
+.sm2-correio-vazio { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 24px 12px; border: 2px dashed rgba(241, 226, 189, .35); border-radius: 8px; color: #f1e2bd; font: 400 var(--sm2-text-sm)/1.4 var(--sm2-font-text); text-align: center; }
+.sm2-correio-vazio p { margin: 0; }
+.sm2-correio-vazio__icone { width: 48px; height: 48px; background: url('./assets/soulmon/icones-ui/carta-correio.png') center / contain no-repeat; image-rendering: pixelated; }
+
 /* ── A CARTA ABERTA (`LetterModal`): papel, aba de envelope e lacre, só CSS + ícones que já existem. O papel é claro nos DOIS temas,
    então a tinta é própria (não usa `--sm2-ink`). Sem animação nova: a entrada é a da folha (já coberta pelo movimento reduzido). */
 .sm2-carta { --carta-tinta: #2e2113; position: relative; display: flex; flex-direction: column; gap: 12px; margin: 0 0 4px; padding: 0 16px 20px; box-sizing: border-box; min-width: 0; color: var(--carta-tinta); background: radial-gradient(130% 100% at 50% 30%, #f7ecd0 55%, #e2cb9c 100%); border: 1px solid #8a6a3c; border-radius: 4px; box-shadow: 0 6px 14px rgba(0, 0, 0, .45), inset 0 0 0 4px rgba(138, 106, 60, .14); font-family: var(--sm2-font-text); overflow-wrap: anywhere; }

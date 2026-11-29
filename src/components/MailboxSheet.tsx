@@ -1,9 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
-import { ModalSheet, sm2Button, sm2Hint, sm2Text, SM2_SHADOW_CARD } from './form/FormKit';
+import { ModalSheet, sm2Button, sm2Text } from './form/FormKit';
 import { Icon } from './ui/Icon';
 import { AreaSheet } from './nav/AreaSheet';
 import { LetterModal } from './LetterModal';
+import { BotaoEspecial } from './ui/BotaoEspecial';
+import { CtaTextButton } from './ui/CtaButton';
+import { CARTA_ART } from '../assets/soulmon/icones-ui/carta';
 import { NPC_MENSAGEIRO_ART } from '../assets/soulmon/npcs';
 import {
   deletableRead, hasPendingReward, isUnread, mailTitle, rewardText, sumGrants,
@@ -124,7 +127,7 @@ export function MailboxSheet({ open, language, mail, onClose, onOpenLetter, onCl
       {open && (
       <div ref={lista} data-mailbox-frame style={{ position: 'fixed', inset: 0, zIndex: 110, opacity: carta ? 0 : 1 /* o NPC/balão da lista vazavam atrás da carta; `opacity` mantém o foco devolvível */ }}>
       <AreaSheet
-        fundoVazio
+        moldura="correio"
         open={open}
         title={isPt ? 'Caixa de cartas' : 'Mailbox'}
         closeLabel={isPt ? 'Fechar' : 'Close'}
@@ -133,43 +136,38 @@ export function MailboxSheet({ open, language, mail, onClose, onOpenLetter, onCl
         npcArt={NPC_MENSAGEIRO_ART}
         npcVoice={{ name: 'Papus', line: isPt ? 'As cartas dos últimos dias. As sem item somem em 3 dias.' : 'The last few days of letters. Ones without an item vanish in 3 days.' }}
         footer={(
-          <div data-mail-footer style={{ display: 'flex', gap: 8 }}>
-            <button type="button" data-mail-delete-read disabled={!temLida || ocupado} onClick={() => void excluirLidas()}
-              style={{ ...sm2Button('outline', !temLida || ocupado, 'sm', { wide: true }), flex: 1 }}>
-              {isPt ? 'Excluir todas lidas' : 'Delete all read'}
-            </button>
-            <button type="button" data-mail-claim-all disabled={!temItem || ocupado} onClick={() => void resgatarTudo()}
-              style={{ ...sm2Button('primary', !temItem || ocupado, 'sm', { wide: true }), flex: 1 }}>
+          <div data-mail-footer data-correio-acoes>
+            <BotaoEspecial data-mail-claim-all disabled={!temItem || ocupado} onClick={() => void resgatarTudo()}>
               {isPt ? 'Resgatar tudo' : 'Claim all'}
-            </button>
+            </BotaoEspecial>
+            <CtaTextButton data-mail-delete-read surface="escuro" width="full" disabled={!temLida || ocupado} onClick={() => void excluirLidas()}>
+              {isPt ? 'Excluir todas lidas' : 'Delete all read'}
+            </CtaTextButton>
           </div>
         )}
       >
         <div data-mailbox style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
           {mail.length === 0 && (
-            <p data-mail-empty style={{ ...sm2Hint, textAlign: 'center', padding: '24px 0' }}>
-              {isPt ? 'Nenhuma carta por enquanto.' : 'No letters for now.'}
-            </p>
+            <div className="sm2-correio-vazio">
+              <span className="sm2-correio-vazio__icone" aria-hidden="true" />
+              <p data-mail-empty>{isPt ? 'Nenhuma carta por enquanto.' : 'No letters for now.'}</p>
+            </div>
           )}
 
           {mail.map(m => {
             const item = hasPendingReward(m);
             const nova = isUnread(m);
             return (
-              <section key={m.mid} data-mail-letter={m.mid} data-mail-open={aberta === m.mid ? 'true' : 'false'}
-                style={{ border: '1px solid var(--sm2-muted)', borderRadius: 'var(--sm2-radius-md)', background: 'var(--sm2-surface)', boxShadow: SM2_SHADOW_CARD }}>
-                <button type="button" aria-haspopup="dialog" onClick={() => abrirCarta(m)}
-                  style={{
-                    ...sm2Text, width: '100%', minHeight: 56, padding: '0 14px', display: 'flex', alignItems: 'center', gap: 10, textAlign: 'left',
-                    background: 'none', border: 'none', cursor: 'pointer', fontWeight: nova ? 700 : 400,
-                  }}>
-                  <span data-mail-new={nova ? 'true' : 'false'} aria-hidden="true"
-                    style={{ width: 8, height: 8, borderRadius: '50%', flex: 'none', background: nova ? '#E5484D' : 'transparent' }} />
-                  <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+              <section key={m.mid} data-mail-letter={m.mid} data-mail-open={aberta === m.mid ? 'true' : 'false'}>
+                <button type="button" className="sm2-correio-envelope" data-nova={nova ? '' : undefined} aria-haspopup="dialog" onClick={() => abrirCarta(m)}>
+                  <span data-mail-new={nova ? 'true' : 'false'} className="sm2-correio-envelope__lacre" aria-hidden="true" />
+                  <span className="sm2-correio-envelope__titulo">
                     {mailTitle(m, isPt)}{nova ? <span style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)' }}>{isPt ? ' (nova)' : ' (new)'}</span> : null}
                   </span>
-                  {item && <Icon name="volunteer_activism" size={20} tone="gold" />}
-                  <Icon name="chevron_right" size={24} tone="muted" />
+                  {item && <Icon name="volunteer_activism" size={20} tone="inherit" />}
+                  <span className="sm2-correio-envelope__selo" aria-hidden="true">
+                    {CARTA_ART && <img src={CARTA_ART} alt="" width={28} height={28} draggable={false} />}
+                  </span>
                 </button>
               </section>
             );

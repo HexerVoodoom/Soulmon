@@ -75,7 +75,9 @@ export function AreaSheet({ areaId, lotId, language, title, closeLabel, open, on
   fundoVazio?: boolean;
   /** Variante da moldura (só com `MOLDURA_MODAL`). `'aco'` (18/11/2026, decisão do dono: SÓ a Hexsmith) = a moldura de AÇO com runas
    *  (`assets/soulmon/ui/hex-moldura/`): o ✕ entra no disco ESQUERDO do topo, o "i" no direito, o título na placa central e o cristal-chama no encaixe. */
-  moldura?: 'padrao' | 'aco';
+  moldura?: 'padrao' | 'aco' | 'correio';
+  /* `'correio'` (29/11/2026, dono: SÓ a caixa e a carta do Papus) = MESMA estrutura e posições da moldura do dono, pele postal própria
+   * (`.sm2-moldura-modal--correio` em `index.css`: borda de envelope aéreo, etiqueta no título, lacre no ✕ e carimbo à direita). */
   /** 23/11/2026 (dono, P3 Passeio): `'inline'` = SEM placa de bronze: o ✕ (`.sm2-popup-fechar`) no canto superior DIREITO e o título logo abaixo, dentro da folha (mesma variante do
    *  `ModalSheet titulo="inline"`). Só com `MOLDURA_MODAL` e sem `aco`; o padrão (`'placa'`) não muda. */
   titulo?: 'placa' | 'inline';
@@ -99,12 +101,15 @@ export function AreaSheet({ areaId, lotId, language, title, closeLabel, open, on
   // Moldura FINAL do dono (24/11/2026): madeira com cipós e gemas, medalhão esquerdo (✕), ornamento (i) à direita, placa de título. Só o padrão (nem aço, nem inline).
   const dono = emoldurado && !aco && !inline;
 
+  const correio = dono && moldura === 'correio';
+
   const npcSrc = npcArt ?? (areaId ? lotNpcArt(areaId, lotId) : '');
   const npc = npcVoice ?? (areaId ? lotNpcVoice(areaId, lotId, language) : { name: '', line: '' });
 
   return (
     <div
       data-area-sheet-backdrop
+      data-correio={correio ? '' : undefined}
       className="sm2-sheet-fade"
       onClick={onClose}
       style={{
@@ -191,10 +196,10 @@ export function AreaSheet({ areaId, lotId, language, title, closeLabel, open, on
           emoldurado={emoldurado}
           data-area-sheet
           title={inline ? undefined : title}
-          fundo={fundoVazio && dono ? undefined : fundoDoLote(areaId, lotId)}
-          fundoVazio={fundoVazio && dono}
-          className={aco ? 'sm2-sheet-rise sm2-moldura-modal--aco' : inline ? 'sm2-sheet-rise sm2-moldura-modal--titulo-inline sm2-area-sheet-inline' : dono ? 'sm2-sheet-rise sm2-moldura-modal--dono' : 'sm2-sheet-rise'}
-          data-moldura-variante={aco ? 'aco' : undefined}
+          fundo={(fundoVazio && dono) || correio ? undefined : fundoDoLote(areaId, lotId)}
+          fundoVazio={(fundoVazio && dono) || correio}
+          className={aco ? 'sm2-sheet-rise sm2-moldura-modal--aco' : inline ? 'sm2-sheet-rise sm2-moldura-modal--titulo-inline sm2-area-sheet-inline' : correio ? 'sm2-sheet-rise sm2-moldura-modal--correio' : dono ? 'sm2-sheet-rise sm2-moldura-modal--dono' : 'sm2-sheet-rise'}
+          data-moldura-variante={aco ? 'aco' : correio ? 'correio' : undefined}
           // Toque dentro da folha não deve fechar (só o backdrop fecha).
           onClick={e => e.stopPropagation()}
           style={{
