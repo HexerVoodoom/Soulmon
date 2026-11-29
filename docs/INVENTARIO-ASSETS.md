@@ -551,7 +551,7 @@ Notas: a cota do ChatGPT foi atingida em 23/11 (retoma ao liberar); arquivo novo
 - **Decoração apagada (6)** `src/assets/decor-apagadas/{lamp,lantern,campfire,cerejeira-lanterna-de-petalas,lava-altar-de-magma,lava-flor-de-brasa}-apagada.png` (pasta própria: o guard de `decor/` reprova PNG sem item): mesma moldura/pé da peça acesa, sem luz (substituem o filtro de `decorLuz.ts`; sem consumidor ainda).
 - **Chips redutores** `items/item-chip-reduce-{power,harmony,benevolence}-a.png` (96², alfa real): em uso na loja, folha do item e Mochila desde 29/11/2026 (variação A; o "−6" é desenhado por cima). Variação `-b` (sinal embaixo) sem consumidor.
 - **Sortear de novo** `icones-ui/interacao/icon-sortear-de-novo.png` (96², sem consumidor; `DueloSheet` hoje só texto).
-- **Rift** `rift/rift-camada.png` (165×192, marcador de camada) e `rift/rift-portal.png` (331×420); sem consumidor.
+- **Rift** `rift/rift-camada.png` (165×192, caixa da camada atual na folha) e `rift/rift-portal.png` (331×420, emoldura os nós de portal no mapa; cinza quando trancado) — em uso desde 29/11/2026.
 - Originais e folhas de contato: `E:\Soulmon-assets\p6-novos-lote3\`.
 
 ## P6 — botões sm2 sem as gemas das pontas (24/11/2026, dono)
