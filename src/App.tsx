@@ -26,7 +26,8 @@ import { AvisosLink } from './components/nav/AvisosLink';
 import { MailLink } from './components/nav/MailLink';
 import { visibleBackground } from './utils/backgrounds';
 import { needsWelcomeTour, needsMapTutorial } from './utils/welcomeTourGate';
-import { buildingsUnlockedBetween, isBuildingId, markBuildingIntroSeen } from './utils/buildingIntro';
+import { buildingsUnlockedBetween } from './utils/buildingIntro';
+import { markAreaIntroSeen, pendingAreaIntro } from './utils/areaIntro';
 import { questMarks, questMarkLabel } from './utils/questMarks';
 import { markMindGameTutorial } from './utils/mente/mindTutorials';
 import { applyFeat, emitFeat, subscribeFeats } from './utils/feats';
@@ -578,7 +579,7 @@ const DailyReportModal = lazy(() => import('./components/DailyReportModal').then
 const WelcomeTour = lazy(() => import('./components/WelcomeTour').then(m => ({ default: m.WelcomeTour })));
 const HomeCoach = lazy(() => import('./components/coach/HomeCoach').then(m => ({ default: m.HomeCoach })));
 const MapTutorial = lazy(() => import('./components/MapTutorial').then(m => ({ default: m.MapTutorial })));
-const BuildingIntro = lazy(() => import('./components/BuildingIntro').then(m => ({ default: m.BuildingIntro })));
+const AreaIntro = lazy(() => import('./components/AreaIntro').then(m => ({ default: m.AreaIntro })));
 const WelcomePromptModal = lazy(() => import('./components/WelcomePromptModal').then(m => ({ default: m.WelcomePromptModal })));
 const ProtectProgressModal = lazy(() => import('./components/ProtectProgressModal').then(m => ({ default: m.ProtectProgressModal })));
 const MilestoneCeremony = lazy(() => import('./components/MilestoneCeremony').then(m => ({ default: m.MilestoneCeremony })));
@@ -2401,13 +2402,13 @@ export default function App() {
      inventário em `docs/FILA-DE-MODAIS.md`). UM item visível por vez, na ORDEM de `PRESENTATION_ORDER`; quem está na tela
      não é expulso por um mais prioritário que fica pronto depois. Cada evento é marcado como VISTO ao ser MOSTRADO (não ao
      fechar), por isso fechar/abrir o app não repete nada. O que já está na tela mora num instantâneo (`levelUpShown`,
-     `introShown`), porque a marca de "visto" faz o evento de origem sumir. */
+     `areaIntroShown`), porque a marca de "visto" faz o evento de origem sumir. */
   const [levelUpShown, setLevelUpShown] = useState<NonNullable<typeof levelUpEvent> | null>(null);
-  const [introShown, setIntroShown] = useState<readonly BuildingId[]>([]);
+  const [areaIntroShown, setAreaIntroShown] = useState<AreaId | null>(null);
   const levelUpOpen = Boolean(levelUpEvent) || levelUpShown !== null;
   /* 14/10/2026 (dono): prédio desbloqueado NÃO abre modal — vira um balãozinho ("<Prédio> desbloqueado em <local>", todos os do
-     MESMO level-up num só) que entra na fila como item leve (`unlockToast`). A apresentação com o NPC grande (`BuildingIntro`)
-     só dispara na PRIMEIRA ENTRADA em cada prédio (`visitarPredio`), marcada em `buildingIntrosSeen` (save antigo: semeado). */
+     MESMO level-up num só) que entra na fila como item leve (`unlockToast`). A intro com o NPC grande (`AreaIntro`)
+     é por ÁREA, na 1ª visita (`areaIntrosSeen`). */
   const [unlockToastIds, setUnlockToastIds] = useState<readonly BuildingId[]>([]);
   /* 14/10/2026 (dono, REGISTRO §56): o botão Avisos saiu da Home; os avisos ACIONÁVEIS viram um balão leve na fila (`noticeToast`), 1× por dia cada. */
   const [noticeKey, setNoticeKey] = useState<NoticeToastKey | null>(null);
@@ -2512,6 +2513,8 @@ export default function App() {
     setCoach(startHomeCoach());
   }, [coachElegivel, language, setGameState]);
   const encerrarCoach = useCallback(() => setCoach(null), []);
+  /* A intro do prédio na 1ª visita (29/11/2026, `utils/areaIntro.ts`). */
+  const areaIntroPendente = pendingAreaIntro(currentView, gameState.areaIntrosSeen);
   const presentation = usePresentationQueue({
     // enquanto o Soulmon dorme à espera de ser acordado: nada do início de dia, celebração ou convite entra (a fila decide)
     holdDayStart: dayWakePending,
@@ -2525,7 +2528,7 @@ export default function App() {
       levelUp: levelUpOpen,
       dailyReport: showDailyReport && Boolean(gameState.lastDayReport),
       evoRecap: evoRecap !== null,
-      buildingIntro: introShown.length > 0,
+      areaIntro: areaIntroShown !== null || areaIntroPendente !== null,
       mapTutorial: mapTutorialOpen,
       unlockToast: unlockToastIds.length > 0,
       noticeToast: noticeKey !== null,
@@ -2565,6 +2568,10 @@ export default function App() {
         const gravar = recordNoticeShown(readLocal(STORAGE_KEYS.NOTICE_TOAST_SEEN), readLocal(STORAGE_KEYS.NOTICE_TOAST_ONCE), dia, noticeKey);
         writeLocal(STORAGE_KEYS.NOTICE_TOAST_SEEN, gravar.dia, { silent: true });
         writeLocal(STORAGE_KEYS.NOTICE_TOAST_ONCE, gravar.sempre, { silent: true });
+      } else if (id === 'areaIntro' && areaIntroPendente) {
+        // "visto" ao MOSTRAR (`areaIntrosSeen`)
+        setAreaIntroShown(areaIntroPendente);
+        setGameState(prev => markAreaIntroSeen(prev, areaIntroPendente));
       } else if (id === 'messenger') {
         // §390: o pop-up do Papus é UMA vez na vida da conta; "visto" ao MOSTRAR, no save (vale em qualquer aparelho)
         setGameState(prev => {
@@ -2617,7 +2624,7 @@ export default function App() {
         case 'levelUp': setLevelUpShown(null); break;
         case 'dailyReport': closeDailyReport(); break;
         case 'evoRecap': setEvoRecap(null); break;
-        case 'buildingIntro': setIntroShown([]); break;
+        case 'areaIntro': setAreaIntroShown(null); break;
         case 'mapTutorial': setMapTutorialShown(false); break;
         case 'unlockToast': setUnlockToastIds([]); break;
         case 'noticeToast': setNoticeKey(null); break;
@@ -7704,18 +7711,6 @@ export default function App() {
       const firstTimes = markFirst(entrou.firstTimes, `visit:${id}`);
       return firstTimes === entrou.firstTimes ? entrou : { ...entrou, firstTimes };
     });
-    /* 14/10/2026: a PRIMEIRA entrada no prédio abre a apresentação do NPC (uma vez só). Marca ao MOSTRAR; save sem o campo
-       não apresenta nada (migração por construção — `sanitizeBuildingIntrosSeen` semeia os já abertos). */
-    const vistos = gameStateRef.current.buildingIntrosSeen;
-    // DESLIGADO pelo dono em 17/11/2026: a apresentação do NPC não abre mais sozinha na 1ª visita (chave `buildingIntrosSeen` segue no save).
-    const BUILDING_INTRO_AUTO = false as boolean;
-    if (BUILDING_INTRO_AUTO && vistos !== undefined && isBuildingId(id) && !vistos.includes(id)) {
-      setIntroShown([id]);
-      setGameState(prev => {
-        const seen = markBuildingIntroSeen(prev.buildingIntrosSeen, id);
-        return seen === prev.buildingIntrosSeen ? prev : { ...prev, buildingIntrosSeen: seen as string[] };
-      });
-    }
   }, []);
 
   /** Resgata o material do prédio. Idempotente: a recusa é reconferida sobre o `prev` (resgate duplo não paga 2×). */
@@ -10350,9 +10345,9 @@ export default function App() {
           />
         </PresentationSlot>
       )}
-      {interstitial === 'buildingIntro' && introShown.length > 0 && (
-        <PresentationSlot id="buildingIntro" onFail={() => presentation.fail('buildingIntro')} fallback={null}>
-          <BuildingIntro ids={introShown} language={language} onFinish={() => setIntroShown([])} />
+      {interstitial === 'areaIntro' && areaIntroShown !== null && (
+        <PresentationSlot id="areaIntro" onFail={() => presentation.fail('areaIntro')} fallback={null}>
+          <AreaIntro area={areaIntroShown} language={language} onFinish={() => setAreaIntroShown(null)} />
         </PresentationSlot>
       )}
       {/* LEVEL UP — o mais prioritário depois do tour e da triagem. z 300, só sai ao toque. */}

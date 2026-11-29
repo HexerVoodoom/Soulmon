@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { areaLabel, buildingLot, type AreaId } from '../navigation';
-import { buildingIntroView } from '../utils/buildingIntroCopy';
+import { buildingPlaceName } from '../utils/buildingNames';
 import type { BuildingId } from '../utils/gates';
 import type { Language } from '../utils/i18n';
 
@@ -14,7 +14,7 @@ export const UNLOCK_TOAST_MS = 6000;
 export function unlockToastText(ids: readonly BuildingId[], language: Language): string {
   const isPt = language === 'pt-BR';
   if (ids.length === 0) return '';
-  const nome = (id: BuildingId) => buildingIntroView(id, language).place;
+  const nome = (id: BuildingId) => buildingPlaceName(id, language);
   if (ids.length === 1) {
     // #186: o Arquivo e o Círculo de Amigos moram dentro do Perfil e do Salão do Clã — o balão cita a área onde eles ESTÃO.
     const area = (buildingLot(ids[0])?.area ?? ids[0].split('.')[0]) as AreaId;
@@ -27,7 +27,7 @@ export function unlockToastText(ids: readonly BuildingId[], language: Language):
 
 /**
  * BALÃOZINHO "prédio desbloqueado": NÃO é modal (sem foco, sem véu, sem trava de fundo). Some sozinho em 6 s ou ao toque.
- * A apresentação com o NPC só vem na PRIMEIRA entrada no prédio (`BuildingIntro`). Muda e sem recompensa (R-NOVA).
+ * A intro com o NPC é por área, na 1ª visita (`AreaIntro`). Muda e sem recompensa (R-NOVA).
  */
 export function UnlockToast({ ids, language, onDone }: { ids: readonly BuildingId[]; language: Language; onDone: () => void }) {
   // `onDone` costuma ser uma arrow inline do pai (identidade nova a cada render): fora das deps, para o re-render do App não reiniciar o tempo.

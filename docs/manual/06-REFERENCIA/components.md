@@ -1530,13 +1530,13 @@ Sobrepõe o `bitsCap` do `ResultExtrasContext` com o teto diário efetivo da Fen
 
 ⚰️ **Apagado em `5003a2fd3` (16/11/2026, REGISTRO §432).** Era o cartão do relatório semanal de domingo (`WeeklyReportCardProps`: `report`, `suggestion`, `language`, `onDismiss`). A retrospectiva de segunda (`WeeklyRetroModal`, §433) o substitui; `weeklyReport`/`stackingSuggestion` de `src/utils/rituals.ts` não alimentam mais nenhuma tela, e o `handleDismissWeeklyReport` saiu do `App.tsx` (entrou `handleCloseWeeklyRetro`).
 
-### `src/components/BuildingIntro.tsx`
-**Dono de:** a apresentação do prédio novo (08/10/2026; refeita em 14/10/2026): monta as falas (3 por prédio, cada prédio com o NPC e a arte de `lotNpcArt`) e entrega à `NpcSequence`. Vários prédios = UMA sequência. Sem botões "Próximo/Ir lá/Depois".
-**Props principais:** `ids` (`BuildingId[]`), `language`, `onFinish('done' | 'skip')`.
-**Exports:** `BuildingIntro(props)` (nomeado e default).
-**Chamado por:** `src/App.tsx` (intersticial `buildingIntro`, aberto por `visitarPredio` na primeira entrada no prédio).
-**Régua:** `src/components/BuildingIntro.render.test.tsx`, `src/components/filaDeAvisos.contract.test.ts` (posição na fila, montagem única, "visto ao mostrar").
-**Avisos do arquivo:** só fecha por gesto (sem timer); muda e sem recompensa (R-NOVA); não grava nada (o "visto" é de quem monta, ao MOSTRAR).
+### `src/components/AreaIntro.tsx`
+**Dono de:** a intro de cada prédio do Mapa na 1ª visita (29/11/2026; substitui as apresentações por lote): monta as falas de `AREA_INTRO_COPY` (nome e busto do NPC do lote) e entrega à `NpcSequence`. Arena e Forja têm dois NPCs em sequência; o Mapa central não tem intro.
+**Props principais:** `area` (`AreaId`), `language`, `onFinish('done' | 'skip')`.
+**Exports:** `AreaIntro(props)` (nomeado e default).
+**Chamado por:** `src/App.tsx` (intersticial `areaIntro`).
+**Régua:** `src/components/AreaIntro.render.test.tsx`, `src/components/filaDeAvisos.contract.test.ts`.
+**Avisos do arquivo:** só fecha por gesto; muda e sem recompensa; não grava nada (o "visto" é de quem monta, ao MOSTRAR).
 
 ### `src/components/MapTutorial.tsx`
 **Dono de:** o tutorial do mapa (14/10/2026, pedido do dono): monta as falas a partir de `MAP_TOUR_STEPS` (uma de abertura com o corvo + uma por área, com o NPC da área e a lista dos prédios) e entrega à `NpcSequence`.
@@ -1552,7 +1552,7 @@ Sobrepõe o `bitsCap` do `ResultExtrasContext` com o teto diário efetivo da Fen
 **Props principais:** `lines` (`NpcSequenceLine[]`: `speaker`, `art`, `text`), `language`, `onFinish('done' | 'skip')`, `label?`.
 **Exports:** `NpcSequence(props)`, `NpcSequenceLine` (type).
 **Delta 13/11/2026 (REGISTRO §319):** prop `action?: ReactNode` — ação opcional na ÚLTIMA fala, dentro da janela de texto (`data-npc-action`, recebe toque); não avança nem fecha sozinha. Chamado também por `src/components/play/RogueKeyGate.tsx`.
-**Chamado por:** `src/components/BuildingIntro.tsx`, `src/components/MapTutorial.tsx`.
+**Chamado por:** `src/components/AreaIntro.tsx`, `src/components/MapTutorial.tsx`.
 **Régua:** `src/components/NpcSequence.render.test.tsx` (toque avança, pular, última fala, teclado, voltar do Android, alvo de 44 px, PT/EN, `onFinish` uma vez).
 **Avisos do arquivo:** o botão de avançar cobre a tela e é o PRIMEIRO focável (Enter/Espaço avançam; Esc e voltar pulam); o texto do "Pular" vem depois no foco; usa `useDialogA11y` e `useBackLayer`; nenhum som, nenhum timer.
 

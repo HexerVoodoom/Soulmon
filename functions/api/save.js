@@ -39,6 +39,7 @@ import { sanitizeMercMission } from './_mercMission.js';
 import { sanitizeBossShards } from './_bossShards.js';
 import { sanitizeDayPlan } from './_dayPlan.js';
 import { sanitizeCoachSeen } from './_coachSeen.js';
+import { sanitizeAreaIntrosSeen } from './_areaIntros.js';
 import { sanitizeNightmares } from './_nightmares.js';
 import { sanitizeFichaJornada, enforceImmutableFicha } from './_fichaJornada.js';
 import { enforceImmutableElementoJornada } from './_elementoJornada.js';
@@ -547,6 +548,11 @@ async function onRequestBruto({ request, env }) {
     if ('coachSeen' in state) {
       const q = sanitizeCoachSeen(state.coachSeen);
       if (q.length) state.coachSeen = q; else delete state.coachSeen;
+    }
+    // Intros de prédio vistas (`areaIntrosSeen`): só ids de área. Espelho de `sanitizeAreaIntrosSeen` (cliente).
+    if ('areaIntrosSeen' in state) {
+      const q = sanitizeAreaIntrosSeen(state.areaIntrosSeen);
+      if (q.length) state.areaIntrosSeen = q; else delete state.areaIntrosSeen;
     }
     // Pesadelos (15/10/2026): `fought` so strings, ciclo do sonho bom (`lurkDays` <= 6, `goodDream` booleano, `goodDreams` 0..9999).
     // Espelho de `sanitizeNightmareState` (cliente); nunca recusa o save.

@@ -111,6 +111,7 @@ import { sanitizeBuildingIntrosSeen, seedBuildingIntrosSeen } from '../utils/bui
 import { sanitizeMindGameTutorials, type MindGameTutorials } from '../utils/mente/mindTutorials';
 import { sanitizeMapTutorialSeen } from '../utils/welcomeTourGate';
 import { sanitizeCoachSeen } from '../utils/coachSeen';
+import { sanitizeAreaIntrosSeen } from '../utils/areaIntro';
 import { sanitizeFocusLoot, type FocusLootLedger } from '../utils/focusExpedition';
 import { sanitizeDayPlan, type DayPlan } from '../utils/dayPlan';
 import {
@@ -645,9 +646,7 @@ export interface GameState {
   missionsClaimed?: string[];
   /** Feitos vitalícios dos recursos (rodada 6, `utils/feats.ts`): alimentam as conquistas de reconhecimento. Ausente = zero. */
   feats?: Feats;
-  /** Apresentações de prédio já vistas (08/10/2026, `utils/buildingIntro.ts`): ids `<área>.<lote>`. O NPC se apresenta UMA vez por
-   *  prédio, quando o Vínculo o abre. Ausente/lixo na carga = semeado com tudo que já está aberto no Vínculo daquela carga —
-   *  save existente nunca re-dispara apresentação do que o jogador já usa. */
+  /** Lista legada das apresentações por lote (08/10/2026; as intros por lote saíram em 29/11/2026). Hoje só a do mensageiro (`npc.mensageiro`) a usa. */
   buildingIntrosSeen?: string[];
   /** O tutorial do MAPA já abriu (14/10/2026, `utils/welcomeTour.ts` › `MAP_TOUR_STEPS`): ele abre UMA vez, na 1ª abertura do Mapa,
    *  e visto OU pulado grava `true`. Campo ausente na carga: `sanitizeMapTutorialSeen` — save com progresso (ou com o tour de
@@ -655,6 +654,8 @@ export interface GameState {
   mapTutorialSeen?: boolean;
   /** Tutoriais de apontar já vistos (`utils/coachSeen.ts`, ex.: `'home:ambra'`), gravados AO MOSTRAR. Ausente/lixo na carga = `[]`; quem pode ver o da Home é decidido por `shouldStartHomeCoach` (só o dia do onboarding, sem progresso). */
   coachSeen?: string[];
+  /** Prédios do Mapa cuja intro de 1ª visita já apareceu (`utils/areaIntro.ts`): ids de área. Gravado AO MOSTRAR; ausente = `[]`. */
+  areaIntrosSeen?: string[];
   /** Tutorial da 1ª abertura de Eco/Trilha/Colcha (26/10/2026, `utils/mente/mindTutorials.ts`): `{ eco?: true, zip?: true, patches?: true }`, gravado AO MOSTRAR. Ausente/lixo na carga = `{}` (mostra 1× por jogo, pulável). */
   mindGameTutorials?: MindGameTutorials;
   /** O último nível do Vínculo CELEBRADO (display de level up, 11/10/2026, `utils/levelUp.ts`). O nível em si
@@ -1643,6 +1644,7 @@ function hydrateSave(rawState: Partial<GameState>): GameState {
         mapTutorialSeen: sanitizeMapTutorialSeen(loadedState.mapTutorialSeen, loadedState as Record<string, any>, readLocal(STORAGE_KEYS.WELCOME_TOUR_SHOWN) === 'true'),
         mindGameTutorials: sanitizeMindGameTutorials(loadedState.mindGameTutorials),
         coachSeen: sanitizeCoachSeen(loadedState.coachSeen ?? []),
+        areaIntrosSeen: sanitizeAreaIntrosSeen(loadedState.areaIntrosSeen ?? []),
         lastCelebratedLevel: sanitizeCelebratedLevel(loadedState.lastCelebratedLevel),
         focusLoot: sanitizeFocusLoot(loadedState.focusLoot),
         dayPlan: sanitizeDayPlan(loadedState.dayPlan),
@@ -1958,6 +1960,7 @@ function freshGameState(): GameState {
       mapTutorialSeen: false,
       mindGameTutorials: {},
       coachSeen: [],
+      areaIntrosSeen: [],
       energyPoints: 0,
       perfectDays: 0,
       evolutionPoints: 0,
