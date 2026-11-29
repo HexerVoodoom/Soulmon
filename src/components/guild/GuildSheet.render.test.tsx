@@ -305,7 +305,7 @@ describe('a roda por tamanho', () => {
     await montar();
     const convidar = document.querySelector('[data-guild-convidar]') as HTMLButtonElement;
     expect(convidar.tagName).toBe('BUTTON');
-    expect(convidar.classList.contains('sm2-cta')).toBe(false);
+    expect(convidar.classList.contains('sm2-especial')).toBe(false);
     expect(convidar.style.getPropertyValue('--sm2-btn')).toBe('primary'); // botao sm2Button, nao classe do kit
     // a régua da largura é a mesma dos botões dos Ajustes (inline `width: 100%`)
     const abrir = screen.getByRole('button', { name: PT('guild.ajustes.aria') });

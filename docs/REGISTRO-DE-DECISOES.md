@@ -7070,3 +7070,9 @@ Estado da `origin/main` ao reconciliar: o último § é o **§511** (Cristal Fun
 - `/gm/reviews`: a ação `regenerar` virou `previa` (gera, não toca no jogador) + `aplicar` (troca pela prévia vista; recusa se o desenho do jogador mudou depois dela).
 - Instrução extra opcional (até 300 caracteres) anexada ao fim do prompt só naquela geração; o registro guarda o prompt sem ela.
 - Cada prévia custa uma imagem; sem teto próprio (só admin autenticado, com limite de requisições).
+
+## §P7-CTA (provisório, a numerar pela dona dos docs) — CTA de canos e folhas aposentado (29/11/2026, dono)
+
+- **Decisão:** todo `CtaButton` usa a placa dourada (`.sm2-especial`). Saem `.sm2-cta`, `btn-cta*.webp` e o tom `acao`. EVOLVE fica fora (arte própria).
+- **Perdeu:** manter o CTA do site do beta (§316, §316b). Revoga a exclusividade da placa para compras (18/11): o custo no rótulo marca a compra.
+- **Rever se:** a pessoa confundir CTA grátis com compra.

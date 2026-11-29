@@ -128,7 +128,7 @@ describe('quadro da Oficina (§247)', () => {
     await waitFor(() => expect(q(container, '[data-focus-offline]')).not.toBeNull());
     expect((q(container, '[data-focus-start]') as HTMLButtonElement).disabled).toBe(true);
     // Ação que a pessoa veio buscar: tom `acao` (arte cheia em repouso; desativado mantém a arte própria).
-    expect(q(container, '[data-focus-start]')!.getAttribute('data-cta-tone')).toBe('acao');
+    expect(q(container, '[data-focus-start]')!.hasAttribute('data-cta-button')).toBe(true);
   });
 });
 
