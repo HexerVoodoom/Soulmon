@@ -3718,6 +3718,7 @@ span.sm2-potion-icon[data-prato-art] { font-size: 120px; } /* emoji do prato sem
      colado no fim do arquivo faz o teste medir o bloco errado e desarmar em
      silêncio. Há guard travando esta sentinela — não a remova, e não abra
      bloco novo: acrescente a regra AQUI. */
+  .sm2-coach__luva { animation: none !important; } /* CoachMark: a luva fica parada sobre o alvo */
   /* "+N EXP": sem deslize — aparece parado no centro, a pausa de 1 s fica. */
   .sm-xp-gain { animation-name: sm-xp-gain-still !important; transform: translateX(-50%) !important; }
   .sm-alvo-aliado [data-stage-ally-mark] { animation: none !important; } /* §327: marca de alvo aliado sem pulso */
@@ -7967,8 +7968,7 @@ html:not([data-ui="minimal"]) .sm2-moldura-card__base { bottom: 0; height: calc(
 .sm2-coach[data-bloqueia="false"] .sm2-coach__veu { background: color-mix(in srgb, var(--sm2-coach-linha) 40%, transparent); }
 .sm2-coach .sm2-coach__veu[data-leve] { background: color-mix(in srgb, var(--sm2-coach-linha) 25%, transparent); }
 .sm2-coach__furo { position: fixed; box-sizing: border-box; border: 2px solid var(--sm2-primary-ink); border-radius: var(--sm2-radius-md); }
-.sm2-coach__luva { position: fixed; width: 56px; height: 56px; }
-@media (prefers-reduced-motion: no-preference) { .sm2-coach__luva { animation: sm2-coach-aponta 900ms ease-in-out infinite alternate; } }
+.sm2-coach__luva { position: fixed; width: 56px; height: 56px; animation: sm2-coach-aponta 900ms ease-in-out infinite alternate; }
 .sm2-coach__luva[data-direcao="baixo"] { rotate: 180deg; }
 .sm2-coach__luva svg { display: block; }
 .sm2-coach__luva-mao { fill: var(--sm2-coach-luva); stroke: var(--sm2-coach-linha); stroke-width: 2; stroke-linejoin: round; }
