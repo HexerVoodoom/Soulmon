@@ -100,6 +100,10 @@ import type { FeiraCredit } from '../../utils/feiraCredit';
 import { SalaPraca } from './PracaVisor';
 import { SalaPlantio } from './PlantioVisor';
 import { GroveCasaArvore } from './GroveCasaArvore';
+import { useMolduraAtiva } from '../../contexts/UiSkinContext';
+import cardBosquePlantio from '../../assets/soulmon/grove-cards/grove-card-plantio.webp';
+import cardBosqueArvore from '../../assets/soulmon/grove-cards/grove-card-arvore.webp';
+import cardBosqueMural from '../../assets/soulmon/grove-cards/grove-card-mural.webp';
 import type { ClaOnReward } from './claUi';
 import type { Language } from '../../utils/i18n';
 import { emitFeat } from '../../utils/feats';
@@ -169,6 +173,8 @@ type PredioId = 'praca' | 'plantio';
 const kindOf = (e: unknown): GuildErrorKind => (e instanceof GuildError ? e.kind : 'server');
 
 export function GuildSheet({ saveId, language, metaDoDiaCumprida, fioGoal, pendentesDoDia, mySprite, playerDayTz, room = 'salao', onClaimed, onScenes, accountTier, onUnlock, onLogin, casa, missao, cla, feira }: GuildSheetProps) {
+  /** Cabeçalho ilustrado dos cards do Bosque (spec §13); a pele mínima fica sem. */
+  const arteDosCards = useMolduraAtiva();
   const t = useCallback((k: GuildKey, vars?: Record<string, string | number>) => guildText(language, k, vars), [language]);
   /** Saída do clã em DUAS confirmações (dono, 30/10/2026 — revoga o "um toque" do LV-G5: saiu sem querer, era o único
    *  membro e o clã foi apagado com tudo que tinha sido doado). 0 = fechado, 1 = "sair?", 2 = a confirmação final. */
@@ -671,6 +677,7 @@ export function GuildSheet({ saveId, language, metaDoDiaCumprida, fioGoal, pende
         {/* L5-D2: sem Aceno/Luz/Descanso e sem 'Entrar'/'Fechar' do predio: o jardim abre direto. */}
         {cla && (
           <div className="sm2-stats-card" data-guild-card="plantio">
+            {arteDosCards && <img className="sm2-grove-card-art" data-grove-card-art src={cardBosquePlantio} alt="" loading="lazy" decoding="async" />}
             <SalaPlantio
               saveId={saveId} language={language} t={t} tz={tz.current} reducedMotion={reducedMotion}
               onReward={cla.onReward} onAnnounce={setAnuncio} mySprite={meuSprite} guild={g} arvores={cla.arvores}
@@ -689,11 +696,13 @@ export function GuildSheet({ saveId, language, metaDoDiaCumprida, fioGoal, pende
         {/* A árvore do clã (seiva Fagulha..Aurora) também aqui: a mesma vista `g.casa` da Casa, só ADICIONADA ao Bosque. */}
         {g.casa && (
           <div className="sm2-stats-card" data-guild-card="casa-arvore">
+            {arteDosCards && <img className="sm2-grove-card-art" data-grove-card-art src={cardBosqueArvore} alt="" loading="lazy" decoding="async" />}
             <GroveCasaArvore language={language} casa={g.casa} />
           </div>
         )}
         {/* O Mural (dono, 24/11/2026) mora com a árvore, no Grove: mesmos dados, só mudou de lugar. */}
         <div className="sm2-stats-card" data-guild-card="mural">
+          {arteDosCards && <img className="sm2-grove-card-art" data-grove-card-art src={cardBosqueMural} alt="" loading="lazy" decoding="async" />}
           <SalaMural guild={g} t={t} language={language} marcos={marcos} />
         </div>
       </>
