@@ -51,6 +51,23 @@ describe('Pesadelo: companheiro invocado', () => {
     const soDano = rodar('direct', true, true);
     expect(JSON.stringify(eventos.map((e) => e.fx?.[0]))).not.toEqual(JSON.stringify(soDano.eventos.map((e) => e.fx?.[0])));
   });
+  it('pet invocado por um INIMIGO segue a mesma regra: golpe no especial, sem dano contínuo no jogador', () => {
+    for (const fam of ['dot', 'direct', 'atkBuff', 'shield'] as const) {
+      const eventos: GroupEvent[] = [];
+      const g = groupFightSteps(
+        { combatant: combatantAt(18, REFERENCE_BUILDS.balanced), special: specialOf('direct'), area: 'single' },
+        [{ ...alvo(18), special: specialOfPve(fam), invoca: true }], { seed: 31, withFx: true, ataqueExtra: true },
+      );
+      let r = g.next();
+      while (!r.done) { eventos.push(r.value); r = g.next(1); }
+      const comp = eventos.filter((e) => e.comp);
+      expect(comp.length, fam).toBeGreaterThan(0);
+      expect(comp.every((e) => e.who === 1 && e.kind === 'attack'), fam).toBe(true);
+      expect(eventos.some((e) => e.kind === 'tick'), fam).toBe(false);
+      expect(Math.max(...eventos.map((e) => e.fx?.[1].comp ?? 0)), fam).toBe(0);
+      expect((r.value as GroupResult).compDano, fam).toBe(0);
+    }
+  });
   it('cura não invoca nem no Pesadelo', () => {
     expect(rodar('heal', true, true).eventos).toEqual(rodar('heal', false, true).eventos);
   });
