@@ -217,24 +217,24 @@ export const PRODUCAO = {
   pt: {
     entrar: { h2: 'Como entrar', frase: 'Instale pela Play Store e comece.', play: 'Baixar na Play Store', comunidade: 'Entrar na comunidade' },
     faq: {
-      'Quanto custa?': ['Quanto custa?', 'Entrar não custa nada. O jogo tem loja.'],
+      'Quanto custa?': ['Quanto custa?', 'Entrar não custa nada. O jogo tem compras opcionais com dinheiro real, entre elas cosméticos.'],
       'Preciso jogar todo dia?': ['Preciso jogar todo dia?', 'Não há rotina diária obrigatória. Explore o Soulmon no seu ritmo; qualquer feedback ajuda a melhorar o jogo.'],
       'Funciona no iPhone?': ['Funciona no iPhone?', 'Não. Por enquanto é só para Android.'],
       'Quando vou ter acesso?': ['Quando vou ter acesso?', 'Agora: é só instalar pela Play Store.'],
       'Posso sair quando eu quiser?': ['Posso sair quando eu quiser?', 'Pode. A exclusão da conta fica em Configurações, Seus dados.'],
-      'Tem compras dentro do app?': ['Tem compras dentro do app?', 'Sim, o jogo tem loja.'],
+      'Tem compras dentro do app?': ['Tem compras dentro do app?', 'Sim. A loja tem compras opcionais com dinheiro real, entre elas cosméticos.'],
       'O que acontece depois do acesso antecipado?': ['O que vem depois do acesso antecipado?', 'O lançamento oficial. Avisamos quem participa.'],
     } as Record<string, [string, string]>,
   },
   en: {
     entrar: { h2: 'How to join', frase: 'Install from the Play Store and start.', play: 'Get it on Google Play', comunidade: 'Join the community' },
     faq: {
-      'What does it cost?': ['What does it cost?', 'Joining costs nothing. The game has a shop.'],
+      'What does it cost?': ['What does it cost?', 'Joining costs nothing. The game has optional real-money purchases, including cosmetics.'],
       'Do I need to play every day?': ['Do I need to play every day?', 'No daily play schedule is required. Explore Soulmon at your own pace; any feedback helps improve the game.'],
       'Does it work on iPhone?': ['Does it work on iPhone?', 'No. It is Android only for now.'],
       'When will I get access?': ['When will I get access?', 'Now: just install it from the Play Store.'],
       'Can I leave whenever I want?': ['Can I leave whenever I want?', 'Yes. Account deletion is under Settings, Your data.'],
-      'Are there in-app purchases?': ['Are there in-app purchases?', 'Yes, the game has a shop.'],
+      'Are there in-app purchases?': ['Are there in-app purchases?', 'Yes. The shop has optional real-money purchases, including cosmetics.'],
       'What happens after early access?': ['What comes after early access?', 'The official launch. We will let participants know.'],
     } as Record<string, [string, string]>,
   },
