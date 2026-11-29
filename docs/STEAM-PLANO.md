@@ -73,6 +73,7 @@ janela larga (o app é vertical), Steam real.
    `module not found: ./jwtExp.js` (preload em sandbox não faz `require` de
    arquivo local; o teste passa porque simula o `require`). Não afeta o login
    dentro da janela do modo app; quebra a sincronização autenticada do overlay.
+   Corrigido em 29/11 (função movida para o preload; falta rodar no app real).
 2. **Login com Google no desktop (por leitura do código, não executado):**
    `setWindowOpenHandler` nega o popup e a política de navegação barra o
    redirecionamento. Só e-mail e senha devem funcionar.

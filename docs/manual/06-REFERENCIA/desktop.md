@@ -79,13 +79,7 @@ A separação de responsabilidade é física, não estilística: `desktop/electr
 **Exports:** `window.soulmonDesktopAuth = { isDesktop: true, publish(payload) }` — `publish` é o ÚNICO canal, e é de SAÍDA: a página não consegue ler nada do Electron nem executar nada no processo principal. `payload.token === null` sinaliza logout.
 **Chamado por:** o app web completo (`src/`), quando roda dentro desta janela — detecta `window.soulmonDesktopAuth?.isDesktop` para saber que está no desktop e publica o ID token do Firebase sempre que ele muda/renova.
 **Régua:** `desktop/renderer/src/authBridge.test.ts` (desde `a6c1cd8a` fecha o buraco do `exp` em vez de documentá-lo: guard textual de que `main.js` não compara com `&&`).
-**Avisos do arquivo:** o token vai só para a MEMÓRIA do processo principal (`authSession` em `main.js`), nunca para disco; expira em ~1h e é reemitido pelo SDK dentro da própria janela. Desde `a6c1cd8a`: `DEFAULT_TOKEN_TTL_MS = 1h` — validade DESCONHECIDA é "vence em 1h", nunca "nunca vence" (⚰️ colapsava em `exp: 0`). **Ordem desde `592e2c14`:** `expiresAt` legível do app → **`exp` do próprio JWT** (`expDoJwtMs(payload.token)`, `jwtExp.js`) → 1 h.
-
-### `desktop/electron/jwtExp.js` (32 linhas — `wc -l`, 22/09/2026; novo em `592e2c14`, QA Rodada 2, `01-seguranca-r2.md` #10)
-**Dono de:** ler a validade (`exp`) do PRÓPRIO ID token do Firebase em vez de chutar "+1 h" — ⚰️ até `a6c1cd8a` o `auth-preload.js` usava `DEFAULT_TOKEN_TTL_MS = 1h` sempre que `expiresAt` não vinha (token renovado há 50 min era tratado como novo).
-**Exports:** `expDoJwtMs(token)` (`module.exports`) → `exp × 1000` (ms, epoch) ou `null` se o token não é string com a forma `a.b.c`, o payload (base64url, padding reposto) não é JSON, ou `exp` não é número positivo (`0`, `'amanhã'`, ausente → `null`). **Não verifica assinatura** — isso é do servidor; aqui só se lê um prazo.
-**Chamado por:** `desktop/electron/auth-preload.js` (`publish`: `expiresAt` legível → `exp` do JWT → 1 h). ⚰️ "`main.js`" não o importa — `main.js` só lê o `exp` que o preload já resolveu. CJS puro, sem `electron`, para o teste em `node` carregá-lo do FONTE (`?raw` + `new Function`).
-**Régua:** `desktop/renderer/src/authBridge.test.ts` (+4 casos em `592e2c14`: sem `expiresAt` lê `exp` em segundos e manda ms; `expiresAt` legível vence o token; base64url sem padding/token torto/sem `exp`/`exp 0` → `null`; sem nada cai no 1 h, nunca em 0).
+**Avisos do arquivo:** o token vai só para a MEMÓRIA do processo principal (`authSession` em `main.js`), nunca para disco; expira em ~1h e é reemitido pelo SDK dentro da própria janela. Desde `a6c1cd8a`: `DEFAULT_TOKEN_TTL_MS = 1h` — validade DESCONHECIDA é "vence em 1h", nunca "nunca vence" (⚰️ colapsava em `exp: 0`). **Ordem desde `592e2c14`:** `expiresAt` legível do app → **`exp` do próprio JWT** (`expDoJwtMs(payload.token)`, dentro do próprio preload desde 29/11/2026: preload em sandbox não faz `require` de arquivo local) → 1 h.
 
 ---
 
