@@ -234,7 +234,9 @@ const DIVIDA_ATUAL: Record<string, number> = {
   // data-ui / duas interfaces (arte|minimal, fase 1) e os modais do dia. O corte real segue sendo code-split / partir o `App.tsx`. Teto e folga inalterados.
   // 29/11/2026 (dist em lote, re-medição): 1_085_676 -> 1_094_867 (+9,0 KB), build limpo da main @ ca0d8eb3c. Crescimento JUSTIFICADO pelos pedidos do dono:
   // intro por prédio, onboarding (textos, horário de dormir), mini-tutorial da Ambra, conquistas com '?', porte do sprite, Rift (#1289 #1296-#1306). Teto e folga inalterados.
-  'index.js': 1_094_867,
+  // 29/11/2026 (dist em lote do prazo 30/11, re-medição): 1_094_867 -> 1_105_265 (+10,2 KB), build limpo da main @ 9c723c49d. Crescimento JUSTIFICADO pelos pedidos do dono:
+  // presente de Créditos pelo correio, card de uso de comida, aros do Centro de Evolução e cabeçalhos do Bosque (#1342-#1352). Teto e folga inalterados.
+  'index.js': 1_105_265,
   // 04/10/2026: 153_795 → 164_043 (+10 KB) — keyframes da cena de combate, sheets animados, mascote.
   // 11/10/2026 (onda de lançamento): 164_043 → 172_242 (+8 KB) — CSS das telas novas (Level Up, sessão de foco, premium,
   // música/arena, guilda, refeições). Re-medido em build limpo; débito para a sessão `velocidade-dev`.
