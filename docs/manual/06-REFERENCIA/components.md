@@ -183,7 +183,7 @@ Uma entrada por módulo não-teste de `src/components` (91 módulos, `find src/c
 **Chamado por:** `src/components/nav/AreaView.tsx` (lazy).
 **Régua:** `src/components/mente/ecoBolhas.render.test.tsx`; a fiação em `src/components/play/playArea.render.test.tsx`.
 
-### `src/components/mente/EcoGame.tsx`
+### `src/components/mente/EcoGame.tsx` O botão de começar de Eco e Selo é o `CtaButton` (29/11/2026, spec §22).
 **Sync 16/11/2026 (`b0c1e59c..6b7773143`):** "jogar de novo" com a arte do prédio.
 **Dono de:** Eco do Pet — o pet acende as 4 pedras (forma + nome, nunca só cor), o jogador repete; o erro encerra a rodada com "Maior eco: N". Delta `bcfe7ca6..e3d55bb8` (01/10/2026, leva `visores`): o visor tem o fundo `ATELIE_SCENE`; `StoneShape({ stone, size })` (perdeu a prop `color`) desenha o sprite 48² `MINI_FX.pedras[stone]` — anel, losango, quadrado e triângulo com engaste de cobre, então a FORMA da própria arte cumpre "forma e nome, não só cor"; a cor do kit segue só no brilho e no sublinhado do nome. ⚰️ pedras em `clip-path`/`border-radius`.
 **Exports:** `EcoGame(props: EarningGameProps)`.
