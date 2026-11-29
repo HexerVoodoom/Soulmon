@@ -968,6 +968,7 @@ Sobrepõe o `bitsCap` do `ResultExtrasContext` com o teto diário efetivo da Fen
 **Sync 09/11/2026 (`5229b1be..62f204e1b`):** **Cenário por elemento:** cada camada usa o cenário do ELEMENTO dela (`elementoDaCamada(layer)`, 2 camadas por elemento — `CAMADAS_POR_ELEMENTO` em `utils/dungeonElementos.ts`), via `combatSceneBgDaCamada(id, layer)` (`utils/combatArt.ts`; elemento composto sem arte própria gira entre os cenários das bases componentes pela camada, REGISTRO §258); o sorteio antigo `runScenes` ficou só de reserva. **Ponto de retorno:** a descida recomeça em `startLayerFor(recorde, teto)` — depois do último múltiplo de `DUNGEON_RETURN_EVERY` (= 2) já limpo (antes: 5, `utils/dungeonIdle.ts`); o marco de prêmio segue a cada 5 camadas (§251). `onGlitchtama` agora recebe `{ runReward, drop }` (recompensa da run 1× por descida no 1º marco; o 🌀 raro, 1%/marco, 1/semana, `utils/glitchtamaDrop.ts`) e `onEarnPoints` devolve os Bits realmente creditados (teto diário). **Poções:** ao SAIR com a descida viva abre `DungeonPotionsModal` ("Poções para o Soulmon"): `deixarPocoes`/`devolverPocoes`/`recolherPocoes` de `utils/dungeonPotions.ts`; o Soulmon usa as deixadas sozinho nas quedas. O botão de velocidade é `useBattleSpeed`/`BattleSpeedButton` (`games/BattleSpeed.tsx`, preferência única por aparelho); o resultado lista essências (`essenceLedgerRows`) e usa `EnergyCost`/`lotIconName`; o golpe leva `efeitoElementoPve`.
 
 ### `src/components/EditModal.tsx`
+**29/11/2026:** invólucro do `CreateModal` em modo edição ("Editar hábito" para a de todo dia, "Editar tarefa" para dias específicos; ficha no topo; "Uma vez" converte em pontual). Régua: `EditModal.formularioDoCriar.render.test.tsx`.
 **Sync 16/11/2026 (`b0c1e59c..6b7773143`):** `CATEGORIES` vem de `ACTIVITY_CATEGORIES` (lista única de 10 categorias).
 **Dono de:** modal de edição de hábito/tarefa aberto pelo botão principal da tela inicial — reusa os blocos de campo de `CreateModal`.
 **Props principais:** `EditModalProps` — `isOpen`, `onClose`, `onSave(data)` (grava `weekDays` legado junto de `schedule` para widget Android/desktop lerem), `onDelete?`.
@@ -1459,6 +1460,7 @@ Sobrepõe o `bitsCap` do `ResultExtrasContext` com o teto diário efetivo da Fen
 **Avisos do arquivo:** consentimento ANTES do diálogo do sistema, recusar tão fácil quanto aceitar (padrão escuro proibido); passos nunca pontuam sozinhos (nunca viram HP/energia/`perfectDays`); sem sensor (`available===false`) não mostra erro nem medidor vazio, só uma linha neutra dispensável.
 
 ### `src/components/TaskEditModal.tsx`
+**29/11/2026:** invólucro do `CreateModal` em modo edição, com "Uma vez" marcado; desmarcar converte em atividade repetida.
 **Dono de:** modal de edição de tarefa (não-hábito) — reusa os blocos de campo do `CreateModal`.
 **Props principais:** `TaskEditModalProps` — `isOpen`, `onClose()`, `onSave(data)` (nome, categoria, passos, prazo, alarme, esforço, `startDate`, `lastTouchedAt`), `onDelete?`, `title?`, `initialData?`.
 **Exports:** `TaskEditModal(props)`.

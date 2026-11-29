@@ -65,7 +65,7 @@ describe('View all: edição completa', () => {
     renderWithCss(<Harness />);
     abrirTudo();
     fireEvent.click(screen.getByRole('button', { name: 'Edit: Reunião de segunda' }));
-    const modal = screen.getByRole('dialog', { name: 'Edit activity' });
+    const modal = screen.getByRole('dialog', { name: 'Edit task' });
     expect(modal).toBeTruthy();
     // o modal NÃO está inerte (a tela atrás é que fica) e tem nome + dias
     expect(modal.closest('[inert],[aria-hidden="true"]')).toBeNull();
@@ -82,7 +82,7 @@ describe('View all: edição completa', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Edit: Reunião de segunda' }));
     fireEvent.change(screen.getByDisplayValue('Reunião de segunda'), { target: { value: 'Reunião nova' } });
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
-    expect(screen.queryByRole('dialog', { name: 'Edit activity' })).toBeNull();
+    expect(screen.queryByRole('dialog', { name: 'Edit task' })).toBeNull();
     expect(tela()).not.toBeNull();
     expect(tela()!.hasAttribute('inert')).toBe(false);
     expect(tela()!.textContent).toContain('Reunião nova');
@@ -96,11 +96,11 @@ describe('View all: edição completa', () => {
     abrirTudo();
     fireEvent.click(screen.getByRole('button', { name: 'Edit: Reunião de segunda' }));
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
-    expect(screen.queryByRole('dialog', { name: 'Edit activity' })).toBeNull();
+    expect(screen.queryByRole('dialog', { name: 'Edit task' })).toBeNull();
     expect(tela()!.hasAttribute('inert')).toBe(false);
     expect(tela()!.getAttribute('aria-hidden')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Edit: Reunião de segunda' }));
-    expect(screen.getByRole('dialog', { name: 'Edit activity' })).toBeTruthy();
+    expect(screen.getByRole('dialog', { name: 'Edit task' })).toBeTruthy();
   });
 
   it('voltar do sistema fecha o modal primeiro, e só depois a tela', () => {
@@ -108,7 +108,7 @@ describe('View all: edição completa', () => {
     abrirTudo();
     fireEvent.click(screen.getByRole('button', { name: 'Edit: Reunião de segunda' }));
     act(() => { closeTopBackLayer(); });
-    expect(screen.queryByRole('dialog', { name: 'Edit activity' })).toBeNull();
+    expect(screen.queryByRole('dialog', { name: 'Edit task' })).toBeNull();
     expect(tela()).not.toBeNull();
     act(() => { closeTopBackLayer(); });
     expect(tela()).toBeNull();

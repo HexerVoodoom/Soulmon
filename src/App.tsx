@@ -9955,6 +9955,16 @@ export default function App() {
               setEditingActivity(null);
             }}
             onSave={handleSaveActivity}
+            onConvertToTask={editingActivity ? (data) => {
+              // "Uma vez" no editar: nasce a tarefa pelo portão de sempre e a atividade sai.
+              const nowIso = new Date().toISOString();
+              const nova: Task = {
+                id: `task-${Date.now()}`, name: data.name, category: data.category as ActivityCategory, emoji: data.emoji,
+                completed: false, steps: data.steps, deadline: data.deadline, alarm: data.alarm, effort: data.effort,
+                startDate: data.startDate, status: 'open', createdAt: nowIso, lastTouchedAt: nowIso,
+              };
+              if (commitTaskCreate(nova, TELEMETRY_CREATE_PATH.home_edit, 'topo')) handleDeleteActivity(editingActivity);
+            } : undefined}
             onDelete={editingActivity ? () => handleDeleteActivity(editingActivity) : undefined}
             initialData={
               editingActivity
@@ -9978,6 +9988,14 @@ export default function App() {
               setEditingTask(null);
             }}
             onSave={handleSaveTask}
+            onConvertToActivity={editingTask ? (data) => {
+              // Desmarcaram "Uma vez": a atividade entra pelo portão (teto incluído) e só então a tarefa sai.
+              const id = editingTask;
+              commitHabitCreate([{ ...data, id: `activity-${Date.now()}`, category: data.category as ActivityCategory }], TELEMETRY_CREATE_PATH.home_edit, {
+                onSettled: (n) => { if (n > 0) handleDeleteTask(id); },
+              });
+              setEditingTask(null);
+            } : undefined}
             onDelete={editingTask ? () => {
               handleDeleteTask(editingTask);
               setTaskEditModalOpen(false);
@@ -9988,7 +10006,6 @@ export default function App() {
                 ? gameState.tasks.find(t => t.id === editingTask)
                 : undefined
             }
-            title={editingTask ? t.main.editTask : t.main.newTask}
             language={language}
           />
         </Suspense>
