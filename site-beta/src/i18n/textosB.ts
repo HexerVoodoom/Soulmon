@@ -77,7 +77,7 @@ const pt = {
     nota: 'Só Android · 18+ · Grátis para entrar.',
   },
   premios: {
-    h2: 'Prêmios do beta',
+    h2: 'Prêmios do acesso antecipado',
     p: 'O conjunto Fundador: quatro itens exclusivos para todo mundo que joga no acesso antecipado, liberados conforme você joga. Os dias se somam: conta cada dia em que você conclui pelo menos 1 tarefa, mesmo que não sejam seguidos. Quem já tem conta recebe os quatro de uma vez.',
     // [id, nome, marco que libera, texto]. Ordem de desbloqueio.
     itens: [
@@ -99,7 +99,7 @@ const pt = {
       ['Quem pode entrar?', 'Quem tem 18 anos ou mais e um celular Android com a Play Store.'],
       ['Quando vou ter acesso?', 'Depois dos três passos de "Como entrar", você entra no early access pela Play Store.'],
       ['O que preciso fazer depois de entrar?', 'Instale pelo link da loja e use no seu ritmo. Seu feedback ajuda a moldar o lançamento.'],
-      ['Meu progresso fica salvo?', 'Sim, o progresso fica salvo na sua conta do Soulmon e continua quando você atualiza o app. Por ser uma versão de teste, podem aparecer falhas; se algo se perder, conte para a gente.'],
+      ['Meu progresso fica salvo?', 'Sim, o progresso fica salvo na sua conta do Soulmon e continua quando você atualiza o app. Por ser acesso antecipado, podem aparecer falhas; se algo se perder, conte para a gente.'],
       ['Posso sair quando eu quiser?', 'Pode. Você decide quando sair do teste, e a exclusão da conta fica em Configurações, Seus dados. Só lembre que o Google conta 14 dias seguidos de participação.'],
       ['Preciso reportar bugs?', 'Não, é opcional. Depois da sua primeira sessão, vamos fazer uma pergunta rápida; qualquer feedback ajuda a melhorar o jogo.'],
       ['Tem compras dentro do app?', 'O jogo tem loja, mas no acesso antecipado as compras são de teste: ninguém é cobrado.'],
@@ -181,7 +181,7 @@ const en: typeof pt = {
     nota: 'Android only · 18+ · Free to join.',
   },
   premios: {
-    h2: 'Beta rewards',
+    h2: 'Early access rewards',
     p: 'The Founder set: four exclusive items for everyone who plays during early access, unlocked as you play. Days add up: every day you complete at least one task counts, even if they are not in a row. Already have an account? You get all four at once.',
     itens: [
       ['background', 'Founder Background', '1 day with a task', 'An exclusive background for your profile.'],
@@ -202,7 +202,7 @@ const en: typeof pt = {
       ['Who can join?', 'Anyone 18 or older with an Android phone that has the Play Store.'],
       ['When will I get access?', 'After the three steps in "How to join", you get early access through the Play Store.'],
       ['What do I need to do after joining?', 'Install through the store link and play at your own pace. Your feedback helps shape the launch.'],
-      ['Will my progress be saved?', 'Yes, your progress is saved to your Soulmon account and carries on when you update the app. Because this is a test version, glitches can happen; if something gets lost, let us know.'],
+      ['Will my progress be saved?', 'Yes, your progress is saved to your Soulmon account and carries on when you update the app. Because this is early access, glitches can happen; if something gets lost, let us know.'],
       ['Can I leave whenever I want?', 'Yes. You decide when to leave the test, and account deletion is under Settings, Your data. Just remember that Google counts 14 consecutive days of participation.'],
       ['Do I need to report bugs?', 'No, it is optional. After your first session we will ask one quick question; any feedback helps improve the game.'],
       ['Are there in-app purchases?', 'The game has a shop, but during early access purchases are test-only: nobody is charged.'],
