@@ -58,7 +58,10 @@ export function lotMissionMarks(i: LotMarkInput): Partial<Record<BuildingId, Que
     const b = m.npc ? m.building : DAILY_EVENT_BUILDING[m.event];
     if (!b) continue;
     const st = dailyStatus(i.dailyMissions, i.day, m);
-    if (st === 'ready') put(b, 'ready'); else if (st === 'available') put(b, 'available');
+    // A Missão do Clã se cumpre em dois lugares (doar no Salão, investigar na Feira): os dois levam a marca.
+    for (const lote of m.event === 'cla' ? [b, 'hall.feira' as const] : [b]) {
+      if (st === 'ready') put(lote, 'ready'); else if (st === 'available') put(lote, 'available');
+    }
   }
   const out: Partial<Record<BuildingId, QuestMark>> = {};
   for (const [id, ms] of Object.entries(acc) as [BuildingId, QuestMark[]][]) { const s = strongestMark(ms); if (s) out[id] = s; }

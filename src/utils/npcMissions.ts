@@ -54,7 +54,7 @@ export const NPC_MISSIONS: readonly NpcMissionDef[] = [
   { id: 'n-zeph', npc: 'exploracao:fenda', event: 'masmorra', target: 3, building: 'exploracao.fenda', material: 'ore',
     namePt: 'Descida na Fenda', nameEn: 'Rift descent', descPt: 'Limpe 3 camadas da Fenda', descEn: 'Clear 3 Endless Rift layers' },
   { id: 'n-aurea', npc: 'hall:guilda', event: 'cla', target: 1, building: 'hall.guilda', material: 'crest',
-    namePt: 'Missão do Clã', nameEn: 'Clan errand', descPt: 'Mande o Soulmon numa missão do Clã', descEn: 'Send your Soulmon on a Clan mission' },
+    namePt: 'Missão do Clã', nameEn: 'Clan errand', descPt: 'Doe no Salão do Clã ou mande o Soulmon investigar na Feira', descEn: 'Donate at the Clan Hall or send your Soulmon to investigate at the Fair' },
   { id: 'n-lume', npc: 'forja:oficina', event: 'foco', target: 1, building: 'forja.oficina', material: 'gear',
     namePt: 'Ciclo de foco', nameEn: 'Focus cycle', descPt: 'Faça 1 ciclo de foco na Oficina', descEn: 'Do 1 focus cycle in the Workshop' },
   { id: 'n-sumi', npc: 'laboratorio:stats', event: 'humor', target: 1, building: 'laboratorio.stats', material: 'cipher',

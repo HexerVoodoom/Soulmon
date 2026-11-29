@@ -7017,6 +7017,12 @@ Estado da `origin/main` ao reconciliar: o último § é o **§511** (Cristal Fun
 - **Farming:** 1 por e-mail verificado (não há login anônimo; `+tag` conta como outro e-mail). Sem proteção nova: o saldo não se transfere.
 - **Desligar:** `ativa: false` para entrega e resgate.
 
+## §550 — Doar ao clã cumpre a Missão do Clã; conquista vira Doador do clã (29/11/2026, dono)
+
+**Decisão.** A diária `n-aurea` se cumpre doando ao clã OU mandando o Soulmon investigar na Feira (paga uma vez por dia). A conquista `mission-clan-shop-3` passa a pedir 3 doações aceitas pelo servidor, mantendo a chave `clanShopBuys` (progresso e resgates preservados); a compra de Buff deixa de contar. Dono da regra: `src/utils/claDoacao.ts`.
+
+**Alternativa que perdeu:** só Investigar contar, com a conquista presa à extinta Loja do clã. **Gatilho de revisão:** a doação deixar de ser limitada a uma por dia no servidor.
+
 ## §P5-ARTE-EVO (provisório, a numerar pela dona dos docs) — Aros de arte no Centro de Evolução e cabeçalhos no Bosque (29/11/2026, dono)
 
 - O nó da árvore e das formas usa o aro do estágio (1 a 5) no lugar do anel em CSS (substitui o de 24/11); a pele sem arte mantém o anel. Estado: brilho (atual), meio apagado (previsto), cinza (trancado).
