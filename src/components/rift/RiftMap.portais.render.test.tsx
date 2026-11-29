@@ -14,6 +14,7 @@ function mount(save: RiftMapSave, language: 'en-US' | 'pt-BR' = 'en-US') {
   return { ...r, onRewind, onTeleport };
 }
 const node = (c: HTMLElement, i: number) => c.querySelector(`[data-rift-node="${i}"]`) as HTMLElement;
+const portal = (c: HTMLElement, k: number) => c.querySelector(`[data-rift-portal="${k}"]`) as HTMLElement;
 async function scrollToNode(c: HTMLElement, i: number) {
   const sc = c.querySelector('[data-rift-map-scroll]') as HTMLElement;
   sc.scrollTop = riftScrollTopFor(i, 640);
@@ -32,52 +33,51 @@ describe('RiftMap — indicador da descida', () => {
 });
 
 describe('RiftMap — portais', () => {
-  it('portal ainda não alcançado: aro tracejado, sem brilho, e tocar só avisa', async () => {
+  it('portal ainda não alcançado: cinza, sem brilho, e tocar só avisa', async () => {
     const { container, getByRole, onTeleport } = mount({ dungeonDepthRecord: 20, dungeonResumeLayer: 19 });
     await scrollToNode(container, 24);
-    const ring = node(container, 24).querySelector('[data-rift-portal]') as HTMLElement;
-    expect(ring.dataset.portalState).toBe('locked');
-    expect(ring.hasAttribute('data-rift-portal-glow')).toBe(false);
-    fireEvent.click(node(container, 24).querySelector('button') as HTMLElement);
+    const p = portal(container, 1);
+    expect(p.dataset.portalState).toBe('locked');
+    expect(p.hasAttribute('data-rift-portal-glow')).toBe(false);
+    expect(p.closest('[data-rift-node]')).toBeNull(); // etapa própria, fora do cartão de andar
+    fireEvent.click(p);
     expect(onTeleport).not.toHaveBeenCalled();
     expect(getByRole('status').textContent).toBeTruthy();
   });
 
-  it('fora de um nó de portal, os portais liberados NÃO brilham', async () => {
-    const { container } = mount({ dungeonDepthRecord: 100, dungeonResumeLayer: 51 });
+  it('fora de um portal, os liberados NÃO brilham e tocar não teleporta', async () => {
+    const { container, onTeleport, getByRole } = mount({ dungeonDepthRecord: 100, dungeonResumeLayer: 53 });
     await scrollToNode(container, 24);
-    const ring = node(container, 24).querySelector('[data-rift-portal]') as HTMLElement;
-    expect(ring.dataset.portalState).toBe('unlocked');
-    expect(ring.hasAttribute('data-rift-portal-glow')).toBe(false);
+    const p = portal(container, 1);
+    expect(p.dataset.portalState).toBe('unlocked');
+    expect(p.hasAttribute('data-rift-portal-glow')).toBe(false);
+    fireEvent.click(p);
+    expect(onTeleport).not.toHaveBeenCalled();
+    expect(getByRole('status').textContent).toContain('portal');
   });
 
-  it('com o jogador no nó de um portal, todo portal liberado brilha; tocar em outro liberado teletransporta', async () => {
-    const { container, onTeleport } = mount({ dungeonDepthRecord: 100, dungeonResumeLayer: 99 }); // no portal 100 (nó 49)
-    const here = node(container, 49).querySelector('[data-rift-portal]') as HTMLElement;
+  it('com o jogador num portal, todo portal liberado brilha; tocar em outro liberado teletransporta', async () => {
+    const { container, onTeleport } = mount({ dungeonDepthRecord: 100, dungeonResumeLayer: 99 }, 'en-US');
+    cleanup();
+    const m = mount({ dungeonDepthRecord: 100, dungeonResumeLayer: 101 });
+    await scrollToNode(m.container, 49);
+    const here = portal(m.container, 2);
     expect(here.hasAttribute('data-rift-portal-glow')).toBe(true);
     expect(here.dataset.portalState).toBe('here');
-    await scrollToNode(container, 24);
-    const ring = node(container, 24).querySelector('[data-rift-portal]') as HTMLElement;
-    expect(ring.hasAttribute('data-rift-portal-glow')).toBe(true);
-    fireEvent.click(node(container, 24).querySelector('button') as HTMLElement);
-    expect(onTeleport).toHaveBeenCalledExactlyOnceWith(1);
+    await scrollToNode(m.container, 24);
+    const other = portal(m.container, 1);
+    expect(other.hasAttribute('data-rift-portal-glow')).toBe(true);
+    fireEvent.click(other);
+    expect(m.onTeleport).toHaveBeenCalledExactlyOnceWith(1);
+    expect(onTeleport).not.toHaveBeenCalled();
+    void container;
   });
 
   it('com descida em andamento, tocar no portal só avisa (não teleporta)', async () => {
-    const { container, onTeleport, getByRole } = mount({ dungeonDepthRecord: 100, dungeonAway: { layer: 100 } });
+    const { container, onTeleport, getByRole } = mount({ dungeonDepthRecord: 100, dungeonAway: { layer: 101 } });
     await scrollToNode(container, 24);
-    fireEvent.click(node(container, 24).querySelector('button') as HTMLElement);
+    fireEvent.click(portal(container, 1));
     expect(onTeleport).not.toHaveBeenCalled();
     expect(getByRole('status').textContent).toContain('Rift');
-  });
-
-  it('nó logo abaixo do portal atual: "Descer" aplica direto (sem o "Sem volta")', () => {
-    const { container, onRewind } = mount({ dungeonDepthRecord: 150, dungeonResumeLayer: 49 }); // no portal 50 (nó 24)
-    const doc = container.ownerDocument;
-    fireEvent.click(node(container, 25).querySelector('button') as HTMLElement);
-    expect(doc.body.textContent).toContain('Go down to these floors?');
-    fireEvent.click(doc.querySelector('[data-rift-ask-yes]') as HTMLElement);
-    expect(onRewind).toHaveBeenCalledExactlyOnceWith(25);
-    expect(doc.querySelector('[data-rift-sure-yes]')).toBeNull();
   });
 });

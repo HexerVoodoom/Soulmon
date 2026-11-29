@@ -6954,7 +6954,6 @@ Estado da `origin/main` ao reconciliar: o último § é o **§511** (Cristal Fun
 - Reverte o desligamento de 17/11/2026 (a intro por lote não abria sozinha). Alternativa que perdeu: somar a intro por área às atuais.
 - Falsifica: relato de que a intro interrompe quem já joga (aí passaria a semear o visto para saves antigos).
 
-
 ## §P5-RECIBOS (provisório, a numerar pela dona dos docs) — Achados do foco: um recibo soma uma vez (29/11/2026, spec 15.4)
 
 - **Defeitos:** reabrir o quadro somava de novo todos os recibos do dia nos achados da sessão; o recibo pago no razão de ontem não voltava no GET (a consulta usava só o dia de hoje).
@@ -6966,3 +6965,11 @@ Estado da `origin/main` ao reconciliar: o último § é o **§511** (Cristal Fun
 - **Decisão:** no Pesadelo, todo ataque do companheiro invocado (pet `dot`, `direct` ou misto) vira UM golpe extra logo após o especial, com o mesmo total dos ticks que substitui. Buff e cura continuam; outros modos inalterados. Amplia o §495 (que cobria só o `dot`).
 - **Alternativa que perdeu:** ataque extra a cada ataque básico do jogador (aumentaria o dano total).
 - **Gatilho de revisão:** o Pesadelo ficar fácil ou difícil demais.
+
+## §P3-PORTAL (provisório, a renumerar pela dona dos docs) — o portal do Rift é uma etapa sem combate (29/11/2026, dono)
+
+- Decisão: camada 50k = portal, sem luta, entre os andares (99 combate, 100 portal, 101 combate). Numeração, recorde e ranking preservados; sem migração de save.
+- Escolhas da P3 onde o dono não falou: o portal não gasta energia nem paga Bits/Vínculo/sorteio de marco; conta como camada do dia (o servidor limita o ranking pela contagem); marcos de profundidade e faixas do mês seguem pagos.
+- Alternativa que perdeu: renumerar os andares (mexeria em recorde e ranking).
+- Falsifica: reclamação de recompensa perdida nas camadas 50k, ou ranking recusando recorde legítimo.
+- Correção junto: o servidor ancorava o ranking em R (não R+1) para recorde ímpar, herdado do §477; `riftStartLayer` do servidor agora é igual a `startLayerFor`. Âncora já gravada no mês corrente não é reescrita.

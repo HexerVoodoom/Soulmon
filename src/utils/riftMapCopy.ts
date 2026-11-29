@@ -22,10 +22,9 @@ export interface RiftMapCopy {
   portalAria: (layer: number, state: 'locked' | 'unlocked' | 'here') => string;
   portalWord: string;
   portalLockedNote: string;
+  /** Toque num portal liberado sem estar em portal nenhum. */
+  portalFromNote: string;
   portalUnlockedToast: string;
-  /** O nó logo abaixo do portal onde o jogador está: seguir sem usar o portal. */
-  downTitle: string;
-  downYes: string;
   teleportNote: (layer: number) => string;
 }
 
@@ -52,9 +51,8 @@ export function riftMapCopy(isPt: boolean): RiftMapCopy {
     portalAria: (l, st) => `Portal da camada ${l}, ${st === 'here' ? 'você está aqui' : st === 'unlocked' ? 'desbloqueado, toque para teletransportar' : 'bloqueado'}`,
     portalWord: 'Portal',
     portalLockedNote: 'Esse portal ainda não foi desbloqueado.',
+    portalFromNote: 'Para teletransportar, esteja em um portal.',
     portalUnlockedToast: 'Portal desbloqueado',
-    downTitle: 'Descer para estes andares?',
-    downYes: 'Descer',
     teleportNote: l => `Teletransportado. A próxima descida começa no andar ${l}.`,
   } : {
     title: 'Rift map',
@@ -78,9 +76,8 @@ export function riftMapCopy(isPt: boolean): RiftMapCopy {
     portalAria: (l, st) => `Layer ${l} portal, ${st === 'here' ? 'you are here' : st === 'unlocked' ? 'unlocked, tap to teleport' : 'locked'}`,
     portalWord: 'Portal',
     portalLockedNote: "This portal isn't unlocked yet.",
+    portalFromNote: 'To teleport, stand at a portal.',
     portalUnlockedToast: 'Portal unlocked',
-    downTitle: 'Go down to these floors?',
-    downYes: 'Go down',
     teleportNote: l => `Teleported. Your next descent starts at floor ${l}.`,
   };
 }

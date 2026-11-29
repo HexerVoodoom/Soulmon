@@ -16,7 +16,7 @@ describe('riftMap — dados', () => {
       expect(n.index).toBe(i);
       expect(n.element).toBe(ELEMENTOS_DA_MASMORRA[i]);
       expect(n.floors).toEqual([2 * i + 1, 2 * i + 2]);
-      expect(n.label).toBe(`${2 * i + 1}-${2 * i + 2}`);
+      expect(n.label).toBe((2 * i + 2) % 50 === 0 && 2 * i + 2 <= 500 ? `${2 * i + 1}` : `${2 * i + 1}-${2 * i + 2}`); // a camada de portal não é luta
     });
     expect(nodes.slice(0, 20).every(n => n.count === 1)).toBe(true);
     expect(nodes[20].count).toBe(2);
