@@ -529,6 +529,7 @@ async function aplicarCompraVerificada(env, saveId, {
 }
 __name(aplicarCompraVerificada, "aplicarCompraVerificada");
 var COURTESY_PROVIDER = "courtesy";
+var GIFT_PROVIDER = "gift";
 var COURTESY_COUNT_KEY = "courtesy:count";
 var COURTESY_DEFAULT_MAX = 25;
 function courtesyOrderId(saveId) {
@@ -568,7 +569,7 @@ var AUDIT_MAX_ORDERS = 20;
 async function auditRefunds(env, saveId, isVoided, now = Date.now()) {
   const ent = await readEntitlement(env, saveId);
   if (now - (ent.auditedAt || 0) < AUDIT_INTERVAL_MS) return { ent, revoked: [] };
-  const pending = ent.orderDetails.filter((o) => !o.voided).slice(-AUDIT_MAX_ORDERS);
+  const pending = ent.orderDetails.filter((o) => !o.voided && o.provider !== GIFT_PROVIDER).slice(-AUDIT_MAX_ORDERS);
   if (pending.length === 0) return { ent, revoked: [] };
   const voidedIds = [];
   for (const order of pending) {
@@ -5547,7 +5548,7 @@ async function handleDeleteConfirm(env, saveId, body) {
   for (const k of c.steamLicenseKeys) await tentar(k, () => store.delete(k));
   let semAnonimizar = [];
   if (c.entitlement) {
-    const ids3 = (Array.isArray(c.entitlement.consumedOrders) ? c.entitlement.consumedOrders : []).filter((o) => typeof o === "string" && !o.startsWith("steam:own:") && !o.startsWith("courtesy:"));
+    const ids3 = (Array.isArray(c.entitlement.consumedOrders) ? c.entitlement.consumedOrders : []).filter((o) => typeof o === "string" && !o.startsWith("steam:own:") && !o.startsWith("courtesy:") && !o.startsWith("gift:"));
     if (c.entitlement.sub?.rootHash) ids3.push(`play:sub:${c.entitlement.sub.rootHash}`);
     semAnonimizar = await anonimizarClaims(env, ids3);
     for (const o of semAnonimizar) falhou.push(`ord:${o}`);
@@ -5564,7 +5565,7 @@ async function handleDeleteConfirm(env, saveId, body) {
       tier: ehCortesia ? "paid" : "demo",
       credits: 0,
       // `semAnonimizar`: só fica o que falhou, para o retry reencontrar o pedido.
-      consumedOrders: (Array.isArray(ent.consumedOrders) ? ent.consumedOrders : []).filter((o) => typeof o === "string" && (o.startsWith(COURTESY_PREFIX) || semAnonimizar.includes(o))),
+      consumedOrders: (Array.isArray(ent.consumedOrders) ? ent.consumedOrders : []).filter((o) => typeof o === "string" && (o.startsWith(COURTESY_PREFIX) || o.startsWith("gift:") || semAnonimizar.includes(o))),
       orderDetails: (Array.isArray(ent.orderDetails) ? ent.orderDetails : []).filter((o) => typeof o?.orderId === "string" && o.orderId.startsWith(COURTESY_PREFIX)),
       auditedAt: ent.auditedAt,
       // ANTIABUSO (dono, 11/10/2026; `abuso-e-custo` V1.2): os contadores de
@@ -11716,8 +11717,29 @@ var CARTAS_GLOBAIS = [
       bodyEn: "Now, here at the Hexsmith, you can rename your Soulmon (pencil button) and its special (flame button), for 200 Bits each.",
       npc: "hexsmith"
     }
+  },
+  // PRESENTE DE 50 CRÉDITOS (dono, 29/11/2026). `creditos` é a ÚNICA fonte do valor: nunca vem da carta gravada nem do cliente.
+  // Entregue a quem abrir a caixa entre `desde` e `ate` (até 30/11 23:59 BRT); resgatável por `PRAZO_PRESENTE_MS` a partir da entrega.
+  {
+    id: "presente-50-creditos-2026-11",
+    ativa: true,
+    desde: Date.UTC(2026, 10, 29, 3, 0),
+    ate: Date.UTC(2026, 11, 1, 3, 0),
+    creditos: 50,
+    carta: {
+      titlePt: "Um presente para voc\xEA",
+      titleEn: "A gift for you",
+      bodyPt: "Um presente para voc\xEA: obrigado por jogar! Aqui v\xE3o 50 diamantes para o seu Soulmon.",
+      bodyEn: "A gift for you: thank you for playing! Here are 50 diamonds for your Soulmon.",
+      npc: "mensageiro"
+    }
   }
 ];
+var PRAZO_PRESENTE_MS = 7 * 864e5;
+function presenteDe(mid) {
+  return CARTAS_GLOBAIS.find((g) => g.ativa === true && (g.creditos ?? 0) > 0 && `global:${g.id}` === mid) ?? null;
+}
+__name(presenteDe, "presenteDe");
 function cartasGlobaisAtivas(now = Date.now()) {
   return CARTAS_GLOBAIS.filter((g) => g.ativa === true && now >= g.desde && now < g.ate).map((g) => ({ ...g.carta, mid: `global:${g.id}`, kind: "global" }));
 }
@@ -11739,6 +11761,7 @@ function sanitizeMail(m) {
   const bodyPt = texto(m.bodyPt, 400);
   const bodyEn = texto(m.bodyEn, 400);
   if (!mid || !bodyPt || !bodyEn) return null;
+  const presente = m.kind === "global" ? presenteDe(mid) : null;
   return {
     mid,
     bodyPt,
@@ -11748,6 +11771,7 @@ function sanitizeMail(m) {
     bits: inteiro(m.bits, MAIL_BITS_MAX),
     emblems: inteiro(m.emblems, MAIL_EMBLEMS_MAX),
     ...MAIL_ITEMS.has(m.item) ? { item: m.item } : {},
+    ...presente ? { credits: presente.creditos } : {},
     at: inteiro(m.at, Number.MAX_SAFE_INTEGER),
     read: m.read === true || inteiro(m.claimedAt, Number.MAX_SAFE_INTEGER) > 0,
     claimedAt: inteiro(m.claimedAt, Number.MAX_SAFE_INTEGER),
@@ -11771,8 +11795,14 @@ var tituloDe = /* @__PURE__ */ __name((corpo) => {
   const f = corpo.split(/(?<=[.!?])\s/)[0] || corpo;
   return f.length > 60 ? `${f.slice(0, 57)}...` : f;
 }, "tituloDe");
-var pendingReward = /* @__PURE__ */ __name((m) => (m.bits > 0 || m.emblems > 0 || !!m.item) && !m.claimedAt, "pendingReward");
-var expirada = /* @__PURE__ */ __name((m, now) => !pendingReward(m) && m.at > 0 && now - Math.max(m.at, m.claimedAt) > MAIL_TTL_MS, "expirada");
+var pendingReward = /* @__PURE__ */ __name((m) => (m.bits > 0 || m.emblems > 0 || m.credits > 0 || !!m.item) && !m.claimedAt, "pendingReward");
+var presenteVencido = /* @__PURE__ */ __name((m, now) => {
+  if (!(m.credits > 0) || m.claimedAt) return false;
+  const p = presenteDe(m.mid);
+  return !p || now >= Math.min(m.at, p.ate) + PRAZO_PRESENTE_MS;
+}, "presenteVencido");
+var podePagarPresente = /* @__PURE__ */ __name((env) => !!env?.DB && !!env?.FIREBASE_PROJECT_ID, "podePagarPresente");
+var expirada = /* @__PURE__ */ __name((m, now) => presenteVencido(m, now) || !pendingReward(m) && m.at > 0 && now - Math.max(m.at, m.claimedAt) > MAIL_TTL_MS, "expirada");
 function cortar(q) {
   const out = [...q];
   while (out.length > QUEUE_MAX) {
@@ -11882,6 +11912,7 @@ async function readMail(env, kv2, id, now = Date.now()) {
   if (!isSimuladoId(id)) {
     for (const g of cartasGlobaisAtivas(now)) {
       if (rec.done.includes(g.mid) || rec.q.some((m) => m.mid === g.mid)) continue;
+      if (presenteDe(g.mid) && !podePagarPresente(env)) continue;
       const msg = sanitizeMail({ ...g, at: now });
       if (!msg) continue;
       msg.read = false;
@@ -11922,24 +11953,42 @@ async function reivindicar(db, id, mid, now) {
   }
 }
 __name(reivindicar, "reivindicar");
-async function claimMail(kv2, id, mids, now = Date.now(), db) {
+async function claimMail(kv2, id, mids, now = Date.now(), db, env) {
   const rec = await ler(kv2, id);
   const alvo = mids === null ? null : alvoDe(mids);
-  const candidatas = rec.q.filter((m) => pendingReward(m) && (!alvo || alvo.has(m.mid)));
+  const candidatas = rec.q.filter((m) => pendingReward(m) && (!alvo || alvo.has(m.mid)) && !(m.credits > 0 && (!podePagarPresente(env) || isSimuladoId(id) || presenteVencido(m, now))));
   if (!candidatas.length) return [];
   const ganhas = /* @__PURE__ */ new Set();
-  for (const m of candidatas) if (!db || await reivindicar(db, id, m.mid, now)) ganhas.add(m.mid);
+  for (const m of candidatas.filter((c) => c.credits > 0)) {
+    const { duplicate } = await applyVerifiedPurchase(env, id, {
+      orderId: `${GIFT_PROVIDER}:${m.mid.slice("global:".length)}:${id}`,
+      grantTier: null,
+      grantCredits: m.credits,
+      grantFrame: null,
+      provider: GIFT_PROVIDER,
+      productId: m.mid,
+      purchaseToken: null
+    });
+    if (!duplicate) ganhas.add(m.mid);
+  }
+  const reivindicadas = [];
+  for (const m of candidatas.filter((c) => !(c.credits > 0))) {
+    if (!db || await reivindicar(db, id, m.mid, now)) {
+      ganhas.add(m.mid);
+      reivindicadas.push(m.mid);
+    }
+  }
   const granted = [];
   const resgatadas = new Set(candidatas.map((m) => m.mid));
   rec.q = rec.q.map((m) => {
     if (!resgatadas.has(m.mid)) return m;
-    if (ganhas.has(m.mid)) granted.push({ mid: m.mid, titlePt: m.titlePt, titleEn: m.titleEn, bits: m.bits, emblems: m.emblems, ...m.item ? { item: m.item } : {} });
+    if (ganhas.has(m.mid)) granted.push({ mid: m.mid, titlePt: m.titlePt, titleEn: m.titleEn, bits: m.bits, emblems: m.emblems, ...m.credits ? { credits: m.credits } : {}, ...m.item ? { item: m.item } : {} });
     return { ...m, read: true, claimedAt: now };
   });
   try {
     await gravar2(kv2, id, rec);
   } catch (err2) {
-    if (db) for (const mid of ganhas) await db.prepare("DELETE FROM order_claims WHERE order_id = ?").bind(claimRow(id, mid)).run();
+    if (db) for (const mid of reivindicadas) await db.prepare("DELETE FROM order_claims WHERE order_id = ?").bind(claimRow(id, mid)).run();
     throw err2;
   }
   return granted;
@@ -16911,7 +16960,7 @@ async function handleCommunity(context) {
     const denied = await denyUnlessOwner(id);
     if (denied) return denied;
     if (body.all !== true && !midsValidos(body.mids)) return json3({ error: "invalid mids" }, 400);
-    return json3({ ok: true, granted: await claimMail(kvOrThrow(env), id, body.all === true ? null : body.mids, Date.now(), env.DB ?? null) });
+    return json3({ ok: true, granted: await claimMail(kvOrThrow(env), id, body.all === true ? null : body.mids, Date.now(), env.DB ?? null, env) });
   }
   if (action === "mailDelete" && method === "POST") {
     const denied = await denyUnlessOwner(id);
@@ -22741,7 +22790,7 @@ async function onRequest10({ request, env }) {
 }
 __name(onRequest10, "onRequest");
 
-// ../.wrangler/tmp/pages-TTCHYB/functionsRoutes-0.7429691798726417.mjs
+// ../.wrangler/tmp/pages-FzP4RZ/functionsRoutes-0.24690575561442818.mjs
 var routes = [
   {
     routePath: "/api/account",
