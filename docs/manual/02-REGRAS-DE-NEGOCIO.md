@@ -5419,7 +5419,7 @@ vindo do servidor).
 
 **Em uma frase.** Um diretório onde a pessoa só entra se escolher entrar, com
 verbos de DAR e nenhum de comparar — e o cooperativo, que desde 29/09/2026 é a
-**Clã** (roda de até 12, [§56-A](#guilda)): nada nela se ordena entre pessoas.
+**Clã** (roda de até 6, [§56-A](#guilda)): nada nela se ordena entre pessoas.
 
 **A regra.** Duas superfícies, um servidor: o **diretório** (quem aparece, e o
 que dele trafega) e o **cooperativo** (o grupo da semana). As duas obedecem à
@@ -5503,7 +5503,7 @@ em **`functions/api/_coop.js`** (dono único):
 
 | Constante | Valor | O que faz |
 |---|---|---|
-| `COOP_MAX_MEMBERS` (= `GUILD_MAX_MEMBERS`) | **12** (⚰️ era 4 até o Clã) | teto da roda |
+| `COOP_MAX_MEMBERS` (= `GUILD_MAX_MEMBERS`) | **6** (⚰️ era 4 antes do Clã e 12 até 29/11/2026) | teto do clã; quem já tinha 7+ em 29/11/2026 segue com `COOP_MAX_LEGADO` = 12 para sempre (marca `teto` no registro) |
 | `PRESENCA_NOMINAL_MAX` | 4 | até aqui a presença é nominal; a partir de 5 ninguém tem estado |
 | `COOP_CHECKINS_POR_MEMBRO` | 5 | **5 e não 7** (ainda existe no servidor; o cliente não desenha a barra semanal desde o Clã) |
 | `COOP_TTL` | 120 dias | as chaves do grupo renovam JUNTAS; **clã com Bosque plantado (`bosqueProgress > 0`) não expira** (G17a) |
@@ -5593,7 +5593,7 @@ Além disso `src/components/PlayerDetailModal.tsx` e
 <a id="guilda"></a>
 ## 56-A. 🌳 O Clã: Bosque, fio, marés, Feira e resgate
 
-**Em uma frase.** Uma roda de até 12 pessoas que **constrói junto e nunca cobra**:
+**Em uma frase.** Uma roda de até 6 pessoas que **constrói junto e nunca cobra**:
 cada dia de presença é um fio, os fios fecham o dia e o Bosque só cresce; uma vez
 por semana a roda encontra um fenômeno da Malha e o dissipa (ou ele recua) sem
 que ninguém saiba quem bateu quanto.
@@ -5603,7 +5603,7 @@ que ninguém saiba quem bateu quanto.
 
 | Peça | O que é | Regra |
 |---|---|---|
-| **Roda** | o Clã em si | teto `GUILD_MAX_MEMBERS` = **12**; **um coletivo por pessoa** (D-G1); entrada só por código de 8 caracteres (sem 0/O/1/I); **sem expulsão** (G7) — o anfitrião renomeia e troca o código; se o anfitrião sai, a vez passa ao membro mais antigo, em silêncio. |
+| **Roda** | o Clã em si | teto `GUILD_MAX_MEMBERS` = **6** (clã que já tinha 7+ segue com 12; Buff e seiva seguem o teto do clã, REGISTRO §P-CLA-6); **um coletivo por pessoa** (D-G1); entrada só por código de 8 caracteres (sem 0/O/1/I); **sem expulsão** (G7) — o anfitrião renomeia e troca o código; se o anfitrião sai, a vez passa ao membro mais antigo, em silêncio. |
 | **Fio** | a presença do dia | `guildThread`: **um por pessoa por dia do jogador**, vale `FIO_PER_MEMBER_DAY` = 1, nunca peso nem contagem de tarefa (LV-G8). Firma com a meta de **CORAÇÃO** (`heartGoalFor`, `META_DO_FIO = 'heart'`, **G1** — adotado por padrão, **aguarda confirmação do dono**, `REGISTRO` §5.5): o dia parcial que protege o coração também firma; o servidor confere `done ≥ heart` quando o corpo traz os números. |
 | **Bosque** | a obra da roda | cada dia FECHADO soma `fios do dia ÷ ativos do dia` (teto 1,0); **só soma** (LV-G3) — nada subtrai. Estágios por `BOSQUE_THRESHOLDS` = **2 / 10 / 25 / 50 / 90** dias-de-clã: Clareira → Ramagem → Copa → Mata → Bosque antigo. O cliente recebe estágio e um binário `perto` (≥ 80% do intervalo), **nunca** "faltam N" nem razão. |
 | **Viajante** | quem sumiu | sem fio há `TRAVELER_AFTER_WEEKS` = **4** semanas sai do denominador e **continua na roda** — derivado, nunca gravado, invisível para todos. |
@@ -6358,7 +6358,7 @@ Tudo abaixo é o que o código de `5229b1be` faz. Decisões: `REGISTRO-DE-DECISO
 
 **🏆 Conquistas e Pontos de Conquista (§194).** 15 conquistas (6 novas lendo `defeatedElements`: `dex-base-all`, `dex-fused-25/50/100`, `dex-fused-all`, `dex-all`). **Pontos de Conquista** = prestígio, não gastável, sem ranking, DERIVADO das abertas (`ACHIEVEMENT_POINTS`, 5 a 100; nunca gravado). **Bits por conquista:** `ACHIEVEMENT_BITS` (10 a 150), pagos uma vez; o pago mora em `conquistasPagas` (save, sanitizado; espelho `functions/api/_conquistas.js`). Resgates de missão mostram o ganho exato (`mostrarGanho`).
 
-**🏘️ Procurar clã (§203).** ⚠️ Emenda à regra "entrada só por código": quem não tem clã vê o diretório de clãs com vaga (tamanho < `COOP_MAX_MEMBERS` = 12) e **pede para entrar**; o **anfitrião aprova** (Recusar à esquerda, Aceitar à direita) — entra sem código. Consentimento ativo do anfitrião é o que o código protegia; a lista mostra só nome e "n de max". Servidor: `_claDiretorio.js` + `guild.js` (`guildDirectory`, `guildRequest`, `guildRequestCancel`, `guildRequests`, `guildRequestDecide`, `guildRequestsOpen`); a vaga é conferida na aprovação; 10 pedidos/hora por pessoa. Chave "Aceitar pedidos" do anfitrião (padrão ligada; desligada tira o clã do diretório). Sem expulsão (G7) e sair sem perda (LV-G5) não mudam.
+**🏘️ Procurar clã (§203).** ⚠️ Emenda à regra "entrada só por código": quem não tem clã vê o diretório de clãs com vaga (tamanho < `COOP_MAX_MEMBERS` = 6, ou 12 no clã antigo) e **pede para entrar**; o **anfitrião aprova** (Recusar à esquerda, Aceitar à direita) — entra sem código. Consentimento ativo do anfitrião é o que o código protegia; a lista mostra só nome e "n de max". Servidor: `_claDiretorio.js` + `guild.js` (`guildDirectory`, `guildRequest`, `guildRequestCancel`, `guildRequests`, `guildRequestDecide`, `guildRequestsOpen`); a vaga é conferida na aprovação; 10 pedidos/hora por pessoa. Chave "Aceitar pedidos" do anfitrião (padrão ligada; desligada tira o clã do diretório). Sem expulsão (G7) e sair sem perda (LV-G5) não mudam.
 
 **🌿 Bosque: o ataque ao Plantio é luta (§204).** ⚰️ `plantioDefesa.ts` (resolução instantânea) foi apagado. "Lutar" abre `GroveRaidFight` contra 3 pragas ao mesmo tempo (`groveRaid.ts`, `groveRaidLineup`, força = `dungeonFoe` andar 1) com torcida, anel e esquiva. Vencer → `claProteger`; perder/sair → **custo zero**, nova semente (a planta nunca morre). Inimigos temáticos em `temaInimigos.ts` (`kind:'api'`, fora do `ENEMY_ROSTER`); Soul Barrage renovada. Arte própria pendente (placeholder = criatura base do elemento).
 
@@ -6453,7 +6453,7 @@ Sorte fixa por Soulmon decide quantos componentes o elemento tem em cada estági
 
 **🎪 Mercador — a loja (10/11/2026, REGISTRO §279; antes «feira de verdade»).** Rara (`FEIRA_LOJA_PCT` = 8% das voltas): vendedor com 4 a 6 itens do Mercado/Hexsmith, 10% a 50% de desconto, só Bits, sem ingredientes, 1 por item; servidor decide e grava a oferta do dia. Ver `PLANO-FEIRA-CHEFE.md` §12.
 
-**💠 Buffs do clã e doação diária (10/11/2026, REGISTRO §281).** *Doação:* uma por pessoa por dia do jogador, 50 ou 100 Bits (`CASA_DOACOES`), do saldo (`spendBitsIfCovered`; desde §373 o Bit vindo de Crédito também doa); o servidor recusa outro valor (400) e a 2ª no dia (429); o valor mostra o `BitsAmount`. *Tesouro:* Bits doados (`bitsDaCasa`) − gasto em Buffs (`coopBuffs:<gid>`); a doação também rende seiva (10 Bits = 1 ponto) do mesmo registro, e gastar o tesouro não tira seiva. *Buffs* (`_buffsCla.js`, ação `guildBuffBuy`, só o anfitrião, `buffId`+`opId`): gauge +5% no crédito diário, nunca acima do teto do estágio (`aplicarBuffClaGauge`); Feira de verdade 8% → 12% (`FEIRA_LOJA_PCT_BUFF`); drop ×1,10 (`heartDropChance`); energia +10% (`regenPoints`, multiplica com o sono). 7 dias desde a compra, recomprar estende, um por tipo. Preço `round(0,9 × 12 × 100 × 7) = 7560`. A ação `guildShopBuy` devolve 404 `gone` (§375; 410 desloga cliente antigo).
+**💠 Buffs do clã e doação diária (10/11/2026, REGISTRO §281).** *Doação:* uma por pessoa por dia do jogador, 50 ou 100 Bits (`CASA_DOACOES`), do saldo (`spendBitsIfCovered`; desde §373 o Bit vindo de Crédito também doa); o servidor recusa outro valor (400) e a 2ª no dia (429); o valor mostra o `BitsAmount`. *Tesouro:* Bits doados (`bitsDaCasa`) − gasto em Buffs (`coopBuffs:<gid>`); a doação também rende seiva (10 Bits = 1 ponto) do mesmo registro, e gastar o tesouro não tira seiva. *Buffs* (`_buffsCla.js`, ação `guildBuffBuy`, só o anfitrião, `buffId`+`opId`): gauge +5% no crédito diário, nunca acima do teto do estágio (`aplicarBuffClaGauge`); Feira de verdade 8% → 12% (`FEIRA_LOJA_PCT_BUFF`); drop ×1,10 (`heartDropChance`); energia +10% (`regenPoints`, multiplica com o sono). 7 dias desde a compra, recomprar estende, um por tipo. Preço `round(0,9 × teto do clã × 100 × 7)`: 3780 no teto 6, 7560 no clã antigo de teto 12. No clã de teto 6 a seiva de doação, missão, chefe e Trilha vale em dobro (`ritmoDaSeiva`); o tesouro não dobra (REGISTRO §P-CLA-6). A ação `guildShopBuy` devolve 404 `gone` (§375; 410 desloga cliente antigo).
 
 - **Focos extras do dia (§302)** — depois dos 4 focos recompensados, o 5º, 6º e 7º dão um item simples cada (sem Bits); o 8º em diante não rende. Regra do servidor (`completionLoot`), com os tetos diários de itens da jornada.
 

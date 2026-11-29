@@ -14,7 +14,7 @@ import { sanitizeFeiraLoja, type FeiraLoja } from './feiraLoja';
 import { BUFF_PRECO, rememberClanBuffs, sanitizeBuffsAtivos, type BuffsAtivos } from './guildBuffs';
 export type { FeiraEvento, FeiraResumo, FeiraAttack, FeiraClaim, FeiraTrail, FeiraTrailDone, FeiraSolution };
 import {
-  GUILD_PRESENCE_NOMINAL_MAX, GROVE_STAGES, GUILD_GESTURES, TIDE_SIZES, RAID_PHENOMENA, CASA_STAGES,
+  GUILD_MAX_MEMBERS, GUILD_LEGACY_MAX_MEMBERS, GUILD_PRESENCE_NOMINAL_MAX, GROVE_STAGES, GUILD_GESTURES, TIDE_SIZES, RAID_PHENOMENA, CASA_STAGES,
   type CasaStageId, type GroveStageId, type GuildGesture, type TideSize, type RaidPhenomenon,
 } from './guildRules';
 
@@ -485,6 +485,8 @@ export interface GuildView {
   requestsOpen: boolean;
   size: number;
   full: boolean;
+  /** Teto DESTE clã (6; clã antigo, 12). Servidor antigo = ausente. */
+  max?: number;
   /** Ordem de chegada — a UI NÃO reordena. */
   members: GuildMember[];
   /** `null` com ≤4 membros ou sem fio hoje. É `true` ou `null`, nunca um número. */
@@ -684,6 +686,7 @@ export function sanitizeGuildView(raw: unknown): GuildView | null {
     requestsOpen: r.requestsOpen !== false,
     size,
     full: r.full === true,
+    max: r.max === GUILD_LEGACY_MAX_MEMBERS ? GUILD_LEGACY_MAX_MEMBERS : GUILD_MAX_MEMBERS,
     members,
     threadedToday: size > GUILD_PRESENCE_NOMINAL_MAX && r.threadedToday === true ? true : null,
     mine: {

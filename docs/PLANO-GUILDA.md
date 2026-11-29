@@ -1,5 +1,7 @@
 # Plano: a Guilda do Soulmon (o Bosque e a Feira)
 
+> **Emenda de 29/11/2026 (dono):** o teto do clã passou de 12 para **6** (`REGISTRO-DE-DECISOES.md` §P-CLA-6). Onde este plano diz 12 como teto, vale 6, salvo no clã que já tinha 7+ (segue com 12).
+
 > **Dono:** dono do produto (decide) · redação: sessão de consolidação da Guilda · **Data:** 29/09/2026 · **Estado:** rascunho (em execução; G1 confirmado em 29/09/2026)
 > **Etiqueta:** plano. Descreve o que se pretende; **o estado é o código**. ⚠️ Atualizado em 29/09/2026: o núcleo (WPG-0..12) **está implementado** — servidor em `functions/api/guild.js` + `_coop.js`, cliente em `GuildSheet.tsx`; o que falta está no `docs/STATUS.md` (widget WPG-14, arte real WPG-13/WPG-A, wireframes WPG-W, manual WPG-15).
 > **Verificação:** `node docs/reviews/guilda/sim/guilda-sim.mjs 42 200` reproduz a §8; `npx vitest run src/docsManual.contract.test.ts` exige que este arquivo esteja indexado no `00-MAPA.md` §6.2. Os testes citados como "régua proposta" **ainda não existem**: nascem no WP que os cita (§14).

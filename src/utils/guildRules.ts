@@ -9,7 +9,11 @@
  */
 
 /** Teto de pessoas por roda (`COOP_MAX_MEMBERS`/`GUILD_MAX_MEMBERS` no servidor). */
-export const GUILD_MAX_MEMBERS = 12;
+export const GUILD_MAX_MEMBERS = 6;
+
+/** Teto do clã que já tinha 7+ quando o teto caiu (`COOP_MAX_LEGADO`): segue com 12. É também a maior roda que
+ *  o Bosque desenha. Qual dos dois vale para um clã quem diz é o servidor (`GuildView.max`). */
+export const GUILD_LEGACY_MAX_MEMBERS = 12;
 
 /** Até quantas pessoas a presença é nominal (`PRESENCA_NOMINAL_MAX`). A partir
  *  de `GUILD_PRESENCE_NOMINAL_MAX + 1` ninguém tem estado de presença. */

@@ -1,6 +1,5 @@
 import { describe, it, expect } from 'vitest';
 import { onRequest } from './guild.js';
-import { COOP_MAX_MEMBERS } from './_coop.js';
 import { CASA_BITS_POR_DIA, CASA_DOACOES } from './_casa.js';
 import { FEIRA_LOJA_PCT, FEIRA_LOJA_PCT_BUFF, haFeiraDeVerdade } from './_feiraLoja.js';
 import {
@@ -33,10 +32,10 @@ describe('o preço dos Buffs sai de constantes (nunca à mão)', () => {
   it('90% da doação semanal máxima de um clã cheio', () => {
     expect(CASA_DOACOES).toEqual([50, 100]);
     expect(BUFF_DIAS).toBe(7);
-    expect(BUFF_PRECO).toBe(Math.round(0.9 * COOP_MAX_MEMBERS * CASA_BITS_POR_DIA * 7));
-    expect(BUFF_PRECO).toBe(7560);
+    expect(BUFF_PRECO).toBe(Math.round(0.9 * 6 * CASA_BITS_POR_DIA * 7));
+    expect(BUFF_PRECO).toBe(3780);
     // um clã cheio doa no máximo 8400 por semana: cabe UM buff e sobra pouco (840), nunca dois
-    const semanal = COOP_MAX_MEMBERS * CASA_BITS_POR_DIA * 7;
+    const semanal = 6 * CASA_BITS_POR_DIA * 7;
     expect(BUFF_PRECO).toBeLessThan(semanal);
     expect(2 * BUFF_PRECO).toBeGreaterThan(semanal);
   });

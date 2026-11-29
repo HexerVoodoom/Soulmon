@@ -1683,7 +1683,7 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 **Régua:** `src/utils/guildHouse.test.ts`.
 
 ### `src/utils/groveWalkers.ts`
-**Dono de:** a parte PURA dos membros andando no Bosque (D-51/D-52, 19/10/2026): TODOS os membros (teto `GROVE_WALKERS_MAX` = `GUILD_MAX_MEMBERS` = 12), na ordem de chegada, sem estado de presença (acima de 4 ninguém o tem); posição de repouso, amplitude, faixa, duração e atraso determinísticos por hash do id; a criatura dos outros por `spriteForMember`; o sorteio do balão (≥ 20 s) e da frase fixa.
+**Dono de:** a parte PURA dos membros andando no Bosque (D-51/D-52, 19/10/2026): TODOS os membros (teto `GROVE_WALKERS_MAX` = `GUILD_LEGACY_MAX_MEMBERS` = 12), na ordem de chegada, sem estado de presença (acima de 4 ninguém o tem); posição de repouso, amplitude, faixa, duração e atraso determinísticos por hash do id; a criatura dos outros por `spriteForMember`; o sorteio do balão (≥ 20 s) e da frase fixa.
 **Exports:** `GROVE_WALKERS_MAX` · `BUBBLE_MIN_MS` · `BUBBLE_SPAN_MS` · `BUBBLE_PHRASES` (8) · `GroveWalker` (interface) · `groveWalkers(guild)` · `nextBubbleDelay(rand)` · `pickBubble(walkers, randWho, randWhat)`.
 **Chamado por:** `components/guild/GroveWalkers.tsx`.
 **Régua:** `src/utils/groveWalkers.test.ts`.
@@ -1695,7 +1695,7 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 **Régua:** `src/utils/groveTend.test.ts`, `components/guild/GuildSheet.cla.render.test.tsx`.
 
 ### `src/utils/groveStage.ts`
-**Dono de:** o PALCO do Bosque (`PLANO-GUILDA.md` §6, WPG-11) — parte PURA de quem aparece no visor e onde. **De 5 a 12 membros só a SUA criatura** (a fileira com lacunas de uma roda de 12 é a sala de aula que LV-G2 veta); **até 4, todos, em ordem de chegada** do servidor, sem estado de presença; **nunca estágio, linha ou HP alheio** (LV-G10): a criatura dos outros é uma das nossas linhas por hash do id opaco (o mesmo membro renderiza sempre a mesma criatura).
+**Dono de:** o PALCO do Bosque (`PLANO-GUILDA.md` §6, WPG-11) — parte PURA de quem aparece no visor e onde. **De 5 membros para cima só a SUA criatura** (a fileira com lacunas de uma roda de 12 é a sala de aula que LV-G2 veta); **até 4, todos, em ordem de chegada** do servidor, sem estado de presença; **nunca estágio, linha ou HP alheio** (LV-G10): a criatura dos outros é uma das nossas linhas por hash do id opaco (o mesmo membro renderiza sempre a mesma criatura).
 **Exports:** `OWN_RENDER` (128) · `OTHER_RENDER` (64) · `GroveCreature` (interface) · `spriteForMember(key)` · `spreadX(sizes)` (distribuição em % pelo vão, pés na mesma linha) · `groveCreatures(guild)`.
 **Chamado por:** `components/guild/GroveVisor.tsx`.
 **Régua:** `src/utils/groveStage.test.ts`.
@@ -1721,7 +1721,7 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 
 ### `src/utils/guildRules.ts`
 **Dono de:** as constantes da Guilda que o cliente precisa saber, ESPELHADAS do servidor (`functions/api/_coop.js`) — o cliente não decide teto, só desenha; existem para a copy (`{n}`) e a defesa da vista.
-**Exports:** `GUILD_MAX_MEMBERS` (12) · `GUILD_PRESENCE_NOMINAL_MAX` (4) · `GUILD_NAME_MAX` (24) · `GUILD_CODE_LENGTH` (8) · `GUILD_CODE_FORBIDDEN` · `normalizeGuildCode(raw)` · `GROVE_STAGES`/`GroveStageId` (`clareira`, `ramagem`, `copa`, `mata`, `bosque-antigo`) · `GUILD_GESTURES`/`GuildGesture` (`aceno`, `luz`, `descanso`) · `TIDE_SIZES`/`TideSize` (`petala`, `corola`, `floracao`) · `RAID_EMBLEMS` (4) · `RAID_EMBLEMS_FLOOR` (2) · `RAID_TROPHY_EVERY` (4) · `RAID_TROPHY_ID` (`trophy-concha-mare`) · `GUILD_TIDE_WEEKS` (6) · `RAID_PHENOMENA`/`RaidPhenomenon` (`nevoa`, `mare`, `estatica`, `enxame`).
+**Exports:** `GUILD_MAX_MEMBERS` (6) · `GUILD_LEGACY_MAX_MEMBERS` (12, teto do clã antigo e maior roda desenhada) · `GUILD_PRESENCE_NOMINAL_MAX` (4) · `GUILD_NAME_MAX` (24) · `GUILD_CODE_LENGTH` (8) · `GUILD_CODE_FORBIDDEN` · `normalizeGuildCode(raw)` · `GROVE_STAGES`/`GroveStageId` (`clareira`, `ramagem`, `copa`, `mata`, `bosque-antigo`) · `GUILD_GESTURES`/`GuildGesture` (`aceno`, `luz`, `descanso`) · `TIDE_SIZES`/`TideSize` (`petala`, `corola`, `floracao`) · `RAID_EMBLEMS` (4) · `RAID_EMBLEMS_FLOOR` (2) · `RAID_TROPHY_EVERY` (4) · `RAID_TROPHY_ID` (`trophy-concha-mare`) · `GUILD_TIDE_WEEKS` (6) · `RAID_PHENOMENA`/`RaidPhenomenon` (`nevoa`, `mare`, `estatica`, `enxame`).
 **Chamado por:** `utils/guildCopy.ts`, `utils/groveStage.ts`, `utils/community.ts`, `components/guild/GuildSheet.tsx`.
 **Régua:** `src/utils/guildRules.parity.test.ts` (lê o fonte do servidor e reprova se divergir) e `src/utils/guildNoSave.contract.test.ts`.
 

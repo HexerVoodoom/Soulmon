@@ -98,10 +98,10 @@ describe('A4 — a vista não entrega o pid público de ninguém', () => {
 });
 
 describe('A2 — sair e voltar não infla o Bosque (1 fio por pessoa por dia)', () => {
-  it('12 membros, só A firma: 100 voltas de sair→entrar→firmar no mesmo dia valem 1/12, não ~0,90', async () => {
+  it('6 membros, só A firma: 100 voltas de sair→entrar→firmar no mesmo dia valem 1/6, não ~0,90', async () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     em('2026-09-01T12:00:00Z');
-    const { e, gid, code } = await guildaDe(12);
+    const { e, gid, code } = await guildaDe(6);
     // A não é o anfitrião nesta volta (quem sai é A; o código continua valendo).
     const X = MEMBROS[5];
     await chamar(e, 'guildThread', { body: { id: X, kind: 'fio' } });
@@ -114,7 +114,7 @@ describe('A2 — sair e voltar não infla o Bosque (1 fio por pessoa por dia)', 
     expect(blob.fiosAvulsos['2026-09-01']).toHaveLength(1);
     em('2026-09-03T12:00:00Z');
     await chamar(e, 'guild', { method: 'GET', params: { id: A } });
-    expect((await lerGrupo(e, gid)).bosqueProgress).toBeCloseTo(1 / 12, 9);
+    expect((await lerGrupo(e, gid)).bosqueProgress).toBeCloseTo(1 / 6, 9);
   }, 30_000);
 
   it('puro: avulso e membro com o MESMO id contam uma vez; teto de 1,0 por dia', () => {

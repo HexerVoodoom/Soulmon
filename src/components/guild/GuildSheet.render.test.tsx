@@ -54,7 +54,7 @@ const membros = (n: number, veio: number[] = [], eu = 0) =>
 
 function vista(n: number, over: Record<string, unknown> = {}, veio: number[] = []): GuildView {
   return sanitizeGuildView({
-    id: 'g1', name: 'Roda da manhã', weekKey: '2026-W40', code: 'ABCD2345', isHost: false, size: n, full: n >= 12,
+    id: 'g1', name: 'Roda da manhã', weekKey: '2026-W40', code: 'ABCD2345', isHost: false, size: n, full: n >= 6,
     members: membros(n, veio),
     presence: n <= 4 ? membros(n, veio).map(m => ({ memberId: m.memberId, cameToday: m.apareceuHoje })) : null,
     threadedToday: null, mine: { cameToday: veio.includes(0), threadToday: veio.includes(0) }, progress: 3, target: n * 5,
@@ -132,7 +132,7 @@ describe('sem roda', () => {
     fireEvent.click(botao);
     await screen.findByRole('heading', { name: 'Roda da manhã' });
     expect(createGuild).toHaveBeenCalledWith('save-12345678', 'Roda nova', tz);
-    expect(screen.getByText('Compartilhe este código com até 11 pessoas.')).toBeTruthy();
+    expect(screen.getByText('Compartilhe este código com até 5 pessoas.')).toBeTruthy();
     expect(screen.getByText('ABCD2345')).toBeTruthy();
   });
 
@@ -280,7 +280,7 @@ describe('a roda por tamanho', () => {
   it('1 membro: texto de convite (teto − 1), sem barra e sem marca de presença', async () => {
     vi.mocked(getGuild).mockResolvedValue(vista(1, { isHost: true }));
     await montar();
-    expect(screen.getByText('Compartilhe este código com até 11 pessoas.')).toBeTruthy();
+    expect(screen.getByText('Compartilhe este código com até 5 pessoas.')).toBeTruthy();
     expect(screen.getByText('1 na roda')).toBeTruthy();
     expect(screen.queryByRole('progressbar')).toBeNull();
   });

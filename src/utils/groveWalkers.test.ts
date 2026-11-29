@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { groveWalkers, groveStandSlots, STAND_SLOTS, WALK_SLOW, nextBubbleDelay, pickBubble, GROVE_WALKERS_MAX, BUBBLE_MIN_MS, BUBBLE_PHRASES } from './groveWalkers';
-import { GUILD_MAX_MEMBERS, GUILD_PRESENCE_NOMINAL_MAX } from './guildRules';
+import { GUILD_LEGACY_MAX_MEMBERS, GUILD_PRESENCE_NOMINAL_MAX } from './guildRules';
 import { GUILD_COPY } from './guildCopy';
 
 const membros = (n: number, euEm = 0) =>
@@ -8,7 +8,7 @@ const membros = (n: number, euEm = 0) =>
 
 describe('groveWalkers: todos os membros andam (D-51, K-13)', () => {
   it('o teto é o máximo do clã (12) e o resultado nunca passa dele', () => {
-    expect(GROVE_WALKERS_MAX).toBe(GUILD_MAX_MEMBERS);
+    expect(GROVE_WALKERS_MAX).toBe(GUILD_LEGACY_MAX_MEMBERS);
     expect(GROVE_WALKERS_MAX).toBe(12);
     expect(groveWalkers({ members: membros(12) })).toHaveLength(12);
     expect(groveWalkers({ members: membros(30) })).toHaveLength(12);
