@@ -6358,6 +6358,12 @@ function pushWideImage(tag) {
   return `/push/${pushArtKind(tag) ?? "chama"}-wide.png`;
 }
 __name(pushWideImage, "pushWideImage");
+var PUSH_DESTINATIONS = ["home", "comida", "banho", "sono", "foco", "feira"];
+function pushDestination(tag) {
+  const kind = pushArtKind(tag);
+  return kind && PUSH_DESTINATIONS.includes(kind) ? kind : "home";
+}
+__name(pushDestination, "pushDestination");
 
 // ../workers/fcm.js
 var enc2 = new TextEncoder();
@@ -6442,6 +6448,8 @@ async function sendFcmPush(token, notif, projectId, accessToken, appUrl) {
         message: {
           token,
           notification: { title: notif.title, body: notif.body },
+          // Chega nos extras do intent do launcher: o app lê no toque (`useDestinoDaNotificacao`).
+          data: { dest: pushDestination(notif.tag) },
           android: {
             priority: "high",
             notification: {
@@ -22980,7 +22988,7 @@ async function onRequest10({ request, env }) {
 }
 __name(onRequest10, "onRequest");
 
-// ../.wrangler/tmp/pages-oydWWj/functionsRoutes-0.2053466866821464.mjs
+// ../.wrangler/tmp/pages-3numca/functionsRoutes-0.2779599221938178.mjs
 var routes = [
   {
     routePath: "/api/account",
