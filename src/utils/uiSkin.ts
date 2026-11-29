@@ -15,12 +15,10 @@ export const UI_SKINS: readonly UiSkin[] = ['arte', 'minimal'];
 export const DEFAULT_UI_SKIN: UiSkin = 'arte';
 
 /**
- * Mostra a opção "Interface" em Configurações? Fica DESLIGADA até a fase 2
- * (a pele minimalista de verdade) mergear. Com ela desligada o contexto e o
- * atributo `data-ui` já funcionam; só o seletor não aparece. Para ligar: troque
- * para `true` neste arquivo (um PR de uma linha).
+ * Mostra a opção "Interface" em Configurações > Aparência? LIGADA desde 29/11/2026 (pedido do dono):
+ * o padrão continua sendo a pele de arte; a minimalista é opt-in do jogador.
  */
-export const UI_SKIN_OPTION_ENABLED = false;
+export const UI_SKIN_OPTION_ENABLED = true;
 
 /** Valor ausente, inválido ou de tipo estranho vira o padrão ('arte'). */
 export function parseUiSkin(raw: unknown): UiSkin {

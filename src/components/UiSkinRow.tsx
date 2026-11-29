@@ -1,10 +1,12 @@
 import { Segment } from './form/FormKit';
-import { useUiSkin } from '../contexts/UiSkinContext';
+import { useUiSkinOpcional } from '../contexts/UiSkinContext';
 import { UI_SKIN_OPTION_ENABLED, type UiSkin } from '../utils/uiSkin';
 import type { Language } from '../utils/i18n';
 
 function UiSkinRowInner({ language }: { language: Language }) {
-  const { skin, setSkin } = useUiSkin();
+  const ctx = useUiSkinOpcional();
+  if (!ctx) return null;
+  const { skin, setSkin } = ctx;
   const isPt = language === 'pt-BR';
   const opcoes: { k: UiSkin; l: string }[] = [
     { k: 'arte', l: isPt ? 'Padrão (com arte)' : 'Standard (with art)' },
@@ -23,9 +25,9 @@ function UiSkinRowInner({ language }: { language: Language }) {
 }
 
 /**
- * Opção "Interface" de Configurações. Atrás de `UI_SKIN_OPTION_ENABLED` (ver
- * `utils/uiSkin.ts`) até a pele minimalista existir. Desligada, não renderiza
- * nada e nem lê o contexto (o hook só roda no componente interno).
+ * Opção "Interface" de Configurações, controlada por `UI_SKIN_OPTION_ENABLED`
+ * (ver `utils/uiSkin.ts`). Desligada (ou fora do `UiSkinProvider`), não renderiza
+ * nada.
  */
 export function UiSkinRow({ language, enabled = UI_SKIN_OPTION_ENABLED }: { language: Language; enabled?: boolean }) {
   if (!enabled) return null;

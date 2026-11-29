@@ -14,9 +14,10 @@ describe('UiSkinRow (opção "Interface")', () => {
     expect(container.innerHTML).toBe('');
   });
 
-  it('o padrão de fábrica é desligado (UI_SKIN_OPTION_ENABLED=false)', () => {
-    const { container } = render(<UiSkinRow language="en-US" />);
-    expect(container.innerHTML).toBe('');
+  it('de fábrica aparece (UI_SKIN_OPTION_ENABLED=true) com o Padrão selecionado', () => {
+    render(<UiSkinProvider><UiSkinRow language="en-US" /></UiSkinProvider>);
+    expect(screen.getByRole('radio', { name: 'Standard (with art)' }).getAttribute('aria-checked')).toBe('true');
+    expect(screen.getByRole('radio', { name: 'Minimal' }).getAttribute('aria-checked')).toBe('false');
   });
 
   it('flag ligada (EN): Interface / Standard (with art) / Minimal, e troca a pele', () => {
