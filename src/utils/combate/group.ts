@@ -18,7 +18,7 @@
  */
 
 import { attacksPerWindow, hitsToKnockOut, type Combatant } from './curve';
-import { planoInvocacao } from './companheiro';
+import { planoInvocacao, COMPANHEIRO_TURNOS } from './companheiro';
 import { compFx, damagePoints, DOT_TICKS, EPS, HIT_UNIT_H0, hitUnit, hpPoints, startPoints, windowSeconds, type FighterFx, type FightSide } from './fight';
 import { PHASE_SALT, VARIANCE, ar1Multiplier, mulberry32, sideSeed, type VarianceConfig } from './rng';
 import { escolherAlvo } from './alvo';
@@ -58,8 +58,8 @@ export interface GroupOptions {
   /** Efficiency of the area. Default AREA_EFFICIENCY (1); a knob for the ruler to price the alternatives (0.9, or full E per foe). */
   readonly areaEfficiency?: number;
   /**
-   * PESADELO (decisão do dono, 16/11/2026, pedido 22/11): o ataque `dot` do companheiro invocado vira UM ataque extra, disparado
-   * logo após o especial do jogador (mesmo orçamento `E`, sem DoT residual). O evento sai marcado `comp` e o dano é somado à parte
+   * PESADELO (decisão do dono, 16/11/2026, pedido 22/11; spec §26, 29/11): todo ataque do companheiro invocado vira UM ataque extra,
+   * disparado logo após o especial do jogador (mesmo orçamento total, sem DoT residual). O evento sai marcado `comp` e o dano é somado à parte
    * em `GroupResult.compDano`. Ausente/`false` = o comportamento de sempre (todos os outros modos).
    */
   readonly ataqueExtra?: boolean;
@@ -307,9 +307,11 @@ export function* groupFightSteps(
       // (função mista) é o do especial normal em escala menor, e o ataque do companheiro é um DoT marcado `comp`
       for (const f of all) f.dots = f.dots.filter((d) => !(d.src === me && d.comp));
       if (plano.escalaEfeito > 0) cast(me, t0, plano.escalaEfeito, true);
-      if (opts.ataqueExtra && sp.family === 'dot' && plano.papel === 'ataque') {
-        // PESADELO: o `dot` do companheiro vira um golpe extra logo após o especial (sem DoT residual); `direct` e os demais modos seguem iguais
-        const shareExtra = isArea ? (plano.ataqueE * (opts.areaEfficiency ?? areaEff)) / spread.length : plano.ataqueE;
+      if (opts.ataqueExtra) {
+        // PESADELO (spec §26): o ataque do pet é SEMPRE um golpe extra logo após o especial, nunca dano contínuo. O total é o mesmo
+        // dos ticks que ele substitui (`ataqueE · turnos / COMPANHEIRO_TURNOS`; vale também para pets `direct` e `misto`)
+        const totalE = (plano.ataqueE * plano.turnosAtaque) / COMPANHEIRO_TURNOS;
+        const shareExtra = isArea ? (totalE * (opts.areaEfficiency ?? areaEff)) / spread.length : totalE;
         for (const v of spread) hit(me, v, (shareExtra * me.mult()) / hitsOn(me, v), 'attack', 'direct', true);
         return;
       }

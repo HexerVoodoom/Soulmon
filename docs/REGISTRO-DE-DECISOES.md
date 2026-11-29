@@ -6954,3 +6954,9 @@ Estado da `origin/main` ao reconciliar: o último § é o **§511** (Cristal Fun
 - Reverte o desligamento de 17/11/2026 (a intro por lote não abria sozinha). Alternativa que perdeu: somar a intro por área às atuais.
 - Falsifica: relato de que a intro interrompe quem já joga (aí passaria a semear o visto para saves antigos).
 
+
+## §541 — Pesadelo: o pet só causa dano extra no especial, nunca contínuo (29/11/2026, dono; spec §26)
+
+- **Decisão:** no Pesadelo, todo ataque do companheiro invocado (pet `dot`, `direct` ou misto) vira UM golpe extra logo após o especial, com o mesmo total dos ticks que substitui. Buff e cura continuam; outros modos inalterados. Amplia o §495 (que cobria só o `dot`).
+- **Alternativa que perdeu:** ataque extra a cada ataque básico do jogador (aumentaria o dano total).
+- **Gatilho de revisão:** o Pesadelo ficar fácil ou difícil demais.
