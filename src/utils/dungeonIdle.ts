@@ -241,6 +241,11 @@ export function spendLayer<T extends LayerState>(prev: T, nowMs: number): T {
   return { ...gasto, dungeonDaily: { day, layers: layersToday(prev, nowMs) + 1 } };
 }
 
+/** Atravessa uma camada de PORTAL (sem combate): NÃO gasta energia, mas conta como camada do dia (o lastro do ranking no servidor é a contagem). */
+export function passPortalLayer<T extends DungeonDailyState>(prev: T, nowMs: number): T {
+  return { ...prev, dungeonDaily: { day: dungeonDayOf(prev, nowMs), layers: layersToday(prev, nowMs) + 1 } };
+}
+
 /** Os marcos de PROFUNDIDADE (recorde, 1× na vida) e os fragmentos do Soulsmith de cada um. Material, nunca Bits. */
 export const DUNGEON_DEPTH_MARKS: readonly { readonly layer: number; readonly fragments: number }[] = [
   { layer: 5, fragments: 5 },

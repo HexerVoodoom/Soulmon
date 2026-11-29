@@ -182,7 +182,7 @@ export function MasmorraSheet({ language, onStart, onMap, bitsToday }: { languag
       {/* P3 9.3b (22/11/2026): a camada ATUAL (onde o "Entrar no Rift" retoma) em destaque; o recorde (a mais funda) fica abaixo, discreto. Marcador de camada: `rift/rift-camada.png` (29/11/2026). */}
       <div data-masmorra-current-layer style={{ ...box, flex: 'none', borderColor: 'var(--sm2-primary)', alignItems: 'center', textAlign: 'center', padding: 'min(14px, 1.2dvh) 12px' }}>
         <img data-rift-layer-art src={riftCamadaArt} alt="" aria-hidden="true" draggable={false} style={{ height: 'min(64px, 7dvh)', width: 'auto' }} />
-        <span className="sm2-num" style={{ ...boxValue, fontSize: 'var(--sm2-text-xl, 28px)', color: 'var(--sm2-primary-ink)' }}>{isPt ? `Camada ${currentLayer}` : `Layer ${currentLayer}`}</span>
+        <span className="sm2-num" style={{ ...boxValue, fontSize: 'var(--sm2-text-xl, 28px)', color: 'var(--sm2-primary-ink)' }}>{isRiftPortalLayer(currentLayer) ? `Portal ${currentLayer}` : isPt ? `Camada ${currentLayer}` : `Layer ${currentLayer}`}</span>
         <p style={boxLabel}>{isPt ? 'camada atual' : 'current layer'}</p>
       </div>
       {/* 24/11/2026 (dono): "Entrar no Rift" é a ação principal, logo abaixo da camada atual. */}
@@ -209,6 +209,7 @@ export function MasmorraSheet({ language, onStart, onMap, bitsToday }: { languag
 /** Bits que um placar rende na Corrida — a mesma conta da `DinoGame` (1 a cada 100). */
 const DINO_POINTS_PER_BIT = 100;
 import riftCamadaArt from '../../assets/soulmon/rift/rift-camada.png';
+import { isRiftPortalLayer } from '../../utils/riftMap';
 import { BARRAGE_POINTS_PER_BIT } from '../../utils/soulBarrage';
 
 /** Um selo pequeno sob a carta (recorde, Bits, ticket): texto neutro, sem cor de alerta. */

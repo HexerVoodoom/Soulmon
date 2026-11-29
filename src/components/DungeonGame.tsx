@@ -31,9 +31,10 @@ import {
   DUNGEON_ENERGY_PER_LAYER, DUNGEON_FIGHTS_PER_FLOOR, DUNGEON_MAX_LAYER, layersToday, isMilestoneLayer,
   layersAffordable, spendLayer, layerRefusal, recordLayerCleared, sanitizeDepthRecord,
   DUNGEON_AWAY_MAX_HOURS, type DungeonAway, type DungeonAwayPlayer,
+  passPortalLayer,
 } from '../utils/dungeonIdle';
 import { glitchtamaDraw, glitchtamaDropFor } from '../utils/glitchtamaDrop';
-import { consumeResume, markPortalsSeen, parkAtPortal, riftPortalRedirect, riftPortalsUnlocked, riftStartLayer } from '../utils/riftMap';
+import { consumeResume, isRiftPortalLayer, riftCombatLayer, markPortalsSeen, parkAtPortal, riftPortalRedirect, riftPortalsUnlocked, riftStartLayer } from '../utils/riftMap';
 import { riftMapCopy } from '../utils/riftMapCopy';
 import { applyRiftLayerPaid, dungeonWaveOf, settleDungeonAwayNow, type AwayReport } from '../utils/dungeonAway';
 import { marcarTelaMasmorra } from '../utils/dungeonScreenOpen';
@@ -436,6 +437,13 @@ export function DungeonGame({ evolutionStage, demoCharacterId, petElement, skill
       return ganho > 0 ? addFragments(rr.next, ganho) : rr.next;
     });
   };
+  /** A etapa de PORTAL (29/11/2026): sem combate; conta no dia, no recorde, nos marcos e nas faixas, sem gastar energia. */
+  const atravessarPortal = (layer: number) => {
+    const now = Date.now();
+    if (gsRef.current) gsRef.current = passPortalLayer(gsRef.current, now);
+    ctx?.setGameState(prev => passPortalLayer(prev, now));
+    registrarCamada(layer);
+  };
   /** O que as faixas do mês pagaram nesta descida, por camada (preenchido DENTRO do updater; ver acima). */
   const riftPagoRef = useRef(new Map<number, { bits: number; fragments: number }>());
   const recordeRef = useRef(recorde);
@@ -482,11 +490,14 @@ export function DungeonGame({ evolutionStage, demoCharacterId, petElement, skill
     const res = onEnter();
     runSeedRef.current = newDefenseSeed();
     setSeedLuta(runSeedRef.current);
-    const list = waveOf(inicio);
+    // largada numa etapa de portal: atravessa sem lutar (a energia paga vale para a camada seguinte)
+    if (isRiftPortalLayer(inicio)) atravessarPortal(inicio);
+    const primeira = riftCombatLayer(inicio);
+    const list = waveOf(primeira);
     setRunScenes(buildRunScenes());
     setBest(res.best);
-    setStartLayer(inicio);
-    setFloor(inicio);
+    setStartLayer(primeira);
+    setFloor(primeira);
     setEnemies(list);
     hpCarryRef.current = hpAgora(hpState, now); // o HP NÃO enche: sai do que o save e o relógio dizem
     energyCarryRef.current = 0;
@@ -499,7 +510,7 @@ export function DungeonGame({ evolutionStage, demoCharacterId, petElement, skill
     milestoneRef.current = false;
     setMilestoneNow(false);
     setAwayReport(null);
-    gravarAway(inicio, 0); // a descida já fica registrada: fechar o app agora não a perde
+    gravarAway(primeira, 0); // a descida já fica registrada: fechar o app agora não a perde
     setPhase('fight');
   };
 
@@ -685,15 +696,18 @@ export function DungeonGame({ evolutionStage, demoCharacterId, petElement, skill
       setRewardMsg('');
       setPhase('fight');
     } else if (phase === 'floor-clear') {
-      // PORTAL (REGISTRO §471): o andar limpo é de um portal (decidido ao AVANÇAR, não ao limpar: serve também ao andar que voltou limpo da conta de fora) e há outro mais fundo já liberado → em vez do próximo andar, o jogador vai ao MAPA, parado no nó do portal.
-      const portal = ctx && onOpenRiftMap ? riftPortalRedirect({ dungeonDepthRecord: recordeRef.current, riftPortalsSeen: gsRef.current?.riftPortalsSeen }, floor) : undefined;
-      if (portal !== undefined) {
-        endDescent('portal');
-        ctx?.setGameState(prev => parkAtPortal(prev, portal));
-        onOpenRiftMap?.();
-        return;
+      // PORTAL (§471; 29/11/2026): a camada seguinte é uma etapa sem combate, atravessada ao AVANÇAR; havendo outro portal mais fundo liberado, o jogador vai ao MAPA, parado neste.
+      if (isRiftPortalLayer(floor + 1)) {
+        atravessarPortal(floor + 1);
+        const portal = ctx && onOpenRiftMap ? riftPortalRedirect({ dungeonDepthRecord: recordeRef.current, riftPortalsSeen: gsRef.current?.riftPortalsSeen }, floor + 1) : undefined;
+        if (portal !== undefined) {
+          endDescent('portal');
+          ctx?.setGameState(prev => parkAtPortal(prev, portal));
+          onOpenRiftMap?.();
+          return;
+        }
       }
-      const f = floor + 1;
+      const f = riftCombatLayer(floor + 1);
       if (!pagarCamada()) { endDescent('energy'); return; } // a energia pode ter mudado entre o fim do andar e agora
       const list = waveOf(f);
       setFloor(f);
