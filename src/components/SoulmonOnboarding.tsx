@@ -505,8 +505,8 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
   const STARTER_STEP = -12;
   // DEMO LOCAL: a escolha dos 5 iniciais aberta pelo botão DEMO do portão (código de telemetria 37).
   const DEMO_LOCAL_PICK = -13;
-  // O HORÁRIO DE DORMIR (dono, 25/11/2026): era um modal da Home; mora entre as forças e o ponto de partida (telemetria 46: reusa o id -4 do antigo REVEAL_DEMO, apagado no §81).
-  const SLEEP_STEP = -4;
+  // O HORÁRIO DE DORMIR (dono, 25/11/2026): era um modal da Home; mora entre as forças e o ponto de partida (telemetria 51, código novo; `onboardingStepCode`).
+  const SLEEP_STEP = -16;
   /** A ordem do onboarding ANTES da escolha grátis/próprio — é o trecho que o
    *  rascunho do portão (`gateDraft.ts`) sabe retomar. */
   const QUIZ_STEPS = ORACLE_QUESTIONS.map((_, i) => QUIZ_START + i);

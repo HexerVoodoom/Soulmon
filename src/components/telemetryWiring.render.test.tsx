@@ -88,7 +88,7 @@ describe('fiação da telemetria — onboarding', () => {
     expect(antesDaEscolha.map(r => r.p?.step)).toEqual([
       onboardingStepCode(-6), onboardingStepCode(-9), onboardingStepCode(-10), onboardingStepCode(-14), ...ritual, ...teste,
       onboardingStepCode(-2), onboardingStepCode(-3),
-      onboardingStepCode(-11), onboardingStepCode(-12),
+      onboardingStepCode(-11), onboardingStepCode(-16), onboardingStepCode(-12), // -16 = horário de dormir (25/11/2026)
       // Faixa E: nome completo, data, hora e cidade vêm ANTES do ovo
       onboardingStepCode(1), onboardingStepCode(2), onboardingStepCode(3), onboardingStepCode(4),
       onboardingStepCode(-7),

@@ -184,7 +184,7 @@ export type TelemetryEvent =
  */
 export const EVENT_SCHEMA: Record<TelemetryEvent, Record<string, { min: number; max: number }> | null> = {
   install: null,
-  onboarding_step: { step: { min: 0, max: 50 }, funnel: { min: 0, max: 2 } },
+  onboarding_step: { step: { min: 0, max: 51 }, funnel: { min: 0, max: 2 } },
   demo_pick: null,
   first_task_done: { tier: { min: 0, max: 2 } },
   day_active: { effort: { min: 0, max: 500 }, tier: { min: 0, max: 2 } },
@@ -461,10 +461,16 @@ export const TELEMETRY_CREATE_PATH = {
 // e, com a base 45, -10 cairia em 35 = REGISTER. Subiu para 50 — o alarme de
 // `telemetry.test.ts` prescreve exatamente isto. O `max` do schema acompanha.
 export const NEGATIVE_STEP_BASE = 50;
+// 25/11/2026: a faixa entre os positivos e a base acabou (só sobrava o código 46, que já teve outro dono). Ids de -16
+// para baixo sobem ACIMA da base: -16 → 51. Nenhum código antigo muda nem é reusado. O `max` do schema acompanha.
+export const FIRST_OVERFLOW_STEP = -16;
+export const MAX_ONBOARDING_STEP_CODE = 51;
 export function onboardingStepCode(step: number): number | null {
   if (!Number.isFinite(step)) return null;
-  const code = step < 0 ? NEGATIVE_STEP_BASE + step : step;
-  return code >= 0 && code <= NEGATIVE_STEP_BASE ? code : null;
+  const code = step <= FIRST_OVERFLOW_STEP
+    ? NEGATIVE_STEP_BASE + 1 + (FIRST_OVERFLOW_STEP - step)
+    : step < 0 ? NEGATIVE_STEP_BASE + step : step;
+  return code >= 0 && code <= MAX_ONBOARDING_STEP_CODE ? code : null;
 }
 
 /** Props aceitas. Note que NÃO existe campo de texto livre — de propósito. */
