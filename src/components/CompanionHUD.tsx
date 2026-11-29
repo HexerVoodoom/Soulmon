@@ -1259,8 +1259,8 @@ export const CompanionHUD = memo(function CompanionHUD({
       switch (companionMood) {
         case 'happy':
           return `brightness(1.1) drop-shadow(0 0 12px ${auraColor})`;
-        case 'tired':
-          return 'brightness(0.75)';
+        /* 'tired' cai aqui (25/11/2026, dono: "o sprite fica mais escuro no jogo"): o `brightness(0.75)` antigo
+           apagava 25% das cores do arquivo, e 'tired' era o estado do começo de todo dia. */
         default:
           return `drop-shadow(0 0 8px ${auraColor})`;
       }
