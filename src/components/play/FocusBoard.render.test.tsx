@@ -213,7 +213,7 @@ describe('sala de descanso e ciclos (§301, §312)', () => {
       if (body?.action === 'start') {
         server.active = { sid: 's' + now, seed: 7, mode: body.mode, env: body.env, keys: body.keys, day: body.day, startAt: now, pausedMs: 0, pausedAt: null, pauses: 0 };
       } else if (body?.action === 'claim' && server.active) {
-        const a = server.active as { startAt: number };
+        const a = server.active as { sid: string; startAt: number };
         if (now - a.startAt >= 25 * 60_000) { server.grants = { [`${a.sid}:done`]: [{ kind: 'material', id: 'ore', qty: 1 }] }; server.active = null; return new Response(JSON.stringify({ active: null, ledger: { day: DIA, items: 1, ess: 0, done: 1 }, grants: server.grants, dungeonKeyDay: DIA, now }), { status: 200 }); }
       }
       return new Response(JSON.stringify({ active: server.active, ledger: { day: DIA, items: 0, ess: 0, done: 0 }, grants: server.grants, now }), { status: 200 });
