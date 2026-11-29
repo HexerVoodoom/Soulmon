@@ -7042,3 +7042,9 @@ Estado da `origin/main` ao reconciliar: o último § é o **§511** (Cristal Fun
 - **Gatilho:** desenho com anatomia imprópria recebeu "tudo certo" da avaliação automática.
 - **Decisão:** nenhum veredito nem regeneração sem o dono. Todo pedido fica `aguardando-equipe` (sem prazo), o dono recebe e-mail (Resend) e decide em `/gm/reviews`: `regenerar` (forma anterior como referência; troca o sprite do jogador; falha devolve o pedido à fila) ou `sem-problema`. Vale também para pedidos antigos, inclusive os respondidos "tudo certo" (guardados 90 dias).
 - **Esteira antiga:** só com a variável `REVIEW_AUTO=1` (desligada). Sobrescreve a decisão de 10/11/2026.
+
+## §P-REVISAO-PREVIA (provisório, a numerar pela dona dos docs) — Prévia antes de aplicar e correção escrita (29/11/2026, dono)
+
+- `/gm/reviews`: a ação `regenerar` virou `previa` (gera, não toca no jogador) + `aplicar` (troca pela prévia vista; recusa se o desenho do jogador mudou depois dela).
+- Instrução extra opcional (até 300 caracteres) anexada ao fim do prompt só naquela geração; o registro guarda o prompt sem ela.
+- Cada prévia custa uma imagem; sem teto próprio (só admin autenticado, com limite de requisições).
