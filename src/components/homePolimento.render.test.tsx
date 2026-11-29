@@ -93,7 +93,7 @@ describe('Hábito = todo dia · Tarefa = pontual ou em dias específicos', () =>
     render(<CreateModal isOpen initialKind="habit" onClose={() => {}} onSaveTask={vi.fn()} onSaveActivity={onSaveActivity} language="pt-BR" />);
     // Novo hábito: tudo já visível, sem 'Mais opções'; o nome vem do campo de cima.
     expect(screen.queryByRole('button', { name: /Mais opções/ })).toBeNull();
-    expect(screen.getByRole('radio', { name: 'Hábito' })).toBeTruthy();
+    expect(screen.queryByRole('radio', { name: /Hábito|Tarefa/ })).toBeNull(); // o tipo vem do "+"
     expect(screen.queryByRole('radio', { name: 'Dias específicos' })).toBeNull();
     fireEvent.change(document.getElementById('sm-quick-add')!, { target: { value: 'Meditar' } });
     fireEvent.blur(document.getElementById('sm-quick-add')!);
@@ -115,11 +115,10 @@ describe('Hábito = todo dia · Tarefa = pontual ou em dias específicos', () =>
     expect(uma.checked).toBe(true);
   });
 
-  it('EN: Habit / Task, One-time, Mark all, Sun–Sat', () => {
+  it('EN: sem seletor de tipo; One-time, Mark all, Sun–Sat', () => {
     render(<CreateModal isOpen initialKind="task" onClose={() => {}} onSaveTask={vi.fn()} onSaveActivity={vi.fn()} language="en-US" />);
     expect(screen.queryByRole('button', { name: /More options|Fewer options/ })).toBeNull();
-    expect(screen.getByRole('radio', { name: 'Habit' })).toBeTruthy();
-    expect(screen.getByRole('radio', { name: 'Task' })).toBeTruthy();
+    expect(screen.queryByRole('radio', { name: /^(Habit|Task)$/ })).toBeNull();
     expect(screen.getByRole('checkbox', { name: 'One-time' })).toBeTruthy();
     expect(screen.getByRole('checkbox', { name: 'Mark all' })).toBeTruthy();
     for (const d of ['Sunday', 'Saturday']) expect(screen.getByRole('button', { name: d })).toBeTruthy();

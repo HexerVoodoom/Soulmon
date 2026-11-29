@@ -8032,7 +8032,6 @@ html:not([data-ui="minimal"]) .sm2-moldura-card__base { bottom: 0; height: calc(
 .sm2-nova-corpo[data-edit-corpo="excluir"] { --sm2-nova-rodape: calc(var(--sm2-space-4) + 44px + 8px + 44px + var(--sm2-space-4) + env(safe-area-inset-bottom, 0px)); }
 .sm2-nova-form { display: flex; flex-direction: column; gap: var(--sm2-space-4); margin: 0; }
 .sm2-nova-cat { display: flex; flex-direction: column; gap: var(--sm2-space-2); }
-.sm2-nova-cat [data-testid="category-points"] { margin-top: var(--sm2-space-3); }
 
 /* Anel de ramo de evolução (tarefa 23) */
 .sm2-evo-ring { position: relative; display: inline-flex; align-items: center; justify-content: center; inline-size: 36px; block-size: 36px; }
@@ -8053,7 +8052,9 @@ html:not([data-ui="minimal"]) .sm2-moldura-card__base { bottom: 0; height: calc(
 .sm2-day-square[aria-pressed="true"] { background-color: var(--sm2-primary-fill); color: var(--sm2-on-primary); border-color: transparent; }
 .sm2-day-square:disabled { opacity: 0.4; cursor: default; }
 [data-quando] { display: flex; flex-direction: column; gap: var(--sm2-space-2); min-inline-size: 0; }
-[data-quando-controles] { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--sm2-space-4); min-inline-size: 0; }
+[data-quando-titulo] { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: var(--sm2-space-4); min-inline-size: 0; }
+/* Box Poder/Harmonia/Benevolência (spec 2.1/3.3, 29/11/2026): o mesmo em toda área de atividade. */
+.sm2-attr-box { display: flex; flex-wrap: wrap; justify-content: space-around; align-items: center; gap: var(--sm2-space-1); box-sizing: border-box; min-block-size: 44px; padding: var(--sm2-space-2) var(--sm2-space-1); border: 1px solid var(--sm2-line); border-radius: var(--sm2-radius-md); background: var(--sm2-surface-2); }
 /* Arte final do Evolution Center (P5 evo-assets): conectores A, nó A, cadeado B. */
 .sm2-evo-ligacao { position: relative; inline-size: 100%; block-size: var(--sm2-space-5); margin-block: 0; --sm2-evo-fio: 2px; }
 .sm2-evo-ligacao--join { transform: scaleY(-1); }

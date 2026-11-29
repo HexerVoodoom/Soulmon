@@ -79,13 +79,14 @@ describe('filtros de dia da View all', () => {
     expect(tem(tela, 'Reunião de segunda')).toBe(true);
     expect(tem(tela, 'Beber água')).toBe(true);
     expect(tem(tela, 'Trocar filtro')).toBe(true);
-    expect(tem(tela, 'Pagar conta')).toBe(true);
+    expect(tem(tela, 'Pagar conta')).toBe(false); // sem data: é de hoje (terça), não dos outros dias
     expect(tem(tela, 'Aula de terça')).toBe(false);
     expect(tem(tela, 'Declarar imposto')).toBe(false);
     fireEvent.click(dia(tela, 2));
     expect(dia(tela, 1).getAttribute('aria-pressed')).toBe('false');
     expect(tem(tela, 'Aula de terça')).toBe(true);
-    expect(tem(tela, 'Declarar imposto')).toBe(true);
+    expect(tem(tela, 'Pagar conta')).toBe(true);
+    expect(tem(tela, 'Declarar imposto')).toBe(false); // a data é a terça que vem, não hoje
     expect(tem(tela, 'Reunião de segunda')).toBe(false);
     fireEvent.click(tela.querySelector('[data-all-day="all"]') as HTMLElement);
     expect(nomes(tela)).toHaveLength(6);
@@ -107,10 +108,12 @@ describe('filtros de dia da View all', () => {
     expect(JSON.stringify({ ativs, tarefas })).toBe(snapshot);
   });
 
-  it('diasDaTarefa: com data = o dia da semana dela; sem data = qualquer dia', () => {
-    expect(diasDaTarefa({ startDate: '2026-10-20' })).toEqual([2]);
-    expect(diasDaTarefa({})).toBeNull();
-    expect(diasDaTarefa({ startDate: 'lixo' })).toBeNull();
+  it('diasDaTarefa: com data nos próximos 6 dias = o dia dela; sem data ou vencida = hoje; mais longe = nenhum', () => {
+    expect(diasDaTarefa({ startDate: '2026-10-15' }, TERCA)).toEqual([4]);
+    expect(diasDaTarefa({}, TERCA)).toEqual([2]);
+    expect(diasDaTarefa({ startDate: '2026-10-01' }, TERCA)).toEqual([2]);
+    expect(diasDaTarefa({ startDate: 'lixo' }, TERCA)).toEqual([2]);
+    expect(diasDaTarefa({ startDate: '2026-10-20' }, TERCA)).toEqual([]);
   });
 });
 

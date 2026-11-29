@@ -41,9 +41,9 @@ describe('L05-09 — estados', () => {
     expect(feito.container.querySelector('li > span')).toBeTruthy();
   });
 
-  it('o vazio do "View all" diz a causa: busca, filtro de tarefas ou de hábitos (PT e EN)', () => {
+  it('o vazio do "View all" diz a causa: busca, dia ou lista vazia (PT e EN)', () => {
     const src = readFileSync('src/components/DailyRituals.tsx', 'utf8');
-    for (const t of ["`Nada encontrado para “${busca.trim()}”.`", "`Nothing found for “${busca.trim()}”.`", "'Nenhuma tarefa por aqui.'", "'No tasks here.'", "'Nenhum hábito por aqui.'", "'No habits here.'"]) {
+    for (const t of ["`Nada encontrado para “${busca.trim()}”.`", "`Nothing found for “${busca.trim()}”.`", "'Nada neste dia.'", "'Nothing on this day.'", "'Nenhuma tarefa ainda. Crie uma com o botão +.'", "'No tasks yet. Create one with the + button.'"]) {
       expect(src, t).toContain(t);
     }
     expect(src).not.toContain("(isPt ? 'Nada encontrado.' : 'Nothing found.')");

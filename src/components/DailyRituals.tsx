@@ -26,8 +26,8 @@
  *  · A linha de HOJE mostra o nome e o checkbox (+ os filhos, se houver) e, só se
  *    houver, UMA linha secundária pequena com o PRAZO e o convite da assombrada
  *    (`TaskMeta lean`, decisão §46). Sem subtítulo, selo, barra, XP, adiamentos nem categoria.
- *  · `View all` (gatilho discreto + swipe) lista TODAS as tarefas e hábitos, com busca,
- *    filtro e ordem (revisão 2, A3/A4): NÃO marca nada, é o ÚNICO lugar que edita.
+ *  · `View all` (gatilho discreto + swipe) lista TODAS as tarefas e hábitos, com busca e
+ *    filtro de dia, em ordem alfabética: NÃO marca nada, é o ÚNICO lugar que edita.
  *    Na Home, tocar em qualquer lugar da linha marca como feita (A1).
  */
 import { useOrdemCongelada } from '../hooks/useOrdemCongelada';
@@ -175,14 +175,10 @@ export function DailyRituals({
     return () => window.clearTimeout(id);
   }, [allOpen, telaMontada]);
   useBackLayer(allOpen, fecharTudo);
-  /* A4: busca + filtro + ordem do `View all`. */
+  /* A4: busca do `View all`. */
   const [busca, setBusca] = useState('');
-  const [filtro, setFiltro] = useState<AllFilter>('all');
-  /* P2: filtro por DIA da semana (null = Todos, o padrão). Só filtra a vista; nunca toca no schedule salvo. */
+  /* Filtro por DIA da semana (null = Todos, o padrão). Só filtra a vista; nunca toca no schedule salvo. */
   const [dia, setDia] = useState<WeekDay | null>(null);
-  const [ordem, setOrdem] = useState<AllSort>('az');
-  /* D-10: a seta inverte a ordem atual (A–Z ↔ Z–A, mais recente ↔ mais antiga, mais feito ↔ menos feito). */
-  const [invertida, setInvertida] = useState(false);
   const swipeRef = useRef<{ x: number; y: number; t: number } | null>(null);
   const swipeStart = (e: ReactPointerEvent) => { swipeRef.current = { x: e.clientX, y: e.clientY, t: Date.now() }; };
   const swipeEnd = (e: ReactPointerEvent, aoAcionar: (dx: number) => void) => {
@@ -243,13 +239,14 @@ export function DailyRituals({
     return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString(isPt ? 'pt-BR' : 'en-US', { weekday: 'short', day: 'numeric', month: 'short' });
   };
   const todasLinhas: AllLine[] = [
-    ...ativas.map((t): AllLine => ({ key: `t:${t.id}`, kind: 'task', name: t.name, preview: quandoDe(t), days: diasDaTarefa(t), created: createdStamp(t.id, t.createdAt), done: 0, onEdit: () => onEditTask(t.id) })),
+    ...ativas.map((t): AllLine => ({ key: `t:${t.id}`, kind: 'task', name: t.name, preview: quandoDe(t), days: diasDaTarefa(t, now), foraDeHoje: !taskIsForToday(t, now), onEdit: () => onEditTask(t.id) })),
     ...atividades.map((a): AllLine => ({
       key: `h:${a.id}`, kind: activityBucket(a) === 'habit' ? 'habit' : 'task', name: a.name,
-      preview: frequencyLabel(a, isPt, diasCurtos), days: weekDaysForSchedule(normalizeSchedule(a as Parameters<typeof normalizeSchedule>[0])), created: createdStamp(a.id), done: habitRhythms?.[a.id]?.totalDone ?? 0, onEdit: () => onEditActivity(a.id),
+      preview: frequencyLabel(a, isPt, diasCurtos), days: weekDaysForSchedule(normalizeSchedule(a as Parameters<typeof normalizeSchedule>[0])),
+      foraDeHoje: !a.disponivelHoje, onEdit: () => onEditActivity(a.id),
     })),
   ];
-  const linhasTodas = filterAndSortLines(todasLinhas, busca, filtro, ordem, language, invertida, dia);
+  const linhasTodas = filterAndSortLines(todasLinhas, busca, language, dia);
   /* D-07: Tasks em cima, Habits embaixo (cada grupo com o seu cabeçalho; a ordem escolhida vale dentro do grupo). */
   const gruposTodas = groupLines(linhasTodas);
 
@@ -319,7 +316,7 @@ export function DailyRituals({
   }
 
   /** Linha do `View all`: nome + dias em que aparece; NÃO marca, tocar abre a edição. */
-  function renderEditOnly(key: string, name: string, preview: string, onEdit: () => void): ReactNode {
+  function renderEditOnly(key: string, name: string, preview: string, onEdit: () => void, foraDeHoje?: boolean): ReactNode {
     return (
       <RitualRow
         key={key}
@@ -329,6 +326,7 @@ export function DailyRituals({
         value={0}
         max={1}
         editOnly
+        dimmed={foraDeHoje}
         onEdit={onEdit}
         language={language}
       />
@@ -414,9 +412,6 @@ export function DailyRituals({
           <AllFilters
             language={language}
             busca={busca} onBusca={setBusca}
-            filtro={filtro} onFiltro={setFiltro}
-            ordem={ordem} onOrdem={setOrdem}
-            invertida={invertida} onInvertida={setInvertida}
             dia={dia} onDia={setDia}
           />
           {linhasTodas.length > 0 ? (
@@ -425,23 +420,19 @@ export function DailyRituals({
                 <section key={k} aria-label={titulo} data-all-section={k}>
                   <h3 className="sm3-secao-h">{titulo}</h3>
                   <ul className="sm2-ritual-list">
-                    {linhas.map(l => renderEditOnly(l.key, l.name, l.preview, l.onEdit))}
+                    {linhas.map(l => renderEditOnly(l.key, l.name, l.preview, l.onEdit, l.foraDeHoje))}
                   </ul>
                 </section>
               ))}
             </>
           ) : (
             <p data-all-empty style={{ color: 'var(--sm2-muted)', fontSize: 'var(--sm2-text-sm)' }}>
-              {/* QA L05-09: cada vazio diz a SUA causa (busca, filtro de tarefas, filtro de hábitos), em vez de um "Nothing found." só. */}
+              {/* QA L05-09: cada vazio diz a SUA causa (busca ou dia), em vez de um "Nothing found." só. */}
               {busca.trim()
                 ? (isPt ? `Nada encontrado para “${busca.trim()}”.` : `Nothing found for “${busca.trim()}”.`)
                 : dia !== null
                   ? (isPt ? 'Nada neste dia.' : 'Nothing on this day.')
-                : filtro === 'tasks'
-                  ? (isPt ? 'Nenhuma tarefa por aqui.' : 'No tasks here.')
-                  : filtro === 'habits'
-                    ? (isPt ? 'Nenhum hábito por aqui.' : 'No habits here.')
-                    : (isPt ? 'Nenhuma tarefa ainda. Crie uma com o botão +.' : 'No tasks yet. Create one with the + button.')}
+                  : (isPt ? 'Nenhuma tarefa ainda. Crie uma com o botão +.' : 'No tasks yet. Create one with the + button.')}
             </p>
           )}
         </AllActivitiesScreen>,
@@ -550,47 +541,25 @@ export function DailyRituals({
   }
 }
 
-export type AllFilter = 'all' | 'tasks' | 'habits';
-/** D-09: a ordem do botão cíclico — alfabética → criação (mais recente primeiro) → mais feito. */
-export type AllSort = 'az' | 'created' | 'done';
-export const ALL_SORT_CYCLE: readonly AllSort[] = ['az', 'created', 'done'];
-export const nextAllSort = (s: AllSort): AllSort => ALL_SORT_CYCLE[(ALL_SORT_CYCLE.indexOf(s) + 1) % ALL_SORT_CYCLE.length];
 /** `days` = os dias da semana (Dom=0…Sáb=6) em que o item ocorre; ausente/`null` = qualquer dia. Só leitura: vem do schedule, nunca volta para ele. */
-export interface AllLine { key: string; kind: 'task' | 'habit'; name: string; preview: string; days?: readonly number[] | null; created?: number; done?: number; onEdit: () => void }
+export interface AllLine { key: string; kind: 'task' | 'habit'; name: string; preview: string; days?: readonly number[] | null; foraDeHoje?: boolean; onEdit: () => void }
 
-/** Tarefa "uma vez": com data (`startDate`) ocorre só no dia da semana dela; sem data está aberta e vale em qualquer dia. */
-export function diasDaTarefa(t: { startDate?: string }): number[] | null {
+/** Tarefa "uma vez": cai no dia da data dela; sem data (ou vencida) é de HOJE; com data a mais de 6 dias não entra em dia nenhum. */
+export function diasDaTarefa(t: { startDate?: string }, now: Date): number[] {
+  const hoje = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const d = t.startDate ? parseDayValue(t.startDate) : null;
-  return d && !Number.isNaN(d.getTime()) ? [d.getDay()] : null;
+  if (!d || Number.isNaN(d.getTime()) || d.getTime() <= hoje.getTime()) return [hoje.getDay()];
+  return Math.round((d.getTime() - hoje.getTime()) / 86_400_000) < 7 ? [d.getDay()] : [];
 }
 
-/** Quando o item nasceu (ms): `createdAt` da tarefa; senão o carimbo que vai no id (`task-1760000000000`, `activity-…`). 0 = desconhecido. */
-export function createdStamp(id: string, createdAt?: string): number {
-  const t = createdAt ? Date.parse(createdAt) : NaN;
-  if (Number.isFinite(t)) return t;
-  const m = /\d{12,}/.exec(id);
-  return m ? Number(m[0]) : 0;
-}
-
-/**
- * A4: busca (sem acento/caixa) + filtro por tipo + ordem. Pura.
- * Padrão de cada ordem: A–Z; criação com o MAIS RECENTE primeiro; mais feito primeiro. `invertida` vira a lista do avesso (D-10).
- * Empate cai no nome, então a ordem não pula entre renders.
- */
-export function filterAndSortLines(lines: AllLine[], busca: string, filtro: AllFilter, ordem: AllSort, language: Language, invertida = false, dia: WeekDay | null = null): AllLine[] {
-  const norm = (x: string) => x.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+/** Busca (sem acento/caixa) + filtro de dia, em ordem alfabética. Pura. */
+export function filterAndSortLines(lines: AllLine[], busca: string, language: Language, dia: WeekDay | null = null): AllLine[] {
+  const norm = (x: string) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   const q = norm(busca.trim());
   const loc = language === 'pt-BR' ? 'pt-BR' : 'en';
-  const out = lines.filter(l =>
-    (filtro === 'all' || (filtro === 'tasks' ? l.kind === 'task' : l.kind === 'habit'))
-    && (dia === null || !l.days || l.days.includes(dia))
-    && (!q || norm(l.name).includes(q)));
-  const porNome = (a: AllLine, b: AllLine) => a.name.localeCompare(b.name, loc);
-  const cmp = ordem === 'az' ? porNome
-    : ordem === 'created' ? (a: AllLine, b: AllLine) => (b.created ?? 0) - (a.created ?? 0) || porNome(a, b)
-    : (a: AllLine, b: AllLine) => (b.done ?? 0) - (a.done ?? 0) || porNome(a, b);
-  out.sort(cmp);
-  return invertida ? out.reverse() : out;
+  return lines
+    .filter(l => (dia === null || !l.days || l.days.includes(dia)) && (!q || norm(l.name).includes(q)))
+    .sort((a, b) => a.name.localeCompare(b.name, loc));
 }
 
 /** D-07: Tasks primeiro, Habits depois (a ordem de cada lista é a que veio). */
@@ -598,21 +567,12 @@ export function groupLines(lines: AllLine[]): { tasks: AllLine[]; habits: AllLin
   return { tasks: lines.filter(l => l.kind === 'task'), habits: lines.filter(l => l.kind === 'habit') };
 }
 
-/** Busca + filtro + ordem do `View all` (A4). */
-function AllFilters({ language, busca, onBusca, filtro, onFiltro, ordem, onOrdem, invertida, onInvertida, dia, onDia }: {
+/** Busca + "Todos" + os 7 dias do `View all` (dono, 29/11/2026). */
+function AllFilters({ language, busca, onBusca, dia, onDia }: {
   language: Language; busca: string; onBusca: (v: string) => void;
-  filtro: AllFilter; onFiltro: (v: AllFilter) => void; ordem: AllSort; onOrdem: (v: AllSort) => void;
-  invertida: boolean; onInvertida: (v: boolean) => void;
   dia: WeekDay | null; onDia: (v: WeekDay | null) => void;
 }) {
   const isPt = language === 'pt-BR';
-  const chip = (ativo: boolean): CSSProperties => ({ ...sm2Button(ativo ? 'primary' : 'outline', false, 'sm'), padding: '0 12px' });
-  const filtros: [AllFilter, string][] = [['all', isPt ? 'Todas' : 'All'], ['tasks', isPt ? 'Tarefas' : 'Tasks'], ['habits', isPt ? 'Hábitos' : 'Habits']];
-  const ordemRotulo: Record<AllSort, string> = {
-    az: 'A–Z',
-    created: isPt ? 'Recentes' : 'Newest',
-    done: isPt ? 'Mais feitos' : 'Most done',
-  };
   return (
     <div data-all-filters style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 12 }}>
       <input
@@ -625,7 +585,7 @@ function AllFilters({ language, busca, onBusca, filtro, onFiltro, ordem, onOrdem
         style={{ minHeight: 44, boxSizing: 'border-box', padding: '0 12px', borderRadius: 10, border: '1px solid var(--sm2-line)', background: 'var(--sm2-surface)', color: 'var(--sm2-ink)', fontFamily: 'var(--sm2-font-text)', fontSize: 'var(--sm2-text-md)' }}
       />
       <div data-all-day-filter style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-        <button type="button" data-all-day="all" aria-pressed={dia === null} onClick={() => onDia(null)} style={{ ...chip(dia === null), alignSelf: 'flex-start' }}>{isPt ? 'Todos' : 'All days'}</button>
+        <button type="button" data-all-day="all" aria-pressed={dia === null} onClick={() => onDia(null)} style={{ ...sm2Button(dia === null ? 'primary' : 'outline', false, 'sm'), padding: '0 12px', alignSelf: 'flex-start' }}>{isPt ? 'Todos' : 'All'}</button>
         <DaySquares
           mode="single-filter"
           language={language}
@@ -633,29 +593,6 @@ function AllFilters({ language, busca, onBusca, filtro, onFiltro, ordem, onOrdem
           onToggle={d => onDia(dia === d ? null : d)}
           groupLabel={isPt ? 'Filtrar por dia da semana' : 'Filter by day of the week'}
         />
-      </div>
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-        {filtros.map(([k, rot]) => (
-          <button key={k} type="button" data-all-filter={k} aria-pressed={filtro === k} onClick={() => onFiltro(k)} style={chip(filtro === k)}>{rot}</button>
-        ))}
-        <span style={{ marginLeft: 'auto', display: 'inline-flex', gap: 4 }}>
-          <button type="button" data-all-sort={ordem} aria-label={isPt ? `Ordem: ${ordemRotulo[ordem]}` : `Sort: ${ordemRotulo[ordem]}`} onClick={() => onOrdem(nextAllSort(ordem))} style={chip(false)}>
-            {ordemRotulo[ordem]}
-          </button>
-          <button
-            type="button"
-            data-all-dir={invertida ? 'reversed' : 'default'}
-            aria-pressed={invertida}
-            aria-label={isPt ? 'Inverter a ordem' : 'Reverse the order'}
-            onClick={() => onInvertida(!invertida)}
-            style={{ ...chip(invertida), padding: 0, width: 44, justifyContent: 'center' }}
-          >
-            {/* Seta própria (SVG): ↓ ordem normal, ↑ invertida. Não depende do subset da fonte de ícones. */}
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ transform: invertida ? 'rotate(180deg)' : undefined }}>
-              <path d="M12 5v14M6 13l6 6 6-6" />
-            </svg>
-          </button>
-        </span>
       </div>
     </div>
   );

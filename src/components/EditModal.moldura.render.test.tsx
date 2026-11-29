@@ -24,11 +24,11 @@ function confere(titulo: string) {
 }
 
 describe('moldura dono + fundo vazio na edição', () => {
-  it('EditModal (Editar atividade)', () => {
+  it('EditModal (Editar hábito)', () => {
     renderWithCss(
       <EditModal isOpen onClose={() => {}} onSave={vi.fn()} onDelete={vi.fn()} initialData={hab as never} language="pt-BR" />,
     );
-    confere('Editar atividade');
+    confere('Editar hábito');
     expect(document.querySelector('.sm2-nova-corpo')?.getAttribute('data-edit-corpo')).toBe('excluir');
   });
   it('TaskEditModal (Editar tarefa)', () => {
