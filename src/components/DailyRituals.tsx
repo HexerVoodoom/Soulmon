@@ -242,7 +242,7 @@ export function DailyRituals({
   const tarefasLista = ativas
     .map(t => ({ task: t, deHoje: taskIsForToday(t, now) }))
     .filter(({ task, deHoje }) => noDia(diasDaTarefa(task, now)) && (deHoje ? task.completed || !planoEsconde(task.id) : !vistaDeHoje))
-    .sort((a, b) => Number(!a.deHoje) - Number(!b.deHoje));
+;
   const atividadesLista = atividades
     .filter(a => noDia(diasDaAtividade(a)) && (a.disponivelHoje ? a.isComplete || !planoEsconde(a.id) : !vistaDeHoje))
     .sort((a, b) => Number(!a.disponivelHoje) - Number(!b.disponivelHoje));
@@ -292,7 +292,7 @@ export function DailyRituals({
     const feitasEtapas = etapas.filter(st => st.completed).length;
     const todasFeitas = task.completed || (etapas.length > 0 && feitasEtapas === etapas.length);
     const comFilhos = etapas.length > 0 && !!onToggleTaskStep;
-    const aberta = isRitualOpen(expanded, task.id, todasFeitas);
+    const aberta = isRitualOpen(expanded, task.id, todasFeitas || !deHoje);
     return (
       <RitualRow
         key={task.id}
@@ -310,12 +310,12 @@ export function DailyRituals({
         language={language}
         expandable={comFilhos}
         expanded={aberta}
-        onExpand={() => onExpand(ritualOpenKey(task.id, todasFeitas), !aberta)}
-        toggleLabelPt={comFilhos
+        onExpand={() => onExpand(ritualOpenKey(task.id, todasFeitas || !deHoje), !aberta)}
+        toggleLabelPt={!deHoje ? `Não é de hoje: ${task.name}` : comFilhos
           ? `${task.completed ? 'Tarefa concluída' : 'Conclua as etapas'}: ${task.name}`
           : `${task.completed ? 'Tarefa concluída' : 'Marcar tarefa como concluída'}: ${task.name}`}
         below={<TaskMeta task={task} now={now} language={language} lean />}
-        toggleLabelEn={comFilhos
+        toggleLabelEn={!deHoje ? `Not for today: ${task.name}` : comFilhos
           ? `${task.completed ? 'Task completed' : 'Complete the steps'}: ${task.name}`
           : `${task.completed ? 'Task completed' : 'Mark task as completed'}: ${task.name}`}
       >
@@ -388,7 +388,7 @@ export function DailyRituals({
         titleIconName="task_alt"
         language={language}
         ctaLabel={ctaLabel}
-        onCta={onCreate}
+        onCta={() => { setDiaHome(null); onCreate(); }}
         /* Vazio de VERDADE: nada cadastrado — um hábito fora do dia ainda é lista. */
         emptyMessage={ativas.length + atividades.length + feitasHoje.length === 0 ? emptyMessage : undefined}
         variant={variant}
@@ -410,10 +410,12 @@ export function DailyRituals({
         </>}
       >
         {temTarefas && secao(tTasks, 'tasks')}
-        {tarefasLista.map(({ task, deHoje }) => renderTask(task, deHoje))}
-        {agendadasLista.filter(a => !a.isComplete).map(activity => renderHabit(activity))}
+        {tarefasLista.filter(t => t.deHoje).map(({ task }) => renderTask(task, true))}
+        {agendadasLista.filter(a => a.disponivelHoje && !a.isComplete).map(activity => renderHabit(activity))}
         {agendadasLista.filter(a => a.isComplete).map(activity => renderHabit(activity))}
         {feitasLista.map(c => renderDoneTask(c))}
+        {tarefasLista.filter(t => !t.deHoje).map(({ task }) => renderTask(task, false))}
+        {agendadasLista.filter(a => !a.disponivelHoje).map(activity => renderHabit(activity))}
 
         {habitosLista.length > 0 && secao(tHabits, 'habits')}
         {habitosLista.filter(a => !a.isComplete).map(activity => renderHabit(activity))}
@@ -510,7 +512,8 @@ export function DailyRituals({
   function renderHabit(activity: Activity & { disponivelHoje: boolean; isComplete: boolean }): ReactNode {
     const etapas = activity.steps ?? [];
     const feitasEtapas = etapas.filter(s => s.completed).length;
-    const aberta = isRitualOpen(expanded, activity.id, activity.isComplete);
+    const recolhida = activity.isComplete || !activity.disponivelHoje;
+    const aberta = isRitualOpen(expanded, activity.id, recolhida);
     const recurso = recursoDaAtividade(activity);
     const predio = predioDoRecurso(recurso);
     const irLa = irLaLabel(recurso, language);
@@ -538,14 +541,14 @@ export function DailyRituals({
         dimmed={!activity.disponivelHoje}
         expandable={etapas.length > 0}
         expanded={aberta}
-        onExpand={() => onExpand(ritualOpenKey(activity.id, activity.isComplete), !aberta)}
+        onExpand={() => onExpand(ritualOpenKey(activity.id, recolhida), !aberta)}
         onToggle={etapas.length > 0 ? undefined : () => onToggleActivity(activity.id)}
         language={language}
         /* O check é de HOJE, e o rótulo diz isso. */
-        toggleLabelPt={etapas.length > 0
+        toggleLabelPt={!activity.disponivelHoje ? `Não é de hoje: ${activity.name}` : etapas.length > 0
           ? `${activity.isComplete ? 'Hoje concluído' : 'Conclua as etapas de hoje'}: ${activity.name}`
           : `${activity.isComplete ? 'Hoje concluído' : 'Marcar como feito hoje'}: ${activity.name}`}
-        toggleLabelEn={etapas.length > 0
+        toggleLabelEn={!activity.disponivelHoje ? `Not for today: ${activity.name}` : etapas.length > 0
           ? `${activity.isComplete ? 'Done today' : "Complete today's steps"}: ${activity.name}`
           : `${activity.isComplete ? 'Done today' : 'Mark as done today'}: ${activity.name}`}
       >

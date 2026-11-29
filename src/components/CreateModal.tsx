@@ -429,7 +429,6 @@ export function AttributePointsRow({ attributes, isPt }: { attributes: Attribute
             style={{
               color: tone,
               fontWeight: state === 'zero' ? 400 : 700,
-              opacity: state === 'zero' ? 0.75 : 1,
               display: 'inline-flex',
               alignItems: 'center',
               gap: 4,
@@ -810,7 +809,7 @@ export function CreateModal({ isOpen, initialKind = 'habit', onClose, onSaveTask
                   </CheckRow>
                 )}
               </div>
-              {sched.kind === 'weekdays' ? (
+              {sched.kind === 'weekdays' || isSingleExecution ? (
                 <DaySquares
                   mode="multi"
                   language={language}
