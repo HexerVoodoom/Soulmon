@@ -3831,7 +3831,7 @@ só com o app vivo) para aparelho sem Health Connect ou quem já tinha só o sen
 mesmo dia → `today = max(today, total)`. Feature detect: o APK antigo não tem o plugin
 (`Capacitor.isPluginAvailable('SoulmonSteps')`) e cai no sensor. O convite curto
 (`stepsInvite`, `StepsInviteModal`, fila central, depois do onboarding) pergunta uma vez,
-com a meta; o cartão de Configurações segue para quem ainda não respondeu.
+com a meta; o cartão de Configurações segue para quem ainda não respondeu. Aparece na primeira entrada, mesmo com eventos de início de dia (depois deles); "Agora não" leva a esse cartão nas Configurações.
 
 **A regra.**
 
