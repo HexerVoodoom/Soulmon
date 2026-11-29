@@ -7697,6 +7697,9 @@ body[data-modal-open] .sm2-area-back:not([aria-modal="true"] .sm2-area-back):not
 .sm2-evo-bb { grid-column: 1; grid-row: 1; justify-self: end; display: flex; flex-direction: column; align-items: center; gap: var(--sm2-space-1); min-inline-size: 0; }
 .sm2-evo-bb__vidro { display: grid; place-items: center; inline-size: calc(var(--sm2-space-4) * 3); aspect-ratio: 1; border-radius: 50%; border: 2px solid var(--sm2-primary-ink); overflow: hidden; }
 .sm2-evo-bb__sprite { inline-size: 80%; block-size: 80%; object-fit: contain; image-rendering: pixelated; }
+/* Com o aro de arte (spec §25.1) o vidro do bebê perde o anel em CSS e deixa o aro passar da borda. */
+.sm2-evo-bb__vidro:has(.sm2-evo-bb__aro) { position: relative; border-color: transparent; overflow: visible; }
+.sm2-evo-bb__aro { position: absolute; max-width: none; pointer-events: none; }
 .sm2-evo-bb__nome { font-family: var(--sm2-font-text); font-size: var(--sm2-text-xs); font-weight: 700; color: var(--sm2-ink); }
 @container (max-width: 380px) {
   .sm2-evo-caminhos > * { padding-inline: 0; --sm2-evo-nome-fs: calc(var(--sm2-text-xs) - 1px); --sm2-evo-glow-blur: 8px; --sm2-evo-glow-spread: 1px; --sm2-evo-hint-lh: 1.25; }
@@ -8001,6 +8004,18 @@ html:not([data-ui="minimal"]) .sm2-moldura-card__base { bottom: 0; height: calc(
 .sm2-nova-nome { display: flex; align-items: center; gap: var(--sm2-space-2); }
 .sm2-nova-nome > :not(img) { flex: 1; min-width: 0; }
 
+/* ── A CARTA ABERTA (`LetterModal`): papel, aba de envelope e lacre, só CSS + ícones que já existem. O papel é claro nos DOIS temas,
+   então a tinta é própria (não usa `--sm2-ink`). Sem animação nova: a entrada é a da folha (já coberta pelo movimento reduzido). */
+.sm2-carta { --carta-tinta: #2e2113; position: relative; display: flex; flex-direction: column; gap: 12px; margin: 0 0 4px; padding: 0 16px 20px; box-sizing: border-box; min-width: 0; color: var(--carta-tinta); background: radial-gradient(130% 100% at 50% 30%, #f7ecd0 55%, #e2cb9c 100%); border: 1px solid #8a6a3c; border-radius: 4px; box-shadow: 0 6px 14px rgba(0, 0, 0, .45), inset 0 0 0 4px rgba(138, 106, 60, .14); font-family: var(--sm2-font-text); overflow-wrap: anywhere; }
+.sm2-carta__aba { height: 44px; margin: 0 -16px; background: linear-gradient(#d3b57c, #e6d2a4); clip-path: polygon(0 0, 100% 0, 50% 100%); }
+.sm2-carta__lacre { align-self: center; margin-top: -38px; width: 56px; height: 56px; display: flex; align-items: center; justify-content: center; position: relative; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #2f8f86, #0f4a46 70%); box-shadow: 0 2px 4px rgba(0, 0, 0, .4), 0 0 0 3px #17605a; }
+.sm2-carta__lacre img { width: 40px; height: 40px; object-fit: contain; image-rendering: pixelated; }
+.sm2-carta__titulo { margin: 0; text-align: center; font: 700 var(--sm2-text-lg)/1.2 var(--sm2-font-display); color: var(--carta-tinta); }
+.sm2-carta__corpo { margin: 0; font-size: var(--sm2-text-md); line-height: 1.5; white-space: pre-line; }
+.sm2-carta__premio { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 2px dashed #8a6a3c; border-radius: 8px; background: rgba(255, 255, 255, .35); }
+.sm2-carta__premio img { flex: none; width: 48px; height: 48px; object-fit: contain; image-rendering: pixelated; }
+.sm2-carta__premio p { margin: 0; min-width: 0; font-size: var(--sm2-text-sm); line-height: 1.45; }
+
 /* MODAL DE RESULTADO DE FORJA (23/11/2026): arte + nome + efeito no popup central; largura vem do `ModalSheet` (<= 328px), nada fixo aqui. */
 .sm2-forja-resultado { display: grid; justify-items: center; gap: var(--sm2-space-2); text-align: center; padding: var(--sm2-space-2) 0; }
 .sm2-forja-resultado-arte { display: inline-flex; align-items: center; justify-content: center; min-width: 56px; min-height: 56px; }
@@ -8081,6 +8096,15 @@ html:not([data-ui="minimal"]) .sm2-moldura-card__base { bottom: 0; height: calc(
 .sm2-evo-no-arte[data-node-art="forecast"] { border-style: dashed; }
 .sm2-evo-no-arte[data-node-art="locked"] { border-color: color-mix(in srgb, var(--sm2-no-cor, var(--sm2-muted)) 45%, transparent); }
 .sm2-evo-no-arte[data-busy="true"] { opacity: .75; border-style: dashed; }
+/* Aro de arte do nó (spec §25.1): o estado vai no brilho/apagamento; a cor do ramo acende o aro atual e o previsto. */
+.sm2-evo-aro { display: block; }
+.sm2-evo-aro[data-node-art="current"] { filter: drop-shadow(0 0 6px var(--sm2-no-cor, var(--sm2-primary-ink))); }
+.sm2-evo-aro[data-node-art="forecast"] { opacity: .75; filter: drop-shadow(0 0 3px var(--sm2-no-cor, var(--sm2-primary-deep))); }
+.sm2-evo-aro[data-node-art="reached"] { filter: drop-shadow(0 0 2px var(--sm2-no-cor, transparent)); }
+.sm2-evo-aro[data-node-art="locked"] { opacity: .45; filter: grayscale(1); }
+.sm2-evo-aro[data-busy="true"] { opacity: .6; }
+/* Cabeçalho ilustrado dos cards do Bosque (spec §13, 960×320). */
+.sm2-grove-card-art { display: block; width: 100%; height: auto; aspect-ratio: 3 / 1; object-fit: cover; border-radius: var(--sm2-radius-md); }
 
 /* Barra de evolução B (`evolution/EvoBar.tsx`): moldura 480×128 por largura do contêiner; canal medido no PNG (x 19–456, y 58–68). */
 .sm2-evo-barra { position: relative; inline-size: 100%; aspect-ratio: 480 / 128; margin-block: -5%; }

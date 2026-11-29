@@ -29,6 +29,8 @@ import { isReduceChipKey } from '../../utils/shop';
 import { ITEM_ART } from '../../utils/itemArt';
 import { MaterialIcon } from '../MaterialIcon';
 import { EXE_SUFFIX, getFileName, getFoodDesc } from '../ItemsWindow';
+import { ItemEffects } from '../ItemEffects';
+import { effectNotes, previewItem, type ItemState } from '../../utils/itemEffects';
 import { sm2Button } from '../form/FormKit';
 import { InfoTip } from '../ui/InfoTip';
 import { Icon } from '../ui/Icon';
@@ -105,6 +107,8 @@ export interface MochilaProps {
   demo?: boolean;
   /** Onboarding (dono, 24/11/2026): o dedo arrasta a comida direto, sem toque longo (a lista tem poucos itens e nao rola). */
   arrastoDireto?: boolean;
+  /** O save (fome, energia, vida, traço, limites) para o card dizer o que o item dá e o que não entraria agora. Sem ele, só o que o item dá. */
+  effectState?: object;
 }
 
 interface Arrasto {
@@ -138,7 +142,7 @@ const ABAS: ReadonlyArray<{ id: MochilaAbaVista; pt: string; en: string }> = [
 export const USAR_TRAVA_MS = 400;
 
 export function Mochila({
-  open, onClose, foodInventory, language, onUse, petTargetRef, onTargetChange, petName, materials, extras, onGoToBuilding, demo, arrastoDireto,
+  open, onClose, foodInventory, language, onUse, petTargetRef, onTargetChange, petName, materials, extras, onGoToBuilding, demo, arrastoDireto, effectState,
 }: MochilaProps) {
   const isPt = language === 'pt-BR';
   // Moldura por PELE ('minimal' = a folha lisa de antes); `MOLDURA_MODAL` é o interruptor mestre.
@@ -313,6 +317,15 @@ export function Mochila({
   };
 
   if (!open) return null;
+
+  // O card de usar: sem o save, um estado neutro (fome vazia, nada no limite) mostra só o que o item dá.
+  const agora = Date.now();
+  const previa = selecionadoVisivel ? previewItem({
+    healthPoints: 0, maxHealthPoints: 1, energyPoints: 0, hunger: { v: 0, at: agora }, perfectDays: 0, totalXP: 0,
+    powerPoints: 999, harmonyPoints: 999, benevolencePoints: 999,
+    attributesSinceLastEvolution: { power: 999, harmony: 999, benevolence: 999 },
+    ...(effectState as Partial<ItemState> | undefined), foodInventory,
+  } as ItemState, selecionadoVisivel, agora) : null;
 
   const arrastando = fantasma !== null;
   const nomePet = petName || 'Soulmon';
@@ -500,12 +513,12 @@ export function Mochila({
           )}
 
           {selecionadoVisivel && (
-            <div className="sm3-mochila-usar" data-mochila-usar>
+            <div className="sm3-mochila-usar" data-mochila-usar style={{ flexWrap: 'wrap' }}>
               <div style={{ flex: 1, minWidth: 0 }}>
                 <p className="sm3-mochila-usar-nome">{getFileName(selecionadoVisivel, language)}</p>
                 <p className="sm3-mochila-usar-desc">
                   {getFoodDesc(selecionadoVisivel, language)
-                    || (isPt ? '+1 de energia e pontos de atributo.' : '+1 energy and attribute points.')}
+                    || (isPt ? 'Enche a fome e dá pontos de atributo.' : 'Fills hunger and gives attribute points.')}
                 </p>
               </div>
               <button
@@ -518,6 +531,11 @@ export function Mochila({
               >
                 {isPt ? 'Usar' : 'Use'}
               </button>
+              {previa && (
+                <div className="sm3-mochila-usar-desc" data-mochila-efeito style={{ flex: '1 0 100%', minWidth: 0 }}>
+                  <ItemEffects itemKey={previa.key} nominal={previa.nominal} notes={effectState ? effectNotes(previa, isPt) : []} isPt={isPt} />
+                </div>
+              )}
             </div>
           )}
         </div>

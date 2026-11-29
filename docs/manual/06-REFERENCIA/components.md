@@ -13,7 +13,7 @@ Uma entrada por módulo não-teste de `src/components` (91 módulos, `find src/c
 ## Índice por página/família
 
 - **Orquestração:** [`src/App.tsx`](#srcapptsx) · [`src/main.tsx`](#srcmaintsx) · [`ErrorBoundary.tsx`](#srccomponentserrorboundarytsx) · [`ContentModals.tsx`](#srccomponentscontentmodalstsx) · ⚰️ [`BottomNav.tsx`](#srccomponentsbottomnavtsx) · [`nav/CornerLink.tsx`](#srccomponentsnavcornerlinktsx) · [`nav/MapPage.tsx`](#srccomponentsnavmappagetsx) · [`nav/AreaTopBar.tsx`](#srccomponentsnavareatopbartsx) · ⚰️ `nav/HomeMenuSheet.tsx` (apagado em `0671982f`, 07/10/2026: o botão de avatar leva às Configurações) · [`IntroScreen.tsx`](#srccomponentsintroscreentsx)
-- **Home e pet:** [`CompanionHUD.tsx`](#srccomponentscompanionhudtsx) · [`CareSystem.tsx`](#srccomponentscaresystemtsx) · [`ChatBox.tsx`](#srccomponentschatboxtsx) · [`PetPage.tsx`](#srccomponentspetpagetsx) · [`PetStageDecor.tsx`](#srccomponentspetstagedecortsx) · [`ArcadeTela.tsx`](#srccomponentsarcadetelatsx) · [`play/ArcadeModal.tsx`](#srccomponentsplayarcademodaltsx) · [`PlayCard.tsx`](#srccomponentsplaycardtsx) · [`GamePopups.tsx`](#srccomponentsgamepopupstsx) · [`FirstTaskCompletedPopup.tsx`](#srccomponentsfirsttaskcompletedpopuptsx) · [`nestArt.ts`](#srccomponentsnestartts) · [`evolution/SoulNode.tsx`](#srccomponentsevolutionsoulnodetsx) · [`evolution/nodeArt.tsx`](#srccomponentsevolutionnodearttsx) · [`RestWindowCard.tsx`](#srccomponentsrestwindowcardtsx) · [`DreamDex.tsx`](#srccomponentsdreamdextsx) · [`AdventureDiary.tsx`](#srccomponentsadventurediarytsx) · [`MorningDream.tsx`](#srccomponentsmorningdreamtsx) · [`NightmareBattle.tsx`](#srccomponentsnightmarebattletsx) · [`StepsCard.tsx`](#srccomponentsstepscardtsx) · [`StepRow.tsx`](#srccomponentssteprowtsx)
+- **Home e pet:** [`CompanionHUD.tsx`](#srccomponentscompanionhudtsx) · [`CareSystem.tsx`](#srccomponentscaresystemtsx) · [`ChatBox.tsx`](#srccomponentschatboxtsx) · [`PetPage.tsx`](#srccomponentspetpagetsx) · [`PetStageDecor.tsx`](#srccomponentspetstagedecortsx) · [`ArcadeTela.tsx`](#srccomponentsarcadetelatsx) · [`play/ArcadeModal.tsx`](#srccomponentsplayarcademodaltsx) · [`PlayCard.tsx`](#srccomponentsplaycardtsx) · [`GamePopups.tsx`](#srccomponentsgamepopupstsx) · [`FirstTaskCompletedPopup.tsx`](#srccomponentsfirsttaskcompletedpopuptsx) · [`nestArt.ts`](#srccomponentsnestartts) · [`evolution/SoulNode.tsx`](#srccomponentsevolutionsoulnodetsx) · [`evolution/nodeArt.tsx`](#srccomponentsevolutionnodearttsx) · [`RestWindowCard.tsx`](#srccomponentsrestwindowcardtsx) · [`DreamDex.tsx`](#srccomponentsdreamdextsx) · [`AdventureDiary.tsx`](#srccomponentsadventurediarytsx) · [`MorningDream.tsx`](#srccomponentsmorningdreamtsx) · [`NightmareBattle.tsx`](#srccomponentsnightmarebattletsx) · [`StepsCard.tsx`](#srccomponentsstepscardtsx) · [`StepRow.tsx`](#srccomponentssteprowtsx) Desde 29/11/2026 (spec §25.1) o nó usa o aro de arte do estágio (`slot`, `slot-evo-1..5`, `slotDaForma`/`medidasDoSlot`); sem arte na pele mínima, o anel em CSS. Os cards do Bosque (plantio, árvore, mural) têm cabeçalho ilustrado (spec §13).
 - **Atividades e tarefas:** [`DailyRituals.tsx`](#srccomponentsdailyritualstsx) · [`DaySquares.tsx`](#srccomponentsdaysquarestsx) · [`CreateModal.tsx`](#srccomponentscreatemodaltsx) · [`EditModal.tsx`](#srccomponentseditmodaltsx) · [`TaskEditModal.tsx`](#srccomponentstaskeditmodaltsx) · [`TipoIcon.tsx`](#srccomponentstipoicontsx) · [`TaskMeta.tsx`](#srccomponentstaskmetatsx) · [`TriagePile.tsx`](#srccomponentstriagepiletsx) · [`QuickAddBar.tsx`](#srccomponentsquickaddbartsx) · [`EvolveTaskModal.tsx`](#srccomponentsevolvetaskmodaltsx) · [`HabitConstancy.tsx`](#srccomponentshabitconstancytsx) · [`MilestoneCeremony.tsx`](#srccomponentsmilestoneceremonytsx) · [`MorningCheckIn.tsx`](#srccomponentsmorningcheckintsx) · [`WeeklyReportCard.tsx`](#srccomponentsweeklyreportcardtsx) · [`FirstDayCard.tsx`](#srccomponentsfirstdaycardtsx)
 - **Evolução:** [`EvolutionPath.tsx`](#srccomponentsevolutionpathtsx) · [`EvolutionCeremony.tsx`](#srccomponentsevolutionceremonytsx) · [`EvoTrail.tsx`](#srccomponentsevotrailtsx) · [`BestiaryCard.tsx`](#srccomponentsbestiarycardtsx) · [`RebirthModal.tsx`](#srccomponentsrebirthmodaltsx)
 - **Jogos:** [`DungeonGame.tsx`](#srccomponentsdungeongametsx) · [`ArenaGame.tsx`](#srccomponentsarenagametsx) · [`DinoGame.tsx`](#srccomponentsdinogametsx) · [`RPSGame.tsx`](#srccomponentsrpsgametsx) · [`pixel/TimingBar.tsx`](#srccomponentspixeltimingbartsx) · [`games/GameKit.tsx`](#srccomponentsgamesgamekittsx)
@@ -2590,14 +2590,18 @@ Aviso curto na Home (REGISTRO §213 emenda 2): o Soulmon do jogador está desgar
 
 O AVISO do Papus (NPC 440) no modal padrão `NpcSequence`, item `messenger` da fila de apresentação: só diz que chegou carta, e só na 1ª carta da conta (§390; depois só a bolinha vermelha); fechar não credita nada (o resgate é da caixa). Decisão: REGISTRO §241 e §246.
 
+### `src/components/LetterModal.tsx`
+
+A carta aberta: modal próprio no molde dos modais de NPC (`AreaSheet`: Papus por fora, ✕, Esc, voltar do Android, foco preso e devolvido), por cima da caixa (z 111; a confirmação `ModalSheet` fica acima). Miolo `.sm2-carta` (papel, aba de envelope e lacre em CSS + ícones `carta-correio` e `recompensa-pergaminho`); botões no rodapé fixo. Só apresenta: as ações vêm do `MailboxSheet`. **Chamado por:** `MailboxSheet.tsx`. **Régua:** `LetterModal.render.test.tsx`.
+
 ### `src/components/MailboxSheet.tsx`
 **Sync 16/11/2026 (`b0c1e59c..6b7773143`):** props novas `onAnswerInvite(m, decline)` (aceitar/recusar convite de amizade ou de clã: `accepted`/`declined`/`gone`) e `onJoinGuild(m)` ("Entrar no clã" na carta do clã); `deletableRead` não apaga convite (§389); a imagem do NPC (Papus/Hexsmith) e a carta tutorial do widget (`CartaTutorialWidget`).
 
-A caixa de cartas do Papus, folha aberta pelo ícone da Home: accordion de uma carta aberta por vez, "Resgatar" (só com item), "Deletar" (confirmação se houver item não resgatado), rodapé "Excluir todas lidas" (não apaga convite, §389; o cartão de convite com "Recusar" não tem "Deletar") e "Resgatar tudo" (pop-up com a lista e o total). Recebe a lista e as ações de `hooks/useMailbox.ts`. Decisão: REGISTRO §246.
+A caixa de cartas do Papus, folha aberta pelo ícone da Home: lista de cartas; tocar abre o `LetterModal` (uma por vez), com "Resgatar" (só com item), "Deletar" (confirmação se houver item não resgatado), rodapé "Excluir todas lidas" (não apaga convite, §389; o cartão de convite com "Recusar" não tem "Deletar") e "Resgatar tudo" (pop-up com a lista e o total). Recebe a lista e as ações de `hooks/useMailbox.ts`. Decisão: REGISTRO §246.
 
 ### `src/components/CartaTutorialWidget.tsx`
 
-A imagem da carta global do widget (§288): o casco do widget com cenário no LCD, sem Soulmon (`src/assets/soulmon/cartas/tutorial-2-widget.(webp|png)`, por glob em `index.ts`); sem o arquivo não mostra nada. `MailboxSheet` também mostra a imagem do NPC remetente (96px, campo `npc`: `mensageiro` ou `hexsmith`) nas cartas globais e Aceitar/Recusar nas cartas `friend-invite` (`onAnswerInvite` de `useMailbox`); nas cartas `guild-invite` (§358), "Entrar no clã" (`onJoinGuild` = `useMailbox.joinGuildFromLetter`, o mesmo `guildJoin` do Salão) e "Recusar" (só apaga a carta). Carta de clã antiga, sem `kind`, segue como carta comum (o corpo traz o código). **Régua:** `MailboxSheet.cartas.render.test.tsx`.
+A imagem da carta global do widget (§288): o casco do widget com cenário no LCD, sem Soulmon (`src/assets/soulmon/cartas/tutorial-2-widget.(webp|png)`, por glob em `index.ts`); sem o arquivo não mostra nada. O `LetterModal` também mostra a imagem do NPC remetente (96px, campo `npc`: `mensageiro` ou `hexsmith`) nas cartas globais e Aceitar/Recusar nas cartas `friend-invite` (`onAnswerInvite` de `useMailbox`); nas cartas `guild-invite` (§358), "Entrar no clã" (`onJoinGuild` = `useMailbox.joinGuildFromLetter`, o mesmo `guildJoin` do Salão) e "Recusar" (só apaga a carta). Carta de clã antiga, sem `kind`, segue como carta comum (o corpo traz o código). **Régua:** `MailboxSheet.cartas.render.test.tsx`.
 
 ### `src/components/nav/MailLink.tsx`
 
@@ -2761,3 +2765,15 @@ Modal "Avaliar / Agora nao" mostrado depois da evolucao (App.tsx).
 ### `src/components/coach/HomeCoach.tsx`
 
 **Dono de:** o roteiro PT/EN do mini-tutorial da Home e o alvo de cada passo sobre o `CoachMark`. A máquina é `utils/homeCoach.ts`; quem liga os gestos é o `App.tsx`.
+
+### `src/components/ItemEffects.tsx` (29/11/2026)
+
+**Dono de:** o efeito de um item em tela (caixa Poder/Harmonia/Benevolência + linhas de fome, energia, vida e reforço): o que o item dá, ou o que entrou. **Régua:** `src/components/home/Mochila.efeitos.render.test.tsx`.
+
+### `src/components/avisarGanhoDoItem.tsx` (29/11/2026)
+
+**Dono de:** o aviso depois de usar comida, prato ou chip, com o valor real aplicado. **Chamado por:** `src/App.tsx`. **Régua:** `src/components/home/Mochila.efeitos.render.test.tsx`.
+
+### `src/components/ui/AttributePointsRow.tsx` (29/11/2026)
+
+**Dono de:** a caixa dos 3 atributos com ícone e cor (saiu de `CreateModal.tsx`; aceita valor negativo).

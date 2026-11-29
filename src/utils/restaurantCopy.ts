@@ -2,8 +2,8 @@
  * 🍲 Textos do Restaurante (EN primeiro, PT-BR é localização). Só TEXTO: a regra mora em `restaurant.ts`.
  * Nada aqui cobra: recusa é convite ("ainda falta…"), nunca culpa.
  */
-import type { ChefId, CookRefusal, DishEffect } from './restaurant';
-import { MEAL_BUFF_HOURS } from './restaurantState';
+import type { ChefId, CookRefusal } from './restaurant';
+export { effectText } from './dishEffectText';
 
 export const CHEF_VOICE: Record<ChefId, { nameEn: string; namePt: string; lineEn: string; linePt: string; daysEn: string; daysPt: string }> = {
   snapjaw: {
@@ -35,17 +35,6 @@ export function restaurantNpcVoice(chefs: readonly ChefId[], isPt: boolean): { n
   if (chefs.length > 1) return { name: chefs.map(curto).join(isPt ? ' e ' : ' & '), line: isPt ? SUNDAY_LINE.pt : SUNDAY_LINE.en };
   const id = chefs[0] ?? 'snapjaw';
   return { name: isPt ? CHEF_VOICE[id].namePt : CHEF_VOICE[id].nameEn, line: isPt ? CHEF_VOICE[id].linePt : CHEF_VOICE[id].lineEn };
-}
-
-export function effectText(e: DishEffect, isPt: boolean): string {
-  const h = MEAL_BUFF_HOURS;
-  switch (e.kind) {
-    case 'energy': return isPt ? `+${e.value} de energia agora` : `+${e.value} energy now`;
-    case 'regen': return isPt ? `Energia volta ${e.value}% mais rápido por ${h} h` : `Energy refills ${e.value}% faster for ${h}h`;
-    case 'atk': return isPt ? `+${e.value}% de ataque por ${h} h` : `+${e.value}% attack for ${h}h`;
-    case 'def': return isPt ? `+${e.value}% de defesa por ${h} h` : `+${e.value}% defense for ${h}h`;
-    case 'spd': return isPt ? `+${e.value}% de velocidade por ${h} h` : `+${e.value}% speed for ${h}h`;
-  }
 }
 
 export function refusalText(r: CookRefusal, isPt: boolean): string {

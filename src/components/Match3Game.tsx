@@ -86,6 +86,8 @@ const CONFIRM_MS = 3000;
 /** A arte do inimigo 1→4 sobe de estágio (o modo desafio usa só os 3 primeiros): o último do time é o mais imponente. */
 const ENEMY_STAGES = ['rookie', 'champion', 'champion', 'ultimate'] as const;
 const ENEMY_SPRITE = 64;
+/** Largura máxima da casa de cada inimigo do time (4 em fila); em tela estreita as casas dividem a linha por igual. */
+const ENEMY_CELL_MAX = 84;
 /** BOSS: o sprite do boss é maior que o de um inimigo comum. */
 const BOSS_SPRITE_SCALE = 1.5;
 /** D-102: os tempos do poder (aura → viagem → burst → número) estão em `utils/match3Powers.ts`; aqui só o tamanho da aura (como a do especial do `BattleStage`: 1,3× o sprite). */
@@ -810,7 +812,7 @@ function Match3Round({ pvp: pvpProp, adventureElement, onReplayRound, language, 
         <img src={playerSprite} alt="" aria-hidden="true" draggable={false} width={playerPx} height={playerPx} style={{ width: playerPx, height: playerPx, imageRendering: 'pixelated', objectFit: 'contain', ...petScaleStyle(petScale) }} />
       </div>
       {boardNode}
-      <div role="group" aria-label={boss ? 'Boss' : pvp ? (isPt ? 'Oponente' : 'Opponent') : (isPt ? 'Time da fenda' : 'Rift team')} data-m3-enemies data-m3-pos="bottom-right" style={{ display: 'flex', flexDirection: 'row-reverse', gap: 6, minWidth: 0, justifyContent: 'flex-start', alignItems: 'flex-end', alignSelf: 'flex-end' }}>
+      <div role="group" aria-label={boss ? 'Boss' : pvp ? (isPt ? 'Oponente' : 'Opponent') : (isPt ? 'Time da fenda' : 'Rift team')} data-m3-enemies data-m3-pos="bottom-right" style={{ display: 'flex', flexDirection: 'row-reverse', gap: 6, minWidth: 0, justifyContent: 'flex-start', alignItems: 'flex-end', alignSelf: 'stretch' }}>
         {combat.enemies.map((e, i) => {
           const line = e.line && e.line in OWN_LINE_SPRITES ? e.line : LINES[i];
           const ros = rosterOf(e);
@@ -840,7 +842,7 @@ function Match3Round({ pvp: pvpProp, adventureElement, onReplayRound, language, 
               aria-label={nome}
               role="group"
               style={{
-                flex: 1, minWidth: 0, maxWidth: pvp || boss ? 140 : 92, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, padding: '4px 2px', boxSizing: 'border-box',
+                flex: 1, minWidth: 0, maxWidth: pvp || boss ? 140 : ENEMY_CELL_MAX, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, padding: '4px 2px', boxSizing: 'border-box',
                 border: `2px solid ${isActive ? 'var(--sm2-gold-ink)' : 'transparent'}`, borderRadius: 8,
               }}
             >
@@ -884,7 +886,10 @@ function Match3Round({ pvp: pvpProp, adventureElement, onReplayRound, language, 
                 )}
                 <img src={src} alt="" aria-hidden="true" draggable={false} width={enemyPx} height={enemyPx} style={{ position: 'relative', zIndex: 1, width: enemyPx, height: enemyPx, maxWidth: '100%', imageRendering: 'pixelated', objectFit: 'contain', opacity: down ? 0.3 : 1, filter: down ? 'grayscale(1)' : undefined }} />
               </div>
-              <HpBars bars={[{ label: enemyName, cur: e.hp, max: e.max, tone: 'gold' }]} />
+              {/* A barra ocupa só a casa do inimigo: sem a largura presa, o rótulo longo a alargava por cima da vizinha. */}
+              <div style={{ alignSelf: 'stretch', minWidth: 0 }}>
+                <HpBars wrapLabel bars={[{ label: enemyName, cur: e.hp, max: e.max, tone: 'gold' }]} />
+              </div>
             </div>
           );
         })}

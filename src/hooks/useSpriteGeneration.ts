@@ -30,6 +30,7 @@ import {
   emptySpriteLibrary, type SpriteLibrary,
 } from '../utils/spriteLibrary';
 import { baseFormOfKey } from '../utils/formasAlternativas';
+import { urlDaFormaAnterior, type Linhagem } from '../utils/referenciaVisual';
 import { spriteBatch, birthBatch, type SpriteTriggerInput } from '../utils/spriteTrigger';
 
 /** Depois de um lote com falha, quanto esperar antes de reavaliar o próximo (5 min). */
@@ -55,6 +56,8 @@ export interface UseSpriteGenerationArgs {
   library: SpriteLibrary;
   /** Grava o acervo no save. Recebe o acervo anterior — nunca um snapshot velho. */
   updateLibrary: (fn: (prev: SpriteLibrary) => SpriteLibrary) => void;
+  /** Formas alternativas do save: escolhem a arte da forma anterior quando a atual é redesenhada. */
+  formas?: Pick<Linhagem, 'formasAlt' | 'formaAltEquipada'>;
   /** A árvore de 11 formas do jogador (prompts de imagem por forma). */
   stages?: CreatureStage[];
   /** Dia civil corrente (`YYYY-MM-DD`) — governa a adoção automática. */
@@ -168,19 +171,20 @@ export function useSpriteGeneration(args: UseSpriteGenerationArgs): SpriteGenera
           const stage = await comElemento(formId, st0);
           // Cadeia image2image: a forma anterior já existe quando a próxima é
           // pedida — é o que a geração incremental compra de graça (§8.6).
-          // Na regeneração manual (`opts.regenerate`) ou quando a forma gerada é a PRÓPRIA forma atual,
-          // não envia o sprite atual como referência (senão o provedor copia o desenho antigo).
-          // 22/11/2026: a referência é a arte da forma EQUIPADA (`currentKey`: original ou `forma@elemento`); sem arte nela, a da original.
+          // Forma gerada é a PRÓPRIA atual (retentativa, redesenho): a referência é a forma ANTERIOR a ela, nunca o sprite atual (senão o
+          // provedor copia o desenho antigo). `opts.regenerate` ("Gerar personagem") sorteia outra criatura: sem referência.
+          // 22/11/2026: para a PRÓXIMA forma, a referência é a arte da forma EQUIPADA (`currentKey`: original ou `forma@elemento`); sem arte nela, a da original.
           // Só muda QUAL url segue em `referenceImageUrls` — dados do acervo, chave do cristal (§404) e campos do pedido ficam como estavam.
-          const { evolutionStage, currentKey } = argsRef.current.trigger;
+          const { evolutionStage, currentKey, currentBranch, unlockedEvolutions } = argsRef.current.trigger;
           const lib = argsRef.current.library;
-          const anterior = opts.regenerate || formId === evolutionStage || formId === currentKey
-            ? null
-            : (currentKey ? displaySprite(lib, currentKey) : null) ?? displaySprite(lib, evolutionStage);
+          const referencia = opts.regenerate ? undefined
+            : formId === evolutionStage || formId === currentKey
+              ? urlDaFormaAnterior(lib, formId, { ...argsRef.current.formas, branch: currentBranch, unlocked: unlockedEvolutions })
+              : ((currentKey ? displaySprite(lib, currentKey) : null) ?? displaySprite(lib, evolutionStage))?.url;
           const { image, provider } = await requestSprite(stage.imagePrompt, {
             promptFallback: stage.imagePromptFallback,
             formId,
-            referenceImageUrls: anterior ? [anterior.url] : undefined,
+            referenceImageUrls: referencia ? [referencia] : undefined,
             ...(opts.regenerate ? { regenerate: true } : {}),
           });
           return { url: image, formId, provider, at: Date.now() };

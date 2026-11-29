@@ -10,7 +10,7 @@
 - [Rotas HTTP (functions/api/*.js exportando onRequest*)](#rotas-http)
   - [`account.js`](#functionsapiaccountjs) · [`billing.js`](#functionsapibillingjs) · [`chat.js`](#functionsapichatjs) · [`community.js`](#functionsapicommunityjs) · [`config.js`](#functionsapiconfigjs) · [`entitlements.js`](#functionsapientitlementsjs) · [`fcm-subscribe.js`](#functionsapifcm-subscribejs) · [`generate-sprite.js`](#functionsapigenerate-spritejs) · [`metrics.js`](#functionsapimetricsjs) · [`save.js`](#functionsapisavejs) · [`sprite-image.js`](#functionsapisprite-imagejs) · [`subscribe.js`](#functionsapisubscribejs) · [`suggest-tasks.js`](#functionsapisuggest-tasksjs) · [`transcribe.js`](#functionsapitranscribejs)
 - [Módulos internos (`_*.js`)](#módulos-internos)
-  - [`_admin.js`](#functionsapi_adminjs) · [`_accountTombstone.js`](#functionsapi_accounttombstonejs) · [`_aiGuard.js`](#functionsapi_aiguardjs) · [`_auth.js`](#functionsapi_authjs) · [`_billing.js`](#functionsapi_billingjs) · [`_branchLegacy.js`](#functionsapi_branchlegacyjs) · [`_bond.js`](#functionsapi_bondjs) · [`_coop.js`](#functionsapi_coopjs) · [`_duel.js`](#functionsapi_dueljs) · [`_entitlements.js`](#functionsapi_entitlementsjs) · [`_kv.js`](#functionsapi_kvjs) · [`_pushCopy.js`](#functionsapi_pushcopyjs) · [`_pushIdentity.js`](#functionsapi_pushidentityjs) · [`_pushTargets.js`](#functionsapi_pushtargetsjs) · [`_rateLimit.js`](#functionsapi_ratelimitjs) · [`_redact.js`](#functionsapi_redactjs)
+  - [`_admin.js`](#functionsapi_adminjs) · [`_accountTombstone.js`](#functionsapi_accounttombstonejs) · [`_aiGuard.js`](#functionsapi_aiguardjs) · [`_auth.js`](#functionsapi_authjs) · [`_billing.js`](#functionsapi_billingjs) · [`_branchLegacy.js`](#functionsapi_branchlegacyjs) · [`_bond.js`](#functionsapi_bondjs) · [`_coop.js`](#functionsapi_coopjs) · [`_duel.js`](#functionsapi_dueljs) · [`_entitlements.js`](#functionsapi_entitlementsjs) · [`_kv.js`](#functionsapi_kvjs) · [`_pushArt.js`](#functionsapi_pushartjs) · [`_pushCopy.js`](#functionsapi_pushcopyjs) · [`_pushIdentity.js`](#functionsapi_pushidentityjs) · [`_pushTargets.js`](#functionsapi_pushtargetsjs) · [`_rateLimit.js`](#functionsapi_ratelimitjs) · [`_redact.js`](#functionsapi_redactjs)
 - Rotas e módulos acrescentados em 29/10/2026: [`_buildingQuests.js`](#functionsapi_buildingquestsjs) · [`_focusLoot.js`](#functionsapi_focuslootjs) · [`_forge.js`](#functionsapi_forgejs) · [`_lojaCla.js`](#functionsapi_lojaclajs) · [`_nightmares.js`](#functionsapi_nightmaresjs) · [`_spriteRegen.js`](#functionsapi_spriteregenjs) · [`functions/gm/*`](#functionsgm-páginas-do-gm)
 - [workers](#workers) — [`fcm.js`](#workersfcmjs) · [`push-scheduler.js`](#workerspush-schedulerjs) · [`webpush.js`](#workerswebpushjs)
 
@@ -394,6 +394,15 @@ Guarda contra REGRESSÃO de save (incidente de 17/11/2026): `POST /api/save` rec
 **Régua:** `functions/api/_kv.test.js`, `_kv.fiacao.test.js` (varre `functions/api/` para garantir que ninguém lê `env.*_SAVES` direto).
 **Avisos do arquivo:** o `wrangler.jsonc` do repositório declara os dois bindings; o painel do Cloudflare Pages tem lista própria, e é ela que vale em produção.
 
+### `functions/api/_pushArt.js`
+
+Dono único de "qual imagem vai em qual notificação" (29/11/2026), decidida pela TAG. Cópias travadas por teste em `public/sw.js` e `PushArt.kt`.
+
+- `PUSH_ART_PREFIXES` — pares `[prefixo da tag, tipo]`.
+- `pushArtKind(tag)` — o tipo, ou `null`.
+- `pushWebIcon(tag)` — o redondo do tipo em `public/push/`; sem tipo, a chama.
+- `pushWideImage(tag)` — a faixa 2:1 que `workers/fcm.js` manda em `image` (precisa de `APP_URL`).
+
 ### `functions/api/_pushCopy.js`
 **Dono de:** o TEXTO e o HORÁRIO das notificações agendadas — dono único das três árvores que entregam a mesma notificação (`NotificationManager.tsx`, `push-scheduler.js`, `wrangler.toml`).
 **Exports:**
@@ -474,7 +483,7 @@ Cloudflare Workers (`workers/`), deploy **manual** (`cd workers && ../node_modul
 **Dono de:** envio de push nativo via Firebase Cloud Messaging (HTTP v1), sem `firebase-admin` — WebCrypto puro.
 **Exports:**
 - `getFcmAccessToken(serviceAccount)` — troca a service account por um token OAuth2 de curta duração (JWT-bearer grant, RS256, cache em escopo de módulo, reaproveitado entre requisições do mesmo isolate quente).
-- `sendFcmPush(token, notif, projectId, accessToken)` — envia uma notificação a um device token, com `android.notification.tag` (dedupe com o canal Web Push) e `android.notification.icon:'ic_notification'`/`color:'#0B6F68'` (ícone mono = a chama, pintada pelo Android no acento `primary-ink`; sem `image`, porque no FCM v1 não existe `largeIcon` — o largeIcon redondo é só do Web Push, em `public/sw.js`).
+- `sendFcmPush(token, notif, projectId, accessToken, appUrl)` — com `appUrl` manda `android.notification.image` (a faixa do tipo, `_pushArt.js`, desde 29/11/2026); envia uma notificação a um device token, com `android.notification.tag` (dedupe com o canal Web Push) e `android.notification.icon:'ic_notification'`/`color:'#0B6F68'` (ícone mono = a chama, pintada pelo Android no acento `primary-ink`; sem `image`, porque no FCM v1 não existe `largeIcon` — o largeIcon redondo é só do Web Push, em `public/sw.js`).
 **Chamado por:** `workers/push-scheduler.js`.
 **Régua:** cobertura indireta via `workers/push-scheduler.test.js`.
 
