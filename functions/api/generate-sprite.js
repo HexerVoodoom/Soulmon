@@ -292,7 +292,7 @@ export function hfRequestBody(env, model, prompt, referenceImageUrls) {
     quality: spriteQuality(env, model),
     resolution: '1k',
     aspect_ratio: '1:1',
-    moderation: 'auto',
+    moderation: 'low',
     enhance_prompt: false,
     ...(hasRef ? { image_urls: referenceImageUrls } : {}),
   };

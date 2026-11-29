@@ -48,6 +48,7 @@ export function MercGuildSheet({ ordem, onClose, language = 'pt-BR', hoje, dayKe
 
   return (
     <AreaSheet
+      fundoVazio
       open
       language={language}
       onClose={onClose}
