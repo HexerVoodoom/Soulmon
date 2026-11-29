@@ -380,18 +380,20 @@ export function Segment({
  * vazia = contorno BRONZE (`--sm2-check-fill`); marcada = o mesmo contorno com o check TURQUESA (`--sm2-primary-ink`) e glow baixo, como na lista de atividades.
  */
 export function CheckRow({
-  checked, onChange, children,
+  checked, onChange, children, disabled,
 }: {
   checked: boolean;
   onChange: (v: boolean) => void;
   children: ReactNode;
+  disabled?: boolean;
 }) {
   return (
-    <label style={{ display: 'flex', alignItems: 'center', gap: 10, minHeight: 44, cursor: 'pointer' }}>
+    <label style={{ display: 'flex', alignItems: 'center', gap: 10, minHeight: 44, cursor: disabled ? 'default' : 'pointer', opacity: disabled ? 0.4 : undefined }}>
       <input
         type="checkbox"
         className="sm2-form-check"
         checked={checked}
+        disabled={disabled}
         onChange={(e) => onChange(e.target.checked)}
         /* `flexShrink: 0` NÃO é zelo. O `label` é um flex row, e sem isto a
            caixa é o item que cede quando o rótulo quebra em duas linhas:
