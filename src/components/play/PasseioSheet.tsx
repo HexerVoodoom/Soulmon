@@ -263,14 +263,14 @@ function Registro({ log, isPt }: { log: CrossingsState['log']; isPt: boolean }) 
         type="button"
         data-registro-abrir
         aria-expanded={aberto}
-        aria-controls="sm2-registro-lista"
+        aria-controls={aberto ? 'sm2-registro-lista' : undefined}
         onClick={() => setAberto(v => !v)}
         style={{
           display: 'flex', alignItems: 'center', gap: 8, width: '100%', minHeight: 44, padding: 0,
           background: 'transparent', border: 'none', cursor: 'pointer', textAlign: 'left',
         }}
       >
-        <p style={{ ...sectionHead, flex: 1 }}>{isPt ? 'Registro' : 'Logbook'}</p>
+        <span style={{ ...sectionHead, flex: 1 }}>{isPt ? 'Registro' : 'Logbook'}</span>
         <Icon name={aberto ? 'expand_less' : 'expand_more'} size={24} tone="muted" />
       </button>
       {aberto && (
