@@ -41,6 +41,14 @@ describe('alvo por estágio', () => {
     expect(scaleStageOf('qualquer')).toBe('rookie');
     expect(scaleStageOf(undefined)).toBe('rookie');
   });
+
+  it('chave de INIMIGO do roster (`<id>-<estágio>`) vale o estágio do fim — não é rookie (LumenMantralun)', () => {
+    expect(scaleStageOf('mantralun-ultimate')).toBe('ultimate');
+    expect(scaleStageOf('aegis_x-champion')).toBe('champion');
+    expect(scaleStageOf('thalindra-mega')).toBe('mega');
+    expect(scaleStageOf('mantralun-rookie')).toBe('rookie');
+    expect(scaleStageOf('thalindra-baby-i')).toBe('rookie');
+  });
 });
 
 describe('variação por criatura', () => {

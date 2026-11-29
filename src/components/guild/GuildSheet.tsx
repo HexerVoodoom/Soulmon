@@ -872,7 +872,7 @@ export function GuildSheet({ saveId, language, metaDoDiaCumprida, fioGoal, pende
             {t('guild.convidar.botao')}
           </button>
           {g.full && <p id={`${ajustesId}-convidar-cheio`} className="sm2-lib-s" style={{ margin: 0 }} data-guild-convidar-cheio>{t('guild.convidar.cheio')}</p>}
-          {g.size <= 1 && <p className="sm2-lib-s" style={{ margin: 0 }}>{t('guild.criar.codigo.corpo', { n: guildInviteRoom() })}</p>}
+          {g.size <= 1 && <p className="sm2-lib-s" style={{ margin: 0 }}>{t('guild.criar.codigo.corpo', { n: guildInviteRoom(g.max) })}</p>}
 
         </div>
 
@@ -892,7 +892,6 @@ export function GuildSheet({ saveId, language, metaDoDiaCumprida, fioGoal, pende
                 try {
                   const v = await buyGuildBuff(saveId, buffId, opId, tz.current);
                   lojaOps.current.delete(buffId);
-                  emitFeat('clanShopBuys');
                   return v;
                 } catch (e) {
                   // 409 (saldo mudou) / 403 (não é o anfitrião): não é frase de tela; relê e o estado verdadeiro aparece.

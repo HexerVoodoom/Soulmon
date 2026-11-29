@@ -25,7 +25,7 @@ import { FORGE_MAX_LEVEL } from '../utils/forge';
 import { DREAM_CATALOG, NIGHT_ENERGY_BONUS } from '../utils/restWindow';
 import { guildText } from '../utils/guildCopy';
 import { DEMO_BOND_LEVEL } from '../utils/demoMode';
-import { GUILD_MAX_MEMBERS, GUILD_TIDE_WEEKS, RAID_EMBLEMS, RAID_EMBLEMS_FLOOR, RAID_TROPHY_EVERY } from '../utils/guildRules';
+import { GUILD_MAX_MEMBERS, GUILD_LEGACY_MAX_MEMBERS, GUILD_TIDE_WEEKS, RAID_EMBLEMS, RAID_EMBLEMS_FLOOR, RAID_TROPHY_EVERY } from '../utils/guildRules';
 import { DEFAULT_STEP_GOAL } from '../utils/steps';
 import { SPECIAL_MISSION_GAUGE_WEIGHT } from '../utils/specialMissions';
 import { MEAL_WINDOW_MIN, PUSH_DAILY_CAP } from '../utils/mealRhythm';
@@ -257,7 +257,7 @@ function guildTerms(): Term[] {
     descEn: guildText('en-US', def, vars), descPt: guildText('pt-BR', def, vars),
   });
   return [
-    par('🌳', 'guild.help.guilda.termo', 'guild.help.guilda.def', { max: GUILD_MAX_MEMBERS }),
+    par('🌳', 'guild.help.guilda.termo', 'guild.help.guilda.def', { max: GUILD_MAX_MEMBERS, legado: GUILD_LEGACY_MAX_MEMBERS }),
     par('🌳', 'guild.help.bosque.termo', 'guild.help.bosque.def'),
     par('🌳', 'guild.help.fio.termo', 'guild.help.fio.def'),
     par('🌳', 'guild.help.feira.termo', 'guild.help.feira.def', { cheio: RAID_EMBLEMS, piso: RAID_EMBLEMS_FLOOR }),

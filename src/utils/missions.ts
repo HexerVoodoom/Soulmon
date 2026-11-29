@@ -158,7 +158,7 @@ export const MISSIONS: Mission[] = [
     namePt: 'Guardião da Fenda', nameEn: 'Rift Warden', descPt: 'Derrote 500 inimigos na Fenda', descEn: 'Defeat 500 Endless Rift enemies',
     progress: s => s.dungeonKills },
   { id: 'mission-clan-shop-3', category: 'constancy', icon: '🏪', iconName: 'storefront', target: 3, bgReward: 'bg-mission-cliente',
-    namePt: 'Cliente do clã', nameEn: 'Clan Regular', descPt: 'Compre 3 itens na Loja do Clã', descEn: 'Buy 3 items from the Clan Shop',
+    namePt: 'Doador do clã', nameEn: 'Clan Donor', descPt: 'Doe Bits ao clã 3 vezes', descEn: 'Donate Bits to your clan 3 times',
     progress: s => s.feats?.clanShopBuys ?? 0 },
   { id: 'mission-regen-1', category: 'constancy', icon: '🎨', iconName: 'palette', target: 1, bgReward: 'bg-mission-traco',
     namePt: 'Outro traço', nameEn: 'Another Stroke', descPt: 'Use "Gerar de novo" na aparência do seu Soulmon', descEn: 'Use "Generate again" on your Soulmon’s look',

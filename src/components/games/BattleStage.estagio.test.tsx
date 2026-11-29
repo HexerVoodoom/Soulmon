@@ -96,3 +96,18 @@ describe('QA r4: o ícone de estágio da plaquinha tem nome acessível (estágio
     expect(document.querySelector('[data-stage-plate="foe"] [data-estagio-icone]')!.getAttribute('aria-label')).toBe('Awakened');
   });
 });
+
+describe('tamanho do inimigo pela chave do roster', () => {
+  const escala = () => (document.querySelector('[data-stage-sprite="foe"]') as HTMLElement).style.getPropertyValue('scale');
+  it('ultimate/champion/mega `<id>-<estágio>` ficam a 100% (o normal), sem a redução de rookie', () => {
+    for (const k of ['mantralun-ultimate', 'mantralun-champion', 'thalindra-mega']) {
+      render(<BattleStage {...base} me={me('rookie')} foes={[foe(k)]} />);
+      expect(escala(), k).toBe('');
+      cleanup();
+    }
+  });
+  it('rookie `<id>-rookie` segue reduzido', () => {
+    render(<BattleStage {...base} me={me('rookie')} foes={[foe('mantralun-rookie')]} />);
+    expect(Number(escala())).toBeLessThan(1);
+  });
+});

@@ -7017,6 +7017,12 @@ Estado da `origin/main` ao reconciliar: o último § é o **§511** (Cristal Fun
 - **Farming:** 1 por e-mail verificado (não há login anônimo; `+tag` conta como outro e-mail). Sem proteção nova: o saldo não se transfere.
 - **Desligar:** `ativa: false` para entrega e resgate.
 
+## §550 — Doar ao clã cumpre a Missão do Clã; conquista vira Doador do clã (29/11/2026, dono)
+
+**Decisão.** A diária `n-aurea` se cumpre doando ao clã OU mandando o Soulmon investigar na Feira (paga uma vez por dia). A conquista `mission-clan-shop-3` passa a pedir 3 doações aceitas pelo servidor, mantendo a chave `clanShopBuys` (progresso e resgates preservados); a compra de Buff deixa de contar. Dono da regra: `src/utils/claDoacao.ts`.
+
+**Alternativa que perdeu:** só Investigar contar, com a conquista presa à extinta Loja do clã. **Gatilho de revisão:** a doação deixar de ser limitada a uma por dia no servidor.
+
 ## §P5-ARTE-EVO (provisório, a numerar pela dona dos docs) — Aros de arte no Centro de Evolução e cabeçalhos no Bosque (29/11/2026, dono)
 
 - O nó da árvore e das formas usa o aro do estágio (1 a 5) no lugar do anel em CSS (substitui o de 24/11); a pele sem arte mantém o anel. Estado: brilho (atual), meio apagado (previsto), cinza (trancado).
@@ -7030,6 +7036,22 @@ Estado da `origin/main` ao reconciliar: o último § é o **§511** (Cristal Fun
 - **Imagem por tipo:** dono único `functions/api/_pushArt.js` (cópias travadas em `sw.js` e `PushArt.kt`); PNGs montados por `scripts/gen-push-art.mjs` com arte existente. Sem tipo, a chama.
 - **Reverte parte de D-F15** ("FCM sem `image`"): o FCM passa a mandar `image` (faixa 2:1). Rever se a expansão da bandeja incomodar no aparelho.
 - **Não confirmado:** nada foi provado em aparelho.
+
+## §551 — O clã aceita até 6 membros (29/11/2026, dono)
+
+- **Decisão:** `COOP_MAX_MEMBERS` 12 → **6** (fonte única em `functions/api/_coop.js`; espelho `GUILD_MAX_MEMBERS`). Emenda a D-G1.
+- **Clã com 7+ nessa data** (dono): teto **12** para sempre, mesmo caindo abaixo de 7. A marca `teto: 12` é gravada no registro do clã de forma idempotente (`marcarTeto`, em toda leitura e gravação), sem script em produção. Com 6 ou menos: teto 6.
+- **Buff** (dono sem preferência, recomendada aplicada): `round(0,9 × teto × 100 × 7)` = **3780** no teto 6; **7560** no teto 12.
+- **Casa** (idem): no teto 6 a seiva de doação, missão (roda ativa contada em dobro), chefe e Trilha vale **2×**, e o clã cheio cresce no ritmo do cheio de 12. Tesouro não dobra; guerra não muda (esquadrão de até 4 nos dois); teto 12 inalterado; progresso acumulado intacto.
+- **Clãs semente:** como estão (dono); com 12, entram na regra do teto 12.
+- **Alternativa que perdeu:** barrar o clã antigo em 6 e manter um preço único de 7560. **Gatilho:** ritmo do tesouro ou da Casa destoando no beta.
+
+## §552 — Inimigo grande desenhado como rookie; minúsculo fica em 70% (29/11/2026, dono)
+
+- **Decisão:** o porte minúsculo segue ×0,70 do normal (§537 sem mudança).
+- **Bug corrigido (LumenMantralun):** `scaleStageOf` lia só o começo da chave; `mantralun-ultimate` virava rookie e o palco o desenhava a ~1/3 do normal. Agora vale o estágio no começo ou no fim.
+- **Alternativa que perdeu:** minúsculo a 50% do normal.
+- **O que falsificaria:** inimigo champion ou maior voltar a aparecer pequeno no combate.
 
 ## §P-REF-REDESENHO (provisório, a numerar pela dona dos docs) — Todo redesenho leva a forma anterior como referência (29/11/2026, dono)
 

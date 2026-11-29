@@ -392,8 +392,8 @@ export const PET_BACKGROUNDS: Record<string, PetBackground> = {
     setting: 'outdoor', slots: FULL_SLOTS, horizonY: 74,
   },
   'bg-mission-cliente': {
-    namePt: 'Cliente do Clã',
-    nameEn: 'Clan Regular',
+    namePt: 'Doador do Clã',
+    nameEn: 'Clan Donor',
     css: `url(${bgMissionClienteImg})`, baseColor: '#184540',
     setting: 'outdoor', slots: FULL_SLOTS, horizonY: 74,
   },

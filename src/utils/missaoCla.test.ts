@@ -5,7 +5,7 @@ import { dailyMissionPool } from './dailyMissions';
 import { dailyTarget } from './missionTargets';
 
 describe('Missão do Clã', () => {
-  it('o "Ir" leva à Feira, onde se manda o Soulmon (o único gesto que conta o evento `cla`)', () => {
+  it('o "Ir" leva à Feira, onde se manda o Soulmon (o gesto grátis que conta o evento `cla`)', () => {
     const m = dailyMissionPool().find(x => x.id === 'n-aurea')!;
     expect(dailyTarget(m)).toBe('hall.feira');
   });
