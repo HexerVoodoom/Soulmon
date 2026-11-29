@@ -183,7 +183,7 @@ import { heartDropBonus, rollPetPassive, getPassive } from './utils/passives';
 import { recordMood, moodFor, moodSummary, type MoodValue } from './utils/mood';
 import { computeCarePattern, resolveBranch, careHistory } from './utils/carePattern';
 import { evolutionTarget } from './utils/evolutionTarget';
-import { getMissionProgress, isShopItemUnlocked, completedMissionIds, isMissionComplete } from './utils/missions';
+import { getMissionProgress, isShopItemUnlocked, completedMissionIds, claimMission, isMissionComplete } from './utils/missions';
 // Fora do chunk de entrada: só rodam num efeito, depois do primeiro paint.
 const resgatarPresentes = (...a: Parameters<typeof import('./utils/community').resgatarPresentes>) => import('./utils/community').then(m => m.resgatarPresentes(...a));
 const getPendingTrophies = (...a: Parameters<typeof import('./utils/community').getPendingTrophies>) => import('./utils/community').then(m => m.getPendingTrophies(...a));
@@ -4914,14 +4914,16 @@ export default function App() {
   const resgatarConquista = useCallback((id: string) => {
     if (!isMissionComplete(id, missionProgress)) return;
     if (!(gameStateRef.current.missionsClaimed ?? []).includes(id)) {
-      toast(language === 'pt-BR' ? 'Conquista resgatada: já dá para comprar o item no Mercado.' : 'Achievement claimed: you can now buy the item at the Market.');
+      const cur = gameStateRef.current;
+      const { paid } = claimMission(cur, playerDayKey(new Date(), cur.playerDayTz), id);
+      anunciarMaterial(language === 'pt-BR' ? 'Conquista resgatada: já dá para comprar o item no Mercado.' : 'Achievement claimed: you can now buy the item at the Market.', paid, 1);
     }
     setGameState(prev => {
       if ((prev.missionsClaimed ?? []).includes(id)) return prev;
-      const resgatou = bumpDailyIn({ ...prev, missionsClaimed: [...(prev.missionsClaimed ?? []), id] }, 'conquista'); // 12/11/2026: missão da Medra
+      const resgatou = bumpDailyIn(claimMission(prev, playerDayKey(new Date(), prev.playerDayTz), id).state, 'conquista'); // 12/11/2026: missão da Medra
       return countWeeklyMission(resgatou, 'claim-achievement', new Date()); // semanal da Medra (22/11/2026)
     });
-  }, [missionProgress, setGameState, language]);
+  }, [missionProgress, setGameState, language, anunciarMaterial]);
   /* CONQUISTAS (30/10/2026): o prêmio em Bits sai UMA vez por conquista (`conquistasPagas`); save sem o campo é semeado com as já abertas
      (sem Bits retroativos). Os Pontos de Conquista são derivados — aqui só se MOSTRA o ganho. */
   const conquistasAbertas = unlockedAchievements(gameState);

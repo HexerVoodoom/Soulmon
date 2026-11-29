@@ -6930,3 +6930,9 @@ Estado da `origin/main` ao reconciliar: o último § é o **§511** (Cristal Fun
 
 - **BB no Centro de Evolução:** o bebê aparece pequeno ao lado do nó do rookie; o rookie passa a ser a próxima forma (oculta, "???", prevista). A barra e o contador de fragmentos somem no BB (ele não tem gauge): entra a frase do Vínculo (nível 2) e, com o Vínculo pronto, o botão Evoluir.
 - **Perfil:** saem os subtítulos do ataque básico e do especial (`PERFIL_IMPACTO.basico`/`especial` removidos). Os de atributo, equipamento, personalidade e ritmo ficam.
+## §P5-FEIRA (provisório, a renumerar pela dona dos docs) — A diária da Feira virou conquista (29/11/2026, dono)
+
+- **Decisão:** a missão diária "Compre 1 oferta da Feira" (`n-fanfare`) sai das diárias e vira a conquista `mission-fair-buy`, com fundo próprio (`bg-mission-feira`).
+- **Economia (escolhas da execução):** o prêmio é o da diária (1 fita), pago uma vez no resgate; o cenário custa 1500 Bits como os demais de conquista; sem Pontos de Conquista nem Bits novos (o sistema de emblemas `ACHIEVEMENT_IDS` não mudou). Quem já recebeu a fita pela diária (registro no save) nasce resgatado.
+- **Alternativa que perdeu:** 16º emblema em `ACHIEVEMENT_IDS` (exigiria inventar Pontos, Bits e emblema, e não tem fundo).
+- **Limite:** compras antigas sem rastro no save não contam.

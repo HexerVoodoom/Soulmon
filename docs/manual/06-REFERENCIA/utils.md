@@ -1995,6 +1995,8 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 **Exports:**
 - `MissionCategory` (type) — `'evolution' | 'dungeon' | 'games' | 'constancy'`; dado da missão, não da tela (missão sem categoria não compila).
 - `MISSION_CATEGORIES` — a lista das 4, na ordem das abas.
+- `claimMission` — resgate puro e idempotente: marca `missionsClaimed` e paga o `Mission.material` (só `mission-fair-buy`).
+- `migrateFairMission` — migração no load da diária da Feira que virou conquista (29/11/2026).
 - `MissionState` (interface) — campos: `evolutionStage`, `unlockedEvolutions`, `dungeonKills`, `dungeonRunsCompleted`, `dinoBest`, `totalPerfectDays`, **`missionPerfectDays`** (novo em `cf6315e1`).
 - `Mission` (interface) — campos: `id`, `category`, `icon`, `iconName`, `namePt`, `nameEn`, `descPt`, `descEn`, `target`, `bgReward`, `progress`.
 - `MISSIONS` — tabela/dado de configuração (ver código; 38+ linhas).
@@ -2132,7 +2134,7 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 
 ### `src/utils/npcMissions.ts` (12/11/2026 — REGISTRO §314)
 **Dono de:** a tabela das MISSÕES DOS NPCs (`NPC_MISSIONS`, 26 entradas `n-*` — 25 no rodízio + a fixa `n-trilho`: NPC `area:lote`/`papus`/`nuri`, evento, alvo, prédio, material, nome e descrição PT/EN) e `NPCS_SEM_MISSAO` (quem não tem, com o motivo). A ordem é a do rodízio.
-**Exports:** `NpcMissionDef` (type; `fixa?`), `NPC_MISSIONS`, `NPC_MISSIONS_RODIZIO` (sem a fixa), `NPCS_POR_SEMANA` (2), `NPC_MISSION_IDS`, `NPCS_SEM_MISSAO`.
+**Exports:** `NpcMissionDef` (type; `fixa?`, `retired?`: `n-fanfare`, 29/11/2026, virou conquista), `NPC_MISSIONS`, `NPC_MISSIONS_RODIZIO` (sem a fixa), `NPCS_POR_SEMANA` (2), `NPC_MISSION_IDS`, `NPCS_SEM_MISSAO`.
 **Chamado por:** `src/utils/dailyMissions.ts` (entram no catálogo; `npcsOfWeek`/`trilhoMission`/`npcMissionsOfDay` escolhem as de hoje).
 **Régua:** `src/utils/npcMissions.test.ts`, `functions/api/dailyMissions.parity.test.js`.
 
