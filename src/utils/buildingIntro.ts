@@ -1,30 +1,10 @@
 /**
- * A APRESENTAÇÃO DO PRÉDIO NOVO (08/10/2026, pedido do dono): quando um prédio do Mapa abre porque o Vínculo cresceu,
- * o NPC dele aparece, se apresenta e introduz o prédio (`components/BuildingIntro.tsx`). Aqui mora a REGRA — pura:
- * sem React, sem localStorage, sem `Date`. O texto mora em `buildingIntroCopy.ts`; o NPC (nome/busto) em
- * `areaNpcVoice.ts`/`assets/soulmon/npcs`.
+ * DESBLOQUEIO DE PRÉDIO e a lista legada `buildingIntrosSeen`. Regra pura: sem React, sem localStorage, sem `Date`.
  *
- * ## Fonte única
- * A tabela "qual prédio abre em qual Vínculo" JÁ existe — `BUILDING_GATES` em `utils/gates.ts`, a mesma que o
- * Mapa lê para trancar o lote (`buildingGateFor`). Este módulo NÃO guarda número de prédio nenhum: deriva a
- * lista de lá. Se o dono mover um prédio de nível, a apresentação muda junto, sem tocar aqui
- * (`buildingIntro.test.ts` reprova divergência).
- *
- * ## O que já foi visto: `buildingIntrosSeen`
- * Uma lista de ids de prédio no save. O PENDENTE é "aberto neste Vínculo E ainda não visto". Dois efeitos:
- *  · vários prédios de uma vez (um Vínculo que abre três) viram uma FILA, um por vez, sempre na mesma ordem;
- *  · fechar o app no meio não perde nada — o que não foi visto continua pendente na próxima abertura.
- *
- * ## Save existente NÃO re-dispara (migração por construção)
- * Campo ausente (save velho, ou jogador novo) é lido como "tudo que já está aberto neste Vínculo é conhecido":
- * `sanitizeBuildingIntrosSeen` semeia a lista com os prédios abertos no Vínculo da carga. Quem já usa o Mercado,
- * a Masmorra ou a Arena nunca vê uma apresentação do que já pisou; o jogador novo (Vínculo 1) começa só com os
- * prédios de entrada semeados, e é o crescimento DEPOIS disso que apresenta. Lixo no campo cai no mesmo
- * caminho — o erro seguro é não apresentar, nunca apresentar de novo.
- *
- * ## Nunca cobra
- * "Depois" e "Ir lá" gravam o mesmo "visto": a apresentação não reaparece, não vira pendência, não conta nada.
- * Nenhuma função aqui devolve número que desce nem texto de falta.
+ * As apresentações por LOTE saíram em 29/11/2026 (o dono trocou por 7 intros de área, `utils/areaIntro.ts`). Aqui ficou:
+ *  · a ordem de desbloqueio por Vínculo, derivada de `BUILDING_GATES`, para o balão `UnlockToast`;
+ *  · o sanitizador de `buildingIntrosSeen`, campo que segue no save e hoje guarda o "visto" do mensageiro (`npc.mensageiro`);
+ *    os ids de lote antigos continuam aceitos (leitura tolerante, nada é apagado).
  */
 import { BUILDING_GATES, currentBuildingId, type BuildingId } from './gates';
 import { AREAS } from '../navigation';
@@ -95,28 +75,4 @@ export function sanitizeBuildingIntrosSeen(raw: unknown, bondLevel: unknown): (B
     const x = currentBuildingId(raw0); if (isBuildingId(x) && !out.includes(x)) out.push(x);
   }
   return out;
-}
-
-/** As apresentações que faltam, na ordem da fila: abertas neste Vínculo e ainda não vistas. */
-export function pendingBuildingIntros(seen: unknown, bondLevel: unknown): BuildingId[] {
-  const vistos = new Set(Array.isArray(seen) ? seen.filter(isBuildingId) : []);
-  return buildingsUnlockedBetween(0, bondLevel).filter(id => !vistos.has(id));
-}
-
-/** Marca uma apresentação como vista. Idempotente: já vista devolve a MESMA referência (updater do `setGameState`). */
-export function markBuildingIntroSeen(seen: readonly string[] | undefined, id: BuildingId): readonly string[] {
-  const atual = Array.isArray(seen) ? seen : [];
-  return atual.includes(id) ? atual : [...atual, id];
-}
-
-/**
- * Posição na fila de intersticiais, DECLARADA aqui e travada em `filaDeAvisos.contract.test.ts`: a apresentação
- * monta DEPOIS do display de Level Up (`LevelUpOverlay` — outro run; enquanto ele não está na main o chamador
- * passa `levelUpOpen: false`) e só numa tela calma (Home ou Mapa), nunca por cima de um jogo em andamento.
- * O Level Up SOBREPÕE e só sai ao toque; esta apresentação espera ele sair, e o NPC chega logo em seguida.
- */
-export const BUILDING_INTRO_AFTER = 'levelUp' as const;
-
-export function buildingIntroReady(p: { pending: readonly BuildingId[]; levelUpOpen: boolean; calmView: boolean }): boolean {
-  return p.pending.length > 0 && !p.levelUpOpen && p.calmView;
 }

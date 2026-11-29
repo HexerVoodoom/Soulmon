@@ -16,14 +16,14 @@ export interface NpcSequenceLine {
  * texto, SEM aquele modalzinho com 'continuar'/'depois'. Só o personagem com o bloco de texto; ao tocar na tela,
  * avança os diálogos. No canto superior ESQUERDO, texto discreto 'Pular'/'Skip'."
  *
- * É GENÉRICO de propósito: recebe só as falas (`lines`) e devolve como acabou (`onFinish`). A apresentação de prédio
- * novo (`BuildingIntro`) o usa hoje, e o tutorial do mapa pode usá-lo sem mexer aqui.
+ * É GENÉRICO de propósito: recebe só as falas (`lines`) e devolve como acabou (`onFinish`). A intro de prédio
+ * (`AreaIntro`) o usa hoje, e o tutorial do mapa pode usá-lo sem mexer aqui.
  *
  *  · tocar em QUALQUER lugar avança para a próxima fala; na última, o toque fecha (`'done'`);
  *  · "Pular"/"Skip" (canto superior esquerdo, alvo ≥ 44 px, respeita a safe-area) encerra a sequência INTEIRA
  *    (`'skip'`); o voltar do Android e o Esc fazem o mesmo;
  *  · teclado: Enter/Espaço avançam (o botão de avançar é o primeiro focável), Esc pula;
- *  · nenhum botão "continuar"/"depois", nenhum timer: só sai por gesto (a regra do `BuildingIntro` de sempre);
+ *  · nenhum botão "continuar"/"depois", nenhum timer: só sai por gesto (a regra do `AreaIntro` de sempre);
  *  · a fala é digitada (`TypewriterText`: movimento reduzido acelera, leitor de tela lê o texto inteiro de uma vez);
  *  · `onFinish` dispara UMA vez, por mais toques que cheguem.
  * Quem usa decide o que "visto" significa (aqui nada é gravado).

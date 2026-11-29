@@ -40,8 +40,8 @@ describe('a ORDEM da fila é explícita e única', () => {
     expect(r('triage')).toBeLessThan(r('nightmare'));
     expect(r('nightmare')).toBeLessThan(r('dream'));
     expect(r('dream')).toBeLessThan(r('dailyReport'));
-    expect(r('dailyReport')).toBeLessThan(r('buildingIntro'));
-    expect(r('buildingIntro')).toBeLessThan(r('catalogOnboarding'));
+    expect(r('dailyReport')).toBeLessThan(r('areaIntro'));
+    expect(r('areaIntro')).toBeLessThan(r('catalogOnboarding'));
     expect(r('catalogOnboarding')).toBeLessThan(r('dayGoals'));
     expect(r('dayGoals')).toBeLessThan(r('checkIn'));
     for (const cel of CELEBRATION_IDS) expect(r('checkIn')).toBeLessThan(r(cel));
@@ -56,14 +56,14 @@ describe('pickPresentation: UM por vez', () => {
   });
 
   it('com vários prontos entra o mais prioritário; o resto espera', () => {
-    const ready = all(['checkIn', 'buildingIntro', 'dailyReport', 'levelUp']);
+    const ready = all(['checkIn', 'areaIntro', 'dailyReport', 'levelUp']);
     expect(pickPresentation(ready)).toBe('dailyReport');
-    expect(presentationBacklog(ready)).toEqual(['dailyReport', 'buildingIntro', 'checkIn', 'levelUp']);
+    expect(presentationBacklog(ready)).toEqual(['dailyReport', 'areaIntro', 'checkIn', 'levelUp']);
   });
 
   it('quando o atual fecha, entra o próximo mais prioritário (a sequência inteira, sem pular nem repetir)', () => {
-    const ready: PresentationReady = all(['checkIn', 'buildingIntro', 'dailyReport', 'levelUp', 'catalogOnboarding']);
-    expect(sessao(ready)).toEqual(['dailyReport', 'buildingIntro', 'catalogOnboarding', 'checkIn', 'levelUp']);
+    const ready: PresentationReady = all(['checkIn', 'areaIntro', 'dailyReport', 'levelUp', 'catalogOnboarding']);
+    expect(sessao(ready)).toEqual(['dailyReport', 'areaIntro', 'catalogOnboarding', 'checkIn', 'levelUp']);
   });
 
   it('NÃO expulsa quem está na tela: um mais prioritário que fica pronto depois espera', () => {
@@ -182,7 +182,7 @@ describe('D-64 — o INÍCIO DE DIA (REGISTRO §111): ordem e TETO de 3 modais',
     const ctx: PresentationContext = { holdDayStart: true };
     expect(sessao(TUDO, ctx)).toEqual([]);
     expect(pickPresentation(all(['triage', 'dailyReport']), null, undefined, ctx)).toBe('triage');
-    expect(pickPresentation(all(['buildingIntro', 'nightmare']), null, undefined, ctx)).toBe('buildingIntro');
+    expect(pickPresentation(all(['areaIntro', 'nightmare']), null, undefined, ctx)).toBe('areaIntro');
     expect(pickPresentation(all(['mapTutorial']), null, undefined, ctx)).toBe('mapTutorial');
     expect(pickPresentation(all(['catalogOnboarding']), null, undefined, ctx)).toBe('catalogOnboarding');
     // acordou: a mesma fila libera o pesadelo logo em seguida (D-68)

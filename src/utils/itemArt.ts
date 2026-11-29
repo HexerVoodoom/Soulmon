@@ -23,6 +23,9 @@ import itemChipBenevolence from '../assets/soulmon/items/item-chip-benevolence.p
 import itemChipBigPower from '../assets/soulmon/items/item-chip-big-power.png';
 import itemChipBigHarmony from '../assets/soulmon/items/item-chip-big-harmony.png';
 import itemChipBigBenevolence from '../assets/soulmon/items/item-chip-big-benevolence.png';
+import itemChipReducePower from '../assets/soulmon/items/item-chip-reduce-power-a.png';
+import itemChipReduceHarmony from '../assets/soulmon/items/item-chip-reduce-harmony-a.png';
+import itemChipReduceBenevolence from '../assets/soulmon/items/item-chip-reduce-benevolence-a.png';
 import itemChipPrism from '../assets/soulmon/items/item-chip-prism.png';
 import itemSpark from '../assets/soulmon/icones-ui/item-faisca.png';
 import itemHeart from '../assets/soulmon/items/item-heart.png';
@@ -72,9 +75,9 @@ export const ITEM_ART: Record<string, string> = {
 /** O ícone do Fragmento de Boss (256², alfa real), para `icon` das linhas de resultado. */
 export const BOSS_SHARD_ART: string = bossShard;
 
-// Chips de REDUÇÃO (04/11/2026): a arte do chip comum do mesmo tipo; a Mochila desenha o "−" por cima (`data-reduce`).
-for (const [k, base] of [['👊', itemChipPower], ['🎶', itemChipHarmony], ['🤲', itemChipBenevolence]] as const) {
-  ITEM_ART[k + REDUCE_CHIP_SUFFIX] = base;
+// Chips de REDUÇÃO (04/11/2026; arte própria desde 29/11/2026, dono: itens sem uso, variação A); o "−6" segue desenhado por cima (`data-reduce`).
+for (const [k, art] of [['👊', itemChipReducePower], ['🎶', itemChipReduceHarmony], ['🤲', itemChipReduceBenevolence]] as const) {
+  ITEM_ART[k + REDUCE_CHIP_SUFFIX] = art;
 }
 
 // Comida PREMIUM (`utils/premiumFood.ts`): a MESMA arte da comida de base — a

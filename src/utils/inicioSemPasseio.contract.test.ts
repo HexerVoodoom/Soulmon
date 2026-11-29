@@ -10,10 +10,6 @@ describe('inicio sem Passeio automatico', () => {
     for (const shown of [true, false]) for (const j of [true, false]) expect(needsWelcomeTour({ shown, jaConcluiuAlgo: j })).toBe(false);
     for (const seen of [false, true, undefined]) expect(needsMapTutorial({ seen, onMap: true, welcomeTourOpen: false })).toBe(false);
   });
-  it('a apresentacao do predio (NPC do Passeio) nao abre na 1a visita', () => {
-    expect(app).toContain('const BUILDING_INTRO_AUTO = false');
-    expect(app).toMatch(/BUILDING_INTRO_AUTO && vistos !== undefined/);
-  });
   it('so gesto abre o Passeio: setStrollNow e a folha do lote so por concluirPasseio/irAoPasseio', () => {
     expect((app.match(/setStrollNow\((?!null)/g) ?? []).length).toBe(1);
     expect((app.match(/lot: 'passeio'/g) ?? []).length).toBe(1);

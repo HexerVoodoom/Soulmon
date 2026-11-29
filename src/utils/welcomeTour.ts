@@ -16,7 +16,7 @@
  */
 import { FORM_REQUIREMENTS } from '../types/progression';
 import { areaLabel, type AreaId } from '../navigation';
-import { BUILDING_INTRO_COPY } from './buildingIntroCopy';
+import { BUILDING_PLACE } from './buildingNames';
 import type { BuildingId } from './gates';
 import type { Language } from './i18n';
 
@@ -110,13 +110,13 @@ export const TOUR_STEPS: readonly TourStep[] = [
 export const MAP_TOUR_AREA_ORDER: readonly AreaId[] = ['laboratorio', 'mercado', 'arena', 'jogos', 'exploracao', 'forja', 'hall'];
 
 const bRow = (id: BuildingId, en: string, pt: string): TourAreaRow =>
-  ({ name: { en: BUILDING_INTRO_COPY[id].place.en, pt: BUILDING_INTRO_COPY[id].place.pt }, line: { en, pt } });
+  ({ name: { en: BUILDING_PLACE[id].en, pt: BUILDING_PLACE[id].pt }, line: { en, pt } });
 
 const mapStep = (area: AreaId, speech: LocalizedText, rows: TourAreaRow[]): TourStep =>
   ({ id: `map-${area}`, part: 2, title: { en: areaLabel(area, false), pt: areaLabel(area, true) }, speech, areas: rows });
 
 /**
- * Um cartão por ÁREA, com uma linha por PRÉDIO (o nome vem da copy de apresentação, então nunca diverge dela).
+ * Um cartão por ÁREA, com uma linha por PRÉDIO (o nome vem da tabela `buildingNames.ts`, então nunca diverge dela).
  * EN + PT-BR, na ordem do Mapa. Nenhum número de Vínculo aqui: a Masmorra e os prédios de entrada abrem desde o
  * começo, o resto abre com o uso (e cada prédio novo se apresenta sozinho quando abre).
  */
