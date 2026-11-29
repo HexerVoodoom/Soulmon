@@ -10874,17 +10874,20 @@ function referenciasSeguras(request, referenceImageUrls) {
   const origem = new URL(request.url).origin;
   const ok3 = [];
   for (const raw of referenceImageUrls.slice(0, MAX_REFERENCE_URLS)) {
-    if (typeof raw !== "string" || raw.length > 512) continue;
-    let u;
-    try {
-      u = new URL(raw);
-    } catch {
+    let u = null;
+    if (typeof raw === "string" && raw.length <= 512) {
+      try {
+        u = new URL(raw, raw.startsWith("/") ? origem : void 0);
+      } catch {
+        u = null;
+      }
+    }
+    const token = u?.searchParams.get("k") || "";
+    if (!u || u.protocol !== "https:" || u.pathname !== "/api/sprite-image" || !SPRITE_TOKEN2.test(token)) {
+      console.warn("generate-sprite: refer\xEAncia descartada", u?.hostname || typeof raw);
       continue;
     }
-    if (u.protocol !== "https:" || u.origin !== origem) continue;
-    if (u.pathname !== "/api/sprite-image") continue;
-    if (!SPRITE_TOKEN2.test(u.searchParams.get("k") || "")) continue;
-    ok3.push(u.toString());
+    ok3.push(u.origin === origem ? u.toString() : `${origem}/api/sprite-image?k=${token}`);
   }
   return ok3.length ? ok3 : void 0;
 }
@@ -19262,8 +19265,7 @@ var prevMonthOf = /* @__PURE__ */ __name((nowMs) => {
   return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() - 1, 1)).toISOString().slice(0, 7);
 }, "prevMonthOf");
 var RIFT_MAX_LAYERS_PER_DAY = 60;
-var RETURN_EVERY = 2;
-var riftStartLayer = /* @__PURE__ */ __name((record) => 1 + RETURN_EVERY * Math.floor(Math.max(0, Math.min(DUNGEON_MAX_LAYER - 1, Math.floor(Number(record) || 0))) / RETURN_EVERY), "riftStartLayer");
+var riftStartLayer = /* @__PURE__ */ __name((record) => 1 + Math.max(0, Math.min(DUNGEON_MAX_LAYER - 1, Math.floor(Number(record) || 0))), "riftStartLayer");
 function layersDelta(antes, depois) {
   const a = sanitizeDungeonDaily(antes);
   const d = sanitizeDungeonDaily(depois);
@@ -20803,7 +20805,7 @@ __name(enforceGlitchtamaUsadoEm, "enforceGlitchtamaUsadoEm");
 
 // api/_essences.js
 var ESSENCE_MAX_PER_ELEMENT2 = 1e6;
-var ESSENCE_MAX_KEYS = 271;
+var ESSENCE_MAX_KEYS = 290;
 function sanitizeEssences(raw) {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return void 0;
   const out = {};
@@ -21335,8 +21337,10 @@ async function onRequestBruto2({ request, env }) {
     if ("caderno" in state) state.caderno = clampCaderno(state.caderno);
     if ("journeyCredited" in state) {
       const j = state.journeyCredited;
-      const ok3 = j && typeof j === "object" && typeof j.day === "string" && /^\d{4}-\d{2}-\d{2}$/.test(j.day) && Array.isArray(j.ids);
-      if (ok3) state.journeyCredited = { day: j.day, ids: [...new Set(j.ids.filter((x2) => typeof x2 === "string" && x2.length > 0 && x2.length <= 60))].slice(-80) };
+      const dia = /* @__PURE__ */ __name((d) => d && typeof d === "object" && typeof d.day === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d.day) && Array.isArray(d.ids) ? { day: d.day, ids: [...new Set(d.ids.filter((x2) => typeof x2 === "string" && x2.length > 0 && x2.length <= 60))].slice(-80) } : null, "dia");
+      const base2 = dia(j);
+      const older = dia(j?.older);
+      if (base2) state.journeyCredited = older && older.day < base2.day ? { ...base2, older } : base2;
       else delete state.journeyCredited;
     }
     if ("mailClaimed" in state) {
@@ -22416,12 +22420,37 @@ async function onRequest9({ env }) {
 }
 __name(onRequest9, "onRequest");
 
+// api/_essenceCombos.js
+var ESSENCE_COMBOS = {
+  planta: ["queimada mangue raiz_profunda polen fotossintese druidismo fungo girassol espinheiro murcha seiva carvalho bambu estacoes farfalhar trepadeira arvore_mundo jardim_encantado estufa", "pestilencia clareira", "floresta_ancestral"],
+  vida: ["fenix nascente flora alento sinapse essencia parasita santidade mutacao equilibrio vitalidade lamina_viva florescer melodia ancora_vital semente_estelar coracao biomecanica seiva", "monsoes ossario_vivo jardim_eterno milagre clareira bencao_feerica fantasma morto_vivo sangue", "genesis senhor_da_praga renascimento"],
+  vigor: ["fervor correnteza tita impeto reflexo encantamento assassinio bravura carnificina ceifa vitalidade maestria frenesi brado peso_descomunal gigante_estelar graca exoesqueleto carvalho", "bencao_marcial carniceiro gladiador punho_gravitico furia", "titano_forjado sopro_do_dragao vontade_absoluta cavaleiro_absoluto colosso_blindado"],
+  ar: ["incendio gelo areia tempestade eter murmurio aurora enxofre miasma alento impeto esgrima aceleracao estampido vacuo estratosfera brisa_cintilante pneumatica polen", "vulcao relampago_seco nevasca monsoes aurora_boreal duelista_temporal", "avatar_elemental sopro_do_dragao tempestade_perfeita"],
+  agua: ["vapor pantano gelo agua_viva mare abismo prisma acido veneno nascente correnteza tempera erosao sonar voragem cometa orvalho hidraulica mangue", "geiser nevasca permafrost monsoes peste_negra coro_dos_afogados sangue", "avatar_elemental genesis tempestade_perfeita leviata senhor_da_praga"],
+  eletricidade: ["plasma agua_viva magnetismo tempestade fluxo trovao_negro fulgor tormento galvanismo sinapse reflexo aco_voltaico instante trovao magnetar pulsar glitter usina fotossintese", "cyber relampago_seco aurora_boreal pulso_cosmico", "tempestade_perfeita colosso_blindado"],
+  som: ["estrondo sonar terremoto estampido trovao cantico sussurro harmonia dissonancia requiem melodia brado cadencia eco onda_de_choque silencio_cosmico cancao_feerica britadeira farfalhar", "coro_dos_afogados pulso_cosmico hipnose coral_celeste delirio arauto farol gladiador", "tempestade_perfeita sinfonia_do_caos vontade_absoluta juizo_final corte_feerica"],
+  terra: ["lava pantano areia magnetismo cristal obsidiana ouro_vivo solo_profano ossuario flora tita aco fossil terremoto colapso asteroide circulo_feerico mineracao raiz_profunda", "geiser vulcao deserto nevasca permafrost ossario_vivo jardim_eterno alto_forno", "avatar_elemental titano_forjado cataclismo genesis floresta_ancestral"],
+  fogo: ["vapor lava incendio plasma fogo_feiticeiro fogo_negro chama_solar fogo_infernal chama_azul fenix fervor forja pira_eterna estrondo fornalha_estelar meteoro fogo_fatuo fornalha queimada", "geiser vulcao deserto relampago_seco supernova alto_forno furia", "avatar_elemental titano_forjado cataclismo sopro_do_dragao ragnarok"],
+  sombra: ["fogo_negro abismo obsidiana murmurio trovao_negro ocultismo crepusculo terror espectro parasita assassinio lamina_oculta entropia sussurro buraco_negro vazio sonho_sombrio fuligem fungo", "maldicao sabbat hipnose materia_escura cacador_de_almas presagio horizonte_de_eventos", "leviata sinfonia_do_caos ceifador_estelar"],
+  morte: ["chama_azul veneno ossuario miasma galvanismo alma espectro julgamento praga equilibrio ceifa fio_funebre ocaso requiem implosao nebulosa banshee ferro_velho murcha", "pestilencia peste_negra coro_dos_afogados ossario_vivo cacador_de_almas lamina_do_juizo carniceiro entropia_final fantasma morto_vivo", "ragnarok leviata senhor_da_praga ceifador_estelar renascimento juizo_final"],
+  fada: ["fogo_fatuo orvalho circulo_feerico brisa_cintilante glitter feerie sonho_sombrio arco_iris encanto_traicoeiro banshee coracao graca lamina_purpurina sono_encantado cancao_feerica leveza poeira_estelar brinquedo jardim_encantado", "maldicao bencao_feerica", "corte_feerica"],
+  luz: ["chama_solar prisma ouro_vivo aurora fulgor runa crepusculo heresia julgamento santidade bravura lamina_radiante eon harmonia halo_gravitacional constelacao arco_iris holofote girassol", "aurora_boreal milagre memoria coral_celeste via_lactea lamina_do_juizo bencao_marcial arauto farol clareira bencao_feerica", "genesis vontade_absoluta renascimento juizo_final cavaleiro_absoluto corte_feerica"],
+  arcano: ["fogo_feiticeiro mare cristal eter fluxo ocultismo runa pacto alma essencia encantamento arsenal cronomancia cantico singularidade portal feerie artificio druidismo", "cyber sabbat hipnose materia_escura milagre memoria coral_celeste via_lactea delirio", "sinfonia_do_caos vontade_absoluta arquiteto_da_realidade floresta_ancestral corte_feerica"],
+  industrial: ["fornalha hidraulica mineracao pneumatica usina artificio fuligem holofote poluicao ferro_velho biomecanica exoesqueleto armaria relojoaria britadeira prensa estacao_orbital brinquedo estufa", "cyber alto_forno", "colosso_blindado"],
+  marcial: ["forja tempera aco esgrima aco_voltaico arsenal lamina_oculta lamina_radiante serrilha fio_funebre lamina_viva maestria contratempo cadencia ariete lamina_sideral lamina_purpurina armaria bambu", "duelista_temporal cacador_de_almas lamina_do_juizo bencao_marcial arauto gladiador punho_gravitico", "titano_forjado sopro_do_dragao ceifador_estelar cavaleiro_absoluto colosso_blindado"],
+  vileza: ["fogo_infernal acido solo_profano enxofre tormento pacto terror heresia praga mutacao carnificina serrilha ruina dissonancia jugo devorador encanto_traicoeiro poluicao espinheiro", "pestilencia maldicao peste_negra sabbat delirio carniceiro morto_vivo sangue furia", "senhor_da_praga sinfonia_do_caos"],
+  espaco: ["meteoro cometa asteroide estratosfera pulsar portal vazio constelacao devorador nebulosa semente_estelar gigante_estelar lamina_sideral continuum silencio_cosmico dobra poeira_estelar estacao_orbital arvore_mundo", "supernova pulso_cosmico via_lactea presagio horizonte_de_eventos farol", "cataclismo arquiteto_da_realidade ceifador_estelar"],
+  tempo: ["pira_eterna erosao fossil aceleracao instante cronomancia entropia eon ruina ocaso florescer frenesi contratempo eco dilatacao continuum sono_encantado relojoaria estacoes", "deserto permafrost jardim_eterno duelista_temporal memoria presagio entropia_final fantasma", "ragnarok arquiteto_da_realidade renascimento juizo_final cavaleiro_absoluto floresta_ancestral"],
+  gravidade: ["fornalha_estelar voragem colapso vacuo magnetar singularidade buraco_negro halo_gravitacional jugo implosao ancora_vital peso_descomunal ariete dilatacao onda_de_choque dobra leveza prensa trepadeira", "supernova materia_escura horizonte_de_eventos entropia_final punho_gravitico", "cataclismo ragnarok leviata arquiteto_da_realidade"]
+};
+
 // api/_focusJourney.js
 var JOURNEY_KEYS = ["bancada", "relampago", "quadrantes", "brejo", "elo", "pena"];
 var JOURNEY_MODES = { p25: { focusMin: 25, chests: 6 }, p50: { focusMin: 50, chests: 10 } };
 var SPECIAL_CHANCE = 0.4;
 var JOURNEY_ITEMS_DAILY_CAP = 28;
-var JOURNEY_ESSENCES_DAILY_CAP = 8;
+var JOURNEY_ESSENCES_DAILY_CAP = 24;
+var JOURNEY_SESSION_ESSENCES_CAP = 8;
 var ESSENCE_BY_ELEMENTS = {
   1: { common: 0.1, special: 1 },
   2: { common: 0.15, special: 1 },
@@ -22440,10 +22469,21 @@ var ENV_ELEMENTS = {
   workshop: ["industrial", "marcial", "vileza"],
   observatory: ["espaco", "tempo", "gravidade"]
 };
-var pickElement = /* @__PURE__ */ __name((env, r) => {
+var ESSENCE_SIZE_ODDS = [0.6, 0.25, 0.1, 0.05];
+var essenceCombos = /* @__PURE__ */ __name((base) => [[base], ...(ESSENCE_COMBOS[base] ?? ["", "", ""]).map((s) => s ? s.split(" ") : [])], "essenceCombos");
+function pickEssence(env, rng) {
   const a = ENV_ELEMENTS[env];
-  return a[Math.min(a.length - 1, Math.floor(r * a.length))];
-}, "pickElement");
+  const base = a[Math.min(a.length - 1, Math.floor(rng() * a.length))];
+  const r = rng();
+  let n = 0;
+  for (let acc = ESSENCE_SIZE_ODDS[0]; n < 3 && r >= acc; acc += ESSENCE_SIZE_ODDS[++n]) ;
+  const combos = essenceCombos(base);
+  while (n > 0 && !combos[n].length) n--;
+  const lista2 = combos[n];
+  const q = rng();
+  return lista2[Math.min(lista2.length - 1, Math.floor(q * lista2.length))];
+}
+__name(pickEssence, "pickEssence");
 var ENV_MATERIALS = {
   forest: ["moss", "laurel", "down", "fang"],
   shore: ["pebble", "prism", "essence", "keepsake"],
@@ -22486,56 +22526,64 @@ function journeyProgress(c, now) {
   return Math.min(1, focusElapsed(c, now) / (JOURNEY_MODES[c.mode].focusMin * 6e4));
 }
 __name(journeyProgress, "journeyProgress");
-function chestLoot(seed, chest, keys, env, elems = ENV_ELEMENTS[env].length) {
+var ESSENCE_SECOND_CHANCE = 0.6;
+function chestLoot(seed, chest, keys, env, elems = ENV_ELEMENTS[env].length, extra = true) {
   const tier = ESSENCE_BY_ELEMENTS[Math.max(1, Math.min(4, Math.floor(elems) || 1))];
   const rng = mulberry((seed ^ Math.imul(chest.k + 1, 2654435761)) >>> 0);
   const mats = ENV_MATERIALS[env];
   const pick = /* @__PURE__ */ __name((a) => a[Math.min(a.length - 1, Math.floor(rng() * a.length))], "pick");
   const mat = /* @__PURE__ */ __name(() => ({ kind: "material", id: pick(mats), qty: 1 }), "mat");
   const food = /* @__PURE__ */ __name(() => ({ kind: "food", id: pick(JOURNEY_FOODS), qty: 1 }), "food");
-  const ess = /* @__PURE__ */ __name((qty) => ({ kind: "essence", id: pickElement(env, rng()), qty }), "ess");
+  const ess = /* @__PURE__ */ __name((qty) => ({ kind: "essence", id: pickEssence(env, rng), qty }), "ess");
   const common = /* @__PURE__ */ __name(() => rng() < tier.common ? [ess(1)] : [Math.floor(rng() * 5) < 4 ? mat() : food()], "common");
-  if (chest.type === "common" || !keys.includes(chest.type)) return common();
-  switch (chest.type) {
-    case "bancada":
-      return [food()];
-    case "relampago":
-      return [mat()];
-    case "quadrantes":
-      return [mat()];
-    case "brejo":
-      return [ess(tier.special)];
-    case "elo":
-      return [mat()];
-    case "pena":
-      return [mat()];
-    default:
-      return common();
-  }
+  const especial = /* @__PURE__ */ __name((type) => {
+    switch (type) {
+      case "bancada":
+        return [food()];
+      case "relampago":
+        return [mat()];
+      case "quadrantes":
+        return [mat()];
+      case "brejo":
+        return [ess(tier.special)];
+      case "elo":
+        return [mat()];
+      case "pena":
+        return [mat()];
+      default:
+        return common();
+    }
+  }, "especial");
+  const base = chest.type === "common" || !keys.includes(chest.type) ? common() : especial(chest.type);
+  if (!extra) return base;
+  const bonus = [ess(1)];
+  if (rng() < ESSENCE_SECOND_CHANCE) bonus.push(ess(1));
+  return [...base, ...bonus];
 }
 __name(chestLoot, "chestLoot");
 function completionLoot(seed, nth, env) {
-  if (nth === 1) return chestLoot(seed, { k: 999, at: 1, type: "common" }, [], env);
+  if (nth === 1) return chestLoot(seed, { k: 999, at: 1, type: "common" }, [], env, void 0, false);
   if (nth <= JOURNEY_COMPLETIONS_REWARDED) {
     const rng = mulberry((seed ^ 12648430) >>> 0);
-    return [{ kind: "essence", id: pickElement(env, rng()), qty: 1 }, { kind: "food", id: JOURNEY_FOODS[Math.min(JOURNEY_FOODS.length - 1, Math.floor(rng() * JOURNEY_FOODS.length))], qty: 1 }];
+    return [{ kind: "essence", id: pickEssence(env, rng), qty: 1 }, { kind: "food", id: JOURNEY_FOODS[Math.min(JOURNEY_FOODS.length - 1, Math.floor(rng() * JOURNEY_FOODS.length))], qty: 1 }];
   }
-  if (nth <= JOURNEY_COMPLETIONS_REWARDED + JOURNEY_EXTRA_COMPLETIONS) return chestLoot(seed, { k: 998, at: 1, type: "common" }, [], env);
+  if (nth <= JOURNEY_COMPLETIONS_REWARDED + JOURNEY_EXTRA_COMPLETIONS) return chestLoot(seed, { k: 998, at: 1, type: "common" }, [], env, void 0, false);
   return [];
 }
 __name(completionLoot, "completionLoot");
 var emptyLedger = /* @__PURE__ */ __name((day2) => ({ day: day2, items: 0, ess: 0, done: 0, claims: [] }), "emptyLedger");
-function capLoot(ledger, claimId, items) {
+function capLoot(ledger, claimId, items, essRun = 0) {
   if (ledger.claims.includes(claimId)) return { granted: [], ledger };
   let it = ledger.items;
   let ess = ledger.ess;
   const granted = [];
   for (const x2 of items) {
     if (x2.kind === "essence") {
-      const q = Math.min(x2.qty, JOURNEY_ESSENCES_DAILY_CAP - ess);
+      const q = Math.min(x2.qty, JOURNEY_ESSENCES_DAILY_CAP - ess, JOURNEY_SESSION_ESSENCES_CAP - essRun);
       if (q > 0) {
         granted.push({ ...x2, qty: q });
         ess += q;
+        essRun += q;
       }
     } else {
       const q = Math.min(x2.qty, JOURNEY_ITEMS_DAILY_CAP - it);
@@ -22583,6 +22631,7 @@ function diaValido2(day2, now) {
   return Math.abs(Date.parse(`${day2}T12:00:00Z`) - now) <= 36 * 36e5;
 }
 __name(diaValido2, "diaValido");
+var essenciaDaJornada = /* @__PURE__ */ __name((razao, sid) => Object.entries(razao.grants).filter(([id]) => id.startsWith(`${sid}:`)).reduce((n, [, itens]) => n + itens.reduce((q, x2) => q + (x2.kind === "essence" ? x2.qty : 0), 0), 0), "essenciaDaJornada");
 function pagar(fj, razao, now, concluir2) {
   const p = journeyProgress(fj, now);
   let dungeonKeyDay;
@@ -22590,7 +22639,7 @@ function pagar(fj, razao, now, concluir2) {
   for (const ch of journeyChests(fj.seed, fj.mode)) {
     if (ch.at > p) continue;
     const id = `${fj.sid}:${ch.k}`;
-    const r = capLoot(razao, id, chestLoot(fj.seed, ch, fj.keys, fj.env));
+    const r = capLoot(razao, id, chestLoot(fj.seed, ch, fj.keys, fj.env), essenciaDaJornada(razao, fj.sid));
     if (r.ledger !== razao) {
       Object.assign(razao, r.ledger);
       razao.grants[id] = r.granted;
@@ -22599,7 +22648,7 @@ function pagar(fj, razao, now, concluir2) {
   const doneId = `${fj.sid}:done`;
   if (concluir2 && p >= 1 && !razao.claims.includes(doneId)) {
     const nth = razao.done + 1;
-    const r = capLoot(razao, doneId, completionLoot(fj.seed, nth, fj.env));
+    const r = capLoot(razao, doneId, completionLoot(fj.seed, nth, fj.env), essenciaDaJornada(razao, fj.sid));
     Object.assign(razao, r.ledger, { done: nth });
     razao.grants[doneId] = r.granted;
     concluiu = true;
@@ -22623,8 +22672,11 @@ async function onRequest10({ request, env }) {
   const fj = await lerJson4(store, `fj:${id}`);
   if (request.method === "GET") {
     const day2 = url.searchParams.get("day");
-    const razao = await lerRazao2(store, id, diaValido2(day2, now) ? day2 : fj?.day ?? new Date(now).toISOString().slice(0, 10));
-    return json14({ active: fj, ...publico(razao), now });
+    const pedido = diaValido2(day2, now) ? day2 : fj?.day ?? new Date(now).toISOString().slice(0, 10);
+    const razao = await lerRazao2(store, id, pedido);
+    const ontem = await lerRazao2(store, id, new Date(Date.parse(`${pedido}T12:00:00Z`) - 864e5).toISOString().slice(0, 10));
+    const previous = Object.keys(ontem.grants).length ? { previous: { day: ontem.day, grants: ontem.grants } } : {};
+    return json14({ active: fj, ...publico(razao), ...previous, now });
   }
   if (request.method !== "POST") return json14({ error: "method" }, 405);
   let body = null;
@@ -22689,7 +22741,7 @@ async function onRequest10({ request, env }) {
 }
 __name(onRequest10, "onRequest");
 
-// ../.wrangler/tmp/pages-0mvGUm/functionsRoutes-0.5554435889247236.mjs
+// ../.wrangler/tmp/pages-TTCHYB/functionsRoutes-0.7429691798726417.mjs
 var routes = [
   {
     routePath: "/api/account",
