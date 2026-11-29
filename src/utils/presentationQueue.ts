@@ -28,7 +28,7 @@
  *
  * ## Persistência (o bug "abri de novo e vieram dois modais do mapa")
  * Esta fila NÃO guarda estado no save. Cada dono de evento marca "visto" **ao MOSTRAR**, não ao fechar
- * (`buildingIntrosSeen`, `lastCelebratedLevel`, `STORAGE_KEYS.DAILY_REPORT_SHOWN`): fechar o app no meio não faz o
+ * (`areaIntrosSeen`, `lastCelebratedLevel`, `STORAGE_KEYS.DAILY_REPORT_SHOWN`): fechar o app no meio não faz o
  * mesmo evento voltar. Um evento que NÃO chegou à tela continua pendente e volta uma única vez — quando for mostrado,
  * ganha a marca. Os rituais que pedem uma RESPOSTA (check-in, escolha de metas) seguem pendentes até a resposta.
  */
@@ -49,7 +49,7 @@ export const PRESENTATION_IDLE = 'welcome' as const;
  *  4. `dream` — o sonho da manhã, no lugar do pesadelo quando não há luta;
  *  5. `dailyReport` — o resumo de ontem COM o humor (tarefas + corações + humor numa tela; depois a aventura, quando houver);
  *  5b. `evoRecap` — a barra da evolução enchendo (REGISTRO §190): 2ª página do resumo, MESMA vaga do teto; só com progresso;
- *  6. `buildingIntro` — o NPC do prédio, SÓ na primeira entrada nele (tela cheia, sequência de falas);
+ *  6. `areaIntro` — o NPC do prédio do Mapa, SÓ na primeira visita à área (tela cheia, sequência de falas);
  *  6b. `mapTutorial` — o tutorial do mapa (corvo e NPCs de área em `NpcSequence`), UMA vez, na 1ª abertura do Mapa;
  *  7. `catalogOnboarding` — escolher as primeiras metas (depende de já ter visto o resumo);
  *  8. `dayGoals` — "Hoje": marcar o que quer fazer HOJE E se comprometer com o foco, num modal só (REGISTRO §66 + §111);
@@ -75,7 +75,7 @@ export const PRESENTATION_ORDER = [
   'dream',
   'dailyReport',
   'evoRecap',
-  'buildingIntro',
+  'areaIntro',
   'mapTutorial',
   'catalogOnboarding',
   'dayGoals',

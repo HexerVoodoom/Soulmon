@@ -71,6 +71,9 @@ export function ChocarBB({ language, spriteUrl, nome, falas, sizeSeed, onDone }:
       <style>{OVO_CSS}</style>
       {!revelado && (
         <div style={{ width: '100%', maxWidth: 380, display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center' }}>
+          {!rachou && (
+            <p className="sm2-title sm2-chocar-chamada" data-chocar-chamada>{isPt ? 'TOQUE PARA CHOCAR' : 'TAP TO HATCH'}</p>
+          )}
           <div data-chocar-cena style={{
             position: 'relative', width: '100%', aspectRatio: '720 / 1040', maxHeight: '70vh', overflow: 'hidden', borderRadius: 12,
             backgroundImage: `url(${CRIACAO_ART.bg})`, backgroundSize: '100% auto', backgroundPosition: 'center bottom', backgroundRepeat: 'no-repeat',
@@ -95,7 +98,7 @@ export function ChocarBB({ language, spriteUrl, nome, falas, sizeSeed, onDone }:
               </span>
             </button>
           </div>
-          <p role="status" aria-live="polite" data-chocar-dica style={{ ...sm2Hint, color: 'var(--sm2-on-primary)', margin: '12px 0 0', minHeight: 20 }}>{dica}</p>
+          <p role="status" aria-live="polite" data-chocar-dica style={{ ...sm2Hint, color: 'var(--sm2-viewport-ink)', margin: '12px 0 0', minHeight: 20 }}>{dica}</p>
         </div>
       )}
       {revelado && arte === 'ok' && (
@@ -109,7 +112,7 @@ export function ChocarBB({ language, spriteUrl, nome, falas, sizeSeed, onDone }:
       )}
       {revelado && arte !== 'ok' && (
         <div data-chocar-espera style={{ textAlign: 'center' }}>
-          <p role="status" aria-live="polite" style={{ ...sm2Hint, color: 'var(--sm2-on-primary)' }}>
+          <p role="status" aria-live="polite" style={{ ...sm2Hint, color: 'var(--sm2-viewport-ink)' }}>
             {arte === 'carregando'
               ? (isPt ? 'Quase lá…' : 'Almost there…')
               : (isPt ? 'O desenho não carregou agora. Ele aparece na Home.' : "The drawing didn't load just now. It shows up on Home.")}

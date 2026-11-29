@@ -602,7 +602,7 @@ Desde 14/10/2026 (REGISTRO §42) a prioridade é **uma fila central só**: `src/
 O inventário de quem dispara o quê é `docs/FILA-DE-MODAIS.md`.
 
 ```ts
-PRESENTATION_ORDER = ['welcomeTour', 'triage', 'dungeonReturn', 'feiraEvento', 'evoStats', 'nightmare', 'dream', 'dailyReport', 'evoRecap', 'buildingIntro',
+PRESENTATION_ORDER = ['welcomeTour', 'triage', 'dungeonReturn', 'feiraEvento', 'evoStats', 'nightmare', 'dream', 'dailyReport', 'evoRecap', 'areaIntro',
   'mapTutorial', 'catalogOnboarding', 'dayGoals', 'checkIn', 'levelUp', 'evolveTask', 'groveMilestone', 'catalogLevelInvite', 'restSetup',
   'unlockToast', 'noticeToast', PRESENTATION_IDLE]   // PRESENTATION_IDLE = 'welcome'
 ```
@@ -2147,13 +2147,12 @@ mudo por `src/utils/audioBus.contract.test.ts`.
 - **Estados**: oito cartões, `WelcomeTour` (`RitualDialog` z-200). Parte 1 (básico): boas-vindas · hábitos e tarefas · por que importam (comida/energia, dia completo — meta inicial lida de `FORM_REQUIREMENTS.rookie.required`) · evolução manual · cuidado em uma frase. Parte 2 (mapa): Laboratório/Mercado/Arena · Jogos/Exploração/Hall · Missões (ícone do canto da Home) e Mochila (entre os cuidados). Os cartões do mapa são texto: o tour NÃO navega o app.
 - **Sai para**: "Let's go" no último = `finished`; "Skip" (sempre visível) ou Esc = `skipped`. Os dois gravam a MESMA flag, uma vez; pular nunca repete nem cobra. Texto só em EN por enquanto (`{ en }`, fallback para pt-BR). Muda (R-NOVA). Dono: `src/components/WelcomeTour.tsx`, `src/utils/welcomeTour.ts`.
 
-### 4.28 O NPC apresenta o prédio novo <a id="npc-apresenta-predio"></a>
+### 4.28 A intro de cada prédio <a id="npc-apresenta-predio"></a>
 
-- **Chega por**: o intersticial `buildingIntro` (§3.1), disparado **só na PRIMEIRA entrada no prédio** (`visitarPredio` no `App.tsx`: `id` fora de `buildingIntrosSeen`). Nunca no level-up nem ao abrir o Mapa: o level-up só mostra o balão `UnlockToast` ("<Prédio> desbloqueado em <local>", `buildingsUnlockedBetween(from, to)`, todos do mesmo level-up num só).
-- **Fonte única**: a tabela prédio→Vínculo é `BUILDING_GATES` (`utils/gates.ts`), a MESMA que tranca o lote no Mapa; `utils/buildingIntro.ts` deriva dela (nenhum número próprio) e `buildingIntro.test.ts` reprova divergência. A intro é de UM prédio por vez (a entrada).
-- **Save**: `buildingIntrosSeen?: string[]` (ids `<área>.<lote>`). Campo ausente/lixo na carga é **semeado** com tudo que já está aberto no Vínculo daquela carga (`sanitizeBuildingIntrosSeen`, no `hydrateSave`): save existente nunca re-dispara apresentação de prédio que o jogador já usa. **Desde 14/10/2026 o prédio é marcado visto na hora em que a intro abre** (não ao fechar): fechar o app no meio não a traz de volta.
-- **Estados**: `BuildingIntro` → `NpcSequence` (`FILA-DE-MODAIS.md` §6): **tela cheia, NPC bem grande** (a arte de `lotNpcArt`), janela de texto embaixo com o nome do NPC, **sem botões "Próximo/Ir lá/Depois"**. Três falas por prédio (quem é · o que se faz ali · convite), texto em `utils/buildingIntroCopy.ts` (EN base + PT-BR, os 21 prédios), escrito sob L1..L12. **Toque em qualquer lugar avança**; na última fala o toque fecha.
-- **Sai para**: toque na última fala (`done`) ou **"Pular/Skip"** (texto discreto no canto superior ESQUERDO, ≥ 44 px, dentro da safe-area), Esc ou o voltar do Android (`skip`) — os dois encerram a sequência inteira. Enter/Espaço avançam. Nada fecha sozinho. Muda e sem recompensa (R-NOVA). Dono: `src/components/BuildingIntro.tsx` (monta as falas), `src/components/NpcSequence.tsx` (a mecânica, genérica — o tutorial do mapa deve reutilizá-la), `src/utils/buildingIntro.ts`.
+- **Chega por**: o intersticial `areaIntro` (§3.1), na **1ª visita a cada área** do Mapa (`pendingAreaIntro(currentView, areaIntrosSeen)`). O Mapa central não tem intro. As 26 apresentações por lote saíram (29/11/2026, dono). O level-up segue só com o balão `UnlockToast`.
+- **Save**: `areaIntrosSeen?: string[]` (ids de área), gravado AO MOSTRAR. Ausente = `[]`: quem já joga vê cada intro uma vez.
+- **Estados**: `AreaIntro` → `NpcSequence` (tela cheia, NPC grande, janela de texto; toque avança). Arena: NPC do torneio e depois a da arena; Forja: Vitra e depois o NPC do refúgio. Textos em `utils/areaIntroCopy.ts` (EN + PT-BR).
+- **Sai para**: toque na última fala ou **"Pular/Skip"**, Esc ou voltar do Android. Nada fecha sozinho. Muda e sem recompensa.
 
 ### 4.25 Superfícies globais (montadas uma vez, cobrem tudo)
 

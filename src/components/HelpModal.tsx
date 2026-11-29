@@ -151,8 +151,8 @@ const TERMS: Term[] = [
   {
     // Forma BB (Onboarding Velado, D3–D5; REGISTRO §207). Regra em `utils/bbStage.ts`; só aparece no jogo com o interruptor ligado.
     icon: '🥚', en: 'The BB form', pt: 'A forma BB',
-    descEn: 'A tiny first form before Rookie: 6 hearts, no daily goal, nothing drains it. It can evolve once your Bond reaches level 2. Tournament, PvP Duel and Guild stay closed until then.',
-    descPt: 'Uma forma pequenina antes do Rookie: 6 corações, sem meta diária, nada a desgasta. Pode evoluir quando o seu Vínculo chegar ao nível 2. Torneio, Duelo PvP e Guilda ficam fechados até lá.',
+    descEn: 'A tiny first form before Rookie: 1 heart, no daily goal, nothing drains it. It can evolve once your Bond reaches level 2. Tournament, PvP Duel and Guild stay closed until then.',
+    descPt: 'Uma forma pequenina antes do Rookie: 1 coração, sem meta diária, nada a desgasta. Pode evoluir quando o seu Vínculo chegar ao nível 2. Torneio, Duelo PvP e Guilda ficam fechados até lá.',
   },
   {
     icon: '🔒', en: 'Evolution padlock', pt: 'Cadeado de evolução',

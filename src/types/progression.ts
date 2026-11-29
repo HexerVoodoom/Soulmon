@@ -95,8 +95,8 @@ export type EvolutionStage = keyof typeof FORM_REQUIREMENTS;
  * nível/sprite ele cai em 'rookie' (`getStageLevel`). As regras vivem em `utils/bbStage.ts`.
  */
 export const BB_STAGE = 'bb';
-/** HP máximo do BB (D3) — maior que o do rookie, porque nada o tira. */
-export const BB_MAX_HP = 6;
+/** HP máximo do BB: 1 coração (dono, 25/11/2026; era 6). Nada o tira. Save antigo com 6 é aparado no load. */
+export const BB_MAX_HP = 1;
 
 /**
  * Teto de level do Soulmon por estágio (combate v3, PR2), ACUMULADO de
