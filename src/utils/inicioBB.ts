@@ -35,6 +35,14 @@ export function inicialNaoEvolui(demoCharacterId: unknown, stage: unknown): bool
   return isStarterId(demoCharacterId) && !isBBStage(stage);
 }
 
+/**
+ * Conta PAGA que ainda está com um inicial (comprou depois de nascer e não fez o ritual): o inicial não evolui, então a Home
+ * mostra o mesmo botão Evoluir com a barra cheia e o toque abre o ritual de revelação (dono, 29/11/2026, spec 13).
+ */
+export function revelacaoPendente(s: { accountTier?: 'demo' | 'paid'; demoCharacterId?: unknown; evolutionStage: unknown }): boolean {
+  return s.accountTier === 'paid' && inicialNaoEvolui(s.demoCharacterId, s.evolutionStage);
+}
+
 function hash32(s: string): number {
   let h = 2166136261;
   for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
