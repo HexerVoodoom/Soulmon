@@ -5,7 +5,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
-  SCALE_STAGES, STAGE_TARGET, SCALE_MIN, SCALE_MAX, ROOKIE_MAX_TARGET, HUGE_RATE, TINY_RATE, sizeNotice,
+  SCALE_STAGES, STAGE_TARGET, SCALE_MIN, SCALE_MAX, ROOKIE_MAX_TARGET, HUGE_RATE, TINY_RATE, sizeNotice, PROFILE_FACTOR,
   seedUnit, sizeProfileFor, targetFor, petScaleFor, petScaleStyle, scaleStageOf, fillFromRGBA, sizeSeedOf,
 } from './spriteScale';
 
@@ -41,6 +41,14 @@ describe('alvo por estágio', () => {
     expect(scaleStageOf('qualquer')).toBe('rookie');
     expect(scaleStageOf(undefined)).toBe('rookie');
   });
+
+  it('chave de INIMIGO do roster (`<id>-<estágio>`) vale o estágio do fim — não é rookie (LumenMantralun)', () => {
+    expect(scaleStageOf('mantralun-ultimate')).toBe('ultimate');
+    expect(scaleStageOf('aegis_x-champion')).toBe('champion');
+    expect(scaleStageOf('thalindra-mega')).toBe('mega');
+    expect(scaleStageOf('mantralun-rookie')).toBe('rookie');
+    expect(scaleStageOf('thalindra-baby-i')).toBe('rookie');
+  });
 });
 
 describe('variação por criatura', () => {
@@ -62,6 +70,18 @@ describe('variação por criatura', () => {
       expect(targetFor(s, 'huge')).toBeGreaterThan(targetFor(s));
       expect(targetFor(s, 'tiny')).toBeLessThan(targetFor(s));
     }
+  });
+
+  it('minúsculo = 50% do NORMAL em todo estágio (dono, 29/11/2026); os outros portes não mudam', () => {
+    for (const s of SCALE_STAGES) expect(targetFor(s, 'tiny')).toBeCloseTo(targetFor(s) * 0.5, 10);
+    expect(PROFILE_FACTOR).toEqual({ standard: 1, small: 0.88, tiny: 0.5, huge: 1.22 });
+  });
+
+  it('na tela o minúsculo também é 50% do normal; só o bebê encosta no piso legível `SCALE_MIN`', () => {
+    const [normal, tiny] = ['standard', 'tiny'].map((p) => seeds.find((s) => sizeProfileFor(s) === p)!);
+    for (const s of SCALE_STAGES.filter((x) => x !== 'bb')) expect(petScaleFor(s, tiny, 0.85) / petScaleFor(s, normal, 0.85)).toBeCloseTo(0.5, 10);
+    expect(petScaleFor('bb', tiny, 0.85)).toBe(SCALE_MIN);
+    expect(SCALE_MIN).toBeLessThan(petScaleFor('bb', normal, 0.85));
   });
 
   it('aviso de nascimento só para enorme e minúsculo, nos dois idiomas', () => {

@@ -7009,3 +7009,9 @@ Estado da `origin/main` ao reconciliar: o último § é o **§511** (Cristal Fun
 - Teto diário 8 → 24 e teto novo por jornada de 8, no cliente e no servidor. Itens (28/dia) e chances dos baús não mudaram.
 - Chances (dono, mesmo dia): cada baú da trilha ganha 1 essência certa + 2ª em 60%, para quase toda jornada bater 8; itens e a proporção 60/25/10/5 iguais.
 - Elemento do cenário presente em toda essência, sem peso extra (confirmado). Revelar o Soulmon mantém os Fragmentos (confirmado).
+
+## §P-TINY-50 (provisório, a numerar pela dona dos docs) — Minúsculo a 50% do normal e inimigo grande desenhado como rookie (29/11/2026, dono)
+
+- **Decisão:** `PROFILE_FACTOR.tiny` 0,70 → 0,50 do porte normal do mesmo estágio (revê §537 só neste número; enorme, pequeno, chances e balanceamento iguais). Piso `SCALE_MIN` 0,15 mantido: só o bebê minúsculo encosta nele.
+- **Bug achado junto (LumenMantralun):** `scaleStageOf` lia só o começo da chave; `mantralun-ultimate` virava rookie e o palco o desenhava a ~1/3 do normal. Agora vale o estágio no começo ou no fim.
+- **O que falsificaria:** o dono achar o minúsculo ilegível no aparelho.

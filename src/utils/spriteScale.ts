@@ -75,8 +75,8 @@ export const HUGE_RATE = 0.05;
 export const TINY_RATE = 0.05;
 export const SMALL_RATE = 0.2;
 
-/** Multiplicador por porte. `huge` não pode levar o rookie acima de `ROOKIE_MAX_TARGET`. */
-export const PROFILE_FACTOR: Readonly<Record<SizeProfile, number>> = { standard: 1, small: 0.88, tiny: 0.7, huge: 1.22 };
+/** Multiplicador por porte sobre o NORMAL do mesmo estágio (`tiny` = 50%, dono 29/11/2026; no bebê o piso `SCALE_MIN` segura a leitura). `huge` não pode levar o rookie acima de `ROOKIE_MAX_TARGET`. */
+export const PROFILE_FACTOR: Readonly<Record<SizeProfile, number>> = { standard: 1, small: 0.88, tiny: 0.5, huge: 1.22 };
 
 /** FNV-1a 32 bits + mistura final → [0, 1). Estável entre execuções e aparelhos. */
 export function seedUnit(seed: string): number {
@@ -111,12 +111,15 @@ export function sizeNotice(seed: string | undefined | null, isPt: boolean): stri
   return null;
 }
 
-/** `bb`/`rookie`/`champion-power`/`mega-x`/`ultra` → estágio da escada (desconhecido = rookie). */
+/**
+ * `bb`/`rookie`/`champion-power`/`mega-x`/`ultra` (forma do jogador: estágio no COMEÇO) e `<id>-<estágio>` (chave do
+ * inimigo do roster, `chaveBestiario`/`enemyKey`: estágio no FIM) → estágio da escada (desconhecido = rookie).
+ */
 export function scaleStageOf(stage: string | undefined | null): ScaleStage {
   if (typeof stage !== 'string') return 'rookie';
-  if (stage === 'ultra') return 'ultra';
-  const p = stage.split('-')[0];
-  return p === 'bb' || p === 'champion' || p === 'ultimate' || p === 'mega' ? p : 'rookie';
+  const parts = stage.split('-');
+  const known = (p: string): p is ScaleStage => (SCALE_STAGES as readonly string[]).includes(p);
+  return [parts[0], parts[parts.length - 1]].find(known) ?? 'rookie';
 }
 
 /** Alvo (fração da caixa de render) deste estágio para este porte. Monótono em `SCALE_STAGES`. */
