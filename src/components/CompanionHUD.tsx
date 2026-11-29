@@ -26,6 +26,7 @@ import { SpriteAnim } from './pixel/SpriteAnim';
 import { FeedBubble } from './home/FeedBubble';
 import { EvolveButton, EVOLVE_BTN_H } from './pixel/EvolveButton';
 import { sm2Button } from './form/FormKit';
+import { useDesktopPet, soltouFora } from '../utils/desktopPet';
 import { type SlotId, PET_TOP_OFFSET, PET_LIFT, PET_BOX, PET_RENDER, STAGE_HEIGHT, GROUND_Y } from '../utils/petStage';
 import { PetStageDecor, PetStageToques, PetStageBrilhos } from './PetStageDecor';
 import { PET_BACKGROUNDS, isDarkBackground } from '../utils/backgrounds';
@@ -1066,6 +1067,11 @@ export const CompanionHUD = memo(function CompanionHUD({
   const pose = sanitizeSpritePose(spritePose);
   const noAr = pose.altitude === 'air';
   const getHorizontalFlip = () => (mirrorSprite(direction === 'left', arteOlhaEsquerda, pose.flipX) ? 'scaleX(-1)' : 'scaleX(1)');
+  const sairRef = useRef<() => void>(() => {});
+  const passeio = useDesktopPet();
+  // Cristal ou ovo não passeiam.
+  const podePassear = passeio.disponivel && !chocando && !emCristal;
+  sairRef.current = () => { if (podePassear && sprite) passeio.passear(sprite, arteOlhaEsquerda); };
 
   /* Respiração: 3% (≈2 device px num sprite de 128 = 1 pixel de origem).
      Os 10% de antes eram um salto, não uma respiração. */
@@ -1158,7 +1164,9 @@ export const CompanionHUD = memo(function CompanionHUD({
       rubMovedRef.current = true;
     }
   };
-  const endRub = () => {
+  const endRub = (e?: React.PointerEvent) => {
+    // Desktop: soltar o Soulmon fora da janela manda ele passear.
+    if (e?.type === 'pointerup' && soltouFora(e.clientX, e.clientY, window.innerWidth, window.innerHeight)) sairRef.current();
     rubPressedRef.current = false;
     rubAccumRef.current = 0;
     setIsRubbing(false);
@@ -1523,6 +1531,8 @@ export const CompanionHUD = memo(function CompanionHUD({
             className="absolute inset-0 flex items-center justify-center"
             data-pet-group
             style={{
+              // Passeando na tela do computador: não aparece em casa.
+              visibility: passeio.fora ? 'hidden' : undefined,
               transform: `scale(${CENA_ZOOM})`,
               transformOrigin: `50% ${STAGE_HEIGHT - PET_BOTTOM_IN_STAGE}px`,
             }}
@@ -2013,6 +2023,7 @@ export const CompanionHUD = memo(function CompanionHUD({
             width: PET_RENDER * CENA_ZOOM,
             height: PET_RENDER * CENA_ZOOM,
             transform: 'translateX(-50%)',
+            visibility: passeio.fora ? 'hidden' : undefined,
           }}
           onClick={() => { if (rubMovedRef.current) { rubMovedRef.current = false; return; } handlePetClick(); }}
           onDoubleClick={handleDeckPlay}
@@ -2025,6 +2036,16 @@ export const CompanionHUD = memo(function CompanionHUD({
           onPointerUp={endRub}
           onPointerCancel={endRub}
         />
+        {passeio.fora && (
+          <p role="status" data-pet-passeando style={{ position: 'absolute', left: '50%', bottom: PET_BOTTOM_IN_STAGE + RING_PX, transform: 'translateX(-50%)', whiteSpace: 'nowrap', margin: 0, padding: '4px 12px', borderRadius: 999, background: 'var(--sm2-surface)', color: 'var(--sm2-ink)', fontFamily: 'var(--sm2-font-text)', fontSize: 'var(--sm2-text-sm)' }}>
+            {language === 'pt-BR' ? 'Seu Soulmon está passeando' : 'Your Soulmon is out for a walk'}
+          </p>
+        )}
+        {podePassear && !passeio.fora && (
+          <button type="button" data-pet-passear onClick={() => sairRef.current()} style={{ ...sm2Button('outline'), position: 'absolute', right: 8, bottom: PET_BOTTOM_IN_STAGE + RING_PX, zIndex: 3 }}>
+            {language === 'pt-BR' ? 'Passear' : 'Go for a walk'}
+          </button>
+        )}
 
         {/* ── Os CONTROLES ficam FORA do visor ────────────────────────────────
             Não é preciosismo de composição, é acessibilidade: o `Viewport` é

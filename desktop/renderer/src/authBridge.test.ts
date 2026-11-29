@@ -53,7 +53,7 @@ function carregarPreload(): { chave: string; bridge: Bridge; enviados: Sent[] } 
 
   const electronFalso = {
     contextBridge: {
-      exposeInMainWorld(nome: string, api: Bridge) { chave = nome; exposto = api; },
+      exposeInMainWorld(nome: string, api: Bridge) { if (nome === 'soulmonDesktopAuth') { chave = nome; exposto = api; } },
     },
     ipcRenderer: {
       send(canal: string, payload: unknown) { enviados.push([canal, payload]); },

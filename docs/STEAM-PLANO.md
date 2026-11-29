@@ -189,3 +189,19 @@ saúde.
 | 🔴 | Preload do overlay quebrado | o pet opcional vai na v1: corrigir antes |
 | 🟠 | Posse não verificada no cliente: sem isso quem paga não recebe | integrar `steamworks.js` e testar com App ID real |
 | 🟡 | `electron` 33 já antigo | atualizar após o lançamento |
+
+## 6. M1: passeio e moldura (29/11)
+
+Decisões do dono: botão "Passear" na área do Soulmon ou arrastar o Soulmon para
+fora do app; clique no pet abre balão com "Enviar para casa" e "Abrir app"; só o
+monitor principal, borda de baixo da área útil; moldura no estilo do widget, sem
+borda do Windows, com barra própria.
+
+Conferido no Electron real com uma página local de teste: janela 390×844, pet
+sai, balão, fechar com o pet fora só esconde, "Enviar para casa" traz de volta.
+
+Não conferido: o app web real (o botão e o arrastar só aparecem depois que o
+`src/` for publicado), arrastar com mouse de verdade, tela baixa (zoom).
+
+Falta: arte retrato da moldura e revisão da squad de design (a atual é CSS),
+esconder compras na Steam, lembrar o passeio entre aberturas.

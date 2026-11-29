@@ -5052,3 +5052,9 @@ Dono da regra "OU ampulheta OU relógio" das criaturas de tempo (§324): `umMoti
 ### `src/utils/notificationRoute.ts`
 
 Toque na notificação → tela (29/11/2026). `sanitizeDestination` (lista fechada; desconhecido = Home), `destinationFromUrl` (`?dest=`), `DESTINATION_LOT` e `emitNotificationDestination`. Régua: `notificationRoute.test.ts`.
+
+### `src/utils/desktopPet.ts`
+**Dono de:** o passeio do Soulmon na tela do computador (app de desktop, versão Steam).
+**Exports:** `useDesktopPet()` → `{ disponivel, fora, passear(sprite, facesLeft) }`; `soltouFora(x, y, largura, altura)` (arrastar para fora da janela); tipo `DesktopPetBridge`.
+**Chamado por:** `src/components/CompanionHUD.tsx` (botão "Passear", arrastar, esconder o pet). Sem a ponte `window.soulmonDesktopPet` (`desktop/electron/auth-preload.js`) nada aparece.
+**Régua:** `src/utils/desktopPet.test.ts`.

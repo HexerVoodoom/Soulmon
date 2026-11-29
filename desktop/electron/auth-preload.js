@@ -43,6 +43,18 @@ function expDoJwtMs(token) {
  */
 const DEFAULT_TOKEN_TTL_MS = 60 * 60 * 1000;
 
+// Passeio do Soulmon na tela (src/utils/desktopPet.ts). No overlay antigo o
+// processo principal ignora o pedido.
+contextBridge.exposeInMainWorld('soulmonDesktopPet', {
+  isOut: () => ipcRenderer.invoke('pet-is-out'),
+  walk: (sprite, facesLeft) => ipcRenderer.send('pet-set-out', { sprite, facesLeft }),
+  onChange(cb) {
+    const ouvir = (_e, out) => cb(out);
+    ipcRenderer.on('pet-out-changed', ouvir);
+    return () => ipcRenderer.removeListener('pet-out-changed', ouvir);
+  },
+});
+
 contextBridge.exposeInMainWorld('soulmonDesktopAuth', {
   /** Marca de presença: o app web usa isto pra saber que roda no desktop. */
   isDesktop: true,

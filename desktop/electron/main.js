@@ -4,7 +4,7 @@
 // atravessam para o que estiver embaixo) exceto quando o mouse está sobre o
 // pet — o renderer avisa via IPC ('set-interactive'). Clicar no pet abre uma
 // janela separada com o menu de ações.
-const { app, BrowserWindow, Tray, Menu, ipcMain, screen, nativeImage, shell } = require('electron');
+const { app, BrowserWindow, WebContentsView, Tray, Menu, ipcMain, screen, nativeImage, shell } = require('electron');
 const path = require('node:path');
 const fs = require('node:fs');
 const { autoUpdater } = require('electron-updater');
@@ -60,6 +60,13 @@ let overlayWin = null;
 let menuWin = null;
 /** @type {BrowserWindow | null} */
 let fullAppWin = null;
+/** Conteúdo web do app dentro da moldura (só no modo app). @type {WebContentsView | null} */
+let appView = null;
+/** Modo app: o Soulmon que está passeando na tela, ou null quando está em casa.
+ * shortcut: não persiste; reabrir o app traz o Soulmon para casa.
+ * @type {{ sprite: string, facesLeft: boolean } | null} */
+let petOut = null;
+let quitting = false;
 /** @type {Tray | null} */
 let tray = null;
 /**
@@ -261,9 +268,54 @@ function createTray() {
   tray.on('click', () => createMenuWindow());
 }
 
+// Moldura do modo app: a tela do celular (390×844) encolhida para caber, com
+// zoom proporcional, mais a barra própria (arrastar/fechar) e a borda do
+// `frame.html` (mude as medidas nos dois). shortcut: tamanho fixo, sem
+// redimensionar; mudar quando o dono pedir janela ajustável.
+const PHONE = { width: 390, height: 844 };
+const FRAME = { top: 40, side: 12 };
+
+function createAppFrame(areaUtil, webPreferences) {
+  const viewH = Math.min(PHONE.height, areaUtil.height - FRAME.top - FRAME.side);
+  const viewW = Math.round((viewH * PHONE.width) / PHONE.height);
+  const win = new BrowserWindow({
+    width: viewW + 2 * FRAME.side,
+    height: viewH + FRAME.top + FRAME.side,
+    frame: false,
+    resizable: false,
+    maximizable: false,
+    fullscreenable: false,
+    backgroundColor: '#0b1f22',
+    icon: path.join(__dirname, 'assets', 'icon.png'),
+    title: 'Soulmon',
+    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false },
+  });
+  win.loadFile(path.join(__dirname, 'frame.html'));
+  appView = new WebContentsView({ webPreferences });
+  win.contentView.addChildView(appView);
+  appView.setBounds({ x: FRAME.side, y: FRAME.top, width: viewW, height: viewH });
+  appView.webContents.on('did-finish-load', () => appView?.webContents.setZoomFactor(viewW / PHONE.width));
+  // Com o Soulmon passeando, fechar só esconde: o balão dele reabre o app.
+  win.on('close', (event) => {
+    if (!petOut || quitting) return;
+    event.preventDefault();
+    win.hide();
+  });
+  return win;
+}
+
+function setPetOut(next) {
+  petOut = next;
+  if (!next) overlayWin?.destroy();
+  else if (overlayWin) overlayWin.webContents.send('pet-look', next);
+  else createOverlay();
+  appView?.webContents.send('pet-out-changed', !!next);
+}
+
 function openFullApp() {
   if (fullAppWin) {
     if (fullAppWin.isMinimized()) fullAppWin.restore();
+    fullAppWin.show();
     fullAppWin.focus();
     return;
   }
@@ -274,7 +326,14 @@ function openFullApp() {
   // pararia de sincronizar sem ter como se autenticar.
   // Limitado à área útil: 860 não cabe num notebook de 768 de altura.
   const areaUtil = screen.getPrimaryDisplay().workArea;
-  fullAppWin = new BrowserWindow({
+  const webPreferences = {
+    preload: path.join(__dirname, 'auth-preload.js'),
+    contextIsolation: true,
+    nodeIntegration: false,
+    // Partição persistente: o login sobrevive a fechar/reabrir a janela.
+    partition: 'persist:soulmon-app',
+  };
+  fullAppWin = APP_MODE ? createAppFrame(areaUtil, webPreferences) : new BrowserWindow({
     width: 480,
     height: Math.min(860, areaUtil.height),
     minWidth: 360,
@@ -283,14 +342,9 @@ function openFullApp() {
     icon: path.join(__dirname, 'assets', 'icon.png'),
     title: 'Soulmon',
     autoHideMenuBar: true,
-    webPreferences: {
-      preload: path.join(__dirname, 'auth-preload.js'),
-      contextIsolation: true,
-      nodeIntegration: false,
-      // Partição persistente: o login sobrevive a fechar/reabrir a janela.
-      partition: 'persist:soulmon-app',
-    },
+    webPreferences,
   });
+  const contents = appView ? appView.webContents : fullAppWin.webContents;
   // F-2 da auditoria: o preload e propriedade da JANELA, nao da URL. Sem as
   // duas travas abaixo, qualquer navegacao para fora entregaria
   // `window.soulmonDesktopAuth` para a origem nova — que entao publicaria o
@@ -298,7 +352,7 @@ function openFullApp() {
   // `will-redirect` junto com `will-navigate` porque redirecionamento de
   // servidor (302 para outra origem) NAO passa por `will-navigate`.
   for (const evento of ['will-navigate', 'will-redirect']) {
-    fullAppWin.webContents.on(evento, (event, url) => {
+    contents.on(evento, (event, url) => {
       const decisao = decideNavigation(url, APP_ORIGIN);
       if (decisao.allow) return;
       event.preventDefault();
@@ -309,19 +363,23 @@ function openFullApp() {
   // Electron: seria uma janela sem barra de endereco (e, sem handler, com
   // heranca de preload). Vai para o navegador do sistema, onde o usuario ve
   // para onde foi.
-  fullAppWin.webContents.setWindowOpenHandler(({ url }) => {
+  contents.setWindowOpenHandler(({ url }) => {
     const decisao = decideWindowOpen(url);
     if (decisao.openExternal) shell.openExternal(decisao.openExternal);
     return { action: 'deny' };
   });
   // Sem rede a janela ficaria em branco: mostra aviso local com "tentar de novo".
   // -3 é navegação abortada (inclusive a que a política acima cancela).
-  fullAppWin.webContents.on('did-fail-load', (_e, code, _desc, _url, isMainFrame) => {
+  contents.on('did-fail-load', (_e, code, _desc, _url, isMainFrame) => {
     if (!isMainFrame || code === -3) return;
-    fullAppWin?.loadFile(path.join(__dirname, 'offline.html'));
+    contents.loadFile(path.join(__dirname, 'offline.html'));
   });
-  fullAppWin.loadURL(FULL_APP_URL);
-  fullAppWin.on('closed', () => { fullAppWin = null; });
+  contents.loadURL(FULL_APP_URL);
+  fullAppWin.on('closed', () => {
+    fullAppWin = null;
+    appView = null;
+    if (APP_MODE) app.quit();
+  });
 }
 
 ipcMain.on('set-interactive', (_e, on) => {
@@ -331,6 +389,21 @@ ipcMain.on('set-interactive', (_e, on) => {
 
 ipcMain.on('open-menu', (_event, petCenterX) => createMenuWindow(petCenterX));
 ipcMain.on('open-full-app', openFullApp);
+// Passeio (modo app). Só o app confiável manda o Soulmon sair; o overlay chama de volta.
+ipcMain.on('pet-set-out', (event, payload) => {
+  if (!APP_MODE || !isTrustedAuthSender(event.senderFrame?.url, APP_ORIGIN)) return;
+  const sprite = String(payload?.sprite ?? '');
+  if (!/^(https:|data:image\/)/.test(sprite) && !sprite.startsWith(`${APP_ORIGIN}/`)) return;
+  setPetOut({ sprite, facesLeft: payload.facesLeft === true });
+});
+ipcMain.on('pet-home', () => { if (APP_MODE) { setPetOut(null); openFullApp(); } });
+ipcMain.handle('pet-is-out', () => !!petOut);
+ipcMain.handle('pet-info', () => ({ appMode: APP_MODE, look: petOut }));
+ipcMain.on('window-control', (event, action) => {
+  const win = BrowserWindow.fromWebContents(event.sender);
+  if (action === 'minimize') win?.minimize();
+  if (action === 'close') win?.close();
+});
 // Fecha o APP inteiro (overlay + menu + tray) — não só a janela do menu.
 ipcMain.on('app-quit', () => app.quit());
 // Minimiza só a janela do menu (vira ícone na barra de tarefas do Windows).
@@ -388,6 +461,8 @@ ipcMain.handle('auth-get', () => {
   if (Date.now() >= authSession.exp - 30_000) return null;
   return authSession;
 });
+
+app.on('before-quit', () => { quitting = true; });
 
 app.on('window-all-closed', () => {
   // Overlay é o app: fechar tudo = sair (sem comportamento macOS de ficar vivo).
