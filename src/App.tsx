@@ -52,6 +52,8 @@ import type { BuildingId } from './utils/gates';
 import { AreaTopBar } from './components/nav/AreaTopBar';
 import { ProfileAvatarButton } from './components/perfil/ProfileAvatarButton';
 import { readyFor } from './utils/presentationQueue';
+import { markCoachSeen } from './utils/coachSeen';
+import { HOME_COACH_KEY, ensureMeetTask, homeCoachEvent, homeCoachNext, isMeetTask, meetTask, shouldStartHomeCoach, startHomeCoach, type HomeCoachEvent, type HomeCoachState } from './utils/homeCoach';
 import { evolutionStatsDelta, type EvoStatsDelta } from './utils/evolutionStatsDelta';
 import {
   type ViewType, type AreaId, buildingDestination, buildingLot, areaOf, menuPageOf, viewBack, areaView, areaLabel, menuPageLabel,
@@ -574,6 +576,7 @@ const EvolvingNoticeModal = lazy(() => import('./components/play/EvolvingNoticeM
 const EvoRecapModal = lazy(() => import('./components/EvoRecapModal').then(m => ({ default: m.EvoRecapModal })));
 const DailyReportModal = lazy(() => import('./components/DailyReportModal').then(m => ({ default: m.DailyReportModal })));
 const WelcomeTour = lazy(() => import('./components/WelcomeTour').then(m => ({ default: m.WelcomeTour })));
+const HomeCoach = lazy(() => import('./components/coach/HomeCoach').then(m => ({ default: m.HomeCoach })));
 const MapTutorial = lazy(() => import('./components/MapTutorial').then(m => ({ default: m.MapTutorial })));
 const BuildingIntro = lazy(() => import('./components/BuildingIntro').then(m => ({ default: m.BuildingIntro })));
 const WelcomePromptModal = lazy(() => import('./components/WelcomePromptModal').then(m => ({ default: m.WelcomePromptModal })));
@@ -793,6 +796,12 @@ export default function App() {
   const [createModalOpen, setCreateModalOpen] = useState(false);
   const [createInitialKind, setCreateInitialKind] = useState<'task' | 'habit'>('habit');
   const [createChoiceOpen, setCreateChoiceOpen] = useState(false);
+  /* MINI-TUTORIAL DA HOME (Ambra, 25/11/2026; `utils/homeCoach.ts`): item `homeCoach` da fila. Cada gesto real avisa a máquina. */
+  const [coach, setCoach] = useState<HomeCoachState | null>(null);
+  const coachRef = useRef(coach);
+  coachRef.current = coach;
+  const avisarCoach = useCallback((e: HomeCoachEvent) => setCoach(s => homeCoachEvent(s, e)), []);
+  const [fecharMochilaSignal, setFecharMochilaSignal] = useState(0);
   /** "Comprometer-me com uma tarefa" (3ª opção do +): o modal do começo do dia só com o que ainda não foi comprometido hoje. */
   const [commitMoreOpen, setCommitMoreOpen] = useState(false);
   // F4 do catálogo: o CTA de "+" abre o NAVEGADOR primeiro (docs/PLANO-CATALOGO-ATIVIDADES.md
@@ -2494,12 +2503,22 @@ export default function App() {
     && (retroFechada || !needsWeeklyRetro(gameState, new Date())) && fundadorPend.length > 0;
   /** Um modal por prêmio, na ordem Fundo → Moldura → Retrato → Cristal: fechar grava SÓ o id da tela; o próximo abre em seguida (mesmo item da fila). */
   const fecharFundadorAviso = useCallback((id: string) => setGameState(prev => marcarFundadorAvisados(prev, [id])), [setGameState]);
+  /* Só quem acabou o onboarding HOJE e ainda não concluiu nada; espera o BB sair do cristal e a Home estar na tela. */
+  const coachElegivel = !demo && hasCompletedOnboarding && hasCompletedTutorial && !showIntro && currentView === 'home' && !bbNoCristal
+    && shouldStartHomeCoach({ coachSeen: gameState.coachSeen, firstDayIsToday: primeiroDiaAtivo, completedSomething: jaConcluiuAlgo });
+  useEffect(() => {
+    if (!coachElegivel || coachRef.current) return;
+    setGameState(prev => ensureMeetTask(prev, language === 'pt-BR'));
+    setCoach(startHomeCoach());
+  }, [coachElegivel, language, setGameState]);
+  const encerrarCoach = useCallback(() => setCoach(null), []);
   const presentation = usePresentationQueue({
     // enquanto o Soulmon dorme à espera de ser acordado: nada do início de dia, celebração ou convite entra (a fila decide)
     holdDayStart: dayWakePending,
     // §81: durante o ONBOARDING a fila é inerte (nenhum item "visto" é gravado sem aparecer, nenhum voltar é tomado).
     ready: readyFor(demo || !hasCompletedOnboarding, {
       welcomeTour: welcomeTourOpen,
+      homeCoach: coach !== null || coachElegivel, // pronto no MESMO render: um popup (ex.: Fundador) não entra na frente
       triage: Boolean(triageTasks),
       dungeonReturn: dungeonReturnSummary !== null,
       feiraEvento: feiraEvento !== null || feiraLoja !== null,
@@ -2552,6 +2571,9 @@ export default function App() {
           const seen = markMessengerIntroSeen(prev.buildingIntrosSeen);
           return seen === prev.buildingIntrosSeen ? prev : { ...prev, buildingIntrosSeen: seen };
         });
+      } else if (id === 'homeCoach') {
+        // "visto" ao MOSTRAR (`coachSeen`): visto, pulado ou interrompido nunca volta
+        setGameState(prev => markCoachSeen(prev, HOME_COACH_KEY));
       } else if (id === 'mapTutorial') {
         setMapTutorialShown(true);
         setGameState(prev => (prev.mapTutorialSeen === true ? prev : { ...prev, mapTutorialSeen: true }));
@@ -2588,6 +2610,7 @@ export default function App() {
     onDismiss: id => {
       switch (id) {
         case 'welcomeTour': handleWelcomeTourDone(); break;
+        case 'homeCoach': encerrarCoach(); break;
         case 'triage': setTriageTasks(null); break;
         case 'dungeonReturn': setDungeonReturnSummary(null); break;
         case 'feiraEvento': setFeiraEvento(null); setFeiraLoja(null); break;
@@ -2617,6 +2640,9 @@ export default function App() {
   });
   /** Quem está na tela agora (`'welcome'` = nenhum intersticial). */
   const interstitial = presentation.current;
+  // Os gestos do tutorial que são ESTADO de tela (o "+" aberto; as Configurações abertas pela foto).
+  useEffect(() => { if (createChoiceOpen) avisarCoach('plus'); }, [createChoiceOpen, coach?.step, avisarCoach]);
+  useEffect(() => { if (currentView === 'page:settings') avisarCoach('avatar'); }, [currentView, coach?.step, avisarCoach]);
   /* "Elemento novo": entrou na tela (ou sobrou gente nova depois de fechar) → tira o retrato dos pendentes e grava o "visto" de TODOS AO MOSTRAR. */
   useEffect(() => {
     if (interstitial !== 'elementoNovo' || elemMostrados !== null || elemPendentes.length === 0) return;
@@ -3433,6 +3459,7 @@ export default function App() {
     if (!task || task.completed) return; // completed tasks cannot be unchecked
 
     if (!task.completed) {
+      if (isMeetTask(task)) avisarCoach('task');
       playTaskComplete();
       track('task_done', { kind: 0 }); // métricas: só o fato, nunca o nome
 
@@ -3482,7 +3509,9 @@ export default function App() {
         ) || gameState.tasks.some(t => t.completed && t.id !== taskId);
 
         if (!anyStepCompleted) {
-          setShowFirstTaskPopup(true);
+          // Durante o tutorial da Home a Ambra já explica a recompensa: o popup não abre por cima.
+          if (coachRef.current) track('first_task_done');
+          else setShowFirstTaskPopup(true);
           setHasShownFirstTaskPopup(true);
           writeFlag(STORAGE_KEYS.FIRST_TASK_POPUP_SHOWN, true, { silent: true });
         }
@@ -4272,6 +4301,7 @@ export default function App() {
         : 'Reset Benevolence, Harmony and Power to zero? This cannot be undone.')) return;
       setGameState(prev => applySpecialItem(prev, foodEmoji, agora).state);
       dispararFeedAnim(foodEmoji);
+      avisarCoach('feed');
 
       if (special.kind === 'chip' && special.reduce) {
         const n = reduceChipsUsedThisStage(gameState) + 1;
@@ -4327,6 +4357,7 @@ export default function App() {
     contarDiaria('comida');
     atenderRefeicao('snack');
     dispararFeedAnim(foodEmoji);
+    avisarCoach('feed');
   }, [gameState.foodInventory, gameState.careCaps, gameState.healthPoints, gameState.maxHealthPoints, language, guardWake]);
 
   /* ☀️🌤️🌙 CHECK-IN DA JANELA (beta-2 4.1, `utils/checkIns.ts`): a recompensa sai TODA do updater (`claimCheckIn` reconfere a janela
@@ -4348,6 +4379,7 @@ export default function App() {
   // Shower: cosmetic wash (no energy cost). Also properly completes an active poop event.
   const handleShower = useCallback(() => {
     if (guardWake('shower')) return;
+    avisarCoach('shower');
     contarMissao('shower');
     if (careEvent?.type === 'poop') {
       handleCareEventComplete();
@@ -5882,7 +5914,7 @@ export default function App() {
 
   /* minimal-ui F2: a MOCHILA da Home substitui a pastinha como entrada de
      item. Abrir a mochila apaga o ponto de "item novo", como a pastinha fazia. */
-  const handleBackpackSeen = useCallback(() => setNewItemsReady(false), []);
+  const handleBackpackSeen = useCallback(() => { setNewItemsReady(false); avisarCoach('folder'); }, [avisarCoach]);
 
   // Show the daily report once when a fresh reset summary exists.
   useEffect(() => {
@@ -7226,18 +7258,6 @@ export default function App() {
   /** Sai da demo: apaga o save local e volta ao portão (`utils/demoStart.ts`). */
   const handleLeaveDemo = useCallback(() => { leaveDemo(); }, []);
 
-  /** Tarefa padrão do nascimento (dono, 21/10/2026): execução única, sem perguntar nada — substitui o tutorial de 1ª atividade. */
-  const conhecerTask = (): Task => ({
-    id: `meet-${Date.now()}`,
-    name: language === 'pt-BR' ? 'Conhecer o seu Soulmon' : 'Get to know your Soulmon',
-    category: 'mente' as ActivityCategory,
-    emoji: '💫',
-    completed: false,
-    status: 'open',
-    effort: 1,
-    createdAt: new Date().toISOString(),
-  });
-
   const handleCompleteOnboarding = async (data: OnboardingCompleteData) => {
     /* O ponto de partida (B4) é resolvido ANTES de qualquer `await`, e o
        tutorial é dado como feito NO MESMO lote em que o onboarding é dado
@@ -7318,7 +7338,8 @@ export default function App() {
     const newActivities: Activity[] = [...newActivitiesBase, ...catalogActivities];
     // 11/10/2026: a primeira TAREFA do onboarding (esforço 1, sem prazo — o
     // motor de tarefas a trata como qualquer outra; nada de recompensa extra).
-    const firstTasks: Task[] = [conhecerTask(), ...(data.firstTask
+    // Tarefa padrão do nascimento (dono, 21/10/2026): execução única; é também o 1º passo do tutorial da Home.
+    const firstTasks: Task[] = [meetTask(language === 'pt-BR'), ...(data.firstTask
       ? [{
           id: `onb-${Date.now().toString(36)}`,
           name: data.firstTask.name,
@@ -9071,6 +9092,7 @@ export default function App() {
                 onShower={handleShower}
                 hasNewItems={newItemsReady}
                 onBackpackSeen={handleBackpackSeen}
+                closeBackpackSignal={fecharMochilaSignal}
                 onSleep={handleSleep}
                 onOpenArcade={() => setArcadeOpen(true)}
                 isSleeping={isSleeping || dayWakePending}
@@ -9665,6 +9687,7 @@ export default function App() {
               onOpenGuide={() => setGuideModalOpen(true)}
               onReplayWelcomeTour={handleReplayWelcomeTour}
               onOpenGlossary={() => setShowHelpModal(true)}
+              onHelpOpen={() => avisarCoach('help')}
               review={reviewSnapshot ? reviewRow : undefined}
               onOpenStudyCards={() => setStudyCardsOpen(true)}
               notificationsEnabled={notificationsEnabled}
@@ -10309,6 +10332,22 @@ export default function App() {
       {interstitial === 'welcomeTour' && (
         <PresentationSlot id="welcomeTour" onFail={() => presentation.fail('welcomeTour')} fallback={null}>
           <WelcomeTour language={language} onDone={handleWelcomeTourDone} />
+        </PresentationSlot>
+      )}
+      {interstitial === 'homeCoach' && coach && (
+        <PresentationSlot id="homeCoach" onFail={() => { encerrarCoach(); presentation.fail('homeCoach'); }} fallback={null}>
+          <HomeCoach
+            state={coach}
+            language={language}
+            meetTaskId={gameState.tasks.find(t => isMeetTask(t))?.id}
+            semComida={!Object.values(gameState.foodInventory).some(n => n > 0) || feedTimesFor(gameState.careCaps, Date.now()).length >= FOOD_LIMIT_PER_HOUR}
+            onPular={encerrarCoach}
+            onAvancar={de => {
+              if (de === 'feed') setFecharMochilaSignal(n => n + 1);
+              if (de === 'later') setCreateChoiceOpen(false);
+              setCoach(s => homeCoachNext(s, de));
+            }}
+          />
         </PresentationSlot>
       )}
       {interstitial === 'buildingIntro' && introShown.length > 0 && (

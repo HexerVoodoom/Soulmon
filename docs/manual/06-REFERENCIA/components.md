@@ -2739,3 +2739,15 @@ Modal "Avaliar / Agora nao" mostrado depois da evolucao (App.tsx).
 
 
 **Sync 24/11/2026 (P5, navegação no pop-up do Drive):** `ElementModal` ganhou `navIds`/`onNavigate` (lista abrível na ordem de exibição, só destrancados das seções abertas) e o popup do Selvagem em `BestiaryCollection` navega pelos vistos visíveis: swipe (`useSwipeNav`) e setas (`DriveNavArrows`) trocam o item SEM fechar, com animação curta (`.sm2-drive-nav-conteudo`). O último item visto fica marcado na grade (`[data-last="1"]`). Navegação só na raiz da pilha do elemento (Voltar interno inalterado).
+
+### `src/components/coach/CoachMark.tsx` (25/11/2026)
+
+**Dono de:** o coach mark genérico: véu com furo no alvo (ref ou seletor, opcional), luva, fala do NPC em lista, Pular/Esc, sinal de avanço (`avancou`) e Continuar quando o alvo não aparece. NÃO grava nada. **Régua:** `src/components/coach/CoachMark.render.test.tsx`.
+
+### `src/components/coach/LuvaApontando.tsx`
+
+**Dono de:** a mãozinha de luva branca em SVG (provisória até a arte final).
+
+### `src/components/coach/HomeCoach.tsx`
+
+**Dono de:** o roteiro PT/EN do mini-tutorial da Home e o alvo de cada passo sobre o `CoachMark`. A máquina é `utils/homeCoach.ts`; quem liga os gestos é o `App.tsx`.

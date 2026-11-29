@@ -23,6 +23,7 @@ import { STORAGE_KEYS } from '../utils/storageKeys';
 import { sanitizeStageId } from '../utils/bbStage';
 import { sanitizeMercMission } from '../utils/mercMission';
 import { sanitizeBossShards } from '../utils/bossShards';
+import { sanitizeCoachSeen } from '../utils/coachSeen';
 
 const RAIZ = resolve(__dirname, '../..');
 const ler = (p: string) => readFileSync(resolve(RAIZ, p), 'utf8');
@@ -399,5 +400,18 @@ describe('FRAGMENTO DE BOSS (03/11/2026): `bossShards` entra no save com leitura
   });
   it('o servidor sanitiza o mesmo campo (paridade em functions/api/bossShards.parity.test.js)', () => {
     expect(SAVE_JS).toMatch(/'bossShards' in state/);
+  });
+});
+
+describe('TUTORIAIS VISTOS (25/11/2026): `coachSeen` entra no save com leitura tolerante', () => {
+  it('hydrateSave lê coachSeen por sanitizador, com `?? []`', () => {
+    expect(corpoHydrate(CTX)).toMatch(/coachSeen:\s*sanitizeCoachSeen\(loadedState\.coachSeen \?\? \[\]\)/);
+  });
+  it('o sanitizador é idempotente e lixo vira lista vazia', () => {
+    expect(sanitizeCoachSeen(sanitizeCoachSeen(['home:ambra']))).toEqual(['home:ambra']);
+    for (const lixo of [undefined, null, 'x', 7, {}, [1, null]]) expect(sanitizeCoachSeen(lixo)).toEqual([]);
+  });
+  it('o servidor sanitiza o mesmo campo (paridade em functions/api/save.coachSeen.test.js)', () => {
+    expect(SAVE_JS).toMatch(/'coachSeen' in state/);
   });
 });

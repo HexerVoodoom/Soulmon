@@ -5006,3 +5006,11 @@ Dono da regra "OU ampulheta OU relógio" das criaturas de tempo (§324): `umMoti
 
 ### `src/utils/potionFavorites.ts`
 **Dono de:** as poções favoritas do Laboratório (Vesca), por aparelho em localStorage (`soulmon:potionFavorites`, fora do save na nuvem): `readPotionFavorites`, `writePotionFavorites` (com try/catch), `toggleFavorite` (puro) e `favoritesFirst` (favoritas no topo, ordem estável). **Chamado por:** `src/components/ElementPotionSheet.tsx` (estrela com `aria-pressed`, alvo de 44px). **Régua:** `potionFavorites.test.ts`.
+
+### `src/utils/coachSeen.ts` (25/11/2026)
+
+**Dono de:** o campo aditivo `coachSeen` do save (`sanitizeCoachSeen`, `hasSeenCoach`, `markCoachSeen`, idempotente). Gravado AO MOSTRAR. **Régua:** `src/utils/homeCoach.test.ts`, `functions/api/save.coachSeen.test.js`.
+
+### `src/utils/homeCoach.ts` (25/11/2026)
+
+**Dono de:** o mini-tutorial da Home com a Ambra: ordem dos passos, máquina pura (avança só com o gesto do passo), quem recebe (`shouldStartHomeCoach`: onboarding concluído hoje, nada concluído, chave `home:ambra` ausente) e a missão do 1º passo sem duplicar (`ensureMeetTask`). **Régua:** `src/utils/homeCoach.test.ts`.
