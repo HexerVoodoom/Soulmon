@@ -549,6 +549,10 @@ export const SHOP_ITEMS: ShopItem[] = [
     namePt: 'Faixa de Ouro', nameEn: 'Gold Band',
     descPt: 'Pódio dourado sob céu de fim de tarde', descEn: 'Golden podium under an evening sky', price: 1500,
     unlock: { kind: 'mission', missionId: 'mission-rank-gold' } },
+  { id: 'bg-mission-feira', kind: 'bg', icon: '🎪',
+    namePt: 'Feira de Lanternas', nameEn: 'Lantern Fair',
+    descPt: 'Tendas da Feira sob lanternas', descEn: 'Fair tents under lanterns', price: 1500,
+    unlock: { kind: 'mission', missionId: 'mission-fair-buy' } },
 
   // COSMÉTICOS NOVOS (temas e elementos, 04/11/2026): entram no fim desta lista por `injetarCatalogosNovos` (chunk lazy
   // `catalogosNovos.ts`, orçamento de bytes, REGISTRO §498); catálogo em `utils/cosmeticosNovos.ts`.

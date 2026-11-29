@@ -38,11 +38,11 @@ export const MISSION_IDS = [
   'mission-champion', 'mission-mega', 'mission-kills-100', 'mission-runs-3', 'mission-dino-1000', 'mission-perfect-30',
   'mission-barrage-1000', 'mission-zip-10', 'mission-patches-10', 'mission-dino-normal-500', 'mission-dino-dash-30', 'mission-ppt-normal-5',
   'mission-rogue-floors-3', 'mission-rogue-floors-15', 'mission-rift-runs-15', 'mission-rift-kills-500',
-  'mission-clan-shop-3', 'mission-regen-1', 'mission-focus-prepared-10', 'mission-rank-gold',
+  'mission-clan-shop-3', 'mission-regen-1', 'mission-focus-prepared-10', 'mission-rank-gold', 'mission-fair-buy',
 ];
 export const FEAT_CAP = 999999;
 export const FEAT_KEYS = [
-  'zipSolved', 'patchesSolved', 'rogueFloors', 'dinoDashSmashed', 'pptNormalWins', 'clanShopBuys', 'regens', 'focusPrepared', 'seloSolved',
+  'zipSolved', 'patchesSolved', 'rogueFloors', 'dinoDashSmashed', 'pptNormalWins', 'clanShopBuys', 'regens', 'focusPrepared', 'seloSolved', 'fairBuys',
   'barrageBest', 'dinoNormalBest', 'rankTier',
 ];
 const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);

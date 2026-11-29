@@ -104,7 +104,7 @@ import { normalizeCrossings } from '../utils/travessiasSave';
 import type { CrossingsState } from '../types/travessias';
 import { migrateWeeklyLegacy, type WeeklyMissionProgress } from '../utils/weeklyMissions';
 import { sanitizeBuildingQuests, settleRetiredListed, type BuildingQuestState } from '../utils/buildingQuests';
-import { sanitizeMissionsClaimed } from '../utils/missions';
+import { migrateFairMission, sanitizeMissionsClaimed } from '../utils/missions';
 import { sanitizeFeats, type Feats } from '../utils/feats';
 import { sanitizeDailyMissions, sanitizeFirstTimes, seedFirstTimes, FIRST_TIMES_EMPTY, type DailyMissionsState, type FirstTimesState } from '../utils/dailyMissions';
 import { sanitizeBuildingIntrosSeen, seedBuildingIntrosSeen } from '../utils/buildingIntro';
@@ -1631,8 +1631,9 @@ function hydrateSave(rawState: Partial<GameState>): GameState {
         // Caderno saiu das diárias (12/11/2026): o que estava pronto e sem resgate é pago aqui (`settleRetiredListed`), nada pendente se perde.
         buildingQuests: settleRetiredListed(sanitizeBuildingQuests(loadedState.buildingQuests), playerDayKey(new Date(), ancoraDoDia), bondLevelFor(num(loadedState.totalXP, 0))),
         dailyMissions: sanitizeDailyMissions(loadedState.dailyMissions),
-        missionsClaimed: sanitizeMissionsClaimed(loadedState.missionsClaimed),
-        feats: sanitizeFeats(loadedState.feats),
+        // `missionsClaimed` e `feats` passam pela migração da diária da Feira que virou conquista (29/11/2026).
+        missionsClaimed: migrateFairMission(sanitizeDailyMissions(loadedState.dailyMissions), sanitizeFeats(loadedState.feats), sanitizeMissionsClaimed(loadedState.missionsClaimed)).missionsClaimed,
+        feats: migrateFairMission(sanitizeDailyMissions(loadedState.dailyMissions), sanitizeFeats(loadedState.feats), undefined).feats,
         firstTimes: sanitizeFirstTimes(loadedState.firstTimes)
           ?? (num(loadedState.totalXP, 0) > 0 ? seedFirstTimes(bondLevelFor(num(loadedState.totalXP, 0))) : FIRST_TIMES_EMPTY),
         buildingIntrosSeen: sanitizeBuildingIntrosSeen(loadedState.buildingIntrosSeen, bondLevelFor(num(loadedState.totalXP, 0))),
