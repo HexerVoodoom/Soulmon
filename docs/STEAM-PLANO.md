@@ -5,6 +5,19 @@ Redigido em 29/11/2026 (branch `feat/steam-poc`). Complementa, sem repetir,
 `desktop/STEAM.md` (SteamPipe/VDF) e `docs/VINCULO-STEAM-PLAY.md` (login).
 **Nada foi criado, pago, aceito nem publicado.**
 
+## 0. Decisões do dono (29/11/2026)
+
+1. **Lançamento Steam em 12/01/2027**; em 01/01 a campanha aponta para a lista de desejos.
+2. **App pago:** quem compra na Steam recebe o desbloqueio completo. Preço ainda a definir.
+3. **App em janela + pet opcional** na barra de tarefas.
+
+O que as decisões 2 e 3 acrescentam, até 18/12:
+- cliente `steamworks.js`: pedir o *session ticket* e enviar ao servidor
+  (`verifySteamOwnership` já existe); Family Sharing não herda o desbloqueio;
+- segredos `STEAM_APP_ID` e `STEAM_PUBLISHER_KEY` no Cloudflare (**dono**);
+- esconder as outras compras (créditos, assinatura, apoio) na versão Steam;
+- corrigir o preload do overlay (§2, achado 1) e criar o liga/desliga do pet.
+
 ## 1. Decisão técnica: continuar no Electron
 
 | Critério | **Electron (recomendado)** | Tauri 2 | Neutralino / PWA empacotada (MSIX) |
@@ -88,7 +101,7 @@ janela larga (o app é vertical), Steam real.
 Pagando a taxa em 29/11, o primeiro dia possível é 29/12, desde que cadastro,
 página e build passem de primeira, no fim do ano. Cada dia de atraso no
 pagamento empurra um dia; pagando depois de 02/12, 01/01 fica impossível.
-**Recomendação:** em 01/01 a campanha aponta para a **lista de desejos** na
+**Decidido:** em 01/01 a campanha aponta para a **lista de desejos** na
 Steam, e o lançamento na Steam sai em **terça, 12/01/2027**, depois da Winter
 Sale. A taxa precisa ser paga até 13/12 (ideal: já).
 
@@ -97,7 +110,7 @@ Sale. A taxa precisa ser paga até 13/12 (ideal: já).
 | Até | Quem | O quê |
 |---|---|---|
 | 02/12 | **dono** | criar conta Steamworks, aceitar acordo, dados fiscais (CPF), banco (SWIFT), identidade, pagar US$ 100, reservar App ID |
-| 02/12 | **dono** | decidir modelo (grátis sem compra na v1 × pago), data e nome de publisher |
+| 02/12 | **dono** | definir preço e nome de publisher |
 | 08/12 | campanha | capsules e screenshots (abaixo) |
 | 08/12 | agente + dono | textos EN/PT, requisitos, link de privacidade, e-mail de suporte, Content Survey (inclui IA) |
 | 10/12 | **dono** | enviar a página para revisão |
@@ -165,12 +178,13 @@ saúde.
 |---|---|---|
 | 🔴 | Conta/taxa não paga: nada anda | dono, já |
 | 🔴 | 01/01 quase inviável | lista de desejos em 01/01, lançamento 12/01 |
-| 🔴 | Compras fora da Steam visíveis: reprovação | modo Steam sem preços na v1 |
-| 🔴 | Contradição aberta: MicroTxn × resgate de chave (`PLANO-DESKTOP-STEAM.md` §5d) | não bloqueia se a v1 não vender |
+| 🔴 | Compras fora da Steam visíveis: reprovação | na versão Steam, só o preço da própria loja |
+| 🔴 | Contradição aberta: MicroTxn × resgate de chave (`PLANO-DESKTOP-STEAM.md` §5d) | v1 vende só o app (posse); MicroTxn fica fora |
 | 🟠 | Valve pode ver "site embrulhado" ou app mobile com pouca adaptação | janela redimensionável decente, ícone, offline; considerar o overlay como diferencial |
 | 🟠 | Login Google não funciona no desktop | v1: e-mail e senha, botão oculto. Quem criou conta com Google precisa definir senha: **testar** se cai no mesmo save |
 | 🟠 | Declaração de IA ao vivo sem moderação/denúncia suficiente | auditar `functions/api` antes do Content Survey |
-| 🟠 | Custo de IA por jogador novo com a Steam grátis (saldo de sprites baixo) | definir teto antes de abrir |
+| 🟠 | Custo de IA por jogador novo (saldo de sprites baixo) | o preço precisa cobrir; definir teto antes de abrir |
 | 🟠 | Push na `main` vai direto aos jogadores | branch de versão, como já decidido |
-| 🟡 | Preload do overlay quebrado | corrigir antes de voltar a oferecer o overlay |
+| 🔴 | Preload do overlay quebrado | o pet opcional vai na v1: corrigir antes |
+| 🟠 | Posse não verificada no cliente: sem isso quem paga não recebe | integrar `steamworks.js` e testar com App ID real |
 | 🟡 | `electron` 33 já antigo | atualizar após o lançamento |
