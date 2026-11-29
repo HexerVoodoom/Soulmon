@@ -6966,6 +6966,9 @@ button.sm3-stat:focus-visible { outline: 3px solid var(--sm2-primary-fill); outl
   animation: none;
   filter: drop-shadow(0 0 6px color-mix(in srgb, var(--sm2-primary-ink) 45%, transparent));
 }
+/* Afundado (29/11/2026): arte própria, sem brilho em volta; o rótulo desce 1px. O `!important` vence o `background-image` inline. */
+.sm2-evolve-btn[data-evolve-art="image"]:active { background-image: var(--sm2-evolve-press) !important; filter: none; }
+.sm2-evolve-btn[data-evolve-art="image"]:active .sm2-evolve-label { transform: translateY(1px); }
 
 /* Tarefa B: árvore de talentos. Sem transição de propósito: não há movimento a reduzir. */
 .sm-talent-node { cursor: pointer; }
