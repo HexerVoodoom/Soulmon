@@ -257,7 +257,7 @@ function Registro({ log, isPt }: { log: CrossingsState['log']; isPt: boolean }) 
   if (log.length === 0) return null;
   const itens = [...log].reverse();
   return (
-    <div data-travessias-registro style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+    <div data-travessias-registro style={{ display: 'flex', flexDirection: 'column', gap: 8, padding: '0 12px' }}>
       <hr style={divider} />
       <button
         type="button"
@@ -417,7 +417,7 @@ export function PasseioSheet({ language, crossings, onChange, todayKey, seed = '
 
         <Registro log={crossings.log} isPt={isPt} />
 
-        <p data-travessias-seguranca style={{ ...note, fontSize: 'var(--sm2-text-xs)' }}>
+        <p data-travessias-seguranca style={{ ...note, fontSize: 'var(--sm2-text-xs)', padding: '0 12px' }}>
           {isPt
             ? 'Escolha só o que for seguro e confortável para você hoje. Toda missão tem uma versão para fazer em casa.'
             : 'Pick only what feels safe and comfortable for you today. Every mission has a version you can do at home.'}
