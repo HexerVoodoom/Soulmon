@@ -6,8 +6,7 @@ import type { ReviewRequestError } from '../hooks/useReviewWatcher';
 
 /**
  * "Pedir revisao do meu Soulmon" (Ajuda): o jogador acha que o desenho do Soulmon esta com problema (recorte ruim, estilo destoante).
- * UM toque manda o pedido; o botao fica INATIVO e embaixo aparece "Seu Soulmon esta em revisao" ate o servidor concluir (avalia com o
- * Claude e conserta sozinho). O estado vive no servidor, por forma: sobrevive a fechar o app. Quando conclui, o app avisa (modal) e o
+ * UM toque manda o pedido; o botao fica INATIVO e embaixo aparece "em analise" ate o dono decidir (avaliacao manual). O estado vive no servidor, por forma: sobrevive a fechar o app. Quando conclui, o app avisa (modal) e o
  * botao volta. Sem upload, sem escolha tecnica: o mesmo fluxo para todas as contas.
  */
 export function reviewCopy(language: Language) {
@@ -16,7 +15,7 @@ export function reviewCopy(language: Language) {
     label: pt ? 'Pedir revisão do meu Soulmon' : 'Request a review of my Soulmon',
     hint: pt ? 'Se o desenho tiver um problema, nos avise. Vamos verificar para você.' : "If the drawing has a problem, let us know. We'll check it for you.",
     inReview: pt ? 'Seu Soulmon está em revisão' : 'Your Soulmon is under review',
-    sentToTeam: pt ? 'Enviamos para a nossa equipe olhar' : 'We sent it to our team to take a look',
+    sentToTeam: pt ? 'Em análise: nossa equipe vai olhar o seu Soulmon' : 'Under review: our team will look at your Soulmon',
     motivoTitle: pt ? 'O que há de errado com o desenho?' : 'What is wrong with the drawing?',
     motivoEstilo: pt ? 'Estilo inconsistente' : 'Inconsistent style',
     motivoRecorte: pt ? 'Recorte com falhas' : 'Cutout has flaws',

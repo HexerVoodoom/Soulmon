@@ -1,5 +1,5 @@
 // "REVISAR MEU SOULMON" - rota do JOGADOR (Ajuda > Revisar meu Soulmon). Logica em `_spriteReview.js` (leia o cabecalho de la).
-// E O UNICO CAMINHO: nao ha rota de admin para consertar sprite nem upload de imagem; a fila do GM (`/gm/reviews`) so LE.
+// Hoje a avaliacao e MANUAL: o pedido entra na fila e o dono decide em `/gm/reviews` (`gm-reviews.js`). Sem upload de imagem.
 //
 //   POST { id, formId, spriteUrl, soulmonId?, stage?, element?, note?, prompt?, referenceUrl? }   -> cria o report na fila e dispara a avaliacao (waitUntil);
 //                                                                                    reenvio com o report parado/falho o reabre (mesmo gesto do jogador)
@@ -17,6 +17,7 @@ import { clientKey, takeToken, tooManyRequests } from './_rateLimit.js';
 import { flagOn } from './_killSwitch.js';
 import {
   sanitizeReportBody, createReport, notificarEquipe, takeDaily, evaluateReport, regenerateReport, advanceReport, ackReport, listByAccount, readReport, userView,
+  referenciaDoReport,
   REPORT_ID_RE, STATUS,
 } from './_spriteReview.js';
 
@@ -85,9 +86,10 @@ export async function onRequestPost({ request, env, waitUntil }) {
   const created = await createReport(env, clean);
   if (!created.ok) return json({ error: created.error }, created.status);
   const reportId = created.report.id;
-  if (created.created && created.equipe) {
-    // 2o/3o pedido do dia depois de um `sem-problema`: sem IA, vai por e-mail para a equipe (e fica guardado na KV).
-    await bg(notificarEquipe(env, created.report, created.equipe, { origin, takeDaily }).then(() => undefined));
+  if (created.created && created.report.status === STATUS.EQUIPE) {
+    // Fila do dono: sem IA, vai por e-mail para a equipe (e fica guardado na KV).
+    const referenceKey = await referenciaDoReport(env, created.report);
+    await bg(notificarEquipe(env, created.report, created.equipe || null, { origin, takeDaily, referenceKey }).then(() => undefined));
   } else if (created.created) {
     // Avalia e, se o veredito for regenerar, ja tenta regenerar no mesmo segundo plano (o Workers pode cortar o waitUntil ~30 s depois da
     // resposta; o que ficar pela metade o app retoma na proxima checagem, via `continue`).

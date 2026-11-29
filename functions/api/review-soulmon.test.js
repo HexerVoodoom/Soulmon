@@ -51,7 +51,7 @@ function mkEnv(extra = {}, seed = {}) {
     ...seed,
   });
   store.meta.set(SAVE, { t: 1, f: 5, r: 3 });
-  return { SOULMON_SAVES: store, ...extra };
+  return { SOULMON_SAVES: store, REVIEW_AUTO: '1' /* esta suite cobre a esteira automatica, desligada por padrao */, ...extra };
 }
 const corpo = (over = {}) => ({ id: SAVE, formId: FORM, spriteUrl: URL_ANTES, soulmonId: 'sabbat-1', stage: 'ultimate', element: 'sabbat', note: 'o recorte comeu o roxo', ...over });
 const post = (env, body, waitUntil) => onRequestPost({ request: new Request('https://x.test/api/review-soulmon', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }), env, waitUntil });
@@ -195,7 +195,7 @@ describe('POST /api/review-soulmon: grava na fila', () => {
 describe('autorizacao (modo estrito)', () => {
   beforeEach(() => installJwks());
   it('sem token / token de outra conta: nao escreve nada', async () => {
-    const env = envWith({ SOULMON_SAVES: mkEnv().SOULMON_SAVES });
+    const env = envWith({ SOULMON_SAVES: mkEnv().SOULMON_SAVES, REVIEW_AUTO: '1' });
     const antes = [...env.SOULMON_SAVES.store.keys()].length;
     const r1 = await onRequestPost({ request: reqWith('', 'https://x.test/api/review-soulmon', { method: 'POST', body: JSON.stringify(corpo()) }), env });
     expect([401, 403]).toContain(r1.status);
@@ -204,7 +204,7 @@ describe('autorizacao (modo estrito)', () => {
     expect([...env.SOULMON_SAVES.store.keys()].length).toBe(antes);
   });
   it('fila do GM: 403 para nao-GM; GM le com antes/depois e a pagina carrega com CSP', async () => {
-    const env = envWith({ SOULMON_SAVES: mkEnv().SOULMON_SAVES });
+    const env = envWith({ SOULMON_SAVES: mkEnv().SOULMON_SAVES, REVIEW_AUTO: '1' });
     const made = await createReport(env, sanitizeReportBody(corpo()));
     const naoGm = await gmGet({ request: reqWith(await token(OTHER), 'https://x.test/api/gm-reviews'), env });
     expect(naoGm.status).toBe(403);

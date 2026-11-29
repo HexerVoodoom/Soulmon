@@ -86,3 +86,9 @@ describe('motivo no pedido (aditivo)', () => {
     expect(corpos[1].motivo).toBe('recorte');
   });
 });
+
+describe('revisao manual no cliente', () => {
+  it('aguardando a equipe continua ativo depois de 24 h (o dono avalia sem prazo)', () => {
+    expect(isActive({ status: 'aguardando-equipe', createdAt: 0 }, 10 * 24 * 3600_000)).toBe(true);
+  });
+});

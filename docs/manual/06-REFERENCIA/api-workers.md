@@ -751,7 +751,7 @@ Lógica do "Pedir revisão do meu Soulmon" (descrita em `review-soulmon.js`, aci
 **Dono de:** a escalada do "Pedir revisão do meu Soulmon" para pessoas — `teamEmail` (texto puro: conta resumida, forma, estágio, elemento, URL do sprite, nota e resultado da IA do 1º pedido) e `notificarEquipe` (guarda em `review-team:<dia>:<id>` e envia por Resend; sem `RESEND_API_KEY` ou com falha fica só na KV). **Chamado por:** `review-soulmon.js` (2º/3º pedido após `sem-problema`). **Régua:** `functions/api/review-soulmon.equipe.test.js`.
 
 ### `functions/api/gm-reviews.js`
-`GET /api/gm-reviews?cursor=` — fila de revisões de Soulmon para o GM, SOMENTE LEITURA (`ADMIN_EMAILS`, 403 idêntico para o resto); alimenta a página `/gm/reviews` com status, veredito e antes/depois.
+**Revisão manual desde 29/11/2026:** `POST /api/gm-reviews { reportId, action: 'regenerar' | 'sem-problema' }` (mesmo admin) decide o pedido; `REVIEW_AUTO=1` religa a esteira automática. `GET /api/gm-reviews?cursor=` — fila de revisões de Soulmon para o GM (`ADMIN_EMAILS`, 403 idêntico para o resto); alimenta a página `/gm/reviews` com status, veredito e antes/depois.
 
 ### `functions/api/gm-soulmons.js`
 `GET /api/gm-soulmons?cursor=` — lista de Soulmons gerados, só para o GM (M12). Exige Bearer ID token cujo e-mail verificado esteja em `ADMIN_EMAILS`; qualquer outro caso é 403 `forbidden` idêntico. Fonte: `sprite:img:<saveId>:<formId>`; nome do perfil público; paginação por cursor da KV, 24 por página.

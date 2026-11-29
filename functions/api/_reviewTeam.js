@@ -11,7 +11,7 @@ export const TEAM_TTL_SECONDS = 30 * 24 * 60 * 60;
 export const TEAM_MAX_EMAILS_PER_DAY = 40;
 
 /** Texto do e-mail (PURO, sem HTML). saveId resumido: nunca o e-mail do jogador. */
-export function teamEmail(report, primeiro, origin, receivedAt) {
+export function teamEmail(report, primeiro, origin, receivedAt, referenceKey = null) {
   const url = report.beforeKey ? `${origin}/api/sprite-image?k=${report.beforeKey}` : '(sem sprite)';
   const v = primeiro?.verdict;
   const ia = primeiro
@@ -24,13 +24,18 @@ export function teamEmail(report, primeiro, origin, receivedAt) {
     : 'Resultado da IA: (indisponivel)';
   const subject = `[Soulmon Revisao] ${report.formId} (${report.stage ?? '?'})`.replace(/[\r\n]+/g, ' ');
   const text = [
-    'Pedido de revisao de sprite enviado para a equipe (a IA ja tinha dito "sem problema" no 1o pedido do dia).',
+    primeiro
+      ? 'Pedido de revisao de sprite enviado para a equipe (a IA ja tinha dito "sem problema" no 1o pedido do dia).'
+      : 'Pedido de revisao de sprite aguardando a sua avaliacao.',
+    `Avaliar: ${origin}/gm/reviews`,
     '',
     `Conta: ${String(report.saveId).slice(0, 8)}...`,
     `Forma: ${report.formId}`,
     `Estagio: ${report.stage ?? '?'}`,
     `Elemento: ${report.element ?? '?'}`,
     `Sprite atual: ${url}`,
+    `Forma anterior: ${referenceKey ? `${origin}/api/sprite-image?k=${referenceKey}` : '(sem arte anterior)'}`,
+    `Motivo: ${report.motivo ?? '(nao informado)'}`,
     `Nota do jogador: ${report.note || '(sem nota)'}`,
     '',
     ia,
@@ -44,12 +49,12 @@ export function teamEmail(report, primeiro, origin, receivedAt) {
 /**
  * Guarda na KV e tenta o e-mail. Nunca lanca.
  * @param {any} env @param {any} report @param {any} primeiro
- * @param {{ origin?: string, fetchImpl?: typeof fetch, now?: number, takeDaily?: ((env: any, scope: string, id: string, limit: number, now?: number) => Promise<boolean>) | null }} [opts]
+ * @param {{ referenceKey?: string|null, origin?: string, fetchImpl?: typeof fetch, now?: number, takeDaily?: ((env: any, scope: string, id: string, limit: number, now?: number) => Promise<boolean>) | null }} [opts]
  * @returns {Promise<'email'|'stored'|'failed'>}
  */
-export async function notificarEquipe(env, report, primeiro, { origin = 'https://soulmon.invalid', fetchImpl = fetch, now = Date.now(), takeDaily = null } = {}) {
+export async function notificarEquipe(env, report, primeiro, { origin = 'https://soulmon.invalid', fetchImpl = fetch, now = Date.now(), takeDaily = null, referenceKey = null } = {}) {
   const receivedAt = new Date(now).toISOString();
-  const { subject, text } = teamEmail(report, primeiro, origin, receivedAt);
+  const { subject, text } = teamEmail(report, primeiro, origin, receivedAt, referenceKey);
   try {
     if (!kv(env)) return 'failed';
     await kvOrThrow(env).put(`${TEAM_PREFIX}${receivedAt.slice(0, 10)}:${report.id}`, JSON.stringify({ subject, text, at: receivedAt, reportId: report.id, formId: report.formId }), { expirationTtl: TEAM_TTL_SECONDS });
