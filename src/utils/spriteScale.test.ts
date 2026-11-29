@@ -55,9 +55,9 @@ describe('variação por criatura', () => {
 
   it('enorme é raro, minúsculo existe, e cada um multiplica todos os estágios', () => {
     const taxa = (p: string) => seeds.filter((s) => sizeProfileFor(s) === p).length / seeds.length;
-    expect(taxa('huge')).toBeGreaterThan(0);
-    expect(taxa('huge')).toBeLessThan(HUGE_RATE + 0.01);
-    expect(taxa('tiny')).toBeCloseTo(TINY_RATE, 1);
+    expect([HUGE_RATE, TINY_RATE]).toEqual([0.05, 0.05]); // dono, 29/11/2026
+    expect(Math.abs(taxa('huge') - 0.05)).toBeLessThan(0.01);
+    expect(Math.abs(taxa('tiny') - 0.05)).toBeLessThan(0.01);
     for (const s of SCALE_STAGES) {
       expect(targetFor(s, 'huge')).toBeGreaterThan(targetFor(s));
       expect(targetFor(s, 'tiny')).toBeLessThan(targetFor(s));
