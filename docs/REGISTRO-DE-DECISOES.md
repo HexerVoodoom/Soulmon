@@ -6954,3 +6954,9 @@ Estado da `origin/main` ao reconciliar: o último § é o **§511** (Cristal Fun
 - Reverte o desligamento de 17/11/2026 (a intro por lote não abria sozinha). Alternativa que perdeu: somar a intro por área às atuais.
 - Falsifica: relato de que a intro interrompe quem já joga (aí passaria a semear o visto para saves antigos).
 
+## §P3-PORTAL (provisório, a renumerar pela dona dos docs) — o portal do Rift é uma etapa sem combate (29/11/2026, dono)
+
+- Decisão: camada 50k = portal, sem luta, entre os andares (99 combate, 100 portal, 101 combate). Numeração, recorde e ranking preservados; sem migração de save.
+- Escolhas da P3 onde o dono não falou: o portal não gasta energia nem paga Bits/Vínculo/sorteio de marco; conta como camada do dia (o servidor limita o ranking pela contagem); marcos de profundidade e faixas do mês seguem pagos.
+- Alternativa que perdeu: renumerar os andares (mexeria em recorde e ranking).
+- Falsifica: reclamação de recompensa perdida nas camadas 50k, ou ranking recusando recorde legítimo.

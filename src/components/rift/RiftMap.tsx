@@ -7,7 +7,7 @@ import { RankingModal } from '../RankingModal';
 import { RIFT_GAME_ID } from '../../utils/endlessRift';
 import { ElementIcon, elName } from '../ElementBaseSlots';
 import {
-  RIFT_MAP_HEIGHT, RIFT_MAP_TILE_RATIO, riftCurrentLayer, riftPortalHere, riftPortalIsUnlocked, riftPortalLayer, riftPortalNodeIndex, riftPortalOfNode, riftTeleportRefusal, riftMapNode, riftNodeState, riftRewindRefusal, riftScrollTopFor, riftSegmentPath,
+  RIFT_MAP_HEIGHT, RIFT_MAP_TILE_RATIO, riftCurrentLayer, riftPortalHere, riftPortalIsUnlocked, riftPortalLayer, riftPortalNodeIndex, riftPortalY, riftSegmentBezier, RIFT_PORTAL_COUNT, riftTeleportRefusal, riftMapNode, riftNodeState, riftRewindRefusal, riftScrollTopFor, riftSegmentPath,
   riftSegmentReached, riftVisibleRange, type RiftMapNode, type RiftMapSave,
 } from '../../utils/riftMap';
 import { RIFT_SET_COUNT, riftFloorName, riftSetName, riftSetOfLayer } from '../../utils/riftSets';
@@ -57,9 +57,8 @@ export function RiftMap({ language, save, sprite, saveId, onRewind, onTeleport, 
   const [ask, setAsk] = useState<number | null>(null);
   const [sure, setSure] = useState<number | null>(null);
   const [rankOpen, setRankOpen] = useState(false);
-  // PORTAIS (REGISTRO §471): em que portal o jogador está (se está num nó de portal) e o nó logo abaixo dele ("Descer" sem usar o portal)
+  // PORTAIS (REGISTRO §471): em que portal o jogador está
   const portalHere = riftPortalHere(save);
-  const belowPortalIdx = portalHere === undefined ? undefined : riftPortalNodeIndex(portalHere) + 1;
   const curLayer = riftCurrentLayer(save);
 
   const measure = useCallback(() => {
@@ -108,18 +107,22 @@ export function RiftMap({ language, save, sprite, saveId, onRewind, onTeleport, 
 
   const tap = (n: RiftMapNode) => {
     if (n.state === 'locked') { setNote(t.lockedNote); return; }
-    const po = riftPortalOfNode(n.index);
-    if (po !== undefined && portalHere !== undefined && n.state !== 'current') {
-      // no nó de um portal, tocar em outro portal LIBERADO teletransporta (só portal → portal)
-      if (!riftPortalIsUnlocked(save, po)) { setNote(t.portalLockedNote); return; }
-      const why = riftTeleportRefusal(save, po);
-      if (why === 'busy') { setNote(t.busyNote); return; }
-      if (!why && onTeleport) { onTeleport(po); setNote(t.teleportNote(n.floors[0])); return; }
-    }
     if (n.state === 'current') { setNote(t.hereNote); return; }
     if (riftRewindRefusal(save, n.index) === 'busy') { setNote(t.busyNote); return; }
     setAsk(n.index);
   };
+  /** Tocar num PORTAL (etapa própria): de um portal, outro LIBERADO teletransporta (só portal → portal). */
+  const tapPortal = (po: number) => {
+    if (!riftPortalIsUnlocked(save, po)) { setNote(t.portalLockedNote); return; }
+    const why = riftTeleportRefusal(save, po);
+    if (why === 'busy') { setNote(t.busyNote); return; }
+    if (why === 'same') { setNote(t.hereNote); return; }
+    if (why || !onTeleport) { setNote(t.portalFromNote); return; }
+    onTeleport(po);
+    setNote(t.teleportNote(riftPortalLayer(po) + 1));
+  };
+  // os portais dentro da janela visível (o de ordem k fica entre o nó `riftPortalNodeIndex(k)` e o seguinte)
+  const portals = Array.from({ length: RIFT_PORTAL_COUNT }, (_, i) => i + 1).filter(k => { const i = riftPortalNodeIndex(k); return i + 1 >= from && i <= to; });
   const askNode = ask === null ? null : riftMapNode(ask, save);
   const sureNode = sure === null ? null : riftMapNode(sure, save);
   const tileH = view.w * RIFT_MAP_TILE_RATIO;
@@ -130,7 +133,7 @@ export function RiftMap({ language, save, sprite, saveId, onRewind, onTeleport, 
         <BackCircleButton data-rift-map-close onClick={onClose} label={t.back} />
         <h2 style={{ margin: 0, fontSize: 'var(--sm2-text-lg, 18px)', fontWeight: 700 }}>{t.title}</h2>
       </header>
-      <style>{`[data-rift-node] button:focus-visible{outline:3px solid #fff;outline-offset:4px}@keyframes rift-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}@keyframes rift-glow{0%,100%{opacity:.75}50%{opacity:1}}@media (prefers-reduced-motion:no-preference){[data-rift-node][data-state="current"] button{animation:rift-pulse 2.4s ease-in-out infinite}[data-rift-portal-glow]{animation:rift-glow 1.8s ease-in-out infinite}}`}</style>
+      <style>{`[data-rift-node] button:focus-visible,button[data-rift-portal]:focus-visible{outline:3px solid #fff;outline-offset:4px}@keyframes rift-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}@keyframes rift-glow{0%,100%{opacity:.75}50%{opacity:1}}@media (prefers-reduced-motion:no-preference){[data-rift-node][data-state="current"] button{animation:rift-pulse 2.4s ease-in-out infinite}[data-rift-portal-glow]{animation:rift-glow 1.8s ease-in-out infinite}}`}</style>
       <div ref={scroller} data-rift-map-scroll style={{ position: 'relative', flex: 1, overflowY: 'auto', overflowX: 'hidden', overscrollBehavior: 'contain' }}>
         <div data-rift-map-canvas style={{
           position: 'relative', height: RIFT_MAP_HEIGHT, width: '100%',
@@ -153,20 +156,9 @@ export function RiftMap({ language, save, sprite, saveId, onRewind, onTeleport, 
             const setName = riftSetName(el, isPt);
             const locked = n.state === 'locked';
             const current = n.state === 'current';
-            const portalOrd = riftPortalOfNode(n.index);
-            const portalLayer = portalOrd === undefined ? 0 : riftPortalLayer(portalOrd);
-            const portalState: 'locked' | 'unlocked' | 'here' = portalOrd === undefined ? 'locked' : current && portalHere === portalOrd ? 'here' : riftPortalIsUnlocked(save, portalOrd) ? 'unlocked' : 'locked';
-            const glow = portalOrd !== undefined && portalHere !== undefined && portalState !== 'locked'; // todos os liberados brilham enquanto o jogador está num nó de portal
             return (
               <div key={n.index} data-rift-node={n.index} data-state={n.state} style={{ position: 'absolute', left: n.x * view.w - NODE / 2, top: n.y - NODE / 2, width: NODE, height: NODE }}>
-                {/* A arte do portal (29/11/2026) emoldura o nó, atrás do botão; trancado = em cinza. */}
-                {portalOrd !== undefined && (
-                  <img data-rift-portal-art src={riftPortalArt} alt="" aria-hidden="true" draggable={false} style={{
-                    position: 'absolute', left: '50%', bottom: -12, width: NODE * 1.9, height: 'auto', maxWidth: 'none', transform: 'translateX(-50%)', pointerEvents: 'none',
-                    filter: portalState === 'locked' ? 'grayscale(1) brightness(.55)' : 'drop-shadow(0 0 6px rgba(6,14,16,.9))',
-                  }} />
-                )}
-                <button type="button" aria-current={current ? 'step' : undefined} onClick={() => tap(n)} aria-label={portalOrd !== undefined ? `${t.nodeAria(n.label, setName, n.state)}. ${t.portalAria(portalLayer, portalState)}` : t.nodeAria(n.label, setName, n.state)} style={{
+                <button type="button" aria-current={current ? 'step' : undefined} onClick={() => tap(n)} aria-label={t.nodeAria(n.label, setName, n.state)} style={{
                   position: 'relative', width: NODE, height: NODE, borderRadius: '50%', padding: 0, cursor: 'pointer', display: 'grid', placeItems: 'center',
                   background: locked ? '#050607' : 'radial-gradient(circle at 35% 30%, #1d5a5c, #0b2a2d)',
                   border: `3px solid ${locked ? '#7a828b' : current ? '#ffd27a' : '#4fd8c8'}`,
@@ -179,22 +171,9 @@ export function RiftMap({ language, save, sprite, saveId, onRewind, onTeleport, 
                   position: 'absolute', top: '50%', transform: 'translateY(-50%)', [labelLeft ? 'right' : 'left']: NODE + 8, whiteSpace: 'nowrap',
                   fontSize: 'var(--sm2-text-sm, 14px)', fontWeight: 400, color: locked ? '#d5dade' : '#e6f4f1', textShadow: '0 1px 3px rgba(0,0,0,.9)', cursor: 'pointer', padding: '1px 7px', borderRadius: 999, background: 'rgba(6,14,16,.55)',
                 }}><strong style={{ fontWeight: 700 }}>{nodeLabel(n.label, el, isPt).floors}</strong> {el}</span>
-                {portalOrd !== undefined && (
-                  <>
-                    <span aria-hidden="true" data-rift-portal={portalOrd} data-portal-state={portalState} {...(glow ? { 'data-rift-portal-glow': '' } : {})} style={{
-                      position: 'absolute', inset: -9, borderRadius: '50%', pointerEvents: 'none',
-                      border: `3px ${portalState === 'locked' ? 'dashed' : 'solid'} ${portalState === 'locked' ? '#7a828b' : '#9ff3ea'}`,
-                      boxShadow: glow ? '0 0 16px 6px rgba(159,243,234,.85), inset 0 0 12px 2px rgba(159,243,234,.6)' : portalState === 'unlocked' ? '0 0 6px 1px rgba(159,243,234,.45)' : 'none',
-                    }} />
-                    <span data-rift-portal-tag aria-hidden="true" style={{
-                      position: 'absolute', top: NODE + 12, left: '50%', transform: 'translateX(-50%)', whiteSpace: 'nowrap', fontSize: 'var(--sm2-text-xs, 12px)', fontWeight: 700,
-                      color: portalState === 'locked' ? '#c3c9ce' : '#9ff3ea', padding: '0 6px', borderRadius: 999, background: 'rgba(6,14,16,.7)',
-                    }}>{t.portalWord} {portalLayer}</span>
-                  </>
-                )}
                 {current && (
                   <span data-rift-here className="sm2-num" style={{
-                    position: 'absolute', top: NODE + (portalOrd !== undefined ? 34 : 12), left: '50%', transform: 'translateX(-50%)', whiteSpace: 'nowrap', fontSize: 'var(--sm2-text-sm, 14px)', fontWeight: 700,
+                    position: 'absolute', top: NODE + 12, left: '50%', transform: 'translateX(-50%)', whiteSpace: 'nowrap', fontSize: 'var(--sm2-text-sm, 14px)', fontWeight: 700,
                     color: '#ffe3a6', padding: '1px 8px', borderRadius: 999, background: 'rgba(6,14,16,.75)', border: '1px solid rgba(255,210,122,.45)',
                   }}>{t.hereLayer(curLayer, riftFloorName(el, riftSetOfLayer(curLayer).part))}</span>
                 )}
@@ -204,6 +183,31 @@ export function RiftMap({ language, save, sprite, saveId, onRewind, onTeleport, 
                   }} />
                 )}
               </div>
+            );
+          })}
+          {portals.map(k => {
+            const idx = riftPortalNodeIndex(k);
+            const seg = riftSegmentBezier(idx, view.w);
+            // x no meio da curva (t = 0,5), para o caminho passar pelo portal
+            const x = seg ? (seg.p0.x + 3 * seg.c1.x + 3 * seg.c2.x + seg.p1.x) / 8 : view.w / 2;
+            const y = riftPortalY(k);
+            const layer = riftPortalLayer(k);
+            const state: 'locked' | 'unlocked' | 'here' = portalHere === k ? 'here' : riftPortalIsUnlocked(save, k) ? 'unlocked' : 'locked';
+            const glow = portalHere !== undefined && state !== 'locked'; // todos os liberados brilham enquanto o jogador está num portal
+            return (
+              <button key={`p${k}`} type="button" data-rift-portal={k} data-portal-state={state} {...(glow ? { 'data-rift-portal-glow': '' } : {})} aria-label={t.portalAria(layer, state)} onClick={() => tapPortal(k)} style={{
+                position: 'absolute', left: x - NODE * 0.9, top: y - NODE * 0.95, width: NODE * 1.8, padding: 0, margin: 0, background: 'none', border: 'none', cursor: 'pointer',
+                display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2,
+              }}>
+                <img data-rift-portal-art src={riftPortalArt} alt="" aria-hidden="true" draggable={false} style={{
+                  height: NODE * 1.7, width: 'auto', maxWidth: 'none',
+                  filter: state === 'locked' ? 'grayscale(1) brightness(.55)' : glow ? 'drop-shadow(0 0 12px rgba(159,243,234,.9))' : 'drop-shadow(0 0 6px rgba(6,14,16,.9))',
+                }} />
+                <span data-rift-portal-tag style={{
+                  whiteSpace: 'nowrap', fontSize: 'var(--sm2-text-xs, 12px)', fontWeight: 700,
+                  color: state === 'locked' ? '#c3c9ce' : '#9ff3ea', padding: '0 6px', borderRadius: 999, background: 'rgba(6,14,16,.7)',
+                }}>{t.portalWord} {layer}</span>
+              </button>
             );
           })}
         </div>
@@ -220,14 +224,13 @@ export function RiftMap({ language, save, sprite, saveId, onRewind, onTeleport, 
         </footer>
       )}
       {note && <p role="status" data-rift-map-note style={{ ...sm2Text, position: 'absolute', left: 16, right: 16, bottom: saveId ? 96 : 16, margin: 0, padding: '10px 14px', borderRadius: 12, background: 'rgba(8,18,20,.95)', border: '1px solid rgba(80,200,190,.35)', color: '#e6f4f1', textAlign: 'center' }}>{note}</p>}
-      <ModalSheet open={askNode !== null} onClose={() => setAsk(null)} language={language} title={askNode && askNode.index === belowPortalIdx ? t.downTitle : t.askTitle} maxWidth={380} placement="center" titulo="inline"
+      <ModalSheet open={askNode !== null} onClose={() => setAsk(null)} language={language} title={t.askTitle} maxWidth={380} placement="center" titulo="inline"
         footer={askNode && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: '100%' }}>
             <button type="button" data-rift-ask-yes onClick={() => {
               // o nó logo abaixo do portal: "Descer" é seguir adiante, sem o "Sem volta" (que é de quem recua)
-              if (askNode.index === belowPortalIdx) { onRewind(askNode.index); setAsk(null); setNote(t.doneNote(askNode.floors[0])); return; }
               setSure(askNode.index); setAsk(null);
-            }} style={{ ...sm2Button('primary'), width: '100%' }}>{askNode.index === belowPortalIdx ? t.downYes : t.askYes}</button>
+            }} style={{ ...sm2Button('primary'), width: '100%' }}>{t.askYes}</button>
             <button type="button" data-rift-ask-no onClick={() => setAsk(null)} style={{ ...sm2Button('outline'), width: '100%' }}>{t.askNo}</button>
           </div>
         )}>

@@ -4996,6 +4996,7 @@ Dono da regra "OU ampulheta OU relógio" das criaturas de tempo (§324): `umMoti
 **Dono de:** o catálogo dos pratos do Restaurante (16/11/2026; folha-raiz sem import de runtime): tipos `ChefId`, `DishEffect`, `DishExtra`, `Dish`, `DISHES`, `dishById`, `isCombatEffect`, `ENERGY_DISH_PRICE_MULT`. Saiu de `restaurant.ts` (que reexporta tudo) para `dishItems.ts`/`shop.ts` não puxarem a cadeia dele.
 
 ### `src/utils/riftMap.ts`
+**29/11/2026:** portal é etapa sem combate (`isRiftPortalLayer`, `riftCombatLayer`, `riftPortalY`, `RIFT_PORTAL_GAP`); quem atravessa é `passRiftPortal` (`dungeonAway.ts`) e a tela da masmorra, com `passPortalLayer` (`dungeonIdle.ts`).
 **Dono de:** o plano do mapa de andares do Rift infinito (16/11/2026, REGISTRO §462): um nó por conjunto (`riftSets.ts`), o estado de cada nó (`riftNodeState`: visitado/atual/bloqueado), o caminho sinuoso determinístico (`riftSegmentBezier`, `riftSegmentPath`, `riftSegmentReached`), a janela visível (`riftMapWindow`, `riftVisibleRange`, `riftScrollTopFor`) e a regra de voltar ao nó (`riftRewindRefusal`, `rewindToSet`, `consumeResume`; `sanitizeResumeLayer`, `riftStartLayer`, `riftCurrentLayer`, `firstFloorOfSet`). Sem arte, relógio nem `Math.random`: a tela e os testes leem o mesmo plano.
 
 ### `src/utils/riftMapCopy.ts`
