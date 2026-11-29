@@ -6954,6 +6954,12 @@ Estado da `origin/main` ao reconciliar: o último § é o **§511** (Cristal Fun
 - Reverte o desligamento de 17/11/2026 (a intro por lote não abria sozinha). Alternativa que perdeu: somar a intro por área às atuais.
 - Falsifica: relato de que a intro interrompe quem já joga (aí passaria a semear o visto para saves antigos).
 
+## §P5-RECIBOS (provisório, a numerar pela dona dos docs) — Achados do foco: um recibo soma uma vez (29/11/2026, spec 15.4)
+
+- **Defeitos:** reabrir o quadro somava de novo todos os recibos do dia nos achados da sessão; o recibo pago no razão de ontem não voltava no GET (a consulta usava só o dia de hoje).
+- **Decisão:** a sessão guarda as jornadas e os recibos já somados; o GET devolve também `previous` (dia anterior); `journeyCredited` guarda o dia novo e o anterior (`older`).
+- **Limite:** save no formato antigo cujo dia mais novo já é hoje não credita ontem (não dá para saber se foi pago; creditar de novo duplicaria).
+
 ## §P3-PORTAL (provisório, a renumerar pela dona dos docs) — o portal do Rift é uma etapa sem combate (29/11/2026, dono)
 
 - Decisão: camada 50k = portal, sem luta, entre os andares (99 combate, 100 portal, 101 combate). Numeração, recorde e ranking preservados; sem migração de save.

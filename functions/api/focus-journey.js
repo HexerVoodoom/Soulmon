@@ -1,6 +1,6 @@
 // A JORNADA DO FOCO (§247): o servidor é o relógio e o caixa.
 //
-//   GET  /api/focus-journey?id=               → { active, ledger, grants, now }
+//   GET  /api/focus-journey?id=&day=          → { active, ledger, grants, previous?, now }
 //   POST /api/focus-journey?id= { action, … }  → start {mode, env, keys, day} | pause | resume | claim | end
 //
 // Dono autenticado (`authorizeSaveAccess`). Registro ativo em `fj:<id>`; razão do dia em `fjd:<id>:<dia>` com o que foi pago por
@@ -82,8 +82,12 @@ export async function onRequest({ request, env }) {
 
   if (request.method === 'GET') {
     const day = url.searchParams.get('day');
-    const razao = await lerRazao(store, id, diaValido(day, now) ? day : (fj?.day ?? new Date(now).toISOString().slice(0, 10)));
-    return json({ active: fj, ...publico(razao), now });
+    const pedido = diaValido(day, now) ? day : (fj?.day ?? new Date(now).toISOString().slice(0, 10));
+    const razao = await lerRazao(store, id, pedido);
+    // O dia anterior vai junto: uma jornada que começou ontem paga no razão de ontem, e a resposta do `claim` pode ter se perdido.
+    const ontem = await lerRazao(store, id, new Date(Date.parse(`${pedido}T12:00:00Z`) - 86_400_000).toISOString().slice(0, 10));
+    const previous = Object.keys(ontem.grants).length ? { previous: { day: ontem.day, grants: ontem.grants } } : {};
+    return json({ active: fj, ...publico(razao), ...previous, now });
   }
   if (request.method !== 'POST') return json({ error: 'method' }, 405);
   let body = null;
