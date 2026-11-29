@@ -223,7 +223,7 @@ export const PRODUCAO = {
       'Quando vou ter acesso?': ['Quando vou ter acesso?', 'Agora: é só instalar pela Play Store.'],
       'Posso sair quando eu quiser?': ['Posso sair quando eu quiser?', 'Pode. A exclusão da conta fica em Configurações, Seus dados.'],
       'Tem compras dentro do app?': ['Tem compras dentro do app?', 'Sim, o jogo tem loja.'],
-      'O que acontece depois do beta?': ['O que vem depois do acesso antecipado?', 'O lançamento oficial. Avisamos quem participa.'],
+      'O que acontece depois do acesso antecipado?': ['O que vem depois do acesso antecipado?', 'O lançamento oficial. Avisamos quem participa.'],
     } as Record<string, [string, string]>,
   },
   en: {
@@ -235,7 +235,7 @@ export const PRODUCAO = {
       'When will I get access?': ['When will I get access?', 'Now: just install it from the Play Store.'],
       'Can I leave whenever I want?': ['Can I leave whenever I want?', 'Yes. Account deletion is under Settings, Your data.'],
       'Are there in-app purchases?': ['Are there in-app purchases?', 'Yes, the game has a shop.'],
-      'What happens after the beta?': ['What comes after early access?', 'The official launch. We will let participants know.'],
+      'What happens after early access?': ['What comes after early access?', 'The official launch. We will let participants know.'],
     } as Record<string, [string, string]>,
   },
 };
