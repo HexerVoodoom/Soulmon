@@ -6319,6 +6319,30 @@ function tooManyRequests(retryAfter, cors = {}) {
 }
 __name(tooManyRequests, "tooManyRequests");
 
+// api/_pushArt.js
+var PUSH_ART_PREFIXES = [
+  ["poop-", "banho"],
+  ["pet-pantry", "comida"],
+  ["meal-", "comida"],
+  ["pet-energy-full", "energia"],
+  ["pet-progress", "progresso"],
+  ["pet-sleep-reminder", "sono"],
+  ["pet-goodnight", "sono"],
+  ["foco-", "foco"],
+  ["task-", "lembrete"],
+  ["activity-", "lembrete"],
+  ["feira-", "feira"]
+];
+function pushArtKind(tag) {
+  if (typeof tag !== "string") return null;
+  return PUSH_ART_PREFIXES.find(([p]) => tag.startsWith(p))?.[1] ?? null;
+}
+__name(pushArtKind, "pushArtKind");
+function pushWideImage(tag) {
+  return `/push/${pushArtKind(tag) ?? "chama"}-wide.png`;
+}
+__name(pushWideImage, "pushWideImage");
+
 // ../workers/fcm.js
 var enc2 = new TextEncoder();
 function b64url2(buf) {
@@ -6389,7 +6413,7 @@ async function trocarToken(serviceAccount, now) {
   return cachedToken2;
 }
 __name(trocarToken, "trocarToken");
-async function sendFcmPush(token, notif, projectId, accessToken) {
+async function sendFcmPush(token, notif, projectId, accessToken, appUrl) {
   const res = await fetch(
     `https://fcm.googleapis.com/v1/projects/${projectId}/messages:send`,
     {
@@ -6409,13 +6433,14 @@ async function sendFcmPush(token, notif, projectId, accessToken) {
               tag: notif.tag,
               // O ícone mono é a CHAMA (`ic_notification.xml`, silhueta que o
               // Android pinta no acento) e o acento é `#0B6F68` (`primary-ink`
-              // claro: 6,02:1 sobre a bandeja clara; o ciano escuro daria
-              // 1,37 — canvas Fora do app, D-F14/D-F15). Sem `image`: no FCM
-              // v1 não existe `largeIcon` — `image` vira BigPictureStyle
-              // (expande a foto), e um mini-visor de 192 esticado não é o
-              // desenho; o largeIcon redondo fica só no Web Push (`sw.js`).
+              // claro: 6,02:1 sobre a bandeja clara — canvas Fora do app,
+              // D-F14/D-F15). `image` = a faixa 2:1 do tipo (dono, 29/11/2026):
+              // o FCM v1 não tem `largeIcon`; fechada, o Android mostra o
+              // centro da faixa como miniatura. O TOQUE fica no padrão (abre o
+              // launcher), por isso não há `click_action`.
               icon: "ic_notification",
-              color: "#0B6F68"
+              color: "#0B6F68",
+              ...appUrl ? { image: `${appUrl}${pushWideImage(notif.tag)}` } : {}
             }
           }
         }
@@ -22790,7 +22815,7 @@ async function onRequest10({ request, env }) {
 }
 __name(onRequest10, "onRequest");
 
-// ../.wrangler/tmp/pages-FzP4RZ/functionsRoutes-0.24690575561442818.mjs
+// ../.wrangler/tmp/pages-CcPLrA/functionsRoutes-0.2993825216992261.mjs
 var routes = [
   {
     routePath: "/api/account",
