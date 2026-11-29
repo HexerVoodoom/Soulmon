@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import * as C from './focusJourney';
 import { FOCUS_ENVIRONMENTS } from './focusExpedition';
+import { essenceComposition } from './elementDex';
 // @ts-expect-error módulo JS do servidor, sem tipos
 import * as S from '../../functions/api/_focusJourney.js';
 
@@ -41,9 +42,10 @@ describe('jornada: cliente e servidor pagam igual (§247)', () => {
       const l = C.chestLoot(s, { k: 0, at: 0.5, type: 'brejo' }, ['brejo'], e.id);
       expect(l).toEqual(C.chestLoot(s, { k: 0, at: 0.5, type: 'brejo' }, ['brejo'], e.id));
       expect(l[0].kind).toBe('essence');
-      expect(C.ENV_ELEMENTS[e.id]).toContain(l[0].id);
+      const base = essenceComposition(l[0].id)!.filter(x => C.ENV_ELEMENTS[e.id].includes(x));
+      expect(base.length).toBeGreaterThan(0);
       expect(l[0].qty).toBe(2);
-      seen.add(l[0].id);
+      if (essenceComposition(l[0].id)!.length === 1) seen.add(l[0].id);
     }
     expect(seen.size).toBe(20);
   });

@@ -6991,3 +6991,8 @@ Estado da `origin/main` ao reconciliar: o último § é o **§511** (Cristal Fun
 - **Decisão:** a regra de que o inicial não evolui continua; a conta paga com inicial vê Evoluir na Home (barra cheia, sem cadeado) e o toque abre o ritual de revelação.
 - **Alternativa que perdeu:** inicial de conta paga evoluir.
 - **Não confirmado:** que esta seja a causa do caso relatado (conta da Maslin); o save não foi visto.
+## §P5-ESSENCIA (provisório, a numerar pela dona dos docs) — Essência do Foco com 1 a 4 elementos (29/11/2026, dono)
+
+- Chances por tamanho: 60/25/10/5% (dono). Todo drop contém um elemento do cenário (sorteado entre os dele); sem combinação do tamanho, desce um. Quantidades e tetos diários iguais.
+- "Elemento principal com mais chance" foi lido como: o do cenário está sempre na essência. Peso diferente entre os elementos do mesmo cenário não foi criado.
+- `ESSENCE_MAX_KEYS` 271 → 290: com o catálogo inteiro alcançável o teto antigo cortaria essências do save.
