@@ -2343,12 +2343,16 @@ export const PUSH_HOURS_UTC = PUSH_HOURS_BRT.map(h => (h + 3) % 24).sort((a, b) 
   A última é a **precedência do lembrete de deitar**: com a janela padrão
   (23:00) a noite mandava três pushes em 2h30, e o das 20h é o único dos três
   que pede EXECUÇÃO — então é ele que cede.
-- **Ícones** (`3e758a81`, canvas Fora do app D-F14/D-F15): Web Push e
-  `AlarmReceiver.kt` levam `push-large-192.png` (mini-visor redondo com a chama)
-  como `largeIcon`/`setLargeIcon` e `badge-96.png` alfa-only; o FCM v1 **não tem
-  `largeIcon`** (e `image` viraria BigPicture), então `workers/fcm.js` manda só
-  `android.notification.icon = ic_notification` + `color`. A copy de
-  `_pushCopy.js` e os horários **não mudaram**.
+- **Toque** (29/11/2026): a notificação local do APK leva `setContentIntent`
+  (`PendingIntent.getActivity` para a `MainActivity`); o FCM usa o padrão do
+  Android (abre o launcher); o `sw.js` foca a janela do app ou abre `/?src=push`.
+  Nenhum leva a uma tela específica (não há rota por URL).
+- **Imagens** (29/11/2026; canvas Fora do app D-F14/D-F15 revisto): o tipo sai da
+  tag (`functions/api/_pushArt.js`, com cópias travadas em `public/sw.js` e
+  `PushArt.kt`). Web Push e `AlarmReceiver.kt` usam o redondo do tipo como ícone
+  grande; `workers/fcm.js` manda a faixa 2:1 em `android.notification.image`,
+  além de `icon = ic_notification` e `color`. Sem tipo, a chama
+  (`push-large-192.png`). Badge: `badge-96.png`. PNGs: `scripts/gen-push-art.mjs`.
 - **Dedupe entre os dois canais**: a **tag da copy** é o que impede a duplicata;
   o `AlarmReceiver.kt` usa `notify(tag, 0, …)` casando com o
   `android.notification.tag` do `workers/fcm.js`.
@@ -2456,7 +2460,7 @@ Cobertura só no nível de existência de superfície e de ponto de entrada (reg
 - **Soulsmith e Vitra** — (23/11/2026: a folha intermediária `SoulsmithSheet` foi removida; o lote `ferreiro` abre direto) o lote `ferreiro` abre a `AreaSheet` com a Vitra e monta o mapa de chakras INLINE no corpo, sem tela cheia (`ForgeCard view="map" inline` + `forge/VitraMap`, chakras com balão de duas opções de aprimoramento; cada peça mostra o bônus que dá agora).
 - **Árvore de evolução (§256)** — a página Evolução (§4.10) deixou as abas por galho: os três caminhos aparecem lado a lado, saindo do rookie e voltando ao ultra, com o ícone de estágio (`EstagioIcone`, `assets/soulmon/icones-ui/estagio*.png`) ao lado do nome. **Tocar numa forma liberada abre um modal** (`FormasAlternativasSheet`): nível abaixo = "Degenerar para…" (até o rookie), mesmo nível = equipar/trocar de forma (grátis, sem queda; equipar a forma atual aplica elemento, ataque e especial dela, `formaSnapshot`), nível acima = só ver; forma trancada ("?") não abre nada. Depois da cerimônia, `EvolutionStatsModal` (fila `evoStats`) mostra Vida/Ataque/Defesa/Velocidade "antes → depois (+N)" com os ícones `hp`, `stat-ataque`, `stat-defesa`, `stat-velocidade`; os atributos aparecem ×10 na tela (`statExibido`) e o duelo mostra o HP base da Arena (`hpExibidoPvp`) — só exibição.
 - **Faixa de evoluções** — `EvoBanner` (lazy no `App`): uma tira logo abaixo da linha do voltar que rola "<jogador> evoluiu <criatura> …" (feed global + aviso local, fila de um por vez, sem capturar toque; movimento reduzido fica parado).
-- **Caixa de cartas do Papus (§246)** — ícone de carta na Home (`nav/MailLink`, linha 1 da pilha do canto direito; só existe com carta na caixa, fora do demo — `mostraCarta` no `App`): abre `MailboxSheet` (accordion de uma carta aberta por vez, Resgatar/Deletar, "Excluir todas lidas", "Resgatar tudo"). Sem carta, o "!/?" das Missões (`MissionsLink row`) SOBE para o lugar do envelope (linha 1). O aviso "chegou carta" é `MessengerSequence` (NPC Papus no modal padrão, item `messenger` da fila de apresentação; desde §390 só na 1ª carta da vida da conta, depois só a bolinha vermelha do ícone; fechar não credita).
+- **Caixa de cartas do Papus (§246)** — ícone de carta na Home (`nav/MailLink`, linha 1 da pilha do canto direito; só existe com carta na caixa, fora do demo — `mostraCarta` no `App`): abre `MailboxSheet` (lista; tocar numa carta abre o `LetterModal`, modal de NPC com cara de papel, onde ficam Resgatar/Deletar/convites; na lista, "Excluir todas lidas" e "Resgatar tudo"). Sem carta, o "!/?" das Missões (`MissionsLink row`) SOBE para o lugar do envelope (linha 1). O aviso "chegou carta" é `MessengerSequence` (NPC Papus no modal padrão, item `messenger` da fila de apresentação; desde §390 só na 1ª carta da vida da conta, depois só a bolinha vermelha do ícone; fechar não credita).
 - **Home — botões novos** — `HomeFeedbackButton` (só ícone `bug_report`, abaixo do avatar) abre `FeedbackModal` (Feedback/Sugestão/Bug, envia a `/api/feedback`, rascunho nunca se perde em falha); o Mapa recebe o ícone das Missões no mesmo anel da casinha; marcas sobre os prédios: `LotIndicator` (disco "há o que gastar") e `LotCoin` (moeda de recurso a pegar).
 - **Editar Home e moldura do widget** — Configurações › Perfil ganhou "Editar Home" (`perfil/EditHomeScreen`, tela cheia em portal: cenário + ponto branco em cada espaço vazio + folha com as peças; rascunho até Salvar) e "Moldura do widget" (`WidgetFramePicker`, compra pela Play).
 - **Amigos (§242/§243)** — na Biblioteca (aba Amigos, até 20): convites recebidos, presentes, histórico, "Remover amigos" (duas confirmações) e o ícone de combate abre `FriendTraining` (luta de treino local, sem prêmio, na `DuelScreen`). A aba **Selvagens** virou uma lista só rookie → mega com subtítulo por estágio e desgarrado de jogador no fim, com filtro por elementos base (§254).

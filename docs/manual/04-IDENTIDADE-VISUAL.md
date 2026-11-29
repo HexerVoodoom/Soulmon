@@ -1626,7 +1626,8 @@ favicon em 20/09/2026 (canvas Fora do app, D-F14/D-F15): `public/push-large-192.
 `largeIcon` em círculo) e `public/badge-96.png` (alfa-only: a barra de status
 descarta a cor, e o favicon quadrado virava um bloco preto) — os dois
 derivados de `flame.ts`, referenciados em `public/sw.js` (`PUSH_ICON`,
-`PUSH_BADGE`).
+`PUSH_BADGE`). Desde 29/11/2026 cada TIPO de aviso tem o seu redondo e a sua
+faixa em `public/push/` (`functions/api/_pushArt.js`); a chama é o padrão.
 
 ### 10.2 O splash — o aparelho ligando
 
