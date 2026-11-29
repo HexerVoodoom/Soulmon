@@ -6966,3 +6966,11 @@ Estado da `origin/main` ao reconciliar: o último § é o **§511** (Cristal Fun
 - **Decisão:** no Pesadelo, todo ataque do companheiro invocado (pet `dot`, `direct` ou misto) vira UM golpe extra logo após o especial, com o mesmo total dos ticks que substitui. Buff e cura continuam; outros modos inalterados. Amplia o §495 (que cobria só o `dot`).
 - **Alternativa que perdeu:** ataque extra a cada ataque básico do jogador (aumentaria o dano total).
 - **Gatilho de revisão:** o Pesadelo ficar fácil ou difícil demais.
+
+## §542 — Torneio lento: causa e medição (29/11/2026; spec §11)
+
+- **Causa:** `action=opponents` lia até 300 perfis do KV em série (um round-trip por perfil) e `action=rank&id=` também lia em série. Corrigido em `145fe01d4` (22/11): leitura em lotes paralelos; resposta idêntica; `publicProfile` só para os 3 sorteados.
+- **Medição (29/11, KV falso, 3 ms por operação, mesmas condições, antes = `145fe01d4^`):** N=120: `opponents` 520→111 ms; `rank` frio 854→77, morno 382→33. N=300: `opponents` 1279→113 ms; `rank` frio 1505→120, morno 432→42.
+- **Falha de carregamento:** a tela mostra o estado de falha (`loadFailed`/`rankFailed`); nada é preenchido com dado falso.
+- **Não medido:** latência real em produção. `opponents` ainda faz cerca de 2 operações por perfil (612 com N=300).
+- **Gatilho de revisão:** lentidão relatada com a base acima de 300 perfis.
