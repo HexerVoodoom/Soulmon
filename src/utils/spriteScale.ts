@@ -24,32 +24,28 @@
 import { SPRITE_FEET_TABLE } from './spriteFeetTable';
 
 
-export type ScaleStage = 'rookie' | 'champion' | 'ultimate' | 'mega' | 'ultra';
+export type ScaleStage = 'bb' | 'rookie' | 'champion' | 'ultimate' | 'mega' | 'ultra';
 
 /** Estágios em ordem de evolução (a monotonia é medida nesta ordem). */
-export const SCALE_STAGES: readonly ScaleStage[] = ['rookie', 'champion', 'ultimate', 'mega', 'ultra'];
+export const SCALE_STAGES: readonly ScaleStage[] = ['bb', 'rookie', 'champion', 'ultimate', 'mega', 'ultra'];
+
+/** O quadrado marcado pelo dono (print 17 de 25/11): ~78 px numa caixa de render de ~192 px. Teto de TODO rookie. */
+export const ROOKIE_MAX_TARGET = 0.41;
 
 /**
- * Alvo POR ESTÁGIO de um bicho de porte padrão: fração da caixa de render que o
- * lado maior da caixa visível ocupa. Rookie ~54% (≈ 70 px de 128; ≈ 105 px na
- * Home com o zoom 1,5 — legível, nunca minúsculo) até ~96% no ultra.
+ * Alvo POR ESTÁGIO de um bicho de porte padrão: fração da caixa de render que o lado maior da caixa visível ocupa.
+ * Dono, 25/11/2026: bebê bem pequeno; rookie no máximo o quadrado do print 17 (o enorme inclusive); o tamanho que o
+ * rookie tinha na tela (sprite a 100%, ~0,9) é o de um ultimate/mega normal; os intermediários são proporcionais.
+ * É regra de RENDER, nunca de geração: a arte é gerada e guardada em tamanho cheio. Dono único — nenhuma tela
+ * multiplica por conta própria.
  */
-/**
- * A REGRA DO ROOKIE (dono, 28/10/2026, REGISTRO §181): o rookie é desenhado a 50% do tamanho de render que o
- * estágio "normal" teria (`ROOKIE_BASE_TARGET`). É regra de RENDER, nunca de geração: a arte (do Oráculo,
- * do acervo, dos jogadores reais no KV `sprite:blob`) é gerada e guardada em tamanho cheio e NÃO é reduzida no
- * pipeline/prompt/canvas. Dona única — nenhuma tela multiplica por 0,5 por conta própria.
- */
-export const ROOKIE_RENDER_RATIO = 0.5;
-/** O alvo que o rookie teria sem a regra (era 0,54 até a G1 de 25/10/2026). */
-export const ROOKIE_BASE_TARGET = 0.54;
-
 export const STAGE_TARGET: Readonly<Record<ScaleStage, number>> = {
-  rookie: ROOKIE_BASE_TARGET * ROOKIE_RENDER_RATIO, // 0,27
-  champion: 0.66,
-  ultimate: 0.78,
+  bb: 0.24,
+  rookie: 0.33,
+  champion: 0.62,
+  ultimate: 0.86,
   mega: 0.9,
-  ultra: 0.96,
+  ultra: 0.94,
 };
 
 /** Preenchimento assumido enquanto a caixa visível não foi medida (arte de linha típica). */
@@ -68,22 +64,19 @@ export const SCALE_MIN = 0.15;
 export const SCALE_MAX = 1.25;
 
 /* ── O PORTE DA CRIATURA ──────────────────────────────────────────────────
-   Quatro portes, sorteados UMA vez por hash da semente. `growth` é quanto do
-   caminho rookie→estágio o bicho percorre (1 = escada padrão; 0,3 = quase não
-   cresce: o "pequenininho até o mega"). `bigRookie` é a exceção rara: o rookie
-   nasce com o alvo `BIG_ROOKIE_TARGET` e os estágios seguintes nunca ficam
-   abaixo dele (monotonia preservada para TODO porte). */
-export type SizeProfile = 'standard' | 'small' | 'tiny' | 'bigRookie';
+   Quatro portes, sorteados UMA vez por hash da semente da criatura (por isso
+   atravessam as evoluções). É só um multiplicador de escala: não entra em
+   prompt de geração nem mexe na arte. `huge` e `tiny` são anunciados no
+   nascimento (`sizeNotice`). */
+export type SizeProfile = 'standard' | 'small' | 'tiny' | 'huge';
 
 /** Probabilidades declaradas (somam < 1; o resto é `standard`). */
-export const RARE_BIG_ROOKIE_RATE = 0.02;
+export const HUGE_RATE = 0.02;
 export const TINY_RATE = 0.1;
 export const SMALL_RATE = 0.2;
 
-/** Alvo do rookie grande: o tamanho de um champion/ultimate padrão. */
-export const BIG_ROOKIE_TARGET = 0.84;
-
-const GROWTH: Record<SizeProfile, number> = { standard: 1, small: 0.65, tiny: 0.3, bigRookie: 1 };
+/** Multiplicador por porte. `huge` não pode levar o rookie acima de `ROOKIE_MAX_TARGET`. */
+export const PROFILE_FACTOR: Readonly<Record<SizeProfile, number>> = { standard: 1, small: 0.88, tiny: 0.7, huge: 1.22 };
 
 /** FNV-1a 32 bits + mistura final → [0, 1). Estável entre execuções e aparelhos. */
 export function seedUnit(seed: string): number {
@@ -104,28 +97,31 @@ export function seedUnit(seed: string): number {
 export function sizeProfileFor(seed: string | undefined | null): SizeProfile {
   if (!seed) return 'standard';
   const u = seedUnit(seed);
-  if (u < RARE_BIG_ROOKIE_RATE) return 'bigRookie';
-  if (u < RARE_BIG_ROOKIE_RATE + TINY_RATE) return 'tiny';
-  if (u < RARE_BIG_ROOKIE_RATE + TINY_RATE + SMALL_RATE) return 'small';
+  if (u < HUGE_RATE) return 'huge';
+  if (u < HUGE_RATE + TINY_RATE) return 'tiny';
+  if (u < HUGE_RATE + TINY_RATE + SMALL_RATE) return 'small';
   return 'standard';
 }
 
-/** `rookie`/`champion-power`/`mega-x`/`ultra` → estágio da escada (desconhecido = rookie). */
+/** O aviso do nascimento para portes extremos; `null` para os demais. */
+export function sizeNotice(seed: string | undefined | null, isPt: boolean): string | null {
+  const p = sizeProfileFor(seed);
+  if (p === 'huge') return isPt ? 'Uau! Este Soulmon é enorme!' : 'Woah! This Soulmon is huge!';
+  if (p === 'tiny') return isPt ? 'Este Soulmon é minúsculo!' : 'This Soulmon is tiny!';
+  return null;
+}
+
+/** `bb`/`rookie`/`champion-power`/`mega-x`/`ultra` → estágio da escada (desconhecido = rookie). */
 export function scaleStageOf(stage: string | undefined | null): ScaleStage {
   if (typeof stage !== 'string') return 'rookie';
   if (stage === 'ultra') return 'ultra';
   const p = stage.split('-')[0];
-  return p === 'champion' || p === 'ultimate' || p === 'mega' ? p : 'rookie';
+  return p === 'bb' || p === 'champion' || p === 'ultimate' || p === 'mega' ? p : 'rookie';
 }
 
 /** Alvo (fração da caixa de render) deste estágio para este porte. Monótono em `SCALE_STAGES`. */
 export function targetFor(stage: string | undefined | null, profile: SizeProfile = 'standard'): number {
-  const s = scaleStageOf(stage);
-  const base = STAGE_TARGET.rookie;
-  const rookie = profile === 'bigRookie' ? BIG_ROOKIE_TARGET : base;
-  const std = STAGE_TARGET[s];
-  const t = rookie + (std - base) * GROWTH[profile];
-  return profile === 'bigRookie' ? Math.max(t, BIG_ROOKIE_TARGET) : t;
+  return STAGE_TARGET[scaleStageOf(stage)] * PROFILE_FACTOR[profile];
 }
 
 /**
@@ -147,8 +143,9 @@ export function petScaleFor(
  * `transform` de animação) sem mexer em layout. Origem nos PÉS por padrão; `'center'` para o sprite
  * pendurado por `top` num visor, que encolhe sobre si mesmo em vez de flutuar.
  */
-export function petScaleStyle(factor: number, origin: 'feet' | 'center' = 'feet'): { scale: number; transformOrigin: string } {
-  return { scale: Math.round(factor * 1000) / 1000, transformOrigin: origin === 'feet' ? '50% 100%' : '50% 50%' };
+export function petScaleStyle(factor: number, origin: 'feet' | 'center' = 'feet'): { scale: string; transformOrigin: string } {
+  // STRING de propósito: o React 18 não tem `scale` na lista sem unidade e escreveria "0.3px", que o navegador descarta.
+  return { scale: String(Math.round(factor * 1000) / 1000), transformOrigin: origin === 'feet' ? '50% 100%' : '50% 50%' };
 }
 
 /* ── A SEMENTE DO SAVE ────────────────────────────────────────────────────
@@ -162,8 +159,10 @@ export function getPetSizeSeed(): string {
   return currentSeed;
 }
 
-/** Semente estável da criatura: linha pronta do demo, senão o nascimento, senão a criação do save. */
-export function sizeSeedOf(state: { demoCharacterId?: unknown; bornAt?: unknown; createdAt?: unknown }): string {
+/** Semente estável da criatura: a do Oráculo (única por criatura); sem ela, linha pronta do demo, nascimento ou criação do save. */
+export function sizeSeedOf(state: { soulmonMeta?: { seed?: unknown }; demoCharacterId?: unknown; bornAt?: unknown; createdAt?: unknown }): string {
+  const oracle = state.soulmonMeta?.seed;
+  if (typeof oracle === 'number' && Number.isFinite(oracle)) return `seed:${oracle}`;
   for (const v of [state.demoCharacterId, state.bornAt, state.createdAt]) {
     if (typeof v === 'string' && v) return v;
   }
