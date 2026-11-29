@@ -15,6 +15,8 @@ export interface ReviewSnapshot {
   soulmonId?: string | null;
   stage?: string | null;
   element?: string | null;
+  /** URL do sprite da forma ANTERIOR equipada: vai como referência visual se o servidor redesenhar. */
+  referenceUrl?: string | null;
   /** Prompt que o app montaria para a forma: reserva do servidor para sprites antigos (sem prompt guardado). */
   prompt?: string | null;
 }
@@ -84,6 +86,7 @@ export function submitReview(snap: ReviewSnapshot, fetchImpl: Fetch = fetch, mot
     ...(snap.stage ? { stage: snap.stage } : {}),
     ...(snap.element ? { element: snap.element } : {}),
     ...(snap.prompt ? { prompt: snap.prompt } : {}),
+    ...(snap.referenceUrl ? { referenceUrl: snap.referenceUrl } : {}),
   }, fetchImpl);
 }
 export const continueReview = (reportId: string, fetchImpl: Fetch = fetch) => call({ action: 'continue', reportId }, fetchImpl);

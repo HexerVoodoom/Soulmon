@@ -559,3 +559,43 @@ describe('motivo escolhido pelo jogador (estilo | recorte) e regra da chave', ()
     expect(rg.chroma).toBe('green');
   });
 });
+
+describe('regeneracao da revisao: leva a forma ANTERIOR equipada como referencia', () => {
+  const REF = 'd'.repeat(32);
+  const DA_GERACAO = 'https://x.test/api/sprite-image?k=' + 'e'.repeat(32);
+  const registro = extra => ({ [`sprite:img:${SAVE}:${FORM}`]: JSON.stringify({ image: URL_ANTES, provider: 'higgsfield', at: 1, prompt: PROMPT_SABA, ...extra }) });
+  const genOk = () => vi.fn(async () => ({ image: 'data:image/png;base64,' + btoa(String.fromCharCode(...pngCriatura())), provider: 'higgsfield' }));
+  async function regenerar(env, over) {
+    const { report } = await createReport(env, sanitizeReportBody(corpo({ motivo: 'recorte', ...over })));
+    await evaluateReport(env, report.id, {});
+    const generate = genOk();
+    const rg = await regenerateReport(env, report.id, { generate, origin: 'https://x.test' });
+    expect(rg.status).toBe(STATUS.CONSERTADO);
+    return generate.mock.calls[0][2];
+  }
+
+  it('registro sem referencia (redesenho pago, sprite antigo): usa a do pedido', async () => {
+    expect(await regenerar(mkEnv({}, registro()), { referenceUrl: `/api/sprite-image?k=${REF}` })).toEqual([`https://x.test/api/sprite-image?k=${REF}`]);
+  });
+  it('a equipada no pedido vence a gravada na geracao, e o host do cliente nunca e usado', async () => {
+    expect(await regenerar(mkEnv({}, registro({ refs: [DA_GERACAO] })), { referenceUrl: `https://evil.test/api/sprite-image?k=${REF}` }))
+      .toEqual([`https://x.test/api/sprite-image?k=${REF}`]);
+  });
+  it('app antigo (sem o campo): vale a gravada na geracao', async () => {
+    expect(await regenerar(mkEnv({}, registro({ refs: [DA_GERACAO] })), {})).toEqual([DA_GERACAO]);
+  });
+  it('referencia invalida ou igual ao sprite reclamado e ignorada sem recusar o pedido', async () => {
+    for (const ruim of ['https://evil.test/a.png', URL_ANTES, 7]) {
+      expect(await regenerar(mkEnv({}, registro({ refs: [DA_GERACAO, URL_ANTES] })), { referenceUrl: ruim })).toEqual([DA_GERACAO]);
+    }
+  });
+  it('payload do provedor: image_urls com a forma anterior (pipeline real, fetch mockado)', async () => {
+    const env = mkEnv({ HF_CREDENTIALS: 'id:segredo' }, registro());
+    const { report } = await createReport(env, sanitizeReportBody(corpo({ motivo: 'recorte', referenceUrl: `/api/sprite-image?k=${REF}` })));
+    await evaluateReport(env, report.id, {});
+    const f = vi.fn(async () => new Response('sem credito', { status: 402 }));
+    vi.stubGlobal('fetch', f);
+    await regenerateReport(env, report.id, { origin: 'https://x.test' });
+    expect(JSON.parse(f.mock.calls[0][1].body).image_urls).toEqual([`https://x.test/api/sprite-image?k=${REF}`]);
+  });
+});

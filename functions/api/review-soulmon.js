@@ -1,7 +1,7 @@
 // "REVISAR MEU SOULMON" - rota do JOGADOR (Ajuda > Revisar meu Soulmon). Logica em `_spriteReview.js` (leia o cabecalho de la).
 // E O UNICO CAMINHO: nao ha rota de admin para consertar sprite nem upload de imagem; a fila do GM (`/gm/reviews`) so LE.
 //
-//   POST { id, formId, spriteUrl, soulmonId?, stage?, element?, note?, prompt? }   -> cria o report na fila e dispara a avaliacao (waitUntil);
+//   POST { id, formId, spriteUrl, soulmonId?, stage?, element?, note?, prompt?, referenceUrl? }   -> cria o report na fila e dispara a avaliacao (waitUntil);
 //                                                                                    reenvio com o report parado/falho o reabre (mesmo gesto do jogador)
 //   POST { action: 'continue', id, reportId }                                      -> roda a regeneracao (requisicao longa, como generate-sprite)
 //   POST { action: 'ack', id, reportId }                                           -> o app aplicou o conserto

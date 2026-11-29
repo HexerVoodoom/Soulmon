@@ -81,7 +81,7 @@ const ELEMENT_RE = /^[a-z][a-z0-9-]{0,31}$/;
 const STAGE_RE = /^[A-Za-z0-9_-]{1,40}$/;
 const SOULMON_RE = /^[A-Za-z0-9_.:-]{1,64}$/;
 const MAX_NOTE = 300;
-const ALLOWED_KEYS = ['id', 'formId', 'soulmonId', 'spriteUrl', 'stage', 'element', 'note', 'prompt', 'motivo', 'action', 'reportId'];
+const ALLOWED_KEYS = ['id', 'formId', 'soulmonId', 'spriteUrl', 'stage', 'element', 'note', 'prompt', 'motivo', 'action', 'reportId', 'referenceUrl'];
 /** Motivo escolhido pelo jogador (campo ADITIVO: ausente = comportamento anterior). */
 export const MOTIVOS = ['estilo', 'recorte'];
 /** Mesmo teto do generate-sprite.js (MAX_PROMPT_CHARS). */
@@ -131,8 +131,11 @@ export function sanitizeReportBody(body) {
   if (body.note != null && typeof body.note !== 'string') return { error: 'invalid-body' };
   if (body.prompt != null && (typeof body.prompt !== 'string' || body.prompt.length > MAX_PROMPT)) return { error: 'invalid-body' };
   if (body.motivo != null && !MOTIVOS.includes(body.motivo)) return { error: 'invalid-body' };
+  // Forma ANTERIOR equipada, referencia do redesenho (campo ADITIVO). Invalida ou igual ao sprite reclamado = ignorada, nunca recusa o pedido.
+  const ref = tokenOfSpriteUrl(body.referenceUrl);
   return {
     saveId: body.id,
+    refKey: ref !== token ? ref : null,
     formId: body.formId,
     soulmonId: body.soulmonId ?? null,
     spriteKey: token,
@@ -431,7 +434,7 @@ export async function createReport(env, clean, now = Date.now()) {
   const id = crypto.randomUUID().replace(/-/g, '');
   const report = {
     id, saveId: clean.saveId, formId: clean.formId, soulmonId: clean.soulmonId, stage: clean.stage, element: clean.element,
-    note: clean.note, ...(clean.motivo ? { motivo: clean.motivo } : {}), clientPrompt: clean.clientPrompt ?? null, beforeKey: clean.spriteKey, status: equipe ? STATUS.EQUIPE : STATUS.PENDENTE, createdAt: now, updatedAt: now, applied: false, evalVersion: EVAL_VERSION,
+    note: clean.note, ...(clean.motivo ? { motivo: clean.motivo } : {}), ...(clean.refKey ? { refKey: clean.refKey } : {}), clientPrompt: clean.clientPrompt ?? null, beforeKey: clean.spriteKey, status: equipe ? STATUS.EQUIPE : STATUS.PENDENTE, createdAt: now, updatedAt: now, applied: false, evalVersion: EVAL_VERSION,
     ...(equipe ? { method: 'equipe', primeiroId: primeiro.id } : {}),
   };
   await saveReport(env, report, now);
@@ -677,14 +680,17 @@ export async function regenerateReport(env, reportId, deps = {}) {
     // Fundo: reutiliza o da geracao original (troca so no motivo "recorte" ou se a chave antiga colide com a paleta); ver `chaveDaRegeneracao`.
     const prompt = aplicarChroma(basePrompt, chaveDaRegeneracao(report, basePrompt, typeof registro?.prompt === 'string' && registro.prompt ? registro.prompt : null));
     report.chroma = chromaKeyOfPrompt(prompt);
-    const refs = Array.isArray(registro?.refs) ? registro.refs.filter(u => typeof u === 'string').slice(0, 4) : [];
+    // Referencia: a forma anterior equipada mandada no pedido (so o token; o host e o nosso); sem ela, a gravada na geracao. Nunca o
+    // proprio sprite reclamado (o provedor copiaria o defeito).
+    const gravadas = Array.isArray(registro?.refs) ? registro.refs.filter(u => typeof u === 'string' && tokenOfSpriteUrl(u) !== report.beforeKey) : [];
+    const refs = report.refKey ? [`${origin}/api/sprite-image?k=${report.refKey}`] : gravadas.slice(0, 4);
     const out = await generate(env, prompt, refs);
     const url = typeof out?.image === 'string' ? await republish(env, origemFalsa(origin), out.image) : null;
     if (!url) throw new Error('republish-failed');
     if (out.raw instanceof Uint8Array && out.raw.length > 0 && out.raw.length <= 8 * 1024 * 1024) {
       try { await kvOrThrow(env).put(`${RAW_PREFIX}${report.saveId}:${report.formId}`, out.raw.buffer.slice(out.raw.byteOffset, out.raw.byteOffset + out.raw.byteLength), { expirationTtl: RAW_TTL_SECONDS }); } catch { /* melhor esforco */ }
     }
-    await trocarSprite(env, report, registro, url, out.provider ?? 'higgsfield', { prompt, regenBy: 'review' });
+    await trocarSprite(env, report, registro, url, out.provider ?? 'higgsfield', { prompt, regenBy: 'review', ...(refs.length ? { refs } : {}) });
     report.afterUrl = url; report.method = 'regeneracao'; report.status = STATUS.CONSERTADO;
     await saveReport(env, report, now);
     return report;

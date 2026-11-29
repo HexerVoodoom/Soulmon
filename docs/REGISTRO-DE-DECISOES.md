@@ -7030,3 +7030,9 @@ Estado da `origin/main` ao reconciliar: o último § é o **§511** (Cristal Fun
 - **Imagem por tipo:** dono único `functions/api/_pushArt.js` (cópias travadas em `sw.js` e `PushArt.kt`); PNGs montados por `scripts/gen-push-art.mjs` com arte existente. Sem tipo, a chama.
 - **Reverte parte de D-F15** ("FCM sem `image`"): o FCM passa a mandar `image` (faixa 2:1). Rever se a expansão da bandeja incomodar no aparelho.
 - **Não confirmado:** nada foi provado em aparelho.
+
+## §P-REF-REDESENHO (provisório, a numerar pela dona dos docs) — Todo redesenho leva a forma anterior como referência (29/11/2026, dono)
+
+- **Defeito:** "Gerar de novo" (Centro de Evolução), "Tentar de novo" e a regeneração do "Pedir revisão do meu Soulmon" podiam ir ao provedor sem a imagem da forma anterior; a revisão só usava `refs` gravadas na geração.
+- **Agora:** o app manda a arte da forma anterior equipada (`utils/referenciaVisual.ts`); o pedido de revisão leva `referenceUrl` (aditivo; só o token é aceito, o host é o nosso) e o servidor a prefere às `refs` do registro, nunca o sprite reclamado. App antigo continua com as `refs` gravadas.
+- **De fora:** "Gerar personagem" (`force`) sorteia outra criatura e segue sem referência; o grátis do cristal (`free-rookie`) também.
