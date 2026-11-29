@@ -575,3 +575,7 @@ Notas: a cota do ChatGPT foi atingida em 23/11 (retoma ao liberar); arquivo novo
 ## P6, 29/11/2026: cards dos jogos v2
 
 - `soulmon/cards/<id>.webp` (10, 600×800): refeitos com cor própria por jogo e identidade Soulmon (spec §8). Aprovados pelo dono.
+
+## P6, 29/11/2026: ícones de tipo Hábito e Tarefa
+
+- `soulmon/tipos/icon-tipo-habito.png` e `icon-tipo-tarefa.png` (128×128, alfa): spec §3.4, aprovados pelo dono; falta ligar na tela.
