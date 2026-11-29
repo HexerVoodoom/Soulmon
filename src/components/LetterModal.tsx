@@ -1,5 +1,5 @@
-import type { ReactNode } from 'react';
-import { sm2Button } from './form/FormKit';
+import { BotaoEspecial } from './ui/BotaoEspecial';
+import { CtaTextButton } from './ui/CtaButton';
 import { AreaSheet } from './nav/AreaSheet';
 import { CartaTutorialWidget } from './CartaTutorialWidget';
 import { NPC_MENSAGEIRO_ART } from '../assets/soulmon/npcs';
@@ -13,8 +13,8 @@ const CARTA_NPC_ART = { mensageiro: NPC_MENSAGEIRO_ART, hexsmith: npcHexsmith } 
 
 /**
  * A CARTA ABERTA: modal próprio no MESMO molde dos modais de NPC (`AreaSheet`: Papus grande por fora, ✕, Esc, voltar do Android,
- * foco preso e devolvido), com o miolo em papel/envelope/selo (`.sm2-carta`). Só apresenta: resgate, convite e apagar são de quem chama.
- * Os botões moram no rodapé fixo da folha (tinta do tema, não a do papel).
+ * foco preso e devolvido), com a moldura postal (`moldura="correio"`) e o miolo em papel/envelope/selo (`.sm2-carta`). Só apresenta: resgate, convite e apagar são de quem chama.
+ * Rodapé fixo: a ação principal na placa dourada, a outra em texto embaixo.
  */
 export function LetterModal({ letter: m, language, busy, onClose, onClaim, onDelete, onAnswerInvite, onJoinGuild, onDeclineGuild, onWatchWar }: {
   letter: MailItem;
@@ -34,16 +34,18 @@ export function LetterModal({ letter: m, language, busy, onClose, onClaim, onDel
   const amigo = isFriendInvite(m) && !!onAnswerInvite;
   const cla = isGuildInvite(m) && !!onJoinGuild;
 
-  const botao = (attr: string, variante: 'primary' | 'outline', rotulo: string, onClick: () => void, extra?: { color: string }): ReactNode => (
-    <button type="button" {...{ [attr]: true }} disabled={busy} onClick={onClick}
-      style={{ ...sm2Button(variante, busy, 'sm', { wide: true }), flex: 1, ...extra }}>{rotulo}</button>
+  const principal = (attr: string, rotulo: string, onClick: () => void) => (
+    <BotaoEspecial {...{ [attr]: true }} disabled={busy} onClick={onClick}>{rotulo}</BotaoEspecial>
+  );
+  const outra = (attr: string, rotulo: string, onClick: () => void) => (
+    <CtaTextButton {...{ [attr]: true }} surface="escuro" width="full" disabled={busy} onClick={onClick}>{rotulo}</CtaTextButton>
   );
 
   return (
     // Um degrau acima da caixa (110) e abaixo do `ModalSheet` (120) da confirmação de apagar.
     <div data-letter-modal style={{ position: 'fixed', inset: 0, zIndex: 111 }}>
       <AreaSheet
-        fundoVazio
+        moldura="correio"
         open
         title={isPt ? 'Carta' : 'Letter'}
         closeLabel={isPt ? 'Fechar carta' : 'Close letter'}
@@ -52,27 +54,23 @@ export function LetterModal({ letter: m, language, busy, onClose, onClaim, onDel
         npcArt={NPC_MENSAGEIRO_ART}
         npcVoice={{ name: 'Papus', line: isPt ? 'Entregue em mãos. Pode abrir.' : 'Hand delivered. Go ahead, open it.' }}
         footer={(
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <div data-correio-acoes>
             {amigo && (
-              <div data-mail-invite style={{ display: 'flex', gap: 8 }}>
-                {botao('data-mail-invite-accept', 'primary', isPt ? 'Aceitar' : 'Accept', () => onAnswerInvite!(false))}
-                {botao('data-mail-invite-decline', 'outline', isPt ? 'Recusar' : 'Decline', () => onAnswerInvite!(true))}
+              <div data-mail-invite data-correio-acoes>
+                {principal('data-mail-invite-accept', isPt ? 'Aceitar' : 'Accept', () => onAnswerInvite!(false))}
+                {outra('data-mail-invite-decline', isPt ? 'Recusar' : 'Decline', () => onAnswerInvite!(true))}
               </div>
             )}
             {cla && (
-              <div data-mail-guild-invite style={{ display: 'flex', gap: 8 }}>
-                {botao('data-mail-guild-join', 'primary', isPt ? 'Entrar no clã' : 'Join clan', onJoinGuild!)}
-                {botao('data-mail-guild-decline', 'outline', isPt ? 'Recusar' : 'Decline', onDeclineGuild)}
+              <div data-mail-guild-invite data-correio-acoes>
+                {principal('data-mail-guild-join', isPt ? 'Entrar no clã' : 'Join clan', onJoinGuild!)}
+                {outra('data-mail-guild-decline', isPt ? 'Recusar' : 'Decline', onDeclineGuild)}
               </div>
             )}
-            {isGuildWar(m) && onWatchWar && (
-              <div style={{ display: 'flex' }}>{botao('data-mail-war-watch', 'primary', isPt ? 'Assistir batalha' : 'Watch Battle', onWatchWar)}</div>
-            )}
+            {isGuildWar(m) && onWatchWar && principal('data-mail-war-watch', isPt ? 'Assistir batalha' : 'Watch Battle', onWatchWar)}
+            {hasPendingReward(m) && principal('data-mail-claim', isPt ? 'Resgatar' : 'Claim', onClaim)}
             {/* §389: enquanto o convite mostra "Recusar", o "Deletar" some (recusar já tira a carta da caixa). */}
-            <div style={{ display: 'flex', gap: 8 }}>
-              {!amigo && !cla && botao('data-mail-delete', 'outline', isPt ? 'Deletar' : 'Delete', onDelete, { color: 'var(--sm2-danger-ink)' })}
-              {hasPendingReward(m) && botao('data-mail-claim', 'primary', isPt ? 'Resgatar' : 'Claim', onClaim)}
-            </div>
+            {!amigo && !cla && outra('data-mail-delete', isPt ? 'Deletar' : 'Delete', onDelete)}
           </div>
         )}
       >
