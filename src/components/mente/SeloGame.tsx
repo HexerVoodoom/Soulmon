@@ -1,3 +1,4 @@
+import { CtaButton } from '../ui/CtaButton';
 import { useRef, useState, type CSSProperties } from 'react';
 import { lotIconArt, lotIconName } from '../../utils/lotIcons';
 import { MindTutorialScreen, MindTutorialLink, useMindTutorial } from './MindTutorial';
@@ -180,9 +181,9 @@ export function SeloGame({ language, evolutionStage, demoCharacterId, onEarnPoin
           <p style={linhaNaCena}>
             {isPt ? 'Descubra o padrão da grade e escolha o selo que falta.' : 'Find the pattern in the grid and pick the missing seal.'}
           </p>
-          <button type="button" onClick={start} style={sm2Button('primary')} data-selo-start>
+          <CtaButton tone="acao" onClick={start} data-selo-start>
             {isPt ? 'Começar' : 'Start'}
-          </button>
+          </CtaButton>
         </>
       )}
 
