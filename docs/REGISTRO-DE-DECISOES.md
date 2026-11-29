@@ -7009,3 +7009,9 @@ Estado da `origin/main` ao reconciliar: o último § é o **§511** (Cristal Fun
 - Teto diário 8 → 24 e teto novo por jornada de 8, no cliente e no servidor. Itens (28/dia) e chances dos baús não mudaram.
 - Chances (dono, mesmo dia): cada baú da trilha ganha 1 essência certa + 2ª em 60%, para quase toda jornada bater 8; itens e a proporção 60/25/10/5 iguais.
 - Elemento do cenário presente em toda essência, sem peso extra (confirmado). Revelar o Soulmon mantém os Fragmentos (confirmado).
+
+## §P5-ARTE-EVO (provisório, a numerar pela dona dos docs) — Aros de arte no Centro de Evolução e cabeçalhos no Bosque (29/11/2026, dono)
+
+- O nó da árvore e das formas usa o aro do estágio (1 a 5) no lugar do anel em CSS (substitui o de 24/11); a pele sem arte mantém o anel. Estado: brilho (atual), meio apagado (previsto), cinza (trancado).
+- Os três cards do Bosque ganham cabeçalho ilustrado.
+- Falsifica: o dono achar o estado do nó menos legível que no anel, ou o aro apertar o nome no aparelho.

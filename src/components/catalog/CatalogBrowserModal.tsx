@@ -4,7 +4,7 @@ import { categoryIconArt } from '../../assets/soulmon/icons/categories';
 import { PixelIcon } from '../ui/PixelIcon';
 import { ACTIVITY_ICON_ART } from '../../assets/soulmon/icones-ui/interacao';
 import { ModalSheet, Segment, sm2Button, sm2Hint, sm2Text, Field } from '../form/FormKit';
-import { AttributePointsRow } from '../CreateModal';
+import { AttributePointsRow } from '../ui/AttributePointsRow';
 import { CATEGORY_ATTRIBUTES, type ActivityCategory } from '../../types/attributes';
 import { categoryLabel } from '../../types/category-icons';
 import { CatalogMindNotice } from './CatalogMindNotice';
