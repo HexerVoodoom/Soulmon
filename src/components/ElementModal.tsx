@@ -78,6 +78,7 @@ export function ElementModal({ id, unlocked, isPt, onClose, navIds, onNavigate }
       <div key={openId} className="sm2-drive-nav-conteudo" data-anim={dir ? '' : undefined} data-dir={dir ?? undefined} {...(pos >= 0 ? swipe : null)} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }} data-element-detail={openId}>
         {elementIcon(openId) && <img src={elementIcon(openId)} alt="" aria-hidden="true" width={96} height={96} draggable={false} style={{ width: 96, height: 96, imageRendering: 'pixelated' }} />}
         <div style={{ alignSelf: 'stretch', display: 'flex', flexDirection: 'column', gap: 12 }}>
+          {BASE_SET.has(openId) && <p className="sm2-lib-s" data-element-base style={{ margin: 0, alignSelf: 'center', color: 'var(--sm2-muted)' }}>{isPt ? 'Elemento base' : 'Base element'}</p>}
           {texto && <p className="sm2-lib-s" data-element-text style={{ margin: 0 }}>{texto}</p>}
           {comps && <RefList title={isPt ? 'Composição' : 'Composition'} ids={comps} unlocked={unlocked} isPt={isPt} onOpen={next => setStack(s => [...s, next])} />}
           <RefList title={isPt ? 'Forte contra' : 'Strong against'} ids={m.strong} unlocked={unlocked} isPt={isPt} />

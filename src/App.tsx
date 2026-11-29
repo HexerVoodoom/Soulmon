@@ -8332,6 +8332,7 @@ export default function App() {
                 }}
                 especialNome={gameState.especialNome ?? ''}
                 carePattern={carePatternReading.confident ? carePatternReading.pattern : null}
+                defeatedElements={gameState.defeatedElements}
               />
             </Suspense>
           )}
