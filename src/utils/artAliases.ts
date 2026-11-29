@@ -13,8 +13,6 @@
 /** Cenário novo → cenário cuja pintura ele usa, mais o nome DELE. */
 export const BG_ART_ALIASES: Readonly<Record<string, { from: string; namePt: string; nameEn: string }>> = {
   'bg-sub-2026q4-lago': { from: 'bg-lakeside', namePt: 'Lago das Lanternas', nameEn: 'Lantern Lake' },
-  // Fundo próprio da conquista da Feira ainda por gerar (`docs/ASSETS-A-GERAR.md`).
-  'bg-mission-feira': { from: 'bg-mission-cliente', namePt: 'Feira de Lanternas', nameEn: 'Lantern Fair' },
   'bg-sub-2026q4-loft': { from: 'bg-cozy-loft', namePt: 'Sótão da Lareira', nameEn: 'Hearth Loft' },
 };
 
