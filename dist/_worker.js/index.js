@@ -8237,7 +8237,7 @@ var CORS5 = {
 var METRICS_PREFIX = "m:";
 var EVENT_SCHEMA = {
   install: null,
-  onboarding_step: { step: { min: 0, max: 50 }, funnel: { min: 0, max: 2 } },
+  onboarding_step: { step: { min: 0, max: 51 }, funnel: { min: 0, max: 2 } },
   demo_pick: null,
   first_task_done: { tier: { min: 0, max: 2 } },
   day_active: { effort: { min: 0, max: 500 }, tier: { min: 0, max: 2 } },
@@ -20335,7 +20335,8 @@ var MISSION_IDS = [
   "mission-clan-shop-3",
   "mission-regen-1",
   "mission-focus-prepared-10",
-  "mission-rank-gold"
+  "mission-rank-gold",
+  "mission-fair-buy"
 ];
 var FEAT_CAP = 999999;
 var FEAT_KEYS = [
@@ -20348,6 +20349,7 @@ var FEAT_KEYS = [
   "regens",
   "focusPrepared",
   "seloSolved",
+  "fairBuys",
   "barrageBest",
   "dinoNormalBest",
   "rankTier"
@@ -20638,6 +20640,24 @@ function sanitizeDayPlan(raw) {
   return { day: r.day, offered, picked, confirmed: r.confirmed === true };
 }
 __name(sanitizeDayPlan, "sanitizeDayPlan");
+
+// api/_coachSeen.js
+var COACH_SEEN_MAX = 50;
+var KEY_RE = /^[a-z0-9:_-]{1,60}$/;
+function sanitizeCoachSeen(raw) {
+  if (!Array.isArray(raw)) return [];
+  const ok3 = raw.filter((x2) => typeof x2 === "string" && KEY_RE.test(x2));
+  return [...new Set(ok3)].slice(-COACH_SEEN_MAX);
+}
+__name(sanitizeCoachSeen, "sanitizeCoachSeen");
+
+// api/_areaIntros.js
+var AREA_IDS = ["mercado", "jogos", "arena", "exploracao", "forja", "laboratorio", "hall"];
+function sanitizeAreaIntrosSeen(raw) {
+  if (!Array.isArray(raw)) return [];
+  return [...new Set(raw.filter((x2) => typeof x2 === "string" && AREA_IDS.includes(x2)))];
+}
+__name(sanitizeAreaIntrosSeen, "sanitizeAreaIntrosSeen");
 
 // api/_nightmares.js
 var MAX_FOUGHT_HISTORY = 30;
@@ -21411,6 +21431,16 @@ async function onRequestBruto2({ request, env }) {
       const q = sanitizeDayPlan(state.dayPlan);
       if (q) state.dayPlan = q;
       else delete state.dayPlan;
+    }
+    if ("coachSeen" in state) {
+      const q = sanitizeCoachSeen(state.coachSeen);
+      if (q.length) state.coachSeen = q;
+      else delete state.coachSeen;
+    }
+    if ("areaIntrosSeen" in state) {
+      const q = sanitizeAreaIntrosSeen(state.areaIntrosSeen);
+      if (q.length) state.areaIntrosSeen = q;
+      else delete state.areaIntrosSeen;
     }
     if ("nightmares" in state) state.nightmares = sanitizeNightmares(state.nightmares);
     const acervoSprites = state.spriteLibrary;
@@ -22659,7 +22689,7 @@ async function onRequest10({ request, env }) {
 }
 __name(onRequest10, "onRequest");
 
-// ../.wrangler/tmp/pages-cyfXh8/functionsRoutes-0.8498809609869437.mjs
+// ../.wrangler/tmp/pages-oqGqAI/functionsRoutes-0.8965966202565108.mjs
 var routes = [
   {
     routePath: "/api/account",
