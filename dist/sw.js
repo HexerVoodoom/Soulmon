@@ -1,6 +1,6 @@
 // Soulmon Service Worker — cache-first for static assets
 
-const CACHE_VERSION = 'v265';
+const CACHE_VERSION = 'v266';
 const STATIC_CACHE = `soulmon-static-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `soulmon-runtime-${CACHE_VERSION}`;
 /**
@@ -260,9 +260,19 @@ const PUSH_ART_PREFIXES = [
   ['activity-', 'lembrete'],
   ['feira-', 'feira'],
 ];
-function iconeDaTag(tag) {
+function tipoDaTag(tag) {
   const par = typeof tag === 'string' && PUSH_ART_PREFIXES.find(([p]) => tag.startsWith(p));
-  return par ? `/push/${par[1]}.png` : PUSH_ICON;
+  return par ? par[1] : null;
+}
+function iconeDaTag(tag) {
+  const tipo = tipoDaTag(tag);
+  return tipo ? `/push/${tipo}.png` : PUSH_ICON;
+}
+/** Telas que o toque pode pedir (lista fechada, decidida pela TAG; o payload não escolhe URL). */
+const PUSH_DESTINATIONS = ['home', 'comida', 'banho', 'sono', 'foco', 'feira'];
+function destinoDaTag(tag) {
+  const tipo = tipoDaTag(tag);
+  return PUSH_DESTINATIONS.includes(tipo) ? tipo : 'home';
 }
 
 // Show notification triggered from app via postMessage
@@ -304,7 +314,8 @@ self.addEventListener('notificationclick', (event) => {
      Um push que interrompe e não serve para nada é atenção alheia gasta.
      (Aba já aberta é `focus()` e não recebe a marca — ela não foi
      ABERTA pelo push.) */
-  const abrir = () => self.clients.openWindow('/?src=push');
+  const dest = destinoDaTag(event.notification.tag);
+  const abrir = () => self.clients.openWindow(dest === 'home' ? '/?src=push' : `/?src=push&dest=${dest}`);
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
       /* Só a janela do APP conta: uma aba de página solta da mesma origem
@@ -313,7 +324,8 @@ self.addEventListener('notificationclick', (event) => {
         const url = new URL(c.url);
         return url.origin === self.location.origin && (url.pathname === '/' || url.pathname === '/index.html') && 'focus' in c;
       });
-      return app ? app.focus().catch(abrir) : abrir();
+      if (!app) return abrir();
+      return app.focus().then(() => app.postMessage({ type: 'NOTIFICATION_DEST', dest }), abrir);
     })
   );
 });
