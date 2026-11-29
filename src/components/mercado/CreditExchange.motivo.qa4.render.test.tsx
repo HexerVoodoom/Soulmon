@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 /**
  * QA r4 C2 · A4 (REGISTRO §386, decisões do dono 14/11/2026) — a tela dos pacotes de Bits (`CreditExchange`):
- *  (a) pacote desabilitado diz o MOTIVO dentro da célula ("60 Credits short" / "Back tomorrow");
+ *  (a) pacote desabilitado diz o MOTIVO dentro da célula ("Need 60" / "Back tomorrow");
  *  (b) UMA só mensagem por resultado; erro de rede manda tocar no MESMO pacote; recusa definitiva diz que nada foi gasto;
  *  (c) faltando saldo, um atalho "Get Credits" que abre a compra de Créditos que já existe;
  *  (d) estimativa em reais só em PT (não há preço de Crédito em USD no código: EN fica sem estimativa).
@@ -27,12 +27,12 @@ describe('A4 · CreditExchange', () => {
     const say = vi.fn();
     const { unmount } = renderWithCss(<CreditExchange language="en-US" credits={400} onExchangeCredits={async () => true} say={say} />);
     expect(celula('bits-1000').disabled).toBe(true);
-    expect(celula('bits-1000').querySelector('[data-bits-pack-why]')!.textContent).toBe('400 Credits short');
-    expect(celula('bits-500').querySelector('[data-bits-pack-why]')!.textContent).toBe('60 Credits short');
+    expect(celula('bits-1000').querySelector('[data-bits-pack-why]')!.textContent).toBe('Need 400');
+    expect(celula('bits-500').querySelector('[data-bits-pack-why]')!.textContent).toBe('Need 60');
     expect(celula('bits-200').querySelector('[data-bits-pack-why]')).toBeNull();
     unmount();
     renderWithCss(<CreditExchange language="pt-BR" credits={400} onExchangeCredits={async () => true} say={say} />);
-    expect(celula('bits-500').querySelector('[data-bits-pack-why]')!.textContent).toBe('Faltam 60 Créditos');
+    expect(celula('bits-500').querySelector('[data-bits-pack-why]')!.textContent).toBe('Faltam 60');
   });
 
   it('(a) teto do dia: o pacote que não cabe diz "Back tomorrow" / "Volta amanhã"', () => {
