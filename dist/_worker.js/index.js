@@ -10659,7 +10659,7 @@ function hfRequestBody(env, model, prompt, referenceImageUrls) {
     quality: spriteQuality(env, model),
     resolution: "1k",
     aspect_ratio: "1:1",
-    moderation: "auto",
+    moderation: "low",
     enhance_prompt: false,
     ...hasRef ? { image_urls: referenceImageUrls } : {}
   };
@@ -22659,7 +22659,7 @@ async function onRequest10({ request, env }) {
 }
 __name(onRequest10, "onRequest");
 
-// ../.wrangler/tmp/pages-uTuFlT/functionsRoutes-0.9768223883618681.mjs
+// ../.wrangler/tmp/pages-qNqZcJ/functionsRoutes-0.8455372948467156.mjs
 var routes = [
   {
     routePath: "/api/account",
