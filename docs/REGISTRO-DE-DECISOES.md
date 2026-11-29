@@ -7039,3 +7039,10 @@ Estado da `origin/main` ao reconciliar: o último § é o **§511** (Cristal Fun
 - **Casa** (idem): no teto 6 a seiva de doação, missão (roda ativa contada em dobro), chefe e Trilha vale **2×**, e o clã cheio cresce no ritmo do cheio de 12. Tesouro não dobra; guerra não muda (esquadrão de até 4 nos dois); teto 12 inalterado; progresso acumulado intacto.
 - **Clãs semente:** como estão (dono); com 12, entram na regra do teto 12.
 - **Alternativa que perdeu:** barrar o clã antigo em 6 e manter um preço único de 7560. **Gatilho:** ritmo do tesouro ou da Casa destoando no beta.
+
+## §P-TINY-50 (provisório, a numerar pela dona dos docs) — Inimigo grande desenhado como rookie; minúsculo fica em 70% (29/11/2026, dono)
+
+- **Decisão:** o porte minúsculo segue ×0,70 do normal (§537 sem mudança).
+- **Bug corrigido (LumenMantralun):** `scaleStageOf` lia só o começo da chave; `mantralun-ultimate` virava rookie e o palco o desenhava a ~1/3 do normal. Agora vale o estágio no começo ou no fim.
+- **Alternativa que perdeu:** minúsculo a 50% do normal.
+- **O que falsificaria:** inimigo champion ou maior voltar a aparecer pequeno no combate.
