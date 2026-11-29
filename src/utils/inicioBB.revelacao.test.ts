@@ -15,6 +15,10 @@ describe('revelação pendente do pago com inicial', () => {
     expect(revelacaoPendente({ ...base, demoCharacterId: undefined })).toBe(false);
     expect(revelacaoPendente({ ...base, evolutionStage: 'bb' })).toBe(false);
   });
+  it('o Centro de Evolução convida a revelar em vez de dizer que ele fica como é', () => {
+    expect(APP).toMatch(/revelacaoPendente=\{revelacaoPendente\(gameState\)\}/);
+    expect(readFileSync(resolve(__dirname, '../components/EvolutionPath.tsx'), 'utf8')).toContain('Revele o seu Soulmon próprio para evoluir.');
+  });
   it('o toque abre o ritual ANTES do bloqueio dos iniciais, e o botão da Home não os esconde', () => {
     const toque = APP.indexOf('{ setUpgradeRitual(true); return; } // pago com inicial');
     expect(toque).toBeGreaterThan(0);

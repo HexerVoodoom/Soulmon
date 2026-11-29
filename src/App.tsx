@@ -8094,6 +8094,7 @@ export default function App() {
             <Suspense fallback={<ScreenSkeleton language={language} />}><EvolutionPath
               currentStageId={gameState.evolutionStage}
               evolucaoPaga={evolucaoPaga(veladoOn, gameState)}
+              revelacaoPendente={revelacaoPendente(gameState)}
               currentBranch={getDominantBranch() === 'balanced' ? 'harmony' : getDominantBranch() as 'power' | 'harmony' | 'benevolence'}
               powerPoints={gameState.powerPoints}
               harmonyPoints={gameState.harmonyPoints}

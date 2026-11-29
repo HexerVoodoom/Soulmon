@@ -138,7 +138,8 @@ describe('Elemental Fusion — a entrada com duas opções', () => {
       const e = document.querySelector('[data-m3-enemy="1"]') as HTMLElement;
       expect(e.getAttribute('data-m3-foe-kind')).toBe('player');
       expect(e.getAttribute('aria-label')).toMatch(/^Player Lv /);
-      expect(e.getAttribute('aria-label')).not.toMatch(/wild|rift|Boss/i);
+      // palavra inteira: o rótulo traz o elemento do jogador simulado, e há elemento chamado "Wildfire"
+      expect(e.getAttribute('aria-label')).not.toMatch(/\b(wild|rift|boss)\b/i);
       expect((e.querySelector('img[src]:not([data-m3-enemy-element-icon])') as HTMLImageElement | null)?.getAttribute('src')).toBeTruthy();
       expect(seen).not.toHaveBeenCalled();
       cleanup();
