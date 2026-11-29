@@ -854,6 +854,10 @@ Página `/gm/carta`, casca do envio acima. Decisão: REGISTRO §244.
 
 Espelho no servidor da regra que paga a jornada do foco. Decisão: REGISTRO §247. **Régua:** `src/utils/focusJourney.parity.test.ts`.
 
+### `functions/api/_essenceCombos.js`
+
+Tabela gerada do catálogo: por elemento base, as essências de 2, 3 e 4 elementos que o baú do Foco pode dar (`_focusJourney.pickEssence`). **Régua:** `src/utils/focusEssencia.test.ts`.
+
 ### `functions/api/focus-journey.js`
 
 Rota da jornada do foco: começar, pausar, retomar, receber e encerrar, com o relógio do servidor e o razão do dia por recibo; a 1ª conclusão do dia devolve a chave da masmorra e grava o dia no razão da semanal `focus-days` (`_missionEvents.js`, §309). Decisão: REGISTRO §247. **Régua:** `functions/api/focus-journey.test.js`.
@@ -872,7 +876,7 @@ Rota da jornada do foco: começar, pausar, retomar, receber e encerrar, com o re
 - **`_billing.js` / `_entitlements.js` / `billing.js`.** Molduras do widget V-Pet: um produto PERMANENTE `moldura_<elemento>` por base de `COUNTER_RING` (`grantTier: null`, `grantCredits: 0`, `consumable: false`, `grantFrame`). `applyVerifiedPurchase` empurra o elemento em `ent.frames` (só quando há alguma; contas sem moldura mantêm o formato de sempre); `auditRefunds` tira a moldura do pedido reembolsado, a menos que outra compra viva do MESMO elemento a mantenha. Cosmético. Régua: `_billing.moldura.test.js` (o catálogo do servidor) e `src/utils/widgetFrames.test.ts` (os 20 ids contra `COUNTER_RING` e o `_billing.js`).
 - **`_frames.js`.** `'basico'` entrou no catálogo de molduras de AVATAR (ao lado de `rank-*`; não confundir com as do widget).
 - **`_rankings.js`.** `RANKED_GAMES` ganhou `soul-barrage-2` (modo Avançado da Chuva de Almas).
-- **`_essences.js` / `_elementDex.js` / `_elementoBase.js` / `_essenceShop.js` / `_duel.js`.** O catálogo cresceu: `ESSENCE_MAX_KEYS` 271 (era 211) e `ELEMENT_DEX_MAX` 270 (era 261; +6 do lote 4 e +3 promovidos, 05/11/2026); `_elementoBase.js` e `_duel.js` conhecem os curados novos como 1º componente da receita (emenda ao §232); `_essenceShop.js` ganhou a tabela dos curados (08/11/2026, 3–4 bases cada, preço 3 = o teto; a paridade com `ELEMENTOS_CURADOS` reprova divergência).
+- **`_essences.js` / `_elementDex.js` / `_elementoBase.js` / `_essenceShop.js` / `_duel.js`.** O catálogo cresceu: `ESSENCE_MAX_KEYS` 290 (29/11/2026; era 271) e `ELEMENT_DEX_MAX` 270 (era 261; +6 do lote 4 e +3 promovidos, 05/11/2026); `_elementoBase.js` e `_duel.js` conhecem os curados novos como 1º componente da receita (emenda ao §232); `_essenceShop.js` ganhou a tabela dos curados (08/11/2026, 3–4 bases cada, preço 3 = o teto; a paridade com `ELEMENTOS_CURADOS` reprova divergência).
 - **`_mercMission.js`.** Novo `MERC_TAREFA_ORDEM` (mapa id da tarefa → Ordem, espelho de `src/data/mercTarefas.ts`): a tarefa de UM dia pendente cuja `activityId` não está no mapa, ou é de outra Ordem, é descartada; a já cumprida fica (foi paga). Paridade: `mercMission.parity.test.js`.
 - **`_simulados.js` / `_simulados.data.js`.** Os usuários simulados passaram de 50 para **170** (120 novos, semente `soulmon-sim120-v1`), com faixa FIXA por skill (`FAIXA_P`: A 100 %, B 70 %, C 33 %), âncora de evolução por perfil (`SIM_ANCORA_DIA`), `GAUGE_SIM`/`progressoDoDia` (a régua é o gauge real, `FORM_REQUIREMENTS`; o simulado nunca cai de estágio), `SIM_FORMA_MAX` (`'champion'`) e placares com parte fixa de simulados por jogo (`PLACAR_SIMS_MAX` = 15; o Torneio `rank:` mantém todos). `wrangler.jsonc` › `vars` ligou `SIMULADOS_FORMAS_ON` (formas sob demanda, `_simFormas.js`).
 - **`_chatKnowledge.data.js`.** Só o `KNOWLEDGE_HASH` mudou (conteúdo regenerado; o hash prende o texto ao teste).

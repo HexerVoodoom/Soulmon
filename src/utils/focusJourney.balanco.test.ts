@@ -45,7 +45,7 @@ describe('balanço da jornada (§247)', () => {
     expect(taxa(2)).toBeCloseTo(0.15, 1);
     expect(taxa(3)).toBeCloseTo(0.20, 1);
     expect(taxa(4)).toBeCloseTo(0.25, 1);
-    expect(chestLoot(3, { k: 0, at: 0.1, type: 'brejo' }, ['brejo'], 'forest', 3)).toEqual([{ kind: 'essence', id: expect.stringMatching(/^(planta|vida|vigor|ar)$/), qty: 2 }]);
+    expect(chestLoot(3, { k: 0, at: 0.1, type: 'brejo' }, ['brejo'], 'forest', 3)).toEqual([{ kind: 'essence', id: expect.stringMatching(/^[a-z_]{2,24}$/), qty: 2 }]);
   });
   it('as chaves rendem mais, sem passar dos tetos do dia', () => {
     /* Opção A (22/11/2026): especial paga 1 item raro, então as chaves mudam a qualidade, não a contagem. */

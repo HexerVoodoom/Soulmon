@@ -6,6 +6,7 @@
  */
 import { FOCUS_ENVIRONMENTS, type FocusEnvironmentId } from './focusExpedition';
 import type { MaterialId } from './buildingQuests';
+import { ESSENCE_ELEMENT_IDS, essenceComposition } from './elementDex';
 
 /** As 6 chaves, uma por técnica de preparo (a etapa antiga de `focoSessao.ts`). */
 export const JOURNEY_KEYS = ['bancada', 'relampago', 'quadrantes', 'brejo', 'elo', 'pena'] as const;
@@ -35,13 +36,40 @@ export const JOURNEY_EXTRA_COMPLETIONS = 3;
 export const JOURNEY_MAX_PAUSES = 3;
 export const JOURNEY_MAX_PAUSED_MS = 30 * 60_000;
 
-/** Elementos de cada cenário (ids de `CLASS_ELEMENT_ORDER`): os 20 base, cada um em UM cenário só (dono aprovou, 23/11/2026). O baú sorteia um deles, uniforme. */
+/** Elementos de cada cenário (ids de `CLASS_ELEMENT_ORDER`): os 20 base, cada um em UM cenário só (dono aprovou, 23/11/2026). A essência parte de um deles (uniforme) e pode combiná-lo com outros (`pickEssence`). */
 export const ENV_ELEMENTS: Record<FocusEnvironmentId, readonly string[]> = {
   forest: ['planta', 'vida', 'vigor', 'ar'], shore: ['agua', 'eletricidade', 'som'], cavern: ['terra', 'fogo', 'sombra', 'morte'],
   garden: ['fada', 'luz', 'arcano'], workshop: ['industrial', 'marcial', 'vileza'], observatory: ['espaco', 'tempo', 'gravidade'],
 };
-/** Sorteio uniforme do elemento do cenário (mesma conta no servidor). */
-const pickElement = (env: FocusEnvironmentId, r: number): string => { const a = ENV_ELEMENTS[env]; return a[Math.min(a.length - 1, Math.floor(r * a.length))]; };
+/** Essência com 1, 2, 3 ou 4 elementos (dono, 29/11/2026, spec 15.5). */
+export const ESSENCE_SIZE_ODDS: readonly number[] = [0.6, 0.25, 0.1, 0.05];
+const combosCache = new Map<string, string[][]>();
+/** As essências que contêm o elemento `base`, por nº de elementos (índice 0 = só ele). Espelho literal no servidor. */
+export function essenceCombos(base: string): string[][] {
+  let c = combosCache.get(base);
+  if (!c) {
+    c = [[], [], [], []];
+    for (const id of ESSENCE_ELEMENT_IDS) {
+      const comp = essenceComposition(id);
+      if (comp?.includes(base) && comp.length <= 4) c[comp.length - 1].push(id);
+    }
+    combosCache.set(base, c);
+  }
+  return c;
+}
+/** Sorteia a essência do cenário: um elemento do cenário (uniforme), o tamanho e a combinação. Sem combinação do tamanho, desce um. */
+export function pickEssence(env: FocusEnvironmentId, rng: () => number): string {
+  const a = ENV_ELEMENTS[env];
+  const base = a[Math.min(a.length - 1, Math.floor(rng() * a.length))];
+  const r = rng();
+  let n = 0;
+  for (let acc = ESSENCE_SIZE_ODDS[0]; n < 3 && r >= acc; acc += ESSENCE_SIZE_ODDS[++n]);
+  const combos = essenceCombos(base);
+  while (n > 0 && !combos[n].length) n--;
+  const lista = combos[n];
+  const q = rng();
+  return lista[Math.min(lista.length - 1, Math.floor(q * lista.length))];
+}
 // Ordem FIXA e igual à do servidor (functions/api/_focusJourney.js): a ordem alimenta o sorteio, então não derivar de UNIQUE_FOODS (que segue a ordem das categorias).
 export const JOURNEY_FOODS: readonly string[] = ['🥩', '🥗', '🍎', '☕', '🧃', '🍚', '🍕', '🍭'];
 
@@ -99,7 +127,7 @@ export function chestLoot(seed: number, chest: JourneyChest, keys: readonly stri
   const pick = <T,>(a: readonly T[]): T => a[Math.min(a.length - 1, Math.floor(rng() * a.length))];
   const mat = (): JourneyItem => ({ kind: 'material', id: pick(mats), qty: 1 });
   const food = (): JourneyItem => ({ kind: 'food', id: pick(JOURNEY_FOODS), qty: 1 });
-  const ess = (qty: number): JourneyItem => ({ kind: 'essence', id: pickElement(env, rng()), qty });
+  const ess = (qty: number): JourneyItem => ({ kind: 'essence', id: pickEssence(env, rng), qty });
   const common = (): JourneyItem[] => (rng() < tier.common ? [ess(1)] : [Math.floor(rng() * 5) < 4 ? mat() : food()]);
   if (chest.type === 'common' || !keys.includes(chest.type)) return common();
   /* Baú especial paga 1 item raro (teto por sessão = 1 item/baú). */
@@ -118,7 +146,7 @@ export function completionLoot(seed: number, nth: number, env: FocusEnvironmentI
   if (nth === 1) return chestLoot(seed, { k: 999, at: 1, type: 'common' }, [], env);
   if (nth <= JOURNEY_COMPLETIONS_REWARDED) {
     const rng = mulberry((seed ^ 0xc0ffee) >>> 0);
-    return [{ kind: 'essence', id: pickElement(env, rng()), qty: 1 }, { kind: 'food', id: JOURNEY_FOODS[Math.min(JOURNEY_FOODS.length - 1, Math.floor(rng() * JOURNEY_FOODS.length))], qty: 1 }];
+    return [{ kind: 'essence', id: pickEssence(env, rng), qty: 1 }, { kind: 'food', id: JOURNEY_FOODS[Math.min(JOURNEY_FOODS.length - 1, Math.floor(rng() * JOURNEY_FOODS.length))], qty: 1 }];
   }
   /* Ciclos extras do Pomodoro (§302): do 5º ao 7º foco do dia, UM item simples (baú comum), sem Bits; depois disso nada. */
   if (nth <= JOURNEY_COMPLETIONS_REWARDED + JOURNEY_EXTRA_COMPLETIONS) return chestLoot(seed, { k: 998, at: 1, type: 'common' }, [], env);
