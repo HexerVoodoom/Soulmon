@@ -337,7 +337,7 @@ async function entregar(env, label, notifFor, { lazyFcm = false } = {}) {
       accessToken ??= await getFcmAccessToken(serviceAccount);
       let outcome = 'sent';
       for (const notif of notifs) {
-        const result = await sendFcmPush(sub.token, notif, serviceAccount.project_id, accessToken);
+        const result = await sendFcmPush(sub.token, notif, serviceAccount.project_id, accessToken, env.APP_URL);
         if (result.ok) continue;
         // `NOT_FOUND` é o irmão de `UNREGISTERED` na v1 do FCM: o registro não
         // existe mais do lado do Google. Os dois são permanentes e por TOKEN.

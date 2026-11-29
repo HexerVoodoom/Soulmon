@@ -3,6 +3,7 @@ import { Capacitor } from '@capacitor/core';
 import { PushNotifications } from '@capacitor/push-notifications';
 import { SoulmonAlarm } from '../plugins/SoulmonAlarmPlugin';
 import { VAPID_PUBLIC_KEY } from './vapid';
+import { pushWebIcon } from '../../functions/api/_pushArt.js';
 import { STORAGE_KEYS } from './storageKeys';
 import { readJson, readLocal, removeLocal, writeJson, writeLocal } from './safeStorage';
 import { authHeaders } from './auth';
@@ -59,13 +60,19 @@ export const showNotification = (title: string, options?: NotificationOptions): 
   if (!webNotificationGranted()) return;
 
   const opts: NotificationOptions = {
-    // Os mesmos do `public/sw.js`: ícone grande = mini-visor redondo com a
-    // chama; badge = alfa-only (a barra de status descarta cor — o favicon ali
+    // Os mesmos do `public/sw.js`: ícone grande = mini-visor redondo do TIPO
+    // (sem tipo, a chama); badge = alfa-only (a barra de status descarta cor — o favicon ali
     // virava um bloco preto). Canvas Fora do app, D-F14/D-F15.
-    icon: '/push-large-192.png',
+    icon: pushWebIcon(options?.tag),
     badge: '/badge-96.png',
     requireInteraction: false,
     ...options,
+  };
+
+  // Sem service worker não há `notificationclick`: o toque é tratado aqui.
+  const direta = () => {
+    const n = new Notification(title, opts);
+    n.onclick = () => { window.focus(); n.close(); };
   };
 
   if ('serviceWorker' in navigator) {
@@ -73,14 +80,14 @@ export const showNotification = (title: string, options?: NotificationOptions): 
       if (registration) {
         registration.showNotification(title, opts);
       } else {
-        new Notification(title, opts);
+        direta();
       }
     }).catch(() => {
-      new Notification(title, opts);
+      direta();
     });
   } else {
     try {
-      new Notification(title, opts);
+      direta();
     } catch { /* ignore */ }
   }
 };
