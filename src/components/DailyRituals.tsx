@@ -602,7 +602,7 @@ export function groupLines(lines: AllLine[]): { tasks: AllLine[]; habits: AllLin
 /** A arte própria do tipo no cabeçalho de Tarefas e de Hábitos (spec 3.4). */
 function TipoIcone({ tipo }: { tipo: 'tasks' | 'habits' }) {
   const arte = tipo === 'tasks' ? ESCOLHEDOR_ICON_ART.tarefa : ESCOLHEDOR_ICON_ART.habito;
-  return arte ? <img data-tipo-icone={tipo} src={arte} alt="" width={20} height={20} draggable={false} style={{ verticalAlign: 'middle', marginRight: 6 }} /> : null;
+  return arte ? <img data-tipo-icone={tipo} src={arte} alt="" width={20} height={20} draggable={false} style={{ display: 'inline-block', verticalAlign: 'middle', marginRight: 6 }} /> : null;
 }
 
 /** "Todos" + os 7 dias: o mesmo filtro na Home e no `View all`. */

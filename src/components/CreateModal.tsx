@@ -433,7 +433,7 @@ export function AttributePointsRow({ attributes, isPt }: { attributes: Attribute
               alignItems: 'center',
               gap: 4,
               ...(state === 'high'
-                ? { padding: '2px 8px', borderRadius: 999, boxShadow: `inset 0 0 0 1.5px ${ATTR_INK[a]}`, background: 'color-mix(in srgb, currentColor 14%, transparent)' }
+                ? { padding: '2px 5px', borderRadius: 999, boxShadow: `inset 0 0 0 1.5px ${ATTR_INK[a]}`, background: 'color-mix(in srgb, currentColor 14%, transparent)' }
                 : null),
             }}
           >
