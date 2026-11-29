@@ -22,7 +22,9 @@ export const SPECIAL_CHANCE = 0.4;
 
 /** Tetos diários (D-6, dono 08/11/2026). */
 export const JOURNEY_ITEMS_DAILY_CAP = 28;
-export const JOURNEY_ESSENCES_DAILY_CAP = 8;
+export const JOURNEY_ESSENCES_DAILY_CAP = 24;
+/** Essência por sessão (dono, 29/11/2026): cada jornada dá até 8. */
+export const JOURNEY_SESSION_ESSENCES_CAP = 8;
 /** Teto de itens por sessão (dono, 22/11/2026): 1 item por baú, então = nº de baús. Essência tem teto próprio (diário). */
 export const JOURNEY_SESSION_ITEMS_CAP = { p25: 6, p50: 10 } as const;
 /** Essência por nº de elementos do cenário (1..4): chance no baú comum e qty no baú especial de essência (dono, 22/11/2026). */
@@ -163,12 +165,12 @@ export type JourneyGrants = Record<string, JourneyItem[]>;
 export const journeyItemsCapReached = (ledger: Pick<JourneyLedger, 'items'> | null | undefined): boolean => !!ledger && ledger.items >= JOURNEY_ITEMS_DAILY_CAP;
 
 /** Aplica os tetos do dia: corta o que passa e devolve o que entrou + o razão novo. Idempotente por `claimId`. */
-export function capLoot(ledger: JourneyLedger, claimId: string, items: readonly JourneyItem[]): { granted: JourneyItem[]; ledger: JourneyLedger } {
+export function capLoot(ledger: JourneyLedger, claimId: string, items: readonly JourneyItem[], /** Essência que ESTA jornada já recebeu. */ essRun = 0): { granted: JourneyItem[]; ledger: JourneyLedger } {
   if (ledger.claims.includes(claimId)) return { granted: [], ledger };
   let { items: it, ess } = ledger;
   const granted: JourneyItem[] = [];
   for (const x of items) {
-    if (x.kind === 'essence') { const q = Math.min(x.qty, JOURNEY_ESSENCES_DAILY_CAP - ess); if (q > 0) { granted.push({ ...x, qty: q }); ess += q; } }
+    if (x.kind === 'essence') { const q = Math.min(x.qty, JOURNEY_ESSENCES_DAILY_CAP - ess, JOURNEY_SESSION_ESSENCES_CAP - essRun); if (q > 0) { granted.push({ ...x, qty: q }); ess += q; essRun += q; } }
     else { const q = Math.min(x.qty, JOURNEY_ITEMS_DAILY_CAP - it); if (q > 0) { granted.push({ ...x, qty: q }); it += q; } }
   }
   return { granted, ledger: { ...ledger, items: it, ess, claims: [...ledger.claims, claimId].slice(-80) } };

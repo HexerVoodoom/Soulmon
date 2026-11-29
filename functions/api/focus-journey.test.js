@@ -22,6 +22,15 @@ const at = (min) => vi.setSystemTime(T0 + min * 60_000);
 afterEach(() => vi.useRealTimers());
 
 describe('/api/focus-journey (§247)', () => {
+  it('uma jornada não passa de 8 essências, somando os recibos que ela já tinha', async () => {
+    vi.useFakeTimers(); at(0);
+    const env = envFake();
+    const { active } = await call(env, { action: 'start', mode: 'p50', env: 'forest', keys: ['brejo'], day: DIA });
+    env.store.set(`fjd:${ID}:${DIA}`, JSON.stringify({ day: DIA, items: 0, ess: 8, done: 0, claims: [`${active.sid}:x`], grants: { [`${active.sid}:x`]: [{ kind: 'essence', id: 'agua', qty: 8 }] } }));
+    at(60);
+    const r = await call(env, { action: 'claim' });
+    expect(r.ledger.ess).toBe(8);
+  });
   it('o GET de hoje devolve o que ontem pagou (resposta do claim perdida)', async () => {
     vi.useFakeTimers(); at(0);
     const env = envFake();

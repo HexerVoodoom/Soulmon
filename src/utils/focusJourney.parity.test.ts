@@ -14,12 +14,27 @@ describe('jornada: cliente e servidor pagam igual (§247)', () => {
     for (const e of FOCUS_ENVIRONMENTS) expect(S.ENV_MATERIALS[e.id]).toEqual([...e.materials]);
     expect(S.JOURNEY_SESSION_ITEMS_CAP).toEqual(C.JOURNEY_SESSION_ITEMS_CAP);
     expect(S.ESSENCE_BY_ELEMENTS).toEqual(C.ESSENCE_BY_ELEMENTS);
-    for (const k of ['JOURNEY_ITEMS_DAILY_CAP', 'JOURNEY_ESSENCES_DAILY_CAP', 'JOURNEY_COMPLETIONS_REWARDED', 'JOURNEY_MAX_PAUSES', 'JOURNEY_MAX_PAUSED_MS', 'SPECIAL_CHANCE'] as const) expect(S[k]).toBe(C[k]);
+    for (const k of ['JOURNEY_ITEMS_DAILY_CAP', 'JOURNEY_ESSENCES_DAILY_CAP', 'JOURNEY_SESSION_ESSENCES_CAP', 'JOURNEY_COMPLETIONS_REWARDED', 'JOURNEY_MAX_PAUSES', 'JOURNEY_MAX_PAUSED_MS', 'SPECIAL_CHANCE'] as const) expect(S[k]).toBe(C[k]);
   });
   it('focos extras (§302): do 5º ao 7º do dia dá UM item simples, sem Bits; do 8º em diante, nada (servidor e cliente)', () => {
     for (const M of [S, C]) for (let seed = 0; seed < 50; seed++) {
       for (const n of [5, 6, 7]) { const l = M.completionLoot(seed, n, 'forest'); expect(l).toHaveLength(1); expect(['material', 'food', 'essence']).toContain(l[0].kind); }
       expect(M.completionLoot(seed, 8, 'forest')).toEqual([]);
+    }
+  });
+  it('teto de essência: 8 por jornada e 24 por dia, igual no servidor', () => {
+    expect([C.JOURNEY_SESSION_ESSENCES_CAP, C.JOURNEY_ESSENCES_DAILY_CAP]).toEqual([8, 24]);
+    const cinco = [{ kind: 'essence' as const, id: 'agua', qty: 5 }];
+    for (const M of [S, C]) {
+      let l = M.emptyLedger('2026-11-08');
+      for (let sessao = 0; sessao < 4; sessao++) {
+        const a = M.capLoot(l, `${sessao}:0`, cinco);
+        const b = M.capLoot(a.ledger, `${sessao}:1`, cinco, a.granted[0]?.qty ?? 0);
+        const soma = (a.granted[0]?.qty ?? 0) + (b.granted[0]?.qty ?? 0);
+        expect(soma).toBe(sessao < 3 ? 8 : 0);
+        l = b.ledger;
+      }
+      expect(l.ess).toBe(24);
     }
   });
   it('baús, loot e conclusão iguais em 300 seeds', () => {

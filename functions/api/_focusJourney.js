@@ -6,7 +6,8 @@ export const JOURNEY_KEYS = ['bancada', 'relampago', 'quadrantes', 'brejo', 'elo
 export const JOURNEY_MODES = { p25: { focusMin: 25, chests: 6 }, p50: { focusMin: 50, chests: 10 } };
 export const SPECIAL_CHANCE = 0.4;
 export const JOURNEY_ITEMS_DAILY_CAP = 28;
-export const JOURNEY_ESSENCES_DAILY_CAP = 8;
+export const JOURNEY_ESSENCES_DAILY_CAP = 24;
+export const JOURNEY_SESSION_ESSENCES_CAP = 8;
 export const JOURNEY_SESSION_ITEMS_CAP = { p25: 6, p50: 10 };
 export const ESSENCE_BY_ELEMENTS = {
   1: { common: 0.10, special: 1 }, 2: { common: 0.15, special: 1 }, 3: { common: 0.20, special: 2 }, 4: { common: 0.25, special: 2 },
@@ -109,13 +110,13 @@ export function completionLoot(seed, nth, env) {
 
 export const emptyLedger = (day) => ({ day, items: 0, ess: 0, done: 0, claims: [] });
 
-export function capLoot(ledger, claimId, items) {
+export function capLoot(ledger, claimId, items, essRun = 0) {
   if (ledger.claims.includes(claimId)) return { granted: [], ledger };
   let it = ledger.items;
   let ess = ledger.ess;
   const granted = [];
   for (const x of items) {
-    if (x.kind === 'essence') { const q = Math.min(x.qty, JOURNEY_ESSENCES_DAILY_CAP - ess); if (q > 0) { granted.push({ ...x, qty: q }); ess += q; } }
+    if (x.kind === 'essence') { const q = Math.min(x.qty, JOURNEY_ESSENCES_DAILY_CAP - ess, JOURNEY_SESSION_ESSENCES_CAP - essRun); if (q > 0) { granted.push({ ...x, qty: q }); ess += q; essRun += q; } }
     else { const q = Math.min(x.qty, JOURNEY_ITEMS_DAILY_CAP - it); if (q > 0) { granted.push({ ...x, qty: q }); it += q; } }
   }
   return { granted, ledger: { ...ledger, items: it, ess, claims: [...ledger.claims, claimId].slice(-80) } };
