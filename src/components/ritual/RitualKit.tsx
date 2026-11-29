@@ -78,11 +78,15 @@ export interface RitualDialogProps {
   theme?: 'light' | 'dark';
   /** Tocar no véu, fora do cartão, fecha (01/11/2026, dono: modais do Drive). Opt-in: cerimônias seguem só pelo X. */
   closeOnBackdrop?: boolean;
+  /** MODELO NOVO de popup central (item 22, 25/11/2026): moldura cristal (só a linha turquesa, sem placa) com o título SOLTO
+   *  na mesma linha do ✕ (à direita, quando há `closeLabel`). `titleId` serve de alvo do `labelledBy`. Sem moldura (pele
+   *  minimal ou tema claro) o cartão liso continua e o título vira a manchete de sempre. */
+  cristal?: { title: ReactNode; titleId?: string };
 }
 
 export function RitualDialog({
   label, title, labelledBy, onClose, zIndex = 200, maxWidth = 340, closeLabel, closeLast = false, closeSide = 'start',
-  focusContainer = false, veilRole, children, style, className, theme, closeOnBackdrop = false,
+  focusContainer = false, veilRole, children, style, className, theme, closeOnBackdrop = false, cristal,
 }: RitualDialogProps) {
   const dialogRef = useDialogA11y<HTMLDivElement>(true, onClose);
   const peleComMoldura = useMolduraAtiva();
@@ -109,7 +113,30 @@ export function RitualDialog({
         padding: 16,
       }}
     >
-      {moldura ? (
+      {moldura && cristal ? (
+        <ModalFrame
+          ref={dialogRef}
+          role="dialog"
+          aria-modal="true"
+          variante="cristal"
+          aria-label={label}
+          aria-labelledby={labelledBy}
+          tabIndex={-1}
+          data-theme="dark"
+          className={['sm2-moldura-modal--titulo-inline', 'sm2-moldura-popup-ritual', className].filter(Boolean).join(' ')}
+          style={{ outline: 'none', width: '100%', maxWidth, maxHeight: '90vh' }}
+        >
+          <div className="sm2-popup-cabeca">
+            <h2 id={cristal.titleId} className="sm2-popup-titulo" data-popup-titulo>{cristal.title}</h2>
+            {closeLabel && (
+              <button type="button" className="sm2-popup-fechar" onClick={onClose} aria-label={closeLabel}>
+                <Icon name="close" size={24} tone="inherit" />
+              </button>
+            )}
+          </div>
+          <div className="sm2-popup-ritual-corpo" style={style}>{children}</div>
+        </ModalFrame>
+      ) : moldura ? (
         /* Etapa 3 das molduras: o cartão vira `ModalFrame` (pedra com runas; placa sem título, a manchete mora no miolo). Mesmos
            role/aria/ref/foco; o padding e o gap passam para o miolo (`.sm2-moldura-ritual`). O tema claro (prêmio da manhã) fica liso. */
         <ModalFrame
@@ -155,6 +182,7 @@ export function RitualDialog({
         }}
       >
         {closeLabel && !closeLast && closeButton}
+        {cristal && <p id={cristal.titleId} style={{ ...ritualTitle, padding: closeLabel ? '0 36px' : 0 }}>{cristal.title}</p>}
         {children}
         {closeLabel && closeLast && closeButton}
       </div>
@@ -235,7 +263,7 @@ export function SpriteGlass({ spriteUrl, size = 96, sprite = 64 }: { spriteUrl: 
         alt=""
         width={sprite}
         height={sprite}
-        style={{ width: sprite, height: sprite, display: 'block', marginBottom: 8, imageRendering: 'pixelated' }}
+        style={{ width: sprite, height: sprite, objectFit: 'contain', display: 'block', marginBottom: 8, imageRendering: 'pixelated' }}
       />
     </RitualGlass>
   );

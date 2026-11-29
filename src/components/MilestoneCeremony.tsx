@@ -42,14 +42,16 @@
  *  · fora do vidro, aparelho: `eco` 48 FILL .34/.67/1 (o tier, o mesmo glifo
  *    da lista), Cinzel 20, a frase SEM emoji, a data 12 `muted`, um único
  *    `primary` relacional. Sem ×: a saída é o botão (V1).
+ *
+ * Item 22 (25/11/2026): moldura cristal (só a linha turquesa, sem placa), o
+ * nome do hábito como título solto no topo.
  */
 import { useEffect } from 'react';
 import { Icon } from './ui/Icon';
-import { sm2Hint, sm2Text } from './form/FormKit';
-import { CtaButton } from './ui/CtaButton';
+import { sm2Button, sm2Hint, sm2Text } from './form/FormKit';
 import { TIER_FILL } from './HabitConstancy';
 import { emblemFor } from '../utils/emblemArt';
-import { RitualDialog, RitualGlass, ritualTitle } from './ritual/RitualKit';
+import { RitualDialog, RitualGlass } from './ritual/RitualKit';
 import type { Language } from '../utils/i18n';
 
 interface MilestoneCeremonyProps {
@@ -89,6 +91,8 @@ export function MilestoneCeremony({
       zIndex={300}
       maxWidth={340}
       veilRole="status"
+      // Item 22 (25/11/2026): modelo novo de popup; o nome do hábito é o título solto.
+      cristal={{ title: habitName, titleId: 'mc-title' }}
       style={{ textAlign: 'center', alignItems: 'center' }}
     >
       {/* O VIDRO do marco: o palco em miniatura, com o emblema no canto. */}
@@ -102,7 +106,8 @@ export function MilestoneCeremony({
               height={128}
               data-milestone-sprite
               className={reducedMotion ? undefined : 'sm-milestone-pop'}
-              style={{ width: 128, height: 128, display: 'block', margin: '0 0 4px -40px' }}
+              // -64: a criatura inteira à esquerda, sem o emblema por cima dela.
+              style={{ width: 128, height: 128, objectFit: 'contain', display: 'block', margin: '0 0 4px -64px' }}
             />
           )}
           {emblem && (
@@ -118,15 +123,14 @@ export function MilestoneCeremony({
         </RitualGlass>
       )}
       <Icon name="eco" size={48} fill={TIER_FILL[tier] ?? 0} tone="primary" />
-      <p id="mc-title" style={ritualTitle}>{habitName}</p>
       <p style={{ ...sm2Text, margin: 0 }}>{text}</p>
       {dateLabel && <p style={sm2Hint}>{dateLabel}</p>}
       {/* A saída é relacional, e é a metade do desenho que o dossiê achou em
           comum nos onze apps: o marco não é um aviso que se dispensa, é uma
           coisa que os dois fizeram. */}
-      <CtaButton width="auto" onClick={onDone} style={{ marginTop: 4 }}>
+      <button type="button" onClick={onDone} style={{ ...sm2Button('primary', false, 'lg'), width: '100%', marginTop: 4 }}>
         {isPt ? 'Seguimos juntos' : 'We keep going together'}
-      </CtaButton>
+      </button>
     </RitualDialog>
   );
 }
