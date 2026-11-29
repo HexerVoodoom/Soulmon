@@ -7015,3 +7015,11 @@ Estado da `origin/main` ao reconciliar: o último § é o **§511** (Cristal Fun
 - O nó da árvore e das formas usa o aro do estágio (1 a 5) no lugar do anel em CSS (substitui o de 24/11); a pele sem arte mantém o anel. Estado: brilho (atual), meio apagado (previsto), cinza (trancado).
 - Os três cards do Bosque ganham cabeçalho ilustrado.
 - Falsifica: o dono achar o estado do nó menos legível que no anel, ou o aro apertar o nome no aparelho.
+
+## §P-NOTIF-TOQUE (provisório, a numerar pela dona dos docs) — Notificação abre o app e tem imagem do tipo (29/11/2026, dono)
+
+- **Causa do toque morto:** `AlarmReceiver.kt` publicava a notificação local sem `setContentIntent`; como a local usa a mesma tag do FCM, também substituía o push (que abria o app) por um aviso sem ação.
+- **Decisão:** `PendingIntent.getActivity` imutável para a `MainActivity`. Abre ou foca o app, sem tela específica (não há rota/deeplink). No `sw.js`, só a janela do app conta e foco recusado cai em `openWindow`.
+- **Imagem por tipo:** dono único `functions/api/_pushArt.js` (cópias travadas em `sw.js` e `PushArt.kt`); PNGs montados por `scripts/gen-push-art.mjs` com arte existente. Sem tipo, a chama.
+- **Reverte parte de D-F15** ("FCM sem `image`"): o FCM passa a mandar `image` (faixa 2:1). Rever se a expansão da bandeja incomodar no aparelho.
+- **Não confirmado:** nada foi provado em aparelho.

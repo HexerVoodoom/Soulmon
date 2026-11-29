@@ -2343,12 +2343,16 @@ export const PUSH_HOURS_UTC = PUSH_HOURS_BRT.map(h => (h + 3) % 24).sort((a, b) 
   A última é a **precedência do lembrete de deitar**: com a janela padrão
   (23:00) a noite mandava três pushes em 2h30, e o das 20h é o único dos três
   que pede EXECUÇÃO — então é ele que cede.
-- **Ícones** (`3e758a81`, canvas Fora do app D-F14/D-F15): Web Push e
-  `AlarmReceiver.kt` levam `push-large-192.png` (mini-visor redondo com a chama)
-  como `largeIcon`/`setLargeIcon` e `badge-96.png` alfa-only; o FCM v1 **não tem
-  `largeIcon`** (e `image` viraria BigPicture), então `workers/fcm.js` manda só
-  `android.notification.icon = ic_notification` + `color`. A copy de
-  `_pushCopy.js` e os horários **não mudaram**.
+- **Toque** (29/11/2026): a notificação local do APK leva `setContentIntent`
+  (`PendingIntent.getActivity` para a `MainActivity`); o FCM usa o padrão do
+  Android (abre o launcher); o `sw.js` foca a janela do app ou abre `/?src=push`.
+  Nenhum leva a uma tela específica (não há rota por URL).
+- **Imagens** (29/11/2026; canvas Fora do app D-F14/D-F15 revisto): o tipo sai da
+  tag (`functions/api/_pushArt.js`, com cópias travadas em `public/sw.js` e
+  `PushArt.kt`). Web Push e `AlarmReceiver.kt` usam o redondo do tipo como ícone
+  grande; `workers/fcm.js` manda a faixa 2:1 em `android.notification.image`,
+  além de `icon = ic_notification` e `color`. Sem tipo, a chama
+  (`push-large-192.png`). Badge: `badge-96.png`. PNGs: `scripts/gen-push-art.mjs`.
 - **Dedupe entre os dois canais**: a **tag da copy** é o que impede a duplicata;
   o `AlarmReceiver.kt` usa `notify(tag, 0, …)` casando com o
   `android.notification.tag` do `workers/fcm.js`.

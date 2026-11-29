@@ -2,12 +2,14 @@ package com.soulmon.notifications
 
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.graphics.BitmapFactory
 import android.content.Intent
 import android.os.Build
 import androidx.core.app.NotificationCompat
+import com.soulmon.MainActivity
 import com.soulmon.R
 
 class AlarmReceiver : BroadcastReceiver() {
@@ -31,15 +33,28 @@ class AlarmReceiver : BroadcastReceiver() {
 
         createChannelIfNeeded(notificationManager)
 
+        // O TOQUE: sem `contentIntent` o Android não faz NADA ao tocar (nem o `setAutoCancel` age) — era o defeito de
+        // 29/11/2026. `getActivity` direto (trampoline por receiver é bloqueado no Android 12+); a `MainActivity` é
+        // `singleTask`, então MAIN/LAUNCHER traz a tarefa aberta para a frente ou abre o app.
+        val openApp = Intent(context, MainActivity::class.java)
+            .setAction(Intent.ACTION_MAIN)
+            .addCategory(Intent.CATEGORY_LAUNCHER)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        val contentIntent = PendingIntent.getActivity(
+            context, notificationId, openApp,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
         // Ícone mono = a chama (silhueta pintada no acento); acento `#0B6F68`
-        // (`primary-ink` claro, 6,02:1 sobre a bandeja clara); ícone grande =
+        // (`primary-ink` claro, 6,02:1 sobre a bandeja clara); ícone grande por TIPO (`PushArt`); sem tipo =
         // o mini-visor redondo com a chama (`push_large`, o MESMO PNG do Web
         // Push) — canvas Fora do app, D-F14/D-F15. O FCM (`workers/fcm.js`)
-        // manda os mesmos `icon` e `color`; `largeIcon` não existe no FCM v1.
+        // manda os mesmos `icon` e `color`; o FCM v1 não tem `largeIcon`, leva `image`.
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
             .setColor(0xFF0B6F68.toInt())
-            .setLargeIcon(BitmapFactory.decodeResource(context.resources, R.drawable.push_large))
+            .setLargeIcon(BitmapFactory.decodeResource(context.resources, PushArt.largeIconFor(tag)))
+            .setContentIntent(contentIntent)
             .setContentTitle(title)
             .setContentText(body)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
