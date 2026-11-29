@@ -344,14 +344,16 @@ export function VisorSparks({ style }: { style?: CSSProperties }) {
  * As duas leituras de HP como APARELHO (D-J5): fora do vidro, `.meter` vetor,
  * "You" em `primary-fill`, o outro em `gold-fill` — nunca ❤️, nunca vermelho.
  */
-export function HpBars({ bars }: {
+export function HpBars({ bars, wrapLabel = false }: {
   bars: Array<{ label: string; cur: number; max: number; tone: 'cyan' | 'gold' }>;
+  /** Casa estreita (os 4 inimigos do Elemental Fusion): o rótulo quebra em linhas em vez de virar reticências. */
+  wrapLabel?: boolean;
 }) {
   return (
     <div style={{ display: 'flex', gap: 12, flex: 'none' }}>
       {bars.map(b => (
         <div key={b.label} style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
-          <p style={{ ...sm2Hint, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{b.label}</p>
+          <p style={wrapLabel ? { ...sm2Hint, textAlign: 'center', overflowWrap: 'anywhere' } : { ...sm2Hint, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{b.label}</p>
           <PixelMeter ratio={b.max > 0 ? b.cur / b.max : 0} tone={b.tone} height={10} label={b.label} />
         </div>
       ))}
