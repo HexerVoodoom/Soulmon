@@ -141,12 +141,4 @@ export const PERFIL_IMPACTO = {
     pt: 'Peças do Soulsmith dão um bônus pequeno em combate; melhorar a peça aumenta o bônus, e nenhuma fonte passa do teto.',
     en: 'Soulsmith pieces give a small combat bonus; upgrading a piece raises it, and no source goes past the ceiling.',
   },
-  basico: {
-    pt: 'O elemento do golpe básico decide contra quem você é forte ou fraco no anel de elementos.',
-    en: 'The basic strike element decides who you are strong or weak against on the element ring.',
-  },
-  especial: {
-    pt: 'O efeito mostra o que o especial faz na luta: machuca, cura, protege ou apoia.',
-    en: 'The effect shows what the special does in a fight: hurt, heal, shield or support.',
-  },
 } as const;
