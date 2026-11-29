@@ -11,8 +11,8 @@ import { isSimuladoId } from './_simulados.js';
 import { adminSaveIds } from './_rankAdmin.js';
 import { lerIndice, ordenar } from './_rankIndex.js';
 import { getProfile } from './_profile.js';
-import { cartasGlobaisAtivas } from './_cartasGlobais.js';
-import { ehViolacaoDeChave } from './_entitlements.js';
+import { cartasGlobaisAtivas, presenteDe, PRAZO_PRESENTE_MS } from './_cartasGlobais.js';
+import { applyVerifiedPurchase, ehViolacaoDeChave, GIFT_PROVIDER } from './_entitlements.js';
 
 const QUEUE_MAX = 30;
 export const MAIL_TTL_MS = 3 * 86400_000;
@@ -33,11 +33,14 @@ export function sanitizeMail(m) {
   const bodyPt = texto(m.bodyPt, 400);
   const bodyEn = texto(m.bodyEn, 400);
   if (!mid || !bodyPt || !bodyEn) return null;
+  // Créditos são DERIVADOS da campanha em código (`presenteDe`); o `credits` que vier no registro é ignorado.
+  const presente = m.kind === 'global' ? presenteDe(mid) : null;
   return {
     mid, bodyPt, bodyEn,
     titlePt: texto(m.titlePt, 60) || tituloDe(bodyPt), titleEn: texto(m.titleEn, 60) || tituloDe(bodyEn),
     bits: inteiro(m.bits, MAIL_BITS_MAX), emblems: inteiro(m.emblems, MAIL_EMBLEMS_MAX),
     ...(MAIL_ITEMS.has(m.item) ? { item: m.item } : {}),
+    ...(presente ? { credits: presente.creditos } : {}),
     at: inteiro(m.at, Number.MAX_SAFE_INTEGER),
     read: m.read === true || inteiro(m.claimedAt, Number.MAX_SAFE_INTEGER) > 0,
     claimedAt: inteiro(m.claimedAt, Number.MAX_SAFE_INTEGER),
@@ -61,10 +64,21 @@ const PID_RE = /^[a-zA-Z0-9_-]{8,64}$/;
 const tituloDe = (corpo) => { const f = corpo.split(/(?<=[.!?])\s/)[0] || corpo; return f.length > 60 ? `${f.slice(0, 57)}...` : f; };
 
 /** Tem prêmio e ainda não foi resgatado. */
-export const pendingReward = (m) => (m.bits > 0 || m.emblems > 0 || !!m.item) && !m.claimedAt;
+export const pendingReward = (m) => (m.bits > 0 || m.emblems > 0 || m.credits > 0 || !!m.item) && !m.claimedAt;
+
+/** Presente de Créditos não resgatado e fora do prazo: 7 dias da entrega, nunca além do fim da campanha + 7 dias. */
+const presenteVencido = (m, now) => {
+  if (!(m.credits > 0) || m.claimedAt) return false;
+  const p = presenteDe(m.mid);
+  return !p || now >= Math.min(m.at, p.ate) + PRAZO_PRESENTE_MS;
+};
+
+/** Crédito só existe com a trava do D1 e com o dono provado por token (sem os dois, não entrega nem paga). */
+const podePagarPresente = (env) => !!env?.DB && !!env?.FIREBASE_PROJECT_ID;
 
 /** Sem prêmio pendente e velha demais (contada do envio, ou do resgate se foi depois). */
-const expirada = (m, now) => !pendingReward(m) && m.at > 0 && now - Math.max(m.at, m.claimedAt) > MAIL_TTL_MS;
+const expirada = (m, now) => presenteVencido(m, now)
+  || (!pendingReward(m) && m.at > 0 && now - Math.max(m.at, m.claimedAt) > MAIL_TTL_MS);
 
 /** Corta a fila no teto sem nunca perder carta com prêmio pendente: sai primeiro a mais antiga SEM prêmio. */
 function cortar(q) {
@@ -188,6 +202,7 @@ export async function readMail(env, kv, id, now = Date.now()) {
   if (!isSimuladoId(id)) {
     for (const g of cartasGlobaisAtivas(now)) {
       if (rec.done.includes(g.mid) || rec.q.some(m => m.mid === g.mid)) continue;
+      if (presenteDe(g.mid) && !podePagarPresente(env)) continue;
       const msg = sanitizeMail({ ...g, at: now });
       if (!msg) continue;
       msg.read = false; msg.claimedAt = 0;
@@ -245,26 +260,40 @@ async function reivindicar(db, id, mid, now) {
  * lista vazia. O prêmio vem do registro do servidor. Marca a carta como lida e resgatada; ela continua na caixa até ser apagada ou expirar.
  * `db` (o D1, `env.DB`): com ele, cada carta é reivindicada por INSERT único (`mailclaim:<id>:<mid>`, §381), e N pedidos paralelos
  * pagam uma vez; carta cuja linha já existe é só marcada como resgatada. Sem D1, a transição depende do KV (janela de corrida de antes).
+ *
+ * CRÉDITOS (carta-presente): saem pela MESMA via das compras (`applyVerifiedPurchase`, pedido `gift:<campanha>:<id>`): trava da conta,
+ * linha única `grant:` no D1 e `consumedOrders`. Exigem `env`; vêm ANTES das reivindicações, então falha ali não prende outra carta.
  */
-export async function claimMail(kv, id, mids, now = Date.now(), db) {
+export async function claimMail(kv, id, mids, now = Date.now(), db, env) {
   const rec = await ler(kv, id);
   const alvo = mids === null ? null : alvoDe(mids);
-  const candidatas = rec.q.filter(m => pendingReward(m) && (!alvo || alvo.has(m.mid)));
+  const candidatas = rec.q.filter(m => pendingReward(m) && (!alvo || alvo.has(m.mid))
+    && !(m.credits > 0 && (!podePagarPresente(env) || isSimuladoId(id) || presenteVencido(m, now))));
   if (!candidatas.length) return [];
   const ganhas = new Set();
-  for (const m of candidatas) if (!db || await reivindicar(db, id, m.mid, now)) ganhas.add(m.mid);
+  for (const m of candidatas.filter(c => c.credits > 0)) {
+    const { duplicate } = await applyVerifiedPurchase(env, id, {
+      orderId: `${GIFT_PROVIDER}:${m.mid.slice('global:'.length)}:${id}`,
+      grantTier: null, grantCredits: m.credits, grantFrame: null, provider: GIFT_PROVIDER, productId: m.mid, purchaseToken: null,
+    });
+    if (!duplicate) ganhas.add(m.mid);
+  }
+  const reivindicadas = [];
+  for (const m of candidatas.filter(c => !(c.credits > 0))) {
+    if (!db || await reivindicar(db, id, m.mid, now)) { ganhas.add(m.mid); reivindicadas.push(m.mid); }
+  }
   const granted = [];
   const resgatadas = new Set(candidatas.map(m => m.mid));
   rec.q = rec.q.map(m => {
     if (!resgatadas.has(m.mid)) return m;
-    if (ganhas.has(m.mid)) granted.push({ mid: m.mid, titlePt: m.titlePt, titleEn: m.titleEn, bits: m.bits, emblems: m.emblems, ...(m.item ? { item: m.item } : {}) });
+    if (ganhas.has(m.mid)) granted.push({ mid: m.mid, titlePt: m.titlePt, titleEn: m.titleEn, bits: m.bits, emblems: m.emblems, ...(m.credits ? { credits: m.credits } : {}), ...(m.item ? { item: m.item } : {}) });
     return { ...m, read: true, claimedAt: now };
   });
   try {
     await gravar(kv, id, rec);
   } catch (err) {
     // A caixa não gravou: solta as reivindicações desta chamada, senão o retry acharia a linha e o prêmio nunca seria pago.
-    if (db) for (const mid of ganhas) await db.prepare('DELETE FROM order_claims WHERE order_id = ?').bind(claimRow(id, mid)).run();
+    if (db) for (const mid of reivindicadas) await db.prepare('DELETE FROM order_claims WHERE order_id = ?').bind(claimRow(id, mid)).run();
     throw err;
   }
   return granted;

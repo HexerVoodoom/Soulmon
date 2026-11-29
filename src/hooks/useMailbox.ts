@@ -59,21 +59,29 @@ export function useMailbox<S extends MailState & { friends?: string[]; playerDay
     if (granted.length) setState(prev => applyGrants(prev, granted));
   }, [setState]);
 
+  /** Os Créditos do presente moram no servidor: relê o saldo depois de resgatar (falha = a sincronização de sempre cobre). */
+  const syncCredits = useCallback(async () => {
+    const ent = await (await import('../utils/entitlements')).fetchEntitlement().catch(() => null);
+    if (ent) setState(prev => ({ ...prev, credits: ent.credits, accountTier: ent.tier }));
+  }, [setState]);
+
   /** Resgata UMA carta. Devolve o que o servidor entregou agora (vazio se já tinha sido resgatada). Lança sem rede. */
   const claim = useCallback(async (mid: string): Promise<MailGrant[]> => {
     const { granted } = await (await api()).claimMail(saveId, [mid]);
     credit(granted);
+    if (mail.some(m => m.mid === mid && (m.credits ?? 0) > 0)) await syncCredits();
     setMail(l => markClaimed(l, new Set([mid]), Date.now()));
     return granted;
-  }, [saveId, credit]);
+  }, [saveId, mail, credit, syncCredits]);
 
   /** Resgata tudo: as que tinham item viram lidas e resgatadas. Devolve o que saiu agora. */
   const claimAll = useCallback(async (): Promise<MailGrant[]> => {
     const { granted } = await (await api()).claimMail(saveId, 'all');
     credit(granted);
+    if (mail.some(m => (m.credits ?? 0) > 0 && !m.claimedAt)) await syncCredits();
     setMail(l => markClaimed(l, new Set(granted.map(g => g.mid)), Date.now()));
     return granted;
-  }, [saveId, credit]);
+  }, [saveId, mail, credit, syncCredits]);
 
   /** Apaga uma carta. `blocked` = o servidor recusou por haver item pendente (peça confirmação e repita com `force`). */
   const remove = useCallback(async (mid: string, force = false): Promise<'removed' | 'blocked'> => {

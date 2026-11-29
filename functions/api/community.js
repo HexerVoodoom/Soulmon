@@ -1689,7 +1689,7 @@ async function handleCommunity(context) {
     const denied = await denyUnlessOwner(id);
     if (denied) return denied;
     if (body.all !== true && !midsValidos(body.mids)) return json({ error: 'invalid mids' }, 400);
-    return json({ ok: true, granted: await claimMail(kvOrThrow(env), id, body.all === true ? null : body.mids, Date.now(), env.DB ?? null) });
+    return json({ ok: true, granted: await claimMail(kvOrThrow(env), id, body.all === true ? null : body.mids, Date.now(), env.DB ?? null, env) });
   }
   // { id, mids[], force? } ou { id, scope: 'read' }. Carta com prêmio pendente só sai com `force: true`.
   if (action === 'mailDelete' && method === 'POST') {

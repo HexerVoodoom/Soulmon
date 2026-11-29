@@ -1,5 +1,9 @@
 # Status do Soulmon — registro vivo
 
+> ## 29/11/2026 — Carta-presente de 50 Créditos (`feat/carta-presente-50`)
+> - **Feito (PR, sem merge):** carta global com Créditos creditados só no servidor, janela 29–30/11 BRT, resgate em 7 dias; basta merge/deploy web.
+> - **Em aberto:** a janela só vale se o deploy sair antes de 30/11 23:59 BRT.
+
 > ## 29/11/2026 — Elemental Fusion: barras de HP dos 4 inimigos não se sobrepõem (`fix/match3-hp`)
 > - **Causa:** a fileira usava `alignSelf: flex-end` (largura pelo texto) e a barra não era presa à casa; com "Soulmon selvagem" em uma linha, passava de 360 px.
 > - **Feito:** fileira ocupa a linha, casa máx. 84 px (era 92), barra presa à casa, rótulo quebra em 2 linhas. Medido em Edge headless (320 a 768 px): vão de 14 px; sprites 44/64 px inalterados.

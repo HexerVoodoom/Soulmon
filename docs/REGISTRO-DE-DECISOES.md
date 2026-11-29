@@ -7010,6 +7010,13 @@ Estado da `origin/main` ao reconciliar: o último § é o **§511** (Cristal Fun
 - Chances (dono, mesmo dia): cada baú da trilha ganha 1 essência certa + 2ª em 60%, para quase toda jornada bater 8; itens e a proporção 60/25/10/5 iguais.
 - Elemento do cenário presente em toda essência, sem peso extra (confirmado). Revelar o Soulmon mantém os Fragmentos (confirmado).
 
+## §P-CARTA-PRESENTE (provisório, a numerar pela dona dos docs) — Carta-presente de 50 Créditos (29/11/2026, dono)
+
+- **Decisão:** quem abrir a caixa de 29/11 00:00 até 30/11 23:59 BRT recebe uma carta do Papus com 50 Créditos, resgatável por 7 dias da entrega. Plano grátis e conta nova incluídos; a demo local (sem conta e sem rede) não recebe.
+- **Dinheiro:** valor só em `_cartasGlobais.js` (`creditos`); crédito pela via das compras (`applyVerifiedPurchase`, pedido `gift:<campanha>:<saveId>`). Sem D1 ou sem `FIREBASE_PROJECT_ID` não entrega nem paga. O pedido `gift:` não vai à conferência de reembolso e sobrevive à exclusão da conta.
+- **Farming:** 1 por e-mail verificado (não há login anônimo; `+tag` conta como outro e-mail). Sem proteção nova: o saldo não se transfere.
+- **Desligar:** `ativa: false` para entrega e resgate.
+
 ## §P5-ARTE-EVO (provisório, a numerar pela dona dos docs) — Aros de arte no Centro de Evolução e cabeçalhos no Bosque (29/11/2026, dono)
 
 - O nó da árvore e das formas usa o aro do estágio (1 a 5) no lugar do anel em CSS (substitui o de 24/11); a pele sem arte mantém o anel. Estado: brilho (atual), meio apagado (previsto), cinza (trancado).

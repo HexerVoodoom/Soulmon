@@ -33,7 +33,30 @@ export const CARTAS_GLOBAIS = [
       npc: 'hexsmith',
     },
   },
+  // PRESENTE DE 50 CRÉDITOS (dono, 29/11/2026). `creditos` é a ÚNICA fonte do valor: nunca vem da carta gravada nem do cliente.
+  // Entregue a quem abrir a caixa entre `desde` e `ate` (até 30/11 23:59 BRT); resgatável por `PRAZO_PRESENTE_MS` a partir da entrega.
+  {
+    id: 'presente-50-creditos-2026-11',
+    ativa: true,
+    desde: Date.UTC(2026, 10, 29, 3, 0),
+    ate: Date.UTC(2026, 11, 1, 3, 0),
+    creditos: 50,
+    carta: {
+      titlePt: 'Um presente para você',
+      titleEn: 'A gift for you',
+      bodyPt: 'Um presente para você: obrigado por jogar! Aqui vão 50 diamantes para o seu Soulmon.',
+      bodyEn: 'A gift for you: thank you for playing! Here are 50 diamonds for your Soulmon.',
+      npc: 'mensageiro',
+    },
+  },
 ];
+
+export const PRAZO_PRESENTE_MS = 7 * 86400_000;
+
+/** A campanha com Créditos desta carta (`mid`), ou `null`. `ativa: false` desliga também o resgate. */
+export function presenteDe(mid) {
+  return CARTAS_GLOBAIS.find(g => g.ativa === true && (g.creditos ?? 0) > 0 && `global:${g.id}` === mid) ?? null;
+}
 
 /** As cartas globais vigentes em `now`, já com `mid` e `kind`. */
 export function cartasGlobaisAtivas(now = Date.now()) {
