@@ -59,11 +59,12 @@ function escolherPrimeira(pt: boolean): void {
   clicarContinuar(pt);
 }
 
-/** Áreas → dificuldades → forças → ponto de partida, e para na 1ª pergunta de nascimento (Faixa E: o nome completo). */
+/** Áreas → dificuldades → forças → sono → ponto de partida, e para na 1ª pergunta de nascimento (Faixa E: o nome completo). */
 export function responderMetas(pt = false): void {
   escolherPrimeira(pt); // o que melhorar
   escolherPrimeira(pt); // o que atrapalha
   escolherPrimeira(pt); // forças
+  clicarContinuar(pt);  // horário de dormir (já vem preenchido)
   clicarContinuar(pt);  // ponto de partida (tudo vem marcado)
 }
 

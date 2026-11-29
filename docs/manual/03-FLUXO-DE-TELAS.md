@@ -603,7 +603,7 @@ O inventário de quem dispara o quê é `docs/FILA-DE-MODAIS.md`.
 
 ```ts
 PRESENTATION_ORDER = ['welcomeTour', 'triage', 'dungeonReturn', 'feiraEvento', 'evoStats', 'nightmare', 'dream', 'dailyReport', 'evoRecap', 'areaIntro',
-  'mapTutorial', 'catalogOnboarding', 'dayGoals', 'checkIn', 'levelUp', 'evolveTask', 'groveMilestone', 'catalogLevelInvite', 'restSetup',
+  'mapTutorial', 'catalogOnboarding', 'dayGoals', 'checkIn', 'levelUp', 'evolveTask', 'groveMilestone', 'catalogLevelInvite',
   'unlockToast', 'noticeToast', PRESENTATION_IDLE]   // PRESENTATION_IDLE = 'welcome'
 ```
 

@@ -225,7 +225,7 @@ describe('cenário do dono: dia novo + level-up + prédio do mapa + compromisso 
 // depois; o teto de 3 modais vale POR ABERTURA do app (o hook acumula o que já foi mostrado).
 // ---------------------------------------------------------------------------
 describe('usePresentationQueue — início de dia (acordar, teto de 3)', () => {
-  const MANHA: PresentationReady = { nightmare: true, dream: true, dailyReport: true, dayGoals: true, checkIn: true, levelUp: true, evolveTask: true, restSetup: true };
+  const MANHA: PresentationReady = { nightmare: true, dream: true, dailyReport: true, dayGoals: true, checkIn: true, levelUp: true, evolveTask: true, stepsInvite: true };
 
   it('dormindo à espera de ser acordado: a fila fica ociosa; ao acordar o PESADELO entra logo (D-68)', () => {
     const { result, rerender } = renderHook((p: { hold: boolean }) => usePresentationQueue({ ready: MANHA, holdDayStart: p.hold }), { initialProps: { hold: true } });
@@ -258,7 +258,7 @@ describe('usePresentationQueue — início de dia (acordar, teto de 3)', () => {
     expect(vistos).toEqual(['nightmare', 'dailyReport', 'dayGoals']);
     a.unmount();
     // próxima ABERTURA (hook novo, `shown` vazio): o que sobrou aparece
-    const b = renderHook(() => usePresentationQueue({ ready: { levelUp: true, evolveTask: true, restSetup: true } }));
+    const b = renderHook(() => usePresentationQueue({ ready: { levelUp: true, evolveTask: true, stepsInvite: true } }));
     expect(b.result.current.current).toBe('levelUp');
   });
 });

@@ -32,7 +32,9 @@ import { soulmonIntroLines } from '../utils/soulmonIntro';
 import { sizeNotice, sizeSeedOf } from '../utils/spriteScale';
 import { getPassive, rollPetPassive } from '../utils/passives';
 import { ScreenSkeleton } from './ui/ScreenSkeleton';
-import { sm2Button, sm2Hint, sm2Label, sm2Text, sm2TitleStyle, Field, FieldWarn, CheckRow, Chip } from './form/FormKit';
+import { sm2Button, sm2Hint, sm2Label, sm2Text, sm2TitleStyle, Field, FieldWarn, CheckRow, Chip, TimeField } from './form/FormKit';
+import { DEFAULT_SLEEP_WINDOW, onboardingSleepWindow } from '../utils/restSetup';
+import type { RestWindow } from '../utils/restWindow';
 import { STORAGE_KEYS } from '../utils/storageKeys';
 import { readLocal, writeLocal, writeJson, removeLocal } from '../utils/safeStorage';
 import { readOracleDraft, writeOracleDraft, clearOracleDraft } from '../utils/oracleDraft';
@@ -211,6 +213,8 @@ export type OnboardingCompleteData = {
   /** 11/10/2026: a PRIMEIRA TAREFA (editável; `undefined` = a pessoa esvaziou o
    *  campo). Esforço 1; o `App.tsx` a grava em `tasks`. */
   firstTask?: FirstTaskDraft;
+  /** O horário de dormir/acordar do passo de sono (25/11/2026). Ausente no 'upgrade': o horário salvo fica. */
+  restWindow?: RestWindow;
   catalogChoice?: {
     areas: LifeArea[];
     struggles: StruggleId[];
@@ -502,6 +506,8 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
   const STARTER_STEP = -12;
   // DEMO LOCAL: a escolha dos 5 iniciais aberta pelo botão DEMO do portão (código de telemetria 37).
   const DEMO_LOCAL_PICK = -13;
+  // O HORÁRIO DE DORMIR (dono, 25/11/2026): era um modal da Home; mora entre as forças e o ponto de partida (telemetria 51, código novo; `onboardingStepCode`).
+  const SLEEP_STEP = -16;
   /** A ordem do onboarding ANTES da escolha grátis/próprio — é o trecho que o
    *  rascunho do portão (`gateDraft.ts`) sabe retomar. */
   const QUIZ_STEPS = ORACLE_QUESTIONS.map((_, i) => QUIZ_START + i);
@@ -511,7 +517,7 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
   const RITUAL_PAGO = [1, 2, 3, 4];
   const PRE_ESCOLHA = [
     NAME_STEP, ...QUIZ_STEPS, ...DEEP_STEPS,
-    GOAL_STEP, STRUGGLE_STEP, STRENGTH_STEP, STARTER_STEP, ...RITUAL_PAGO, CHOICE_STEP,
+    GOAL_STEP, STRUGGLE_STEP, STRENGTH_STEP, SLEEP_STEP, STARTER_STEP, ...RITUAL_PAGO, CHOICE_STEP,
   ];
 
   // No upgrade o ritual começa direto na primeira pergunta: a intro só existe
@@ -636,6 +642,8 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
   const [areas, setAreas] = useState<LifeArea[]>(gate?.areas ?? []);
   const [struggles, setStruggles] = useState<StruggleId[]>(gate?.struggles ?? []);
   const [strengths, setStrengths] = useState<StrengthId[]>(gate?.strengths ?? []);
+  const [sleepStart, setSleepStart] = useState(gate?.sleepStart ?? DEFAULT_SLEEP_WINDOW.start);
+  const [sleepEnd, setSleepEnd] = useState(gate?.sleepEnd ?? DEFAULT_SLEEP_WINDOW.end);
   /** Itens do ponto de partida que a pessoa DESMARCOU (o resto entra). */
   const [starterOff, setStarterOff] = useState<string[]>(gate?.starterOff ?? []);
   const starterSet = useMemo(
@@ -779,7 +787,7 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
     isUpgrade ? 0
       : step >= QUIZ_START && step < QUIZ_END ? 1
         : step >= DEEP_START && step < DEEP_END ? 2
-          : [GOAL_STEP, STRUGGLE_STEP, STRENGTH_STEP, STARTER_STEP].includes(step) ? 3
+          : [GOAL_STEP, STRUGGLE_STEP, STRENGTH_STEP, SLEEP_STEP, STARTER_STEP].includes(step) ? 3
             : 0;
 
   /** Um passo está respondido? B1/B4/B5 + 01/10/2026 — tudo obrigatório,
@@ -790,6 +798,8 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
     if (s === GOAL_STEP) return areas.length > 0;
     if (s === STRUGGLE_STEP) return struggles.length > 0;
     if (s === STRENGTH_STEP) return strengths.length > 0;
+    // Horário de dormir: já vem preenchido; esvaziar vale o padrão (`onboardingSleepWindow`).
+    if (s === SLEEP_STEP) return true;
     // Ponto de partida: ≥1 item mantido (catálogo sem sugestão nenhuma não
     // tranca ninguém — o tutorial do app cobre esse caso).
     if (s === STARTER_STEP) return starterSet.length === 0 || starterKept.length > 0;
@@ -976,11 +986,11 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
   useEffect(() => {
     if (!noPortao) return;
     writeGateDraft({
-      soulGoal, soulStruggle, consent, areas, struggles, strengths,
+      soulGoal, soulStruggle, consent, areas, struggles, strengths, sleepStart, sleepEnd,
       step: passoGravado, nickname, answers, testAnswers, starterOff,
       fullName, birthDate, birthDateText, birthTime, birthCity, timeUnknown,
     });
-  }, [noPortao, passoGravado, soulGoal, soulStruggle, consent, areas, struggles, strengths,
+  }, [noPortao, passoGravado, soulGoal, soulStruggle, consent, areas, struggles, strengths, sleepStart, sleepEnd,
     nickname, answers, testAnswers, starterOff, fullName, birthDate, birthDateText, birthTime, birthCity, timeUnknown]);
 
   // WP1.7 — grava o rascunho a cada mudança, só DENTRO do ritual pago (do nome
@@ -1207,7 +1217,8 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
     if (step === NAME_STEP) { setStep(gate?.step === undefined && !ambraVista.current ? AMBRA_INTRO : QUIZ_START); return; }
     if (step === GOAL_STEP) { setStep(STRUGGLE_STEP); return; }
     if (step === STRUGGLE_STEP) { setStep(STRENGTH_STEP); return; }
-    if (step === STRENGTH_STEP) { setStarterOff([]); setStep(STARTER_STEP); return; }
+    if (step === STRENGTH_STEP) { setStep(SLEEP_STEP); return; }
+    if (step === SLEEP_STEP) { setStarterOff([]); setStep(STARTER_STEP); return; }
     // Faixa E: nome completo, data, hora e cidade vêm ANTES do ovo (no upgrade/ritual o fluxo antigo segue).
     if (step === STARTER_STEP) { setStep(1); return; }
     // Gate 18+ (D-06): a MESMA data do mapa astral confirma a idade mínima.
@@ -1255,7 +1266,8 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
     if (step === GOAL_STEP) { setStep(DEEP_END - 1); return; }
     if (step === STRUGGLE_STEP) { setStep(GOAL_STEP); return; }
     if (step === STRENGTH_STEP) { setStep(STRUGGLE_STEP); return; }
-    if (step === STARTER_STEP) { setStep(STRENGTH_STEP); return; }
+    if (step === SLEEP_STEP) { setStep(STRENGTH_STEP); return; }
+    if (step === STARTER_STEP) { setStep(SLEEP_STEP); return; }
     if (step === CHOICE_STEP) { setStep(FAVORITE_STEP - 1); return; }
     // 13.19: da escolha do personagem volta-se ao reveal demo (a leitura
     // continua lá).
@@ -1542,6 +1554,7 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
     clearGateDraft();
     const catalogChoice = { areas, struggles, strengths, itemIds: starterKept.map(i => i.id) };
     const firstTask = firstTaskFrom(firstTaskValue, areas, isPt) ?? undefined;
+    const restWindow = isUpgrade ? undefined : onboardingSleepWindow(sleepStart, sleepEnd);
     if (flow === 'demo' && demoCharacterId) {
       await onComplete({
         mode: 'demo',
@@ -1552,6 +1565,7 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
         initialActivities: [],
         catalogChoice,
         firstTask,
+        restWindow,
         soulGoal: soulGoal.trim(),
         soulStruggle: soulStruggle.trim(),
         consent: consent ?? undefined,
@@ -1571,6 +1585,7 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
         initialActivities: [],
         catalogChoice,
         firstTask,
+        restWindow,
         soulGoal: soulGoal.trim(),
         soulStruggle: soulStruggle.trim(),
         consent: consent ?? undefined,
@@ -1692,7 +1707,7 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
 
   /** Onde a seta de voltar existe (B6). Espelha os ramos de `back()`. */
   const temVolta = !oracleDebugOpen && (
-    [GOAL_STEP, STRUGGLE_STEP, STRENGTH_STEP, STARTER_STEP, DEMO_PICK].includes(step)
+    [GOAL_STEP, STRUGGLE_STEP, STRENGTH_STEP, SLEEP_STEP, STARTER_STEP, DEMO_PICK].includes(step)
     || (step === CHOICE_STEP && !comprado && luz.fase === null) // comprou: não se volta atrás do que já foi pago
     || (step === DEMO_LOCAL_PICK && !isEmbedMode())
     || (step >= 1 && step < FAVORITE_STEP)
@@ -1802,7 +1817,7 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
             "Back" de texto no pé de cada tela saíram. Onde não há volta (a
             primeira tela, o nome logo depois da conta, a tela de tentar de
             novo, a geração, os reveals), a seta não aparece. */}
-        {temVolta && <BackArrow onClick={back} language={isPt ? 'pt-BR' : 'en-US'} />}
+        {temVolta && <BackArrow minimal onClick={back} language={isPt ? 'pt-BR' : 'en-US'} />}
 
         {/* Três pontos, um por bloco (ver `bloco`). `role=progressbar` com
             valuetext falado — leitor de tela diz "bloco 2 de 3", sem contar
@@ -2121,6 +2136,20 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
             </StepShell>
           );
         })()}
+
+        {/* SLEEP_STEP — o horário de dormir (25/11/2026). A tela não julga a noite nem sugere duração. */}
+        {step === SLEEP_STEP && (
+          <StepShell title={isPt ? 'A que horas seu Soulmon dorme?' : 'When does your Soulmon sleep?'}
+            hint={isPt ? 'Escolha a hora de dormir e a de acordar.' : 'Pick a bedtime and a wake-up time.'}>
+            <div className="sm2-conta-times">
+              <TimeField ariaLabel={isPt ? 'Dorme' : 'Sleeps'} value={sleepStart} onChange={setSleepStart} />
+              <TimeField ariaLabel={isPt ? 'Acorda' : 'Wakes'} value={sleepEnd} onChange={setSleepEnd} />
+            </div>
+            <button type="button" style={{ ...sm2Button('primary'), width: '100%', marginTop: 24 }} onClick={next}>
+              {isPt ? 'Continuar' : 'Continue'}
+            </button>
+          </StepShell>
+        )}
 
         {/* STARTER_STEP — B4: o ponto de partida (o starter set do catálogo,
             `recommendStarterSet`) agora mora no onboarding. Tudo vem marcado;

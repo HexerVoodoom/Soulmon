@@ -64,7 +64,6 @@ const EXCECOES: Readonly<Record<string, Partial<Record<Regra, number>>>> = {
   'PetStageDecor.tsx': { fontSize: 2 },
   'PixelizerCard.tsx': { checkbox: 1 },
   'ProtectProgressModal.tsx': { fontSize: 1 },
-  'RestSetupModal.tsx': { fontSize: 1 },
   'SoulmonOnboarding.tsx': { fontSize: 3 },
   'TalentTree.tsx': { fontSize: 2 },
   'catalog/CatalogMindNotice.tsx': { checkbox: 1 },

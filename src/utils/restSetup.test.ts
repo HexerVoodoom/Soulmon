@@ -1,20 +1,29 @@
-import { describe, it, expect } from 'vitest';
-import { shouldShowRestSetup, isMorning } from './restSetup';
+import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { DEFAULT_SLEEP_WINDOW, onboardingSleepWindow } from './restSetup';
+import { PRESENTATION_ORDER } from './presentationQueue';
 
-describe('shouldShowRestSetup — horário de dormir obrigatório (D-24)', () => {
-  it('aparece enquanto não confirmado: save novo, save antigo sem o campo e false explícito', () => {
-    expect(shouldShowRestSetup({ confirmed: undefined })).toBe(true);
-    expect(shouldShowRestSetup({ confirmed: false })).toBe(true);
+describe('onboardingSleepWindow — horário perguntado no onboarding', () => {
+  it('guarda as horas digitadas', () => {
+    expect(onboardingSleepWindow('22:30', '06:15')).toEqual({ start: '22:30', end: '06:15' });
   });
-
-  it('some só depois de confirmar (true)', () => {
-    expect(shouldShowRestSetup({ confirmed: true })).toBe(false);
+  it('vazio ou ilegível vale o padrão, lado a lado', () => {
+    expect(onboardingSleepWindow('', undefined)).toEqual(DEFAULT_SLEEP_WINDOW);
+    expect(onboardingSleepWindow('25:00', '06:00')).toEqual({ start: '23:00', end: '06:00' });
+    expect(onboardingSleepWindow('21:00', 'cedo')).toEqual({ start: '21:00', end: '07:00' });
   });
+});
 
-  it('a hora não decide se aparece — só o texto (manhã antes das 12h)', () => {
-    expect(isMorning(new Date(2026, 9, 2, 8, 0))).toBe(true);
-    expect(isMorning(new Date(2026, 9, 2, 11, 59))).toBe(true);
-    expect(isMorning(new Date(2026, 9, 2, 12, 0))).toBe(false);
-    expect(isMorning(new Date(2026, 9, 2, 21, 0))).toBe(false);
+describe('o modal de sono saiu da Home (25/11/2026)', () => {
+  const app = readFileSync(new URL('../App.tsx', import.meta.url), 'utf8');
+  it('não há intersticial de sono na fila nem no App', () => {
+    expect(PRESENTATION_ORDER as readonly string[]).not.toContain('restSetup');
+    expect(app).not.toContain('RestSetupModal');
+  });
+  it('o nascimento grava os mesmos campos de antes; sem horário no dado, o save não é tocado', () => {
+    expect(app).toContain('writeLocal(STORAGE_KEYS.AUTO_SLEEP_START, sono.start');
+    expect(app).toContain('writeLocal(STORAGE_KEYS.AUTO_SLEEP_END, sono.end');
+    expect(app).toContain('window: sono, windowConfirmed: true');
+    expect(app.match(/\.\.\.restDoOnboarding\(prev\),/g)).toHaveLength(2);
   });
 });

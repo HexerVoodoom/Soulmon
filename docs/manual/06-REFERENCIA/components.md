@@ -2076,10 +2076,7 @@ Cadeado dos prédios trancados por Vínculo (Tarefa A, 07/10/2026): `LockGlyph` 
 **Régua:** `src/components/StepsInviteModal.render.test.tsx`.
 
 ### `src/components/RestSetupModal.tsx`
-**Dono de:** o convite do sono (G8, 01/10/2026): explica e configura Janela de Descanso + sono automático, intersticial `restSetup` (antes de `welcome`).
-**Exports:** `RestSetupModal`, `RestSetupModalProps`.
-**Chamado por:** `src/App.tsx`
-**Régua:** `src/components/RestSetupModal.render.test.tsx`.
+⚰️ **Apagado em 25/11/2026 (pedido do dono).** O horário de dormir e acordar virou o passo de sono do `SoulmonOnboarding` (entre as forças e o ponto de partida); a Home não pergunta mais. A edição segue em Configurações.
 
 ### `src/components/nav/cornerAnchor.ts`
 **Dono de:** a âncora ÚNICA dos botões do canto superior esquerdo/direito (H9, 02/10/2026): caixa de 56, anel de 44, topo e lado, cor e brilho — para o Mapa, a casinha e o voltar-ao-mapa das folhas ficarem sempre no mesmo lugar.
