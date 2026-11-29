@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react';
-import { NodeArt, NODE_GLASS, NODE_SIZE, NODE_SPRITE, type SoulNodeVisual } from './nodeArt';
+import { NodeArt, NODE_GLASS, NODE_SIZE, NODE_SPRITE, medidasDoSlot, type SoulNodeSlot, type SoulNodeVisual } from './nodeArt';
+import { useMolduraAtiva } from '../../contexts/UiSkinContext';
 
 export type { SoulNodeVisual };
 
@@ -24,6 +25,8 @@ interface SoulNodeProps {
   ringColor?: string;
   /** Rodada 7 (I5): brilho (glow) na cor dada — o ramo que lidera. */
   glowColor?: string;
+  /** O aro de arte do estágio (spec §25.1). */
+  slot?: SoulNodeSlot;
   /** Rótulo acessível COMPLETO: nome + situação + o que o toque faz (V2). */
   label: string;
   title?: string;
@@ -53,8 +56,10 @@ interface SoulNodeProps {
  * (88 ≥ 44).
  */
 export function SoulNode({
-  visual, sprite, silhouette = false, busy = false, ringColor, glowColor, label, title, onClick, pressed,
+  visual, sprite, silhouette = false, busy = false, ringColor, glowColor, slot, label, title, onClick, pressed,
 }: SoulNodeProps) {
+  const comArte = useMolduraAtiva();
+  const sobra = slot && comArte ? medidasDoSlot(slot) : null;
   const box: CSSProperties = {
     position: 'relative',
     display: 'block',
@@ -66,13 +71,16 @@ export function SoulNode({
     background: 'transparent',
     cursor: onClick ? 'pointer' : undefined,
     borderRadius: '50%',
-    ...(glowColor ? { boxShadow: `0 0 var(--sm2-evo-glow-blur, 12px) var(--sm2-evo-glow-spread, 2px) ${glowColor}` } : null),
+    // O aro de arte passa da caixa: a margem reserva o espaço para não encostar no nome.
+    ...(sobra ? { marginBlock: `${sobra.sobraEmCima}px ${sobra.sobraEmBaixo}px` } : null),
+    ...(glowColor && !sobra ? { boxShadow: `0 0 var(--sm2-evo-glow-blur, 12px) var(--sm2-evo-glow-spread, 2px) ${glowColor}` } : null),
   };
   const inset = (NODE_SIZE - NODE_GLASS) / 2;
 
   const body = (
     <>
-      <NodeArt visual={visual} busy={busy} ringColor={ringColor} />
+      {/* Com o aro de arte o brilho do ramo sai do próprio aro (um halo só), na cor do glow. */}
+      <NodeArt visual={visual} busy={busy} ringColor={sobra && glowColor ? glowColor : ringColor} slot={slot} />
       <span
         className="sm2-visor"
         data-node-glass

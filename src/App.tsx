@@ -159,6 +159,7 @@ import {
 } from './utils/careRules';
 import { feedTimesFor, rubHealFor } from './utils/careCaps';
 import { applyRub, applyFeed, rubDecision } from './utils/careUpdaters';
+import { avisarGanhoDoItem } from './components/avisarGanhoDoItem';
 import { applySpecialItem, specialRefusal, chipsUsedThisStage, CHIPS_PER_STAGE, reduceChipsUsedThisStage, REDUCE_CHIPS_PER_STAGE } from './utils/specialItemUse';
 import { playerDayKey, playerDayIso, dayKeyToIso } from './utils/playerDay';
 import { REVIEW_EMPTY } from './utils/mente/revisao';
@@ -181,7 +182,7 @@ import {
 } from './utils/notificationPermission';
 // `CHIP_BOOST`/`HEART_HEAL` saíram daqui de propósito: os números do uso de item
 // especial agora são lidos uma vez só, dentro de `utils/specialItemUse.ts`.
-import { ALL_SHOP_ITEMS, SPECIAL_ITEMS, HEART_ITEM_EMOJI, GLITCHTAMA_EMOJI, SPARK_HOME_ENERGY } from './utils/shop';
+import { ALL_SHOP_ITEMS, SPECIAL_ITEMS, HEART_ITEM_EMOJI, GLITCHTAMA_EMOJI } from './utils/shop';
 import { getDungeonBest, rollDungeonHeartDrop } from './utils/dungeonBase';
 import { heartDropBonus, rollPetPassive, getPassive } from './utils/passives';
 import { recordMood, moodFor, moodSummary, type MoodValue } from './utils/mood';
@@ -4286,6 +4287,10 @@ export default function App() {
         toast(language === 'pt-BR' ? '✨ A energia já está cheia. A Faísca te espera.' : '✨ Energy is already full. The Spark will wait.');
         return;
       }
+      if (refused === 'already-full' && special.kind === 'premium') {
+        toast(language === 'pt-BR' ? '⭐ A fome está quase cheia. A comida premium te espera.' : '⭐ Hunger is almost full. The premium food will wait.');
+        return;
+      }
       if (refused === 'already-full') {
         // Copy §5.1: a vida cheia recusa PROTEGENDO o item — a fala é da
         // criatura ("Tô firme. Guarda essa."), kind `steady` de `petVoice.ts`.
@@ -4305,35 +4310,29 @@ export default function App() {
       if (special.kind === 'reset' && !window.confirm(language === 'pt-BR'
         ? 'Zerar Benevolência, Harmonia e Poder? Isso não pode ser desfeito.'
         : 'Reset Benevolence, Harmony and Power to zero? This cannot be undone.')) return;
+      // O aviso do que ENTROU é medido sobre o save de antes, pela mesma regra do updater.
+      const avisarGanho = (extra?: string) => avisarGanhoDoItem(gameState, foodEmoji, agora.getTime(), language, extra);
       setGameState(prev => applySpecialItem(prev, foodEmoji, agora).state);
       dispararFeedAnim(foodEmoji);
       avisarCoach('feed');
 
       if (special.kind === 'chip' && special.reduce) {
         const n = reduceChipsUsedThisStage(gameState) + 1;
-        toast(language === 'pt-BR'
+        avisarGanho(language === 'pt-BR'
           ? `Este Soulmon pode receber ${REDUCE_CHIPS_PER_STAGE} chips redutores neste estágio · ${n} de ${REDUCE_CHIPS_PER_STAGE}`
           : `This Soulmon can get ${REDUCE_CHIPS_PER_STAGE} reducer chips this stage · ${n} of ${REDUCE_CHIPS_PER_STAGE}`);
       } else if (special.kind === 'chip') {
         const n = chipsUsedThisStage(gameState) + 1;
-        toast(language === 'pt-BR'
+        avisarGanho(language === 'pt-BR'
           ? `Este Soulmon pode receber ${CHIPS_PER_STAGE} chips neste estágio · ${n} de ${CHIPS_PER_STAGE}`
           : `This Soulmon can get ${CHIPS_PER_STAGE} chips this stage · ${n} of ${CHIPS_PER_STAGE}`);
       }
+      if (special.kind !== 'chip') avisarGanho();
       if (special.kind === 'glitchtama') {
         toast(language === 'pt-BR' ? '🌀 Glitchtama! +10% de progressão de evolução por 7 dias' : '🌀 Glitchtama! +10% evolution progress for 7 days');
       }
-      if (special.kind === 'spark') {
-        toast(language === 'pt-BR' ? `✨ Faísca de Alma! +${SPARK_HOME_ENERGY} de energia` : `✨ Soul Spark! +${SPARK_HOME_ENERGY} energy`);
-      }
       if (special.kind === 'potion') {
         toast(language === 'pt-BR' ? '🧪 Poção dada. Na próxima evolução o Soulmon carrega este elemento.' : '🧪 Potion given. At the next evolution your Soulmon carries this element.');
-      }
-      if (special.kind === 'dish') {
-        toast(language === 'pt-BR' ? `🍽️ ${special.namePt}! Fome cheia e o reforço do prato.` : `🍽️ ${special.nameEn}! Fully fed, with the dish boost.`);
-      }
-      if (special.kind === 'premium') {
-        toast(language === 'pt-BR' ? '⭐ Comida premium! Fome bem cheia' : '⭐ Premium food! Hunger well filled');
       }
       return;
     }
@@ -4351,6 +4350,7 @@ export default function App() {
     }
 
     playFeed();
+    avisarGanhoDoItem(gameState, foodEmoji, now, language);
     // A janela é lida do `prev`, e NÃO da leitura de fora: dois toques dentro do
     // mesmo lote do React veriam o mesmo `gameState` e a segunda comida furaria
     // o teto. Aqui a segunda passada já enxerga o timestamp da primeira. A
@@ -4364,7 +4364,7 @@ export default function App() {
     atenderRefeicao('snack');
     dispararFeedAnim(foodEmoji);
     avisarCoach('feed');
-  }, [gameState.foodInventory, gameState.careCaps, gameState.healthPoints, gameState.maxHealthPoints, language, guardWake]);
+  }, [gameState.foodInventory, gameState.careCaps, gameState, language, guardWake]);
 
   /* ☀️🌤️🌙 CHECK-IN DA JANELA (beta-2 4.1, `utils/checkIns.ts`): a recompensa sai TODA do updater (`claimCheckIn` reconfere a janela
      sobre o `prev` — dois toques no mesmo lote pagam uma vez) e o toast vem do resultado da MESMA chamada, fora do updater. */
@@ -9108,6 +9108,7 @@ export default function App() {
                 onGoToBuilding={handleMaterialGoTo}
                 demoMode={demo}
                 onFeed={handleFeed}
+                effectState={gameState}
                 onShower={handleShower}
                 hasNewItems={newItemsReady}
                 onBackpackSeen={handleBackpackSeen}

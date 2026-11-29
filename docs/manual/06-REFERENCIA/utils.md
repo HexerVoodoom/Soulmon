@@ -5030,6 +5030,14 @@ Dono da regra "OU ampulheta OU relógio" das criaturas de tempo (§324): `umMoti
 
 **Dono de:** o mini-tutorial da Home com a Ambra: ordem dos passos, máquina pura (avança só com o gesto do passo), quem recebe (`shouldStartHomeCoach`: onboarding concluído hoje, nada concluído, chave `home:ambra` ausente) e a missão do 1º passo sem duplicar (`ensureMeetTask`). **Régua:** `src/utils/homeCoach.test.ts`.
 
+### `src/utils/itemEffects.ts` (29/11/2026)
+
+**Dono de:** o que um item dá (`nominalEffect`), o que entra neste save (`applyItem`, `previewItem`) e os textos PT/EN (`effectLines`, `effectNotes`, `effectSummary`, `dishGivesText`). Não tem número próprio: roda `applyFeed`/`applySpecialItem` e compara. **Régua:** `src/utils/itemEffects.test.ts`.
+
+### `src/utils/dishEffectText.ts` (29/11/2026)
+
+**Dono de:** `effectText`, o efeito do prato em texto (reexportado por `utils/restaurantCopy.ts`).
+
 ### `src/utils/referenciaVisual.ts` (fix/redraw-vesca, 29/11/2026)
 
 **Dono de:** a referência visual de um REDESENHO da forma atual: a arte da forma anterior (a do mesmo galho; quem trocou de galho usa a do nível anterior que viveu; a alternativa equipada vence a original; rookie usa o BB; sem arte anterior, nada). Nunca a própria arte.
