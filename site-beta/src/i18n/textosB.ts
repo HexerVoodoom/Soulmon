@@ -206,7 +206,7 @@ const en: typeof pt = {
       ['Can I leave whenever I want?', 'Yes. You decide when to leave the test, and account deletion is under Settings, Your data. Just remember that Google counts 14 consecutive days of participation.'],
       ['Do I need to report bugs?', 'No, it is optional. After your first session we will ask one quick question; any feedback helps improve the game.'],
       ['Are there in-app purchases?', 'The game has a shop, but during the beta purchases are test-only: nobody is charged.'],
-      ['What happens after the beta?', 'Early access comes before the official launch in January. We'll let participants know.'],
+      ['What happens after the beta?', 'Early access comes before the official launch in January. We will let participants know.'],
       ['What happens to my data?', 'Your email is used only for the beta invitation. To have it removed, write from that address to ' + CONTATO + '.'],
     ],
   },
