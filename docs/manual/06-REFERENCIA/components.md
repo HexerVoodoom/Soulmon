@@ -2755,3 +2755,15 @@ Modal "Avaliar / Agora nao" mostrado depois da evolucao (App.tsx).
 ### `src/components/coach/HomeCoach.tsx`
 
 **Dono de:** o roteiro PT/EN do mini-tutorial da Home e o alvo de cada passo sobre o `CoachMark`. A máquina é `utils/homeCoach.ts`; quem liga os gestos é o `App.tsx`.
+
+### `src/components/ItemEffects.tsx` (29/11/2026)
+
+**Dono de:** o efeito de um item em tela (caixa Poder/Harmonia/Benevolência + linhas de fome, energia, vida e reforço): o que o item dá, ou o que entrou. **Régua:** `src/components/home/Mochila.efeitos.render.test.tsx`.
+
+### `src/components/avisarGanhoDoItem.tsx` (29/11/2026)
+
+**Dono de:** o aviso depois de usar comida, prato ou chip, com o valor real aplicado. **Chamado por:** `src/App.tsx`. **Régua:** `src/components/home/Mochila.efeitos.render.test.tsx`.
+
+### `src/components/ui/AttributePointsRow.tsx` (29/11/2026)
+
+**Dono de:** a caixa dos 3 atributos com ícone e cor (saiu de `CreateModal.tsx`; aceita valor negativo).
