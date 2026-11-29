@@ -6996,3 +6996,10 @@ Estado da `origin/main` ao reconciliar: o último § é o **§511** (Cristal Fun
 - Chances por tamanho: 60/25/10/5% (dono). Todo drop contém um elemento do cenário (sorteado entre os dele); sem combinação do tamanho, desce um. Quantidades e tetos diários iguais.
 - "Elemento principal com mais chance" foi lido como: o do cenário está sempre na essência. Peso diferente entre os elementos do mesmo cenário não foi criado.
 - `ESSENCE_MAX_KEYS` 271 → 290: com o catálogo inteiro alcançável o teto antigo cortaria essências do save.
+
+## §P-NPC-TRAVA (provisório, a numerar pela dona dos docs) — A fala do NPC não vira inerte quando é irmã direta (29/11/2026, bug do dono)
+
+- **Causa:** `useDialogA11y.hideOthers` poupava `[data-npc-sequence]` só como DESCENDENTE do irmão (`querySelector`). No `App` a fala é irmã direta do `<main>`: um diálogo montado depois a inertizava (pintada por cima, sem toque). O teste de 20/10 (`f33fd5ce9`) embrulhava a fala numa `div` que o app não tem.
+- **Decisão:** o mesmo seletor vale para `matches` e `querySelector`. Régua: `useDialogA11y.introDePredio.render.test.tsx`.
+- **Não confirmado:** o fluxo exato do aparelho não foi reproduzido.
+- **Em aberto:** com a folha montada sob a fala, o 1º voltar fecha a folha escondida e o 2º pula a fala.
