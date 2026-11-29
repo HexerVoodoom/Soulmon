@@ -22659,7 +22659,7 @@ async function onRequest10({ request, env }) {
 }
 __name(onRequest10, "onRequest");
 
-// ../.wrangler/tmp/pages-qNqZcJ/functionsRoutes-0.8455372948467156.mjs
+// ../.wrangler/tmp/pages-kT2Svl/functionsRoutes-0.864072342376972.mjs
 var routes = [
   {
     routePath: "/api/account",
