@@ -73,6 +73,8 @@ interface SettingsPageProps {
   onReplayWelcomeTour?: () => void;
   /** Glossário (HelpModal). */
   onOpenGlossary: () => void;
+  /** O grupo Ajuda foi expandido (tutorial da Home). */
+  onHelpOpen?: () => void;
   /** "Pedir revisão do meu Soulmon" (Ajuda): estado e toque do pedido da forma equipada. Sem ele a linha não existe. */
   review?: ReviewRowState;
   /** Cartões de estudo do jogador (Revisão da Malha): ler/editar fora do Ateliê (decisão do dono 25/10). */
@@ -281,6 +283,7 @@ export function SettingsPage({
   onOpenGuide,
   onReplayWelcomeTour,
   onOpenGlossary,
+  onHelpOpen,
   review,
   onOpenStudyCards,
   notificationsEnabled,
@@ -690,7 +693,8 @@ export function SettingsPage({
       </Group>
 
       {/* ── AJUDA ─────────────────────────────────────────────────────────── */}
-      <Group title={isPt ? 'Ajuda' : 'Help'}>
+      <div data-coach="help" style={{ display: 'contents' }}>
+      <Group title={isPt ? 'Ajuda' : 'Help'} onOpenChange={o => { if (o) onHelpOpen?.(); }}>
         <ActionRow label={t.settings.openGuide} onClick={onOpenGuide} />
         {onReplayWelcomeTour && <ActionRow label={isPt ? 'Rever o tutorial' : 'Replay tutorial'} onClick={onReplayWelcomeTour} />}
         <ActionRow label={t.settings.openGlossary} onClick={onOpenGlossary} />
@@ -726,6 +730,7 @@ export function SettingsPage({
         <ReviewSoulmonRow language={language} review={review} />
         <p className="sm2-num" style={{ ...sm2Hint, minHeight: 24, display: 'flex', alignItems: 'center' }}>Soulmon {APP_VERSION}</p>
       </Group>
+      </div>
 
       {/* ── SOBRE — os três limites da §16 da bíblia (`docs/NARRATIVA-E-UNIVERSO.md`),
              em voz de PRODUTO. É a exceção declarada ao registro diegético

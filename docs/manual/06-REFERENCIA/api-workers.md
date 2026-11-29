@@ -937,3 +937,7 @@ Registros de nomes (telas, features, minigames) e faixas de tempo usados por `ap
 ## Sincronização 17/11/2026 (`6b7773143..65ba36dc7`)
 
 `_companheiroInvocado.js`: novos `ARQUETIPOS_EVOCACAO`, `NOMES_ARQUETIPO_EVOCACAO` e `tituloEEvocador(t)`; o gatilho aceita o título de classe em `state.soulmonClassTitles[estágio]` quando falta o cache `soulmonEvocacao` (REGISTRO §468; paridade em `companheiroInvocado.parity.test.js`). `_chatKnowledge.data.js` regenerado (`KNOWLEDGE_HASH`).
+
+### `functions/api/_coachSeen.js` (25/11/2026)
+
+**Dono de:** a forma segura do `coachSeen` do save (tutoriais de apontar já vistos): chaves `[a-z0-9:_-]{1,60}` sem repetir, teto 50. Chamado por `save.js`. **Régua:** `functions/api/save.coachSeen.test.js`.

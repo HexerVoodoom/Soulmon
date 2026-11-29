@@ -213,6 +213,8 @@ interface CompanionHUDProps {
   speakSignal?: { n: number; kind: PetVoiceKind };
   /** Ritmo das refeições: o cartão da Home pede para abrir a mochila (bump). */
   openBackpackSignal?: number;
+  /** Mudou = fecha a Mochila (o tutorial da Home fecha depois de comer). */
+  closeBackpackSignal?: number;
   /** WP3.3 — o nome do pet. B1 (02/10/2026): NÃO é mais desenhado sob o pet
    *  (mora no header da Home, `HomeHud`); só rotula a Mochila. */
   petDisplayName?: string;
@@ -419,6 +421,7 @@ export const CompanionHUD = memo(function CompanionHUD({
   onFeed,
   onShower,
   onBackpackSeen,
+  closeBackpackSignal,
   onSleep,
   isSleeping = false,
   onPet,
@@ -1110,6 +1113,9 @@ export const CompanionHUD = memo(function CompanionHUD({
     setMochilaOpen(true);
     onBackpackSeen?.();
   }, [openBackpackSignal]);
+  useEffect(() => {
+    if (closeBackpackSignal) setMochilaOpen(false);
+  }, [closeBackpackSignal]);
 
   /* Brincar pelo deck. Célula inerte nem chega aqui (o botão não chama). Sem
      energia = a criatura recusa NO BALÃO — os dois toasts 🎈 do `handlePlay`

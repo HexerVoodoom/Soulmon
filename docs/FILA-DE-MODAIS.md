@@ -29,6 +29,7 @@
 | # | id | O que é | Dono do "visto" (gravado AO MOSTRAR) | Fecha por |
 |---|---|---|---|---|
 | 1 | `welcomeTour` | **DESLIGADO pelo dono em 17/11/2026 (nunca abre sozinho; replay manual em Configurações > Ajuda)** — tour do corvo (primeiro uso) | `STORAGE_KEYS.WELCOME_TOUR_SHOWN`, ao fechar (uma vez por aparelho; só quem nunca concluiu nada) | "Let's go" / Skip / Esc / voltar |
+| 1b | `homeCoach` | mini-tutorial da Home com a Ambra (25/11/2026; `utils/homeCoach.ts` + `components/coach`): só no dia do onboarding e sem nada concluído; véu + luva; cada passo avança pelo gesto real; segura a fila até acabar | `coachSeen` (`home:ambra`) no save, ao mostrar | último passo / Pular / Esc / voltar |
 | 2 | `triage` | "Arrumar a pilha" — a ÚNICA aberta por toque | nada (o gesto é o pedido) | resolver / fechar / voltar |
 | 2b | `dungeonReturn` | beta3 A2: o Soulmon VOLTOU SOZINHO da masmorra (energia/HP acabou) — modal CENTRALIZADO com o que rendeu; aviso de gesto, sem classe de início de dia | nada (a conta já foi acertada em `dungeonAway` ao voltar) | Ótimo / voltar |
 | 2c | `feiraEvento` | Feira do Chefe (28/10/2026, `docs/PLANO-FEIRA-CHEFE.md`): a VOLTA da Missão encontrou um mistério (chefe com "Atacar", desafio do dia ou dia calmo com agradecimento a colher) — `FeiraEventoSheet` centralizado; aviso de gesto, sem classe de início de dia; INERTE com a Feira desligada (servidor sem `evento`) | `STORAGE_KEYS.FEIRA_EVENTO_VISTO` (`<k>:<kind>:<dia>`), gravado ao MOSTRAR; a sala da Feira reabre à mão | Fechar / voltar |
