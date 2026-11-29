@@ -19,7 +19,7 @@
  * `src/assets/icons/evoluir-btn.png`: se ele existir, é usado como MOLDURA/
  * fundo do botão (9-slice não é necessário: `background-size: 100% 100%`); se
  * não existir, vale o CSS. Nada mais muda. ARTE INSTALADA em 04/10/2026
- * (entrega do dono, alfa real, 468×137 = 3× de 156×46): com ela, o CSS de
+ * (trocada em 29/11/2026 pela placa dourada exclusiva, alfa real, 633×146 para 240×56): com ela, o CSS de
  * `[data-evolve-art="image"]` (fim do `index.css`) tira a placa, o contorno de
  * `box-shadow` e o pulso — a moldura é a imagem. O RÓTULO continua sendo texto vivo
  * ("Evoluir"/"Evolve", PT+EN, acessível) por cima da arte — por isso a imagem
