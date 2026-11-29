@@ -39,6 +39,11 @@ export function useUiSkin(): UiSkinContextValue {
   return ctx;
 }
 
+/** Como `useUiSkin`, mas devolve `null` fora do provider (linhas de Ajustes montadas em árvores soltas/testes). */
+export function useUiSkinOpcional(): UiSkinContextValue | null {
+  return useContext(UiSkinContext);
+}
+
 /**
  * A moldura de arte dos modais/telas vale nesta pele? `true` na 'arte'; `false` na 'minimal' (folha lisa, sem arte e sem borda).
  * Diferente de `useUiSkin`, NÃO lança fora do provider (testes e árvores soltas): lá vale 'arte'. Reativo à troca de pele.
