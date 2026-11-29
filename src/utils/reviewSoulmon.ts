@@ -49,6 +49,7 @@ export function reviewPollDelay(ageMs: number): number | null {
 const ACTIVE: ReviewStatus[] = ['pendente', 'pendente-sem-chave', 'avaliando', 'aguardando-regeneracao', 'regenerando', 'limite-diario', 'aguardando-equipe'];
 /** Pedido ainda sem resposta (o botao fica inativo e o texto diz "em revisao"). */
 export function isActive(r: Pick<ReviewReport, 'status' | 'createdAt'> | null | undefined, now = Date.now()): boolean {
+  if (r?.status === 'aguardando-equipe') return true; // avaliação manual: sem prazo
   return !!r && ACTIVE.includes(r.status) && now - r.createdAt < REVIEW_POLL.giveUpMs;
 }
 

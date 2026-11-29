@@ -7036,3 +7036,9 @@ Estado da `origin/main` ao reconciliar: o último § é o **§511** (Cristal Fun
 - **Defeito:** "Gerar de novo" (Centro de Evolução), "Tentar de novo" e a regeneração do "Pedir revisão do meu Soulmon" podiam ir ao provedor sem a imagem da forma anterior; a revisão só usava `refs` gravadas na geração.
 - **Agora:** o app manda a arte da forma anterior equipada (`utils/referenciaVisual.ts`); o pedido de revisão leva `referenceUrl` (aditivo; só o token é aceito, o host é o nosso) e o servidor a prefere às `refs` do registro, nunca o sprite reclamado. App antigo continua com as `refs` gravadas.
 - **De fora:** "Gerar personagem" (`force`) sorteia outra criatura e segue sem referência; o grátis do cristal (`free-rookie`) também.
+
+## §P-REVISAO-MANUAL (provisório, a numerar pela dona dos docs) — Revisão de sprite é manual (29/11/2026, dono)
+
+- **Gatilho:** desenho com anatomia imprópria recebeu "tudo certo" da avaliação automática.
+- **Decisão:** nenhum veredito nem regeneração sem o dono. Todo pedido fica `aguardando-equipe` (sem prazo), o dono recebe e-mail (Resend) e decide em `/gm/reviews`: `regenerar` (forma anterior como referência; troca o sprite do jogador; falha devolve o pedido à fila) ou `sem-problema`. Vale também para pedidos antigos, inclusive os respondidos "tudo certo" (guardados 90 dias).
+- **Esteira antiga:** só com a variável `REVIEW_AUTO=1` (desligada). Sobrescreve a decisão de 10/11/2026.

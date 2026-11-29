@@ -125,4 +125,4 @@
   X-Content-Type-Options: nosniff
   X-Robots-Tag: noindex
   Cache-Control: no-store
-  Content-Security-Policy: default-src 'none'; script-src 'sha256-f9LqI4fXMyNeJm80HYmXGet/G6vtv1NOYrboEUF1NQ4=' https://www.gstatic.com https://apis.google.com; style-src 'unsafe-inline'; img-src 'self' https: data:; connect-src 'self' https://*.googleapis.com https://*.firebaseapp.com; frame-src https://*.firebaseapp.com https://accounts.google.com; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'none'; script-src 'sha256-TCfcF4P40qmfrIvX117icBmi9ArYwFnwrpiWBtkcS+M=' https://www.gstatic.com https://apis.google.com; style-src 'unsafe-inline'; img-src 'self' https: data:; connect-src 'self' https://*.googleapis.com https://*.firebaseapp.com; frame-src https://*.firebaseapp.com https://accounts.google.com; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
