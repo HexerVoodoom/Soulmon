@@ -75,8 +75,8 @@ export const HUGE_RATE = 0.05;
 export const TINY_RATE = 0.05;
 export const SMALL_RATE = 0.2;
 
-/** Multiplicador por porte sobre o NORMAL do mesmo estágio (`tiny` = 50%, dono 29/11/2026; no bebê o piso `SCALE_MIN` segura a leitura). `huge` não pode levar o rookie acima de `ROOKIE_MAX_TARGET`. */
-export const PROFILE_FACTOR: Readonly<Record<SizeProfile, number>> = { standard: 1, small: 0.88, tiny: 0.5, huge: 1.22 };
+/** Multiplicador por porte. `huge` não pode levar o rookie acima de `ROOKIE_MAX_TARGET`. */
+export const PROFILE_FACTOR: Readonly<Record<SizeProfile, number>> = { standard: 1, small: 0.88, tiny: 0.7, huge: 1.22 };
 
 /** FNV-1a 32 bits + mistura final → [0, 1). Estável entre execuções e aparelhos. */
 export function seedUnit(seed: string): number {

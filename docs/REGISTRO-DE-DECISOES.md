@@ -7010,8 +7010,9 @@ Estado da `origin/main` ao reconciliar: o último § é o **§511** (Cristal Fun
 - Chances (dono, mesmo dia): cada baú da trilha ganha 1 essência certa + 2ª em 60%, para quase toda jornada bater 8; itens e a proporção 60/25/10/5 iguais.
 - Elemento do cenário presente em toda essência, sem peso extra (confirmado). Revelar o Soulmon mantém os Fragmentos (confirmado).
 
-## §P-TINY-50 (provisório, a numerar pela dona dos docs) — Minúsculo a 50% do normal e inimigo grande desenhado como rookie (29/11/2026, dono)
+## §P-TINY-50 (provisório, a numerar pela dona dos docs) — Inimigo grande desenhado como rookie; minúsculo fica em 70% (29/11/2026, dono)
 
-- **Decisão:** `PROFILE_FACTOR.tiny` 0,70 → 0,50 do porte normal do mesmo estágio (revê §537 só neste número; enorme, pequeno, chances e balanceamento iguais). Piso `SCALE_MIN` 0,15 mantido: só o bebê minúsculo encosta nele.
-- **Bug achado junto (LumenMantralun):** `scaleStageOf` lia só o começo da chave; `mantralun-ultimate` virava rookie e o palco o desenhava a ~1/3 do normal. Agora vale o estágio no começo ou no fim.
-- **O que falsificaria:** o dono achar o minúsculo ilegível no aparelho.
+- **Decisão:** o porte minúsculo segue ×0,70 do normal (§537 sem mudança).
+- **Bug corrigido (LumenMantralun):** `scaleStageOf` lia só o começo da chave; `mantralun-ultimate` virava rookie e o palco o desenhava a ~1/3 do normal. Agora vale o estágio no começo ou no fim.
+- **Alternativa que perdeu:** minúsculo a 50% do normal.
+- **O que falsificaria:** inimigo champion ou maior voltar a aparecer pequeno no combate.
