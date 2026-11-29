@@ -3,6 +3,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, waitFor, cleanup } from '@testing-library/react';
 import { GuildSheet } from './GuildSheet';
+import { duelSide } from '../../../functions/api/_duel.js';
 
 const vista = () => ({
   id: 'g1', name: 'Roda', weekKey: '2026-W41', code: 'ABCD2345', isHost: true, size: 3, full: false,
@@ -40,6 +41,32 @@ describe('GuildSheet room="guerra" (lote Guerra da Arena)', () => {
     await waitFor(() => expect(container.querySelector('[data-guerra-buscar]')).not.toBeNull());
     fireEvent.click(container.querySelector('[data-guerra-buscar]')!);
     await waitFor(() => expect((globalThis.fetch as any).mock.calls.some((c: any[]) => String(c[0]).includes('guildWarSeek'))).toBe(true));
+  });
+
+  it('guerra resolvida: "Watch Battle" lê o replay e abre a luta, sem procurar outra guerra', { timeout: 30000 }, async () => {
+    server(vista());
+    const antes = globalThis.fetch as any;
+    const lado = duelSide({ evolutionStage: 'rookie', perfectDays: 3 });
+    globalThis.fetch = vi.fn(async (url: string) => {
+      const action = new URL(url, 'https://x.dev').searchParams.get('action')!;
+      if (action === 'guildWar') return new Response(JSON.stringify({ war: { waiting: null, last: { day: '2026-01-01', outcome: 'win', duels: ['win'], size: 2, enemy: 'Rivals' } } }), { status: 200 });
+      if (action === 'guildWarReplay') return new Response(JSON.stringify({ replay: { enemy: 'Rivals', duels: [{ seed: 7, me: lado, opp: lado }] } }), { status: 200 });
+      return antes(url);
+    }) as never;
+    const { container } = render(<GuildSheet {...base} room="guerra" />);
+    await waitFor(() => expect(container.querySelector('[data-guerra-assistir]')?.textContent).toContain('Watch Battle'));
+    fireEvent.click(container.querySelector('[data-guerra-assistir]')!);
+    await waitFor(() => expect(document.querySelector('[data-guild-war-replay]')).not.toBeNull(), { timeout: 20000 });
+    const chamadas = (globalThis.fetch as any).mock.calls.map((c: any[]) => String(c[0]));
+    expect(chamadas.some((u: string) => u.includes('guildWarReplay'))).toBe(true);
+    expect(chamadas.some((u: string) => u.includes('guildWarSeek'))).toBe(false);
+  });
+
+  it('sem guerra ainda: não há botão de assistir', async () => {
+    server(vista());
+    const { container } = render(<GuildSheet {...base} room="guerra" />);
+    await waitFor(() => expect(container.querySelector('[data-guerra-buscar]')).not.toBeNull());
+    expect(container.querySelector('[data-guerra-assistir]')).toBeNull();
   });
 
   it('sem clã: uma frase, sem formulário de criar e sem botão de ir ao Salão', async () => {

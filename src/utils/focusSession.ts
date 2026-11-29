@@ -3,11 +3,34 @@
  * e quantos focos já fecharam (os ciclos 25/5). Vive no aparelho: sobrevive a sair da Oficina e a recarregar.
  * Puro nas regras (`normalizeSession`); só `load/save` tocam o storage.
  */
-import type { JourneyItem } from './focusJourney';
+import type { JourneyGrants, JourneyItem } from './focusJourney';
+import { mergeItems } from './journeyItemInfo';
 import { readJson, removeLocal, writeJson } from './safeStorage';
 import { STORAGE_KEYS } from './storageKeys';
 
-export interface FocusSessionState { taskId: string; taskName: string; collected: JourneyItem[]; cycles: number; /** Algum foco da sessão deu a chave do Calabouço (§301). */ key?: boolean }
+export interface FocusSessionState {
+  taskId: string; taskName: string; collected: JourneyItem[]; cycles: number;
+  /** Algum foco da sessão deu a chave do Calabouço (§301). */
+  key?: boolean;
+  /** Jornadas (`sid`) desta sessão: só os recibos delas entram em `collected`. */
+  sids?: string[];
+  /** Recibos já somados em `collected`: o mesmo recibo nunca soma duas vezes (sobrevive a recarregar). */
+  receipts?: string[];
+}
+
+const textos = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string' && x.length > 0 && x.length <= 60).slice(-80) : []);
+
+/** O que os recibos de uma jornada pagaram, fora os de `menos`. */
+export const journeyItemsOf = (grants: JourneyGrants, sid: string, menos: ReadonlySet<string>): JourneyItem[] =>
+  Object.keys(grants).filter(id => id.startsWith(`${sid}:`) && !menos.has(id)).flatMap(id => grants[id]);
+
+/** Liga a jornada `sid` à sessão e soma em `collected` os recibos dela ainda não somados. Nada novo → a MESMA referência. */
+export function collectGrants(s: FocusSessionState, grants: JourneyGrants, sid?: string): FocusSessionState {
+  const sids = sid && !s.sids?.includes(sid) ? [...(s.sids ?? []), sid].slice(-80) : s.sids ?? [];
+  const novos = Object.keys(grants).filter(id => sids.some(x => id.startsWith(`${x}:`)) && !s.receipts?.includes(id));
+  if (!novos.length && sids.length === (s.sids?.length ?? 0)) return s;
+  return { ...s, sids, receipts: [...(s.receipts ?? []), ...novos].slice(-80), collected: mergeItems(s.collected, novos.flatMap(id => grants[id])) };
+}
 
 const isItem = (x: unknown): x is JourneyItem => {
   const o = x as Partial<JourneyItem> | null;
@@ -22,6 +45,8 @@ export function normalizeFocusSession(raw: unknown): FocusSessionState | null {
     collected: Array.isArray(o.collected) ? o.collected.filter(isItem).slice(0, 200) : [],
     cycles: typeof o.cycles === 'number' && o.cycles >= 0 && o.cycles < 1000 ? Math.floor(o.cycles) : 0,
     ...(o.key === true ? { key: true } : {}),
+    ...(textos(o.sids).length ? { sids: textos(o.sids) } : {}),
+    ...(textos(o.receipts).length ? { receipts: textos(o.receipts) } : {}),
   };
 }
 export const loadFocusSession = (): FocusSessionState | null => normalizeFocusSession(readJson<unknown>(STORAGE_KEYS.FOCO_SESSION, null));
