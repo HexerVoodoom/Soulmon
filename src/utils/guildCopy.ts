@@ -96,6 +96,7 @@ export const GUILD_COPY = {
   'guild.guerra.pequena': ['Para a guerra são precisas ao menos duas pessoas com ficha de luta.', 'A war needs at least two people with a fighter sheet.'],
   'guild.guerra.semcla': ['A guerra é do clã. Entre num clã para lutar.', 'The war belongs to the clan. Join a clan to fight.'],
   'guild.guerra.hoje': ['Hoje a guerra já aconteceu.', 'Today’s war has already happened.'],
+  'guild.guerra.semReplay': ['O replay não está mais disponível.', 'The replay is no longer available.'],
   'guild.guerra.resultado.win': ['A roda venceu a guerra contra {nome}.', 'The circle won the war against {nome}.'],
   'guild.guerra.resultado.draw': ['A guerra contra {nome} terminou empatada.', 'The war against {nome} ended in a draw.'],
   'guild.guerra.resultado.loss': ['Desta vez a guerra contra {nome} foi deles. A casa recebeu a seiva do mesmo jeito.', 'This time the war against {nome} went their way. The house got its sap all the same.'],
