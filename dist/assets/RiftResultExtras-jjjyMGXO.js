@@ -1,0 +1,1 @@
+import{eH as r,j as i,eI as o,eJ as n}from"./index-DgCNKRHl.js";function x({extraCap:t,children:e}){const s=r(),a=s&&t>0?{...s,bitsCap:n(t)}:s;return i.jsx(o.Provider,{value:a,children:e})}export{x as R};
