@@ -114,6 +114,12 @@ export function JourneyScreen({ language, active, delta, petSprite, lastItems, t
   const cam = journeyCamera({ petY: pet.y, blocks, screenW: screen.w, screenH: screen.h, clockBottom });
   const dockBottom = `calc(${16 + BAG_SIZE + 8}px + env(safe-area-inset-bottom, 0px))`;
 
+  /* 15.3: tocar na tarefa pergunta se foi concluída. Com etapas por fazer o toque segue direto (o App recusa e explica). */
+  const [askTask, setAskTask] = useState<string | null>(null);
+  const pedirTarefa = (id: string) => {
+    if (tasks.find(t => t.id === id)?.steps?.some(s => !s.completed)) onToggleTask(id); else setAskTask(id);
+  };
+
   /* Itens achados: saem do baú do mapa e entram no baú do canto (§300). */
   const bagRef = useRef<HTMLButtonElement>(null);
   const seenItems = useRef(lastItems);
@@ -199,7 +205,8 @@ export function JourneyScreen({ language, active, delta, petSprite, lastItems, t
         {p < 1 && !paused && active.pauses >= JOURNEY_MAX_PAUSES && <p style={{ ...sm2Hint, margin: 0, textAlign: 'center' }}>{isPt ? 'Daqui até o fim, o Soulmon segue direto.' : 'From here to the end, your Soulmon keeps going.'}</p>}
         {tetoDia && p < 1 && <p data-journey-cap role="status" style={{ ...sm2Hint, margin: 0, textAlign: 'center' }}>{isPt ? 'Teto do dia atingido: os próximos baús vêm vazios. Os itens voltam amanhã.' : "Daily cap reached: the next chests will be empty. Items are back tomorrow."}</p>}
       </section>
-      <FocusTaskDock language={language} tasks={tasks} focusId={focusTaskId} onToggleTask={onToggleTask} onToggleStep={onToggleStep} top={clockBottom} bottom={dockBottom} />
+      <FocusTaskDock language={language} tasks={tasks} focusId={focusTaskId} onToggleTask={pedirTarefa} onToggleStep={onToggleStep} top={clockBottom} bottom={dockBottom} />
+      {askTask && <EndSessionModal language={language} pergunta="tarefa" onNo={() => setAskTask(null)} onYes={() => { onToggleTask(askTask); setAskTask(null); if (p < 1) setConfirmEnd(true); }} />}
       {!awake && p < 1 && !paused && <p role="status" data-journey-awake-hint style={{ ...sm2Hint, position: 'absolute', zIndex: 1, top: `calc(${clockBottom}px + 4px)`, left: 16, right: 16, margin: 0, textAlign: 'center', color: '#e9f5f2' }}>{isPt ? 'Este aparelho não segura a tela acesa: mantenha-a ligada.' : "This device can't keep the screen on: keep it awake yourself."}</p>}
     </div>,
     document.body,

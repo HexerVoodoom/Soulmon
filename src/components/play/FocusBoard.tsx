@@ -26,6 +26,7 @@ import { RestRoom } from './RestRoom';
 import { loadRest, restFromFocusEnd, restLeftMs, restEndsAt, saveRest, type RestState } from '../../utils/focusRest';
 import { cancelFocusAlarm, scheduleFocusAlarm } from '../../utils/focusNotify';
 import { FocusTaskPicker } from './FocusTaskPicker';
+import { FocusSummary, type FocusSummaryData } from './FocusSummary';
 import { collectGrants, journeyItemsOf, loadFocusSession, saveFocusSession, type FocusSessionState } from '../../utils/focusSession';
 import { JourneyScreen, KEY_COLOR, KeyGlyph } from './JourneyScreen';
 import { useRequireAwake } from '../WakeToEnter';
@@ -73,6 +74,7 @@ export function FocusBoard({ language, todayKey, saveId, tasks = [], petSprite, 
   const [lastItems, setLastItems] = useState<JourneyItem[] | null>(null);
   const [tetoDia, setTetoDia] = useState(false);
   const [doneNote, setDoneNote] = useState<string | null>(null);
+  const [summary, setSummary] = useState<FocusSummaryData | null>(null);
   const [listOpen, setListOpen] = useState(false);
   const [envOpen, setEnvOpen] = useState(false);
   const [session, setSession] = useState<FocusSessionState | null>(loadFocusSession);
@@ -151,6 +153,10 @@ export function FocusBoard({ language, todayKey, saveId, tasks = [], petSprite, 
           onFocusCycle?.(session?.taskId);
           return;
         }
+        if (session) {
+          const fim = collectGrants(session, { ...r.previous?.grants, ...r.grants }, had.sid);
+          setSummary({ taskName: fim.taskName, items: fim.collected, cycles: fim.cycles, key: !!(fim.key || r.dungeonKeyDay) });
+        }
         setSession(null); saveFocusSession(null);
         setRestState(null);
         setShowJourney(false);
@@ -190,6 +196,7 @@ export function FocusBoard({ language, todayKey, saveId, tasks = [], petSprite, 
   const finishMission = () => {
     const n = session?.cycles ?? 1;
     const key = !!(session?.key || rest?.key);
+    if (session) setSummary({ taskName: session.taskName, items: session.collected, cycles: n, key });
     setRestState(null); setSession(null); saveFocusSession(null); setShowJourney(false); setRestNote(null);
     setDoneNote(isPt
       ? `Missão concluída: ${n} ${n === 1 ? 'foco' : 'focos'}. O que o Soulmon achou já é seu.${key ? ' A chave do Calabouço é sua hoje.' : ''}`
@@ -270,6 +277,7 @@ export function FocusBoard({ language, todayKey, saveId, tasks = [], petSprite, 
         })}
       </section>}
 
+      {summary && <FocusSummary language={language} data={summary} onClose={() => setSummary(null)} />}
       {pickOpen && <FocusTaskPicker language={language} tasks={tasks} initialId={session?.taskId} busy={busy} onClose={() => setPickOpen(false)} onPick={begin} onCreate={onCreateTask} />}
       {envOpen && <EnvModal isPt={isPt} current={prefs.env} onPick={id => { setPref({ env: id }); setEnvOpen(false); }} onClose={() => setEnvOpen(false)} />}
 

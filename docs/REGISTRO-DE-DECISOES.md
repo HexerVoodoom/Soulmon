@@ -6981,3 +6981,8 @@ Estado da `origin/main` ao reconciliar: o último § é o **§511** (Cristal Fun
 - **Falha de carregamento:** a tela mostra o estado de falha (`loadFailed`/`rankFailed`); nada é preenchido com dado falso.
 - **Não medido:** latência real em produção. `opponents` ainda faz cerca de 2 operações por perfil (612 com N=300).
 - **Gatilho de revisão:** lentidão relatada com a base acima de 300 perfis.
+## §P5-ENCERRAR (provisório, a numerar pela dona dos docs) — Concluir a tarefa na jornada e resumo (29/11/2026, spec 15.2 e 15.3)
+
+- Tocar na tarefa da jornada pergunta "Você concluiu essa tarefa?"; sim registra na hora e pergunta "Deseja encerrar a sessão?"; não, a sessão segue.
+- Tarefa com etapas por fazer não abre pergunta (o app já recusa a conclusão).
+- Encerrar (pela jornada ou pela sala de descanso) abre o resumo com itens, essências, focos e a chave do Calabouço.

@@ -89,6 +89,9 @@ describe('quadro da Oficina (§247)', () => {
     fireEvent.click(document.querySelector('[data-journey-end]')!);
     await act(async () => { fireEvent.click(document.querySelector('[data-end-session-yes]')!); });
     await waitFor(() => expect(q(container, '[data-focus-done]')).not.toBeNull());
+    // 15.2: o resumo mostra o que o encerramento pagou
+    const resumo = document.querySelector('[data-focus-summary]')!;
+    expect(resumo.querySelector('[data-focus-summary-group="itens"]')!.textContent).toContain('×1');
     expect(onGrants).toHaveBeenCalledWith(DIA, { 's1:0': [{ kind: 'material', id: 'moss', qty: 1 }] }, undefined);
     expect(JSON.parse(localStorage.getItem(STORAGE_KEYS.FOCO_JOURNEY_KEYS)!)).toEqual([]);
   });
