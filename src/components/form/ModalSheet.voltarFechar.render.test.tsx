@@ -43,6 +43,19 @@ describe('ModalSheet — voltar/fechar e entrada', () => {
     expect(onClose).not.toHaveBeenCalled();
   });
 
+  it('moldura dono + onBack: seta Voltar no medalhao esquerdo, sem Fechar', () => {
+    const onBack = vi.fn();
+    const onClose = vi.fn();
+    renderWithCss(<ModalSheet open moldura="dono" fundoVazio title="Folha" onClose={onClose} onBack={onBack} language="pt-BR"><p>x</p></ModalSheet>);
+    expect(screen.getByRole('dialog').classList.contains('sm2-moldura-modal--dono')).toBe(true);
+    const voltar = screen.getByRole('button', { name: 'Voltar' });
+    expect(voltar.closest('.sm2-moldura-dono__fechar')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Fechar' })).toBeNull();
+    fireEvent.click(voltar);
+    expect(onBack).toHaveBeenCalledOnce();
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
   it('a folha e o véu levam as classes de entrada', () => {
     renderWithCss(<ModalSheet open title="Folha" onClose={() => {}} language="pt-BR"><p>x</p></ModalSheet>);
     const dialog = screen.getByRole('dialog');
