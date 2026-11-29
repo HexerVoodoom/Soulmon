@@ -122,6 +122,8 @@ interface EvolutionPathProps {
   demoCharacterId?: string;
   /** Início BB (D8): o inicial grátis só segue além do rookie assinando — o texto diz isso em vez de "fica como é". */
   evolucaoPaga?: boolean;
+  /** Conta paga que ainda está com um inicial (`revelacaoPendente`): o texto convida a revelar em vez de dizer que nada muda. */
+  revelacaoPendente?: boolean;
   unlockedEvolutions?: string[];
   /** Evolution padlock: tapping the CURRENT Soulmon toggles it. */
   evolutionLocked?: boolean;
@@ -257,6 +259,7 @@ export function EvolutionPath({
   stages,
   demoCharacterId,
   evolucaoPaga = false,
+  revelacaoPendente = false,
   unlockedEvolutions = [],
   evolutionLocked = false,
   onToggleEvolutionLock,
@@ -1354,6 +1357,10 @@ export function EvolutionPath({
               ? (isPt
                 ? 'Para evoluir daqui em diante, assine: o seu Soulmon próprio nasce das suas respostas.'
                 : 'To evolve from here on, subscribe: your own Soulmon is born from your answers.')
+              : revelacaoPendente
+                ? (isPt
+                  ? 'Este é um personagem inicial. Revele o seu Soulmon próprio para evoluir.'
+                  : 'This is a starter character. Reveal your own Soulmon to evolve.')
               : isPt
                 ? 'Este Soulmon fica como é. Não há outras formas a esperar — é só cuidar dele.'
                 : 'This Soulmon stays as it is. There are no other forms to wait for — just look after them.'}
