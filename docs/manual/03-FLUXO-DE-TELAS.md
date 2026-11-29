@@ -2188,7 +2188,7 @@ abre `GuildSheet room="feira"`; lote **Grove** abre `GuildSheet room="grove"` �
 - **Salão** — UM scroll com três seções, e **vazio é SILÊNCIO** (seção sem nada a dizer
   não desenha nem título):
   - **Bosque**: o visor (`GroveVisor`: cenário `bg-guild-<estágio>` e as criaturas na linha
-    do chão — 5–12 membros → só a SUA; ≤ 4 → todos, em ordem de chegada), o nome do estágio,
+    do chão — 5 membros ou mais → só a SUA; ≤ 4 → todos, em ordem de chegada), o nome do estágio,
     uma frase `perto` BINÁRIA e o botão do fio (só existe quando a meta de coração do dia
     foi cumprida; "ainda não" é silêncio, nunca frase). Sem roda: a **Clareira** no vazio e
     o formulário de criar/entrar.

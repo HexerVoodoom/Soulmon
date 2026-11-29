@@ -20,8 +20,9 @@ import { artLineOrNull, spriteUrlOrNull, spriteFromSaveState } from './_artLine.
 import { DUEL_SAVE_MAX_CHARS } from './_duel.js';
 import { assinaturaDoDiretorio, sincronizarDiretorio, tirarDoDiretorio } from './_claDiretorio.js';
 
-/** Teto da Guilda (D-G1: o coop EVOLUI para guilda de até 12). Era 4. */
-export const COOP_MAX_MEMBERS = 12;
+/** FONTE ÚNICA do teto do clã (dono, 29/11/2026: até 6; era 12 pela D-G1, e 4 antes). Vale só para ENTRAR: clã
+ *  que já tem mais gente não perde ninguém. O cliente espelha em `src/utils/guildRules.ts` (teste de paridade). */
+export const COOP_MAX_MEMBERS = 6;
 export const GUILD_MAX_MEMBERS = COOP_MAX_MEMBERS;
 /** Até quantos membros a presença sai NOMINAL (G4). Acima disso, só o agregado
  *  qualitativo `threadedToday` — com 5+ pessoas, "quem veio" vira "quem faltou". */

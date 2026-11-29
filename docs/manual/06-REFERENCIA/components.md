@@ -417,7 +417,7 @@ Uma entrada por módulo não-teste de `src/components` (91 módulos, `find src/c
 **Régua:** `guild/GroveWalkers.render.test.tsx`, `guild/GuildSheet.casa.render.test.tsx` (bloco D-55/D-56/D-57).
 
 ### `src/components/guild/GroveWalkers.tsx`
-**Dono de:** a camada de membros ANDANDO no Bosque (D-51..D-53), compartilhada pelo panorama (`GroveVisor`) e pela cena do Clã (`GroveCena`). Até 12 sprites (`GUILD_MAX_MEMBERS`), animação só em CSS (`sm2-grove-walk` + `sm2-grove-flip`, sem JS por frame), contorno por `drop-shadow` (o seu na cor primária), bounce do `sm2-grove-bob`; balão de frase FIXA (EN+PT, `guild.bosque.fala.*`, 20–45 s entre balões, sem IA); tocar = reação visual + nome (sem número), sem som. Movimento reduzido: ninguém anda nem bate.
+**Dono de:** a camada de membros ANDANDO no Bosque (D-51..D-53), compartilhada pelo panorama (`GroveVisor`) e pela cena do Clã (`GroveCena`). Até 12 sprites (`GUILD_LEGACY_MAX_MEMBERS`; clã novo vai até 6), animação só em CSS (`sm2-grove-walk` + `sm2-grove-flip`, sem JS por frame), contorno por `drop-shadow` (o seu na cor primária), bounce do `sm2-grove-bob`; balão de frase FIXA (EN+PT, `guild.bosque.fala.*`, 20–45 s entre balões, sem IA); tocar = reação visual + nome (sem número), sem som. Movimento reduzido: ninguém anda nem bate.
 **Props principais:** `language`, `guild: Pick<GuildView, 'members'>`, `mySprite`, `reducedMotion`, `sizes`, `baseY`, `faixa?`.
 **Exports:** `GroveWalkers(props)`.
 **Chamado por:** `guild/GroveVisor.tsx`, `guild/GroveCena.tsx`.
@@ -430,7 +430,7 @@ Uma entrada por módulo não-teste de `src/components` (91 módulos, `find src/c
 **Régua:** `guild/GuildSheet.casa.render.test.tsx` (bloco "a Guerra no Salão").
 
 ### `src/components/guild/GroveVisor.tsx`
-**Dono de:** o panorama do Bosque (tela cheia, 18/10/2026) com as árvores por estação e, desde 19/10/2026 (D-51), os membros ANDANDO nele via `GroveWalkers` (todos, até 12; ⚰️ a regra "5–12 membros → só a sua"). Estágio, linha e fio ficam fora do vidro.
+**Dono de:** o panorama do Bosque (tela cheia, 18/10/2026) com as árvores por estação e, desde 19/10/2026 (D-51), os membros ANDANDO nele via `GroveWalkers` (todos; até 12 só em clã antigo, o teto de entrada é 6; ⚰️ a regra "5–12 membros → só a sua"). Estágio, linha e fio ficam fora do vidro.
 **Props principais:** `guild: Pick<GuildView, 'size' | 'members' | 'bosque'>`, `mySprite`, `reducedMotion`, `label?`.
 **Exports:** `GroveVisor(props)`, `GROVE_VISOR_HEIGHT` (176).
 **Chamado por:** `src/components/guild/GuildSheet.tsx`.

@@ -9,7 +9,11 @@
  */
 
 /** Teto de pessoas por roda (`COOP_MAX_MEMBERS`/`GUILD_MAX_MEMBERS` no servidor). */
-export const GUILD_MAX_MEMBERS = 12;
+export const GUILD_MAX_MEMBERS = 6;
+
+/** Maior roda que ainda pode EXISTIR: clãs formados quando o teto era 12 ficam inteiros. Só para DESENHAR
+ *  (sprites e slots do Bosque); quem entra é decidido por `GUILD_MAX_MEMBERS`. */
+export const GUILD_LEGACY_MAX_MEMBERS = 12;
 
 /** Até quantas pessoas a presença é nominal (`PRESENCA_NOMINAL_MAX`). A partir
  *  de `GUILD_PRESENCE_NOMINAL_MAX + 1` ninguém tem estado de presença. */

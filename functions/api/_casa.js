@@ -35,7 +35,7 @@ export const CASA_BITS_MIN = 50;
  * Seiva de UMA missão: cresce com o LEVEL do Soulmon (`stagePower` 1..5) e com o tamanho da roda ativa
  * (pedido do dono: "mais membros e mais level = mais pontos"). 4 → 17; sempre inteiro, ≥ 1.
  * @param {number} power `stagePower` do estágio (1..5)
- * @param {number} ativos membros ativos da roda (1..12)
+ * @param {number} ativos membros ativos da roda (1..6; clã antigo pode chegar a 12, por isso o corte é 12)
  */
 export function pontosDeMissao(power, ativos) {
   const p = Math.min(5, Math.max(1, Math.floor(Number(power) || 1)));

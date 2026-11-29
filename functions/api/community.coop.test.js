@@ -121,13 +121,13 @@ describe('coop — o grupo', () => {
     expect(await res.text()).not.toContain('Segredo');
   });
 
-  it('teto de 12 (D-G1, era 4): o 13º é recusado, e o grupo segue íntegro', async () => {
+  it('teto de 6 (dono, 29/11/2026; era 12): o 7º é recusado, e o grupo segue íntegro', async () => {
     const e = env();
     const g = await criar(e, ANA);
-    for (const quem of EXTRA.slice(0, 11)) expect((await entrar(e, quem, g.code)).status).toBe(200);
-    const decimoTerceiro = await entrar(e, ELI, g.code);
-    expect(decimoTerceiro.status).toBe(409);
-    expect((await ver(e, ANA)).members).toHaveLength(12);
+    for (const quem of EXTRA.slice(0, 5)) expect((await entrar(e, quem, g.code)).status).toBe(200);
+    const setimo = await entrar(e, ELI, g.code);
+    expect(setimo.status).toBe(409);
+    expect((await ver(e, ANA)).members).toHaveLength(6);
   });
 
   it('um grupo por pessoa — criar ou entrar de novo é recusado', async () => {

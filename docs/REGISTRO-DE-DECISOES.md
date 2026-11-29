@@ -7009,3 +7009,10 @@ Estado da `origin/main` ao reconciliar: o último § é o **§511** (Cristal Fun
 - Teto diário 8 → 24 e teto novo por jornada de 8, no cliente e no servidor. Itens (28/dia) e chances dos baús não mudaram.
 - Chances (dono, mesmo dia): cada baú da trilha ganha 1 essência certa + 2ª em 60%, para quase toda jornada bater 8; itens e a proporção 60/25/10/5 iguais.
 - Elemento do cenário presente em toda essência, sem peso extra (confirmado). Revelar o Soulmon mantém os Fragmentos (confirmado).
+
+## §P-CLA-6 (provisório, a numerar pela dona dos docs) — O clã aceita até 6 membros (29/11/2026, dono)
+
+- **Decisão:** `COOP_MAX_MEMBERS` 12 → **6** (fonte única em `functions/api/_coop.js`; espelho `GUILD_MAX_MEMBERS`). Emenda a D-G1.
+- **Clã antigo com mais de 6** (opção segura, aguarda o dono): ninguém é removido; só não entra gente nova até ficar abaixo de 6. O Bosque continua desenhando até 12 (`GUILD_LEGACY_MAX_MEMBERS`). Na lista de clãs ele aparece como cheio ("6 de 6") depois da próxima gravação; antes dela, some da lista.
+- **Balanceamento não mudou** (aguarda o dono): preço do Buff segue 7560 (roda de referência 12; clã de 6 doa no máximo 4200 por semana, antes 8400); estágios da Casa (40 a 900 de seiva) seguem; seiva por missão com clã cheio cai de no máximo ×2,1 para ×1,5.
+- **Alternativa que perdeu:** deixar o preço do Buff cair sozinho para 3780 pela fórmula antiga. **Gatilho:** resposta do dono sobre preço do Buff e estágios da Casa.

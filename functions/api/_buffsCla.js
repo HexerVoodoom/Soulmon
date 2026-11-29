@@ -11,9 +11,10 @@
 // A doação alimenta o tesouro E a seiva da Casa a partir do MESMO registro (ver `_casa.js › doarBits`): a seiva é a
 // lembrança do que foi doado e nunca encolhe quando o tesouro é gasto.
 //
-// PREÇO (uma conta só, de constantes; nunca à mão): um clã CHEIO compra UM buff por semana e sobra pouco.
-//   doação semanal máxima de um clã cheio = COOP_MAX_MEMBERS × CASA_BITS_POR_DIA × 7 = 12 × 100 × 7 = 8400
-//   BUFF_PRECO = round(0,9 × 8400) = 7560 (90%)
+// PREÇO (uma conta só, de constantes; nunca à mão): calibrado numa roda de 12, a do teto de quando o preço nasceu.
+//   BUFF_PRECO_RODA_REF × CASA_BITS_POR_DIA × 7 = 12 × 100 × 7 = 8400 · BUFF_PRECO = round(0,9 × 8400) = 7560
+// ⚠️ O teto caiu para 6 (29/11/2026) e o preço ficou CONGELADO: um clã de 6 doa no máximo 4200 por semana (um buff
+// a cada ~2 semanas). Baixar o preço é balanceamento, decisão do dono (REGISTRO §P-CLA-6).
 //
 // Chave do clã (campo novo e ADITIVO; ausente = vazio):
 //   coopBuffs:<gid> = { v:1, gasto, buffs:{ [id]:{ desde, ate } }, ops:{ [opId]: id } }   (instantes em ms)
@@ -22,13 +23,14 @@
 // ---------------------------------------------------------------------------
 import { kvOrThrow } from './_kv.js';
 import { CASA_TTL, CASA_BITS_POR_DIA, bitsDaCasa } from './_casa.js';
-import { COOP_MAX_MEMBERS } from './_coop.js';
 
 export const BUFF_DIAS = 7;
 export const BUFF_MS = BUFF_DIAS * 86400000;
-/** Fração da doação semanal máxima de um clã cheio que custa UM buff. */
+/** Fração da doação semanal máxima da roda de referência que custa UM buff. */
 export const BUFF_PRECO_FRACAO = 0.9;
-export const BUFF_PRECO = Math.round(BUFF_PRECO_FRACAO * COOP_MAX_MEMBERS * CASA_BITS_POR_DIA * BUFF_DIAS);
+/** Roda de referência do preço. NÃO é o teto do clã (`COOP_MAX_MEMBERS`). */
+export const BUFF_PRECO_RODA_REF = 12;
+export const BUFF_PRECO = Math.round(BUFF_PRECO_FRACAO * BUFF_PRECO_RODA_REF * CASA_BITS_POR_DIA * BUFF_DIAS);
 
 /** Catálogo (ids ESTÁVEIS; nunca renomear). Os efeitos moram onde a regra mora (ver o espelho `src/utils/guildBuffs.ts`). */
 export const BUFFS = Object.freeze(['gauge', 'feira', 'drop', 'energia']);
