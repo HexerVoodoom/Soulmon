@@ -241,7 +241,7 @@ function TierMark({ id, size, state, place }: { id: string; size: 24 | 32 | 48; 
       <span data-tier-place={place} style={{ display: 'inline-flex', flexDirection: 'column', alignItems: 'center', lineHeight: 1 }}>
         {art
           ? <img src={art} alt="" aria-hidden="true" draggable={false} data-tier-insignia={id} width={size} height={size} style={{ width: size, height: size, display: 'block', objectFit: 'contain' }} />
-          : <Icon name={TIER_ICON[id]} size={size === 24 ? 24 : 32} fill={1} tone="primary" />}
+          : size === 24 ? <Icon name={TIER_ICON[id]} size={24} fill={1} tone="primary" /> : <Icon name={TIER_ICON[id]} size={32} fill={1} tone="primary" />}
         <span className="sm2-num" style={{ fontSize: 'var(--sm2-text-xs)', fontWeight: 600, color: 'var(--sm2-primary-ink)' }}>#{place}</span>
       </span>
     );
