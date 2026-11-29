@@ -59,7 +59,7 @@ export interface GroupOptions {
   readonly areaEfficiency?: number;
   /**
    * PESADELO (decisão do dono, 16/11/2026, pedido 22/11; spec §26, 29/11): todo ataque do companheiro invocado vira UM ataque extra,
-   * disparado logo após o especial do jogador (mesmo orçamento total, sem DoT residual). O evento sai marcado `comp` e o dano é somado à parte
+   * disparado logo após o especial de quem invocou, jogador ou inimigo (mesmo orçamento total, sem DoT residual). `compDano` soma só o do jogador. O evento sai marcado `comp` e o dano é somado à parte
    * em `GroupResult.compDano`. Ausente/`false` = o comportamento de sempre (todos os outros modos).
    */
   readonly ataqueExtra?: boolean;
@@ -262,7 +262,7 @@ export function* groupFightSteps(
     gain(src, d / v.pts, ENERGY.perDealt);
     gain(v, d / v.pts, ENERGY.perReceived);
     const e = ev(kind, src.who, lose / v.pts);
-    if (comp) { compDano += lose / v.pts; (e as { comp?: true }).comp = true; }
+    if (comp) { if (src === pl) compDano += lose / v.pts; (e as { comp?: true }).comp = true; }
     pending.push(e);
   };
   /**
