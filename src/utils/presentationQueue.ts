@@ -39,6 +39,7 @@ export const PRESENTATION_IDLE = 'welcome' as const;
 /**
  * A ORDEM. Do mais urgente ao mais leve (a posição é a prioridade):
  *  1. `welcomeTour` — a boas-vindas do primeiro uso (nada mais faz sentido antes dela);
+ *  1b. `homeCoach` — o mini-tutorial da Home com a Ambra (`utils/homeCoach.ts`), só no dia do onboarding; segura a fila até acabar;
  *  2. `triage` — a única aberta por TOQUE do usuário: ele acabou de pedir;
  *  2b. `feiraEvento` — o chefe/desafio/dia calmo da Feira que a VOLTA da Missão encontra (aviso de gesto, fora do teto; 28/10/2026, `docs/PLANO-FEIRA-CHEFE.md`);
  *  2d. `evoStats` — o modalzinho "quanto subiu cada atributo" depois da cerimônia de evolução (05/11/2026): aviso de gesto, fora do teto, antes de `evolveTask`;
@@ -64,6 +65,7 @@ export const PRESENTATION_IDLE = 'welcome' as const;
  */
 export const PRESENTATION_ORDER = [
   'welcomeTour',
+  'homeCoach',
   'triage',
   'dungeonReturn',
   'feiraEvento',

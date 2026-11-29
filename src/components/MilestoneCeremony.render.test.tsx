@@ -30,6 +30,20 @@ describe('MilestoneCeremony — o que ela mostra', () => {
     expect(screen.getByText(base.text)).toBeTruthy();
   });
 
+  it('usa o modelo novo de popup: cristal com título solto, sem placa nem ✕, botão lg com a arte do kit (item 22)', () => {
+    const { container } = renderWithCss(<MilestoneCeremony {...base} onDone={() => {}} />);
+    const dlg = container.querySelector('[role="dialog"]')!;
+    expect(dlg.className).toContain('sm2-moldura-modal--cristal');
+    expect(dlg.className).toContain('sm2-moldura-modal--titulo-inline');
+    expect(dlg.querySelector('.sm2-popup-titulo')?.id).toBe('mc-title');
+    expect(dlg.querySelector('.sm2-moldura-modal__titulo')).toBeNull();
+    expect(dlg.querySelector('.sm2-popup-fechar')).toBeNull();
+    expect(dlg.querySelector('[data-cta-button]')).toBeNull();
+    const botao = screen.getByRole('button', { name: 'Seguimos juntos' });
+    expect(botao.getAttribute('style')).toMatch(/--sm2-btn-kind:\s*primary/);
+    expect(botao.style.minHeight).toBe('56px');
+  });
+
   it('é anunciada a quem usa leitor de tela — e é um DIÁLOGO com nome (X5, STATUS f)', () => {
     const { container } = renderWithCss(<MilestoneCeremony {...base} onDone={() => {}} />);
     expect(container.querySelector('[role="status"]')).not.toBeNull();
@@ -85,7 +99,7 @@ describe('MilestoneCeremony — a saída é do jogador', () => {
     const { container } = renderWithCss(<MilestoneCeremony {...base} onDone={onDone} />);
     const botoes = container.querySelectorAll('button');
     expect(botoes).toHaveLength(1);
-    expect(botoes[0].hasAttribute('data-cta-button')).toBe(true); // §364: celebração em tela cheia = CTA do site
+    expect(botoes[0].getAttribute('style')).toMatch(/--sm2-btn-kind:\s*primary/); // item 22 (25/11): popup cristal usa a arte sem gema do kit
     fireEvent.click(botoes[0]);
     expect(onDone).toHaveBeenCalledTimes(1);
   });

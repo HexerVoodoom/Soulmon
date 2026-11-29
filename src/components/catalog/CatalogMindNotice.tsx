@@ -35,7 +35,8 @@ export function CatalogMindNotice({ item, language = 'en-US', onCancel, onConfir
   const contraindicacoes = item.contraindications ?? [];
 
   return (
-    <div role="dialog" aria-modal="true" aria-label={isPt ? 'Aviso importante' : 'Important notice'}
+    /* Dentro do `ModalSheet` (`showBack={false}`) NÃO é um 2º modal: um `aria-modal` aqui dentro desabilitava o voltar do medalhão (`useBackDimmed`). */
+    <div {...(showBack ? { role: 'dialog', 'aria-modal': true, 'aria-label': isPt ? 'Aviso importante' : 'Important notice' } : null)}
       style={{ display: 'flex', flexDirection: 'column', gap: 12, padding: 4 }}>
       {/* Back padronizado (navegação do dono, 01/10/2026): a volta ao
           catálogo é a seta no canto superior ESQUERDO, acima do título — o

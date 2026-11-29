@@ -2619,6 +2619,10 @@ A Oficina do Foco desde §247: card Sessão + 6 cards de chave (as técnicas de 
 
 `EndSessionModal({ language, onYes, onNo })`: popup central (`ModalSheet`, título inline, ✕) «Deseja encerrar a sessão?» / «Do you want to end the session?» com Não e Sim (`data-end-session-no/-yes`). Aberto por Encerrar (`JourneyScreen`) e Concluir a missão (`RestRoom`); Sim chama `onEnd`/`onFinish`; Não, ✕ e Esc só fecham. **Régua:** `FocusBoard.render.test.tsx`.
 
+### `src/components/play/EvolvingNoticeModal.tsx` (29/11/2026)
+
+`EvolvingNoticeModal({ language, onClose })`: popup central (`ModalSheet`, título inline) «Evoluindo» / «Evolving» com o aviso dos 5 minutos e um botão OK (`data-evolving-ok`). Aberto pelo `App.tsx` só no toque que cria o cristal e enquanto a fase é `gerando`; não persiste. **Régua:** `EvolvingNoticeModal.render.test.tsx`.
+
 ### `src/components/play/RestRoom.tsx` (12/11/2026 — REGISTRO §301)
 
 `RestRoom({ language, rest, petSprite, cycles, now, onNext, onFinish, onClose, busy?, error? })`: a sala de descanso em tela cheia (portal, z 210): card do relógio (`mm:ss` restante, «Descanso concluído» no fim), Soulmon, «Baú aberto» com itens e chave do Calabouço e os botões «Seguir» / «Concluir a missão». Fundo = `OASIS_ART[env]` (slot) ou `OasisFallback` (gradiente + lagoa, paleta `OASIS_TONE`), ambos em `journeyArt.ts`. §315: sem porta nem `ARRIVAL_ART` (o quadrado no meio era a arte opaca `cena-chegada.webp`, 60×60 no fim do mapa; apagada); `JourneyScreen` ao chegar a `p>=1` mostra `data-journey-leave` (camada na cor `OASIS_TONE[env].sky`, `JOURNEY_LEAVE_MS`=900) e só então chama `onClaim`; a `RestRoom` tem fundo sólido nessa cor e a camada `data-rest-bg` (arte ou fallback) aparece em fade. `FocusBoard` guarda o `RestState` e faz `nextCycle`/`finishMission`. **Régua:** `FocusBoard.render.test.tsx` (descrição «sala de descanso e ciclos»).
@@ -2732,3 +2736,15 @@ Modal "Avaliar / Agora nao" mostrado depois da evolucao (App.tsx).
 
 
 **Sync 24/11/2026 (P5, navegação no pop-up do Drive):** `ElementModal` ganhou `navIds`/`onNavigate` (lista abrível na ordem de exibição, só destrancados das seções abertas) e o popup do Selvagem em `BestiaryCollection` navega pelos vistos visíveis: swipe (`useSwipeNav`) e setas (`DriveNavArrows`) trocam o item SEM fechar, com animação curta (`.sm2-drive-nav-conteudo`). O último item visto fica marcado na grade (`[data-last="1"]`). Navegação só na raiz da pilha do elemento (Voltar interno inalterado).
+
+### `src/components/coach/CoachMark.tsx` (25/11/2026)
+
+**Dono de:** o coach mark genérico: véu com furo no alvo (ref ou seletor, opcional), luva, fala do NPC em lista, Pular/Esc, sinal de avanço (`avancou`) e Continuar quando o alvo não aparece. NÃO grava nada. **Régua:** `src/components/coach/CoachMark.render.test.tsx`.
+
+### `src/components/coach/LuvaApontando.tsx`
+
+**Dono de:** a mãozinha de luva branca em SVG (provisória até a arte final).
+
+### `src/components/coach/HomeCoach.tsx`
+
+**Dono de:** o roteiro PT/EN do mini-tutorial da Home e o alvo de cada passo sobre o `CoachMark`. A máquina é `utils/homeCoach.ts`; quem liga os gestos é o `App.tsx`.

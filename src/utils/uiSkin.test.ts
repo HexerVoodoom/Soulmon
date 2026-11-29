@@ -10,7 +10,8 @@ describe('uiSkin', () => {
   it('ausente, inválido ou de tipo estranho vira arte', () => {
     for (const v of [null, undefined, '', 'Minimal', 'win98', 1, {}, true]) expect(parseUiSkin(v)).toBe('arte');
   });
-  it('a opção em Configurações está desligada até a fase 2', () => {
-    expect(UI_SKIN_OPTION_ENABLED).toBe(false);
+  it('a opção em Configurações está ligada e o padrão continua sendo a arte', () => {
+    expect(UI_SKIN_OPTION_ENABLED).toBe(true);
+    expect(DEFAULT_UI_SKIN).toBe('arte');
   });
 });

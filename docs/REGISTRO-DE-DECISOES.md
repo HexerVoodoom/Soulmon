@@ -6903,10 +6903,41 @@ Estado da `origin/main` ao reconciliar: o último § é o **§511** (Cristal Fun
 - **Lição para os próximos lotes:** a contagem de `<button` do INVENTARIO-BOTOES inclui botões que JÁ usam `sm2Button` (a função devolve só `style`, então o `<button>` continua cru no JSX). Antes de cada lote, filtrar `<button` sem `sm2Button(` nem `CtaButton` no próprio elemento; a pasta pode estar quase pronta.
 - **Alternativa que perdeu:** migrar também os 3 só-ícone para `sm2Button` (mudaria o visual e o alvo). **Gatilho:** se o dono pedir arte para ícone-só (voltar/fechar), vira lote próprio com uma peça de ícone.
 
-## §P3-EXCHANGER (provisório, a renumerar pela dona dos docs) — Exchanger: Recuperar energia/vida por Créditos, essências ×3 (24/11/2026, dono)
+## §535 — Exchanger: Recuperar energia/vida por Créditos, essências ×3 (24/11/2026, dono)
 
 - **Decisão (REVERTE a D7+D15 de 06/09/2026, "sem cura por Créditos"):** a aba **Outros** do Cambista vende, só por **Créditos** (nada de Bits/Honra), (1) **Recuperar energia** = a poção que devolve **+5 de energia**, e (2) **Recuperar vida** = **+1 coração**. Preço dos dois: **150 Créditos**, aprovado pelo dono em 24/11/2026. Conta: R$ 10,00 ÷ (R$ 9,90 ÷ 150 créditos do pacote padrão `soulmon.credits.150`) = 151,5 → 150 (≈ R$ 9,90). **Contrapeso:** teto **SEMANAL por jogador: energia até 5 poções (+5 cada = até 25 de energia/semana) e vida 1** (dono, 24/11/2026; a versão inicial era 1 de cada) (semana ISO, segunda a domingo, UTC; a mesma chave `semanaDe` das semanais do Coop), contado no servidor.
 - **Onde mora:** servidor `functions/api/_recoveryShop.js` (`POST /api/entitlements?action=buy-recovery {kind, opId}`): preço, teto semanal e idempotência por `opId`, na MESMA escrita do débito (`ent.recov = {w, energy, life}`, `ent.recovOps`), com a trava da conta (`409 busy` em duplo toque). Cliente `src/utils/recoveryShop.ts` (espelho, paridade em `functions/api/recoveryShop.parity.test.js`) e `buyRecovery` em `src/utils/entitlements.ts`. **"Cheio"** (energia/coração no máximo) é checado no CLIENTE (`App.handleBuyRecovery`; o servidor não lê o save por forma opaca); o efeito só entra depois do `ok` do servidor. Mensagem do teto: "Limite semanal atingido: volta na próxima semana." / "Weekly limit reached: back next week."
 - **Contrato atualizado:** `x6Updaters.contract.test.ts` deixou de proibir qualquer cura por Créditos; agora exige que ela more só em `utils/recoveryShop.ts` com `weeklyCap: 1`. `HEART_COST_CREDITS` continua proibido em `monetization.ts`.
 - **Essências em R$ equivalentes (24/11/2026, SUBSTITUI o "×3"):** alvo do dono = 100 essências BASE R$ 50 (R$ 0,50 cada), 50 de 2 elementos R$ 100 (R$ 2,00), 50 TRIPLAS R$ 200 (R$ 4,00). Taxa real do pacote padrão: R$ 9,90 ÷ 150 Créditos = **R$ 0,066/Crédito**. Critério: pacote de 5 = 5 × R$ ÷ 0,066 arredondado ao Crédito inteiro mais próximo (**38 / 151 / 303**); unitário avulso = R$ ÷ 0,066 arredondado ao inteiro mais próximo (**8 / 30 / 61**; nenhum unitário fica abaixo de 1 Crédito, então não há venda só por lote). Antes: 1 / 2 / 3 (pacote 4 / 9 / 13). Lotes: 100 base = 20 × 38 = 760 Cr (alvo 757,6); 50 duplas = 10 × 151 = 1.510 Cr (1.515,2); 50 triplas = 10 × 303 = 3.030 Cr (3.030,3). Ponto único: `essenceUnitPrice`/`essencePackPrice` (cliente `src/utils/essenceShop.ts`, servidor `functions/api/_essenceShop.js`, paridade travada); o servidor valida o preço em `buy-essence`. Único ponto de compra de essência por moeda: Cambista › Essências.
 - **Alternativa que perdeu:** teto diário (o dono quis semanal, como contrapeso à cura paga); preço da energia por Bits/Honra (o Exchanger só vende por Créditos). **Gatilho de revisão:** se a compra semanal de vida virar muleta contra a barra de cuidado, voltar a banir a cura (e o contrato) ou subir o preço.
+
+## §536 — Pedidos do dono de 25/11 (retomada em 29/11)
+
+- **Higgsfield:** `moderation: "low"` em toda geração de imagem do servidor (`hfRequestBody`, `functions/api/generate-sprite.js`; era `auto`). Alternativa que perdeu: `auto`. Gatilho de revisão: imagem imprópria em produção ou exigência da loja.
+- **Onboarding e login:** saem as linhas de debug e os textos explicativos; seta de voltar minimalista; chips centralizados; data MM/DD/AAAA em inglês; janela de sono vai para o onboarding; ovo com "TAP TO HATCH"; bebê com 1 coração; mini-tutorial da Home (P2).
+- **NPC na 1ª visita a cada prédio** (mapa central sem abordagem), com os textos do pedido (P3).
+- **Evolução, tamanhos e perfil:** tamanhos por estágio com huge/mini só em escala; sprite novo só aparece na tela de evolução pronta; aviso de até 5 minutos; missão da feira vira conquista com tooltip "?" (P5).
+- **Arte:** botão EVOLVE com asset em fonte pixelada; popups "First task done!" e de ritual no modelo de linha turquesa sem placa; inventário de itens sem uso (P6/P7). Toggle da UI minimalista em Configurações › Aparência (P7).
+- **Lançamento:** teste fechado da Play terminou em 26/11; pre-season em dezembro, lançamento em janeiro; versão Steam para o dia 01.
+- Estes itens são **pedidos registrados**; o estado de cada um fica em `docs/STATUS.md`. Fonte: lista de pedidos de 25/11 repassada pela orquestração.
+## §P5-TAMANHOS (provisório, a renumerar pela dona dos docs) — Tamanho do Soulmon por estágio e porte (25/11/2026, dono)
+
+- **Decisão:** bebê bem pequeno (0,24); rookie no máximo o quadrado do print 17 (0,33 padrão, teto 0,41); o tamanho que se via no rookie (sprite a 100%) passa a ser o de ultimate/mega (0,86/0,90); champion 0,62. Porte enorme/minúsculo atravessa as evoluções, só escala o desenho, é avisado no nascimento.
+- **Causa achada:** `petScaleStyle` devolvia número e o React 18 escrevia "0.3px": a escala nunca aplicou em tela nenhuma. Agora é string.
+- **Alternativa que perdeu:** rookie grande a 0,84 (`bigRookie`), incompatível com o teto do rookie.
+- **O que falsificaria:** o dono achar rookie ou bebê pequeno demais no aparelho.
+## §P5-EVO-BB (provisório) — Centro de Evolução na forma BB e Perfil sem 2 textos (25/11/2026, dono)
+
+- **BB no Centro de Evolução:** o bebê aparece pequeno ao lado do nó do rookie; o rookie passa a ser a próxima forma (oculta, "???", prevista). A barra e o contador de fragmentos somem no BB (ele não tem gauge): entra a frase do Vínculo (nível 2) e, com o Vínculo pronto, o botão Evoluir.
+- **Perfil:** saem os subtítulos do ataque básico e do especial (`PERFIL_IMPACTO.basico`/`especial` removidos). Os de atributo, equipamento, personalidade e ritmo ficam.
+## §P5-FEIRA (provisório, a renumerar pela dona dos docs) — A diária da Feira virou conquista (29/11/2026, dono)
+
+- **Decisão:** a missão diária "Compre 1 oferta da Feira" (`n-fanfare`) sai das diárias e vira a conquista `mission-fair-buy`, com fundo próprio (`bg-mission-feira`).
+- **Economia (escolhas da execução):** o prêmio é o da diária (1 fita), pago uma vez no resgate; o cenário custa 1500 Bits como os demais de conquista; sem Pontos de Conquista nem Bits novos (o sistema de emblemas `ACHIEVEMENT_IDS` não mudou). Quem já recebeu a fita pela diária (registro no save) nasce resgatado.
+- **Alternativa que perdeu:** 16º emblema em `ACHIEVEMENT_IDS` (exigiria inventar Pontos, Bits e emblema, e não tem fundo).
+- **Limite:** compras antigas sem rastro no save não contam.
+
+## §P5-AJUDA (provisório, a renumerar pela dona dos docs) — "?" no canto de cada conquista (29/11/2026, dono)
+
+- Cada card de conquista tem um "?" em círculo no canto; o toque abre a dica "como conseguir" (a descrição PT/EN), fecha com Esc, novo toque ou toque fora; alvo de 44px.
+- Substitui o "i" ao lado do nome (que, dentro da moldura do prédio, era recolhido no "i" único do canto). Exceção, só aqui, à regra da rodada 7 ("?" é das quests): glifo em cor de texto, não amarelo.

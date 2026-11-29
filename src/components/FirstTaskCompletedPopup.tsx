@@ -1,6 +1,6 @@
 import { Icon } from './ui/Icon';
 import { sm2Button, sm2Text } from './form/FormKit';
-import { RitualDialog, SpriteGlass, ritualTitle } from './ritual/RitualKit';
+import { RitualDialog, SpriteGlass } from './ritual/RitualKit';
 
 interface FirstTaskCompletedPopupProps {
   isOpen: boolean;
@@ -25,6 +25,9 @@ interface FirstTaskCompletedPopupProps {
  * filas de propósito, **z-300, espera o gesto**, o sprite num vidro 96² ao
  * lado do `eco` 32 FILL 0 (a semente). O × fica por fidelidade ao artboard
  * `PrimeiraTarefa` (RIT-26) — a tensão com V1 está registrada para o lead.
+ *
+ * Item 22 (25/11/2026): modelo novo de popup (`cristal`): só a linha turquesa,
+ * título solto com o × à direita, botão `lg` com a arte sem gema.
  */
 export function FirstTaskCompletedPopup({
   isOpen,
@@ -43,9 +46,9 @@ export function FirstTaskCompletedPopup({
       maxWidth={340}
       closeLabel={isPt ? 'Fechar' : 'Close'}
       closeLast
+      cristal={{ title: isPt ? 'Primeira tarefa feita!' : 'First task done!' }}
       style={{ textAlign: 'center', alignItems: 'center' }}
     >
-      <p style={{ ...ritualTitle, padding: '0 36px' }}>{isPt ? 'Primeira tarefa feita!' : 'First task done!'}</p>
       <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 12 }}>
         {spriteUrl && <SpriteGlass spriteUrl={spriteUrl} />}
         {/* A semente: o mesmo glifo de maturidade da lista, FILL 0. */}
@@ -57,7 +60,7 @@ export function FirstTaskCompletedPopup({
           : 'It grew a little just now. One thing at a time, at your pace.'}
       </p>
       {/* `autoFocus`: o foco entra no diálogo ao abrir (antes ficava no BODY até o 1º Tab; QA L05-09). */}
-      <button type="button" autoFocus onClick={onClose} style={{ ...sm2Button('primary'), width: '100%' }}>
+      <button type="button" autoFocus onClick={onClose} style={{ ...sm2Button('primary', false, 'lg'), width: '100%' }}>
         {isPt ? 'Entendi' : 'Got it'}
       </button>
     </RitualDialog>

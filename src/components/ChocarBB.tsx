@@ -3,6 +3,7 @@ import { usePrefersReducedMotion } from './ui/Viewport';
 import { CRIACAO_ART } from '../utils/criacaoEvolucaoArt';
 import { LuzBranca, nivelDaRachadura, OVO_CSS, OVO_TOQUES_PARA_BOTOES, quadroDaTira, useLuzDeChocar } from './OnboardingOvo';
 import { NpcSequence, type NpcSequenceLine } from './NpcSequence';
+import { sizeNotice } from '../utils/spriteScale';
 import { sm2Button, sm2Hint } from './form/FormKit';
 import type { Language } from '../utils/i18n';
 
@@ -17,13 +18,15 @@ import type { Language } from '../utils/i18n';
  *
  * Só apresentação: quem grava o "chocou" é o `App` (`onDone`).
  */
-export function ChocarBB({ language, spriteUrl, nome, falas, onDone }: {
+export function ChocarBB({ language, spriteUrl, nome, falas, sizeSeed, onDone }: {
   language: Language;
   /** A arte do BB (exclusivo do pago ou do pool). */
   spriteUrl: string;
   nome: string;
   /** As falas da apresentação (`soulmonIntroLines`), já no idioma. */
   falas: readonly string[];
+  /** Semente do porte (`sizeSeedOf`): enorme/minúsculo ganham um aviso antes das falas. */
+  sizeSeed?: string;
   onDone: () => void;
 }) {
   const isPt = language === 'pt-BR';
@@ -53,7 +56,9 @@ export function ChocarBB({ language, spriteUrl, nome, falas, onDone }: {
     if (n >= OVO_TOQUES_PARA_BOTOES) luz.disparar();
   };
 
-  const linhas: NpcSequenceLine[] = falas.map(text => ({ speaker: nome, art: spriteUrl, text }));
+  const aviso = sizeNotice(sizeSeed, isPt);
+  const linhas: NpcSequenceLine[] = [...(aviso ? [aviso] : []), ...(falas.length ? falas : [isPt ? `Oi, eu sou ${nome}.` : `Hi, I'm ${nome}.`])]
+    .map(text => ({ speaker: nome, art: spriteUrl, text }));
   const dica = rachou
     ? (isPt ? 'O cristal está rachando…' : 'The crystal is cracking…')
     : toques === 0
@@ -100,7 +105,8 @@ export function ChocarBB({ language, spriteUrl, nome, falas, onDone }: {
         <NpcSequence
           language={language}
           label={isPt ? `${nome} se apresenta` : `${nome} introduces itself`}
-          lines={linhas.length ? linhas : [{ speaker: nome, art: spriteUrl, text: isPt ? `Oi, eu sou ${nome}.` : `Hi, I'm ${nome}.` }]}
+          lines={linhas}
+          smallArt
           onFinish={() => onDone()}
         />
       )}
