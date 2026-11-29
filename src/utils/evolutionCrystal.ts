@@ -20,6 +20,7 @@
  */
 import type { Branch } from './evolutionTarget';
 import { hasSprite, isAccountCapped, isFormCapped, type SpriteLibrary } from './spriteLibrary';
+import { sanitizeStageId } from './bbStage';
 import { altSpriteKey, elementoDaForma, type FormasAlt } from './formasAlternativas';
 import type { ElementoJornada } from './elementoJornada';
 
@@ -113,6 +114,30 @@ export function crystalPhase(i: CrystalPhaseInput): CrystalPhase {
   const t = Date.parse(crystal.since);
   if (Number.isFinite(t) && i.now - t >= CRYSTAL_STUCK_MS) return 'falhou';
   return 'gerando';
+}
+
+/**
+ * ONBOARDING_VELADO (D6/D20): este cristal (BB → rookie, conta sem geração própria) espera o rookie GRÁTIS?
+ * O pedido morava só no toque (estado React): fechar o app no meio fazia o cristal voltar como `pronto` e concluir sem a
+ * arte. Derivado do save, ele é refeito na volta (o servidor é idempotente por e-mail).
+ */
+export function precisaRookieGratis(i: {
+  velado: boolean; crystal: EvolutionCrystal | null; geraProprio: boolean; temPrompt: boolean; library: SpriteLibrary;
+}): boolean {
+  const c = i.crystal;
+  return !!c && i.velado && !i.geraProprio && i.temPrompt && c.to === 'rookie' && sanitizeStageId(c.from) === 'bb' && !hasSprite(i.library, 'rookie');
+}
+
+/**
+ * O acervo como a TELA pode vê-lo durante o cristal: a arte que chegou DEPOIS do toque (a forma nova) fica escondida até a
+ * cerimônia commitar — ela nunca aparece antes da tela de evolução. Só exibição; o save não muda.
+ */
+export function semArteNovaDoCristal(library: SpriteLibrary, crystal: EvolutionCrystal | null, key: string | null): SpriteLibrary {
+  const entry = crystal && key ? library.sprites[key] : undefined;
+  if (!crystal || !key || !entry || !(entry.at >= Date.parse(crystal.since))) return library;
+  const sprites = { ...library.sprites };
+  delete sprites[key];
+  return { ...library, sprites };
 }
 
 /** O que a chave do cristal lê do save. */

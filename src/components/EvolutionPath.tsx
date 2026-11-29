@@ -38,6 +38,7 @@ import { FormasAlternativasSheet } from './evolution/FormasAlternativasSheet';
 import { altSpriteKey, type FormaAltEquipada, type FormasAlt } from '../utils/formasAlternativas';
 import { getSpriteForStage, type StarterId } from '../utils/sprites';
 import { inicialNaoEvolui } from '../utils/inicioBB';
+import { isBBStage, BB_EVOLVE_MIN_BOND } from '../utils/bbStage';
 import { useAdmin } from '../utils/adminFlag';
 import { canManualRetry, cardState, displaySprite, emptySpriteLibrary, type SpriteCardState, type SpriteLibrary } from '../utils/spriteLibrary';
 import { spriteFailText, spriteText } from '../utils/spriteCopy';
@@ -104,6 +105,8 @@ interface EvolutionPathProps {
    *  senão repete o defeito que o `MANUAL_EVOLUTION` já custou uma vez — barra
    *  cheia, nada acontece, lê como defeito. */
   incubating?: boolean;
+  /** Só na forma BB: o Vínculo já abriu a evolução (`bbEvolveReady`). O BB não tem gauge. */
+  bbPronto?: boolean;
   /** Pontos para encher o gauge do estágio (`gaugeGoalFor`). 0 no topo. */
   gaugeGoal: number;
   /** 🌀 Buff do Glitchtama ativo: instante (ms) em que expira; ausente = sem buff (`utils/glitchtamaBuff.ts`). */
@@ -246,6 +249,7 @@ export function EvolutionPath({
   evolutionPoints,
   todayGauge = 0,
   incubating = false,
+  bbPronto = false,
   gaugeGoal,
   glitchtamaBuffAte,
   onDegenerate,
@@ -279,6 +283,9 @@ export function EvolutionPath({
   const isAdmin = useAdmin();
   // Os 5 iniciais não evoluem (um sprite só): a página mostra só a forma deles. Exceção: o BB que vai virar um (Início BB).
   const naoEvolui = inicialNaoEvolui(demoCharacterId, currentStageId);
+  /* Forma BB (item 15, 25/11/2026): ela não está na árvore do Oráculo. Aparece pequena ao lado do nó do rookie, que é a PRÓXIMA forma
+     (ainda oculta); não há gauge nem galho previsto — quem abre a evolução é o Vínculo (`utils/bbStage.ts`). */
+  const ehBB = isBBStage(currentStageId);
   // Empate = mais de um atributo no topo. É quando o ritmo de cuidado decide.
   const topAttr = Math.max(powerPoints, harmonyPoints, benevolencePoints);
   const isTie = topAttr > 0
@@ -471,9 +478,11 @@ export function EvolutionPath({
    * quem chama; aqui só se acha o primeiro nó ainda não alcançado do galho
    * previsto — e só quando o galho exibido É o previsto.
    */
-  const forecastStageId = forecastBranch
-    ? forecastNodeId(currentStageId, getBranchPath(forecastBranch).map(s => creatureFormId(s)))
-    : null;
+  const forecastStageId = ehBB
+    ? 'rookie'
+    : forecastBranch
+      ? forecastNodeId(currentStageId, getBranchPath(forecastBranch).map(s => creatureFormId(s)))
+      : null;
 
   const handleDegenerateClick = (evolution: CreatureStage, elemento?: string) => {
     setConfirmDegenerate({ id: creatureFormId(evolution), name: evolution.name, isSecondConfirm: false, elemento });
@@ -507,7 +516,7 @@ export function EvolutionPath({
   /* 16/11/2026: no mega, a barra do Ultra só existe com as três megas liberadas — antes disso a página mostra quantas faltam. */
   const ultraTravado = gaugeTravadaPelasMegas(currentStageId, unlockedEvolutions);
   const megasFeitas = megasLiberadas(unlockedEvolutions);
-  const prontoParaEvoluir = !naoEvolui && !ultraTravado && faltam === 0;
+  const prontoParaEvoluir = ehBB ? bbPronto : !naoEvolui && !ultraTravado && faltam === 0;
   const ratio = gaugeGoal > 0
     ? Math.min(1, evolutionPoints / gaugeGoal)
     : 1;
@@ -758,7 +767,7 @@ export function EvolutionPath({
     const isReached =
       isCurrent
       || unlockedSet.has(stageId)
-      || evolution.stage === 'rookie'
+      || (evolution.stage === 'rookie' && !ehBB)
       || (isUltra && podeChegarAoUltra);
     const hidden = !isReached && !isRevealed;
     // A stage the pet already passed through, on the branch it's CURRENTLY
@@ -1128,8 +1137,8 @@ export function EvolutionPath({
             </button>
           )}
         </div>
-        {formaAtual && (
-          <p data-evo-stage-name style={{ ...sm2Hint, margin: 0, textAlign: 'center' }}>{L(formaAtual.stageName)}</p>
+        {(formaAtual || ehBB) && (
+          <p data-evo-stage-name style={{ ...sm2Hint, margin: 0, textAlign: 'center' }}>{formaAtual ? L(formaAtual.stageName) : (isPt ? 'Bebê' : 'Baby')}</p>
         )}
         <p role="status" style={soParaLeitor} data-evo-lock-status>{evolutionLocked ? textoSegurada : ''}</p>
 
@@ -1165,7 +1174,24 @@ export function EvolutionPath({
             </p>
           </div>
         )}
-        {!naoEvolui && !ultraTravado && <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 8, marginTop: 4 }}>
+        {ehBB && (
+          <div data-evo-bb style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 8, marginTop: 4, textAlign: 'center' }}>
+            <p style={{ ...sm2Text, margin: 0 }}>
+              {fraseProgresso || (isPt
+                ? `O bebê evolui quando o Vínculo chega ao nível ${BB_EVOLVE_MIN_BOND}.`
+                : `The baby evolves when your Bond reaches level ${BB_EVOLVE_MIN_BOND}.`)}
+            </p>
+            {evoluiNoToque && (
+              <EvolveButton
+                language={isPt ? 'pt-BR' : 'en-US'}
+                onClick={onEvolveRequest}
+                reducedMotion={movimentoReduzido}
+                style={{ alignSelf: 'center', marginTop: 4 }}
+              />
+            )}
+          </div>
+        )}
+        {!ehBB && !naoEvolui && !ultraTravado && <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 8, marginTop: 4 }}>
           <EvoBar
             data-evo-meter
             role="progressbar"
@@ -1379,7 +1405,18 @@ export function EvolutionPath({
           /* A ÁRVORE (09/11/2026, dono): referência do site do beta. Rookie no topo; abaixo, os TRÊS caminhos lado a lado (Poder, Harmonia,
              Benevolência), cada um com o rótulo (ícone + nome) no INÍCIO dele e uma corrente vertical de nós; os três convergem no Ultra. */
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'stretch' }} role="group" aria-label={isPt ? 'Árvore de evolução' : 'Evolution tree'} data-testid="sm-arvore">
-            {rookie && <div style={{ display: 'flex', justifyContent: 'center' }}>{renderEvolutionCard(rookie)}</div>}
+            {rookie && !ehBB && <div style={{ display: 'flex', justifyContent: 'center' }}>{renderEvolutionCard(rookie)}</div>}
+            {rookie && ehBB && (
+              <div className="sm2-evo-topo" data-testid="sm-topo-bb">
+                <div className="sm2-evo-bb" data-testid="sm-no-bb">
+                  <span className="sm2-visor sm2-evo-bb__vidro" role="img" aria-label={isPt ? 'Bebê, forma atual' : 'Baby, current form'}>
+                    <img src={spriteAtual} alt="" aria-hidden="true" className="sm2-evo-bb__sprite" />
+                  </span>
+                  <span className="sm2-evo-bb__nome" aria-hidden="true">{isPt ? 'Bebê' : 'Baby'}</span>
+                </div>
+                {renderEvolutionCard(rookie)}
+              </div>
+            )}
             {!naoEvolui && !arvoreVazia && (
               <>
                 <TreeLinks mode="split" currentBranch={currentBranch} />

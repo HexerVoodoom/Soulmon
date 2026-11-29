@@ -41,6 +41,7 @@ export function achievementTarget(category: MissionCategory, id?: string): GoTar
     case 'mission-focus-prepared-10': return 'forja.oficina';
     case 'mission-clan-shop-3': return 'hall.guilda';
     case 'mission-perfect-30': return 'home';
+    case 'mission-fair-buy': return 'hall.feira';
     default: break;
   }
   switch (category) {

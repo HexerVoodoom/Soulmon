@@ -119,6 +119,7 @@ export function MailboxSheet({ open, language, mail, onClose, onOpenLetter, onCl
       {open && (
       <div data-mailbox-frame style={{ position: 'fixed', inset: 0, zIndex: 110 }}>
       <AreaSheet
+        fundoVazio
         open={open}
         title={isPt ? 'Caixa de cartas' : 'Mailbox'}
         closeLabel={isPt ? 'Fechar' : 'Close'}

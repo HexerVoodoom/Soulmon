@@ -285,6 +285,7 @@ export function ConquistasSheet({ language, missionProgress, claimed, onClaim, n
               key={m.id}
               data-mission={m.id}
               data-done={done || undefined}
+              className="sm2-conq-card"
               style={{
                 display: 'flex', flexDirection: 'column', gap: 10, padding: '12px',
                 boxSizing: 'border-box', borderRadius: 'var(--sm2-radius-md)',
@@ -295,7 +296,7 @@ export function ConquistasSheet({ language, missionProgress, claimed, onClaim, n
                 backgroundColor: 'var(--sm2-surface-2)',
               }}
             >
-              <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+              <div className="sm2-conq-topo" style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                 {/* Ícone PELADO (regra do dono), 24 da escala viva. */}
                 <Icon name={m.iconName} size={24} fill={done ? 1 : 0} tone={done ? 'primary' : 'muted'} />
                 {go.onGo && !resgatada ? (
@@ -303,8 +304,9 @@ export function ConquistasSheet({ language, missionProgress, claimed, onClaim, n
                 ) : (
                   <span style={{ ...sm2Text, flex: 1, minWidth: 0, fontWeight: 600, fontFamily: 'var(--sm2-font-display)', color: 'var(--sm2-ink)' }}>{isPt ? m.namePt : m.nameEn}</span>
                 )}
-                {/* K6 (04/10/2026): o "como ganhar" mora atrás do "?" ao lado do nome. */}
-                <InfoTip language={language} label={isPt ? `Como ganhar: ${m.namePt}` : `How to earn: ${m.nameEn}`} align="right" style={{ minHeight: 24 }}>
+                {/* 29/11/2026 (dono): cada conquista tem um "?" em círculo no CANTO do card. `trigger` próprio = nunca é recolhido no "i" da moldura. */}
+                <InfoTip language={language} label={isPt ? `Como ganhar: ${m.namePt}` : `How to earn: ${m.nameEn}`} align="right" className="sm2-conq-ajuda"
+                  trigger={<span className="sm2-conq-q" aria-hidden="true">?</span>}>
                   <span data-mission-how style={{ display: 'block' }}>{isPt ? m.descPt : m.descEn}</span>
                   {rewardName && !done && (
                     <span style={{ display: 'block', marginTop: 6 }}>

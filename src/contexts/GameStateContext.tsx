@@ -104,12 +104,13 @@ import { normalizeCrossings } from '../utils/travessiasSave';
 import type { CrossingsState } from '../types/travessias';
 import { migrateWeeklyLegacy, type WeeklyMissionProgress } from '../utils/weeklyMissions';
 import { sanitizeBuildingQuests, settleRetiredListed, type BuildingQuestState } from '../utils/buildingQuests';
-import { sanitizeMissionsClaimed } from '../utils/missions';
+import { migrateFairMission, sanitizeMissionsClaimed } from '../utils/missions';
 import { sanitizeFeats, type Feats } from '../utils/feats';
 import { sanitizeDailyMissions, sanitizeFirstTimes, seedFirstTimes, FIRST_TIMES_EMPTY, type DailyMissionsState, type FirstTimesState } from '../utils/dailyMissions';
 import { sanitizeBuildingIntrosSeen, seedBuildingIntrosSeen } from '../utils/buildingIntro';
 import { sanitizeMindGameTutorials, type MindGameTutorials } from '../utils/mente/mindTutorials';
 import { sanitizeMapTutorialSeen } from '../utils/welcomeTourGate';
+import { sanitizeCoachSeen } from '../utils/coachSeen';
 import { sanitizeFocusLoot, type FocusLootLedger } from '../utils/focusExpedition';
 import { sanitizeDayPlan, type DayPlan } from '../utils/dayPlan';
 import {
@@ -652,6 +653,8 @@ export interface GameState {
    *  e visto OU pulado grava `true`. Campo ausente na carga: `sanitizeMapTutorialSeen` — save com progresso (ou com o tour de
    *  boas-vindas já visto) vira `true` e nunca re-dispara; save vazio (jogador novo) vira `false`. */
   mapTutorialSeen?: boolean;
+  /** Tutoriais de apontar já vistos (`utils/coachSeen.ts`, ex.: `'home:ambra'`), gravados AO MOSTRAR. Ausente/lixo na carga = `[]`; quem pode ver o da Home é decidido por `shouldStartHomeCoach` (só o dia do onboarding, sem progresso). */
+  coachSeen?: string[];
   /** Tutorial da 1ª abertura de Eco/Trilha/Colcha (26/10/2026, `utils/mente/mindTutorials.ts`): `{ eco?: true, zip?: true, patches?: true }`, gravado AO MOSTRAR. Ausente/lixo na carga = `{}` (mostra 1× por jogo, pulável). */
   mindGameTutorials?: MindGameTutorials;
   /** O último nível do Vínculo CELEBRADO (display de level up, 11/10/2026, `utils/levelUp.ts`). O nível em si
@@ -1631,13 +1634,15 @@ function hydrateSave(rawState: Partial<GameState>): GameState {
         // Caderno saiu das diárias (12/11/2026): o que estava pronto e sem resgate é pago aqui (`settleRetiredListed`), nada pendente se perde.
         buildingQuests: settleRetiredListed(sanitizeBuildingQuests(loadedState.buildingQuests), playerDayKey(new Date(), ancoraDoDia), bondLevelFor(num(loadedState.totalXP, 0))),
         dailyMissions: sanitizeDailyMissions(loadedState.dailyMissions),
-        missionsClaimed: sanitizeMissionsClaimed(loadedState.missionsClaimed),
-        feats: sanitizeFeats(loadedState.feats),
+        // `missionsClaimed` e `feats` passam pela migração da diária da Feira que virou conquista (29/11/2026).
+        missionsClaimed: migrateFairMission(sanitizeDailyMissions(loadedState.dailyMissions), sanitizeFeats(loadedState.feats), sanitizeMissionsClaimed(loadedState.missionsClaimed)).missionsClaimed,
+        feats: migrateFairMission(sanitizeDailyMissions(loadedState.dailyMissions), sanitizeFeats(loadedState.feats), undefined).feats,
         firstTimes: sanitizeFirstTimes(loadedState.firstTimes)
           ?? (num(loadedState.totalXP, 0) > 0 ? seedFirstTimes(bondLevelFor(num(loadedState.totalXP, 0))) : FIRST_TIMES_EMPTY),
         buildingIntrosSeen: sanitizeBuildingIntrosSeen(loadedState.buildingIntrosSeen, bondLevelFor(num(loadedState.totalXP, 0))),
         mapTutorialSeen: sanitizeMapTutorialSeen(loadedState.mapTutorialSeen, loadedState as Record<string, any>, readLocal(STORAGE_KEYS.WELCOME_TOUR_SHOWN) === 'true'),
         mindGameTutorials: sanitizeMindGameTutorials(loadedState.mindGameTutorials),
+        coachSeen: sanitizeCoachSeen(loadedState.coachSeen ?? []),
         lastCelebratedLevel: sanitizeCelebratedLevel(loadedState.lastCelebratedLevel),
         focusLoot: sanitizeFocusLoot(loadedState.focusLoot),
         dayPlan: sanitizeDayPlan(loadedState.dayPlan),
@@ -1952,6 +1957,7 @@ function freshGameState(): GameState {
       buildingIntrosSeen: seedBuildingIntrosSeen(1),
       mapTutorialSeen: false,
       mindGameTutorials: {},
+      coachSeen: [],
       energyPoints: 0,
       perfectDays: 0,
       evolutionPoints: 0,
