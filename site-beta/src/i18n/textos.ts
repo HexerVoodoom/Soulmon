@@ -132,7 +132,7 @@ const pt = {
     ] as [string, string][],
     privLink: 'Política de privacidade completa',
   },
-  rodape: { priv: 'Privacidade', termos: 'Termos do app', contato: 'Contato', nota: 'Soulmon, beta para Android.', copy: '© 2026 Soulmon' },
+  rodape: { priv: 'Privacidade', termos: 'Termos do app', contato: 'Contato', nota: 'Soulmon, acesso antecipado para Android.', copy: '© 2026 Soulmon' },
 };
 
 const en: typeof pt = {
@@ -262,7 +262,7 @@ const en: typeof pt = {
     ],
     privLink: 'Full privacy policy',
   },
-  rodape: { priv: 'Privacy', termos: 'App terms', contato: 'Contact', nota: 'Soulmon, Android beta.', copy: '© 2026 Soulmon' },
+  rodape: { priv: 'Privacy', termos: 'App terms', contato: 'Contact', nota: 'Soulmon, early access for Android.', copy: '© 2026 Soulmon' },
 };
 
 export const TEXTOS = { pt, en };
