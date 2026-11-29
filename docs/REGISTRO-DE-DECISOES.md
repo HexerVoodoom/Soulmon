@@ -7009,3 +7009,9 @@ Estado da `origin/main` ao reconciliar: o último § é o **§511** (Cristal Fun
 - Teto diário 8 → 24 e teto novo por jornada de 8, no cliente e no servidor. Itens (28/dia) e chances dos baús não mudaram.
 - Chances (dono, mesmo dia): cada baú da trilha ganha 1 essência certa + 2ª em 60%, para quase toda jornada bater 8; itens e a proporção 60/25/10/5 iguais.
 - Elemento do cenário presente em toda essência, sem peso extra (confirmado). Revelar o Soulmon mantém os Fragmentos (confirmado).
+
+## §550 — Doar ao clã cumpre a Missão do Clã; conquista vira Doador do clã (29/11/2026, dono)
+
+**Decisão.** A diária `n-aurea` se cumpre doando ao clã OU mandando o Soulmon investigar na Feira (paga uma vez por dia). A conquista `mission-clan-shop-3` passa a pedir 3 doações aceitas pelo servidor, mantendo a chave `clanShopBuys` (progresso e resgates preservados); a compra de Buff deixa de contar. Dono da regra: `src/utils/claDoacao.ts`.
+
+**Alternativa que perdeu:** só Investigar contar, com a conquista presa à extinta Loja do clã. **Gatilho de revisão:** a doação deixar de ser limitada a uma por dia no servidor.

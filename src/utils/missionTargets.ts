@@ -59,7 +59,7 @@ export function dailyTarget(m: Pick<DailyMission, 'building'> & { id?: string; e
   if (m.id === 'd-humor' || m.event === 'humor') return 'chat';
   // O cuidado (carinho, banho, comida, sono) se faz na Home, mesmo quando é a missão de um NPC de outro prédio (Tinta).
   if (m.event === 'carinho' || m.event === 'banho' || m.event === 'comida' || m.event === 'sono') return 'home';
-  // Missão do Clã (`n-aurea`): o prédio é o do NPC (Salão), mas o gesto que conta (`cla`, Investigar) mora na Feira.
+  // Missão do Clã (`n-aurea`): doar no Salão ou Investigar na Feira. O "Ir" leva à Feira, o gesto que não custa Bits.
   if (m.event === 'cla') return 'hall.feira';
   return m.building === 'forja.refugio' ? 'home' : m.building;
 }

@@ -249,7 +249,8 @@ import { buildResultExtras } from './utils/resultExtras';
 import { bitsPackById, creditMinigameBits, minigameBitsGrantedIn, minigameBitsToday, minigameBitsCategoryToday, type BitsCategory } from './utils/currencies';
 import { arenaRerollCost, arenaRerollsThisHour, applyArenaReroll, applyArenaRunEnd } from './utils/arenaReroll';
 import { arenaRollover } from './utils/arenaLadder';
-import { noteFreeBits, noteCreditBits, spendBitsPaidFirst, spendBitsIfCovered, spendableBits } from './utils/bitsOrigin';
+import { noteFreeBits, noteCreditBits, spendBitsPaidFirst, spendableBits } from './utils/bitsOrigin';
+import { applyGuildDonation } from './utils/claDoacao';
 import { chargeTreinoTicket, TREINO_EXTRA_TICKET_BITS } from './utils/treinoTickets';
 import { applyGuildSlot } from './utils/guildHouse';
 import { startGuildMission, isMissionAway, msUntilReturn } from './utils/guildMission';
@@ -5284,7 +5285,8 @@ export default function App() {
 
   /** CASA DA GUILDA: desconta SÓ o que o servidor aceitou (nunca o pedido). Desde §373 o Bit de Crédito também doa (pago primeiro). */
   const handleGuildSpend = useCallback((bits: number) => {
-    setGameState(prev => spendBitsIfCovered(prev, bits));
+    // Só o ACEITO pelo servidor: desconta e conta a doação (diária `cla` + conquista do doador).
+    setGameState(prev => applyGuildDonation(prev, bits));
   }, [setGameState]);
 
   /** CASA DA GUILDA: o save segue o slot que o servidor diz (`applyGuildSlot`, idempotente). */

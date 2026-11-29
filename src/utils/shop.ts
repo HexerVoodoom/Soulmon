@@ -534,7 +534,7 @@ export const SHOP_ITEMS: ShopItem[] = [
     descPt: 'Portal guardado por pedras antigas', descEn: 'A portal guarded by ancient stones', price: 1500,
     unlock: { kind: 'mission', missionId: 'mission-rift-kills-500' } },
   { id: 'bg-mission-cliente', kind: 'bg', icon: '🏪',
-    namePt: 'Cliente do Clã', nameEn: 'Clan Regular',
+    namePt: 'Doador do Clã', nameEn: 'Clan Donor',
     descPt: 'Banca de mercado sob lanternas', descEn: 'A market stall under lanterns', price: 1500,
     unlock: { kind: 'mission', missionId: 'mission-clan-shop-3' } },
   { id: 'bg-mission-traco', kind: 'bg', icon: '🎨',
