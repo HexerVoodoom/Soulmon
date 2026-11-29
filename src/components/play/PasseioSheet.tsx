@@ -257,20 +257,20 @@ function Registro({ log, isPt }: { log: CrossingsState['log']; isPt: boolean }) 
   if (log.length === 0) return null;
   const itens = [...log].reverse();
   return (
-    <div data-travessias-registro style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+    <div data-travessias-registro style={{ display: 'flex', flexDirection: 'column', gap: 8, padding: '0 12px' }}>
       <hr style={divider} />
       <button
         type="button"
         data-registro-abrir
         aria-expanded={aberto}
-        aria-controls="sm2-registro-lista"
+        aria-controls={aberto ? 'sm2-registro-lista' : undefined}
         onClick={() => setAberto(v => !v)}
         style={{
           display: 'flex', alignItems: 'center', gap: 8, width: '100%', minHeight: 44, padding: 0,
           background: 'transparent', border: 'none', cursor: 'pointer', textAlign: 'left',
         }}
       >
-        <p style={{ ...sectionHead, flex: 1 }}>{isPt ? 'Registro' : 'Logbook'}</p>
+        <span style={{ ...sectionHead, flex: 1 }}>{isPt ? 'Registro' : 'Logbook'}</span>
         <Icon name={aberto ? 'expand_less' : 'expand_more'} size={24} tone="muted" />
       </button>
       {aberto && (
@@ -417,7 +417,7 @@ export function PasseioSheet({ language, crossings, onChange, todayKey, seed = '
 
         <Registro log={crossings.log} isPt={isPt} />
 
-        <p data-travessias-seguranca style={{ ...note, fontSize: 'var(--sm2-text-xs)' }}>
+        <p data-travessias-seguranca style={{ ...note, fontSize: 'var(--sm2-text-xs)', padding: '0 12px' }}>
           {isPt
             ? 'Escolha só o que for seguro e confortável para você hoje. Toda missão tem uma versão para fazer em casa.'
             : 'Pick only what feels safe and comfortable for you today. Every mission has a version you can do at home.'}
