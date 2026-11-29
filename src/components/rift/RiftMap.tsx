@@ -13,6 +13,7 @@ import {
 import { RIFT_SET_COUNT, riftFloorName, riftSetName, riftSetOfLayer } from '../../utils/riftSets';
 import { nodeLabel, riftMapCopy } from '../../utils/riftMapCopy';
 import type { Language } from '../../utils/i18n';
+import riftPortalArt from '../../assets/soulmon/rift/rift-portal.png';
 
 /**
  * O MAPA DE ANDARES DO RIFT (REGISTRO §462): um nó por conjunto (2 andares), caminho tracejado sinuoso, scroll vertical VIRTUALIZADO
@@ -158,8 +159,15 @@ export function RiftMap({ language, save, sprite, saveId, onRewind, onTeleport, 
             const glow = portalOrd !== undefined && portalHere !== undefined && portalState !== 'locked'; // todos os liberados brilham enquanto o jogador está num nó de portal
             return (
               <div key={n.index} data-rift-node={n.index} data-state={n.state} style={{ position: 'absolute', left: n.x * view.w - NODE / 2, top: n.y - NODE / 2, width: NODE, height: NODE }}>
+                {/* A arte do portal (29/11/2026) emoldura o nó, atrás do botão; trancado = em cinza. */}
+                {portalOrd !== undefined && (
+                  <img data-rift-portal-art src={riftPortalArt} alt="" aria-hidden="true" draggable={false} style={{
+                    position: 'absolute', left: '50%', bottom: -12, width: NODE * 1.9, height: 'auto', maxWidth: 'none', transform: 'translateX(-50%)', pointerEvents: 'none',
+                    filter: portalState === 'locked' ? 'grayscale(1) brightness(.55)' : 'drop-shadow(0 0 6px rgba(6,14,16,.9))',
+                  }} />
+                )}
                 <button type="button" aria-current={current ? 'step' : undefined} onClick={() => tap(n)} aria-label={portalOrd !== undefined ? `${t.nodeAria(n.label, setName, n.state)}. ${t.portalAria(portalLayer, portalState)}` : t.nodeAria(n.label, setName, n.state)} style={{
-                  width: NODE, height: NODE, borderRadius: '50%', padding: 0, cursor: 'pointer', display: 'grid', placeItems: 'center',
+                  position: 'relative', width: NODE, height: NODE, borderRadius: '50%', padding: 0, cursor: 'pointer', display: 'grid', placeItems: 'center',
                   background: locked ? '#050607' : 'radial-gradient(circle at 35% 30%, #1d5a5c, #0b2a2d)',
                   border: `3px solid ${locked ? '#7a828b' : current ? '#ffd27a' : '#4fd8c8'}`,
                   boxShadow: `0 0 0 8px rgba(6,14,16,.5), 0 0 22px 10px rgba(6,14,16,.45), ${current ? '0 0 0 4px rgba(255,210,122,.28), 0 0 18px rgba(79,216,200,.6)' : locked ? '0 0 0 0 transparent' : '0 0 10px rgba(79,216,200,.35)'}`,
