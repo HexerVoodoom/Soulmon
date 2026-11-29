@@ -15,6 +15,8 @@ export interface ReviewSnapshot {
   soulmonId?: string | null;
   stage?: string | null;
   element?: string | null;
+  /** URL do sprite da forma ANTERIOR equipada: vai como referência visual se o servidor redesenhar. */
+  referenceUrl?: string | null;
   /** Prompt que o app montaria para a forma: reserva do servidor para sprites antigos (sem prompt guardado). */
   prompt?: string | null;
 }
@@ -47,6 +49,7 @@ export function reviewPollDelay(ageMs: number): number | null {
 const ACTIVE: ReviewStatus[] = ['pendente', 'pendente-sem-chave', 'avaliando', 'aguardando-regeneracao', 'regenerando', 'limite-diario', 'aguardando-equipe'];
 /** Pedido ainda sem resposta (o botao fica inativo e o texto diz "em revisao"). */
 export function isActive(r: Pick<ReviewReport, 'status' | 'createdAt'> | null | undefined, now = Date.now()): boolean {
+  if (r?.status === 'aguardando-equipe') return true; // avaliação manual: sem prazo
   return !!r && ACTIVE.includes(r.status) && now - r.createdAt < REVIEW_POLL.giveUpMs;
 }
 
@@ -84,6 +87,7 @@ export function submitReview(snap: ReviewSnapshot, fetchImpl: Fetch = fetch, mot
     ...(snap.stage ? { stage: snap.stage } : {}),
     ...(snap.element ? { element: snap.element } : {}),
     ...(snap.prompt ? { prompt: snap.prompt } : {}),
+    ...(snap.referenceUrl ? { referenceUrl: snap.referenceUrl } : {}),
   }, fetchImpl);
 }
 export const continueReview = (reportId: string, fetchImpl: Fetch = fetch) => call({ action: 'continue', reportId }, fetchImpl);

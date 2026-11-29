@@ -33,7 +33,7 @@ const mkEnv = (extra = {}) => ({
     [`sprite:img:${SAVE}:${FORM}`]: JSON.stringify({ image: URL_ANTES, provider: 'higgsfield', at: 1 }),
     [SAVE]: JSON.stringify({ spriteLibrary: { sprites: { [FORM]: { url: URL_ANTES, formId: FORM, at: 1 } } } }),
   }),
-  ANTHROPIC_API_KEY: 'k', ...extra,
+  ANTHROPIC_API_KEY: 'k', REVIEW_AUTO: '1' /* esteira automatica, desligada por padrao */, ...extra,
 });
 const corpo = (over = {}) => ({ id: SAVE, formId: FORM, spriteUrl: URL_ANTES, soulmonId: 's1', stage: 'ultimate', element: 'sabbat', note: 'as runas sumiram', ...over });
 const post = (env, body) => onRequestPost({ request: new Request('https://x.test/api/review-soulmon', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }), env });
@@ -156,8 +156,8 @@ describe('textos da UI (sem prometer correcao automatica)', () => {
     expect(reviewCopy('en').hint).toBe("If the drawing has a problem, let us know. We'll check it for you.");
     for (const l of ['pt-BR', 'en']) expect(reviewCopy(l).hint).not.toMatch(/automatic|sozinhos|automaticamente/i);
   });
-  it('estado de equipe: "Enviamos para a nossa equipe olhar" / "We sent it to our team to take a look"', () => {
-    expect(reviewCopy('pt-BR').sentToTeam).toBe('Enviamos para a nossa equipe olhar');
-    expect(reviewCopy('en').sentToTeam).toBe('We sent it to our team to take a look');
+  it('estado de equipe: "em analise" em PT e EN', () => {
+    expect(reviewCopy('pt-BR').sentToTeam).toBe('Em análise: nossa equipe vai olhar o seu Soulmon');
+    expect(reviewCopy('en').sentToTeam).toBe('Under review: our team will look at your Soulmon');
   });
 });

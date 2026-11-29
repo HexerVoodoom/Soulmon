@@ -316,11 +316,11 @@ export function DailyRituals({
   }
 
   /** Linha do `View all`: nome + dias em que aparece; NÃO marca, tocar abre a edição. */
-  function renderEditOnly(key: string, name: string, preview: string, onEdit: () => void, foraDeHoje?: boolean): ReactNode {
+  function renderEditOnly(key: string, kind: AllLine['kind'], name: string, preview: string, onEdit: () => void, foraDeHoje?: boolean): ReactNode {
     return (
       <RitualRow
         key={key}
-        kind="task"
+        kind={kind}
         name={name}
         subtitle={preview}
         value={0}
@@ -420,7 +420,7 @@ export function DailyRituals({
                 <section key={k} aria-label={titulo} data-all-section={k}>
                   <h3 className="sm3-secao-h">{titulo}</h3>
                   <ul className="sm2-ritual-list">
-                    {linhas.map(l => renderEditOnly(l.key, l.name, l.preview, l.onEdit, l.foraDeHoje))}
+                    {linhas.map(l => renderEditOnly(l.key, l.kind, l.name, l.preview, l.onEdit, l.foraDeHoje))}
                   </ul>
                 </section>
               ))}

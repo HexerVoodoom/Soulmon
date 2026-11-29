@@ -5041,3 +5041,10 @@ Dono da regra "OU ampulheta OU relógio" das criaturas de tempo (§324): `umMoti
 ### `src/utils/dishEffectText.ts` (29/11/2026)
 
 **Dono de:** `effectText`, o efeito do prato em texto (reexportado por `utils/restaurantCopy.ts`).
+
+### `src/utils/referenciaVisual.ts` (fix/redraw-vesca, 29/11/2026)
+
+**Dono de:** a referência visual de um REDESENHO da forma atual: a arte da forma anterior (a do mesmo galho; quem trocou de galho usa a do nível anterior que viveu; a alternativa equipada vence a original; rookie usa o BB; sem arte anterior, nada). Nunca a própria arte.
+**Exports:** `urlDaFormaAnterior`, `Linhagem`.
+**Chamado por:** `src/hooks/useSpriteGeneration.ts`, `src/hooks/useRegenAparencia.ts`, `src/App.tsx` (pedido de revisão).
+**Régua:** `src/hooks/useSpriteGeneration.referenciaRedesenho.test.tsx`; no servidor, `functions/api/review-soulmon.test.js`.

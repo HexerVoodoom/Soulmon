@@ -14,6 +14,7 @@ import { baseFormOfKey } from '../utils/formasAlternativas';
 import { creatureFormId } from '../utils/oracle/base';
 import type { CreatureStage } from '../utils/oracle';
 import { requestSprite, SpriteGenError } from '../utils/spriteGen';
+import { urlDaFormaAnterior, type Linhagem } from '../utils/referenciaVisual';
 import { discardNewSprite, recordSprite, tuneVisor, type SpriteLibrary } from '../utils/spriteLibrary';
 import {
   markRegenUsed, newRegenOpId, regenAvailability, regenFailureWhy, regenMonthOf,
@@ -36,6 +37,8 @@ export interface UseRegenAparenciaArgs {
   stages?: CreatureStage[];
   /** A forma ATUAL. */
   formId: string;
+  /** De onde a forma veio: escolhe a arte da forma anterior, que vai como referência do redesenho. */
+  linhagem?: Linhagem;
   accountTier: 'demo' | 'paid' | undefined;
   credits: number;
   /** O servidor devolveu o saldo real: a tela atualiza o espelho. */
@@ -95,12 +98,13 @@ export function useRegenAparencia(args: UseRegenAparenciaArgs): RegenAparencia {
     const antes = a.credits;
     const opId = newRegenOpId();
     const mes = regenMonthOf();
+    const anterior = urlDaFormaAnterior(a.library, a.formId, a.linhagem);
     void (async () => {
       try {
         let res: Awaited<ReturnType<typeof requestSprite>> | null = null;
         for (let tentativa = 0; tentativa < 2 && !res; tentativa++) {
           try {
-            res = await requestSprite(stage.imagePrompt, { promptFallback: stage.imagePromptFallback, formId: a.formId, regenPaid: { opId } });
+            res = await requestSprite(stage.imagePrompt, { promptFallback: stage.imagePromptFallback, formId: a.formId, regenPaid: { opId }, referenceImageUrls: anterior ? [anterior] : undefined });
           } catch (err) {
             // Rede que caiu: UM reenvio com o MESMO `opId` (o servidor devolve a imagem do gesto se ele já terminou, sem cobrar de novo).
             if (err instanceof SpriteGenError && err.status === 0 && tentativa === 0) continue;

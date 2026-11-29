@@ -51,7 +51,7 @@ function mkEnv(extra = {}, seed = {}) {
     ...seed,
   });
   store.meta.set(SAVE, { t: 1, f: 5, r: 3 });
-  return { SOULMON_SAVES: store, ...extra };
+  return { SOULMON_SAVES: store, REVIEW_AUTO: '1' /* esta suite cobre a esteira automatica, desligada por padrao */, ...extra };
 }
 const corpo = (over = {}) => ({ id: SAVE, formId: FORM, spriteUrl: URL_ANTES, soulmonId: 'sabbat-1', stage: 'ultimate', element: 'sabbat', note: 'o recorte comeu o roxo', ...over });
 const post = (env, body, waitUntil) => onRequestPost({ request: new Request('https://x.test/api/review-soulmon', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }), env, waitUntil });
@@ -195,7 +195,7 @@ describe('POST /api/review-soulmon: grava na fila', () => {
 describe('autorizacao (modo estrito)', () => {
   beforeEach(() => installJwks());
   it('sem token / token de outra conta: nao escreve nada', async () => {
-    const env = envWith({ SOULMON_SAVES: mkEnv().SOULMON_SAVES });
+    const env = envWith({ SOULMON_SAVES: mkEnv().SOULMON_SAVES, REVIEW_AUTO: '1' });
     const antes = [...env.SOULMON_SAVES.store.keys()].length;
     const r1 = await onRequestPost({ request: reqWith('', 'https://x.test/api/review-soulmon', { method: 'POST', body: JSON.stringify(corpo()) }), env });
     expect([401, 403]).toContain(r1.status);
@@ -204,7 +204,7 @@ describe('autorizacao (modo estrito)', () => {
     expect([...env.SOULMON_SAVES.store.keys()].length).toBe(antes);
   });
   it('fila do GM: 403 para nao-GM; GM le com antes/depois e a pagina carrega com CSP', async () => {
-    const env = envWith({ SOULMON_SAVES: mkEnv().SOULMON_SAVES });
+    const env = envWith({ SOULMON_SAVES: mkEnv().SOULMON_SAVES, REVIEW_AUTO: '1' });
     const made = await createReport(env, sanitizeReportBody(corpo()));
     const naoGm = await gmGet({ request: reqWith(await token(OTHER), 'https://x.test/api/gm-reviews'), env });
     expect(naoGm.status).toBe(403);
@@ -557,5 +557,45 @@ describe('motivo escolhido pelo jogador (estilo | recorte) e regra da chave', ()
     const rg = await regenerateReport(env, report.id, { generate, origin: 'https://x.test' });
     expect(generate.mock.calls[0][1]).toContain('#00FF00 chroma-green');
     expect(rg.chroma).toBe('green');
+  });
+});
+
+describe('regeneracao da revisao: leva a forma ANTERIOR equipada como referencia', () => {
+  const REF = 'd'.repeat(32);
+  const DA_GERACAO = 'https://x.test/api/sprite-image?k=' + 'e'.repeat(32);
+  const registro = extra => ({ [`sprite:img:${SAVE}:${FORM}`]: JSON.stringify({ image: URL_ANTES, provider: 'higgsfield', at: 1, prompt: PROMPT_SABA, ...extra }) });
+  const genOk = () => vi.fn(async () => ({ image: 'data:image/png;base64,' + btoa(String.fromCharCode(...pngCriatura())), provider: 'higgsfield' }));
+  async function regenerar(env, over) {
+    const { report } = await createReport(env, sanitizeReportBody(corpo({ motivo: 'recorte', ...over })));
+    await evaluateReport(env, report.id, {});
+    const generate = genOk();
+    const rg = await regenerateReport(env, report.id, { generate, origin: 'https://x.test' });
+    expect(rg.status).toBe(STATUS.CONSERTADO);
+    return generate.mock.calls[0][2];
+  }
+
+  it('registro sem referencia (redesenho pago, sprite antigo): usa a do pedido', async () => {
+    expect(await regenerar(mkEnv({}, registro()), { referenceUrl: `/api/sprite-image?k=${REF}` })).toEqual([`https://x.test/api/sprite-image?k=${REF}`]);
+  });
+  it('a equipada no pedido vence a gravada na geracao, e o host do cliente nunca e usado', async () => {
+    expect(await regenerar(mkEnv({}, registro({ refs: [DA_GERACAO] })), { referenceUrl: `https://evil.test/api/sprite-image?k=${REF}` }))
+      .toEqual([`https://x.test/api/sprite-image?k=${REF}`]);
+  });
+  it('app antigo (sem o campo): vale a gravada na geracao', async () => {
+    expect(await regenerar(mkEnv({}, registro({ refs: [DA_GERACAO] })), {})).toEqual([DA_GERACAO]);
+  });
+  it('referencia invalida ou igual ao sprite reclamado e ignorada sem recusar o pedido', async () => {
+    for (const ruim of ['https://evil.test/a.png', URL_ANTES, 7]) {
+      expect(await regenerar(mkEnv({}, registro({ refs: [DA_GERACAO, URL_ANTES] })), { referenceUrl: ruim })).toEqual([DA_GERACAO]);
+    }
+  });
+  it('payload do provedor: image_urls com a forma anterior (pipeline real, fetch mockado)', async () => {
+    const env = mkEnv({ HF_CREDENTIALS: 'id:segredo' }, registro());
+    const { report } = await createReport(env, sanitizeReportBody(corpo({ motivo: 'recorte', referenceUrl: `/api/sprite-image?k=${REF}` })));
+    await evaluateReport(env, report.id, {});
+    const f = vi.fn(async () => new Response('sem credito', { status: 402 }));
+    vi.stubGlobal('fetch', f);
+    await regenerateReport(env, report.id, { origin: 'https://x.test' });
+    expect(JSON.parse(f.mock.calls[0][1].body).image_urls).toEqual([`https://x.test/api/sprite-image?k=${REF}`]);
   });
 });
