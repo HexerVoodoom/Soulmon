@@ -6924,22 +6924,27 @@ Estado da `origin/main` ao reconciliar: o último § é o **§511** (Cristal Fun
 
 - **Decisão:** bebê bem pequeno (0,24); rookie no máximo o quadrado do print 17 (0,33 padrão, teto 0,41); o tamanho que se via no rookie (sprite a 100%) passa a ser o de ultimate/mega (0,86/0,90); champion 0,62. Porte enorme/minúsculo atravessa as evoluções, só escala o desenho, é avisado no nascimento.
 - **Causa achada:** `petScaleStyle` devolvia número e o React 18 escrevia "0.3px": a escala nunca aplicou em tela nenhuma. Agora é string.
+- **Porte (dono, 29/11/2026):** 5% enorme e 5% minúsculo (antes 2% e 10%); pequeno segue 20%. O porte sai do hash da semente: save antigo ganha o seu uma vez, com essas chances, e não muda mais.
+- **Brilho "feliz" (dono, 29/11/2026):** o filtro 1,1 fica; só o humor cansado deixou de escurecer.
 - **Alternativa que perdeu:** rookie grande a 0,84 (`bigRookie`), incompatível com o teto do rookie.
 - **O que falsificaria:** o dono achar rookie ou bebê pequeno demais no aparelho.
 ## §P5-EVO-BB (provisório) — Centro de Evolução na forma BB e Perfil sem 2 textos (25/11/2026, dono)
 
 - **BB no Centro de Evolução:** o bebê aparece pequeno ao lado do nó do rookie; o rookie passa a ser a próxima forma (oculta, "???", prevista). A barra e o contador de fragmentos somem no BB (ele não tem gauge): entra a frase do Vínculo (nível 2) e, com o Vínculo pronto, o botão Evoluir.
 - **Perfil:** saem os subtítulos do ataque básico e do especial (`PERFIL_IMPACTO.basico`/`especial` removidos). Os de atributo, equipamento, personalidade e ritmo ficam.
+- **Confirmado pelo dono (29/11/2026):** rookie oculto no bebê e título "Your Soulmon".
 ## §P5-FEIRA (provisório, a renumerar pela dona dos docs) — A diária da Feira virou conquista (29/11/2026, dono)
 
 - **Decisão:** a missão diária "Compre 1 oferta da Feira" (`n-fanfare`) sai das diárias e vira a conquista `mission-fair-buy`, com fundo próprio (`bg-mission-feira`).
 - **Economia (escolhas da execução):** o prêmio é o da diária (1 fita), pago uma vez no resgate; o cenário custa 1500 Bits como os demais de conquista; sem Pontos de Conquista nem Bits novos (o sistema de emblemas `ACHIEVEMENT_IDS` não mudou). Quem já recebeu a fita pela diária (registro no save) nasce resgatado.
+- **Confirmado pelo dono (29/11/2026):** 1 fita e o cenário por 1500 Bits.
 - **Alternativa que perdeu:** 16º emblema em `ACHIEVEMENT_IDS` (exigiria inventar Pontos, Bits e emblema, e não tem fundo).
 - **Limite:** compras antigas sem rastro no save não contam.
 
 ## §P5-AJUDA (provisório, a renumerar pela dona dos docs) — "?" no canto de cada conquista (29/11/2026, dono)
 
 - Cada card de conquista tem um "?" em círculo no canto; o toque abre a dica "como conseguir" (a descrição PT/EN), fecha com Esc, novo toque ou toque fora; alvo de 44px.
+- A lista de emblemas da Ficha do pet não ganha o "?" (dono: só se fosse o mesmo componente; é outro, e o toque no emblema já mostra como ganhar).
 - Substitui o "i" ao lado do nome (que, dentro da moldura do prédio, era recolhido no "i" único do canto). Exceção, só aqui, à regra da rodada 7 ("?" é das quests): glifo em cor de texto, não amarelo.
 
 ## §P3-INTRO (provisório, a renumerar pela dona dos docs) — 7 intros de prédio no lugar das 26 por lote (29/11/2026, dono)

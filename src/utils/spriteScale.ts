@@ -71,8 +71,8 @@ export const SCALE_MAX = 1.25;
 export type SizeProfile = 'standard' | 'small' | 'tiny' | 'huge';
 
 /** Probabilidades declaradas (somam < 1; o resto é `standard`). */
-export const HUGE_RATE = 0.02;
-export const TINY_RATE = 0.1;
+export const HUGE_RATE = 0.05;
+export const TINY_RATE = 0.05;
 export const SMALL_RATE = 0.2;
 
 /** Multiplicador por porte. `huge` não pode levar o rookie acima de `ROOKIE_MAX_TARGET`. */
