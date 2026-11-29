@@ -42,6 +42,11 @@ function diaValido(day, now) {
   return Math.abs(Date.parse(`${day}T12:00:00Z`) - now) <= 36 * 3_600_000;
 }
 
+/** Essência que a jornada `sid` já recebeu (teto por sessão), somada dos recibos dela no razão do dia. */
+const essenciaDaJornada = (razao, sid) => Object.entries(razao.grants)
+  .filter(([id]) => id.startsWith(`${sid}:`))
+  .reduce((n, [, itens]) => n + itens.reduce((q, x) => q + (x.kind === 'essence' ? x.qty : 0), 0), 0);
+
 /** Paga os baús alcançados e, com o foco completo e `concluir`, a conclusão. Muta `fj` e `razao`. */
 function pagar(fj, razao, now, concluir) {
   const p = journeyProgress(fj, now);
@@ -50,13 +55,13 @@ function pagar(fj, razao, now, concluir) {
   for (const ch of journeyChests(fj.seed, fj.mode)) {
     if (ch.at > p) continue;
     const id = `${fj.sid}:${ch.k}`;
-    const r = capLoot(razao, id, chestLoot(fj.seed, ch, fj.keys, fj.env));
+    const r = capLoot(razao, id, chestLoot(fj.seed, ch, fj.keys, fj.env), essenciaDaJornada(razao, fj.sid));
     if (r.ledger !== razao) { Object.assign(razao, r.ledger); razao.grants[id] = r.granted; }
   }
   const doneId = `${fj.sid}:done`;
   if (concluir && p >= 1 && !razao.claims.includes(doneId)) {
     const nth = razao.done + 1;
-    const r = capLoot(razao, doneId, completionLoot(fj.seed, nth, fj.env));
+    const r = capLoot(razao, doneId, completionLoot(fj.seed, nth, fj.env), essenciaDaJornada(razao, fj.sid));
     Object.assign(razao, r.ledger, { done: nth });
     razao.grants[doneId] = r.granted;
     concluiu = true;

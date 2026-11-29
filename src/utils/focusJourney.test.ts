@@ -29,10 +29,14 @@ describe('jornada do foco (§247)', () => {
   });
   it('especial sem a chave dá o comum (D-2); com a chave, o conteúdo do tipo', () => {
     const chest = { k: 2, at: 0.4, type: 'brejo' as const };
-    const sem = chestLoot(7, chest, [], 'forest');
+    const sem = chestLoot(7, chest, [], 'forest', undefined, false);
     expect(sem).toHaveLength(1);
     expect(sem[0].kind).not.toBe('essence');
-    expect(chestLoot(7, chest, ['brejo'], 'forest', 1)).toEqual([{ kind: 'essence', id: expect.stringMatching(/^(planta|vida|vigor|ar)$/), qty: 1 }]);
+    const comExtra = chestLoot(7, chest, [], 'forest');
+    expect(comExtra[0]).toEqual(sem[0]);
+    expect(comExtra.slice(1).every(i => i.kind === 'essence' && i.qty === 1)).toBe(true);
+    expect([2, 3]).toContain(comExtra.length);
+    expect(chestLoot(7, chest, ['brejo'], 'forest', 1, false)).toEqual([{ kind: 'essence', id: expect.stringMatching(/^(planta|vida|vigor|ar)$/), qty: 1 }]);
     expect(chestLoot(7, chest, ['brejo'], 'forest')).toEqual(chestLoot(7, chest, ['brejo'], 'forest'));
   });
   it('material do baú é sempre do cenário', () => {
@@ -48,7 +52,7 @@ describe('jornada do foco (§247)', () => {
   });
   it('tetos do dia cortam o excesso e o mesmo recibo não paga duas vezes', () => {
     let l = emptyLedger('2026-11-08');
-    for (let i = 0; i < JOURNEY_ITEMS_DAILY_CAP + 2; i++) l = capLoot(l, `c${i}`, [{ kind: 'food', id: '🍎', qty: 1 }, { kind: 'essence', id: 'agua', qty: 1 }]).ledger;
+    for (let i = 0; i < JOURNEY_ITEMS_DAILY_CAP + 2; i++) l = capLoot(l, `c${i}`, [{ kind: 'food', id: '🍎', qty: 1 }, { kind: 'essence', id: 'agua', qty: 1 }]).ledger; // sem essRun: cada recibo é de uma jornada
     expect(l.items).toBe(JOURNEY_ITEMS_DAILY_CAP);
     expect(l.ess).toBe(JOURNEY_ESSENCES_DAILY_CAP);
     expect(capLoot(l, 'c3', [{ kind: 'food', id: '🍎', qty: 1 }]).granted).toEqual([]);
