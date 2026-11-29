@@ -11,7 +11,7 @@ export const TEAM_TTL_SECONDS = 30 * 24 * 60 * 60;
 export const TEAM_MAX_EMAILS_PER_DAY = 40;
 
 /** Texto do e-mail (PURO, sem HTML). saveId resumido: nunca o e-mail do jogador. */
-export function teamEmail(report, primeiro, origin, receivedAt, referenceKey = null) {
+export function teamEmail(report, primeiro, origin, receivedAt, /** @type {string|null} */ referenceKey = null) {
   const url = report.beforeKey ? `${origin}/api/sprite-image?k=${report.beforeKey}` : '(sem sprite)';
   const v = primeiro?.verdict;
   const ia = primeiro
