@@ -7973,6 +7973,9 @@ html:not([data-ui="minimal"]) .sm2-moldura-card__base { bottom: 0; height: calc(
 .sm2-escolhedor__op--forte { font-weight: 700; }
 .sm2-escolhedor__op.sm2-escolhedor__op--forte { background: var(--sm2-primary-fill); border-color: var(--sm2-primary-fill); color: var(--sm2-on-primary); }
 .sm2-escolhedor__op.sm2-escolhedor__op--forte:active { background: var(--sm2-primary-deep); }
+/* ONBOARDING e CHOCAR DO BB (dono, 25/11/2026): chips centralizados; chamada visível sobre o fundo escuro do chocar. */
+.sm2-onb-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sm2-space-2); }
+.sm2-chocar-chamada { margin: 0 0 var(--sm2-space-3); color: var(--sm2-viewport-accent); font-size: var(--sm2-text-xl); letter-spacing: .08em; }
 /* COACH MARK (25/11/2026, `components/coach/CoachMark`): véu, luva branca e fala. Acima de modais; a raiz não segura toque. */
 .sm2-coach { --sm2-coach-luva: white; --sm2-coach-linha: black; position: fixed; inset: 0; z-index: 400; pointer-events: none; }
 .sm2-coach__veu { position: fixed; background: color-mix(in srgb, var(--sm2-coach-linha) 68%, transparent); }

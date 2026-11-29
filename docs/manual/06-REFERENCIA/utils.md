@@ -590,8 +590,14 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 **Chamado por:** `src/App.tsx` (fila de avisos da Home, `key: 'refugio'`), `src/contexts/GameStateContext.tsx` (load).
 **Régua:** `src/utils/refugio/convite.test.ts`, `src/components/filaDeAvisos.contract.test.ts`.
 
+### `src/utils/birthDate.ts`
+**Dono de:** data de nascimento digitada ↔ ISO salvo: PT `DD/MM/AAAA`, EN `MM/DD/YYYY`.
+- `function maskBirthDate(raw: string): string`
+- `function parseBirthDate(text: string, language: Language, now?: Date): string`
+- `function formatBirthDate(iso: string, language: Language): string`
+
 ### `src/utils/loginDiag.ts`
-**Dono de:** Diagnóstico visível do login (linha `data-login-diag` no portão e nos termos): versão, plataforma, resultado da restauração, HTTP do GET /api/save e 6 chars do saveId. Sem e-mail, token nem conteúdo do save.
+**Dono de:** Diagnóstico visível do login (coleta apenas; a linha na tela saiu em 25/11/2026): versão, plataforma, resultado da restauração, HTTP do GET /api/save e 6 chars do saveId. Sem e-mail, token nem conteúdo do save.
 **Exports:**
 - `ResultadoRestauracao` (type) — `restaurada | sem-save | indeterminado | storage | nao-chamada`.
 - `function registrarStatusDaNuvem(status: number): void` — guarda o status do último `lerNuvem` (0 = falha de rede).
@@ -4708,7 +4714,7 @@ Espelho do cliente de `functions/api/_recoveryShop.js` (24/11/2026, dono): `RECO
 **Dono de:** a ESPECIFICAÇÃO em dados (lista de parciais `sine`/`triangle`) dos três sons da revelação de recompensa — `playRewardPop`, `playCoinRoll`, `playCoinLand`, categoria `arcade`. `sounds.ts` toca a lista no `AudioContext`; o teste de loudness a renderiza em Node e mede o LUFS-M para calibrar o offset de `loudness.ts`. NÃO OUVIDO (sem escuta humana). **Chamado por:** `utils/sounds.ts`. **Régua:** `sonsRecompensa.loudness.test.ts`.
 
 ### `src/utils/bbStage.ts`
-**Dono de:** a forma BB, estágio ANTES do rookie (Onboarding Velado, REGISTRO §207): HP máx 6, sem requisito diário, evolui quando `bondLevelFor(totalXP) >= 2`, `bbRefusal` para torneio/duelo/guilda, `sanitizeStageId` e o interruptor `isOnboardingVelado`.
+**Dono de:** a forma BB, estágio ANTES do rookie (Onboarding Velado, REGISTRO §207): HP máx 1, sem requisito diário, evolui quando `bondLevelFor(totalXP) >= 2`, `bbRefusal` para torneio/duelo/guilda, `sanitizeStageId` e o interruptor `isOnboardingVelado`.
 
 **Delta 17/11/2026 (REGISTRO §472, Início BB):** `isInicioBB`/`setInicioBB` (ligado por padrão; `VITE_INICIO_BB=false` desliga no build) e `bbNoNascimento()` (Início BB OU o interruptor): `initialStageForNewSave` devolve `bb` para TODO save novo; o motor do oráculo monta `creature.bbPrompts` com `bbNoNascimento()`.
 

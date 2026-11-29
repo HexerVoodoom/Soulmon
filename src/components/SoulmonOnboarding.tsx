@@ -57,7 +57,7 @@ import { DEMO_BOND_LEVEL } from '../utils/demoMode';
 import { fetchBetaFull, fetchEntitlement } from '../utils/entitlements';
 import { isEmbedMode } from '../utils/embedMode';
 import { checarContaExcluidaNoLogin, restaurarContaNoLogin } from '../utils/cloudSave';
-import { assinarDiagnostico, textoDiagnosticoLogin } from '../utils/loginDiag';
+import { formatBirthDate, maskBirthDate, parseBirthDate } from '../utils/birthDate';
 import {
   isAuthConfigured, getCurrentEmail, entrarComGoogle, type AuthErro,
 } from '../utils/auth';
@@ -349,20 +349,6 @@ export function gateLoginOutcome(erro?: AuthErro): number {
     case 'dominio-nao-autorizado': case 'provedor-desligado': case 'popup-bloqueado': return 5;
     default: return 6;
   }
-}
-
-/** Linha técnica discreta (dono lê na tela do APK, sem logs): versão, plataforma, restauração, HTTP do GET /api/save, saveId[0..6]. */
-function LoginDiag() {
-  const [texto, setTexto] = useState(textoDiagnosticoLogin);
-  useEffect(() => {
-    setTexto(textoDiagnosticoLogin());
-    return assinarDiagnostico(() => setTexto(textoDiagnosticoLogin()));
-  }, []);
-  return (
-    <p data-login-diag style={{ margin: '12px 0 0', fontSize: 'var(--sm2-text-xs, 11px)', opacity: 0.6, color: 'var(--sm2-muted)', textAlign: 'center', wordBreak: 'break-all' }}>
-      {texto}
-    </p>
-  );
 }
 
 interface SavedProfile extends OracleInput { seed: number }
@@ -1316,28 +1302,18 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
   };
 
 
-  // Máscara DD/MM/AAAA: só dígitos, insere as barras sozinho enquanto digita.
+  // Digitação na ordem do idioma (`utils/birthDate.ts`); o valor salvo é sempre ISO.
   /** Oito dígitos digitados que não formam uma data real (31/02, ano fora de 1900..hoje): `birthDate` fica vazio. */
   const dataImpossivel = birthDateText.replace(/\D/g, '').length === 8 && !birthDate;
   const handleBirthDateChange = (raw: string) => {
-    const digits = raw.replace(/\D/g, '').slice(0, 8);
-    let masked = digits;
-    if (digits.length > 4) masked = `${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4)}`;
-    else if (digits.length > 2) masked = `${digits.slice(0, 2)}/${digits.slice(2)}`;
+    const masked = maskBirthDate(raw);
     setBirthDateText(masked);
-
-    if (digits.length === 8) {
-      const day = Number(digits.slice(0, 2));
-      const month = Number(digits.slice(2, 4));
-      const year = Number(digits.slice(4, 8));
-      const valid = year >= 1900 && year <= new Date().getFullYear()
-        && month >= 1 && month <= 12
-        && day >= 1 && day <= new Date(year, month, 0).getDate();
-      setBirthDate(valid ? `${digits.slice(4, 8)}-${digits.slice(2, 4)}-${digits.slice(0, 2)}` : '');
-    } else {
-      setBirthDate('');
-    }
+    setBirthDate(parseBirthDate(masked, lang));
   };
+  // Idioma trocado ou rascunho retomado: o texto é redesenhado a partir do ISO, senão 03/04 trocaria de sentido.
+  useEffect(() => {
+    if (birthDate) setBirthDateText(formatBirthDate(birthDate, lang));
+  }, [lang, birthDate]);
   /** Texto do erro de autenticação, nos dois idiomas. */
   const textoErroAuth = (() => {
     if (!authErro) return '';
@@ -1495,9 +1471,6 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
         >
           {isPt ? 'Ler a Política de Privacidade' : 'Read the Privacy Policy'}
         </a>
-        <p style={{ ...sm2Hint, marginLeft: 8, marginBottom: 8 }}>
-          {isPt ? '(aba nova; nada aqui se perde)' : '(new tab; nothing here is lost)'}
-        </p>
       </div>
       {/* AS DUAS CAIXAS JUNTAS, aceite em cima e idade logo abaixo — pedido
           do dono. Continuam sendo DUAS, e não uma frase só: juntar "sou
@@ -1517,11 +1490,6 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
               ? `Tenho ${MIN_AGE_YEARS} anos ou mais`
               : `I am ${MIN_AGE_YEARS} or older`}
           </CheckRow>
-          <p style={{ ...sm2Hint, marginTop: 6 }}>
-            {isPt
-              ? `${MIN_AGE_YEARS} anos é a idade mínima do Soulmon. Mais adiante pedimos sua data de nascimento, para o ritual do Oráculo; ela fica só no seu aparelho.`
-              : `${MIN_AGE_YEARS} is Soulmon's minimum age. Further on we ask for your date of birth, for the Oracle ritual; it stays only on your device.`}
-          </p>
         </div>
       )}
     </>
@@ -1870,7 +1838,6 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
             sem checagem de idade por um lado da bifurcação. */}
         {step === IDENTITY_STEP && (
           <>
-          <LoginDiag />
           {/* A1 (checklist do dono, 01/10/2026): A MARCA é o LOGO do app
               (`src/assets/brand/final/logo-wordmark.png`, o wordmark SOUL/MON
               — DEFINITIVO desde 04/10/2026: gerado pelo dono com alfa real,
@@ -1909,10 +1876,7 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
               não mostra botão: sem auth o fluxo segue direto para os termos. */}
           {mostrarAuth && (
           <StepShell
-            title={isPt ? 'Entrar no Soulmon' : 'Sign in to Soulmon'}
-            hint={isPt
-              ? 'Sua conta guarda o progresso e amarra qualquer compra a você. A sessão fica salva — não precisa entrar de novo a cada vez.'
-              : 'Your account keeps your progress and ties any purchase to you. The session is saved — no need to sign in every time.'}>
+            title={isPt ? 'Entrar no Soulmon' : 'Sign in to Soulmon'}>
             {authErro && (
               <p role="alert" style={{ ...alertStyle, marginBottom: 12 }}>
                 {textoErroAuth}
@@ -1962,13 +1926,9 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
         {/* A3 — TERMOS DEPOIS DO LOGIN: aceite + 18+, e só então o onboarding. */}
         {step === TERMS_STEP && (
           <StepShell
-            title={isPt ? 'Antes de começar' : 'Before we start'}
-            hint={isPt
-              ? 'Sua conta está pronta. Confirme os dois documentos e sua idade para continuar.'
-              : 'Your account is ready. Confirm the two documents and your age to continue.'}>
+            title={isPt ? 'Antes de começar' : 'Before we start'}>
             {blocoLegal}
-            <LoginDiag />
-            <button
+                        <button
               type="button"
               style={{ ...sm2Button('primary', !podeAutenticar), width: '100%', marginTop: 20 }}
               onClick={aoAceitarTermos}
@@ -2149,7 +2109,7 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
                 : STRENGTH_IDS.map(id => ({ id, label: isPt ? STRENGTH_LABEL[id].pt : STRENGTH_LABEL[id].en, on: strengths.includes(id), toggle: () => setStrengths(v => toggleUpTo(v, id, 3)) }));
           return (
             <StepShell title={titulo} hint={isPt ? 'Escolha de 1 a 3.' : 'Pick 1 to 3.'}>
-              <div role="group" aria-label={titulo} style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+              <div role="group" aria-label={titulo} className="sm2-onb-chips">
                 {opcoes.map(o => (
                   <Chip key={o.id} selected={o.on} onToggle={o.toggle}>{o.label}</Chip>
                 ))}
@@ -2288,18 +2248,17 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
 
         {/* 2 — Data */}
         {step === 2 && (
-          /* A data tem DOIS propósitos e a tela diz os dois: mapa astral E
-             confirmação de 18+ (D-06). Um campo que verifica idade sem avisar
-             é coleta silenciosa. */
+          /* A data serve ao mapa astral e ao bloqueio de 18+ (D-06). O dono tirou a frase da idade desta tela (25/11/2026);
+             o 18+ é declarado nos Termos e o bloqueio (`isAgeBlocked`) segue igual. */
           <StepShell title={isPt ? 'Quando você nasceu?' : 'When were you born?'}
             hint={isPt
-              ? `Sua data de nascimento define os elementos do seu mapa astral e confirma que você tem ${MIN_AGE_YEARS} anos ou mais, a idade mínima.`
-              : `Your birth date sets your astral chart's elements and confirms you're ${MIN_AGE_YEARS} or older, the minimum age.`}>
+              ? 'Sua data de nascimento define os elementos do seu mapa astral.'
+              : "Your birth date sets your astral chart's elements."}>
             {/* QA L05-06/L05-07: data completa que não existe (31/02, ano fora de 1900..hoje) antes só "não avançava", sem dizer
                 por quê. O aviso é âmbar, em texto, e liga ao campo por aria-describedby. */}
             <Field type="text" inputMode="numeric" autoComplete="off"
               value={birthDateText} autoFocus
-              placeholder={isPt ? '__/__/____ (DD/MM/AAAA)' : '__/__/____ (DD/MM/YYYY)'}
+              placeholder={isPt ? '__/__/____ (DD/MM/AAAA)' : '__/__/____ (MM/DD/YYYY)'}
               onChange={e => handleBirthDateChange(e.target.value)}
               onKeyDown={e => e.key === 'Enter' && next()}
               warn={dataImpossivel} aria-invalid={dataImpossivel || undefined}
@@ -2337,13 +2296,6 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
                 {isPt ? 'Não sei a hora que nasci' : "I don't know my birth time"}
               </CheckRow>
             </div>
-            {timeUnknown && (
-              <p style={{ ...sm2Hint, marginTop: 4 }}>
-                {isPt
-                  ? 'Sem problema: usamos meio-dia, e o mapa fica sem Ascendente em vez de fingir precisão.'
-                  : 'No problem: we use noon, and the chart goes without an Ascendant instead of faking precision.'}
-              </p>
-            )}
           </StepShell>
         )}
 
@@ -2763,7 +2715,7 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
 function StepShell({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
   return (
     <div style={{ paddingTop: 20 }}>
-      <h2 className="sm2-title" style={{ ...tituloOnboarding, marginBottom: 6 }}>{title}</h2>
+      <h2 className="sm2-title" style={{ ...tituloOnboarding, marginBottom: hint ? 6 : 18 }}>{title}</h2>
       {hint && <p style={{ ...sm2Hint, marginBottom: 18 }}>{hint}</p>}
       {children}
     </div>

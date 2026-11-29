@@ -71,7 +71,7 @@ export function responderMetas(pt = false): void {
 export function responderNascimento(pt = false, nomeCompleto = 'Jane Doe'): void {
   fireEvent.change(screen.getByPlaceholderText(pt ? 'Ex.: Maria da Silva' : 'E.g.: Jane Doe'), { target: { value: nomeCompleto } });
   clicarContinuar(pt);
-  fireEvent.change(screen.getByPlaceholderText(pt ? '__/__/____ (DD/MM/AAAA)' : '__/__/____ (DD/MM/YYYY)'), { target: { value: '03/09/1994' } });
+  fireEvent.change(screen.getByPlaceholderText(pt ? '__/__/____ (DD/MM/AAAA)' : '__/__/____ (MM/DD/YYYY)'), { target: { value: pt ? '03/09/1994' : '09/03/1994' } });
   clicarContinuar(pt);
   clicarContinuar(pt); // hora (o meio-dia já vem preenchido)
   fireEvent.change(screen.getByLabelText(pt ? 'Cidade de nascimento' : 'Birth city'), { target: { value: pt ? 'São Paulo' : 'London' } });
