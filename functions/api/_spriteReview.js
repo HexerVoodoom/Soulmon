@@ -621,7 +621,8 @@ export async function evaluateReport(env, reportId, deps = {}) {
  * sem prompt guardado no registro => `precisa-manual`. `deps.generate`/`deps.republish` entram nos testes.
  */
 export async function regenerateReport(env, reportId, deps = {}) {
-  // `deps.aprovado` = ordem do dono: desenha de novo (sem re-recorte do raw) e sem os tetos da esteira automática.
+  // `deps.previa` = pedido do dono: desenha de novo (sem re-recorte do raw, sem os tetos da esteira automática), guarda em
+  // `report.previa` e NÃO toca no jogador; quem aplica é `aplicarPrevia`. `deps.instrucao` = correção escrita por ele.
   const now = deps.now ?? Date.now();
   const report = await readReport(env, reportId);
   if (!report) return null;
@@ -659,7 +660,7 @@ export async function regenerateReport(env, reportId, deps = {}) {
   }
   // RE-RECORTE ANTES DA COTA: problema de recorte + raw pre-recorte guardado => re-chaveia o raw com o recorte de HOJE, sem provedor e sem
   // gastar a cota de regeneracao. So cai para a regeneracao se o resultado ainda reprovar na medicao (ou nao houver raw / o recorte falhar).
-  if (!retomada && !deps.aprovado && problemaDeRecorte(report)) {
+  if (!retomada && !deps.previa && problemaDeRecorte(report)) {
     try {
       const raw = await lerFonteBruta(env, report.saveId, report.formId);
       if (raw) {
@@ -679,7 +680,7 @@ export async function regenerateReport(env, reportId, deps = {}) {
       } else report.recutError = 'sem-raw';
     } catch (err) { report.recutError = String(err?.message ?? err).slice(0, 120); }
   }
-  if (!retomada && !deps.aprovado && (!(await takeDaily(env, 'regen-acct', report.saveId, REVIEW_LIMITS.regenPerAccountPerDay, now))
+  if (!retomada && !deps.previa && (!(await takeDaily(env, 'regen-acct', report.saveId, REVIEW_LIMITS.regenPerAccountPerDay, now))
     || !(await takeDaily(env, 'regen', 'global', REVIEW_LIMITS.regenPerDay, now)))) {
     report.status = STATUS.LIMITE; report.detail = 'regen-limit';
     await saveReport(env, report, now);
@@ -696,9 +697,16 @@ export async function regenerateReport(env, reportId, deps = {}) {
     const gravadas = Array.isArray(registro?.refs) ? registro.refs.filter(u => typeof u === 'string' && tokenOfSpriteUrl(u) !== report.beforeKey) : [];
     const anterior = report.refKey ?? await formaAnteriorDoSave(env, report.saveId, report.formId);
     const refs = anterior && anterior !== report.beforeKey ? [`${origin}/api/sprite-image?k=${anterior}`] : gravadas.slice(0, 4);
-    const out = await generate(env, prompt, refs);
+    const instrucao = deps.previa ? deps.instrucao : '';
+    const out = await generate(env, instrucao ? `${prompt} Reviewer correction (follow it): ${instrucao}` : prompt, refs);
     const url = typeof out?.image === 'string' ? await republish(env, origemFalsa(origin), out.image) : null;
     if (!url) throw new Error('republish-failed');
+    if (deps.previa) {
+      // `sobre` = o desenho que a prévia pretende substituir; `prompt` vai sem a correção (ela não se acumula no registro).
+      report.previa = { url, instrucao: instrucao || null, prompt, refs, provider: out.provider ?? 'higgsfield', sobre: registro.image, at: now };
+      await saveReport(env, report, now);
+      return report;
+    }
     if (out.raw instanceof Uint8Array && out.raw.length > 0 && out.raw.length <= 8 * 1024 * 1024) {
       try { await kvOrThrow(env).put(`${RAW_PREFIX}${report.saveId}:${report.formId}`, out.raw.buffer.slice(out.raw.byteOffset, out.raw.byteOffset + out.raw.byteLength), { expirationTtl: RAW_TTL_SECONDS }); } catch { /* melhor esforco */ }
     }
@@ -817,11 +825,31 @@ export async function referenciaDoReport(env, report) {
   return gravadas.map(tokenOfSpriteUrl).find(k => k && k !== report.beforeKey) ?? null;
 }
 
-export const DECISOES = ['regenerar', 'sem-problema'];
+export const DECISOES = ['previa', 'aplicar', 'sem-problema'];
+/** Teto da correção escrita pelo dono no painel. */
+export const MAX_INSTRUCAO = 300;
+
+/** Troca o sprite do jogador pela prévia que o dono VIU. Recusa outra URL e desenho que mudou depois da prévia. */
+async function aplicarPrevia(env, report, previewUrl, now) {
+  const p = report.previa;
+  if (!p || p.url !== previewUrl) return { ok: false, status: 409, error: 'sem-previa' };
+  const registro = await lerRegistro(env, report.saveId, report.formId);
+  if (registro?.image !== p.sobre) return { ok: false, status: 409, error: 'sprite-mudou' };
+  await trocarSprite(env, report, registro, p.url, p.provider, { prompt: p.prompt, regenBy: 'review', ...(p.refs.length ? { refs: p.refs } : {}) });
+  // A fonte crua guardada era do desenho antigo: um re-recorte futuro o traria de volta.
+  await kvOrThrow(env).delete(`${RAW_PREFIX}${report.saveId}:${report.formId}`);
+  delete report.previa; delete report.detail;
+  Object.assign(report, { manual: true, applied: false, status: STATUS.CONSERTADO, method: 'regeneracao', afterUrl: p.url, decididoEm: now });
+  await saveReport(env, report, now);
+  return { ok: true, report };
+}
 
 /**
- * A decisão do DONO sobre um pedido (qualquer estado, inclusive um antigo `sem-problema`). `regenerar` gera na própria requisição e
- * troca o sprite do jogador; se não sair, o pedido VOLTA para a fila (o jogador continua vendo "em análise").
+ * A decisão do DONO sobre um pedido (qualquer estado, inclusive um antigo `sem-problema`).
+ *  - `previa`: gera na própria requisição (com `deps.instrucao`, se houver) sem tocar no jogador; o pedido volta ao estado anterior
+ *    (um pedido ainda aberto fica na fila, "em análise"), com ou sem sucesso;
+ *  - `aplicar`: troca o sprite pela prévia (`deps.previewUrl`);
+ *  - `sem-problema`: responde que está tudo certo e descarta a prévia.
  * @returns {Promise<{ ok: true, report: any } | { ok: false, status: number, error: string }>}
  */
 export async function decidirReport(env, reportId, decisao, deps = {}) {
@@ -829,16 +857,21 @@ export async function decidirReport(env, reportId, decisao, deps = {}) {
   const report = await readReport(env, reportId, now);
   if (!report) return { ok: false, status: 404, error: 'not-found' };
   if (report.status === STATUS.REGENERANDO && now - (report.startedAt ?? 0) <= STALE_MS) return { ok: false, status: 409, error: 'em-andamento' };
-  report.manual = true; report.applied = false; delete report.detail; delete report.retomadas;
-  report.status = decisao === 'regenerar' ? STATUS.REGENERAR : STATUS.SEM_PROBLEMA;
-  report.decididoEm = now;
-  await saveReport(env, report, now);
-  if (decisao !== 'regenerar') return { ok: true, report };
-  const r = await regenerateReport(env, reportId, { ...deps, aprovado: true }) ?? report;
-  if (r.status !== STATUS.CONSERTADO) {
-    r.detail = r.detail ?? 'regen-sem-resultado'; r.status = STATUS.EQUIPE;
-    await saveReport(env, r, now);
+  if (decisao === 'aplicar') return aplicarPrevia(env, report, deps.previewUrl, now);
+  if (decisao === 'sem-problema') {
+    delete report.previa; delete report.detail;
+    Object.assign(report, { manual: true, applied: false, status: STATUS.SEM_PROBLEMA, decididoEm: now });
+    await saveReport(env, report, now);
+    return { ok: true, report };
   }
+  const antes = FINAIS.has(report.status) ? report.status : STATUS.EQUIPE;
+  delete report.previa; delete report.detail; delete report.retomadas;
+  report.manual = true; report.status = STATUS.REGENERAR;
+  await saveReport(env, report, now);
+  const r = await regenerateReport(env, reportId, { ...deps, previa: true }) ?? report;
+  if (!r.previa) r.detail = r.detail ?? 'regen-sem-resultado';
+  r.status = antes;
+  await saveReport(env, r, now);
   return { ok: true, report: r };
 }
 

@@ -100,34 +100,36 @@ describe('decisao do dono (/api/gm-reviews)', () => {
 
   it('so admin decide', async () => {
     const { env, report, pedidos } = await cenario();
-    for (const quem of [null, OTHER]) expect((await decidir(env, quem, { reportId: report.id, action: 'regenerar' })).status).toBe(403);
+    for (const quem of [null, OTHER]) expect((await decidir(env, quem, { reportId: report.id, action: 'previa' })).status).toBe(403);
     expect((await readReport(env, report.id)).status).toBe(STATUS.EQUIPE);
     expect(pedidos).toEqual([]);
   });
   it('corpo invalido e recusado', async () => {
     const { env, report } = await cenario();
     expect((await decidir(env, ADMIN, { reportId: report.id, action: 'apagar' })).status).toBe(400);
-    expect((await decidir(env, ADMIN, { reportId: 'x', action: 'regenerar' })).status).toBe(400);
-    expect((await decidir(env, ADMIN, { reportId: tok('f'), action: 'regenerar' })).status).toBe(404);
+    expect((await decidir(env, ADMIN, { reportId: 'x', action: 'previa' })).status).toBe(400);
+    expect((await decidir(env, ADMIN, { reportId: tok('f'), action: 'previa' })).status).toBe(404);
   });
   it('"esta tudo certo" e uma decisao humana e o app ainda vai avisar', async () => {
     const { env, report } = await cenario();
     expect((await decidir(env, ADMIN, { reportId: report.id, action: 'sem-problema' })).status).toBe(200);
     expect(await readReport(env, report.id)).toMatchObject({ status: STATUS.SEM_PROBLEMA, applied: false });
   });
-  it('a fila mostra a forma anterior; "regenerar" a manda ao provedor e troca o sprite, tambem para quem ja ouviu "tudo certo"', async () => {
+  it('a fila mostra a forma anterior; a previa a manda ao provedor e, aplicada, troca o sprite, tambem para quem ja ouviu "tudo certo"', async () => {
     const { env, report, pedidos } = await cenario();
     report.status = STATUS.SEM_PROBLEMA; report.applied = true; delete report.manual; await saveReport(env, report);
     const lista = await (await gmGet({ request: reqWith(await token(ADMIN), URL_GM), env })).json();
     expect(lista.items[0].referenceUrl).toBe(`/api/sprite-image?k=${tok('d')}`);
-    expect((await decidir(env, ADMIN, { reportId: report.id, action: 'regenerar' })).status).toBe(200);
+    expect((await decidir(env, ADMIN, { reportId: report.id, action: 'previa' })).status).toBe(200);
     expect(pedidos[0].image_urls).toEqual([url('d')]);
+    const { previa } = await readReport(env, report.id);
+    expect((await decidir(env, ADMIN, { reportId: report.id, action: 'aplicar', previewUrl: previa.url })).status).toBe(200);
     expect(await readReport(env, report.id)).toMatchObject({ status: STATUS.CONSERTADO, applied: false });
     expect(JSON.parse(env.SOULMON_SAVES.store.get(SAVE)).spriteLibrary.sprites[FORM].url).not.toBe(url('a'));
   });
   it('provedor falhou: o pedido volta para a fila (o jogador segue em analise)', async () => {
     const { env, report } = await cenario({ semCredito: true });
-    await decidir(env, ADMIN, { reportId: report.id, action: 'regenerar' });
+    await decidir(env, ADMIN, { reportId: report.id, action: 'previa' });
     const r = await readReport(env, report.id);
     expect(r.status).toBe(STATUS.EQUIPE);
     expect(r.detail).toContain('regen-');
