@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, it, expect } from 'vitest';
 import { render, screen } from '@testing-library/react';
-import { NodeArt, NODE_GLASS, NODE_SIZE, NODE_SPRITE, type SoulNodeVisual } from './nodeArt';
+import { NodeArt, NODE_GLASS, NODE_SIZE, NODE_SPRITE, type SoulNodeVisual, medidasDoSlot, slotDaForma } from './nodeArt';
 
 const VISUAIS: SoulNodeVisual[] = ['current', 'reached', 'forecast', 'locked'];
 
@@ -45,5 +45,29 @@ describe('NodeArt', () => {
   it('é decorativa: nada para o leitor de tela anunciar', () => {
     render(<NodeArt visual="reached" />);
     expect(screen.queryByRole('img')).toBeNull();
+  });
+});
+
+describe('aro de arte por estágio (spec §25.1)', () => {
+  it('cada estágio tem o seu aro, do 1 ao 5, e o anel em CSS some', () => {
+    expect(['bb', 'rookie', 'champion-power', 'ultimate-harmony', 'mega-benevolence', 'ultra', 'champion-power@fogo'].map(slotDaForma)).toEqual([1, 1, 2, 3, 4, 5, 2]);
+    const srcs = new Set<string>();
+    for (const slot of [1, 2, 3, 4, 5] as const) {
+      const { container, unmount } = render(<NodeArt visual="locked" slot={slot} />);
+      const img = container.querySelector('img[data-node-slot]')!;
+      expect(img.getAttribute('alt')).toBe('');
+      expect(container.querySelector('.sm2-evo-no-arte')).toBeNull();
+      srcs.add(img.getAttribute('src')!);
+      unmount();
+    }
+    expect(srcs.size).toBe(5);
+  });
+  it('o miolo do aro fica centrado no nó', () => {
+    for (const slot of [1, 2, 3, 4, 5] as const) {
+      const m = medidasDoSlot(slot);
+      expect(Math.abs(m.left + m.lado / 2 - NODE_SIZE / 2)).toBeLessThanOrEqual(1);
+      expect(m.sobraEmCima).toBeLessThanOrEqual(24);
+      expect(m.sobraEmBaixo).toBeLessThanOrEqual(24);
+    }
   });
 });

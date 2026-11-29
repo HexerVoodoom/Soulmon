@@ -323,6 +323,8 @@ interface CompanionHUDProps {
   /** DEMO LOCAL: repassado à Mochila para o "Ir lá" respeitar os prédios bloqueados. */
   demoMode?: boolean;
   onFeed?: (foodEmoji: string) => void;
+  /** O save, para o card de usar item mostrar o que ele dá agora (`utils/itemEffects.ts`). */
+  effectState?: object;
   onShower?: () => void;
   /** A mochila abriu: o ponto de "item novo" do botão pode apagar. Quem guarda
    *  o sinal é o App (`newItemsReady`). */
@@ -418,6 +420,7 @@ export const CompanionHUD = memo(function CompanionHUD({
   onOpenArcade,
   demoMode,
   onFeed,
+  effectState,
   onShower,
   onBackpackSeen,
   closeBackpackSignal,
@@ -2278,6 +2281,7 @@ export const CompanionHUD = memo(function CompanionHUD({
             demo={demoMode}
             language={language}
             onUse={handleUseItem}
+            effectState={effectState}
             petTargetRef={rubBtnRef}
             onTargetChange={setPetIsTarget}
             petName={petDisplayName || currentStage}

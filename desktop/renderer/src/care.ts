@@ -18,6 +18,7 @@
 // aconteceu com o teto de carinho. A resposta NÃO é copiar melhor, é não
 // copiar: tudo abaixo importa do app.
 import { applyRub, applyFeed, type CareCapsState } from '../../../src/utils/careUpdaters';
+import { applyItem, nominalEffect, effectSummary, type ItemState } from '../../../src/utils/itemEffects';
 // `feedFood` entra direto (e não via `applyFeed`) porque o caminho SEM conta não
 // tem `careCaps`: a janela de 1h dele é local por falta de save, não por opção.
 import { feedFood } from '../../../src/utils/careRules';
@@ -93,6 +94,14 @@ export function remoteFeed(remote: RemoteState, foodEmoji: string, now: number):
   const f = applyFeed(remote as unknown as CareCapsState, foodEmoji, now);
   if (f.refused) return { next: null, refused: f.refused };
   return { next: f.state as unknown as RemoteState };
+}
+
+/** O que a comida deu no save real (pontos e fome, com os tetos), em uma frase. Vazio se recusada ou sem efeito. */
+export function feedGains(remote: RemoteState, foodEmoji: string, now: number, isPt: boolean): string {
+  const antes = remote as unknown as ItemState;
+  const nominal = nominalEffect(foodEmoji, antes.petPassive, now);
+  const { effect, refused } = applyItem(antes, foodEmoji, now);
+  return nominal && effect && !refused ? effectSummary(foodEmoji, nominal, effect, isPt) : '';
 }
 
 // ───────────────────────────────────────────── caminho local (sem conta)

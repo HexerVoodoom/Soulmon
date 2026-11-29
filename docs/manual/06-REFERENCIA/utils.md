@@ -5033,3 +5033,11 @@ Dono da regra "OU ampulheta OU relógio" das criaturas de tempo (§324): `umMoti
 ### `src/utils/claDoacao.ts` (29/11/2026, REGISTRO §550)
 **Dono de:** `applyGuildDonation` — o crédito no save da doação ao clã ACEITA pelo servidor: desconta a carteira, conta a diária `cla` (Missão do Clã) e a conquista do doador (`clanShopBuys`).
 **Chamado por:** `src/App.tsx`. **Régua:** `src/utils/claDoacao.test.ts`.
+
+### `src/utils/itemEffects.ts` (29/11/2026)
+
+**Dono de:** o que um item dá (`nominalEffect`), o que entra neste save (`applyItem`, `previewItem`) e os textos PT/EN (`effectLines`, `effectNotes`, `effectSummary`, `dishGivesText`). Não tem número próprio: roda `applyFeed`/`applySpecialItem` e compara. **Régua:** `src/utils/itemEffects.test.ts`.
+
+### `src/utils/dishEffectText.ts` (29/11/2026)
+
+**Dono de:** `effectText`, o efeito do prato em texto (reexportado por `utils/restaurantCopy.ts`).
