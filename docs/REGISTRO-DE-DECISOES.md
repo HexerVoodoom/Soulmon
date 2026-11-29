@@ -7037,7 +7037,7 @@ Estado da `origin/main` ao reconciliar: o último § é o **§511** (Cristal Fun
 - **Reverte parte de D-F15** ("FCM sem `image`"): o FCM passa a mandar `image` (faixa 2:1). Rever se a expansão da bandeja incomodar no aparelho.
 - **Não confirmado:** nada foi provado em aparelho.
 
-## §P-CLA-6 (provisório, a numerar pela dona dos docs) — O clã aceita até 6 membros (29/11/2026, dono)
+## §551 — O clã aceita até 6 membros (29/11/2026, dono)
 
 - **Decisão:** `COOP_MAX_MEMBERS` 12 → **6** (fonte única em `functions/api/_coop.js`; espelho `GUILD_MAX_MEMBERS`). Emenda a D-G1.
 - **Clã com 7+ nessa data** (dono): teto **12** para sempre, mesmo caindo abaixo de 7. A marca `teto: 12` é gravada no registro do clã de forma idempotente (`marcarTeto`, em toda leitura e gravação), sem script em produção. Com 6 ou menos: teto 6.
@@ -7046,7 +7046,7 @@ Estado da `origin/main` ao reconciliar: o último § é o **§511** (Cristal Fun
 - **Clãs semente:** como estão (dono); com 12, entram na regra do teto 12.
 - **Alternativa que perdeu:** barrar o clã antigo em 6 e manter um preço único de 7560. **Gatilho:** ritmo do tesouro ou da Casa destoando no beta.
 
-## §P-TINY-50 (provisório, a numerar pela dona dos docs) — Inimigo grande desenhado como rookie; minúsculo fica em 70% (29/11/2026, dono)
+## §552 — Inimigo grande desenhado como rookie; minúsculo fica em 70% (29/11/2026, dono)
 
 - **Decisão:** o porte minúsculo segue ×0,70 do normal (§537 sem mudança).
 - **Bug corrigido (LumenMantralun):** `scaleStageOf` lia só o começo da chave; `mantralun-ultimate` virava rookie e o palco o desenhava a ~1/3 do normal. Agora vale o estágio no começo ou no fim.
