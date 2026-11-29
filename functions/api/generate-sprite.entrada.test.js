@@ -3,7 +3,7 @@
  * O prompt e as URLs de referência vêm do cliente e iam crus ao provedor pago;
  * as URLs, o Higgsfield BUSCA — SSRF de terceiro em nome da nossa conta.
  */
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { referenciasSeguras, onRequestPost, MAX_PROMPT_CHARS } from './generate-sprite.js';
 
 const req = new Request('https://soulmon.test/api/generate-sprite', { method: 'POST' });
@@ -24,6 +24,18 @@ describe('referenciasSeguras — só a NOSSA arte republicada vira referência',
       'https://soulmon.test/api/sprite-image?k=../x',
       42,
     ])).toBeUndefined();
+  });
+  it('o nosso blob em caminho relativo ou de outra origem é reescrito para a origem do pedido (spec 25.2)', () => {
+    const nossa = `https://soulmon.test/api/sprite-image?k=${tok}`;
+    expect(referenciasSeguras(req, [`/api/sprite-image?k=${tok}`])).toEqual([nossa]);
+    expect(referenciasSeguras(req, [`https://antigo.workers.dev/api/sprite-image?k=${tok}`])).toEqual([nossa]);
+    expect(referenciasSeguras(req, [`//evil.example/api/sprite-image?k=${tok}`])).toEqual([nossa]);
+  });
+  it('referência descartada deixa aviso, sem o valor cru', () => {
+    const aviso = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    referenciasSeguras(req, ['https://evil.example/segredo.png']);
+    expect(aviso).toHaveBeenCalledWith('generate-sprite: referência descartada', 'evil.example');
+    aviso.mockRestore();
   });
   it('não-array e excesso: no máximo 4', () => {
     expect(referenciasSeguras(req, 'https://soulmon.test/x')).toBeUndefined();
