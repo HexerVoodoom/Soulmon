@@ -317,7 +317,7 @@ const COLETE: Record<string, Record<string, [string, string][]>> = {
     </section>
 
     <!-- 10 · Como entrar (B) -->
-    <section class="calmo entrar" id="entrar" aria-labelledby="entrar-h">
+    <section class:list={['calmo', 'entrar', { 'entrar-play': PLAY_PUBLICA }]} id="entrar" aria-labelledby="entrar-h">
       <div class="cen-fundo" aria-hidden="true" style={cen('cen-atelier')}></div>
       <div class="entrar-cab">
         <h2 id="entrar-h">{PLAY_PUBLICA ? prod.entrar.h2 : e.h2}</h2>
@@ -325,7 +325,7 @@ const COLETE: Record<string, Record<string, [string, string][]>> = {
       </div>
       {PLAY_PUBLICA ? (
         <div class="inscrever-caixa">
-          <a class="botao primario grande" href={PLAY_URL} data-sa="d-play"><Fragment set:html={PLAY} /><span>{prod.entrar.play}</span></a>
+          <a class="botao primario grande" href={PLAY_URL} data-cta data-sa="d-play"><Fragment set:html={PLAY} /><span>{prod.entrar.play}</span></a>
           <a class="botao contorno" href={PASSO_HREF[0]} target="_blank" rel="noopener noreferrer" data-clique data-sa="d-comunidade">{prod.entrar.comunidade}</a>
           <p class="grupo-nota">{x.fundador.nota}</p>
         </div>
