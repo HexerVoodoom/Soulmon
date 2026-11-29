@@ -565,3 +565,9 @@ Notas: a cota do ChatGPT foi atingida em 23/11 (retoma ao liberar); arquivo novo
 - `src/assets/icons/evoluir-btn.png`: arte nova sem cristais nas pontas, 468×137, alfa real, sem texto (substitui a de 04/10).
 - `src/assets/icons/evoluir-btn-press.png`: estado pressionado, mesma geometria; sem consumidor ainda (P7 liga por CSS).
 - Original e script: `E:\Soulmon-assets\p6-lote4\`.
+
+## P6, 29/11/2026: Feira, brasões e luva (aprovados pelo dono)
+
+- `backgrounds/bg-mission-feira.png` (1200×648) + miniatura 96×52: fundo próprio da conquista da Feira, ligado.
+- `soulmon/ranks/rank-mestre.png` (166×160) e `rank-grao-mestre.png` (185×160): falta ligar em `TIER_INSIGNIA_ART`.
+- `soulmon/coach/luva-{apontar,tocar,arrastar}.png` (192², dedo para cima): falta ligar no `CoachMark` (hoje SVG `LuvaApontando`).

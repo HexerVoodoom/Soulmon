@@ -1311,11 +1311,10 @@ Legenda: **instalado**, **aprovado, não instalado**, **gerado, aguardando OK**,
 - **Pendente (nada gerado):** cenas do Focus oficina, observatório e A7; slots do Evolution Center; Habit×Task + Focus&Work; Power Reducer; Draw again; Rift camada/portal; luvas da Hacksmith (4); BL2b lanterna/fogueira/cogumelo; moldura de modal nova (aguarda print do dono); 10 ícones facetados de categoria com Foco e Trabalho; quadrados do seletor de dias ×2 estados + "Marcar todos" + "Uma vez"; moldura da caixa de energias; botão de aço (opcional); arte da árvore da Casa do Clã (hoje só texto, `GroveCasaArvore`); corvo ROXO do site.
 - **Nenhum asset novo** foi criado pelas sessões P3, P4, P5 e P2; o Grove reaproveita as gotas do banho (`FX_ART` 💧, `@keyframes shower-drop`).
 
-## Fundo da conquista da Feira `bg-mission-feira` (29/11/2026) — pendente
+## Fundo da conquista da Feira `bg-mission-feira` (29/11/2026) — instalado
 
-Hoje usa a pintura de `bg-mission-cliente` (alias em `src/utils/artAliases.ts`; a miniatura é cópia da dele). Spec do asset próprio:
+Arte própria declarada em `PET_BACKGROUNDS`. Spec usada:
 - Arquivo `src/assets/backgrounds/bg-mission-feira.png` (PNG opaco, 1200x648) e miniatura `src/assets/backgrounds/thumbs/bg-mission-feira.png` (mesma proporção das outras).
 - Cena: "Feira de Lanternas" / "Lantern Fair": tendas de feira à noite sob fios de lanternas, uma banca de mercador com mercadorias, caminho livre no centro; sem personagens, sem texto.
 - Câmera e linguagem iguais às dos outros `bg-mission-*`; chão livre com horizonte em 74%; base escura (amostrar `baseColor` nos 5% de baixo).
 - Identidade: acento turquesa discreto (1 ou 2 cristais/lanternas), cobre e folhas leves; sem engrenagem.
-- Ao instalar: tirar o alias, declarar em `PET_BACKGROUNDS` (`backgrounds.ts`).
