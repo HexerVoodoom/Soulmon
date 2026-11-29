@@ -118,7 +118,7 @@ export function ElementosNovosModal({ language, elementIds, onClose }: { languag
             onClick={() => go(1)}>{'›'}</button>
         )}
       </div>
-      <CtaButton ref={ok} tone="acao" width="auto" data-elemento-ok disabled={!libera}
+      <CtaButton ref={ok} width="auto" data-elemento-ok disabled={!libera}
         aria-describedby={libera ? undefined : 'sm2-elem-new-dica'} onClick={onClose}>{isPt ? C.ok.pt : C.ok.en}</CtaButton>
       {!libera && <span id="sm2-elem-new-dica" className="sm2-sr-only">{isPt ? C.seeAllFirst.pt : C.seeAllFirst.en}</span>}
     </div>

@@ -3708,7 +3708,6 @@ span.sm2-potion-icon[data-prato-art] { font-size: 120px; } /* emoji do prato sem
   .sm2-intro-load-done { animation: none; opacity: 1; }
   .nm-glitch__img { animation: none; } /* §88: glitch do convite do pesadelo */
   .sm-game-card__btn { transition: none; } .sm-game-card__btn:active { transform: none; } /* GameCard */
-  .sm2-cta { transition: none; } .sm2-cta:active:not(:disabled), .sm2-cta[data-cta-state="pressed"]:not(:disabled) { transform: none; } /* CtaButton */
   .sm2-cta-texto { transition: none; } /* CtaTextButton */
   .sm2-especial { transition: none; } .sm2-especial:active:not(:disabled) { transform: none; } /* BotaoEspecial */
   /* SENTINELA-MOVIMENTO-REDUZIDO-CANONICO: este tem de ser o ÚLTIMO bloco
@@ -7448,33 +7447,9 @@ button.sm2-hex-row {
   background: none; border: 0; border-radius: var(--sm2-radius-md);
 }
 
-/* ── Botão especial CTA (12/11/2026): MESMO botão do site do beta (`site-beta/src/styles/site.css` `.botao.primario`, arte `public/dono/
-   botao*.webp`, 551x180, fatia 62 74 fill) em 9-slice; só tokens sm2 no resto. Um arquivo por estado, como no site: normal, hover
-   (`botao-hover`), pressionado (`botao-press`, desce 2px), desabilitado (`botao-off`, moldura cinza); foco = arte de hover + brilho
-   turquesa (igual ao site). Borda 19px 23px = a variante de 56 px de altura do site (`.fixo .botao.primario`). */
-.sm2-cta {
-  box-sizing: border-box; position: relative; display: inline-flex; align-items: center; justify-content: center; min-height: 76px; min-width: 44px;
-  /* geometria do CTA fixo do site do beta no celular (site-beta/src/styles/site.css:1181 `.fixo .botao.primario.fixo-cta`, 13/11/2026): 76 px, borda 24/28, texto 20 px */
-  margin: 0; padding: 0 var(--sm2-space-2); cursor: pointer; background: #0F2A29 padding-box;
-  border-style: solid; border-width: 24px 28px; border-image: url('./assets/soulmon/ui/btn-cta.webp') 62 74 fill / 24px 28px stretch;
-  border-image-outset: 0; image-rendering: pixelated;
-  color: #F4FBF8; font-family: var(--sm2-font-text); font-size: var(--sm2-text-lg); font-weight: 700; line-height: 1;
-  text-shadow: 0 1px 0 rgba(0, 0, 0, .6);
-  transition: transform var(--sm2-dur-tap) var(--sm2-ease);
-  &[data-cta-width="full"] { width: 100%; }
-  &[data-cta-width="auto"] { min-width: 200px; }
-  /* Tom `acao` (13/11/2026): a ação procurada já repousa na arte cheia (a de hover); pressionado e desabilitado (abaixo, mesma
-     especificidade ou maior) seguem com a arte própria. Fica ANTES de `:disabled` de propósito: a ordem decide o empate. */
-  &[data-cta-tone="acao"] { border-image-source: url('./assets/soulmon/ui/btn-cta-hover.webp'); }
-  @media (hover: hover) { &:hover:not(:disabled) { border-image-source: url('./assets/soulmon/ui/btn-cta-hover.webp'); } }
-  &:active:not(:disabled), &[data-cta-state="pressed"]:not(:disabled) { transform: translateY(2px); border-image-source: url('./assets/soulmon/ui/btn-cta-press.webp'); }
-  &:focus-visible { outline: none; border-image-source: url('./assets/soulmon/ui/btn-cta-hover.webp'); filter: drop-shadow(0 0 2px #5ff3e0) drop-shadow(0 0 5px #5ff3e0); }
-  &:disabled { cursor: not-allowed; border-image-source: url('./assets/soulmon/ui/btn-cta-off.webp'); color: #C9D2D0; transform: none; }
-}
-/* Variante PREENCHER AO TOQUE (16/11/2026): o toque dispara o preenchimento, que corre da esquerda para a direita em `--sm2-fill-ms`. Texto por cima. */
-.sm2-cta[data-cta-fill] { user-select: none; -webkit-user-select: none; touch-action: manipulation; }
-.sm2-cta[data-cta-fill] .sm2-cta-label { position: relative; z-index: 1; }
-/* Botão ESPECIAL de compra (`BotaoEspecial`, 18/11/2026, pedido do dono): placa dourada em pedra turquesa escura, fatiada em 3 (pontas fixas, miolo liso que estica).
+/* CTA que preenche ao toque (`CtaButton` com `fillMs`, 16/11/2026): o preenchimento corre da esquerda para a direita em `--sm2-fill-ms`, sobre a placa. */
+.sm2-especial[data-cta-fill] { user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+/* Botão ESPECIAL (`BotaoEspecial`: compras desde 18/11/2026; também o CTA principal desde 29/11/2026, pedido do dono): placa dourada em pedra turquesa escura, fatiada em 3 (pontas fixas, miolo liso que estica).
    Arte 580x146 por estado; a ponta tem 110 px na arte e 40 px na tela (altura 56 px: escala 0,38). Texto/custo por cima, nunca na arte. */
 .sm2-especial {
   box-sizing: border-box; position: relative; display: inline-flex; align-items: center; justify-content: center; height: 56px; min-width: 44px; /* altura FIXA: as pontas só batem com a arte a 56 px */
@@ -7487,7 +7462,7 @@ button.sm2-hex-row {
   &[data-especial-width="full"] { width: 100%; }
   &[data-especial-width="auto"] { min-width: 200px; }
   &:active:not(:disabled), &[data-especial-state="pressed"]:not(:disabled) { transform: translateY(2px); border-image-source: url('./assets/soulmon/ui/btn-especial-press.webp'); }
-  &:focus-visible { outline: 2px solid #FBF1D2; outline-offset: 2px; filter: drop-shadow(0 0 2px #F2C25B); }
+  &:focus-visible { outline: 2px solid var(--sm2-primary-ink); outline-offset: 2px; filter: drop-shadow(0 0 2px #F2C25B); }
   &:disabled { cursor: not-allowed; border-image-source: url('./assets/soulmon/ui/btn-especial-off.webp'); color: #C9D2D0; transform: none; }
 }
 .sm2-especial[data-especial-variant="pve"] { border-image-source: url('./assets/soulmon/ui/btn-pve.webp'); }
@@ -7518,14 +7493,15 @@ button.sm2-hex-row {
 .sm2-especial[data-especial-variant="rift"]:disabled { color: #8A9895; text-shadow: none; }
 .sm2-especial[data-especial-variant="rift"] [data-energy-cost] { color: #8A2F12; }
 .sm2-especial[data-especial-variant="rift"]:disabled [data-energy-cost] { color: #B5503A; }
+.sm2-especial[data-cta-button] .sm2-especial-label { margin: 0 -10px; } /* CTA: rótulo longo ocupa as pontas lisas em 320 px */
 .sm2-especial-label { white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; gap: var(--sm2-space-3); text-align: center; }
-.sm2-cta[data-cta-filling="true"] .sm2-cta-label { text-shadow: 0 0 3px rgba(2, 20, 19, .95), 0 1px 2px rgba(2, 20, 19, .95); }
-.sm2-cta-fill { position: absolute; inset: 0; z-index: 0; pointer-events: none; transform: scaleX(0); transform-origin: left center;
+.sm2-especial[data-cta-filling="true"] .sm2-cta-label { text-shadow: 0 0 3px rgba(2, 20, 19, .95), 0 1px 2px rgba(2, 20, 19, .95); }
+.sm2-cta-fill { position: absolute; inset: 7px 0; z-index: 0; pointer-events: none; transform: scaleX(0); transform-origin: left center;
   background: linear-gradient(90deg, #12877D, #2FD6C4); box-shadow: 0 0 14px 2px rgba(77, 240, 220, .75); }
 .sm2-cta-fill::after { content: ""; position: absolute; top: 0; right: 0; bottom: 0; width: 3px; background: #9FFFF2; box-shadow: 0 0 10px 3px rgba(159, 255, 242, .9); }
-.sm2-cta[data-cta-filling="true"] .sm2-cta-fill { transform: scaleX(1); transition: transform var(--sm2-fill-ms, 1200ms) linear; }
-.sm2-cta-label { display: inline-flex; align-items: center; justify-content: center; gap: var(--sm2-space-3); text-align: center; }
-/* Secundária do CTA (`CtaTextButton`, §316c, 13/11/2026, pedido do dono): ao lado de um `.sm2-cta` a outra ação é SÓ TEXTO —
+.sm2-especial[data-cta-filling="true"] .sm2-cta-fill { transform: scaleX(1); transition: transform var(--sm2-fill-ms, 1200ms) linear; }
+.sm2-cta-label { position: relative; z-index: 1; display: inline-flex; align-items: center; justify-content: center; gap: var(--sm2-space-3); text-align: center; }
+/* Secundária do CTA (`CtaTextButton`, §316c, 13/11/2026, pedido do dono): ao lado de um `CtaButton` a outra ação é SÓ TEXTO —
    sem fundo, sem borda, cor quieta; o sublinhado aparece ao tocar (e no hover/foco) como affordance; alvo >= 44. Fundo escuro
    (sala de descanso) usa `--sm2-viewport-ink`. */
 .sm2-cta-texto {

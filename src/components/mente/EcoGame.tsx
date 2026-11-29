@@ -275,7 +275,7 @@ export function EcoGame({ language, evolutionStage, demoCharacterId, onEarnPoint
           <button type="button" aria-pressed={reverse} onClick={() => setReverse(r => !r)} style={toggle} data-eco-reverse>
             {isPt ? 'Eco reverso' : 'Reverse echo'}{reverse ? (isPt ? ' · ligado' : ' · on') : ''}
           </button>
-          <CtaButton tone="acao" onClick={start} data-eco-start>
+          <CtaButton onClick={start} data-eco-start>
             {isPt ? 'Começar' : 'Start'}
           </CtaButton>
         </>

@@ -14,8 +14,8 @@ describe('CtaButton', () => {
     const onClick = vi.fn();
     render(<CtaButton onClick={onClick}>Criar poção</CtaButton>);
     const b = screen.getByRole('button', { name: 'Criar poção' });
-    expect(b.className).toContain('sm2-cta');
-    expect(b.getAttribute('data-cta-width')).toBe('full');
+    expect(b.className).toContain('sm2-especial');
+    expect(b.getAttribute('data-especial-width')).toBe('full');
     expect(b.getAttribute('type')).toBe('button');
     fireEvent.click(b);
     expect(onClick).toHaveBeenCalledTimes(1);
@@ -27,7 +27,7 @@ describe('CtaButton', () => {
     fireEvent.click(b);
     expect(onClick).not.toHaveBeenCalled();
     expect(b.disabled).toBe(true);
-    expect(b.getAttribute('data-cta-width')).toBe('auto');
+    expect(b.getAttribute('data-especial-width')).toBe('auto');
     expect(b.getAttribute('data-x')).toBe('1');
     expect(b.getAttribute('aria-haspopup')).toBe('dialog');
   });
@@ -55,18 +55,9 @@ describe('CtaButton', () => {
     expect(bloco).toContain('min-height: 44px; min-width: 44px;');
     expect(bloco).toMatch(/&:active:not\(:disabled\) \{ text-decoration-color: currentColor;/);
   });
-  it('tom: padrão por omissão; `acao` marca o botão (arte cheia em repouso)', () => {
-    render(<><CtaButton>Seguir</CtaButton><CtaButton tone="acao">Criar poção</CtaButton></>);
-    expect(screen.getByRole('button', { name: 'Seguir' }).getAttribute('data-cta-tone')).toBe('padrao');
-    expect(screen.getByRole('button', { name: 'Criar poção' }).getAttribute('data-cta-tone')).toBe('acao');
-  });
-  it('CSS: o tom `acao` repousa na arte de hover e vem ANTES de :disabled (desabilitado e pressionado mantêm a arte própria)', () => {
-    const css = readFileSync(resolve(__dirname, '../../index.css'), 'utf8');
-    const ini = css.search(/\.sm2-cta \{\s*box-sizing/);
-    const bloco = css.slice(ini, css.indexOf('.sm2-cta-label {', ini));
-    const acao = bloco.indexOf(`&[data-cta-tone="acao"] { border-image-source: url('./assets/soulmon/ui/btn-cta-hover.webp'); }`);
-    expect(acao).toBeGreaterThan(-1);
-    expect(acao).toBeLessThan(bloco.indexOf('&:disabled {'));
-    expect(acao).toBeLessThan(bloco.indexOf('&:active:not(:disabled)'));
+  it('29/11/2026: o CTA é a placa dourada; o de canos e folhas não volta', () => {
+    render(<CtaButton>Seguir</CtaButton>);
+    expect(screen.getByRole('button', { name: 'Seguir' }).className).toBe('sm2-especial');
+    expect(readFileSync(resolve(__dirname, '../../index.css'), 'utf8')).not.toMatch(/btn-cta|\.sm2-cta[\s{\[:]/);
   });
 });

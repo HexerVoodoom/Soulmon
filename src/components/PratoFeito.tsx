@@ -39,7 +39,7 @@ export function PratoFeito({ language, dishId, made, inFolder, onClose, variant 
       <p role="status" data-prato-texto className="sm2-potion-text">{texto}</p>
       <p data-prato-guardado className="sm2-potion-text" style={{ fontSize: 'var(--sm2-text-md, 16px)', fontWeight: 400, opacity: 0.9 }}>{guardado}</p>
       <p data-prato-efeito className="sm2-potion-text" style={{ fontSize: 'var(--sm2-text-sm, 14px)', fontWeight: 400, opacity: 0.75 }}>{isPt ? 'Ao usar: ' : 'When used: '}{dishGivesText(d.id, isPt)}</p>
-      <CtaButton ref={ok} tone="acao" width="auto" data-prato-ok onClick={onClose}>OK</CtaButton>
+      <CtaButton ref={ok} width="auto" data-prato-ok onClick={onClose}>OK</CtaButton>
     </div>
   );
   return typeof document === 'undefined' ? node : createPortal(node, document.body);

@@ -181,7 +181,7 @@ export function SeloGame({ language, evolutionStage, demoCharacterId, onEarnPoin
           <p style={linhaNaCena}>
             {isPt ? 'Descubra o padrão da grade e escolha o selo que falta.' : 'Find the pattern in the grid and pick the missing seal.'}
           </p>
-          <CtaButton tone="acao" onClick={start} data-selo-start>
+          <CtaButton onClick={start} data-selo-start>
             {isPt ? 'Começar' : 'Start'}
           </CtaButton>
         </>

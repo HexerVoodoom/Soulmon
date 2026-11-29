@@ -226,7 +226,7 @@ Direção de consolidação: os ≈ 25 estilos locais viram **uma única famíli
 
 | # | Categoria | Estado | Conjunto mínimo de arte a gerar | Arquivos |
 |---|---|---|---|---|
-| C1 | CTA principal (`CtaButton`) | **tem** (`btn-cta`, `-hover`, `-press`, `-off`) | nada novo; opcional `busy` (preenchimento já é `fillMs`) | 0 |
+| C1 | CTA principal (`CtaButton`) | **tem** (desde 29/11/2026 a placa `btn-especial`; `btn-cta*` aposentado) | nada novo; opcional `busy` (preenchimento já é `fillMs`) | 0 |
 | C2 | CTA de texto | n/a | nada | 0 |
 | C3 | Especial (`BotaoEspecial`: dourado, pve, pvp, ranking) | **tem** (3 estados por variante, 12 arquivos) | opcional: hover desktop ×4 | 0 (4 opcionais) |
 | C4 | **Padrão modal** (`primary`/`outline`/`quiet`/`ghost`): 183+170+28+11 usos | **não** (CSS/inline; revogado em 22/11, vai ganhar arte, P6) | 9-slice **primary** (turquesa/cobre), **outline** (aço/borda cobre, miolo escuro), **perigo** (para Excluir/Apagar conta, hoje `quiet` com cor); cada um em N, Pr, D = **9**; `quiet`/`ghost` ficam só texto (sem arte); `sm`/`md`/`lg` reaproveitam o mesmo 9-slice (altura 44/48/56 por token, não por arquivo); spinner de `busy` = glifo `sync` já existente | 9 (+3 hover opcionais) |
