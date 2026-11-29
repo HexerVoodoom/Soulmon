@@ -6947,14 +6947,14 @@ Estado da `origin/main` ao reconciliar: o último § é o **§511** (Cristal Fun
 - A lista de emblemas da Ficha do pet não ganha o "?" (dono: só se fosse o mesmo componente; é outro, e o toque no emblema já mostra como ganhar).
 - Substitui o "i" ao lado do nome (que, dentro da moldura do prédio, era recolhido no "i" único do canto). Exceção, só aqui, à regra da rodada 7 ("?" é das quests): glifo em cor de texto, não amarelo.
 
-## §541 — 7 intros de prédio no lugar das 26 por lote (29/11/2026, dono)
+## §543 — 7 intros de prédio no lugar das 26 por lote (29/11/2026, dono)
 
 - O NPC apresenta cada PRÉDIO na 1ª visita (Mercado, Games, Arena, Exploração, Forja, Cidadela, Laboratório); o Mapa central não tem intro. Textos PT do dono, EN no mesmo tom. Arena e Forja têm dois NPCs em sequência. Dá para pular.
 - As intros por lote e a copy delas saíram. Campo novo `areaIntrosSeen`; sem migração: todos veem cada intro uma vez.
 - Reverte o desligamento de 17/11/2026 (a intro por lote não abria sozinha). Alternativa que perdeu: somar a intro por área às atuais.
 - Falsifica: relato de que a intro interrompe quem já joga (aí passaria a semear o visto para saves antigos).
 
-## §542 — Achados do foco: um recibo soma uma vez (29/11/2026, spec 15.4)
+## §544 — Achados do foco: um recibo soma uma vez (29/11/2026, spec 15.4)
 
 - **Defeitos:** reabrir o quadro somava de novo todos os recibos do dia nos achados da sessão; o recibo pago no razão de ontem não voltava no GET (a consulta usava só o dia de hoje).
 - **Decisão:** a sessão guarda as jornadas e os recibos já somados; o GET devolve também `previous` (dia anterior); `journeyCredited` guarda o dia novo e o anterior (`older`).
@@ -6966,7 +6966,7 @@ Estado da `origin/main` ao reconciliar: o último § é o **§511** (Cristal Fun
 - **Alternativa que perdeu:** ataque extra a cada ataque básico do jogador (aumentaria o dano total).
 - **Gatilho de revisão:** o Pesadelo ficar fácil ou difícil demais.
 
-## §543 — o portal do Rift é uma etapa sem combate (29/11/2026, dono)
+## §545 — o portal do Rift é uma etapa sem combate (29/11/2026, dono)
 
 - Decisão: camada 50k = portal, sem luta, entre os andares (99 combate, 100 portal, 101 combate). Numeração, recorde e ranking preservados; sem migração de save.
 - Escolhas da P3 onde o dono não falou: o portal não gasta energia nem paga Bits/Vínculo/sorteio de marco; conta como camada do dia (o servidor limita o ranking pela contagem); marcos de profundidade e faixas do mês seguem pagos.
@@ -6981,17 +6981,17 @@ Estado da `origin/main` ao reconciliar: o último § é o **§511** (Cristal Fun
 - **Falha de carregamento:** a tela mostra o estado de falha (`loadFailed`/`rankFailed`); nada é preenchido com dado falso.
 - **Não medido:** latência real em produção. `opponents` ainda faz cerca de 2 operações por perfil (612 com N=300).
 - **Gatilho de revisão:** lentidão relatada com a base acima de 300 perfis.
-## §544 — Concluir a tarefa na jornada e resumo (29/11/2026, spec 15.2 e 15.3)
+## §546 — Concluir a tarefa na jornada e resumo (29/11/2026, spec 15.2 e 15.3)
 
 - Tocar na tarefa da jornada pergunta "Você concluiu essa tarefa?"; sim registra na hora e pergunta "Deseja encerrar a sessão?"; não, a sessão segue.
 - Tarefa com etapas por fazer não abre pergunta (o app já recusa a conclusão).
 - Encerrar (pela jornada ou pela sala de descanso) abre o resumo com itens, essências, focos e a chave do Calabouço.
-## §545 — Pago com inicial ganha o botão na Home (29/11/2026, dono; spec 13)
+## §547 — Pago com inicial ganha o botão na Home (29/11/2026, dono; spec 13)
 
 - **Decisão:** a regra de que o inicial não evolui continua; a conta paga com inicial vê Evoluir na Home (barra cheia, sem cadeado) e o toque abre o ritual de revelação.
 - **Alternativa que perdeu:** inicial de conta paga evoluir.
 - **Não confirmado:** que esta seja a causa do caso relatado (conta da Maslin); o save não foi visto.
-## §546 — Essência do Foco com 1 a 4 elementos (29/11/2026, dono)
+## §548 — Essência do Foco com 1 a 4 elementos (29/11/2026, dono)
 
 - Chances por tamanho: 60/25/10/5% (dono). Todo drop contém um elemento do cenário (sorteado entre os dele); sem combinação do tamanho, desce um. Quantidades e tetos diários iguais.
 - "Elemento principal com mais chance" foi lido como: o do cenário está sempre na essência. Peso diferente entre os elementos do mesmo cenário não foi criado.
@@ -7004,7 +7004,7 @@ Estado da `origin/main` ao reconciliar: o último § é o **§511** (Cristal Fun
 - **Não confirmado:** o fluxo exato do aparelho não foi reproduzido.
 - **Em aberto:** com a folha montada sob a fala, o 1º voltar fecha a folha escondida e o 2º pula a fala.
 
-## §547 — Essência do foco: 8 por jornada, 24 por dia (29/11/2026, dono)
+## §549 — Essência do foco: 8 por jornada, 24 por dia (29/11/2026, dono)
 
 - Teto diário 8 → 24 e teto novo por jornada de 8, no cliente e no servidor. Itens (28/dia) e chances dos baús não mudaram.
 - Chances (dono, mesmo dia): cada baú da trilha ganha 1 essência certa + 2ª em 60%, para quase toda jornada bater 8; itens e a proporção 60/25/10/5 iguais.
