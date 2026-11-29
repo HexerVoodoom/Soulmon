@@ -376,7 +376,7 @@ export const GUILD_COPY = {
   'guild.aria.rodada': ['Fazer minha rodada de hoje', 'Take my round for today'],
   // ── HelpModal e GuideModal (§11) ───────────────────────────────────────
   'guild.help.guilda.termo': ['Clã e roda', 'Clan and circle'],
-  'guild.help.guilda.def': ['O Clã é o lugar; a roda é quem está nele. Até {max} pessoas, uma roda por pessoa, entrada só por código. Sem chat e sem aviso no celular.', 'The Clan is the place; the circle is who is in it. Up to {max} people, one circle each, joining by code only. No chat and no phone notifications.'],
+  'guild.help.guilda.def': ['O Clã é o lugar; a roda é quem está nele. Até {max} pessoas (clãs que já eram maiores seguem com até {legado}), uma roda por pessoa, entrada só por código. Sem chat e sem aviso no celular.', 'The Clan is the place; the circle is who is in it. Up to {max} people (clans that were already bigger keep up to {legado}), one circle each, joining by code only. No chat and no phone notifications.'],
   'guild.help.bosque.termo': ['Bosque', 'Grove'],
   'guild.help.bosque.def': ['O bosque da roda tem estes estágios: Clareira, Ramagem, Copa, Mata e Bosque antigo. Só cresce, nunca encolhe.', 'The circle’s grove has these stages: Clearing, Boughs, Canopy, Thicket and Old grove. It only grows and never shrinks.'],
   'guild.help.fio.termo': ['Fio', 'Strand'],
@@ -426,7 +426,7 @@ export function guildText(language: Language, key: GuildKey, vars?: Record<strin
 }
 
 /** "Compartilhe este código com até {n} pessoas" — n = teto − 1 (quem criou já está). */
-export const guildInviteRoom = () => GUILD_MAX_MEMBERS - 1;
+export const guildInviteRoom = (max: number = GUILD_MAX_MEMBERS) => max - 1;
 
 /**
  * Cada tipo de erro tem a SUA chave — nada de frase genérica quando o servidor

@@ -88,19 +88,19 @@ describe('guildFeiraTrailDone', () => {
     vi.setSystemTime(new Date(Date.now() + 60_000)); // passa o piso de tempo plausível
     return { t, corpo: solucaoDaTrilha(t.game, t.seed) };
   };
-  it('cumprir: 200, +3 de seiva na Casa, +1 Emblema (recibo), porta aberta; NENHUM chefe é tocado', async () => {
+  it('cumprir: 200, +6 de seiva na Casa (3 × ritmo do clã de teto 6), +1 Emblema (recibo), porta aberta; NENHUM chefe é tocado', async () => {
     const { e, kv, gid } = await roda();
     const { corpo } = await resolve(e, M[1]);
     const r = await done(e, M[1], corpo);
     expect(r.status).toBe(200);
     const j = await J(r);
     expect(j.cleared).toBe(true);
-    expect(j.reward).toEqual({ emblems: 1, sap: 3 });
+    expect(j.reward).toEqual({ emblems: 1, sap: 6 });
     expect(typeof j.receipt).toBe('string');
     expect(j.evento.trail).toMatchObject({ pending: false, cleared: true });
     expect(j.evento.gate).toBeUndefined();
     expect(JSON.parse(kv.store.get(feiraGateKey(M[1])))).toMatchObject({ k: 0, open: true });
-    expect(JSON.parse(kv.store.get(`coopCasa:${gid}:${M[1]}`)).pts.missao).toBe(3);
+    expect(JSON.parse(kv.store.get(`coopCasa:${gid}:${M[1]}`)).pts.missao).toBe(6);
     // sem efeito na vida de chefe nenhum
     expect([...kv.store.keys()].filter(k => k.startsWith('feiraHit:'))).toEqual([]);
     expect(Object.keys(j).sort()).toEqual(['cleared', 'evento', 'receipt', 'reward']);

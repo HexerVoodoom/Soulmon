@@ -13,7 +13,7 @@
  * vence sozinho (`ate`), então um estado velho nunca vale além de 7 dias. Leitura tolerante: lixo vira "sem buff".
  * Sem nada por pessoa: o buff é do clã inteiro.
  */
-import { CASA_BITS_POR_DIA } from './guildRules';
+import { GUILD_MAX_MEMBERS, CASA_BITS_POR_DIA } from './guildRules';
 import { STORAGE_KEYS } from './storageKeys';
 import { readJson, writeJson, removeLocal } from './safeStorage';
 import type { Language } from './i18n';
@@ -23,10 +23,9 @@ export type BuffId = (typeof BUFF_IDS)[number];
 
 export const BUFF_DIAS = 7;
 export const BUFF_MS = BUFF_DIAS * 86400000;
-/** round(0,9 × 12 × 100 × 7) = 7560. O 12 é a roda de REFERÊNCIA do preço, congelada; não é o teto do clã (6). */
+/** Só a reserva de exibição (o preço de verdade vem na vista): teto 6 = 3780; o clã antigo, de teto 12, paga 7560. */
 export const BUFF_PRECO_FRACAO = 0.9;
-export const BUFF_PRECO_RODA_REF = 12;
-export const BUFF_PRECO = Math.round(BUFF_PRECO_FRACAO * BUFF_PRECO_RODA_REF * CASA_BITS_POR_DIA * BUFF_DIAS);
+export const BUFF_PRECO = Math.round(BUFF_PRECO_FRACAO * GUILD_MAX_MEMBERS * CASA_BITS_POR_DIA * BUFF_DIAS);
 
 export const BUFF_GAUGE_MULT = 1.05;
 export const BUFF_DROP_MULT = 1.1;

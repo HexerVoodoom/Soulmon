@@ -32,10 +32,10 @@ describe('o preço dos Buffs sai de constantes (nunca à mão)', () => {
   it('90% da doação semanal máxima de um clã cheio', () => {
     expect(CASA_DOACOES).toEqual([50, 100]);
     expect(BUFF_DIAS).toBe(7);
-    expect(BUFF_PRECO).toBe(Math.round(0.9 * 12 * CASA_BITS_POR_DIA * 7));
-    expect(BUFF_PRECO).toBe(7560);
+    expect(BUFF_PRECO).toBe(Math.round(0.9 * 6 * CASA_BITS_POR_DIA * 7));
+    expect(BUFF_PRECO).toBe(3780);
     // um clã cheio doa no máximo 8400 por semana: cabe UM buff e sobra pouco (840), nunca dois
-    const semanal = 12 * CASA_BITS_POR_DIA * 7;
+    const semanal = 6 * CASA_BITS_POR_DIA * 7;
     expect(BUFF_PRECO).toBeLessThan(semanal);
     expect(2 * BUFF_PRECO).toBeGreaterThan(semanal);
   });

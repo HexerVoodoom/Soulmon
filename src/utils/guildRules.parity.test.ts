@@ -8,7 +8,7 @@
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
-import { GROVE_STAGES, GUILD_GESTURES, GUILD_MAX_MEMBERS, GUILD_PRESENCE_NOMINAL_MAX, GUILD_NAME_MAX, GUILD_CODE_LENGTH, normalizeGuildCode,
+import { GROVE_STAGES, GUILD_GESTURES, GUILD_MAX_MEMBERS, GUILD_LEGACY_MAX_MEMBERS, GUILD_PRESENCE_NOMINAL_MAX, GUILD_NAME_MAX, GUILD_CODE_LENGTH, normalizeGuildCode,
   CASA_STAGES, CASA_BITS_POR_PONTO, CASA_BITS_POR_DIA, CASA_BITS_MIN, CASA_DOACOES,
   RAID_EMBLEMS, RAID_EMBLEMS_FLOOR, RAID_TROPHY_EVERY, RAID_TROPHY_ID, GUILD_TIDE_WEEKS, RAID_PHENOMENA } from './guildRules';
 
@@ -18,6 +18,7 @@ const num = (nome: string) => Number(new RegExp(`export const ${nome} = (\\d+);`
 describe('guildRules × functions/api/_coop.js', () => {
   it('teto da roda, presença nominal e comprimento do nome batem com o servidor', () => {
     expect(GUILD_MAX_MEMBERS).toBe(num('COOP_MAX_MEMBERS'));
+    expect(GUILD_LEGACY_MAX_MEMBERS).toBe(num('COOP_MAX_LEGADO'));
     expect(GUILD_PRESENCE_NOMINAL_MAX).toBe(num('PRESENCA_NOMINAL_MAX'));
     expect(GUILD_NAME_MAX).toBe(num('NOME_MAX'));
   });

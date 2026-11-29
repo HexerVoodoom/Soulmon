@@ -234,7 +234,7 @@
 | chave | PT-BR | EN | onde usa | lei |
 |---|---|---|---|---|
 | `guild.help.guilda.termo` | Clã e roda | Clan and circle | HelpModal, glossário | §12 |
-| `guild.help.guilda.def` | O Clã é o lugar; a roda é quem está nele. Até {max} pessoas, uma roda por pessoa, entrada só por código. Sem chat e sem aviso no celular. | The Clan is the place; the circle is who is in it. Up to {max} people, one circle each, joining by code only. No chat and no phone notifications. | HelpModal; {max} = `GUILD_MAX_MEMBERS` | L10; LV-G4 |
+| `guild.help.guilda.def` | O Clã é o lugar; a roda é quem está nele. Até {max} pessoas (clãs que já eram maiores seguem com até {legado}), uma roda por pessoa, entrada só por código. Sem chat e sem aviso no celular. | The Clan is the place; the circle is who is in it. Up to {max} people (clans that were already bigger keep up to {legado}), one circle each, joining by code only. No chat and no phone notifications. | HelpModal; {max} = `GUILD_MAX_MEMBERS`, {legado} = `GUILD_LEGACY_MAX_MEMBERS` | L10; LV-G4 |
 | `guild.help.bosque.termo` | Bosque | Grove | HelpModal | §12 |
 | `guild.help.bosque.def` | O bosque da roda tem estes estágios: Clareira, Ramagem, Copa, Mata e Bosque antigo. Só cresce, nunca encolhe. | The circle’s grove has these stages: Clearing, Boughs, Canopy, Thicket and Old grove. It only grows and never shrinks. | HelpModal | LV-G3 |
 | `guild.help.fio.termo` | Fio | Strand | HelpModal | §12 |

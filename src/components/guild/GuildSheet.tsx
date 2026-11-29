@@ -863,7 +863,7 @@ export function GuildSheet({ saveId, language, metaDoDiaCumprida, fioGoal, pende
             {t('guild.convidar.botao')}
           </button>
           {g.full && <p id={`${ajustesId}-convidar-cheio`} className="sm2-lib-s" style={{ margin: 0 }} data-guild-convidar-cheio>{t('guild.convidar.cheio')}</p>}
-          {g.size <= 1 && <p className="sm2-lib-s" style={{ margin: 0 }}>{t('guild.criar.codigo.corpo', { n: guildInviteRoom() })}</p>}
+          {g.size <= 1 && <p className="sm2-lib-s" style={{ margin: 0 }}>{t('guild.criar.codigo.corpo', { n: guildInviteRoom(g.max) })}</p>}
 
         </div>
 

@@ -35,7 +35,7 @@ export const CASA_BITS_MIN = 50;
  * Seiva de UMA missão: cresce com o LEVEL do Soulmon (`stagePower` 1..5) e com o tamanho da roda ativa
  * (pedido do dono: "mais membros e mais level = mais pontos"). 4 → 17; sempre inteiro, ≥ 1.
  * @param {number} power `stagePower` do estágio (1..5)
- * @param {number} ativos membros ativos da roda (1..6; clã antigo pode chegar a 12, por isso o corte é 12)
+ * @param {number} ativos membros ativos da roda (1..12; no clã de teto 6 o chamador passa o dobro, ver `ritmoDaSeiva`)
  */
 export function pontosDeMissao(power, ativos) {
   const p = Math.min(5, Math.max(1, Math.floor(Number(power) || 1)));
@@ -70,10 +70,12 @@ export function normalizarCasa(r) {
     desafioBits: int0(r?.desafioBits),
     desafioDay: typeof r?.desafioDay === 'string' ? r.desafioDay : null,
     slot: typeof r?.slot === 'string' && CASA_ITEM_RE.test(r.slot) ? r.slot : null,
+    // Seiva EXTRA das doações no clã de teto 6 (campo aditivo): só seiva, nunca entra no tesouro (`pts.doacao`).
+    ...(int0(r?.bonus) ? { bonus: int0(r.bonus) } : {}),
   };
 }
 
-export const pontosDaCasa = c => (c ? c.pts.doacao + c.pts.missao + c.pts.guerra : 0);
+export const pontosDaCasa = c => (c ? c.pts.doacao + c.pts.missao + c.pts.guerra + (c.bonus ?? 0) : 0);
 
 export async function lerCasa(env, gid, save) {
   const raw = await kvOrThrow(env).get(coopCasaKey(gid, save));
@@ -102,7 +104,7 @@ export function casaStageFor(total) {
  * segunda contabilidade. A seiva NÃO diminui quando o clã gasta o tesouro (a árvore só cresce).
  * @returns {Promise<{ accepted: number, capped: boolean, invalid?: boolean }>}
  */
-export async function doarBits(env, gid, save, day, bits) {
+export async function doarBits(env, gid, save, day, bits, ritmo = 1) {
   if (!CASA_DOACOES.includes(bits)) return { accepted: 0, capped: false, invalid: true };
   const c = await lerCasa(env, gid, save);
   // O registro guarda só o ÚLTIMO dia doado e o `dayKey` vem do cliente (janela ±1 dia UTC): sem exigir dia ESTRITAMENTE mais
@@ -112,6 +114,8 @@ export async function doarBits(env, gid, save, day, bits) {
   c.day = day;
   c.bitsToday = bits;
   c.pts.doacao += bits / CASA_BITS_POR_PONTO;
+  const extra = (bits / CASA_BITS_POR_PONTO) * (ritmo - 1);
+  if (extra > 0) c.bonus = (c.bonus ?? 0) + extra;
   await gravarCasa(env, gid, save, c);
   return { accepted: bits, capped: false };
 }

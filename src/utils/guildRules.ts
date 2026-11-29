@@ -11,8 +11,8 @@
 /** Teto de pessoas por roda (`COOP_MAX_MEMBERS`/`GUILD_MAX_MEMBERS` no servidor). */
 export const GUILD_MAX_MEMBERS = 6;
 
-/** Maior roda que ainda pode EXISTIR: clãs formados quando o teto era 12 ficam inteiros. Só para DESENHAR
- *  (sprites e slots do Bosque); quem entra é decidido por `GUILD_MAX_MEMBERS`. */
+/** Teto do clã que já tinha 7+ quando o teto caiu (`COOP_MAX_LEGADO`): segue com 12. É também a maior roda que
+ *  o Bosque desenha. Qual dos dois vale para um clã quem diz é o servidor (`GuildView.max`). */
 export const GUILD_LEGACY_MAX_MEMBERS = 12;
 
 /** Até quantas pessoas a presença é nominal (`PRESENCA_NOMINAL_MAX`). A partir

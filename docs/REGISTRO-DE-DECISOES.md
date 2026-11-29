@@ -7013,6 +7013,8 @@ Estado da `origin/main` ao reconciliar: o último § é o **§511** (Cristal Fun
 ## §P-CLA-6 (provisório, a numerar pela dona dos docs) — O clã aceita até 6 membros (29/11/2026, dono)
 
 - **Decisão:** `COOP_MAX_MEMBERS` 12 → **6** (fonte única em `functions/api/_coop.js`; espelho `GUILD_MAX_MEMBERS`). Emenda a D-G1.
-- **Clã antigo com mais de 6** (opção segura, aguarda o dono): ninguém é removido; só não entra gente nova até ficar abaixo de 6. O Bosque continua desenhando até 12 (`GUILD_LEGACY_MAX_MEMBERS`). Na lista de clãs ele aparece como cheio ("6 de 6") depois da próxima gravação; antes dela, some da lista.
-- **Balanceamento não mudou** (aguarda o dono): preço do Buff segue 7560 (roda de referência 12; clã de 6 doa no máximo 4200 por semana, antes 8400); estágios da Casa (40 a 900 de seiva) seguem; seiva por missão com clã cheio cai de no máximo ×2,1 para ×1,5.
-- **Alternativa que perdeu:** deixar o preço do Buff cair sozinho para 3780 pela fórmula antiga. **Gatilho:** resposta do dono sobre preço do Buff e estágios da Casa.
+- **Clã com 7+ nessa data** (dono): teto **12** para sempre, mesmo caindo abaixo de 7. A marca `teto: 12` é gravada no registro do clã de forma idempotente (`marcarTeto`, em toda leitura e gravação), sem script em produção. Com 6 ou menos: teto 6.
+- **Buff** (dono sem preferência, recomendada aplicada): `round(0,9 × teto × 100 × 7)` = **3780** no teto 6; **7560** no teto 12.
+- **Casa** (idem): no teto 6 a seiva de doação, missão (roda ativa contada em dobro), chefe e Trilha vale **2×**, e o clã cheio cresce no ritmo do cheio de 12. Tesouro não dobra; guerra não muda (esquadrão de até 4 nos dois); teto 12 inalterado; progresso acumulado intacto.
+- **Clãs semente:** como estão (dono); com 12, entram na regra do teto 12.
+- **Alternativa que perdeu:** barrar o clã antigo em 6 e manter um preço único de 7560. **Gatilho:** ritmo do tesouro ou da Casa destoando no beta.
