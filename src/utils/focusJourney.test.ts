@@ -29,10 +29,14 @@ describe('jornada do foco (§247)', () => {
   });
   it('especial sem a chave dá o comum (D-2); com a chave, o conteúdo do tipo', () => {
     const chest = { k: 2, at: 0.4, type: 'brejo' as const };
-    const sem = chestLoot(7, chest, [], 'forest');
+    const sem = chestLoot(7, chest, [], 'forest', undefined, false);
     expect(sem).toHaveLength(1);
     expect(sem[0].kind).not.toBe('essence');
-    expect(chestLoot(7, chest, ['brejo'], 'forest', 1)).toEqual([{ kind: 'essence', id: expect.stringMatching(/^(planta|vida|vigor|ar)$/), qty: 1 }]);
+    const comExtra = chestLoot(7, chest, [], 'forest');
+    expect(comExtra[0]).toEqual(sem[0]);
+    expect(comExtra.slice(1).every(i => i.kind === 'essence' && i.qty === 1)).toBe(true);
+    expect([2, 3]).toContain(comExtra.length);
+    expect(chestLoot(7, chest, ['brejo'], 'forest', 1, false)).toEqual([{ kind: 'essence', id: expect.stringMatching(/^(planta|vida|vigor|ar)$/), qty: 1 }]);
     expect(chestLoot(7, chest, ['brejo'], 'forest')).toEqual(chestLoot(7, chest, ['brejo'], 'forest'));
   });
   it('material do baú é sempre do cenário', () => {

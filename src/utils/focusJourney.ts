@@ -43,6 +43,8 @@ export const ENV_ELEMENTS: Record<FocusEnvironmentId, readonly string[]> = {
   forest: ['planta', 'vida', 'vigor', 'ar'], shore: ['agua', 'eletricidade', 'som'], cavern: ['terra', 'fogo', 'sombra', 'morte'],
   garden: ['fada', 'luz', 'arcano'], workshop: ['industrial', 'marcial', 'vileza'], observatory: ['espaco', 'tempo', 'gravidade'],
 };
+/** Chance da 2ª essência extra de cada baú da trilha. */
+export const ESSENCE_SECOND_CHANCE = 0.6;
 /** Essência com 1, 2, 3 ou 4 elementos (dono, 29/11/2026, spec 15.5). */
 export const ESSENCE_SIZE_ODDS: readonly number[] = [0.6, 0.25, 0.1, 0.05];
 const combosCache = new Map<string, string[][]>();
@@ -122,7 +124,7 @@ export function journeyProgress(c: JourneyClock, now: number): number {
 export type JourneyItem = { kind: 'material'; id: MaterialId; qty: number } | { kind: 'food'; id: string; qty: number } | { kind: 'essence'; id: string; qty: number };
 
 /** O que um baú dá. Especial sem a chave dá o comum (D-2). Determinístico pela seed e pelo índice. */
-export function chestLoot(seed: number, chest: JourneyChest, keys: readonly string[], env: FocusEnvironmentId, elems = ENV_ELEMENTS[env].length): JourneyItem[] {
+export function chestLoot(seed: number, chest: JourneyChest, keys: readonly string[], env: FocusEnvironmentId, elems = ENV_ELEMENTS[env].length, /** Baú da trilha leva as essências extras; o prêmio de conclusão não. */ extra = true): JourneyItem[] {
   const tier = ESSENCE_BY_ELEMENTS[Math.max(1, Math.min(4, Math.floor(elems) || 1)) as 1 | 2 | 3 | 4];
   const rng = mulberry((seed ^ Math.imul(chest.k + 1, 0x9e3779b1)) >>> 0);
   const mats = FOCUS_ENVIRONMENTS.find(e => e.id === env)!.materials as readonly MaterialId[];
@@ -131,27 +133,34 @@ export function chestLoot(seed: number, chest: JourneyChest, keys: readonly stri
   const food = (): JourneyItem => ({ kind: 'food', id: pick(JOURNEY_FOODS), qty: 1 });
   const ess = (qty: number): JourneyItem => ({ kind: 'essence', id: pickEssence(env, rng), qty });
   const common = (): JourneyItem[] => (rng() < tier.common ? [ess(1)] : [Math.floor(rng() * 5) < 4 ? mat() : food()]);
-  if (chest.type === 'common' || !keys.includes(chest.type)) return common();
+  const especial = (type: JourneyKeyId): JourneyItem[] => {
+    switch (type) {
+      case 'bancada': return [food()];
+      case 'relampago': return [mat()];
+      case 'quadrantes': return [mat()];
+      case 'brejo': return [ess(tier.special)];
+      case 'elo': return [mat()];
+      case 'pena': return [mat()];
+    }
+  };
   /* Baú especial paga 1 item raro (teto por sessão = 1 item/baú). */
-  switch (chest.type) {
-    case 'bancada': return [food()];
-    case 'relampago': return [mat()];
-    case 'quadrantes': return [mat()];
-    case 'brejo': return [ess(tier.special)];
-    case 'elo': return [mat()];
-    case 'pena': return [mat()];
-  }
+  const base = chest.type === 'common' || !keys.includes(chest.type) ? common() : especial(chest.type);
+  if (!extra) return base;
+  /* Dono, 29/11/2026: a jornada rende perto do teto de 8 essências — 1 certa por baú e a 2ª em 60%, sorteadas depois do conteúdo. */
+  const bonus = [ess(1)];
+  if (rng() < ESSENCE_SECOND_CHANCE) bonus.push(ess(1));
+  return [...base, ...bonus];
 }
 
 /** Prêmio de concluir a n-ésima sessão do dia (1-based). A 1ª dá a chave da masmorra (fora daqui) + um baú comum. */
 export function completionLoot(seed: number, nth: number, env: FocusEnvironmentId): JourneyItem[] {
-  if (nth === 1) return chestLoot(seed, { k: 999, at: 1, type: 'common' }, [], env);
+  if (nth === 1) return chestLoot(seed, { k: 999, at: 1, type: 'common' }, [], env, undefined, false);
   if (nth <= JOURNEY_COMPLETIONS_REWARDED) {
     const rng = mulberry((seed ^ 0xc0ffee) >>> 0);
     return [{ kind: 'essence', id: pickEssence(env, rng), qty: 1 }, { kind: 'food', id: JOURNEY_FOODS[Math.min(JOURNEY_FOODS.length - 1, Math.floor(rng() * JOURNEY_FOODS.length))], qty: 1 }];
   }
   /* Ciclos extras do Pomodoro (§302): do 5º ao 7º foco do dia, UM item simples (baú comum), sem Bits; depois disso nada. */
-  if (nth <= JOURNEY_COMPLETIONS_REWARDED + JOURNEY_EXTRA_COMPLETIONS) return chestLoot(seed, { k: 998, at: 1, type: 'common' }, [], env);
+  if (nth <= JOURNEY_COMPLETIONS_REWARDED + JOURNEY_EXTRA_COMPLETIONS) return chestLoot(seed, { k: 998, at: 1, type: 'common' }, [], env, undefined, false);
   return [];
 }
 

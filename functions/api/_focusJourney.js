@@ -76,7 +76,8 @@ export function journeyProgress(c, now) {
   return Math.min(1, focusElapsed(c, now) / (JOURNEY_MODES[c.mode].focusMin * 60_000));
 }
 
-export function chestLoot(seed, chest, keys, env, elems = ENV_ELEMENTS[env].length) {
+export const ESSENCE_SECOND_CHANCE = 0.6;
+export function chestLoot(seed, chest, keys, env, elems = ENV_ELEMENTS[env].length, extra = true) {
   const tier = ESSENCE_BY_ELEMENTS[Math.max(1, Math.min(4, Math.floor(elems) || 1))];
   const rng = mulberry((seed ^ Math.imul(chest.k + 1, 0x9e3779b1)) >>> 0);
   const mats = ENV_MATERIALS[env];
@@ -85,26 +86,32 @@ export function chestLoot(seed, chest, keys, env, elems = ENV_ELEMENTS[env].leng
   const food = () => ({ kind: 'food', id: pick(JOURNEY_FOODS), qty: 1 });
   const ess = (qty) => ({ kind: 'essence', id: pickEssence(env, rng), qty });
   const common = () => (rng() < tier.common ? [ess(1)] : [Math.floor(rng() * 5) < 4 ? mat() : food()]);
-  if (chest.type === 'common' || !keys.includes(chest.type)) return common();
-  switch (chest.type) {
-    case 'bancada': return [food()];
-    case 'relampago': return [mat()];
-    case 'quadrantes': return [mat()];
-    case 'brejo': return [ess(tier.special)];
-    case 'elo': return [mat()];
-    case 'pena': return [mat()];
-    default: return common();
-  }
+  const especial = (type) => {
+    switch (type) {
+      case 'bancada': return [food()];
+      case 'relampago': return [mat()];
+      case 'quadrantes': return [mat()];
+      case 'brejo': return [ess(tier.special)];
+      case 'elo': return [mat()];
+      case 'pena': return [mat()];
+      default: return common();
+    }
+  };
+  const base = chest.type === 'common' || !keys.includes(chest.type) ? common() : especial(chest.type);
+  if (!extra) return base;
+  const bonus = [ess(1)];
+  if (rng() < ESSENCE_SECOND_CHANCE) bonus.push(ess(1));
+  return [...base, ...bonus];
 }
 
 export function completionLoot(seed, nth, env) {
-  if (nth === 1) return chestLoot(seed, { k: 999, at: 1, type: 'common' }, [], env);
+  if (nth === 1) return chestLoot(seed, { k: 999, at: 1, type: 'common' }, [], env, undefined, false);
   if (nth <= JOURNEY_COMPLETIONS_REWARDED) {
     const rng = mulberry((seed ^ 0xc0ffee) >>> 0);
     return [{ kind: 'essence', id: pickEssence(env, rng), qty: 1 }, { kind: 'food', id: JOURNEY_FOODS[Math.min(JOURNEY_FOODS.length - 1, Math.floor(rng() * JOURNEY_FOODS.length))], qty: 1 }];
   }
   /* Ciclos extras do Pomodoro (§302): do 5º ao 7º foco do dia, UM item simples (baú comum), sem Bits; depois disso nada. */
-  if (nth <= JOURNEY_COMPLETIONS_REWARDED + JOURNEY_EXTRA_COMPLETIONS) return chestLoot(seed, { k: 998, at: 1, type: 'common' }, [], env);
+  if (nth <= JOURNEY_COMPLETIONS_REWARDED + JOURNEY_EXTRA_COMPLETIONS) return chestLoot(seed, { k: 998, at: 1, type: 'common' }, [], env, undefined, false);
   return [];
 }
 
