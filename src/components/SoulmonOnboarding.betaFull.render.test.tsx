@@ -26,6 +26,11 @@ vi.mock('../utils/entitlements', async () => {
   return { ...real, fetchBetaFull: async () => { ctl.chamadas++; return ctl.betaFull; } };
 });
 
+// Relogio REAL guardado antes do `useFakeTimers`: a montagem faz trabalho assincrono fora dos timers falsos
+// (SHA-256 do saveId em `crypto.subtle`, leitura do corpo da resposta), que um unico avanco de 0 ms nao espera.
+const esperaReal = globalThis.setTimeout;
+const TERMOS = 'I have read and agree to the Terms of Use and the Privacy Policy';
+
 const btn = (nome: string | RegExp) => screen.getByRole('button', { name: nome }) as HTMLButtonElement;
 
 beforeAll(async () => { await import('../utils/oracle/familias'); await import('../utils/oracle/motor'); }, 120_000);
@@ -43,7 +48,13 @@ describe('BETA-FULL na tela do ovo', () => {
   async function ateOOvo() {
     renderWithCss(<SoulmonOnboarding onComplete={() => {}} />);
     await act(async () => { await vi.advanceTimersByTimeAsync(0); });
-    fireEvent.click(screen.getByText('I have read and agree to the Terms of Use and the Privacy Policy'));
+    for (let i = 0; i < 400 && !screen.queryByText(TERMOS); i++) {
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(0);
+        await new Promise(r => esperaReal(r, 10));
+      });
+    }
+    fireEvent.click(screen.getByText(TERMOS));
     fireEvent.click(screen.getByText('I am 18 or older'));
     fireEvent.click(btn('Continue'));
     await atravessarPerguntasIniciais(false);
