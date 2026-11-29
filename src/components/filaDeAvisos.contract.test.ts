@@ -186,8 +186,8 @@ describe('o marco do Bosque tem POSIÇÃO na fila (L3 A2)', () => {
   // 14/10/2026: a cadeia ternária `interstitial` virou a fila central (`PRESENTATION_ORDER`); a posição agora é lida dela.
   const ordem = PRESENTATION_ORDER as readonly string[];
 
-  it('a ordem declarada é (19/10/2026, D-64): TOUR → triagem → PESADELO → sonho → resumo do dia → PRÉDIO NOVO → metas → "HOJE" (reafirmar + check-in) → LEVEL UP → modal de evolução → MARCO → convite de nível → sono → ocioso', () => {
-    expect(ordem).toEqual(['welcomeTour', 'triage', 'dungeonReturn', 'feiraEvento', 'evoStats', 'elementoNovo', 'nightmare', 'dream', 'dailyReport', 'evoRecap', 'buildingIntro', 'mapTutorial', 'catalogOnboarding', 'dayGoals', 'checkIn', 'fundador', 'levelUp', 'evolveTask', 'groveMilestone', 'messenger', 'catalogLevelInvite', 'restSetup', 'stepsInvite', 'unlockToast', 'noticeToast', 'welcome']);
+  it('a ordem declarada é (19/10/2026, D-64): TOUR → triagem → PESADELO → sonho → resumo do dia → PRÉDIO NOVO → metas → "HOJE" (reafirmar + check-in) → LEVEL UP → modal de evolução → MARCO → convite de nível → passos → ocioso (o sono virou passo do onboarding, 25/11/2026)', () => {
+    expect(ordem).toEqual(['welcomeTour', 'triage', 'dungeonReturn', 'feiraEvento', 'evoStats', 'elementoNovo', 'nightmare', 'dream', 'dailyReport', 'evoRecap', 'buildingIntro', 'mapTutorial', 'catalogOnboarding', 'dayGoals', 'checkIn', 'fundador', 'levelUp', 'evolveTask', 'groveMilestone', 'messenger', 'catalogLevelInvite', 'stepsInvite', 'unlockToast', 'noticeToast', 'welcome']);
   });
 
   it('o marco vem DEPOIS do relatório e do check-in (celebração depois do início de dia) e ANTES dos convites (posições, não só presença)', () => {

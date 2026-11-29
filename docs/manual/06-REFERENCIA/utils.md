@@ -4229,9 +4229,9 @@ Dono do REGISTRO §209 (31/10/2026): `resetAlignmentPoints` (zera `powerPoints`/
 **Régua:** `src/utils/stepsInvite.test.ts`.
 
 ### `src/utils/restSetup.ts`
-**Dono de:** quando aparece o convite do sono (G8): primeira abertura a partir do 2º dia de uso, uma vez só.
-**Exports:** `shouldShowRestSetup({ shown, bornAt, todayKey })`, `isMorning(now)`, `REST_SETUP_DAY`, `REST_SETUP_MORNING_END_HOUR`.
-**Chamado por:** `src/App.tsx`, `src/components/RestSetupModal.tsx`
+**Dono de:** o horário de dormir perguntado no onboarding (25/11/2026; revoga o intersticial obrigatório D-24). Mesmos campos: `rest.window`, `rest.windowConfirmed`, chaves `AUTO_SLEEP_*`.
+**Exports:** `DEFAULT_SLEEP_WINDOW` (23:00 a 07:00), `onboardingSleepWindow(start, end)` (leitura tolerante).
+**Chamado por:** `src/components/SoulmonOnboarding.tsx`.
 **Régua:** `src/utils/restSetup.test.ts`.
 
 ### `src/utils/dreamDecorTwin.ts`

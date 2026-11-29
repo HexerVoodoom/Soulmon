@@ -7960,6 +7960,10 @@ html:not([data-ui="minimal"]) .sm2-moldura-card__base { bottom: 0; height: calc(
 /* ONBOARDING e CHOCAR DO BB (dono, 25/11/2026): chips centralizados; chamada visível sobre o fundo escuro do chocar. */
 .sm2-onb-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sm2-space-2); }
 .sm2-chocar-chamada { margin: 0 0 var(--sm2-space-3); color: var(--sm2-viewport-accent); font-size: var(--sm2-text-xl); letter-spacing: .08em; }
+/* VOLTAR DO ONBOARDING (dono, 25/11/2026): só o glifo, sem arte. */
+.sm2-onb-voltar { width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; padding: 0; border: 0; background: transparent; color: var(--sm2-ink); cursor: pointer; border-radius: var(--sm2-radius-md); -webkit-tap-highlight-color: transparent; }
+.sm2-onb-voltar:focus-visible { outline: 3px solid var(--sm2-primary-ink); outline-offset: 2px; }
+.sm2-onb-voltar:active { opacity: .7; }
 /* MODAL DE RESULTADO DE FORJA (23/11/2026): arte + nome + efeito no popup central; largura vem do `ModalSheet` (<= 328px), nada fixo aqui. */
 .sm2-forja-resultado { display: grid; justify-items: center; gap: var(--sm2-space-2); text-align: center; padding: var(--sm2-space-2) 0; }
 .sm2-forja-resultado-arte { display: inline-flex; align-items: center; justify-content: center; min-width: 56px; min-height: 56px; }

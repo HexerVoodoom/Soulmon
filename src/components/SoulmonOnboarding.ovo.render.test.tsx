@@ -172,6 +172,32 @@ describe('QA L05-06/L05-07 — data de nascimento impossível avisa', () => {
   });
 });
 
+describe('o horário de dormir é um passo do onboarding (25/11/2026)', () => {
+  beforeEach(() => { vi.useFakeTimers(); installFakeStorage(); resetTelemetryForTest(); movimentoReduzido(false); });
+  afterEach(() => { vi.useRealTimers(); });
+
+  for (const pt of [false, true]) {
+    it(`vem depois das forças, já preenchido, e "voltar" retorna a elas (${pt ? 'PT' : 'EN'})`, async () => {
+      if (pt) localStorage.setItem('soulmon-language', 'pt-BR');
+      renderWithCss(<SoulmonOnboarding onComplete={() => {}} />);
+      passarTermos(pt);
+      await ateAsMetas(pt);
+      for (let i = 0; i < 3; i++) {
+        fireEvent.click(screen.getByRole('group').querySelector('button')!);
+        fireEvent.click(btn(pt ? 'Continuar' : 'Continue'));
+      }
+      expect(screen.getByText(pt ? 'A que horas seu Soulmon dorme?' : 'When does your Soulmon sleep?')).toBeTruthy();
+      expect((screen.getByLabelText(pt ? 'Dorme' : 'Sleeps') as HTMLInputElement).value).toBe('23:00');
+      expect((screen.getByLabelText(pt ? 'Acorda' : 'Wakes') as HTMLInputElement).value).toBe('07:00');
+      expect(document.body.textContent).not.toMatch(/never poops|não faz cocô/);
+      const voltar = btn(pt ? 'Voltar' : 'Back');
+      expect(voltar.className).toBe('sm2-onb-voltar');
+      fireEvent.click(voltar);
+      expect(screen.getByRole('group')).toBeTruthy();
+    });
+  }
+});
+
 describe('§81 — o ovo-cristal', () => {
   beforeEach(async () => {
     vi.useFakeTimers(); installFakeStorage(); resetTelemetryForTest(); movimentoReduzido(false);

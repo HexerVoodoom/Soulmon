@@ -360,7 +360,6 @@ import type { UnlockReason } from './components/unlockReason';
 import { type TriageAction } from './components/TriagePile';
 import { dreamTwin, grantDreamTwin } from './utils/dreamDecorTwin';
 import { sanitizeSoulTestAnswers } from './utils/soulTestAnswers';
-import { shouldShowRestSetup } from './utils/restSetup';
 import { shouldShowStepsInvite, shouldShowStepsSettingsEntry } from './utils/stepsInvite';
 import { chatSettingsFor, personalityProfileFromSave } from './utils/personality';
 import {
@@ -584,7 +583,6 @@ const FeiraLojaSheet = lazy(() => import('./components/guild/FeiraLojaSheet').th
 const MorningCheckIn = lazy(() => import('./components/MorningCheckIn').then(m => ({ default: m.MorningCheckIn })));
 const TriagePile = lazy(() => import('./components/TriagePile').then(m => ({ default: m.TriagePile })));
 const MorningDream = lazy(() => import('./components/MorningDream').then(m => ({ default: m.MorningDream })));
-const RestSetupModal = lazy(() => import('./components/RestSetupModal').then(m => ({ default: m.RestSetupModal })));
 // O convite curto da contagem de passos (REGISTRO §283): intersticial `stepsInvite`, só no app Android com contador.
 const StepsInviteModal = lazy(() => import('./components/StepsInviteModal').then(m => ({ default: m.StepsInviteModal })));
 const DayGoalsModal = lazy(() => import('./components/DayGoalsModal').then(m => ({ default: m.DayGoalsModal })));
@@ -2316,10 +2314,6 @@ export default function App() {
   });
   const grovePendente: GroveMarcoStage | null = grove?.pending && grove.pending.index >= CEREMONY_MIN_INDEX
     ? (groveStageAt(grove.pending.index) as GroveMarcoStage | null) : null;
-  /* D-24 (18/10/2026) — O HORÁRIO DE DORMIR É OBRIGATÓRIO. O intersticial fica pronto enquanto
-     `rest.windowConfirmed` não for true (jogador novo, logo após o tour, e save antigo) e só fecha
-     CONFIRMANDO (`handleConfirmRestWindow`). Posição na fila inalterada: o último antes de 'welcome'. */
-  const needsRestSetup = shouldShowRestSetup({ confirmed: gameState.rest?.windowConfirmed });
   /**
    * "O jogador já concluiu ALGUMA coisa, algum dia?"
    *
@@ -2503,7 +2497,6 @@ export default function App() {
       dream: Boolean(morningDream),
       nightmare: nightmareOpen,
       catalogLevelInvite: Boolean(catalogLevelInviteCandidate),
-      restSetup: needsRestSetup,
       // O convite curto dos passos (§283): só com contador no aparelho, depois do onboarding, e só quem ainda não respondeu.
       stepsInvite: shouldShowStepsInvite({ available: stepsAvailable, consent: gameState.stepsConsent, onboarded: hasCompletedOnboarding }),
     }),
@@ -2590,7 +2583,6 @@ export default function App() {
         case 'nightmare': closeNightmare(); break;
         case 'catalogLevelInvite': declineCatalogLevelInvite(); break;
         case 'stepsInvite': break; // as duas saídas são os botões: voltar do Android não decide por ninguém
-        case 'restSetup': break; // obrigatório: voltar do Android não pula; só "Confirmar" fecha (o erro de render cai no `fail`)
         default: break; // catalogOnboarding: sem "pular" por decisão do dono (C11); o erro de render cai no `fail`
       }
     },
@@ -6773,11 +6765,6 @@ export default function App() {
     });
   }, [setGameState]);
 
-  /** D-24: grava as horas e confirma — a ÚNICA saída do intersticial `restSetup`. */
-  const handleConfirmRestWindow = useCallback((window: RestWindow) => {
-    setGameState(prev => ({ ...prev, rest: { ...(prev.rest ?? createRestState()), window, windowConfirmed: true } }));
-  }, [setGameState]);
-
   /** A Janela de Descanso (Configurações). Só o usuário escolhe os horários. */
   const handleChangeRestWindow = useCallback((window: RestWindow) => {
     setGameState(prev => ({ ...prev, rest: { ...(prev.rest ?? createRestState()), window } }));
@@ -7326,6 +7313,17 @@ export default function App() {
     // logo depois, mesmo que nenhuma atividade do catálogo tenha sido mantida (antes: só marcava com ≥1 atividade).
     const catalogSeen = markCatalogOnboardingSeen({}, new Date()) as Record<string, unknown>;
 
+    // O horário de dormir do onboarding (25/11/2026): mesmos campos do antigo modal da Home — as chaves do sono automático
+    // e `rest.window` + `windowConfirmed`. Só no nascimento: conta que adotou um save da nuvem saiu antes daqui.
+    const sono = data.restWindow;
+    if (sono) {
+      writeLocal(STORAGE_KEYS.AUTO_SLEEP_START, sono.start, { silent: true });
+      writeLocal(STORAGE_KEYS.AUTO_SLEEP_END, sono.end, { silent: true });
+    }
+    const restDoOnboarding = (prev: GameState) => (sono
+      ? { rest: { ...(prev.rest ?? createRestState()), window: sono, windowConfirmed: true } }
+      : {});
+
     // Modo demo (utils/monetization.ts): personagem pré-pronto, sem árvore do
     // oráculo — evolui num caminho ÚNICO (getSpriteForStage resolve o sprite
     // via demoCharacterId, ver utils/sprites.ts).
@@ -7364,6 +7362,7 @@ export default function App() {
         // grátis — o upgrade não pergunta de novo (`utils/soulTestAnswers.ts`).
         soulTestAnswers: sanitizeSoulTestAnswers(data.soulTestAnswers) ?? prev.soulTestAnswers,
         ...catalogSeen,
+        ...restDoOnboarding(prev),
         // Prova do consentimento (timestamp + versão dos documentos). Vem do
         // onboarding e entra no save — é o que sobrevive ao cloud save.
         consent: data.consent ?? prev.consent,
@@ -7442,6 +7441,7 @@ export default function App() {
       onboardingProfile: onboardingProfile ?? prev.onboardingProfile,
       soulTestAnswers: sanitizeSoulTestAnswers(data.soulTestAnswers) ?? prev.soulTestAnswers,
       ...catalogSeen,
+      ...restDoOnboarding(prev),
       consent: data.consent ?? prev.consent,
       petPassive: getPassive(data.petPassive)?.id ?? rollPetPassive(),
       bornAt: playerDayKey(new Date(), prev.playerDayTz),
@@ -10504,16 +10504,6 @@ export default function App() {
       )}
 
       {/* G8 — o convite do sono (sono automático + janela), uma vez só. */}
-      {interstitial === 'restSetup' && (
-        <PresentationSlot id="restSetup" onFail={() => presentation.fail('restSetup')} fallback={<ScreenSkeleton language={language} variant="overlay" />}>
-          <RestSetupModal
-          language={language}
-          now={new Date()}
-          window={(gameState.rest ?? createRestState()).window}
-          onConfirm={handleConfirmRestWindow}
-        />
-        </PresentationSlot>
-      )}
 
       {/* O CONVITE CURTO DOS PASSOS (§283): sim/não + meta. Aceitar grava a meta e SÓ ENTÃO abre o diálogo do sistema. */}
       {interstitial === 'stepsInvite' && (
