@@ -155,7 +155,7 @@ export function CoachMark({
       {furo && <div className="sm2-coach__furo" aria-hidden="true" style={furo} />}
       {luva && (
         <div className="sm2-coach__luva" data-coach-luva data-direcao={alvoEmbaixo ? 'baixo' : 'cima'} aria-hidden="true" style={luva}>
-          <LuvaApontando />
+          <LuvaApontando arrastando={!bloqueia} />
         </div>
       )}
       <div

@@ -2743,7 +2743,7 @@ Modal "Avaliar / Agora nao" mostrado depois da evolucao (App.tsx).
 
 ### `src/components/coach/LuvaApontando.tsx`
 
-**Dono de:** a mãozinha de luva branca em SVG (provisória até a arte final).
+**Dono de:** a mãozinha de luva branca (arte em `assets/soulmon/coach/`: apontar; arrastar no passo de arrasto).
 
 ### `src/components/coach/HomeCoach.tsx`
 
