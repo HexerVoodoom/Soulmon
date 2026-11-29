@@ -874,6 +874,8 @@ async function aplicarCompraVerificada(env, saveId, {
 // ---------------------------------------------------------------------------
 
 export const COURTESY_PROVIDER = 'courtesy';
+/** Presente do dono em Créditos (carta-presente): entra pela via das compras, mas não tem loja para conferir reembolso. */
+export const GIFT_PROVIDER = 'gift';
 export const COURTESY_COUNT_KEY = 'courtesy:count';
 /** Teto padrão de contas de cortesia. Sobe/desce por `COURTESY_MAX_ACCOUNTS`. */
 export const COURTESY_DEFAULT_MAX = 25;
@@ -957,7 +959,7 @@ export async function auditRefunds(env, saveId, isVoided, now = Date.now()) {
   const ent = await readEntitlement(env, saveId);
   if (now - (ent.auditedAt || 0) < AUDIT_INTERVAL_MS) return { ent, revoked: [] };
 
-  const pending = ent.orderDetails.filter(o => !o.voided).slice(-AUDIT_MAX_ORDERS);
+  const pending = ent.orderDetails.filter(o => !o.voided && o.provider !== GIFT_PROVIDER).slice(-AUDIT_MAX_ORDERS);
   // Nada a conferir: sai SEM gravar. Senão toda leitura de uma conta que nunca
   // comprou criaria um registro no KV só para anotar a data da conferência.
   if (pending.length === 0) return { ent, revoked: [] };
