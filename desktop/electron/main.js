@@ -26,6 +26,9 @@ const { appOrigin, decideNavigation, decideWindowOpen, isTrustedAuthSender } = r
 // pelo GitHub por cima do SteamPipe. Ver o cabecalho de updatePolicy.js.
 const { shouldAutoUpdate } = require('./updatePolicy.js');
 const pkgEmpacotado = require('../package.json');
+// Modo app (PoC Steam): em vez do overlay, abre o app completo numa janela.
+const { isAppMode } = require('./modePolicy.js');
+const APP_MODE = isAppMode(pkgEmpacotado, process.env);
 
 // Altura da faixa: 72 — a criatura a 64 (384 ÷ 6, escala inteira) rente ao
 // chão e o balão AO LADO dela, não em cima (canvas Fora do app, D-F7/D-F8;
@@ -72,21 +75,26 @@ if (!gotLock) {
   app.quit();
 } else {
   app.on('second-instance', () => {
+    if (APP_MODE) { openFullApp(); return; }
     if (overlayWin) overlayWin.showInactive();
   });
 
   app.whenReady().then(() => {
-    createOverlay();
-    createTray();
-    screen.on('display-metrics-changed', positionOverlay);
-    screen.on('display-added', positionOverlay);
-    screen.on('display-removed', positionOverlay);
+    if (APP_MODE) {
+      openFullApp();
+    } else {
+      createOverlay();
+      createTray();
+      screen.on('display-metrics-changed', positionOverlay);
+      screen.on('display-added', positionOverlay);
+      screen.on('display-removed', positionOverlay);
+    }
 
     // Primeiro lançamento: abre o menu sozinho. Sem isso o app "não faz nada"
     // ao abrir — o pet aparece numa faixa fina da barra de tarefas e o usuário
     // não tem como adivinhar que precisa clicar nele. Na Steam isso é pior
     // ainda: clicou em "Jogar" e nenhuma janela apareceu.
-    if (isFirstRun()) setTimeout(() => createMenuWindow(), 1200);
+    if (!APP_MODE && isFirstRun()) setTimeout(() => createMenuWindow(), 1200);
 
     if (shouldAutoUpdate({ isPackaged: app.isPackaged, pkg: pkgEmpacotado })) {
       checkForUpdates();
@@ -255,6 +263,7 @@ function createTray() {
 
 function openFullApp() {
   if (fullAppWin) {
+    if (fullAppWin.isMinimized()) fullAppWin.restore();
     fullAppWin.focus();
     return;
   }
@@ -263,9 +272,15 @@ function openFullApp() {
   // lá dentro e devolve o ID token por IPC (ver docs/PLANO-DESKTOP-STEAM.md,
   // fase 2c). Sem isso, quando o servidor passar a exigir token, o overlay
   // pararia de sincronizar sem ter como se autenticar.
+  // Limitado à área útil: 860 não cabe num notebook de 768 de altura.
+  const areaUtil = screen.getPrimaryDisplay().workArea;
   fullAppWin = new BrowserWindow({
     width: 480,
-    height: 860,
+    height: Math.min(860, areaUtil.height),
+    minWidth: 360,
+    minHeight: 560,
+    backgroundColor: '#0b1f22',
+    icon: path.join(__dirname, 'assets', 'icon.png'),
     title: 'Soulmon',
     autoHideMenuBar: true,
     webPreferences: {
@@ -298,6 +313,12 @@ function openFullApp() {
     const decisao = decideWindowOpen(url);
     if (decisao.openExternal) shell.openExternal(decisao.openExternal);
     return { action: 'deny' };
+  });
+  // Sem rede a janela ficaria em branco: mostra aviso local com "tentar de novo".
+  // -3 é navegação abortada (inclusive a que a política acima cancela).
+  fullAppWin.webContents.on('did-fail-load', (_e, code, _desc, _url, isMainFrame) => {
+    if (!isMainFrame || code === -3) return;
+    fullAppWin?.loadFile(path.join(__dirname, 'offline.html'));
   });
   fullAppWin.loadURL(FULL_APP_URL);
   fullAppWin.on('closed', () => { fullAppWin = null; });

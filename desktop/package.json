@@ -13,7 +13,8 @@
     "start": "electron .",
     "dist": "vite build && electron-builder --win",
     "dist:publish": "vite build && electron-builder --win --publish always",
-    "dist:steam": "vite build && electron-builder --win --dir --publish never -c.extraMetadata.steamBuild=true"
+    "dist:steam": "vite build && electron-builder --win --dir --publish never -c.extraMetadata.steamBuild=true",
+    "dist:steam-app": "vite build && electron-builder --win --dir --publish never -c.extraMetadata.steamBuild=true -c.extraMetadata.appMode=true"
   },
   "dependencies": {
     "electron-updater": "^6.3.9"

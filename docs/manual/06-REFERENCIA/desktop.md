@@ -52,6 +52,12 @@ A separação de responsabilidade é física, não estilística: `desktop/electr
 **Régua:** `desktop/renderer/src/navigationPolicy.test.ts`.
 **Avisos do arquivo:** o ataque do achado F-2 é CONTRAINTUITIVO — `auth-preload.js` só expõe canal de SAÍDA, então uma página hostil não LÊ o token da vítima; o que ela consegue é o INVERSO — publicar o token DELA, e o overlay da vítima passa a sincronizar os dados dela para a conta do atacante (fixação de sessão ao contrário). Por isso a checagem é de ORIGEM do remetente, nunca de formato do payload.
 
+### `desktop/electron/modePolicy.js`
+
+**Dono de:** decidir se o processo abre o overlay (padrão) ou o app completo numa janela (modo app, prova de conceito da Steam): `isAppMode(pkg, env)`, ligado por `extraMetadata.appMode` (`dist:steam-app`) ou `SOULMON_DESKTOP_MODE=app`. `electron/offline.html` é o aviso de sem conexão dessa janela.
+
+**Régua:** `desktop/renderer/src/modePolicy.test.ts`.
+
 ### `desktop/electron/updatePolicy.js`
 **Dono de:** a decisão "este processo pode se auto-atualizar sozinho?" — extraída de `main.js` pelo mesmo motivo de `navigationPolicy.js`.
 **Exports:**
