@@ -2,6 +2,8 @@
 
 Extraída de `site-beta/src/components/Privacidade.astro` (versão 1, novembro de 2026; `POLITICA_VERSAO=2026-11-v1`). Proposta, **não é parecer jurídico**. Não editar aqui o texto publicado: a fonte é o `.astro`.
 
+A **versão 2** (entrada direta pela Play, sem formulário), pendente de revisão do dono, está só no `.astro` (`blocosPlay`). O texto abaixo é a versão 1.
+
 ## Português
 
 **Privacidade do cadastro do beta** (Versão 1, novembro de 2026.)

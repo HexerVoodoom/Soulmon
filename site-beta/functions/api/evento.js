@@ -3,6 +3,7 @@ import { EVENTOS, REFS } from '../_lib/evento.js';
 import { json, erro, dia } from '../_lib/resp.js';
 
 const MAX_CORPO = 1024;
+let limpezaDia = '';
 
 // Recebe um LOTE de eventos agregados do site (allowlist em _lib/evento.js). Pais vem de request.cf, nunca do IP.
 // Nada identifica a pessoa: cada linha da D1 e um contador por dia + recorte.
@@ -28,6 +29,11 @@ export async function onRequestPost({ request, env }) {
     );
     const d = dia();
     await env.DB.batch(evs.map((e) => st.bind(d, e, idioma, aparelho, pais, u.source || '', u.medium || '', u.campaign || '', ref)));
+    // Retencao de 12 meses dos cadastros antigos: sem formulario no site, a limpeza pega carona na visita.
+    if (limpezaDia !== d) {
+      limpezaDia = d;
+      try { await env.DB.prepare("DELETE FROM inscritos WHERE criado_dia < date('now','-12 months')").run(); } catch { limpezaDia = ''; }
+    }
     return json({ ok: true });
   } catch {
     return erro(503, 'indisponivel');

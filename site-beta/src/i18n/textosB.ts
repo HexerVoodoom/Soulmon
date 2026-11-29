@@ -215,12 +215,13 @@ const en: typeof pt = {
 // Cenário B (app público na Play, ver src/lib/fase.ts): só o que muda. FAQ casado pela pergunta de cima.
 export const PRODUCAO = {
   pt: {
-    entrar: { h2: 'Como entrar', frase: 'Instale pela Play Store e comece.', play: 'Baixar na Play Store', comunidade: 'Entrar na comunidade' },
+    entrar: { h2: 'Como entrar', frase: 'Instale pela Play Store e comece.', play: 'Baixar na Play Store' },
     faq: {
       'Quanto custa?': ['Quanto custa?', 'Entrar não custa nada. O jogo tem compras opcionais com dinheiro real, entre elas cosméticos.'],
       'Preciso jogar todo dia?': ['Preciso jogar todo dia?', 'Não há rotina diária obrigatória. Explore o Soulmon no seu ritmo; qualquer feedback ajuda a melhorar o jogo.'],
       'Funciona no iPhone?': ['Funciona no iPhone?', 'Não. Por enquanto é só para Android.'],
       'Quando vou ter acesso?': ['Quando vou ter acesso?', 'Agora: é só instalar pela Play Store.'],
+      'O que fazem com meus dados?': ['O que fazem com meus dados?', 'O site mede visitas e cliques sem cookies e não pede seu e-mail. Quem se cadastrou antes pode pedir a remoção escrevendo do próprio endereço para ' + CONTATO + '.'],
       'O que preciso fazer depois de entrar?': ['O que preciso fazer depois de instalar?', 'Crie seu Soulmon e use no seu ritmo. Seu feedback ajuda a moldar o lançamento.'],
       'Posso sair quando eu quiser?': ['Posso sair quando eu quiser?', 'Pode. A exclusão da conta fica em Configurações, Seus dados.'],
       'Tem compras dentro do app?': ['Tem compras dentro do app?', 'Sim. A loja tem compras opcionais com dinheiro real, entre elas cosméticos.'],
@@ -228,12 +229,13 @@ export const PRODUCAO = {
     } as Record<string, [string, string]>,
   },
   en: {
-    entrar: { h2: 'How to join', frase: 'Install from the Play Store and start.', play: 'Get it on Google Play', comunidade: 'Join the community' },
+    entrar: { h2: 'How to join', frase: 'Install from the Play Store and start.', play: 'Get it on Google Play' },
     faq: {
       'What does it cost?': ['What does it cost?', 'Joining costs nothing. The game has optional real-money purchases, including cosmetics.'],
       'Do I need to play every day?': ['Do I need to play every day?', 'No daily play schedule is required. Explore Soulmon at your own pace; any feedback helps improve the game.'],
       'Does it work on iPhone?': ['Does it work on iPhone?', 'No. It is Android only for now.'],
       'When will I get access?': ['When will I get access?', 'Now: just install it from the Play Store.'],
+      'What happens to my data?': ['What happens to my data?', 'The site measures visits and clicks without cookies and does not ask for your email. If you signed up before, you can ask for removal by writing from that address to ' + CONTATO + '.'],
       'What do I need to do after joining?': ['What do I do after installing?', 'Create your Soulmon and play at your own pace. Your feedback helps shape the launch.'],
       'Can I leave whenever I want?': ['Can I leave whenever I want?', 'Yes. Account deletion is under Settings, Your data.'],
       'Are there in-app purchases?': ['Are there in-app purchases?', 'Yes. The shop has optional real-money purchases, including cosmetics.'],

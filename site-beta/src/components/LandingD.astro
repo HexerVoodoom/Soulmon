@@ -68,7 +68,7 @@ const COLETE: Record<string, Record<string, [string, string][]>> = {
   <header class="topo" data-topo>
     <a class="topo-logo" href="#topo" aria-label={t.logoTopo}><img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-tarde-src={b('/marca/logo-160.webp')} width="160" height="120" alt="" /></a>
     <a class="ig ig-topo" href="https://www.instagram.com/soulmon.app/" target="_blank" rel="noopener noreferrer" aria-label={lang === 'pt' ? 'Instagram do Soulmon' : 'Soulmon on Instagram'} title="Instagram"><Fragment set:html={IG} /></a>
-    <a class="idioma" href={t.outraHome + 'd/'} hreflang={t.outraCod} lang={t.outraCod} aria-label={t.outraNome} title={t.outraNome}><Fragment set:html={lang === 'pt' ? BANDEIRA_EN : BANDEIRA_PT} /></a>
+    <a class="idioma" href={principal ? t.outraHome : t.outraHome + 'd/'} hreflang={t.outraCod} lang={t.outraCod} aria-label={t.outraNome} title={t.outraNome}><Fragment set:html={lang === 'pt' ? BANDEIRA_EN : BANDEIRA_PT} /></a>
   </header>
 
   <!-- 1 · Hero da B, H1 novo e sem a linha de vagas -->
@@ -326,7 +326,6 @@ const COLETE: Record<string, Record<string, [string, string][]>> = {
       {PLAY_PUBLICA ? (
         <div class="inscrever-caixa">
           <a class="botao primario grande" href={PLAY_URL} data-cta data-sa="d-play"><Fragment set:html={PLAY} /><span>{prod.entrar.play}</span></a>
-          <a class="botao contorno" href={PASSO_HREF[0]} target="_blank" rel="noopener noreferrer" data-clique data-sa="d-comunidade">{prod.entrar.comunidade}</a>
           <p class="grupo-nota">{x.fundador.nota}</p>
         </div>
       ) : (
@@ -398,7 +397,7 @@ const COLETE: Record<string, Record<string, [string, string][]>> = {
       <li><a href={t.priv}>{t.rodape.priv}</a></li>
       <li><a href={TERMOS} rel="noopener">{t.rodape.termos}</a></li>
       <li><a href={`mailto:${CONTATO}`}>{t.rodape.contato}</a></li>
-      <li><a href={t.outraHome + 'd/'} hreflang={t.outraCod} lang={t.outraCod}>{t.outraNome}</a></li>
+      <li><a href={principal ? t.outraHome : t.outraHome + 'd/'} hreflang={t.outraCod} lang={t.outraCod}>{t.outraNome}</a></li>
     </ul>
     <p class="copy">{t.rodape.copy}</p>
   </footer>
