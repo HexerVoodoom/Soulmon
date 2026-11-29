@@ -38,6 +38,7 @@ import type { Language } from '../utils/i18n';
 import type { Activity, CompletedTask, Task } from '../contexts/GameStateContext';
 import { normalizeSchedule, weekDaysForSchedule } from '../types/taskModel';
 import { DaySquares, type WeekDay } from './DaySquares';
+import { ESCOLHEDOR_ICON_ART } from '../assets/soulmon/icones-ui/interacao';
 import { isActive, isHaunted } from '../utils/taskTriage';
 import type { HabitRhythm } from '../utils/habitRhythm';
 import type { PlayerDayAnchor } from '../utils/playerDay';
@@ -272,8 +273,8 @@ export function DailyRituals({
   const tTasks = isPt ? 'Tarefas' : 'Tasks';
   const tHabits = isPt ? 'Hábitos' : 'Habits';
 
-  const secao = (titulo: string, key: string) => (
-    <li key={`sec-${key}`} className="sm3-secao" data-ritual-section={key}><h3>{titulo}</h3></li>
+  const secao = (titulo: string, key: 'tasks' | 'habits') => (
+    <li key={`sec-${key}`} className="sm3-secao" data-ritual-section={key}><h3><TipoIcone tipo={key} />{titulo}</h3></li>
   );
 
   const verTudo = (
@@ -441,7 +442,7 @@ export function DailyRituals({
             <>
               {([['tasks', tTasks, gruposTodas.tasks], ['habits', tHabits, gruposTodas.habits]] as const).map(([k, titulo, linhas]) => linhas.length > 0 && (
                 <section key={k} aria-label={titulo} data-all-section={k}>
-                  <h3 className="sm3-secao-h">{titulo}</h3>
+                  <h3 className="sm3-secao-h"><TipoIcone tipo={k} />{titulo}</h3>
                   <ul className="sm2-ritual-list">
                     {linhas.map(l => renderEditOnly(l.key, l.name, l.preview, l.onEdit))}
                   </ul>
@@ -593,6 +594,12 @@ export function filterAndSortLines(lines: AllLine[], busca: string, language: La
 /** D-07: Tasks primeiro, Habits depois (a ordem de cada lista é a que veio). */
 export function groupLines(lines: AllLine[]): { tasks: AllLine[]; habits: AllLine[] } {
   return { tasks: lines.filter(l => l.kind === 'task'), habits: lines.filter(l => l.kind === 'habit') };
+}
+
+/** A arte própria do tipo no cabeçalho de Tarefas e de Hábitos (spec 3.4). */
+function TipoIcone({ tipo }: { tipo: 'tasks' | 'habits' }) {
+  const arte = tipo === 'tasks' ? ESCOLHEDOR_ICON_ART.tarefa : ESCOLHEDOR_ICON_ART.habito;
+  return arte ? <img data-tipo-icone={tipo} src={arte} alt="" width={20} height={20} draggable={false} style={{ verticalAlign: 'middle', marginRight: 6 }} /> : null;
 }
 
 /** "Todos" + os 7 dias: o mesmo filtro na Home e no `View all`. */

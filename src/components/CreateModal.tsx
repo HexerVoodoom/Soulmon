@@ -16,6 +16,7 @@ import {
   CheckRow, Chip, Field, ModalSheet, Segment, sm2Button, sm2Hint, sm2Label,
 } from './form/FormKit';
 import { DaySquares, type WeekDay } from './DaySquares';
+import { ESCOLHEDOR_ICON_ART } from '../assets/soulmon/icones-ui/interacao';
 import {
   useItemForm, useHabitSchedule, anchorSentence, todayIso,
   type Step, type ScheduleKind,
@@ -446,6 +447,17 @@ export function AttributePointsRow({ attributes, isPt }: { attributes: Attribute
   );
 }
 
+/** A arte própria de cada tipo (a mesma do escolhedor do "+") ao lado do nome: Hábito e Tarefa se distinguem pela forma (spec 3.4). */
+function TipoRotulo({ tipo, texto }: { tipo: 'habit' | 'task'; texto: string }) {
+  const arte = tipo === 'habit' ? ESCOLHEDOR_ICON_ART.habito : ESCOLHEDOR_ICON_ART.tarefa;
+  return (
+    <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
+      {arte && <img data-tipo-icone={tipo} src={arte} alt="" width={24} height={24} draggable={false} />}
+      {texto}
+    </span>
+  );
+}
+
 /** A lista de passos, idêntica nos três formulários. */
 export function StepsFields({
   steps, isPt, onAdd, onLabel, onDelete,
@@ -776,8 +788,8 @@ export function CreateModal({ isOpen, initialKind = 'habit', onClose, onSaveTask
             <div>
               <label style={sm2Label}>{txt.kindLabel}</label>
               <div role="radiogroup" aria-label={txt.kindLabel} style={{ display: 'flex', gap: 8 }}>
-                <Segment selected={kind === 'habit'} onSelect={() => { setKind('habit'); setOneTime(false); }} label={txt.habit} />
-                <Segment selected={kind === 'task'} onSelect={() => { setKind('task'); }} label={txt.task} />
+                <Segment selected={kind === 'habit'} onSelect={() => { setKind('habit'); setOneTime(false); }} label={<TipoRotulo tipo="habit" texto={txt.habit} />} />
+                <Segment selected={kind === 'task'} onSelect={() => { setKind('task'); }} label={<TipoRotulo tipo="task" texto={txt.task} />} />
               </div>
               <HintTip language={language} label={isPt ? 'Hábito ou tarefa?' : 'Habit or task?'}>{txt.kindHint}</HintTip>
             </div>
