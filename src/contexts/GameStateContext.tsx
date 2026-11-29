@@ -1010,7 +1010,7 @@ export interface GameState {
 }
 
 export function getMaxHPForStage(stage: GameState['evolutionStage']): number {
-  if (isBBStage(stage)) return BB_MAX_HP; // Forma BB (D3): HP 6, e nada o tira (utils/bbStage.ts)
+  if (isBBStage(stage)) return BB_MAX_HP; // Forma BB: HP 1, e nada o tira (utils/bbStage.ts)
   return MAX_HP_BY_FORM[getStageLevel(stage)];
 }
 

@@ -104,7 +104,7 @@ describe('ritual — o passo como aparelho (D-Q1…D-Q3)', () => {
   it('muro de idade: título + linha + UM primário, sem `role=alert`, sem vermelho', () => {
     writeOracleDraft(rascunho(2, { birthDate: '', birthDateText: '' }));
     renderWithCss(<SoulmonOnboarding onComplete={() => {}} />);
-    const data = screen.getByPlaceholderText('__/__/____ (DD/MM/YYYY)');
+    const data = screen.getByPlaceholderText('__/__/____ (MM/DD/YYYY)');
     fireEvent.change(data, { target: { value: '03/09/2015' } });
     fireEvent.click(btn('Continue'));
     expect(screen.getByText('Not quite yet')).toBeTruthy();

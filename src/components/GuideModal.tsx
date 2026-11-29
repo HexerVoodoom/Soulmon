@@ -112,8 +112,8 @@ export function GuideModal({ isOpen, onClose, language = 'en-US' }: GuideModalPr
           {/* Forma BB (Onboarding Velado, D3–D5; REGISTRO §207): o estágio ANTES do Rookie. Regra em `utils/bbStage.ts`. */}
           <p style={para}>
             {L(
-              'Quem começa pela forma BB não tem meta diária: ela tem 6 corações, nada a desgasta (sem fome, sem cocô, sem perda no fim do dia) e evolui para Rookie quando o Vínculo chega ao nível 2. Enquanto é BB, Torneio, Duelo PvP e Guilda ficam fechados.',
-              'If you start as a BB, there is no daily goal: it has 6 hearts, nothing wears it down (no hunger, no poop, no end-of-day loss) and it evolves into a Rookie once your Bond reaches level 2. While it is a BB, the Tournament, PvP Duel and Guild stay closed.',
+              'Quem começa pela forma BB não tem meta diária: ela tem 1 coração, nada a desgasta (sem fome, sem cocô, sem perda no fim do dia) e evolui para Rookie quando o Vínculo chega ao nível 2. Enquanto é BB, Torneio, Duelo PvP e Guilda ficam fechados.',
+              'If you start as a BB, there is no daily goal: it has 1 heart, nothing wears it down (no hunger, no poop, no end-of-day loss) and it evolves into a Rookie once your Bond reaches level 2. While it is a BB, the Tournament, PvP Duel and Guild stay closed.',
             )}
           </p>
           {/* WP4.2 — o requisito do Ultra nunca esteve no guia, e ele é o único
