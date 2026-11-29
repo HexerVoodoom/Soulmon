@@ -34,6 +34,8 @@ import { emphasizeSoulFragment } from './ui/SoulFragmentTerm';
 import { EvolveButton } from './pixel/EvolveButton';
 import { useState, useMemo, useEffect, useRef, type CSSProperties } from 'react';
 import { SoulNode, type SoulNodeVisual } from './evolution/SoulNode';
+import { medidasDoSlot, slotDaForma, NODE_SIZE, type SoulNodeSlot } from './evolution/nodeArt';
+import { useMolduraAtiva } from '../contexts/UiSkinContext';
 import { FormasAlternativasSheet } from './evolution/FormasAlternativasSheet';
 import { altSpriteKey, type FormaAltEquipada, type FormasAlt } from '../utils/formasAlternativas';
 import { getSpriteForStage, type StarterId } from '../utils/sprites';
@@ -242,6 +244,11 @@ function TreeLinks({ mode, currentBranch }: { mode: 'split' | 'join'; currentBra
   );
 }
 
+/** Onde o "?" fica: o centro do nó, descontada a margem que o aro de arte acrescenta em cima e embaixo. */
+const centroDoNo = (slot: SoulNodeSlot | null) => ({ left: 0, right: 0, top: slot ? medidasDoSlot(slot).sobraEmCima : 0, height: NODE_SIZE });
+/** O aro do bebê: o do 1º estágio no tamanho do vidro dele (48px). */
+const aroBebe = medidasDoSlot(1, 44, 48);
+
 export function EvolutionPath({
   currentStageId,
   currentBranch,
@@ -278,6 +285,7 @@ export function EvolutionPath({
   onRetrySprite,
   generatingSprites,
 }: EvolutionPathProps) {
+  const comArte = useMolduraAtiva();
   const isPt = language === 'pt-BR';
   // PRÉVIA DE FORMA FUTURA = SÓ ADMIN (14/10/2026, pedido do dono): a arte de uma forma
   // só é gerada perto de evoluir, então para o jogador comum a forma futura é "???" sem
@@ -865,6 +873,7 @@ export function EvolutionPath({
       >
         <div style={{ position: 'relative' }}>
           <SoulNode
+            slot={slotDaForma(stageId)}
             visual={visual}
             sprite={arteDoNo}
             silhouette={hidden && Boolean(arteVerdadeira)}
@@ -876,7 +885,7 @@ export function EvolutionPath({
             onClick={hidden && isAdmin ? () => setConfirmReveal(evolution) : abrir}
           />
           {hidden && (
-            <span aria-hidden="true" data-testid={`sm-no-${stageId}-interrogacao`} style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', pointerEvents: 'none', ...sm2Text, fontWeight: 700, fontSize: 'var(--sm2-text-2xl)', color: 'var(--sm2-ink)', textShadow: '0 0 6px var(--sm2-surface-2)' }}>?</span>
+            <span aria-hidden="true" data-testid={`sm-no-${stageId}-interrogacao`} style={{ position: 'absolute', zIndex: 2, ...centroDoNo(comArte ? slotDaForma(stageId) : null), display: 'grid', placeItems: 'center', pointerEvents: 'none', ...sm2Text, fontWeight: 700, fontSize: 'var(--sm2-text-2xl)', color: 'var(--sm2-ink)', textShadow: '0 0 6px var(--sm2-surface-2)' }}>?</span>
           )}
         </div>
         {ramoAttr && <span aria-hidden="true" data-testid={`sm-tracinho-nome-${stageId}`} className="sm2-evo-tracinho" style={{ blockSize: 'var(--sm2-space-2)', ['--sm2-tracinho' as string]: GLOW_COLOR[ramoAttr] } as CSSProperties} />}
@@ -1418,6 +1427,7 @@ export function EvolutionPath({
                 <div className="sm2-evo-bb" data-testid="sm-no-bb">
                   <span className="sm2-visor sm2-evo-bb__vidro" role="img" aria-label={isPt ? 'Bebê, forma atual' : 'Baby, current form'}>
                     <img src={spriteAtual} alt="" aria-hidden="true" className="sm2-evo-bb__sprite" />
+                    {comArte && <img src={aroBebe.src} alt="" aria-hidden="true" data-node-slot={1} className="sm2-evo-bb__aro" style={{ left: aroBebe.left, top: aroBebe.top, width: aroBebe.lado, height: aroBebe.lado }} />}
                   </span>
                   <span className="sm2-evo-bb__nome" aria-hidden="true">{isPt ? 'Bebê' : 'Baby'}</span>
                 </div>

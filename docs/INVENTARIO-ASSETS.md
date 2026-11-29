@@ -582,5 +582,5 @@ Notas: a cota do ChatGPT foi atingida em 23/11 (retoma ao liberar); arquivo novo
 
 ## P6, 29/11/2026: cards do Bosque e slots do Evolution Center
 
-- `soulmon/grove-cards/grove-card-{plantio,arvore,mural}.webp` (960×320): spec §13, aprovados pelo dono; falta ligar em `GuildSheet` (cards plantio, casa-arvore, mural).
-- `soulmon/evo/slot-evo-{1..5}.png` (192×192, miolo transparente; 1 = primeiro estágio, 5 = ápice): spec §25.1, aprovados; falta ligar no `SoulNode`. Nos anéis 3 a 5 a crista deixa o furo abaixo do centro da tela.
+- `soulmon/grove-cards/grove-card-{plantio,arvore,mural}.webp` (960×320): spec §13, aprovados pelo dono; ligados em `GuildSheet` (29/11/2026).
+- `soulmon/evo/slot-evo-{1..5}.png` (192×192, miolo transparente; 1 = primeiro estágio, 5 = ápice): spec §25.1, aprovados; ligados no `SoulNode` (29/11/2026, `nodeArt.medidasDoSlot`). Nos anéis 3 a 5 a crista deixa o furo abaixo do centro da tela.
