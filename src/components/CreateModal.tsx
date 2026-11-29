@@ -362,7 +362,6 @@ function CategorySelect({ category, setCategory, isPt, apiRef }: { category: Act
           ))}
         </div>
       )}
-      <StrengthensLine category={category} isPt={isPt} />
     </div>
   );
 }
@@ -412,7 +411,7 @@ export function AttributePointsRow({ attributes, isPt }: { attributes: Attribute
   const keys: BranchType[] = ['power', 'harmony', 'benevolence'];
   const Icons = { power: PowerIcon, harmony: HarmonyIcon, benevolence: BenevolenceIcon };
   return (
-    <div data-testid="category-points" style={{ ...sm2Hint, display: 'flex', flexWrap: 'wrap', gap: '4px 14px', alignItems: 'center' }}>
+    <div data-testid="category-points" className="sm2-attr-box" style={sm2Hint}>
       {keys.map(a => {
         const AttrIcon = Icons[a];
         const label = isPt ? ATTR_LABEL[a].pt : ATTR_LABEL[a].en;
@@ -787,20 +786,17 @@ export function CreateModal({ isOpen, initialKind = 'habit', onClose, onSaveTask
                 do título e "Uma vez" abaixo, que desliga os quadrados. */}
             {kind === 'task' && (
             <div data-quando>
-              <label style={{ ...sm2Label, marginBottom: 0 }}>{txt.frequency}</label>
-              {/* Uma linha só de controles: Marcar todos + Uma vez lado a lado (quebra só se faltar espaço). */}
-              <div data-quando-controles>
+              <div data-quando-titulo>
+                <label style={{ ...sm2Label, marginBottom: 0 }}>{txt.frequency}</label>
                 {sched.kind === 'weekdays' && (
                   <CheckRow
                     checked={sched.weekDays.length === 7}
+                    disabled={isSingleExecution}
                     onChange={(v) => sched.setWeekDays(v ? [0, 1, 2, 3, 4, 5, 6] : [])}
                   >
                     {txt.allDays}
                   </CheckRow>
                 )}
-                <CheckRow checked={isSingleExecution} onChange={(v) => (v ? setIsSingleExecution(true) : setOneTime(false))}>
-                  {txt.oneTime}
-                </CheckRow>
               </div>
               {sched.kind === 'weekdays' ? (
                 <DaySquares
@@ -814,6 +810,9 @@ export function CreateModal({ isOpen, initialKind = 'habit', onClose, onSaveTask
               ) : (
                 <HabitScheduleFields sched={sched} language={language} />
               )}
+              <CheckRow checked={isSingleExecution} onChange={(v) => (v ? setIsSingleExecution(true) : setOneTime(false))}>
+                {txt.oneTime}
+              </CheckRow>
               {quandoInvalido && <p data-quando-hint style={sm2Hint}>{txt.quandoHint}</p>}
             </div>
             )}
@@ -878,6 +877,9 @@ export function CreateModal({ isOpen, initialKind = 'habit', onClose, onSaveTask
               <Field id="sm-create-alarm" type="time" value={customAlarmTime}
                 onChange={(e) => handleCustomTimeChange(e.target.value)} />
             </div>
+
+            {/* Recompensa da categoria, abaixo das configurações (spec 3.3, 29/11/2026). */}
+            <StrengthensLine category={category} isPt={isPt} />
           </div>
         )}
       </div>

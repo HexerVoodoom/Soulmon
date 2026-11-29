@@ -25,7 +25,7 @@ describe.each([360, 375, 412])('Nova tarefa, espaçamento a %i px', (largura) =>
     const corpo = container.querySelector('.sm2-nova-corpo');
     expect(corpo).toBeTruthy();
     expect(container.querySelector('.sm2-nova-corpo .sm2-nova-form')).toBeTruthy();
-    expect(container.querySelector('.sm2-nova-form .sm2-nova-cat [data-testid="category-points"]')).toBeTruthy();
+    expect(container.querySelector('.sm2-nova-form > [data-testid="category-points"]')).toBeTruthy();
 
     const c = regra(css, '.sm2-nova-corpo');
     expect(c).toMatch(/padding-top:\s*var\(--sm2-space-5\)/);
