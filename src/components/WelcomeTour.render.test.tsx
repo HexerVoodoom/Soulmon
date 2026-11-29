@@ -16,7 +16,7 @@ import {
 import { FORM_REQUIREMENTS } from '../types/progression';
 import { AREAS, areaLabel } from '../navigation';
 import { BUILDING_GATES } from '../utils/gates';
-import { BUILDING_INTRO_COPY } from '../utils/buildingIntroCopy';
+import { BUILDING_PLACE } from '../utils/buildingNames';
 
 beforeEach(() => {
   try { localStorage.clear(); } catch { /* jsdom */ }
@@ -97,7 +97,7 @@ describe('Tutorial do mapa (MAP_TOUR_STEPS)', () => {
     expect(new Set(MAP_TOUR_AREA_ORDER).size).toBe(AREAS.length);
     // O Restaurante em obra (14/10/2026) é vitrine: tem linha no tutorial mas não é prédio (sem `BuildingId`).
     const nomes = MAP_TOUR_STEPS.flatMap(s => s.areas ?? []).map(r => r.name.en).filter(n => n !== 'Restaurant');
-    expect(nomes.sort()).toEqual(Object.keys(BUILDING_GATES).map(id => BUILDING_INTRO_COPY[id as keyof typeof BUILDING_INTRO_COPY].place.en).sort());
+    expect(nomes.sort()).toEqual(Object.keys(BUILDING_GATES).map(id => BUILDING_PLACE[id as keyof typeof BUILDING_PLACE].en).sort());
   });
   it('PT-BR e EN em TODA string, com os títulos das áreas reais', () => {
     for (const s of MAP_TOUR_STEPS) {

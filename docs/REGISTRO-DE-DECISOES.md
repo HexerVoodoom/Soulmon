@@ -6941,3 +6941,11 @@ Estado da `origin/main` ao reconciliar: o último § é o **§511** (Cristal Fun
 
 - Cada card de conquista tem um "?" em círculo no canto; o toque abre a dica "como conseguir" (a descrição PT/EN), fecha com Esc, novo toque ou toque fora; alvo de 44px.
 - Substitui o "i" ao lado do nome (que, dentro da moldura do prédio, era recolhido no "i" único do canto). Exceção, só aqui, à regra da rodada 7 ("?" é das quests): glifo em cor de texto, não amarelo.
+
+## §P3-INTRO (provisório, a renumerar pela dona dos docs) — 7 intros de prédio no lugar das 26 por lote (29/11/2026, dono)
+
+- O NPC apresenta cada PRÉDIO na 1ª visita (Mercado, Games, Arena, Exploração, Forja, Cidadela, Laboratório); o Mapa central não tem intro. Textos PT do dono, EN no mesmo tom. Arena e Forja têm dois NPCs em sequência. Dá para pular.
+- As intros por lote e a copy delas saíram. Campo novo `areaIntrosSeen`; sem migração: todos veem cada intro uma vez.
+- Reverte o desligamento de 17/11/2026 (a intro por lote não abria sozinha). Alternativa que perdeu: somar a intro por área às atuais.
+- Falsifica: relato de que a intro interrompe quem já joga (aí passaria a semear o visto para saves antigos).
+

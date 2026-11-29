@@ -8,15 +8,15 @@ import { render, cleanup } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { renderWithCss } from '../test/renderEnv';
-import { BuildingIntro } from './BuildingIntro';
+import { AreaIntro } from './AreaIntro';
 import { CareSystem, CARE_X_PCT } from './CareSystem';
 
 afterEach(cleanup);
 const src = (rel: string) => readFileSync(resolve(__dirname, rel), 'utf8');
 
-describe('P5 — apresentação do prédio novo (substituída em 14/10/2026 pela NpcSequence em tela cheia)', () => {
+describe('P5 — intro de prédio (substituída em 14/10/2026 pela NpcSequence em tela cheia)', () => {
   it('sem botões "Depois/Later"/"Próximo"/"Ir lá": só o toque avança e um "Skip" discreto pula', () => {
-    const { container } = renderWithCss(<BuildingIntro ids={['mercado.itens' as never]} language="en-US" onFinish={vi.fn()} />);
+    const { container } = renderWithCss(<AreaIntro area="mercado" language="en-US" onFinish={vi.fn()} />);
     expect(container.querySelector('[data-bi-next], [data-bi-go], [data-bi-later]')).toBeNull();
     expect(container.querySelector('[data-npc-skip]')!.textContent).toBe('Skip');
   });

@@ -4091,14 +4091,10 @@ Dono do REGISTRO §209 (31/10/2026): `resetAlignmentPoints` (zera `powerPoints`/
 **Regra de negócio:** Nenhuma missão semanal premia contagem de tarefas — proibição escrita. [02-REGRAS-DE-NEGOCIO.md](../02-REGRAS-DE-NEGOCIO.md).
 
 ### `src/utils/buildingIntro.ts`
-**Dono de:** a regra da apresentação do prédio novo (08/10/2026). Puro.
-**Exports:**
-- `BUILDING_INTRO_ORDER` (todos os prédios, por Vínculo e depois pela ordem do Mapa; derivada de `BUILDING_GATES`, sem número próprio) · `isBuildingId` · `buildingsUnlockedBetween(prev, cur)` (os que cruzam `(prev, cur]`; Vínculo que não sobe devolve `[]`).
-- `seedBuildingIntrosSeen(bond)` / `sanitizeBuildingIntrosSeen(raw, bond)` (campo ausente ou lixo = semeado com o que já está aberto: save existente não re-dispara) · `pendingBuildingIntros(seen, bond)` (a fila) · `markBuildingIntroSeen(seen, id)` (idempotente, mesma referência).
-- `BUILDING_INTRO_AFTER` (`'levelUp'`: posição declarada) · `buildingIntroReady({ pending, levelUpOpen, calmView })`.
-**Chamado por:** `src/App.tsx`, `src/contexts/GameStateContext.tsx` (`hydrateSave`, `freshGameState`), `src/utils/buildingIntroCopy.ts` (tipos).
-**Régua:** `src/utils/buildingIntro.test.ts`, `src/components/filaDeAvisos.contract.test.ts`, `src/contexts/GameStateContext.hydrate.fuzz2.qa.test.tsx`.
-**Regra de negócio:** nenhuma de jogo — só apresenta o que o Vínculo (`utils/gates.ts`) já abre; nada cobra, nada conta.
+**Dono de:** a ordem de DESBLOQUEIO de prédio por Vínculo (balão `UnlockToast`) e o sanitizador da lista legada `buildingIntrosSeen` (hoje usada pelo "visto" do mensageiro, `npc.mensageiro`). Puro. As apresentações por lote saíram em 29/11/2026 (`areaIntro.ts`).
+**Exports:** `BUILDING_INTRO_ORDER` (derivada de `BUILDING_GATES`) · `isBuildingId` · `NPC_INTRO_IDS`/`NpcIntroId` · `buildingsUnlockedBetween(prev, cur)` · `seedBuildingIntrosSeen(bond)` / `sanitizeBuildingIntrosSeen(raw, bond)`.
+**Chamado por:** `src/App.tsx`, `src/contexts/GameStateContext.tsx`, `src/utils/mensageiro.ts` (tipo).
+**Régua:** `src/utils/buildingIntro.test.ts`.
 
 ### `src/utils/presentationQueue.ts`
 **Dono de:** a ORDEM e a regra da fila central de apresentação dos modais da Home/App (14/10/2026, REGISTRO §42). Puro.
@@ -4112,11 +4108,23 @@ Dono do REGISTRO §209 (31/10/2026): `resetAlignmentPoints` (zera `powerPoints`/
 **Régua:** `src/utils/presentationQueue.test.ts`, `src/hooks/usePresentationQueue.test.tsx`, `src/components/filaDeAvisos.contract.test.ts`.
 **Regra de negócio:** nenhuma de jogo — só decide quem se apresenta primeiro. Inventário: `docs/FILA-DE-MODAIS.md`.
 
-### `src/utils/buildingIntroCopy.ts`
-**Dono de:** a copy dos três balões de cada prédio (21, EN base + PT-BR) e o nome do prédio. O nome do NPC NÃO mora aqui: vem de `LOT_NPC_VOICE` (`areaNpcVoice.ts`).
-**Exports:** `BUILDING_INTRO_COPY` · `buildingNpcFirstName(id, language)` · `buildingIntroView(id, language)` (`{ npcName, place, lines[3] }`) · `BuildingIntroView`.
-**Chamado por:** `src/components/BuildingIntro.tsx`.
-**Régua:** `src/utils/buildingIntro.test.ts` (todo prédio com NPC e busto, balões curtos, sem cobrança, sem número, sem "subir de nível"), `src/narrativa.contract.test.ts`.
+### `src/utils/buildingNames.ts`
+**Dono de:** o NOME de cada prédio do Mapa (EN + PT-BR).
+**Exports:** `BUILDING_PLACE` · `buildingPlaceName(id, language)`.
+**Chamado por:** `src/components/UnlockToast.tsx`, `src/utils/welcomeTour.ts`.
+**Régua:** `src/components/WelcomeTour.render.test.tsx` (nomes = prédios de `BUILDING_GATES`).
+
+### `src/utils/areaIntro.ts`
+**Dono de:** a regra da intro por prédio (7, 1ª visita à área; 29/11/2026). Puro.
+**Exports:** `sanitizeAreaIntrosSeen(raw)` (lixo ou ausente = `[]`) · `pendingAreaIntro(view, seen)` · `markAreaIntroSeen(state, id)` (idempotente, mesma referência).
+**Chamado por:** `src/App.tsx`, `src/contexts/GameStateContext.tsx`.
+**Régua:** `src/utils/areaIntro.test.ts`, `src/contexts/saveCompat.contract.test.ts`.
+
+### `src/utils/areaIntroCopy.ts`
+**Dono de:** as falas das 7 intros (PT-BR é o texto do dono; EN no mesmo tom) e o lote que empresta nome e busto do NPC.
+**Exports:** `AREA_INTRO_COPY` · `AreaIntroLine`.
+**Chamado por:** `src/components/AreaIntro.tsx`.
+**Régua:** `src/utils/areaIntro.test.ts`.
 
 ### `src/utils/welcomeTourGate.ts`
 **Dono de:** as regras de ENTRADA do tour de boas-vindas e do tutorial do mapa, sem a copy (15/10/2026, corte do `index.js`, REGISTRO §80). Puro. Existe para o `App.tsx` e o `GameStateContext` decidirem se abrem o tour sem puxar `welcomeTour.ts` (→ `buildingIntroCopy` → `areaNpcVoice` → `guildCopy`) para o chunk de entrada.

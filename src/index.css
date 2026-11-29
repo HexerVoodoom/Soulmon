@@ -4355,13 +4355,6 @@ body {
 }
 .sm-corvo-bob { animation: sm-corvo-bob 2.4s ease-in-out infinite; }
 
-/* Apresentação do prédio novo (`BuildingIntro`): o busto do NPC sobe e aparece de uma vez, uma só entrada.
-   Parado quando o movimento é reduzido — a regra mora no bloco canônico. */
-@keyframes sm-npc-intro {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
 /* ═══════════════════════════════════════════════════════════════════════════
    KIT VETOR — `components/pixel/PixelKit.tsx` sobre `--sm2-*` (16/09/2026)
    ═══════════════════════════════════════════════════════════════════════════
