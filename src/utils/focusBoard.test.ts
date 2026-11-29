@@ -27,6 +27,22 @@ describe('quadro da Oficina (§247)', () => {
     const s2 = applyJourneyGrants(s1, '2026-11-08', { ...grants, 'x:2': [{ kind: 'material', id: 'moss', qty: 1 }] });
     expect(s2.buildingQuests?.materials.moss).toBe(2);
   });
+  it('recibo de ontem que chega depois do de hoje entra uma vez só', () => {
+    const um = (id: string) => ({ [id]: [{ kind: 'material' as const, id: 'moss' as const, qty: 1 }] });
+    let s: JourneyCreditState = { foodInventory: {}, essences: {} };
+    s = applyJourneyGrants(s, '2026-11-07', um('a:0'));
+    s = applyJourneyGrants(s, '2026-11-08', um('b:0'));
+    // ontem reaparece com um recibo que nunca chegou (a:1) e o já creditado (a:0)
+    s = applyJourneyGrants(s, '2026-11-07', { ...um('a:0'), ...um('a:1') });
+    expect(s.buildingQuests?.materials.moss).toBe(3);
+    expect(applyJourneyGrants(s, '2026-11-07', { ...um('a:0'), ...um('a:1') })).toBe(s);
+    expect(applyJourneyGrants(s, '2026-11-08', um('b:0'))).toBe(s);
+    expect(sanitizeJourneyCredited(s.journeyCredited)).toEqual(s.journeyCredited);
+  });
+  it('save sem o registro de ontem (formato anterior) não credita ontem de novo', () => {
+    const s: JourneyCreditState = { foodInventory: {}, journeyCredited: { day: '2026-11-08', ids: ['b:0'] } };
+    expect(applyJourneyGrants(s, '2026-11-07', { 'a:0': [{ kind: 'material', id: 'moss', qty: 1 }] })).toBe(s);
+  });
   it('lixo no save vira undefined', () => {
     expect(sanitizeJourneyCredited({ day: 'x', ids: [] })).toBeUndefined();
     expect(sanitizeJourneyCredited({ day: '2026-11-08', ids: ['a', 'a', 3] })).toEqual({ day: '2026-11-08', ids: ['a'] });
