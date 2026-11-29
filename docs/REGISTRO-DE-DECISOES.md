@@ -6936,3 +6936,8 @@ Estado da `origin/main` ao reconciliar: o último § é o **§511** (Cristal Fun
 - **Economia (escolhas da execução):** o prêmio é o da diária (1 fita), pago uma vez no resgate; o cenário custa 1500 Bits como os demais de conquista; sem Pontos de Conquista nem Bits novos (o sistema de emblemas `ACHIEVEMENT_IDS` não mudou). Quem já recebeu a fita pela diária (registro no save) nasce resgatado.
 - **Alternativa que perdeu:** 16º emblema em `ACHIEVEMENT_IDS` (exigiria inventar Pontos, Bits e emblema, e não tem fundo).
 - **Limite:** compras antigas sem rastro no save não contam.
+
+## §P5-AJUDA (provisório, a renumerar pela dona dos docs) — "?" no canto de cada conquista (29/11/2026, dono)
+
+- Cada card de conquista tem um "?" em círculo no canto; o toque abre a dica "como conseguir" (a descrição PT/EN), fecha com Esc, novo toque ou toque fora; alvo de 44px.
+- Substitui o "i" ao lado do nome (que, dentro da moldura do prédio, era recolhido no "i" único do canto). Exceção, só aqui, à regra da rodada 7 ("?" é das quests): glifo em cor de texto, não amarelo.

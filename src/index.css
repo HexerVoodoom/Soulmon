@@ -5378,6 +5378,11 @@ details[open] > .sm2-details-summary .sm2-details-chevron { transform: rotate(18
 .sm2-viewport-screen img.sm2-shop-bg { image-rendering: auto; }
 /* O véu do travado (D-L8): placa sobre o vidro, não alfa na arte. Fica sob o reflexo. */
 .sm2-shop-veil { position: absolute; inset: 0; pointer-events: none; background-color: color-mix(in srgb, var(--sm2-viewport-bg) 70%, transparent); }
+/* Conquistas (29/11/2026): o "?" em círculo no canto do card; o botão (≥ 44, do InfoTip) fica no canto e a linha do topo abre espaço. */
+.sm2-conq-card { position: relative; }
+.sm2-conq-ajuda { position: absolute; inset-block-start: 0; inset-inline-end: 0; }
+.sm2-conq-topo { padding-inline-end: var(--sm2-space-6); }
+.sm2-conq-q { display: inline-flex; align-items: center; justify-content: center; inline-size: var(--sm2-space-5); block-size: var(--sm2-space-5); border: 1px solid var(--sm2-muted); border-radius: 50%; font-family: var(--sm2-font-text); font-size: var(--sm2-text-sm); font-weight: 700; line-height: 1; color: var(--sm2-ink); }
 /* O card-aparelho (SIS-03): a caixa, o foco visível; o travado não entra no Tab. O estado é inline. */
 .sm2-shop-item { -webkit-tap-highlight-color: transparent; }
 .sm2-shop-item:focus-visible { outline: 2px solid var(--sm2-primary-ink); outline-offset: 2px; }
