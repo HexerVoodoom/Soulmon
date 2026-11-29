@@ -481,7 +481,7 @@ export function ModalSheet({
   const framed = !noMiolo && peleComMoldura && (centered ? MOLDURA_HOME_DIALOGOS : MOLDURA_HOME_FOLHAS);
   const Casca: ElementType = framed ? (centered ? ModalFrame : SheetFrame) : 'div';
   const inline = framed && centered && titulo === 'inline';
-  const donoSheet = !!framed && !centered && moldura === 'dono' && closeSide === 'start' && !onBack;
+  const donoSheet = !!framed && !centered && moldura === 'dono' && closeSide === 'start';
   if (!open) return null;
   const folha = (
     <ModalInfoSlotProvider slot={slot} inherit={noMiolo}>

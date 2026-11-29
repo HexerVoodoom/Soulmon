@@ -29,7 +29,7 @@ export function HexRenameModal({ kind, language, gs, atual, aviso, ocupado, onCl
   const voltar = () => { if (pedindo) setPedindo(false); else onClose(); };
   useBackLayer(true, voltar);
   return (
-    <ModalSheet open title={tx(C.title, isPt)} onClose={voltar} onBack={voltar} language={language}
+    <ModalSheet open title={tx(C.title, isPt)} onClose={voltar} onBack={voltar} moldura="dono" fundoVazio language={language}
       footer={pedindo && limpo ? (
         <div data-hex-rename-confirm className="sm2-hex-footer">
           <p style={{ ...sm2Text, textAlign: 'center' }}>{tx(HEX_RENAME_COPY.confirmAsk, isPt).replace('{n}', String(HEX_RENAME_COST))} <strong>{limpo}</strong></p>
@@ -45,6 +45,7 @@ export function HexRenameModal({ kind, language, gs, atual, aviso, ocupado, onCl
           </button>
         </div>
       )}>
+      <div className="sm2-nova-corpo">
       <div data-hex-rename-panel={kind} className="sm2-hex-panel">
         <p style={sm2Hint}>{tx(C.hint, isPt)}</p>
         {aviso && <p role="status" data-hex-rename-aviso style={sm2Text}>{aviso}</p>}
@@ -61,6 +62,7 @@ export function HexRenameModal({ kind, language, gs, atual, aviso, ocupado, onCl
         </p>
         {mostraRecusa && recusa !== 'invalid' && <p data-hex-rename-refusal={recusa} style={sm2Hint}>{tx(HEX_RENAME_COPY.refusal[recusa], isPt)}</p>}
         {recusa === 'same' && <p data-hex-rename-refusal="same" style={sm2Hint}>{tx(HEX_RENAME_COPY.refusal.same, isPt)}</p>}
+      </div>
       </div>
     </ModalSheet>
   );
