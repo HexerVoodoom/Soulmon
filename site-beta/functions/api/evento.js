@@ -32,6 +32,7 @@ export async function onRequestPost({ request, env }) {
     // Retencao de 12 meses dos cadastros antigos: sem formulario no site, a limpeza pega carona na visita.
     if (limpezaDia !== d) {
       limpezaDia = d;
+      try { await env.DB.prepare('DELETE FROM limite_ip WHERE dia < ?').bind(d).run(); } catch { limpezaDia = ''; }
       try { await env.DB.prepare("DELETE FROM inscritos WHERE criado_dia < date('now','-12 months')").run(); } catch { limpezaDia = ''; }
     }
     return json({ ok: true });
