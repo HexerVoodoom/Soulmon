@@ -6920,3 +6920,9 @@ Estado da `origin/main` ao reconciliar: o último § é o **§511** (Cristal Fun
 - **Arte:** botão EVOLVE com asset em fonte pixelada; popups "First task done!" e de ritual no modelo de linha turquesa sem placa; inventário de itens sem uso (P6/P7). Toggle da UI minimalista em Configurações › Aparência (P7).
 - **Lançamento:** teste fechado da Play terminou em 26/11; pre-season em dezembro, lançamento em janeiro; versão Steam para o dia 01.
 - Estes itens são **pedidos registrados**; o estado de cada um fica em `docs/STATUS.md`. Fonte: lista de pedidos de 25/11 repassada pela orquestração.
+## §P5-TAMANHOS (provisório, a renumerar pela dona dos docs) — Tamanho do Soulmon por estágio e porte (25/11/2026, dono)
+
+- **Decisão:** bebê bem pequeno (0,24); rookie no máximo o quadrado do print 17 (0,33 padrão, teto 0,41); o tamanho que se via no rookie (sprite a 100%) passa a ser o de ultimate/mega (0,86/0,90); champion 0,62. Porte enorme/minúsculo atravessa as evoluções, só escala o desenho, é avisado no nascimento.
+- **Causa achada:** `petScaleStyle` devolvia número e o React 18 escrevia "0.3px": a escala nunca aplicou em tela nenhuma. Agora é string.
+- **Alternativa que perdeu:** rookie grande a 0,84 (`bigRookie`), incompatível com o teto do rookie.
+- **O que falsificaria:** o dono achar rookie ou bebê pequeno demais no aparelho.
