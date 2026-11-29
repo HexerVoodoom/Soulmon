@@ -3718,6 +3718,7 @@ span.sm2-potion-icon[data-prato-art] { font-size: 120px; } /* emoji do prato sem
      colado no fim do arquivo faz o teste medir o bloco errado e desarmar em
      silêncio. Há guard travando esta sentinela — não a remova, e não abra
      bloco novo: acrescente a regra AQUI. */
+  .sm2-coach__luva { animation: none !important; } /* CoachMark: a luva fica parada sobre o alvo */
   /* "+N EXP": sem deslize — aparece parado no centro, a pausa de 1 s fica. */
   .sm-xp-gain { animation-name: sm-xp-gain-still !important; transform: translateX(-50%) !important; }
   .sm-alvo-aliado [data-stage-ally-mark] { animation: none !important; } /* §327: marca de alvo aliado sem pulso */
@@ -5378,6 +5379,11 @@ details[open] > .sm2-details-summary .sm2-details-chevron { transform: rotate(18
 .sm2-viewport-screen img.sm2-shop-bg { image-rendering: auto; }
 /* O véu do travado (D-L8): placa sobre o vidro, não alfa na arte. Fica sob o reflexo. */
 .sm2-shop-veil { position: absolute; inset: 0; pointer-events: none; background-color: color-mix(in srgb, var(--sm2-viewport-bg) 70%, transparent); }
+/* Conquistas (29/11/2026): o "?" em círculo no canto do card; o botão (≥ 44, do InfoTip) fica no canto e a linha do topo abre espaço. */
+.sm2-conq-card { position: relative; }
+.sm2-conq-ajuda { position: absolute; inset-block-start: 0; inset-inline-end: 0; }
+.sm2-conq-topo { padding-inline-end: var(--sm2-space-6); }
+.sm2-conq-q { display: inline-flex; align-items: center; justify-content: center; inline-size: var(--sm2-space-5); block-size: var(--sm2-space-5); border: 1px solid var(--sm2-muted); border-radius: 50%; font-family: var(--sm2-font-text); font-size: var(--sm2-text-sm); font-weight: 700; line-height: 1; color: var(--sm2-ink); }
 /* O card-aparelho (SIS-03): a caixa, o foco visível; o travado não entra no Tab. O estado é inline. */
 .sm2-shop-item { -webkit-tap-highlight-color: transparent; }
 .sm2-shop-item:focus-visible { outline: 2px solid var(--sm2-primary-ink); outline-offset: 2px; }
@@ -7678,6 +7684,9 @@ body[data-modal-open] .sm2-area-back:not([aria-modal="true"] .sm2-area-back):not
 }
 .sm2-moldura-sheet .sm2-moldura-modal__conteudo { padding-bottom: 0; }
 /* Diálogo centrado (`RitualDialog`): o miolo rola e carrega o respiro/gap que o cartão liso tinha. */
+.sm2-moldura-popup-ritual { overflow: hidden; box-shadow: 0 8px 24px rgba(0, 0, 0, .45); }
+.sm2-moldura-popup-ritual .sm2-moldura-modal__conteudo { overflow-y: auto; padding: 0 0 var(--sm2-moldura-pad-b); }
+.sm2-popup-ritual-corpo { display: flex; flex-direction: column; flex-shrink: 0; gap: 12px; padding: 8px var(--sm2-moldura-pad-x) 0; }
 .sm2-moldura-ritual { overflow: hidden; box-shadow: 0 8px 24px rgba(0, 0, 0, .45); }
 .sm2-moldura-ritual .sm2-moldura-modal__conteudo { gap: 12px; overflow-y: auto; padding-left: calc(var(--u) * 5); padding-right: calc(var(--u) * 5); padding-bottom: calc(var(--u) * 9); }
 .sm2-moldura-ritual--titulo .sm2-moldura-modal__conteudo { padding-top: calc(var(--u) * 15); padding-right: calc(var(--u) * 3); scrollbar-gutter: stable; }
@@ -7686,6 +7695,13 @@ body[data-modal-open] .sm2-area-back:not([aria-modal="true"] .sm2-area-back):not
 /* Árvore da evolução: colunas com respiro; em contêiner estreito a fonte, o glow e as legendas encolhem um passo. */
 .sm2-evo-caminhos { container-type: inline-size; column-gap: var(--sm2-space-2); }
 .sm2-evo-caminhos > * { min-inline-size: 0; padding-inline: var(--sm2-space-1); }
+/* Forma BB: a mesma grade de 3 colunas dos caminhos; o rookie fica no meio e o bebê, pequeno, no cantinho ao lado dele. */
+.sm2-evo-topo { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--sm2-space-2); align-items: start; }
+.sm2-evo-topo > :last-child { grid-column: 2; grid-row: 1; }
+.sm2-evo-bb { grid-column: 1; grid-row: 1; justify-self: end; display: flex; flex-direction: column; align-items: center; gap: var(--sm2-space-1); min-inline-size: 0; }
+.sm2-evo-bb__vidro { display: grid; place-items: center; inline-size: calc(var(--sm2-space-4) * 3); aspect-ratio: 1; border-radius: 50%; border: 2px solid var(--sm2-primary-ink); overflow: hidden; }
+.sm2-evo-bb__sprite { inline-size: 80%; block-size: 80%; object-fit: contain; image-rendering: pixelated; }
+.sm2-evo-bb__nome { font-family: var(--sm2-font-text); font-size: var(--sm2-text-xs); font-weight: 700; color: var(--sm2-ink); }
 @container (max-width: 380px) {
   .sm2-evo-caminhos > * { padding-inline: 0; --sm2-evo-nome-fs: calc(var(--sm2-text-xs) - 1px); --sm2-evo-glow-blur: 8px; --sm2-evo-glow-spread: 1px; --sm2-evo-hint-lh: 1.25; }
 }
@@ -7957,6 +7973,29 @@ html:not([data-ui="minimal"]) .sm2-moldura-card__base { bottom: 0; height: calc(
 .sm2-escolhedor__op--forte { font-weight: 700; }
 .sm2-escolhedor__op.sm2-escolhedor__op--forte { background: var(--sm2-primary-fill); border-color: var(--sm2-primary-fill); color: var(--sm2-on-primary); }
 .sm2-escolhedor__op.sm2-escolhedor__op--forte:active { background: var(--sm2-primary-deep); }
+/* COACH MARK (25/11/2026, `components/coach/CoachMark`): véu, luva branca e fala. Acima de modais; a raiz não segura toque. */
+.sm2-coach { --sm2-coach-luva: white; --sm2-coach-linha: black; position: fixed; inset: 0; z-index: 400; pointer-events: none; }
+.sm2-coach__veu { position: fixed; background: color-mix(in srgb, var(--sm2-coach-linha) 68%, transparent); }
+.sm2-coach[data-bloqueia="true"] .sm2-coach__veu { pointer-events: auto; }
+.sm2-coach[data-bloqueia="false"] .sm2-coach__veu { background: color-mix(in srgb, var(--sm2-coach-linha) 40%, transparent); }
+.sm2-coach .sm2-coach__veu[data-leve] { background: color-mix(in srgb, var(--sm2-coach-linha) 25%, transparent); }
+.sm2-coach__furo { position: fixed; box-sizing: border-box; border: 2px solid var(--sm2-primary-ink); border-radius: var(--sm2-radius-md); }
+.sm2-coach__luva { position: fixed; width: 56px; height: 56px; animation: sm2-coach-aponta 900ms ease-in-out infinite alternate; }
+.sm2-coach__luva[data-direcao="baixo"] { rotate: 180deg; }
+.sm2-coach__luva svg { display: block; }
+.sm2-coach__luva-mao { fill: var(--sm2-coach-luva); stroke: var(--sm2-coach-linha); stroke-width: 2; stroke-linejoin: round; }
+.sm2-coach__luva-traco { fill: none; stroke: var(--sm2-coach-linha); stroke-width: 2; stroke-linecap: round; }
+@keyframes sm2-coach-aponta { from { translate: 0 0; } to { translate: 0 6px; } }
+.sm2-coach__balao { position: fixed; left: var(--sm2-space-3); right: var(--sm2-space-3); max-width: 480px; margin: 0 auto; box-sizing: border-box; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--sm2-space-2) var(--sm2-space-3); padding: var(--sm2-space-3); background: var(--sm2-surface); border: 2px solid var(--sm2-primary-ink); border-radius: var(--sm2-radius-md); color: var(--sm2-ink); font-family: var(--sm2-font-text); pointer-events: auto; }
+.sm2-coach__balao[data-posicao="topo"] { top: calc(env(safe-area-inset-top, 0px) + var(--sm2-space-3)); }
+.sm2-coach__balao[data-posicao="base"] { bottom: calc(env(safe-area-inset-bottom, 0px) + var(--sm2-space-3)); }
+.sm2-coach__npc { width: 64px; height: 64px; object-fit: contain; align-self: start; }
+.sm2-coach__npc[data-sem-alvo] { position: absolute; left: 50%; bottom: 100%; translate: -50% 0; width: min(80vw, 320px, 45vh); height: min(80vw, 320px, 45vh); object-position: bottom; pointer-events: none; }
+.sm2-coach__npc[data-sem-alvo] + .sm2-coach__fala { grid-column: 1 / -1; }
+.sm2-coach__fala p { margin: 0; font-size: var(--sm2-text-md); line-height: 1.45; overflow-wrap: anywhere; }
+.sm2-coach__nome { display: block; margin-bottom: 2px; font-size: var(--sm2-text-xs); color: var(--sm2-primary-ink); }
+.sm2-coach__botoes { grid-column: 1 / -1; display: flex; justify-content: space-between; gap: var(--sm2-space-2); }
+.sm2-coach__botoes > [data-coach-continuar] { margin-left: auto; }
 /* MODAL DE RESULTADO DE FORJA (23/11/2026): arte + nome + efeito no popup central; largura vem do `ModalSheet` (<= 328px), nada fixo aqui. */
 .sm2-forja-resultado { display: grid; justify-items: center; gap: var(--sm2-space-2); text-align: center; padding: var(--sm2-space-2) 0; }
 .sm2-forja-resultado-arte { display: inline-flex; align-items: center; justify-content: center; min-width: 56px; min-height: 56px; }

@@ -71,7 +71,7 @@ export function AreaSheet({ areaId, lotId, language, title, closeLabel, open, on
   footer?: ReactNode;
   /** Peça por cima da cena, na ZONA DO NPC, entre o NPC e o balão (ex.: o leque de tickets do Salão). Largura zero: o filho se posiciona sozinho. */
   npcOverlay?: ReactNode;
-  /** Fundo turquesa escuro liso (`sm2-moldura-modal--vazio`), sem textura (ex.: Missões). */
+  /** Fundo turquesa escuro liso (`sm2-moldura-modal--vazio`), sem textura nem fundo de lote (ex.: Missões). Só vale na moldura do dono (aço e inline ignoram). */
   fundoVazio?: boolean;
   /** Variante da moldura (só com `MOLDURA_MODAL`). `'aco'` (18/11/2026, decisão do dono: SÓ a Hexsmith) = a moldura de AÇO com runas
    *  (`assets/soulmon/ui/hex-moldura/`): o ✕ entra no disco ESQUERDO do topo, o "i" no direito, o título na placa central e o cristal-chama no encaixe. */
@@ -191,8 +191,8 @@ export function AreaSheet({ areaId, lotId, language, title, closeLabel, open, on
           emoldurado={emoldurado}
           data-area-sheet
           title={inline ? undefined : title}
-          fundo={fundoDoLote(areaId, lotId)}
-          fundoVazio={fundoVazio}
+          fundo={fundoVazio && dono ? undefined : fundoDoLote(areaId, lotId)}
+          fundoVazio={fundoVazio && dono}
           className={aco ? 'sm2-sheet-rise sm2-moldura-modal--aco' : inline ? 'sm2-sheet-rise sm2-moldura-modal--titulo-inline sm2-area-sheet-inline' : dono ? 'sm2-sheet-rise sm2-moldura-modal--dono' : 'sm2-sheet-rise'}
           data-moldura-variante={aco ? 'aco' : undefined}
           // Toque dentro da folha não deve fechar (só o backdrop fecha).

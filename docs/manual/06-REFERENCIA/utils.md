@@ -1480,9 +1480,9 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 
 ### `src/utils/evolutionCrystal.ts`
 **Dono de:** o CRISTAL da evolução (31/10/2026, REGISTRO §208) — puro. Barra a 100% → botão Evoluir → o toque grava `evolutionCrystal {v,from,to,branch,since}` no save (o destino é decidido NO toque) e só então o lote de sprite da forma-destino parte (`SpriteTriggerInput.crystalFormId`). Fases `gerando`/`falhou`/`pronto` (`crystalPhase`): pronto com a arte nova, sem geração possível ou no teto; falhou com falha gravada ou sem arte em `CRYSTAL_STUCK_MS` (10 min) → "Tentar de novo"/"Evoluir assim" (nunca prende). Bloqueia SÓ Masmorra (`exploracao.dungeon`), Fenda Sem Fim, Feira, Grove e Arena (`CRYSTAL_BLOCKED_LOTS`, aplicado no `AreaView`).
-**Exports:** `EvolutionCrystal` · `CrystalPhase` · `CRYSTAL_STUCK_MS` · `CRYSTAL_BLOCKED_LOTS` · `crystalBlocksLot` · `crystalRefusalText` · `sanitizeCrystal` · `activeCrystal` · `startCrystal` · `crystalPhase`.
+**Exports:** `EvolutionCrystal` · `CrystalPhase` · `CRYSTAL_STUCK_MS` · `CRYSTAL_BLOCKED_LOTS` · `crystalBlocksLot` · `crystalRefusalText` · `sanitizeCrystal` · `activeCrystal` · `startCrystal` · `crystalPhase` · `precisaRookieGratis` (29/11/2026: o rookie grátis do BB é derivado do save e refeito na volta ao app) · `semArteNovaDoCristal` (a arte que chegou depois do toque não vai para a tela antes da cerimônia).
 **Chamado por:** `src/App.tsx`, `src/contexts/GameStateContext.tsx`, `src/components/nav/AreaView.tsx`.
-**Régua:** `src/utils/evolutionCrystal.test.ts`, `src/components/evolucaoCristal.render.test.tsx`.
+**Régua:** `src/utils/evolutionCrystal.test.ts`, `src/components/evolucaoCristal.render.test.tsx`, `src/utils/evolutionCrystal.retorno.test.ts`.
 
 ### `src/utils/formasAlternativas.ts`
 **Dono de:** as FORMAS ALTERNATIVAS (05/11/2026, dono) — puro. Cada forma (menos rookie/bb) guarda os elementos já desbloqueados (`formasAlt`, o 1º é a original) e qual está equipado (`formaAltEquipada`). A arte da alternativa mora no acervo na chave `forma@elemento` (aceita pelo servidor em `VALID_FORM_ID`); a forma desenhada antes desta lista existir pede arte nova na volta e fica como `original`. `spriteVisorOf` é a visão de EXIBIÇÃO do acervo (a alternativa equipada ocupa a chave da forma). Cosmético: não muda regra nenhuma.
@@ -1995,6 +1995,8 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 **Exports:**
 - `MissionCategory` (type) — `'evolution' | 'dungeon' | 'games' | 'constancy'`; dado da missão, não da tela (missão sem categoria não compila).
 - `MISSION_CATEGORIES` — a lista das 4, na ordem das abas.
+- `claimMission` — resgate puro e idempotente: marca `missionsClaimed` e paga o `Mission.material` (só `mission-fair-buy`).
+- `migrateFairMission` — migração no load da diária da Feira que virou conquista (29/11/2026).
 - `MissionState` (interface) — campos: `evolutionStage`, `unlockedEvolutions`, `dungeonKills`, `dungeonRunsCompleted`, `dinoBest`, `totalPerfectDays`, **`missionPerfectDays`** (novo em `cf6315e1`).
 - `Mission` (interface) — campos: `id`, `category`, `icon`, `iconName`, `namePt`, `nameEn`, `descPt`, `descEn`, `target`, `bgReward`, `progress`.
 - `MISSIONS` — tabela/dado de configuração (ver código; 38+ linhas).
@@ -2132,7 +2134,7 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 
 ### `src/utils/npcMissions.ts` (12/11/2026 — REGISTRO §314)
 **Dono de:** a tabela das MISSÕES DOS NPCs (`NPC_MISSIONS`, 26 entradas `n-*` — 25 no rodízio + a fixa `n-trilho`: NPC `area:lote`/`papus`/`nuri`, evento, alvo, prédio, material, nome e descrição PT/EN) e `NPCS_SEM_MISSAO` (quem não tem, com o motivo). A ordem é a do rodízio.
-**Exports:** `NpcMissionDef` (type; `fixa?`), `NPC_MISSIONS`, `NPC_MISSIONS_RODIZIO` (sem a fixa), `NPCS_POR_SEMANA` (2), `NPC_MISSION_IDS`, `NPCS_SEM_MISSAO`.
+**Exports:** `NpcMissionDef` (type; `fixa?`, `retired?`: `n-fanfare`, 29/11/2026, virou conquista), `NPC_MISSIONS`, `NPC_MISSIONS_RODIZIO` (sem a fixa), `NPCS_POR_SEMANA` (2), `NPC_MISSION_IDS`, `NPCS_SEM_MISSAO`.
 **Chamado por:** `src/utils/dailyMissions.ts` (entram no catálogo; `npcsOfWeek`/`trilhoMission`/`npcMissionsOfDay` escolhem as de hoje).
 **Régua:** `src/utils/npcMissions.test.ts`, `functions/api/dailyMissions.parity.test.js`.
 
@@ -3733,9 +3735,9 @@ Dono do REGISTRO §209 (31/10/2026): `resetAlignmentPoints` (zera `powerPoints`/
 **Dono de:** o TAMANHO do Soulmon do jogador na tela (REGISTRO §154, 20/10/2026) — alvo por estágio, porte por criatura (determinístico), normalização pela CAIXA VISÍVEL (bbox do alfa) e o estilo `scale` que toda tela aplica. Funções puras; só `measureVisibleFill` toca canvas.
 **Exports:**
 - `ScaleStage`, `SCALE_STAGES`, `STAGE_TARGET` — alvo (fração da caixa de render `PET_RENDER` ocupada pelo lado maior da caixa visível): rookie 0,54 · champion 0,66 · ultimate 0,78 · mega 0,90 · ultra 0,96.
-- `SizeProfile` (`standard`/`small`/`tiny`/`bigRookie`), `RARE_BIG_ROOKIE_RATE` (0,02) · `TINY_RATE` (0,10) · `SMALL_RATE` (0,20), `BIG_ROOKIE_TARGET` (0,84), `sizeProfileFor(seed)`, `seedUnit(seed)` (FNV-1a), `scaleStageOf`, `targetFor(stage, profile)` (monótono em todo porte).
+- `SizeProfile` (`standard`/`small`/`tiny`/`huge`), `HUGE_RATE` (0,02) · `TINY_RATE` (0,10) · `SMALL_RATE` (0,20), `PROFILE_FACTOR`, `ROOKIE_MAX_TARGET` (0,41), `sizeProfileFor(seed)`, `sizeNotice(seed, isPt)`, `seedUnit(seed)` (FNV-1a), `scaleStageOf` (inclui `bb`), `targetFor(stage, profile)` (monótono em todo porte).
 - `petScaleFor(stage, seed, fill?)` — alvo ÷ preenchimento medido, preso a `SCALE_MIN`(0,3)..`SCALE_MAX`(1,25); `petScaleStyle(fator, origin?)` — `{scale, transformOrigin}` (propriedade CSS `scale`, origem nos pés; `'center'` para sprite pendurado por `top`).
-- `setPetSizeSeed`/`getPetSizeSeed`/`sizeSeedOf(state)` — semente do save (`demoCharacterId` › `bornAt` › `createdAt`), escrita em render no `App.tsx` como `setOwnSprites`.
+- `setPetSizeSeed`/`getPetSizeSeed`/`sizeSeedOf(state)` — semente da criatura (`soulmonMeta.seed` › `demoCharacterId` › `bornAt` › `createdAt`), escrita em render no `App.tsx` como `setOwnSprites`.
 - `DEFAULT_FILL`, `fillFromRGBA`, `measureVisibleFill(url)`, `visibleFillOf(url)`, `subscribeFill` — medição e cache da bbox; sem canvas/CORS cai no padrão.
 **Chamado por:** `src/hooks/usePetScale.ts`, `src/App.tsx`, `src/components/games/BattleStage.tsx`, e as telas do jogador (`CompanionHUD`, `PetPage`, `DungeonGame`, `ArenaGame`, `NightmareBattle`, `DuelScreen`, `TournamentPage`, `Match3Game`, `DinoGame`, `GoodDream`, `mente/*`, `refugio/RespiracaoGame`).
 **Régua:** `src/utils/spriteScale.test.ts` (monotonia por estágio e por porte, raridade do rookie grande < 3%, "pequenininho até o mega", caixa visível, fiação nas 14 telas).
@@ -5004,3 +5006,11 @@ Dono da regra "OU ampulheta OU relógio" das criaturas de tempo (§324): `umMoti
 
 ### `src/utils/potionFavorites.ts`
 **Dono de:** as poções favoritas do Laboratório (Vesca), por aparelho em localStorage (`soulmon:potionFavorites`, fora do save na nuvem): `readPotionFavorites`, `writePotionFavorites` (com try/catch), `toggleFavorite` (puro) e `favoritesFirst` (favoritas no topo, ordem estável). **Chamado por:** `src/components/ElementPotionSheet.tsx` (estrela com `aria-pressed`, alvo de 44px). **Régua:** `potionFavorites.test.ts`.
+
+### `src/utils/coachSeen.ts` (25/11/2026)
+
+**Dono de:** o campo aditivo `coachSeen` do save (`sanitizeCoachSeen`, `hasSeenCoach`, `markCoachSeen`, idempotente). Gravado AO MOSTRAR. **Régua:** `src/utils/homeCoach.test.ts`, `functions/api/save.coachSeen.test.js`.
+
+### `src/utils/homeCoach.ts` (25/11/2026)
+
+**Dono de:** o mini-tutorial da Home com a Ambra: ordem dos passos, máquina pura (avança só com o gesto do passo), quem recebe (`shouldStartHomeCoach`: onboarding concluído hoje, nada concluído, chave `home:ambra` ausente) e a missão do 1º passo sem duplicar (`ensureMeetTask`). **Régua:** `src/utils/homeCoach.test.ts`.

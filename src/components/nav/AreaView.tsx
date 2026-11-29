@@ -565,6 +565,7 @@ export function AreaView(props: AreaViewProps) {
         notice={lockNote} onNoticeClose={() => setLockNote(null)}
       >
         <AreaSheet
+          fundoVazio
           areaId={area}
           lotId={open?.id}
           language={language}
@@ -660,7 +661,7 @@ export function AreaView(props: AreaViewProps) {
         lots={gated(lots.map(l => ({ ...l, art: ARENA_LOT_ART[l.id], onOpen: () => enter(l.id) } satisfies AreaLot)))}
         notice={lockNote} onNoticeClose={() => setLockNote(null)}
       >
-        <AreaSheet areaId={area} lotId={open?.id} language={language} title={open?.label ?? ''} closeLabel={closeLabel} open={!!open} onClose={close} headSlotRef={open?.id === 'torneio' ? setTournamentHead : undefined} hideClose={open?.id === 'torneio' && tournamentDuelOpen}
+        <AreaSheet fundoVazio areaId={area} lotId={open?.id} language={language} title={open?.label ?? ''} closeLabel={closeLabel} open={!!open} onClose={close} headSlotRef={open?.id === 'torneio' ? setTournamentHead : undefined} hideClose={open?.id === 'torneio' && tournamentDuelOpen}
           npcOverlay={open?.id === 'duelo' && props.play?.arena?.invites && conviteArt ? <TicketFan count={props.play.arena.invites.count} language={language} art={conviteArt} /> : undefined}>
           <Suspense fallback={<SheetLoading language={language} />}>
             {open?.id === 'torneio' && (
@@ -878,7 +879,7 @@ export function AreaView(props: AreaViewProps) {
         lots={gated(lots.map(l => ({ ...l, art: LABORATORIO_LOT_ART[l.id], onOpen: () => { const tab = tabOf[l.id]; if (tab) props.onLabTab(tab); if (l.id === 'evolucao') setEvoSub(props.potionContent ? 'menu' : 'evolution'); enter(l.id); } } satisfies AreaLot)))}
         notice={lockNote} onNoticeClose={() => setLockNote(null)}
       >
-        <AreaSheet areaId={area} lotId={open?.id} language={language} title={open?.label ?? ''} closeLabel={closeLabel} open={!!open} onClose={voltarDaSubTela ? () => setEvoSub('menu') : close}>
+        <AreaSheet fundoVazio areaId={area} lotId={open?.id} language={language} title={open?.label ?? ''} closeLabel={closeLabel} open={!!open} onClose={voltarDaSubTela ? () => setEvoSub('menu') : close}>
           {open?.id === 'biblioteca' ? (
             <Suspense fallback={<SheetLoading language={language} />}>
               {props.hallContent('directory')}
@@ -926,7 +927,7 @@ export function AreaView(props: AreaViewProps) {
       lots={gated(lots.map(l => ({ ...l, art: HALL_LOT_ART[l.id], onOpen: () => enter(l.id) } satisfies AreaLot)))}
       notice={lockNote} onNoticeClose={() => setLockNote(null)}
     >
-      <AreaSheet areaId={area} lotId={open?.id} language={language} title={open?.label ?? ''} closeLabel={closeLabel} open={!!open} onClose={close}>
+      <AreaSheet fundoVazio areaId={area} lotId={open?.id} language={language} title={open?.label ?? ''} closeLabel={closeLabel} open={!!open} onClose={close}>
         <Suspense fallback={<SheetLoading language={language} />}>
           {open?.id === 'guilda' && (
             <>

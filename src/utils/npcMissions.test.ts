@@ -14,7 +14,7 @@ const dia = (i: number) => `2026-11-${String(1 + i).padStart(2, '0')}`;
 
 describe('missões dos NPCs (REGISTRO §314)', () => {
   it('cada NPC de lote do jogo tem missão — ou está na lista explícita de quem não tem (e por quê)', () => {
-    const com = new Set(NPC_MISSIONS.map(m => m.npc));
+    const com = new Set(NPC_MISSIONS.filter(m => !m.retired).map(m => m.npc));
     for (const key of Object.keys(LOT_NPC_VOICE)) {
       expect(com.has(key) || key in NPCS_SEM_MISSAO, key).toBe(true);
       expect(com.has(key) && key in NPCS_SEM_MISSAO, `${key} em AMBAS`).toBe(false);
@@ -114,7 +114,7 @@ describe('missões dos NPCs (REGISTRO §314)', () => {
 
   it('o catálogo vivo inclui as missões de NPC (o servidor/sanitize as conhece)', () => {
     const vivos = dailyMissionPool().map(m => m.id);
-    for (const m of NPC_MISSIONS) expect(vivos).toContain(m.id);
+    for (const m of NPC_MISSIONS.filter(x => !x.retired)) expect(vivos).toContain(m.id);
     const s = sanitizeDailyMissions({ day: 'd', counts: { essencia: 12, hack: 3 }, claimed: ['n-vesca', 'n-nope'] })!;
     expect(s.counts).toEqual({ essencia: 12 });
     expect(s.claimed).toEqual(['n-vesca']);

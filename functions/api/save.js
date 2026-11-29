@@ -38,6 +38,7 @@ import { sanitizeConquistasPagas } from './_conquistas.js';
 import { sanitizeMercMission } from './_mercMission.js';
 import { sanitizeBossShards } from './_bossShards.js';
 import { sanitizeDayPlan } from './_dayPlan.js';
+import { sanitizeCoachSeen } from './_coachSeen.js';
 import { sanitizeNightmares } from './_nightmares.js';
 import { sanitizeFichaJornada, enforceImmutableFicha } from './_fichaJornada.js';
 import { enforceImmutableElementoJornada } from './_elementoJornada.js';
@@ -541,6 +542,11 @@ async function onRequestBruto({ request, env }) {
     if ('dayPlan' in state) {
       const q = sanitizeDayPlan(state.dayPlan);
       if (q) state.dayPlan = q; else delete state.dayPlan;
+    }
+    // Tutoriais de apontar vistos (`coachSeen`): chaves curtas, teto 50. Espelho de `sanitizeCoachSeen` (cliente).
+    if ('coachSeen' in state) {
+      const q = sanitizeCoachSeen(state.coachSeen);
+      if (q.length) state.coachSeen = q; else delete state.coachSeen;
     }
     // Pesadelos (15/10/2026): `fought` so strings, ciclo do sonho bom (`lurkDays` <= 6, `goodDream` booleano, `goodDreams` 0..9999).
     // Espelho de `sanitizeNightmareState` (cliente); nunca recusa o save.
