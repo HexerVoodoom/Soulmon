@@ -40,6 +40,7 @@ class AlarmReceiver : BroadcastReceiver() {
             .setAction(Intent.ACTION_MAIN)
             .addCategory(Intent.CATEGORY_LAUNCHER)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            .putExtra(PushArt.EXTRA_DESTINATION, PushArt.destinationFor(tag))
         val contentIntent = PendingIntent.getActivity(
             context, notificationId, openApp,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE

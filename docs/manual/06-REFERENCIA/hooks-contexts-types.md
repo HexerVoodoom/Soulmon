@@ -358,3 +358,7 @@ Entradas novas acima: `useRegenAparencia`, `useReviewWatcher`. Já cobertos ante
 **Dono de:** agendador do sino de vento da decoração (badaladas aleatórias, D11: aba visível + áudio liberado, sem movimento reduzido).
 **Exports:** `useWindChime(ativo)`, `SINO_MIN_MS`, `SINO_MAX_MS`.
 **Chamado por:** `src/components/PetStageDecor.tsx`
+
+### `src/hooks/useDestinoDaNotificacao.ts`
+
+`useDestinoDaNotificacao({ pronto, view, modais, irPara, abrirFolha, abrirMochila })` (29/11/2026): recebe o destino do toque (URL, service worker, evento da página, plugins do APK) e navega quando não há modal; não sai de área de atividade; pedido expira em 2 min. Uso: `App.tsx`.

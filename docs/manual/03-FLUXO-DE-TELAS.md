@@ -2346,7 +2346,10 @@ export const PUSH_HOURS_UTC = PUSH_HOURS_BRT.map(h => (h + 3) % 24).sort((a, b) 
 - **Toque** (29/11/2026): a notificação local do APK leva `setContentIntent`
   (`PendingIntent.getActivity` para a `MainActivity`); o FCM usa o padrão do
   Android (abre o launcher); o `sw.js` foca a janela do app ou abre `/?src=push`.
-  Nenhum leva a uma tela específica (não há rota por URL).
+  O toque leva à tela do tipo (`pushDestination`, lista fechada; navega
+  `hooks/useDestinoDaNotificacao.ts`): comida abre a Mochila na Home, foco a
+  Forja > Foco, feira a Cidadela > Feira, o resto a Home. Espera os modais; não
+  tira ninguém de Arena, Jogos ou Exploração.
 - **Imagens** (29/11/2026; canvas Fora do app D-F14/D-F15 revisto): o tipo sai da
   tag (`functions/api/_pushArt.js`, com cópias travadas em `public/sw.js` e
   `PushArt.kt`). Web Push e `AlarmReceiver.kt` usam o redondo do tipo como ícone

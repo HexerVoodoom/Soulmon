@@ -1,11 +1,11 @@
 // `public/sw.js` real num ambiente falso: imagem por tag e toque na notificação.
 import { describe, it, expect, vi } from 'vitest';
 import fonteSw from '../public/sw.js?raw';
-import { PUSH_ART_PREFIXES, pushWebIcon } from '../functions/api/_pushArt.js';
+import { PUSH_ART_PREFIXES, pushDestination, pushWebIcon } from '../functions/api/_pushArt.js';
 
 const ORIGEM = 'https://soulmon.mateus-sprnd.workers.dev';
-type Cliente = { url: string; focus: ReturnType<typeof vi.fn> };
-const cliente = (caminho: string, focus = vi.fn(() => Promise.resolve('focado'))): Cliente => ({ url: ORIGEM + caminho, focus });
+type Cliente = { url: string; focus: ReturnType<typeof vi.fn>; postMessage: ReturnType<typeof vi.fn> };
+const cliente = (caminho: string, focus = vi.fn(() => Promise.resolve('focado'))): Cliente => ({ url: ORIGEM + caminho, focus, postMessage: vi.fn() });
 
 function montar(clientes: Cliente[] = []) {
   const handlers: Record<string, (e: unknown) => void> = {};
@@ -24,7 +24,7 @@ function montar(clientes: Cliente[] = []) {
     handlers[tipo]({ ...evento, waitUntil: (x: Promise<unknown>) => { p = x; } });
     await p;
   };
-  const tocar = () => disparar('notificationclick', { notification: { close: () => {} } });
+  const tocar = (tag?: string, data?: unknown) => disparar('notificationclick', { notification: { close: () => {}, tag, data } });
   return { disparar, tocar, openWindow, show };
 }
 
@@ -65,6 +65,26 @@ describe('sw.js — toque', () => {
   it('se o foco é recusado, abre o app', async () => {
     const sw = montar([cliente('/', vi.fn(() => Promise.reject(new Error('not allowed'))))]);
     await sw.tocar();
+    expect(sw.openWindow).toHaveBeenCalledWith('/?src=push');
+  });
+});
+
+describe('sw.js — destino do toque', () => {
+  const tags = [...PUSH_ART_PREFIXES.map(([p]) => `${p}x`), 'pet-nudge-10'];
+  it.each(tags)('app fechado, tag %s: abre com o destino do dono único', async (tag) => {
+    const sw = montar();
+    await sw.tocar(tag);
+    const d = pushDestination(tag);
+    expect(sw.openWindow).toHaveBeenCalledWith(d === 'home' ? '/?src=push' : `/?src=push&dest=${d}`);
+  });
+  it('app aberto: manda o destino para a janela', async () => {
+    const app = cliente('/');
+    await montar([app]).tocar('feira-missao-volta');
+    expect(app.postMessage).toHaveBeenCalledWith({ type: 'NOTIFICATION_DEST', dest: 'feira' });
+  });
+  it('URL no payload é ignorada', async () => {
+    const sw = montar();
+    await sw.tocar('x', { url: 'https://mal.example' });
     expect(sw.openWindow).toHaveBeenCalledWith('/?src=push');
   });
 });
