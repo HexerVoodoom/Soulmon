@@ -571,3 +571,7 @@ Notas: a cota do ChatGPT foi atingida em 23/11 (retoma ao liberar); arquivo novo
 - `backgrounds/bg-mission-feira.png` (1200×648) + miniatura 96×52: fundo próprio da conquista da Feira, ligado.
 - `soulmon/ranks/rank-mestre.png` (166×160) e `rank-grao-mestre.png` (185×160): falta ligar em `TIER_INSIGNIA_ART`.
 - `soulmon/coach/luva-{apontar,tocar,arrastar}.png` (192², dedo para cima): falta ligar no `CoachMark` (hoje SVG `LuvaApontando`).
+
+## P6, 29/11/2026: cards dos jogos v2
+
+- `soulmon/cards/<id>.webp` (10, 600×800): refeitos com cor própria por jogo e identidade Soulmon (spec §8). Aprovados pelo dono.
