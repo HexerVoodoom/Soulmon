@@ -3,7 +3,7 @@
 // app, since Android WebView (Capacitor) has no Web Push support — see
 // webpush.js for the browser/PWA equivalent.
 
-import { pushWideImage } from '../functions/api/_pushArt.js';
+import { pushDestination, pushWideImage } from '../functions/api/_pushArt.js';
 
 const enc = new TextEncoder();
 
@@ -114,6 +114,8 @@ export async function sendFcmPush(token, notif, projectId, accessToken, appUrl) 
         message: {
           token,
           notification: { title: notif.title, body: notif.body },
+          // Chega nos extras do intent do launcher: o app lê no toque (`useDestinoDaNotificacao`).
+          data: { dest: pushDestination(notif.tag) },
           android: {
             priority: 'high',
             notification: {

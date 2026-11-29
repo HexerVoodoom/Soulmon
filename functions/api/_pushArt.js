@@ -35,3 +35,12 @@ export function pushWebIcon(tag) {
 export function pushWideImage(tag) {
   return `/push/${pushArtKind(tag) ?? 'chama'}-wide.png`;
 }
+
+/** Telas que um toque pode pedir. Lista FECHADA: nenhum canal aceita URL; o app trata o resto como Home. */
+export const PUSH_DESTINATIONS = ['home', 'comida', 'banho', 'sono', 'foco', 'feira'];
+
+/** O destino do toque, pela tag. Tipo sem tela clara (lembrete, progresso, energia, convites) = Home. */
+export function pushDestination(tag) {
+  const kind = pushArtKind(tag);
+  return kind && PUSH_DESTINATIONS.includes(kind) ? kind : 'home';
+}

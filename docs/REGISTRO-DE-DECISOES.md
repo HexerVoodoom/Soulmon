@@ -7076,3 +7076,12 @@ Estado da `origin/main` ao reconciliar: o último § é o **§511** (Cristal Fun
 - **Decisão:** todo `CtaButton` usa a placa dourada (`.sm2-especial`). Saem `.sm2-cta`, `btn-cta*.webp` e o tom `acao`. EVOLVE fica fora (arte própria).
 - **Perdeu:** manter o CTA do site do beta (§316, §316b). Revoga a exclusividade da placa para compras (18/11): o custo no rótulo marca a compra.
 - **Rever se:** a pessoa confundir CTA grátis com compra.
+
+## §P-NOTIF-DESTINO (provisório, a numerar pela dona dos docs) — O toque na notificação abre a tela relacionada (29/11/2026, dono)
+
+- **Decisão:** destino é id de lista fechada, derivado da tag (`pushDestination`): comida (Home + Mochila), banho e sono (Home), foco (Forja > Foco), feira (Cidadela > Feira); o resto, Home. Nenhum canal aceita URL do payload. A imagem no FCM fica (confirmada pelo dono).
+- **Quando não navega:** com modal aberto espera (até 2 min); quem está em Arena, Jogos ou Exploração fica onde está. Nada é executado pelo toque.
+- **Guerra:** não há notificação de guerra no código; sem destino.
+- **Substitui** o trecho "sem tela específica" de §P-NOTIF-TOQUE.
+- **Não confirmado:** nada foi provado em aparelho.
+

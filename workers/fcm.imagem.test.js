@@ -8,7 +8,8 @@ async function enviar(tag, baseUrl) {
   const fetchMock = vi.fn(async () => new Response('{}', { status: 200 }));
   vi.stubGlobal('fetch', fetchMock);
   await sendFcmPush('tok', { title: 't', body: 'b', tag }, 'p', 'a', baseUrl);
-  return JSON.parse(fetchMock.mock.calls[0][1].body).message.android.notification;
+  const { message } = JSON.parse(fetchMock.mock.calls[0][1].body);
+  return { ...message.android.notification, data: message.data };
 }
 
 describe('sendFcmPush — imagem', () => {
@@ -23,5 +24,12 @@ describe('sendFcmPush — imagem', () => {
   });
   it('o toque segue no padrão do Android (abre o launcher): sem click_action', async () => {
     expect(await enviar('meal-lunch', 'https://app.example')).not.toHaveProperty('click_action');
+  });
+});
+
+describe('sendFcmPush — destino', () => {
+  it('manda só o id do destino, derivado da tag', async () => {
+    expect((await enviar('meal-lunch')).data).toEqual({ dest: 'comida' });
+    expect((await enviar('pet-nudge-10')).data).toEqual({ dest: 'home' });
   });
 });

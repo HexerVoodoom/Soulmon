@@ -61,6 +61,8 @@ import {
 } from './navigation';
 import { registerAndroidBack } from './utils/androidBack';
 import { closeTopBackLayer } from './utils/backStack';
+import { useDestinoDaNotificacao } from './hooks/useDestinoDaNotificacao';
+import { useModalDepth } from './utils/modalDepth';
 import { OPEN_FRAME_SHOP_EVENT } from './utils/frameShopNav';
 import { GO_TO_BUILDING_EVENT, requestGoToBuilding } from './utils/blockedAction';
 import { CompanionHUD } from './components/CompanionHUD';
@@ -7107,6 +7109,17 @@ export default function App() {
   const [healCapSignal, setHealCapSignal] = useState(0);
   /** Ritmo das refeições: o cartão pede a mochila aberta (bump). */
   const [backpackSignal, setBackpackSignal] = useState(0);
+  // O sinal é consumido no mesmo ciclo: o HUD desmonta fora da Home e reabriria a Mochila ao voltar.
+  useEffect(() => { if (backpackSignal) setBackpackSignal(0); }, [backpackSignal]);
+  /* Toque numa notificação → a tela dela (`utils/notificationRoute.ts`). */
+  useDestinoDaNotificacao({
+    pronto: !showIntro && hasCompletedOnboarding && hasCompletedTutorial,
+    view: currentView,
+    modais: useModalDepth(),
+    irPara: goTo,
+    abrirFolha: setPendingSheet,
+    abrirMochila: () => setBackpackSignal(1),
+  });
 
   const rubContadoDiaRef = useRef<string | null>(null);
   const handlePet = useCallback(() => {

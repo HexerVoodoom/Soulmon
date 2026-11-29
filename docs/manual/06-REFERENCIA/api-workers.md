@@ -401,6 +401,7 @@ Dono único de "qual imagem vai em qual notificação" (29/11/2026), decidida pe
 - `PUSH_ART_PREFIXES` — pares `[prefixo da tag, tipo]`.
 - `pushArtKind(tag)` — o tipo, ou `null`.
 - `pushWebIcon(tag)` — o redondo do tipo em `public/push/`; sem tipo, a chama.
+- `PUSH_DESTINATIONS` / `pushDestination(tag)` — a lista fechada de telas e o destino do toque (o FCM o manda em `data.dest`).
 - `pushWideImage(tag)` — a faixa 2:1 que `workers/fcm.js` manda em `image` (precisa de `APP_URL`).
 
 ### `functions/api/_pushCopy.js`

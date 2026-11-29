@@ -5048,3 +5048,7 @@ Dono da regra "OU ampulheta OU relógio" das criaturas de tempo (§324): `umMoti
 **Exports:** `urlDaFormaAnterior`, `Linhagem`.
 **Chamado por:** `src/hooks/useSpriteGeneration.ts`, `src/hooks/useRegenAparencia.ts`, `src/App.tsx` (pedido de revisão).
 **Régua:** `src/hooks/useSpriteGeneration.referenciaRedesenho.test.tsx`; no servidor, `functions/api/review-soulmon.test.js`.
+
+### `src/utils/notificationRoute.ts`
+
+Toque na notificação → tela (29/11/2026). `sanitizeDestination` (lista fechada; desconhecido = Home), `destinationFromUrl` (`?dest=`), `DESTINATION_LOT` e `emitNotificationDestination`. Régua: `notificationRoute.test.ts`.

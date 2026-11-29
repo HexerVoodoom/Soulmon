@@ -21,6 +21,24 @@ object PushArt {
         "feira-" to R.drawable.push_feira,
     )
 
+    /** Extra do intent da notificação local. */
+    const val EXTRA_DESTINATION = "sm_dest"
+
+    /** Telas que um toque pode pedir (lista fechada, igual a `PUSH_DESTINATIONS`). */
+    val DESTINATIONS = listOf("home", "comida", "banho", "sono", "foco", "feira")
+
+    fun destinationFor(tag: String?): String {
+        val drawable = largeIconFor(tag)
+        return when (drawable) {
+            R.drawable.push_comida -> "comida"
+            R.drawable.push_banho -> "banho"
+            R.drawable.push_sono -> "sono"
+            R.drawable.push_foco -> "foco"
+            R.drawable.push_feira -> "feira"
+            else -> "home"
+        }
+    }
+
     fun largeIconFor(tag: String?): Int =
         PREFIXES.firstOrNull { tag?.startsWith(it.first) == true }?.second ?: R.drawable.push_large
 }
