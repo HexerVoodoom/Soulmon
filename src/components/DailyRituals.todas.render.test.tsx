@@ -49,8 +49,8 @@ function Harness(over: Partial<Parameters<typeof DailyRituals>[0]> = {}) {
 const mount = (over: Partial<Parameters<typeof DailyRituals>[0]> = {}) => renderWithCss(<Harness {...over} />);
 const abrirTudo = () => fireEvent.click(screen.getByRole('button', { name: /Edit|Editar/ }));
 
-describe('2.1 Home: só hoje, em Tasks e Habits', () => {
-  it('mostra Tasks e Habits de hoje; não mostra o que não é de hoje nem a tela cheia', () => {
+describe('2.1 Home: Todos e um dia, em Tasks e Habits', () => {
+  it('"Todos" mostra tudo que está ativo, o de fora de hoje apagado e sem marcar; o dia de hoje mostra só o de hoje', () => {
     const { container } = mount();
     const secoes = Array.from(container.querySelectorAll('[data-ritual-section]')).map(e => e.textContent);
     expect(secoes).toEqual(['Tasks', 'Habits']);
@@ -64,9 +64,21 @@ describe('2.1 Home: só hoje, em Tasks e Habits', () => {
     expect(txt).toContain('Pagar conta');
     expect(txt).toContain('Beber água');
     expect(txt).toContain('Aula de terça');           // devida hoje
-    expect(txt).not.toContain('Reunião de segunda');  // segunda NÃO aparece na terça
-    expect(txt).not.toContain('Trocar filtro');       // a cada 30 dias, fora do dia
-    expect(txt).not.toContain('Declarar imposto');    // início futuro
+    for (const fora of ['Reunião de segunda', 'Trocar filtro', 'Declarar imposto']) {
+      const li = Array.from(container.querySelectorAll('li.sm2-ritual')).find(l => l.textContent?.includes(fora)) as HTMLElement;
+      expect(li.className).toContain('sm2-ritual-dim');
+      expect((li.querySelector('[role="checkbox"]') as HTMLButtonElement | null)?.getAttribute('aria-disabled') ?? String((li.querySelector('[role="checkbox"]') as HTMLButtonElement | null)?.disabled)).toBe('true');
+    }
+    fireEvent.click(container.querySelector('[data-day="2"]') as HTMLElement);
+    const hoje = container.querySelector('.sm2-ritual-list')?.textContent ?? '';
+    expect(hoje).toContain('Aula de terça');
+    expect(hoje).not.toContain('Reunião de segunda');
+    expect(hoje).not.toContain('Trocar filtro');
+    expect(hoje).not.toContain('Declarar imposto');
+    fireEvent.click(container.querySelector('[data-day="1"]') as HTMLElement);
+    const segunda = container.querySelector('.sm2-ritual-list')?.textContent ?? '';
+    expect(segunda).toContain('Reunião de segunda');
+    expect(segunda).not.toContain('Pagar conta');
     expect(document.querySelector('[data-all-activities]')).toBeNull();
   });
   it('rótulos de seção em PT-BR', () => {
@@ -105,7 +117,7 @@ describe('2.3 View all', () => {
     expect(sec.getByText('Beber água')).toBeTruthy();   // hábito agora também edita aqui
     expect(sec.getByText('Pagar conta')).toBeTruthy();  // pontual de hoje também
   });
-  it('A4: busca por nome, filtro por tipo e ordem A-Z', () => {
+  it('A4: busca por nome e ordem A-Z; sem chips de tipo, ordem ou seta', () => {
     mount();
     abrirTudo();
     const tela = document.querySelector('[data-all-activities]') as HTMLElement;
@@ -115,12 +127,7 @@ describe('2.3 View all', () => {
     fireEvent.change(tela.querySelector('[data-all-search]') as HTMLInputElement, { target: { value: 'zzz' } });
     expect(tela.querySelector('[data-all-empty]')).not.toBeNull();
     fireEvent.change(tela.querySelector('[data-all-search]') as HTMLInputElement, { target: { value: '' } });
-    fireEvent.click(tela.querySelector('[data-all-filter="habits"]') as HTMLElement);
-    expect(nomes()).toContain('Beber água');
-    expect(nomes()).not.toContain('Pagar conta');
-    fireEvent.click(tela.querySelector('[data-all-filter="all"]') as HTMLElement);
-    // D-09: a ordem já abre em A–Z; dentro de cada grupo (Tasks, depois Habits).
-    expect(tela.querySelector('[data-all-sort]')!.getAttribute('data-all-sort')).toBe('az');
+    expect(tela.querySelector('[data-all-filter], [data-all-sort], [data-all-dir]')).toBeNull();
     const az = nomes() as string[];
     const tarefas = Array.from(tela.querySelectorAll('[data-all-section="tasks"] .sm2-ritual-name')).map(e => e.textContent as string);
     expect(tarefas).toEqual([...tarefas].sort((x, y) => x.localeCompare(y, 'en')));
@@ -142,39 +149,6 @@ describe('2.3 View all', () => {
     expect(tasks.querySelector('h3')!.textContent).toBe('Tasks');
     expect(habits.querySelector('h3')!.textContent).toBe('Habits');
   });
-  it('D-08: tocar em Tasks mostra só tarefas; tocar em Habits, só hábitos', () => {
-    mount();
-    abrirTudo();
-    const tela = document.querySelector('[data-all-activities]') as HTMLElement;
-    fireEvent.click(tela.querySelector('[data-all-filter="tasks"]') as HTMLElement);
-    expect(tela.querySelector('[data-all-section="habits"]')).toBeNull();
-    expect(within(tela).queryByText('Beber água')).toBeNull();
-    expect(within(tela).getByText('Pagar conta')).toBeTruthy();
-    fireEvent.click(tela.querySelector('[data-all-filter="habits"]') as HTMLElement);
-    expect(tela.querySelector('[data-all-section="tasks"]')).toBeNull();
-    expect(within(tela).queryByText('Pagar conta')).toBeNull();
-    expect(within(tela).getByText('Beber água')).toBeTruthy();
-  });
-  it('D-09/D-10: o botão cíclico percorre A–Z → Newest → Most done → A–Z, e a seta inverte', () => {
-    mount();
-    abrirTudo();
-    const tela = document.querySelector('[data-all-activities]') as HTMLElement;
-    const ordem = () => tela.querySelector('[data-all-sort]') as HTMLElement;
-    expect([ordem().getAttribute('data-all-sort'), ordem().textContent]).toEqual(['az', 'A–Z']);
-    fireEvent.click(ordem());
-    expect([ordem().getAttribute('data-all-sort'), ordem().textContent]).toEqual(['created', 'Newest']);
-    fireEvent.click(ordem());
-    expect([ordem().getAttribute('data-all-sort'), ordem().textContent]).toEqual(['done', 'Most done']);
-    fireEvent.click(ordem());
-    expect(ordem().getAttribute('data-all-sort')).toBe('az');
-    const tasks = () => Array.from(tela.querySelectorAll('[data-all-section="tasks"] .sm2-ritual-name')).map(e => e.textContent);
-    const normal = tasks();
-    const seta = tela.querySelector('[data-all-dir]') as HTMLElement;
-    expect(seta.getAttribute('data-all-dir')).toBe('default');
-    fireEvent.click(seta);
-    expect(seta.getAttribute('data-all-dir')).toBe('reversed');
-    expect(tasks()).toEqual([...normal].reverse());
-  });
   it('NÃO dá para marcar: sem checkbox; tocar na linha abre a edição', () => {
     const onEditActivity = vi.fn();
     const onToggleActivity = vi.fn();
@@ -186,12 +160,12 @@ describe('2.3 View all', () => {
     expect(onEditActivity).toHaveBeenCalledWith('s2');
     expect(onToggleActivity).not.toHaveBeenCalled();
   });
-  it('terça e quinta numa SEGUNDA: fora do Today, dentro do View all, editável', () => {
+  it('terça e quinta numa SEGUNDA: apagada na Home, editável no View all', () => {
     const SEGUNDA = new Date(2026, 9, 12, 10, 0, 0);
     const tt = { ...base, id: 'tt', name: 'Natação', weekDays: [2, 4], schedule: { kind: 'weekdays', days: [2, 4] } } as unknown as Activity;
     const onEditActivity = vi.fn();
     const { container } = mount({ now: SEGUNDA, activities: [tt], tasks: [], onEditActivity });
-    expect(container.textContent).not.toContain('Natação');
+    expect(container.querySelector('li.sm2-ritual')?.className).toContain('sm2-ritual-dim');
     abrirTudo();
     const tela = document.querySelector('[data-all-activities]') as HTMLElement;
     expect(within(tela).getByText('Natação')).toBeTruthy();
