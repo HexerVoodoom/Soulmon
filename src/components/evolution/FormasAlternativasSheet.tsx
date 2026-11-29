@@ -10,6 +10,7 @@ import { ElementModal } from '../ElementModal';
 import { RitualDialog } from '../ritual/RitualKit';
 import { sm2Button, sm2Hint, sm2Text } from '../form/FormKit';
 import { SoulNode } from './SoulNode';
+import { slotDaForma } from './nodeArt';
 import { ElementIcon } from '../ElementBaseSlots';
 import { ALT_ORIGINAL, ocultasDaForma, type FormasAlt } from '../../utils/formasAlternativas';
 import { ALL_ELEMENT_IDS } from '../../utils/elementDex';
@@ -51,7 +52,7 @@ export function FormasAlternativasSheet({ isPt, formId, nomeDaForma, nomeDoEstag
   if (elemento) return <ElementModal sobreTelas id={elemento} unlocked={new Set(itens.map(i => i.elemento))} isPt={isPt} onClose={() => setElemento(null)} />;
   return (
     <RitualDialog label={titulo} title={titulo} onClose={onClose} zIndex={130} maxWidth={360} closeLabel={isPt ? 'Fechar' : 'Close'} closeOnBackdrop>
-      <div data-testid="sm-formas-alt" style={{ display: 'flex', flexDirection: 'column', gap: 12, maxHeight: '70vh', overflowY: 'auto' }}>
+      <div data-testid="sm-formas-alt" style={{ display: 'flex', flexDirection: 'column', gap: 12, maxHeight: '70vh', overflowY: 'auto', overflowX: 'hidden', paddingInline: 4 }}>
         <div>
           {/* O estágio mora na PLACA (title); aqui só o subtítulo, sem repetir o título. */}
           <p style={{ ...sm2Hint, margin: 0, overflowWrap: 'normal', wordBreak: 'keep-all', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{nomeDoEstagio ? `${fraseModo} · ${nomeDaForma}` : nomeDaForma}</p>
@@ -67,7 +68,7 @@ export function FormasAlternativasSheet({ isPt, formId, nomeDaForma, nomeDoEstag
           const eq = modo === 'equipar' && ehAtual && (it.elemento === equipadaEf || (!equipadaEf && i === 0));
           return (
             <div key={it.elemento} style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }} data-testid={`sm-forma-alt-${it.elemento}`}>
-              <SoulNode visual={eq ? 'current' : 'reached'} sprite={it.sprite} label={`${nomeDaForma} — ${nomeEl(it.elemento)}`} title={nomeEl(it.elemento)} />
+              <SoulNode slot={slotDaForma(formId)} visual={eq ? 'current' : 'reached'} sprite={it.sprite} label={`${nomeDaForma} — ${nomeEl(it.elemento)}`} title={nomeEl(it.elemento)} />
               <div style={{ flex: '1 1 0', minWidth: 'calc(var(--sm2-space-6) * 4)' }}>
                 {/* Nome da variante em NEGRITO (forma + elemento; a original leva só o nome da forma) e, embaixo, ícone + elemento. */}
                 <p style={{ ...sm2Text, fontWeight: 700, margin: 0, overflowWrap: 'normal', wordBreak: 'keep-all', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }} data-testid="sm-forma-alt-nome">
@@ -90,7 +91,7 @@ export function FormasAlternativasSheet({ isPt, formId, nomeDaForma, nomeDoEstag
         })}
         {Array.from({ length: ocultas }, (_, i) => (
           <div key={`oculta-${i}`} style={{ display: 'flex', gap: 12, alignItems: 'center' }} data-testid="sm-forma-alt-oculta">
-            <SoulNode visual="locked" label={isPt ? 'Forma oculta' : 'Hidden form'} title={isPt ? 'Forma oculta' : 'Hidden form'} />
+            <SoulNode slot={slotDaForma(formId)} visual="locked" label={isPt ? 'Forma oculta' : 'Hidden form'} title={isPt ? 'Forma oculta' : 'Hidden form'} />
             <p style={{ ...sm2Text, margin: 0, color: 'var(--sm2-muted)' }}>???</p>
           </div>
         ))}

@@ -579,3 +579,8 @@ Notas: a cota do ChatGPT foi atingida em 23/11 (retoma ao liberar); arquivo novo
 ## P6, 29/11/2026: ícones de tipo Hábito e Tarefa
 
 - `soulmon/tipos/icon-tipo-habito.png` e `icon-tipo-tarefa.png` (128×128, alfa): spec §3.4, aprovados pelo dono; falta ligar na tela.
+
+## P6, 29/11/2026: cards do Bosque e slots do Evolution Center
+
+- `soulmon/grove-cards/grove-card-{plantio,arvore,mural}.webp` (960×320): spec §13, aprovados pelo dono; ligados em `GuildSheet` (29/11/2026).
+- `soulmon/evo/slot-evo-{1..5}.png` (192×192, miolo transparente; 1 = primeiro estágio, 5 = ápice): spec §25.1, aprovados; ligados no `SoulNode` (29/11/2026, `nodeArt.medidasDoSlot`). Nos anéis 3 a 5 a crista deixa o furo abaixo do centro da tela.

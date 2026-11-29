@@ -4,6 +4,10 @@
 > - **Causa:** a fileira usava `alignSelf: flex-end` (largura pelo texto) e a barra não era presa à casa; com "Soulmon selvagem" em uma linha, passava de 360 px.
 > - **Feito:** fileira ocupa a linha, casa máx. 84 px (era 92), barra presa à casa, rótulo quebra em 2 linhas. Medido em Edge headless (320 a 768 px): vão de 14 px; sprites 44/64 px inalterados.
 
+> ## 29/11/2026 — Missão do Clã: o "Ir" levava ao prédio errado (`fix/missao-cla`)
+> - **Feito:** o "Ir" de `n-aurea` abre a Feira (`dailyTarget`), onde fica o Investigar que conta o evento `cla`; antes abria o Salão do Clã, que não conta. Régua: `src/utils/missaoCla.test.ts`.
+> - **Em aberto:** a conquista `mission-clan-shop-3` ainda fala da Loja do Clã (removida no §281) e só soma na compra de Buff pelo anfitrião.
+
 > ## 24/11/2026 (noite) — Estado do dia (REGISTRO §524–§533)
 > - **Mergeado hoje:** #1186 (Passeio não abre sozinho), #1187 (título inline sem placa), #1188 (cenários de combate + botões sm2), #1191/#1194/#1195/#1202/#1207 (Fundador), #1192 e #1216 (moedas; barra cobre #1214 FECHADA), #1199/#1200/#1205 (Evolution Center e Hexsmith), #1201/#1208 (borda A e quinas do dono), #1206/#1212 (respiro), #1209 (moldura do dono nos modais de NPC/prédio), #1211 (escolhedor Hábito/Tarefa), #1217 (rebuild do `dist/` do lote e re-medição da dívida de bytes).
 > - **Abertos:** #1203, #1213, #1215. **Confirmado pelo dono em 24/11/2026:** a leitura do Passeio (§526).
