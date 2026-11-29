@@ -7852,7 +7852,7 @@ export default function App() {
     return (
       <Suspense fallback={<ScreenSkeleton language={language} variant="overlay" />}>
         {selo}
-        <ChocarBB language={language} spriteUrl={spriteBB} nome={nomeDoBB} falas={falasDoBB} onDone={terminarChocar} />
+        <ChocarBB language={language} spriteUrl={spriteBB} nome={nomeDoBB} falas={falasDoBB} sizeSeed={sizeSeedOf(gameState)} onDone={terminarChocar} />
       </Suspense>
     );
   }

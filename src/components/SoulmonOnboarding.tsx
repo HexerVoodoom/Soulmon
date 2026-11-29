@@ -29,6 +29,7 @@ const veladoLigado = () => VELADO_BUILD || isOnboardingVelado();
 import { ROTEIRO, BERCO, ANCIAO, t as tVelado } from './onboarding/sequencia/copy';
 import { urlDoAsset } from './onboarding/sequencia/assets';
 import { soulmonIntroLines } from '../utils/soulmonIntro';
+import { sizeNotice, sizeSeedOf } from '../utils/spriteScale';
 import { getPassive, rollPetPassive } from '../utils/passives';
 import { ScreenSkeleton } from './ui/ScreenSkeleton';
 import { sm2Button, sm2Hint, sm2Label, sm2Text, sm2TitleStyle, Field, FieldWarn, CheckRow, Chip } from './form/FormKit';
@@ -769,14 +770,16 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
   const introLinhas = useMemo<NpcSequenceLine[]>(() => {
     if (!result) return [];
     const art = revealSprite?.url ?? PLACEHOLDER_ART.dormant;
-    return soulmonIntroLines({
+    const aviso = sizeNotice(sizeSeedOf({ soulmonMeta: { seed: result.seed } }), isPt);
+    const falas = soulmonIntroLines({
       name: introNome,
       element: result.dominantElement,
       alignment: result.dominantAlignment,
       petPassive: introPassive,
       categories: isUpgrade ? introCategories : starterKept.map(i => i.category),
       bio: result.creature.bio,
-    }, isPt ? 'pt' : 'en').map(text => ({ speaker: introNome, art, text }));
+    }, isPt ? 'pt' : 'en');
+    return [...(aviso ? [aviso] : []), ...falas].map(text => ({ speaker: introNome, art, text }));
     // eslint-disable-next-line react-hooks/exhaustive-deps -- starterKept é derivado dos mesmos estados do ritual
   }, [result, revealSprite, introNome, introPassive, isUpgrade, introCategories, isPt, starterOff, starterSet]);
 
@@ -2717,6 +2720,7 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
             language={lang}
             label={isPt ? `${introNome} se apresenta` : `${introNome} introduces itself`}
             lines={introLinhas}
+            smallArt
             onFinish={() => {
               if (isUpgrade) { onRevealed?.(result, revealSprite ?? undefined); return; }
               // Volta ao cartão do reveal (com o spinner do "Hatch") enquanto o save sai: se `finish` falhar, a pessoa
