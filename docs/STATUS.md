@@ -1,5 +1,9 @@
 # Status do Soulmon — registro vivo
 
+> ## 29/11/2026 — Carta-presente de 50 Créditos (`feat/carta-presente-50`)
+> - **Feito (PR, sem merge):** carta global com Créditos creditados só no servidor, janela 29–30/11 BRT, resgate em 7 dias; basta merge/deploy web.
+> - **Em aberto:** a janela só vale se o deploy sair antes de 30/11 23:59 BRT.
+
 > ## 29/11/2026 — Missão do Clã: o "Ir" levava ao prédio errado (`fix/missao-cla`)
 > - **Feito:** o "Ir" de `n-aurea` abre a Feira (`dailyTarget`), onde fica o Investigar que conta o evento `cla`; antes abria o Salão do Clã, que não conta. Régua: `src/utils/missaoCla.test.ts`.
 > - **Em aberto:** a conquista `mission-clan-shop-3` ainda fala da Loja do Clã (removida no §281) e só soma na compra de Buff pelo anfitrião.
