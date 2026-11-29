@@ -26,5 +26,6 @@ describe('elemento da criatura', () => {
     render(<FormasAlternativasSheet isPt formId="rookie" nomeDaForma="Bicho" itens={[{ elemento: 'fogo' }]} formasAlt={undefined} equipada="fogo" onEquip={() => {}} onClose={() => {}} />);
     fireEvent.click(q('[data-forma-alt-element-open="fogo"]')!);
     expect(q('[data-element-detail="fogo"]')).not.toBeNull();
+    expect(q('[data-testid="sm-formas-alt"]')).toBeNull(); // uma camada só: a ficha nunca fica atrás do diálogo
   });
 });
