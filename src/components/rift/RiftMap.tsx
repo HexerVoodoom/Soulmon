@@ -173,7 +173,9 @@ export function RiftMap({ language, save, sprite, saveId, onRewind, onTeleport, 
                 }}><strong style={{ fontWeight: 700 }}>{nodeLabel(n.label, el, isPt).floors}</strong> {el}</span>
                 {current && (
                   <span data-rift-here className="sm2-num" style={{
-                    position: 'absolute', top: NODE + 12, left: '50%', transform: 'translateX(-50%)', whiteSpace: 'nowrap', fontSize: 'var(--sm2-text-sm, 14px)', fontWeight: 700,
+                    position: 'absolute', top: NODE + 12, left: '50%', whiteSpace: 'nowrap', fontSize: 'var(--sm2-text-sm, 14px)', fontWeight: 700,
+                    // a pílula não sai da tela: o centro fica a pelo menos meia pílula (~112 px) de cada borda
+                    transform: `translateX(calc(-50% + ${Math.round(Math.max(0, 112 - n.x * view.w) - Math.max(0, n.x * view.w - (view.w - 112)))}px))`,
                     color: '#ffe3a6', padding: '1px 8px', borderRadius: 999, background: 'rgba(6,14,16,.75)', border: '1px solid rgba(255,210,122,.45)',
                   }}>{t.hereLayer(curLayer, riftFloorName(el, riftSetOfLayer(curLayer).part))}</span>
                 )}

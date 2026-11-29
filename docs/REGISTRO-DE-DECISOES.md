@@ -6960,3 +6960,4 @@ Estado da `origin/main` ao reconciliar: o último § é o **§511** (Cristal Fun
 - Escolhas da P3 onde o dono não falou: o portal não gasta energia nem paga Bits/Vínculo/sorteio de marco; conta como camada do dia (o servidor limita o ranking pela contagem); marcos de profundidade e faixas do mês seguem pagos.
 - Alternativa que perdeu: renumerar os andares (mexeria em recorde e ranking).
 - Falsifica: reclamação de recompensa perdida nas camadas 50k, ou ranking recusando recorde legítimo.
+- Correção junto: o servidor ancorava o ranking em R (não R+1) para recorde ímpar, herdado do §477; `riftStartLayer` do servidor agora é igual a `startLayerFor`. Âncora já gravada no mês corrente não é reescrita.
