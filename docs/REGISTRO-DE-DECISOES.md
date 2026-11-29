@@ -6926,3 +6926,7 @@ Estado da `origin/main` ao reconciliar: o último § é o **§511** (Cristal Fun
 - **Causa achada:** `petScaleStyle` devolvia número e o React 18 escrevia "0.3px": a escala nunca aplicou em tela nenhuma. Agora é string.
 - **Alternativa que perdeu:** rookie grande a 0,84 (`bigRookie`), incompatível com o teto do rookie.
 - **O que falsificaria:** o dono achar rookie ou bebê pequeno demais no aparelho.
+## §P5-EVO-BB (provisório) — Centro de Evolução na forma BB e Perfil sem 2 textos (25/11/2026, dono)
+
+- **BB no Centro de Evolução:** o bebê aparece pequeno ao lado do nó do rookie; o rookie passa a ser a próxima forma (oculta, "???", prevista). A barra e o contador de fragmentos somem no BB (ele não tem gauge): entra a frase do Vínculo (nível 2) e, com o Vínculo pronto, o botão Evoluir.
+- **Perfil:** saem os subtítulos do ataque básico e do especial (`PERFIL_IMPACTO.basico`/`especial` removidos). Os de atributo, equipamento, personalidade e ritmo ficam.

@@ -91,12 +91,12 @@ export function SoulmonPerfil({ language, input, especialNome, carePattern }: {
         </li>
         <li style={sheetCard} data-perfil-card="luta">
           <p style={sheetCardTitle}>{isPt ? 'Como luta' : 'How they fight'}</p>
-          <Row id="elemento" icon={art(elementoArte)} label={isPt ? 'Ataque básico' : 'Basic attack'} hint={L(PERFIL_IMPACTO.basico)}>
+          <Row id="elemento" icon={art(elementoArte)} label={isPt ? 'Ataque básico' : 'Basic attack'}>
             {p.basicoNome ? L(p.basicoNome) : L(PERFIL_FORMA[p.forma])}
             <span style={{ color: 'var(--sm2-muted)' }}> · {L(elementoNomeDe(p.elementoId))}{p.basicoNome ? ` · ${L(PERFIL_FORMA[p.forma])}` : ''}</span>
           </Row>
           {p.especial && (
-            <Row id="especial" icon={art(elementoEspArte ?? iconSpellbook)} label={isPt ? 'Especial' : 'Special'} hint={L(PERFIL_IMPACTO.especial)}>
+            <Row id="especial" icon={art(elementoEspArte ?? iconSpellbook)} label={isPt ? 'Especial' : 'Special'}>
               {L(p.especial.nome)}
               <span style={{ color: 'var(--sm2-muted)' }}> · {L(elementoNomeDe(p.especial.elementoId))} · {L(PERFIL_EFEITO[p.especial.familia])}</span>
             </Row>
