@@ -829,7 +829,10 @@ export const DECISOES = ['previa', 'aplicar', 'sem-problema'];
 /** Teto da correção escrita pelo dono no painel. */
 export const MAX_INSTRUCAO = 300;
 
-/** Troca o sprite do jogador pela prévia que o dono VIU. Recusa outra URL e desenho que mudou depois da prévia. */
+/**
+ * Troca o sprite do jogador pela prévia que o dono VIU. Recusa outra URL e desenho que mudou depois da prévia.
+ * @returns {Promise<{ ok: true, report: any } | { ok: false, status: number, error: string }>}
+ */
 async function aplicarPrevia(env, report, previewUrl, now) {
   const p = report.previa;
   if (!p || p.url !== previewUrl) return { ok: false, status: 409, error: 'sem-previa' };
