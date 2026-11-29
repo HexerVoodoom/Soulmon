@@ -7016,3 +7016,9 @@ Estado da `origin/main` ao reconciliar: o último § é o **§511** (Cristal Fun
 - **Dinheiro:** valor só em `_cartasGlobais.js` (`creditos`); crédito pela via das compras (`applyVerifiedPurchase`, pedido `gift:<campanha>:<saveId>`). Sem D1 ou sem `FIREBASE_PROJECT_ID` não entrega nem paga. O pedido `gift:` não vai à conferência de reembolso e sobrevive à exclusão da conta.
 - **Farming:** 1 por e-mail verificado (não há login anônimo; `+tag` conta como outro e-mail). Sem proteção nova: o saldo não se transfere.
 - **Desligar:** `ativa: false` para entrega e resgate.
+
+## §P5-ARTE-EVO (provisório, a numerar pela dona dos docs) — Aros de arte no Centro de Evolução e cabeçalhos no Bosque (29/11/2026, dono)
+
+- O nó da árvore e das formas usa o aro do estágio (1 a 5) no lugar do anel em CSS (substitui o de 24/11); a pele sem arte mantém o anel. Estado: brilho (atual), meio apagado (previsto), cinza (trancado).
+- Os três cards do Bosque ganham cabeçalho ilustrado.
+- Falsifica: o dono achar o estado do nó menos legível que no anel, ou o aro apertar o nome no aparelho.
