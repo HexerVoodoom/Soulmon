@@ -584,3 +584,7 @@ Notas: a cota do ChatGPT foi atingida em 23/11 (retoma ao liberar); arquivo novo
 
 - `soulmon/grove-cards/grove-card-{plantio,arvore,mural}.webp` (960×320): spec §13, aprovados pelo dono; ligados em `GuildSheet` (29/11/2026).
 - `soulmon/evo/slot-evo-{1..5}.png` (192×192, miolo transparente; 1 = primeiro estágio, 5 = ápice): spec §25.1, aprovados; ligados no `SoulNode` (29/11/2026, `nodeArt.medidasDoSlot`). Nos anéis 3 a 5 a crista deixa o furo abaixo do centro da tela.
+
+## P6, 29/11/2026: EVOLVE em placa dourada
+
+- `icons/evoluir-btn.png` e `evoluir-btn-press.png` (633×146): substituem a arte pixelada; modelo do botão especial, exclusivo da evolução. Aprovados pelo dono. Desabilitado fica em `E:\Soulmon-assets\p6-lote8` (o botão não tem esse estado).

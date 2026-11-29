@@ -6955,12 +6955,13 @@ button.sm3-stat:focus-visible { outline: 3px solid var(--sm2-primary-fill); outl
 .sm-bs-cutname { animation: sm-bs-cutname var(--bs-dur, 1000ms) ease-out 0ms 1 both; }
 
 /* Botão Evoluir com a ARTE do dono (04/10/2026, `assets/icons/evoluir-btn.png`,
-   468×137 = 3× de 156×46): a moldura é a imagem — sai a placa, o contorno de
-   box-shadow e o pulso do CSS. 192×56 mantém a proporção da arte (3,4:1). */
+   633×146; placa dourada exclusiva da evolução, 29/11/2026): a moldura é a imagem — sai a placa, o contorno de
+   box-shadow e o pulso do CSS. 240×56 mantém a proporção da arte (4,3:1). */
 .sm2-evolve-btn[data-evolve-art="image"] {
-  width: 192px;
-  min-width: 192px;
+  width: 240px;
+  min-width: 240px;
   height: 56px;
+  padding: 0 40px;
   background-color: transparent;
   box-shadow: none;
   animation: none;
