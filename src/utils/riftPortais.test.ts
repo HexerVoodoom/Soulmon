@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { RIFT_SET_COUNT } from './riftSets';
 import {
   RIFT_PORTAL_COUNT, markPortalsSeen, parkAtPortal, riftPortalHere, riftPortalLayer, riftPortalNodeIndex, riftPortalOfLayer, riftPortalOfNode,
-  riftPortalRedirect, riftPortalsUnlocked, riftTeleportRefusal, sanitizePortalsSeen, teleportToPortal, firstFloorOfSet, rewindToSet, type RiftMapSave,
+  riftPortalRedirect, riftPortalsUnlocked, riftTeleportRefusal, sanitizePortalsSeen, teleportToPortal, firstFloorOfSet, type RiftMapSave,
+  isRiftPortalLayer, riftCombatLayer, riftPortalY, riftNodeY, riftMapNode, riftVisibleRange, sanitizeResumeLayer,
 } from './riftMap';
 
 describe('portais do Rift (REGISTRO §471)', () => {
@@ -32,34 +33,47 @@ describe('portais do Rift (REGISTRO §471)', () => {
     expect(sanitizePortalsSeen(99)).toBe(10);
     expect(sanitizePortalsSeen(-3)).toBe(0);
   });
+  it('o portal é etapa própria: sem luta, fica entre o nó do 49 e o do 51, e o nó mostra só o andar de combate', () => {
+    expect(isRiftPortalLayer(100)).toBe(true);
+    expect(riftCombatLayer(100)).toBe(101);
+    expect(riftCombatLayer(99)).toBe(99);
+    const i = riftPortalNodeIndex(2);
+    expect(riftMapNode(i, {}).label).toBe('99');
+    expect(riftMapNode(i + 1, {}).label).toBe('101-102');
+    expect(riftPortalY(2)).toBeGreaterThan(riftNodeY(i));
+    expect(riftPortalY(2)).toBeLessThan(riftNodeY(i + 1));
+    expect(riftNodeY(i + 1) - riftNodeY(i)).toBeGreaterThan(riftNodeY(i) - riftNodeY(i - 1));
+  });
+  it('a janela visível cobre o nó que está na tela mesmo depois de vários portais', () => {
+    for (const i of [0, 24, 25, 120, 249, 250, RIFT_SET_COUNT - 1]) {
+      const r = riftVisibleRange(riftNodeY(i) - 300, 640);
+      expect(r.from).toBeLessThanOrEqual(i);
+      expect(r.to).toBeGreaterThanOrEqual(i);
+    }
+  });
   it('teleporte só de portal para portal liberado, sem descida em andamento', () => {
-    const s = { dungeonDepthRecord: 150, dungeonResumeLayer: 49 }; // no nó do portal 50, com 50/100/150 liberados
+    const s = { dungeonDepthRecord: 150, dungeonResumeLayer: 51 }; // logo depois do portal 50, com 50/100/150 liberados
     expect(riftPortalHere(s)).toBe(1);
     expect(riftTeleportRefusal(s, 3)).toBeUndefined();
     expect(riftTeleportRefusal(s, 4)).toBe('locked');
     expect(riftTeleportRefusal(s, 1)).toBe('same');
     expect(riftTeleportRefusal(s, 11)).toBe('invalid');
-    expect(riftTeleportRefusal({ ...s, dungeonAway: { layer: 50 } }, 3)).toBe('busy');
-    expect(riftTeleportRefusal({ dungeonDepthRecord: 150, dungeonResumeLayer: 51 }, 3)).toBe('not-at-portal');
+    expect(riftTeleportRefusal({ ...s, dungeonAway: { layer: 51 } }, 3)).toBe('busy');
+    expect(riftTeleportRefusal({ dungeonDepthRecord: 150, dungeonResumeLayer: 53 }, 3)).toBe('not-at-portal');
     const t = teleportToPortal(s, 3);
-    expect(t.dungeonResumeLayer).toBe(149); // 1º andar do nó do portal 150 (149-150)
+    expect(t.dungeonResumeLayer).toBe(151); // o andar logo depois do portal 150
+    expect(sanitizeResumeLayer(t.dungeonResumeLayer)).toBe(151);
     expect(t.dungeonDepthRecord).toBe(150); // recorde intacto
     expect(teleportToPortal(s, 4)).toBe(s);
     expect(teleportToPortal(s, 1)).toBe(s);
   });
-  it('a descida para no portal só se há outro mais fundo liberado; parkAtPortal deixa o jogador no nó do portal', () => {
+  it('a descida para no portal só se há outro mais fundo liberado; parkAtPortal deixa o jogador no portal', () => {
     expect(riftPortalRedirect({ dungeonDepthRecord: 50 }, 50)).toBeUndefined(); // o mais fundo: segue a descida
     expect(riftPortalRedirect({ dungeonDepthRecord: 100 }, 50)).toBe(1);
     expect(riftPortalRedirect({ dungeonDepthRecord: 100 }, 49)).toBeUndefined();
     const p = parkAtPortal<RiftMapSave>({ dungeonDepthRecord: 150 }, 2);
-    expect(p.dungeonResumeLayer).toBe(99);
+    expect(p.dungeonResumeLayer).toBe(101);
     expect(riftPortalHere(p)).toBe(2);
     expect(parkAtPortal(p, 2)).toBe(p);
-  });
-  it('"descer" sem o portal: o nó logo abaixo do portal vira o ponto de largada', () => {
-    const s = { dungeonDepthRecord: 150, dungeonResumeLayer: 49 };
-    const d = rewindToSet(s, riftPortalNodeIndex(1) + 1);
-    expect(d.dungeonResumeLayer).toBe(51);
-    expect(riftPortalHere(d)).toBeUndefined();
   });
 });
