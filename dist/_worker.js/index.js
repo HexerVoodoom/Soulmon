@@ -20378,7 +20378,7 @@ __name(onRequestPost11, "onRequestPost");
 // api/_earlyAccess.js
 var EA_INICIO_MS = Date.UTC(2026, 11, 1, 3);
 var EA_FIM_MS = Date.UTC(2027, 0, 1, 3);
-var EA_ATRASO_DIAS = 7;
+var EA_ATRASO_DIAS = 3;
 var FOLGA_RELOGIO_MS = 10 * 60 * 1e3;
 var EA_MARCOS = [
   { dias: 3, premio: "ea-fundo", campo: "ownedBackgrounds" },
@@ -23167,7 +23167,7 @@ async function onRequest10({ request, env }) {
 }
 __name(onRequest10, "onRequest");
 
-// ../.wrangler/tmp/pages-tvvSvS/functionsRoutes-0.9775217442008106.mjs
+// ../.wrangler/tmp/pages-ltqpVz/functionsRoutes-0.8813128080131803.mjs
 var routes = [
   {
     routePath: "/api/account",
