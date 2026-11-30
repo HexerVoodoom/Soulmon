@@ -1745,6 +1745,12 @@ Era um `<img>` com fallback visual (SVG de erro em base64) remanescente do impor
 **Chamado por:** `src/components/refugio/RespiracaoGame.tsx`.
 **Régua:** `src/components/refugio/chama.render.test.tsx`.
 
+### `src/components/refugio/TempoRestante.tsx`
+**Dono de:** o regressivo discreto (m:ss, `role="timer"`) das atividades do Refúgio com duração (30/11/2026); as Bolhas calmas não têm.
+**Exports:** `TempoRestante({ ms, isPt, style })`.
+**Chamado por:** `src/components/refugio/RespiracaoGame.tsx`, `src/components/refugio/ChamaGame.tsx`.
+**Régua:** `src/components/refugio/chama.render.test.tsx`, `src/components/mente/revisaoRespiracao.render.test.tsx`.
+
 ### `src/components/refugio/ChamaGame.tsx`
 **Sync 16/11/2026 (`b0c1e59c..6b7773143`):** a chama é a folha de 36 quadros em grade 6×6 (`chama-v4-folha.webp`), tocada por CSS `step-end`; maior e centralizada.
 **Dono de:** o exercício Chama (trataka, 04/11/2026): aviso da 1ª vez, escolha de duração e modo olhos fechados, sessão em tela cheia com chama lenta (WCAG 2.3.1), sino + vibração, wake lock, toque duplo privado e Bits fixos 1×/dia. Arte opcional em `src/assets/soulmon/chama/fundo.webp`; a chama é a folha 6x6 de 36 quadros `chama-alma/chama-v4-folha.webp` (CSS `step-end`, 2,4 s, parada em movimento reduzido). É a exceção do Refúgio: soa nas trocas e paga Bits.
