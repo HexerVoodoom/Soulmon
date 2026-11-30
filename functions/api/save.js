@@ -52,6 +52,7 @@ import { sanitizeRegenUsed } from './_spriteRegen.js';
 import { frameIdOrNull } from './_frames.js';
 import { avatarIdOrNull } from './_avatares.js';
 import { enforceFundador, grantFundadorOnServer } from './_fundador.js';
+import { enforceEarlyAccess } from './_earlyAccess.js';
 import { clientKey, takeToken, tooManyRequests } from './_rateLimit.js';
 import { medirOrcamentoDeBits, registrarObservacao, metaDoOrcamentoGravada, metaDoSaldo } from './_bitsOrcamento.js';
 
@@ -641,6 +642,14 @@ async function onRequestBruto({ request, env }) {
         enforceFundador(state, gravado);
       }
     }
+    // Prêmios do early access (29/11/2026, `_earlyAccess.js`): o servidor conta os dias e concede. Roda DEPOIS das molduras de widget.
+    let earlyAccess;
+    {
+      const temGravado = typeof prev?.value === 'string' && prev.value.includes('"eaDias"');
+      let gravado;
+      if (temGravado) { try { gravado = JSON.parse(prev.value); } catch { gravado = undefined; } }
+      earlyAccess = enforceEarlyAccess(state, gravado, Date.now()).info ?? undefined;
+    }
     // Missoes validadas no servidor (12/11/2026, REGISTRO §307, `_missionEvents.js`): semanais journal-days / focus-days / gift-sent e a diaria
     // d-presente so contam o que o servidor confirmou (entrada do Caderno salva, jornada do foco concluida com recibo, presente aceito).
     // O journal e registrado AQUI (as entradas vem neste POST), antes da conferencia; o resto ja foi gravado pelas rotas dos eventos.
@@ -764,7 +773,7 @@ async function onRequestBruto({ request, env }) {
       console.info('save: escrita sem baseRevision', { saveIdPrefix: saveId.slice(0, 8) });
     } else if (base !== cur) {
       if (typeof prev?.metadata?.h === 'string' && prev.metadata.h === h) {
-        return Response.json({ ok: true, revision: cur, duplicate: true }, { headers: CORS });
+        return Response.json({ ok: true, revision: cur, duplicate: true, ...(earlyAccess ? { earlyAccess } : {}) }, { headers: CORS });
       }
       console.warn('save: 409 conflito de revisão', { saveIdPrefix: saveId.slice(0, 8), base, cur });
       return Response.json({ error: 'conflict', revision: cur }, { status: 409, headers: CORS });
@@ -814,7 +823,7 @@ async function onRequestBruto({ request, env }) {
     await bumpRiftLayers(kvOrThrow(env), saveId, ddAntes, ddDepois, Date.now(), { recordAntes: recAntes, recordDepois: recDepois }).catch(() => {});
     // §213 emenda: desgarrado recupera com 2 dias completos seguidos, recalculados AQUI a partir do save gravado.
     await recoverStrayFromSave(env, saveId, state);
-    return Response.json({ ok: true, revision: cur + 1 }, { headers: CORS });
+    return Response.json({ ok: true, revision: cur + 1, ...(earlyAccess ? { earlyAccess } : {}) }, { headers: CORS });
   }
 
   return Response.json({ error: 'Method not allowed' }, { status: 405, headers: CORS });

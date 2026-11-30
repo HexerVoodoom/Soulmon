@@ -12,10 +12,14 @@
 // que é o que a evolução real daria — não as outras 19 e nunca as pagas. Cosmético puro; não entra em economia nem combate.
 import { COUNTER_RING, baseDominante } from './_elementoBase.js';
 import { petElementDeSave } from './_duel.js';
+import { EA_MARCOS } from './_earlyAccess.js';
+
+/** Skins de concessão (não são de elemento nem à venda): a posse gravada é mantida; só `_earlyAccess.js` concede. */
+const SKINS = EA_MARCOS.filter((m) => m.campo === 'widgetFramesOwned').map((m) => m.premio);
 
 /** Lista do cliente/gravada reduzida ao catálogo, sem repetição. */
 export function onlyCatalogFrames(raw) {
-  return Array.isArray(raw) ? [...new Set(raw.filter(v => typeof v === 'string' && COUNTER_RING.includes(v)))] : [];
+  return Array.isArray(raw) ? [...new Set(raw.filter(v => typeof v === 'string' && (COUNTER_RING.includes(v) || SKINS.includes(v))))] : [];
 }
 
 /** A moldura que a evolução do pet libera segundo o SAVE recebido, ou `null` (não evoluiu, neutro, elemento desconhecido). Espelho de `grantFrameOnEvolution`. */
