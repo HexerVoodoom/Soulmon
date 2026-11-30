@@ -57,6 +57,11 @@ describe('applyItem: valor REAL aplicado', () => {
     expect(effectLines(apple.emoji, nominalEffect(apple.emoji)!, false, r.effect!)).toEqual(['Hunger was already full']);
     expect(effectNotes(previewItem(s, apple.emoji, NOW)!, true).join(' ')).toMatch(/fome já está cheia/);
   });
+  it('corte parcial não vira nota ("only fills" saiu)', () => {
+    const p = previewItem(state({ hunger: { v: 80, at: NOW } }), apple.emoji, NOW)!;
+    expect(effectNotes(p, false)).toEqual([]);
+    expect(effectNotes(p, true)).toEqual([]);
+  });
   it('limite por hora: recusa com nota', () => {
     const s = state({ careCaps: { feedTimes: Array(FOOD_LIMIT_PER_HOUR).fill(NOW - 1000) } });
     const p = previewItem(s, apple.emoji, NOW)!;

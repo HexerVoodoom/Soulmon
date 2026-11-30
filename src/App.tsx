@@ -10889,7 +10889,7 @@ export default function App() {
           />
         </Suspense>
       )}
-      <Toaster richColors position="top-right" />
+      <Toaster richColors />
     </div>
     </WakeToEnterProvider>
   );
