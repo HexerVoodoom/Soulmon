@@ -7085,15 +7085,27 @@ Estado da `origin/main` ao reconciliar: o último § é o **§511** (Cristal Fun
 - **Substitui** o trecho "sem tela específica" de §P-NOTIF-TOQUE.
 - **Não confirmado:** nada foi provado em aparelho.
 
+## §P-PRE-LANCAMENTO (provisório, a numerar pela dona dos docs) — Carta de pré-lançamento (29/11/2026, dono)
+
+- **Decisão:** carta global a partir de 30/11 12:00 BRT (beta encerra em 01/12, começa o early access com bônus exclusivos, lançamento oficial em 01/01/2027). Toda conta com login usada antes de 01/12 00:00 BRT ganha a skin de widget e a moldura de avatar de beta tester; entrega e resgate até 31/01/2027 23:59 BRT.
+- **Elegibilidade:** leitura autenticada da caixa antes do corte, ou `f`/`t` do metadata do cloud save, ou `createdAt`/`lastLoginAt` do perfil antes do corte. Nada do corpo do save. Sem D1 e `FIREBASE_PROJECT_ID` não entrega.
+- **Posse:** entitlement (`frames` e `avatarFrames`), pela via das compras (pedido `gift:pre-lancamento-2026-11:<saveId>`). `save.js` e `community.js` retiram a moldura de quem não a tem.
+- **Arte (definitiva troca só os arquivos):** avatar `src/assets/soulmon/molduras/beta-tester-moldura.png`, PNG com alfa 192×192, abertura central 96 px. Widget `node scripts/widget-frames-publish.mjs add beta_tester <arte.png> --pt "Beta Tester" --en "Beta Tester"`: PNG 576×384, até 256 KB, LCD x 108–467 / y 71–263 transparente. Prévia no app `src/assets/soulmon/widget-molduras/beta_tester.webp`, 576×384 com alfa. Depois, build (`dist/`) e deploy. Arte final aprovada pelo dono (P6, lote 9): `early-3.png` reduzida a 192 px com abertura 96, e `widget-beta-576.png` com paleta reduzida para caber em 256 KB.
+- **APK:** não precisa de APK novo para quem está no versionCode 32 (1.3.0-beta12) ou maior, que baixa molduras do manifesto; versão anterior mostra o casco padrão.
+- **Desligar:** `ativa: false` para entrega, resgate e novas concessões do vitalício; o já concedido fica.
+- **Vitalício (dono, 29/11):** a mesma elegibilidade dá `tier: 'paid'` (o que `soulmon.unlock.full` concede), sem Créditos, compras avulsas nem custos recorrentes. Concedido no GET do save e do entitlement, sem resgate e sem prazo, pela via das compras (`gift:beta-lifetime:<saveId>`). Fora da auditoria de reembolso; quem pagou segue reportado como compra. Só a exclusão da conta tira, e recriar não devolve (`accountDeletedAt` e pedido consumido).
+- **Rever se:** o custo de geração de sprite por conta presenteada pesar (teto global 800/mês e 40/dia é dividido com quem paga).
+
+
 
 ## §P-EA-PREMIOS (provisório, a numerar pela dona dos docs) — Prêmios por dias ativos do early access (29/11/2026, dono)
 
 - **Regra:** dia ativo = dia de Brasília com ≥ 1 tarefa/atividade concluída, acumulados de 01/12 a 31/12/2026. 3 = `ea-fundo`, 7 = `ea-moldura`, 14 = skin de widget `ea_dezembro`, 21 = decoração animada `furn-ea-farol`. Cosmético puro, nunca à venda.
-- **Autoridade:** `functions/api/_earlyAccess.js`, no POST do save, com o relógio do servidor. Dia novo só entra se não está no futuro e é de até 7 dias atrás (offline). `eaDias`/`eaPremios` do cliente são ignorados e posse forjada dos 4 ids sai do save. A resposta do POST devolve `earlyAccess {dias, premios}`; o cliente só aplica. Limite honesto: o horário da conclusão vem do cliente.
+- **Autoridade:** `functions/api/_earlyAccess.js`, no POST do save, com o relógio do servidor. Dia novo só entra se não está no futuro e é de até 3 dias atrás (offline; dono, 30/11/2026, antes 7). `eaDias`/`eaPremios` do cliente são ignorados e posse forjada dos 4 ids sai do save. A resposta do POST devolve `earlyAccess {dias, premios}`; o cliente só aplica. Limite honesto: o horário da conclusão vem do cliente.
 - **Convivência com o Fundador:** campos, ids e contadores separados; o mesmo dia conta nos dois; nada do Fundador mudou. O dia do Fundador segue o dia do jogador; o do early access é o de Brasília.
 - **Popup:** item `earlyAccess` da fila central, depois do `fundador`; um por prêmio, PT/EN; `eaAvisados`.
 - **Campos novos do save:** `eaDias`, `eaPremios`, `eaAvisados`.
-- **Arte provisória**, trocável nos mesmos caminhos (ver cabeçalho de `src/utils/earlyAccessCatalogo.ts`). A skin vai pelo manifesto remoto `public/widget-frames/` (v2): só chega ao Android depois do próximo build do `dist/` e deploy.
+- **Arte (30/11/2026): kit final da P6 instalado** (fundo recortado em paisagem sem o anel holográfico do alto; widget e farol do #1373). Trocável nos mesmos caminhos (ver cabeçalho de `src/utils/earlyAccessCatalogo.ts`). A skin vai pelo manifesto remoto `public/widget-frames/` (v2): só chega ao Android depois do próximo build do `dist/` e deploy.
 
 ## §P-LOADING-SAZONAL (provisório, a numerar pela dona dos docs) — Tela do mês depois do vídeo e dicas nos loadings de combate (29/11/2026, dono)
 
@@ -7101,6 +7113,12 @@ Estado da `origin/main` ao reconciliar: o último § é o **§511** (Cristal Fun
 - **Mês:** virada UTC, a mesma da temporada da Arena (`arenaSeasonKey`). Arquivos `src/assets/brand/sazonal/loading-MM.webp` e `loading-dicas-MM.webp`; mês sem arte (ou arte que falha) mostra o pôster da marca; nas dicas, o fundo liso do visor.
 - **Dicas:** `components/loading/LoadingComDicas.tsx` só aparece se o carregamento de combate passa de 600 ms e some quando o conteúdo chega (nenhum atraso). Textos em `utils/dicasDeLoading.ts`, só regras reais, com os números travados por teste. Regra que mudar leva a dica junto.
 - **Offline:** as artes não entram no precache do SW (nome com hash); são pedidas durante o vídeo e ficam no cache de assets.
+
+## §P-TETOS-SPRITE (provisório, a numerar pela dona dos docs) — Tetos de geração de sprite voltam aos de produção (30/11/2026, dono)
+
+- **Decisão:** 6 por dia, 15 por conta, 1 por forma (800/mês e 40/dia globais, sem mudança). Fecha a liberação de 21/10.
+- **Quem passou do teto:** só deixa de gerar mais; a arte em cache e a regeração paga seguem (a paga respeita o diário). Admin segue com o multiplicador 3 e o redesenho da revisão não usa esses tetos; `sprite-admin` libera a forma mesmo em conta acima do teto.
+- **Perdeu:** manter os tetos de teste, que com o vitalício do beta abririam custo de até 500 imagens por conta.
 
 ## §P-LOADING-TELA-CHEIA (provisório, a numerar pela dona dos docs) — Abertura e loadings sem faixas; Natal já em novembro de 2026 (29/11/2026, dono)
 

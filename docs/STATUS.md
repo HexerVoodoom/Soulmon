@@ -3,6 +3,14 @@
 > ## 29/11/2026 — Home nova: fundo e moldura pintados (`feat/home-moldura`)
 > - **Feito (#1369):** no tema escuro, fundo e moldura novos atrás da UI (`.sm2-home-bg`); cena 268 px (250 em tela baixa; eram 244/232); costuras 16/12 px (eram 44/44). Layout e peças do mockup; sem molduras laterais (variante A, escolha do dono em 30/11/2026). Tema claro mantém o fundo antigo. Régua: `src/home.molduraEFundo.contract.test.ts`.
 
+> ## 29/11/2026 — Carta de pré-lançamento e prêmios de beta tester (`feat/pre-lancamento-beta`)
+> - **Feito (PR #1367):** carta global a partir de 30/11 12:00 BRT; skin de widget e moldura de avatar para contas usadas antes de 01/12 00:00 BRT, resgate até 31/01/2027, concedidas só no servidor, mais acesso vitalício (versão completa, sem Créditos) no login. Arte final da P6 instalada. **Merge só depois da revisão de segurança.**
+> - **Em aberto:** texto aprovado e revisão de segurança com parecer de mergear; conferir o deploy antes de 30/11 12:00 BRT.
+
+> ## 29/11/2026 — E-mail de contato público passou para a caixa de revisão
+> - **Feito:** app (feedback, bug, aviso de WebView), termos, política, contato VAPID e docs vivos usam `soulmon.revisor@gmail.com`; régua `src/contatoPublico.contract.test.ts`. Identidade de conta, allowlists e registros datados não mudaram. `TERMS_VERSION`/`PRIVACY_VERSION` não subiram.
+> - **Depende do dono:** e-mail de contato no Play Console (ficha e classificação IARC); `FEEDBACK_TO` no Cloudflare, se definido; publicar o Worker de push; conferir quem responde a caixa (pedidos LGPD agora chegam nela).
+
 > ## 29/11/2026 — Carta-presente de 50 Créditos (`feat/carta-presente-50`)
 > - **Feito (PR, sem merge):** carta global com Créditos creditados só no servidor, janela 29–30/11 BRT, resgate em 7 dias; basta merge/deploy web.
 > - **Em aberto:** a janela só vale se o deploy sair antes de 30/11 23:59 BRT.

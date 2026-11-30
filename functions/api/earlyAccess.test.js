@@ -1,6 +1,6 @@
 /** Prêmios do early access: o servidor conta os dias, concede, ignora o que o cliente forja e é idempotente. */
 import { describe, it, expect } from 'vitest';
-import { enforceEarlyAccess, EA_MARCOS, EA_INICIO_MS, EA_FIM_MS, diaBrasilia } from './_earlyAccess.js';
+import { enforceEarlyAccess, EA_ATRASO_DIAS, EA_MARCOS, EA_INICIO_MS, EA_FIM_MS, diaBrasilia } from './_earlyAccess.js';
 import { enforceWidgetFramesOwned } from './_widgetFrames.js';
 import { frameIdOrNull } from './_frames.js';
 import * as cliente from '../../src/utils/earlyAccess';
@@ -60,6 +60,11 @@ describe('early access (servidor)', () => {
   it('futuro e atraso maior que a janela são recusados', () => {
     expect(enforceEarlyAccess({ activityLog: [iso(10)] }, undefined, dia(2)).state.eaDias).toBeUndefined();
     expect(enforceEarlyAccess({ activityLog: [iso(1), iso(20)] }, undefined, dia(20) + 1).state.eaDias).toEqual(['2026-12-20']);
+  });
+  it('atraso offline: aceita até 3 dias, recusa o 4º', () => {
+    expect(EA_ATRASO_DIAS).toBe(3);
+    const r = enforceEarlyAccess({ activityLog: [iso(6), iso(7), iso(10)] }, undefined, dia(10) + 1);
+    expect(r.state.eaDias).toEqual(['2026-12-07', '2026-12-10']);
   });
   it('campos e posse forjados pelo cliente são descartados', () => {
     const r = enforceEarlyAccess({

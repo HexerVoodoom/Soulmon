@@ -8,13 +8,13 @@
 //
 // Efeito: apaga a arte em cache daquela forma (`sprite:img:<saveId>:<formId>` e a
 // do id antigo) e devolve UMA unidade do contador daquela forma (`aiForms`). O
-// vitalício NÃO volta — a próxima geração custa como qualquer outra, dentro dos
-// tetos de sempre. Script: `node scripts/liberar-forma.mjs`.
+// vitalício NÃO volta (salvo conta acima do teto, que desce para teto - 1) — a
+// próxima geração custa como qualquer outra, dentro dos tetos de sempre. Script: `node scripts/liberar-forma.mjs`.
 
 import { kv, kvOrThrow } from './_kv.js';
 import { METRICS_KEY_HEADER, secretEquals } from './metrics.js';
 import { VALID_ID, readEntitlement, writeEntitlement, comEntitlementLegivel, comTravaDoEnt } from './_entitlements.js';
-import { VALID_FORM_ID } from './_aiGuard.js';
+import { VALID_FORM_ID, AI_LIMITS } from './_aiGuard.js';
 import { legacyFormIdOf } from './_branchLegacy.js';
 import { clientKey, takeToken, tooManyRequests } from './_rateLimit.js';
 
@@ -43,8 +43,12 @@ async function onRequestPostBruto({ request, env }) {
     const forms = { ...(ent.aiForms || {}) };
     const antes = (Number(forms[formId]) || 0) + (antigo ? Number(forms[antigo]) || 0 : 0);
     if (antigo) delete forms[antigo];
-    forms[formId] = Math.max(0, antes - 1);
+    // Contador acima do teto (herança da liberação de 21/10 a 30/11) desce até o teto antes de devolver a unidade: senão a forma
+    // liberada continuaria recusada, com a arte em cache já apagada. O mesmo vale para o vitalício ACIMA do teto.
+    const { perFormLifetime, perAccountLifetime } = AI_LIMITS.sprite;
+    forms[formId] = Math.max(0, Math.min(antes, perFormLifetime) - 1);
     ent.aiForms = forms;
+    if ((Number(ent.aiLifetime?.sprite) || 0) > perAccountLifetime) ent.aiLifetime = { ...ent.aiLifetime, sprite: perAccountLifetime - 1 };
     await writeEntitlement(env, id, ent);
     return { forms, antes };
   });
