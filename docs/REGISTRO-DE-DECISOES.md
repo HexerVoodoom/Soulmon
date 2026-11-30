@@ -7119,3 +7119,10 @@ Estado da `origin/main` ao reconciliar: o último § é o **§511** (Cristal Fun
 - **Decisão:** 6 por dia, 15 por conta, 1 por forma (800/mês e 40/dia globais, sem mudança). Fecha a liberação de 21/10.
 - **Quem passou do teto:** só deixa de gerar mais; a arte em cache e a regeração paga seguem (a paga respeita o diário). Admin segue com o multiplicador 3 e o redesenho da revisão não usa esses tetos; `sprite-admin` libera a forma mesmo em conta acima do teto.
 - **Perdeu:** manter os tetos de teste, que com o vitalício do beta abririam custo de até 500 imagens por conta.
+
+## §P-LOADING-TELA-CHEIA (provisório, a numerar pela dona dos docs) — Abertura e loadings sem faixas; Natal já em novembro de 2026 (29/11/2026, dono)
+
+- **Gatilho:** no aparelho (720x1600) a tela do mês aparecia com faixas escuras e com o pôster da marca, não o Natal.
+- **Tela cheia:** vídeo de abertura, tela do mês e dicas cobrem a tela; o corte para na área segura (80% da largura, 2% a 70% da altura) e o resto é a própria arte desfocada.
+- **Estreia:** `2026-11` usa `loading-12`; só esse mês desse ano. Depois vale a troca mensal.
+- **Substitui** o "quadro 9:16 sempre inteiro" de §P-LOADING-SAZONAL.
