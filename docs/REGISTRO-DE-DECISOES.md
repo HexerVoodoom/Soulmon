@@ -7152,3 +7152,11 @@ Estado da `origin/main` ao reconciliar: o último § é o **§511** (Cristal Fun
 - **Sem migração destrutiva:** o campo antigo (ano do 1º plantio) fica e não é lido; a planta atual mantém nível/tier gravados. Estação completada antes deste deploy e já sobrescrita por outro plantio não é recuperável no servidor (no aparelho que viu, o save a mantém).
 - **Perdeu:** recalcular as completas pelos registros de rega antigos (cortados em 120 dias e sem a planta correspondente).
 
+
+## §P-PRECARGA-ROUND — a arte do round N+1 chega durante o N (30/11/2026)
+
+- Pedido do dono: a ação nunca começa com imagem chegando.
+- `utils/preloadImage.ts` (`new Image` + `decode`, erro silencioso, aceita `url()` de CSS; devolve promessa, para as telas de loading reusarem).
+- Arena: durante a luta, sprites da rodada seguinte pelo MESMO `arenaFoesOfSeed` e a mesma cadeia de arte (`spriteDoInimigo`), mais o cenário da run.
+- Masmorra: durante a luta, o resto da escada da camada, a onda e o cenário de `riftCombatLayer(floor + 1)`.
+- **Fora:** a 1ª rodada/camada (cabe à tela de loading), o desgarrado de jogador (arte remota decidida na hora) e o cenário de reserva da masmorra. A reserva sorteada `getDungeonEnemySprite` pode pré-carregar um bicho diferente do que sair.
