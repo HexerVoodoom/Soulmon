@@ -216,6 +216,13 @@ const en: typeof pt = {
 export const PRODUCAO = {
   pt: {
     entrar: { h2: 'Como entrar', frase: 'Instale pela Play Store e comece.', play: 'Baixar na Play Store' },
+    steam: {
+      eyebrow: 'PLAY STORE 01/01/2027 · STEAM EM JANEIRO', h2: 'Seu Soulmon também no computador.',
+      p: 'A versão Steam, para Windows, vai levar o seu Soulmon para a área de trabalho.',
+      itens: ['Seu Soulmon caminha sobre a barra de tarefas do Windows', 'O app abre em uma janela com formato de celular', 'Leve para passear ou envie para casa'],
+      nota: 'No Android, o acesso antecipado já está aberto.',
+      faq: ['Tem versão para computador?', 'A versão Steam, para Windows, está prevista para janeiro de 2027.'] as [string, string],
+    },
     faq: {
       'Quanto custa?': ['Quanto custa?', 'Entrar não custa nada. O jogo tem compras opcionais com dinheiro real, entre elas cosméticos.'],
       'Preciso jogar todo dia?': ['Preciso jogar todo dia?', 'Não há rotina diária obrigatória. Explore o Soulmon no seu ritmo; qualquer feedback ajuda a melhorar o jogo.'],
@@ -230,6 +237,13 @@ export const PRODUCAO = {
   },
   en: {
     entrar: { h2: 'How to join', frase: 'Install from the Play Store and start.', play: 'Get it on Google Play' },
+    steam: {
+      eyebrow: 'PLAY STORE JAN 1ST, 2027 · STEAM IN JANUARY', h2: 'Your Soulmon on your computer too.',
+      p: 'The Steam version for Windows will bring your Soulmon to your desktop.',
+      itens: ['Your Soulmon walks along the Windows taskbar', 'The app opens in a phone-shaped window', 'Take it for a stroll or send it home'],
+      nota: 'Early access is open now on Android.',
+      faq: ['Is there a computer version?', 'The Steam version, for Windows, is planned for January 2027.'] as [string, string],
+    },
     faq: {
       'What does it cost?': ['What does it cost?', 'Joining costs nothing. The game has optional real-money purchases, including cosmetics.'],
       'Do I need to play every day?': ['Do I need to play every day?', 'No daily play schedule is required. Explore Soulmon at your own pace; any feedback helps improve the game.'],
