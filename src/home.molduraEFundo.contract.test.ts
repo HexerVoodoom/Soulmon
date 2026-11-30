@@ -8,7 +8,7 @@ import { GROUND_Y, STAGE_HEIGHT } from './utils/petStage';
 const css = readFileSync('src/index.css', 'utf8');
 const app = readFileSync('src/App.tsx', 'utf8');
 const DIR = 'src/assets/backgrounds/';
-const PECAS = ['home-fundo', 'home-moldura-topo', 'home-moldura-meio', 'home-moldura-base'];
+const PECAS = ['home-fundo', 'home-moldura-topo', 'home-moldura-base'];
 const regra = (seletor: string) => {
   const i = css.indexOf(`${seletor} {`);
   expect(i, seletor).toBeGreaterThan(-1);
@@ -101,17 +101,16 @@ describe('cena maior e degradês curtos', () => {
   });
 });
 
-describe('trilhos laterais visíveis e conteúdo na área interna (mockup do dono)', () => {
-  it('o trilho encosta nas duas bordas da tela e tem pelo menos 2,5% da largura', async () => {
-    const { data, info } = await sharp(`${DIR}home-moldura-meio.webp`).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
-    const cols = Array.from({ length: info.width }, (_, x) => data[((info.height >> 1) * info.width + x) * 4 + 3] > 90);
-    expect(cols.indexOf(true)).toBeLessThanOrEqual(3);
-    expect(info.width - 1 - cols.lastIndexOf(true)).toBeLessThanOrEqual(3);
-    expect(cols.slice(0, info.width >> 1).filter(Boolean).length / info.width).toBeGreaterThanOrEqual(0.025);
+describe('variante A (dono, 30/11/2026): sem molduras laterais, margens do mockup', () => {
+  it('só topo e base: o meio não pinta trilho e as pontas se esmaecem', () => {
+    expect(css).not.toContain('home-moldura-meio');
+    expect(regra('.sm2-home-moldura > i')).not.toContain('background');
+    for (const pos of ['before', 'after']) expect(regra(`.sm2-home-moldura::${pos}`)).toContain('mask-image');
   });
-  it('painel de status e dock começam depois do trilho (14px)', () => {
-    expect(regra('[data-theme="dark"] .sm3-home-sticky .sm3-stats')).toContain('left: 14px');
-    expect(regra('[data-theme="dark"] .sm3-dock.sm-chat-fixed')).toMatch(/padding: 6px 14px/);
+  it('painel em x=5; dock e lista recuam à direita só até 19px', () => {
+    expect(regra('[data-theme="dark"] .sm3-home-sticky .sm3-stats')).toContain('left: 5px');
+    expect(regra('[data-theme="dark"] .sm3-dock.sm-chat-fixed')).toContain('clamp(0px, 100vw - 360px, 19px)');
+    expect(css).toContain('padding-right: clamp(0px, 100vw - 360px, 19px); }');
   });
   it('cada botão usa a peça da folha, e o "!" de missões continua', () => {
     for (const n of ['missao', 'carta', 'mapa', 'mochila', 'luz', 'banho', 'mais']) expect(css).toContain(`home-btn-${n}.webp`);

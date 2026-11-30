@@ -8157,10 +8157,9 @@ html:not([data-ui="minimal"]) .sm2-moldura-modal--correio .sm2-area-back[data-ba
 /* ── HOME NOVA (dono, 29/11/2026: "é pra ficar exatamente assim") ──────────
    Mockup 379×818. Fundo e moldura ficam na camada `.sm2-home-bg` (fixed, z 0,
    sem toque), ATRÁS de toda a UI. Só no tema escuro: a arte é noturna e a tinta
-   do tema claro não passa AA sobre ela. A moldura são 3 peças cortadas rente aos
-   trilhos: topo e base na proporção da arte, e só o trilho reto do meio estica.
-   Os trilhos ocupam ~13px de cada lado; o conteúdo começa em 14+ (a cena é a
-   única que vai de borda a borda, como no mockup). */
+   do tema claro não passa AA sobre ela. A moldura é só TOPO e BASE (dono,
+   30/11/2026: sem molduras laterais), na proporção da arte, com as pontas dos
+   trilhos esmaecidas; o conteúdo usa a largura toda, nas margens do mockup. */
 .sm2-home-moldura { display: none; }
 [data-theme="dark"] .sm2-home-bg::after {
   background: linear-gradient(rgba(8, 25, 26, .45), rgba(8, 25, 26, .45)), url('./assets/backgrounds/home-fundo.webp') center / cover no-repeat;
@@ -8184,19 +8183,17 @@ html:not([data-ui="minimal"]) .sm2-moldura-modal--correio .sm2-area-back[data-ba
   flex: none;
   aspect-ratio: 530 / 250;
   background: url('./assets/backgrounds/home-moldura-topo.webp') center / 100% 100% no-repeat;
+  -webkit-mask-image: linear-gradient(#000 45%, transparent 85%);
+  mask-image: linear-gradient(#000 45%, transparent 85%);
 }
-.sm2-home-moldura > i {
-  /* 1px por cima das pontas: sem costura entre as três peças em escala fracionária. */
-  margin-block: -1px;
-  flex: 1 1 0;
-  min-height: 0;
-  background: url('./assets/backgrounds/home-moldura-meio.webp') center / 100% 100% no-repeat;
-}
+.sm2-home-moldura > i { flex: 1 1 0; min-height: 0; }
 .sm2-home-moldura::after {
   content: "";
   flex: none;
   aspect-ratio: 530 / 200;
   background: url('./assets/backgrounds/home-moldura-base.webp') center / 100% 100% no-repeat;
+  -webkit-mask-image: linear-gradient(transparent 15%, #000 65%);
+  mask-image: linear-gradient(transparent 15%, #000 65%);
 }
 /* A faixa do pet e o pé da cena deixam o fundo aparecer. */
 [data-theme="dark"] .sm-pet-sticky { background-color: transparent; }
@@ -8301,10 +8298,10 @@ html:not([data-ui="minimal"]) .sm2-moldura-modal--correio .sm2-area-back[data-ba
 
 /* ── PAINEL DE STATUS (y 298–331) e os 3 botões (32×32, y 300–332) ────────── */
 [data-theme="dark"] .sm3-home-sticky .sm3-stats {
-  left: 14px;
+  left: 5px;
   bottom: 7px;
   height: 33px;
-  min-width: 172px;
+  min-width: 182px;
   box-sizing: border-box;
   padding: 0 4px;
   gap: 10px;
@@ -8342,14 +8339,14 @@ html:not([data-ui="minimal"]) .sm2-moldura-modal--correio .sm2-area-back[data-ba
   background: url('./assets/backgrounds/home-btn-mais.webp') center / 100% 100% no-repeat;
 }
 [data-theme="dark"] .sm3-dock.sm-chat-fixed {
-  padding: 6px 14px calc(18px + env(safe-area-inset-bottom, 0px));
+  padding: 6px calc(6px + clamp(0px, 100vw - 360px, 19px)) calc(18px + env(safe-area-inset-bottom, 0px)) 6px;
   background: none;
 }
 [data-theme="dark"] .sm3-dock .sm3-term { height: 41px; }
 
 /* Lista no ritmo do mockup: TODAY y 365, linhas de 51, caixa em x 28, nome em x 66. */
 /* A lista termina no topo do dock (como no mockup): nada rola por baixo dele, e a base da moldura fica limpa. */
-[data-theme="dark"] [data-home-scroll] { margin-top: -30px; margin-bottom: calc(env(safe-area-inset-bottom, 0px) + 59px); padding-bottom: 8px !important; }
+[data-theme="dark"] [data-home-scroll] { margin-top: -30px; margin-bottom: calc(env(safe-area-inset-bottom, 0px) + 59px); padding-bottom: 8px !important; padding-right: clamp(0px, 100vw - 360px, 19px); }
 [data-theme="dark"] [data-home-scroll] #lista-do-dia { margin-bottom: -16px; }
 [data-theme="dark"] [data-home-scroll] .sm2-ritual-list { padding: 0 2px; }
 [data-theme="dark"] [data-home-scroll] .sm3-hoje-head { padding-left: 2px; padding-right: 12px; }
