@@ -2777,3 +2777,8 @@ Modal "Avaliar / Agora nao" mostrado depois da evolucao (App.tsx).
 ### `src/components/ui/AttributePointsRow.tsx` (29/11/2026)
 
 **Dono de:** a caixa dos 3 atributos com ícone e cor (saiu de `CreateModal.tsx`; aceita valor negativo).
+
+### `src/components/EarlyAccessAvisoModal.tsx`
+
+**Dono de:** o popup de um prêmio do early access (item `earlyAccess` da fila).
+**Chamado por:** `App.tsx`. **Régua:** `src/components/EarlyAccessAvisoModal.render.test.tsx`.

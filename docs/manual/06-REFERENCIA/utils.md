@@ -5052,3 +5052,13 @@ Dono da regra "OU ampulheta OU relógio" das criaturas de tempo (§324): `umMoti
 ### `src/utils/notificationRoute.ts`
 
 Toque na notificação → tela (29/11/2026). `sanitizeDestination` (lista fechada; desconhecido = Home), `destinationFromUrl` (`?dest=`), `DESTINATION_LOT` e `emitNotificationDestination`. Régua: `notificationRoute.test.ts`.
+
+### `src/utils/earlyAccess.ts`
+
+**Dono de:** os prêmios por dias ativos do early access (01 a 31/12/2026): ids, marcos, aplicação da resposta do servidor, popups pendentes. O cliente nunca concede sozinho.
+**Chamado por:** `App.tsx`, `GameStateContext.tsx`, `cloudSave.ts`. **Régua:** `src/utils/earlyAccess.test.ts`, `functions/api/earlyAccess.test.js`.
+
+### `src/utils/earlyAccessCatalogo.ts`
+
+**Dono de:** o catálogo visual (chunk lazy) dos prêmios do early access: fundo, moldura, decoração animada.
+**Chamado por:** `catalogosNovos.ts`. **Régua:** `src/assets/artMaps.contract.test.ts`.

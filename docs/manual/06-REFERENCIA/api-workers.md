@@ -958,3 +958,8 @@ Forma segura de `areaIntrosSeen` no `save.js`: só os 7 ids de área, sem repeti
 ### `functions/api/_coachSeen.js` (25/11/2026)
 
 **Dono de:** a forma segura do `coachSeen` do save (tutoriais de apontar já vistos): chaves `[a-z0-9:_-]{1,60}` sem repetir, teto 50. Chamado por `save.js`. **Régua:** `functions/api/save.coachSeen.test.js`.
+
+### `functions/api/_earlyAccess.js`
+
+**Dono de:** a regra autoritativa dos prêmios do early access: conta dias (Brasília) no POST do save, concede, descarta posse forjada.
+**Chamado por:** `save.js`, `_widgetFrames.js`. **Régua:** `functions/api/earlyAccess.test.js`, `functions/api/save.earlyAccess.test.js`.
