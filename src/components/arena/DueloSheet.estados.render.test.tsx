@@ -60,7 +60,7 @@ describe('DueloSheet: estados da escolha de adversários', () => {
       for (let d = 1; d <= 28; d++) {
         const dayIso = `2026-11-${String(d).padStart(2, '0')}`;
         const seeds = arenaCards(dayIso, 'conta-teste', 0);
-        if (seeds.some(sd => arenaRunIsStray(sd, 999))) achouStray = true;
+        if (seeds.some(sd => arenaRunIsStray(sd, 999, 26))) achouStray = true;
         const { container } = renderWithCss(<DueloSheet arena={{ ...ARENA_PROPS, dayIso, ladder: 999 }} language={lang} onStart={() => {}} />);
         await waitFor(() => expect(container.querySelectorAll('[data-arena-card]')).toHaveLength(ARENA_CHOICES));
         expect(container.querySelector('[data-arena-stray]')).toBeNull();

@@ -50,8 +50,8 @@ export function arenaFoesOfSeed(seed: number, rodada: number, ladder = 0, player
   return buildArenaRound(rodada, 1, mulberry32((seed ^ Math.imul(rodada, 0x9e3779b1)) | 0), undefined, isStraySeed(seed), false, arenaRunElement(seed), ladder, playerLevel); // §199 emenda: o fundido vem pela chance por inimigo, não pela run
 }
 
-/** §222: a run desta semente MOSTRA Desgarrado? Só depois que a escada leva a última rodada a Ultimate; antes, a semente é uma run comum. */
-export const arenaRunIsStray = (seed: number, ladder = 0): boolean => isStraySeed(seed) && arenaLadderStage(ladder, ARENA_ROUNDS) === 'ultimate';
+/** A run desta semente MOSTRA Desgarrado? Só quando a última rodada é Ultimate ou Mega; antes, a semente é uma run comum. */
+export const arenaRunIsStray = (seed: number, ladder = 0, playerLevel = 1): boolean => isStraySeed(seed) && ['ultimate', 'mega'].includes(arenaLadderStage(ladder, ARENA_ROUNDS, playerLevel));
 
 /** O elemento que o card MOSTRA: o BASE da run. */
 export const arenaCardElements = (seed: number): string[] => [arenaRunElement(seed)];

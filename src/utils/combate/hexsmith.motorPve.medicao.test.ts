@@ -12,6 +12,12 @@ import { simulateDungeonRunV3, simulateNightmareV3 } from '../dungeonFight';
 import { REFERENCE_BUILD_NAMES, REFERENCE_BUILDS, RULER_LEVELS } from './level';
 import { comEfeitoDoElemento, efeitoElementoPve, elementoDaCoroa } from './elementEffects';
 import { CROWN_ONLY_FAMILIES, EFFECT_FAMILY, specialOfPve, type SpecialEffect, type SpecialFamily } from './specials';
+import { ARENA_FOES as ARENA_FOES_REF } from '../arena';
+
+// §543: estes gates medem equilíbrio (build, família, perícia) na RÉGUA do chefe de antes (1,20/0,495, Fase 1), onde os limites
+// foram calibrados. O chefe do jogo ficou mais fraco no começo por decisão do dono; a dificuldade por Fase é medida em `arena.escada.test.ts`.
+Object.assign(ARENA_FOES_REF.boss, { hp: 1.2, power: 0.495 });
+
 
 vi.setConfig({ testTimeout: 900_000 });
 
