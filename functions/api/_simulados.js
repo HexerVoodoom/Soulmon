@@ -127,7 +127,7 @@ export const FAIXA_P = Object.freeze({ A: 1, B: 0.7, C: 0.33 });
 const ESTAGIOS = ['rookie', 'champion', 'ultimate', 'mega', 'ultra'];
 /** Espelho de `FORM_REQUIREMENTS` (`src/types/progression.ts`; o servidor não importa de `src/`): meta diária e gauge. Mega = caminho da permanência. */
 export const GAUGE_SIM = Object.freeze({
-  rookie: { teto: 4, meta: 30 }, champion: { teto: 5, meta: 45 }, ultimate: { teto: 5, meta: 60 }, mega: { teto: 6, meta: 270 },
+  rookie: { teto: 4, meta: 55 }, champion: { teto: 5, meta: 135 }, ultimate: { teto: 5, meta: 200 }, mega: { teto: 6, meta: 270 },
 });
 
 /** Level e estágio pela faixa: parte da âncora e avança, sem nunca regredir. Função pura. */

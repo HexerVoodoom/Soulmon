@@ -7218,3 +7218,6 @@ Estado da `origin/main` ao reconciliar: o último § é o **§511** (Cristal Fun
 **Decisão do dono:** nível 1 como antes, 2 = 3x, 3 = 6x; só o 3 libera uma decoração exclusiva por conquista (15, arte ainda não existe). No reset de 01/12 as conquistas zeram.
 **Provisório:** níveis 2/3 pagam os mesmos Bits e Pontos do 1; nível 1 já pago não repaga; meta acima do total de elementos fica inalcançável (perdeu: rebaixar a meta ao teto); `mega-form` conta chegadas à mega por evolução.
 **Falsifica:** Bits pagos duas vezes pela mesma chave, conquista aberta logo após o reset, ou jogador caindo de forma de propósito para subir `mega-form`.
+## §P5-GAUGE-90D (provisório, a numerar pela dona dos docs) — 1ª Mega em ~90 dias (30/11/2026, dono)
+
+O gauge de evolução passa de 30/45/60 para **55/135/200** (rookie/champion/ultimate; espelho `GAUGE_SIM`), para a 1ª Mega levar ~90 dias a 90% da meta diária (81 dias a 100%). A queda para ultimate devolve **sempre metade** do gauge (pontos juntados na Mega não pagam a 2ª/3ª). Os simulados mantêm as âncoras; o piso de Ultimate+ em 11/11 baixou de 20% para 17% (medido 17,6%). **Falsifica:** jogador abandonar antes da 1ª Mega por a barra parecer parada.
