@@ -17,6 +17,7 @@ import assets from '../content/assets.json';
 import { TEXTOS, CONTATO, TERMOS, type Lang } from '../i18n/textos';
 import { TEXTOS_B, PRODUCAO } from '../i18n/textosB';
 import { PLAY_PUBLICA, PLAY_URL } from '../lib/fase';
+import { CAMINHOS, PRINCIPAL, sprite } from '../lib/arvore.mjs';
 interface Props { lang: Lang; principal?: boolean }
 const { lang, principal = false } = Astro.props;
 const t = TEXTOS[lang]; const x = TEXTOS_B[lang];
@@ -30,9 +31,6 @@ const hset = (base: string, ws: number[], ext: string) => ws.map((w) => `${b(bas
 const logo = b(assets.logo.src);
 const passos = [assets.passoCard1.src, assets.passoCard2.src, assets.passoCard3.src].map(b);
 const Formas = c.formas;
-const CAMINHOS = ['poder', 'harmonia', 'benevolencia'];
-const PRINCIPAL: Record<string, string> = { fogo: 'poder', fada: 'benevolencia', planta: 'harmonia', noturno: 'poder' };
-const TROCA: Record<string, string> = { 'fada-benevolencia-champion': 'mega', 'fada-benevolencia-mega': 'champion', 'fada-harmonia-ultimate': 'mega', 'fada-harmonia-mega': 'ultimate' };
 const temSprite = (rel: string) => existsSync(`public${rel}`);
 const temForma = (lin: string, fm: string) => temSprite(`/sprites/${lin}-${fm}.webp`) && temSprite(`/sprites/${lin}-${fm}-128.webp`);
 const NOTURNO = c.formas.slice(1).every((fm) => temForma('noturno', fm));
@@ -169,7 +167,7 @@ const COLETE: Record<string, Record<string, [string, string][]>> = {
                         {tres
                           ? CAMINHOS.map((cm, ci) => (
                               cm === PRINCIPAL[lin] || temSprite(`/sprites/ramos/${lin}-${cm}-${fm}-128.webp`)
-                                ? <button type="button" class="no revelado" data-ramo data-ramo-nome={`${nomeLin} · ${s.caminhos[ci]}`} data-ramo-i={i} data-ramo-el={lin} aria-haspopup="dialog"><img class="sprite" loading="lazy" src={b(cm === PRINCIPAL[lin] ? `/sprites/${lin}-${TROCA[`${lin}-${cm}-${fm}`] ?? fm}-128c.webp` : `/sprites/ramos/${lin}-${cm}-${TROCA[`${lin}-${cm}-${fm}`] ?? fm}-128c.webp`)} width="128" height="128" alt={`${nomeLin}, ${s.caminhos[ci]}, ${c.nomes[i]}`} /></button>
+                                ? <button type="button" class="no revelado" data-ramo data-ramo-nome={`${nomeLin} · ${s.caminhos[ci]}`} data-ramo-i={i} data-ramo-el={lin} aria-haspopup="dialog"><img class="sprite" loading="lazy" src={b(`${sprite(lin, cm, fm)}-128c.webp`)} width="128" height="128" alt={`${nomeLin}, ${s.caminhos[ci]}, ${c.nomes[i]}`} /></button>
                                 : <span class="no oculto" role="img" aria-label={s.descobrir}><span class="sombra-q" aria-hidden="true"><span>?</span></span></span>
                             ))
                           : temSprite(`/sprites/${lin}-${fm}-128.webp`)
@@ -408,6 +406,7 @@ const COLETE: Record<string, Record<string, [string, string][]>> = {
     <img class="rodape-logo" src={b('/marca/logo-160.webp')} srcset={`${b('/marca/logo-160.webp')} 1x, ${b('/marca/logo-320.webp')} 2x`} width="64" height="48" alt="" loading="lazy" />
     <p>{t.rodape.nota}</p>
     <ul>
+      {PLAY_PUBLICA && <li><a href={lang === 'pt' ? b('/press/') : b('/en/press/')}>{lang === 'pt' ? 'Imprensa' : 'Press'}</a></li>}
       <li><a href={t.priv}>{t.rodape.priv}</a></li>
       <li><a href={TERMOS} rel="noopener">{t.rodape.termos}</a></li>
       <li><a href={`mailto:${CONTATO}`}>{t.rodape.contato}</a></li>
