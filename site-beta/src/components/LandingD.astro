@@ -24,6 +24,8 @@ const t = TEXTOS[lang]; const x = TEXTOS_B[lang];
 const c = t.ciclo; const s = t.soul; const u = t.universo; const e = t.entrar; const f = t.form; const mo = t.modal;
 const H1 = { pt: 'Evolua sua vida. Evolua seu jogo.', en: 'Evolve your life. Evolve your game.' }[lang];
 const QUIZ = { pt: 'Faça o quiz de personalidade e descubra qual Soulmon desperta em você.', en: 'Take the personality quiz and discover which Soulmon awakens in you.' }[lang];
+// Dono, 30/11: dizer na própria página o que é grátis e o que é compra única.
+const GRATIS = { pt: 'Grátis: do ovo ao primeiro estágio, com um personagem de demonstração. Compra única: a sua criatura do Oráculo e as evoluções.', en: 'Free: from the egg to the first stage, with a demo character. One-time purchase: your Oracle creature and the evolutions.' }[lang];
 const trailerSlot = (midia as unknown as { trailer?: Record<string, { ativo?: boolean }> }).trailer?.[lang];
 const trailer = trailerSlot?.ativo;
 const heroArte = assets.heroArte as { desktop: string | null; celular: string | null; larguras?: { desktop: number[]; celular: number[] } };
@@ -131,6 +133,7 @@ const COLETE: Record<string, Record<string, [string, string][]>> = {
       <h2 id="meu-h">{x.meet.h2}</h2>
       <p class="frase">{x.meet.p}</p>
       <p class="vd-quiz">{QUIZ}</p>
+      {PLAY_PUBLICA && <p class="grupo-nota">{GRATIS}</p>}
       <div class="meu-palco">
         <img class="sprite meu-sombra" data-meu-sombra src={b('/sprites/fogo-rookie.webp')} width="192" height="192" alt="" aria-hidden="true" loading="lazy" />
         <img class="sprite" data-meu-img hidden width="192" height="192" alt="" />
