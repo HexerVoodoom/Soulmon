@@ -7085,3 +7085,10 @@ Estado da `origin/main` ao reconciliar: o último § é o **§511** (Cristal Fun
 - **Substitui** o trecho "sem tela específica" de §P-NOTIF-TOQUE.
 - **Não confirmado:** nada foi provado em aparelho.
 
+
+## §P-LOADING-SAZONAL (provisório, a numerar pela dona dos docs) — Tela do mês depois do vídeo e dicas nos loadings de combate (29/11/2026, dono)
+
+- **Ordem:** vídeo de abertura primeiro; terminado ou pulado, a tela temática do mês (`components/loading/TelaDoMes.tsx`) fica no mínimo 1,5 s e até a arte e as fontes carregarem, com teto de 4 s.
+- **Mês:** virada UTC, a mesma da temporada da Arena (`arenaSeasonKey`). Arquivos `src/assets/brand/sazonal/loading-MM.webp` e `loading-dicas-MM.webp`; mês sem arte (ou arte que falha) mostra o pôster da marca; nas dicas, o fundo liso do visor.
+- **Dicas:** `components/loading/LoadingComDicas.tsx` só aparece se o carregamento de combate passa de 600 ms e some quando o conteúdo chega (nenhum atraso). Textos em `utils/dicasDeLoading.ts`, só regras reais, com os números travados por teste. Regra que mudar leva a dica junto.
+- **Offline:** as artes não entram no precache do SW (nome com hash); são pedidas durante o vídeo e ficam no cache de assets.

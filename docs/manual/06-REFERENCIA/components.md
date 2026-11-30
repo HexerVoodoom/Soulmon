@@ -2777,3 +2777,11 @@ Modal "Avaliar / Agora nao" mostrado depois da evolucao (App.tsx).
 ### `src/components/ui/AttributePointsRow.tsx` (29/11/2026)
 
 **Dono de:** a caixa dos 3 atributos com ícone e cor (saiu de `CreateModal.tsx`; aceita valor negativo).
+
+### `src/components/loading/TelaDoMes.tsx`
+**Dono de:** a tela temática do mês depois do vídeo de abertura: mínimo de leitura (`MINIMO_TELA_DO_MES_MS`), teto (`TETO_TELA_DO_MES_MS`) e queda para o pôster da marca.
+**Chamado por:** `IntroScreen.tsx`. **Régua:** `loading/TelaDoMes.render.test.tsx`, `IntroScreen.render.test.tsx`.
+
+### `src/components/loading/LoadingComDicas.tsx`
+**Dono de:** a tela de dicas dos carregamentos longos de combate: só depois de `LIMIAR_DICAS_MS`, sem segurar nada, mesma dica em carregamentos emendados.
+**Chamado por:** `nav/AreaView.tsx`, `ArenaGame.tsx`, `RogueDungeon.tsx`, `guild/PlantioVisor.tsx`, `guild/GuildSheet.tsx`, `App.tsx` (Pesadelo). **Régua:** `loading/LoadingComDicas.render.test.tsx`.
