@@ -37,7 +37,8 @@ export function TelaDoMes({ language, onDone }: { language: Language; onDone: ()
 
   return (
     <div className="sm2-visor sm2-loading-sazonal" data-tela-do-mes>
-      <div className="sm2-loading-quadro">
+      <img className="sm2-fundo-estendido" src={src} alt="" aria-hidden="true" draggable={false} />
+      <div className="sm2-loading-quadro sm2-quadro-seguro">
         <img
           src={src}
           alt="Soulmon"

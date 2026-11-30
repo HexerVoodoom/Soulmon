@@ -5052,6 +5052,16 @@ Dono da regra "OU ampulheta OU relógio" das criaturas de tempo (§324): `umMoti
 
 Toque na notificação → tela (29/11/2026). `sanitizeDestination` (lista fechada; desconhecido = Home), `destinationFromUrl` (`?dest=`), `DESTINATION_LOT` e `emitNotificationDestination`. Régua: `notificationRoute.test.ts`.
 
+### `src/utils/earlyAccess.ts`
+
+**Dono de:** os prêmios por dias ativos do early access (01 a 31/12/2026): ids, marcos, aplicação da resposta do servidor, popups pendentes. O cliente nunca concede sozinho.
+**Chamado por:** `App.tsx`, `GameStateContext.tsx`, `cloudSave.ts`. **Régua:** `src/utils/earlyAccess.test.ts`, `functions/api/earlyAccess.test.js`.
+
+### `src/utils/earlyAccessCatalogo.ts`
+
+**Dono de:** o catálogo visual (chunk lazy) dos prêmios do early access: fundo, moldura, decoração animada.
+**Chamado por:** `catalogosNovos.ts`. **Régua:** `src/assets/artMaps.contract.test.ts`.
+
 ### `src/utils/loadingSazonal.ts`
 **Dono de:** qual arte as telas de carregamento usam no mês (virada UTC de `arenaSeasonKey`): `indexarArtes`, `ARTES_SAZONAIS`, `mesDaTemporada`, `arteDoMes`, `aquecerArtesDoMes`. Arquivos `assets/brand/sazonal/loading-MM.webp` e `loading-dicas-MM.webp`.
 **Chamado por:** `IntroScreen.tsx`, `loading/TelaDoMes.tsx`, `loading/LoadingComDicas.tsx`. **Régua:** `loadingSazonal.test.ts`.

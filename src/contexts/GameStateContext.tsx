@@ -135,6 +135,7 @@ import { migrateBestiary } from '../utils/bestiaryMigrate';
 import { migrateCatalogHabitDaily } from '../utils/catalogHabitMigrate';
 import { loadCatalog } from '../data/catalogoCarga';
 import { concederFundador, sanitizeFundadorAvisados, sanitizeFundadorDias, sanitizeFundadorPremios, sanitizeFundadorUltimoDia } from '../utils/fundador';
+import { curarPosseEarlyAccess, sanitizeEaDias, sanitizeEaIds } from '../utils/earlyAccess';
 import { sanitizeDefeatedElements } from '../utils/elementDex';
 import { sanitizeLibraryAck, type LibraryAck } from '../utils/libraryNew';
 import { sanitizeStrayPlayersSeen, type StrayPlayerSeen } from '../utils/strayPlayers';
@@ -766,6 +767,10 @@ export interface GameState {
   fundadorPremios?: string[];
   /** Prêmios do Fundador cujo popup já foi mostrado (aditivo; ausente = nenhum). */
   fundadorAvisados?: string[];
+  /** EARLY ACCESS (29/11/2026, `utils/earlyAccess.ts`): dias ativos e prêmios CONFIRMADOS PELO SERVIDOR, e popups já vistos. */
+  eaDias?: string[];
+  eaPremios?: string[];
+  eaAvisados?: string[];
   /** 🌳 TALENTOS do usuário (Combate v3 / PR7). Um id por GRAU comprado (`utils/talents.ts`); o resto (pontos, bônus) é
    *  derivado do Vínculo (`bondLevelFor(totalXP)`, nunca persistido). Vetor inválido é descartado na carga e no servidor
    *  (`functions/api/save.js`). Sobrevive à degeneração. Leitura: `?? []`. */
@@ -1373,7 +1378,7 @@ function hydrateSave(rawState: Partial<GameState>): GameState {
     new Date(),
   );
   // 🔄 Concessão única do beta (`utils/betaResetGrant.ts`): idempotente pela flag `grants`.
-  return concederFundador(applyBetaResetGrant({
+  return curarPosseEarlyAccess(concederFundador(applyBetaResetGrant({
         ...loadedState,
         // Não basta ser array: cada ITEM é percorrido sem checagem (a virada faz
         // `activity.steps.length`). Item irrecuperável é DESCARTADO.
@@ -1938,7 +1943,10 @@ function hydrateSave(rawState: Partial<GameState>): GameState {
         fundadorUltimoDia: sanitizeFundadorUltimoDia(loadedState.fundadorUltimoDia),
         fundadorPremios: sanitizeFundadorPremios(loadedState.fundadorPremios),
         fundadorAvisados: sanitizeFundadorAvisados(loadedState.fundadorAvisados),
-      } as GameState));
+        eaDias: sanitizeEaDias(loadedState.eaDias),
+        eaPremios: sanitizeEaIds(loadedState.eaPremios),
+        eaAvisados: sanitizeEaIds(loadedState.eaAvisados),
+      } as GameState)));
 }
 
 /** Estado de instalação nova. Também é o fallback de qualquer falha de carga. */
@@ -2000,6 +2008,9 @@ function freshGameState(): GameState {
       // Conta NOVA: já nasce com a lista do Fundador (vazia), então nunca cai no critério de conta existente.
       fundadorDias: 0,
       fundadorPremios: [],
+      eaDias: [],
+      eaPremios: [],
+      eaAvisados: [],
       guildDonatedItem: null,
       claReceipts: [],
       bosqueArvores: {},

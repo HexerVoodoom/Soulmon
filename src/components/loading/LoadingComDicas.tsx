@@ -41,7 +41,8 @@ export function LoadingComDicas({ language, children }: { language: Language; ch
   const arte = arteDoMes().dicas;
   return createPortal(
     <div className="sm2-visor sm2-loading-sazonal" data-loading-dicas role="status">
-      <div className="sm2-loading-quadro">
+      {arte && !semArte && <img className="sm2-fundo-estendido" src={arte} alt="" aria-hidden="true" draggable={false} />}
+      <div className="sm2-loading-quadro sm2-quadro-seguro">
         {arte && !semArte && <img src={arte} alt="" draggable={false} onError={() => setSemArte(true)} />}
         <div className="sm2-loading-texto">
           <p className="sm2-loading-rotulo">{pt ? 'Dica' : 'Tip'}</p>

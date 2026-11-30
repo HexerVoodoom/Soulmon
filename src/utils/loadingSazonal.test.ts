@@ -18,8 +18,16 @@ describe('loadingSazonal — arte do mês pela virada UTC', () => {
     expect(arteDoMes(new Date('2026-12-15T12:00:00Z'), mapa)).toEqual({ abertura: '/a/l12.webp', dicas: '/a/d12.webp' });
   });
 
+  it('estreia (dono, 29/11/2026): novembro de 2026 já usa o Natal; novembro dos outros anos não', () => {
+    const natal = { abertura: '/a/l12.webp', dicas: '/a/d12.webp' };
+    expect(arteDoMes(new Date('2026-11-29T12:00:00Z'), mapa)).toEqual(natal);
+    expect(arteDoMes(new Date('2026-11-01T00:00:00Z'), mapa)).toEqual(natal);
+    expect(arteDoMes(new Date('2027-11-15T12:00:00Z'), mapa).abertura).toBeUndefined();
+    expect(arteDoMes(new Date('2027-01-15T12:00:00Z'), mapa).abertura).toBeUndefined();
+  });
+
   it('mês sem arte: tudo indefinido (a tela usa o quadro da marca)', () => {
-    expect(arteDoMes(new Date('2026-11-15T12:00:00Z'), mapa)).toEqual({ abertura: undefined, dicas: undefined });
+    expect(arteDoMes(new Date('2027-02-15T12:00:00Z'), mapa)).toEqual({ abertura: undefined, dicas: undefined });
   });
 
   it('os arquivos seguem loading-MM / loading-dicas-MM, dezembro existe e cabe em 250 KB', () => {

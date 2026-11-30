@@ -23,8 +23,11 @@ export const ARTES_SAZONAIS = indexarArtes(
 
 export const mesDaTemporada = (agora: Date | number = Date.now()): string => arenaSeasonKey(agora).slice(5, 7);
 
+/** ESTREIA (dono, 29/11/2026): o Natal entra já na publicação. Chave "AAAA-MM": vale só para aquele mês daquele ano. */
+const ESTREIA: Record<string, string> = { '2026-11': '12' };
+
 export function arteDoMes(agora: Date | number = Date.now(), mapa: Record<string, ArteDoMes> = ARTES_SAZONAIS): ArteDoMes {
-  const a = mapa[mesDaTemporada(agora)];
+  const a = mapa[ESTREIA[arenaSeasonKey(agora)] ?? mesDaTemporada(agora)];
   return { abertura: a?.abertura, dicas: a?.dicas };
 }
 
