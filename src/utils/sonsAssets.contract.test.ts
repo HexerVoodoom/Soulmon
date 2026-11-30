@@ -151,12 +151,12 @@ describe('S17 — as músicas em streaming (tema + Stone Hall Combat/Nightmare):
     expect(TODOS.reduce((s, a) => s + a.bytes, 0)).toBeLessThanOrEqual(TETO_S6_BYTES); // elas não entram nessa conta e nada mais saiu dela
   });
 
-  it('nenhum formato está em PRECACHE_URLS, e o sw.js não intercepta Range nem /sounds/tema- nem /sounds/musica-', () => {
+  it('nenhum formato está em PRECACHE_URLS, e o sw.js não grava Range nem música fora do pedido versionado do pré-download', () => {
     const sw = readFileSync(join(raiz, 'public', 'sw.js'), 'utf8');
     const lista = sw.match(/PRECACHE_URLS\s*=\s*\[([\s\S]*?)\]/)?.[1] ?? '';
     for (const f of FORMATOS_DAS_MUSICAS) expect(lista).not.toContain(f.url);
-    expect(sw).toMatch(/request\.headers\.get\('range'\)[\s\S]{0,80}\/sounds\/tema-/);
-    expect(sw).toMatch(/request\.headers\.get\('range'\)[\s\S]{0,140}\/sounds\/musica-/);
+    // §P-PREFETCH: sem cópia guardada, Range e tema/música sem `?h=` vão à rede sem gravar (comportamento em `tests/swSons.test.ts`).
+    expect(sw).toContain(String.raw`if (range || (!versionado && /^\/sounds\/(tema|musica)-/.test(url.pathname))) return fetch(request);`);
   });
 
   it('a pausa entre voltas e o fade-in são positivos (volta com respiro, não loop seco); o combate descansa menos que o tema', () => {

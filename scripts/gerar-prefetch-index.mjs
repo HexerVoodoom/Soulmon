@@ -1,8 +1,10 @@
 // Gera `dist/prefetch-index.json`: o índice do que o pré-download do onboarding baixa (`src/utils/prefetchOnboarding.ts`).
 // Sai do que EXISTE em `dist/assets` (nomes com hash de conteúdo), nunca de lista à mão: arte/chunk novo entra sozinho.
 //   essencial = todo o código (js/css/fontes) + artes de prédio/NPC/moldura/UI/fundo (por prefixo do nome);
-//   resto     = o demais (efeitos, sprites, ícones...), só no Wi-Fi.
-import { readdirSync, statSync, writeFileSync, existsSync } from 'node:fs';
+//   resto     = o demais (efeitos, sprites, ícones...) e os sons de `dist/sounds`, só no Wi-Fi.
+// Som não tem hash no nome: o índice leva `?h=<sha256 curto>`, que só muda quando o arquivo muda.
+import { readdirSync, readFileSync, statSync, writeFileSync, existsSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { resolve, dirname, extname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -34,6 +36,11 @@ export function gerarIndice(dist, agora = new Date()) {
   }
   // Código primeiro: é o que trava a navegação; depois a arte.
   essencial.sort((a, b) => Number(/\.(js|css)$/.test(b[0])) - Number(/\.(js|css)$/.test(a[0])));
+  const sons = resolve(dist, 'sounds');
+  for (const nome of existsSync(sons) ? readdirSync(sons).sort() : []) {
+    const conteudo = readFileSync(resolve(sons, nome));
+    resto.push([`/sounds/${nome}?h=${createHash('sha256').update(conteudo).digest('hex').slice(0, 12)}`, conteudo.length]);
+  }
   return { v: 1, built: agora.toISOString(), essencial, resto };
 }
 
