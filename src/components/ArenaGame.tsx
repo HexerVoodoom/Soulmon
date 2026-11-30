@@ -46,7 +46,7 @@ import { isStraySeed } from '../utils/strayFoes';
 import { RING_TAG, DODGE_TAG, PERSONAL_TAG, ELEMENT_ADVANTAGE_TAG } from './games/pveTags';
 import { CHEER_TAPS_FULL } from '../utils/energia';
 import { BattleStage, BATTLE_LAYER_STYLE } from './games/BattleStage';
-import { LoadingComDicas } from './loading/LoadingComDicas';
+import { LoadingComDicas, esperarLoadingNaTela } from './loading/LoadingComDicas';
 import { entrarNaSuperficie } from '../utils/musica';
 import { fxElementId, prefersReducedMotion, elementStrikeForm, foeStrikeForm, specialLabel, foeSpecialLabel, familiaDoNomeInimigo } from '../utils/combatFx';
 import { meleeImpactOf, chaveDaIdentidade } from '../utils/combate/golpeImpacto';
@@ -246,7 +246,7 @@ export function ArenaGame({
   useEffect(() => {
     let vivo = true;
     loadBestiaryPool()
-      .then(p => { if (vivo) { setPool(p); setFase('intro'); } })
+      .then(async p => { await esperarLoadingNaTela(); if (vivo) { setPool(p); setFase('intro'); } })
       // O pool é um import dinâmico de ~104 KB. Falhar nele (rede, cache
       // frio, bloqueio) não pode virar tela branca: a Arena diz o que houve e
       // oferece a saída, em vez de ficar girando para sempre.

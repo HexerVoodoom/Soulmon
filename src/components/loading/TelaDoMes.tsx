@@ -3,9 +3,10 @@ import poster from '../../assets/brand/intro-poster.webp';
 import { arteDoMes } from '../../utils/loadingSazonal';
 import { LoadingBar } from '../ui/LoadingBar';
 import type { Language } from '../../utils/i18n';
+import { MINIMO_LOADING_MS } from '../../utils/loadingMinimo';
 
 /** Tempo mínimo na tela (leitura), e o teto: rede ruim ou arte que não chega nunca prende o app. */
-export const MINIMO_TELA_DO_MES_MS = 1500;
+export const MINIMO_TELA_DO_MES_MS = MINIMO_LOADING_MS;
 export const TETO_TELA_DO_MES_MS = 4000;
 
 /**

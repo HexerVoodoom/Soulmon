@@ -1,7 +1,9 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, act, cleanup, fireEvent } from '@testing-library/react';
-import { LoadingComDicas, LIMIAR_DICAS_MS, resetarLoadingComDicas } from './LoadingComDicas';
+import { lazy, Suspense, type ReactElement } from 'react';
+import { LoadingComDicas, SeguraMinimo, LIMIAR_DICAS_MS, resetarLoadingComDicas } from './LoadingComDicas';
+import { MINIMO_LOADING_MS } from '../../utils/loadingMinimo';
 import { DICAS } from '../../utils/dicasDeLoading';
 
 beforeEach(() => { vi.useFakeTimers(); vi.setSystemTime(new Date('2026-12-10T12:00:00Z')); resetarLoadingComDicas(); });
@@ -61,5 +63,37 @@ describe('LoadingComDicas — só em carregamento longo', () => {
     passa(2000);
     render(<LoadingComDicas language="pt-BR" />);
     expect(tela()).toBeNull();
+  });
+});
+
+describe('mínimo de 2 s na tela (dono, 30/11/2026)', () => {
+  const passaAsync = (ms: number) => act(async () => { await vi.advanceTimersByTimeAsync(ms); });
+  const montar = (chegaEm: number) => {
+    const Conteudo = lazy(() => new Promise<{ default: () => ReactElement }>(r => setTimeout(() => r({ default: () => <p>pronto</p> }), chegaEm)));
+    render(<Suspense fallback={<LoadingComDicas language="pt-BR" />}><Conteudo /><SeguraMinimo /></Suspense>);
+  };
+
+  it('chegou logo depois de a tela aparecer: ela fica o mínimo e só então entra o conteúdo', async () => {
+    montar(LIMIAR_DICAS_MS + 100);
+    await passaAsync(LIMIAR_DICAS_MS);
+    await passaAsync(MINIMO_LOADING_MS - 50);
+    expect(tela()).not.toBeNull();
+    expect(screen.queryByText('pronto')).toBeNull();
+    await passaAsync(500);
+    expect(screen.getByText('pronto')).toBeTruthy();
+    expect(tela()).toBeNull();
+  });
+
+  it('carga mais longa que o mínimo sai quando termina, sem somar', async () => {
+    montar(6000);
+    await passaAsync(LIMIAR_DICAS_MS);
+    await passaAsync(6000 - LIMIAR_DICAS_MS + 400);
+    expect(screen.getByText('pronto')).toBeTruthy();
+  });
+
+  it('carga rápida não vê tela nem espera', async () => {
+    montar(100);
+    await passaAsync(LIMIAR_DICAS_MS - 50);
+    expect(screen.getByText('pronto')).toBeTruthy();
   });
 });
