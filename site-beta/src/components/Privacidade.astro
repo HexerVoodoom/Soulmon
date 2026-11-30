@@ -2,45 +2,74 @@
 import Base from '../layouts/Base.astro';
 import { b } from '../lib/base';
 import { TEXTOS, CONTATO, TERMOS, type Lang } from '../i18n/textos';
+import { TEXTOS_B } from '../i18n/textosB';
+import { PLAY_PUBLICA } from '../lib/fase';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = TEXTOS[lang];
 const pt = lang === 'pt';
 // PENDENTE DE REVISÃO DO DONO: texto e retenção são proposta (PLANO §8, §15); não é parecer jurídico.
-const blocos: [string, string[]][] = pt ? [
+const blocosCadastro: [string, string[]][] = pt ? [
   ['Quem cuida dos dados', [`Mateus Sperandio, responsável pelo projeto Soulmon. Contato: ${CONTATO}.`]],
-  ['O que guardamos', ['E-mail da conta Google; idioma; origem da visita (UTM) quando houver; versão desta política e data do aceite; leva, data do convite, data de instalação, data de entrada no teste fechado (opt-in), e último dia de uso do jogo (esses dois últimos marcados à mão pelo responsável).', 'Ao tocar em Entrar no beta, você aceita esta política e declara ter 18 anos ou mais. Guardamos a data do aceite, e não um campo separado para a declaração.', 'Não guardamos IP puro nem user-agent.']],
-  ['Para quê', ['Enviar o convite do beta, por ordem de inscrição, administrar as levas e a lista de espera e enviar avisos do beta. Seu e-mail é usado só para isso: o cadastro é apenas para o beta.', 'Base: seu consentimento, que você pode retirar a qualquer momento.']],
+  ['O que guardamos', ['E-mail da conta Google; idioma; origem da visita (UTM) quando houver; versão desta política e data do aceite; leva, data do convite, data de instalação, data de entrada no acesso antecipado (opt-in), e último dia de uso do jogo (esses dois últimos marcados à mão pelo responsável).', 'Ao tocar em Entrar no acesso antecipado, você aceita esta política e declara ter 18 anos ou mais. Guardamos a data do aceite, e não um campo separado para a declaração.', 'Não guardamos IP puro nem user-agent.']],
+  ['Para quê', ['Enviar o convite do acesso antecipado, por ordem de inscrição, administrar as levas e a lista de espera e enviar avisos do acesso antecipado. Seu e-mail é usado só para isso: o cadastro é apenas para o acesso antecipado.', 'Base: seu consentimento, que você pode retirar a qualquer momento.']],
   ['Proteção contra abuso', ['Para limitar tentativas, calculamos um hash do IP com chave secreta e data (HMAC). Esse hash é apagado na primeira tentativa de cadastro do dia seguinte, mesmo que essa tentativa seja inválida, e não fica junto da inscrição.', 'Também contamos, por dia, quantos cadastros deram certo e quantos falharam. É um número agregado, sem e-mail, IP ou qualquer dado pessoal.', 'O formulário usa o Cloudflare Turnstile, verificação anti-robô normalmente invisível, que processa dados técnicos do seu navegador sob as regras da Cloudflare.', 'Duplicatas são detectadas por um hash do e-mail normalizado.']],
   ['Quem processa', ['Cloudflare: hospedagem, banco de dados (D1), Turnstile e estatística de visitas sem cookies.', 'Resend: envia ao responsável um aviso de que houve inscrição. O aviso não contém o seu e-mail.']],
   ['Por quanto tempo', ['Os cadastros são removidos automaticamente 12 meses depois do cadastro (ou antes, se você pedir).', 'Depois de apagados, os dados ainda podem existir por até 7 dias no backup automático do D1, até expirarem sozinhos.']],
   ['Seus direitos', [`Você pode pedir acesso, correção ou remoção escrevendo do próprio endereço inscrito para ${CONTATO}. A remoção apaga o registro de verdade, ressalvado o backup de 7 dias acima.`, 'Quem recebeu um convite sem ter se inscrito pode pedir remoção da mesma forma.']],
   ['Cookies', ['Este site não grava cookies próprios e não tem banner porque não há o que aceitar. A estatística de visitas funciona sem cookies.']],
-  ['O jogo', ['Esta política cobre só o cadastro do beta. O uso do app segue os termos e a política do app.']],
+  ['O jogo', ['Esta política cobre só o cadastro do acesso antecipado. O uso do app segue os termos e a política do app.']],
 ] : [
   ['Who looks after the data', [`Mateus Sperandio, who runs the Soulmon project. Contact: ${CONTATO}.`]],
-  ['What we keep', ['Your Google account email; language; visit source (UTM) when present; version of this policy and date you accepted it; wave, invite date, install date, closed-test opt-in date, and last day the game was used (the last two set by hand by the project owner).', 'By tapping Join the beta, you accept this policy and declare you are 18 or older. We keep the date you accepted, not a separate field for the statement.', 'We do not keep raw IP addresses or user agents.']],
-  ['What for', ['To send the beta invite, in sign-up order, to run the waves and waiting list, and to send beta notices. Your email is used only for that: the sign-up is for the beta only.', 'Legal basis: your consent, which you can withdraw at any time.']],
+  ['What we keep', ['Your Google account email; language; visit source (UTM) when present; version of this policy and date you accepted it; wave, invite date, install date, early access opt-in date, and last day the game was used (the last two set by hand by the project owner).', 'By tapping Get early access, you accept this policy and declare you are 18 or older. We keep the date you accepted, not a separate field for the statement.', 'We do not keep raw IP addresses or user agents.']],
+  ['What for', ['To send the early access invite, in sign-up order, to run the waves and waiting list, and to send early access notices. Your email is used only for that: the sign-up is for early access only.', 'Legal basis: your consent, which you can withdraw at any time.']],
   ['Abuse protection', ['To limit attempts we compute a keyed, dated hash of your IP (HMAC). It is deleted on the first sign-up attempt of the following day, even if that attempt is invalid, and is not stored with your sign-up.', 'We also count, per day, how many sign-ups worked and how many failed. It is an aggregate number, with no email, IP or any personal data.', 'The form uses Cloudflare Turnstile, a usually invisible anti-bot check that processes technical data from your browser under Cloudflare rules.', 'Duplicates are detected through a hash of the normalized email.']],
   ['Who processes it', ['Cloudflare: hosting, database (D1), Turnstile and cookieless visit statistics.', 'Resend: sends the project owner a notice that a sign-up happened. The notice does not contain your email.']],
   ['How long', ['Sign-ups are removed automatically 12 months after the sign-up (or sooner if you ask).', 'After deletion, data may still exist for up to 7 days in the automatic D1 backup, until it expires.']],
   ['Your rights', [`You can request access, correction or removal by writing from the signed-up address to ${CONTATO}. Removal truly deletes the record, apart from the 7-day backup above.`, 'Anyone who got an invite without signing up can request removal the same way.']],
   ['Cookies', ['This site sets no cookies of its own and has no banner because there is nothing to accept. Visit statistics work without cookies.']],
-  ['The game', ['This policy covers only the beta sign-up. Using the app follows the app terms and policy.']],
+  ['The game', ['This policy covers only the early access sign-up. Using the app follows the app terms and policy.']],
 ];
+// Versão 2 (entrada direta pela Play, sem formulário). PENDENTE DE REVISÃO DO DONO; não é parecer jurídico.
+// Fontes dos fatos: functions/api/evento.js, public/_a.js e o coletor site-analytics.
+const blocosPlay: [string, string[]][] = pt ? [
+  ['Quem cuida dos dados', [`Mateus Sperandio, responsável pelo projeto Soulmon. Contato: ${CONTATO}.`]],
+  ['O que o site mede', ['Este site não pede cadastro nem e-mail.', 'Contamos, somados por dia: visitas, rolagem, tempo na página, seções vistas e cliques nos botões principais, com idioma, tipo de aparelho, país, categoria do site de origem e origem da campanha (UTM). Esses contadores não têm identificador de pessoa.', 'Uma ferramenta própria de estatística registra cada evento (página, cliques com o destino ou o texto do botão, seções, tempo, rolagem e interação com conteúdo incorporado) com data e hora, idioma, domínio de origem, UTM, país, tipo de aparelho, navegador, faixa de largura da tela, o número da sessão, um número da página vista e o código diário descrito abaixo.', 'Para contar visitas, ela usa um número de sessão guardado no seu navegador, que some quando a aba é fechada, e um código diário calculado a partir do IP, do navegador e de uma chave que muda a cada dia. IP e identificação do navegador não são gravados; o código diário e as chaves usadas ficam guardados no banco.']],
+  ['Para quê', ['Saber quais partes do site funcionam e de onde vêm as visitas. Não vendemos esses dados nem os usamos para anúncios.']],
+  ['Quem processa', ['Cloudflare: hospedagem, banco de dados e estatística de visitas sem cookies.']],
+  ['Por quanto tempo', ['Os registros de estatística, os contadores diários e as chaves diárias são apagados depois de 13 meses.']],
+  ['Quem se cadastrou antes', ['Se você se cadastrou pelo formulário antigo, guardamos o e-mail da conta Google e um código derivado dele (para evitar duplicatas), idioma, origem da visita, versão da política, datas do cadastro e do aceite, o número da leva e as datas do convite, da instalação, da entrada no teste e do último uso.', 'Esses cadastros são apagados 12 meses depois do cadastro, ou antes se você pedir. Podem existir por até 7 dias no backup automático do banco.']],
+  ['Seus direitos', [`Para pedir acesso, correção ou remoção, escreva para ${CONTATO}; no caso de cadastro, use o próprio endereço cadastrado.`]],
+  ['Cookies', ['Este site não grava cookies próprios.']],
+  ['O jogo', ['Esta política cobre só o site. O uso do app segue os termos e a política do app.']],
+] : [
+  ['Who looks after the data', [`Mateus Sperandio, who runs the Soulmon project. Contact: ${CONTATO}.`]],
+  ['What the site measures', ['This site asks for no sign-up and no email.', 'We count, added up per day: visits, scrolling, time on page, sections seen and clicks on the main buttons, with language, device type, country, referrer category and campaign source (UTM). These counters carry no personal identifier.', 'Our own statistics tool records each event (page, clicks with the destination or button text, sections, time, scrolling and interaction with embedded content) with date and time, language, referring domain, UTM, country, device type, browser, screen width range, the session number, a page view number and the daily code described below.', 'To count visits it uses a session number kept in your browser, which disappears when the tab is closed, and a daily code computed from your IP address, your browser and a key that changes every day. The IP address and browser identification are not stored; the daily code and the keys used are kept in the database.']],
+  ['What for', ['To learn which parts of the site work and where visits come from. We do not sell this data or use it for advertising.']],
+  ['Who processes it', ['Cloudflare: hosting, database and cookieless visit statistics.']],
+  ['How long', ['Statistics records, daily counters and daily keys are deleted after 13 months.']],
+  ['If you signed up before', ['If you signed up through the old form, we keep your Google account email and a code derived from it (to avoid duplicates), language, visit source, policy version, sign-up and acceptance dates, the wave number and the invite, install, test opt-in and last use dates.', 'These sign-ups are deleted 12 months after the sign-up, or sooner if you ask. They may exist for up to 7 days in the automatic database backup.']],
+  ['Your rights', [`To request access, correction or removal, write to ${CONTATO}; for a sign-up, use the signed-up address.`]],
+  ['Cookies', ['This site sets no cookies of its own.']],
+  ['The game', ['This policy covers only the site. Using the app follows the app terms and policy.']],
+];
+const blocos = PLAY_PUBLICA ? blocosPlay : blocosCadastro;
+const titulo = PLAY_PUBLICA ? (pt ? 'Privacidade do site' : 'Site privacy') : (pt ? 'Privacidade do cadastro do acesso antecipado' : 'Early access sign-up privacy');
+const resumo = PLAY_PUBLICA ? (pt ? 'Que dados o site do Soulmon mede.' : 'What data the Soulmon site measures.') : (pt ? 'Como o cadastro do acesso antecipado do Soulmon trata seus dados.' : 'How the Soulmon early access sign-up handles your data.');
+const versao = PLAY_PUBLICA ? (pt ? 'Versão 2, 2026.' : 'Version 2, 2026.') : (pt ? 'Versão 1, novembro de 2026.' : 'Version 1, November 2026.');
 ---
-<Base lang={lang} alternativa={t.outraPriv} aqui={t.priv} titulo={pt ? 'Privacidade do cadastro do beta | Soulmon' : 'Beta sign-up privacy | Soulmon'} desc={pt ? 'Como o cadastro do beta do Soulmon trata seus dados.' : 'How the Soulmon beta sign-up handles your data.'}>
+<Base lang={lang} alternativa={t.outraPriv} aqui={t.priv} titulo={`${titulo} | Soulmon`} desc={resumo}>
   <div class="legal">
     <div class="hero-barra">
       <a href={t.home} class="logo"><img src={b('/site/logo-240.webp')} width="240" height="252" alt={t.logoAlt} /></a>
       <a class="idioma" href={t.outraPriv} hreflang={t.outraCod} lang={t.outraCod}>{t.outraNome}</a>
     </div>
     <main>
-      <h1>{pt ? 'Privacidade do cadastro do beta' : 'Beta sign-up privacy'}</h1>
-      <p class="versao">{pt ? 'Versão 1, novembro de 2026.' : 'Version 1, November 2026.'}</p>
+      <h1>{titulo}</h1>
+      <p class="versao">{versao}</p>
       {blocos.map(([h, ps]) => <section><h2>{h}</h2>{ps.map((p) => <p>{p}</p>)}</section>)}
       <p><a href={TERMOS} rel="noopener">{t.rodape.termos}</a></p>
-      <p><a class="botao" href={`${t.home}#entrar`}>{t.cta}</a></p>
+      <p><a class="botao" href={`${t.home}#entrar`}>{TEXTOS_B[lang].cta}</a></p>
     </main>
   </div>
 </Base>
