@@ -745,3 +745,9 @@ export function injetarConcessoes(itens: readonly ShopItem[]): void {
   ALL_SHOP_ITEMS.length = 0;
   ALL_SHOP_ITEMS.push(...SHOP_ITEMS, ...TOURNAMENT_ITEMS, ...GUILD_ITEMS, ...RANK_ITEMS, ...SUBSCRIPTION_ITEMS, ...CONCESSOES_ITEMS);
 }
+
+/** COMIDA (comum, premium ou prato): usar fecha a Mochila (dono, 30/11/2026). Chip e item especial não. */
+export function isFoodKey(key: string): boolean {
+  const k = SPECIAL_ITEMS[key]?.kind;
+  return !k || k === 'premium' || k === 'dish';
+}

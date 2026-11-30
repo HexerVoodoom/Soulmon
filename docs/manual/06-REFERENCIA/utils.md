@@ -5048,6 +5048,8 @@ Dono da regra "OU ampulheta OU relógio" das criaturas de tempo (§324): `umMoti
 
 **Dono de:** o que um item dá (`nominalEffect`), o que entra neste save (`applyItem`, `previewItem`) e os textos PT/EN (`effectLines`, `effectNotes`, `effectSummary`, `dishGivesText`). Não tem número próprio: roda `applyFeed`/`applySpecialItem` e compara. **Régua:** `src/utils/itemEffects.test.ts`.
 
+**30/11/2026 (dono):** a fome aparece em valor bruto na unidade da barra (0..3; +1,5 / +3), sem "%": `HUNGER_TOKEN` marca o lugar do ícone e `hungerWords` o troca pela palavra em superfície só de texto (desktop). `shop.ts › isFoodKey` diz o que é comida.
+
 ### `src/utils/dishEffectText.ts` (29/11/2026)
 
 **Dono de:** `effectText`, o efeito do prato em texto (reexportado por `utils/restaurantCopy.ts`).

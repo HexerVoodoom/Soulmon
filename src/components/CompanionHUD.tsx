@@ -32,6 +32,7 @@ import { PetStageDecor, PetStageToques, PetStageBrilhos } from './PetStageDecor'
 import { PET_BACKGROUNDS, isDarkBackground } from '../utils/backgrounds';
 import { sleepZPlacement } from '../utils/sleepZ';
 import { showerPlacement } from '../utils/showerPlacement';
+import { isFoodKey } from '../utils/shop';
 import { statTip, type StatTipKind } from './home/statTips';
 
 /** C3 — o cenário pintado quando nenhum está equipado: o Quarto grátis,
@@ -1095,9 +1096,10 @@ export const CompanionHUD = memo(function CompanionHUD({
      animação de comer e o "+1" voltam por `feedAnim`, só quando o App aceitou —
      recusa não anima. */
   const handleUseItem = useCallback((emoji: string) => {
-    // A Mochila NÃO fecha ao usar (pedido do dono 22/11/2026): o item usado só
-    // atualiza a contagem; quem fecha é o jogador (X, Esc ou toque no véu).
+    // Usar COMIDA (botão ou arrasto) fecha a Mochila; o aviso do que entrou é um toast e continua à vista (dono, 30/11/2026).
+    // Chip e item especial não fecham (22/11/2026): quem fecha é o jogador.
     setPetIsTarget(false);
+    if (isFoodKey(emoji)) setMochilaOpen(false);
     onFeed?.(emoji);
   }, [onFeed]);
 

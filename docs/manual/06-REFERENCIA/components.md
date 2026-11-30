@@ -2767,6 +2767,8 @@ Modal "Avaliar / Agora nao" mostrado depois da evolucao (App.tsx).
 
 **Dono de:** o efeito de um item em tela (caixa Poder/Harmonia/Benevolência + linhas de fome, energia, vida e reforço): o que o item dá, ou o que entrou. **Régua:** `src/components/home/Mochila.efeitos.render.test.tsx`.
 
+**30/11/2026 (dono):** `HungerText` desenha o ícone da fome (nome em `alt`/`aria-label`) no card, no aviso, no Restaurante, na confirmação e no "Prato feito". Usar COMIDA (botão ou arrasto) fecha a Mochila; chip e item especial não (`CompanionHUD › handleUseItem`).
+
 ### `src/components/avisarGanhoDoItem.tsx` (29/11/2026)
 
 **Dono de:** o aviso depois de usar comida, prato ou chip, com o valor real aplicado. **Chamado por:** `src/App.tsx`. **Régua:** `src/components/home/Mochila.efeitos.render.test.tsx`.
