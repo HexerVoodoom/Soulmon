@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, fireEvent, waitFor, cleanup } from '@testing-library/react';
-import { HomeFeedbackButton } from './nav/HomeFeedbackButton';
+import { BugReportRow } from './BugReportRow';
 import { sendFeedback, buildFeedbackPayload } from '../utils/feedbackClient';
 
 const ok = (delivered = 'email') => new Response(JSON.stringify({ ok: true, delivered }), { status: 200 });
@@ -10,8 +10,8 @@ beforeEach(() => { vi.restoreAllMocks(); });
 afterEach(() => cleanup());
 
 async function abrir(language: 'pt-BR' | 'en-US' = 'pt-BR') {
-  const r = render(<HomeFeedbackButton language={language} />);
-  fireEvent.click(r.container.querySelector('[data-home-feedback]') as HTMLElement);
+  const r = render(<BugReportRow language={language} />);
+  fireEvent.click(r.container.querySelector('[data-opens="bug-report"]') as HTMLElement);
   // o modal é `lazy` (fora do chunk de entrada): espera o chunk montar
   await waitFor(() => expect(document.querySelector('[data-feedback-text]')).not.toBeNull());
   return r;
@@ -25,6 +25,11 @@ describe('FeedbackModal: fluxo', () => {
     const radios = [...document.querySelectorAll('[role="radio"]')].map(e => e.textContent);
     expect(radios).toEqual(['Feedback', 'Sugestão', 'Bug']);
     expect((q('[data-feedback-send]') as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it('o item do menu abre já com Bug marcado', async () => {
+    await abrir();
+    expect(document.querySelectorAll('[role="radio"]')[2].getAttribute('aria-checked')).toBe('true');
   });
 
   it('marca Bug, escreve, envia e mostra sucesso; payload sem identidade', async () => {
@@ -65,7 +70,7 @@ describe('FeedbackModal: fluxo', () => {
     fireEvent.click(q('[data-feedback-send]'));
     await waitFor(() => expect(q('[data-feedback-error]')).not.toBeNull());
     fireEvent.keyDown(document, { key: 'Escape' });
-    fireEvent.click(r.container.querySelector('[data-home-feedback]') as HTMLElement);
+    fireEvent.click(r.container.querySelector('[data-opens="bug-report"]') as HTMLElement);
     await waitFor(() => expect((q('[data-feedback-text]') as HTMLTextAreaElement).value).toBe('não perder'));
   });
 
