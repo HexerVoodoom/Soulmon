@@ -27,6 +27,7 @@ import { FeedBubble } from './home/FeedBubble';
 import { EvolveButton, EVOLVE_BTN_H } from './pixel/EvolveButton';
 import { sm2Button } from './form/FormKit';
 import { type SlotId, PET_TOP_OFFSET, PET_LIFT, PET_BOX, PET_RENDER, STAGE_HEIGHT, GROUND_Y } from '../utils/petStage';
+import { cenaArteCaixa } from '../utils/cenaArte';
 import { PetStageDecor, PetStageToques, PetStageBrilhos } from './PetStageDecor';
 import { PET_BACKGROUNDS, isDarkBackground } from '../utils/backgrounds';
 import { sleepZPlacement } from '../utils/sleepZ';
@@ -102,9 +103,9 @@ const RING_PX = 0;
 /* Beta-2 (3.3): a arte nasce de baixo de um degradê em cima (o topo da composição
    desce `CENA_DESCE` e deixaria uma quina) e some em degradê ANTES do chão
    (`GROUND_Y`, % da altura da composição), onde a linha pintada começa. */
-const CENA_ARTE_MASK = `linear-gradient(to bottom, transparent 0, #000 44px, #000 ${GROUND_Y - 18}%, transparent ${GROUND_Y - 1}%)`;
+const CENA_ARTE_MASK = `linear-gradient(to bottom, transparent 0, #000 16px, #000 ${GROUND_Y - 5}%, transparent ${GROUND_Y - 1}%)`;
 /** Beta-2 (3.3): quanto a composição desce na janela do palco (ver `stageDrop`). */
-const CENA_DESCE = 20;
+const CENA_DESCE = 23;
 /* A altura da faixa vem do token `--sm3-cena-h` (330 na referência de 390×844
    do mock aprovado; encolhe em tela baixa). Este é só o fallback do jsdom. */
 const STAGE_FALLBACK_H = 330;
@@ -551,6 +552,7 @@ export const CompanionHUD = memo(function CompanionHUD({
      então chão, decoração e pés do pet não se desencontram (só o alvo do carinho,
      ancorado na janela, soma a mesma conta). */
   const stageDrop = CENA_DESCE;
+  const arteCaixa = cenaArteCaixa(tela.h * VIEW_SCALE, stageDrop);
   /* C13 — qual dica de leitura está aberta (coração ou energia). Fecha com
      novo toque no mesmo ícone, toque na própria dica, toque fora ou Esc. */
   const [statAberto, setStatAberto] = useState<StatTipKind | null>(null);
@@ -1372,7 +1374,7 @@ export const CompanionHUD = memo(function CompanionHUD({
         {/* A janela do palco: ancora os CONTROLES que ficam por cima da tela
             (evoluir, balão, alvo do carinho) e é a caixa que dá a largura
             medida para a escala inteira do visor. */}
-        <div className="sm2-device-stage sm3-cena" ref={stageRef}>
+        <div className="sm2-device-stage sm3-cena" ref={stageRef} data-cena-pintada={cenarioBase ? '' : undefined}>
         {/* ── O VISOR — elemento de marca nº 1 ────────────────────────────────
             O palco deixa de ser um retângulo de raio 28 e passa a ser a TELA de
             um aparelho v-pet: bisel de cobre por fora, interior escuro nos dois
@@ -1444,7 +1446,9 @@ export const CompanionHUD = memo(function CompanionHUD({
               data-cena-arte
               style={{
                 position: 'absolute',
-                inset: 0,
+                left: 0,
+                right: 0,
+                ...arteCaixa,
                 pointerEvents: 'none',
                 background: `${cenario} center bottom / cover no-repeat`,
                 imageRendering: 'auto', // arte PINTADA reduzida: suavizada (o pixelated do palco é para os sprites; nearest aqui vira serrilhado)

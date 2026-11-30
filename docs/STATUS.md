@@ -1,5 +1,8 @@
 # Status do Soulmon — registro vivo
 
+> ## 29/11/2026 — Home nova: fundo e moldura pintados (`feat/home-moldura`)
+> - **Feito (#1369):** no tema escuro, fundo e moldura novos atrás da UI (`.sm2-home-bg`); cena 268 px (250 em tela baixa; eram 244/232); costuras 16/12 px (eram 44/44). Layout e peças do mockup; sem molduras laterais (variante A, escolha do dono em 30/11/2026). Tema claro mantém o fundo antigo. Régua: `src/home.molduraEFundo.contract.test.ts`.
+
 > ## 29/11/2026 — Carta de pré-lançamento e prêmios de beta tester (`feat/pre-lancamento-beta`)
 > - **Feito (PR #1367):** carta global a partir de 30/11 12:00 BRT; skin de widget e moldura de avatar para contas usadas antes de 01/12 00:00 BRT, resgate até 31/01/2027, concedidas só no servidor, mais acesso vitalício (versão completa, sem Créditos) no login. Arte final da P6 instalada. **Merge só depois da revisão de segurança.**
 > - **Em aberto:** texto aprovado e revisão de segurança com parecer de mergear; conferir o deploy antes de 30/11 12:00 BRT.
