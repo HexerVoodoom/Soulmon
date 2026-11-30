@@ -149,6 +149,10 @@ export interface ArenaGameProps {
 const spriteDoInimigo = (e: ArenaEnemy): string =>
   (arenaFoeKey(e) === RAVEN_ENTRY.key ? rosterSpriteOf(RAVEN_ENTRY) : undefined) ?? (e.ramoKey || e.paraleloKey || e.formaKey ? rosterSpriteOf(rosterEntryOfKey((e.ramoKey || e.paraleloKey || e.formaKey)!)!) : undefined) ?? (e.chefeUltra ? (INIMIGOS_API_ART[`${e.chefeUltra}-ultra`] ?? novoSoulmonById(e.chefeUltra)?.sprite('ultra')) : undefined) ?? (e.artFile ? COMBINADOS_ART[e.artFile] : undefined) ?? novoSoulmonById(e.creature)?.sprite(e.form ?? 'champion') ?? getDungeonEnemySprite(e.tier).sprite;
 
+/** A arte da rodada `n` (cenário da run + inimigos), com o MESMO sorteio de `montarRodada`: entrada e pré-carga do round N+1. */
+export const artesDaRodada = (seed: number, n: number, ladder: number, level: number): string[] =>
+  [arenaSceneOfSeed(seed).bg, ...arenaFoesOfSeed(seed, n, ladder, level).map(spriteDoInimigo)];
+
 export function ArenaGame({
   evolutionStage, demoCharacterId, language, skills, petElement, petBase, attrs, seed: chosenSeed, onEarnPoints, onElementsDefeated, onEnemySeen, onRunEnd, ladder = 0, onBeginRun, onExit,
 }: ArenaGameProps) {
@@ -389,10 +393,9 @@ export function ArenaGame({
   // Durante a rodada N, baixa e decodifica a arte da N+1 (e o cenário da run), com o MESMO sorteio de `montarRodada`.
   useEffect(() => {
     if (fase !== 'luta') return;
-    const prox = rodada < ARENA_ROUNDS
-      ? arenaFoesOfSeed(runSeedRef.current, rodada + 1, runLadderRef.current, jogadorRef.current.combatant.level).map(spriteDoInimigo)
-      : [];
-    void preloadImages([cenaDaRun.bg, ...prox]);
+    void preloadImages(rodada < ARENA_ROUNDS
+      ? artesDaRodada(runSeedRef.current, rodada + 1, runLadderRef.current, jogadorRef.current.combatant.level)
+      : [cenaDaRun.bg]);
   }, [fase, rodada, cenaDaRun]);
 
   const proximaRodada = useCallback(() => {

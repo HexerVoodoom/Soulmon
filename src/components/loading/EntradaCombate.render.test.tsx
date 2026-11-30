@@ -3,10 +3,10 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, act, cleanup } from '@testing-library/react';
 import { lazy, useEffect, type ReactElement } from 'react';
 import { EntradaCombate } from './EntradaCombate';
-import { MINIMO_LOADING_MS } from '../../utils/loadingMinimo';
+import { MINIMO_LOADING_MS, TETO_LOADING_MS } from '../../utils/loadingMinimo';
 
 beforeEach(() => { vi.useFakeTimers(); });
-afterEach(() => { cleanup(); vi.useRealTimers(); });
+afterEach(() => { cleanup(); vi.useRealTimers(); vi.unstubAllGlobals(); });
 const tela = () => document.querySelector('[data-loading-combate]');
 const passa = (ms: number) => act(async () => { await vi.advanceTimersByTimeAsync(ms); });
 
@@ -39,6 +39,42 @@ describe('EntradaCombate', () => {
     expect(tela()).not.toBeNull();
     await passa(400); // folga do React ao revelar uma fronteira suspensa
     expect(screen.getByText('jogo')).toBeTruthy();
+    expect(tela()).toBeNull();
+  });
+
+  const ui = (carregar: () => Promise<unknown>) =>
+    <EntradaCombate tela="arena" language="pt-BR" carregar={carregar}><img src="/cena.webp" alt="jogo" /></EntradaCombate>;
+
+  it('espera a carga e o decode das imagens do conteúdo antes de sair', async () => {
+    let libera!: () => void;
+    vi.stubGlobal('Image', class { src = ''; decode() { return this.src === '/cena.webp' ? new Promise<void>(r => { libera = r; }) : Promise.resolve(); } });
+    render(ui(() => Promise.resolve()));
+    await passa(MINIMO_LOADING_MS + 500);
+    expect(screen.getByAltText('jogo')).toBeTruthy();
+    expect(tela()).not.toBeNull();
+    await act(async () => { libera(); });
+    await passa(0);
+    expect(tela()).toBeNull();
+  });
+
+  it('erro (offline) não prende: passa depois do mínimo', async () => {
+    vi.stubGlobal('Image', class { src = ''; decode() { return Promise.reject(new Error('offline')); } });
+    render(ui(() => Promise.reject(new Error('offline'))));
+    await passa(MINIMO_LOADING_MS - 1);
+    expect(screen.queryByAltText('jogo')).toBeNull();
+    await passa(1);
+    await passa(0);
+    expect(tela()).toBeNull();
+  });
+
+  it('carga e decode pendurados: segue no teto, sem somar um teto ao outro', async () => {
+    vi.stubGlobal('Image', class { src = ''; decode() { return new Promise<void>(() => {}); } });
+    render(ui(() => new Promise(() => {})));
+    await passa(TETO_LOADING_MS - 1);
+    expect(screen.queryByAltText('jogo')).toBeNull();
+    await passa(1);
+    await passa(0);
+    expect(screen.getByAltText('jogo')).toBeTruthy();
     expect(tela()).toBeNull();
   });
 });
