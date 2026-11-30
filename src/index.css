@@ -3808,7 +3808,6 @@ span.sm2-potion-icon[data-prato-art] { font-size: 120px; } /* emoji do prato sem
   /* A barra de carregamento (REGISTRO §50): sem brilho e o preenchimento da
      splash anda em PASSOS; o do componente já anda em passos em JS. */
   .sm2-loadbar i { transition: none !important; box-shadow: none !important; }
-  #splash .sm2-loadbar i { animation: sm2-loadbar-boot-steps 14s steps(5, end) forwards !important; }
   /* Spritesheet: para no ÚLTIMO quadro (o estado final do efeito), sem varrer. */
   .sm-sheet { animation: none !important; background-position-x: calc(-1 * var(--sm-sheet-w) + var(--sm-sheet-w) / var(--sm-sheet-frames)) !important; }
   /* A varredura da sintonia NÃO TOCA (§6 da spec). O corte de verdade é em JS
@@ -5265,7 +5264,7 @@ details[open] > .sm2-details-summary .sm2-details-chevron { transform: rotate(18
   -webkit-font-smoothing: none;
   image-rendering: pixelated;
 }
-#splash { z-index: 9999; transition: opacity .22s ease .12s; }
+#splash { z-index: 9999; transition: opacity .22s ease .12s; container-type: size; }
 #splash.done { opacity: 0; pointer-events: none; }
 /* O reflexo do vidro, sem raio (é a tela inteira). */
 .sm2-splash > .sm2-viewport-glass { border-radius: 0; }
@@ -5365,7 +5364,7 @@ details[open] > .sm2-details-summary .sm2-details-chevron { transform: rotate(18
   background: color-mix(in srgb, var(--lb) 12%, transparent);
   transition: opacity .22s ease;
 }
-.sm2-visor .sm2-loadbar, .sm2-loadbar-boot { --lb: var(--sm2-primary-ink); }
+.sm2-visor .sm2-loadbar { --lb: var(--sm2-primary-ink); }
 .sm2-loadbar i {
   display: block;
   height: 100%;
@@ -5379,11 +5378,6 @@ details[open] > .sm2-details-summary .sm2-details-chevron { transform: rotate(18
 .sm2-loadbar.is-done i { width: 100% !important; }
 .sm2-loadbar-still i { transition: none; box-shadow: none; }
 /* Splash: preenchimento assintótico em CSS puro (sobe rápido, desacelera, para em 92%). */
-#splash .sm2-loadbar i { animation: sm2-loadbar-boot 14s cubic-bezier(.12,.7,.25,1) forwards; }
-#splash .sm2-loadbar.is-done { opacity: 1; }
-#splash .sm2-loadbar.is-done i { animation: none; }
-@keyframes sm2-loadbar-boot { from { width: 4%; } to { width: 92%; } }
-@keyframes sm2-loadbar-boot-steps { from { width: 4%; } to { width: 80%; } }
 
 /* LOJA (canvas §26) — o card-aparelho: a arte no mini-visor, o véu do travado, a barra da missão.
    Nenhum token novo; o resto do card é inline em `ShopModal.tsx`. */
@@ -8414,7 +8408,6 @@ html:not([data-ui="minimal"]) .sm2-moldura-modal--correio .sm2-area-back[data-ba
   padding: 0 calc(24px + env(safe-area-inset-right, 0px)) env(safe-area-inset-bottom, 0px) calc(24px + env(safe-area-inset-left, 0px)); }
 .sm2-loading-quadro { container-type: size; }
 .sm2-loading-quadro > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
-.sm2-loading-barra { position: absolute; left: 0; right: 0; top: 65%; display: flex; justify-content: center; }
 .sm2-loading-texto { position: absolute; left: 12%; right: 12%; top: 22%; height: 48%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3cqh; text-align: center; overflow: hidden; }
 .sm2-loading-rotulo { margin: 0; font-family: var(--sm2-font-pixel); font-size: var(--sm2-text-sm); letter-spacing: .16em; text-transform: uppercase; color: var(--sm2-primary-ink); }
 .sm2-loading-dica { margin: 0; font-family: var(--sm2-font-text); font-size: clamp(var(--sm2-text-sm), 5cqw, var(--sm2-text-lg)); line-height: var(--sm2-leading-body); color: var(--sm2-ink); text-wrap: balance; }

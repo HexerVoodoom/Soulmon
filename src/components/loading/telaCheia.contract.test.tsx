@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /**
- * TELA CHEIA SEM FAIXAS (dono, 29/11/2026): vídeo de abertura, tela do mês e dicas preenchem qualquer proporção. A arte
+ * TELA CHEIA SEM FAIXAS (dono, 29/11/2026): vídeo de abertura e dicas preenchem qualquer proporção. A arte
  * 9:16 cobre a tela, o corte nunca passa da área segura (logo e texto) e o que sobra é o fundo estendido. A geometria em
  * aparelho é provada por captura; aqui ficam as peças que a sustentam.
  */
@@ -8,7 +8,6 @@ import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, cleanup, fireEvent, act } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { TelaDoMes } from './TelaDoMes';
 import { LoadingComDicas, LIMIAR_DICAS_MS, resetarLoadingComDicas } from './LoadingComDicas';
 import { IntroScreen } from '../IntroScreen';
 
@@ -32,15 +31,6 @@ describe('loading e abertura em tela cheia', () => {
     expect(regra('.sm2-fundo-estendido')).toContain('object-fit: cover');
     expect(regra('.sm2-intro-art')).toContain('max(100cqw, calc(100cqh * 9 / 16))');
     expect(regra('.sm2-intro-art')).toContain('125cqw, 82.7cqh');
-  });
-
-  it('tela do mês: fundo estendido atrás da arte', () => {
-    vi.useFakeTimers(); vi.setSystemTime(new Date('2026-12-10T12:00:00Z'));
-    render(<TelaDoMes language="pt-BR" onDone={() => {}} />);
-    const fundo = document.querySelector('[data-tela-do-mes] > img.sm2-fundo-estendido')!;
-    expect(fundo.getAttribute('src')).toContain('loading-12');
-    expect(fundo.getAttribute('alt')).toBe('');
-    expect(document.querySelector('.sm2-quadro-seguro > img')!.getAttribute('src')).toContain('loading-12');
   });
 
   it('dicas: fundo estendido, que some junto com a arte que falha', () => {

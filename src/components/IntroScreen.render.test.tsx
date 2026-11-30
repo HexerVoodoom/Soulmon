@@ -5,7 +5,6 @@ import { renderWithCss as render, computed } from '../test/renderEnv';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { IntroScreen } from './IntroScreen';
-import { MINIMO_TELA_DO_MES_MS } from './loading/TelaDoMes';
 
 const nav = navigator as unknown as { userActivation?: unknown };
 /** Já houve gesto na sessão: a tela de abertura é pulada (os testes do vídeo partem daqui). */
@@ -29,23 +28,28 @@ describe('IntroScreen — a continuação do boot no visor', () => {
     expect(alvo.getAttribute('tabindex')).toBe('0');
     fireEvent.keyDown(alvo, { key: 'Enter' });
     act(() => { vi.advanceTimersByTime(450); });
-    // 29/11/2026: o vídeo acabou, entra a tela do mês; o app só abre depois do mínimo de leitura.
-    expect(onFinish).not.toHaveBeenCalled();
-    expect(document.querySelector('video')).toBeNull();
-    const arte = document.querySelector('[data-tela-do-mes] .sm2-quadro-seguro > img')!;
-    fireEvent.load(arte);
-    await act(async () => { await vi.advanceTimersByTimeAsync(MINIMO_TELA_DO_MES_MS + 20); });
     expect(onFinish).toHaveBeenCalledTimes(1);
     vi.useRealTimers();
   });
 
-  it('o fim natural do vídeo também passa pela tela do mês, vídeo primeiro', () => {
+  it('o fim natural do vídeo abre o app direto, sem segunda tela de loading (§P-ABERTURA-UNICA)', () => {
     const onFinish = vi.fn();
     render(<IntroScreen onFinish={onFinish} />);
-    expect(document.querySelector('[data-tela-do-mes]')).toBeNull();
     fireEvent.ended(document.querySelector('video')!);
-    expect(document.querySelector('[data-tela-do-mes]')).not.toBeNull();
+    expect(onFinish).toHaveBeenCalledTimes(1);
+  });
+
+  it('re-render do pai não encurta o vídeo para o tempo de reserva', () => {
+    vi.useFakeTimers();
+    const onFinish = vi.fn();
+    const { rerender } = render(<IntroScreen onFinish={() => onFinish()} />);
+    const video = document.querySelector('video')!;
+    Object.defineProperty(video, 'duration', { value: 10 });
+    fireEvent.loadedMetadata(video);
+    rerender(<IntroScreen onFinish={() => onFinish()} />);
+    act(() => { vi.advanceTimersByTime(5000); });
     expect(onFinish).not.toHaveBeenCalled();
+    vi.useRealTimers();
   });
 
   it('o vídeo é `cover` dentro do vidro e o fundo é o token do visor, não um literal', () => {
