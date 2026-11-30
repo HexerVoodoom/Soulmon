@@ -3,3 +3,5 @@
 // Fluxo antigo (grupo + opt-in): PUBLIC_PLAY_PUBLICA=0 npm run build
 export const PLAY_PUBLICA: boolean = import.meta.env.PUBLIC_PLAY_PUBLICA !== '0';
 export const PLAY_URL = 'https://play.google.com/store/apps/details?id=com.soulmon';
+// Enquanto a ficha dá 404 nada linka para ela. Quando abrir sem login: trocar para true, build e deploy.
+export const PLAY_ABERTA: boolean = false;

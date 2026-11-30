@@ -16,7 +16,7 @@ import midia from '../content/midia.json';
 import assets from '../content/assets.json';
 import { TEXTOS, CONTATO, TERMOS, type Lang } from '../i18n/textos';
 import { TEXTOS_B, PRODUCAO } from '../i18n/textosB';
-import { PLAY_PUBLICA, PLAY_URL } from '../lib/fase';
+import { PLAY_ABERTA, PLAY_PUBLICA, PLAY_URL } from '../lib/fase';
 import { CAMINHOS, PRINCIPAL, sprite } from '../lib/arvore.mjs';
 interface Props { lang: Lang; principal?: boolean }
 const { lang, principal = false } = Astro.props;
@@ -50,8 +50,8 @@ const CHECK_SVG = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="
 const premioArte = (id: string) => (temSprite(`/premios/${id}.webp`) ? b(`/premios/${id}.webp`) : null);
 const MAO_SVG = `<svg viewBox="-1 0 22 15" width="66" height="45" shape-rendering="crispEdges"><g fill="#101418"><rect x='8' y='2' width='11' height='5'/><rect x='2' y='3' width='10' height='11'/><rect x='9' y='5' width='5' height='4'/><rect x='9' y='7' width='5' height='4'/><rect x='9' y='9' width='4' height='4'/><rect x='4' y='1' width='6' height='4'/><rect x='-1' y='2' width='5' height='12'/></g><g fill="#fff"><rect x='9' y='3' width='9' height='3'/><rect x='3' y='4' width='8' height='9'/><rect x='10' y='6' width='3' height='2'/><rect x='10' y='8' width='3' height='2'/><rect x='10' y='10' width='2' height='2'/><rect x='5' y='2' width='4' height='2'/><rect x='0' y='3' width='3' height='10'/></g><g fill="#b8c4cc"><rect x='10' y='8' width='3' height='0.6'/><rect x='10' y='10' width='3' height='0.6'/><rect x='2' y='3' width='1' height='10'/><rect x='4' y='12' width='6' height='1'/></g></svg>`;
 const prod = PRODUCAO[lang];
-const CTA_HREF = PLAY_PUBLICA ? PLAY_URL : '#entrar';
-const FAQ = PLAY_PUBLICA ? [...x.faq.itens.map(([q, a]) => prod.faq[q] ?? [q, a]), prod.steam.faq] : x.faq.itens;
+const CTA_HREF = PLAY_PUBLICA && PLAY_ABERTA ? PLAY_URL : '#entrar';
+const FAQ = PLAY_PUBLICA ? [...x.faq.itens.map(([q, a]) => { const [p, r] = prod.faq[q] ?? [q, a]; return !PLAY_ABERTA && (q === 'Quando vou ter acesso?' || q === 'When will I get access?') ? [p, prod.breve.quando] : [p, r]; }), prod.steam.faq] : x.faq.itens;
 const PASSO_HREF = ['https://groups.google.com/g/soulmon-testers', 'https://play.google.com/apps/testing/com.soulmon', 'https://play.google.com/store/apps/details?id=com.soulmon'];
 const IG = '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5.2"/><circle cx="12" cy="12" r="4.1"/><circle cx="17.4" cy="6.6" r="1" fill="currentColor" stroke="none"/></svg>';
 const BANDEIRA_PT = '<svg class="bandeira" viewBox="0 0 28 20" width="34" height="24" aria-hidden="true"><rect width="28" height="20" rx="3" fill="#009c3b"/><path d="M14 2.5 25.5 10 14 17.5 2.5 10Z" fill="#ffdf00"/><circle cx="14" cy="10" r="4.6" fill="#002776"/><path d="M9.6 9.1c3-.9 6.2-.5 8.8 1.2" stroke="#fff" stroke-width=".9" fill="none"/></svg>';
@@ -293,7 +293,7 @@ const COLETE: Record<string, Record<string, [string, string][]>> = {
         <ul class="vb-itens">
           {prod.steam.itens.map((it) => <li>{it}</li>)}
         </ul>
-        <p class="grupo-nota">{prod.steam.nota}</p>
+        <p class="grupo-nota">{PLAY_ABERTA ? prod.steam.nota : prod.breve.steam}</p>
       </div>
     </section>
     )}
@@ -336,11 +336,13 @@ const COLETE: Record<string, Record<string, [string, string][]>> = {
       <div class="cen-fundo" aria-hidden="true" style={cen('cen-atelier')}></div>
       <div class="entrar-cab">
         <h2 id="entrar-h">{PLAY_PUBLICA ? prod.entrar.h2 : e.h2}</h2>
-        <p class="frase">{PLAY_PUBLICA ? prod.entrar.frase : x.fundador.nota}</p>
+        <p class="frase">{PLAY_PUBLICA ? (PLAY_ABERTA ? prod.entrar.frase : prod.breve.frase) : x.fundador.nota}</p>
       </div>
       {PLAY_PUBLICA ? (
         <div class="inscrever-caixa">
-          <a class="botao primario grande" href={PLAY_URL} data-cta data-sa="d-play"><Fragment set:html={PLAY} /><span>{prod.entrar.play}</span></a>
+          {PLAY_ABERTA
+            ? <a class="botao primario grande" href={PLAY_URL} data-cta data-sa="d-play"><Fragment set:html={PLAY} /><span>{prod.entrar.play}</span></a>
+            : <p class="frase"><strong>{prod.breve.play}</strong></p>}
           <p class="grupo-nota">{x.fundador.nota}</p>
         </div>
       ) : (

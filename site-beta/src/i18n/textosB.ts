@@ -216,6 +216,7 @@ const en: typeof pt = {
 export const PRODUCAO = {
   pt: {
     entrar: { h2: 'Como entrar', frase: 'Instale pela Play Store e comece.', play: 'Baixar na Play Store' },
+    breve: { frase: 'O acesso antecipado abre pela Play Store.', play: 'Disponível em breve na Google Play', quando: 'Em breve: o acesso antecipado abre pela Play Store.', steam: 'No Android, o acesso antecipado chega em breve.' },
     steam: {
       eyebrow: 'PLAY STORE 01/01/2027 · STEAM EM JANEIRO', h2: 'Seu Soulmon também no computador.',
       p: 'A versão Steam, para Windows, vai levar o seu Soulmon para a área de trabalho.',
@@ -237,6 +238,7 @@ export const PRODUCAO = {
   },
   en: {
     entrar: { h2: 'How to join', frase: 'Install from the Play Store and start.', play: 'Get it on Google Play' },
+    breve: { frase: 'Early access opens through the Play Store.', play: 'Coming soon to Google Play', quando: 'Soon: early access opens through the Play Store.', steam: 'Early access is coming soon on Android.' },
     steam: {
       eyebrow: 'PLAY STORE JAN 1ST, 2027 · STEAM IN JANUARY', h2: 'Your Soulmon on your computer too.',
       p: 'The Steam version for Windows will bring your Soulmon to your desktop.',

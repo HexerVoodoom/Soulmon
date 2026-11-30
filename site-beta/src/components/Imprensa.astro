@@ -6,7 +6,7 @@ import { existsSync, readdirSync } from 'node:fs';
 import { b } from '../lib/base';
 import { CAMINHOS, PRINCIPAL, sprite } from '../lib/arvore.mjs';
 import { TEXTOS, CONTATO, type Lang } from '../i18n/textos';
-import { PLAY_URL } from '../lib/fase';
+import { PLAY_ABERTA, PLAY_URL } from '../lib/fase';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = TEXTOS[lang]; const pt = lang === 'pt';
@@ -50,7 +50,7 @@ const L = pt ? {
     ['Widget Android', 'A criatura na tela inicial do celular.'],
   ],
   midiaH: 'Vídeos e capturas', semMidia: 'Em produção.',
-  contatoH: 'Contato', contato: 'Imprensa e criadores:', play: 'Ficha na Play Store', voltar: 'Voltar ao site',
+  contatoH: 'Contato', contato: 'Imprensa e criadores:', play: 'Ficha na Play Store', breve: 'Disponível em breve na Google Play.', voltar: 'Voltar ao site',
 } : {
   titulo: 'Press and creators', desc: 'Soulmon logo, creatures, texts and fact sheet for coverage.',
   intro: 'Soulmon material for articles, videos and streams. Feel free to use it when covering the game.',
@@ -88,7 +88,7 @@ const L = pt ? {
     ['Android widget', 'Your creature on the phone home screen.'],
   ],
   midiaH: 'Videos and screenshots', semMidia: 'In production.',
-  contatoH: 'Contact', contato: 'Press and creators:', play: 'Play Store page', voltar: 'Back to the site',
+  contatoH: 'Contact', contato: 'Press and creators:', play: 'Play Store page', breve: 'Coming soon to Google Play.', voltar: 'Back to the site',
 };
 const LOGOS = ['soulmon-logo-completo', 'soulmon-logo-compacto'];
 const arq = (n: string) => b(`/imprensa/soulmons/${n}.png`);
@@ -133,7 +133,7 @@ const nomes = t.ciclo.nomes;
         {videos.map((f) => <figure><video controls playsinline preload="none" src={b(`/imprensa/midia/${f}`)}></video><figcaption><a href={b(`/imprensa/midia/${f}`)} download>{f}</a></figcaption></figure>)}
         {telas.length > 0 && <ul class="im-telas">{telas.map((f) => <li><a href={b(`/imprensa/midia/${f}`)} download><img src={b(`/imprensa/midia/${f}`)} alt={f} loading="lazy" width="270" height="480" /></a></li>)}</ul>}
       </section>
-      <section><h2>{L.contatoH}</h2><p>{L.contato} <a href={`mailto:${CONTATO}`}>{CONTATO}</a></p><p><a href={PLAY_URL}>{L.play}</a></p></section>
+      <section><h2>{L.contatoH}</h2><p>{L.contato} <a href={`mailto:${CONTATO}`}>{CONTATO}</a></p><p>{PLAY_ABERTA ? <a href={PLAY_URL}>{L.play}</a> : L.breve}</p></section>
       <p><a class="botao contorno" href={t.home}>{L.voltar}</a></p>
     </main>
   </div>
