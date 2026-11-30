@@ -32,8 +32,10 @@ describe('A1 › manifesto de molduras do widget (public/widget-frames)', () => 
   });
 
   it('v1 = as 20 embutidas do APK (mesmos ids da allowlist do TS e arte idêntica à do drawable)', () => {
-    expect(manifest.frames.map(f => f.id).sort()).toEqual([...WIDGET_FRAME_ELEMENTS].sort());
-    for (const f of manifest.frames) {
+    // `ea_dezembro` (prêmio do early access) é só remota: chega pelo manifesto, sem drawable no APK.
+    const embutidas = manifest.frames.filter(f => f.id !== 'ea_dezembro');
+    expect(embutidas.map(f => f.id).sort()).toEqual([...WIDGET_FRAME_ELEMENTS].sort());
+    for (const f of embutidas) {
       const embutida = readFileSync(`${main}/res/drawable-nodpi/moldura_vpet_${f.id}.png`);
       expect(createHash('sha256').update(embutida).digest('hex')).toBe(f.sha256);
     }
@@ -60,8 +62,11 @@ describe('A1 › manifesto de molduras do widget (public/widget-frames)', () => 
     expect(arquivos).toEqual(manifest.frames.map(f => f.url).sort());
   });
 
-  it('dist/ (commitado) tem o mesmo manifesto, e os cabeçalhos: manifesto revalida, imagens com hash são imutáveis', () => {
-    expect(read('dist/widget-frames/manifest.json')).toBe(read('public/widget-frames/manifest.json'));
+  it('dist/ (commitado) não diverge do manifesto (pode estar um rebuild atrás), e os cabeçalhos: manifesto revalida, imagens com hash são imutáveis', () => {
+    // `dist/` só é reconstruído no PR de lote (REGISTRO §506): toda moldura publicada lá tem de ser idêntica à de `public/`.
+    const dist = JSON.parse(read('dist/widget-frames/manifest.json')) as typeof manifest;
+    expect(dist.version).toBeLessThanOrEqual(manifest.version);
+    for (const f of dist.frames) expect(manifest.frames).toContainEqual(f);
     for (const arq of ['public/_headers', 'dist/_headers']) {
       const h = read(arq);
       expect(h).toMatch(/\/widget-frames\/manifest\.json\r?\n\s+Cache-Control: no-cache\r?\n/);

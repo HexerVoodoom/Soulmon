@@ -82,6 +82,7 @@ export const PRESENTATION_ORDER = [
   'dayGoals',
   'checkIn',
   'fundador',
+  'earlyAccess',
   'levelUp',
   'evolveTask',
   'groveMilestone',

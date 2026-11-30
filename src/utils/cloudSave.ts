@@ -21,6 +21,7 @@ import { writeLocal, readLocal, removeLocal, writeFlag } from './safeStorage';
 import { preservarConflictBackup, saveTemProgresso, empurrarNoAnel } from './backupRing';
 import { resolveLanguage } from './i18n';
 import { lerRevisao, gravarRevisao, esquecerRevisao } from './saveRevision';
+import { publicarEarlyAccess } from './earlyAccess';
 
 export { lerRevisao, gravarRevisao, esquecerRevisao };
 
@@ -293,8 +294,10 @@ async function postar(saveId: string, state: unknown, base: number | null, opts:
     }
     // Revisão nova (tolerante: corpo sem revision = não grava). Resposta atrasada não faz recuar.
     try {
-      const r = revisaoDoCorpo(await res.json());
+      const corpo: unknown = await res.json();
+      const r = revisaoDoCorpo(corpo);
       if (r !== undefined && r >= (lerRevisao(saveId) ?? 0)) gravarRevisao(saveId, r);
+      publicarEarlyAccess(saveId, corpo); // prêmios do early access confirmados pelo servidor
     } catch { /* corpo vazio ou não-JSON */ }
     // `writeLocal`, não `setItem` cru: com o storage cheio o `setItem` lançava
     // DENTRO deste try e o `catch` devolvia falha — o servidor tinha aceitado

@@ -4,7 +4,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { FEEDBACK_EMAIL, REVISOR_EMAIL } from './components/FeedbackLink';
+import { FEEDBACK_EMAIL } from './components/FeedbackLink';
 
 const CONTATO = 'soulmon.revisor@gmail.com';
 const PESSOAL = /mateus\.sprnd(@|%40)/i;
@@ -26,9 +26,8 @@ const SUPERFICIES = [
 ];
 
 describe('contato público', () => {
-  it('feedback, bug e suporte vão para a caixa de revisão', () => {
+  it('feedback e suporte vão para a caixa de revisão', () => {
     expect(FEEDBACK_EMAIL).toBe(CONTATO);
-    expect(REVISOR_EMAIL).toBe(CONTATO);
   });
   it.each(SUPERFICIES)('%s não expõe o e-mail pessoal', arquivo => {
     // Registro datado do que foi respondido no Play Console não se reescreve.

@@ -758,8 +758,12 @@ export function SwitchRow({
 /** Linha que LEVA a algum lugar (outro painel, o guia, a política): 44 com
  *  `chevron_right` 24 `muted` pelado. Com `href` é um link na mesma linha. */
 export function ActionRow({
-  label, hint, onClick, href, language, disabled,
+  label, hint, onClick, href, language, disabled, icon, opensDialog,
 }: {
+  /** Glifo antes do texto (decorativo). */
+  icon?: ReactNode;
+  /** A linha abre um diálogo (o valor vai em `data-opens`). */
+  opensDialog?: string;
   label: string;
   hint?: string;
   onClick?: () => void;
@@ -778,6 +782,7 @@ export function ActionRow({
   const novaAba = pt ? '(abre em nova aba)' : '(opens in a new tab)';
   const inner = (
     <>
+      {icon}
       <span className="sm2-conta-swrow-tx">
         <span className="sm2-conta-t">
           {label}
@@ -803,6 +808,8 @@ export function ActionRow({
       onClick={disabled ? undefined : onClick}
       disabled={disabled}
       aria-disabled={disabled || undefined}
+      aria-haspopup={opensDialog ? 'dialog' : undefined}
+      data-opens={opensDialog}
       className="sm2-conta-arow"
       style={disabled ? { opacity: 0.6, cursor: 'default' } : undefined}
     >
