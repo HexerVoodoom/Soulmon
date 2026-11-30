@@ -29,20 +29,20 @@ export type ScaleStage = 'bb' | 'rookie' | 'champion' | 'ultimate' | 'mega' | 'u
 /** Estágios em ordem de evolução (a monotonia é medida nesta ordem). */
 export const SCALE_STAGES: readonly ScaleStage[] = ['bb', 'rookie', 'champion', 'ultimate', 'mega', 'ultra'];
 
-/** O quadrado marcado pelo dono (print 17 de 25/11): ~78 px numa caixa de render de ~192 px. Teto de TODO rookie. */
-export const ROOKIE_MAX_TARGET = 0.41;
+/** Teto de TODO rookie (o enorme inclusive: 0,66 × 1,22). */
+export const ROOKIE_MAX_TARGET = 0.81;
 
 /**
  * Alvo POR ESTÁGIO de um bicho de porte padrão: fração da caixa de render que o lado maior da caixa visível ocupa.
- * Dono, 25/11/2026: bebê bem pequeno; rookie no máximo o quadrado do print 17 (o enorme inclusive); o tamanho que o
- * rookie tinha na tela (sprite a 100%, ~0,9) é o de um ultimate/mega normal; os intermediários são proporcionais.
+ * Dono, 30/11/2026: o bebê passa a ter o tamanho que o rookie tinha (0,33) e o rookie o DOBRO disso; champion em diante
+ * sobe sem estourar a cena (ultimate/mega/ultra não mudaram).
  * É regra de RENDER, nunca de geração: a arte é gerada e guardada em tamanho cheio. Dono único — nenhuma tela
  * multiplica por conta própria.
  */
 export const STAGE_TARGET: Readonly<Record<ScaleStage, number>> = {
-  bb: 0.24,
-  rookie: 0.33,
-  champion: 0.62,
+  bb: 0.33,
+  rookie: 0.66,
+  champion: 0.74,
   ultimate: 0.86,
   mega: 0.9,
   ultra: 0.94,

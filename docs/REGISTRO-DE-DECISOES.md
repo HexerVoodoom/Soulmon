@@ -7152,6 +7152,11 @@ Estado da `origin/main` ao reconciliar: o último § é o **§511** (Cristal Fun
 - **Sem migração destrutiva:** o campo antigo (ano do 1º plantio) fica e não é lido; a planta atual mantém nível/tier gravados. Estação completada antes deste deploy e já sobrescrita por outro plantio não é recuperável no servidor (no aparelho que viu, o save a mantém).
 - **Perdeu:** recalcular as completas pelos registros de rega antigos (cortados em 120 dias e sem a planta correspondente).
 
+## §P-TAMANHO-ESTAGIO (provisório, a numerar pela dona dos docs) — Bebê no tamanho do antigo rookie; rookie em dobro; cocô ao lado (30/11/2026, dono)
+
+- **Alvos:** bb 0,24 para 0,33; rookie 0,33 para 0,66; champion 0,62 para 0,74; ultimate, mega e ultra sem mudança. Porte (tiny 70%) intacto. Vale onde `spriteScale.ts` vale (Home e combates).
+- **Cocô:** base na linha dos pés, ao lado, cerca de 40% do Soulmon; o bicho fica parado no centro enquanto há cocô. Pés 14 px acima (`PET_LIFT` 58).
+
 ## §P-PREFETCH (provisório, a numerar pela dona dos docs) — Acervo inteiro no aparelho, baixado no boot (30/11/2026, dono)
 
 - **Decisão:** todo boot (não só o onboarding; nunca no `/embed`) baixa em segundo plano; Wi-Fi/ethernet baixa tudo, sons inclusive; outra rede só o essencial (nenhum som). Preferência `soulmon-prefetch-modo` = `tudo` (`definirPrefetchTudo`) força tudo; a opção em Ajustes vem depois.

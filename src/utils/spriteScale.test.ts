@@ -12,10 +12,10 @@ import {
 const seeds = Array.from({ length: 4000 }, (_, i) => `criatura-${i}-2026-10-20T10:00:00.000Z`);
 
 describe('alvo por estágio', () => {
-  it('padrão: rookie ≤ champion ≤ ultimate ≤ mega ≤ ultra, e o rookie é pequeno', () => {
+  it('padrão: rookie ≤ champion ≤ ultimate ≤ mega ≤ ultra, e o rookie é o dobro do bebê', () => {
     const t = SCALE_STAGES.map((s) => STAGE_TARGET[s]);
     for (let i = 1; i < t.length; i++) expect(t[i]).toBeGreaterThanOrEqual(t[i - 1]);
-    expect(STAGE_TARGET.rookie).toBeLessThanOrEqual(0.6);
+    expect(STAGE_TARGET.rookie).toBeCloseTo(2 * STAGE_TARGET.bb, 6);
     expect(STAGE_TARGET.rookie).toBeLessThan(STAGE_TARGET.champion);
   });
 
