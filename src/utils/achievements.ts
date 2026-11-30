@@ -202,6 +202,9 @@ export const ACHIEVEMENT_BITS: Record<AchievementId, number> = {
   'dex-base-all': 30, 'dex-fused-25': 20, 'dex-fused-50': 30, 'dex-fused-100': 50, 'dex-fused-all': 100, 'dex-all': 150,
 };
 
+/** O nível 2 paga 2x e o 3 paga 3x os Bits do nível 1 (dono, 30/11/2026). */
+export const achievementBitsOf = (k: AchievementKey): number => ACHIEVEMENT_BITS[achievementOfKey(k)] * Number(k.split('@')[1] ?? 1);
+
 /** Soma dos pontos do que está aberto; cada nível vale o mesmo que o primeiro. */
 export const achievementPointsTotal = (unlocked: readonly AchievementKey[]): number =>
   unlocked.reduce((n, k) => n + (ACHIEVEMENT_POINTS[achievementOfKey(k)] ?? 0), 0);
@@ -220,5 +223,5 @@ export function settleAchievements<K extends AchievementKey>(unlocked: readonly 
   { next: K[]; newly: K[]; bits: number } {
   if (paid === undefined) return { next: [...unlocked], newly: [], bits: 0 };
   const newly = unlocked.filter(id => !paid.includes(id));
-  return { next: newly.length ? [...paid, ...newly] : [...paid], newly, bits: newly.reduce((n, k) => n + ACHIEVEMENT_BITS[achievementOfKey(k)], 0) };
+  return { next: newly.length ? [...paid, ...newly] : [...paid], newly, bits: newly.reduce((n, k) => n + achievementBitsOf(k), 0) };
 }

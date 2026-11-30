@@ -7226,3 +7226,5 @@ O gauge de evolução passa de 30/45/60 para **55/135/200** (rookie/champion/ult
 **Decisão do dono:** criar poção custa também 1 Frasco de Alma (60 Créditos; 3 de presente 1x por conta na Vesca). Usar a poção, com confirmação, cria na hora a forma alternativa do estágio atual (referência: a forma anterior), sem mexer no progresso; só consome se a arte sair; degenerar volta à original.
 **Perdeu:** poção pendente para a próxima evolução (§206). Pendente antiga volta ao inventário na carga.
 **Limites:** preço, débito e presente são do servidor; frasco e poção moram no save (editável pelo cliente). **Falsifica:** frasco cobrado sem entrar, poção consumida sem arte, presente repetido.
+
+**§P5-CONQUISTAS-3N, ajuste (dono, 30/11/2026):** o nível 2 paga 2x e o nível 3 paga 3x os Bits do nível 1 (`achievementBitsOf`).
