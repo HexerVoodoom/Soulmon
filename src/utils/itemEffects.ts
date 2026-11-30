@@ -104,22 +104,15 @@ export function effectLines(key: string, nominal: ItemEffect, isPt: boolean, app
   return out;
 }
 
-/** Card de usar: o que NÃO entraria agora (fome/energia já cheias, limite). */
+/** Card de usar: aviso de estado só para o que NÃO é comida. Comida não mostra aviso nenhum (dono, 30/11/2026). */
 export function effectNotes(p: ItemPreview, isPt: boolean): string[] {
-  if (p.refused === 'hourly-limit') return [isPt ? 'Barriga cheia: o limite de comidas da última hora foi atingido.' : 'Full belly: the food limit for the last hour was reached.'];
-  if (p.refused === 'daily-cap') return [isPt ? 'A comida premium de hoje já foi usada. Esta fica guardada.' : "Today's premium food was already used. This one is kept."];
+  if (p.nominal.hunger) return [];
   if (p.refused === 'already-full') {
     if (p.nominal.heal) return [isPt ? 'A vida já está cheia. O item fica guardado.' : 'Health is already full. The item is kept.'];
-    if (p.nominal.hunger) return [isPt ? 'A fome está quase cheia. O item fica guardado.' : 'Hunger is almost full. The item is kept.'];
     return [isPt ? 'A energia já está cheia. O item fica guardado.' : 'Energy is already full. The item is kept.'];
   }
   if (p.refused) return [];
-  const out: string[] = [];
-  // Corte parcial não vira aviso (dono, 30/11/2026): o card mostra só quanto o item enche.
-  const full = (nom: number, got: number, text: string) => { if (nom > 0 && got <= 0) out.push(text); };
-  full(p.nominal.hunger, p.applied.hunger, isPt ? 'Agora: a fome já está cheia.' : 'Right now: hunger is already full.');
-  full(p.nominal.energy, p.applied.energy, isPt ? 'Agora: a energia já está cheia.' : 'Right now: energy is already full.');
-  return out;
+  return p.nominal.energy > 0 && p.applied.energy <= 0 ? [isPt ? 'Agora: a energia já está cheia.' : 'Right now: energy is already full.'] : [];
 }
 
 /** Prato antes de usar (Restaurante, "Prato feito", Feira): quanto a fome enche + o efeito do prato. */

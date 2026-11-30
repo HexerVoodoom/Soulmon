@@ -6,6 +6,13 @@ import { LoadingComDicas, SeguraMinimo, LIMIAR_DICAS_MS, resetarLoadingComDicas 
 import { MINIMO_LOADING_MS } from '../../utils/loadingMinimo';
 import { DICAS } from '../../utils/dicasDeLoading';
 
+// Sem arte no repo hoje: o mês 12 é simulado para provar a troca.
+vi.mock('../../utils/loadingSazonal', async original => {
+  const m = await original<typeof import('../../utils/loadingSazonal')>();
+  const mapa = m.indexarArtes({ 'loading-12.webp': '/loading-12.webp', 'loading-dicas-12.webp': '/loading-dicas-12.webp' });
+  return { ...m, arteDoMes: (agora?: Date | number) => m.arteDoMes(agora, mapa) };
+});
+
 beforeEach(() => { vi.useFakeTimers(); vi.setSystemTime(new Date('2026-12-10T12:00:00Z')); resetarLoadingComDicas(); });
 afterEach(() => { cleanup(); vi.useRealTimers(); });
 const tela = () => document.querySelector('[data-loading-dicas]');

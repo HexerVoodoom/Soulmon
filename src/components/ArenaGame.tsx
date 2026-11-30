@@ -63,6 +63,7 @@ import { arenaRoundDrops } from '../utils/arenaUltimoAdversario';
 import { ArenaCuraModal } from './games/ArenaCuraModal';
 import { GameRoot, GameHeader, GameVisor, VisorSprite, VisorSparks, StatTag, phaseTitle, phaseLine } from './games/GameKit';
 import { arenaFoesOfSeed, arenaSceneOfSeed } from '../utils/arenaSorteio';
+import { preloadImages } from '../utils/preloadImage';
 import { getDungeonEnemySprite, getSpriteForStage } from '../utils/sprites';
 import { usePetScale } from '../hooks/usePetScale';
 import { petScaleStyle } from '../utils/spriteScale';
@@ -143,6 +144,10 @@ export interface ArenaGameProps {
   onBeginRun?: () => boolean;
   onExit: () => void;
 }
+
+/** A cadeia de arte de um inimigo: a mesma para pintar a rodada e para pré-carregar a próxima. */
+const spriteDoInimigo = (e: ArenaEnemy): string =>
+  (arenaFoeKey(e) === RAVEN_ENTRY.key ? rosterSpriteOf(RAVEN_ENTRY) : undefined) ?? (e.ramoKey || e.paraleloKey || e.formaKey ? rosterSpriteOf(rosterEntryOfKey((e.ramoKey || e.paraleloKey || e.formaKey)!)!) : undefined) ?? (e.chefeUltra ? (INIMIGOS_API_ART[`${e.chefeUltra}-ultra`] ?? novoSoulmonById(e.chefeUltra)?.sprite('ultra')) : undefined) ?? (e.artFile ? COMBINADOS_ART[e.artFile] : undefined) ?? novoSoulmonById(e.creature)?.sprite(e.form ?? 'champion') ?? getDungeonEnemySprite(e.tier).sprite;
 
 export function ArenaGame({
   evolutionStage, demoCharacterId, language, skills, petElement, petBase, attrs, seed: chosenSeed, onEarnPoints, onElementsDefeated, onEnemySeen, onRunEnd, ladder = 0, onBeginRun, onExit,
@@ -261,7 +266,7 @@ export function ArenaGame({
     rodadaRef.current = n;
     setInimigos(novos);
     for (const e of novos) { const k = arenaFoeKey(e); if (k) enemySeenRef.current?.(k); }
-    setSprites(novos.map(e => (arenaFoeKey(e) === RAVEN_ENTRY.key ? rosterSpriteOf(RAVEN_ENTRY) : undefined) ?? (e.ramoKey || e.paraleloKey || e.formaKey ? rosterSpriteOf(rosterEntryOfKey((e.ramoKey || e.paraleloKey || e.formaKey)!)!) : undefined) ?? (e.chefeUltra ? (INIMIGOS_API_ART[`${e.chefeUltra}-ultra`] ?? novoSoulmonById(e.chefeUltra)?.sprite('ultra')) : undefined) ?? (e.artFile ? COMBINADOS_ART[e.artFile] : undefined) ?? novoSoulmonById(e.creature)?.sprite(e.form ?? 'champion') ?? getDungeonEnemySprite(e.tier).sprite));
+    setSprites(novos.map(spriteDoInimigo));
     setFightKey(k => k + 1);
     setFase('luta');
   }, []);
@@ -380,6 +385,15 @@ export function ArenaGame({
     paused: pausado, reduced: reduzido.current, runKey: fightKey, seed: seedLuta,
     round: rodadaDoNucleo, scene: cena, onEnd: aoFimDaRodada, speed,
   });
+
+  // Durante a rodada N, baixa e decodifica a arte da N+1 (e o cenário da run), com o MESMO sorteio de `montarRodada`.
+  useEffect(() => {
+    if (fase !== 'luta') return;
+    const prox = rodada < ARENA_ROUNDS
+      ? arenaFoesOfSeed(runSeedRef.current, rodada + 1, runLadderRef.current, jogadorRef.current.combatant.level).map(spriteDoInimigo)
+      : [];
+    void preloadImages([cenaDaRun.bg, ...prox]);
+  }, [fase, rodada, cenaDaRun]);
 
   const proximaRodada = useCallback(() => {
     if (!pool) return;
