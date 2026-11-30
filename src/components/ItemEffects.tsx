@@ -16,14 +16,24 @@ export function HungerText({ text, isPt }: { text: string; isPt: boolean }) {
   ])}</>;
 }
 
-export function ItemEffects({ itemKey, nominal, applied, notes = [], isPt }: {
+export function ItemEffects({ itemKey, nominal, applied, notes = [], desc, isPt }: {
   itemKey: string; nominal: ItemEffect; applied?: ItemEffect; notes?: string[]; isPt: boolean;
+  /** Descrição do item (card de usar): vai no topo, depois de "[fome] +N". */
+  desc?: string;
 }) {
   const p = nominal.points;
   const temPontos = !!(p.power || p.harmony || p.benevolence);
-  const linhas = [...effectLines(itemKey, nominal, isPt, applied), ...notes];
+  const todas = [...effectLines(itemKey, nominal, isPt, applied), ...notes];
+  const fome = desc ? todas.find(l => l.startsWith(HUNGER_TOKEN)) : undefined;
+  const linhas = todas.filter(l => l !== fome);
   return (
     <span data-item-effects={applied ? 'applied' : 'preview'} style={{ display: 'flex', flexDirection: 'column', gap: 4, inlineSize: '100%', minInlineSize: 0 }}>
+      {desc && (
+        <span data-item-head style={{ display: 'flex', gap: 8, alignItems: 'baseline' }}>
+          {fome && <span data-effect-line className="sm2-num" style={{ whiteSpace: 'nowrap' }}><HungerText text={fome} isPt={isPt} /></span>}
+          <span style={{ minInlineSize: 0 }}>{desc}</span>
+        </span>
+      )}
       {temPontos && <AttributePointsRow attributes={applied?.points ?? p} isPt={isPt} />}
       {linhas.map(l => <span key={l} data-effect-line><HungerText text={l} isPt={isPt} /></span>)}
     </span>

@@ -321,6 +321,8 @@ export function Mochila({
 
   // O card de usar: sem o save, um estado neutro (fome vazia, nada no limite) mostra só o que o item dá.
   const agora = Date.now();
+  const descSelecionado = (selecionadoVisivel && getFoodDesc(selecionadoVisivel, language))
+    || (isPt ? 'Enche a fome e dá pontos de atributo.' : 'Fills hunger and gives attribute points.');
   const previa = selecionadoVisivel ? previewItem({
     healthPoints: 0, maxHealthPoints: 1, energyPoints: 0, hunger: { v: 0, at: agora }, perfectDays: 0, totalXP: 0,
     powerPoints: 999, harmonyPoints: 999, benevolencePoints: 999,
@@ -517,10 +519,7 @@ export function Mochila({
             <div className="sm3-mochila-usar" data-mochila-usar style={{ flexWrap: 'wrap' }}>
               <div style={{ flex: 1, minWidth: 0 }}>
                 <p className="sm3-mochila-usar-nome">{getFileName(selecionadoVisivel, language)}</p>
-                <p className="sm3-mochila-usar-desc">
-                  {getFoodDesc(selecionadoVisivel, language)
-                    || (isPt ? 'Enche a fome e dá pontos de atributo.' : 'Fills hunger and gives attribute points.')}
-                </p>
+                {!previa && <p className="sm3-mochila-usar-desc">{descSelecionado}</p>}
               </div>
               <button
                 type="button"
@@ -534,7 +533,7 @@ export function Mochila({
               </button>
               {previa && (
                 <div className="sm3-mochila-usar-desc" data-mochila-efeito style={{ flex: '1 0 100%', minWidth: 0 }}>
-                  <ItemEffects itemKey={previa.key} nominal={previa.nominal} notes={effectState ? effectNotes(previa, isPt) : []} isPt={isPt} />
+                  <ItemEffects itemKey={previa.key} nominal={previa.nominal} desc={descSelecionado} notes={effectState ? effectNotes(previa, isPt) : []} isPt={isPt} />
                 </div>
               )}
             </div>

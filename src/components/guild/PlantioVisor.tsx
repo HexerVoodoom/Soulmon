@@ -37,7 +37,7 @@ import { ESTACAO_DA_ESPECIE, ESTACOES_BOSQUE, nivelDaArvore, nivelDoPlantio, reg
 import { SPRITES } from './GroveVisor';
 import type { GuildKey } from '../../utils/guildCopy';
 import { Icon } from '../ui/Icon';
-import { LoadingComDicas } from '../loading/LoadingComDicas';
+import { LoadingComDicas, SeguraMinimo } from '../loading/LoadingComDicas';
 import { FX_ART } from '../../utils/fxArt';
 import { InfoTip, ModalInfo } from '../ui/InfoTip';
 import { useClaBuilding, type ClaSalaProps, type ClaT } from './claUi';
@@ -324,6 +324,7 @@ function Defesa({ t, isPt, estado, evolutionStage, demoCharacterId, skills, petE
       {lutando && (
         <Suspense fallback={<LoadingComDicas language={isPt ? 'pt-BR' : 'en-US'} />}>
           <GroveRaidFight isPt={isPt} seed={seed} combatant={combatant} skills={skills} petElement={petElement} evolutionStage={evolutionStage} demoCharacterId={demoCharacterId} mySprite={mySprite} niveis={niveis} onResult={fim} />
+          <SeguraMinimo />
         </Suspense>
       )}
     </div>

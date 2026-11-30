@@ -29,7 +29,7 @@ export function CompletionTag({ language, name, items, fragments = 0, onUndo }: 
       data-completion-tag
       style={{
         position: 'fixed', left: 16, right: 16, zIndex: 60, margin: '0 auto', maxWidth: 420,
-        bottom: 'calc(var(--sm-corner-h, 68px) + env(safe-area-inset-bottom, 0px) + var(--sm-chatdock-h, 56px) + 8px)',
+        bottom: 'var(--sm-toast-base)',
         display: 'flex', alignItems: 'center', gap: 10, minHeight: 44, padding: '6px 6px 6px 12px',
         borderRadius: 'var(--sm2-radius-md)', background: 'var(--sm2-surface)', color: 'var(--sm2-ink)',
         border: '1px solid var(--sm2-line)', fontSize: 'var(--sm2-text-sm)',

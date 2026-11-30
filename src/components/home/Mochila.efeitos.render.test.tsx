@@ -42,6 +42,10 @@ describe('card de usar', () => {
     const card = abrir('en-US', save(HUNGER_MAX));
     expect(card.querySelector('img[data-hunger-icon]')!.getAttribute('aria-label')).toBe('Hunger');
     expect(card.textContent).toContain(' +1.5');
+    // "[fome] +1.5 descrição" no topo, antes do bloco Power/Harmony/Benevolence.
+    const topo = card.querySelector('[data-item-head]')!;
+    expect(topo.textContent!.startsWith(' +1.5A crisp')).toBe(true);
+    expect(topo.compareDocumentPosition(card.querySelector('[data-attr="power"]')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(card.textContent).toContain('Right now: hunger is already full.');
   });
 });
