@@ -6,7 +6,6 @@ import { resolveLanguage } from '../utils/i18n';
 import { readLocal } from '../utils/safeStorage';
 import { STORAGE_KEYS } from '../utils/storageKeys';
 import { iniciarTemaNoGesto } from '../utils/tema';
-import { IntroWelcomePill } from './ui/IntroWelcomePill';
 import { aquecerArtesDoMes } from '../utils/loadingSazonal';
 
 /**
@@ -140,7 +139,6 @@ export function IntroScreen({ onFinish }: { onFinish: () => void }) {
           <p className="sm2-splash-wordmark">Soulmon</p>
         </>
       )}
-      {!videoFailed && <IntroWelcomePill />}
       {!videoFailed && <IntroLoading isPt={isPt} ms={INTRO_VIDEO_MS} />}
       <span className="sm2-viewport-glass" aria-hidden="true" />
       {!videoFailed && (
