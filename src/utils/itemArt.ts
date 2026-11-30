@@ -39,6 +39,8 @@ import { premiumKey } from './premiumFood';
 import { potionKey } from './elementPotion';
 import { REDUCE_CHIP_SUFFIX } from './shop';
 import { potionArt } from './potionArt';
+import soulFlask from '../assets/soulmon/items/frasco-alma.png';
+import { FLASK_KEY } from './potionCosts';
 import { elementIcon } from './elementIconArt';
 import { ALL_ELEMENT_IDS } from './elementDex';
 
@@ -69,6 +71,7 @@ export const ITEM_ART: Record<string, string> = {
   '🌀': itemGlitchtama,
   '🔄': itemChipPrism, // Zerador de Pontos (31/10/2026): reusa o Prisma (os 3 atributos), sem arte nova
   '✨': itemSpark, // Faísca de Alma (30/10/2026): arte própria (ChatGPT, alfa real, 96²)
+  [FLASK_KEY]: soulFlask,
   [BOSS_SHARD_KEY]: bossShard, // Fragmento de Boss (18/11/2026): arte própria (ChatGPT, alfa real, 256²); a linha do resultado do Match-3 usa `icon: BOSS_SHARD_ART`
 };
 

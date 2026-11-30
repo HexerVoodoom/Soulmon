@@ -7212,3 +7212,9 @@ Estado da `origin/main` ao reconciliar: o último § é o **§511** (Cristal Fun
 
 **Decisão do dono:** todo save anterior a 01/12 00:00 BRT volta ao ovo (BB) com Vínculo e talentos zerados; formas desbloqueadas ficam (Ultra aceita as Megas antigas), sem bônus de queda; Bits, itens e essências ficam. Conquistas zeram junto com os 3 níveis (PR seguinte), contando a partir de `conquistaBase`.
 **Regra:** `functions/api/_resetGeral.js`. **Reversão:** copiar `prereset:<saveId>` de volta com revisão +1 MANTENDO a flag (senão o reset repete). **Falsifica:** save resetado duas vezes, conta nova resetada, ou aparelho antigo gravando por cima.
+
+## §P5-FRASCO-POCAO (provisório) — Frasco de Alma e poção de efeito imediato (30/11/2026, dono)
+
+**Decisão do dono:** criar poção custa também 1 Frasco de Alma (60 Créditos; 3 de presente 1x por conta na Vesca). Usar a poção, com confirmação, cria na hora a forma alternativa do estágio atual (referência: a forma anterior), sem mexer no progresso; só consome se a arte sair; degenerar volta à original.
+**Perdeu:** poção pendente para a próxima evolução (§206). Pendente antiga volta ao inventário na carga.
+**Limites:** preço, débito e presente são do servidor; frasco e poção moram no save (editável pelo cliente). **Falsifica:** frasco cobrado sem entrar, poção consumida sem arte, presente repetido.

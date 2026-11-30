@@ -16,12 +16,6 @@ describe('poção só na forma dela', () => {
     expect(out[1].imagePrompt).not.toContain('Elemental theme of this form');
     expect(out[1].imagePrompt).toContain('curling black smoke'); // cai no base do Soulmon
   });
-  it('poção pendente do cristal vale só para a forma-destino', () => {
-    const c = { evolutionStage: 'rookie', evolutionPotion: 'fada', evolutionCrystal: { from: 'rookie', to: 'champion-harmony' } };
-    const out = stagesComElemento(stages, undefined, pocoesDoEstado(c), 'sombra', formasDasPocoes(c)) as unknown as P[];
-    expect(out[0].imagePrompt).not.toContain('Elemental theme of this form');
-    expect(out[1].imagePrompt).toContain('Elemental theme of this form');
-  });
 });
 
 describe('Gerar personagem com leitura nova', () => {
