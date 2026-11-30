@@ -8407,6 +8407,11 @@ html:not([data-ui="minimal"]) .sm2-moldura-modal--correio .sm2-area-back[data-ba
 @container (orientation: landscape) {
   .sm2-quadro-seguro { -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
 }
+/* Entrada da Arena e da Masmorra (30/11/2026): a arte cobre a tela toda; dica e barra nos ~35% calmos de baixo. */
+.sm2-loading-combate { position: fixed; inset: 0; z-index: 6500; overflow: hidden; background: var(--sm2-viewport-bg); }
+.sm2-loading-combate > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.sm2-loading-combate-texto { position: absolute; left: 0; right: 0; bottom: 0; height: 35%; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; overflow: hidden; text-shadow: 0 1px 3px rgba(0,0,0,.9);
+  padding: 0 calc(24px + env(safe-area-inset-right, 0px)) env(safe-area-inset-bottom, 0px) calc(24px + env(safe-area-inset-left, 0px)); }
 .sm2-loading-quadro { container-type: size; }
 .sm2-loading-quadro > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
 .sm2-loading-barra { position: absolute; left: 0; right: 0; top: 65%; display: flex; justify-content: center; }
