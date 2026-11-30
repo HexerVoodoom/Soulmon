@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": 5,
+  "version": 6,
   "enabled": true,
   "geometry": {
     "w": 576,
@@ -64,9 +64,9 @@
       "acquire": {
         "type": "free"
       },
-      "url": "beta_tester.77abdb6a.png",
-      "sha256": "77abdb6ad5aa41dedfd88f7bc95717d3463b9cc8c0b0075726dc1dfb7dda8934",
-      "bytes": 91224
+      "url": "beta_tester.fdfacfed.png",
+      "sha256": "fdfacfed2da6c9fb89ad64fe4eb6305990b23b6e30e4d7e4f0a2391572b7ffc3",
+      "bytes": 67712
     },
     {
       "id": "ea_dezembro",
