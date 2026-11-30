@@ -591,7 +591,8 @@ Notas: a cota do ChatGPT foi atingida em 23/11 (retoma ao liberar); arquivo novo
 
 ## P6, 29/11/2026: loading de Natal (dezembro)
 
-- `brand/sazonal/loading-12.webp` e `loading-dicas-12.webp` (720x1280): abertura temática de dezembro e fundo das telas de dicas (centro vazio, 22% a 70% da altura). Aprovados pelo dono; falta o código de troca por mês (o vídeo da intro hoje cobre a tela).
+- `brand/sazonal/loading-12.webp` e `loading-dicas-12.webp` (720x1280): abertura temática de dezembro e fundo das telas de dicas (centro vazio, 22% a 70% da altura). Aprovados pelo dono; falta o código de troca por mês (o vídeo da intro hoje cobre a tela). **Retirados do repo em 30/11/2026** (dono: não usar agora); guardados em `E:\Soulmon-assets
+atal-guardado\`.
 
 ## P6, 30/11/2026: arte final do early access (widget e farol)
 
