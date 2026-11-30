@@ -6632,8 +6632,8 @@ html:not([data-ui="minimal"]) .sm2-moldura-modal--ranking .sm2-moldura-modal__la
    vão entre o topo e o pet que o dono pediu para tirar. A composição continua
    ancorada no FUNDO (o chão não se mexe); o que encolhe é o céu. O balão de
    fala é overlay e nunca muda esta altura. O `CompanionHUD` mede o token. */
-:root { --sm3-cena-h: 272px; }
-@media (max-height: 800px) { :root { --sm3-cena-h: 256px; } }
+:root { --sm3-cena-h: 268px; }
+@media (max-height: 800px) { :root { --sm3-cena-h: 250px; } }
 .sm3-home-sticky .sm3-cena { height: var(--sm3-cena-h); overflow: hidden; }
 
 /* C13 — coração e energia viraram BOTÕES (abrem a dica de como sobe/desce).
@@ -8151,14 +8151,16 @@ html:not([data-ui="minimal"]) .sm2-moldura-modal--correio .sm2-area-back[data-ba
 /* CSS da pele minimal (`html[data-ui="minimal"]`) mora SÓ aqui, sem arte (url/--arte/border-image). Hoje vazio: a minimal é a base de tokens. */
 /* <<< UI MINIMAL */
 
-/* ── HOME NOVA: FUNDO E MOLDURA PINTADOS (dono, 29/11/2026) ────────────────
-   Os dois ficam na camada `.sm2-home-bg` (fixed, z 0, sem toque), ATRÁS de toda
-   a UI. Só no tema escuro: a arte é noturna e a tinta do tema claro não passa AA
-   sobre ela. A moldura são 3 peças: topo e base na proporção da arte, e só o
-   trilho reto do meio estica — nenhum canto ou cristal distorce. */
+/* ── HOME NOVA (dono, 29/11/2026: "é pra ficar exatamente assim") ──────────
+   Mockup 379×818. Fundo e moldura ficam na camada `.sm2-home-bg` (fixed, z 0,
+   sem toque), ATRÁS de toda a UI. Só no tema escuro: a arte é noturna e a tinta
+   do tema claro não passa AA sobre ela. A moldura são 3 peças cortadas rente aos
+   trilhos: topo e base na proporção da arte, e só o trilho reto do meio estica.
+   Os trilhos ocupam ~13px de cada lado; o conteúdo começa em 14+ (a cena é a
+   única que vai de borda a borda, como no mockup). */
 .sm2-home-moldura { display: none; }
 [data-theme="dark"] .sm2-home-bg::after {
-  background: linear-gradient(rgba(8, 25, 26, .2), rgba(8, 25, 26, .2)), url('./assets/backgrounds/home-fundo.webp') center / cover no-repeat;
+  background: linear-gradient(rgba(8, 25, 26, .45), rgba(8, 25, 26, .45)), url('./assets/backgrounds/home-fundo.webp') center / cover no-repeat;
   opacity: 1;
 }
 [data-theme="dark"] .sm2-home-moldura {
@@ -8166,7 +8168,8 @@ html:not([data-ui="minimal"]) .sm2-moldura-modal--correio .sm2-area-back[data-ba
   flex-direction: column;
   position: absolute;
   z-index: 1;
-  top: env(safe-area-inset-top, 0px);
+  /* O topo sobe um pouco: só as folhas aparecem e o cristal fica acima da placa do nome. */
+  top: calc(env(safe-area-inset-top, 0px) - min(6vw, 24px));
   bottom: env(safe-area-inset-bottom, 0px);
   left: env(safe-area-inset-left, 0px);
   right: env(safe-area-inset-right, 0px);
@@ -8176,7 +8179,7 @@ html:not([data-ui="minimal"]) .sm2-moldura-modal--correio .sm2-area-back[data-ba
 .sm2-home-moldura::before {
   content: "";
   flex: none;
-  aspect-ratio: 543 / 250;
+  aspect-ratio: 530 / 250;
   background: url('./assets/backgrounds/home-moldura-topo.webp') center / 100% 100% no-repeat;
 }
 .sm2-home-moldura > i {
@@ -8187,11 +8190,8 @@ html:not([data-ui="minimal"]) .sm2-moldura-modal--correio .sm2-area-back[data-ba
 .sm2-home-moldura::after {
   content: "";
   flex: none;
-  aspect-ratio: 543 / 200;
+  aspect-ratio: 530 / 200;
   background: url('./assets/backgrounds/home-moldura-base.webp') center / 100% 100% no-repeat;
-  /* Os cristais de baixo passam atrás das últimas linhas da lista: atenuados para o texto manter AA. */
-  -webkit-mask-image: linear-gradient(to bottom, #000, rgba(0, 0, 0, .6) 40%);
-  mask-image: linear-gradient(to bottom, #000, rgba(0, 0, 0, .6) 40%);
 }
 /* A faixa do pet e o pé da cena deixam o fundo aparecer. */
 [data-theme="dark"] .sm-pet-sticky { background-color: transparent; }
@@ -8200,15 +8200,164 @@ html:not([data-ui="minimal"]) .sm2-moldura-modal--correio .sm2-area-back[data-ba
 [data-theme="dark"] .sm3-home-sticky .sm3-cena::after { content: none; }
 [data-theme="dark"] .sm3-cena[data-cena-pintada] .sm3-cena-viewport .sm2-viewport-screen,
 [data-theme="dark"] .sm3-cena[data-cena-pintada] .sm3-cena-viewport .sm2-viewport-glass { background-color: transparent !important; }
-[data-theme="dark"] .sm3-dock.sm-chat-fixed { background: linear-gradient(transparent, color-mix(in srgb, var(--sm2-bg) 94%, transparent) 40%); }
+/* Dormindo: o véu da noite some junto com o pé da arte, sem quina sobre o fundo. */
+[data-theme="dark"] .sm3-cena[data-cena-pintada] [data-sleep-veil] {
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 70px), transparent calc(100% - 42px));
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 70px), transparent calc(100% - 42px));
+}
 /* Costuras curtas da cena (eram 44px em cima e embaixo). */
 .sm3-home-sticky .sm3-cena::before { height: 16px; }
 .sm3-home-sticky .sm3-cena::after { height: 12px; }
-/* Dormindo: o véu da noite some junto com o pé da arte, sem quina sobre o fundo. */
-[data-theme="dark"] .sm3-cena[data-cena-pintada] [data-sleep-veil] {
-  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 64px), transparent calc(100% - 20px));
-  mask-image: linear-gradient(to bottom, #000 calc(100% - 64px), transparent calc(100% - 20px));
+
+/* ── TOPO: medalhão (x 0–57, y 14–69) · placa do nome (y 30–59) · botões (y 31–58) ── */
+[data-theme="dark"] [data-home-col] .sm2-hud { margin-bottom: -2px; }
+[data-theme="dark"] .sm2-hud-brand { position: relative; }
+[data-theme="dark"] .sm2-hud-brand [data-hud-leading] { margin-left: -16px; }
+[data-theme="dark"] .sm2-hud-brand [data-profile-avatar-btn] { transform: translate(6px, 8px); }
+[data-theme="dark"] .sm2-hud-brand [data-profile-avatar-overlay] { top: 50% !important; }
+[data-theme="dark"] .sm2-hud-brand [data-profile-avatar-btn]:has([data-avatar-frame="basico"])::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 57px;
+  height: 57px;
+  transform: translate(-50%, -50%);
+  background: url('./assets/backgrounds/home-medalhao.webp') center / 100% 100% no-repeat;
+  pointer-events: none;
 }
-/* O nome passa por cima do cristal do topo da moldura: halo escuro para o texto não se perder. */
+[data-theme="dark"] .sm2-hud-brand [data-profile-level] {
+  z-index: 23 !important;
+  right: auto !important;
+  left: 50%;
+  bottom: -4px !important;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-size: var(--sm2-text-xs) !important;
+}
+[data-theme="dark"] .sm2-hud-brand [data-hud-center] {
+  position: absolute;
+  left: 79px;
+  right: 98px;
+  top: 18px;
+  height: 29px;
+  justify-content: center;
+  background: url('./assets/backgrounds/home-placa.svg') center / 100% 100% no-repeat;
+}
 [data-theme="dark"] .sm2-hud-brand .sm2-home-petname,
-[data-theme="dark"] .sm2-hud-brand .sm2-hud-wordmark { text-shadow: 0 0 3px var(--sm2-bg), 0 0 8px var(--sm2-bg), 0 0 14px var(--sm2-bg), 0 1px 2px var(--sm2-bg); }
+[data-theme="dark"] .sm2-hud-brand .sm2-hud-wordmark {
+  max-width: calc(100% - 28px) !important;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--sm2-text-md);
+  line-height: 29px;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  color: var(--sm2-ink);
+}
+@media (max-width: 360px) {
+  [data-theme="dark"] .sm2-hud-brand [data-hud-center] { left: 60px; right: 94px; }
+  [data-theme="dark"] .sm2-hud-brand .sm2-home-petname,
+  [data-theme="dark"] .sm2-hud-brand .sm2-hud-wordmark { font-size: var(--sm2-text-sm); letter-spacing: .12em; max-width: calc(100% - 16px) !important; }
+}
+/* Mapa, carta e missões lado a lado: [!] [carta] [mapa]. Alvo 34×44 (sem sobrepor o vizinho). */
+[data-theme="dark"] .sm2-corner-link:has([data-corner-map-icon]),
+[data-theme="dark"] [data-mail-link],
+[data-theme="dark"] [data-missions-link]:not([data-missions-row="0"]) {
+  top: calc(max(env(safe-area-inset-top, 0px), var(--sm2-topbar-push, 0px)) + 22px) !important;
+  width: 34px !important;
+  height: 44px !important;
+}
+[data-theme="dark"] .sm2-corner-link:has([data-corner-map-icon]) { right: 5px !important; }
+[data-theme="dark"] [data-mail-link] { right: 39px !important; }
+[data-theme="dark"] [data-missions-link][data-missions-row="1"] { right: 39px !important; }
+[data-theme="dark"] [data-missions-link][data-missions-row="2"] { right: 73px !important; }
+[data-theme="dark"] .sm2-corner-link [data-corner-map-icon],
+[data-theme="dark"] [data-mail-link] [data-mail-icon],
+[data-theme="dark"] [data-missions-link]:not([data-missions-row="0"]) > span {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 27px !important;
+  height: 28px !important;
+  transform: none !important;
+  background: center / 100% 100% no-repeat;
+}
+[data-theme="dark"] .sm2-corner-link [data-corner-map-icon] { background-image: url('./assets/backgrounds/home-btn-mapa.webp'); }
+[data-theme="dark"] [data-mail-link] [data-mail-icon] { background-image: url('./assets/backgrounds/home-btn-carta.webp'); }
+[data-theme="dark"] [data-mail-link] [data-mail-icon] > :not([data-mail-dot]),
+[data-theme="dark"] .sm2-corner-link [data-corner-map-icon] > * { visibility: hidden; }
+[data-theme="dark"] [data-missions-link]:not([data-missions-row="0"]) > span { background-image: url('./assets/backgrounds/home-btn-vazio.webp'); }
+[data-theme="dark"] [data-missions-link]:not([data-missions-row="0"]) > span > * { transform: scale(.65); flex: none; }
+[data-theme="dark"] [data-missions-link][data-mission-mark-home="available"]:not([data-missions-row="0"]) > span { background-image: url('./assets/backgrounds/home-btn-missao.webp'); }
+[data-theme="dark"] [data-missions-link][data-mission-mark-home="available"]:not([data-missions-row="0"]) > span > * { visibility: hidden; }
+
+/* ── PAINEL DE STATUS (y 298–331) e os 3 botões (32×32, y 300–332) ────────── */
+[data-theme="dark"] .sm3-home-sticky .sm3-stats {
+  left: 14px;
+  bottom: 7px;
+  height: 33px;
+  min-width: 172px;
+  box-sizing: border-box;
+  padding: 0 4px;
+  gap: 10px;
+  background: url('./assets/backgrounds/home-painel.webp') center / 100% 100% no-repeat;
+  border: 0;
+}
+[data-theme="dark"] .sm3-home-sticky .sm3-cuidar { right: 21px; bottom: 6px; gap: 11px; }
+@media (max-width: 360px) {
+  [data-theme="dark"] .sm3-home-sticky .sm3-cuidar { right: 15px; gap: 5px; }
+  [data-theme="dark"] .sm3-home-sticky .sm3-stats { min-width: 0; gap: 6px; }
+}
+[data-theme="dark"] .sm3-cuidar .sm3-cuidado {
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: var(--sm2-radius-sm);
+  background: center / 100% 100% no-repeat;
+}
+[data-theme="dark"] .sm3-cuidado[data-cuidado="mochila"] { background-image: url('./assets/backgrounds/home-btn-mochila.webp'); }
+[data-theme="dark"] .sm3-cuidado[data-cuidado="banho"] { background-image: url('./assets/backgrounds/home-btn-banho.webp'); }
+[data-theme="dark"] .sm3-cuidado[data-cuidado="dormir"] { background-image: url('./assets/backgrounds/home-btn-luz.webp'); }
+[data-theme="dark"] .sm3-cuidado > img,
+[data-theme="dark"] .sm3-cuidado > svg { visibility: hidden; }
+/* Dormindo o botão precisa dizer "apagada": moldura vazia + o glifo do app. */
+[data-theme="dark"] .sm3-cuidado[data-cuidado="dormir"][data-on] { background-image: url('./assets/backgrounds/home-btn-cuidado-vazio.webp'); box-shadow: 0 0 8px color-mix(in srgb, var(--sm2-viewport-ink) 50%, transparent); }
+[data-theme="dark"] .sm3-cuidado[data-cuidado="dormir"][data-on] > img { visibility: visible; width: 22px; height: 22px; }
+[data-theme="dark"] .sm3-cuidado-inerte { outline: 1px dashed var(--sm2-viewport-ink); outline-offset: 1px; }
+
+/* ── "+", lista e dock do chat ────────────────────────────────────────────── */
+[data-theme="dark"] [data-home-scroll] .sm3-add > span {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  color: transparent;
+  background: url('./assets/backgrounds/home-btn-mais.webp') center / 100% 100% no-repeat;
+}
+[data-theme="dark"] .sm3-dock.sm-chat-fixed {
+  padding: 6px 14px calc(18px + env(safe-area-inset-bottom, 0px));
+  background: linear-gradient(transparent, color-mix(in srgb, var(--sm2-bg) 70%, transparent) 40%, transparent 100%);
+}
+[data-theme="dark"] .sm3-dock .sm3-term { height: 41px; }
+
+/* Lista no ritmo do mockup: TODAY y 365, linhas de 51, caixa em x 28, nome em x 66. */
+[data-theme="dark"] [data-home-scroll] { margin-top: -30px; }
+[data-theme="dark"] [data-home-scroll] #lista-do-dia { margin-bottom: -16px; }
+[data-theme="dark"] [data-home-scroll] .sm2-ritual-list { padding: 0 2px; }
+[data-theme="dark"] [data-home-scroll] .sm3-hoje-head { padding-left: 2px; padding-right: 12px; }
+[data-theme="dark"] [data-home-scroll] .sm3-secao { padding: 6px 0 2px 2px; }
+[data-theme="dark"] [data-home-scroll] .sm2-ritual ~ .sm3-secao { padding: 17px 0 14px 2px; border-top: 1px solid var(--sm2-line); }
+[data-theme="dark"] [data-home-scroll] .sm2-ritual-row { min-height: 51px; gap: 4px !important; }
+[data-theme="dark"] [data-home-scroll] [data-ritual-below]:empty { padding: 0 !important; }
+/* TELAS DE LOADING SAZONAIS (29/11/2026): o quadro 9:16 da arte aparece sempre inteiro em qualquer aparelho; as medidas
+   são % da arte. Texto das dicas entre 22% e 70% da altura. Sem animação própria (a `.sm2-loadbar` já respeita
+   movimento reduzido). */
+.sm2-loading-sazonal { position: fixed; inset: 0; z-index: 6500; display: flex; align-items: center; justify-content: center; overflow: hidden; background: var(--sm2-viewport-bg); container-type: size; }
+.sm2-loading-quadro { position: relative; width: min(100cqw, 56.25cqh); aspect-ratio: 9 / 16; container-type: size; flex: none; }
+.sm2-loading-quadro > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; }
+.sm2-loading-barra { position: absolute; left: 0; right: 0; top: 65%; display: flex; justify-content: center; }
+.sm2-loading-texto { position: absolute; left: 12%; right: 12%; top: 22%; height: 48%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3cqh; text-align: center; overflow: hidden; }
+.sm2-loading-rotulo { margin: 0; font-family: var(--sm2-font-pixel); font-size: var(--sm2-text-sm); letter-spacing: .16em; text-transform: uppercase; color: var(--sm2-primary-ink); }
+.sm2-loading-dica { margin: 0; font-family: var(--sm2-font-text); font-size: clamp(var(--sm2-text-sm), 5cqw, var(--sm2-text-lg)); line-height: var(--sm2-leading-body); color: var(--sm2-ink); text-wrap: balance; }

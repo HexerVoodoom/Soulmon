@@ -100,6 +100,7 @@ import { clearLegacy, loadLegacyEntries, mergeEntries, type CadernoEntry } from 
 import { sanitizeEquippedFrame } from './utils/frames';
 import { CROSSINGS_EMPTY, HOME_REGION, type CrossingsState } from './types/travessias';
 import { IntroScreen } from './components/IntroScreen';
+import { LoadingComDicas } from './components/loading/LoadingComDicas';
 import { CATEGORY_ATTRIBUTES, type ActivityCategory, XP_THRESHOLDS } from './types/attributes';
 import { type CareEvent } from './components/CareSystem';
 import { FORM_REQUIREMENTS, getStageLevel, canSelectWeekdays, getMaxEnergyForStage } from './types/progression';
@@ -10658,7 +10659,7 @@ export default function App() {
           da conclusão (utils/nightmareWake.ts). Perder não custa nada,
           e a tela diz isso. */}
       {interstitial === 'nightmare' && (
-        <PresentationSlot id="nightmare" onFail={() => presentation.fail('nightmare')} fallback={<ScreenSkeleton language={language} variant="overlay" />}>
+        <PresentationSlot id="nightmare" onFail={() => presentation.fail('nightmare')} fallback={<LoadingComDicas language={language}><ScreenSkeleton language={language} variant="overlay" /></LoadingComDicas>}>
         {goodDreamNow ? (
           <GoodDream
             open

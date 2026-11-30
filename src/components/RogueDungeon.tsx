@@ -14,6 +14,7 @@ import { Icon } from './ui/Icon';
 import { rogueBonusIcon } from '../utils/rogueBonusArt';
 import { rogueCardArt } from '../utils/rogueCardArt';
 import type { GameChallenge } from '../utils/gameChallenge';
+import { LoadingComDicas } from './loading/LoadingComDicas';
 import { loadDinoGame, loadEcoGame, loadMatch3Game, loadPatchesGame, loadRPSGame, loadSeloGame, loadZipGame } from './nav/playPrefetch';
 import type { Language } from '../utils/i18n';
 import type { Combatant } from '../utils/combate/curve';
@@ -373,7 +374,7 @@ export function RogueDungeon({ language, todayKey, saved, onChange, combatant, s
       )}
 
       {fighting && !finished && (
-        <Suspense fallback={<p style={{ ...hudText, position: 'absolute', left: 0, right: 0, bottom: 24, textAlign: 'center', zIndex: 4 }}>{isPt ? 'Carregando a luta…' : 'Loading the fight…'}</p>}>
+        <Suspense fallback={<LoadingComDicas language={language}><p style={{ ...hudText, position: 'absolute', left: 0, right: 0, bottom: 24, textAlign: 'center', zIndex: 4 }}>{isPt ? 'Carregando a luta…' : 'Loading the fight…'}</p></LoadingComDicas>}>
           <ChallengeBoundary isPt={isPt} onBack={() => setFighting(false)}>
             <RogueFight language={language} run={run} step={run.step} combatant={combatant} skills={skills} petElement={petElement} evolutionStage={evolutionStage} demoCharacterId={demoCharacterId} floor={floor} onResult={fightResult} onEnemySeen={onEnemySeen} />
           </ChallengeBoundary>
@@ -385,7 +386,9 @@ export function RogueDungeon({ language, todayKey, saved, onChange, combatant, s
           <p style={{ ...text, display: 'flex', alignItems: 'center', gap: 6, padding: '8px 12px' }}><Icon name={PATH_COPY[ch.kind].icon} size={20} tone="inherit" /> {t(GAME_GOAL_COPY[ch.game](ch.goal))}</p>
           <div style={{ position: 'relative', flex: 1, minHeight: 0 }}>
             <ChallengeBoundary isPt={isPt} onBack={() => { setChallenge(null); onChange(cancelChallenge(run)); }}>
-              <Suspense fallback={<p style={text}>{isPt ? 'Carregando…' : 'Loading…'}</p>}>
+              <Suspense fallback={ch.game === 'barrage' || ch.game === 'match3'
+                ? <LoadingComDicas language={language}><p style={text}>{isPt ? 'Carregando…' : 'Loading…'}</p></LoadingComDicas>
+                : <p style={text}>{isPt ? 'Carregando…' : 'Loading…'}</p>}>
                 {renderGame(ch.game)}
               </Suspense>
             </ChallengeBoundary>

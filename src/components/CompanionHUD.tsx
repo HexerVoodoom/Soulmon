@@ -105,7 +105,7 @@ const RING_PX = 0;
    (`GROUND_Y`, % da altura da composição), onde a linha pintada começa. */
 const CENA_ARTE_MASK = `linear-gradient(to bottom, transparent 0, #000 16px, #000 ${GROUND_Y - 5}%, transparent ${GROUND_Y - 1}%)`;
 /** Beta-2 (3.3): quanto a composição desce na janela do palco (ver `stageDrop`). */
-const CENA_DESCE = 20;
+const CENA_DESCE = 23;
 /* A altura da faixa vem do token `--sm3-cena-h` (330 na referência de 390×844
    do mock aprovado; encolhe em tela baixa). Este é só o fallback do jsdom. */
 const STAGE_FALLBACK_H = 330;
