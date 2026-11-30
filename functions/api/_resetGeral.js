@@ -39,6 +39,14 @@ export function carimbarRank(season, rec, agora = Date.now()) {
   return valeODepois(season, agora) ? { ...rec, rg: 1 } : rec;
 }
 
+/**
+ * `grants` de um Soulmon que NASCE depois do corte: já marcado. Sem isto o `bornAt` (só o dia, no fuso do jogador) poderia
+ * cair antes do corte e a conta nova seria resetada no load seguinte.
+ */
+export function grantsDeQuemNasce(grants, agora = Date.now()) {
+  return agora >= RESET_GERAL_CORTE_MS ? { ...(ehObjeto(grants) ? grants : {}), [RESET_GERAL_ID]: true } : grants;
+}
+
 export function temResetGeral(s) {
   return s?.grants?.[RESET_GERAL_ID] === true;
 }
@@ -46,6 +54,7 @@ export function temResetGeral(s) {
 /** O reset deve agir sobre este save agora? `nasceuEm` em ms; ausente/lixo = save antigo. */
 export function precisaDoResetGeral(s, nasceuEm, agora = Date.now()) {
   if (!ligado || agora < RESET_GERAL_CORTE_MS || !ehObjeto(s) || temResetGeral(s) || !jaJogou(s)) return false;
+  if (s.demoLocal === true) return false; // vitrine sem conta: não há vantagem a nivelar nem cópia para desfazer
   return !(Number.isFinite(nasceuEm) && nasceuEm >= RESET_GERAL_CORTE_MS);
 }
 

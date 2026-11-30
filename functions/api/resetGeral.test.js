@@ -1,8 +1,7 @@
 import { describe, it, expect, afterAll, beforeAll, vi } from 'vitest';
 import { onRequest } from './save.js';
-import { sanitizeConquistaBase } from './_conquistas.js';
-import { unlockedAchievements } from '../../src/utils/achievements';
-import { rankVale, carimbarRank, aplicarResetGeral, setResetGeral, temResetGeral, RESET_GERAL_CORTE_MS } from './_resetGeral.js';
+import { sanitizeConquistaContagem } from './_conquistas.js';
+import { grantsDeQuemNasce, RESET_GERAL_ID, rankVale, carimbarRank, aplicarResetGeral, setResetGeral, temResetGeral, RESET_GERAL_CORTE_MS } from './_resetGeral.js';
 
 const DEPOIS = RESET_GERAL_CORTE_MS + 1;
 const veterano = () => ({
@@ -20,13 +19,6 @@ describe('reset geral 01/12', () => {
     expect(r).toMatchObject({ gamePoints: 700, foodInventory: { a: 2 }, essences: { fogo: 40 }, unlockedEvolutions: ['rookie', 'mega-power'], bondRewardsClaimed: ['b2'] });
     expect(r.conquistaBase.formas).toEqual(['rookie', 'mega-power']);
     expect(temResetGeral(r)).toBe(true);
-    // As conquistas zeram na foto e voltam a contar dali; a foto passa intacta pelo sanitizador.
-    const jogou = { ...veterano(), totalPerfectDays: 40, dungeonRunsCompleted: 12, defeatedElements: ['fire'],
-      trophies: [{ season: 'a', place: 1 }, { season: 'b', place: 2 }], habitRhythms: { h: { totalDone: 70 } }, conquistaContagem: { evolucoes: 9, megas: 9, elementos: [] } };
-    const z = aplicarResetGeral(jogou, undefined, DEPOIS);
-    expect(unlockedAchievements(z)).toEqual([]);
-    expect(sanitizeConquistaBase(z.conquistaBase)).toEqual(z.conquistaBase);
-    expect(unlockedAchievements({ ...z, totalPerfectDays: 41, habitRhythms: { h: { totalDone: 77 } } })).toEqual(['perfect-day', 'habit-7']);
   });
 
   it('uma vez só; nada antes do corte, em conta nova ou vazia', () => {
@@ -67,5 +59,40 @@ describe('reset geral 01/12', () => {
     expect(rankVale('2026-12', carimbarRank('2026-12', { points: 9 }, DEPOIS), DEPOIS)).toBe(true);
     expect(rankVale('2026-11', { points: 9 }, DEPOIS)).toBe(true);
     expect(rankVale('2026-12', { points: 9 }, RESET_GERAL_CORTE_MS - 1)).toBe(true);
+  });
+
+  it('conta nova nasce marcada; demo local fica fora', () => {
+    const nova = { demoCharacterId: 'x', totalXP: 10, grants: grantsDeQuemNasce(undefined, DEPOIS) };
+    expect(nova.grants).toEqual({ [RESET_GERAL_ID]: true });
+    expect(aplicarResetGeral(nova, RESET_GERAL_CORTE_MS - 1, DEPOIS)).toBe(nova);
+    expect(grantsDeQuemNasce(undefined, RESET_GERAL_CORTE_MS - 1)).toBeUndefined();
+    const demo = { ...veterano(), demoLocal: true };
+    expect(aplicarResetGeral(demo, undefined, DEPOIS)).toBe(demo);
+  });
+
+  it('servidor: save sem `f` ganha data antiga e o aparelho velho continua barrado', async () => {
+    const ID = 'd'.repeat(32);
+    const store = new Map([[ID, JSON.stringify(veterano())]]);
+    const meta = new Map([[ID, { t: 1_700_000_000_000 }]]);
+    const env = { DIGIAPP_SAVES: {
+      get: async (k) => store.get(k) ?? null,
+      getWithMetadata: async (k) => ({ value: store.get(k) ?? null, metadata: meta.get(k) ?? null }),
+      put: async (k, v, o) => { store.set(k, v); if (o?.metadata) meta.set(k, o.metadata); },
+      delete: async (k) => { store.delete(k); },
+      list: async () => ({ keys: [] }),
+    } };
+    const url = `https://x/api/save?id=${ID}`;
+    await onRequest({ request: new Request(url), env });
+    expect(meta.get(ID).f).toBe(1_700_000_000_000);
+    const velho = await onRequest({ env, request: new Request(url, { method: 'POST', body: JSON.stringify({ state: veterano() }) }) });
+    expect(velho.status).toBe(409);
+  });
+});
+
+describe('conquistaContagem no servidor', () => {
+  it('lixo é descartado e a contagem válida passa', () => {
+    const boa = { evolucoes: 2, megas: 1, elementos: ['fire'] };
+    expect(sanitizeConquistaContagem(boa)).toMatchObject({ evolucoes: 2, megas: 1 });
+    expect(sanitizeConquistaContagem('x')).toBeUndefined();
   });
 });

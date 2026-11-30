@@ -18,8 +18,8 @@ import { BASE_ELEMENT_IDS, DERIVED_ELEMENT_IDS, dexUnlockedSet } from './element
 export { sanitizeConquistasNiveisPagas, sanitizeConquistaBase, sanitizeConquistaContagem } from '../../functions/api/_conquistas.js';
 
 /** A foto do reset geral (`functions/api/_resetGeral.js`). Ausente = conta que nunca passou pelo reset: conta desde zero. */
-export interface ConquistaBase { diasCompletos: number; fendas: number; formas: string[]; campeoes: number; habitos: Record<string, number> }
-export interface ConquistaContagem { evolucoes: number; megas: number; elementos: string[] }
+import type { ConquistaBase, ConquistaContagem } from '../../functions/api/_conquistas.js';
+export type { ConquistaBase, ConquistaContagem };
 
 /** O gatilho ANTIGO de `tasks-100`, mantido só para a migração no load. */
 export const gatilhoAntigoTasks100 = (s: Partial<Pick<GameState, 'completedTasks' | 'activityLog'>>) =>

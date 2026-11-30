@@ -174,11 +174,14 @@ async function resetarGravado(env, saveId) {
   try { gravado = JSON.parse(lido.value); } catch { return; }
   const nasceu = firstSeenMeta(lido.metadata).f;
   if (!precisaDoResetGeral(gravado, nasceu)) return;
+  // A prova de conta do beta (`_betaTester.js`) lê o `t`, que esta escrita renova: concede antes.
+  await garantirVitalicio(env, saveId);
   await kvOrThrow(env).put(`prereset:${saveId}`, lido.value, { expirationTtl: PRERESET_TTL_SECONDS });
   const novo = JSON.stringify(aplicarResetGeral(gravado, nasceu));
   await kvOrThrow(env).put(saveId, novo, {
     expirationTtl: SAVE_TTL_SECONDS,
-    metadata: { .../** @type {any} */ (lido.metadata), t: Date.now(), r: revisionOf(lido.metadata) + 1, h: await sha256Hex(novo) },
+    // Save sem `f` ganha a data antiga aqui: sem ela o próximo POST gravaria `f = agora` e o aparelho velho passaria pela trava 409.
+    metadata: { .../** @type {any} */ (lido.metadata), f: nasceu ?? Math.min(Number(/** @type {any} */ (lido.metadata)?.t) || RESET_GERAL_CORTE_MS - 1, RESET_GERAL_CORTE_MS - 1), t: Date.now(), r: revisionOf(lido.metadata) + 1, h: await sha256Hex(novo) },
   });
 }
 
