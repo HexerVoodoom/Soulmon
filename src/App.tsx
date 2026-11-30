@@ -9058,6 +9058,7 @@ export default function App() {
 
               {/* Pet — acima, sem estar contido em uma caixa */}
               <CompanionHUD
+                equippedFrame={gameState.equippedFrame}
                 onChatSent={() => contarDiaria('humor')}
                 chatFocusRequest={chatFocusAt}
                 companionMood={getCompanionMood()}

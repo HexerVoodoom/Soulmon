@@ -2,7 +2,7 @@ import { elementShopVisible } from '../../utils/elementExclusive';
 import type { CSSProperties, ReactNode } from 'react';
 import { Icon } from './Icon';
 import { MiniGlass } from './MiniGlass';
-import { FRAMES, FRAME_ART_CANVAS, FRAME_ART_OPENING, frameArt, frameAvailable, type AvatarFrame as FrameDef, type FrameContext } from '../../utils/frames';
+import { FRAMES, FRAME_ART_CANVAS, FRAME_ART_OPENING, FRAME_ROUND_ART, FRAME_ROUND_ART_CANVAS, FRAME_ROUND_ART_OPENING, frameArt, frameAvailable, type AvatarFrame as FrameDef, type FrameContext } from '../../utils/frames';
 import { PixelIcon } from './PixelIcon';
 import { BitsAmount } from './BitsAmount';
 import { STATUS_ICON_ART } from '../../assets/soulmon/icones-ui/interacao';
@@ -22,21 +22,25 @@ import { sm2Button, sm2Hint, sm2Text } from '../form/FormKit';
  * Moldura de avatar é PEÇA PRÓPRIA, não "ícone dentro de box": ela envolve a CRIATURA. Os glifos de UI
  * continuam pelados (regra do dono). É cosmética — não toca em luta, ganho nem economia.
  */
-export function AvatarFrame({ frame, children, style, size = 32, plaque, round = false }: {
+export function AvatarFrame({ frame, children, style, size = 32, plaque }: {
   frame: FrameDef | null;
   children: ReactNode;
   style?: CSSProperties;
-  /** Lado do avatar em CSS px (os dois chamadores usam 32). */
+  /** Lado do avatar em CSS px. */
   size?: number;
   /** Mestre/Grão-Mestre: o "#N" escrito na plaquinha da arte. Ignorado nas outras molduras. */
   plaque?: number | null;
-  /** O conteúdo é redondo (foto de perfil): o anel do frame básico acompanha o círculo. */
-  round?: boolean;
 }) {
-  if (!frame) return <>{children}</>;
-  const art = frameArt(frame.id);
+  // Retrato SEMPRE redondo (29/11/2026): o conteúdo é recortado em círculo, com ou sem moldura.
+  const retrato = (
+    <span data-avatar-clip style={{ display: 'inline-flex', flex: 'none', borderRadius: '50%', overflow: 'hidden' }}>{children}</span>
+  );
+  if (!frame) return retrato;
+  const redonda = FRAME_ROUND_ART[frame.id];
+  const art = redonda ?? frameArt(frame.id);
   if (art) {
-    const F = Math.round(size * (FRAME_ART_CANVAS / FRAME_ART_OPENING) * 0.94);
+    const razao = redonda ? FRAME_ROUND_ART_CANVAS / FRAME_ROUND_ART_OPENING : FRAME_ART_CANVAS / FRAME_ART_OPENING;
+    const F = Math.round(size * razao * 0.94);
     const off = Math.round((size - F) / 2);
     const comPlaca = plaque && (frame.tierId === 'mestre' || frame.tierId === 'grao-mestre');
     return (
@@ -45,7 +49,7 @@ export function AvatarFrame({ frame, children, style, size = 32, plaque, round =
         data-avatar-frame-art
         style={{ position: 'relative', display: 'inline-flex', flex: 'none', margin: -off, ...style }}
       >
-        {children}
+        {retrato}
         <img
           src={art}
           alt=""
@@ -53,14 +57,14 @@ export function AvatarFrame({ frame, children, style, size = 32, plaque, round =
           draggable={false}
           width={F}
           height={F}
-          style={{ position: 'absolute', left: off, top: off, width: F, height: F, maxWidth: 'none', imageRendering: 'pixelated', pointerEvents: 'none' }}
+          style={{ position: 'absolute', left: off, top: off, width: F, height: F, maxWidth: 'none', imageRendering: redonda ? 'auto' : 'pixelated', pointerEvents: 'none' }}
         />
         {comPlaca && (
           <span
             className="sm2-num"
             data-avatar-frame-plaque={plaque}
             style={{
-              position: 'absolute', left: '50%', top: Math.round(F * 0.82) + off, transform: 'translate(-50%, -50%)',
+              position: 'absolute', left: '50%', top: Math.round(F * (redonda ? 0.9 : 0.82)) + off, transform: 'translate(-50%, -50%)',
               fontSize: 'var(--sm2-text-xs)', fontWeight: 600, lineHeight: 1, whiteSpace: 'nowrap',
               color: 'var(--sm2-viewport-ink)', textShadow: '0 0 2px #000, 0 1px 1px #000', pointerEvents: 'none',
             }}
@@ -71,39 +75,22 @@ export function AvatarFrame({ frame, children, style, size = 32, plaque, round =
       </span>
     );
   }
-  const { ring, accent, line, width } = frame.look;
-  if (frame.origin === 'basic') {
-    // Frame básico (padrão de todos): só um anel preto de CSS, por fora do conteúdo. `outline` não ocupa espaço
-    // (sem margem, sem deslocar o layout) e o contorno claro de 1px o mantém visível sobre o tema escuro.
-    return (
-      <span
-        data-avatar-frame={frame.id}
-        style={{
-          display: 'inline-flex', flex: 'none',
-          borderRadius: round ? '50%' : 'var(--sm2-radius-sm)',
-          outline: `${width}px solid ${ring}`, outlineOffset: 0,
-          boxShadow: '0 0 0 3px var(--sm2-line)',
-          ...style,
-        }}
-      >
-        {children}
-      </span>
-    );
-  }
+  // Sem arte: medalhão de CSS (anel grosso nas cores da moldura). A básica é o anel preto de todos.
+  const { ring, accent, width } = frame.look;
+  const basica = frame.origin === 'basic';
+  const grosso = basica ? 4 : Math.max(width + 2, Math.round(size * 0.12));
   return (
     <span
       data-avatar-frame={frame.id}
       style={{
-        display: 'inline-flex', flex: 'none',
-        borderRadius: 'var(--sm2-radius-sm)',
-        outline: `${width}px ${line === 'double' ? 'solid' : line} ${ring}`,
-        outlineOffset: 1,
-        boxShadow: accent ? `0 0 0 1px ${accent}` : undefined,
-        margin: width + 2,
+        display: 'inline-flex', flex: 'none', borderRadius: '50%',
+        outline: `${grosso}px solid ${ring}`, outlineOffset: 0,
+        boxShadow: `0 0 0 ${grosso + 2}px ${basica ? 'var(--sm2-line)' : accent ?? 'var(--sm2-line)'}`,
+        margin: grosso + 2,
         ...style,
       }}
     >
-      {children}
+      {retrato}
     </span>
   );
 }

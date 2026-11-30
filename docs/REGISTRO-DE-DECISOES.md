@@ -7085,3 +7085,8 @@ Estado da `origin/main` ao reconciliar: o último § é o **§511** (Cristal Fun
 - **Substitui** o trecho "sem tela específica" de §P-NOTIF-TOQUE.
 - **Não confirmado:** nada foi provado em aparelho.
 
+
+## §P-RETRATOS (provisório, a numerar pela dona dos docs) — Avatares viram retratos redondos (29/11/2026, dono)
+
+- `AvatarFrame` recorta sempre em círculo; novo `RetratoRedondo` no Torneio, busca de jogadores, comunidade e topo do chat. Clã (lista de membros sem avatar) e cartas (sem avatar nem moldura) não mudam.
+- Arte nova: `assets/soulmon/molduras-redondas/<id>.png` (spec em `docs/design/ARTE-MOLDURAS-REDONDAS-P6.md`), com precedência sobre a quadrada antiga (mantida). Atuais provisórios. Posse e ids intactos.
