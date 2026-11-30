@@ -46,6 +46,7 @@ import { isStraySeed } from '../utils/strayFoes';
 import { RING_TAG, DODGE_TAG, PERSONAL_TAG, ELEMENT_ADVANTAGE_TAG } from './games/pveTags';
 import { CHEER_TAPS_FULL } from '../utils/energia';
 import { BattleStage, BATTLE_LAYER_STYLE } from './games/BattleStage';
+import { LoadingComDicas } from './loading/LoadingComDicas';
 import { entrarNaSuperficie } from '../utils/musica';
 import { fxElementId, prefersReducedMotion, elementStrikeForm, foeStrikeForm, specialLabel, foeSpecialLabel, familiaDoNomeInimigo } from '../utils/combatFx';
 import { meleeImpactOf, chaveDaIdentidade } from '../utils/combate/golpeImpacto';
@@ -505,6 +506,7 @@ export function ArenaGame({
 
       {fase === 'carregando' && (
         <>
+          <LoadingComDicas language={language} />
           <GameVisor height={80} scene={cenaDaRun.bg}>
             <VisorSprite src={petSprite} alt="" style={{ left: '50%', marginLeft: -64, bottom: 8, ...petScaleStyle(petScale) }} data-visor-pet />
           </GameVisor>

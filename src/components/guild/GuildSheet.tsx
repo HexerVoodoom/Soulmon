@@ -57,6 +57,7 @@ import {
 import { GuildBuffs } from './GuildBuffs';
 import { createPortal } from 'react-dom';
 import { BitsAmount } from '../ui/BitsAmount';
+import { LoadingComDicas } from '../loading/LoadingComDicas';
 import { clearClanBuffs, type BuffId } from '../../utils/guildBuffs';
 import { ProcurarCla, PedidosDeEntrada, AceitarPedidos } from './ClaProcurar';
 import { GuildInviteSheet } from './GuildInviteSheet';
@@ -650,7 +651,7 @@ export function GuildSheet({ saveId, language, metaDoDiaCumprida, fioGoal, pende
         onAssistir={assistirGuerra}
       />
       {warReplay && createPortal(
-        <Suspense fallback={null}><GuildWarReplay replay={warReplay} isPt={language === 'pt-BR'} onClose={() => setWarReplay(null)} /></Suspense>,
+        <Suspense fallback={<LoadingComDicas language={language} />}><GuildWarReplay replay={warReplay} isPt={language === 'pt-BR'} onClose={() => setWarReplay(null)} /></Suspense>,
         document.body,
       )}
       </>
