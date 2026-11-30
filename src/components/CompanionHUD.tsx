@@ -2138,7 +2138,6 @@ export const CompanionHUD = memo(function CompanionHUD({
                 className="sm3-stat"
                 data-stat="energy"
                 data-low={enBaixo || undefined}
-                data-full={(maxEnergy > 0 && energyPoints >= maxEnergy) || undefined}
                 aria-expanded={statAberto === 'energy'}
                 aria-controls="sm3-stat-tip"
                 onClick={() => setStatAberto(v => (v === 'energy' ? null : 'energy'))}
