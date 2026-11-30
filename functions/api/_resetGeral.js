@@ -88,7 +88,6 @@ export function aplicarResetGeral(s, nasceuEm, agora = Date.now()) {
     maxHealthPoints: 1,
     degeneratedByHP: false,
     evolutionCrystal: undefined,
-    evolutionPotion: undefined,
     potionElement: undefined,
     chipsStage: undefined,
     chipsReduceStage: undefined,
