@@ -1066,7 +1066,7 @@ export function DungeonGame({ evolutionStage, demoCharacterId, petElement, skill
     <GameRoot moldura={{ tela: 'fenda', title: isPt ? 'Fenda' : 'Rift' }}>
       {portalToast && (
         <div role="status" data-rift-portal-toast onClick={() => setPortalToast(false)} style={{
-          position: 'fixed', zIndex: 150, left: '50%', transform: 'translateX(-50%)', top: 'calc(env(safe-area-inset-top, 0px) + 12px)', maxWidth: 'min(92vw, 420px)', minHeight: 44,
+          position: 'fixed', zIndex: 150, left: '50%', transform: 'translateX(-50%)', bottom: 'var(--sm-toast-bottom)', maxWidth: 'min(92vw, 420px)', minHeight: 44,
           padding: '10px 16px', boxSizing: 'border-box', cursor: 'pointer', background: 'rgba(15,42,41,.96)', color: '#E9F5F2', border: '2px solid var(--sm2-gold-fill)', borderRadius: 16,
           boxShadow: '0 6px 18px rgba(0,0,0,.45)', font: '500 14px/1.35 var(--sm2-font-text)', textAlign: 'center', display: 'flex', alignItems: 'center',
         }}>{riftMapCopy(isPt).portalUnlockedToast}</div>

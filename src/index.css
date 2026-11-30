@@ -4170,6 +4170,14 @@ body {
    14px e não 12: o piso do sistema é 12, mas isto é o canal de ERRO,
    OFFLINE e IA-INDISPONÍVEL — texto que o usuário precisa ler para decidir
    é 14 (`src/styles/tokens.md`). */
+/* ALTURA ÚNICA dos avisos (sonner, NoticeToast e irmãos, CompletionTag): logo acima do campo de chat, com a safe-area.
+   Com a tag de "feito" na tela, os demais sobem para não cobrir o Desfazer. */
+:root { --sm-toast-base: calc(env(safe-area-inset-bottom, 0px) + 72px); --sm-toast-bottom: var(--sm-toast-base); }
+:root:has([data-completion-tag]) { --sm-toast-bottom: calc(var(--sm-toast-base) + 80px); }
+/* O toast do sonner não segura o toque do que está embaixo; só os botões dele respondem. */
+[data-sonner-toast].sm2-toast { pointer-events: none; }
+[data-sonner-toast].sm2-toast button { pointer-events: auto; }
+
 [data-sonner-toast].sm2-toast[data-styled='true'] {
   font-family: var(--sm2-font-text);
   font-size: var(--sm2-text-sm);
@@ -5848,6 +5856,8 @@ input[type="time"] { color-scheme: light; }
 /* Encaixe dos slots da faixa (fome / timer de energia): inline, texto `xs` da própria faixa, sem quebrar linha. */
 .sm3-stat-slot { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; font-weight: 600; }
 .sm3-stat[data-low] { color: var(--sm2-viewport-danger); }
+/* Energia cheia: brilho externo turquesa pequeno (dono, 30/11/2026). Parado, sem animação. */
+.sm3-stat[data-full] > * { filter: drop-shadow(0 0 2px #5ff3e0) drop-shadow(0 0 5px rgba(95, 243, 224, .7)); }
 /* Fome (beta-2 F1): botão com o mesmo alvo de 44 dos vizinhos; faminto troca a tinta para o aviso dourado do vidro. */
 button.sm3-hunger { background: none; border: none; padding: 12px 2px; margin: -12px -2px; font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 button.sm3-hunger:focus-visible { outline: 3px solid var(--sm2-primary-fill); outline-offset: 0; border-radius: var(--sm2-radius-sm); }
@@ -8170,29 +8180,32 @@ html:not([data-ui="minimal"]) .sm2-moldura-modal--correio .sm2-area-back[data-ba
   [data-theme="dark"] .sm2-hud-brand .sm2-home-petname,
   [data-theme="dark"] .sm2-hud-brand .sm2-hud-wordmark { font-size: var(--sm2-text-sm); letter-spacing: .12em; max-width: calc(100% - 16px) !important; }
 }
-/* Mapa, carta e missões lado a lado: [!] [carta] [mapa]. Alvo 34×44 (sem sobrepor o vizinho). */
+/* Mapa, carta e missões lado a lado: [!] [carta] [mapa]. Alvo 44×48 (sem sobrepor o vizinho). */
 [data-theme="dark"] .sm2-corner-link:has([data-corner-map-icon]),
 [data-theme="dark"] [data-mail-link],
 [data-theme="dark"] [data-missions-link]:not([data-missions-row="0"]) {
   top: calc(max(env(safe-area-inset-top, 0px), var(--sm2-topbar-push, 0px)) + 22px - var(--sm2-home-sobe)) !important;
-  width: 40px !important;
-  height: 44px !important;
+  width: 44px !important;
+  height: 48px !important;
 }
-[data-theme="dark"] .sm2-corner-link:has([data-corner-map-icon]) { right: 8px !important; }
-[data-theme="dark"] [data-mail-link] { right: 48px !important; }
-[data-theme="dark"] [data-missions-link][data-missions-row="1"] { right: 48px !important; }
-[data-theme="dark"] [data-missions-link][data-missions-row="2"] { right: 88px !important; }
+[data-theme="dark"] .sm2-corner-link:has([data-corner-map-icon]) { right: 6px !important; }
+[data-theme="dark"] [data-mail-link] { right: 50px !important; }
+[data-theme="dark"] [data-missions-link][data-missions-row="1"] { right: 50px !important; }
+[data-theme="dark"] [data-missions-link][data-missions-row="2"] { right: 94px !important; }
 [data-theme="dark"] .sm2-corner-link [data-corner-map-icon],
 [data-theme="dark"] [data-mail-link] [data-mail-icon],
 [data-theme="dark"] [data-missions-link]:not([data-missions-row="0"]) > span {
   display: flex !important;
   align-items: center;
   justify-content: center;
-  width: 33px !important;
-  height: 34px !important;
+  width: 36px !important;
+  height: 37px !important;
   transform: none !important;
   background: center / 100% 100% no-repeat;
 }
+/* Mapa e missões um degrau maiores que a carta (dono, 30/11/2026). */
+[data-theme="dark"] .sm2-corner-link [data-corner-map-icon],
+[data-theme="dark"] [data-missions-link]:not([data-missions-row="0"]) > span { width: 40px !important; height: 41px !important; }
 [data-theme="dark"] .sm2-corner-link [data-corner-map-icon] { background-image: url('./assets/backgrounds/home-btn-mapa.webp'); }
 [data-theme="dark"] [data-mail-link] [data-mail-icon] { background-image: url('./assets/backgrounds/home-btn-carta.webp'); }
 [data-theme="dark"] [data-mail-link] [data-mail-icon] > :not([data-mail-dot]),
