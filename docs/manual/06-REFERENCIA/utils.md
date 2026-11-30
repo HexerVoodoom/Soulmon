@@ -4413,13 +4413,7 @@ Textos das recusas do Soulsmith (EN/PT); só a tela lazy os lê. Sincronização
 ### `src/utils/feedbackClient.ts`
 **Dono de:** o envio do modal de feedback da Home a `POST /api/feedback`. Só tipo, texto e diagnóstico não pessoal (versão, build, plataforma, idioma); `Authorization` só quando há login (limite por conta no servidor).
 **Exports:** `FeedbackType`, `FEEDBACK_TYPES`, `FEEDBACK_MAX` (2000), `buildFeedbackPayload(type, message, language)`, `sendFeedback(type, message, language, fetchImpl?)` → `{ ok, delivered }` ou `{ ok: false, reason: invalid | rate | server | network }`; nunca lança.
-**Quem usa:** `components/nav/HomeFeedbackButton.tsx`.
-
-### `src/utils/feedbackFlag.ts`
-**Dono de:** a flag de versão do botão de feedback/bug da Home (24/11/2026): visível por padrão (beta); `VITE_HIDE_FEEDBACK_BUTTON=1` (ou `true`) o esconde só na versão final. Não toca o save.
-**Exports:** `isFeedbackButtonVisible()`.
-**Quem usa:** `components/nav/HomeFeedbackButton.tsx`.
-**Régua:** `components/nav/HomeFeedbackButton.flag.render.test.tsx`.
+**Quem usa:** `components/BugReportRow.tsx`.
 
 ### `src/utils/recargaPorChunk.ts`
 
@@ -5061,8 +5055,28 @@ Dono da regra "OU ampulheta OU relógio" das criaturas de tempo (§324): `umMoti
 
 Toque na notificação → tela (29/11/2026). `sanitizeDestination` (lista fechada; desconhecido = Home), `destinationFromUrl` (`?dest=`), `DESTINATION_LOT` e `emitNotificationDestination`. Régua: `notificationRoute.test.ts`.
 
+
 ### `src/utils/desktopPet.ts`
 **Dono de:** o passeio do Soulmon na tela do computador (app de desktop, versão Steam).
 **Exports:** `useDesktopPet()` → `{ disponivel, fora, passear(sprite, facesLeft) }`; `soltouFora(x, y, largura, altura)` (arrastar para fora da janela); tipo `DesktopPetBridge`.
 **Chamado por:** `src/components/CompanionHUD.tsx` (botão "Passear", arrastar, esconder o pet). Sem a ponte `window.soulmonDesktopPet` (`desktop/electron/auth-preload.js`) nada aparece.
 **Régua:** `src/utils/desktopPet.test.ts`.
+
+### `src/utils/earlyAccess.ts`
+
+**Dono de:** os prêmios por dias ativos do early access (01 a 31/12/2026): ids, marcos, aplicação da resposta do servidor, popups pendentes. O cliente nunca concede sozinho.
+**Chamado por:** `App.tsx`, `GameStateContext.tsx`, `cloudSave.ts`. **Régua:** `src/utils/earlyAccess.test.ts`, `functions/api/earlyAccess.test.js`.
+
+### `src/utils/earlyAccessCatalogo.ts`
+
+**Dono de:** o catálogo visual (chunk lazy) dos prêmios do early access: fundo, moldura, decoração animada.
+**Chamado por:** `catalogosNovos.ts`. **Régua:** `src/assets/artMaps.contract.test.ts`.
+
+### `src/utils/loadingSazonal.ts`
+**Dono de:** qual arte as telas de carregamento usam no mês (virada UTC de `arenaSeasonKey`): `indexarArtes`, `ARTES_SAZONAIS`, `mesDaTemporada`, `arteDoMes`, `aquecerArtesDoMes`. Arquivos `assets/brand/sazonal/loading-MM.webp` e `loading-dicas-MM.webp`.
+**Chamado por:** `IntroScreen.tsx`, `loading/TelaDoMes.tsx`, `loading/LoadingComDicas.tsx`. **Régua:** `loadingSazonal.test.ts`.
+
+### `src/utils/dicasDeLoading.ts`
+**Dono de:** os textos PT e EN das dicas de carregamento (`DICAS`) e o rodízio (`proximaDica`). Só regras reais; cada dica cita o dono da regra em comentário.
+**Chamado por:** `loading/LoadingComDicas.tsx`. **Régua:** `dicasDeLoading.test.ts` (números presos às constantes).
+

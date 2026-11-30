@@ -21,7 +21,6 @@ import {
 } from './utils/telemetry';
 import { CornerLink } from './components/nav/CornerLink';
 import { TopStatusBar, TopStatusBarContext, type TopStatusBarData } from './components/nav/TopStatusBar';
-import { HomeFeedbackButton } from './components/nav/HomeFeedbackButton';
 import { MissionsLink } from './components/nav/MissionsLink';
 import { AvisosLink } from './components/nav/AvisosLink';
 import { MailLink } from './components/nav/MailLink';
@@ -101,6 +100,7 @@ import { clearLegacy, loadLegacyEntries, mergeEntries, type CadernoEntry } from 
 import { sanitizeEquippedFrame } from './utils/frames';
 import { CROSSINGS_EMPTY, HOME_REGION, type CrossingsState } from './types/travessias';
 import { IntroScreen } from './components/IntroScreen';
+import { LoadingComDicas } from './components/loading/LoadingComDicas';
 import { CATEGORY_ATTRIBUTES, type ActivityCategory, XP_THRESHOLDS } from './types/attributes';
 import { type CareEvent } from './components/CareSystem';
 import { FORM_REQUIREMENTS, getStageLevel, canSelectWeekdays, getMaxEnergyForStage } from './types/progression';
@@ -288,6 +288,7 @@ import { uncompleteTask, uncompleteBlock, uncompleteBlockText } from './utils/ta
 import { markTaskChecked, grantReliefFood, countHauntedMission, settleTaskCompletion } from './utils/taskCompletionPay';
 import { applyHabitCompletion, withHabitCompletion, ACTIVITY_LOG_CAP } from './utils/habitCompletionPay';
 import { registrarDiaComTarefa, concederTodosFundador, fundadorPendentes, marcarFundadorAvisados } from './utils/fundador';
+import { aplicarEarlyAccess, assinarEarlyAccess, earlyAccessPendentes, marcarEarlyAccessAvisados } from './utils/earlyAccess';
 import { useDeferredFlush } from './hooks/useDeferredFlush';
 import { adminFromEntitlement, setAdminFlag, useAdmin } from './utils/adminFlag';
 import { isCorvo, shouldAutoAdoptCorvo, spriteLineOf } from './utils/corvoPet';
@@ -625,6 +626,7 @@ const SettingsPage = lazy(() => import('./components/SettingsPage').then(m => ({
 // do Dino são lotes da Exploração, o Pedra, papel e tesoura é lote de Jogos —
 // todos dentro do `AreaView` (ex-PR #118).
 const SoulmonOnboarding = lazy(() => import('./components/SoulmonOnboarding').then(m => ({ default: m.SoulmonOnboarding })));
+const EarlyAccessAvisoModal = lazy(() => import('./components/EarlyAccessAvisoModal').then(m => ({ default: m.EarlyAccessAvisoModal })));
 const FundadorAvisoModal = lazy(() => import('./components/FundadorAvisoModal').then(m => ({ default: m.FundadorAvisoModal })));
 const WeeklyRetroModal = lazy(() => import('./components/WeeklyRetroModal').then(m => ({ default: m.WeeklyRetroModal })));
 const BalanceWeekModal = lazy(() => import('./components/BalanceWeekModal').then(m => ({ default: m.BalanceWeekModal })));
@@ -2509,6 +2511,12 @@ export default function App() {
     && (retroFechada || !needsWeeklyRetro(gameState, new Date())) && fundadorPend.length > 0;
   /** Um modal por prêmio, na ordem Fundo → Moldura → Retrato → Cristal: fechar grava SÓ o id da tela; o próximo abre em seguida (mesmo item da fila). */
   const fecharFundadorAviso = useCallback((id: string) => setGameState(prev => marcarFundadorAvisados(prev, [id])), [setGameState]);
+  /* Prêmios do early access: o servidor confirma na resposta do save; aqui só se aplica (do save DESTA conta) e se avisa uma vez. */
+  useEffect(() => assinarEarlyAccess((id, info) => { if (id === saveId) setGameState(prev => aplicarEarlyAccess(prev, info)); }), [saveId, setGameState]);
+  const eaPend = earlyAccessPendentes(gameState);
+  const eaPodeAbrir = hasCompletedOnboarding && !showIntro && !isDemoMode(gameState) && currentView === 'home' && !bonusIntroOpen
+    && (retroFechada || !needsWeeklyRetro(gameState, new Date())) && eaPend.length > 0;
+  const fecharEaAviso = useCallback((id: string) => setGameState(prev => marcarEarlyAccessAvisados(prev, [id])), [setGameState]);
   /* Só quem acabou o onboarding HOJE e ainda não concluiu nada; espera o BB sair do cristal e a Home estar na tela. */
   const coachElegivel = !demo && hasCompletedOnboarding && hasCompletedTutorial && !showIntro && currentView === 'home' && !bbNoCristal
     && shouldStartHomeCoach({ coachSeen: gameState.coachSeen, firstDayIsToday: primeiroDiaAtivo, completedSomething: jaConcluiuAlgo });
@@ -2542,6 +2550,7 @@ export default function App() {
       checkIn: !primeiroDiaAtivo && Boolean(checkInPlanData),
       // Aviso do Conjunto Fundador: UM item da fila (nunca por cima de outro modal). Só na Home, sem a retrospectiva na frente nem o intro de bônus.
       fundador: fundadorPodeAbrir,
+      earlyAccess: eaPodeAbrir,
       evolveTask: evolveModalStage !== null && evolutionCeremony === null,
       evoStats: evoStatsShown !== null && evolutionCeremony === null,
       elementoNovo: (elemMostrados !== null || elemPendentes.length > 0) && evolutionCeremony === null && evolveModalStage === null && evoStatsShown === null && evoRecap === null && elementoNovoPodeAbrir(elemEsperaSaida, currentView, areaAtividade),
@@ -2635,6 +2644,7 @@ export default function App() {
         case 'dayGoals': setDayGoalsOpen(false); break;
         case 'checkIn': handleCheckInSkip(); break;
         case 'fundador': if (fundadorPend[0]) fecharFundadorAviso(fundadorPend[0]); break;
+        case 'earlyAccess': if (eaPend[0]) fecharEaAviso(eaPend[0]); break;
         case 'evolveTask': setEvolveModalStage(null); break;
         case 'evoStats': setEvoStatsShown(null); break;
         case 'elementoNovo': setElemMostrados(null); break;
@@ -9051,8 +9061,6 @@ export default function App() {
                       language={language}
                       onClick={() => goTo('page:settings')}
                     />
-                    {/* Feedback/bug só-ícone, logo abaixo do avatar (dono, 04/11/2026). */}
-                    <HomeFeedbackButton language={language} />
                   </>
                 )}
               />
@@ -10657,7 +10665,7 @@ export default function App() {
           da conclusão (utils/nightmareWake.ts). Perder não custa nada,
           e a tela diz isso. */}
       {interstitial === 'nightmare' && (
-        <PresentationSlot id="nightmare" onFail={() => presentation.fail('nightmare')} fallback={<ScreenSkeleton language={language} variant="overlay" />}>
+        <PresentationSlot id="nightmare" onFail={() => presentation.fail('nightmare')} fallback={<LoadingComDicas language={language}><ScreenSkeleton language={language} variant="overlay" /></LoadingComDicas>}>
         {goodDreamNow ? (
           <GoodDream
             open
@@ -10857,6 +10865,17 @@ export default function App() {
               else if (id === 'founder-moldura') handleEquipFrame(id);
               else if (id === 'founder-retrato') setGameState(prev => (prev.avatarId === id ? prev : { ...prev, avatarId: sanitizeAvatarId(id) }));
               fecharFundadorAviso(id);
+            }} />
+        </PresentationSlot>
+      )}
+      {interstitial === 'earlyAccess' && eaPend.length > 0 && (
+        <PresentationSlot id="earlyAccess" onFail={() => presentation.fail('earlyAccess')} fallback={null}>
+          <EarlyAccessAvisoModal key={eaPend[0]} language={language} premio={eaPend[0]} onClose={() => fecharEaAviso(eaPend[0])}
+            onEquip={(id) => {
+              if (id === 'ea-fundo') handleEquipBackground(id);
+              else if (id === 'ea-moldura') handleEquipFrame(id);
+              else handleSelectWidgetFrame(id);
+              fecharEaAviso(id);
             }} />
         </PresentationSlot>
       )}

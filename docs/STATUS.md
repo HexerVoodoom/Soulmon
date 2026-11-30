@@ -1,5 +1,9 @@
 # Status do Soulmon — registro vivo
 
+> ## 29/11/2026 — E-mail de contato público passou para a caixa de revisão
+> - **Feito:** app (feedback, bug, aviso de WebView), termos, política, contato VAPID e docs vivos usam `soulmon.revisor@gmail.com`; régua `src/contatoPublico.contract.test.ts`. Identidade de conta, allowlists e registros datados não mudaram. `TERMS_VERSION`/`PRIVACY_VERSION` não subiram.
+> - **Depende do dono:** e-mail de contato no Play Console (ficha e classificação IARC); `FEEDBACK_TO` no Cloudflare, se definido; publicar o Worker de push; conferir quem responde a caixa (pedidos LGPD agora chegam nela).
+
 > ## 29/11/2026 — Carta-presente de 50 Créditos (`feat/carta-presente-50`)
 > - **Feito (PR, sem merge):** carta global com Créditos creditados só no servidor, janela 29–30/11 BRT, resgate em 7 dias; basta merge/deploy web.
 > - **Em aberto:** a janela só vale se o deploy sair antes de 30/11 23:59 BRT.
