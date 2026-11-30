@@ -2794,7 +2794,7 @@ Modal "Avaliar / Agora nao" mostrado depois da evolucao (App.tsx).
 
 ### `src/components/loading/EntradaCombate.tsx`
 
-Tela de entrada em tela cheia da Arena e das masmorras (Fenda Sem Fim e Calabouço), com arte própria (`assets/brand/combate/`), dica e barra nos 35% de baixo. Aparece sempre ao entrar, por no mínimo `MINIMO_LOADING_MS`; o conteúdo só monta depois, e `carregar` pede chunk/dados em paralelo.
+Tela de entrada em tela cheia da Arena e do Calabouço, com arte própria (`assets/brand/combate/`), dica e barra nos 35% de baixo. Aparece sempre ao entrar, por no mínimo `MINIMO_LOADING_MS`; o conteúdo só monta depois, e `carregar` pede chunk/dados em paralelo.
 
 **Chamado por:** `nav/AreaView.tsx`. **Régua:** `loading/EntradaCombate.render.test.tsx`.
 

@@ -16,7 +16,7 @@ function Montou({ avisa }: { avisa: () => void }) {
 }
 
 /**
- * ENTRADA da Arena e da Masmorra (dono, 30/11/2026): tela cheia com arte própria, SEMPRE, por no mínimo 2 s. O conteúdo
+ * ENTRADA da Arena e do Calabouço (dono, 30/11/2026; a Fenda Sem Fim terá arte própria): tela cheia com arte própria, SEMPRE, por no mínimo 2 s. O conteúdo
  * só monta depois disso; `carregar` pede o chunk/dados já na entrada, para o mínimo não somar à carga. Vive o tempo da
  * visita: remontagens e esperas de dentro do jogo não a trazem de volta.
  */

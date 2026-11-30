@@ -800,14 +800,10 @@ export function AreaView(props: AreaViewProps) {
         {game && (!MINIGAME_GATE[game] || modeChosen?.game === game) && (
           <FunTicketCostContext.Provider value={!!funApi && isFunGame(game)}>
           <div style={{ position: 'absolute', inset: 0, zIndex: 6000 }}>
-          <Suspense fallback={game === 'barrage' || game === 'match3'
+          <Suspense fallback={game === 'masmorra' || game === 'barrage' || game === 'match3'
             ? <LoadingComDicas language={language}><ScreenSkeleton language={language} variant="overlay" label={language === 'pt-BR' ? 'Abrindo' : 'Opening'} /></LoadingComDicas>
             : <ScreenSkeleton language={language} variant="overlay" label={language === 'pt-BR' ? 'Abrindo' : 'Opening'} />}>
-            {game === 'masmorra' && (
-              <EntradaCombate tela="masmorra" language={language} carregar={loadDungeonGame} onBack={() => { setRiftAuto(false); setGame(null); }}>
-                {renderMasmorra()}
-              </EntradaCombate>
-            )}
+            {game === 'masmorra' && renderMasmorra()}
             {game === 'dino' && (
               <DinoGame
                 evolutionStage={props.evolutionStage}
