@@ -34,8 +34,8 @@ afterEach(cleanup);
 const base = { saveId: 'x'.repeat(32), metaDoDiaCumprida: true, room: 'grove' as const, cla: { onReward: vi.fn() } };
 
 describe.each([
-  ['pt-BR', 'Volte amanhã', 'Cuidar do jardim'],
-  ['en-US', 'Come back tomorrow', 'Tend the garden'],
+  ['pt-BR', 'Volte amanhã', 'Volte amanhã'],
+  ['en-US', 'Come back tomorrow', 'Come back tomorrow'],
 ] as const)('Bosque, ação já feita hoje (%s)', (language, volte, cuidar) => {
   it('CTA desabilitado (aria-disabled); no toque aparece o aviso e ele some sozinho', async () => {
     mockServer(() => plantio(null, { wateredToday: true }));
@@ -43,6 +43,7 @@ describe.each([
     await waitFor(() => expect(container.querySelector('[data-plantio-cuidar-feito]')).not.toBeNull());
     const cta = container.querySelector('[data-plantio-cuidar-feito]')!;
     expect(cta.getAttribute('aria-disabled')).toBe('true');
+    expect(cta.hasAttribute('data-sm2-inativo')).toBe(true);
     expect(cta.textContent).toMatch(cuidar);
     expect(container.querySelector('[data-plantio-cuidar]')).toBeNull();
     expect(container.querySelector('[data-plantio-volte-amanha]')).toBeNull();

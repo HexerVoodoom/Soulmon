@@ -4853,6 +4853,13 @@ html:not([data-ui="minimal"]) button:not([style*="--sm2-btn-chip"])[style*="--sm
   color: rgb(255 255 255 / .72) !important;
   text-shadow: none;
 }
+/* Inativo mas TOCÁVEL (Grove, 30/11): `aria-disabled` + o toque explica; veste o desabilitado da arte, sem o brilho. */
+html:not([data-ui="minimal"]) button[data-sm2-inativo][style*="--sm2-btn-kind"] {
+  --arte: url('./assets/soulmon/ui/sm2/sm2-outline-disabled.webp') !important;
+  color: rgb(255 255 255 / .6) !important;
+  text-shadow: none;
+  filter: grayscale(1) brightness(.75);
+}
 /* Grupo A (fase 4): os botões por CLASSE (`.sm2-kit-btn-primary|outline`, md/lg) ganham a MESMA arte 9-slice. `-sm` = chip (bordinha, sem arte); ghost/quiet sem arte. */
 html:not([data-ui="minimal"]) .sm2-kit-btn-primary:not(.sm2-kit-btn-sm) { --arte: url('./assets/soulmon/ui/sm2/sm2-primary-normal.webp'); }
 html:not([data-ui="minimal"]) .sm2-kit-btn-primary:not(.sm2-kit-btn-sm):active:not(:disabled) { --arte: url('./assets/soulmon/ui/sm2/sm2-primary-pressed.webp'); }

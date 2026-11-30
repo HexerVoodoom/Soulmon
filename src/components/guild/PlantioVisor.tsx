@@ -257,7 +257,7 @@ export function SalaPlantio({ saveId, language, t, tz, reducedMotion, onReward, 
                         <NpcSpeech name="Lilia" line={tendFalaLilia(language, gate!)} speakerKey="hall:grove:tend" />
                       </div>
                     )}
-                    <button type="button" data-plantio-cuidar disabled={ocupado} aria-disabled={ocupado || bloqueado ? true : undefined} aria-busy={ocupado ? true : undefined} onClick={() => { if (bloqueado) { setLilia(true); return; } requireAwake('hall.grove', () => { void cuidar(); }); }} style={{ ...sm2Button('outline', ocupado || bloqueado, 'sm', { wide: true }), width: '100%' }}>
+                    <button type="button" data-plantio-cuidar data-sm2-inativo={bloqueado ? '' : undefined} disabled={ocupado} aria-disabled={ocupado || bloqueado ? true : undefined} aria-busy={ocupado ? true : undefined} onClick={() => { if (bloqueado) { setLilia(true); return; } requireAwake('hall.grove', () => { void cuidar(); }); }} style={{ ...sm2Button('outline', ocupado || bloqueado, 'sm', { wide: true }), width: '100%' }}>
                       <Icon name="eco" size={20} />{t(bloqueado ? 'guild.plantio.tarefas' : v.task === 'water' ? 'guild.plantio.regar' : 'guild.plantio.defender')}
                     </button>
                     </>
@@ -265,8 +265,8 @@ export function SalaPlantio({ saveId, language, t, tz, reducedMotion, onReward, 
                     /* Ação do dia já feita: o CTA fica desabilitado e, no toque, um aviso curto some sozinho. */
                     <>
                       {aviso && <p role="status" className="sm2-grove-aviso" data-plantio-volte-amanha>{t('guild.plantio.volteAmanha')}</p>}
-                      <button type="button" data-plantio-cuidar-feito aria-disabled="true" onClick={mostrarAviso} style={{ ...sm2Button('outline', true, 'sm', { wide: true }), width: '100%' }}>
-                        <Icon name="eco" size={20} />{t('guild.plantio.cuidar')}
+                      <button type="button" data-plantio-cuidar-feito data-sm2-inativo="" aria-disabled="true" onClick={mostrarAviso} style={{ ...sm2Button('outline', true, 'sm', { wide: true }), width: '100%' }}>
+                        <Icon name="eco" size={20} />{t('guild.plantio.volteAmanha')}
                       </button>
                     </>
                   )}

@@ -225,6 +225,7 @@ describe('Cuidar do Bosque: a meta do dia libera aguar/defender (Lilia explica)'
     const cta = container.querySelector('[data-plantio-cuidar]')!;
     expect(cta.textContent).toMatch(/Complete your tasks$/);
     expect(cta.getAttribute('aria-disabled')).toBe('true');
+    expect(cta.hasAttribute('data-sm2-inativo')).toBe(true);
     fireEvent.click(cta);
     await waitFor(() => expect(container.querySelector('[data-plantio-lilia]')).not.toBeNull());
     await waitFor(() => expect(container.querySelector('[data-plantio-lilia]')!.textContent).toMatch(/You still need to finish Read to tend the Grove/));
