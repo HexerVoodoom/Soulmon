@@ -28,7 +28,7 @@
 | Idioma padrão da ficha | **Inglês (Estados Unidos) — en-US** | `CLAUDE.md` › "Idioma: inglês é a base"; PT-BR entra como tradução |
 | Categoria | **Estilo de vida** (Lifestyle) | Anexo A.7/B.7 da review de 03/08 — argumento em §"CATEGORIA DE LOJA" daquele arquivo: prateleira de *care*, não de produtividade |
 | Tags (até 5, o console oferece a lista) | `Hábitos`, `Bichinho virtual`, `Autocuidado`, `Pixel art`, `Produtividade` — escolher as que existirem na lista do console, nesta ordem | `[a confirmar no Play Console]` — a lista de tags é fechada e muda |
-| E-mail de contato | `mateus.sprnd@gmail.com` | o mesmo de `public/privacidade.html` (§"Dúvidas") e do VAPID (`docs/STATUS.md` §3.2 ✅) |
+| E-mail de contato | `soulmon.revisor@gmail.com` | o mesmo de `public/privacidade.html` (§"Dúvidas") e do VAPID (`docs/STATUS.md` §3.2 ✅) |
 | URL da política de privacidade | `https://soulmon.mateus-sprnd.workers.dev/privacidade.html` | `public/privacidade.html` — a mesma página responde em `/privacidade` (é a URL que `PLAY-DATA-SAFETY.md` §0 usa); as duas valem, cole a com `.html` |
 | URL de exclusão de conta | `https://soulmon.mateus-sprnd.workers.dev/privacidade.html#exclusao` | âncora `id="exclusao"` em `public/privacidade.html` (§8) |
 | Site (opcional) | `https://soulmon.mateus-sprnd.workers.dev` | `CLAUDE.md` › Deploy |

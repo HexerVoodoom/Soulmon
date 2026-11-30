@@ -8,13 +8,13 @@ import type { Language } from '../utils/i18n';
  * quem faz o app, e antes disto não havia nenhum — nem na tela de erro.
  *
  * É um `mailto:` e não um formulário porque não existe backend de suporte
- * nem caixa para ler: o e-mail chega direto no dono, sem tabela nova, sem
+ * nem caixa para ler: o e-mail chega direto na caixa de revisão, sem tabela nova, sem
  * política nova. O corpo já vai com a VERSÃO e um trecho curto do `saveId`
  * para que a resposta não comece com "qual versão você está?" — e é só um
  * trecho porque o id inteiro localiza o save de alguém pelo algoritmo público
  * (SHA-256 do e-mail) e não precisa viajar num e-mail.
  */
-export const FEEDBACK_EMAIL = 'mateus.sprnd@gmail.com';
+export const FEEDBACK_EMAIL = 'soulmon.revisor@gmail.com';
 
 /**
  * Versão que a tela mostra ("Soulmon 1.1.4" em Configurações › Ajuda). Vem do
