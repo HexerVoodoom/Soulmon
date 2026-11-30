@@ -8384,6 +8384,12 @@ html:not([data-ui="minimal"]) .sm2-moldura-modal--correio .sm2-area-back[data-ba
 .sm2-loading-combate > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
 .sm2-loading-combate-texto { position: absolute; left: 0; right: 0; bottom: 0; height: 35%; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; overflow: hidden; text-shadow: 0 1px 3px rgba(0,0,0,.9);
   padding: 0 calc(24px + env(safe-area-inset-right, 0px)) env(safe-area-inset-bottom, 0px) calc(24px + env(safe-area-inset-left, 0px)); }
+/* Pop-up do Pesadelo: caixa na proporção da arte; o texto ocupa a janela escura (59%–91% da altura). */
+.sm2-loading-popup { display: flex; align-items: center; justify-content: center; }
+.sm2-loading-popup-caixa { position: relative; width: min(calc(100% - 32px), 420px, calc(80vh * 742 / 915)); aspect-ratio: 742 / 915; }
+.sm2-loading-popup-caixa > img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.sm2-loading-popup-caixa > .sm2-loading-combate-texto { top: 59%; bottom: 9%; height: auto; left: 13%; right: 13%; padding: 0; gap: 8px; justify-content: safe center; overflow-y: auto; }
+.sm2-loading-popup-caixa .sm2-loading-dica { font-size: var(--sm2-text-sm); line-height: 1.35; }
 .sm2-loading-quadro { container-type: size; }
 .sm2-loading-quadro > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
 .sm2-loading-texto { position: absolute; left: 12%; right: 12%; top: 22%; height: 48%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3cqh; text-align: center; overflow: hidden; }
