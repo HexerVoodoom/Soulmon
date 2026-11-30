@@ -1,3 +1,4 @@
+import { isDesktopStore } from '../../utils/desktopStore';
 import { missionsInQueueOrder } from '../../utils/missionOrder';
 import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react';
 import { bitsStyle, emblemStyle, BITS_PACKS, BITS_PACK_DAILY_CAP, CREDIT_COLOR, EMBLEMS_PER_LOSS, EMBLEMS_PER_WIN, MINIGAME_BITS_PER_DAY, type BitsPack, type CurrencyId } from '../../utils/currencies';
@@ -698,7 +699,7 @@ export function CreditExchange({ language, credits, onExchangeCredits, onRecover
           const why = bitsPackBlockedLabel(pack, credits, left, isPt);
           const can = why === null && exchanging === null;
           const off = bitsPackDiscountLabel(pack);
-          const brl = isPt ? bitsPackBrlEstimate(pack) : null;
+          const brl = isPt && !isDesktopStore() ? bitsPackBrlEstimate(pack) : null;
           return (
             <button
               key={pack.id}
@@ -730,7 +731,7 @@ export function CreditExchange({ language, credits, onExchangeCredits, onRecover
           );
         })}
       </div>
-      {faltaSaldo && onGetCredits && (
+      {faltaSaldo && onGetCredits && !isDesktopStore() && (
         <button type="button" data-get-credits onClick={onGetCredits} style={{ ...sm2Button('outline', false, 'sm'), alignSelf: 'flex-start', gap: 6 }}>
           <CreditIcon size={ICON_INLINE} style={{ flexShrink: 0 }} />
           {isPt ? 'Comprar Créditos' : 'Get Credits'}
@@ -738,7 +739,7 @@ export function CreditExchange({ language, credits, onExchangeCredits, onRecover
       )}
       <p data-exchange-room style={{ ...sm2Hint, margin: 0 }}>
         {isPt
-          ? `Até ${BITS_PACK_DAILY_CAP} Bits por dia em pacotes. Hoje ainda cabem ${left} Bits. Os valores em reais são estimados; o preço real é o da Play.`
+          ? `Até ${BITS_PACK_DAILY_CAP} Bits por dia em pacotes. Hoje ainda cabem ${left} Bits.${isDesktopStore() ? '' : ' Os valores em reais são estimados; o preço real é o da Play.'}`
           : `Up to ${BITS_PACK_DAILY_CAP} Bits a day in packs. ${left} Bits still fit today.`}
       </p>
       <PurchaseConfirmSheet

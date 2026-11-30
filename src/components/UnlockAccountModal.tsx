@@ -1,3 +1,4 @@
+import { isDesktopStore, noSalesLine } from '../utils/desktopStore';
 import { useState, useEffect, type CSSProperties } from 'react';
 import { Icon } from './ui/Icon';
 import { AlertLine, ModalSheet, sm2Button, sm2Hint, sm2Text } from './form/FormKit';
@@ -127,6 +128,16 @@ export function UnlockAccountModal({ language, reason, onUnlocked, onClose }: Un
           : 'That purchase is already tied to another Soulmon account. Sign in with the email you bought it with.')
         : (isPt ? 'Não foi possível restaurar agora.' : 'Could not restore right now.'));
   };
+
+  if (isDesktopStore()) {
+    return (
+      <ModalSheet open moldura="dono" fundoVazio onClose={onClose} language={language} title="Soulmon" maxWidth={440}
+        footer={<button type="button" onClick={handleDismiss} style={{ ...sm2Button('primary'), width: '100%' }}>{isPt ? 'Fechar' : 'Close'}</button>}
+      >
+        <p data-no-sales style={{ ...sm2Text, margin: 0 }}>{noSalesLine(isPt)}</p>
+      </ModalSheet>
+    );
+  }
 
   return (
     <ModalSheet

@@ -1,3 +1,4 @@
+import { isDesktopStore } from '../../utils/desktopStore';
 import { elementShopVisible } from '../../utils/elementExclusive';
 import { useState, type CSSProperties, type ReactNode } from 'react';
 import { Icon } from '../ui/Icon';
@@ -42,7 +43,10 @@ export function SubscriptionShelf({ language, kind, ownership, actions }: {
 }) {
   const isPt = language === 'pt-BR';
   const items = SUBSCRIPTION_ITEMS.filter(i => i.kind === kind
-    && elementShopVisible(i, ownership.petElement, [...ownership.ownedBackgrounds, ...ownership.ownedFurniture]));
+    && elementShopVisible(i, ownership.petElement, [...ownership.ownedBackgrounds, ...ownership.ownedFurniture]))
+    // Steam: sem o anúncio da assinatura; só o que já é seu ou já está liberado.
+    .filter(i => !isDesktopStore() || ownership.subscriptionActive === true
+      || ownership.ownedBackgrounds.includes(i.id) || ownership.ownedFurniture.includes(i.id));
   const [said, setSaid] = useState('');
   /** 8.2 - a miniatura abre a pre-visualizacao (a mesma dos cenarios da loja). */
   const [preview, setPreview] = useState<ShopItem | null>(null);

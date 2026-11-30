@@ -1,3 +1,4 @@
+import { isDesktopStore } from '../../utils/desktopStore';
 import { elementShopVisible } from '../../utils/elementExclusive';
 import type { BitsExchangeOutcome } from '../../utils/bitsPackCopy';
 import { missionsInQueueOrder } from '../../utils/missionOrder';
@@ -512,7 +513,7 @@ export function CambistaSheet({ language, credits, onExchangeCredits, onRecoverP
           {/* ─── O CONVITE PERMANENTE (WP5.1, canal PASSIVO) ───────────────
               A pessoa ENCONTRA: fora do cap semanal, não some com `offerDismissed`, sem ×.
               Mora na aba do dinheiro real, DEPOIS do que a pessoa veio ver. */}
-          {tab === 'bits' && accountTier === 'demo' && onUnlock && (
+          {tab === 'bits' && accountTier === 'demo' && onUnlock && !isDesktopStore() && (
             <section data-unlock-passive style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 4 }}>
               <p style={{ ...sm2Hint, margin: 0 }}>
                 {isPt

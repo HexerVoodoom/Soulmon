@@ -1,3 +1,4 @@
+import { isDesktopStore } from '../utils/desktopStore';
 import { useState, useEffect, useRef } from 'react';
 import { AlertLine, sm2Button, sm2Hint } from './form/FormKit';
 import { InfoTip } from './ui/InfoTip';
@@ -196,7 +197,7 @@ export function AccountSection({ language, onEntitlementChange, onSignedIn }: Ac
           `quiet` — sair é quieto, nunca vermelho. */}
       {/* G9 → I13: o que o botão faz (devolve o que já foi pago na conta da
           loja; não cobra nada) mora atrás do "?" ao lado dele. */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+      {!isDesktopStore() && <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
         <button type="button" onClick={handleRestore} disabled={restoring} style={{ ...sm2Button('outline', restoring), flex: 1, minWidth: 0 }}>
           {restoring
             ? (isPt ? 'Restaurando…' : 'Restoring…')
@@ -207,7 +208,7 @@ export function AccountSection({ language, onEntitlementChange, onSignedIn }: Ac
             ? 'Só restaura o que esta conta já comprou (o desbloqueio, a assinatura). Não cobra nada e não devolve Créditos ou itens já gastos.'
             : 'Only restores what this account already bought (the unlock, the subscription). Nothing is charged and spent Credits or items are not returned.'}
         </InfoTip>
-      </div>
+      </div>}
       {isAuthConfigured() && authEmail && saida !== 'falhou' && (
         <button type="button" onClick={handleSignOut} disabled={saida !== 'idle'} style={{ ...sm2Button('quiet', saida !== 'idle'), width: '100%' }}>
           {saida === 'sincronizando'

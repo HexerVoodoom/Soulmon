@@ -1,3 +1,4 @@
+import { isDesktopStore } from '../utils/desktopStore';
 import { ModalSheet, sm2Hint } from './form/FormKit';
 import { emphasizeSoulFragment } from './ui/SoulFragmentTerm';
 import { FOOD_LIMIT_PER_HOUR } from '../utils/careRules';
@@ -237,8 +238,9 @@ const TERMS: Term[] = [
   },
   {
     icon: '💠', en: 'Bits vs. 🎖️ Honor vs. 💎 Credits', pt: 'Bits vs. 🎖️ Honra vs. 💎 Créditos',
-    descEn: 'Bits come from minigames and buy the shop. Honor comes from the Tournament (ranked and sparring) and buys cosmetics only. Credits are bought with real money.',
-    descPt: 'Bits vêm dos minijogos e compram a loja. Honra vem do Torneio (ranqueada e treino) e compra só cosméticos. Créditos são comprados com dinheiro real.',
+    // Getters: a ponte do desktop é lida na hora de pintar; na Steam a frase da compra sai.
+    get descEn() { return `Bits come from minigames and buy the shop. Honor comes from the Tournament (ranked and sparring) and buys cosmetics only.${isDesktopStore() ? '' : ' Credits are bought with real money.'}`; },
+    get descPt() { return `Bits vêm dos minijogos e compram a loja. Honra vem do Torneio (ranqueada e treino) e compra só cosméticos.${isDesktopStore() ? '' : ' Créditos são comprados com dinheiro real.'}`; },
   },
   {
     // DEMO LOCAL (`utils/demoMode.ts`): o nível vem da CONSTANTE.

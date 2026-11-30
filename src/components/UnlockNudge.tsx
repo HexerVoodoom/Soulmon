@@ -1,3 +1,4 @@
+import { isDesktopStore } from '../utils/desktopStore';
 import type { CSSProperties } from 'react';
 import { Icon } from './ui/Icon';
 import { sm2Button, sm2Hint, sm2Text } from './form/FormKit';
@@ -86,6 +87,9 @@ export function UnlockNudge({ language, reason, variant = 'buy', onOpen, trailin
       : (isPt
       ? `Desbloqueie o Soulmon completo por ${precoLabel} — seu progresso continua.`
       : `Unlock the full Soulmon for ${precoLabel} — your progress stays.`);
+
+  // Steam: o convite de compra não existe; o `reveal` (ritual a terminar, sem preço) fica.
+  if (variant !== 'reveal' && isDesktopStore()) return null;
 
   return (
     <button type="button" onClick={onOpen} style={nudgeStyle}>
