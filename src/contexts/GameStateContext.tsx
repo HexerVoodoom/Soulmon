@@ -124,6 +124,7 @@ import {
 } from '../utils/safeStorage';
 import { toast } from 'sonner';
 import { onboardingProfileFrom } from '../utils/catalogOnboarding';
+import { aplicarResetGeral } from '../../functions/api/_resetGeral.js';
 import { applyBetaResetGrant, sanitizeGrants, type Grants } from '../utils/betaResetGrant';
 import { normalizeEntries, type CadernoEntry } from '../utils/cadernoSave';
 import { sanitizeEquippedFrame, sanitizeOwnedFrames } from '../utils/frames';
@@ -1343,7 +1344,9 @@ function hydrateSteps(v: unknown): StepsRecord | undefined {
  * no registro do nível — o elemento da última evolução paralela (bug do dono, 11/11/2026). Saves já afetados se curam aqui, sem apagar dado.
  */
 function carregarSave(rawState: Partial<GameState>): GameState {
-  return forcarOriginal(hydrateSave(rawState));
+  const s = hydrateSave(rawState);
+  // Reset geral de 01/12/2026 (uma vez; mesma regra do servidor). Cobre quem não tem nuvem.
+  return forcarOriginal(aplicarResetGeral(s, s.bornAt ? Date.parse(s.bornAt) : undefined));
 }
 
 export function hidratarNuvem(nuvem: Partial<GameState>, atual?: GameState): GameState {

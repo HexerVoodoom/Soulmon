@@ -354,7 +354,7 @@ import { mostraVideoDeMarca, tocaCinematicaInicial, exigeTermo } from './utils/e
 const SeletorIdiomaAbertura = lazy(() => import('./components/onboarding/intro/SeletorIdiomaAbertura').then(m => ({ default: m.SeletorIdiomaAbertura })));
 const IntroCinematica = lazy(() => import('./components/onboarding/intro/IntroCinematica').then(m => ({ default: m.IntroCinematica })));
 import { initialStageForNewSave, isBBStage } from './utils/bbStage';
-import { aguardandoChocar, elementoDoInicial, evolucaoPaga, gravarBBNascimento, inicialNaoEvolui, lerBBNascimento, limparBBNascimento, prontoParaChocar, recusaGeracaoBB, revelacaoPendente, type BBNascimento } from './utils/inicioBB';
+import { aguardandoChocar, elementoDoInicial, evolucaoPaga, gravarBBNascimento, inicialNaoEvolui, lerBBNascimento, limparBBNascimento, prontoParaChocar, veteranoPrecisaChocar, recusaGeracaoBB, revelacaoPendente, type BBNascimento } from './utils/inicioBB';
 import { soulmonIntroLines } from './utils/soulmonIntro';
 const ChocarBB = lazy(() => import('./components/ChocarBB').then(m => ({ default: m.ChocarBB })));
 import { addBossShards } from './utils/bossShards';
@@ -1762,6 +1762,11 @@ export default function App() {
      exclusivo (D31, com o pool de reserva); free recebe o do pool (D30), filtrado pelo elemento do inicial que ele vai virar.
      Uma vez por abertura; se nada vier, o marcador sai e o Soulmon não fica preso no cristal. */
   const bbPedidoRef = useRef(false);
+  useEffect(() => {
+    if (!hasCompletedOnboarding || !veteranoPrecisaChocar(gameState, spriteBB, bbNasc)) return;
+    const m: BBNascimento = { pago: false }; // arte do pool: custo zero
+    gravarBBNascimento(m); setBbNasc(m);
+  }, [hasCompletedOnboarding, gameState.evolutionStage, gameState.grants, spriteBB, bbNasc]);
   useEffect(() => {
     if (!hasCompletedOnboarding || !bbNasc || !bbNoCristal || spriteBB || bbPedidoRef.current) return;
     bbPedidoRef.current = true;

@@ -16,6 +16,7 @@ import { takeIpQuota } from './_ipHash.js';
 import { verifiedAdmin, ADMIN_CREDITS_DISPLAY } from './_admin.js';
 import { verifiedBetaFull } from './_betaFull.js';
 import { kv, kvOrThrow } from './_kv.js';
+import { aplicarResetGeral, precisaDoResetGeral, temResetGeral, RESET_GERAL_CORTE_MS } from './_resetGeral.js';
 import { detectarRegressao, intencaoDeRegressao, guardarBackupAntesDeRegressao } from './_saveGuard.js';
 import { gateTombstone } from './_accountTombstone.js';
 import { bondLevelFor } from './_bond.js';
@@ -158,6 +159,28 @@ function firstSeenMeta(metadata) {
   return Number.isFinite(f) && f > 0 ? { f } : {};
 }
 const RENEW_AFTER_SECONDS = 86400 * 30;
+const PRERESET_TTL_SECONDS = 86400 * 90;
+
+/**
+ * Reset geral (`_resetGeral.js`) no save GRAVADO, no 1º acesso depois do corte: copia o raw para `prereset:<saveId>` (90 dias) e
+ * grava o resetado com revisão +1, para o aparelho antigo levar 409 e adotar a nuvem. Quem manda na idade é `f` (do servidor).
+ * Falha aqui LANÇA de propósito: sem cópia não se reseta, e atender o pedido deixaria o save velho vencer.
+ */
+async function resetarGravado(env, saveId) {
+  if (Date.now() < RESET_GERAL_CORTE_MS) return;
+  const lido = await kvOrThrow(env).getWithMetadata(saveId);
+  if (!lido?.value) return;
+  let gravado;
+  try { gravado = JSON.parse(lido.value); } catch { return; }
+  const nasceu = firstSeenMeta(lido.metadata).f;
+  if (!precisaDoResetGeral(gravado, nasceu)) return;
+  await kvOrThrow(env).put(`prereset:${saveId}`, lido.value, { expirationTtl: PRERESET_TTL_SECONDS });
+  const novo = JSON.stringify(aplicarResetGeral(gravado, nasceu));
+  await kvOrThrow(env).put(saveId, novo, {
+    expirationTtl: SAVE_TTL_SECONDS,
+    metadata: { .../** @type {any} */ (lido.metadata), t: Date.now(), r: revisionOf(lido.metadata) + 1, h: await sha256Hex(novo) },
+  });
+}
 
 /**
  * Revisão (ADR-004, contrato ADITIVO): `r` no METADATA da chave; o VALOR segue sendo o state JSON cru, então o código
@@ -269,6 +292,8 @@ async function onRequestBruto({ request, env }) {
   if (betaGate(env, auth, 'core')) {
     return Response.json({ error: 'beta-closed', message: BETA_CLOSED_MESSAGE }, { status: 403, headers: CORS });
   }
+
+  await resetarGravado(env, saveId);
 
   if (request.method === 'GET') {
     // Vitalício do beta tester: ANTES da renovação de prazo, que reescreve o `t` (a prova de um save antigo sem `f`).
@@ -808,6 +833,11 @@ async function onRequestBruto({ request, env }) {
         }
         console.warn('save: regressao PERMITIDA por intencao explicita', { saveIdPrefix: saveId.slice(0, 8), motivo: regressao.motivo, intencao });
       }
+    }
+    // Reset geral: aparelho que não adotou o reset (sem a flag) não grava por cima, mesmo sem `baseRevision`.
+    if (typeof prev?.value === 'string' && prev.value.includes('"reset_geral_') && !temResetGeral(state)
+      && !((firstSeenMeta(prev.metadata).f ?? 0) >= RESET_GERAL_CORTE_MS)) {
+      return Response.json({ error: 'conflict', revision: cur }, { status: 409, headers: CORS });
     }
     const f = firstSeenMeta(prev?.metadata).f ?? Date.now();
     // Orçamento de Bits (REGISTRO §387, `_bitsOrcamento.js`), MODO OBSERVAÇÃO: só mede e registra; `state`/`serialized` não são

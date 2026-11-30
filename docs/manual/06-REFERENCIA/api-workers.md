@@ -197,6 +197,10 @@
 
 Helper de `/api/app-config` (11/11/2026): `appVersionConfig(env)` devolve `{minVersionCode, recommendedVersionCode}`; constantes `DEFAULT_MIN_VERSION_CODE=0` e `DEFAULT_RECOMMENDED_VERSION_CODE=31`, sobrescritas pelas vars `APP_MIN_VERSION_CODE`/`APP_RECOMMENDED_VERSION_CODE` quando inteiras >= 0.
 
+### `functions/api/_resetGeral.js`
+
+Reset geral de 01/12/2026 (regra única, servidor e app). `RESET_GERAL_ID`, `RESET_GERAL_CORTE_MS` (01/12 00:00 BRT), `precisaDoResetGeral`, `aplicarResetGeral` (idempotente pela flag `grants`; volta ao BB, zera gauge, Vínculo e talentos; mantém formas, Bits, itens, essências) e `temResetGeral`. `save.js` copia o raw para `prereset:<saveId>` (90 dias) antes de gravar e recusa (409) POST sem a flag sobre save resetado. `setResetGeral` só para testes (desligado no vitest).
+
 ### `functions/api/_saveGuard.js`
 
 Guarda contra REGRESSÃO de save (incidente de 17/11/2026): `POST /api/save` recusa com 409 `{error:'regression'}` quando o save gravado tem progresso e o novo não tem (ou o `totalXP` cai abaixo de 50%), salvo `?allowRegression=restore|rebirth|reset`; antes de qualquer regressão guarda o anterior em `savebak:<saveId>:<ts>` (30 dias, máx. 5). Régua de progresso espelhada de `src/utils/backupRing.ts` (paridade em `save.guardaRegressao.test.js`).

@@ -7207,3 +7207,8 @@ Estado da `origin/main` ao reconciliar: o último § é o **§511** (Cristal Fun
 **Limites.** Os gates de equilíbrio (spread entre famílias e builds, perícia, torcida, Coroas do Hexsmith) seguem medindo na régua do chefe antigo na Fase 1. Em Fases altas as rodadas 1-4 ganham especial e a diferença entre famílias sobe acima de 20 pp (medido ~29 pp perto da Fase 6 com o chefe novo): não há gate para isso. Sem teto, por volta da Fase 26 o jogo médio quase não vence.
 
 **O que falsifica.** Jogador preso com derrotas seguidas antes do fim do mês, ou queixa de que a Fase 1 ficou fácil. **Rollback:** reverter o PR (sem campo novo no save).
+
+## §P5-RESET-GERAL (provisório) — reset geral de 01/12/2026 (30/11/2026, dono)
+
+**Decisão do dono:** todo save anterior a 01/12 00:00 BRT volta ao ovo (BB) com Vínculo e talentos zerados; formas desbloqueadas ficam (Ultra aceita as Megas antigas), sem bônus de queda; Bits, itens e essências ficam. Conquistas zeram junto com os 3 níveis (PR seguinte), contando a partir de `conquistaBase`.
+**Regra:** `functions/api/_resetGeral.js`. **Reversão:** copiar `prereset:<saveId>` de volta com revisão +1 MANTENDO a flag (senão o reset repete). **Falsifica:** save resetado duas vezes, conta nova resetada, ou aparelho antigo gravando por cima.

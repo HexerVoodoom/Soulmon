@@ -1,0 +1,55 @@
+import { describe, it, expect, afterAll, beforeAll, vi } from 'vitest';
+import { onRequest } from './save.js';
+import { aplicarResetGeral, setResetGeral, temResetGeral, RESET_GERAL_CORTE_MS } from './_resetGeral.js';
+
+const DEPOIS = RESET_GERAL_CORTE_MS + 1;
+const veterano = () => ({
+  demoCharacterId: 'x', evolutionStage: 'mega-power', evolutionPoints: 90, megaPoints: 5, totalXP: 5000, talentPicks: ['a'],
+  gamePoints: 700, foodInventory: { a: 2 }, essences: { fogo: 40 }, unlockedEvolutions: ['rookie', 'mega-power'], bondRewardsClaimed: ['b2'],
+});
+
+describe('reset geral 01/12', () => {
+  beforeAll(() => { setResetGeral(true); vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(DEPOIS); });
+  afterAll(() => { setResetGeral(false); vi.useRealTimers(); });
+
+  it('volta ao ovo e zera Vínculo e talentos; mantém formas, Bits, itens e essências', () => {
+    const r = aplicarResetGeral(veterano(), undefined, DEPOIS);
+    expect(r).toMatchObject({ evolutionStage: 'bb', evolutionPoints: 0, megaPoints: 0, totalXP: 0, talentPicks: [], healthPoints: 1 });
+    expect(r).toMatchObject({ gamePoints: 700, foodInventory: { a: 2 }, essences: { fogo: 40 }, unlockedEvolutions: ['rookie', 'mega-power'], bondRewardsClaimed: ['b2'] });
+    expect(r.conquistaBase.formas).toEqual(['rookie', 'mega-power']);
+    expect(temResetGeral(r)).toBe(true);
+  });
+
+  it('uma vez só; nada antes do corte, em conta nova ou vazia', () => {
+    const r = aplicarResetGeral(veterano(), undefined, DEPOIS);
+    const jogou = { ...r, totalXP: 80, evolutionStage: 'rookie' };
+    expect(aplicarResetGeral(jogou, undefined, DEPOIS)).toBe(jogou);
+    const v = veterano();
+    expect(aplicarResetGeral(v, undefined, RESET_GERAL_CORTE_MS - 1)).toBe(v);
+    expect(aplicarResetGeral(v, RESET_GERAL_CORTE_MS, DEPOIS)).toBe(v);
+    const vazio = { evolutionStage: 'rookie', totalXP: 0 };
+    expect(aplicarResetGeral(vazio, undefined, DEPOIS)).toBe(vazio);
+  });
+
+  it('servidor: copia, reseta uma vez e recusa o aparelho antigo', async () => {
+    const ID = 'c'.repeat(32);
+    const store = new Map([[ID, JSON.stringify(veterano())]]);
+    const meta = new Map([[ID, { t: Date.now(), f: 1_700_000_000_000, r: 4 }]]);
+    const env = { DIGIAPP_SAVES: {
+      get: async (k) => store.get(k) ?? null,
+      getWithMetadata: async (k) => ({ value: store.get(k) ?? null, metadata: meta.get(k) ?? null }),
+      put: async (k, v, o) => { store.set(k, v); if (o?.metadata) meta.set(k, o.metadata); },
+      delete: async (k) => { store.delete(k); },
+      list: async () => ({ keys: [] }),
+    } };
+    const url = `https://x/api/save?id=${ID}`;
+    const lido = await (await onRequest({ request: new Request(url), env })).json();
+    expect(lido).toMatchObject({ revision: 5, state: { evolutionStage: 'bb', totalXP: 0 } });
+    expect(JSON.parse(store.get(`prereset:${ID}`)).totalXP).toBe(5000);
+    const velho = await onRequest({ env, request: new Request(url, { method: 'POST', body: JSON.stringify({ state: veterano() }) }) });
+    expect(velho.status).toBe(409);
+    const novo = await onRequest({ env, request: new Request(url, { method: 'POST', body: JSON.stringify({ state: { ...lido.state, totalXP: 20 }, baseRevision: 5 }) }) });
+    expect(novo.status).toBe(200);
+    expect((await (await onRequest({ request: new Request(url), env })).json()).state.totalXP).toBe(20);
+  });
+});
