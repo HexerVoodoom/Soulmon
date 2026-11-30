@@ -54,6 +54,7 @@ import type { JourneyGrants } from '../../utils/focusJourney';
 import type { FocusLootItem } from '../../utils/focusExpedition';
 export type FocusRewardResult = { accepted: boolean; items: FocusLootItem[]; chancePercent: number };
 import { ScreenSkeleton } from '../ui/ScreenSkeleton';
+import { LoadingComDicas } from '../loading/LoadingComDicas';
 import { isFunGame } from '../../utils/funSession';
 import type { FunTicketStatus } from '../../utils/funTickets';
 import { FunTicketCostContext, TicketFan } from '../play/TicketFan';
@@ -682,7 +683,7 @@ export function AreaView(props: AreaViewProps) {
           </Suspense>
         </AreaSheet>
         {duelOpen && (
-          <Suspense fallback={<SheetLoading language={language} />}>
+          <Suspense fallback={<LoadingComDicas language={language}><SheetLoading language={language} /></LoadingComDicas>}>
             <ArenaGame
               petBase={props.petBase}
               seed={duelSeed}
@@ -770,7 +771,7 @@ export function AreaView(props: AreaViewProps) {
         {rogueGate && <Suspense fallback={<ScreenSkeleton language={language} variant="overlay" />}><RogueKeyGate language={language} onClose={close} expired={play.dungeonKeyExpired} onGoToWorkshop={() => { close(); requestGoToBuilding('forja.oficina'); }} /></Suspense>}
         {rogueFull && play.rogue && (
           <div style={{ position: 'absolute', inset: 0, zIndex: 6000 }}>
-            <Suspense fallback={<ScreenSkeleton language={language} variant="overlay" label={language === 'pt-BR' ? 'Abrindo' : 'Opening'} />}>
+            <Suspense fallback={<LoadingComDicas language={language}><ScreenSkeleton language={language} variant="overlay" label={language === 'pt-BR' ? 'Abrindo' : 'Opening'} /></LoadingComDicas>}>
               <RogueDungeon petBase={props.petBase} language={language} todayKey={play.todayKey ?? playerDayIso(new Date(), undefined)} saved={play.rogue.saved} onChange={play.rogue.onChange} combatant={play.rogue.combatant} saveId={props.guild.saveId} onEarnPoints={(pts) => props.onEarnPoints(pts, 0, 'explorar')} evolutionStage={props.evolutionStage} demoCharacterId={props.demoCharacterId} petName={props.petName} petElement={props.petElement} playerLevel={props.playerLevel} skills={props.skills} onClose={close} onEnemySeen={play.onBestiarySeen} />
             </Suspense>
           </div>
@@ -796,7 +797,9 @@ export function AreaView(props: AreaViewProps) {
         {game && (!MINIGAME_GATE[game] || modeChosen?.game === game) && (
           <FunTicketCostContext.Provider value={!!funApi && isFunGame(game)}>
           <div style={{ position: 'absolute', inset: 0, zIndex: 6000 }}>
-          <Suspense fallback={<ScreenSkeleton language={language} variant="overlay" label={language === 'pt-BR' ? 'Abrindo' : 'Opening'} />}>
+          <Suspense fallback={game === 'masmorra' || game === 'barrage' || game === 'match3'
+            ? <LoadingComDicas language={language}><ScreenSkeleton language={language} variant="overlay" label={language === 'pt-BR' ? 'Abrindo' : 'Opening'} /></LoadingComDicas>
+            : <ScreenSkeleton language={language} variant="overlay" label={language === 'pt-BR' ? 'Abrindo' : 'Opening'} />}>
             {game === 'masmorra' && renderMasmorra()}
             {game === 'dino' && (
               <DinoGame

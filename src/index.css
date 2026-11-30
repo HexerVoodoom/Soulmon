@@ -8150,3 +8150,14 @@ html:not([data-ui="minimal"]) .sm2-moldura-modal--correio .sm2-area-back[data-ba
 /* >>> UI MINIMAL */
 /* CSS da pele minimal (`html[data-ui="minimal"]`) mora SÓ aqui, sem arte (url/--arte/border-image). Hoje vazio: a minimal é a base de tokens. */
 /* <<< UI MINIMAL */
+
+/* TELAS DE LOADING SAZONAIS (29/11/2026): o quadro 9:16 da arte aparece sempre inteiro em qualquer aparelho; as medidas
+   são % da arte. Texto das dicas entre 22% e 70% da altura. Sem animação própria (a `.sm2-loadbar` já respeita
+   movimento reduzido). */
+.sm2-loading-sazonal { position: fixed; inset: 0; z-index: 6500; display: flex; align-items: center; justify-content: center; overflow: hidden; background: var(--sm2-viewport-bg); container-type: size; }
+.sm2-loading-quadro { position: relative; width: min(100cqw, 56.25cqh); aspect-ratio: 9 / 16; container-type: size; flex: none; }
+.sm2-loading-quadro > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; }
+.sm2-loading-barra { position: absolute; left: 0; right: 0; top: 65%; display: flex; justify-content: center; }
+.sm2-loading-texto { position: absolute; left: 12%; right: 12%; top: 22%; height: 48%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3cqh; text-align: center; overflow: hidden; }
+.sm2-loading-rotulo { margin: 0; font-family: var(--sm2-font-pixel); font-size: var(--sm2-text-sm); letter-spacing: .16em; text-transform: uppercase; color: var(--sm2-primary-ink); }
+.sm2-loading-dica { margin: 0; font-family: var(--sm2-font-text); font-size: clamp(var(--sm2-text-sm), 5cqw, var(--sm2-text-lg)); line-height: var(--sm2-leading-body); color: var(--sm2-ink); text-wrap: balance; }
