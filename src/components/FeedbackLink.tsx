@@ -9,13 +9,13 @@ import type { Language } from '../utils/i18n';
  * quem faz o app, e antes disto não havia nenhum — nem na tela de erro.
  *
  * É um `mailto:` e não um formulário porque não existe backend de suporte
- * nem caixa para ler: o e-mail chega direto no dono, sem tabela nova, sem
+ * nem caixa para ler: o e-mail chega direto na caixa de revisão, sem tabela nova, sem
  * política nova. O corpo já vai com a VERSÃO e um trecho curto do `saveId`
  * para que a resposta não comece com "qual versão você está?" — e é só um
  * trecho porque o id inteiro localiza o save de alguém pelo algoritmo público
  * (SHA-256 do e-mail) e não precisa viajar num e-mail.
  */
-export const FEEDBACK_EMAIL = 'mateus.sprnd@gmail.com';
+export const FEEDBACK_EMAIL = 'soulmon.revisor@gmail.com';
 
 /**
  * Versão que a tela mostra ("Soulmon 1.1.4" em Configurações › Ajuda). Vem do
@@ -75,8 +75,8 @@ export function feedbackLabel(language: Language): string {
 }
 
 /**
- * REPORTAR BUG (28/10/2026): o MESMO mecanismo do feedback (`mailto:` para o
- * dono, sem backend, sem tabela nova), com assunto próprio "[Soulmon bug]" para
+ * REPORTAR BUG (28/10/2026): o MESMO mecanismo do feedback (`mailto:` para a
+ * caixa de revisão, sem backend, sem tabela nova), com assunto próprio "[Soulmon bug]" para
  * triar à parte. O corpo traz um espaço para a pessoa descrever e, abaixo da
  * linha, diagnóstico NÃO pessoal: versão, build, plataforma, idioma, user agent,
  * tela atual e horário. Nunca vai conteúdo do save, e-mail ou id — nem o trecho
@@ -116,10 +116,10 @@ export function bugLabel(language: Language): string {
 
 /**
  * FEEDBACK DA HOME (dono, 04/11/2026): o botão só-ícone abaixo do avatar abre o e-mail
- * para a caixa de revisão (`REVISOR_EMAIL`, não o e-mail pessoal do dono), com assunto
+ * para a caixa de revisão (`REVISOR_EMAIL`), com assunto
  * fixo e um modelo curto. Diagnóstico não pessoal: versão, build e plataforma — sem saveId.
  */
-export const REVISOR_EMAIL = 'soulmon.revisor@gmail.com';
+export const REVISOR_EMAIL = FEEDBACK_EMAIL;
 
 export function homeFeedbackMailto(opts: { language: Language; platform?: string }): string {
   const isPt = opts.language === 'pt-BR';
