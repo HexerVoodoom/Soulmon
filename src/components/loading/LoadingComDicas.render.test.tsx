@@ -33,13 +33,13 @@ describe('LoadingComDicas — só em carregamento longo', () => {
   it('em inglês usa o texto EN; arte que falha (offline) some e a dica fica', () => {
     render(<LoadingComDicas language="en-US" />);
     passa(LIMIAR_DICAS_MS);
-    fireEvent.error(tela()!.querySelector('img')!);
+    fireEvent.error(tela()!.querySelector('.sm2-quadro-seguro > img')!);
     expect(tela()!.querySelector('img')).toBeNull();
     expect(DICAS.some(d => tela()!.textContent!.includes(d.en))).toBe(true);
   });
 
   it('mês sem arte: sem imagem, com dica', () => {
-    vi.setSystemTime(new Date('2026-11-10T12:00:00Z'));
+    vi.setSystemTime(new Date('2027-02-10T12:00:00Z'));
     render(<LoadingComDicas language="pt-BR" />);
     passa(LIMIAR_DICAS_MS);
     expect(tela()).not.toBeNull();

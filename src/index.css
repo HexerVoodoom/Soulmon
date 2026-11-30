@@ -5268,8 +5268,11 @@ details[open] > .sm2-details-summary .sm2-details-chevron { transform: rotate(18
    creme, contorno preto grosso e um segundo contorno cobre por fora. */
 .sm2-intro-stage { position: absolute; inset: 0; container-type: size; pointer-events: none; overflow: hidden; }
 .sm2-intro-art {
-  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
-  width: max(100cqw, calc(100cqh * 9 / 16)); height: max(100cqh, calc(100cqw * 16 / 9));
+  /* A MESMA geometria do `.sm2-quadro-seguro` (o vídeo): as sobreposições ficam coladas na arte. */
+  --qw: min(max(100cqw, calc(100cqh * 9 / 16)), 125cqw, 82.7cqh); --qh: calc(var(--qw) * 16 / 9);
+  position: absolute; left: 50%; transform: translateX(-50%);
+  top: calc(max(min(100cqh - var(--qh), 0px), var(--qh) * -0.02) + max(0px, (100cqh - var(--qh)) / 2));
+  width: var(--qw); height: var(--qh);
   container-type: size;
 }
 .sm2-intro-pill {
@@ -8151,12 +8154,25 @@ html:not([data-ui="minimal"]) .sm2-moldura-modal--correio .sm2-area-back[data-ba
 /* CSS da pele minimal (`html[data-ui="minimal"]`) mora SÓ aqui, sem arte (url/--arte/border-image). Hoje vazio: a minimal é a base de tokens. */
 /* <<< UI MINIMAL */
 
-/* TELAS DE LOADING SAZONAIS (29/11/2026): o quadro 9:16 da arte aparece sempre inteiro em qualquer aparelho; as medidas
-   são % da arte. Texto das dicas entre 22% e 70% da altura. Sem animação própria (a `.sm2-loadbar` já respeita
-   movimento reduzido). */
-.sm2-loading-sazonal { position: fixed; inset: 0; z-index: 6500; display: flex; align-items: center; justify-content: center; overflow: hidden; background: var(--sm2-viewport-bg); container-type: size; }
-.sm2-loading-quadro { position: relative; width: min(100cqw, 56.25cqh); aspect-ratio: 9 / 16; container-type: size; flex: none; }
-.sm2-loading-quadro > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; }
+/* TELAS DE LOADING SAZONAIS e ABERTURA (29/11/2026): TELA CHEIA em qualquer proporção. A arte 9:16 cobre a tela; o corte
+   nunca passa da área segura (nas laterais fica ao menos 80% da arte: 125cqw; na altura, de 2% a 70%: 82.7cqh) e o que
+   sobra é o fundo estendido (a própria arte, desfocada). Medidas internas em % da arte; texto das dicas entre 22% e 70%.
+   Sem animação própria (a `.sm2-loadbar` já respeita movimento reduzido). */
+.sm2-loading-sazonal { position: fixed; inset: 0; z-index: 6500; overflow: hidden; background: var(--sm2-viewport-bg); container-type: size; }
+.sm2-intro-tela { container-type: size; }
+.sm2-fundo-estendido { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: blur(18px) brightness(.6); transform: scale(1.12); pointer-events: none; }
+.sm2-quadro-seguro {
+  --qw: min(max(100cqw, 56.25cqh), 125cqw, 82.7cqh); --qh: calc(var(--qw) * 16 / 9);
+  position: absolute; left: 50%; right: auto; bottom: auto; transform: translateX(-50%);
+  top: calc(max(min(100cqh - var(--qh), 0px), var(--qh) * -0.02) + max(0px, (100cqh - var(--qh)) / 2));
+  width: var(--qw); height: var(--qh);
+}
+/* Deitado, as bordas laterais da arte se dissolvem no fundo estendido. */
+@container (orientation: landscape) {
+  .sm2-quadro-seguro { -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+}
+.sm2-loading-quadro { container-type: size; }
+.sm2-loading-quadro > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
 .sm2-loading-barra { position: absolute; left: 0; right: 0; top: 65%; display: flex; justify-content: center; }
 .sm2-loading-texto { position: absolute; left: 12%; right: 12%; top: 22%; height: 48%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3cqh; text-align: center; overflow: hidden; }
 .sm2-loading-rotulo { margin: 0; font-family: var(--sm2-font-pixel); font-size: var(--sm2-text-sm); letter-spacing: .16em; text-transform: uppercase; color: var(--sm2-primary-ink); }

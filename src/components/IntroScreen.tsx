@@ -105,7 +105,7 @@ function IntroVideo({ onFinish }: { onFinish: () => void }) {
   return (
     <div
       {...alvo}
-      className="sm2-visor sm2-splash"
+      className="sm2-visor sm2-splash sm2-intro-tela"
       data-testid="intro-screen"
       style={{
         zIndex: 500,
@@ -116,6 +116,7 @@ function IntroVideo({ onFinish }: { onFinish: () => void }) {
         pointerEvents: leaving ? 'none' : 'auto',
       }}
     >
+      {!videoFailed && <img className="sm2-fundo-estendido" src={introPoster} alt="" aria-hidden="true" draggable={false} />}
       {!videoFailed ? (
         <video
           ref={videoRef}
@@ -131,7 +132,7 @@ function IntroVideo({ onFinish }: { onFinish: () => void }) {
           disablePictureInPicture
           disableRemotePlayback
           controlsList="nodownload nofullscreen noremoteplayback"
-          className="sm2-splash-video"
+          className="sm2-splash-video sm2-quadro-seguro"
           onLoadedMetadata={e => {
             const dur = e.currentTarget.duration;
             if (isFinite(dur) && dur > 0) scheduleFinish(dur * 1000);
