@@ -3,10 +3,10 @@
 // Um dia NOVO só entra se o instante não está no futuro do relógio do SERVIDOR e é de no máximo `EA_ATRASO_DIAS` dias atrás (sincronização
 // offline). Dia e prêmio já gravados nunca saem. `eaDias`/`eaPremios` do cliente são ignorados, e a posse de um id do early access que o
 // servidor não concedeu é retirada do save. LIMITE HONESTO: o horário da conclusão é escrito pelo cliente (como o resto do save); a janela de
-// atraso limita um save forjado a 8 dias de uma vez, e 21 dias exigem sincronizações em pelo menos duas semanas reais. Cosmético puro.
+// atraso limita um save forjado a 4 dias de uma vez, e 21 dias exigem sincronizações em pelo menos duas semanas reais. Cosmético puro.
 export const EA_INICIO_MS = Date.UTC(2026, 11, 1, 3);
 export const EA_FIM_MS = Date.UTC(2027, 0, 1, 3);
-export const EA_ATRASO_DIAS = 7;
+export const EA_ATRASO_DIAS = 3;
 const FOLGA_RELOGIO_MS = 10 * 60 * 1000;
 export const EA_MARCOS = [
   { dias: 3, premio: 'ea-fundo', campo: 'ownedBackgrounds' },

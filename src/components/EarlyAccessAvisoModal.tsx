@@ -13,7 +13,7 @@ import farol from '../assets/decor/furn-ea-farol.png';
 const PREMIOS: Record<string, { pt: string; en: string; arte: string }> = {
   [EA_FUNDO_ID]: { pt: 'Fundo Primeira Luz', en: 'First Light Background', arte: fundo },
   [EA_MOLDURA_ID]: { pt: 'Moldura Primeira Luz', en: 'First Light Frame', arte: moldura },
-  [EA_WIDGET_ID]: { pt: 'Skin de widget Dezembro', en: 'December widget skin', arte: widget },
+  [EA_WIDGET_ID]: { pt: 'Skin de widget Primeira Luz', en: 'First Light widget skin', arte: widget },
   [EA_DECOR_ID]: { pt: 'Farol Primeira Luz', en: 'First Light Beacon', arte: farol },
 };
 const EQUIPAVEIS: readonly string[] = [EA_FUNDO_ID, EA_MOLDURA_ID, EA_WIDGET_ID];

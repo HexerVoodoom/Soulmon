@@ -595,4 +595,4 @@ Notas: a cota do ChatGPT foi atingida em 23/11 (retoma ao liberar); arquivo novo
 
 ## P6, 30/11/2026: arte final do early access (widget e farol)
 
-- `public/widget-frames/ea_dezembro.*.png` + prévia `widget-molduras/ea_dezembro.webp` (576x384) e `decor/furn-ea-farol.png` + `decor-fx/furn-ea-farol-chama.png` (168² e 5 quadros): kit holograma aprovado pelo dono; o farol é derivado da decoração aprovada. Fundo `ea-fundo` segue provisório.
+- `public/widget-frames/ea_dezembro.*.png` + prévia `widget-molduras/ea_dezembro.webp` (576x384) e `decor/furn-ea-farol.png` + `decor-fx/furn-ea-farol-chama.png` (168² e 5 quadros): kit holograma aprovado pelo dono; o farol é derivado da decoração aprovada. Fundo `ea-fundo` instalado no #1374 (recorte em paisagem da arte vertical).
