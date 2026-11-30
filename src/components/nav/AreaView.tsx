@@ -55,6 +55,7 @@ import type { FocusLootItem } from '../../utils/focusExpedition';
 export type FocusRewardResult = { accepted: boolean; items: FocusLootItem[]; chancePercent: number };
 import { ScreenSkeleton } from '../ui/ScreenSkeleton';
 import { LoadingComDicas, SeguraMinimo } from '../loading/LoadingComDicas';
+import { EntradaCombate } from '../loading/EntradaCombate';
 import { isFunGame } from '../../utils/funSession';
 import type { FunTicketStatus } from '../../utils/funTickets';
 import { FunTicketCostContext, TicketFan } from '../play/TicketFan';
@@ -92,7 +93,9 @@ const HexsmithSheet = lazy(() => import('../hex/HexsmithSheet'));
 const TournamentPage = lazy(() => import('../TournamentPage').then(m => ({ default: m.TournamentPage })));
 const GuildSheet = lazy(() => import('../guild/GuildSheet').then(m => ({ default: m.GuildSheet })));
 const DueloSheet = lazy(() => import('../arena/DueloSheet').then(m => ({ default: m.DueloSheet })));
-const ArenaGame = lazy(() => import('../ArenaGame').then(m => ({ default: m.ArenaGame })));
+const loadArenaGame = () => import('../ArenaGame');
+const ArenaGame = lazy(() => loadArenaGame().then(m => ({ default: m.ArenaGame })));
+const carregarArena = () => Promise.all([loadArenaGame(), import('../../utils/arena').then(m => m.loadBestiaryPool())]);
 // Exploração + Jogos (F5, ex-PR #118): as folhas-porta e os minijogos de
 // sempre (os mesmos que a antiga `ActivitiesPage` abria).
 const RiftMap = lazy(() => import('../rift/RiftMap').then(m => ({ default: m.RiftMap })));
@@ -683,7 +686,7 @@ export function AreaView(props: AreaViewProps) {
           </Suspense>
         </AreaSheet>
         {duelOpen && (
-          <Suspense fallback={<LoadingComDicas language={language}><SheetLoading language={language} /></LoadingComDicas>}>
+          <EntradaCombate tela="arena" language={language} carregar={carregarArena}>
             <ArenaGame
               petBase={props.petBase}
               seed={duelSeed}
@@ -700,8 +703,7 @@ export function AreaView(props: AreaViewProps) {
               ladder={props.play.arena?.ladder}
               onExit={() => setDuelOpen(false)}
             />
-            <SeguraMinimo />
-          </Suspense>
+          </EntradaCombate>
         )}
       </AreaScene>
     );
@@ -772,9 +774,9 @@ export function AreaView(props: AreaViewProps) {
         {rogueGate && <Suspense fallback={<ScreenSkeleton language={language} variant="overlay" />}><RogueKeyGate language={language} onClose={close} expired={play.dungeonKeyExpired} onGoToWorkshop={() => { close(); requestGoToBuilding('forja.oficina'); }} /></Suspense>}
         {rogueFull && play.rogue && (
           <div style={{ position: 'absolute', inset: 0, zIndex: 6000 }}>
-            <Suspense fallback={<LoadingComDicas language={language}><ScreenSkeleton language={language} variant="overlay" label={language === 'pt-BR' ? 'Abrindo' : 'Opening'} /></LoadingComDicas>}>
+            <EntradaCombate tela="masmorra" language={language} onBack={close}>
               <RogueDungeon petBase={props.petBase} language={language} todayKey={play.todayKey ?? playerDayIso(new Date(), undefined)} saved={play.rogue.saved} onChange={play.rogue.onChange} combatant={play.rogue.combatant} saveId={props.guild.saveId} onEarnPoints={(pts) => props.onEarnPoints(pts, 0, 'explorar')} evolutionStage={props.evolutionStage} demoCharacterId={props.demoCharacterId} petName={props.petName} petElement={props.petElement} playerLevel={props.playerLevel} skills={props.skills} onClose={close} onEnemySeen={play.onBestiarySeen} />
-            </Suspense>
+            </EntradaCombate>
           </div>
         )}
         {game && MINIGAME_GATE[game] && modeChosen?.game !== game && (
@@ -798,10 +800,14 @@ export function AreaView(props: AreaViewProps) {
         {game && (!MINIGAME_GATE[game] || modeChosen?.game === game) && (
           <FunTicketCostContext.Provider value={!!funApi && isFunGame(game)}>
           <div style={{ position: 'absolute', inset: 0, zIndex: 6000 }}>
-          <Suspense fallback={game === 'masmorra' || game === 'barrage' || game === 'match3'
+          <Suspense fallback={game === 'barrage' || game === 'match3'
             ? <LoadingComDicas language={language}><ScreenSkeleton language={language} variant="overlay" label={language === 'pt-BR' ? 'Abrindo' : 'Opening'} /></LoadingComDicas>
             : <ScreenSkeleton language={language} variant="overlay" label={language === 'pt-BR' ? 'Abrindo' : 'Opening'} />}>
-            {game === 'masmorra' && renderMasmorra()}
+            {game === 'masmorra' && (
+              <EntradaCombate tela="masmorra" language={language} carregar={loadDungeonGame} onBack={() => { setRiftAuto(false); setGame(null); }}>
+                {renderMasmorra()}
+              </EntradaCombate>
+            )}
             {game === 'dino' && (
               <DinoGame
                 evolutionStage={props.evolutionStage}
