@@ -50,6 +50,7 @@ import { enforceDungeonDaily, enforceCheckIns, enforceArenaReroll, enforceArenaS
 import { enforceEssences, enforceEssenceSpent } from './_essences.js';
 import { sanitizeRegenUsed } from './_spriteRegen.js';
 import { frameIdOrNull } from './_frames.js';
+import { BETA_AVATAR_FRAME, BETA_WIDGET_FRAME } from './_betaTester.js';
 import { avatarIdOrNull } from './_avatares.js';
 import { enforceFundador, grantFundadorOnServer } from './_fundador.js';
 import { clientKey, takeToken, tooManyRequests } from './_rateLimit.js';
@@ -307,13 +308,18 @@ async function onRequestBruto({ request, env }) {
     const state = JSON.parse(raw);
     // Sobrepõe com a verdade do servidor — o que estiver gravado no save é
     // apenas um espelho e pode estar desatualizado (ou ter sido forjado).
-    const ent = publicView(await readEntitlement(env, saveId));
+    const rawEnt = await readEntitlement(env, saveId);
+    const ent = publicView(rawEnt);
     // ADMIN (`_admin.js`): tier efetivo derivado do TOKEN, nunca gravado.
     const { admin } = await verifiedAdmin(env, request, saveId);
     // BETA-FULL (`_betaFull.js`): allowlist = plano pago, derivado do token.
     const betaFull = admin ? false : (await verifiedBetaFull(env, request, saveId)).betaFull;
     state.accountTier = (admin || betaFull) ? 'paid' : ent.tier;
     state.credits = admin ? ADMIN_CREDITS_DISPLAY : ent.credits;
+    // Moldura de beta tester: a posse é do servidor; devolve ao save que a perdeu (outro aparelho, renascimento).
+    if (rawEnt.avatarFrames?.includes(BETA_AVATAR_FRAME) && !state.ownedFrames?.includes?.(BETA_AVATAR_FRAME)) {
+      state.ownedFrames = [...(Array.isArray(state.ownedFrames) ? state.ownedFrames : []), BETA_AVATAR_FRAME];
+    }
     return Response.json({ found: true, state, revision: revisionOf(metadata) }, { headers: CORS });
   }
 
@@ -463,7 +469,13 @@ async function onRequestBruto({ request, env }) {
     if ('equippedFrame' in state) state.equippedFrame = frameIdOrNull(state.equippedFrame);
     if ('avatarId' in state) state.avatarId = avatarIdOrNull(state.avatarId);
     if ('ownedFrames' in state) state.ownedFrames = clampOwnedFrames(state.ownedFrames);
-    if ('widgetFrame' in state && !COUNTER_RING.includes(state.widgetFrame)) state.widgetFrame = null;
+    if ('widgetFrame' in state && !COUNTER_RING.includes(state.widgetFrame) && state.widgetFrame !== BETA_WIDGET_FRAME) state.widgetFrame = null;
+    // Moldura de beta tester: sem posse no entitlement, o id sai da lista e da equipada.
+    if ((state.equippedFrame === BETA_AVATAR_FRAME || state.ownedFrames?.includes?.(BETA_AVATAR_FRAME))
+      && !(await readEntitlement(env, saveId)).avatarFrames?.includes(BETA_AVATAR_FRAME)) {
+      if (state.equippedFrame === BETA_AVATAR_FRAME) state.equippedFrame = null;
+      if (Array.isArray(state.ownedFrames)) state.ownedFrames = state.ownedFrames.filter(f => f !== BETA_AVATAR_FRAME);
+    }
     // Talentos (Combate v3 / PR7): o vetor e VALIDADO contra o Vinculo do proprio save (`totalXP` -> `bondLevelFor`,
     // o teto de pontos = level). Invalido (id desconhecido, grau a mais, pontos a mais) e DESCARTADO, nunca
     // corrigido. Limite honesto: `totalXP` tambem e escrito pelo cliente (ver `_bond.js`); o teto de 5% do canal

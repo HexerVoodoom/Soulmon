@@ -7085,3 +7085,12 @@ Estado da `origin/main` ao reconciliar: o último § é o **§511** (Cristal Fun
 - **Substitui** o trecho "sem tela específica" de §P-NOTIF-TOQUE.
 - **Não confirmado:** nada foi provado em aparelho.
 
+## §P-PRE-LANCAMENTO (provisório, a numerar pela dona dos docs) — Carta de pré-lançamento (29/11/2026, dono)
+
+- **Decisão:** carta global a partir de 30/11 12:00 BRT (beta encerra em 01/12, começa o early access com bônus exclusivos, lançamento oficial em 01/01/2027). Toda conta com login usada antes de 01/12 00:00 BRT ganha a skin de widget e a moldura de avatar de beta tester; entrega e resgate até 31/01/2027 23:59 BRT.
+- **Elegibilidade:** leitura autenticada da caixa antes do corte, ou `f`/`t` do metadata do cloud save, ou `createdAt`/`lastLoginAt` do perfil antes do corte. Nada do corpo do save. Sem D1 e `FIREBASE_PROJECT_ID` não entrega.
+- **Posse:** entitlement (`frames` e `avatarFrames`), pela via das compras (pedido `gift:pre-lancamento-2026-11:<saveId>`). `save.js` e `community.js` retiram a moldura de quem não a tem.
+- **Arte (definitiva troca só os arquivos):** avatar `src/assets/soulmon/molduras/beta-tester-moldura.png`, PNG com alfa 192×192, abertura central 96 px. Widget `node scripts/widget-frames-publish.mjs add beta_tester <arte.png> --pt "Beta Tester" --en "Beta Tester"`: PNG 576×384, até 256 KB, LCD x 108–467 / y 71–263 transparente. Prévia no app `src/assets/soulmon/widget-molduras/beta_tester.webp`, 576×384 com alfa. Depois, build (`dist/`) e deploy. Provisórias: cópias de `rank-mestre` e da moldura de Luz.
+- **APK:** não precisa de APK novo para quem está no versionCode 32 (1.3.0-beta12) ou maior, que baixa molduras do manifesto; versão anterior mostra o casco padrão.
+- **Desligar:** `ativa: false` para entrega e resgate; o já resgatado fica.
+

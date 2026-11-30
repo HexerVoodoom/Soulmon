@@ -28,7 +28,10 @@ import type { Language } from './i18n';
 /** Os 20 elementos base, na ordem do anel/catálogo. */
 export const WIDGET_FRAME_ELEMENTS: readonly string[] = BASE_ELEMENT_IDS;
 
-const IDS: ReadonlySet<string> = new Set(WIDGET_FRAME_ELEMENTS);
+/** Skin do beta tester (pré-lançamento): sem compra e sem evolução; a posse vem SÓ do entitlement. Espelho: `_betaTester.js`. */
+export const BETA_WIDGET_FRAME_ID = 'beta_tester';
+
+const IDS: ReadonlySet<string> = new Set([...WIDGET_FRAME_ELEMENTS, BETA_WIDGET_FRAME_ID]);
 
 /** Prefixo do produto no Play Console (e no catálogo do servidor `_billing.js`): `moldura_<elemento>`. */
 export const WIDGET_FRAME_PRODUCT_PREFIX = 'moldura_';
@@ -78,7 +81,7 @@ export function grantFrameOnEvolution(
 
 /** União da posse: as do save (evolução) + as compradas (servidor). Sem repetição. */
 export function effectiveOwnedFrames(saveOwned: readonly string[] | undefined, paid: readonly string[] | undefined): string[] {
-  return sanitizeOwnedWidgetFrames([...(saveOwned ?? []), ...(paid ?? [])]);
+  return sanitizeOwnedWidgetFrames([...(saveOwned ?? []).filter(id => id !== BETA_WIDGET_FRAME_ID), ...(paid ?? [])]);
 }
 
 /**
@@ -102,9 +105,11 @@ export interface WidgetFrameRow {
 /** As linhas do seletor (padrão fica de fora: é a primeira opção, sempre livre). */
 export function widgetFrameRows(owned: readonly string[], selected: string, language: Language): WidgetFrameRow[] {
   const isPt = language === 'pt-BR';
-  return WIDGET_FRAME_ELEMENTS.map(id => ({
+  // A de beta tester só aparece para quem a tem (não há como destravar depois).
+  const ids = owned.includes(BETA_WIDGET_FRAME_ID) ? [BETA_WIDGET_FRAME_ID, ...WIDGET_FRAME_ELEMENTS] : WIDGET_FRAME_ELEMENTS;
+  return ids.map(id => ({
     id,
-    element: elementLabel(id, isPt),
+    element: id === BETA_WIDGET_FRAME_ID ? 'Beta Tester' : elementLabel(id, isPt),
     status: selected === id ? 'selected' : owned.includes(id) ? 'owned' : 'locked',
     productId: widgetFrameProductId(id),
   }));

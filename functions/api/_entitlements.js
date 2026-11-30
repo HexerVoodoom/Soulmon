@@ -789,7 +789,7 @@ export async function applyVerifiedPurchase(env, saveId, compra) {
 }
 
 async function aplicarCompraVerificada(env, saveId, {
-  orderId, grantTier, grantCredits, grantFrame, provider, productId, purchaseToken,
+  orderId, grantTier, grantCredits, grantFrame, grantAvatarFrame, provider, productId, purchaseToken,
 }) {
   const ent = await readEntitlement(env, saveId);
   if (orderId && ent.consumedOrders.includes(orderId)) {
@@ -817,6 +817,11 @@ async function aplicarCompraVerificada(env, saveId, {
   if (typeof grantFrame === 'string') {
     if (!Array.isArray(ent.frames)) ent.frames = [];
     if (!ent.frames.includes(grantFrame)) ent.frames.push(grantFrame);
+  }
+  // Moldura de AVATAR que só o servidor concede (beta tester): o save e o perfil são conferidos contra esta lista.
+  if (typeof grantAvatarFrame === 'string') {
+    if (!Array.isArray(ent.avatarFrames)) ent.avatarFrames = [];
+    if (!ent.avatarFrames.includes(grantAvatarFrame)) ent.avatarFrames.push(grantAvatarFrame);
   }
   if (orderId) {
     ent.consumedOrders.push(orderId);

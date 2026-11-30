@@ -11,7 +11,8 @@ import { isSimuladoId } from './_simulados.js';
 import { adminSaveIds } from './_rankAdmin.js';
 import { lerIndice, ordenar } from './_rankIndex.js';
 import { getProfile } from './_profile.js';
-import { cartasGlobaisAtivas, presenteDe, PRAZO_PRESENTE_MS } from './_cartasGlobais.js';
+import { cartasGlobaisAtivas, presenteDe, campanhaBetaDe, PRAZO_PRESENTE_MS } from './_cartasGlobais.js';
+import { contaDoBeta, BETA_WIDGET_FRAME, BETA_AVATAR_FRAME } from './_betaTester.js';
 import { applyVerifiedPurchase, ehViolacaoDeChave, GIFT_PROVIDER } from './_entitlements.js';
 
 const QUEUE_MAX = 30;
@@ -35,12 +36,15 @@ export function sanitizeMail(m) {
   if (!mid || !bodyPt || !bodyEn) return null;
   // Créditos são DERIVADOS da campanha em código (`presenteDe`); o `credits` que vier no registro é ignorado.
   const presente = m.kind === 'global' ? presenteDe(mid) : null;
+  // Idem para os cosméticos de beta tester: só a campanha em código os põe na carta.
+  const beta = m.kind === 'global' ? campanhaBetaDe(mid) : null;
   return {
     mid, bodyPt, bodyEn,
     titlePt: texto(m.titlePt, 60) || tituloDe(bodyPt), titleEn: texto(m.titleEn, 60) || tituloDe(bodyEn),
     bits: inteiro(m.bits, MAIL_BITS_MAX), emblems: inteiro(m.emblems, MAIL_EMBLEMS_MAX),
     ...(MAIL_ITEMS.has(m.item) ? { item: m.item } : {}),
     ...(presente ? { credits: presente.creditos } : {}),
+    ...(beta ? { widgetFrame: BETA_WIDGET_FRAME, avatarFrame: BETA_AVATAR_FRAME } : {}),
     at: inteiro(m.at, Number.MAX_SAFE_INTEGER),
     read: m.read === true || inteiro(m.claimedAt, Number.MAX_SAFE_INTEGER) > 0,
     claimedAt: inteiro(m.claimedAt, Number.MAX_SAFE_INTEGER),
@@ -64,7 +68,14 @@ const PID_RE = /^[a-zA-Z0-9_-]{8,64}$/;
 const tituloDe = (corpo) => { const f = corpo.split(/(?<=[.!?])\s/)[0] || corpo; return f.length > 60 ? `${f.slice(0, 57)}...` : f; };
 
 /** Tem prêmio e ainda não foi resgatado. */
-export const pendingReward = (m) => (m.bits > 0 || m.emblems > 0 || m.credits > 0 || !!m.item) && !m.claimedAt;
+export const pendingReward = (m) => (m.bits > 0 || m.emblems > 0 || m.credits > 0 || !!m.item || !!m.avatarFrame) && !m.claimedAt;
+
+/** Cosméticos de beta não resgatados e fora do prazo (fim da campanha, 31/01/2027). */
+const betaVencido = (m, now) => {
+  if (!m.avatarFrame || m.claimedAt) return false;
+  const c = campanhaBetaDe(m.mid);
+  return !c || now >= c.ate;
+};
 
 /** Presente de Créditos não resgatado e fora do prazo: 7 dias da entrega, nunca além do fim da campanha + 7 dias. */
 const presenteVencido = (m, now) => {
@@ -77,7 +88,7 @@ const presenteVencido = (m, now) => {
 const podePagarPresente = (env) => !!env?.DB && !!env?.FIREBASE_PROJECT_ID;
 
 /** Sem prêmio pendente e velha demais (contada do envio, ou do resgate se foi depois). */
-const expirada = (m, now) => presenteVencido(m, now)
+const expirada = (m, now) => presenteVencido(m, now) || betaVencido(m, now)
   || (!pendingReward(m) && m.at > 0 && now - Math.max(m.at, m.claimedAt) > MAIL_TTL_MS);
 
 /** Corta a fila no teto sem nunca perder carta com prêmio pendente: sai primeiro a mais antiga SEM prêmio. */
@@ -202,7 +213,9 @@ export async function readMail(env, kv, id, now = Date.now()) {
   if (!isSimuladoId(id)) {
     for (const g of cartasGlobaisAtivas(now)) {
       if (rec.done.includes(g.mid) || rec.q.some(m => m.mid === g.mid)) continue;
-      if (presenteDe(g.mid) && !podePagarPresente(env)) continue;
+      const beta = campanhaBetaDe(g.mid);
+      if ((presenteDe(g.mid) || beta) && !podePagarPresente(env)) continue;
+      if (beta && !(await contaDoBeta(env, kv, id, now))) continue;
       const msg = sanitizeMail({ ...g, at: now });
       if (!msg) continue;
       msg.read = false; msg.claimedAt = 0;
@@ -268,7 +281,7 @@ export async function claimMail(kv, id, mids, now = Date.now(), db, env) {
   const rec = await ler(kv, id);
   const alvo = mids === null ? null : alvoDe(mids);
   const candidatas = rec.q.filter(m => pendingReward(m) && (!alvo || alvo.has(m.mid))
-    && !(m.credits > 0 && (!podePagarPresente(env) || isSimuladoId(id) || presenteVencido(m, now))));
+    && !((m.credits > 0 || m.avatarFrame) && (!podePagarPresente(env) || isSimuladoId(id) || presenteVencido(m, now) || betaVencido(m, now))));
   if (!candidatas.length) return [];
   const ganhas = new Set();
   for (const m of candidatas.filter(c => c.credits > 0)) {
@@ -279,14 +292,23 @@ export async function claimMail(kv, id, mids, now = Date.now(), db, env) {
     if (!duplicate) ganhas.add(m.mid);
   }
   const reivindicadas = [];
-  for (const m of candidatas.filter(c => !(c.credits > 0))) {
+  for (const m of candidatas.filter(c => c.avatarFrame)) {
+    const { ent, duplicate } = await applyVerifiedPurchase(env, id, {
+      orderId: `${GIFT_PROVIDER}:${m.mid.slice('global:'.length)}:${id}`,
+      grantTier: null, grantCredits: 0, grantFrame: m.widgetFrame, grantAvatarFrame: m.avatarFrame,
+      provider: GIFT_PROVIDER, productId: m.mid, purchaseToken: null,
+    });
+    // `duplicate` com a posse no registro = a caixa não gravou da outra vez: entrega de novo ao app (o save deduplica por `mid`).
+    if (!duplicate || ent.avatarFrames?.includes(m.avatarFrame)) ganhas.add(m.mid);
+  }
+  for (const m of candidatas.filter(c => !(c.credits > 0) && !c.avatarFrame)) {
     if (!db || await reivindicar(db, id, m.mid, now)) { ganhas.add(m.mid); reivindicadas.push(m.mid); }
   }
   const granted = [];
   const resgatadas = new Set(candidatas.map(m => m.mid));
   rec.q = rec.q.map(m => {
     if (!resgatadas.has(m.mid)) return m;
-    if (ganhas.has(m.mid)) granted.push({ mid: m.mid, titlePt: m.titlePt, titleEn: m.titleEn, bits: m.bits, emblems: m.emblems, ...(m.credits ? { credits: m.credits } : {}), ...(m.item ? { item: m.item } : {}) });
+    if (ganhas.has(m.mid)) granted.push({ mid: m.mid, titlePt: m.titlePt, titleEn: m.titleEn, bits: m.bits, emblems: m.emblems, ...(m.credits ? { credits: m.credits } : {}), ...(m.avatarFrame ? { widgetFrame: m.widgetFrame, avatarFrame: m.avatarFrame } : {}), ...(m.item ? { item: m.item } : {}) });
     return { ...m, read: true, claimedAt: now };
   });
   try {

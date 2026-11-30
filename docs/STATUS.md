@@ -1,5 +1,9 @@
 # Status do Soulmon — registro vivo
 
+> ## 29/11/2026 — Carta de pré-lançamento e prêmios de beta tester (`feat/pre-lancamento-beta`)
+> - **Feito (PR, sem merge):** carta global a partir de 30/11 12:00 BRT; skin de widget e moldura de avatar para contas usadas antes de 01/12 00:00 BRT, resgate até 31/01/2027, concedidas só no servidor. Arte PROVISÓRIA.
+> - **Em aberto:** dono revisa o texto; falta rebuild do `dist/` (um teste do manifesto do widget fica vermelho até lá) e o deploy antes de 30/11 12:00 BRT.
+
 > ## 29/11/2026 — Carta-presente de 50 Créditos (`feat/carta-presente-50`)
 > - **Feito (PR, sem merge):** carta global com Créditos creditados só no servidor, janela 29–30/11 BRT, resgate em 7 dias; basta merge/deploy web.
 > - **Em aberto:** a janela só vale se o deploy sair antes de 30/11 23:59 BRT.
