@@ -108,6 +108,8 @@ export interface GroupEvent {
   readonly kind: 'attack' | 'cast' | 'tick' | 'ko';
   /** Ataque extra do companheiro invocado no Pesadelo (`GroupOptions.ataqueExtra`); ausente nos demais eventos. */
   readonly comp?: true;
+  /** O ESCUDO do alvo engoliu o golpe inteiro. `frac` 0 sem isto = o golpe ERROU. */
+  readonly absorbed?: true;
   readonly t: number;
   /** 0 = player, 1+i = foe i. */
   readonly who: number;
@@ -262,6 +264,7 @@ export function* groupFightSteps(
     gain(src, d / v.pts, ENERGY.perDealt);
     gain(v, d / v.pts, ENERGY.perReceived);
     const e = ev(kind, src.who, lose / v.pts);
+    if (ab > 0 && lose === 0) (e as { absorbed?: true }).absorbed = true;
     if (comp) { if (src === pl) compDano += lose / v.pts; (e as { comp?: true }).comp = true; }
     pending.push(e);
   };

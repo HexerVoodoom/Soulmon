@@ -3759,6 +3759,8 @@ span.sm2-potion-icon[data-prato-art] { font-size: 120px; } /* emoji do prato sem
   /* Cena de combate (rodada 5, I10): sem investida, projétil nem pulso — só o flash no alvo. */
   .sm-bs-lunge, .sm-bs-fly, .sm-bs-cast, .sm-bs-hit { animation: none !important; }
   .sm-bs-fly, .sm-bs-cast { display: none !important; }
+  .sm-bs-miss { animation: none !important; }
+  .sm-bs-miss-text { animation-name: sm-bs-miss-fade !important; }
   /* Especial maior (11/10/2026): a esfera grande some como a comum; o corte/impacto grande vira o flash único (sem crescer). */
   .sm-bs-fly.sm-bs-big { display: none !important; }
   .sm-bs-pop.sm-bs-big { animation-name: sm-bs-flash !important; }
@@ -6872,6 +6874,18 @@ button.sm3-stat:focus-visible { outline: 3px solid var(--sm2-primary-fill); outl
   70% { transform: translateX(-2px); filter: none; }
 }
 .sm-bs-hit { animation: sm-bs-hit 420ms ease-out var(--bs-delay, 0ms) 1 both; }
+
+/* Golpe errado: o alvo desliza para o lado e volta; o "Miss" sobe e desce com fade (o translateX(-50%) centra o texto). */
+@keyframes sm-bs-miss { 0%, 100% { transform: translateX(0); } 40% { transform: translateX(var(--bs-miss-dx)); } }
+.sm-bs-miss { animation: sm-bs-miss 280ms ease-out 1; }
+@keyframes sm-bs-miss-text {
+  0% { opacity: 0; transform: translate(-50%, 6px); }
+  45% { opacity: 1; transform: translate(-50%, -18px); }
+  65% { opacity: 1; transform: translate(-50%, -16px); }
+  100% { opacity: 0; transform: translate(-50%, 0); }
+}
+.sm-bs-miss-text { animation: sm-bs-miss-text 850ms ease-in-out forwards; }
+@keyframes sm-bs-miss-fade { 0%, 100% { opacity: 0; } 20%, 70% { opacity: 1; } }
 
 /* FX DE STATUS E CÍRCULO DE CAST (PR11, `components/games/BattleStage.tsx`). Só tokens e a arte de `combate-v3`.
    `.sm-bs-sheet`: a folha de loop 3×2 (128 px por quadro) corre em 6 passos secos — sem interpolar, é pixel art.
