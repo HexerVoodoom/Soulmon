@@ -29,6 +29,7 @@
  * uma referência de caminhada, nunca uma cobrança.
  */
 import { DEFAULT_STEP_GOAL, STEP_GOAL_OPTIONS, stepsConsentCopy, stepsGoalProgress } from '../utils/steps';
+import type { ReactNode } from 'react';
 import type { Language } from '../utils/i18n';
 import { GroupCard, sm2Button, sm2Hint, sm2Text } from './form/FormKit';
 import { InfoTip } from './ui/InfoTip';
@@ -44,6 +45,8 @@ import { InfoTip } from './ui/InfoTip';
  */
 
 export interface StepsCardProps {
+  /** Dentro de outro cartão ("Seu ritmo"): sem moldura própria. */
+  embedded?: boolean;
   /** Total de passos de hoje (`StepsRecord.today`). */
   steps: number;
   /** O aparelho tem contador (`isStepsAvailable`). `false` = PWA/sem sensor:
@@ -64,7 +67,19 @@ export interface StepsCardProps {
   onDismiss: () => void;
 }
 
+/** `embedded`: dentro de outro cartão ("Seu ritmo"), sem moldura própria. */
+function Card({ embedded, title, children }: { embedded?: boolean; title: string; children: ReactNode }) {
+  if (!embedded) return <GroupCard title={title}>{children}</GroupCard>;
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+      <h3 className="sm2-title" style={{ margin: 0, fontSize: 'var(--sm2-text-md)' }}>{title}</h3>
+      {children}
+    </div>
+  );
+}
+
 export function StepsCard({
+  embedded,
   steps, available, hasPermission, goal = DEFAULT_STEP_GOAL,
   language, onRequestPermission, onDismiss, onChangeGoal, todayGoal,
 }: StepsCardProps) {
@@ -78,7 +93,7 @@ export function StepsCard({
   if (!hasPermission) {
     const copy = stepsConsentCopy(language);
     return (
-      <GroupCard title={copy.title}>
+      <Card embedded={embedded} title={copy.title}>
         <p style={{ ...sm2Text, margin: 0 }}>{copy.what}</p>
         <p style={{ ...sm2Text, margin: 0 }}>{copy.why}</p>
         <p style={sm2Hint}>{copy.privacy}</p>
@@ -93,7 +108,7 @@ export function StepsCard({
             {copy.accept}
           </button>
         </div>
-      </GroupCard>
+      </Card>
     );
   }
 
@@ -104,7 +119,7 @@ export function StepsCard({
   const locale = isPt ? 'pt-BR' : 'en-US';
 
   return (
-    <GroupCard title={isPt ? 'Passos de hoje' : "Today's steps"}>
+    <Card embedded={embedded} title={isPt ? 'Passos de hoje' : "Today's steps"}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
         {/* O dado do dia em mono `tabular-nums` (D-K3): é o número que mais
             muda do cartão — sem largura fixa de dígito ele pula de posição a
@@ -154,7 +169,7 @@ export function StepsCard({
             : 'Steps never score on their own: they confirm a health habit you marked and power an optional daily special that counts as one habit toward evolution.'}
         </InfoTip>
       </div>
-    </GroupCard>
+    </Card>
   );
 }
 

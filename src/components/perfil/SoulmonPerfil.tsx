@@ -53,8 +53,10 @@ function Row({ id, icon, label, hint, children }: { id: string; icon: ReactNode;
   );
 }
 
-export function SoulmonPerfil({ language, input, especialNome, carePattern, defeatedElements }: {
+export function SoulmonPerfil({ language, input, especialNome, carePattern, defeatedElements, petSprite, petName }: {
   language: Language; input: PerfilInput;
+  /** A arte atual do Soulmon: a primeira coisa da folha, crua (sem fundo, aura ou moldura). */
+  petSprite?: string; petName?: string;
   /** Elementos já destrancados (a ficha do elemento só revela a composição e as vantagens deles). */
   defeatedElements?: readonly string[];
   /** Ritmo de cuidado (veio do Bond, tarefa 23); só quando a leitura é confiável. */
@@ -78,6 +80,8 @@ export function SoulmonPerfil({ language, input, especialNome, carePattern, defe
 
   return (
     <div data-perfil style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sm2-space-3, 12px)' }}>
+      {petSprite && <img data-perfil-hero src={petSprite} alt={petName || (isPt ? 'Seu Soulmon' : 'Your Soulmon')}
+        style={{ display: 'block', width: '100%', height: 'auto', aspectRatio: '1 / 1', objectFit: 'contain', imageRendering: 'pixelated', flexShrink: 0 }} />}
       <ul style={sheetCardList}>
         <li style={sheetCard} data-perfil-card="quem">
           <p style={sheetCardTitle}>{isPt ? 'Quem ele é' : 'Who they are'}</p>
