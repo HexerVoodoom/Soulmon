@@ -39,6 +39,8 @@ export const FRAME_IDS = new Set([
   'frame-ruinas-sucata-florida',
   // Conjunto Fundador (23/11/2026): moldura de concessão (2º dia com tarefa). Espelho de `fundadorCatalogo.ts`.
   'founder-moldura',
+  // Prêmio do early access (29/11/2026, 7 dias ativos). Espelho de `earlyAccessCatalogo.ts`.
+  'ea-moldura',
 ]);
 
 /** Id de moldura do catalogo ou `null`. */
