@@ -54,13 +54,30 @@ export function gaugeGoalFor(stage: string, _unlockedEvolutions?: readonly strin
 }
 
 /**
- * A barra do Ultra está TRAVADA? No mega, enquanto faltam megas para liberar
- * (16/11/2026): ela não acumula, não enche e a UI pede as três megas. Os
- * pontos que já existiam ficam guardados (nunca se tira progresso) e passam a
- * valer quando a terceira mega abre.
+ * O destravar do Ultra está PENDENTE? (30/11/2026) No mega, enquanto faltam megas: a barra ACUMULA desde a
+ * primeira mega (vale qualquer uma), mas não conta como cheia até as três estarem liberadas.
  */
 export function gaugeTravadaPelasMegas(stage: string, unlockedEvolutions?: readonly string[]): boolean {
   return getStageLevel(stage) === 'mega' && !hasMegaCollection(unlockedEvolutions);
+}
+
+/** Pontos ao trocar de estágio: guarda os dias de Mega (banco) ao descer e os devolve ao voltar a uma Mega. */
+export function pontosAoMudarDeEstagio(
+  prev: { evolutionStage: string; evolutionPoints?: number; megaPoints?: number },
+  novoEstagio: string,
+  pontosPadrao: number,
+): { evolutionPoints: number; megaPoints: number } {
+  const banco = safe(prev.megaPoints);
+  const nivelPrev = getStageLevel(prev.evolutionStage);
+  const nivelNovo = getStageLevel(novoEstagio);
+  if (nivelPrev === 'mega' && nivelNovo !== 'mega' && nivelNovo !== 'ultra') {
+    return { evolutionPoints: pontosPadrao, megaPoints: Math.max(banco, safe(prev.evolutionPoints)) };
+  }
+  if (nivelNovo === 'mega' && nivelPrev !== 'mega' && nivelPrev !== 'ultra' && banco > 0) {
+    return { evolutionPoints: banco, megaPoints: 0 };
+  }
+  if (nivelNovo === 'ultra') return { evolutionPoints: pontosPadrao, megaPoints: 0 };
+  return { evolutionPoints: pontosPadrao, megaPoints: banco };
 }
 
 /** Quanto o peso feito num dia rende ao gauge: 0..teto diário. */
@@ -136,7 +153,7 @@ export interface GaugeView {
   /** Quanto falta (creditado). Nunca negativo. */
   left: number;
   full: boolean;
-  /** Mega com menos de 3 megas liberadas: a barra do Ultra não acumula nem enche. */
+  /** Mega com menos de 3 megas liberadas: a barra acumula, mas não enche (o Ultra não abre). */
   locked: boolean;
   /** Megas liberadas (0..3) e o total exigido — só faz sentido com `locked`. */
   megasLiberadas: number;

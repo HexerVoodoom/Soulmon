@@ -123,8 +123,8 @@ export function GuideModal({ isOpen, onClose, language = 'en-US' }: GuideModalPr
               ditos — com a permanência primeiro, que é a que não pede descer. */}
           <p style={para}>
             {L(
-              `Para chegar ao Ultra, primeiro libere as ${ULTRA_MEGA_IDS.length} Megas (poder, harmonia e benevolência). Só depois disso a barra do Ultra começa a encher, e ela pede ${ULTRA_PATIENCE_POINTS} passos como mega.`,
-              `To reach the Ultra, first unlock all ${ULTRA_MEGA_IDS.length} Megas (power, harmony and benevolence). Only after that does the Ultra bar start filling, and it asks for ${ULTRA_PATIENCE_POINTS} steps as a mega.`,
+              `Para chegar ao Ultra, a barra do Ultra enche desde a primeira Mega e soma os passos de qualquer uma delas (trocar não recomeça). Ele abre quando houver ${ULTRA_PATIENCE_POINTS} passos como Mega e as ${ULTRA_MEGA_IDS.length} Megas (poder, harmonia e benevolência) liberadas.`,
+              `To reach the Ultra, the Ultra bar fills from your first Mega and adds up steps from any of them (switching never starts over). It opens once you have ${ULTRA_PATIENCE_POINTS} steps as a Mega and all ${ULTRA_MEGA_IDS.length} Megas (power, harmony and benevolence) unlocked.`,
             )}
           </p>
           {/* Renascimento: o degrau depois do topo. Fica logo abaixo do Ultra

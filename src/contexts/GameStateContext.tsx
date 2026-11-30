@@ -316,6 +316,8 @@ export interface GameState {
    *  diário, nunca decresce, zera ao evoluir). Dono: `utils/evolutionGauge.ts`.
    *  Save sem o campo migra de `perfectDays` na hidratação. */
   evolutionPoints: number;
+  /** Pontos de Mega guardados enquanto o pet está abaixo da Mega; voltam ao entrar numa Mega (`pontosAoMudarDeEstagio`). */
+  megaPoints?: number;
   totalXP: number;
   /** 🔗 Vínculo — as recompensas COSMÉTICAS da escada (`utils/bond.ts`) já
    *  entregues. É a única coisa que a escada persiste: o NÍVEL nunca vai para
@@ -1437,6 +1439,7 @@ function hydrateSave(rawState: Partial<GameState>): GameState {
         energyPoints: num(loadedState.energyPoints, 0),
         perfectDays: num(loadedState.perfectDays, 0),
         evolutionPoints: hydrateEvolutionPoints(loadedState),
+        megaPoints: num(loadedState.megaPoints, 0),
         lastDayWasPerfect: loadedState.lastDayWasPerfect === true,
         // Índices de evento: só números finitos. Um `'x'` aqui vira `NaN` em
         // toda comparação de agendamento e o cocô nunca mais aparece.

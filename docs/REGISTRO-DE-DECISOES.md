@@ -7132,3 +7132,10 @@ Estado da `origin/main` ao reconciliar: o último § é o **§511** (Cristal Fun
 - **Regra:** Respiração e Chama mostram o tempo restante (m:ss) embaixo, centralizado, só durante a sessão (`refugio/TempoRestante.tsx`).
 - **Bolhas calmas:** sem timer, porque não têm duração.
 - **Perdeu:** dar duração às Bolhas ou contar bolhas restantes até 30.
+
+## §P-ULTRA-DIAS (provisório, a numerar pela dona dos docs) — Dias de Mega contam desde a primeira Mega (30/11/2026, dono)
+
+- **Regra antiga (§461):** a barra do Ultra só acumulava com as três Megas liberadas; evoluir para outra Mega zerava os pontos.
+- **Regra nova:** os pontos contam desde a primeira Mega, com qualquer uma, e somam entre trocas (`megaPoints` guarda ao descer). O Ultra só destrava com as três Megas E 270 pontos.
+- **Saves:** nada é tirado; pontos que já estavam na barra da Mega seguem valendo. Pontos zerados por uma evolução anterior não ficaram gravados e não são reconstruídos.
+- **Visual:** a árvore "Linhas de evolução" usa só o círculo; os aros de arte seguem nas formas alternativas.
