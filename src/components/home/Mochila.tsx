@@ -26,6 +26,7 @@ import { isPremiumKey } from '../../utils/premiumFood';
 import { dishIdOfKey } from '../../utils/dishItems';
 import { dishById } from '../../utils/restaurantMenu';
 import { isReduceChipKey } from '../../utils/shop';
+export { isFoodKey } from '../../utils/shop';
 import { ITEM_ART } from '../../utils/itemArt';
 import { MaterialIcon } from '../MaterialIcon';
 import { EXE_SUFFIX, getFileName, getFoodDesc } from '../ItemsWindow';

@@ -5,7 +5,7 @@
  */
 import { applyFeed, type CareCapsState } from './careUpdaters';
 import { applySpecialItem, type SpecialItemState } from './specialItemUse';
-import { hungerAt, maxEnergyOf, settleEnergy, type HungerState } from './hunger';
+import { HUNGER_MAX, hungerAt, maxEnergyOf, settleEnergy, type HungerState } from './hunger';
 import { SPECIAL_ITEMS } from './shop';
 import { FOOD_BY_CATEGORY } from '../constants/labels';
 import { dishById } from './restaurantMenu';
@@ -73,20 +73,31 @@ export function previewItem(state: ItemState, key: string, now: number): ItemPre
 
 const signed = (n: number) => (n < 0 ? `−${-n}` : `+${n}`);
 
+/** Marca o lugar do ícone de fome no texto: a tela troca pela arte (`HungerText`), superfície só de texto troca pela palavra. */
+export const HUNGER_TOKEN = '{fome}';
+export const hungerWords = (s: string, isPt: boolean) => s.split(HUNGER_TOKEN).join(isPt ? 'Fome' : 'Hunger');
+
+/** Fome na unidade da barra (0..3, o "N/3" da Home), com 1 casa; ganho pequeno nunca vira "+0". */
+function hungerUnits(h: number, isPt: boolean): string {
+  const r = Math.round((h * 30) / HUNGER_MAX) / 10;
+  const u = h > 0 ? Math.max(0.1, r) : r;
+  return `${HUNGER_TOKEN} ${u < 0 ? '−' : '+'}${String(Math.abs(u)).replace('.', isPt ? ',' : '.')}`;
+}
+
 /** Linhas de fome, energia, vida e reforço. Com `applied` = o que entrou de verdade (e diz quando o teto cortou). */
 export function effectLines(key: string, nominal: ItemEffect, isPt: boolean, applied?: ItemEffect): string[] {
   const out: string[] = [];
-  const line = (nom: number, got: number, text: (v: string) => string, full: string) => {
+  const line = (nom: number, got: number, text: (v: number) => string, full: string) => {
     if (!nom) return;
-    if (!applied) out.push(text(signed(nom)));
+    if (!applied) out.push(text(nom));
     else if (got <= 0) out.push(full);
-    else out.push(text(signed(got)) + (got < nom ? (isPt ? ' (encheu)' : ' (now full)') : ''));
+    else out.push(text(got) + (got < nom ? (isPt ? ' (encheu)' : ' (now full)') : ''));
   };
-  line(nominal.hunger, applied?.hunger ?? 0, v => (isPt ? `Fome ${v}%` : `Hunger ${v}%`),
+  line(nominal.hunger, applied?.hunger ?? 0, v => hungerUnits(v, isPt),
     isPt ? 'Fome já estava cheia' : 'Hunger was already full');
-  line(nominal.energy, applied?.energy ?? 0, v => (isPt ? `Energia ${v}` : `Energy ${v}`),
+  line(nominal.energy, applied?.energy ?? 0, v => (isPt ? `Energia ${signed(v)}` : `Energy ${signed(v)}`),
     isPt ? 'Energia já estava cheia' : 'Energy was already full');
-  line(nominal.heal, applied?.heal ?? 0, v => (isPt ? `Vida ${v}` : `Health ${v}`),
+  line(nominal.heal, applied?.heal ?? 0, v => (isPt ? `Vida ${signed(v)}` : `Health ${signed(v)}`),
     isPt ? 'Vida já estava cheia' : 'Health was already full');
   const dish = dishById(dishIdOfKey(key) ?? '');
   if (dish && dish.effect.kind !== 'energy') out.push(effectText(dish.effect, isPt));
@@ -107,7 +118,7 @@ export function effectNotes(p: ItemPreview, isPt: boolean): string[] {
   const cut = (nom: number, got: number, full: string, part: string) => { if (nom > 0 && got < nom) out.push(got > 0 ? part : full); };
   cut(p.nominal.hunger, p.applied.hunger,
     isPt ? 'Agora: a fome já está cheia.' : 'Right now: hunger is already full.',
-    isPt ? `Agora: a fome enche só +${p.applied.hunger}%.` : `Right now: hunger only fills +${p.applied.hunger}%.`);
+    isPt ? `Agora: enche só ${hungerUnits(p.applied.hunger, true)}.` : `Right now: only fills ${hungerUnits(p.applied.hunger, false)}.`);
   cut(p.nominal.energy, p.applied.energy,
     isPt ? 'Agora: a energia já está cheia.' : 'Right now: energy is already full.',
     isPt ? `Agora: entra só +${p.applied.energy} de energia.` : `Right now: only +${p.applied.energy} energy fits.`);
@@ -129,5 +140,5 @@ export function effectSummary(key: string, nominal: ItemEffect, applied: ItemEff
   const nomes = (['power', 'harmony', 'benevolence'] as const)
     .filter(a => applied.points[a] !== 0)
     .map(a => `${isPt ? ATTR_LABEL[a].pt : ATTR_LABEL[a].en} ${signed(applied.points[a])}`);
-  return [...nomes, ...effectLines(key, nominal, isPt, applied)].join(' · ');
+  return hungerWords([...nomes, ...effectLines(key, nominal, isPt, applied)].join(' · '), isPt);
 }

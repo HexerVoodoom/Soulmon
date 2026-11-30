@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { applyItem, nominalEffect, previewItem, effectNotes, effectLines, type ItemState } from './itemEffects';
+import { applyItem, nominalEffect, previewItem, effectNotes, effectLines, hungerWords, HUNGER_TOKEN, type ItemState } from './itemEffects';
 import { FOOD_BY_CATEGORY } from '../constants/labels';
 import { CATEGORY_ATTRIBUTES } from '../types/attributes';
 import { HUNGER_MAX, HUNGER_PER_FOOD } from './hunger';
@@ -45,7 +45,10 @@ describe('applyItem: valor REAL aplicado', () => {
     const r = applyItem(s, apple.emoji, NOW);
     expect(r.effect!.hunger).toBe(HUNGER_MAX - 80);
     expect(r.effect!.points).toEqual(CATEGORY_ATTRIBUTES.aprendizado);
-    expect(effectLines(apple.emoji, nominalEffect(apple.emoji)!, true, r.effect!)).toEqual(['Fome +20% (encheu)']);
+    expect(effectLines(apple.emoji, nominalEffect(apple.emoji)!, true, r.effect!)).toEqual([`${HUNGER_TOKEN} +0,6 (encheu)`]);
+    expect(effectLines(apple.emoji, nominalEffect(apple.emoji)!, false)).toEqual([`${HUNGER_TOKEN} +1.5`]);
+    expect(hungerWords(`${HUNGER_TOKEN} +1.5`, false)).toBe('Hunger +1.5');
+    expect(effectLines(premiumKey(apple.emoji), nominalEffect(premiumKey(apple.emoji))!, true)).toContain(`${HUNGER_TOKEN} +3`);
   });
   it('barriga cheia: fome 0 aplicada, e diz', () => {
     const s = state({ hunger: { v: HUNGER_MAX, at: NOW } });

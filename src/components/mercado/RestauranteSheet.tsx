@@ -18,6 +18,7 @@ import {
   type ChefId, type Dish,
 } from '../../utils/restaurant';
 import { dishGivesText } from '../../utils/itemEffects';
+import { HungerText } from '../ItemEffects';
 import { RESTAURANT_CHEF_ART } from '../../assets/soulmon/npcs';
 import { CHEF_VOICE, COMBAT_NOTE, effectText, refusalText } from '../../utils/restaurantCopy';
 import { PratoFeito } from '../PratoFeito';
@@ -118,7 +119,7 @@ export function RestauranteSheet({ language }: { language: Language }) {
               </span>
               <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
                 <span style={{ fontWeight: 600 }}>{isPt ? d.namePt : d.nameEn}</span>
-                <span data-dish-effect style={{ ...sm2Hint }}>{dishGivesText(d.id, isPt)}</span>
+                <span data-dish-effect style={{ ...sm2Hint }}><HungerText text={dishGivesText(d.id, isPt)} isPt={isPt} /></span>
                 <span data-dish-cost style={{ ...sm2Hint, display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
                   {Object.entries(d.foods).map(([emoji, n]) => {
                     const own = gameState.foodInventory?.[emoji] ?? 0;
@@ -157,7 +158,7 @@ export function RestauranteSheet({ language }: { language: Language }) {
       <PurchaseConfirmSheet
         open={!!pending}
         language={language}
-        question={pending ? (isPt ? `Cozinhar ${pending.namePt}? Vai para Arquivos. Ao usar: ${dishGivesText(pending.id, true)}.` : `Cook ${pending.nameEn}? It goes to Files. When used: ${dishGivesText(pending.id, false)}.`) : ''}
+        question={pending ? <HungerText isPt={isPt} text={isPt ? `Cozinhar ${pending.namePt}? Vai para Arquivos. Ao usar: ${dishGivesText(pending.id, true)}.` : `Cook ${pending.nameEn}? It goes to Files. When used: ${dishGivesText(pending.id, false)}.`} /> : ''}
         balance={gameState.gamePoints ?? 0}
         cost={pending?.bits ?? 0}
         currency="bits"

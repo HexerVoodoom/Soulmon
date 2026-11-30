@@ -33,12 +33,15 @@ describe('card de usar', () => {
     expect(card.querySelector('[data-attr="harmony"]')!.textContent).toBe('Harmonia +2');
     expect(card.querySelector('[data-attr="power"]')!.textContent).toBe('Poder +1');
     expect(card.querySelector('[data-attr="benevolence"]')!.textContent).toBe('Benevolência +0');
-    expect(card.textContent).toContain('Fome +50%');
+    expect(card.querySelector('img[data-hunger-icon]')!.getAttribute('aria-label')).toBe('Fome');
+    expect(card.textContent).toContain(' +1,5');
+    expect(card.textContent).not.toMatch(/%|Fome \+/);
     expect(screen.queryByText(/de energia e pontos/)).toBeNull();
   });
   it('EN, com a barriga cheia, avisa que a fome não entra', () => {
     const card = abrir('en-US', save(HUNGER_MAX));
-    expect(card.textContent).toContain('Hunger +50%');
+    expect(card.querySelector('img[data-hunger-icon]')!.getAttribute('aria-label')).toBe('Hunger');
+    expect(card.textContent).toContain(' +1.5');
     expect(card.textContent).toContain('Right now: hunger is already full.');
   });
 });
@@ -50,6 +53,7 @@ describe('aviso depois de usar', () => {
     expect(titulo).toBe('Maçã');
     const { container } = render(opts.description);
     expect(container.textContent).toContain('Harmonia +2');
-    expect(container.textContent).toContain('Fome +20% (encheu)');
+    expect(container.textContent).toContain(' +0,6 (encheu)');
+    expect(container.querySelector('img[data-hunger-icon]')!.getAttribute('alt')).toBe('Fome');
   });
 });
