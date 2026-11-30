@@ -7093,7 +7093,7 @@ Estado da `origin/main` ao reconciliar: o último § é o **§511** (Cristal Fun
 - **Convivência com o Fundador:** campos, ids e contadores separados; o mesmo dia conta nos dois; nada do Fundador mudou. O dia do Fundador segue o dia do jogador; o do early access é o de Brasília.
 - **Popup:** item `earlyAccess` da fila central, depois do `fundador`; um por prêmio, PT/EN; `eaAvisados`.
 - **Campos novos do save:** `eaDias`, `eaPremios`, `eaAvisados`.
-- **Arte (30/11/2026): kit final da P6 instalado** (fundo recortado em paisagem sem o anel holográfico do alto; farol com 4 quadros). Trocável nos mesmos caminhos (ver cabeçalho de `src/utils/earlyAccessCatalogo.ts`). A skin vai pelo manifesto remoto `public/widget-frames/` (v2): só chega ao Android depois do próximo build do `dist/` e deploy.
+- **Arte (30/11/2026): kit final da P6 instalado** (fundo recortado em paisagem sem o anel holográfico do alto; widget e farol do #1373). Trocável nos mesmos caminhos (ver cabeçalho de `src/utils/earlyAccessCatalogo.ts`). A skin vai pelo manifesto remoto `public/widget-frames/` (v2): só chega ao Android depois do próximo build do `dist/` e deploy.
 
 ## §P-LOADING-SAZONAL (provisório, a numerar pela dona dos docs) — Tela do mês depois do vídeo e dicas nos loadings de combate (29/11/2026, dono)
 

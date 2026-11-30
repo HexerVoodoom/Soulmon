@@ -102,8 +102,7 @@ export function injetarArteDeDecor(...tabelas: ReadonlyArray<Readonly<Record<str
  * quadrados lado a lado, sobreposta ao quadro da arte do suporte; o CSS (`sm-decor-chama`) a percorre em `steps(quadros - 1)`.
  * Vazio na entrada: as peças entram por `injetarChamasDeDecor` (chunk lazy `catalogosNovos.ts`).
  */
-/** `substitui`: os quadros são a peça inteira — a arte parada some sob a tira. */
-export interface DecorChama { src: string; quadros: number; substitui?: boolean }
+export interface DecorChama { src: string; quadros: number }
 export const DECOR_CHAMA: Record<string, DecorChama> = {};
 export function injetarChamasDeDecor(t: Readonly<Record<string, DecorChama>>): void { Object.assign(DECOR_CHAMA, t); }
 

@@ -1,7 +1,7 @@
 // Catálogo visual dos prêmios do EARLY ACCESS (chunk lazy, entra por `catalogosNovos.ts`; a lógica pura é `earlyAccess.ts`).
 // Arte final da P6 (kit EARLY, 30/11/2026): fundo `backgrounds/ea-fundo.webp` (1200×648, recorte da arte vertical); moldura
 // `soulmon/molduras/ea-moldura.png` (192², abertura redonda 96; a P6 ainda vai refazer para caber na 256²); decoração
-// `decor/furn-ea-farol.png` (168², quadro 1) + `decor-fx/furn-ea-farol-chama.png` (tira 672×168, 4 quadros inteiros); skin de widget em
+// `decor/furn-ea-farol.png` (168²) + `decor-fx/furn-ea-farol-chama.png` (tira 840×168, 5 quadros); skin de widget em
 // `public/widget-frames/` (576×384, `scripts/widget-frames-publish.mjs add ea_dezembro …`) + prévia `widget-molduras/ea_dezembro.webp`.
 // NUNCA à venda: a posse vem só do servidor (`unlock` aponta para missão inexistente).
 import type { ShopItem } from './shop';
@@ -32,4 +32,4 @@ export const EA_DECOR: ShopItem = {
   price: 0, unlock: { kind: 'mission', missionId: 'ea-decor-grant' },
 };
 export const ARTE_EA_DECOR: Readonly<Record<string, string>> = { [EA_DECOR_ID]: farol };
-export const CHAMA_EA_DECOR = { [EA_DECOR_ID]: { src: chama, quadros: 4, substitui: true } } as const;
+export const CHAMA_EA_DECOR = { [EA_DECOR_ID]: { src: chama, quadros: 5 } } as const;
