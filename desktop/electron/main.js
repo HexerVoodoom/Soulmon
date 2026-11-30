@@ -389,7 +389,7 @@ ipcMain.on('set-interactive', (_e, on) => {
 
 ipcMain.on('open-menu', (_event, petCenterX) => createMenuWindow(petCenterX));
 ipcMain.on('open-full-app', openFullApp);
-// Passeio (modo app). Só o app confiável manda o Soulmon sair; o overlay chama de volta.
+// Soulmon andando na tela (modo app). Só o app confiável manda o Soulmon sair; o overlay chama de volta.
 ipcMain.on('pet-set-out', (event, payload) => {
   if (!APP_MODE || !isTrustedAuthSender(event.senderFrame?.url, APP_ORIGIN)) return;
   const sprite = String(payload?.sprite ?? '');

@@ -43,7 +43,7 @@ function expDoJwtMs(token) {
  */
 const DEFAULT_TOKEN_TTL_MS = 60 * 60 * 1000;
 
-// Passeio do Soulmon na tela (src/utils/desktopPet.ts). No overlay antigo o
+// Soulmon andando na tela (src/utils/desktopPet.ts). No overlay antigo o
 // processo principal ignora o pedido.
 contextBridge.exposeInMainWorld('soulmonDesktopPet', {
   isOut: () => ipcRenderer.invoke('pet-is-out'),
