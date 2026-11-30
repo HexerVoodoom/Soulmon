@@ -22,6 +22,7 @@
   import { BetaClosedGate } from './components/BetaClosedGate';
   import { installEmbedNetworkGuard } from './utils/embedMode';
   import { carregarCatalogosNovos } from './utils/catalogosNovosLoader';
+  import { esperar, restaDoMinimo } from './utils/loadingMinimo';
 
   // /embed (demo do portfólio): sem termo, então NADA sai — corta `/api/*` e beacon
   // antes de qualquer provider ou handler de crash (ver `utils/embedMode.ts`). Fora do embed é no-op.
@@ -47,7 +48,8 @@
 
   // Os catálogos grandes de cosméticos vêm de um chunk lazy (fora da entrada, REGISTRO §498): o 1º render espera a carga, para o
   // `GameStateProvider` ler o save e a Home pintar já com a loja, os cenários e as molduras completos.
-  void carregarCatalogosNovos().then(() => { createRoot(document.getElementById("root")!).render(
+  // A splash é tela de loading: fica ao menos o mínimo contado do início da navegação (não soma com carga lenta).
+  void Promise.all([carregarCatalogosNovos(), esperar(restaDoMinimo(0, performance.now()))]).then(() => { createRoot(document.getElementById("root")!).render(
     <ErrorBoundary>
       <ThemeProvider>
        <UiSkinProvider>
@@ -63,8 +65,8 @@
   ); sairDaSplash(); });
 
   // Splash estática do index.html: some com fade assim que o app pinta o
-  // primeiro frame (2× rAF = depois do primeiro paint de verdade). Sem timer
-  // artificial — a splash dura exatamente o que o carregamento durar. O nó
+  // primeiro frame (2× rAF = depois do primeiro paint de verdade). Dura o
+  // carregamento, e ao menos `MINIMO_LOADING_MS` (acima). O nó
   // sai do DOM no fim da transição pra não ficar um overlay morto por cima
   // de tudo (mesmo invisível, é um fixed inset-0 no topo do stacking).
   //

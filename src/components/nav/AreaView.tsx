@@ -54,7 +54,7 @@ import type { JourneyGrants } from '../../utils/focusJourney';
 import type { FocusLootItem } from '../../utils/focusExpedition';
 export type FocusRewardResult = { accepted: boolean; items: FocusLootItem[]; chancePercent: number };
 import { ScreenSkeleton } from '../ui/ScreenSkeleton';
-import { LoadingComDicas } from '../loading/LoadingComDicas';
+import { LoadingComDicas, SeguraMinimo } from '../loading/LoadingComDicas';
 import { isFunGame } from '../../utils/funSession';
 import type { FunTicketStatus } from '../../utils/funTickets';
 import { FunTicketCostContext, TicketFan } from '../play/TicketFan';
@@ -700,6 +700,7 @@ export function AreaView(props: AreaViewProps) {
               ladder={props.play.arena?.ladder}
               onExit={() => setDuelOpen(false)}
             />
+            <SeguraMinimo />
           </Suspense>
         )}
       </AreaScene>
@@ -855,6 +856,7 @@ export function AreaView(props: AreaViewProps) {
             {game === 'bolhas-calmas' && <BolhasGame {...base} mode="calma" onComplete={play.onRefugioComplete} />}
             {/* Chama (04/11/2026): a exceção do Refúgio que paga — Bits FIXOS da sessão concluída, 1×/dia, pelo mesmo funil. */}
             {game === 'chama' && <ChamaGame {...base} onEarnPoints={props.onEarnPoints} onComplete={play.onRefugioComplete} />}
+            <SeguraMinimo />
           </Suspense>
           </div>
           </FunTicketCostContext.Provider>
