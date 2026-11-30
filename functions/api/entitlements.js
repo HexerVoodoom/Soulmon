@@ -230,6 +230,8 @@ async function onRequestPostBruto({ request, env }) {
     // por Crédito, o câmbio velho, fora do teto). Nenhum outro `reason` muda.
     // 404 `gone`, NÃO 410 (§381, mesma decisão de §375): wrappers do app leem 410 como conta excluída e deslogam o cliente antigo.
     if (body?.reason === 'exchange-bits') return json({ ok: false, reason: 'exchange-moved', error: 'gone' }, 404);
+    // `flask-` é o espaço de chaves da compra do frasco: gasto avulso ali valeria como pagamento dele.
+    if (String(body?.opId ?? '').startsWith('flask-')) return json({ ok: false, reason: 'bad-op' }, 400);
     const amount = Number(body?.amount);
     if (admin) {
       // Admin NÃO debita: nada é escrito em `ent:` nem em `spend:`.

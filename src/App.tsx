@@ -5220,9 +5220,12 @@ export default function App() {
   }, [language, setGameState, gameState, refuseDemo]);
 
   /** FRASCO DE ALMA (30/11/2026): o servidor cobra; o frasco só entra quando ele confirma. */
+  const comprandoFrascoRef = useRef(false); // duas chamadas juntas reusariam o opId: 1 débito, 2 frascos
   const handleBuyFlask = useCallback(async () => {
     if (isDemoMode(gameState)) { refuseDemo(); return; }
-    const r = await buyFlask();
+    if (comprandoFrascoRef.current) return;
+    comprandoFrascoRef.current = true;
+    const r = await buyFlask().finally(() => { comprandoFrascoRef.current = false; });
     if (!r.ok) {
       toast(r.reason === 'insufficient'
         ? (language === 'pt-BR' ? 'Créditos insuficientes.' : 'Not enough credits.')
