@@ -15,11 +15,11 @@ import { petElementDeSave } from './_duel.js';
 import { EA_MARCOS } from './_earlyAccess.js';
 
 /** Skins de concessão (não são de elemento nem à venda): a posse gravada é mantida; só `_earlyAccess.js` concede. */
-const SKINS = EA_MARCOS.filter((m) => m.campo === 'widgetFramesOwned').map((m) => m.premio);
+export const SKINS_DE_WIDGET = EA_MARCOS.filter((m) => m.campo === 'widgetFramesOwned').map((m) => m.premio);
 
 /** Lista do cliente/gravada reduzida ao catálogo, sem repetição. */
 export function onlyCatalogFrames(raw) {
-  return Array.isArray(raw) ? [...new Set(raw.filter(v => typeof v === 'string' && (COUNTER_RING.includes(v) || SKINS.includes(v))))] : [];
+  return Array.isArray(raw) ? [...new Set(raw.filter(v => typeof v === 'string' && (COUNTER_RING.includes(v) || SKINS_DE_WIDGET.includes(v))))] : [];
 }
 
 /** A moldura que a evolução do pet libera segundo o SAVE recebido, ou `null` (não evoluiu, neutro, elemento desconhecido). Espelho de `grantFrameOnEvolution`. */

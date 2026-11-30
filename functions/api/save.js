@@ -9,7 +9,7 @@
 
 import { VALID_ID, readEntitlement, publicView, comEntitlementLegivel } from './_entitlements.js';
 import { COUNTER_RING } from './_elementoBase.js';
-import { enforceWidgetFramesOwned } from './_widgetFrames.js';
+import { enforceWidgetFramesOwned, SKINS_DE_WIDGET } from './_widgetFrames.js';
 import { authorizeSaveAccess, authStatus } from './_auth.js';
 import { betaGate, BETA_CLOSED_MESSAGE } from './_betaAccess.js';
 import { takeIpQuota } from './_ipHash.js';
@@ -464,7 +464,7 @@ async function onRequestBruto({ request, env }) {
     if ('equippedFrame' in state) state.equippedFrame = frameIdOrNull(state.equippedFrame);
     if ('avatarId' in state) state.avatarId = avatarIdOrNull(state.avatarId);
     if ('ownedFrames' in state) state.ownedFrames = clampOwnedFrames(state.ownedFrames);
-    if ('widgetFrame' in state && !COUNTER_RING.includes(state.widgetFrame)) state.widgetFrame = null;
+    if ('widgetFrame' in state && !COUNTER_RING.includes(state.widgetFrame) && !SKINS_DE_WIDGET.includes(state.widgetFrame)) state.widgetFrame = null;
     // Talentos (Combate v3 / PR7): o vetor e VALIDADO contra o Vinculo do proprio save (`totalXP` -> `bondLevelFor`,
     // o teto de pontos = level). Invalido (id desconhecido, grau a mais, pontos a mais) e DESCARTADO, nunca
     // corrigido. Limite honesto: `totalXP` tambem e escrito pelo cliente (ver `_bond.js`); o teto de 5% do canal

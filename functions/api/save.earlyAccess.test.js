@@ -55,4 +55,9 @@ describe('POST /api/save — early access', () => {
     expect(gravado(e).ownedFrames).toEqual(['founder-moldura']);
     expect(gravado(e).widgetFramesOwned).toEqual([]);
   });
+  it('a skin escolhida sobrevive ao saneamento do save', async () => {
+    const e = env();
+    await post(e, { widgetFrame: 'ea_dezembro' });
+    expect(gravado(e).widgetFrame).toBe('ea_dezembro');
+  });
 });
