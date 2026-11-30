@@ -42,6 +42,7 @@
 
 import { foeFamilyOf } from './_foeFamilies.js';
 import { indexarPontos } from './_rankIndex.js';
+import { rankVale, carimbarRank } from './_resetGeral.js';
 import { kv, kvOrThrow } from './_kv.js';
 import { flagOn } from './_killSwitch.js';
 import { getProfile, putProfile, indexPublicId, claimNick } from './_profile.js';
@@ -368,7 +369,9 @@ async function garantirRankDaSeason(env, p, now, level) {
   const key = `rank:${season}:${p.id}`;
   const nova = pontosBaseDaSeason(p, level, season);
   const atual = await store.get(key);
-  if (atual) {
+  let velha = null;
+  try { velha = atual ? JSON.parse(atual) : null; } catch { /* tratada abaixo */ }
+  if (atual && !(velha && !rankVale(season, velha, now))) {
     let rec = null;
     try { rec = JSON.parse(atual); } catch { /* linha ilegível: deixa como está */ }
     if (!rec || typeof rec !== 'object' || rec.simV === 2) return;
@@ -382,7 +385,7 @@ async function garantirRankDaSeason(env, p, now, level) {
   const points = nova;
   const jogos = 3 + Math.floor(p.skill * 14 + rng() * 6);
   const wins = Math.round(jogos * (0.3 + p.skill * 0.5));
-  await store.put(key, JSON.stringify({ points, wins, losses: Math.max(0, jogos - wins), day: SIM_EPOCH, matchesToday: 0, simV: 2 }), { expirationTtl: 86400 * 120, metadata: { pts: points } });
+  await store.put(key, JSON.stringify(carimbarRank(season, { points, wins, losses: Math.max(0, jogos - wins), day: SIM_EPOCH, matchesToday: 0, simV: 2 }, now)), { expirationTtl: 86400 * 120, metadata: { pts: points } });
   await indexarPontos(env, season, p.id, points); // índice ordenado da season (REGISTRO §23)
 }
 

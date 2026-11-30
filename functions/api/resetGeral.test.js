@@ -1,6 +1,6 @@
 import { describe, it, expect, afterAll, beforeAll, vi } from 'vitest';
 import { onRequest } from './save.js';
-import { aplicarResetGeral, setResetGeral, temResetGeral, RESET_GERAL_CORTE_MS } from './_resetGeral.js';
+import { rankVale, carimbarRank, aplicarResetGeral, setResetGeral, temResetGeral, RESET_GERAL_CORTE_MS } from './_resetGeral.js';
 
 const DEPOIS = RESET_GERAL_CORTE_MS + 1;
 const veterano = () => ({
@@ -51,5 +51,12 @@ describe('reset geral 01/12', () => {
     const novo = await onRequest({ env, request: new Request(url, { method: 'POST', body: JSON.stringify({ state: { ...lido.state, totalXP: 20 }, baseRevision: 5 }) }) });
     expect(novo.status).toBe(200);
     expect((await (await onRequest({ request: new Request(url), env })).json()).state.totalXP).toBe(20);
+  });
+
+  it('ranking de dezembro: linha anterior ao reset não conta; outras seasons intactas', () => {
+    expect(rankVale('2026-12', { points: 9 }, DEPOIS)).toBe(false);
+    expect(rankVale('2026-12', carimbarRank('2026-12', { points: 9 }, DEPOIS), DEPOIS)).toBe(true);
+    expect(rankVale('2026-11', { points: 9 }, DEPOIS)).toBe(true);
+    expect(rankVale('2026-12', { points: 9 }, RESET_GERAL_CORTE_MS - 1)).toBe(true);
   });
 });

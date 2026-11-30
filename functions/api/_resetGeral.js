@@ -25,6 +25,20 @@ function jaJogou(s) {
     || lista(s.activities).length > 0 || lista(s.completedTasks).length > 0 || Number(s.totalXP) > 0;
 }
 
+/** A season do Torneio que abriu 3 h antes do reset: as linhas jogadas com a força antiga não contam (dono: ranking fechado até o reset). */
+const SEASON_DO_RESET = '2026-12';
+const valeODepois = (season, agora) => ligado && season === SEASON_DO_RESET && agora >= RESET_GERAL_CORTE_MS;
+
+/** A linha `rank:` conta? Depois do corte, na season do reset, só a gravada já depois dele (`rg: 1`). */
+export function rankVale(season, rec, agora = Date.now()) {
+  return !valeODepois(season, agora) || rec?.rg === 1;
+}
+
+/** Marca a linha gravada depois do corte. */
+export function carimbarRank(season, rec, agora = Date.now()) {
+  return valeODepois(season, agora) ? { ...rec, rg: 1 } : rec;
+}
+
 export function temResetGeral(s) {
   return s?.grants?.[RESET_GERAL_ID] === true;
 }
