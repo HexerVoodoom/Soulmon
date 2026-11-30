@@ -7126,3 +7126,9 @@ Estado da `origin/main` ao reconciliar: o último § é o **§511** (Cristal Fun
 - **Tela cheia:** vídeo de abertura, tela do mês e dicas cobrem a tela; o corte para na área segura (80% da largura, 2% a 70% da altura) e o resto é a própria arte desfocada.
 - **Estreia:** `2026-11` usa `loading-12`; só esse mês desse ano. Depois vale a troca mensal.
 - **Substitui** o "quadro 9:16 sempre inteiro" de §P-LOADING-SAZONAL.
+
+## §P5-REFUGIO-TIMER (provisório, a numerar pela dona dos docs) — Regressivo discreto no Refúgio (30/11/2026, dono)
+
+- **Regra:** Respiração e Chama mostram o tempo restante (m:ss) embaixo, centralizado, só durante a sessão (`refugio/TempoRestante.tsx`).
+- **Bolhas calmas:** sem timer, porque não têm duração.
+- **Perdeu:** dar duração às Bolhas ou contar bolhas restantes até 30.
