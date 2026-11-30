@@ -8183,6 +8183,8 @@ html:not([data-ui="minimal"]) .sm2-moldura-modal--correio .sm2-area-back[data-ba
   background: url('./assets/backgrounds/home-moldura-topo.webp') center / 100% 100% no-repeat;
 }
 .sm2-home-moldura > i {
+  /* 1px por cima das pontas: sem costura entre as três peças em escala fracionária. */
+  margin-block: -1px;
   flex: 1 1 0;
   min-height: 0;
   background: url('./assets/backgrounds/home-moldura-meio.webp') center / 100% 100% no-repeat;
@@ -8239,7 +8241,7 @@ html:not([data-ui="minimal"]) .sm2-moldura-modal--correio .sm2-area-back[data-ba
   position: absolute;
   left: 79px;
   right: 98px;
-  top: 18px;
+  top: 19px;
   height: 29px;
   justify-content: center;
   background: url('./assets/backgrounds/home-placa.svg') center / 100% 100% no-repeat;
@@ -8338,12 +8340,13 @@ html:not([data-ui="minimal"]) .sm2-moldura-modal--correio .sm2-area-back[data-ba
 }
 [data-theme="dark"] .sm3-dock.sm-chat-fixed {
   padding: 6px 14px calc(18px + env(safe-area-inset-bottom, 0px));
-  background: linear-gradient(transparent, color-mix(in srgb, var(--sm2-bg) 70%, transparent) 40%, transparent 100%);
+  background: none;
 }
 [data-theme="dark"] .sm3-dock .sm3-term { height: 41px; }
 
 /* Lista no ritmo do mockup: TODAY y 365, linhas de 51, caixa em x 28, nome em x 66. */
-[data-theme="dark"] [data-home-scroll] { margin-top: -30px; }
+/* A lista termina no topo do dock (como no mockup): nada rola por baixo dele, e a base da moldura fica limpa. */
+[data-theme="dark"] [data-home-scroll] { margin-top: -30px; margin-bottom: calc(env(safe-area-inset-bottom, 0px) + 59px); padding-bottom: 8px !important; }
 [data-theme="dark"] [data-home-scroll] #lista-do-dia { margin-bottom: -16px; }
 [data-theme="dark"] [data-home-scroll] .sm2-ritual-list { padding: 0 2px; }
 [data-theme="dark"] [data-home-scroll] .sm3-hoje-head { padding-left: 2px; padding-right: 12px; }
