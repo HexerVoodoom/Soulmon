@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it } from 'vitest';
-import { cleanup, render } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
 import { FirstTaskCompletedPopup } from './FirstTaskCompletedPopup';
 import { MissionCard } from './nav/MissionCard';
@@ -17,6 +17,19 @@ describe('L05-09 — estados', () => {
     expect(ativo.closest('[role="dialog"]')).toBeTruthy();
   });
 
+  it('"First task done!" usa o popup cristal: título solto, ✕ com nome, sprite inteiro (item 22)', () => {
+    const onClose = vi.fn();
+    const { getByRole, container } = render(<FirstTaskCompletedPopup isOpen onClose={onClose} language="en-US" spriteUrl="/s.png" />);
+    const dlg = getByRole('dialog', { name: 'First task done!' });
+    expect(dlg.className).toContain('sm2-moldura-modal--cristal');
+    expect(dlg.querySelector('.sm2-popup-titulo')?.textContent).toBe('First task done!');
+    expect(dlg.querySelector('.sm2-moldura-modal__titulo')).toBeNull();
+    expect((container.querySelector('img') as HTMLImageElement).style.objectFit).toBe('contain');
+    fireEvent.click(getByRole('button', { name: 'Close' }));
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(onClose).toHaveBeenCalledTimes(2);
+  });
+
   it('cartão calmo (missão especial) ainda não feito: sem a coluna de ícone vazia; o normal e o feito mantêm o ícone', () => {
     const calmo = render(<ul><MissionCard language="en-US" attrs={{}} status="open" title="Special" quiet /></ul>);
     expect(calmo.container.querySelector('li > span')).toBeNull();
@@ -28,9 +41,9 @@ describe('L05-09 — estados', () => {
     expect(feito.container.querySelector('li > span')).toBeTruthy();
   });
 
-  it('o vazio do "View all" diz a causa: busca, filtro de tarefas ou de hábitos (PT e EN)', () => {
+  it('o vazio do "View all" diz a causa: busca, dia ou lista vazia (PT e EN)', () => {
     const src = readFileSync('src/components/DailyRituals.tsx', 'utf8');
-    for (const t of ["`Nada encontrado para “${busca.trim()}”.`", "`Nothing found for “${busca.trim()}”.`", "'Nenhuma tarefa por aqui.'", "'No tasks here.'", "'Nenhum hábito por aqui.'", "'No habits here.'"]) {
+    for (const t of ["`Nada encontrado para “${busca.trim()}”.`", "`Nothing found for “${busca.trim()}”.`", "'Nada neste dia.'", "'Nothing on this day.'", "'Nenhuma tarefa ainda. Crie uma com o botão +.'", "'No tasks yet. Create one with the + button.'"]) {
       expect(src, t).toContain(t);
     }
     expect(src).not.toContain("(isPt ? 'Nada encontrado.' : 'Nothing found.')");

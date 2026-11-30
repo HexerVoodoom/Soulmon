@@ -37,11 +37,35 @@ describe('Pesadelo: companheiro invocado', () => {
     expect(JSON.stringify(base.eventos)).not.toContain('"comp":true');
     expect(base.res.compDano).toBeUndefined();
   });
-  it('direct, buff e cura não mudam com a opção ligada', () => {
-    for (const fam of ['direct', 'atkBuff', 'shield', 'heal'] as const) {
-      const a = rodar(fam, true, true);
-      const b = rodar(fam, true, undefined);
-      expect(a.eventos).toEqual(b.eventos);
+  it('direct e mistos (buff/defesa/suporte): o pet ataca junto no especial, sem dano contínuo residual', () => {
+    for (const fam of ['direct', 'atkBuff', 'spdBuff', 'defDebuff', 'shield'] as const) {
+      const { eventos, res } = rodar(fam, true, true);
+      expect(res.compDano, fam).toBeGreaterThan(0);
+      expect(eventos.filter((e) => e.comp).length, fam).toBe(res.casts);
+      expect(Math.max(...eventos.map((e) => e.fx?.[0].comp ?? 0)), fam).toBe(0);
+      expect(eventos.some((e) => e.kind === 'tick' && e.who === 0), fam).toBe(false);
+    }
+  });
+  it('buff do pet continua valendo com a opção ligada', () => {
+    const { eventos } = rodar('atkBuff', true, true);
+    const soDano = rodar('direct', true, true);
+    expect(JSON.stringify(eventos.map((e) => e.fx?.[0]))).not.toEqual(JSON.stringify(soDano.eventos.map((e) => e.fx?.[0])));
+  });
+  it('pet invocado por um INIMIGO segue a mesma regra: golpe no especial, sem dano contínuo no jogador', () => {
+    for (const fam of ['dot', 'direct', 'atkBuff', 'shield'] as const) {
+      const eventos: GroupEvent[] = [];
+      const g = groupFightSteps(
+        { combatant: combatantAt(18, REFERENCE_BUILDS.balanced), special: specialOf('direct'), area: 'single' },
+        [{ ...alvo(18), special: specialOfPve(fam), invoca: true }], { seed: 31, withFx: true, ataqueExtra: true },
+      );
+      let r = g.next();
+      while (!r.done) { eventos.push(r.value); r = g.next(1); }
+      const comp = eventos.filter((e) => e.comp);
+      expect(comp.length, fam).toBeGreaterThan(0);
+      expect(comp.every((e) => e.who === 1 && e.kind === 'attack'), fam).toBe(true);
+      expect(eventos.some((e) => e.kind === 'tick'), fam).toBe(false);
+      expect(Math.max(...eventos.map((e) => e.fx?.[1].comp ?? 0)), fam).toBe(0);
+      expect((r.value as GroupResult).compDano, fam).toBe(0);
     }
   });
   it('cura não invoca nem no Pesadelo', () => {

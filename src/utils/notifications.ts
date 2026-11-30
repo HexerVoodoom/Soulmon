@@ -3,6 +3,8 @@ import { Capacitor } from '@capacitor/core';
 import { PushNotifications } from '@capacitor/push-notifications';
 import { SoulmonAlarm } from '../plugins/SoulmonAlarmPlugin';
 import { VAPID_PUBLIC_KEY } from './vapid';
+import { pushDestination, pushWebIcon } from '../../functions/api/_pushArt.js';
+import { emitNotificationDestination } from './notificationRoute';
 import { STORAGE_KEYS } from './storageKeys';
 import { readJson, readLocal, removeLocal, writeJson, writeLocal } from './safeStorage';
 import { authHeaders } from './auth';
@@ -59,13 +61,19 @@ export const showNotification = (title: string, options?: NotificationOptions): 
   if (!webNotificationGranted()) return;
 
   const opts: NotificationOptions = {
-    // Os mesmos do `public/sw.js`: ícone grande = mini-visor redondo com a
-    // chama; badge = alfa-only (a barra de status descarta cor — o favicon ali
+    // Os mesmos do `public/sw.js`: ícone grande = mini-visor redondo do TIPO
+    // (sem tipo, a chama); badge = alfa-only (a barra de status descarta cor — o favicon ali
     // virava um bloco preto). Canvas Fora do app, D-F14/D-F15.
-    icon: '/push-large-192.png',
+    icon: pushWebIcon(options?.tag),
     badge: '/badge-96.png',
     requireInteraction: false,
     ...options,
+  };
+
+  // Sem service worker não há `notificationclick`: o toque é tratado aqui.
+  const direta = () => {
+    const n = new Notification(title, opts);
+    n.onclick = () => { window.focus(); n.close(); emitNotificationDestination(pushDestination(opts.tag)); };
   };
 
   if ('serviceWorker' in navigator) {
@@ -73,14 +81,14 @@ export const showNotification = (title: string, options?: NotificationOptions): 
       if (registration) {
         registration.showNotification(title, opts);
       } else {
-        new Notification(title, opts);
+        direta();
       }
     }).catch(() => {
-      new Notification(title, opts);
+      direta();
     });
   } else {
     try {
-      new Notification(title, opts);
+      direta();
     } catch { /* ignore */ }
   }
 };
@@ -256,7 +264,7 @@ let fcmPoop: ServerPoop | null = null;
 export const registerForPushNotifications = async (
   petName: string,
   language: 'pt-BR' | 'en-US',
-  onForegroundNotification?: (title: string, body: string) => void,
+  onForegroundNotification?: (title: string, body: string, dest?: unknown) => void,
   /** #23 — ver `subscribeToPush`. */
   saveId?: string | null,
   /** Ritmo das refeições — ver `subscribeToPush`. */
@@ -316,7 +324,7 @@ export const registerForPushNotifications = async (
       // app state. While the app is open, we get the payload here instead —
       // surface it however the caller wants (e.g. an in-app toast).
       PushNotifications.addListener('pushNotificationReceived', (notification) => {
-        onForegroundNotification?.(notification.title ?? 'Soulmon', notification.body ?? '');
+        onForegroundNotification?.(notification.title ?? 'Soulmon', notification.body ?? '', notification.data?.dest);
       });
     }
 

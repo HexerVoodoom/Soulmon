@@ -185,6 +185,9 @@ function markInertExceto(el: Element, marked: Element[]): void {
   for (const filho of Array.from(el.children)) { if (!SKIP_TAGS.has(filho.tagName)) markInertExceto(filho, marked); }
 }
 
+/** Diálogos pintados por cima de tudo: nunca viram inertes por quem monta depois. */
+const POR_CIMA = '[data-npc-sequence],[data-dialog-top]';
+
 /**
  * Marca como inerte tudo que NÃO é ancestral nem descendente de `node`.
  * Devolve a função que desfaz exatamente o que esta chamada fez.
@@ -202,7 +205,8 @@ function hideOthers(node: HTMLElement): () => void {
       // intocável sob a folha — o jogo "trava" até fechar o app. Quem está por cima não vira inerte por quem veio depois.
       // Mesma regra para o modal da retrospectiva semanal (`data-dialog-top`, z 240, portal no body): um aviso que monte DEPOIS dele
       // (ex.: introdução do bônus, fila de avisos) não pode inertizá-lo, senão o de cima fica sem scroll e com o CTA mudo (bug do aparelho, 16/11/2026).
-      if (sibling.matches('[data-dialog-top]') || sibling.querySelector('[data-npc-sequence],[data-dialog-top]')) continue;
+      // `matches` E `querySelector`: no `App` a fala é irmã DIRETA do ramo da folha (o `PresentationSlot` não cria DOM), sem wrapper.
+      if (sibling.matches(POR_CIMA) || sibling.querySelector(POR_CIMA)) continue;
       markInertExceto(sibling, marked);
     }
     cur = parent;

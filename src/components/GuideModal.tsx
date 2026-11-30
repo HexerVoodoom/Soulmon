@@ -112,8 +112,8 @@ export function GuideModal({ isOpen, onClose, language = 'en-US' }: GuideModalPr
           {/* Forma BB (Onboarding Velado, D3–D5; REGISTRO §207): o estágio ANTES do Rookie. Regra em `utils/bbStage.ts`. */}
           <p style={para}>
             {L(
-              'Quem começa pela forma BB não tem meta diária: ela tem 6 corações, nada a desgasta (sem fome, sem cocô, sem perda no fim do dia) e evolui para Rookie quando o Vínculo chega ao nível 2. Enquanto é BB, Torneio, Duelo PvP e Guilda ficam fechados.',
-              'If you start as a BB, there is no daily goal: it has 6 hearts, nothing wears it down (no hunger, no poop, no end-of-day loss) and it evolves into a Rookie once your Bond reaches level 2. While it is a BB, the Tournament, PvP Duel and Guild stay closed.',
+              'Quem começa pela forma BB não tem meta diária: ela tem 1 coração, nada a desgasta (sem fome, sem cocô, sem perda no fim do dia) e evolui para Rookie quando o Vínculo chega ao nível 2. Enquanto é BB, Torneio, Duelo PvP e Guilda ficam fechados.',
+              'If you start as a BB, there is no daily goal: it has 1 heart, nothing wears it down (no hunger, no poop, no end-of-day loss) and it evolves into a Rookie once your Bond reaches level 2. While it is a BB, the Tournament, PvP Duel and Guild stay closed.',
             )}
           </p>
           {/* WP4.2 — o requisito do Ultra nunca esteve no guia, e ele é o único
@@ -198,8 +198,8 @@ export function GuideModal({ isOpen, onClose, language = 'en-US' }: GuideModalPr
           </p>
           <p style={para}>
             {L(
-              `Sumiu por ${ABSENCE_FORGIVENESS_DAYS} dias ou mais? Voltar não custa nada. Toda segunda seu Soulmon recupera ${WEEKLY_RELIEF_HEARTS} coração. O relatório diário diz qual pausa segurou o dia.`,
-              `Away for ${ABSENCE_FORGIVENESS_DAYS} days or more? Coming back costs nothing. Every Monday it recovers ${WEEKLY_RELIEF_HEARTS} of a heart. The daily report says which pause held the day.`,
+              `Sumiu por ${ABSENCE_FORGIVENESS_DAYS} dias ou mais? O que custa não é voltar, é o tempo sem jogar: a fome pode tirar até 1 coração. Tarefas perdidas não tiram corações. Toda segunda seu Soulmon recupera ${WEEKLY_RELIEF_HEARTS} coração. O relatório diário diz qual pausa segurou o dia.`,
+              `Away for ${ABSENCE_FORGIVENESS_DAYS} days or more? Coming back is not what costs; time away from the game can: hunger may take up to 1 heart. Missed tasks cost no hearts. Every Monday it recovers ${WEEKLY_RELIEF_HEARTS} of a heart. The daily report says which pause held the day.`,
             )}
           </p>
           <p style={para}>
@@ -242,8 +242,8 @@ export function GuideModal({ isOpen, onClose, language = 'en-US' }: GuideModalPr
           </p>
           <p style={para}>
             {L(
-              `NÃO dá energia direto e NÃO cura coração. Fome não custa nada além da energia parada. Até ${FOOD_LIMIT_PER_HOUR} vezes por hora.`,
-              `It does NOT give energy directly or heal hearts. Hunger costs nothing beyond paused energy. Up to ${FOOD_LIMIT_PER_HOUR} times an hour.`,
+              `NÃO dá energia direto e NÃO cura coração. Fome para a energia e, se durar, tira meio coração a cada 12 h. Até ${FOOD_LIMIT_PER_HOUR} vezes por hora.`,
+              `It does NOT give energy directly or heal hearts. Hunger pauses energy and, if it lasts, takes half a heart every 12 h. Up to ${FOOD_LIMIT_PER_HOUR} times an hour.`,
             )}
           </p>
           <p style={para}>

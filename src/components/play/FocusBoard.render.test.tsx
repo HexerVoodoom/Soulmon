@@ -39,6 +39,18 @@ const startWithTask = async (c: HTMLElement) => {
 };
 
 describe('quadro da Oficina (§247)', () => {
+  it('reabrir o quadro não soma de novo o que a sessão já achou (spec 15.4)', async () => {
+    const musgo = [{ kind: 'material', id: 'moss', qty: 1 }];
+    server.grants = { 's1:0': musgo, 'outra:0': musgo };
+    localStorage.setItem(STORAGE_KEYS.FOCO_SESSION, JSON.stringify({ taskId: 't1', taskName: 'x', collected: musgo, cycles: 1, sids: ['s1'], receipts: ['s1:0'] }));
+    const onGrants = vi.fn();
+    for (let i = 0; i < 2; i++) {
+      const tela = render(<FocusBoard language="pt-BR" todayKey={DIA} saveId={ID} tasks={TASKS} onGrants={onGrants} />);
+      await waitFor(() => expect(onGrants).toHaveBeenCalledTimes(i + 1));
+      tela.unmount();
+    }
+    expect(JSON.parse(localStorage.getItem(STORAGE_KEYS.FOCO_SESSION)!).collected).toEqual(musgo);
+  });
   it('card de chave: sem fazer a técnica não dá chave; feita, a chave aparece no card', async () => {
     const { container } = render(<FocusBoard language="pt-BR" todayKey={DIA} saveId={ID} onGrants={() => {}} />);
     fireEvent.click(q(container, '[data-focus-card="elo"]')!);
@@ -77,6 +89,9 @@ describe('quadro da Oficina (§247)', () => {
     fireEvent.click(document.querySelector('[data-journey-end]')!);
     await act(async () => { fireEvent.click(document.querySelector('[data-end-session-yes]')!); });
     await waitFor(() => expect(q(container, '[data-focus-done]')).not.toBeNull());
+    // 15.2: o resumo mostra o que o encerramento pagou
+    const resumo = document.querySelector('[data-focus-summary]')!;
+    expect(resumo.querySelector('[data-focus-summary-group="itens"]')!.textContent).toContain('×1');
     expect(onGrants).toHaveBeenCalledWith(DIA, { 's1:0': [{ kind: 'material', id: 'moss', qty: 1 }] }, undefined);
     expect(JSON.parse(localStorage.getItem(STORAGE_KEYS.FOCO_JOURNEY_KEYS)!)).toEqual([]);
   });
@@ -113,7 +128,7 @@ describe('quadro da Oficina (§247)', () => {
     await waitFor(() => expect(q(container, '[data-focus-offline]')).not.toBeNull());
     expect((q(container, '[data-focus-start]') as HTMLButtonElement).disabled).toBe(true);
     // Ação que a pessoa veio buscar: tom `acao` (arte cheia em repouso; desativado mantém a arte própria).
-    expect(q(container, '[data-focus-start]')!.getAttribute('data-cta-tone')).toBe('acao');
+    expect(q(container, '[data-focus-start]')!.hasAttribute('data-cta-button')).toBe(true);
   });
 });
 
@@ -201,8 +216,8 @@ describe('sala de descanso e ciclos (§301, §312)', () => {
       if (body?.action === 'start') {
         server.active = { sid: 's' + now, seed: 7, mode: body.mode, env: body.env, keys: body.keys, day: body.day, startAt: now, pausedMs: 0, pausedAt: null, pauses: 0 };
       } else if (body?.action === 'claim' && server.active) {
-        const a = server.active as { startAt: number };
-        if (now - a.startAt >= 25 * 60_000) { server.grants = { done1: [{ kind: 'material', id: 'ore', qty: 1 }] }; server.active = null; return new Response(JSON.stringify({ active: null, ledger: { day: DIA, items: 1, ess: 0, done: 1 }, grants: server.grants, dungeonKeyDay: DIA, now }), { status: 200 }); }
+        const a = server.active as { sid: string; startAt: number };
+        if (now - a.startAt >= 25 * 60_000) { server.grants = { [`${a.sid}:done`]: [{ kind: 'material', id: 'ore', qty: 1 }] }; server.active = null; return new Response(JSON.stringify({ active: null, ledger: { day: DIA, items: 1, ess: 0, done: 1 }, grants: server.grants, dungeonKeyDay: DIA, now }), { status: 200 }); }
       }
       return new Response(JSON.stringify({ active: server.active, ledger: { day: DIA, items: 0, ess: 0, done: 0 }, grants: server.grants, now }), { status: 200 });
     }));

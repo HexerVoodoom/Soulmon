@@ -19,7 +19,7 @@
  * `src/assets/icons/evoluir-btn.png`: se ele existir, é usado como MOLDURA/
  * fundo do botão (9-slice não é necessário: `background-size: 100% 100%`); se
  * não existir, vale o CSS. Nada mais muda. ARTE INSTALADA em 04/10/2026
- * (entrega do dono, alfa real, 468×137 = 3× de 156×46): com ela, o CSS de
+ * (trocada em 29/11/2026 pela placa dourada exclusiva, alfa real, 633×146 para 240×56): com ela, o CSS de
  * `[data-evolve-art="image"]` (fim do `index.css`) tira a placa, o contorno de
  * `box-shadow` e o pulso — a moldura é a imagem. O RÓTULO continua sendo texto vivo
  * ("Evoluir"/"Evolve", PT+EN, acessível) por cima da arte — por isso a imagem
@@ -34,6 +34,15 @@ const artMods =import.meta.glob('../../assets/icons/evoluir-btn.png', {
 }) as Record<string, string>;
 /** URL da arte do dono, quando ela existir; `undefined` = acabamento em CSS. */
 export const EVOLVE_BTN_ART: string | undefined = Object.values(artMods)[0];
+
+const pressMods = import.meta.glob('../../assets/icons/evoluir-btn-press.png', {
+  eager: true,
+  import: 'default',
+}) as Record<string, string>;
+/** Arte do botão afundado (P6, 29/11/2026): o CSS a troca no `:active` pela variável `--sm2-evolve-press`. */
+export const EVOLVE_BTN_PRESS_ART: string | undefined = Object.values(pressMods)[0];
+// Pré-carga: sem ela o primeiro toque mostra o botão sem moldura enquanto a imagem chega.
+if (EVOLVE_BTN_PRESS_ART && typeof Image !== 'undefined') new Image().src = EVOLVE_BTN_PRESS_ART;
 
 /** Altura do botão (o balão de fala desce esta altura quando ele está na tela). */
 export const EVOLVE_BTN_H = 56;
@@ -64,6 +73,7 @@ export function EvolveButton({
         ...style,
         minHeight: EVOLVE_BTN_H,
         backgroundImage: EVOLVE_BTN_ART ? `url(${EVOLVE_BTN_ART})` : undefined,
+        ...(EVOLVE_BTN_PRESS_ART ? ({ '--sm2-evolve-press': `url(${EVOLVE_BTN_PRESS_ART})` } as CSSProperties) : null),
         animation: reducedMotion ? 'none' : undefined,
       }}
     >

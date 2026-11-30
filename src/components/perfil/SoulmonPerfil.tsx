@@ -1,4 +1,6 @@
-import type { CSSProperties, ReactNode } from 'react';
+import { useState, type CSSProperties, type ReactNode } from 'react';
+import { ElementModal, dexElementName } from '../ElementModal';
+import { dexUnlockedSet } from '../../utils/elementDex';
 import { PixelIcon } from '../ui/PixelIcon';
 import { sm2Hint, sm2Text } from '../form/FormKit';
 import { sheetCard, sheetCardList, sheetCardTitle } from '../nav/sheetKit';
@@ -51,8 +53,10 @@ function Row({ id, icon, label, hint, children }: { id: string; icon: ReactNode;
   );
 }
 
-export function SoulmonPerfil({ language, input, especialNome, carePattern }: {
+export function SoulmonPerfil({ language, input, especialNome, carePattern, defeatedElements }: {
   language: Language; input: PerfilInput;
+  /** Elementos já destrancados (a ficha do elemento só revela a composição e as vantagens deles). */
+  defeatedElements?: readonly string[];
   /** Ritmo de cuidado (veio do Bond, tarefa 23); só quando a leitura é confiável. */
   carePattern?: CarePattern | null;
   /** O nome escolhido (`''` = padrão), quando foi aceito e o gravador; sem o gravador a carta não oferece a troca. */
@@ -64,6 +68,13 @@ export function SoulmonPerfil({ language, input, especialNome, carePattern }: {
   const elementoArte = elementIcon(p.elementoId) ?? elementIcon('neutro');
   const elementoEspArte = p.especial?.elementoId ? elementIcon(p.especial.elementoId) : undefined;
   const art = (src: string | undefined) => (src ? <PixelIcon src={src} size={32} /> : null);
+  const [elemento, setElemento] = useState<string | null>(null);
+  const doSoulmon = [p.elementoId, p.especial?.elementoId].filter((x): x is string => !!x);
+  /** O ícone do elemento da criatura abre a MESMA ficha do Drive (spec 24.6). */
+  const botao = (id: string, src: string | undefined) => (
+    <button type="button" data-perfil-element-open={id} aria-haspopup="dialog" aria-label={`${isPt ? 'Ver o elemento' : 'See element'}: ${dexElementName(id, isPt)}`} onClick={() => setElemento(id)}
+      style={{ width: 44, height: 44, padding: 0, background: 'none', border: 0, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{art(src)}</button>
+  );
 
   return (
     <div data-perfil style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sm2-space-3, 12px)' }}>
@@ -91,12 +102,12 @@ export function SoulmonPerfil({ language, input, especialNome, carePattern }: {
         </li>
         <li style={sheetCard} data-perfil-card="luta">
           <p style={sheetCardTitle}>{isPt ? 'Como luta' : 'How they fight'}</p>
-          <Row id="elemento" icon={art(elementoArte)} label={isPt ? 'Ataque básico' : 'Basic attack'} hint={L(PERFIL_IMPACTO.basico)}>
+          <Row id="elemento" icon={botao(p.elementoId, elementoArte)} label={isPt ? 'Ataque básico' : 'Basic attack'}>
             {p.basicoNome ? L(p.basicoNome) : L(PERFIL_FORMA[p.forma])}
             <span style={{ color: 'var(--sm2-muted)' }}> · {L(elementoNomeDe(p.elementoId))}{p.basicoNome ? ` · ${L(PERFIL_FORMA[p.forma])}` : ''}</span>
           </Row>
           {p.especial && (
-            <Row id="especial" icon={art(elementoEspArte ?? iconSpellbook)} label={isPt ? 'Especial' : 'Special'} hint={L(PERFIL_IMPACTO.especial)}>
+            <Row id="especial" icon={p.especial.elementoId && elementoEspArte ? botao(p.especial.elementoId, elementoEspArte) : art(elementoEspArte ?? iconSpellbook)} label={isPt ? 'Especial' : 'Special'}>
               {L(p.especial.nome)}
               <span style={{ color: 'var(--sm2-muted)' }}> · {L(elementoNomeDe(p.especial.elementoId))} · {L(PERFIL_EFEITO[p.especial.familia])}</span>
             </Row>
@@ -104,6 +115,7 @@ export function SoulmonPerfil({ language, input, especialNome, carePattern }: {
           {p.especial && <EspecialNomeLeitura language={language} nome={especialNome ?? ''} />}
         </li>
       </ul>
+      {elemento && <ElementModal sobreTelas id={elemento} unlocked={new Set([...dexUnlockedSet(defeatedElements ? [...defeatedElements] : undefined), ...doSoulmon])} isPt={isPt} onClose={() => setElemento(null)} />}
     </div>
   );
 }

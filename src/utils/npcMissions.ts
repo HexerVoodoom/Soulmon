@@ -30,6 +30,8 @@ export interface NpcMissionDef {
   descEn: string;
   /** Fora do rodízio: aparece TODO dia (enquanto o prédio estiver aberto). Só o Trilho (Caderno). */
   fixa?: boolean;
+  /** Aposentada: fica no catálogo só para o save antigo; nunca é sorteada (ex.: a da Feira, que virou conquista). */
+  retired?: true;
 }
 
 /**
@@ -52,7 +54,7 @@ export const NPC_MISSIONS: readonly NpcMissionDef[] = [
   { id: 'n-zeph', npc: 'exploracao:fenda', event: 'masmorra', target: 3, building: 'exploracao.fenda', material: 'ore',
     namePt: 'Descida na Fenda', nameEn: 'Rift descent', descPt: 'Limpe 3 camadas da Fenda', descEn: 'Clear 3 Endless Rift layers' },
   { id: 'n-aurea', npc: 'hall:guilda', event: 'cla', target: 1, building: 'hall.guilda', material: 'crest',
-    namePt: 'Missão do Clã', nameEn: 'Clan errand', descPt: 'Mande o Soulmon numa missão do Clã', descEn: 'Send your Soulmon on a Clan mission' },
+    namePt: 'Missão do Clã', nameEn: 'Clan errand', descPt: 'Doe no Salão do Clã ou mande o Soulmon investigar na Feira', descEn: 'Donate at the Clan Hall or send your Soulmon to investigate at the Fair' },
   { id: 'n-lume', npc: 'forja:oficina', event: 'foco', target: 1, building: 'forja.oficina', material: 'gear',
     namePt: 'Ciclo de foco', nameEn: 'Focus cycle', descPt: 'Faça 1 ciclo de foco na Oficina', descEn: 'Do 1 focus cycle in the Workshop' },
   { id: 'n-sumi', npc: 'laboratorio:stats', event: 'humor', target: 1, building: 'laboratorio.stats', material: 'cipher',
@@ -68,7 +70,8 @@ export const NPC_MISSIONS: readonly NpcMissionDef[] = [
   { id: 'n-hexsmith', npc: 'forja:hexsmith', event: 'hex', target: 1, building: 'forja.hexsmith', material: 'gear',
     namePt: 'Forja de HEX', nameEn: 'HEX forging', descPt: 'Forje 1 HEX na Hexsmith', descEn: 'Forge 1 HEX at the Hexsmith' },
   { id: 'n-fanfare', npc: 'hall:feira', event: 'feira', target: 1, building: 'hall.feira', material: 'ribbon',
-    namePt: 'Oferta da Feira', nameEn: 'Fair offer', descPt: 'Compre 1 oferta da Feira', descEn: 'Buy 1 offer at the Fair' },
+    namePt: 'Oferta da Feira', nameEn: 'Fair offer', descPt: 'Compre 1 oferta da Feira', descEn: 'Buy 1 offer at the Fair',
+    retired: true }, // 29/11/2026 (dono): virou a conquista `mission-fair-buy` (`utils/missions.ts`)
   { id: 'n-lisel', npc: 'exploracao:passeio', event: 'passeio', target: 1, building: 'exploracao.passeio', material: 'pebble',
     namePt: 'Passeio do dia', nameEn: 'Stroll of the day', descPt: 'Conclua 1 passeio', descEn: 'Finish 1 stroll' },
   { id: 'n-trilho', npc: 'forja:caderno', event: 'journal', target: 1, building: 'forja.caderno', material: 'ink', fixa: true,
@@ -80,7 +83,7 @@ export const NPC_MISSIONS: readonly NpcMissionDef[] = [
 ];
 
 /** O rodízio semanal: as missões de NPC fora a fixa do Trilho. */
-export const NPC_MISSIONS_RODIZIO: readonly NpcMissionDef[] = NPC_MISSIONS.filter(m => !m.fixa);
+export const NPC_MISSIONS_RODIZIO: readonly NpcMissionDef[] = NPC_MISSIONS.filter(m => !m.fixa && !m.retired);
 /** Quantos NPCs entram por semana no rodízio (REGISTRO §318). */
 export const NPCS_POR_SEMANA = 2;
 
@@ -98,5 +101,6 @@ export const NPCS_SEM_MISSAO: Readonly<Record<string, string>> = {
   'mercado:itens': 'Lamela (22/11/2026, dono): o Mercado não tem missão diária, só semanal; a semanal é `buy-item` (utils/weeklyMissions.ts)',
   'mercado:restaurante': 'Snapjaw (22/11/2026, dono): o Mercado não tem missão diária; o prato é a semanal `cook-dish` (utils/weeklyMissions.ts)',
   'mercado:conquistas': 'Medra (22/11/2026, dono): o Mercado não tem missão diária, só semanal; a semanal é `claim-achievement` (utils/weeklyMissions.ts)',
+  'hall:feira': 'Fanfare (29/11/2026, dono): a missão da Feira virou CONQUISTA (`mission-fair-buy`, utils/missions.ts)',
   'mercado:cambista': 'Farthing: o Cambista não passa missão (dono, 12/11/2026: a troca no bazar foi excluída)',
 };

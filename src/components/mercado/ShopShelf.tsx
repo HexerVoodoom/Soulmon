@@ -689,11 +689,8 @@ export function CreditExchange({ language, credits, onExchangeCredits, onRecover
     <div data-credit-exchange style={{ display: 'flex', flexDirection: 'column', gap: 8, paddingTop: 4 }}>
       <p style={{ ...sm2Text, margin: 0, display: 'flex', alignItems: 'center', gap: 6 }}>
         <CreditIcon size={ICON_INLINE} style={{ flexShrink: 0 }} />
-        <span>
-          {isPt ? 'Pacotes de Bits — você tem ' : 'Bits packs — you have '}
-          <span className="sm2-num">{credits}</span>
-          {isPt ? ' Créditos' : ' Credits'}
-        </span>
+        {/* O saldo já aparece no canto da folha (dono, 25/11/2026): aqui só o título. */}
+        <span>{isPt ? 'Pacotes de Bits' : 'Bits packs'}</span>
       </p>
       <div data-bits-packs style={{ display: 'grid', gridTemplateColumns: `repeat(${BITS_PACKS.length}, minmax(0, 1fr))`, gap: 6 }}>
         {BITS_PACKS.map(pack => {
@@ -714,7 +711,7 @@ export function CreditExchange({ language, credits, onExchangeCredits, onRecover
                 ? `${bitsPackName(pack, true)}: ${pack.bits} Bits por ${pack.credits} Créditos${off ? `, ${off}` : ''}`
                 : `${bitsPackName(pack, false)}: ${pack.bits} Bits for ${pack.credits} Credits${off ? `, ${off}` : ''}`}
               onClick={() => setPending(pack)}
-              style={{ ...sm2Button('outline', !can), width: '100%', minWidth: 0, height: 'auto', padding: '8px 4px', flexDirection: 'column', gap: 4, whiteSpace: 'normal' }}
+              style={{ ...sm2Button('outline', !can), width: '100%', minWidth: 0, height: 'auto', padding: '8px 4px 18px', flexDirection: 'column', gap: 4, whiteSpace: 'normal' }}
             >
               {PACK_ART[`../../assets/soulmon/bits-packs/${pack.id}.webp`] && (
                 <img data-bits-pack-art src={PACK_ART[`../../assets/soulmon/bits-packs/${pack.id}.webp`]} alt="" aria-hidden="true" width={56} height={56} draggable={false} style={{ width: 56, height: 56, objectFit: 'contain' }} />
@@ -728,7 +725,7 @@ export function CreditExchange({ language, credits, onExchangeCredits, onRecover
               </span>
               <span data-bits-pack-off style={{ ...sm2Hint, margin: 0, minHeight: '1.2em' }}>{off ?? ''}</span>
               {brl && <span data-bits-pack-brl style={{ ...sm2Hint, margin: 0 }}>{brl}</span>}
-              {why && <span id={`bits-pack-why-${pack.id}`} data-bits-pack-why style={{ ...sm2Hint, margin: 0 }}>{why}</span>}
+              {why && <span id={`bits-pack-why-${pack.id}`} data-bits-pack-why style={{ ...sm2Hint, margin: 0, whiteSpace: 'nowrap' }}>{why}</span>}
             </button>
           );
         })}

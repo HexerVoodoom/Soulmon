@@ -3,6 +3,8 @@
 // app, since Android WebView (Capacitor) has no Web Push support — see
 // webpush.js for the browser/PWA equivalent.
 
+import { pushDestination, pushWideImage } from '../functions/api/_pushArt.js';
+
 const enc = new TextEncoder();
 
 function b64url(buf) {
@@ -96,9 +98,10 @@ async function trocarToken(serviceAccount, now) {
  * @param {{title: string, body: string, tag?: string}} notif
  * @param {string} projectId - Firebase project_id (from the service account)
  * @param {string} accessToken - from getFcmAccessToken()
+ * @param {string} [appUrl] - origem pública do app; sem ela a mensagem vai sem imagem
  * @returns {Promise<{ status: number, ok: boolean, error?: string }>}
  */
-export async function sendFcmPush(token, notif, projectId, accessToken) {
+export async function sendFcmPush(token, notif, projectId, accessToken, appUrl) {
   const res = await fetch(
     `https://fcm.googleapis.com/v1/projects/${projectId}/messages:send`,
     {
@@ -111,6 +114,8 @@ export async function sendFcmPush(token, notif, projectId, accessToken) {
         message: {
           token,
           notification: { title: notif.title, body: notif.body },
+          // Chega nos extras do intent do launcher: o app lê no toque (`useDestinoDaNotificacao`).
+          data: { dest: pushDestination(notif.tag) },
           android: {
             priority: 'high',
             notification: {
@@ -118,13 +123,14 @@ export async function sendFcmPush(token, notif, projectId, accessToken) {
               tag: notif.tag,
               // O ícone mono é a CHAMA (`ic_notification.xml`, silhueta que o
               // Android pinta no acento) e o acento é `#0B6F68` (`primary-ink`
-              // claro: 6,02:1 sobre a bandeja clara; o ciano escuro daria
-              // 1,37 — canvas Fora do app, D-F14/D-F15). Sem `image`: no FCM
-              // v1 não existe `largeIcon` — `image` vira BigPictureStyle
-              // (expande a foto), e um mini-visor de 192 esticado não é o
-              // desenho; o largeIcon redondo fica só no Web Push (`sw.js`).
+              // claro: 6,02:1 sobre a bandeja clara — canvas Fora do app,
+              // D-F14/D-F15). `image` = a faixa 2:1 do tipo (dono, 29/11/2026):
+              // o FCM v1 não tem `largeIcon`; fechada, o Android mostra o
+              // centro da faixa como miniatura. O TOQUE fica no padrão (abre o
+              // launcher), por isso não há `click_action`.
               icon: 'ic_notification',
               color: '#0B6F68',
+              ...(appUrl ? { image: `${appUrl}${pushWideImage(notif.tag)}` } : {}),
             },
           },
         },

@@ -23,7 +23,7 @@ export type BuffId = (typeof BUFF_IDS)[number];
 
 export const BUFF_DIAS = 7;
 export const BUFF_MS = BUFF_DIAS * 86400000;
-/** 90% da doação semanal máxima de um clã cheio: round(0,9 × 12 × 100 × 7) = 7560. */
+/** Só a reserva de exibição (o preço de verdade vem na vista): teto 6 = 3780; o clã antigo, de teto 12, paga 7560. */
 export const BUFF_PRECO_FRACAO = 0.9;
 export const BUFF_PRECO = Math.round(BUFF_PRECO_FRACAO * GUILD_MAX_MEMBERS * CASA_BITS_POR_DIA * BUFF_DIAS);
 

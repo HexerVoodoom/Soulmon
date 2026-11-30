@@ -162,3 +162,17 @@ describe('X-1: recusa de conteúdo NÃO é devolvida — o provedor foi chamado 
     expect(naForma(env), 'e a forma ainda tem 2 das 3 tentativas').toBe(1);
   });
 });
+
+describe('referência guardada para a revisão', () => {
+  it('refeitura pelo prompt de reserva usou a referência: ela fica no registro', async () => {
+    const env = fakeEnv();
+    responderCom(geminiRecusa, geminiOk);
+    const ref = `https://soulmon.test/api/sprite-image?k=${'a'.repeat(32)}`;
+    const res = await onRequestPost({
+      request: req({ prompt: 'com franquia', promptFallback: 'sem franquia', referenceImageUrls: [ref], id: SAVE, formId: FORM }),
+      env,
+    });
+    expect(res.status).toBe(200);
+    expect(JSON.parse(env._store.get(`sprite:img:${SAVE}:${FORM}`)).refs).toEqual([ref]);
+  });
+});

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { SupportNote } from './SupportNote';
+import { TempoRestante } from './TempoRestante';
 import type { CSSProperties } from 'react';
 import type { MiniGameBaseProps } from '../mente/types';
 import { sm2Button, sm2Hint, sm2Text } from '../form/FormKit';
@@ -251,6 +252,7 @@ export function RespiracaoGame({ language, evolutionStage, demoCharacterId, onEx
         {isPt ? 'Terminar' : 'Finish'}
       </button>
       <CrisisNote isPt={isPt} style={tinta} />
+      <TempoRestante ms={total - elapsed} isPt={isPt} />
       </div>
     </GameRoot>
   );

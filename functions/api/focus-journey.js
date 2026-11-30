@@ -1,6 +1,6 @@
 // A JORNADA DO FOCO (§247): o servidor é o relógio e o caixa.
 //
-//   GET  /api/focus-journey?id=               → { active, ledger, grants, now }
+//   GET  /api/focus-journey?id=&day=          → { active, ledger, grants, previous?, now }
 //   POST /api/focus-journey?id= { action, … }  → start {mode, env, keys, day} | pause | resume | claim | end
 //
 // Dono autenticado (`authorizeSaveAccess`). Registro ativo em `fj:<id>`; razão do dia em `fjd:<id>:<dia>` com o que foi pago por
@@ -42,6 +42,11 @@ function diaValido(day, now) {
   return Math.abs(Date.parse(`${day}T12:00:00Z`) - now) <= 36 * 3_600_000;
 }
 
+/** Essência que a jornada `sid` já recebeu (teto por sessão), somada dos recibos dela no razão do dia. */
+const essenciaDaJornada = (razao, sid) => Object.entries(razao.grants)
+  .filter(([id]) => id.startsWith(`${sid}:`))
+  .reduce((n, [, itens]) => n + itens.reduce((q, x) => q + (x.kind === 'essence' ? x.qty : 0), 0), 0);
+
 /** Paga os baús alcançados e, com o foco completo e `concluir`, a conclusão. Muta `fj` e `razao`. */
 function pagar(fj, razao, now, concluir) {
   const p = journeyProgress(fj, now);
@@ -50,13 +55,13 @@ function pagar(fj, razao, now, concluir) {
   for (const ch of journeyChests(fj.seed, fj.mode)) {
     if (ch.at > p) continue;
     const id = `${fj.sid}:${ch.k}`;
-    const r = capLoot(razao, id, chestLoot(fj.seed, ch, fj.keys, fj.env));
+    const r = capLoot(razao, id, chestLoot(fj.seed, ch, fj.keys, fj.env), essenciaDaJornada(razao, fj.sid));
     if (r.ledger !== razao) { Object.assign(razao, r.ledger); razao.grants[id] = r.granted; }
   }
   const doneId = `${fj.sid}:done`;
   if (concluir && p >= 1 && !razao.claims.includes(doneId)) {
     const nth = razao.done + 1;
-    const r = capLoot(razao, doneId, completionLoot(fj.seed, nth, fj.env));
+    const r = capLoot(razao, doneId, completionLoot(fj.seed, nth, fj.env), essenciaDaJornada(razao, fj.sid));
     Object.assign(razao, r.ledger, { done: nth });
     razao.grants[doneId] = r.granted;
     concluiu = true;
@@ -82,8 +87,12 @@ export async function onRequest({ request, env }) {
 
   if (request.method === 'GET') {
     const day = url.searchParams.get('day');
-    const razao = await lerRazao(store, id, diaValido(day, now) ? day : (fj?.day ?? new Date(now).toISOString().slice(0, 10)));
-    return json({ active: fj, ...publico(razao), now });
+    const pedido = diaValido(day, now) ? day : (fj?.day ?? new Date(now).toISOString().slice(0, 10));
+    const razao = await lerRazao(store, id, pedido);
+    // O dia anterior vai junto: uma jornada que começou ontem paga no razão de ontem, e a resposta do `claim` pode ter se perdido.
+    const ontem = await lerRazao(store, id, new Date(Date.parse(`${pedido}T12:00:00Z`) - 86_400_000).toISOString().slice(0, 10));
+    const previous = Object.keys(ontem.grants).length ? { previous: { day: ontem.day, grants: ontem.grants } } : {};
+    return json({ active: fj, ...publico(razao), ...previous, now });
   }
   if (request.method !== 'POST') return json({ error: 'method' }, 405);
   let body = null;

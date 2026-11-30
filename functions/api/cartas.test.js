@@ -128,7 +128,7 @@ describe('carta global de anúncio', () => {
     expect(c.bodyPt).toContain('O que é o widget?');
     expect(c.bodyEn).toBeTruthy();
     expect(cartasGlobaisAtivas(g.desde - 1)).toEqual([]);
-    expect(cartasGlobaisAtivas(g.ate)).toEqual([]);
+    expect(globais(cartasGlobaisAtivas(g.ate))).toEqual([]);
   });
 
   it('a carta da Hexsmith está ativa (o PR dos botões já entrou), com NPC, 200 Bits, lápis e chama', async () => {

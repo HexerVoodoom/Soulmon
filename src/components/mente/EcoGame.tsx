@@ -1,3 +1,4 @@
+import { CtaButton } from '../ui/CtaButton';
 import { RankingPanel } from '../RankingPanel';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { lotIconArt, lotIconName } from '../../utils/lotIcons';
@@ -274,9 +275,9 @@ export function EcoGame({ language, evolutionStage, demoCharacterId, onEarnPoint
           <button type="button" aria-pressed={reverse} onClick={() => setReverse(r => !r)} style={toggle} data-eco-reverse>
             {isPt ? 'Eco reverso' : 'Reverse echo'}{reverse ? (isPt ? ' · ligado' : ' · on') : ''}
           </button>
-          <button type="button" onClick={start} style={sm2Button('primary')} data-eco-start>
+          <CtaButton onClick={start} data-eco-start>
             {isPt ? 'Começar' : 'Start'}
-          </button>
+          </CtaButton>
         </>
       )}
 

@@ -62,7 +62,7 @@ describe('WeeklyRetroModal', () => {
 
   it('usa o CtaButton padrão e o card liso, sem border-image', () => {
     render(<WeeklyRetroModal {...base} />);
-    expect(document.querySelector('[data-cta-button][data-cta-tone="acao"]')).toBeTruthy();
+    expect(document.querySelector('[data-cta-button]')).toBeTruthy();
     expect(document.querySelector('[data-retro-card]')).toBeTruthy();
     expect(document.querySelector('[data-retro-flame-art] [data-soul-flame-anim]')).toBeTruthy();
     expect(document.querySelector('[data-retro-frame]')).toBeNull();

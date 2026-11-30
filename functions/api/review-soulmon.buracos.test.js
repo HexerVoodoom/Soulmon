@@ -30,7 +30,7 @@ const solido = () => { // criatura sem buracos: quadrado opaco
   return encodePng(w, w, d);
 };
 const corpo = { id: SAVE, formId: FORM, spriteUrl: `https://x.test/api/sprite-image?k=${TOK}`, soulmonId: 's1', stage: 'ultimate', element: 'sabbat', note: '' };
-const env = (png) => ({ SOULMON_SAVES: kvFake({ [`sprite:blob:${TOK}`]: ab(png) }), ANTHROPIC_API_KEY: 'k' });
+const env = (png) => ({ SOULMON_SAVES: kvFake({ [`sprite:blob:${TOK}`]: ab(png) }), ANTHROPIC_API_KEY: 'k', REVIEW_AUTO: '1' });
 
 const CORRETO = new Uint8Array(fs.readFileSync(new URL('../../src/test/fixtures/sabbat-recorte-correto-160.png', import.meta.url)));
 const quadrado = (w, lado) => { const d = new Uint8Array(w * w * 4); const o = (w - lado) >> 1; for (let y = o; y < o + lado; y++) for (let x = o; x < o + lado; x++) d.set([100, 100, 100, 255], (y * w + x) * 4); return d; };

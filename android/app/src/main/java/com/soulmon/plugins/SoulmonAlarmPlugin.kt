@@ -5,6 +5,7 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import com.soulmon.notifications.AlarmReceiver
+import com.soulmon.notifications.PushArt
 import com.getcapacitor.JSObject
 import com.getcapacitor.Plugin
 import com.getcapacitor.PluginCall
@@ -15,6 +16,20 @@ import java.util.Calendar
 
 @CapacitorPlugin(name = "SoulmonAlarm")
 class SoulmonAlarmPlugin : Plugin() {
+
+    /**
+     * Toque numa notificação local, com o app fechado (o Capacitor repassa o intent inicial) ou aberto. O evento fica
+     * retido até a web assinar. A `MainActivity` é exportada: só passa destino da lista. Reabrir pelos Recentes
+     * reentrega o intent antigo, por isso é ignorado.
+     */
+    override fun handleOnNewIntent(intent: Intent) {
+        super.handleOnNewIntent(intent)
+        if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
+        val dest = intent.getStringExtra(PushArt.EXTRA_DESTINATION) ?: return
+        intent.removeExtra(PushArt.EXTRA_DESTINATION)
+        if (dest !in PushArt.DESTINATIONS) return
+        notifyListeners("notificationDestination", JSObject().put("dest", dest), true)
+    }
 
     @PluginMethod
     fun scheduleAlarm(call: PluginCall) {

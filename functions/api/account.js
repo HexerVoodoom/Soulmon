@@ -778,7 +778,7 @@ async function handleDeleteConfirm(env, saveId, body) {
   //    o mesmo e-mail — reivindica de novo. Antes do passo 6, que descarta os ids.
   if (c.entitlement) {
     const ids = (Array.isArray(c.entitlement.consumedOrders) ? c.entitlement.consumedOrders : [])
-      .filter(o => typeof o === 'string' && !o.startsWith('steam:own:') && !o.startsWith('courtesy:'));
+      .filter(o => typeof o === 'string' && !o.startsWith('steam:own:') && !o.startsWith('courtesy:') && !o.startsWith('gift:'));
     if (c.entitlement.sub?.rootHash) ids.push(`play:sub:${c.entitlement.sub.rootHash}`);
     semAnonimizar = await anonimizarClaims(env, ids);
     for (const o of semAnonimizar) falhou.push(`ord:${o}`);
@@ -805,7 +805,7 @@ async function handleDeleteConfirm(env, saveId, body) {
       tier: ehCortesia ? 'paid' : 'demo',
       credits: 0,
       // `semAnonimizar`: só fica o que falhou, para o retry reencontrar o pedido.
-      consumedOrders: (Array.isArray(ent.consumedOrders) ? ent.consumedOrders : []).filter(o => typeof o === 'string' && (o.startsWith(COURTESY_PREFIX) || semAnonimizar.includes(o))),
+      consumedOrders: (Array.isArray(ent.consumedOrders) ? ent.consumedOrders : []).filter(o => typeof o === 'string' && (o.startsWith(COURTESY_PREFIX) || o.startsWith('gift:') || semAnonimizar.includes(o))),
       orderDetails: (Array.isArray(ent.orderDetails) ? ent.orderDetails : []).filter(o => typeof o?.orderId === 'string' && o.orderId.startsWith(COURTESY_PREFIX)),
       auditedAt: ent.auditedAt,
       // ANTIABUSO (dono, 11/10/2026; `abuso-e-custo` V1.2): os contadores de

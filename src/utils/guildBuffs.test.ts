@@ -30,7 +30,7 @@ describe('espelho do servidor', () => {
     expect(BUFF_GAUGE_MULT).toBe(srvNum('BUFF_GAUGE_MULT'));
     expect(BUFF_DROP_MULT).toBe(srvNum('BUFF_DROP_MULT'));
     expect(BUFF_ENERGIA_PCT).toBe(srvNum('BUFF_ENERGIA_PCT'));
-    expect(BUFF_PRECO).toBe(7560);
+    expect(BUFF_PRECO).toBe(3780);
     expect(Number(/FEIRA_LOJA_PCT = (\d+);/.exec(feira)?.[1])).toBe(8);
     expect(Number(/FEIRA_LOJA_PCT_BUFF = (\d+);/.exec(feira)?.[1])).toBe(4);
     expect(BUFF_MS).toBe(7 * 86400000);

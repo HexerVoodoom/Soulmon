@@ -1,5 +1,28 @@
 # Status do Soulmon — registro vivo
 
+> ## 29/11/2026 — Home nova: fundo e moldura pintados (`feat/home-moldura`)
+> - **Feito (#1369):** no tema escuro, fundo e moldura novos atrás da UI (`.sm2-home-bg`); cena 268 px (250 em tela baixa; eram 244/232); costuras 16/12 px (eram 44/44). Layout e peças do mockup; sem molduras laterais (variante A, escolha do dono em 30/11/2026). Tema claro mantém o fundo antigo. Régua: `src/home.molduraEFundo.contract.test.ts`.
+
+> ## 29/11/2026 — Carta de pré-lançamento e prêmios de beta tester (`feat/pre-lancamento-beta`)
+> - **Feito (PR #1367):** carta global a partir de 30/11 12:00 BRT; skin de widget e moldura de avatar para contas usadas antes de 01/12 00:00 BRT, resgate até 31/01/2027, concedidas só no servidor, mais acesso vitalício (versão completa, sem Créditos) no login. Arte final da P6 instalada. **Merge só depois da revisão de segurança.**
+> - **Em aberto:** texto aprovado e revisão de segurança com parecer de mergear; conferir o deploy antes de 30/11 12:00 BRT.
+
+> ## 29/11/2026 — E-mail de contato público passou para a caixa de revisão
+> - **Feito:** app (feedback, bug, aviso de WebView), termos, política, contato VAPID e docs vivos usam `soulmon.revisor@gmail.com`; régua `src/contatoPublico.contract.test.ts`. Identidade de conta, allowlists e registros datados não mudaram. `TERMS_VERSION`/`PRIVACY_VERSION` não subiram.
+> - **Depende do dono:** e-mail de contato no Play Console (ficha e classificação IARC); `FEEDBACK_TO` no Cloudflare, se definido; publicar o Worker de push; conferir quem responde a caixa (pedidos LGPD agora chegam nela).
+
+> ## 29/11/2026 — Carta-presente de 50 Créditos (`feat/carta-presente-50`)
+> - **Feito (PR, sem merge):** carta global com Créditos creditados só no servidor, janela 29–30/11 BRT, resgate em 7 dias; basta merge/deploy web.
+> - **Em aberto:** a janela só vale se o deploy sair antes de 30/11 23:59 BRT.
+
+> ## 29/11/2026 — Elemental Fusion: barras de HP dos 4 inimigos não se sobrepõem (`fix/match3-hp`)
+> - **Causa:** a fileira usava `alignSelf: flex-end` (largura pelo texto) e a barra não era presa à casa; com "Soulmon selvagem" em uma linha, passava de 360 px.
+> - **Feito:** fileira ocupa a linha, casa máx. 84 px (era 92), barra presa à casa, rótulo quebra em 2 linhas. Medido em Edge headless (320 a 768 px): vão de 14 px; sprites 44/64 px inalterados.
+
+> ## 29/11/2026 — Missão do Clã: o "Ir" levava ao prédio errado (`fix/missao-cla`)
+> - **Feito:** o "Ir" de `n-aurea` abre a Feira (`dailyTarget`), onde fica o Investigar que conta o evento `cla`; antes abria o Salão do Clã, que não conta. Régua: `src/utils/missaoCla.test.ts`.
+> - **Dono (29/11):** doar ao clã também cumpre `n-aurea` (marca no Salão e na Feira) e a conquista `mission-clan-shop-3` virou "Doador do clã" (3 doações aceitas pelo servidor; mesma chave `clanShopBuys`, progresso preservado; compra de Buff não conta mais). REGISTRO §550.
+
 > ## 24/11/2026 (noite) — Estado do dia (REGISTRO §524–§533)
 > - **Mergeado hoje:** #1186 (Passeio não abre sozinho), #1187 (título inline sem placa), #1188 (cenários de combate + botões sm2), #1191/#1194/#1195/#1202/#1207 (Fundador), #1192 e #1216 (moedas; barra cobre #1214 FECHADA), #1199/#1200/#1205 (Evolution Center e Hexsmith), #1201/#1208 (borda A e quinas do dono), #1206/#1212 (respiro), #1209 (moldura do dono nos modais de NPC/prédio), #1211 (escolhedor Hábito/Tarefa), #1217 (rebuild do `dist/` do lote e re-medição da dívida de bytes).
 > - **Abertos:** #1203, #1213, #1215. **Confirmado pelo dono em 24/11/2026:** a leitura do Passeio (§526).

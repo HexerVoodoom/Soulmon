@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/** Forma BB (Onboarding Velado, D3): o save em `bb` hidrata com HP 6 e sem mudar de estágio. */
+/** Forma BB (Onboarding Velado, D3): o save em `bb` hidrata com HP 1 e sem mudar de estágio. */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { installDomGlobals } from '../test/renderEnv';
@@ -27,12 +27,12 @@ afterEach(() => {
 });
 
 describe('hydrateSave com a forma BB', () => {
-  it('`bb` com HP 6 volta como `bb`, HP 6 / máx 6', () => {
+  it('save antigo com HP 6 em `bb` volta como `bb`, HP 1 / máx 1', () => {
     localStorage.setItem(STORAGE_KEYS.GAME_STATE, JSON.stringify({ evolutionStage: 'bb', healthPoints: 6, perfectDays: 0 }));
     const s = montar();
     expect(s.evolutionStage).toBe('bb');
-    expect(s.maxHealthPoints).toBe(6);
-    expect(s.healthPoints).toBe(6);
+    expect(s.maxHealthPoints).toBe(1);
+    expect(s.healthPoints).toBe(1);
   });
   it('variante torta (`BB`) é normalizada para `bb`', () => {
     localStorage.setItem(STORAGE_KEYS.GAME_STATE, JSON.stringify({ evolutionStage: 'BB', healthPoints: 4 }));

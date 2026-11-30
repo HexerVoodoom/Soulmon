@@ -292,7 +292,7 @@ export function hfRequestBody(env, model, prompt, referenceImageUrls) {
     quality: spriteQuality(env, model),
     resolution: '1k',
     aspect_ratio: '1:1',
-    moderation: 'auto',
+    moderation: 'low',
     enhance_prompt: false,
     ...(hasRef ? { image_urls: referenceImageUrls } : {}),
   };
@@ -547,20 +547,28 @@ const SPRITE_TOKEN = /^[0-9a-f]{32}$/;
  * cliente mandava qualquer string e ela ia crua para o Higgsfield, que a
  * BUSCA: um jogador pago podia fazer o provedor baixar URL arbitrária em nome
  * da nossa conta (SSRF de terceiro) e injetar imagem de terceiro no pipeline.
- * Referência inválida é DESCARTADA (cai no text2image), nunca recusa a geração.
+ * Referência inválida é DESCARTADA (cai no text2image), nunca recusa a geração, e deixa um aviso no log.
+ *
+ * 29/11/2026 (spec 25.2): a forma EQUIPADA pode estar gravada como caminho relativo ou com a origem de onde nasceu (outro
+ * domínio do mesmo Worker, preview). Se o caminho e o token são os do nosso blob, a URL é REESCRITA para a origem do pedido:
+ * o provedor só busca no nosso endereço, o host mandado pelo cliente nunca é usado.
  */
 export function referenciasSeguras(request, referenceImageUrls) {
   if (!Array.isArray(referenceImageUrls)) return undefined;
   const origem = new URL(request.url).origin;
   const ok = [];
   for (const raw of referenceImageUrls.slice(0, MAX_REFERENCE_URLS)) {
-    if (typeof raw !== 'string' || raw.length > 512) continue;
-    let u;
-    try { u = new URL(raw); } catch { continue; }
-    if (u.protocol !== 'https:' || u.origin !== origem) continue;
-    if (u.pathname !== '/api/sprite-image') continue;
-    if (!SPRITE_TOKEN.test(u.searchParams.get('k') || '')) continue;
-    ok.push(u.toString());
+    let u = null;
+    if (typeof raw === 'string' && raw.length <= 512) {
+      try { u = new URL(raw, raw.startsWith('/') ? origem : undefined); } catch { u = null; }
+    }
+    const token = u?.searchParams.get('k') || '';
+    if (!u || u.protocol !== 'https:' || u.pathname !== '/api/sprite-image' || !SPRITE_TOKEN.test(token)) {
+      // Sem o valor cru no log (veio do cliente): só o host, para achar de onde vem a referência perdida.
+      console.warn('generate-sprite: referência descartada', u?.hostname || typeof raw);
+      continue;
+    }
+    ok.push(u.origin === origem ? u.toString() : `${origem}/api/sprite-image?k=${token}`);
   }
   return ok.length ? ok : undefined;
 }
@@ -590,7 +598,7 @@ async function guardarFonteBruta(env, saveId, formId, raw) {
 function guardarPromptParaRevisao(out, prompt, promptFallback, referenceImageUrls) {
   const usado = out?.usedFallbackPrompt && typeof promptFallback === 'string' ? promptFallback : prompt;
   if (typeof usado !== 'string' || !usado) return {};
-  const refs = out?.usedFallbackPrompt ? [] : (Array.isArray(referenceImageUrls) ? referenceImageUrls.slice(0, MAX_REFERENCE_URLS) : []);
+  const refs = Array.isArray(referenceImageUrls) ? referenceImageUrls.slice(0, MAX_REFERENCE_URLS) : [];
   return { prompt: usado, ...(refs.length ? { refs } : {}) };
 }
 

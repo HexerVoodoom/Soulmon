@@ -90,8 +90,10 @@ export async function sincronizarDiretorio(env, g, max, { prazo = {}, antes } = 
   const kv = kvOrThrow(env);
   const apagar = t => tipoAntes === '?' || tipoAntes === t;
   if (tipo) {
-    const valor = JSON.stringify({ gid: g.id, n: g.name, s: size });
-    await kv.put(tipo === 'cheia' ? coopDirFullKey(dirId) : coopDirKey(dirId), valor, { ...prazo, metadata: { n: g.name, s: size } });
+    // `m` = teto próprio do clã antigo (12); ausente = o teto normal.
+    const m = g.teto ? { m: g.teto } : {};
+    const valor = JSON.stringify({ gid: g.id, n: g.name, s: size, ...m });
+    await kv.put(tipo === 'cheia' ? coopDirFullKey(dirId) : coopDirKey(dirId), valor, { ...prazo, metadata: { n: g.name, s: size, ...m } });
   }
   if (tipo !== 'aberta' && apagar('aberta')) await kv.delete(coopDirKey(dirId));
   if (tipo !== 'cheia' && apagar('cheia')) await kv.delete(coopDirFullKey(dirId));
@@ -124,7 +126,7 @@ export async function apagarEntrada(env, dirId) {
   await kvOrThrow(env).delete(coopDirFullKey(dirId));
 }
 
-async function listarPrefixo(env, prefixo, teto, aceita) {
+async function listarPrefixo(env, prefixo, teto, max, legado) {
   const r = await kvOrThrow(env).list({ prefix: prefixo, limit: teto * 2 });
   const out = [];
   for (const k of r?.keys ?? []) {
@@ -139,8 +141,9 @@ async function listarPrefixo(env, prefixo, teto, aceita) {
     }
     const size = Math.floor(Number(meta.s));
     const name = typeof meta.n === 'string' ? meta.n : '';
-    if (!name || !(size > 0) || !aceita(size)) continue;
-    out.push({ dirId, name, size });
+    if (!name || !(size > 0)) continue;
+    // Entrada gravada antes da marca: mais gente que o teto normal só pode ser clã antigo.
+    out.push({ dirId, name, size, max: meta.m === legado || size > max ? legado : max });
   }
   return out;
 }
@@ -152,15 +155,18 @@ async function listarPrefixo(env, prefixo, teto, aceita) {
  * Dois `list` (um por prefixo): os cheios nunca empurram os com vaga para fora da janela nem do teto.
  * Os campos são os mesmos públicos de antes (+ `full`): nada de gid, código nem saveId.
  */
-export async function listarDiretorio(env, max) {
+export async function listarDiretorio(env, max, legado = max) {
   const porNome = (a, b) => a.name.localeCompare(b.name);
   const [abertas, cheias] = await Promise.all([
-    listarPrefixo(env, DIR_PREFIX, DIRETORIO_MAX, s => s < max),
-    listarPrefixo(env, DIR_FULL_PREFIX, DIRETORIO_CHEIOS_MAX, s => s >= max),
+    listarPrefixo(env, DIR_PREFIX, DIRETORIO_MAX, max, legado),
+    listarPrefixo(env, DIR_FULL_PREFIX, DIRETORIO_CHEIOS_MAX, max, legado),
   ]);
+  // Entrada "aberta" gravada com o teto antigo e que hoje não tem vaga vai para os cheios (não some da lista).
+  const comVaga = abertas.filter(c => c.size < c.max);
+  const semVaga = [...cheias.filter(c => c.size >= c.max), ...abertas.filter(c => c.size >= c.max)];
   return [
-    ...abertas.sort((a, b) => b.size - a.size || porNome(a, b)).slice(0, DIRETORIO_MAX).map(c => ({ ...c, max })),
-    ...cheias.sort(porNome).slice(0, DIRETORIO_CHEIOS_MAX).map(c => ({ ...c, size: max, max, full: true })),
+    ...comVaga.sort((a, b) => b.size - a.size || porNome(a, b)).slice(0, DIRETORIO_MAX),
+    ...semVaga.sort(porNome).slice(0, DIRETORIO_CHEIOS_MAX).map(c => ({ ...c, size: c.max, full: true })),
   ];
 }
 

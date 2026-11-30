@@ -266,7 +266,7 @@ contato" — o nome do menu muda `[a confirmar no Play Console]`).
 |---|---|
 | Categoria | Estilo de vida |
 | Tags | as de `PLAY-FICHA.md` §0 que existirem |
-| E-mail | `mateus.sprnd@gmail.com` |
+| E-mail | `soulmon.revisor@gmail.com` |
 | Site | `https://soulmon.mateus-sprnd.workers.dev` |
 
 ### D.4 Conteúdo do app — política de privacidade `[squad pode dirigir o Chrome]`
@@ -285,7 +285,7 @@ Na mesma tela, uma por uma:
 |---|---|---|
 | **Anúncios** | Não contém anúncios | `BILLING-SETUP.md` §4b |
 | **Acesso ao app** | "Todas as funções acessíveis sem restrição"? **Não**: o portão de conta é a primeira tela. Escolha "Todo ou parte do app é restrito" e forneça **instruções de acesso**: um e-mail + senha de teste criados no Firebase Auth (`[dono digita segredo]` — crie uma conta só para o revisor e não a reutilize) | `PLAY-DATA-SAFETY.md` §2.1 ("o portão de conta é a primeira tela") |
-| **Classificação de conteúdo** (IARC) | responder com `PLAY-FICHA.md` §4, e-mail `mateus.sprnd@gmail.com` | — |
+| **Classificação de conteúdo** (IARC) | responder com `PLAY-FICHA.md` §4, e-mail `soulmon.revisor@gmail.com` | — |
 | **Público-alvo e conteúdo** | 18 anos ou mais; "não atrai crianças" | decisão #15; `PLAY-DATA-SAFETY.md` §0 |
 | **Apps de notícias** | Não | — |
 | **Apps de saúde** (inclui COVID) | **Declarar**: o Console exige a declaração por causa de `ACTIVITY_RECOGNITION`. Categoria "Atividade e condicionamento físicos"; justificativa: contador de passos nativo, só o total diário, sem Health Connect/Google Fit, o app funciona sem a permissão. (Não é app médico nem de COVID.) | `PLAY-DATA-SAFETY.md` §2.6 |

@@ -242,7 +242,7 @@ Fonte única das 10 categorias (sono, corpo, mente, foco, aprendizado, relaçõe
 
 ### `src/types/progression.ts`
 **Dono de:** a escada de evolução inteira — os 11 ids de forma, requisito diário por estágio, HP máximo por estágio, energia máxima, a regra do Ultra (três megas + barra de 45 dias, REGISTRO §461), e se a evolução é manual.
-**Sincronização 01/11/2026:** novos exports `BB_STAGE` (`'bb'`) e `BB_MAX_HP` (6) — a FORMA BB, estágio ANTES do rookie (Onboarding Velado D3, 30/10/2026). ⚠️ Revoga PARCIALMENTE o "não existe estágio antes do rookie" do `REGISTRO-DE-DECISOES` e do `CLAUDE.md`: vale SÓ para `bb`. Fica FORA de `FORM_REQUIREMENTS` de propósito (sem requisito diário, gauge nem teto de level; não entra em `STAGE_LEVEL_CAPS`/`MAX_STAGE_REQUIREMENT`); para nível/sprite cai em `rookie` (`getStageLevel`). As regras vivem em `utils/bbStage.ts` (`isBBStage`, `sanitizeStageId`, `bbEvolveReady`, `bbRefusal`).
+**Sincronização 01/11/2026:** novos exports `BB_STAGE` (`'bb'`) e `BB_MAX_HP` (1 desde 25/11/2026) — a FORMA BB, estágio ANTES do rookie (Onboarding Velado D3, 30/10/2026). ⚠️ Revoga PARCIALMENTE o "não existe estágio antes do rookie" do `REGISTRO-DE-DECISOES` e do `CLAUDE.md`: vale SÓ para `bb`. Fica FORA de `FORM_REQUIREMENTS` de propósito (sem requisito diário, gauge nem teto de level; não entra em `STAGE_LEVEL_CAPS`/`MAX_STAGE_REQUIREMENT`); para nível/sprite cai em `rookie` (`getStageLevel`). As regras vivem em `utils/bbStage.ts` (`isBBStage`, `sanitizeStageId`, `bbEvolveReady`, `bbRefusal`).
 **Exports:**
 - `FORM_REQUIREMENTS` — requisito diário (tarefas/hábitos) por estágio.
 - `ULTRA_PATIENCE_DAYS` / `ULTRA_PATIENCE_POINTS` — a meta da barra do Ultra (45 dias de teto do mega; 270 pontos). Só conta depois das três megas.
@@ -358,3 +358,7 @@ Entradas novas acima: `useRegenAparencia`, `useReviewWatcher`. Já cobertos ante
 **Dono de:** agendador do sino de vento da decoração (badaladas aleatórias, D11: aba visível + áudio liberado, sem movimento reduzido).
 **Exports:** `useWindChime(ativo)`, `SINO_MIN_MS`, `SINO_MAX_MS`.
 **Chamado por:** `src/components/PetStageDecor.tsx`
+
+### `src/hooks/useDestinoDaNotificacao.ts`
+
+`useDestinoDaNotificacao({ pronto, view, modais, irPara, abrirFolha, abrirMochila })` (29/11/2026): recebe o destino do toque (URL, service worker, evento da página, plugins do APK) e navega quando não há modal; não sai de área de atividade; pedido expira em 2 min. Uso: `App.tsx`.

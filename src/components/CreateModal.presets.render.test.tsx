@@ -1,27 +1,13 @@
 // @vitest-environment jsdom
 /**
- * PRESETS DE ROTINA no cadastro (P4).
- *
- * A pesquisa do dossiê (`product/soulmon-01/balance/carga-diaria.md`) foi
- * conclusiva: **ninguém planeja a semana** num app de hábito, e nenhum dos
- * benchmarks resolve isso com um planejador — todos resolvem com preset de um
- * toque na criação. A grade de 7 caixinhas não é difícil; ela é uma DECISÃO de
- * sete partes cobrada de quem só queria começar a correr.
- *
- * O que estes testes protegem:
- *
- *  1. **A precisão não foi tirada de ninguém.** A grade completa continua
- *     existindo atrás de "Personalizar". Preset que substitui a grade em vez de
- *     resumi-la trocaria um problema por outro.
- *  2. **Quem já tem uma semana personalizada não a vê sumir.** Abrir a edição
- *     com a grade escondida esconderia a própria configuração da pessoa.
- *  3. **PT e EN**, como todo texto de UI deste app.
+ * Os dias da semana na EDIÇÃO (dono, 29/11/2026): iguais aos da criação ("Marcar todos" + 7 quadrados). Os atalhos de rotina saíram da tela;
+ * `presetDeRotina` segue no modelo.
  */
 import { describe, it, expect, vi } from 'vitest';
 import { screen, fireEvent, cleanup } from '@testing-library/react';
 import { renderWithCss } from '../test/renderEnv';
 import { HabitScheduleFields } from './CreateModal';
-import { ROUTINE_PRESETS, presetDeRotina } from '../types/taskModel';
+import { presetDeRotina } from '../types/taskModel';
 
 /** O mínimo do `useHabitSchedule` que o seletor consome. */
 function schedFake(weekDays: number[]) {
@@ -53,54 +39,24 @@ const abrir = (weekDays: number[], language: 'pt-BR' | 'en-US' = 'en-US') => {
   return f;
 };
 
-describe('presets de rotina', () => {
-  it('oferece as três escolhas de um toque, mais "Personalizar"', () => {
-    abrir([...ROUTINE_PRESETS.uteis]);
-    expect(screen.getByLabelText('Every day')).toBeTruthy();
-    expect(screen.getByLabelText('Weekdays')).toBeTruthy();
-    expect(screen.getByLabelText('Light')).toBeTruthy();
-    expect(screen.getByLabelText('Customize')).toBeTruthy();
-  });
-
-  it('um toque escreve a semana inteira — nenhuma decisão de sete partes', () => {
-    const f = abrir([...ROUTINE_PRESETS.uteis]);
-    fireEvent.click(screen.getByLabelText('Light'));
-    expect(f.setWeekDays).toHaveBeenCalledWith([1, 3, 5]);
-  });
-
-  it('com um preset ativo, a grade fica RECOLHIDA', () => {
-    abrir([...ROUTINE_PRESETS.diario]);
-    // Os dias só existem na grade; ausentes = grade recolhida.
-    expect(screen.queryByLabelText('Monday')).toBeNull();
-  });
-
-  it('"Personalizar" traz a grade de volta — a precisão não foi tirada', () => {
-    abrir([...ROUTINE_PRESETS.diario]);
-    fireEvent.click(screen.getByLabelText('Customize'));
-    expect(screen.getByLabelText('Monday')).toBeTruthy();
-    // E ela é a grade de verdade: os sete dias.
-    for (const dia of ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']) {
-      expect(screen.getByLabelText(dia)).toBeTruthy();
+describe('dias da semana na edição', () => {
+  it('7 quadrados e "Marcar todos", sem atalhos de rotina, nos dois idiomas', () => {
+    for (const [lang, todos, dia] of [['en-US', 'Mark all', 'Monday'], ['pt-BR', 'Marcar todos', 'Segunda-feira']] as const) {
+      abrir([2, 6], lang);
+      expect(screen.getByLabelText(todos)).toBeTruthy();
+      expect(screen.getByRole('button', { name: dia })).toBeTruthy();
+      expect(document.querySelectorAll('[data-day]')).toHaveLength(7);
+      expect(screen.queryByLabelText(/^(Customize|Personalizar|Light|Leve)$/)).toBeNull();
+      cleanup();
     }
   });
 
-  it('semana PERSONALIZADA abre com a grade já aberta', () => {
-    // Terça e sábado não são preset nenhum. Esconder a grade aqui esconderia a
-    // configuração que a pessoa mesma montou.
-    abrir([2, 6]);
-    expect(presetDeRotina([2, 6])).toBeNull();
-    expect(screen.getByLabelText('Tuesday')).toBeTruthy();
-  });
-
-  it('os rótulos existem nos DOIS idiomas', () => {
-    abrir([...ROUTINE_PRESETS.leve], 'pt-BR');
-    expect(screen.getByLabelText('Todo dia')).toBeTruthy();
-    expect(screen.getByLabelText('Dias úteis')).toBeTruthy();
-    expect(screen.getByLabelText('Leve')).toBeTruthy();
-    expect(screen.getByLabelText('Personalizar')).toBeTruthy();
-    cleanup();
-    abrir([...ROUTINE_PRESETS.leve], 'en-US');
-    expect(screen.getByLabelText('Every day')).toBeTruthy();
+  it('"Marcar todos" liga a semana; um quadrado alterna o dia', () => {
+    const f = abrir([2]);
+    fireEvent.click(screen.getByLabelText('Mark all'));
+    expect(f.setWeekDays).toHaveBeenCalledWith([0, 1, 2, 3, 4, 5, 6]);
+    fireEvent.click(screen.getByRole('button', { name: 'Friday' }));
+    expect(f.toggleWeekDay).toHaveBeenCalledWith(5);
   });
 });
 

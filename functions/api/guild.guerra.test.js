@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { onRequest } from './guild.js';
+import { onRequest as caixa } from './community.js';
 import { resolverGuerra, WAR_PTS } from './_guerra.js';
 import { duelSide } from './_duel.js';
 
@@ -144,6 +145,17 @@ describe('cartinha da guerra no Mensageiro (22/11/2026)', () => {
       expect(rep.replay.duels.length).toBe(3);
       expect(typeof rep.replay.duels[0].seed).toBe('number');
       expect(rep.replay.duels[0].me.combatant).toBeTruthy();
+    }
+  });
+  it('a carta CHEGA pela rota que o app lê (`community` › `mail`), com o tipo que mostra o Assistir', async () => {
+    const { e, g } = await mundo({ Alfa: mk('a', 2), Beta: mk('b', 2) });
+    await seek(e, g.Alfa.host);
+    await seek(e, g.Beta.host);
+    for (const nome of ['Alfa', 'Beta']) {
+      const r = await caixa({ request: new Request(`https://x.dev/api/community?action=mail&id=${g[nome].host}`), env: e });
+      expect(r.status).toBe(200);
+      const carta = (await r.json()).mail.find(c => c.kind === 'guild-war');
+      expect(carta, nome).toMatchObject({ titlePt: 'Batalha encontrada', titleEn: 'Battle found' });
     }
   });
   it('o resultado não muda: o `last` de cada guilda é o mesmo de sempre e o replay reproduz o mesmo vencedor', async () => {

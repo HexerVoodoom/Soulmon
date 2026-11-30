@@ -36,7 +36,7 @@ const VAPID_PUBLIC_KEY = 'BIO7RjZ9yeknwdZPD8k8hKJ6EHqIPVap8JQNP2AR300fbpvcPEMPwR
 // Trocar por um endereço do domínio do Soulmon quando ele existir; o campo é
 // de CONTATO, não de autenticação, então a troca não invalida subscription
 // nenhuma.
-const CONTACT = 'mailto:mateus.sprnd@gmail.com';
+const CONTACT = 'mailto:soulmon.revisor@gmail.com';
 
 /**
  * A BASE do dia é MEIA-NOITE EM BRT (`T03:00:00Z`), não meia-noite UTC
@@ -337,7 +337,7 @@ async function entregar(env, label, notifFor, { lazyFcm = false } = {}) {
       accessToken ??= await getFcmAccessToken(serviceAccount);
       let outcome = 'sent';
       for (const notif of notifs) {
-        const result = await sendFcmPush(sub.token, notif, serviceAccount.project_id, accessToken);
+        const result = await sendFcmPush(sub.token, notif, serviceAccount.project_id, accessToken, env.APP_URL);
         if (result.ok) continue;
         // `NOT_FOUND` é o irmão de `UNREGISTERED` na v1 do FCM: o registro não
         // existe mais do lado do Google. Os dois são permanentes e por TOKEN.

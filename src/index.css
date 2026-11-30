@@ -2792,6 +2792,9 @@ span.sm2-potion-icon[data-prato-art] { font-size: 120px; } /* emoji do prato sem
 /* Fogo turquesa do Cristal Fundador: folha de N quadros lado a lado sobre a arte; `steps(N, jump-none)` mostra os N quadros em 0%, 25%, 50%, 75%, 100% (com N-1 os quadros caíam em frações de célula e a chama saltava para os lados; corrigido 24/11/2026). Reduzido = quadro 1. */
 .sm-decor-chama { position: absolute; inset: 0; background-repeat: no-repeat; background-position: 0 0; image-rendering: pixelated; animation: sm-decor-chama-quadros .7s steps(5, jump-none) infinite; }
 @keyframes sm-decor-chama-quadros { to { background-position: 100% 0; } }
+/* Cristal Fundador levitando: sobe e desce devagar (só transform). Movimento reduzido: a regra global para a animação no repouso. */
+.sm-decor-flutua { animation: sm-decor-flutua 4.8s ease-in-out infinite; }
+@keyframes sm-decor-flutua { 50% { transform: translateY(-8%); } }
 /* Tela do fliperama: 41×40 px da arte em (70,44). */
 .sm-decor-tela { position: absolute; left: 41.7%; top: 26.2%; width: 24.4%; height: 23.8%; image-rendering: pixelated; border-radius: 2px; opacity: .92; }
 
@@ -3708,7 +3711,6 @@ span.sm2-potion-icon[data-prato-art] { font-size: 120px; } /* emoji do prato sem
   .sm2-intro-load-done { animation: none; opacity: 1; }
   .nm-glitch__img { animation: none; } /* §88: glitch do convite do pesadelo */
   .sm-game-card__btn { transition: none; } .sm-game-card__btn:active { transform: none; } /* GameCard */
-  .sm2-cta { transition: none; } .sm2-cta:active:not(:disabled), .sm2-cta[data-cta-state="pressed"]:not(:disabled) { transform: none; } /* CtaButton */
   .sm2-cta-texto { transition: none; } /* CtaTextButton */
   .sm2-especial { transition: none; } .sm2-especial:active:not(:disabled) { transform: none; } /* BotaoEspecial */
   /* SENTINELA-MOVIMENTO-REDUZIDO-CANONICO: este tem de ser o ÚLTIMO bloco
@@ -3718,6 +3720,7 @@ span.sm2-potion-icon[data-prato-art] { font-size: 120px; } /* emoji do prato sem
      colado no fim do arquivo faz o teste medir o bloco errado e desarmar em
      silêncio. Há guard travando esta sentinela — não a remova, e não abra
      bloco novo: acrescente a regra AQUI. */
+  .sm2-coach__luva { animation: none !important; } /* CoachMark: a luva fica parada sobre o alvo */
   /* "+N EXP": sem deslize — aparece parado no centro, a pausa de 1 s fica. */
   .sm-xp-gain { animation-name: sm-xp-gain-still !important; transform: translateX(-50%) !important; }
   .sm-alvo-aliado [data-stage-ally-mark] { animation: none !important; } /* §327: marca de alvo aliado sem pulso */
@@ -3759,6 +3762,8 @@ span.sm2-potion-icon[data-prato-art] { font-size: 120px; } /* emoji do prato sem
   /* Cena de combate (rodada 5, I10): sem investida, projétil nem pulso — só o flash no alvo. */
   .sm-bs-lunge, .sm-bs-fly, .sm-bs-cast, .sm-bs-hit { animation: none !important; }
   .sm-bs-fly, .sm-bs-cast { display: none !important; }
+  .sm-bs-miss { animation: none !important; }
+  .sm-bs-miss-text { animation-name: sm-bs-miss-fade !important; }
   /* Especial maior (11/10/2026): a esfera grande some como a comum; o corte/impacto grande vira o flash único (sem crescer). */
   .sm-bs-fly.sm-bs-big { display: none !important; }
   .sm-bs-pop.sm-bs-big { animation-name: sm-bs-flash !important; }
@@ -4353,13 +4358,6 @@ body {
   50% { transform: translateY(-3px); }
 }
 .sm-corvo-bob { animation: sm-corvo-bob 2.4s ease-in-out infinite; }
-
-/* Apresentação do prédio novo (`BuildingIntro`): o busto do NPC sobe e aparece de uma vez, uma só entrada.
-   Parado quando o movimento é reduzido — a regra mora no bloco canônico. */
-@keyframes sm-npc-intro {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
-}
 
 /* ═══════════════════════════════════════════════════════════════════════════
    KIT VETOR — `components/pixel/PixelKit.tsx` sobre `--sm2-*` (16/09/2026)
@@ -5275,8 +5273,11 @@ details[open] > .sm2-details-summary .sm2-details-chevron { transform: rotate(18
    creme, contorno preto grosso e um segundo contorno cobre por fora. */
 .sm2-intro-stage { position: absolute; inset: 0; container-type: size; pointer-events: none; overflow: hidden; }
 .sm2-intro-art {
-  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
-  width: max(100cqw, calc(100cqh * 9 / 16)); height: max(100cqh, calc(100cqw * 16 / 9));
+  /* A MESMA geometria do `.sm2-quadro-seguro` (o vídeo): as sobreposições ficam coladas na arte. */
+  --qw: min(max(100cqw, calc(100cqh * 9 / 16)), 125cqw, 82.7cqh); --qh: calc(var(--qw) * 16 / 9);
+  position: absolute; left: 50%; transform: translateX(-50%);
+  top: calc(max(min(100cqh - var(--qh), 0px), var(--qh) * -0.02) + max(0px, (100cqh - var(--qh)) / 2));
+  width: var(--qw); height: var(--qh);
   container-type: size;
 }
 .sm2-intro-pill {
@@ -5378,6 +5379,11 @@ details[open] > .sm2-details-summary .sm2-details-chevron { transform: rotate(18
 .sm2-viewport-screen img.sm2-shop-bg { image-rendering: auto; }
 /* O véu do travado (D-L8): placa sobre o vidro, não alfa na arte. Fica sob o reflexo. */
 .sm2-shop-veil { position: absolute; inset: 0; pointer-events: none; background-color: color-mix(in srgb, var(--sm2-viewport-bg) 70%, transparent); }
+/* Conquistas (29/11/2026): o "?" em círculo no canto do card; o botão (≥ 44, do InfoTip) fica no canto e a linha do topo abre espaço. */
+.sm2-conq-card { position: relative; }
+.sm2-conq-ajuda { position: absolute; inset-block-start: 0; inset-inline-end: 0; }
+.sm2-conq-topo { padding-inline-end: var(--sm2-space-6); }
+.sm2-conq-q { display: inline-flex; align-items: center; justify-content: center; inline-size: var(--sm2-space-5); block-size: var(--sm2-space-5); border: 1px solid var(--sm2-muted); border-radius: 50%; font-family: var(--sm2-font-text); font-size: var(--sm2-text-sm); font-weight: 700; line-height: 1; color: var(--sm2-ink); }
 /* O card-aparelho (SIS-03): a caixa, o foco visível; o travado não entra no Tab. O estado é inline. */
 .sm2-shop-item { -webkit-tap-highlight-color: transparent; }
 .sm2-shop-item:focus-visible { outline: 2px solid var(--sm2-primary-ink); outline-offset: 2px; }
@@ -6634,8 +6640,8 @@ html:not([data-ui="minimal"]) .sm2-moldura-modal--ranking .sm2-moldura-modal__la
    vão entre o topo e o pet que o dono pediu para tirar. A composição continua
    ancorada no FUNDO (o chão não se mexe); o que encolhe é o céu. O balão de
    fala é overlay e nunca muda esta altura. O `CompanionHUD` mede o token. */
-:root { --sm3-cena-h: 244px; }
-@media (max-height: 800px) { :root { --sm3-cena-h: 232px; } }
+:root { --sm3-cena-h: 268px; }
+@media (max-height: 800px) { :root { --sm3-cena-h: 250px; } }
 .sm3-home-sticky .sm3-cena { height: var(--sm3-cena-h); overflow: hidden; }
 
 /* C13 — coração e energia viraram BOTÕES (abrem a dica de como sobe/desce).
@@ -6872,6 +6878,18 @@ button.sm3-stat:focus-visible { outline: 3px solid var(--sm2-primary-fill); outl
 }
 .sm-bs-hit { animation: sm-bs-hit 420ms ease-out var(--bs-delay, 0ms) 1 both; }
 
+/* Golpe errado: o alvo desliza para o lado e volta; o "Miss" sobe e desce com fade (o translateX(-50%) centra o texto). */
+@keyframes sm-bs-miss { 0%, 100% { transform: translateX(0); } 40% { transform: translateX(var(--bs-miss-dx)); } }
+.sm-bs-miss { animation: sm-bs-miss 280ms ease-out 1; }
+@keyframes sm-bs-miss-text {
+  0% { opacity: 0; transform: translate(-50%, 6px); }
+  45% { opacity: 1; transform: translate(-50%, -18px); }
+  65% { opacity: 1; transform: translate(-50%, -16px); }
+  100% { opacity: 0; transform: translate(-50%, 0); }
+}
+.sm-bs-miss-text { animation: sm-bs-miss-text 850ms ease-in-out forwards; }
+@keyframes sm-bs-miss-fade { 0%, 100% { opacity: 0; } 20%, 70% { opacity: 1; } }
+
 /* FX DE STATUS E CÍRCULO DE CAST (PR11, `components/games/BattleStage.tsx`). Só tokens e a arte de `combate-v3`.
    `.sm-bs-sheet`: a folha de loop 3×2 (128 px por quadro) corre em 6 passos secos — sem interpolar, é pixel art.
    `.sm-bs-circle`: o círculo de cast do especial no chão. (O `.sm-bs-stpop` do selo de status saiu com o selo, §331.)
@@ -6956,17 +6974,21 @@ button.sm3-stat:focus-visible { outline: 3px solid var(--sm2-primary-fill); outl
 .sm-bs-cutname { animation: sm-bs-cutname var(--bs-dur, 1000ms) ease-out 0ms 1 both; }
 
 /* Botão Evoluir com a ARTE do dono (04/10/2026, `assets/icons/evoluir-btn.png`,
-   468×137 = 3× de 156×46): a moldura é a imagem — sai a placa, o contorno de
-   box-shadow e o pulso do CSS. 192×56 mantém a proporção da arte (3,4:1). */
+   633×146; placa dourada exclusiva da evolução, 29/11/2026): a moldura é a imagem — sai a placa, o contorno de
+   box-shadow e o pulso do CSS. 240×56 mantém a proporção da arte (4,3:1). */
 .sm2-evolve-btn[data-evolve-art="image"] {
-  width: 192px;
-  min-width: 192px;
+  width: 240px;
+  min-width: 240px;
   height: 56px;
+  padding: 0 40px;
   background-color: transparent;
   box-shadow: none;
   animation: none;
   filter: drop-shadow(0 0 6px color-mix(in srgb, var(--sm2-primary-ink) 45%, transparent));
 }
+/* Afundado (29/11/2026): arte própria, sem brilho em volta; o rótulo desce 1px. O `!important` vence o `background-image` inline. */
+.sm2-evolve-btn[data-evolve-art="image"]:active { background-image: var(--sm2-evolve-press) !important; filter: none; }
+.sm2-evolve-btn[data-evolve-art="image"]:active .sm2-evolve-label { transform: translateY(1px); }
 
 /* Tarefa B: árvore de talentos. Sem transição de propósito: não há movimento a reduzir. */
 .sm-talent-node { cursor: pointer; }
@@ -7446,33 +7468,9 @@ button.sm2-hex-row {
   background: none; border: 0; border-radius: var(--sm2-radius-md);
 }
 
-/* ── Botão especial CTA (12/11/2026): MESMO botão do site do beta (`site-beta/src/styles/site.css` `.botao.primario`, arte `public/dono/
-   botao*.webp`, 551x180, fatia 62 74 fill) em 9-slice; só tokens sm2 no resto. Um arquivo por estado, como no site: normal, hover
-   (`botao-hover`), pressionado (`botao-press`, desce 2px), desabilitado (`botao-off`, moldura cinza); foco = arte de hover + brilho
-   turquesa (igual ao site). Borda 19px 23px = a variante de 56 px de altura do site (`.fixo .botao.primario`). */
-.sm2-cta {
-  box-sizing: border-box; position: relative; display: inline-flex; align-items: center; justify-content: center; min-height: 76px; min-width: 44px;
-  /* geometria do CTA fixo do site do beta no celular (site-beta/src/styles/site.css:1181 `.fixo .botao.primario.fixo-cta`, 13/11/2026): 76 px, borda 24/28, texto 20 px */
-  margin: 0; padding: 0 var(--sm2-space-2); cursor: pointer; background: #0F2A29 padding-box;
-  border-style: solid; border-width: 24px 28px; border-image: url('./assets/soulmon/ui/btn-cta.webp') 62 74 fill / 24px 28px stretch;
-  border-image-outset: 0; image-rendering: pixelated;
-  color: #F4FBF8; font-family: var(--sm2-font-text); font-size: var(--sm2-text-lg); font-weight: 700; line-height: 1;
-  text-shadow: 0 1px 0 rgba(0, 0, 0, .6);
-  transition: transform var(--sm2-dur-tap) var(--sm2-ease);
-  &[data-cta-width="full"] { width: 100%; }
-  &[data-cta-width="auto"] { min-width: 200px; }
-  /* Tom `acao` (13/11/2026): a ação procurada já repousa na arte cheia (a de hover); pressionado e desabilitado (abaixo, mesma
-     especificidade ou maior) seguem com a arte própria. Fica ANTES de `:disabled` de propósito: a ordem decide o empate. */
-  &[data-cta-tone="acao"] { border-image-source: url('./assets/soulmon/ui/btn-cta-hover.webp'); }
-  @media (hover: hover) { &:hover:not(:disabled) { border-image-source: url('./assets/soulmon/ui/btn-cta-hover.webp'); } }
-  &:active:not(:disabled), &[data-cta-state="pressed"]:not(:disabled) { transform: translateY(2px); border-image-source: url('./assets/soulmon/ui/btn-cta-press.webp'); }
-  &:focus-visible { outline: none; border-image-source: url('./assets/soulmon/ui/btn-cta-hover.webp'); filter: drop-shadow(0 0 2px #5ff3e0) drop-shadow(0 0 5px #5ff3e0); }
-  &:disabled { cursor: not-allowed; border-image-source: url('./assets/soulmon/ui/btn-cta-off.webp'); color: #C9D2D0; transform: none; }
-}
-/* Variante PREENCHER AO TOQUE (16/11/2026): o toque dispara o preenchimento, que corre da esquerda para a direita em `--sm2-fill-ms`. Texto por cima. */
-.sm2-cta[data-cta-fill] { user-select: none; -webkit-user-select: none; touch-action: manipulation; }
-.sm2-cta[data-cta-fill] .sm2-cta-label { position: relative; z-index: 1; }
-/* Botão ESPECIAL de compra (`BotaoEspecial`, 18/11/2026, pedido do dono): placa dourada em pedra turquesa escura, fatiada em 3 (pontas fixas, miolo liso que estica).
+/* CTA que preenche ao toque (`CtaButton` com `fillMs`, 16/11/2026): o preenchimento corre da esquerda para a direita em `--sm2-fill-ms`, sobre a placa. */
+.sm2-especial[data-cta-fill] { user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+/* Botão ESPECIAL (`BotaoEspecial`: compras desde 18/11/2026; também o CTA principal desde 29/11/2026, pedido do dono): placa dourada em pedra turquesa escura, fatiada em 3 (pontas fixas, miolo liso que estica).
    Arte 580x146 por estado; a ponta tem 110 px na arte e 40 px na tela (altura 56 px: escala 0,38). Texto/custo por cima, nunca na arte. */
 .sm2-especial {
   box-sizing: border-box; position: relative; display: inline-flex; align-items: center; justify-content: center; height: 56px; min-width: 44px; /* altura FIXA: as pontas só batem com a arte a 56 px */
@@ -7485,7 +7483,7 @@ button.sm2-hex-row {
   &[data-especial-width="full"] { width: 100%; }
   &[data-especial-width="auto"] { min-width: 200px; }
   &:active:not(:disabled), &[data-especial-state="pressed"]:not(:disabled) { transform: translateY(2px); border-image-source: url('./assets/soulmon/ui/btn-especial-press.webp'); }
-  &:focus-visible { outline: 2px solid #FBF1D2; outline-offset: 2px; filter: drop-shadow(0 0 2px #F2C25B); }
+  &:focus-visible { outline: 2px solid var(--sm2-primary-ink); outline-offset: 2px; filter: drop-shadow(0 0 2px #F2C25B); }
   &:disabled { cursor: not-allowed; border-image-source: url('./assets/soulmon/ui/btn-especial-off.webp'); color: #C9D2D0; transform: none; }
 }
 .sm2-especial[data-especial-variant="pve"] { border-image-source: url('./assets/soulmon/ui/btn-pve.webp'); }
@@ -7516,14 +7514,15 @@ button.sm2-hex-row {
 .sm2-especial[data-especial-variant="rift"]:disabled { color: #8A9895; text-shadow: none; }
 .sm2-especial[data-especial-variant="rift"] [data-energy-cost] { color: #8A2F12; }
 .sm2-especial[data-especial-variant="rift"]:disabled [data-energy-cost] { color: #B5503A; }
+.sm2-especial[data-cta-button] .sm2-especial-label { margin: 0 -10px; } /* CTA: rótulo longo ocupa as pontas lisas em 320 px */
 .sm2-especial-label { white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; gap: var(--sm2-space-3); text-align: center; }
-.sm2-cta[data-cta-filling="true"] .sm2-cta-label { text-shadow: 0 0 3px rgba(2, 20, 19, .95), 0 1px 2px rgba(2, 20, 19, .95); }
-.sm2-cta-fill { position: absolute; inset: 0; z-index: 0; pointer-events: none; transform: scaleX(0); transform-origin: left center;
+.sm2-especial[data-cta-filling="true"] .sm2-cta-label { text-shadow: 0 0 3px rgba(2, 20, 19, .95), 0 1px 2px rgba(2, 20, 19, .95); }
+.sm2-cta-fill { position: absolute; inset: 7px 0; z-index: 0; pointer-events: none; transform: scaleX(0); transform-origin: left center;
   background: linear-gradient(90deg, #12877D, #2FD6C4); box-shadow: 0 0 14px 2px rgba(77, 240, 220, .75); }
 .sm2-cta-fill::after { content: ""; position: absolute; top: 0; right: 0; bottom: 0; width: 3px; background: #9FFFF2; box-shadow: 0 0 10px 3px rgba(159, 255, 242, .9); }
-.sm2-cta[data-cta-filling="true"] .sm2-cta-fill { transform: scaleX(1); transition: transform var(--sm2-fill-ms, 1200ms) linear; }
-.sm2-cta-label { display: inline-flex; align-items: center; justify-content: center; gap: var(--sm2-space-3); text-align: center; }
-/* Secundária do CTA (`CtaTextButton`, §316c, 13/11/2026, pedido do dono): ao lado de um `.sm2-cta` a outra ação é SÓ TEXTO —
+.sm2-especial[data-cta-filling="true"] .sm2-cta-fill { transform: scaleX(1); transition: transform var(--sm2-fill-ms, 1200ms) linear; }
+.sm2-cta-label { position: relative; z-index: 1; display: inline-flex; align-items: center; justify-content: center; gap: var(--sm2-space-3); text-align: center; }
+/* Secundária do CTA (`CtaTextButton`, §316c, 13/11/2026, pedido do dono): ao lado de um `CtaButton` a outra ação é SÓ TEXTO —
    sem fundo, sem borda, cor quieta; o sublinhado aparece ao tocar (e no hover/foco) como affordance; alvo >= 44. Fundo escuro
    (sala de descanso) usa `--sm2-viewport-ink`. */
 .sm2-cta-texto {
@@ -7678,6 +7677,9 @@ body[data-modal-open] .sm2-area-back:not([aria-modal="true"] .sm2-area-back):not
 }
 .sm2-moldura-sheet .sm2-moldura-modal__conteudo { padding-bottom: 0; }
 /* Diálogo centrado (`RitualDialog`): o miolo rola e carrega o respiro/gap que o cartão liso tinha. */
+.sm2-moldura-popup-ritual { overflow: hidden; box-shadow: 0 8px 24px rgba(0, 0, 0, .45); }
+.sm2-moldura-popup-ritual .sm2-moldura-modal__conteudo { overflow-y: auto; padding: 0 0 var(--sm2-moldura-pad-b); }
+.sm2-popup-ritual-corpo { display: flex; flex-direction: column; flex-shrink: 0; gap: 12px; padding: 8px var(--sm2-moldura-pad-x) 0; }
 .sm2-moldura-ritual { overflow: hidden; box-shadow: 0 8px 24px rgba(0, 0, 0, .45); }
 .sm2-moldura-ritual .sm2-moldura-modal__conteudo { gap: 12px; overflow-y: auto; padding-left: calc(var(--u) * 5); padding-right: calc(var(--u) * 5); padding-bottom: calc(var(--u) * 9); }
 .sm2-moldura-ritual--titulo .sm2-moldura-modal__conteudo { padding-top: calc(var(--u) * 15); padding-right: calc(var(--u) * 3); scrollbar-gutter: stable; }
@@ -7686,6 +7688,16 @@ body[data-modal-open] .sm2-area-back:not([aria-modal="true"] .sm2-area-back):not
 /* Árvore da evolução: colunas com respiro; em contêiner estreito a fonte, o glow e as legendas encolhem um passo. */
 .sm2-evo-caminhos { container-type: inline-size; column-gap: var(--sm2-space-2); }
 .sm2-evo-caminhos > * { min-inline-size: 0; padding-inline: var(--sm2-space-1); }
+/* Forma BB: a mesma grade de 3 colunas dos caminhos; o rookie fica no meio e o bebê, pequeno, no cantinho ao lado dele. */
+.sm2-evo-topo { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--sm2-space-2); align-items: start; }
+.sm2-evo-topo > :last-child { grid-column: 2; grid-row: 1; }
+.sm2-evo-bb { grid-column: 1; grid-row: 1; justify-self: end; display: flex; flex-direction: column; align-items: center; gap: var(--sm2-space-1); min-inline-size: 0; }
+.sm2-evo-bb__vidro { display: grid; place-items: center; inline-size: calc(var(--sm2-space-4) * 3); aspect-ratio: 1; border-radius: 50%; border: 2px solid var(--sm2-primary-ink); overflow: hidden; }
+.sm2-evo-bb__sprite { inline-size: 80%; block-size: 80%; object-fit: contain; image-rendering: pixelated; }
+/* Com o aro de arte (spec §25.1) o vidro do bebê perde o anel em CSS e deixa o aro passar da borda. */
+.sm2-evo-bb__vidro:has(.sm2-evo-bb__aro) { position: relative; border-color: transparent; overflow: visible; }
+.sm2-evo-bb__aro { position: absolute; max-width: none; pointer-events: none; }
+.sm2-evo-bb__nome { font-family: var(--sm2-font-text); font-size: var(--sm2-text-xs); font-weight: 700; color: var(--sm2-ink); }
 @container (max-width: 380px) {
   .sm2-evo-caminhos > * { padding-inline: 0; --sm2-evo-nome-fs: calc(var(--sm2-text-xs) - 1px); --sm2-evo-glow-blur: 8px; --sm2-evo-glow-spread: 1px; --sm2-evo-hint-lh: 1.25; }
 }
@@ -7957,6 +7969,297 @@ html:not([data-ui="minimal"]) .sm2-moldura-card__base { bottom: 0; height: calc(
 .sm2-escolhedor__op--forte { font-weight: 700; }
 .sm2-escolhedor__op.sm2-escolhedor__op--forte { background: var(--sm2-primary-fill); border-color: var(--sm2-primary-fill); color: var(--sm2-on-primary); }
 .sm2-escolhedor__op.sm2-escolhedor__op--forte:active { background: var(--sm2-primary-deep); }
+/* ONBOARDING e CHOCAR DO BB (dono, 25/11/2026): chips centralizados; chamada visível sobre o fundo escuro do chocar. */
+.sm2-onb-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sm2-space-2); }
+.sm2-chocar-chamada { margin: 0 0 var(--sm2-space-3); color: var(--sm2-viewport-accent); font-size: var(--sm2-text-xl); letter-spacing: .08em; }
+/* VOLTAR DO ONBOARDING (dono, 25/11/2026): só o glifo, sem arte. */
+.sm2-onb-voltar { width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; padding: 0; border: 0; background: transparent; color: var(--sm2-ink); cursor: pointer; border-radius: var(--sm2-radius-md); -webkit-tap-highlight-color: transparent; }
+.sm2-onb-voltar:focus-visible { outline: 3px solid var(--sm2-primary-ink); outline-offset: 2px; }
+.sm2-onb-voltar:active { opacity: .7; }
+/* COACH MARK (25/11/2026, `components/coach/CoachMark`): véu, luva branca e fala. Acima de modais; a raiz não segura toque. */
+.sm2-coach { --sm2-coach-linha: black; position: fixed; inset: 0; z-index: 400; pointer-events: none; }
+.sm2-coach__veu { position: fixed; background: color-mix(in srgb, var(--sm2-coach-linha) 68%, transparent); }
+.sm2-coach[data-bloqueia="true"] .sm2-coach__veu { pointer-events: auto; }
+.sm2-coach[data-bloqueia="false"] .sm2-coach__veu { background: color-mix(in srgb, var(--sm2-coach-linha) 40%, transparent); }
+.sm2-coach .sm2-coach__veu[data-leve] { background: color-mix(in srgb, var(--sm2-coach-linha) 25%, transparent); }
+.sm2-coach__furo { position: fixed; box-sizing: border-box; border: 2px solid var(--sm2-primary-ink); border-radius: var(--sm2-radius-md); }
+.sm2-coach__luva { position: fixed; width: 56px; height: 56px; animation: sm2-coach-aponta 900ms ease-in-out infinite alternate; }
+.sm2-coach__luva[data-direcao="baixo"] { rotate: 180deg; }
+.sm2-coach__luva img { display: block; }
+@keyframes sm2-coach-aponta { from { translate: 0 0; } to { translate: 0 6px; } }
+.sm2-coach__balao { position: fixed; left: var(--sm2-space-3); right: var(--sm2-space-3); max-width: 480px; margin: 0 auto; box-sizing: border-box; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--sm2-space-2) var(--sm2-space-3); padding: var(--sm2-space-3); background: var(--sm2-surface); border: 2px solid var(--sm2-primary-ink); border-radius: var(--sm2-radius-md); color: var(--sm2-ink); font-family: var(--sm2-font-text); pointer-events: auto; }
+.sm2-coach__balao[data-posicao="topo"] { top: calc(env(safe-area-inset-top, 0px) + var(--sm2-space-3)); }
+.sm2-coach__balao[data-posicao="base"] { bottom: calc(env(safe-area-inset-bottom, 0px) + var(--sm2-space-3)); }
+.sm2-coach__npc { width: 64px; height: 64px; object-fit: contain; align-self: start; }
+.sm2-coach__npc[data-sem-alvo] { position: absolute; left: 50%; bottom: 100%; translate: -50% 0; width: min(80vw, 320px, 45vh); height: min(80vw, 320px, 45vh); object-position: bottom; pointer-events: none; }
+.sm2-coach__npc[data-sem-alvo] + .sm2-coach__fala { grid-column: 1 / -1; }
+.sm2-coach__fala p { margin: 0; font-size: var(--sm2-text-md); line-height: 1.45; overflow-wrap: anywhere; }
+.sm2-coach__nome { display: block; margin-bottom: 2px; font-size: var(--sm2-text-xs); color: var(--sm2-primary-ink); }
+.sm2-coach__botoes { grid-column: 1 / -1; display: flex; justify-content: space-between; gap: var(--sm2-space-2); }
+.sm2-coach__botoes > [data-coach-continuar] { margin-left: auto; }
+/* Ícone de tipo (spec §3.4) à esquerda do nome nos modais de criar/editar. */
+.sm2-nova-nome { display: flex; align-items: center; gap: var(--sm2-space-2); }
+.sm2-nova-nome > :not(img) { flex: 1; min-width: 0; }
+
+/* ── MOLDURA DO CORREIO (29/11/2026, pedido do dono: o MODAL INTEIRO do Papus com cara de correio). `AreaSheet moldura="correio"`: mesma
+   estrutura e posições da moldura do dono (✕ no canto esquerdo, placa de título, encaixe à direita); só a pele muda: borda de envelope
+   aéreo (turquesa/papel/cobre), base turquesa escura, etiqueta de papel no título, lacre no ✕ e carimbo à direita. Só CSS + ícones que já existem. */
+.sm2-moldura-modal.sm2-moldura-modal--correio {
+  --sm2-moldura-pad-t: calc(var(--u) * 16); --sm2-moldura-pad-b: 12px; --sm2-moldura-pad-x: calc(var(--u) * 2.5 + 8px); --sm2-moldura-pad-x-rodape: calc(var(--u) * 2.5 + 14px);
+  border: calc(var(--u) * 2.5) solid transparent; border-bottom: 0; border-radius: 18px 18px 0 0;
+  background:
+    repeating-linear-gradient(45deg, transparent 0 22px, rgba(95, 243, 224, .04) 22px 23px) padding-box,
+    linear-gradient(#12302e, #0a1c1b) padding-box,
+    repeating-linear-gradient(135deg, #1f6f68 0 12px, #f1e2bd 12px 18px, #b8713d 18px 30px, #f1e2bd 30px 36px) border-box;
+  box-shadow: 0 -8px 24px rgba(0, 0, 0, .5);
+}
+.sm2-moldura-modal--correio .sm2-moldura-modal__fundo, .sm2-moldura-modal--correio .sm2-moldura-modal__lado,
+.sm2-moldura-modal--correio .sm2-moldura-modal__topo, .sm2-moldura-modal--correio .sm2-moldura-modal__base { display: none; }
+/* Cabeçalho: aba de envelope atrás da etiqueta. As posições descontam a borda (2.5u), então ✕ e título ficam onde ficam nos prédios. */
+.sm2-moldura-modal--correio::before { content: ''; position: absolute; z-index: -1; left: 0; right: 0; top: 0; height: calc(var(--u) * 18); background: linear-gradient(#2a6a63, #17433f); clip-path: polygon(0 0, 100% 0, 100% 45%, 50% 100%, 0 45%); pointer-events: none; }
+.sm2-moldura-modal--correio .sm2-moldura-modal__placa { left: calc(var(--u) * 16); width: calc(var(--u) * 63); top: calc(var(--u) * 1.8); height: calc(var(--u) * 8.4); min-height: 30px; padding: 0 8px; box-sizing: border-box; background: #f3e4bd; border-radius: 4px; outline: 1px dashed #8a6a3c; outline-offset: -4px; box-shadow: 0 3px 8px rgba(0, 0, 0, .45); }
+.sm2-moldura-modal--correio .sm2-moldura-modal__titulo { font-family: var(--sm2-font-display); color: #2e2113; text-shadow: none; text-transform: uppercase; letter-spacing: .04em; }
+.sm2-moldura-modal--correio .sm2-moldura-dono__fechar { left: calc(var(--u) * 6); top: calc(var(--u) * 6); }
+html:not([data-ui="minimal"]) .sm2-moldura-modal--correio .sm2-area-back[data-back-icon="arrow_back"] { background: radial-gradient(circle at 35% 30%, #2f8f86, #0f4a46 72%) !important; border: 2px solid #f1e2bd !important; border-radius: 50% !important; box-shadow: 0 2px 5px rgba(0, 0, 0, .5); }
+html:not([data-ui="minimal"]) .sm2-moldura-modal--correio .sm2-area-back[data-back-icon="arrow_back"]:active:not(:disabled) { filter: brightness(.85); }
+html:not([data-ui="minimal"]) .sm2-moldura-modal--correio .sm2-area-back[data-back-icon="arrow_back"] > * { opacity: 1; color: #f7ecd0; }
+/* Carimbo postal decorativo, no lugar do ornamento da direita. */
+.sm2-moldura-modal--correio::after { content: ''; position: absolute; z-index: 3; right: calc(var(--u) * 1); top: calc(var(--u) * 1); width: calc(var(--u) * 10); height: calc(var(--u) * 10); border-radius: 50%; border: 2px dashed rgba(241, 226, 189, .75); background: url('./assets/soulmon/icones-ui/carta-correio.png') center / 68% no-repeat; transform: rotate(-12deg); pointer-events: none; }
+.sm2-moldura-modal--correio [data-area-sheet-footer] { border-top: 2px dashed rgba(241, 226, 189, .35) !important; }
+.sm2-moldura-modal--correio [data-correio-acoes] { display: flex; flex-direction: column; gap: 4px; }
+.sm2-moldura-modal--correio .sm2-cta-texto:disabled { opacity: .5; cursor: not-allowed; text-decoration: none; }
+/* Véu turquesa e balão do Papus em papel. */
+[data-area-sheet-backdrop][data-correio] { background: radial-gradient(120% 60% at 50% 18%, rgba(20, 70, 65, .82), rgba(4, 14, 14, .86)) !important; }
+[data-correio] [data-area-sheet-npc-line] { background: #f7ecd0 !important; border: 1px solid #8a6a3c !important; color: #2e2113 !important; }
+[data-correio] [data-area-sheet-npc-line] b { color: #7a4318 !important; }
+/* Caixa de entrada: cada carta é um envelope. Nova = papel claro, lacre e título forte; lida = papel pardo, sem lacre. */
+.sm2-correio-envelope { width: 100%; min-height: 64px; box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 10px 10px 10px 12px; text-align: left; cursor: pointer; font: 400 var(--sm2-text-sm)/1.35 var(--sm2-font-text); color: #2e2113; border: 1px solid #8a6a3c; border-radius: 6px; background: linear-gradient(to top right, transparent 49.2%, rgba(138, 106, 60, .3) 50%, transparent 50.8%) left top / 50% 38% no-repeat, linear-gradient(to top left, transparent 49.2%, rgba(138, 106, 60, .3) 50%, transparent 50.8%) right top / 50% 38% no-repeat, #d9c59a; box-shadow: 0 3px 6px rgba(0, 0, 0, .35); }
+.sm2-correio-envelope[data-nova] { background-color: #f7ecd0; font-weight: 700; }
+.sm2-correio-envelope:active { filter: brightness(.94); }
+.sm2-correio-envelope:focus-visible { outline: 3px solid #5ff3e0; outline-offset: 2px; }
+.sm2-correio-envelope__lacre { flex: none; width: 12px; height: 12px; border-radius: 50%; }
+.sm2-correio-envelope[data-nova] .sm2-correio-envelope__lacre { background: radial-gradient(circle at 35% 30%, #e86a5c, #9b2c22 75%); box-shadow: 0 0 0 2px #9b2c22; }
+.sm2-correio-envelope__titulo { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sm2-correio-envelope__selo { flex: none; display: flex; padding: 3px; background: #fff8e6; border: 2px dotted #8a6a3c; transform: rotate(4deg); }
+.sm2-correio-envelope__selo img { width: 28px; height: 28px; object-fit: contain; image-rendering: pixelated; }
+.sm2-correio-vazio { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 24px 12px; border: 2px dashed rgba(241, 226, 189, .35); border-radius: 8px; color: #f1e2bd; font: 400 var(--sm2-text-sm)/1.4 var(--sm2-font-text); text-align: center; }
+.sm2-correio-vazio p { margin: 0; }
+.sm2-correio-vazio__icone { width: 48px; height: 48px; background: url('./assets/soulmon/icones-ui/carta-correio.png') center / contain no-repeat; image-rendering: pixelated; }
+
+/* ── A CARTA ABERTA (`LetterModal`): papel, aba de envelope e lacre, só CSS + ícones que já existem. O papel é claro nos DOIS temas,
+   então a tinta é própria (não usa `--sm2-ink`). Sem animação nova: a entrada é a da folha (já coberta pelo movimento reduzido). */
+.sm2-carta { --carta-tinta: #2e2113; position: relative; display: flex; flex-direction: column; gap: 12px; margin: 0 0 4px; padding: 0 16px 20px; box-sizing: border-box; min-width: 0; color: var(--carta-tinta); background: radial-gradient(130% 100% at 50% 30%, #f7ecd0 55%, #e2cb9c 100%); border: 1px solid #8a6a3c; border-radius: 4px; box-shadow: 0 6px 14px rgba(0, 0, 0, .45), inset 0 0 0 4px rgba(138, 106, 60, .14); font-family: var(--sm2-font-text); overflow-wrap: anywhere; }
+.sm2-carta__aba { height: 44px; margin: 0 -16px; background: linear-gradient(#d3b57c, #e6d2a4); clip-path: polygon(0 0, 100% 0, 50% 100%); }
+.sm2-carta__lacre { align-self: center; margin-top: -38px; width: 56px; height: 56px; display: flex; align-items: center; justify-content: center; position: relative; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #2f8f86, #0f4a46 70%); box-shadow: 0 2px 4px rgba(0, 0, 0, .4), 0 0 0 3px #17605a; }
+.sm2-carta__lacre img { width: 40px; height: 40px; object-fit: contain; image-rendering: pixelated; }
+.sm2-carta__titulo { margin: 0; text-align: center; font: 700 var(--sm2-text-lg)/1.2 var(--sm2-font-display); color: var(--carta-tinta); }
+.sm2-carta__corpo { margin: 0; font-size: var(--sm2-text-md); line-height: 1.5; white-space: pre-line; }
+.sm2-carta__premio { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 2px dashed #8a6a3c; border-radius: 8px; background: rgba(255, 255, 255, .35); }
+.sm2-carta__premio img { flex: none; width: 48px; height: 48px; object-fit: contain; image-rendering: pixelated; }
+.sm2-carta__premio p { margin: 0; min-width: 0; font-size: var(--sm2-text-sm); line-height: 1.45; }
+
+/* ── HOME NOVA (dono, 29/11/2026: "é pra ficar exatamente assim") ──────────
+   Mockup 379×818. Fundo e moldura ficam na camada `.sm2-home-bg` (fixed, z 0,
+   sem toque), ATRÁS de toda a UI. Só no tema escuro: a arte é noturna e a tinta
+   do tema claro não passa AA sobre ela. A moldura é só TOPO e BASE (dono,
+   30/11/2026: sem molduras laterais), na proporção da arte, com as pontas dos
+   trilhos esmaecidas; o conteúdo usa a largura toda, nas margens do mockup. */
+.sm2-home-moldura { display: none; }
+[data-theme="dark"] .sm2-home-bg::after {
+  background: linear-gradient(rgba(8, 25, 26, .45), rgba(8, 25, 26, .45)), url('./assets/backgrounds/home-fundo.webp') center / cover no-repeat;
+  opacity: 1;
+}
+[data-theme="dark"] .sm2-home-moldura {
+  display: flex;
+  flex-direction: column;
+  position: absolute;
+  z-index: 1;
+  /* O topo sobe um pouco: só as folhas aparecem e o cristal fica acima da placa do nome. */
+  top: calc(env(safe-area-inset-top, 0px) - min(6vw, 24px) - var(--sm2-home-sobe));
+  bottom: env(safe-area-inset-bottom, 0px);
+  left: env(safe-area-inset-left, 0px);
+  right: env(safe-area-inset-right, 0px);
+  max-width: 560px;
+  margin-inline: auto;
+}
+.sm2-home-moldura::before {
+  content: "";
+  flex: none;
+  aspect-ratio: 530 / 250;
+  background: url('./assets/backgrounds/home-moldura-topo.webp') center / 100% 100% no-repeat;
+  -webkit-mask-image: linear-gradient(#000 45%, transparent 85%);
+  mask-image: linear-gradient(#000 45%, transparent 85%);
+}
+.sm2-home-moldura > i { flex: 1 1 0; min-height: 0; }
+.sm2-home-moldura::after {
+  content: "";
+  flex: none;
+  aspect-ratio: 530 / 200;
+  background: url('./assets/backgrounds/home-moldura-base.webp') center / 100% 100% no-repeat;
+  -webkit-mask-image: linear-gradient(transparent 15%, #000 65%);
+  mask-image: linear-gradient(transparent 15%, #000 65%);
+}
+/* A faixa do pet e o pé da cena deixam o fundo aparecer. */
+[data-theme="dark"] .sm-pet-sticky { background-color: transparent; }
+[data-theme="dark"] .sm-pet-sticky::before { content: none; }
+[data-theme="dark"] .sm3-home-sticky .sm3-cena::before,
+[data-theme="dark"] .sm3-home-sticky .sm3-cena::after { content: none; }
+[data-theme="dark"] .sm3-cena[data-cena-pintada] .sm3-cena-viewport .sm2-viewport-screen,
+[data-theme="dark"] .sm3-cena[data-cena-pintada] .sm3-cena-viewport .sm2-viewport-glass { background-color: transparent !important; }
+/* Dormindo: o véu da noite some junto com o pé da arte, sem quina sobre o fundo. */
+[data-theme="dark"] .sm3-cena[data-cena-pintada] [data-sleep-veil] {
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 70px), transparent calc(100% - 42px));
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 70px), transparent calc(100% - 42px));
+}
+/* Costuras curtas da cena (eram 44px em cima e embaixo). */
+.sm3-home-sticky .sm3-cena::before { height: 16px; }
+.sm3-home-sticky .sm3-cena::after { height: 12px; }
+
+/* ── TOPO: medalhão (x 0–57, y 14–69) · placa do nome (y 30–59) · botões (y 31–58) ── */
+/* O topo da Home sobe para dentro da área segura (dono, 30/11/2026): até 20px, nunca mais que 60% do recorte; sem recorte, não sobe. */
+:root { --sm2-home-sobe: min(20px, env(safe-area-inset-top, 0px) * .6); }
+[data-theme="dark"] [data-home-col] .sm2-hud { margin-top: calc(-1 * var(--sm2-home-sobe)); margin-bottom: -2px; }
+[data-theme="dark"] .sm2-hud-brand { position: relative; }
+[data-theme="dark"] .sm2-hud-brand [data-hud-leading] { margin-left: -16px; }
+[data-theme="dark"] .sm2-hud-brand [data-profile-avatar-btn] { transform: translate(18px, 9px) scale(1.18); }
+[data-theme="dark"] .sm2-hud-brand [data-profile-avatar-overlay] { top: 50% !important; }
+[data-theme="dark"] .sm2-hud-brand [data-profile-avatar-btn]:has([data-avatar-frame="basico"])::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 57px;
+  height: 57px;
+  transform: translate(-50%, -50%);
+  background: url('./assets/backgrounds/home-medalhao.webp') center / 100% 100% no-repeat;
+  pointer-events: none;
+}
+[data-theme="dark"] .sm2-hud-brand [data-profile-level] {
+  z-index: 23 !important;
+  right: auto !important;
+  left: 50%;
+  bottom: -4px !important;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-size: var(--sm2-text-xs) !important;
+}
+[data-theme="dark"] .sm2-hud-brand [data-hud-center] {
+  position: absolute;
+  left: 96px;
+  right: 100px;
+  top: 19px;
+  height: 29px;
+  justify-content: center;
+  background: url('./assets/backgrounds/home-placa.svg') center / 100% 100% no-repeat;
+}
+[data-theme="dark"] .sm2-hud-brand .sm2-home-petname,
+[data-theme="dark"] .sm2-hud-brand .sm2-hud-wordmark {
+  max-width: calc(100% - 28px) !important;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--sm2-text-md);
+  line-height: 29px;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  color: var(--sm2-ink);
+}
+@media (max-width: 360px) {
+  [data-theme="dark"] .sm2-hud-brand [data-hud-center] { left: 82px; right: 92px; }
+  [data-theme="dark"] .sm2-hud-brand .sm2-home-petname,
+  [data-theme="dark"] .sm2-hud-brand .sm2-hud-wordmark { font-size: var(--sm2-text-sm); letter-spacing: .12em; max-width: calc(100% - 16px) !important; }
+}
+/* Mapa, carta e missões lado a lado: [!] [carta] [mapa]. Alvo 34×44 (sem sobrepor o vizinho). */
+[data-theme="dark"] .sm2-corner-link:has([data-corner-map-icon]),
+[data-theme="dark"] [data-mail-link],
+[data-theme="dark"] [data-missions-link]:not([data-missions-row="0"]) {
+  top: calc(max(env(safe-area-inset-top, 0px), var(--sm2-topbar-push, 0px)) + 22px - var(--sm2-home-sobe)) !important;
+  width: 40px !important;
+  height: 44px !important;
+}
+[data-theme="dark"] .sm2-corner-link:has([data-corner-map-icon]) { right: 8px !important; }
+[data-theme="dark"] [data-mail-link] { right: 48px !important; }
+[data-theme="dark"] [data-missions-link][data-missions-row="1"] { right: 48px !important; }
+[data-theme="dark"] [data-missions-link][data-missions-row="2"] { right: 88px !important; }
+[data-theme="dark"] .sm2-corner-link [data-corner-map-icon],
+[data-theme="dark"] [data-mail-link] [data-mail-icon],
+[data-theme="dark"] [data-missions-link]:not([data-missions-row="0"]) > span {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 33px !important;
+  height: 34px !important;
+  transform: none !important;
+  background: center / 100% 100% no-repeat;
+}
+[data-theme="dark"] .sm2-corner-link [data-corner-map-icon] { background-image: url('./assets/backgrounds/home-btn-mapa.webp'); }
+[data-theme="dark"] [data-mail-link] [data-mail-icon] { background-image: url('./assets/backgrounds/home-btn-carta.webp'); }
+[data-theme="dark"] [data-mail-link] [data-mail-icon] > :not([data-mail-dot]),
+[data-theme="dark"] .sm2-corner-link [data-corner-map-icon] > * { visibility: hidden; }
+[data-theme="dark"] [data-missions-link]:not([data-missions-row="0"]) > span { background-image: url('./assets/backgrounds/home-btn-vazio.webp'); }
+[data-theme="dark"] [data-missions-link]:not([data-missions-row="0"]) > span > * { transform: scale(.8); flex: none; }
+[data-theme="dark"] [data-missions-link][data-mission-mark-home="available"]:not([data-missions-row="0"]) > span { background-image: url('./assets/backgrounds/home-btn-missao.webp'); }
+[data-theme="dark"] [data-missions-link][data-mission-mark-home="available"]:not([data-missions-row="0"]) > span > * { visibility: hidden; }
+
+/* ── PAINEL DE STATUS (y 298–331) e os 3 botões (32×32, y 300–332) ────────── */
+[data-theme="dark"] .sm3-home-sticky .sm3-stats {
+  left: 16px;
+  bottom: 7px;
+  height: 33px;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 0 14px;
+  gap: 10px;
+  background: url('./assets/backgrounds/home-painel.webp') center / 100% 100% no-repeat;
+  border: 0;
+}
+[data-theme="dark"] .sm3-home-sticky .sm3-cuidar { right: 16px; bottom: 4px; gap: 8px; }
+@media (max-width: 360px) {
+  [data-theme="dark"] .sm3-home-sticky .sm3-cuidar { right: 8px; gap: 4px; }
+  [data-theme="dark"] .sm3-home-sticky .sm3-stats { left: 8px; padding: 0 8px; gap: 6px; }
+}
+[data-theme="dark"] .sm3-cuidar .sm3-cuidado {
+  width: 38px;
+  height: 38px;
+  border: 0;
+  border-radius: var(--sm2-radius-sm);
+  background: center / 100% 100% no-repeat;
+}
+[data-theme="dark"] .sm3-cuidado[data-cuidado="mochila"] { background-image: url('./assets/backgrounds/home-btn-mochila.webp'); }
+[data-theme="dark"] .sm3-cuidado[data-cuidado="banho"] { background-image: url('./assets/backgrounds/home-btn-banho.webp'); }
+[data-theme="dark"] .sm3-cuidado[data-cuidado="dormir"] { background-image: url('./assets/backgrounds/home-btn-luz.webp'); }
+[data-theme="dark"] .sm3-cuidado > img,
+[data-theme="dark"] .sm3-cuidado > svg { visibility: hidden; }
+/* Dormindo o botão precisa dizer "apagada": moldura vazia + o glifo do app. */
+[data-theme="dark"] .sm3-cuidado[data-cuidado="dormir"][data-on] { background-image: url('./assets/backgrounds/home-btn-cuidado-vazio.webp'); box-shadow: 0 0 8px color-mix(in srgb, var(--sm2-viewport-ink) 50%, transparent); }
+[data-theme="dark"] .sm3-cuidado[data-cuidado="dormir"][data-on] > img { visibility: visible; width: 26px; height: 26px; }
+[data-theme="dark"] .sm3-cuidado-inerte { outline: 1px dashed var(--sm2-viewport-ink); outline-offset: 1px; }
+
+/* ── "+", lista e dock do chat ────────────────────────────────────────────── */
+[data-theme="dark"] [data-home-scroll] .sm3-add > span {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  color: transparent;
+  background: url('./assets/backgrounds/home-btn-mais.webp') center / 100% 100% no-repeat;
+}
+[data-theme="dark"] .sm3-dock.sm-chat-fixed {
+  padding: 6px calc(6px + clamp(0px, 100vw - 360px, 19px)) calc(18px + env(safe-area-inset-bottom, 0px)) 6px;
+  background: none;
+}
+[data-theme="dark"] .sm3-dock .sm3-term { height: 41px; }
+
+/* Lista no ritmo do mockup: TODAY y 365, linhas de 51, caixa em x 28, nome em x 66. */
+/* A lista termina no topo do dock (como no mockup): nada rola por baixo dele, e a base da moldura fica limpa. */
+[data-theme="dark"] [data-home-scroll] { margin-top: -30px; margin-bottom: calc(env(safe-area-inset-bottom, 0px) + 59px); padding-bottom: 8px !important; padding-right: clamp(0px, 100vw - 360px, 19px); }
+[data-theme="dark"] [data-home-scroll] #lista-do-dia { margin-bottom: -16px; }
+[data-theme="dark"] [data-home-scroll] .sm2-ritual-list { padding: 0 2px; }
+[data-theme="dark"] [data-home-scroll] .sm3-hoje-head { padding-left: 2px; padding-right: 12px; }
+[data-theme="dark"] [data-home-scroll] .sm3-secao { padding: 6px 0 2px 2px; }
+[data-theme="dark"] [data-home-scroll] .sm2-ritual ~ .sm3-secao { padding: 17px 0 14px 2px; border-top: 1px solid var(--sm2-line); }
+[data-theme="dark"] [data-home-scroll] .sm2-ritual-row { min-height: 51px; gap: 4px !important; }
+[data-theme="dark"] [data-home-scroll] [data-ritual-below]:empty { padding: 0 !important; }
 /* MODAL DE RESULTADO DE FORJA (23/11/2026): arte + nome + efeito no popup central; largura vem do `ModalSheet` (<= 328px), nada fixo aqui. */
 .sm2-forja-resultado { display: grid; justify-items: center; gap: var(--sm2-space-2); text-align: center; padding: var(--sm2-space-2) 0; }
 .sm2-forja-resultado-arte { display: inline-flex; align-items: center; justify-content: center; min-width: 56px; min-height: 56px; }
@@ -7992,7 +8295,6 @@ html:not([data-ui="minimal"]) .sm2-moldura-card__base { bottom: 0; height: calc(
 .sm2-nova-corpo[data-edit-corpo="excluir"] { --sm2-nova-rodape: calc(var(--sm2-space-4) + 44px + 8px + 44px + var(--sm2-space-4) + env(safe-area-inset-bottom, 0px)); }
 .sm2-nova-form { display: flex; flex-direction: column; gap: var(--sm2-space-4); margin: 0; }
 .sm2-nova-cat { display: flex; flex-direction: column; gap: var(--sm2-space-2); }
-.sm2-nova-cat [data-testid="category-points"] { margin-top: var(--sm2-space-3); }
 
 /* Anel de ramo de evolução (tarefa 23) */
 .sm2-evo-ring { position: relative; display: inline-flex; align-items: center; justify-content: center; inline-size: 36px; block-size: 36px; }
@@ -8013,7 +8315,9 @@ html:not([data-ui="minimal"]) .sm2-moldura-card__base { bottom: 0; height: calc(
 .sm2-day-square[aria-pressed="true"] { background-color: var(--sm2-primary-fill); color: var(--sm2-on-primary); border-color: transparent; }
 .sm2-day-square:disabled { opacity: 0.4; cursor: default; }
 [data-quando] { display: flex; flex-direction: column; gap: var(--sm2-space-2); min-inline-size: 0; }
-[data-quando-controles] { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--sm2-space-4); min-inline-size: 0; }
+[data-quando-titulo] { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: var(--sm2-space-4); min-inline-size: 0; }
+/* Box Poder/Harmonia/Benevolência (spec 2.1/3.3, 29/11/2026): o mesmo em toda área de atividade. */
+.sm2-attr-box { display: flex; flex-wrap: wrap; justify-content: space-around; align-items: center; gap: var(--sm2-space-1); box-sizing: border-box; min-block-size: 44px; padding: var(--sm2-space-2) var(--sm2-space-1); border: 1px solid var(--sm2-line); border-radius: var(--sm2-radius-md); background: var(--sm2-surface-2); }
 /* Arte final do Evolution Center (P5 evo-assets): conectores A, nó A, cadeado B. */
 .sm2-evo-ligacao { position: relative; inline-size: 100%; block-size: var(--sm2-space-5); margin-block: 0; --sm2-evo-fio: 2px; }
 .sm2-evo-ligacao--join { transform: scaleY(-1); }
@@ -8036,6 +8340,15 @@ html:not([data-ui="minimal"]) .sm2-moldura-card__base { bottom: 0; height: calc(
 .sm2-evo-no-arte[data-node-art="forecast"] { border-style: dashed; }
 .sm2-evo-no-arte[data-node-art="locked"] { border-color: color-mix(in srgb, var(--sm2-no-cor, var(--sm2-muted)) 45%, transparent); }
 .sm2-evo-no-arte[data-busy="true"] { opacity: .75; border-style: dashed; }
+/* Aro de arte do nó (spec §25.1): o estado vai no brilho/apagamento; a cor do ramo acende o aro atual e o previsto. */
+.sm2-evo-aro { display: block; }
+.sm2-evo-aro[data-node-art="current"] { filter: drop-shadow(0 0 6px var(--sm2-no-cor, var(--sm2-primary-ink))); }
+.sm2-evo-aro[data-node-art="forecast"] { opacity: .75; filter: drop-shadow(0 0 3px var(--sm2-no-cor, var(--sm2-primary-deep))); }
+.sm2-evo-aro[data-node-art="reached"] { filter: drop-shadow(0 0 2px var(--sm2-no-cor, transparent)); }
+.sm2-evo-aro[data-node-art="locked"] { opacity: .45; filter: grayscale(1); }
+.sm2-evo-aro[data-busy="true"] { opacity: .6; }
+/* Cabeçalho ilustrado dos cards do Bosque (spec §13, 960×320). */
+.sm2-grove-card-art { display: block; width: 100%; height: auto; aspect-ratio: 3 / 1; object-fit: cover; border-radius: var(--sm2-radius-md); }
 
 /* Barra de evolução B (`evolution/EvoBar.tsx`): moldura 480×128 por largura do contêiner; canal medido no PNG (x 19–456, y 58–68). */
 .sm2-evo-barra { position: relative; inline-size: 100%; aspect-ratio: 480 / 128; margin-block: -5%; }
@@ -8059,3 +8372,27 @@ html:not([data-ui="minimal"]) .sm2-moldura-card__base { bottom: 0; height: calc(
 /* >>> UI MINIMAL */
 /* CSS da pele minimal (`html[data-ui="minimal"]`) mora SÓ aqui, sem arte (url/--arte/border-image). Hoje vazio: a minimal é a base de tokens. */
 /* <<< UI MINIMAL */
+
+/* TELAS DE LOADING SAZONAIS e ABERTURA (29/11/2026): TELA CHEIA em qualquer proporção. A arte 9:16 cobre a tela; o corte
+   nunca passa da área segura (nas laterais fica ao menos 80% da arte: 125cqw; na altura, de 2% a 70%: 82.7cqh) e o que
+   sobra é o fundo estendido (a própria arte, desfocada). Medidas internas em % da arte; texto das dicas entre 22% e 70%.
+   Sem animação própria (a `.sm2-loadbar` já respeita movimento reduzido). */
+.sm2-loading-sazonal { position: fixed; inset: 0; z-index: 6500; overflow: hidden; background: var(--sm2-viewport-bg); container-type: size; }
+.sm2-intro-tela { container-type: size; }
+.sm2-fundo-estendido { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: blur(18px) brightness(.6); transform: scale(1.12); pointer-events: none; }
+.sm2-quadro-seguro {
+  --qw: min(max(100cqw, 56.25cqh), 125cqw, 82.7cqh); --qh: calc(var(--qw) * 16 / 9);
+  position: absolute; left: 50%; right: auto; bottom: auto; transform: translateX(-50%);
+  top: calc(max(min(100cqh - var(--qh), 0px), var(--qh) * -0.02) + max(0px, (100cqh - var(--qh)) / 2));
+  width: var(--qw); height: var(--qh);
+}
+/* Deitado, as bordas laterais da arte se dissolvem no fundo estendido. */
+@container (orientation: landscape) {
+  .sm2-quadro-seguro { -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+}
+.sm2-loading-quadro { container-type: size; }
+.sm2-loading-quadro > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.sm2-loading-barra { position: absolute; left: 0; right: 0; top: 65%; display: flex; justify-content: center; }
+.sm2-loading-texto { position: absolute; left: 12%; right: 12%; top: 22%; height: 48%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3cqh; text-align: center; overflow: hidden; }
+.sm2-loading-rotulo { margin: 0; font-family: var(--sm2-font-pixel); font-size: var(--sm2-text-sm); letter-spacing: .16em; text-transform: uppercase; color: var(--sm2-primary-ink); }
+.sm2-loading-dica { margin: 0; font-family: var(--sm2-font-text); font-size: clamp(var(--sm2-text-sm), 5cqw, var(--sm2-text-lg)); line-height: var(--sm2-leading-body); color: var(--sm2-ink); text-wrap: balance; }

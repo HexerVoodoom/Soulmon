@@ -63,7 +63,7 @@ afterEach(() => vi.unstubAllGlobals());
 describe('corpo da requisição', () => {
   it('sem `background`; campos documentados; image_urls só com referência', () => {
     const b = hfRequestBody({}, 'alpha', 'p', undefined);
-    expect(b).toEqual({ prompt: 'p', quality: 'low', resolution: '1k', aspect_ratio: '1:1', moderation: 'auto', enhance_prompt: false });
+    expect(b).toEqual({ prompt: 'p', quality: 'low', resolution: '1k', aspect_ratio: '1:1', moderation: 'low', enhance_prompt: false });
     expect('background' in b).toBe(false);
     expect(hfRequestBody({}, 'alpha', 'p', ['https://x/y']).image_urls).toEqual(['https://x/y']);
   });

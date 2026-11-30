@@ -104,12 +104,14 @@ import { normalizeCrossings } from '../utils/travessiasSave';
 import type { CrossingsState } from '../types/travessias';
 import { migrateWeeklyLegacy, type WeeklyMissionProgress } from '../utils/weeklyMissions';
 import { sanitizeBuildingQuests, settleRetiredListed, type BuildingQuestState } from '../utils/buildingQuests';
-import { sanitizeMissionsClaimed } from '../utils/missions';
+import { migrateFairMission, sanitizeMissionsClaimed } from '../utils/missions';
 import { sanitizeFeats, type Feats } from '../utils/feats';
 import { sanitizeDailyMissions, sanitizeFirstTimes, seedFirstTimes, FIRST_TIMES_EMPTY, type DailyMissionsState, type FirstTimesState } from '../utils/dailyMissions';
 import { sanitizeBuildingIntrosSeen, seedBuildingIntrosSeen } from '../utils/buildingIntro';
 import { sanitizeMindGameTutorials, type MindGameTutorials } from '../utils/mente/mindTutorials';
 import { sanitizeMapTutorialSeen } from '../utils/welcomeTourGate';
+import { sanitizeCoachSeen } from '../utils/coachSeen';
+import { sanitizeAreaIntrosSeen } from '../utils/areaIntro';
 import { sanitizeFocusLoot, type FocusLootLedger } from '../utils/focusExpedition';
 import { sanitizeDayPlan, type DayPlan } from '../utils/dayPlan';
 import {
@@ -133,6 +135,7 @@ import { migrateBestiary } from '../utils/bestiaryMigrate';
 import { migrateCatalogHabitDaily } from '../utils/catalogHabitMigrate';
 import { loadCatalog } from '../data/catalogoCarga';
 import { concederFundador, sanitizeFundadorAvisados, sanitizeFundadorDias, sanitizeFundadorPremios, sanitizeFundadorUltimoDia } from '../utils/fundador';
+import { curarPosseEarlyAccess, sanitizeEaDias, sanitizeEaIds } from '../utils/earlyAccess';
 import { sanitizeDefeatedElements } from '../utils/elementDex';
 import { sanitizeLibraryAck, type LibraryAck } from '../utils/libraryNew';
 import { sanitizeStrayPlayersSeen, type StrayPlayerSeen } from '../utils/strayPlayers';
@@ -644,14 +647,16 @@ export interface GameState {
   missionsClaimed?: string[];
   /** Feitos vitalícios dos recursos (rodada 6, `utils/feats.ts`): alimentam as conquistas de reconhecimento. Ausente = zero. */
   feats?: Feats;
-  /** Apresentações de prédio já vistas (08/10/2026, `utils/buildingIntro.ts`): ids `<área>.<lote>`. O NPC se apresenta UMA vez por
-   *  prédio, quando o Vínculo o abre. Ausente/lixo na carga = semeado com tudo que já está aberto no Vínculo daquela carga —
-   *  save existente nunca re-dispara apresentação do que o jogador já usa. */
+  /** Lista legada das apresentações por lote (08/10/2026; as intros por lote saíram em 29/11/2026). Hoje só a do mensageiro (`npc.mensageiro`) a usa. */
   buildingIntrosSeen?: string[];
   /** O tutorial do MAPA já abriu (14/10/2026, `utils/welcomeTour.ts` › `MAP_TOUR_STEPS`): ele abre UMA vez, na 1ª abertura do Mapa,
    *  e visto OU pulado grava `true`. Campo ausente na carga: `sanitizeMapTutorialSeen` — save com progresso (ou com o tour de
    *  boas-vindas já visto) vira `true` e nunca re-dispara; save vazio (jogador novo) vira `false`. */
   mapTutorialSeen?: boolean;
+  /** Tutoriais de apontar já vistos (`utils/coachSeen.ts`, ex.: `'home:ambra'`), gravados AO MOSTRAR. Ausente/lixo na carga = `[]`; quem pode ver o da Home é decidido por `shouldStartHomeCoach` (só o dia do onboarding, sem progresso). */
+  coachSeen?: string[];
+  /** Prédios do Mapa cuja intro de 1ª visita já apareceu (`utils/areaIntro.ts`): ids de área. Gravado AO MOSTRAR; ausente = `[]`. */
+  areaIntrosSeen?: string[];
   /** Tutorial da 1ª abertura de Eco/Trilha/Colcha (26/10/2026, `utils/mente/mindTutorials.ts`): `{ eco?: true, zip?: true, patches?: true }`, gravado AO MOSTRAR. Ausente/lixo na carga = `{}` (mostra 1× por jogo, pulável). */
   mindGameTutorials?: MindGameTutorials;
   /** O último nível do Vínculo CELEBRADO (display de level up, 11/10/2026, `utils/levelUp.ts`). O nível em si
@@ -685,7 +690,7 @@ export interface GameState {
   /** Dia do jogador em que concluiu uma sessão da Oficina: abre o Calabouço naquele dia (§239). */
   dungeonKeyDay?: string;
   /** Recibos da jornada do foco já creditados no dia (§247). */
-  journeyCredited?: { day: string; ids: string[] };
+  journeyCredited?: { day: string; ids: string[]; older?: { day: string; ids: string[] } };
   /** beta12 §G: balões dourados já tocados HOJE (`balaoDourado:<tipo>:<AAAA-MM-DD>` → true; só o dia corrente; `utils/balaoDourado.ts`). Opcional: save antigo não tem. */
   balaoDourado?: BalaoDispensados;
   /** beta12 §J: check automático por recurso já feito (`<AAAA-MM-DD>|<id da atividade>`; só o dia corrente; `utils/tarefaLink.ts`). Garante 1×/dia e nunca desmarca. Opcional. */
@@ -762,6 +767,10 @@ export interface GameState {
   fundadorPremios?: string[];
   /** Prêmios do Fundador cujo popup já foi mostrado (aditivo; ausente = nenhum). */
   fundadorAvisados?: string[];
+  /** EARLY ACCESS (29/11/2026, `utils/earlyAccess.ts`): dias ativos e prêmios CONFIRMADOS PELO SERVIDOR, e popups já vistos. */
+  eaDias?: string[];
+  eaPremios?: string[];
+  eaAvisados?: string[];
   /** 🌳 TALENTOS do usuário (Combate v3 / PR7). Um id por GRAU comprado (`utils/talents.ts`); o resto (pontos, bônus) é
    *  derivado do Vínculo (`bondLevelFor(totalXP)`, nunca persistido). Vetor inválido é descartado na carga e no servidor
    *  (`functions/api/save.js`). Sobrevive à degeneração. Leitura: `?? []`. */
@@ -1010,7 +1019,7 @@ export interface GameState {
 }
 
 export function getMaxHPForStage(stage: GameState['evolutionStage']): number {
-  if (isBBStage(stage)) return BB_MAX_HP; // Forma BB (D3): HP 6, e nada o tira (utils/bbStage.ts)
+  if (isBBStage(stage)) return BB_MAX_HP; // Forma BB: HP 1, e nada o tira (utils/bbStage.ts)
   return MAX_HP_BY_FORM[getStageLevel(stage)];
 }
 
@@ -1369,7 +1378,7 @@ function hydrateSave(rawState: Partial<GameState>): GameState {
     new Date(),
   );
   // 🔄 Concessão única do beta (`utils/betaResetGrant.ts`): idempotente pela flag `grants`.
-  return concederFundador(applyBetaResetGrant({
+  return curarPosseEarlyAccess(concederFundador(applyBetaResetGrant({
         ...loadedState,
         // Não basta ser array: cada ITEM é percorrido sem checagem (a virada faz
         // `activity.steps.length`). Item irrecuperável é DESCARTADO.
@@ -1631,13 +1640,16 @@ function hydrateSave(rawState: Partial<GameState>): GameState {
         // Caderno saiu das diárias (12/11/2026): o que estava pronto e sem resgate é pago aqui (`settleRetiredListed`), nada pendente se perde.
         buildingQuests: settleRetiredListed(sanitizeBuildingQuests(loadedState.buildingQuests), playerDayKey(new Date(), ancoraDoDia), bondLevelFor(num(loadedState.totalXP, 0))),
         dailyMissions: sanitizeDailyMissions(loadedState.dailyMissions),
-        missionsClaimed: sanitizeMissionsClaimed(loadedState.missionsClaimed),
-        feats: sanitizeFeats(loadedState.feats),
+        // `missionsClaimed` e `feats` passam pela migração da diária da Feira que virou conquista (29/11/2026).
+        missionsClaimed: migrateFairMission(sanitizeDailyMissions(loadedState.dailyMissions), sanitizeFeats(loadedState.feats), sanitizeMissionsClaimed(loadedState.missionsClaimed)).missionsClaimed,
+        feats: migrateFairMission(sanitizeDailyMissions(loadedState.dailyMissions), sanitizeFeats(loadedState.feats), undefined).feats,
         firstTimes: sanitizeFirstTimes(loadedState.firstTimes)
           ?? (num(loadedState.totalXP, 0) > 0 ? seedFirstTimes(bondLevelFor(num(loadedState.totalXP, 0))) : FIRST_TIMES_EMPTY),
         buildingIntrosSeen: sanitizeBuildingIntrosSeen(loadedState.buildingIntrosSeen, bondLevelFor(num(loadedState.totalXP, 0))),
         mapTutorialSeen: sanitizeMapTutorialSeen(loadedState.mapTutorialSeen, loadedState as Record<string, any>, readLocal(STORAGE_KEYS.WELCOME_TOUR_SHOWN) === 'true'),
         mindGameTutorials: sanitizeMindGameTutorials(loadedState.mindGameTutorials),
+        coachSeen: sanitizeCoachSeen(loadedState.coachSeen ?? []),
+        areaIntrosSeen: sanitizeAreaIntrosSeen(loadedState.areaIntrosSeen ?? []),
         lastCelebratedLevel: sanitizeCelebratedLevel(loadedState.lastCelebratedLevel),
         focusLoot: sanitizeFocusLoot(loadedState.focusLoot),
         dayPlan: sanitizeDayPlan(loadedState.dayPlan),
@@ -1931,7 +1943,10 @@ function hydrateSave(rawState: Partial<GameState>): GameState {
         fundadorUltimoDia: sanitizeFundadorUltimoDia(loadedState.fundadorUltimoDia),
         fundadorPremios: sanitizeFundadorPremios(loadedState.fundadorPremios),
         fundadorAvisados: sanitizeFundadorAvisados(loadedState.fundadorAvisados),
-      } as GameState));
+        eaDias: sanitizeEaDias(loadedState.eaDias),
+        eaPremios: sanitizeEaIds(loadedState.eaPremios),
+        eaAvisados: sanitizeEaIds(loadedState.eaAvisados),
+      } as GameState)));
 }
 
 /** Estado de instalação nova. Também é o fallback de qualquer falha de carga. */
@@ -1952,6 +1967,8 @@ function freshGameState(): GameState {
       buildingIntrosSeen: seedBuildingIntrosSeen(1),
       mapTutorialSeen: false,
       mindGameTutorials: {},
+      coachSeen: [],
+      areaIntrosSeen: [],
       energyPoints: 0,
       perfectDays: 0,
       evolutionPoints: 0,
@@ -1991,6 +2008,9 @@ function freshGameState(): GameState {
       // Conta NOVA: já nasce com a lista do Fundador (vazia), então nunca cai no critério de conta existente.
       fundadorDias: 0,
       fundadorPremios: [],
+      eaDias: [],
+      eaPremios: [],
+      eaAvisados: [],
       guildDonatedItem: null,
       claReceipts: [],
       bosqueArvores: {},

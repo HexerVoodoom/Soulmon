@@ -380,18 +380,20 @@ export function Segment({
  * vazia = contorno BRONZE (`--sm2-check-fill`); marcada = o mesmo contorno com o check TURQUESA (`--sm2-primary-ink`) e glow baixo, como na lista de atividades.
  */
 export function CheckRow({
-  checked, onChange, children,
+  checked, onChange, children, disabled,
 }: {
   checked: boolean;
   onChange: (v: boolean) => void;
   children: ReactNode;
+  disabled?: boolean;
 }) {
   return (
-    <label style={{ display: 'flex', alignItems: 'center', gap: 10, minHeight: 44, cursor: 'pointer' }}>
+    <label style={{ display: 'flex', alignItems: 'center', gap: 10, minHeight: 44, cursor: disabled ? 'default' : 'pointer', opacity: disabled ? 0.4 : undefined }}>
       <input
         type="checkbox"
         className="sm2-form-check"
         checked={checked}
+        disabled={disabled}
         onChange={(e) => onChange(e.target.checked)}
         /* `flexShrink: 0` NÃO é zelo. O `label` é um flex row, e sem isto a
            caixa é o item que cede quando o rótulo quebra em duas linhas:
@@ -481,7 +483,7 @@ export function ModalSheet({
   const framed = !noMiolo && peleComMoldura && (centered ? MOLDURA_HOME_DIALOGOS : MOLDURA_HOME_FOLHAS);
   const Casca: ElementType = framed ? (centered ? ModalFrame : SheetFrame) : 'div';
   const inline = framed && centered && titulo === 'inline';
-  const donoSheet = !!framed && !centered && moldura === 'dono' && closeSide === 'start' && !onBack;
+  const donoSheet = !!framed && !centered && moldura === 'dono' && closeSide === 'start';
   if (!open) return null;
   const folha = (
     <ModalInfoSlotProvider slot={slot} inherit={noMiolo}>
@@ -756,8 +758,12 @@ export function SwitchRow({
 /** Linha que LEVA a algum lugar (outro painel, o guia, a política): 44 com
  *  `chevron_right` 24 `muted` pelado. Com `href` é um link na mesma linha. */
 export function ActionRow({
-  label, hint, onClick, href, language, disabled,
+  label, hint, onClick, href, language, disabled, icon, opensDialog,
 }: {
+  /** Glifo antes do texto (decorativo). */
+  icon?: ReactNode;
+  /** A linha abre um diálogo (o valor vai em `data-opens`). */
+  opensDialog?: string;
   label: string;
   hint?: string;
   onClick?: () => void;
@@ -776,6 +782,7 @@ export function ActionRow({
   const novaAba = pt ? '(abre em nova aba)' : '(opens in a new tab)';
   const inner = (
     <>
+      {icon}
       <span className="sm2-conta-swrow-tx">
         <span className="sm2-conta-t">
           {label}
@@ -801,6 +808,8 @@ export function ActionRow({
       onClick={disabled ? undefined : onClick}
       disabled={disabled}
       aria-disabled={disabled || undefined}
+      aria-haspopup={opensDialog ? 'dialog' : undefined}
+      data-opens={opensDialog}
       className="sm2-conta-arow"
       style={disabled ? { opacity: 0.6, cursor: 'default' } : undefined}
     >

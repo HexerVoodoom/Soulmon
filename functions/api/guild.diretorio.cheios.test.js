@@ -68,12 +68,12 @@ describe('listarDiretorio: com vaga primeiro, cheios depois, tetos respeitados',
   it('cheios marcados `full: true` vêm DEPOIS dos com vaga (os com vaga: mais cheios primeiro)', async () => {
     const env = { DIGIAPP_SAVES: fakeKV() };
     await sincronizarDiretorio(env, grupo('a1', 'Zeta Aberta', 2), MAX);
-    await sincronizarDiretorio(env, grupo('a2', 'Alfa Aberta', 9), MAX);
+    await sincronizarDiretorio(env, grupo('a2', 'Alfa Aberta', MAX - 1), MAX);
     await sincronizarDiretorio(env, grupo('c1', 'Brasa Viva', MAX), MAX);
     await sincronizarDiretorio(env, grupo('c2', 'Aurora', MAX), MAX);
     const lista = await listarDiretorio(env, MAX);
     expect(lista.map(c => [c.name, c.size, c.full === true])).toEqual([
-      ['Alfa Aberta', 9, false], ['Zeta Aberta', 2, false], ['Aurora', MAX, true], ['Brasa Viva', MAX, true],
+      ['Alfa Aberta', MAX - 1, false], ['Zeta Aberta', 2, false], ['Aurora', MAX, true], ['Brasa Viva', MAX, true],
     ]);
     expect(lista.filter(c => !c.full).every(c => !('full' in c))).toBe(true);
   });
@@ -81,14 +81,14 @@ describe('listarDiretorio: com vaga primeiro, cheios depois, tetos respeitados',
   it('cheios em massa NÃO empurram os com vaga para fora: 40 cheios + 35 com vaga = 30 com vaga + 12 cheios', async () => {
     const env = { DIGIAPP_SAVES: fakeKV() };
     for (let i = 0; i < 40; i++) await sincronizarDiretorio(env, grupo(`c${String(i).padStart(2, '0')}`, `Cheio ${i}`, MAX), MAX);
-    for (let i = 0; i < 35; i++) await sincronizarDiretorio(env, grupo(`a${String(i).padStart(2, '0')}`, `Aberto ${i}`, 1 + (i % 10)), MAX);
+    for (let i = 0; i < 35; i++) await sincronizarDiretorio(env, grupo(`a${String(i).padStart(2, '0')}`, `Aberto ${i}`, 1 + (i % (MAX - 1))), MAX);
     const lista = await listarDiretorio(env, MAX);
     const abertos = lista.filter(c => !c.full), cheios = lista.filter(c => c.full);
     expect(abertos).toHaveLength(DIRETORIO_MAX);
     expect(cheios).toHaveLength(DIRETORIO_CHEIOS_MAX);
     expect(lista.findIndex(c => c.full)).toBe(DIRETORIO_MAX); // nenhum cheio antes de um com vaga
     // Os 30 com vaga que sobram são os MAIS cheios (ordem do servidor), não os primeiros da janela do `list`.
-    expect(Math.min(...abertos.map(c => c.size))).toBeGreaterThanOrEqual(Math.min(...[...Array(35)].map((_, i) => 1 + (i % 10)).sort((a, b) => b - a).slice(0, 30)));
+    expect(Math.min(...abertos.map(c => c.size))).toBeGreaterThanOrEqual(Math.min(...[...Array(35)].map((_, i) => 1 + (i % (MAX - 1))).sort((a, b) => b - a).slice(0, 30)));
   });
 
   it('só cheios (o caso das 10 guildas semente): a lista mostra os cheios e nada de vaga', async () => {

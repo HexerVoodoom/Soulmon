@@ -42,6 +42,13 @@ describe('Pedir revisao do meu Soulmon (cliente)', () => {
     expect(Object.keys(body).some(k => /image|file|upload|base64/i.test(k))).toBe(false);
   });
 
+  it('o pedido leva a URL da forma anterior equipada quando o app a conhece', async () => {
+    const f = vi.fn(async () => resp({ report: { id: 'r1', status: 'pendente' } }));
+    const anterior = '/api/sprite-image?k=' + 'd'.repeat(32);
+    await submitReview({ formId: F, spriteUrl: URL_OK, referenceUrl: anterior }, f as unknown as typeof fetch);
+    expect(JSON.parse((f.mock.calls[0] as unknown as [string, RequestInit])[1].body as string).referenceUrl).toBe(anterior);
+  });
+
   it('checkReviews aplica o conserto UMA vez, avisa o concluido, confirma (ack) e empurra o parado', async () => {
     const apply = vi.fn();
     const calls: string[] = [];
@@ -77,5 +84,11 @@ describe('motivo no pedido (aditivo)', () => {
     await submitReview(snap, f as unknown as typeof fetch, 'recorte');
     expect('motivo' in corpos[0]).toBe(false);
     expect(corpos[1].motivo).toBe('recorte');
+  });
+});
+
+describe('revisao manual no cliente', () => {
+  it('aguardando a equipe continua ativo depois de 24 h (o dono avalia sem prazo)', () => {
+    expect(isActive({ status: 'aguardando-equipe', createdAt: 0 }, 10 * 24 * 3600_000)).toBe(true);
   });
 });

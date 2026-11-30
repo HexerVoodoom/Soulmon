@@ -25,6 +25,8 @@ export const RIFT_MAP_NODE_GAP = 132;
 export const RIFT_MAP_PAD = 120;
 /** A altura de uma repetição do fundo (px lógicos, tile 1080×1920 reduzido à largura da tela pela tela). */
 export const RIFT_MAP_TILE_RATIO = 1920 / 1080;
+/** O espaço EXTRA que cada portal abre entre os dois nós vizinhos (o portal é uma etapa própria entre andares), em px. */
+export const RIFT_PORTAL_GAP = 132;
 
 export type RiftNodeState = 'visited' | 'current' | 'locked';
 
@@ -87,10 +89,15 @@ export function riftNodeX(index: number): number {
 }
 
 /** y do nó `index` em px (o 1º nó em cima; a descida vai para baixo). */
-export const riftNodeY = (index: number): number => RIFT_MAP_PAD + Math.max(0, Math.floor(index)) * RIFT_MAP_NODE_GAP;
+export function riftNodeY(index: number): number {
+  const i = Math.max(0, Math.floor(index));
+  // cada portal ACIMA do nó (o do nó `25k-1` fica logo abaixo dele) empurra o resto para baixo; 50 = `RIFT_PORTAL_EVERY`
+  const portaisAcima = Math.min(Math.floor((RIFT_SET_COUNT * CAMADAS_POR_ELEMENTO) / 50), Math.floor((i * CAMADAS_POR_ELEMENTO) / 50));
+  return RIFT_MAP_PAD + i * RIFT_MAP_NODE_GAP + portaisAcima * RIFT_PORTAL_GAP;
+}
 
-/** A altura total do mapa em px (um ciclo de conjuntos + folgas). */
-export const RIFT_MAP_HEIGHT = RIFT_MAP_PAD * 2 + (RIFT_SET_COUNT - 1) * RIFT_MAP_NODE_GAP;
+/** A altura total do mapa em px (um ciclo de conjuntos + portais + folgas). */
+export const RIFT_MAP_HEIGHT = riftNodeY(RIFT_SET_COUNT - 1) + RIFT_MAP_PAD;
 
 /** O estado do nó `index` para o save. */
 export function riftNodeState(index: number, state: RiftMapSave | null | undefined): RiftNodeState {
@@ -105,8 +112,9 @@ export function riftMapNode(index: number, state: RiftMapSave | null | undefined
   const a = firstFloorOfSet(i);
   const element = ELEMENTOS_DA_MASMORRA[i];
   const set = riftSetOfLayer(a);
+  const b = a + CAMADAS_POR_ELEMENTO - 1;
   return {
-    index: i, element, count: set.count, floors: [a, a + CAMADAS_POR_ELEMENTO - 1], label: `${a}-${a + CAMADAS_POR_ELEMENTO - 1}`,
+    index: i, element, count: set.count, floors: [a, b], label: riftPortalOfLayer(b) === undefined ? `${a}-${b}` : `${a}`, // a camada de portal não é luta
     components: essenceComposition(element) ?? [element], state: riftNodeState(i, state), x: riftNodeX(i), y: riftNodeY(i),
   };
 }
@@ -122,8 +130,10 @@ export function riftMapWindow(state: RiftMapSave | null | undefined, from: numbe
 
 /** O intervalo de nós que cruza a janela vertical [top, top + height] (com folga de `over` nós de cada lado). */
 export function riftVisibleRange(top: number, height: number, over = 3): { from: number; to: number } {
-  const first = Math.floor((top - RIFT_MAP_PAD) / RIFT_MAP_NODE_GAP);
-  const last = Math.ceil((top + height - RIFT_MAP_PAD) / RIFT_MAP_NODE_GAP);
+  let first = Math.max(0, Math.min(RIFT_SET_COUNT - 1, Math.floor((top - RIFT_MAP_PAD) / RIFT_MAP_NODE_GAP)));
+  while (first > 0 && riftNodeY(first) > top) first--; // os portais abrem espaço: o índice real é ≤ a conta plana
+  let last = first;
+  while (last < RIFT_SET_COUNT - 1 && riftNodeY(last) < top + height) last++;
   return { from: Math.max(0, first - over), to: Math.min(RIFT_SET_COUNT - 1, last + over) };
 }
 
@@ -192,6 +202,8 @@ export function consumeResume<T extends RiftMapSave>(prev: T): T {
 }
 
 // ── PORTAIS (pedido do dono, 17/11/2026 — REGISTRO §471) ─────────────────────────────────────────────────────────────────────────────────
+// (29/11/2026, dono) A camada 50k é uma ETAPA PRÓPRIA, SEM COMBATE, desenhada ENTRE o nó 49 e o 51: é atravessada sozinha, não gasta energia,
+// conta no recorde, no contador do dia (lastro do ranking), nos marcos de profundidade e nas faixas do mês; sem Bits de abate/andar.
 // Um portal em cada camada MÚLTIPLA DE 50 (50, 100, … 500: 10 portais nos 546 andares). Como um nó vale 2 andares (49-50, 99-100…), a camada
 // 50k é SEMPRE o 2º andar do nó, e o portal vive nesse nó (índice 25k-1). [decisão] Desbloqueia ao COMPLETAR o andar do portal (o recorde chega
 // a 50k): o recorde só sobe, então o desbloqueio é DERIVADO dele (idempotente, e a descida fora do app também conta); o save só guarda o
@@ -235,8 +247,17 @@ export function markPortalsSeen<T extends RiftMapSave>(prev: T): T {
 }
 /** O portal `ordinal` está liberado? */
 export const riftPortalIsUnlocked = (state: RiftMapSave | null | undefined, ordinal: number): boolean => ordinal >= 1 && ordinal <= riftPortalsUnlocked(state);
-/** O jogador está num nó com portal? Devolve o ordinal do portal do nó atual (ou `undefined`). */
-export const riftPortalHere = (state: RiftMapSave | null | undefined): number | undefined => riftPortalOfNode(riftSetOfLayer(riftCurrentLayer(state)).index);
+/** A camada é uma ETAPA DE PORTAL (sem combate; 29/11/2026, dono)? */
+export const isRiftPortalLayer = (layer: number): boolean => riftPortalOfLayer(layer) !== undefined;
+/** A próxima camada COM LUTA a partir de `layer` (pula a de portal). */
+export const riftCombatLayer = (layer: number): number => (isRiftPortalLayer(layer) ? Math.floor(layer) + 1 : Math.floor(layer));
+/** O y do centro do portal `ordinal` no mapa: no meio do vão entre o nó de antes e o de depois. */
+export const riftPortalY = (ordinal: number): number => (riftNodeY(riftPortalNodeIndex(ordinal)) + riftNodeY(riftPortalNodeIndex(ordinal) + 1)) / 2;
+/** O jogador está num portal (na etapa dele, ou logo depois de atravessá-lo)? Devolve o ordinal. */
+export const riftPortalHere = (state: RiftMapSave | null | undefined): number | undefined => {
+  const l = riftCurrentLayer(state);
+  return riftPortalOfLayer(l) ?? riftPortalOfLayer(l - 1);
+};
 /** O portal onde a descida PARA e manda o jogador ao mapa: o `layer` limpo é de portal E há outro portal mais fundo já liberado. */
 export function riftPortalRedirect(state: RiftMapSave | null | undefined, layer: number): number | undefined {
   const o = riftPortalOfLayer(layer);
@@ -254,13 +275,13 @@ export function riftTeleportRefusal(state: RiftMapSave | null | undefined, ordin
   if (here === ordinal) return 'same';
   return undefined;
 }
-/** TELEPORTE: a próxima descida larga do 1º andar do nó do portal `ordinal` (o mesmo campo do "voltar ao nó"; recorde, energia e HP intactos). Recusa devolve a MESMA referência. */
+/** TELEPORTE: a próxima descida larga do andar logo depois do portal `ordinal` (o mesmo campo do "voltar ao nó"; recorde, energia e HP intactos). Recusa devolve a MESMA referência. */
 export function teleportToPortal<T extends RiftMapSave>(prev: T, ordinal: number): T {
   if (riftTeleportRefusal(prev, ordinal)) return prev;
-  return { ...prev, dungeonResumeLayer: firstFloorOfSet(riftPortalNodeIndex(ordinal)) };
+  return { ...prev, dungeonResumeLayer: riftPortalLayer(ordinal) + 1 };
 }
-/** A descida parou no portal `ordinal` (camada limpa com portal mais fundo liberado): o jogador fica NO nó do portal (largada = 1º andar do nó), para o mapa. */
+/** A descida parou no portal `ordinal` (atravessado, com portal mais fundo liberado): o jogador fica NO portal (largada = andar seguinte), para o mapa. */
 export function parkAtPortal<T extends RiftMapSave>(prev: T, ordinal: number): T {
-  const a = firstFloorOfSet(riftPortalNodeIndex(ordinal));
+  const a = riftPortalLayer(ordinal) + 1;
   return prev.dungeonResumeLayer === a ? prev : { ...prev, dungeonResumeLayer: a };
 }

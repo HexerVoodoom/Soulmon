@@ -30,6 +30,7 @@ describe('ChocarBB', () => {
   it('EN: convida a tocar; cada toque racha mais; sem apresentação antes de rachar', () => {
     renderWithCss(<ChocarBB language="en-US" spriteUrl="blob:bb" nome="Bolid" falas={falas} onDone={() => {}} />);
     expect(screen.getByText('Your Soulmon wants out. Tap the crystal.')).toBeTruthy();
+    expect(screen.getByText('TAP TO HATCH')).toBeTruthy();
     fireEvent.click(document.querySelector('[data-chocar-cristal]')!);
     fireEvent.click(document.querySelector('[data-chocar-cristal]')!);
     expect(document.querySelector('[data-chocar-rachadura]')?.getAttribute('data-chocar-rachadura')).toBe('1');
@@ -66,6 +67,7 @@ describe('ChocarBB', () => {
     const onDone = vi.fn();
     renderWithCss(<ChocarBB language="pt-BR" spriteUrl="blob:bb" nome="Bolid" falas={falas} onDone={onDone} />);
     expect(screen.getByText('Seu Soulmon quer sair. Toque no cristal.')).toBeTruthy();
+    expect(screen.getByText('TOQUE PARA CHOCAR')).toBeTruthy();
     act(() => { imagens[0].onerror?.(); });
     tocarAteRachar();
     act(() => { vi.advanceTimersByTime(LUZ_EXPANDE_MS + 10); });

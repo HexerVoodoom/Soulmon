@@ -55,7 +55,7 @@ import { clientKey, takeToken, tooManyRequests } from './_rateLimit.js';
 import { bondLevelOf } from './_bond.js';
 import { gateFor } from './_gates.js';
 import { BB_LOCKED_MESSAGE } from './_velado.js';
-import { ehViolacaoDeChave } from './_entitlements.js';
+import { ehViolacaoDeChave, readEntitlement } from './_entitlements.js';
 import { kv, kvOrThrow } from './_kv.js';
 import {
   PID_PREFIX, legacyPidFor, newPid, ensurePid, indexPublicId,
@@ -81,6 +81,7 @@ import { avatarIdOrNull } from './_avatares.js';
 import { artLineOrNull, spriteUrlOrNull } from './_artLine.js';
 import { formsFromSaveState } from './_formHistory.js';
 import { frameIdOrNull } from './_frames.js';
+import { BETA_AVATAR_FRAME } from './_betaTester.js';
 import { EVO_FEED_KEY, EVO_FEED_VIEW, EVO_FEED_BLOB_TTL_S, peakOf, parseStage, decideEvo, buildEvent, readFeed, pushEvent, purgeFeedOf, liveFeed, publicEvent } from './_evoFeed.js';
 import { flagOn } from './_killSwitch.js';
 import { isStrayProfile, strayView, STRAY_POOL_MAX, markStrayIfInactive, strayFieldsOf, strayRecoveryProgress, playerDayOf, STRAY_RECOVERY_DAYS } from './_strays.js';
@@ -658,6 +659,9 @@ async function handleCommunity(context) {
         }
       }
     }
+    let frameId = 'frameId' in body ? frameIdOrNull(body.frameId) : frameIdOrNull(prev.frameId);
+    // Moldura de beta tester: só no perfil público de quem tem a posse no entitlement.
+    if (frameId === BETA_AVATAR_FRAME && !(await readEntitlement(env, id)).avatarFrames?.includes(BETA_AVATAR_FRAME)) frameId = null;
     const profile = {
       id,
       name: apelidoFinal || sanitizarNomeDeGuilda(prev.name) || 'Anônimo',
@@ -666,7 +670,7 @@ async function handleCommunity(context) {
       // Foto e moldura (Tarefa C): so IDs das listas fechadas. Ausencia herda o gravado (cliente antigo nao apaga);
       // `null` explicito limpa (volta ao padrao do NPC / sem moldura).
       avatarId: 'avatarId' in body ? avatarIdOrNull(body.avatarId) : avatarIdOrNull(prev.avatarId),
-      frameId: 'frameId' in body ? frameIdOrNull(body.frameId) : frameIdOrNull(prev.frameId),
+      frameId,
       // Linha de arte (D-60): só id de lista fechada (`_artLine.js`); ausência herda o gravado, `null` limpa.
       artLine: 'artLine' in body ? artLineOrNull(body.artLine) : artLineOrNull(prev.artLine),
       // URL do sprite gerado pelo jogador (`/api/sprite-image?k=...` ou allowlist CDN): ausência herda o gravado, `null` limpa.
@@ -1689,7 +1693,7 @@ async function handleCommunity(context) {
     const denied = await denyUnlessOwner(id);
     if (denied) return denied;
     if (body.all !== true && !midsValidos(body.mids)) return json({ error: 'invalid mids' }, 400);
-    return json({ ok: true, granted: await claimMail(kvOrThrow(env), id, body.all === true ? null : body.mids, Date.now(), env.DB ?? null) });
+    return json({ ok: true, granted: await claimMail(kvOrThrow(env), id, body.all === true ? null : body.mids, Date.now(), env.DB ?? null, env) });
   }
   // { id, mids[], force? } ou { id, scope: 'read' }. Carta com prêmio pendente só sai com `force: true`.
   if (action === 'mailDelete' && method === 'POST') {

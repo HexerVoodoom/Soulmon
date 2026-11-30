@@ -11,6 +11,8 @@ export interface JourneyResponse {
   active: ActiveJourney | null;
   ledger?: { day: string; items: number; ess: number; done: number };
   grants?: JourneyGrants;
+  /** Recibos do dia anterior ao pedido (só no GET): o que ficou pago e não chegou ao aparelho. */
+  previous?: { day: string; grants: JourneyGrants };
   dungeonKeyDay?: string;
   now: number;
   error?: string;

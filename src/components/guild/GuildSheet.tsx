@@ -42,6 +42,7 @@ import {
   hitGuildRaid, getGuildFeira, getGuildRewards, claimGuildReward, donateToGuild, setGuildSlot, buyGuildBuff, getGuildWar, seekGuildWar,
   type GuildWar,
   GuildError, type GuildErrorKind, type GuildView, type FeiraEvento, type GuildGoal, type GuildRaid, type GuildRewards, type GuildClaim,
+  getGuildWarReplay, type GuildWarReplay as WarReplayData,
 } from '../../utils/community';
 import { playerDayKey, type PlayerDayAnchor } from '../../utils/playerDay';
 import {
@@ -54,7 +55,9 @@ import {
 } from '../../utils/guildRules';
 // LÁPIDE (10/11/2026): `GuildLoja` (a Loja do clã, cosméticos da Casa) saiu; entram os Buffs do clã.
 import { GuildBuffs } from './GuildBuffs';
+import { createPortal } from 'react-dom';
 import { BitsAmount } from '../ui/BitsAmount';
+import { LoadingComDicas } from '../loading/LoadingComDicas';
 import { clearClanBuffs, type BuffId } from '../../utils/guildBuffs';
 import { ProcurarCla, PedidosDeEntrada, AceitarPedidos } from './ClaProcurar';
 import { GuildInviteSheet } from './GuildInviteSheet';
@@ -86,6 +89,7 @@ import { usePrefersReducedMotion } from '../ui/Viewport';
 import type { OnPlantio } from './GroveFolha';
 import type { BosqueArvores } from '../../utils/bosqueArvores';
 const GroveFolha = lazy(() => import('./GroveFolha'));
+const GuildWarReplay = lazy(() => import('../GuildWarReplay').then(m => ({ default: m.GuildWarReplay })));
 const FeiraEventoSheet = lazy(() => import('./FeiraEventoSheet'));
 import { GroveCena } from './GroveCena';
 import { GuerraVisor } from './GuerraVisor';
@@ -97,6 +101,10 @@ import type { FeiraCredit } from '../../utils/feiraCredit';
 import { SalaPraca } from './PracaVisor';
 import { SalaPlantio } from './PlantioVisor';
 import { GroveCasaArvore } from './GroveCasaArvore';
+import { useMolduraAtiva } from '../../contexts/UiSkinContext';
+import cardBosquePlantio from '../../assets/soulmon/grove-cards/grove-card-plantio.webp';
+import cardBosqueArvore from '../../assets/soulmon/grove-cards/grove-card-arvore.webp';
+import cardBosqueMural from '../../assets/soulmon/grove-cards/grove-card-mural.webp';
 import type { ClaOnReward } from './claUi';
 import type { Language } from '../../utils/i18n';
 import { emitFeat } from '../../utils/feats';
@@ -166,6 +174,8 @@ type PredioId = 'praca' | 'plantio';
 const kindOf = (e: unknown): GuildErrorKind => (e instanceof GuildError ? e.kind : 'server');
 
 export function GuildSheet({ saveId, language, metaDoDiaCumprida, fioGoal, pendentesDoDia, mySprite, playerDayTz, room = 'salao', onClaimed, onScenes, accountTier, onUnlock, onLogin, casa, missao, cla, feira }: GuildSheetProps) {
+  /** Cabeçalho ilustrado dos cards do Bosque (spec §13); a pele mínima fica sem. */
+  const arteDosCards = useMolduraAtiva();
   const t = useCallback((k: GuildKey, vars?: Record<string, string | number>) => guildText(language, k, vars), [language]);
   /** Saída do clã em DUAS confirmações (dono, 30/10/2026 — revoga o "um toque" do LV-G5: saiu sem querer, era o único
    *  membro e o clã foi apagado com tudo que tinha sido doado). 0 = fechado, 1 = "sair?", 2 = a confirmação final. */
@@ -219,6 +229,8 @@ export function GuildSheet({ saveId, language, metaDoDiaCumprida, fioGoal, pende
   onScenesRef.current = onScenes;
   const foco = useRef<HTMLElement | null | 'raiz'>(null);
   const ajustesId = useId();
+  // "ASSISTIR" da sala da Guerra (spec §12): o mesmo replay da carta; só reproduz, nada é contado aqui.
+  const [warReplay, setWarReplay] = useState<WarReplayData | null>(null);
 
   useEffect(() => {
     vivo.current = true;
@@ -598,6 +610,20 @@ export function GuildSheet({ saveId, language, metaDoDiaCumprida, fioGoal, pende
     // jogador que vale agora) e só o que o servidor mandou.
     const nominal = g.size <= GUILD_PRESENCE_NOMINAL_MAX && load.day === playerDayKey(new Date(), tz.current);
     const semNovoNome = ocupado || !novoNome.trim() || novoNome.trim() === g.name;
+  const assistirGuerra = () => {
+    if (busy.current) return;
+    busy.current = true;
+    setOcupado(true);
+    setAviso(null);
+    getGuildWarReplay(saveId)
+      .then(r => {
+        if (!vivo.current) return;
+        if (r) setWarReplay(r);
+        else setAviso('guild.guerra.semReplay');
+      })
+      .catch(e => { if (vivo.current) setAviso(GUILD_ERROR_KEY[kindOf(e)]); })
+      .finally(() => { busy.current = false; if (vivo.current) setOcupado(false); });
+  };
   const buscarGuerra = () => {
     if (busy.current) return;
     busy.current = true;
@@ -611,6 +637,7 @@ export function GuildSheet({ saveId, language, metaDoDiaCumprida, fioGoal, pende
     // O PRÓPRIO jogador (nunca outro membro: os do clã vêm da arte própria deles, `GroveWalkers`); piso = inicial atual.
     const meuSprite = mySprite || getSpriteForStage('rookie');
     const salaGuerra = war && (
+      <>
       <SalaGuerra
         guild={g}
         t={t}
@@ -621,7 +648,13 @@ export function GuildSheet({ saveId, language, metaDoDiaCumprida, fioGoal, pende
         mySprite={meuSprite}
         reducedMotion={reducedMotion}
         onBuscar={() => { requireAwake('arena.guerra', buscarGuerra); }}
+        onAssistir={assistirGuerra}
       />
+      {warReplay && createPortal(
+        <Suspense fallback={<LoadingComDicas language={language} />}><GuildWarReplay replay={warReplay} isPt={language === 'pt-BR'} onClose={() => setWarReplay(null)} /></Suspense>,
+        document.body,
+      )}
+      </>
     );
     const renderPredio = (id: PredioId) => {
       const comum = {
@@ -645,6 +678,7 @@ export function GuildSheet({ saveId, language, metaDoDiaCumprida, fioGoal, pende
         {/* L5-D2: sem Aceno/Luz/Descanso e sem 'Entrar'/'Fechar' do predio: o jardim abre direto. */}
         {cla && (
           <div className="sm2-stats-card" data-guild-card="plantio">
+            {arteDosCards && <img className="sm2-grove-card-art" data-grove-card-art src={cardBosquePlantio} alt="" loading="lazy" decoding="async" />}
             <SalaPlantio
               saveId={saveId} language={language} t={t} tz={tz.current} reducedMotion={reducedMotion}
               onReward={cla.onReward} onAnnounce={setAnuncio} mySprite={meuSprite} guild={g} arvores={cla.arvores}
@@ -663,11 +697,13 @@ export function GuildSheet({ saveId, language, metaDoDiaCumprida, fioGoal, pende
         {/* A árvore do clã (seiva Fagulha..Aurora) também aqui: a mesma vista `g.casa` da Casa, só ADICIONADA ao Bosque. */}
         {g.casa && (
           <div className="sm2-stats-card" data-guild-card="casa-arvore">
+            {arteDosCards && <img className="sm2-grove-card-art" data-grove-card-art src={cardBosqueArvore} alt="" loading="lazy" decoding="async" />}
             <GroveCasaArvore language={language} casa={g.casa} />
           </div>
         )}
         {/* O Mural (dono, 24/11/2026) mora com a árvore, no Grove: mesmos dados, só mudou de lugar. */}
         <div className="sm2-stats-card" data-guild-card="mural">
+          {arteDosCards && <img className="sm2-grove-card-art" data-grove-card-art src={cardBosqueMural} alt="" loading="lazy" decoding="async" />}
           <SalaMural guild={g} t={t} language={language} marcos={marcos} />
         </div>
       </>
@@ -837,7 +873,7 @@ export function GuildSheet({ saveId, language, metaDoDiaCumprida, fioGoal, pende
             {t('guild.convidar.botao')}
           </button>
           {g.full && <p id={`${ajustesId}-convidar-cheio`} className="sm2-lib-s" style={{ margin: 0 }} data-guild-convidar-cheio>{t('guild.convidar.cheio')}</p>}
-          {g.size <= 1 && <p className="sm2-lib-s" style={{ margin: 0 }}>{t('guild.criar.codigo.corpo', { n: guildInviteRoom() })}</p>}
+          {g.size <= 1 && <p className="sm2-lib-s" style={{ margin: 0 }}>{t('guild.criar.codigo.corpo', { n: guildInviteRoom(g.max) })}</p>}
 
         </div>
 
@@ -857,7 +893,6 @@ export function GuildSheet({ saveId, language, metaDoDiaCumprida, fioGoal, pende
                 try {
                   const v = await buyGuildBuff(saveId, buffId, opId, tz.current);
                   lojaOps.current.delete(buffId);
-                  emitFeat('clanShopBuys');
                   return v;
                 } catch (e) {
                   // 409 (saldo mudou) / 403 (não é o anfitrião): não é frase de tela; relê e o estado verdadeiro aparece.
@@ -983,8 +1018,8 @@ function GestosRecebidos({ guild, t, language }: { guild: GuildView; t: T; langu
  * A GUERRA 4×4 (PR4): o visor do esquadrão contra silhuetas, o botão de procurar (pareia POR TAMANHO) e o
  * último resultado — como marcas por confronto, nunca números. Perder não custa nada e a casa recebe a seiva.
  */
-function SalaGuerra({ guild, t, language, war, hoje, ocupado, mySprite, reducedMotion, onBuscar }: {
-  guild: GuildView; t: T; language: Language; war: GuildWar; /** O dia do jogador (a âncora do save). */ hoje: string; ocupado: boolean; mySprite: string; reducedMotion: boolean; onBuscar: () => void;
+function SalaGuerra({ guild, t, language, war, hoje, ocupado, mySprite, reducedMotion, onBuscar, onAssistir }: {
+  guild: GuildView; t: T; language: Language; war: GuildWar; /** O dia do jogador (a âncora do save). */ hoje: string; ocupado: boolean; mySprite: string; reducedMotion: boolean; onBuscar: () => void; onAssistir: () => void;
 }) {
   const isPt = language === 'pt-BR';
   const jaHoje = war.last?.day === hoje;
@@ -1010,6 +1045,10 @@ function SalaGuerra({ guild, t, language, war, hoje, ocupado, mySprite, reducedM
           <p className="sm2-stats-t" style={{ margin: 0 }} data-guerra-resultado={war.last.outcome}>
             {t(`guild.guerra.resultado.${war.last.outcome}`, { nome: war.last.enemy })}
           </p>
+          <button type="button" data-guerra-assistir disabled={ocupado} onClick={onAssistir} style={{ ...sm2Button('outline', ocupado, 'sm', { wide: true }), width: '100%' }}>
+            <Icon name="swords" size={20} />
+            {isPt ? 'Assistir combate' : 'Watch Battle'}
+          </button>
         </>
       )}
       {war.waiting ? (

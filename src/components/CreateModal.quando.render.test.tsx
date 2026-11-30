@@ -80,10 +80,11 @@ describe('Quando', () => {
     const q = document.querySelector('[data-quando]') as HTMLElement;
     expect(q).toBeTruthy();
     const grid = document.querySelector('.sm2-day-squares') as HTMLElement;
-    // Marcar todos e Uma vez na MESMA linha de controles, que quebra só se faltar espaço.
-    const linha = document.querySelector('[data-quando-controles]') as HTMLElement;
+    // Spec 3.5: "Marcar todos" na linha do título; "Uma vez" ABAIXO dos quadrados.
+    const linha = document.querySelector('[data-quando-titulo]') as HTMLElement;
     expect(linha.contains(screen.getByLabelText('Marcar todos'))).toBe(true);
-    expect(linha.contains(screen.getByLabelText('Uma vez'))).toBe(true);
+    expect(linha.contains(screen.getByLabelText('Uma vez'))).toBe(false);
+    expect(grid.compareDocumentPosition(screen.getByLabelText('Uma vez')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(getComputedStyle(linha).display).toBe('flex');
     expect(getComputedStyle(linha).flexWrap).toBe('wrap');
     const cols = getComputedStyle(grid).gridTemplateColumns;

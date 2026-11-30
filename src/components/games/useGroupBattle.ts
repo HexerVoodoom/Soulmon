@@ -382,7 +382,8 @@ export function useGroupBattle(opts: GroupBattleOptions): GroupBattle {
           if (e.who === 0 || (e.kind !== 'attack' && e.kind !== 'tick')) continue;
           const f = e.who - 1;
           if (e.frac <= EPS) {
-            out.push({ id: ++seq.current, side: 'me', foe: f, value: 0, tag: scene.labels.blocked });
+            // BLOCO é só do escudo (especial de defesa); sem ele, dano zero é erro
+            out.push({ id: ++seq.current, side: 'me', foe: f, value: 0, ...(e.absorbed ? { tag: scene.labels.blocked } : { tag: 'Miss', miss: true }) });
           } else {
             const tag = special ? scene.labels.dodge[dodgeG ?? 'nada'] : undefined;
             out.push({ id: ++seq.current, side: 'me', foe: f, value: Math.max(1, Math.round(e.frac * scene.playerMaxHp)), big: special, tag });
@@ -497,6 +498,8 @@ export function useGroupBattle(opts: GroupBattleOptions): GroupBattle {
           while (nx && nx.kind !== 'cast' && Math.abs(nx.t - ev.t) < EPS) { batch.push(nx); nx = pull(); }
           if (nx) queue.unshift(nx);
           if (batch.length) apply(batch, true, dodgeG);
+          const golpes = batch.filter((e) => e.kind === 'attack');
+          if (golpes.length && golpes.every((e) => e.frac <= EPS && !e.absorbed)) setAction((a) => a && { ...a, miss: true });
           startStatus(ev.who, [0], (batch.length ? batch[batch.length - 1] : ev).fx); // o inimigo mira o pet; cura/escudo/buff ficam nele mesmo
           if (!(await wait(specialTailMs(reduced())))) return; // UM especial de cada vez (ver o do pet, acima)
           ev = pull();
@@ -519,7 +522,7 @@ export function useGroupBattle(opts: GroupBattleOptions): GroupBattle {
         let tickHits: StageHit[] | null = null;
         if (isAttack && first.who >= 0) {
           const foeIdx = first.who - 1;
-          const blocked = first.who !== 0 && first.frac <= EPS;
+          const blocked = first.who !== 0 && !!first.absorbed;
           const kind: StageActionKind = first.who === 0 ? scene.playerKind(false) : scene.foeKind(foeIdx, false);
           const lead = impactMs(kind, reduced()) / 1000;
           const room = first.t - clockS.current;
@@ -534,6 +537,7 @@ export function useGroupBattle(opts: GroupBattleOptions): GroupBattle {
             impacto: first.who === 0 ? scene.playerImpact?.(false) : scene.foeImpact?.(foeIdx, false),
             element: first.who === 0 ? scene.playerElement(false) : scene.foeElement(foeIdx),
             shield: blocked ? scene.playerElement(false) : null,
+            miss: first.who !== 0 && first.frac <= EPS && !blocked,
           });
           if (!(await waitTo(land))) return;
         } else if (!(await waitTo(first.t))) return;

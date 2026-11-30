@@ -38,6 +38,22 @@ describe('CatalogBrowserModal', () => {
     expect(screen.getByRole('checkbox')).toBeTruthy();
   });
 
+  it('na confirmação, o Voltar do medalhão está ATIVO e volta à lista (sem fechar)', () => {
+    const onClose = vi.fn();
+    renderWithCss(
+      <CatalogBrowserModal isOpen language="pt-BR" onClose={onClose} onAdd={vi.fn()} onCreateFromScratch={vi.fn()} />,
+    );
+    const optIn = ACTIVITY_CATALOG.find((i) => i.optInOnly)!;
+    const card = screen.getByText(optIn.name.pt, { exact: false });
+    fireEvent.click(card.closest('div')!.parentElement!.querySelector('button')!);
+    const voltar = screen.getByRole('button', { name: 'Voltar' }) as HTMLButtonElement;
+    expect(voltar.disabled).toBe(false);
+    expect(screen.queryByRole('button', { name: 'Fechar' })).toBeNull();
+    fireEvent.click(voltar);
+    expect(screen.queryByRole('checkbox')).toBeNull();
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
   it('"Algo que não está aqui?" chama onCreateFromScratch', () => {
     const onCreateFromScratch = vi.fn();
     renderWithCss(

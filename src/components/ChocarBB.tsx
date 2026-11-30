@@ -3,6 +3,7 @@ import { usePrefersReducedMotion } from './ui/Viewport';
 import { CRIACAO_ART } from '../utils/criacaoEvolucaoArt';
 import { LuzBranca, nivelDaRachadura, OVO_CSS, OVO_TOQUES_PARA_BOTOES, quadroDaTira, useLuzDeChocar } from './OnboardingOvo';
 import { NpcSequence, type NpcSequenceLine } from './NpcSequence';
+import { sizeNotice } from '../utils/spriteScale';
 import { sm2Button, sm2Hint } from './form/FormKit';
 import type { Language } from '../utils/i18n';
 
@@ -17,13 +18,15 @@ import type { Language } from '../utils/i18n';
  *
  * Só apresentação: quem grava o "chocou" é o `App` (`onDone`).
  */
-export function ChocarBB({ language, spriteUrl, nome, falas, onDone }: {
+export function ChocarBB({ language, spriteUrl, nome, falas, sizeSeed, onDone }: {
   language: Language;
   /** A arte do BB (exclusivo do pago ou do pool). */
   spriteUrl: string;
   nome: string;
   /** As falas da apresentação (`soulmonIntroLines`), já no idioma. */
   falas: readonly string[];
+  /** Semente do porte (`sizeSeedOf`): enorme/minúsculo ganham um aviso antes das falas. */
+  sizeSeed?: string;
   onDone: () => void;
 }) {
   const isPt = language === 'pt-BR';
@@ -53,7 +56,9 @@ export function ChocarBB({ language, spriteUrl, nome, falas, onDone }: {
     if (n >= OVO_TOQUES_PARA_BOTOES) luz.disparar();
   };
 
-  const linhas: NpcSequenceLine[] = falas.map(text => ({ speaker: nome, art: spriteUrl, text }));
+  const aviso = sizeNotice(sizeSeed, isPt);
+  const linhas: NpcSequenceLine[] = [...(aviso ? [aviso] : []), ...(falas.length ? falas : [isPt ? `Oi, eu sou ${nome}.` : `Hi, I'm ${nome}.`])]
+    .map(text => ({ speaker: nome, art: spriteUrl, text }));
   const dica = rachou
     ? (isPt ? 'O cristal está rachando…' : 'The crystal is cracking…')
     : toques === 0
@@ -66,6 +71,9 @@ export function ChocarBB({ language, spriteUrl, nome, falas, onDone }: {
       <style>{OVO_CSS}</style>
       {!revelado && (
         <div style={{ width: '100%', maxWidth: 380, display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center' }}>
+          {!rachou && (
+            <p className="sm2-title sm2-chocar-chamada" data-chocar-chamada>{isPt ? 'TOQUE PARA CHOCAR' : 'TAP TO HATCH'}</p>
+          )}
           <div data-chocar-cena style={{
             position: 'relative', width: '100%', aspectRatio: '720 / 1040', maxHeight: '70vh', overflow: 'hidden', borderRadius: 12,
             backgroundImage: `url(${CRIACAO_ART.bg})`, backgroundSize: '100% auto', backgroundPosition: 'center bottom', backgroundRepeat: 'no-repeat',
@@ -90,20 +98,21 @@ export function ChocarBB({ language, spriteUrl, nome, falas, onDone }: {
               </span>
             </button>
           </div>
-          <p role="status" aria-live="polite" data-chocar-dica style={{ ...sm2Hint, color: 'var(--sm2-on-primary)', margin: '12px 0 0', minHeight: 20 }}>{dica}</p>
+          <p role="status" aria-live="polite" data-chocar-dica style={{ ...sm2Hint, color: 'var(--sm2-viewport-ink)', margin: '12px 0 0', minHeight: 20 }}>{dica}</p>
         </div>
       )}
       {revelado && arte === 'ok' && (
         <NpcSequence
           language={language}
           label={isPt ? `${nome} se apresenta` : `${nome} introduces itself`}
-          lines={linhas.length ? linhas : [{ speaker: nome, art: spriteUrl, text: isPt ? `Oi, eu sou ${nome}.` : `Hi, I'm ${nome}.` }]}
+          lines={linhas}
+          smallArt
           onFinish={() => onDone()}
         />
       )}
       {revelado && arte !== 'ok' && (
         <div data-chocar-espera style={{ textAlign: 'center' }}>
-          <p role="status" aria-live="polite" style={{ ...sm2Hint, color: 'var(--sm2-on-primary)' }}>
+          <p role="status" aria-live="polite" style={{ ...sm2Hint, color: 'var(--sm2-viewport-ink)' }}>
             {arte === 'carregando'
               ? (isPt ? 'Quase lá…' : 'Almost there…')
               : (isPt ? 'O desenho não carregou agora. Ele aparece na Home.' : "The drawing didn't load just now. It shows up on Home.")}

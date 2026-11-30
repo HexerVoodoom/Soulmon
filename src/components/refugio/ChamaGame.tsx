@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import type { MiniGameBaseProps } from '../mente/types';
+import { TempoRestante } from './TempoRestante';
 import { sm2Button, sm2Hint } from '../form/FormKit';
 import { GameRoot, GameHeader, VisorSprite } from '../games/GameKit';
 import { usePrefersReducedMotion } from '../ui/Viewport';
@@ -279,16 +280,18 @@ export function ChamaGame({ language, evolutionStage, demoCharacterId, onExit, o
       <div style={{ position: 'absolute', inset: 0, opacity: escuro ? 0.15 : 1, transition: 'opacity 3s ease' }}><FundoBosque /></div>
       <div data-chama-run data-fase={m.fase} onClick={onToque} style={{ position: 'absolute', inset: 0, zIndex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', ...tinta }}>
         <ChamaViva reduced={reduced} visivel={visivel} />
-        <p aria-live="polite" data-chama-fase-texto style={{ position: 'absolute', bottom: 'calc(env(safe-area-inset-bottom, 0px) + 96px)', left: 16, right: 16, margin: 0, textAlign: 'center', fontSize: 'var(--sm2-text-md)', opacity: escuro ? 0.55 : 0.8, lineHeight: 1.4 }}>
+        <p aria-live="polite" data-chama-fase-texto style={{ position: 'absolute', bottom: 'calc(env(safe-area-inset-bottom, 0px) + 128px)', left: 16, right: 16, margin: 0, textAlign: 'center', fontSize: 'var(--sm2-text-md)', opacity: escuro ? 0.55 : 0.8, lineHeight: 1.4 }}>
           {textoFase(m.fase, isPt, olhosFechados)}
         </p>
       </div>
-      <div style={{ position: 'absolute', left: 16, right: 16, bottom: 'calc(env(safe-area-inset-bottom, 0px) + 16px)', zIndex: 2, display: 'flex', flexDirection: 'column', gap: 6, opacity: uiVisivel ? 1 : 0, transition: 'opacity 1s ease', pointerEvents: uiVisivel ? 'auto' : 'none' }}>
+      <div style={{ position: 'absolute', left: 16, right: 16, bottom: 'calc(env(safe-area-inset-bottom, 0px) + 40px)', zIndex: 2, display: 'flex', flexDirection: 'column', gap: 6, opacity: uiVisivel ? 1 : 0, transition: 'opacity 1s ease', pointerEvents: uiVisivel ? 'auto' : 'none' }}>
         <p style={{ ...sm2Hint, ...tinta, margin: 0, textAlign: 'center', opacity: 0.7 }}>
           {isPt ? 'Se a mente fugir, toque 2× na tela e volte.' : 'If your mind wanders, double-tap and come back.'}
         </p>
         <button type="button" data-chama-sair onClick={sairNoMeio} style={{ ...sm2Button('quiet'), color: '#dff7f3' }}>{isPt ? 'Terminar' : 'Finish'}</button>
       </div>
+      {/* Fica visível a sessão inteira (os controles somem em 3 s); não intercepta o toque duplo. */}
+      <TempoRestante ms={sessaoMs(minutos) - decorrido} isPt={isPt} style={{ ...tinta, position: 'absolute', left: 0, right: 0, bottom: 'calc(env(safe-area-inset-bottom, 0px) + 12px)', zIndex: 2, pointerEvents: 'none', opacity: escuro ? 0.35 : 0.6 }} />
     </GameRoot>
   );
 }

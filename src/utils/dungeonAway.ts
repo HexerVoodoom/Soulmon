@@ -27,7 +27,9 @@ import {
   DUNGEON_AUTO_FIGHT_MS, DUNGEON_AWAY_MAX_MS, DUNGEON_ENERGY_PER_LAYER, DUNGEON_FIGHTS_PER_FLOOR, DUNGEON_MAX_LAYER,
   effectiveFloor, gravarHp, isMilestoneLayer, layerRefusal, recordLayerCleared, sanitizeDungeonAway, spendLayer,
   type DungeonAway, type DungeonAwayPlayer,
+  passPortalLayer,
 } from './dungeonIdle';
+import { isRiftPortalLayer, riftCombatLayer } from './riftMap';
 import { elementoDaCamada } from './dungeonElementos';
 import { riftWavePlan } from './riftSets';
 import { devolverPocoes, gastarUmaDoEstoque, type PotionStock } from './dungeonPotions';
@@ -158,6 +160,17 @@ export function applyRiftLayerPaid<T extends GameState & RiftMonthState>(prev: T
   return { next: s, bits: Math.max(0, (s.gamePoints ?? 0) - antes), fragments: tot.fragments };
 }
 
+/**
+ * Atravessa o PORTAL da camada `layer` (puro): conta no contador do dia, sobe o recorde, paga os marcos de profundidade e as faixas do mês.
+ * Sem luta: nada de energia, Bits de abate/andar, Vínculo nem sorteio de marco.
+ */
+export function passRiftPortal<T extends GameState & RiftMonthState>(prev: T, layer: number, nowMs: number, dayKey: string): { next: T; fragments: number } {
+  const rec = recordLayerCleared(passPortalLayer(prev, nowMs), layer);
+  const frag = rec.marks.reduce((a, m) => a + m.fragments, 0);
+  const rift = applyRiftLayerPaid(frag > 0 ? addFragments(rec.next, frag) : rec.next, layer, nowMs, dayKey);
+  return { next: rift.next, fragments: frag + rift.fragments };
+}
+
 // ── a conta ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 const clampInt = (n: unknown): number => (typeof n === 'number' && Number.isFinite(n) ? Math.max(0, Math.floor(n)) : 0);
@@ -210,6 +223,14 @@ export function applyDungeonAway<T extends GameState>(prev: T, nowMs: number, op
   let ended: AwayEnd = null;
   let stock: PotionStock | undefined = prev.dungeonPotions;
 
+  const atravessar = (portal: number, at: number) => {
+    const r = passRiftPortal(s, portal, at, dayKey);
+    s = r.next;
+    report.fragments += r.fragments;
+  };
+  // registro parado NUMA camada de portal (save anterior a 29/11/2026, ou largada ali): atravessa sem lutar
+  if (isRiftPortalLayer(layer)) { atravessar(layer, t); layer += 1; slot = 0; }
+
   for (let guard = 0; guard < MAX_FIGHTS_PER_CALL && !ended; guard++) {
     if (slot >= DUNGEON_FIGHTS_PER_FLOOR) {
       // A camada foi limpa: descer para a de baixo (portão do Vínculo, teto do Lv, energia) — como o `avancar` da tela.
@@ -220,9 +241,10 @@ export function applyDungeonAway<T extends GameState>(prev: T, nowMs: number, op
       t += DUNGEON_AUTO_FIGHT_MS;
       const refusal = layerRefusal(s, t);
       if (refusal) { ended = 'energy'; t -= DUNGEON_AUTO_FIGHT_MS; break; }
+      if (isRiftPortalLayer(next)) atravessar(next, t); // portal: etapa sem combate e sem energia
       s = spendLayer(s, t);
       report.energy += DUNGEON_ENERGY_PER_LAYER;
-      layer = next; slot = 0;
+      layer = riftCombatLayer(next); slot = 0;
       continue;
     }
     const enemy = waveOf(layer)[slot];

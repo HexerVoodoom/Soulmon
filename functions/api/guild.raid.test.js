@@ -99,13 +99,14 @@ describe('guildRaidHit', () => {
     expect((await golpear(e, M[0])).status).toBe(200);
   });
 
-  it('12 golpes concorrentes somam 12 (cada um escreve a PRÓPRIA chave)', async () => {
-    const { e, gid } = await roda(12);
-    const rs = await Promise.all(M.map(m => golpear(e, m)));
-    expect(rs.map(r => r.status)).toEqual(Array(12).fill(200));
+  it('6 golpes concorrentes somam 6 (cada um escreve a PRÓPRIA chave)', async () => {
+    const { e, gid } = await roda(6);
+    const seis = M.slice(0, 6);
+    const rs = await Promise.all(seis.map(m => golpear(e, m)));
+    expect(rs.map(r => r.status)).toEqual(Array(6).fill(200));
     const w = semanaDoDia('2026-09-10');
-    const regs = M.map(m => JSON.parse(e.DIGIAPP_SAVES.store.get(coopHitKey(gid, w, m))));
-    expect(regs.reduce((n, r) => n + r.days.length, 0)).toBe(12);
+    const regs = seis.map(m => JSON.parse(e.DIGIAPP_SAVES.store.get(coopHitKey(gid, w, m))));
+    expect(regs.reduce((n, r) => n + r.days.length, 0)).toBe(6);
     expect(regs.every(r => r.dmg >= 10 && r.dmg <= 14)).toBe(true);
   });
 

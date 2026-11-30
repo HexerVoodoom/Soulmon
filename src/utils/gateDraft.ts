@@ -82,6 +82,9 @@ export interface GateDraft {
   testAnswers?: SoulAnswers;
   /** Itens do ponto de partida que a pessoa DESMARCOU. */
   starterOff?: string[];
+  /** O passo do horário de dormir (25/11/2026); opcionais na leitura, sem trocar a versão. */
+  sleepStart?: string;
+  sleepEnd?: string;
   /** Faixa E (18/10/2026, decisão do dono): nome completo, data, hora e cidade do ritual vêm ANTES do ovo-cristal,
    *  então o rascunho do portão também os guarda (opcionais na leitura, sem trocar a versão). */
   fullName?: string;
@@ -129,6 +132,8 @@ export function readGateDraft(): GateDraft | null {
     starterOff: Array.isArray(d.starterOff)
       ? d.starterOff.filter((x): x is string => typeof x === 'string').slice(0, 20)
       : [],
+    sleepStart: typeof d.sleepStart === 'string' ? d.sleepStart.slice(0, 5) : undefined,
+    sleepEnd: typeof d.sleepEnd === 'string' ? d.sleepEnd.slice(0, 5) : undefined,
     fullName: typeof d.fullName === 'string' ? d.fullName.slice(0, 80) : '',
     birthDate: typeof d.birthDate === 'string' ? d.birthDate : '',
     birthDateText: typeof d.birthDateText === 'string' ? d.birthDateText : '',
@@ -175,7 +180,7 @@ function itensValidos(v: unknown): SoulAnswers {
 export function writeGateDraft(
   dados: Pick<GateDraft, 'soulGoal' | 'soulStruggle' | 'consent' | 'areas' | 'struggles' | 'strengths'
     | 'step' | 'nickname' | 'answers' | 'testAnswers' | 'starterOff'
-    | 'fullName' | 'birthDate' | 'birthDateText' | 'birthTime' | 'birthCity' | 'timeUnknown'>,
+    | 'fullName' | 'birthDate' | 'birthDateText' | 'birthTime' | 'birthCity' | 'timeUnknown' | 'sleepStart' | 'sleepEnd'>,
   now: Date = new Date(),
 ): boolean {
   return writeJson(
@@ -193,6 +198,8 @@ export function writeGateDraft(
       ...(dados.answers !== undefined ? { answers: dados.answers } : {}),
       ...(dados.testAnswers !== undefined ? { testAnswers: dados.testAnswers } : {}),
       ...(dados.starterOff !== undefined ? { starterOff: dados.starterOff } : {}),
+      ...(dados.sleepStart !== undefined ? { sleepStart: dados.sleepStart } : {}),
+      ...(dados.sleepEnd !== undefined ? { sleepEnd: dados.sleepEnd } : {}),
       ...(dados.fullName !== undefined ? { fullName: dados.fullName.slice(0, 80) } : {}),
       ...(dados.birthDate !== undefined ? { birthDate: dados.birthDate } : {}),
       ...(dados.birthDateText !== undefined ? { birthDateText: dados.birthDateText } : {}),

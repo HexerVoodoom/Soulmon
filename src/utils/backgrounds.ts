@@ -50,6 +50,7 @@ import bgMissionFundoImg from '../assets/backgrounds/bg-mission-fundo.png';
 import bgMissionHabitanteImg from '../assets/backgrounds/bg-mission-habitante.png';
 import bgMissionGuardiaoImg from '../assets/backgrounds/bg-mission-guardiao.png';
 import bgMissionClienteImg from '../assets/backgrounds/bg-mission-cliente.png';
+import bgMissionFeiraImg from '../assets/backgrounds/bg-mission-feira.png';
 import bgMissionTracoImg from '../assets/backgrounds/bg-mission-traco.png';
 import bgMissionEspacoImg from '../assets/backgrounds/bg-mission-espaco.png';
 import bgMissionOuroImg from '../assets/backgrounds/bg-mission-ouro.png';
@@ -391,9 +392,15 @@ export const PET_BACKGROUNDS: Record<string, PetBackground> = {
     setting: 'outdoor', slots: FULL_SLOTS, horizonY: 74,
   },
   'bg-mission-cliente': {
-    namePt: 'Cliente do Clã',
-    nameEn: 'Clan Regular',
+    namePt: 'Doador do Clã',
+    nameEn: 'Clan Donor',
     css: `url(${bgMissionClienteImg})`, baseColor: '#184540',
+    setting: 'outdoor', slots: FULL_SLOTS, horizonY: 74,
+  },
+  'bg-mission-feira': {
+    namePt: 'Feira de Lanternas',
+    nameEn: 'Lantern Fair',
+    css: `url(${bgMissionFeiraImg})`, baseColor: '#01282d',
     setting: 'outdoor', slots: FULL_SLOTS, horizonY: 74,
   },
   'bg-mission-traco': {

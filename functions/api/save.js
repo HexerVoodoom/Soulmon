@@ -9,7 +9,7 @@
 
 import { VALID_ID, readEntitlement, publicView, comEntitlementLegivel } from './_entitlements.js';
 import { COUNTER_RING } from './_elementoBase.js';
-import { enforceWidgetFramesOwned } from './_widgetFrames.js';
+import { enforceWidgetFramesOwned, SKINS_DE_WIDGET } from './_widgetFrames.js';
 import { authorizeSaveAccess, authStatus } from './_auth.js';
 import { betaGate, BETA_CLOSED_MESSAGE } from './_betaAccess.js';
 import { takeIpQuota } from './_ipHash.js';
@@ -38,6 +38,8 @@ import { sanitizeConquistasPagas } from './_conquistas.js';
 import { sanitizeMercMission } from './_mercMission.js';
 import { sanitizeBossShards } from './_bossShards.js';
 import { sanitizeDayPlan } from './_dayPlan.js';
+import { sanitizeCoachSeen } from './_coachSeen.js';
+import { sanitizeAreaIntrosSeen } from './_areaIntros.js';
 import { sanitizeNightmares } from './_nightmares.js';
 import { sanitizeFichaJornada, enforceImmutableFicha } from './_fichaJornada.js';
 import { enforceImmutableElementoJornada } from './_elementoJornada.js';
@@ -48,8 +50,10 @@ import { enforceDungeonDaily, enforceCheckIns, enforceArenaReroll, enforceArenaS
 import { enforceEssences, enforceEssenceSpent } from './_essences.js';
 import { sanitizeRegenUsed } from './_spriteRegen.js';
 import { frameIdOrNull } from './_frames.js';
+import { BETA_AVATAR_FRAME, BETA_WIDGET_FRAME, garantirVitalicio } from './_betaTester.js';
 import { avatarIdOrNull } from './_avatares.js';
 import { enforceFundador, grantFundadorOnServer } from './_fundador.js';
+import { enforceEarlyAccess } from './_earlyAccess.js';
 import { clientKey, takeToken, tooManyRequests } from './_rateLimit.js';
 import { medirOrcamentoDeBits, registrarObservacao, metaDoOrcamentoGravada, metaDoSaldo } from './_bitsOrcamento.js';
 
@@ -267,6 +271,8 @@ async function onRequestBruto({ request, env }) {
   }
 
   if (request.method === 'GET') {
+    // Vitalício do beta tester: ANTES da renovação de prazo, que reescreve o `t` (a prova de um save antigo sem `f`).
+    await garantirVitalicio(env, saveId);
     const { value: raw, metadata } = await kvOrThrow(env).getWithMetadata(saveId);
     if (!raw) return Response.json({ found: false }, { headers: CORS });
     // Renovação preguiçosa do prazo — ver SAVE_TTL_SECONDS. Falha aqui não
@@ -305,13 +311,18 @@ async function onRequestBruto({ request, env }) {
     const state = JSON.parse(raw);
     // Sobrepõe com a verdade do servidor — o que estiver gravado no save é
     // apenas um espelho e pode estar desatualizado (ou ter sido forjado).
-    const ent = publicView(await readEntitlement(env, saveId));
+    const rawEnt = await readEntitlement(env, saveId);
+    const ent = publicView(rawEnt);
     // ADMIN (`_admin.js`): tier efetivo derivado do TOKEN, nunca gravado.
     const { admin } = await verifiedAdmin(env, request, saveId);
     // BETA-FULL (`_betaFull.js`): allowlist = plano pago, derivado do token.
     const betaFull = admin ? false : (await verifiedBetaFull(env, request, saveId)).betaFull;
     state.accountTier = (admin || betaFull) ? 'paid' : ent.tier;
     state.credits = admin ? ADMIN_CREDITS_DISPLAY : ent.credits;
+    // Moldura de beta tester: a posse é do servidor; devolve ao save que a perdeu (outro aparelho, renascimento).
+    if (rawEnt.avatarFrames?.includes(BETA_AVATAR_FRAME) && !state.ownedFrames?.includes?.(BETA_AVATAR_FRAME)) {
+      state.ownedFrames = [...(Array.isArray(state.ownedFrames) ? state.ownedFrames : []), BETA_AVATAR_FRAME];
+    }
     return Response.json({ found: true, state, revision: revisionOf(metadata) }, { headers: CORS });
   }
 
@@ -444,8 +455,11 @@ async function onRequestBruto({ request, env }) {
     // Recibos da jornada do foco já creditados (§247): só a forma. Quem paga é `/api/focus-journey` (razão `fjd:`).
     if ('journeyCredited' in state) {
       const j = state.journeyCredited;
-      const ok = j && typeof j === 'object' && typeof j.day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(j.day) && Array.isArray(j.ids);
-      if (ok) state.journeyCredited = { day: j.day, ids: [...new Set(j.ids.filter(x => typeof x === 'string' && x.length > 0 && x.length <= 60))].slice(-80) };
+      const dia = d => (d && typeof d === 'object' && typeof d.day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d.day) && Array.isArray(d.ids)
+        ? { day: d.day, ids: [...new Set(d.ids.filter(x => typeof x === 'string' && x.length > 0 && x.length <= 60))].slice(-80) } : null);
+      const base = dia(j);
+      const older = dia(j?.older);
+      if (base) state.journeyCredited = older && older.day < base.day ? { ...base, older } : base;
       else delete state.journeyCredited;
     }
     // Cartas do Mensageiro já creditadas (§241): só a forma e o teto.
@@ -458,7 +472,13 @@ async function onRequestBruto({ request, env }) {
     if ('equippedFrame' in state) state.equippedFrame = frameIdOrNull(state.equippedFrame);
     if ('avatarId' in state) state.avatarId = avatarIdOrNull(state.avatarId);
     if ('ownedFrames' in state) state.ownedFrames = clampOwnedFrames(state.ownedFrames);
-    if ('widgetFrame' in state && !COUNTER_RING.includes(state.widgetFrame)) state.widgetFrame = null;
+    if ('widgetFrame' in state && !COUNTER_RING.includes(state.widgetFrame) && !SKINS_DE_WIDGET.includes(state.widgetFrame) && state.widgetFrame !== BETA_WIDGET_FRAME) state.widgetFrame = null;
+    // Moldura de beta tester: sem posse no entitlement, o id sai da lista e da equipada.
+    if ((state.equippedFrame === BETA_AVATAR_FRAME || state.ownedFrames?.includes?.(BETA_AVATAR_FRAME))
+      && !(await readEntitlement(env, saveId)).avatarFrames?.includes(BETA_AVATAR_FRAME)) {
+      if (state.equippedFrame === BETA_AVATAR_FRAME) state.equippedFrame = null;
+      if (Array.isArray(state.ownedFrames)) state.ownedFrames = state.ownedFrames.filter(f => f !== BETA_AVATAR_FRAME);
+    }
     // Talentos (Combate v3 / PR7): o vetor e VALIDADO contra o Vinculo do proprio save (`totalXP` -> `bondLevelFor`,
     // o teto de pontos = level). Invalido (id desconhecido, grau a mais, pontos a mais) e DESCARTADO, nunca
     // corrigido. Limite honesto: `totalXP` tambem e escrito pelo cliente (ver `_bond.js`); o teto de 5% do canal
@@ -541,6 +561,16 @@ async function onRequestBruto({ request, env }) {
     if ('dayPlan' in state) {
       const q = sanitizeDayPlan(state.dayPlan);
       if (q) state.dayPlan = q; else delete state.dayPlan;
+    }
+    // Tutoriais de apontar vistos (`coachSeen`): chaves curtas, teto 50. Espelho de `sanitizeCoachSeen` (cliente).
+    if ('coachSeen' in state) {
+      const q = sanitizeCoachSeen(state.coachSeen);
+      if (q.length) state.coachSeen = q; else delete state.coachSeen;
+    }
+    // Intros de prédio vistas (`areaIntrosSeen`): só ids de área. Espelho de `sanitizeAreaIntrosSeen` (cliente).
+    if ('areaIntrosSeen' in state) {
+      const q = sanitizeAreaIntrosSeen(state.areaIntrosSeen);
+      if (q.length) state.areaIntrosSeen = q; else delete state.areaIntrosSeen;
     }
     // Pesadelos (15/10/2026): `fought` so strings, ciclo do sonho bom (`lurkDays` <= 6, `goodDream` booleano, `goodDreams` 0..9999).
     // Espelho de `sanitizeNightmareState` (cliente); nunca recusa o save.
@@ -625,6 +655,14 @@ async function onRequestBruto({ request, env }) {
         if (temGravado) { try { gravado = JSON.parse(prev.value); } catch { gravado = undefined; } }
         enforceFundador(state, gravado);
       }
+    }
+    // Prêmios do early access (29/11/2026, `_earlyAccess.js`): o servidor conta os dias e concede. Roda DEPOIS das molduras de widget.
+    let earlyAccess;
+    {
+      const temGravado = typeof prev?.value === 'string' && prev.value.includes('"eaDias"');
+      let gravado;
+      if (temGravado) { try { gravado = JSON.parse(prev.value); } catch { gravado = undefined; } }
+      earlyAccess = enforceEarlyAccess(state, gravado, Date.now()).info ?? undefined;
     }
     // Missoes validadas no servidor (12/11/2026, REGISTRO §307, `_missionEvents.js`): semanais journal-days / focus-days / gift-sent e a diaria
     // d-presente so contam o que o servidor confirmou (entrada do Caderno salva, jornada do foco concluida com recibo, presente aceito).
@@ -749,7 +787,7 @@ async function onRequestBruto({ request, env }) {
       console.info('save: escrita sem baseRevision', { saveIdPrefix: saveId.slice(0, 8) });
     } else if (base !== cur) {
       if (typeof prev?.metadata?.h === 'string' && prev.metadata.h === h) {
-        return Response.json({ ok: true, revision: cur, duplicate: true }, { headers: CORS });
+        return Response.json({ ok: true, revision: cur, duplicate: true, ...(earlyAccess ? { earlyAccess } : {}) }, { headers: CORS });
       }
       console.warn('save: 409 conflito de revisão', { saveIdPrefix: saveId.slice(0, 8), base, cur });
       return Response.json({ error: 'conflict', revision: cur }, { status: 409, headers: CORS });
@@ -799,7 +837,7 @@ async function onRequestBruto({ request, env }) {
     await bumpRiftLayers(kvOrThrow(env), saveId, ddAntes, ddDepois, Date.now(), { recordAntes: recAntes, recordDepois: recDepois }).catch(() => {});
     // §213 emenda: desgarrado recupera com 2 dias completos seguidos, recalculados AQUI a partir do save gravado.
     await recoverStrayFromSave(env, saveId, state);
-    return Response.json({ ok: true, revision: cur + 1 }, { headers: CORS });
+    return Response.json({ ok: true, revision: cur + 1, ...(earlyAccess ? { earlyAccess } : {}) }, { headers: CORS });
   }
 
   return Response.json({ error: 'Method not allowed' }, { status: 405, headers: CORS });

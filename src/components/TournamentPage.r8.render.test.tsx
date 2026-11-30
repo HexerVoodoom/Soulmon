@@ -72,6 +72,7 @@ describe('R8 — Mestre / Grão-Mestre pela posição', () => {
       return el as HTMLElement;
     });
     expect(ind.querySelector('[data-tier-place="7"]')?.textContent).toContain('#7');
+    expect(ind.querySelector('[data-tier-place="7"] img[data-tier-insignia="grao-mestre"]')).not.toBeNull();
   });
 
   it('fora do top 100 → volta à faixa de pontos (Diamante)', async () => {

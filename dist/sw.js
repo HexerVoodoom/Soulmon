@@ -1,6 +1,6 @@
 // Soulmon Service Worker — cache-first for static assets
 
-const CACHE_VERSION = 'v264';
+const CACHE_VERSION = 'v266';
 const STATIC_CACHE = `soulmon-static-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `soulmon-runtime-${CACHE_VERSION}`;
 /**
@@ -246,13 +246,42 @@ self.addEventListener('fetch', (event) => {
 const PUSH_ICON = '/push-large-192.png';
 const PUSH_BADGE = '/badge-96.png';
 
+/** Ícone grande por TIPO, decidido pela tag. Espelho de `functions/api/_pushArt.js` (`tests/swNotificacao.test.ts`). */
+const PUSH_ART_PREFIXES = [
+  ['poop-', 'banho'],
+  ['pet-pantry', 'comida'],
+  ['meal-', 'comida'],
+  ['pet-energy-full', 'energia'],
+  ['pet-progress', 'progresso'],
+  ['pet-sleep-reminder', 'sono'],
+  ['pet-goodnight', 'sono'],
+  ['foco-', 'foco'],
+  ['task-', 'lembrete'],
+  ['activity-', 'lembrete'],
+  ['feira-', 'feira'],
+];
+function tipoDaTag(tag) {
+  const par = typeof tag === 'string' && PUSH_ART_PREFIXES.find(([p]) => tag.startsWith(p));
+  return par ? par[1] : null;
+}
+function iconeDaTag(tag) {
+  const tipo = tipoDaTag(tag);
+  return tipo ? `/push/${tipo}.png` : PUSH_ICON;
+}
+/** Telas que o toque pode pedir (lista fechada, decidida pela TAG; o payload não escolhe URL). */
+const PUSH_DESTINATIONS = ['home', 'comida', 'banho', 'sono', 'foco', 'feira'];
+function destinoDaTag(tag) {
+  const tipo = tipoDaTag(tag);
+  return PUSH_DESTINATIONS.includes(tipo) ? tipo : 'home';
+}
+
 // Show notification triggered from app via postMessage
 self.addEventListener('message', (event) => {
   if (event.data?.type === 'SHOW_NOTIFICATION') {
     event.waitUntil(
       self.registration.showNotification(event.data.title, {
         body: event.data.body,
-        icon: event.data.icon || PUSH_ICON,
+        icon: event.data.icon || iconeDaTag(event.data.tag),
         badge: PUSH_BADGE,
         tag: event.data.tag,
         requireInteraction: false,
@@ -268,7 +297,7 @@ self.addEventListener('push', (event) => {
   event.waitUntil(
     self.registration.showNotification(data.title, {
       body: data.body,
-      icon: PUSH_ICON,
+      icon: iconeDaTag(data.tag),
       badge: PUSH_BADGE,
       tag: data.tag,
       renotify: false,
@@ -280,19 +309,23 @@ self.addEventListener('push', (event) => {
 // Focus or open app when notification is clicked
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
+  /* WP0.11 — `?src=push` marca a ORIGEM da abertura. Existe para uma
+     decisão só: cortar notificação que traz alguém e não vira dia ativo.
+     Um push que interrompe e não serve para nada é atenção alheia gasta.
+     (Aba já aberta é `focus()` e não recebe a marca — ela não foi
+     ABERTA pelo push.) */
+  const dest = destinoDaTag(event.notification.tag);
+  const abrir = () => self.clients.openWindow(dest === 'home' ? '/?src=push' : `/?src=push&dest=${dest}`);
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
-      for (const client of clientList) {
-        if (client.url.includes(self.location.origin) && 'focus' in client) {
-          return client.focus();
-        }
-      }
-      /* WP0.11 — `?src=push` marca a ORIGEM da abertura. Existe para uma
-         decisão só: cortar notificação que traz alguém e não vira dia ativo.
-         Um push que interrompe e não serve para nada é atenção alheia gasta.
-         (Aba já aberta é `focus()` acima e não recebe a marca — ela não foi
-         ABERTA pelo push.) */
-      return self.clients.openWindow('/?src=push');
+      /* Só a janela do APP conta: uma aba de página solta da mesma origem
+         (privacidade, termos) em foco deixava o toque sem abrir o app. */
+      const app = clientList.find((c) => {
+        const url = new URL(c.url);
+        return url.origin === self.location.origin && (url.pathname === '/' || url.pathname === '/index.html') && 'focus' in c;
+      });
+      if (!app) return abrir();
+      return app.focus().then(() => app.postMessage({ type: 'NOTIFICATION_DEST', dest }), abrir);
     })
   );
 });

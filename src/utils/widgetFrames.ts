@@ -28,7 +28,16 @@ import type { Language } from './i18n';
 /** Os 20 elementos base, na ordem do anel/catálogo. */
 export const WIDGET_FRAME_ELEMENTS: readonly string[] = BASE_ELEMENT_IDS;
 
-const IDS: ReadonlySet<string> = new Set(WIDGET_FRAME_ELEMENTS);
+/** Skin do beta tester (pré-lançamento): sem compra e sem evolução; a posse vem SÓ do entitlement. Espelho: `_betaTester.js`. */
+export const BETA_WIDGET_FRAME_ID = 'beta_tester';
+
+/** Skins de CONCESSÃO (não são de elemento nem à venda): prêmios do early access e do beta tester. Arte: manifesto remoto `public/widget-frames/`. */
+export const WIDGET_SKIN_NAMES: Readonly<Record<string, { pt: string; en: string }>> = {
+  [BETA_WIDGET_FRAME_ID]: { pt: 'Beta Tester', en: 'Beta Tester' },
+  ea_dezembro: { pt: 'Primeira Luz', en: 'First Light' },
+};
+
+const IDS: ReadonlySet<string> = new Set([...WIDGET_FRAME_ELEMENTS, ...Object.keys(WIDGET_SKIN_NAMES)]);
 
 /** Prefixo do produto no Play Console (e no catálogo do servidor `_billing.js`): `moldura_<elemento>`. */
 export const WIDGET_FRAME_PRODUCT_PREFIX = 'moldura_';
@@ -78,7 +87,7 @@ export function grantFrameOnEvolution(
 
 /** União da posse: as do save (evolução) + as compradas (servidor). Sem repetição. */
 export function effectiveOwnedFrames(saveOwned: readonly string[] | undefined, paid: readonly string[] | undefined): string[] {
-  return sanitizeOwnedWidgetFrames([...(saveOwned ?? []), ...(paid ?? [])]);
+  return sanitizeOwnedWidgetFrames([...(saveOwned ?? []).filter(id => id !== BETA_WIDGET_FRAME_ID), ...(paid ?? [])]);
 }
 
 /**
@@ -102,9 +111,11 @@ export interface WidgetFrameRow {
 /** As linhas do seletor (padrão fica de fora: é a primeira opção, sempre livre). */
 export function widgetFrameRows(owned: readonly string[], selected: string, language: Language): WidgetFrameRow[] {
   const isPt = language === 'pt-BR';
-  return WIDGET_FRAME_ELEMENTS.map(id => ({
+  // skin de concessão só aparece para quem a ganhou (nunca trancada nem à venda)
+  const skins = Object.keys(WIDGET_SKIN_NAMES).filter(id => owned.includes(id));
+  return [...skins, ...WIDGET_FRAME_ELEMENTS].map(id => ({
     id,
-    element: elementLabel(id, isPt),
+    element: WIDGET_SKIN_NAMES[id]?.[isPt ? 'pt' : 'en'] ?? elementLabel(id, isPt),
     status: selected === id ? 'selected' : owned.includes(id) ? 'owned' : 'locked',
     productId: widgetFrameProductId(id),
   }));

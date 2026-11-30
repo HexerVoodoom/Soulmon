@@ -7,6 +7,7 @@ import type { EnergyStatus } from '../utils/hunger';
 import { sanitizeSpritePose, mirrorSprite, AIR_LIFT_PX, type SpritePose } from '../utils/spritePose';
 import { getSpriteForStage, demoTintFilter, artFacesLeft, type StarterId } from '../utils/sprites';
 import { usePetScale, useGroundDrop } from '../hooks/usePetScale';
+import { petScaleStyle } from '../utils/spriteScale';
 import { PLACEHOLDER_ART } from '../utils/placeholderArt';
 import { petVoiceLine, type PetVoiceKind } from '../utils/petVoice';
 import { welcomeBackLine } from '../utils/welcomeBack';
@@ -26,10 +27,12 @@ import { FeedBubble } from './home/FeedBubble';
 import { EvolveButton, EVOLVE_BTN_H } from './pixel/EvolveButton';
 import { sm2Button } from './form/FormKit';
 import { type SlotId, PET_TOP_OFFSET, PET_LIFT, PET_BOX, PET_RENDER, STAGE_HEIGHT, GROUND_Y } from '../utils/petStage';
+import { cenaArteCaixa } from '../utils/cenaArte';
 import { PetStageDecor, PetStageToques, PetStageBrilhos } from './PetStageDecor';
 import { PET_BACKGROUNDS, isDarkBackground } from '../utils/backgrounds';
 import { sleepZPlacement } from '../utils/sleepZ';
 import { showerPlacement } from '../utils/showerPlacement';
+import { isFoodKey } from '../utils/shop';
 import { statTip, type StatTipKind } from './home/statTips';
 
 /** C3 — o cenário pintado quando nenhum está equipado: o Quarto grátis,
@@ -101,9 +104,9 @@ const RING_PX = 0;
 /* Beta-2 (3.3): a arte nasce de baixo de um degradê em cima (o topo da composição
    desce `CENA_DESCE` e deixaria uma quina) e some em degradê ANTES do chão
    (`GROUND_Y`, % da altura da composição), onde a linha pintada começa. */
-const CENA_ARTE_MASK = `linear-gradient(to bottom, transparent 0, #000 44px, #000 ${GROUND_Y - 18}%, transparent ${GROUND_Y - 1}%)`;
+const CENA_ARTE_MASK = `linear-gradient(to bottom, transparent 0, #000 16px, #000 ${GROUND_Y - 5}%, transparent ${GROUND_Y - 1}%)`;
 /** Beta-2 (3.3): quanto a composição desce na janela do palco (ver `stageDrop`). */
-const CENA_DESCE = 20;
+const CENA_DESCE = 23;
 /* A altura da faixa vem do token `--sm3-cena-h` (330 na referência de 390×844
    do mock aprovado; encolhe em tela baixa). Este é só o fallback do jsdom. */
 const STAGE_FALLBACK_H = 330;
@@ -213,6 +216,8 @@ interface CompanionHUDProps {
   speakSignal?: { n: number; kind: PetVoiceKind };
   /** Ritmo das refeições: o cartão da Home pede para abrir a mochila (bump). */
   openBackpackSignal?: number;
+  /** Mudou = fecha a Mochila (o tutorial da Home fecha depois de comer). */
+  closeBackpackSignal?: number;
   /** WP3.3 — o nome do pet. B1 (02/10/2026): NÃO é mais desenhado sob o pet
    *  (mora no header da Home, `HomeHud`); só rotula a Mochila. */
   petDisplayName?: string;
@@ -320,6 +325,8 @@ interface CompanionHUDProps {
   /** DEMO LOCAL: repassado à Mochila para o "Ir lá" respeitar os prédios bloqueados. */
   demoMode?: boolean;
   onFeed?: (foodEmoji: string) => void;
+  /** O save, para o card de usar item mostrar o que ele dá agora (`utils/itemEffects.ts`). */
+  effectState?: object;
   onShower?: () => void;
   /** A mochila abriu: o ponto de "item novo" do botão pode apagar. Quem guarda
    *  o sinal é o App (`newItemsReady`). */
@@ -344,8 +351,6 @@ interface CompanionHUDProps {
   feedAnim?: { emoji: string; n: number } | null;
 }
 
-/** Fator de porte do Soulmon na Home (01/11/2026, dono: "uns 30% menor"). */
-export const HOME_PET_SIZE = 0.7;
 
 export const CompanionHUD = memo(function CompanionHUD({
   companionMood, 
@@ -417,8 +422,10 @@ export const CompanionHUD = memo(function CompanionHUD({
   onOpenArcade,
   demoMode,
   onFeed,
+  effectState,
   onShower,
   onBackpackSeen,
+  closeBackpackSignal,
   onSleep,
   isSleeping = false,
   onPet,
@@ -546,6 +553,7 @@ export const CompanionHUD = memo(function CompanionHUD({
      então chão, decoração e pés do pet não se desencontram (só o alvo do carinho,
      ancorado na janela, soma a mesma conta). */
   const stageDrop = CENA_DESCE;
+  const arteCaixa = cenaArteCaixa(tela.h * VIEW_SCALE, stageDrop);
   /* C13 — qual dica de leitura está aberta (coração ou energia). Fecha com
      novo toque no mesmo ícone, toque na própria dica, toque fora ou Esc. */
   const [statAberto, setStatAberto] = useState<StatTipKind | null>(null);
@@ -1019,17 +1027,11 @@ export const CompanionHUD = memo(function CompanionHUD({
   const sprite = emCristal ? PLACEHOLDER_ART.forming : (ownSpriteUrl && ownSpriteUrl !== spriteQuebrado ? ownSpriteUrl : undefined)
     ?? (chocando ? PLACEHOLDER_ART.forming : getSpriteForStage(evolutionStage, demoCharacterId));
   /* Porte por estágio (utils/spriteScale.ts): escala a CAIXA VISÍVEL do bicho, com origem nos pés — layout, chão e alvo de toque ficam. */
-  /* 01/11/2026 (dono): na Home o bicho fica 30% menor para ocupar menos do visor; sombra e âncora do pé seguem o mesmo fator. */
-  const petScale = usePetScale(evolutionStage, sprite) * HOME_PET_SIZE;
+  /* O ovo/cristal (arte de "chocando") não é o bicho: fica a 100%. */
+  const escalaDoBicho = usePetScale(evolutionStage, sprite);
+  const petScale = sprite === PLACEHOLDER_ART.forming ? 1 : escalaDoBicho;
   /* O PNG tem linhas transparentes embaixo (0–25%): alinhar pela caixa deixava o pé PAIRANDO acima da sombra. Desce o sprite até o último pixel opaco tocar a linha de chão. */
-  /* ⚠️ 05/11/2026 (dono: "a maioria dos Soulmons flutua em cima da sombra"). A causa: o `scale: petScale` do <img> NÃO APLICA — o React 18
-     escreve número em `style` com "px" ("0.25px"), `scale` não é unitless e o navegador joga o valor fora (conferido no DOM: o atributo
-     `style` do <img> não tem `scale`). O bicho sempre foi desenhado em 100%, mas a descida do pé era calculada para o bicho ENCOLHIDO
-     (`petScale` ~0,25: descia 3 px em vez de ~12) e a sombra era dimensionada pelo mesmo número. Aqui o pé e a sombra seguem o que está
-     de fato na tela (escala 1). Ligar o `scale` de verdade muda o tamanho de todos os bichos (alvos do dono em `spriteScale.ts`): é decisão
-     à parte — quando ligar, troque `PET_DRAWN_SCALE` pelo `petScale`. */
-  const PET_DRAWN_SCALE = 1;
-  const petGroundDrop = useGroundDrop(sprite, PET_DRAWN_SCALE, PET_RENDER);
+  const petGroundDrop = useGroundDrop(sprite, petScale, PET_RENDER);
 
   /* ── A SINTONIA, vista de dentro do visor (`spec` §2.1 e §2.3.1) ──────────
      A tabela do §2.1 é a tabela DESTA tela, e cobra a varredura de 400 ms nas
@@ -1094,9 +1096,10 @@ export const CompanionHUD = memo(function CompanionHUD({
      animação de comer e o "+1" voltam por `feedAnim`, só quando o App aceitou —
      recusa não anima. */
   const handleUseItem = useCallback((emoji: string) => {
-    // A Mochila NÃO fecha ao usar (pedido do dono 22/11/2026): o item usado só
-    // atualiza a contagem; quem fecha é o jogador (X, Esc ou toque no véu).
+    // Usar COMIDA (botão ou arrasto) fecha a Mochila; o aviso do que entrou é um toast e continua à vista (dono, 30/11/2026).
+    // Chip e item especial não fecham (22/11/2026): quem fecha é o jogador.
     setPetIsTarget(false);
+    if (isFoodKey(emoji)) setMochilaOpen(false);
     onFeed?.(emoji);
   }, [onFeed]);
 
@@ -1110,6 +1113,9 @@ export const CompanionHUD = memo(function CompanionHUD({
     setMochilaOpen(true);
     onBackpackSeen?.();
   }, [openBackpackSignal]);
+  useEffect(() => {
+    if (closeBackpackSignal) setMochilaOpen(false);
+  }, [closeBackpackSignal]);
 
   /* Brincar pelo deck. Célula inerte nem chega aqui (o botão não chama). Sem
      energia = a criatura recusa NO BALÃO — os dois toasts 🎈 do `handlePlay`
@@ -1259,8 +1265,8 @@ export const CompanionHUD = memo(function CompanionHUD({
       switch (companionMood) {
         case 'happy':
           return `brightness(1.1) drop-shadow(0 0 12px ${auraColor})`;
-        case 'tired':
-          return 'brightness(0.75)';
+        /* 'tired' cai aqui (25/11/2026, dono: "o sprite fica mais escuro no jogo"): o `brightness(0.75)` antigo
+           apagava 25% das cores do arquivo, e 'tired' era o estado do começo de todo dia. */
         default:
           return `drop-shadow(0 0 8px ${auraColor})`;
       }
@@ -1370,7 +1376,7 @@ export const CompanionHUD = memo(function CompanionHUD({
         {/* A janela do palco: ancora os CONTROLES que ficam por cima da tela
             (evoluir, balão, alvo do carinho) e é a caixa que dá a largura
             medida para a escala inteira do visor. */}
-        <div className="sm2-device-stage sm3-cena" ref={stageRef}>
+        <div className="sm2-device-stage sm3-cena" ref={stageRef} data-cena-pintada={cenarioBase ? '' : undefined}>
         {/* ── O VISOR — elemento de marca nº 1 ────────────────────────────────
             O palco deixa de ser um retângulo de raio 28 e passa a ser a TELA de
             um aparelho v-pet: bisel de cobre por fora, interior escuro nos dois
@@ -1442,7 +1448,9 @@ export const CompanionHUD = memo(function CompanionHUD({
               data-cena-arte
               style={{
                 position: 'absolute',
-                inset: 0,
+                left: 0,
+                right: 0,
+                ...arteCaixa,
                 pointerEvents: 'none',
                 background: `${cenario} center bottom / cover no-repeat`,
                 imageRendering: 'auto', // arte PINTADA reduzida: suavizada (o pixelated do palco é para os sprites; nearest aqui vira serrilhado)
@@ -1665,8 +1673,8 @@ export const CompanionHUD = memo(function CompanionHUD({
                      centrada logo abaixo dela. Era `PET_GROUND_KEEP + PET_LIFT` (68 px ACIMA da caixa: a sombra ficava escondida atrás do corpo). */
                   bottom: -Math.round(PET_RENDER * 0.12 * 0.4),
                   transform: 'translateX(-50%)',
-                  width: Math.round(PET_RENDER * 0.6 * Math.min(1, PET_DRAWN_SCALE + 0.15)),
-                  height: Math.round(PET_RENDER * 0.12 * Math.min(1, PET_DRAWN_SCALE + 0.15)),
+                  width: Math.round(PET_RENDER * 0.6 * Math.min(1, petScale + 0.15)),
+                  height: Math.round(PET_RENDER * 0.12 * Math.min(1, petScale + 0.15)),
                   pointerEvents: 'none',
                   /* No ar a sombra fica NO CHÃO, menor e mais fraca: é ela que diz "voando". */
                   ...(noAr ? { transform: 'translateX(-50%) scale(.7)', opacity: 0.6 } : null),
@@ -1752,8 +1760,7 @@ export const CompanionHUD = memo(function CompanionHUD({
                        `@property` registrado, que este projeto não tem). */
                     filter: getCompanionFilter(isBlinking),
                     transform: `scaleY(${getSquashScale()})`,
-                    transformOrigin: 'bottom',
-                    scale: petScale,
+                    ...petScaleStyle(petScale),
                     position: 'relative', top: petGroundDrop,
                     /* Prioridade: o que o USUÁRIO acabou de fazer vence o que o
                        bicho faz sozinho. Piscada e saudação são as últimas. */
@@ -2280,6 +2287,7 @@ export const CompanionHUD = memo(function CompanionHUD({
             demo={demoMode}
             language={language}
             onUse={handleUseItem}
+            effectState={effectState}
             petTargetRef={rubBtnRef}
             onTargetChange={setPetIsTarget}
             petName={petDisplayName || currentStage}

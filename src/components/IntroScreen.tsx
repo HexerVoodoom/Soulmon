@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import ravenMascot from '../assets/soulmon/mascot-raven.png';
 import introVideo from '../assets/brand/intro.mp4';
 import introPoster from '../assets/brand/intro-poster.webp';
@@ -7,6 +7,8 @@ import { readLocal } from '../utils/safeStorage';
 import { STORAGE_KEYS } from '../utils/storageKeys';
 import { iniciarTemaNoGesto } from '../utils/tema';
 import { IntroWelcomePill } from './ui/IntroWelcomePill';
+import { TelaDoMes } from './loading/TelaDoMes';
+import { aquecerArtesDoMes } from '../utils/loadingSazonal';
 
 /**
  * A INTRO é a continuação do boot (canvas Onboarding-funil ONB-03/04,
@@ -31,7 +33,14 @@ import { IntroWelcomePill } from './ui/IntroWelcomePill';
  * pula a intro também chama `iniciarTemaNoGesto` (idempotente) por garantia.
  */
 export function IntroScreen({ onFinish }: { onFinish: () => void }) {
-  return <IntroVideo onFinish={onFinish} />;
+  /* 29/11/2026 (dono): o vídeo vem PRIMEIRO; terminado (ou pulado), entra a tela temática do mês. */
+  const [videoAcabou, setVideoAcabou] = useState(false);
+  const acabarVideo = useCallback(() => setVideoAcabou(true), []);
+  useEffect(() => { aquecerArtesDoMes(); }, []);
+  if (videoAcabou) {
+    return <TelaDoMes language={resolveLanguage(readLocal(STORAGE_KEYS.LANGUAGE))} onDone={onFinish} />;
+  }
+  return <IntroVideo onFinish={acabarVideo} />;
 }
 
 function IntroVideo({ onFinish }: { onFinish: () => void }) {
@@ -96,7 +105,7 @@ function IntroVideo({ onFinish }: { onFinish: () => void }) {
   return (
     <div
       {...alvo}
-      className="sm2-visor sm2-splash"
+      className="sm2-visor sm2-splash sm2-intro-tela"
       data-testid="intro-screen"
       style={{
         zIndex: 500,
@@ -107,6 +116,7 @@ function IntroVideo({ onFinish }: { onFinish: () => void }) {
         pointerEvents: leaving ? 'none' : 'auto',
       }}
     >
+      {!videoFailed && <img className="sm2-fundo-estendido" src={introPoster} alt="" aria-hidden="true" draggable={false} />}
       {!videoFailed ? (
         <video
           ref={videoRef}
@@ -122,7 +132,7 @@ function IntroVideo({ onFinish }: { onFinish: () => void }) {
           disablePictureInPicture
           disableRemotePlayback
           controlsList="nodownload nofullscreen noremoteplayback"
-          className="sm2-splash-video"
+          className="sm2-splash-video sm2-quadro-seguro"
           onLoadedMetadata={e => {
             const dur = e.currentTarget.duration;
             if (isFinite(dur) && dur > 0) scheduleFinish(dur * 1000);

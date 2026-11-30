@@ -16,19 +16,19 @@ export interface NpcSequenceLine {
  * texto, SEM aquele modalzinho com 'continuar'/'depois'. Só o personagem com o bloco de texto; ao tocar na tela,
  * avança os diálogos. No canto superior ESQUERDO, texto discreto 'Pular'/'Skip'."
  *
- * É GENÉRICO de propósito: recebe só as falas (`lines`) e devolve como acabou (`onFinish`). A apresentação de prédio
- * novo (`BuildingIntro`) o usa hoje, e o tutorial do mapa pode usá-lo sem mexer aqui.
+ * É GENÉRICO de propósito: recebe só as falas (`lines`) e devolve como acabou (`onFinish`). A intro de prédio
+ * (`AreaIntro`) o usa hoje, e o tutorial do mapa pode usá-lo sem mexer aqui.
  *
  *  · tocar em QUALQUER lugar avança para a próxima fala; na última, o toque fecha (`'done'`);
  *  · "Pular"/"Skip" (canto superior esquerdo, alvo ≥ 44 px, respeita a safe-area) encerra a sequência INTEIRA
  *    (`'skip'`); o voltar do Android e o Esc fazem o mesmo;
  *  · teclado: Enter/Espaço avançam (o botão de avançar é o primeiro focável), Esc pula;
- *  · nenhum botão "continuar"/"depois", nenhum timer: só sai por gesto (a regra do `BuildingIntro` de sempre);
+ *  · nenhum botão "continuar"/"depois", nenhum timer: só sai por gesto (a regra do `AreaIntro` de sempre);
  *  · a fala é digitada (`TypewriterText`: movimento reduzido acelera, leitor de tela lê o texto inteiro de uma vez);
  *  · `onFinish` dispara UMA vez, por mais toques que cheguem.
  * Quem usa decide o que "visto" significa (aqui nada é gravado).
  */
-export function NpcSequence({ lines, language, onFinish, label, action, closeOnTap = true }: {
+export function NpcSequence({ lines, language, onFinish, label, action, closeOnTap = true, smallArt = false }: {
   lines: readonly NpcSequenceLine[];
   language: Language;
   onFinish: (how: 'done' | 'skip') => void;
@@ -39,6 +39,8 @@ export function NpcSequence({ lines, language, onFinish, label, action, closeOnT
   action?: ReactNode;
   /** `false` (guarda-chave, 16/11/2026): na última fala o toque no fundo NÃO fecha; só o X, o CTA, Esc ou o voltar. */
   closeOnTap?: boolean;
+  /** A apresentação do PRÓPRIO Soulmon (25/11/2026, "zoom out"): o sprite não ocupa a tela como um NPC. */
+  smallArt?: boolean;
 }) {
   const isPt = language === 'pt-BR';
   const [i, setI] = useState(0);
@@ -98,7 +100,7 @@ export function NpcSequence({ lines, language, onFinish, label, action, closeOnT
           background: 'none', border: 'none', cursor: 'pointer',
           display: 'flex', alignItems: 'flex-end', justifyContent: 'center',
           /* o NPC termina onde a caixa de texto começa (caixa ~130px + respiro) */
-          boxSizing: 'border-box', paddingBottom: 'calc(138px + env(safe-area-inset-bottom, 0px))',
+          boxSizing: 'border-box', paddingBottom: smallArt ? 'calc(26dvh + env(safe-area-inset-bottom, 0px))' : 'calc(138px + env(safe-area-inset-bottom, 0px))',
         }}
       >
         <img
@@ -108,9 +110,10 @@ export function NpcSequence({ lines, language, onFinish, label, action, closeOnT
           alt=""
           aria-hidden="true"
           data-npc-art
+          data-npc-art-small={smallArt ? '' : undefined}
           draggable={false}
           style={{
-            width: 'min(135vw, calc(100dvh - 150px))', height: 'auto', maxWidth: 'none', aspectRatio: '1 / 1',
+            width: smallArt ? 'min(52vw, 34dvh, 240px)' : 'min(135vw, calc(100dvh - 150px))', height: 'auto', maxWidth: 'none', aspectRatio: '1 / 1',
             objectFit: 'contain', objectPosition: 'bottom',
             filter: 'drop-shadow(0 8px 14px rgba(0,0,0,.6))',
             pointerEvents: 'none',

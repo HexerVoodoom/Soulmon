@@ -52,7 +52,7 @@ export type BitsExchangeOutcome = { ok: true; bits: number } | { ok: false; reas
 export function bitsPackBlockedLabel(pack: Pick<BitsPack, 'bits' | 'credits'>, credits: number, leftToday: number, isPt: boolean): string | null {
   if (pack.bits > leftToday) return isPt ? 'Volta amanhã' : 'Back tomorrow';
   const falta = pack.credits - Math.max(0, Math.floor(credits));
-  if (falta > 0) return isPt ? `Faltam ${falta} Créditos` : `${falta} Credits short`;
+  if (falta > 0) return isPt ? `Faltam ${falta}` : `Need ${falta}`; // uma linha só no cartão de 1/3 de largura (dono, 25/11/2026); a moeda é a do preço logo acima
   return null;
 }
 

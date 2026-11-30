@@ -383,11 +383,15 @@ export function paidProviderOf(ent) {
   // válida vinda ANTES da cortesia continua reportando `courtesy` (o pedido
   // mais recente não anulado) — para trocar isso seria preciso ranquear
   // provedores, e ninguém pediu essa regra ainda.
+  let presente = null;
   for (let i = details.length - 1; i >= 0; i--) {
     const o = details[i];
-    if (o && o.grantTier === 'paid' && !o.voided) return typeof o.provider === 'string' ? o.provider : null;
+    if (!o || o.grantTier !== 'paid' || o.voided) continue;
+    // O vitalício de presente não esconde a compra de quem pagou: só aparece se for o único pedido pago vivo.
+    if (o.provider === GIFT_PROVIDER) { presente = GIFT_PROVIDER; continue; }
+    return typeof o.provider === 'string' ? o.provider : null;
   }
-  return null;
+  return presente;
 }
 
 /** Visão pública (o que o cliente pode saber) do entitlement. */
@@ -789,7 +793,7 @@ export async function applyVerifiedPurchase(env, saveId, compra) {
 }
 
 async function aplicarCompraVerificada(env, saveId, {
-  orderId, grantTier, grantCredits, grantFrame, provider, productId, purchaseToken,
+  orderId, grantTier, grantCredits, grantFrame, grantAvatarFrame, provider, productId, purchaseToken,
 }) {
   const ent = await readEntitlement(env, saveId);
   if (orderId && ent.consumedOrders.includes(orderId)) {
@@ -817,6 +821,11 @@ async function aplicarCompraVerificada(env, saveId, {
   if (typeof grantFrame === 'string') {
     if (!Array.isArray(ent.frames)) ent.frames = [];
     if (!ent.frames.includes(grantFrame)) ent.frames.push(grantFrame);
+  }
+  // Moldura de AVATAR que só o servidor concede (beta tester): o save e o perfil são conferidos contra esta lista.
+  if (typeof grantAvatarFrame === 'string') {
+    if (!Array.isArray(ent.avatarFrames)) ent.avatarFrames = [];
+    if (!ent.avatarFrames.includes(grantAvatarFrame)) ent.avatarFrames.push(grantAvatarFrame);
   }
   if (orderId) {
     ent.consumedOrders.push(orderId);
@@ -874,6 +883,8 @@ async function aplicarCompraVerificada(env, saveId, {
 // ---------------------------------------------------------------------------
 
 export const COURTESY_PROVIDER = 'courtesy';
+/** Presente do dono em Créditos (carta-presente): entra pela via das compras, mas não tem loja para conferir reembolso. */
+export const GIFT_PROVIDER = 'gift';
 export const COURTESY_COUNT_KEY = 'courtesy:count';
 /** Teto padrão de contas de cortesia. Sobe/desce por `COURTESY_MAX_ACCOUNTS`. */
 export const COURTESY_DEFAULT_MAX = 25;
@@ -957,7 +968,7 @@ export async function auditRefunds(env, saveId, isVoided, now = Date.now()) {
   const ent = await readEntitlement(env, saveId);
   if (now - (ent.auditedAt || 0) < AUDIT_INTERVAL_MS) return { ent, revoked: [] };
 
-  const pending = ent.orderDetails.filter(o => !o.voided).slice(-AUDIT_MAX_ORDERS);
+  const pending = ent.orderDetails.filter(o => !o.voided && o.provider !== GIFT_PROVIDER).slice(-AUDIT_MAX_ORDERS);
   // Nada a conferir: sai SEM gravar. Senão toda leitura de uma conta que nunca
   // comprou criaria um registro no KV só para anotar a data da conferência.
   if (pending.length === 0) return { ent, revoked: [] };

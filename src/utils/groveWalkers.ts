@@ -2,7 +2,7 @@
  * OS MEMBROS ANDANDO NO BOSQUE (D-51/D-52, 19/10/2026) — a parte PURA: quem anda, por onde e quando fala.
  *
  * Regras (K-13, `docs/PLANO-GUILDA.md` e REGISTRO):
- *  · **TODOS os membros andam**, até `GUILD_MAX_MEMBERS` (12) sprites — o teto é o próprio máximo do clã.
+ *  · **TODOS os membros andam**, até `GUILD_LEGACY_MAX_MEMBERS` (12) sprites: o clã novo vai até 6, o antigo pode ter mais.
  *    Acima de `GUILD_PRESENCE_NOMINAL_MAX` (4) ninguém tem estado de presença, então o sprite NUNCA depende de
  *    "veio hoje" nem de contribuição: todos andam sempre, do mesmo jeito (a leitura do estado de presença
  *    nem existe aqui);
@@ -12,12 +12,12 @@
  *  · o NOME só existe para a UI mostrar ao TOCAR, e nunca vem com número nem contribuição;
  *  · a animação é CSS (uma por sprite, sem JS por frame): aqui só saem os números que alimentam as variáveis.
  */
-import { GUILD_MAX_MEMBERS } from './guildRules';
+import { GUILD_LEGACY_MAX_MEMBERS } from './guildRules';
 import { spriteForMember } from './groveStage';
 import type { GuildView } from './community';
 
-/** Teto de sprites no cenário: o máximo do clã. */
-export const GROVE_WALKERS_MAX = GUILD_MAX_MEMBERS;
+/** Teto de sprites no cenário: a maior roda que pode existir (clã antigo, de quando o teto era 12). */
+export const GROVE_WALKERS_MAX = GUILD_LEGACY_MAX_MEMBERS;
 /** Pausa mínima entre dois balões (D-52: intervalo aleatório, nunca menos que isto). */
 export const BUBBLE_MIN_MS = 20_000;
 export const BUBBLE_SPAN_MS = 25_000;
@@ -30,7 +30,7 @@ export const WALK_SLOW = 2.5;
 /**
  * D-105: ao ENTRAR no Bosque (panorama) ninguém anda: cada membro fica num SLOT FIXO ENTRE AS ÁRVORES. Os slots ficam nas 3 clareiras
  * entre as 4 árvores (x em % da largura da cena), em dois degraus de profundidade (y = onde os pés pisam, % da altura, mais acima
- * que o antigo 86..91), 4 por clareira = 12 (o máximo do clã). Posições são só função do índice: sem sorteio, sem sobreposição.
+ * que o antigo 86..91), 4 por clareira = 12 (a maior roda que pode existir). Posições são só função do índice: sem sorteio, sem sobreposição.
  */
 export const STAND_GAPS_X = [25.8, 48.8, 72] as const;
 export const STAND_DX = 3.5;

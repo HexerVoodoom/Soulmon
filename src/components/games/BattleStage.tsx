@@ -111,6 +111,8 @@ export interface StageAction {
   element: string;
   /** Elemento do DEFENSOR quando a defesa automática bloqueou: mostra a barreira dele no lugar do impacto. */
   shield?: string | null;
+  /** O golpe ERROU: sem impacto, escudo, tremor nem som de impacto (a esquiva e o "Miss" vêm do `StageHit.miss`). */
+  miss?: boolean;
   /** Especial com carga longa (o do inimigo no PvE, que o jogador pode esquivar): o tempo do cast, do impacto e do total. */
   castMs?: number;
   impactMs?: number;
@@ -130,6 +132,8 @@ export interface StageHit {
   big?: boolean;
   /** Selo curto de feedback acima do número ("ÓTIMO!", "Defendeu!"). */
   tag?: string;
+  /** Golpe errado: o alvo desliza para o lado e o `tag` sobe e desce com fade. */
+  miss?: boolean;
 }
 
 export interface Spot { x: number; y: number; size: number }
@@ -388,10 +392,10 @@ function Platform({ spot, half }: { spot: Spot; half: number }) {
   );
 }
 
-function Fighter({ f, spot, flip, role, zIndex, lunge, hitKey, hitDelay, charged }: {
+function Fighter({ f, spot, flip, role, zIndex, lunge, hitKey, hitDelay, missKey, charged }: {
   f: StageFighter; spot: Spot; flip: boolean; role?: 'me' | 'foe'; zIndex: number;
   lunge: { key: number; dx: number; dy: number; dur: number; delay: number } | null;
-  hitKey: number; hitDelay: number; charged: boolean;
+  hitKey: number; hitDelay: number; missKey: number; charged: boolean;
 }) {
   // O palco fixa os lados (eu à esquerda olhando à direita; inimigo à direita olhando à esquerda). Arte de perfil ESQUERDO
   // (`spriteUrlFacesLeft`) inverte o espelho — senão o bicho luta de costas. Os efeitos (`--flip`, idle) seguem o mesmo valor.
@@ -411,33 +415,39 @@ function Fighter({ f, spot, flip, role, zIndex, lunge, hitKey, hitDelay, charged
         style={lunge ? ({ ['--dx' as string]: `${lunge.dx}px`, ['--dy' as string]: `${lunge.dy}px`, ['--bs-dur' as string]: `${lunge.dur}ms`, ['--bs-delay' as string]: `${lunge.delay}ms` } as CSSProperties) : undefined}
       >
         <div
-          key={hitKey ? `h${hitKey}` : 'h-'}
-          className={hitKey ? 'sm-bs-hit' : undefined}
-          style={hitKey ? ({ ['--bs-delay' as string]: `${hitDelay}ms` } as CSSProperties) : undefined}
+          key={missKey ? `m${missKey}` : 'm-'}
+          className={missKey ? 'sm-bs-miss' : undefined}
+          style={missKey ? ({ ['--bs-miss-dx' as string]: role === 'foe' ? '28px' : '-28px' } as CSSProperties) : undefined}
         >
-          <img
-            src={f.sprite}
-            alt={f.name}
-            width={spot.size}
-            height={spot.size}
-            className={charged && !f.down ? 'sm-bs-bounce sm-bs-charged' : 'sm-bs-bounce'}
-            data-stage-sprite={role ?? (flip ? 'foe' : 'me')}
-            data-stage-faces={flip ? 'left' : 'right'}
-            data-stage-charged={charged ? '1' : '0'}
-            style={{
-              display: 'block', width: spot.size, height: spot.size, maxWidth: 'none',
-              objectFit: 'contain', imageRendering: 'pixelated',
-              // O squash do bounce cresce a partir dos PÉS (origem no meio levantava o bicho da sombra a cada ciclo).
-              transformOrigin: '50% 100%',
-              ['--flip' as string]: espelha ? '-1' : '1',
-              ...(charged ? { ['--bs-glow' as string]: combatGlowPair(f.element)[0] } : null),
-              ['--bs-bounce' as string]: `${Math.max(5, Math.round(spot.size * 0.045))}px`,
-              ['--sm-idle-dur' as string]: (role ?? (flip ? 'foe' : 'me')) === 'foe' ? '1.25s' : '1.05s',
-              // O palco fixa os lados; a arte de perfil ESQUERDO inverte o espelho (`spriteUrlFacesLeft`), senão luta de costas.
-              ...(espelha ? { transform: 'scaleX(-1)' } : null),
-              ...(scale !== undefined ? petScaleStyle(scale) : null),
-            } as CSSProperties}
-          />
+          <div
+            key={hitKey ? `h${hitKey}` : 'h-'}
+            className={hitKey ? 'sm-bs-hit' : undefined}
+            style={hitKey ? ({ ['--bs-delay' as string]: `${hitDelay}ms` } as CSSProperties) : undefined}
+          >
+            <img
+              src={f.sprite}
+              alt={f.name}
+              width={spot.size}
+              height={spot.size}
+              className={charged && !f.down ? 'sm-bs-bounce sm-bs-charged' : 'sm-bs-bounce'}
+              data-stage-sprite={role ?? (flip ? 'foe' : 'me')}
+              data-stage-faces={flip ? 'left' : 'right'}
+              data-stage-charged={charged ? '1' : '0'}
+              style={{
+                display: 'block', width: spot.size, height: spot.size, maxWidth: 'none',
+                objectFit: 'contain', imageRendering: 'pixelated',
+                // O squash do bounce cresce a partir dos PÉS (origem no meio levantava o bicho da sombra a cada ciclo).
+                transformOrigin: '50% 100%',
+                ['--flip' as string]: espelha ? '-1' : '1',
+                ...(charged ? { ['--bs-glow' as string]: combatGlowPair(f.element)[0] } : null),
+                ['--bs-bounce' as string]: `${Math.max(5, Math.round(spot.size * 0.045))}px`,
+                ['--sm-idle-dur' as string]: (role ?? (flip ? 'foe' : 'me')) === 'foe' ? '1.25s' : '1.05s',
+                // O palco fixa os lados; a arte de perfil ESQUERDO inverte o espelho (`spriteUrlFacesLeft`), senão luta de costas.
+                ...(espelha ? { transform: 'scaleX(-1)' } : null),
+                ...(scale !== undefined ? petScaleStyle(scale) : null),
+              } as CSSProperties}
+            />
+          </div>
         </div>
       </div>
     </div>
@@ -849,7 +859,7 @@ function ActionFx({ action, layout, reduced }: { action: StageAction; layout: St
   // A5 (rodada 7): o golpe FÍSICO (investida) é só o CORTE — sem o splash/"crash" do impacto. O splash é do dano à
   // distância/mágico (projétil, especial à distância). O escudo (bloqueio) e o movimento reduzido (sem corte, só o flash) mantêm o frame.
   // Concussão (05/11/2026): a investida é a mesma, mas o acabamento é o splash do impacto no lugar do corte (`utils/combate/golpeImpacto.ts`).
-  if (reduced || blocked || (form !== 'melee' && !cutRanged) || action.impacto === 'concussao') layers.push(
+  if (!action.miss && (reduced || blocked || (form !== 'melee' && !cutRanged) || action.impacto === 'concussao')) layers.push(
     <Fx key="land" src={landing} x={to.x} y={to.y} size={landSize} anim="sm-bs-pop" delay={intro + Math.max(0, impact - 60)} dur={reduced ? total - impact : Math.min(700, total - impact + 60)} flipX={blocked && !!defendedArt && fxMirror(action.shield, 'defended', travel)} />,
   );
   return <>{layers}</>;
@@ -1014,12 +1024,13 @@ export function BattleStage({
       })()
     : null;
   const hitOn = (side: 'me' | number) => {
-    if (!action || action.shield || action.selfOnly) return { key: 0, delay: 0 };
+    if (!action || action.shield || action.miss || action.selfOnly) return { key: 0, delay: 0 };
     const isTarget = side === 'me' ? action.actor === 'foe' : action.actor === 'me' && action.foe === side;
     return isTarget && !reduced ? { key: action.id, delay: introMs(action.kind) + (action.impactMs ?? impactMs(action.kind, false)) } : { key: 0, delay: 0 };
   };
 
   const hits = hit ? (Array.isArray(hit) ? hit : [hit]) : [];
+  const missOn = (side: 'me' | number) => (reduced ? 0 : hits.find((h) => h.miss && (side === 'me' ? h.side === 'me' : h.side === 'foe' && h.foe === side))?.id ?? 0);
   /** Os sons do combate (PR18; D-86..D-90, 19/10/2026). O golpe básico soa no IMPACTO — corte (físico) ou mágico (à
       distância) — e, se foi BLOQUEADO, o que soa é a DEFESA. O especial CARREGA (energia subindo) e SOLTA (estouro) quando
       o golpe sai; se o golpe do especial é bloqueado, a defesa soa na batida. A carga já tocou quando o jogador mirou o
@@ -1050,7 +1061,7 @@ export function BattleStage({
       if (bloqueado) agendar(() => playDefend(), impacto);
     } else if (bloqueado) {
       agendar(() => playDefend(), impacto);
-    } else {
+    } else if (!a.miss) {
       // O som do golpe básico acompanha o TIPO do ataque (físico = corte, à distância = mágico).
       agendar(() => { if (strikeFormOf(a) === 'ranged') playAttackRanged(); else playAttack(); }, impacto);
     }
@@ -1127,10 +1138,10 @@ export function BattleStage({
           if (!s) return null;
           const ht = hitOn(i);
           return (
-            <Fighter key={`f${f.key}`} f={f} spot={s} flip={!foeFacesRight(layout, i)} role="foe" zIndex={cutActor === 'foe' && action?.foe === i ? Z_CUTSCENE_ACTOR : 2} lunge={foeLunge(i)} hitKey={ht.key} hitDelay={ht.delay} charged={(f.energy ?? 0) >= 0.999} />
+            <Fighter key={`f${f.key}`} f={f} spot={s} flip={!foeFacesRight(layout, i)} role="foe" zIndex={cutActor === 'foe' && action?.foe === i ? Z_CUTSCENE_ACTOR : 2} lunge={foeLunge(i)} hitKey={ht.key} hitDelay={ht.delay} missKey={missOn(i)} charged={(f.energy ?? 0) >= 0.999} />
           );
         })}
-        <Fighter f={me} spot={layout.me} flip={false} zIndex={cutActor === 'me' ? Z_CUTSCENE_ACTOR : 3} lunge={meLunge} hitKey={hitOn('me').key} hitDelay={hitOn('me').delay} charged={charging || (me.energy ?? 0) >= 0.999} />
+        <Fighter f={me} spot={layout.me} flip={false} zIndex={cutActor === 'me' ? Z_CUTSCENE_ACTOR : 3} lunge={meLunge} hitKey={hitOn('me').key} hitDelay={hitOn('me').delay} missKey={missOn('me')} charged={charging || (me.energy ?? 0) >= 0.999} />
 
         {!!summon?.length && <SummonLayer summons={summon} me={layout.me} foes={layout.foes} reduced={reduced} />}
 
@@ -1214,7 +1225,7 @@ export function BattleStage({
             <span
               key={ht.id}
               aria-hidden="true"
-              className="sm-duel-dmg"
+              className={ht.miss ? 'sm-bs-miss-text' : 'sm-duel-dmg'}
               data-stage-dmg
               style={{
                 position: 'absolute', left: c.x, top: c.y - spot.size * 0.5, transform: 'translateX(-50%)', zIndex: 5, pointerEvents: 'none',

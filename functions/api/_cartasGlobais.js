@@ -4,6 +4,8 @@
 // (o `mid` entra em `done` quando a carta é apagada ou expira), então "ver uma vez e marcar como lida" é o próprio fluxo da caixa.
 // Publicar nova = acrescentar um item; retirar = deixar `ate` no passado (quem já recebeu continua com a carta até expirar).
 
+// `betaTester: true` (pré-lançamento): só vai para conta usada antes do corte (`_betaTester.js`) e leva os cosméticos de beta. O vitalício citado no texto é concedido no login (`garantirVitalicio`), sem resgate.
+
 // `ativa: false` = pronta, mas NÃO publicada. A carta da Hexsmith foi ligada depois que o PR dos botões de lápis e chama (#808) entrou na main.
 export const CARTAS_GLOBAIS = [
   {
@@ -33,7 +35,50 @@ export const CARTAS_GLOBAIS = [
       npc: 'hexsmith',
     },
   },
+  // PRÉ-LANÇAMENTO (dono, 29/11/2026). Entregue de 30/11 12:00 BRT até o fim de 31/01/2027 às contas elegíveis; resgate no mesmo prazo.
+  {
+    id: 'pre-lancamento-2026-11',
+    ativa: true,
+    desde: Date.UTC(2026, 10, 30, 15, 0),
+    ate: Date.UTC(2027, 1, 1, 3, 0),
+    betaTester: true,
+    carta: {
+      titlePt: 'Obrigado, beta tester!',
+      titleEn: 'Thank you, beta tester!',
+      bodyPt: 'O pré-lançamento chegou! O beta se encerra em 01/12 e começa o acesso antecipado (early access), com bônus exclusivos. O lançamento oficial é em 01/01/2027. Por ter jogado o beta, você ganha a skin de widget e a moldura de avatar de beta tester. Resgate até 31/01/2027. Além disso, beta testers terão acesso vitalício ao Soulmon, desde que não deletem a conta.',
+      bodyEn: 'Pre-launch is here! The beta ends on December 1 and early access begins, with exclusive bonuses. The official launch is on January 1, 2027. For playing the beta, you get the beta tester widget skin and avatar frame. Claim them by January 31, 2027. Also, beta testers get lifetime access to Soulmon, as long as they do not delete their account.',
+      npc: 'mensageiro',
+    },
+  },
+  // PRESENTE DE 50 CRÉDITOS (dono, 29/11/2026). `creditos` é a ÚNICA fonte do valor: nunca vem da carta gravada nem do cliente.
+  // Entregue a quem abrir a caixa entre `desde` e `ate` (até 30/11 23:59 BRT); resgatável por `PRAZO_PRESENTE_MS` a partir da entrega.
+  {
+    id: 'presente-50-creditos-2026-11',
+    ativa: true,
+    desde: Date.UTC(2026, 10, 29, 3, 0),
+    ate: Date.UTC(2026, 11, 1, 3, 0),
+    creditos: 50,
+    carta: {
+      titlePt: 'Um presente para você',
+      titleEn: 'A gift for you',
+      bodyPt: 'Um presente para você: obrigado por jogar! Aqui vão 50 diamantes para o seu Soulmon.',
+      bodyEn: 'A gift for you: thank you for playing! Here are 50 diamonds for your Soulmon.',
+      npc: 'mensageiro',
+    },
+  },
 ];
+
+export const PRAZO_PRESENTE_MS = 7 * 86400_000;
+
+/** A campanha com Créditos desta carta (`mid`), ou `null`. `ativa: false` desliga também o resgate. */
+export function presenteDe(mid) {
+  return CARTAS_GLOBAIS.find(g => g.ativa === true && (g.creditos ?? 0) > 0 && `global:${g.id}` === mid) ?? null;
+}
+
+/** A campanha de beta tester desta carta (`mid`), ou `null`. `ativa: false` desliga também o resgate. */
+export function campanhaBetaDe(mid) {
+  return CARTAS_GLOBAIS.find(g => g.ativa === true && g.betaTester === true && `global:${g.id}` === mid) ?? null;
+}
 
 /** As cartas globais vigentes em `now`, já com `mid` e `kind`. */
 export function cartasGlobaisAtivas(now = Date.now()) {

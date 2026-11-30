@@ -602,8 +602,8 @@ Desde 14/10/2026 (REGISTRO §42) a prioridade é **uma fila central só**: `src/
 O inventário de quem dispara o quê é `docs/FILA-DE-MODAIS.md`.
 
 ```ts
-PRESENTATION_ORDER = ['welcomeTour', 'triage', 'dungeonReturn', 'feiraEvento', 'evoStats', 'nightmare', 'dream', 'dailyReport', 'evoRecap', 'buildingIntro',
-  'mapTutorial', 'catalogOnboarding', 'dayGoals', 'checkIn', 'levelUp', 'evolveTask', 'groveMilestone', 'catalogLevelInvite', 'restSetup',
+PRESENTATION_ORDER = ['welcomeTour', 'triage', 'dungeonReturn', 'feiraEvento', 'evoStats', 'nightmare', 'dream', 'dailyReport', 'evoRecap', 'areaIntro',
+  'mapTutorial', 'catalogOnboarding', 'dayGoals', 'checkIn', 'levelUp', 'evolveTask', 'groveMilestone', 'catalogLevelInvite',
   'unlockToast', 'noticeToast', PRESENTATION_IDLE]   // PRESENTATION_IDLE = 'welcome'
 ```
 
@@ -1050,6 +1050,8 @@ do jogo") — ver §4.13 e §6.
 quem aplica é `handleTriageResolve` no `App.tsx`, delegando a `toOpen`,
 `postpone`, `toSomeday` e `drop`. A fila é **congelada** ao abrir (`setTriageTasks(triageQueue(…))`),
 para o contador não mentir enquanto encolhe.
+
+**Modais de criar e editar (dono, 29/11/2026)**: o tipo (hábito ou tarefa) vem do escolhedor do "+" e não muda dentro do modal (saiu o seletor "Tipo"; data ou repetição no texto não transformam hábito em tarefa). "Quando" tem "Marcar todos" à direita e os 7 quadrados, na criação e na edição (saíram os atalhos de rotina); "Uma vez" fica abaixo, só na criação de tarefa. O box Poder/Harmonia/Benevolência é o último bloco dos três modais.
 
 **Novo hábito (§295, 11/11/2026)**: com `kind === 'habit'` o `CreateModal` mostra tudo de uma vez — sem o botão "Mais opções"/"Menos opções", categoria aberta, rótulo **Quando/When** no horário, placeholder da captura rápida **Exemplo: Caminhar 20 minutos / Example: Walk 20 minutes** e UM só campo de nome (o de cima; o `sm-create-name` não é montado). A tela "Nova tarefa" segue com o recolher. Hábito do catálogo entra com agenda **todo dia** (antes herdava 3x/semana do nível 1 e caía na linha de Tarefas). Régua: `CreateModal.habito.render.test.tsx`.
 
@@ -2147,13 +2149,12 @@ mudo por `src/utils/audioBus.contract.test.ts`.
 - **Estados**: oito cartões, `WelcomeTour` (`RitualDialog` z-200). Parte 1 (básico): boas-vindas · hábitos e tarefas · por que importam (comida/energia, dia completo — meta inicial lida de `FORM_REQUIREMENTS.rookie.required`) · evolução manual · cuidado em uma frase. Parte 2 (mapa): Laboratório/Mercado/Arena · Jogos/Exploração/Hall · Missões (ícone do canto da Home) e Mochila (entre os cuidados). Os cartões do mapa são texto: o tour NÃO navega o app.
 - **Sai para**: "Let's go" no último = `finished`; "Skip" (sempre visível) ou Esc = `skipped`. Os dois gravam a MESMA flag, uma vez; pular nunca repete nem cobra. Texto só em EN por enquanto (`{ en }`, fallback para pt-BR). Muda (R-NOVA). Dono: `src/components/WelcomeTour.tsx`, `src/utils/welcomeTour.ts`.
 
-### 4.28 O NPC apresenta o prédio novo <a id="npc-apresenta-predio"></a>
+### 4.28 A intro de cada prédio <a id="npc-apresenta-predio"></a>
 
-- **Chega por**: o intersticial `buildingIntro` (§3.1), disparado **só na PRIMEIRA entrada no prédio** (`visitarPredio` no `App.tsx`: `id` fora de `buildingIntrosSeen`). Nunca no level-up nem ao abrir o Mapa: o level-up só mostra o balão `UnlockToast` ("<Prédio> desbloqueado em <local>", `buildingsUnlockedBetween(from, to)`, todos do mesmo level-up num só).
-- **Fonte única**: a tabela prédio→Vínculo é `BUILDING_GATES` (`utils/gates.ts`), a MESMA que tranca o lote no Mapa; `utils/buildingIntro.ts` deriva dela (nenhum número próprio) e `buildingIntro.test.ts` reprova divergência. A intro é de UM prédio por vez (a entrada).
-- **Save**: `buildingIntrosSeen?: string[]` (ids `<área>.<lote>`). Campo ausente/lixo na carga é **semeado** com tudo que já está aberto no Vínculo daquela carga (`sanitizeBuildingIntrosSeen`, no `hydrateSave`): save existente nunca re-dispara apresentação de prédio que o jogador já usa. **Desde 14/10/2026 o prédio é marcado visto na hora em que a intro abre** (não ao fechar): fechar o app no meio não a traz de volta.
-- **Estados**: `BuildingIntro` → `NpcSequence` (`FILA-DE-MODAIS.md` §6): **tela cheia, NPC bem grande** (a arte de `lotNpcArt`), janela de texto embaixo com o nome do NPC, **sem botões "Próximo/Ir lá/Depois"**. Três falas por prédio (quem é · o que se faz ali · convite), texto em `utils/buildingIntroCopy.ts` (EN base + PT-BR, os 21 prédios), escrito sob L1..L12. **Toque em qualquer lugar avança**; na última fala o toque fecha.
-- **Sai para**: toque na última fala (`done`) ou **"Pular/Skip"** (texto discreto no canto superior ESQUERDO, ≥ 44 px, dentro da safe-area), Esc ou o voltar do Android (`skip`) — os dois encerram a sequência inteira. Enter/Espaço avançam. Nada fecha sozinho. Muda e sem recompensa (R-NOVA). Dono: `src/components/BuildingIntro.tsx` (monta as falas), `src/components/NpcSequence.tsx` (a mecânica, genérica — o tutorial do mapa deve reutilizá-la), `src/utils/buildingIntro.ts`.
+- **Chega por**: o intersticial `areaIntro` (§3.1), na **1ª visita a cada área** do Mapa (`pendingAreaIntro(currentView, areaIntrosSeen)`). O Mapa central não tem intro. As 26 apresentações por lote saíram (29/11/2026, dono). O level-up segue só com o balão `UnlockToast`.
+- **Save**: `areaIntrosSeen?: string[]` (ids de área), gravado AO MOSTRAR. Ausente = `[]`: quem já joga vê cada intro uma vez.
+- **Estados**: `AreaIntro` → `NpcSequence` (tela cheia, NPC grande, janela de texto; toque avança). Arena: NPC do torneio e depois a da arena; Forja: Vitra e depois o NPC do refúgio. Textos em `utils/areaIntroCopy.ts` (EN + PT-BR).
+- **Sai para**: toque na última fala ou **"Pular/Skip"**, Esc ou voltar do Android. Nada fecha sozinho. Muda e sem recompensa.
 
 ### 4.25 Superfícies globais (montadas uma vez, cobrem tudo)
 
@@ -2187,7 +2188,7 @@ abre `GuildSheet room="feira"`; lote **Grove** abre `GuildSheet room="grove"` �
 - **Salão** — UM scroll com três seções, e **vazio é SILÊNCIO** (seção sem nada a dizer
   não desenha nem título):
   - **Bosque**: o visor (`GroveVisor`: cenário `bg-guild-<estágio>` e as criaturas na linha
-    do chão — 5–12 membros → só a SUA; ≤ 4 → todos, em ordem de chegada), o nome do estágio,
+    do chão — 5 membros ou mais → só a SUA; ≤ 4 → todos, em ordem de chegada), o nome do estágio,
     uma frase `perto` BINÁRIA e o botão do fio (só existe quando a meta de coração do dia
     foi cumprida; "ainda não" é silêncio, nunca frase). Sem roda: a **Clareira** no vazio e
     o formulário de criar/entrar.
@@ -2342,12 +2343,19 @@ export const PUSH_HOURS_UTC = PUSH_HOURS_BRT.map(h => (h + 3) % 24).sort((a, b) 
   A última é a **precedência do lembrete de deitar**: com a janela padrão
   (23:00) a noite mandava três pushes em 2h30, e o das 20h é o único dos três
   que pede EXECUÇÃO — então é ele que cede.
-- **Ícones** (`3e758a81`, canvas Fora do app D-F14/D-F15): Web Push e
-  `AlarmReceiver.kt` levam `push-large-192.png` (mini-visor redondo com a chama)
-  como `largeIcon`/`setLargeIcon` e `badge-96.png` alfa-only; o FCM v1 **não tem
-  `largeIcon`** (e `image` viraria BigPicture), então `workers/fcm.js` manda só
-  `android.notification.icon = ic_notification` + `color`. A copy de
-  `_pushCopy.js` e os horários **não mudaram**.
+- **Toque** (29/11/2026): a notificação local do APK leva `setContentIntent`
+  (`PendingIntent.getActivity` para a `MainActivity`); o FCM usa o padrão do
+  Android (abre o launcher); o `sw.js` foca a janela do app ou abre `/?src=push`.
+  O toque leva à tela do tipo (`pushDestination`, lista fechada; navega
+  `hooks/useDestinoDaNotificacao.ts`): comida abre a Mochila na Home, foco a
+  Forja > Foco, feira a Cidadela > Feira, o resto a Home. Espera os modais; não
+  tira ninguém de Arena, Jogos ou Exploração.
+- **Imagens** (29/11/2026; canvas Fora do app D-F14/D-F15 revisto): o tipo sai da
+  tag (`functions/api/_pushArt.js`, com cópias travadas em `public/sw.js` e
+  `PushArt.kt`). Web Push e `AlarmReceiver.kt` usam o redondo do tipo como ícone
+  grande; `workers/fcm.js` manda a faixa 2:1 em `android.notification.image`,
+  além de `icon = ic_notification` e `color`. Sem tipo, a chama
+  (`push-large-192.png`). Badge: `badge-96.png`. PNGs: `scripts/gen-push-art.mjs`.
 - **Dedupe entre os dois canais**: a **tag da copy** é o que impede a duplicata;
   o `AlarmReceiver.kt` usa `notify(tag, 0, …)` casando com o
   `android.notification.tag` do `workers/fcm.js`.
@@ -2455,8 +2463,8 @@ Cobertura só no nível de existência de superfície e de ponto de entrada (reg
 - **Soulsmith e Vitra** — (23/11/2026: a folha intermediária `SoulsmithSheet` foi removida; o lote `ferreiro` abre direto) o lote `ferreiro` abre a `AreaSheet` com a Vitra e monta o mapa de chakras INLINE no corpo, sem tela cheia (`ForgeCard view="map" inline` + `forge/VitraMap`, chakras com balão de duas opções de aprimoramento; cada peça mostra o bônus que dá agora).
 - **Árvore de evolução (§256)** — a página Evolução (§4.10) deixou as abas por galho: os três caminhos aparecem lado a lado, saindo do rookie e voltando ao ultra, com o ícone de estágio (`EstagioIcone`, `assets/soulmon/icones-ui/estagio*.png`) ao lado do nome. **Tocar numa forma liberada abre um modal** (`FormasAlternativasSheet`): nível abaixo = "Degenerar para…" (até o rookie), mesmo nível = equipar/trocar de forma (grátis, sem queda; equipar a forma atual aplica elemento, ataque e especial dela, `formaSnapshot`), nível acima = só ver; forma trancada ("?") não abre nada. Depois da cerimônia, `EvolutionStatsModal` (fila `evoStats`) mostra Vida/Ataque/Defesa/Velocidade "antes → depois (+N)" com os ícones `hp`, `stat-ataque`, `stat-defesa`, `stat-velocidade`; os atributos aparecem ×10 na tela (`statExibido`) e o duelo mostra o HP base da Arena (`hpExibidoPvp`) — só exibição.
 - **Faixa de evoluções** — `EvoBanner` (lazy no `App`): uma tira logo abaixo da linha do voltar que rola "<jogador> evoluiu <criatura> …" (feed global + aviso local, fila de um por vez, sem capturar toque; movimento reduzido fica parado).
-- **Caixa de cartas do Papus (§246)** — ícone de carta na Home (`nav/MailLink`, linha 1 da pilha do canto direito; só existe com carta na caixa, fora do demo — `mostraCarta` no `App`): abre `MailboxSheet` (accordion de uma carta aberta por vez, Resgatar/Deletar, "Excluir todas lidas", "Resgatar tudo"). Sem carta, o "!/?" das Missões (`MissionsLink row`) SOBE para o lugar do envelope (linha 1). O aviso "chegou carta" é `MessengerSequence` (NPC Papus no modal padrão, item `messenger` da fila de apresentação; desde §390 só na 1ª carta da vida da conta, depois só a bolinha vermelha do ícone; fechar não credita).
-- **Home — botões novos** — `HomeFeedbackButton` (só ícone `bug_report`, abaixo do avatar) abre `FeedbackModal` (Feedback/Sugestão/Bug, envia a `/api/feedback`, rascunho nunca se perde em falha); o Mapa recebe o ícone das Missões no mesmo anel da casinha; marcas sobre os prédios: `LotIndicator` (disco "há o que gastar") e `LotCoin` (moeda de recurso a pegar).
+- **Caixa de cartas do Papus (§246)** — ícone de carta na Home (`nav/MailLink`, linha 1 da pilha do canto direito; só existe com carta na caixa, fora do demo — `mostraCarta` no `App`): abre `MailboxSheet` (lista; tocar numa carta abre o `LetterModal`, modal de NPC com cara de papel, onde ficam Resgatar/Deletar/convites; na lista, "Excluir todas lidas" e "Resgatar tudo"). Sem carta, o "!/?" das Missões (`MissionsLink row`) SOBE para o lugar do envelope (linha 1). O aviso "chegou carta" é `MessengerSequence` (NPC Papus no modal padrão, item `messenger` da fila de apresentação; desde §390 só na 1ª carta da vida da conta, depois só a bolinha vermelha do ícone; fechar não credita).
+- **Home — botões novos** — ⚰️ o botão só-ícone abaixo do avatar saiu em 29/11/2026; `BugReportRow` (Configurações › Ajuda) abre `FeedbackModal` (Feedback/Sugestão/Bug, envia a `/api/feedback`, rascunho nunca se perde em falha); o Mapa recebe o ícone das Missões no mesmo anel da casinha; marcas sobre os prédios: `LotIndicator` (disco "há o que gastar") e `LotCoin` (moeda de recurso a pegar).
 - **Editar Home e moldura do widget** — Configurações › Perfil ganhou "Editar Home" (`perfil/EditHomeScreen`, tela cheia em portal: cenário + ponto branco em cada espaço vazio + folha com as peças; rascunho até Salvar) e "Moldura do widget" (`WidgetFramePicker`, compra pela Play).
 - **Amigos (§242/§243)** — na Biblioteca (aba Amigos, até 20): convites recebidos, presentes, histórico, "Remover amigos" (duas confirmações) e o ícone de combate abre `FriendTraining` (luta de treino local, sem prêmio, na `DuelScreen`). A aba **Selvagens** virou uma lista só rookie → mega com subtítulo por estágio e desgarrado de jogador no fim, com filtro por elementos base (§254).
 - **Mercado — Restaurante** (05/11/2026): o lote `restaurante` abre `mercado/RestauranteSheet` (12 pratos; um chef por dia — Snapjaw seg/qua/sex, Caldo ter/qui/sáb, os dois no domingo, `chefsOn`; até 2 pratos por dia do jogador, `DISHES_PER_DAY`; um buff de 24 h por vez).

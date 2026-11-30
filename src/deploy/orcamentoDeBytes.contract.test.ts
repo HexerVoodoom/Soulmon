@@ -232,7 +232,13 @@ const DIVIDA_ATUAL: Record<string, number> = {
   // O corte real segue sendo code-split / partir o `App.tsx` (gatilho do §380 acima). Teto e folga inalterados.
   // 24/11/2026 (dist em lote 2, re-medição): 1_072_142 -> 1_085_676 (+13,2 KB), build limpo da main @ d876934a4. Crescimento JUSTIFICADO pelos pedidos do dono:
   // data-ui / duas interfaces (arte|minimal, fase 1) e os modais do dia. O corte real segue sendo code-split / partir o `App.tsx`. Teto e folga inalterados.
-  'index.js': 1_085_676,
+  // 29/11/2026 (dist em lote, re-medição): 1_085_676 -> 1_094_867 (+9,0 KB), build limpo da main @ ca0d8eb3c. Crescimento JUSTIFICADO pelos pedidos do dono:
+  // intro por prédio, onboarding (textos, horário de dormir), mini-tutorial da Ambra, conquistas com '?', porte do sprite, Rift (#1289 #1296-#1306). Teto e folga inalterados.
+  // 29/11/2026 (dist em lote do prazo 30/11, re-medição): 1_094_867 -> 1_105_265 (+10,2 KB), build limpo da main @ 9c723c49d. Crescimento JUSTIFICADO pelos pedidos do dono:
+  // presente de Créditos pelo correio, card de uso de comida, aros do Centro de Evolução e cabeçalhos do Bosque (#1342-#1352). Teto e folga inalterados.
+  // 29/11/2026 (dist do #1367, re-medição): 1_105_265 -> 1_114_218 (+8,7 KB), build limpo desta branch sobre a main @ a6cdade17. Crescimento JUSTIFICADO pelos pedidos do dono:
+  // prêmios do early access (#1366), tela do mês e dicas nos loadings (#1368), Reportar bug (#1370) e a carta de pré-lançamento (#1367). Teto e folga inalterados.
+  'index.js': 1_114_218,
   // 04/10/2026: 153_795 → 164_043 (+10 KB) — keyframes da cena de combate, sheets animados, mascote.
   // 11/10/2026 (onda de lançamento): 164_043 → 172_242 (+8 KB) — CSS das telas novas (Level Up, sessão de foco, premium,
   // música/arena, guilda, refeições). Re-medido em build limpo; débito para a sessão `velocidade-dev`.
@@ -253,7 +259,11 @@ const DIVIDA_ATUAL: Record<string, number> = {
   // data-ui / duas interfaces e os modais do dia. O CSS é único, sem split; o corte real segue sendo code-split / partir o `App.tsx`. Teto e folga inalterados.
   // 24/11/2026 (dist em lote 3, re-medição): 231_756 -> 241_020 (+9,3 KB), build limpo da main @ f00d16b57. Crescimento JUSTIFICADO pelos pedidos do dono:
   // escopo data-ui minimal (`html:not([data-ui="minimal"])`) e arte nos botões (#1264/#1266/#1268/#1273). Teto e folga inalterados.
-  'index.css': 241_020,
+  // 29/11/2026 (dist em lote, re-medição): 241_020 -> 251_657 (+10,4 KB), build limpo da main @ c9cbc821f. Crescimento JUSTIFICADO pelos pedidos do dono:
+  // modal do correio com identidade própria (#1360), placa dourada nos CTAs (#1356) e as telas acumuladas desde 24/11. Teto e folga inalterados.
+  // 30/11/2026 (dist em lote, re-medição): 251_657 -> 261_426 (+9,5 KB), build limpo da main @ e8525dbf2. Crescimento JUSTIFICADO pelos pedidos do dono:
+  // Home nova do mockup (#1369), tela do mês e dicas no loading (#1368/#1372) e prêmios de acesso antecipado (#1364-#1374). Teto e folga inalterados.
+  'index.css': 261_426,
   // ⚰️ 'intro-parede.mp4' (4,3 MB) saiu em 04/11/2026: a intro virou 9 painéis ilustrados animados em CSS (~2,1 MB em webp).
   // ⚰️ 'bg-forja.webp' saiu em 05/11/2026: o fundo novo da Forja (main) mede 398 KB, dentro do teto.
   // ⚰️ 'evolution-bg.mp4' (3,7 MB) saiu em 31/10/2026: a cerimônia da evolução foi refeita em CSS (o cristal, REGISTRO §208) e o vídeo foi apagado.
