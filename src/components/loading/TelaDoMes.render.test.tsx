@@ -3,6 +3,13 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, act, cleanup, fireEvent } from '@testing-library/react';
 import { TelaDoMes, MINIMO_TELA_DO_MES_MS, TETO_TELA_DO_MES_MS } from './TelaDoMes';
 
+// Sem arte no repo hoje: o mês 12 é simulado para provar a troca.
+vi.mock('../../utils/loadingSazonal', async original => {
+  const m = await original<typeof import('../../utils/loadingSazonal')>();
+  const mapa = m.indexarArtes({ 'loading-12.webp': '/loading-12.webp', 'loading-dicas-12.webp': '/loading-dicas-12.webp' });
+  return { ...m, arteDoMes: (agora?: Date | number) => m.arteDoMes(agora, mapa) };
+});
+
 beforeEach(() => { vi.useFakeTimers(); vi.setSystemTime(new Date('2026-12-10T12:00:00Z')); });
 afterEach(() => { cleanup(); vi.useRealTimers(); });
 const passa = (ms: number) => act(async () => { await vi.advanceTimersByTimeAsync(ms); });
