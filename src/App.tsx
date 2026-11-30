@@ -111,7 +111,7 @@ import { glitchtamaDiasRestantes, glitchtamaExpiraEm, glitchtamaBuffAtivo } from
 import { type Language, useTranslation, resolveLanguage } from './utils/i18n';
 import { SoulmonWidget, widgetOwnSpriteUrl, widgetPetName, widgetPetLine, widgetGroveStage, widgetNextTask, widgetDayEndsAt, widgetBgId, widgetTaskList, readWidgetEvents, ackWidgetEvents } from './plugins/SoulmonWidgetPlugin';
 import { applyWidgetEvents, sanitizeApplied, sanitizeWidgetEvents, type WidgetDrainResult } from './utils/widgetEvents';
-import { unlockedAchievements, achievementPointsTotal, settleAchievements, ACHIEVEMENT_POINTS, ACHIEVEMENT_LABELS } from './utils/achievements';
+import { unlockedAchievements, unlockedLevelKeys, achievementLevels, achievementOfKey, achievementPointsTotal, settleAchievements, contarEvolucao, ACHIEVEMENT_LABELS } from './utils/achievements';
 import { useGameState, getMaxHPForStage, type GameState, type Activity, type Task, type Step } from './contexts/GameStateContext';
 import { STORAGE_KEYS } from './utils/storageKeys';
 import { buyGlitchtama, glitchtamaBuyRefusal, glitchtamaBuysLeft, type GlitchtamaBuyRefusal } from './utils/glitchtamaTeste';
@@ -4194,7 +4194,7 @@ export default function App() {
         ),
       };
       // 15/11/2026 (dono): o elemento da forma nova (base, composto ou qualquer outro) é desbloqueado SOZINHO, pela porta única do dex (`applyElementsDefeated`, via `utils/elementUnlockOnEvolve.ts`).
-      const evolved = applyElementUnlockOnEvolve(evolved0);
+      const evolved = contarEvolucao(applyElementUnlockOnEvolve(evolved0), newEvolutionStage);
       // Antes → depois dos atributos de combate, da mesma derivação da luta (`utils/evolutionStatsDelta.ts`). Escrita idempotente.
       pendingEvoStatsRef.current = { delta: evolutionStatsDelta(prev, evolved), stage: newEvolutionStage };
       // FORMAS ALTERNATIVAS (05/11/2026): voltar a este estágio com outro elemento desbloqueia (e equipa) uma forma nova dele.
@@ -4983,27 +4983,35 @@ export default function App() {
   }, [missionProgress, setGameState, language, anunciarMaterial]);
   /* CONQUISTAS (30/10/2026): o prêmio em Bits sai UMA vez por conquista (`conquistasPagas`); save sem o campo é semeado com as já abertas
      (sem Bits retroativos). Os Pontos de Conquista são derivados — aqui só se MOSTRA o ganho. */
-  const conquistasAbertas = unlockedAchievements(gameState);
-  const conquistasChave = conquistasAbertas.join(',');
+  const conquistasChave = [...unlockedAchievements(gameState), ...unlockedLevelKeys(gameState)].join(',');
   useEffect(() => {
-    const cur = gameStateRef.current;
-    const r = settleAchievements(unlockedAchievements(cur), cur.conquistasPagas);
-    if (cur.conquistasPagas !== undefined && r.newly.length === 0) return;
+    /* Nível 1 e níveis 2/3 têm cada um o seu registro de pagos; a mesma regra (semente sem Bits, uma vez) vale para os dois. */
+    const acertar = (s: typeof gameState) => {
+      const um = settleAchievements(unlockedAchievements(s), s.conquistasPagas);
+      const mais = settleAchievements(unlockedLevelKeys(s), s.conquistasNiveisPagas);
+      const muda = s.conquistasPagas === undefined || s.conquistasNiveisPagas === undefined || um.newly.length + mais.newly.length > 0;
+      return { um, mais, muda, newly: [...um.newly, ...mais.newly], bits: um.bits + mais.bits };
+    };
+    const r = acertar(gameStateRef.current);
+    if (!r.muda) return;
     setGameState(prev => {
-      const x = settleAchievements(unlockedAchievements(prev), prev.conquistasPagas);
-      if (prev.conquistasPagas !== undefined && x.newly.length === 0) return prev;
-      return { ...prev, conquistasPagas: x.next, gamePoints: (prev.gamePoints ?? 0) + x.bits };
+      const x = acertar(prev);
+      if (!x.muda) return prev;
+      return { ...prev, conquistasPagas: x.um.next, conquistasNiveisPagas: x.mais.next, gamePoints: (prev.gamePoints ?? 0) + x.bits };
     });
     if (r.newly.length > 0) {
-      const pts = r.newly.reduce((n, id) => n + ACHIEVEMENT_POINTS[id], 0);
-      const nome = r.newly.length === 1 ? (language === 'pt-BR' ? ACHIEVEMENT_LABELS[r.newly[0]].pt : ACHIEVEMENT_LABELS[r.newly[0]].en) : String(r.newly.length);
+      const pts = achievementPointsTotal(r.newly);
+      const rotulo = ACHIEVEMENT_LABELS[achievementOfKey(r.newly[0])];
+      const nivel = r.newly[0].split('@')[1];
+      const sufixo = nivel ? (language === 'pt-BR' ? ` (nível ${nivel})` : ` (level ${nivel})`) : '';
+      const nome = r.newly.length === 1 ? (language === 'pt-BR' ? rotulo.pt : rotulo.en) + sufixo : String(r.newly.length);
       mostrarGanho(language === 'pt-BR' ? `Conquista: ${nome}` : `Achievement: ${nome}`, [
         { kind: 'custom', emoji: '🏆', label: language === 'pt-BR' ? 'Pontos de Conquista' : 'Achievement Points', amount: pts },
         { kind: 'bits', amount: r.bits },
       ]);
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [conquistasChave, gameState.conquistasPagas === undefined]);
+  }, [conquistasChave, gameState.conquistasPagas === undefined, gameState.conquistasNiveisPagas === undefined]);
   useEffect(() => {
     if (gameState.missionsClaimed !== undefined) return;
     const feitas = completedMissionIds(missionProgress);
@@ -8297,7 +8305,8 @@ export default function App() {
               stages={gameState.soulmonStages ?? []}
               dominantElement={petElementOf(gameState)}
               achievements={unlockedAchievements(gameState)}
-              achievementPoints={achievementPointsTotal(unlockedAchievements(gameState))}
+              achievementLevels={achievementLevels(gameState)}
+              achievementPoints={achievementPointsTotal([...unlockedAchievements(gameState), ...unlockedLevelKeys(gameState)])}
               unlockedEvolutions={gameState.unlockedEvolutions}
               currentStageId={gameState.evolutionStage}
               demoCharacterId={petLine}

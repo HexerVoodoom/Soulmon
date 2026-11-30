@@ -783,6 +783,7 @@ Dono do PREÇO, do TETO SEMANAL e da idempotência de "Recuperar energia"/"Recup
 Espelho de `sanitizeEssences` (`src/utils/essences.ts`) para o campo `essences` do save (28/10/2026, REGISTRO §183): chaves `[a-z_]{2,24}`, inteiros 1..1.000.000, até 211 chaves; `enforceEssences` torna o campo MONOTÔNICO por elemento (omitir, apagar o save local ou mandar menos não baixa o gravado). `essenceAway` usa `enforceEssenceAway` de `_dayCounters.js`. Régua: `essences.parity.test.js`.
 
 ### `functions/api/_conquistas.js`
+**3 níveis (30/11/2026):** também exporta `sanitizeConquistasNiveisPagas` (`id@2`/`id@3`, lista fechada), `sanitizeConquistaBase` (foto do reset geral) e `sanitizeConquistaContagem` (`{evolucoes, megas, elementos}`); o app importa os três daqui. A foto grava `campeoes` (1º lugares) no lugar de `trofeus`/`elementos`.
 Espelho de `sanitizeConquistasPagas` (`src/utils/achievements.ts`) para o campo `conquistasPagas` do save (30/10/2026, prêmio em Bits das conquistas pago uma vez): lista fechada de ids de `ACHIEVEMENT_IDS`, sem repetir; sem forma de lista o campo é descartado. `save.js` o aplica; nunca recusa o save. Os Pontos de Conquista não são gravados (derivados). Régua: `conquistas.parity.test.js`.
 
 ### `functions/api/_elementDex.js`

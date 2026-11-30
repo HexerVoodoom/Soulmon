@@ -1,5 +1,7 @@
 import { describe, it, expect, afterAll, beforeAll, vi } from 'vitest';
 import { onRequest } from './save.js';
+import { sanitizeConquistaBase } from './_conquistas.js';
+import { unlockedAchievements } from '../../src/utils/achievements';
 import { rankVale, carimbarRank, aplicarResetGeral, setResetGeral, temResetGeral, RESET_GERAL_CORTE_MS } from './_resetGeral.js';
 
 const DEPOIS = RESET_GERAL_CORTE_MS + 1;
@@ -18,6 +20,13 @@ describe('reset geral 01/12', () => {
     expect(r).toMatchObject({ gamePoints: 700, foodInventory: { a: 2 }, essences: { fogo: 40 }, unlockedEvolutions: ['rookie', 'mega-power'], bondRewardsClaimed: ['b2'] });
     expect(r.conquistaBase.formas).toEqual(['rookie', 'mega-power']);
     expect(temResetGeral(r)).toBe(true);
+    // As conquistas zeram na foto e voltam a contar dali; a foto passa intacta pelo sanitizador.
+    const jogou = { ...veterano(), totalPerfectDays: 40, dungeonRunsCompleted: 12, defeatedElements: ['fire'],
+      trophies: [{ season: 'a', place: 1 }, { season: 'b', place: 2 }], habitRhythms: { h: { totalDone: 70 } }, conquistaContagem: { evolucoes: 9, megas: 9, elementos: [] } };
+    const z = aplicarResetGeral(jogou, undefined, DEPOIS);
+    expect(unlockedAchievements(z)).toEqual([]);
+    expect(sanitizeConquistaBase(z.conquistaBase)).toEqual(z.conquistaBase);
+    expect(unlockedAchievements({ ...z, totalPerfectDays: 41, habitRhythms: { h: { totalDone: 77 } } })).toEqual(['perfect-day', 'habit-7']);
   });
 
   it('uma vez só; nada antes do corte, em conta nova ou vazia', () => {

@@ -1,5 +1,5 @@
 // As 9 CONQUISTAS exibíveis (emblemas de arte — `utils/emblemArt.ts`), todas
-// DERIVADAS do save na leitura; nada aqui é persistido (footgun 9: duas fontes
+// DERIVADAS do save na leitura (3 níveis, contados a partir de `conquistaBase`); o nível não é persistido (footgun 9: duas fontes
 // para o mesmo fato) — a ÚNICA exceção é `conquistasHerdadas`, abaixo. Cada uma
 // lê um contador que já existe e nunca decresce, então uma conquista, uma vez
 // lida como aberta, não fecha.
@@ -15,6 +15,11 @@
 // existe e o gatilho antigo estava batido) e este módulo lê o campo abaixo.
 import type { GameState } from '../contexts/GameStateContext';
 import { BASE_ELEMENT_IDS, DERIVED_ELEMENT_IDS, dexUnlockedSet } from './elementDex';
+export { sanitizeConquistasNiveisPagas, sanitizeConquistaBase, sanitizeConquistaContagem } from '../../functions/api/_conquistas.js';
+
+/** A foto do reset geral (`functions/api/_resetGeral.js`). Ausente = conta que nunca passou pelo reset: conta desde zero. */
+export interface ConquistaBase { diasCompletos: number; fendas: number; formas: string[]; campeoes: number; habitos: Record<string, number> }
+export interface ConquistaContagem { evolucoes: number; megas: number; elementos: string[] }
 
 /** O gatilho ANTIGO de `tasks-100`, mantido só para a migração no load. */
 export const gatilhoAntigoTasks100 = (s: Partial<Pick<GameState, 'completedTasks' | 'activityLog'>>) =>
@@ -89,38 +94,95 @@ export const achievementShortName = (id: AchievementId, isPt: boolean): string =
 
 type Slice = Pick<GameState,
   'totalPerfectDays' | 'perfectDays' | 'habitRhythms' | 'unlockedEvolutions'
-  | 'evolutionStage' | 'dungeonRunsCompleted' | 'trophies' | 'conquistasHerdadas' | 'defeatedElements'>;
+  | 'evolutionStage' | 'dungeonRunsCompleted' | 'trophies' | 'conquistasHerdadas' | 'defeatedElements'
+  | 'conquistaBase' | 'conquistaContagem'>;
 
-const maxTotalDone = (s: Slice) =>
-  Math.max(0, ...Object.values(s.habitRhythms ?? {}).map(r => r.totalDone ?? 0));
+/** CONQUISTAS EM 3 NÍVEIS (30/11/2026, dono): meta, 3x e 6x. */
+export const NIVEL_MULTIPLOS = [1, 3, 6] as const;
+const TOTAL_ELEMENTOS = BASE_ELEMENT_IDS.length + DERIVED_ELEMENT_IDS.length;
 
-/** Conquistas abertas, na ordem canônica. Função pura. */
-export function unlockedAchievements(s: Slice): AchievementId[] {
-  const done = maxTotalDone(s);
+/** A meta do nível 1 de cada conquista. */
+export const ACHIEVEMENT_GOAL: Record<AchievementId, number> = {
+  'perfect-day': 1, 'habit-7': 7, 'habit-21': 21, 'habit-66': 66, 'first-evolution': 1, 'mega-form': 1, 'dungeon-10': 10,
+  'tournament-champion': 1, 'dias-completos-30': DIAS_COMPLETOS_PARA_CONQUISTA, 'dex-base-all': BASE_ELEMENT_IDS.length,
+  'dex-fused-25': 25, 'dex-fused-50': 50, 'dex-fused-100': 100, 'dex-fused-all': DERIVED_ELEMENT_IDS.length, 'dex-all': TOTAL_ELEMENTOS,
+};
+
+/** O máximo que o contador alcança; só o dex é finito. */
+const TETO: Partial<Record<AchievementId, number>> = {
+  'dex-base-all': BASE_ELEMENT_IDS.length, 'dex-fused-25': DERIVED_ELEMENT_IDS.length, 'dex-fused-50': DERIVED_ELEMENT_IDS.length,
+  'dex-fused-100': DERIVED_ELEMENT_IDS.length, 'dex-fused-all': DERIVED_ELEMENT_IDS.length, 'dex-all': TOTAL_ELEMENTOS,
+};
+
+/** Meta do nível (1 a 3). `null` = inalcançável: passa do total de elementos, e nunca abre. */
+export function achievementTargetAt(id: AchievementId, nivel: 1 | 2 | 3): number | null {
+  const meta = ACHIEVEMENT_GOAL[id] * NIVEL_MULTIPLOS[nivel - 1];
+  return meta > (TETO[id] ?? Infinity) ? null : meta;
+}
+
+/** Contador de cada conquista, desde a foto do reset (sem foto, desde zero). */
+function contadores(s: Slice): Record<AchievementId, number> {
+  const base = s.conquistaBase;
+  const desde = (agora: number | undefined, antes: number | undefined) => Math.max(0, (agora ?? 0) - (antes ?? 0));
+  const habito = Math.max(0, ...Object.entries(s.habitRhythms ?? {}).map(([id, r]) => desde(r.totalDone, base?.habitos[id])));
   const stage = s.evolutionStage ?? '';
-  const dex = dexUnlockedSet(s.defeatedElements);
-  const baseFound = BASE_ELEMENT_IDS.filter(id => dex.has(id)).length;
-  const fusedFound = DERIVED_ELEMENT_IDS.filter(id => dex.has(id)).length;
-  const tests: Record<AchievementId, boolean> = {
-    'perfect-day': (s.totalPerfectDays ?? 0) >= 1 || (s.perfectDays ?? 0) >= 1,
-    'habit-7': done >= 7,
-    'habit-21': done >= 21,
-    'habit-66': done >= 66,
-    'first-evolution': (s.unlockedEvolutions ?? []).some(id => id !== 'rookie'),
-    'mega-form': stage.startsWith('mega') || stage === 'ultra',
-    'dungeon-10': (s.dungeonRunsCompleted ?? 0) >= 10,
-    'tournament-champion': (s.trophies ?? []).some(t => t.place === 1),
-    'dias-completos-30': (s.totalPerfectDays ?? 0) >= DIAS_COMPLETOS_PARA_CONQUISTA
-      || (s.conquistasHerdadas ?? []).includes('dias-completos-30'),
-    // Dex de elementos (`elementDex.ts`, `defeatedElements`): "encontrado" = vencido/identificado. Vencer composto libera só o composto.
-    'dex-base-all': baseFound >= BASE_ELEMENT_IDS.length,
-    'dex-fused-25': fusedFound >= 25,
-    'dex-fused-50': fusedFound >= 50,
-    'dex-fused-100': fusedFound >= 100,
-    'dex-fused-all': fusedFound >= DERIVED_ELEMENT_IDS.length,
-    'dex-all': baseFound + fusedFound >= BASE_ELEMENT_IDS.length + DERIVED_ELEMENT_IDS.length,
+  // Piso para quem ainda não tem a contagem: formas novas desde a foto.
+  const novas = (s.unlockedEvolutions ?? []).filter(id => id !== 'rookie' && id !== 'bb' && !base?.formas.includes(id));
+  const dex = dexUnlockedSet(base ? s.conquistaContagem?.elementos : s.defeatedElements);
+  const simples = BASE_ELEMENT_IDS.filter(id => dex.has(id)).length;
+  const fundidos = DERIVED_ELEMENT_IDS.filter(id => dex.has(id)).length;
+  const dias = desde(s.totalPerfectDays, base?.diasCompletos);
+  const herdada = !base && (s.conquistasHerdadas ?? []).includes('dias-completos-30');
+  return {
+    'perfect-day': Math.max(dias, (s.perfectDays ?? 0) >= 1 ? 1 : 0),
+    'habit-7': habito, 'habit-21': habito, 'habit-66': habito,
+    'first-evolution': Math.max(s.conquistaContagem?.evolucoes ?? 0, novas.length),
+    'mega-form': Math.max(s.conquistaContagem?.megas ?? 0, novas.filter(id => id.startsWith('mega')).length,
+      stage.startsWith('mega') || stage === 'ultra' ? 1 : 0),
+    'dungeon-10': desde(s.dungeonRunsCompleted, base?.fendas),
+    'tournament-champion': desde((s.trophies ?? []).filter(t => t.place === 1).length, base?.campeoes),
+    'dias-completos-30': herdada ? Math.max(dias, DIAS_COMPLETOS_PARA_CONQUISTA) : dias,
+    'dex-base-all': simples, 'dex-fused-25': fundidos, 'dex-fused-50': fundidos, 'dex-fused-100': fundidos, 'dex-fused-all': fundidos,
+    'dex-all': simples + fundidos,
   };
-  return ACHIEVEMENT_IDS.filter(id => tests[id]);
+}
+
+/** Nível alcançado (0 a 3) de cada conquista. Função pura. */
+export function achievementLevels(s: Slice): Record<AchievementId, number> {
+  const c = contadores(s);
+  return Object.fromEntries(ACHIEVEMENT_IDS.map(id => [id,
+    ([1, 2, 3] as const).filter(n => { const meta = achievementTargetAt(id, n); return meta !== null && c[id] >= meta; }).length,
+  ])) as Record<AchievementId, number>;
+}
+
+/** Conquistas abertas (nível 1 ou mais), na ordem canônica. */
+export function unlockedAchievements(s: Slice): AchievementId[] {
+  const n = achievementLevels(s);
+  return ACHIEVEMENT_IDS.filter(id => n[id] >= 1);
+}
+
+/** `id@2` / `id@3`: os níveis acima do primeiro, como `conquistasNiveisPagas` os grava. */
+export type AchievementLevelKey = `${AchievementId}@${2 | 3}`;
+export type AchievementKey = AchievementId | AchievementLevelKey;
+export const achievementOfKey = (k: AchievementKey) => k.split('@')[0] as AchievementId;
+export function unlockedLevelKeys(s: Slice): AchievementLevelKey[] {
+  const n = achievementLevels(s);
+  return ACHIEVEMENT_IDS.flatMap(id => ([2, 3] as const).filter(l => n[id] >= l).map(l => `${id}@${l}` as const));
+}
+
+/** Uma evolução entra na contagem (nascer em `rookie`/`bb` não conta). Chamado por quem evolui. */
+export function contarEvolucao<T extends { conquistaContagem?: ConquistaContagem }>(s: T, stage: string): T {
+  if (stage === 'rookie' || stage === 'bb') return s;
+  const c = s.conquistaContagem ?? { evolucoes: 0, megas: 0, elementos: [] };
+  return { ...s, conquistaContagem: { ...c, evolucoes: c.evolucoes + 1, megas: c.megas + (stage.startsWith('mega') ? 1 : 0) } };
+}
+
+/** Unidade do alvo, para a linha de detalhe do emblema. */
+export function achievementUnit(id: AchievementId): { pt: string; en: string } {
+  if (id.startsWith('dex-')) return { pt: 'elementos', en: 'elements' };
+  if (id === 'perfect-day' || id === 'dias-completos-30') return { pt: 'dias completos', en: 'complete days' };
+  if (id === 'dungeon-10') return { pt: 'descidas', en: 'runs' };
+  return { pt: 'vezes', en: 'times' };
 }
 
 /**
@@ -140,9 +202,9 @@ export const ACHIEVEMENT_BITS: Record<AchievementId, number> = {
   'dex-base-all': 30, 'dex-fused-25': 20, 'dex-fused-50': 30, 'dex-fused-100': 50, 'dex-fused-all': 100, 'dex-all': 150,
 };
 
-/** Soma dos pontos das conquistas abertas. */
-export const achievementPointsTotal = (unlocked: readonly AchievementId[]): number =>
-  unlocked.reduce((n, id) => n + (ACHIEVEMENT_POINTS[id] ?? 0), 0);
+/** Soma dos pontos do que está aberto; cada nível vale o mesmo que o primeiro. */
+export const achievementPointsTotal = (unlocked: readonly AchievementKey[]): number =>
+  unlocked.reduce((n, k) => n + (ACHIEVEMENT_POINTS[achievementOfKey(k)] ?? 0), 0);
 
 /** Ids que o save aceita em `conquistasPagas` (lista fechada, sem repetir). */
 export function sanitizeConquistasPagas(raw: unknown): AchievementId[] | undefined {
@@ -151,12 +213,12 @@ export function sanitizeConquistasPagas(raw: unknown): AchievementId[] | undefin
 }
 
 /**
- * O que pagar agora. `paid` ausente = save anterior: SEMENTE (marca as já abertas como pagas, sem Bits retroativos). PURA e idempotente:
- * nada novo devolve `newly: []` e `bits: 0`.
+ * O que pagar agora (ids do nível 1 OU chaves de nível; cada lista no seu campo). `paid` ausente = save anterior: SEMENTE (marca as já
+ * abertas como pagas, sem Bits retroativos). PURA e idempotente: nada novo devolve `newly: []` e `bits: 0`.
  */
-export function settleAchievements(unlocked: readonly AchievementId[], paid: readonly AchievementId[] | undefined):
-  { next: AchievementId[]; newly: AchievementId[]; bits: number } {
+export function settleAchievements<K extends AchievementKey>(unlocked: readonly K[], paid: readonly K[] | undefined):
+  { next: K[]; newly: K[]; bits: number } {
   if (paid === undefined) return { next: [...unlocked], newly: [], bits: 0 };
   const newly = unlocked.filter(id => !paid.includes(id));
-  return { next: newly.length ? [...paid, ...newly] : [...paid], newly, bits: newly.reduce((n, id) => n + ACHIEVEMENT_BITS[id], 0) };
+  return { next: newly.length ? [...paid, ...newly] : [...paid], newly, bits: newly.reduce((n, k) => n + ACHIEVEMENT_BITS[achievementOfKey(k)], 0) };
 }

@@ -7212,3 +7212,9 @@ Estado da `origin/main` ao reconciliar: o último § é o **§511** (Cristal Fun
 
 **Decisão do dono:** todo save anterior a 01/12 00:00 BRT volta ao ovo (BB) com Vínculo e talentos zerados; formas desbloqueadas ficam (Ultra aceita as Megas antigas), sem bônus de queda; Bits, itens e essências ficam. Conquistas zeram junto com os 3 níveis (PR seguinte), contando a partir de `conquistaBase`.
 **Regra:** `functions/api/_resetGeral.js`. **Reversão:** copiar `prereset:<saveId>` de volta com revisão +1 MANTENDO a flag (senão o reset repete). **Falsifica:** save resetado duas vezes, conta nova resetada, ou aparelho antigo gravando por cima.
+
+## §P5-CONQUISTAS-3N (provisório) — conquistas em 3 níveis (30/11/2026, dono)
+
+**Decisão do dono:** nível 1 como antes, 2 = 3x, 3 = 6x; só o 3 libera uma decoração exclusiva por conquista (15, arte ainda não existe). No reset de 01/12 as conquistas zeram.
+**Provisório:** níveis 2/3 pagam os mesmos Bits e Pontos do 1; nível 1 já pago não repaga; meta acima do total de elementos fica inalcançável (perdeu: rebaixar a meta ao teto); `mega-form` conta chegadas à mega por evolução.
+**Falsifica:** Bits pagos duas vezes pela mesma chave, conquista aberta logo após o reset, ou jogador caindo de forma de propósito para subir `mega-form`.

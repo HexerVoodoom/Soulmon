@@ -35,7 +35,7 @@ import { sanitizeDefeatedElements } from './_elementDex.js';
 import { sanitizeLibraryAck, sanitizeStrayPlayersSeen } from './_libraryAck.js';
 import { sanitizeLibrarySeen, sanitizeLibraryForms } from './_libraryMemory.js';
 import { touchLastLogin, recoverStrayFromSave } from './_strays.js';
-import { sanitizeConquistasPagas } from './_conquistas.js';
+import { sanitizeConquistasPagas, sanitizeConquistasNiveisPagas, sanitizeConquistaBase, sanitizeConquistaContagem } from './_conquistas.js';
 import { sanitizeMercMission } from './_mercMission.js';
 import { sanitizeBossShards } from './_bossShards.js';
 import { sanitizeDayPlan } from './_dayPlan.js';
@@ -571,6 +571,19 @@ async function onRequestBruto({ request, env }) {
     if ('conquistasPagas' in state) {
       const q = sanitizeConquistasPagas(state.conquistasPagas);
       if (q) state.conquistasPagas = q; else delete state.conquistasPagas;
+    }
+    // Conquistas em 3 níveis (30/11/2026): níveis pagos, foto do reset e contagem, só a forma (`_conquistas.js`).
+    if ('conquistasNiveisPagas' in state) {
+      const q = sanitizeConquistasNiveisPagas(state.conquistasNiveisPagas);
+      if (q) state.conquistasNiveisPagas = q; else delete state.conquistasNiveisPagas;
+    }
+    if ('conquistaBase' in state) {
+      const q = sanitizeConquistaBase(state.conquistaBase);
+      if (q) state.conquistaBase = q; else delete state.conquistaBase;
+    }
+    if ('conquistaContagem' in state) {
+      const q = sanitizeConquistaContagem(state.conquistaContagem);
+      if (q) state.conquistaContagem = q; else delete state.conquistaContagem;
     }
     // Guilda dos Mercenarios (30/10/2026): {day, ordem, activityId, done}, so a forma. Espelho de `sanitizeMercMission` (cliente).
     // Fragmento de Boss (03/11/2026): inteiro 0..1e6, so a forma. Espelho de `sanitizeBossShards` (cliente).

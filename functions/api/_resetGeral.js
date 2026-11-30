@@ -56,8 +56,7 @@ function fotoDosContadores(s) {
     diasCompletos: Number(s.totalPerfectDays) || 0,
     fendas: Number(s.dungeonRunsCompleted) || 0,
     formas: lista(s.unlockedEvolutions),
-    trofeus: lista(s.trophies).length,
-    elementos: lista(s.defeatedElements).length,
+    campeoes: lista(s.trophies).filter((t) => t?.place === 1).length,
     habitos,
   };
 }
@@ -69,6 +68,7 @@ export function aplicarResetGeral(s, nasceuEm, agora = Date.now()) {
     ...s,
     grants: { ...(ehObjeto(s.grants) ? s.grants : {}), [RESET_GERAL_ID]: true },
     conquistaBase: fotoDosContadores(s),
+    conquistaContagem: undefined, // evoluções e elementos das conquistas recomeçam daqui
     evolutionStage: 'bb',
     evolutionPoints: 0,
     megaPoints: 0,

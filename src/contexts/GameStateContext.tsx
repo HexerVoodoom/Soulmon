@@ -76,7 +76,7 @@ import { sanitizeEquipment, type EquipmentState } from '../utils/equipment';
 import { sanitizeForge, type ForgeState } from '../utils/forge';
 import { sanitizeHexsmith, type HexsmithState } from '../utils/hexsmith';
 import { sanitizeBitsOrigin, type BitsOrigin } from '../utils/bitsOrigin';
-import { ACHIEVEMENT_IDS, gatilhoAntigoTasks100, sanitizeConquistasPagas, type AchievementId } from '../utils/achievements';
+import { ACHIEVEMENT_IDS, gatilhoAntigoTasks100, sanitizeConquistasPagas, sanitizeConquistasNiveisPagas, sanitizeConquistaBase, sanitizeConquistaContagem, type AchievementId, type AchievementLevelKey, type ConquistaBase, type ConquistaContagem } from '../utils/achievements';
 import {
   resolvePlayerDayAnchor, sanitizePlayerDayAnchor, deviceOffsetMs, playerDayKey,
   type PlayerDayAnchor,
@@ -814,6 +814,12 @@ export interface GameState {
   conquistasHerdadas?: AchievementId[];
   /** Conquistas (`utils/achievements.ts`) cujo prêmio em Bits JÁ foi pago (30/10/2026). Ausente = save anterior: o App semeia com as já abertas, sem Bits retroativos. Os Pontos de Conquista são DERIVADOS, nunca gravados. */
   conquistasPagas?: AchievementId[];
+  /** Níveis 2 e 3 (`id@2`) já pagos. Campo à parte porque o app antigo apaga ids com `@` de `conquistasPagas`. Ausente = semear sem Bits. */
+  conquistasNiveisPagas?: AchievementLevelKey[];
+  /** Foto dos contadores no reset geral de 01/12: as conquistas contam a partir daqui. Ausente = contam desde zero. */
+  conquistaBase?: ConquistaBase;
+  /** Evoluções, chegadas à mega e elementos vencidos desde o reset (o que a foto não permite derivar). */
+  conquistaContagem?: ConquistaContagem;
   /** Guilda dos Mercenários (plano do onboarding velado §11): a missão de UM dia, de UMA Ordem. Ausente = nunca escolheu. Leitura tolerante via `sanitizeMercMission`. */
   mercMission?: MercMissionState;
   /** Fragmento de Boss (03/11/2026): +1 por BOSS vencido no Elemental Fusion; ainda sem uso. Ausente = 0. Leitura tolerante via `sanitizeBossShards`. */
@@ -1852,6 +1858,9 @@ function hydrateSave(rawState: Partial<GameState>): GameState {
           ? loadedState.conquistasHerdadas.filter((id): id is AchievementId => (ACHIEVEMENT_IDS as readonly string[]).includes(id))
           : (gatilhoAntigoTasks100(loadedState) ? ['dias-completos-30'] : []),
         conquistasPagas: sanitizeConquistasPagas(loadedState.conquistasPagas), // ausente/lixo = undefined (o App semeia)
+        conquistasNiveisPagas: sanitizeConquistasNiveisPagas(loadedState.conquistasNiveisPagas),
+        conquistaBase: sanitizeConquistaBase(loadedState.conquistaBase),
+        conquistaContagem: sanitizeConquistaContagem(loadedState.conquistaContagem),
         mercMission: sanitizeMercMission(loadedState.mercMission),
         bossShards: sanitizeBossShards(loadedState.bossShards),
         // `?? undefined`: save antigo simplesmente não tem estação, e a

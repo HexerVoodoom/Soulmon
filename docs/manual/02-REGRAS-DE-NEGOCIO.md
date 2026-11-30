@@ -5754,6 +5754,14 @@ original mandava isto para a aba Missões da loja, que não existe mais.
 <a id="conquistas"></a>
 ## 57-A. 🏆 Conquistas (emblemas de arte)
 
+**3 níveis (30/11/2026, §P5-CONQUISTAS-3N; prevalece sobre o texto abaixo onde divergir).** São 15. Nível 1 = meta de sempre
+(`ACHIEVEMENT_GOAL`), nível 2 = 3x, nível 3 = 6x (`achievementTargetAt`, `achievementLevels`). Depois do reset geral os contadores partem
+da foto `conquistaBase` (a herança `conquistasHerdadas` só vale sem foto); sem foto contam desde zero. Evoluções, chegadas à mega e
+elementos vencidos de novo ficam em `conquistaContagem` (`contarEvolucao`, `applyElementsDefeated`). Meta acima do total de elementos é
+inalcançável e nunca abre: nível 2 e 3 de `dex-base-all`, `dex-fused-100`, `dex-fused-all`, `dex-all`; nível 3 de `dex-fused-50`.
+Cada nível paga os Bits e os Pontos do primeiro, uma vez: nível 1 em `conquistasPagas` (nunca repaga após o reset), níveis 2/3 em
+`conquistasNiveisPagas` (`id@2`). A decoração do nível 3 ainda não existe: a Ficha diz "recompensa em breve" e nada é concedido.
+
 **Em uma frase.** Nove emblemas que se abrem lendo contadores que já existem no
 save — nada é gravado (única exceção: `conquistasHerdadas`, a herança da
 `tasks-100` ⚰️, gravada UMA vez no load), nada se compra, nada fecha depois de
