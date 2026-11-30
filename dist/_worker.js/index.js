@@ -6566,8 +6566,9 @@ var AI_LIMITS = {
   // forma, só no vitalício. Vitalício 15 = 11 formas + 4 de folga para recusas.
   // Renascer NÃO zera mais nada (ver `resetSpriteLifetimeOnRebirth`). Teto
   // GLOBAL DIÁRIO 40 (Higgsfield) além do mensal de 800.
-  // 21/10/2026 (dono): tetos de geração LIBERADOS só para os testes iniciais. Valores de produção: perAccount 6, perAccountLifetime 15, perFormLifetime 1.
-  sprite: { perAccount: 60, perAccountLifetime: 500, perFormLifetime: 20, globalMonth: 800, globalDay: 40 }
+  // 30/11/2026 (dono): fim da liberação dos testes iniciais (21/10), voltam os números de produção. Quem passou deles só deixa de
+  // gerar mais (a arte em cache continua); a liberação manual de uma forma (`sprite-admin.js`) segue funcionando para essas contas.
+  sprite: { perAccount: 6, perAccountLifetime: 15, perFormLifetime: 1, globalMonth: 800, globalDay: 40 }
 };
 var day = /* @__PURE__ */ __name((now = /* @__PURE__ */ new Date()) => now.toISOString().slice(0, 10), "day");
 function playerDayHint(request, now = /* @__PURE__ */ new Date()) {
@@ -12036,7 +12037,10 @@ async function readMail(env, kv2, id, now = Date.now()) {
       if (rec.done.includes(g.mid) || rec.q.some((m) => m.mid === g.mid)) continue;
       const beta = campanhaBetaDe(g.mid);
       if ((presenteDe(g.mid) || beta) && !podePagarPresente(env)) continue;
-      if (beta && !await contaDoBeta(env, kv2, id, now)) continue;
+      if (beta && !await contaDoBeta(env, kv2, id, now).catch((err2) => {
+        falhaDaCarta("readMail.beta", id)(err2);
+        return false;
+      })) continue;
       const msg = sanitizeMail({ ...g, at: now });
       if (!msg) continue;
       msg.read = false;
@@ -22191,8 +22195,10 @@ async function onRequestPostBruto5({ request, env }) {
     const forms2 = { ...ent.aiForms || {} };
     const antes2 = (Number(forms2[formId]) || 0) + (antigo ? Number(forms2[antigo]) || 0 : 0);
     if (antigo) delete forms2[antigo];
-    forms2[formId] = Math.max(0, antes2 - 1);
+    const { perFormLifetime, perAccountLifetime } = AI_LIMITS.sprite;
+    forms2[formId] = Math.max(0, Math.min(antes2, perFormLifetime) - 1);
     ent.aiForms = forms2;
+    if ((Number(ent.aiLifetime?.sprite) || 0) > perAccountLifetime) ent.aiLifetime = { ...ent.aiLifetime, sprite: perAccountLifetime - 1 };
     await writeEntitlement(env, id, ent);
     return { forms: forms2, antes: antes2 };
   });
@@ -23161,7 +23167,7 @@ async function onRequest10({ request, env }) {
 }
 __name(onRequest10, "onRequest");
 
-// ../.wrangler/tmp/pages-98z48k/functionsRoutes-0.9097153995762486.mjs
+// ../.wrangler/tmp/pages-uD0bsp/functionsRoutes-0.7272860376471839.mjs
 var routes = [
   {
     routePath: "/api/account",
