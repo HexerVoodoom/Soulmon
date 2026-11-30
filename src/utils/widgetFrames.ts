@@ -31,7 +31,13 @@ export const WIDGET_FRAME_ELEMENTS: readonly string[] = BASE_ELEMENT_IDS;
 /** Skin do beta tester (pré-lançamento): sem compra e sem evolução; a posse vem SÓ do entitlement. Espelho: `_betaTester.js`. */
 export const BETA_WIDGET_FRAME_ID = 'beta_tester';
 
-const IDS: ReadonlySet<string> = new Set([...WIDGET_FRAME_ELEMENTS, BETA_WIDGET_FRAME_ID]);
+/** Skins de CONCESSÃO (não são de elemento nem à venda): prêmios do early access e do beta tester. Arte: manifesto remoto `public/widget-frames/`. */
+export const WIDGET_SKIN_NAMES: Readonly<Record<string, { pt: string; en: string }>> = {
+  [BETA_WIDGET_FRAME_ID]: { pt: 'Beta Tester', en: 'Beta Tester' },
+  ea_dezembro: { pt: 'Dezembro', en: 'December' },
+};
+
+const IDS: ReadonlySet<string> = new Set([...WIDGET_FRAME_ELEMENTS, ...Object.keys(WIDGET_SKIN_NAMES)]);
 
 /** Prefixo do produto no Play Console (e no catálogo do servidor `_billing.js`): `moldura_<elemento>`. */
 export const WIDGET_FRAME_PRODUCT_PREFIX = 'moldura_';
@@ -105,11 +111,11 @@ export interface WidgetFrameRow {
 /** As linhas do seletor (padrão fica de fora: é a primeira opção, sempre livre). */
 export function widgetFrameRows(owned: readonly string[], selected: string, language: Language): WidgetFrameRow[] {
   const isPt = language === 'pt-BR';
-  // A de beta tester só aparece para quem a tem (não há como destravar depois).
-  const ids = owned.includes(BETA_WIDGET_FRAME_ID) ? [BETA_WIDGET_FRAME_ID, ...WIDGET_FRAME_ELEMENTS] : WIDGET_FRAME_ELEMENTS;
-  return ids.map(id => ({
+  // skin de concessão só aparece para quem a ganhou (nunca trancada nem à venda)
+  const skins = Object.keys(WIDGET_SKIN_NAMES).filter(id => owned.includes(id));
+  return [...skins, ...WIDGET_FRAME_ELEMENTS].map(id => ({
     id,
-    element: id === BETA_WIDGET_FRAME_ID ? 'Beta Tester' : elementLabel(id, isPt),
+    element: WIDGET_SKIN_NAMES[id]?.[isPt ? 'pt' : 'en'] ?? elementLabel(id, isPt),
     status: selected === id ? 'selected' : owned.includes(id) ? 'owned' : 'locked',
     productId: widgetFrameProductId(id),
   }));

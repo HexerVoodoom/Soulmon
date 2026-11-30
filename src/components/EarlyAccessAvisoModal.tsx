@@ -1,0 +1,50 @@
+import { ModalSheet } from './form/FormKit';
+import type { Language } from '../utils/i18n';
+import { EA_MARCOS, EA_FUNDO_ID, EA_MOLDURA_ID, EA_WIDGET_ID, EA_DECOR_ID } from '../utils/earlyAccess';
+import fundo from '../assets/backgrounds/ea-fundo.webp';
+import moldura from '../assets/soulmon/molduras/ea-moldura.png';
+import widget from '../assets/soulmon/widget-molduras/ea_dezembro.webp';
+import farol from '../assets/decor/furn-ea-farol.png';
+
+/**
+ * AVISO DOS PRÊMIOS DO EARLY ACCESS (29/11/2026). Mesmo padrão do Conjunto Fundador: um popup por prêmio, arte + nome + frase,
+ * "Equipar" (fundo, moldura, skin de widget; a decoração é colocada pela tela de decoração) e o ✕. Item `earlyAccess` da fila.
+ */
+const PREMIOS: Record<string, { pt: string; en: string; arte: string }> = {
+  [EA_FUNDO_ID]: { pt: 'Fundo Primeira Luz', en: 'First Light Background', arte: fundo },
+  [EA_MOLDURA_ID]: { pt: 'Moldura Primeira Luz', en: 'First Light Frame', arte: moldura },
+  [EA_WIDGET_ID]: { pt: 'Skin de widget Dezembro', en: 'December widget skin', arte: widget },
+  [EA_DECOR_ID]: { pt: 'Farol Primeira Luz', en: 'First Light Beacon', arte: farol },
+};
+const EQUIPAVEIS: readonly string[] = [EA_FUNDO_ID, EA_MOLDURA_ID, EA_WIDGET_ID];
+
+export function EarlyAccessAvisoModal({ language, premio, onClose, onEquip }: {
+  language: Language;
+  premio: string;
+  onClose: () => void;
+  onEquip: (premio: string) => void;
+}) {
+  const pt = language === 'pt-BR';
+  const p = PREMIOS[premio];
+  const nome = (pt ? p?.pt : p?.en) ?? premio;
+  const dias = EA_MARCOS.find(m => m.premio === premio)?.dias ?? 0;
+  const frase = pt ? `Acesso antecipado: ${dias} dias ativos em dezembro.` : `Early access: ${dias} active days in December.`;
+  const largo = premio === EA_FUNDO_ID || premio === EA_WIDGET_ID;
+  return (
+    <ModalSheet open placement="center" titulo="inline" title={pt ? 'Prêmio do acesso antecipado' : 'Early access reward'} onClose={onClose} language={language} maxWidth={328}
+      footer={EQUIPAVEIS.includes(premio) ? (
+        <div className="sm2-forja-resultado-acoes">
+          <button type="button" data-ea-equip className="sm2-kit-btn sm2-kit-btn-md sm2-kit-btn-primary" onClick={() => onEquip(premio)}>{pt ? 'Equipar' : 'Equip'}</button>
+        </div>
+      ) : undefined}>
+      <div data-ea-aviso={premio} className="sm2-forja-resultado" role="status">
+        <span className="sm2-forja-resultado-arte" aria-hidden="true">
+          <img data-ea-arte={premio} src={p?.arte} alt="" draggable={false}
+            style={{ width: largo ? 200 : 160, height: largo ? 120 : 160, objectFit: premio === EA_FUNDO_ID ? 'cover' : 'contain', borderRadius: premio === EA_FUNDO_ID ? 12 : 0 }} />
+        </span>
+        <strong data-ea-nome className="sm2-forja-resultado-nome">{nome}</strong>
+        <p data-ea-frase className="sm2-forja-resultado-efeito">{frase}</p>
+      </div>
+    </ModalSheet>
+  );
+}

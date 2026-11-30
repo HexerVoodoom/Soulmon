@@ -69,6 +69,19 @@
       "bytes": 91224
     },
     {
+      "id": "ea_dezembro",
+      "name": {
+        "pt-BR": "Dezembro",
+        "en": "December"
+      },
+      "acquire": {
+        "type": "free"
+      },
+      "url": "ea_dezembro.81693ec9.png",
+      "sha256": "81693ec9b998a91934decccf19d0b67e57b43406ecf347c87396f993bfcf3c3c",
+      "bytes": 45289
+    },
+    {
       "id": "eletricidade",
       "name": {
         "pt-BR": "Eletricidade",

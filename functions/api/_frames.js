@@ -41,6 +41,8 @@ export const FRAME_IDS = new Set([
   'founder-moldura',
   // Beta tester (pré-lançamento): a POSSE vive no entitlement (`_betaTester.js`); o save e o perfil sem posse perdem o id.
   'beta-tester-moldura',
+  // Prêmio do early access (29/11/2026, 7 dias ativos). Espelho de `earlyAccessCatalogo.ts`.
+  'ea-moldura',
 ]);
 
 /** Id de moldura do catalogo ou `null`. */
