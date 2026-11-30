@@ -25,12 +25,11 @@ import type { StageSkills } from './soulProfile/ficha/skills';
 import type { Combatant } from './combate/curve';
 import { elementHits } from './combate/curve';
 import type { FightSide } from './combate/fight';
-import { maxFoeStage, stageForFoeHp } from './estagioPorHp';
 import { comEfeitoDoElemento } from './combate/elementEffects';
 import { foeSpecialOf } from './combate/foeFamilies';
 import { cheerEvents, PVE_FAMILY_POWER, SPECIAL_FAMILIES, specialOf, specialOfPve, type SpecialFamily } from './combate/specials';
 import { groupFightSteps, type GroupEvent, type GroupResult } from './combate/group';
-import { REFERENCE_BUILDS, combatantAt, type StatWeights } from './combate/level';
+import { REFERENCE_BUILDS, combatantAt, stageOfLevel, type StatWeights } from './combate/level';
 import { mulberry32 } from './combate/rng';
 import { DODGE_REDUCE, RING_MULT, type DodgeGrade, type RingGrade } from './energia';
 
@@ -243,7 +242,7 @@ export const ARENA_ROUNDS = 5;
 
 // ── O chefe ULTRA (dono, 10/11/2026) ────────────────────────────────────────
 
-/** Só com a escada NO TOPO (32 vitórias = todas as 5 rodadas em Ultimate = `ARENA_LADDER_STRENGTH_CAP`, o mesmo ponto em que a força dos inimigos para de subir) o chefe da rodada 5 pode ser um Ultra. Antes disso, NUNCA. */
+/** Só com 32 vitórias na temporada E jogador Mega ou Ultra (dono, 30/11/2026) o chefe da rodada 5 pode ser um Ultra. Antes disso, NUNCA. */
 export const ARENA_CHEFE_ULTRA_MIN_LADDER = 32;
 /** Chance de a rodada 5 de uma run (já liberada) ser o chefe Ultra: 1 em 4 ("muito raro e muito difícil"; a espécie sai uniforme entre as 7 de `ARENA_CHEFES_ULTRA`). */
 export const ARENA_CHEFE_ULTRA_CHANCE = 0.25;
@@ -259,8 +258,8 @@ export const ARENA_CHEFES_ULTRA: ReadonlyArray<{ id: string; element: string; el
     return { id, element: n.element, elements: [n.element], name: FORMAS_ALTAS[id]?.ultra ?? n.champion };
   }),
 ];
-/** A escada libera o chefe Ultra? */
-export const arenaChefeUltraLiberado = (ladder: unknown): boolean => sanitizeArenaLadder(ladder) >= ARENA_CHEFE_ULTRA_MIN_LADDER;
+/** As vitórias e o estágio do jogador liberam o chefe Ultra? */
+export const arenaChefeUltraLiberado = (ladder: unknown, playerLevel: number): boolean => sanitizeArenaLadder(ladder) >= ARENA_CHEFE_ULTRA_MIN_LADDER && stageOfLevel(playerLevel) >= 3;
 
 /** §222: a composição dá o FORMATO e o pagamento da rodada; a forma do bicho vem da escada (`arenaLadderStage`). Round composition: 1,3 = one medium · 2 = two weak · 4 = three weak · 5 = boss. THE declared composition (the ruler reads it). */
 export const ARENA_ROUND_COMP: readonly (readonly ArenaEnemyClass[])[] = [
@@ -271,34 +270,27 @@ export const ARENA_ROUND_COMP: readonly (readonly ArenaEnemyClass[])[] = [
   ['boss'],
 ];
 
-// ── A escada (§222, dono 04/11/2026) ────────────────────────────────────────
+// ── Fase e forma (REGISTRO §543, dono 30/11/2026; substitui a escada do §222) ──
+//
+// FASE = vitórias da temporada + 1 (`arenaLadder`, sem teto; zera todo mês; derrota segura).
 
-/** A forma que a rodada mostra. A classe (`weak/medium/boss`) segue dando o formato da rodada e o pagamento; a FORMA vem só da escada. */
-export type ArenaLadderStage = 'rookie' | 'champion' | 'ultimate';
-/** Vitórias com só Rookies antes do 1º Champion ("depois de derrotar muitos"). */
-export const ARENA_LADDER_FIRST_STEP = 5;
-/** Vitórias entre um degrau e o próximo depois disso. */
-export const ARENA_LADDER_WINS_PER_STEP = 3;
-/** 5 rodadas de Champion + 5 de Ultimate. */
-/** Coerência estágio × HP (`estagioPorHp.ts`, regra única): a forma do inimigo sobe até a faixa do HP dele. A Arena só tem arte até Ultimate: o teto é Ultimate. */
-export const arenaStageForHp = (coreHp: number): ArenaLadderStage => { const f = stageForFoeHp(coreHp); return f === 'rookie' || f === 'champion' ? f : 'ultimate'; };
-export const maxLadderStage = (a: ArenaLadderStage, b: ArenaLadderStage): ArenaLadderStage => maxFoeStage(a, b);
-export const ARENA_LADDER_TOP_STEP = 2 * ARENA_ROUNDS;
+/** A forma que a rodada mostra (não há arte comum de Ultra: o jogador Ultra enfrenta Mega). A classe (`weak/medium/boss`) segue dando o formato e o pagamento. */
+export type ArenaLadderStage = 'rookie' | 'champion' | 'ultimate' | 'mega';
+const ARENA_FORMS: readonly ArenaLadderStage[] = ['rookie', 'champion', 'ultimate', 'mega'];
+/** Vitórias a partir das quais as rodadas 1 e 2 vêm no estágio do jogador (antes: um abaixo). */
+export const ARENA_FORM_FULL_AT: readonly number[] = [5, 10];
 
-/** O degrau (0..10) de um valor da escada: 0 = só Rookies; 1..5 = Champions de trás para a frente; 6..10 = Ultimates de trás para a frente. */
-export function arenaLadderStep(ladder: number): number {
-  const l = sanitizeArenaLadder(ladder);
-  if (l < ARENA_LADDER_FIRST_STEP) return 0;
-  return Math.min(ARENA_LADDER_TOP_STEP, 1 + Math.floor((l - ARENA_LADDER_FIRST_STEP) / ARENA_LADDER_WINS_PER_STEP));
+/** A forma da rodada `round` (1-based): o estágio do jogador; nas primeiras vitórias, R1 e R2 um abaixo. Nunca acima do jogador. */
+export function arenaLadderStage(ladder: number, round: number, playerLevel: number): ArenaLadderStage {
+  const abaixo = sanitizeArenaLadder(ladder) < (ARENA_FORM_FULL_AT[round - 1] ?? 0) ? 1 : 0;
+  return ARENA_FORMS[Math.max(0, Math.min(ARENA_FORMS.length - 1, stageOfLevel(playerLevel) - abaixo))];
 }
 
-/** A forma da rodada `round` (1-based) no valor `ladder`. Determinística: é a tabela que o dono ditou. */
-export function arenaLadderStage(ladder: number, round: number): ArenaLadderStage {
-  const step = arenaLadderStep(ladder);
-  const fromEnd = ARENA_ROUNDS - Math.min(Math.max(round, 1), ARENA_ROUNDS);
-  if (fromEnd < step - ARENA_ROUNDS) return 'ultimate';
-  return fromEnd < step ? 'champion' : 'rookie';
-}
+/** Quantas vezes a rodada `round` (1-based) já endureceu: cada Fase endurece UMA rodada, da 1ª à 5ª, e recomeça na 1ª. */
+export const arenaPhaseTier = (ladder: number, round: number): number => Math.floor((sanitizeArenaLadder(ladder) + ARENA_ROUNDS - round) / ARENA_ROUNDS);
+/** Ganho de HP e dano por endurecimento. O chefe sobe menos: a derrota se concentra nele. */
+export const ARENA_PHASE_STEP = { round: 0.06, boss: 0.02 } as const;
+export const arenaRoundStrength = (ladder: number, round: number): number => 1 + (round >= ARENA_ROUNDS ? ARENA_PHASE_STEP.boss : ARENA_PHASE_STEP.round) * arenaPhaseTier(ladder, round);
 
 const CLASS_FLAVOR: Record<ArenaEnemyClass, { points: number; tier: ArenaEnemy['dropTier'] }> = {
   weak:   { points: 4,  tier: 'rookie' },
@@ -324,27 +316,26 @@ export function buildArenaRound(
   /** §199 (emenda do dono, 30/10/2026): o elemento BASE da run — todo inimigo é dele; com `ARENA_FUSED_FOE_CHANCE` um inimigo é um fundido
    *  que CONTÉM esse elemento (o elemento dele = o id fundido do sprite). Sem ele, o sorteio antigo. */
   runElement?: string,
-  /** §222: o valor da escada do jogador, congelado no começo da run (card = luta). Ausente = 0, só Rookies. */
+  /** As vitórias da temporada, congeladas no começo da run (card = luta). Ausente = 0 (Fase 1). */
   ladder = 0,
-  /** Level do jogador (coerência estágio × HP): com ele, a forma de cada inimigo nunca fica abaixo da faixa do HP que ele terá (`arenaStageForHp`). Ausente = só a escada. */
-  playerLevel?: number,
+  /** Level do jogador: o estágio dele decide a forma dos inimigos (`arenaLadderStage`). Ausente = 1 (Rookie). */
+  playerLevel = 1,
 ): ArenaEnemy[] {
   const comp = ARENA_ROUND_COMP[Math.min(Math.max(roundIdx, 1), ARENA_ROUNDS) - 1];
   const used = new Set<string>(); // sem criatura repetida dentro da rodada
-  const ladderStage = arenaLadderStage(ladder, roundIdx);
-  /** Forma do inimigo de classe `cls`: a da escada, subida até a faixa do HP real dele (nunca desce). */
-  const stageOf = (cls: ArenaEnemyClass): ArenaLadderStage => (playerLevel === undefined ? ladderStage : maxLadderStage(ladderStage, arenaStageForHp(arenaFoe(playerLevel, cls, roundIdx - 1, ladder).combatant.hp)));
+  const stage = arenaLadderStage(ladder, roundIdx, playerLevel);
+  const alto = stage === 'ultimate' || stage === 'mega';
+  const ultra = stageOfLevel(playerLevel) === 4;
   // 31/10/2026 (dono): cada inimigo passa pelo portão central do corvo (`withRaven`): 1/1000, sem sorteio a mais (card = luta).
-  return comp.map(cls => withRaven<ArenaEnemy>(rng, rr => arenaFoeComum(cls, rr), () => { const stage = stageOf(cls); return ({
+  return comp.map(cls => withRaven<ArenaEnemy>(rng, rr => arenaFoeComum(cls, rr), () => ({
     namePt: RAVEN_ENTRY.name, nameEn: RAVEN_ENTRY.name, elements: ['neutro'], element: 'neutro',
     points: CLASS_FLAVOR[cls].points + Math.max(0, difficulty - 1), cls, tier: stage, dropTier: CLASS_FLAVOR[cls].tier, creature: RAVEN_ENTRY.id, form: 'rookie' as const,
-  }); }));
+  })));
   function arenaFoeComum(cls: ArenaEnemyClass, rng: () => number): ArenaEnemy {
     const shape = CLASS_FLAVOR[cls];
-    const stage = stageOf(cls);
-    const strayHere = stray && stage === 'ultimate'; // §222: Desgarrado só onde a escada já chegou em Ultimate; antes disso a rodada é a comum
-    // Chefe ULTRA: só a rodada-chefe e só com a escada no topo; abaixo disso NENHUM `rng` a mais (os sorteios de antes não mudam). Fora do Desgarrado/combinada.
-    if (cls === 'boss' && !stray && !combo && arenaChefeUltraLiberado(ladder)) {
+    const strayHere = stray && alto; // Desgarrado só em rodada Ultimate ou Mega; antes disso a rodada é a comum
+    // Chefe ULTRA: só a rodada-chefe, com 32+ vitórias e jogador Mega/Ultra; abaixo disso NENHUM `rng` a mais (os sorteios de antes não mudam). Fora do Desgarrado/combinada.
+    if (cls === 'boss' && !stray && !combo && arenaChefeUltraLiberado(ladder, playerLevel)) {
       const roll = rng();
       // 17/11/2026 (dono): em run de elemento, o chefe Ultra só vem se for DAQUELE elemento (run de vileza não sorteia marcial/som). O `roll` continua
       // sendo consumido igual (card = luta); sem espécie do elemento, cai no chefe comum. Sem `runElement` (chamadas antigas), todas as espécies.
@@ -353,7 +344,7 @@ export function buildArenaRound(
         const c = ultras[Math.floor((roll / ARENA_CHEFE_ULTRA_CHANCE) * ultras.length)];
         return {
           namePt: c.name, nameEn: c.name, elements: [...c.elements], element: c.element, points: shape.points + Math.max(0, difficulty - 1),
-          cls, tier: 'ultimate', dropTier: shape.tier, form: 'ultimate', chefeUltra: c.id,
+          cls, tier: 'mega', dropTier: shape.tier, form: 'mega', chefeUltra: c.id,
         };
       }
     }
@@ -373,9 +364,9 @@ export function buildArenaRound(
     }
     // REGISTRO §68: o inimigo é UMA das 17 criaturas novas, sorteada por elemento com chance igual (o anel é simétrico, então a
     // Arena segue justa para qualquer elemento do jogador) e o ELEMENTO é o da criatura — o mesmo do ataque e do FX.
-    // §222: a FORMA vem da escada (`arenaLadderStage`); sem arte naquela forma, desce para a anterior.
-    const prefer: NovoAnyStage[] = stage === 'ultimate' ? ['ultimate', 'champion', 'rookie'] : stage === 'champion' ? ['champion', 'rookie'] : ['rookie'];
-    // §221/§222: ramo evoluído só onde a escada já chegou em Ultimate. Zero `rng` a mais:
+    // A FORMA vem de `arenaLadderStage`; sem arte naquela forma, desce para a anterior.
+    const prefer: NovoAnyStage[] = ARENA_FORMS.slice(0, ARENA_FORMS.indexOf(stage) + 1).reverse();
+    // §221: ramo evoluído só em rodada Ultimate ou Mega. Zero `rng` a mais:
     // o ramo sai dos bits baixos do MESMO número que escolhe a criatura (`ramoFromRoll`), então a contagem de sorteios não muda (card = luta).
     let u0: number | undefined;
     const rngU = () => { const v = rng(); u0 ??= v; return v; };
@@ -383,14 +374,14 @@ export function buildArenaRound(
     // 15/11/2026 (dono): o Ultimate quase só vinha de elemento único (97,4% medido). Em run de elemento comum, o nº de componentes do
     // elemento do Ultimate sai da tabela `ARENA_COMPONENT_WEIGHTS` (`arenaComponentes.ts`). UM `rng()` a mais, só neste caso (Rookie e Champion
     // idênticos; o Desgarrado fica de fora, como no paralelo); base (1) continua no fluxo de baixo, 2–4 trocam o inimigo por um combinado com arte que contém o elemento da run.
-    if (runElement && !stray && stage === 'ultimate') {
-      const plan = planArenaComponents('ultimate', runElement, rng(), used);
+    if (runElement && !stray && alto) {
+      const plan = planArenaComponents(stage, runElement, rng(), used, ultra ? 'ultra' : stage);
       if (plan?.entry) {
         const c = plan.entry;
         used.add(c.id);
         return {
           namePt: c.name, nameEn: c.name, elements: [...c.elements], element: c.element, points: shape.points + Math.max(0, difficulty - 1),
-          cls, tier: 'ultimate', dropTier: shape.tier, form: 'ultimate', ...(c.kind === 'paralelo' ? { paraleloKey: c.key } : { formaKey: c.key }),
+          cls, tier: stage, dropTier: shape.tier, form: stage, ...(c.kind === 'paralelo' ? { paraleloKey: c.key } : { formaKey: c.key }),
         };
       }
     }
@@ -406,7 +397,7 @@ export function buildArenaRound(
         };
       }
     }
-    const ramoStage = stage === 'ultimate' ? 'ultimate' : undefined;
+    const ramoStage = alto ? stage : undefined;
     if (ramoStage && u0 !== undefined) {
       const ramos = ENEMY_ROSTER.filter(e => e.kind === 'ramo' && e.stage === ramoStage && (!runElement || e.element === runElement) && !used.has(e.id));
       const roll = ramoFromRoll(u0, ramos.length);
@@ -458,7 +449,7 @@ export function buildArenaRound(
 export const ARENA_FOES = {
   weak: { hp: 0.45, power: 0.12 },
   medium: { hp: 0.95, power: 0.235 },
-  boss: { hp: 1.2, power: 0.495, special: true },
+  boss: { hp: 1.1, power: 0.45, special: true },
 } as const;
 
 /** Per-round growth of the foes. power 0.13 → 0.142 em 30/10/2026 (REGISTRO §195, emendas): compensa a largada justa (65,8%; ver o REGISTRO). */
@@ -466,21 +457,6 @@ export const ARENA_ROUND_GROWTH = { hp: 0.04, power: 0.142 } as const;
 
 /** HP fraction recovered when a round is cleared (the breather between rounds). */
 export const ROUND_CLEAR_HEAL = 0.3;
-
-/** Quanto cada vitória fortalece os inimigos (HP e dano), relativo ao jogador. Medido em `arena.escada.test.ts`. */
-export const ARENA_LADDER_BASE = 1;
-export const ARENA_LADDER_INC = 0.0025;
-/** A partir daqui a escada segue contando, mas a força para de subir: há um teto em que jogar perfeito ainda vence. */
-export const ARENA_LADDER_STRENGTH_CAP = 32;
-export function arenaLadderStrength(ladder: number): number {
-  return ARENA_LADDER_BASE + ARENA_LADDER_INC * Math.min(ARENA_LADDER_STRENGTH_CAP, sanitizeArenaLadder(ladder));
-}
-
-/**
- * Piso de força da forma (dono, 05/11/2026: "evoluíram, mas não aumentaram de poder"; §240): a escada só somava +0,25% por vitória, então o
- * primeiro Champion entrava a ×1,0125 e o último Ultimate a ×1,08. A rodada evoluída vale o maior entre a escada e este piso. Rookie = sem piso.
- */
-export const ARENA_STAGE_FLOOR: Record<ArenaLadderStage, number> = { rookie: 1, champion: 1.07, ultimate: 1.08 };
 
 /**
  * The foe of class `cls` at round `r` (0..4) for a player of level `L`:
@@ -490,10 +466,10 @@ export const ARENA_STAGE_FLOOR: Record<ArenaLadderStage, number> = { rookie: 1, 
 export function arenaFoe(L: number, cls: ArenaEnemyClass, r: number, ladder = 0, playerBonus = 0, ultraChefe = false, mix?: { seed: number; i: number }): FightSide {
   const s = ARENA_FOES[cls];
   const b = combatantAt(L, REFERENCE_BUILDS.balanced);
-  const k = Math.max(arenaLadderStrength(ladder), ARENA_STAGE_FLOOR[arenaLadderStage(ladder, r + 1)]) * (1 + Math.max(0, playerBonus));
+  const k = arenaRoundStrength(ladder, r + 1) * (1 + Math.max(0, playerBonus));
   const u = ultraChefe && cls === 'boss' ? ARENA_CHEFE_ULTRA_MULT : { hp: 1, power: 1 };
-  const stage = arenaLadderStage(ladder, r + 1);
-  const temEspecial = 'special' in s || stage !== 'rookie';
+  const stage = arenaLadderStage(ladder, r + 1, L);
+  const temEspecial = 'special' in s || arenaPhaseTier(ladder, r + 1) > 0;
   return {
     combatant: { ...b, hp: b.hp * s.hp * (1 + ARENA_ROUND_GROWTH.hp * r) * k * u.hp, bonus: s.power * (1 + ARENA_ROUND_GROWTH.power * r) * k * u.power - 1 },
     // Especiais variados (dono, 11/11/2026): com `mix` o tipo é sorteado por (semente da run, rodada, posição); sem `mix` segue `direct` (régua antiga).

@@ -7180,3 +7180,24 @@ Estado da `origin/main` ao reconciliar: o último § é o **§511** (Cristal Fun
 - **Saída segura:** erro ou offline segue no mínimo; carga pendurada segue no teto `TETO_LOADING_MS` (10 s). Exceção: chunk que não chegou mantém a entrada (não há conteúdo para mostrar), como antes.
 - **Limite:** imagem que só existe em folha de estilo não é esperada.
 - **Perdeu:** lista fixa de assets por tela (duplicaria os sorteios).
+
+## §553 — Arena por Fase: forma no estágio do jogador, sem teto, Mega e Ultra com mais elementos (30/11/2026, dono; substitui a escada do §222 e o piso do §240)
+
+**Pedido.** "À medida que vou vencendo, os inimigos têm que ficar mais fortes, mas não só aumentando status: aparecendo em formas mais evoluídas. Estando Mega, eu deveria enfrentar inimigos Mega." Mais elementos compostos quanto mais alto o nível. Um sistema de Fase único, sem teto.
+
+**Causa do pedido anterior não ter valido (§403).** A tabela de pesos ganhou a linha `mega`, mas `ArenaLadderStage` parava em Ultimate: a linha nunca era lida. A forma também não olhava o estágio do jogador.
+
+**Decisão.**
+- FASE = `arenaLadder` + 1. Zera todo mês, derrota segura, sem teto de força (o contador satura em 999).
+- Força: cada vitória endurece UMA rodada, da 1ª à 5ª, e recomeça. +6% de HP e dano por vez nas rodadas 1-4 e +2% no chefe. Chefe base 1,10/0,45 (era 1,20/0,495). Rodada já endurecida ganha especial.
+- Forma: o estágio do jogador. 0-4 vitórias: rodadas 1 e 2 um abaixo; 5-9: só a rodada 2; 10+: todas. Nunca acima. Jogador Ultra enfrenta Mega (não há arte comum de Ultra: fila de assets).
+- Chefe Ultra raro: 32 vitórias (regra anterior) E jogador Mega ou Ultra.
+- Elementos (1/2/3/4, %): Ultimate 15/50/30/5, Mega 5/20/50/25, jogador Ultra 5/10/25/60; Champion segue a §232. Com a arte de hoje o Mega sai 8/0/60/33 e o Ultra 7/0/30/64 (Mega de 2 elementos existe para 2 das 20 bases).
+- A regra "forma nunca abaixo da faixa do HP" (11/11) saiu da Arena; segue na masmorra.
+
+**Medido** (`ARENA_MEDIR=1`, `arena.escada.test.ts`; 1.200 runs por célula, builds e famílias misturadas, confronto neutro), jogador Mega level 26, % de vitória da run (sem jogar / média / perfeito com torcida): F1 85/92/99 · F5 56/74/96 · F11 31/47/85 · F16 14/29/73 · F21 5/14/54 · F26 2/5/37. Os outros estágios ficam a poucos pontos disso. Desvantagem de elemento, média / perfeito: F1 46/82 · F16 2/24.
+
+**Limites.** Os gates de equilíbrio (spread entre famílias e builds, perícia, torcida, Coroas do Hexsmith) seguem medindo na régua do chefe antigo na Fase 1. Em Fases altas as rodadas 1-4 ganham especial e a diferença entre famílias sobe acima de 20 pp (medido ~29 pp perto da Fase 6 com o chefe novo): não há gate para isso. Sem teto, por volta da Fase 26 o jogo médio quase não vence.
+
+**O que falsifica.** Jogador preso com derrotas seguidas antes do fim do mês, ou queixa de que a Fase 1 ficou fácil. **Rollback:** reverter o PR (sem campo novo no save).
+

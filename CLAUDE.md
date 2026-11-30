@@ -876,7 +876,11 @@ das 22h, que chegava em PT para quem tinha escolhido inglês. `resolveLanguage`
      o pool, que desequilibra o anel com o corpus de 7.386 criaturas; hoje a Arena
      sorteia as 20 criaturas novas por elemento da run (`buildArenaRound`) e o nº de
      elementos do Ultimate sai da tabela `ARENA_COMPONENT_WEIGHTS`
-     (`utils/arenaComponentes.ts`, §403): ajuste os pesos lá, não no `buildArenaRound`; (g) o bônus de
+     (`utils/arenaComponentes.ts`, §403/§553): ajuste os pesos lá, não no `buildArenaRound`;
+     FASE (§553) = vitórias do mês + 1, SEM TETO; a forma segue o estágio do
+     jogador (`arenaLadderStage`, nunca acima dele) e cada Fase endurece uma
+     rodada (`arenaRoundStrength`); os gates de equilíbrio medem na régua do
+     chefe antigo (`CHEFE_DO_JOGO` em `arena.v3.test.ts`); (g) o bônus de
      vencer a Arena é o ÚLTIMO adversário dropar 2× a essência (§384,
      `utils/arenaUltimoAdversario.ts`, o MESMO vetor vai ao updater e ao "Ganhou");
      ⚰️ "+1 Presa 1×/dia" (§372) saiu — não reintroduza contador diário próprio.

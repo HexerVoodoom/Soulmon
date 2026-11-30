@@ -8,6 +8,12 @@ import { combatantAt, REFERENCE_BUILD_NAMES, REFERENCE_BUILDS } from './combate/
 import { groupFightSteps, type GroupEvent } from './combate/group';
 import { specialOf } from './combate/specials';
 import { simulateArenaRunV3 } from './arena';
+import { ARENA_FOES as ARENA_FOES_REF } from './arena';
+
+// §543: estes gates medem equilíbrio (build, família, perícia) na RÉGUA do chefe de antes (1,20/0,495, Fase 1), onde os limites
+// foram calibrados. O chefe do jogo ficou mais fraco no começo por decisão do dono; a dificuldade por Fase é medida em `arena.escada.test.ts`.
+Object.assign(ARENA_FOES_REF.boss, { hp: 1.2, power: 0.495 });
+
 
 function firstAttacks(level: number, nFoes: number, seed: number, fairStart: boolean) {
   const c = combatantAt(level, REFERENCE_BUILDS[REFERENCE_BUILD_NAMES[0]]);
