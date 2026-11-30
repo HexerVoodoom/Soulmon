@@ -20,7 +20,7 @@
   import { installGlobalCrashHandlers } from './utils/crashReport';
   import { installChunkReloadHandlers } from './utils/recargaPorChunk';
   import { BetaClosedGate } from './components/BetaClosedGate';
-  import { installEmbedNetworkGuard } from './utils/embedMode';
+  import { installEmbedNetworkGuard, isEmbedMode } from './utils/embedMode';
   import { carregarCatalogosNovos } from './utils/catalogosNovosLoader';
   import { comPrazo, esperar, restaDoMinimo } from './utils/loadingMinimo';
   import { preloadDaTela } from './utils/preloadImage';
@@ -63,7 +63,15 @@
        </UiSkinProvider>
       </ThemeProvider>
     </ErrorBoundary>
-  ); sairDaSplash(); });
+  ); sairDaSplash(); baixarAcervo(); });
+
+  // Pré-download do acervo (§P-PREFETCH): 5 s depois do 1º render, para não disputar com o boot. Nunca no /embed.
+  const baixarAcervo = () => {
+    if (isEmbedMode()) return;
+    window.setTimeout(() => {
+      import('./utils/prefetchOnboarding').then(m => m.iniciarPrefetchOnboarding()).catch(() => undefined);
+    }, 5000);
+  };
 
   // Splash estática do index.html: some com fade assim que o app pinta o
   // primeiro frame (2× rAF = depois do primeiro paint de verdade). Dura o

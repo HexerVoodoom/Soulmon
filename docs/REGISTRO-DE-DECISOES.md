@@ -7152,6 +7152,13 @@ Estado da `origin/main` ao reconciliar: o último § é o **§511** (Cristal Fun
 - **Sem migração destrutiva:** o campo antigo (ano do 1º plantio) fica e não é lido; a planta atual mantém nível/tier gravados. Estação completada antes deste deploy e já sobrescrita por outro plantio não é recuperável no servidor (no aparelho que viu, o save a mantém).
 - **Perdeu:** recalcular as completas pelos registros de rega antigos (cortados em 120 dias e sem a planta correspondente).
 
+## §P-PREFETCH (provisório, a numerar pela dona dos docs) — Acervo inteiro no aparelho, baixado no boot (30/11/2026, dono)
+
+- **Decisão:** todo boot (não só o onboarding; nunca no `/embed`) baixa em segundo plano; Wi-Fi/ethernet baixa tudo, sons inclusive; outra rede só o essencial (nenhum som). Preferência `soulmon-prefetch-modo` = `tudo` (`definirPrefetchTudo`) força tudo; a opção em Ajustes vem depois.
+- **Acervo:** teto 6000 → 12000 (o índice tinha 6613 e a poda apagava asset em uso); a poda só tira o que não está no índice atual. `storage.persist()` melhor esforço; orçamento = metade da quota (250 MB sem estimativa).
+- **Sons:** índice com `?h=<hash>`; o SW guarda em `soulmon-sounds-v1`, serve a cópia primeiro e responde `Range` fatiando. Sem cópia, tema/música/Range vão à rede sem gravar. `CACHE_VERSION` sobe.
+- **Limite:** som que mudou segue tocando a cópia antiga até o próximo download "tudo". **Perdeu:** rede primeiro para som (gasta dados de novo) e baixar sons no móvel.
+- **Falsifica:** reclamação de dados/espaço, ou asset baixado de novo sem ter mudado.
 
 ## §P-PRECARGA-ROUND — a arte do round N+1 chega durante o N (30/11/2026)
 
