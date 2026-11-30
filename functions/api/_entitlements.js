@@ -383,11 +383,15 @@ export function paidProviderOf(ent) {
   // válida vinda ANTES da cortesia continua reportando `courtesy` (o pedido
   // mais recente não anulado) — para trocar isso seria preciso ranquear
   // provedores, e ninguém pediu essa regra ainda.
+  let presente = null;
   for (let i = details.length - 1; i >= 0; i--) {
     const o = details[i];
-    if (o && o.grantTier === 'paid' && !o.voided) return typeof o.provider === 'string' ? o.provider : null;
+    if (!o || o.grantTier !== 'paid' || o.voided) continue;
+    // O vitalício de presente não esconde a compra de quem pagou: só aparece se for o único pedido pago vivo.
+    if (o.provider === GIFT_PROVIDER) { presente = GIFT_PROVIDER; continue; }
+    return typeof o.provider === 'string' ? o.provider : null;
   }
-  return null;
+  return presente;
 }
 
 /** Visão pública (o que o cliente pode saber) do entitlement. */

@@ -50,7 +50,7 @@ import { enforceDungeonDaily, enforceCheckIns, enforceArenaReroll, enforceArenaS
 import { enforceEssences, enforceEssenceSpent } from './_essences.js';
 import { sanitizeRegenUsed } from './_spriteRegen.js';
 import { frameIdOrNull } from './_frames.js';
-import { BETA_AVATAR_FRAME, BETA_WIDGET_FRAME } from './_betaTester.js';
+import { BETA_AVATAR_FRAME, BETA_WIDGET_FRAME, garantirVitalicio } from './_betaTester.js';
 import { avatarIdOrNull } from './_avatares.js';
 import { enforceFundador, grantFundadorOnServer } from './_fundador.js';
 import { clientKey, takeToken, tooManyRequests } from './_rateLimit.js';
@@ -270,6 +270,8 @@ async function onRequestBruto({ request, env }) {
   }
 
   if (request.method === 'GET') {
+    // Vitalício do beta tester: ANTES da renovação de prazo, que reescreve o `t` (a prova de um save antigo sem `f`).
+    await garantirVitalicio(env, saveId);
     const { value: raw, metadata } = await kvOrThrow(env).getWithMetadata(saveId);
     if (!raw) return Response.json({ found: false }, { headers: CORS });
     // Renovação preguiçosa do prazo — ver SAVE_TTL_SECONDS. Falha aqui não

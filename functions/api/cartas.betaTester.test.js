@@ -53,8 +53,8 @@ describe('pré-lançamento: conteúdo e janela', () => {
     const g = CARTAS_GLOBAIS.find(x => `global:${x.id}` === MID);
     expect(g).toMatchObject({ ativa: true, desde: DESDE, ate: ATE, betaTester: true });
     expect(CORTE_DA_CONTA).toBe(CORTE);
-    for (const t of ['01/12', 'early access', '01/01/2027', '31/01/2027']) expect(g.carta.bodyPt).toContain(t);
-    for (const t of ['December 1', 'early access', 'January 1, 2027', 'January 31, 2027']) expect(g.carta.bodyEn).toContain(t);
+    for (const t of ['01/12', 'early access', '01/01/2027', '31/01/2027', 'acesso vitalício', 'não deletem a conta']) expect(g.carta.bodyPt).toContain(t);
+    for (const t of ['December 1', 'early access', 'January 1, 2027', 'January 31, 2027', 'lifetime access', 'do not delete their account']) expect(g.carta.bodyEn).toContain(t);
     for (const t of [g.carta.bodyPt, g.carta.bodyEn]) expect(t.length).toBeLessThanOrEqual(400);
     for (const t of [g.carta.titlePt, g.carta.titleEn]) expect(t.length).toBeLessThanOrEqual(60);
   });

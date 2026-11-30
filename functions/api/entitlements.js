@@ -57,6 +57,7 @@
 import {
   VALID_ID, publicView, spendCredits, grantAdReward, auditRefunds,
   grantCourtesy, COURTESY_PROVIDER, resetSpriteLifetimeOnRebirth, readEntitlement, comEntitlementLegivel } from './_entitlements.js';
+import { garantirVitalicio } from './_betaTester.js';
 import { authorizeSaveAccess, authStatus } from './_auth.js';
 import { isPlayPurchaseVoided, isSteamPurchaseVoided, isSteamOwnershipVoided } from './_billing.js';
 import { clientKey, takeToken, tooManyRequests } from './_rateLimit.js';
@@ -154,6 +155,9 @@ async function onRequestGetBruto({ request, env }) {
 
   const auth = await authorizeSaveAccess(request, env, saveId);
   if (!auth.ok) return json({ error: auth.reason }, authStatus(auth));
+
+  // Vitalício do beta tester: concedido no login, antes de montar a visão.
+  await garantirVitalicio(env, saveId);
 
   // Conferência de reembolso, no máximo 1×/dia por conta (auditRefunds decide).
   // Fica aqui, e não num cron, porque é o único ponto por onde toda conta ativa

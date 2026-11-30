@@ -943,8 +943,8 @@ Registros de nomes (telas, features, minigames) e faixas de tempo usados por `ap
 
 ### `functions/api/_betaTester.js` (29/11/2026, carta de pré-lançamento)
 **Dono de:** os ids dos cosméticos de beta tester (skin de widget `beta_tester`, moldura `beta-tester-moldura`) e a elegibilidade: conta usada antes de 01/12/2026 00:00 BRT, provada só por dado gravado pelo servidor (metadata `f`/`t` do save, `createdAt`/`lastLoginAt` do perfil) ou pela própria leitura autenticada antes do corte.
-**Exports:** `CORTE_DA_CONTA` · `BETA_WIDGET_FRAME` · `BETA_AVATAR_FRAME` · `contaDoBeta`.
-**Chamado por:** `_mensageiro.js`, `save.js`, `community.js`. **Régua:** `functions/api/cartas.betaTester.test.js`.
+**Exports:** `CORTE_DA_CONTA` · `BETA_WIDGET_FRAME` · `BETA_AVATAR_FRAME` · `contaDoBeta` · `garantirVitalicio` (acesso vitalício `tier: 'paid'` no login, sem Créditos; só a exclusão da conta tira).
+**Chamado por:** `_mensageiro.js`, `save.js`, `community.js`, `entitlements.js`. **Régua:** `functions/api/cartas.betaTester.test.js`, `functions/api/betaVitalicio.test.js`.
 
 ### Sincronização 16/11/2026 (delta `b0c1e59c..6b7773143`)
 - **Mortos:** `functions/api/_lojaCla.js` (apagado em `e91c1f8bd`; entrada histórica acima) e `functions/gm/*` (falso positivo do glob, ver a entrada `functions/gm/*`).

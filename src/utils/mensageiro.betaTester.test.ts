@@ -16,8 +16,8 @@ describe('beta tester no cliente', () => {
   it('a carta tem item a resgatar, com texto PT e EN, inclusive no total', () => {
     expect(hasPendingReward(carta)).toBe(true);
     expect(hasPendingReward({ ...carta, claimedAt: 1 })).toBe(false);
-    expect(rewardText(carta, true)).toBe('Skin de widget e moldura de avatar de beta tester');
-    expect(rewardText(sumGrants([carta]), false)).toBe('Beta tester widget skin and avatar frame');
+    expect(rewardText(carta, true)).toBe('Skin de widget, moldura de avatar de beta tester e acesso vitalício ao Soulmon');
+    expect(rewardText(sumGrants([carta]), false)).toBe('Beta tester widget skin, avatar frame and lifetime access to Soulmon');
   });
 
   it('o resgate põe a moldura na posse uma vez só', () => {

@@ -4,7 +4,7 @@
 // (o `mid` entra em `done` quando a carta é apagada ou expira), então "ver uma vez e marcar como lida" é o próprio fluxo da caixa.
 // Publicar nova = acrescentar um item; retirar = deixar `ate` no passado (quem já recebeu continua com a carta até expirar).
 
-// `betaTester: true` (pré-lançamento): só vai para conta usada antes do corte (`_betaTester.js`) e leva os cosméticos de beta.
+// `betaTester: true` (pré-lançamento): só vai para conta usada antes do corte (`_betaTester.js`) e leva os cosméticos de beta. O vitalício citado no texto é concedido no login (`garantirVitalicio`), sem resgate.
 
 // `ativa: false` = pronta, mas NÃO publicada. A carta da Hexsmith foi ligada depois que o PR dos botões de lápis e chama (#808) entrou na main.
 export const CARTAS_GLOBAIS = [
@@ -45,8 +45,8 @@ export const CARTAS_GLOBAIS = [
     carta: {
       titlePt: 'Obrigado, beta tester!',
       titleEn: 'Thank you, beta tester!',
-      bodyPt: 'O pré-lançamento chegou! O beta se encerra em 01/12 e começa o acesso antecipado (early access), com bônus exclusivos. O lançamento oficial é em 01/01/2027. Por ter jogado o beta, você ganha a skin de widget e a moldura de avatar de beta tester. Resgate até 31/01/2027.',
-      bodyEn: 'Pre-launch is here! The beta ends on December 1 and early access begins, with exclusive bonuses. The official launch is on January 1, 2027. For playing the beta, you get the beta tester widget skin and avatar frame. Claim them by January 31, 2027.',
+      bodyPt: 'O pré-lançamento chegou! O beta se encerra em 01/12 e começa o acesso antecipado (early access), com bônus exclusivos. O lançamento oficial é em 01/01/2027. Por ter jogado o beta, você ganha a skin de widget e a moldura de avatar de beta tester. Resgate até 31/01/2027. Além disso, beta testers terão acesso vitalício ao Soulmon, desde que não deletem a conta.',
+      bodyEn: 'Pre-launch is here! The beta ends on December 1 and early access begins, with exclusive bonuses. The official launch is on January 1, 2027. For playing the beta, you get the beta tester widget skin and avatar frame. Claim them by January 31, 2027. Also, beta testers get lifetime access to Soulmon, as long as they do not delete their account.',
       npc: 'mensageiro',
     },
   },

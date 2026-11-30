@@ -7092,5 +7092,7 @@ Estado da `origin/main` ao reconciliar: o último § é o **§511** (Cristal Fun
 - **Posse:** entitlement (`frames` e `avatarFrames`), pela via das compras (pedido `gift:pre-lancamento-2026-11:<saveId>`). `save.js` e `community.js` retiram a moldura de quem não a tem.
 - **Arte (definitiva troca só os arquivos):** avatar `src/assets/soulmon/molduras/beta-tester-moldura.png`, PNG com alfa 192×192, abertura central 96 px. Widget `node scripts/widget-frames-publish.mjs add beta_tester <arte.png> --pt "Beta Tester" --en "Beta Tester"`: PNG 576×384, até 256 KB, LCD x 108–467 / y 71–263 transparente. Prévia no app `src/assets/soulmon/widget-molduras/beta_tester.webp`, 576×384 com alfa. Depois, build (`dist/`) e deploy. Provisórias: cópias de `rank-mestre` e da moldura de Luz.
 - **APK:** não precisa de APK novo para quem está no versionCode 32 (1.3.0-beta12) ou maior, que baixa molduras do manifesto; versão anterior mostra o casco padrão.
-- **Desligar:** `ativa: false` para entrega e resgate; o já resgatado fica.
+- **Desligar:** `ativa: false` para entrega, resgate e novas concessões do vitalício; o já concedido fica.
+- **Vitalício (dono, 29/11):** a mesma elegibilidade dá `tier: 'paid'` (o que `soulmon.unlock.full` concede), sem Créditos, compras avulsas nem custos recorrentes. Concedido no GET do save e do entitlement, sem resgate e sem prazo, pela via das compras (`gift:beta-lifetime:<saveId>`). Fora da auditoria de reembolso; quem pagou segue reportado como compra. Só a exclusão da conta tira, e recriar não devolve (`accountDeletedAt` e pedido consumido).
+- **Rever se:** o custo de geração de sprite por conta presenteada pesar (teto global 800/mês e 40/dia é dividido com quem paga).
 

@@ -89,7 +89,7 @@ export function rewardText(r: { bits: number; emblems: number; credits?: number;
   }).filter(Boolean);
   return [
     ...nomes,
-    r.avatarFrame ? (isPt ? 'Skin de widget e moldura de avatar de beta tester' : 'Beta tester widget skin and avatar frame') : '',
+    r.avatarFrame ? (isPt ? 'Skin de widget, moldura de avatar de beta tester e acesso vitalício ao Soulmon' : 'Beta tester widget skin, avatar frame and lifetime access to Soulmon') : '',
     (r.credits ?? 0) > 0 ? `${r.credits} ${isPt ? 'Créditos' : 'Credits'}` : '',
     r.emblems > 0 ? `${r.emblems} ${isPt ? 'de Honra' : 'Honor'}` : '',
     r.bits > 0 ? `${r.bits} Bits` : '',
