@@ -6252,6 +6252,11 @@ button.sm3-hunger[data-hunger-tier="starving"], span[data-hunger-tier="starving"
   background-color: var(--sm2-surface-2);
 }
 .sm3-mochila-usar-nome { margin: 0; font-weight: 700; font-size: var(--sm2-text-sm); color: var(--sm2-ink); }
+/* os 3 atributos em uma linha a 360 px; se quebrar em tela menor, alinha à esquerda */
+.sm3-mochila-usar .sm2-attr-box { justify-content: flex-start; column-gap: var(--sm2-space-1); padding-inline: 2px; }
+.sm3-mochila-usar .sm2-attr-box > span { gap: 2px !important; white-space: nowrap; }
+.sm3-mochila-usar .sm2-attr-box > [data-points="high"] { padding-inline: 3px !important; }
+.sm3-mochila-usar .sm2-attr-box > span > :first-child { width: 14px !important; height: 14px !important; }
 .sm3-mochila-usar-desc { margin: 2px 0 0; font-size: var(--sm2-text-xs); color: var(--sm2-muted); }
 .sm3-fantasma {
   position: fixed;
