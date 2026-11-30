@@ -32,7 +32,7 @@ import stage3 from '../../assets/soulmon/plantio/plant-stage-3.png';
 import { ARVORE_SRC, PANORAMA_SRC } from '../../assets/bosque';
 import { LOT_NPC_ART } from '../../assets/soulmon/npcs';
 import { NpcSpeech } from '../nav/NpcSpeech';
-import { tendGate, tendLinhaAntes, tendFalaLilia } from '../../utils/groveTend';
+import { tendGate, tendFalaLilia } from '../../utils/groveTend';
 import { ESTACAO_DA_ESPECIE, ESTACOES_BOSQUE, nivelDaArvore, nivelDoPlantio, registrarPlantio, type BosqueArvores, type EstacaoBosque } from '../../utils/bosqueArvores';
 import { SPRITES } from './GroveVisor';
 import type { GuildKey } from '../../utils/guildCopy';
@@ -146,7 +146,7 @@ function ArvoreNaCena({ stage, species, planted, mature }: { stage: number; spec
 export function SalaPlantio({ saveId, language, t, tz, reducedMotion, onReward, onAnnounce, unico, mySprite, guild, arvores }: Omit<ClaSalaProps, 'guild' | 'mySprite'> & { unico?: PlantioUnico; mySprite?: string; /** As árvores do Bosque no save: a luta as desenha. */ arvores?: BosqueArvores; guild?: { bosque?: { stage?: string | null } } }) {
   const { view, setView, status, ocupado, erro, agir, recarregar } = useClaBuilding(() => getPlantio(saveId, tz));
   /* 💤 §329: o Grove entra livre (ver o bosque, colher); CUIDAR (regar ou defender) e LUTAR na defesa levam o Soulmon e perguntam
-     com ele dormindo, no toque. O plantio da estação é sozinho (efeito abaixo) e não pergunta. */
+     com ele dormindo, no toque. Plantar também pergunta. */
   const requireAwake = useRequireAwake();
 
   /* O aviso "Volte amanhã" (toque no CTA já feito hoje) e a chuva de regar somem sozinhos. */
@@ -175,27 +175,13 @@ export function SalaPlantio({ saveId, language, t, tz, reducedMotion, onReward, 
     const ef = view ? registrarPlantio(arvores ?? {}, view, playerDayIso(new Date(), tz)) : (arvores ?? {});
     return Object.fromEntries(ESTACOES_BOSQUE.map(e => [e, nivelDaArvore(ef, e)])) as Record<EstacaoBosque, number>;
   }, [arvores, view, tz]);
-  // L5-D2: sem botao 'Plantar' — a terra da estacao e plantada sozinha (idempotente; 409 = outro membro ja plantou).
-  const plantando = useRef(false);
-  useEffect(() => {
-    if (view && !view.planted && view.canPlant && !plantando.current) { plantando.current = true; void fazer('claPlantar').finally(() => { plantando.current = false; }); }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [view?.planted, view?.canPlant]);
-
-  /** O servidor sorteia a acao (aguar ou defender); aguar acontece na hora, defender abre o combate. */
+  /** A função do dia vem do SERVIDOR na vista (`task`): aguar acontece na hora, defender abre o combate. */
   const [lilia, setLilia] = useState(false);
   const gate = unico ? tendGate({ metaCumprida: unico.metaCumprida, goal: unico.goal, pendentes: unico.pendentes }) : null;
+  const bloqueado = !!gate && !gate.liberado;
   const cuidar = async () => {
-    if (gate && !gate.liberado) { setLilia(true); return; }
-    let tarefa = view?.task ?? null;
-    if (!tarefa) {
-      const r = await agir(() => actPlantio('claSortear', saveId, tz));
-      if (!r) return;
-      if (r.plantio) setView(r.plantio);
-      tarefa = r.plantio?.task ?? null;
-    }
-    if (tarefa === 'water') await fazer('claRegar');
-    else if (tarefa === 'protect') setDefendendo(true);
+    if (view?.task === 'water') await fazer('claRegar');
+    else if (view?.task === 'protect') setDefendendo(true);
   };
 
   const v: PlantioView | null = view;
@@ -238,7 +224,7 @@ export function SalaPlantio({ saveId, language, t, tz, reducedMotion, onReward, 
             <>
               <p className="sm2-lib-s" style={{ margin: 0 }} data-plantio-vazio>{t('guild.plantio.vazio')}</p>
               {v.canPlant && (
-                <button type="button" data-plantio-plantar disabled={ocupado} aria-disabled={ocupado ? true : undefined} aria-busy={ocupado ? true : undefined} onClick={() => void fazer('claPlantar')} style={{ ...sm2Button('primary', ocupado, 'sm', { wide: true }), width: '100%' }}>
+                <button type="button" data-plantio-plantar disabled={ocupado} aria-disabled={ocupado ? true : undefined} aria-busy={ocupado ? true : undefined} onClick={() => { requireAwake('hall.grove', () => { void fazer('claPlantar'); }); }} style={{ ...sm2Button('primary', ocupado, 'sm', { wide: true }), width: '100%' }}>
                   <Icon name="add" size={20} />{t('guild.plantio.plantar')}
                 </button>
               )}
@@ -262,22 +248,21 @@ export function SalaPlantio({ saveId, language, t, tz, reducedMotion, onReward, 
                   {v.protectedToday && <p className="sm2-lib-s" style={{ margin: 0 }} data-plantio-protegido>{t('guild.plantio.protegido')}</p>}
                   {defendendo && v.task === 'protect' ? (
                     <Defesa t={t} isPt={language === 'pt-BR'} estado={estado} evolutionStage={gs?.evolutionStage} demoCharacterId={gs?.demoCharacterId} skills={gs?.soulmonSkills} petElement={gs ? petElementOf(gs) : undefined} mySprite={mySprite} niveis={niveis} ocupado={ocupado} onVenceu={() => { setDefendendo(false); void fazer('claProteger'); }} />
-                  ) : (v.canDraw || v.task) && (
+                  ) : v.task ? (
+                    /* BOTÃO ÚNICO: sem a meta do dia fica inativo (o toque mostra Lilia); liberado, diz a função do dia. */
                     <>
-                    {gate && !gate.liberado && <p className="sm2-lib-s" style={{ margin: 0 }} data-plantio-tend-antes>{tendLinhaAntes(language, gate.restam)}</p>}
-                    {lilia && gate && !gate.liberado && (
+                    {lilia && bloqueado && (
                       <div data-plantio-lilia style={{ display: 'flex', alignItems: 'flex-end', gap: 8 }}>
                         <img src={LOT_NPC_ART['hall:grove']} alt="" width={64} height={64} draggable={false} style={{ width: 64, height: 64, objectFit: 'contain' }} />
-                        <NpcSpeech name={language === 'pt-BR' ? 'Lilia' : 'Lilia'} line={tendFalaLilia(language, gate)} speakerKey="hall:grove:tend" />
+                        <NpcSpeech name="Lilia" line={tendFalaLilia(language, gate!)} speakerKey="hall:grove:tend" />
                       </div>
                     )}
-                    <button type="button" data-plantio-cuidar disabled={ocupado} aria-disabled={ocupado ? true : undefined} aria-busy={ocupado ? true : undefined} onClick={() => { requireAwake('hall.grove', () => { void cuidar(); }); }} style={{ ...sm2Button('outline', ocupado, 'sm', { wide: true }), width: '100%' }}>
-                      <Icon name="eco" size={20} />{t(v.task === 'water' ? 'guild.plantio.regar' : v.task === 'protect' ? 'guild.plantio.defender' : 'guild.plantio.cuidar')}
+                    <button type="button" data-plantio-cuidar disabled={ocupado} aria-disabled={ocupado || bloqueado ? true : undefined} aria-busy={ocupado ? true : undefined} onClick={() => { if (bloqueado) { setLilia(true); return; } requireAwake('hall.grove', () => { void cuidar(); }); }} style={{ ...sm2Button('outline', ocupado || bloqueado, 'sm', { wide: true }), width: '100%' }}>
+                      <Icon name="eco" size={20} />{t(bloqueado ? 'guild.plantio.tarefas' : v.task === 'water' ? 'guild.plantio.regar' : 'guild.plantio.defender')}
                     </button>
                     </>
-                  )}
-                  {/* Ação do dia já feita (ou nada a sortear): o CTA fica desabilitado e, no toque, um aviso curto some sozinho. */}
-                  {!defendendo && !(v.canDraw || v.task) && (
+                  ) : (
+                    /* Ação do dia já feita: o CTA fica desabilitado e, no toque, um aviso curto some sozinho. */
                     <>
                       {aviso && <p role="status" className="sm2-grove-aviso" data-plantio-volte-amanha>{t('guild.plantio.volteAmanha')}</p>}
                       <button type="button" data-plantio-cuidar-feito aria-disabled="true" onClick={mostrarAviso} style={{ ...sm2Button('outline', true, 'sm', { wide: true }), width: '100%' }}>

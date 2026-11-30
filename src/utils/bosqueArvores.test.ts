@@ -84,3 +84,19 @@ describe('árvore aperfeiçoada (2º ano)', () => {
     expect(sanitizeBosqueArvores(sanitizeBosqueArvores(ok))).toEqual(ok);
   });
 });
+
+describe('anos completados do clã (servidor)', () => {
+  const vista = (completed: Record<string, number[]>) => ({ planted: false, mature: false, stage: 0, season: 'primavera' as const, completed });
+  it('1 ano = completa; 2 anos = aperfeiçoada; idempotente e sem planta', () => {
+    const um = registrarPlantio({}, vista({ abobora: [2026] }), '2026-10-01');
+    expect(nivelDaArvore(um, 'outono')).toBe(4);
+    const dois = registrarPlantio(um, vista({ abobora: [2026, 2027] }), '2027-10-01');
+    expect(nivelDaArvore(dois, 'outono')).toBe(5);
+    expect(registrarPlantio(dois, vista({ abobora: [2026, 2027] }), '2027-10-01')).toBe(dois);
+  });
+  it('nunca apaga o que o save já tinha', () => {
+    const save = { outono: { nivel: 4, ciclo: 2027, completaEm: 2026, perfeitaEm: 2027 } };
+    expect(registrarPlantio(save, vista({}), '2027-10-01')).toBe(save);
+    expect(registrarPlantio(save, vista({ abobora: [2027] }), '2027-10-01')).toBe(save);
+  });
+});

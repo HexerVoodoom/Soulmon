@@ -25,12 +25,11 @@
  *    "tentar de novo", e sem login (401) é um convite a entrar na conta, sem
  *    formulário morto.
  *
- * SALAS (`PLANO-GUILDA.md` §6): o Salão é UM scroll com seções — Bosque, Roda,
- * Mural. A FEIRA é a sala do lote da Arena (`room="feira"`, fatia B2): o fenômeno da
+ * SALAS (`PLANO-GUILDA.md` §6): o Salão é UM scroll com seções (o Mural saiu em 30/11/2026). A FEIRA é a sala do lote da Arena (`room="feira"`, fatia B2): o fenômeno da
  * semana (`FeiraVisor`), UM botão de rodada por dia e o resgate. O Bosque tem o visor
  * (`GroveVisor`: cenário do estágio + as criaturas na linha do chão), o nome do
  * estágio, uma faixa `perto` BINÁRIA e o fio; a Roda tem os três gestos fixos e
- * anônimos; o Mural guarda os marcos e as peças de maré. **Vazio é SILÊNCIO**
+ * anônimos. **Vazio é SILÊNCIO**
  * (seção sem nada a dizer não desenha nem título — L6), e NADA tem número por
  * pessoa: o tipo `GuildView` nem tem onde carregar um.
  *
@@ -46,11 +45,11 @@ import {
 } from '../../utils/community';
 import { playerDayKey, type PlayerDayAnchor } from '../../utils/playerDay';
 import {
-  guildText, guildInviteRoom, GUILD_ERROR_KEY, groveStageName,
-  guildGestureReceived, tideSizeName, type GuildKey,
+  guildText, guildInviteRoom, GUILD_ERROR_KEY, 
+  guildGestureReceived, type GuildKey,
 } from '../../utils/guildCopy';
 import {
-  GUILD_NAME_MAX, GUILD_CODE_LENGTH, GUILD_PRESENCE_NOMINAL_MAX, GROVE_STAGES,
+  GUILD_NAME_MAX, GUILD_CODE_LENGTH, GUILD_PRESENCE_NOMINAL_MAX, 
   RAID_EMBLEMS, RAID_EMBLEMS_FLOOR, CASA_DOACOES, CASA_BITS_MIN, normalizeGuildCode, type GuildGesture, type CasaStageId,
 } from '../../utils/guildRules';
 // LÁPIDE (10/11/2026): `GuildLoja` (a Loja do clã, cosméticos da Casa) saiu; entram os Buffs do clã.
@@ -71,7 +70,7 @@ import { ALL_SHOP_ITEMS } from '../../utils/shop';
 import { DECOR_ART } from '../../utils/decorArt';
 import { hasClaimedReceipt, rememberClaimedReceipt, markClaimAttempt, hadClaimAttempt } from '../../utils/guildClaimLocal';
 import {
-  observeGuildView, readGroveLocal, permanenceBand, formatDayLabel, groveSceneIds, setGuildSheetOpen, trackGuildStageOnce,
+  observeGuildView, readGroveLocal, permanenceBand, groveSceneIds, setGuildSheetOpen, trackGuildStageOnce,
 } from '../../utils/groveLocal';
 import { track } from '../../utils/telemetry';
 import { UnlockNudge } from '../UnlockAccountModal';
@@ -102,9 +101,7 @@ import { SalaPraca } from './PracaVisor';
 import { SalaPlantio } from './PlantioVisor';
 import { GroveCasaArvore } from './GroveCasaArvore';
 import { useMolduraAtiva } from '../../contexts/UiSkinContext';
-import cardBosquePlantio from '../../assets/soulmon/grove-cards/grove-card-plantio.webp';
 import cardBosqueArvore from '../../assets/soulmon/grove-cards/grove-card-arvore.webp';
-import cardBosqueMural from '../../assets/soulmon/grove-cards/grove-card-mural.webp';
 import type { ClaOnReward } from './claUi';
 import type { Language } from '../../utils/i18n';
 import { emitFeat } from '../../utils/feats';
@@ -195,8 +192,6 @@ export function GuildSheet({ saveId, language, metaDoDiaCumprida, fioGoal, pende
   const convidarRef = useRef<HTMLButtonElement>(null);
   const [novoNome, setNovoNome] = useState('');
   const [copiado, setCopiado] = useState(false);
-  /** Dia (do jogador) em que ESTE aparelho viu cada estágio — só para o Mural. Memória de UI, não do save. */
-  const [marcos, setMarcos] = useState<Record<string, string>>({});
   /** O que há para colher (Feira). `null` = ainda não perguntado / falhou em silêncio. */
   const [rewards, setRewards] = useState<GuildRewards | null>(null);
   const [colhido, setColhido] = useState<{ n: number; trophy: boolean } | null>(null);
@@ -260,13 +255,12 @@ export function GuildSheet({ saveId, language, metaDoDiaCumprida, fioGoal, pende
   useEffect(() => { void carregar(false); }, [carregar]);
 
   // Toda vista que chega passa pela memória do aparelho: é ela que decide se há
-  // marco por celebrar (o App a lê) e que datou o estágio para o Mural. Fora do
+  // marco por celebrar (o App a lê). Fora do
   // `agir` de propósito — inclui a carga inicial e a recarga silenciosa. Sem
   // roda, a memória acaba (o que foi ganho já está no save).
   useEffect(() => {
     if (load.status !== 'ready') return;
     const obs = observeGuildView(load.guild, load.day);
-    setMarcos(load.guild ? (readGroveLocal()?.marks ?? {}) : {});
     trackGuildStageOnce(obs?.firstSeenStage);
     // Cenário do Bosque só com a confirmação do servidor (`mine.groveScenes`) — ficam com quem sai (G12).
     if (load.guild?.mine.groveScenes) onScenesRef.current?.(groveSceneIds(load.guild.bosque.stageIndex));
@@ -678,7 +672,6 @@ export function GuildSheet({ saveId, language, metaDoDiaCumprida, fioGoal, pende
         {/* L5-D2: sem Aceno/Luz/Descanso e sem 'Entrar'/'Fechar' do predio: o jardim abre direto. */}
         {cla && (
           <div className="sm2-stats-card" data-guild-card="plantio">
-            {arteDosCards && <img className="sm2-grove-card-art" data-grove-card-art src={cardBosquePlantio} alt="" loading="lazy" decoding="async" />}
             <SalaPlantio
               saveId={saveId} language={language} t={t} tz={tz.current} reducedMotion={reducedMotion}
               onReward={cla.onReward} onAnnounce={setAnuncio} mySprite={meuSprite} guild={g} arvores={cla.arvores}
@@ -701,11 +694,6 @@ export function GuildSheet({ saveId, language, metaDoDiaCumprida, fioGoal, pende
             <GroveCasaArvore language={language} casa={g.casa} />
           </div>
         )}
-        {/* O Mural (dono, 24/11/2026) mora com a árvore, no Grove: mesmos dados, só mudou de lugar. */}
-        <div className="sm2-stats-card" data-guild-card="mural">
-          {arteDosCards && <img className="sm2-grove-card-art" data-grove-card-art src={cardBosqueMural} alt="" loading="lazy" decoding="async" />}
-          <SalaMural guild={g} t={t} language={language} marcos={marcos} />
-        </div>
       </>
     ) : room === 'feira' ? (
       <>
@@ -1239,45 +1227,6 @@ function SalaRoda({ guild, t, nominal, language }: {
             {nominal && m.apareceuHoje === true && <span className="sm2-guild-pres">{t('guild.roda.presente')}</span>}
           </li>
         ))}
-      </ul>
-    </section>
-  );
-}
-
-/**
- * MURAL: o que o bosque já virou — os marcos e as peças de maré colhidas. Só
- * FATOS e DATAS: nenhum número por pessoa, ninguém que chegou ou saiu, nenhum
- * "próximo marco em …". Vazio é SILÊNCIO — sem marco nem peça, nem o título é
- * desenhado. A data do marco é a que ESTE aparelho viu; quando o aparelho não a
- * conhece (a roda já era Copa quando ele chegou), a linha é só o nome.
- */
-function SalaMural({ guild, t, language, marcos }: {
-  guild: GuildView; t: T; language: Language; marcos: Record<string, string>;
-}) {
-  const { stageIndex, ornaments } = guild.bosque;
-  // Estágio SEM data (este aparelho não o presenciou) é SILÊNCIO: uma palavra solta ao lado de outras
-  // com data lê-se como lacuna — e "desde antes de você" seria uma frase nova sobre a ausência (QA L3 B3).
-  const estagios = GROVE_STAGES.slice(0, stageIndex).filter((_, i) => !!(marcos[String(i + 1)] && formatDayLabel(marcos[String(i + 1)], language)));
-  if (estagios.length === 0 && ornaments.length === 0) return null;
-  return (
-    <section className="sm2-guild-sec" aria-label={t('guild.aria.mural')} data-guild-room="mural">
-      <h3 className="sm2-stats-lab">{t('guild.mural.titulo')}</h3>
-      <ul className="sm2-grove-list">
-        {estagios.map(id => {
-          const i = GROVE_STAGES.indexOf(id);
-          const nome = groveStageName(language, id);
-          const data = formatDayLabel(marcos[String(i + 1)], language);
-          return <li key={id} data-mural-marco={id}>{t('guild.mural.marco', { estagio: nome, data })}</li>;
-        })}
-        {ornaments.map((o, i) => {
-          const data = formatDayLabel(o.day, language);
-          return (
-            <li key={`${o.tide}-${i}`} data-mural-mare={o.size}>
-              <span className="n">{tideSizeName(language, o.size)}</span>
-              {data ? <>{' · '}{t('guild.mural.mare', { data })}</> : null}
-            </li>
-          );
-        })}
       </ul>
     </section>
   );

@@ -58,7 +58,7 @@ describe('Bosque, regar mostra o efeito do banho', () => {
     mockServer(() => atual, { claRegar: () => { atual = plantio(null, { wateredToday: true }); return { plantio: atual }; } });
     const { container } = render(<GuildSheet {...base} language="en-US" />);
     await waitFor(() => expect(container.querySelector('[data-plantio-cuidar]')).not.toBeNull());
-    expect(container.querySelector('[data-plantio-cuidar]')!.textContent).toMatch(/Water/);
+    expect(container.querySelector('[data-plantio-cuidar]')!.textContent).toMatch(/Water the Garden/);
     expect(container.querySelector('[data-plantio-chuva]')).toBeNull();
     fireEvent.click(container.querySelector('[data-plantio-cuidar]')!);
     await waitFor(() => expect(container.querySelectorAll('[data-grove-cena] [data-plantio-gota]').length).toBeGreaterThanOrEqual(8));
@@ -69,7 +69,7 @@ describe('Bosque, regar mostra o efeito do banho', () => {
 describe('Bosque, Defender só no estado certo', () => {
   it('tarefa proteger: o CTA diz Defender / Defend', async () => {
     mockServer(() => plantio('protect'));
-    for (const [language, rotulo] of [['pt-BR', /Defender$/], ['en-US', /Defend$/]] as const) {
+    for (const [language, rotulo] of [['pt-BR', /Defender o Jardim$/], ['en-US', /Defend the Garden$/]] as const) {
       const { container, unmount } = render(<GuildSheet {...base} language={language} />);
       await waitFor(() => expect(container.querySelector('[data-plantio-cuidar]')).not.toBeNull());
       expect(container.querySelector('[data-plantio-cuidar]')!.textContent).toMatch(rotulo);
@@ -85,6 +85,22 @@ describe('Bosque, Defender só no estado certo', () => {
 });
 
 describe('Bosque, a árvore do clã', () => {
+  it('barra de progresso até o próximo estágio, com os números do servidor; sem Mural nem arte do topo', async () => {
+
+    globalThis.fetch = vi.fn(async (url: string) => {
+      const action = new URL(url, 'https://x.dev').searchParams.get('action')!;
+      if (action === 'guildRewards') return new Response(JSON.stringify({ rewards: { pending: [], scenes: [], trophyOwned: false } }), { status: 200 });
+      if (action === 'claPlantio') return new Response(JSON.stringify({ plantio: plantio('water') }), { status: 200 });
+      const g = vista();
+      return new Response(JSON.stringify({ guild: { ...g, casa: { ...g.casa, progresso: { atual: 30, meta: 80 } } } }), { status: 200 });
+    }) as never;
+    const { container } = render(<GuildSheet {...base} language="en-US" />);
+    await waitFor(() => expect(container.querySelector('[data-grove-casa-barra]')).not.toBeNull());
+    expect(container.querySelector('[data-grove-casa-barra]')!.getAttribute('aria-valuenow')).toBe('30');
+    expect(container.querySelector('[data-grove-casa-progresso]')!.textContent).toBe('30 / 80');
+    expect(container.querySelector('[data-guild-card="mural"]')).toBeNull();
+    expect(container.querySelector('[data-guild-card="plantio"] [data-grove-card-art]')).toBeNull();
+  });
   it.each([['pt-BR', 'Haste'], ['en-US', 'Rod']] as const)('mostra o estágio da seiva no Bosque (%s)', async (language, nome) => {
     mockServer(() => plantio('water'));
     const { container } = render(<GuildSheet {...base} language={language} />);

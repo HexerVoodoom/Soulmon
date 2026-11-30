@@ -161,24 +161,51 @@ describe('plantio: crescimento, atraso e colheita', () => {
 });
 
 describe('plantio: árvore persiste (D-17)', () => {
-  it('na virada do ano nível +1 e tier +1, com teto', () => {
-    expect(arvoreDe(2026, 2026)).toEqual({ nivel: 1, tier: 1 });
-    expect(arvoreDe(2026, 2027)).toEqual({ nivel: 2, tier: 2 });
-    expect(arvoreDe(2026, 2028)).toEqual({ nivel: 3, tier: 3 });
-    expect(arvoreDe(2026, 2035).tier).toBe(ARVORE_TIER_MAX);
+  it('nível = 1 + anos completados ANTES; tier acompanha, com teto', () => {
+    expect(arvoreDe(undefined, 2027)).toEqual({ nivel: 1, tier: 1 });
+    expect(arvoreDe([2027], 2027)).toEqual({ nivel: 1, tier: 1 });
+    expect(arvoreDe([2026], 2027)).toEqual({ nivel: 2, tier: 2 });
+    expect(arvoreDe([2026, 2027], 2029)).toEqual({ nivel: 3, tier: 3 });
+    expect(arvoreDe([2026, 2027, 2028, 2029], 2035).tier).toBe(ARVORE_TIER_MAX);
     expect(frutoDe('abobora', 99).tier).toBe(ARVORE_TIER_MAX);
     expect(frutoDe('abobora', 2)).toMatchObject({ id: 'fruto-abobora-t2', bits: 10 });
   });
-  it('replantar a mesma espécie no ano seguinte sobe o nível; outra espécie começa do 1', async () => {
+  const completar = async (e, g, ini) => {
+    for (let i = 0; i < PLANTIO_DIAS; i++) {
+      const d = dia(ini, i), protetor = protetorDe(g, d);
+      for (const m of g.members) if (m !== protetor) await regar(e, g, m, d);
+      await proteger(e, g, protetor, d);
+    }
+  };
+  it('estação INCOMPLETA recomeça na etapa 1; completa sobe para a 2', async () => {
     const e = env(); const g = grupo();
     await plantar(e, g.id, A, '2026-04-01');
-    await plantar(e, g.id, A, '2026-07-01');                    // pinheiro, 1º ano
-    const p27 = await plantar(e, g.id, A, '2027-04-01');        // abóbora, 2º ano
-    expect(p27.planta).toMatchObject({ species: 'abobora', nivel: 2, tier: 2 });
-    const pin = await plantar(e, g.id, A, '2027-07-01');
-    expect(pin.planta).toMatchObject({ species: 'pinheiro', nivel: 2 });
-    const gir = await plantar(e, g.id, A, '2027-10-01');
-    expect(gir.planta).toMatchObject({ species: 'cerejeira', nivel: 1, tier: 1 });
+    expect((await plantar(e, g.id, A, '2027-04-01')).planta).toMatchObject({ species: 'abobora', nivel: 1, tier: 1 });
+    await completar(e, g, '2027-04-01');
+    await vistaDoPlantio(e, g, A, dia('2027-04-01', PLANTIO_DIAS - 1));
+    const p = await plantar(e, g.id, A, '2028-04-01');
+    expect(p.planta).toMatchObject({ nivel: 2, tier: 2 });
+    expect((await vistaDoPlantio(e, g, B, '2028-04-01')).completed).toEqual({ abobora: [2027] });
+  });
+  it('completou e ninguém olhou: a vista da estação seguinte ainda anota, antes do próximo plantio', async () => {
+    const e = env(); const g = grupo();
+    await plantar(e, g.id, A, '2026-04-01');
+    await completar(e, g, '2026-04-01');
+    await e.DIGIAPP_SAVES.delete(arvoresKey(g.id));
+    const v = await vistaDoPlantio(e, g, A, '2026-06-01');
+    expect(v).toMatchObject({ planted: false, canPlant: true, completed: { abobora: [2026] } });
+  });
+  it('o registro de completas NÃO expira (com TTL de 400 dias o nível voltava a 1)', async () => {
+    const e = env(); const g = grupo(); const kv = e.DIGIAPP_SAVES; const put = kv.put.bind(kv);
+    const opcoes = [];
+    kv.put = (k, v, o) => { if (k === arvoresKey(g.id)) opcoes.push(o); return put(k, v, o); };
+    await kv.put(arvoresKey(g.id), JSON.stringify({ abobora: 2025 }));
+    opcoes.length = 0;
+    await plantar(e, g.id, A, '2026-04-01');
+    await completar(e, g, '2026-04-01');
+    await vistaDoPlantio(e, g, A, dia('2026-04-01', PLANTIO_DIAS - 1));
+    expect(opcoes).toEqual([undefined]); // gravado uma vez, sem expirationTtl
+    expect(JSON.parse(await kv.get(arvoresKey(g.id)))).toEqual({ abobora: 2025, completas: { abobora: [2026] } });
   });
 });
 
@@ -200,12 +227,9 @@ describe('plantio: migração das espécies aposentadas (D-38)', () => {
     expect(m.last.fruit).toMatchObject({ id: 'fruto-cacto-t1', especie: 'cacto' });
     expect(normalizarMembro(m).last.fruit).toEqual(m.last.fruit);
   });
-  it('KV com planta antiga: lerPlanta devolve a espécie nova; árvore antiga mantém o ano e plantar não reinicia o nível', async () => {
+  it('KV com planta antiga: lerPlanta devolve a espécie nova', async () => {
     const e = env();
     await e.DIGIAPP_SAVES.put(plantioKey('g1'), JSON.stringify({ v: 1, season: '2026-verao', species: 'melancia', plantedDay: '2026-12-02', by: 'a', nivel: 1, tier: 1 }));
     expect((await lerPlanta(e, 'g1')).species).toBe('cacto');
-    await e.DIGIAPP_SAVES.put(arvoresKey('g1'), JSON.stringify({ melancia: 2026 }));
-    const p = await plantar(e, 'g1', 'a', '2027-12-03');
-    expect(p.planta).toMatchObject({ species: 'cacto', nivel: 2 });
   });
 });
