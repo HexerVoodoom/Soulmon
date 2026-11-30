@@ -30,7 +30,7 @@ export const WIDGET_FRAME_ELEMENTS: readonly string[] = BASE_ELEMENT_IDS;
 
 /** Skins de CONCESSÃO (não são de elemento nem à venda): prêmio do early access. Arte: manifesto remoto `public/widget-frames/`. */
 export const WIDGET_SKIN_NAMES: Readonly<Record<string, { pt: string; en: string }>> = {
-  ea_dezembro: { pt: 'Dezembro', en: 'December' },
+  ea_dezembro: { pt: 'Primeira Luz', en: 'First Light' },
 };
 
 const IDS: ReadonlySet<string> = new Set([...WIDGET_FRAME_ELEMENTS, ...Object.keys(WIDGET_SKIN_NAMES)]);

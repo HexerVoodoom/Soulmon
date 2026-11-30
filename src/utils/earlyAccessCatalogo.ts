@@ -1,6 +1,6 @@
 // Catálogo visual dos prêmios do EARLY ACCESS (chunk lazy, entra por `catalogosNovos.ts`; a lógica pura é `earlyAccess.ts`).
-// Arte PROVISÓRIA (a P6 troca os arquivos, mesmos caminhos): fundo `backgrounds/ea-fundo.webp` (1200×648); moldura
-// `soulmon/molduras/ea-moldura.png` (arte final da P6, "holograma"; 192², abertura redonda 96 centrada, entra pelo glob de `frames.ts`); decoração
+// Arte final da P6 (kit EARLY, 30/11/2026): fundo `backgrounds/ea-fundo.webp` (1200×648, recorte da arte vertical); moldura
+// `soulmon/molduras/ea-moldura.png` (192², abertura redonda 96; a P6 ainda vai refazer para caber na 256²); decoração
 // `decor/furn-ea-farol.png` (168²) + `decor-fx/furn-ea-farol-chama.png` (tira 840×168, 5 quadros); skin de widget em
 // `public/widget-frames/` (576×384, `scripts/widget-frames-publish.mjs add ea_dezembro …`) + prévia `widget-molduras/ea_dezembro.webp`.
 // NUNCA à venda: a posse vem só do servidor (`unlock` aponta para missão inexistente).
