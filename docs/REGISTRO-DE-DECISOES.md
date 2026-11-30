@@ -7207,3 +7207,7 @@ Estado da `origin/main` ao reconciliar: o último § é o **§511** (Cristal Fun
 **Limites.** Os gates de equilíbrio (spread entre famílias e builds, perícia, torcida, Coroas do Hexsmith) seguem medindo na régua do chefe antigo na Fase 1. Em Fases altas as rodadas 1-4 ganham especial e a diferença entre famílias sobe acima de 20 pp (medido ~29 pp perto da Fase 6 com o chefe novo): não há gate para isso. Sem teto, por volta da Fase 26 o jogo médio quase não vence.
 
 **O que falsifica.** Jogador preso com derrotas seguidas antes do fim do mês, ou queixa de que a Fase 1 ficou fácil. **Rollback:** reverter o PR (sem campo novo no save).
+
+## §P5-GAUGE-90D (provisório, a numerar pela dona dos docs) — 1ª Mega em ~90 dias (30/11/2026, dono)
+
+O gauge de evolução passa de 30/45/60 para **55/135/200** (rookie/champion/ultimate; espelho `GAUGE_SIM`), para a 1ª Mega levar ~90 dias a 90% da meta diária (81 dias a 100%). A queda para ultimate devolve **sempre metade** do gauge (pontos juntados na Mega não pagam a 2ª/3ª). Os simulados mantêm as âncoras; o piso de Ultimate+ em 11/11 baixou de 20% para 17% (medido 17,6%). **Falsifica:** jogador abandonar antes da 1ª Mega por a barra parecer parada.

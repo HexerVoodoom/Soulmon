@@ -72,9 +72,9 @@ describe('FORM_REQUIREMENTS consistency', () => {
   // qualquer um muda o jogo em silêncio.
   it('a TABELA é o contrato: os números exatos, não só a ordem entre eles', () => {
     expect(FORM_REQUIREMENTS).toEqual({
-      rookie:   { required: 4, cap: 6, gauge: 30 },
-      champion: { required: 5, cap: 7, gauge: 45 },
-      ultimate: { required: 5, cap: 8, gauge: 60 },
+      rookie:   { required: 4, cap: 6, gauge: 55 },
+      champion: { required: 5, cap: 7, gauge: 135 },
+      ultimate: { required: 5, cap: 8, gauge: 200 },
       mega:     { required: 6, cap: 9, gauge: 60 },
       ultra:    { required: 6, cap: 10, gauge: 0 },
     });
