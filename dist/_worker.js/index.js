@@ -1369,7 +1369,8 @@ function casaStageFor(total) {
   for (let k = 0; k < CASA_THRESHOLDS.length; k++) if (t >= CASA_THRESHOLDS[k]) i2 = k;
   const prox = CASA_THRESHOLDS[i2 + 1];
   const perto = prox !== void 0 && (t - CASA_THRESHOLDS[i2]) / (prox - CASA_THRESHOLDS[i2]) >= 1 - CASA_PERTO_FRACAO;
-  return { stage: CASA_STAGES[i2], stageIndex: i2, perto };
+  const progresso = prox === void 0 ? null : { atual: t - CASA_THRESHOLDS[i2], meta: prox - CASA_THRESHOLDS[i2] };
+  return { stage: CASA_STAGES[i2], stageIndex: i2, perto, progresso };
 }
 __name(casaStageFor, "casaStageFor");
 async function doarBits(env, gid, save, day2, bits2, ritmo = 1) {
@@ -12756,8 +12757,8 @@ function estacaoDoDia(day2) {
   return { key: `${anoDaEstacao}-${estacao}`, estacao, especie: ESTACOES[estacao].especie, ano: anoDaEstacao };
 }
 __name(estacaoDoDia, "estacaoDoDia");
-function arvoreDe(primeiroAno, ano) {
-  const nivel = Math.min(ARVORE_NIVEL_MAX, Math.max(1, 1 + ano - primeiroAno));
+function arvoreDe(completas, ano) {
+  const nivel = Math.min(ARVORE_NIVEL_MAX, 1 + (completas ?? []).filter((a) => a < ano).length);
   return { nivel, tier: Math.min(ARVORE_TIER_MAX, nivel) };
 }
 __name(arvoreDe, "arvoreDe");
@@ -12828,26 +12829,27 @@ async function gravarMembro(env, gid, save, m) {
   return m;
 }
 __name(gravarMembro, "gravarMembro");
-async function lerArvores(env, gid) {
-  const r = parse4(await kvOrThrow(env).get(arvoresKey(gid)));
+async function lerCompletas(env, gid) {
+  const c = parse4(await kvOrThrow(env).get(arvoresKey(gid)))?.completas;
   const out = {};
-  for (const [k, v] of Object.entries(r ?? {})) {
-    const e = migrarEspecie(k);
-    if (ESPECIES.includes(e) && Number.isInteger(v)) out[e] = out[e] === void 0 ? v : Math.min(out[e], v);
-  }
+  for (const e of ESPECIES) if (Array.isArray(c?.[e])) out[e] = [...new Set(c[e].filter(Number.isInteger))].sort((x2, y) => x2 - y);
   return out;
 }
-__name(lerArvores, "lerArvores");
+__name(lerCompletas, "lerCompletas");
+async function registrarCompleta(env, gid, planta) {
+  const ano = +planta.season.slice(0, 4);
+  const completas = await lerCompletas(env, gid);
+  if (completas[planta.species]?.includes(ano)) return;
+  completas[planta.species] = [...completas[planta.species] ?? [], ano].sort((x2, y) => x2 - y);
+  const raw = parse4(await kvOrThrow(env).get(arvoresKey(gid)));
+  await kvOrThrow(env).put(arvoresKey(gid), JSON.stringify({ ...raw, completas }));
+}
+__name(registrarCompleta, "registrarCompleta");
 async function plantar(env, gid, save, hoje) {
   const est = estacaoDoDia(hoje);
   const atual = await lerPlanta(env, gid);
   if (atual && atual.season === est.key) return { ok: false, reason: "already-planted" };
-  const arvores = await lerArvores(env, gid);
-  const primeiro = arvores[est.especie] ?? est.ano;
-  if (arvores[est.especie] === void 0) {
-    await kvOrThrow(env).put(arvoresKey(gid), JSON.stringify({ ...arvores, [est.especie]: est.ano }), { expirationTtl: PLANTIO_TTL });
-  }
-  const { nivel, tier } = arvoreDe(primeiro, est.ano);
+  const { nivel, tier } = arvoreDe((await lerCompletas(env, gid))[est.especie], est.ano);
   const planta = { v: 1, season: est.key, species: est.especie, plantedDay: hoje, by: save, nivel, tier };
   await kvOrThrow(env).put(plantioKey(gid), JSON.stringify(planta), { expirationTtl: PLANTIO_TTL });
   return { ok: true, planta };
@@ -12856,11 +12858,14 @@ __name(plantar, "plantar");
 async function estado(env, g, hoje) {
   const planta = await lerPlanta(env, g.id);
   const est = estacaoDoDia(hoje);
-  if (!planta || planta.season !== est.key) return { est, planta: null };
+  if (!planta) return { est, planta: null };
   const membros = g.members.map((m) => ({ save: m, desde: g.desde?.[m] }));
   const lidos = await Promise.all(g.members.map((m) => lerMembro(env, g.id, m)));
   const membro = Object.fromEntries(g.members.map((m, i2) => [m, lidos[i2]]));
-  return { est, planta, membros, membro, cresc: avaliarCrescimento({ plantedDay: planta.plantedDay, today: hoje, membros, membro }) };
+  const cresc = avaliarCrescimento({ plantedDay: planta.plantedDay, today: hoje, membros, membro });
+  if (cresc.mature) await registrarCompleta(env, g.id, planta);
+  if (planta.season !== est.key) return { est, planta: null };
+  return { est, planta, membros, membro, cresc };
 }
 __name(estado, "estado");
 async function regar(env, g, save, hoje) {
@@ -12955,15 +12960,15 @@ async function colher(env, g, save, hoje) {
   return { ok: true, fruit, week: semana, receipt };
 }
 __name(colher, "colher");
-function tarefaDe(m, hoje, c) {
-  if (c.mature || m.sorteio?.day !== hoje) return null;
-  if (m.sorteio.kind === "water") return m.water.includes(hoje) ? null : "water";
+function tarefaDe(g, m, eu, hoje, c) {
+  if (c.mature) return null;
+  if (funcaoDeHoje(g, m, eu, hoje) === "water") return m.water.includes(hoje) ? null : "water";
   return m.prot.includes(hoje) || c.todayProtected ? null : "protect";
 }
 __name(tarefaDe, "tarefaDe");
 async function vistaDoPlantio(env, g, eu, hoje) {
   const s = await estado(env, g, hoje);
-  const base = { season: s.est.estacao, seasonKey: s.est.key, species: s.est.especie, planted: !!s.planta };
+  const base = { season: s.est.estacao, seasonKey: s.est.key, species: s.est.especie, planted: !!s.planta, completed: await lerCompletas(env, g.id) };
   if (!s.planta) return { ...base, canPlant: true, stage: 0, mature: false, level: null, tier: null, today: { waterOk: false, protectedToday: false }, mine: { wateredToday: false, canHarvest: false } };
   const c = s.cresc;
   const mine = s.membro[eu] ?? normalizarMembro(null);
@@ -12980,7 +12985,7 @@ async function vistaDoPlantio(env, g, eu, hoje) {
     progressDays: c.cared,
     totalDays: PLANTIO_DIAS,
     underAttack: !c.mature && !c.todayProtected,
-    mine: { wateredToday: mine.water.includes(hoje), canHarvest: c.mature && !mine.harvest.includes(semanaDoDia(hoje)), task: tarefaDe(mine, hoje, c), canDraw: !c.mature && mine.sorteio?.day !== hoje }
+    mine: { wateredToday: mine.water.includes(hoje), canHarvest: c.mature && !mine.harvest.includes(semanaDoDia(hoje)), task: tarefaDe(g, mine, eu, hoje, c), canDraw: !c.mature && mine.sorteio?.day !== hoje }
   };
 }
 __name(vistaDoPlantio, "vistaDoPlantio");
@@ -14427,9 +14432,9 @@ async function vistaDaGuilda(env, g, euSave, hoje = (/* @__PURE__ */ new Date())
     // de tipos, em lote, sem quem nem quantos.
     gestures: size < GESTO_TIPO_MIN_MEMBROS ? [] : GUILD_GESTURES.filter((k) => recebidos.has(k)),
     gestureReceived: recebidos.size > 0 ? true : null,
-    // A CASA (PR2): só estágio, `perto` e os slots de item. Nunca pontos, limiares nem doação por pessoa.
+    // A CASA (PR2): estágio, `perto`, progresso do clã até o próximo estágio e os slots. Nunca doação por pessoa.
     casa: {
-      ...(({ stage: stage2, stageIndex: stageIndex2, perto: perto2 }) => ({ nivel: stage2, nivelIndex: stageIndex2, perto: perto2 }))(casaStageFor(totalDaCasa(g, cartoes))),
+      ...(({ stage: stage2, stageIndex: stageIndex2, perto: perto2, progresso }) => ({ nivel: stage2, nivelIndex: stageIndex2, perto: perto2, progresso }))(casaStageFor(totalDaCasa(g, cartoes))),
       // W14b: o TOTAL de Bits doados ao clã (um número do clã, nunca por pessoa).
       bitsTotal: bitsDaCasa(g, cartoes),
       slots: g.members.flatMap((m, i2) => {
@@ -23167,7 +23172,7 @@ async function onRequest10({ request, env }) {
 }
 __name(onRequest10, "onRequest");
 
-// ../.wrangler/tmp/pages-5b6zN0/functionsRoutes-0.9581793408963732.mjs
+// ../.wrangler/tmp/pages-TfS2a6/functionsRoutes-0.6103207562673248.mjs
 var routes = [
   {
     routePath: "/api/account",
