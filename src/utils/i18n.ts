@@ -195,7 +195,6 @@ export interface Translations {
     voiceMode: string;
     voiceModeComplementary: string;
     voiceModeSimilar: string;
-    voiceModeHint: string;
     saveData: string;
     loadData: string;
     resetApp: string;
@@ -497,7 +496,6 @@ export const translations: Record<Language, Translations> = {
       voiceMode: "Soulmon's manner",
       voiceModeComplementary: 'Complementary',
       voiceModeSimilar: 'Like mine',
-      voiceModeHint: 'Complementary: a manner that balances yours. Like mine: the same manner as yours.',
       saveData: 'Save Data',
       loadData: 'Load Data',
       resetApp: 'Reset App',
@@ -789,7 +787,6 @@ export const translations: Record<Language, Translations> = {
       voiceMode: 'Jeito do Soulmon',
       voiceModeComplementary: 'Complementar',
       voiceModeSimilar: 'Igual ao meu',
-      voiceModeHint: 'Complementar: um jeito que equilibra o seu. Igual ao meu: o mesmo jeito que o seu.',
       saveData: 'Salvar Dados',
       loadData: 'Carregar Dados',
       resetApp: 'Resetar App',

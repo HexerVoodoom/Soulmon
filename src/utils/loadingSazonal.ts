@@ -3,6 +3,7 @@
  * da Arena (`arenaSeasonKey`). Nomes em `assets/brand/sazonal/`: `loading-MM.webp` (abertura) e `loading-dicas-MM.webp`
  * (fundo das dicas, 720x1280, área de texto entre 22% e 70% da altura). Mês sem arte = indefinido; quem desenha cai no
  * quadro da marca. Arte nova entra só soltando o arquivo na pasta.
+ * A abertura não tem mais tela do mês (§P-ABERTURA-UNICA): só as dicas são desenhadas.
  */
 import { arenaSeasonKey } from './arenaLadder';
 

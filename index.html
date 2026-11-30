@@ -83,21 +83,19 @@
       </script>
     </head>
 
-    <!-- SPLASH — estática de propósito: aparece ANTES do bundle carregar (é
-         uma tela de loading de verdade, com o mínimo de `MINIMO_LOADING_MS`). O React a
-         remove com fade no primeiro frame (main.tsx); se o bundle nem parsear,
-         o aviso de WebView antigo a remove também.
-
-         Desde 14/10/2026 (REGISTRO §50) é só o fundo do visor com UMA barra fina
-         turquesa que enche (a MESMA `.sm2-loadbar` do componente `LoadingBar`):
-         sem chama, wordmark, texto nem cristais. O CSS vive em `src/index.css`
-         (`.sm2-visor` + `.sm2-splash` + `.sm2-loadbar`); no build entra pelo
-         `<link>` bloqueante do `<head>`, então a splash lê os tokens de lá. -->
+    <!-- SPLASH — estática de propósito: aparece ANTES do bundle carregar. É o
+         MESMO quadro da abertura (`IntroScreen`: pôster da marca), para o app
+         abrir com UMA tela de loading só (§P-ABERTURA-UNICA): sem barra própria.
+         O React a remove com fade (main.tsx); se o bundle nem parsear, o aviso
+         de WebView antigo a remove. O CSS vive em `src/index.css`. -->
 
     <body>
       <div id="root"></div>
       <div id="splash" class="sm2-visor sm2-splash">
-        <div class="sm2-loadbar sm2-loadbar-boot" id="sp-bar" role="progressbar" aria-busy="true" aria-label="Loading"><i></i></div>
+        <div id="sp-bar" role="progressbar" aria-busy="true" aria-label="Loading">
+          <img class="sm2-fundo-estendido" src="/src/assets/brand/intro-poster.webp" alt="" />
+          <img class="sm2-splash-video sm2-quadro-seguro" src="/src/assets/brand/intro-poster.webp" alt="" />
+        </div>
       </div>
       <script>
         // Localiza a splash sem esperar o bundle (regra do app: PT-BR + EN).

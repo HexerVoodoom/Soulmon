@@ -7181,6 +7181,13 @@ Estado da `origin/main` ao reconciliar: o último § é o **§511** (Cristal Fun
 - **Limite:** imagem que só existe em folha de estilo não é esperada.
 - **Perdeu:** lista fixa de assets por tela (duplicaria os sorteios).
 
+## §P-ABERTURA-UNICA (provisório, a numerar pela dona dos docs) — Uma tela de loading na abertura (30/11/2026, dono)
+
+- **Antes:** splash só com barra, intro (vídeo, "tap to skip") e a tela do mês (que, sem a arte de Natal, repetia o pôster com o logo).
+- **Agora:** uma só. A splash do `index.html` mostra o pôster no mesmo quadro da `IntroScreen` e emenda no vídeo; terminado ou pulado, abre o app. `TelaDoMes` saiu.
+- **Mantido:** mínimo de 2 s (agora no pôster) e a espera dos assets da 1ª tela com teto de 10 s. Cinemática da 1ª abertura e dicas de combate não mudam.
+- **Pílula "Bem-vindo" saiu** (dono, 30/11/2026): nada sobre o vídeo além da barra "Carregando dados" e do "toque para pular".
+
 ## §553 — Arena por Fase: forma no estágio do jogador, sem teto, Mega e Ultra com mais elementos (30/11/2026, dono; substitui a escada do §222 e o piso do §240)
 
 **Pedido.** "À medida que vou vencendo, os inimigos têm que ficar mais fortes, mas não só aumentando status: aparecendo em formas mais evoluídas. Estando Mega, eu deveria enfrentar inimigos Mega." Mais elementos compostos quanto mais alto o nível. Um sistema de Fase único, sem teto.
@@ -7200,4 +7207,3 @@ Estado da `origin/main` ao reconciliar: o último § é o **§511** (Cristal Fun
 **Limites.** Os gates de equilíbrio (spread entre famílias e builds, perícia, torcida, Coroas do Hexsmith) seguem medindo na régua do chefe antigo na Fase 1. Em Fases altas as rodadas 1-4 ganham especial e a diferença entre famílias sobe acima de 20 pp (medido ~29 pp perto da Fase 6 com o chefe novo): não há gate para isso. Sem teto, por volta da Fase 26 o jogo médio quase não vence.
 
 **O que falsifica.** Jogador preso com derrotas seguidas antes do fim do mês, ou queixa de que a Fase 1 ficou fácil. **Rollback:** reverter o PR (sem campo novo no save).
-
