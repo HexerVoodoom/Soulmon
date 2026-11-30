@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
-/** Organização das Configurações (dono, 30/11/2026): 4 cartões, "Seus dados" dentro da conta, Sobre dentro da Ajuda, herói no Perfil. */
+/** Organização das Configurações (dono, 30/11/2026): 4 cartões, "Seus dados" dentro da conta, Sobre dentro da Ajuda, herói no Perfil do laboratório. */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { screen, fireEvent } from '@testing-library/react';
 import { renderWithCss } from '../test/renderEnv';
 import { SettingsPage } from './SettingsPage';
-import { ProfileEditor } from './perfil/ProfileEditor';
+import { SoulmonPerfil } from './perfil/SoulmonPerfil';
 import { ThemeProvider } from '../contexts/ThemeContext';
 import { xpForLevel } from '../utils/bond';
 
@@ -59,11 +59,11 @@ describe.each([
   });
 });
 
-describe('Perfil — herói', () => {
+describe('Perfil do laboratório — herói', () => {
   it('a primeira coisa é o Soulmon grande, sem fundo nem moldura', () => {
-    renderWithCss(<ProfileEditor open onClose={n} language="en-US" {...base} petName="Brasa" petSprite="/x.png" />);
-    const hero = document.querySelector('[data-profile-editor]')!.firstElementChild as HTMLImageElement;
-    expect(hero.matches('img[data-profile-hero]')).toBe(true);
+    renderWithCss(<SoulmonPerfil language="en-US" input={{ evolutionStage: 'rookie' } as never} petName="Brasa" petSprite="/x.png" />);
+    const hero = document.querySelector('[data-perfil]')!.firstElementChild as HTMLImageElement;
+    expect(hero.matches('img[data-perfil-hero]')).toBe(true);
     expect(hero.getAttribute('src')).toBe('/x.png');
     expect(hero.style.width).toBe('100%');
     expect(hero.style.background + hero.style.border + hero.style.boxShadow + hero.style.filter).toBe('');

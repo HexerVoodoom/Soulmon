@@ -8307,12 +8307,11 @@ export default function App() {
             /></Suspense>
           )}
 
-          {/* "VIRAR SOULMON" também aqui (14/10/2026): o controle morava só em Configurações › Aparência e o dono não o achou — o
-              bicho aparecia olhando para o lado errado. É a MESMA linha (`SpritePoseRows`, `only="flip"`), a mesma escrita
-              (`applySpritePose`) e vale para TODOS (grátis, demo e pago): nenhum tier a esconde. */}
+          {/* POSE do Soulmon ("Virar" e "Soulmon voando"): mora só aqui desde 30/11/2026 (dono). Escrita por
+              `applySpritePose` e vale para TODOS (grátis, demo e pago): nenhum tier a esconde. */}
           {labTab === 'pet' && (
             <div style={{ marginTop: 16 }} data-testid="pet-virar">
-              <SpritePoseRows language={language} pose={gameState.spritePose} only="flip" />
+              <SpritePoseRows language={language} pose={gameState.spritePose} />
             </div>
           )}
 
@@ -8352,6 +8351,8 @@ export default function App() {
             <Suspense fallback={<ScreenSkeleton language={language} variant="inline" />}>
               <SoulmonPerfil
                 language={language}
+                petSprite={petChocando ? PLACEHOLDER_ART.forming : minhaCriaturaUrl}
+                petName={gameState.soulmonMeta?.petName}
                 input={{
                   evolutionStage: gameState.evolutionStage,
                   perfectDays: gameState.perfectDays,
@@ -9720,7 +9721,6 @@ export default function App() {
                 fundadorPremios: gameState.fundadorPremios ?? [],
                 petElement: petElementOf(gameState),
                 petStage: gameState.evolutionStage,
-                petSprite: displaySprite(spriteVisor, gameState.evolutionStage)?.url ?? (petChocando ? PLACEHOLDER_ART.forming : getSpriteForStage(gameState.evolutionStage, petLine)),
                 totalXP: gameState.totalXP ?? 0,
                 onChangeAvatar: (id) => setGameState(prev => prev.avatarId === id ? prev : { ...prev, avatarId: sanitizeAvatarId(id) }),
                 onChangeFrame: handleEquipFrame,

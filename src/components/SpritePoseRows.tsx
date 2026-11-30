@@ -3,15 +3,14 @@ import type { Language } from '../utils/i18n';
 import { applySpritePose, sanitizeSpritePose, type SpritePose } from '../utils/spritePose';
 
 /**
- * As linhas da POSE do Soulmon (desde 30/11/2026 só o "Virar" da página do Pet as usa; saíram das Configurações):
+ * As linhas da POSE do Soulmon (desde 30/11/2026 só na página do Pet; saíram das Configurações):
  *  · **Virar Soulmon** (`flipX`) — espelha o desenho, para quando a arte saiu
  *    olhando para o lado errado e ele parecia andar de costas.
  *  · **Voar** (`altitude: 'air'`) — ele sobe do chão e a sombra fica no lugar;
  *    desligado, ele aterrissa.
  * Escrita só por `applySpritePose` (`utils/spritePose.ts`, dono único).
  */
-/** `only: 'flip'` mostra só o "Virar" — o atalho da página do Pet (mesma linha, mesmo dono de escrita; nenhum componente paralelo). */
-export function SpritePoseRows({ language, pose, only }: { language: Language; pose: Partial<SpritePose> | undefined; only?: 'flip' }) {
+export function SpritePoseRows({ language, pose }: { language: Language; pose: Partial<SpritePose> | undefined }) {
   const isPt = language === 'pt-BR';
   const p = sanitizeSpritePose(pose);
   return (
@@ -27,7 +26,7 @@ export function SpritePoseRows({ language, pose, only }: { language: Language; p
           ? 'Se o seu Soulmon parece andar de costas, ligue aqui. Só muda o desenho na tela inicial e no desktop; combate e cuidados ficam como estão.'
           : 'If your Soulmon seems to walk backwards, turn this on. It only changes the picture on the home screen and desktop; battles and care stay as they are.'}
       />
-      {only !== 'flip' && <SwitchRow
+      <SwitchRow
         checked={p.altitude === 'air'}
         onToggle={() => applySpritePose({ altitude: p.altitude === 'air' ? 'ground' : 'air' })}
         label={isPt ? 'Soulmon voando' : 'Soulmon flying'}
@@ -37,7 +36,7 @@ export function SpritePoseRows({ language, pose, only }: { language: Language; p
         info={isPt
           ? 'Bom para criaturas que voam. Ele sobe um pouco, a sombra fica no chão e ele flutua de leve (parado, se você usa movimento reduzido).'
           : 'Good for flying creatures. He rises a little, the shadow stays on the ground and he hovers gently (still, if you use reduced motion).'}
-      />}
+      />
     </>
   );
 }
