@@ -3,7 +3,7 @@ import type { Language } from '../utils/i18n';
 import { applySpritePose, sanitizeSpritePose, type SpritePose } from '../utils/spritePose';
 
 /**
- * As linhas da POSE do Soulmon nas Configurações (grupo "Aparência"):
+ * As linhas da POSE do Soulmon (desde 30/11/2026 só o "Virar" da página do Pet as usa; saíram das Configurações):
  *  · **Virar Soulmon** (`flipX`) — espelha o desenho, para quando a arte saiu
  *    olhando para o lado errado e ele parecia andar de costas.
  *  · **Voar** (`altitude: 'air'`) — ele sobe do chão e a sombra fica no lugar;

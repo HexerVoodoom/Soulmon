@@ -33,7 +33,7 @@ function useFrameContext(saveId: string, owned: string[]): FrameContext {
 }
 
 /** EDITAR PERFIL: e-mail (em breve), moldura e foto. Só IDs de listas fechadas vão para o save. */
-export function ProfileEditor({ open, onClose, language, saveId, email, avatarId, equippedFrame, ownedFrames, fundadorPremios, petStage, petElement, onChangeAvatar, onChangeFrame, userName = '', onChangeName, petName = '', onOpenFrameShop, especialNome }: {
+export function ProfileEditor({ open, onClose, language, saveId, email, avatarId, equippedFrame, ownedFrames, fundadorPremios, petStage, petElement, onChangeAvatar, onChangeFrame, userName = '', onChangeName, petName = '', onOpenFrameShop, especialNome, petSprite }: {
   open: boolean; onClose: () => void; language: Language; saveId: string; email?: string | null;
   avatarId: string | null; equippedFrame: string | null; ownedFrames: string[]; fundadorPremios?: string[]; petStage: string; petElement?: string;
   onChangeAvatar: (id: string) => void; onChangeFrame: (id: string | null) => void;
@@ -41,6 +41,8 @@ export function ProfileEditor({ open, onClose, language, saveId, email, avatarId
   userName?: string; onChangeName?: (name: string) => void;
   /** Nome do Soulmon (`soulmonMeta.petName`): só leitura aqui, a troca é na Hexsmith. */
   petName?: string;
+  /** A arte atual do Soulmon: o herói no topo, crua (sem fundo, aura ou moldura). */
+  petSprite?: string;
   /** D-16: o Perfil NÃO compra moldura. A de loja que a pessoa não tem aparece trancada e o toque abre Mercado > Frames
    *  (por padrão, o pedido vai pelo evento de `utils/frameShopNav`, que o `App` atende). */
   onOpenFrameShop?: () => void;
@@ -98,6 +100,8 @@ export function ProfileEditor({ open, onClose, language, saveId, email, avatarId
   return (
     <ModalSheet open={open} moldura="dono" fundoVazio onClose={onClose} language={language} title={isPt ? 'Editar perfil' : 'Edit profile'}>
       <div className="sm2-nova-corpo" data-profile-editor style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+        {petSprite && <img data-profile-hero src={petSprite} alt={petName || (isPt ? 'Seu Soulmon' : 'Your Soulmon')}
+          style={{ display: 'block', width: '100%', height: 'auto', aspectRatio: '1 / 1', objectFit: 'contain', imageRendering: 'pixelated', flexShrink: 0 }} />}
         <div style={{ display: 'flex', justifyContent: 'center', padding: 16 }}>
           <UserAvatar avatarId={avatarId} frameId={frame.id} seed={saveId} size={72} alt={isPt ? 'Sua foto de perfil' : 'Your profile picture'} />
         </div>
