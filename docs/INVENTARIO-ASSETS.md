@@ -597,6 +597,6 @@ Notas: a cota do ChatGPT foi atingida em 23/11 (retoma ao liberar); arquivo novo
 
 - `public/widget-frames/ea_dezembro.*.png` + prévia `widget-molduras/ea_dezembro.webp` (576x384) e `decor/furn-ea-farol.png` + `decor-fx/furn-ea-farol-chama.png` (168² e 5 quadros): kit holograma aprovado pelo dono; o farol é derivado da decoração aprovada. Fundo `ea-fundo` instalado no #1374 (recorte em paisagem da arte vertical).
 
-## P6, 30/11/2026: fundo early deitado e primeiras molduras redondas
+## P6, 30/11/2026: fundo early deitado 
 
-- `backgrounds/ea-fundo.webp` + miniatura e `vpet_bg_ea_fundo.webp`; `molduras-redondas/{frame-el-fogo,rank-ouro,rank-mestre,beta-tester-moldura,ea-moldura}.png` (256², furo r88). Aprovados pelo dono (beta e early derivados das molduras aprovadas).
+- `backgrounds/ea-fundo.webp` + miniatura e `vpet_bg_ea_fundo.webp`. Aprovado pelo dono.
