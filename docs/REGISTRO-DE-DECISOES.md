@@ -7113,3 +7113,9 @@ Estado da `origin/main` ao reconciliar: o último § é o **§511** (Cristal Fun
 - **Mês:** virada UTC, a mesma da temporada da Arena (`arenaSeasonKey`). Arquivos `src/assets/brand/sazonal/loading-MM.webp` e `loading-dicas-MM.webp`; mês sem arte (ou arte que falha) mostra o pôster da marca; nas dicas, o fundo liso do visor.
 - **Dicas:** `components/loading/LoadingComDicas.tsx` só aparece se o carregamento de combate passa de 600 ms e some quando o conteúdo chega (nenhum atraso). Textos em `utils/dicasDeLoading.ts`, só regras reais, com os números travados por teste. Regra que mudar leva a dica junto.
 - **Offline:** as artes não entram no precache do SW (nome com hash); são pedidas durante o vídeo e ficam no cache de assets.
+
+## §P-TETOS-SPRITE (provisório, a numerar pela dona dos docs) — Tetos de geração de sprite voltam aos de produção (30/11/2026, dono)
+
+- **Decisão:** 6 por dia, 15 por conta, 1 por forma (800/mês e 40/dia globais, sem mudança). Fecha a liberação de 21/10.
+- **Quem passou do teto:** só deixa de gerar mais; a arte em cache e a regeração paga seguem (a paga respeita o diário). Admin segue com o multiplicador 3 e o redesenho da revisão não usa esses tetos; `sprite-admin` libera a forma mesmo em conta acima do teto.
+- **Perdeu:** manter os tetos de teste, que com o vitalício do beta abririam custo de até 500 imagens por conta.

@@ -215,7 +215,11 @@ export async function readMail(env, kv, id, now = Date.now()) {
       if (rec.done.includes(g.mid) || rec.q.some(m => m.mid === g.mid)) continue;
       const beta = campanhaBetaDe(g.mid);
       if ((presenteDe(g.mid) || beta) && !podePagarPresente(env)) continue;
-      if (beta && !(await contaDoBeta(env, kv, id, now))) continue;
+      // Prova ilegível (KV/perfil) não derruba a caixa: a carta de beta fica para a próxima leitura (não entra em `done`).
+      if (beta && !(await contaDoBeta(env, kv, id, now).catch((err) => {
+        falhaDaCarta('readMail.beta', id)(err);
+        return false;
+      }))) continue;
       const msg = sanitizeMail({ ...g, at: now });
       if (!msg) continue;
       msg.read = false; msg.claimedAt = 0;

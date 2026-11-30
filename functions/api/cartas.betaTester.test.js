@@ -101,6 +101,21 @@ describe('pré-lançamento: elegibilidade pelo servidor', () => {
     for (const [nome, prepara, n] of casos) expect(await ler(prepara(mundo()), dez), nome).toHaveLength(n);
   });
 
+  it('prova ilegível não quebra a caixa: não entrega agora e entrega na leitura seguinte', async () => {
+    const dez = CORTE + DIA;
+    for (const quebra of ['get', 'getWithMetadata']) {
+      const w = comSave(mundo(), { t: dez, f: ANTES });
+      if (quebra === 'get') { w.kv.metas.set(A, { t: dez }); w.kv.store.set(`profile:${A}`, JSON.stringify({ id: A, createdAt: ANTES })); }
+      const original = w.kv[quebra];
+      w.kv[quebra] = async k => { if (quebra === 'getWithMetadata' || k === `profile:${A}`) throw new Error('KV fora'); return original(k); };
+      const caixa = await readMail(w.env, w.kv, A, dez);
+      expect(cartas(caixa), quebra).toEqual([]);
+      expect(caixa.length, quebra).toBeGreaterThan(0);
+      w.kv[quebra] = original;
+      expect(await ler(w, dez + 1), quebra).toHaveLength(1);
+    }
+  });
+
   it('o que o cliente escreve no save não prova nada', async () => {
     const dez = CORTE + DIA;
     const w = comSave(mundo(), { t: dez, f: dez }, A, { createdAt: ANTES, f: ANTES, t: ANTES, betaTester: true });
