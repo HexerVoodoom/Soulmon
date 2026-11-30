@@ -4854,7 +4854,7 @@ html:not([data-ui="minimal"]) button:not([style*="--sm2-btn-chip"])[style*="--sm
   text-shadow: none;
 }
 /* Inativo mas TOCÁVEL (Grove, 30/11): `aria-disabled` + o toque explica; veste o desabilitado da arte, sem o brilho. */
-html:not([data-ui="minimal"]) button[data-sm2-inativo][style*="--sm2-btn-kind"] {
+html:not([data-ui="minimal"]) button:not([style*="--sm2-btn-chip"])[data-sm2-inativo][style*="--sm2-btn-kind"] {
   --arte: url('./assets/soulmon/ui/sm2/sm2-outline-disabled.webp') !important;
   color: rgb(255 255 255 / .6) !important;
   text-shadow: none;
