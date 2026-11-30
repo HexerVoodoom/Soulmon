@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import ravenMascot from '../assets/soulmon/mascot-raven.png';
 import introVideo from '../assets/brand/intro.mp4';
 import introPoster from '../assets/brand/intro-poster.webp';
@@ -7,6 +7,8 @@ import { readLocal } from '../utils/safeStorage';
 import { STORAGE_KEYS } from '../utils/storageKeys';
 import { iniciarTemaNoGesto } from '../utils/tema';
 import { IntroWelcomePill } from './ui/IntroWelcomePill';
+import { TelaDoMes } from './loading/TelaDoMes';
+import { aquecerArtesDoMes } from '../utils/loadingSazonal';
 
 /**
  * A INTRO é a continuação do boot (canvas Onboarding-funil ONB-03/04,
@@ -31,7 +33,14 @@ import { IntroWelcomePill } from './ui/IntroWelcomePill';
  * pula a intro também chama `iniciarTemaNoGesto` (idempotente) por garantia.
  */
 export function IntroScreen({ onFinish }: { onFinish: () => void }) {
-  return <IntroVideo onFinish={onFinish} />;
+  /* 29/11/2026 (dono): o vídeo vem PRIMEIRO; terminado (ou pulado), entra a tela temática do mês. */
+  const [videoAcabou, setVideoAcabou] = useState(false);
+  const acabarVideo = useCallback(() => setVideoAcabou(true), []);
+  useEffect(() => { aquecerArtesDoMes(); }, []);
+  if (videoAcabou) {
+    return <TelaDoMes language={resolveLanguage(readLocal(STORAGE_KEYS.LANGUAGE))} onDone={onFinish} />;
+  }
+  return <IntroVideo onFinish={acabarVideo} />;
 }
 
 function IntroVideo({ onFinish }: { onFinish: () => void }) {

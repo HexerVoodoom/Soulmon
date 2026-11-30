@@ -5063,3 +5063,11 @@ Dono da regra "OU ampulheta OU relógio" das criaturas de tempo (§324): `umMoti
 ### `src/utils/notificationRoute.ts`
 
 Toque na notificação → tela (29/11/2026). `sanitizeDestination` (lista fechada; desconhecido = Home), `destinationFromUrl` (`?dest=`), `DESTINATION_LOT` e `emitNotificationDestination`. Régua: `notificationRoute.test.ts`.
+
+### `src/utils/loadingSazonal.ts`
+**Dono de:** qual arte as telas de carregamento usam no mês (virada UTC de `arenaSeasonKey`): `indexarArtes`, `ARTES_SAZONAIS`, `mesDaTemporada`, `arteDoMes`, `aquecerArtesDoMes`. Arquivos `assets/brand/sazonal/loading-MM.webp` e `loading-dicas-MM.webp`.
+**Chamado por:** `IntroScreen.tsx`, `loading/TelaDoMes.tsx`, `loading/LoadingComDicas.tsx`. **Régua:** `loadingSazonal.test.ts`.
+
+### `src/utils/dicasDeLoading.ts`
+**Dono de:** os textos PT e EN das dicas de carregamento (`DICAS`) e o rodízio (`proximaDica`). Só regras reais; cada dica cita o dono da regra em comentário.
+**Chamado por:** `loading/LoadingComDicas.tsx`. **Régua:** `dicasDeLoading.test.ts` (números presos às constantes).

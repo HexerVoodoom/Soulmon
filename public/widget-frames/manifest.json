@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": 2,
+  "version": 3,
   "enabled": true,
   "geometry": {
     "w": 576,
@@ -64,9 +64,9 @@
       "acquire": {
         "type": "free"
       },
-      "url": "beta_tester.2ead1f08.png",
-      "sha256": "2ead1f08d8fb86788bddd2b0f141a99348b921d9f84cee358fbc5bdc1efb69c9",
-      "bytes": 80330
+      "url": "beta_tester.77abdb6a.png",
+      "sha256": "77abdb6ad5aa41dedfd88f7bc95717d3463b9cc8c0b0075726dc1dfb7dda8934",
+      "bytes": 91224
     },
     {
       "id": "eletricidade",
