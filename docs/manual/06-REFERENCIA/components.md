@@ -26,6 +26,10 @@ Uma entrada por módulo não-teste de `src/components` (91 módulos, `find src/c
 
 ---
 
+### `src/components/BugReportRow.tsx`
+**Dono de:** o item "Reportar bug" de Configurações › Ajuda (29/11/2026): besouro + `FeedbackModal` com Bug marcado, envio por `/api/feedback`.
+**Exports:** `BugReportRow(props)`.
+
 ### `src/components/AISettingsModal.tsx`
 **Dono de:** modal de personalidade do companheiro — tom, intensidade de emoji, estilo de motivação e "mais opções" (instruções livres + temperatura) atrás de `Disclosure`.
 **Props principais:** `AISettingsModalProps` — `isOpen`, `onClose`, `currentSettings: AISettings`, `onSave(settings)`, `language?` (se ausente, lê `resolveLanguage`/`STORAGE_KEYS` via `readLocal`).
@@ -551,13 +555,6 @@ Uma entrada por módulo não-teste de `src/components` (91 módulos, `find src/c
 **Chamado por:** `src/App.tsx`.
 **Régua:** `src/components/nav/avisos.render.test.tsx`.
 
-### `src/components/nav/HomeFeedbackButton.tsx`
-**Dono de:** o botão só-ícone abaixo do avatar da Home (`mailto:` para a caixa de revisão).
-**Props principais:** `language`.
-**Exports:** `HomeFeedbackButton(props)`.
-**Chamado por:** `src/App.tsx`.
-**Régua:** `src/components/nav/missaoMapaFeedback.render.test.tsx`.
-
 ### `src/components/nav/MissionsLink.tsx`
 **Dono de:** o ícone de Missões da Home (rodada 7, M8, 04/10/2026) — botão fixo no canto superior direito, abaixo do `CornerLink` do Mapa e, desde o §246, abaixo do ícone de carta (linha 2), no mesmo anel. Glifo de quest: "!" com missão disponível, "?" com missão pronta (vence o "!"), "?" esmaecido sem pendência. Parado, sem número e sem som.
 **Props principais:** `kind` (`daily`|`weekly`, um ícone por acesso), `row` (linha da pilha), `mark: QuestMark` (de `questMarks().dailyCorner`/`weeklyCorner`), `tone?` (`weeklyTone`), `markLabel`, `label`, `onClick`.
@@ -1058,7 +1055,7 @@ Sobrepõe o `bitsCap` do `ResultExtrasContext` com o teto diário efetivo da Fen
 ### `src/components/FeedbackModal.tsx`
 **Dono de:** o modal de feedback da Home (REGISTRO §223): `ModalSheet` com Feedback/Sugestão/Bug (`Segment`), textarea (contador /2000), Enviar/Tentar de novo, estados de envio/sucesso/erro em PT/EN. Controlado pelo pai: o rascunho nunca se perde em falha.
 **Exports:** `FeedbackModal`, `feedbackCopy(language)`, tipo `FeedbackStatus`.
-**Quem usa:** `components/nav/HomeFeedbackButton.tsx`.
+**Quem usa:** `components/BugReportRow.tsx`.
 
 ### `src/components/FirstDayCard.tsx`
 **Dono de:** o cartão do primeiro dia (WP1.3) na Home — ensina os três gestos não-descobríveis (carinho, comida, marcar tarefa) sem virar checklist de cobrança.
