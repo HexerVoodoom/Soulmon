@@ -74,7 +74,7 @@ function ChamaTira({ id, on }: { id: string; on: boolean }) {
     <span className="sm-decor-quadro" aria-hidden="true">
       <span className="sm-decor-quadro-i">
         <span className="sm-decor-chama" data-decor-chama data-quadros={c.quadros} data-on={on || undefined}
-          style={{ backgroundImage: `url(${c.src})`, backgroundSize: `${c.quadros * 100}% 100%` }} />
+          style={{ backgroundImage: `url(${c.src})`, backgroundSize: `${c.quadros * 100}% 100%`, ...(c.quadros !== 5 ? { animationTimingFunction: `steps(${c.quadros}, jump-none)` } : {}) }} />
       </span>
     </span>
   );
@@ -159,6 +159,7 @@ export function PetStageDecor({ equippedDecor, equippedBackground, trophies, lan
                   style={{
                     position: 'relative', width: '100%', height: '100%', objectFit: 'contain',
                     imageRendering: 'pixelated', filter: artFiltro, transition: 'filter .8s ease',
+                    visibility: DECOR_CHAMA[item.id]?.substitui ? 'hidden' : undefined,
                   }}
                 />
                 {DECOR_CHAMA[item.id] && <ChamaTira id={item.id} on={acesa} />}
@@ -267,7 +268,7 @@ export function PetStageBrilhos({ equippedDecor, equippedBackground, isSleeping 
         return (
           <div key={slotId} className="sm-decor-brilho" data-on={decorLuzAcesa(luz, isSleeping) || undefined} style={{ ...slotBoxStyle(slot), display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }}>
             <span className="sm-decor-luz-halo" data-decor-luz={luz.modo} data-tom={luz.tom} data-on={decorLuzAcesa(luz, isSleeping) || undefined} style={{ left: `${luz.x}%`, top: `${luz.y}%`, width: `${luz.d}%` }} />
-            {art && luz.modo === 'sempre' && <img src={art} alt="" style={{ position: 'relative', width: '100%', height: '100%', objectFit: 'contain', imageRendering: 'pixelated', filter: 'drop-shadow(0 1px 2px rgba(0,0,0,0.35))' }} />}
+            {art && luz.modo === 'sempre' && <img src={art} alt="" style={{ visibility: DECOR_CHAMA[item.id]?.substitui ? 'hidden' : undefined, position: 'relative', width: '100%', height: '100%', objectFit: 'contain', imageRendering: 'pixelated', filter: 'drop-shadow(0 1px 2px rgba(0,0,0,0.35))' }} />}
             {luz.modo === 'sempre' && <ChamaTira id={item.id} on />}
             {art && luz.modo === 'noite' && <img src={art} alt="" style={{ position: 'relative', width: '100%', height: '100%', objectFit: 'contain', imageRendering: 'pixelated', filter: 'brightness(1.3) saturate(1.25) drop-shadow(0 0 5px hsl(165 95% 62% / .95)) drop-shadow(0 0 14px hsl(165 90% 55% / .65))' }} />}
           </div>
