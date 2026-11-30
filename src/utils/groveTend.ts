@@ -24,11 +24,6 @@ export function tendGate(p: { metaCumprida: boolean; goal?: { done: number; hear
 
 const pt = (l: Language) => l === 'pt-BR';
 
-/** A linha curta perto do CTA, antes do toque. */
-export function tendLinhaAntes(l: Language, restam: number): string {
-  return pt(l) ? `Termine as tarefas de hoje para cuidar do Bosque (faltam ${restam})` : `Finish today's tasks to tend the Grove (${restam} left)`;
-}
-
 /** A fala de Lilia quando a pessoa toca sem ter concluido. */
 export function tendFalaLilia(l: Language, g: TendGate): string {
   const [a, b] = g.nomes;

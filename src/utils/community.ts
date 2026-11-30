@@ -530,8 +530,8 @@ export interface GuildView {
 }
 
 /**
- * A casa como o cliente a conhece: o NÍVEL, um binário `perto` e os slots de item. **Nenhum ponto,
- * limiar, "faltam N" nem doação por pessoa** — o tipo não tem onde carregar isso (LV-G1). O slot diz
+ * A casa como o cliente a conhece: o NÍVEL, `perto`, o progresso do CLÃ até o próximo estágio e os slots de item. **Nunca
+ * "faltam N" nem doação por pessoa** — o tipo não tem onde carregar isso (LV-G1). O slot diz
  * QUAL item, nunca quanto a pessoa doou.
  */
 export interface GuildCasa {
@@ -539,6 +539,8 @@ export interface GuildCasa {
   /** 0..5 = a ordem de `CASA_STAGES`. */
   nivelIndex: number;
   perto: boolean;
+  /** Seiva do clã dentro do estágio / o que o próximo pede. `null` no último estágio ou em servidor antigo. */
+  progresso?: { atual: number; meta: number } | null;
   /** O TOTAL de Bits que o clã já recebeu em doação (W14b): um número do CLÃ, nunca por pessoa. `null` = servidor antigo. */
   bitsTotal: number | null;
   slots: Array<{ memberId: string; item: string; euMesmo: boolean }>;
@@ -569,6 +571,11 @@ function sanitizeCasa(raw: unknown): GuildCasa | null {
     nivel: CASA_STAGES[idx],
     nivelIndex: idx,
     perto: x.perto === true && idx < CASA_STAGES.length - 1,
+    progresso: (() => {
+      const { atual, meta } = (x.progresso ?? {}) as { atual?: unknown; meta?: unknown };
+      return typeof atual === 'number' && Number.isFinite(atual) && typeof meta === 'number' && Number.isFinite(meta) && meta > 0
+        ? { atual: Math.min(meta, Math.max(0, Math.floor(atual))), meta: Math.floor(meta) } : null;
+    })(),
     bitsTotal: typeof x.bitsTotal === 'number' && Number.isFinite(x.bitsTotal) && x.bitsTotal >= 0 ? Math.floor(x.bitsTotal) : null,
     slots,
     buffs: (() => {

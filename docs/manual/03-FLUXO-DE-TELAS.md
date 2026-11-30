@@ -2195,7 +2195,9 @@ abre `GuildSheet room="feira"`; lote **Grove** abre `GuildSheet room="grove"` �
   - **Roda**: os três gestos fixos e anônimos (`aceno`, `luz`, `descanso`, um de cada por
     dia; os gestos recebidos aparecem **no topo**), presença nominal só com ≤ 4 (e só quando
     é verdade — ausência não desenha nada), e com 5+ UMA frase qualitativa quando há fio.
-  - **Mural**: os marcos com a DATA em que ESTE aparelho os viu e as peças de maré colhidas.
+  - ⚰️ **Mural**: saiu do Grove em 30/11/2026. Hoje o Grove tem o card do plantio (cena + um
+    botão: Plantar a próxima árvore / Complete as tarefas / Regar o Jardim / Defender o Jardim /
+    Volte amanhã) e o card da árvore do clã com a barra até o próximo estágio.
   - **Rodapé fixo**: "Sair" (um toque, sem diálogo) e, para o anfitrião, renomear e trocar o código.
 - **Feira** — o visor do fenômeno (`FeiraVisor`: três estados `aberto`/`ferido`/`dissipado`,
   quatro tipos `nevoa`/`mare`/`estatica`/`enxame`; arte real por TIPO × ESTADO desde 30/09/2026 (`fairFenomenoId` → `fair-fenomeno-<tipo>-<estado>` em `FAIR_ART`, 12 sprites; o SVG ficou de fallback para id sem arte), o FX (`fx-fair-*`) como motivo 64² espelhado nos dois cantos de cima, sobre o fundo pintado `visor-feira` (`VISOR_ART.visorFeira`, `utils/visorScenes.ts`), sem rosto, número

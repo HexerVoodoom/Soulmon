@@ -327,9 +327,9 @@ export async function vistaDaGuilda(env, g, euSave, hoje = new Date().toISOStrin
     // de tipos, em lote, sem quem nem quantos.
     gestures: size < GESTO_TIPO_MIN_MEMBROS ? [] : GUILD_GESTURES.filter(k => recebidos.has(k)),
     gestureReceived: recebidos.size > 0 ? true : null,
-    // A CASA (PR2): só estágio, `perto` e os slots de item. Nunca pontos, limiares nem doação por pessoa.
+    // A CASA (PR2): estágio, `perto`, progresso do clã até o próximo estágio e os slots. Nunca doação por pessoa.
     casa: {
-      ...(({ stage, stageIndex, perto }) => ({ nivel: stage, nivelIndex: stageIndex, perto }))(casaStageFor(totalDaCasa(g, cartoes))),
+      ...(({ stage, stageIndex, perto, progresso }) => ({ nivel: stage, nivelIndex: stageIndex, perto, progresso }))(casaStageFor(totalDaCasa(g, cartoes))),
       // W14b: o TOTAL de Bits doados ao clã (um número do clã, nunca por pessoa).
       bitsTotal: bitsDaCasa(g, cartoes),
       slots: g.members.flatMap((m, i) => {

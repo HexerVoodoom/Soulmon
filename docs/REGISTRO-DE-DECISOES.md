@@ -7139,3 +7139,15 @@ Estado da `origin/main` ao reconciliar: o último § é o **§511** (Cristal Fun
 - **Regra nova:** os pontos contam desde a primeira Mega, com qualquer uma, e somam entre trocas (`megaPoints` guarda ao descer). O Ultra só destrava com as três Megas E 270 pontos.
 - **Saves:** nada é tirado; pontos que já estavam na barra da Mega seguem valendo. Pontos zerados por uma evolução anterior não ficaram gravados e não são reconstruídos.
 - **Visual:** a árvore "Linhas de evolução" usa só o círculo; os aros de arte seguem nas formas alternativas.
+
+## §P-GROVE-BOTAO-UNICO (provisório, a numerar pela dona dos docs) — Grove com um botão, plantio por toque e barra da árvore (30/11/2026, dono)
+
+- **REVERTE L5-D2** no ponto do plantio automático: com a terra vazia aparece "Plantar a próxima árvore" (qualquer membro; a espécie é a da estação em que o toque acontece; pergunta de acordar, §329). A hora em que o servidor aceita plantar não mudou (uma planta por estação); a colheita semanal também não.
+- **Botão único:** meta do dia não cumprida (ou zero tarefas) = inativo, "Complete as tarefas" / "Complete your tasks", e o toque mostra a fala da Lilia; liberado = "Regar o Jardim" ou "Defender o Jardim" conforme a função do dia, que a vista (`claPlantio`, `mine.task`) já entrega sem sorteio gravado; feito = botão inativo "Volte amanhã" (e aviso no toque). Os inativos têm visual desabilitado (`data-sm2-inativo`). A linha "faltam N" acima do botão saiu.
+- **Saíram:** a arte do topo do card do plantio e o Mural do Grove.
+- **Card da árvore do clã:** barra `EvoBar` com a seiva dentro do estágio / o que o próximo pede (`casa.progresso`); no último estágio, barra cheia sem número. Muda a regra "a vista nunca devolve pontos": o agregado do clã agora sai; doação por pessoa e "faltam N" seguem fora.
+- **Etapa da árvore:** nível = 1 + anos ANTERIORES em que a espécie completou (planta madura). Incompleta não sobe; o que já completou não se perde. O servidor grava `claArvores:<gid>.completas` sem TTL e manda `completed` na vista; o app soma isso ao `bosqueArvores` (nunca apaga o local).
+- **Bug corrigido:** `claArvores` tinha TTL de 400 dias e só era regravado em espécie nova, então o nível voltava a 1.
+- **Sem migração destrutiva:** o campo antigo (ano do 1º plantio) fica e não é lido; a planta atual mantém nível/tier gravados. Estação completada antes deste deploy e já sobrescrita por outro plantio não é recuperável no servidor (no aparelho que viu, o save a mantém).
+- **Perdeu:** recalcular as completas pelos registros de rega antigos (cortados em 120 dias e sem a planta correspondente).
+
