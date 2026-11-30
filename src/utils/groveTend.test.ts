@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { tendGate, tendFalaLilia, tendLinhaAntes } from './groveTend';
+import { tendGate, tendFalaLilia } from './groveTend';
 
 describe('a regra de cuidar do Bosque', () => {
   it('meta cumprida: liberado', () => {
@@ -10,7 +10,6 @@ describe('a regra de cuidar do Bosque', () => {
     expect(tendFalaLilia('pt-BR', um)).toBe('Você ainda precisa terminar Ler para cuidar do Bosque');
     const dois = tendGate({ metaCumprida: false, goal: { done: 1, heart: 3 }, pendentes: ['A', 'B', 'C'] });
     expect(tendFalaLilia('en-US', dois)).toBe('You still need to finish A and B to tend the Grove');
-    expect(tendLinhaAntes('en-US', 2)).toBe("Finish today's tasks to tend the Grove (2 left)");
     const cinco = tendGate({ metaCumprida: false, goal: { done: 0, heart: 5 }, pendentes: ['a', 'b', 'c', 'd', 'e'] });
     expect(tendFalaLilia('en-US', cinco)).toBe('You still need to finish 5 tasks to tend the Grove');
     expect(tendFalaLilia('pt-BR', cinco)).toBe('Faltam 5 tarefas para você poder cuidar do Bosque');

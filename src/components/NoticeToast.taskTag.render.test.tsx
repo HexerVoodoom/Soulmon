@@ -26,7 +26,7 @@ describe('TaskAutoTag', () => {
     expect(tag.style.border).toContain('var(--sm2-gold-fill)');
     expect(tag.style.borderRadius).toBe('999px');
     expect(tag.style.pointerEvents).toBe('none');
-    expect(tag.style.top).toContain('safe-area-inset-top');
+    expect(tag.style.bottom).toBe('var(--sm-toast-bottom)');
   });
   it('some sozinha em 8 s (mesmo tempo dos balões) mesmo com o App re-renderizando', () => {
     vi.useFakeTimers();
@@ -46,7 +46,7 @@ describe('TaskAutoTag', () => {
 });
 
 describe('TaskCreatedToast (REGISTRO §413)', () => {
-  it('"Tarefa criada" / "Task created", no topo, sem bloquear toque, some em 8 s', async () => {
+  it('"Tarefa criada" / "Task created", embaixo, sem bloquear toque, some em 8 s', async () => {
     const { TaskCreatedToast } = await import('./NoticeToast');
     vi.useFakeTimers();
     const done = vi.fn();
@@ -54,7 +54,7 @@ describe('TaskCreatedToast (REGISTRO §413)', () => {
     const el = pt.container.querySelector('[data-task-created-toast]') as HTMLElement;
     expect(el.textContent).toBe('Tarefa criada');
     expect(el.style.pointerEvents).toBe('none');
-    expect(el.style.top).toContain('safe-area-inset-top');
+    expect(el.style.bottom).toBe('var(--sm-toast-bottom)');
     act(() => { vi.advanceTimersByTime(NOTICE_TOAST_MS); });
     expect(done).toHaveBeenCalledTimes(1);
     cleanup();

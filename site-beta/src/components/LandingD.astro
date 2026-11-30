@@ -15,13 +15,17 @@ import Cria from './Cria.astro';
 import midia from '../content/midia.json';
 import assets from '../content/assets.json';
 import { TEXTOS, CONTATO, TERMOS, type Lang } from '../i18n/textos';
-import { TEXTOS_B } from '../i18n/textosB';
+import { TEXTOS_B, PRODUCAO } from '../i18n/textosB';
+import { PLAY_ABERTA, PLAY_PUBLICA, PLAY_URL } from '../lib/fase';
+import { CAMINHOS, PRINCIPAL, sprite } from '../lib/arvore.mjs';
 interface Props { lang: Lang; principal?: boolean }
 const { lang, principal = false } = Astro.props;
 const t = TEXTOS[lang]; const x = TEXTOS_B[lang];
 const c = t.ciclo; const s = t.soul; const u = t.universo; const e = t.entrar; const f = t.form; const mo = t.modal;
 const H1 = { pt: 'Evolua sua vida. Evolua seu jogo.', en: 'Evolve your life. Evolve your game.' }[lang];
 const QUIZ = { pt: 'Faça o quiz de personalidade e descubra qual Soulmon desperta em você.', en: 'Take the personality quiz and discover which Soulmon awakens in you.' }[lang];
+// Dono, 30/11: dizer na própria página o que é grátis e o que é compra única.
+const GRATIS = { pt: 'Grátis: do ovo ao primeiro estágio, com um personagem de demonstração. Compra única: a sua criatura do Oráculo e as evoluções.', en: 'Free: from the egg to the first stage, with a demo character. One-time purchase: your Oracle creature and the evolutions.' }[lang];
 const trailerSlot = (midia as unknown as { trailer?: Record<string, { ativo?: boolean }> }).trailer?.[lang];
 const trailer = trailerSlot?.ativo;
 const heroArte = assets.heroArte as { desktop: string | null; celular: string | null; larguras?: { desktop: number[]; celular: number[] } };
@@ -29,9 +33,6 @@ const hset = (base: string, ws: number[], ext: string) => ws.map((w) => `${b(bas
 const logo = b(assets.logo.src);
 const passos = [assets.passoCard1.src, assets.passoCard2.src, assets.passoCard3.src].map(b);
 const Formas = c.formas;
-const CAMINHOS = ['poder', 'harmonia', 'benevolencia'];
-const PRINCIPAL: Record<string, string> = { fogo: 'poder', fada: 'benevolencia', planta: 'harmonia', noturno: 'poder' };
-const TROCA: Record<string, string> = { 'fada-benevolencia-champion': 'mega', 'fada-benevolencia-mega': 'champion', 'fada-harmonia-ultimate': 'mega', 'fada-harmonia-mega': 'ultimate' };
 const temSprite = (rel: string) => existsSync(`public${rel}`);
 const temForma = (lin: string, fm: string) => temSprite(`/sprites/${lin}-${fm}.webp`) && temSprite(`/sprites/${lin}-${fm}-128.webp`);
 const NOTURNO = c.formas.slice(1).every((fm) => temForma('noturno', fm));
@@ -48,6 +49,9 @@ const TAREFAS_DEMO = c.tarefas.slice(0, 3);
 const CHECK_SVG = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="m9.5 16.2-4-4 1.6-1.6 2.4 2.4 7.4-7.4 1.6 1.6-9 9Z"/></svg>';
 const premioArte = (id: string) => (temSprite(`/premios/${id}.webp`) ? b(`/premios/${id}.webp`) : null);
 const MAO_SVG = `<svg viewBox="-1 0 22 15" width="66" height="45" shape-rendering="crispEdges"><g fill="#101418"><rect x='8' y='2' width='11' height='5'/><rect x='2' y='3' width='10' height='11'/><rect x='9' y='5' width='5' height='4'/><rect x='9' y='7' width='5' height='4'/><rect x='9' y='9' width='4' height='4'/><rect x='4' y='1' width='6' height='4'/><rect x='-1' y='2' width='5' height='12'/></g><g fill="#fff"><rect x='9' y='3' width='9' height='3'/><rect x='3' y='4' width='8' height='9'/><rect x='10' y='6' width='3' height='2'/><rect x='10' y='8' width='3' height='2'/><rect x='10' y='10' width='2' height='2'/><rect x='5' y='2' width='4' height='2'/><rect x='0' y='3' width='3' height='10'/></g><g fill="#b8c4cc"><rect x='10' y='8' width='3' height='0.6'/><rect x='10' y='10' width='3' height='0.6'/><rect x='2' y='3' width='1' height='10'/><rect x='4' y='12' width='6' height='1'/></g></svg>`;
+const prod = PRODUCAO[lang];
+const CTA_HREF = PLAY_PUBLICA && PLAY_ABERTA ? PLAY_URL : '#entrar';
+const FAQ = PLAY_PUBLICA ? [...x.faq.itens.map(([q, a]) => { const [p, r] = prod.faq[q] ?? [q, a]; return !PLAY_ABERTA && (q === 'Quando vou ter acesso?' || q === 'When will I get access?') ? [p, prod.breve.quando] : [p, r]; }), prod.steam.faq] : x.faq.itens;
 const PASSO_HREF = ['https://groups.google.com/g/soulmon-testers', 'https://play.google.com/apps/testing/com.soulmon', 'https://play.google.com/store/apps/details?id=com.soulmon'];
 const IG = '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5.2"/><circle cx="12" cy="12" r="4.1"/><circle cx="17.4" cy="6.6" r="1" fill="currentColor" stroke="none"/></svg>';
 const BANDEIRA_PT = '<svg class="bandeira" viewBox="0 0 28 20" width="34" height="24" aria-hidden="true"><rect width="28" height="20" rx="3" fill="#009c3b"/><path d="M14 2.5 25.5 10 14 17.5 2.5 10Z" fill="#ffdf00"/><circle cx="14" cy="10" r="4.6" fill="#002776"/><path d="M9.6 9.1c3-.9 6.2-.5 8.8 1.2" stroke="#fff" stroke-width=".9" fill="none"/></svg>';
@@ -64,7 +68,7 @@ const COLETE: Record<string, Record<string, [string, string][]>> = {
   <header class="topo" data-topo>
     <a class="topo-logo" href="#topo" aria-label={t.logoTopo}><img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-tarde-src={b('/marca/logo-160.webp')} width="160" height="120" alt="" /></a>
     <a class="ig ig-topo" href="https://www.instagram.com/soulmon.app/" target="_blank" rel="noopener noreferrer" aria-label={lang === 'pt' ? 'Instagram do Soulmon' : 'Soulmon on Instagram'} title="Instagram"><Fragment set:html={IG} /></a>
-    <a class="idioma" href={t.outraHome + 'd/'} hreflang={t.outraCod} lang={t.outraCod} aria-label={t.outraNome} title={t.outraNome}><Fragment set:html={lang === 'pt' ? BANDEIRA_EN : BANDEIRA_PT} /></a>
+    <a class="idioma" href={principal ? t.outraHome : t.outraHome + 'd/'} hreflang={t.outraCod} lang={t.outraCod} aria-label={t.outraNome} title={t.outraNome}><Fragment set:html={lang === 'pt' ? BANDEIRA_EN : BANDEIRA_PT} /></a>
   </header>
 
   <!-- 1 · Hero da B, H1 novo e sem a linha de vagas -->
@@ -129,6 +133,7 @@ const COLETE: Record<string, Record<string, [string, string][]>> = {
       <h2 id="meu-h">{x.meet.h2}</h2>
       <p class="frase">{x.meet.p}</p>
       <p class="vd-quiz">{QUIZ}</p>
+      {PLAY_PUBLICA && <p class="grupo-nota">{GRATIS}</p>}
       <div class="meu-palco">
         <img class="sprite meu-sombra" data-meu-sombra src={b('/sprites/fogo-rookie.webp')} width="192" height="192" alt="" aria-hidden="true" loading="lazy" />
         <img class="sprite" data-meu-img hidden width="192" height="192" alt="" />
@@ -165,7 +170,7 @@ const COLETE: Record<string, Record<string, [string, string][]>> = {
                         {tres
                           ? CAMINHOS.map((cm, ci) => (
                               cm === PRINCIPAL[lin] || temSprite(`/sprites/ramos/${lin}-${cm}-${fm}-128.webp`)
-                                ? <button type="button" class="no revelado" data-ramo data-ramo-nome={`${nomeLin} · ${s.caminhos[ci]}`} data-ramo-i={i} data-ramo-el={lin} aria-haspopup="dialog"><img class="sprite" loading="lazy" src={b(cm === PRINCIPAL[lin] ? `/sprites/${lin}-${TROCA[`${lin}-${cm}-${fm}`] ?? fm}-128c.webp` : `/sprites/ramos/${lin}-${cm}-${TROCA[`${lin}-${cm}-${fm}`] ?? fm}-128c.webp`)} width="128" height="128" alt={`${nomeLin}, ${s.caminhos[ci]}, ${c.nomes[i]}`} /></button>
+                                ? <button type="button" class="no revelado" data-ramo data-ramo-nome={`${nomeLin} · ${s.caminhos[ci]}`} data-ramo-i={i} data-ramo-el={lin} aria-haspopup="dialog"><img class="sprite" loading="lazy" src={b(`${sprite(lin, cm, fm)}-128c.webp`)} width="128" height="128" alt={`${nomeLin}, ${s.caminhos[ci]}, ${c.nomes[i]}`} /></button>
                                 : <span class="no oculto" role="img" aria-label={s.descobrir}><span class="sombra-q" aria-hidden="true"><span>?</span></span></span>
                             ))
                           : temSprite(`/sprites/${lin}-${fm}-128.webp`)
@@ -279,6 +284,20 @@ const COLETE: Record<string, Record<string, [string, string][]>> = {
       </ul>
     </section>
 
+    {PLAY_PUBLICA && (
+    <section class="calmo vd-steam" id="steam" aria-labelledby="steam-h">
+      <div class="vb-card vd-steam-caixa">
+        <p class="vb-eyebrow">{prod.steam.eyebrow}</p>
+        <h2 id="steam-h">{prod.steam.h2}</h2>
+        <p class="frase">{prod.steam.p}</p>
+        <ul class="vb-itens">
+          {prod.steam.itens.map((it) => <li>{it}</li>)}
+        </ul>
+        <p class="grupo-nota">{PLAY_ABERTA ? prod.steam.nota : prod.breve.steam}</p>
+      </div>
+    </section>
+    )}
+
     <!-- 8 · Treinador Fundador (C) -->
     <section class="cena inscrever vb-fundador" id="fundador" aria-labelledby="fundador-h">
       <Mapa id="guilda" desk="guilda-fecho-d" aD={841 / 640} fy={0.5} dfy={0.5} />
@@ -289,7 +308,7 @@ const COLETE: Record<string, Record<string, [string, string][]>> = {
         <ul class="vb-itens">
           {x.fundador.itens.map((it) => <li>{it}</li>)}
         </ul>
-        <a class="botao primario grande vb-cta" href="#entrar" data-cta data-sa="d-cta-fundador">{x.cta}</a>
+        <a class="botao primario grande vb-cta" href={CTA_HREF} data-cta data-sa="d-cta-fundador">{x.cta}</a>
         <p class="grupo-nota">{x.fundador.nota}</p>
       </div>
     </section>
@@ -313,12 +332,20 @@ const COLETE: Record<string, Record<string, [string, string][]>> = {
     </section>
 
     <!-- 10 · Como entrar (B) -->
-    <section class="calmo entrar" id="entrar" aria-labelledby="entrar-h">
+    <section class:list={['calmo', 'entrar', { 'entrar-play': PLAY_PUBLICA }]} id="entrar" aria-labelledby="entrar-h">
       <div class="cen-fundo" aria-hidden="true" style={cen('cen-atelier')}></div>
       <div class="entrar-cab">
-        <h2 id="entrar-h">{e.h2}</h2>
-        <p class="frase">{x.fundador.nota}</p>
+        <h2 id="entrar-h">{PLAY_PUBLICA ? prod.entrar.h2 : e.h2}</h2>
+        <p class="frase">{PLAY_PUBLICA ? (PLAY_ABERTA ? prod.entrar.frase : prod.breve.frase) : x.fundador.nota}</p>
       </div>
+      {PLAY_PUBLICA ? (
+        <div class="inscrever-caixa">
+          {PLAY_ABERTA
+            ? <a class="botao primario grande" href={PLAY_URL} data-cta data-sa="d-play"><Fragment set:html={PLAY} /><span>{prod.entrar.play}</span></a>
+            : <p class="frase"><strong>{prod.breve.play}</strong></p>}
+          <p class="grupo-nota">{x.fundador.nota}</p>
+        </div>
+      ) : (
       <ol class="passos" data-passos data-ativo="0">
         {e.passos.map(([a, d], i) => (
           <li class="passo" data-passo={i}>
@@ -328,6 +355,7 @@ const COLETE: Record<string, Record<string, [string, string][]>> = {
           </li>
         ))}
       </ol>
+      )}
       <ul class="ilhas" aria-hidden="true">{['arena-bosque', 'arena-salao', 'arena-lab'].map((n) => <li><picture><source type="image/avif" srcset={b(`/dono/${n}.avif`)} /><img src={b(`/dono/${n}.webp`)} width="360" height="237" alt="" loading="lazy" decoding="async" /></picture></li>)}</ul>
     </section>
 
@@ -342,7 +370,7 @@ const COLETE: Record<string, Record<string, [string, string][]>> = {
       <div class="inscrever-caixa veu">
         <button type="button" class="ovo" data-ovo aria-label={f.ovo}><img src={b('/site/ovo-cristal.webp')} width="160" height="160" alt="" loading="lazy" /><span class="ovo-brilho" aria-hidden="true"></span></button>
         <h2 id="inscrever-h">{f.h2}</h2>
-        <a class="botao primario grande grupo-cta" href="#entrar" data-cta data-sa="d-cta-esperando">{x.cta}</a>
+        <a class="botao primario grande grupo-cta" href={CTA_HREF} data-cta data-sa="d-cta-esperando">{x.cta}</a>
         <p class="grupo-nota">{x.fundador.nota}</p>
       </div>
     </section>
@@ -352,7 +380,7 @@ const COLETE: Record<string, Record<string, [string, string][]>> = {
       <div class="cen-fundo" aria-hidden="true" style={cen('cen-ilhas')}></div>
       <h2 id="faq-h">{x.faq.h2}</h2>
       <div class="faq-lista">
-        {x.faq.itens.map(([q, a]) => (
+        {FAQ.map(([q, a]) => (
           <details>
             <summary><img class="faq-seta" src={b(assets.seta.src)} width="48" height="31" alt="" loading="lazy" />{q}</summary>
             <p>{a}</p>
@@ -363,6 +391,7 @@ const COLETE: Record<string, Record<string, [string, string][]>> = {
     </section>
   </main>
 
+  {!PLAY_PUBLICA && (
   <dialog class="entrar-modal" data-entrar-modal aria-labelledby="em-h" aria-modal="true">
     <button type="button" class="em-x" data-em-fechar aria-label={mo.fechar} data-sa="d-modal-fechar"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M5.7 4.3 12 10.6l6.3-6.3 1.4 1.4-6.3 6.3 6.3 6.3-1.4 1.4-6.3-6.3-6.3 6.3-1.4-1.4 6.3-6.3-6.3-6.3Z"/></svg></button>
     <p class="em-passo" data-em-contagem data-fmt={mo.passoDe}></p>
@@ -376,21 +405,23 @@ const COLETE: Record<string, Record<string, [string, string][]>> = {
     ))}
     <button type="button" class="link em-voltar" data-em-voltar hidden data-sa="d-modal-voltar">{mo.voltar}</button>
   </dialog>
+  )}
 
   <footer class="rodape">
     <img class="rodape-logo" src={b('/marca/logo-160.webp')} srcset={`${b('/marca/logo-160.webp')} 1x, ${b('/marca/logo-320.webp')} 2x`} width="64" height="48" alt="" loading="lazy" />
     <p>{t.rodape.nota}</p>
     <ul>
+      {PLAY_PUBLICA && <li><a href={lang === 'pt' ? b('/press/') : b('/en/press/')}>{lang === 'pt' ? 'Imprensa' : 'Press'}</a></li>}
       <li><a href={t.priv}>{t.rodape.priv}</a></li>
       <li><a href={TERMOS} rel="noopener">{t.rodape.termos}</a></li>
       <li><a href={`mailto:${CONTATO}`}>{t.rodape.contato}</a></li>
-      <li><a href={t.outraHome + 'd/'} hreflang={t.outraCod} lang={t.outraCod}>{t.outraNome}</a></li>
+      <li><a href={principal ? t.outraHome : t.outraHome + 'd/'} hreflang={t.outraCod} lang={t.outraCod}>{t.outraNome}</a></li>
     </ul>
     <p class="copy">{t.rodape.copy}</p>
   </footer>
 
   <button type="button" class="companheiro" data-companheiro hidden aria-label={t.vb.tocar}><span class="comp-fala" data-comp-fala hidden><span class="comp-tx" data-comp-tx aria-live="polite"></span><span class="comp-x" role="button" tabindex="0" data-comp-x aria-label={c.fechar}>×</span></span><img class="sprite" data-comp-img width="128" height="128" alt="" /><span class="comp-clarao" aria-hidden="true"></span></button>
-  <div class="fixo" data-fixo><a class="ig ig-fixo" href="https://www.instagram.com/soulmon.app/" target="_blank" rel="noopener noreferrer" aria-label={lang === 'pt' ? 'Instagram do Soulmon' : 'Soulmon on Instagram'} title="Instagram"><Fragment set:html={IG} /></a><a class="botao primario fixo-cta" href="#entrar" data-cta data-sa="d-cta-fixo"><Fragment set:html={PLAY} /><span>{x.cta}</span></a></div>
+  <div class="fixo" data-fixo><a class="ig ig-fixo" href="https://www.instagram.com/soulmon.app/" target="_blank" rel="noopener noreferrer" aria-label={lang === 'pt' ? 'Instagram do Soulmon' : 'Soulmon on Instagram'} title="Instagram"><Fragment set:html={IG} /></a><a class="botao primario fixo-cta" href={CTA_HREF} data-cta data-sa="d-cta-fixo"><Fragment set:html={PLAY} /><span>{x.cta}</span></a></div>
   <dialog class="ramo-modal" data-ramo-modal aria-label={s.ramoModal} data-estagio={s.estagio} data-els={JSON.stringify(u.els)} data-base={b('/el/')} data-nomes={JSON.stringify(c.nomes)}>
     <button type="button" class="ramo-x" data-ramo-fechar aria-label={s.ramoFechar}><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path fill="currentColor" d="M5.7 4.3 12 10.6l6.3-6.3 1.4 1.4-6.3 6.3 6.3 6.3-1.4 1.4-6.3-6.3-6.3 6.3-1.4-1.4 6.3-6.3-6.3-6.3Z"/></svg></button>
     <div class="ramo-cont">

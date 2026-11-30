@@ -12,6 +12,13 @@ import { TelaDoMes } from './TelaDoMes';
 import { LoadingComDicas, LIMIAR_DICAS_MS, resetarLoadingComDicas } from './LoadingComDicas';
 import { IntroScreen } from '../IntroScreen';
 
+// Sem arte no repo hoje: o mês 12 é simulado para provar a troca.
+vi.mock('../../utils/loadingSazonal', async original => {
+  const m = await original<typeof import('../../utils/loadingSazonal')>();
+  const mapa = m.indexarArtes({ 'loading-12.webp': '/loading-12.webp', 'loading-dicas-12.webp': '/loading-dicas-12.webp' });
+  return { ...m, arteDoMes: (agora?: Date | number) => m.arteDoMes(agora, mapa) };
+});
+
 const css = readFileSync(join(__dirname, '../../index.css'), 'utf8').replace(/\r/g, '');
 const regra = (seletor: string) => css.slice(css.indexOf(`\n${seletor} {`) + 1).split('}')[0];
 afterEach(() => { cleanup(); vi.useRealTimers(); });
@@ -28,7 +35,7 @@ describe('loading e abertura em tela cheia', () => {
   });
 
   it('tela do mês: fundo estendido atrás da arte', () => {
-    vi.useFakeTimers(); vi.setSystemTime(new Date('2026-11-29T12:00:00Z'));
+    vi.useFakeTimers(); vi.setSystemTime(new Date('2026-12-10T12:00:00Z'));
     render(<TelaDoMes language="pt-BR" onDone={() => {}} />);
     const fundo = document.querySelector('[data-tela-do-mes] > img.sm2-fundo-estendido')!;
     expect(fundo.getAttribute('src')).toContain('loading-12');
@@ -37,7 +44,7 @@ describe('loading e abertura em tela cheia', () => {
   });
 
   it('dicas: fundo estendido, que some junto com a arte que falha', () => {
-    vi.useFakeTimers(); vi.setSystemTime(new Date('2026-11-29T12:00:00Z')); resetarLoadingComDicas();
+    vi.useFakeTimers(); vi.setSystemTime(new Date('2026-12-10T12:00:00Z')); resetarLoadingComDicas();
     render(<LoadingComDicas language="pt-BR" />);
     act(() => { vi.advanceTimersByTime(LIMIAR_DICAS_MS); });
     const tela = document.querySelector('[data-loading-dicas]')!;

@@ -6,6 +6,8 @@
  * servidor para 1..4. O pico fica no SAVE (`bosqueArvores`, uma entrada por estação), porque o servidor só
  * mostra a estação de hoje e o Bosque mostra as quatro.
  *
+ * Os anos completados que o servidor manda (`completed`) valem para o clã todo e só SOMAM ao save.
+ *
  * A APERFEIÇOADA (nível 5) só existe no ciclo da MESMA estação do ano seguinte a ter COMPLETADO (4): completou o
  * outono de 2026 -> o outono de 2027 pode amadurecer a árvore perfeita. O "ano" é o do CICLO da estação (jan/fev
  * pertencem ao verão que começou em dezembro, como no servidor), derivado do DIA que o app já usa — nunca de um
@@ -52,7 +54,8 @@ export function nivelDoPlantio(v: Pick<PlantioView, 'planted' | 'mature' | 'stag
  * Registra o que a vista do plantio de `dia` mostra. Só vale se a vista é da estação de `dia`.
  * Completar (4) pela 1ª vez grava `completaEm`; amadurecer de novo em ciclo POSTERIOR grava `perfeitaEm`.
  */
-export function registrarPlantio(prev: BosqueArvores, v: Pick<PlantioView, 'planted' | 'mature' | 'stage' | 'season'>, dia: string): BosqueArvores {
+export function registrarPlantio(base: BosqueArvores, v: Pick<PlantioView, 'planted' | 'mature' | 'stage' | 'season' | 'completed'>, dia: string): BosqueArvores {
+  const prev = somarCompletas(base, v.completed);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(dia)) return prev; // só ISO (`playerDayIso`); `toDateString` não tem ciclo
   const { estacao, ano: ciclo } = cicloDoDia(dia);
   const lvl = nivelDoPlantio(v);
@@ -72,6 +75,21 @@ export function registrarPlantio(prev: BosqueArvores, v: Pick<PlantioView, 'plan
   }
   if (antes && antes.nivel === next.nivel && antes.ciclo === next.ciclo && antes.completaEm === next.completaEm && antes.perfeitaEm === next.perfeitaEm) return prev;
   return { ...prev, [estacao]: next };
+}
+
+/** 1º ano completado = completa (4); um ano posterior = aperfeiçoada (5). Nunca apaga o que o save já tem. */
+function somarCompletas(prev: BosqueArvores, completed: PlantioView['completed']): BosqueArvores {
+  let out = prev;
+  for (const e of ESTACOES_BOSQUE) {
+    const anos = completed?.[ESPECIE_DA_ESTACAO[e]];
+    if (!anos?.length) continue;
+    const r = out[e];
+    const completaEm = Math.min(anos[0], r?.completaEm ?? anos[0]);
+    const perfeitaEm = r?.perfeitaEm ?? anos.find(a => a > completaEm);
+    if (r && r.completaEm === completaEm && r.perfeitaEm === perfeitaEm) continue;
+    out = { ...out, [e]: { nivel: 4, ciclo: Math.max(r?.ciclo ?? 0, anos[anos.length - 1]), completaEm, ...(perfeitaEm !== undefined ? { perfeitaEm } : {}) } };
+  }
+  return out;
 }
 
 /** O nível que a árvore da estação mostra: 0 = lugar vazio · 1..4 · 5 só com `perfeitaEm`. */

@@ -7126,9 +7126,52 @@ Estado da `origin/main` ao reconciliar: o último § é o **§511** (Cristal Fun
 - **Tela cheia:** vídeo de abertura, tela do mês e dicas cobrem a tela; o corte para na área segura (80% da largura, 2% a 70% da altura) e o resto é a própria arte desfocada.
 - **Estreia:** `2026-11` usa `loading-12`; só esse mês desse ano. Depois vale a troca mensal.
 - **Substitui** o "quadro 9:16 sempre inteiro" de §P-LOADING-SAZONAL.
+- **Revogada a estreia e a arte de Natal (30/11/2026, dono: "não vamos usar agora"):** sem arte no repo, todo mês cai no quadro da marca; os arquivos estão guardados fora do repo. A troca mensal por arquivo segue valendo.
 
 ## §P5-REFUGIO-TIMER (provisório, a numerar pela dona dos docs) — Regressivo discreto no Refúgio (30/11/2026, dono)
 
 - **Regra:** Respiração e Chama mostram o tempo restante (m:ss) embaixo, centralizado, só durante a sessão (`refugio/TempoRestante.tsx`).
 - **Bolhas calmas:** sem timer, porque não têm duração.
 - **Perdeu:** dar duração às Bolhas ou contar bolhas restantes até 30.
+
+## §P-ULTRA-DIAS (provisório, a numerar pela dona dos docs) — Dias de Mega contam desde a primeira Mega (30/11/2026, dono)
+
+- **Regra antiga (§461):** a barra do Ultra só acumulava com as três Megas liberadas; evoluir para outra Mega zerava os pontos.
+- **Regra nova:** os pontos contam desde a primeira Mega, com qualquer uma, e somam entre trocas (`megaPoints` guarda ao descer). O Ultra só destrava com as três Megas E 270 pontos.
+- **Saves:** nada é tirado; pontos que já estavam na barra da Mega seguem valendo. Pontos zerados por uma evolução anterior não ficaram gravados e não são reconstruídos.
+- **Visual:** a árvore "Linhas de evolução" usa só o círculo; os aros de arte seguem nas formas alternativas.
+
+## §P-GROVE-BOTAO-UNICO (provisório, a numerar pela dona dos docs) — Grove com um botão, plantio por toque e barra da árvore (30/11/2026, dono)
+
+- **REVERTE L5-D2** no ponto do plantio automático: com a terra vazia aparece "Plantar a próxima árvore" (qualquer membro; a espécie é a da estação em que o toque acontece; pergunta de acordar, §329). A hora em que o servidor aceita plantar não mudou (uma planta por estação); a colheita semanal também não.
+- **Botão único:** meta do dia não cumprida (ou zero tarefas) = inativo, "Complete as tarefas" / "Complete your tasks", e o toque mostra a fala da Lilia; liberado = "Regar o Jardim" ou "Defender o Jardim" conforme a função do dia, que a vista (`claPlantio`, `mine.task`) já entrega sem sorteio gravado; feito = botão inativo "Volte amanhã" (e aviso no toque). Os inativos têm visual desabilitado (`data-sm2-inativo`). A linha "faltam N" acima do botão saiu.
+- **Saíram:** a arte do topo do card do plantio e o Mural do Grove.
+- **Card da árvore do clã:** barra `EvoBar` com a seiva dentro do estágio / o que o próximo pede (`casa.progresso`); no último estágio, barra cheia sem número. Muda a regra "a vista nunca devolve pontos": o agregado do clã agora sai; doação por pessoa e "faltam N" seguem fora.
+- **Etapa da árvore:** nível = 1 + anos ANTERIORES em que a espécie completou (planta madura). Incompleta não sobe; o que já completou não se perde. O servidor grava `claArvores:<gid>.completas` sem TTL e manda `completed` na vista; o app soma isso ao `bosqueArvores` (nunca apaga o local).
+- **Bug corrigido:** `claArvores` tinha TTL de 400 dias e só era regravado em espécie nova, então o nível voltava a 1.
+- **Sem migração destrutiva:** o campo antigo (ano do 1º plantio) fica e não é lido; a planta atual mantém nível/tier gravados. Estação completada antes deste deploy e já sobrescrita por outro plantio não é recuperável no servidor (no aparelho que viu, o save a mantém).
+- **Perdeu:** recalcular as completas pelos registros de rega antigos (cortados em 120 dias e sem a planta correspondente).
+
+## §P-PREFETCH (provisório, a numerar pela dona dos docs) — Acervo inteiro no aparelho, baixado no boot (30/11/2026, dono)
+
+- **Decisão:** todo boot (não só o onboarding; nunca no `/embed`) baixa em segundo plano; Wi-Fi/ethernet baixa tudo, sons inclusive; outra rede só o essencial (nenhum som). Preferência `soulmon-prefetch-modo` = `tudo` (`definirPrefetchTudo`) força tudo; a opção em Ajustes vem depois.
+- **Acervo:** teto 6000 → 12000 (o índice tinha 6613 e a poda apagava asset em uso); a poda só tira o que não está no índice atual. `storage.persist()` melhor esforço; orçamento = metade da quota (250 MB sem estimativa).
+- **Sons:** índice com `?h=<hash>`; o SW guarda em `soulmon-sounds-v1`, serve a cópia primeiro e responde `Range` fatiando. Sem cópia, tema/música/Range vão à rede sem gravar. `CACHE_VERSION` sobe.
+- **Limite:** som que mudou segue tocando a cópia antiga até o próximo download "tudo". **Perdeu:** rede primeiro para som (gasta dados de novo) e baixar sons no móvel.
+- **Falsifica:** reclamação de dados/espaço, ou asset baixado de novo sem ter mudado.
+
+## §P-PRECARGA-ROUND — a arte do round N+1 chega durante o N (30/11/2026)
+
+- Pedido do dono: a ação nunca começa com imagem chegando.
+- `utils/preloadImage.ts` (`new Image` + `decode`, erro silencioso, aceita `url()` de CSS; devolve promessa, para as telas de loading reusarem).
+- Arena: durante a luta, sprites da rodada seguinte pelo MESMO `arenaFoesOfSeed` e a mesma cadeia de arte (`spriteDoInimigo`), mais o cenário da run.
+- Masmorra: durante a luta, o resto da escada da camada, a onda e o cenário de `riftCombatLayer(floor + 1)`.
+- **Fora:** a 1ª rodada/camada (cabe à tela de loading), o desgarrado de jogador (arte remota decidida na hora) e o cenário de reserva da masmorra. A reserva sorteada `getDungeonEnemySprite` pode pré-carregar um bicho diferente do que sair.
+
+## §P-LOADING-ASSETS (provisório, a numerar pela dona dos docs) — O loading só sai com a tela decodificada (30/11/2026, dono)
+
+- **Splash:** depois do 1º render, espera as imagens da 1ª tela (`preloadDaTela` em `#root`) decodificarem. O resto fica para o 2º plano.
+- **Entrada de Arena/Calabouço:** o conteúdo monta quando passaram os 2 s E `carregar` terminou (Arena: chunk, bestiário e arte da 1ª rodada por `artesDaRodada`, o mesmo sorteio do jogo); a tela sai com as imagens do conteúdo decodificadas.
+- **Saída segura:** erro ou offline segue no mínimo; carga pendurada segue no teto `TETO_LOADING_MS` (10 s). Exceção: chunk que não chegou mantém a entrada (não há conteúdo para mostrar), como antes.
+- **Limite:** imagem que só existe em folha de estilo não é esperada.
+- **Perdeu:** lista fixa de assets por tela (duplicaria os sorteios).

@@ -30,9 +30,8 @@ describe('montarFila / orcamentoDe', () => {
   it('respeita o orçamento de bytes', () => {
     expect(montarFila(indice, 'tudo', 250)).toHaveLength(2);
   });
-  it('25% da quota menos o uso; sem estimativa usa o teto fixo', () => {
-    expect(orcamentoDe({ quota: 1000, usage: 100 })).toBe(150);
-    expect(orcamentoDe({ quota: 100, usage: 900 })).toBe(0);
+  it('metade da quota, sem descontar o uso; sem estimativa usa o teto fixo', () => {
+    expect(orcamentoDe({ quota: 1000 })).toBe(500);
     expect(orcamentoDe(null)).toBe(TETO_SEM_ESTIMATIVA);
   });
 });
@@ -44,6 +43,8 @@ function mkDeps(over: Record<string, unknown> = {}) {
     swPronto: async () => true,
     conexao: () => ({ type: 'wifi', effectiveType: '4g' }),
     estimar: async () => ({ quota: 1e9, usage: 0 }),
+    persistir: async () => true,
+    preferencia: () => null as string | null,
     ocioso: (fn: () => void) => fn(),
     temCache: async () => false,
     ler: () => gravado,
@@ -73,6 +74,11 @@ describe('iniciarPrefetchOnboarding', () => {
     await iniciarPrefetchOnboarding(m.deps).pronto;
     expect(m.baixados).toEqual(['/assets/a-12345678.js', '/assets/lote-12345678.webp']);
     expect(JSON.parse(m.gravado()!).m).toBe('essencial');
+  });
+  it('preferência "tudo" baixa tudo mesmo em dados móveis', async () => {
+    const m = mkDeps({ conexao: () => ({ type: 'cellular', effectiveType: '4g' }), preferencia: () => 'tudo' });
+    await iniciarPrefetchOnboarding(m.deps).pronto;
+    expect(m.baixados).toHaveLength(4);
   });
   it('sem service worker não faz nada', async () => {
     const m = mkDeps({ swPronto: async () => false });

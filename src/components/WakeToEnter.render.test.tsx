@@ -160,7 +160,7 @@ describe('§329 — folhas com leitura: entrar é livre, LUTAR/AGIR pergunta', (
     await toque(stub('duelo'));
     await toque(document.body.querySelector('[data-wake-yes]'));
     expect(onWake).toHaveBeenCalledTimes(1);
-    for (let i = 0; i < 30 && !arena(); i++) await act(async () => { await new Promise(r => setTimeout(r, 5)); });
+    for (let i = 0; i < 600 && !arena(); i++) await act(async () => { await new Promise(r => setTimeout(r, 5)); }); // 2 s da tela de entrada
     expect(arena()).not.toBeNull();
   });
 

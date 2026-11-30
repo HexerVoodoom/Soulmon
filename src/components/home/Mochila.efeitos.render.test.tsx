@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/** O card de usar mostra o que o item dá (pontos por tipo e fome) e o que não entraria agora; o aviso mostra o que entrou. */
+/** O card de usar mostra o que o item dá (pontos por tipo e fome), sem aviso de estado na comida; o aviso mostra o que entrou. */
 import { describe, it, expect, vi } from 'vitest';
 import { createRef } from 'react';
 import { screen, fireEvent, render } from '@testing-library/react';
@@ -38,11 +38,15 @@ describe('card de usar', () => {
     expect(card.textContent).not.toMatch(/%|Fome \+/);
     expect(screen.queryByText(/de energia e pontos/)).toBeNull();
   });
-  it('EN, com a barriga cheia, avisa que a fome não entra', () => {
+  it('EN, com a barriga cheia, não há aviso de estado', () => {
     const card = abrir('en-US', save(HUNGER_MAX));
     expect(card.querySelector('img[data-hunger-icon]')!.getAttribute('aria-label')).toBe('Hunger');
     expect(card.textContent).toContain(' +1.5');
-    expect(card.textContent).toContain('Right now: hunger is already full.');
+    // "[fome] +1.5 descrição" no topo, antes do bloco Power/Harmony/Benevolence.
+    const topo = card.querySelector('[data-item-head]')!;
+    expect(topo.textContent!.startsWith(' +1.5A crisp')).toBe(true);
+    expect(topo.compareDocumentPosition(card.querySelector('[data-attr="power"]')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(card.textContent).not.toMatch(/already full|Right now|Full belly/);
   });
 });
 

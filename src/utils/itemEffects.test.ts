@@ -55,13 +55,18 @@ describe('applyItem: valor REAL aplicado', () => {
     const r = applyItem(s, apple.emoji, NOW);
     expect(r.effect!.hunger).toBe(0);
     expect(effectLines(apple.emoji, nominalEffect(apple.emoji)!, false, r.effect!)).toEqual(['Hunger was already full']);
-    expect(effectNotes(previewItem(s, apple.emoji, NOW)!, true).join(' ')).toMatch(/fome já está cheia/);
+    expect(effectNotes(previewItem(s, apple.emoji, NOW)!, true)).toEqual([]);
   });
-  it('limite por hora: recusa com nota', () => {
+  it('corte parcial não vira nota ("only fills" saiu)', () => {
+    const p = previewItem(state({ hunger: { v: 80, at: NOW } }), apple.emoji, NOW)!;
+    expect(effectNotes(p, false)).toEqual([]);
+    expect(effectNotes(p, true)).toEqual([]);
+  });
+  it('limite por hora: recusa, sem nota no card', () => {
     const s = state({ careCaps: { feedTimes: Array(FOOD_LIMIT_PER_HOUR).fill(NOW - 1000) } });
     const p = previewItem(s, apple.emoji, NOW)!;
     expect(p.refused).toBe('hourly-limit');
-    expect(effectNotes(p, false).join(' ')).toMatch(/last hour/);
+    expect(effectNotes(p, false)).toEqual([]);
   });
   it('prato de energia com energia cheia: aplica 0 de energia', () => {
     const k = dishKey('cha-de-orvalho');

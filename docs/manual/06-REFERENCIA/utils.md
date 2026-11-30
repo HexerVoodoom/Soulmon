@@ -3572,6 +3572,12 @@ Dono do REGISTRO §209 (31/10/2026): `resetAlignmentPoints` (zera `powerPoints`/
 **Dono de:** as FORMAS JÁ VISTAS dos Soulmon de outros jogadores na Biblioteca (REGISTRO §210, 31/10/2026): `{ [idDoJogador]: SeenForm[] }` na chave `STORAGE_KEYS.LIBRARY_FORMS`, só no aparelho (não vai no save em nuvem). Dedupe por estágio + URL, no máximo 8 formas por criatura, URL só de host permitido (`isSafeSpriteSrc`), leitura tolerante a lixo; junta com o histórico do amigo vindo de `community.js?action=forms`.
 **Consumidores:** `LibraryPage.tsx` (grava a forma atual ao carregar a lista e abre o modal com todas).
 
+### `src/utils/preloadImage.ts`
+**Dono de:** a pré-carga (download + `decode`) de imagem antes de ela entrar na tela (§P-PRECARGA-ROUND). Erro silencioso.
+**Exports:** `preloadImages(fontes)` — URL ou `background` CSS; nunca rejeita.
+**Chamado por:** `src/components/ArenaGame.tsx`, `src/components/DungeonGame.tsx`
+**Régua:** `preloadImage.test.ts`
+
 ### `src/utils/premiumFood.ts`
 **Dono de:** A COMIDA PREMIUM (chave de inventário `emoji + ★`, números, tetos por dia/semana, drop determinístico) — dono único; o USO mora em `specialItemUse.ts` e o drop em `careRules.completeTask`.
 **Exports:**
@@ -5078,6 +5084,10 @@ Toque na notificação → tela (29/11/2026). `sanitizeDestination` (lista fecha
 ### `src/utils/loadingSazonal.ts`
 **Dono de:** qual arte as telas de carregamento usam no mês (virada UTC de `arenaSeasonKey`): `indexarArtes`, `ARTES_SAZONAIS`, `mesDaTemporada`, `arteDoMes`, `aquecerArtesDoMes`. Arquivos `assets/brand/sazonal/loading-MM.webp` e `loading-dicas-MM.webp`.
 **Chamado por:** `IntroScreen.tsx`, `loading/TelaDoMes.tsx`, `loading/LoadingComDicas.tsx`. **Régua:** `loadingSazonal.test.ts`.
+
+### `src/utils/loadingMinimo.ts`
+**Dono de:** o tempo mínimo de uma tela de loading (`MINIMO_LOADING_MS`, 2 s; não soma com carga lenta): `restaDoMinimo`, `esperar`.
+**Chamado por:** `main.tsx` (splash), `loading/TelaDoMes.tsx`, `loading/LoadingComDicas.tsx`. **Régua:** `loading/LoadingComDicas.render.test.tsx`.
 
 ### `src/utils/dicasDeLoading.ts`
 **Dono de:** os textos PT e EN das dicas de carregamento (`DICAS`) e o rodízio (`proximaDica`). Só regras reais; cada dica cita o dono da regra em comentário.

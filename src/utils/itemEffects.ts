@@ -104,25 +104,15 @@ export function effectLines(key: string, nominal: ItemEffect, isPt: boolean, app
   return out;
 }
 
-/** Card de usar: o que NÃO entraria agora (teto de fome, energia, limite). */
+/** Card de usar: aviso de estado só para o que NÃO é comida. Comida não mostra aviso nenhum (dono, 30/11/2026). */
 export function effectNotes(p: ItemPreview, isPt: boolean): string[] {
-  if (p.refused === 'hourly-limit') return [isPt ? 'Barriga cheia: o limite de comidas da última hora foi atingido.' : 'Full belly: the food limit for the last hour was reached.'];
-  if (p.refused === 'daily-cap') return [isPt ? 'A comida premium de hoje já foi usada. Esta fica guardada.' : "Today's premium food was already used. This one is kept."];
+  if (p.nominal.hunger) return [];
   if (p.refused === 'already-full') {
     if (p.nominal.heal) return [isPt ? 'A vida já está cheia. O item fica guardado.' : 'Health is already full. The item is kept.'];
-    if (p.nominal.hunger) return [isPt ? 'A fome está quase cheia. O item fica guardado.' : 'Hunger is almost full. The item is kept.'];
     return [isPt ? 'A energia já está cheia. O item fica guardado.' : 'Energy is already full. The item is kept.'];
   }
   if (p.refused) return [];
-  const out: string[] = [];
-  const cut = (nom: number, got: number, full: string, part: string) => { if (nom > 0 && got < nom) out.push(got > 0 ? part : full); };
-  cut(p.nominal.hunger, p.applied.hunger,
-    isPt ? 'Agora: a fome já está cheia.' : 'Right now: hunger is already full.',
-    isPt ? `Agora: enche só ${hungerUnits(p.applied.hunger, true)}.` : `Right now: only fills ${hungerUnits(p.applied.hunger, false)}.`);
-  cut(p.nominal.energy, p.applied.energy,
-    isPt ? 'Agora: a energia já está cheia.' : 'Right now: energy is already full.',
-    isPt ? `Agora: entra só +${p.applied.energy} de energia.` : `Right now: only +${p.applied.energy} energy fits.`);
-  return out;
+  return p.nominal.energy > 0 && p.applied.energy <= 0 ? [isPt ? 'Agora: a energia já está cheia.' : 'Right now: energy is already full.'] : [];
 }
 
 /** Prato antes de usar (Restaurante, "Prato feito", Feira): quanto a fome enche + o efeito do prato. */

@@ -99,11 +99,11 @@ import { clearLegacy, loadLegacyEntries, mergeEntries, type CadernoEntry } from 
 import { sanitizeEquippedFrame } from './utils/frames';
 import { CROSSINGS_EMPTY, HOME_REGION, type CrossingsState } from './types/travessias';
 import { IntroScreen } from './components/IntroScreen';
-import { LoadingComDicas } from './components/loading/LoadingComDicas';
+import { LoadingComDicas, SeguraMinimo } from './components/loading/LoadingComDicas';
 import { CATEGORY_ATTRIBUTES, type ActivityCategory, XP_THRESHOLDS } from './types/attributes';
 import { type CareEvent } from './components/CareSystem';
 import { FORM_REQUIREMENTS, getStageLevel, canSelectWeekdays, getMaxEnergyForStage } from './types/progression';
-import { gaugeFull, gaugeContribution, gaugeGoalFor } from './utils/evolutionGauge';
+import { gaugeFull, pontosAoMudarDeEstagio, gaugeContribution, gaugeGoalFor } from './utils/evolutionGauge';
 import { addBonusTask, bonusActivityIdsOf, bonusTaskGaugeBonus, isBonusActivity } from './utils/bonusTask';
 import { weeklyBonusActivityToday, weeklyRetro, needsWeeklyRetro, makeWeeklyBonus, recordWeekStage, evolvedLastWeek, mondayOf } from './utils/weeklyRetro';
 import { glitchtamaDiasRestantes, glitchtamaExpiraEm, glitchtamaBuffAtivo } from './utils/glitchtamaBuff';
@@ -4163,7 +4163,7 @@ export default function App() {
         healthPoints: newHP,
         maxHealthPoints: getMaxHPForStage(newEvolutionStage),
         perfectDays: 0,
-        evolutionPoints: 0,
+        ...pontosAoMudarDeEstagio(prev, newEvolutionStage, 0),
         attributesSinceLastEvolution: { power: 0, harmony: 0, benevolence: 0 },
         // §209 (31/10/2026, dono): ao evoluir, Benevolência, Harmonia e Poder voltam a ZERO. O galho/elemento DESTA
         // evolução já foi decidido acima com os pontos de antes (`alvo`); o reset vem depois do uso.
@@ -5590,6 +5590,7 @@ export default function App() {
       maxActivityCap: FORM_REQUIREMENTS.rookie.cap,
       perfectDays: 0,
       evolutionPoints: 0,
+      megaPoints: undefined,
       powerPoints: 0,
       harmonyPoints: 0,
       benevolencePoints: 0,
@@ -7210,7 +7211,7 @@ export default function App() {
         healthPoints: newHP,
         maxHealthPoints: newHP,
         perfectDays: newPerfectDays,
-        evolutionPoints: newEvolutionPoints,
+        ...pontosAoMudarDeEstagio(prev, targetStage, newEvolutionPoints),
         degeneratedByHP: false,
         // Reset recent branch window — next evolution reflects habits going forward
         attributesSinceLastEvolution: { power: 0, harmony: 0, benevolence: 0 },
@@ -10693,6 +10694,7 @@ export default function App() {
           onVanish={vanishNightmare}
         />
         )}
+          <SeguraMinimo />
         </PresentationSlot>
       )}
 
@@ -10883,7 +10885,7 @@ export default function App() {
           />
         </Suspense>
       )}
-      <Toaster richColors position="top-right" />
+      <Toaster richColors />
     </div>
     </WakeToEnterProvider>
   );

@@ -18,8 +18,12 @@
 //
 // COLHEITA: concluída (14 dias cuidados), cada membro colhe 1 fruto por SEMANA
 // ISO. Fruto = bônus leve (Bits pequenos + item cosmético), NÃO substitui comida
-// (G-01). D-17: a árvore persiste por espécie; a cada virada de ano o nível sobe
-// 1 e o tier do fruto sobe 1 (teto `ARVORE_TIER_MAX`).
+// (G-01). D-17 (revisto 30/11/2026): a árvore persiste por espécie; o nível sobe 1
+// por estação dela COMPLETADA (planta madura) em ano anterior, e o tier do fruto
+// acompanha (teto `ARVORE_TIER_MAX`). Estação incompleta não sobe nada.
+// `claArvores:<gid>.completas` = `{ especie: [anos] }`, SEM TTL (com TTL de 400
+// dias e sem regravação o nível voltava a 1). O campo antigo (ano do 1º plantio)
+// fica no registro, intocado, e não é mais lido.
 //
 // Escritor único por chave: `claPlantioM:<gid>:<save>` (rega/proteção/colheita
 // de UMA pessoa). `claPlantio:<gid>` só é escrito ao PLANTAR; `claProt:<gid>:<dia>`
@@ -70,9 +74,9 @@ export function estacaoDoDia(day) {
   return { key: `${anoDaEstacao}-${estacao}`, estacao, especie: ESTACOES[estacao].especie, ano: anoDaEstacao };
 }
 
-/** Nível/tier da árvore da espécie plantada em `ano` (primeiro plantio em `primeiroAno`). */
-export function arvoreDe(primeiroAno, ano) {
-  const nivel = Math.min(ARVORE_NIVEL_MAX, Math.max(1, 1 + ano - primeiroAno));
+/** Nível/tier da árvore plantada em `ano`, dados os anos em que a espécie COMPLETOU. */
+export function arvoreDe(completas, ano) {
+  const nivel = Math.min(ARVORE_NIVEL_MAX, 1 + (completas ?? []).filter(a => a < ano).length);
   return { nivel, tier: Math.min(ARVORE_TIER_MAX, nivel) };
 }
 
@@ -139,15 +143,22 @@ async function gravarMembro(env, gid, save, m) {
   await kvOrThrow(env).put(plantioMembroKey(gid, save), JSON.stringify(m), { expirationTtl: PLANTIO_TTL });
   return m;
 }
-async function lerArvores(env, gid) {
-  const r = parse(await kvOrThrow(env).get(arvoresKey(gid)));
+/** `{ especie: [anos completados] }` (ordenado, sem repetição). Dado não confiável. */
+async function lerCompletas(env, gid) {
+  const c = parse(await kvOrThrow(env).get(arvoresKey(gid)))?.completas;
   const out = {};
-  // Chave legada entra na espécie nova; se as duas existem, vale o ano MAIS ANTIGO (a árvore já era mais velha).
-  for (const [k, v] of Object.entries(r ?? {})) {
-    const e = migrarEspecie(k);
-    if (ESPECIES.includes(e) && Number.isInteger(v)) out[e] = out[e] === undefined ? v : Math.min(out[e], v);
-  }
+  for (const e of ESPECIES) if (Array.isArray(c?.[e])) out[e] = [...new Set(c[e].filter(Number.isInteger))].sort((x, y) => x - y);
   return out;
+}
+
+/** Idempotente. Sem TTL de propósito: o nível da árvore não pode expirar. */
+async function registrarCompleta(env, gid, planta) {
+  const ano = +planta.season.slice(0, 4);
+  const completas = await lerCompletas(env, gid);
+  if (completas[planta.species]?.includes(ano)) return;
+  completas[planta.species] = [...(completas[planta.species] ?? []), ano].sort((x, y) => x - y);
+  const raw = parse(await kvOrThrow(env).get(arvoresKey(gid)));
+  await kvOrThrow(env).put(arvoresKey(gid), JSON.stringify({ ...raw, completas }));
 }
 
 /** Planta a espécie da estação de `hoje`. `{ok:false, reason:'already-planted'}` se já há planta nesta estação. */
@@ -155,12 +166,7 @@ export async function plantar(env, gid, save, hoje) {
   const est = estacaoDoDia(hoje);
   const atual = await lerPlanta(env, gid);
   if (atual && atual.season === est.key) return { ok: false, reason: 'already-planted' };
-  const arvores = await lerArvores(env, gid);
-  const primeiro = arvores[est.especie] ?? est.ano;
-  if (arvores[est.especie] === undefined) {
-    await kvOrThrow(env).put(arvoresKey(gid), JSON.stringify({ ...arvores, [est.especie]: est.ano }), { expirationTtl: PLANTIO_TTL });
-  }
-  const { nivel, tier } = arvoreDe(primeiro, est.ano);
+  const { nivel, tier } = arvoreDe((await lerCompletas(env, gid))[est.especie], est.ano);
   const planta = { v: 1, season: est.key, species: est.especie, plantedDay: hoje, by: save, nivel, tier };
   await kvOrThrow(env).put(plantioKey(gid), JSON.stringify(planta), { expirationTtl: PLANTIO_TTL });
   return { ok: true, planta };
@@ -169,11 +175,15 @@ export async function plantar(env, gid, save, hoje) {
 async function estado(env, g, hoje) {
   const planta = await lerPlanta(env, g.id);
   const est = estacaoDoDia(hoje);
-  if (!planta || planta.season !== est.key) return { est, planta: null };
+  if (!planta) return { est, planta: null };
   const membros = g.members.map(m => ({ save: m, desde: g.desde?.[m] }));
   const lidos = await Promise.all(g.members.map(m => lerMembro(env, g.id, m)));
   const membro = Object.fromEntries(g.members.map((m, i) => [m, lidos[i]]));
-  return { est, planta, membros, membro, cresc: avaliarCrescimento({ plantedDay: planta.plantedDay, today: hoje, membros, membro }) };
+  const cresc = avaliarCrescimento({ plantedDay: planta.plantedDay, today: hoje, membros, membro });
+  // A planta da estação passada também é avaliada: é a última chance de anotar que ela completou antes do próximo plantio.
+  if (cresc.mature) await registrarCompleta(env, g.id, planta);
+  if (planta.season !== est.key) return { est, planta: null };
+  return { est, planta, membros, membro, cresc };
 }
 
 /** Rega 1x/dia/membro, só com a função 'water' do dia (`funcaoAtribuida`; cliente antigo sem `claSortear` também). `reason`: 'no-plant' | 'grown' | 'no-draw' | 'already-watered'. */
@@ -287,16 +297,17 @@ export async function colher(env, g, save, hoje) {
  * A VISTA do plantio. Coletiva: nenhum número por pessoa (quem regou, quantos).
  * `stage` 0..4 derivado de dias cuidados; `rainhaRega` binário (`waterOk`).
  */
-/** A tarefa de hoje da pessoa (só o que o servidor sorteou e ainda não foi feito): 'water' | 'protect' | null. */
-function tarefaDe(m, hoje, c) {
-  if (c.mature || m.sorteio?.day !== hoje) return null;
-  if (m.sorteio.kind === 'water') return m.water.includes(hoje) ? null : 'water';
+/** A tarefa de hoje da pessoa (a função atribuída, sorteada ou não, e ainda não feita): 'water' | 'protect' | null. */
+function tarefaDe(g, m, eu, hoje, c) {
+  if (c.mature) return null;
+  if (funcaoDeHoje(g, m, eu, hoje) === 'water') return m.water.includes(hoje) ? null : 'water';
   return m.prot.includes(hoje) || c.todayProtected ? null : 'protect';
 }
 
 export async function vistaDoPlantio(env, g, eu, hoje) {
   const s = await estado(env, g, hoje);
-  const base = { season: s.est.estacao, seasonKey: s.est.key, species: s.est.especie, planted: !!s.planta };
+  // `completed`: anos completados por espécie, o mesmo para o clã todo (o app deriva o nível do Bosque daqui).
+  const base = { season: s.est.estacao, seasonKey: s.est.key, species: s.est.especie, planted: !!s.planta, completed: await lerCompletas(env, g.id) };
   if (!s.planta) return { ...base, canPlant: true, stage: 0, mature: false, level: null, tier: null, today: { waterOk: false, protectedToday: false }, mine: { wateredToday: false, canHarvest: false } };
   const c = s.cresc;
   const mine = s.membro[eu] ?? normalizarMembro(null);
@@ -310,6 +321,6 @@ export async function vistaDoPlantio(env, g, eu, hoje) {
     today: { waterOk: c.todayWatered, protectedToday: c.todayProtected },
     progressDays: c.cared, totalDays: PLANTIO_DIAS,
     underAttack: !c.mature && !c.todayProtected,
-    mine: { wateredToday: mine.water.includes(hoje), canHarvest: c.mature && !mine.harvest.includes(semanaDoDia(hoje)), task: tarefaDe(mine, hoje, c), canDraw: !c.mature && mine.sorteio?.day !== hoje },
+    mine: { wateredToday: mine.water.includes(hoje), canHarvest: c.mature && !mine.harvest.includes(semanaDoDia(hoje)), task: tarefaDe(g, mine, eu, hoje, c), canDraw: !c.mature && mine.sorteio?.day !== hoje },
   };
 }

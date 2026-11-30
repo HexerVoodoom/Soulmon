@@ -39,6 +39,9 @@ export async function onRequestPost(ctx) {
       try { await env.DB.prepare("DELETE FROM inscritos WHERE criado_dia < date('now','-12 months')").run(); } catch { limpezaDia = ''; }
     }
 
+    // Entrada direta pela Play (dono, 29/11): o cadastro fechou. A retencao acima continua rodando.
+    if (env.INSCRICAO === 'fechada') return erro(410, 'fechada');
+
     const texto = await request.text();
     if (new TextEncoder().encode(texto).length > MAX_CORPO) return erro(400, 'corpo');
     let c;

@@ -106,52 +106,50 @@ describe('Plantio / Jardim (L5-D2)', () => {
     expect(container.querySelector('[data-guild-bosque-entrar]')!.getAttribute('aria-label')).toBe('Entrar no bosque');
   });
 
-  it('terra vazia: planta sozinha (claPlantar), sem o jogador abrir nada', async () => {
+  it('terra vazia: nada se planta sozinho; "Plant the next tree" planta no toque', async () => {
     let atual: any = plantio({ species: 'cerejeira' });
     mockServer({
       claPlantio: () => ({ json: { plantio: atual } }),
       claPlantar: () => { atual = crescendo({ stage: 0, progress: 0, progressDays: 0 }); return { json: { plantio: atual } }; },
     });
-    const { container } = render(<GuildSheet {...base} room="grove" cla={{ onReward: vi.fn() }} />);
-    await waitFor(() => expect(calls.some(c => c.action === 'claPlantar')).toBe(true));
+    const { container } = render(<GuildSheet {...base} {...ingles} room="grove" cla={{ onReward: vi.fn() }} />);
+    await waitFor(() => expect(container.querySelector('[data-plantio-plantar]')).not.toBeNull());
+    expect(container.querySelector('[data-plantio-plantar]')!.textContent).toMatch(/Plant the next tree/);
+    expect(calls.some(c => c.action === 'claPlantar')).toBe(false);
+    fireEvent.click(container.querySelector('[data-plantio-plantar]')!);
     await waitFor(() => expect(container.querySelector('[data-plantio-planta]')).not.toBeNull());
     expect(calls.filter(c => c.action === 'claPlantar')).toHaveLength(1);
+    expect(container.querySelector('[data-plantio-plantar]')).toBeNull();
   });
 
-  it('a semente mostra "x / y" dias e o botão da ação do dia é "Tend the garden" (nada de Regar/Proteger)', async () => {
-    mockServer({ claPlantio: () => ({ json: { plantio: crescendo() } }) });
+  it('árvore crescendo: um botão só, com a função do dia vinda da vista; sem "Plant the next tree"', async () => {
+    mockServer({ claPlantio: () => ({ json: { plantio: comTarefa('water') } }) });
     const { container } = render(<GuildSheet {...base} {...ingles} room="grove" cla={{ onReward: vi.fn() }} />);
     await waitFor(() => expect(container.querySelector('[data-plantio-cuidar]')).not.toBeNull());
     expect(container.querySelector('[data-plantio-dias]')).toBeNull(); // card único: sem texto de semente/dias
-    expect(container.querySelector('[data-plantio-cuidar]')!.textContent).toMatch(/Tend the garden/);
-    expect(container.querySelector('[data-plantio-regar]')).toBeNull();
-    expect(container.querySelector('[data-plantio-proteger]')).toBeNull();
-    expect(container.querySelector('[data-plantio-colher]')).toBeNull();
+    expect(container.querySelector('[data-plantio-cuidar]')!.textContent).toMatch(/Water the Garden/);
+    for (const s of ['regar', 'proteger', 'colher', 'plantar']) expect(container.querySelector(`[data-plantio-${s}]`)).toBeNull();
   });
 
-  it('"Tend the garden" dispara claSortear; sorteado aguar: regar (claRegar) na hora e vira "regou hoje"', async () => {
-    let atual: any = crescendo();
+  it('função aguar: o toque rega (claRegar) na hora e vira "regou hoje", sem sortear', async () => {
+    let atual: any = comTarefa('water');
     mockServer({
       claPlantio: () => ({ json: { plantio: atual } }),
-      claSortear: () => { atual = comTarefa('water'); return { json: { plantio: atual, task: 'water' } }; },
       claRegar: () => { atual = crescendo({ mine: { wateredToday: true, canHarvest: false, task: null, canDraw: false } }); return { json: { plantio: atual } }; },
     });
     const { container } = render(<GuildSheet {...base} {...ingles} room="grove" cla={{ onReward: vi.fn() }} />);
     await waitFor(() => expect(container.querySelector('[data-plantio-cuidar]')).not.toBeNull());
     fireEvent.click(container.querySelector('[data-plantio-cuidar]')!);
-    await waitFor(() => expect(calls.some(c => c.action === 'claSortear')).toBe(true));
-    await waitFor(() => expect(calls.some(c => c.action === 'claRegar')).toBe(true));
     await waitFor(() => expect(container.querySelector('[data-plantio-regado]')).not.toBeNull());
-    expect(calls.some(c => c.action === 'claProteger')).toBe(false);
+    expect(calls.some(c => c.action === 'claProteger' || c.action === 'claSortear')).toBe(false);
     expect(container.querySelector('[data-plantio-cuidar]')).toBeNull();
     expect(container.querySelector('[data-plantio-erro]')).toBeNull();
   });
 
-  it('sorteado proteger: a defesa mostra 3 inimigos; vencer chama claProteger (a vitória é do cliente)', async () => {
-    let atual: any = crescendo();
+  it('função proteger: a defesa mostra 3 inimigos; vencer chama claProteger (a vitória é do cliente)', async () => {
+    let atual: any = comTarefa('protect');
     mockServer({
       claPlantio: () => ({ json: { plantio: atual } }),
-      claSortear: () => { atual = comTarefa('protect'); return { json: { plantio: atual, task: 'protect' } }; },
       claProteger: () => { atual = crescendo({ today: { waterOk: false, protectedToday: true }, mine: { wateredToday: false, canHarvest: false, task: null, canDraw: false } }); return { json: { plantio: atual } }; },
     });
     const { container } = render(<GuildSheet {...base} {...ingles} room="grove" cla={{ onReward: vi.fn() }} />);
@@ -215,20 +213,27 @@ describe('o Salão sem a ponte `cla` segue como antes', () => {
 });
 
 describe('Cuidar do Bosque: a meta do dia libera aguar/defender (Lilia explica)', () => {
-  const cresc = () => plantio({ species: 'cerejeira', planted: true, canPlant: false, stage: 1, progress: 21, progressDays: 3, totalDays: 14, level: 1, tier: 1, mine: { wateredToday: false, canHarvest: false, task: null, canDraw: true } });
+  const cresc = () => plantio({ species: 'cerejeira', planted: true, canPlant: false, stage: 1, progress: 21, progressDays: 3, totalDays: 14, level: 1, tier: 1, mine: { wateredToday: false, canHarvest: false, task: 'water', canDraw: true } });
   async function abrirBloqueado(extra: Record<string, unknown>, language: 'en-US' | 'pt-BR' = 'en-US') {
     mockServer({ claPlantio: () => ({ json: { plantio: cresc() } }) });
     const r = render(<GuildSheet {...base} language={language} metaDoDiaCumprida={false} room="grove" cla={{ onReward: vi.fn() }} {...extra} />);
     await waitFor(() => expect(r.container.querySelector('[data-plantio-cuidar]')).not.toBeNull());
     return r;
   }
-  it('1 faltando: a linha antes do toque e Lilia cita a tarefa; nada vai ao servidor', async () => {
+  it('1 faltando: botão inativo "Complete your tasks" e Lilia cita a tarefa; nada vai ao servidor', async () => {
     const { container } = await abrirBloqueado({ fioGoal: { done: 2, heart: 3, full: 5 }, pendentesDoDia: ['Read'] });
-    expect(container.querySelector('[data-plantio-tend-antes]')!.textContent).toBe("Finish today's tasks to tend the Grove (1 left)");
-    fireEvent.click(container.querySelector('[data-plantio-cuidar]')!);
+    const cta = container.querySelector('[data-plantio-cuidar]')!;
+    expect(cta.textContent).toMatch(/Complete your tasks$/);
+    expect(cta.getAttribute('aria-disabled')).toBe('true');
+    expect(cta.hasAttribute('data-sm2-inativo')).toBe(true);
+    fireEvent.click(cta);
     await waitFor(() => expect(container.querySelector('[data-plantio-lilia]')).not.toBeNull());
     await waitFor(() => expect(container.querySelector('[data-plantio-lilia]')!.textContent).toMatch(/You still need to finish Read to tend the Grove/));
-    expect(calls.some(c => c.action === 'claSortear')).toBe(false);
+    expect(calls.some(c => c.action !== 'claPlantio' && c.action.startsWith('cla'))).toBe(false);
+  });
+  it('zero tarefas: continua bloqueado', async () => {
+    const { container } = await abrirBloqueado({ fioGoal: { done: 0, heart: 0, full: 0 }, pendentesDoDia: [] }, 'pt-BR');
+    expect(container.querySelector('[data-plantio-cuidar]')!.textContent).toMatch(/Complete as tarefas$/);
   });
   it('2 faltando: cita as duas tarefas (EN e PT)', async () => {
     const { container } = await abrirBloqueado({ fioGoal: { done: 1, heart: 3, full: 5 }, pendentesDoDia: ['Read', 'Run', 'Nap'] });
@@ -236,7 +241,6 @@ describe('Cuidar do Bosque: a meta do dia libera aguar/defender (Lilia explica)'
     await waitFor(() => expect(container.querySelector('[data-plantio-lilia]')!.textContent).toMatch(/You still need to finish Read and Run to tend the Grove/), { timeout: 4000 });
     cleanup();
     const pt = await abrirBloqueado({ fioGoal: { done: 1, heart: 3, full: 5 }, pendentesDoDia: ['Ler', 'Correr'] }, 'pt-BR');
-    expect(pt.container.querySelector('[data-plantio-tend-antes]')!.textContent).toBe('Termine as tarefas de hoje para cuidar do Bosque (faltam 2)');
     fireEvent.click(pt.container.querySelector('[data-plantio-cuidar]')!);
     await waitFor(() => expect(pt.container.querySelector('[data-plantio-lilia]')!.textContent).toMatch(/Você ainda precisa terminar Ler e Correr para cuidar do Bosque/), { timeout: 4000 });
   });
@@ -249,13 +253,13 @@ describe('Cuidar do Bosque: a meta do dia libera aguar/defender (Lilia explica)'
     fireEvent.click(pt.container.querySelector('[data-plantio-cuidar]')!);
     await waitFor(() => expect(pt.container.querySelector('[data-plantio-lilia]')!.textContent).toMatch(/Faltam 5 tarefas para você poder cuidar do Bosque/), { timeout: 4000 });
   });
-  it('0 faltando (meta cumprida): sem linha, sem Lilia, o CTA sorteia (claSortear)', async () => {
-    mockServer({ claPlantio: () => ({ json: { plantio: cresc() } }), claSortear: () => ({ json: { plantio: cresc(), task: null } }) });
+  it('meta cumprida: sem Lilia, o botão diz a função do dia e age', async () => {
+    mockServer({ claPlantio: () => ({ json: { plantio: cresc() } }), claRegar: () => ({ json: { plantio: cresc() } }) });
     const { container } = render(<GuildSheet {...base} language="en-US" room="grove" cla={{ onReward: vi.fn() }} />);
     await waitFor(() => expect(container.querySelector('[data-plantio-cuidar]')).not.toBeNull());
-    expect(container.querySelector('[data-plantio-tend-antes]')).toBeNull();
+    expect(container.querySelector('[data-plantio-cuidar]')!.textContent).toMatch(/Water the Garden/);
     fireEvent.click(container.querySelector('[data-plantio-cuidar]')!);
-    await waitFor(() => expect(calls.some(c => c.action === 'claSortear')).toBe(true));
+    await waitFor(() => expect(calls.some(c => c.action === 'claRegar')).toBe(true));
     expect(container.querySelector('[data-plantio-lilia]')).toBeNull();
   });
 });

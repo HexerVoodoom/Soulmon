@@ -135,18 +135,18 @@ describe('a virada credita o gauge', () => {
     expect(r.evolutionPoints).toBe(7);
   });
 
-  describe('16/11/2026: a barra do Ultra só acumula com as 3 megas liberadas', () => {
+  describe('30/11/2026: a barra do Ultra acumula desde a 1ª mega; o Ultra pede as 3', () => {
     type ResetUltra = { evolutionStage: string; evolutionPoints: number; lastDayReport: { gaugeGain: number } };
     const MEGA = { evolutionStage: 'mega-power', currentBranch: 'power', evolutionPoints: 100 };
-    it('1 mega: nada entra, nada sai (pontos guardados) e o relatório não promete ganho', () => {
+    it('1 mega: o ganho do dia entra', () => {
       const r: ResetUltra = computeDailyReset(st(6, 6, { ...MEGA, unlockedEvolutions: ['mega-power'] }) as never, { now: NOW });
-      expect(r.evolutionPoints).toBe(100);
-      expect(r.lastDayReport.gaugeGain).toBe(0);
+      expect(r.evolutionPoints).toBe(106);
+      expect(r.lastDayReport.gaugeGain).toBe(6);
     });
     it('1 mega com a barra ANTIGA já cheia: não evolui ao Ultra e não perde o acumulado', () => {
       const r: ResetUltra = computeDailyReset(st(6, 6, { ...MEGA, evolutionPoints: ULTRA_PATIENCE_POINTS + 30, unlockedEvolutions: ['mega-power'] }) as never, { now: NOW });
       expect(r.evolutionStage).toBe('mega-power');
-      expect(r.evolutionPoints).toBe(ULTRA_PATIENCE_POINTS + 30);
+      expect(r.evolutionPoints).toBe(ULTRA_PATIENCE_POINTS + 36);
     });
     it('3 megas: o ganho do dia entra normalmente (teto do mega)', () => {
       const r: ResetUltra = computeDailyReset(st(6, 6, { ...MEGA, unlockedEvolutions: TRES_MEGAS }) as never, { now: NOW });
