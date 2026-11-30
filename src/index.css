@@ -8041,119 +8041,6 @@ html:not([data-ui="minimal"]) .sm2-moldura-modal--correio .sm2-area-back[data-ba
 .sm2-carta__premio img { flex: none; width: 48px; height: 48px; object-fit: contain; image-rendering: pixelated; }
 .sm2-carta__premio p { margin: 0; min-width: 0; font-size: var(--sm2-text-sm); line-height: 1.45; }
 
-/* MODAL DE RESULTADO DE FORJA (23/11/2026): arte + nome + efeito no popup central; largura vem do `ModalSheet` (<= 328px), nada fixo aqui. */
-.sm2-forja-resultado { display: grid; justify-items: center; gap: var(--sm2-space-2); text-align: center; padding: var(--sm2-space-2) 0; }
-.sm2-forja-resultado-arte { display: inline-flex; align-items: center; justify-content: center; min-width: 56px; min-height: 56px; }
-.sm2-forja-resultado-arte img { max-width: 100%; height: auto; object-fit: contain; }
-.sm2-forja-resultado-nome { font-size: var(--sm2-text-lg); color: var(--sm2-ink); overflow-wrap: anywhere; }
-.sm2-forja-resultado-efeito { margin: 0; color: var(--sm2-muted); overflow-wrap: anywhere; }
-.sm2-forja-resultado-acoes { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sm2-space-2); }
-/* Aviso Sim/Não de encerrar a sessão (15.3): botões lado a lado, cabem em 360 px. */
-.sm2-encerrar-acoes { display: flex; justify-content: center; gap: var(--sm2-space-2); }
-.sm2-encerrar-acoes > button { flex: 1 1 0; min-width: 0; }
-.sm2-encerrar-texto { margin: 0; text-align: center; color: var(--sm2-ink); font-size: var(--sm2-text-sm); }
-
-/* NOVA TAREFA / NOVO HÁBITO — espaçamento (PR i). Escala única: seções a --sm2-space-4; rótulo↔controle e chips↔energias a --sm2-space-2/-3.
-   O corpo é o ÚNICO filho do rolável do `ModalSheet` (que traz o gap 18 próprio): o respiro do topo afasta o campo da barra de título e o de baixo
-   (rodapé fixo = 16 + alvo 44 + 16 + safe-area, mais folga) deixa "Quando pretendo fazer"/"Prazo" rolarem para fora de trás de Cancelar/Salvar. */
-/* Textura de pedra do fundo da Nova tarefa/hábito: 6% (era 60%), pelo token `--sm2-moldura-fill-op` da moldura (24/11/2026, dono). */
-.sm2-moldura-sheet:has(.sm2-nova-corpo) { --sm2-moldura-fill-op: .06 !important; }
-/* ESCOLHEDOR Hábito/Tarefa (`CreateChoicePopup.tsx`): bottom sheet simples, ancorado na base, só tokens. */
-.sm2-escolhedor-veu { position: fixed; inset: 0; z-index: 120; background: rgba(4, 18, 20, .55); display: flex; align-items: flex-end; justify-content: center; }
-.sm2-escolhedor { box-sizing: border-box; width: 100%; max-width: 480px; display: flex; flex-direction: column; gap: var(--sm2-space-3); padding: var(--sm2-space-3) var(--sm2-space-4) calc(var(--sm2-space-4) + env(safe-area-inset-bottom, 0px)); background: var(--sm2-surface); border-radius: var(--sm2-radius-lg) var(--sm2-radius-lg) 0 0; color: var(--sm2-ink); }
-.sm2-escolhedor__alca { align-self: center; min-width: 36px; height: 4px; border-radius: 2px; background: var(--sm2-line); }
-.sm2-escolhedor__op { box-sizing: border-box; min-height: 52px; width: 100%; display: flex; align-items: center; gap: var(--sm2-space-3); padding: 0 var(--sm2-space-4); border: 1px solid var(--sm2-line); border-radius: var(--sm2-radius-md); background: var(--sm2-surface-2); color: var(--sm2-ink); font-family: var(--sm2-font-text); font-size: var(--sm2-text-lg); font-weight: 600; cursor: pointer; text-align: center; justify-content: center; }
-.sm2-escolhedor__op img { flex-shrink: 0; image-rendering: pixelated; }
-.sm2-escolhedor__op:active { background: var(--sm2-primary-soft); }
-.sm2-escolhedor__op:focus-visible { outline: 2px solid var(--sm2-primary-ink); outline-offset: 2px; }
-.sm2-nova-corpo {
-  --sm2-nova-rodape: calc(var(--sm2-space-4) + 44px + var(--sm2-space-4) + env(safe-area-inset-bottom, 0px));
-  display: flex; flex-direction: column; gap: var(--sm2-space-4);
-  padding-top: var(--sm2-space-5);
-  padding-bottom: calc(var(--sm2-nova-rodape) + var(--sm2-space-4));
-}
-/* Editar hábito/tarefa reusam o corpo; com "Excluir" o rodapé ganha uma linha (44 + gap 8). */
-.sm2-nova-corpo[data-edit-corpo="excluir"] { --sm2-nova-rodape: calc(var(--sm2-space-4) + 44px + 8px + 44px + var(--sm2-space-4) + env(safe-area-inset-bottom, 0px)); }
-.sm2-nova-form { display: flex; flex-direction: column; gap: var(--sm2-space-4); margin: 0; }
-.sm2-nova-cat { display: flex; flex-direction: column; gap: var(--sm2-space-2); }
-
-/* Anel de ramo de evolução (tarefa 23) */
-.sm2-evo-ring { position: relative; display: inline-flex; align-items: center; justify-content: center; inline-size: 36px; block-size: 36px; }
-.sm2-evo-ring-trilho { stroke: var(--sm2-line, rgba(127,127,127,.25)); }
-.sm2-evo-ring-arco { stroke: var(--sm2-ring-color, var(--sm2-primary-ink)); transition: stroke-dashoffset .4s ease; }
-.sm2-evo-ring-num { position: absolute; font-size: var(--sm2-text-xs); line-height: 1; color: var(--sm2-ink, inherit); }
-/* Centro de Evolução (P5): menu de 2 botões dentro da folha do prédio; nome da forma com o cadeado à direita; o desfazer do traço centrado sob a árvore. */
-.sm2-lab-choice { display: grid; gap: var(--sm2-space-2); padding-block: var(--sm2-space-2); }
-.sm2-lab-choice > button { inline-size: 100%; }
-.sm2-evo-namerow { flex-wrap: wrap; gap: var(--sm2-space-2); position: relative; inline-size: 100%; display: flex; align-items: center; justify-content: center; padding-inline: 48px; box-sizing: border-box; }
-.sm2-evo-lock { position: absolute; inset-inline-end: 0; inset-block-start: 50%; transform: translateY(-50%); min-inline-size: 44px; min-block-size: 44px; display: inline-flex; align-items: center; justify-content: center; padding: 0; border: 0; background: none; box-shadow: none; color: var(--sm2-ink-muted, var(--sm2-ink)); cursor: pointer; }
-.sm2-evo-lock[aria-pressed="true"] { color: var(--sm2-primary-ink); }
-.sm2-evo-revert { display: flex; justify-content: center; margin-block-start: var(--sm2-space-5); }
-
-/* DaySquares — os 7 quadrados Dom→Sáb (filtros da Home e, depois, o "Quando"). 7 colunas iguais: em 360px (328 úteis) cada uma tem ≥ 44px com 2px de vão. */
-.sm2-day-squares { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--sm2-space-half, 2px); inline-size: 100%; box-sizing: border-box; }
-.sm2-day-square { min-block-size: 44px; min-inline-size: 0; padding: 0; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--sm2-line); border-radius: var(--sm2-radius-sm); background-color: var(--sm2-surface); color: var(--sm2-ink); font-family: var(--sm2-font-text); font-size: var(--sm2-text-xs); line-height: var(--sm2-leading-body); cursor: pointer; transition: background-color var(--sm2-dur-tap) var(--sm2-ease), color var(--sm2-dur-tap) var(--sm2-ease); }
-.sm2-day-square[aria-pressed="true"] { background-color: var(--sm2-primary-fill); color: var(--sm2-on-primary); border-color: transparent; }
-.sm2-day-square:disabled { opacity: 0.4; cursor: default; }
-[data-quando] { display: flex; flex-direction: column; gap: var(--sm2-space-2); min-inline-size: 0; }
-[data-quando-titulo] { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: var(--sm2-space-4); min-inline-size: 0; }
-/* Box Poder/Harmonia/Benevolência (spec 2.1/3.3, 29/11/2026): o mesmo em toda área de atividade. */
-.sm2-attr-box { display: flex; flex-wrap: wrap; justify-content: space-around; align-items: center; gap: var(--sm2-space-1); box-sizing: border-box; min-block-size: 44px; padding: var(--sm2-space-2) var(--sm2-space-1); border: 1px solid var(--sm2-line); border-radius: var(--sm2-radius-md); background: var(--sm2-surface-2); }
-/* Arte final do Evolution Center (P5 evo-assets): conectores A, nó A, cadeado B. */
-.sm2-evo-ligacao { position: relative; inline-size: 100%; block-size: var(--sm2-space-5); margin-block: 0; --sm2-evo-fio: 2px; }
-.sm2-evo-ligacao--join { transform: scaleY(-1); }
-/* Branch RETO em CSS: tronco desce do nome, traço horizontal do centro da 1ª ao centro da 3ª coluna, 3 descidas na cor do ramo. */
-.sm2-evo-lig__tronco, .sm2-evo-lig__barra, .sm2-evo-lig__descida { position: absolute; display: block; border-radius: 1px; }
-.sm2-evo-lig__tronco { inset-inline-start: calc(50% - var(--sm2-evo-fio) / 2); inline-size: var(--sm2-evo-fio); inset-block-start: 0; block-size: 50%; background: var(--sm2-muted); }
-.sm2-evo-lig__barra { inset-inline: calc(100% / 6 - var(--sm2-space-2) / 3); inset-block-start: calc(50% - var(--sm2-evo-fio) / 2); block-size: var(--sm2-evo-fio); background: linear-gradient(90deg, var(--sm2-evo-poder), var(--sm2-evo-harmonia) 50%, var(--sm2-evo-bene)); }
-.sm2-evo-lig__descida { inset-block-start: 50%; block-size: 50%; inline-size: var(--sm2-evo-fio); }
-/* Centros reais das colunas: a grade `.sm2-evo-caminhos` tem column-gap var(--sm2-space-2), então o centro da 1ª é 1/6 − gap/3 e o da 3ª é 5/6 + gap/3. */
-.sm2-evo-lig__descida--esq { inset-inline-start: calc(100% / 6 - var(--sm2-space-2) / 3 - var(--sm2-evo-fio) / 2); }
-.sm2-evo-lig__descida--meio { inset-inline-start: calc(50% - var(--sm2-evo-fio) / 2); }
-.sm2-evo-lig__descida--dir { inset-inline-start: calc(100% * 5 / 6 + var(--sm2-space-2) / 3 - var(--sm2-evo-fio) / 2); }
-.sm2-evo-lig__descida[data-conector="inativo"] { opacity: .7; }
-/* Tracinhos 2px na cor do ramo: valor→nó, nó→nome e entre nós. */
-.sm2-evo-tracinho { display: block; flex: none; inline-size: 2px; border-radius: 1px; background: var(--sm2-tracinho, var(--sm2-muted)); }
-.sm2-evo-lock-img { display: block; inline-size: 28px; block-size: 28px; }
-/* Nó A (24/11/2026): SÓ o anel de 2px em CSS, sem miolo preto; o estado vem do contorno. */
-.sm2-evo-no-arte { border-radius: 50%; box-sizing: border-box; border: 2px solid var(--sm2-no-cor, var(--sm2-primary-deep)); pointer-events: none; }
-.sm2-evo-no-arte[data-node-art="current"] { border-color: var(--sm2-no-cor, var(--sm2-primary-ink)); }
-.sm2-evo-no-arte[data-node-art="forecast"] { border-style: dashed; }
-.sm2-evo-no-arte[data-node-art="locked"] { border-color: color-mix(in srgb, var(--sm2-no-cor, var(--sm2-muted)) 45%, transparent); }
-.sm2-evo-no-arte[data-busy="true"] { opacity: .75; border-style: dashed; }
-/* Aro de arte do nó (spec §25.1): o estado vai no brilho/apagamento; a cor do ramo acende o aro atual e o previsto. */
-.sm2-evo-aro { display: block; }
-.sm2-evo-aro[data-node-art="current"] { filter: drop-shadow(0 0 6px var(--sm2-no-cor, var(--sm2-primary-ink))); }
-.sm2-evo-aro[data-node-art="forecast"] { opacity: .75; filter: drop-shadow(0 0 3px var(--sm2-no-cor, var(--sm2-primary-deep))); }
-.sm2-evo-aro[data-node-art="reached"] { filter: drop-shadow(0 0 2px var(--sm2-no-cor, transparent)); }
-.sm2-evo-aro[data-node-art="locked"] { opacity: .45; filter: grayscale(1); }
-.sm2-evo-aro[data-busy="true"] { opacity: .6; }
-/* Cabeçalho ilustrado dos cards do Bosque (spec §13, 960×320). */
-.sm2-grove-card-art { display: block; width: 100%; height: auto; aspect-ratio: 3 / 1; object-fit: cover; border-radius: var(--sm2-radius-md); }
-
-/* Barra de evolução B (`evolution/EvoBar.tsx`): moldura 480×128 por largura do contêiner; canal medido no PNG (x 19–456, y 58–68). */
-.sm2-evo-barra { position: relative; inline-size: 100%; aspect-ratio: 480 / 128; margin-block: -5%; }
-.sm2-evo-barra__moldura { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; pointer-events: none; }
-.sm2-evo-barra__canal { position: absolute; inset-inline-start: 3.96%; inset-inline-end: 4.9%; inset-block-start: 45.3%; block-size: 8.6%; border-radius: 2px; overflow: visible; }
-
-.sm2-evo-segurada { display: inline-flex; align-items: center; min-block-size: 24px; padding-inline: var(--sm2-space-2); border-radius: 999px; background: var(--sm2-primary-soft); color: var(--sm2-primary-ink); font-family: var(--sm2-font-text); font-size: var(--sm2-text-xs); font-weight: 600; letter-spacing: .04em; }
-
-/* DRIVE: navegar entre itens no pop-up de detalhe (swipe + setas). Animação curta; o bloco canônico de movimento reduzido zera a duração. */
-.sm2-drive-nav-conteudo { touch-action: pan-y; }
-.sm2-drive-nav-conteudo[data-anim] { animation: sm2-drive-nav-in .16s ease-out; }
-.sm2-drive-nav-conteudo[data-dir="prev"] { --sm2-drive-nav-dx: -12px; }
-.sm2-drive-nav-conteudo[data-dir="next"] { --sm2-drive-nav-dx: 12px; }
-@keyframes sm2-drive-nav-in { from { opacity: 0; transform: translateX(var(--sm2-drive-nav-dx, 0)); } to { opacity: 1; transform: none; } }
-.sm2-drive-nav { display: flex; justify-content: space-between; align-items: center; margin-top: 4px; }
-.sm2-drive-nav-btn { box-sizing: border-box; inline-size: 44px; block-size: 44px; padding: 0; display: flex; align-items: center; justify-content: center; border: 0; background: transparent; color: var(--sm2-ink); cursor: pointer; border-radius: var(--sm2-radius-sm); }
-.sm2-drive-nav-btn:focus-visible { outline: 2px solid var(--sm2-primary-ink); outline-offset: 2px; }
-.sm2-drive-nav-btn:disabled { opacity: .3; cursor: default; }
-[data-element-cell][data-last="1"], [data-bestiary-open][data-last="1"] { outline: 2px solid var(--sm2-primary-ink); outline-offset: -2px; border-radius: var(--sm2-radius-sm); }
-
-/* >>> UI MINIMAL */
-/* CSS da pele minimal (`html[data-ui="minimal"]`) mora SÓ aqui, sem arte (url/--arte/border-image). Hoje vazio: a minimal é a base de tokens. */
-/* <<< UI MINIMAL */
-
 /* ── HOME NOVA (dono, 29/11/2026: "é pra ficar exatamente assim") ──────────
    Mockup 379×818. Fundo e moldura ficam na camada `.sm2-home-bg` (fixed, z 0,
    sem toque), ATRÁS de toda a UI. Só no tema escuro: a arte é noturna e a tinta
@@ -8354,6 +8241,119 @@ html:not([data-ui="minimal"]) .sm2-moldura-modal--correio .sm2-area-back[data-ba
 [data-theme="dark"] [data-home-scroll] .sm2-ritual ~ .sm3-secao { padding: 17px 0 14px 2px; border-top: 1px solid var(--sm2-line); }
 [data-theme="dark"] [data-home-scroll] .sm2-ritual-row { min-height: 51px; gap: 4px !important; }
 [data-theme="dark"] [data-home-scroll] [data-ritual-below]:empty { padding: 0 !important; }
+/* MODAL DE RESULTADO DE FORJA (23/11/2026): arte + nome + efeito no popup central; largura vem do `ModalSheet` (<= 328px), nada fixo aqui. */
+.sm2-forja-resultado { display: grid; justify-items: center; gap: var(--sm2-space-2); text-align: center; padding: var(--sm2-space-2) 0; }
+.sm2-forja-resultado-arte { display: inline-flex; align-items: center; justify-content: center; min-width: 56px; min-height: 56px; }
+.sm2-forja-resultado-arte img { max-width: 100%; height: auto; object-fit: contain; }
+.sm2-forja-resultado-nome { font-size: var(--sm2-text-lg); color: var(--sm2-ink); overflow-wrap: anywhere; }
+.sm2-forja-resultado-efeito { margin: 0; color: var(--sm2-muted); overflow-wrap: anywhere; }
+.sm2-forja-resultado-acoes { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sm2-space-2); }
+/* Aviso Sim/Não de encerrar a sessão (15.3): botões lado a lado, cabem em 360 px. */
+.sm2-encerrar-acoes { display: flex; justify-content: center; gap: var(--sm2-space-2); }
+.sm2-encerrar-acoes > button { flex: 1 1 0; min-width: 0; }
+.sm2-encerrar-texto { margin: 0; text-align: center; color: var(--sm2-ink); font-size: var(--sm2-text-sm); }
+
+/* NOVA TAREFA / NOVO HÁBITO — espaçamento (PR i). Escala única: seções a --sm2-space-4; rótulo↔controle e chips↔energias a --sm2-space-2/-3.
+   O corpo é o ÚNICO filho do rolável do `ModalSheet` (que traz o gap 18 próprio): o respiro do topo afasta o campo da barra de título e o de baixo
+   (rodapé fixo = 16 + alvo 44 + 16 + safe-area, mais folga) deixa "Quando pretendo fazer"/"Prazo" rolarem para fora de trás de Cancelar/Salvar. */
+/* Textura de pedra do fundo da Nova tarefa/hábito: 6% (era 60%), pelo token `--sm2-moldura-fill-op` da moldura (24/11/2026, dono). */
+.sm2-moldura-sheet:has(.sm2-nova-corpo) { --sm2-moldura-fill-op: .06 !important; }
+/* ESCOLHEDOR Hábito/Tarefa (`CreateChoicePopup.tsx`): bottom sheet simples, ancorado na base, só tokens. */
+.sm2-escolhedor-veu { position: fixed; inset: 0; z-index: 120; background: rgba(4, 18, 20, .55); display: flex; align-items: flex-end; justify-content: center; }
+.sm2-escolhedor { box-sizing: border-box; width: 100%; max-width: 480px; display: flex; flex-direction: column; gap: var(--sm2-space-3); padding: var(--sm2-space-3) var(--sm2-space-4) calc(var(--sm2-space-4) + env(safe-area-inset-bottom, 0px)); background: var(--sm2-surface); border-radius: var(--sm2-radius-lg) var(--sm2-radius-lg) 0 0; color: var(--sm2-ink); }
+.sm2-escolhedor__alca { align-self: center; min-width: 36px; height: 4px; border-radius: 2px; background: var(--sm2-line); }
+.sm2-escolhedor__op { box-sizing: border-box; min-height: 52px; width: 100%; display: flex; align-items: center; gap: var(--sm2-space-3); padding: 0 var(--sm2-space-4); border: 1px solid var(--sm2-line); border-radius: var(--sm2-radius-md); background: var(--sm2-surface-2); color: var(--sm2-ink); font-family: var(--sm2-font-text); font-size: var(--sm2-text-lg); font-weight: 600; cursor: pointer; text-align: center; justify-content: center; }
+.sm2-escolhedor__op img { flex-shrink: 0; image-rendering: pixelated; }
+.sm2-escolhedor__op:active { background: var(--sm2-primary-soft); }
+.sm2-escolhedor__op:focus-visible { outline: 2px solid var(--sm2-primary-ink); outline-offset: 2px; }
+.sm2-nova-corpo {
+  --sm2-nova-rodape: calc(var(--sm2-space-4) + 44px + var(--sm2-space-4) + env(safe-area-inset-bottom, 0px));
+  display: flex; flex-direction: column; gap: var(--sm2-space-4);
+  padding-top: var(--sm2-space-5);
+  padding-bottom: calc(var(--sm2-nova-rodape) + var(--sm2-space-4));
+}
+/* Editar hábito/tarefa reusam o corpo; com "Excluir" o rodapé ganha uma linha (44 + gap 8). */
+.sm2-nova-corpo[data-edit-corpo="excluir"] { --sm2-nova-rodape: calc(var(--sm2-space-4) + 44px + 8px + 44px + var(--sm2-space-4) + env(safe-area-inset-bottom, 0px)); }
+.sm2-nova-form { display: flex; flex-direction: column; gap: var(--sm2-space-4); margin: 0; }
+.sm2-nova-cat { display: flex; flex-direction: column; gap: var(--sm2-space-2); }
+
+/* Anel de ramo de evolução (tarefa 23) */
+.sm2-evo-ring { position: relative; display: inline-flex; align-items: center; justify-content: center; inline-size: 36px; block-size: 36px; }
+.sm2-evo-ring-trilho { stroke: var(--sm2-line, rgba(127,127,127,.25)); }
+.sm2-evo-ring-arco { stroke: var(--sm2-ring-color, var(--sm2-primary-ink)); transition: stroke-dashoffset .4s ease; }
+.sm2-evo-ring-num { position: absolute; font-size: var(--sm2-text-xs); line-height: 1; color: var(--sm2-ink, inherit); }
+/* Centro de Evolução (P5): menu de 2 botões dentro da folha do prédio; nome da forma com o cadeado à direita; o desfazer do traço centrado sob a árvore. */
+.sm2-lab-choice { display: grid; gap: var(--sm2-space-2); padding-block: var(--sm2-space-2); }
+.sm2-lab-choice > button { inline-size: 100%; }
+.sm2-evo-namerow { flex-wrap: wrap; gap: var(--sm2-space-2); position: relative; inline-size: 100%; display: flex; align-items: center; justify-content: center; padding-inline: 48px; box-sizing: border-box; }
+.sm2-evo-lock { position: absolute; inset-inline-end: 0; inset-block-start: 50%; transform: translateY(-50%); min-inline-size: 44px; min-block-size: 44px; display: inline-flex; align-items: center; justify-content: center; padding: 0; border: 0; background: none; box-shadow: none; color: var(--sm2-ink-muted, var(--sm2-ink)); cursor: pointer; }
+.sm2-evo-lock[aria-pressed="true"] { color: var(--sm2-primary-ink); }
+.sm2-evo-revert { display: flex; justify-content: center; margin-block-start: var(--sm2-space-5); }
+
+/* DaySquares — os 7 quadrados Dom→Sáb (filtros da Home e, depois, o "Quando"). 7 colunas iguais: em 360px (328 úteis) cada uma tem ≥ 44px com 2px de vão. */
+.sm2-day-squares { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--sm2-space-half, 2px); inline-size: 100%; box-sizing: border-box; }
+.sm2-day-square { min-block-size: 44px; min-inline-size: 0; padding: 0; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--sm2-line); border-radius: var(--sm2-radius-sm); background-color: var(--sm2-surface); color: var(--sm2-ink); font-family: var(--sm2-font-text); font-size: var(--sm2-text-xs); line-height: var(--sm2-leading-body); cursor: pointer; transition: background-color var(--sm2-dur-tap) var(--sm2-ease), color var(--sm2-dur-tap) var(--sm2-ease); }
+.sm2-day-square[aria-pressed="true"] { background-color: var(--sm2-primary-fill); color: var(--sm2-on-primary); border-color: transparent; }
+.sm2-day-square:disabled { opacity: 0.4; cursor: default; }
+[data-quando] { display: flex; flex-direction: column; gap: var(--sm2-space-2); min-inline-size: 0; }
+[data-quando-titulo] { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: var(--sm2-space-4); min-inline-size: 0; }
+/* Box Poder/Harmonia/Benevolência (spec 2.1/3.3, 29/11/2026): o mesmo em toda área de atividade. */
+.sm2-attr-box { display: flex; flex-wrap: wrap; justify-content: space-around; align-items: center; gap: var(--sm2-space-1); box-sizing: border-box; min-block-size: 44px; padding: var(--sm2-space-2) var(--sm2-space-1); border: 1px solid var(--sm2-line); border-radius: var(--sm2-radius-md); background: var(--sm2-surface-2); }
+/* Arte final do Evolution Center (P5 evo-assets): conectores A, nó A, cadeado B. */
+.sm2-evo-ligacao { position: relative; inline-size: 100%; block-size: var(--sm2-space-5); margin-block: 0; --sm2-evo-fio: 2px; }
+.sm2-evo-ligacao--join { transform: scaleY(-1); }
+/* Branch RETO em CSS: tronco desce do nome, traço horizontal do centro da 1ª ao centro da 3ª coluna, 3 descidas na cor do ramo. */
+.sm2-evo-lig__tronco, .sm2-evo-lig__barra, .sm2-evo-lig__descida { position: absolute; display: block; border-radius: 1px; }
+.sm2-evo-lig__tronco { inset-inline-start: calc(50% - var(--sm2-evo-fio) / 2); inline-size: var(--sm2-evo-fio); inset-block-start: 0; block-size: 50%; background: var(--sm2-muted); }
+.sm2-evo-lig__barra { inset-inline: calc(100% / 6 - var(--sm2-space-2) / 3); inset-block-start: calc(50% - var(--sm2-evo-fio) / 2); block-size: var(--sm2-evo-fio); background: linear-gradient(90deg, var(--sm2-evo-poder), var(--sm2-evo-harmonia) 50%, var(--sm2-evo-bene)); }
+.sm2-evo-lig__descida { inset-block-start: 50%; block-size: 50%; inline-size: var(--sm2-evo-fio); }
+/* Centros reais das colunas: a grade `.sm2-evo-caminhos` tem column-gap var(--sm2-space-2), então o centro da 1ª é 1/6 − gap/3 e o da 3ª é 5/6 + gap/3. */
+.sm2-evo-lig__descida--esq { inset-inline-start: calc(100% / 6 - var(--sm2-space-2) / 3 - var(--sm2-evo-fio) / 2); }
+.sm2-evo-lig__descida--meio { inset-inline-start: calc(50% - var(--sm2-evo-fio) / 2); }
+.sm2-evo-lig__descida--dir { inset-inline-start: calc(100% * 5 / 6 + var(--sm2-space-2) / 3 - var(--sm2-evo-fio) / 2); }
+.sm2-evo-lig__descida[data-conector="inativo"] { opacity: .7; }
+/* Tracinhos 2px na cor do ramo: valor→nó, nó→nome e entre nós. */
+.sm2-evo-tracinho { display: block; flex: none; inline-size: 2px; border-radius: 1px; background: var(--sm2-tracinho, var(--sm2-muted)); }
+.sm2-evo-lock-img { display: block; inline-size: 28px; block-size: 28px; }
+/* Nó A (24/11/2026): SÓ o anel de 2px em CSS, sem miolo preto; o estado vem do contorno. */
+.sm2-evo-no-arte { border-radius: 50%; box-sizing: border-box; border: 2px solid var(--sm2-no-cor, var(--sm2-primary-deep)); pointer-events: none; }
+.sm2-evo-no-arte[data-node-art="current"] { border-color: var(--sm2-no-cor, var(--sm2-primary-ink)); }
+.sm2-evo-no-arte[data-node-art="forecast"] { border-style: dashed; }
+.sm2-evo-no-arte[data-node-art="locked"] { border-color: color-mix(in srgb, var(--sm2-no-cor, var(--sm2-muted)) 45%, transparent); }
+.sm2-evo-no-arte[data-busy="true"] { opacity: .75; border-style: dashed; }
+/* Aro de arte do nó (spec §25.1): o estado vai no brilho/apagamento; a cor do ramo acende o aro atual e o previsto. */
+.sm2-evo-aro { display: block; }
+.sm2-evo-aro[data-node-art="current"] { filter: drop-shadow(0 0 6px var(--sm2-no-cor, var(--sm2-primary-ink))); }
+.sm2-evo-aro[data-node-art="forecast"] { opacity: .75; filter: drop-shadow(0 0 3px var(--sm2-no-cor, var(--sm2-primary-deep))); }
+.sm2-evo-aro[data-node-art="reached"] { filter: drop-shadow(0 0 2px var(--sm2-no-cor, transparent)); }
+.sm2-evo-aro[data-node-art="locked"] { opacity: .45; filter: grayscale(1); }
+.sm2-evo-aro[data-busy="true"] { opacity: .6; }
+/* Cabeçalho ilustrado dos cards do Bosque (spec §13, 960×320). */
+.sm2-grove-card-art { display: block; width: 100%; height: auto; aspect-ratio: 3 / 1; object-fit: cover; border-radius: var(--sm2-radius-md); }
+
+/* Barra de evolução B (`evolution/EvoBar.tsx`): moldura 480×128 por largura do contêiner; canal medido no PNG (x 19–456, y 58–68). */
+.sm2-evo-barra { position: relative; inline-size: 100%; aspect-ratio: 480 / 128; margin-block: -5%; }
+.sm2-evo-barra__moldura { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; pointer-events: none; }
+.sm2-evo-barra__canal { position: absolute; inset-inline-start: 3.96%; inset-inline-end: 4.9%; inset-block-start: 45.3%; block-size: 8.6%; border-radius: 2px; overflow: visible; }
+
+.sm2-evo-segurada { display: inline-flex; align-items: center; min-block-size: 24px; padding-inline: var(--sm2-space-2); border-radius: 999px; background: var(--sm2-primary-soft); color: var(--sm2-primary-ink); font-family: var(--sm2-font-text); font-size: var(--sm2-text-xs); font-weight: 600; letter-spacing: .04em; }
+
+/* DRIVE: navegar entre itens no pop-up de detalhe (swipe + setas). Animação curta; o bloco canônico de movimento reduzido zera a duração. */
+.sm2-drive-nav-conteudo { touch-action: pan-y; }
+.sm2-drive-nav-conteudo[data-anim] { animation: sm2-drive-nav-in .16s ease-out; }
+.sm2-drive-nav-conteudo[data-dir="prev"] { --sm2-drive-nav-dx: -12px; }
+.sm2-drive-nav-conteudo[data-dir="next"] { --sm2-drive-nav-dx: 12px; }
+@keyframes sm2-drive-nav-in { from { opacity: 0; transform: translateX(var(--sm2-drive-nav-dx, 0)); } to { opacity: 1; transform: none; } }
+.sm2-drive-nav { display: flex; justify-content: space-between; align-items: center; margin-top: 4px; }
+.sm2-drive-nav-btn { box-sizing: border-box; inline-size: 44px; block-size: 44px; padding: 0; display: flex; align-items: center; justify-content: center; border: 0; background: transparent; color: var(--sm2-ink); cursor: pointer; border-radius: var(--sm2-radius-sm); }
+.sm2-drive-nav-btn:focus-visible { outline: 2px solid var(--sm2-primary-ink); outline-offset: 2px; }
+.sm2-drive-nav-btn:disabled { opacity: .3; cursor: default; }
+[data-element-cell][data-last="1"], [data-bestiary-open][data-last="1"] { outline: 2px solid var(--sm2-primary-ink); outline-offset: -2px; border-radius: var(--sm2-radius-sm); }
+
+/* >>> UI MINIMAL */
+/* CSS da pele minimal (`html[data-ui="minimal"]`) mora SÓ aqui, sem arte (url/--arte/border-image). Hoje vazio: a minimal é a base de tokens. */
+/* <<< UI MINIMAL */
+
 /* TELAS DE LOADING SAZONAIS e ABERTURA (29/11/2026): TELA CHEIA em qualquer proporção. A arte 9:16 cobre a tela; o corte
    nunca passa da área segura (nas laterais fica ao menos 80% da arte: 125cqw; na altura, de 2% a 70%: 82.7cqh) e o que
    sobra é o fundo estendido (a própria arte, desfocada). Medidas internas em % da arte; texto das dicas entre 22% e 70%.
