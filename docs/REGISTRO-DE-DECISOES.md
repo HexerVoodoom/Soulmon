@@ -7157,6 +7157,14 @@ Estado da `origin/main` ao reconciliar: o último § é o **§511** (Cristal Fun
 - **Alvos:** bb 0,24 para 0,33; rookie 0,33 para 0,66; champion 0,62 para 0,74; ultimate, mega e ultra sem mudança. Porte (tiny 70%) intacto. Vale onde `spriteScale.ts` vale (Home e combates).
 - **Cocô:** base na linha dos pés, ao lado, cerca de 40% do Soulmon; o bicho fica parado no centro enquanto há cocô. Pés 14 px acima (`PET_LIFT` 58).
 
+## §P-PREFETCH (provisório, a numerar pela dona dos docs) — Acervo inteiro no aparelho, baixado no boot (30/11/2026, dono)
+
+- **Decisão:** todo boot (não só o onboarding; nunca no `/embed`) baixa em segundo plano; Wi-Fi/ethernet baixa tudo, sons inclusive; outra rede só o essencial (nenhum som). Preferência `soulmon-prefetch-modo` = `tudo` (`definirPrefetchTudo`) força tudo; a opção em Ajustes vem depois.
+- **Acervo:** teto 6000 → 12000 (o índice tinha 6613 e a poda apagava asset em uso); a poda só tira o que não está no índice atual. `storage.persist()` melhor esforço; orçamento = metade da quota (250 MB sem estimativa).
+- **Sons:** índice com `?h=<hash>`; o SW guarda em `soulmon-sounds-v1`, serve a cópia primeiro e responde `Range` fatiando. Sem cópia, tema/música/Range vão à rede sem gravar. `CACHE_VERSION` sobe.
+- **Limite:** som que mudou segue tocando a cópia antiga até o próximo download "tudo". **Perdeu:** rede primeiro para som (gasta dados de novo) e baixar sons no móvel.
+- **Falsifica:** reclamação de dados/espaço, ou asset baixado de novo sem ter mudado.
+
 ## §P-PRECARGA-ROUND — a arte do round N+1 chega durante o N (30/11/2026)
 
 - Pedido do dono: a ação nunca começa com imagem chegando.
@@ -7164,3 +7172,11 @@ Estado da `origin/main` ao reconciliar: o último § é o **§511** (Cristal Fun
 - Arena: durante a luta, sprites da rodada seguinte pelo MESMO `arenaFoesOfSeed` e a mesma cadeia de arte (`spriteDoInimigo`), mais o cenário da run.
 - Masmorra: durante a luta, o resto da escada da camada, a onda e o cenário de `riftCombatLayer(floor + 1)`.
 - **Fora:** a 1ª rodada/camada (cabe à tela de loading), o desgarrado de jogador (arte remota decidida na hora) e o cenário de reserva da masmorra. A reserva sorteada `getDungeonEnemySprite` pode pré-carregar um bicho diferente do que sair.
+
+## §P-LOADING-ASSETS (provisório, a numerar pela dona dos docs) — O loading só sai com a tela decodificada (30/11/2026, dono)
+
+- **Splash:** depois do 1º render, espera as imagens da 1ª tela (`preloadDaTela` em `#root`) decodificarem. O resto fica para o 2º plano.
+- **Entrada de Arena/Calabouço:** o conteúdo monta quando passaram os 2 s E `carregar` terminou (Arena: chunk, bestiário e arte da 1ª rodada por `artesDaRodada`, o mesmo sorteio do jogo); a tela sai com as imagens do conteúdo decodificadas.
+- **Saída segura:** erro ou offline segue no mínimo; carga pendurada segue no teto `TETO_LOADING_MS` (10 s). Exceção: chunk que não chegou mantém a entrada (não há conteúdo para mostrar), como antes.
+- **Limite:** imagem que só existe em folha de estilo não é esperada.
+- **Perdeu:** lista fixa de assets por tela (duplicaria os sorteios).

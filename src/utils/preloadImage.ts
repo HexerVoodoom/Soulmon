@@ -16,3 +16,13 @@ export function preloadImages(fontes: readonly (string | undefined)[]): Promise<
     } catch { /* silencioso */ }
   })).then(() => undefined);
 }
+
+/** As imagens que a tela JÁ desenhou (`img`, pôster de vídeo, fundo inline): quem sorteou foi o próprio jogo. */
+export function preloadDaTela(raiz: ParentNode): Promise<void> {
+  // shortcut: fundo vindo só de folha de estilo não entra; se aparecer na 1ª tela, marcá-lo inline.
+  return preloadImages([...raiz.querySelectorAll<HTMLElement>('img, video[poster], [style*="url("]')].flatMap(el => [
+    el.tagName === 'IMG' ? el.getAttribute('src') ?? undefined : undefined,
+    el.getAttribute('poster') ?? undefined,
+    el.style.backgroundImage || el.style.background || undefined,
+  ]));
+}
