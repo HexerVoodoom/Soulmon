@@ -7,7 +7,7 @@ import type { EnergyStatus } from '../utils/hunger';
 import { sanitizeSpritePose, mirrorSprite, AIR_LIFT_PX, type SpritePose } from '../utils/spritePose';
 import { getSpriteForStage, demoTintFilter, artFacesLeft, type StarterId } from '../utils/sprites';
 import { usePetScale, useGroundDrop } from '../hooks/usePetScale';
-import { petScaleStyle } from '../utils/spriteScale';
+import { petScaleStyle, visibleFillOf } from '../utils/spriteScale';
 import { PLACEHOLDER_ART } from '../utils/placeholderArt';
 import { petVoiceLine, type PetVoiceKind } from '../utils/petVoice';
 import { welcomeBackLine } from '../utils/welcomeBack';
@@ -829,9 +829,11 @@ export const CompanionHUD = memo(function CompanionHUD({
      Não anda dormindo, não anda com a aba escondida (ninguém vê, e o timer
      ainda custa bateria) e não anda em `prefers-reduced-motion`. */
   // 💎 No cristal ele fica PARADO, no centro (pedido do dono, 31/10/2026).
-  useEffect(() => { if (emCristal) setWalkPx(0); }, [emCristal]);
+  // Com cocô na cena ele também para no centro: o cocô fica ao lado sem ser coberto.
+  const temCoco = careEvent?.type === 'poop';
+  useEffect(() => { if (emCristal || temCoco) setWalkPx(0); }, [emCristal, temCoco]);
   useEffect(() => {
-    if (reducedMotion || isSleeping || emCristal) return;
+    if (reducedMotion || isSleeping || emCristal || temCoco) return;
     /* O grupo do pet cresce `CENA_ZOOM` a partir do centro: cada passo lógico
        anda `CENA_ZOOM` na tela, então o alcance lógico encolhe na mesma razão. */
     const alcance = telaW / 2 / CENA_ZOOM - PET_RENDER / 2 - 6;
@@ -859,7 +861,7 @@ export const CompanionHUD = memo(function CompanionHUD({
       });
     }, WALK_TICK_MS);
     return () => clearInterval(id);
-  }, [reducedMotion, isSleeping, telaW, emCristal]);
+  }, [reducedMotion, isSleeping, telaW, emCristal, temCoco]);
 
   /* A PISCADA, em intervalo irregular (2,6–7,8s). Regular seria pisca-pisca. */
   useEffect(() => {
@@ -1505,7 +1507,8 @@ export const CompanionHUD = memo(function CompanionHUD({
           />
 
           {/* Care Event Sprite */}
-          {careEvent && <CareSystem careEvent={careEvent} onCareEventComplete={onCareEventComplete || (() => {})} language={language} />}
+          {careEvent && <CareSystem careEvent={careEvent} onCareEventComplete={onCareEventComplete || (() => {})} language={language}
+            petPx={petScale * visibleFillOf(sprite) * PET_RENDER * CENA_ZOOM} footY={STAGE_HEIGHT - PET_BOTTOM_IN_STAGE} />}
 
           {/* O VÉU DA NOITE (mock `dormindo`): escurece a cena INTEIRA — sobe
               além do topo da composição para cobrir o céu da faixa — e fica
