@@ -523,7 +523,6 @@ deixado aberta. O resultado **confirmou a S9** e **abriu uma ponta nova**:
 | **S18 — três trilhas novas do dono: masmorra, evolução e meditação (R-NOVA revogada SÓ para elas)** (26/10/2026) | Pedido do dono (26/10/2026): trilhas "Dungeon Theme", "Evolution Theme" e "Meditation Theme", conteúdo aprovado por ele. **Revoga o "nasce muda" (R-NOVA) só para estas superfícies:** Endless Rift/Calabouço, cerimônia de evolução e meditação ganham música, sob o MESMO interruptor "Música" (§129; desligado = silêncio), só depois de gesto (D11), uma música por vez com crossfade de `CROSSFADE_MUSICA_S`. **Onde toca:** `masmorra` (Dungeon Theme) no lobby, no fim e no retorno da descida do Endless Rift e em todo o Calabouço roguelike (`RogueDungeon`, combates simulados sem cena de luta); **as lutas da descida seguem no "Stone Hall Combat"** — decisão por conta própria: o intervalo entre lutas é 4 s (`DUNGEON_AUTO_FIGHT_MS`) e a descida é quase só luta, então trocar de faixa a cada inimigo/andar seria ruído; `evolucao` (Evolution Theme, 29,9 s) acompanha a cerimônia e o cartão final, e o estalo `playEvolve` (1,7 s) CONTINUA (a faixa acompanha, não substitui: a cerimônia dura 3 s, a faixa 30 s; fechar a cerimônia dá crossfade de volta); `meditacao` (Meditation Theme) na Respiração e nas Bolhas calmas (`mode="calma"`; Bolhas de foco não). **Implementação:** as 3 entram em `MUSICAS_DE_COMBATE` (o dono único do streaming de superfície, `busTrilha`) e no diretor como superfícies `masmorra-mapa`, `evolucao`, `meditacao`, sem o degrau de combate (−3 dB) — exploração/cerimônia/calma não são luta. **Loudness:** ganho único por faixa para o alvo de masterização, trim 0 (medidas em `SOM.md` §14). **Bytes:** Opus/AAC 64 kbps, 1,84–1,99 MB as duas longas e 246 KB a de evolução; cada formato ≤ 2,5 MiB, fora do S6 e do pré-cache. **Procedência:** "fornecida pelo dono", gerador/plano NÃO declarados (não se presume Suno); `Attributions.md` registra hash e a pendência. | **Escuta do dono** (NENHUMA trilha foi ouvida por agente): fone e alto-falante de celular, nível relativo ao combate/tema, loop sem estalo (as duas longas já terminam em fade e voltam com respiro de 8 s) e se a Evolution Theme de 30 s casa com a cerimônia de 3 s. Reabre se: o dono quiser a faixa da masmorra também nas lutas, ou a de evolução substituindo o estalo; ou se declarar a procedência/plano das faixas. Escuta pendente em `PERGUNTAS-DO-DONO.md` ("Beta3 som"). |
 | **S19 — a revelação de recompensa da tela de resultado TEM som (R-NOVA revogada SÓ para ela)** (28/10/2026) | Pedido do dono (28/10/2026): a tela de resultado deve parecer jogo — cada ícone do livro "Ganhou" estoura em sequência com um som curto e os Bits rolam como odômetro de caça-níquel, com tique enquanto rola e um "ding" ao pousar. **Revoga o "nasce muda" (R-NOVA) só para esta superfície** (e `ResultScreen` já nascera muda pela Proposta D). Três sons procedurais novos, todos `arcade` (R-CAT: o EVENTO é fim de partida e o tique repete): `playRewardPop` (bolha; cada ícone sucessivo sobe um semitom, teto de 8), `playCoinRoll` (rajada de 4 tiques, repetida a cada 140 ms), `playCoinLand` (sino de 3 parciais). Loudness só pela política central: offsets MEDIDOS em Node no sinal nominal (`sonsRecompensa.loudness.test.ts`, medidor K-weighting do repo) — pop +14,1 dB, roll +10,91 dB, land +6,49 dB. **O cronograma nunca põe dois eventos sonoros dentro da janela de 120 ms da R-EX** (senão o segundo seria descartado). **D11 no chamador:** o hook `useRewardReveal` só toca com a aba visível e o áudio já liberado por um gesto; movimento reduzido, `instant` e toque-para-pular = estado final e mudo. O resto do app segue mudo. | **Escuta do dono** (NENHUM dos três sons foi ouvido por agente; gate S8): se a bolha soa agressiva, se o tique cansa em Bits grandes, se o "ding" cobre o resto. Reabre se: o dono achar a revelação barulhenta (volta a nascer muda: trocar o `sound` do hook para falso) ou quiser o mesmo som em outra tela. |
 
-
 > ### ⚠️ Emenda à S10, em 09/09/2026 — o procedural deixou de ser provisório de dias
 >
 > A S10 nasceu como desvio de rota de curto prazo: *"o procedural vira a solução provisória e os
@@ -922,7 +921,6 @@ decisão desta página; o que o código faz hoje continua sendo o antigo até al
 superfície. Quem implementa passa pelo guarda dono (constância para 13.2/13.5, sustento para
 13.1, permanência para 13.3/13.4) e pelo `soulmon-guarda-linha-vermelha`.
 
-
 ---
 
 ## 14. As decisões do dono de 21/09/2026 — narrativa, PI e a trava de crise
@@ -1276,7 +1274,6 @@ Decisões do dono na rodada 3 (`AJUSTES-NAVEGACAO-2026-10-02.md`, A1–A4):
    ATUAL dos dois documentos (`isConsentCurrent`) não vê de novo; versão antiga pede
    o aceite outra vez. O registro (`consent`, `TERMS_VERSION`/`PRIVACY_VERSION`) não mudou.
 4. **Títulos do onboarding em Rubik**, não Cinzel (só no onboarding).
-
 
 ## 19. Mercado, decoração e Laboratório — rodada 3 de navegação (02/10/2026)
 
@@ -1996,7 +1993,6 @@ Consolida as decisões do dono do run (contexto §2.3–§2.26). Plano: [`PLANO-
 
 **Medições na `main` com o #232 (06/10/2026, `7c76eaf9`).** Régua do repositório (N = 3200, `arena.v3.test.ts`, `dungeon.v3.test.ts`, `combate/`): duração mediana da Arena R1–R5 21,8/19,7/20,9/27,6/24,3 s; vitória por build 64,0–68,6% (4,6pp), por estágio 58,0–70,9%; células família × área 60,3–72,3% (12,1pp, meta ≤ 20pp); habilidade 23,6pp (meta ≤ 25pp); torcida sozinha +24,8pp; escolas 63,4–71,3% (7,9pp). Essa régua monta o inimigo pelo espelho `arenaFoe`, então NÃO enxerga o sorteio do bestiário; por isso foi feita uma varredura extra com o pool real e elementos (N = 1600 por ponto, `buildArenaRound` + `simulateArenaRunV3`): por elemento do jogador 60,1–67,5% (7,4pp), por família 56,9–63,3% (6,4pp), por escola 61,9–71,1% (9,2pp), torcida sozinha +25,0pp (`nenhuma`) e +18,2pp (`boa`). A torcida da Arena em E = 9 está na margem da meta (≤ 25pp): o ruído de N = 1600 é de ±2pp.
 
-
 ## 25. Missão por prédio + materiais por prédio (decisão do dono, 07/10/2026)
 
 **Decisão.** "Todo prédio, exceto os de Mercado, deve dar 1 missão por dia." A missão paga **1 material próprio do prédio** (Masmorra → Minério); os materiais são o recurso do futuro Ferreiro/aprimoramento de equipamento. Sem dinheiro real, sem sorteio, sem premiar contagem de tarefas.
@@ -2027,7 +2023,6 @@ Consolida as decisões do dono do run (contexto §2.3–§2.26). Plano: [`PLANO-
 - **Perdeu:** os 5 níveis de 0,2–0,4 % (subir de nível era barato: 10 materiais ≈ 10 dias); a copy "A = atributo do slot / B = o vizinho".
 - **Não entrou (alternativa):** custo em **Bits** a cada aprimoramento — seria mais um ralo contra o teto diário de 150 Bits dos minijogos; fica como opção.
 - **Gatilho para rever:** o dono achar longo/curto demais → ajustar `UPGRADE_COST` (nunca o teto) e rodar a simulação; ou a Oficina do Foco render mais material por ciclo (a linha "foco" da tabela é a primeira a encurtar).
-
 
 ## 27. Onboarding enxuto: três pontos, teste de 14 itens e a primeira tarefa (decisão do dono, 11/10/2026)
 
@@ -2386,8 +2381,6 @@ Campos novos, todos opcionais com sanitize no `hydrateSave` (**não sobe `SAVE_S
 - **Risco de IP (aceito pelo dono):** citar marcas no prompt principal; a cláusula anti-cópia e a reserva sem marcas continuam.
 - **Teste real:** CLI gerou 3 sprites (E:\soulmon-sprites-teste-pet\); saída veio RGB opaco com fundo branco, sem alfa (ver relatório).
 
-
-
 ## 48. Sprites por API: fundo VERDE #00FF00 + chroma-key no servidor; modelo 2.0 Alpha (dono, 14/10/2026)
 
 - **Decisão:** a API REST pública do Higgsfield (`POST https://api.higgsfield.ai/marketing-studio/image` = "2.0 Alpha" e `/marketing-studio/image/flare` = "2.5 Flare"; `Authorization: Key keyId:keySecret`; resposta `{request_id, status_url}`, polling até `completed` com `images[0].url`) **NÃO gera transparência**. O dono escolheu **fundo verde chroma `#00FF00` pedido no prompt + chroma-key no servidor**.
@@ -2398,7 +2391,6 @@ Campos novos, todos opcionais com sanitize no `hydrateSave` (**não sobe `SAVE_S
 - **`bad-chroma`:** erro (sem regerar em magenta, sem inventar) quando só sobra `<10%` de fundo removido (a imagem não veio verde) ou quando `>25%` do sprite é verde "furado" não ligado à borda (criatura verde) ou nada sobra. Segue o caminho de falha existente: Soul (se `HF_API_KEY`/`HF_SECRET`) -> Gemini (se ligado) -> erro 500 com a unidade de cota devolvida.
 - **Modelo e rota:** `SPRITE_MODEL` padrão **`alpha`** (2.0 Alpha, qualidade `low`); `flare` opcional por var; `soul` força o Soul. `SPRITE_QUALITY` low|medium|high (flare: +xhigh, max). Corpo `{prompt, quality, resolution:'1k', aspect_ratio:'1:1', moderation:'auto', enhance_prompt:false, image_urls?}` — **sem `background`** (a API ignora). `Idempotency-Key` (UUID) em cada POST. Credencial `HF_CREDENTIALS = keyId:keySecret` (secret do Worker, cadastro do dono); ausente, o fluxo anterior (Soul/Gemini) segue. Soul/Gemini, que agora também recebem o prompt verde, passam por chroma-key "se der" (falha mantém a imagem original).
 - **Gatilho de revisão:** taxa de `bad-chroma` > 5% das gerações (criaturas verdes) -> pedir fundo de outra cor para a forma ou aceitar limpeza manual.
-
 
 ## 46. Cota do modo grátis só conta hábito diário; prazo e assombrada voltam à linha do Hoje (dono, modal, 14/10/2026)
 
@@ -2504,7 +2496,6 @@ Campos novos, todos opcionais com sanitize no `hydrateSave` (**não sobe `SAVE_S
 - **Fala em balão:** a fala (`message`) fica dentro de um balão clássico: cantos arredondados, borda fina, sombra sutil, fundo sólido do token de superfície (claro/escuro seguem o tema; os 30% de opacidade de 08/10 saíram, pois o texto perdia legibilidade), texto à esquerda, largura máx. 80% do palco, 3 linhas com reticências, cauda para baixo no x do pet (acompanha o `position`). Mais baixo que antes (`BUBBLE_TOP` = 20 em vez de 6) e continua fora do fluxo (2.5: altura da Home estável). `role="status"` + `aria-live="polite"`; mesmo tempo/dispensa por toque; fade curto só fora de `prefers-reduced-motion`.
 - **Limite conhecido:** com o pet dormindo e falando ao mesmo tempo, o balão pode cobrir parte do Z do sono (que fica no canto superior direito da cabeça).
 
-
 ## 56. Avisos viram balão, Conquistas ganham Resgatar explícito (dono, modal, 14/10/2026)
 
 - **Respostas do dono à #345:** (1) sem o botão Avisos, os avisos importantes viram balão leve; (2) a aba Conquistas do ícone "!" ganha **Resgatar explícito**, e a compra do item continua no Mercado; (3) mantidos 1 material por missão (6/dia), musgo na visita ao Mercado e "sem retroativo pago".
@@ -2536,7 +2527,6 @@ Campos novos, todos opcionais com sanitize no `hydrateSave` (**não sobe `SAVE_S
 - **Ligação** (`ui/FunctionNpcNote`, busto + nome + fala de `functionNpcVoice`, voz de acolhida, sem cobrança): **Tobi** no topo de Configurações, **Faro** no grupo "Sua conta", **Sona** no cartão da Janela de descanso (sono), **Nuri** na Mochila (a tela de cuidados com comida). Ambra segue no onboarding; Iris e o corvo seguem reservados.
 - **Gatilho para rever:** o dono preferir outra tela para a Nuri (não existe folha própria de "Cuidados").
 
-
 ## 62. Missões em cartões, com "Ir" até o lugar e o "!" amarelo (dono, voz, 14/10/2026)
 
 - **Pedidos:** (1) toda missão que depende de um prédio DIRECIONA para lá; (2) cada missão em um CARTÃO separado; (3) o "!" da Home e dos cartões é o AMARELO da paleta, sem círculo; (4) tirar o "!" da frente de "This week" na aba Semanal.
@@ -2552,7 +2542,6 @@ Campos novos, todos opcionais com sanitize no `hydrateSave` (**não sobe `SAVE_S
 - **Restaurante em obra:** novo lote `mercado:restaurante` (arte `areas/lote-mercado-restaurante.png`, 300², alfa real; Higgsfield `gpt_image_2_5 flare`), no canto de baixo à direita do Mercado, que estava livre "para uma futura loja" e é a área da comida (Itens vende comida). NPC **Tijolino**, caranguejo pedreiro de casco-tijolo (`npcs/npc-mercado-restaurante.png`).
 - **Comportamento:** sempre visível (fora do `gated`, sem Vínculo mínimo); tocar abre a folha padrão (`AreaSheet`) só com o busto e a fala. **Sem ação, sem preço, sem save, sem missão:** não é `BuildingId` (fora de `BUILDING_GATES`, das primeiras vezes e das missões de visita). Entra no tutorial do mapa com a linha "Em obra, em breve!".
 - **Gatilho para rever:** quando o restaurante abrir de verdade, vira `BuildingId` com folha, gate e missão próprios.
-
 
 ## 63. Corvo em alta qualidade como busto do Perfil (dono, 15/10/2026)
 
@@ -2632,7 +2621,6 @@ Campos novos, todos opcionais com sanitize no `hydrateSave` (**não sobe `SAVE_S
 - **Masmorra sem repetição:** `buildDungeonWave` não repete criatura entre os slots da onda (`used`); 17 > 4, sempre possível.
 - **Formas altas prontas, sem arte inventada:** `utils/novosSoulmonData.ts` (dados puros: `FORMAS_ALTAS` nomes, `FORMAS_ALTAS_ART` em `novosSoulmon.ts` sprites). Enquanto vazias: slots 4/5 da escada (e do Pesadelo, que herda a onda) seguem nas linhas antigas; o chefe da Arena usa o Champion. Ao instalar Ultimate/Mega, o slot 4/5 sorteia entre as criaturas que têm a forma (sem nenhuma, volta à linha antiga). `SHADOW_SLOTS` permanece com as sombras.
 
-
 ## 72. Rosto neutro nos sprites (dono, 15/10/2026)
 
 - **Decisão:** os pools de Poder, Harmonia e Benevolência (`ALIGNMENT_DESIGNS`, `TYPE_LOOK`) e os motivos novos perdem tudo que descreve olhar, boca, sorriso, bochechas, expressão ou "fofura" (sorriso, careta, olhos, "huggable", "fluffy"...). Ficaram corpo, postura, silhueta, motivos e acentos de cor; os itens faciais foram trocados no mesmo lugar por itens neutros de corpo/postura (os pools mantêm o tamanho). Os 4 adjetivos faciais do pedido de hoje cedo (gentle expression, wise look, serene face, benevolent expression) saíram; ficaram os de postura/forma.
@@ -2676,7 +2664,6 @@ Pedido: "Remova o botão de PAUSE dos combates, como nas dungeons, e coloque o b
 - **Enquadramento:** o vídeo é `object-fit: cover` 720x1280; o selo é ancorado numa caixa que reproduz esse cover (`max(100cqw, 100cqh*9/16)`), em % do quadro. Sem toque, `aria-hidden` (o alvo "Skip/Tap to start" segue dono do nome).
 - **Régua:** `IntroScreen.render.test.tsx`. **Gatilho para rever:** arte nova sem patch pintado (o selo sai).
 
-
 ## 80. Corte do `index.js`: 724.584 B -> ~642 KB (dono, 15/10/2026: "Sim, fazer o corte do index.js"; paga parte da dívida de `orcamentoDeBytes`)
 
 - **Decisão do dono:** executar o corte que as re-medições de 22/09 a 15/10 deixavam como "tarefa própria". Sem mudar comportamento nem visual.
@@ -2687,7 +2674,6 @@ Pedido: "Remova o botão de PAUSE dos combates, como nas dungeons, e coloque o b
 - **Service worker:** sem mudança. `/assets/*` é cache-first por nome com hash e não há lista de pré-cache de JS; os chunks novos entram no cache ao primeiro uso (e os `modulepreload` do HTML os trazem no 1º load). `CACHE_VERSION` não precisou de bump.
 
 - **15/10/2026 — Demo do portfólio:** na demo a fila de apresentação é inerte (`readyFor`), vida/energia/fome ficam cheias (`keepDemoVitalsFull`), o avatar da Home vira botão de som (`DemoSoundButton`) e `page:settings` é bloqueada no `goTo`; a Corrida espelha arte de perfil esquerdo (`artFacesLeft`).
-
 
 ## 81. Novo onboarding: a Ambra, o ovo-cristal e o Soulmon guia (dono, por voz, 15/10/2026; revê o fim do §13.19 e o cadastro do nome da demo)
 
@@ -2752,7 +2738,6 @@ Pedido: "Remova o botão de PAUSE dos combates, como nas dungeons, e coloque o b
 - **D4:** o cenário pintado de combate (`BattleStage`, `data-stage-scene`) deixou de forçar `image-rendering: pixelated`; sprites, glifos e efeitos seguem pixelados.
 - **B10:** o cartão-convite de refeição (`MealInviteCard`, aviso `refeicao` da fila do App) foi removido; ele agia como a notificação "o pet tem algo pra você". Os lembretes agendados (push) seguem. `openBackpackSignal` e `atenderRefeicao` ficam (outros usos).
 
-
 ## 95. Cenários em retrato só para os fundos fora do cenário equipado (dono, 18/10/2026; complementa §88 D5)
 - **Decisão do dono:** não regerar os cenários equipáveis/vendidos. Masmorra, batalha, pesadelo, minigame e torneio já são 9:16. Regerados em retrato (Higgsfield `gpt_image_2_5` flare medium, 9:16, referência = a paisagem, ~0,5 crédito cada, 4 no total) apenas os 8 pintados usados fora do cenário equipado: `bg-campina`, `bg-cavernas` (postais da Travessia), `bg-guild-{clareira,ramagem,copa,mata,bosque-antigo}` (Bosque/Casa/cerimônia) e `bg-arena-spotlight` (Guerra).
 - **Arquivos:** `assets/backgrounds/bg-<id>-portrait.webp` (608×1080, WebP q80, 50–89 KB). As paisagens ficam. `utils/backgroundPortrait.ts` (`sceneCss(id, w, h)`) devolve o retrato quando a caixa é vertical e ele existe; senão a paisagem. Ligado em `GroveVisor`, `CasaVisor`, `GroveMilestoneCeremony`, `GuerraVisor` e `RegionPostal`.
@@ -2816,7 +2801,6 @@ Pedido: "Remova o botão de PAUSE dos combates, como nas dungeons, e coloque o b
 - **Alternativa que perdeu:** inimigo passivo com dano fixo por resposta (o desenho de 18/10/2026) e a vez que sempre alterna (sem rodada extra).
 - **O que falsificaria:** o combate ficar injusto (jogador comum perdendo quase sempre) ou longo demais (turnos medianos > 25) — a régua `match3Combat.test.ts` (balanço) e `balanco.test.ts` reprovam antes; ou Bits do Combina 3 virando "o jogo de fazer Bits" (a mesma régua).
 
-
 ## 104. Reorganização das áreas: Biblioteca e Amigos vão do Hall para o Laboratório; o Hall fica com Feira, Clan Hall e Grove (dono, 19/10/2026; D-50, com D-44/D-47)
 - **Decisão do dono:** "o friend circle sai da Guilda e a biblioteca também — ambos vão para o Laboratório. No Clan Hall (Guilda) ficam três prédios: Feira, Clan Hall e Grove". O Clan Hall é a parte administrativa do clã; o nome "Hall" da área fica. A Biblioteca tem que aparecer inteira na primeira tela do Laboratório (D-47) e o Perfil fica ~15% maior (D-44).
 - **Como:** `areaSheetCopy.ts`: Hall = [feira, grove, guilda] (um por plataforma do fundo), Laboratório = [evolucao, pet, stats, perfil, biblioteca, amigos]. Ids de prédio: `hall.biblioteca` → `laboratorio.biblioteca`, `hall.amigos` → `laboratorio.amigos`; novo `hall.grove` (abre a sala do bosque do `GuildSheet`, `room="grove"`; sem missão, sem material, sem primeira vez; Vínculo 4 como o Clan Hall). O Vínculo de Biblioteca/Amigos não muda (2). **Migração do save sem chave nova:** `gates.ts › MOVED_BUILDINGS/currentBuildingId`, aplicado na leitura por `sanitizeBuildingQuests`, `sanitizeBuildingIntrosSeen` e `sanitizeFirstTimes` (`visit:*`) — progresso, estoque e "já visto" seguem; idempotente (rodar 2× é no-op); o servidor espelha em `_gates.js`/`_buildingQuests.js`/`_dailyMissions.js`. Atalhos e missões (`d-amigo`, `friend-visit`, "Ir lá") apontam para o Laboratório; `buildingDestination` também resolve o id antigo. Biblioteca e Amigos seguem bloqueados na demo (`DEMO_BLOCKED_LOTS.laboratorio`). Arte: reaproveitada (Biblioteca e Amigos mantêm a deles; o Grove usa `lote-hall-amigos-campina` e o busto do Ramo, que estavam em disco) — a arte nova é outra onda.
@@ -2838,7 +2822,6 @@ Pedido: "Remova o botão de PAUSE dos combates, como nas dungeons, e coloque o b
 - **Limite honesto:** a recompensa é local ao save. `evolutionPoints` já é escrito pelo cliente e o servidor (`functions/api/save.js`) não valida o gauge; `specialMission` é saneado no load (`sanitizeSpecialMission`) e o servidor o guarda opaco. Passo forjado (sacudir o celular) rende no máximo +1/dia, o mesmo que deitar na janela. Anti-exploit: dia do jogador (`playerDayKey`, o mesmo relógio da virada), teto 1/dia, prêmio pequeno. Dados: só o agregado diário de passos (já existia); campos novos `specialMission` e `stepGoal`; nenhum dado de saúde novo; Data Safety inalterado.
 - **Gatilho de revisão / O que falsificaria:** (1) o dono responder "acima" ou "dentro" do teto; (2) a maioria dos jogadores com sensor fazer só a de passos e evoluir visivelmente mais rápido que a PWA; (3) Health Connect entrar em pauta; (4) jogadores reclamando que a troca de meta 'não pegou' no mesmo dia.
 - **Decisões do dono (19/10/2026, depois do PR #412):** (1) +1 ACIMA do teto do gauge, como está; (2) a meta de passos TRAVA NO DIA; (3) a missão NÃO exige tarefa real feita no dia.
-
 
 ## 110. Acordar o Soulmon: na 1ª abertura de CADA dia ele dorme e é acordado com um toque (dono, modal, 19/10/2026; D-66, K-20)
 - **Decisão do dono (R1):** "o Soulmon dorme e precisa ser ACORDADO na 1ª abertura de CADA dia, para todos; a noite continua neutra (sem punição)". O gesto de acordar NÃO é modal: é o botão "Acordar" que já existe no deck (o mesmo do sono manual), 1 toque, MUDO (superfície nova nasce muda; o despertar também).
@@ -2890,7 +2873,6 @@ Pedido: "Remova o botão de PAUSE dos combates, como nas dungeons, e coloque o b
 - **Alternativa que perdeu:** manter "nunca marca no prédio" (07/10/2026), ou marcar todo prédio todo dia (as outras missões pagam ao entrar: "!" que some no primeiro toque vira ruído).
 - **O que falsificaria:** jogador tocar o "?" esperando recolher no prédio (reclamação de "não paga aqui"), ou o "!" fixo no Caderno ser percebido como cobrança.
 
-
 ## 117. "Meal check-ins" único (app + push) e opt-out da IA em "Your data" (dono, modais, 19/10/2026; D-16, D-17, D-19..D-23, K-5, P4, P8, P11)
 - **Decisão do dono:** "Meal reminders" sai; "Meal check-ins" liga/desliga juntos o convite no app e o push de café, almoço e jantar. O toggle "AI chat" sai das notificações: a IA nasce sempre ligada e o opt-out de envio ao provedor (Groq) vira UMA linha em "Your data". "Vibrate when Focus ends" (e o "your item") sai de "Your data" e vai para "What Soulmon sends you" (título mantido). Copy do grupo mais objetiva, sem "No pressure" nem tom "soft".
 - **Como:** `MealRhythmRows` tem um `SwitchRow` que grava `inApp` e `push` juntos (o push ainda exige notificações ligadas; a linha diz isso). `SettingsPage` mantém `useAI`/`onToggleAI` e a chave de storage, só mudou onde são expostos ("Send chat to AI provider" / "Enviar a conversa ao provedor de IA"); desligado = resposta por palavra-chave, como antes. O `ProfileEditor` perdeu as props deprecated `bits`/`onBuyFrame` e recebe `onOpenFrameShop` (Mercado > Frames, `utils/frameShopNav`). Política de privacidade e ficha Play não mudam: o opt-out continua existindo.
@@ -2914,7 +2896,6 @@ Pedido: "Remova o botão de PAUSE dos combates, como nas dungeons, e coloque o b
 - **Como:** `src/utils/sfxCombate.ts` sintetiza os 7 como sinais determinísticos (ruído de semente fixa), cada um ≤ 1,2 s (vitória/derrota ≤ 2 s, hoje 1,3 s), origem `procedural próprio` no manifesto `SFX_DE_COMBATE`. `sounds.ts` os toca como buffer pelo barramento (`tocarNa`): mesmo gate de mudo (`SOUND_MUTED`), gesto, R-EX e ducking de sempre; todos `arcade` (R-CAT: o evento é combate; a derrota NÃO é a degeneração, C-6). O nível é o `OFFSET_POR_SOM_DB` (alvo da categoria − LUFS-M do sinal nominal, medido em Node com `src/test/lufsM.ts`, que reproduz o arnês antigo do `playFeed`); `sfxCombate.test.ts` reprova pico acima de −1 dBTP, duração acima do teto e loudness fora de ±1 LU. Quem escolhe qual toca é `BattleStage` (golpe bloqueado = defesa; físico = corte; à distância = mágico; carga ao mirar o anel ou no início do especial do inimigo/automático; soltar ~300 ms antes do fim da introdução) e as quatro telas de luta (vitória e derrota; o empate fica mudo). A escuta humana (S8) usa `scripts/render-sfx-combate.mjs`, que grava os 7 em WAV.
 - **Alternativa que perdeu:** assets gerados por IA / serviço pago (o A/B cego da S10 nunca rodou; o dono vetou API paga), e manter os cinco `beep` de `square` do PR18 (um corte e um estouro lidos como o mesmo bipe).
 - **O que falsificaria:** reprovação na escuta S8 (qualquer um dos 7 soando como bipe, ou a derrota soando como culpa/escárnio), ou o dono achar a carga/defesa repetitivas na Masmorra (aí vira variação por semente, não asset).
-
 
 ## 121. Chips: Prisma sai da loja, Chip Triplo +9, preços +100%, limite de 3 por estágio (dono, 19/10/2026; D-94..D-97)
 - **Decisão do dono:** (D-94) o Chip Prisma ('inútil') sai da loja; quem já o tem na pastinha mantém e usa. (D-95) chip novo que dá +9 em CADA atributo, 2.400 Bits. (D-96) todos os chips +100% (180→360, Maiores 420→840). (D-97) no máximo 3 chips por ESTÁGIO de evolução, todos os tipos somados; o 4º é recusado, sem consumir e sem punição.
@@ -3474,7 +3455,6 @@ anged-cc0-*.wav`); nada é instalado antes da escolha.
 
 **O que falsificaria:** jogadores gastando Bits em sequência de rerolls para caçar o elemento fraco do chefe (ver a taxa de rerolls pagos/dia); ou o reroll grátis virar o motivo de abrir a Arena (sinal de cobrança). **Gatilho de revisão:** mediana de rerolls pagos por jogador-dia > 1. **Rollback:** reverter o commit; o campo `arenaReroll` é aditivo e inofensivo se ficar no save.
 
-
 ## 181. Rookie a 50% é regra de RENDER (dona única `spriteScale.ts`) e o sprite pousa pelo PÉ na plataforma (dono, 28/10/2026)
 
 **Decisão do dono:** "a regra de reduzir 50% o Soulmon ROOKIE deve ser sobre o SPRITE e não na GERAÇÃO; pode aplicar nos Soulmon que já existem de usuários reais". E: simulados e selvagens/desgarrados flutuavam muito sobre a plataforma no combate.
@@ -3518,7 +3498,6 @@ anged-cc0-*.wav`); nada é instalado antes da escolha.
 **Alternativa que perdeu:** manter "sem XP" (a recompensa seria só a reação do bicho). **Por que perdeu:** o dono quer o gesto de presença reconhecido no Vínculo; 15 XP/dia é ruído frente aos ~100+ de um dia normal.
 
 **O que falsificaria:** pessoas abrindo o app só para "bater" as 3 janelas, ou o convite virando o motivo de abrir; ver a taxa de atendimento por janela. **Rollback:** remover o `awardBondXP` de `atenderRefeicao` (o evento fica inerte).
-
 
 ## 185. Reaceite obrigatório dos Termos/Privacidade + `PRIVACY_VERSION` 2026-10-28 (dono, 28/10/2026; REVOGA a #24 de 21/09/2026)
 
@@ -3586,7 +3565,6 @@ anged-cc0-*.wav`); nada é instalado antes da escolha.
 
 **Alternativa que perdeu:** versão "gentil" para dia sem progresso ("sua barra segue em X%"). **Falsificaria:** o jogador achar a página repetitiva (fechar sem olhar nas primeiras semanas) ou querer ver a barra mesmo sem ganho. **Rollback:** remover `evoRecap` da fila/App; a chave gravada fica órfã e inofensiva.
 
-
 ### §181 (dono, 29/10/2026): dois NPCs novos na Forja, Trilho (Caderno) e Yuzu (Refúgio)
 
 **Decisão:** o dono aprovou dois NPCs novos. `forja:caderno` passa a ser **Trilho, o maquinista dos croquis** (fantasma maquinista de rosto em sombra, olhos âmbar, boné com lanterna, caderno de desenho; ama rabiscar as paisagens que vê dos trens da forja de almas), no lugar da Opala. `forja:refugio` passa a ser **Yuzu, a guardiã da fonte** (espírito de fonte quente inspirado nos macacos de onsen, mas não é macaco: focinho de raposa, chifres de carneiro em pedra clara, pelagem de geada, rosto coral, toalha na cabeça, concha de madeira, banhando-se em piscina turquesa fumegante), no lugar da Marim. Falas curtas, sem cobrança: Trilho fala de desenhar a paisagem do trem e do caderno da Forja; Yuzu, de descansar na água morna.
@@ -3594,7 +3572,6 @@ anged-cc0-*.wav`); nada é instalado antes da escolha.
 **Como ficou:** bustos novos `npc-forja-caderno.png` e `npc-forja-refugio.png` (512², alfa binário ≥128, recorte pela caixa do alfa e encaixe centrado em 500 px, mesmo padrão dos irmãos), originais em `E:/Soulmon-assets/gerados-2026-10-29/`. Arquivos antigos (`npc-akasha-exploracao-caderno.png`, `npc-oceano-jogos-refugio.png`) ficam no disco, sem uso. Voz em `LOT_NPC_VOICE` (`areaNpcVoice.ts`).
 
 **Alternativa que perdeu:** manter Opala/Marim. **Falsificaria:** o dono achar a Yuzu parecida demais com um macaco, ou o Trilho escuro demais no fundo da cena. **Rollback:** reverter os dois imports em `npcs/index.ts` e as duas entradas de voz.
-
 
 ## 191. Coraçãozinho ganha um 2º uso na queda; nasce a Faísca de Alma (dono, 30/10/2026)
 
@@ -3694,7 +3671,6 @@ anged-cc0-*.wav`); nada é instalado antes da escolha.
 **Dinheiro real = servidor decide:** `POST /api/entitlements?action=buy-essence { id, element, qty, opId }` (`functions/api/_essenceShop.js`). O preço é calculado no servidor (o corpo não manda preço); `opId` obrigatório e idempotente (`essbuy:` + `spendCredits`); elemento desconhecido/qty fora de 1|5 → 400; trancado (lido do `defeatedElements` GRAVADO) → 403; teto por elemento → 409; sem saldo → 402; admin não debita; log `essence-buy`. O cliente só soma as essências (`applyEssences`) depois do `ok`.
 
 **Limite honesto:** a essência em si mora no save do cliente (como sempre, §183): o servidor cobra certo, mas não impede um cliente adulterado de criar essência sem pagar — o que já era verdade antes. **Alternativa que perdeu:** o servidor gravar a essência direto no save (exigiria reconciliar com o save em trânsito do cliente e a revisão ADR-004). **Gatilho para rever:** essência ganhar uso com valor de dinheiro real/competitivo, ou abuso visível nos logs `essence-buy`.
-
 
 ## §206 — Poção de Elemento: vale só para a próxima evolução (30/10/2026, dono)
 
@@ -4032,7 +4008,6 @@ Pedido do dono: os minijogos de DIVERSÃO (Salão: Corrida, PPT, Elemental Fusio
 
 **O que falsificaria.** Proporção de algum elemento reprovada pelo dono (trocar o número em `PESO_CORTE`); ou o servidor passar a publicar um id de Soulmon (trocar a chave). **Rollback:** tirar `impacto` das ações (ausente = corte, comportamento anterior).
 
-
 ## §229 — Evoluir nunca reduz um atributo: piso de combate gravado na evolução (05/11/2026, decisão do dono)
 
 **Decisão.** "Evoluir nunca reduz": nenhum atributo de combate do Soulmon (Vida, Ataque, Defesa, Velocidade) fica abaixo do que era antes de evoluir por causa do reset de §209. O dono aceitou o efeito de balanço medido abaixo ("Aceitar e seguir").
@@ -4102,7 +4077,6 @@ Torneio/Duelo é neutro (§177). Masmorra não tem vantagem elemental. Em Combin
 
 **O que falsificaria.** k real por estágio fora da tabela em mais de 2pp nas bases com curado; taxa de vitória por k fora de ±3pp em produção; um curado concentrando demais a população. **Rollback:** reverter o PR. O campo no save é ignorado pelo código antigo.
 
-
 ## §233 — Simulados: 170 perfis, evolução por faixa e formas sob demanda (05/11/2026, decisão do dono)
 
 **Decisão do dono:** 120 simulados novos, nomes aprovados por ele. Evoluem como quem faz 100% das tarefas (top 50), 70% (top 100) e 33% (demais). Faixa fixa pela skill, não rank ao vivo. Partida escalonada. Média de tarefas sobre a meta diária: 74, 107 e 225 dias até o Ultra. Simulado não cai por HP. Placares com menos simulados, deixando espaço a reais (`PLACAR_SIMS_MAX` = 15 por jogo), e o Torneio segue com todos para manter o top 50 populado. Sprites no padrão de jogador com alfa real: exceção à `REGRA-IDENTIDADE-SOULMON.md`, com decisão final depois de 3 prévias. Formas sob demanda atrás de `SIMULADOS_FORMAS_ON`, desligada. O dono afirma que o Workers Paid está ativo; o painel de cobrança não foi conferido.
@@ -4132,7 +4106,6 @@ Torneio/Duelo é neutro (§177). Masmorra não tem vantagem elemental. Em Combin
 **Alternativa que perdeu.** Gerar agora a cadeia até a forma da curva (311 imagens nos novos). Dono: "Não vai gerar tudo agora de uma vez."
 
 **O que falsificaria.** Champion parecer pouco no topo do ranking. **Rollback:** subir `SIM_FORMA_MAX`.
-
 
 ## §236 — Os 11 elementos sem efeito ganham efeito real (05/11/2026, decisão do dono; emenda §228)
 
@@ -4352,7 +4325,6 @@ A Oficina de antes pagava no máximo 8 itens por dia: a renda de material dobra 
 
 **Limites.** O catálogo da poção segue sendo os 20 base + 190 pares (`isDexElement`); os 3–4 componentes curados ainda não são fabricáveis, mas a regra de custo já os cobre. A oferta usa `ModalSheet` com o nome da Vesca; se o dono quiser o molde "NPC grande por cima" do §248, é troca de apresentação.
 
-
 **Emenda (08/11/2026, dono, em modal):** veterano que já tem 100+ essências recebe a oferta da Vesca **uma vez por elemento** ao abrir o app (memória em `localStorage` `soulmon:vescaOffered`); cruzar 100 de novo sempre oferece. **Curados (59 elementos de 3–4 bases) funcionam como os pares** (dono: "iguais aos equivalentes"): têm essência (drop junto com a do par quando o sprite é curado, `essenceDropsOfFoe`), poção (50 essências + 1 poção de cada base distinta) e venda no Cambista (3 Créditos, teto por 3+ bases; espelho em `_essenceShop.js`). Catálogo novo `ESSENCE_ELEMENT_IDS` (269 = 210 + 59, sem `neutro`); `ALL_ELEMENT_IDS` segue 210 (Forja Hex, arte de item). `ESSENCE_MAX_KEYS` 211→271 nos dois lados.
 
 ## §257 — Cada forma carrega o seu elemento e as suas skills (09/11/2026, pedido do dono)
@@ -4536,7 +4508,6 @@ A Oficina de antes pagava no máximo 8 itens por dia: a renda de material dobra 
 
 **Alternativa que perdeu:** manter a arte anterior à regra (caveira/engrenagem fora do tema do elemento). **Falsifica:** o dono reprovar a leitura dos novos em combate real.
 
-
 ## §280 — Widget V-Pet: Z de sono e fundo do cenário (10/11/2026)
 
 **Decisão (dono).** O V-Pet ganha um Z ao lado do bicho (apagado acordado, aceso dormindo) e o cenário equipado atrás dele. Z desenhado no bitmap por `petSleeping`; fundo por miniaturas WebP empacotadas (796 KB) escolhidas pelo id `vpetBg`, sem bitmap trafegando. Chaves novas, APK velho ignora. Detalhe: `docs/WIDGET-VPET-FUNDO-VIABILIDADE.md`.
@@ -4545,7 +4516,6 @@ A Oficina de antes pagava no máximo 8 itens por dia: a renda de material dobra 
 
 ## §277 — Feira de verdade: a volta da Missão pode encontrar uma feira (10/11/2026)
 **Decidido:** chance rara (`FEIRA_LOJA_PCT` = 8% das voltas, só com a Feira ligada) de um vendedor com 4 a 6 itens do Mercado ou da Hexsmith, 10% a 50% de desconto, só Bits, sem ingredientes, 1 por item, oferta do dia gravada pelo servidor. Aditiva: não consome o Chefe/Desafio. **Alternativa que perdeu:** sorteio no cliente (reroll) e faixa 62/30/8 exata (mexeria em `TRAIL_PCT`). **Falsifica:** feira em >15% das voltas, ou preço final <1 Bit. Detalhes e catálogo de vendedores: `PLANO-FEIRA-CHEFE.md` §12.
-
 
 ## §277 — Dormir dá +50% na regeneração de energia (10/11/2026, decisão do dono)
 
@@ -4899,14 +4869,11 @@ Decisão: (1) a Tabela de Soulmons (artefato do dono, `scripts/gerar-tabela-soul
 
 **Alternativa que perdeu:** 5 estágios por simulado (linhas repetidas por apelido). **Falsifica:** o mesmo sprite/forma aparecendo em duas linhas da tabela, Ultra com tipo diferente de Absoluto. **Rollback:** reverter o PR. **APK:** nada.
 
-
-
 ## §311 — Vesca: botão "Criar poção" abre a lista COMPLETA de poções, com filtro e progresso por essência (12/11/2026, pedido do dono)
 
 Decisão: o botão do Laboratório (aba Centro de Evolução) passa a se chamar "Criar poção" e abre `ElementPotionSheet`, que agora lista TODAS as poções do catálogo (antes só as que o jogador conseguia pagar). Cada item mostra o ícone da poção e, por ingrediente, o que o jogador TEM de quanto PRECISA ("Essência de Terra 40/100"; composta: "Poção de Terra 1/1" + essência dela 50). Quem já consegue criar vem primeiro, destacado e com "Criar" ativo; as demais ficam normais com o progresso. Filtro: os três espaços de elemento base (E, o mesmo das Essências do Cambista) + chips de status (todas, posso criar, essências ok, base, composta). Elemento não desbloqueado segue "???". Dado: `potionRecipe`/`potionListFor` em `utils/elementPotion.ts` (custo real, nada literal na tela); lista paginada de 30 em 30.
 
 **Alternativa que perdeu:** manter só a lista do que dá para pagar (o jogador não via o que falta). **Falsifica:** poção do catálogo ausente da lista, ingrediente sem TEM/PRECISA, item criável sem destaque ou "Criar" inativo, composta sem as poções-base (`ElementPotionSheet.render.test.tsx`). **Rollback:** reverter o PR (nenhum save muda). **APK:** nada.
-
 
 ## §312 — Box do foco só com a tarefa escolhida; ✓ do checkbox some só sobre fill turquesa (12/11/2026, pedido do dono)
 
@@ -4957,7 +4924,6 @@ Decisão: `.sm2-cta` troca a arte antiga (`botao-beta.png`, cristal nas pontas) 
 
 **Alternativa que perdeu:** manter a arte única com filtros CSS por estado (não é o que o site mostra). **Falsifica:** pasta `ui/` diferente dos 5 arquivos (`assets.contract.test.ts`), CTA principal fora do componente. **Rollback:** reverter o PR. **APK:** nada.
 
-
 ## §316b — CTA em coluna e tom «ação» com a arte cheia (13/11/2026, pedido do dono)
 
 Decisão: (1) **CTA em coluna.** Com o `CtaButton` de 76 px (§316a/PR #863), onde ele dividia a linha com outro botão a tela passa a empilhar: CTA em cima, largura total; a outra ação embaixo, mais quieta (contorno se for alternativa real, `quiet` se for cancelar/depois), vão de 8 px, alvo >= 44, ordem do DOM = ordem visual = ordem de tab (Nielsen: consistência e padrões, prevenção de erro — o cancelar deixa de ficar colado ao confirmar — e estética minimalista: uma ação dominante por tela). Empilhados: Confirmar/Cancelar do nó de talento, Seguir/Concluir a missão da `RestRoom`, Fazer a poção/Depois da Vesca. O rodapé de Confirmar da poção vira largura total; o erro sem conta da guilda já era coluna (vão 4 → 8 px). Ficam em linha as escolhas simétricas e curtas (`ConfirmDialog` Sim/Não), que não usam `CtaButton`. (2) **Tom `acao`.** No celular não há hover, então a arte cheia (`btn-cta-hover.webp`) nunca aparecia. `CtaButton tone="acao"` repousa nessa arte quando o botão é a ação que a pessoa veio buscar (não uma escolha): "Criar poção", "Abrir árvore de talentos", "Começar jornada". Pressionado e desabilitado mantêm a arte própria (a regra fica antes de `:disabled` e perde para `:active`). Seguem no tom padrão as confirmações, continuações e ofertas: "Confirmar" (nó e poção), "Seguir" (descanso e evolução), "Entrar na conta" e "Fazer a poção" (a Vesca OFERECE, a pessoa escolhe entre fazer e depois).
@@ -5006,7 +4972,6 @@ Decisão (três partes, um PR):
 **Aprovação do dono (13/11/2026, mesmo dia, modal).** As quatro propostas e a correção da Raid foram aprovadas. Aplicado: `SPECIAL_POWER.dot` 1 → 1,15 e `SPECIAL_POWER.spdBuff` 1,82 → 2 (1v1: PvP, simulados, treino; espelho `functions/api/_combate.js`, paridade testada) → PvP dot 1,15×, spdBuff 1,05×; `PVE_FAMILY_POWER.arena.dot` 0,95 → 1,1 (Arena dot 1,10×); `GroveRaidFight.tsx` passa `ident.especial.elemento` ao `efeitoElementoPve` (Amuleto/sprite valem na Raid, como nas outras cenas). Para a mudança do 1v1 NÃO se multiplicar com o vetor do PvE (calibrado em cima da tabela antiga), o PvE ganhou `SPECIAL_POWER_PVE`/`specialOfPve` (a tabela antiga) em `arena.ts`, `dungeonFight.ts` e no buff/debuff dos inimigos. Regressão do 1v1 re-fixada (`combate.v11.test.ts`, hash 2572250091 → 1064417926).
 **Decisão do dono sobre as duas pendências (13/11/2026, mesmo dia).** (a) Lentidão do Pesadelo APLICADA: `EFFECT_TUNE_PESADELO` 0,15/0,4 → 0,3/0,58; o dono ACEITA o Pesadelo ~16,4pp mais fácil com lentidão (gate pareado do §228 em `efeitosPve.medicao.test.ts`: a lentidão no Pesadelo passa a ter faixa própria 13–20pp; tudo o mais segue ±3pp). `PENDENTES_DO_DONO` vazio: a regra vale para todos os efeitos. (b) Gate de torcida da Arena (`arena.v3.test.ts` PR4b, §2.19) afrouxado de 25pp para 26pp: com o DoT da Arena em 1,1 a torcida sozinha move 25,8pp para quem não age (0,95 passava; 1,0 já dava 25,3pp). DoT da Arena fica em 1,1; `CHEER.energyPerDischarge` não muda. Numeração: era §321 no rascunho, virou §325 (§319–§323 em uso em outros PRs).
 **Alternativa que perdeu:** subir as constantes do jogador já (quebra a régua do 1v1 e o vetor calibrado da Arena; muda a sensação do jogo). **Falsifica:** vitória da Arena/Rift contra o mix de inimigos cair mais de ~12pp (`foeFamilies.test.ts`). **Rollback:** reverter o PR. **APK:** nada.
-
 
 ## §327 — Escudo não é imunidade (debuff passa; especial direto e cada tick de DoT pela metade) + alvo aliado para os especiais pessoais (13/11/2026, pedido do dono)
 
@@ -5661,7 +5626,6 @@ Cruzamento em `E:/Soulmon-assets/_lote-13-11/CRUZAMENTO.md`. **Instalado:** (1) 
 **Compatibilidade:** quem já gastou pontos em `tal-pve-04` mantém o grau e o id (nada de migração de save); o efeito passa a ser o novo. Nada pago alcança talento (guard existente, `isPickable`).
 **Alternativa que perdeu:** manter +3%/grau (o dono achou pouco útil: o ganho é pequeno perto do teto). **Gatilho de revisão:** se mais de ~30% dos jogadores que escolhem o nó baterem o teto efetivo todo dia, ou o orçamento de Bits do servidor (§387) registrar excedente ligado a este nó.
 
-
 ## §397 — Honra: ouro envelhecido e cristal (turquesa/irisdescente) instalados (15/11/2026, dono aprovou as peças; preços do cristal escolhidos por recomendação)
 
 **Decisão:** (A) as 18 peças de ouro refeitas (tom envelhecido escuro; as amarelas antigas foram rejeitadas) entram na aba Honra a 180, pela porta da arte: bastou instalar `hon-*-ouro.webp`, sem código novo. (B) Dois materiais novos "acima do mithril", por decisão do dono ("dois novos níveis acima do mithril"): `cristal-turquesa` a **700** Honra e `cristal-irisdescente` a **1100** (`HONRA_PRECO_CRISTAL_TURQUESA`/`_IRISDESCENTE` em `src/utils/honraDecor.ts`, um dono só). Entram 8 armas de parede (espada, lança, escudo, cajado × 2), espaço `wall`, id `hon-arma-<peça>-cristal-<variante>`, nome "Crystal Sword · Turquoise" / "Espada de cristal · turquesa", cosmético puro. O catálogo planejado vai de 75 para **83** e todas têm arte. As outras peças de cristal (estátuas, bigorna, pedestal) NÃO foram cadastradas: o gerador as recebe com uma linha em `CRISTAL_PECAS` mais o PNG.
@@ -5724,7 +5688,6 @@ No pool: 40 470 pares; 116 abaixo de 6, 1 112 abaixo de 12, 5 735 (14,2%) abaixo
 **Compatibilidade:** só ids novos, nenhum renomeado, nenhum campo de save. Orçamento de bytes: os 8 webp somam 83.744 B (total dos 91 `hon-*.webp`: 667.860 B, era 584.116 B); maior arquivo 13,8 KB, bem abaixo do teto de 400 KB por imagem.
 
 **Riscos aceitos:** não visto em tela (sem build); prancha em `E:\Soulmon-assets\_lote-14-11\honra\instalado-contato-3.png`. Nome PT da estátua segue o padrão do metal ("Estátua de cristal do Guerreiro · turquesa").
-
 
 ## §402 — Match-3 (PVP): três rodadas a mais contra ícones parecidos (15/11/2026, dono: "mais 3 loops de restrição")
 
@@ -5911,7 +5874,6 @@ Ainda falhavam na R2: ARCANO e SOM (ausentes), AR (parcial: lia como água), MOR
 
 **Custo aceito:** as pistas novas ainda são texto de prompt; só uma 3ª rodada de amostras prova que aparecem. **Gatilho de revisão:** nova amostra com componentes ainda ausentes. **Rollback:** `git revert` do PR; só criaturas novas usam estes descritores (nada gerado muda).
 
-
 ## §412 — Descritores, 4ª ronda: anel de estrelas e gema âmbar no peito (15/11/2026, seguimento do §411)
 
 **Medição da 3ª rodada** (`amostras3\`, 24 componentes): 22 claros, 2 parciais. As estrelas do ESPAÇO no Cataclismo viraram pontinhos na capa (`a band of stars`) e a gema do VIGOR no Titã Forjado saiu pequena no peito (`a large amber gem`).
@@ -5968,7 +5930,6 @@ Ainda falhavam na R2: ARCANO e SOM (ausentes), AR (parcial: lia como água), MOR
 **Suposições:** (1) a sugestão de habit stacking morre junto, porque só aparecia no cartão; (2) manter o campo morto no save custa alguns bytes e evita migração.
 
 **Custo/gatilho:** perde-se a leitura de constância por hábito no domingo; reabre se o dono sentir falta da sugestão "depois de X, faça Y" (recuperar do histórico do git, §431 é o contexto).
-
 
 ## §433 — Chama da alma animada (folha de frames), moldura e selo da retrospectiva (16/11/2026, dono)
 
@@ -6315,8 +6276,6 @@ Torneio, Treino e Guilda não passam pelo funil e não pagam Bits de atividade; 
 
 **Código:** `src/utils/duelInvites.ts` (regra pura), `GameState.duelInvites {n, at}` (aditivo, leitura tolerante `sanitizeDuelInvites`, idempotente), gate em `ArenaGame` (`onBeginRun`; sem convite volta à folha), UI em `DueloSheet` (contador + "Trocar 1 energia por N convites", arte `hud/convite-duelo-{96-}{pt,en}.png`, sem arquivo a folha só não mostra o papiro). **Servidor:** `functions/api/_duelInvites.js` em `save.js`: gasto só desce; aumento só com carimbo `at` novo (> gravado + 60 s, ≤ 1 dia à frente), teto 7; paridade em `duelInvites.parity.test.js`. **Limite honesto:** o servidor não conhece a energia nem o tier na gravação; quem forja JSON válido reenche o estoque no máximo a cada 60 s, e o 5 contra 7 não é verificado lá (mesmo limite dos tickets, §ticket).
 
-
-
 ## §466 — Passeio sem "Pular"; Feira: o dia fechado não tem botão e o mercador conta o dia (16/11/2026, dono)
 
 **Pedido (palavras do dono):** a tarefa do Stroll vai para a Home como qualquer outra, com "Stroll" em turquesa antes do nome, e fica marcada como feita ao completar (pela Home ou pelo NPC); "tira o botão de skip na cutscene que tem depois que completa o stroll"; "lá na feira tá com um bug depois que enfrenta o inimigo pela primeira vez": dois botões, "atacar o inimigo" (dá erro) e "ver o que foi encontrado" (entra no combate e cancela); depois de cumprido, o NPC fala o que o jogador achou naquele dia, o que os aliados do clã encontraram, "só isso", e manda voltar amanhã para investigar mais.
@@ -6406,7 +6365,6 @@ Decisão (cinco pedidos literais do dono, um commit por item):
 
 **Gatilho para rever:** a taxa de quem recusa assinar no fim do onboarding e abandona antes do chocar; ou o BB exclusivo estourar a espera de 12 s com frequência (o pagante cairia no pool).
 
-
 ## §474 — Várias tarefas bônus no mesmo dia, linha da bufada igual às outras e chat com o apelido (18/11/2026, dono reportou testando)
 
 - **Bug:** `GameState.bonusTask` era um slot único `{ day, activityId }`; a segunda oferta aceita sobrescrevia a primeira (só uma ia com bônus) e a bufada não entrava no compromisso do dia: o dono precisava de "Adicionar tarefa → Comprometer-me → selecionar as originais". O chat também recebia o nome da ESPÉCIE (`currentStage`) em vez do apelido.
@@ -6417,7 +6375,6 @@ Decisão (cinco pedidos literais do dono, um commit por item):
 **Alternativa que perdeu:** manter o botão separado de aceite. Perdeu por duplicar a linha do hábito e exigir um segundo toque que o dono não percebia.
 
 **Gatilho para rever:** o dono querer a original e a bufada como escolhas distintas na mesma lista.
-
 
 ## §475 — Drive em accordion e categoria Boss (18/11/2026, pedido do dono)
 
@@ -6433,7 +6390,6 @@ Decisão (cinco pedidos literais do dono, um commit por item):
 **Decisão:** (A) A intro do boss usa o título em ARTE "BOSS BATTLE" (`ui/boss-battle-title.png` / `-pt.png`, por glob em `utils/bossSplash.ts`; sem o arquivo cai num título de texto claro com contorno em tokens) e o layout foi compactado para as 3 regras caberem SEM rolagem em 375×667. (B) O resultado do boss mostra o BOSS da luta (o mesmo da intro, `resultOpponentSrc`), não o inimigo de roster que o combate carrega por baixo; a linha "Fragmento de Boss" ganha o ícone `BOSS_SHARD_ART` (`items/boss-shard.png`, `itemArt.ts`). (C) As regras do boss saem da barra e viram UM botão "Regras"/"Rules" que abre o `ModalSheet` com nome + explicação; ficam fora só o selo "Boss", a maré atual ("Maré Vida ×2") e o relógio; o boss sobe e o HP dele fica visível. (D) PvP é SEMPRE contra jogador: causa achada = (1) `initialMode="pvp"` sem `rankSaveId` virava Aventura (monstros de bestiário) em silêncio; (2) a reserva sem rede usava arte de roster e alimentava o bestiário (`onEnemySeen`); (3) o sprite do PvP tinha fallback para roster. Agora PvP nunca cai em Aventura, a reserva é jogador simulado (`kind: 'player'`, arte de jogador, sem chave de roster), `onEnemySeen` não dispara em PvP/boss, o rótulo é "Jogador nv N"/"Player Lv N" e `data-m3-foe-kind` marca `player`/`boss`.
 **Boss no PvP (mantido):** o boss é decidido antes da busca e a partida é só contra ele (sem jogador); isso pode parecer "selvagem" — por isso a UI o marca "Boss" e `data-m3-foe-kind="boss"`. **Alternativa que perdeu:** tirar o boss do PvP (muda a regra do §473; fica como pergunta ao dono: o PvP deve ter boss?).
 **Arte:** entregue na #1046 (título EN/PT e Fragmento); o título de texto com contorno fica como fallback. **Teste:** `Match3Pvp`, `Match3Boss`, `BossSplash` (render) e `bossSplash.test.ts`.
-
 
 ## §477 — Rift: a derrota nunca rebaixa o andar, só reinicia os combates dele (18/11/2026, pedido do dono)
 
@@ -6664,7 +6620,6 @@ Decisão (cinco pedidos literais do dono, um commit por item):
 - **Não feito:** a entrega por progressão (Fundo/Moldura/Retrato/Cristal) aguarda decisões do dono. Sem campo nem chave nova no save; item desconhecido segue sem quebrar save antigo.
 - **Rollback:** reverter o commit; um save com o id equipado cai no emoji/some do palco, sem erro.
 
-
 ## §500 — Lote 5 dos elementos curados: Fantasma, Morto-Vivo, Sangue e Fúria (23/11/2026, pedido P5; número provisório, conferir colisão no merge)
 
 - **Decisão:** 4 elementos combinados NOVOS, todos TRIOS, no catálogo curado (`elementosLote5.data.ts`, nº 268-271; ids sem acento; nomes PT/EN Fantasma/Ghost, Morto-Vivo/Undead, Sangue/Blood, Fúria/Fury). Receitas (todas livres em `ELEMENTOS_CURADOS`, e os 190 pares já estavam ocupados): **fantasma = vida+morte+tempo**; **morto_vivo = vida+morte+vileza**; **sangue = vida+vileza+água**; **furia = fogo+vigor+vileza**.
@@ -6771,9 +6726,7 @@ O dono vê "Algo deu errado" ao abrir o APK da Play e a produção não reproduz
 - **Save:** `equippedDecor` mantém o formato (slot→id); save antigo com o cristal em `floor-right` segue válido; id desconhecido não quebra. O servidor (`functions/api/save.js`) NÃO valida `equippedDecor` por slot (confirmado por busca), então não há espelho a manter.
 - **Alternativa descartada:** liberar cada item em vários espaços por `fits` (acoplado a cenário, não a espaço) ou duplicar o cristal por espaço.
 
-
 - **§513 (revisão 23/11/2026, dono testando o #1155; era §506):** a lista (`view="list"`) foi REJEITADA. A Soulsmith abre a ForgeCard ORIGINAL (mapa de chakras com a figura humanoide e os 3 pontos), mas embutida na `AreaSheet` com a Vitra no topo (`ForgeCard view="map" inline`), sem tela cheia; rola se preciso; ✕ único da folha.
-
 
 ## Reconciliação de numeração (24/11/2026, PR de consolidação)
 
@@ -7096,8 +7049,6 @@ Estado da `origin/main` ao reconciliar: o último § é o **§511** (Cristal Fun
 - **Vitalício (dono, 29/11):** a mesma elegibilidade dá `tier: 'paid'` (o que `soulmon.unlock.full` concede), sem Créditos, compras avulsas nem custos recorrentes. Concedido no GET do save e do entitlement, sem resgate e sem prazo, pela via das compras (`gift:beta-lifetime:<saveId>`). Fora da auditoria de reembolso; quem pagou segue reportado como compra. Só a exclusão da conta tira, e recriar não devolve (`accountDeletedAt` e pedido consumido).
 - **Rever se:** o custo de geração de sprite por conta presenteada pesar (teto global 800/mês e 40/dia é dividido com quem paga).
 
-
-
 ## §P-EA-PREMIOS (provisório, a numerar pela dona dos docs) — Prêmios por dias ativos do early access (29/11/2026, dono)
 
 - **Regra:** dia ativo = dia de Brasília com ≥ 1 tarefa/atividade concluída, acumulados de 01/12 a 31/12/2026. 3 = `ea-fundo`, 7 = `ea-moldura`, 14 = skin de widget `ea_dezembro`, 21 = decoração animada `furn-ea-farol`. Cosmético puro, nunca à venda.
@@ -7144,3 +7095,9 @@ Estado da `origin/main` ao reconciliar: o último § é o **§511** (Cristal Fun
 - **Sem migração destrutiva:** o campo antigo (ano do 1º plantio) fica e não é lido; a planta atual mantém nível/tier gravados. Estação completada antes deste deploy e já sobrescrita por outro plantio não é recuperável no servidor (no aparelho que viu, o save a mantém).
 - **Perdeu:** recalcular as completas pelos registros de rega antigos (cortados em 120 dias e sem a planta correspondente).
 
+## §P-ULTRA-DIAS (provisório, a numerar pela dona dos docs) — Dias de Mega contam desde a primeira Mega (30/11/2026, dono)
+
+- **Regra antiga (§461):** a barra do Ultra só acumulava com as três Megas liberadas; evoluir para outra Mega zerava os pontos.
+- **Regra nova:** os pontos contam desde a primeira Mega, com qualquer uma, e somam entre trocas (`megaPoints` guarda ao descer). O Ultra só destrava com as três Megas E 270 pontos.
+- **Saves:** nada é tirado; pontos que já estavam na barra da Mega seguem valendo. Pontos zerados por uma evolução anterior não ficaram gravados e não são reconstruídos.
+- **Visual:** a árvore "Linhas de evolução" usa só o círculo; os aros de arte seguem nas formas alternativas.

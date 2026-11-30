@@ -34,7 +34,7 @@ import { emphasizeSoulFragment } from './ui/SoulFragmentTerm';
 import { EvolveButton } from './pixel/EvolveButton';
 import { useState, useMemo, useEffect, useRef, type CSSProperties } from 'react';
 import { SoulNode, type SoulNodeVisual } from './evolution/SoulNode';
-import { medidasDoSlot, slotDaForma, NODE_SIZE, type SoulNodeSlot } from './evolution/nodeArt';
+import { NODE_SIZE } from './evolution/nodeArt';
 import { useMolduraAtiva } from '../contexts/UiSkinContext';
 import { FormasAlternativasSheet } from './evolution/FormasAlternativasSheet';
 import { altSpriteKey, type FormaAltEquipada, type FormasAlt } from '../utils/formasAlternativas';
@@ -244,10 +244,8 @@ function TreeLinks({ mode, currentBranch }: { mode: 'split' | 'join'; currentBra
   );
 }
 
-/** Onde o "?" fica: o centro do nó, descontada a margem que o aro de arte acrescenta em cima e embaixo. */
-const centroDoNo = (slot: SoulNodeSlot | null) => ({ left: 0, right: 0, top: slot ? medidasDoSlot(slot).sobraEmCima : 0, height: NODE_SIZE });
-/** O aro do bebê: o do 1º estágio no tamanho do vidro dele (48px). */
-const aroBebe = medidasDoSlot(1, 44, 48);
+/** Onde o "?" fica: o centro do nó. */
+const centroDoNo = { left: 0, right: 0, top: 0, height: NODE_SIZE };
 
 export function EvolutionPath({
   currentStageId,
@@ -873,7 +871,6 @@ export function EvolutionPath({
       >
         <div style={{ position: 'relative' }}>
           <SoulNode
-            slot={slotDaForma(stageId)}
             visual={visual}
             sprite={arteDoNo}
             silhouette={hidden && Boolean(arteVerdadeira)}
@@ -885,7 +882,7 @@ export function EvolutionPath({
             onClick={hidden && isAdmin ? () => setConfirmReveal(evolution) : abrir}
           />
           {hidden && (
-            <span aria-hidden="true" data-testid={`sm-no-${stageId}-interrogacao`} style={{ position: 'absolute', zIndex: 2, ...centroDoNo(comArte ? slotDaForma(stageId) : null), display: 'grid', placeItems: 'center', pointerEvents: 'none', ...sm2Text, fontWeight: 700, fontSize: 'var(--sm2-text-2xl)', color: 'var(--sm2-ink)', textShadow: '0 0 6px var(--sm2-surface-2)' }}>?</span>
+            <span aria-hidden="true" data-testid={`sm-no-${stageId}-interrogacao`} style={{ position: 'absolute', zIndex: 2, ...centroDoNo, display: 'grid', placeItems: 'center', pointerEvents: 'none', ...sm2Text, fontWeight: 700, fontSize: 'var(--sm2-text-2xl)', color: 'var(--sm2-ink)', textShadow: '0 0 6px var(--sm2-surface-2)' }}>?</span>
           )}
         </div>
         {ramoAttr && <span aria-hidden="true" data-testid={`sm-tracinho-nome-${stageId}`} className="sm2-evo-tracinho" style={{ blockSize: 'var(--sm2-space-2)', ['--sm2-tracinho' as string]: GLOW_COLOR[ramoAttr] } as CSSProperties} />}
@@ -908,8 +905,8 @@ export function EvolutionPath({
         {isUltraMode && (
           <InfoTip language={language} label={isPt ? 'Como chegar à forma Ultra' : 'How to reach the Ultra form'} align="left" style={{ minHeight: 24, justifyContent: 'flex-start' }}>
             {isPt
-              ? `Conheça os três galhos (as ${ULTRA_MEGA_IDS.length} Megas) e depois junte ${ULTRA_PATIENCE_POINTS} passos como mega.`
-              : `Know all three branches (the ${ULTRA_MEGA_IDS.length} Megas), then gather ${ULTRA_PATIENCE_POINTS} steps as a mega.`}
+              ? `Junte ${ULTRA_PATIENCE_POINTS} passos como Mega (qualquer uma, a contagem soma) e libere as ${ULTRA_MEGA_IDS.length} Megas.`
+              : `Gather ${ULTRA_PATIENCE_POINTS} steps as a Mega (any of them, they add up) and unlock all ${ULTRA_MEGA_IDS.length} Megas.`}
           </InfoTip>
         )}
       </div>
@@ -1181,8 +1178,8 @@ export function EvolutionPath({
             </p>
             <p style={{ ...sm2Hint, margin: 0 }}>
               {isPt
-                ? 'Depois disso, a barra do Ultra começa a encher com o seu ritmo.'
-                : 'After that, the Ultra bar starts filling at your own pace.'}
+                ? 'Os dias com qualquer Mega já contam: troque entre elas sem recomeçar.'
+                : 'Days with any Mega already count: switch between them without starting over.'}
             </p>
           </div>
         )}
@@ -1203,7 +1200,7 @@ export function EvolutionPath({
             )}
           </div>
         )}
-        {!ehBB && !naoEvolui && !ultraTravado && <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 8, marginTop: 4 }}>
+        {!ehBB && !naoEvolui && <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 8, marginTop: 4 }}>
           <EvoBar
             data-evo-meter
             role="progressbar"
@@ -1427,7 +1424,6 @@ export function EvolutionPath({
                 <div className="sm2-evo-bb" data-testid="sm-no-bb">
                   <span className="sm2-visor sm2-evo-bb__vidro" role="img" aria-label={isPt ? 'Bebê, forma atual' : 'Baby, current form'}>
                     <img src={spriteAtual} alt="" aria-hidden="true" className="sm2-evo-bb__sprite" />
-                    {comArte && <img src={aroBebe.src} alt="" aria-hidden="true" data-node-slot={1} className="sm2-evo-bb__aro" style={{ left: aroBebe.left, top: aroBebe.top, width: aroBebe.lado, height: aroBebe.lado }} />}
                   </span>
                   <span className="sm2-evo-bb__nome" aria-hidden="true">{isPt ? 'Bebê' : 'Baby'}</span>
                 </div>

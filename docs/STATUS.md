@@ -1,5 +1,8 @@
 # Status do Soulmon — registro vivo
 
+> ## 30/11/2026 — Ultra: dias de Mega desde a primeira; árvore sem aros (`feat/evo-dias-mega`)
+> - **Feito:** pontos do Ultra somam desde a 1ª Mega e entre trocas (`megaPoints`); destravar segue pedindo as 3 Megas; árvore de evolução só com o círculo.
+
 > ## 29/11/2026 — Home nova: fundo e moldura pintados (`feat/home-moldura`)
 > - **Feito (#1369):** no tema escuro, fundo e moldura novos atrás da UI (`.sm2-home-bg`); cena 268 px (250 em tela baixa; eram 244/232); costuras 16/12 px (eram 44/44). Layout e peças do mockup; sem molduras laterais (variante A, escolha do dono em 30/11/2026). Tema claro mantém o fundo antigo. Régua: `src/home.molduraEFundo.contract.test.ts`.
 
