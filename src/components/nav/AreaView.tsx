@@ -54,7 +54,6 @@ import type { JourneyGrants } from '../../utils/focusJourney';
 import type { FocusLootItem } from '../../utils/focusExpedition';
 export type FocusRewardResult = { accepted: boolean; items: FocusLootItem[]; chancePercent: number };
 import { ScreenSkeleton } from '../ui/ScreenSkeleton';
-import { LoadingComDicas, SeguraMinimo } from '../loading/LoadingComDicas';
 import { EntradaCombate } from '../loading/EntradaCombate';
 import { preloadImages } from '../../utils/preloadImage';
 import { isFunGame } from '../../utils/funSession';
@@ -97,6 +96,14 @@ const DueloSheet = lazy(() => import('../arena/DueloSheet').then(m => ({ default
 const loadArenaGame = () => import('../ArenaGame');
 const ArenaGame = lazy(() => loadArenaGame().then(m => ({ default: m.ArenaGame })));
 /** Chunk, bestiário e a arte da 1ª rodada (a semente vem do card escolhido na `DueloSheet`; sem ela o jogo sorteia ao montar). */
+/** Jogos de combate com arte de entrada própria (`EntradaCombate`); os demais abrem pelo esqueleto de sempre. */
+const ENTRADA_DO_JOGO = { masmorra: 'fenda', barrage: 'barrage', match3: 'fusion' } as const;
+function MolduraDoJogo({ game, language, onBack, children }: { game: string; language: Language; onBack: () => void; children: ReactNode }) {
+  const tela = ENTRADA_DO_JOGO[game as keyof typeof ENTRADA_DO_JOGO];
+  return tela
+    ? <EntradaCombate tela={tela} language={language} onBack={onBack}>{children}</EntradaCombate>
+    : <Suspense fallback={<ScreenSkeleton language={language} variant="overlay" label={language === 'pt-BR' ? 'Abrindo' : 'Opening'} />}>{children}</Suspense>;
+}
 const carregarArena = (seed: number | undefined, ladder: number, level: number) => Promise.all([
   loadArenaGame().then(m => (seed === undefined ? undefined : preloadImages(m.artesDaRodada(seed, 1, ladder, level)))),
   import('../../utils/arena').then(m => m.loadBestiaryPool()),
@@ -805,9 +812,7 @@ export function AreaView(props: AreaViewProps) {
         {game && (!MINIGAME_GATE[game] || modeChosen?.game === game) && (
           <FunTicketCostContext.Provider value={!!funApi && isFunGame(game)}>
           <div style={{ position: 'absolute', inset: 0, zIndex: 6000 }}>
-          <Suspense fallback={game === 'masmorra' || game === 'barrage' || game === 'match3'
-            ? <LoadingComDicas language={language}><ScreenSkeleton language={language} variant="overlay" label={language === 'pt-BR' ? 'Abrindo' : 'Opening'} /></LoadingComDicas>
-            : <ScreenSkeleton language={language} variant="overlay" label={language === 'pt-BR' ? 'Abrindo' : 'Opening'} />}>
+          <MolduraDoJogo key={game} game={game} language={language} onBack={exitGame}>
             {game === 'masmorra' && renderMasmorra()}
             {game === 'dino' && (
               <DinoGame
@@ -863,8 +868,7 @@ export function AreaView(props: AreaViewProps) {
             {game === 'bolhas-calmas' && <BolhasGame {...base} mode="calma" onComplete={play.onRefugioComplete} />}
             {/* Chama (04/11/2026): a exceção do Refúgio que paga — Bits FIXOS da sessão concluída, 1×/dia, pelo mesmo funil. */}
             {game === 'chama' && <ChamaGame {...base} onEarnPoints={props.onEarnPoints} onComplete={play.onRefugioComplete} />}
-            <SeguraMinimo />
-          </Suspense>
+          </MolduraDoJogo>
           </div>
           </FunTicketCostContext.Provider>
         )}

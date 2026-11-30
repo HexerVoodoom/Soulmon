@@ -605,3 +605,7 @@ atal-guardado\`.
 ## P6, 30/11/2026: arte final de beta tester
 
 - `soulmon/molduras/beta-tester-moldura.png` (192², furo útil 104 px) e skin `beta_tester` (576x384, manifesto + prévia): arte aprovada pelo dono (moldura circuito cristal, widget geodo).
+
+## P6, 30/11/2026: artes de loading dos combates
+
+- `brand/combate/loading-{fenda,barrage,fusion,guerra,bosque}.webp` (720x1280, texto nos 35% de baixo) e `popup-pesadelo-v3.webp` (alfa 742x915, texto em 59%–91%): uma por situação, via `loading/EntradaCombate`. Aprovadas pelo dono.
