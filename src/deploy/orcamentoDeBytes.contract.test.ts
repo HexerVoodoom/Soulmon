@@ -261,7 +261,9 @@ const DIVIDA_ATUAL: Record<string, number> = {
   // escopo data-ui minimal (`html:not([data-ui="minimal"])`) e arte nos botões (#1264/#1266/#1268/#1273). Teto e folga inalterados.
   // 29/11/2026 (dist em lote, re-medição): 241_020 -> 251_657 (+10,4 KB), build limpo da main @ c9cbc821f. Crescimento JUSTIFICADO pelos pedidos do dono:
   // modal do correio com identidade própria (#1360), placa dourada nos CTAs (#1356) e as telas acumuladas desde 24/11. Teto e folga inalterados.
-  'index.css': 251_657,
+  // 30/11/2026 (dist em lote, re-medição): 251_657 -> 261_426 (+9,5 KB), build limpo da main @ e8525dbf2. Crescimento JUSTIFICADO pelos pedidos do dono:
+  // Home nova do mockup (#1369), tela do mês e dicas no loading (#1368/#1372) e prêmios de acesso antecipado (#1364-#1374). Teto e folga inalterados.
+  'index.css': 261_426,
   // ⚰️ 'intro-parede.mp4' (4,3 MB) saiu em 04/11/2026: a intro virou 9 painéis ilustrados animados em CSS (~2,1 MB em webp).
   // ⚰️ 'bg-forja.webp' saiu em 05/11/2026: o fundo novo da Forja (main) mede 398 KB, dentro do teto.
   // ⚰️ 'evolution-bg.mp4' (3,7 MB) saiu em 31/10/2026: a cerimônia da evolução foi refeita em CSS (o cristal, REGISTRO §208) e o vídeo foi apagado.

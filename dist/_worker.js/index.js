@@ -9057,7 +9057,7 @@ var SIM_ELEMENTO_REVISADO = Object.freeze({
   sim_0170: { de: "industrial", para: "arcano" }
 });
 
-// D:/nm-cache/node_modules/fflate/esm/browser.js
+// ../../../nm-cache/node_modules/fflate/esm/browser.js
 var u8 = Uint8Array;
 var u16 = Uint16Array;
 var i32 = Int32Array;
@@ -23167,7 +23167,7 @@ async function onRequest10({ request, env }) {
 }
 __name(onRequest10, "onRequest");
 
-// ../.wrangler/tmp/pages-ltqpVz/functionsRoutes-0.8813128080131803.mjs
+// ../.wrangler/tmp/pages-TjN34K/functionsRoutes-0.5801048451413.mjs
 var routes = [
   {
     routePath: "/api/account",
@@ -23591,7 +23591,7 @@ var routes = [
   }
 ];
 
-// D:/nm-cache/node_modules/path-to-regexp/dist.es2015/index.js
+// ../../../nm-cache/node_modules/path-to-regexp/dist.es2015/index.js
 function lexer(str) {
   var tokens2 = [];
   var i2 = 0;
@@ -23917,7 +23917,7 @@ function pathToRegexp(path, keys, options) {
 }
 __name(pathToRegexp, "pathToRegexp");
 
-// D:/nm-cache/node_modules/wrangler/templates/pages-template-worker.ts
+// ../../../nm-cache/node_modules/wrangler/templates/pages-template-worker.ts
 var escapeRegex = /[.+?^${}()|[\]\\]/g;
 function* executeRequest(request) {
   const requestPath = new URL(request.url).pathname;
