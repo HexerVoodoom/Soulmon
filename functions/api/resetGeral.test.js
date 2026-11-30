@@ -1,6 +1,6 @@
 import { describe, it, expect, afterAll, beforeAll, vi } from 'vitest';
 import { onRequest } from './save.js';
-import { rankVale, carimbarRank, aplicarResetGeral, setResetGeral, temResetGeral, RESET_GERAL_CORTE_MS } from './_resetGeral.js';
+import { grantsDeQuemNasce, RESET_GERAL_ID, rankVale, carimbarRank, aplicarResetGeral, setResetGeral, temResetGeral, RESET_GERAL_CORTE_MS } from './_resetGeral.js';
 
 const DEPOIS = RESET_GERAL_CORTE_MS + 1;
 const veterano = () => ({
@@ -58,5 +58,32 @@ describe('reset geral 01/12', () => {
     expect(rankVale('2026-12', carimbarRank('2026-12', { points: 9 }, DEPOIS), DEPOIS)).toBe(true);
     expect(rankVale('2026-11', { points: 9 }, DEPOIS)).toBe(true);
     expect(rankVale('2026-12', { points: 9 }, RESET_GERAL_CORTE_MS - 1)).toBe(true);
+  });
+
+  it('conta nova nasce marcada; demo local fica fora', () => {
+    const nova = { demoCharacterId: 'x', totalXP: 10, grants: grantsDeQuemNasce(undefined, DEPOIS) };
+    expect(nova.grants).toEqual({ [RESET_GERAL_ID]: true });
+    expect(aplicarResetGeral(nova, RESET_GERAL_CORTE_MS - 1, DEPOIS)).toBe(nova);
+    expect(grantsDeQuemNasce(undefined, RESET_GERAL_CORTE_MS - 1)).toBeUndefined();
+    const demo = { ...veterano(), demoLocal: true };
+    expect(aplicarResetGeral(demo, undefined, DEPOIS)).toBe(demo);
+  });
+
+  it('servidor: save sem `f` ganha data antiga e o aparelho velho continua barrado', async () => {
+    const ID = 'd'.repeat(32);
+    const store = new Map([[ID, JSON.stringify(veterano())]]);
+    const meta = new Map([[ID, { t: 1_700_000_000_000 }]]);
+    const env = { DIGIAPP_SAVES: {
+      get: async (k) => store.get(k) ?? null,
+      getWithMetadata: async (k) => ({ value: store.get(k) ?? null, metadata: meta.get(k) ?? null }),
+      put: async (k, v, o) => { store.set(k, v); if (o?.metadata) meta.set(k, o.metadata); },
+      delete: async (k) => { store.delete(k); },
+      list: async () => ({ keys: [] }),
+    } };
+    const url = `https://x/api/save?id=${ID}`;
+    await onRequest({ request: new Request(url), env });
+    expect(meta.get(ID).f).toBe(1_700_000_000_000);
+    const velho = await onRequest({ env, request: new Request(url, { method: 'POST', body: JSON.stringify({ state: veterano() }) }) });
+    expect(velho.status).toBe(409);
   });
 });

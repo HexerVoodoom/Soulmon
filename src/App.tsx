@@ -355,6 +355,7 @@ const SeletorIdiomaAbertura = lazy(() => import('./components/onboarding/intro/S
 const IntroCinematica = lazy(() => import('./components/onboarding/intro/IntroCinematica').then(m => ({ default: m.IntroCinematica })));
 import { initialStageForNewSave, isBBStage } from './utils/bbStage';
 import { aguardandoChocar, elementoDoInicial, evolucaoPaga, gravarBBNascimento, inicialNaoEvolui, lerBBNascimento, limparBBNascimento, prontoParaChocar, veteranoPrecisaChocar, recusaGeracaoBB, revelacaoPendente, type BBNascimento } from './utils/inicioBB';
+import { grantsDeQuemNasce } from '../functions/api/_resetGeral.js';
 import { soulmonIntroLines } from './utils/soulmonIntro';
 const ChocarBB = lazy(() => import('./components/ChocarBB').then(m => ({ default: m.ChocarBB })));
 import { addBossShards } from './utils/bossShards';
@@ -1762,8 +1763,10 @@ export default function App() {
      exclusivo (D31, com o pool de reserva); free recebe o do pool (D30), filtrado pelo elemento do inicial que ele vai virar.
      Uma vez por abertura; se nada vier, o marcador sai e o Soulmon não fica preso no cristal. */
   const bbPedidoRef = useRef(false);
+  const veteranoMarcadoRef = useRef(false); // uma vez por abertura: sem arte, o marcador sai e não volta em laço
   useEffect(() => {
-    if (!hasCompletedOnboarding || !veteranoPrecisaChocar(gameState, spriteBB, bbNasc)) return;
+    if (!hasCompletedOnboarding || veteranoMarcadoRef.current || !veteranoPrecisaChocar(gameState, spriteBB, bbNasc)) return;
+    veteranoMarcadoRef.current = true;
     const m: BBNascimento = { pago: false }; // arte do pool: custo zero
     gravarBBNascimento(m); setBbNasc(m);
   }, [hasCompletedOnboarding, gameState.evolutionStage, gameState.grants, spriteBB, bbNasc]);
@@ -7463,6 +7466,7 @@ export default function App() {
         petPassive: rollPetPassive(),
         // WP1.16 — a data de nascimento da criatura, no dia do JOGADOR.
         bornAt: playerDayKey(new Date(), prev.playerDayTz),
+        grants: grantsDeQuemNasce(prev.grants),
         /* WP1.3 — o check-in NÃO dispara no D0.
            A fila de intersticiais podia abrir o ritual de planejamento em
            cima de quem tinha acabado de conhecer a criatura: a primeira coisa
@@ -7539,6 +7543,7 @@ export default function App() {
       consent: data.consent ?? prev.consent,
       petPassive: getPassive(data.petPassive)?.id ?? rollPetPassive(),
       bornAt: playerDayKey(new Date(), prev.playerDayTz),
+      grants: grantsDeQuemNasce(prev.grants),
       // WP1.3 — idem ao caminho demo: o ritual de planejamento não abre em
       // cima de quem acabou de conhecer a criatura. Ver a nota lá em cima.
       lastCheckInDate: playerDayKey(new Date(), prev.playerDayTz),
