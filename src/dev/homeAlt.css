@@ -1,0 +1,136 @@
+/* PROTÓTIPO de comparação (dono, 30/11/2026): Home alternativa, só em `vite dev` com `?home=alt` (ver `main.tsx`).
+   Só CSS sobre a Home real; só tema escuro. Sem arte nova: topo e rodapé são os da moldura atual. */
+
+/* ── Moldura: topo e rodapé atuais; o rodapé sobe para fechar o painel ACIMA do comando; fios laterais procedurais ── */
+html[data-home-alt][data-theme="dark"] .sm2-home-moldura { bottom: 50px !important; }
+html[data-home-alt][data-theme="dark"] .sm2-home-moldura > i {
+  margin: -26px 5px -22px;
+  background:
+    linear-gradient(transparent, color-mix(in srgb, var(--sm2-gold-fill) 75%, transparent) 18% 82%, transparent) left / 1px 100% no-repeat,
+    linear-gradient(transparent, color-mix(in srgb, var(--sm2-gold-fill) 75%, transparent) 18% 82%, transparent) right / 1px 100% no-repeat;
+}
+
+/* ── Cena: respiro lateral e fio em gradiente no topo ── */
+html[data-home-alt][data-theme="dark"] [data-home-col] { gap: 4px !important; }
+html[data-home-alt][data-theme="dark"] .sm-pet-sticky { margin-inline: 0; }
+html[data-home-alt][data-theme="dark"] .sm3-home-sticky .sm3-cena::before {
+  content: ""; top: 0; left: 0; right: 0; height: 1px; z-index: 3;
+  background: linear-gradient(90deg, transparent, var(--sm2-primary-ink) 50%, transparent);
+}
+html[data-home-alt] .sm3-cena-viewport .sm2-viewport-glass {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 5% 95%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 5% 95%, transparent);
+}
+
+html[data-home-alt] .sm3-stats > * > :first-child { width: 16px; height: 16px; }
+:root[data-home-alt] { --sm3-cena-h: 242px; }
+
+/* ── Faixa de status: caixa e botões na MESMA altura; rótulo sob o valor; glow só no raio ── */
+html[data-home-alt][data-theme="dark"] .sm3-home-sticky .sm3-stats {
+  left: 4px; bottom: 2px; height: 48px; width: 188px; padding: 0 6px; gap: 0; justify-content: space-between;
+  border: 1px solid color-mix(in srgb, var(--sm2-primary-ink) 28%, transparent); border-radius: 10px;
+  background: linear-gradient(180deg, var(--sm2-surface-2), var(--sm2-bg));
+  filter: none; text-shadow: none;
+}
+html[data-home-alt] .sm3-stats > .sm3-stat,
+html[data-home-alt] .sm3-stats > button.sm3-hunger {
+  display: grid !important; grid-template-columns: 16px auto; grid-template-rows: 16px 13px; column-gap: 3px !important;
+  align-items: center; justify-items: start; margin: 0; padding: 0; line-height: 1.1;
+}
+html[data-home-alt] .sm3-stats > .sm3-stat > :first-child,
+html[data-home-alt] .sm3-stats > button.sm3-hunger > :first-child { grid-row: 1 / 3; }
+html[data-home-alt] .sm3-stats > .sm3-stat::after,
+html[data-home-alt] .sm3-stats > button.sm3-hunger::after { grid-column: 2; font-size: 10px; font-weight: 500; color: var(--sm2-viewport-ink); }
+html[data-home-alt] .sm3-stat[data-stat="hp"]::after { content: "HP"; }
+html[data-home-alt] .sm3-stat[data-stat="energy"]::after { content: "Energy"; }
+html[data-home-alt] .sm3-stats > button.sm3-hunger::after { content: "Hunger"; }
+html[data-home-alt] .sm3-stat[data-stat="energy"] > :first-child { filter: drop-shadow(0 0 5px var(--sm2-primary-ink)) drop-shadow(0 0 2px var(--sm2-primary-ink)); }
+html[data-home-alt][data-theme="dark"] .sm3-home-sticky .sm3-cuidar { right: 4px; bottom: 2px; gap: 3px; padding-left: 5px; }
+html[data-home-alt] .sm3-cuidar::before {
+  content: ""; position: absolute; left: 0; top: 6px; bottom: 6px; width: 1px;
+  background: linear-gradient(transparent, var(--sm2-gold-fill), transparent);
+}
+html[data-home-alt][data-theme="dark"] .sm3-cuidar .sm3-cuidado { width: 41px; height: 48px; }
+
+/* ── Painel Today Mission ── */
+html[data-home-alt][data-theme="dark"] [data-home-scroll] {
+  margin: 0 0 calc(env(safe-area-inset-bottom, 0px) + 90px) !important; padding: 8px 6px 6px !important; gap: 0 !important;
+  border-top: 1px solid color-mix(in srgb, var(--sm2-primary-ink) 30%, transparent);
+  scrollbar-width: none;
+}
+html[data-home-alt] [data-home-scroll] #lista-do-dia { display: none; }
+html[data-home-alt][data-theme="dark"] [data-home-scroll] .sm3-hoje-head { padding: 0 0 2px; gap: 12px; align-items: center; }
+html[data-home-alt] .sm3-hoje-titulo { display: grid; grid-template-columns: auto 1fr; align-items: baseline; row-gap: 8px; font-size: var(--sm2-text-sm); color: var(--sm2-ink); }
+html[data-home-alt] .sm3-hoje-titulo::after {
+  content: ""; grid-column: 1 / -1; grid-row: 2; height: 12px; box-sizing: border-box; border-radius: 999px;
+  border: 1px solid var(--sm2-gold-fill);
+  background:
+    linear-gradient(90deg, var(--sm2-primary-fill), var(--sm2-primary-ink)) left / calc(var(--sm-missao, 0) * 100%) 100% no-repeat,
+    var(--sm2-bg);
+}
+html[data-home-alt] .sm3-hoje-titulo .sm3-cromo { color: var(--sm2-ink); }
+html[data-home-alt][data-theme="dark"] [data-home-scroll] .sm3-add { width: 44px; height: 44px; }
+html[data-home-alt][data-theme="dark"] [data-home-scroll] .sm3-add > span {
+  width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--sm2-gold-fill); color: var(--sm2-ink); font-size: 24px; font-weight: 400;
+  background: linear-gradient(180deg, var(--sm2-surface-2), var(--sm2-bg));
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--sm2-primary-ink) 18%, transparent);
+}
+
+/* Seções: ícone, contagem, fio */
+html[data-home-alt][data-theme="dark"] [data-home-scroll] .sm2-ritual-list { padding: 0; }
+html[data-home-alt][data-theme="dark"] [data-home-scroll] .sm3-secao { display: flex; align-items: center; gap: 8px; padding: 6px 4px 5px !important; border: 0 !important; }
+html[data-home-alt] .sm3-secao::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, color-mix(in srgb, var(--sm2-primary-ink) 45%, transparent), transparent); }
+html[data-home-alt] .sm3-secao h3 { display: flex; align-items: center; gap: 6px; color: var(--sm2-ink); }
+html[data-home-alt] .sm3-secao h3::before { content: ""; width: 20px; height: 20px; background: center / contain no-repeat; }
+html[data-home-alt] [data-ritual-section="tasks"] h3::before { background-image: url('../assets/soulmon/tipos/icon-tipo-tarefa.png'); }
+html[data-home-alt] [data-ritual-section="habits"] h3::before { background-image: url('../assets/soulmon/tipos/icon-tipo-habito.png'); }
+html[data-home-alt] .sm3-secao h3::after { content: "(" attr(data-count) ")"; color: var(--sm2-gold-ink); letter-spacing: 0; }
+
+/* Cada item é uma caixa inteira */
+html[data-home-alt][data-theme="dark"] [data-home-scroll] .sm2-ritual {
+  position: relative; margin: 0 0 4px; border-radius: 9px; border: 1px solid color-mix(in srgb, var(--sm2-primary-ink) 30%, transparent);
+  background: linear-gradient(180deg, var(--sm2-surface-2), var(--sm2-surface));
+}
+html[data-home-alt] .sm2-ritual::before { content: none !important; }
+html[data-home-alt][data-theme="dark"] [data-home-scroll] .sm2-ritual-row { min-height: 34px; height: 34px; padding-block: 0; }
+html[data-home-alt] .sm2-ritual-row > [data-ritual-check] { margin: -5px 0; }
+html[data-home-alt] .sm2-ritual-row [data-ritual-check] > span { width: 18px !important; height: 18px !important; }
+html[data-home-alt] .sm2-ritual-main { min-height: 0 !important; padding-block: 0 !important; }
+html[data-home-alt] .sm2-ritual-name { font-size: var(--sm2-text-sm); }
+/* chevron em toda linha (a de ação já tem o seu) */
+html[data-home-alt] .sm2-ritual-row > span[aria-hidden="true"]:last-child { flex-basis: 28px !important; width: 28px !important; height: auto !important; text-align: center; }
+html[data-home-alt] .sm2-ritual-row > span[aria-hidden="true"]:last-child::after { content: "\203A"; color: var(--sm2-primary-ink); font-size: 22px; line-height: 1; }
+
+/* Item especial: marcador, preenchimento e contorno próprios */
+html[data-home-alt][data-theme="dark"] [data-home-scroll] .sm2-ritual[data-bonus] {
+  border-color: var(--sm2-gold-fill);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--sm2-gold-fill) 30%, var(--sm2-surface)), color-mix(in srgb, var(--sm2-gold-fill) 12%, var(--sm2-surface)));
+}
+html[data-home-alt] .sm2-ritual[data-bonus] .sm2-ritual-row > span[aria-hidden="true"]:last-child::after { content: none; }
+html[data-home-alt] .sm2-ritual[data-bonus]::after {
+  content: "\2605"; position: absolute; right: 9px; top: -1px; width: 18px; height: 28px; padding-top: 3px; box-sizing: border-box;
+  text-align: center; font-size: 12px; line-height: 1; color: var(--sm2-on-gold); background: var(--sm2-gold-fill);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 74%, 0 100%);
+}
+
+/* Caminhar: contador na linha + barra de passos */
+html[data-home-alt] .sm2-ritual:has([data-habit-link="steps"]) .sm2-ritual-row { height: 44px !important; }
+html[data-home-alt] .sm2-ritual:has([data-habit-link="steps"]) .sm2-ritual-main { position: relative; align-self: stretch; justify-content: center; padding-bottom: 10px !important; }
+html[data-home-alt] .sm2-ritual:has([data-habit-link="steps"]) .sm2-ritual-main::after {
+  content: ""; position: absolute; left: 0; width: 75%; bottom: 1px; height: 6px; border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--sm2-primary-ink) 45%, transparent);
+  background: linear-gradient(90deg, var(--sm2-primary-fill), var(--sm2-primary-ink)) left / calc(var(--sm-passos, 0) * 100%) 100% no-repeat;
+}
+
+/* O rodapé do painel (riscado na referência) não existe aqui; o gesto lateral ainda abre a lista completa. */
+html[data-home-alt] [data-home-scroll] .sm3-ver-tudo { display: none; }
+
+/* ── Comando: gradiente interno, glow no ">_", borda iluminada ── */
+html[data-home-alt][data-theme="dark"] .sm3-dock.sm-chat-fixed { padding: 4px 18px calc(8px + env(safe-area-inset-bottom, 0px)); }
+html[data-home-alt][data-theme="dark"] .sm3-dock .sm3-term {
+  height: 42px; border: 1px solid transparent; border-radius: 10px;
+  background:
+    linear-gradient(180deg, var(--sm2-surface-2), var(--sm2-bg)) padding-box,
+    linear-gradient(110deg, var(--sm2-primary-ink), color-mix(in srgb, var(--sm2-primary-ink) 15%, var(--sm2-bg)) 35% 65%, var(--sm2-primary-ink)) border-box;
+}
+html[data-home-alt] .sm3-term-prompt, html[data-home-alt] .sm3-term-cur { text-shadow: 0 0 6px var(--sm2-primary-ink), 0 0 12px var(--sm2-primary-ink); }

@@ -29,6 +29,12 @@
   // antes de qualquer provider ou handler de crash (ver `utils/embedMode.ts`). Fora do embed é no-op.
   installEmbedNetworkGuard();
 
+  // PROTÓTIPO de comparação (só `vite dev`): `?home=alt` troca o desenho da Home. No build, `DEV` é false e o bloco some.
+  if (import.meta.env.DEV && new URLSearchParams(window.location.search).get('home') === 'alt') {
+    document.documentElement.dataset.homeAlt = '';
+    void import('./dev/homeAlt.css');
+  }
+
   // ANTES de montar qualquer provider: o `GameStateProvider` lê o save no
   // inicializador do próprio estado, então uma migração que rodasse depois
   // chegaria tarde. Copia as chaves `digiapp-*` para os nomes novos, uma vez,

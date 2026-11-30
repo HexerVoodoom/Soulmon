@@ -482,7 +482,12 @@ export function RitualPanel({
   );
   if (variant === 'home') {
     return (
-      <section aria-labelledby="sm2-ritual-title" data-ritual-home>
+      <section
+        aria-labelledby="sm2-ritual-title"
+        data-ritual-home
+        /* Lido só pela barra da Home alternativa de dev (`dev/homeAlt.css`). */
+        style={{ '--sm-missao': Math.min(1, done / Math.max(1, goal || total)) } as CSSProperties}
+      >
         <div className="sm3-hoje-head">
           <h2 id="sm2-ritual-title" className="sm3-hoje-titulo">
             {/* `Today` com acabamento cromado discreto (beta-2, 2.4). */}

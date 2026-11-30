@@ -256,8 +256,9 @@ export function DailyRituals({
   const tTasks = isPt ? 'Tarefas' : 'Tasks';
   const tHabits = isPt ? 'Hábitos' : 'Habits';
 
-  const secao = (titulo: string, key: string) => (
-    <li key={`sec-${key}`} className="sm3-secao" data-ritual-section={key}><h3>{titulo}</h3></li>
+  /* `data-count` só é desenhado pela Home alternativa de dev (`dev/homeAlt.css`). */
+  const secao = (titulo: string, key: string, feitas: number, de: number) => (
+    <li key={`sec-${key}`} className="sm3-secao" data-ritual-section={key}><h3 data-count={`${feitas}/${de}`}>{titulo}</h3></li>
   );
 
   const verTudo = (
@@ -388,13 +389,15 @@ export function DailyRituals({
           </button>
         ) : undefined}
       >
-        {(tarefas.length > 0 || feitasHoje.length > 0 || agendadasHoje.length > 0) && secao(tTasks, 'tasks')}
+        {(tarefas.length > 0 || feitasHoje.length > 0 || agendadasHoje.length > 0) && secao(tTasks, 'tasks',
+          tarefas.filter(t => t.completed).length + agendadasHoje.filter(a => a.isComplete).length + feitasHoje.length,
+          tarefas.length + agendadasHoje.length + feitasHoje.length)}
         {tarefas.map(task => renderTask(task))}
         {agendadasHoje.filter(a => !a.isComplete).map(activity => renderHabit(activity))}
         {agendadasHoje.filter(a => a.isComplete).map(activity => renderHabit(activity))}
         {feitasHoje.map(c => renderDoneTask(c))}
 
-        {habitosHoje.length > 0 && secao(tHabits, 'habits')}
+        {habitosHoje.length > 0 && secao(tHabits, 'habits', habitosHoje.filter(a => a.isComplete).length, habitosHoje.length)}
         {habitosHoje.filter(a => !a.isComplete).map(activity => renderHabit(activity))}
         {/* Concluídas de hoje, no fim do grupo. */}
         {habitosHoje.filter(a => a.isComplete).map(activity => renderHabit(activity))}
@@ -494,7 +497,8 @@ export function DailyRituals({
        (REGISTRO §413, 16/11/2026; antes ia embaixo, em cinza); journaling/foco: UMA SETA turquesa no FIM da linha, sem texto (§365,
        14/11/2026), com o `irLaLabel` no nome acessível. */
     const contador = recurso === 'steps' && stepsInfo
-      ? <span data-habit-link="steps">{passosLinha(stepsInfo.hoje, stepsInfo.meta, language)}</span>
+      /* `--sm-passos`: só a barra da Home alternativa de dev (`dev/homeAlt.css`) lê. */
+      ? <span data-habit-link="steps" ref={el => { el?.closest('li')?.style.setProperty('--sm-passos', String(Math.min(1, stepsInfo.hoje / Math.max(1, stepsInfo.meta)))); }}>{passosLinha(stepsInfo.hoje, stepsInfo.meta, language)}</span>
       : undefined;
     const acao = recurso !== 'steps' && predio && irLa && onGoToBuilding
       ? { label: irLa, kind: recurso, onClick: () => onGoToBuilding(predio, predio === 'forja.caderno' ? cadernoFormatoOfCatalogId(activity.catalogId) : undefined) }
