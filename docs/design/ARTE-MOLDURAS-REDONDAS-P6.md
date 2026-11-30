@@ -65,6 +65,6 @@ Caminho: `src/assets/soulmon/molduras-redondas/<id>.png`. Trocar o arquivo troca
 
 `basico` é o anel preto em CSS; um `basico.png` aqui passa a valer, se o dono quiser arte para ela.
 
-`beta-tester-moldura` vem do PR de pré-lançamento e `ea-moldura` do PR dos prêmios do early access: sem arquivo redondo, o app usa a arte 192² delas (`molduras/<id>.png`).
+`beta-tester-moldura` vem do PR de pré-lançamento e `ea-moldura` do PR dos prêmios do early access: sem arquivo redondo, o app usa a arte 192² delas (`molduras/<id>.png`). A `ea-moldura` 192² já é a arte final "holograma" da P6; a versão 256² segue pendente.
 
 Os arquivos atuais são provisórios, gerados por `scripts/molduras-redondas-provisorias.py` a partir das cores da arte antiga.
