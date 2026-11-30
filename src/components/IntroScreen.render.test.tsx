@@ -32,7 +32,7 @@ describe('IntroScreen — a continuação do boot no visor', () => {
     // 29/11/2026: o vídeo acabou, entra a tela do mês; o app só abre depois do mínimo de leitura.
     expect(onFinish).not.toHaveBeenCalled();
     expect(document.querySelector('video')).toBeNull();
-    const arte = document.querySelector('[data-tela-do-mes] img')!;
+    const arte = document.querySelector('[data-tela-do-mes] .sm2-quadro-seguro > img')!;
     fireEvent.load(arte);
     await act(async () => { await vi.advanceTimersByTimeAsync(MINIMO_TELA_DO_MES_MS + 20); });
     expect(onFinish).toHaveBeenCalledTimes(1);

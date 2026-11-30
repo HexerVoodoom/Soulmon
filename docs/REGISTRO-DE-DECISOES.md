@@ -7101,3 +7101,10 @@ Estado da `origin/main` ao reconciliar: o último § é o **§511** (Cristal Fun
 - **Mês:** virada UTC, a mesma da temporada da Arena (`arenaSeasonKey`). Arquivos `src/assets/brand/sazonal/loading-MM.webp` e `loading-dicas-MM.webp`; mês sem arte (ou arte que falha) mostra o pôster da marca; nas dicas, o fundo liso do visor.
 - **Dicas:** `components/loading/LoadingComDicas.tsx` só aparece se o carregamento de combate passa de 600 ms e some quando o conteúdo chega (nenhum atraso). Textos em `utils/dicasDeLoading.ts`, só regras reais, com os números travados por teste. Regra que mudar leva a dica junto.
 - **Offline:** as artes não entram no precache do SW (nome com hash); são pedidas durante o vídeo e ficam no cache de assets.
+
+## §P-LOADING-TELA-CHEIA (provisório, a numerar pela dona dos docs) — Abertura e loadings sem faixas; Natal já em novembro de 2026 (29/11/2026, dono)
+
+- **Gatilho:** no aparelho (720x1600) a tela do mês aparecia com faixas escuras e com o pôster da marca, não o Natal.
+- **Tela cheia:** vídeo de abertura, tela do mês e dicas cobrem a tela; o corte para na área segura (80% da largura, 2% a 70% da altura) e o resto é a própria arte desfocada.
+- **Estreia:** `2026-11` usa `loading-12`; só esse mês desse ano. Depois vale a troca mensal.
+- **Substitui** o "quadro 9:16 sempre inteiro" de §P-LOADING-SAZONAL.
