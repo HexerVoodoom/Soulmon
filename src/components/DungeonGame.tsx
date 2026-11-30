@@ -75,6 +75,7 @@ import { tileElementName } from '../utils/match3Pvp';
 import { DungeonPotionsModal } from './DungeonPotionsModal';
 import { deixarPocoes, devolverPocoes, pocoesDoJogador, potionsTotal, recolherPocoes, type PotionStock } from '../utils/dungeonPotions';
 import { combatSceneBgDaCamada } from '../utils/combatArt';
+import { preloadImages } from '../utils/preloadImage';
 import { jeitoDaProfissao, fraseDaProfissao, jeitoParaPve } from '../utils/profissaoMasmorra';
 import { useGameStateOptional } from '../contexts/GameStateContext';
 import { companheiroDoEstado } from '../utils/companheiroInvocado';
@@ -367,6 +368,15 @@ export function DungeonGame({ evolutionStage, demoCharacterId, petElement, skill
   /** A onda de uma CAMADA: a força é a do andar EFETIVO (`effectiveFloor`: a zona de conforto do Lv luta no andar 1);
       o sabor e a semente da luta saem da camada de verdade, para duas camadas da zona não repetirem a mesma luta. */
   const waveOf = (layer: number) => dungeonWaveOf(runSeedRef.current, layer, nivelJogador, evolutionStage);
+  // Durante a camada N, baixa e decodifica o resto da escada dela e a arte da próxima camada de combate (a mesma de `avancar`).
+  useEffect(() => {
+    if (phase !== 'fight') return;
+    const prox = riftCombatLayer(floor + 1);
+    void preloadImages([
+      combatSceneBgDaCamada(elementoDaCamada(prox), prox),
+      ...[...enemies, ...(prox <= DUNGEON_MAX_LAYER ? waveOf(prox) : [])].map(e => e.sprite),
+    ]);
+  }, [phase, floor, enemies]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /* 🔋 ENERGIA, TETO E RECORDE (REGISTRO §31). Sem provider (demo, testes) não há save: nada é cobrado nem fecha. */
   const recorde = sanitizeDepthRecord(gs?.dungeonDepthRecord);
