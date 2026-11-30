@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { readFileSync } from 'node:fs';
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, fireEvent, cleanup } from '@testing-library/react';
 import { installDomGlobals } from '../test/renderEnv';
@@ -25,9 +26,15 @@ describe('EarlyAccessAvisoModal', () => {
     render(<EarlyAccessAvisoModal language="en-US" premio="ea-fundo" onClose={() => {}} onEquip={() => {}} />);
     expect(document.body.textContent).toContain('Early access: 3 active days in December.');
   });
+  it.each([['pt-BR', 'Skin de widget Primeira Luz'], ['en-US', 'First Light widget skin']] as const)('skin se chama Primeira Luz (%s), inclusive no manifesto', (language, nome) => {
+    render(<EarlyAccessAvisoModal language={language} premio="ea_dezembro" onClose={() => {}} onEquip={() => {}} />);
+    expect(document.body.textContent).toContain(nome);
+    const m = JSON.parse(readFileSync('public/widget-frames/manifest.json', 'utf8')) as { frames: { id: string; name: Record<string, string> }[] };
+    expect(m.frames.find(f => f.id === 'ea_dezembro')!.name).toEqual({ 'pt-BR': 'Primeira Luz', en: 'First Light' });
+  });
   it('skin de widget: só aparece para quem ganhou, nunca trancada', () => {
     expect(widgetFrameRows([], '', 'pt-BR').some(r => r.id === 'ea_dezembro')).toBe(false);
     const r = widgetFrameRows(sanitizeOwnedWidgetFrames(['ea_dezembro']), '', 'en-US')[0];
-    expect(r).toMatchObject({ id: 'ea_dezembro', element: 'December', status: 'owned' });
+    expect(r).toMatchObject({ id: 'ea_dezembro', element: 'First Light', status: 'owned' });
   });
 });

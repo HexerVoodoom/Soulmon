@@ -34,7 +34,7 @@ export const BETA_WIDGET_FRAME_ID = 'beta_tester';
 /** Skins de CONCESSÃO (não são de elemento nem à venda): prêmios do early access e do beta tester. Arte: manifesto remoto `public/widget-frames/`. */
 export const WIDGET_SKIN_NAMES: Readonly<Record<string, { pt: string; en: string }>> = {
   [BETA_WIDGET_FRAME_ID]: { pt: 'Beta Tester', en: 'Beta Tester' },
-  ea_dezembro: { pt: 'Dezembro', en: 'December' },
+  ea_dezembro: { pt: 'Primeira Luz', en: 'First Light' },
 };
 
 const IDS: ReadonlySet<string> = new Set([...WIDGET_FRAME_ELEMENTS, ...Object.keys(WIDGET_SKIN_NAMES)]);

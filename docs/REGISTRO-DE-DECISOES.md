@@ -7101,11 +7101,11 @@ Estado da `origin/main` ao reconciliar: o último § é o **§511** (Cristal Fun
 ## §P-EA-PREMIOS (provisório, a numerar pela dona dos docs) — Prêmios por dias ativos do early access (29/11/2026, dono)
 
 - **Regra:** dia ativo = dia de Brasília com ≥ 1 tarefa/atividade concluída, acumulados de 01/12 a 31/12/2026. 3 = `ea-fundo`, 7 = `ea-moldura`, 14 = skin de widget `ea_dezembro`, 21 = decoração animada `furn-ea-farol`. Cosmético puro, nunca à venda.
-- **Autoridade:** `functions/api/_earlyAccess.js`, no POST do save, com o relógio do servidor. Dia novo só entra se não está no futuro e é de até 7 dias atrás (offline). `eaDias`/`eaPremios` do cliente são ignorados e posse forjada dos 4 ids sai do save. A resposta do POST devolve `earlyAccess {dias, premios}`; o cliente só aplica. Limite honesto: o horário da conclusão vem do cliente.
+- **Autoridade:** `functions/api/_earlyAccess.js`, no POST do save, com o relógio do servidor. Dia novo só entra se não está no futuro e é de até 3 dias atrás (offline; dono, 30/11/2026, antes 7). `eaDias`/`eaPremios` do cliente são ignorados e posse forjada dos 4 ids sai do save. A resposta do POST devolve `earlyAccess {dias, premios}`; o cliente só aplica. Limite honesto: o horário da conclusão vem do cliente.
 - **Convivência com o Fundador:** campos, ids e contadores separados; o mesmo dia conta nos dois; nada do Fundador mudou. O dia do Fundador segue o dia do jogador; o do early access é o de Brasília.
 - **Popup:** item `earlyAccess` da fila central, depois do `fundador`; um por prêmio, PT/EN; `eaAvisados`.
 - **Campos novos do save:** `eaDias`, `eaPremios`, `eaAvisados`.
-- **Arte provisória**, trocável nos mesmos caminhos (ver cabeçalho de `src/utils/earlyAccessCatalogo.ts`). A skin vai pelo manifesto remoto `public/widget-frames/` (v2): só chega ao Android depois do próximo build do `dist/` e deploy.
+- **Arte (30/11/2026): kit final da P6 instalado** (fundo recortado em paisagem sem o anel holográfico do alto; widget e farol do #1373). Trocável nos mesmos caminhos (ver cabeçalho de `src/utils/earlyAccessCatalogo.ts`). A skin vai pelo manifesto remoto `public/widget-frames/` (v2): só chega ao Android depois do próximo build do `dist/` e deploy.
 
 ## §P-LOADING-SAZONAL (provisório, a numerar pela dona dos docs) — Tela do mês depois do vídeo e dicas nos loadings de combate (29/11/2026, dono)
 
