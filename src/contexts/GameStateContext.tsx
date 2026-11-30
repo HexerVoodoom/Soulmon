@@ -144,7 +144,7 @@ import { unionSeenIds } from '../utils/librarySeen';
 import { unionFormsMaps, type SeenForm } from '../utils/libraryForms';
 import { sanitizeRestaurant, type RestaurantState } from '../utils/restaurantState';
 import { sanitizeEssences, sanitizeEssenceSpent, sanitizeEssenceAway, type EssenceAway } from '../utils/essences';
-import { sanitizeElementId, curarPocaoOrfa } from '../utils/elementPotion';
+import { sanitizeElementId, curarPocaoOrfa, devolverPocaoPendente } from '../utils/elementPotion';
 import { sanitizeSoulTestAnswers } from '../utils/soulTestAnswers';
 import { sanitizeVoiceMode, type SoulmonVoiceMode } from '../utils/soulmonCharacter';
 import type { Answers } from '../utils/soulProfile/personality/types';
@@ -390,7 +390,6 @@ export interface GameState {
   /** 💧 Acumulado GASTO por essência (30/10/2026, Poção de Elemento): só cresce; o servidor só deixa `essences` baixar pelo aumento dele. */
   essenceSpent?: Record<string, number>;
   /** 🧪 Elemento da poção dada ao Soulmon, pendente para a PRÓXIMA evolução (`utils/elementPotion.ts`). Outra poção sobrescreve. */
-  evolutionPotion?: string;
   /** 🧪 Elemento que o Soulmon passou a carregar pela última poção consumida numa evolução (lido por `petElementOf`). */
   potionElement?: string;
   /** §232: o elemento de cada estágio e a sorte fixa do Soulmon (`utils/elementoJornada.ts`). Ausente = save antigo, até a próxima evolução. */
@@ -1389,7 +1388,7 @@ function hydrateSave(rawState: Partial<GameState>): GameState {
     new Date(),
   );
   // 🔄 Concessão única do beta (`utils/betaResetGrant.ts`): idempotente pela flag `grants`.
-  return curarPosseEarlyAccess(concederFundador(applyBetaResetGrant({
+  return devolverPocaoPendente(curarPosseEarlyAccess(concederFundador(applyBetaResetGrant({
         ...loadedState,
         // Não basta ser array: cada ITEM é percorrido sem checagem (a virada faz
         // `activity.steps.length`). Item irrecuperável é DESCARTADO.
@@ -1471,7 +1470,6 @@ function hydrateSave(rawState: Partial<GameState>): GameState {
         libraryForms: unionFormsMaps(loadedState.libraryForms, readJson<unknown>(STORAGE_KEYS.LIBRARY_FORMS, {})), // idem: união por jogador, ≤ 500 × ≤ 8
         essences: sanitizeEssences(loadedState.essences), // essências: ausente/lixo = objeto vazio
         essenceSpent: sanitizeEssenceSpent(loadedState.essenceSpent), // gasto acumulado: ausente/lixo = objeto vazio
-        evolutionPotion: sanitizeElementId(loadedState.evolutionPotion), // poção pendente: id fora do catálogo = nenhuma
         potionElement: curarPocaoOrfa(sanitizeElementId(loadedState.potionElement), typeof loadedState.evolutionStage === 'string' ? loadedState.evolutionStage : undefined, sanitizeFormaAltEquipada(loadedState.formaAltEquipada)),
         essenceAway: sanitizeEssenceAway(loadedState.essenceAway),
         offerShownWeek: typeof loadedState.offerShownWeek === 'string' ? loadedState.offerShownWeek : undefined,
@@ -1961,7 +1959,7 @@ function hydrateSave(rawState: Partial<GameState>): GameState {
         eaDias: sanitizeEaDias(loadedState.eaDias),
         eaPremios: sanitizeEaIds(loadedState.eaPremios),
         eaAvisados: sanitizeEaIds(loadedState.eaAvisados),
-      } as GameState)));
+      } as GameState))));
 }
 
 /** Estado de instalação nova. Também é o fallback de qualquer falha de carga. */

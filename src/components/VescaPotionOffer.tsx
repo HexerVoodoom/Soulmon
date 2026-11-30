@@ -64,7 +64,7 @@ export function VescaPotionOffer({ language, elementId, elementIds, onMake, onDi
         )}
         {!grupo && (potionArt(elementId) ? <img src={potionArt(elementId)} alt="" aria-hidden="true" width={64} height={64} draggable={false} data-vesca-potion-art /> : <Icon id={elementId} size={32} />)}
         {!grupo && <p style={sm2Text}>{isPt ? `Você já juntou ${limiar} essências de ${el}. Quer que eu faça a poção agora?` : `You have gathered ${limiar} ${el} essences. Shall I brew the potion now?`}</p>}
-        {!grupo && <p style={sm2Hint}>{isPt ? `Gasta ${limiar} essências. Se preferir, faça depois no Laboratório.` : `Costs ${limiar} essences. You can also do it later in the Laboratory.`}</p>}
+        {!grupo && <p style={sm2Hint}>{isPt ? `Gasta ${limiar} essências e 1 Frasco de Alma (Laboratório > Criar poção). Se preferir, faça depois.` : `Costs ${limiar} essences and 1 Soul Flask (Laboratory > Create potion). You can also do it later.`}</p>}
       </div>
     </ModalSheet>
   );

@@ -330,7 +330,7 @@ Mesma regra de §2.12-E: opcionais, sanitizador próprio no `hydrateSave`, **sem
 | Campo | Tipo | O que guarda | Dono / espelho no servidor |
 |---|---|---|---|
 | `essenceSpent?` | `Record<string, number>` | gasto ACUMULADO por essência (Poção de Elemento, 30/10): só cresce; o servidor só deixa `essences` baixar pelo aumento dele | `utils/essences.ts` · `_essences.js › enforceEssenceSpent`, `enforceEssences` (agora com 4 argumentos) |
-| `evolutionPotion?` | `string` | elemento da poção dada ao Soulmon, pendente para a PRÓXIMA evolução; outra poção sobrescreve; id fora do catálogo = nenhuma | `utils/elementPotion.ts` (`sanitizeElementId`) |
+| ⚰️ `evolutionPotion` | — | removido em 30/11/2026: `devolverPocaoPendente` devolve a poção pendente ao inventário na carga e apaga o campo. Novos: item `soulflask` em `foodInventory`, flag `grants.frascoAlma3_2026_11`; no servidor `ent.flaskGiftOp` | `utils/elementPotion.ts`, `utils/potionCosts.ts` |
 | `potionElement?` | `string` | elemento que o Soulmon passou a carregar pela última poção consumida numa evolução (lido por `petElementOf`) | `utils/elementPotion.ts` |
 | `evolutionCrystal?` | `EvolutionCrystal` | o CRISTAL da evolução (31/10): o jogador tocou Evoluir e a forma nova está sendo desenhada | `utils/evolutionCrystal.ts` (`sanitizeCrystal`) |
 | `grants?` | `Grants` | concessões únicas já entregues (REGISTRO §209): flag no save em nuvem para nunca dar 2x; `applyBetaResetGrant` envolve o retorno do hydrate | `utils/betaResetGrant.ts` |

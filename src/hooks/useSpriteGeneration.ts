@@ -23,11 +23,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { creatureFormId } from '../utils/oracle/base';
 import type { CreatureStage } from '../utils/oracle';
-import { requestSprite } from '../utils/spriteGen';
+import { requestSprite, SpriteGenError } from '../utils/spriteGen';
 import { runSpriteBatch } from '../utils/spriteRunner';
 import {
   autoTuneDue, canManualRetry, displaySprite, recordFailure, recordSprite, tuneVisor,
-  emptySpriteLibrary, type SpriteLibrary,
+  emptySpriteLibrary, type SpriteEntry, type SpriteLibrary,
 } from '../utils/spriteLibrary';
 import { baseFormOfKey } from '../utils/formasAlternativas';
 import { urlDaFormaAnterior, type Linhagem } from '../utils/referenciaVisual';
@@ -93,6 +93,11 @@ export interface SpriteGenerationStatus {
    */
   retry: (formId: string) => void;
   force: (formId: string, stagesOverride?: CreatureStage[]) => boolean;
+  /**
+   * Desenho pedido por uma poção (`utils/potionForm.ts`): UMA tentativa, sem recuo, com a referência dada. NÃO grava a arte (quem
+   * grava é o `applyPotionForm`, junto com o consumo); em falha devolve o motivo e só guarda os tetos terminais.
+   */
+  potion: (formKey: string, stage: CreatureStage, referencia: string) => Promise<{ entry: SpriteEntry } | { reason: string }>;
 }
 
 export function useSpriteGeneration(args: UseSpriteGenerationArgs): SpriteGenerationStatus {
@@ -275,6 +280,26 @@ export function useSpriteGeneration(args: UseSpriteGenerationArgs): SpriteGenera
     return true;
   }, [executarLote, updateLibrary]);
 
+  const potion = useCallback(async (formKey: string, stage: CreatureStage, referencia: string) => {
+    if (running.current) return { reason: 'busy' };
+    running.current = true;
+    setGenerating([formKey]);
+    try {
+      const { image, provider } = await requestSprite(stage.imagePrompt, {
+        promptFallback: stage.imagePromptFallback, formId: formKey, referenceImageUrls: [referencia], pocao: true,
+      });
+      return { entry: { url: image, formId: formKey, provider, at: Date.now() } };
+    } catch (err) {
+      const reason = err instanceof SpriteGenError ? err.reason : 'error';
+      if (reason === 'form-cap' || reason === 'lifetime-cap') updateLibrary(prev => recordFailure(prev, formKey, reason));
+      return { reason };
+    } finally {
+      running.current = false;
+      setGenerating([]);
+      setReavaliar(n => n + 1);
+    }
+  }, [updateLibrary]);
+
   // ── Adoção automática (§2.3.1): a oferta expira, o sprite não. Mesma janela
   //    do lote — nunca no meio da virada, do relatório ou da cerimônia.
   useEffect(() => {
@@ -309,7 +334,7 @@ export function useSpriteGeneration(args: UseSpriteGenerationArgs): SpriteGenera
     // `reavaliar` entra pelo mesmo motivo: o FIM do lote não muda mais nada.
   }, [enabled, busy, stages, library, trigger.evolutionStage, trigger.evolutionPoints, trigger.crystalFormId, trigger.currentKey, newborn, executarLote, reavaliar]);
 
-  return { generating, tunedAnnouncement, clearAnnouncement, tune, retry, force };
+  return { generating, tunedAnnouncement, clearAnnouncement, tune, retry, force, potion };
 }
 
 /** Acervo com fallback — save antigo não tem o campo (`?? padrão` de sempre). */

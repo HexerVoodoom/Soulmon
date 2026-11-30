@@ -7221,3 +7221,8 @@ Estado da `origin/main` ao reconciliar: o último § é o **§511** (Cristal Fun
 ## §P5-GAUGE-90D (provisório, a numerar pela dona dos docs) — 1ª Mega em ~90 dias (30/11/2026, dono)
 
 O gauge de evolução passa de 30/45/60 para **55/135/200** (rookie/champion/ultimate; espelho `GAUGE_SIM`), para a 1ª Mega levar ~90 dias a 90% da meta diária (81 dias a 100%). A queda para ultimate devolve **sempre metade** do gauge (pontos juntados na Mega não pagam a 2ª/3ª). Os simulados mantêm as âncoras; o piso de Ultimate+ em 11/11 baixou de 20% para 17% (medido 17,6%). **Falsifica:** jogador abandonar antes da 1ª Mega por a barra parecer parada.
+## §P5-FRASCO-POCAO (provisório) — Frasco de Alma e poção de efeito imediato (30/11/2026, dono)
+
+**Decisão do dono:** criar poção custa também 1 Frasco de Alma (60 Créditos; 3 de presente 1x por conta na Vesca). Usar a poção, com confirmação, cria na hora a forma alternativa do estágio atual (referência: a forma anterior), sem mexer no progresso; só consome se a arte sair; degenerar volta à original.
+**Perdeu:** poção pendente para a próxima evolução (§206). Pendente antiga volta ao inventário na carga.
+**Limites:** preço, débito e presente são do servidor; frasco e poção moram no save (editável pelo cliente). **Falsifica:** frasco cobrado sem entrar, poção consumida sem arte, presente repetido.
