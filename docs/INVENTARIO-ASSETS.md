@@ -600,3 +600,7 @@ Notas: a cota do ChatGPT foi atingida em 23/11 (retoma ao liberar); arquivo novo
 ## P6, 30/11/2026: fundo early deitado 
 
 - `backgrounds/ea-fundo.webp` + miniatura e `vpet_bg_ea_fundo.webp`. Aprovado pelo dono.
+
+## P6, 30/11/2026: arte final de beta tester
+
+- `soulmon/molduras/beta-tester-moldura.png` (192², furo útil 104 px) e skin `beta_tester` (576x384, manifesto + prévia): arte aprovada pelo dono (moldura circuito cristal, widget geodo).
