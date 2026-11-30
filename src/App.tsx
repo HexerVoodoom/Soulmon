@@ -6924,6 +6924,8 @@ export default function App() {
   const mostrarCartaoDePassos = useCallback((el: HTMLDivElement | null) => {
     if (!el || !irAoCartaoDePassos.current) return;
     irAoCartaoDePassos.current = false;
+    // o cartão mora dentro de "Seu ritmo", que nasce fechado: abre antes de rolar
+    el.closest('[data-group-open="false"]')?.querySelector<HTMLButtonElement>('[data-group-toggle]')?.click();
     // a página de Configurações é `lazy`: espera ela ocupar o lugar acima do cartão antes de rolar
     window.setTimeout(() => el.scrollIntoView?.({ block: 'center' }), 400);
   }, []);
@@ -8305,12 +8307,11 @@ export default function App() {
             /></Suspense>
           )}
 
-          {/* "VIRAR SOULMON" também aqui (14/10/2026): o controle morava só em Configurações › Aparência e o dono não o achou — o
-              bicho aparecia olhando para o lado errado. É a MESMA linha (`SpritePoseRows`, `only="flip"`), a mesma escrita
-              (`applySpritePose`) e vale para TODOS (grátis, demo e pago): nenhum tier a esconde. */}
+          {/* POSE do Soulmon ("Virar" e "Soulmon voando"): mora só aqui desde 30/11/2026 (dono). Escrita por
+              `applySpritePose` e vale para TODOS (grátis, demo e pago): nenhum tier a esconde. */}
           {labTab === 'pet' && (
             <div style={{ marginTop: 16 }} data-testid="pet-virar">
-              <SpritePoseRows language={language} pose={gameState.spritePose} only="flip" />
+              <SpritePoseRows language={language} pose={gameState.spritePose} />
             </div>
           )}
 
@@ -8350,6 +8351,8 @@ export default function App() {
             <Suspense fallback={<ScreenSkeleton language={language} variant="inline" />}>
               <SoulmonPerfil
                 language={language}
+                petSprite={petChocando ? PLACEHOLDER_ART.forming : minhaCriaturaUrl}
+                petName={gameState.soulmonMeta?.petName}
                 input={{
                   evolutionStage: gameState.evolutionStage,
                   perfectDays: gameState.perfectDays,
@@ -9677,6 +9680,24 @@ export default function App() {
           {reverIntro && <Suspense fallback={null}><IntroCinematica language={language} onDone={() => setReverIntro(false)} /></Suspense>}
           {pane === 'settings' && (
             <Suspense fallback={<ScreenSkeleton language={language} />}><SettingsPage
+              /* PASSOS dentro de "Seu ritmo" (dono, 30/11/2026): preferência de privacidade (ligar/desligar um sensor).
+                 Some sem sensor; quem disse "agora não" continua vendo o cartão aqui. */
+              steps={shouldShowStepsSettingsEntry(stepsAvailable) ? (
+                <div ref={mostrarCartaoDePassos} data-steps-settings="">
+                  <Suspense fallback={null}><StepsCard
+                    embedded
+                    steps={stepsToday}
+                    available
+                    hasPermission={gameState.stepsConsent === 'granted' && stepsPermission === true}
+                    language={language}
+                    onRequestPermission={handleStepsRequestPermission}
+                    onDismiss={handleStepsDecline}
+                    goal={sanitizeStepGoal(gameState.stepGoal)}
+                    todayGoal={specialMissionGoal(gameState.specialMission?.day === playerDayKey(new Date(), gameState.playerDayTz) ? gameState.specialMission : undefined, gameState.stepGoal)}
+                    onChangeGoal={handleChangeStepGoal}
+                  /></Suspense>
+                </div>
+              ) : undefined}
               soundMuted={soundMuted}
               onToggleSound={handleToggleSound}
               /* WP4.19 — a marca da volta. Só existe para quem já caiu e
@@ -9739,7 +9760,6 @@ export default function App() {
               notificationsEnabled={notificationsEnabled}
               onToggleNotifications={handleToggleNotifications}
               mealRhythm={gameState.mealRhythm}
-              spritePose={gameState.spritePose}
               onChangeMealRhythm={next => setGameState(prev => ({ ...prev, mealRhythm: next }))}
               onRestoreFromCloud={async (id) => {
                 const { cloudLoad, adoptCloudSave } = await import('./utils/cloudSave');
@@ -9788,32 +9808,6 @@ export default function App() {
 
           {/* B5 (18/10/2026): o cartão da Janela de Descanso saiu das Configurações — o ÚNICO horário de sono é o do sono automático
               (grupo "Seu ritmo"), e `rest.window` passa a seguir esse horário (efeito do sono automático, acima). */}
-
-          {/* PASSOS em CONFIGURAÇÕES, logo abaixo da Janela de Descanso: é uma
-              PREFERÊNCIA de privacidade (ligar/desligar um sensor, com o texto
-              de consentimento), e não conteúdo de jogo — na Home ou na página
-              do Pet ele leria como mais um medidor a administrar, que é
-              exatamente o que a Parte 3 do plano proíbe.
-
-              Some por completo quando não há sensor (PWA, a maior parte da
-              base). Quem disse "agora não" no convite continua vendo o cartão AQUI
-              (é a porta para mudar de ideia sozinho): o convite não volta, o cartão
-              só espera ser aberto. */}
-          {pane === 'settings' && shouldShowStepsSettingsEntry(stepsAvailable) && (
-            <div ref={mostrarCartaoDePassos} data-steps-settings="" style={{ marginTop: 16 }}>
-              <StepsCard
-                steps={stepsToday}
-                available
-                hasPermission={gameState.stepsConsent === 'granted' && stepsPermission === true}
-                language={language}
-                onRequestPermission={handleStepsRequestPermission}
-                onDismiss={handleStepsDecline}
-                goal={sanitizeStepGoal(gameState.stepGoal)}
-                todayGoal={specialMissionGoal(gameState.specialMission?.day === playerDayKey(new Date(), gameState.playerDayTz) ? gameState.specialMission : undefined, gameState.stepGoal)}
-                onChangeGoal={handleChangeStepGoal}
-              />
-            </div>
-          )}
 
           {pane === 'oracle' && (
             <Suspense fallback={<ScreenSkeleton language={language} variant="overlay" />}>

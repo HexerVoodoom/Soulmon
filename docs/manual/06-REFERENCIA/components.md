@@ -634,8 +634,8 @@ Uma entrada por módulo não-teste de `src/components` (91 módulos, `find src/c
 
 ### `src/components/perfil/SoulmonPerfil.tsx`
 **Sync 16/11/2026 (`b0c1e59c..6b7773143`):** o nome do especial é só leitura (`EspecialNomeLeitura`).
-**Dono de:** a folha do prédio **Perfil** do Soulmon (`laboratorio.perfil`, beta-2 item 11, 13/10/2026) — duas cartas curtas, só valores QUALITATIVOS e só o que o app tem: **Quem ele é** (personalidade = o traço de nascimento; atributo principal = Força/Resistência/Agilidade; nível do equipamento do Soulsmith) e **Como luta** (elemento principal, tipo de ataque, nome e efeito do especial e, só quando difere do principal, o elemento do especial). A linha some quando o dado não existe. Sem pontuação, sem melhoria do Soulsmith (o aprimoramento mora no Mercado). Ícones: arte que já existia no repo.
-**Props principais:** `language`, `input: PerfilInput` (`utils/soulmonPerfil.ts`).
+**Dono de:** a folha do prédio **Perfil** do Soulmon (`laboratorio.perfil`, beta-2 item 11, 13/10/2026) — a imagem grande do Soulmon no topo (`data-perfil-hero`, sem fundo, aura ou moldura; 30/11/2026) e, abaixo, duas cartas curtas, só valores QUALITATIVOS e só o que o app tem: **Quem ele é** (personalidade = o traço de nascimento; atributo principal = Força/Resistência/Agilidade; nível do equipamento do Soulsmith) e **Como luta** (elemento principal, tipo de ataque, nome e efeito do especial e, só quando difere do principal, o elemento do especial). A linha some quando o dado não existe. Sem pontuação, sem melhoria do Soulsmith (o aprimoramento mora no Mercado). Ícones: arte que já existia no repo.
+**Props principais:** `language`, `input: PerfilInput` (`utils/soulmonPerfil.ts`), `petSprite?`, `petName?`.
 **Exports:** `SoulmonPerfil(props)`.
 **Chamado por:** `src/App.tsx` (`labContent`, `labTab === 'perfil'`, `lazy`).
 **Régua:** `src/components/perfil/SoulmonPerfil.render.test.tsx`, `src/utils/soulmonPerfil.test.ts`.
@@ -2261,7 +2261,7 @@ não escreve estado por conta própria. `AreaView` ganhou `buildingMarks` e `onV
 **Chamado por:** `UnlockNudge.tsx`, `UnlockAccountModal.tsx`, `src/App.tsx`.
 
 ### `src/components/SpritePoseRows.tsx`
-**Dono de:** as duas linhas da pose do Soulmon em Configurações > Aparência — "Virar Soulmon" / "Flip Soulmon" (`flipX`) e "Soulmon voando" / "Soulmon flying" (`altitude`). Só desenha; escreve por `applySpritePose`.
+**Dono de:** as duas linhas da pose do Soulmon na página do Pet (Laboratório; saíram das Configurações em 30/11/2026) — "Virar Soulmon" / "Flip Soulmon" (`flipX`) e "Soulmon voando" / "Soulmon flying" (`altitude`). Só desenha; escreve por `applySpritePose`.
 **Exports:** `SpritePoseRows({ language, pose })`.
 **Chamado por:** `src/components/SettingsPage.tsx`.
 **Régua:** `src/components/SpritePoseRows.render.test.tsx`.

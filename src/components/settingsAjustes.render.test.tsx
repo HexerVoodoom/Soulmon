@@ -54,7 +54,7 @@ describe('G2 — grupos em acordeão fechado', () => {
   it('todo grupo nasce fechado: só o título e o indicador, corpo escondido', () => {
     renderSettings();
     const toggles = Array.from(document.querySelectorAll('[data-group-toggle]'));
-    expect(toggles.length).toBeGreaterThanOrEqual(6);
+    expect(toggles.length).toBeGreaterThanOrEqual(4);
     for (const t of toggles) {
       expect(t.getAttribute('aria-expanded')).toBe('false');
       const body = document.getElementById(t.getAttribute('aria-controls')!);
@@ -65,7 +65,7 @@ describe('G2 — grupos em acordeão fechado', () => {
 
   it('tocar no título abre (e fecha) o grupo', () => {
     renderSettings();
-    const t = screen.getByRole('button', { name: /^Appearance/ });
+    const t = screen.getByRole('button', { name: /^Soulmon/ });
     fireEvent.click(t);
     expect(t.getAttribute('aria-expanded')).toBe('true');
     expect(screen.getByRole('radiogroup', { name: 'Theme' })).toBeTruthy();
@@ -86,10 +86,11 @@ describe('G4/G7 — o que saiu', () => {
 });
 
 describe('G5 — Seus dados: o "?" revela as explicações', () => {
-  it('sem tocar no "?", as frases fixas não existem; tocar abre o grupo e mostra as duas', () => {
+  it('sem tocar no "?", as frases fixas não existem; com a conta aberta, tocar mostra as duas', () => {
     renderSettings('en-US');
     expect(screen.queryByText(/leave whenever you want/)).toBeNull();
     expect(screen.queryByText(/You can download everything/)).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /^Your account/ }));
     const help = screen.getByRole('button', { name: 'What these buttons do' });
     expect(help.getAttribute('aria-expanded')).toBe('false');
     fireEvent.click(help);
@@ -100,6 +101,7 @@ describe('G5 — Seus dados: o "?" revela as explicações', () => {
 
   it('PT: o par existe', () => {
     renderSettings('pt-BR');
+    fireEvent.click(screen.getByRole('button', { name: /^Sua conta/ }));
     fireEvent.click(screen.getByRole('button', { name: 'O que estes botões fazem' }));
     expect(document.querySelector('[data-data-help-text="export"]')?.textContent).toMatch(/Baixar meus dados/);
     expect(screen.queryByText(/ir embora quando quiser/)).toBeNull();

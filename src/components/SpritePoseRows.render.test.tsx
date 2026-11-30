@@ -47,7 +47,7 @@ describe('SpritePoseRows', () => {
     fireEvent.click(screen.getByRole('switch', { name: /voando/ }));
     expect(w).toHaveBeenLastCalledWith({ altitude: 'ground' });
   });
-  it('aparece em Configurações > Aparência', () => {
+  it('NÃO aparece mais em Configurações (dono, 30/11/2026)', () => {
     renderWithCss(
       <ThemeProvider>
         <SettingsPage useAI={false} onToggleAI={() => {}} language="en-US" onChangeLanguage={() => {}}
@@ -55,8 +55,8 @@ describe('SpritePoseRows', () => {
           onRestoreFromCloud={async () => true} onLoginWithEmail={async () => 'loaded' as const} />
       </ThemeProvider>,
     );
-    fireEvent.click(screen.getByRole('button', { name: /^Appearance/ }));
-    expect(screen.getByRole('switch', { name: /Flip Soulmon/ })).toBeTruthy();
-    expect(screen.getByRole('switch', { name: /Soulmon flying/ })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /^Soulmon/ }));
+    expect(screen.queryByRole('switch', { name: /Flip Soulmon/ })).toBeNull();
+    expect(screen.queryByRole('switch', { name: /Soulmon flying/ })).toBeNull();
   });
 });
