@@ -7126,6 +7126,7 @@ Estado da `origin/main` ao reconciliar: o último § é o **§511** (Cristal Fun
 - **Tela cheia:** vídeo de abertura, tela do mês e dicas cobrem a tela; o corte para na área segura (80% da largura, 2% a 70% da altura) e o resto é a própria arte desfocada.
 - **Estreia:** `2026-11` usa `loading-12`; só esse mês desse ano. Depois vale a troca mensal.
 - **Substitui** o "quadro 9:16 sempre inteiro" de §P-LOADING-SAZONAL.
+- **Revogada a estreia e a arte de Natal (30/11/2026, dono: "não vamos usar agora"):** sem arte no repo, todo mês cai no quadro da marca; os arquivos estão guardados fora do repo. A troca mensal por arquivo segue valendo.
 
 ## §P5-REFUGIO-TIMER (provisório, a numerar pela dona dos docs) — Regressivo discreto no Refúgio (30/11/2026, dono)
 
@@ -7155,3 +7156,11 @@ Estado da `origin/main` ao reconciliar: o último § é o **§511** (Cristal Fun
 
 - **Alvos:** bb 0,24 para 0,33; rookie 0,33 para 0,66; champion 0,62 para 0,74; ultimate, mega e ultra sem mudança. Porte (tiny 70%) intacto. Vale onde `spriteScale.ts` vale (Home e combates).
 - **Cocô:** base na linha dos pés, ao lado, cerca de 40% do Soulmon; o bicho fica parado no centro enquanto há cocô. Pés 14 px acima (`PET_LIFT` 58).
+
+## §P-PRECARGA-ROUND — a arte do round N+1 chega durante o N (30/11/2026)
+
+- Pedido do dono: a ação nunca começa com imagem chegando.
+- `utils/preloadImage.ts` (`new Image` + `decode`, erro silencioso, aceita `url()` de CSS; devolve promessa, para as telas de loading reusarem).
+- Arena: durante a luta, sprites da rodada seguinte pelo MESMO `arenaFoesOfSeed` e a mesma cadeia de arte (`spriteDoInimigo`), mais o cenário da run.
+- Masmorra: durante a luta, o resto da escada da camada, a onda e o cenário de `riftCombatLayer(floor + 1)`.
+- **Fora:** a 1ª rodada/camada (cabe à tela de loading), o desgarrado de jogador (arte remota decidida na hora) e o cenário de reserva da masmorra. A reserva sorteada `getDungeonEnemySprite` pode pré-carregar um bicho diferente do que sair.
