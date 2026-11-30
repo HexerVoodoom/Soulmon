@@ -8416,7 +8416,8 @@ html:not([data-ui="minimal"]) .sm2-moldura-modal--correio .sm2-area-back[data-ba
 .sm2-loading-popup { display: flex; align-items: center; justify-content: center; }
 .sm2-loading-popup-caixa { position: relative; width: min(calc(100% - 32px), 420px, calc(80vh * 742 / 915)); aspect-ratio: 742 / 915; }
 .sm2-loading-popup-caixa > img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.sm2-loading-popup-caixa > .sm2-loading-combate-texto { top: 59%; bottom: 9%; height: auto; left: 10%; right: 10%; padding: 0; gap: 8px; }
+.sm2-loading-popup-caixa > .sm2-loading-combate-texto { top: 59%; bottom: 9%; height: auto; left: 13%; right: 13%; padding: 0; gap: 8px; justify-content: safe center; overflow-y: auto; }
+.sm2-loading-popup-caixa .sm2-loading-dica { font-size: var(--sm2-text-sm); line-height: 1.35; }
 .sm2-loading-quadro { container-type: size; }
 .sm2-loading-quadro > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
 .sm2-loading-barra { position: absolute; left: 0; right: 0; top: 65%; display: flex; justify-content: center; }
