@@ -7180,3 +7180,10 @@ Estado da `origin/main` ao reconciliar: o último § é o **§511** (Cristal Fun
 - **Saída segura:** erro ou offline segue no mínimo; carga pendurada segue no teto `TETO_LOADING_MS` (10 s). Exceção: chunk que não chegou mantém a entrada (não há conteúdo para mostrar), como antes.
 - **Limite:** imagem que só existe em folha de estilo não é esperada.
 - **Perdeu:** lista fixa de assets por tela (duplicaria os sorteios).
+
+## §P-ABERTURA-UNICA (provisório, a numerar pela dona dos docs) — Uma tela de loading na abertura (30/11/2026, dono)
+
+- **Antes:** splash só com barra, intro (vídeo, "tap to skip") e a tela do mês (que, sem a arte de Natal, repetia o pôster com o logo).
+- **Agora:** uma só. A splash do `index.html` mostra o pôster no mesmo quadro da `IntroScreen` e emenda no vídeo; terminado ou pulado, abre o app. `TelaDoMes` saiu.
+- **Mantido:** mínimo de 2 s (agora no pôster) e a espera dos assets da 1ª tela com teto de 10 s. Cinemática da 1ª abertura e dicas de combate não mudam.
+- **Pílula "Bem-vindo" saiu** (dono, 30/11/2026): nada sobre o vídeo além da barra "Carregando dados" e do "toque para pular".
