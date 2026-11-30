@@ -66,12 +66,15 @@ function itensDoPalco(equippedDecor: Partial<Record<SlotId, string>>, equippedBa
   });
 }
 
+/** Peças que levitam: arte e chama sobem e descem juntas (a sombra de contato fica no chão). */
+const flutua = (id: string) => (id === 'furn-cristal-fundador' ? ' sm-decor-flutua' : '');
+
 /** Fogo em TIRA de quadros sobre a arte do suporte (Cristal Fundador): `steps(quadros - 1)` no CSS; parado no quadro 1 em movimento reduzido. */
 function ChamaTira({ id, on }: { id: string; on: boolean }) {
   const c = DECOR_CHAMA[id];
   if (!c) return null;
   return (
-    <span className="sm-decor-quadro" aria-hidden="true">
+    <span className={`sm-decor-quadro${flutua(id)}`} aria-hidden="true">
       <span className="sm-decor-quadro-i">
         <span className="sm-decor-chama" data-decor-chama data-quadros={c.quadros} data-on={on || undefined}
           style={{ backgroundImage: `url(${c.src})`, backgroundSize: `${c.quadros * 100}% 100%` }} />
@@ -155,7 +158,7 @@ export function PetStageDecor({ equippedDecor, equippedBackground, trophies, lan
             {art ? (
               <>
                 <img
-                  src={art} alt=""
+                  src={art} alt="" className={flutua(item.id).trim() || undefined}
                   style={{
                     position: 'relative', width: '100%', height: '100%', objectFit: 'contain',
                     imageRendering: 'pixelated', filter: artFiltro, transition: 'filter .8s ease',
@@ -267,7 +270,7 @@ export function PetStageBrilhos({ equippedDecor, equippedBackground, isSleeping 
         return (
           <div key={slotId} className="sm-decor-brilho" data-on={decorLuzAcesa(luz, isSleeping) || undefined} style={{ ...slotBoxStyle(slot), display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }}>
             <span className="sm-decor-luz-halo" data-decor-luz={luz.modo} data-tom={luz.tom} data-on={decorLuzAcesa(luz, isSleeping) || undefined} style={{ left: `${luz.x}%`, top: `${luz.y}%`, width: `${luz.d}%` }} />
-            {art && luz.modo === 'sempre' && <img src={art} alt="" style={{ position: 'relative', width: '100%', height: '100%', objectFit: 'contain', imageRendering: 'pixelated', filter: 'drop-shadow(0 1px 2px rgba(0,0,0,0.35))' }} />}
+            {art && luz.modo === 'sempre' && <img src={art} alt="" className={flutua(item.id).trim() || undefined} style={{ position: 'relative', width: '100%', height: '100%', objectFit: 'contain', imageRendering: 'pixelated', filter: 'drop-shadow(0 1px 2px rgba(0,0,0,0.35))' }} />}
             {luz.modo === 'sempre' && <ChamaTira id={item.id} on />}
             {art && luz.modo === 'noite' && <img src={art} alt="" style={{ position: 'relative', width: '100%', height: '100%', objectFit: 'contain', imageRendering: 'pixelated', filter: 'brightness(1.3) saturate(1.25) drop-shadow(0 0 5px hsl(165 95% 62% / .95)) drop-shadow(0 0 14px hsl(165 90% 55% / .65))' }} />}
           </div>

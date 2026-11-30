@@ -107,8 +107,8 @@ describe('variante A (dono, 30/11/2026): sem molduras laterais, margens do mocku
     expect(regra('.sm2-home-moldura > i')).not.toContain('background');
     for (const pos of ['before', 'after']) expect(regra(`.sm2-home-moldura::${pos}`)).toContain('mask-image');
   });
-  it('painel em x=5; dock e lista recuam à direita só até 19px', () => {
-    expect(regra('[data-theme="dark"] .sm3-home-sticky .sm3-stats')).toContain('left: 5px');
+  it('painel alinhado à lista (x=16, dono 30/11/2026); dock e lista recuam à direita só até 19px', () => {
+    expect(regra('[data-theme="dark"] .sm3-home-sticky .sm3-stats')).toContain('left: 16px');
     expect(regra('[data-theme="dark"] .sm3-dock.sm-chat-fixed')).toContain('clamp(0px, 100vw - 360px, 19px)');
     expect(css).toContain('padding-right: clamp(0px, 100vw - 360px, 19px); }');
   });

@@ -2792,6 +2792,9 @@ span.sm2-potion-icon[data-prato-art] { font-size: 120px; } /* emoji do prato sem
 /* Fogo turquesa do Cristal Fundador: folha de N quadros lado a lado sobre a arte; `steps(N, jump-none)` mostra os N quadros em 0%, 25%, 50%, 75%, 100% (com N-1 os quadros caíam em frações de célula e a chama saltava para os lados; corrigido 24/11/2026). Reduzido = quadro 1. */
 .sm-decor-chama { position: absolute; inset: 0; background-repeat: no-repeat; background-position: 0 0; image-rendering: pixelated; animation: sm-decor-chama-quadros .7s steps(5, jump-none) infinite; }
 @keyframes sm-decor-chama-quadros { to { background-position: 100% 0; } }
+/* Cristal Fundador levitando: sobe e desce devagar (só transform). Movimento reduzido: a regra global para a animação no repouso. */
+.sm-decor-flutua { animation: sm-decor-flutua 4.8s ease-in-out infinite; }
+@keyframes sm-decor-flutua { 50% { transform: translateY(-8%); } }
 /* Tela do fliperama: 41×40 px da arte em (70,44). */
 .sm-decor-tela { position: absolute; left: 41.7%; top: 26.2%; width: 24.4%; height: 23.8%; image-rendering: pixelated; border-radius: 2px; opacity: .92; }
 
@@ -8058,7 +8061,7 @@ html:not([data-ui="minimal"]) .sm2-moldura-modal--correio .sm2-area-back[data-ba
   position: absolute;
   z-index: 1;
   /* O topo sobe um pouco: só as folhas aparecem e o cristal fica acima da placa do nome. */
-  top: calc(env(safe-area-inset-top, 0px) - min(6vw, 24px));
+  top: calc(env(safe-area-inset-top, 0px) - min(6vw, 24px) - var(--sm2-home-sobe));
   bottom: env(safe-area-inset-bottom, 0px);
   left: env(safe-area-inset-left, 0px);
   right: env(safe-area-inset-right, 0px);
@@ -8099,10 +8102,12 @@ html:not([data-ui="minimal"]) .sm2-moldura-modal--correio .sm2-area-back[data-ba
 .sm3-home-sticky .sm3-cena::after { height: 12px; }
 
 /* ── TOPO: medalhão (x 0–57, y 14–69) · placa do nome (y 30–59) · botões (y 31–58) ── */
-[data-theme="dark"] [data-home-col] .sm2-hud { margin-bottom: -2px; }
+/* O topo da Home sobe para dentro da área segura (dono, 30/11/2026): até 20px, nunca mais que 60% do recorte; sem recorte, não sobe. */
+:root { --sm2-home-sobe: min(20px, env(safe-area-inset-top, 0px) * .6); }
+[data-theme="dark"] [data-home-col] .sm2-hud { margin-top: calc(-1 * var(--sm2-home-sobe)); margin-bottom: -2px; }
 [data-theme="dark"] .sm2-hud-brand { position: relative; }
 [data-theme="dark"] .sm2-hud-brand [data-hud-leading] { margin-left: -16px; }
-[data-theme="dark"] .sm2-hud-brand [data-profile-avatar-btn] { transform: translate(6px, 8px); }
+[data-theme="dark"] .sm2-hud-brand [data-profile-avatar-btn] { transform: translate(18px, 9px) scale(1.18); }
 [data-theme="dark"] .sm2-hud-brand [data-profile-avatar-overlay] { top: 50% !important; }
 [data-theme="dark"] .sm2-hud-brand [data-profile-avatar-btn]:has([data-avatar-frame="basico"])::after {
   content: "";
@@ -8126,8 +8131,8 @@ html:not([data-ui="minimal"]) .sm2-moldura-modal--correio .sm2-area-back[data-ba
 }
 [data-theme="dark"] .sm2-hud-brand [data-hud-center] {
   position: absolute;
-  left: 79px;
-  right: 98px;
+  left: 96px;
+  right: 100px;
   top: 19px;
   height: 29px;
   justify-content: center;
@@ -8147,7 +8152,7 @@ html:not([data-ui="minimal"]) .sm2-moldura-modal--correio .sm2-area-back[data-ba
   color: var(--sm2-ink);
 }
 @media (max-width: 360px) {
-  [data-theme="dark"] .sm2-hud-brand [data-hud-center] { left: 60px; right: 94px; }
+  [data-theme="dark"] .sm2-hud-brand [data-hud-center] { left: 82px; right: 92px; }
   [data-theme="dark"] .sm2-hud-brand .sm2-home-petname,
   [data-theme="dark"] .sm2-hud-brand .sm2-hud-wordmark { font-size: var(--sm2-text-sm); letter-spacing: .12em; max-width: calc(100% - 16px) !important; }
 }
@@ -8155,22 +8160,22 @@ html:not([data-ui="minimal"]) .sm2-moldura-modal--correio .sm2-area-back[data-ba
 [data-theme="dark"] .sm2-corner-link:has([data-corner-map-icon]),
 [data-theme="dark"] [data-mail-link],
 [data-theme="dark"] [data-missions-link]:not([data-missions-row="0"]) {
-  top: calc(max(env(safe-area-inset-top, 0px), var(--sm2-topbar-push, 0px)) + 22px) !important;
-  width: 34px !important;
+  top: calc(max(env(safe-area-inset-top, 0px), var(--sm2-topbar-push, 0px)) + 22px - var(--sm2-home-sobe)) !important;
+  width: 40px !important;
   height: 44px !important;
 }
-[data-theme="dark"] .sm2-corner-link:has([data-corner-map-icon]) { right: 5px !important; }
-[data-theme="dark"] [data-mail-link] { right: 39px !important; }
-[data-theme="dark"] [data-missions-link][data-missions-row="1"] { right: 39px !important; }
-[data-theme="dark"] [data-missions-link][data-missions-row="2"] { right: 73px !important; }
+[data-theme="dark"] .sm2-corner-link:has([data-corner-map-icon]) { right: 8px !important; }
+[data-theme="dark"] [data-mail-link] { right: 48px !important; }
+[data-theme="dark"] [data-missions-link][data-missions-row="1"] { right: 48px !important; }
+[data-theme="dark"] [data-missions-link][data-missions-row="2"] { right: 88px !important; }
 [data-theme="dark"] .sm2-corner-link [data-corner-map-icon],
 [data-theme="dark"] [data-mail-link] [data-mail-icon],
 [data-theme="dark"] [data-missions-link]:not([data-missions-row="0"]) > span {
   display: flex !important;
   align-items: center;
   justify-content: center;
-  width: 27px !important;
-  height: 28px !important;
+  width: 33px !important;
+  height: 34px !important;
   transform: none !important;
   background: center / 100% 100% no-repeat;
 }
@@ -8179,30 +8184,30 @@ html:not([data-ui="minimal"]) .sm2-moldura-modal--correio .sm2-area-back[data-ba
 [data-theme="dark"] [data-mail-link] [data-mail-icon] > :not([data-mail-dot]),
 [data-theme="dark"] .sm2-corner-link [data-corner-map-icon] > * { visibility: hidden; }
 [data-theme="dark"] [data-missions-link]:not([data-missions-row="0"]) > span { background-image: url('./assets/backgrounds/home-btn-vazio.webp'); }
-[data-theme="dark"] [data-missions-link]:not([data-missions-row="0"]) > span > * { transform: scale(.65); flex: none; }
+[data-theme="dark"] [data-missions-link]:not([data-missions-row="0"]) > span > * { transform: scale(.8); flex: none; }
 [data-theme="dark"] [data-missions-link][data-mission-mark-home="available"]:not([data-missions-row="0"]) > span { background-image: url('./assets/backgrounds/home-btn-missao.webp'); }
 [data-theme="dark"] [data-missions-link][data-mission-mark-home="available"]:not([data-missions-row="0"]) > span > * { visibility: hidden; }
 
 /* ── PAINEL DE STATUS (y 298–331) e os 3 botões (32×32, y 300–332) ────────── */
 [data-theme="dark"] .sm3-home-sticky .sm3-stats {
-  left: 5px;
+  left: 16px;
   bottom: 7px;
   height: 33px;
-  min-width: 182px;
+  min-width: 0;
   box-sizing: border-box;
-  padding: 0 4px;
+  padding: 0 14px;
   gap: 10px;
   background: url('./assets/backgrounds/home-painel.webp') center / 100% 100% no-repeat;
   border: 0;
 }
-[data-theme="dark"] .sm3-home-sticky .sm3-cuidar { right: 21px; bottom: 6px; gap: 11px; }
+[data-theme="dark"] .sm3-home-sticky .sm3-cuidar { right: 16px; bottom: 4px; gap: 8px; }
 @media (max-width: 360px) {
-  [data-theme="dark"] .sm3-home-sticky .sm3-cuidar { right: 15px; gap: 5px; }
-  [data-theme="dark"] .sm3-home-sticky .sm3-stats { min-width: 0; gap: 6px; }
+  [data-theme="dark"] .sm3-home-sticky .sm3-cuidar { right: 8px; gap: 4px; }
+  [data-theme="dark"] .sm3-home-sticky .sm3-stats { left: 8px; padding: 0 8px; gap: 6px; }
 }
 [data-theme="dark"] .sm3-cuidar .sm3-cuidado {
-  width: 32px;
-  height: 32px;
+  width: 38px;
+  height: 38px;
   border: 0;
   border-radius: var(--sm2-radius-sm);
   background: center / 100% 100% no-repeat;
@@ -8214,7 +8219,7 @@ html:not([data-ui="minimal"]) .sm2-moldura-modal--correio .sm2-area-back[data-ba
 [data-theme="dark"] .sm3-cuidado > svg { visibility: hidden; }
 /* Dormindo o botão precisa dizer "apagada": moldura vazia + o glifo do app. */
 [data-theme="dark"] .sm3-cuidado[data-cuidado="dormir"][data-on] { background-image: url('./assets/backgrounds/home-btn-cuidado-vazio.webp'); box-shadow: 0 0 8px color-mix(in srgb, var(--sm2-viewport-ink) 50%, transparent); }
-[data-theme="dark"] .sm3-cuidado[data-cuidado="dormir"][data-on] > img { visibility: visible; width: 22px; height: 22px; }
+[data-theme="dark"] .sm3-cuidado[data-cuidado="dormir"][data-on] > img { visibility: visible; width: 26px; height: 26px; }
 [data-theme="dark"] .sm3-cuidado-inerte { outline: 1px dashed var(--sm2-viewport-ink); outline-offset: 1px; }
 
 /* ── "+", lista e dock do chat ────────────────────────────────────────────── */
