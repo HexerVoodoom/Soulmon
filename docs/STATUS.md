@@ -1,5 +1,8 @@
 # Status do Soulmon — registro vivo
 
+> ## 29/11/2026 — Home nova: fundo e moldura pintados (`feat/home-moldura`)
+> - **Feito (PR, sem merge; dono aprova as capturas):** no tema escuro, fundo e moldura novos atrás da UI (`.sm2-home-bg`); cena 272 px (256 em tela baixa; eram 244/232); costuras 16/12 px (eram 44/44). Tema claro mantém o fundo antigo. Régua: `src/home.molduraEFundo.contract.test.ts`.
+
 > ## 29/11/2026 — Carta-presente de 50 Créditos (`feat/carta-presente-50`)
 > - **Feito (PR, sem merge):** carta global com Créditos creditados só no servidor, janela 29–30/11 BRT, resgate em 7 dias; basta merge/deploy web.
 > - **Em aberto:** a janela só vale se o deploy sair antes de 30/11 23:59 BRT.

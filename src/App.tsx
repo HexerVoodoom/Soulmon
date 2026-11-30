@@ -8607,7 +8607,9 @@ export default function App() {
             `background-attachment: fixed` para a faixa fixa do pet casar
             pixel a pixel com o fundo que rola por baixo dela. */}
         {pane === 'main' && (
-          <div aria-hidden="true" className="sm2-home-bg" data-home-texture />
+          <div aria-hidden="true" className="sm2-home-bg" data-home-texture>
+            <div className="sm2-home-moldura"><i /></div>
+          </div>
         )}
 
         {/* Scrollable Content - padding bottom pra não ficar atrás do link de canto (+ chat na home)
