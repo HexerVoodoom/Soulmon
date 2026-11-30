@@ -20,7 +20,6 @@ import {
 } from './utils/telemetry';
 import { CornerLink } from './components/nav/CornerLink';
 import { TopStatusBar, TopStatusBarContext, type TopStatusBarData } from './components/nav/TopStatusBar';
-import { HomeFeedbackButton } from './components/nav/HomeFeedbackButton';
 import { MissionsLink } from './components/nav/MissionsLink';
 import { AvisosLink } from './components/nav/AvisosLink';
 import { MailLink } from './components/nav/MailLink';
@@ -9053,8 +9052,6 @@ export default function App() {
                       language={language}
                       onClick={() => goTo('page:settings')}
                     />
-                    {/* Feedback/bug só-ícone, logo abaixo do avatar (dono, 04/11/2026). */}
-                    <HomeFeedbackButton language={language} />
                   </>
                 )}
               />
