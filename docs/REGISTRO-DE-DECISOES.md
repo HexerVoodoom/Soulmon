@@ -7160,3 +7160,11 @@ Estado da `origin/main` ao reconciliar: o último § é o **§511** (Cristal Fun
 - Arena: durante a luta, sprites da rodada seguinte pelo MESMO `arenaFoesOfSeed` e a mesma cadeia de arte (`spriteDoInimigo`), mais o cenário da run.
 - Masmorra: durante a luta, o resto da escada da camada, a onda e o cenário de `riftCombatLayer(floor + 1)`.
 - **Fora:** a 1ª rodada/camada (cabe à tela de loading), o desgarrado de jogador (arte remota decidida na hora) e o cenário de reserva da masmorra. A reserva sorteada `getDungeonEnemySprite` pode pré-carregar um bicho diferente do que sair.
+
+## §P-LOADING-ASSETS (provisório, a numerar pela dona dos docs) — O loading só sai com a tela decodificada (30/11/2026, dono)
+
+- **Splash:** depois do 1º render, espera as imagens da 1ª tela (`preloadDaTela` em `#root`) decodificarem. O resto fica para o 2º plano.
+- **Entrada de Arena/Calabouço:** o conteúdo monta quando passaram os 2 s E `carregar` terminou (Arena: chunk, bestiário e arte da 1ª rodada por `artesDaRodada`, o mesmo sorteio do jogo); a tela sai com as imagens do conteúdo decodificadas.
+- **Saída segura:** erro ou offline segue no mínimo; carga pendurada segue no teto `TETO_LOADING_MS` (10 s). Exceção: chunk que não chegou mantém a entrada (não há conteúdo para mostrar), como antes.
+- **Limite:** imagem que só existe em folha de estilo não é esperada.
+- **Perdeu:** lista fixa de assets por tela (duplicaria os sorteios).

@@ -56,6 +56,7 @@ export type FocusRewardResult = { accepted: boolean; items: FocusLootItem[]; cha
 import { ScreenSkeleton } from '../ui/ScreenSkeleton';
 import { LoadingComDicas, SeguraMinimo } from '../loading/LoadingComDicas';
 import { EntradaCombate } from '../loading/EntradaCombate';
+import { preloadImages } from '../../utils/preloadImage';
 import { isFunGame } from '../../utils/funSession';
 import type { FunTicketStatus } from '../../utils/funTickets';
 import { FunTicketCostContext, TicketFan } from '../play/TicketFan';
@@ -95,7 +96,11 @@ const GuildSheet = lazy(() => import('../guild/GuildSheet').then(m => ({ default
 const DueloSheet = lazy(() => import('../arena/DueloSheet').then(m => ({ default: m.DueloSheet })));
 const loadArenaGame = () => import('../ArenaGame');
 const ArenaGame = lazy(() => loadArenaGame().then(m => ({ default: m.ArenaGame })));
-const carregarArena = () => Promise.all([loadArenaGame(), import('../../utils/arena').then(m => m.loadBestiaryPool())]);
+/** Chunk, bestiário e a arte da 1ª rodada (a semente vem do card escolhido na `DueloSheet`; sem ela o jogo sorteia ao montar). */
+const carregarArena = (seed: number | undefined, ladder: number, level: number) => Promise.all([
+  loadArenaGame().then(m => (seed === undefined ? undefined : preloadImages(m.artesDaRodada(seed, 1, ladder, level)))),
+  import('../../utils/arena').then(m => m.loadBestiaryPool()),
+]);
 // Exploração + Jogos (F5, ex-PR #118): as folhas-porta e os minijogos de
 // sempre (os mesmos que a antiga `ActivitiesPage` abria).
 const RiftMap = lazy(() => import('../rift/RiftMap').then(m => ({ default: m.RiftMap })));
@@ -686,7 +691,7 @@ export function AreaView(props: AreaViewProps) {
           </Suspense>
         </AreaSheet>
         {duelOpen && (
-          <EntradaCombate tela="arena" language={language} carregar={carregarArena}>
+          <EntradaCombate tela="arena" language={language} carregar={() => carregarArena(duelSeed, props.play.arena?.ladder ?? 0, props.playerLevel ?? 1)}>
             <ArenaGame
               petBase={props.petBase}
               seed={duelSeed}
