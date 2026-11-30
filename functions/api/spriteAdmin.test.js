@@ -56,4 +56,16 @@ describe('sprite-admin: liberar uma forma', () => {
     e._store.delete(`sprite:img:${SAVE}:mega-power`);
     expect((await pedir(e)).status).toBe(409);
   });
+
+  it('conta que passou dos tetos na liberação: a forma liberada gera de novo, uma vez (admin não fica bloqueado)', async () => {
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    vi.stubGlobal('fetch', vi.fn(async () => geminiOk()));
+    const e = env();
+    e._store.set(ENT_PREFIX + SAVE, JSON.stringify({ tier: 'paid', aiForms: { 'mega-power': 7 }, aiLifetime: { sprite: 120 } }));
+    expect((await pedir(e)).status).toBe(402);
+    expect(await (await liberar(e, { id: SAVE, formId: 'mega-power' })).json()).toMatchObject({ ok: true, antes: 7, depois: 0 });
+    expect((await pedir(e)).status).toBe(200);
+    e._store.delete(`sprite:img:${SAVE}:mega-power`);
+    expect((await pedir(e)).status).toBe(402);
+  });
 });

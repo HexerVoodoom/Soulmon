@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": 4,
+  "version": 5,
   "enabled": true,
   "geometry": {
     "w": 576,
@@ -54,6 +54,19 @@
       "url": "arcano.520b8712.png",
       "sha256": "520b8712e41daf0806c809ab8bd1f973d2ca5ab340f39ff61fd0fdb40441604e",
       "bytes": 73322
+    },
+    {
+      "id": "beta_tester",
+      "name": {
+        "pt-BR": "Beta Tester",
+        "en": "Beta Tester"
+      },
+      "acquire": {
+        "type": "free"
+      },
+      "url": "beta_tester.77abdb6a.png",
+      "sha256": "77abdb6ad5aa41dedfd88f7bc95717d3463b9cc8c0b0075726dc1dfb7dda8934",
+      "bytes": 91224
     },
     {
       "id": "ea_dezembro",

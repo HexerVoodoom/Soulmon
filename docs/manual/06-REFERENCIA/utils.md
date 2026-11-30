@@ -856,6 +856,17 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 **Chamado por:** `src/utils/shop.ts` (itens `bg`/`furniture`), `src/utils/frames.ts` (molduras de loja), `src/utils/backgrounds.ts` (`PET_BACKGROUNDS`), `src/utils/decorArt.ts` (`DECOR_ART`), `src/utils/decorPrices.ts` (`DECOR_PRICE_TABLE`).
 **Régua:** `src/utils/cosmeticosNovos.test.ts` (ids, preços, slots, arte 1:1), `src/utils/decorPrices.test.ts`, `src/assets/arteDono20261004.contract.test.ts`, `src/assets/artMaps.contract.test.ts`, `functions/api/feiraLoja.paridade.test.js`, `src/utils/avatar.test.ts` (paridade de `functions/api/_frames.js`).
 
+### `src/utils/betaTester.ts`
+**Dono de:** o id definitivo da moldura de avatar de beta tester (`beta-tester-moldura`); módulo mínimo do chunk de entrada.
+**Exports:** `BETA_AVATAR_FRAME_ID`.
+**Chamado por:** `mensageiro.ts`, `components/ui/AvatarFrame.tsx`, `betaTesterCatalogo.ts`. Espelho: `functions/api/_betaTester.js`.
+**Régua:** `src/utils/mensageiro.betaTester.test.ts`, `functions/api/cartas.betaTester.test.js`.
+
+### `src/utils/betaTesterCatalogo.ts`
+**Dono de:** o catálogo visual da moldura de beta tester (origem `event`, nunca à venda; o seletor só a mostra para quem a tem).
+**Exports:** `BETA_TESTER_MOLDURA`.
+**Chamado por:** `catalogosNovos.ts`. **Régua:** `src/utils/mensageiro.betaTester.test.ts`.
+
 ### `src/utils/cristalFundador.ts`
 **Dono de:** o Cristal Fundador / Founder Crystal (`furn-cristal-fundador`): cosmético de concessão, `kind: 'furniture'`, espaço `floor-right`, `fits: 'any'`, **nunca à venda** (fora de `SHOP_ITEMS`/`TOURNAMENT_ITEMS`, `price: 0`, `unlock` de missão inexistente; entra por `injetarConcessoes` em `shop.ts`). Sempre aceso (`decorLuz.ts`, modo `sempre`), com a arte `assets/decor/furn-cristal-fundador.png` (168×168) e o fogo turquesa `assets/decor-fx/furn-cristal-fundador-chama.png` (folha 5×168, ~140 ms/quadro). Sem campo nem chave nova no save. **A entrega por progressão (Fundo/Moldura/Retrato/Cristal) ainda não existe: aguarda decisão do dono.**
 **Cristal em qualquer chão (REGISTRO §511):** `slotsPermitidos:'chao'` (aditivo em `ShopItem`); `petStage.ts` exporta `CHAO_SLOTS` (`rug`, `floor-left`, `floor-right`), `itemCabeNoSlot(item, slot)` e `slotParaItem(item, slotId)` (no tapete usa a caixa de móvel em pé); `applyDecorEquip` tira o item de outro espaço (um só); `editHome.decorOptionsForSlot`/`slotHoldsDrawnItem` seguem a mesma regra. Sem mudança de contrato do save.

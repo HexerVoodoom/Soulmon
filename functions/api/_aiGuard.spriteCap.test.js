@@ -1,10 +1,9 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { guardAiRequest, AI_LIMITS, AI_REFUSAL_MESSAGES } from './_aiGuard.js';
 import { ENT_PREFIX } from './_entitlements.js';
-import { readFileSync } from 'node:fs';
-import { usarTetosDeSpriteDeProducao, SPRITE_PRODUCAO, SPRITE_LIBERADO, SPRITE_VIGENTE } from '../../src/test/tetosSprite.js';
+import { usarTetosDeSpriteDeProducao, SPRITE_PRODUCAO, SPRITE_VIGENTE } from '../../src/test/tetosSprite.js';
 
-// O commit 372df3132 liberou os tetos de produção para os testes iniciais; estes testes provam a máquina do teto COM os números de produção (ver `src/test/tetosSprite.js`).
+// Estes testes provam a máquina do teto com os números de produção fixados em `src/test/tetosSprite.js`.
 usarTetosDeSpriteDeProducao();
 
 // O teto ANTIGO (`sprite: { perAccount: 20, global: 400 }`, os dois por DIA)
@@ -44,11 +43,20 @@ beforeEach(() => {
 afterEach(() => { vi.useRealTimers(); });
 
 describe('sprite: os três tetos', () => {
-  it('o valor VIGENTE é o de produção OU o liberado para os testes iniciais (dono, 21/10/2026) — voltar à produção não quebra nada', () => {
-    expect([SPRITE_PRODUCAO, SPRITE_LIBERADO]).toContainEqual(SPRITE_VIGENTE);
-    // Os números de produção seguem GRAVADOS no comentário de `_aiGuard.js` para quem for desfazer a liberação.
-    const fonte = readFileSync('functions/api/_aiGuard.js', 'utf8');
-    expect(fonte).toContain('Valores de produção: perAccount 6, perAccountLifetime 15, perFormLifetime 1.');
+  it('o valor VIGENTE é o de produção (dono, 30/11/2026: acabou a liberação dos testes iniciais)', () => {
+    expect(SPRITE_VIGENTE).toEqual(SPRITE_PRODUCAO);
+  });
+
+  it('quem passou do teto na liberação só deixa de gerar mais: recusa sem mexer no que já foi contado', async () => {
+    for (const [ent, status, reason] of [
+      [{ aiLifetime: { sprite: 120 }, aiForms: { rookie: 7 } }, 402, 'sprite-lifetime-cap'],
+      [{ aiLifetime: { sprite: 9 }, aiForms: { rookie: 7 } }, 409, 'sprite-form-cap'],
+    ]) {
+      const env = fakeEnv();
+      env._store.set(ENT_PREFIX + SAVE, JSON.stringify({ tier: 'paid', credits: 3, ...ent }));
+      expect(await guardAiRequest(req(), env, 'sprite', SAVE, 1, 'rookie')).toMatchObject({ ok: false, status, reason });
+      expect(JSON.parse(env._store.get(ENT_PREFIX + SAVE))).toMatchObject({ tier: 'paid', credits: 3, ...ent });
+    }
   });
 
   it('os números são os aprovados — 6/dia, 15 vitalício, 1 por forma, 800/mês e 40/dia global', () => {

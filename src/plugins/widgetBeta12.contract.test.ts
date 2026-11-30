@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
-import { WIDGET_FRAME_ELEMENTS } from '../utils/widgetFrames';
+import { BETA_WIDGET_FRAME_ID, WIDGET_FRAME_ELEMENTS } from '../utils/widgetFrames';
 
 // Beta12 (frente A, nativo Android). A lógica de decisão vive em Kotlin e tem JUnit (`WidgetFrameStoreTest`, `WidgetAdaptiveTest`,
 // `WidgetVpetTest`); aqui ficam o que só se confere lendo o fonte/arquivo: o manifesto de molduras servido pela web, os receivers
@@ -32,9 +32,11 @@ describe('A1 › manifesto de molduras do widget (public/widget-frames)', () => 
   });
 
   it('v1 = as 20 embutidas do APK (mesmos ids da allowlist do TS e arte idêntica à do drawable)', () => {
-    // `ea_dezembro` (prêmio do early access) é só remota: chega pelo manifesto, sem drawable no APK.
-    const embutidas = manifest.frames.filter(f => f.id !== 'ea_dezembro');
+    // `beta_tester` (pré-lançamento) e `ea_dezembro` (early access) são só remotas: chegam pelo manifesto, sem drawable no APK.
+    const remotas = [BETA_WIDGET_FRAME_ID, 'ea_dezembro'];
+    const embutidas = manifest.frames.filter(f => !remotas.includes(f.id));
     expect(embutidas.map(f => f.id).sort()).toEqual([...WIDGET_FRAME_ELEMENTS].sort());
+    for (const id of remotas) expect(manifest.frames.map(f => f.id)).toContain(id);
     for (const f of embutidas) {
       const embutida = readFileSync(`${main}/res/drawable-nodpi/moldura_vpet_${f.id}.png`);
       expect(createHash('sha256').update(embutida).digest('hex')).toBe(f.sha256);
