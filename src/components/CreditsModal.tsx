@@ -1,3 +1,4 @@
+import { isDesktopStore, noSalesLine } from '../utils/desktopStore';
 import { useCreditPackLabels, useUnlockPriceLabel } from '../utils/priceLabel';
 import { useState, useEffect, useRef } from 'react';
 import { Icon } from './ui/Icon';
@@ -85,6 +86,7 @@ export function CreditsModal({
   const lojaAberta = useStoreOpen();
   const billingAvailable = isBillingAvailable() && lojaAberta === true;
   const lojaFechada = isBillingAvailable() && lojaAberta === false;
+  const semVendas = isDesktopStore(); // Steam: nada à venda; gastar o que já se tem continua.
   const canAffordReroll = credits >= REROLL_COST_CREDITS;
 
   // Um timer só: o da fala anterior não apaga a seguinte antes da hora, e nada
@@ -180,14 +182,14 @@ export function CreditsModal({
           color: message?.ok ? 'var(--sm2-ink)' : 'var(--sm2-muted)',
         }}
       >
-        {message?.text ?? (billingAvailable
+        {message?.text ?? (semVendas ? noSalesLine(isPt) : billingAvailable
           ? ''
           : lojaFechada ? billingDisabledMessage(isPt)
           : lojaAberta === null && isBillingAvailable() ? ''
           : (isPt ? 'Compras só no app Android (Google Play).' : 'Purchases are only available in the Android app (Google Play).'))}
       </p>
 
-      {sectionTitle(isPt ? 'Ganhar' : 'Earn')}
+      {!semVendas && sectionTitle(isPt ? 'Ganhar' : 'Earn')}
 
       {/* Duas travas, e a de cá é a que vale hoje: `ADS_ENABLED` é o
           desligamento local (D-13); `adsEnabled` continua sendo a palavra do
@@ -208,7 +210,7 @@ export function CreditsModal({
         />
       )}
 
-      {!lojaFechada && CREDIT_PACKS.map(pack => (
+      {!semVendas && !lojaFechada && CREDIT_PACKS.map(pack => (
         <Row
           key={pack.id}
           credit
@@ -226,7 +228,7 @@ export function CreditsModal({
         />
       ))}
 
-      {sectionTitle(isPt ? 'Gastar' : 'Spend')}
+      {(!semVendas || (accountTier === 'paid' && canReroll)) && sectionTitle(isPt ? 'Gastar' : 'Spend')}
 
       {/* ⚰️ D7+D15: aqui havia "Curar 1 coração agora — 10 créditos". Saiu, e
           com ela o único uso de Créditos que não era cosmético nem identidade.
@@ -257,7 +259,7 @@ export function CreditsModal({
           mora na `NewReadingModal`, junto das perguntas — confirmar longe do
           que vai mudar é confirmar no escuro. */}
 
-      {accountTier === 'demo' && (
+      {!semVendas && accountTier === 'demo' && (
         <p style={{ ...sm2Hint, textAlign: 'center' }}>
           {isPt
             ? `Reroll é exclusivo de contas completas — desbloqueie por ${precoLabel}.`

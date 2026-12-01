@@ -52,8 +52,12 @@ let walking = true;
 let behaviorUntil = 0;
 let lastTs = performance.now();
 
+/** Modo app (Steam): o clique abre o balão de volta para casa, e a arte vem do app. */
+let appMode = false;
+let look: { sprite: string; facesLeft: boolean } | null = null;
+
 function applyPetVisual() {
-  petImg.src = petSprite(state.stage, state.demoCharacterId);
+  petImg.src = look?.sprite ?? petSprite(state.stage, state.demoCharacterId);
   petImg.alt = state.stageName;
   pet.classList.toggle('sleeping', state.sleeping);
   pet.classList.toggle('air', state.spritePose.altitude === 'air');
@@ -70,7 +74,8 @@ function tick(ts: number) {
     behaviorUntil = ts + 2000 + Math.random() * 5000;
   }
 
-  if (walking && !state.sleeping) {
+  const parado = state.sleeping || choices.classList.contains('open');
+  if (walking && !parado) {
     x += dir * SPEED * dt;
     const max = window.innerWidth - PET_SIZE;
     if (x <= 0) { x = 0; dir = 1; }
@@ -81,10 +86,11 @@ function tick(ts: number) {
   // A arte olha para a DIREITA ou, em algumas linhas, para a ESQUERDA (`facesLeft` = o
   // `artFacesLeft` do app); `flipX` (Configurações do app) inverte essa "frente". Espelha
   // só quando a direção do movimento discorda de para onde o desenho olha.
-  petImg.style.transform = mirrorSprite(dir === -1, facesLeft(state.stage, state.demoCharacterId), state.spritePose.flipX) ? 'scaleX(-1)' : '';
-  pet.classList.toggle('walking', walking && !state.sleeping);
+  petImg.style.transform = mirrorSprite(dir === -1, look?.facesLeft ?? facesLeft(state.stage, state.demoCharacterId), state.spritePose.flipX) ? 'scaleX(-1)' : '';
+  pet.classList.toggle('walking', walking && !parado);
 
   positionBubble();
+  positionChoices();
   requestAnimationFrame(tick);
 }
 
@@ -105,6 +111,7 @@ function positionBubble() {
 // ----------------------------------------------------------------- falas
 let bubbleTimer: number | undefined;
 function say(text: string, ms = 6000) {
+  if (choices.classList.contains('open')) return;
   bubble.textContent = text;
   bubble.classList.add('open');
   positionBubble();
@@ -147,7 +154,33 @@ function burst(emoji: string, count = 3) {
 }
 
 // ------------------------------------------------- interação / click-through
-pet.addEventListener('click', () => window.soulmonDesktop?.openMenu(x + PET_SIZE / 2));
+pet.addEventListener('click', () => {
+  if (!appMode) { window.soulmonDesktop?.openMenu(x + PET_SIZE / 2); return; }
+  bubble.classList.remove('open');
+  choices.classList.toggle('open');
+  positionChoices();
+});
+
+const choices = document.createElement('div');
+choices.id = 'choices';
+choices.dataset.hit = '1';
+stage.appendChild(choices);
+for (const [pt, en, run] of [
+  ['Enviar para casa', 'Send home', () => window.soulmonDesktop?.sendPetHome()],
+  ['Abrir app', 'Open app', () => { choices.classList.remove('open'); window.soulmonDesktop?.openFullApp(); }],
+] as const) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = t(pt, en);
+  button.addEventListener('click', run);
+  choices.appendChild(button);
+}
+function positionChoices() {
+  if (!choices.classList.contains('open')) return;
+  const right = x + PET_SIZE + 8;
+  const left = right + choices.offsetWidth <= window.innerWidth - 4 ? right : x - 8 - choices.offsetWidth;
+  choices.style.left = `${Math.max(4, left)}px`;
+}
 
 // A janela é click-through por padrão; quando o mouse passa sobre o pet
 // ([data-hit]) avisamos o main process para aceitar cliques.
@@ -189,7 +222,14 @@ window.soulmonDesktop?.onUpdateReady(() => {
 applyPetVisual();
 requestAnimationFrame(tick);
 scheduleIdleTalk();
+window.soulmonDesktop?.onPetLook(next => { look = next; applyPetVisual(); });
+void window.soulmonDesktop?.petInfo().then(info => {
+  appMode = info.appMode;
+  look = info.look;
+  applyPetVisual();
+});
 window.setTimeout(() => {
+  if (appMode) return;
   say(state.syncEmail
     ? t('Oi! Clica em mim pra ver o menu.', 'Hi! Click me to see the menu.')
     : t('Oi! Clica em mim pra conectar a sua conta.', 'Hi! Click me to connect your account.'));

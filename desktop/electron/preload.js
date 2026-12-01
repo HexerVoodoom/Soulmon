@@ -8,6 +8,12 @@ contextBridge.exposeInMainWorld('soulmonDesktop', {
   /** Minimiza só a janela do menu (não fecha o app). */
   minimizeMenu: () => ipcRenderer.send('menu-minimize'),
   openFullApp: () => ipcRenderer.send('open-full-app'),
+  /** Modo app (Steam): `{ appMode, look }` do Soulmon que está passeando. */
+  petInfo: () => ipcRenderer.invoke('pet-info'),
+  onPetLook: (cb) => ipcRenderer.on('pet-look', (_e, look) => cb(look)),
+  sendPetHome: () => ipcRenderer.send('pet-home'),
+  /** Barra própria da moldura: 'minimize' | 'close'. */
+  windowControl: (action) => ipcRenderer.send('window-control', action),
   /** Fecha o app inteiro (overlay + menu + bandeja). */
   quit: () => ipcRenderer.send('app-quit'),
   /** Chamado quando uma atualização já foi baixada e será instalada ao sair. */

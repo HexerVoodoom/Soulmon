@@ -28,18 +28,6 @@ import { describe, it, expect, beforeEach } from 'vitest';
 // `npx tsc -p desktop/tsconfig.json --noEmit` continua limpo.
 import fontePreload from '../../electron/auth-preload.js?raw';
 import fonteMain from '../../electron/main.js?raw';
-import fonteJwt from '../../electron/jwtExp.js?raw';
-
-/** `jwtExp.js` é CJS puro (sem `electron`); carregado do FONTE como o preload. */
-function carregarJwtExp(): { expDoJwtMs: (t: unknown) => number | null } {
-  const modulo = { exports: {} as { expDoJwtMs: (t: unknown) => number | null } };
-  // eslint-disable-next-line @typescript-eslint/no-implied-eval
-  new Function('require', 'module', 'exports', 'Buffer', fonteJwt)(
-    () => { throw new Error('jwtExp.js não pode depender de nada'); },
-    modulo, modulo.exports, (globalThis as unknown as { Buffer: unknown }).Buffer,
-  );
-  return modulo.exports;
-}
 
 /** JWT de brincadeira: header.payload.assinatura com o payload dado. */
 function jwtCom(payload: unknown): string {
@@ -65,7 +53,7 @@ function carregarPreload(): { chave: string; bridge: Bridge; enviados: Sent[] } 
 
   const electronFalso = {
     contextBridge: {
-      exposeInMainWorld(nome: string, api: Bridge) { chave = nome; exposto = api; },
+      exposeInMainWorld(nome: string, api: Bridge) { if (nome === 'soulmonDesktopAuth') { chave = nome; exposto = api; } },
     },
     ipcRenderer: {
       send(canal: string, payload: unknown) { enviados.push([canal, payload]); },
@@ -77,7 +65,6 @@ function carregarPreload(): { chave: string; bridge: Bridge; enviados: Sent[] } 
   const rodar = new Function('require', 'module', 'exports', fontePreload);
   rodar(
     (id: string) => {
-      if (id === './jwtExp.js') return carregarJwtExp();
       if (id !== 'electron') throw new Error(`preload pediu um módulo inesperado: ${id}`);
       return electronFalso;
     },
@@ -171,18 +158,19 @@ describe('ponte de login do desktop (auth-preload.js)', () => {
       expect((enviados[0][1] as { exp: number }).exp).toBe(1_700_000_000_000);
     });
 
-    it('`expDoJwtMs`: base64url com padding faltando, token torto, payload sem exp, exp 0 → null', () => {
-      const { expDoJwtMs } = carregarJwtExp();
-      expect(expDoJwtMs(jwtCom({ exp: 1_800_000_000 }))).toBe(1_800_000_000_000);
+    it('token torto ou `exp` inválido cai no 1h; base64url sem padding é lido', () => {
+      const expDe = (token: string) => {
+        enviados.length = 0;
+        bridge.publish({ token });
+        return (enviados[0][1] as { exp: number }).exp;
+      };
       // payload que gera `-`/`_` e comprimento não múltiplo de 4
-      expect(expDoJwtMs(jwtCom({ exp: 1_800_000_000, sub: '???>>>~~~ééé' }))).toBe(1_800_000_000_000);
-      expect(expDoJwtMs('jwt')).toBeNull();
-      expect(expDoJwtMs('a.b')).toBeNull();
-      expect(expDoJwtMs('a.!!!.c')).toBeNull();
-      expect(expDoJwtMs(jwtCom({ iat: 1 }))).toBeNull();
-      expect(expDoJwtMs(jwtCom({ exp: 0 }))).toBeNull();
-      expect(expDoJwtMs(jwtCom({ exp: 'amanhã' }))).toBeNull();
-      expect(expDoJwtMs(null)).toBeNull();
+      expect(expDe(jwtCom({ exp: 1_800_000_000, sub: '???>>>~~~ééé' }))).toBe(1_800_000_000_000);
+      const teto = Date.now() + 60 * 60 * 1000 + 1_000;
+      for (const ruim of ['jwt', 'a.b', 'a.!!!.c', jwtCom({ exp: 0 }), jwtCom({ exp: 'amanhã' })]) {
+        expect(expDe(ruim), ruim).toBeGreaterThan(Date.now());
+        expect(expDe(ruim), ruim).toBeLessThanOrEqual(teto);
+      }
     });
 
     it('token sem `exp` legível E sem `expiresAt` cai no 1h — nunca em 0', () => {

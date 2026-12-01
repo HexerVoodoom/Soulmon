@@ -1,3 +1,4 @@
+import { isDesktopStore } from './utils/desktopStore';
 import { aoDescerDeForma, capturarForma, trocarFormaCompleta } from './utils/formaSnapshot';
 import { useState, useEffect, useCallback, useMemo, useRef, useId, useSyncExternalStore, lazy, Suspense, Fragment } from 'react';
 import type { ReactNode } from 'react';
@@ -1849,7 +1850,7 @@ export default function App() {
     && gaugeFull(gameState.evolutionPoints, gameState.evolutionStage, gameState.unlockedEvolutions, gameState.totalXP)
     && podeEvoluirDepoisDaQueda(gameState);
   useEffect(() => {
-    if (!prontoMasPago || currentView !== 'home' || readFlag(STORAGE_KEYS.PAYWALL_CHAMPION_VISTO)) return;
+    if (!prontoMasPago || isDesktopStore() || currentView !== 'home' || readFlag(STORAGE_KEYS.PAYWALL_CHAMPION_VISTO)) return;
     writeFlag(STORAGE_KEYS.PAYWALL_CHAMPION_VISTO, true, { silent: true });
     setUnlockReason('evolve-free');
   }, [prontoMasPago, currentView, setUnlockReason]);
@@ -2835,7 +2836,7 @@ export default function App() {
     const prev = playReviewPrevStageRef.current;
     playReviewPrevStageRef.current = gameState.evolutionStage;
     if (prev === gameState.evolutionStage || demo || !hasCompletedOnboarding) return;
-    if (shouldAskReview(parsePlayReview(readLocal(STORAGE_KEYS.PLAY_REVIEW)), playReviewLevelIndex(prev), playReviewLevelIndex(gameState.evolutionStage))) {
+    if (!isDesktopStore() && shouldAskReview(parsePlayReview(readLocal(STORAGE_KEYS.PLAY_REVIEW)), playReviewLevelIndex(prev), playReviewLevelIndex(gameState.evolutionStage))) {
       playReviewPendingRef.current = true;
     }
   }, [gameState.evolutionStage, demo, hasCompletedOnboarding]);
