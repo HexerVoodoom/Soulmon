@@ -2,10 +2,14 @@
  * ADR-004 (contrato aditivo): `revision` no METADATA da chave KV; o valor segue sendo o state JSON cru (rollback seguro).
  * KV sem compare-and-set: a janela de segundos entre get e put continua declarada como residual.
  */
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi, beforeAll, afterAll } from 'vitest';
 import { onRequest } from './save.js';
 
 const ID = 'b'.repeat(32);
+
+// Relógio fixo antes do early access (01/12): dentro dele a resposta ganha o campo `earlyAccess`, que não é o assunto aqui.
+beforeAll(() => { vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date('2026-11-20T12:00:00Z')); });
+afterAll(() => { vi.useRealTimers(); });
 
 function fakeKV(seed = {}) {
   const store = new Map(Object.entries(seed));
