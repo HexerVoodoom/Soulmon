@@ -34,11 +34,11 @@ describe('formas alternativas no Centro de Evolução', () => {
     expect(screen.getByTestId('sm-formas-alt-dica')).toBeTruthy();
     expect(screen.getAllByTestId('sm-forma-alt-oculta')).toHaveLength(3);
   });
-  it('a forma anterior abre "Degenerar para…" com as opções já liberadas, sem dica', () => {
+  it('a forma anterior abre "Degenerar para…" com as opções já liberadas, com o texto da poção', () => {
     renderWithCss(<EvolutionPath {...props} formasAlt={{ 'champion-harmony': ['fogo', 'agua'] }} />);
     fireEvent.click(screen.getByTestId('sm-no-champion-harmony').querySelector('button[data-soul-node]') as HTMLElement);
     expect(screen.getByTestId('sm-formas-alt').textContent).toContain('Degenerar para…');
-    expect(screen.queryByTestId('sm-formas-alt-dica')).toBeNull();
+    expect(screen.getByTestId('sm-formas-alt-dica').textContent).toContain('alternar livremente entre as formas desbloqueadas do mesmo nível');
     expect(screen.getByTestId('sm-forma-alt-agua')).toBeTruthy();
     expect(screen.getAllByTestId('sm-forma-alt-oculta')).toHaveLength(3);
   });
@@ -52,5 +52,22 @@ describe('formas alternativas no Centro de Evolução', () => {
     expect(chamadas).toEqual([]);
     fireEvent.click(screen.getByRole('button', { name: 'Sim, degenerar' }));
     expect(chamadas).toEqual(['deg:champion-harmony', 'eq:champion-harmony:agua']);
+  });
+  it('Rookie atual e Bebê abrem só a imagem grande, sem o modal de formas', () => {
+    renderWithCss(<EvolutionPath {...props} currentStageId="rookie" unlockedEvolutions={['bb', 'rookie']} />);
+    fireEvent.click(screen.getByTestId('sm-no-rookie').querySelector('button[data-soul-node]') as HTMLElement);
+    expect(screen.getByTestId('sm-forma-zoom')).toBeTruthy();
+    expect(screen.queryByTestId('sm-formas-alt')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Fechar' }));
+    fireEvent.click(screen.getByTestId('sm-no-bb').querySelector('button') as HTMLElement);
+    expect(screen.getByTestId('sm-forma-zoom')).toBeTruthy();
+    expect(screen.queryByTestId('sm-formas-alt')).toBeNull();
+  });
+  it('Rookie abaixo da atual segue permitindo degenerar, sem "???" nem texto de poção', () => {
+    renderWithCss(<EvolutionPath {...props} />);
+    fireEvent.click(screen.getByTestId('sm-no-rookie').querySelector('button[data-soul-node]') as HTMLElement);
+    expect(screen.getByTestId('sm-formas-alt').textContent).toContain('Degenerar');
+    expect(screen.queryByTestId('sm-forma-alt-oculta')).toBeNull();
+    expect(screen.queryByTestId('sm-formas-alt-dica')).toBeNull();
   });
 });
