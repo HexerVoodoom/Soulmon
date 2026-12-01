@@ -1,9 +1,7 @@
 import { CHIP_BOOST, HEART_HEAL, SPARK_HOME_ENERGY, SPECIAL_ITEMS, type Attr } from './shop';
-import { potionElementOfKey } from './elementPotion';
 import { dishIdOfKey, serveDish } from './dishItems';
 import { dishById } from './restaurantMenu';
 import type { RestaurantState } from './restaurantState';
-import { getNextEvolution } from './dailyReset';
 import { resetAlignmentPoints } from './betaResetGrant';
 import { glitchtamaBuffAtivo } from './glitchtamaBuff';
 import { playerDayIso, type PlayerDayAnchor } from './playerDay';
@@ -49,7 +47,7 @@ import {
  * roda 2× no StrictMode.
  */
 
-export type SpecialRefusal = 'no-stock' | 'already-full' | 'daily-cap' | 'weekly-cap' | 'stage-cap' | 'nothing-to-reduce' | 'no-next-evolution';
+export type SpecialRefusal = 'no-stock' | 'already-full' | 'daily-cap' | 'weekly-cap' | 'stage-cap' | 'nothing-to-reduce' | 'not-usable';
 
 /**
  * D-97 (19/10/2026): no máximo 3 chips por ESTÁGIO de evolução, TODOS os tipos
@@ -126,8 +124,6 @@ export interface SpecialItemState {
   chipsStage?: ChipStageUse;
   /** Chips de REDUÇÃO usados no estágio atual — contador separado (`REDUCE_CHIPS_PER_STAGE`). */
   chipsReduceStage?: ChipStageUse;
-  /** 🧪 Elemento da poção dada ao Soulmon, pendente para a próxima evolução (`utils/elementPotion.ts`). */
-  evolutionPotion?: string;
   playerDayTz?: PlayerDayAnchor;
   /** 🍽️ Buff de prato (`restaurantState`): `serveDish` grava aqui ao usar um prato de combate/regeneração. */
   restaurant?: RestaurantState;
@@ -166,12 +162,8 @@ export function specialRefusal(state: SpecialItemState, emoji: string, now: Date
     // Tipo já em 0: não há o que tirar — recusa e o chip volta intacto (não se queima à toa).
     if (special.attr && pointsOf(state, special.attr) <= 0) return 'nothing-to-reduce';
   } else if (special.kind === 'chip' && chipsUsedThisStage(state) >= CHIPS_PER_STAGE) return 'stage-cap';
-  // Poção de Elemento só vale para a PRÓXIMA evolução: no ápice (sem destino) ela seria consumida à toa — recusa e o item volta intacto.
-  // O galho não muda se existe destino, então 'harmony' serve de neutro; a regra mora em `getNextEvolution`/`canReachUltra`.
-  if (special.kind === 'potion') {
-    const stage = state.evolutionStage ?? 'rookie';
-    if (getNextEvolution(stage, 'harmony', [...(state.unlockedEvolutions ?? [])]) === stage) return 'no-next-evolution';
-  }
+  // Poção (`utils/potionForm.ts`, fluxo assíncrono com confirmação) e frasco (ingrediente) não se gastam por aqui.
+  if (special.kind === 'potion' || special.kind === 'flask') return 'not-usable';
   // Só o coraçãozinho recusa por estado: ele é a única cura comprável, e gastar
   // um com a vida cheia queimaria o item por nada.
   if (special.kind === 'heart' && state.healthPoints >= state.maxHealthPoints) return 'already-full';
@@ -248,11 +240,6 @@ export function applySpecialItem<T extends SpecialItemState>(
     // Energia da Home (a da comida/Masmorra), pelo ÚNICO caminho que mexe nela: `setEnergy` acerta a regeneração e reposiciona o relógio.
     return { state: { ...setEnergy({ ...prev, energyPoints: prev.energyPoints ?? 0 }, now.getTime(), (cur) => cur + SPARK_HOME_ENERGY), foodInventory } };
   }
-  if (special.kind === 'potion') {
-    // Poção de Elemento: grava o elemento pendente (sobrescreve a anterior; a anterior se perde de propósito, spec do dono).
-    return { state: { ...prev, foodInventory, evolutionPotion: potionElementOfKey(emoji) } };
-  }
-
   if (special.kind === 'reset') {
     // 🔄 Zerador (`utils/betaResetGrant.ts`): só os 3 pontos. Elemento, forma, poção e o log do estágio ficam.
     return { state: { ...resetAlignmentPoints(prev), foodInventory } };

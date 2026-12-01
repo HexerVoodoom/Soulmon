@@ -1,7 +1,7 @@
 /**
  * POÇÃO DE ELEMENTO (30/10/2026) — dono único. No Laboratório (Centro de Evolução) o jogador transforma ESSÊNCIAS em uma poção de um
- * elemento (base ou par). Dar a poção ao Soulmon (usar da pastinha) grava `evolutionPotion`; na PRÓXIMA evolução o elemento da poção
- * vira o elemento do Soulmon (`potionElement`) e o campo é limpo. Uma segunda poção SOBRESCREVE a primeira (a primeira some do mesmo jeito).
+ * elemento (base ou par). Criar gasta também 1 frasco de alma (30/11/2026). Usar a poção desenha e equipa NA HORA uma forma
+ * alternativa do estágio atual (`utils/potionForm.ts`).
  *
  * Custos: SÓ aqui (nunca literal em outro arquivo). REGRA DO DONO (08/11/2026, mais barata): base = 100 da própria essência.
  * Composto (2, 3 ou 4 componentes; o catálogo da poção só tem pares hoje) = 1 POÇÃO de cada elemento base componente + 50 essências do
@@ -18,7 +18,7 @@ import type { SpecialItem } from './shop';
 import { readLocal, writeLocal } from './safeStorage';
 import { ELEMENTO_NEUTRO_ID } from './elementoNeutro';
 import { neutroPlano } from './neutroPotion';
-import { POTION_COSTS, POTION_PREFIX } from './potionCosts';
+import { POTION_COSTS, POTION_PREFIX, FLASK_KEY } from './potionCosts';
 export { POTION_COSTS };
 
 
@@ -60,7 +60,10 @@ export function potionIngredients(elementId: string): EssenceDrop[] {
 
 type Inventory = Record<string, number> | undefined;
 
+export const hasFlask = (inventory: Record<string, number> | undefined): boolean => (inventory?.[FLASK_KEY] ?? 0) >= 1;
+
 export function canAffordPotion(essences: Record<string, number> | undefined, elementId: string, inventory?: Inventory): boolean {
+  if (!hasFlask(inventory)) return false;
   if (elementId === ELEMENTO_NEUTRO_ID) return neutroPlano(essences, inventory) !== null;
   const cost = potionCost(elementId);
   return cost.length > 0
@@ -142,7 +145,7 @@ export function potionRecipe(id: string, essences: Record<string, number> | unde
   const ess = potionCost(id).map(c => ({ id: c.id, have: essences?.[c.id] ?? 0, need: c.qty }));
   const pots = potionIngredients(id).map(c => ({ id: c.id, have: inventory?.[potionKey(c.id)] ?? 0, need: c.qty }));
   const enoughEssences = ess.length > 0 && ess.every(r => r.have >= r.need);
-  return { id, essences: ess, potions: pots, enoughEssences, canCraft: enoughEssences && pots.every(r => r.have >= r.need) };
+  return { id, essences: ess, potions: pots, enoughEssences, canCraft: enoughEssences && hasFlask(inventory) && pots.every(r => r.have >= r.need) };
 }
 
 /**
@@ -160,7 +163,6 @@ type PotionState = {
   essences?: Record<string, number>;
   essenceSpent?: Record<string, number>;
   foodInventory: Record<string, number>;
-  evolutionPotion?: string;
 };
 
 /** O elemento já foi desbloqueado na Biblioteca (dex de elementos vencidos)? Sem isso a poção não aparece com nome nem pode ser criada. */
@@ -179,37 +181,37 @@ export function craftPotion<T extends PotionState>(prev: T, elementId: string): 
     inv[pk] = (inv[pk] ?? 0) - i.qty;
     if (inv[pk] <= 0) delete inv[pk];
   }
+  inv[FLASK_KEY] -= 1;
+  if (inv[FLASK_KEY] <= 0) delete inv[FLASK_KEY];
   const k = potionKey(elementId);
   return { ...gasto, foodInventory: { ...inv, [k]: (inv[k] ?? 0) + 1 } };
-}
-
-/** Dá a poção ao Soulmon: tira UMA do inventário e grava o pendente (sobrescreve o anterior). Sem estoque = o MESMO objeto. */
-export function givePotion<T extends PotionState>(prev: T, key: string): T {
-  const id = potionElementOfKey(key);
-  const n = prev.foodInventory[key] ?? 0;
-  if (!id || n <= 0) return prev;
-  const foodInventory = { ...prev.foodInventory, [key]: n - 1 };
-  if (foodInventory[key] === 0) delete foodInventory[key];
-  return { ...prev, foodInventory, evolutionPotion: id };
 }
 
 /** Leitura tolerante do save: só ids do catálogo. */
 export const sanitizeElementId = (raw: unknown): string | undefined => (isPotionElement(raw) ? raw : undefined);
 
+/** Na evolução o elemento de poção da forma anterior não passa adiante (volta ao da jornada). Sem nada ativo = o MESMO objeto. */
+export function limparPocaoAoEvoluir<T extends { potionElement?: string }>(prev: T): T {
+  return prev.potionElement === undefined ? prev : { ...prev, potionElement: undefined };
+}
+
 /**
- * Na evolução: o elemento pendente vira o elemento do Soulmon (`potionElement`) e `evolutionPotion` é limpo. REGRA DO DONO (30/10/2026):
- * a poção vale SÓ para a próxima evolução. Na evolução SEGUINTE (sem poção pendente) `potionElement` é LIMPO e o elemento volta ao da
- * pontuação (`petElementOf` cai para `soulmonMeta.dominantElement`). Sem nada pendente nem ativo = o MESMO objeto.
- * Limite honesto: `potionElement` vale para o combate/aura (`petElementOf`); o SPRITE da forma segue sendo o da linha. A arte da forma
- * com poção pode influenciar a seguinte esteticamente; a LÓGICA de elemento não.
+ * Save com poção PENDENTE do modelo antigo (`evolutionPotion`, até 30/11/2026): ela volta ao inventário (sem gastar frasco) e o campo
+ * some. O cristal em curso perde a chave congelada com esse elemento, para a arte nascer na forma normal. Idempotente.
  */
-export function applyPotionOnEvolve<T extends { evolutionPotion?: string; potionElement?: string }>(prev: T): T {
-  const id = sanitizeElementId(prev.evolutionPotion);
-  if (!id) {
-    if (prev.evolutionPotion === undefined && prev.potionElement === undefined) return prev;
-    return { ...prev, evolutionPotion: undefined, potionElement: undefined };
-  }
-  return { ...prev, evolutionPotion: undefined, potionElement: id };
+export function devolverPocaoPendente<T extends { foodInventory: Record<string, number>; evolutionCrystal?: { to: string; key?: string } }>(s: T): T {
+  const { evolutionPotion, ...resto } = s as T & { evolutionPotion?: unknown };
+  if (evolutionPotion === undefined) return s;
+  const out = resto as unknown as T;
+  const id = sanitizeElementId(evolutionPotion);
+  if (!id) return out;
+  const k = potionKey(id);
+  const c = out.evolutionCrystal;
+  return {
+    ...out,
+    foodInventory: { ...out.foodInventory, [k]: (out.foodInventory[k] ?? 0) + 1 },
+    ...(c && c.key === `${c.to}@${id}` ? { evolutionCrystal: { ...c, key: undefined } } : {}),
+  };
 }
 
 /**
@@ -230,8 +232,8 @@ export const POTION_SPECIAL_ITEMS: Record<string, SpecialItem> = Object.fromEntr
     const item: SpecialItem = {
       emoji: key, kind: 'potion',
       namePt: `Poção de ${essenceName(id, true).replace(/^Essência de /, '')}`, nameEn: `${essenceName(id, false).replace(/ Essence$/, '')} Potion`,
-      descPt: 'Dê ao Soulmon: na próxima evolução ele passa a carregar este elemento. Vale só para a próxima evolução; depois o Soulmon volta ao elemento da pontuação dele. Outra poção substitui esta.',
-      descEn: 'Give it to your Soulmon: at the next evolution it carries this element. Only affects the next evolution; after that your Soulmon returns to its score-based element. Another potion replaces this one.',
+      descPt: 'Usar desenha na hora uma forma alternativa do estágio atual com este elemento e a equipa (não vale para BB e Rookie). O progresso não muda; degenerar volta à forma original.',
+      descEn: 'Use it to draw, right away, an alternative form of the current stage with this element and equip it (not for BB or Rookie). Progress stays; degenerating returns to the original form.',
     };
     return [key, item];
   }),

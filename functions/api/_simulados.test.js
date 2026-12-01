@@ -128,8 +128,10 @@ describe('evolução por faixa fixa', () => {
     expect(GAUGE_SIM.mega).toEqual({ teto: FORM_REQUIREMENTS.mega.required, meta: ULTRA_PATIENCE_POINTS });
     expect(FAIXA_P).toEqual({ A: 1, B: 0.7, C: 0.33 });
   });
-  it.each([['A', 73, 74], ['B', 106, 107], ['C', 224, 225]])('faixa %s: Mega no dia %i, Ultra no dia %i', (f, antes, ultra) => {
-    expect(progressoDoDia(novo(f), diaMais(antes)).stage).toBe('mega');
+  it.each(['A', 'B', 'C'])('faixa %s: Mega na véspera, Ultra no dia em que a última barra enche', (f) => {
+    const dias = (meta, teto) => Math.ceil(meta / (FAIXA_P[f] * teto));
+    const ultra = ['rookie', 'champion', 'ultimate'].reduce((n, s) => n + dias(FORM_REQUIREMENTS[s].gauge, FORM_REQUIREMENTS[s].required), 0) + dias(ULTRA_PATIENCE_POINTS, FORM_REQUIREMENTS.mega.required);
+    expect(progressoDoDia(novo(f), diaMais(ultra - 1)).stage).toBe('mega');
     expect(progressoDoDia(novo(f), diaMais(ultra)).stage).toBe('ultra');
     expect(estadoDoDia(novo(f), diaMais(ultra))).toMatchObject({ stage: 'ultra' }); // sem teto (REGISTRO §282)
   });

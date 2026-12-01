@@ -6,7 +6,8 @@
  */
 import { describe, it, expect } from 'vitest';
 import { aoDescerDeForma, capturarForma, sanitizeFormaSnapshots } from './formaSnapshot';
-import { applyPotionOnEvolve, curarPocaoOrfa } from './elementPotion';
+import { curarPocaoOrfa } from './elementPotion';
+import { applyPotionOnEvolve } from '../test/evoluirComPocao';
 import { registrarFormaAoEvoluir, elementoDaForma, altSpriteKey } from './formasAlternativas';
 import { trocarFormaEstado, type EstadoDeForma } from './formaEquip';
 import { petElementOf } from './starterElements';

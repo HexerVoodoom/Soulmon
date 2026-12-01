@@ -197,6 +197,10 @@
 
 Helper de `/api/app-config` (11/11/2026): `appVersionConfig(env)` devolve `{minVersionCode, recommendedVersionCode}`; constantes `DEFAULT_MIN_VERSION_CODE=0` e `DEFAULT_RECOMMENDED_VERSION_CODE=31`, sobrescritas pelas vars `APP_MIN_VERSION_CODE`/`APP_RECOMMENDED_VERSION_CODE` quando inteiras >= 0.
 
+### `functions/api/_resetGeral.js`
+
+Reset geral de 01/12/2026 (regra única, servidor e app). `RESET_GERAL_ID`, `RESET_GERAL_CORTE_MS` (01/12 00:00 BRT), `precisaDoResetGeral`, `aplicarResetGeral` (idempotente pela flag `grants`; volta ao BB, zera gauge, Vínculo e talentos; mantém formas, Bits, itens, essências) e `temResetGeral`. `save.js` copia o raw para `prereset:<saveId>` (90 dias) antes de gravar e recusa (409) POST sem a flag sobre save resetado. `setResetGeral` só para testes (desligado no vitest).
+
 ### `functions/api/_saveGuard.js`
 
 Guarda contra REGRESSÃO de save (incidente de 17/11/2026): `POST /api/save` recusa com 409 `{error:'regression'}` quando o save gravado tem progresso e o novo não tem (ou o `totalXP` cai abaixo de 50%), salvo `?allowRegression=restore|rebirth|reset`; antes de qualquer regressão guarda o anterior em `savebak:<saveId>:<ts>` (30 dias, máx. 5). Régua de progresso espelhada de `src/utils/backupRing.ts` (paridade em `save.guardaRegressao.test.js`).
@@ -772,6 +776,10 @@ Lógica do "Pedir revisão do meu Soulmon" (descrita em `review-soulmon.js`, aci
 ### `functions/api/_essenceShop.js`
 Dono do PREÇO das essências no Cambista (30/10/2026, REGISTRO §205): catálogo dos 210 ids (20 base + 190 pares, gerado de `DERIVED_ELEMENT_PAIRS`), `essenceUnitPrice` (base 1, par 2, 3+ bases 3) e `essencePackPrice` (pacotes 1 e 5; o de 5 = 10% off arredondado para baixo: 4/9/13). Usado por `entitlements.js` `?action=buy-essence` `{ id, element, qty, opId }`: `opId` obrigatório e idempotente (`essbuy:<saveId>:<opId>`, 24 h, + `spendCredits`), elemento desconhecido/qty inválida 400, trancado (fora do `defeatedElements` gravado) 403, teto `ESSENCE_MAX_PER_ELEMENT` 409, sem saldo 402; admin não debita; log `essence-buy`. A essência entra no save pelo cliente após o `ok` (limite honesto do save do cliente, ver `_essences.js`). Réguas: `essenceShop.test.js`, `essenceShop.parity.test.js`.
 
+### `functions/api/_flaskShop.js`
+
+Frasco de Alma (30/11/2026): preço (60 Créditos) e presente único (3, `ent.flaskGiftOp`) no servidor. Rotas `buy-flask` e `claim-flask-gift` de `entitlements.js`; o frasco mora no save.
+
 ### `functions/api/_recoveryShop.js`
 Dono do PREÇO, do TETO SEMANAL e da idempotência de "Recuperar energia"/"Recuperar vida" no Exchanger (24/11/2026, dono; reverte a D7+D15 de 06/09/2026; REGISTRO §535, número a definir). `RECOVERY_ITEMS` = energia `{ credits: 150, weeklyCap: 5, restores: 5 }` e vida `{ credits: 150, weeklyCap: 1, restores: 1 }` (espelho de `src/utils/recoveryShop.ts`, paridade em `recoveryShop.parity.test.js`); `buyRecovery(env, saveId, kind, opId, { admin, nowMs })` usado por `entitlements.js` `?action=buy-recovery { kind, opId }`: pega a trava da conta (`tomarTravaDoEnt`, sem espera: duplo toque = `409 busy`), lê `ent`, devolve o replay do mesmo `opId` (`ent.recovOps`, até 20) sem cobrar, recusa `409 weekly-cap` quando o contador da SEMANA ISO (`semanaDe` de `_coop.js`, segunda a domingo em UTC) já bateu o teto, `402 insufficient` sem saldo, `400 unknown-item`/`bad-op`, e debita + conta (`ent.recov = { w, energy, life }`) na MESMA escrita (`writeEntitlement`). Admin não debita nem conta. "Cheio" (energia/coração no máximo) é checado só no CLIENTE; o servidor não lê o save por forma opaca. `recoveryBoughtThisWeek(ent, kind, nowMs)` lê o contador (semana diferente = 0).
 
@@ -779,6 +787,7 @@ Dono do PREÇO, do TETO SEMANAL e da idempotência de "Recuperar energia"/"Recup
 Espelho de `sanitizeEssences` (`src/utils/essences.ts`) para o campo `essences` do save (28/10/2026, REGISTRO §183): chaves `[a-z_]{2,24}`, inteiros 1..1.000.000, até 211 chaves; `enforceEssences` torna o campo MONOTÔNICO por elemento (omitir, apagar o save local ou mandar menos não baixa o gravado). `essenceAway` usa `enforceEssenceAway` de `_dayCounters.js`. Régua: `essences.parity.test.js`.
 
 ### `functions/api/_conquistas.js`
+**3 níveis (30/11/2026):** também exporta `sanitizeConquistasNiveisPagas` (`id@2`/`id@3`, lista fechada), `sanitizeConquistaBase` (foto do reset geral) e `sanitizeConquistaContagem` (`{evolucoes, megas, elementos}`); o app importa os três daqui. A foto grava `campeoes` (1º lugares) no lugar de `trofeus`/`elementos`.
 Espelho de `sanitizeConquistasPagas` (`src/utils/achievements.ts`) para o campo `conquistasPagas` do save (30/10/2026, prêmio em Bits das conquistas pago uma vez): lista fechada de ids de `ACHIEVEMENT_IDS`, sem repetir; sem forma de lista o campo é descartado. `save.js` o aplica; nunca recusa o save. Os Pontos de Conquista não são gravados (derivados). Régua: `conquistas.parity.test.js`.
 
 ### `functions/api/_elementDex.js`

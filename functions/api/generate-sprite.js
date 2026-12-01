@@ -746,7 +746,8 @@ async function onRequestPostBruto({ request, env }) {
         if (!pronta && antigo && !regenerar) pronta = await kvOrThrow(env).get(cacheKey(id, antigo));
         // Cliente antigo em cache (REGISTRO §404): depois de gerar `forma`, pedia `forma@elemento` na sequência — a 2ª imagem do dono. Se a forma-base
         // acabou de ser desenhada, devolve ELA (zero IA, zero cota); o pedido legítimo de uma alternativa vem horas depois, de outra evolução.
-        if (!pronta && !regenerar && formId.includes('@')) pronta = formaBaseRecente(await kvOrThrow(env).get(cacheKey(id, formId.split('@')[0])));
+        // Poção usada logo após evoluir (30/11/2026) pede a ALTERNATIVA de verdade (`corpo.pocao`; os tetos seguem valendo).
+        if (!pronta && !regenerar && corpo.pocao !== true && formId.includes('@')) pronta = formaBaseRecente(await kvOrThrow(env).get(cacheKey(id, formId.split('@')[0])));
         ocupada = pronta ? null : await kvOrThrow(env).get(lockKey(id, formId));
       } catch (err) {
         // Não deu para ler o dedupe → seguir gerando duplicaria a cobrança.

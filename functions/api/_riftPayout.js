@@ -20,6 +20,7 @@
 //   4. a trava `done` só vem depois de TODOS os pendentes gravados; trava `running` velha pode ser retomada.
 // ---------------------------------------------------------------------------
 import { kvOrThrow } from './_kv.js';
+import { periodoDoRift } from './_resetGeral.js';
 import { grantRankPrize } from './_entitlements.js';
 import { adminSaveIdsSeguro } from './_rankAdmin.js';
 import { payablePlacements, monthKey } from './_rankings.js';
@@ -45,7 +46,7 @@ export function prevMonthKey(now = new Date()) {
 /** Placar completo do mês, em ordem de pagamento: score desc; empate → quem chegou ao score primeiro (`t`), depois saveId. */
 async function readEntries(env, store, pk) {
   const admins = await adminSaveIdsSeguro(env); // GM/admin nunca leva Crédito (dono 18/11/2026)
-  const prefix = `rk:${RIFT_GAME}:${pk}:`;
+  const prefix = `rk:${RIFT_GAME}:${periodoDoRift(pk)}:`;
   const out = [];
   let cursor;
   for (let p = 0; p < 5; p++) {
@@ -177,7 +178,7 @@ export async function listRiftPrizes(env) {
     const historico = [];
     for (let i = 1; i <= 3; i++) {
       const pm = monthKey(new Date(Date.UTC(y, mo - 1 - i, 1)));
-      const v = Number(await store.get(`rkme:${RIFT_GAME}:${pm}:${saveId}`));
+      const v = Number(await store.get(`rkme:${RIFT_GAME}:${periodoDoRift(pm)}:${saveId}`));
       if (Number.isFinite(v) && v > 0) historico.push({ month: pm, best: v });
     }
     items.push({
