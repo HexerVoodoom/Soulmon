@@ -47,12 +47,12 @@ describe('Início BB — o fim do onboarding', () => {
     await atravessarPerguntasIniciais(pt);
   }
 
-  it('EN: sem acesso, a pergunta de assinar com o aviso do bebê (só agora, no nascimento); sem ovo nem guia', async () => {
+  it('EN: sem acesso, a pergunta de compra com o aviso do bebê (só agora, no nascimento); sem ovo nem guia', async () => {
     await ateAOferta();
     expect(screen.getByText('Want to generate your own Soulmon?')).toBeTruthy();
     expect(document.querySelector('[data-inicio-bb-aviso]')?.textContent).toBe(
-      'The first form, the baby, is only drawn for you now, at birth: it is not generated again later. The other forms can become yours later on, if you subscribe.');
-    expect(btn('Subscribe and generate mine')).toBeTruthy();
+      'The first form, the baby, is only drawn for you now, at birth: it is not generated again later. The other forms can become yours later on, with the one-time purchase.');
+    expect(btn('Buy and generate mine')).toBeTruthy();
     expect(btn('Not now')).toBeTruthy();
     expect(document.querySelector('[data-ovo]')).toBeNull();
     expect(screen.queryByText(/guide Soulmon/)).toBeNull();
@@ -63,14 +63,14 @@ describe('Início BB — o fim do onboarding', () => {
     await ateAOferta(() => {}, true);
     expect(screen.getByText('Quer gerar o seu próprio Soulmon?')).toBeTruthy();
     expect(document.querySelector('[data-inicio-bb-aviso]')?.textContent).toBe(
-      'A primeira forma, o bebê, só é desenhada para você agora, no nascimento: depois ela não é gerada de novo. As outras formas podem ser suas mais tarde, se você assinar.');
-    expect(btn('Assinar e gerar o meu')).toBeTruthy();
+      'A primeira forma, o bebê, só é desenhada para você agora, no nascimento: depois ela não é gerada de novo. As outras formas podem ser suas mais tarde, com a compra única.');
+    expect(btn('Comprar e gerar o meu')).toBeTruthy();
     expect(btn('Agora não')).toBeTruthy();
   });
 
-  it('"Assinar" abre o modal de compra EXISTENTE; "Not now" do modal volta à pergunta', async () => {
+  it('"Comprar" abre o modal de compra EXISTENTE; "Not now" do modal volta à pergunta', async () => {
     await ateAOferta();
-    fireEvent.click(btn('Subscribe and generate mine'));
+    fireEvent.click(btn('Buy and generate mine'));
     expect(btn(/^Unlock/)).toBeTruthy();
     fireEvent.click(btn('Not now'));
     expect(screen.getByText('Want to generate your own Soulmon?')).toBeTruthy();
@@ -94,7 +94,7 @@ describe('Início BB — o fim do onboarding', () => {
     compra.purchase.mockResolvedValue({ ok: true, ent: { tier: 'paid' } });
     const onComplete = vi.fn();
     await ateAOferta(onComplete);
-    fireEvent.click(btn('Subscribe and generate mine'));
+    fireEvent.click(btn('Buy and generate mine'));
     await act(async () => { fireEvent.click(btn(/^Unlock/)); });
     vi.useRealTimers(); // a leitura do oráculo é real (import + cálculo): espera de verdade
     expect(await screen.findByText('Your Soulmon will be ready soon', {}, { timeout: 45_000 })).toBeTruthy();
