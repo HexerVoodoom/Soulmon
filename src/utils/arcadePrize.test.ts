@@ -35,3 +35,13 @@ describe('Fliperama de Canto é prêmio, não item de loja (REGISTRO §482)', ()
     expect(rewardText({ bits: 10, emblems: 0, item: 'furn-arcade-cab' }, false)).toBe('Corner Arcade and 10 Bits');
   });
 });
+
+describe('fundo do fliperama por carta (2º 1º lugar)', () => {
+  it('resgatar põe `bg-arcade` nos fundos, uma vez, sem tocar na decoração', () => {
+    const s = applyGrants({ ownedBackgrounds: [] as string[], ownedFurniture: [] as string[] }, [{ mid: 'bg1', bits: 0, emblems: 0, item: 'bg-arcade' }]);
+    expect(s.ownedBackgrounds).toEqual(['bg-arcade']);
+    expect(s.ownedFurniture).toEqual([]);
+    expect(applyGrants(s, [{ mid: 'bg1', bits: 0, emblems: 0, item: 'bg-arcade' }])).toBe(s);
+    expect(rewardText({ bits: 0, emblems: 0, item: 'bg-arcade' }, true)).toBe('Sala de Fliperama');
+  });
+});
