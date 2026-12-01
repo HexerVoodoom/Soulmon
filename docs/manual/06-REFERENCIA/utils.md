@@ -5133,3 +5133,6 @@ Uso da poção (30/11/2026): `planPotionForm` (recusas antes de consumir, chave 
 ### `src/utils/vescaSurvey.ts`
 
 Perguntas e textos da pesquisa da Vesca (`surveyQuestions`, ids em paridade com `functions/api/_survey.js`), `toggleSurveyPick` (máximo 2, "Nada" exclusivo), `surveyAnswers`, `surveyComplete` e `applySurveyPotion` (1x por save, flag `grants.pesquisaVesca_2026_12`; não consome Frasco nem essências). Chamada de rede: `entitlements.ts › surveyCall`.
+
+### `src/utils/goldenGlitchtama.ts`
+**Dono de:** o 🌟 Golden Glitchtama (+5% de progresso por 30 dias, soma com o 🌀; §P5-BB-DEMORA). Funções puras. **Régua:** `goldenGlitchtama.test.ts`, `functions/api/save.goldenGlitchtama.test.js`.

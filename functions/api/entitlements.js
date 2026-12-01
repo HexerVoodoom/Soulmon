@@ -12,6 +12,7 @@
 //   POST /api/entitlements?action=survey-submit    { id, answers, element, lang }  ← 1x por conta
 //   POST /api/entitlements?action=survey-ack       { id }
 //   GET  /api/entitlements?action=survey-export[&cursor=]  ← só o dono (Bearer ENTITLEMENTS_ADMIN_KEY)
+//   POST /api/entitlements?action=bb-generic    { id }  ← fica com o bebê genérico (conta completa; Golden 1x)
 //   POST /api/entitlements?action=claim-flask-gift { id, opId }   ← 3 frascos, 1x por conta
 //   POST /api/entitlements?action=buy-recovery  { id, kind: "energy"|"life", opId }  ← EXCHANGER (24/11/2026; 150 Créditos cada, 1 de cada por semana ISO, no servidor)
 //   POST /api/entitlements?action=buy-bits      { id, pack, opId, replayOnly?, zone?, off? }  ← PACOTES DE BITS (§373; `_bitsPacks.js`)
@@ -69,6 +70,7 @@ import { isPlayPurchaseVoided, isSteamPurchaseVoided, isSteamOwnershipVoided } f
 import { clientKey, takeToken, tooManyRequests } from './_rateLimit.js';
 import { kv } from './_kv.js';
 import { FLASK_PRICE, claimFlaskGift } from './_flaskShop.js';
+import { escolherBBGenerico } from './_aiGuard.js';
 import { surveyStatus, submitSurvey, ackSurvey, exportSurveys } from './_survey.js';
 import { isKnownEssenceElement, essencePackPrice, ESSENCE_MAX_PER_ELEMENT } from './_essenceShop.js';
 import { buyRecovery } from './_recoveryShop.js';
@@ -304,6 +306,15 @@ async function onRequestPostBruto({ request, env }) {
       : await ackSurvey(env, saveId);
     log(action, saveId, { ok: r.ok });
     return json(r, status);
+  }
+
+  if (action === 'bb-generic') {
+    // §P5-BB-DEMORA: só conta completa verificada (admin/beta-full vêm do token). Quem concede o Golden é o servidor.
+    if (!admin && !betaFull && (await readEntitlement(env, saveId)).tier !== 'paid') return json({ ok: false, reason: 'paid-tier-required' }, 402);
+    const consultar = body?.consultar === true;
+    const r = await escolherBBGenerico(env, saveId, { consultar });
+    if (!consultar) log('bb-generic', saveId, { ok: r.ok, dourado: r.dourado === true });
+    return json(r, r.ok || consultar ? 200 : 409);
   }
 
   if (action === 'buy-flask' || action === 'claim-flask-gift') {

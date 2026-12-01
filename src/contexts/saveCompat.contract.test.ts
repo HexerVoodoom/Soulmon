@@ -53,6 +53,7 @@ const GAME_STATE = 'soulmon_state_v1';
 const NOVAS_DESDE_20_10_2026: readonly string[] = [
   'soulmon-drive-fechados-v1',
   'soulmon-bb-nascimento',
+  'soulmon-bb-espera-ate',
   'soulmon-paywall-champion-visto',
   'soulmon-clan-buffs',
   'soulmon-mail-announced',
