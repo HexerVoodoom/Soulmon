@@ -1,4 +1,4 @@
-/** Home nova (dono, 29/11/2026): fundo e moldura pintados POR TRÁS da UI; cena maior, degradês curtos. */
+/** Home nova (dono, 29/11/2026): fundo e moldura pintados POR TRÁS da UI; cena maior. */
 import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import sharp from 'sharp';
@@ -78,15 +78,17 @@ describe('contraste AA sobre o fundo novo', () => {
   });
 });
 
-describe('cena maior e degradês curtos', () => {
+describe('cena maior e moldura do tema claro', () => {
   it('altura da cena: 268 (250 em tela baixa)', () => {
     expect(css).toContain(':root { --sm3-cena-h: 268px; }');
     expect(css).toContain('@media (max-height: 800px) { :root { --sm3-cena-h: 250px; } }');
   });
 
-  it('costuras: 16px em cima e 12px embaixo (eram 44/44)', () => {
-    expect(css).toMatch(/\.sm3-home-sticky \.sm3-cena::before \{ height: 16px; \}/);
-    expect(css).toMatch(/\.sm3-home-sticky \.sm3-cena::after \{ height: 12px; \}/);
+  it('tema claro: moldura simples no lugar do degradê (dono, 30/11/2026)', () => {
+    expect(css).not.toMatch(/\.sm3-cena::(before|after) \{[^}]*gradient/);
+    expect(css).toMatch(/\[data-theme="light"\] \.sm3-cena::after \{\s*border: 2px solid var\(--sm2-primary-fill\)/);
+    expect(regra('[data-theme="light"] .sm3-cena .sm3-cena-viewport')).toContain('clip-path: inset(4px 8px round 14px)');
+    expect(css).not.toMatch(/\[data-theme="dark"\][^{,]*\.sm3-cena::(before|after)/);
   });
 
   it('a arte cobre do topo da janela até o chão, sem mover a linha do chão', () => {

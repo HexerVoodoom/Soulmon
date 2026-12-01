@@ -7207,3 +7207,8 @@ Estado da `origin/main` ao reconciliar: o último § é o **§511** (Cristal Fun
 **Limites.** Os gates de equilíbrio (spread entre famílias e builds, perícia, torcida, Coroas do Hexsmith) seguem medindo na régua do chefe antigo na Fase 1. Em Fases altas as rodadas 1-4 ganham especial e a diferença entre famílias sobe acima de 20 pp (medido ~29 pp perto da Fase 6 com o chefe novo): não há gate para isso. Sem teto, por volta da Fase 26 o jogo médio quase não vence.
 
 **O que falsifica.** Jogador preso com derrotas seguidas antes do fim do mês, ou queixa de que a Fase 1 ficou fácil. **Rollback:** reverter o PR (sem campo novo no save).
+
+## §P-HOME-CLARO-MOLDURA (provisório, a numerar pela dona dos docs) — Tema claro: moldura no lugar do degradê (30/11/2026, dono)
+
+- **Claro:** a área do Soulmon na Home é delimitada por moldura CSS (borda turquesa, fio de cobre, duas folhinhas nos cantos de cima; sem engrenagem), com a arte recortada no mesmo retângulo. Substitui o degradê do H8.
+- **Escuro:** sem mudança. A máscara da arte (`CENA_ARTE_MASK`), comum aos dois temas, ficou.
