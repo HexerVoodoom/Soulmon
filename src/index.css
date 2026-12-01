@@ -8400,7 +8400,7 @@ html:not([data-ui="minimal"]) .sm2-moldura-modal--correio .sm2-area-back[data-ba
 .sm2-loading-popup-caixa > img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .sm2-loading-popup-caixa > .sm2-loading-combate-texto { top: 59%; bottom: 9%; height: auto; left: 13%; right: 13%; padding: 0; gap: 8px; justify-content: safe center; overflow-y: auto; }
 .sm2-loading-popup-caixa .sm2-loading-dica { font-size: var(--sm2-text-sm); line-height: 1.35; }
-.sm2-pular { position: absolute; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 2; min-width: 72px; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--sm2-primary-ink); background: var(--sm2-viewport-bg); color: var(--sm2-primary-ink); font-family: var(--sm2-font-text); font-size: var(--sm2-text-md); cursor: pointer; }
+.sm2-pular { position: absolute; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 2; min-width: 72px; min-height: 44px; padding: 0; border: 0; background: none; color: var(--sm2-primary-ink); font-family: var(--sm2-font-text); font-size: var(--sm2-text-md); text-decoration: underline; text-underline-offset: 4px; text-shadow: 0 1px 3px rgba(0,0,0,.9), 0 0 8px rgba(0,0,0,.9); cursor: pointer; }
 .sm2-loading-quadro { container-type: size; }
 .sm2-loading-quadro > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
 .sm2-loading-texto { position: absolute; left: 12%; right: 12%; top: 22%; height: 48%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3cqh; text-align: center; overflow: hidden; }
