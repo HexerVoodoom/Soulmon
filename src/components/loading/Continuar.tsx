@@ -4,7 +4,7 @@ import type { Language } from '../../utils/i18n';
 
 /**
  * A tela de loading PRONTA: botão "Toque para continuar" embaixo e a contagem 5→1 no canto superior direito; no zero
- * segue sozinha. A contagem é `aria-hidden` (o leitor de tela não a ouve); o botão é focável.
+ * segue sozinha. O botão cobre a tela inteira (o toque vale em qualquer lugar). A contagem é `aria-hidden` (o leitor de tela não a ouve); o botão é focável.
  */
 export function Continuar({ language, onContinuar }: { language: Language; onContinuar: () => void }) {
   const [resta, setResta] = useState(SEGUNDOS_PARA_CONTINUAR);

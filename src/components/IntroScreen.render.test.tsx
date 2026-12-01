@@ -54,6 +54,18 @@ describe('IntroScreen — a continuação do boot no visor', () => {
     vi.useRealTimers();
   });
 
+  it('depois que o botão aparece, o toque vale na tela inteira: o botão cobre o quadro', () => {
+    vi.useFakeTimers();
+    render(<IntroScreen onFinish={() => {}} />);
+    act(() => { vi.advanceTimersByTime(2000); });
+    const botao = screen.getByRole('button', { name: 'Tap to continue' });
+    const css = readFileSync(join(__dirname, '..', 'index.css'), 'utf8');
+    expect(css).toMatch(/.sm2-continuar { position: absolute; inset: 0;/);
+    expect(computed(botao, 'position')).toBe('absolute');
+    expect(computed(document.querySelector('[data-conta]')!, 'pointer-events')).toBe('none');
+    vi.useRealTimers();
+  });
+
   it('o vídeo é `cover` dentro do vidro e o fundo é o token do visor, não um literal', () => {
     render(<IntroScreen onFinish={() => {}} />);
     const alvo = screen.getByTestId('intro-screen');
