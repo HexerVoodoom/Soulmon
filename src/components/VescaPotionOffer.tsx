@@ -3,7 +3,9 @@ import { ModalSheet, sm2Button, sm2Hint, sm2Text } from './form/FormKit';
 import { ElementIcon as Icon, elName } from './ElementBaseSlots';
 import { potionArt } from '../utils/potionArt';
 import { limiarDaPocao } from '../utils/elementPotion';
-import { FLASK_GIFT, FLASK_PRICE } from '../utils/potionCosts';
+import { FLASK_GIFT, FLASK_KEY, FLASK_PRICE } from '../utils/potionCosts';
+import { ITEM_ART } from '../utils/itemArt';
+import { lotNpcArt } from '../assets/soulmon/npcs';
 import { PocaoCriada } from './PocaoCriada';
 import { areaNpcVoice } from '../utils/areaNpcVoice';
 import type { Language } from '../utils/i18n';
@@ -83,13 +85,14 @@ export function VescaFlaskIntro({ language, status, onClose }: { language: Langu
     failed: isPt ? 'Não consegui entregar os frascos agora. Toque em "Criar poção" de novo para tentar.' : 'I could not hand over the flasks now. Tap "Create Potion" again to retry.',
   };
   return (
-    <ModalSheet open moldura="dono" fundoVazio sobreTelas title={areaNpcVoice('laboratorio', language).name} onClose={onClose} language={language}
+    <ModalSheet open moldura="dono" fundoVazio sobreTelas npcArt={lotNpcArt('laboratorio', 'evolucao')} title={areaNpcVoice('laboratorio', language).name} onClose={onClose} language={language}
       footer={<div style={{ display: 'flex', justifyContent: 'center' }}><button type="button" data-vesca-intro-ok style={sm2Button('primary')} onClick={onClose}>OK</button></div>}>
       <div data-vesca-intro={status} className="sm2-nova-corpo" style={{ display: 'grid', gap: 10, justifyItems: 'center', textAlign: 'center' }}>
         <p style={sm2Text}>{isPt ? 'Cada poção pede essências do elemento e 1 Frasco de Alma.' : 'Each potion takes essences of its element and 1 Soul Flask.'}</p>
         <p style={sm2Text}>{isPt ? 'Ao usar a poção, uma forma nova do estágio atual é desenhada na hora.' : 'When you use the potion, a new form of the current stage is drawn right away.'}</p>
         <p style={sm2Hint}>{isPt ? `Cada frasco novo custa ${FLASK_PRICE} Créditos.` : `Each new flask costs ${FLASK_PRICE} Credits.`}</p>
         <p role="status" style={sm2Text}>{presente[status]}</p>
+        <img src={ITEM_ART[FLASK_KEY]} alt="" aria-hidden="true" width={96} height={96} draggable={false} data-vesca-intro-flask style={{ objectFit: 'contain' }} />
       </div>
     </ModalSheet>
   );
