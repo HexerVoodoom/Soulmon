@@ -397,9 +397,9 @@ describe('recompra pela Play Store após expirar (sem id de conta)', () => {
     acknowledgementState: 'ACKNOWLEDGEMENT_STATE_PENDING',
     outOfAppPurchaseContext: { expiredExternalAccountIdentifiers: { obfuscatedExternalAccountId: ID }, expiredPurchaseToken: TOKEN },
   });
-  const avisar = async (e) => {
+  const avisar = async (e, messageId = 'recompra1') => {
     const data = Buffer.from(JSON.stringify({ packageName: PACKAGE, subscriptionNotification: { purchaseToken: NOVO, notificationType: 4 } })).toString('base64');
-    return onRequestPost({ env: e, request: new Request(AUD, { method: 'POST', headers: { Authorization: `Bearer ${await mintJwt()}` }, body: JSON.stringify({ message: { messageId: 'recompra1', data } }) }) });
+    return onRequestPost({ env: e, request: new Request(AUD, { method: 'POST', headers: { Authorization: `Bearer ${await mintJwt()}` }, body: JSON.stringify({ message: { messageId, data } }) }) });
   };
 
   it('o aviso entrega a vigência à conta antiga antes de reconhecer', async () => {
@@ -409,6 +409,18 @@ describe('recompra pela Play Store após expirar (sem id de conta)', () => {
     const res = await avisar(e);
     expect(res.status).toBe(200);
     expect((await readEntitlement(e, ID)).sub?.until).toBeGreaterThan(Date.now());
+  });
+
+  it('2º aviso, já reconhecida e sem contexto: renova pelo claim da cadeia', async () => {
+    const e = env();
+    const g = googleStub({ [NOVO]: recompra() });
+    vi.stubGlobal('fetch', g.stub ?? g);
+    await avisar(e);
+    const maisTarde = new Date(Date.now() + 200 * DAY).toISOString();
+    const g2 = googleStub({ [NOVO]: subResource({ externalAccountIdentifiers: undefined, lineItems: [{ productId: SUBSCRIPTION_SKU, expiryTime: maisTarde }] }) });
+    vi.stubGlobal('fetch', g2.stub ?? g2);
+    await avisar(e, 'recompra2');
+    expect((await readEntitlement(e, ID)).sub.until).toBe(Date.parse(maisTarde));
   });
 
   it('conta excluída não volta', async () => {

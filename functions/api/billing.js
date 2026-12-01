@@ -206,6 +206,7 @@ async function handleSubscription(env, saveId, body) {
   const result = await verifyPlaySubscription(env, {
     purchaseToken: body?.purchaseToken, saveId, productId: body?.productId,
     lookup: (orderId) => lookupOrderOwner(env, orderId), // raiz estável da cadeia e recompra feita pela Play Store
+    rootOwner: async (rootToken) => lookupOrderOwner(env, `play:sub:${await canonicalSubHash(env, await sha256Hex(rootToken))}`),
   });
   if (!result.ok) {
     console.log(JSON.stringify({ event: 'billing.sub.refused', saveIdPrefix: String(saveId).slice(0, 8), reason: result.reason }));

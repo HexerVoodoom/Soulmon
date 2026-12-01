@@ -392,7 +392,7 @@ export async function outOfAppOwner(sub, lookup) {
  * @param {any} sub
  * @param {{ saveId?: string, now?: number, expiredOwner?: string|null, productHint?: string }} [opts]
  *   `expiredOwner`: `outOfAppOwner` (só vale sem `externalAccountIdentifiers`); `productHint`: produto que ESTA compra criou.
- * @returns {{ ok: true, entitled: boolean, state: string, until: number, test: boolean, ackPending: boolean, product: string, ackProduct: string, startedAt: number }
+ * @returns {{ ok: true, entitled: boolean, state: string, until: number, test: boolean, ackPending: boolean, product: string, ackProduct: string, products: string[], startedAt: number }
  *          | { ok: false, reason: string }}
  */
 export function interpretSubscription(sub, { saveId, now = Date.now(), expiredOwner = null, productHint } = {}) {
@@ -422,6 +422,7 @@ export function interpretSubscription(sub, { saveId, now = Date.now(), expiredOw
     product: item.productId,
     // Reconhecer exige o produto que ESTA compra criou (troca adiada: o de maior expiryTime é o antigo).
     ackProduct: (items.find(li => li.productId === productHint) ?? item).productId,
+    products: items.map(li => li.productId),
     startedAt: Date.parse(sub?.startTime) || 0,
   };
 }
@@ -433,16 +434,23 @@ export function interpretSubscription(sub, { saveId, now = Date.now(), expiredOw
  * @returns {Promise<{ ok: true, orderId: string, product: any, subscription: any }
  *                 | { ok: false, reason: string, status?: number }>}
  */
-export async function verifyPlaySubscription(env, { purchaseToken, saveId, productId, lookup }) {
+export async function verifyPlaySubscription(env, { purchaseToken, saveId, productId, lookup, rootOwner }) {
   const got = await fetchSubscriptionV2(env, purchaseToken);
   if (!got.ok) return got;
 
-  const expiredOwner = await outOfAppOwner(got.sub, lookup);
+  let expiredOwner = await outOfAppOwner(got.sub, lookup);
+  let root = null;
+  // Recompra pela Play JÁ reconhecida: some o contexto e ela continua sem id de conta. Vale o claim da própria cadeia.
+  if (!expiredOwner && !got.sub?.externalAccountIdentifiers?.obfuscatedExternalAccountId && rootOwner) {
+    root = await resolveSubscriptionRoot(env, purchaseToken, got.sub, lookup);
+    if (!root.ok) return root;
+    expiredOwner = await rootOwner(root.rootToken);
+  }
   const read = interpretSubscription(got.sub, { saveId, expiredOwner, productHint: productId });
   if (!read.ok) return read;
   if (!read.entitled) return { ok: false, reason: 'not-active' };
 
-  const root = await resolveSubscriptionRoot(env, purchaseToken, got.sub, lookup);
+  root ??= await resolveSubscriptionRoot(env, purchaseToken, got.sub, lookup);
   if (!root.ok) return root;
 
   return {

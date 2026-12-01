@@ -83,7 +83,8 @@ async function reconcileToken(env, purchaseToken, kind) {
     return { status: 200, outcome: 'unclaimed' };
   }
 
-  const read = interpretSubscription(got.sub, { saveId: owner, expiredOwner: await outOfAppOwner(got.sub, lookup) });
+  // Sem id de conta na resposta (recompra pela Play, antes OU depois do ack), o dono é o do claim da cadeia.
+  const read = interpretSubscription(got.sub, { saveId: owner, expiredOwner: owner });
   if (!read.ok) return { status: 200, outcome: `ignored-${read.reason}` };
 
   await claimSubscriptionAliases(env, owner, rootHash, root.seen);
@@ -92,7 +93,12 @@ async function reconcileToken(env, purchaseToken, kind) {
     rootHash,
     tokenHash: await sha256Hex(purchaseToken),
   });
-  if (read.entitled) await acknowledgePlaySubscription(env, { purchaseToken, productId: read.ackProduct, ackPending: read.ackPending });
+  if (read.entitled) {
+    // Troca de plano adiada traz dois produtos e aqui não há dica do app: tenta o outro se a Google recusar o primeiro.
+    for (const productId of new Set([read.ackProduct, ...read.products])) {
+      if (await acknowledgePlaySubscription(env, { purchaseToken, productId, ackPending: read.ackPending })) break;
+    }
+  }
   log('rtdn.sub.reconciled', {
     kind, saveIdPrefix: String(owner).slice(0, 8), token: maskToken(purchaseToken),
     state: read.state, entitled: read.entitled, changed,
