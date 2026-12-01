@@ -1,4 +1,4 @@
-// O MERGULHO (oferta da Soulstone): fim das perguntas → vídeo pelo tubo digital → flash suave → a cena do cristal, que já
+// O MERGULHO (oferta do Soul Link): fim das perguntas → vídeo pelo tubo digital → flash suave → a cena do cristal, que já
 // está montada por baixo desta camada. Nada aqui pode travar o onboarding: sem arquivo, sem rede, autoplay recusado,
 // vídeo parado ou movimento reduzido caem direto no flash.
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
@@ -19,7 +19,7 @@ export const FLASH_DESCE_MS = 1200;
 
 type Fase = 'video' | 'sobe' | 'desce';
 
-export function MergulhoSoulstone({ language, onFim }: { language: Language; onFim: () => void }) {
+export function Mergulho({ language, onFim }: { language: Language; onFim: () => void }) {
   // Lido já no 1º render (o hook da casa começa em `false`, o que montaria o vídeo por um quadro).
   const [reduzido] = useState(() => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true);
   const [fase, setFase] = useState<Fase>(() => (reduzido || navigator.onLine === false ? 'sobe' : 'video'));

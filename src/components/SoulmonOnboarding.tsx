@@ -24,7 +24,7 @@ import { CRIACAO_ART } from '../utils/criacaoEvolucaoArt';
 import { ONBOARDING_VELADO as VELADO_BUILD } from './onboarding/sequencia/flag';
 import { isInicioBB, isOnboardingVelado } from '../utils/bbStage';
 import { inicialDoBB } from '../utils/inicioBB';
-import { MergulhoSoulstone } from './onboarding/mergulho/MergulhoSoulstone';
+import { Mergulho } from './onboarding/mergulho/Mergulho';
 import { useUnlockPriceLabel } from '../utils/priceLabel';
 /* Build OU testador (o teste por pessoa só chega depois do login; lido a cada render/uso, não no load). */
 const veladoLigado = () => VELADO_BUILD || isOnboardingVelado();
@@ -298,7 +298,7 @@ interface SoulmonOnboardingProps {
   obterBBExclusivo?: (prompts?: { imagePrompt: string; imagePromptFallback: string }) => Promise<{ url: string; formId: string } | null>;
 }
 
-/** Quanto a oferta da Soulstone espera o servidor dizer se a conta já paga. */
+/** Quanto a oferta do Soul Link espera o servidor dizer se a conta já paga. */
 const ACESSO_ESPERA_MS = 4000;
 
 /**
@@ -362,19 +362,22 @@ export function gateLoginOutcome(erro?: AuthErro): number {
 
 interface SavedProfile extends OracleInput { seed: number }
 
+/** PONTO ÚNICO da arte do artefato (origem: `E:\Soulmon-assets\soul-link\soul-link.png`). Sem o arquivo, cai no cristal apagado. */
+export const SOUL_LINK_ARTE = '/img/soul-link.png';
+
 /** Preço visível, termos e os dois botões da oferta. Componente à parte: o preço da loja é um hook. */
-function PrecoSoulstone({ isPt, onComprar, onRecusar }: { isPt: boolean; onComprar: () => void; onRecusar: () => void }) {
+function PrecoSoulLink({ isPt, onComprar, onRecusar }: { isPt: boolean; onComprar: () => void; onRecusar: () => void }) {
   const preco = useUnlockPriceLabel(isPt);
   return (
     <>
-      <p data-soulstone-termos style={{ ...sm2Hint, margin: '0 0 16px' }}>
+      <p data-soul-link-termos style={{ ...sm2Hint, margin: '0 0 16px' }}>
         {isPt
-          ? `A Soulstone é o desbloqueio completo do Soulmon: ${preco}, compra única. Pagar nunca deixa sua criatura mais forte.`
-          : `The Soulstone is the Soulmon full unlock: ${preco}, one-time purchase. Paying never makes your creature stronger.`}
+          ? `O Soul Link é o desbloqueio completo do Soulmon: ${preco}, compra única. Pagar nunca deixa sua criatura mais forte.`
+          : `The Soul Link is the Soulmon full unlock: ${preco}, one-time purchase. Paying never makes your creature stronger.`}
       </p>
       <div data-inicio-acesso style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
         <button type="button" data-inicio-assinar style={{ ...sm2Button('primary'), width: '100%' }} onClick={onComprar}>
-          {isPt ? `Comprar a Soulstone — ${preco}` : `Buy the Soulstone — ${preco}`}
+          {isPt ? `Comprar o Soul Link — ${preco}` : `Buy the Soul Link — ${preco}`}
         </button>
         <button type="button" data-inicio-gratis style={{ ...sm2Button('outline'), width: '100%' }} onClick={onRecusar}>
           {isPt ? 'Agora não' : 'Not now'}
@@ -2013,22 +2016,26 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
             <div role="status" aria-live="polite" style={{ paddingTop: 40, textAlign: 'center' }}><Spinner /></div>
           ) : (
             <StepShell
-              title={isPt ? 'Quer a sua Soulstone?' : 'Do you want your Soulstone?'}
+              title={isPt ? 'Quer o seu Soul Link?' : 'Do you want your Soul Link?'}
               hint={isPt
-                ? 'A Soulstone permite o vínculo perfeito: o seu Soulmon nasce das suas respostas, uma criatura só sua, desenhada para você.'
-                : 'The Soulstone allows the perfect bond: your Soulmon is born from your answers, a creature that is yours alone, drawn for you.'}>
+                ? 'O Soul Link permite o vínculo perfeito: o seu Soulmon nasce das suas respostas, uma criatura só sua, desenhada para você.'
+                : 'The Soul Link allows the perfect bond: your Soulmon is born from your answers, a creature that is yours alone, drawn for you.'}>
               {/* Adendo do dono (17/11/2026): dito com calma, sem pressa — é um fato do nascimento, não uma oferta que acaba. */}
+              {/* Caixa de tamanho fixo: a arte chegar, faltar ou falhar não move o texto. */}
+              <img data-soul-link-arte src={SOUL_LINK_ARTE} alt="" aria-hidden="true" width={128} height={128}
+                onError={e => { e.currentTarget.onerror = null; e.currentTarget.src = PLACEHOLDER_ART.dormant; }}
+                style={{ display: 'block', width: 128, height: 128, objectFit: 'contain', margin: '0 auto 12px' }} />
               <p data-inicio-bb-aviso style={{ ...sm2Text, margin: '0 0 12px' }}>
                 {isPt
                   ? 'Esta é a única oportunidade de ver uma forma bebê exclusiva: ela só é desenhada agora, no nascimento.'
                   : 'This is the only chance to see an exclusive baby form: it is only drawn now, at birth.'}
               </p>
-              <p data-soulstone-depois style={{ ...sm2Text, margin: '0 0 12px' }}>
+              <p data-soul-link-depois style={{ ...sm2Text, margin: '0 0 12px' }}>
                 {isPt
-                  ? 'Mas não se preocupe: a evolução até a forma rookie é garantida, e se você comprar a Soulstone depois, as outras formas ainda podem ser só suas.'
-                  : "But don't worry: evolving to the rookie form is guaranteed, and if you buy the Soulstone later, the other forms can still be yours alone."}
+                  ? 'Sem o Soul Link agora, você segue com um Soulmon do berçário e a evolução até a forma rookie não custa nada. Se comprar depois, as próximas formas ainda podem ser só suas.'
+                  : 'Without the Soul Link now, you go on with a Soulmon from the nursery, and evolving to the rookie form costs nothing. If you buy it later, the next forms can still be yours alone.'}
               </p>
-              <PrecoSoulstone isPt={isPt} onComprar={abrirCompra} onRecusar={escolherGratis} />
+              <PrecoSoulLink isPt={isPt} onComprar={abrirCompra} onRecusar={escolherGratis} />
               {avisoCompra && <p role="alert" style={{ ...alertStyle, marginTop: 16 }}>{avisoCompra}</p>}
               {compraAberta && (
                 <UnlockAccountModal
@@ -2043,7 +2050,7 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
         )}
 
         {/* PRONTO_STEP (Início BB): o fim do onboarding. O jogo abre na hora, com o Soulmon no cristal; o chocar é na Home. */}
-        {step === PRONTO_STEP && !mergulhou && <MergulhoSoulstone language={lang} onFim={() => setMergulhou(true)} />}
+        {step === PRONTO_STEP && !mergulhou && <Mergulho language={lang} onFim={() => setMergulhou(true)} />}
         {step === PRONTO_STEP && (
           <StepShell
             title={isPt ? 'Seu Soulmon estará pronto em breve' : 'Your Soulmon will be ready soon'}

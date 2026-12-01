@@ -11,10 +11,10 @@
 import { describe, it, expect, vi, beforeAll, beforeEach, afterEach } from 'vitest';
 import { screen, fireEvent, act } from '@testing-library/react';
 import { renderWithCss, installFakeStorage } from '../test/renderEnv';
-import { SoulmonOnboarding, type OnboardingCompleteData } from './SoulmonOnboarding';
+import { SoulmonOnboarding, SOUL_LINK_ARTE, type OnboardingCompleteData } from './SoulmonOnboarding';
 import { atravessarPerguntasIniciais } from '../test/metasOnboarding';
 import { STARTER_IDS } from '../utils/sprites';
-import { FLASH_DESCE_MS, FLASH_SOBE_MS, MERGULHO_ARQUIVO, MERGULHO_ESPERA_MS } from './onboarding/mergulho/MergulhoSoulstone';
+import { FLASH_DESCE_MS, FLASH_SOBE_MS, MERGULHO_ARQUIVO, MERGULHO_ESPERA_MS } from './onboarding/mergulho/Mergulho';
 
 const compra = vi.hoisted(() => ({ purchase: vi.fn() }));
 vi.mock('../utils/playBilling', async (importOriginal) => {
@@ -48,14 +48,19 @@ describe('Início BB — o fim do onboarding', () => {
     await atravessarPerguntasIniciais(pt);
   }
 
-  it('EN: sem acesso, a oferta da Soulstone com preço, termos e o aviso do bebê; sem ovo nem guia', async () => {
+  it('EN: sem acesso, a oferta do Soul Link com preço, termos e o aviso do bebê; sem ovo nem guia', async () => {
     await ateAOferta();
-    expect(screen.getByText('Do you want your Soulstone?')).toBeTruthy();
+    expect(screen.getByText('Do you want your Soul Link?')).toBeTruthy();
+    const arte = document.querySelector('[data-soul-link-arte]') as HTMLImageElement;
+    expect(arte.getAttribute('src')).toBe(SOUL_LINK_ARTE);
+    fireEvent.error(arte); // sem o arquivo: troca pela reserva, mesmo tamanho
+    expect(arte.getAttribute('src')).not.toBe(SOUL_LINK_ARTE);
+    expect(arte.getAttribute('width')).toBe('128');
     expect(document.querySelector('[data-inicio-bb-aviso]')?.textContent).toBe(
       'This is the only chance to see an exclusive baby form: it is only drawn now, at birth.');
-    expect(document.querySelector('[data-soulstone-depois]')?.textContent).toContain('rookie form is guaranteed');
-    expect(document.querySelector('[data-soulstone-termos]')?.textContent).toMatch(/(R|US)\$ .*one-time purchase/);
-    expect(btn(/^Buy the Soulstone — (R|US)\$/)).toBeTruthy();
+    expect(document.querySelector('[data-soul-link-depois]')?.textContent).toContain('Soulmon from the nursery');
+    expect(document.querySelector('[data-soul-link-termos]')?.textContent).toMatch(/(R|US)\$ .*one-time purchase/);
+    expect(btn(/^Buy the Soul Link — (R|US)\$/)).toBeTruthy();
     expect(btn('Not now')).toBeTruthy();
     expect(document.querySelector('[data-ovo]')).toBeNull();
     expect(screen.queryByText(/guide Soulmon/)).toBeNull();
@@ -64,11 +69,11 @@ describe('Início BB — o fim do onboarding', () => {
 
   it('PT: os mesmos textos em português', async () => {
     await ateAOferta(() => {}, true);
-    expect(screen.getByText('Quer a sua Soulstone?')).toBeTruthy();
+    expect(screen.getByText('Quer o seu Soul Link?')).toBeTruthy();
     expect(document.querySelector('[data-inicio-bb-aviso]')?.textContent).toBe(
       'Esta é a única oportunidade de ver uma forma bebê exclusiva: ela só é desenhada agora, no nascimento.');
-    expect(document.querySelector('[data-soulstone-termos]')?.textContent).toMatch(/R\$ .*compra única/);
-    expect(btn(/^Comprar a Soulstone — R\$/)).toBeTruthy();
+    expect(document.querySelector('[data-soul-link-termos]')?.textContent).toMatch(/R\$ .*compra única/);
+    expect(btn(/^Comprar o Soul Link — R\$/)).toBeTruthy();
     expect(btn('Agora não')).toBeTruthy();
   });
 
@@ -110,10 +115,10 @@ describe('Início BB — o fim do onboarding', () => {
 
   it('"Assinar" abre o modal de compra EXISTENTE; "Not now" do modal volta à pergunta', async () => {
     await ateAOferta();
-    fireEvent.click(btn(/^Buy the Soulstone/));
+    fireEvent.click(btn(/^Buy the Soul Link/));
     expect(btn(/^Unlock/)).toBeTruthy();
     fireEvent.click(btn('Not now'));
-    expect(screen.getByText('Do you want your Soulstone?')).toBeTruthy();
+    expect(screen.getByText('Do you want your Soul Link?')).toBeTruthy();
   });
 
   it('recusou: "ready soon" e, ao entrar, o jogo abre no grátis com um inicial (o BB vem do pool depois)', async () => {
@@ -134,7 +139,7 @@ describe('Início BB — o fim do onboarding', () => {
     compra.purchase.mockResolvedValue({ ok: true, ent: { tier: 'paid' } });
     const onComplete = vi.fn();
     await ateAOferta(onComplete);
-    fireEvent.click(btn(/^Buy the Soulstone/));
+    fireEvent.click(btn(/^Buy the Soul Link/));
     await act(async () => { fireEvent.click(btn(/^Unlock/)); });
     vi.useRealTimers(); // a leitura do oráculo é real (import + cálculo): espera de verdade
     expect(await screen.findByText('Your Soulmon will be ready soon', {}, { timeout: 45_000 })).toBeTruthy();
