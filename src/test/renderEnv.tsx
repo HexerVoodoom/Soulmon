@@ -37,6 +37,7 @@ import path from 'node:path';
 import { render as rtlRender, cleanup, configure } from '@testing-library/react';
 import { afterEach } from 'vitest';
 import type { ReactElement } from 'react';
+import { setTxLanguage } from '../utils/i18n';
 import { TEST_TIMEOUT_MS } from '../../vitest.budget.mjs';
 
 // ---------------------------------------------------------------------------
@@ -71,7 +72,7 @@ configure({ asyncUtilTimeout: TEST_TIMEOUT_MS * 0.2 });
 // Desmonta o que foi montado entre casos. Sem isto, dois `render()` no mesmo
 // arquivo deixam dois checkboxes no documento e `getByRole` passa a falhar por
 // ambiguidade — falha barulhenta, mas por motivo errado.
-afterEach(() => { cleanup(); });
+afterEach(() => { cleanup(); setTxLanguage('en-US'); });
 
 const CSS_PATH = path.resolve(process.cwd(), 'src/index.css');
 
@@ -193,6 +194,9 @@ export function aquecerRender(): void {
 export function renderWithCss(ui: ReactElement) {
   installDomGlobals();
   installAppCss();
+  // Faz o papel do App: o idioma de tx() segue o language/isPt do elemento montado.
+  const { language, isPt } = (ui.props ?? {}) as { language?: string; isPt?: boolean };
+  if (language !== undefined || isPt !== undefined) setTxLanguage(language === 'pt-BR' || isPt === true ? 'pt-BR' : 'en-US');
   return rtlRender(ui);
 }
 
