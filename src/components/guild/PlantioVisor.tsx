@@ -322,7 +322,7 @@ function Defesa({ t, isPt, estado, evolutionStage, demoCharacterId, skills, petE
         <Icon name="swords" size={20} />{t('guild.plantio.defesa.lutar')}
       </button>
       {lutando && (
-        <EntradaCombate tela="bosque" language={isPt ? 'pt-BR' : 'en-US'} onBack={() => setLutando(false)}>
+        <EntradaCombate tela="bosque" language={isPt ? 'pt-BR' : 'en-US'} carregar={() => import('./GroveRaidFight')} onBack={() => setLutando(false)}>
           <GroveRaidFight isPt={isPt} seed={seed} combatant={combatant} skills={skills} petElement={petElement} evolutionStage={evolutionStage} demoCharacterId={demoCharacterId} mySprite={mySprite} niveis={niveis} onResult={fim} />
         </EntradaCombate>
       )}

@@ -5100,8 +5100,8 @@ Toque na notificação → tela (29/11/2026). `sanitizeDestination` (lista fecha
 **Chamado por:** `IntroScreen.tsx`, `loading/TelaDoMes.tsx`, `loading/LoadingComDicas.tsx`. **Régua:** `loadingSazonal.test.ts`.
 
 ### `src/utils/loadingMinimo.ts`
-**Dono de:** o tempo mínimo de uma tela de loading (`MINIMO_LOADING_MS`, 2 s; não soma com carga lenta): `restaDoMinimo`, `esperar`.
-**Chamado por:** `main.tsx` (splash), `loading/TelaDoMes.tsx`, `loading/LoadingComDicas.tsx`. **Régua:** `loading/LoadingComDicas.render.test.tsx`.
+**Dono de:** o tempo mínimo de uma tela de loading (`MINIMO_LOADING_MS`, 3 s; não soma com carga lenta) e o "Pular" (`esperarMinimo`: só oferecido com a carga pronta antes do mínimo): `restaDoMinimo`, `esperar`.
+**Chamado por:** `main.tsx` (splash), `loading/EntradaCombate.tsx`, `loading/LoadingComDicas.tsx`. **Régua:** `loading/LoadingComDicas.render.test.tsx`.
 
 ### `src/utils/dicasDeLoading.ts`
 **Dono de:** os textos PT e EN das dicas de carregamento (`DICAS`) e o rodízio (`proximaDica`). Só regras reais; cada dica cita o dono da regra em comentário.
