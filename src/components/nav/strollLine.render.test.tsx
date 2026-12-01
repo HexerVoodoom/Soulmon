@@ -1,7 +1,9 @@
 // @vitest-environment jsdom
 /** REGISTRO §413: a linha do passeio na Home — "Stroll" em turquesa + qual é o passeio, e "Done" direto no cartão (mesmo caminho do NPC). */
 import { describe, it, expect, afterEach, vi } from 'vitest';
-import { cleanup, fireEvent, render } from '@testing-library/react';
+import { cleanup, fireEvent } from '@testing-library/react';
+import { render } from '../../test/renderTx';
+import { setTxLanguage } from '../../utils/i18n';
 import { strollEntries } from './StrollQuestLine';
 import { CROSSINGS_EMPTY } from '../../types/travessias';
 import { dailyOffer, markDone, pickMission } from '../../utils/travessias';
@@ -12,7 +14,7 @@ const NOW = Date.now();
 const m = dailyOffer(DAY, 's')[0];
 const escolhida = { ...CROSSINGS_EMPTY, ...pickMission(CROSSINGS_EMPTY, DAY, 's', m.region.id, m.challenge.id, NOW) };
 const mostra = (crossings: typeof escolhida, lang: 'en-US' | 'pt-BR' = 'en-US', onDone = vi.fn()) =>
-  render(<ul>{strollEntries({ language: lang, crossings, todayKey: DAY, onClaim: () => {}, onDone }).map(e => e.node)}</ul>);
+  (setTxLanguage(lang), render(<ul>{strollEntries({ language: lang, crossings, todayKey: DAY, onClaim: () => {}, onDone }).map(e => e.node)}</ul>));
 
 afterEach(cleanup);
 

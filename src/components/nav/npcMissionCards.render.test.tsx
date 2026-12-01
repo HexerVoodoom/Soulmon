@@ -1,7 +1,9 @@
 // @vitest-environment jsdom
 /** A lista de missões do dia mostra, em cada cartão, NOME, o que fazer, RECOMPENSA e QUEM passa (REGISTRO §314). */
 import { describe, it, expect, afterEach } from 'vitest';
-import { cleanup, render } from '@testing-library/react';
+import { cleanup } from '@testing-library/react';
+import { render } from '../../test/renderTx';
+import { setTxLanguage } from '../../utils/i18n';
 import { dailyMissionEntries } from './DailyMissionList';
 import { dailyMissionsFor, npcsOfWeek } from '../../utils/dailyMissions';
 import { NPC_MISSIONS } from '../../utils/npcMissions';
@@ -11,9 +13,9 @@ import { LOT_NPC_VOICE } from '../../utils/areaNpcVoice';
 
 afterEach(cleanup);
 
-const lista = (day: string, bond: number, language: 'pt-BR' | 'en-US') => render(
+const lista = (day: string, bond: number, language: 'pt-BR' | 'en-US') => (setTxLanguage(language), render(
   <ul>{dailyMissionEntries({ language, state: undefined, day, bondLevel: bond, onClaim: () => {} }).map(e => e.node)}</ul>,
-);
+));
 
 describe('cartões das missões do dia: nome, descrição, recompensa e NPC', () => {
   it('missão de NPC: nome em destaque, o que fazer, recompensa visível (mesmo sem estar pronta) e "Com <NPC>" com retrato', () => {
@@ -34,6 +36,7 @@ describe('cartões das missões do dia: nome, descrição, recompensa e NPC', ()
     const day = '2026-12-01';
     const m = npcsOfWeek(day, 10)[0];
     cleanup();
+    setTxLanguage('pt-BR');
     render(<ul>{dailyMissionEntries({ language: 'pt-BR', state: { day, counts: {}, claimed: [m.id] }, day, bondLevel: 10, onClaim: () => {} }).map(e => e.node)}</ul>);
     const li = document.querySelector(`[data-daily-mission="${m.id}"]`)!;
     expect(li.getAttribute('data-status')).toBe('claimed');

@@ -4,7 +4,8 @@
  * save, nenhum relógio próprio. Também o ENCAIXE no `CompanionHUD` (a menor mudança) e o botão de check-in do cartão da refeição.
  */
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen, fireEvent, act } from '@testing-library/react';
+import { screen, fireEvent, act } from '@testing-library/react';
+import { render } from '../../test/renderTx';
 import { renderWithCss } from '../../test/renderEnv';
 import { EnergyTimer } from './EnergyTimer';
 import { HungerIndicator } from './HungerIndicator';
