@@ -80,29 +80,25 @@ describe('Fliperama de Canto: carta do Papus com o item anexo para o 1º lugar d
     expect(await claimMail(env.SOULMON_SAVES, id('a'), [arcadeMark('2026-10', 'match3')], meses)).toEqual([]);
   });
 
-  it('item único: o mesmo jogador vencendo dois jogos recebe UM anexo; a 2ª carta leva o alternativo (30 de Honra)', async () => {
+  it('itens únicos: Fliperama no 1º, fundo no 2º; com os dois, o alternativo (30 de Honra)', async () => {
     await sub(env, 'match3', 'a', 300); await sub(env, 'match3-pvp', 'a', 500);
     const r = await closeArcadeMonth(env, NOV);
-    expect(r.results.map(x => x.status)).toEqual(['item', 'alt']);
+    expect(r.results.map(x => x.status)).toEqual(['item', 'background']);
     const q = await caixa(env, 'a');
-    expect(q.filter(m => m.item === ARCADE_ITEM_ID)).toHaveLength(1);
-    expect(q).toHaveLength(2);
-    expect(ARCADE_ALT_PRIZE).toMatchObject({ enabled: true, emblems: 30, bits: 0 });
-    const alt = q.find(m => !m.item);
-    expect(alt.bodyPt).toContain('outro presente anexado');
-    expect(alt.emblems).toBe(30);
-    expect(alt.bits).toBe(0);
-    expect(alt.claimedAt).toBe(0);
+    expect(q.map(m => m.item).sort()).toEqual(['bg-arcade', ARCADE_ITEM_ID]);
+    expect(q.find(m => m.item === 'bg-arcade').bodyPt).toContain('Sala de Fliperama');
   });
 
-  it('quem já tem o item no save gravado recebe a carta com o alternativo, sem o item', async () => {
-    env.SOULMON_SAVES.store.set(id('a'), { v: JSON.stringify({ ownedFurniture: [ARCADE_ITEM_ID] }) });
+  it('quem já tem os dois itens no save gravado recebe a carta com o alternativo, sem item', async () => {
+    env.SOULMON_SAVES.store.set(id('a'), { v: JSON.stringify({ ownedFurniture: [ARCADE_ITEM_ID], ownedBackgrounds: ['bg-arcade'] }) });
+    expect(ARCADE_ALT_PRIZE).toMatchObject({ enabled: true, emblems: 30, bits: 0 });
     await sub(env, 'match3', 'a', 300);
     const r = await closeArcadeMonth(env, NOV);
     expect(r.results[0].status).toBe('alt');
     const c = (await caixa(env, 'a'))[0];
     expect(c.item).toBeUndefined();
     expect(c.emblems).toBe(30);
+    expect(c.bodyPt).toContain('outro presente anexado');
   });
 
   it('com o alternativo DESLIGADO (config), a carta de quem já tem é só o aplauso', () => {

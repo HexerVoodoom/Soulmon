@@ -7358,3 +7358,10 @@ O gauge de evolução passa de 30/45/60 para **55/135/200** (rookie/champion/ult
 - Falsifica: tela do app mostrando dólar como reserva.
 
 **§P5-BB-DEMORA, QA (01/12/2026):** "Gerar a aparência de novo" não aparece para a forma `bb` (o servidor sempre recusa); o aviso "está demorando" entra na fila de apresentação (`bbDemora`) e só abre na Home.
+
+## §P3-FLIPERAMA-FUNDO (provisório) — 2º 1º lugar em minigame dá o fundo retrô (01/12/2026, dono)
+
+- Quem lidera um ranking mensal de minigame e já tem o Fliperama de Canto recebe o fundo `bg-arcade` (carta do Papus). Com os dois, volta o prêmio alternativo (30 de Honra).
+- App antigo (sem esta versão) resgata a carta sem creditar o fundo: o envio manual só depois do deploy e com o app atualizado.
+- Falsifica: vencedor com Fliperama recebendo Honra em vez do fundo.
+
