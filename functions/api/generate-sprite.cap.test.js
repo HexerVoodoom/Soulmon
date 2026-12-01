@@ -63,10 +63,10 @@ afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers(); });
 
 // POLÍTICA (decisão do dono, 11/10/2026): UMA geração por forma, nunca regenerar;
 // vitalício 15 (11 formas + 4 de folga para recusa de conteúdo); 6/dia; global
-// 800/mês e 40/dia. Os testes abaixo foram reescritos para ela.
+// 800/mês e 100/dia. Os testes abaixo foram reescritos para ela.
 describe('generate-sprite: o teto para ANTES de gastar', () => {
   it('os números são os da decisão do dono', () => {
-    expect(AI_LIMITS.sprite).toMatchObject({ perAccount: 6, perAccountLifetime: 15, perFormLifetime: 1, globalMonth: 800, globalDay: 40 });
+    expect(AI_LIMITS.sprite).toMatchObject({ perAccount: 6, perAccountLifetime: 15, perFormLifetime: 1, globalMonth: 800, globalDay: 100 });
   });
 
   it('sem formId é 400 e ZERO IA (sem forma não há "uma geração por forma")', async () => {

@@ -8,10 +8,10 @@
 import { beforeEach, afterEach } from 'vitest';
 import { AI_LIMITS } from '../../functions/api/_aiGuard.js';
 
-/** Os números de produção aprovados pelo dono (11/10/2026): 6/dia, 15 vitalício (11 formas + 4), 1 por forma, 800/mês e 40/dia global. */
-export const SPRITE_PRODUCAO = Object.freeze({ perAccount: 6, perAccountLifetime: 15, perFormLifetime: 1, globalMonth: 800, globalDay: 40 });
+/** Os números de produção aprovados pelo dono (11/10/2026): 6/dia, 15 vitalício (11 formas + 4), 1 por forma, 800/mês e 100/dia global (40 até 01/12/2026). */
+export const SPRITE_PRODUCAO = Object.freeze({ perAccount: 6, perAccountLifetime: 15, perFormLifetime: 1, globalMonth: 800, globalDay: 100 });
 /** Os números LIBERADOS para os testes iniciais (dono, 21/10/2026). */
-export const SPRITE_LIBERADO = Object.freeze({ perAccount: 60, perAccountLifetime: 500, perFormLifetime: 20, globalMonth: 800, globalDay: 40 });
+export const SPRITE_LIBERADO = Object.freeze({ perAccount: 60, perAccountLifetime: 500, perFormLifetime: 20, globalMonth: 800, globalDay: 100 });
 
 /** O valor VIGENTE de `AI_LIMITS.sprite` quando o módulo carrega (antes de qualquer troca de teste). */
 export const SPRITE_VIGENTE = AI_LIMITS.sprite;

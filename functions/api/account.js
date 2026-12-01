@@ -827,6 +827,9 @@ async function handleDeleteConfirm(env, saveId, body) {
       // são números, como o resto do que fica aqui.
       aiLifetime: { sprite: Number(ent.aiLifetime?.sprite) || 0 },
       aiForms: ent.aiForms && typeof ent.aiForms === 'object' ? ent.aiForms : {},
+      ...(ent.bbTries ? { bbTries: Number(ent.bbTries) || 0 } : {}),
+      ...(ent.bbDone ? { bbDone: true } : {}),
+      ...(ent.bbEmVoo ? { bbEmVoo: Number(ent.bbEmVoo) || 0 } : {}),
       ...(ent.rebirthSpriteResetAt ? { rebirthSpriteResetAt: ent.rebirthSpriteResetAt } : {}),
       // "Gerar de novo" (rodada 5): a cota MENSAL por forma também sobrevive à exclusão (excluir e relogar não devolve a regeração do mês).
       ...(ent.aiRegen && typeof ent.aiRegen === 'object' && !Array.isArray(ent.aiRegen) && Object.keys(ent.aiRegen).length > 0 ? { aiRegen: ent.aiRegen } : {}),

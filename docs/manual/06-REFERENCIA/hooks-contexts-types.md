@@ -362,3 +362,6 @@ Entradas novas acima: `useRegenAparencia`, `useReviewWatcher`. Já cobertos ante
 ### `src/hooks/useDestinoDaNotificacao.ts`
 
 `useDestinoDaNotificacao({ pronto, view, modais, irPara, abrirFolha, abrirMochila })` (29/11/2026): recebe o destino do toque (URL, service worker, evento da página, plugins do APK) e navega quando não há modal; não sai de área de atividade; pedido expira em 2 min. Uso: `App.tsx`.
+
+### `src/hooks/useBBExclusivo.ts`
+**Dono de:** quem entrega a arte do BB (01/12/2026): pool só para free confirmado pelo servidor ou save sem identidade; conta completa gera o exclusivo, espera no cristal, avisa uma vez e tenta de novo (`BB_RETENTAR_MS`, `BB_PENDENTE_MS`; `BB_AVISO_ESPERA`; para após `BB_FALHAS_MAX` = 3 falhas por sessão ou `sprite-bb-exhausted`). **Export:** `useBBExclusivo`. **Chamado por:** `App.tsx`. **Régua:** `useBBExclusivo.test.ts`, `functions/api/generate-sprite.bbExclusivo.test.js`.

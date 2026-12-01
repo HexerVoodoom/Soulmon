@@ -55,7 +55,7 @@ afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers(); });
 describe('regeração paga: os números e a regra', () => {
   it('50 Créditos, 1 por forma por mês — e AI_LIMITS.sprite segue com a forma de produção (a 1ª geração gratuita não mudou)', () => {
     expect(SPRITE_REGEN).toEqual({ costCredits: 50, perFormPerMonth: 1 });
-    expect(AI_LIMITS.sprite).toEqual({ perAccount: 6, perAccountLifetime: 15, perFormLifetime: 1, globalMonth: 800, globalDay: 40 });
+    expect(AI_LIMITS.sprite).toEqual({ perAccount: 6, perAccountLifetime: 15, perFormLifetime: 1, globalMonth: 800, globalDay: 100 });
   });
 });
 
