@@ -13,7 +13,7 @@ const STAGES = [{ stage: 'rookie', imagePrompt: 'um corvo azul', imagePromptFall
 const adotar = vi.fn();
 const doPool = vi.fn(async () => '/assets/bb-fogo-01.png');
 const rodar = async (over: Partial<Parameters<typeof useBBExclusivo>[0]> = {}) => {
-  const args = { ativo: true, state: { grants: GRANTS, soulmonStages: STAGES }, marcador: { pago: false }, noCristalSemArte: true, isPt: true, adotar, doPool, desistir: vi.fn(), ...over };
+  const args = { ativo: true, state: { grants: GRANTS, soulmonStages: STAGES }, marcador: { pago: false }, noCristalSemArte: true, podeAvisar: true, isPt: true, adotar, doPool, desistir: vi.fn(), ...over };
   const h = renderHook(() => useBBExclusivo(args));
   await act(async () => { await vi.advanceTimersByTimeAsync(0); });
   return h;
@@ -67,6 +67,17 @@ describe('useBBExclusivo', () => {
     expect(m.toast).toHaveBeenCalledTimes(1);
     expect(adotar).not.toHaveBeenCalled();
     expect(doPool).not.toHaveBeenCalled();
+  });
+  it.each(['ai-daily-budget-reached', 'sprite-lifetime-cap', 'sprite-bb-exhausted'])('falha durante a abertura (%s): o aviso espera o Toaster e sai uma vez', async erro => {
+    m.gerar.mockRejectedValue(new Error(erro));
+    const args = { ativo: true, state: { grants: GRANTS, soulmonStages: STAGES }, marcador: { pago: false }, noCristalSemArte: true, podeAvisar: false, isPt: true, adotar, doPool, desistir: vi.fn() };
+    const h = renderHook((p: typeof args) => useBBExclusivo(p), { initialProps: args });
+    await passar(0);
+    expect(m.toast).not.toHaveBeenCalled();
+    h.rerender({ ...args, podeAvisar: true });
+    h.rerender({ ...args, podeAvisar: false });
+    h.rerender({ ...args, podeAvisar: true });
+    expect(m.toast).toHaveBeenCalledTimes(1);
   });
   it('tentativas esgotadas no servidor: para', async () => {
     m.gerar.mockRejectedValue(new Error('sprite-bb-exhausted'));

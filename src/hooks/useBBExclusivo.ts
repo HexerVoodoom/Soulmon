@@ -37,6 +37,8 @@ export function useBBExclusivo(args: {
   state: Parameters<typeof bbExclusivoPendente>[0] & { accountTier?: string };
   marcador: BBNascimento | null;
   noCristalSemArte: boolean;
+  /** O `<Toaster>` está montado. Antes disso (abertura) o sonner descarta o toast: o aviso espera. */
+  podeAvisar: boolean;
   isPt: boolean;
   adotar: (url: string) => void;
   doPool: () => Promise<string | null>;
@@ -52,6 +54,12 @@ export function useBBExclusivo(args: {
   const avisou = useRef(false);
   const relogio = useRef<ReturnType<typeof setTimeout>>(undefined);
   const esperando = useRef(false);
+  const [aviso, setAviso] = useState<typeof BB_AVISO_ESPERA | null>(null);
+  useEffect(() => {
+    if (!aviso || !args.podeAvisar) return;
+    if (ref.current.noCristalSemArte) toast(ref.current.isPt ? aviso.pt : aviso.en);
+    setAviso(null);
+  }, [aviso, args.podeAvisar]);
   const pendente = args.ativo && bbExclusivoPendente(args.state, args.noCristalSemArte);
   // Mudou a situação (comprou, entrou no cristal): vale perguntar de novo.
   const chave = `${args.noCristalSemArte}|${args.state.accountTier}`;
@@ -72,7 +80,7 @@ export function useBBExclusivo(args: {
     const avisar = () => {
       if (!ref.current.noCristalSemArte || avisou.current) return;
       avisou.current = true;
-      toast(ref.current.isPt ? BB_AVISO_ESPERA.pt : BB_AVISO_ESPERA.en);
+      setAviso(BB_AVISO_ESPERA);
     };
     const falhou = () => {
       avisar();
@@ -105,7 +113,7 @@ export function useBBExclusivo(args: {
         else if (e?.message === 'bb-birth-only') falhou();
         else if (ESGOTADAS.has(e?.message ?? '')) {
           encerrado.current = chave;
-          if (ref.current.noCristalSemArte) toast(ref.current.isPt ? BB_AVISO_ESGOTADO.pt : BB_AVISO_ESGOTADO.en);
+          if (ref.current.noCristalSemArte) setAviso(BB_AVISO_ESGOTADO);
         }
         else if (DEFINITIVAS.has(e?.message ?? '')) { encerrado.current = chave; avisar(); }
         else if (pediuDesenho && ++falhasDeDesenho.current >= BB_FALHAS_MAX) { encerrado.current = chave; avisar(); }
