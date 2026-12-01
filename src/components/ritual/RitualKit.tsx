@@ -82,15 +82,17 @@ export interface RitualDialogProps {
    *  na mesma linha do ✕ (à direita, quando há `closeLabel`). `titleId` serve de alvo do `labelledBy`. Sem moldura (pele
    *  minimal ou tema claro) o cartão liso continua e o título vira a manchete de sempre. */
   cristal?: { title: ReactNode; titleId?: string };
+  /** A arte do cartão já é a moldura (pop-up do Pesadelo): não veste a pele de pedra. */
+  semMoldura?: boolean;
 }
 
 export function RitualDialog({
   label, title, labelledBy, onClose, zIndex = 200, maxWidth = 340, closeLabel, closeLast = false, closeSide = 'start',
-  focusContainer = false, veilRole, children, style, className, theme, closeOnBackdrop = false, cristal,
+  focusContainer = false, veilRole, children, style, className, theme, closeOnBackdrop = false, cristal, semMoldura = false,
 }: RitualDialogProps) {
   const dialogRef = useDialogA11y<HTMLDivElement>(true, onClose);
   const peleComMoldura = useMolduraAtiva();
-  const moldura = peleComMoldura && MOLDURA_HOME_DIALOGOS && theme !== 'light';
+  const moldura = peleComMoldura && MOLDURA_HOME_DIALOGOS && theme !== 'light' && !semMoldura;
   const closeButton = closeLabel ? <CloseX onClose={onClose} label={closeLabel} side={closeSide} inOrder={closeLast} /> : null;
 
   useLayoutEffect(() => {

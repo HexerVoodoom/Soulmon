@@ -7318,6 +7318,11 @@ O gauge de evolução passa de 30/45/60 para **55/135/200** (rookie/champion/ult
 
 **§P5-BB-DEMORA, revisão (01/12/2026):** escolha e entrega decidem sob a mesma trava (genérico escolhido em voo = imagem não é cacheada nem entregue); a escolha só abre com tentativa terminada sem entrega ou 180 s de uma tentativa; após 9 tentativas, 1 por dia; a refeitura conta no teto diário do bb; arte entregue e perdida libera o genérico sem Golden; `bbGenerico` não volta atrás no save; `dourado: true` só na 1ª concessão (resposta perdida = item perdido, aceito).
 
+## §P-PESADELO-ARTE — A arte do Pesadelo é dos modais, não do loading (01/12/2026, dono; corrige o #1405)
+
+- `popup-pesadelo-v3.webp` é a moldura do convite ("Encarar o pesadelo") e do fim de luta (vitória e derrota) em `NightmareBattle`; a criatura aparece na cena e o texto na janela escura. Esticada 10% na vertical para a vitória caber em 360 px.
+- A entrada do Pesadelo volta ao loading de antes do #1405 (`LoadingComDicas` no `PresentationSlot`).
+
 ## §P3-QUESTIONARIO-BETA (provisório) — só beta, abre sozinho uma vez (01/12/2026, dono)
 
 - Porta e envio só para beta (`verifiedBetaFull`, a mesma lista da conta completa), conferido no servidor; não-beta não vê nada.
@@ -7327,3 +7332,9 @@ O gauge de evolução passa de 30/45/60 para **55/135/200** (rookie/champion/ult
 - Falsifica: beta relatando que não viu a abertura automática, ou que ela cortou outra tela.
 
 **§P5-BB-DEMORA, decisões finais do dono (01/12/2026; revê as anteriores):** voltam as 2 entregas por conta (reposição se a arte se perder). Toda conta completa que aceita o genérico recebe o Golden (1 por conta), na mesma escrita da aceitação; a oferta segue só após falha ou 180 s e nunca com a arte entregue guardada. O `save` zera 🌟 sem a concessão e limita a 1. Selo do Golden no Centro de Evolução.
+
+## §P-DOT-4-VISUAIS — Dano contínuo do especial com um visual por elemento (01/12/2026, dono)
+
+- Mesma mecânica e mesmas chances. Queimadura: fogo, luz, eletricidade, industrial. Veneno: planta, vileza, água, terra. Sangramento: marcial, vigor, ar, som, gravidade, vida. Maldição: sombra, morte, arcano, tempo, espaço, fada.
+- Derivado e triplo herdam do 1º componente (`elementEffects.ts`; exceções antigas `veneno`/`acido` mantidas). Vale para o pet, o inimigo (pelo elemento do golpe dele) e o Duelo.
+- Sangramento não tem peça própria: usa o glifo e a folha do DoT genérico (um corte vermelho com gota), com forma e texto próprios.

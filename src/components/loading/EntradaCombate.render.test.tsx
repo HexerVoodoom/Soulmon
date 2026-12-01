@@ -106,9 +106,8 @@ describe('EntradaCombate: Pular', () => {
 });
 
 describe('EntradaCombate: uma arte por situação', () => {
-  it.each(['fenda', 'barrage', 'fusion', 'guerra', 'bosque', 'pesadelo'] as const)('%s', (qual) => {
+  it.each(['fenda', 'barrage', 'fusion', 'guerra', 'bosque'] as const)('%s', (qual) => {
     render(<EntradaCombate tela={qual} language="pt-BR" carregar={() => Promise.resolve()}><p>jogo</p></EntradaCombate>);
-    expect(tela()!.querySelector('img')!.getAttribute('src')).toContain(qual === 'pesadelo' ? 'popup-pesadelo' : `loading-${qual}`);
-    expect(tela()!.classList.contains('sm2-loading-popup')).toBe(qual === 'pesadelo');
+    expect(tela()!.querySelector('img')!.getAttribute('src')).toContain(`loading-${qual}`);
   });
 });
