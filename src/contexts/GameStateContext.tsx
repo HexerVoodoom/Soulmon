@@ -2,6 +2,7 @@ import { sanitizeGlitchtamaBuy } from '../utils/glitchtamaTeste';
 import { sanitizeBonusTask, type BonusTaskState } from '../utils/bonusTask';
 import { sanitizeWeeklyBonus, sanitizeStageByWeek, type WeeklyBonusState, type StageWeekEntry } from '../utils/weeklyRetro';
 import { sanitizeGlitchtamaUsadoEm, sanitizeGlitchtamaCarry } from '../utils/glitchtamaBuff';
+import { sanitizeGoldenUsadoEm, sanitizeGoldenCarry } from '../utils/goldenGlitchtama';
 import { sanitizeJourneyCredited } from '../utils/focusBoard';
 import { sanitizeMailClaimed } from '../utils/mensageiro';
 import { sanitizeBalaoDourado, type BalaoDispensados } from '../utils/balaoDourado';
@@ -534,6 +535,12 @@ export interface GameState {
   glitchtamaUsadoEm?: number;
   /** Fração (0..1) do +10% do buff ainda não creditada em ponto inteiro (`utils/glitchtamaBuff.ts`). */
   glitchtamaCarry?: number;
+  /** 🌟 Golden Glitchtama (Membership): instante do último uso — buff de +5% por 30 dias, soma com o 🌀 (`utils/goldenGlitchtama.ts`). */
+  goldenGlitchtamaUsadoEm?: number;
+  /** Fração (0..1) do +5% do Golden ainda não creditada em ponto inteiro. */
+  goldenGlitchtamaCarry?: number;
+  /** A conta ficou com o bebê GENÉRICO por escolha (§P5-BB-DEMORA): a troca automática pelo exclusivo não roda mais. */
+  bbGenerico?: boolean;
   /** ⚠️ TESTE (`utils/glitchtamaTeste.ts`): compras do 🌀 no Desfeito hoje — dia do jogador, no save. */
   glitchtamaBuy?: { day: string; used: number };
   /** O drop RARO do 🌀 na masmorra: semana (segunda) do último drop e quantos caíram (teto 1/semana — `utils/glitchtamaDrop.ts`). */
@@ -1531,6 +1538,9 @@ function hydrateSave(rawState: Partial<GameState>): GameState {
         // timestamp absurdamente no futuro é saneado para "agora" (`sanitizeGlitchtamaUsadoEm`).
         glitchtamaUsadoEm: sanitizeGlitchtamaUsadoEm(loadedState.glitchtamaUsadoEm),
         glitchtamaCarry: sanitizeGlitchtamaCarry(loadedState.glitchtamaCarry),
+        goldenGlitchtamaUsadoEm: sanitizeGoldenUsadoEm(loadedState.goldenGlitchtamaUsadoEm),
+        goldenGlitchtamaCarry: sanitizeGoldenCarry(loadedState.goldenGlitchtamaCarry),
+        bbGenerico: loadedState.bbGenerico === true ? true : undefined,
         glitchtamaBuy: sanitizeGlitchtamaBuy(loadedState.glitchtamaBuy),
         // Teto semanal do drop do Glitchtama. Save antigo entra `undefined` = nenhum drop na semana (nunca fica travado).
         glitchtamaDrop: sanitizeGlitchtamaDrop(loadedState.glitchtamaDrop),

@@ -60,7 +60,7 @@
 import { chromaKeyPng, chromaKeyPngChecked, chromaKeyOfPrompt, BadChromaError } from './_chroma.js';
 import { guardAiRequest, VALID_FORM_ID } from './_aiGuard.js';
 import { legacyFormIdOf } from './_branchLegacy.js';
-import { requirePaidTier, comEntitlementLegivel } from './_entitlements.js';
+import { requirePaidTier, readEntitlement, comEntitlementLegivel } from './_entitlements.js';
 import { reserveRegen, completeRegen, refundRegen, REGEN_STALE_MS } from './_spriteRegen.js';
 import { verifiedAdmin } from './_admin.js';
 import { verifiedBetaFull } from './_betaFull.js';
@@ -731,9 +731,13 @@ async function onRequestPostBruto({ request, env }) {
         console.error('generate-sprite: save ilegível para o BB, recusando', err?.message);
         return Response.json({ error: 'ai-quota-unavailable' }, { status: 503, headers: CORS });
       }
+      // Quem ficou com o genérico não ganha depois o exclusivo (nem pelo cache de um pedido que ainda estava em voo).
+      if ((await readEntitlement(env, id)).bbGenerico) {
+        return Response.json({ error: 'sprite-bb-generic' }, { status: 409, headers: CORS });
+      }
       const pedeNovo = corpo.regenerate === true || regenPago;
       // BB exclusivo da conta completa (01/12/2026): `tierOk` sem `__freeGen` = pago/admin/beta-full verificados aqui. Passa da
-      // recusa e do teto vitalício da conta; os tetos de entrega e tentativa do bb moram em `_aiGuard.js`.
+      // recusa; os tetos de entrega e tentativa do bb moram em `_aiGuard.js`.
       trocaDoBB = !pedeNovo && !env.__freeGen && temResetGeral(estado) && semBBProprio(estado);
       const recusa = trocaDoBB ? null : recusaGeracaoBB(estado, { regenerar: pedeNovo });
       if (recusa) return Response.json({ error: recusa, reason: recusa, ...BB_BIRTH_ONLY_MESSAGE }, { status: 409, headers: CORS });
@@ -824,7 +828,8 @@ async function onRequestPostBruto({ request, env }) {
       regenId = id;
       regenCredits = r.credits;
     }
-    const cota = regenPago ? { regenPaid: true } : trocaDoBB ? { semVitalicio: true } : null;
+    // O bb fica fora do vitalício (nascimento e troca): recusas repetidas dia a dia consumiriam a árvore inteira e travariam a conta.
+    const cota = regenPago ? { regenPaid: true } : formId === 'bb' ? { semVitalicio: true, bb: true } : null;
     const gate = await guardAiRequest(request, env, 'sprite', id, 1, formId, null, cota);
     if (!gate.ok) {
       return Response.json(

@@ -793,6 +793,17 @@ async function onRequestBruto({ request, env }) {
         if (gu !== undefined) state.glitchtamaUsadoEm = gu; else delete state.glitchtamaUsadoEm;
       }
     }
+    // 🌟 Golden Glitchtama (Membership, 13/11/2026): mesmo espelho monotônico do 🌀 (`enforceGlitchtamaUsadoEm` é genérico: só anda para a
+    // frente, futuro > 1 dia do relógio do servidor é recusado). Janela de 30 dias, buff de +5% — ver `src/utils/goldenGlitchtama.ts`.
+    {
+      const temGravado = typeof prev?.value === 'string' && prev.value.includes('"goldenGlitchtamaUsadoEm"');
+      if (temGravado || 'goldenGlitchtamaUsadoEm' in state) {
+        let gravado = {};
+        if (temGravado) { try { gravado = JSON.parse(prev.value) ?? {}; } catch { gravado = {}; } }
+        const gg = enforceGlitchtamaUsadoEm(state.goldenGlitchtamaUsadoEm, gravado.goldenGlitchtamaUsadoEm);
+        if (gg !== undefined) state.goldenGlitchtamaUsadoEm = gg; else delete state.goldenGlitchtamaUsadoEm;
+      }
+    }
     // JSON aninhado fundo cabe no teto de bytes mas estoura a pilha em `JSON.stringify` (RangeError → exceção solta/500): recusa 400.
     let serialized;
     try { serialized = JSON.stringify(state); } catch {

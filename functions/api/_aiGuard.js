@@ -243,11 +243,13 @@ function lifetimeUsed(ent, bucket) {
  */
 export const VALID_FORM_ID = /^(?:bb|rookie|(?:ultra|(?:champion|ultimate|mega)-(?:power|harmony|benevolence))(?:@[a-z_]{2,24})?)$/; // `@<elemento>` = forma alternativa (05/11/2026, utils/formasAlternativas.ts)
 
-/** BB exclusivo: tentativas por conta, no total (`ent.bbTries`) e por dia UTC (`ent.bbDia`); sobrevivem à exclusão. */
-export const BB_TRIES_MAX = 9;
+/**
+ * BB exclusivo (§P5-BB-DEMORA): teto de tentativas por dia UTC (`ent.bbDia`), que se renova sozinho; NÃO há teto vitalício de
+ * tentativas (falha do provedor não trava a conta). `ent.bbTries` só conta (prova de que houve tentativa). Sobrevivem à exclusão.
+ */
 export const BB_TRIES_DIA = 3;
-/** Imagens entregues por conta: a 1ª e UMA reposição, só alcançável com o cache perdido. */
-export const BB_ENTREGAS_MAX = 2;
+/** Imagem ENTREGUE por conta: uma. */
+export const BB_ENTREGAS_MAX = 1;
 const bbHoje = (ent) => (ent?.bbDia?.d === day() ? Number(ent.bbDia.n) : 0);
 const bbEntregas = (ent) => Number(ent?.bbEntregas ?? (ent?.bbDone ? 1 : 0));
 /** Pedido em curso (`ent.bbEmVoo`, gravado sob a trava do entitlement): a trava KV não é atômica. Worker morto destrava no prazo. */
@@ -255,19 +257,34 @@ export const BB_EM_VOO_MS = 5 * 60_000;
 
 /**
  * A forma `bb` não usa o teto por forma comum (`aiForms.bb` não fecha nada: a rota já provou que não há cache nem trava, então
- * unidade gasta = worker morto, conta antiga ou arte perdida). Fecham: entregas, tentativas no total e tentativas no dia.
+ * unidade gasta = worker morto, conta antiga ou arte perdida). Fecham: escolha do genérico, entrega e tentativas do dia.
  */
-function bbRecusa(ent, saveId) {
-  const tentativas = Number(ent?.bbTries ?? 0);
+function bbRecusa(ent) {
   const hoje = bbHoje(ent);
   const entregas = bbEntregas(ent);
-  if (![tentativas, hoje, entregas].every(n => Number.isFinite(n) && n >= 0)) throw new Error('contador do bb ilegível');
+  if (![hoje, entregas].every(n => Number.isFinite(n) && n >= 0)) throw new Error('contador do bb ilegível');
+  if (ent?.bbGenerico) return refuse(409, 'sprite-bb-generic');
   if (entregas >= BB_ENTREGAS_MAX) return refuse(409, 'sprite-form-cap');
   // 202 = o cliente trata como pendente (repete), não como esgotado.
   if (Date.now() - (Number(ent?.bbEmVoo) || 0) < BB_EM_VOO_MS) return refuse(202, 'sprite-bb-pending');
-  if (tentativas < BB_TRIES_MAX) return hoje < BB_TRIES_DIA ? null : refuse(429, 'sprite-bb-daily');
-  console.error(JSON.stringify({ event: 'sprite.bb.exhausted', saveIdPrefix: String(saveId).slice(0, 8), tries: tentativas, fix: 'sprite-admin release-form bb' }));
-  return refuse(409, 'sprite-bb-exhausted');
+  return hoje < BB_TRIES_DIA ? null : refuse(429, 'sprite-bb-daily');
+}
+
+/**
+ * A conta completa (a rota prova) fica com o bebê genérico. Fecha a geração do bb nesta conta e concede o Golden Glitchtama
+ * (`ent.bbDourado`, 1 por conta, para sempre) só a quem teve ao menos uma tentativa registrada. Repetir devolve a mesma resposta.
+ */
+export async function escolherBBGenerico(env, saveId) {
+  return comTravaDoEnt(env, saveId, async () => {
+    const ent = await readEntitlement(env, saveId);
+    if (!ent.bbGenerico) {
+      if (bbEntregas(ent) >= BB_ENTREGAS_MAX) return { ok: false, reason: 'bb-delivered' };
+      ent.bbGenerico = Date.now();
+      if (Number(ent.bbTries) >= 1) ent.bbDourado = true;
+      await writeEntitlement(env, saveId, ent);
+    }
+    return { ok: true, dourado: ent.bbDourado === true };
+  });
 }
 
 /** Tira a chave ANTIGA da forma: `formUsed` já somou o valor dela na nova. */
@@ -307,7 +324,7 @@ function formUsed(ent, formId) {
  * @param {number} units  quantas gerações esta chamada vai custar (a recusa de
  *   conteúdo refaz o pedido com `promptFallback` e por isso custa 2).
  * @param {{ ok: boolean, email?: string } | null} [preAuth]  autorização já feita pela rota (ver abaixo).
- * @param {{ regenPaid?: boolean, semVitalicio?: boolean } | null} [opts]  `regenPaid`: regeração paga em Créditos (sem vitalício nem teto por forma; ver `_spriteRegen.js`).
+ * @param {{ regenPaid?: boolean, semVitalicio?: boolean, bb?: boolean } | null} [opts]  `regenPaid`: regeração paga em Créditos (sem vitalício nem teto por forma; ver `_spriteRegen.js`).
  * @param {string|null|undefined} formId  a forma da árvore que está sendo
  *   desenhada. Quando vem, o teto POR FORMA (`perFormLifetime`) vale — e é ele
  *   o disjuntor de loop de retentativa numa forma só. Quando NÃO vem, os outros
@@ -447,7 +464,7 @@ export async function guardAiRequest(request, env, bucket, saveId, units = 1, fo
   const ehBB = hasFormCap && formId === 'bb'; // sem multiplicador de admin
   if (ehBB) {
     let recusa;
-    try { recusa = bbRecusa(ent, saveId); } catch (err) {
+    try { recusa = bbRecusa(ent); } catch (err) {
       console.error('aiGuard: contador ilegível, recusando', err?.message);
       return refuse(503, 'ai-quota-unavailable');
     }
@@ -481,7 +498,7 @@ export async function guardAiRequest(request, env, bucket, saveId, units = 1, fo
         const vida = hasLifetime ? lifetimeUsed(atual, bucket) : 0;
         const forma = hasFormCap ? formUsed(atual, formId) : 0;
         if (hasLifetime && vida + units > capLifetime) return refuse(402, 'sprite-lifetime-cap');
-        const recusaBB = ehBB ? bbRecusa(atual, saveId) : null;
+        const recusaBB = ehBB ? bbRecusa(atual) : null;
         if (recusaBB) return recusaBB;
         if (!ehBB && hasFormCap && forma + units > capForm) return refuse(409, 'sprite-form-cap');
         if (ehBB) { atual.bbTries = (Number(atual.bbTries) || 0) + 1; atual.bbDia = { d: day(), n: bbHoje(atual) + 1 }; atual.bbEmVoo = Date.now(); }
@@ -510,7 +527,7 @@ export async function guardAiRequest(request, env, bucket, saveId, units = 1, fo
     await alertAdmin(env, `${bucket}-dia-80`, `${usedDay + units}/${limits.globalDay}`);
   }
 
-  return { ok: true, release: makeRelease(env, { saveId, bucket, units, formId, hasLifetime, hasFormCap, globalKey, globalTtl, accountKey, adminKey, dayKey }) };
+  return { ok: true, release: makeRelease(env, { bb: opts?.bb === true, saveId, bucket, units, formId, hasLifetime, hasFormCap, globalKey, globalTtl, accountKey, adminKey, dayKey }) };
 }
 
 /**
@@ -546,7 +563,9 @@ function makeRelease(env, ctx) {
   return async function release(motivo, { semProvedor = false } = {}) {
     if (devolvida) return;
     devolvida = true;
-    const { saveId, bucket, units, formId, hasLifetime, hasFormCap, globalKey, globalTtl, accountKey, adminKey, dayKey } = ctx;
+    const { bb, saveId, bucket, units, formId, hasLifetime, hasFormCap, globalKey, globalTtl, accountKey, adminKey, dayKey } = ctx;
+    // BB com o provedor chamado: os tetos GLOBAIS (dia e mês) ficam debitados, porque agora ele se repete todo dia.
+    const globalFica = bb && !semProvedor;
     const menos = (n) => Math.max(0, n - units);
     try {
       if (hasLifetime || hasFormCap) {
@@ -564,10 +583,10 @@ function makeRelease(env, ctx) {
         });
       }
       const [g, a] = [await readCounter(env, globalKey), await readCounter(env, accountKey)];
-      await kvOrThrow(env).put(globalKey, String(menos(g)), { expirationTtl: globalTtl });
+      if (!globalFica) await kvOrThrow(env).put(globalKey, String(menos(g)), { expirationTtl: globalTtl });
       await kvOrThrow(env).put(accountKey, String(menos(a)), { expirationTtl: TTL_SECONDS });
-      if (adminKey) await kvOrThrow(env).put(adminKey, String(menos(await readCounter(env, adminKey))), { expirationTtl: MONTH_TTL_SECONDS });
-      if (dayKey) await kvOrThrow(env).put(dayKey, String(menos(await readCounter(env, dayKey))), { expirationTtl: TTL_SECONDS });
+      if (adminKey && !globalFica) await kvOrThrow(env).put(adminKey, String(menos(await readCounter(env, adminKey))), { expirationTtl: MONTH_TTL_SECONDS });
+      if (dayKey && !globalFica) await kvOrThrow(env).put(dayKey, String(menos(await readCounter(env, dayKey))), { expirationTtl: TTL_SECONDS });
       console.warn(`aiGuard: ${units} unidade(s) devolvida(s) em ${bucket}/${formId ?? '-'} — ${motivo}`);
     } catch (err) {
       console.error('aiGuard: falha ao devolver cota reservada', err?.message);

@@ -171,6 +171,11 @@ const TERMS: Term[] = [
     descPt: 'Item muito raro: cada marco (a cada 5 camadas) de uma descida da Fenda tem 1% de chance de soltar um, no máximo uma vez por semana. Usar dá +10% de progressão de evolução por 7 dias — uma vez por semana.',
   },
   {
+    icon: '🌟', en: 'Golden Glitchtama', pt: 'Golden Glitchtama',
+    descEn: 'Use it for +5% evolution progress for 30 days; it adds to the common Glitchtama. If your exclusive baby is taking too long and you choose a generic one, you get one, once per account (after at least one drawing attempt).',
+    descPt: 'Usar dá +5% de progressão de evolução por 30 dias; soma com o Glitchtama comum. Se o bebê exclusivo demorar e você ficar com um genérico, ganha um, uma vez por conta (depois de ao menos uma tentativa de desenho).',
+  },
+  {
     // 🧭 Passeio e Travessias (30/09/2026). Sem número, sem prazo, sem prêmio.
     icon: '🧭', en: 'Stroll & Crossings', pt: 'Passeio e Travessias',
     descEn: 'In Exploration: pick where your Soulmon strolls each day. Crossings are optional things you do outside the app that clear a new region’s mist, no deadline.',

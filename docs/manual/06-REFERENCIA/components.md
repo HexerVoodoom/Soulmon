@@ -2823,3 +2823,6 @@ Tela de entrada dos combates (Arena, Calabouço, Fenda Sem Fim, Soul Barrage, Fu
 ### `src/components/VescaSurvey.tsx`
 
 **`VescaSurveyDoor` (01/12/2026):** `{ language }` — porta da pesquisa no menu do Centro de Evolução e o modal (`ModalSheet`, radios/checkboxes nativos, `.sm2-survey`). Estados: carregando, erro com nova tentativa, sem save na nuvem/demo, aberta, enviando, agradecimento. Põe a poção no save e só depois chama `survey-ack`.
+
+### `src/components/BBDemorando.tsx`
+**Dono de:** o aviso "está demorando" do bebê exclusivo (esperar ou ficar com o genérico; PT/EN). Regra em `hooks/useBBExclusivo`. **Chamado por:** `App.tsx`.

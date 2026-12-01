@@ -831,6 +831,8 @@ async function handleDeleteConfirm(env, saveId, body) {
       ...(ent.bbDone ? { bbDone: true } : {}),
       ...(ent.bbEntregas ? { bbEntregas: Number(ent.bbEntregas) || 0 } : {}),
       ...(ent.bbDia ? { bbDia: ent.bbDia } : {}),
+      ...(ent.bbGenerico ? { bbGenerico: Number(ent.bbGenerico) || 1 } : {}),
+      ...(ent.bbDourado ? { bbDourado: true } : {}),
       ...(ent.bbEmVoo ? { bbEmVoo: Number(ent.bbEmVoo) || 0 } : {}),
       ...(ent.rebirthSpriteResetAt ? { rebirthSpriteResetAt: ent.rebirthSpriteResetAt } : {}),
       // "Gerar de novo" (rodada 5): a cota MENSAL por forma também sobrevive à exclusão (excluir e relogar não devolve a regeração do mês).

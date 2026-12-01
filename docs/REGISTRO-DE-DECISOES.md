@@ -7294,3 +7294,12 @@ O gauge de evolução passa de 30/45/60 para **55/135/200** (rookie/champion/ult
 **§P5-BB-EXCLUSIVO, revisão do QA (01/12/2026; revê "Limites" acima):** tentativas do bb passam a 3 por dia UTC (`ent.bbDia`, 429 `sprite-bb-daily`) e 9 no total (`ent.bbTries`); entregas no máximo 2 (`ent.bbEntregas`): a 1ª e uma reposição, só quando o cache `sprite:img:<id>:bb` não existe. Conta antiga com `aiForms.bb` e sem cache volta a gerar, dentro dos mesmos tetos. `bb-birth-only` antes do sync não conta falha no cliente; esgotado mostra aviso de suporte.
 
 **§P5-HEX-TODOS (01/12/2026, correção):** a Hexsmith aceita nos slots de elemento todo elemento que tem poção (273: simples, duplos, triplos e quádruplos). Antes o app recusava os 63 curados (ex.: Carniceiro). O `neutro` fica de fora.
+
+## §P5-BB-DEMORA (provisório, a numerar pela dona dos docs) — Bebê demorando: tentar para sempre ou ficar com o genérico (01/12/2026, dono)
+
+- **Decidido:** falha do provedor não trava a conta; teto do bebê é 3 por dia UTC, sem teto vitalício; 1 imagem entregue por conta (revê as 2 entregas do §P5-BB-EXCLUSIVO). Após 1 falha ou 180 s, aviso "está demorando": esperar, ou ficar com o genérico (definitivo).
+- **Compensação:** o Golden Glitchtama do plano de assinatura (item portado de `feat/membership-mensal`, só ele), +5% por 30 dias. Única exceção ao "só por assinatura": 1 por conta, para quem aceitou o genérico com tentativa registrada e conta completa verificada, concedido pelo servidor, preservado na exclusão.
+- **Perdeu:** item novo; janela de 7 dias; teto vitalício de 9.
+- **Custo:** o bb fica fora do vitalício e, com o provedor chamado, não devolve os tetos globais.
+- **O que falsifica:** contas queimando os 3 do dia por semanas sem entrega (rever o teto ou o provedor).
+- **Rollback:** reverter o PR; o item concedido fica inerte se o código sair.

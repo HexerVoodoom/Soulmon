@@ -1,6 +1,7 @@
 // BB exclusivo da conta completa (01/12/2026): passa da recusa de nascimento e do vitalício UMA vez; o contador do servidor trava a 2ª.
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { onRequestPost } from './generate-sprite.js';
+import { onRequestPost as entPost } from './entitlements.js';
 import { ENT_PREFIX } from './_entitlements.js';
 import { usarTetosDeSpriteDeProducao } from '../../src/test/tetosSprite.js';
 
@@ -33,7 +34,7 @@ beforeEach(() => { ia = 0; vi.stubGlobal('fetch', vi.fn(async () => { ia++; retu
 afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers(); });
 
 describe('generate-sprite: BB exclusivo do veterano', () => {
-  it('gera UMA vez, mesmo com o vitalício cheio; depois cache, e sem o cache a 2ª é recusada', async () => {
+  it('gera UMA vez, mesmo com o vitalício cheio; depois cache; sem o cache a 2ª imagem é recusada', async () => {
     const env = fakeEnv();
     expect((await pedir(env)).status).toBe(200);
     expect(JSON.parse(env.store.get(ENT_PREFIX + SAVE))).toMatchObject({ aiForms: { bb: 1 }, aiLifetime: { sprite: 15 } });
@@ -41,12 +42,10 @@ describe('generate-sprite: BB exclusivo do veterano', () => {
     const cache = [...env.store.keys()].filter(k => k.startsWith('sprite:img:'));
     expect(cache).toHaveLength(1);
     env.store.delete(cache[0]);
-    expect((await pedir(env)).status).toBe(200); // arte perdida: UMA reposição
-    env.store.delete(cache[0]);
     const r = await pedir(env);
     expect(r.status).toBe(409);
     expect((await r.json()).error).toBe('sprite-form-cap');
-    expect(ia).toBe(2);
+    expect(ia).toBe(1);
   });
   it('o cliente não abre geração extra: regenerate/regenPaid recusados', async () => {
     for (const extra of [{ regenerate: true }, { regenPaid: true, opId: 'op-12345678' }]) expect((await pedir(fakeEnv(), extra)).status).toBe(409);
@@ -78,26 +77,21 @@ describe('generate-sprite: BB exclusivo do veterano', () => {
     'fallback falha': (() => { let n = 0; return async () => (n++ % 2 === 0 ? recusa() : new Response('x', { status: 500 })); })(),
   };
   for (const [nome, impl] of Object.entries(falhas)) {
-    it(`${nome}: devolve a forma, 3 por dia, 9 no total`, async () => {
-      const env = fakeEnv();
+    it(`${nome}: devolve a forma, 3 por dia, renova no dia seguinte, sem teto vitalício`, async () => {
+      const env = fakeEnv(veterano, { tier: 'paid', aiLifetime: { sprite: 15 }, bbTries: 9 }); // travada pelo teto antigo
       vi.stubGlobal('fetch', vi.fn(impl));
       const extra = nome === 'recusa sem fallback' || nome.startsWith('timeout') || nome === 'provedor 500' ? {} : { promptFallback: 'outro' };
       vi.useFakeTimers({ toFake: ['Date'] });
-      for (let i = 1; i <= 9; i++) {
-        vi.setSystemTime(new Date(Date.UTC(2026, 11, 2 + Math.floor((i - 1) / 3), 12)));
-        expect((await pedir(env, extra)).status).toBe(500);
-        expect(entDe(env)).toMatchObject({ aiForms: { bb: 0 }, bbTries: i });
-        if (i === 3) {
-          const dia = await pedir(env, extra);
-          expect(dia.status).toBe(429);
-          expect((await dia.json()).error).toBe('sprite-bb-daily');
-          expect(entDe(env).bbTries).toBe(3);
-        }
+      for (let d = 0; d < 5; d++) {
+        vi.setSystemTime(new Date(Date.UTC(2026, 11, 2 + d, 12)));
+        for (let i = 0; i < 3; i++) expect((await pedir(env, extra)).status).toBe(500);
+        const quarta = await pedir(env, extra);
+        expect(quarta.status).toBe(429);
+        expect((await quarta.json()).error).toBe('sprite-bb-daily');
+        expect(entDe(env)).toMatchObject({ aiForms: { bb: 0 }, bbTries: 9 + 3 * (d + 1), aiLifetime: { sprite: 15 } });
       }
-      vi.setSystemTime(new Date(Date.UTC(2026, 11, 20, 12)));
-      const r = await pedir(env, extra);
-      expect(r.status).toBe(409);
-      expect((await r.json()).error).toBe('sprite-bb-exhausted');
+      // provedor chamado = o teto GLOBAL do mês fica debitado
+      expect(Number(env.store.get('ai:sprite:@all:2026-12'))).toBeGreaterThanOrEqual(15);
     });
   }
   it('republicação 502: forma volta, tentativa conta, diário fica debitado', async () => {
@@ -117,12 +111,42 @@ describe('generate-sprite: BB exclusivo do veterano', () => {
     expect(entDe(antiga)).toMatchObject({ bbTries: 1, bbEntregas: 1 });
     expect(ia).toBe(2);
   });
-  it('entregue e depois sem cache (exclusão e recriação): uma reposição, nunca a 3a', async () => {
+  it('entregue e depois sem cache (exclusão e recriação): nunca a 2ª imagem', async () => {
     const env = fakeEnv(veterano, { tier: 'paid', aiForms: {}, bbTries: 1, bbDone: true });
-    expect((await pedir(env)).status).toBe(200);
-    for (const k of [...env.store.keys()]) if (k.startsWith('sprite:img:')) env.store.delete(k);
     expect((await pedir(env)).status).toBe(409);
-    expect(ia).toBe(1);
+    expect(ia).toBe(0);
+  });
+  it('quem ficou com o genérico não ganha o exclusivo, nem pelo cache', async () => {
+    const env = fakeEnv(veterano, { tier: 'paid', bbGenerico: 1 });
+    env.store.set(`sprite:img:${SAVE}:bb`, JSON.stringify({ image: 'https://x.test/a.png' }));
+    const r = await pedir(env);
+    expect(r.status).toBe(409);
+    expect((await r.json()).error).toBe('sprite-bb-generic');
+    expect(ia).toBe(0);
+  });
+  const escolher = env => entPost({
+    env,
+    request: new Request('https://soulmon.test/api/entitlements?action=bb-generic', { method: 'POST', body: JSON.stringify({ id: SAVE }) }),
+  });
+  it('genérico: Golden 1x depois de uma tentativa; repetir devolve o mesmo', async () => {
+    const env = fakeEnv(veterano, { tier: 'paid', bbTries: 1 });
+    for (let i = 0; i < 2; i++) expect(await (await escolher(env)).json()).toMatchObject({ ok: true, dourado: true });
+    expect(entDe(env)).toMatchObject({ bbDourado: true });
+  });
+  it('genérico sem tentativa: fica registrado, sem Golden (nem depois)', async () => {
+    const env = fakeEnv(veterano, { tier: 'paid' });
+    expect(await (await escolher(env)).json()).toMatchObject({ ok: true, dourado: false });
+    expect(entDe(env).bbGenerico).toBeGreaterThan(0);
+    expect((await pedir(env)).status).toBe(409);
+    expect(await (await escolher(env)).json()).toMatchObject({ dourado: false });
+  });
+  it('genérico negado para conta grátis e para quem já recebeu o exclusivo', async () => {
+    const gratis = fakeEnv(veterano, { tier: 'demo', bbTries: 1 });
+    expect((await escolher(gratis)).status).toBe(402);
+    expect(entDe(gratis).bbDourado).toBeUndefined();
+    const entregue = fakeEnv(veterano, { tier: 'paid', bbTries: 1, bbDone: true });
+    expect((await escolher(entregue)).status).toBe(409);
+    expect(entDe(entregue).bbGenerico).toBeUndefined();
   });
   it('pedido em curso: o paralelo recebe 202 sem gerar; worker morto destrava depois do prazo', async () => {
     const emCurso = fakeEnv(veterano, { tier: 'paid', aiForms: { bb: 1 }, bbTries: 1, bbEmVoo: Date.now() - 60_000 });

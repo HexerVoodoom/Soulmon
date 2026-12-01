@@ -30,6 +30,7 @@ import itemChipPrism from '../assets/soulmon/items/item-chip-prism.png';
 import itemSpark from '../assets/soulmon/icones-ui/item-faisca.png';
 import itemHeart from '../assets/soulmon/items/item-heart.png';
 import itemGlitchtama from '../assets/soulmon/items/item-glitchtama.png';
+import itemGlitchtamaGolden from '../assets/soulmon/items/item-glitchtama-golden.png';
 import bossShard from '../assets/soulmon/items/boss-shard.png';
 import { FOOD_BY_CATEGORY } from '../constants/labels';
 import { DISHES } from './restaurantMenu';
@@ -68,6 +69,7 @@ export const ITEM_ART: Record<string, string> = {
   '💠': itemChipPrism, // Chip Triplo (D-95): reusa a arte do Prisma, sem arte nova
   '💗': itemHeart,
   '🌀': itemGlitchtama,
+  '🌟': itemGlitchtamaGolden, // Golden Glitchtama (+5% por 30 dias; `utils/goldenGlitchtama.ts`)
   '🔄': itemChipPrism, // Zerador de Pontos (31/10/2026): reusa o Prisma (os 3 atributos), sem arte nova
   '✨': itemSpark, // Faísca de Alma (30/10/2026): arte própria (ChatGPT, alfa real, 96²)
   [FLASK_KEY]: soulFlask,
