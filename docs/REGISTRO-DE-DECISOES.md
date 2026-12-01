@@ -7193,6 +7193,13 @@ Estado da `origin/main` ao reconciliar: o último § é o **§511** (Cristal Fun
 - **Mantido:** mínimo de 2 s (agora no pôster) e a espera dos assets da 1ª tela com teto de 10 s. Cinemática da 1ª abertura e dicas de combate não mudam.
 - **Pílula "Bem-vindo" saiu** (dono, 30/11/2026): nada sobre o vídeo além da barra "Carregando dados" e do "toque para pular".
 
+## §P-HOME-CHAT-STATUS (provisório, a numerar pela dona dos docs) — Borda do chat e altura da caixa de status na Home (30/11/2026, dono)
+
+- **Pedido:** depois de comparar com a Home alternativa (`feat/home-alt-comparacao`, não adotada): "gostei só da borda do box do chat no bottom; aumenta a altura da borda dos ícones de coração, energia e fome para ficar da mesma altura dos ícones de banho e luz".
+- **Chat (`.sm3-term`), os dois temas:** borda de 1px em gradiente iluminado, gradiente interno e glow no `>_` (mais fraco no claro). O foco segue com borda sólida em `--sm2-primary-ink`.
+- **Status (tema escuro, o único com caixa):** `.sm3-stats` passa de 33px para 38px, com a mesma base (4px) dos botões de cuidado.
+- **O resto da Home não muda.**
+
 ## §553 — Arena por Fase: forma no estágio do jogador, sem teto, Mega e Ultra com mais elementos (30/11/2026, dono; substitui a escada do §222 e o piso do §240)
 
 **Pedido.** "À medida que vou vencendo, os inimigos têm que ficar mais fortes, mas não só aumentando status: aparecendo em formas mais evoluídas. Estando Mega, eu deveria enfrentar inimigos Mega." Mais elementos compostos quanto mais alto o nível. Um sistema de Fase único, sem teto.

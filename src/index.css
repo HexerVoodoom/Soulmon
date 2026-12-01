@@ -6090,15 +6090,22 @@ button.sm3-hunger[data-hunger-tier="starving"], span[data-hunger-tier="starving"
   height: 48px;
   padding: 0 2px 0 14px;
   box-sizing: border-box;
-  background-color: var(--sm2-surface);
-  border: 2px solid var(--sm2-line);
-  border-radius: var(--sm2-radius-sm);
+  /* Borda iluminada nas pontas + gradiente interno (dono, 30/11/2026, §P-HOME-CHAT-STATUS). */
+  --sm3-term-meio: 40%;
+  --sm3-term-glow: color-mix(in srgb, var(--sm2-primary-ink) 35%, transparent);
+  border: 1px solid transparent;
+  background:
+    linear-gradient(180deg, var(--sm2-surface-2), var(--sm2-bg)) padding-box,
+    linear-gradient(110deg, var(--sm2-primary-ink), color-mix(in srgb, var(--sm2-primary-ink) var(--sm3-term-meio), var(--sm2-bg)) 35% 65%, var(--sm2-primary-ink)) border-box;
+  border-radius: 10px;
   font-family: var(--sm2-font-mono);
   font-size: var(--sm2-text-md);
   color: var(--sm2-primary-ink);
   cursor: text;
 }
 .sm3-term:focus-within { border-color: var(--sm2-primary-ink); }
+[data-theme="dark"] .sm3-term { --sm3-term-meio: 15%; --sm3-term-glow: var(--sm2-primary-ink); }
+.sm3-term-prompt, .sm3-term-cur { text-shadow: 0 0 6px var(--sm3-term-glow), 0 0 12px var(--sm3-term-glow); }
 .sm3-term-prompt { flex: none; }
 /* O `_` pisca COLADO no `>` e some quando a pessoa digita (mock). */
 .sm3-term-cur { flex: none; margin-left: -4px; animation: sm3-blink 1s step-end infinite; }
@@ -8196,8 +8203,9 @@ html:not([data-ui="minimal"]) .sm2-moldura-modal--correio .sm2-area-back[data-ba
 /* ── PAINEL DE STATUS (y 298–331) e os 3 botões (32×32, y 300–332) ────────── */
 [data-theme="dark"] .sm3-home-sticky .sm3-stats {
   left: 16px;
-  bottom: 7px;
-  height: 33px;
+  /* Mesma altura e base dos botões de banho e luz (38 / 4px; dono, 30/11/2026). */
+  bottom: 4px;
+  height: 38px;
   min-width: 0;
   box-sizing: border-box;
   padding: 0 14px;
