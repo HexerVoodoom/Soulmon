@@ -15,14 +15,21 @@ import { fetchEntitlement } from '../utils/entitlements';
 export const BB_RETENTAR_MS = [60_000, 300_000, 900_000, 1_800_000];
 /** 202 (outro pedido desenhando): não é falha. */
 export const BB_PENDENTE_MS = 45_000;
+/** Recusas em que "tentar mais tarde" seria mentira. */
+const ESGOTADAS = new Set(['sprite-form-cap', 'sprite-bb-exhausted']);
 /** Recusas que não mudam nesta abertura. */
-const DEFINITIVAS = new Set(['sprite-form-cap', 'sprite-bb-exhausted', 'sprite-lifetime-cap', 'paid-tier-required']);
-/** Pedidos de desenho que falharam nesta sessão antes de parar (o servidor conta 3 por conta). */
+const DEFINITIVAS = new Set(['sprite-lifetime-cap', 'paid-tier-required']);
+/** Pedidos de desenho que falharam nesta sessão antes de parar (o servidor conta 3 por dia e 9 no total). */
 export const BB_FALHAS_MAX = 3;
 
 export const BB_AVISO_ESPERA = {
   pt: 'O cristal ainda está se formando. Vamos tentar de novo mais tarde.',
   en: 'The crystal is still forming. We will try again later.',
+};
+
+export const BB_AVISO_ESGOTADO = {
+  pt: 'O cristal não conseguiu se formar. Fale com o suporte para liberar uma nova tentativa.',
+  en: 'The crystal could not form. Contact support to unlock a new attempt.',
 };
 
 export function useBBExclusivo(args: {
@@ -94,6 +101,12 @@ export function useBBExclusivo(args: {
       } catch (err) {
         const e = err as { reason?: string; message?: string };
         if (e?.reason === 'pending') depois(BB_PENDENTE_MS);
+        // O servidor ainda vê o save de antes do sync: nada foi desenhado, não conta como falha.
+        else if (e?.message === 'bb-birth-only') falhou();
+        else if (ESGOTADAS.has(e?.message ?? '')) {
+          encerrado.current = chave;
+          if (ref.current.noCristalSemArte) toast(ref.current.isPt ? BB_AVISO_ESGOTADO.pt : BB_AVISO_ESGOTADO.en);
+        }
         else if (DEFINITIVAS.has(e?.message ?? '')) { encerrado.current = chave; avisar(); }
         else if (pediuDesenho && ++falhasDeDesenho.current >= BB_FALHAS_MAX) { encerrado.current = chave; avisar(); }
         else falhou();
