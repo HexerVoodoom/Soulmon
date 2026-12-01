@@ -190,6 +190,7 @@ const EXCECOES: Record<string, { arquivos: string[]; proposta: string }> = {
       'src/utils/entitlements.ts',
       'src/utils/goldenGlitchtama.ts',
       'src/utils/memberPack.ts', // 01/12/2026: o Golden vem no pacote mensal da assinatura (§P5-ASSINATURA-2)
+      'src/utils/subscription.ts', // divulgação pré-compra nomeia o item (§P5-ASSINATURA-3)
       'src/utils/inicioBB.ts',
       // 10/11/2026, pedido do dono: o Desfeito vende o item (EXCEÇÃO DE TESTE, flag em glitchtamaTeste.ts) — o botão leva o nome do item.
       'src/components/nav/GuildaMapPage.tsx',

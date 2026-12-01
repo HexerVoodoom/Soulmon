@@ -135,7 +135,7 @@ Não há veredito aqui. O Soulmon não te dá nota, perdoa um dia sem marcar por
 
 Você começa com uma das criaturas de demonstração, sem pagar nada. Um único desbloqueio, pago uma vez, gera a criatura só sua a partir do Oráculo. Créditos, opcionais, pagam uma nova leitura das suas respostas — determinística, nunca sorteio. Nada do que se compra muda a regra de mudança de forma: ela vem do seu dia, não do seu cartão.
 
-Opcional: uma assinatura trimestral, cobrada a cada 3 meses pelo preço mostrado na Google Play e renovada automaticamente, libera a vitrine de cenários e decoração do trimestre. É só visual, não dá vantagem de jogo, e o que você já resgatou continua seu se cancelar. Cancele quando quiser em Play Store > Pagamentos e assinaturas.
+Opcional: Soulmon Membership (1, 6 ou 12 meses), cobrado pela Google Play no período do plano e renovado automaticamente. A cada 30 dias ativos: 1 Golden Glitchtama (+5% de evolução por 30 dias), 2 Coraçõezinhos e 2 Faíscas de Alma, além de cenários e decoração da assinatura. Sem Créditos e sem item sorteado; o que você recebeu continua seu se cancelar. Cancele quando quiser em Play Store > Pagamentos e assinaturas.
 
 ★ SOBRE A IA
 
@@ -225,7 +225,7 @@ There is no verdict here. Soulmon doesn't grade you, forgives one unmarked day a
 
 You start with one of the demo creatures, at no cost. A single one-time unlock generates the creature that is only yours, from the Oracle. Optional credits pay for a new reading of your answers — deterministic, never a draw. Nothing you buy changes how forms change: that comes from your day, not your card.
 
-Optional: a quarterly subscription, billed every 3 months at the price shown in Google Play and renewed automatically, unlocks the quarter's shop of scenes and decoration. It is cosmetic only, gives no gameplay advantage, and what you already claimed stays yours if you cancel. Cancel any time in Play Store > Payments & subscriptions.
+Optional: Soulmon Membership (1, 6 or 12 months), billed by Google Play for the plan period and renewed automatically. Every 30 active days: 1 Golden Glitchtama (+5% evolution for 30 days), 2 Little Hearts and 2 Soul Sparks, plus membership scenery and decor. No Credits and no random items; what you received stays yours if you cancel. Cancel any time in Play Store > Payments & subscriptions.
 
 ★ ABOUT THE AI
 

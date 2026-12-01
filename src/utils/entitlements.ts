@@ -34,6 +34,8 @@ export interface Entitlement {
   subActive?: boolean;
   /** Fim do período atual (epoch ms), como a Google informou. Só para a UI dizer a data. */
   subUntil?: number;
+  /** Plano da assinatura vigente (`1m`/`6m`/`12m`). */
+  subPlan?: string;
   /** Molduras do widget V-Pet COMPRADAS (ids de elemento base; só o servidor escreve). Ausente = nenhuma. Cosmético. */
   frames?: string[];
   /** §373: Bits que ainda cabem na troca de HOJE. Ausente = a conta não trocou hoje (dia inteiro livre). Campo antigo, segue lido. */
@@ -57,6 +59,7 @@ export function sanitizeEntitlement(raw: unknown): Entitlement | null {
     ...(typeof r.subActive === 'boolean' ? { subActive: r.subActive } : {}),
     ...(sanitizeOwnedWidgetFrames(r.frames).length ? { frames: sanitizeOwnedWidgetFrames(r.frames) } : {}),
     ...(typeof r.subUntil === 'number' && Number.isFinite(r.subUntil) && r.subUntil > 0 ? { subUntil: r.subUntil } : {}),
+    ...(r.subPlan === '1m' || r.subPlan === '6m' || r.subPlan === '12m' ? { subPlan: r.subPlan } : {}),
     ...(typeof r.bitsPackLeft === 'number' && Number.isFinite(r.bitsPackLeft) && r.bitsPackLeft >= 0 ? { bitsPackLeft: Math.floor(r.bitsPackLeft) } : {}),
     ...(typeof r.bitsLeftToday === 'number' && Number.isFinite(r.bitsLeftToday) && r.bitsLeftToday >= 0 ? { bitsLeftToday: Math.floor(r.bitsLeftToday) } : {}),
     ...(typeof r.bitsResetAt === 'number' && Number.isFinite(r.bitsResetAt) && r.bitsResetAt > 0 ? { bitsResetAt: r.bitsResetAt } : {}),

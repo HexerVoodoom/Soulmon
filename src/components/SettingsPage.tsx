@@ -8,6 +8,7 @@ import { Language, useTranslation, getLanguageName } from '../utils/i18n';
 import { readFlag, readFlagOr, readLocal, writeFlag, writeLocal } from '../utils/safeStorage';
 import { isVibrateOn, setVibrateOn } from '../utils/focoTimer';
 import { AccountSection } from './AccountSection';
+import { SubscriptionSection } from './SubscriptionSection';
 import { ReviewSoulmonRow, type ReviewRowState } from './ReviewSoulmonRow';
 import { AccountDataSection } from './AccountDataSection';
 import { InstallPrompt } from './InstallPrompt';
@@ -410,7 +411,7 @@ export function SettingsPage({
             DENTRO da `AccountSection`, que é quem sabe se há sessão. */}
         <AccountSection language={language} onSignedIn={onLoginWithEmail} />
 
-        {/* A compra da assinatura fica escondida até a tela Membership (`SubscriptionSection`). */}
+        <SubscriptionSection language={language} />
 
         {/* AGRUPAR E ESCONDER (régua nº 3): o código de recuperação é a saída
             de emergência de quem não usa e-mail. Antes ocupava um terço da
