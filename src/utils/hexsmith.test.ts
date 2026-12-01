@@ -115,6 +115,7 @@ describe('HEX Especial (6º slot, só visual)', () => {
     expect(hexOverrides({ owned: ['luvas:magic'], equipped: { luvas: 'luvas:magic' } }).specialStrike).toBeUndefined();
     const hx = hexOverrides({ owned: ['especial:melee-smash'], equipped: { especial: 'especial:melee-smash' } });
     expect(hx).toEqual({ specialStrike: 'melee-smash' });
+    expect(hexCost('especial:magic')).toEqual({ potions: 0, bits: 2 * HEX_COSTS.luvas.bits, fragments: 2 * HEX_COSTS.luvas.fragments });
     const golpe = { elemento: 'fogo', escola: null, forma: 'ranged' as const };
     const id = hexIdentity({ basico: golpe, especial: { ...golpe, familia: 'heal' as const } }, hx);
     expect(id.especial).toMatchObject({ forma: 'melee', impacto: 'concussao', familia: 'heal' });

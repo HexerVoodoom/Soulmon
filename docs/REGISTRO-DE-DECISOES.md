@@ -7224,5 +7224,5 @@ Estado da `origin/main` ao reconciliar: o último § é o **§511** (Cristal Fun
 
 - **Porta nova** (`especial`) no lugar onde estava a Couraça; a Couraça desce para o centro de baixo, ao lado das Luvas. Mapa 640×680.
 - **Só visual:** 4 tipos iguais aos das Luvas; muda forma e acabamento do golpe ESPECIAL (PvE e PvP, `fx.golpeEsp`). Não muda dano nem família.
-- **Padrão provisório (pendente do dono):** preço igual ao das Luvas (`HEX_COSTS.especial`); nomes Especial / Finisher.
+- **Decidido pelo dono (30/11):** efeito só visual; preço = dobro das Luvas (36 fragmentos + 1000 Bits, `HEX_COSTS.especial`); nomes Especial / Finisher.
 - **Save:** aditivo; save sem a chave segue igual. Rollback: reverter o PR (ids `especial:*` passam a ser descartados na leitura).

@@ -101,7 +101,7 @@ export const HEX_COSTS = {
   element: { potions: 1, bits: 1500, fragments: 12 },
   coroa: { potions: 0, bits: 2000, fragments: 70 },
   luvas: { potions: 0, bits: 500, fragments: 18 },
-  especial: { potions: 0, bits: 500, fragments: 18 },
+  especial: { potions: 0, bits: 1000, fragments: 36 },
 };
 
 /** @param {string} id @returns {{ potions: number, potionElement?: string, bits: number, fragments: number } | undefined} */

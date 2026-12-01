@@ -79,8 +79,8 @@ export const HEX_COSTS = {
   element: { potions: 1, bits: 1500, fragments: 12 },
   coroa: { potions: 0, bits: 2000, fragments: 70 },
   luvas: { potions: 0, bits: 500, fragments: 18 },
-  // PADRÃO provisório (30/11/2026): o mesmo preço das Luvas, até o dono decidir o do Especial.
-  especial: { potions: 0, bits: 500, fragments: 18 },
+  // Dono (30/11/2026): o dobro das Luvas.
+  especial: { potions: 0, bits: 1000, fragments: 36 },
 } as const;
 /**
  * 10/11/2026 (pedido do dono, REGISTRO §283): fragmentos viraram sumidouro de novo. ANTES element 0 · coroa 20 · luvas 5 → DEPOIS 12 · 70 · 18.

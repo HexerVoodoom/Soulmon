@@ -193,7 +193,7 @@ export default function HexsmithSheet({ language = 'pt-BR', sprite: spriteProp, 
               onClick={() => { setAviso(null); setOpen(s); }}
               style={{ left: `${L.x}%`, top: `${L.y}%` }}>
               <SlotFace slot={s} value={it?.value} size={s === 'especial' ? ICON_OWNED : ICON_MAP} />
-              <span className="sm2-hex-slot-label" data-on={!!id}>{valueName ? `${slotName} · ${valueName}` : slotName}</span>
+              <span className="sm2-hex-slot-label" data-on={!!id}>{valueName ? (s === 'especial' ? valueName : `${slotName} · ${valueName}`) : slotName}</span>
             </button>
           );
         })}
