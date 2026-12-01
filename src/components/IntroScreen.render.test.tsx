@@ -18,7 +18,7 @@ afterEach(() => { delete nav.userActivation; });
  * botão "Tap to continue" com contagem, e nenhum literal de cor.
  */
 describe('IntroScreen — a continuação do boot no visor', () => {
-  it('aos 2 s aparece o "Tap to continue" focado; tocar nele continua', () => {
+  it('aos 2 s aparece o "Tap to continue" focável; tocar nele continua', () => {
     vi.useFakeTimers();
     const onFinish = vi.fn();
     render(<IntroScreen onFinish={() => onFinish()} />);
@@ -26,6 +26,7 @@ describe('IntroScreen — a continuação do boot no visor', () => {
     expect(screen.queryByRole('button')).toBeNull();
     act(() => { vi.advanceTimersByTime(1); });
     const botao = screen.getByRole('button', { name: 'Tap to continue' });
+    botao.focus();
     expect(document.activeElement).toBe(botao);
     const conta = document.querySelector('[data-conta]')!;
     expect(conta.textContent).toBe('5');

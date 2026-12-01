@@ -2808,7 +2808,7 @@ Tela de entrada dos combates (Arena, Calabouço, Fenda Sem Fim, Soul Barrage, Fu
 **Chamado por:** `nav/AreaView.tsx`, `guild/PlantioVisor.tsx`, `guild/GuildSheet.tsx`, `App.tsx` (Pesadelo). **Régua:** `loading/EntradaCombate.render.test.tsx`.
 
 ### `src/components/loading/Continuar.tsx`
-**Dono de:** a saída das telas de loading prontas (01/12/2026): botão "Toque para continuar"/"Tap to continue" centralizado embaixo (focado ao nascer) e contagem 5→1 no canto superior direito (`aria-hidden`); no zero segue sozinha.
+**Dono de:** a saída das telas de loading prontas (01/12/2026): botão "Toque para continuar"/"Tap to continue" centralizado embaixo (texto branco sem contorno, com pulso de opacidade lento, parado em "reduzir movimento") e contagem 5→1 no canto superior direito (`aria-hidden`); no zero segue sozinha.
 **Chamado por:** `loading/EntradaCombate.tsx`, `loading/LoadingComDicas.tsx`, `IntroScreen.tsx`. **Régua:** `loading/EntradaCombate.render.test.tsx`.
 
 ### `src/components/loading/LoadingComDicas.tsx`
