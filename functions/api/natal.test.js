@@ -1,0 +1,123 @@
+/** Natal (§P3-NATAL): paridade com o cliente, regra do servidor, POST real do save e contagem de presentes. */
+import { describe, it, expect, vi, afterEach } from 'vitest';
+import * as srv from './_natal.js';
+import * as cli from '../../src/utils/natalMissoes.ts';
+import { NATAL_PREMIOS } from '../../src/utils/natal.ts';
+import { presentesDeNatal } from './_amigos.js';
+import { FRAME_IDS } from './_frames.js';
+
+vi.mock('./_auth.js', async (importOriginal) => ({
+  ...(/** @type {any} */ (await importOriginal())),
+  requireVerifiedOwner: async () => ({ ok: true, email: 'jogador@example.com' }),
+  authorizeSaveAccess: async () => ({ ok: true, enforced: false }),
+}));
+const { onRequest: save } = await import('./save.js');
+const { onRequest: community } = await import('./community.js');
+
+const em = (iso) => { vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date(iso)); };
+afterEach(() => vi.useRealTimers());
+const dez = (n) => Array.from({ length: n }, (_, i) => `2026-12-${String(i + 1).padStart(2, '0')}`);
+const roda = (state, gravado, iso, contados) => srv.enforceNatal(state, gravado, Date.parse(iso), contados);
+
+describe('paridade cliente/servidor', () => {
+  it('janela, dias e ids', () => {
+    for (const d of ['2026-12-14', '2026-12-15', '2026-12-31', '2027-01-05', '2027-01-06', '2027-12-20', '', '2026-12-15T00:00']) {
+      expect(cli.natalAtivo(d), d).toBe(srv.natalAtivo(d));
+    }
+    expect(['2026-12-14', '2026-12-15', '2027-01-05', '2027-01-06'].map(cli.natalAtivo)).toEqual([false, true, true, false]);
+    const lista = [...dez(9), '2026-12-01', '2026-11-30', '2027-01-01', 'x'];
+    expect(cli.diasJogadosEmDezembro(lista)).toBe(9);
+    expect(srv.diasJogadosEmDezembro(lista)).toBe(9);
+    expect([cli.fundoNatalLiberado(lista), cli.fundoNatalLiberado(dez(10)), srv.fundoNatalLiberado(dez(10))]).toEqual([false, true, true]);
+    expect(srv.NATAL_PREMIOS).toEqual(NATAL_PREMIOS);
+    expect(FRAME_IDS.has('natal-moldura')).toBe(true);
+  });
+});
+
+describe('enforceNatal', () => {
+  it('antes da janela: conta dias, não concede nem responde (nem o que já estiver no KV)', () => {
+    const r = roda({ eaDias: dez(12), ownedBackgrounds: ['natal-fundo'] }, { natalPremios: ['natal-fundo'], natalPresentes: 99 }, '2026-12-15T02:59:59Z', 30);
+    expect(r.info).toBeNull();
+    expect(r.state.natalDias).toHaveLength(12);
+    expect(r.state.ownedBackgrounds).toEqual([]);
+    expect(r.state.natalPremios).toBeUndefined();
+    expect(r.state.natalPresentes).toBeUndefined();
+  });
+  it('fundo: 10 dias, a partir de 15/12 00:00 BRT', () => {
+    expect(roda({ eaDias: dez(9) }, undefined, '2026-12-15T03:00:00Z').info.premios).toEqual([]);
+    expect(roda({ eaDias: dez(10) }, undefined, '2026-12-15T03:00:00Z').state.ownedBackgrounds).toEqual(['natal-fundo']);
+  });
+  it('dias do cliente são ignorados; os gravados não somem', () => {
+    expect(roda({ natalDias: dez(20) }, undefined, '2026-12-16T12:00:00Z').info.dias).toEqual([]);
+    expect(roda({}, { natalDias: dez(3) }, '2026-12-16T12:00:00Z').state.natalDias).toEqual(dez(3));
+  });
+  it.each([['2026-12-19T02:59:59Z', false], ['2026-12-19T03:00:00Z', true], ['2026-12-26T02:59:59Z', true], ['2026-12-26T03:00:00Z', false]])('moldura em %s = %s', (iso, tem) => {
+    expect(!!roda({}, undefined, iso).state.ownedFrames?.includes('natal-moldura')).toBe(tem);
+  });
+  it('presentes: 10 e 25 concedidos até 12/01 (carência de 7 dias); depois não', () => {
+    expect(roda({}, undefined, '2026-12-16T12:00:00Z', 9).info.premios).toEqual([]);
+    expect(roda({}, undefined, '2026-12-16T12:00:00Z', 10).info.premios).toEqual(['furn-natal-caixa']);
+    expect(roda({}, undefined, '2027-01-13T02:59:59Z', 25).state.ownedFurniture).toEqual(['furn-natal-caixa', 'furn-natal-caixas']);
+    expect(roda({}, undefined, '2027-01-13T03:00:00Z', 25).info).toBeNull();
+  });
+  it('posse forjada sai; prêmio gravado fica para sempre, mesmo em save zerado', () => {
+    const forjado = roda({ natalPremios: ['natal-moldura'], natalPresentes: 99, ownedFrames: ['natal-moldura', 'founder-moldura'], ownedFurniture: ['furn-natal-caixa'] }, undefined, '2026-12-16T12:00:00Z');
+    expect(forjado.state.ownedFrames).toEqual(['founder-moldura']);
+    expect(forjado.state.ownedFurniture).toEqual([]);
+    const depois = roda({}, { natalPremios: ['natal-moldura'] }, '2027-03-01T00:00:00Z');
+    expect(depois.state.ownedFrames).toEqual(['natal-moldura']);
+    expect(depois.info.premios).toEqual(['natal-moldura']);
+  });
+});
+
+const A = 'a'.repeat(32);
+const amigos = Array.from({ length: 12 }, (_, i) => `b${String(i).padStart(2, '0')}`.padEnd(32, 'b'));
+const pid = (i) => `pid${String(i).padStart(2, '0')}`.padEnd(32, 'p');
+function mundo(simulados = []) {
+  const store = new Map(); const meta = new Map();
+  const perfil = (id, p, extra) => JSON.stringify({ id, pid: p, name: 'n', friends: [], pvpEnabled: true, createdAt: 1, ...extra });
+  store.set(`profile:${A}`, perfil(A, 'pa'.padEnd(32, 'a'), { friends: amigos }));
+  amigos.forEach((id, i) => { store.set(`profile:${id}`, perfil(id, pid(i), { friends: [A], simulated: simulados.includes(i) })); store.set(`pid:${pid(i)}`, id); });
+  return { DIGIAPP_SAVES: {
+    store,
+    get: async (k) => store.get(k) ?? null,
+    getWithMetadata: async (k) => ({ value: store.get(k) ?? null, metadata: meta.get(k) ?? null }),
+    put: async (k, v, o) => { store.set(k, v); meta.set(k, o?.metadata ?? null); },
+    delete: async (k) => { store.delete(k); },
+    list: async ({ prefix }) => ({ keys: [...store.keys()].filter((k) => k.startsWith(prefix)).map((name) => ({ name })), list_complete: true }),
+  } };
+}
+const presente = async (env, i, extra = {}) => (await community({
+  request: new Request('https://x.dev/api/community?action=gift', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: A, friendId: pid(i), ...extra }) }), env,
+})).status;
+const grava = async (env, state) => (await save({
+  request: new Request(`https://x.dev/api/save?id=${A}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ state }) }), env,
+})).json();
+
+describe('presentes e save de ponta a ponta', () => {
+  it('fora da janela não conta e a resposta do save não muda', async () => {
+    const env = mundo(); em('2026-12-14T12:00:00Z');
+    expect(await presente(env, 0)).toBe(200);
+    expect(await presentesDeNatal(env, A)).toBe(0);
+    expect((await grava(env, {})).natal).toBeUndefined();
+  });
+  it('conta aceitos; repetido e simulado não; 10 concedem a caixa no save', async () => {
+    const env = mundo([11]); em('2026-12-16T12:00:00Z');
+    for (let i = 0; i < 9; i++) expect(await presente(env, i)).toBe(200);
+    expect(await presente(env, 0)).toBe(429);
+    expect(await presente(env, 11)).toBe(200);
+    expect(await presentesDeNatal(env, A)).toBe(9);
+    expect((await grava(env, {})).natal).toMatchObject({ presentes: 9, premios: [] });
+    await presente(env, 9);
+    expect((await grava(env, {})).natal).toMatchObject({ presentes: 10, premios: ['furn-natal-caixa'] });
+    expect(JSON.parse(env.DIGIAPP_SAVES.store.get(A)).ownedFurniture).toEqual(['furn-natal-caixa']);
+    em('2026-12-17T12:00:00Z');
+    await presente(env, 0);
+    expect(await presentesDeNatal(env, A)).toBe(11);
+  });
+  it('trocar o fuso do remetente não conta o mesmo amigo duas vezes no dia do servidor', async () => {
+    const env = mundo(); em('2026-12-16T12:00:00Z');
+    for (const off of [0, 14 * 3600_000, -12 * 3600_000]) await presente(env, 0, { off });
+    expect(await presentesDeNatal(env, A)).toBe(1);
+  });
+});

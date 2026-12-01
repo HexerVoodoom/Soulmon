@@ -1,5 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
-import type { Language } from '../../utils/i18n';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { tx, type Language } from '../../utils/i18n';
+import { natalAtivo } from '../../utils/natalMissoes';
+import type { NatalEstado } from '../../utils/natal';
 import { AREAS, areaLabel, type AreaId } from '../../navigation';
 import { TopStatusBar } from './TopStatusBar';
 import { LockBadge, LockNotice, lockLabel } from '../ui/LockBadge';
@@ -25,10 +27,12 @@ import { MAPA_MUNDO_PINTADO, MAPA_PALCO_STYLE, MAPA_AJUSTE_ESCALA } from '../../
  *
  * O saldo (Corações, Energia, Créditos, Honra, Bits) é a barrinha fixa do topo (`TopStatusBar`, 24/11/2026) — não mais as 3 pílulas do canto inferior direito.
  */
+const NatalSheet = lazy(() => import('../NatalSheet').then(m => ({ default: m.NatalSheet })));
+
 /** O cristal central pintado no mapa-mundo, em % da imagem. */
 const CRISTAL = [46, 30, 62, 43] as const;
 
-export function MapPage({ language, onOpenArea, onSecretoGuilda, bits, emblems, credits, energy = 0, maxEnergy = 0, bondLevel }: {
+export function MapPage({ language, onOpenArea, onSecretoGuilda, bits, emblems, credits, energy = 0, maxEnergy = 0, bondLevel, natal }: {
   language: Language;
   /** O Vínculo do usuário: a área só trava se TODOS os prédios dela travam (`areaMinBond`). Sem ele, nada trava. */
   bondLevel?: number;
@@ -41,8 +45,13 @@ export function MapPage({ language, onOpenArea, onSecretoGuilda, bits, emblems, 
   /** Energia de agora (+ teto) para a barrinha do topo. */
   energy?: number;
   maxEnergy?: number;
+  /** O save, para a porta do evento de Natal (§P3-NATAL); ausente (demo) = sem porta. */
+  natal?: NatalEstado;
 }) {
   const isPt = language === 'pt-BR';
+  const [natalAberto, setNatalAberto] = useState(false);
+  // Dia de Brasília (UTC-3) pelo relógio do aparelho: só mostra a porta; quem concede é o servidor.
+  const naJanela = !!natal && natalAtivo(new Date(Date.now() - 3 * 3600_000).toISOString().slice(0, 10));
   const [lockNote, setLockNote] = useState<string | null>(null);
   const segurando = useRef<ReturnType<typeof setTimeout> | null>(null);
   const soltar = () => { if (segurando.current) clearTimeout(segurando.current); segurando.current = null; };
@@ -144,6 +153,14 @@ export function MapPage({ language, onOpenArea, onSecretoGuilda, bits, emblems, 
           })}
         </div>
       </div>
+      {naJanela && (
+        <button type="button" data-natal-porta className="sm-natal-porta" onClick={() => setNatalAberto(true)}>
+          {tx('Natal', 'Christmas')}
+        </button>
+      )}
+      {naJanela && natalAberto && (
+        <Suspense fallback={null}><NatalSheet language={language} natal={natal} onClose={() => setNatalAberto(false)} /></Suspense>
+      )}
       {lockNote && <LockNotice text={lockNote} onClose={() => setLockNote(null)} closeLabel={isPt ? 'Fechar aviso' : 'Close notice'} />}
     </section>
   );

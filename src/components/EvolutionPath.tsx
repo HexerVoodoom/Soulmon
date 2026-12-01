@@ -317,6 +317,9 @@ export function EvolutionPath({
   /** O modal da forma tocada (09/11/2026): `degenerar` (forma de nível abaixo), `equipar` (mesmo nível) ou `ver` (nível acima, só leitura). */
   const [opcoes, setOpcoes] = useState<{ evolution: CreatureStage; modo: 'degenerar' | 'equipar' | 'ver' } | null>(null);
 
+  /** Bebê e Rookie não têm formas alternativas: o toque abre só a imagem grande (dono, 01/12/2026). */
+  const [zoom, setZoom] = useState<{ nome: string; sprite: string } | null>(null);
+
   const handleRevealConfirm = () => {
     if (confirmReveal) setRevealed(prev => new Set(prev).add(creatureFormId(confirmReveal)));
     setConfirmReveal(null);
@@ -809,7 +812,11 @@ export function EvolutionPath({
       : (isCurrent || isLateralSwitch) ? 'equipar'
       : stageLevelIndex(stageId) > stageLevelIndex(currentStageId) ? 'ver'
       : null;
-    const abrir = modoDoToque ? () => setOpcoes({ evolution, modo: modoDoToque }) : undefined;
+    // O Rookie abaixo da forma atual segue abrindo "Degenerar para…": é o único caminho de volta a ele.
+    const soImagem = evolution.stage === 'rookie' && modoDoToque !== 'degenerar';
+    const abrir = !modoDoToque ? undefined
+      : soImagem ? () => { if (arteDoNo) setZoom({ nome: evolution.name, sprite: arteDoNo }); }
+      : () => setOpcoes({ evolution, modo: modoDoToque });
 
     // Situação em PALAVRAS: a cor e a posição do nó não podem ser o único
     // portador da informação (WCAG 1.4.1).
@@ -822,7 +829,7 @@ export function EvolutionPath({
     // V2: o rótulo diz o que o TOQUE faz — e só quando há toque.
     const nodeLabel = hidden && isAdmin
       ? `${nome} — ${situacao}. ${isPt ? 'Revelar (spoiler)' : 'Reveal (spoiler)'}`
-      : `${nome} — ${situacao}${abrir ? `. ${modoDoToque === 'degenerar' ? (isPt ? 'Degenerar para…' : 'Degenerate to…') : isPt ? 'Ver opções da forma' : 'See form options'}` : ''}`;
+      : `${nome} — ${situacao}${modoDoToque ? `. ${modoDoToque === 'degenerar' ? (isPt ? 'Degenerar para…' : 'Degenerate to…') : evolution.stage === 'rookie' ? (isPt ? 'Ver imagem' : 'See picture') : isPt ? 'Ver opções da forma' : 'See form options'}` : ''}`;
 
     /* A arte dentro do vidro do nó (256² a 64):
        · oculto: só a SILHUETA, e só de uma arte que É a forma que vem — o
@@ -922,6 +929,11 @@ export function EvolutionPath({
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 24, paddingBottom: 24 }}>
+      {zoom && (
+        <RitualDialog label={zoom.nome} title={zoom.nome} onClose={() => setZoom(null)} zIndex={130} closeLabel={isPt ? 'Fechar' : 'Close'} closeOnBackdrop>
+          <img data-testid="sm-forma-zoom" src={zoom.sprite} alt={zoom.nome} style={{ width: '100%', maxHeight: '55vh', objectFit: 'contain', imageRendering: 'pixelated' }} />
+        </RitualDialog>
+      )}
       {opcoes && (() => {
         const fid = creatureFormId(opcoes.evolution);
         const real = spriteLibraryReal ?? acervo;
@@ -1436,9 +1448,10 @@ export function EvolutionPath({
             {rookie && temNoBB && (
               <div className="sm2-evo-topo" data-testid="sm-topo-bb">
                 <div className="sm2-evo-bb" data-testid="sm-no-bb">
-                  <span className="sm2-visor sm2-evo-bb__vidro" role="img" aria-label={ehBB ? (isPt ? 'Bebê, forma atual' : 'Baby, current form') : (isPt ? 'Bebê, primeira forma' : 'Baby, first form')}>
+                  <button type="button" className="sm2-visor sm2-evo-bb__vidro" style={{ padding: 0, cursor: 'pointer' }} aria-haspopup="dialog" aria-label={ehBB ? (isPt ? 'Bebê, forma atual' : 'Baby, current form') : (isPt ? 'Bebê, primeira forma' : 'Baby, first form')}
+                    onClick={() => setZoom({ nome: isPt ? 'Bebê' : 'Baby', sprite: (ehBB ? spriteAtual : arteBB) ?? PLACEHOLDER_ART.dormant })}>
                     <img src={ehBB ? spriteAtual : arteBB ?? PLACEHOLDER_ART.dormant} alt="" aria-hidden="true" className="sm2-evo-bb__sprite" />
-                  </span>
+                  </button>
                   <span className="sm2-evo-bb__nome" aria-hidden="true">{isPt ? 'Bebê' : 'Baby'}</span>
                 </div>
                 {renderEvolutionCard(rookie)}

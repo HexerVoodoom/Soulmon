@@ -138,6 +138,7 @@ import { migrateCatalogHabitDaily } from '../utils/catalogHabitMigrate';
 import { loadCatalog } from '../data/catalogoCarga';
 import { concederFundador, sanitizeFundadorAvisados, sanitizeFundadorDias, sanitizeFundadorPremios, sanitizeFundadorUltimoDia } from '../utils/fundador';
 import { curarPosseEarlyAccess, sanitizeEaDias, sanitizeEaIds } from '../utils/earlyAccess';
+import { curarPosseNatal, sanitizeNatalDias, sanitizeNatalIds, sanitizeNatalPresentes } from '../utils/natal';
 import { sanitizeDefeatedElements } from '../utils/elementDex';
 import { sanitizeLibraryAck, type LibraryAck } from '../utils/libraryNew';
 import { sanitizeStrayPlayersSeen, type StrayPlayerSeen } from '../utils/strayPlayers';
@@ -148,6 +149,7 @@ import { sanitizeEssences, sanitizeEssenceSpent, sanitizeEssenceAway, type Essen
 import { sanitizeElementId, curarPocaoOrfa, devolverPocaoPendente } from '../utils/elementPotion';
 import { sanitizeSoulTestAnswers } from '../utils/soulTestAnswers';
 import { sanitizeRookieExclusivo, type RookieExclusivo } from '../utils/freeRookie';
+import { SURVEY_GRANT } from '../utils/vescaSurvey';
 import { sanitizeVoiceMode, type SoulmonVoiceMode } from '../utils/soulmonCharacter';
 import type { Answers } from '../utils/soulProfile/personality/types';
 import { sanitizeBitsCat } from '../utils/currencies';
@@ -781,6 +783,11 @@ export interface GameState {
   eaDias?: string[];
   eaPremios?: string[];
   eaAvisados?: string[];
+  /** NATAL (§P3-NATAL, `utils/natal.ts`): dias de dezembro, prêmios e presentes CONFIRMADOS PELO SERVIDOR, e popups já vistos. */
+  natalDias?: string[];
+  natalPremios?: string[];
+  natalPresentes?: number;
+  natalAvisados?: string[];
   /** 🌳 TALENTOS do usuário (Combate v3 / PR7). Um id por GRAU comprado (`utils/talents.ts`); o resto (pontos, bônus) é
    *  derivado do Vínculo (`bondLevelFor(totalXP)`, nunca persistido). Vetor inválido é descartado na carga e no servidor
    *  (`functions/api/save.js`). Sobrevive à degeneração. Leitura: `?? []`. */
@@ -1398,7 +1405,7 @@ function hydrateSave(rawState: Partial<GameState>): GameState {
     new Date(),
   );
   // 🔄 Concessão única do beta (`utils/betaResetGrant.ts`): idempotente pela flag `grants`.
-  return devolverPocaoPendente(curarPosseEarlyAccess(concederFundador(applyBetaResetGrant({
+  return devolverPocaoPendente(curarPosseNatal(curarPosseEarlyAccess(concederFundador(applyBetaResetGrant({
         ...loadedState,
         // Não basta ser array: cada ITEM é percorrido sem checagem (a virada faz
         // `activity.steps.length`). Item irrecuperável é DESCARTADO.
@@ -1973,7 +1980,11 @@ function hydrateSave(rawState: Partial<GameState>): GameState {
         eaDias: sanitizeEaDias(loadedState.eaDias),
         eaPremios: sanitizeEaIds(loadedState.eaPremios),
         eaAvisados: sanitizeEaIds(loadedState.eaAvisados),
-      } as GameState))));
+        natalDias: sanitizeNatalDias(loadedState.natalDias),
+        natalPremios: sanitizeNatalIds(loadedState.natalPremios),
+        natalPresentes: sanitizeNatalPresentes(loadedState.natalPresentes),
+        natalAvisados: sanitizeNatalIds(loadedState.natalAvisados),
+      } as GameState)))));
 }
 
 /** Estado de instalação nova. Também é o fallback de qualquer falha de carga. */
@@ -2038,6 +2049,10 @@ function freshGameState(): GameState {
       eaDias: [],
       eaPremios: [],
       eaAvisados: [],
+      natalDias: [],
+      natalPremios: [],
+      natalPresentes: 0,
+      natalAvisados: [],
       guildDonatedItem: null,
       claReceipts: [],
       bosqueArvores: {},
@@ -2415,6 +2430,8 @@ export function GameStateProvider({ children }: { children: ReactNode }) {
         if (resultado.ok) { falhaJaAvisada.current = null; marcarSincronizado(versaoDaMudanca); publicarPerfil();
           // L03-01: presente creditado só é confirmado ao servidor (ack) depois que o crédito está NA NUVEM. Não toca o estado (R-1).
           if ((readLocal(STORAGE_KEYS.GIFTS_CREDITED) ?? '').includes('"aPartirDaVersao"')) void import('../utils/giftsCredited').then(m => m.confirmarAteVersao(versaoDaMudanca)).catch(() => {});
+          // Pesquisa da Vesca: só confirma se a poção está no estado que ACABOU de subir (o `gameState` deste POST).
+          if (readLocal(STORAGE_KEYS.SURVEY_ACK_PENDENTE) && gameState.grants?.[SURVEY_GRANT]) void import('../utils/surveyAck').then(m => m.confirmarSurveyAck()).catch(() => {});
           return; }
         // 410: a conta foi excluída. Não é aviso — é parada: limpa, desloga e
         // volta ao portão (não toca em `setGameState`, R-1 respeitado).

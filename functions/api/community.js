@@ -71,6 +71,8 @@ import {
   MAX_FRIENDS, MAX_IN, MAX_OUT, GIFT_BITS, lerConvites, gravarConvites, ligarAmizade, desfazerAmizade, espelharAmizades,
   presentesDeHoje, marcarPresenteDeHoje, reivindicarPresenteDoDia, lerNotas, anotarPresente, marcarNotasVistas, tzDe, diaDe, lembrarTz, reservarRecebimento, GIFT_DAILY_CAP,
 } from './_amigos.js';
+import { diaBrasilia } from './_earlyAccess.js';
+import { natalAtivo } from './_natal.js';
 import { duelSide, maxLevelFor, simulateDuel, DUEL_PENDING_MS, DUEL_SAVE_MAX_CHARS } from './_duel.js';
 import { HONRA_PONTOS_VITORIA, HONRA_PONTOS_DEFESA, ganhoDePontos, ganhoPorRank } from './_honra.js';
 import { sanitizarNomeDeGuilda, coopOfKey, renovarCartao } from './_coop.js';
@@ -1967,8 +1969,19 @@ async function handleCommunity(context) {
       if (hoje.includes(friendSave) || (me.giftLog && me.giftLog[friendSave] === diaMeu)) return json({ error: 'already gifted today' }, 429);
       const reivindicacao = await reivindicarPresenteDoDia(env, id, friendSave, diaMeu);
       if (!reivindicacao.ok) return json({ error: 'already gifted today' }, 429);
+      // Natal (§P3-NATAL): presente aceito dentro da janela do servidor conta; amigo simulado não. Falha aqui não derruba o presente.
+      /** @type {string | undefined} */
+      let diaNatal = diaBrasilia(Date.now());
       try {
-        await marcarPresenteDeHoje(env, id, friendSave, diaMeu);
+        const amigo = diaNatal && natalAtivo(diaNatal) ? await getProfile(env, friendSave) : null;
+        if (!amigo || amigo.simulated === true) diaNatal = undefined;
+      } catch (err) {
+        console.warn('gift: presente fora da contagem de Natal', { erro: String(err?.message ?? err) });
+        diaNatal = undefined;
+      }
+      try {
+        // Trava por remetente: dois amigos em paralelo não sobrescrevem a lista/contador um do outro (por isolate).
+        await withDuelLock(`gsent:${id}`, () => marcarPresenteDeHoje(env, id, friendSave, diaMeu, diaNatal));
       } catch (err) {
         await reivindicacao.soltar();
         throw err;

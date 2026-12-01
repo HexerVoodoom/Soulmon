@@ -9,9 +9,10 @@ import { setTxLanguage } from '../utils/i18n';
 import { VescaSurveyDoor } from './VescaSurvey';
 
 const calls = vi.hoisted(() => ({ fn: vi.fn() }));
+const nuvem = vi.hoisted(() => ({ ok: true, envios: 0 }));
 vi.mock('../utils/entitlements', async (orig) => ({ ...(await orig<object>()), surveyCall: calls.fn }));
 vi.mock('../utils/cloudSave', () => ({
-  cloudSave: () => Promise.resolve({ ok: true }), cloudSaveComRetry: () => Promise.resolve({ ok: true }),
+  cloudSave: () => Promise.resolve({ ok: true }), cloudSaveComRetry: () => { nuvem.envios++; return Promise.resolve(nuvem.ok ? { ok: true } : { ok: false, kind: 'server', avisaJogador: false }); },
   emailToSaveId: async () => 'x', adoptCloudSave: async () => false,
 }));
 
@@ -22,7 +23,7 @@ const montar = (lang: 'pt-BR' | 'en-US' = 'pt-BR', onAutoClose?: () => void) => 
 const q = (s: string) => document.querySelector<HTMLInputElement>(s)!;
 const marcar = (pergunta: string, v: string) => fireEvent.click(q(`[data-survey-q="${pergunta}"] input[value="${v}"]`));
 
-beforeEach(() => { installDomGlobals(); localStorage.clear(); localStorage.setItem(STORAGE_KEYS.GAME_STATE, JSON.stringify({ activities: [], tasks: [] })); calls.fn.mockReset(); });
+beforeEach(() => { installDomGlobals(); localStorage.clear(); localStorage.setItem(STORAGE_KEYS.GAME_STATE, JSON.stringify({ activities: [], tasks: [] })); localStorage.setItem(STORAGE_KEYS.SAVE_ID, 'a'.repeat(32)); calls.fn.mockReset(); nuvem.ok = true; nuvem.envios = 0; });
 afterEach(cleanup);
 
 describe('Pesquisa da Vesca', () => {
@@ -48,14 +49,28 @@ describe('Pesquisa da Vesca', () => {
     expect(q('[data-survey-q="nps"] input[value="9"]').checked).toBe(true);
     expect(inv['potion:fogo']).toBeUndefined();
     fireEvent.click(q('[data-survey-send]'));
-    await waitFor(() => expect(calls.fn).toHaveBeenCalledWith('survey-ack', {}));
+    await waitFor(() => expect(inv['potion:fogo']).toBe(1));
+    expect(calls.fn).not.toHaveBeenCalledWith('survey-ack', {}); // ainda não subiu à nuvem
+    await waitFor(() => expect(calls.fn).toHaveBeenCalledWith('survey-ack', {}), { timeout: 12_000 });
+    await waitFor(() => expect(localStorage.getItem(STORAGE_KEYS.SURVEY_ACK_PENDENTE)).toBeNull());
     expect(inv['potion:fogo']).toBe(1);
     expect(grants?.[SURVEY_GRANT]).toBe(true);
     expect(q('[data-pocao-criada] [data-pocao-texto]')).not.toBeNull();
     expect(q('[data-survey-send]')).toBeNull();
     expect(calls.fn.mock.calls.filter(c => c[0] === 'survey-ack')).toHaveLength(1);
     expect(calls.fn.mock.calls[1][1].answers).toMatchObject({ nps: '9', favorites: ['tasks', 'focus'], blockers: ['nothing'] });
-  });
+  }, 30_000);
+
+  it('save que não sobe à nuvem: sem ack, e a marca fica para o próximo', async () => {
+    nuvem.ok = false;
+    calls.fn.mockResolvedValue({ ok: true, eligible: true, done: true, element: 'fogo', delivered: false });
+    montar();
+    await waitFor(() => expect(inv['potion:fogo']).toBe(1));
+    const antes = nuvem.envios;
+    await waitFor(() => expect(nuvem.envios).toBeGreaterThan(antes), { timeout: 12_000 });
+    expect(calls.fn.mock.calls.filter(c => c[0] === 'survey-ack')).toHaveLength(0);
+    expect(localStorage.getItem(STORAGE_KEYS.SURVEY_ACK_PENDENTE)).toBe('1');
+  }, 20_000);
 
   it('respondida: a porta some e não entrega de novo; não-beta, erro e sem save de não-beta: nada', async () => {
     for (const resposta of [

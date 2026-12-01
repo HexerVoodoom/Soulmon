@@ -213,3 +213,10 @@ describe('fecho sem som-champion, sorteio com folga da barra fixa, pop-up opaco'
     expect(css).toMatch(/\.popup\[data-popup\]::backdrop \{ background: #030a0a;/);
   });
 });
+
+describe('redirecionamentos', () => {
+  it('nenhum destino comeca pelo que o visitante digitou (redirecionamento aberto)', () => {
+    const regras = readFileSync('edge/_redirects', 'utf8').split(/\r?\n/).filter((l) => !l.startsWith('#'));
+    for (const r of regras) expect(r).not.toMatch(/\s\/:/);
+  });
+});

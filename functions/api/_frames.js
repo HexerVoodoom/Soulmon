@@ -43,6 +43,8 @@ export const FRAME_IDS = new Set([
   'beta-tester-moldura',
   // Prêmio do early access (29/11/2026, 7 dias ativos). Espelho de `earlyAccessCatalogo.ts`.
   'ea-moldura',
+  // Prêmio do Natal (§P3-NATAL). Espelho de `natalCatalogo.ts`.
+  'natal-moldura',
 ]);
 
 /** Id de moldura do catalogo ou `null`. */

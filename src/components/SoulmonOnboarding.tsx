@@ -41,6 +41,8 @@ import { DEFAULT_SLEEP_WINDOW, onboardingSleepWindow } from '../utils/restSetup'
 import type { RestWindow } from '../utils/restWindow';
 import { STORAGE_KEYS } from '../utils/storageKeys';
 import { readLocal, writeLocal, writeJson, removeLocal } from '../utils/safeStorage';
+import { lerOraculo } from '../utils/leituraOraculo';
+import { guardarRookiePendente } from '../utils/rookiePendente';
 import { readOracleDraft, writeOracleDraft, clearOracleDraft } from '../utils/oracleDraft';
 import { readGateDraft, writeGateDraft, clearGateDraft } from '../utils/gateDraft';
 import {
@@ -1070,60 +1072,13 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
     });
   };
 
-  /** A leitura do oráculo (local, sem IA): serve ao ritual pago e ao prompt do rookie de quem tem vaga. */
-  const lerOraculo = async (finalTest: SoulAnswers) => {
-    // O motor da leitura (utils/soulProfile/) puxa a engine de efemérides e é
-    // pesado — vem por import DINÂMICO, aqui na tela de geração, que é o único
-    // momento do app em que ele é necessário e o único em que já existe uma
-    // animação cobrindo a espera.
-    const { buildSoulProfile } = await import('../utils/soulProfile');
-    // O perfil de alma é montado NOS DOIS caminhos: mesmo sem o teste longo,
-    // ele traz o mapa astral REAL e a numerologia completa, que já são melhores
-    // que o ascendente estimado do motor antigo. O que muda é a camada
-    // psicométrica: com as 20 respostas ela existe; sem elas (rascunho antigo
-    // de quem recusou o teste quando ele era opcional), os traços ficam
-    // neutros e quem decide são o céu de nascimento, o nome e as 6 respostas.
-    const soulProfile = birthCity
-      ? buildSoulProfile({
-        fullName: fullName.trim(),
-        birthDate,
-        birthTime,
-        timeUnknown,
-        placeLabel: birthPlace,
-        latitude: birthCity.latitude,
-        longitude: birthCity.longitude,
-        timeZone: birthCity.timeZone,
-      }, finalTest)
-      : undefined;
-
-    const input: OracleInput = {
-      fullName: fullName.trim(), birthDate, birthTime, birthPlace,
-      // As 6 do ritual entram na leitura sempre (com os 20 itens, que desde
-      // 01/10/2026 todo mundo responde, por cima).
-      answers,
-      // ⚰️ `favoriteCreature` não é mais coletado no ritual (ver FAVORITE_STEP).
-      // Texto do jogador no prompt só depois do Renascimento.
-      soulProfile,
-    };
-    let r: OracleResult;
-    if (soulProfile) {
-      // Pipeline completo: distribui os pontos na ficha do class-system,
-      // captura o companheiro e busca a criatura-inspiração no bestiário —
-      // a geração da criatura já sai alinhada com tudo isso.
-      const { generateOracleComplete } = await import('../utils/soulProfile');
-      const complete = await generateOracleComplete(input);
-      r = complete.result;
-    } else {
-      r = await generateOracleAsync(input);
-    }
-    return { r, input };
-  };
+  const dadosDaLeitura = (finalTest: SoulAnswers) => ({ fullName, birthDate, birthTime, timeUnknown, birthPlace, birthCity, answers, testAnswers: finalTest });
 
   // `finalTest` existe porque o último item do teste dispara a geração no MESMO
   // clique que o responde: o `testAnswers` do estado ainda é o anterior nesse
   // instante, e sem isso a 20ª resposta nunca chegava ao perfil de alma.
   const doGenerate = async (finalTest: SoulAnswers = testAnswers) => {
-    const { r, input } = await lerOraculo(finalTest);
+    const { r, input } = await lerOraculo(dadosDaLeitura(finalTest));
     const completo = !!input.soulProfile;
     setResult(r);
     setEscolha({ original: r, input, completo });
@@ -1616,9 +1571,9 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
         new Promise<boolean>(r => window.setTimeout(() => r(false), REVEAL_WAIT_MS)),
       ]));
       if (temVaga) {
-        // A promessa depende deste prompt no save: 1ª falha pede outro toque; 2ª recarrega uma vez (o import volta); depois, entra.
+        // A promessa depende deste prompt no save: 1ª falha pede outro toque; 2ª recarrega uma vez (o import volta); depois, entra e retoma em outra abertura.
         try {
-          const st = (await lerOraculo(testAnswers)).r.creature.stages.find(x => x.stage === 'rookie');
+          const st = (await lerOraculo(dadosDaLeitura(testAnswers))).r.creature.stages.find(x => x.stage === 'rookie');
           if (!st?.imagePrompt) throw new Error('sem prompt de rookie');
           rookieExclusivo = { imagePrompt: st.imagePrompt, imagePromptFallback: st.imagePromptFallback };
         } catch (err) {
@@ -1634,6 +1589,8 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
               return;
             }
           }
+          // Falhou de vez: entra agora e as próximas aberturas retomam a leitura (prazo curto, `rookiePendente.ts`).
+          guardarRookiePendente(dadosDaLeitura(testAnswers));
         }
       }
       // O trecho do portao acabou. Rascunho velho aqui faria uma instalacao

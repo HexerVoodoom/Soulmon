@@ -1,4 +1,4 @@
-// Copy da Versão C (landing de aquisição, /beta/c/ e /beta/en/c/). Fatos continuam vindos de textos.ts / FEATURE_TRUTH.md;
+// Copy da Versão C (landing de aquisição, /c/ e /en/c/). Fatos continuam vindos de textos.ts / FEATURE_TRUTH.md;
 // o que não está no repo está marcado com "CONFERIR" para o dono confirmar (ver relatório da entrega).
 // Recompensa: decisão do dono (23/11): quem testar o beta recebe 4 itens (moldura, retrato, cristal, fundo). Seção "Prêmios do beta" (premios),
 // com arte em public/premios/ e flag PREMIOS_BETA em LandingB.astro.
