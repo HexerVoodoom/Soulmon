@@ -306,7 +306,7 @@ import { isOnboardingVelado, sanitizeStageId } from './utils/bbStage';
 type BBPoolMod = { sortearBB: typeof import('./data/bbPool').sortearBB; BB_POOL_ART: typeof import('./data/bbPoolArt').BB_POOL_ART };
 const carregarBBPool = (): Promise<BBPoolMod> => Promise.all([import('./data/bbPool'), import('./data/bbPoolArt')]).then(([a, b]) => ({ sortearBB: a.sortearBB, BB_POOL_ART: b.BB_POOL_ART }));
 import { gerarBBExclusivo, gerarBBPeloPipeline } from './utils/bbNascimento';
-import { pedirFreeRookie } from './utils/freeRookie';
+import { pedirFreeRookie, sanitizeRookieExclusivo, semRookieGratis } from './utils/freeRookie';
 import { useBBExclusivo } from './hooks/useBBExclusivo';
 import { useVescaSurveyAuto } from './hooks/useVescaSurveyAuto';
 import { SURVEY_AUTO_GRANT, SURVEY_GRANT } from './utils/vescaSurvey';
@@ -1188,18 +1188,22 @@ export default function App() {
     const id = setInterval(() => setAgoraCristal(Date.now()), 30_000);
     return () => clearInterval(id);
   }, [cristal]);
-  const promptRookie = stagesDoSprite?.find(st => st.stage === 'rookie');
-  const esperaRookie = precisaRookieGratis({ velado: veladoOn, crystal: cristal, geraProprio: temArtePropria, temPrompt: !!promptRookie, library: spriteAcervo });
-  // ONBOARDING_VELADO: o pedido do rookie grátis parte do CRISTAL (no toque ou na volta ao app). Falha = segue com o inicial pronto.
+  const promptRookie = gameState.rookieExclusivo;
+  // Quem compra segue a regra de pagante: o grátis nunca é pedido para conta paga.
+  const esperaRookie = precisaRookieGratis({ crystal: cristal, stage: gameState.evolutionStage, geraProprio: temArtePropria || gameState.accountTier === 'paid', temPrompt: !!promptRookie, library: spriteAcervo });
+  // Rookie exclusivo grátis: parte do cristal ou, se falhou, de uma abertura seguinte. Falha = segue com o inicial pronto.
   useEffect(() => {
     if (!esperaRookie || !promptRookie || freeRookie !== 'idle') return;
     setFreeRookie('loading');
     const dayKey = playerDayKey(new Date(), gameState.playerDayTz);
     void pedirFreeRookie(promptRookie.imagePrompt, promptRookie.imagePromptFallback).then(image => {
-      if (image) updateSpriteLibrary(prev => recordSprite(prev, { url: image, formId: 'rookie', at: Date.now() }, { adopt: 'now', dayKey }));
+      // Resposta que chega depois da revelação paga (que apaga o `rookieExclusivo`) é descartada.
+      if (image) setGameState(prev => (prev.rookieExclusivo
+        ? { ...prev, spriteLibrary: recordSprite(prev.spriteLibrary ?? emptySpriteLibrary(), { url: image, formId: 'rookie', at: Date.now() }, { adopt: 'now', dayKey }) }
+        : prev));
       setFreeRookie('done');
     });
-  }, [esperaRookie, promptRookie, freeRookie, gameState.playerDayTz, updateSpriteLibrary]);
+  }, [esperaRookie, promptRookie, freeRookie, gameState.playerDayTz, setGameState]);
   const cristalFase: CrystalPhase | null = !cristal ? null
     : freeRookie === 'loading' || (esperaRookie && freeRookie === 'idle') ? 'gerando'
     : crystalPhase({
@@ -5876,9 +5880,11 @@ export default function App() {
          gera sprite) pediria a forma inicial de novo e entregaria outro bicho.
          `adopt: 'now'` porque aqui também não há história a proteger: é a
          primeira criatura autoral deste save. */
-      spriteLibrary: revealSprite
-        ? recordSprite(prev.spriteLibrary ?? emptySpriteLibrary(), revealSprite, { adopt: 'now' })
-        : prev.spriteLibrary,
+      spriteLibrary: (() => {
+        const lib = prev.rookieExclusivo && prev.spriteLibrary ? semRookieGratis(prev.spriteLibrary) : prev.spriteLibrary;
+        return revealSprite ? recordSprite(lib ?? emptySpriteLibrary(), revealSprite, { adopt: 'now' }) : lib;
+      })(),
+      rookieExclusivo: undefined,
       soulmonMeta: {
         ...prev.soulmonMeta,
         seed: result.seed,
@@ -7547,6 +7553,7 @@ export default function App() {
         // 01/10/2026 (dono): as 20 do teste longo entram no save também no
         // grátis — o upgrade não pergunta de novo (`utils/soulTestAnswers.ts`).
         soulTestAnswers: sanitizeSoulTestAnswers(data.soulTestAnswers) ?? prev.soulTestAnswers,
+        rookieExclusivo: sanitizeRookieExclusivo(data.rookieExclusivo),
         ...catalogSeen,
         ...restDoOnboarding(prev),
         // Prova do consentimento (timestamp + versão dos documentos). Vem do

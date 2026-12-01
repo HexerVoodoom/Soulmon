@@ -18,11 +18,13 @@ describe('voltar ao app com o Soulmon no cristal', () => {
   });
 
   it('o rookie grátis interrompido é pedido de novo, a partir do save', () => {
-    const base = { velado: true, crystal: cristal, geraProprio: false, temPrompt: true, library: emptySpriteLibrary() };
+    const base = { crystal: cristal, stage: 'bb', geraProprio: false, temPrompt: true, library: emptySpriteLibrary() };
     expect(precisaRookieGratis(base)).toBe(true);
     expect(precisaRookieGratis({ ...base, library: com(toque.getTime() + 1) })).toBe(false);
     expect(precisaRookieGratis({ ...base, geraProprio: true })).toBe(false);
-    expect(precisaRookieGratis({ ...base, velado: false })).toBe(false);
+    expect(precisaRookieGratis({ ...base, temPrompt: false })).toBe(false);
+    // geração que falhou: já no rookie, tenta de novo
+    expect(precisaRookieGratis({ ...base, crystal: null, stage: 'rookie' })).toBe(true);
     expect(precisaRookieGratis({ ...base, crystal: null })).toBe(false);
   });
 

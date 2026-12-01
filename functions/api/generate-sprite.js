@@ -829,9 +829,12 @@ async function onRequestPostBruto({ request, env }) {
       regenId = id;
       regenCredits = r.credits;
     }
+    // Rookie grátis (`__freeGen`): não ocupa o teto por forma nem o cache `sprite:img:` do `rookie`, que são da compra (a
+    // revelação paga). Quem limita as tentativas dele é `_freeGen.js`; a arte dele mora em `freeGen:<saveId>`.
+    const gratis = env.__freeGen === true;
     // O bb fica fora do vitalício (nascimento e troca): recusas repetidas dia a dia consumiriam a árvore inteira e travariam a conta.
     const cota = regenPago ? { regenPaid: true } : formId === 'bb' ? { semVitalicio: true, bb: true } : null;
-    const gate = await guardAiRequest(request, env, 'sprite', id, 1, formId, null, cota);
+    const gate = await guardAiRequest(request, env, 'sprite', id, 1, gratis ? null : formId, null, cota);
     if (!gate.ok) {
       if (formId === 'bb' && ['ai-daily-limit', 'ai-monthly-budget-reached', 'ai-daily-budget-reached'].includes(gate.reason)) await marcarBBFalhou(env, id);
       return Response.json(
@@ -870,7 +873,7 @@ async function onRequestPostBruto({ request, env }) {
         image = republicada;
       }
       const cachear = async () => {
-        if (typeof formId !== 'string' || !formId) return;
+        if (gratis || typeof formId !== 'string' || !formId) return;
         await guardarFonteBruta(env, id, formId, fonteBruta);
         try {
           await kvOrThrow(env).put(

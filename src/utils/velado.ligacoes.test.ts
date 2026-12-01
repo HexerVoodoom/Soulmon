@@ -3,7 +3,8 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 const aiFetch = vi.fn();
 vi.mock('./aiClient', () => ({ aiFetch: (...a: unknown[]) => aiFetch(...a) }));
 
-import { pedirFreeRookie } from './freeRookie';
+import { pedirFreeRookie, semRookieGratis } from './freeRookie';
+import { emptySpriteLibrary } from './spriteLibrary';
 import { refreshVeladoTester } from './veladoTester';
 import { isOnboardingVelado, setVeladoTester } from './bbStage';
 import { sortearBB } from '../data/bbPool';
@@ -39,5 +40,16 @@ describe('ligação 3: free-rookie', () => {
     expect(await pedirFreeRookie('p')).toBeNull();
     aiFetch.mockRejectedValue(new Error('rede'));
     expect(await pedirFreeRookie('p')).toBeNull();
+  });
+});
+
+describe('revelação paga depois do rookie grátis', () => {
+  it('tira só o rookie do acervo (vigente, anterior e ajuste pendente)', () => {
+    const e = (formId: string) => ({ url: `https://x/${formId}.png`, formId, at: 1 });
+    const lib = { ...emptySpriteLibrary(), sprites: { rookie: e('rookie'), bb: e('bb') }, previousSprites: { rookie: e('rookie') }, pendingTune: { formId: 'rookie', sinceDay: '' } };
+    const r = semRookieGratis(lib);
+    expect(Object.keys(r.sprites)).toEqual(['bb']);
+    expect(r.previousSprites).toEqual({});
+    expect(r.pendingTune).toBeNull();
   });
 });
