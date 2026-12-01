@@ -7248,3 +7248,5 @@ O gauge de evolução passa de 30/45/60 para **55/135/200** (rookie/champion/ult
 
 - **Claro:** a área do Soulmon na Home é delimitada por moldura CSS (borda turquesa, fio de cobre, duas folhinhas nos cantos de cima; sem engrenagem), com a arte recortada no mesmo retângulo. Substitui o degradê do H8.
 - **Escuro:** sem mudança. A máscara da arte (`CENA_ARTE_MASK`), comum aos dois temas, ficou.
+
+**§P5-BB-POOL (01/12/2026, correção):** a arte do BB do pool (`/assets/…`) passa a entrar no acervo, só na forma `bb`; antes era descartada e o Soulmon ficava no cristal. Limite: a URL salva leva o hash do arquivo; se a arte do pool for trocada, essa entrada precisa ser refeita.
