@@ -2614,6 +2614,7 @@ export default function App() {
       evolveTask: evolveModalStage !== null && evolutionCeremony === null,
       evoStats: evoStatsShown !== null && evolutionCeremony === null,
       elementoNovo: (elemMostrados !== null || elemPendentes.length > 0) && evolutionCeremony === null && evolveModalStage === null && evoStatsShown === null && evoRecap === null && elementoNovoPodeAbrir(elemEsperaSaida, currentView, areaAtividade),
+      bbDemora: bbEspera.demorando && currentView === 'home' && evolutionCeremony === null, // nunca por cima de outra folha
       groveMilestone: Boolean(grovePendente),
       messenger: mailToAnnounce.length > 0 && !mailOpen,
       dream: Boolean(morningDream),
@@ -2703,6 +2704,7 @@ export default function App() {
         case 'evoRecap': setEvoRecap(null); break;
         case 'areaIntro': setAreaIntroShown(null); break;
         case 'vescaSurvey': setSurveyAutoOpen(false); break;
+        case 'bbDemora': bbEspera.esperar(); break;
         case 'mapTutorial': setMapTutorialShown(false); break;
         case 'unlockToast': setUnlockToastIds([]); break;
         case 'noticeToast': setNoticeKey(null); break;
@@ -10942,7 +10944,11 @@ export default function App() {
           />
         </Suspense>
       )}
-      {bbEspera.demorando && <Suspense fallback={null}><BBDemorando language={language} ocupado={bbEspera.escolhendo} dourado={bbEspera.oferta.dourado} entregue={bbEspera.oferta.entregue} onEsperar={bbEspera.esperar} onGenerico={bbEspera.pegarGenerico} /></Suspense>}
+      {interstitial === 'bbDemora' && bbEspera.demorando && (
+        <PresentationSlot id="bbDemora" onFail={() => presentation.fail('bbDemora')} fallback={null}>
+          <BBDemorando language={language} ocupado={bbEspera.escolhendo} dourado={bbEspera.oferta.dourado} entregue={bbEspera.oferta.entregue} onEsperar={bbEspera.esperar} onGenerico={bbEspera.pegarGenerico} />
+        </PresentationSlot>
+      )}
       <Toaster richColors />
       {/* Depois do Toaster: o efeito deste roda com ele já inscrito. */}
       <AoMontar avisar={setToasterMontado} />
