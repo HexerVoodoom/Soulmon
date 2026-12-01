@@ -175,7 +175,7 @@ export async function emailToSaveId(email) {
  * lápide sai e a chamada segue (`gateTombstone`). Sem projectId não há
  * `auth_time`, logo lápide vigente sempre bloqueia.
  *
- * @returns {Promise<{ ok: true, enforced: boolean, email?: string, authTime?: number,
+ * @returns {Promise<{ ok: true, enforced: boolean, email?: string, authTime?: number, provider?: string,
  *                     tombstone: { deleted: boolean, reopened: boolean, at?: number } }
  *                 | { ok: false, enforced: boolean, status: 401 | 403 | 410,
  *                     reason: 'unauthenticated' | 'forbidden' | 'account-deleted' | 'beta-closed', deletedAt?: number }>}
