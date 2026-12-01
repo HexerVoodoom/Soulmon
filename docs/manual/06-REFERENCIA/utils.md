@@ -5146,5 +5146,5 @@ Perguntas e textos da pesquisa da Vesca (`surveyQuestions`, ids em paridade com 
 **Chamado por:** `App.tsx`, `GameStateContext.tsx`, `cloudSave.ts`. **Régua:** `src/components/NatalSheet.render.test.tsx`.
 
 ### `src/utils/natalCatalogo.ts`
-**Dono de:** o catálogo visual (chunk lazy) dos prêmios de Natal: fundo, moldura, duas decorações. Arte PLACEHOLDER.
+**Dono de:** o catálogo visual (chunk lazy) dos prêmios de Natal: fundo, moldura, duas decorações. Arte final aprovada (01/12/2026).
 **Chamado por:** `catalogosNovos.ts`, `EarlyAccessAvisoModal.tsx`. **Régua:** `src/assets/artMaps.contract.test.ts`.

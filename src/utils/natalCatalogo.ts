@@ -1,5 +1,5 @@
-// Catálogo visual dos prêmios de Natal (chunk lazy, entra por `catalogosNovos.ts`; a lógica é `natal.ts`). Arte PLACEHOLDER
-// (`docs/design/ARTE-NATAL-PLACEHOLDERS.md`): a final entra com os MESMOS nomes de arquivo (a moldura é achada pelo id nas duas pastas).
+// Catálogo visual dos prêmios de Natal (chunk lazy, entra por `catalogosNovos.ts`; a lógica é `natal.ts`). Arte final aprovada
+// (`docs/design/ARTE-NATAL.md`): troca de arte mantém os MESMOS nomes de arquivo (a moldura é achada pelo id nas duas pastas).
 // NUNCA à venda: a posse vem só do servidor (`unlock` aponta para missão inexistente).
 import type { ShopItem } from './shop';
 import type { AvatarFrame } from './frames';
