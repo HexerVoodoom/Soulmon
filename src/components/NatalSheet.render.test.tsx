@@ -1,0 +1,49 @@
+// @vitest-environment jsdom
+import { describe, it, expect, vi, afterEach } from 'vitest';
+import { render, cleanup, fireEvent, screen } from '@testing-library/react';
+import { installDomGlobals } from '../test/renderEnv';
+import { NatalSheet } from './NatalSheet';
+import { EarlyAccessAvisoModal } from './EarlyAccessAvisoModal';
+import { MapPage } from './nav/MapPage';
+import { setTxLanguage } from '../utils/i18n';
+import { aplicarNatal, natalPendentes, marcarNatalAvisados, NATAL_PREMIOS } from '../utils/natal';
+
+installDomGlobals();
+afterEach(() => { cleanup(); vi.useRealTimers(); });
+const estado = { natalDias: ['2026-12-01', '2026-12-02'], natalPresentes: 12, natalPremios: ['furn-natal-caixa'] };
+const mapa = () => render(<MapPage language="pt-BR" onOpenArea={() => {}} bits={0} emblems={0} credits={0} natal={estado} />);
+
+describe('Natal', () => {
+  it.each([['pt-BR', 'Ganho', 'Moldura Guirlanda'], ['en-US', 'Earned', 'Garland Frame']] as const)('tela %s: 4 metas, progresso e ganho', (language, ganho, nome) => {
+    setTxLanguage(language);
+    render(<NatalSheet language={language} natal={estado} onClose={() => {}} />);
+    const v = (id: string) => document.querySelector(`[data-natal-meta="${id}"] [data-natal-estado]`)?.textContent;
+    expect([v('natal-fundo'), v('furn-natal-caixa'), v('furn-natal-caixas')]).toEqual(['2/10', ganho, '12/25']);
+    expect(document.body.textContent).toContain(nome);
+    expect(document.querySelectorAll('[data-natal-meta]')).toHaveLength(4);
+  });
+  it.each([['2026-12-15T02:59:00Z', false], ['2026-12-15T03:00:00Z', true], ['2027-01-06T02:59:00Z', true], ['2027-01-06T03:00:00Z', false]])('porta no Mapa em %s = %s', (iso, tem) => {
+    vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date(iso));
+    mapa();
+    expect(!!document.querySelector('[data-natal-porta]')).toBe(tem);
+  });
+  it('a porta abre a tela', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date('2026-12-20T12:00:00Z'));
+    setTxLanguage('pt-BR');
+    mapa();
+    fireEvent.click(document.querySelector('[data-natal-porta]')!);
+    expect(await screen.findByText('Pilha de presentes')).toBeTruthy();
+  });
+  it.each(NATAL_PREMIOS)('aviso de %s: título de Natal; equipar só fundo e moldura', id => {
+    render(<EarlyAccessAvisoModal language="pt-BR" premio={id} onClose={() => {}} onEquip={() => {}} />);
+    expect(document.body.textContent).toContain('Prêmio de Natal');
+    expect(!!document.querySelector('[data-ea-equip]')).toBe(id === 'natal-fundo' || id === 'natal-moldura');
+  });
+  it('resposta do servidor aplica posse e avisa uma vez', () => {
+    const s = aplicarNatal({}, { dias: [], premios: ['natal-moldura'], presentes: 0 });
+    expect(s).toMatchObject({ ownedFrames: ['natal-moldura'] });
+    expect(natalPendentes(s)).toEqual(['natal-moldura']);
+    expect(natalPendentes(marcarNatalAvisados(s, ['natal-moldura']))).toEqual([]);
+    expect(aplicarNatal(s, { dias: [], premios: [], presentes: 0 })).toBe(s);
+  });
+});

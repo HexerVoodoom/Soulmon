@@ -8,10 +8,11 @@ import { describe, it, expect, vi, beforeAll, beforeEach, afterEach } from 'vite
 import { onRequestPost as billing } from './billing.js';
 import { onRequestPost as chat } from './chat.js';
 import { onRequestGet as config } from './config.js';
-import { SUBSCRIPTION_SKU, _resetPlayTokenCache } from './_billing.js';
+import { _resetPlayTokenCache } from './_billing.js';
 import { ENT_PREFIX } from './_entitlements.js';
 import { flagOn, isBillingDisabled, isChatDisabled, BILLING_DISABLED_MESSAGE } from './_killSwitch.js';
 
+const SUBSCRIPTION_SKU = 'soulmon_member_1m';
 const ID = 'a'.repeat(32);
 const OUTRO = 'b'.repeat(32);
 const PACKAGE = 'com.soulmon';

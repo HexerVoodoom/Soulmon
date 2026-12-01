@@ -64,7 +64,7 @@ describe('Configurações — SubscriptionSection', () => {
   it('"Gerenciar assinatura" abre a Central de assinaturas da Play no SKU certo', async () => {
     renderWithCss(<SubscriptionSection language="pt-BR" />);
     const a = (await screen.findByRole('link', { name: 'Gerenciar assinatura' })) as HTMLAnchorElement;
-    expect(a.getAttribute('href')).toBe('https://play.google.com/store/account/subscriptions?sku=soulmon_cosmetic_quarterly&package=com.soulmon');
+    expect(a.getAttribute('href')).toBe('https://play.google.com/store/account/subscriptions?sku=soulmon_member_1m&package=com.soulmon');
     expect(a.getAttribute('rel')).toContain('noopener');
   });
 
@@ -108,8 +108,8 @@ describe('Configurações — SubscriptionSection', () => {
     vi.mocked(purchaseSubscription).mockResolvedValue({ ok: true, ent: { tier: 'demo', credits: 0, adsLeft: 3, admin: false, subActive: true, subUntil: Date.now() + 1e9 } });
     renderWithCss(<SubscriptionSection language="pt-BR" />);
     fireEvent.click(await screen.findByRole('button', { name: 'Assinar por R$ 9,90' }));
-    await waitFor(() => expect(screen.getByText(/O conjunto do trimestre está em Cenários e Decoração/)).toBeTruthy());
-    expect(purchaseSubscription).toHaveBeenCalledWith('soulmon_cosmetic_quarterly');
+    await waitFor(() => expect(screen.getByText(/O conjunto da assinatura está em Cenários e Decoração/)).toBeTruthy());
+    expect(purchaseSubscription).toHaveBeenCalledWith('soulmon_member_1m');
   });
 
   it('fechar a janela da Play é silêncio; pendente e erro têm texto próprio', async () => {
@@ -156,13 +156,13 @@ describe('Mercado — a vitrine "Do trimestre"', () => {
     expect(row.getAttribute('data-state')).toBe('locked');
     expect(row.getAttribute('role')).toBe('group');
     expect(row.getAttribute('aria-label')).toMatch(/bloqueado/);
-    expect(row.textContent).toMatch(/Faz parte da assinatura do trimestre/);
+    expect(row.textContent).toMatch(/ainda não está à venda/);
     expect(within(s).queryByRole('button', { name: /Resgatar/ })).toBeNull();
   });
 
   it('EN: locked explanation', () => {
     abrir({ stall: 'background', language: 'en-US' });
-    expect(shelf('bg')!.textContent).toMatch(/Part of the quarterly subscription/);
+    expect(shelf('bg')!.textContent).toMatch(/not on sale yet/);
   });
 
   it('com assinatura: "Resgatar" chama o resgate com o id — sem preço, sem Bits', () => {

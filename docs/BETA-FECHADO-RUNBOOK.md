@@ -14,7 +14,7 @@
 > #312 feat/sprite-pose, #313 feat/chat-soulmon-agente, #314 feat/assinatura-trimestral e
 > #310 este runbook. Os antigos marcadores "[conferir no PR]" foram trocados pelos valores
 > reais do código:
-> (a) assinatura trimestral `soulmon_cosmetic_quarterly`, R$ 9,90, sem trial, com
+> (a) assinatura (hoje `soulmon_member_1m`/`6m`/`12m`, ver 6.3), sem trial, com
 > RTDN em `/api/rtdn`; (b) fix de fuso (`dayKeyToDate`), tela de erro de rede via
 > `server.errorPath`, crash reporting próprio em `/api/crash` (diagnóstico **não
 > vinculado** à conta) e **remoção** de `SCHEDULE_EXACT_ALARM` (feita em #311: alarme inexato
@@ -399,25 +399,11 @@ beta ninguém é cobrado (licença de teste), mas o preço aparece na folha da P
 **Verificação:** os 4 *Ativos*; o US$ exibido de `soulmon.unlock.full` bate com a constante
 (senão muda-se a constante, não o console).
 
-### 6.3 Assinatura trimestral `[SQUAD pode fazer via Chrome com confirmação]`
+### 6.3 Assinaturas (Membership) `[SQUAD pode fazer via Chrome com confirmação]`
 
-**Monetizar -> Produtos -> Assinaturas -> Criar assinatura.**
-
-| Campo | Valor |
-|---|---|
-| ID do produto | `soulmon_cosmetic_quarterly` (exato; conferido: `SUBSCRIPTION_SKU` em `functions/api/_billing.js`) |
-| Nome | `Soulmon Cosmético Trimestral` / `Soulmon Cosmetic Quarterly` |
-| Plano base | ID livre (sugestão `quarterly`) — conferido: o app **não** lê o ID do plano; `BillingPlugin.kt` escolhe a oferta base sem fase grátis (`baseOffer`) e recusa (`no-base-offer`) se não houver; **Renovação automática**; período de faturamento **3 meses** |
-| Preço | **R$ 9,90** (BRL); deixe a Play converter as demais moedas |
-| **Oferta / teste gratuito** | **NENHUM.** Não crie oferta de introdução, trial nem "primeiro mês grátis" (regra D10 e R6 do threat model) |
-| Período de tolerância (grace) | Padrão da Play (o servidor concede em `IN_GRACE_PERIOD`) |
-| Benefícios (texto para o usuário) | "Itens cosméticos do trimestre (cenários e decoração). Não dá vantagem de jogo." |
-
-Ative o plano base. **Verificação:** produto e plano base *Ativos*, **sem** oferta alguma.
-
-> Divulgação pré-compra (compliance): na tela de compra do app deve constar o preço
-> localizado, "a cada 3 meses", "renova automaticamente" e "cancele na Play". Isso é do PR
-> da assinatura; **confira na tela** na Fase 8.
+Criar `soulmon_member_1m`, `soulmon_member_6m` e `soulmon_member_12m` (um plano base cada, **sem oferta/trial**):
+tabela e preços em `BILLING-SETUP.md` §8.1. **Verificação:** os 3 produtos e planos *Ativos*, sem oferta.
+A compra está escondida no app até a tela Membership.
 
 ---
 
@@ -529,9 +515,8 @@ No aparelho instalado pelo link do teste interno, logado com o Gmail de teste:
 1. Comprar `Desbloqueio completo` -> folha da Play com aviso de **compra de teste** ->
    concluir. `Configurações -> Conta e compras` mostra o tier pago.
 2. Comprar um pacote de créditos (consumível) -> créditos sobem.
-3. Assinar o trimestral: a tela mostra preço, "a cada 3 meses", renovação automática;
-   concluir. A vitrine do trimestre abre (só `bg`/`furniture`).
-4. Esperar a renovação acelerada de teste e ver o RTDN chegar (`wrangler tail`); a
+3. Assinatura: **não testável pelo app** até a tela Membership (compra escondida).
+4. Depois dela: esperar a renovação acelerada de teste e ver o RTDN chegar (`wrangler tail`); a
    assinatura **continua ativa depois de 3 dias** (prova do acknowledge).
 5. Desinstalar, reinstalar, **Restaurar compras**: tudo volta.
 

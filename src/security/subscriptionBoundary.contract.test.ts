@@ -25,10 +25,11 @@ const read = (rel: string) => readFileSync(join(ROOT, rel), 'utf8');
 /** Símbolos que só a vitrine/servidor da assinatura podem tocar. */
 const TOKENS = new RegExp([
   String.raw`\bsubUntil\b`, String.raw`\bsubActive\b`, String.raw`\bsubscriptionActive\b`,
-  String.raw`\bSUBSCRIPTION_(?:ITEMS|SKU|QUARTER)\b`,
+  String.raw`\b(?:SUBSCRIPTION_(?:ITEMS|SKU|QUARTER)|MEMBER_SKUS|SUB_PLANS)\b`,
   String.raw`\bisSubscription\w*`, String.raw`\bapplySubscription\w*`, String.raw`\bsubscriptionClaim\w*`,
   String.raw`\b(?:use|get)SubscriptionStatus\b`, String.raw`\bsetSubscriptionFromEntitlement\b`,
-  String.raw`\bent\.sub\b`, String.raw`\bsubscriptionsv2\b`,
+  String.raw`\bent\.subs?\b`, String.raw`\bsubscriptionsv2\b`,
+  String.raw`\b(?:subPlan|subSince|memberActive|isMemberActive|subChains)\b`,
   String.raw`['"]subscription['"]`,
 ].join('|'));
 
@@ -38,7 +39,9 @@ const ALLOWLIST: Record<string, string> = {
   'functions/api/_billing.js': 'catálogo + verificação na Google (subscriptionsv2)',
   'functions/api/_entitlements.js': 'grava e expõe a vigência (ent.sub / publicView)',
   'functions/api/billing.js': 'rota de verificação da assinatura',
+  'functions/api/_memberPack.js': 'pacote mensal (decisões M2/M3 do dono): só confere se a assinatura está ativa',
   'functions/api/rtdn.js': 'endpoint RTDN (Pub/Sub): reconsulta e fecha a vitrine',
+  'functions/api/account.js': 'exclusão de conta: anonimiza o claim de cada cadeia de assinatura',
   // cliente — vitrine, tela de Configurações e a ponte de compra
   'src/utils/shop.ts': 'catálogo do trimestre + UnlockReq { kind: "subscription" }',
   'src/utils/shopBuy.ts': 'recusa a COMPRA com moeda de item da assinatura',
@@ -116,7 +119,7 @@ describe('R5 — vigência da assinatura nunca é lida por regra de jogo', () =>
     const permitidas = [
       /^\s*import .* from '\.\/utils\/(?:subscription|subscriptionShop|playBilling)';?\s*$/,
       /\bsetSubscriptionFromEntitlement\(ent\);/,
-      /\breconcileSubscription\(SUBSCRIPTION_SKU\)\.then\(/,
+      /\breconcileSubscription\(MEMBER_SKUS\)\.then\(/,
       /\bconst subscription = useSubscriptionStatus\(\);/,
       /\bisShopItemUnlocked\(item, missionProgress, subscription\.active\)/,
       /\bapplySubscriptionClaim\(gameState, item, subscription\.active\)\.refused/,
@@ -142,10 +145,12 @@ describe('R5 — vigência da assinatura nunca é lida por regra de jogo', () =>
 describe('o catálogo do servidor não concede nada de jogo pela assinatura', () => {
   it('PRODUCTS: assinatura com grantTier null e grantCredits 0, e nenhum outro SKU virou assinatura', async () => {
     const caminho = '../../functions/api/_billing.js'; // variável: o arquivo é JS do servidor, sem .d.ts
-    const { PRODUCTS, SUBSCRIPTION_SKU } = await import(/* @vite-ignore */ caminho) as { PRODUCTS: Record<string, { kind?: string }>; SUBSCRIPTION_SKU: string };
-    expect(PRODUCTS[SUBSCRIPTION_SKU]).toMatchObject({ kind: 'subscription', grantTier: null, grantCredits: 0 });
-    const subs = Object.entries(PRODUCTS).filter(([, p]) => (p as { kind?: string }).kind === 'subscription');
-    expect(subs.map(([id]) => id)).toEqual([SUBSCRIPTION_SKU]);
+    const { PRODUCTS, MEMBER_SKUS } = await import(/* @vite-ignore */ caminho) as { PRODUCTS: Record<string, { kind?: string }>; MEMBER_SKUS: string[] };
+    const cliente = await import('../utils/subscription');
+    expect([...cliente.MEMBER_SKUS]).toEqual(MEMBER_SKUS);
+    const subs = Object.entries(PRODUCTS).filter(([, p]) => p.kind === 'subscription');
+    expect(subs.map(([id]) => id)).toEqual(['soulmon_member_1m', 'soulmon_member_6m', 'soulmon_member_12m']);
+    for (const [, p] of subs) expect(p).toMatchObject({ grantTier: null, grantCredits: 0 });
   });
 });
 
@@ -194,7 +199,7 @@ describe('documentação e textos jurídicos', () => {
   it('BILLING-SETUP traz o passo a passo do Console e as envs do RTDN', () => {
     const doc = read('docs/BILLING-SETUP.md');
     for (const s of [
-      'soulmon_cosmetic_quarterly', 'RTDN_AUDIENCE', 'RTDN_PUSH_SA_EMAIL', 'pubsub.publisher',
+      'soulmon_member_1m', 'soulmon_member_6m', 'soulmon_member_12m', 'RTDN_AUDIENCE', 'RTDN_PUSH_SA_EMAIL', 'pubsub.publisher',
       'google-play-developer-notifications@system.gserviceaccount.com', '/api/rtdn', 'free trial',
       'migrations apply',
     ]) expect(doc, s).toContain(s);

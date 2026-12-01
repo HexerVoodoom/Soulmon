@@ -24,7 +24,7 @@ async function post({ request, env }) {
   if (reserva) {
     // Quem já paga (ou é beta-full) segue a regra de pagante e não ocupa vaga.
     const pago = (await requirePaidTier(env, id)).ok || (await verifiedBetaFull(env, request, id)).betaFull;
-    return Response.json({ slot: !pago && await reservarVaga(env, request, auth.email, id) });
+    return Response.json({ slot: !pago && await reservarVaga(env, request, auth.email, id, auth.provider) });
   }
   const hash = await vagaDe(env, auth.email);
   if (!hash) return Response.json({ image: null, fallback: true });

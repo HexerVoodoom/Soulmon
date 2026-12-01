@@ -212,6 +212,20 @@ export async function claimFlaskGift(): Promise<{ ok: true; qty: number } | { ok
   return postDeFrasco('claim-flask-gift', 'flask-gift');
 }
 
+/** Pacote mensal da assinatura: o servidor diz o número do pacote do período (repetir é seguro). */
+export async function claimMemberPack(): Promise<{ ok: true; n: number } | { ok: false; reason: string }> {
+  const id = currentSaveId();
+  if (!id) return { ok: false, reason: 'no-save' };
+  try {
+    const res = await fetch('/api/entitlements?action=claim-member-pack', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', ...(await authHeaders()) }, body: JSON.stringify({ id }),
+    });
+    const data = await res.json().catch(() => null);
+    if (!res.ok || data?.ok !== true) return { ok: false, reason: typeof data?.reason === 'string' ? data.reason : 'error' };
+    return { ok: true, n: Number(data.n) || 0 };
+  } catch { return { ok: false, reason: 'network' }; }
+}
+
 export type SurveyReply =
   | { ok: true; eligible?: boolean; done: boolean; element?: string; delivered?: boolean; hasSave?: boolean }
   | { ok: false; reason: string };

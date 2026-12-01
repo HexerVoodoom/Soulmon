@@ -711,7 +711,7 @@ export function CreditExchange({ language, credits, onExchangeCredits, onRecover
                 ? `${bitsPackName(pack, true)}: ${pack.bits} Bits por ${pack.credits} Créditos${off ? `, ${off}` : ''}`
                 : `${bitsPackName(pack, false)}: ${pack.bits} Bits for ${pack.credits} Credits${off ? `, ${off}` : ''}`}
               onClick={() => setPending(pack)}
-              style={{ ...sm2Button('outline', !can), width: '100%', minWidth: 0, height: 'auto', padding: '8px 4px 18px', flexDirection: 'column', gap: 4, whiteSpace: 'normal' }}
+              className="sm2-bits-card"
             >
               {PACK_ART[`../../assets/soulmon/bits-packs/${pack.id}.webp`] && (
                 <img data-bits-pack-art src={PACK_ART[`../../assets/soulmon/bits-packs/${pack.id}.webp`]} alt="" aria-hidden="true" width={56} height={56} draggable={false} style={{ width: 56, height: 56, objectFit: 'contain' }} />
@@ -725,7 +725,7 @@ export function CreditExchange({ language, credits, onExchangeCredits, onRecover
               </span>
               <span data-bits-pack-off style={{ ...sm2Hint, margin: 0, minHeight: '1.2em' }}>{off ?? ''}</span>
               {brl && <span data-bits-pack-brl style={{ ...sm2Hint, margin: 0 }}>{brl}</span>}
-              {why && <span id={`bits-pack-why-${pack.id}`} data-bits-pack-why style={{ ...sm2Hint, margin: 0, whiteSpace: 'nowrap' }}>{why}</span>}
+              {why && <span id={`bits-pack-why-${pack.id}`} data-bits-pack-why style={{ ...sm2Hint, margin: 0 }}>{why}</span>}
             </button>
           );
         })}

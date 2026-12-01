@@ -12,6 +12,7 @@
  *
  * Chave no inventário (`foodInventory`): `potion:<elementId>` (ids `[a-z_]{2,24}`) — uma entrada de `SPECIAL_ITEMS` por elemento.
  */
+import { TEXTO_POCAO } from './formasAlternativas';
 import { ALL_ELEMENT_IDS, ESSENCE_ELEMENT_IDS, BASE_ELEMENT_IDS, essenceComposition, isEssenceElement } from './elementDex';
 import { essenceName, spendEssences, type EssenceDrop } from './essences';
 import type { SpecialItem } from './shop';
@@ -232,8 +233,8 @@ export const POTION_SPECIAL_ITEMS: Record<string, SpecialItem> = Object.fromEntr
     const item: SpecialItem = {
       emoji: key, kind: 'potion',
       namePt: `Poção de ${essenceName(id, true).replace(/^Essência de /, '')}`, nameEn: `${essenceName(id, false).replace(/ Essence$/, '')} Potion`,
-      descPt: 'Usar desenha na hora uma forma alternativa do estágio atual com este elemento e a equipa (não vale para BB e Rookie). O progresso não muda; degenerar volta à forma original.',
-      descEn: 'Use it to draw, right away, an alternative form of the current stage with this element and equip it (not for BB or Rookie). Progress stays; degenerating returns to the original form.',
+      descPt: TEXTO_POCAO.pt,
+      descEn: TEXTO_POCAO.en,
     };
     return [key, item];
   }),

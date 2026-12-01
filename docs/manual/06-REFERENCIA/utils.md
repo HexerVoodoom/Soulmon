@@ -5136,3 +5136,28 @@ Perguntas e textos da pesquisa da Vesca (`surveyQuestions`, ids em paridade com 
 
 ### `src/utils/goldenGlitchtama.ts`
 **Dono de:** o 🌟 Golden Glitchtama (+5% de progresso por 30 dias, soma com o 🌀; §P5-BB-DEMORA). Funções puras. **Régua:** `goldenGlitchtama.test.ts`, `functions/api/save.goldenGlitchtama.test.js`.
+
+### `src/utils/natalMissoes.ts`
+**Dono de:** as regras puras do evento de Natal: `natalAtivo(dayKey)`, `diasJogadosEmDezembro(dias)`, `fundoNatalLiberado(dias)` (10 dias).
+**Chamado por:** `MapPage.tsx`, `NatalSheet.tsx`. **Régua:** `functions/api/natal.test.js` (paridade com `_natal.js`).
+
+### `src/utils/natal.ts`
+**Dono de:** os prêmios de Natal no cliente: ids, saneadores, aplicação da resposta do servidor, cura de posse, avisos pendentes. O cliente nunca concede sozinho.
+**Chamado por:** `App.tsx`, `GameStateContext.tsx`, `cloudSave.ts`. **Régua:** `src/components/NatalSheet.render.test.tsx`.
+
+### `src/utils/natalCatalogo.ts`
+**Dono de:** o catálogo visual (chunk lazy) dos prêmios de Natal: fundo, moldura, duas decorações. Arte final aprovada (01/12/2026).
+**Chamado por:** `catalogosNovos.ts`, `EarlyAccessAvisoModal.tsx`. **Régua:** `src/assets/artMaps.contract.test.ts`.
+
+### `src/utils/leituraOraculo.ts`
+**Dono de:** a leitura local do oráculo (sem IA) usada pelo onboarding e pela retomada do rookie. **Exports:** `lerOraculo(dados)` → `{ r, input }`, tipo `DadosLeitura`.
+
+### `src/utils/rookiePendente.ts`
+**Dono de:** os dados da leitura do rookie grátis que falhou de vez, só no aparelho, com prazo de 7 dias. **Exports:** `ROOKIE_PENDENTE_PRAZO_MS`, `guardarRookiePendente`, `lerRookiePendente` (apaga o vencido), `apagarRookiePendente`, `rookieDaLeitura`. **Chamado por:** `SoulmonOnboarding.tsx`, `App.tsx`.
+
+### `src/utils/surveyAck.ts`
+**Dono de:** a marca do `survey-ack` pendente da pesquisa da Vesca. **Exports:** `marcarSurveyAckPendente`, `confirmarSurveyAck`. O ack só sai no sucesso do POST do save (`GameStateContext`).
+
+### `src/utils/memberPack.ts`
+
+Entrega no save do pacote mensal da assinatura (`applyMemberPack`, uma vez por número de pacote).

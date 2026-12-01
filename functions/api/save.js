@@ -7,7 +7,8 @@
 // escreve. Sem isso, bastava editar o localStorage para virar assinante ou se
 // dar créditos infinitos.
 
-import { VALID_ID, readEntitlement, publicView, comEntitlementLegivel } from './_entitlements.js';
+import { VALID_ID, readEntitlement, writeEntitlement, publicView, comEntitlementLegivel, comTravaDoEnt } from './_entitlements.js';
+import { goldenConcedidos } from './_memberPack.js';
 import { COUNTER_RING } from './_elementoBase.js';
 import { enforceWidgetFramesOwned, SKINS_DE_WIDGET } from './_widgetFrames.js';
 import { authorizeSaveAccess, authStatus } from './_auth.js';
@@ -54,7 +55,9 @@ import { frameIdOrNull } from './_frames.js';
 import { BETA_AVATAR_FRAME, BETA_WIDGET_FRAME, garantirVitalicio } from './_betaTester.js';
 import { avatarIdOrNull } from './_avatares.js';
 import { enforceFundador, grantFundadorOnServer } from './_fundador.js';
-import { enforceEarlyAccess } from './_earlyAccess.js';
+import { enforceEarlyAccess, diaBrasilia } from './_earlyAccess.js';
+import { enforceNatal, natalConcede } from './_natal.js';
+import { presentesDeNatal } from './_amigos.js';
 import { clientKey, takeToken, tooManyRequests } from './_rateLimit.js';
 import { medirOrcamentoDeBits, registrarObservacao, metaDoOrcamentoGravada, metaDoSaldo } from './_bitsOrcamento.js';
 
@@ -705,6 +708,21 @@ async function onRequestBruto({ request, env }) {
       if (temGravado) { try { gravado = JSON.parse(prev.value); } catch { gravado = undefined; } }
       earlyAccess = enforceEarlyAccess(state, gravado, Date.now()).info ?? undefined;
     }
+    // Natal (§P3-NATAL, `_natal.js`). Roda DEPOIS do early access (usa os `eaDias` que ele derivou). Falha no contador não derruba o save.
+    let natal;
+    {
+      const temGravado = typeof prev?.value === 'string' && prev.value.includes('"natal');
+      let gravado;
+      if (temGravado) { try { gravado = JSON.parse(prev.value); } catch { gravado = undefined; } }
+      const agora = Date.now();
+      let contados = 0;
+      if (natalConcede(diaBrasilia(agora)) && !(gravado?.natalPresentes >= 25)) {
+        try { contados = await presentesDeNatal(env, saveId); } catch (err) {
+          console.warn('save: contador de presentes de Natal indisponivel', { saveIdPrefix: saveId.slice(0, 8), erro: String(err?.message ?? err) });
+        }
+      }
+      natal = enforceNatal(state, gravado, agora, contados).info ?? undefined;
+    }
     // Missoes validadas no servidor (12/11/2026, REGISTRO §307, `_missionEvents.js`): semanais journal-days / focus-days / gift-sent e a diaria
     // d-presente so contam o que o servidor confirmou (entrada do Caderno salva, jornada do foco concluida com recibo, presente aceito).
     // O journal e registrado AQUI (as entradas vem neste POST), antes da conferencia; o resto ja foi gravado pelas rotas dos eventos.
@@ -786,21 +804,6 @@ async function onRequestBruto({ request, env }) {
     if (typeof prev?.value === 'string' && prev.value.includes('"bbGenerico":true')) {
       try { if (JSON.parse(prev.value)?.bbGenerico === true) state.bbGenerico = true; } catch { /* gravado ilegível: nada a preservar */ }
     }
-    // 🌟 Golden Glitchtama (§P5-BB-DEMORA): hoje a única origem é a compensação do genérico. Sem a concessão do servidor
-    // (`ent.bbDourado`) ou já usado = 0; com ela = no máximo 1. Entitlement ilegível não deixa a contagem subir.
-    if (Number(state.foodInventory?.['🌟']) > 0) {
-      let gravado = {};
-      if (typeof prev?.value === 'string') { try { gravado = JSON.parse(prev.value) ?? {}; } catch { gravado = {}; } }
-      let teto = 0;
-      try {
-        if ((await readEntitlement(env, saveId)).bbDourado === true && !gravado.goldenGlitchtamaUsadoEm && !state.goldenGlitchtamaUsadoEm) teto = 1;
-      } catch (err) {
-        console.error('save: entitlement ilegível para o Golden', err?.message);
-        teto = Math.min(1, Number(gravado.foodInventory?.['🌟']) || 0);
-      }
-      const n = Math.min(teto, Math.floor(Number(state.foodInventory['🌟'])));
-      if (n > 0) state.foodInventory['🌟'] = n; else delete state.foodInventory['🌟'];
-    }
     // Cooldown/buff do 🌀 Glitchtama (10/11/2026, `_glitchtama.js`): o instante do último uso só anda para a frente — apagar o save local ou
     // voltar o relógio não devolve o uso semanal. Só parseia o gravado quando ele tem o campo.
     {
@@ -821,6 +824,32 @@ async function onRequestBruto({ request, env }) {
         if (temGravado) { try { gravado = JSON.parse(prev.value) ?? {}; } catch { gravado = {}; } }
         const gg = enforceGlitchtamaUsadoEm(state.goldenGlitchtamaUsadoEm, gravado.goldenGlitchtamaUsadoEm);
         if (gg !== undefined) state.goldenGlitchtamaUsadoEm = gg; else delete state.goldenGlitchtamaUsadoEm;
+      }
+    }
+    let goldenUsoPendente = 0;
+    // 🌟 Golden Glitchtama: origens = compensação do bebê genérico (`ent.bbDourado`) e pacote mensal da assinatura
+    // (`ent.memberPack.n`). Estoque no save <= concedidos - usados; cada uso (o instante, monotônico acima, andando para a
+    // frente) é contado no servidor, em `ent.goldenUsed`. Entitlement ilegível não deixa a contagem subir.
+    {
+      const usadoEm = Number(state.goldenGlitchtamaUsadoEm) || 0;
+      if (Number(state.foodInventory?.['🌟']) > 0 || usadoEm > 0) {
+        let teto = 0;
+        try {
+          const ent = await readEntitlement(env, saveId);
+          // O uso novo entra no teto já aqui, mas só é CONTADO depois que o save for gravado (um 409/429 não gasta o item).
+          const novo = usadoEm > (Number(ent.goldenUsed?.at) || 0);
+          if (novo) goldenUsoPendente = usadoEm;
+          teto = Math.max(0, goldenConcedidos(ent) - (Number(ent.goldenUsed?.n) || 0) - (novo ? 1 : 0));
+        } catch (err) {
+          console.error('save: entitlement ilegível para o Golden', err?.message);
+          let gravado = {};
+          if (typeof prev?.value === 'string') { try { gravado = JSON.parse(prev.value) ?? {}; } catch { gravado = {}; } }
+          teto = Number(gravado.foodInventory?.['🌟']) || 0;
+        }
+        if (Number(state.foodInventory?.['🌟']) > 0) {
+          const n = Math.min(teto, 12, Math.floor(Number(state.foodInventory['🌟'])));
+          if (n > 0) state.foodInventory['🌟'] = n; else delete state.foodInventory['🌟'];
+        }
       }
     }
     // JSON aninhado fundo cabe no teto de bytes mas estoura a pilha em `JSON.stringify` (RangeError → exceção solta/500): recusa 400.
@@ -858,7 +887,7 @@ async function onRequestBruto({ request, env }) {
       console.info('save: escrita sem baseRevision', { saveIdPrefix: saveId.slice(0, 8) });
     } else if (base !== cur) {
       if (typeof prev?.metadata?.h === 'string' && prev.metadata.h === h) {
-        return Response.json({ ok: true, revision: cur, duplicate: true, ...(earlyAccess ? { earlyAccess } : {}) }, { headers: CORS });
+        return Response.json({ ok: true, revision: cur, duplicate: true, ...(earlyAccess ? { earlyAccess } : {}), ...(natal ? { natal } : {}) }, { headers: CORS });
       }
       console.warn('save: 409 conflito de revisão', { saveIdPrefix: saveId.slice(0, 8), base, cur });
       return Response.json({ error: 'conflict', revision: cur }, { status: 409, headers: CORS });
@@ -902,6 +931,16 @@ async function onRequestBruto({ request, env }) {
       expirationTtl: SAVE_TTL_SECONDS,
       metadata: { t: Date.now(), f, r: cur + 1, h, ...(orcamento?.meta ?? {}) },
     });
+    if (goldenUsoPendente) {
+      // Falha aqui não derruba o save já gravado: o uso é contado no próximo (o instante continua à frente).
+      await comTravaDoEnt(env, saveId, async () => {
+        const atual = await readEntitlement(env, saveId);
+        if (goldenUsoPendente > (Number(atual.goldenUsed?.at) || 0)) {
+          atual.goldenUsed = { n: (Number(atual.goldenUsed?.n) || 0) + 1, at: goldenUsoPendente };
+          await writeEntitlement(env, saveId, atual);
+        }
+      }).catch(err => console.warn('save: uso do Golden não registrado, save segue', { saveIdPrefix: saveId.slice(0, 8), erro: String(err?.message ?? err) }));
+    }
     if (orcamento?.observacao) {
       console.warn('save: crescimento de Bits acima do orçamento (só observação)', { saveIdPrefix: saveId.slice(0, 8), excedente: orcamento.observacao.excedente });
       // Mesmo motivo do `try` acima: o save já está gravado, e o registro é só para a decisão de 28/11/2026.
@@ -913,7 +952,7 @@ async function onRequestBruto({ request, env }) {
     await bumpRiftLayers(kvOrThrow(env), saveId, ddAntes, ddDepois, Date.now(), { recordAntes: recAntes, recordDepois: recDepois }).catch(() => {});
     // §213 emenda: desgarrado recupera com 2 dias completos seguidos, recalculados AQUI a partir do save gravado.
     await recoverStrayFromSave(env, saveId, state);
-    return Response.json({ ok: true, revision: cur + 1, ...(earlyAccess ? { earlyAccess } : {}) }, { headers: CORS });
+    return Response.json({ ok: true, revision: cur + 1, ...(earlyAccess ? { earlyAccess } : {}), ...(natal ? { natal } : {}) }, { headers: CORS });
   }
 
   return Response.json({ error: 'Method not allowed' }, { status: 405, headers: CORS });

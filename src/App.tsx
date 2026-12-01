@@ -290,6 +290,7 @@ import { markTaskChecked, grantReliefFood, countHauntedMission, settleTaskComple
 import { applyHabitCompletion, withHabitCompletion, ACTIVITY_LOG_CAP } from './utils/habitCompletionPay';
 import { registrarDiaComTarefa, concederTodosFundador, fundadorPendentes, marcarFundadorAvisados } from './utils/fundador';
 import { aplicarEarlyAccess, assinarEarlyAccess, earlyAccessPendentes, marcarEarlyAccessAvisados } from './utils/earlyAccess';
+import { aplicarNatal, assinarNatal, marcarNatalAvisados, natalPendentes } from './utils/natal';
 import { useDeferredFlush } from './hooks/useDeferredFlush';
 import { adminFromEntitlement, setAdminFlag, useAdmin } from './utils/adminFlag';
 import { isCorvo, shouldAutoAdoptCorvo, spriteLineOf } from './utils/corvoPet';
@@ -307,6 +308,7 @@ type BBPoolMod = { sortearBB: typeof import('./data/bbPool').sortearBB; BB_POOL_
 const carregarBBPool = (): Promise<BBPoolMod> => Promise.all([import('./data/bbPool'), import('./data/bbPoolArt')]).then(([a, b]) => ({ sortearBB: a.sortearBB, BB_POOL_ART: b.BB_POOL_ART }));
 import { gerarBBExclusivo, gerarBBPeloPipeline } from './utils/bbNascimento';
 import { pedirFreeRookie, sanitizeRookieExclusivo, semRookieGratis } from './utils/freeRookie';
+import { apagarRookiePendente, lerRookiePendente, rookieDaLeitura } from './utils/rookiePendente';
 import { useBBExclusivo } from './hooks/useBBExclusivo';
 import { useVescaSurveyAuto } from './hooks/useVescaSurveyAuto';
 import { SURVEY_AUTO_GRANT, SURVEY_GRANT } from './utils/vescaSurvey';
@@ -314,13 +316,13 @@ import { AoMontar } from './components/AoMontar';
 import type { BitsExchangeOutcome } from './utils/bitsPackCopy';
 import { ArcadeModal } from './components/play/ArcadeModal';
 import type { SalaoGame } from './components/play/PlaySheets';
-import { fetchEntitlement, spendCredits, buyEssence, buyFlask, claimFlaskGift, buyRecovery, buyBitsPack, recoverPendingBitsBuys, claimAdReward, resetSpriteLifetimeAfterRebirth, type Entitlement } from './utils/entitlements';
+import { fetchEntitlement, spendCredits, buyEssence, buyFlask, claimFlaskGift, claimMemberPack, buyRecovery, buyBitsPack, recoverPendingBitsBuys, claimAdReward, resetSpriteLifetimeAfterRebirth, type Entitlement } from './utils/entitlements';
 import { purchase, reconcileSubscription, reconcilePurchases } from './utils/playBilling';
 import {
   effectiveOwnedFrames, grantFrameOnEvolution, resolveWidgetFrame, setPaidWidgetFramesFromEntitlement, usePaidWidgetFrames,
   sanitizeSelectedWidgetFrame, widgetFrameProductId, type WidgetFramePickerData,
 } from './utils/widgetFrames';
-import { SUBSCRIPTION_SKU, setSubscriptionFromEntitlement, useSubscriptionStatus } from './utils/subscription';
+import { MEMBER_SKUS, setSubscriptionFromEntitlement, useSubscriptionStatus } from './utils/subscription';
 import { applySubscriptionClaim } from './utils/subscriptionShop';
 
 /* ⚰️ `EVOLVE_SEGMENTS` (7/9/11/14/999) saiu em 06/09/2026, junto com
@@ -505,6 +507,7 @@ const HelpModal = lazy(() => import('./components/HelpModal').then(m => ({ defau
 import { CtaButton } from './components/ui/CtaButton';
 const ElementPotionSheet = lazy(() => import('./components/ElementPotionSheet').then(m => ({ default: m.ElementPotionSheet })));
 import { FLASK_KEY, FLASK_GIFT, FLASK_GIFT_GRANT, applyFlaskGift } from './utils/potionCosts';
+import { applyMemberPack, memberPackGrant } from './utils/memberPack';
 import { planPotionForm, applyPotionForm, potionRefusalText, potionDrawFailText } from './utils/potionForm';
 import { limparPocaoAoEvoluir, craftPotion, canAffordPotion, isPotionUnlocked, essenceThresholdCrossings, limiarDaPocao, POTION_ELEMENT_IDS, VESCA_OFFER_ELEMENT_IDS, readVescaOffered, writeVescaOffered, POTION_COSTS } from './utils/elementPotion';
 // Oferta da Vesca: só monta com 100 essências; a copy dos prédios (→ areaNpcVoice → guildCopy) fica fora da entrada.
@@ -1478,6 +1481,19 @@ export default function App() {
   const [hasCompletedOnboarding, setHasCompletedOnboarding] = useState(() => {
     return readFlag(STORAGE_KEYS.ONBOARDING_COMPLETE);
   });
+  // Leitura do rookie grátis que falhou no onboarding: cada abertura tenta de novo, até o prazo. O registro só sai quando o
+  // prompt já veio no save (abertura seguinte), para uma adoção da nuvem no meio não perder a vaga.
+  const rookieRetomado = useRef(false);
+  useEffect(() => {
+    if (!hasCompletedOnboarding || rookieRetomado.current) return;
+    rookieRetomado.current = true;
+    const dados = lerRookiePendente();
+    if (!dados) return;
+    if (gameState.rookieExclusivo || gameState.accountTier === 'paid') { apagarRookiePendente(); return; }
+    void rookieDaLeitura(dados).then(r => {
+      if (r) setGameState(prev => (prev.accountTier === 'demo' && !prev.rookieExclusivo ? { ...prev, rookieExclusivo: r } : prev));
+    });
+  }, [hasCompletedOnboarding, gameState.rookieExclusivo, gameState.accountTier, setGameState]);
   /**
    * P4 — as atividades que o "Equilibrar minha semana" pode reorganizar.
    *
@@ -2567,10 +2583,11 @@ export default function App() {
   const fecharFundadorAviso = useCallback((id: string) => setGameState(prev => marcarFundadorAvisados(prev, [id])), [setGameState]);
   /* Prêmios do early access: o servidor confirma na resposta do save; aqui só se aplica (do save DESTA conta) e se avisa uma vez. */
   useEffect(() => assinarEarlyAccess((id, info) => { if (id === saveId) setGameState(prev => aplicarEarlyAccess(prev, info)); }), [saveId, setGameState]);
-  const eaPend = earlyAccessPendentes(gameState);
+  useEffect(() => assinarNatal((id, info) => { if (id === saveId) setGameState(prev => aplicarNatal(prev, info)); }), [saveId, setGameState]);
+  const eaPend = [...earlyAccessPendentes(gameState), ...natalPendentes(gameState)]; // Natal (§P3-NATAL) usa o mesmo item da fila
   const eaPodeAbrir = hasCompletedOnboarding && !showIntro && !isDemoMode(gameState) && currentView === 'home' && !bonusIntroOpen
     && (retroFechada || !needsWeeklyRetro(gameState, new Date())) && eaPend.length > 0;
-  const fecharEaAviso = useCallback((id: string) => setGameState(prev => marcarEarlyAccessAvisados(prev, [id])), [setGameState]);
+  const fecharEaAviso = useCallback((id: string) => setGameState(prev => marcarNatalAvisados(marcarEarlyAccessAvisados(prev, [id]), [id])), [setGameState]);
   /* Só quem acabou o onboarding HOJE e ainda não concluiu nada; espera o BB sair do cristal e a Home estar na tela. */
   const coachElegivel = !demo && hasCompletedOnboarding && hasCompletedTutorial && !showIntro && currentView === 'home' && !bbNoCristal
     && shouldStartHomeCoach({ coachSeen: gameState.coachSeen, firstDayIsToday: primeiroDiaAtivo, completedSomething: jaConcluiuAlgo });
@@ -5314,17 +5331,26 @@ export default function App() {
     return { ok: true };
   }, [gameState, setGameState, refuseDemo]);
 
-  // Assinatura cosmética (D10): a vigência fica numa store fora do GameState e SÓ abre a vitrine do trimestre.
+  // Assinatura cosmética (D10): a vigência fica numa store fora do GameState e SÓ abre a vitrine da assinatura.
   const subscription = useSubscriptionStatus();
+  /* Pacote mensal da assinatura: o servidor dá o número do período; o save marca o que já recebeu. */
+  useEffect(() => {
+    if (!subscription.active || !hasCompletedOnboarding || demo) return;
+    void claimMemberPack().then(r => {
+      if (!r.ok || gameStateRef.current.grants?.[memberPackGrant(r.n)]) return;
+      setGameState(prev => applyMemberPack(prev, r.n));
+      toast(language === 'pt-BR' ? '🌟 Pacote do mês da assinatura entregue em Arquivos.' : '🌟 Your monthly membership pack is in Files.');
+    });
+  }, [subscription.active, hasCompletedOnboarding, demo]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     // Reabertura do app / reinstalação / aviso perdido: reconcilia com a Play e o servidor (silencioso).
     if (!saveId) return;
     let off = false;
-    reconcileSubscription(SUBSCRIPTION_SKU).then(ent => { if (!off) setSubscriptionFromEntitlement(ent); });
+    reconcileSubscription(MEMBER_SKUS).then(ent => { if (!off) setSubscriptionFromEntitlement(ent); });
     return () => { off = true; };
   }, [saveId]);
 
-  /** Resgate (de graça) de um item do trimestre. Nunca gasta moeda; posse permanente depois (utils/subscriptionShop.ts). */
+  /** Resgate (de graça) de um item da assinatura. Nunca gasta moeda; posse permanente depois (utils/subscriptionShop.ts). */
   const handleClaimSubscription = useCallback((itemId: string): boolean => {
     const item = ALL_SHOP_ITEMS.find(i => i.id === itemId);
     if (!item) return false;
@@ -8777,6 +8803,7 @@ export default function App() {
               language={language}
               onOpenArea={(id: AreaId) => goTo(areaView(id))}
               onSecretoGuilda={() => setGuildaOpen(true)}
+              natal={demo ? undefined : gameState}
               bondLevel={bondLevelFor(gameState.totalXP ?? 0)}
               bits={gameState.gamePoints ?? 0}
               emblems={gameState.emblems ?? 0}
@@ -10934,8 +10961,8 @@ export default function App() {
         <PresentationSlot id="earlyAccess" onFail={() => presentation.fail('earlyAccess')} fallback={null}>
           <EarlyAccessAvisoModal key={eaPend[0]} language={language} premio={eaPend[0]} onClose={() => fecharEaAviso(eaPend[0])}
             onEquip={(id) => {
-              if (id === 'ea-fundo') handleEquipBackground(id);
-              else if (id === 'ea-moldura') handleEquipFrame(id);
+              if (id === 'ea-fundo' || id === 'natal-fundo') handleEquipBackground(id);
+              else if (id === 'ea-moldura' || id === 'natal-moldura') handleEquipFrame(id);
               else handleSelectWidgetFrame(id);
               fecharEaAviso(id);
             }} />

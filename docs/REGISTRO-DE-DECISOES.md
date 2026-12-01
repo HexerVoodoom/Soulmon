@@ -7253,10 +7253,12 @@ O gauge de evolução passa de 30/45/60 para **55/135/200** (rookie/champion/ult
 
 - **Oferta:** a pergunta de acesso do Início BB (§472) passa a se apresentar como **Soul Link**. É o MESMO desbloqueio completo (`FULL_UNLOCK_SKU`, mesmo preço, `UnlockAccountModal` e verificação no servidor); só a apresentação deste momento mudou. Diz: vínculo perfeito, única oportunidade de ver a forma bebê exclusiva (§214, D31 a D33), sem a compra agora o jogador segue com um Soulmon do berçário, a evolução até o rookie não custa nada e as próximas formas ainda podem ser exclusivas com a compra depois. Preço e "compra única" na própria tela; "Agora não" com a mesma largura. Conta que já paga não vê a oferta: a tela espera o servidor (até 4 s) antes de desenhá-la.
 - **Rookie exclusivo grátis (dono, 30/11/2026: garantido, sem reroll, 1x por e-mail mesmo com a conta excluída):** vagas limitadas, reservadas no servidor quando a oferta aparece (`_freeSlot.js`; o limite é configurado fora do repositório, no secret `FREE_ROOKIE_SLOTS`, junto de `FREE_ROOKIE_SECRET`; sem os dois não há vaga). Só com a vaga confirmada a tela promete a forma; sem vaga ou sem resposta, texto genérico e inicial pronto. Quem entra com vaga leva no save o prompt do rookie (`rookieExclusivo`, leitura local do oráculo, sem IA); a arte é pedida no cristal BB para rookie e, se falhar, a cada abertura, com o inicial no lugar. Uma geração por e-mail; a vaga fica em caso de falha. Os tetos de `_aiGuard.js` não mudaram: o grátis divide o teto global com os pagantes. Conta paga segue D31/D33.
+- **Quem ganha vaga (dono, 01/12/2026):** só login Google ou e-mail de provedor conhecido (`DOMINIOS_COM_VAGA`, decidido no servidor); domínio próprio recebe `slot: false` sem gastar. Quem já tinha vaga mantém.
 - **Privacidade (dono, 01/12/2026, "publicar com aviso"):** `public/privacidade.html` §6d passa a dizer que um código irreversível derivado do e-mail com chave secreta (nunca o e-mail) fica guardado após a exclusão, sem prazo, para o rookie grátis valer 1x por e-mail (`order_claims`), e que o contador por hash de IP vale também para a reserva; `PRIVACY_VERSION` 2026-12-01.
 - **Nome e arte (dono, 30/11/2026):** o artefato se chama **Soul Link** nos dois idiomas; a janela de compra continua "Desbloquear". A arte entra em `public/img/soul-link.png` (`SOUL_LINK_ARTE`), em caixa fixa de 128 px (arte aprovada em 30/11/2026, reduzida a 384 px); se não carregar, aparece o cristal apagado.
 - **Mergulho:** todos (pagando ou não) passam por vídeo → flash suave → cena do cristal (`Mergulho`). O vídeo aprovado (30/11/2026) está em `public/video/`, recodificado a 540x960 (715 KB); toca com som só se o app não está mudo e o navegador aceita, senão mudo; o flash usa `LUZ_COR`. Sem o arquivo o fluxo cai no flash.
 - **Delta 01/12/2026 (riscos do PR):** 3 tentativas no provedor por vaga; arte grátis fora do cache `sprite:img:` e do teto por forma; a revelação paga tira a arte grátis do acervo; conta recriada recebe o mesmo rookie; privacidade §6d cita data/hora e distingue o registro antigo (hash sem chave).
+- **Leitura do rookie que falha de vez (dono, 01/12/2026):** o onboarding entra e guarda os dados da leitura só no aparelho por 7 dias (`utils/rookiePendente.ts`); cada abertura tenta de novo; apaga no sucesso (na abertura seguinte), ao virar conta paga, no vencimento ou no logout. Limite: o vencido só é apagado quando o app abre.
 
 **Alternativa que perdeu:** nome novo também no modal de compra e nos demais convites (o pedido foi só este momento). **Gatilho para rever:** o dono querer o Soul Link como nome do produto no app inteiro e na Play.
 
@@ -7264,6 +7266,7 @@ O gauge de evolução passa de 30/45/60 para **55/135/200** (rookie/champion/ult
 
 **Decisão do dono:** pesquisa opcional no Laboratório (6 perguntas de marcar + texto livre), 1x por conta; quem envia escolhe 1 poção de elemento base, sem Frasco nem essências, qualquer que seja a resposta.
 **Provisório (da implementação):** a poção é escolhida no fim do formulário e vai no mesmo envio (perdeu: dois passos no servidor); o servidor reentrega a mesma poção até o app confirmar que ela entrou no save (`survey-ack`), depois nunca mais (perdeu: marca só no save, que um save zerado apaga); respostas por 1 ano sob hash do saveId; excluir a conta apaga respostas e marca; leitura por `curl` com `ENTITLEMENTS_ADMIN_KEY` (perdeu: página GM).
+**Delta 01/12/2026 (dono):** o `survey-ack` só sai depois que um save com a poção subiu à nuvem (marca local + sucesso do POST no `GameStateContext`, `utils/surveyAck.ts`).
 **Limites:** a poção mora no save (editável pelo cliente); dois aparelhos antes da confirmação convergem pelo save na nuvem; o reset geral não mexe na marca nem na poção.
 **Falsifica:** duas poções na mesma conta, resposta enviada sem poção, ou quase ninguém abrir a porta.
 
@@ -7365,3 +7368,37 @@ O gauge de evolução passa de 30/45/60 para **55/135/200** (rookie/champion/ult
 - App antigo (sem esta versão) resgata a carta sem creditar o fundo: o envio manual só depois do deploy e com o app atualizado.
 - Falsifica: vencedor com Fliperama recebendo Honra em vez do fundo.
 
+
+## §P3-NATAL (provisório) — Evento de Natal grátis (01/12/2026, dono)
+
+**Regra.** Janela 15/12/2026 00:00 a 05/01/2027 inclusive (Brasília, relógio do servidor). Fundo `natal-fundo`: 10 dias jogados em dezembro, não seguidos, contados desde 01/12 e concedidos só na janela. Moldura `natal-moldura`: um save recebido de 19/12 00:00 a 25/12 23:59. Presentes de 20 Bits a amigos aceitos na janela: 10 = `furn-natal-caixa`, 25 = `furn-natal-caixas`. Itens permanentes, nunca à venda, invisíveis para quem não ganhou. Convite de amigo fica para outro PR.
+
+**Decisões de implementação.**
+- Dias: `natalDias` = união do gravado com `eaDias` (mesma derivação do early access, já confirmada pelo servidor).
+- Contador: campos `natal`/`natalDia`/`natalTo` dentro de `gsent:<saveId>` em vez de chave nova: a chave já sai na exclusão de conta (`account.js`), e o total vai para o save (`natalPresentes`), que entra na exportação. Conta 1 por amigo por dia do SERVIDOR; simulado não conta; falha da contagem não derruba o presente.
+- Reset geral e save zerado: o servidor repõe prêmios, dias e presentes a partir do save gravado. Conta excluída perde tudo.
+- Aviso: reusa o item `earlyAccess` da fila de apresentação.
+- Porta: botão no Mapa durante a janela (data do aparelho em UTC-3; só visual).
+
+**Limites honestos.** Bits, itens e horários de conclusão são escritos pelo cliente: save forjado acumula até 4 dias por sincronização (atraso de 3). Contas alternativas como amigas contam como presente. Sem D1, a repetição depende do dia que o cliente ancora; o contador do Natal usa o dia do servidor. O KV não tem compare-and-set: presentes simultâneos em isolates diferentes, ou leitura de KV atrasada ou falha, podem contar a menos (o total já gravado no save não desce). Prêmio só nasce em POST de save dentro da janela: 25º presente dado no último minuto sem sincronizar antes do fim não é concedido. `natal-moldura` no perfil público não confere posse (mesma regra das outras molduras de evento). Quem apaga `gsent:` à mão zera o contador.
+
+**Falsifica:** jogador sem prêmio com a meta cumprida dentro da janela; item de Natal visível a quem não ganhou.
+
+## §P3-NATAL-CARENCIA (provisório) — 7 dias de carência (01/12/2026, dono)
+
+- Meta de 10 dias ou de 10/25 presentes cumprida no evento é concedida em saves até 12/01/2027. Presentes só contam até 05/01. A moldura continua pela data (19 a 25/12). A tela do evento fecha em 05/01.
+
+
+## §P5-ASSINATURA-1 (provisório, a numerar pela dona dos docs) — Membership, PR 1: servidor e catálogo (01/12/2026, dono)
+
+- **Decidido:** assinaturas `soulmon_member_1m`/`6m`/`12m` (um plano base cada). O trimestral `soulmon_cosmetic_quarterly` sai sem tratamento de legado (ninguém comprou; revê a D10 na cadência). Qualquer um dos três abre a vitrine cosmética. Nenhum tier nem Crédito. A compra fica escondida até a tela Membership (PR 3).
+- **Estado:** `ent.subs` guarda todas as cadeias; `ent.sub` é a que vale, com `product`, `plan`, `since`. Aviso de token antigo e upgrade pendente não fecham o período vigente.
+- **Pendente:** pacote mensal (PR 2), troca de plano no Android, textos jurídicos e ficha da Play (ainda falam em trimestre).
+- **Falsifica:** conta sem plano `soulmon_member_*` vigente com `memberActive: true`, ou cobrança em dobro sem troca de plano depois de aberta a venda.
+
+**§P5-ASSINATURA-1, revisão de segurança (01/12/2026):** recompra feita pela Play Store após expirar vale para a conta da assinatura expirada (vigência antes do ack); a raiz da cadeia para no 1º elo já reivindicado e os demais viram apelidos (`subroot:`), nunca raiz; cadeia longa não falha; `400` no ack só conta se a Google confirmar relendo. Não testado contra a Google real.
+
+**§P5-ASSINATURA-2 (01/12/2026), pacote mensal:** por 30 dias de assinatura ativa, 1 Golden Glitchtama, 2 Coraçõezinhos (💗) e 2 Faíscas de Alma (✨, a recarga de energia). Servidor decide (`claim-member-pack`, `ent.memberPack.n` = meses para a fidelidade); o Golden no save é limitado a concedidos menos usados. Corações e faíscas moram no save (forjáveis como os demais itens). Mês assinado sem abrir o app não acumula pacote.
+
+
+**§P5-FORMAS-1 (dono, 01/12/2026):** Bebê e Rookie não abrem o modal de formas alternativas, só a imagem grande (exceção mantida: Rookie abaixo da forma atual abre "Degenerar para…", único caminho de volta). Texto único da poção na mochila e no modal das formas. O ✕ dos diálogos com placa vai para a argola esquerda da moldura. O texto diz que a troca livre é entre formas do mesmo nível (dono, modal); nível abaixo pede degenerar. **Falsifica:** o dono querer troca entre níveis sem custo.

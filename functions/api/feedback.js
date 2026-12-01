@@ -186,8 +186,8 @@ async function receive({ request, env }, fetchImpl) {
   if (env?.FIREBASE_PROJECT_ID && bearerToken(request)) {
     try {
       const claims = await verifyIdToken(bearerToken(request), env.FIREBASE_PROJECT_ID);
-      if (claims?.sub) {
-        const g = takeToken('feedback-acct', await sha(String(claims.sub)), RATE_ACCOUNT);
+      if (claims?.email) {
+        const g = takeToken('feedback-acct', await sha(claims.email), RATE_ACCOUNT);
         if (!g.ok) return tooManyRequests(g.retryAfter, CORS);
       }
     } catch { /* sem conta: segue só com o balde por IP */ }

@@ -16,6 +16,7 @@ import { CRISTAL_FUNDADOR, ARTE_CRISTAL_FUNDADOR, CHAMA_CRISTAL_FUNDADOR } from 
 import { FUNDADOR_FUNDO, FUNDADOR_FUNDO_CENARIO, FUNDADOR_MOLDURA } from './fundadorCatalogo';
 import { BETA_TESTER_MOLDURA } from './betaTesterCatalogo';
 import { ARTE_EA_DECOR, CHAMA_EA_DECOR, EA_DECOR, EA_FUNDO, EA_FUNDO_CENARIO, EA_MOLDURA } from './earlyAccessCatalogo';
+import { ARTE_NATAL_DECOR, NATAL_CAIXA, NATAL_CAIXAS, NATAL_FUNDO, NATAL_FUNDO_CENARIO, NATAL_MOLDURA } from './natalCatalogo';
 
 export function aplicarCatalogosNovos(): void {
   injetarCatalogosNovos(
@@ -47,4 +48,9 @@ export function aplicarCatalogosNovos(): void {
   injetarCenariosNovos([EA_FUNDO_CENARIO]);
   injetarMolduras([EA_MOLDURA]);
   injetarChamasDeDecor(CHAMA_EA_DECOR);
+  // Prêmios do Natal (§P3-NATAL, `natalCatalogo.ts`)
+  injetarArteDeDecor(ARTE_NATAL_DECOR);
+  injetarConcessoes([NATAL_CAIXA, NATAL_CAIXAS, NATAL_FUNDO]);
+  injetarCenariosNovos([NATAL_FUNDO_CENARIO]);
+  injetarMolduras([NATAL_MOLDURA]);
 }

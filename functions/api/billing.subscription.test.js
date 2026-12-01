@@ -9,11 +9,12 @@
 import { describe, it, expect, vi, beforeAll, beforeEach, afterEach } from 'vitest';
 import { onRequestPost } from './billing.js';
 import {
-  PRODUCTS, SUBSCRIPTION_SKU, interpretSubscription, subscriptionOrderId, sha256Hex,
+  PRODUCTS, interpretSubscription, subscriptionOrderId, sha256Hex,
   _resetPlayTokenCache, maskToken,
 } from './_billing.js';
 import { ENT_PREFIX, publicView, applySubscriptionState, readEntitlement } from './_entitlements.js';
 
+const SUBSCRIPTION_SKU = 'soulmon_member_1m';
 const ID = 'a'.repeat(32);
 const OUTRO_ID = 'b'.repeat(32);
 const PACKAGE = 'com.soulmon';
@@ -112,7 +113,7 @@ const entOf = (e, id = ID) => JSON.parse(e.DIGIAPP_SAVES.store.get(ENT_PREFIX + 
 
 describe('catálogo — a assinatura não concede nada de jogo', () => {
   it('SKU é o combinado, é assinatura, e grantTier/grantCredits são nulos', () => {
-    expect(SUBSCRIPTION_SKU).toBe('soulmon_cosmetic_quarterly');
+    expect(SUBSCRIPTION_SKU).toBe('soulmon_member_1m');
     expect(PRODUCTS[SUBSCRIPTION_SKU]).toEqual({ kind: 'subscription', grantTier: null, grantCredits: 0, consumable: false });
   });
 });
@@ -342,10 +343,16 @@ describe('R4 — a cadeia linkedPurchaseToken é UMA assinatura, UMA conta', () 
     }));
     expect((await subscribe(e)).status).toBe(200);
 
-    // Só UM claim para a cadeia inteira.
+    // A raiz é a do token antigo; o novo só entra como apelido da MESMA conta.
     const claims = [...e.DIGIAPP_SAVES.store.keys()].filter(k => k.startsWith('ord:'));
-    expect(claims).toHaveLength(1);
-    expect(claims[0]).toBe(`ord:${await subscriptionOrderId(TOKEN_ANTIGO)}`);
+    expect(claims).toContain(`ord:${await subscriptionOrderId(TOKEN_ANTIGO)}`);
+    expect(claims.map(k => e.DIGIAPP_SAVES.store.get(k))).toEqual(claims.map(() => ID));
+
+    // Um 3º elo ligado ao apelido continua na MESMA raiz.
+    const C = 'tok-assinatura-TERCEIRO-1122334455';
+    useGoogle(googleStub({ [C]: subResource({ linkedPurchaseToken: TOKEN }) }));
+    expect((await subscribe(e, { purchaseToken: C })).status).toBe(200);
+    expect(entOf(e).sub.rootHash).toBe((await subscriptionOrderId(TOKEN_ANTIGO)).slice('play:sub:'.length));
 
     // Outra conta (Y) tentando o token novo: o recurso da Google teria o id de Y,
     // mas a cadeia já é de X.
@@ -396,12 +403,12 @@ describe('R4 — a cadeia linkedPurchaseToken é UMA assinatura, UMA conta', () 
 // ═══════════════════════════════════════════════ estado no entitlement ══
 
 describe('applySubscriptionState / publicView', () => {
-  const base = { rootHash: 'r1', until: NOW + DAY, state: 'SUBSCRIPTION_STATE_ACTIVE', entitled: true };
+  const base = { rootHash: 'r1', product: SUBSCRIPTION_SKU, until: NOW + DAY, state: 'SUBSCRIPTION_STATE_ACTIVE', entitled: true };
 
   it('aviso de uma cadeia ANTIGA expirando não fecha a vitrine da cadeia nova', async () => {
     const e = env();
     await applySubscriptionState(e, ID, { ...base, rootHash: 'nova' }, NOW);
-    const r = await applySubscriptionState(e, ID, { rootHash: 'velha', until: NOW - DAY, state: 'SUBSCRIPTION_STATE_EXPIRED', entitled: false }, NOW);
+    const r = await applySubscriptionState(e, ID, { rootHash: 'velha', product: SUBSCRIPTION_SKU, until: NOW - DAY, state: 'SUBSCRIPTION_STATE_EXPIRED', entitled: false }, NOW);
     expect(r.changed).toBe(false);
     expect((await readEntitlement(e, ID)).sub.rootHash).toBe('nova');
   });
@@ -448,3 +455,14 @@ describe('R9 — o log nunca carrega o token', () => {
     expect(all).not.toContain(ID);
   });
 });
+
+describe('recompra e cadeia (revisão de segurança)', () => {
+  it('recompra pela Play Store vale só para a conta da assinatura expirada', () => {
+    const sub = subResource({ externalAccountIdentifiers: undefined });
+    expect(interpretSubscription(sub, { saveId: ID, now: NOW }).reason).toBe('account-mismatch');
+    expect(interpretSubscription(sub, { saveId: ID, now: NOW, expiredOwner: ID }).entitled).toBe(true);
+    expect(interpretSubscription(sub, { saveId: OUTRO_ID, now: NOW, expiredOwner: ID }).reason).toBe('account-mismatch');
+    expect(interpretSubscription(subResource(), { saveId: OUTRO_ID, now: NOW, expiredOwner: OUTRO_ID }).reason).toBe('account-mismatch');
+  });
+});
+
