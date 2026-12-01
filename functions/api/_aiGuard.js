@@ -245,6 +245,8 @@ export const VALID_FORM_ID = /^(?:bb|rookie|(?:ultra|(?:champion|ultimate|mega)-
 
 /** BB exclusivo: tentativas VITALÍCIAS por conta (`ent.bbTries`), nunca devolvidas; sobrevivem à exclusão. */
 export const BB_TRIES_MAX = 3;
+/** Pedido em curso (`ent.bbEmVoo`, gravado sob a trava do entitlement): a trava KV não é atômica. Worker morto destrava no prazo. */
+export const BB_EM_VOO_MS = 5 * 60_000;
 
 /**
  * A forma `bb` não usa o teto por forma comum: o que fecha é imagem ENTREGUE (`bbDone`) ou tentativas esgotadas. Unidade de forma
@@ -255,6 +257,8 @@ function bbRecusa(ent, saveId) {
   const tentativas = Number(ent?.bbTries ?? 0);
   if (!Number.isFinite(tentativas) || tentativas < 0) throw new Error('contador do bb ilegível');
   if (ent?.bbDone || (tentativas === 0 && formUsed(ent, 'bb') >= 1)) return refuse(409, 'sprite-form-cap');
+  // 202 = o cliente trata como pendente (repete), não como esgotado.
+  if (Date.now() - (Number(ent?.bbEmVoo) || 0) < BB_EM_VOO_MS) return refuse(202, 'sprite-bb-pending');
   if (tentativas < BB_TRIES_MAX) return null;
   console.error(JSON.stringify({ event: 'sprite.bb.exhausted', saveIdPrefix: String(saveId).slice(0, 8), tries: tentativas, fix: 'sprite-admin release-form bb' }));
   return refuse(409, 'sprite-bb-exhausted');
@@ -474,7 +478,7 @@ export async function guardAiRequest(request, env, bucket, saveId, units = 1, fo
         const recusaBB = ehBB ? bbRecusa(atual, saveId) : null;
         if (recusaBB) return recusaBB;
         if (!ehBB && hasFormCap && forma + units > capForm) return refuse(409, 'sprite-form-cap');
-        if (ehBB) atual.bbTries = (Number(atual.bbTries) || 0) + 1;
+        if (ehBB) { atual.bbTries = (Number(atual.bbTries) || 0) + 1; atual.bbEmVoo = Date.now(); }
         if (hasLifetime) atual.aiLifetime = { ...(atual.aiLifetime || {}), [bucket]: vida + units };
         if (hasFormCap) atual.aiForms = { ...foldLegacyForm(atual.aiForms, formId), [formId]: ehBB ? 1 : forma + units };
         await writeEntitlement(env, saveId, atual);
@@ -532,7 +536,7 @@ export async function guardAiRequest(request, env, bucket, saveId, units = 1, fo
  */
 function makeRelease(env, ctx) {
   let devolvida = false;
-  // `semProvedor`: nada foi chamado (limite por IP), então a tentativa do bb também volta.
+  // `semProvedor`: nada foi chamado (limite por IP, provedor não configurado), então a tentativa do bb também volta.
   return async function release(motivo, { semProvedor = false } = {}) {
     if (devolvida) return;
     devolvida = true;
@@ -569,7 +573,9 @@ function makeRelease(env, ctx) {
 export async function fecharBB(env, saveId, entregue) {
   await comTravaDoEnt(env, saveId, async () => {
     const ent = await readEntitlement(env, saveId);
-    if (entregue) { if (ent.bbDone) return; ent.bbDone = true; }
+    if (entregue && ent.bbDone && !ent.bbEmVoo) return;
+    delete ent.bbEmVoo;
+    if (entregue) ent.bbDone = true;
     else ent.aiForms = { ...(ent.aiForms || {}), bb: 0 };
     await writeEntitlement(env, saveId, ent);
   });

@@ -903,7 +903,7 @@ async function onRequestPostBruto({ request, env }) {
         // Recusa sem prompt de reserva (`!canRetry && isRefusal`) NÃO volta: o
         // provedor foi chamado e cobrou, e é esse caso que o teto por forma
         // existe para limitar.
-        if (!isRefusal(err)) await gate.release(err.notConfigured ? 'provedor não configurado' : `falha do provedor: ${err.message}`);
+        if (!isRefusal(err)) await gate.release(err.notConfigured ? 'provedor não configurado' : `falha do provedor: ${err.message}`, { semProvedor: !!err.notConfigured });
         if (err.notConfigured) {
           // L07-05: código fixo; a mensagem crua (nomes de variável) fica só no log.
           console.warn('sprite: provedor não configurado:', err.message);

@@ -109,4 +109,21 @@ describe('generate-sprite: BB exclusivo do veterano', () => {
     expect((await pedir(env)).status).toBe(409);
     expect(ia).toBe(0);
   });
+  it('pedido em curso: o paralelo recebe 202 sem gerar; worker morto destrava depois do prazo', async () => {
+    const emCurso = fakeEnv(veterano, { tier: 'paid', aiForms: { bb: 1 }, bbTries: 1, bbEmVoo: Date.now() - 60_000 });
+    const r = await pedir(emCurso);
+    expect(r.status).toBe(202);
+    expect((await r.json()).error).toBe('sprite-bb-pending');
+    expect(ia).toBe(0);
+    const morto = fakeEnv(veterano, { tier: 'paid', aiForms: { bb: 1 }, bbTries: 1, bbEmVoo: Date.now() - 6 * 60_000 });
+    expect((await pedir(morto)).status).toBe(200);
+    expect(entDe(morto).bbEmVoo).toBeUndefined();
+  });
+  it('provedor não configurado não consome tentativa nem prende a conta', async () => {
+    const env = fakeEnv();
+    delete env.GEMINI_API_KEY;
+    for (let i = 0; i < 4; i++) expect((await (await pedir(env)).json()).error).toBe('sprite-provider-not-configured');
+    expect(entDe(env)).toMatchObject({ aiForms: { bb: 0 }, bbTries: 0 });
+    expect(entDe(env).bbEmVoo).toBeUndefined();
+  });
 });
