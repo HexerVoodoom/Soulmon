@@ -2807,7 +2807,7 @@ Modal "Avaliar / Agora nao" mostrado depois da evolucao (App.tsx).
 
 ### `src/components/loading/EntradaCombate.tsx`
 
-Tela de entrada dos combates (Arena, Calabouço, Fenda Sem Fim, Soul Barrage, Fusão Elemental, Guerra do Clã, Defesa do Bosque em tela cheia; o Pesadelo usa o loading comum), com arte própria (`assets/brand/combate/`), dica e barra nos 35% de baixo. Aparece sempre ao entrar, por no mínimo `MINIMO_LOADING_MS`; o conteúdo só monta depois, e `carregar` pede chunk/dados em paralelo; pronta e passado o mínimo, aparece o `Continuar`.
+Tela de entrada dos combates (Arena, Calabouço, Fenda Sem Fim, Soul Barrage, Fusão Elemental, Guerra do Clã, Defesa do Bosque em tela cheia; o Pesadelo tem arte própria em tela cheia, `loading-pesadelo.webp`; o Sonho bom segue na tela de dicas), com arte própria (`assets/brand/combate/`), dica e barra nos 35% de baixo. Aparece sempre ao entrar, por no mínimo `MINIMO_LOADING_MS`; o conteúdo só monta depois, e `carregar` pede chunk/dados em paralelo; pronta e passado o mínimo, aparece o `Continuar`.
 
 **Chamado por:** `nav/AreaView.tsx`, `guild/PlantioVisor.tsx`, `guild/GuildSheet.tsx`. **Régua:** `loading/EntradaCombate.render.test.tsx`.
 

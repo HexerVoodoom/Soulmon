@@ -119,7 +119,7 @@ describe('EntradaCombate: continuar', () => {
 });
 
 describe('EntradaCombate: uma arte por situação', () => {
-  it.each(['fenda', 'barrage', 'fusion', 'guerra', 'bosque'] as const)('%s', (qual) => {
+  it.each(['fenda', 'barrage', 'fusion', 'guerra', 'bosque', 'pesadelo'] as const)('%s', (qual) => {
     render(<EntradaCombate tela={qual} language="pt-BR" carregar={() => Promise.resolve()}><p>jogo</p></EntradaCombate>);
     expect(tela()!.querySelector('img')!.getAttribute('src')).toContain(`loading-${qual}`);
   });
