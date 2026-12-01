@@ -4,6 +4,8 @@ import { describe, it, expect } from 'vitest';
 import { screen } from '@testing-library/react';
 import { renderWithCss } from '../test/renderEnv';
 import { EvolutionPath } from './EvolutionPath';
+import { emptySpriteLibrary, recordSprite } from '../utils/spriteLibrary';
+import { libraryOf } from '../hooks/useSpriteGeneration';
 import type { CreatureStage } from '../utils/oracle';
 
 const stage = (over: Partial<CreatureStage>): CreatureStage => ({
@@ -40,9 +42,22 @@ describe('Centro de Evolução na forma BB', () => {
     renderWithCss(<EvolutionPath {...props} language="en-US" bbPronto />);
     expect(document.querySelector('[data-evo-bb] button')).toBeTruthy();
   });
-  it('fora do BB não há nó do bebê', () => {
-    renderWithCss(<EvolutionPath {...props} currentStageId="rookie" />);
+  it('fora do BB, save sem arte do bebê e que não nasceu BB: não há nó', () => {
+    renderWithCss(<EvolutionPath {...props} currentStageId="rookie" unlockedEvolutions={['rookie']} />);
     expect(screen.queryByTestId('sm-no-bb')).toBeNull();
     expect(screen.getByRole('progressbar')).toBeTruthy();
+  });
+  it('evoluiu e recarregou: o bebê fica na árvore (arte no save, sem bb em unlockedEvolutions)', () => {
+    const salvo = recordSprite(emptySpriteLibrary(), { url: '/assets/bb-fogo-01.png', formId: 'bb', at: 1 }, { adopt: 'now' });
+    const recarregado = libraryOf({ spriteLibrary: JSON.parse(JSON.stringify(salvo)) } as never);
+    for (const forma of ['rookie', 'champion-harmony']) {
+      const { unmount } = renderWithCss(<EvolutionPath {...props} language="pt-BR" currentStageId={forma} unlockedEvolutions={['rookie']} spriteLibrary={recarregado} />);
+      expect(screen.getByRole('img', { name: 'Bebê, primeira forma' }).querySelector('img')?.getAttribute('src')).toBe('/assets/bb-fogo-01.png');
+      unmount();
+    }
+  });
+  it('nasceu BB sem a arte: o nó aparece mesmo assim', () => {
+    renderWithCss(<EvolutionPath {...props} currentStageId="rookie" unlockedEvolutions={['bb', 'rookie']} />);
+    expect(screen.getByTestId('sm-no-bb')).toBeTruthy();
   });
 });

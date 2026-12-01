@@ -296,6 +296,9 @@ export function EvolutionPath({
   /* Forma BB (item 15, 25/11/2026): ela não está na árvore do Oráculo. Aparece pequena ao lado do nó do rookie, que é a PRÓXIMA forma
      (ainda oculta); não há gauge nem galho previsto — quem abre a evolução é o Vínculo (`utils/bbStage.ts`). */
   const ehBB = isBBStage(currentStageId);
+  // O BB fica na árvore para sempre (01/12/2026): save com a arte dele ou nascido BB, em qualquer estágio.
+  const arteBB = (spriteLibraryReal?.sprites.bb ?? spriteLibrary?.sprites.bb)?.url;
+  const temNoBB = ehBB || !!arteBB || unlockedEvolutions.includes('bb');
   // Empate = mais de um atributo no topo. É quando o ritmo de cuidado decide.
   const topAttr = Math.max(powerPoints, harmonyPoints, benevolencePoints);
   const isTie = topAttr > 0
@@ -1419,12 +1422,12 @@ export function EvolutionPath({
           /* A ÁRVORE (09/11/2026, dono): referência do site do beta. Rookie no topo; abaixo, os TRÊS caminhos lado a lado (Poder, Harmonia,
              Benevolência), cada um com o rótulo (ícone + nome) no INÍCIO dele e uma corrente vertical de nós; os três convergem no Ultra. */
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'stretch' }} role="group" aria-label={isPt ? 'Árvore de evolução' : 'Evolution tree'} data-testid="sm-arvore">
-            {rookie && !ehBB && <div style={{ display: 'flex', justifyContent: 'center' }}>{renderEvolutionCard(rookie)}</div>}
-            {rookie && ehBB && (
+            {rookie && !temNoBB && <div style={{ display: 'flex', justifyContent: 'center' }}>{renderEvolutionCard(rookie)}</div>}
+            {rookie && temNoBB && (
               <div className="sm2-evo-topo" data-testid="sm-topo-bb">
                 <div className="sm2-evo-bb" data-testid="sm-no-bb">
-                  <span className="sm2-visor sm2-evo-bb__vidro" role="img" aria-label={isPt ? 'Bebê, forma atual' : 'Baby, current form'}>
-                    <img src={spriteAtual} alt="" aria-hidden="true" className="sm2-evo-bb__sprite" />
+                  <span className="sm2-visor sm2-evo-bb__vidro" role="img" aria-label={ehBB ? (isPt ? 'Bebê, forma atual' : 'Baby, current form') : (isPt ? 'Bebê, primeira forma' : 'Baby, first form')}>
+                    <img src={ehBB ? spriteAtual : arteBB ?? PLACEHOLDER_ART.dormant} alt="" aria-hidden="true" className="sm2-evo-bb__sprite" />
                   </span>
                   <span className="sm2-evo-bb__nome" aria-hidden="true">{isPt ? 'Bebê' : 'Baby'}</span>
                 </div>

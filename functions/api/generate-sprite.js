@@ -68,11 +68,12 @@ import { authorizeSaveAccess, authStatus } from './_auth.js';
 import { kvOrThrow } from './_kv.js';
 import { flagOn } from './_killSwitch.js';
 import { recusaGeracaoBB, BB_BIRTH_ONLY_MESSAGE } from './_velado.js';
+import { temResetGeral, semBBProprio } from './_resetGeral.js';
 
 /** Save maior que isto não é de quem está nascendo (o nascimento tem save pequeno): o BB é recusado sem parsear (CPU do worker). */
 const BB_SAVE_MAX_CHARS = 2_000_000;
 import { takeIpQuota } from './_ipHash.js';
-import { AI_REFUSAL_MESSAGES } from './_aiGuard.js';
+import { AI_REFUSAL_MESSAGES, fecharBB } from './_aiGuard.js';
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -627,6 +628,7 @@ async function onRequestPostBruto({ request, env }) {
   let regenId = null;
   let regenEntregue = false;
   let regenCredits = null;
+  let bbAberto = null; // saveId com a forma `bb` debitada e ainda sem imagem entregue
   try {
     // Kill-switch `SPRITE_DISABLED`: nada de provedor, nada de cota; o app fica
     // na arte de reserva com a mensagem do ateliê fechado.
@@ -716,6 +718,7 @@ async function onRequestPostBruto({ request, env }) {
 
     // BB PERSONALIZADO SÓ NO NASCIMENTO (REGISTRO §472, `_velado.js`): reroll do BB nunca; geração nova do BB só enquanto o save
     // da nuvem não prova que o nascimento passou. Antes do dedupe de propósito: o cache do BB (já gerado) continua voltando abaixo.
+    let trocaDoBB = false;
     if (formId === 'bb') {
       let estado = null;
       try {
@@ -728,7 +731,11 @@ async function onRequestPostBruto({ request, env }) {
         console.error('generate-sprite: save ilegível para o BB, recusando', err?.message);
         return Response.json({ error: 'ai-quota-unavailable' }, { status: 503, headers: CORS });
       }
-      const recusa = recusaGeracaoBB(estado, { regenerar: corpo.regenerate === true || regenPago });
+      const pedeNovo = corpo.regenerate === true || regenPago;
+      // BB exclusivo da conta completa (01/12/2026): `tierOk` sem `__freeGen` = pago/admin/beta-full verificados aqui. Passa da
+      // recusa e do teto vitalício da conta; a trava de UMA vez é o teto da forma `bb` (`_aiGuard.js`).
+      trocaDoBB = !pedeNovo && !env.__freeGen && temResetGeral(estado) && semBBProprio(estado);
+      const recusa = trocaDoBB ? null : recusaGeracaoBB(estado, { regenerar: pedeNovo });
       if (recusa) return Response.json({ error: recusa, reason: recusa, ...BB_BIRTH_ONLY_MESSAGE }, { status: 409, headers: CORS });
     }
 
@@ -763,6 +770,7 @@ async function onRequestPostBruto({ request, env }) {
           guardada = null;
         }
         if (guardada?.image) {
+          if (formId === 'bb') await fecharBB(env, id, true); // entregar pelo cache também fecha o BB
           return Response.json(
             { image: guardada.image, provider: guardada.provider, cached: true },
             { headers: CORS },
@@ -816,17 +824,19 @@ async function onRequestPostBruto({ request, env }) {
       regenId = id;
       regenCredits = r.credits;
     }
-    const gate = await guardAiRequest(request, env, 'sprite', id, 1, formId, null, regenPago ? { regenPaid: true } : null);
+    const cota = regenPago ? { regenPaid: true } : trocaDoBB ? { semVitalicio: true } : null;
+    const gate = await guardAiRequest(request, env, 'sprite', id, 1, formId, null, cota);
     if (!gate.ok) {
       return Response.json(
         { error: gate.reason, ...(gate.message ? { message: gate.message } : {}) },
         { status: gate.status, headers: CORS },
       );
     }
+    if (formId === 'bb') bbAberto = id;
     // Antiabuso de múltiplas contas: gerações por ip-hash/dia (`_ipHash.js`).
     const porIp = await takeIpQuota(env, request, 'sprite');
     if (!porIp.ok) {
-      await gate.release('limite por ip-hash');
+      await gate.release('limite por ip-hash', { semProvedor: true });
       return Response.json({ error: porIp.reason, message: AI_REFUSAL_MESSAGES[porIp.reason] }, { status: porIp.status, headers: CORS });
     }
 
@@ -864,6 +874,10 @@ async function onRequestPostBruto({ request, env }) {
           console.error('generate-sprite: falha ao cachear o resultado', err?.message);
         }
       }
+      if (bbAberto) {
+        await fecharBB(env, id, true); // não gravou = não entrega agora (o cache devolve depois)
+        bbAberto = null;
+      }
       if (regenOp) {
         // A imagem está guardada e vai ao jogador: o gesto passa a `done` (repetir o `opId` devolve esta imagem, sem cobrar).
         // Se o registro falhar, o `finally` NÃO devolve (já entregamos): `regenEntregue` é a trava local.
@@ -889,7 +903,7 @@ async function onRequestPostBruto({ request, env }) {
         // Recusa sem prompt de reserva (`!canRetry && isRefusal`) NÃO volta: o
         // provedor foi chamado e cobrou, e é esse caso que o teto por forma
         // existe para limitar.
-        if (!isRefusal(err)) await gate.release(err.notConfigured ? 'provedor não configurado' : `falha do provedor: ${err.message}`);
+        if (!isRefusal(err)) await gate.release(err.notConfigured ? 'provedor não configurado' : `falha do provedor: ${err.message}`, { semProvedor: !!err.notConfigured });
         if (err.notConfigured) {
           // L07-05: código fixo; a mensagem crua (nomes de variável) fica só no log.
           console.warn('sprite: provedor não configurado:', err.message);
@@ -904,7 +918,7 @@ async function onRequestPostBruto({ request, env }) {
       // ANTES de gerar: teto que não conta a refeitura é teto que mente.
       // `formId` null: a refeitura por recusa não saiu imagem nenhuma, então não
       // conta como a "uma geração" da forma — só no vitalício/diário/global.
-      const extra = await guardAiRequest(request, env, 'sprite', id, 1, null, null, regenPago ? { regenPaid: true } : null);
+      const extra = await guardAiRequest(request, env, 'sprite', id, 1, null, null, cota);
       if (!extra.ok) {
         return Response.json(
           { error: extra.reason, ...(extra.message ? { message: extra.message } : {}) },
@@ -929,6 +943,10 @@ async function onRequestPostBruto({ request, env }) {
     // "Gerar de novo": cobrado e não entregue = o débito volta (idempotente; só desfaz um gesto ainda `debited`).
     if (regenOp && !regenEntregue) {
       try { await refundRegen(env, regenId, regenOp); } catch (err) { console.error('generate-sprite: falha ao devolver a regeração', err?.message); }
+    }
+    // BB sem imagem entregue (502, recusa, exceção): a forma volta; quem limita a repetição é `bbTries`.
+    if (bbAberto) {
+      try { await fecharBB(env, bbAberto, false); } catch (err) { console.error('generate-sprite: falha ao devolver a forma bb', err?.message); }
     }
     // Sempre, inclusive nos caminhos de recusa de teto e de erro. Lock que
     // sobrevive a uma falha faz o próximo pedido tomar 202 por 120 s — e a
