@@ -22,6 +22,7 @@
   import { BetaClosedGate } from './components/BetaClosedGate';
   import { installEmbedNetworkGuard, isEmbedMode } from './utils/embedMode';
   import { carregarCatalogosNovos } from './utils/catalogosNovosLoader';
+  import { carregarIdiomaExtra } from './utils/i18nLoader';
   import { comPrazo, esperar, restaDoMinimo } from './utils/loadingMinimo';
   import { preloadDaTela } from './utils/preloadImage';
 
@@ -50,7 +51,7 @@
   // Os catálogos grandes de cosméticos vêm de um chunk lazy (fora da entrada, REGISTRO §498): o 1º render espera a carga, para o
   // `GameStateProvider` ler o save e a Home pintar já com a loja, os cenários e as molduras completos.
   // A splash é tela de loading: fica ao menos o mínimo contado do início da navegação (não soma com carga lenta).
-  void Promise.all([carregarCatalogosNovos(), esperar(restaDoMinimo(0, performance.now()))]).then(() => { createRoot(document.getElementById("root")!).render(
+  void Promise.all([carregarCatalogosNovos(), esperar(restaDoMinimo(0, performance.now())), carregarIdiomaExtra()]).then(() => { createRoot(document.getElementById("root")!).render(
     <ErrorBoundary>
       <ThemeProvider>
        <UiSkinProvider>

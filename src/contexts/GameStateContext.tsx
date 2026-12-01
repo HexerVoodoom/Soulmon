@@ -76,7 +76,7 @@ import { sanitizeEquipment, type EquipmentState } from '../utils/equipment';
 import { sanitizeForge, type ForgeState } from '../utils/forge';
 import { sanitizeHexsmith, type HexsmithState } from '../utils/hexsmith';
 import { sanitizeBitsOrigin, type BitsOrigin } from '../utils/bitsOrigin';
-import { ACHIEVEMENT_IDS, gatilhoAntigoTasks100, sanitizeConquistasPagas, type AchievementId } from '../utils/achievements';
+import { ACHIEVEMENT_IDS, gatilhoAntigoTasks100, sanitizeConquistasPagas, sanitizeConquistasNiveisPagas, sanitizeConquistaBase, sanitizeConquistaContagem, type AchievementId, type AchievementLevelKey, type ConquistaBase, type ConquistaContagem } from '../utils/achievements';
 import {
   resolvePlayerDayAnchor, sanitizePlayerDayAnchor, deviceOffsetMs, playerDayKey,
   type PlayerDayAnchor,
@@ -124,6 +124,7 @@ import {
 } from '../utils/safeStorage';
 import { toast } from 'sonner';
 import { onboardingProfileFrom } from '../utils/catalogOnboarding';
+import { aplicarResetGeral } from '../../functions/api/_resetGeral.js';
 import { applyBetaResetGrant, sanitizeGrants, type Grants } from '../utils/betaResetGrant';
 import { normalizeEntries, type CadernoEntry } from '../utils/cadernoSave';
 import { sanitizeEquippedFrame, sanitizeOwnedFrames } from '../utils/frames';
@@ -143,7 +144,7 @@ import { unionSeenIds } from '../utils/librarySeen';
 import { unionFormsMaps, type SeenForm } from '../utils/libraryForms';
 import { sanitizeRestaurant, type RestaurantState } from '../utils/restaurantState';
 import { sanitizeEssences, sanitizeEssenceSpent, sanitizeEssenceAway, type EssenceAway } from '../utils/essences';
-import { sanitizeElementId, curarPocaoOrfa } from '../utils/elementPotion';
+import { sanitizeElementId, curarPocaoOrfa, devolverPocaoPendente } from '../utils/elementPotion';
 import { sanitizeSoulTestAnswers } from '../utils/soulTestAnswers';
 import { sanitizeVoiceMode, type SoulmonVoiceMode } from '../utils/soulmonCharacter';
 import type { Answers } from '../utils/soulProfile/personality/types';
@@ -389,7 +390,6 @@ export interface GameState {
   /** 💧 Acumulado GASTO por essência (30/10/2026, Poção de Elemento): só cresce; o servidor só deixa `essences` baixar pelo aumento dele. */
   essenceSpent?: Record<string, number>;
   /** 🧪 Elemento da poção dada ao Soulmon, pendente para a PRÓXIMA evolução (`utils/elementPotion.ts`). Outra poção sobrescreve. */
-  evolutionPotion?: string;
   /** 🧪 Elemento que o Soulmon passou a carregar pela última poção consumida numa evolução (lido por `petElementOf`). */
   potionElement?: string;
   /** §232: o elemento de cada estágio e a sorte fixa do Soulmon (`utils/elementoJornada.ts`). Ausente = save antigo, até a próxima evolução. */
@@ -813,6 +813,12 @@ export interface GameState {
   conquistasHerdadas?: AchievementId[];
   /** Conquistas (`utils/achievements.ts`) cujo prêmio em Bits JÁ foi pago (30/10/2026). Ausente = save anterior: o App semeia com as já abertas, sem Bits retroativos. Os Pontos de Conquista são DERIVADOS, nunca gravados. */
   conquistasPagas?: AchievementId[];
+  /** Níveis 2 e 3 (`id@2`) já pagos. Campo à parte porque o app antigo apaga ids com `@` de `conquistasPagas`. Ausente = semear sem Bits. */
+  conquistasNiveisPagas?: AchievementLevelKey[];
+  /** Foto dos contadores no reset geral de 01/12: as conquistas contam a partir daqui. Ausente = contam desde zero. */
+  conquistaBase?: ConquistaBase;
+  /** Evoluções, chegadas à mega e elementos vencidos desde o reset (o que a foto não permite derivar). */
+  conquistaContagem?: ConquistaContagem;
   /** Guilda dos Mercenários (plano do onboarding velado §11): a missão de UM dia, de UMA Ordem. Ausente = nunca escolheu. Leitura tolerante via `sanitizeMercMission`. */
   mercMission?: MercMissionState;
   /** Fragmento de Boss (03/11/2026): +1 por BOSS vencido no Elemental Fusion; ainda sem uso. Ausente = 0. Leitura tolerante via `sanitizeBossShards`. */
@@ -1343,7 +1349,9 @@ function hydrateSteps(v: unknown): StepsRecord | undefined {
  * no registro do nível — o elemento da última evolução paralela (bug do dono, 11/11/2026). Saves já afetados se curam aqui, sem apagar dado.
  */
 function carregarSave(rawState: Partial<GameState>): GameState {
-  return forcarOriginal(hydrateSave(rawState));
+  const s = hydrateSave(rawState);
+  // Reset geral de 01/12/2026 (uma vez; mesma regra do servidor). Cobre quem não tem nuvem.
+  return forcarOriginal(aplicarResetGeral(s, s.bornAt ? Date.parse(s.bornAt) : undefined));
 }
 
 export function hidratarNuvem(nuvem: Partial<GameState>, atual?: GameState): GameState {
@@ -1380,7 +1388,7 @@ function hydrateSave(rawState: Partial<GameState>): GameState {
     new Date(),
   );
   // 🔄 Concessão única do beta (`utils/betaResetGrant.ts`): idempotente pela flag `grants`.
-  return curarPosseEarlyAccess(concederFundador(applyBetaResetGrant({
+  return devolverPocaoPendente(curarPosseEarlyAccess(concederFundador(applyBetaResetGrant({
         ...loadedState,
         // Não basta ser array: cada ITEM é percorrido sem checagem (a virada faz
         // `activity.steps.length`). Item irrecuperável é DESCARTADO.
@@ -1462,7 +1470,6 @@ function hydrateSave(rawState: Partial<GameState>): GameState {
         libraryForms: unionFormsMaps(loadedState.libraryForms, readJson<unknown>(STORAGE_KEYS.LIBRARY_FORMS, {})), // idem: união por jogador, ≤ 500 × ≤ 8
         essences: sanitizeEssences(loadedState.essences), // essências: ausente/lixo = objeto vazio
         essenceSpent: sanitizeEssenceSpent(loadedState.essenceSpent), // gasto acumulado: ausente/lixo = objeto vazio
-        evolutionPotion: sanitizeElementId(loadedState.evolutionPotion), // poção pendente: id fora do catálogo = nenhuma
         potionElement: curarPocaoOrfa(sanitizeElementId(loadedState.potionElement), typeof loadedState.evolutionStage === 'string' ? loadedState.evolutionStage : undefined, sanitizeFormaAltEquipada(loadedState.formaAltEquipada)),
         essenceAway: sanitizeEssenceAway(loadedState.essenceAway),
         offerShownWeek: typeof loadedState.offerShownWeek === 'string' ? loadedState.offerShownWeek : undefined,
@@ -1849,6 +1856,9 @@ function hydrateSave(rawState: Partial<GameState>): GameState {
           ? loadedState.conquistasHerdadas.filter((id): id is AchievementId => (ACHIEVEMENT_IDS as readonly string[]).includes(id))
           : (gatilhoAntigoTasks100(loadedState) ? ['dias-completos-30'] : []),
         conquistasPagas: sanitizeConquistasPagas(loadedState.conquistasPagas), // ausente/lixo = undefined (o App semeia)
+        conquistasNiveisPagas: sanitizeConquistasNiveisPagas(loadedState.conquistasNiveisPagas),
+        conquistaBase: sanitizeConquistaBase(loadedState.conquistaBase),
+        conquistaContagem: sanitizeConquistaContagem(loadedState.conquistaContagem),
         mercMission: sanitizeMercMission(loadedState.mercMission),
         bossShards: sanitizeBossShards(loadedState.bossShards),
         // `?? undefined`: save antigo simplesmente não tem estação, e a
@@ -1949,7 +1959,7 @@ function hydrateSave(rawState: Partial<GameState>): GameState {
         eaDias: sanitizeEaDias(loadedState.eaDias),
         eaPremios: sanitizeEaIds(loadedState.eaPremios),
         eaAvisados: sanitizeEaIds(loadedState.eaAvisados),
-      } as GameState)));
+      } as GameState))));
 }
 
 /** Estado de instalação nova. Também é o fallback de qualquer falha de carga. */

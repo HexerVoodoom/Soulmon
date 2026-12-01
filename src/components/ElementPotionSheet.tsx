@@ -5,7 +5,10 @@ import { potionArt } from '../utils/potionArt';
 import { essenceName } from '../utils/essences';
 import { ElementBaseSlots, ElementIcon as Icon, elName, emptySlots } from './ElementBaseSlots';
 import { ingredienteRelevante, ordenarPorRelevancia } from '../utils/hexsmith';
-import { elementComposition, isPotionUnlocked, canAffordPotion, potionCost, potionIngredients, potionKey, potionListFor, selectedBases, type PotionRecipe } from '../utils/elementPotion';
+import { FLASK_KEY, FLASK_PRICE } from '../utils/potionCosts';
+import { ConfirmDialog } from './ConfirmDialog';
+import { ITEM_ART } from '../utils/itemArt';
+import { elementComposition, isPotionUnlocked, canAffordPotion, hasFlask, potionCost, potionIngredients, potionKey, potionListFor, selectedBases, type PotionRecipe } from '../utils/elementPotion';
 import type { Language } from '../utils/i18n';
 import { Icon as UiIcon } from './ui/Icon';
 import { ELEMENTO_NEUTRO_ID } from '../utils/elementoNeutro';
@@ -24,8 +27,8 @@ export interface ElementPotionSheetProps {
   essences: Record<string, number> | undefined;
   /** Inventário (`foodInventory`): o composto consome 1 poção de cada base. */
   inventory?: Record<string, number>;
-  /** Elemento da poção pendente no Soulmon (se houver), só para informar. */
-  pending?: string;
+  /** Compra 1 frasco de alma (o servidor cobra); sem ela o botão não aparece. */
+  onBuyFlask?: () => Promise<unknown>;
   onBack: () => void;
   /** Devolve `false` quando a criação foi recusada (saldo/bloqueio): aí o modal de resultado NÃO abre. */
   onCraft: (elementId: string) => void | boolean;
@@ -37,7 +40,7 @@ export interface ElementPotionSheetProps {
 
 const PAGE = 30;
 
-export function ElementPotionSheet({ open, language, essences, inventory, pending, onBack, onCraft, unlocked, inline = false }: ElementPotionSheetProps) {
+export function ElementPotionSheet({ open, language, essences, inventory, onBuyFlask, onBack, onCraft, unlocked, inline = false }: ElementPotionSheetProps) {
   const isPt = language === 'pt-BR';
   const [slots, setSlots] = useState<(string | null)[]>(emptySlots);
   const [shown, setShown] = useState(PAGE);
@@ -46,6 +49,9 @@ export function ElementPotionSheet({ open, language, essences, inventory, pendin
   /** Poção recém-criada (base ou composta) para o modal de resultado: um por confirmação. */
   const [result, setResult] = useState<string | null>(null);
 
+  const [askFlask, setAskFlask] = useState(false);
+  const [buying, setBuying] = useState(false);
+  const flasks = inventory?.[FLASK_KEY] ?? 0;
   const [favs, setFavs] = useState<Set<string>>(readPotionFavorites);
   const toggleFav = (id: string) => setFavs(f => { const n = toggleFavorite(f, id); writePotionFavorites(n); return n; });
 
@@ -54,7 +60,7 @@ export function ElementPotionSheet({ open, language, essences, inventory, pendin
     const l = potionListFor(essences, inventory, slots, unlocked);
     if (selectedBases(slots).length > 0) return favoritesFirst(l, favs);
     const n = neutroProgresso(essences, inventory);
-    return favoritesFirst([...l, { id: ELEMENTO_NEUTRO_ID, essences: [], potions: [], enoughEssences: n.completo, canCraft: n.completo }], favs);
+    return favoritesFirst([...l, { id: ELEMENTO_NEUTRO_ID, essences: [], potions: [], enoughEssences: n.completo, canCraft: n.completo && hasFlask(inventory) }], favs);
   }, [essences, inventory, slots, unlocked, favs]);
   const setSlot = (i: number, id: string | null) => { setSlots(s => s.map((v, j) => (j === i ? id : v))); setShown(PAGE); setDone(null); };
   const back = () => { if (sel) setSel(null); else onBack(); };
@@ -71,13 +77,14 @@ export function ElementPotionSheet({ open, language, essences, inventory, pendin
     confirmQ: isPt ? 'Gastar estas essências?' : 'Spend these essences?',
     confirmBtn: isPt ? 'Confirmar' : 'Confirm',
     made: isPt ? 'Poção criada! Está em Arquivos.' : 'Potion created! It is in Files.',
-    pending: isPt ? 'Poção na espera para a próxima evolução:' : 'Potion waiting for the next evolution:',
-    once: isPt ? 'Vale só para a próxima evolução; depois o Soulmon volta ao elemento da pontuação dele.' : 'Only affects the next evolution; after that your Soulmon returns to its score-based element.',
+    flask: isPt ? 'Frasco de Alma' : 'Soul Flask',
+    buyFlask: isPt ? `Comprar frasco (${FLASK_PRICE} Créditos)` : `Buy flask (${FLASK_PRICE} Credits)`,
+    buyFlaskQ: isPt ? `Comprar 1 Frasco de Alma por ${FLASK_PRICE} Créditos?` : `Buy 1 Soul Flask for ${FLASK_PRICE} Credits?`,
     locked: isPt ? 'Elemento ainda não desbloqueado no Drive' : 'Element not yet unlocked in the Drive',
     lockedHint: isPt ? 'Desbloqueie no Drive' : 'Unlock in the Drive',
-    note: isPt ? 'Base: 100 essências da própria. Composta: 1 poção de cada base + 50 essências dela. Dar uma poção ao Soulmon (Arquivos) troca a que já estava esperando.' : 'Base: 100 of its own essence. Compound: 1 potion of each base + 50 of its essence. Giving a potion to your Soulmon (Files) replaces the one already waiting.',
+    note: isPt ? 'Base: 100 essências da própria. Composta: 1 poção de cada base + 50 essências dela. Toda poção gasta também 1 Frasco de Alma.' : 'Base: 100 of its own essence. Compound: 1 potion of each base + 50 of its essence. Every potion also uses 1 Soul Flask.',
     resultTitle: isPt ? 'Poção criada' : 'Potion created',
-    resultEffect: isPt ? 'Dê a poção ao Soulmon em Arquivos: vale só para a próxima evolução.' : 'Give the potion to your Soulmon in Files: it only affects the next evolution.',
+    resultEffect: isPt ? 'Use a poção em Arquivos: o Soulmon ganha na hora uma forma alternativa com este elemento.' : 'Use the potion in Files: your Soulmon gets an alternative form with this element right away.',
     close: isPt ? 'Fechar' : 'Close',
     favOn: (n: string) => (isPt ? `Tirar ${n} dos favoritos` : `Remove ${n} from favorites`),
     favOff: (n: string) => (isPt ? `Favoritar ${n}` : `Favorite ${n}`),
@@ -145,7 +152,11 @@ export function ElementPotionSheet({ open, language, essences, inventory, pendin
   const corpo = (
     <>
       <div data-element-potion style={{ display: 'grid', gap: 12 }}>
-        {pending && <p style={sm2Hint} data-potion-pending>{t.pending} <strong>{elName(pending, isPt)}</strong><br />{t.once}</p>}
+        <div data-potion-flask style={{ display: 'flex', alignItems: 'center', gap: 10, ...sm2Text }}>
+          <img src={ITEM_ART[FLASK_KEY]} alt="" aria-hidden="true" width={32} height={32} draggable={false} />
+          <span style={{ flex: 1 }}>{t.flask}: <span className="sm2-num" data-flask-count>{flasks}</span></span>
+          {onBuyFlask && <button type="button" data-flask-buy style={sm2Button('outline', buying, 'sm')} disabled={buying} onClick={() => setAskFlask(true)}>{t.buyFlask}</button>}
+        </div>
         {done && <p role="status" style={sm2Text} data-potion-made>{t.made} ({elName(done, isPt)})</p>}
 
         {!sel && (
@@ -181,6 +192,9 @@ export function ElementPotionSheet({ open, language, essences, inventory, pendin
                 </li>
               ))}
             </ul>
+            <p data-cost-flask style={{ display: 'flex', alignItems: 'center', gap: 10, ...sm2Text }}>
+              <img src={ITEM_ART[FLASK_KEY]} alt="" aria-hidden="true" width={24} height={24} draggable={false} /><span style={{ flex: 1 }}>{t.flask}</span><span className="sm2-num">1 / {flasks}</span>
+            </p>
             {potionRows.length > 0 && (
               <ul style={{ listStyle: 'none', margin: '6px 0 0', padding: 0, display: 'grid', gap: 6 }}>
                 {potionRows.map(c => (
@@ -195,6 +209,8 @@ export function ElementPotionSheet({ open, language, essences, inventory, pendin
           </div>
         )}
       </div>
+      <ConfirmDialog isOpen={askFlask} language={language} title={t.flask} message={t.buyFlaskQ} onClose={() => setAskFlask(false)}
+        onConfirm={() => { setAskFlask(false); if (buying || !onBuyFlask) return; setBuying(true); void onBuyFlask().finally(() => setBuying(false)); }} />
       {result && (
         <ForgeResultModal language={language} title={t.resultTitle} name={t.potionOf(result)} effect={t.resultEffect}
           art={art(result, true)} closeLabel={t.close} onClose={() => setResult(null)} />

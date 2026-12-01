@@ -18,6 +18,32 @@ export function resolveLanguage(stored: string | null): Language {
   return 'en-US';
 }
 
+/*
+ * TEXTO INLINE + IDIOMAS EXTRAS (i18n F1). PT e EN continuam no código; o INGLÊS (com `ctx` opcional) é a chave.
+ * Um idioma extra é só uma consulta carregada por `utils/i18nLoader.ts`; sem tradução, cai no inglês.
+ */
+type Lookup = (key: string, en: string) => string | undefined;
+let txLanguage: Language = 'en-US';
+let extraLookup: Lookup | null = null;
+
+/** O `App` chama no render, antes dos filhos. */
+export function setTxLanguage(language: Language): void { txLanguage = language; }
+/** Ativo (só dev/flag), o idioma extra vence PT e EN. `null` desliga. */
+export function setExtraLookup(lookup: Lookup | null): void { extraLookup = lookup; }
+export const txKey = (en: string, ctx?: string): string => (ctx ? `${en}##${ctx}` : en);
+
+/** Os textos têm de ser literais (o guard coleta as chaves); interpolação: `{n}` nas duas e `.replace` no resultado. */
+export function tx(pt: string, en: string, ctx?: string): string {
+  if (extraLookup) return extraLookup(txKey(en, ctx), en) || en;
+  return txLanguage === 'pt-BR' ? pt : en;
+}
+
+/** Campo de catálogo nas duas formas do repo: `namePt`/`nameEn` ou `name: { pt, en }`. */
+export function pick(item: object, field: string): string {
+  const it = item as Record<string, any>;
+  return tx(it[`${field}Pt`] ?? it[field]?.pt, it[`${field}En`] ?? it[field]?.en);
+}
+
 export interface Translations {
   // Common
   common: {
