@@ -7373,3 +7373,8 @@ O gauge de evolução passa de 30/45/60 para **55/135/200** (rookie/champion/ult
 **Limites honestos.** Bits, itens e horários de conclusão são escritos pelo cliente: save forjado acumula até 4 dias por sincronização (atraso de 3). Contas alternativas como amigas contam como presente. Sem D1, a repetição depende do dia que o cliente ancora; o contador do Natal usa o dia do servidor. O KV não tem compare-and-set: presentes simultâneos em isolates diferentes, ou leitura de KV atrasada ou falha, podem contar a menos (o total já gravado no save não desce). Prêmio só nasce em POST de save dentro da janela: 25º presente dado no último minuto sem sincronizar antes do fim não é concedido. `natal-moldura` no perfil público não confere posse (mesma regra das outras molduras de evento). Quem apaga `gsent:` à mão zera o contador.
 
 **Falsifica:** jogador sem prêmio com a meta cumprida dentro da janela; item de Natal visível a quem não ganhou.
+
+## §P3-NATAL-CARENCIA (provisório) — 7 dias de carência (01/12/2026, dono)
+
+- Meta de 10 dias ou de 10/25 presentes cumprida no evento é concedida em saves até 12/01/2027. Presentes só contam até 05/01. A moldura continua pela data (19 a 25/12). A tela do evento fecha em 05/01.
+

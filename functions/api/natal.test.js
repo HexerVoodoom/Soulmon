@@ -54,11 +54,11 @@ describe('enforceNatal', () => {
   it.each([['2026-12-19T02:59:59Z', false], ['2026-12-19T03:00:00Z', true], ['2026-12-26T02:59:59Z', true], ['2026-12-26T03:00:00Z', false]])('moldura em %s = %s', (iso, tem) => {
     expect(!!roda({}, undefined, iso).state.ownedFrames?.includes('natal-moldura')).toBe(tem);
   });
-  it('presentes: 10 e 25, só até o fim da janela', () => {
+  it('presentes: 10 e 25 concedidos até 12/01 (carência de 7 dias); depois não', () => {
     expect(roda({}, undefined, '2026-12-16T12:00:00Z', 9).info.premios).toEqual([]);
     expect(roda({}, undefined, '2026-12-16T12:00:00Z', 10).info.premios).toEqual(['furn-natal-caixa']);
-    expect(roda({}, undefined, '2027-01-06T02:59:59Z', 25).state.ownedFurniture).toEqual(['furn-natal-caixa', 'furn-natal-caixas']);
-    expect(roda({}, undefined, '2027-01-06T03:00:00Z', 25).info).toBeNull();
+    expect(roda({}, undefined, '2027-01-13T02:59:59Z', 25).state.ownedFurniture).toEqual(['furn-natal-caixa', 'furn-natal-caixas']);
+    expect(roda({}, undefined, '2027-01-13T03:00:00Z', 25).info).toBeNull();
   });
   it('posse forjada sai; prêmio gravado fica para sempre, mesmo em save zerado', () => {
     const forjado = roda({ natalPremios: ['natal-moldura'], natalPresentes: 99, ownedFrames: ['natal-moldura', 'founder-moldura'], ownedFurniture: ['furn-natal-caixa'] }, undefined, '2026-12-16T12:00:00Z');

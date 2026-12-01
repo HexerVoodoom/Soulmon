@@ -55,7 +55,7 @@ import { BETA_AVATAR_FRAME, BETA_WIDGET_FRAME, garantirVitalicio } from './_beta
 import { avatarIdOrNull } from './_avatares.js';
 import { enforceFundador, grantFundadorOnServer } from './_fundador.js';
 import { enforceEarlyAccess, diaBrasilia } from './_earlyAccess.js';
-import { enforceNatal, natalAtivo } from './_natal.js';
+import { enforceNatal, natalConcede } from './_natal.js';
 import { presentesDeNatal } from './_amigos.js';
 import { clientKey, takeToken, tooManyRequests } from './_rateLimit.js';
 import { medirOrcamentoDeBits, registrarObservacao, metaDoOrcamentoGravada, metaDoSaldo } from './_bitsOrcamento.js';
@@ -715,7 +715,7 @@ async function onRequestBruto({ request, env }) {
       if (temGravado) { try { gravado = JSON.parse(prev.value); } catch { gravado = undefined; } }
       const agora = Date.now();
       let contados = 0;
-      if (natalAtivo(diaBrasilia(agora)) && !(gravado?.natalPresentes >= 25)) {
+      if (natalConcede(diaBrasilia(agora)) && !(gravado?.natalPresentes >= 25)) {
         try { contados = await presentesDeNatal(env, saveId); } catch (err) {
           console.warn('save: contador de presentes de Natal indisponivel', { saveIdPrefix: saveId.slice(0, 8), erro: String(err?.message ?? err) });
         }
