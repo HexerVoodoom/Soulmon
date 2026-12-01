@@ -34,6 +34,7 @@
 // A resposta NUNCA traz saveId, estágio, HP, nem número de dano de ninguém; os inimigos aparecem só como
 // "N criaturas" e o nome (já higienizado) da guilda deles.
 // ---------------------------------------------------------------------------
+import { WAR_PTS } from './_guerraPts.js';
 import { kvOrThrow } from './_kv.js';
 import { loadDuelSide } from './_duelLoad.js';
 import { simulateDuel, duelSeed } from './_duel.js';
@@ -42,8 +43,7 @@ import { enqueueMail } from './_mensageiro.js';
 
 export const WAR_MIN = 2;
 export const WAR_MAX = 4;
-/** Seiva da casa por esquadrão e por resultado — vencer rende mais, perder nunca rende zero. */
-export const WAR_PTS = Object.freeze({ win: 24, draw: 12, loss: 8 });
+export { WAR_PTS };
 export const WAR_QUEUE_TTL = 86400 * 2;
 export const WAR_RES_TTL = 86400 * 30;
 

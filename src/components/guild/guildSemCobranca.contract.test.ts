@@ -74,10 +74,11 @@ describe('copy da Guilda — vocabulário vetado', () => {
   it('{n} só existe onde é contagem de VAGAS ou de membros, nunca de quem veio', () => {
     const comN = entradas.filter(([, [pt]]) => pt.includes('{n}')).map(([k]) => k).sort();
     // B2: `{n}` também é a QUANTIA de Emblemas colhidos e o intervalo da Concha — nunca de quem veio. O Mistério encerrado: {n} é a QUANTIA da própria recompensa convertida.
+    // PR #1444: `guild.guerra.resultado.recompensa` — {n} é a QUANTIA de seiva que a casa recebeu.
     // L4: `guild.entrar.codigo.dica` leva o TAMANHO do código (`GUILD_CODE_LENGTH`), que é regra e não pessoa.
     // W14b: o TOTAL de Bits do CLÃ (um número só, nunca por pessoa) agora sai pelo `BitsAmount` (10/11/2026), sem `{n}` na copy.
     // §203: `guild.procurar.tamanho` é o TAMANHO de um clã do diretório e o teto (membros, nunca presença).
-    expect(comN).toEqual(['guild.criar.codigo.corpo', 'guild.entrar.codigo.dica', 'guild.feira.colhido', 'guild.help.concha.def', 'guild.misterio.fim.bits', 'guild.misterio.fim.honra', 'guild.procurar.tamanho', 'guild.roda.contagem']);
+    expect(comN).toEqual(['guild.criar.codigo.corpo', 'guild.entrar.codigo.dica', 'guild.feira.colhido', 'guild.guerra.resultado.recompensa', 'guild.help.concha.def', 'guild.misterio.fim.bits', 'guild.misterio.fim.honra', 'guild.procurar.tamanho', 'guild.roda.contagem']);
   });
 
   it('a linha de presença é a marca positiva — não existe chave de "ausente"', () => {

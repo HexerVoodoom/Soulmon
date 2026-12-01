@@ -1002,7 +1002,7 @@ function GestosRecebidos({ guild, t, language }: { guild: GuildView; t: T; langu
   );
 }
 
-/** Espelho de `WAR_PTS` (`functions/api/_guerra.js`): seiva por pessoa do esquadrão; o teste da sala confere os dois. */
+/** Espelho de `WAR_PTS` (`functions/api/_guerraPts.js`): seiva por pessoa do esquadrão; o teste da sala confere os dois. */
 const SEIVA_DA_GUERRA = { win: 24, draw: 12, loss: 8 } as const;
 const linhasDaGuerra = (t: T, r: NonNullable<GuildWar['last']>) => [
   t(`guild.guerra.resultado.${r.outcome}`, { nome: r.enemy }),

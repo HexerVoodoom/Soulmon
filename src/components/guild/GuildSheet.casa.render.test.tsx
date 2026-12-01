@@ -2,7 +2,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, waitFor, cleanup } from '@testing-library/react';
 import { GuildSheet } from './GuildSheet';
-import { WAR_PTS } from '../../../functions/api/_guerra.js';
+import { WAR_PTS } from '../../../functions/api/_guerraPts.js';
 import { playerDayKey } from '../../utils/playerDay';
 
 const vista = (casa: unknown) => ({
