@@ -7325,3 +7325,11 @@ O gauge de evolução passa de 30/45/60 para **55/135/200** (rookie/champion/ult
 - Mesma mecânica e mesmas chances. Queimadura: fogo, luz, eletricidade, industrial. Veneno: planta, vileza, água, terra. Sangramento: marcial, vigor, ar, som, gravidade, vida. Maldição: sombra, morte, arcano, tempo, espaço, fada.
 - Derivado e triplo herdam do 1º componente (`elementEffects.ts`; exceções antigas `veneno`/`acido` mantidas). Vale para o pet, o inimigo (pelo elemento do golpe dele) e o Duelo.
 - Sangramento não tem peça própria: usa o glifo e a folha do DoT genérico (um corte vermelho com gota), com forma e texto próprios.
+
+## §P3-MODAL-NPC (provisório) — modal de NPC mostra o NPC e ocupa ~metade da tela (01/12/2026, dono)
+
+- Todo modal em que um NPC fala usa o padrão: NPC visível ACIMA, painel em no máximo ~metade da tela (55dvh), conteúdo rolando dentro (`ModalSheet npcArt`). Nunca tela cheia.
+- Régua: `src/components/modalDeNpc.contract.test.ts`.
+- Pendentes (fora do padrão, a corrigir): a 1ª folha de `VescaPotionOffer.tsx` (oferta de poção, sem NPC acima) e o modal do NPC em `nav/GuildaMapPage.tsx` (retrato dentro do corpo).
+- Falsifica: formulário de NPC ilegível em tela baixa.
+

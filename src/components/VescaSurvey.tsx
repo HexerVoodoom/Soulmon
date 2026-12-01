@@ -11,6 +11,7 @@ import { surveyCall, type SurveyReply } from '../utils/entitlements';
 import { isDemoMode } from '../utils/demoMode';
 import { BASE_ELEMENT_IDS } from '../utils/elementDex';
 import { areaNpcVoice } from '../utils/areaNpcVoice';
+import { lotNpcArt } from '../assets/soulmon/npcs';
 import { SURVEY_GRANT, SURVEY_TEXT_MAX, applySurveyPotion, surveyAnswers, surveyComplete, surveyQuestions, toggleSurveyPick, type SurveyPicks } from '../utils/vescaSurvey';
 import { tx, type Language } from '../utils/i18n';
 
@@ -73,7 +74,7 @@ export function VescaSurveyDoor({ language, onAutoClose }: { language: Language;
     <>
       {!done && !auto && <button type="button" data-survey="open" style={sm2Button('quiet', false, 'lg')} onClick={() => setOpen(true)}>{tx('Pesquisa da Vesca (ganhe uma poção)', "Vesca's survey (get a potion)")}</button>}
       {open && (
-        <ModalSheet open moldura="dono" fundoVazio sobreTelas dismissOnBackdrop={false} title={areaNpcVoice('laboratorio', language).name} onClose={close} language={language}
+        <ModalSheet open moldura="dono" fundoVazio sobreTelas npcArt={lotNpcArt('laboratorio', 'evolucao')} dismissOnBackdrop={false} title={areaNpcVoice('laboratorio', language).name} onClose={close} language={language}
           footer={(
             <div style={{ display: 'grid', gap: 8, justifyItems: 'center' }}>
               {error && <p role="alert" style={sm2Text}>{error}</p>}
