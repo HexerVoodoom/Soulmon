@@ -287,7 +287,7 @@ function SlotPanel({ slot, isPt, language, gs, aviso, onClose, onForge, onEquip,
 
   const catalog = useMemo(() => {
     const values = isEl
-      ? elementsMatchingBases(bases).filter((v) => isPotionUnlocked(v, gs.defeatedElements))
+      ? elementsMatchingBases(bases, hexValuesOf(slot)).filter((v) => isPotionUnlocked(v, gs.defeatedElements))
       : hexValuesOf(slot);
     const ordenado = values
       .map((v) => hexItemId(slot, v))
