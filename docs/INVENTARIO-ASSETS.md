@@ -613,7 +613,7 @@ atal-guardado\`.
 
 ## Título da temporada "Monumento" (30/11/2026)
 
-`src/assets/brand/temporada/monumento-{pt,en}.webp` (originais em `E:Soulmon-assets	emporadas`): "Epílogo"/"Epilogue" na splash e na abertura até 31/12/2026.
+`src/assets/brand/temporada/preludio-{pt,en}.webp` (originais em `E:Soulmon-assetsabertura-portaporta-D-dono-pt.png` e `porta-D-en.png`, 941×1672, webp q78 ~155 KB): "Prelúdio"/"Prelude", abertura única (splash + intro, sem vídeo) até 31/12/2026.
 
 ## Loading do Pesadelo (01/12/2026)
 
