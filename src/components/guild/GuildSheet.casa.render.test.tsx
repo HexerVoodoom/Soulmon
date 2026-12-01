@@ -263,6 +263,7 @@ describe('a Guerra no lote da Arena', () => {
     const { container } = render(<GuildSheet {...base} room="guerra" />);
     await waitFor(() => expect(container.querySelector('[data-guerra-resultado="loss"]')).not.toBeNull());
     expect(container.querySelectorAll('[data-guerra-duelo]').length).toBe(2);
+    expect((container.querySelector('[data-guerra-duelos]') as HTMLElement).style.flexDirection).toBe('row');
     expect(container.querySelector('[data-guerra-resultado]')!.textContent).toMatch(/Rivais/);
     expect(container.querySelector('[data-guerra-resultado]')!.textContent).toMatch(/seiva do mesmo jeito/);
     expect(container.querySelector('[data-guerra-buscar]')).toBeNull();

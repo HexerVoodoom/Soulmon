@@ -20,6 +20,7 @@ vi.mock('../utils/community', async importOriginal => {
     getSparOpponents: (...a: unknown[]) => getSparOpponents(...a),
     getRank: () => Promise.resolve({ rank: [], me: null }),
     getSeasonHistory: () => Promise.resolve({ seasons: [] }),
+    startSpar: () => Promise.reject(new Error('opponent unavailable')),
   };
 });
 
@@ -76,6 +77,15 @@ describe('Torneio: duas abas, Ranqueada e Treino', () => {
       await waitFor(() => expect(document.querySelector('[data-treino-refresh]')).not.toBeNull());
     }
     expect(getSparOpponents.mock.calls.length).toBe(5);
+  });
+
+  it('oponente que saiu: o erro do servidor aparece em português', async () => {
+    setup();
+    render(<TournamentPage {...props} />);
+    fireEvent.click(screen.getByRole('radio', { name: 'Treino' }));
+    await waitFor(() => expect(document.querySelectorAll('[data-treino-oponente]').length).toBe(5));
+    fireEvent.click(document.querySelector('[data-treino-oponente] button') as HTMLElement);
+    await waitFor(() => expect(screen.getByRole('alert').textContent).toMatch(/Esse oponente saiu do Torneio/));
   });
 
   it('em inglês: Ranked | Sparring', async () => {

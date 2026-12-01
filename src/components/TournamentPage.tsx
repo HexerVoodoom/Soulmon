@@ -523,11 +523,7 @@ export function TournamentPage({ ocultoDaLista = false, saveId, petStage, petLin
       setMatchesLeft(typeof r.matchesLeft === 'number' ? r.matchesLeft : matchesLeft);
       setDuel({ opp, seed: r.seed, me: r.me, oppSide: comCriaturaDoOponente(r.opp, opp.id, opp.element) });
     } catch (err) {
-      setFightError(err instanceof Error && err.message === 'duel open'
-        ? (isPt ? 'Há um duelo aberto. Termine esse ou espere ele fechar sozinho, em alguns minutos.' : 'A duel is still open. Finish it or wait a few minutes for it to close by itself.')
-        : err instanceof Error && err.message
-        ? err.message
-        : (isPt ? 'A partida não aconteceu. Tente de novo.' : "The match didn't happen. Try again."));
+      setFightError(textoDoErro(err, isPt ? 'A partida não aconteceu. Tente de novo.' : "The match didn't happen. Try again."));
     } finally {
       setFighting(null);
     }
@@ -537,6 +533,13 @@ export function TournamentPage({ ocultoDaLista = false, saveId, petStage, petLin
      partida na abertura, e aqui ele só a fecha. Fechar o app tem o mesmo
      efeito (o duelo aberto vira derrota na próxima chamada). */
   const leaveDuel = (opp: Opponent) => { void resolveMatch(opp, [], true); };
+
+  const textoDoErro = (err: unknown, padrao: string): string => {
+    const m = err instanceof Error ? err.message : '';
+    if (m === 'opponent unavailable') return isPt ? 'Esse oponente saiu do Torneio. A partida foi cancelada e não gastou a sua cota.' : 'That opponent left the Tournament. The match was cancelled and cost you nothing.';
+    if (m === 'duel open') return isPt ? 'Há um duelo aberto. Termine esse ou espere ele fechar sozinho, em alguns minutos.' : 'A duel is still open. Finish it or wait a few minutes for it to close by itself.';
+    return m || padrao;
+  };
 
   const resolveMatch = async (opp: Opponent, taps: number[], forfeit = false, seed?: number, foeElement?: string) => {
     setFighting(opp.id);
@@ -568,11 +571,7 @@ export function TournamentPage({ ocultoDaLista = false, saveId, petStage, petLin
     } catch (err) {
       setResult(null);
       if (typeof seed === 'number' && !forfeit && isFalhaDeRede(err)) setMatchRetry({ opp, taps, seed });
-      setFightError(err instanceof Error && err.message === 'opponent unavailable'
-        ? (isPt ? 'Esse oponente saiu do Torneio. A partida foi cancelada e não gastou a sua cota.' : 'That opponent left the Tournament. The match was cancelled and cost you nothing.')
-        : err instanceof Error && err.message
-        ? err.message
-        : (isPt ? 'A partida não aconteceu. Tente de novo.' : "The match didn't happen. Try again."));
+      setFightError(textoDoErro(err, isPt ? 'A partida não aconteceu. Tente de novo.' : "The match didn't happen. Try again."));
     } finally {
       setFighting(null);
       setDuel(null);
@@ -601,9 +600,7 @@ export function TournamentPage({ ocultoDaLista = false, saveId, petStage, petLin
       const r = await startSpar(saveId, opp.id, playerDayTz);
       setSparDuel({ opp, seed: r.seed, me: r.me, oppSide: comCriaturaDoOponente(r.opp, opp.id, opp.element) });
     } catch (err) {
-      setSparError(err instanceof Error && err.message
-        ? err.message
-        : (isPt ? 'O treino não aconteceu. Tente de novo.' : "The sparring match didn't happen. Try again."));
+      setSparError(textoDoErro(err, isPt ? 'O treino não aconteceu. Tente de novo.' : "The sparring match didn't happen. Try again."));
     } finally {
       setSparFighting(null);
     }
@@ -650,9 +647,7 @@ export function TournamentPage({ ocultoDaLista = false, saveId, petStage, petLin
     } catch (err) {
       setSparResult(null);
       if (typeof seed === 'number' && !forfeit && isFalhaDeRede(err)) setSparRetry({ opp, taps, seed });
-      setSparError(err instanceof Error && err.message
-        ? err.message
-        : (isPt ? 'O treino não aconteceu. Tente de novo.' : "The sparring match didn't happen. Try again."));
+      setSparError(textoDoErro(err, isPt ? 'O treino não aconteceu. Tente de novo.' : "The sparring match didn't happen. Try again."));
     } finally {
       setSparFighting(null);
       setSparDuel(null);
@@ -1346,11 +1341,9 @@ export function TournamentPage({ ocultoDaLista = false, saveId, petStage, petLin
           onClose={() => setTrainingOutcome(null)}
           zIndex={400}
           maxWidth={320}
+          cristal={{ title: <span data-treino-resultado>{trainingOutcome === 'win' ? (isPt ? 'Treino vencido' : 'Training won') : trainingOutcome === 'draw' ? (isPt ? 'Treino empatado' : 'Training drawn') : (isPt ? 'Treino perdido' : 'Training lost')}</span> }}
           style={{ alignItems: 'center', textAlign: 'center', gap: 10 }}
         >
-          <h2 data-treino-resultado style={{ margin: 0, fontFamily: 'var(--sm2-font-display)', fontWeight: 600, fontSize: 'var(--sm2-text-lg)', lineHeight: 'var(--sm2-leading-title)', color: 'var(--sm2-ink)' }}>
-            {trainingOutcome === 'win' ? (isPt ? 'Treino vencido' : 'Training won') : trainingOutcome === 'draw' ? (isPt ? 'Treino empatado' : 'Training drawn') : (isPt ? 'Treino perdido' : 'Training lost')}
-          </h2>
           {trainingEssence && trainingOutcome === 'win' ? (
             <div data-treino-essence={trainingEssence.id} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <img src={essenceIconSrc(trainingEssence.id)} alt="" aria-hidden="true" width={24} height={24} style={{ width: 24, height: 24, imageRendering: 'pixelated' }} />
@@ -1371,11 +1364,9 @@ export function TournamentPage({ ocultoDaLista = false, saveId, petStage, petLin
           onClose={() => { setSparResult(null); loadSpar(); }}
           zIndex={400}
           maxWidth={320}
+          cristal={{ title: <span data-treino-resultado>{sparResult.draw ? (isPt ? 'Treino empatado' : 'Sparring drawn') : sparResult.won ? (isPt ? 'Treino vencido' : 'Sparring won') : (isPt ? 'Treino encerrado' : 'Sparring over')}</span> }}
           style={{ alignItems: 'center', textAlign: 'center', gap: 10 }}
         >
-          <h2 data-treino-resultado style={{ margin: 0, fontFamily: 'var(--sm2-font-display)', fontWeight: 600, fontSize: 'var(--sm2-text-lg)', lineHeight: 'var(--sm2-leading-title)', color: 'var(--sm2-ink)' }}>
-            {sparResult.draw ? (isPt ? 'Treino empatado' : 'Sparring drawn') : sparResult.won ? (isPt ? 'Treino vencido' : 'Sparring won') : (isPt ? 'Treino encerrado' : 'Sparring over')}
-          </h2>
           <p style={sm2Hint}>
             {isPt ? `Contra ${sparResult.opponent.name} · ${sparResult.myScore} × ${sparResult.oppScore}` : `Against ${sparResult.opponent.name} · ${sparResult.myScore} × ${sparResult.oppScore}`}
           </p>

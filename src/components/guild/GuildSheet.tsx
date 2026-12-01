@@ -1023,7 +1023,7 @@ function SalaGuerra({ guild, t, language, war, hoje, ocupado, mySprite, reducedM
       </div>
       {war.last && (
         <>
-          <ul className="sm2-grove-recv" data-guerra-duelos style={{ display: 'flex', justifyContent: 'center', gap: 8, listStyle: 'none', padding: 0, margin: 0 }}>
+          <ul className="sm2-grove-recv" data-guerra-duelos style={{ display: 'flex', flexDirection: 'row', justifyContent: 'center', gap: 8, listStyle: 'none', padding: 0, margin: 0 }}>
             {war.last.duels.map((d, i) => (
               <li key={i} aria-label={t(`guild.guerra.duelo.${d}`)} data-guerra-duelo={d}>
                 <Icon name={ICONE[d]} size={24} tone={d === 'win' ? 'primary' : 'muted'} fill={d === 'win' ? 1 : 0} />
