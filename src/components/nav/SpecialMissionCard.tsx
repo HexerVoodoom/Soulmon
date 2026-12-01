@@ -3,6 +3,7 @@ import type { Language } from '../../utils/i18n';
 import { sm2Hint } from '../form/FormKit';
 import { SPECIAL_MISSION_GAUGE_WEIGHT, type SpecialMissionKind, type SpecialMissionState } from '../../utils/specialMissions';
 import { MissionCard, type MissionEntry } from './MissionCard';
+import { tx } from '../../utils/i18n';
 
 /**
  * MISSÃO ESPECIAL DO DIA (REGISTRO §106) — apresentação pura. Superfície nova nasce MUDA (nenhum som), sem Resgatar (o gauge é
@@ -11,20 +12,20 @@ import { MissionCard, type MissionEntry } from './MissionCard';
 export function specialMissionCopy(kind: SpecialMissionKind, done: boolean, language: Language, goal: number): { title: string; desc: string } {
   const pt = language === 'pt-BR';
   const g = goal.toLocaleString(pt ? 'pt-BR' : 'en-US');
-  const turn = pt ? 'Conta na virada do dia.' : 'It counts at the turn of the day.';
+  const turn = tx('Conta na virada do dia.', 'It counts at the turn of the day.');
   if (kind === 'steps') {
     return done
       ? { title: pt ? `Você caminhou ${g} passos hoje` : `You walked ${g} steps today`, desc: turn }
       : {
           title: pt ? `Caminhe ${g} passos hoje` : `Walk ${g} steps today`,
-          desc: pt ? 'Conta para a barra de evolução na virada do dia. Deixar para lá não custa nada.' : 'Counts toward your evolution bar at the turn of the day. Skipping it costs nothing.',
+          desc: tx('Conta para a barra de evolução na virada do dia. Deixar para lá não custa nada.', 'Counts toward your evolution bar at the turn of the day. Skipping it costs nothing.'),
         };
   }
   return done
-    ? { title: pt ? 'Você deitou dentro da sua janela' : 'You lay down within your window', desc: turn }
+    ? { title: tx('Você deitou dentro da sua janela', 'You lay down within your window'), desc: turn }
     : {
-        title: pt ? 'Deite dentro da sua janela de descanso' : 'Lie down within your rest window',
-        desc: pt ? 'Vale a noite que termina na manhã de hoje. Noite sem registro não tira nada.' : 'The night that ends this morning is the one that counts. A night with no record takes nothing away.',
+        title: tx('Deite dentro da sua janela de descanso', 'Lie down within your rest window'),
+        desc: tx('Vale a noite que termina na manhã de hoje. Noite sem registro não tira nada.', 'The night that ends this morning is the one that counts. A night with no record takes nothing away.'),
       };
 }
 
@@ -38,8 +39,8 @@ export interface SpecialMissionProps {
 
 /** A dica de amanhã (calma: sem número, sem cobrança). Só `rest` (sempre) e `steps` (só com sensor, `tomorrowKind` já vem filtrado). */
 function tomorrowHint(tomorrowKind: SpecialMissionKind, pt: boolean): string {
-  if (tomorrowKind === 'steps') return pt ? 'A especial de amanhã é de passos.' : "Tomorrow's special is a steps goal.";
-  return pt ? 'Hoje à noite, deite na sua janela: conta para amanhã.' : 'Tonight, lie down within your window: it counts for tomorrow.';
+  if (tomorrowKind === 'steps') return tx('A especial de amanhã é de passos.', "Tomorrow's special is a steps goal.");
+  return tx('Hoje à noite, deite na sua janela: conta para amanhã.', 'Tonight, lie down within your window: it counts for tomorrow.');
 }
 
 /**

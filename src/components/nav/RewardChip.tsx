@@ -3,6 +3,7 @@ import { BitsIcon } from '../ui/BitsIcon';
 import { Icon } from '../ui/Icon';
 import { MaterialIcon } from '../MaterialIcon';
 import { MATERIALS } from '../../utils/buildingQuestsCopy';
+import { tx } from '../../utils/i18n';
 
 /** O que uma missão paga. `material` leva o id do material; os demais não têm id. */
 export type RewardKind = 'bits' | 'xp' | 'credits' | 'material';
@@ -30,7 +31,7 @@ export function rewardIcon(kind: RewardKind, materialId?: string, size = 20): Re
 /** Recompensa em ícone + quantidade (`+1 [ícone] Tinta`); o nome também fica em `aria-label` para leitor de tela. */
 export function RewardChip({ kind, materialId, amount = 1, name, isPt }: { kind: RewardKind; materialId?: string; amount?: number; name: string; isPt: boolean }) {
   return (
-    <span data-reward-chip={kind} role="img" aria-label={`${isPt ? 'Recompensa' : 'Reward'}: +${amount} ${name}`} style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+    <span data-reward-chip={kind} role="img" aria-label={`${tx('Recompensa', 'Reward')}: +${amount} ${name}`} style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
       {rewardIcon(kind, materialId)}
       <span aria-hidden="true">+{amount} {name}</span>
     </span>
