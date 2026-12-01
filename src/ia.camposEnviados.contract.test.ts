@@ -44,7 +44,7 @@ const CAMPOS_DECLARADOS: Record<string, Record<string, string[][]>> = {
     'src/utils/taskSuggestions.ts': [['goalText', 'categories', 'language']],
   },
   '/api/generate-sprite': {
-    'src/utils/spriteGen.ts': [['prompt', 'referenceImageUrls', 'promptFallback', 'formId', 'regenerate', 'regenPaid', 'opId']],
+    'src/utils/spriteGen.ts': [['prompt', 'referenceImageUrls', 'promptFallback', 'formId', 'regenerate', 'regenPaid', 'opId', 'pocao']],
   },
   '/api/free-rookie': {
     // Rookie grátis do onboarding Velado (D6/D20): o MESMO prompt de sprite do /api/generate-sprite,

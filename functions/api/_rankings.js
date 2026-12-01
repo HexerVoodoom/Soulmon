@@ -32,6 +32,7 @@
 // `payablePlacements` os PULA ao decidir quem recebe prêmio.
 // ---------------------------------------------------------------------------
 
+import { periodoDoRift } from './_resetGeral.js';
 import { kvOrThrow } from './_kv.js';
 import { adminSaveIdsSeguro } from './_rankAdmin.js';
 import { getProfile } from './_profile.js';
@@ -183,12 +184,15 @@ export function tierFor(game, score) {
   return TIER_IDS[idx];
 }
 
+/** O período como é GRAVADO: o do Endless Rift de dezembro recomeça no reset geral (`periodoDoRift`). */
+export const periodoGravado = (game, pk) => (game === 'endless-rift' ? periodoDoRift(pk) : pk);
 const scoreKey = (game, pk, score, saveId) =>
-  `rk:${game}:${pk}:${String(isLowerBetter(game) ? score : MAX_SCORE - score).padStart(INV_WIDTH, '0')}:${saveId}`;
+  `rk:${game}:${periodoGravado(game, pk)}:${String(isLowerBetter(game) ? score : MAX_SCORE - score).padStart(INV_WIDTH, '0')}:${saveId}`;
 /** Chave do placar de um score (para a exclusão de conta apagar a linha do jogador sem varrer o ranking). */
-export const rkKeyFor = (game, pk, score, saveId) => scoreKey(game, pk, score, saveId);
-const meKey = (game, pk, saveId) => `rkme:${game}:${pk}:${saveId}`;
-const boardPrefix = (game, pk) => `rk:${game}:${pk}:`;
+export const rkKeyFor = (game, pk, score, saveId) => // o período COMO ESTÁ na chave `rkme:` (antiga ou nova): sem `periodoGravado`
+  `rk:${game}:${pk}:${String(isLowerBetter(game) ? score : MAX_SCORE - score).padStart(INV_WIDTH, '0')}:${saveId}`;
+const meKey = (game, pk, saveId) => `rkme:${game}:${periodoGravado(game, pk)}:${saveId}`;
+const boardPrefix = (game, pk) => `rk:${game}:${periodoGravado(game, pk)}:`;
 
 /** Quantas colocações pagam prêmio neste jogo (hoje só o Endless Rift: top 3). 0 = nenhuma. */
 const pagoPor = (game) => (game === 'endless-rift' ? 3 : 0);

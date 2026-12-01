@@ -13,10 +13,11 @@ import { computeDailyReset, degeneratedEvolutionPoints } from './dailyReset';
 import { applySpecialItem } from './specialItemUse';
 
 const TRES_MEGAS = ['mega-power', 'mega-harmony', 'mega-benevolence'];
+const { rookie: { gauge: R }, champion: { gauge: C }, ultimate: { gauge: U } } = FORM_REQUIREMENTS;
 
 describe('a regra', () => {
   it('meta por estágio e teto diário = meta diária do estágio (sem número novo)', () => {
-    expect([gaugeGoalFor('rookie'), gaugeGoalFor('champion-power'), gaugeGoalFor('ultimate-harmony')]).toEqual([30, 45, 60]);
+    expect([gaugeGoalFor('rookie'), gaugeGoalFor('champion-power'), gaugeGoalFor('ultimate-harmony')]).toEqual([55, 135, 200]);
     expect(gaugeGoalFor('mega-power', TRES_MEGAS)).toBe(ULTRA_PATIENCE_POINTS);
     expect(gaugeGoalFor('mega-power', ['mega-power'])).toBe(ULTRA_PATIENCE_POINTS);
     expect(ULTRA_PATIENCE_POINTS).toBe(ULTRA_PATIENCE_DAYS * FORM_REQUIREMENTS.mega.required);
@@ -41,32 +42,33 @@ describe('a regra', () => {
   });
 
   it('cheio / faltam', () => {
-    expect(gaugeFull(29, 'rookie')).toBe(false);
-    expect(gaugeFull(30, 'rookie')).toBe(true);
+    expect(gaugeFull(R - 1, 'rookie')).toBe(false);
+    expect(gaugeFull(R, 'rookie')).toBe(true);
     expect(gaugeFull(999, 'ultra')).toBe(false);
-    expect(gaugePointsLeft(12, 'rookie')).toBe(18);
+    expect(gaugePointsLeft(12, 'rookie')).toBe(R - 12);
     expect(gaugePointsLeft(99, 'rookie')).toBe(0);
   });
 
   it('gaugeView: prévia de hoje limitada ao teto, sem barra no topo', () => {
     const v = gaugeView({ evolutionPoints: 10, evolutionStage: 'rookie', todayWeight: 9 });
-    expect(v).toMatchObject({ points: 10, today: 4, goal: 30, left: 20, full: false, top: false });
-    expect(v.pctWithToday).toBeCloseTo(14 / 30);
+    expect(v).toMatchObject({ points: 10, today: 4, goal: R, left: R - 10, full: false, top: false });
+    expect(v.pctWithToday).toBeCloseTo(14 / R);
     expect(gaugeView({ evolutionPoints: 5, evolutionStage: 'ultra' }).top).toBe(true);
   });
 
   it('queda: piso = metade do gauge do estágio novo; custo fixo; nunca prêmio acima do que tinha', () => {
-    expect(degeneratedEvolutionPoints(0, 'champion')).toBe(22);
-    expect(degeneratedEvolutionPoints(200, 'ultimate')).toBe(200 - 5 * 5);
+    expect(degeneratedEvolutionPoints(0, 'champion')).toBe(Math.floor(C / 2));
+    expect(degeneratedEvolutionPoints(260, 'ultimate')).toBe(100);
+    expect(degeneratedEvolutionPoints(130, 'champion')).toBe(130 - 5 * 5);
   });
 });
 
 describe('migração de save (perfectDays → gauge)', () => {
   it('mesma fração da barra; arredonda para cima; nunca perde', () => {
-    expect(migrateEvolutionPoints(2, 'rookie')).toBe(15);          // 2/4 → 15/30
-    expect(migrateEvolutionPoints(4, 'rookie')).toBe(30);          // cheio continua cheio
-    expect(migrateEvolutionPoints(1, 'champion-power')).toBe(9);   // 1/5 → 9/45
-    expect(migrateEvolutionPoints(3, 'ultimate-power')).toBe(36);  // 3/5 → 36/60
+    expect(migrateEvolutionPoints(2, 'rookie')).toBe(Math.ceil(2 * R / 4));  // 2/4 da barra
+    expect(migrateEvolutionPoints(4, 'rookie')).toBe(R);             // cheio continua cheio
+    expect(migrateEvolutionPoints(1, 'champion-power')).toBe(Math.ceil(C / 5));      // 1/5 da barra
+    expect(migrateEvolutionPoints(3, 'ultimate-power')).toBe(Math.ceil(3 * U / 5));  // 3/5 da barra
     expect(migrateEvolutionPoints(0, 'rookie')).toBe(0);
     expect(migrateEvolutionPoints(7, 'ultra')).toBe(0);
     for (const [stage, req] of [['rookie', 4], ['champion-power', 5], ['ultimate-harmony', 5], ['mega-power', 6]] as const) {
@@ -87,7 +89,7 @@ describe('migração de save (perfectDays → gauge)', () => {
   });
 
   it('hidratação é IDEMPOTENTE: campo presente vence, ausente/corrompido migra', () => {
-    expect(hydrateEvolutionPoints({ perfectDays: 2, evolutionStage: 'rookie' })).toBe(15);
+    expect(hydrateEvolutionPoints({ perfectDays: 2, evolutionStage: 'rookie' })).toBe(Math.ceil(2 * R / 4));
     expect(hydrateEvolutionPoints({ evolutionPoints: 3, perfectDays: 2, evolutionStage: 'rookie' })).toBe(3);
     expect(hydrateEvolutionPoints({ evolutionPoints: 0, perfectDays: 4, evolutionStage: 'rookie' })).toBe(0);
     for (const lixo of ['x', -1, NaN, Infinity, null, {}, []]) {
@@ -239,11 +241,11 @@ describe('SIMULAÇÃO: rookie→mega leva SEMANAS, não dias', () => {
   const INTENSO = [9, 9, 9, 9, 9, 9, 9];
 
   it('curvas registradas (§30)', () => {
-    expect(diasAte('mega', INTENSO)).toEqual([8, 17, 29]);
-    expect(diasAte('mega', MEDIO)).toEqual([12, 31, 57]);
-    expect(diasAte('mega', LEVE)).toEqual([19, 52, 94]);
+    expect(diasAte('mega', INTENSO)).toEqual([14, 41, 81]);
+    expect(diasAte('mega', MEDIO)).toEqual([23, 79, 162]);
+    expect(diasAte('mega', LEVE)).toEqual([38, 134, 274]);
     // Ultra (com as 3 megas já liberadas): +45 dias de teto do mega no intenso.
-    expect(diasAte('ultra', INTENSO)[3]).toBe(29 + 45);
+    expect(diasAte('ultra', INTENSO)[3]).toBe(81 + ULTRA_PATIENCE_DAYS);
   });
 
   it('nenhum perfil chega ao mega em menos de 4 semanas', () => {

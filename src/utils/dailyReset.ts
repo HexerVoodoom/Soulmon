@@ -341,6 +341,8 @@ export function degeneratedEvolutionPoints(
 ): number {
   const { required, gauge } = FORM_REQUIREMENTS[newStageLevel];
   const prev = typeof previousPoints === 'number' && Number.isFinite(previousPoints) ? previousPoints : 0;
+  // 30/11/2026 (dono): da Mega se volta à Ultimate sempre com METADE; pontos juntados na Mega não pagam a 2ª/3ª.
+  if (newStageLevel === 'ultimate') return Math.floor(gauge / 2);
   return Math.max(Math.floor(gauge / 2), prev - DEGENERATION_PERFECT_DAYS_COST * required);
 }
 

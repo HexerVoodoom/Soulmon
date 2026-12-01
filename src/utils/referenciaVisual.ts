@@ -34,3 +34,33 @@ export function urlDaFormaAnterior(lib: SpriteLibrary, chave: string, linhagem: 
   }
   return undefined;
 }
+
+/** Só o blob que o servidor republica passa em `referenciasSeguras` (`generate-sprite.js`); o resto (asset do app, CDN, `data:`) ele descarta. */
+function aceitaComoReferencia(url: string): boolean {
+  try {
+    const u = new URL(url, 'https://relativo.invalid');
+    return u.protocol === 'https:' && u.pathname === '/api/sprite-image' && /^[0-9a-f]{32}$/.test(u.searchParams.get('k') ?? '');
+  } catch { return false; }
+}
+
+const NIVEIS = ['bb', 'rookie', 'champion', 'ultimate', 'mega', 'ultra'];
+const nivelDaChave = (k: string) => (baseFormOfKey(k) === 'bb' ? 0 : NIVEIS.indexOf(getStageLevel(baseFormOfKey(k))));
+
+/**
+ * Referência da POÇÃO (30/11/2026, dono: "nunca sem referência"), em cadeia: forma anterior equipada → arte própria do estágio
+ * anterior (qualquer galho/alternativa) → a mais próxima abaixo, até o bb → a arte atual do próprio Soulmon (a equipada, o mesmo
+ * estágio e, por fim, o que houver acima). Dentro de cada degrau vale a mais recente. `undefined` só sem nenhuma arte aceita.
+ */
+export function referenciaDaPocao(lib: SpriteLibrary, chave: string, linhagem: Linhagem = {}): string | undefined {
+  const alvo = nivelDaChave(chave);
+  const equipada = chaveDaFormaEquipada(baseFormOfKey(chave), linhagem.formasAlt, linhagem.formaAltEquipada);
+  // Abaixo do alvo primeiro (do mais perto ao bb); depois o estágio atual e os de cima.
+  const ordem = (k: string) => {
+    const n = nivelDaChave(k);
+    return n < alvo ? alvo - n : NIVEIS.length + (n - alvo) + (k === equipada ? 0 : 0.5);
+  };
+  const artes = [...Object.entries(lib.sprites), ...Object.entries(lib.previousSprites ?? {})]
+    .sort(([ka, a], [kb, b]) => ordem(ka) - ordem(kb) || b.at - a.at);
+  return [urlDaFormaAnterior(lib, chave, linhagem), ...artes.map(([, e]) => e.url)]
+    .find((u): u is string => !!u && aceitaComoReferencia(u));
+}

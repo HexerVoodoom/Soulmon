@@ -7,7 +7,7 @@ import { describe, it, expect } from 'vitest';
 import { trocarFormaCompleta } from './formaSnapshot';
 import { applyLateralSwitch } from './trocaLateral';
 import { petElementOf } from './starterElements';
-import { applyPotionOnEvolve } from './elementPotion';
+import { applyPotionOnEvolve } from '../test/evoluirComPocao';
 
 const salvo = (): any => ({
   evolutionStage: 'ultimate-harmony',

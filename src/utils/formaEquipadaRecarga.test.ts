@@ -7,7 +7,7 @@ import { describe, it, expect } from 'vitest';
 import { hidratarNuvem } from '../contexts/GameStateContext';
 import { aoDescerDeForma, capturarForma } from './formaSnapshot';
 import { equiparFormaAltEstado } from './formaEquip';
-import { applyPotionOnEvolve } from './elementPotion';
+import { applyPotionOnEvolve } from '../test/evoluirComPocao';
 import { registrarFormaAoEvoluir } from './formasAlternativas';
 import { petElementOf } from './starterElements';
 import { elementStrikeForm } from './combatFx';

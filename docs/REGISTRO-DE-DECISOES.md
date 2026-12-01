@@ -7220,6 +7220,30 @@ Estado da `origin/main` ao reconciliar: o último § é o **§511** (Cristal Fun
 
 **O que falsifica.** Jogador preso com derrotas seguidas antes do fim do mês, ou queixa de que a Fase 1 ficou fácil. **Rollback:** reverter o PR (sem campo novo no save).
 
+## §P5-RESET-GERAL (provisório) — reset geral de 01/12/2026 (30/11/2026, dono)
+
+**Decisão do dono:** todo save anterior a 01/12 00:00 BRT volta ao ovo (BB) com Vínculo e talentos zerados; formas desbloqueadas ficam (Ultra aceita as Megas antigas), sem bônus de queda; Bits, itens e essências ficam. Conquistas zeram junto com os 3 níveis (PR seguinte), contando a partir de `conquistaBase`.
+**Regra:** `functions/api/_resetGeral.js`. **Reversão:** copiar `prereset:<saveId>` de volta com revisão +1 MANTENDO a flag (senão o reset repete). **Falsifica:** save resetado duas vezes, conta nova resetada, ou aparelho antigo gravando por cima.
+
+## §P5-CONQUISTAS-3N (provisório) — conquistas em 3 níveis (30/11/2026, dono)
+
+**Decisão do dono:** nível 1 como antes, 2 = 3x, 3 = 6x; só o 3 libera uma decoração exclusiva por conquista (15, arte ainda não existe). No reset de 01/12 as conquistas zeram.
+**Provisório:** níveis 2/3 pagam os mesmos Bits e Pontos do 1; nível 1 já pago não repaga; meta acima do total de elementos fica inalcançável (perdeu: rebaixar a meta ao teto); `mega-form` conta chegadas à mega por evolução.
+**Falsifica:** Bits pagos duas vezes pela mesma chave, conquista aberta logo após o reset, ou jogador caindo de forma de propósito para subir `mega-form`.
+## §P5-GAUGE-90D (provisório, a numerar pela dona dos docs) — 1ª Mega em ~90 dias (30/11/2026, dono)
+
+O gauge de evolução passa de 30/45/60 para **55/135/200** (rookie/champion/ultimate; espelho `GAUGE_SIM`), para a 1ª Mega levar ~90 dias a 90% da meta diária (81 dias a 100%). A queda para ultimate devolve **sempre metade** do gauge (pontos juntados na Mega não pagam a 2ª/3ª). Os simulados mantêm as âncoras; o piso de Ultimate+ em 11/11 baixou de 20% para 17% (medido 17,6%). **Falsifica:** jogador abandonar antes da 1ª Mega por a barra parecer parada.
+## §P5-FRASCO-POCAO (provisório) — Frasco de Alma e poção de efeito imediato (30/11/2026, dono)
+
+**Decisão do dono:** criar poção custa também 1 Frasco de Alma (60 Créditos; 3 de presente 1x por conta na Vesca). Usar a poção, com confirmação, cria na hora a forma alternativa do estágio atual (referência: a forma anterior), sem mexer no progresso; só consome se a arte sair; degenerar volta à original.
+**Perdeu:** poção pendente para a próxima evolução (§206). Pendente antiga volta ao inventário na carga.
+**Limites:** preço, débito e presente são do servidor; frasco e poção moram no save (editável pelo cliente). **Falsifica:** frasco cobrado sem entrar, poção consumida sem arte, presente repetido.
+**Ajuste (dono):** sem arte na forma anterior não se recusa mais: a referência desce em cadeia até qualquer arte própria aceita pelo servidor (asset do app e `data:` não são) e, sem nenhuma, gera sem referência.
+**Ajuste (dono):** o 1º toque em "Criar poção" abre a apresentação da Vesca; o presente é pedido na abertura, então fechar o modal não o perde.
+
+**§P5-CONQUISTAS-3N, ajuste (dono, 30/11/2026):** o nível 2 paga 2x e o nível 3 paga 3x os Bits do nível 1 (`achievementBitsOf`).
+
+**§P5-RESET-GERAL, Endless Rift (dono, 30/11/2026):** o reset geral também volta o Rift ao início (recorde, andar, descida em curso) e zera o placar de dezembro (chave `2026-12r`, `periodoDoRift`); itens, Fragmentos e Bits ficam; o placar e o prêmio pendente de novembro ficam como estão.
 ## §P-HOME-CLARO-MOLDURA (provisório, a numerar pela dona dos docs) — Tema claro: moldura no lugar do degradê (30/11/2026, dono)
 
 - **Claro:** a área do Soulmon na Home é delimitada por moldura CSS (borda turquesa, fio de cobre, duas folhinhas nos cantos de cima; sem engrenagem), com a arte recortada no mesmo retângulo. Substitui o degradê do H8.
@@ -7229,7 +7253,7 @@ Estado da `origin/main` ao reconciliar: o último § é o **§511** (Cristal Fun
 
 - **Oferta:** a pergunta de acesso do Início BB (§472) passa a se apresentar como **Soul Link**. É o MESMO desbloqueio completo (`FULL_UNLOCK_SKU`, mesmo preço, `UnlockAccountModal` e verificação no servidor); só a apresentação deste momento mudou. Diz: vínculo perfeito, única oportunidade de ver a forma bebê exclusiva (§214, D31 a D33), sem a compra agora o jogador segue com um Soulmon do berçário, a evolução até o rookie não custa nada e as próximas formas ainda podem ser exclusivas com a compra depois. Preço e "compra única" na própria tela; "Agora não" com a mesma largura. Conta que já paga não vê a oferta: a tela espera o servidor (até 4 s) antes de desenhá-la.
 - **Rookie exclusivo grátis (dono, 30/11/2026: garantido, sem reroll, 1x por e-mail mesmo com a conta excluída):** vagas limitadas, reservadas no servidor quando a oferta aparece (`_freeSlot.js`; o limite é configurado fora do repositório, no secret `FREE_ROOKIE_SLOTS`, junto de `FREE_ROOKIE_SECRET`; sem os dois não há vaga). Só com a vaga confirmada a tela promete a forma; sem vaga ou sem resposta, texto genérico e inicial pronto. Quem entra com vaga leva no save o prompt do rookie (`rookieExclusivo`, leitura local do oráculo, sem IA); a arte é pedida no cristal BB para rookie e, se falhar, a cada abertura, com o inicial no lugar. Uma geração por e-mail; a vaga fica em caso de falha. Os tetos de `_aiGuard.js` não mudaram: o grátis divide o teto global com os pagantes. Conta paga segue D31/D33.
-- **Privacidade (PARA O DONO REVISAR antes de ligar os secrets):** passam a ficar em `order_claims`, sem prazo e fora da exclusão de conta, o HMAC com segredo do e-mail normalizado (vaga e geração usada), nunca o e-mail. `public/privacidade.html` §6d e o texto de exclusão descrevem hoje só o `freeGen:<saveId>` (que continua existindo e sobrevivendo, D28): precisam citar o HMAC, o campo `rookieExclusivo` do save e o contador por hash de IP do pedido de vaga (TTL de 30 dias).
+- **Privacidade (dono, 01/12/2026, "publicar com aviso"):** `public/privacidade.html` §6d passa a dizer que um código irreversível derivado do e-mail com chave secreta (nunca o e-mail) fica guardado após a exclusão, sem prazo, para o rookie grátis valer 1x por e-mail (`order_claims`), e que o contador por hash de IP vale também para a reserva; `PRIVACY_VERSION` 2026-12-01.
 - **Nome e arte (dono, 30/11/2026):** o artefato se chama **Soul Link** nos dois idiomas; a janela de compra continua "Desbloquear". A arte entra em `public/img/soul-link.png` (`SOUL_LINK_ARTE`), em caixa fixa de 128 px (arte aprovada em 30/11/2026, reduzida a 384 px); se não carregar, aparece o cristal apagado.
 - **Mergulho:** todos (pagando ou não) passam por vídeo → flash suave → cena do cristal (`Mergulho`). O vídeo aprovado (30/11/2026) está em `public/video/`, recodificado a 540x960 (715 KB); toca com som só se o app não está mudo e o navegador aceita, senão mudo; o flash usa `LUZ_COR`. Sem o arquivo o fluxo cai no flash.
 

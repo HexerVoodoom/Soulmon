@@ -145,7 +145,6 @@ export function semArteNovaDoCristal(library: SpriteLibrary, crystal: EvolutionC
 export interface CrystalKeyState {
   evolutionCrystal?: EvolutionCrystal;
   evolutionStage: string;
-  evolutionPotion?: string;
   elementoJornada?: ElementoJornada;
   formasAlt?: FormasAlt;
 }
@@ -155,7 +154,7 @@ export function crystalSpriteKey(state: CrystalKeyState, library: SpriteLibrary)
   const c = activeCrystal(state);
   if (!c) return null;
   if (c.key) return c.key;
-  return altSpriteKey(c.to, state.evolutionPotion || elementoDaForma(state.elementoJornada, c.to), state.formasAlt, library);
+  return altSpriteKey(c.to, elementoDaForma(state.elementoJornada, c.to), state.formasAlt, library);
 }
 
 /** O cristal do TOQUE, já com a chave de acervo congelada (REGISTRO §404). `elementoJornada` = o registro JÁ com o elemento da forma-destino. */
