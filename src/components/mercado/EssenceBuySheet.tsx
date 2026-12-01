@@ -6,6 +6,7 @@ import { ElementIcon } from '../ElementBaseSlots';
 import { essenceName, ESSENCE_MAX_PER_ELEMENT } from '../../utils/essences';
 import { essenceMaxBuy, essencePackPrice, essenceUnitPrice } from '../../utils/essenceShop';
 import type { Language } from '../../utils/i18n';
+import { tx } from '../../utils/i18n';
 
 /**
  * CAMBISTA (§479) — confirmação de compra de essência com SELETOR DE QUANTIDADE. Aqui (e só aqui) a pessoa vê
@@ -36,10 +37,10 @@ export function EssenceBuySheet({ id, language, credits, owned, busy, onCancel, 
   const row: CSSProperties = { ...sm2Text, margin: 0, display: 'flex', justifyContent: 'space-between', gap: 12 };
   const blocked = max === 0;
   const reasonText = reason === 'cap'
-    ? (isPt ? 'Estoque cheio' : 'Stock full')
-    : (isPt ? 'Créditos insuficientes' : 'Not enough Credits');
+    ? (tx('Estoque cheio', 'Stock full'))
+    : (tx('Créditos insuficientes', 'Not enough Credits'));
   return (
-    <ModalSheet open={!!id} moldura="dono" fundoVazio title={isPt ? 'Confirmar compra' : 'Confirm purchase'} onClose={onCancel} language={language} maxWidth={420}>
+    <ModalSheet open={!!id} moldura="dono" fundoVazio title={tx('Confirmar compra', 'Confirm purchase')} onClose={onCancel} language={language} maxWidth={420}>
       {id && (
         <div data-essence-buy-sheet className="sm2-nova-corpo" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           <BackArrow onClick={onCancel} language={language} style={{ margin: '-8px 0 -4px -10px' }} />
@@ -47,22 +48,22 @@ export function EssenceBuySheet({ id, language, credits, owned, busy, onCancel, 
             <span data-essence-art style={{ display: 'inline-flex' }}><ElementIcon id={id} size={96} /></span>
             <p style={{ ...sm2Text, margin: 0, fontWeight: 500 }}>{name}</p>
             <p style={{ ...sm2Hint, margin: 0, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-              <span>{isPt ? 'Custo unitário' : 'Unit cost'}</span>
+              <span>{tx('Custo unitário', 'Unit cost')}</span>
               <CreditIcon size={16} />
               <span className="sm2-num" data-essence-unit>{essenceUnitPrice(id)}</span>
             </p>
             <p style={{ ...sm2Hint, margin: 0 }}>
-              {isPt ? 'Você tem ' : 'You have '}<span className="sm2-num" data-essence-have>{owned}</span>
+              {tx('Você tem ', 'You have ')}<span className="sm2-num" data-essence-have>{owned}</span>
             </p>
           </div>
-          <div role="group" aria-label={isPt ? 'Quantidade' : 'Quantity'} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 12 }}>
-            <button type="button" data-essence-minus aria-label={isPt ? 'Diminuir quantidade' : 'Decrease quantity'} disabled={blocked || n <= 1} onClick={() => set(n - 1)} style={step}>−</button>
+          <div role="group" aria-label={tx('Quantidade', 'Quantity')} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 12 }}>
+            <button type="button" data-essence-minus aria-label={tx('Diminuir quantidade', 'Decrease quantity')} disabled={blocked || n <= 1} onClick={() => set(n - 1)} style={step}>−</button>
             <input
               data-essence-qty
               role="spinbutton"
               type="text"
               inputMode="numeric"
-              aria-label={isPt ? 'Quantidade' : 'Quantity'}
+              aria-label={tx('Quantidade', 'Quantity')}
               aria-valuemin={blocked ? 0 : 1}
               aria-valuemax={max}
               aria-valuenow={n}
@@ -73,15 +74,15 @@ export function EssenceBuySheet({ id, language, credits, owned, busy, onCancel, 
               className="sm2-num"
               style={{ ...sm2Text, width: 72, minHeight: 48, boxSizing: 'border-box', textAlign: 'center', borderRadius: 'var(--sm2-radius-md)', border: '1px solid currentColor', background: 'transparent', color: 'inherit' }}
             />
-            <button type="button" data-essence-plus aria-label={isPt ? 'Aumentar quantidade' : 'Increase quantity'} disabled={blocked || n >= max} onClick={() => set(n + 1)} style={step}>+</button>
+            <button type="button" data-essence-plus aria-label={tx('Aumentar quantidade', 'Increase quantity')} disabled={blocked || n >= max} onClick={() => set(n + 1)} style={step}>+</button>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-            <p style={row}><span style={sm2Hint}>{isPt ? 'Custo total' : 'Total cost'}</span><span className="sm2-num" data-essence-total>{total} {credit(total)}</span></p>
-            <p style={row}><span style={sm2Hint}>{isPt ? 'Máximo agora' : 'Max now'}</span><span className="sm2-num" data-essence-max>{max}</span></p>
+            <p style={row}><span style={sm2Hint}>{tx('Custo total', 'Total cost')}</span><span className="sm2-num" data-essence-total>{total} {credit(total)}</span></p>
+            <p style={row}><span style={sm2Hint}>{tx('Máximo agora', 'Max now')}</span><span className="sm2-num" data-essence-max>{max}</span></p>
           </div>
           {blocked && <p role="status" data-essence-blocked style={{ ...sm2Hint, margin: 0, textAlign: 'center' }}>{reasonText}</p>}
           <div style={{ display: 'flex', gap: 8 }}>
-            <button type="button" data-purchase-cancel onClick={onCancel} style={{ ...sm2Button('outline'), flex: 1 }}>{isPt ? 'Cancelar' : 'Cancel'}</button>
+            <button type="button" data-purchase-cancel onClick={onCancel} style={{ ...sm2Button('outline'), flex: 1 }}>{tx('Cancelar', 'Cancel')}</button>
             <button type="button" data-purchase-ok disabled={blocked || !!busy} onClick={() => onConfirm(n)} style={{ ...sm2Button('primary', blocked || !!busy), flex: 1 }}>
               {blocked ? reasonText : (isPt ? `Comprar ${n} · ${total} ${credit(total)}` : `Buy ${n} · ${total} ${credit(total)}`)}
             </button>

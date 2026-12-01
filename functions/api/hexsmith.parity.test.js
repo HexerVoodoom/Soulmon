@@ -20,7 +20,7 @@ describe('hexsmith: servidor = app', () => {
   });
   it('custos: HEX_COSTS e hexCost iguais (o servidor cobra o que o app cobra, §216)', () => {
     expect(srv.HEX_COSTS).toEqual(app.HEX_COSTS);
-    for (const id of ['garra:agua', 'amuleto:fogo', 'couraca:terra', 'coroa:heal', 'coroa:hot', 'coroa:slow', 'coroa:silence', 'luvas:melee-slash', 'luvas:magic', 'x:y']) expect(srv.hexCost(id)).toEqual(app.hexCost(id));
+    for (const id of ['garra:agua', 'amuleto:fogo', 'couraca:terra', 'coroa:heal', 'coroa:hot', 'coroa:slow', 'coroa:silence', 'luvas:melee-slash', 'luvas:magic', 'especial:magic', 'especial:melee-smash', 'x:y']) expect(srv.hexCost(id)).toEqual(app.hexCost(id));
   });
   it('forja do servidor = forgeHexItem do app (debito, Bit de Credito, recusa, ja possuido)', () => {
     const estados = [

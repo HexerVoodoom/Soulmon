@@ -32,6 +32,17 @@ describe('IntroScreen — a continuação do boot no visor', () => {
     vi.useRealTimers();
   });
 
+  it('um só "Skip" no canto (sem "Tap to skip"), e o toque nele pula', () => {
+    vi.useFakeTimers();
+    const onFinish = vi.fn();
+    render(<IntroScreen onFinish={onFinish} />);
+    expect(screen.queryByText(/tap to skip/i)).toBeNull();
+    fireEvent.click(screen.getByText('Skip'));
+    act(() => { vi.advanceTimersByTime(450); });
+    expect(onFinish).toHaveBeenCalledTimes(1);
+    vi.useRealTimers();
+  });
+
   it('o fim natural do vídeo abre o app direto, sem segunda tela de loading (§P-ABERTURA-UNICA)', () => {
     const onFinish = vi.fn();
     render(<IntroScreen onFinish={onFinish} />);

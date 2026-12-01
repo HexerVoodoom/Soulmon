@@ -5272,7 +5272,7 @@ details[open] > .sm2-details-summary .sm2-details-chevron { transform: rotate(18
 .sm2-splash-pix { margin: 0; font-size: var(--sm2-text-sm); letter-spacing: .16em; color: var(--sm2-muted); text-transform: uppercase; }
 /* A INTRO dentro do mesmo visor: o vídeo `cover`, o corvo (ilustração 512²
    a 128 = 0,25×, `image-rendering: auto` — como o `bg-room`) e o wordmark
-   Silkscreen 20; "TAP TO SKIP" 14 `muted` no pé, dentro do alvo. */
+   Silkscreen 20; "Skip" (`.sm2-pular`) no canto, dentro do alvo. */
 .sm2-splash-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
 .sm2-splash-raven { width: 128px; height: 128px; display: block; image-rendering: auto; }
 .sm2-splash-wordmark { margin: 0; font-family: inherit; font-size: var(--sm2-text-lg); font-weight: 400; letter-spacing: .12em; line-height: 1.2; text-transform: uppercase; color: var(--sm2-primary-ink); }
@@ -5300,6 +5300,7 @@ details[open] > .sm2-details-summary .sm2-details-chevron { transform: rotate(18
    assado. Ancorado na caixa 9:16 da arte (como o selo): faixa entre as silhuetas e
    os cristais, y 59-69% do quadro. Tokens do visor; a barra enche no tempo da intro
    (`--intro-ms`) e o selo final aparece no fim. */
+.sm2-intro-temporada { position: absolute; left: 50%; top: 7.5%; height: 9.5%; width: auto; max-width: 62%; object-fit: contain; transform: translateX(-50%); }
 .sm2-intro-load {
   position: absolute; left: 50%; top: 63%; width: 56%; transform: translate(-50%, -50%);
   display: flex; flex-direction: column; align-items: center; gap: 1.6cqw;
@@ -7343,7 +7344,7 @@ body:has([data-area-sheet-backdrop], [aria-modal="true"]) .sm-demo-seal { opacit
    escolhido = `primary-soft` + fronteira e tinta `primary-ink` + negrito;
    não dá para forjar = tinta `muted` (escolhido mantém fundo/fronteira). */
 .sm2-hex { display: grid; gap: var(--sm2-space-4); width: 100%; max-width: 420px; margin: 0 auto; box-sizing: border-box; }
-.sm2-hex-map { position: relative; width: 100%; max-width: 420px; /* 18/11: 360 → 420 (a introdução foi para o "i") */ aspect-ratio: 1 / 1; margin: 0 auto; }
+.sm2-hex-map { position: relative; width: 100%; max-width: 420px; /* 18/11: 360 → 420 (a introdução foi para o "i") */ aspect-ratio: 640 / 680; margin: 0 auto var(--sm2-space-4); }
 .sm2-hex-map-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
 .sm2-hex-sprite { position: absolute; width: 22%; height: 22%; transform: translate(-50%, -50%); object-fit: contain; image-rendering: pixelated; }
 .sm2-hex-art { display: block; flex: none; object-fit: contain; &[data-empty="true"] { filter: grayscale(1); opacity: .55; } }
@@ -7355,9 +7356,9 @@ body:has([data-area-sheet-backdrop], [aria-modal="true"]) .sm-demo-seal { opacit
 .sm2-hex-art[data-hex-crown="heal"], .sm2-hex-art[data-hex-crown="hot"], .sm2-hex-art[data-hex-crown="spdBuff"] { background-color: var(--sm2-hex-plate, #08191A); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
 /* 18/11/2026 (dono): Porta com HEX EQUIPADO = o miolo do HEXÁGONO preenchido de turquesa claro (`--sm2-hex-slot-on`). Fica ATRÁS da arte do mapa
    (o vazado da placa mostra o preenchimento; o aro da arte esconde a costura), recortado no hexágono de ponta para cima do vazado (medido no
-   `mapa-portas.png`: 97×96 de 640, chanfro em 25%); sem borda nem brilho novo. Porta vazia: sem preenchimento. */
+   `mapa-portas.png`: 97×96 de 640×680, chanfro em 25%); sem borda nem brilho novo. Porta vazia: sem preenchimento. */
 .sm2-hex-slot-fill {
-  position: absolute; width: 15.6%; height: 15.4%; transform: translate(-50%, -50%); pointer-events: none;
+  position: absolute; width: 15.6%; height: 14.5%; transform: translate(-50%, -50%); pointer-events: none;
   background-color: var(--sm2-hex-slot-on); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
 }
 .sm2-hex-slot {
@@ -7377,6 +7378,9 @@ body:has([data-area-sheet-backdrop], [aria-modal="true"]) .sm-demo-seal { opacit
   color: var(--sm2-muted); text-decoration: underline dotted var(--sm2-line); text-underline-offset: 3px;
   &[data-on="true"] { color: var(--sm2-ink); }
 }
+/* 30/11/2026 (360 px): a Coroa leva o rótulo à ESQUERDA da Porta (embaixo ele caía sobre a trilha); ele e o do Especial quebram linha em vez de cortar. */
+.sm2-hex-slot[data-hex-slot="coroa"] .sm2-hex-slot-label { top: 50%; left: auto; right: calc(100% + var(--sm2-space-5)); transform: translateY(-50%); width: max-content; white-space: normal; }
+.sm2-hex-slot[data-hex-slot="especial"] .sm2-hex-slot-label { width: max-content; white-space: normal; }
 .sm2-hex-code-block { display: grid; gap: var(--sm2-space-3); padding: var(--sm2-space-4) var(--sm2-space-3); }
 .sm2-hex-code-block h3 { margin: 0; }
 .sm2-hex-code {
@@ -8400,6 +8404,7 @@ html:not([data-ui="minimal"]) .sm2-moldura-modal--correio .sm2-area-back[data-ba
 .sm2-loading-popup-caixa > img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .sm2-loading-popup-caixa > .sm2-loading-combate-texto { top: 59%; bottom: 9%; height: auto; left: 13%; right: 13%; padding: 0; gap: 8px; justify-content: safe center; overflow-y: auto; }
 .sm2-loading-popup-caixa .sm2-loading-dica { font-size: var(--sm2-text-sm); line-height: 1.35; }
+.sm2-pular { position: absolute; right: 16px; top: calc(16px + env(safe-area-inset-top, 0px)); z-index: 2; display: flex; align-items: center; justify-content: center; min-width: 72px; min-height: 44px; padding: 0; border: 0; background: none; color: var(--sm2-primary-ink); font-family: var(--sm2-font-text); font-size: var(--sm2-text-md); text-decoration: underline; text-underline-offset: 4px; text-shadow: 0 1px 3px rgba(0,0,0,.9), 0 0 8px rgba(0,0,0,.9); cursor: pointer; }
 .sm2-loading-quadro { container-type: size; }
 .sm2-loading-quadro > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
 .sm2-loading-texto { position: absolute; left: 12%; right: 12%; top: 22%; height: 48%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3cqh; text-align: center; overflow: hidden; }

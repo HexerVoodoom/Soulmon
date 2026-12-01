@@ -11,6 +11,7 @@ import { ITEM_ART } from '../../utils/itemArt';
 import { isReduceChipKey } from '../../utils/shop';
 import { decorFitLabel } from '../../utils/decorRules';
 import type { Language } from '../../utils/i18n';
+import { tx } from '../../utils/i18n';
 
 /**
  * A FOLHA DO ITEM (I5, 02/10/2026, navegação do dono): tocar num item da
@@ -186,7 +187,7 @@ export function ShopItemSheet({
             {isFurniture && <DecorFitTag fits={item.fits} isPt={isPt} />}
             {!owned && (
               <p style={{ ...sm2Text, margin: 0, display: 'flex', alignItems: 'baseline', gap: 8 }}>
-                <span style={sm2Hint}>{isPt ? 'Preço' : 'Price'}</span>
+                <span style={sm2Hint}>{tx('Preço', 'Price')}</span>
                 {currency === 'emblems' ? emblemPrice(item.price, !affordable) : bitsPrice(item.price, !affordable)}
               </p>
             )}
@@ -194,10 +195,10 @@ export function ShopItemSheet({
               type="button"
               data-item-primary
               onClick={() => { if (owned) onEquip(item); else onBuy(item); }}
-              aria-label={owned ? (equipped ? (isPt ? 'Tirar' : 'Unequip') : (isPt ? 'Equipar' : 'Equip')) : (isPt ? 'Comprar' : 'Buy')}
+              aria-label={owned ? (equipped ? (tx('Tirar', 'Unequip')) : (tx('Equipar', 'Equip'))) : (tx('Comprar', 'Buy'))}
               style={{ ...sm2Button(owned || affordable ? 'primary' : 'outline'), width: '100%' }}
             >
-              {owned ? (equipped ? (isPt ? 'Tirar' : 'Unequip') : (isPt ? 'Equipar' : 'Equip')) : (isPt ? 'Comprar' : 'Buy')}
+              {owned ? (equipped ? (tx('Tirar', 'Unequip')) : (tx('Equipar', 'Equip'))) : (tx('Comprar', 'Buy'))}
             </button>}
           </div>
         )}

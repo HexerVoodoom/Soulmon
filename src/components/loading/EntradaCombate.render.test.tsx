@@ -11,7 +11,7 @@ const tela = () => document.querySelector('[data-loading-combate]');
 const passa = (ms: number) => act(async () => { await vi.advanceTimersByTimeAsync(ms); });
 
 describe('EntradaCombate', () => {
-  it('aparece na hora, segura 2 s com carga rápida e só então monta; remontar dentro não a traz de volta', async () => {
+  it('aparece na hora, segura o mínimo com carga rápida e só então monta; remontar dentro não a traz de volta', async () => {
     const montou = vi.fn();
     const carregar = vi.fn(() => Promise.resolve());
     function Jogo() { useEffect(() => { montou(); }, []); return <p>jogo</p>; }
@@ -30,7 +30,7 @@ describe('EntradaCombate', () => {
     expect(tela()).toBeNull();
   });
 
-  it('carga mais longa que 2 s: sai quando termina, sem somar', async () => {
+  it('carga mais longa que o mínimo: sai quando termina, sem somar', async () => {
     let chegou: Promise<{ default: () => ReactElement }> | undefined;
     const carregar = () => (chegou ??= new Promise(res => setTimeout(() => res({ default: () => <p>jogo</p> }), 5000)));
     const Jogo = lazy(carregar);
@@ -79,9 +79,35 @@ describe('EntradaCombate', () => {
   });
 });
 
+describe('EntradaCombate: Pular', () => {
+  const botao = () => document.querySelector<HTMLButtonElement>('[data-pular]');
+
+  it('não aparece enquanto carrega; carga pronta antes do mínimo: aparece e libera na hora', async () => {
+    let chegou!: () => void;
+    const carga = new Promise<void>(r => { chegou = r; });
+    render(<EntradaCombate tela="arena" language="pt-BR" carregar={() => carga}><p>jogo</p></EntradaCombate>);
+    await passa(1000);
+    expect(botao()).toBeNull();
+    await act(async () => { chegou(); });
+    expect(botao()!.textContent).toBe('Pular');
+    await act(async () => { botao()!.click(); });
+    await passa(0);
+    expect(screen.getByText('jogo')).toBeTruthy();
+    expect(tela()).toBeNull();
+  });
+
+  it('carga que só termina depois do mínimo nunca oferece o Pular', async () => {
+    render(<EntradaCombate tela="arena" language="en-US" carregar={() => new Promise(r => setTimeout(r, MINIMO_LOADING_MS + 1000))}><p>jogo</p></EntradaCombate>);
+    await passa(MINIMO_LOADING_MS + 500);
+    expect(botao()).toBeNull();
+    await passa(500);
+    expect(botao()).toBeNull();
+  });
+});
+
 describe('EntradaCombate: uma arte por situação', () => {
   it.each(['fenda', 'barrage', 'fusion', 'guerra', 'bosque', 'pesadelo'] as const)('%s', (qual) => {
-    render(<EntradaCombate tela={qual} language="pt-BR"><p>jogo</p></EntradaCombate>);
+    render(<EntradaCombate tela={qual} language="pt-BR" carregar={() => Promise.resolve()}><p>jogo</p></EntradaCombate>);
     expect(tela()!.querySelector('img')!.getAttribute('src')).toContain(qual === 'pesadelo' ? 'popup-pesadelo' : `loading-${qual}`);
     expect(tela()!.classList.contains('sm2-loading-popup')).toBe(qual === 'pesadelo');
   });

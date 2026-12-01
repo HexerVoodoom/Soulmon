@@ -8,6 +8,7 @@ import { sm2Button, sm2Hint, sm2Text } from '../form/FormKit';
 import { FRAMES, type AvatarFrame as FrameDef } from '../../utils/frames';
 import type { Language } from '../../utils/i18n';
 import type { CurrencyId } from '../../utils/currencies';
+import { tx } from '../../utils/i18n';
 
 /**
  * A prateleira de MOLDURAS do Mercado (C3) — a outra metade da lojinha da Panora. Só as molduras de loja
@@ -30,7 +31,7 @@ export function FrameShelf({ language, currency, balance, owned, onBuy, petEleme
   const items: FrameDef[] = currency === 'bits' ? FRAMES.filter(f => f.origin === 'shop' && elementShopVisible(f, petElement, owned)) : [];
 
   if (items.length === 0) {
-    return <p data-frame-shelf-empty style={{ ...sm2Hint, textAlign: 'center', padding: '16px 0', margin: 0 }}>{isPt ? 'Nenhuma moldura à venda nesta moeda ainda.' : 'No frames for sale in this currency yet.'}</p>;
+    return <p data-frame-shelf-empty style={{ ...sm2Hint, textAlign: 'center', padding: '16px 0', margin: 0 }}>{tx('Nenhuma moldura à venda nesta moeda ainda.', 'No frames for sale in this currency yet.')}</p>;
   }
 
   return (
@@ -52,7 +53,7 @@ export function FrameShelf({ language, currency, balance, owned, onBuy, petEleme
             {mine ? (
               <span data-frame-owned style={{ ...sm2Hint, flex: 'none', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
                 <Icon name="check_circle" size={20} fill={1} tone="primary" />
-                {isPt ? 'Seu' : 'Yours'}
+                {tx('Seu', 'Yours')}
               </span>
             ) : confirmando === f.id ? (
               <button type="button" data-frame-confirm={f.id} aria-label={isPt ? `Confirmar ${price} Bits` : `Confirm ${price} Bits`} style={{ ...sm2Button('primary', false, 'sm'), flex: 'none' }}
@@ -61,17 +62,17 @@ export function FrameShelf({ language, currency, balance, owned, onBuy, petEleme
                   const ok = !!onBuy && onBuy(f.id);
                   setAviso({ id: f.id, msg: ok ? (isPt ? `${name} comprada.` : `${name} purchased.`) : (isPt ? `Não deu para comprar ${name} agora.` : `Couldn't buy ${name} right now.`) });
                 }}>
-                {isPt ? 'Confirmar' : 'Confirm'} <BitsAmount value={price} size={16} style={{ color: 'inherit' }} />
+                {tx('Confirmar', 'Confirm')} <BitsAmount value={price} size={16} style={{ color: 'inherit' }} />
               </button>
             ) : (
               <button type="button" data-frame-buy={f.id} style={{ ...sm2Button('primary', !afford, 'sm'), flex: 'none' }}
                 aria-label={isPt ? `Comprar ${name} por ${price} Bits` : `Buy ${name} for ${price} Bits`}
                 onClick={() => {
-                  if (!afford) { setAviso({ id: f.id, msg: isPt ? 'Faltam Bits. Eles vêm dos minijogos.' : 'Not enough Bits yet. They come from the minigames.' }); return; }
+                  if (!afford) { setAviso({ id: f.id, msg: tx('Faltam Bits. Eles vêm dos minijogos.', 'Not enough Bits yet. They come from the minigames.') }); return; }
                   setAviso(null);
                   setConfirmando(f.id);
                 }}>
-                {isPt ? 'Comprar' : 'Buy'} · <BitsAmount value={price} size={16} style={{ color: 'inherit' }} />
+                {tx('Comprar', 'Buy')} · <BitsAmount value={price} size={16} style={{ color: 'inherit' }} />
               </button>
             )}
           </div>

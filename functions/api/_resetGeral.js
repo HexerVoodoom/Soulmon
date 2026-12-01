@@ -55,6 +55,15 @@ export function periodoDoRift(pk, agora = Date.now()) {
   return valeODepois(pk, agora) ? `${pk}r` : pk;
 }
 
+/** Ranqueada do Torneio fechada (dono, 30/11/2026): volta em 02/12 00:01 BRT e a season de dezembro segue até o fim do mês. */
+export const RANKED_REABRE_MS = Date.parse('2026-12-02T00:01:00-03:00');
+let travaRanked = !globalThis.process?.env?.VITEST;
+/** Só para testes. */
+export function setTravaRanked(on) { travaRanked = on === true; }
+export function rankedFechado(agora = Date.now()) {
+  return travaRanked && agora < RANKED_REABRE_MS;
+}
+
 export function temResetGeral(s) {
   return s?.grants?.[RESET_GERAL_ID] === true;
 }

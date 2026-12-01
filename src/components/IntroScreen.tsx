@@ -7,6 +7,7 @@ import { readLocal } from '../utils/safeStorage';
 import { STORAGE_KEYS } from '../utils/storageKeys';
 import { iniciarTemaNoGesto } from '../utils/tema';
 import { aquecerArtesDoMes } from '../utils/loadingSazonal';
+import { tituloDaTemporada } from '../utils/tituloTemporada';
 
 /**
  * A INTRO é a continuação do boot (canvas Onboarding-funil ONB-03/04,
@@ -16,7 +17,7 @@ import { aquecerArtesDoMes } from '../utils/loadingSazonal';
  * liga o visor, a intro continua nele, o portão é o aparelho.
  *
  * A superfície inteira é o alvo "Skip intro" (`role=button` + Enter/Espaço,
- * O5/B4) e diz "TAP TO SKIP" em Silkscreen 14 no pé. Se o vídeo falhar
+ * O5/B4) e mostra "Skip" sublinhado no canto superior direito. Se o vídeo falhar
  * (WebView antigo), o quadro vira o corvo-mascote a 128 direto sobre o vidro
  * (ilustração 512² a 0,25×, `image-rendering: auto` — sem a placa 96² que
  * era ícone em box) + "SOULMON" em Silkscreen 20, e sai sozinho em 1,5 s.
@@ -40,6 +41,7 @@ export function IntroScreen({ onFinish }: { onFinish: () => void }) {
      play CINZA nativo, a tela mostra o PÔSTER da marca e o convite é nosso. */
   const [blocked, setBlocked] = useState(false);
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const titulo = tituloDaTemporada();
   const doneTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const leaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -140,14 +142,14 @@ export function IntroScreen({ onFinish }: { onFinish: () => void }) {
         </>
       )}
       {!videoFailed && <IntroLoading isPt={isPt} ms={INTRO_VIDEO_MS} />}
-      <span className="sm2-viewport-glass" aria-hidden="true" />
-      {!videoFailed && (
-        <span className="sm2-splash-tap" aria-hidden="true">
-          <span className="sm2-splash-pix">
-            {blocked ? (isPt ? 'Toque para começar' : 'Tap to start') : (isPt ? 'Toque para pular' : 'Tap to skip')}
-          </span>
-        </span>
+      {!videoFailed && titulo && (
+        <span className="sm2-intro-stage"><span className="sm2-intro-art"><img className="sm2-intro-temporada" data-temporada src={titulo.src} alt={titulo.alt} draggable={false} /></span></span>
       )}
+      <span className="sm2-viewport-glass" aria-hidden="true" />
+      {/* "Pular" (30/11/2026) é só o desenho do alvo: o toque sobe para o quadro inteiro. Sem autoplay, o convite é o de começar. */}
+      {!videoFailed && (blocked
+        ? <span className="sm2-splash-tap" aria-hidden="true"><span className="sm2-splash-pix">{isPt ? 'Toque para começar' : 'Tap to start'}</span></span>
+        : <span className="sm2-pular" data-pular aria-hidden="true">{isPt ? 'Pular' : 'Skip'}</span>)}
     </div>
   );
 }

@@ -42,9 +42,9 @@ beforeEach(() => { installDomGlobals(); localStorage.clear(); renomeiaServidor.m
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
 describe('Hexsmith: renomear', () => {
-  it('mostra os 2 botões hexagonais (lápis e chama) além das 5 Portas', () => {
+  it('mostra os 2 botões hexagonais (lápis e chama) além das 6 Portas', () => {
     abrir();
-    expect(document.querySelectorAll('[data-hex-slot]')).toHaveLength(5);
+    expect(document.querySelectorAll('[data-hex-slot]')).toHaveLength(6);
     expect(q('[data-hex-rename="pet"]').getAttribute('aria-label')).toBe('Trocar o nome do Soulmon');
     expect(q('[data-hex-rename="especial"]').getAttribute('aria-label')).toBe('Trocar o nome do especial');
     expect(q('[data-hex-rename="pet"] svg, [data-hex-rename="pet"] img')).toBeTruthy();
