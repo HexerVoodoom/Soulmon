@@ -291,9 +291,9 @@ interface SoulmonOnboardingProps {
   obterBB?: (leitura?: { elemento?: string | null; reino?: string | null }) => { url: string; formId: string } | null;
   /**
    * D31: o pagante que JÁ ENTRA pagando ganha o BB exclusivo GERADO (prompt do estágio bb em `creature.bbPrompts`).
-   * Devolve `null` para free / falha / estouro da espera: o nascimento cai no `obterBB` (pool, D30). Nunca gera para free.
+   * Devolve `null` só para free confirmado (cai no `obterBB`, pool, D30); `'esperar'` = paga sem arte ou tier desconhecido.
    */
-  obterBBExclusivo?: (prompts?: { imagePrompt: string; imagePromptFallback: string }) => Promise<{ url: string; formId: string } | null>;
+  obterBBExclusivo?: (prompts?: { imagePrompt: string; imagePromptFallback: string }) => Promise<{ url: string; formId: string } | 'esperar' | null>;
 }
 
 /**
@@ -1143,13 +1143,14 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
         return !!bb;
       };
       if (obterBBExclusivo && r.creature.bbPrompts) {
-        // D31: pagante -> BB exclusivo gerado (com espera própria); free/falha -> pool. A espera só aparece enquanto decide.
+        // D31: pagante -> BB exclusivo gerado (com espera própria); free -> pool. A espera só aparece enquanto decide.
         setRevealContaNaoPaga(false);
         setRevealEsperando(true);
         void obterBBExclusivo(r.creature.bbPrompts).then(ex => {
-          if (ex) setRevealSprite({ url: ex.url, formId: ex.formId, at: Date.now() });
-          else doPool();
-        }).catch(() => { doPool(); }).finally(() => setRevealEsperando(false));
+          // 'esperar' (paga sem arte ainda, ou tier desconhecido): sem pool; o cristal espera no jogo.
+          if (ex === null) doPool();
+          else if (ex !== 'esperar') setRevealSprite({ url: ex.url, formId: ex.formId, at: Date.now() });
+        }).catch(() => { /* sem resposta: o cristal espera no jogo */ }).finally(() => setRevealEsperando(false));
         return;
       }
       if (doPool()) return;

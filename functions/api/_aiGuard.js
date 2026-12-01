@@ -124,10 +124,10 @@ export const AI_LIMITS = {
   // refeitura automática por RECUSA de conteúdo (não saiu imagem) não conta na
   // forma, só no vitalício. Vitalício 15 = 11 formas + 4 de folga para recusas.
   // Renascer NÃO zera mais nada (ver `resetSpriteLifetimeOnRebirth`). Teto
-  // GLOBAL DIÁRIO 40 (Higgsfield) além do mensal de 800.
+  // GLOBAL DIÁRIO 100 (Higgsfield; era 40 até 01/12/2026) além do mensal de 800.
   // 30/11/2026 (dono): fim da liberação dos testes iniciais (21/10), voltam os números de produção. Quem passou deles só deixa de
   // gerar mais (a arte em cache continua); a liberação manual de uma forma (`sprite-admin.js`) segue funcionando para essas contas.
-  sprite: { perAccount: 6, perAccountLifetime: 15, perFormLifetime: 1, globalMonth: 800, globalDay: 40 },
+  sprite: { perAccount: 6, perAccountLifetime: 15, perFormLifetime: 1, globalMonth: 800, globalDay: 100 },
 };
 
 const day = (now = new Date()) => now.toISOString().slice(0, 10);
@@ -280,7 +280,7 @@ function formUsed(ent, formId) {
  * @param {number} units  quantas gerações esta chamada vai custar (a recusa de
  *   conteúdo refaz o pedido com `promptFallback` e por isso custa 2).
  * @param {{ ok: boolean, email?: string } | null} [preAuth]  autorização já feita pela rota (ver abaixo).
- * @param {{ regenPaid?: boolean } | null} [opts]  `regenPaid`: regeração paga em Créditos (sem vitalício nem teto por forma; ver `_spriteRegen.js`).
+ * @param {{ regenPaid?: boolean, semVitalicio?: boolean } | null} [opts]  `regenPaid`: regeração paga em Créditos (sem vitalício nem teto por forma; ver `_spriteRegen.js`).
  * @param {string|null|undefined} formId  a forma da árvore que está sendo
  *   desenhada. Quando vem, o teto POR FORMA (`perFormLifetime`) vale — e é ele
  *   o disjuntor de loop de retentativa numa forma só. Quando NÃO vem, os outros
@@ -340,7 +340,8 @@ export async function guardAiRequest(request, env, bucket, saveId, units = 1, fo
   const adminSub = bucket === 'sprite' && isAdmin;
   const adminKey = adminSub ? `ai:sprite:@admin:${month(new Date())}` : null;
   const capLifetime = (limits.perAccountLifetime ?? 0) * adminMul;
-  const capForm = (limits.perFormLifetime ?? 0) * adminMul;
+  // O BB é UMA vez por conta, sem multiplicador de admin.
+  const capForm = formId === 'bb' ? 1 : (limits.perFormLifetime ?? 0) * adminMul;
 
   const now = new Date();
   const today = day(now);
@@ -360,7 +361,8 @@ export async function guardAiRequest(request, env, bucket, saveId, units = 1, fo
   // Por isso NÃO consome o vitalício nem o teto por forma da 1ª geração gratuita (§34) — mas o diário por conta, o global mensal/diário
   // e o limite por ip-hash seguem valendo inteiros, e é isso que protege a fatura do provedor.
   const regenPaga = opts?.regenPaid === true && bucket === 'sprite';
-  const hasLifetime = !regenPaga && typeof limits.perAccountLifetime === 'number';
+  // `semVitalicio` (só a rota decide): o BB exclusivo da conta completa não conta no vitalício; forma, diário e globais valem.
+  const hasLifetime = !regenPaga && opts?.semVitalicio !== true && typeof limits.perAccountLifetime === 'number';
   // Forma só entra na conta se for uma forma que existe. Texto livre recusa —
   // numa rota que queima dinheiro, entrada que não dá para validar não passa.
   if (formId !== null && formId !== undefined) {

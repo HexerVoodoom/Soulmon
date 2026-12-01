@@ -68,6 +68,7 @@ import { authorizeSaveAccess, authStatus } from './_auth.js';
 import { kvOrThrow } from './_kv.js';
 import { flagOn } from './_killSwitch.js';
 import { recusaGeracaoBB, BB_BIRTH_ONLY_MESSAGE } from './_velado.js';
+import { temResetGeral, semBBProprio } from './_resetGeral.js';
 
 /** Save maior que isto não é de quem está nascendo (o nascimento tem save pequeno): o BB é recusado sem parsear (CPU do worker). */
 const BB_SAVE_MAX_CHARS = 2_000_000;
@@ -716,6 +717,7 @@ async function onRequestPostBruto({ request, env }) {
 
     // BB PERSONALIZADO SÓ NO NASCIMENTO (REGISTRO §472, `_velado.js`): reroll do BB nunca; geração nova do BB só enquanto o save
     // da nuvem não prova que o nascimento passou. Antes do dedupe de propósito: o cache do BB (já gerado) continua voltando abaixo.
+    let trocaDoBB = false;
     if (formId === 'bb') {
       let estado = null;
       try {
@@ -728,7 +730,11 @@ async function onRequestPostBruto({ request, env }) {
         console.error('generate-sprite: save ilegível para o BB, recusando', err?.message);
         return Response.json({ error: 'ai-quota-unavailable' }, { status: 503, headers: CORS });
       }
-      const recusa = recusaGeracaoBB(estado, { regenerar: corpo.regenerate === true || regenPago });
+      const pedeNovo = corpo.regenerate === true || regenPago;
+      // BB exclusivo da conta completa (01/12/2026): `tierOk` sem `__freeGen` = pago/admin/beta-full verificados aqui. Passa da
+      // recusa e do teto vitalício da conta; a trava de UMA vez é o teto da forma `bb` (`_aiGuard.js`).
+      trocaDoBB = !pedeNovo && !env.__freeGen && temResetGeral(estado) && semBBProprio(estado);
+      const recusa = trocaDoBB ? null : recusaGeracaoBB(estado, { regenerar: pedeNovo });
       if (recusa) return Response.json({ error: recusa, reason: recusa, ...BB_BIRTH_ONLY_MESSAGE }, { status: 409, headers: CORS });
     }
 
@@ -816,7 +822,8 @@ async function onRequestPostBruto({ request, env }) {
       regenId = id;
       regenCredits = r.credits;
     }
-    const gate = await guardAiRequest(request, env, 'sprite', id, 1, formId, null, regenPago ? { regenPaid: true } : null);
+    const cota = regenPago ? { regenPaid: true } : trocaDoBB ? { semVitalicio: true } : null;
+    const gate = await guardAiRequest(request, env, 'sprite', id, 1, formId, null, cota);
     if (!gate.ok) {
       return Response.json(
         { error: gate.reason, ...(gate.message ? { message: gate.message } : {}) },
@@ -904,7 +911,7 @@ async function onRequestPostBruto({ request, env }) {
       // ANTES de gerar: teto que não conta a refeitura é teto que mente.
       // `formId` null: a refeitura por recusa não saiu imagem nenhuma, então não
       // conta como a "uma geração" da forma — só no vitalício/diário/global.
-      const extra = await guardAiRequest(request, env, 'sprite', id, 1, null, null, regenPago ? { regenPaid: true } : null);
+      const extra = await guardAiRequest(request, env, 'sprite', id, 1, null, null, cota);
       if (!extra.ok) {
         return Response.json(
           { error: extra.reason, ...(extra.message ? { message: extra.message } : {}) },

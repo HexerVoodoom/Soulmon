@@ -7269,3 +7269,11 @@ O gauge de evolução passa de 30/45/60 para **55/135/200** (rookie/champion/ult
 - **Só visual:** 4 tipos iguais aos das Luvas; muda forma e acabamento do golpe ESPECIAL (PvE e PvP, `fx.golpeEsp`). Não muda dano nem família.
 - **Decidido pelo dono (30/11):** efeito só visual; preço = dobro das Luvas (36 fragmentos + 1000 Bits, `HEX_COSTS.especial`); nomes Especial / Finisher.
 - **Save:** aditivo; save sem a chave segue igual. Rollback: reverter o PR (ids `especial:*` passam a ser descartados na leitura).
+
+## §P5-BB-EXCLUSIVO (provisório, a numerar pela dona dos docs) — Bebê exclusivo para toda conta completa (01/12/2026, dono)
+
+- **Defeitos P0 do reset:** o veterano pago voltava ao cristal e recebia o bebê do pool; e o nó do bebê sumia da árvore depois do rookie.
+- **Decidido:** toda conta completa tem bebê gerado; grátis segue no pool; quem já chocou o genérico troca sozinho, uma vez; falha = o cristal espera e tenta de novo, nunca genérico. `globalDay` de sprite 40 → 100 (`globalMonth` 800 igual).
+- **Servidor:** exceção ao `bb-birth-only` só para conta completa verificada, save com a flag do reset e sem BB próprio; fora do teto vitalício; teto da forma `bb` = 1 (também admin). O save é do cliente: quem trava a 2ª imagem é `aiForms.bb`.
+- **Limites:** inicial sem `soulmonStages` não gera (sem identidade) e fica no pool até o ritual; recusa de conteúdo nas duas variantes, ou republicação que falha, gasta a forma (liberar por `sprite-admin`).
+- **Rollback:** reverter o PR; o cache `sprite:img:<id>:bb` e as artes já adotadas continuam válidos.

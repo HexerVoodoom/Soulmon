@@ -306,6 +306,7 @@ type BBPoolMod = { sortearBB: typeof import('./data/bbPool').sortearBB; BB_POOL_
 const carregarBBPool = (): Promise<BBPoolMod> => Promise.all([import('./data/bbPool'), import('./data/bbPoolArt')]).then(([a, b]) => ({ sortearBB: a.sortearBB, BB_POOL_ART: b.BB_POOL_ART }));
 import { gerarBBExclusivo, gerarBBPeloPipeline } from './utils/bbNascimento';
 import { pedirFreeRookie } from './utils/freeRookie';
+import { useBBExclusivo } from './hooks/useBBExclusivo';
 import type { BitsExchangeOutcome } from './utils/bitsPackCopy';
 import { ArcadeModal } from './components/play/ArcadeModal';
 import type { SalaoGame } from './components/play/PlaySheets';
@@ -354,7 +355,7 @@ import { mostraVideoDeMarca, tocaCinematicaInicial, exigeTermo } from './utils/e
 const SeletorIdiomaAbertura = lazy(() => import('./components/onboarding/intro/SeletorIdiomaAbertura').then(m => ({ default: m.SeletorIdiomaAbertura })));
 const IntroCinematica = lazy(() => import('./components/onboarding/intro/IntroCinematica').then(m => ({ default: m.IntroCinematica })));
 import { initialStageForNewSave, isBBStage } from './utils/bbStage';
-import { aguardandoChocar, elementoDoInicial, evolucaoPaga, gravarBBNascimento, inicialNaoEvolui, lerBBNascimento, limparBBNascimento, prontoParaChocar, veteranoPrecisaChocar, recusaGeracaoBB, revelacaoPendente, type BBNascimento } from './utils/inicioBB';
+import { aguardandoChocar, elementoDoInicial, evolucaoPaga, gravarBBNascimento, inicialNaoEvolui, lerBBNascimento, limparBBNascimento, prontoParaChocar, veteranoPrecisaChocar, revelacaoPendente, type BBNascimento } from './utils/inicioBB';
 import { grantsDeQuemNasce } from '../functions/api/_resetGeral.js';
 import { soulmonIntroLines } from './utils/soulmonIntro';
 const ChocarBB = lazy(() => import('./components/ChocarBB').then(m => ({ default: m.ChocarBB })));
@@ -789,16 +790,17 @@ export default function App() {
     const url = bb ? pool.BB_POOL_ART[bb.sprite] : undefined;
     return bb && url ? { url, formId: 'bb' } : null;
   }, [saveId]);
-  /* D31: quem JÁ ENTRA pagante (entitlement `paid` agora) ganha o BB exclusivo gerado; free/falha/estouro = null (cai no pool, D30). */
+  /* D31: pagante ganha o BB exclusivo gerado. `null` (= pool, D30) SÓ com free confirmado; falha/estouro/tier desconhecido = 'esperar'. */
   const obterBBExclusivo = useCallback(async (prompts?: { imagePrompt: string; imagePromptFallback: string }) => {
     if (initialStageForNewSave() !== 'bb' || !prompts) return null;
     const ent = await fetchEntitlement().catch(() => null);
+    if (ent && ent.tier !== 'paid') return null;
     const url = await gerarBBExclusivo({
       pago: ent?.tier === 'paid',
       prompts,
       gerar: gerarBBPeloPipeline,
     });
-    return url ? { url, formId: 'bb' } : null;
+    return url ? { url, formId: 'bb' } : 'esperar' as const;
   }, []);
   const [editModalOpen, setEditModalOpen] = useState(false);
   /** P4 — "Equilibrar minha semana". Só abre por gesto; nunca sozinho. */
@@ -1799,39 +1801,32 @@ export default function App() {
     setUnlockReasonRaw(reason);
   }, [demo, refuseDemo]);
 
-  /* INÍCIO BB (dono, 17/11/2026; `utils/inicioBB.ts`) — o BB de nascimento chega DEPOIS de o jogo abrir: pago pede o BB
-     exclusivo (D31, com o pool de reserva); free recebe o do pool (D30), filtrado pelo elemento do inicial que ele vai virar.
-     Uma vez por abertura; se nada vier, o marcador sai e o Soulmon não fica preso no cristal. */
-  const bbPedidoRef = useRef(false);
+  /* INÍCIO BB (dono, 17/11/2026; `utils/inicioBB.ts`) — o BB de nascimento chega DEPOIS de o jogo abrir (`useBBExclusivo`):
+     pago = BB exclusivo (o cristal espera, nunca o do pool); free = pool (D30), pelo elemento do inicial que ele vai virar. */
   const veteranoMarcadoRef = useRef(false); // uma vez por abertura: sem arte, o marcador sai e não volta em laço
   useEffect(() => {
     if (!hasCompletedOnboarding || veteranoMarcadoRef.current || !veteranoPrecisaChocar(gameState, spriteBB, bbNasc)) return;
     veteranoMarcadoRef.current = true;
-    const m: BBNascimento = { pago: false }; // arte do pool: custo zero
+    const m: BBNascimento = { pago: false }; // só põe no cristal; quem é pago o `useBBExclusivo` pergunta ao servidor
     gravarBBNascimento(m); setBbNasc(m);
   }, [hasCompletedOnboarding, gameState.evolutionStage, gameState.grants, spriteBB, bbNasc]);
-  useEffect(() => {
-    if (!hasCompletedOnboarding || !bbNasc || !bbNoCristal || spriteBB || bbPedidoRef.current) return;
-    bbPedidoRef.current = true;
-    const pedido = bbNasc;
-    const elemento = isStarterId(gameState.demoCharacterId) ? elementoDoInicial(gameState.demoCharacterId) : gameState.soulmonMeta?.dominantElement;
-    void (async () => {
-      let url: string | null = null;
-      // Só no nascimento (`recusaGeracaoBB`, o mesmo critério do servidor): fora dele, o pool.
-      if (pedido.pago && pedido.prompts && !recusaGeracaoBB(gameState)) url = (await obterBBExclusivo(pedido.prompts).catch(() => null))?.url ?? null;
-      if (!url) {
-        if (!bbPoolRef.current) bbPoolRef.current = await carregarBBPool().catch(() => null);
-        url = obterBBDoSorteio({ elemento })?.url ?? null;
-      }
-      if (url) {
-        const dayKey = playerDayKey(new Date(), gameState.playerDayTz);
-        updateSpriteLibrary(prev => recordSprite(prev, { url: url as string, formId: 'bb', at: Date.now() }, { adopt: 'now', dayKey }));
-      } else {
-        limparBBNascimento();
-        setBbNasc(null);
-      }
-    })();
-  }, [hasCompletedOnboarding, bbNasc, bbNoCristal, spriteBB, gameState.demoCharacterId, gameState.soulmonMeta?.dominantElement, obterBBExclusivo, obterBBDoSorteio, updateSpriteLibrary]);
+  useBBExclusivo({
+    ativo: hasCompletedOnboarding,
+    state: gameState,
+    marcador: bbNasc,
+    noCristalSemArte: bbNoCristal && !spriteBB,
+    isPt: language === 'pt-BR',
+    adotar: url => {
+      const dayKey = playerDayKey(new Date(), gameState.playerDayTz);
+      updateSpriteLibrary(prev => recordSprite(prev, { url, formId: 'bb', at: Date.now() }, { adopt: 'now', dayKey }));
+    },
+    doPool: async () => {
+      const elemento = isStarterId(gameState.demoCharacterId) ? elementoDoInicial(gameState.demoCharacterId) : gameState.soulmonMeta?.dominantElement;
+      if (!bbPoolRef.current) bbPoolRef.current = await carregarBBPool().catch(() => null);
+      return obterBBDoSorteio({ elemento })?.url ?? null;
+    },
+    desistir: () => { limparBBNascimento(); setBbNasc(null); },
+  });
   const chocarAberto = hasCompletedOnboarding && prontoParaChocar(bbNasc, gameState.evolutionStage, spriteBB);
   const terminarChocar = useCallback(() => { limparBBNascimento(); setBbNasc(null); }, []);
   const nomeDoBB = soulmonDisplayName(gameState.soulmonMeta)

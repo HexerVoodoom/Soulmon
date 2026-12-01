@@ -121,3 +121,12 @@ export function aplicarResetGeral(s, nasceuEm, agora = Date.now()) {
     attributesSinceLastEvolution: { power: 0, harmony: 0, benevolence: 0 },
   };
 }
+
+/**
+ * O save ainda não tem BB PRÓPRIO: sem arte, ou com a do POOL (asset do app, `/assets/…`). É o que a conta completa pode
+ * trocar pelo exclusivo uma vez (01/12/2026). O save é do cliente: quem trava a 2ª geração é o contador do servidor.
+ */
+export function semBBProprio(s) {
+  const url = s?.spriteLibrary?.sprites?.bb?.url;
+  return !url || (typeof url === 'string' && /^\/(?:src\/)?assets\//.test(url));
+}

@@ -59,13 +59,13 @@ describe('sprite: os três tetos', () => {
     }
   });
 
-  it('os números são os aprovados — 6/dia, 15 vitalício, 1 por forma, 800/mês e 40/dia global', () => {
+  it('os números são os aprovados — 6/dia, 15 vitalício, 1 por forma, 800/mês e 100/dia global', () => {
     // Decisão do dono (11/10/2026): "o usuário NÃO pode ficar regerando o
     // Soulmon". UMA geração por forma; vitalício = 11 formas + 4 de folga para
     // a refeitura por recusa de conteúdo (que não conta na forma). Teto global
     // DIÁRIO de 40 (Higgsfield) volta, ao lado do mensal — não no lugar dele.
     expect(AI_LIMITS.sprite).toEqual({
-      perAccount: 6, perAccountLifetime: 15, perFormLifetime: 1, globalMonth: 800, globalDay: 40,
+      perAccount: 6, perAccountLifetime: 15, perFormLifetime: 1, globalMonth: 800, globalDay: 100,
     });
     expect(AI_LIMITS.sprite.perAccountLifetime).toBe(11 + 4);
     expect(AI_LIMITS.sprite.global).toBeUndefined();
@@ -122,7 +122,7 @@ describe('sprite: os três tetos', () => {
     expect((await gerar(env, 'outraconta99xx')).ok).toBe(true);
   });
 
-  // 800 no mês a 40/dia = 20 dias: o laço anda o relógio a cada 40.
+  // 800 no mês a 100/dia = 8 dias: o laço anda o relógio a cada 100.
   const encherMes = async env => {
     for (let i = 0; i < 800; i++) {
       vi.setSystemTime(new Date(`2026-08-${String(1 + Math.floor(i / 40)).padStart(2, '0')}T12:00:00Z`));
@@ -138,9 +138,9 @@ describe('sprite: os três tetos', () => {
       .toMatchObject({ ok: false, status: 503, reason: 'ai-monthly-budget-reached' });
   });
 
-  it('teto GLOBAL DIÁRIO: a 41ª do dia é 503 ai-daily-budget-reached', async () => {
+  it('teto GLOBAL DIÁRIO: a 101ª do dia é 503 ai-daily-budget-reached', async () => {
     const env = fakeEnv();
-    for (let i = 0; i < 40; i++) expect((await gerar(env, `dia${String(i).padStart(11, '0')}`)).ok).toBe(true);
+    for (let i = 0; i < 100; i++) expect((await gerar(env, `dia${String(i).padStart(11, '0')}`)).ok).toBe(true);
     expect(await gerar(env, 'maisumaconta12')).toMatchObject({ ok: false, status: 503, reason: 'ai-daily-budget-reached' });
     vi.setSystemTime(new Date('2026-08-11T12:00:00Z'));
     expect((await gerar(env, 'maisumaconta12')).ok).toBe(true);
