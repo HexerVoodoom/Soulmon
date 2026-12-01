@@ -7269,3 +7269,5 @@ O gauge de evolução passa de 30/45/60 para **55/135/200** (rookie/champion/ult
 - **Só visual:** 4 tipos iguais aos das Luvas; muda forma e acabamento do golpe ESPECIAL (PvE e PvP, `fx.golpeEsp`). Não muda dano nem família.
 - **Decidido pelo dono (30/11):** efeito só visual; preço = dobro das Luvas (36 fragmentos + 1000 Bits, `HEX_COSTS.especial`); nomes Especial / Finisher.
 - **Save:** aditivo; save sem a chave segue igual. Rollback: reverter o PR (ids `especial:*` passam a ser descartados na leitura).
+
+**§P5-HEX-TODOS (01/12/2026, correção):** a Hexsmith aceita nos slots de elemento todo elemento que tem poção (273: simples, duplos, triplos e quádruplos). Antes o app recusava os 63 curados (ex.: Carniceiro). O `neutro` fica de fora.

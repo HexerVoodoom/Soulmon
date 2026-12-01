@@ -24,7 +24,7 @@ export const HEX_CROWN_VARIANTS = {
   slow: { family: 'defDebuff', effect: 'slow' },
   silence: { family: 'defDebuff', effect: 'silence' },
 };
-export const HEX_MAX_OWNED = 3 * 210 + 7 + HEX_CROWN_EFFECTS.length + CROWN_ONLY_FAMILIES.length + 2 * HEX_STRIKES.length;
+export const HEX_MAX_OWNED = 3 * 273 + 7 + HEX_CROWN_EFFECTS.length + CROWN_ONLY_FAMILIES.length + 2 * HEX_STRIKES.length;
 
 const ELEMENT_IDS = new Set([...COUNTER_RING, ...Object.keys(BASE_DO_PAR)]);
 
