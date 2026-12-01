@@ -5,7 +5,12 @@
 // contador de `gsent:` (`_amigos.js`), contado na ação `gift`. Campos `natal*` do cliente são ignorados (menos `natalAvisados`).
 // LIMITE HONESTO: o horário das conclusões é escrito pelo cliente. Cosmético puro.
 import { diaBrasilia } from './_earlyAccess.js';
-import { readEntitlement, isMemberActive } from './_entitlements.js';
+import { readEntitlement, isMemberActive, subChains } from './_entitlements.js';
+
+const PREMIUM = ['furn-natal-arvore', 'furn-natal-pisca', 'natal-fundo-neve'];
+// A janela em horário de Brasília (UTC-3).
+const INICIO_MS = Date.parse('2026-12-15T03:00:00Z');
+const FIM_MS = Date.parse('2027-01-06T03:00:00Z');
 
 const DEZEMBRO = /^2026-12-(0[1-9]|[12]\d|3[01])$/;
 export function natalAtivo(dayKey) {
@@ -26,13 +31,31 @@ export const NATAL_MARCOS = [
   { premio: 'furn-natal-pisca', campo: 'ownedFurniture', ganhou: (c) => c.membro },
   { premio: 'natal-fundo-neve', campo: 'ownedBackgrounds', ganhou: (c) => (c.membro || c.antes.includes('furn-natal-arvore')) && fundoNatalLiberado(c.dias) },
 ];
-/** Assinante agora, para o premium do Natal (cosmético). Só consulta o entitlement na janela e se ainda falta árvore ou pisca. */
-export async function assinanteNoNatal(env, saveId, gravado, agora) {
-  if (!natalAtivo(diaBrasilia(agora)) || ['furn-natal-arvore', 'furn-natal-pisca'].every((id) => gravado?.natalPremios?.includes(id))) return false;
-  try { return isMemberActive(await readEntitlement(env, saveId), agora); } catch (err) {
+/** Assinatura vista pelo Natal premium (cosmético): `membro` concede, `estornado` retira. */
+export async function assinaturaNoNatal(env, saveId, gravado, state, agora) {
+  const nada = { membro: false, estornado: false };
+  const hoje = diaBrasilia(agora);
+  if (hoje < '2026-12-15') return nada;
+  const tem = (s, id) => Array.isArray(s?.natalPremios) && s.natalPremios.includes(id);
+  const temPremium = PREMIUM.some((id) => tem(gravado, id) || tem(state, id));
+  const faltaNaJanela = natalAtivo(hoje) && !['furn-natal-arvore', 'furn-natal-pisca'].every((id) => tem(gravado, id));
+  // shortcut: quem tem o premium custa 1 leitura de entitlement por save (é o que enxerga um estorno tardio).
+  if (!temPremium && !faltaNaJanela) return nada;
+  try {
+    const ent = await readEntitlement(env, saveId);
+    const estornado = natalEstornado(ent);
+    return { membro: !estornado && isMemberActive(ent, agora), estornado };
+  } catch (err) {
     console.warn('natal: entitlement indisponivel', { saveIdPrefix: saveId.slice(0, 8), erro: String(err?.message ?? err) });
-    return false;
+    return nada; // na dúvida, nem concede nem tira
   }
+}
+
+/** Um período ESTORNADO cruza o evento, e nenhuma assinatura sem estorno o cobre. Estorno de outro mês não tira nada. */
+export function natalEstornado(ent) {
+  const chains = subChains(ent);
+  const cruza = (s) => !!s.estornos?.some(([de, ate]) => de < FIM_MS && ate > INICIO_MS);
+  return chains.some(cruza) && !chains.some((s) => !s.estornos && Number(s.startedAt) < FIM_MS && Number(s.until) >= INICIO_MS);
 }
 export const NATAL_PREMIOS = NATAL_MARCOS.map((m) => m.premio);
 
@@ -45,7 +68,7 @@ const inteiro = (v) => (Number.isSafeInteger(v) && v > 0 ? v : 0);
  * Muta o `state` que vai ser gravado. `gravado` = o save no KV (ou undefined); `contados` = presentes no contador do servidor.
  * `info` = o que o POST devolve (`null` fora da janela para quem não ganhou nada).
  */
-export function enforceNatal(state, gravado, agora, contados = 0, membro = false) {
+export function enforceNatal(state, gravado, agora, contados = 0, { membro = false, estornado = false } = {}) {
   const hoje = diaBrasilia(agora);
   const concede = natalConcede(hoje);
   // Antes da janela nada vale como ganho, nem o que já estiver no KV (gravado antes desta regra existir).
@@ -55,7 +78,13 @@ export function enforceNatal(state, gravado, agora, contados = 0, membro = false
   const antes = comecou ? ids(gravado?.natalPremios) : [];
   // `membro` vem do entitlement do servidor e só vale dentro da janela (a carência não abre premium novo).
   const c = { dias: d, hoje, presentes, antes, membro: membro === true && natalAtivo(hoje) };
-  const premios = NATAL_MARCOS.filter((m) => antes.includes(m.premio) || (concede && m.ganhou(c))).map((m) => m.premio);
+  const premios = NATAL_MARCOS.filter((m) => !(estornado && PREMIUM.includes(m.premio)) && (antes.includes(m.premio) || (concede && m.ganhou(c)))).map((m) => m.premio);
+  if (estornado) { // sai também do que estiver equipado
+    if (PREMIUM.includes(state.equippedBackground)) state.equippedBackground = null;
+    if (state.equippedDecor && typeof state.equippedDecor === 'object') {
+      state.equippedDecor = Object.fromEntries(Object.entries(state.equippedDecor).filter(([, id]) => !PREMIUM.includes(id)));
+    }
+  }
   const avisados = premios.filter((id) => ids(state.natalAvisados).includes(id) || ids(gravado?.natalAvisados).includes(id));
   for (const { premio, campo } of NATAL_MARCOS) {
     const posse = Array.isArray(state[campo]) ? state[campo] : undefined;
@@ -67,6 +96,6 @@ export function enforceNatal(state, gravado, agora, contados = 0, membro = false
   if (premios.length) state.natalPremios = premios; else delete state.natalPremios;
   if (presentes) state.natalPresentes = presentes; else delete state.natalPresentes;
   if (avisados.length) state.natalAvisados = avisados; else delete state.natalAvisados;
-  const info = concede || premios.length ? { dias: d, premios, presentes } : null;
+  const info = concede || premios.length || estornado ? { dias: d, premios, presentes, ...(estornado ? { estornados: PREMIUM } : {}) } : null;
   return { state, info };
 }

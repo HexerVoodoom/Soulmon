@@ -1539,6 +1539,7 @@ export const CompanionHUD = memo(function CompanionHUD({
           )}
           {/* §484: o que acende no escuro (cogumelos) fica ACIMA do véu da noite. */}
           <PetStageBrilhos equippedDecor={equippedDecor} equippedBackground={equippedBackground ?? null} isSleeping={isSleeping} />
+          <PetStageBrilhos equippedDecor={equippedDecor} equippedBackground={equippedBackground ?? null} isSleeping={isSleeping} atras />
 
           {/* Soulmon Sprite - Centered with walking animation.
               O GRUPO do pet cresce `CENA_ZOOM` (abordagem B, "pet grande") com

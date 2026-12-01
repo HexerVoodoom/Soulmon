@@ -11,6 +11,10 @@ import neve from '../assets/backgrounds/natal-neve.webp';
 import arvore from '../assets/decor/furn-natal-arvore.png';
 import pisca from '../assets/decor/furn-natal-pisca.png';
 import piscaAceso from '../assets/decor-fx/furn-natal-pisca-aceso.png';
+import arvoreLuzA from '../assets/decor-fx/natal-arvore-luz-a.png';
+import arvoreLuzB from '../assets/decor-fx/natal-arvore-luz-b.png';
+import piscaLuzA from '../assets/decor-fx/natal-pisca-luz-a.png';
+import piscaLuzB from '../assets/decor-fx/natal-pisca-luz-b.png';
 import { NATAL_ARVORE_ID, NATAL_CAIXA_ID, NATAL_CAIXAS_ID, NATAL_FUNDO_ID, NATAL_MOLDURA_ID, NATAL_NEVE_ID, NATAL_PISCA_ID } from './natal';
 
 export const NATAL_FUNDO: ShopItem = {
@@ -53,6 +57,10 @@ export const NATAL_NEVE_CENARIO = {
 };
 export const ARTE_NATAL_DECOR: Readonly<Record<string, string>> = {
   [NATAL_CAIXA_ID]: caixa, [NATAL_CAIXAS_ID]: caixas, [NATAL_ARVORE_ID]: arvore, [NATAL_PISCA_ID]: pisca,
+};
+/** Quadros das luzes alternadas, derivados da arte aprovada. */
+export const PISCA_NATAL: Readonly<Record<string, readonly [string, string]>> = {
+  [NATAL_ARVORE_ID]: [arvoreLuzA, arvoreLuzB], [NATAL_PISCA_ID]: [piscaLuzA, piscaLuzB],
 };
 /** Arte usada com a luz apagada (`PetStageBrilhos`). */
 export const ARTE_NATAL_ACESA: Readonly<Record<string, string>> = { [NATAL_PISCA_ID]: piscaAceso };

@@ -110,6 +110,10 @@ export function injetarChamasDeDecor(t: Readonly<Record<string, DecorChama>>): v
 export const DECOR_ACESA: Record<string, string> = {};
 export function injetarArteAcesa(t: Readonly<Record<string, string>>): void { Object.assign(DECOR_ACESA, t); }
 
+/** Dois quadros de luzes que se alternam por cima da arte (Natal); com movimento reduzido somem e fica a arte parada. */
+export const DECOR_PISCA: Record<string, readonly [string, string]> = {};
+export function injetarPisca(t: Readonly<Record<string, readonly [string, string]>>): void { Object.assign(DECOR_PISCA, t); }
+
 // Estado APAGADA das 6 luzes de decoração (modo 'luz' de decorLuz.ts): arte própria, mesma caixa da acesa; substitui o filtro escurecido quando o pet dorme.
 import apagadaLamp from '../assets/decor-apagadas/lamp-apagada.png';
 import apagadaLantern from '../assets/decor-apagadas/lantern-apagada.png';

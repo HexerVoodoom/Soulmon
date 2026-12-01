@@ -30,8 +30,10 @@ export interface NatalEstado {
   ownedBackgrounds?: string[];
   ownedFrames?: string[];
   ownedFurniture?: string[];
+  equippedBackground?: string | null;
+  equippedDecor?: Partial<Record<string, string>>;
 }
-export interface NatalInfo { dias: string[]; premios: string[]; presentes: number }
+export interface NatalInfo { dias: string[]; premios: string[]; presentes: number; /** Premium retirado por reembolso. */ estornados?: string[] }
 
 export const sanitizeNatalDias = (raw: unknown): string[] =>
   Array.isArray(raw) ? [...new Set(raw.filter((d): d is string => typeof d === 'string' && /^2026-12-\d\d$/.test(d)))].sort() : [];
@@ -48,8 +50,22 @@ export function curarPosseNatal<S extends NatalEstado>(estado: S): S {
   return s;
 }
 
+/** Reembolso: tira posse e o que estiver equipado. Mesmo objeto se não há o que tirar. */
+function retirarNatal<S extends NatalEstado>(s: S, ids: readonly string[]): S {
+  if (!ids.some(id => s.natalPremios?.includes(id) || s.ownedBackgrounds?.includes(id) || s.ownedFurniture?.includes(id))) return s;
+  const fica = (v?: string[]) => v?.filter(x => !ids.includes(x));
+  return {
+    ...s,
+    natalPremios: fica(s.natalPremios), natalAvisados: fica(s.natalAvisados),
+    ownedBackgrounds: fica(s.ownedBackgrounds), ownedFurniture: fica(s.ownedFurniture),
+    equippedBackground: s.equippedBackground && ids.includes(s.equippedBackground) ? null : s.equippedBackground,
+    equippedDecor: s.equippedDecor && Object.fromEntries(Object.entries(s.equippedDecor).filter(([, id]) => !ids.includes(id as string))),
+  };
+}
+
 /** União com a resposta do servidor (nunca tira nada). Mesmo objeto se nada muda. */
-export function aplicarNatal<S extends NatalEstado>(estado: S, info: NatalInfo): S {
+export function aplicarNatal<S extends NatalEstado>(atual: S, info: NatalInfo): S {
+  const estado = retirarNatal(atual, info.estornados ?? []);
   const dias = sanitizeNatalDias([...(estado.natalDias ?? []), ...info.dias]);
   const premios = sanitizeNatalIds([...(estado.natalPremios ?? []), ...info.premios]);
   const presentes = Math.max(estado.natalPresentes ?? 0, info.presentes);
@@ -78,8 +94,8 @@ export function assinarNatal(o: Ouvinte): () => void {
 }
 
 export function publicarNatal(saveId: string, corpo: unknown): void {
-  const n = (corpo as { natal?: { dias?: unknown; premios?: unknown; presentes?: unknown } } | null)?.natal;
+  const n = (corpo as { natal?: { dias?: unknown; premios?: unknown; presentes?: unknown; estornados?: unknown } } | null)?.natal;
   if (!n || typeof n !== 'object') return;
-  const info = { dias: sanitizeNatalDias(n.dias), premios: sanitizeNatalIds(n.premios), presentes: sanitizeNatalPresentes(n.presentes) };
+  const info = { dias: sanitizeNatalDias(n.dias), premios: sanitizeNatalIds(n.premios), presentes: sanitizeNatalPresentes(n.presentes), estornados: sanitizeNatalIds(n.estornados) };
   ouvintes.forEach(o => o(saveId, info));
 }

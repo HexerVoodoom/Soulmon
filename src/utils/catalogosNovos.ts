@@ -9,14 +9,14 @@ import { injetarCatalogosNovos, injetarConcessoes } from './shop';
 import { injetarCenariosNovos } from './backgrounds';
 import { injetarMolduras, type AvatarFrame } from './frames';
 import { injetarPrecosDeDecor } from './decorPrices';
-import { injetarArteAcesa, injetarArteDeDecor, injetarChamasDeDecor } from './decorArt';
+import { injetarPisca, injetarArteAcesa, injetarArteDeDecor, injetarChamasDeDecor } from './decorArt';
 import { COSMETICOS_NOVOS, ARTE_BG_NOVOS, ARTE_DECOR_NOVOS } from './cosmeticosNovos';
 import { HONRA_DECOR, ARTE_DECOR_HONRA } from './honraDecor';
 import { CRISTAL_FUNDADOR, ARTE_CRISTAL_FUNDADOR, CHAMA_CRISTAL_FUNDADOR } from './cristalFundador';
 import { FUNDADOR_FUNDO, FUNDADOR_FUNDO_CENARIO, FUNDADOR_MOLDURA } from './fundadorCatalogo';
 import { BETA_TESTER_MOLDURA } from './betaTesterCatalogo';
 import { ARTE_EA_DECOR, CHAMA_EA_DECOR, EA_DECOR, EA_FUNDO, EA_FUNDO_CENARIO, EA_MOLDURA } from './earlyAccessCatalogo';
-import { ARTE_NATAL_ACESA, ARTE_NATAL_DECOR, NATAL_ARVORE, NATAL_NEVE, NATAL_NEVE_CENARIO, NATAL_PISCA, NATAL_CAIXA, NATAL_CAIXAS, NATAL_FUNDO, NATAL_FUNDO_CENARIO, NATAL_MOLDURA } from './natalCatalogo';
+import { PISCA_NATAL, ARTE_NATAL_ACESA, ARTE_NATAL_DECOR, NATAL_ARVORE, NATAL_NEVE, NATAL_NEVE_CENARIO, NATAL_PISCA, NATAL_CAIXA, NATAL_CAIXAS, NATAL_FUNDO, NATAL_FUNDO_CENARIO, NATAL_MOLDURA } from './natalCatalogo';
 
 export function aplicarCatalogosNovos(): void {
   injetarCatalogosNovos(
@@ -51,6 +51,7 @@ export function aplicarCatalogosNovos(): void {
   // Prêmios do Natal (§P3-NATAL, `natalCatalogo.ts`)
   injetarArteDeDecor(ARTE_NATAL_DECOR);
   injetarArteAcesa(ARTE_NATAL_ACESA);
+  injetarPisca(PISCA_NATAL);
   injetarConcessoes([NATAL_CAIXA, NATAL_CAIXAS, NATAL_FUNDO, NATAL_ARVORE, NATAL_PISCA, NATAL_NEVE]);
   injetarCenariosNovos([NATAL_FUNDO_CENARIO, NATAL_NEVE_CENARIO]);
   injetarMolduras([NATAL_MOLDURA]);
