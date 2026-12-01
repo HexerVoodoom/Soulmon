@@ -1985,17 +1985,17 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
               title={isDesktopStore() ? (isPt ? 'Seu Soulmon vem do berçário' : 'Your Soulmon comes from the nursery')
                 : isPt ? 'Quer gerar o seu próprio Soulmon?' : 'Want to generate your own Soulmon?'}
               hint={isDesktopStore() ? noSalesLine(isPt) : isPt
-                ? 'Assinando, ele nasce das suas respostas: uma criatura só sua, desenhada para você. Sem assinar, você recebe um Soulmon do berçário e pode jogar do mesmo jeito.'
-                : 'Subscribe and it is born from your answers: a creature that is yours alone, drawn for you. Without subscribing, you get a Soulmon from the nursery and can play just the same.'}>
+                ? 'Com uma compra única, ele nasce das suas respostas: uma criatura só sua, desenhada para você. Sem comprar, você recebe um Soulmon do berçário e pode jogar do mesmo jeito.'
+                : 'With a one-time purchase, it is born from your answers: a creature that is yours alone, drawn for you. Without buying, you get a Soulmon from the nursery and can play just the same.'}>
               {/* Adendo do dono (17/11/2026): dito com calma, sem pressa — é um fato do nascimento, não uma oferta que acaba. */}
               {!isDesktopStore() && <p data-inicio-bb-aviso style={{ ...sm2Hint, margin: '0 0 16px' }}>
                 {isPt
-                  ? 'A primeira forma, o bebê, só é desenhada para você agora, no nascimento: depois ela não é gerada de novo. As outras formas podem ser suas mais tarde, se você assinar.'
-                  : 'The first form, the baby, is only drawn for you now, at birth: it is not generated again later. The other forms can become yours later on, if you subscribe.'}
+                  ? 'A primeira forma, o bebê, só é desenhada para você agora, no nascimento: depois ela não é gerada de novo. As outras formas podem ser suas mais tarde, com a compra única.'
+                  : 'The first form, the baby, is only drawn for you now, at birth: it is not generated again later. The other forms can become yours later on, with the one-time purchase.'}
               </p>}
               <div data-inicio-acesso style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                 {!isDesktopStore() && <button type="button" data-inicio-assinar style={{ ...sm2Button('primary'), width: '100%' }} onClick={abrirCompra}>
-                  {isPt ? 'Assinar e gerar o meu' : 'Subscribe and generate mine'}
+                  {isPt ? 'Comprar e gerar o meu' : 'Buy and generate mine'}
                 </button>}
                 <button type="button" data-inicio-gratis style={{ ...sm2Button(isDesktopStore() ? 'primary' : 'outline'), width: '100%' }} onClick={escolherGratis}>
                   {isDesktopStore() ? (isPt ? 'Continuar' : 'Continue') : isPt ? 'Agora não' : 'Not now'}
