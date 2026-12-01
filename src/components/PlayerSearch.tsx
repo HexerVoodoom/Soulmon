@@ -21,7 +21,7 @@ import { PLAYER_SEARCH_MIN, type PlayerSearchErrorKind, type PlayerSearchHit, se
 import { opponentIcon, opponentSprite } from '../utils/opponentArt';
 import { Field, sm2Button } from './form/FormKit';
 import { Icon } from './ui/Icon';
-import { MiniGlass } from './ui/MiniGlass';
+import { RetratoRedondo } from './ui/RetratoRedondo';
 import { PlayerName } from './ui/PlayerName';
 import type { Language } from '../utils/i18n';
 
@@ -143,7 +143,7 @@ export function PlayerSearchResults({ statusId, query, state, retry, language, r
             const icon = opponentIcon(h, 64);
             return (
               <li key={h.id} data-player-search-hit={h.id} style={{ display: 'flex', alignItems: 'center', gap: 'var(--sm2-space-2)', minHeight: 56 }}>
-                <MiniGlass size={48}>
+                <RetratoRedondo size={48}>
                   <img
                     src={icon ?? opponentSprite(h)}
                     alt=""
@@ -152,7 +152,7 @@ export function PlayerSearchResults({ statusId, query, state, retry, language, r
                     loading="lazy"
                     style={{ display: 'block', width: 48, height: 48, objectFit: 'contain', imageRendering: 'pixelated' }}
                   />
-                </MiniGlass>
+                </RetratoRedondo>
                 <span style={{ flex: 1, minWidth: 0 }}>
                   <PlayerName name={h.name} guildName={h.guildName} isPt={isPt} nameStyle={{ color: 'var(--sm2-ink)', fontWeight: 500 }} />
                 </span>

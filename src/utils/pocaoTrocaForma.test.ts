@@ -7,7 +7,7 @@ import { describe, it, expect } from 'vitest';
 import { stagesComElemento } from './elementoCombinado';
 import { trocarFormaCompleta } from './formaSnapshot';
 import { applyLateralSwitch } from './trocaLateral';
-import { applyPotionOnEvolve } from './elementPotion';
+import { applyPotionOnEvolve } from '../test/evoluirComPocao';
 import { petElementOf } from './starterElements';
 import { altSpriteKey, elementoEquipavelComArte, equiparFormaAlt, type FormasAlt } from './formasAlternativas';
 

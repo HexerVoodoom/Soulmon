@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 're
 import { Icon } from './ui/Icon';
 import { useBackLayer } from '../utils/backStack';
 import './ChatPanel.css';
+import { RetratoRedondo } from './ui/RetratoRedondo';
 
 /**
  * Beta12 / C1 + C2 — o PAINEL do chat com o Soulmon.
@@ -66,6 +67,8 @@ interface ChatPanelProps {
   msgs: ChatMsg[];
   petName: string;
   spriteSrc?: string;
+  /** Moldura equipada do jogador (retrato redondo do Soulmon no topo). */
+  frameId?: string | null;
   isPt: boolean;
   carregando: boolean;
   onFechar: () => void;
@@ -75,7 +78,7 @@ interface ChatPanelProps {
   slotRef: RefObject<HTMLDivElement | null>;
 }
 
-export function ChatPanel({ modo, msgs, petName, spriteSrc, isPt, carregando, onFechar, onMaximizar, onRestaurar, slotRef }: ChatPanelProps) {
+export function ChatPanel({ modo, msgs, petName, spriteSrc, frameId, isPt, carregando, onFechar, onMaximizar, onRestaurar, slotRef }: ChatPanelProps) {
   const area = useAreaVisivel();
   const listaRef = useRef<HTMLUListElement | null>(null);
   const cheia = modo === 'cheia';
@@ -106,7 +109,11 @@ export function ChatPanel({ modo, msgs, petName, spriteSrc, isPt, carregando, on
     >
       <header className="sm3-chatpanel-topo">
         {cheia && spriteSrc && (
-          <img className="sm3-chatpanel-sprite" src={spriteSrc} alt={petName} width={56} height={56} data-chat-sprite />
+          <span className="sm3-chatpanel-retrato">
+            <RetratoRedondo size={48} frameId={frameId}>
+              <img className="sm3-chatpanel-sprite" src={spriteSrc} alt={petName} width={48} height={48} data-chat-sprite />
+            </RetratoRedondo>
+          </span>
         )}
         <button type="button" className="sm3-chatpanel-btn" onClick={onFechar} aria-label={rotuloFechar} title={rotuloFechar} data-chat-fechar>
           <Icon name="close" size={24} tone="muted" />

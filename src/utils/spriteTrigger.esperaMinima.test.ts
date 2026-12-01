@@ -12,7 +12,10 @@ import { describe, expect, it } from 'vitest';
 import {
   INCUBATION_MIN_MS, emptyIncubation, incubationFor, incubationReady, isIncubating,
 } from './spriteTrigger';
+import { FORM_REQUIREMENTS } from '../types/progression';
 import { CARE_PATTERNS, type CareReading } from './carePattern';
+
+const R = FORM_REQUIREMENTS.rookie.gauge;
 
 const reading: CareReading = {
   pattern: CARE_PATTERNS.equilibrado,
@@ -22,7 +25,7 @@ const reading: CareReading = {
 function apto(over: Partial<Parameters<typeof incubationFor>[0]> = {}) {
   return {
     evolutionStage: 'rookie',
-    evolutionPoints: 30,       // gauge do rookie = 30 → apto
+    evolutionPoints: R,        // gauge do rookie cheio → apto
     points: { power: 9, harmony: 0, benevolence: 0 },
     reading,
     currentBranch: 'power' as const,
@@ -36,7 +39,7 @@ const maisTarde = (ms: number) => new Date(T0.getTime() + ms);
 
 describe('a incubação abre na ELEGIBILIDADE, não na véspera', () => {
   it('a um ponto de distância não abre relógio nenhum', () => {
-    const inc = incubationFor(apto({ evolutionPoints: 29 }), undefined, T0);
+    const inc = incubationFor(apto({ evolutionPoints: R - 1 }), undefined, T0);
     expect(Object.keys(inc.since)).toHaveLength(0);
   });
 

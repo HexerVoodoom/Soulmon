@@ -40,7 +40,7 @@ import type { CompanheiroVisivel } from '../utils/soulProfile/ficha/companheiro'
 import { auraForElement } from '../utils/attackFxArt';
 import { sigilArt } from '../utils/sigilArt';
 import { ACHIEVEMENT_POINTS_ICON } from '../utils/achievementPointsIcon';
-import { ACHIEVEMENT_IDS, ACHIEVEMENT_LABELS, ACHIEVEMENT_HOW, achievementShortName, type AchievementId } from '../utils/achievements';
+import { ACHIEVEMENT_IDS, ACHIEVEMENT_LABELS, ACHIEVEMENT_HOW, achievementShortName, achievementTargetAt, achievementUnit, type AchievementId } from '../utils/achievements';
 import { emblemArt } from '../utils/emblemArt';
 import { Viewport } from './ui/Viewport';
 import { Icon } from './ui/Icon';
@@ -57,6 +57,8 @@ interface PetPageProps {
   achievements?: readonly AchievementId[];
   /** Total de Pontos de Conquista (derivado; sem ranking). Ausente = não mostra a linha. */
   achievementPoints?: number;
+  /** Nível alcançado (0 a 3) de cada conquista. */
+  achievementLevels?: Partial<Record<AchievementId, number>>;
   /** Skills já persistidas no save (vêm da nuvem). */
   savedSkills?: Record<FichaStage, StageSkills>;
   /** PR15b: o comportamento gravado por estágio; a derivação local usa o MESMO registro que o save. */
@@ -200,7 +202,7 @@ function SkillRow({ skill, isPt }: { skill: StageSkill; isPt: boolean }) {
 
 export function PetPage({
   stages,
-  dominantElement, achievements = [], achievementPoints, unlockedEvolutions, currentStageId, demoCharacterId, petName,
+  dominantElement, achievements = [], achievementPoints, achievementLevels, unlockedEvolutions, currentStageId, demoCharacterId, petName,
   savedSkills, fichaJornada, onSkillsComputed, savedClassTitles, onClassTitlesComputed,
   savedCompanheiro, onCompanheiroComputed, language = 'pt-BR', headingLevel = 1,
 }: PetPageProps) {
@@ -210,6 +212,20 @@ export function PetPage({
 
   const [emblemaSel, setEmblemaSel] = useState<AchievementId | null>(null);
   const abertos = ACHIEVEMENT_IDS.filter(id => achievements.includes(id));
+  /** Nível alcançado e próximo alvo, em tom de posse (nunca "faltam N"). */
+  const textoNivel = (id: AchievementId) => {
+    const nivel = achievementLevels?.[id] ?? 0;
+    const partes = nivel > 0 ? [isPt ? `Nível ${nivel} de 3.` : `Level ${nivel} of 3.`] : [];
+    if (nivel < 3) {
+      const prox = (nivel + 1) as 1 | 2 | 3;
+      const meta = achievementTargetAt(id, prox);
+      if (meta === null) partes.push(isPt ? `Nível ${prox} ainda não disponível.` : `Level ${prox} not available yet.`);
+      else if (nivel > 0) partes.push(isPt ? `Próximo alvo: ${meta} ${achievementUnit(id).pt}.` : `Next goal: ${meta} ${achievementUnit(id).en}.`);
+    }
+    // A decoração do nível 3 ainda não tem arte: só se promete onde o nível 3 existe.
+    if (achievementTargetAt(id, 3) !== null) partes.push(isPt ? 'Decoração exclusiva no nível 3: recompensa em breve.' : 'Exclusive decoration at level 3: reward coming soon.');
+    return partes.join(' ');
+  };
   const rotuloConquistas = isPt
     ? `Conquistas · ${abertos.length} de ${ACHIEVEMENT_IDS.length}`
     : `Achievements · ${abertos.length} of ${ACHIEVEMENT_IDS.length}`;
@@ -427,6 +443,9 @@ export function PetPage({
                       >
                         {curto}
                       </span>
+                      {(achievementLevels?.[id] ?? 0) > 0 && (
+                        <span data-emblem-level className="sm2-num" style={sm2Hint}>{`${isPt ? 'Nível' : 'Level'} ${achievementLevels![id]}`}</span>
+                      )}
                     </button>
                   </li>
                 );
@@ -435,7 +454,7 @@ export function PetPage({
             {/* COMO se ganha — a linha de detalhe do emblema tocado (H9). */}
             <p data-emblem-how aria-live="polite" style={{ ...sm2Text, textAlign: 'center', minHeight: 0, margin: 0 }}>
               {emblemaSel
-                ? `${isPt ? ACHIEVEMENT_LABELS[emblemaSel].pt : ACHIEVEMENT_LABELS[emblemaSel].en}. ${isPt ? ACHIEVEMENT_HOW[emblemaSel].pt : ACHIEVEMENT_HOW[emblemaSel].en}`
+                ? `${isPt ? ACHIEVEMENT_LABELS[emblemaSel].pt : ACHIEVEMENT_LABELS[emblemaSel].en}. ${isPt ? ACHIEVEMENT_HOW[emblemaSel].pt : ACHIEVEMENT_HOW[emblemaSel].en} ${textoNivel(emblemaSel)}`
                 : ''}
             </p>
           </section>

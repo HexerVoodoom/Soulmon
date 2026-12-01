@@ -5,10 +5,12 @@
  * destes cair, alguém gastou dinheiro na forma errada, ou não gastou na certa.
  */
 import { describe, it, expect } from 'vitest';
-import { ULTRA_PATIENCE_POINTS } from '../types/progression';
+import { FORM_REQUIREMENTS, ULTRA_PATIENCE_POINTS } from '../types/progression';
 import { spriteBatch, birthBatch, pointsToEvolve, targetFormId, type SpriteTriggerInput } from './spriteTrigger';
 import { emptySpriteLibrary, recordSprite, recordFailure, type SpriteLibrary } from './spriteLibrary';
 import { CARE_PATTERNS, type CareReading } from './carePattern';
+
+const { rookie: { gauge: R }, champion: { gauge: C }, ultimate: { gauge: U } } = FORM_REQUIREMENTS;
 
 const reading = (confident: boolean, id: 'constante' | 'explosivo' | 'equilibrado' = 'equilibrado'): CareReading => ({
   pattern: CARE_PATTERNS[id],
@@ -46,10 +48,10 @@ describe('o lote é contra `required`, e dispara na ELEGIBILIDADE (`faltam <= 0`
   // O F1 do gate: com `daysToEvolve` (10) o lote NUNCA partia, porque o
   // jogador evolui em `required` (4) e nunca chega a 9.
   it('rookie: nada a 1 ponto de distância; dispara ao ficar apto', () => {
-    expect(pointsToEvolve('rookie', 29)).toBe(1);
-    expect(spriteBatch(input({ evolutionPoints: 29 }))).toBeNull();
-    expect(spriteBatch(input({ evolutionPoints: 30 }))?.occasion).toBe('C');
-    expect(spriteBatch(input({ evolutionPoints: 40 }))?.occasion).toBe('C');
+    expect(pointsToEvolve('rookie', R - 1)).toBe(1);
+    expect(spriteBatch(input({ evolutionPoints: R - 1 }))).toBeNull();
+    expect(spriteBatch(input({ evolutionPoints: R }))?.occasion).toBe('C');
+    expect(spriteBatch(input({ evolutionPoints: R + 10 }))?.occasion).toBe('C');
   });
 
   it('não dispara a dois pontos de distância', () => {
@@ -59,15 +61,15 @@ describe('o lote é contra `required`, e dispara na ELEGIBILIDADE (`faltam <= 0`
   it('a véspera NÃO existe mais: nenhuma entrada produz a ocasião B', () => {
     // A trava que impede a véspera de voltar por descuido. `'B'` continua no
     // tipo como lápide, mas nenhum caminho pode produzi-lo.
-    for (let d = 0; d <= 12; d++) {
+    for (let d = 0; d <= Math.ceil(R / 3) + 2; d++) {
       expect(spriteBatch(input({ evolutionPoints: d * 3 }))?.occasion ?? 'C').not.toBe('B');
     }
   });
 
-  it('champion/ultimate/mega usam o `required` de cada nível (5/5/6)', () => {
-    expect(spriteBatch(input({ evolutionStage: 'champion-power', evolutionPoints: 44 }))).toBeNull();
-    expect(spriteBatch(input({ evolutionStage: 'champion-power', evolutionPoints: 45 }))?.occasion).toBe('C');
-    expect(spriteBatch(input({ evolutionStage: 'ultimate-power', evolutionPoints: 60 }))?.occasion).toBe('C');
+  it('champion/ultimate/mega usam o `required` de cada nível (champion/ultimate; mega usa a barra do Ultra)', () => {
+    expect(spriteBatch(input({ evolutionStage: 'champion-power', evolutionPoints: C - 1 }))).toBeNull();
+    expect(spriteBatch(input({ evolutionStage: 'champion-power', evolutionPoints: C }))?.occasion).toBe('C');
+    expect(spriteBatch(input({ evolutionStage: 'ultimate-power', evolutionPoints: U }))?.occasion).toBe('C');
     const megaReady = input({
       evolutionStage: 'mega-power',
       evolutionPoints: ULTRA_PATIENCE_POINTS,
@@ -128,8 +130,8 @@ describe('a forma-destino vem SÓ de `evolutionTarget()`', () => {
 describe('o gatilho chaveia por `sprites[formId]` AUSENTE', () => {
   it('forma já desenhada não é regerada por gatilho automático', () => {
     const lib = sprite(sprite(emptySpriteLibrary(), 'rookie'), 'champion-power'); // com a forma atual desenhada (senão vira recuperação 'R')
-    expect(spriteBatch(input({ evolutionPoints: 29, library: lib }))).toBeNull();
-    expect(spriteBatch(input({ evolutionPoints: 30, library: lib }))).toBeNull();
+    expect(spriteBatch(input({ evolutionPoints: R - 1, library: lib }))).toBeNull();
+    expect(spriteBatch(input({ evolutionPoints: R, library: lib }))).toBeNull();
   });
 
   it('re-subir para OUTRO galho gera de novo — "já passei por essa forma" seria falso', () => {
@@ -138,7 +140,7 @@ describe('o gatilho chaveia por `sprites[formId]` AUSENTE', () => {
     lib = sprite(lib, 'ultimate-harmony');
     const i = input({
       evolutionStage: 'ultimate-harmony',
-      evolutionPoints: 60,
+      evolutionPoints: U,
       points: { power: 0, harmony: 7, benevolence: 0 },
       unlockedEvolutions: ['mega-power', 'ultimate-harmony'],
       library: lib,
@@ -153,23 +155,23 @@ describe('o gatilho chaveia por `sprites[formId]` AUSENTE', () => {
 // preferido reintroduz o risco que a geração antecipada existe para eliminar.
 describe('o lote cobre TODOS os líderes empatados (§4)', () => {
   it('empate duplo gera as duas formas', () => {
-    const b = spriteBatch(input({ evolutionPoints: 30, points: { power: 4, harmony: 0, benevolence: 4 } }));
+    const b = spriteBatch(input({ evolutionPoints: R, points: { power: 4, harmony: 0, benevolence: 4 } }));
     expect(b?.occasion).toBe('C');
     expect(b?.formIds.sort()).toEqual(['champion-benevolence', 'champion-power']);
   });
 
   it('empate triplo gera as três', () => {
-    const b = spriteBatch(input({ evolutionPoints: 30, points: { power: 2, harmony: 2, benevolence: 2 } }));
+    const b = spriteBatch(input({ evolutionPoints: R, points: { power: 2, harmony: 2, benevolence: 2 } }));
     expect(b?.formIds).toHaveLength(3);
   });
 
   it('líder único gera UMA forma — não há dúvida a cobrir', () => {
-    const b = spriteBatch(input({ evolutionPoints: 30, points: { power: 9, harmony: 1, benevolence: 0 } }));
+    const b = spriteBatch(input({ evolutionPoints: R, points: { power: 9, harmony: 1, benevolence: 0 } }));
     expect(b?.formIds).toEqual(['champion-power']);
   });
 
   it('sem pontos nenhum, gera só o que `resolveBranch` responde', () => {
-    const b = spriteBatch(input({ evolutionPoints: 30, points: { power: 0, harmony: 0, benevolence: 0 } }));
+    const b = spriteBatch(input({ evolutionPoints: R, points: { power: 0, harmony: 0, benevolence: 0 } }));
     expect(b?.formIds).toHaveLength(1);
   });
 
@@ -188,21 +190,21 @@ describe('os dois estados terminais, que NÃO são o mesmo', () => {
   it('409 `sprite-form-cap` fecha a forma e deixa as outras abertas', () => {
     const lib = recordFailure(emptySpriteLibrary(), 'champion-power', 'form-cap');
     // Aquela forma sai do lote…
-    const tie = spriteBatch(input({ evolutionPoints: 30, points: { power: 4, harmony: 0, benevolence: 4 }, library: lib }));
+    const tie = spriteBatch(input({ evolutionPoints: R, points: { power: 4, harmony: 0, benevolence: 4 }, library: lib }));
     expect(tie?.formIds).toEqual(['champion-benevolence']);
     // …e um lote só dela não parte.
-    expect(spriteBatch(input({ evolutionPoints: 30, points: { power: 9, harmony: 0, benevolence: 0 }, library: lib }))).toBeNull();
+    expect(spriteBatch(input({ evolutionPoints: R, points: { power: 9, harmony: 0, benevolence: 0 }, library: lib }))).toBeNull();
   });
 
   it('402 `sprite-lifetime-cap` para a conta inteira, em qualquer forma', () => {
     const lib = recordFailure(emptySpriteLibrary(), 'champion-power', 'lifetime-cap');
-    expect(spriteBatch(input({ evolutionPoints: 30, points: { power: 0, harmony: 0, benevolence: 9 }, library: lib }))).toBeNull();
+    expect(spriteBatch(input({ evolutionPoints: R, points: { power: 0, harmony: 0, benevolence: 9 }, library: lib }))).toBeNull();
     expect(birthBatch(input({ library: lib }))).toBeNull();
   });
 
   it('falha comum (não terminal) NÃO tira a forma do lote', () => {
     const lib = recordFailure(emptySpriteLibrary(), 'champion-power', 'error');
-    expect(spriteBatch(input({ evolutionPoints: 30, points: { power: 9, harmony: 0, benevolence: 0 }, library: lib }))?.formIds)
+    expect(spriteBatch(input({ evolutionPoints: R, points: { power: 9, harmony: 0, benevolence: 0 }, library: lib }))?.formIds)
       .toEqual(['champion-power']);
   });
 });
@@ -213,7 +215,7 @@ describe('degeneração NÃO gera', () => {
   // a ocasião C, quando e se ele abrir a cerimônia.
   it('a queda que deixa `perfectDays >= required` produz o lote da incubação, não um lote antecipado', () => {
     // mega com 10 dias cai para ultimate com max(2, 5) = 5; `required` = 5.
-    const caiu = input({ evolutionStage: 'ultimate-harmony', evolutionPoints: 60, points: { power: 0, harmony: 6, benevolence: 0 } });
+    const caiu = input({ evolutionStage: 'ultimate-harmony', evolutionPoints: U, points: { power: 0, harmony: 6, benevolence: 0 } });
     const b = spriteBatch(caiu);
     expect(b?.occasion).toBe('C');   // a incubação, não uma véspera
     expect(b?.formIds).toEqual(['mega-harmony']);

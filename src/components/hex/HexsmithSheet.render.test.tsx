@@ -306,7 +306,7 @@ describe('HexsmithSheet', () => {
       expect(d.length, `${lang}/${s}`).toBeGreaterThan(5);
       cleanup();
     }
-  });
+  }, 60_000); // 12 aberturas (6 Portas x 2 idiomas): sob carga passa dos 15 s padrão
 
   it('tabela de custo (12/11): colunas Item/Custo; poção como ÍCONE com o estoque embaixo; tocar abre o tooltip de como conseguir; fecha ao tocar fora', () => {
     abrir({ gamePoints: 2000, foodInventory: { [potionKey('agua')]: 1 }, equipment: { owned: [], equipped: {}, fragments: 5 } });

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { aoDescerDeForma, capturarForma, chaveDaForma, sanitizeFormaSnapshots, trocarFormaCompleta } from './formaSnapshot';
-import { applyPotionOnEvolve } from './elementPotion';
+import { applyPotionOnEvolve } from '../test/evoluirComPocao';
 import { applyLateralSwitch } from './trocaLateral';
 import { equiparFormaAlt } from './formasAlternativas';
 import { petElementOf } from './starterElements';
