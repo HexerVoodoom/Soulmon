@@ -178,7 +178,7 @@ export async function listRiftPrizes(env) {
     const historico = [];
     for (let i = 1; i <= 3; i++) {
       const pm = monthKey(new Date(Date.UTC(y, mo - 1 - i, 1)));
-      const v = Number(await store.get(`rkme:${RIFT_GAME}:${pm}:${saveId}`));
+      const v = Number(await store.get(`rkme:${RIFT_GAME}:${periodoDoRift(pm)}:${saveId}`));
       if (Number.isFinite(v) && v > 0) historico.push({ month: pm, best: v });
     }
     items.push({

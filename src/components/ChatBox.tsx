@@ -50,6 +50,8 @@ interface ChatBoxProps {
   focusRequest?: number;
   /** Beta12/C2 — sprite equipado, mostrado no canto da tela cheia do chat. */
   spriteSrc?: string;
+  /** Moldura de avatar equipada. */
+  frameId?: string | null;
 }
 
 /** Chave do dia do último feedback proativo. Só local; nada vai ao servidor. */
@@ -75,6 +77,7 @@ export function ChatBox({
   onUserMessage,
   focusRequest,
   spriteSrc,
+  frameId,
   language = 'en-US',
 }: ChatBoxProps) {
   const [inputValue, setInputValue] = useState('');
@@ -814,6 +817,7 @@ export function ChatBox({
           msgs={msgs}
           petName={petName}
           spriteSrc={spriteSrc}
+          frameId={frameId}
           isPt={isPt}
           carregando={isLoading}
           onFechar={fecharChat}

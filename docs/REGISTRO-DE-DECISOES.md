@@ -7107,6 +7107,11 @@ Estado da `origin/main` ao reconciliar: o último § é o **§511** (Cristal Fun
 - **Campos novos do save:** `eaDias`, `eaPremios`, `eaAvisados`.
 - **Arte (30/11/2026): kit final da P6 instalado** (fundo recortado em paisagem sem o anel holográfico do alto; widget e farol do #1373). Trocável nos mesmos caminhos (ver cabeçalho de `src/utils/earlyAccessCatalogo.ts`). A skin vai pelo manifesto remoto `public/widget-frames/` (v2): só chega ao Android depois do próximo build do `dist/` e deploy.
 
+## §P-RETRATOS (provisório, a numerar pela dona dos docs) — Avatares viram retratos redondos (29/11/2026, dono)
+
+- `AvatarFrame` recorta sempre em círculo; novo `RetratoRedondo` no Torneio, busca de jogadores, comunidade e topo do chat. Clã (lista de membros sem avatar) e cartas (sem avatar nem moldura) não mudam.
+- Arte nova: `assets/soulmon/molduras-redondas/<id>.png` (spec em `docs/design/ARTE-MOLDURAS-REDONDAS-P6.md`), com precedência sobre a quadrada antiga (mantida). Arte final P6 (49 medalhões aprovados pelo dono) aplicada em 30/11/2026. Posse e ids intactos.
+
 ## §P-LOADING-SAZONAL (provisório, a numerar pela dona dos docs) — Tela do mês depois do vídeo e dicas nos loadings de combate (29/11/2026, dono)
 
 - **Ordem:** vídeo de abertura primeiro; terminado ou pulado, a tela temática do mês (`components/loading/TelaDoMes.tsx`) fica no mínimo 1,5 s e até a arte e as fontes carregarem, com teto de 4 s.
@@ -7188,6 +7193,13 @@ Estado da `origin/main` ao reconciliar: o último § é o **§511** (Cristal Fun
 - **Mantido:** mínimo de 2 s (agora no pôster) e a espera dos assets da 1ª tela com teto de 10 s. Cinemática da 1ª abertura e dicas de combate não mudam.
 - **Pílula "Bem-vindo" saiu** (dono, 30/11/2026): nada sobre o vídeo além da barra "Carregando dados" e do "toque para pular".
 
+## §P-HOME-CHAT-STATUS (provisório, a numerar pela dona dos docs) — Borda do chat e altura da caixa de status na Home (30/11/2026, dono)
+
+- **Pedido:** depois de comparar com a Home alternativa (`feat/home-alt-comparacao`, não adotada): "gostei só da borda do box do chat no bottom; aumenta a altura da borda dos ícones de coração, energia e fome para ficar da mesma altura dos ícones de banho e luz".
+- **Chat (`.sm3-term`), os dois temas:** borda de 1px em gradiente iluminado, gradiente interno e glow no `>_` (mais fraco no claro). O foco segue com borda sólida em `--sm2-primary-ink`.
+- **Status (tema escuro, o único com caixa):** `.sm3-stats` passa de 33px para 38px, com a mesma base (4px) dos botões de cuidado.
+- **O resto da Home não muda.**
+
 ## §553 — Arena por Fase: forma no estágio do jogador, sem teto, Mega e Ultra com mais elementos (30/11/2026, dono; substitui a escada do §222 e o piso do §240)
 
 **Pedido.** "À medida que vou vencendo, os inimigos têm que ficar mais fortes, mas não só aumentando status: aparecendo em formas mais evoluídas. Estando Mega, eu deveria enfrentar inimigos Mega." Mais elementos compostos quanto mais alto o nível. Um sistema de Fase único, sem teto.
@@ -7232,3 +7244,7 @@ O gauge de evolução passa de 30/45/60 para **55/135/200** (rookie/champion/ult
 **§P5-CONQUISTAS-3N, ajuste (dono, 30/11/2026):** o nível 2 paga 2x e o nível 3 paga 3x os Bits do nível 1 (`achievementBitsOf`).
 
 **§P5-RESET-GERAL, Endless Rift (dono, 30/11/2026):** o reset geral também volta o Rift ao início (recorde, andar, descida em curso) e zera o placar de dezembro (chave `2026-12r`, `periodoDoRift`); itens, Fragmentos e Bits ficam; o placar e o prêmio pendente de novembro ficam como estão.
+## §P-HOME-CLARO-MOLDURA (provisório, a numerar pela dona dos docs) — Tema claro: moldura no lugar do degradê (30/11/2026, dono)
+
+- **Claro:** a área do Soulmon na Home é delimitada por moldura CSS (borda turquesa, fio de cobre, duas folhinhas nos cantos de cima; sem engrenagem), com a arte recortada no mesmo retângulo. Substitui o degradê do H8.
+- **Escuro:** sem mudança. A máscara da arte (`CENA_ARTE_MASK`), comum aos dois temas, ficou.

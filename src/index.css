@@ -5785,28 +5785,31 @@ input[type="time"] { color-scheme: light; }
 }
 .sm3-cena .sm3-cena-viewport .sm2-viewport-screen,
 .sm3-cena .sm3-cena-viewport .sm2-viewport-glass { border-radius: 0; margin-inline: auto; }
-/* A costura do mock: a cena se funde ao fundo da página em cima e embaixo
-   (36px). Decorativo, sem ponteiro. */
-.sm3-cena::before,
-.sm3-cena::after {
+/* TEMA CLARO (dono, 30/11/2026): moldura simples no lugar do degradê H8 que
+   delimitava a área. Turquesa por fora, fio de cobre por dentro, duas
+   folhinhas nos cantos de cima; sem engrenagem. A arte é recortada no mesmo
+   retângulo (só o visor: HP, cuidados e balão ficam inteiros). No escuro não
+   há moldura nem degradê: o fundo da Home aparece. */
+[data-theme="light"] .sm3-cena .sm3-cena-viewport { clip-path: inset(4px 8px round 14px); }
+[data-theme="light"] .sm3-cena::before,
+[data-theme="light"] .sm3-cena::after {
   content: "";
   position: absolute;
-  left: 0;
-  right: 0;
-  height: 44px;
-  z-index: 2;
+  inset: 4px 8px;
+  z-index: 11;
   pointer-events: none;
 }
-/* H8 (02/10/2026): SEM risco delimitando a área — as duas bordas (cima e baixo)
-   são o MESMO fade discreto, em degraus suaves, e a vinheta/reflexo do vidro
-   some nesta faixa (era ela que desenhava a quina escura em volta). */
-.sm3-cena::before {
-  top: 0;
-  background: linear-gradient(var(--sm2-bg) 0%, color-mix(in srgb, var(--sm2-bg) 60%, transparent) 40%, color-mix(in srgb, var(--sm2-bg) 18%, transparent) 75%, transparent 100%);
+[data-theme="light"] .sm3-cena::after {
+  border: 2px solid var(--sm2-primary-fill);
+  border-radius: 14px;
+  box-shadow: inset 0 0 0 1px var(--sm-px-copper);
 }
-.sm3-cena::after {
-  bottom: 0;
-  background: linear-gradient(transparent 0%, color-mix(in srgb, var(--sm2-bg) 18%, transparent) 25%, color-mix(in srgb, var(--sm2-bg) 60%, transparent) 60%, var(--sm2-bg) 100%);
+[data-theme="light"] .sm3-cena::before {
+  inset: 0 4px;
+  z-index: 12;
+  --folha: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='%234E9A5C' stroke='%23245C38'%3E%3Cpath d='M3 3C10 1 15 4 15 10 9 11 4 9 3 3Z'/%3E%3Cpath d='M3 3C1 9 3 14 9 15 10 10 8 5 3 3Z'/%3E%3C/g%3E%3C/svg%3E");
+  --folha-d: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='%234E9A5C' stroke='%23245C38'%3E%3Cpath d='M21 3C14 1 9 4 9 10 15 11 20 9 21 3Z'/%3E%3Cpath d='M21 3C23 9 21 14 15 15 14 10 16 5 21 3Z'/%3E%3C/g%3E%3C/svg%3E");
+  background: var(--folha) left top / 24px 24px no-repeat, var(--folha-d) right top / 24px 24px no-repeat;
 }
 .sm3-cena .sm3-cena-viewport .sm2-viewport-glass { background-image: none; }
 
@@ -5827,7 +5830,7 @@ input[type="time"] { color-scheme: light; }
   font-size: var(--sm2-text-xs);
   font-weight: 800;
   color: var(--sm2-viewport-ink);
-  /* Halo escuro: no tema claro a faixa fica sobre o degradê que sobe para o fundo da página. */
+  /* Halo escuro: a faixa fica sobre a cena pintada, nos dois temas. */
   text-shadow: 0 0 6px var(--sm2-viewport-bg), 0 1px 0 rgba(0, 0, 0, .6);
   filter: drop-shadow(0 0 3px var(--sm2-viewport-bg));
 }
@@ -6087,15 +6090,22 @@ button.sm3-hunger[data-hunger-tier="starving"], span[data-hunger-tier="starving"
   height: 48px;
   padding: 0 2px 0 14px;
   box-sizing: border-box;
-  background-color: var(--sm2-surface);
-  border: 2px solid var(--sm2-line);
-  border-radius: var(--sm2-radius-sm);
+  /* Borda iluminada nas pontas + gradiente interno (dono, 30/11/2026, §P-HOME-CHAT-STATUS). */
+  --sm3-term-meio: 40%;
+  --sm3-term-glow: color-mix(in srgb, var(--sm2-primary-ink) 35%, transparent);
+  border: 1px solid transparent;
+  background:
+    linear-gradient(180deg, var(--sm2-surface-2), var(--sm2-bg)) padding-box,
+    linear-gradient(110deg, var(--sm2-primary-ink), color-mix(in srgb, var(--sm2-primary-ink) var(--sm3-term-meio), var(--sm2-bg)) 35% 65%, var(--sm2-primary-ink)) border-box;
+  border-radius: 10px;
   font-family: var(--sm2-font-mono);
   font-size: var(--sm2-text-md);
   color: var(--sm2-primary-ink);
   cursor: text;
 }
 .sm3-term:focus-within { border-color: var(--sm2-primary-ink); }
+[data-theme="dark"] .sm3-term { --sm3-term-meio: 15%; --sm3-term-glow: var(--sm2-primary-ink); }
+.sm3-term-prompt, .sm3-term-cur { text-shadow: 0 0 6px var(--sm3-term-glow), 0 0 12px var(--sm3-term-glow); }
 .sm3-term-prompt { flex: none; }
 /* O `_` pisca COLADO no `>` e some quando a pessoa digita (mock). */
 .sm3-term-cur { flex: none; margin-left: -4px; animation: sm3-blink 1s step-end infinite; }
@@ -6635,6 +6645,10 @@ html:not([data-ui="minimal"]) .sm2-moldura-modal--ranking .sm2-moldura-modal__la
 :root { --sm3-cena-h: 268px; }
 @media (max-height: 800px) { :root { --sm3-cena-h: 250px; } }
 .sm3-home-sticky .sm3-cena { height: var(--sm3-cena-h); overflow: hidden; }
+
+/* Tema claro: os controles do pé entram 4px para não encostar na moldura. */
+[data-theme="light"] .sm3-cena .sm3-stats { translate: 4px -4px; }
+[data-theme="light"] .sm3-cena .sm3-cuidar { translate: -4px -4px; }
 
 /* C13 — coração e energia viraram BOTÕES (abrem a dica de como sobe/desce).
    Visual idêntico ao da leitura (`.sm3-stat`), alvo de toque de 44 de altura
@@ -8091,8 +8105,6 @@ html:not([data-ui="minimal"]) .sm2-moldura-modal--correio .sm2-area-back[data-ba
 /* A faixa do pet e o pé da cena deixam o fundo aparecer. */
 [data-theme="dark"] .sm-pet-sticky { background-color: transparent; }
 [data-theme="dark"] .sm-pet-sticky::before { content: none; }
-[data-theme="dark"] .sm3-home-sticky .sm3-cena::before,
-[data-theme="dark"] .sm3-home-sticky .sm3-cena::after { content: none; }
 [data-theme="dark"] .sm3-cena[data-cena-pintada] .sm3-cena-viewport .sm2-viewport-screen,
 [data-theme="dark"] .sm3-cena[data-cena-pintada] .sm3-cena-viewport .sm2-viewport-glass { background-color: transparent !important; }
 /* Dormindo: o véu da noite some junto com o pé da arte, sem quina sobre o fundo. */
@@ -8100,9 +8112,6 @@ html:not([data-ui="minimal"]) .sm2-moldura-modal--correio .sm2-area-back[data-ba
   -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 70px), transparent calc(100% - 42px));
   mask-image: linear-gradient(to bottom, #000 calc(100% - 70px), transparent calc(100% - 42px));
 }
-/* Costuras curtas da cena (eram 44px em cima e embaixo). */
-.sm3-home-sticky .sm3-cena::before { height: 16px; }
-.sm3-home-sticky .sm3-cena::after { height: 12px; }
 
 /* ── TOPO: medalhão (x 0–57, y 14–69) · placa do nome (y 30–59) · botões (y 31–58) ── */
 /* O topo da Home sobe para dentro da área segura (dono, 30/11/2026): até 20px, nunca mais que 60% do recorte; sem recorte, não sobe. */
@@ -8194,8 +8203,9 @@ html:not([data-ui="minimal"]) .sm2-moldura-modal--correio .sm2-area-back[data-ba
 /* ── PAINEL DE STATUS (y 298–331) e os 3 botões (32×32, y 300–332) ────────── */
 [data-theme="dark"] .sm3-home-sticky .sm3-stats {
   left: 16px;
-  bottom: 7px;
-  height: 33px;
+  /* Mesma altura e base dos botões de banho e luz (38 / 4px; dono, 30/11/2026). */
+  bottom: 4px;
+  height: 38px;
   min-width: 0;
   box-sizing: border-box;
   padding: 0 14px;

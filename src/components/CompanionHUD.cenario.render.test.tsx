@@ -78,12 +78,10 @@ describe('3.3 cenário: sem linha divisória, HUD dentro do background', () => {
     expect(css).toMatch(/\.sm3-cuidado::after\s*\{[^}]*inset:\s*-4px/);
     // 36 + 2×4 = 44
   });
-  it('a divisória sumiu: nada no CSS da cena pinta linha na base e as bordas têm degradê', async () => {
+  it('a divisória sumiu: nada no CSS da cena pinta linha só na base', async () => {
     const { readFileSync } = await import('node:fs');
     const css = readFileSync('src/index.css', 'utf8');
-    const cena = css.slice(css.indexOf('.sm3-cena::before'), css.indexOf('.sm3-cena::after') + 1200);
-    expect(cena).toContain('linear-gradient');
-    expect(cena).not.toMatch(/border-(top|bottom)\s*:/);
+    expect(css).not.toMatch(/\.sm3-cena[^{}]*\{[^}]*border-(top|bottom)\s*:/);
   });
 });
 
