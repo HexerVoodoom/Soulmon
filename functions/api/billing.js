@@ -16,10 +16,10 @@
 //        { id, orderId }                          → créditos (microtransação)
 //        { id, ticket }                           → tier pago (posse do app)
 //
-//   POST /api/billing?action=verify   { id, productId: 'soulmon_cosmetic_quarterly', purchaseToken }
-//        → ASSINATURA cosmética (D10): verifica em `purchases.subscriptionsv2`, vínculo de conta
+//   POST /api/billing?action=verify   { id, productId: 'soulmon_member_{1m,6m,12m}', purchaseToken }
+//        → ASSINATURA (D10 + Membership; vale o produto que a GOOGLE devolve): verifica em `purchases.subscriptionsv2`, vínculo de conta
 //          sempre exigido, claim da raiz da cadeia linkedPurchaseToken, vigência = a da Google,
-//          acknowledge no servidor. Responde { ok, tier, credits, adsLeft, subActive, subUntil }.
+//          acknowledge no servidor. Responde { ok, tier, credits, adsLeft, subActive, subUntil, subPlan, subSince, memberActive }.
 //          Os avisos em tempo real chegam em /api/rtdn (rtdn.js). Nunca concede tier nem Créditos.
 //
 // `consumeToken` só volta para produtos CONSUMÍVEIS da Play (pacotes de
@@ -217,15 +217,13 @@ async function handleSubscription(env, saveId, body) {
 
   const s = result.subscription;
   const { ent, changed } = await applySubscriptionState(env, saveId, {
+    ...s,
     rootHash: await sha256Hex(s.rootToken),
-    until: s.until,
-    state: s.state,
-    entitled: s.entitled,
-    test: s.test,
+    tokenHash: await sha256Hex(body.purchaseToken),
   });
 
   // Reconhecer DEPOIS de conceder (a Play estorna em 3 dias o que ninguém reconhece).
-  const acked = await acknowledgePlaySubscription(env, { purchaseToken: body.purchaseToken, ackPending: s.ackPending });
+  const acked = await acknowledgePlaySubscription(env, { purchaseToken: body.purchaseToken, productId: s.product, ackPending: s.ackPending });
   console.log(JSON.stringify({
     event: 'billing.sub.verified', saveIdPrefix: String(saveId).slice(0, 8),
     token: maskToken(body.purchaseToken), state: s.state, test: s.test, acked,

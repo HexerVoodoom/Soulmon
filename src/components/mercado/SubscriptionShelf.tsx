@@ -16,7 +16,7 @@ import { shopTagStyle, type ShopActions, type ShopOwnership } from './ShopShelf'
 import { tx } from '../../utils/i18n';
 
 /**
- * "DO TRIMESTRE" — o conjunto cosmético da assinatura (D10, `docs/ASSINATURA-SPEC.md`).
+ * "DA ASSINATURA" — o conjunto cosmético da assinatura (D10, `docs/ASSINATURA-SPEC.md`).
  *
  * Mesmo molde do cadeado por missão: o item APARECE sempre; sem assinatura vigente
  * fica escurecido e diz o porquê (nunca some em silêncio); com ela, "Resgatar" é
@@ -97,7 +97,7 @@ export function SubscriptionShelf({ language, kind, ownership, actions }: {
     >{node}</button>
   );
 
-  const why = tx('Faz parte da assinatura do trimestre. Em Configurações, "Sua conta", você vê como funciona.', 'Part of the quarterly subscription. In Settings, "Your account", you can see how it works.');
+  const why = tx('Faz parte da assinatura, que ainda não está à venda.', 'Part of the subscription, which is not on sale yet.');
 
   return (
     <section data-subscription-shelf={kind} aria-label={tx('Conjunto da assinatura', 'Subscription set')} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>

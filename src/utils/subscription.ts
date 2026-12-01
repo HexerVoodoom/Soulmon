@@ -3,11 +3,10 @@ import type { Entitlement } from './entitlements';
 import type { Language } from './i18n';
 
 /**
- * ASSINATURA COSMÉTICA TRIMESTRAL — o lado do CLIENTE (D10, `docs/ASSINATURA-SPEC.md`).
+ * ASSINATURA — o lado do CLIENTE (D10, `docs/ASSINATURA-SPEC.md`).
  *
- * O que ela é: um conjunto cosmético (cenário + decoração) por trimestre, a
- * R$ 9,90 a cada 3 meses, SEM teste grátis. O que ela NUNCA é: Créditos,
- * benefício de cuidado, nem retirada do que já foi resgatado.
+ * O que ela abre hoje: o conjunto cosmético (cenário + decoração), SEM teste grátis.
+ * A compra está ESCONDIDA até a tela Membership (a seção saiu das Configurações).
  *
  * A vigência mora FORA do GameState de propósito: ela vem do servidor (que
  * perguntou à Google), fica numa store de módulo e só é lida pela vitrine e pela
@@ -16,8 +15,10 @@ import type { Language } from './i18n';
  * trava o resto.
  */
 
-/** Id do produto de assinatura no Play Console (espelha `SUBSCRIPTION_SKU` do servidor). */
-export const SUBSCRIPTION_SKU = 'soulmon_cosmetic_quarterly';
+/** Ids das assinaturas no Play Console (espelham `MEMBER_SKUS` do servidor; paridade em `subscription.test.ts`). */
+export const MEMBER_SKUS = ['soulmon_member_1m', 'soulmon_member_6m', 'soulmon_member_12m'] as const;
+/** O plano mensal: o que a compra e o link "Gerenciar" usam por padrão. */
+export const SUBSCRIPTION_SKU: string = MEMBER_SKUS[0];
 
 /** `applicationId` do app — o `package` do link da Central de assinaturas. */
 export const ANDROID_PACKAGE = 'com.soulmon';
@@ -33,7 +34,7 @@ export function manageSubscriptionUrl(sku: string = SUBSCRIPTION_SKU, pkg: strin
 // ───────────────────────────────────────────────────────────── a store ──
 
 export interface SubscriptionStatus {
-  /** A vitrine do trimestre está aberta (servidor + Google disseram que sim). */
+  /** A vitrine da assinatura está aberta (servidor + Google disseram que sim). */
   active: boolean;
   /** Fim do período atual, epoch ms (0 = nunca assinou). */
   until: number;
@@ -104,14 +105,14 @@ export function subscriptionDisclosure(language: Language, price: string, period
   if (!when) return null;
   if (language === 'pt-BR') {
     return [
-      'Um conjunto novo de cenário e decoração a cada trimestre. É só enfeite: não dá Créditos e não muda o cuidado nem a força do seu Soulmon.',
+      'Cenários e decoração da assinatura. É só enfeite: não dá Créditos e não muda o cuidado nem a força do seu Soulmon.',
       `${price} ${when}. A assinatura renova sozinha ${when} até você cancelar. A cobrança é da Google Play.`,
       'O que você resgatou fica seu para sempre, mesmo se cancelar.',
       'Para cancelar, toque em "Gerenciar assinatura" (Google Play). Cancelar vale a partir da próxima renovação: o período já pago continua.',
     ];
   }
   return [
-    'A new set of scenery and decor every quarter. Purely decorative: it gives no Credits and changes nothing about your Soulmon\'s care or strength.',
+    'The subscription scenery and decor. Purely decorative: it gives no Credits and changes nothing about your Soulmon\'s care or strength.',
     `${price} ${when}. The subscription renews automatically ${when} until you cancel. Google Play handles billing.`,
     'Everything you claimed stays yours forever, even if you cancel.',
     'To cancel, tap "Manage subscription" (Google Play). Canceling takes effect at the next renewal: the period you already paid for continues.',

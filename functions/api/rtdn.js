@@ -66,7 +66,7 @@ async function reconcileToken(env, purchaseToken, kind) {
     // Play não estornar em 3 dias. O benefício chega quando o app abrir e
     // reconciliar (queryPurchases → /api/billing).
     const peek = interpretSubscription(got.sub, { saveId: got.sub?.externalAccountIdentifiers?.obfuscatedExternalAccountId });
-    if (peek.ok && peek.entitled) await acknowledgePlaySubscription(env, { purchaseToken, ackPending: peek.ackPending });
+    if (peek.ok && peek.entitled) await acknowledgePlaySubscription(env, { purchaseToken, productId: peek.product, ackPending: peek.ackPending });
     return { status: 200, outcome: 'unclaimed' };
   }
 
@@ -74,13 +74,11 @@ async function reconcileToken(env, purchaseToken, kind) {
   if (!read.ok) return { status: 200, outcome: `ignored-${read.reason}` };
 
   const { changed } = await applySubscriptionState(env, owner, {
+    ...read,
     rootHash: await sha256Hex(root.rootToken),
-    until: read.until,
-    state: read.state,
-    entitled: read.entitled,
-    test: read.test,
+    tokenHash: await sha256Hex(purchaseToken),
   });
-  if (read.entitled) await acknowledgePlaySubscription(env, { purchaseToken, ackPending: read.ackPending });
+  if (read.entitled) await acknowledgePlaySubscription(env, { purchaseToken, productId: read.product, ackPending: read.ackPending });
   log('rtdn.sub.reconciled', {
     kind, saveIdPrefix: String(owner).slice(0, 8), token: maskToken(purchaseToken),
     state: read.state, entitled: read.entitled, changed,

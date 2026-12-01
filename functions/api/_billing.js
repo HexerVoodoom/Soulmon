@@ -19,8 +19,16 @@
 
 import { COUNTER_RING } from './_elementoBase.js';
 
-/** SKU da assinatura cosmética trimestral — id do produto de assinatura no Play Console. */
-export const SUBSCRIPTION_SKU = 'soulmon_cosmetic_quarterly';
+/**
+ * Membership (dono, 01/12/2026): um produto de assinatura por plano, um plano base cada. SKU → rótulo (`ent.sub.plan`).
+ * O trimestral cosmético da D10 foi removido (ninguém comprou).
+ */
+export const SUB_PLANS = {
+  soulmon_member_1m: '1m',
+  soulmon_member_6m: '6m',
+  soulmon_member_12m: '12m',
+};
+export const MEMBER_SKUS = Object.keys(SUB_PLANS);
 
 /**
  * O que cada SKU concede. Os ids precisam bater EXATAMENTE com os produtos
@@ -28,11 +36,10 @@ export const SUBSCRIPTION_SKU = 'soulmon_cosmetic_quarterly';
  * a loja é a fonte da verdade do valor cobrado.
  */
 export const PRODUCTS = {
-  // ASSINATURA COSMÉTICA TRIMESTRAL (D10, docs/ASSINATURA-SPEC.md). Não concede
-  // tier nem Créditos: o que ela abre é a vitrine do trimestre (bg/furniture), e
-  // isso vive em `ent.sub.until`, que só a Google escreve. `grantTier:null` e
-  // `grantCredits:0` são travados por teste de catálogo.
-  [SUBSCRIPTION_SKU]: { kind: 'subscription', grantTier: null, grantCredits: 0, consumable: false },
+  // ASSINATURA (D10 + Membership). Não concede tier nem Créditos: o que ela abre é a vitrine cosmética da assinatura
+  // (bg/furniture), e a vigência vive em `ent.sub`, que só a Google escreve. `grantTier:null` e `grantCredits:0` são
+  // travados por teste de catálogo.
+  ...Object.fromEntries(MEMBER_SKUS.map(id => [id, { kind: 'subscription', grantTier: null, grantCredits: 0, consumable: false }])),
   'soulmon.unlock.full': { grantTier: 'paid', grantCredits: 0, consumable: false },
   'soulmon.credits.60': { grantTier: null, grantCredits: 60, consumable: true },
   'soulmon.credits.150': { grantTier: null, grantCredits: 150, consumable: true },
@@ -355,11 +362,11 @@ export async function resolveSubscriptionRoot(env, purchaseToken, firstSub) {
  *
  * @param {any} sub
  * @param {{ saveId?: string, now?: number }} [opts]
- * @returns {{ ok: true, entitled: boolean, state: string, until: number, test: boolean, ackPending: boolean }
+ * @returns {{ ok: true, entitled: boolean, state: string, until: number, test: boolean, ackPending: boolean, product: string, startedAt: number }
  *          | { ok: false, reason: string }}
  */
 export function interpretSubscription(sub, { saveId, now = Date.now() } = {}) {
-  const items = Array.isArray(sub?.lineItems) ? sub.lineItems.filter(li => li?.productId === SUBSCRIPTION_SKU) : [];
+  const items = Array.isArray(sub?.lineItems) ? sub.lineItems.filter(li => Object.hasOwn(SUB_PLANS, String(li?.productId))) : [];
   if (items.length === 0) return { ok: false, reason: 'unknown-product' };
 
   // R6 — SEM trial. Oferta = fase promocional/grátis que o Console não deveria ter.
@@ -370,8 +377,10 @@ export function interpretSubscription(sub, { saveId, now = Date.now() } = {}) {
   if (!bound || !saveId || String(bound) !== String(saveId)) return { ok: false, reason: 'account-mismatch' };
 
   const state = String(sub?.subscriptionState ?? '');
-  const expiries = items.map(li => Date.parse(li?.expiryTime)).filter(Number.isFinite);
-  const expiry = expiries.length ? Math.max(...expiries) : 0;
+  // Troca de plano adiada traz dois itens: vale o de maior `expiryTime` (o que está pago e em uso).
+  const ends = (li) => Date.parse(li?.expiryTime) || 0;
+  const item = items.reduce((a, b) => (ends(b) > ends(a) ? b : a));
+  const expiry = ends(item);
   const entitled = SUB_ENTITLED_STATES.has(state) && expiry > now;
   return {
     ok: true,
@@ -380,6 +389,8 @@ export function interpretSubscription(sub, { saveId, now = Date.now() } = {}) {
     until: entitled ? expiry : Math.min(expiry, now),
     test: !!sub?.testPurchase,
     ackPending: sub?.acknowledgementState === 'ACKNOWLEDGEMENT_STATE_PENDING',
+    product: item.productId,
+    startedAt: Date.parse(sub?.startTime) || 0,
   };
 }
 
@@ -404,7 +415,7 @@ export async function verifyPlaySubscription(env, { purchaseToken, saveId }) {
   return {
     ok: true,
     orderId: await subscriptionOrderId(root.rootToken),
-    product: PRODUCTS[SUBSCRIPTION_SKU],
+    product: PRODUCTS[read.product],
     subscription: { ...read, rootToken: root.rootToken },
   };
 }
@@ -417,14 +428,14 @@ export async function verifyPlaySubscription(env, { purchaseToken, saveId }) {
  *
  * @returns {Promise<boolean>} true = reconhecida ou já estava.
  */
-export async function acknowledgePlaySubscription(env, { purchaseToken, ackPending = true }) {
+export async function acknowledgePlaySubscription(env, { purchaseToken, productId, ackPending = true }) {
   if (!ackPending) return true;
   const cfg = playSubConfig(env);
   if (cfg.error) return false;
   try {
     const token = await getAccessToken(cfg.serviceAccount);
     const res = await fetch(
-      `${ANDROID_PUBLISHER_APPS}/${encodeURIComponent(cfg.packageName)}/purchases/subscriptions/${encodeURIComponent(SUBSCRIPTION_SKU)}/tokens/${encodeURIComponent(purchaseToken)}:acknowledge`,
+      `${ANDROID_PUBLISHER_APPS}/${encodeURIComponent(cfg.packageName)}/purchases/subscriptions/${encodeURIComponent(productId)}/tokens/${encodeURIComponent(purchaseToken)}:acknowledge`,
       { method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, body: '{}' },
     );
     // 400 "already acknowledged" é o estado desejado.

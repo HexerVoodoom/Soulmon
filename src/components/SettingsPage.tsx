@@ -9,7 +9,6 @@ import { readFlag, readFlagOr, readLocal, writeFlag, writeLocal } from '../utils
 import { isVibrateOn, setVibrateOn } from '../utils/focoTimer';
 import { AccountSection } from './AccountSection';
 import { ReviewSoulmonRow, type ReviewRowState } from './ReviewSoulmonRow';
-import { SubscriptionSection } from './SubscriptionSection';
 import { AccountDataSection } from './AccountDataSection';
 import { InstallPrompt } from './InstallPrompt';
 import { STORAGE_KEYS } from '../utils/storageKeys';
@@ -411,9 +410,7 @@ export function SettingsPage({
             DENTRO da `AccountSection`, que é quem sabe se há sessão. */}
         <AccountSection language={language} onSignedIn={onLoginWithEmail} />
 
-        {/* Assinatura cosmética trimestral (D10): divulgação pré-compra, "Assinar" e
-            "Gerenciar assinatura". Só enfeite — não toca em Créditos nem em cuidado. */}
-        <SubscriptionSection language={language} />
+        {/* A compra da assinatura fica escondida até a tela Membership (`SubscriptionSection`). */}
 
         {/* AGRUPAR E ESCONDER (régua nº 3): o código de recuperação é a saída
             de emergência de quem não usa e-mail. Antes ocupava um terço da

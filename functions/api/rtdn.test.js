@@ -6,9 +6,10 @@
 import { describe, it, expect, vi, beforeAll, beforeEach, afterEach } from 'vitest';
 import { onRequestPost } from './rtdn.js';
 import { _resetPubsubJwksCache } from './_pubsubAuth.js';
-import { SUBSCRIPTION_SKU, _resetPlayTokenCache, subscriptionOrderId, sha256Hex } from './_billing.js';
+import { _resetPlayTokenCache, subscriptionOrderId, sha256Hex } from './_billing.js';
 import { ENT_PREFIX, ORDER_PREFIX, applySubscriptionState, readEntitlement } from './_entitlements.js';
 
+const SUBSCRIPTION_SKU = 'soulmon_member_1m';
 const ID = 'a'.repeat(32);
 const PACKAGE = 'com.soulmon';
 const TOKEN = 'tok-rtdn-ABCDEFGH-1234567890';

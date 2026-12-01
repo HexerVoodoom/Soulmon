@@ -9,11 +9,12 @@
 import { describe, it, expect, vi, beforeAll, beforeEach, afterEach } from 'vitest';
 import { onRequestPost } from './billing.js';
 import {
-  PRODUCTS, SUBSCRIPTION_SKU, interpretSubscription, subscriptionOrderId, sha256Hex,
+  PRODUCTS, interpretSubscription, subscriptionOrderId, sha256Hex,
   _resetPlayTokenCache, maskToken,
 } from './_billing.js';
 import { ENT_PREFIX, publicView, applySubscriptionState, readEntitlement } from './_entitlements.js';
 
+const SUBSCRIPTION_SKU = 'soulmon_member_1m';
 const ID = 'a'.repeat(32);
 const OUTRO_ID = 'b'.repeat(32);
 const PACKAGE = 'com.soulmon';
@@ -112,7 +113,7 @@ const entOf = (e, id = ID) => JSON.parse(e.DIGIAPP_SAVES.store.get(ENT_PREFIX + 
 
 describe('catálogo — a assinatura não concede nada de jogo', () => {
   it('SKU é o combinado, é assinatura, e grantTier/grantCredits são nulos', () => {
-    expect(SUBSCRIPTION_SKU).toBe('soulmon_cosmetic_quarterly');
+    expect(SUBSCRIPTION_SKU).toBe('soulmon_member_1m');
     expect(PRODUCTS[SUBSCRIPTION_SKU]).toEqual({ kind: 'subscription', grantTier: null, grantCredits: 0, consumable: false });
   });
 });
@@ -396,12 +397,12 @@ describe('R4 — a cadeia linkedPurchaseToken é UMA assinatura, UMA conta', () 
 // ═══════════════════════════════════════════════ estado no entitlement ══
 
 describe('applySubscriptionState / publicView', () => {
-  const base = { rootHash: 'r1', until: NOW + DAY, state: 'SUBSCRIPTION_STATE_ACTIVE', entitled: true };
+  const base = { rootHash: 'r1', product: SUBSCRIPTION_SKU, until: NOW + DAY, state: 'SUBSCRIPTION_STATE_ACTIVE', entitled: true };
 
   it('aviso de uma cadeia ANTIGA expirando não fecha a vitrine da cadeia nova', async () => {
     const e = env();
     await applySubscriptionState(e, ID, { ...base, rootHash: 'nova' }, NOW);
-    const r = await applySubscriptionState(e, ID, { rootHash: 'velha', until: NOW - DAY, state: 'SUBSCRIPTION_STATE_EXPIRED', entitled: false }, NOW);
+    const r = await applySubscriptionState(e, ID, { rootHash: 'velha', product: SUBSCRIPTION_SKU, until: NOW - DAY, state: 'SUBSCRIPTION_STATE_EXPIRED', entitled: false }, NOW);
     expect(r.changed).toBe(false);
     expect((await readEntitlement(e, ID)).sub.rootHash).toBe('nova');
   });

@@ -9,7 +9,7 @@ vi.mock('./safeStorage', () => ({ readLocal: () => 'a'.repeat(32), writeLocal: (
 import { verifyPurchase } from './entitlements';
 import { purchase, purchaseSubscription, getSubscriptionOffer, reconcileSubscription } from './playBilling';
 
-const SKU = 'soulmon_cosmetic_quarterly';
+const SKU = 'soulmon_member_1m';
 const ent = { tier: 'demo' as const, credits: 0, adsLeft: 3, admin: false, subActive: true, subUntil: 99 };
 
 function plugin(over: Record<string, unknown> = {}) {
@@ -88,15 +88,15 @@ describe('reconcileSubscription', () => {
   it('consulta SUBS e verifica SÓ o SKU da assinatura', async () => {
     const p = plugin();
     vi.mocked(verifyPurchase).mockResolvedValue({ ok: true, ent });
-    expect(await reconcileSubscription(SKU)).toEqual(ent);
+    expect(await reconcileSubscription([SKU])).toEqual(ent);
     expect(p.getPurchases).toHaveBeenCalledWith({ productType: 'subs' });
     expect(verifyPurchase).toHaveBeenCalledTimes(1);
     expect(verifyPurchase).toHaveBeenCalledWith(SKU, 'tok-1');
   });
   it('falha vira null, sem lançar', async () => {
     plugin({ getPurchases: vi.fn(async () => { throw new Error('x'); }) });
-    expect(await reconcileSubscription(SKU)).toBeNull();
+    expect(await reconcileSubscription([SKU])).toBeNull();
     delete (globalThis as { Capacitor?: unknown }).Capacitor;
-    expect(await reconcileSubscription(SKU)).toBeNull();
+    expect(await reconcileSubscription([SKU])).toBeNull();
   });
 });
