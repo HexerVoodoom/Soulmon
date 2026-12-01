@@ -69,7 +69,7 @@ function b64urlToBytes(s) {
 }
 
 /**
- * Verifica um ID token do Firebase. Retorna `{ email, authTime }` quando
+ * Verifica um ID token do Firebase. Retorna `{ email, authTime, provider? }` quando
  * válido, ou null. NUNCA lança — quem chama trata null como "não autenticado".
  *
  * `authTime` é o claim `auth_time` (segundos, epoch) — o instante em que a
@@ -119,6 +119,7 @@ export async function verifyIdToken(idToken, projectId) {
     return {
       email: normalizeEmail(payload.email),
       authTime: typeof payload.auth_time === 'number' && Number.isFinite(payload.auth_time) ? payload.auth_time : 0,
+      ...(typeof payload.firebase?.sign_in_provider === 'string' && { provider: payload.firebase.sign_in_provider }),
     };
   } catch {
     return null;
@@ -206,7 +207,7 @@ export async function authorizeSaveAccess(request, env, saveId) {
   // (exportar/excluir) usa `requireVerifiedOwner` e fica FORA: direito do titular.
   if (betaGate(env, { email: claims.email }, 'core')) return { ok: false, enforced: true, status: 403, reason: 'beta-closed' };
 
-  return { ok: true, enforced: true, email: claims.email, authTime: claims.authTime, tombstone };
+  return { ok: true, enforced: true, email: claims.email, authTime: claims.authTime, provider: claims.provider, tombstone };
 }
 
 /** Status HTTP de uma recusa de `authorizeSaveAccess` — um lugar só para o mapa. */
