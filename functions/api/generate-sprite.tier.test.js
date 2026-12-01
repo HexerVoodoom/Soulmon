@@ -127,3 +127,21 @@ describe('generate-sprite: só quem paga gera', () => {
     expect(chamadasDeIA).toEqual([]);
   });
 });
+
+describe('rookie grátis não ocupa a revelação paga', () => {
+  it('sem cache nem teto por forma: depois de comprar, o rookie é desenhado de novo', async () => {
+    const env = fakeEnv({ tier: 'demo' });
+    const gratis = await onRequestPost({ request: req(), env: { ...env, __freeGen: true } });
+    expect(gratis.status).toBe(200);
+    const imagemGratis = (await gratis.json()).image;
+    const ent = JSON.parse(await env.DIGIAPP_SAVES.get(ENT_PREFIX + SAVE));
+    expect(ent.aiForms?.rookie).toBeUndefined();
+    await env.DIGIAPP_SAVES.put(ENT_PREFIX + SAVE, JSON.stringify({ ...ent, tier: 'paid' }));
+    const pago = await onRequestPost({ request: req(), env });
+    expect(pago.status).toBe(200);
+    const corpo = await pago.json();
+    expect(corpo.cached).toBeUndefined();
+    expect(corpo.image).not.toBe(imagemGratis);
+    expect(chamadasDeIA).toHaveLength(2);
+  });
+});
