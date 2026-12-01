@@ -5,6 +5,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ModalSheet, sm2Button, sm2Hint, sm2Text } from './form/FormKit';
 import { ElementIcon, elName } from './ElementBaseSlots';
+import { PocaoCriada } from './PocaoCriada';
 import { useGameState } from '../contexts/GameStateContext';
 import { surveyCall, type SurveyReply } from '../utils/entitlements';
 import { isDemoMode } from '../utils/demoMode';
@@ -65,6 +66,9 @@ export function VescaSurveyDoor({ language, onAutoClose }: { language: Language;
       : tx('Não consegui enviar. Suas respostas continuam aqui; tente de novo.', 'Could not send. Your answers are still here; try again.'));
   };
 
+  // Recebeu: o MESMO modal de "Poção criada" (01/12/2026, dono).
+  if (done && status.element) return <PocaoCriada language={language} elementId={status.element} onClose={close} />;
+
   return (
     <>
       {!done && !auto && <button type="button" data-survey="open" style={sm2Button('quiet', false, 'lg')} onClick={() => setOpen(true)}>{tx('Pesquisa da Vesca (ganhe uma poção)', "Vesca's survey (get a potion)")}</button>}
@@ -73,18 +77,11 @@ export function VescaSurveyDoor({ language, onAutoClose }: { language: Language;
           footer={(
             <div style={{ display: 'grid', gap: 8, justifyItems: 'center' }}>
               {error && <p role="alert" style={sm2Text}>{error}</p>}
-              {done
-                ? <button type="button" data-survey-ok style={sm2Button('primary')} onClick={close}>OK</button>
-                : <button type="button" data-survey-send disabled={!ready || sending} style={sm2Button('primary', !ready || sending)} onClick={() => void send()}>
-                    {sending ? tx('Enviando…', 'Sending…') : tx('Enviar e receber a poção', 'Send and get the potion')}
-                  </button>}
+              <button type="button" data-survey-send disabled={!ready || sending} style={sm2Button('primary', !ready || sending)} onClick={() => void send()}>
+                {sending ? tx('Enviando…', 'Sending…') : tx('Enviar e receber a poção', 'Send and get the potion')}
+              </button>
             </div>
           )}>
-          {done ? (
-            <p data-survey="thanks" role="status" className="sm2-nova-corpo" style={{ ...sm2Text, textAlign: 'center' }}>
-              {tx('Obrigada! A Poção de {el} é sua.', 'Thank you! The {el} Potion is yours.').replace('{el}', elName(status.element ?? '', isPt))}
-            </p>
-          ) : (
             <form className="sm2-nova-corpo sm2-survey" onSubmit={e => e.preventDefault()}>
               <p style={sm2Text}>{tx('Responda as perguntas e escolha uma poção de presente. Vale uma vez por conta.', 'Answer the questions and pick a potion as a gift. Once per account.')}</p>
               {surveyQuestions().map((q, n) => {
@@ -122,7 +119,6 @@ export function VescaSurveyDoor({ language, onAutoClose }: { language: Language;
                 </div>
               </fieldset>
             </form>
-          )}
         </ModalSheet>
       )}
     </>

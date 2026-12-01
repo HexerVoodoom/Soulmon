@@ -51,7 +51,8 @@ describe('Pesquisa da Vesca', () => {
     await waitFor(() => expect(calls.fn).toHaveBeenCalledWith('survey-ack', {}));
     expect(inv['potion:fogo']).toBe(1);
     expect(grants?.[SURVEY_GRANT]).toBe(true);
-    expect(q('[data-survey="thanks"]')).not.toBeNull();
+    expect(q('[data-pocao-criada] [data-pocao-texto]')).not.toBeNull();
+    expect(q('[data-survey-send]')).toBeNull();
     expect(calls.fn.mock.calls.filter(c => c[0] === 'survey-ack')).toHaveLength(1);
     expect(calls.fn.mock.calls[1][1].answers).toMatchObject({ nps: '9', favorites: ['tasks', 'focus'], blockers: ['nothing'] });
   });
