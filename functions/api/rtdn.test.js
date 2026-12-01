@@ -5,6 +5,7 @@
  */
 import { describe, it, expect, vi, beforeAll, beforeEach, afterEach } from 'vitest';
 import { onRequestPost } from './rtdn.js';
+import { tombstoneKey } from './_accountTombstone.js';
 import { _resetPubsubJwksCache } from './_pubsubAuth.js';
 import { _resetPlayTokenCache, subscriptionOrderId, sha256Hex } from './_billing.js';
 import { ENT_PREFIX, ORDER_PREFIX, applySubscriptionState, readEntitlement } from './_entitlements.js';
@@ -388,3 +389,35 @@ describe('R9 — log sem token nem JWT', () => {
     expect(all).not.toContain(ID);
   });
 });
+
+describe('recompra pela Play Store após expirar (sem id de conta)', () => {
+  const NOVO = 'tok-recompra-ABCDEFGH-0000000001';
+  const recompra = () => subResource({
+    externalAccountIdentifiers: undefined,
+    acknowledgementState: 'ACKNOWLEDGEMENT_STATE_PENDING',
+    outOfAppPurchaseContext: { expiredExternalAccountIdentifiers: { obfuscatedExternalAccountId: ID }, expiredPurchaseToken: TOKEN },
+  });
+  const avisar = async (e) => {
+    const data = Buffer.from(JSON.stringify({ packageName: PACKAGE, subscriptionNotification: { purchaseToken: NOVO, notificationType: 4 } })).toString('base64');
+    return onRequestPost({ env: e, request: new Request(AUD, { method: 'POST', headers: { Authorization: `Bearer ${await mintJwt()}` }, body: JSON.stringify({ message: { messageId: 'recompra1', data } }) }) });
+  };
+
+  it('o aviso entrega a vigência à conta antiga antes de reconhecer', async () => {
+    const e = env();
+    const g = googleStub({ [NOVO]: recompra() });
+    vi.stubGlobal('fetch', g.stub ?? g);
+    const res = await avisar(e);
+    expect(res.status).toBe(200);
+    expect((await readEntitlement(e, ID)).sub?.until).toBeGreaterThan(Date.now());
+  });
+
+  it('conta excluída não volta', async () => {
+    const e = env();
+    await e.DIGIAPP_SAVES.put(tombstoneKey(ID), JSON.stringify({ at: Date.now() }));
+    const g = googleStub({ [NOVO]: recompra() });
+    vi.stubGlobal('fetch', g.stub ?? g);
+    await avisar(e);
+    expect(e.DIGIAPP_SAVES.store.get(ORDER_PREFIX + await subscriptionOrderId(NOVO))).toBeUndefined();
+  });
+});
+

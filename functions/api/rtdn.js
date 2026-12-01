@@ -23,10 +23,13 @@
 
 import { verifyPubsubPush, pubsubAuthConfigured } from './_pubsubAuth.js';
 import {
-  fetchSubscriptionV2, interpretSubscription, resolveSubscriptionRoot, subscriptionOrderId,
-  acknowledgePlaySubscription, sha256Hex, maskToken,
+  fetchSubscriptionV2, interpretSubscription, resolveSubscriptionRoot,
+  acknowledgePlaySubscription, outOfAppOwner, sha256Hex, maskToken,
 } from './_billing.js';
-import { applySubscriptionState, lookupOrderOwner, rtdnSeen, rtdnMarkSeen } from './_entitlements.js';
+import {
+  applySubscriptionState, canonicalSubHash, claimOrder, claimSubscriptionAliases, lookupOrderOwner, rtdnSeen, rtdnMarkSeen, CLAIM_EXCLUIDA,
+} from './_entitlements.js';
+import { readTombstone } from './_accountTombstone.js';
 import { kv } from './_kv.js';
 
 const json = (obj, status = 200) => Response.json(obj, { status });
@@ -55,30 +58,41 @@ async function reconcileToken(env, purchaseToken, kind) {
     return { status: 503, outcome: got.reason };
   }
 
-  const root = await resolveSubscriptionRoot(env, purchaseToken, got.sub);
+  const lookup = (id) => lookupOrderOwner(env, id);
+  const root = await resolveSubscriptionRoot(env, purchaseToken, got.sub, lookup);
   if (!root.ok) return { status: 503, outcome: root.reason };
-  const orderId = await subscriptionOrderId(root.rootToken);
+  const rootHash = await canonicalSubHash(env, await sha256Hex(root.rootToken));
+  const orderId = `play:sub:${rootHash}`;
 
-  const owner = await lookupOrderOwner(env, orderId);
+  let owner = await lookupOrderOwner(env, orderId);
+  if (!owner) {
+    // Recompra pela Play Store após expirar: chega sem id de conta, só com o contexto da assinatura expirada, e ele some
+    // depois do reconhecimento. Por isso o claim e a vigência vêm ANTES do ack (abaixo). Conta excluída não volta.
+    const recompra = await outOfAppOwner(got.sub, lookup);
+    const lida = recompra && recompra !== CLAIM_EXCLUIDA ? interpretSubscription(got.sub, { saveId: recompra, expiredOwner: recompra }) : null;
+    if (lida && lida.ok && 'entitled' in lida && lida.entitled && !(await readTombstone(env, recompra))
+      && (await claimOrder(env, recompra, orderId)).ok) owner = recompra;
+  }
   if (!owner) {
     // Compra que o app ainda não verificou (o aviso chega antes do verify, ou o
     // app fechou). Não criamos claim aqui; só garantimos o reconhecimento, para a
     // Play não estornar em 3 dias. O benefício chega quando o app abrir e
     // reconciliar (queryPurchases → /api/billing).
     const peek = interpretSubscription(got.sub, { saveId: got.sub?.externalAccountIdentifiers?.obfuscatedExternalAccountId });
-    if (peek.ok && peek.entitled) await acknowledgePlaySubscription(env, { purchaseToken, productId: peek.product, ackPending: peek.ackPending });
+    if (peek.ok && peek.entitled) await acknowledgePlaySubscription(env, { purchaseToken, productId: peek.ackProduct, ackPending: peek.ackPending });
     return { status: 200, outcome: 'unclaimed' };
   }
 
-  const read = interpretSubscription(got.sub, { saveId: owner });
+  const read = interpretSubscription(got.sub, { saveId: owner, expiredOwner: await outOfAppOwner(got.sub, lookup) });
   if (!read.ok) return { status: 200, outcome: `ignored-${read.reason}` };
 
+  await claimSubscriptionAliases(env, owner, rootHash, root.seen);
   const { changed } = await applySubscriptionState(env, owner, {
     ...read,
-    rootHash: await sha256Hex(root.rootToken),
+    rootHash,
     tokenHash: await sha256Hex(purchaseToken),
   });
-  if (read.entitled) await acknowledgePlaySubscription(env, { purchaseToken, productId: read.product, ackPending: read.ackPending });
+  if (read.entitled) await acknowledgePlaySubscription(env, { purchaseToken, productId: read.ackProduct, ackPending: read.ackPending });
   log('rtdn.sub.reconciled', {
     kind, saveIdPrefix: String(owner).slice(0, 8), token: maskToken(purchaseToken),
     state: read.state, entitled: read.entitled, changed,

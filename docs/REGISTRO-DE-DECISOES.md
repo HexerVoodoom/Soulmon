@@ -7366,3 +7366,4 @@ O gauge de evolução passa de 30/45/60 para **55/135/200** (rookie/champion/ult
 - **Pendente:** pacote mensal (PR 2), troca de plano no Android, textos jurídicos e ficha da Play (ainda falam em trimestre).
 - **Falsifica:** conta sem plano `soulmon_member_*` vigente com `memberActive: true`, ou cobrança em dobro sem troca de plano depois de aberta a venda.
 
+**§P5-ASSINATURA-1, revisão de segurança (01/12/2026):** recompra feita pela Play Store após expirar vale para a conta da assinatura expirada (vigência antes do ack); a raiz da cadeia para no 1º elo já reivindicado e os demais viram apelidos (`subroot:`), nunca raiz; cadeia longa não falha; `400` no ack só conta se a Google confirmar relendo. Não testado contra a Google real.

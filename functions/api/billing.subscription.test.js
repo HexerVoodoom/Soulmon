@@ -343,10 +343,16 @@ describe('R4 — a cadeia linkedPurchaseToken é UMA assinatura, UMA conta', () 
     }));
     expect((await subscribe(e)).status).toBe(200);
 
-    // Só UM claim para a cadeia inteira.
+    // A raiz é a do token antigo; o novo só entra como apelido da MESMA conta.
     const claims = [...e.DIGIAPP_SAVES.store.keys()].filter(k => k.startsWith('ord:'));
-    expect(claims).toHaveLength(1);
-    expect(claims[0]).toBe(`ord:${await subscriptionOrderId(TOKEN_ANTIGO)}`);
+    expect(claims).toContain(`ord:${await subscriptionOrderId(TOKEN_ANTIGO)}`);
+    expect(claims.map(k => e.DIGIAPP_SAVES.store.get(k))).toEqual(claims.map(() => ID));
+
+    // Um 3º elo ligado ao apelido continua na MESMA raiz.
+    const C = 'tok-assinatura-TERCEIRO-1122334455';
+    useGoogle(googleStub({ [C]: subResource({ linkedPurchaseToken: TOKEN }) }));
+    expect((await subscribe(e, { purchaseToken: C })).status).toBe(200);
+    expect(entOf(e).sub.rootHash).toBe((await subscriptionOrderId(TOKEN_ANTIGO)).slice('play:sub:'.length));
 
     // Outra conta (Y) tentando o token novo: o recurso da Google teria o id de Y,
     // mas a cadeia já é de X.
@@ -449,3 +455,14 @@ describe('R9 — o log nunca carrega o token', () => {
     expect(all).not.toContain(ID);
   });
 });
+
+describe('recompra e cadeia (revisão de segurança)', () => {
+  it('recompra pela Play Store vale só para a conta da assinatura expirada', () => {
+    const sub = subResource({ externalAccountIdentifiers: undefined });
+    expect(interpretSubscription(sub, { saveId: ID, now: NOW }).reason).toBe('account-mismatch');
+    expect(interpretSubscription(sub, { saveId: ID, now: NOW, expiredOwner: ID }).entitled).toBe(true);
+    expect(interpretSubscription(sub, { saveId: OUTRO_ID, now: NOW, expiredOwner: ID }).reason).toBe('account-mismatch');
+    expect(interpretSubscription(subResource(), { saveId: OUTRO_ID, now: NOW, expiredOwner: OUTRO_ID }).reason).toBe('account-mismatch');
+  });
+});
+

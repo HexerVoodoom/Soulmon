@@ -338,34 +338,64 @@ export async function fetchSubscriptionV2(env, purchaseToken) {
  * Sobe a cadeia `linkedPurchaseToken` até a raiz (no máx. `SUB_CHAIN_MAX_HOPS`).
  * Erro TRANSITÓRIO num elo aborta (não adivinha raiz: duas raízes diferentes
  * para a mesma cadeia abririam dois claims). 404/410 num elo antigo = a Google
- * esqueceu; aquele token É a raiz.
+ * esqueceu (ela esquece tokens com ~60 dias); aquele token É a raiz.
  *
- * @returns {Promise<{ ok: true, rootToken: string } | { ok: false, reason: string }>}
+ * `lookup(orderId)` (opcional, `lookupOrderOwner`): para no PRIMEIRO elo cujo
+ * `play:sub:<hash>` já tem claim e usa esse elo como raiz — estável mesmo que a
+ * Google esqueça os elos de baixo. Cadeia longa nunca falha de vez: no teto, a
+ * raiz é o último elo alcançado (os aliases de `seen` encurtam as próximas subidas).
+ *
+ * `seen` = tokens percorridos que NÃO são a raiz (quem chama reivindica aliases).
+ *
+ * @returns {Promise<{ ok: true, rootToken: string, seen: string[] } | { ok: false, reason: string }>}
  */
-export async function resolveSubscriptionRoot(env, purchaseToken, firstSub) {
+export async function resolveSubscriptionRoot(env, purchaseToken, firstSub, lookup) {
   let token = purchaseToken;
   let sub = firstSub;
+  const seen = [];
   for (let hop = 0; hop < SUB_CHAIN_MAX_HOPS; hop++) {
     const linked = sub?.linkedPurchaseToken;
-    if (!linked || typeof linked !== 'string' || linked === token) return { ok: true, rootToken: token };
+    if (!linked || typeof linked !== 'string' || linked === token) return { ok: true, rootToken: token, seen };
+    seen.push(token);
+    if (lookup && await lookup(await subscriptionOrderId(linked))) return { ok: true, rootToken: linked, seen };
     const up = await fetchSubscriptionV2(env, linked);
     if (up.ok) { token = linked; sub = up.sub; continue; }
-    if (up.reason === 'invalid-purchase') return { ok: true, rootToken: linked };
+    if (up.reason === 'invalid-purchase') return { ok: true, rootToken: linked, seen };
     return { ok: false, reason: up.reason };
   }
-  // Cadeia anormalmente longa: recusa em vez de truncar a raiz.
-  return { ok: false, reason: 'verification-failed' };
+  // Cadeia anormalmente longa: usa o último elo alcançado (não falha para sempre).
+  return { ok: true, rootToken: token, seen };
+}
+
+/**
+ * Dono de uma assinatura recomprada FORA do app (Play Store, após expirar): ela chega sem
+ * `externalAccountIdentifiers` e sem `linkedPurchaseToken`; a Google só informa o contexto
+ * da assinatura expirada em `outOfAppPurchaseContext`. Vale o `obfuscatedExternalAccountId`
+ * dele ou o dono do claim `play:sub:` do `expiredPurchaseToken`. Os dois divergindo = `null`.
+ * Com `externalAccountIdentifiers` presente não se usa o contexto (ele manda).
+ *
+ * @returns {Promise<string|null>}
+ */
+export async function outOfAppOwner(sub, lookup) {
+  if (sub?.externalAccountIdentifiers?.obfuscatedExternalAccountId) return null;
+  const ctx = sub?.outOfAppPurchaseContext;
+  const id = ctx?.expiredExternalAccountIdentifiers?.obfuscatedExternalAccountId;
+  const expired = ctx?.expiredPurchaseToken;
+  const dono = lookup && typeof expired === 'string' && expired ? await lookup(await subscriptionOrderId(expired)) : null;
+  if (id && dono && String(id) !== String(dono)) return null;
+  return String(id || dono || '') || null;
 }
 
 /**
  * Lê o recurso da Google e devolve o que importa — função PURA (testável sem rede).
  *
  * @param {any} sub
- * @param {{ saveId?: string, now?: number }} [opts]
- * @returns {{ ok: true, entitled: boolean, state: string, until: number, test: boolean, ackPending: boolean, product: string, startedAt: number }
+ * @param {{ saveId?: string, now?: number, expiredOwner?: string|null, productHint?: string }} [opts]
+ *   `expiredOwner`: `outOfAppOwner` (só vale sem `externalAccountIdentifiers`); `productHint`: produto que ESTA compra criou.
+ * @returns {{ ok: true, entitled: boolean, state: string, until: number, test: boolean, ackPending: boolean, product: string, ackProduct: string, startedAt: number }
  *          | { ok: false, reason: string }}
  */
-export function interpretSubscription(sub, { saveId, now = Date.now() } = {}) {
+export function interpretSubscription(sub, { saveId, now = Date.now(), expiredOwner = null, productHint } = {}) {
   const items = Array.isArray(sub?.lineItems) ? sub.lineItems.filter(li => Object.hasOwn(SUB_PLANS, String(li?.productId))) : [];
   if (items.length === 0) return { ok: false, reason: 'unknown-product' };
 
@@ -373,7 +403,7 @@ export function interpretSubscription(sub, { saveId, now = Date.now() } = {}) {
   // Não concedemos "a mais" por ela (ver BILLING-SETUP: não crie ofertas).
   if (items.some(li => li?.offerDetails?.offerId)) return { ok: false, reason: 'offer-not-allowed' };
 
-  const bound = sub?.externalAccountIdentifiers?.obfuscatedExternalAccountId;
+  const bound = sub?.externalAccountIdentifiers?.obfuscatedExternalAccountId || expiredOwner;
   if (!bound || !saveId || String(bound) !== String(saveId)) return { ok: false, reason: 'account-mismatch' };
 
   const state = String(sub?.subscriptionState ?? '');
@@ -390,6 +420,8 @@ export function interpretSubscription(sub, { saveId, now = Date.now() } = {}) {
     test: !!sub?.testPurchase,
     ackPending: sub?.acknowledgementState === 'ACKNOWLEDGEMENT_STATE_PENDING',
     product: item.productId,
+    // Reconhecer exige o produto que ESTA compra criou (troca adiada: o de maior expiryTime é o antigo).
+    ackProduct: (items.find(li => li.productId === productHint) ?? item).productId,
     startedAt: Date.parse(sub?.startTime) || 0,
   };
 }
@@ -401,22 +433,23 @@ export function interpretSubscription(sub, { saveId, now = Date.now() } = {}) {
  * @returns {Promise<{ ok: true, orderId: string, product: any, subscription: any }
  *                 | { ok: false, reason: string, status?: number }>}
  */
-export async function verifyPlaySubscription(env, { purchaseToken, saveId }) {
+export async function verifyPlaySubscription(env, { purchaseToken, saveId, productId, lookup }) {
   const got = await fetchSubscriptionV2(env, purchaseToken);
   if (!got.ok) return got;
 
-  const read = interpretSubscription(got.sub, { saveId });
+  const expiredOwner = await outOfAppOwner(got.sub, lookup);
+  const read = interpretSubscription(got.sub, { saveId, expiredOwner, productHint: productId });
   if (!read.ok) return read;
   if (!read.entitled) return { ok: false, reason: 'not-active' };
 
-  const root = await resolveSubscriptionRoot(env, purchaseToken, got.sub);
+  const root = await resolveSubscriptionRoot(env, purchaseToken, got.sub, lookup);
   if (!root.ok) return root;
 
   return {
     ok: true,
     orderId: await subscriptionOrderId(root.rootToken),
     product: PRODUCTS[read.product],
-    subscription: { ...read, rootToken: root.rootToken },
+    subscription: { ...read, rootToken: root.rootToken, seen: root.seen },
   };
 }
 
@@ -438,8 +471,12 @@ export async function acknowledgePlaySubscription(env, { purchaseToken, productI
       `${ANDROID_PUBLISHER_APPS}/${encodeURIComponent(cfg.packageName)}/purchases/subscriptions/${encodeURIComponent(productId)}/tokens/${encodeURIComponent(purchaseToken)}:acknowledge`,
       { method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, body: '{}' },
     );
-    // 400 "already acknowledged" é o estado desejado.
-    if (res.ok || res.status === 400) return true;
+    if (res.ok) return true;
+    // 400 só vale como "já reconhecida" se a Google CONFIRMAR relendo (produto errado também dá 400).
+    if (res.status === 400) {
+      const again = await fetchSubscriptionV2(env, purchaseToken);
+      if (again.ok && again.sub.acknowledgementState === 'ACKNOWLEDGEMENT_STATE_ACKNOWLEDGED') return true;
+    }
     console.error('billing ack error (play sub):', res.status, maskToken(purchaseToken));
     return false;
   } catch (err) {

@@ -1,6 +1,6 @@
 import { kv, kvOrThrow } from './_kv.js';
 import { readTombstone } from './_accountTombstone.js';
-import { MEMBER_SKUS, SUB_PLANS, SUB_ENTITLED_STATES } from './_billing.js';
+import { MEMBER_SKUS, SUB_PLANS, SUB_ENTITLED_STATES, sha256Hex } from './_billing.js';
 // Entitlements — FONTE DA VERDADE de tudo que envolve dinheiro real.
 //
 // Regra de ouro: o cliente NUNCA dita tier nem saldo de créditos. O save do
@@ -795,17 +795,67 @@ export const CLAIM_EXCLUIDA = 'deleted';
  */
 export async function anonimizarClaims(env, orderIds) {
   const falhou = [];
+  const anonimizar = async (id) => {
+    if (env.DB) {
+      await env.DB.prepare('UPDATE order_claims SET save_id = ? WHERE order_id = ?').bind(CLAIM_EXCLUIDA, id).run();
+      await env.DB.prepare('UPDATE order_claims SET save_id = ? WHERE order_id = ?').bind(CLAIM_EXCLUIDA, GRANT_PREFIX + id).run();
+    } else {
+      await kvOrThrow(env).put(ORDER_PREFIX + id, CLAIM_EXCLUIDA, { expirationTtl: RETENTION_TTL_SECONDS });
+    }
+  };
   for (const orderId of orderIds) {
     try {
-      if (env.DB) {
-        await env.DB.prepare('UPDATE order_claims SET save_id = ? WHERE order_id = ?').bind(CLAIM_EXCLUIDA, orderId).run();
-        await env.DB.prepare('UPDATE order_claims SET save_id = ? WHERE order_id = ?').bind(CLAIM_EXCLUIDA, GRANT_PREFIX + orderId).run();
-      } else {
-        await kvOrThrow(env).put(ORDER_PREFIX + orderId, CLAIM_EXCLUIDA, { expirationTtl: RETENTION_TTL_SECONDS });
+      await anonimizar(orderId);
+      // Aliases de elos da cadeia (`claimSubscriptionAliases`) também apontam para a conta: anonimiza junto.
+      if (orderId.startsWith('play:sub:')) {
+        const idx = SUB_ALIAS_IDX + orderId.slice('play:sub:'.length);
+        let hashes = [];
+        try { hashes = JSON.parse((await kvOrThrow(env).get(idx)) || '[]'); } catch { hashes = []; }
+        for (const h of Array.isArray(hashes) ? hashes : []) await anonimizar(`play:sub:${h}`);
+        await kvOrThrow(env).delete(idx);
       }
     } catch { falhou.push(orderId); }
   }
   return falhou;
+}
+
+/** Índice `subals:<rootHash>` → hashes dos aliases da cadeia (só para a exclusão de conta achá-los). */
+const SUB_ALIAS_IDX = 'subals:';
+const SUB_ALIAS_MAX = 50;
+/** `subroot:<aliasHash>` → hash da RAIZ: um alias nunca vira raiz (a identidade da assinatura não muda). */
+const SUB_ROOT_OF = 'subroot:';
+
+/** O hash da raiz de uma assinatura: o próprio, ou a raiz de que ele é apelido. */
+export async function canonicalSubHash(env, hash) {
+  return (await kvOrThrow(env).get(SUB_ROOT_OF + hash)) || hash;
+}
+
+/**
+ * Reivindica um ALIAS `play:sub:<hash>` para cada token percorrido da cadeia que não é a raiz: a próxima
+ * subida para no primeiro alias reivindicado (ver `resolveSubscriptionRoot`), sem depender de a Google
+ * ainda lembrar dos elos antigos. Melhor esforço: alias é otimização, nunca derruba a compra; token
+ * já reivindicado por OUTRA conta é ignorado (nunca vira dono dele).
+ * @param {string[]} tokens
+ */
+export async function claimSubscriptionAliases(env, saveId, rootHash, tokens) {
+  const novos = [];
+  for (const t of Array.isArray(tokens) ? tokens : []) {
+    try {
+      const h = await sha256Hex(t);
+      if (h === rootHash) continue;
+      if (!(await claimOrder(env, saveId, `play:sub:${h}`)).ok) continue;
+      await kvOrThrow(env).put(SUB_ROOT_OF + h, rootHash, { expirationTtl: RETENTION_TTL_SECONDS });
+      novos.push(h);
+    } catch { /* alias é só otimização */ }
+  }
+  if (!novos.length) return;
+  try {
+    const store = kvOrThrow(env);
+    let atuais = [];
+    try { atuais = JSON.parse((await store.get(SUB_ALIAS_IDX + rootHash)) || '[]'); } catch { atuais = []; }
+    const lista = [...new Set([...(Array.isArray(atuais) ? atuais : []), ...novos])].slice(-SUB_ALIAS_MAX);
+    await store.put(SUB_ALIAS_IDX + rootHash, JSON.stringify(lista), { expirationTtl: RETENTION_TTL_SECONDS });
+  } catch { /* sem índice o alias só não é anonimizado pelo caminho da raiz */ }
 }
 
 /** Prefixo da linha de `order_claims` que trava a CONCESSÃO (não o vínculo) de um pedido. */

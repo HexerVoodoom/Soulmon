@@ -32,7 +32,9 @@
 //   Steam: STEAM_PUBLISHER_KEY, STEAM_APP_ID
 // Sem eles a rota da loja em questão responde 503 e NUNCA concede nada.
 
-import { VALID_ID, publicView, applyVerifiedPurchase, applySubscriptionState, claimOrder, lookupOrderOwner, readEntitlement, comEntitlementLegivel } from './_entitlements.js';
+import {
+  VALID_ID, publicView, applyVerifiedPurchase, applySubscriptionState, claimOrder, lookupOrderOwner, readEntitlement, comEntitlementLegivel, claimSubscriptionAliases, canonicalSubHash,
+} from './_entitlements.js';
 import { isBillingDisabled, BILLING_DISABLED_MESSAGE } from './_killSwitch.js';
 import { betaGate, BETA_CLOSED_MESSAGE } from './_betaAccess.js';
 import { verifiedBetaFull, betaFullPublicView } from './_betaFull.js';
@@ -201,29 +203,35 @@ async function onRequestPostBruto({ request, env }) {
  * é lido — vigência forjada pelo cliente é ignorada por construção.
  */
 async function handleSubscription(env, saveId, body) {
-  const result = await verifyPlaySubscription(env, { purchaseToken: body?.purchaseToken, saveId });
+  const result = await verifyPlaySubscription(env, {
+    purchaseToken: body?.purchaseToken, saveId, productId: body?.productId,
+    lookup: (orderId) => lookupOrderOwner(env, orderId), // raiz estável da cadeia e recompra feita pela Play Store
+  });
   if (!result.ok) {
     console.log(JSON.stringify({ event: 'billing.sub.refused', saveIdPrefix: String(saveId).slice(0, 8), reason: result.reason }));
     return json({ ok: false, reason: result.reason, status: result.status }, STATUS_BY_REASON[result.reason] ?? 402);
   }
 
-  const fechada = await recusaSeLojaFechada(env, saveId, result.orderId);
+  const rootHash = await canonicalSubHash(env, await sha256Hex(result.subscription.rootToken));
+  const orderId = `play:sub:${rootHash}`;
+  const fechada = await recusaSeLojaFechada(env, saveId, orderId);
   if (fechada) return fechada;
 
   // A chave é a RAIZ da cadeia linkedPurchaseToken: renovação, reassinatura e
   // troca de plano caem no mesmo claim, e a 2ª conta recebe 409.
-  const claim = await claimOrder(env, saveId, result.orderId);
+  const claim = await claimOrder(env, saveId, orderId);
   if (!claim.ok) return json({ ok: false, reason: claim.reason }, STATUS_BY_REASON[claim.reason]);
 
   const s = result.subscription;
+  await claimSubscriptionAliases(env, saveId, rootHash, s.seen);
   const { ent, changed } = await applySubscriptionState(env, saveId, {
     ...s,
-    rootHash: await sha256Hex(s.rootToken),
+    rootHash,
     tokenHash: await sha256Hex(body.purchaseToken),
   });
 
   // Reconhecer DEPOIS de conceder (a Play estorna em 3 dias o que ninguém reconhece).
-  const acked = await acknowledgePlaySubscription(env, { purchaseToken: body.purchaseToken, productId: s.product, ackPending: s.ackPending });
+  const acked = await acknowledgePlaySubscription(env, { purchaseToken: body.purchaseToken, productId: s.ackProduct, ackPending: s.ackPending });
   console.log(JSON.stringify({
     event: 'billing.sub.verified', saveIdPrefix: String(saveId).slice(0, 8),
     token: maskToken(body.purchaseToken), state: s.state, test: s.test, acked,
