@@ -614,3 +614,7 @@ atal-guardado\`.
 ## Título da temporada "Monumento" (30/11/2026)
 
 `src/assets/brand/temporada/monumento-{pt,en}.webp` (originais em `E:Soulmon-assets	emporadas`): "Epílogo"/"Epilogue" na splash e na abertura até 31/12/2026.
+
+## Loading do Pesadelo (01/12/2026)
+
+`src/assets/brand/combate/loading-pesadelo.webp` = `E:\Soulmon-assets\p6-lote11\pesadelo\loading-pesadelo-v3.webp` (aprovada pelo dono): a v1 roxa sobre a v2 azul (ChatGPT), a 30% e deslocada.

@@ -14,8 +14,9 @@ import barrageArt from '../../assets/brand/combate/loading-barrage.webp';
 import fusionArt from '../../assets/brand/combate/loading-fusion.webp';
 import guerraArt from '../../assets/brand/combate/loading-guerra.webp';
 import bosqueArt from '../../assets/brand/combate/loading-bosque.webp';
+import pesadeloArt from '../../assets/brand/combate/loading-pesadelo.webp';
 
-const ARTE = { arena: arenaArt, masmorra: masmorraArt, fenda: fendaArt, barrage: barrageArt, fusion: fusionArt, guerra: guerraArt, bosque: bosqueArt };
+const ARTE = { arena: arenaArt, masmorra: masmorraArt, fenda: fendaArt, barrage: barrageArt, fusion: fusionArt, guerra: guerraArt, bosque: bosqueArt, pesadelo: pesadeloArt };
 
 function Montou({ avisa }: { avisa: () => void }) {
   useEffect(avisa, []); // eslint-disable-line react-hooks/exhaustive-deps
