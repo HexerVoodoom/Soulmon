@@ -4,6 +4,7 @@ import { ITEM_ART } from './itemArt';
 import { potionKey } from './elementPotion';
 import { resolveHexChipArt } from '../assets/soulmon/hex';
 import { CURATED_ELEMENT_IDS } from './elementosCurados';
+import { DERIVED_ELEMENT_IDS } from './elementDex';
 
 /** Dívida de arte declarada (P5, 23/11/2026): os 4 trios do lote 5 ainda não têm poção nem chip (ver `docs/ASSETS-A-GERAR.md`); caem no ícone. Tire daqui quando a arte entrar. */
 const SEM_POCAO_AINDA: readonly string[] = []; // 24/11/2026: poção e chip dos 4 trios do lote 5 instalados (P6)
@@ -17,6 +18,10 @@ describe('arte das poções e chips de essência', () => {
       expect(resolveHexChipArt(id), id).toBeTruthy();
       expect(ITEM_ART[potionKey(id)], id).toBe(potionArt(id));
     }
+  });
+  it('os 190 pares derivados têm poção própria (01/12/2026)', () => {
+    expect(DERIVED_ELEMENT_IDS).toHaveLength(190);
+    for (const id of DERIVED_ELEMENT_IDS) expect(potionArt(id), id).toBeTruthy();
   });
   it('elemento sem arte própria devolve undefined', () => {
     expect(potionArt('inexistente')).toBeUndefined();
