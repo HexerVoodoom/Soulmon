@@ -1,8 +1,9 @@
 import { describe, it, expect } from 'vitest';
 import {
   HEX_COSTS, hexItemId, parseHexItem, hexValuesOf, hexCost, sanitizeHexsmith, hexForgeRefusal, forgeHexItem,
-  equipHexItem, unequipHexSlot, hexOverrides, HEX_SLOTS, type HexForgeState,
+  equipHexItem, unequipHexSlot, hexOverrides, HEX_SLOTS, hexIdentity, type HexForgeState,
 } from './hexsmith';
+import { fighterIdentityFromFx } from './fighterIdentity';
 import { potionKey } from './elementPotion';
 import { ALL_ELEMENT_IDS } from './elementDex';
 
@@ -15,7 +16,7 @@ const rico = (over: Partial<HexForgeState> = {}): HexForgeState => ({
 
 describe('hexsmith — catálogo', () => {
   it('cinco slots, ids válidos e inválidos', () => {
-    expect(HEX_SLOTS).toEqual(['coroa', 'amuleto', 'garra', 'couraca', 'luvas']);
+    expect(HEX_SLOTS).toEqual(['coroa', 'amuleto', 'garra', 'couraca', 'luvas', 'especial']);
     expect(parseHexItem('garra:agua')).toEqual({ slot: 'garra', value: 'agua' });
     expect(parseHexItem('coroa:heal')).toEqual({ slot: 'coroa', value: 'heal' });
     expect(parseHexItem('luvas:magic')).toEqual({ slot: 'luvas', value: 'magic' });
@@ -106,5 +107,18 @@ describe('custo em fragmentos (10/11/2026: sumidouro de novo)', () => {
       const st = rico({ equipment: { owned: [], equipped: {}, fragments: c.fragments - 1 }, foodInventory: { [potionKey('agua')]: 9 } });
       expect(hexForgeRefusal(st, id)).toBe('fragments');
     }
+  });
+});
+
+describe('HEX Especial (6º slot, só visual)', () => {
+  it('troca só o visual do especial; save antigo sem o slot segue igual', () => {
+    expect(hexOverrides({ owned: ['luvas:magic'], equipped: { luvas: 'luvas:magic' } }).specialStrike).toBeUndefined();
+    const hx = hexOverrides({ owned: ['especial:melee-smash'], equipped: { especial: 'especial:melee-smash' } });
+    expect(hx).toEqual({ specialStrike: 'melee-smash' });
+    const golpe = { elemento: 'fogo', escola: null, forma: 'ranged' as const };
+    const id = hexIdentity({ basico: golpe, especial: { ...golpe, familia: 'heal' as const } }, hx);
+    expect(id.especial).toMatchObject({ forma: 'melee', impacto: 'concussao', familia: 'heal' });
+    expect(id.basico.forma).toBe('ranged');
+    expect(fighterIdentityFromFx({ golpeEsp: 'melee-smash' }).especial).toMatchObject({ forma: 'melee', impacto: 'concussao' });
   });
 });

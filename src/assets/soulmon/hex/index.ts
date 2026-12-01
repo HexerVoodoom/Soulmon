@@ -4,8 +4,8 @@
  * enquanto não existir, `undefined` → a tela cai no glifo SVG inline (`components/hex/HexSlotGlyph.tsx`).
  *
  * Nomes-alvo: `slot-coroa.png`, `slot-amuleto.png`, `slot-garra.png`, `slot-couraca.png`, `slot-luvas.png` (silhueta do slot vazio,
- * PNG com alfa real), `forjar.png` (ícone do botão Forjar) e `mapa-portas.png` (640², a placa de circuito com o hexágono central
- * vazado e as 5 portas; sem ela o mapa fica só com o sprite e as portas).
+ * PNG com alfa real), `forjar.png` (ícone do botão Forjar) e `especial-<magia|ranged-slash|melee-slash|melee-smash>.png` (ícones do HEX Especial) e `mapa-portas.png` (640×680, a placa de circuito com o hexágono central
+ * vazado e as 6 portas; sem ela o mapa fica só com o sprite e as portas).
  *
  * Coroa POR FAMÍLIA (13/11/2026, pedido do dono): `coroa-<familia>.png` (ids de `SPECIAL_FAMILIES`: `coroa-direct.png`,
  * `coroa-dot.png`, `coroa-heal.png`, `coroa-shield.png`, `coroa-atkBuff.png`, `coroa-defDebuff.png`, `coroa-spdBuff.png`), mesmo
@@ -15,7 +15,7 @@
 import type { HexSlot } from '../../../utils/hexsmith';
 import type { SpecialFamily } from '../../../utils/combate/specials';
 
-const ARTE = import.meta.glob('./{slot-*,chip-*,coroa-*,luva-*,forjar,mapa-portas}.png', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+const ARTE = import.meta.glob('./{slot-*,chip-*,coroa-*,luva-*,especial-*,forjar,mapa-portas}.png', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 
 const art = (nome: string): string | undefined => ARTE[`./${nome}.png`];
 
@@ -29,6 +29,8 @@ export const HEX_ART: {
     garra: art('slot-garra'),
     couraca: art('slot-couraca'),
     luvas: art('slot-luvas'),
+    // sem silhueta própria: a Porta vazia mostra o ícone de magia apagado.
+    especial: art('especial-magia'),
   },
   forge: art('forjar'),
 };
@@ -52,3 +54,6 @@ export const resolveHexGloveArt = (strike: string): string | undefined => {
   const nome = LUVA_ARQUIVO[strike];
   return (nome ? art(nome) : undefined) ?? HEX_ART.slotIcon.luvas;
 };
+
+/** O ícone de energia do HEX Especial por golpe (nomes das Luvas, prefixo `especial-`). */
+export const resolveHexSpecialArt = (strike: string): string | undefined => art(`especial-${strike === 'magic' ? 'magia' : strike}`) ?? HEX_ART.slotIcon.especial;

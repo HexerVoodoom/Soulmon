@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /**
- * A tela da Hexsmith (01/11/2026): 5 Portas no mapa, forjar com saldo debita e equipa, recusa mostra o motivo, trocar não tira a posse,
+ * A tela da Hexsmith (01/11/2026): 6 Portas no mapa, forjar com saldo debita e equipa, recusa mostra o motivo, trocar não tira a posse,
  * desequipar (no botão do próprio HEX, 13/11/2026) mantém o item, e não existe botão de vender/descartar.
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
@@ -77,14 +77,14 @@ describe('HexsmithSheet', () => {
     expect(container.innerHTML).toBe('');
   });
 
-  it('mostra as 5 Portas ao redor do Soulmon, todos vazios, com rótulo acessível', () => {
+  it('mostra as 6 Portas ao redor do Soulmon, todos vazios, com rótulo acessível', () => {
     abrir({});
     const slots = document.querySelectorAll('[data-hex-slot]');
-    expect(slots).toHaveLength(5);
+    expect(slots).toHaveLength(6);
     for (const s of HEX_SLOTS) expect(q(`[data-hex-slot="${s}"]`).getAttribute('aria-label')).toMatch(/Vazio/);
     // o código hex fica sempre aberto, sem seta (dono, 22/11/2026)
     expect(screen.queryByRole('button', { name: 'Código hex' })).toBeNull();
-    expect(document.querySelectorAll('[data-hex-line]')).toHaveLength(5);
+    expect(document.querySelectorAll('[data-hex-line]')).toHaveLength(6);
   });
 
   it('o rótulo da Porta mostra o valor atual; Porta cheia = um ícone só (o do elemento)', () => {

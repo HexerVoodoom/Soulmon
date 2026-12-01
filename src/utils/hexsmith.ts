@@ -3,12 +3,13 @@
  * Ela fica na Forja (lote `forja:hexsmith`). A tela é `components/hex/HexsmithSheet.tsx`; os textos, `hexsmithCopy.ts`.
  *
  * Decisões do dono (01/11/2026):
- *  · CINCO slots ao redor do Soulmon, um por efeito ("mapa de slots" de RPG):
+ *  · SEIS slots (o 6º, `especial`, desde 30/11/2026) ao redor do Soulmon, um por efeito ("mapa de slots" de RPG):
  *      coroa   → FAMÍLIA do especial (as 7 de `combate/specials.ts`);
  *      amuleto → ELEMENTO do especial;
  *      garra   → ELEMENTO do ataque básico;
  *      couraca → ELEMENTO do Soulmon na DEFESA (só muda o dano que ele RECEBE);
- *      luvas   → ALCANCE do ataque básico (distância ou corpo a corpo) — SÓ VISUAL, não muda regra.
+ *      luvas   → ALCANCE do ataque básico (distância ou corpo a corpo) — SÓ VISUAL, não muda regra;
+ *      especial → o MESMO eixo das Luvas (os 4 `HEX_STRIKES`) aplicado ao golpe do ESPECIAL — SÓ VISUAL.
  *  · Os slots de ELEMENTO aceitam QUALQUER um dos 210 elementos do dex e são pagos com POÇÕES DE ELEMENTO daquele elemento
  *    (`elementPotion.ts` — o "chip" que o Lab de Evolução fabrica com essências). Coroa e luvas pagam com recursos do Soulsmith
  *    (fragmentos da Masmorra) + Bits (§373: também os vindos de Crédito).
@@ -31,8 +32,8 @@ import { baseDominanteDoElemento } from './soulProfile/ficha/elementoNome';
 import type { FighterIdentity } from './fighterIdentity';
 import { chaveDaIdentidade, meleeImpactOf } from './combate/golpeImpacto';
 
-export type HexSlot = 'coroa' | 'amuleto' | 'garra' | 'couraca' | 'luvas';
-export const HEX_SLOTS: readonly HexSlot[] = ['coroa', 'amuleto', 'garra', 'couraca', 'luvas'];
+export type HexSlot = 'coroa' | 'amuleto' | 'garra' | 'couraca' | 'luvas' | 'especial';
+export const HEX_SLOTS: readonly HexSlot[] = ['coroa', 'amuleto', 'garra', 'couraca', 'luvas', 'especial'];
 /** Os slots cujo valor é um elemento do dex. */
 export const HEX_ELEMENT_SLOTS: readonly HexSlot[] = ['amuleto', 'garra', 'couraca'];
 /**
@@ -78,6 +79,8 @@ export const HEX_COSTS = {
   element: { potions: 1, bits: 1500, fragments: 12 },
   coroa: { potions: 0, bits: 2000, fragments: 70 },
   luvas: { potions: 0, bits: 500, fragments: 18 },
+  // PADRÃO provisório (30/11/2026): o mesmo preço das Luvas, até o dono decidir o do Especial.
+  especial: { potions: 0, bits: 500, fragments: 18 },
 } as const;
 /**
  * 10/11/2026 (pedido do dono, REGISTRO §283): fragmentos viraram sumidouro de novo. ANTES element 0 · coroa 20 · luvas 5 → DEPOIS 12 · 70 · 18.
@@ -118,7 +121,7 @@ export function hexCost(idRaw: string): HexCost | undefined {
   const it = parseHexItem(idRaw);
   if (!it) return undefined;
   if (HEX_ELEMENT_SLOTS.includes(it.slot)) return { ...HEX_COSTS.element, potionElement: it.value };
-  return { ...(it.slot === 'coroa' ? HEX_COSTS.coroa : HEX_COSTS.luvas) };
+  return { ...HEX_COSTS[it.slot as 'coroa' | 'luvas' | 'especial'] };
 }
 
 export interface HexsmithState {
@@ -126,8 +129,8 @@ export interface HexsmithState {
   readonly equipped: Readonly<Partial<Record<HexSlot, string>>>;
 }
 export const EMPTY_HEXSMITH: HexsmithState = { owned: [], equipped: {} };
-/** Teto de itens no save (sanidade: 3×210 + 7 + 3 + 3 + 2 = 645 itens possíveis; só cresce). */
-export const HEX_MAX_OWNED = 3 * 210 + 7 + HEX_CROWN_EFFECTS.length + CROWN_ONLY_FAMILIES.length + 2;
+/** Teto de itens no save (sanidade: 3×210 + 7 + 3 + 3 + 2×4 = 651 itens possíveis; só cresce). */
+export const HEX_MAX_OWNED = 3 * 210 + 7 + HEX_CROWN_EFFECTS.length + CROWN_ONLY_FAMILIES.length + 2 * HEX_STRIKES.length;
 
 /** Leitura tolerante: posse só de itens válidos (sem repetir), equipado só se possuído E do slot certo. Nunca lança. */
 export function sanitizeHexsmith(raw: unknown): HexsmithState {
@@ -251,6 +254,7 @@ export interface HexOverrides {
   readonly basicElement?: string;
   readonly defenseElement?: string;
   readonly strike?: HexStrike;
+  readonly specialStrike?: HexStrike;
 }
 
 /** Há uma Coroa (qualquer uma) equipada e válida no save? Só a regra "Coroa equipada ⇒ o companheiro descansa" lê isto. */
@@ -269,6 +273,7 @@ export function hexOverrides(raw: unknown): HexOverrides {
   const ba = v('garra'); if (ba) out.basicElement = ba;
   const de = v('couraca'); if (de) out.defenseElement = de;
   const st = v('luvas'); if (st) out.strike = st as HexStrike;
+  const es = v('especial'); if (es) out.specialStrike = es as HexStrike;
   return out;
 }
 
@@ -292,9 +297,9 @@ export function hexArenaElements<T extends { basica: string; especial: string; a
   };
 }
 
-/** A identidade VISUAL do lutador: elemento exibido dos golpes, família do especial e a forma do básico (Luvas, só visual). */
+/** A identidade VISUAL do lutador: elemento exibido dos golpes, família do especial e a forma do básico (Luvas) e do especial (só visual). */
 export function hexIdentity(id: FighterIdentity, hx: HexOverrides): FighterIdentity {
-  if (!hx.basicElement && !hx.specialElement && !hx.specialFamily && !hx.strike) return id;
+  if (!hx.basicElement && !hx.specialElement && !hx.specialFamily && !hx.strike && !hx.specialStrike) return id;
   const st = hx.strike ? strikeParts(hx.strike) : undefined;
   // BUG 13/11/2026 (dono): a Coroa de DoT virava o básico de Magia em Corte à distância. Sem Luvas, o acabamento do básico é um
   // sorteio estável pela `chaveDaIdentidade`, e a chave leva família e elementos: trocar Coroa/Amuleto/Garra mudava a chave e,
@@ -302,7 +307,7 @@ export function hexIdentity(id: FighterIdentity, hx: HexOverrides): FighterIdent
   const impacto = st?.impacto ?? id.basico.impacto ?? meleeImpactOf({ element: id.basico.elemento, key: chaveDaIdentidade(id) });
   return {
     basico: { ...id.basico, elemento: hx.basicElement ?? id.basico.elemento, forma: st?.forma ?? id.basico.forma, impacto },
-    especial: { ...id.especial, elemento: hx.specialElement ?? id.especial.elemento, familia: hx.specialFamily ?? id.especial.familia },
+    especial: { ...id.especial, elemento: hx.specialElement ?? id.especial.elemento, familia: hx.specialFamily ?? id.especial.familia, ...(hx.specialStrike ? strikeParts(hx.specialStrike) : {}) },
   };
 }
 

@@ -1,6 +1,6 @@
 /**
- * A tela da HEXSMITH (01/11/2026, pedido do dono): um MAPA DE SLOTS de RPG — o Soulmon no centro e os 5 encaixes em volta
- * (coroa na cabeça, amuleto no peito, garra numa mão, luvas na outra, couraça no corpo), ligados por linhas de circuito hex.
+ * A tela da HEXSMITH (01/11/2026, pedido do dono): um MAPA DE SLOTS de RPG — o Soulmon no centro e os 6 encaixes em volta
+ * (coroa, amuleto, garra, especial, luvas e couraça), ligados por linhas de circuito hex.
  * Tocar um encaixe abre o painel dele: os itens POSSUÍDOS (um botão grande por item: Equipar ⇄ Desequipar; 13/11/2026) e a FORJA (catálogo com custo e o motivo da recusa).
  *
  * Revisão minimalista (01/11/2026, dono + Squad Alpha): uma rolagem só (a do `ModalSheet`); filtro por ELEMENTOS BASE = o mesmo
@@ -43,7 +43,7 @@ import { HexRenameModal } from './HexRenameModal';
 import { applyServerHexRename, type HexRenameKind } from '../../utils/hexsmithRename';
 import { readLocal } from '../../utils/safeStorage';
 import { STORAGE_KEYS } from '../../utils/storageKeys';
-import { HEX_ART, HEX_MAP_ART, resolveHexChipArt, resolveHexCrownArt, resolveHexGloveArt, resolveHexSlotArt } from '../../assets/soulmon/hex';
+import { HEX_ART, HEX_MAP_ART, resolveHexChipArt, resolveHexCrownArt, resolveHexGloveArt, resolveHexSlotArt, resolveHexSpecialArt } from '../../assets/soulmon/hex';
 import { HexSlotGlyph } from './HexSlotGlyph';
 import { ForgeResultModal } from '../ForgeResultModal';
 
@@ -59,19 +59,20 @@ export interface HexsmithSheetProps {
 }
 
 /**
- * Centro de cada PORTA em % de `mapa-portas.png` (640², medido em 01/11/2026 pelo centróide do vazado de cada hexágono, Pillow).
+ * Centro de cada PORTA em % de `mapa-portas.png` (640×680, 6 portas, 30/11/2026).
  * O hexágono central (49,8 / 53,5; ~27% de largura) recebe o sprite. A placa já desenha as trilhas: nada de linha em CSS/SVG.
  */
 const PORTS: Readonly<Record<HexSlot, { x: number; y: number }>> = {
-  coroa: { x: 49.9, y: 16.5 },
-  amuleto: { x: 12.0, y: 42.1 },
-  garra: { x: 87.7, y: 42.1 },
-  couraca: { x: 21.1, y: 82.3 },
-  luvas: { x: 78.6, y: 82.3 },
+  coroa: { x: 49.9, y: 15.4 },
+  amuleto: { x: 12.0, y: 39.6 },
+  garra: { x: 87.7, y: 39.6 },
+  especial: { x: 21.1, y: 77.5 },
+  luvas: { x: 78.6, y: 77.5 },
+  couraca: { x: 50, y: 86.4 },
 };
-const CORE = { x: 49.8, y: 53.5 };
-/** Os 2 botões de RENOMEAR: um pouco ACIMA da linha da Coroa (y 11,5 contra 16,5; 12/11), à direita dela. */
-const RENAME_PORTS: Readonly<Record<HexRenameKind, { x: number; y: number }>> = { pet: { x: 73.5, y: 11.5 }, especial: { x: 91, y: 11.5 } };
+const CORE = { x: 49.8, y: 50.3 };
+/** Os 2 botões de RENOMEAR: um pouco ACIMA da linha da Coroa (y 10,8 contra 15,4), à direita dela. */
+const RENAME_PORTS: Readonly<Record<HexRenameKind, { x: number; y: number }>> = { pet: { x: 73.5, y: 10.8 }, especial: { x: 91, y: 10.8 } };
 
 /** Degraus de `tokens.md` §6.1: `nav` 32 no mapa (o encaixe é um destino), `action` 24 nas linhas e no botão, `inline` 20 no saldo. */
 const ICON_MAP = 44;
@@ -92,7 +93,7 @@ export function hexValueName(slot: HexSlot, value: string, isPt: boolean): strin
 /** Legenda curta: o que a Coroa de efeito/família nova faz, ou o alcance + acabamento do ataque das Luvas (os outros slots não têm). */
 function hexLegend(slot: HexSlot, value: string, isPt: boolean): string | null {
   if (slot === 'coroa') { const d = hexCrownValueDesc(value); return d ? tx(d, isPt) : null; }
-  return slot === 'luvas' && HEX_STRIKE_LEGEND[value as HexStrike] ? tx(HEX_STRIKE_LEGEND[value as HexStrike], isPt) : null;
+  return (slot === 'luvas' || slot === 'especial') && HEX_STRIKE_LEGEND[value as HexStrike] ? tx(HEX_STRIKE_LEGEND[value as HexStrike], isPt) : null;
 }
 
 export default function HexsmithSheet({ language = 'pt-BR', sprite: spriteProp, evolutionStage, skills, petElement, demoCharacterId }: HexsmithSheetProps) {
@@ -109,7 +110,7 @@ export default function HexsmithSheet({ language = 'pt-BR', sprite: spriteProp, 
   const over = useMemo(() => hexOverrides(hx), [hx]);
   const orig = useMemo(() => {
     const id = fighterIdentity(evolutionStage ? skills?.[fichaStageOf(evolutionStage)] : undefined, petElement);
-    return { coroa: id.especial.familia as string, amuleto: id.especial.elemento, garra: id.basico.elemento, couraca: petElement ?? id.basico.elemento, luvas: '' };
+    return { coroa: id.especial.familia as string, amuleto: id.especial.elemento, garra: id.basico.elemento, couraca: petElement ?? id.basico.elemento, luvas: '', especial: '' };
   }, [evolutionStage, skills, petElement]);
   // Quem evoca (companheiro valeria sem a Coroa) ganha o aviso calmo quando a Coroa está equipada; para os demais ele não aparece.
   const companheiroDescansa = useMemo(() => !!gs && hx.equipped.coroa !== undefined && companheiroDoEstado({ ...gs, hexsmith: undefined }) !== null, [gs, hx]);
@@ -118,11 +119,11 @@ export default function HexsmithSheet({ language = 'pt-BR', sprite: spriteProp, 
   const { setGameState } = ctx;
 
   const now: Record<HexSlot, string | undefined> = {
-    coroa: over.specialFamily, amuleto: over.specialElement, garra: over.basicElement, couraca: over.defenseElement, luvas: over.strike,
+    coroa: over.specialFamily, amuleto: over.specialElement, garra: over.basicElement, couraca: over.defenseElement, luvas: over.strike, especial: over.specialStrike,
   };
   const origName = (slot: HexSlot) => {
     const v = orig[slot];
-    if (slot === 'luvas') return tx(HEX_UI.original, isPt);
+    if (slot === 'luvas' || slot === 'especial') return tx(HEX_UI.original, isPt);
     if (slot === 'coroa') return hexCrownValueCopy(v) ? hexValueName(slot, v, isPt) : tx(HEX_UI.original, isPt);
     return v ? elName(v, isPt) : tx(HEX_UI.original, isPt);
   };
@@ -191,7 +192,7 @@ export default function HexsmithSheet({ language = 'pt-BR', sprite: spriteProp, 
               aria-label={`${portName}: ${valueName ?? tx(HEX_UI.empty, isPt)}`} aria-haspopup="dialog"
               onClick={() => { setAviso(null); setOpen(s); }}
               style={{ left: `${L.x}%`, top: `${L.y}%` }}>
-              <SlotFace slot={s} value={it?.value} size={ICON_MAP} />
+              <SlotFace slot={s} value={it?.value} size={s === 'especial' ? ICON_OWNED : ICON_MAP} />
               <span className="sm2-hex-slot-label" data-on={!!id}>{valueName ? `${slotName} · ${valueName}` : slotName}</span>
             </button>
           );
@@ -259,8 +260,8 @@ function SlotFace({ slot, value, size }: { slot: HexSlot; value?: string; size: 
     if (chip) return <img src={chip} alt="" aria-hidden="true" width={size} height={size} draggable={false} data-hex-chip={value} />;
     return <ElementIcon id={value} size={size} />;
   }
-  const art = slot === 'coroa' && value ? resolveHexCrownArt(value) : slot === 'luvas' && value ? resolveHexGloveArt(value) : resolveHexSlotArt(slot);
-  if (art) return <img src={art} alt="" aria-hidden="true" width={size} height={size} className="sm2-hex-art" data-empty={!value} data-hex-crown={slot === 'coroa' && value ? value : undefined} data-hex-glove={slot === 'luvas' && value ? value : undefined} />;
+  const art = slot === 'coroa' && value ? resolveHexCrownArt(value) : slot === 'luvas' && value ? resolveHexGloveArt(value) : slot === 'especial' && value ? resolveHexSpecialArt(value) : resolveHexSlotArt(slot);
+  if (art) return <img src={art} alt="" aria-hidden="true" width={size} height={size} className="sm2-hex-art" data-empty={!value} data-hex-crown={slot === 'coroa' && value ? value : undefined} data-hex-glove={slot === 'luvas' && value ? value : undefined} data-hex-special={slot === 'especial' && value ? value : undefined} />;
   return <HexSlotGlyph slot={slot} size={size} color={value ? 'var(--sm2-primary-ink)' : 'var(--sm2-muted)'} filled={!!value} />;
 }
 
@@ -419,7 +420,7 @@ function SlotPanel({ slot, isPt, language, gs, aviso, onClose, onForge, onEquip,
                   <li key={id} className="sm2-hex-line" data-on={on} data-ok={ok}>
                     <button type="button" data-hex-item={id} data-hex-affordable={ok} aria-pressed={on} className="sm2-hex-row sm2-hex-pick"
                       data-on={on} data-ok={ok} onClick={() => setPicked(on ? null : id)}>
-                      {on ? <Icon name="check" size={ICON_ROW} fill={1} tone="inherit" /> : <SlotFace slot={slot} value={v} size={ICON_LIST} />}
+                      {on ? <Icon name="check" size={ICON_ROW} fill={1} tone="inherit" /> : <SlotFace slot={slot} value={v} size={slot === 'especial' ? ICON_OWNED : ICON_LIST} />}
                       <span className="sm2-hex-row-name">{hexValueName(slot, v, isPt)}{hexLegend(slot, v, isPt) && <small data-hex-legend style={{ display: 'block', fontWeight: 400, opacity: 0.8 }}>{hexLegend(slot, v, isPt)}</small>}</span>
                     </button>
                     <div className="sm2-hex-cost" data-hex-cost>
