@@ -109,6 +109,8 @@ export interface PetBackground {
    * versão do teste passou sem verificar nada. Ausente em cenários 'void'.
    */
   horizonY?: number;
+  /** Camada animada por cima da pintura (neve do Natal premium); some com movimento reduzido. */
+  fx?: string;
 }
 
 export const PET_BACKGROUNDS: Record<string, PetBackground> = {
@@ -482,9 +484,9 @@ aplicarAliasesDeCenario();
  * Cenários novos de tema/elemento (04/11/2026): pintura 1200×648 WebP, chão em 74% (o prompt pede a linha em 74%). Catálogo:
  * `utils/cosmeticosNovos.ts`, que vive num chunk lazy (REGISTRO §498) e injeta aqui (`catalogosNovos.ts`). Refaz os aliases depois.
  */
-export function injetarCenariosNovos(cenarios: ReadonlyArray<{ id: string; namePt: string; nameEn: string; css: string; baseColor: string | undefined }>): void {
+export function injetarCenariosNovos(cenarios: ReadonlyArray<{ id: string; namePt: string; nameEn: string; css: string; baseColor: string | undefined; fx?: string }>): void {
   for (const c of cenarios) {
-    PET_BACKGROUNDS[c.id] = { namePt: c.namePt, nameEn: c.nameEn, css: c.css, baseColor: c.baseColor, setting: 'outdoor', slots: FULL_SLOTS, horizonY: 74 };
+    PET_BACKGROUNDS[c.id] = { namePt: c.namePt, nameEn: c.nameEn, css: c.css, baseColor: c.baseColor, setting: 'outdoor', slots: FULL_SLOTS, horizonY: 74, ...(c.fx ? { fx: c.fx } : {}) };
   }
   aplicarAliasesDeCenario();
 }

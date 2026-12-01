@@ -10961,7 +10961,7 @@ export default function App() {
         <PresentationSlot id="earlyAccess" onFail={() => presentation.fail('earlyAccess')} fallback={null}>
           <EarlyAccessAvisoModal key={eaPend[0]} language={language} premio={eaPend[0]} onClose={() => fecharEaAviso(eaPend[0])}
             onEquip={(id) => {
-              if (id === 'ea-fundo' || id === 'natal-fundo') handleEquipBackground(id);
+              if (id === 'ea-fundo' || id === 'natal-fundo' || id === 'natal-fundo-neve') handleEquipBackground(id);
               else if (id === 'ea-moldura' || id === 'natal-moldura') handleEquipFrame(id);
               else handleSelectWidgetFrame(id);
               fecharEaAviso(id);

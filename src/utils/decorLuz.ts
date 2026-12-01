@@ -21,6 +21,8 @@ export const DECOR_LUZ: Readonly<Record<string, DecorLuz>> = Object.freeze({
   'furn-cristal-fundador': { modo: 'sempre', tom: 'turquesa', x: 50, y: 37, d: 125 },
   'furn-ea-farol': { modo: 'sempre', tom: 'turquesa', x: 50, y: 46, d: 125 },
   'furn-mushrooms': { modo: 'noite', tom: 'cogumelo', x: 50, y: 55, d: 190 },
+  'furn-natal-arvore': { modo: 'sempre', tom: 'turquesa', x: 50, y: 50, d: 0 }, // acesa de dia e no escuro; luzes na própria arte
+  'furn-natal-pisca': { modo: 'noite', tom: 'turquesa', x: 50, y: 50, d: 0 }, // o brilho vem na própria arte acesa
 });
 
 export function decorLuzAcesa(l: DecorLuz, dormindo: boolean): boolean {

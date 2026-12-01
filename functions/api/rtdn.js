@@ -50,7 +50,7 @@ function decodeData(data) {
  * Reconsulta a Google para um token e fecha/abre a vitrine da conta dona.
  * @returns {Promise<{ status: number, outcome: string }>}
  */
-async function reconcileToken(env, purchaseToken, kind) {
+async function reconcileToken(env, purchaseToken, kind, voided = kind === 'voided') {
   const got = await fetchSubscriptionV2(env, purchaseToken);
   if (!got.ok) {
     // A Google não conhece o token: nada a reconciliar (e reentregar não muda isso).
@@ -91,6 +91,7 @@ async function reconcileToken(env, purchaseToken, kind) {
   await claimSubscriptionAliases(env, owner, rootHash, root.seen);
   const { changed } = await applySubscriptionState(env, owner, {
     ...read,
+    voided,
     rootHash,
     tokenHash: await sha256Hex(purchaseToken),
   });
@@ -145,7 +146,9 @@ export async function onRequestPost({ request, env }) {
       log('rtdn.test', { messageId });
       result = { status: 200, outcome: 'test' };
     } else if (note.subscriptionNotification?.purchaseToken) {
-      result = await reconcileToken(env, String(note.subscriptionNotification.purchaseToken), 'subscription');
+      const n = note.subscriptionNotification;
+      // 12 = SUBSCRIPTION_REVOKED (revogada com reembolso).
+      result = await reconcileToken(env, String(n.purchaseToken), 'subscription', Number(n.notificationType) === 12);
     } else if (note.voidedPurchaseNotification?.purchaseToken && Number(note.voidedPurchaseNotification.productType) === 1) {
       // Reembolso de assinatura: fecha a vitrine FUTURA se a Google confirmar.
       result = await reconcileToken(env, String(note.voidedPurchaseNotification.purchaseToken), 'voided');
