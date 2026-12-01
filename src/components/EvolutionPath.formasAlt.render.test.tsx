@@ -38,7 +38,7 @@ describe('formas alternativas no Centro de Evolução', () => {
     renderWithCss(<EvolutionPath {...props} formasAlt={{ 'champion-harmony': ['fogo', 'agua'] }} />);
     fireEvent.click(screen.getByTestId('sm-no-champion-harmony').querySelector('button[data-soul-node]') as HTMLElement);
     expect(screen.getByTestId('sm-formas-alt').textContent).toContain('Degenerar para…');
-    expect(screen.getByTestId('sm-formas-alt-dica').textContent).toContain('alternar entre formas desbloqueadas livremente');
+    expect(screen.getByTestId('sm-formas-alt-dica').textContent).toContain('alternar livremente entre as formas desbloqueadas do mesmo nível');
     expect(screen.getByTestId('sm-forma-alt-agua')).toBeTruthy();
     expect(screen.getAllByTestId('sm-forma-alt-oculta')).toHaveLength(3);
   });

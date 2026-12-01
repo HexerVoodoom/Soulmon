@@ -27,8 +27,8 @@ const EL_RE = /^[a-z_]{2,24}$/;
 
 /** Texto único da poção: mochila (`elementPotion.ts`) e modal das formas (dono, 01/12/2026). */
 export const TEXTO_POCAO = {
-  pt: 'A poção gera uma forma alternativa do seu Soulmon nesse elemento. Você pode alternar entre formas desbloqueadas livremente.',
-  en: 'The potion creates an alternate form of your Soulmon in that element. You can switch freely between unlocked forms.',
+  pt: 'A poção gera uma forma alternativa do seu Soulmon nesse elemento. Você pode alternar livremente entre as formas desbloqueadas do mesmo nível.',
+  en: 'The potion creates an alternate form of your Soulmon in that element. You can switch freely between unlocked forms of the same level.',
 };
 
 /** A forma admite alternativas? (rookie e bb ficam de fora — decisão do dono.) */
