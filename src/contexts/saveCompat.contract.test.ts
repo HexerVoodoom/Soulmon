@@ -73,6 +73,7 @@ const NOVAS_DESDE_20_10_2026: readonly string[] = [
   'soulmon-barrage-best-2',
   'soulmon-library-forms',
   'soulmon-intro-cinematica-vista',
+  'soulmon-abertura-geral-vista',
   'soulmon-onboarding-velado-visto',
   'soulmon-last-active-at',
   'soulmon-save-quarantine-v1',

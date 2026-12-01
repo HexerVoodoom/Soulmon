@@ -1,1 +1,0 @@
-import{cA as a,cB as s,cC as e}from"./index-DBy3TtKB.js";const i=["rookie","champion","ultimate","mega","ultra"],n=[1,2,3,4].map(t=>(a(s(e[t-1]))+a(s(e[t-1]+1)))/2);function r(t){const c=a(t);let o=0;for(;o<n.length&&c>=n[o];)o++;return i[o]}export{i as F,r as s};

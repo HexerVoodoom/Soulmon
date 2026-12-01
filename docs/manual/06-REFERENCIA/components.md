@@ -150,6 +150,15 @@ Uma entrada por módulo não-teste de `src/components` (91 módulos, `find src/c
 **Régua:** nenhuma (`find src/components -maxdepth 1 -name 'AlignmentIcons.*test.ts*'` vazio, 09/09/2026).
 **Avisos do arquivo:** nenhum.
 
+### `src/components/AoMontar.tsx`
+**Dono de:** avisar o pai se um ponto da árvore de componentes está montado.
+**Props principais:** `avisar(montado: boolean)`.
+**Exports:** `AoMontar(props)`.
+**Estado/efeitos relevantes:** um `useEffect` chama `avisar(true)` ao montar e `avisar(false)` ao desmontar; não renderiza nada.
+**Chamado por:** `src/App.tsx` (`avisar={setToasterMontado}`).
+**Régua:** nenhum teste próprio.
+**Avisos do arquivo:** passe `avisar` estável (`useCallback` ou setter), senão o efeito roda a cada render.
+
 ### `src/components/ArenaGame.tsx`
 **Sync 16/11/2026 (`b0c1e59c..6b7773143`):** `onEarnPoints(points, extraCap?)` (teto de Bits da Arena por categoria, §456); prop `onBeginRun?: () => boolean` pede 1 convite de Duelo ao começar a run (`false` = volta para a folha onde está a troca por energia, §458); `onRunEnd` re-sorteia `ARENA_CHOICES` cards; `arenaRoundDrops` mostra a linha "×2" do último adversário (§384); `RiftResultExtras` no resultado; cena com companheiro invocado (`companheiroDoEstado`, `summonsDoGrupo`) e golpes do inimigo por `foeStrikeForm`.
 **Dono de:** a Arena — cinco rodadas em GRUPO (N × 1) contra criaturas do bestiário, no núcleo do Combate v3 (PR3b): o pet é `soulCombatant`, os inimigos lutam ao mesmo tempo, o relógio é o do núcleo (`games/useGroupBattle.ts`); anel de 17 elementos e a habilidade especial da ficha (família provisória por escola até o PR9). Lê o level do save por `useGameStateOptional()` (sem provider, cai no estágio).
@@ -2814,3 +2823,7 @@ Tela de entrada dos combates (Arena, Calabouço, Fenda Sem Fim, Soul Barrage, Fu
 
 **Dono de:** o retrato circular de um Soulmon com a moldura medalhão do dono (Torneio, busca, comunidade, chat).
 **Chamado por:** `TournamentPage.tsx`, `PlayerSearch.tsx`, `LibraryPage.tsx`, `ChatPanel.tsx`. **Régua:** `src/components/ui/RetratoRedondo.render.test.tsx`.
+
+### `src/components/VescaSurvey.tsx`
+
+**`VescaSurveyDoor` (01/12/2026):** `{ language }` — porta da pesquisa no menu do Centro de Evolução e o modal (`ModalSheet`, radios/checkboxes nativos, `.sm2-survey`). Estados: carregando, erro com nova tentativa, sem save na nuvem/demo, aberta, enviando, agradecimento. Põe a poção no save e só depois chama `survey-ack`.

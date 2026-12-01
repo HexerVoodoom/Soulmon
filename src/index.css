@@ -8410,3 +8410,14 @@ html:not([data-ui="minimal"]) .sm2-moldura-modal--correio .sm2-area-back[data-ba
 .sm2-loading-texto { position: absolute; left: 12%; right: 12%; top: 22%; height: 48%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3cqh; text-align: center; overflow: hidden; }
 .sm2-loading-rotulo { margin: 0; font-family: var(--sm2-font-pixel); font-size: var(--sm2-text-sm); letter-spacing: .16em; text-transform: uppercase; color: var(--sm2-primary-ink); }
 .sm2-loading-dica { margin: 0; font-family: var(--sm2-font-text); font-size: clamp(var(--sm2-text-sm), 5cqw, var(--sm2-text-lg)); line-height: var(--sm2-leading-body); color: var(--sm2-ink); text-wrap: balance; }
+
+/* Pesquisa da Vesca (`VescaSurvey.tsx`): radios/checkboxes nativos, linha inteira clicável (>= 44px), 2 colunas em 360px. */
+.sm2-survey { display: grid; gap: var(--sm2-space-4); text-align: start; }
+.sm2-survey fieldset { border: 0; margin: 0; padding: 0; min-inline-size: 0; }
+.sm2-survey legend { padding: 0; margin-block-end: var(--sm2-space-2); }
+.sm2-survey-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sm2-space-2); }
+.sm2-survey-scale { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sm2-space-2); }
+.sm2-survey :is(.sm2-survey-options, .sm2-survey-scale) label { display: flex; align-items: center; gap: var(--sm2-space-2); min-block-size: 44px; min-inline-size: 0; overflow-wrap: anywhere; cursor: pointer; }
+.sm2-survey input[type="radio"], .sm2-survey input[type="checkbox"] { inline-size: 20px; block-size: 20px; flex-shrink: 0; margin: 0; accent-color: var(--sm2-primary-ink); }
+.sm2-survey-text { display: grid; gap: var(--sm2-space-2); }
+.sm2-survey-text textarea { inline-size: 100%; box-sizing: border-box; padding: var(--sm2-space-2); border: 1px solid var(--sm2-line); border-radius: var(--sm2-radius-sm); background: var(--sm2-surface); color: var(--sm2-ink); font: inherit; font-size: var(--sm2-text-md, 16px); resize: vertical; }

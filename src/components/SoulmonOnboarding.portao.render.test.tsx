@@ -157,8 +157,8 @@ describe('portão de identidade', () => {
   it('A3: já autenticado SEM aceite da versão atual → cai nos termos', async () => {
     emailAtual = 'ja@logado.com';
     await montar();
-    expect(screen.queryByRole('button', { name: 'Continue with Google' })).toBeNull();
     expect(await screen.findByText('Before we start')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Continue with Google' })).toBeNull();
     expect(btn('Continue').disabled).toBe(true);
     await screen.findByText('Before we start');
     aceitarERevelarIdade();

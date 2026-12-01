@@ -17,6 +17,7 @@
 //
 // ## Exclusão — o desenho, e o que sobrevive
 //
+//  APAGA        respostas do questionário da Vesca (`survey:<hash do saveId>`).
 //  APAGA        save (`<saveId>`), `profile:<saveId>`, `pid:<pid>`,
 //               `rank:<season>:<saveId>` (todas as seasons), `gifts:<saveId>`,
 //               e a menção ao usuário na lista de amigos de terceiros.
@@ -114,6 +115,7 @@ import {
   VALID_ID, ENT_PREFIX, ORDER_PREFIX, RETENTION_TTL_SECONDS, readEntitlement,
   anonimizarClaims, comEntitlementLegivel, EntitlementIlegivelError, comTravaDoEnt, ENT_LOCK_ESPERA_LONGA_MS } from './_entitlements.js';
 import { requireVerifiedOwner } from './_auth.js';
+import { surveyKey } from './_survey.js';
 import { kv, kvOrThrow } from './_kv.js';
 import { lerIndice, chaveDoIndice, PUSHIDX_MAX } from './_pushIdentity.js';
 import { writeTombstone, clearTombstone, TOMBSTONE_TTL_SECONDS } from './_accountTombstone.js';
@@ -460,6 +462,10 @@ async function collect(env, saveId, opts = {}) {
   let mail = null;
   try { mail = JSON.parse((await store.get(`mail:${saveId}`)) || 'null'); } catch { mail = null; }
 
+  const surveyId = await surveyKey(saveId);
+  let survey = null;
+  try { survey = JSON.parse((await store.get(surveyId)) || 'null'); } catch { survey = null; }
+
   // `readEntitlement` devolve um registro VAZIO quando não existe — o que é
   // certo para o jogo e errado para exportação. Exportar um entitlement que
   // nunca existiu inventa dado. Por isso a checagem crua antes.
@@ -542,7 +548,7 @@ async function collect(env, saveId, opts = {}) {
   // `steamLicenseKeysOf`. Lista vazia para quem nunca ativou pela Steam.
   const steamLicenseKeys = steamLicenseKeysOf(entitlement);
 
-  return { pid, state, profile, gifts, entitlement, ranks, rankKeys, rankingData, pidIndexed, sprites, coopGroupId, coopExport, steamLicenseKeys, leve };
+  return { pid, state, profile, gifts, surveyId, survey, entitlement, ranks, rankKeys, rankingData, pidIndexed, sprites, coopGroupId, coopExport, steamLicenseKeys, leve };
 }
 
 /**
@@ -599,6 +605,8 @@ async function handleExport(env, saveId) {
       [`pid:${c.pid}`]: c.pidIndexed ? saveId : null,
       [`gifts:${saveId}`]: c.gifts,
       [`mail:${saveId}`]: c.mail,
+      // Questionário da Vesca (chave com o hash do saveId).
+      [c.surveyId]: c.survey,
       [`${ENT_PREFIX}${saveId}`]: c.entitlement
         ? { ...c.entitlement, orderDetails: maskOrderDetails(c.entitlement.orderDetails) }
         : null,
@@ -628,6 +636,7 @@ function plan(c, saveId) {
       c.pidIndexed ? `pid:${c.pid}` : null,
       c.gifts ? `gifts:${saveId}` : null,
       c.mail ? `mail:${saveId}` : null,
+      c.survey ? c.surveyId : null,
       ...c.rankKeys,
       ...c.rankingData.keys,
       ...c.sprites.imgs,
@@ -643,7 +652,7 @@ function plan(c, saveId) {
       // em `sobrevive` (5 anos, justificativa fiscal que não se aplica a licença).
       ...c.steamLicenseKeys,
     ].filter(Boolean),
-    minimiza: c.entitlement ? [`${ENT_PREFIX}${saveId} — usage (AI, ads), the paid tier, the Credits balance and purchase details are removed (a purchase is not restored after deletion); only the AI counters and the owner courtesy stay`] : [],
+    minimiza: c.entitlement ? [`${ENT_PREFIX}${saveId} — usage (AI, ads), the paid tier, the Credits balance, the survey mark (ent.survey) and purchase details are removed (a purchase is not restored after deletion); only the AI counters and the owner courtesy stay`] : [],
     // Sobrevive o comprovante de COMPRA (Play/cortesia). A licença Steam saiu
     // desta lista em 22/09/2026 e passou para `apaga` (#54).
     sobrevive: Array.isArray(c.entitlement?.consumedOrders)
@@ -772,6 +781,8 @@ async function handleDeleteConfirm(env, saveId, body) {
   //    passo falhar, o `consumedOrders` minimizado ainda contém a linha
   //    `steam:own:` e o retry dentro dos 15 min a reencontra.
   for (const k of c.steamLicenseKeys) await tentar(k, () => store.delete(k));
+  // Respostas do questionário (a marca `ent.survey` sai na minimização abaixo).
+  await tentar(c.surveyId, () => store.delete(c.surveyId));
 
   /** @type {string[]} */
   let semAnonimizar = [];
@@ -816,6 +827,11 @@ async function handleDeleteConfirm(env, saveId, body) {
       // são números, como o resto do que fica aqui.
       aiLifetime: { sprite: Number(ent.aiLifetime?.sprite) || 0 },
       aiForms: ent.aiForms && typeof ent.aiForms === 'object' ? ent.aiForms : {},
+      ...(ent.bbTries ? { bbTries: Number(ent.bbTries) || 0 } : {}),
+      ...(ent.bbDone ? { bbDone: true } : {}),
+      ...(ent.bbEntregas ? { bbEntregas: Number(ent.bbEntregas) || 0 } : {}),
+      ...(ent.bbDia ? { bbDia: ent.bbDia } : {}),
+      ...(ent.bbEmVoo ? { bbEmVoo: Number(ent.bbEmVoo) || 0 } : {}),
       ...(ent.rebirthSpriteResetAt ? { rebirthSpriteResetAt: ent.rebirthSpriteResetAt } : {}),
       // "Gerar de novo" (rodada 5): a cota MENSAL por forma também sobrevive à exclusão (excluir e relogar não devolve a regeração do mês).
       ...(ent.aiRegen && typeof ent.aiRegen === 'object' && !Array.isArray(ent.aiRegen) && Object.keys(ent.aiRegen).length > 0 ? { aiRegen: ent.aiRegen } : {}),

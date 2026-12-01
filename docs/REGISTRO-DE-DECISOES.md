@@ -7260,6 +7260,12 @@ O gauge de evolução passa de 30/45/60 para **55/135/200** (rookie/champion/ult
 
 **Alternativa que perdeu:** nome novo também no modal de compra e nos demais convites (o pedido foi só este momento). **Gatilho para rever:** o dono querer o Soul Link como nome do produto no app inteiro e na Play.
 
+## §P3-QUESTIONARIO (provisório) — Questionário da Vesca (01/12/2026, dono)
+
+**Decisão do dono:** pesquisa opcional no Laboratório (6 perguntas de marcar + texto livre), 1x por conta; quem envia escolhe 1 poção de elemento base, sem Frasco nem essências, qualquer que seja a resposta.
+**Provisório (da implementação):** a poção é escolhida no fim do formulário e vai no mesmo envio (perdeu: dois passos no servidor); o servidor reentrega a mesma poção até o app confirmar que ela entrou no save (`survey-ack`), depois nunca mais (perdeu: marca só no save, que um save zerado apaga); respostas por 1 ano sob hash do saveId; excluir a conta apaga respostas e marca; leitura por `curl` com `ENTITLEMENTS_ADMIN_KEY` (perdeu: página GM).
+**Limites:** a poção mora no save (editável pelo cliente); dois aparelhos antes da confirmação convergem pelo save na nuvem; o reset geral não mexe na marca nem na poção.
+**Falsifica:** duas poções na mesma conta, resposta enviada sem poção, ou quase ninguém abrir a porta.
 
 **§P5-BB-POOL (01/12/2026, correção):** a arte do BB do pool (`/assets/…`) passa a entrar no acervo, só na forma `bb`; antes era descartada e o Soulmon ficava no cristal. Limite: a URL salva leva o hash do arquivo; se a arte do pool for trocada, essa entrada precisa ser refeita.
 
@@ -7282,3 +7288,21 @@ O gauge de evolução passa de 30/45/60 para **55/135/200** (rookie/champion/ult
 - **Só visual:** 4 tipos iguais aos das Luvas; muda forma e acabamento do golpe ESPECIAL (PvE e PvP, `fx.golpeEsp`). Não muda dano nem família.
 - **Decidido pelo dono (30/11):** efeito só visual; preço = dobro das Luvas (36 fragmentos + 1000 Bits, `HEX_COSTS.especial`); nomes Especial / Finisher.
 - **Save:** aditivo; save sem a chave segue igual. Rollback: reverter o PR (ids `especial:*` passam a ser descartados na leitura).
+
+## §P-DIST-0112 (provisório) — `dist/` do lançamento: re-medição do JS de entrada (01/12/2026)
+
+- `DIVIDA_ATUAL['index.js']`: 1_114_218 -> 1_140_050 (+25,2 KB), build limpo da main @ 1b94af5fe. Teto e folga inalterados; CSS dentro da folga.
+- **Causa provável (não medida por PR):** lote grande do lançamento (#1416, #1415, #1427 e demais até #1431). Corte segue: code-split / partir o `App.tsx`.
+- **Rollback:** reverter o PR do `dist/`.
+
+## §P5-BB-EXCLUSIVO (provisório, a numerar pela dona dos docs) — Bebê exclusivo para toda conta completa (01/12/2026, dono)
+
+- **Defeitos P0 do reset:** o veterano pago voltava ao cristal e recebia o bebê do pool; e o nó do bebê sumia da árvore depois do rookie.
+- **Decidido:** toda conta completa tem bebê gerado; grátis segue no pool; quem já chocou o genérico troca sozinho, uma vez; falha = o cristal espera e tenta de novo, nunca genérico. `globalDay` de sprite 40 → 100 (`globalMonth` 800 igual).
+- **Servidor:** exceção ao `bb-birth-only` só para conta completa verificada, save com a flag do reset e sem BB próprio; fora do teto vitalício; teto da forma `bb` = 1 (também admin). O save é do cliente: quem trava a 2ª imagem é `aiForms.bb`.
+- **Limites:** inicial sem `soulmonStages` não gera (sem identidade) e fica no pool até o ritual; pedido sem imagem entregue (502, recusa, falha, worker morto) devolve só a forma e conta em `ent.bbTries` (máx. 3, nunca devolvido, exceto no limite por IP; sobrevive à exclusão; esgotado = 409 `sprite-bb-exhausted`, liberar por `sprite-admin`). Imagem entregue marca `ent.bbDone`.
+- **Rollback:** reverter o PR; o cache `sprite:img:<id>:bb` e as artes já adotadas continuam válidos.
+
+**§P5-BB-EXCLUSIVO, revisão do QA (01/12/2026; revê "Limites" acima):** tentativas do bb passam a 3 por dia UTC (`ent.bbDia`, 429 `sprite-bb-daily`) e 9 no total (`ent.bbTries`); entregas no máximo 2 (`ent.bbEntregas`): a 1ª e uma reposição, só quando o cache `sprite:img:<id>:bb` não existe. Conta antiga com `aiForms.bb` e sem cache volta a gerar, dentro dos mesmos tetos. `bb-birth-only` antes do sync não conta falha no cliente; esgotado mostra aviso de suporte.
+
+**§P5-HEX-TODOS (01/12/2026, correção):** a Hexsmith aceita nos slots de elemento todo elemento que tem poção (273: simples, duplos, triplos e quádruplos). Antes o app recusava os 63 curados (ex.: Carniceiro). O `neutro` fica de fora.

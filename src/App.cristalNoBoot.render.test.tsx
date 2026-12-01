@@ -28,6 +28,7 @@ function saveNoCristal(comArteNova: boolean) {
     evolutionStage: 'rookie', accountTier: 'paid',
     soulmonStages: [forma('rookie'), forma('champion', 'harmonia')],
     soulmonMeta: { seed: 7 },
+    coachSeen: ['abertura:geral'], // o opening "para todos" (01/12) já tocou nesta conta
     consent: buildConsentRecord(),
     spriteLibrary,
     evolutionCrystal: { v: 1, from: 'rookie', to: 'champion-harmony', branch: 'harmony', since: toque.toISOString(), key: 'champion-harmony' },
@@ -67,4 +68,28 @@ describe('app aberto com o Soulmon no cristal, antes do chunk das pistas', () =>
     expect(salvo.evolutionStage).toBe('rookie');
     expect(salvo.evolutionCrystal?.to).toBe('champion-harmony');
   });
+});
+
+const pularAbertura = async () => {
+  await waitFor(() => expect(document.querySelector('[data-testid="intro-cinematica"]')).toBeTruthy(), { timeout: 10_000 });
+  expect(document.querySelector('[data-evolution-ceremony]')).toBeNull();
+  expect(document.querySelector('[data-chocar-bb]')).toBeNull();
+  const pular = [...document.querySelectorAll('button')].find(b => /skip|pular/i.test(b.textContent ?? ''))!;
+  await act(async () => { pular.click(); });
+};
+
+describe('opening para todos: fechado, o cristal segue na MESMA sessão', () => {
+  it('a cerimônia de evolução abre depois do Pular', async () => {
+    await abrir({ ...saveNoCristal(true), coachSeen: [] });
+    await pularAbertura();
+    await waitFor(() => expect(document.querySelector('[data-evolution-ceremony]')).toBeTruthy(), { timeout: 10_000 });
+  }, 40_000);
+
+  it('o ChocarBB do veterano (arte do pool) abre depois do Pular', async () => {
+    localStorage.setItem(STORAGE_KEYS.BB_NASCIMENTO, JSON.stringify({ pago: false }));
+    const spriteLibrary = recordSprite(emptySpriteLibrary(), { url: '/assets/bb-fogo-01-abc.webp', formId: 'bb', at: Date.now() }, { adopt: 'now' });
+    await abrir({ ...saveNoCristal(false), coachSeen: [], evolutionStage: 'bb', evolutionCrystal: undefined, demoCharacterId: undefined, spriteLibrary });
+    await pularAbertura();
+    await waitFor(() => expect(document.querySelector('[data-chocar-bb]')).toBeTruthy(), { timeout: 10_000 });
+  }, 40_000);
 });

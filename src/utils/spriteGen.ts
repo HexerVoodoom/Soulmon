@@ -253,7 +253,8 @@ export async function requestSprite(
     throw new SpriteGenError('error', res.status, body.error || `regen failed (${res.status})`);
   }
   if (!res.ok) {
-    avisarRecusaDeSprite(body.error, body.message);
+    // No bb quem avisa é `useBBExclusivo` (não há arte de reserva para a conta paga).
+    if (!(formId === 'bb' && body.error === 'sprite-form-cap')) avisarRecusaDeSprite(body.error, body.message);
     throw new SpriteGenError(
       reasonFor(res.status, body.error),
       res.status,

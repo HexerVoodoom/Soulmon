@@ -1074,6 +1074,94 @@ async function desindexarInscricao(kv2, chave) {
 }
 __name(desindexarInscricao, "desindexarInscricao");
 
+// api/_resetGeral.js
+var RESET_GERAL_ID = "reset_geral_2026_12";
+var RESET_GERAL_CORTE_MS = Date.parse("2026-12-01T00:00:00-03:00");
+var ligado = !globalThis.process?.env?.VITEST;
+var ehObjeto = /* @__PURE__ */ __name((v) => typeof v === "object" && v !== null && !Array.isArray(v), "ehObjeto");
+var lista = /* @__PURE__ */ __name((v) => Array.isArray(v) ? v : [], "lista");
+function jaJogou(s) {
+  return !!s.soulmonMeta || !!s.demoCharacterId || lista(s.soulmonStages).length > 0 || lista(s.activities).length > 0 || lista(s.completedTasks).length > 0 || Number(s.totalXP) > 0;
+}
+__name(jaJogou, "jaJogou");
+var SEASON_DO_RESET = "2026-12";
+var valeODepois = /* @__PURE__ */ __name((season, agora) => ligado && season === SEASON_DO_RESET && agora >= RESET_GERAL_CORTE_MS, "valeODepois");
+function rankVale(season, rec, agora = Date.now()) {
+  return !valeODepois(season, agora) || rec?.rg === 1;
+}
+__name(rankVale, "rankVale");
+function carimbarRank(season, rec, agora = Date.now()) {
+  return valeODepois(season, agora) ? { ...rec, rg: 1 } : rec;
+}
+__name(carimbarRank, "carimbarRank");
+function periodoDoRift(pk, agora = Date.now()) {
+  return valeODepois(pk, agora) ? `${pk}r` : pk;
+}
+__name(periodoDoRift, "periodoDoRift");
+var RANKED_REABRE_MS = Date.parse("2026-12-02T00:01:00-03:00");
+var travaRanked = !globalThis.process?.env?.VITEST;
+function rankedFechado(agora = Date.now()) {
+  return travaRanked && agora < RANKED_REABRE_MS;
+}
+__name(rankedFechado, "rankedFechado");
+function temResetGeral(s) {
+  return s?.grants?.[RESET_GERAL_ID] === true;
+}
+__name(temResetGeral, "temResetGeral");
+function precisaDoResetGeral(s, nasceuEm, agora = Date.now()) {
+  if (!ligado || agora < RESET_GERAL_CORTE_MS || !ehObjeto(s) || temResetGeral(s) || !jaJogou(s)) return false;
+  if (s.demoLocal === true) return false;
+  return !(Number.isFinite(nasceuEm) && nasceuEm >= RESET_GERAL_CORTE_MS);
+}
+__name(precisaDoResetGeral, "precisaDoResetGeral");
+function fotoDosContadores(s) {
+  const habitos = {};
+  for (const [id, r] of Object.entries(ehObjeto(s.habitRhythms) ? s.habitRhythms : {})) habitos[id] = Number(r?.totalDone) || 0;
+  return {
+    diasCompletos: Number(s.totalPerfectDays) || 0,
+    fendas: Number(s.dungeonRunsCompleted) || 0,
+    formas: lista(s.unlockedEvolutions),
+    campeoes: lista(s.trophies).filter((t) => t?.place === 1).length,
+    habitos
+  };
+}
+__name(fotoDosContadores, "fotoDosContadores");
+function aplicarResetGeral(s, nasceuEm, agora = Date.now()) {
+  if (!precisaDoResetGeral(s, nasceuEm, agora)) return s;
+  return {
+    ...s,
+    grants: { ...ehObjeto(s.grants) ? s.grants : {}, [RESET_GERAL_ID]: true },
+    conquistaBase: fotoDosContadores(s),
+    conquistaContagem: void 0,
+    // evoluções e elementos das conquistas recomeçam daqui
+    evolutionStage: "bb",
+    evolutionPoints: 0,
+    megaPoints: 0,
+    perfectDays: 0,
+    totalXP: 0,
+    talentPicks: [],
+    healthPoints: 1,
+    maxHealthPoints: 1,
+    degeneratedByHP: false,
+    evolutionCrystal: void 0,
+    potionElement: void 0,
+    chipsStage: void 0,
+    chipsReduceStage: void 0,
+    // Endless Rift volta ao início (as poções deixadas com ele ficam: o app as devolve quando não há descida).
+    dungeonDepthRecord: void 0,
+    dungeonResumeLayer: void 0,
+    dungeonAway: void 0,
+    dungeonReturnPending: void 0,
+    riftMonth: void 0,
+    riftPortalsSeen: void 0,
+    powerPoints: 0,
+    harmonyPoints: 0,
+    benevolencePoints: 0,
+    attributesSinceLastEvolution: { power: 0, harmony: 0, benevolence: 0 }
+  };
+}
+__name(aplicarResetGeral, "aplicarResetGeral");
+
 // api/_admin.js
 var ADMIN_AI_CAP_MULTIPLIER = 3;
 var ADMIN_SPRITE_MONTHLY_CAP = 40;
@@ -2935,7 +3023,7 @@ function aplicarElementosDuelo(me, opp, escala = 1) {
 __name(aplicarElementosDuelo, "aplicarElementosDuelo");
 
 // api/_hexsmith.js
-var HEX_SLOTS = ["coroa", "amuleto", "garra", "couraca", "luvas"];
+var HEX_SLOTS = ["coroa", "amuleto", "garra", "couraca", "luvas", "especial"];
 var HEX_ELEMENT_SLOTS = ["amuleto", "garra", "couraca"];
 var HEX_STRIKES = ["magic", "ranged-slash", "melee-slash", "melee-smash"];
 var LEGACY_STRIKE = { ranged: "magic", melee: "melee-slash" };
@@ -2954,7 +3042,7 @@ var HEX_CROWN_VARIANTS = {
   slow: { family: "defDebuff", effect: "slow" },
   silence: { family: "defDebuff", effect: "silence" }
 };
-var HEX_MAX_OWNED = 3 * 210 + 7 + HEX_CROWN_EFFECTS.length + CROWN_ONLY_FAMILIES.length + 2;
+var HEX_MAX_OWNED = 3 * 210 + 7 + HEX_CROWN_EFFECTS.length + CROWN_ONLY_FAMILIES.length + 2 * HEX_STRIKES.length;
 var ELEMENT_IDS = /* @__PURE__ */ new Set([...COUNTER_RING, ...Object.keys(BASE_DO_PAR)]);
 function parseHexItem(idRaw) {
   const id = migrateHexId(idRaw);
@@ -3013,7 +3101,7 @@ function hexOverrides(raw) {
   const { equipped } = sanitizeHexsmith(raw);
   const v = /* @__PURE__ */ __name((slot) => equipped[slot] ? parseHexItem(equipped[slot])?.value : void 0, "v");
   const out = {};
-  const pairs = [["coroa", "specialFamily"], ["amuleto", "specialElement"], ["garra", "basicElement"], ["couraca", "defenseElement"], ["luvas", "strike"]];
+  const pairs = [["coroa", "specialFamily"], ["amuleto", "specialElement"], ["garra", "basicElement"], ["couraca", "defenseElement"], ["luvas", "strike"], ["especial", "specialStrike"]];
   for (const [slot, key2] of pairs) {
     const x2 = v(slot);
     if (x2) out[key2] = x2;
@@ -3033,13 +3121,17 @@ __name(hexOverrides, "hexOverrides");
 var HEX_COSTS = {
   element: { potions: 1, bits: 1500, fragments: 12 },
   coroa: { potions: 0, bits: 2e3, fragments: 70 },
-  luvas: { potions: 0, bits: 500, fragments: 18 }
+  luvas: { potions: 0, bits: 500, fragments: 18 },
+  especial: { potions: 0, bits: 1e3, fragments: 36 }
 };
 function hexCost(id) {
   const it = parseHexItem(id);
   if (!it) return void 0;
   if (HEX_ELEMENT_SLOTS.includes(it.slot)) return { ...HEX_COSTS.element, potionElement: it.value };
-  return { ...it.slot === "coroa" ? HEX_COSTS.coroa : HEX_COSTS.luvas };
+  return { ...HEX_COSTS[
+    /** @type {'coroa' | 'luvas' | 'especial'} */
+    it.slot
+  ] };
 }
 __name(hexCost, "hexCost");
 var num = /* @__PURE__ */ __name((v) => typeof v === "number" && Number.isFinite(v) && v > 0 ? v : 0, "num");
@@ -3476,7 +3568,7 @@ function duelSide(save, opts = {}) {
   const elBasicaOrig = pet.neutro ? null : pet.el ?? elementoDoBasico(skills);
   const elEspecialOrig = pet.neutro ? null : pet.el ?? idElemento(skills?.especial?.elementoId);
   const comItemDeIdentidade = Boolean(hx.specialFamily || hx.specialElement || hx.basicElement);
-  return { combatant, special: specialOf(family, hx.specialEffect), cheerScale: talentCheerScale(state.talentPicks, bondLvl), startEnergy: talentStartEnergy(state.talentPicks, bondLvl), dotResist: talentDotResist(state.talentPicks, bondLvl), fx: { basica, especial, familia: especial ? family : null, ...hx.specialEffect ? { efeito: hx.specialEffect } : {}, lex, elBasica: hx.basicElement ?? elBasicaOrig, elEspecial: hx.specialElement ?? elEspecialOrig, ...hx.defenseElement ? { elDefesa: hx.defenseElement } : {}, ...typeof state.simMagia === "boolean" ? { magia: state.simMagia } : {}, ...!hx.basicElement && pet.base ? { elVantagem: pet.base } : {}, ...comItemDeIdentidade ? { orig: { familia: especial ? familyFicha : null, elBasica: elBasicaOrig, elEspecial: elEspecialOrig } } : {}, ...hx.strike ? { golpe: hx.strike } : {} } };
+  return { combatant, special: specialOf(family, hx.specialEffect), cheerScale: talentCheerScale(state.talentPicks, bondLvl), startEnergy: talentStartEnergy(state.talentPicks, bondLvl), dotResist: talentDotResist(state.talentPicks, bondLvl), fx: { basica, especial, familia: especial ? family : null, ...hx.specialEffect ? { efeito: hx.specialEffect } : {}, lex, elBasica: hx.basicElement ?? elBasicaOrig, elEspecial: hx.specialElement ?? elEspecialOrig, ...hx.defenseElement ? { elDefesa: hx.defenseElement } : {}, ...typeof state.simMagia === "boolean" ? { magia: state.simMagia } : {}, ...!hx.basicElement && pet.base ? { elVantagem: pet.base } : {}, ...comItemDeIdentidade ? { orig: { familia: especial ? familyFicha : null, elBasica: elBasicaOrig, elEspecial: elEspecialOrig } } : {}, ...hx.strike ? { golpe: hx.strike } : {}, ...hx.specialStrike ? { golpeEsp: hx.specialStrike } : {} } };
 }
 __name(duelSide, "duelSide");
 function duelSeed(...parts) {
@@ -4586,10 +4678,14 @@ function tierFor(game, score) {
   return TIER_IDS[idx];
 }
 __name(tierFor, "tierFor");
-var scoreKey = /* @__PURE__ */ __name((game, pk, score, saveId) => `rk:${game}:${pk}:${String(isLowerBetter(game) ? score : MAX_SCORE - score).padStart(INV_WIDTH, "0")}:${saveId}`, "scoreKey");
-var rkKeyFor = /* @__PURE__ */ __name((game, pk, score, saveId) => scoreKey(game, pk, score, saveId), "rkKeyFor");
-var meKey = /* @__PURE__ */ __name((game, pk, saveId) => `rkme:${game}:${pk}:${saveId}`, "meKey");
-var boardPrefix = /* @__PURE__ */ __name((game, pk) => `rk:${game}:${pk}:`, "boardPrefix");
+var periodoGravado = /* @__PURE__ */ __name((game, pk) => game === "endless-rift" ? periodoDoRift(pk) : pk, "periodoGravado");
+var scoreKey = /* @__PURE__ */ __name((game, pk, score, saveId) => `rk:${game}:${periodoGravado(game, pk)}:${String(isLowerBetter(game) ? score : MAX_SCORE - score).padStart(INV_WIDTH, "0")}:${saveId}`, "scoreKey");
+var rkKeyFor = /* @__PURE__ */ __name((game, pk, score, saveId) => (
+  // o período COMO ESTÁ na chave `rkme:` (antiga ou nova): sem `periodoGravado`
+  `rk:${game}:${pk}:${String(isLowerBetter(game) ? score : MAX_SCORE - score).padStart(INV_WIDTH, "0")}:${saveId}`
+), "rkKeyFor");
+var meKey = /* @__PURE__ */ __name((game, pk, saveId) => `rkme:${game}:${periodoGravado(game, pk)}:${saveId}`, "meKey");
+var boardPrefix = /* @__PURE__ */ __name((game, pk) => `rk:${game}:${periodoGravado(game, pk)}:`, "boardPrefix");
 var pagoPor = /* @__PURE__ */ __name((game) => game === "endless-rift" ? 3 : 0, "pagoPor");
 function cleanName(name) {
   const s = String(name ?? "").replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, 40);
@@ -4603,6 +4699,7 @@ async function submitScore(env, { game, period, saveId, score, now = /* @__PURE_
   const prevRaw = await store.get(mk);
   const prev = prevRaw === null || prevRaw === void 0 ? null : Number(prevRaw);
   const hasPrev = prev !== null && Number.isFinite(prev);
+  if (rankedFechado(now.getTime())) return { improved: false, best: hasPrev ? prev : 0 };
   if (hasPrev && (isLowerBetter(game) ? score >= prev : score <= prev)) return { improved: false, best: prev };
   const profile = await getProfile(env, saveId).catch(() => null);
   const hidden = profile?.publicHidden === true;
@@ -5193,8 +5290,9 @@ async function collectRankingKeys(env, saveId, leve = false) {
   const agora = /* @__PURE__ */ new Date();
   for (let i2 = 0; i2 < 3; i2++) {
     const m = new Date(Date.UTC(agora.getUTCFullYear(), agora.getUTCMonth() - i2, 1)).toISOString().slice(0, 7);
-    const rl = `riftlayers:${m}:${saveId}`;
-    if (await store.get(rl) !== null) keys.push(rl);
+    for (const rl of [`riftlayers:${m}:${saveId}`, ...m === "2026-12" ? [`riftlayers:${m}r:${saveId}`] : []]) {
+      if (await store.get(rl) !== null) keys.push(rl);
+    }
   }
   if (!leve) for (const prefix of ["rift-pending:", "rift-paid:"]) {
     for (const k of (await listPrefix(env, prefix)).filter((x2) => x2.endsWith(`:${saveId}`))) keys.push(k);
@@ -8230,9 +8328,9 @@ async function veladoTesterHash(email) {
 }
 __name(veladoTesterHash, "veladoTesterHash");
 async function isVeladoTester(env, email) {
-  const lista2 = String(env?.ONBOARDING_VELADO_TESTERS ?? "").toLowerCase().split(/[\s,]+/).filter(Boolean);
-  if (!email || lista2.length === 0) return false;
-  return lista2.includes(await veladoTesterHash(email));
+  const lista3 = String(env?.ONBOARDING_VELADO_TESTERS ?? "").toLowerCase().split(/[\s,]+/).filter(Boolean);
+  if (!email || lista3.length === 0) return false;
+  return lista3.includes(await veladoTesterHash(email));
 }
 __name(isVeladoTester, "isVeladoTester");
 function recusaGeracaoBB(state, opts = {}) {
@@ -11066,7 +11164,7 @@ async function onRequestPostBruto2({ request, env }) {
         pronta = regenerar ? null : await kvOrThrow(env).get(cacheKey(id, formId));
         const antigo = legacyFormIdOf(formId);
         if (!pronta && antigo && !regenerar) pronta = await kvOrThrow(env).get(cacheKey(id, antigo));
-        if (!pronta && !regenerar && formId.includes("@")) pronta = formaBaseRecente(await kvOrThrow(env).get(cacheKey(id, formId.split("@")[0])));
+        if (!pronta && !regenerar && corpo.pocao !== true && formId.includes("@")) pronta = formaBaseRecente(await kvOrThrow(env).get(cacheKey(id, formId.split("@")[0])));
         ocupada = pronta ? null : await kvOrThrow(env).get(lockKey(id, formId));
       } catch (err2) {
         console.error("generate-sprite: dedupe ileg\xEDvel, recusando", err2?.message);
@@ -11396,9 +11494,9 @@ var FREQ_P = { casual: 0.3, regular: 0.6, assiduo: 0.9 };
 var FAIXA_P = Object.freeze({ A: 1, B: 0.7, C: 0.33 });
 var ESTAGIOS = ["rookie", "champion", "ultimate", "mega", "ultra"];
 var GAUGE_SIM = Object.freeze({
-  rookie: { teto: 4, meta: 30 },
-  champion: { teto: 5, meta: 45 },
-  ultimate: { teto: 5, meta: 60 },
+  rookie: { teto: 4, meta: 55 },
+  champion: { teto: 5, meta: 135 },
+  ultimate: { teto: 5, meta: 200 },
   mega: { teto: 6, meta: 270 }
 });
 function progressoDoDia(p, day2) {
@@ -11595,7 +11693,12 @@ async function garantirRankDaSeason(env, p, now, level) {
   const key2 = `rank:${season}:${p.id}`;
   const nova = pontosBaseDaSeason(p, level, season);
   const atual = await store.get(key2);
-  if (atual) {
+  let velha = null;
+  try {
+    velha = atual ? JSON.parse(atual) : null;
+  } catch {
+  }
+  if (atual && !(velha && !rankVale(season, velha, now))) {
     let rec = null;
     try {
       rec = JSON.parse(atual);
@@ -11612,7 +11715,7 @@ async function garantirRankDaSeason(env, p, now, level) {
   const points = nova;
   const jogos = 3 + Math.floor(p.skill * 14 + rng() * 6);
   const wins = Math.round(jogos * (0.3 + p.skill * 0.5));
-  await store.put(key2, JSON.stringify({ points, wins, losses: Math.max(0, jogos - wins), day: SIM_EPOCH, matchesToday: 0, simV: 2 }), { expirationTtl: 86400 * 120, metadata: { pts: points } });
+  await store.put(key2, JSON.stringify(carimbarRank(season, { points, wins, losses: Math.max(0, jogos - wins), day: SIM_EPOCH, matchesToday: 0, simV: 2 }, now)), { expirationTtl: 86400 * 120, metadata: { pts: points } });
   await indexarPontos(env, season, p.id, points);
 }
 __name(garantirRankDaSeason, "garantirRankDaSeason");
@@ -11808,6 +11911,20 @@ var CARTAS_GLOBAIS = [
       titleEn: "A gift for you",
       bodyPt: "Um presente para voc\xEA: obrigado por jogar! Aqui v\xE3o 50 diamantes para o seu Soulmon.",
       bodyEn: "A gift for you: thank you for playing! Here are 50 diamonds for your Soulmon.",
+      npc: "mensageiro"
+    }
+  },
+  // AVISO DO RESET (dono, 30/11/2026): sem anexo. Entregue só até o reset (01/12 00:00 BRT); quem recebeu fica com a carta até expirar.
+  {
+    id: "aviso-reset-2026-12",
+    ativa: true,
+    desde: Date.UTC(2026, 10, 30, 3, 0),
+    ate: Date.UTC(2026, 11, 1, 3, 0),
+    carta: {
+      titlePt: "Reset amanh\xE3",
+      titleEn: "Reset tomorrow",
+      bodyPt: "Amanh\xE3 o jogo passa por um reset: seu Soulmon volta ao ovo; V\xEDnculo, talentos e conquistas recome\xE7am. Formas desbloqueadas, itens, Bits e po\xE7\xF5es continuam seus. Ajustamos o balanceamento para uma experi\xEAncia mais completa. Obrigado por ajudar a construir o universo de Soulmon; contamos com voc\xEA. Come\xE7a o pr\xE9-lan\xE7amento, com itens exclusivos, e n\xE3o haver\xE1 outro soft reset. Em breve chega uma atualiza\xE7\xE3o pela Play Store e o jogo ficar\xE1 aberto a todos.",
+      bodyEn: "Tomorrow the game goes through a reset: your Soulmon returns to the egg; Bond, talents and achievements start over. Unlocked forms, items, Bits and potions remain yours. We adjusted the balance for a fuller experience. Thank you for helping build the Soulmon universe; we are counting on you. Pre-launch begins, with exclusive items, and there will be no other soft reset. An update through the Play Store is coming soon and the game will be open to everyone.",
       npc: "mensageiro"
     }
   }
@@ -12285,8 +12402,8 @@ function tituloEEvocador(t) {
 }
 __name(tituloEEvocador, "tituloEEvocador");
 var SIM_POR_ID = new Map(SIMULADOS.map((s) => [s.id, s]));
-function companheiroDoLado(state, saveId, ligado = COMPANHEIRO_INVOCADO) {
-  if (!ligado) return null;
+function companheiroDoLado(state, saveId, ligado2 = COMPANHEIRO_INVOCADO) {
+  if (!ligado2) return null;
   const sim = typeof saveId === "string" ? SIM_POR_ID.get(saveId) : void 0;
   if (sim) return simuladoEvocador(sim.element, sim.line) ? { invoca: true } : null;
   if (hexCrownEquipped(state?.hexsmith)) return null;
@@ -12498,10 +12615,10 @@ var hash322 = /* @__PURE__ */ __name((txt) => {
   return h;
 }, "hash32");
 function ordemDasSementes(gids, gidReal, hoje) {
-  const lista2 = gids.filter((x2) => x2 !== gidReal);
-  if (lista2.length === 0) return [];
-  const k = hash322(`${gidReal}|${hoje}`) % lista2.length;
-  return [...lista2.slice(k), ...lista2.slice(0, k)];
+  const lista3 = gids.filter((x2) => x2 !== gidReal);
+  if (lista3.length === 0) return [];
+  const k = hash322(`${gidReal}|${hoje}`) % lista3.length;
+  return [...lista3.slice(k), ...lista3.slice(0, k)];
 }
 __name(ordemDasSementes, "ordemDasSementes");
 async function esquadraoSemente(env, sims, size) {
@@ -12682,14 +12799,14 @@ async function enviadosHoje(env, gid, from, members, day2) {
 __name(enviadosHoje, "enviadosHoje");
 async function presentesPendentes(env, gid, to, members, hoje) {
   const { claimed } = await lerResgatados(env, gid, to);
-  const lista2 = [];
+  const lista3 = [];
   for (const from of members) {
     if (from === to) continue;
     for (const g of (await lerSaida(env, gid, from, to)).gifts) {
-      if (presenteVale(g.day, hoje) && !claimed.some((c) => c.id === idDoPresente(from, g.day))) lista2.push({ from, day: g.day, item: g.item });
+      if (presenteVale(g.day, hoje) && !claimed.some((c) => c.id === idDoPresente(from, g.day))) lista3.push({ from, day: g.day, item: g.item });
     }
   }
-  return lista2.sort((a, b) => a.day < b.day ? -1 : a.day > b.day ? 1 : 0);
+  return lista3.sort((a, b) => a.day < b.day ? -1 : a.day > b.day ? 1 : 0);
 }
 __name(presentesPendentes, "presentesPendentes");
 async function resgatarPresente(env, gid, to, members, from, day2, hoje, ids4 = {}) {
@@ -12719,7 +12836,7 @@ __name(vistaDaPraca, "vistaDaPraca");
 // api/_claPlantio.js
 var PLANTIO_TTL = 86400 * 400;
 var PLANTIO_DIAS = 14;
-var PLANTIO_HIST_MAX = 120;
+var PLANTIO_HIST_MAX = 400;
 var ARVORE_TIER_MAX = 3;
 var ARVORE_NIVEL_MAX = 9;
 var ESTACOES = Object.freeze({
@@ -12845,10 +12962,11 @@ async function registrarCompleta(env, gid, planta) {
   await kvOrThrow(env).put(arvoresKey(gid), JSON.stringify({ ...raw, completas }));
 }
 __name(registrarCompleta, "registrarCompleta");
-async function plantar(env, gid, save, hoje) {
-  const est = estacaoDoDia(hoje);
-  const atual = await lerPlanta(env, gid);
+async function plantar(env, g, save, hoje) {
+  const { est, planta: atual, cresc } = await estado(env, g, hoje);
   if (atual && atual.season === est.key) return { ok: false, reason: "already-planted" };
+  if (atual && !cresc.mature) return { ok: false, reason: "not-grown" };
+  const gid = g.id;
   const { nivel, tier } = arvoreDe((await lerCompletas(env, gid))[est.especie], est.ano);
   const planta = { v: 1, season: est.key, species: est.especie, plantedDay: hoje, by: save, nivel, tier };
   await kvOrThrow(env).put(plantioKey(gid), JSON.stringify(planta), { expirationTtl: PLANTIO_TTL });
@@ -12864,7 +12982,8 @@ async function estado(env, g, hoje) {
   const membro = Object.fromEntries(g.members.map((m, i2) => [m, lidos[i2]]));
   const cresc = avaliarCrescimento({ plantedDay: planta.plantedDay, today: hoje, membros, membro });
   if (cresc.mature) await registrarCompleta(env, g.id, planta);
-  if (planta.season !== est.key) return { est, planta: null };
+  else if ((await lerCompletas(env, g.id))[planta.species]?.includes(+planta.season.slice(0, 4))) Object.assign(cresc, { mature: true, cared: PLANTIO_DIAS });
+  if (planta.season !== est.key && cresc.mature && (!cresc.maturedOn || estacaoDoDia(cresc.maturedOn).key === planta.season)) return { est, planta: null };
   return { est, planta, membros, membro, cresc };
 }
 __name(estado, "estado");
@@ -12969,12 +13088,16 @@ __name(tarefaDe, "tarefaDe");
 async function vistaDoPlantio(env, g, eu, hoje) {
   const s = await estado(env, g, hoje);
   const base = { season: s.est.estacao, seasonKey: s.est.key, species: s.est.especie, planted: !!s.planta, completed: await lerCompletas(env, g.id) };
+  base.upgrade = !!base.completed[s.est.especie]?.some((a) => a < s.est.ano);
   if (!s.planta) return { ...base, canPlant: true, stage: 0, mature: false, level: null, tier: null, today: { waterOk: false, protectedToday: false }, mine: { wateredToday: false, canHarvest: false } };
   const c = s.cresc;
   const mine = s.membro[eu] ?? normalizarMembro(null);
+  const outra = s.planta.season !== s.est.key;
   return {
     ...base,
-    canPlant: false,
+    canPlant: outra && c.mature,
+    // Planta que atravessou a estação: a vista descreve a PLANTA (estação, espécie, ano do ciclo dela).
+    ...outra ? { season: s.planta.season.slice(5), species: s.planta.species, carriedYear: +s.planta.season.slice(0, 4) } : {},
     stage: c.mature ? 4 : Math.min(3, Math.floor(c.cared / PLANTIO_DIAS * 4)),
     mature: c.mature,
     progress: Math.round(c.cared / PLANTIO_DIAS * 100),
@@ -14005,9 +14128,9 @@ var CATALOGO = [
 ];
 var unico = /* @__PURE__ */ __name((tipo) => tipo === "bg" || tipo === "furniture" || tipo === "hex", "unico");
 function possuidosDoSave(stored) {
-  const lista2 = /* @__PURE__ */ __name((v) => Array.isArray(v) ? v.filter((x2) => typeof x2 === "string") : [], "lista");
+  const lista3 = /* @__PURE__ */ __name((v) => Array.isArray(v) ? v.filter((x2) => typeof x2 === "string") : [], "lista");
   const s = stored && typeof stored === "object" ? stored : {};
-  return /* @__PURE__ */ new Set([...lista2(s.ownedBackgrounds), ...lista2(s.ownedFurniture), ...sanitizeHexsmith(s.hexsmith).owned]);
+  return /* @__PURE__ */ new Set([...lista3(s.ownedBackgrounds), ...lista3(s.ownedFurniture), ...sanitizeHexsmith(s.hexsmith).owned]);
 }
 __name(possuidosDoSave, "possuidosDoSave");
 var descontoDoItem = /* @__PURE__ */ __name((semente, id) => DESCONTO_MIN + hash324(`${semente}:desc:${id}`) % (DESCONTO_MAX - DESCONTO_MIN + 1), "descontoDoItem");
@@ -14016,7 +14139,7 @@ function haFeiraDeVerdade(save, hoje, bonusPct = 0) {
   return ISO_DIA2.test(hoje) && hash324(`feiraLoja:${save}:${hoje}:roll`) % 100 < FEIRA_LOJA_PCT + Math.max(0, bonusPct);
 }
 __name(haFeiraDeVerdade, "haFeiraDeVerdade");
-var ordenar2 = /* @__PURE__ */ __name((lista2, semente, rotulo) => [...lista2].sort((a, b) => hash324(`${semente}:${rotulo}:${a.id}`) - hash324(`${semente}:${rotulo}:${b.id}`) || (a.id < b.id ? -1 : 1)), "ordenar");
+var ordenar2 = /* @__PURE__ */ __name((lista3, semente, rotulo) => [...lista3].sort((a, b) => hash324(`${semente}:${rotulo}:${a.id}`) - hash324(`${semente}:${rotulo}:${b.id}`) || (a.id < b.id ? -1 : 1)), "ordenar");
 function candidatosHex() {
   const ids4 = [
     ...SPECIAL_FAMILIES.map((f) => `coroa:${f}`),
@@ -14801,8 +14924,8 @@ async function handleGuild({ request, env }) {
     }
     if (action === "claPlantio") return json15({ plantio: await plantio() });
     if (action === "claPlantar") {
-      const r = await plantar(env, g.id, id, hoje2);
-      if (!r.ok) return erro("already planted", 409);
+      const r = await plantar(env, g, id, hoje2);
+      if (!r.ok) return conflito(r);
       return json15({ plantio: await plantio() });
     }
     if (action === "claSortear") {
@@ -15336,13 +15459,13 @@ async function espelharAmizades(env, saveId) {
       pulados++;
       continue;
     }
-    const lista2 = ids(outro.friends);
-    if (lista2.includes(saveId)) continue;
-    if (lista2.length >= MAX_FRIENDS) {
+    const lista3 = ids(outro.friends);
+    if (lista3.includes(saveId)) continue;
+    if (lista3.length >= MAX_FRIENDS) {
       pulados++;
       continue;
     }
-    outro.friends = [...lista2, saveId];
+    outro.friends = [...lista3, saveId];
     await putProfile(env, f, outro);
     espelhados++;
   }
@@ -15803,14 +15926,14 @@ async function confirmadoSemana(store, saveId, week, ids4) {
 }
 __name(confirmadoSemana, "confirmadoSemana");
 var cnt = /* @__PURE__ */ __name((counts, id) => isObj(counts) && Number.isFinite(counts[id]) && counts[id] > 0 ? Math.floor(counts[id]) : 0, "cnt");
-var lista = /* @__PURE__ */ __name((v) => Array.isArray(v) ? v.filter((x2) => typeof x2 === "string") : [], "lista");
+var lista2 = /* @__PURE__ */ __name((v) => Array.isArray(v) ? v.filter((x2) => typeof x2 === "string") : [], "lista");
 async function enforceWeeklyMissions(store, saveId, incoming, gravado) {
   if (!isObj(incoming) || typeof incoming.week !== "string" || !WEEK_KEY.test(incoming.week)) return incoming;
   const base = isObj(gravado) && gravado.week === incoming.week ? gravado : { counts: {}, claimed: [] };
   const baseCounts = isObj(base.counts) ? base.counts : {};
-  const baseClaimed = lista(base.claimed);
+  const baseClaimed = lista2(base.claimed);
   const counts = isObj(incoming.counts) ? { ...incoming.counts } : {};
-  let claimed = lista(incoming.claimed);
+  let claimed = lista2(incoming.claimed);
   if (has4(counts, LEGACY_WEEKLY)) {
     const g = cnt(baseCounts, LEGACY_WEEKLY);
     if (g > 0) counts[LEGACY_WEEKLY] = Math.min(cnt(counts, LEGACY_WEEKLY), g);
@@ -15837,11 +15960,11 @@ async function enforceDailyMissions(store, saveId, incoming, gravado) {
   const { event } = DAILY_VALIDATED;
   const todas = [DAILY_VALIDATED, ...DAILY_VALIDATED_EXTRA];
   const counts = isObj(incoming.counts) ? { ...incoming.counts } : {};
-  let claimed = lista(incoming.claimed);
+  let claimed = lista2(incoming.claimed);
   if (cnt(counts, event) === 0 && !todas.some((v) => claimed.includes(v.id))) return incoming;
   const baseMesmoDia = isObj(gravado) && gravado.day === incoming.day;
   const baseN = baseMesmoDia ? cnt(gravado.counts, event) : 0;
-  const pagoAntes = /* @__PURE__ */ __name((id) => baseMesmoDia && lista(gravado.claimed).includes(id), "pagoAntes");
+  const pagoAntes = /* @__PURE__ */ __name((id) => baseMesmoDia && lista2(gravado.claimed).includes(id), "pagoAntes");
   const iso = toIsoDay(incoming.day);
   const week = iso ? isoWeekOf(iso) : null;
   const confirmado = iso && week ? (await lerRazao(store, saveId, week, "g"))[iso] ?? 0 : 0;
@@ -15940,10 +16063,12 @@ function emLotes(itens, n) {
 __name(emLotes, "emLotes");
 async function getRank(env, season, id) {
   const raw = await kvOrThrow(env).get(`rank:${season}:${id}`);
-  return raw ? JSON.parse(raw) : { points: 0, wins: 0, losses: 0, day: today2(), matchesToday: 0 };
+  const rec = raw ? JSON.parse(raw) : null;
+  return rec && rankVale(season, rec) ? rec : { points: 0, wins: 0, losses: 0, day: today2(), matchesToday: 0 };
 }
 __name(getRank, "getRank");
 async function putRank(env, season, id, rec) {
+  rec = carimbarRank(season, rec);
   await kvOrThrow(env).put(`rank:${season}:${id}`, JSON.stringify(rec), { expirationTtl: 86400 * 120, metadata: { pts: Number(rec?.points) || 0 } });
   if (!(await adminSaveIds(env)).has(id)) await indexarPontos(env, season, id, rec?.points);
 }
@@ -16631,6 +16756,7 @@ async function handleCommunity(context) {
     return json3({ opponents, me: { duel: publicDuel(meSide) }, matchesLeft: Math.max(0, matchesLeft), ...id ? { rerolled: quer || await rerollUsado(env, id) } : {} });
   }
   const matchContext = /* @__PURE__ */ __name(async () => {
+    if (rankedFechado()) return { res: json3({ error: "ranked closed", reopensAt: RANKED_REABRE_MS }, 403) };
     const { opponentId } = body;
     if (!VALID_ID4.test(id || "") || !VALID_ID4.test(opponentId || "")) return { res: json3({ error: "invalid id" }, 400) };
     const denied = await denyUnlessOwner(id);
@@ -16985,6 +17111,7 @@ async function handleCommunity(context) {
         } catch {
           continue;
         }
+        if (!rankVale(season, rec)) continue;
         allPoints.push({ owner: k.slice(`rank:${season}:`.length), points: Number(rec.points) || 0 });
         const ownerSave = k.slice(`rank:${season}:`.length);
         if (isHidden(p)) {
@@ -17073,6 +17200,7 @@ async function handleCommunity(context) {
       } catch {
         continue;
       }
+      if (!rankVale(season, rec)) continue;
       rows.push({ id: k.slice(`rank:${season}:`.length), points: Number(rec?.points) || 0 });
     }
     rows.sort((a, b) => b.points - a.points);
@@ -17419,7 +17547,7 @@ async function handleCommunity(context) {
   if (action === "gifts" && method === "GET") {
     const denied = await denyUnlessOwner(id);
     if (denied) return denied;
-    const comGid = /* @__PURE__ */ __name((lista2) => (Array.isArray(lista2) ? lista2 : []).filter((g) => g && typeof g === "object").map((g, i2) => typeof g.gid === "string" && g.gid ? g : { ...g, gid: `${g.at}:${g.from}:${g.bits}:${i2}` }), "comGid");
+    const comGid = /* @__PURE__ */ __name((lista3) => (Array.isArray(lista3) ? lista3 : []).filter((g) => g && typeof g === "object").map((g, i2) => typeof g.gid === "string" && g.gid ? g : { ...g, gid: `${g.at}:${g.from}:${g.bits}:${i2}` }), "comGid");
     const lerLista = /* @__PURE__ */ __name(async () => {
       const raw = await kvOrThrow(env).get(`gifts:${id}`);
       if (!raw) return [];
@@ -17471,15 +17599,15 @@ async function handleCommunity(context) {
     }
     const alvo = new Set(gids);
     const raw = await kvOrThrow(env).get(`gifts:${id}`);
-    let lista2 = [];
+    let lista3 = [];
     try {
-      lista2 = raw ? JSON.parse(raw) : [];
+      lista3 = raw ? JSON.parse(raw) : [];
     } catch {
-      lista2 = [];
+      lista3 = [];
     }
-    if (!Array.isArray(lista2)) lista2 = [];
+    if (!Array.isArray(lista3)) lista3 = [];
     const gidDe = /* @__PURE__ */ __name((g, i2) => typeof g.gid === "string" && g.gid ? g.gid : `${g.at}:${g.from}:${g.bits}:${i2}`, "gidDe");
-    const validos = lista2.filter((g) => g && typeof g === "object");
+    const validos = lista3.filter((g) => g && typeof g === "object");
     const restantes = validos.filter((g, i2) => !alvo.has(gidDe(g, i2)));
     const removed = validos.length - restantes.length;
     if (removed > 0) {
@@ -17691,6 +17819,20 @@ async function onRequest5({ request, env }) {
   return json4({ error: "Method not allowed" }, 405);
 }
 __name(onRequest5, "onRequest");
+
+// api/_flaskShop.js
+var FLASK_PRICE = 60;
+var FLASK_GIFT = 3;
+async function claimFlaskGift(env, saveId, opId) {
+  return comTravaDoEnt(env, saveId, async () => {
+    const ent = await readEntitlement(env, saveId);
+    if (ent.flaskGiftOp) return ent.flaskGiftOp === opId ? { ok: true, qty: FLASK_GIFT } : { ok: false, reason: "already" };
+    ent.flaskGiftOp = opId;
+    await writeEntitlement(env, saveId, ent);
+    return { ok: true, qty: FLASK_GIFT };
+  });
+}
+__name(claimFlaskGift, "claimFlaskGift");
 
 // api/_essenceShop.js
 var ESSENCE_MAX_PER_ELEMENT = 1e6;
@@ -18019,6 +18161,7 @@ async function onRequestPostBruto3({ request, env }) {
   const view = /* @__PURE__ */ __name((ent) => admin ? adminPublicView(publicView(ent)) : { ...betaFull ? betaFullPublicView(publicView(ent)) : publicView(ent), admin: false }, "view");
   if (action === "spend") {
     if (body?.reason === "exchange-bits") return json5({ ok: false, reason: "exchange-moved", error: "gone" }, 404);
+    if (String(body?.opId ?? "").startsWith("flask-")) return json5({ ok: false, reason: "bad-op" }, 400);
     const amount = Number(body?.amount);
     if (admin) {
       if (!Number.isInteger(amount) || amount <= 0) return json5({ ok: false, reason: "insufficient" }, 402);
@@ -18068,6 +18211,25 @@ async function onRequestPostBruto3({ request, env }) {
     if (!admin) await store?.put(replayKey, JSON.stringify(out), { expirationTtl: 24 * 60 * 60 });
     log2("essence-buy", saveId, { element, qty, price, admin });
     return json5(out);
+  }
+  if (action === "buy-flask" || action === "claim-flask-gift") {
+    const opId = body?.opId;
+    if (typeof opId !== "string" || !/^[A-Za-z0-9_-]{8,58}$/.test(opId)) return json5({ ok: false, reason: "bad-op" }, 400);
+    if (action === "claim-flask-gift") {
+      const r = await claimFlaskGift(env, saveId, opId);
+      log2("flask-gift", saveId, { ok: r.ok });
+      return json5(r, r.ok ? 200 : 409);
+    }
+    let ent;
+    if (admin) {
+      logAdminSession("buy-flask");
+      ent = await readEntitlement(env, saveId);
+    } else {
+      ent = await spendCredits(env, saveId, FLASK_PRICE, `flask-${opId}`);
+      if (!ent) return json5({ ok: false, reason: "insufficient" }, 402);
+    }
+    log2("flask-buy", saveId, { price: FLASK_PRICE, admin });
+    return json5({ ok: true, qty: 1, price: FLASK_PRICE, ...view(ent) });
   }
   if (action === "buy-recovery") {
     const r = await buyRecovery(env, saveId, body?.kind, body?.opId, { admin });
@@ -18223,25 +18385,74 @@ __name(hashToken, "hashToken");
 // api/_freeGen.js
 var FREEGEN_PREFIX = "freeGen:";
 var freeGenKey = /* @__PURE__ */ __name((saveId) => `${FREEGEN_PREFIX}${saveId}`, "freeGenKey");
-async function freeRookie(store, saveId, generate) {
+var FREEGEN_LEASE_MS = 10 * 6e4;
+var FALLBACK = (
+  /** @type {const} */
+  { image: null, fallback: true }
+);
+async function reservar2(env, saveId) {
+  if (!env.DB) {
+    console.error("free-rookie: sem D1, gera\xE7\xE3o recusada");
+    return null;
+  }
+  const row = `freegen:${saveId}`;
+  const agora = Date.now();
+  await env.DB.prepare("DELETE FROM order_claims WHERE order_id = ? AND expires_at IS NOT NULL AND expires_at <= ?").bind(row, agora).run();
+  try {
+    await env.DB.prepare("INSERT INTO order_claims (order_id, save_id, claimed_at, expires_at) VALUES (?, ?, ?, ?)").bind(row, saveId, agora, agora + FREEGEN_LEASE_MS).run();
+  } catch (err2) {
+    if (!ehViolacaoDeChave(err2)) throw err2;
+    return null;
+  }
+  return {
+    soltar: /* @__PURE__ */ __name(() => env.DB.prepare("DELETE FROM order_claims WHERE order_id = ?").bind(row).run(), "soltar"),
+    fixar: /* @__PURE__ */ __name(() => env.DB.prepare("UPDATE order_claims SET expires_at = ? WHERE order_id = ?").bind(null, row).run(), "fixar")
+  };
+}
+__name(reservar2, "reservar");
+async function freeRookie(env, saveId, generate) {
+  const store = kvOrThrow(env);
   const k = freeGenKey(saveId);
-  const raw = await store.get(k);
-  if (raw) {
+  const pronta = /* @__PURE__ */ __name(async () => {
+    const raw = await store.get(k);
+    if (!raw) return null;
     try {
       const g = JSON.parse(raw);
-      if (g?.image) return { image: g.image, cached: true };
+      return g?.image ? { image: g.image, cached: true } : null;
     } catch {
+      return null;
+    }
+  }, "pronta");
+  const antes = await pronta();
+  if (antes) return antes;
+  const reserva = await reservar2(env, saveId);
+  if (!reserva) return await pronta() ?? FALLBACK;
+  let entregue = false;
+  try {
+    let r = null;
+    try {
+      r = await generate();
+    } catch {
+      r = null;
+    }
+    if (!r?.image) return FALLBACK;
+    await store.put(k, JSON.stringify({ image: r.image, provider: r.provider ?? null, at: Date.now() }));
+    entregue = true;
+    try {
+      await reserva.fixar();
+    } catch (err2) {
+      console.error("free-rookie: reserva n\xE3o fixada", err2?.message);
+    }
+    return { image: r.image, cached: false };
+  } finally {
+    if (!entregue) {
+      try {
+        await reserva.soltar();
+      } catch (err2) {
+        console.error("free-rookie: reserva n\xE3o devolvida (vence sozinha)", err2?.message);
+      }
     }
   }
-  let r = null;
-  try {
-    r = await generate();
-  } catch {
-    r = null;
-  }
-  if (!r?.image) return { image: null, fallback: true };
-  await store.put(k, JSON.stringify({ image: r.image, provider: r.provider ?? null, at: Date.now() }));
-  return { image: r.image, cached: false };
 }
 __name(freeRookie, "freeRookie");
 
@@ -18251,6 +18462,7 @@ async function onRequestPost6({ request, env }) {
   if (!corpo || typeof corpo.id !== "string" || typeof corpo.formId !== "string" || typeof corpo.prompt !== "string") {
     return Response.json({ error: "bad-request" }, { status: 400 });
   }
+  if (corpo.formId !== "rookie") return Response.json({ error: "invalid-form-id" }, { status: 400 });
   const auth = await authorizeSaveAccess(request, env, corpo.id);
   if (!auth.ok) return Response.json({ error: auth.reason }, { status: authStatus(auth) });
   const { id, formId, prompt, promptFallback } = corpo;
@@ -18264,7 +18476,7 @@ async function onRequestPost6({ request, env }) {
     const r = await onRequestPost3({ request: req2, env: { ...env, __freeGen: true } });
     return r.ok ? await r.json().catch(() => null) : null;
   }, "generate");
-  const out = await freeRookie(kvOrThrow(env), id, generate);
+  const out = await freeRookie(env, id, generate);
   return Response.json(out);
 }
 __name(onRequestPost6, "onRequestPost");
@@ -19348,8 +19560,8 @@ async function formaAnteriorDoSave(env, saveId, formId) {
   }
   for (const id of candidatas) {
     const el = s.formaAltEquipada?.[id];
-    const lista2 = s.formasAlt?.[id];
-    const alternativa = el && nivelDe(id) !== "rookie" && lista2?.length && lista2[0] !== el;
+    const lista3 = s.formasAlt?.[id];
+    const alternativa = el && nivelDe(id) !== "rookie" && lista3?.length && lista3[0] !== el;
     for (const k of [alternativa ? `${id}@${el}` : id, id]) {
       const escondida = lib.pendingTune?.formId === k || Array.isArray(lib.reverted) && lib.reverted.includes(k);
       const arte = (escondida ? lib.previousSprites?.[k] : null) ?? lib.sprites[k];
@@ -19598,7 +19810,7 @@ function enforceArenaSeason(incoming, stored, nowMs = Date.now()) {
   return { ladder: enforceArenaLadder(incoming?.ladder, stored?.ladder), season: sSt ?? inOk };
 }
 __name(enforceArenaSeason, "enforceArenaSeason");
-var riftLayersKey = /* @__PURE__ */ __name((month2, saveId) => `riftlayers:${month2}:${saveId}`, "riftLayersKey");
+var riftLayersKey = /* @__PURE__ */ __name((month2, saveId) => `riftlayers:${periodoDoRift(month2)}:${saveId}`, "riftLayersKey");
 var monthOf = /* @__PURE__ */ __name((nowMs) => new Date(nowMs).toISOString().slice(0, 7), "monthOf");
 var prevMonthOf = /* @__PURE__ */ __name((nowMs) => {
   const d = new Date(nowMs);
@@ -19643,7 +19855,7 @@ async function bumpRiftLayers(store, saveId, antes, depois, nowMs = Date.now(), 
   let l = await readRiftLastro(store, saveId, nowMs, month2);
   const recDepois = num3(ctx.recordDepois, 0, DUNGEON_MAX_LAYER);
   if (!l) {
-    const ant = await readRiftLastro(store, saveId, nowMs, prevMonthOf(nowMs)).catch(() => null);
+    const ant = periodoDoRift(month2, nowMs) !== month2 ? null : await readRiftLastro(store, saveId, nowMs, prevMonthOf(nowMs)).catch(() => null);
     const rec0 = ant ? Math.max(ant.rec, ant.base + ant.n - 1) : num3(ctx.recordAntes, 0, DUNGEON_MAX_LAYER);
     l = { n: 0, base: riftStartLayer(rec0), rec: rec0, d: day2, dn: 0 };
   }
@@ -19676,7 +19888,7 @@ function prevMonthKey(now = /* @__PURE__ */ new Date()) {
 __name(prevMonthKey, "prevMonthKey");
 async function readEntries(env, store, pk) {
   const admins = await adminSaveIdsSeguro(env);
-  const prefix = `rk:${RIFT_GAME}:${pk}:`;
+  const prefix = `rk:${RIFT_GAME}:${periodoDoRift(pk)}:`;
   const out = [];
   let cursor;
   for (let p = 0; p < 5; p++) {
@@ -19809,7 +20021,7 @@ async function listRiftPrizes(env) {
     const historico = [];
     for (let i2 = 1; i2 <= 3; i2++) {
       const pm = monthKey(new Date(Date.UTC(y, mo - 1 - i2, 1)));
-      const v = Number(await store.get(`rkme:${RIFT_GAME}:${pm}:${saveId}`));
+      const v = Number(await store.get(`rkme:${RIFT_GAME}:${periodoDoRift(pm)}:${saveId}`));
       if (Number.isFinite(v) && v > 0) historico.push({ month: pm, best: v });
     }
     items.push({
@@ -20094,6 +20306,7 @@ async function onRequest7(context) {
   await closeArcadeMonth(env);
   await agendarSimuladosDia(context);
   if (request.method === "POST") {
+    if (rankedFechado()) return json8({ error: "ranked closed", reopensAt: RANKED_REABRE_MS }, 403);
     const score = cleanScore(q.score, game);
     if (score === null || !scoreIsPlausible(game, score)) return json8({ error: "invalid score" }, 400);
     if (game === RIFT_GAME) {
@@ -20419,10 +20632,10 @@ function enforceEarlyAccess(state, gravado, agora) {
   const premios2 = EA_MARCOS.filter((m) => antes.includes(m.premio) || d.length >= m.dias).map((m) => m.premio);
   const avisados = EA_PREMIOS.filter((id) => premios2.includes(id) && (ids2(state.eaAvisados).includes(id) || ids2(gravado?.eaAvisados).includes(id)));
   for (const { premio, campo } of EA_MARCOS) {
-    const lista2 = Array.isArray(state[campo]) ? state[campo] : void 0;
+    const lista3 = Array.isArray(state[campo]) ? state[campo] : void 0;
     if (premios2.includes(premio)) {
-      if (!lista2?.includes(premio)) state[campo] = [...lista2 ?? [], premio];
-    } else if (lista2?.includes(premio)) state[campo] = lista2.filter((x2) => x2 !== premio);
+      if (!lista3?.includes(premio)) state[campo] = [...lista3 ?? [], premio];
+    } else if (lista3?.includes(premio)) state[campo] = lista3.filter((x2) => x2 !== premio);
   }
   if (d.length) state.eaDias = d;
   else delete state.eaDias;
@@ -20465,14 +20678,14 @@ var SAVEBAK_TTL_SECONDS = 86400 * 30;
 var SAVEBAK_MAX = 5;
 var REGRESSAO_FRACAO_XP = 0.5;
 var INTENCOES_REGRESSAO = ["restore", "rebirth", "reset"];
-var ehObjeto = /* @__PURE__ */ __name((v) => typeof v === "object" && v !== null && !Array.isArray(v), "ehObjeto");
+var ehObjeto2 = /* @__PURE__ */ __name((v) => typeof v === "object" && v !== null && !Array.isArray(v), "ehObjeto");
 function saveTemProgresso(state) {
-  if (!ehObjeto(state)) return false;
+  if (!ehObjeto2(state)) return false;
   const len = /* @__PURE__ */ __name((v) => Array.isArray(v) ? v.length : 0, "len");
   return !!state.soulmonMeta || !!state.demoCharacterId || len(state.activities) > 0 || len(state.completedTasks) > 0 || typeof state.totalXP === "number" && state.totalXP > 0;
 }
 __name(saveTemProgresso, "saveTemProgresso");
-var xpDe = /* @__PURE__ */ __name((s) => ehObjeto(s) && typeof s.totalXP === "number" && Number.isFinite(s.totalXP) ? s.totalXP : 0, "xpDe");
+var xpDe = /* @__PURE__ */ __name((s) => ehObjeto2(s) && typeof s.totalXP === "number" && Number.isFinite(s.totalXP) ? s.totalXP : 0, "xpDe");
 function detectarRegressao(gravado, novo) {
   if (!saveTemProgresso(gravado)) return null;
   if (!saveTemProgresso(novo)) return { motivo: "sem-progresso" };
@@ -20953,6 +21166,30 @@ function sanitizeConquistasPagas(raw) {
   return ACHIEVEMENT_IDS.filter((id) => raw.includes(id));
 }
 __name(sanitizeConquistasPagas, "sanitizeConquistasPagas");
+var ehObjeto3 = /* @__PURE__ */ __name((v) => typeof v === "object" && v !== null && !Array.isArray(v), "ehObjeto");
+var inteiro2 = /* @__PURE__ */ __name((v) => Number.isFinite(v) && v > 0 ? Math.min(Math.floor(v), 1e6) : 0, "inteiro");
+function sanitizeConquistasNiveisPagas(raw) {
+  if (!Array.isArray(raw)) return void 0;
+  return ACHIEVEMENT_IDS.flatMap((id) => [`${id}@2`, `${id}@3`]).filter((k) => raw.includes(k));
+}
+__name(sanitizeConquistasNiveisPagas, "sanitizeConquistasNiveisPagas");
+function sanitizeConquistaBase(raw) {
+  if (!ehObjeto3(raw)) return void 0;
+  const habitos = Object.entries(ehObjeto3(raw.habitos) ? raw.habitos : {}).slice(0, 500);
+  return {
+    diasCompletos: inteiro2(raw.diasCompletos),
+    fendas: inteiro2(raw.fendas),
+    formas: (Array.isArray(raw.formas) ? raw.formas : []).filter((f) => typeof f === "string").slice(0, 100),
+    campeoes: inteiro2(raw.campeoes),
+    habitos: Object.fromEntries(habitos.map(([id, n]) => [id, inteiro2(n)]))
+  };
+}
+__name(sanitizeConquistaBase, "sanitizeConquistaBase");
+function sanitizeConquistaContagem(raw) {
+  if (!ehObjeto3(raw)) return void 0;
+  return { evolucoes: inteiro2(raw.evolucoes), megas: inteiro2(raw.megas), elementos: sanitizeDefeatedElements(raw.elementos) ?? [] };
+}
+__name(sanitizeConquistaContagem, "sanitizeConquistaContagem");
 
 // api/_mercMission.js
 var MERC_ORDENS = ["filtrador", "tecelao", "rompente"];
@@ -21498,6 +21735,33 @@ function firstSeenMeta(metadata) {
 }
 __name(firstSeenMeta, "firstSeenMeta");
 var RENEW_AFTER_SECONDS = 86400 * 30;
+var PRERESET_TTL_SECONDS = 86400 * 90;
+async function resetarGravado(env, saveId) {
+  if (Date.now() < RESET_GERAL_CORTE_MS) return;
+  const lido = await kvOrThrow(env).getWithMetadata(saveId);
+  if (!lido?.value) return;
+  let gravado;
+  try {
+    gravado = JSON.parse(lido.value);
+  } catch {
+    return;
+  }
+  const nasceu = firstSeenMeta(lido.metadata).f;
+  if (!precisaDoResetGeral(gravado, nasceu)) return;
+  await garantirVitalicio(env, saveId);
+  await kvOrThrow(env).put(`prereset:${saveId}`, lido.value, { expirationTtl: PRERESET_TTL_SECONDS });
+  const novo = JSON.stringify(aplicarResetGeral(gravado, nasceu));
+  await kvOrThrow(env).put(saveId, novo, {
+    expirationTtl: SAVE_TTL_SECONDS2,
+    // Save sem `f` ganha a data antiga aqui: sem ela o próximo POST gravaria `f = agora` e o aparelho velho passaria pela trava 409.
+    metadata: { .../** @type {any} */
+    lido.metadata, f: nasceu ?? Math.min(Number(
+      /** @type {any} */
+      lido.metadata?.t
+    ) || RESET_GERAL_CORTE_MS - 1, RESET_GERAL_CORTE_MS - 1), t: Date.now(), r: revisionOf(lido.metadata) + 1, h: await sha256Hex5(novo) }
+  });
+}
+__name(resetarGravado, "resetarGravado");
 function revisionOf(metadata) {
   const r = metadata && typeof metadata === "object" ? (
     /** @type {any} */
@@ -21580,6 +21844,7 @@ async function onRequestBruto2({ request, env }) {
   if (betaGate(env, auth, "core")) {
     return Response.json({ error: "beta-closed", message: BETA_CLOSED_MESSAGE }, { status: 403, headers: CORS15 });
   }
+  await resetarGravado(env, saveId);
   if (request.method === "GET") {
     await garantirVitalicio(env, saveId);
     const { value: raw, metadata } = await kvOrThrow(env).getWithMetadata(saveId);
@@ -21826,6 +22091,21 @@ async function onRequestBruto2({ request, env }) {
       const q = sanitizeConquistasPagas(state.conquistasPagas);
       if (q) state.conquistasPagas = q;
       else delete state.conquistasPagas;
+    }
+    if ("conquistasNiveisPagas" in state) {
+      const q = sanitizeConquistasNiveisPagas(state.conquistasNiveisPagas);
+      if (q) state.conquistasNiveisPagas = q;
+      else delete state.conquistasNiveisPagas;
+    }
+    if ("conquistaBase" in state) {
+      const q = sanitizeConquistaBase(state.conquistaBase);
+      if (q) state.conquistaBase = q;
+      else delete state.conquistaBase;
+    }
+    if ("conquistaContagem" in state) {
+      const q = sanitizeConquistaContagem(state.conquistaContagem);
+      if (q) state.conquistaContagem = q;
+      else delete state.conquistaContagem;
     }
     if ("bossShards" in state) {
       const q = sanitizeBossShards(state.bossShards);
@@ -22141,6 +22421,9 @@ async function onRequestBruto2({ request, env }) {
         }
         console.warn("save: regressao PERMITIDA por intencao explicita", { saveIdPrefix: saveId.slice(0, 8), motivo: regressao.motivo, intencao });
       }
+    }
+    if (typeof prev?.value === "string" && prev.value.includes('"reset_geral_') && !temResetGeral(state) && !((firstSeenMeta(prev.metadata).f ?? 0) >= RESET_GERAL_CORTE_MS)) {
+      return Response.json({ error: "conflict", revision: cur }, { status: 409, headers: CORS15 });
     }
     const f = firstSeenMeta(prev?.metadata).f ?? Date.now();
     let orcamento = null;
@@ -22910,9 +23193,9 @@ function pickEssence(env, rng) {
   for (let acc = ESSENCE_SIZE_ODDS[0]; n < 3 && r >= acc; acc += ESSENCE_SIZE_ODDS[++n]) ;
   const combos = essenceCombos(base);
   while (n > 0 && !combos[n].length) n--;
-  const lista2 = combos[n];
+  const lista3 = combos[n];
   const q = rng();
-  return lista2[Math.min(lista2.length - 1, Math.floor(q * lista2.length))];
+  return lista3[Math.min(lista3.length - 1, Math.floor(q * lista3.length))];
 }
 __name(pickEssence, "pickEssence");
 var ENV_MATERIALS = {
@@ -23172,7 +23455,7 @@ async function onRequest10({ request, env }) {
 }
 __name(onRequest10, "onRequest");
 
-// ../.wrangler/tmp/pages-rNENZ5/functionsRoutes-0.4828326538223986.mjs
+// ../.wrangler/tmp/pages-PoY7LO/functionsRoutes-0.5352099816937962.mjs
 var routes = [
   {
     routePath: "/api/account",

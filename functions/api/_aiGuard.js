@@ -124,10 +124,10 @@ export const AI_LIMITS = {
   // refeitura automática por RECUSA de conteúdo (não saiu imagem) não conta na
   // forma, só no vitalício. Vitalício 15 = 11 formas + 4 de folga para recusas.
   // Renascer NÃO zera mais nada (ver `resetSpriteLifetimeOnRebirth`). Teto
-  // GLOBAL DIÁRIO 40 (Higgsfield) além do mensal de 800.
+  // GLOBAL DIÁRIO 100 (Higgsfield; era 40 até 01/12/2026) além do mensal de 800.
   // 30/11/2026 (dono): fim da liberação dos testes iniciais (21/10), voltam os números de produção. Quem passou deles só deixa de
   // gerar mais (a arte em cache continua); a liberação manual de uma forma (`sprite-admin.js`) segue funcionando para essas contas.
-  sprite: { perAccount: 6, perAccountLifetime: 15, perFormLifetime: 1, globalMonth: 800, globalDay: 40 },
+  sprite: { perAccount: 6, perAccountLifetime: 15, perFormLifetime: 1, globalMonth: 800, globalDay: 100 },
 };
 
 const day = (now = new Date()) => now.toISOString().slice(0, 10);
@@ -243,6 +243,33 @@ function lifetimeUsed(ent, bucket) {
  */
 export const VALID_FORM_ID = /^(?:bb|rookie|(?:ultra|(?:champion|ultimate|mega)-(?:power|harmony|benevolence))(?:@[a-z_]{2,24})?)$/; // `@<elemento>` = forma alternativa (05/11/2026, utils/formasAlternativas.ts)
 
+/** BB exclusivo: tentativas por conta, no total (`ent.bbTries`) e por dia UTC (`ent.bbDia`); sobrevivem à exclusão. */
+export const BB_TRIES_MAX = 9;
+export const BB_TRIES_DIA = 3;
+/** Imagens entregues por conta: a 1ª e UMA reposição, só alcançável com o cache perdido. */
+export const BB_ENTREGAS_MAX = 2;
+const bbHoje = (ent) => (ent?.bbDia?.d === day() ? Number(ent.bbDia.n) : 0);
+const bbEntregas = (ent) => Number(ent?.bbEntregas ?? (ent?.bbDone ? 1 : 0));
+/** Pedido em curso (`ent.bbEmVoo`, gravado sob a trava do entitlement): a trava KV não é atômica. Worker morto destrava no prazo. */
+export const BB_EM_VOO_MS = 5 * 60_000;
+
+/**
+ * A forma `bb` não usa o teto por forma comum (`aiForms.bb` não fecha nada: a rota já provou que não há cache nem trava, então
+ * unidade gasta = worker morto, conta antiga ou arte perdida). Fecham: entregas, tentativas no total e tentativas no dia.
+ */
+function bbRecusa(ent, saveId) {
+  const tentativas = Number(ent?.bbTries ?? 0);
+  const hoje = bbHoje(ent);
+  const entregas = bbEntregas(ent);
+  if (![tentativas, hoje, entregas].every(n => Number.isFinite(n) && n >= 0)) throw new Error('contador do bb ilegível');
+  if (entregas >= BB_ENTREGAS_MAX) return refuse(409, 'sprite-form-cap');
+  // 202 = o cliente trata como pendente (repete), não como esgotado.
+  if (Date.now() - (Number(ent?.bbEmVoo) || 0) < BB_EM_VOO_MS) return refuse(202, 'sprite-bb-pending');
+  if (tentativas < BB_TRIES_MAX) return hoje < BB_TRIES_DIA ? null : refuse(429, 'sprite-bb-daily');
+  console.error(JSON.stringify({ event: 'sprite.bb.exhausted', saveIdPrefix: String(saveId).slice(0, 8), tries: tentativas, fix: 'sprite-admin release-form bb' }));
+  return refuse(409, 'sprite-bb-exhausted');
+}
+
 /** Tira a chave ANTIGA da forma: `formUsed` já somou o valor dela na nova. */
 function foldLegacyForm(aiForms, formId) {
   const out = { ...(aiForms || {}) };
@@ -280,7 +307,7 @@ function formUsed(ent, formId) {
  * @param {number} units  quantas gerações esta chamada vai custar (a recusa de
  *   conteúdo refaz o pedido com `promptFallback` e por isso custa 2).
  * @param {{ ok: boolean, email?: string } | null} [preAuth]  autorização já feita pela rota (ver abaixo).
- * @param {{ regenPaid?: boolean } | null} [opts]  `regenPaid`: regeração paga em Créditos (sem vitalício nem teto por forma; ver `_spriteRegen.js`).
+ * @param {{ regenPaid?: boolean, semVitalicio?: boolean } | null} [opts]  `regenPaid`: regeração paga em Créditos (sem vitalício nem teto por forma; ver `_spriteRegen.js`).
  * @param {string|null|undefined} formId  a forma da árvore que está sendo
  *   desenhada. Quando vem, o teto POR FORMA (`perFormLifetime`) vale — e é ele
  *   o disjuntor de loop de retentativa numa forma só. Quando NÃO vem, os outros
@@ -297,7 +324,7 @@ function formUsed(ent, formId) {
  *   contrário — que o cliente não mandava o campo. Ficou falso na fatia 2 e
  *   virou a 9ª divergência doc↔código do projeto, a 1ª criada pela própria
  *   squad. Há guard: `src/utils/spriteGen.contract.test.ts`, achado X-8.)
- * @returns {Promise<{ ok: true, release: (motivo: string) => Promise<void> } | { ok: false, status: number, reason: string, message?: object }>}
+ * @returns {Promise<{ ok: true, release: (motivo: string, opts?: { semProvedor?: boolean }) => Promise<void> } | { ok: false, status: number, reason: string, message?: object }>}
  *   O `release` é o outro lado do par: a unidade sai debitada (a reserva precisa
  *   estar escrita para valer contra concorrência), e o chamador a DEVOLVE quando
  *   a geração não aconteceu. Ver `makeRelease` — recusa de conteúdo não devolve.
@@ -360,7 +387,8 @@ export async function guardAiRequest(request, env, bucket, saveId, units = 1, fo
   // Por isso NÃO consome o vitalício nem o teto por forma da 1ª geração gratuita (§34) — mas o diário por conta, o global mensal/diário
   // e o limite por ip-hash seguem valendo inteiros, e é isso que protege a fatura do provedor.
   const regenPaga = opts?.regenPaid === true && bucket === 'sprite';
-  const hasLifetime = !regenPaga && typeof limits.perAccountLifetime === 'number';
+  // `semVitalicio` (só a rota decide): o BB exclusivo da conta completa não conta no vitalício; forma, diário e globais valem.
+  const hasLifetime = !regenPaga && opts?.semVitalicio !== true && typeof limits.perAccountLifetime === 'number';
   // Forma só entra na conta se for uma forma que existe. Texto livre recusa —
   // numa rota que queima dinheiro, entrada que não dá para validar não passa.
   if (formId !== null && formId !== undefined) {
@@ -416,7 +444,15 @@ export async function guardAiRequest(request, env, bucket, saveId, units = 1, fo
   // continua inteira. Reusar o 402 ensinaria o cliente a desligar a árvore toda
   // por causa de um galho — que é exatamente a punição no clímax que este teto
   // existe para evitar.
-  if (hasFormCap && usedForm + units > capForm) {
+  const ehBB = hasFormCap && formId === 'bb'; // sem multiplicador de admin
+  if (ehBB) {
+    let recusa;
+    try { recusa = bbRecusa(ent, saveId); } catch (err) {
+      console.error('aiGuard: contador ilegível, recusando', err?.message);
+      return refuse(503, 'ai-quota-unavailable');
+    }
+    if (recusa) return recusa;
+  } else if (hasFormCap && usedForm + units > capForm) {
     return refuse(409, 'sprite-form-cap');
   }
   if (usedAccount + units > perAccount) {
@@ -445,9 +481,12 @@ export async function guardAiRequest(request, env, bucket, saveId, units = 1, fo
         const vida = hasLifetime ? lifetimeUsed(atual, bucket) : 0;
         const forma = hasFormCap ? formUsed(atual, formId) : 0;
         if (hasLifetime && vida + units > capLifetime) return refuse(402, 'sprite-lifetime-cap');
-        if (hasFormCap && forma + units > capForm) return refuse(409, 'sprite-form-cap');
+        const recusaBB = ehBB ? bbRecusa(atual, saveId) : null;
+        if (recusaBB) return recusaBB;
+        if (!ehBB && hasFormCap && forma + units > capForm) return refuse(409, 'sprite-form-cap');
+        if (ehBB) { atual.bbTries = (Number(atual.bbTries) || 0) + 1; atual.bbDia = { d: day(), n: bbHoje(atual) + 1 }; atual.bbEmVoo = Date.now(); }
         if (hasLifetime) atual.aiLifetime = { ...(atual.aiLifetime || {}), [bucket]: vida + units };
-        if (hasFormCap) atual.aiForms = { ...foldLegacyForm(atual.aiForms, formId), [formId]: forma + units };
+        if (hasFormCap) atual.aiForms = { ...foldLegacyForm(atual.aiForms, formId), [formId]: ehBB ? 1 : forma + units };
         await writeEntitlement(env, saveId, atual);
         return null;
       });
@@ -503,7 +542,8 @@ export async function guardAiRequest(request, env, bucket, saveId, units = 1, fo
  */
 function makeRelease(env, ctx) {
   let devolvida = false;
-  return async function release(motivo) {
+  // `semProvedor`: nada foi chamado (limite por IP, provedor não configurado), então a tentativa do bb também volta.
+  return async function release(motivo, { semProvedor = false } = {}) {
     if (devolvida) return;
     devolvida = true;
     const { saveId, bucket, units, formId, hasLifetime, hasFormCap, globalKey, globalTtl, accountKey, adminKey, dayKey } = ctx;
@@ -516,6 +556,10 @@ function makeRelease(env, ctx) {
           const ent = await readEntitlement(env, saveId);
           if (hasLifetime) ent.aiLifetime = { ...(ent.aiLifetime || {}), [bucket]: menos(lifetimeUsed(ent, bucket)) };
           if (hasFormCap) ent.aiForms = { ...foldLegacyForm(ent.aiForms, formId), [formId]: menos(formUsed(ent, formId)) };
+          if (semProvedor && hasFormCap && formId === 'bb') {
+            ent.bbTries = Math.max(0, (Number(ent.bbTries) || 0) - 1);
+            if (ent.bbDia) ent.bbDia = { ...ent.bbDia, n: Math.max(0, (Number(ent.bbDia.n) || 0) - 1) };
+          }
           await writeEntitlement(env, saveId, ent);
         });
       }
@@ -529,6 +573,22 @@ function makeRelease(env, ctx) {
       console.error('aiGuard: falha ao devolver cota reservada', err?.message);
     }
   };
+}
+
+/**
+ * Fim de um pedido do BB: `entregue` marca `bbDone` (e, com `gerada`, conta a entrega; lança se não gravar); senão devolve só a
+ * unidade da FORMA (diário, global, vitalício e tentativas do bb ficam como estão).
+ */
+export async function fecharBB(env, saveId, entregue, gerada = false) {
+  await comTravaDoEnt(env, saveId, async () => {
+    const ent = await readEntitlement(env, saveId);
+    if (entregue && !gerada && ent.bbDone && !ent.bbEmVoo) return;
+    if (gerada) ent.bbEntregas = bbEntregas(ent) + 1;
+    delete ent.bbEmVoo;
+    if (entregue) ent.bbDone = true;
+    else ent.aiForms = { ...(ent.aiForms || {}), bb: 0 };
+    await writeEntitlement(env, saveId, ent);
+  });
 }
 
 /**

@@ -79,7 +79,6 @@ import { baseFormOfKey, chaveDaFormaEquipada, elementoDaForma, equiparFormaAlt, 
 import { equiparFormaAltEstado, trocarFormaEstado } from './utils/formaEquip';
 import { spriteText } from './utils/spriteCopy';
 import { UNLOCK_NEEDED_EVENT } from './utils/unlockEvent';
-import { MAX_GENERATE_CHARACTER_USES, generateCharacterUsesLeft, spendGenerateCharacterUse } from './utils/generateCharacterUses';
 import { useRegenAparencia } from './hooks/useRegenAparencia';
 import { urlDaFormaAnterior } from './utils/referenciaVisual';
 import { useReviewWatcher } from './hooks/useReviewWatcher';
@@ -307,6 +306,8 @@ type BBPoolMod = { sortearBB: typeof import('./data/bbPool').sortearBB; BB_POOL_
 const carregarBBPool = (): Promise<BBPoolMod> => Promise.all([import('./data/bbPool'), import('./data/bbPoolArt')]).then(([a, b]) => ({ sortearBB: a.sortearBB, BB_POOL_ART: b.BB_POOL_ART }));
 import { gerarBBExclusivo, gerarBBPeloPipeline } from './utils/bbNascimento';
 import { pedirFreeRookie, sanitizeRookieExclusivo, semRookieGratis } from './utils/freeRookie';
+import { useBBExclusivo } from './hooks/useBBExclusivo';
+import { AoMontar } from './components/AoMontar';
 import type { BitsExchangeOutcome } from './utils/bitsPackCopy';
 import { ArcadeModal } from './components/play/ArcadeModal';
 import type { SalaoGame } from './components/play/PlaySheets';
@@ -349,13 +350,13 @@ const StrollNowScene = lazy(() => import('./components/StrollNowScene').then(m =
 const GuildaMapPage = lazy(() => import('./components/nav/GuildaMapPage').then(m => ({ default: m.GuildaMapPage })));
 import type { MercOrdem } from './utils/mercMissionSave';
 // Sequência do onboarding velado com etapas reais: leva Match3Game/BattleStage junto, só monta no 1º uso (fora da entrada).
-const SequenciaRevisao = lazy(() => import('./components/onboarding/sequencia/SequenciaReal').then(m => ({ default: m.SequenciaRevisao })));
 const SequenciaReal = lazy(() => import('./components/onboarding/sequencia/SequenciaReal').then(m => ({ default: m.SequenciaReal })));
 import { mostraVideoDeMarca, tocaCinematicaInicial, exigeTermo } from './utils/embedGates';
+import { deveTocarAberturaGeral, ABERTURA_GERAL_KEY } from './components/onboarding/intro/introGate';
 const SeletorIdiomaAbertura = lazy(() => import('./components/onboarding/intro/SeletorIdiomaAbertura').then(m => ({ default: m.SeletorIdiomaAbertura })));
 const IntroCinematica = lazy(() => import('./components/onboarding/intro/IntroCinematica').then(m => ({ default: m.IntroCinematica })));
 import { initialStageForNewSave, isBBStage } from './utils/bbStage';
-import { aguardandoChocar, elementoDoInicial, evolucaoPaga, gravarBBNascimento, inicialNaoEvolui, lerBBNascimento, limparBBNascimento, prontoParaChocar, veteranoPrecisaChocar, recusaGeracaoBB, revelacaoPendente, type BBNascimento } from './utils/inicioBB';
+import { aguardandoChocar, elementoDoInicial, evolucaoPaga, gravarBBNascimento, inicialNaoEvolui, lerBBNascimento, limparBBNascimento, prontoParaChocar, veteranoPrecisaChocar, revelacaoPendente, type BBNascimento } from './utils/inicioBB';
 import { grantsDeQuemNasce } from '../functions/api/_resetGeral.js';
 import { soulmonIntroLines } from './utils/soulmonIntro';
 const ChocarBB = lazy(() => import('./components/ChocarBB').then(m => ({ default: m.ChocarBB })));
@@ -721,8 +722,6 @@ export default function App() {
   const [pendingSheet, setPendingSheet] = useState<{ area: AreaId; lot: string; stallKind?: 'frames'; section?: string } | null>(null);
   /* Rodada 7 (M5): a celebração da meta do dia — liga na virada de "não" para "sim". */
   const [celebrarMeta, setCelebrarMeta] = useState(false);
-  /* ONBOARDING_VELADO: "Rever a história" das Configurações (desligado por padrão). */
-  const [reverHistoria, setReverHistoria] = useState(false);
   /* ONBOARDING_VELADO: Guilda dos Mercenarios (plano §11). Mapa próprio, aberto SÓ segurando o cristal do Mapa por 3 s (dono, 05/11/2026, secreto); cada prédio abre o NPC; escolha e confirmacao rodam em `utils/mercMission.ts`. */
   const [guildaOpen, setGuildaOpen] = useState(false);
   /* ONBOARDING_VELADO por pessoa: o interruptor de build OU o teste do servidor (`/api/velado-teste`, só chega depois do login).
@@ -790,16 +789,17 @@ export default function App() {
     const url = bb ? pool.BB_POOL_ART[bb.sprite] : undefined;
     return bb && url ? { url, formId: 'bb' } : null;
   }, [saveId]);
-  /* D31: quem JÁ ENTRA pagante (entitlement `paid` agora) ganha o BB exclusivo gerado; free/falha/estouro = null (cai no pool, D30). */
+  /* D31: pagante ganha o BB exclusivo gerado. `null` (= pool, D30) SÓ com free confirmado; falha/estouro/tier desconhecido = 'esperar'. */
   const obterBBExclusivo = useCallback(async (prompts?: { imagePrompt: string; imagePromptFallback: string }) => {
     if (initialStageForNewSave() !== 'bb' || !prompts) return null;
     const ent = await fetchEntitlement().catch(() => null);
+    if (ent && ent.tier !== 'paid') return null;
     const url = await gerarBBExclusivo({
       pago: ent?.tier === 'paid',
       prompts,
       gerar: gerarBBPeloPipeline,
     });
-    return url ? { url, formId: 'bb' } : null;
+    return url ? { url, formId: 'bb' } : 'esperar' as const;
   }, []);
   const [editModalOpen, setEditModalOpen] = useState(false);
   /** P4 — "Equilibrar minha semana". Só abre por gesto; nunca sozinho. */
@@ -1804,39 +1804,34 @@ export default function App() {
     setUnlockReasonRaw(reason);
   }, [demo, refuseDemo]);
 
-  /* INÍCIO BB (dono, 17/11/2026; `utils/inicioBB.ts`) — o BB de nascimento chega DEPOIS de o jogo abrir: pago pede o BB
-     exclusivo (D31, com o pool de reserva); free recebe o do pool (D30), filtrado pelo elemento do inicial que ele vai virar.
-     Uma vez por abertura; se nada vier, o marcador sai e o Soulmon não fica preso no cristal. */
-  const bbPedidoRef = useRef(false);
+  /* INÍCIO BB (dono, 17/11/2026; `utils/inicioBB.ts`) — o BB de nascimento chega DEPOIS de o jogo abrir (`useBBExclusivo`):
+     pago = BB exclusivo (o cristal espera, nunca o do pool); free = pool (D30), pelo elemento do inicial que ele vai virar. */
   const veteranoMarcadoRef = useRef(false); // uma vez por abertura: sem arte, o marcador sai e não volta em laço
   useEffect(() => {
     if (!hasCompletedOnboarding || veteranoMarcadoRef.current || !veteranoPrecisaChocar(gameState, spriteBB, bbNasc)) return;
     veteranoMarcadoRef.current = true;
-    const m: BBNascimento = { pago: false }; // arte do pool: custo zero
+    const m: BBNascimento = { pago: false }; // só põe no cristal; quem é pago o `useBBExclusivo` pergunta ao servidor
     gravarBBNascimento(m); setBbNasc(m);
   }, [hasCompletedOnboarding, gameState.evolutionStage, gameState.grants, spriteBB, bbNasc]);
-  useEffect(() => {
-    if (!hasCompletedOnboarding || !bbNasc || !bbNoCristal || spriteBB || bbPedidoRef.current) return;
-    bbPedidoRef.current = true;
-    const pedido = bbNasc;
-    const elemento = isStarterId(gameState.demoCharacterId) ? elementoDoInicial(gameState.demoCharacterId) : gameState.soulmonMeta?.dominantElement;
-    void (async () => {
-      let url: string | null = null;
-      // Só no nascimento (`recusaGeracaoBB`, o mesmo critério do servidor): fora dele, o pool.
-      if (pedido.pago && pedido.prompts && !recusaGeracaoBB(gameState)) url = (await obterBBExclusivo(pedido.prompts).catch(() => null))?.url ?? null;
-      if (!url) {
-        if (!bbPoolRef.current) bbPoolRef.current = await carregarBBPool().catch(() => null);
-        url = obterBBDoSorteio({ elemento })?.url ?? null;
-      }
-      if (url) {
-        const dayKey = playerDayKey(new Date(), gameState.playerDayTz);
-        updateSpriteLibrary(prev => recordSprite(prev, { url: url as string, formId: 'bb', at: Date.now() }, { adopt: 'now', dayKey }));
-      } else {
-        limparBBNascimento();
-        setBbNasc(null);
-      }
-    })();
-  }, [hasCompletedOnboarding, bbNasc, bbNoCristal, spriteBB, gameState.demoCharacterId, gameState.soulmonMeta?.dominantElement, obterBBExclusivo, obterBBDoSorteio, updateSpriteLibrary]);
+  const [toasterMontado, setToasterMontado] = useState(false);
+  useBBExclusivo({
+    podeAvisar: toasterMontado,
+    ativo: hasCompletedOnboarding,
+    state: gameState,
+    marcador: bbNasc,
+    noCristalSemArte: bbNoCristal && !spriteBB,
+    isPt: language === 'pt-BR',
+    adotar: url => {
+      const dayKey = playerDayKey(new Date(), gameState.playerDayTz);
+      updateSpriteLibrary(prev => recordSprite(prev, { url, formId: 'bb', at: Date.now() }, { adopt: 'now', dayKey }));
+    },
+    doPool: async () => {
+      const elemento = isStarterId(gameState.demoCharacterId) ? elementoDoInicial(gameState.demoCharacterId) : gameState.soulmonMeta?.dominantElement;
+      if (!bbPoolRef.current) bbPoolRef.current = await carregarBBPool().catch(() => null);
+      return obterBBDoSorteio({ elemento })?.url ?? null;
+    },
+    desistir: () => { limparBBNascimento(); setBbNasc(null); },
+  });
   const chocarAberto = hasCompletedOnboarding && prontoParaChocar(bbNasc, gameState.evolutionStage, spriteBB);
   const terminarChocar = useCallback(() => { limparBBNascimento(); setBbNasc(null); }, []);
   const nomeDoBB = soulmonDisplayName(gameState.soulmonMeta)
@@ -5826,12 +5821,6 @@ export default function App() {
     setUpgradeRitual(true);
   }, [syncEntitlement]);
 
-  const [generatingCharacter, setGeneratingCharacter] = useState(false);
-  /** Espera depois do toque: ~ o tempo estimado de o Higgsfield gerar o desenho e ele chegar ao app (21/10/2026, dono). */
-  const GENERATE_CHARACTER_COOLDOWN_MS = 4 * 60 * 1000;
-  const [generateUntil, setGenerateUntil] = useState<number>(() => Number(readLocal(STORAGE_KEYS.GENERATE_CHARACTER_UNTIL)) || 0);
-  const [generateUsesLeft, setGenerateUsesLeft] = useState<number>(() => generateCharacterUsesLeft());
-
   // Fim do ritual pós-compra: troca SÓ a criatura. Estágio, atividades,
   // tarefas, Bits e histórico continuam de pé — mandar quem acabou de pagar de
   // volta pro Rookie seria punir a compra (diferente do reroll, que é escolha
@@ -5841,10 +5830,6 @@ export default function App() {
     revealSprite?: { url: string; formId: string; at: number },
   ) => {
     setUpgradeRitual(false);
-    setGenerateUsesLeft(spendGenerateCharacterUse());
-    const ate = Date.now() + GENERATE_CHARACTER_COOLDOWN_MS;
-    writeLocal(STORAGE_KEYS.GENERATE_CHARACTER_UNTIL, String(ate));
-    setGenerateUntil(ate);
     const GENERIC_LINES = STARTER_IDS;
     const genericLine = GENERIC_LINES[hashString(String(result.seed)) % GENERIC_LINES.length];
     writeLocal(STORAGE_KEYS.EGG_TYPE, genericLine);
@@ -7677,73 +7662,6 @@ export default function App() {
     return () => window.removeEventListener(UNLOCK_NEEDED_EVENT, abrir);
   }, [gameState.accountTier]);
 
-  const handleGenerateCharacter = useCallback(async () => {
-    if (generatingCharacter || Date.now() < generateUntil || generateUsesLeft <= 0) return;
-    if (isDemoMode(gameState)) {
-      toast.error(language === 'pt-BR' ? 'Saia da demo e entre com a sua conta para gerar o seu Soulmon.' : 'Leave the demo and sign in with your account to generate your Soulmon.');
-      return;
-    }
-    setGeneratingCharacter(true);
-    try {
-      const ent = await fetchEntitlement();
-      const pago = ent ? ent.tier === 'paid' : gameState.accountTier === 'paid';
-      if (!pago) { setUnlockReason('evolution'); return; }
-      if (ent && gameState.accountTier !== 'paid') setGameState(prev => ({ ...prev, credits: ent.credits, accountTier: ent.tier }));
-      if ((gameState.soulmonStages?.length ?? 0) === 0 || gameState.demoCharacterId) { setUpgradeRitual(true); return; }
-      let stagesParaGerar = gameState.soulmonStages;
-      const saved = readJson<(OracleInput & { seed: number; readings?: number }) | null>(STORAGE_KEYS.SOULMON_PROFILE, null);
-      let novoResultado: OracleResult | null = null;
-      if (saved) {
-        const leituras = Number(saved.readings ?? 0) + 1;
-        const newSeed = ((Number(saved.seed ?? 0) + Math.imul(leituras, 0x9e3779b9)) >>> 0) || 1;
-        try {
-          if (saved.soulProfile) {
-            const { generateOracleComplete } = await import('./utils/soulProfile');
-            novoResultado = (await generateOracleComplete(saved, newSeed)).result;
-          } else {
-            const { generateOracleAsync } = await import('./utils/oracle/gerar');
-            novoResultado = await generateOracleAsync(saved, newSeed);
-          }
-          stagesParaGerar = novoResultado.creature.stages;
-          writeJson(STORAGE_KEYS.SOULMON_PROFILE, { ...saved, seed: novoResultado.seed, readings: leituras });
-        } catch {
-          novoResultado = null;
-        }
-      }
-      // "Gerar personagem" usa o MESMO construtor de prompt da evolução: o elemento efetivo (poção/forma trocada/registro do estágio) entra nas palavras-chave.
-      await carregarDescritoresElemento(); // as pistas de elemento vêm de um chunk lazy (orçamento de bytes)
-      const elGer = elementoParaGerar(novoResultado?.dominantElement, gameState.elementoJornada, gameState.soulmonMeta?.dominantElement);
-      stagesParaGerar = stagesComElemento(stagesParaGerar, elGer.jornada, pocoesDoSprite, elGer.base, formasDasPocoes(gameState));
-      // A sprite nasce na chave da forma EQUIPADA (`estágio` = original, `estágio@elemento` = forma alternativa): nunca por cima de outra.
-      if (!spriteGen.force(chaveAtual, stagesParaGerar)) {
-        toast.error(language === 'pt-BR' ? 'Já há uma geração em andamento. Aguarde um pouco.' : 'A generation is already running. Please wait a bit.');
-        return;
-      }
-      if (novoResultado) {
-        const res = novoResultado;
-        setGameState(prev => ({
-          ...prev,
-          soulmonStages: res.creature.stages,
-          soulmonMeta: {
-            ...prev.soulmonMeta,
-            seed: res.seed,
-            baseName: res.creature.baseName,
-            dominantElement: res.dominantElement,
-            dominantAlignment: res.dominantAlignment,
-            dominantRealm: res.dominantRealm,
-          },
-        }));
-      }
-      setGenerateUsesLeft(spendGenerateCharacterUse());
-      const ate = Date.now() + GENERATE_CHARACTER_COOLDOWN_MS;
-      writeLocal(STORAGE_KEYS.GENERATE_CHARACTER_UNTIL, String(ate));
-      setGenerateUntil(ate);
-      toast.success(language === 'pt-BR' ? 'Gerando o seu Soulmon… pode levar alguns minutos.' : 'Generating your Soulmon… this can take a few minutes.');
-    } finally {
-      setGeneratingCharacter(false);
-    }
-  }, [generatingCharacter, generateUntil, generateUsesLeft, GENERATE_CHARACTER_COOLDOWN_MS, gameState, spriteGen, language, setGameState, setUnlockReason]);
-
   // Handle reset onboarding (DEBUG ONLY)
   const handleResetOnboarding = () => setResetOnboardingOpen(true);
   const handleConfirmResetOnboarding = () => {
@@ -7988,6 +7906,11 @@ export default function App() {
   // chamada de rede por minuto (login, geração da criatura, compra) — não
   // sabiam dizer que estavam offline. O mesmo selo, acima dos três `return`.
   const selo = <OfflineSeal language={language} topOffset={8} />;
+
+  // Opening para todos (dono, 01/12/2026): conta antiga vê UMA vez, antes do ChocarBB e de qualquer modal (retorno cedo, com Pular).
+  if (!isEmbedMode() && deveTocarAberturaGeral(hasCompletedOnboarding, gameState.coachSeen)) {
+    return <Suspense fallback={null}><IntroCinematica language={language} onDone={() => setGameState(prev => markCoachSeen(prev, ABERTURA_GERAL_KEY))} /></Suspense>;
+  }
 
   // Opening antes do login, só na 1ª abertura de quem é novo (com Pular). Retorno cedo: nada da fila de apresentação monta por cima.
   if (!hasCompletedOnboarding && introCinePendente) {
@@ -9767,13 +9690,6 @@ export default function App() {
                 }} />
             </Suspense>
           )}
-          {reverHistoria && <Suspense fallback={null}><SequenciaRevisao language={language} onDone={() => setReverHistoria(false)} ligacoes={{
-            maxActivities: activityCap,
-            spriteUrl: displaySprite(spriteVisor, gameState.evolutionStage)?.url ?? getSpriteForStage(gameState.evolutionStage, petLine),
-            petName: soulmonDisplayName(gameState.soulmonMeta) || undefined,
-            evolutionStage: gameState.evolutionStage,
-            demoCharacterId: gameState.demoCharacterId,
-          }} /></Suspense>}
           {reverIntro && <Suspense fallback={null}><IntroCinematica language={language} onDone={() => setReverIntro(false)} /></Suspense>}
           {pane === 'settings' && (
             <Suspense fallback={<ScreenSkeleton language={language} />}><SettingsPage
@@ -9808,7 +9724,6 @@ export default function App() {
               voiceMode={gameState.soulmonVoiceMode ?? 'complementar'}
               onChangeVoiceMode={(m) => setGameState(prev => ({ ...prev, soulmonVoiceMode: m }))}
               gm={isAdmin ? gmActions : undefined}
-              generateCharacter={{ onGenerate: handleGenerateCharacter, until: generateUntil, usesLeft: generateUsesLeft, maxUses: MAX_GENERATE_CHARACTER_USES }}
               profile={{
                 saveId,
                 email: readLocal(STORAGE_KEYS.USER_EMAIL),
@@ -9839,7 +9754,6 @@ export default function App() {
               demo={demo ? { onLeave: handleLeaveDemo } : undefined}
               onOpenOracle={() => goTo('page:oracle')}
               onResetOnboarding={handleResetOnboarding}
-              onReplayStory={() => setReverHistoria(true)}
               onReplayIntro={() => setReverIntro(true)}
               useAI={useAI}
               onToggleAI={() => setUseAI(!useAI)}
@@ -11000,6 +10914,8 @@ export default function App() {
         </Suspense>
       )}
       <Toaster richColors />
+      {/* Depois do Toaster: o efeito deste roda com ele já inscrito. */}
+      <AoMontar avisar={setToasterMontado} />
     </div>
     </WakeToEnterProvider>
   );

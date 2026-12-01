@@ -212,6 +212,24 @@ export async function claimFlaskGift(): Promise<{ ok: true; qty: number } | { ok
   return postDeFrasco('claim-flask-gift', 'flask-gift');
 }
 
+export type SurveyReply =
+  | { ok: true; done: boolean; element?: string; delivered?: boolean; hasSave?: boolean }
+  | { ok: false; reason: string };
+
+/** QUESTIONÁRIO DA VESCA (`functions/api/_survey.js`): sem `body` consulta; com `body` envia ou confirma. Repetir é seguro (1x no servidor). */
+export async function surveyCall(action: 'survey' | 'survey-submit' | 'survey-ack', body?: Record<string, unknown>): Promise<SurveyReply> {
+  const id = currentSaveId();
+  if (!id) return { ok: false, reason: 'no-save' };
+  try {
+    const res = await fetch(`/api/entitlements?action=${action}${body ? '' : `&id=${encodeURIComponent(id)}`}`, body
+      ? { method: 'POST', headers: { 'Content-Type': 'application/json', ...(await authHeaders()) }, body: JSON.stringify({ ...body, id }) }
+      : { headers: await authHeaders() });
+    const data = await res.json().catch(() => null);
+    if (!res.ok || data?.ok !== true) return { ok: false, reason: typeof data?.reason === 'string' ? data.reason : 'error' };
+    return data as SurveyReply;
+  } catch { return { ok: false, reason: 'network' }; }
+}
+
 /** POST com `opId` pendente e um reenvio quando a resposta se perde (o servidor deduplica). */
 async function postDeFrasco(action: string, operacao: string): Promise<{ ok: true; ent?: Entitlement; qty: number } | { ok: false; reason: string }> {
   const id = currentSaveId();

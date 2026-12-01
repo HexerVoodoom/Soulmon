@@ -11,7 +11,7 @@
  *    que nasceu BB. A marca de "nasceu BB" é o próprio save (`unlockedEvolutions` contém `'bb'`), sem campo novo.
  */
 import { isBBStage, BB_STAGE } from './bbStage';
-import { temResetGeral } from '../../functions/api/_resetGeral.js';
+import { temResetGeral, semBBProprio } from '../../functions/api/_resetGeral.js';
 import { evolutionPaywalled } from './evolutionPaywall';
 import { isStarterId, STARTER_IDS, type StarterId } from './sprites';
 import { STARTER_ELEMENT } from './starterElements';
@@ -91,6 +91,39 @@ export function limparBBNascimento(): void {
 /** Veterano que voltou ao BB pelo reset geral não tem marcador nem arte do BB: precisa dos dois para chocar. */
 export function veteranoPrecisaChocar(s: { grants?: Record<string, unknown>; evolutionStage?: unknown }, spriteBB: string | undefined | null, marcador: BBNascimento | null): boolean {
   return !marcador && !spriteBB && isBBStage(s.evolutionStage) && temResetGeral(s);
+}
+
+/** Prefixo que transforma o prompt do rookie na versão bebê (veterano não tem `bbPrompts` no save). */
+const COMO_BEBE = 'Draw the BABY version of the creature described below: a tiny newborn baby creature, very round and chubby, soft blob-like body, '
+  + 'the smallest, cutest form of its species. Keep the same species, colors and markings; ignore the age, size and pose of the description. ';
+
+export interface IdentidadeBB { imagePrompt: string; imagePromptFallback: string; referencia?: string }
+
+/** De que se desenha o BB exclusivo: os prompts do nascimento, ou o rookie do save. Sem nenhum (inicial/demo) = null: não gera. */
+export function identidadeDoBB(
+  s: { soulmonStages?: readonly { stage: string; imagePrompt?: string; imagePromptFallback?: string }[] | null; spriteLibrary?: { sprites?: Record<string, { url?: string } | undefined> } | null },
+  marcador: BBNascimento | null,
+): IdentidadeBB | null {
+  if (marcador?.prompts) return marcador.prompts;
+  const r = s.soulmonStages?.find(st => st.stage === 'rookie');
+  if (!r?.imagePrompt) return null;
+  const referencia = s.spriteLibrary?.sprites?.rookie?.url;
+  return {
+    imagePrompt: COMO_BEBE + r.imagePrompt,
+    imagePromptFallback: COMO_BEBE + (r.imagePromptFallback || r.imagePrompt),
+    ...(referencia ? { referencia } : {}),
+  };
+}
+
+/**
+ * Há BB exclusivo a pedir? No cristal sem arte (nascimento), ou save do reset sem BB próprio (sem arte ou do pool), em
+ * qualquer estágio. QUEM recebe (conta completa) é o entitlement do servidor que diz, nunca este predicado.
+ */
+export function bbExclusivoPendente(
+  s: Parameters<typeof identidadeDoBB>[0] & { grants?: Record<string, unknown> },
+  noCristalSemArte: boolean,
+): boolean {
+  return noCristalSemArte || (temResetGeral(s) && semBBProprio(s) && !!identidadeDoBB(s, null));
 }
 
 /** O Soulmon ainda está no cristal esperando o chocar (com ou sem a arte do BB pronta). */

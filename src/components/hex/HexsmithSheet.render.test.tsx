@@ -12,7 +12,7 @@ import { GameStateProvider, useGameState } from '../../contexts/GameStateContext
 import { STORAGE_KEYS } from '../../utils/storageKeys';
 import { HEX_COSTS, HEX_SLOTS } from '../../utils/hexsmith';
 import { elementsMatchingBases, potionKey } from '../../utils/elementPotion';
-import { ALL_ELEMENT_IDS } from '../../utils/elementDex';
+import { ESSENCE_ELEMENT_IDS } from '../../utils/elementDex';
 import { hexRefusalText } from '../../utils/hexsmithCopy';
 import HexsmithSheet from './HexsmithSheet';
 
@@ -34,7 +34,7 @@ function Espiao() {
 }
 const estado = () => JSON.parse(screen.getByTestId('estado').textContent!);
 function abrir(save: Record<string, unknown>, language = 'pt-BR') {
-  localStorage.setItem(STORAGE_KEYS.GAME_STATE, JSON.stringify({ activities: [], tasks: [], soulmonMeta: { baseName: 'Fagulha' }, defeatedElements: [...ALL_ELEMENT_IDS], ...save }));
+  localStorage.setItem(STORAGE_KEYS.GAME_STATE, JSON.stringify({ activities: [], tasks: [], soulmonMeta: { baseName: 'Fagulha' }, defeatedElements: [...ESSENCE_ELEMENT_IDS], ...save }));
   render(<GameStateProvider><HexsmithSheet language={language} sprite="/x.png" petElement="fogo" /><Espiao /></GameStateProvider>);
 }
 const q = (sel: string) => document.querySelector<HTMLButtonElement>(sel)!;
@@ -253,11 +253,16 @@ describe('HexsmithSheet', () => {
     expect(Number(q('[data-hex-item]').querySelector('img')!.getAttribute('width'))).toBe(40);
   });
 
-  it('catálogo de elemento: 210 itens, quem pode pagar vem primeiro, filtro por bases e uma rolagem só', () => {
+  it('catálogo de elemento: 273 itens (com os 63 curados, com ícone), quem pode pagar vem primeiro, filtro por bases e uma rolagem só', () => {
     abrir({ gamePoints: 2000, foodInventory: { [potionKey('luz')]: 3 }, equipment: { owned: [], equipped: {}, fragments: HEX_COSTS.element.fragments } });
     click(q('[data-hex-slot="amuleto"]'));
     const items = document.querySelectorAll('[data-hex-item]');
-    expect(items).toHaveLength(210);
+    expect(items).toHaveLength(273);
+    for (const id of ['pestilencia', 'avatar_elemental']) {
+      const linha = q(`[data-hex-item="amuleto:${id}"]`);
+      expect(linha.querySelector(`img[data-hex-chip="${id}"]`)!.getAttribute('src'), id).toBeTruthy();
+      expect(linha.closest('li')!.querySelector('[data-hex-potion-art]')!.getAttribute('src'), id).toBeTruthy();
+    }
     expect(items[0].getAttribute('data-hex-item')).toBe('amuleto:luz');
     const ul = q('[data-hex-catalog]');
     expect(ul.style.maxHeight).toBe('');
@@ -267,7 +272,7 @@ describe('HexsmithSheet', () => {
     // filtro por bases: o mesmo ElementBaseSlots do Laboratório
     click(q('[data-slot="0"]'));
     click(q('[data-base="agua"]'));
-    const want = elementsMatchingBases(['agua']).map((v) => `amuleto:${v}`);
+    const want = elementsMatchingBases(['agua'], ESSENCE_ELEMENT_IDS).map((v) => `amuleto:${v}`);
     const got = [...document.querySelectorAll('[data-hex-item]')].map((b) => b.getAttribute('data-hex-item'));
     expect(got.sort()).toEqual(want.sort());
   });

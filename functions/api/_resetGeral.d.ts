@@ -11,3 +11,4 @@ export declare function aplicarResetGeral<T extends object>(s: T, nasceuEm: numb
 export declare const RANKED_REABRE_MS: number;
 export declare function setTravaRanked(on: boolean): void;
 export declare function rankedFechado(agora?: number): boolean;
+export function semBBProprio(s: unknown): boolean;

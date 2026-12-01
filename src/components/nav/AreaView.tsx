@@ -82,6 +82,7 @@ import {
  * `key` da view, então trocar de área zera a folha (nunca reabre "fantasma"
  * numa área diferente).
  */
+const VescaSurveyDoor = lazy(() => import('../VescaSurvey').then(m => ({ default: m.VescaSurveyDoor })));
 const MercadoStallSheet = lazy(() => import('../mercado/MercadoSheets').then(m => ({ default: m.MercadoStallSheet })));
 const RestauranteSheet = lazy(() => import('../mercado/RestauranteSheet').then(m => ({ default: m.RestauranteSheet })));
 const CambistaSheet = lazy(() => import('../mercado/MercadoSheets').then(m => ({ default: m.CambistaSheet })));
@@ -928,6 +929,7 @@ export function AreaView(props: AreaViewProps) {
                   <button type="button" style={sm2Button('outline', false, 'lg')} data-lab-choice-potion onClick={() => { setEvoSub('potion'); props.onOpenPotion?.(); }}>
                     {language === 'pt-BR' ? 'Criar poção' : 'Create Potion'}
                   </button>
+                  <Suspense fallback={null}><VescaSurveyDoor language={language} /></Suspense>
                 </div>
               ) : open?.id === 'evolucao' && props.potionContent && evoSub === 'potion' ? (
                 props.potionContent(() => setEvoSub('menu'))
