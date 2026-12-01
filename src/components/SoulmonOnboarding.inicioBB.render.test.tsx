@@ -186,7 +186,12 @@ describe('Início BB — vaga do rookie exclusivo', () => {
 
   async function ateAOfertaLogado(onComplete: (d: OnboardingCompleteData) => void) {
     renderWithCss(<SoulmonOnboarding onComplete={onComplete} />);
-    await act(async () => { await vi.advanceTimersByTimeAsync(50); });
+    // A restauração da sessão é assíncrona: no 1º caso (módulos frios, CI lento) os termos demoram.
+    const TERMOS = 'I have read and agree to the Terms of Use and the Privacy Policy';
+    for (let i = 0; i < 400 && !screen.queryByText(TERMOS); i++) {
+      vi.useRealTimers(); await new Promise(r => setTimeout(r, 25)); vi.useFakeTimers();
+      await act(async () => { await vi.advanceTimersByTimeAsync(50); });
+    }
     passarTermos();
     await atravessarPerguntasIniciais(false);
     await act(async () => { await vi.advanceTimersByTimeAsync(5000); });
