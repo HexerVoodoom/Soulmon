@@ -22,7 +22,8 @@ import { CREDIT_PACKS, FULL_UNLOCK_PRICE_LABEL } from './monetization';
 describe('precoComMoeda', () => {
   it('em inglês, o FALLBACK diz de que moeda é', () => {
     expect(precoComMoeda(FULL_UNLOCK_PRICE_LABEL, true, false))
-      .toBe(`${FULL_UNLOCK_PRICE_LABEL} ${MOEDA_DO_FALLBACK}`);
+      .toBe(FULL_UNLOCK_PRICE_LABEL.replace('R$', MOEDA_DO_FALLBACK).replace(',', '.'));
+    expect(precoComMoeda('R$ 29,90', true, false)).toBe('BRL 29.90');
   });
 
   it('em português, não carimba nada — a moeda é óbvia e o marcador é ruído', () => {
