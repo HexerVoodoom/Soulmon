@@ -2,7 +2,7 @@
  * ADR-004 (contrato aditivo): `revision` no METADATA da chave KV; o valor segue sendo o state JSON cru (rollback seguro).
  * KV sem compare-and-set: a janela de segundos entre get e put continua declarada como residual.
  */
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi, beforeAll, afterAll } from 'vitest';
 import { onRequest } from './save.js';
 
 const ID = 'b'.repeat(32);
@@ -27,6 +27,10 @@ const post = (env, state, extra = {}) => onRequest({
 const get = (env) => onRequest({ request: new Request(`https://x/api/save?id=${ID}`), env });
 
 describe('revisão do save (ADR-004)', () => {
+  // Relógio fixo ANTES do early access (01/12): depois dele o POST devolve também `earlyAccess`, fora do contrato testado aqui.
+  beforeAll(() => { vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-11-30T12:00:00-03:00') }); });
+  afterAll(() => { vi.useRealTimers(); });
+
   it('(a) GET de registro legado sem metadata.r devolve revision 0', async () => {
     const env = mkEnv({ [ID]: JSON.stringify({ perfectDays: 1 }) });
     env.DIGIAPP_SAVES.meta.set(ID, { t: Date.now(), f: 1_700_000_000_000 });
