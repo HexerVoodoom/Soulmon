@@ -196,19 +196,22 @@ function keyRgbaBlueFlood(width, height, rgba) {
  *  entra em `fundo`. Verde próprio do desenho tem outro tom e fica de fora. */
 function incluirVaosDoFundo(width, height, rgba, cand, fundo) {
   const n = width * height;
+  /** @type {number[][]} */
   const canais = [[], [], []];
   for (let i = 0; i < n; i++) if (fundo[i]) for (let c = 0; c < 3; c++) canais[c].push(rgba[i * 4 + c]);
   if (!canais[0].length) return;
   const bg = canais.map(v => v.sort((a, b) => a - b)[v.length >> 1]);
   const igual = i => [0, 1, 2].reduce((s, c) => s + (rgba[i * 4 + c] - bg[c]) ** 2, 0) <= PURE_TOL2;
   const visto = new Uint8Array(fundo);
+  /** @type {number[]} */
   const st = [];
-  const ver = j => { if (cand[j] && !visto[j]) { visto[j] = 1; st.push(j); } };
+  const ver = (/** @type {number} */ j) => { if (cand[j] && !visto[j]) { visto[j] = 1; st.push(j); } };
   for (let s = 0; s < n; s++) {
+    /** @type {number[]} */
     const membros = [];
     ver(s);
     while (st.length) {
-      const i = st.pop(); membros.push(i);
+      const i = /** @type {number} */ (st.pop()); membros.push(i);
       const x = i % width;
       if (x > 0) ver(i - 1);
       if (x < width - 1) ver(i + 1);
