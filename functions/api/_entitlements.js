@@ -1,5 +1,6 @@
 import { kv, kvOrThrow } from './_kv.js';
 import { readTombstone } from './_accountTombstone.js';
+import { MEMBER_SKUS, SUB_PLANS, SUB_ENTITLED_STATES, sha256Hex } from './_billing.js';
 // Entitlements — FONTE DA VERDADE de tudo que envolve dinheiro real.
 //
 // Regra de ouro: o cliente NUNCA dita tier nem saldo de créditos. O save do
@@ -150,10 +151,10 @@ function emptyEntitlement() {
      */
     aiForms: {},
     /**
-     * ASSINATURA COSMÉTICA (D10). `{ rootHash, until, state, test, updatedAt }` ou
-     * `null`. `until` (epoch ms) é o `expiryTime` que a GOOGLE devolveu — só
+     * ASSINATURA (D10 + Membership). `{ rootHash, tokenHash, product, plan, since, startedAt, until, state, test, updatedAt }`
+     * ou `null`: a cadeia que vale (`bestSub`). Todas as cadeias da conta ficam em `subs` (só existe depois da 1ª escrita). `until` (epoch ms) é o `expiryTime` que a GOOGLE devolveu — só
      * `applySubscriptionState` escreve, e só a partir de uma consulta à Google.
-     * NUNCA é lido por regra de jogo: abre a vitrine do trimestre e mais nada
+     * NUNCA é lido por regra de jogo: abre a vitrine da assinatura e mais nada
      * (guard: src/security/subscriptionBoundary.contract.test.ts). Fica FORA de
      * `orderDetails` de propósito: o reembolso do vitalício (auditRefunds) não
      * pode tocar nela, e ela não concede tier nem Créditos.
@@ -409,35 +410,92 @@ export function publicView(ent) {
     // Só quando a conta já teve assinatura: contas sem ela mantêm o formato de sempre.
     // Só quando há alguma: contas sem moldura mantêm o formato de sempre.
     ...(Array.isArray(ent.frames) && ent.frames.length ? { frames: [...ent.frames] } : {}),
-    ...(ent.sub ? { subActive: isSubscriptionActive(ent), subUntil: Number(ent.sub.until) || 0 } : {}),
+    ...(ent.sub ? subView(ent) : {}),
   };
 }
 
-/** A vitrine do trimestre está aberta? `until` vem da Google; aqui só se compara com o relógio. */
-export function isSubscriptionActive(ent, now = Date.now()) {
-  return !!ent?.sub && Number(ent.sub.until) > now;
+function subView(ent, now = Date.now()) {
+  const s = bestSub(ent, now);
+  const member = isMemberActive(ent, now);
+  return {
+    subActive: member,
+    subUntil: Number(s.until) || 0,
+    subPlan: SUB_PLANS[s.product],
+    subSince: Number(s.since) || 0,
+    memberActive: member,
+  };
+}
+
+/** Todas as cadeias de assinatura da conta (registro antigo só tem `sub`). */
+export function subChains(ent) {
+  if (Array.isArray(ent?.subs) && ent.subs.length) return ent.subs;
+  return ent?.sub ? [ent.sub] : [];
+}
+
+/** A cadeia que vale agora: vigente antes de vencida; entre iguais, a que vai mais longe. */
+function bestSub(ent, now = Date.now()) {
+  const live = (s) => (Number(s.until) > now ? 1 : 0);
+  return [...subChains(ent)].sort((a, b) => live(b) - live(a) || (Number(b.until) || 0) - (Number(a.until) || 0))[0] ?? null;
+}
+
+/** MEMBRO: algum plano `soulmon_member_*` vigente. É o que abre a vitrine; `until` vem da Google. Pura. */
+export function isMemberActive(ent, now = Date.now()) {
+  return subChains(ent).some(s => MEMBER_SKUS.includes(s.product) && Number(s.until) > now);
+}
+
+/** Folga entre o fim de um período e o começo do próximo sem quebrar a sequência (`since`). */
+export const SUB_STREAK_GAP_MS = 3 * 24 * 60 * 60 * 1000;
+const SUB_CHAINS_MAX = 20;
+
+/**
+ * Início da sequência contínua (Loyalty). Herda da própria cadeia (sem interrupção observada) e de outra cadeia que ainda
+ * emendava nesta.
+ * shortcut: só enxerga interrupção que o servidor observou, ou troca de token com buraco; sem RTDN, renovação não vista
+ * seguida de troca de plano recomeça a contagem. Rever quando o Loyalty Path for implementado.
+ */
+function streakStart(prev, others, next, tokenChanged, now) {
+  const start = next.startedAt > 0 && next.startedAt <= now ? next.startedAt : now;
+  const joins = (s) => SUB_ENTITLED_STATES.has(s.state) && Number(s.until) + SUB_STREAK_GAP_MS >= start;
+  const own = !!prev && SUB_ENTITLED_STATES.has(prev.state) && (!tokenChanged || joins(prev));
+  const inherited = [own ? prev : null, ...others.filter(joins)].map(s => Number(s?.since)).filter(n => n > 0);
+  if (inherited.length) return Math.min(...inherited);
+  // Mesma compra que caiu e voltou: recomeça agora, não no `startTime` antigo do token.
+  return prev && !tokenChanged ? now : start;
 }
 
 /**
  * Grava o estado da assinatura que a GOOGLE acabou de reportar. Quem chama já
  * consultou `subscriptionsv2` — esta função nunca recebe vigência do cliente.
  *
- * `entitled:false` de uma cadeia que NÃO é a atual é ignorado: o aviso de uma
- * assinatura antiga expirando não pode fechar a vitrine de uma nova, vigente.
+ * Ignorados (aviso fora de ordem): cadeia desconhecida sem direito quando já há outra; token ANTIGO de uma cadeia que já
+ * andou (troca de plano/reassinatura); token novo sem direito (pagamento pendente) sobre um período ainda vigente.
  * Fechar nunca retira o que já foi entregue (posse mora no save, não aqui).
  *
  * @returns {Promise<{ ent: any, changed: boolean }>}
  */
-export async function applySubscriptionState(env, saveId, { rootHash, until, state, entitled, test = false }, now = Date.now()) {
+export async function applySubscriptionState(env, saveId, { rootHash, tokenHash, product, startedAt = 0, until, state, entitled, test = false }, now = Date.now()) {
   return comTravaDoEnt(env, saveId, async () => {
     const ent = await readEntitlement(env, saveId);
-    const cur = ent.sub;
-    if (cur && cur.rootHash !== rootHash && !entitled) return { ent, changed: false };
-    const next = { rootHash, until: Math.max(0, Number(until) || 0), state: String(state ?? ''), test: !!test, updatedAt: now };
-    if (cur && cur.rootHash === rootHash && cur.until === next.until && cur.state === next.state && cur.test === next.test) {
+    const chains = subChains(ent);
+    const prev = chains.find(s => s.rootHash === rootHash);
+    const others = chains.filter(s => s.rootHash !== rootHash);
+    const tokenChanged = !!(prev?.tokenHash && tokenHash && prev.tokenHash !== tokenHash);
+    if (!prev && !entitled && others.length) return { ent, changed: false };
+    if (tokenChanged) {
+      const older = startedAt > 0 && startedAt < prev.startedAt;
+      const newerExpired = startedAt > prev.startedAt && state === 'SUBSCRIPTION_STATE_EXPIRED';
+      if (older || (!entitled && Number(prev.until) > now && !newerExpired)) return { ent, changed: false };
+    }
+    const next = {
+      rootHash, tokenHash, product, plan: SUB_PLANS[product], startedAt, since: Number(prev?.since) || 0,
+      until: Math.max(0, Number(until) || 0), state: String(state ?? ''), test: !!test, updatedAt: now,
+    };
+    if (entitled) next.since = streakStart(prev, others, next, tokenChanged, now);
+    if (prev && ['tokenHash', 'product', 'since', 'until', 'state', 'test'].every(k => prev[k] === next[k])) {
       return { ent, changed: false };
     }
-    ent.sub = next;
+    ent.subs = [...others, next].slice(-SUB_CHAINS_MAX);
+    ent.sub = bestSub(ent, now);
     await writeEntitlement(env, saveId, ent);
     return { ent, changed: true };
   }, { esperaMs: ENT_LOCK_ESPERA_LONGA_MS });
@@ -737,17 +795,67 @@ export const CLAIM_EXCLUIDA = 'deleted';
  */
 export async function anonimizarClaims(env, orderIds) {
   const falhou = [];
+  const anonimizar = async (id) => {
+    if (env.DB) {
+      await env.DB.prepare('UPDATE order_claims SET save_id = ? WHERE order_id = ?').bind(CLAIM_EXCLUIDA, id).run();
+      await env.DB.prepare('UPDATE order_claims SET save_id = ? WHERE order_id = ?').bind(CLAIM_EXCLUIDA, GRANT_PREFIX + id).run();
+    } else {
+      await kvOrThrow(env).put(ORDER_PREFIX + id, CLAIM_EXCLUIDA, { expirationTtl: RETENTION_TTL_SECONDS });
+    }
+  };
   for (const orderId of orderIds) {
     try {
-      if (env.DB) {
-        await env.DB.prepare('UPDATE order_claims SET save_id = ? WHERE order_id = ?').bind(CLAIM_EXCLUIDA, orderId).run();
-        await env.DB.prepare('UPDATE order_claims SET save_id = ? WHERE order_id = ?').bind(CLAIM_EXCLUIDA, GRANT_PREFIX + orderId).run();
-      } else {
-        await kvOrThrow(env).put(ORDER_PREFIX + orderId, CLAIM_EXCLUIDA, { expirationTtl: RETENTION_TTL_SECONDS });
+      await anonimizar(orderId);
+      // Aliases de elos da cadeia (`claimSubscriptionAliases`) também apontam para a conta: anonimiza junto.
+      if (orderId.startsWith('play:sub:')) {
+        const idx = SUB_ALIAS_IDX + orderId.slice('play:sub:'.length);
+        let hashes = [];
+        try { hashes = JSON.parse((await kvOrThrow(env).get(idx)) || '[]'); } catch { hashes = []; }
+        for (const h of Array.isArray(hashes) ? hashes : []) await anonimizar(`play:sub:${h}`);
+        await kvOrThrow(env).delete(idx);
       }
     } catch { falhou.push(orderId); }
   }
   return falhou;
+}
+
+/** Índice `subals:<rootHash>` → hashes dos aliases da cadeia (só para a exclusão de conta achá-los). */
+const SUB_ALIAS_IDX = 'subals:';
+const SUB_ALIAS_MAX = 50;
+/** `subroot:<aliasHash>` → hash da RAIZ: um alias nunca vira raiz (a identidade da assinatura não muda). */
+const SUB_ROOT_OF = 'subroot:';
+
+/** O hash da raiz de uma assinatura: o próprio, ou a raiz de que ele é apelido. */
+export async function canonicalSubHash(env, hash) {
+  return (await kvOrThrow(env).get(SUB_ROOT_OF + hash)) || hash;
+}
+
+/**
+ * Reivindica um ALIAS `play:sub:<hash>` para cada token percorrido da cadeia que não é a raiz: a próxima
+ * subida para no primeiro alias reivindicado (ver `resolveSubscriptionRoot`), sem depender de a Google
+ * ainda lembrar dos elos antigos. Melhor esforço: alias é otimização, nunca derruba a compra; token
+ * já reivindicado por OUTRA conta é ignorado (nunca vira dono dele).
+ * @param {string[]} tokens
+ */
+export async function claimSubscriptionAliases(env, saveId, rootHash, tokens) {
+  const novos = [];
+  for (const t of Array.isArray(tokens) ? tokens : []) {
+    try {
+      const h = await sha256Hex(t);
+      if (h === rootHash) continue;
+      if (!(await claimOrder(env, saveId, `play:sub:${h}`)).ok) continue;
+      await kvOrThrow(env).put(SUB_ROOT_OF + h, rootHash, { expirationTtl: RETENTION_TTL_SECONDS });
+      novos.push(h);
+    } catch { /* alias é só otimização */ }
+  }
+  if (!novos.length) return;
+  try {
+    const store = kvOrThrow(env);
+    let atuais = [];
+    try { atuais = JSON.parse((await store.get(SUB_ALIAS_IDX + rootHash)) || '[]'); } catch { atuais = []; }
+    const lista = [...new Set([...(Array.isArray(atuais) ? atuais : []), ...novos])].slice(-SUB_ALIAS_MAX);
+    await store.put(SUB_ALIAS_IDX + rootHash, JSON.stringify(lista), { expirationTtl: RETENTION_TTL_SECONDS });
+  } catch { /* sem índice o alias só não é anonimizado pelo caminho da raiz */ }
 }
 
 /** Prefixo da linha de `order_claims` que trava a CONCESSÃO (não o vínculo) de um pedido. */

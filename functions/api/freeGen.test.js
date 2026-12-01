@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { freeRookie, freeGenKey } from './_freeGen.js';
 import { onRequestPost } from './free-rookie.js';
-import { reservarVaga, vagaDe, emailHmac } from './_freeSlot.js';
+import { reservarVaga, vagaDe, emailHmac, podeGanharVaga } from './_freeSlot.js';
 import { isVeladoTester, veladoTesterHash } from './_velado.js';
 
 const kv = () => { const m = new Map(); return { m, get: async k => m.get(k) ?? null, put: async (k, v) => { m.set(k, v); } }; };
@@ -88,14 +88,27 @@ describe('vaga do rookie grátis', () => {
 
   it('limite respeitado em paralelo; idempotente para quem já tem', async () => {
     const e = env();
-    const rs = await Promise.all(['a', 'b', 'c', 'd'].map(n => reservarVaga(e, req, `${n}@x.com`, n)));
+    const rs = await Promise.all(['a', 'b', 'c', 'd'].map(n => reservarVaga(e, req, `${n}@gmail.com`, n)));
     expect(rs.filter(Boolean)).toHaveLength(2);
-    expect(await reservarVaga(e, req, 'a@x.com', 'a')).toBe(true);
-    expect(await reservarVaga(e, req, 'z@x.com', 'z')).toBe(false);
+    // quem vence a corrida varia: repete com um dos vencedores
+    const venceu = ['a', 'b', 'c', 'd'][rs.findIndex(Boolean)];
+    expect(await reservarVaga(e, req, `${venceu}@gmail.com`, venceu)).toBe(true);
+    expect(await reservarVaga(e, req, 'z@gmail.com', 'z')).toBe(false);
+  });
+  it('vaga nova: só login Google ou provedor conhecido; domínio próprio não gasta', async () => {
+    for (const m of ['a@gmail.com', 'a@googlemail.com', 'A@Hotmail.com', 'a@uol.com.br', 'a@icloud.com']) expect(podeGanharVaga(m, 'password')).toBe(true);
+    for (const m of ['a@meudominio.com', 'a@gmail.com.evil.com', 'a@xgmail.com', 'a@b@gmail.com', '', undefined]) expect(podeGanharVaga(m, 'password')).toBe(false);
+    expect(podeGanharVaga('a@meudominio.com', 'google.com')).toBe(true);
+    const e = env();
+    expect(await reservarVaga(e, req, 'a@meudominio.com', 'a', 'password')).toBe(false);
+    expect(await reservarVaga(e, req, 'a@meudominio.com', 'a')).toBe(false);
+    expect(e.DB.rows.size).toBe(0);
+    expect(await reservarVaga(e, req, 'a@meudominio.com', 'a', 'google.com')).toBe(true);
+    expect(await reservarVaga(e, req, 'a@meudominio.com', 'a', 'password')).toBe(true); // quem já tem não perde
   });
   it('sem secret, sem limite, sem D1 ou sem e-mail: sem vaga', async () => {
     for (const e of [{ ...env(), FREE_ROOKIE_SECRET: '' }, { ...env(), FREE_ROOKIE_SLOTS: undefined }, { ...env(), DB: undefined }]) {
-      expect(await reservarVaga(e, req, 'a@x.com', 'a')).toBe(false);
+      expect(await reservarVaga(e, req, 'a@gmail.com', 'a')).toBe(false);
     }
     expect(await reservarVaga(env(), req, undefined, 'a')).toBe(false);
   });
@@ -114,36 +127,36 @@ describe('vaga do rookie grátis', () => {
   });
   it('falha da geração mantém a vaga', async () => {
     const e = env();
-    await reservarVaga(e, req, 'a@x.com', 'a');
-    const hash = await vagaDe(e, 'a@x.com');
+    await reservarVaga(e, req, 'a@gmail.com', 'a');
+    const hash = await vagaDe(e, 'a@gmail.com');
     await freeRookie(e, 'a', async () => null, hash);
-    expect(await reservarVaga(e, req, 'a@x.com', 'a')).toBe(true);
+    expect(await reservarVaga(e, req, 'a@gmail.com', 'a')).toBe(true);
     expect((await freeRookie(e, 'a', ok, hash)).image).toBeTruthy();
   });
   it('falha do provedor: no máximo 3 tentativas por vaga, e a promessa acaba junto', async () => {
     const e = env();
-    await reservarVaga(e, req, 'a@x.com', 'a');
-    const hash = await vagaDe(e, 'a@x.com');
+    await reservarVaga(e, req, 'a@gmail.com', 'a');
+    const hash = await vagaDe(e, 'a@gmail.com');
     let n = 0;
     // recusa antes do provedor não gasta tentativa
     for (let i = 0; i < 5; i++) await freeRookie(e, 'a', async () => ({ semTentativa: true }), hash);
-    expect(await reservarVaga(e, req, 'a@x.com', 'a')).toBe(true);
+    expect(await reservarVaga(e, req, 'a@gmail.com', 'a')).toBe(true);
     for (let i = 0; i < 6; i++) await freeRookie(e, 'a', async () => { n++; return null; }, hash);
     expect(n).toBe(3);
-    expect(await reservarVaga(e, req, 'a@x.com', 'a')).toBe(false);
+    expect(await reservarVaga(e, req, 'a@gmail.com', 'a')).toBe(false);
   });
   it('conta recriada com o mesmo e-mail recebe o MESMO rookie, sem gerar de novo', async () => {
     const e = env();
-    await reservarVaga(e, req, 'a@x.com', 'a');
-    const hash = await vagaDe(e, 'a@x.com');
+    await reservarVaga(e, req, 'a@gmail.com', 'a');
+    const hash = await vagaDe(e, 'a@gmail.com');
     await freeRookie(e, 'a', ok, hash);
-    expect(await reservarVaga(e, req, 'a@x.com', 'a')).toBe(true);
+    expect(await reservarVaga(e, req, 'a@gmail.com', 'a')).toBe(true);
     expect(await freeRookie(e, 'a', async () => { throw new Error('não devia gerar'); }, hash)).toEqual({ image: 'https://x/1.png', cached: true });
   });
   it('registro antigo (sem vaga) não vira promessa', async () => {
     const e = env();
     await freeRookie(e, 'a', ok);
-    expect(await reservarVaga(e, req, 'a@x.com', 'a')).toBe(false);
+    expect(await reservarVaga(e, req, 'a@gmail.com', 'a')).toBe(false);
   });
   it('rota: sem e-mail verificado não há vaga nem geração, e a resposta não revela o limite', async () => {
     const e = env();

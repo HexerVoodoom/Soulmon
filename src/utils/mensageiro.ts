@@ -34,7 +34,7 @@ export interface MailItem {
 export type MailKind = 'gift' | 'friend-invite' | 'guild-invite' | 'global' | 'guild-war';
 /** O que o servidor entregou num resgate: só o prêmio e o título. */
 export interface MailGrant { mid: string; titlePt?: string; titleEn?: string; bits: number; emblems: number; credits?: number; item?: string; widgetFrame?: string; avatarFrame?: string }
-export interface MailState { gamePoints?: number; emblems?: number; mailClaimed?: string[]; ownedFurniture?: string[]; ownedFrames?: string[]; credits?: number; accountTier?: 'demo' | 'paid' }
+export interface MailState { gamePoints?: number; emblems?: number; mailClaimed?: string[]; ownedFurniture?: string[]; ownedBackgrounds?: string[]; ownedFrames?: string[]; credits?: number; accountTier?: 'demo' | 'paid' }
 
 const CLAIMED_MAX = 100;
 
@@ -48,8 +48,10 @@ export function sanitizeMailClaimed(raw: unknown): string[] | undefined {
 /** Idempotente: carta já creditada devolve a MESMA referência. */
 export function applyMail<T extends MailState>(prev: T, mail: MailItem): T {
   if (prev.mailClaimed?.includes(mail.mid)) return prev;
-  // O anexo entra em `ownedFurniture` (só ids de `GUILD_ITEMS` passam, `grantGuildTrophy`), junto da marca `mailClaimed`: uma vez só.
-  const comItem = mail.item ? grantGuildTrophy(prev, mail.item) : prev;
+  // O fundo do fliperama entra em `ownedBackgrounds`; o resto em `ownedFurniture` (só ids de `GUILD_ITEMS`, `grantGuildTrophy`), junto da marca `mailClaimed`: uma vez só.
+  const comItem = !mail.item ? prev
+    : mail.item === 'bg-arcade' ? (prev.ownedBackgrounds?.includes(mail.item) ? prev : { ...prev, ownedBackgrounds: [...(prev.ownedBackgrounds ?? []), mail.item] })
+      : grantGuildTrophy(prev, mail.item);
   // Moldura de beta tester: entra na posse do save (o servidor confere contra o entitlement ao gravar).
   const moldura = mail.avatarFrame === BETA_AVATAR_FRAME_ID && !comItem.ownedFrames?.includes(mail.avatarFrame)
     ? { ownedFrames: [...(comItem.ownedFrames ?? []), mail.avatarFrame] } : {};

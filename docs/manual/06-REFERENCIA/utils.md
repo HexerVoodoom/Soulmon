@@ -5146,3 +5146,6 @@ Perguntas e textos da pesquisa da Vesca (`surveyQuestions`, ids em paridade com 
 ### `src/utils/surveyAck.ts`
 **Dono de:** a marca do `survey-ack` pendente da pesquisa da Vesca. **Exports:** `marcarSurveyAckPendente`, `confirmarSurveyAck`. O ack só sai no sucesso do POST do save (`GameStateContext`).
 
+### `src/utils/memberPack.ts`
+
+Entrega no save do pacote mensal da assinatura (`applyMemberPack`, uma vez por número de pacote).

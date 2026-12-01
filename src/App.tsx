@@ -315,13 +315,13 @@ import { AoMontar } from './components/AoMontar';
 import type { BitsExchangeOutcome } from './utils/bitsPackCopy';
 import { ArcadeModal } from './components/play/ArcadeModal';
 import type { SalaoGame } from './components/play/PlaySheets';
-import { fetchEntitlement, spendCredits, buyEssence, buyFlask, claimFlaskGift, buyRecovery, buyBitsPack, recoverPendingBitsBuys, claimAdReward, resetSpriteLifetimeAfterRebirth, type Entitlement } from './utils/entitlements';
+import { fetchEntitlement, spendCredits, buyEssence, buyFlask, claimFlaskGift, claimMemberPack, buyRecovery, buyBitsPack, recoverPendingBitsBuys, claimAdReward, resetSpriteLifetimeAfterRebirth, type Entitlement } from './utils/entitlements';
 import { purchase, reconcileSubscription, reconcilePurchases } from './utils/playBilling';
 import {
   effectiveOwnedFrames, grantFrameOnEvolution, resolveWidgetFrame, setPaidWidgetFramesFromEntitlement, usePaidWidgetFrames,
   sanitizeSelectedWidgetFrame, widgetFrameProductId, type WidgetFramePickerData,
 } from './utils/widgetFrames';
-import { SUBSCRIPTION_SKU, setSubscriptionFromEntitlement, useSubscriptionStatus } from './utils/subscription';
+import { MEMBER_SKUS, setSubscriptionFromEntitlement, useSubscriptionStatus } from './utils/subscription';
 import { applySubscriptionClaim } from './utils/subscriptionShop';
 
 /* ⚰️ `EVOLVE_SEGMENTS` (7/9/11/14/999) saiu em 06/09/2026, junto com
@@ -506,6 +506,7 @@ const HelpModal = lazy(() => import('./components/HelpModal').then(m => ({ defau
 import { CtaButton } from './components/ui/CtaButton';
 const ElementPotionSheet = lazy(() => import('./components/ElementPotionSheet').then(m => ({ default: m.ElementPotionSheet })));
 import { FLASK_KEY, FLASK_GIFT, FLASK_GIFT_GRANT, applyFlaskGift } from './utils/potionCosts';
+import { applyMemberPack, memberPackGrant } from './utils/memberPack';
 import { planPotionForm, applyPotionForm, potionRefusalText, potionDrawFailText } from './utils/potionForm';
 import { limparPocaoAoEvoluir, craftPotion, canAffordPotion, isPotionUnlocked, essenceThresholdCrossings, limiarDaPocao, POTION_ELEMENT_IDS, VESCA_OFFER_ELEMENT_IDS, readVescaOffered, writeVescaOffered, POTION_COSTS } from './utils/elementPotion';
 // Oferta da Vesca: só monta com 100 essências; a copy dos prédios (→ areaNpcVoice → guildCopy) fica fora da entrada.
@@ -5328,17 +5329,26 @@ export default function App() {
     return { ok: true };
   }, [gameState, setGameState, refuseDemo]);
 
-  // Assinatura cosmética (D10): a vigência fica numa store fora do GameState e SÓ abre a vitrine do trimestre.
+  // Assinatura cosmética (D10): a vigência fica numa store fora do GameState e SÓ abre a vitrine da assinatura.
   const subscription = useSubscriptionStatus();
+  /* Pacote mensal da assinatura: o servidor dá o número do período; o save marca o que já recebeu. */
+  useEffect(() => {
+    if (!subscription.active || !hasCompletedOnboarding || demo) return;
+    void claimMemberPack().then(r => {
+      if (!r.ok || gameStateRef.current.grants?.[memberPackGrant(r.n)]) return;
+      setGameState(prev => applyMemberPack(prev, r.n));
+      toast(language === 'pt-BR' ? '🌟 Pacote do mês da assinatura entregue em Arquivos.' : '🌟 Your monthly membership pack is in Files.');
+    });
+  }, [subscription.active, hasCompletedOnboarding, demo]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     // Reabertura do app / reinstalação / aviso perdido: reconcilia com a Play e o servidor (silencioso).
     if (!saveId) return;
     let off = false;
-    reconcileSubscription(SUBSCRIPTION_SKU).then(ent => { if (!off) setSubscriptionFromEntitlement(ent); });
+    reconcileSubscription(MEMBER_SKUS).then(ent => { if (!off) setSubscriptionFromEntitlement(ent); });
     return () => { off = true; };
   }, [saveId]);
 
-  /** Resgate (de graça) de um item do trimestre. Nunca gasta moeda; posse permanente depois (utils/subscriptionShop.ts). */
+  /** Resgate (de graça) de um item da assinatura. Nunca gasta moeda; posse permanente depois (utils/subscriptionShop.ts). */
   const handleClaimSubscription = useCallback((itemId: string): boolean => {
     const item = ALL_SHOP_ITEMS.find(i => i.id === itemId);
     if (!item) return false;

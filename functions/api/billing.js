@@ -16,10 +16,10 @@
 //        { id, orderId }                          → créditos (microtransação)
 //        { id, ticket }                           → tier pago (posse do app)
 //
-//   POST /api/billing?action=verify   { id, productId: 'soulmon_cosmetic_quarterly', purchaseToken }
-//        → ASSINATURA cosmética (D10): verifica em `purchases.subscriptionsv2`, vínculo de conta
+//   POST /api/billing?action=verify   { id, productId: 'soulmon_member_{1m,6m,12m}', purchaseToken }
+//        → ASSINATURA (D10 + Membership; vale o produto que a GOOGLE devolve): verifica em `purchases.subscriptionsv2`, vínculo de conta
 //          sempre exigido, claim da raiz da cadeia linkedPurchaseToken, vigência = a da Google,
-//          acknowledge no servidor. Responde { ok, tier, credits, adsLeft, subActive, subUntil }.
+//          acknowledge no servidor. Responde { ok, tier, credits, adsLeft, subActive, subUntil, subPlan, subSince, memberActive }.
 //          Os avisos em tempo real chegam em /api/rtdn (rtdn.js). Nunca concede tier nem Créditos.
 //
 // `consumeToken` só volta para produtos CONSUMÍVEIS da Play (pacotes de
@@ -32,7 +32,9 @@
 //   Steam: STEAM_PUBLISHER_KEY, STEAM_APP_ID
 // Sem eles a rota da loja em questão responde 503 e NUNCA concede nada.
 
-import { VALID_ID, publicView, applyVerifiedPurchase, applySubscriptionState, claimOrder, lookupOrderOwner, readEntitlement, comEntitlementLegivel } from './_entitlements.js';
+import {
+  VALID_ID, publicView, applyVerifiedPurchase, applySubscriptionState, claimOrder, lookupOrderOwner, readEntitlement, comEntitlementLegivel, claimSubscriptionAliases, canonicalSubHash,
+} from './_entitlements.js';
 import { isBillingDisabled, BILLING_DISABLED_MESSAGE } from './_killSwitch.js';
 import { betaGate, BETA_CLOSED_MESSAGE } from './_betaAccess.js';
 import { verifiedBetaFull, betaFullPublicView } from './_betaFull.js';
@@ -201,31 +203,36 @@ async function onRequestPostBruto({ request, env }) {
  * é lido — vigência forjada pelo cliente é ignorada por construção.
  */
 async function handleSubscription(env, saveId, body) {
-  const result = await verifyPlaySubscription(env, { purchaseToken: body?.purchaseToken, saveId });
+  const result = await verifyPlaySubscription(env, {
+    purchaseToken: body?.purchaseToken, saveId, productId: body?.productId,
+    lookup: (orderId) => lookupOrderOwner(env, orderId), // raiz estável da cadeia e recompra feita pela Play Store
+    rootOwner: async (rootToken) => lookupOrderOwner(env, `play:sub:${await canonicalSubHash(env, await sha256Hex(rootToken))}`),
+  });
   if (!result.ok) {
     console.log(JSON.stringify({ event: 'billing.sub.refused', saveIdPrefix: String(saveId).slice(0, 8), reason: result.reason }));
     return json({ ok: false, reason: result.reason, status: result.status }, STATUS_BY_REASON[result.reason] ?? 402);
   }
 
-  const fechada = await recusaSeLojaFechada(env, saveId, result.orderId);
+  const rootHash = await canonicalSubHash(env, await sha256Hex(result.subscription.rootToken));
+  const orderId = `play:sub:${rootHash}`;
+  const fechada = await recusaSeLojaFechada(env, saveId, orderId);
   if (fechada) return fechada;
 
   // A chave é a RAIZ da cadeia linkedPurchaseToken: renovação, reassinatura e
   // troca de plano caem no mesmo claim, e a 2ª conta recebe 409.
-  const claim = await claimOrder(env, saveId, result.orderId);
+  const claim = await claimOrder(env, saveId, orderId);
   if (!claim.ok) return json({ ok: false, reason: claim.reason }, STATUS_BY_REASON[claim.reason]);
 
   const s = result.subscription;
+  await claimSubscriptionAliases(env, saveId, rootHash, s.seen);
   const { ent, changed } = await applySubscriptionState(env, saveId, {
-    rootHash: await sha256Hex(s.rootToken),
-    until: s.until,
-    state: s.state,
-    entitled: s.entitled,
-    test: s.test,
+    ...s,
+    rootHash,
+    tokenHash: await sha256Hex(body.purchaseToken),
   });
 
   // Reconhecer DEPOIS de conceder (a Play estorna em 3 dias o que ninguém reconhece).
-  const acked = await acknowledgePlaySubscription(env, { purchaseToken: body.purchaseToken, ackPending: s.ackPending });
+  const acked = await acknowledgePlaySubscription(env, { purchaseToken: body.purchaseToken, productId: s.ackProduct, ackPending: s.ackPending });
   console.log(JSON.stringify({
     event: 'billing.sub.verified', saveIdPrefix: String(saveId).slice(0, 8),
     token: maskToken(body.purchaseToken), state: s.state, test: s.test, acked,

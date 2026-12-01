@@ -307,7 +307,7 @@ export async function restorePurchases(): Promise<RestoreResult> {
   }
 }
 
-// ─────────────────────────────────────────────── Assinatura cosmética (D10) ──
+// ─────────────────────────────────────────────── Assinatura (D10) ──
 //
 // Mesmo desenho do vitalício: o plugin abre o fluxo e devolve o token; o
 // SERVIDOR pergunta à Google (`subscriptionsv2`), reconhece e grava a vigência.
@@ -381,14 +381,14 @@ async function purchaseSubscriptionInterno(productId: string): Promise<PurchaseR
  * aviso do RTDN. Silencioso: falha não incomoda ninguém, a vigência no servidor
  * não muda por causa dela.
  */
-export async function reconcileSubscription(productId: string): Promise<Entitlement | null> {
+export async function reconcileSubscription(productIds: readonly string[]): Promise<Entitlement | null> {
   const plugin = getPlugin();
   if (!plugin?.getPurchases) return null;
   try {
     const { purchases } = await plugin.getPurchases({ productType: 'subs' });
     let latest: Entitlement | null = null;
     for (const p of purchases ?? []) {
-      if (p.productId !== productId) continue;
+      if (!productIds.includes(p.productId)) continue;
       const verified = await verifyPurchase(p.productId, p.purchaseToken);
       if (verified.ok) { latest = verified.ent; await fecharNaPlay(plugin, p.purchaseToken); }
     }

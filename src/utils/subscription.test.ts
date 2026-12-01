@@ -9,8 +9,8 @@ beforeEach(() => _resetSubscriptionStatus());
 
 describe('Gerenciar assinatura', () => {
   it('o link é o formato oficial da Play, com o SKU e o package do app', () => {
-    expect(manageSubscriptionUrl()).toBe('https://play.google.com/store/account/subscriptions?sku=soulmon_cosmetic_quarterly&package=com.soulmon');
-    expect(SUBSCRIPTION_SKU).toBe('soulmon_cosmetic_quarterly');
+    expect(manageSubscriptionUrl()).toBe('https://play.google.com/store/account/subscriptions?sku=soulmon_member_1m&package=com.soulmon');
+    expect(SUBSCRIPTION_SKU).toBe('soulmon_member_1m');
     expect(ANDROID_PACKAGE).toBe('com.soulmon');
   });
 });

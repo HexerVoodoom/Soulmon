@@ -11,7 +11,7 @@
 | Demais países | Conversão automática da Play (decidido pelo dono) |
 | Quando trocar | No dia em que `ONBOARDING_VELADO` for ligado (PERGUNTAS-DO-DONO, 30/10, item 1) |
 | Código | `FULL_UNLOCK_PRICE_LABEL(_USD)` já seguem D9 com o interruptor ligado; `publishedPrice.test.ts` trava o HTML |
-| Assinatura trimestral de cenários | R$ 9,90 a cada 3 meses (`soulmon_cosmetic_quarterly`) — **CONFIRMADO pelo dono 01/11** |
+| Assinaturas (Membership, 01/12) | `soulmon_member_1m` R$ 19,90 · `soulmon_member_6m` R$ 107,46 · `soulmon_member_12m` R$ 191,04 (substituem o trimestral, removido) |
 | Pacotes de créditos | 60 = R$ 4,90 · 150 = R$ 9,90 · 400 = R$ 19,90 (`CREDIT_PACKS`) — **CONFIRMADO pelo dono 01/11** |
 
 ## 2. Regras free / paid (para a descrição e o suporte)
