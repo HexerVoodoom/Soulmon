@@ -67,7 +67,8 @@ export function AreaTopBar({ title, backLabel, onBack, ownsHeading = true, icon 
         visibility: covered ? 'hidden' : undefined,
         display: 'flex', alignItems: 'center', gap: 'var(--sm2-space-2)',
         minHeight: 48, margin: overScene ? 'max(env(safe-area-inset-top, 0px), var(--sm2-topbar-push, 0px)) 0 var(--sm2-space-3)' : '0 0 var(--sm2-space-3)',
-        ...(overScene ? { position: 'relative', zIndex: 2 } : null),
+        // A faixa não rouba o toque do prédio pintado por baixo (Arena, Guerra de Clãs); só o voltar recebe toque.
+        ...(overScene ? { position: 'relative', zIndex: 2, pointerEvents: 'none' } : null),
       }}
     >
       {overScene && (
@@ -112,6 +113,7 @@ export function AreaTopBar({ title, backLabel, onBack, ownsHeading = true, icon 
           position: 'fixed', zIndex: 47, // acima da barrinha do topo (z 46): ela nunca cobre o voltar
           top: CORNER_RING_TOP, left: CORNER_RING_SIDE,
           padding: 0, cursor: 'pointer',
+          pointerEvents: 'auto',
           color: overScene ? SCENE_INK : 'var(--sm2-ink)',
         }}
       >
