@@ -10718,10 +10718,11 @@ export default function App() {
           acordar do dia, a qualquer hora; espera masmorra/missão e a celebração
           da conclusão (utils/nightmareWake.ts). Perder não custa nada,
           e a tela diz isso. */}
-      {/* A luta entra pela tela de loading própria do Pesadelo; o vigia do slot só começa depois dela. */}
+      {/* A luta entra pela tela de loading própria do Pesadelo; o vigia do slot só começa depois dela.
+          Falha ou estouro PULA (`skip`), nunca consome: a noite e o Sonho bom voltam na próxima abertura. */}
       {interstitial === 'nightmare' && !goodDreamNow && (
         <EntradaCombate tela="pesadelo" language={language} carregar={() => import('./components/NightmareBattleHost')}>
-        <PresentationSlot id="nightmare" onFail={() => presentation.fail('nightmare')}>
+        <PresentationSlot id="nightmare" timeoutMs={PRESENTATION_COM_LOADING_TIMEOUT_MS} onFail={() => presentation.skip('nightmare')} fallback={<ScreenSkeleton language={language} variant="overlay" />}>
         <NightmareBattleHost
           open
           rest={gameState.rest}
@@ -10747,7 +10748,7 @@ export default function App() {
         </EntradaCombate>
       )}
       {interstitial === 'nightmare' && goodDreamNow && (
-        <PresentationSlot id="nightmare" timeoutMs={PRESENTATION_COM_LOADING_TIMEOUT_MS} onFail={() => presentation.fail('nightmare')} fallback={<LoadingComDicas language={language}><ScreenSkeleton language={language} variant="overlay" /></LoadingComDicas>}>
+        <PresentationSlot id="nightmare" timeoutMs={PRESENTATION_COM_LOADING_TIMEOUT_MS} onFail={() => presentation.skip('nightmare')} fallback={<LoadingComDicas language={language}><ScreenSkeleton language={language} variant="overlay" /></LoadingComDicas>}>
           <GoodDream
             open
             honor={gameState.nightmares?.goodDream ? GOOD_DREAM_HONOR : 0}

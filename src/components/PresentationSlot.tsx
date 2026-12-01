@@ -1,11 +1,10 @@
 import { Component, Suspense, useEffect, useRef, type ErrorInfo, type ReactNode } from 'react';
 import { reportCrash } from '../utils/crashReport';
-import { MINIMO_LOADING_MS, SEGUNDOS_PARA_CONTINUAR } from '../utils/loadingMinimo';
 
 /** Tempo máximo esperando o pedaço (chunk) de um item carregar antes de pular ele e deixar a fila andar. */
 export const PRESENTATION_LOAD_TIMEOUT_MS = 8000;
-/** Item com tela de loading no `fallback`: o mínimo e a contagem do "continuar" não são carga presa. */
-export const PRESENTATION_COM_LOADING_TIMEOUT_MS = PRESENTATION_LOAD_TIMEOUT_MS + MINIMO_LOADING_MS + SEGUNDOS_PARA_CONTINUAR * 1000;
+/** Item com tela de loading (mínimo, carga e contagem do "continuar" não são carga presa): só um teto largo, para a fila nunca travar. */
+export const PRESENTATION_COM_LOADING_TIMEOUT_MS = 60_000;
 
 /**
  * A MOLDURA DE CADA ITEM DA FILA (`utils/presentationQueue.ts`). Uma fila só é segura se nenhum item consegue

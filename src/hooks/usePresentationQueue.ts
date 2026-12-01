@@ -54,6 +54,9 @@ export function usePresentationQueue(p: {
     if (!runGuarded(() => dismissRef.current?.(id))) setFailed(f => withFailed(f, id));
   }, []);
 
+  /** Pula o item só nesta abertura, SEM o `onDismiss`: o evento não é consumido e volta na próxima. */
+  const skip = useCallback((id: PresentationId) => { setFailed(f => withFailed(f, id)); }, []);
+
   const fail = useCallback((id: PresentationId) => {
     setFailed(f => withFailed(f, id));
     runGuarded(() => dismissRef.current?.(id));
@@ -62,5 +65,5 @@ export function usePresentationQueue(p: {
   // Voltar do Android / navegador: fecha o item (camadas mais novas — a folha de lote — vêm antes na pilha).
   useBackLayer(current !== PRESENTATION_IDLE, () => dismiss(current));
 
-  return { current, dismiss, fail, dayStartActive };
+  return { current, dismiss, fail, skip, dayStartActive };
 }
