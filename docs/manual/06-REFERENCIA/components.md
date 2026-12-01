@@ -2810,3 +2810,7 @@ Tela de entrada dos combates (Arena, Calabouço, Fenda Sem Fim, Soul Barrage, Fu
 
 **Dono de:** o retrato circular de um Soulmon com a moldura medalhão do dono (Torneio, busca, comunidade, chat).
 **Chamado por:** `TournamentPage.tsx`, `PlayerSearch.tsx`, `LibraryPage.tsx`, `ChatPanel.tsx`. **Régua:** `src/components/ui/RetratoRedondo.render.test.tsx`.
+
+### `src/components/VescaSurvey.tsx`
+
+**`VescaSurveyDoor` (01/12/2026):** `{ language }` — porta da pesquisa no menu do Centro de Evolução e o modal (`ModalSheet`, radios/checkboxes nativos, `.sm2-survey`). Estados: carregando, erro com nova tentativa, sem save na nuvem/demo, aberta, enviando, agradecimento. Põe a poção no save e só depois chama `survey-ack`.

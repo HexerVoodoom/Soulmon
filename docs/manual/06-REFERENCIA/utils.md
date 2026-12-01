@@ -5129,3 +5129,7 @@ Toque na notificação → tela (29/11/2026). `sanitizeDestination` (lista fecha
 ## `src/utils/potionForm.ts`
 
 Uso da poção (30/11/2026): `planPotionForm` (recusas antes de consumir, chave `forma@elemento`, referência por `referenciaVisual.ts › referenciaDaPocao`, só URL `/api/sprite-image`), `applyPotionForm` (consome e equipa numa escrita, só com a arte no acervo), textos de recusa. `elementPotion.ts` ganhou `hasFlask`, `limparPocaoAoEvoluir` e `devolverPocaoPendente` (saem `givePotion`/`applyPotionOnEvolve`); `potionCosts.ts` tem o Frasco de Alma e `applyFlaskGift`. `src/test/evoluirComPocao.ts` é só de teste.
+
+### `src/utils/vescaSurvey.ts`
+
+Perguntas e textos da pesquisa da Vesca (`surveyQuestions`, ids em paridade com `functions/api/_survey.js`), `toggleSurveyPick` (máximo 2, "Nada" exclusivo), `surveyAnswers`, `surveyComplete` e `applySurveyPotion` (1x por save, flag `grants.pesquisaVesca_2026_12`; não consome Frasco nem essências). Chamada de rede: `entitlements.ts › surveyCall`.
