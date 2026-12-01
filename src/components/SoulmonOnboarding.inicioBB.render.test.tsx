@@ -70,8 +70,8 @@ describe('Início BB — o fim do onboarding', () => {
     expect(document.querySelector('[data-inicio-bb-aviso]')?.textContent).toBe(
       'This is the only chance to see an exclusive baby form: it is only drawn now, at birth.');
     expect(document.querySelector('[data-soul-link-depois]')?.textContent).toContain('Soulmon from the nursery');
-    expect(document.querySelector('[data-soul-link-termos]')?.textContent).toMatch(/(R|US)\$ .*one-time purchase/);
-    expect(btn(/^Buy the Soul Link — (R|US)\$/)).toBeTruthy();
+    expect(document.querySelector('[data-soul-link-termos]')?.textContent).toMatch(/(BRL|US\$) .*one-time purchase/);
+    expect(btn(/^Buy the Soul Link — (BRL|US\$)/)).toBeTruthy();
     expect(btn('Not now')).toBeTruthy();
     expect(document.querySelector('[data-ovo]')).toBeNull();
     expect(screen.queryByText(/guide Soulmon/)).toBeNull();
