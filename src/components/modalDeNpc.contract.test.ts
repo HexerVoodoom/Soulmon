@@ -8,7 +8,7 @@ import { join, relative } from 'node:path';
 
 const RAIZ = join(process.cwd(), 'src', 'components');
 /** Modais de NPC ainda fora do padrão (arquivo → quantos). */
-const PENDENTES: Record<string, number> = { 'VescaPotionOffer.tsx': 1, 'nav/GuildaMapPage.tsx': 1 };
+const PENDENTES: Record<string, number> = {};
 const FALA_DE_NPC = /areaNpcVoice\(|lotNpcVoice\(|functionNpcVoice\(|data-guilda-npc/;
 
 const arquivos = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap(e =>

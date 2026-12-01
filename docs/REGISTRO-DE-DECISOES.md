@@ -7330,6 +7330,6 @@ O gauge de evolução passa de 30/45/60 para **55/135/200** (rookie/champion/ult
 
 - Todo modal em que um NPC fala usa o padrão: NPC visível ACIMA, painel em no máximo ~metade da tela (55dvh), conteúdo rolando dentro (`ModalSheet npcArt`). Nunca tela cheia.
 - Régua: `src/components/modalDeNpc.contract.test.ts`.
-- Pendentes (fora do padrão, a corrigir): a 1ª folha de `VescaPotionOffer.tsx` (oferta de poção, sem NPC acima) e o modal do NPC em `nav/GuildaMapPage.tsx` (retrato dentro do corpo).
+- A oferta de poção (`VescaPotionOffer.tsx`) e o NPC da `nav/GuildaMapPage.tsx` entraram no padrão no mesmo dia; não há pendentes.
 - Falsifica: formulário de NPC ilegível em tela baixa.
 
