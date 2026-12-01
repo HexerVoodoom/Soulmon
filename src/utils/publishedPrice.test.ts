@@ -11,25 +11,25 @@
 // HTML mora dentro dele, e o teste também reprova preço solto FORA do marcador
 // (senão bastaria escrever um novo "R$ 39,90" num parágrafo para escapar).
 //
-// Desde 21/09/2026 (decisão do dono #25) os DOIS idiomas têm moedas
-// diferentes: o PT publica `FULL_UNLOCK_PRICE_LABEL` (R$) e o EN publica
-// `FULL_UNLOCK_PRICE_LABEL_USD` (US$). A metade PT é o que vem antes de
+// Desde 01/12/2026 (dono) o EN publica o valor em real por extenso; os rótulos
+// são: o PT publica `FULL_UNLOCK_PRICE_LABEL` (R$) e o EN publica
+// `FULL_UNLOCK_PRICE_LABEL_EN` (BRL). A metade PT é o que vem antes de
 // `<h1 id="en">`; a EN é o que vem depois.
 // ---------------------------------------------------------------------------
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { FULL_UNLOCK_PRICE_LABEL, FULL_UNLOCK_PRICE_LABEL_USD } from './monetization';
+import { FULL_UNLOCK_PRICE_LABEL, FULL_UNLOCK_PRICE_LABEL_EN } from './monetization';
 
 const HTML = readFileSync(resolve(__dirname, '../../public/termos.html'), 'utf8');
 const MARCADOR = /<span data-price="full-unlock">([^<]*)<\/span>/g;
 /** Qualquer preço em real ou dólar, com ou sem espaço depois do símbolo. */
-const PRECO_SOLTO = /(?:R|US)\$\s*\d[\d.,]*/g;
+const PRECO_SOLTO = /(?:(?:R|US)\$|BRL)\s*\d[\d.,]*/g;
 
 /** Compara VALOR, não formatação: "R$ 29,90" e "R$29.90" são o mesmo preço.
  *  O que não pode divergir é o número. */
 function valor(rotulo: string): number {
-  const m = /(?:R|US)\$\s*([\d.,]+)/.exec(rotulo);
+  const m = /(?:(?:R|US)\$|BRL)\s*([\d.,]+)/.exec(rotulo);
   if (!m) return NaN;
   // O ÚLTIMO separador é o decimal (29,90 em PT · 6.99 em EN); os anteriores
   // são de milhar e caem fora. Sem isso, "29.90" virava 2990.
@@ -69,13 +69,13 @@ describe('preço do desbloqueio completo — Termos x código', () => {
       .toBe(esperado);
   });
 
-  it('EN publica FULL_UNLOCK_PRICE_LABEL_USD, em dólar', () => {
-    const esperado = valor(FULL_UNLOCK_PRICE_LABEL_USD);
+  it('EN publica FULL_UNLOCK_PRICE_LABEL_EN, em real por extenso (BRL)', () => {
+    const esperado = valor(FULL_UNLOCK_PRICE_LABEL_EN);
     expect(Number.isNaN(esperado)).toBe(false);
-    expect(FULL_UNLOCK_PRICE_LABEL_USD).toContain('US$');
+    expect(FULL_UNLOCK_PRICE_LABEL_EN).toContain('BRL');
     const [rotulo] = marcados(en);
-    expect(rotulo, `"${rotulo}" precisa citar US$`).toContain('US$');
-    expect(valor(rotulo), `"${rotulo}" diverge de FULL_UNLOCK_PRICE_LABEL_USD (${FULL_UNLOCK_PRICE_LABEL_USD})`)
+    expect(rotulo, `"${rotulo}" precisa citar BRL`).toContain('BRL');
+    expect(valor(rotulo), `"${rotulo}" diverge de FULL_UNLOCK_PRICE_LABEL_EN (${FULL_UNLOCK_PRICE_LABEL_EN})`)
       .toBe(esperado);
   });
 
@@ -94,7 +94,7 @@ describe('preço do desbloqueio completo — Termos x código', () => {
     expect(marcados(ptDivergente).length).toBe(1);
     expect(marcados(enDivergente).length).toBe(1);
     expect(valor(marcados(ptDivergente)[0])).not.toBe(valor(FULL_UNLOCK_PRICE_LABEL));
-    expect(valor(marcados(enDivergente)[0])).not.toBe(valor(FULL_UNLOCK_PRICE_LABEL_USD));
+    expect(valor(marcados(enDivergente)[0])).not.toBe(valor(FULL_UNLOCK_PRICE_LABEL_EN));
   });
 });
 
@@ -102,21 +102,21 @@ describe('preço do desbloqueio completo — Termos x código', () => {
 describe('D9 — preço atrás do interruptor ONBOARDING_VELADO', () => {
   afterEach(() => { vi.unstubAllEnvs(); vi.resetModules(); });
 
-  it('desligado: preço atual (R$ 29,90 / US$ 6.99), igual ao publicado nos Termos', async () => {
+  it('desligado: preço atual (R$ 29,90 / BRL 29.90), igual ao publicado nos Termos', async () => {
     vi.stubEnv('VITE_ONBOARDING_VELADO', '');
     vi.resetModules();
     const m = await import('./monetization');
     expect(valor(m.FULL_UNLOCK_PRICE_LABEL)).toBe(29.9);
-    expect(valor(m.FULL_UNLOCK_PRICE_LABEL_USD)).toBe(6.99);
+    expect(valor(m.FULL_UNLOCK_PRICE_LABEL_EN)).toBe(29.9);
   });
 
-  it('ligado: US$ 3,99 / R$ 19,90', async () => {
+  it('ligado: R$ 19,90 / BRL 19.90', async () => {
     vi.stubEnv('VITE_ONBOARDING_VELADO', 'true');
     vi.resetModules();
     const m = await import('./monetization');
     expect(valor(m.FULL_UNLOCK_PRICE_LABEL)).toBe(19.9);
-    expect(valor(m.FULL_UNLOCK_PRICE_LABEL_USD)).toBe(3.99);
+    expect(valor(m.FULL_UNLOCK_PRICE_LABEL_EN)).toBe(19.9);
     expect(m.FULL_UNLOCK_PRICE_LABEL).toContain('R$');
-    expect(m.FULL_UNLOCK_PRICE_LABEL_USD).toContain('US$');
+    expect(m.FULL_UNLOCK_PRICE_LABEL_EN).toContain('BRL');
   });
 });

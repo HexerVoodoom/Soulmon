@@ -144,17 +144,16 @@ export const FULL_UNLOCK_SKU = 'soulmon.unlock.full';
 *  ⚠️ O produto na Play Console NÃO é trocado por código — o dono troca no lançamento
 *  (docs/PERGUNTAS-DO-DONO.md). `termos.html` também muda junto nesse dia. */
 export const FULL_UNLOCK_PRICE_LABEL_VELADO = 'R$ 19,90';
-export const FULL_UNLOCK_PRICE_LABEL_USD_VELADO = 'US$ 3.99';
+export const FULL_UNLOCK_PRICE_LABEL_EN_VELADO = 'BRL 19.90';
 /** Rotulo do preco do desbloqueio completo. **Ao mudar aqui, mude tambem
  *  `public/termos.html`** (secao 4, PT e EN) — o HTML estatico nao importa TS,
  *  entao quem guarda a igualdade e `src/utils/publishedPrice.test.ts`, que
  *  reprova a divergencia em vez de confiar neste comentario. */
 export const FULL_UNLOCK_PRICE_LABEL = ONBOARDING_VELADO ? FULL_UNLOCK_PRICE_LABEL_VELADO : 'R$ 29,90';
-/** Preco de referencia em dolar, so para os Termos EM INGLES (decisao do dono
- *  #25, 21/09/2026). Valor de `docs/PLANO-PRODUTO.md` Parte 3 (R$ 29,90 /
- *  US$ 6,99) — confirmar no Play Console antes da 1a venda. O app NUNCA
- *  cobra por este rotulo: quem cobra e o Play, em moeda local. */
-export const FULL_UNLOCK_PRICE_LABEL_USD = ONBOARDING_VELADO ? FULL_UNLOCK_PRICE_LABEL_USD_VELADO : 'US$ 6.99';
+/** Preco de reserva em INGLES (Termos EN): o mesmo valor em real, com a moeda
+ *  por extenso (dono, 01/12/2026; antes era uma referencia em dolar). Quem cobra
+ *  e o Play, em moeda local. */
+export const FULL_UNLOCK_PRICE_LABEL_EN = ONBOARDING_VELADO ? FULL_UNLOCK_PRICE_LABEL_EN_VELADO : 'BRL 29.90';
 
 // ── Anúncio recompensado — DESLIGADO (decisão D-13, 25/08/2026) ─────────────
 // O caminho anúncio → moeda premium → reroll aleatório fica FECHADO: com o
