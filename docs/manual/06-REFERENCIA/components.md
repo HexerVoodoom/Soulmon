@@ -2801,3 +2801,8 @@ Tela de entrada dos combates (Arena, Calabouço, Fenda Sem Fim, Soul Barrage, Fu
 ### `src/components/loading/LoadingComDicas.tsx`
 **Dono de:** a tela de dicas dos carregamentos longos de combate: só depois de `LIMIAR_DICAS_MS`, sem segurar nada, mesma dica em carregamentos emendados.
 **Chamado por:** `ArenaGame.tsx`, `RogueDungeon.tsx`, `App.tsx` (Sonho bom). **Régua:** `loading/LoadingComDicas.render.test.tsx`.
+
+### `src/components/ui/RetratoRedondo.tsx`
+
+**Dono de:** o retrato circular de um Soulmon com a moldura medalhão do dono (Torneio, busca, comunidade, chat).
+**Chamado por:** `TournamentPage.tsx`, `PlayerSearch.tsx`, `LibraryPage.tsx`, `ChatPanel.tsx`. **Régua:** `src/components/ui/RetratoRedondo.render.test.tsx`.

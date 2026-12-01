@@ -7107,6 +7107,11 @@ Estado da `origin/main` ao reconciliar: o último § é o **§511** (Cristal Fun
 - **Campos novos do save:** `eaDias`, `eaPremios`, `eaAvisados`.
 - **Arte (30/11/2026): kit final da P6 instalado** (fundo recortado em paisagem sem o anel holográfico do alto; widget e farol do #1373). Trocável nos mesmos caminhos (ver cabeçalho de `src/utils/earlyAccessCatalogo.ts`). A skin vai pelo manifesto remoto `public/widget-frames/` (v2): só chega ao Android depois do próximo build do `dist/` e deploy.
 
+## §P-RETRATOS (provisório, a numerar pela dona dos docs) — Avatares viram retratos redondos (29/11/2026, dono)
+
+- `AvatarFrame` recorta sempre em círculo; novo `RetratoRedondo` no Torneio, busca de jogadores, comunidade e topo do chat. Clã (lista de membros sem avatar) e cartas (sem avatar nem moldura) não mudam.
+- Arte nova: `assets/soulmon/molduras-redondas/<id>.png` (spec em `docs/design/ARTE-MOLDURAS-REDONDAS-P6.md`), com precedência sobre a quadrada antiga (mantida). Arte final P6 (49 medalhões aprovados pelo dono) aplicada em 30/11/2026. Posse e ids intactos.
+
 ## §P-LOADING-SAZONAL (provisório, a numerar pela dona dos docs) — Tela do mês depois do vídeo e dicas nos loadings de combate (29/11/2026, dono)
 
 - **Ordem:** vídeo de abertura primeiro; terminado ou pulado, a tela temática do mês (`components/loading/TelaDoMes.tsx`) fica no mínimo 1,5 s e até a arte e as fontes carregarem, com teto de 4 s.
