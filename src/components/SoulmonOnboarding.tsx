@@ -24,6 +24,8 @@ import { CRIACAO_ART } from '../utils/criacaoEvolucaoArt';
 import { ONBOARDING_VELADO as VELADO_BUILD } from './onboarding/sequencia/flag';
 import { isInicioBB, isOnboardingVelado } from '../utils/bbStage';
 import { inicialDoBB } from '../utils/inicioBB';
+import { MergulhoSoulstone } from './onboarding/mergulho/MergulhoSoulstone';
+import { useUnlockPriceLabel } from '../utils/priceLabel';
 /* Build OU testador (o teste por pessoa só chega depois do login; lido a cada render/uso, não no load). */
 const veladoLigado = () => VELADO_BUILD || isOnboardingVelado();
 import { ROTEIRO, BERCO, ANCIAO, t as tVelado } from './onboarding/sequencia/copy';
@@ -296,6 +298,9 @@ interface SoulmonOnboardingProps {
   obterBBExclusivo?: (prompts?: { imagePrompt: string; imagePromptFallback: string }) => Promise<{ url: string; formId: string } | null>;
 }
 
+/** Quanto a oferta da Soulstone espera o servidor dizer se a conta já paga. */
+const ACESSO_ESPERA_MS = 4000;
+
 /**
  * WP1.1 — quanto o reveal espera pelo desenho antes de seguir só com o texto.
  *
@@ -356,6 +361,28 @@ export function gateLoginOutcome(erro?: AuthErro): number {
 }
 
 interface SavedProfile extends OracleInput { seed: number }
+
+/** Preço visível, termos e os dois botões da oferta. Componente à parte: o preço da loja é um hook. */
+function PrecoSoulstone({ isPt, onComprar, onRecusar }: { isPt: boolean; onComprar: () => void; onRecusar: () => void }) {
+  const preco = useUnlockPriceLabel(isPt);
+  return (
+    <>
+      <p data-soulstone-termos style={{ ...sm2Hint, margin: '0 0 16px' }}>
+        {isPt
+          ? `A Soulstone é o desbloqueio completo do Soulmon: ${preco}, compra única. Pagar nunca deixa sua criatura mais forte.`
+          : `The Soulstone is the Soulmon full unlock: ${preco}, one-time purchase. Paying never makes your creature stronger.`}
+      </p>
+      <div data-inicio-acesso style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+        <button type="button" data-inicio-assinar style={{ ...sm2Button('primary'), width: '100%' }} onClick={onComprar}>
+          {isPt ? `Comprar a Soulstone — ${preco}` : `Buy the Soulstone — ${preco}`}
+        </button>
+        <button type="button" data-inicio-gratis style={{ ...sm2Button('outline'), width: '100%' }} onClick={onRecusar}>
+          {isPt ? 'Agora não' : 'Not now'}
+        </button>
+      </div>
+    </>
+  );
+}
 
 export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed, onCancel, savedTestAnswers, onLanguageChange, onStartDemo, introPetPassive, introCategories, obterBB, obterBBExclusivo }: SoulmonOnboardingProps) {
   // WP5.8 — o preço que o Play vai cobrar NESTE aparelho; fora do Android
@@ -576,6 +603,8 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
    *  da demo (só o caminho secundário confirma; o primário não). */
   const [compraAberta, setCompraAberta] = useState(false);
   const [comprado, setComprado] = useState(false);
+  /** O mergulho (vídeo + flash) toca uma vez, por cima da cena do cristal. */
+  const [mergulhou, setMergulhou] = useState(false);
   const [confirmaDemo, setConfirmaDemo] = useState(false);
   const [avisoCompra, setAvisoCompra] = useState<string | null>(null);
   /** A caixa de consentimento vive FORA do texto legal: é elemento de UI
@@ -939,17 +968,21 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
     setCompraAberta(false);
   }, [betaFull, step, comprado]);
 
-  // Início BB: a conta JÁ paga (compra antiga, outro aparelho) também conta como acesso. O servidor decide; falha = pergunta.
+  // Início BB: a conta JÁ paga (compra antiga, outro aparelho, BETA_EMAILS) também conta como acesso. O servidor decide; a
+  // oferta só aparece DEPOIS da resposta (quem já paga não a vê); falha ou demora = pergunta.
+  const [acessoConferido, setAcessoConferido] = useState(false);
   useEffect(() => {
     if (!inicioBBLigado() || step !== CHOICE_STEP || comprado || !authEmail) return;
     let cancelado = false;
-    void fetchEntitlement().then(ent => {
-      if (cancelado || ent?.tier !== 'paid') return;
+    const teto = window.setTimeout(() => setAcessoConferido(true), ACESSO_ESPERA_MS);
+    void Promise.all([fetchEntitlement().catch(() => null), Promise.resolve(fetchBetaFull()).catch(() => false)]).then(([ent, beta]) => {
+      if (cancelado) return;
+      if (ent?.tier !== 'paid' && !beta) { setAcessoConferido(true); return; }
       setFlow('oracle');
       setComprado(true);
       setCompraAberta(false);
-    }).catch(() => { /* sem resposta: a pergunta fica */ });
-    return () => { cancelado = true; };
+    });
+    return () => { cancelado = true; window.clearTimeout(teto); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step, authEmail]);
 
@@ -1976,28 +2009,26 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
             com 5 toques aparecem "Conhecer o seu Soulmon" (abre o modal de compra existente) e "Me empreste um Soulmon
             guia" (a escolha dos 5 iniciais, que pede confirmação). Comprado: só o "Chocar". */}
         {step === CHOICE_STEP && inicioBBLigado() && (
-          comprado ? (
+          comprado || (authEmail && !acessoConferido) ? (
             <div role="status" aria-live="polite" style={{ paddingTop: 40, textAlign: 'center' }}><Spinner /></div>
           ) : (
             <StepShell
-              title={isPt ? 'Quer gerar o seu próprio Soulmon?' : 'Want to generate your own Soulmon?'}
+              title={isPt ? 'Quer a sua Soulstone?' : 'Do you want your Soulstone?'}
               hint={isPt
-                ? 'Assinando, ele nasce das suas respostas: uma criatura só sua, desenhada para você. Sem assinar, você recebe um Soulmon do berçário e pode jogar do mesmo jeito.'
-                : 'Subscribe and it is born from your answers: a creature that is yours alone, drawn for you. Without subscribing, you get a Soulmon from the nursery and can play just the same.'}>
+                ? 'A Soulstone permite o vínculo perfeito: o seu Soulmon nasce das suas respostas, uma criatura só sua, desenhada para você.'
+                : 'The Soulstone allows the perfect bond: your Soulmon is born from your answers, a creature that is yours alone, drawn for you.'}>
               {/* Adendo do dono (17/11/2026): dito com calma, sem pressa — é um fato do nascimento, não uma oferta que acaba. */}
-              <p data-inicio-bb-aviso style={{ ...sm2Hint, margin: '0 0 16px' }}>
+              <p data-inicio-bb-aviso style={{ ...sm2Text, margin: '0 0 12px' }}>
                 {isPt
-                  ? 'A primeira forma, o bebê, só é desenhada para você agora, no nascimento: depois ela não é gerada de novo. As outras formas podem ser suas mais tarde, se você assinar.'
-                  : 'The first form, the baby, is only drawn for you now, at birth: it is not generated again later. The other forms can become yours later on, if you subscribe.'}
+                  ? 'Esta é a única oportunidade de ver uma forma bebê exclusiva: ela só é desenhada agora, no nascimento.'
+                  : 'This is the only chance to see an exclusive baby form: it is only drawn now, at birth.'}
               </p>
-              <div data-inicio-acesso style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                <button type="button" data-inicio-assinar style={{ ...sm2Button('primary'), width: '100%' }} onClick={abrirCompra}>
-                  {isPt ? 'Assinar e gerar o meu' : 'Subscribe and generate mine'}
-                </button>
-                <button type="button" data-inicio-gratis style={{ ...sm2Button('outline'), width: '100%' }} onClick={escolherGratis}>
-                  {isPt ? 'Agora não' : 'Not now'}
-                </button>
-              </div>
+              <p data-soulstone-depois style={{ ...sm2Text, margin: '0 0 12px' }}>
+                {isPt
+                  ? 'Mas não se preocupe: a evolução até a forma rookie é garantida, e se você comprar a Soulstone depois, as outras formas ainda podem ser só suas.'
+                  : "But don't worry: evolving to the rookie form is guaranteed, and if you buy the Soulstone later, the other forms can still be yours alone."}
+              </p>
+              <PrecoSoulstone isPt={isPt} onComprar={abrirCompra} onRecusar={escolherGratis} />
               {avisoCompra && <p role="alert" style={{ ...alertStyle, marginTop: 16 }}>{avisoCompra}</p>}
               {compraAberta && (
                 <UnlockAccountModal
@@ -2012,6 +2043,7 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
         )}
 
         {/* PRONTO_STEP (Início BB): o fim do onboarding. O jogo abre na hora, com o Soulmon no cristal; o chocar é na Home. */}
+        {step === PRONTO_STEP && !mergulhou && <MergulhoSoulstone language={lang} onFim={() => setMergulhou(true)} />}
         {step === PRONTO_STEP && (
           <StepShell
             title={isPt ? 'Seu Soulmon estará pronto em breve' : 'Your Soulmon will be ready soon'}

@@ -14,6 +14,7 @@ import { renderWithCss, installFakeStorage } from '../test/renderEnv';
 import { SoulmonOnboarding, type OnboardingCompleteData } from './SoulmonOnboarding';
 import { atravessarPerguntasIniciais } from '../test/metasOnboarding';
 import { STARTER_IDS } from '../utils/sprites';
+import { FLASH_DESCE_MS, FLASH_SOBE_MS, MERGULHO_ARQUIVO, MERGULHO_ESPERA_MS } from './onboarding/mergulho/MergulhoSoulstone';
 
 const compra = vi.hoisted(() => ({ purchase: vi.fn() }));
 vi.mock('../utils/playBilling', async (importOriginal) => {
@@ -47,12 +48,14 @@ describe('Início BB — o fim do onboarding', () => {
     await atravessarPerguntasIniciais(pt);
   }
 
-  it('EN: sem acesso, a pergunta de assinar com o aviso do bebê (só agora, no nascimento); sem ovo nem guia', async () => {
+  it('EN: sem acesso, a oferta da Soulstone com preço, termos e o aviso do bebê; sem ovo nem guia', async () => {
     await ateAOferta();
-    expect(screen.getByText('Want to generate your own Soulmon?')).toBeTruthy();
+    expect(screen.getByText('Do you want your Soulstone?')).toBeTruthy();
     expect(document.querySelector('[data-inicio-bb-aviso]')?.textContent).toBe(
-      'The first form, the baby, is only drawn for you now, at birth: it is not generated again later. The other forms can become yours later on, if you subscribe.');
-    expect(btn('Subscribe and generate mine')).toBeTruthy();
+      'This is the only chance to see an exclusive baby form: it is only drawn now, at birth.');
+    expect(document.querySelector('[data-soulstone-depois]')?.textContent).toContain('rookie form is guaranteed');
+    expect(document.querySelector('[data-soulstone-termos]')?.textContent).toMatch(/(R|US)\$ .*one-time purchase/);
+    expect(btn(/^Buy the Soulstone — (R|US)\$/)).toBeTruthy();
     expect(btn('Not now')).toBeTruthy();
     expect(document.querySelector('[data-ovo]')).toBeNull();
     expect(screen.queryByText(/guide Soulmon/)).toBeNull();
@@ -61,19 +64,56 @@ describe('Início BB — o fim do onboarding', () => {
 
   it('PT: os mesmos textos em português', async () => {
     await ateAOferta(() => {}, true);
-    expect(screen.getByText('Quer gerar o seu próprio Soulmon?')).toBeTruthy();
+    expect(screen.getByText('Quer a sua Soulstone?')).toBeTruthy();
     expect(document.querySelector('[data-inicio-bb-aviso]')?.textContent).toBe(
-      'A primeira forma, o bebê, só é desenhada para você agora, no nascimento: depois ela não é gerada de novo. As outras formas podem ser suas mais tarde, se você assinar.');
-    expect(btn('Assinar e gerar o meu')).toBeTruthy();
+      'Esta é a única oportunidade de ver uma forma bebê exclusiva: ela só é desenhada agora, no nascimento.');
+    expect(document.querySelector('[data-soulstone-termos]')?.textContent).toMatch(/R\$ .*compra única/);
+    expect(btn(/^Comprar a Soulstone — R\$/)).toBeTruthy();
     expect(btn('Agora não')).toBeTruthy();
+  });
+
+  it('o mergulho cobre a cena do cristal: Pular leva ao flash, que esmaece e some', async () => {
+    await ateAOferta();
+    expect(document.querySelector('[data-mergulho]')).toBeNull();
+    fireEvent.click(btn('Not now'));
+    expect(document.querySelector('[data-inicio-pronto]')).toBeTruthy(); // montada por baixo
+    const v = document.querySelector('[data-mergulho] video') as HTMLVideoElement;
+    expect(v.getAttribute('poster')).toBe(MERGULHO_ARQUIVO.poster);
+    expect(v.muted).toBe(true);
+    fireEvent.click(btn('Skip'));
+    expect(document.querySelector('[data-mergulho="sobe"] [data-mergulho-flash]')).toBeTruthy();
+    await act(async () => { await vi.advanceTimersByTimeAsync(FLASH_SOBE_MS); });
+    expect(document.querySelector('[data-mergulho="desce"]')).toBeTruthy();
+    await act(async () => { await vi.advanceTimersByTimeAsync(FLASH_DESCE_MS); });
+    expect(document.querySelector('[data-mergulho]')).toBeNull();
+  });
+
+  it.each(['erro do arquivo', 'parado'])('vídeo com %s: segue sem travar', async caso => {
+    await ateAOferta();
+    fireEvent.click(btn('Not now'));
+    if (caso === 'parado') await act(async () => { await vi.advanceTimersByTimeAsync(MERGULHO_ESPERA_MS); });
+    else fireEvent.error(document.querySelector('[data-mergulho] video')!);
+    await act(async () => { await vi.advanceTimersByTimeAsync(FLASH_SOBE_MS); });
+    await act(async () => { await vi.advanceTimersByTimeAsync(FLASH_DESCE_MS); });
+    expect(document.querySelector('[data-mergulho]')).toBeNull();
+  });
+
+  it.each(['movimento reduzido', 'offline'])('%s: sem vídeo na tela, só o flash', async caso => {
+    if (caso === 'offline') vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+    else window.matchMedia = ((q: string) => ({ matches: q.includes('reduced-motion'), media: q, onchange: null, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, dispatchEvent: () => false })) as unknown as typeof window.matchMedia;
+    await ateAOferta();
+    fireEvent.click(btn('Not now'));
+    expect(document.querySelector('[data-mergulho="sobe"]')).toBeTruthy();
+    if (caso === 'movimento reduzido') expect(document.querySelector('[data-mergulho] video')).toBeNull();
+    vi.restoreAllMocks();
   });
 
   it('"Assinar" abre o modal de compra EXISTENTE; "Not now" do modal volta à pergunta', async () => {
     await ateAOferta();
-    fireEvent.click(btn('Subscribe and generate mine'));
+    fireEvent.click(btn(/^Buy the Soulstone/));
     expect(btn(/^Unlock/)).toBeTruthy();
     fireEvent.click(btn('Not now'));
-    expect(screen.getByText('Want to generate your own Soulmon?')).toBeTruthy();
+    expect(screen.getByText('Do you want your Soulstone?')).toBeTruthy();
   });
 
   it('recusou: "ready soon" e, ao entrar, o jogo abre no grátis com um inicial (o BB vem do pool depois)', async () => {
@@ -94,7 +134,7 @@ describe('Início BB — o fim do onboarding', () => {
     compra.purchase.mockResolvedValue({ ok: true, ent: { tier: 'paid' } });
     const onComplete = vi.fn();
     await ateAOferta(onComplete);
-    fireEvent.click(btn('Subscribe and generate mine'));
+    fireEvent.click(btn(/^Buy the Soulstone/));
     await act(async () => { fireEvent.click(btn(/^Unlock/)); });
     vi.useRealTimers(); // a leitura do oráculo é real (import + cálculo): espera de verdade
     expect(await screen.findByText('Your Soulmon will be ready soon', {}, { timeout: 45_000 })).toBeTruthy();

@@ -432,6 +432,8 @@ if (!hasCompletedOnboarding) {
   dificuldade e aceite quando o link de e-mail levou a pessoa para fora do app e
   o `App.tsx` recarregou a página.
 
+**Delta 30/11/2026 (Soulstone e mergulho, Início BB):** o `CHOICE_STEP` é a oferta da Soulstone (o desbloqueio completo de sempre, com preço na tela); conta já paga espera o servidor e não a vê. Antes de `PRONTO_STEP` aparecer, `MergulhoSoulstone` cobre a tela (vídeo, flash, revela o cristal). Ver REGISTRO §P-ONB-SOULSTONE.
+
 **Free × pago (`CHOICE_STEP`)**
 
 ```jsx

@@ -7224,3 +7224,11 @@ Estado da `origin/main` ao reconciliar: o último § é o **§511** (Cristal Fun
 
 - **Claro:** a área do Soulmon na Home é delimitada por moldura CSS (borda turquesa, fio de cobre, duas folhinhas nos cantos de cima; sem engrenagem), com a arte recortada no mesmo retângulo. Substitui o degradê do H8.
 - **Escuro:** sem mudança. A máscara da arte (`CENA_ARTE_MASK`), comum aos dois temas, ficou.
+
+## §P-ONB-SOULSTONE (provisório, a numerar pela dona dos docs) — A oferta do fim do onboarding vira a Soulstone, e o mergulho leva à cena do cristal (30/11/2026, dono)
+
+- **Oferta:** a pergunta de acesso do Início BB (§472) passa a se apresentar como **Soulstone**. É o MESMO desbloqueio completo (`FULL_UNLOCK_SKU`, mesmo preço, `UnlockAccountModal` e verificação no servidor); só a apresentação deste momento mudou. Diz: vínculo perfeito, única oportunidade de ver a forma bebê exclusiva (§214, D31 a D33), evolução até o rookie garantida e as outras formas ainda podem ser exclusivas com a compra depois. Preço e "compra única" na própria tela; "Agora não" com a mesma largura. Conta que já paga não vê a oferta: a tela espera o servidor (até 4 s) antes de desenhá-la.
+- **Rookie:** o texto garante a EVOLUÇÃO até o rookie, não um rookie exclusivo: hoje quem recusa recebe um inicial pronto (§472). Se o dono quiser rookie exclusivo para o grátis, é regra nova (custo de geração).
+- **Mergulho:** todos (pagando ou não) passam por vídeo → flash suave → cena do cristal (`MergulhoSoulstone`). O vídeo é produzido à parte; sem o arquivo o fluxo cai no flash.
+
+**Alternativa que perdeu:** nome novo também no modal de compra e nos demais convites (o pedido foi só este momento). **Gatilho para rever:** o dono querer a Soulstone como nome do produto no app inteiro e na Play.
