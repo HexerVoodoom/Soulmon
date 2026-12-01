@@ -218,11 +218,11 @@ export const PRODUCAO = {
     entrar: { h2: 'Como entrar', frase: 'Instale pela Play Store e comece.', play: 'Baixar na Play Store' },
     breve: { frase: 'O acesso antecipado abre pela Play Store.', play: 'Disponível em breve na Google Play', quando: 'Em breve: o acesso antecipado abre pela Play Store.', steam: 'No Android, o acesso antecipado chega em breve.' },
     steam: {
-      eyebrow: 'PLAY STORE 01/01/2027 · STEAM EM JANEIRO', h2: 'Seu Soulmon também no computador.',
+      eyebrow: 'PLAY STORE 01/01/2027 · STEAM NO INÍCIO DE 2027', h2: 'Seu Soulmon também no computador.',
       p: 'A versão Steam, para Windows, vai levar o seu Soulmon para a área de trabalho.',
       itens: ['Seu Soulmon caminha sobre a barra de tarefas do Windows', 'O app abre em uma janela com formato de celular', 'Leve para passear ou envie para casa'],
       nota: 'No Android, o acesso antecipado já está aberto.',
-      faq: ['Tem versão para computador?', 'A versão Steam, para Windows, está prevista para janeiro de 2027.'] as [string, string],
+      faq: ['Tem versão para computador?', 'A versão Steam, para Windows, está prevista para o início de 2027.'] as [string, string],
     },
     faq: {
       'Quanto custa?': ['Quanto custa?', 'Entrar não custa nada. O modo grátis vai do ovo ao primeiro estágio, com um personagem de demonstração. A criatura gerada pelo Oráculo e as evoluções fazem parte de uma compra única. Há outras compras opcionais com dinheiro real, entre elas cosméticos.'],
@@ -240,11 +240,11 @@ export const PRODUCAO = {
     entrar: { h2: 'How to join', frase: 'Install from the Play Store and start.', play: 'Get it on Google Play' },
     breve: { frase: 'Early access opens through the Play Store.', play: 'Coming soon to Google Play', quando: 'Soon: early access opens through the Play Store.', steam: 'Early access is coming soon on Android.' },
     steam: {
-      eyebrow: 'PLAY STORE JAN 1ST, 2027 · STEAM IN JANUARY', h2: 'Your Soulmon on your computer too.',
+      eyebrow: 'PLAY STORE JAN 1ST, 2027 · STEAM IN EARLY 2027', h2: 'Your Soulmon on your computer too.',
       p: 'The Steam version for Windows will bring your Soulmon to your desktop.',
       itens: ['Your Soulmon walks along the Windows taskbar', 'The app opens in a phone-shaped window', 'Take it for a stroll or send it home'],
       nota: 'Early access is open now on Android.',
-      faq: ['Is there a computer version?', 'The Steam version, for Windows, is planned for January 2027.'] as [string, string],
+      faq: ['Is there a computer version?', 'The Steam version, for Windows, is planned for early 2027.'] as [string, string],
     },
     faq: {
       'What does it cost?': ['What does it cost?', 'Joining costs nothing. Free mode goes from the egg to the first stage, with a demo character. The Oracle-generated creature and the evolutions are part of a one-time purchase. There are other optional real-money purchases, including cosmetics.'],

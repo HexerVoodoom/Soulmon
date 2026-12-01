@@ -66,4 +66,47 @@ describe('generate-sprite: BB exclusivo do veterano', () => {
     expect((await pedir(env)).status).toBe(500);
     expect(JSON.parse(env.store.get(ENT_PREFIX + SAVE)).aiForms.bb).toBe(0);
   });
+  const entDe = env => JSON.parse(env.store.get(ENT_PREFIX + SAVE));
+  const recusa = () => new Response(JSON.stringify({ promptFeedback: { blockReason: 'PROHIBITED_CONTENT' } }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+  const falhas = {
+    'provedor 500': async () => new Response('x', { status: 500 }),
+    'timeout': async () => { throw new DOMException('timeout', 'TimeoutError'); },
+    'recusa sem fallback': async () => recusa(),
+    'recusa nas duas': async () => recusa(),
+    'fallback falha': (() => { let n = 0; return async () => (n++ % 2 === 0 ? recusa() : new Response('x', { status: 500 })); })(),
+  };
+  for (const [nome, impl] of Object.entries(falhas)) {
+    it(`${nome}: devolve a forma, conta a tentativa e esgota na 3a`, async () => {
+      const env = fakeEnv();
+      vi.stubGlobal('fetch', vi.fn(impl));
+      const extra = nome === 'recusa sem fallback' || nome.startsWith('timeout') || nome === 'provedor 500' ? {} : { promptFallback: 'outro' };
+      for (let i = 1; i <= 3; i++) {
+        expect((await pedir(env, extra)).status).toBe(500);
+        expect(entDe(env)).toMatchObject({ aiForms: { bb: 0 }, bbTries: i });
+      }
+      const r = await pedir(env, extra);
+      expect(r.status).toBe(409);
+      expect((await r.json()).error).toBe('sprite-bb-exhausted');
+    });
+  }
+  it('republicação 502: forma volta, tentativa conta, diário fica debitado', async () => {
+    const env = fakeEnv();
+    const put = env.DIGIAPP_SAVES.put;
+    env.DIGIAPP_SAVES.put = async (k, v, o) => { if (k.startsWith('sprite:') && !k.startsWith('sprite:img') && !k.includes('lock')) throw new Error('kv'); return put(k, v, o); };
+    expect((await pedir(env)).status).toBe(502);
+    expect(entDe(env)).toMatchObject({ aiForms: { bb: 0 }, bbTries: 1 });
+    expect([...env.store.entries()].find(([k]) => k.startsWith(`ai:sprite:${SAVE}:`))[1]).toBe('1');
+  });
+  it('worker morto (forma gasta, sem cache nem trava): tenta de novo; sem contador (conta antiga) segue fechado', async () => {
+    const morto = fakeEnv(veterano, { tier: 'paid', aiForms: { bb: 1 }, bbTries: 1 });
+    expect((await pedir(morto)).status).toBe(200);
+    expect(entDe(morto)).toMatchObject({ bbDone: true, bbTries: 2 });
+    expect((await pedir(fakeEnv(veterano, { tier: 'paid', aiForms: { bb: 1 } }))).status).toBe(409);
+    expect(ia).toBe(1);
+  });
+  it('entregue e depois sem cache e sem a forma (exclusão e recriação): nunca 2a imagem', async () => {
+    const env = fakeEnv(veterano, { tier: 'paid', aiForms: {}, bbTries: 1, bbDone: true });
+    expect((await pedir(env)).status).toBe(409);
+    expect(ia).toBe(0);
+  });
 });

@@ -131,3 +131,18 @@ html, body, #stage {
 #bubble.side-right::before { left: -8px; border-right: 8px solid var(--sm2-surface); }
 /* rabicho à direita (balão à esquerda da criatura, perto da borda) */
 #bubble.side-left::before { right: -8px; border-left: 8px solid var(--sm2-surface); }
+
+/* ------------------------------------------- balão do Soulmon na tela (modo app) */
+#choices { position: absolute; top: 4px; display: none; flex-direction: column; gap: 4px; }
+#choices.open { display: flex; }
+#choices button {
+  height: 30px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--sm2-radius-md);
+  background: var(--sm2-surface);
+  color: var(--sm2-ink);
+  font-family: var(--sm2-font-text);
+  font-size: var(--sm2-text-sm);
+  cursor: pointer;
+}

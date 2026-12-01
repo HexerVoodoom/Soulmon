@@ -152,10 +152,10 @@ export function ElementPotionSheet({ open, language, essences, inventory, onBuyF
   const corpo = (
     <>
       <div data-element-potion style={{ display: 'grid', gap: 12 }}>
-        <div data-potion-flask style={{ display: 'flex', alignItems: 'center', gap: 10, ...sm2Text }}>
+        <div data-potion-flask style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10, ...sm2Text }}>
           <img src={ITEM_ART[FLASK_KEY]} alt="" aria-hidden="true" width={32} height={32} draggable={false} />
           <span style={{ flex: 1 }}>{t.flask}: <span className="sm2-num" data-flask-count>{flasks}</span></span>
-          {onBuyFlask && <button type="button" data-flask-buy style={sm2Button('outline', buying, 'sm')} disabled={buying} onClick={() => setAskFlask(true)}>{t.buyFlask}</button>}
+          {onBuyFlask && <button type="button" data-flask-buy style={{ ...sm2Button('outline', buying, 'sm'), marginLeft: 'auto', maxWidth: '100%', paddingBlock: 8, textAlign: 'center', whiteSpace: 'normal' }} disabled={buying} onClick={() => setAskFlask(true)}>{t.buyFlask}</button>}
         </div>
         {done && <p role="status" style={sm2Text} data-potion-made>{t.made} ({elName(done, isPt)})</p>}
 

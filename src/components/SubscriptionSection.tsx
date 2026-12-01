@@ -1,3 +1,4 @@
+import { isDesktopStore } from '../utils/desktopStore';
 import { useEffect, useState } from 'react';
 import { sm2Button, sm2Hint, sm2Text } from './form/FormKit';
 import type { Language } from '../utils/i18n';
@@ -71,6 +72,8 @@ export function SubscriptionSection({ language }: { language: Language }) {
         : 'Could not finish right now. If you were charged, the subscription shows up by itself next time the app opens.');
     }
   };
+
+  if (isDesktopStore()) return null;
 
   return (
     <div data-subscription-section style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>

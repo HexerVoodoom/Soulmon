@@ -16,7 +16,9 @@ export const BB_RETENTAR_MS = [60_000, 300_000, 900_000, 1_800_000];
 /** 202 (outro pedido desenhando): não é falha. */
 export const BB_PENDENTE_MS = 45_000;
 /** Recusas que não mudam nesta abertura. */
-const DEFINITIVAS = new Set(['sprite-form-cap', 'sprite-lifetime-cap', 'paid-tier-required']);
+const DEFINITIVAS = new Set(['sprite-form-cap', 'sprite-bb-exhausted', 'sprite-lifetime-cap', 'paid-tier-required']);
+/** Pedidos de desenho que falharam nesta sessão antes de parar (o servidor conta 3 por conta). */
+export const BB_FALHAS_MAX = 3;
 
 export const BB_AVISO_ESPERA = {
   pt: 'O cristal ainda está se formando. Vamos tentar de novo mais tarde.',
@@ -39,6 +41,7 @@ export function useBBExclusivo(args: {
   const emCurso = useRef(false);
   const encerrado = useRef('');
   const falhas = useRef(0);
+  const falhasDeDesenho = useRef(0);
   const avisou = useRef(false);
   const relogio = useRef<ReturnType<typeof setTimeout>>(undefined);
   const esperando = useRef(false);
@@ -76,12 +79,15 @@ export function useBBExclusivo(args: {
       else ref.current.desistir();
     };
     void (async () => {
+      let pediuDesenho = false;
       try {
         const id = identidadeDoBB(ref.current.state, ref.current.marcador);
         if (!id) return await peloPool();
         const ent = await fetchEntitlement().catch(() => null);
         if (!ent) return falhou();
         if (ent.tier !== 'paid') return await peloPool();
+        if (falhasDeDesenho.current >= BB_FALHAS_MAX) { encerrado.current = chave; return avisar(); }
+        pediuDesenho = true;
         const url = await gerarBBPeloPipeline(id.imagePrompt, id.imagePromptFallback, id.referencia);
         encerrado.current = chave;
         ref.current.adotar(url);
@@ -89,6 +95,7 @@ export function useBBExclusivo(args: {
         const e = err as { reason?: string; message?: string };
         if (e?.reason === 'pending') depois(BB_PENDENTE_MS);
         else if (DEFINITIVAS.has(e?.message ?? '')) { encerrado.current = chave; avisar(); }
+        else if (pediuDesenho && ++falhasDeDesenho.current >= BB_FALHAS_MAX) { encerrado.current = chave; avisar(); }
         else falhou();
       } finally {
         emCurso.current = false;

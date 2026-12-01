@@ -243,6 +243,23 @@ function lifetimeUsed(ent, bucket) {
  */
 export const VALID_FORM_ID = /^(?:bb|rookie|(?:ultra|(?:champion|ultimate|mega)-(?:power|harmony|benevolence))(?:@[a-z_]{2,24})?)$/; // `@<elemento>` = forma alternativa (05/11/2026, utils/formasAlternativas.ts)
 
+/** BB exclusivo: tentativas VITALÍCIAS por conta (`ent.bbTries`), nunca devolvidas; sobrevivem à exclusão. */
+export const BB_TRIES_MAX = 3;
+
+/**
+ * A forma `bb` não usa o teto por forma comum: o que fecha é imagem ENTREGUE (`bbDone`) ou tentativas esgotadas. Unidade de forma
+ * gasta com tentativa contada e sem entrega = worker morto (a rota já provou que não há cache nem trava): pode tentar de novo.
+ * Unidade gasta SEM tentativa contada = conta de antes deste contador: segue fechada (liberação por `sprite-admin`).
+ */
+function bbRecusa(ent, saveId) {
+  const tentativas = Number(ent?.bbTries ?? 0);
+  if (!Number.isFinite(tentativas) || tentativas < 0) throw new Error('contador do bb ilegível');
+  if (ent?.bbDone || (tentativas === 0 && formUsed(ent, 'bb') >= 1)) return refuse(409, 'sprite-form-cap');
+  if (tentativas < BB_TRIES_MAX) return null;
+  console.error(JSON.stringify({ event: 'sprite.bb.exhausted', saveIdPrefix: String(saveId).slice(0, 8), tries: tentativas, fix: 'sprite-admin release-form bb' }));
+  return refuse(409, 'sprite-bb-exhausted');
+}
+
 /** Tira a chave ANTIGA da forma: `formUsed` já somou o valor dela na nova. */
 function foldLegacyForm(aiForms, formId) {
   const out = { ...(aiForms || {}) };
@@ -297,7 +314,7 @@ function formUsed(ent, formId) {
  *   contrário — que o cliente não mandava o campo. Ficou falso na fatia 2 e
  *   virou a 9ª divergência doc↔código do projeto, a 1ª criada pela própria
  *   squad. Há guard: `src/utils/spriteGen.contract.test.ts`, achado X-8.)
- * @returns {Promise<{ ok: true, release: (motivo: string) => Promise<void> } | { ok: false, status: number, reason: string, message?: object }>}
+ * @returns {Promise<{ ok: true, release: (motivo: string, opts?: { semProvedor?: boolean }) => Promise<void> } | { ok: false, status: number, reason: string, message?: object }>}
  *   O `release` é o outro lado do par: a unidade sai debitada (a reserva precisa
  *   estar escrita para valer contra concorrência), e o chamador a DEVOLVE quando
  *   a geração não aconteceu. Ver `makeRelease` — recusa de conteúdo não devolve.
@@ -340,8 +357,7 @@ export async function guardAiRequest(request, env, bucket, saveId, units = 1, fo
   const adminSub = bucket === 'sprite' && isAdmin;
   const adminKey = adminSub ? `ai:sprite:@admin:${month(new Date())}` : null;
   const capLifetime = (limits.perAccountLifetime ?? 0) * adminMul;
-  // O BB é UMA vez por conta, sem multiplicador de admin.
-  const capForm = formId === 'bb' ? 1 : (limits.perFormLifetime ?? 0) * adminMul;
+  const capForm = (limits.perFormLifetime ?? 0) * adminMul;
 
   const now = new Date();
   const today = day(now);
@@ -418,7 +434,15 @@ export async function guardAiRequest(request, env, bucket, saveId, units = 1, fo
   // continua inteira. Reusar o 402 ensinaria o cliente a desligar a árvore toda
   // por causa de um galho — que é exatamente a punição no clímax que este teto
   // existe para evitar.
-  if (hasFormCap && usedForm + units > capForm) {
+  const ehBB = hasFormCap && formId === 'bb'; // sem multiplicador de admin
+  if (ehBB) {
+    let recusa;
+    try { recusa = bbRecusa(ent, saveId); } catch (err) {
+      console.error('aiGuard: contador ilegível, recusando', err?.message);
+      return refuse(503, 'ai-quota-unavailable');
+    }
+    if (recusa) return recusa;
+  } else if (hasFormCap && usedForm + units > capForm) {
     return refuse(409, 'sprite-form-cap');
   }
   if (usedAccount + units > perAccount) {
@@ -447,9 +471,12 @@ export async function guardAiRequest(request, env, bucket, saveId, units = 1, fo
         const vida = hasLifetime ? lifetimeUsed(atual, bucket) : 0;
         const forma = hasFormCap ? formUsed(atual, formId) : 0;
         if (hasLifetime && vida + units > capLifetime) return refuse(402, 'sprite-lifetime-cap');
-        if (hasFormCap && forma + units > capForm) return refuse(409, 'sprite-form-cap');
+        const recusaBB = ehBB ? bbRecusa(atual, saveId) : null;
+        if (recusaBB) return recusaBB;
+        if (!ehBB && hasFormCap && forma + units > capForm) return refuse(409, 'sprite-form-cap');
+        if (ehBB) atual.bbTries = (Number(atual.bbTries) || 0) + 1;
         if (hasLifetime) atual.aiLifetime = { ...(atual.aiLifetime || {}), [bucket]: vida + units };
-        if (hasFormCap) atual.aiForms = { ...foldLegacyForm(atual.aiForms, formId), [formId]: forma + units };
+        if (hasFormCap) atual.aiForms = { ...foldLegacyForm(atual.aiForms, formId), [formId]: ehBB ? 1 : forma + units };
         await writeEntitlement(env, saveId, atual);
         return null;
       });
@@ -505,7 +532,8 @@ export async function guardAiRequest(request, env, bucket, saveId, units = 1, fo
  */
 function makeRelease(env, ctx) {
   let devolvida = false;
-  return async function release(motivo) {
+  // `semProvedor`: nada foi chamado (limite por IP), então a tentativa do bb também volta.
+  return async function release(motivo, { semProvedor = false } = {}) {
     if (devolvida) return;
     devolvida = true;
     const { saveId, bucket, units, formId, hasLifetime, hasFormCap, globalKey, globalTtl, accountKey, adminKey, dayKey } = ctx;
@@ -518,6 +546,7 @@ function makeRelease(env, ctx) {
           const ent = await readEntitlement(env, saveId);
           if (hasLifetime) ent.aiLifetime = { ...(ent.aiLifetime || {}), [bucket]: menos(lifetimeUsed(ent, bucket)) };
           if (hasFormCap) ent.aiForms = { ...foldLegacyForm(ent.aiForms, formId), [formId]: menos(formUsed(ent, formId)) };
+          if (semProvedor && hasFormCap && formId === 'bb') ent.bbTries = Math.max(0, (Number(ent.bbTries) || 0) - 1);
           await writeEntitlement(env, saveId, ent);
         });
       }
@@ -531,6 +560,19 @@ function makeRelease(env, ctx) {
       console.error('aiGuard: falha ao devolver cota reservada', err?.message);
     }
   };
+}
+
+/**
+ * Fim de um pedido do BB: `entregue` marca `bbDone` (nunca há 2ª imagem entregue; lança se não gravar); senão devolve só a
+ * unidade da FORMA (diário, global, vitalício e `bbTries` ficam como estão).
+ */
+export async function fecharBB(env, saveId, entregue) {
+  await comTravaDoEnt(env, saveId, async () => {
+    const ent = await readEntitlement(env, saveId);
+    if (entregue) { if (ent.bbDone) return; ent.bbDone = true; }
+    else ent.aiForms = { ...(ent.aiForms || {}), bb: 0 };
+    await writeEntitlement(env, saveId, ent);
+  });
 }
 
 /**

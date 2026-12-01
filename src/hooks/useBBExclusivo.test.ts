@@ -59,6 +59,22 @@ describe('useBBExclusivo', () => {
     expect(doPool).not.toHaveBeenCalled();
     expect(adotar).not.toHaveBeenCalled();
   });
+  it('no máximo 3 falhas por sessão; o cristal segue avisado, sem genérico', async () => {
+    m.gerar.mockRejectedValue(new Error('image republish failed'));
+    await rodar();
+    for (let i = 0; i < 6; i++) await passar(BB_RETENTAR_MS[3]);
+    expect(m.gerar).toHaveBeenCalledTimes(3);
+    expect(m.toast).toHaveBeenCalledTimes(1);
+    expect(adotar).not.toHaveBeenCalled();
+    expect(doPool).not.toHaveBeenCalled();
+  });
+  it('tentativas esgotadas no servidor: para', async () => {
+    m.gerar.mockRejectedValue(new Error('sprite-bb-exhausted'));
+    await rodar();
+    await passar(BB_RETENTAR_MS[3] * 3);
+    expect(m.gerar).toHaveBeenCalledTimes(1);
+    expect(m.toast).toHaveBeenCalledTimes(1);
+  });
   it('forma já gasta no servidor: para nesta abertura', async () => {
     m.gerar.mockRejectedValue(new Error('sprite-form-cap'));
     await rodar();

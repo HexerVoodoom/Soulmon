@@ -73,7 +73,7 @@ import { temResetGeral, semBBProprio } from './_resetGeral.js';
 /** Save maior que isto não é de quem está nascendo (o nascimento tem save pequeno): o BB é recusado sem parsear (CPU do worker). */
 const BB_SAVE_MAX_CHARS = 2_000_000;
 import { takeIpQuota } from './_ipHash.js';
-import { AI_REFUSAL_MESSAGES } from './_aiGuard.js';
+import { AI_REFUSAL_MESSAGES, fecharBB } from './_aiGuard.js';
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -628,6 +628,7 @@ async function onRequestPostBruto({ request, env }) {
   let regenId = null;
   let regenEntregue = false;
   let regenCredits = null;
+  let bbAberto = null; // saveId com a forma `bb` debitada e ainda sem imagem entregue
   try {
     // Kill-switch `SPRITE_DISABLED`: nada de provedor, nada de cota; o app fica
     // na arte de reserva com a mensagem do ateliê fechado.
@@ -769,6 +770,7 @@ async function onRequestPostBruto({ request, env }) {
           guardada = null;
         }
         if (guardada?.image) {
+          if (formId === 'bb') await fecharBB(env, id, true); // entregar pelo cache também fecha o BB
           return Response.json(
             { image: guardada.image, provider: guardada.provider, cached: true },
             { headers: CORS },
@@ -830,10 +832,11 @@ async function onRequestPostBruto({ request, env }) {
         { status: gate.status, headers: CORS },
       );
     }
+    if (formId === 'bb') bbAberto = id;
     // Antiabuso de múltiplas contas: gerações por ip-hash/dia (`_ipHash.js`).
     const porIp = await takeIpQuota(env, request, 'sprite');
     if (!porIp.ok) {
-      await gate.release('limite por ip-hash');
+      await gate.release('limite por ip-hash', { semProvedor: true });
       return Response.json({ error: porIp.reason, message: AI_REFUSAL_MESSAGES[porIp.reason] }, { status: porIp.status, headers: CORS });
     }
 
@@ -870,6 +873,10 @@ async function onRequestPostBruto({ request, env }) {
           // agora. O jogador recebe a arte que acabou de pagar.
           console.error('generate-sprite: falha ao cachear o resultado', err?.message);
         }
+      }
+      if (bbAberto) {
+        await fecharBB(env, id, true); // não gravou = não entrega agora (o cache devolve depois)
+        bbAberto = null;
       }
       if (regenOp) {
         // A imagem está guardada e vai ao jogador: o gesto passa a `done` (repetir o `opId` devolve esta imagem, sem cobrar).
@@ -936,6 +943,10 @@ async function onRequestPostBruto({ request, env }) {
     // "Gerar de novo": cobrado e não entregue = o débito volta (idempotente; só desfaz um gesto ainda `debited`).
     if (regenOp && !regenEntregue) {
       try { await refundRegen(env, regenId, regenOp); } catch (err) { console.error('generate-sprite: falha ao devolver a regeração', err?.message); }
+    }
+    // BB sem imagem entregue (502, recusa, exceção): a forma volta; quem limita a repetição é `bbTries`.
+    if (bbAberto) {
+      try { await fecharBB(env, bbAberto, false); } catch (err) { console.error('generate-sprite: falha ao devolver a forma bb', err?.message); }
     }
     // Sempre, inclusive nos caminhos de recusa de teto e de erro. Lock que
     // sobrevive a uma falha faz o próximo pedido tomar 202 por 120 s — e a
