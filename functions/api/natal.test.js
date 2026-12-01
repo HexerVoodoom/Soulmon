@@ -121,3 +121,60 @@ describe('presentes e save de ponta a ponta', () => {
     expect(await presentesDeNatal(env, A)).toBe(1);
   });
 });
+
+describe('§P5-NATAL-PREMIUM', () => {
+  const nat = async (state, gravado, quando, membro) => (await import('./_natal.js')).enforceNatal(state, gravado, Date.parse(quando), 0, { membro }).state;
+  const dez10 = Array.from({ length: 10 }, (_, i) => `2026-12-${String(i + 1).padStart(2, '0')}`);
+  it('assinante no evento: árvore e pisca na hora; fundo só com a meta', async () => {
+    const s = await nat({}, undefined, '2026-12-15T12:00:00Z', true);
+    expect(s.natalPremios).toEqual(['furn-natal-arvore', 'furn-natal-pisca']);
+    expect((await nat({ eaDias: dez10 }, undefined, '2026-12-16T12:00:00Z', true)).ownedBackgrounds).toContain('natal-fundo-neve');
+  });
+  it('sem assinatura nada premium, e forjar não adianta', async () => {
+    const s = await nat({ eaDias: dez10, natalPremios: ['furn-natal-arvore'], ownedFurniture: ['furn-natal-pisca'] }, undefined, '2026-12-16T12:00:00Z', false);
+    expect(s.natalPremios).toEqual(['natal-fundo']);
+    expect(s.ownedFurniture).toEqual([]);
+  });
+  it('fora da janela não concede; quem já tem a árvore é dono para sempre e ganha o fundo na carência', async () => {
+    expect((await nat({}, undefined, '2026-12-14T12:00:00Z', true)).natalPremios).toBeUndefined();
+    expect((await nat({}, undefined, '2027-01-08T12:00:00Z', true)).natalPremios).toBeUndefined();
+    const g = { natalPremios: ['furn-natal-arvore', 'furn-natal-pisca'], natalDias: dez10 };
+    expect((await nat({}, g, '2027-01-08T12:00:00Z', false)).natalPremios).toContain('natal-fundo-neve');
+    expect((await nat({}, g, '2027-06-01T12:00:00Z', false)).natalPremios).toEqual(g.natalPremios);
+  });
+  it('reembolso: tira os três, inclusive equipados, e o cliente também', async () => {
+    const { enforceNatal, natalEstornado } = await import('./_natal.js');
+    const { aplicarNatal } = await import('../../src/utils/natal.ts');
+    const g = { natalPremios: ['natal-fundo', 'furn-natal-arvore', 'furn-natal-pisca', 'natal-fundo-neve'], natalDias: dez10 };
+    const r = enforceNatal({ ownedFurniture: ['furn-natal-arvore', 'furn-lamp'], ownedBackgrounds: ['natal-fundo-neve'], equippedBackground: 'natal-fundo-neve', equippedDecor: { 'floor-left': 'furn-natal-arvore', wall: 'x' } },
+      g, Date.parse('2027-03-01T00:00:00Z'), 0, { estornado: true });
+    expect(r.state.natalPremios).toEqual(['natal-fundo']);
+    expect(r.state.ownedFurniture).toEqual(['furn-lamp']);
+    expect(r.state.equippedBackground).toBeNull();
+    expect(r.state.equippedDecor).toEqual({ wall: 'x' });
+    const cliente = aplicarNatal({ natalPremios: g.natalPremios, ownedFurniture: ['furn-natal-arvore'], equippedDecor: { 'floor-left': 'furn-natal-arvore' } }, r.info);
+    expect(cliente.ownedFurniture).toEqual([]);
+    expect(cliente.equippedDecor).toEqual({});
+    expect(cliente.natalPremios).toEqual(['natal-fundo']);
+    const ms = (d) => Date.parse(`${d}T00:00:00Z`);
+    const evento = [ms('2026-12-10'), ms('2027-01-10')], marco = [ms('2027-03-01'), ms('2027-04-01')];
+    const base = { startedAt: ms('2026-11-10'), until: ms('2027-04-01') };
+    expect(natalEstornado({ subs: [{ ...base, estornos: [evento] }] })).toBe(true);
+    expect(natalEstornado({ subs: [{ ...base, estornos: [marco] }] })).toBe(false); // renovação posterior: o mês do evento foi pago
+    expect(natalEstornado({ subs: [{ ...base, estornos: [evento] }, base] })).toBe(false); // outra assinatura paga cobre
+    expect(natalEstornado({ subs: [base] })).toBe(false); // cancelar ou vencer não tira
+  });
+  it('estorno de token antigo anota o período e não derruba a vigência paga', async () => {
+    const { applySubscriptionState, isMemberActive } = await import('./_entitlements.js');
+    const kv = new Map();
+    const env = { SOULMON_SAVES: { get: async (k) => kv.get(k) ?? null, put: async (k, v) => { kv.set(k, v); }, delete: async (k) => { kv.delete(k); } } };
+    const agora = Date.parse('2026-12-20T00:00:00Z'), dia = 86400000, id = 'a'.repeat(32);
+    const novo = { rootHash: 'r', tokenHash: 'novo', product: 'soulmon_member_6m', startedAt: agora - dia, until: agora + 180 * dia, state: 'SUBSCRIPTION_STATE_ACTIVE', entitled: true };
+    await applySubscriptionState(env, id, novo, agora);
+    const { ent } = await applySubscriptionState(env, id, { ...novo, tokenHash: 'velho', product: 'soulmon_member_1m', startedAt: agora - 40 * dia, until: agora, state: 'SUBSCRIPTION_STATE_EXPIRED', entitled: false, voided: true }, agora);
+    expect(isMemberActive(ent, agora)).toBe(true);
+    expect(ent.sub.tokenHash).toBe('novo');
+    expect(ent.sub.estornos).toHaveLength(1);
+  });
+});
+

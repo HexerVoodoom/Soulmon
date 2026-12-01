@@ -1,7 +1,7 @@
 import { ALL_SHOP_ITEMS } from '../utils/shop';
 import { PET_BACKGROUNDS } from '../utils/backgrounds';
 import { SLOT_ORDER, decorFitsSetting, decorRenderBox, itemCabeNoSlot, slotBoxStyle, slotParaItem, type SlotId } from '../utils/petStage';
-import { DECOR_ART, DECOR_APAGADA, DECOR_CHAMA } from '../utils/decorArt';
+import { DECOR_ART, DECOR_ACESA, DECOR_PISCA, DECOR_APAGADA, DECOR_CHAMA } from '../utils/decorArt';
 import { ArcadeTela } from './ArcadeTela';
 import campfireBase from '../assets/decor-fx/furn-campfire-base.png';
 import campfireFrente from '../assets/decor-fx/furn-campfire-frente.png';
@@ -66,6 +66,14 @@ function itensDoPalco(equippedDecor: Partial<Record<SlotId, string>>, equippedBa
   });
 }
 
+/** Luzes alternadas por cima da arte (mesma caixa). */
+function Pisca({ id }: { id: string }) {
+  return <>{DECOR_PISCA[id]?.map((src, i) => <img key={i} src={src} alt="" aria-hidden="true" data-decor-pisca className="sm-decor-pisca" style={i ? { animationDelay: '-0.7s' } : undefined} />)}</>;
+}
+
+/** Peças que, no escuro, são redesenhadas acima do véu mas ATRÁS do pet. */
+const ATRAS_DO_PET: readonly string[] = ['furn-natal-arvore', 'furn-natal-pisca'];
+
 /** Peças que levitam: arte e chama sobem e descem juntas (a sombra de contato fica no chão). */
 const flutua = (id: string) => (id === 'furn-cristal-fundador' ? ' sm-decor-flutua' : '');
 
@@ -114,7 +122,7 @@ export function PetStageDecor({ equippedDecor, equippedBackground, trophies, lan
         const acesa = luz ? decorLuzAcesa(luz, isSleeping) : false;
         const artApagada = luz && luz.modo === 'luz' && !acesa ? DECOR_APAGADA[item.id] : undefined; // arte própria da luz apagada (mesma caixa); sem ela, cai no filtro escurecido de antes
         const art = artApagada ?? artAcesa;
-        const artFiltro = luz && !acesa && !artApagada ? 'brightness(.5) saturate(.55) drop-shadow(0 1px 2px rgba(0,0,0,0.35))' : 'drop-shadow(0 1px 2px rgba(0,0,0,0.35))';
+        const artFiltro = luz && !acesa && !artApagada && !DECOR_ACESA[item.id] ? 'brightness(.5) saturate(.55) drop-shadow(0 1px 2px rgba(0,0,0,0.35))' : 'drop-shadow(0 1px 2px rgba(0,0,0,0.35))';
 
         // Tapete: caixa larga e baixa, arte já desenhada em perspectiva rasa
         // (foreshortening) exatamente para esse formato — ver utils/decorArt.ts.
@@ -165,6 +173,7 @@ export function PetStageDecor({ equippedDecor, equippedBackground, trophies, lan
                   }}
                 />
                 {DECOR_CHAMA[item.id] && <ChamaTira id={item.id} on={acesa} />}
+                {luz?.modo !== 'noite' && <Pisca id={item.id} />}
                 {item.id === 'furn-campfire' && (
                   <>
                     <span className="sm-decor-quadro" aria-hidden="true">
@@ -256,14 +265,16 @@ export function PetStageToques({ equippedDecor, equippedBackground, language, on
  * 55% de escuro por cima da decoração). Antes o brilho morava sob o véu e o cogumelo "aceso" parecia apagado. Aqui vão a arte cheia e o halo,
  * numa camada depois do véu; acordado, a camada fica em opacidade 0. "Apagar a luz" = o botão da soneca (a luz do display) / o sono do pet.
  */
-export function PetStageBrilhos({ equippedDecor, equippedBackground, isSleeping }: {
+export function PetStageBrilhos({ equippedDecor, equippedBackground, isSleeping, atras = false }: {
   equippedDecor: Partial<Record<SlotId, string>>; equippedBackground: string | null; isSleeping: boolean;
+  /** `true`: só as peças de `ATRAS_DO_PET`, numa camada sem z-index (o grupo do pet, depois no DOM, pinta por cima). */
+  atras?: boolean;
 }) {
   // 'noite' (cogumelos) acende quando dorme; 'sempre' (Cristal Fundador) nunca apaga: dormindo, é redesenhado ACIMA do véu para não escurecer.
-  const itens = itensDoPalco(equippedDecor, equippedBackground).filter(i => { const m = DECOR_LUZ[i.item.id]?.modo; return m === 'noite' || (m === 'sempre' && isSleeping); });
+  const itens = itensDoPalco(equippedDecor, equippedBackground).filter(i => { const m = DECOR_LUZ[i.item.id]?.modo; return ATRAS_DO_PET.includes(i.item.id) === atras && (m === 'noite' || (m === 'sempre' && isSleeping)); });
   if (!itens.length) return null;
   return (
-    <div className="absolute inset-0 pointer-events-none" style={{ zIndex: 4 }} aria-hidden="true" data-decor-brilhos>
+    <div className="absolute inset-0 pointer-events-none" style={atras ? undefined : { zIndex: 4 }} aria-hidden="true" data-decor-brilhos={atras ? 'atras' : ''}>
       {itens.map(({ slotId, item, slot }) => {
         const luz = DECOR_LUZ[item.id];
         const art = DECOR_ART[item.id];
@@ -272,7 +283,8 @@ export function PetStageBrilhos({ equippedDecor, equippedBackground, isSleeping 
             <span className="sm-decor-luz-halo" data-decor-luz={luz.modo} data-tom={luz.tom} data-on={decorLuzAcesa(luz, isSleeping) || undefined} style={{ left: `${luz.x}%`, top: `${luz.y}%`, width: `${luz.d}%` }} />
             {art && luz.modo === 'sempre' && <img src={art} alt="" className={flutua(item.id).trim() || undefined} style={{ position: 'relative', width: '100%', height: '100%', objectFit: 'contain', imageRendering: 'pixelated', filter: 'drop-shadow(0 1px 2px rgba(0,0,0,0.35))' }} />}
             {luz.modo === 'sempre' && <ChamaTira id={item.id} on />}
-            {art && luz.modo === 'noite' && <img src={art} alt="" style={{ position: 'relative', width: '100%', height: '100%', objectFit: 'contain', imageRendering: 'pixelated', filter: 'brightness(1.3) saturate(1.25) drop-shadow(0 0 5px hsl(165 95% 62% / .95)) drop-shadow(0 0 14px hsl(165 90% 55% / .65))' }} />}
+            {art && luz.modo === 'noite' && <img src={DECOR_ACESA[item.id] ?? art} alt="" style={DECOR_ACESA[item.id] ? { position: 'relative', width: '100%', height: '100%', objectFit: 'contain', imageRendering: 'pixelated' } : { position: 'relative', width: '100%', height: '100%', objectFit: 'contain', imageRendering: 'pixelated', filter: 'brightness(1.3) saturate(1.25) drop-shadow(0 0 5px hsl(165 95% 62% / .95)) drop-shadow(0 0 14px hsl(165 90% 55% / .65))' }} />}
+            {(luz.modo === 'sempre' || isSleeping) && <Pisca id={item.id} />}
           </div>
         );
       })}

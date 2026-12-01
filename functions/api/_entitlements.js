@@ -463,6 +463,17 @@ function streakStart(prev, others, next, tokenChanged, now) {
   return prev && !tokenChanged ? now : start;
 }
 
+const DIAS_DO_PLANO = { '1m': 31, '6m': 186, '12m': 366 };
+
+/** A cadeia com o período `[fim - plano, fim]` anotado como estornado. Mesmo objeto se já constava. */
+function comEstorno(chain, fim, product) {
+  const de = fim - (DIAS_DO_PLANO[SUB_PLANS[product]] ?? 31) * 86400000;
+  const atuais = chain.estornos ?? [];
+  // O mesmo estorno chega por dois avisos (revogação e voided): períodos que terminam juntos (3 dias) contam um.
+  if (atuais.some(([, a]) => Math.abs(a - fim) < 3 * 86400000)) return chain;
+  return { ...chain, estornos: [...atuais, [de, fim]].slice(-12) };
+}
+
 /**
  * Grava o estado da assinatura que a GOOGLE acabou de reportar. Quem chama já
  * consultou `subscriptionsv2` — esta função nunca recebe vigência do cliente.
@@ -473,25 +484,37 @@ function streakStart(prev, others, next, tokenChanged, now) {
  *
  * @returns {Promise<{ ent: any, changed: boolean }>}
  */
-export async function applySubscriptionState(env, saveId, { rootHash, tokenHash, product, startedAt = 0, until, state, entitled, test = false }, now = Date.now()) {
+export async function applySubscriptionState(env, saveId, { rootHash, tokenHash, product, startedAt = 0, until, state, entitled, test = false, voided = false }, now = Date.now()) {
   return comTravaDoEnt(env, saveId, async () => {
     const ent = await readEntitlement(env, saveId);
     const chains = subChains(ent);
     const prev = chains.find(s => s.rootHash === rootHash);
     const others = chains.filter(s => s.rootHash !== rootHash);
     const tokenChanged = !!(prev?.tokenHash && tokenHash && prev.tokenHash !== tokenHash);
-    if (!prev && !entitled && others.length) return { ent, changed: false };
+    if (!prev && !entitled && others.length && !voided) return { ent, changed: false };
     if (tokenChanged) {
       const older = startedAt > 0 && startedAt < prev.startedAt;
       const newerExpired = startedAt > prev.startedAt && state === 'SUBSCRIPTION_STATE_EXPIRED';
-      if (older || (!entitled && Number(prev.until) > now && !newerExpired)) return { ent, changed: false };
+      if (older || (!entitled && Number(prev.until) > now && !newerExpired)) {
+        // Estorno de um token antigo: anota o período devolvido sem mexer na vigência paga.
+        if (!voided) return { ent, changed: false };
+        const marcado = comEstorno(prev, Number(until) || now, product);
+        if (marcado === prev) return { ent, changed: false };
+        ent.subs = [...others, marcado];
+        ent.sub = bestSub(ent, now);
+        await writeEntitlement(env, saveId, ent);
+        return { ent, changed: true };
+      }
     }
-    const next = {
+    let next = {
       rootHash, tokenHash, product, plan: SUB_PLANS[product], startedAt, since: Number(prev?.since) || 0,
       until: Math.max(0, Number(until) || 0), state: String(state ?? ''), test: !!test, updatedAt: now,
+      // Períodos estornados desta cadeia (a Play avisa uma vez; aviso posterior não apaga).
+      ...(prev?.estornos ? { estornos: prev.estornos } : {}),
     };
+    if (voided) next = comEstorno(next, Math.max(Number(prev?.until) || 0, next.until), product);
     if (entitled) next.since = streakStart(prev, others, next, tokenChanged, now);
-    if (prev && ['tokenHash', 'product', 'since', 'until', 'state', 'test'].every(k => prev[k] === next[k])) {
+    if (prev && ['tokenHash', 'product', 'since', 'until', 'state', 'test', 'estornos'].every(k => prev[k] === next[k])) {
       return { ent, changed: false };
     }
     ent.subs = [...others, next].slice(-SUB_CHAINS_MAX);

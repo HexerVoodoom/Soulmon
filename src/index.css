@@ -3731,6 +3731,8 @@ span.sm2-potion-icon[data-prato-art] { font-size: 120px; } /* emoji do prato sem
      colado no fim do arquivo faz o teste medir o bloco errado e desarmar em
      silêncio. Há guard travando esta sentinela — não a remova, e não abra
      bloco novo: acrescente a regra AQUI. */
+  .sm-decor-pisca { display: none; } /* Natal: sem alternância, fica a arte parada */
+  .sm-cena-fx { display: none; } /* neve do Natal premium (camada animada de cenário) */
   .sm2-coach__luva { animation: none !important; } /* CoachMark: a luva fica parada sobre o alvo */
   /* "+N EXP": sem deslize — aparece parado no centro, a pausa de 1 s fica. */
   .sm-xp-gain { animation-name: sm-xp-gain-still !important; transform: translateX(-50%) !important; }
@@ -7714,6 +7716,9 @@ body[data-modal-open] .sm2-area-back:not([aria-modal="true"] .sm2-area-back):not
 .sm2-moldura-ritual--titulo .sm2-moldura-modal__conteudo { padding-top: calc(var(--u) * 15); padding-right: calc(var(--u) * 3); scrollbar-gutter: stable; }
 .sm2-moldura-ritual--titulo [data-ritual-close-start] { position: absolute; z-index: 4; order: 0; top: calc(var(--u) * 7.9 - 22px); left: calc(var(--u) * 7.8 - 22px); margin: 0 !important; }
 .sm2-moldura-ritual--titulo .sm2-moldura-modal__conteudo > *:not([data-ritual-close-start]) { padding-right: calc(var(--u) * 2); }
+/* Luzes alternadas do Natal: dois quadros na mesma caixa, um por vez. */
+.sm-decor-pisca { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; pointer-events: none; animation: sm-decor-pisca-alterna 1.4s steps(1) infinite; }
+@keyframes sm-decor-pisca-alterna { 0% { opacity: 1; } 50%, 100% { opacity: 0; } }
 /* Árvore da evolução: colunas com respiro; em contêiner estreito a fonte, o glow e as legendas encolhem um passo. */
 .sm2-evo-caminhos { container-type: inline-size; column-gap: var(--sm2-space-2); }
 .sm2-evo-caminhos > * { min-inline-size: 0; padding-inline: var(--sm2-space-1); }

@@ -40,6 +40,7 @@ const ALLOWLIST: Record<string, string> = {
   'functions/api/_entitlements.js': 'grava e expõe a vigência (ent.sub / publicView)',
   'functions/api/billing.js': 'rota de verificação da assinatura',
   'functions/api/_memberPack.js': 'pacote mensal (decisões M2/M3 do dono): só confere se a assinatura está ativa',
+  'functions/api/_natal.js': 'premium do Natal (só cosmético): confere se a assinatura está ativa',
   'functions/api/rtdn.js': 'endpoint RTDN (Pub/Sub): reconsulta e fecha a vitrine',
   'functions/api/account.js': 'exclusão de conta: anonimiza o claim de cada cadeia de assinatura',
   // cliente — vitrine, tela de Configurações e a ponte de compra
