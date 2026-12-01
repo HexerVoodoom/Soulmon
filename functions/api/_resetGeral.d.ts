@@ -8,3 +8,6 @@ export declare function periodoDoRift(pk: string, agora?: number): string;
 export declare function temResetGeral(s: unknown): boolean;
 export declare function precisaDoResetGeral(s: unknown, nasceuEm: number | undefined, agora?: number): boolean;
 export declare function aplicarResetGeral<T extends object>(s: T, nasceuEm: number | undefined, agora?: number): T;
+export declare const RANKED_REABRE_MS: number;
+export declare function setTravaRanked(on: boolean): void;
+export declare function rankedFechado(agora?: number): boolean;
