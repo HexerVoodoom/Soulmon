@@ -308,12 +308,14 @@ export function prefersReducedMotion(): boolean {
  * ─────────────────────────────────────────────────────────────────────────────────────────────── */
 
 /** Os efeitos visíveis num lutador. `maldicao` e `hot` ficam prontos, mas nenhuma família chega neles (Q-FX1, §2.13). */
-export type StatusFxKind = 'buff' | 'debuff' | 'maldicao' | 'dot' | 'queimadura' | 'veneno' | 'silencio' | 'lento' | 'cura' | 'hot' | 'escudo';
-export const STATUS_FX_KINDS: readonly StatusFxKind[] = ['buff', 'debuff', 'maldicao', 'dot', 'queimadura', 'veneno', 'silencio', 'lento', 'cura', 'hot', 'escudo'];
+export type StatusFxKind = 'buff' | 'debuff' | 'maldicao' | 'dot' | 'queimadura' | 'veneno' | 'sangramento' | 'silencio' | 'lento' | 'cura' | 'hot' | 'escudo';
+export const STATUS_FX_KINDS: readonly StatusFxKind[] = ['buff', 'debuff', 'maldicao', 'dot', 'queimadura', 'veneno', 'sangramento', 'silencio', 'lento', 'cura', 'hot', 'escudo'];
 /** Qual atributo o buff/debuff mexe (escolhe o glifo e o texto). */
 export type StatusVariant = 'atk' | 'spd' | 'def' | 'fisico' | 'magico' | 'terra' | 'agua'
   | 'peso' | 'retardo' | 'ferrugem' | 'distorcao' | 'ofuscado' | 'curtoCircuito' | 'atordoado' | 'selado'
-  | 'seiva' | 'poDeFada' | 'folego' | 'escudoPeso' | 'blindagem' | 'furia' | 'postura' | 'aceleracao' | 'carga';
+  | 'seiva' | 'poDeFada' | 'folego' | 'escudoPeso' | 'blindagem' | 'furia' | 'postura' | 'aceleracao' | 'carga'
+  /** `maldicao` que dá dano contínuo: mesma arte e rótulo, contador do DoT. */
+  | 'continua';
 
 interface Bilingual { readonly en: string; readonly pt: string }
 
@@ -377,6 +379,13 @@ export const STATUS_FX: Readonly<Record<StatusFxKind, StatusFxDef>> = {
     loop: { _: 'fx-veneno-loop-sheet' }, still: null, mark: '☣',
     label: { _: L('Poison', 'Veneno') },
     short: { _: L('PSN', 'VEN.') },
+  },
+  // Glifo e folha do DoT genérico (corte com gota); a forma (`mark`) e o texto separam o sangramento.
+  sangramento: {
+    glyph: { _: 'st-dot' },
+    loop: { _: 'fx-dot-loop-sheet' }, still: null, mark: '⸽',
+    label: { _: L('Bleeding', 'Sangramento') },
+    short: { _: L('BLEED', 'SANG.') },
   },
   silencio: {
     glyph: { _: 'st-silencio', ofuscado: 'st-ofuscado', curtoCircuito: 'st-curto-circuito', atordoado: 'st-atordoado', selado: 'st-selado' },
@@ -486,7 +495,7 @@ const CURSE_STATUS: FamilyStatus = { kind: 'maldicao', target: 'foe' };
 
 /** Os efeitos que NENHUMA família/escola alcança hoje (Q-FX1: `hot` pronto, inalcançável até a mecânica existir). */
 export const UNREACHABLE_STATUS_FX: readonly StatusFxKind[] = STATUS_FX_KINDS.filter(
-  (k) => k !== CURSE_STATUS.kind && !(['queimadura', 'veneno', 'silencio', 'lento', 'hot'] as StatusFxKind[]).includes(k) && !Object.values(FAMILY_STATUS).some((f) => f?.kind === k),
+  (k) => k !== CURSE_STATUS.kind && !(['queimadura', 'veneno', 'sangramento', 'silencio', 'lento', 'hot'] as StatusFxKind[]).includes(k) && !Object.values(FAMILY_STATUS).some((f) => f?.kind === k),
 );
 
 /** O efeito que uma família deixa (ou `null`); com a `escola` do especial, o debuff da maldição vira o selo de MALDIÇÃO. */
@@ -612,7 +621,7 @@ export function tickStatus(board: StatusBoard, ev: { kind: 'attack' | 'tick'; wh
 }
 
 /** Os efeitos cujos turnos o NÚCLEO conta de verdade (PR16). `cura` não tem contador (é instantânea): segue na aproximação. */
-const REAL_KINDS: readonly StatusFxKind[] = ['buff', 'debuff', 'maldicao', 'dot', 'queimadura', 'veneno', 'silencio', 'lento', 'hot', 'escudo'];
+const REAL_KINDS: readonly StatusFxKind[] = ['buff', 'debuff', 'maldicao', 'dot', 'queimadura', 'veneno', 'sangramento', 'silencio', 'lento', 'hot', 'escudo'];
 const FX_EPS = 1e-9;
 /** §228/§236: qual contador do núcleo cada efeito do elemento veste, e com que variante. A mecânica não muda. */
 const PELE: Partial<Record<EfeitoElemento, readonly [StatusFxKind | 'spd', StatusVariant]>> = {
@@ -659,7 +668,7 @@ export function withRealFx(
     const silVar = peleDe(recebido, 'silencio');
     const lentoVar = peleDe(recebido, 'lento');
     const hotVar = peleDe(proprio, 'hot');
-    const dotKind: StatusFxKind = recebido === 'queimadura' || recebido === 'veneno' ? recebido : 'dot';
+    const dotKind: StatusFxKind = recebido === 'queimadura' || recebido === 'veneno' || recebido === 'sangramento' ? recebido : recebido === 'maldicaoContinua' ? 'maldicao' : 'dot';
     const escudoVar = peleDe(proprio, 'escudo');
     if (f.nAtk > FX_EPS) real.push({ kind: 'buff', variant: atkVar, turns: left(f.nAtk), source: h });
     if (f.nSpd > FX_EPS) real.push({ kind: 'buff', variant: spdVar, turns: left(f.nSpd), source: h });
@@ -674,7 +683,7 @@ export function withRealFx(
     if ((f.nGuard ?? 0) > FX_EPS) real.push({ kind: 'buff', variant: 'def', turns: left(f.nGuard ?? 0), source: h });
     if ((f.nWeak ?? 0) > FX_EPS) real.push({ kind: 'debuff', variant: 'atk', turns: left(f.nWeak ?? 0), source: -1 });
     if ((f.hot ?? 0) > 0) real.push({ kind: 'hot', ...(hotVar ? { variant: hotVar } : {}), turns: f.hot ?? 0, source: h });
-    if (f.dot > 0) real.push({ kind: dotKind, turns: f.dot, source: -1 });
+    if (f.dot > 0) real.push({ kind: dotKind, ...(dotKind === 'maldicao' ? { variant: 'continua' as const } : {}), turns: f.dot, source: -1 });
     if (f.shieldHits > FX_EPS && f.shield > FX_EPS) real.push({ kind: 'escudo', ...(escudoVar ? { variant: escudoVar } : {}), turns: left(f.shieldHits), source: h });
     // o carimbo de início: o mesmo contador que já estava aceso herda o `since` (mesma variante primeiro, depois o mesmo tipo); o que acendeu agora ganha um novo
     const prev = list.filter((e) => REAL_KINDS.includes(e.kind));

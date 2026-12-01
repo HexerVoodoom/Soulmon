@@ -314,9 +314,10 @@ export function useGroupBattle(opts: GroupBattleOptions): GroupBattle {
       /** Gasta os efeitos que os golpes/ticks deste grupo de eventos gastam; quem caiu leva os seus embora. */
       // PR16: o debuff de DEFESA que o pet deixa nos inimigos mostra o selo de MALDIÇÃO quando o especial dele é da escola maldicao
       const curseOn = (holder: number) => holder > 0 && isCurseSpecial(player.special?.family, scene.playerSpecialEscola);
-      // §228: hoje só o pet tem especial de família com estado (inimigo = `direct`), então o sabor vem sempre do elemento do especial dele.
+      // §228: o sabor vem do elemento do especial do pet; no DoT que o pet RECEBE, do elemento do último inimigo que o lançou.
       const efeitoDoPet = efeitoVisivel(player.special?.family, scene.playerSpecialElemento, true);
-      const efeitoOn = (holder: number, origem: 'self' | 'foe') => ((origem === 'self') === (holder === 0) ? efeitoDoPet : null);
+      let dotNoPet: ReturnType<typeof efeitoVisivel> = null;
+      const efeitoOn = (holder: number, origem: 'self' | 'foe') => ((origem === 'self') === (holder === 0) ? efeitoDoPet : holder === 0 ? dotNoPet : null);
       /** Os turnos REAIS: os contadores que o núcleo expôs no evento (PR16); cura (instantânea) segue na aproximação. */
       const realFx = (fx: GroupEvent['fx']) => {
         const down = [...(hpNow <= EPS ? [0] : []), ...foesNow.flatMap((h, i) => (h <= EPS ? [i + 1] : []))];
@@ -335,6 +336,7 @@ export function useGroupBattle(opts: GroupBattleOptions): GroupBattle {
         const side = who === 0 ? player : foes[who - 1];
         const sp = side?.special;
         if (!sp) return;
+        if (who > 0 && sp.family === 'dot') dotNoPet = efeitoVisivel('dot', scene.foeElement(who - 1));
         board = castStatus(board, { caster: who, family: sp.family, power: sp.power, area: side.area === 'area', targets, escola: who === 0 ? scene.playerSpecialEscola : null });
         realFx(fx);
         publish();

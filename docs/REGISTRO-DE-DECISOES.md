@@ -7294,3 +7294,9 @@ O gauge de evolução passa de 30/45/60 para **55/135/200** (rookie/champion/ult
 **§P5-BB-EXCLUSIVO, revisão do QA (01/12/2026; revê "Limites" acima):** tentativas do bb passam a 3 por dia UTC (`ent.bbDia`, 429 `sprite-bb-daily`) e 9 no total (`ent.bbTries`); entregas no máximo 2 (`ent.bbEntregas`): a 1ª e uma reposição, só quando o cache `sprite:img:<id>:bb` não existe. Conta antiga com `aiForms.bb` e sem cache volta a gerar, dentro dos mesmos tetos. `bb-birth-only` antes do sync não conta falha no cliente; esgotado mostra aviso de suporte.
 
 **§P5-HEX-TODOS (01/12/2026, correção):** a Hexsmith aceita nos slots de elemento todo elemento que tem poção (273: simples, duplos, triplos e quádruplos). Antes o app recusava os 63 curados (ex.: Carniceiro). O `neutro` fica de fora.
+
+## §P-DOT-4-VISUAIS — Dano contínuo do especial com um visual por elemento (01/12/2026, dono)
+
+- Mesma mecânica e mesmas chances. Queimadura: fogo, luz, eletricidade, industrial. Veneno: planta, vileza, água, terra. Sangramento: marcial, vigor, ar, som, gravidade, vida. Maldição: sombra, morte, arcano, tempo, espaço, fada.
+- Derivado e triplo herdam do 1º componente (`elementEffects.ts`; exceções antigas `veneno`/`acido` mantidas). Vale para o pet, o inimigo (pelo elemento do golpe dele) e o Duelo.
+- Sangramento não tem peça própria: usa o glifo e a folha do DoT genérico (um corte vermelho com gota), com forma e texto próprios.

@@ -327,7 +327,8 @@ describe('§328 todo efeito com folha em loop toca o loop dele no marcador do ca
   }
 
   it('§336 as 13 folhas aparecem: (efeito, variante) diferentes nunca dividem folha', () => {
-    const folhas = casos.map(([k, v]) => statusLoopId(k, v));
+    // `sangramento` ainda sem arte própria: divide a folha do DoT
+    const folhas = casos.filter(([k]) => k !== 'sangramento').map(([k, v]) => statusLoopId(k, v));
     expect(new Set(folhas).size).toBe(folhas.length);
     expect(new Set(folhas)).toEqual(new Set(STATUS_LOOP_IDS));
   });
