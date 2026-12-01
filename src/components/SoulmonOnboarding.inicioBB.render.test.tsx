@@ -9,7 +9,7 @@
  * Nunca há ovo, reveal, batismo nem "pronto para chocar" no onboarding novo; o "Me empreste um Soulmon guia" saiu.
  */
 import { describe, it, expect, vi, beforeAll, beforeEach, afterEach } from 'vitest';
-import { screen, fireEvent, act } from '@testing-library/react';
+import { screen, fireEvent, act, cleanup } from '@testing-library/react';
 import { renderWithCss, installFakeStorage } from '../test/renderEnv';
 import { SoulmonOnboarding, SOUL_LINK_ARTE, type OnboardingCompleteData } from './SoulmonOnboarding';
 import { atravessarPerguntasIniciais } from '../test/metasOnboarding';
@@ -229,10 +229,13 @@ describe('Início BB — vaga do rookie exclusivo', () => {
     expect(onComplete.mock.calls[0][0].rookieExclusivo?.imagePrompt).toBeTruthy();
   }, 60_000);
 
-  it('leitura falha sempre: avisa na 1ª e na 2ª deixa entrar, guardando as respostas', async () => {
+  it('leitura falha sempre: avisa na 1ª e na 2ª recarrega uma vez; falhando de novo, entra e apaga o rascunho', async () => {
     conta.vaga = true; conta.leituraFalha = true;
     vi.spyOn(console, 'error').mockImplementation(() => {});
     const onComplete = vi.fn();
+    const reload = vi.fn();
+    sessionStorage.clear();
+    vi.stubGlobal('location', Object.assign(new URL(window.location.href), { reload }));
     await ateAOfertaLogado(onComplete);
     fireEvent.click(btn('Not now'));
     vi.useRealTimers();
@@ -240,9 +243,20 @@ describe('Início BB — vaga do rookie exclusivo', () => {
     await vi.waitFor(() => expect(screen.getByRole('alert')).toBeTruthy(), { timeout: 45_000 });
     expect(onComplete).not.toHaveBeenCalled();
     await act(async () => { fireEvent.click(btn('Enter')); });
+    await vi.waitFor(() => expect(reload).toHaveBeenCalledTimes(1), { timeout: 45_000 });
+    expect(onComplete).not.toHaveBeenCalled();
+    expect(readGateDraft()?.testAnswers).toBeTruthy(); // só nesta janela, para o recarregamento
+    // Recarregou: monta de novo, retoma pelo rascunho, e a próxima falha entra.
+    cleanup();
+    renderWithCss(<SoulmonOnboarding onComplete={onComplete} />);
+    await vi.waitFor(() => expect(btn('Not now')).toBeTruthy(), { timeout: 10_000 });
+    fireEvent.click(btn('Not now'));
+    await act(async () => { fireEvent.click(btn('Enter')); });
     await vi.waitFor(() => expect(onComplete).toHaveBeenCalled(), { timeout: 45_000 });
+    expect(reload).toHaveBeenCalledTimes(1);
     expect(onComplete.mock.calls[0][0].rookieExclusivo).toBeUndefined();
-    expect(readGateDraft()?.testAnswers).toBeTruthy();
+    expect(readGateDraft()).toBeFalsy();
+    sessionStorage.clear();
     vi.restoreAllMocks();
   }, 60_000);
 });

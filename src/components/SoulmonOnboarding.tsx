@@ -304,6 +304,8 @@ interface SoulmonOnboardingProps {
 
 /** Quanto a oferta do Soul Link espera o servidor dizer se a conta já paga. */
 const ACESSO_ESPERA_MS = 4000;
+/** Marca de sessão: a leitura do rookie já recarregou a página uma vez. */
+const LEITURA_RECARREGOU = 'soulmon-leitura-recarregou';
 
 /**
  * WP1.1 — quanto o reveal espera pelo desenho antes de seguir só com o texto.
@@ -1614,24 +1616,29 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
         new Promise<boolean>(r => window.setTimeout(() => r(false), REVEAL_WAIT_MS)),
       ]));
       if (temVaga) {
-        // A promessa depende deste prompt no save: a 1ª falha pede outro toque; a 2ª deixa entrar.
+        // A promessa depende deste prompt no save: 1ª falha pede outro toque; 2ª recarrega uma vez (o import volta); depois, entra.
         try {
           const st = (await lerOraculo(testAnswers)).r.creature.stages.find(x => x.stage === 'rookie');
           if (!st?.imagePrompt) throw new Error('sem prompt de rookie');
           rookieExclusivo = { imagePrompt: st.imagePrompt, imagePromptFallback: st.imagePromptFallback };
         } catch (err) {
           console.error('rookie exclusivo: leitura falhou', err);
-          if (++falhasLeitura.current < 2) {
-            setErroLeitura(true);
-            setSubmitting(false);
-            return;
+          let recarregou = false;
+          try { recarregou = sessionStorage.getItem(LEITURA_RECARREGOU) === '1'; } catch { recarregou = true; }
+          if (!recarregou) {
+            if (++falhasLeitura.current >= 2) {
+              try { sessionStorage.setItem(LEITURA_RECARREGOU, '1'); window.location.reload(); return; } catch { /* sem sessionStorage: segue e entra */ }
+            } else {
+              setErroLeitura(true);
+              setSubmitting(false);
+              return;
+            }
           }
         }
       }
       // O trecho do portao acabou. Rascunho velho aqui faria uma instalacao
       // seguinte retomar um portao que esta pessoa ja atravessou.
-      // shortcut: com a leitura falha o rascunho FICA (respostas da forma pendente), mas nada o consome ainda.
-      if (!temVaga || rookieExclusivo) clearGateDraft();
+      clearGateDraft();
       await onComplete({
         rookieExclusivo,
         mode: 'demo',
