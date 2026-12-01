@@ -1,6 +1,6 @@
 # Publicar o site do beta: passo a passo
 
-URL final: https://soulmon.pages.dev/beta/ (inglês: https://soulmon.pages.dev/beta/en/).
+URL final: https://soulmon.pages.dev/ (inglês: https://soulmon.pages.dev/en/). Desde 01/12/2026 o site mora na raiz; /beta/* redireciona (onde este guia citar /beta, leia a raiz).
 Projeto Pages `soulmon`: criado, vazio. Banco D1 `soulmon-beta`: criado, migrações 0001 e 0002 aplicadas (id em `site-beta/wrangler.jsonc`). Nada foi publicado ainda.
 
 Regra: **só publicar com aval da sessão operacional.** Todos os comandos rodam no PowerShell, dentro de `E:\Projetos\soulmon-site-beta\site-beta`. Um comando por bloco: copie, cole, aperte Enter, espere terminar, só então o próximo.

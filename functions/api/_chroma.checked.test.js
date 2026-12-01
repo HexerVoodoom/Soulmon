@@ -21,11 +21,26 @@ describe('verificacao pos-recorte (#749)', () => {
     expect(quality.flag).toBeNull();
     expect(quality.modo).toBe('normal');
   });
-  it('miolo na cor da chave (buraco interno) vira modo conectado e o miolo e preservado', () => {
-    const png = img([0, 255, 0], [200, 60, 60], [0, 255, 0]);
+  it('buraco interno na cor do fundo (vao de asa/sino) e removido, sem flag', () => {
+    const png = img([0, 255, 0], [200, 60, 60], [3, 250, 4]);
+    const { png: out, quality } = chromaKeyPngChecked(png, 'green');
+    expect(quality.modo).toBe('normal');
+    expect(quality.flag).toBeNull();
+    expect(opacos(out)).toBe(40 * 40 - 12 * 12);
+  });
+  it('verde proprio do desenho (outro tom, enclausurado) vira modo conectado e e preservado', () => {
+    const png = img([0, 255, 0], [200, 60, 60], [60, 200, 70]);
     const { png: out, quality } = chromaKeyPngChecked(png, 'green');
     expect(quality.modo).toBe('conectado');
+    expect(opacos(out)).toBe(40 * 40);
     expect(opacos(out)).toBeGreaterThan(opacos(chromaKeyPng(png, 'green')));
+  });
+  it('os dois juntos: o vao sai, o verde proprio fica', () => {
+    const base = decodePng(img([0, 255, 0], [200, 60, 60], [60, 200, 70]));
+    for (let y = 14; y < 22; y++) for (let x = 14; x < 22; x++) base.data.set([0, 255, 0, 255], (y * W + x) * 4);
+    const { png: out, quality } = chromaKeyPngChecked(encodePng(W, W, base.data), 'green');
+    expect(quality.modo).toBe('conectado');
+    expect(opacos(out)).toBe(40 * 40 - 8 * 8);
   });
   it('criatura toda na cor da chave: marca recorte-suspeito (sem lancar)', () => {
     const { quality } = chromaKeyPngChecked(img([0, 255, 0], [90, 170, 125], [92, 168, 123]), 'green');
