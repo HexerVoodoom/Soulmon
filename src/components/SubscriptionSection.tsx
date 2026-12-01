@@ -9,7 +9,7 @@ import {
 } from '../utils/subscription';
 
 /**
- * Assinatura cosmética trimestral, dentro de "Sua conta" (D10).
+ * Assinatura (plano mensal), dentro de "Sua conta" (D10). NÃO montada: a compra volta com a tela Membership.
  *
  * O que a tela precisa dizer ANTES da compra (política de assinaturas da Play):
  * o preço (o do ProductDetails, na moeda de quem olha — nunca escrito à mão), de
@@ -51,8 +51,8 @@ export function SubscriptionSection({ language }: { language: Language }) {
     if (r.ok) {
       setSubscriptionFromEntitlement(r.ent);
       setMessage(isPt
-        ? 'Assinatura ativa. O conjunto do trimestre está em Cenários e Decoração, na loja.'
-        : 'Subscription active. The quarter\'s set is in Scenery and Decor, in the shop.');
+        ? 'Assinatura ativa. O conjunto da assinatura está em Cenários e Decoração, na loja.'
+        : 'Subscription active. The subscription set is in Scenery and Decor, in the shop.');
       return;
     }
     if (r.reason === 'cancelled') return; // fechar a janela da Play não é erro

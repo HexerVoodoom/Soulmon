@@ -321,7 +321,7 @@ import {
   effectiveOwnedFrames, grantFrameOnEvolution, resolveWidgetFrame, setPaidWidgetFramesFromEntitlement, usePaidWidgetFrames,
   sanitizeSelectedWidgetFrame, widgetFrameProductId, type WidgetFramePickerData,
 } from './utils/widgetFrames';
-import { SUBSCRIPTION_SKU, setSubscriptionFromEntitlement, useSubscriptionStatus } from './utils/subscription';
+import { MEMBER_SKUS, setSubscriptionFromEntitlement, useSubscriptionStatus } from './utils/subscription';
 import { applySubscriptionClaim } from './utils/subscriptionShop';
 
 /* ⚰️ `EVOLVE_SEGMENTS` (7/9/11/14/999) saiu em 06/09/2026, junto com
@@ -5316,17 +5316,17 @@ export default function App() {
     return { ok: true };
   }, [gameState, setGameState, refuseDemo]);
 
-  // Assinatura cosmética (D10): a vigência fica numa store fora do GameState e SÓ abre a vitrine do trimestre.
+  // Assinatura cosmética (D10): a vigência fica numa store fora do GameState e SÓ abre a vitrine da assinatura.
   const subscription = useSubscriptionStatus();
   useEffect(() => {
     // Reabertura do app / reinstalação / aviso perdido: reconcilia com a Play e o servidor (silencioso).
     if (!saveId) return;
     let off = false;
-    reconcileSubscription(SUBSCRIPTION_SKU).then(ent => { if (!off) setSubscriptionFromEntitlement(ent); });
+    reconcileSubscription(MEMBER_SKUS).then(ent => { if (!off) setSubscriptionFromEntitlement(ent); });
     return () => { off = true; };
   }, [saveId]);
 
-  /** Resgate (de graça) de um item do trimestre. Nunca gasta moeda; posse permanente depois (utils/subscriptionShop.ts). */
+  /** Resgate (de graça) de um item da assinatura. Nunca gasta moeda; posse permanente depois (utils/subscriptionShop.ts). */
   const handleClaimSubscription = useCallback((itemId: string): boolean => {
     const item = ALL_SHOP_ITEMS.find(i => i.id === itemId);
     if (!item) return false;

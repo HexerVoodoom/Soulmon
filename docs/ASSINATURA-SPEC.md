@@ -1,5 +1,9 @@
 # WP5.4 — Assinatura e trial: a especificação, e por que ela quase toda diz "não"
 
+> **01/12/2026 (Membership):** o SKU trimestral `soulmon_cosmetic_quarterly` foi removido (ninguém comprou). Os SKUs
+> são `soulmon_member_1m`, `soulmon_member_6m` e `soulmon_member_12m`; qualquer um abre a mesma vitrine cosmética. A
+> compra está escondida até a tela Membership. As tabelas abaixo registram a D10 como foi implementada.
+>
 > Spec **e registro da implementação** (11/10/2026, run `beta-play-01`). A decisão
 > **D10** respondeu a pergunta central — **vitalício + cosmético trimestral, SEM
 > trial** — e este texto registra o que isso significa em termos de arquivo e de
