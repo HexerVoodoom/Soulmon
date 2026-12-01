@@ -77,6 +77,7 @@ export interface RegenAvailabilityInput {
  */
 export function regenAvailability(i: RegenAvailabilityInput): RegenAvailability {
   if (i.accountTier !== 'paid') return 'hidden';
+  if (i.formId === 'bb') return 'hidden'; // o servidor sempre recusa refazer o bebê (nascimento único): não oferecer nem vender Créditos para isso
   if (!i.library.sprites[i.formId]) return 'hidden';
   if (i.library.pendingTune?.formId === i.formId && i.library.previousSprites?.[i.formId]) return 'choosing';
   if (i.library.regenUsed?.[i.formId] === regenMonthOf(i.now)) return 'month-used';
