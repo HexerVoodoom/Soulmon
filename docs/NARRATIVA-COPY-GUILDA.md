@@ -314,9 +314,10 @@
 | `guild.guerra.esperando` | Seu esquadrão espera um clã do mesmo tamanho. O resultado chega sozinho. | Your squad is waiting for a clan of the same size. The result arrives on its own. | estado "na fila" | L12 |
 | `guild.guerra.pequena` | Para a guerra são precisas ao menos duas pessoas com ficha de luta. | A war needs at least two people with a fighter sheet. | guilda pequena demais (constatação, sem culpa) | LV-G2 |
 | `guild.guerra.hoje` | Hoje a guerra já aconteceu. | Today’s war has already happened. | uma guerra por dia | LV-G7 |
-| `guild.guerra.resultado.win` | A roda venceu a guerra contra {nome}. | The circle won the war against {nome}. | resultado | L12 |
-| `guild.guerra.resultado.draw` | A guerra contra {nome} terminou empatada. | The war against {nome} ended in a draw. | resultado | L12 |
-| `guild.guerra.resultado.loss` | Desta vez a guerra contra {nome} foi deles. A casa recebeu a seiva do mesmo jeito. | This time the war against {nome} went their way. The house got its sap all the same. | resultado (sem culpa; perder nunca rende zero) | LV-G6, L12 |
+| `guild.guerra.resultado.win` | Seu clã venceu a guerra! | Your clan won the war! | resultado | L12 |
+| `guild.guerra.resultado.draw` | Empate com {nome}! | Draw against {nome}! | resultado | L12 |
+| `guild.guerra.resultado.loss` | {nome} venceu a guerra! | {nome} won the war! | resultado (sem culpa; perder nunca rende zero) | LV-G6, L12 |
+| `guild.guerra.resultado.recompensa` | Recompensa: {n} de seiva | Reward: {n} sap | 2ª linha do resultado; n = seiva que a casa recebeu | L12 |
 | `guild.guerra.duelo.win` | Confronto vencido | Bout won | rótulo acessível de cada marca | — |
 | `guild.guerra.duelo.draw` | Confronto empatado | Bout drawn | idem | — |
 | `guild.guerra.duelo.loss` | Confronto do outro lado | Bout went the other way | idem | — |
