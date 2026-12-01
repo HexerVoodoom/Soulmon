@@ -307,6 +307,7 @@ const carregarBBPool = (): Promise<BBPoolMod> => Promise.all([import('./data/bbP
 import { gerarBBExclusivo, gerarBBPeloPipeline } from './utils/bbNascimento';
 import { pedirFreeRookie } from './utils/freeRookie';
 import { useBBExclusivo } from './hooks/useBBExclusivo';
+import { AoMontar } from './components/AoMontar';
 import type { BitsExchangeOutcome } from './utils/bitsPackCopy';
 import { ArcadeModal } from './components/play/ArcadeModal';
 import type { SalaoGame } from './components/play/PlaySheets';
@@ -1808,7 +1809,9 @@ export default function App() {
     const m: BBNascimento = { pago: false }; // só põe no cristal; quem é pago o `useBBExclusivo` pergunta ao servidor
     gravarBBNascimento(m); setBbNasc(m);
   }, [hasCompletedOnboarding, gameState.evolutionStage, gameState.grants, spriteBB, bbNasc]);
+  const [toasterMontado, setToasterMontado] = useState(false);
   useBBExclusivo({
+    podeAvisar: toasterMontado,
     ativo: hasCompletedOnboarding,
     state: gameState,
     marcador: bbNasc,
@@ -10904,6 +10907,8 @@ export default function App() {
         </Suspense>
       )}
       <Toaster richColors />
+      {/* Depois do Toaster: o efeito deste roda com ele já inscrito. */}
+      <AoMontar avisar={setToasterMontado} />
     </div>
     </WakeToEnterProvider>
   );
