@@ -100,7 +100,6 @@ import { sanitizeEquippedFrame } from './utils/frames';
 import { CROSSINGS_EMPTY, HOME_REGION, type CrossingsState } from './types/travessias';
 import { IntroScreen } from './components/IntroScreen';
 import { LoadingComDicas, SeguraMinimo } from './components/loading/LoadingComDicas';
-import { EntradaCombate } from './components/loading/EntradaCombate';
 import { CATEGORY_ATTRIBUTES, type ActivityCategory, XP_THRESHOLDS } from './types/attributes';
 import { type CareEvent } from './components/CareSystem';
 import { FORM_REQUIREMENTS, getStageLevel, canSelectWeekdays, getMaxEnergyForStage } from './types/progression';
@@ -10704,10 +10703,18 @@ export default function App() {
           acordar do dia, a qualquer hora; espera masmorra/missão e a celebração
           da conclusão (utils/nightmareWake.ts). Perder não custa nada,
           e a tela diz isso. */}
-      {/* A luta entra pelo pop-up próprio do Pesadelo (mínimo 2 s); o watchdog do slot conta depois dele. */}
-      {interstitial === 'nightmare' && !goodDreamNow && (
-        <EntradaCombate tela="pesadelo" language={language} carregar={() => import('./components/NightmareBattleHost')}>
-        <PresentationSlot id="nightmare" onFail={() => presentation.fail('nightmare')}>
+      {interstitial === 'nightmare' && (
+        <PresentationSlot id="nightmare" onFail={() => presentation.fail('nightmare')} fallback={<LoadingComDicas language={language}><ScreenSkeleton language={language} variant="overlay" /></LoadingComDicas>}>
+        {goodDreamNow ? (
+          <GoodDream
+            open
+            honor={gameState.nightmares?.goodDream ? GOOD_DREAM_HONOR : 0}
+            petStage={gameState.evolutionStage}
+            demoCharacterId={petLine}
+            language={language}
+            onClaim={claimGoodDreamNow}
+          />
+        ) : (
         <NightmareBattleHost
           open
           rest={gameState.rest}
@@ -10729,19 +10736,7 @@ export default function App() {
           onClose={closeNightmare}
           onVanish={vanishNightmare}
         />
-        </PresentationSlot>
-        </EntradaCombate>
-      )}
-      {interstitial === 'nightmare' && goodDreamNow && (
-        <PresentationSlot id="nightmare" onFail={() => presentation.fail('nightmare')} fallback={<LoadingComDicas language={language}><ScreenSkeleton language={language} variant="overlay" /></LoadingComDicas>}>
-          <GoodDream
-            open
-            honor={gameState.nightmares?.goodDream ? GOOD_DREAM_HONOR : 0}
-            petStage={gameState.evolutionStage}
-            demoCharacterId={petLine}
-            language={language}
-            onClaim={claimGoodDreamNow}
-          />
+        )}
           <SeguraMinimo />
         </PresentationSlot>
       )}
