@@ -31,7 +31,7 @@
 
 <div id="en-doc" lang="en">
 <h1 id="en">Privacy Policy — Soulmon</h1>
-<p class="sub">Last updated: November 9, 2026</p>
+<p class="sub">Last updated: December 1, 2026</p>
 
 <p class="lang">
   <a href="#pt">Versão em português abaixo ↓</a> ·
@@ -469,7 +469,7 @@ servers is only what section 2 lists (the daily total inside your save).</p>
   To stop one person from creating many accounts to drain shared limits, our server
   computes a <strong>one-way keyed hash</strong> (HMAC with a secret key) of the IP
   address of a request when an <strong>account is created</strong> and when a
-  <strong>creature image is generated</strong>. <strong>The IP address itself is never
+  <strong>creature image is generated</strong> (or the free rookie form is reserved). <strong>The IP address itself is never
   stored</strong>; only the hash goes into a daily counter (how many new accounts / images
   came from that connection today), which <strong>erases itself after 30 days</strong>.
   It is not shared with anyone and is not used for advertising or profiling. Legal basis:
@@ -481,7 +481,7 @@ servers is only what section 2 lists (the daily total inside your save).</p>
 
 <p id="image-email"><strong>Email stored with generated images.</strong> When you generate an image of your creature with AI, we store, together with that image on our server, the email address of your account. It is used only by the app's administrator to audit who generated what (abuse and cost control); it is never shown to other players, never sent to the AI provider, and is included in your data export. It is erased when you delete your account, together with the image. Legal basis: legitimate interest in preventing abuse and controlling cost (LGPD art. 7, IX).</p>
 
-<p id="free-image-code"><strong>Free image already used (kept after account deletion).</strong> To prevent the free image from being generated again when an account is recreated, we store an irreversible code (hash) derived from your email, never the email itself, together with the URL of the image that was generated. This record is kept even after you delete your account, so that recreating it returns the same creature and does not grant another free generation. Legal basis: legitimate interest in preventing abuse and controlling cost (LGPD art. 7, IX).</p>
+<p id="free-image-code"><strong>Free exclusive rookie form (kept after account deletion).</strong> When the free exclusive rookie form is offered to you, we store a code (hash) derived from your email with a secret key (never the email itself), together with the date and time of that reservation and of each attempt to draw it (up to 3), only to limit the form to once per email. If it is drawn, we also keep a hash of your email (your account identifier) together with the address (URL) of the image and the image itself, so that recreating the account with the same email offers you that same image and does not grant another free generation. These records are kept even after you delete your account, with no expiry date. An older record of a free image, made before this rule, is a hash of your email (without a secret key) together with the image address; it is also kept after deletion and only prevents a new free generation. Legal basis: legitimate interest in preventing abuse and controlling cost (LGPD art. 7, IX).</p>
 
 <h2>6e. Messages you send us (feedback, suggestions, bugs)</h2>
 <p id="feedback-message">
@@ -497,6 +497,16 @@ servers is only what section 2 lists (the daily total inside your save).</p>
 </p>
 <p>
   Our server keeps a copy for up to <strong>30 days</strong>. The copy that arrives by e-mail stays in the review mailbox until we delete it, and the delivery service may keep logs for its own period. Because the message is not linked to your account, it is <strong>not</strong> included in the copy of your data and is <strong>not</strong> erased when you delete your account. To have it erased, write to the address in section 9 with the approximate date and an excerpt of the text. We can only reply if you leave a contact in the text.
+</p>
+
+<h2>6f. Optional survey</h2>
+<p id="survey">
+  Vesca has an optional survey about the app, for beta accounts: it opens by itself once, and stays available with Vesca
+  until you send it. <strong>Only if you send it</strong>, we store your answers
+  (including the free text), the date, the survey version and your language, under a pseudonymous code (hash) of your
+  account identifier, for up to <strong>1 year</strong>. Please do not write personal data in the free text. Purpose:
+  improving the app. Legal basis: your consent, given by sending it (LGPD art. 7, I). It is included in the copy of your
+  data and erased when you delete your account. Your account record also keeps that you answered and which potion you chose.
 </p>
 
 <h2>7. Minimum age</h2>
@@ -578,7 +588,7 @@ servers is only what section 2 lists (the daily total inside your save).</p>
 
 <div id="pt" lang="pt-BR">
 <h1>Política de Privacidade — Soulmon</h1>
-<p class="sub">Última atualização: 9 de novembro de 2026</p>
+<p class="sub">Última atualização: 1 de dezembro de 2026</p>
 
 <p class="lang">
   <a href="#en">English version ↑</a> ·
@@ -1040,7 +1050,7 @@ nossos servidores é só o que a seção 2 lista (o total do dia dentro do seu s
   Para impedir que uma pessoa crie muitas contas para esgotar limites que são de
   todos, o nosso servidor calcula um <strong>resumo criptográfico de mão única com
   chave secreta</strong> (HMAC) do endereço IP da requisição quando uma <strong>conta é
-  criada</strong> e quando uma <strong>imagem da criatura é gerada</strong>. <strong>O
+  criada</strong> e quando uma <strong>imagem da criatura é gerada</strong> (ou a forma rookie grátis é reservada). <strong>O
   endereço IP em si nunca é guardado</strong>; só o resumo entra num contador diário
   (quantas contas novas / imagens saíram daquela conexão hoje), que <strong>se apaga
   sozinho em 30 dias</strong>. Não é compartilhado com ninguém e não é usado para
@@ -1052,7 +1062,7 @@ nossos servidores é só o que a seção 2 lista (o total do dia dentro do seu s
 
 <p id="imagem-email"><strong>E-mail guardado com as imagens geradas.</strong> Quando você gera uma imagem da sua criatura com IA, guardamos no nosso servidor, junto com a imagem, o e-mail da sua conta. Ele só é usado pelo administrador do app para auditar quem gerou o quê (controle de abuso e de custo); nunca é mostrado a outros jogadores, nunca é enviado ao provedor de IA e entra na sua exportação de dados. É apagado quando você exclui a conta, junto com a imagem. Base legal: legítimo interesse em evitar abuso e controlar custo (LGPD art. 7º, IX).</p>
 
-<p id="imagem-gratis-codigo"><strong>Imagem grátis já usada (guardada após a exclusão da conta).</strong> Para impedir que a imagem grátis seja gerada de novo ao recriar a conta, guardamos um código irreversível (hash) derivado do seu e-mail, nunca o e-mail em si, junto com o endereço (URL) da imagem gerada. Esse registro permanece mesmo depois de você excluir a conta, para que recriá-la devolva a mesma criatura e não conceda outra geração gratuita. Base legal: legítimo interesse em evitar abuso e controlar custo (LGPD art. 7º, IX).</p>
+<p id="imagem-gratis-codigo"><strong>Forma rookie exclusiva grátis (guardada após a exclusão da conta).</strong> Quando a forma rookie exclusiva grátis é oferecida a você, guardamos um código (hash) derivado do seu e-mail com uma chave secreta (nunca o e-mail em si), junto com a data e a hora dessa reserva e de cada tentativa de desenhá-la (até 3), apenas para limitar a forma a uma vez por e-mail. Se ela for desenhada, guardamos também um resumo (hash) do seu e-mail (o identificador da sua conta) junto com o endereço (URL) da imagem e a própria imagem, para que recriar a conta com o mesmo e-mail ofereça a você essa mesma imagem e não conceda outra geração gratuita. Esses registros continuam guardados depois que você exclui a conta, sem prazo de validade. Um registro antigo de imagem grátis, feito antes desta regra, é um resumo (hash) do seu e-mail (sem chave secreta) junto com o endereço da imagem; ele também permanece após a exclusão e só impede uma nova geração gratuita. Base legal: legítimo interesse em evitar abuso e controlar custo (LGPD art. 7º, IX).</p>
 
 <h2>6e. Mensagens que você nos envia (feedback, sugestões, bugs)</h2>
 <p id="mensagem-feedback">
@@ -1069,6 +1079,16 @@ nossos servidores é só o que a seção 2 lista (o total do dia dentro do seu s
 </p>
 <p>
   Nosso servidor guarda uma cópia por até <strong>30 dias</strong>. A cópia que chega por e-mail fica na caixa de revisão até ser apagada por nós, e o serviço de envio pode manter registros pelo prazo dele. Como a mensagem não fica ligada à sua conta, ela <strong>não</strong> entra na cópia dos seus dados nem é apagada ao excluir a conta. Para apagá-la, escreva ao endereço da seção 9 indicando a data aproximada e um trecho do texto. Só conseguimos responder se você deixar um contato no texto.
+</p>
+
+<h2>6f. Pesquisa opcional</h2>
+<p id="pesquisa">
+  A Vesca tem uma pesquisa opcional sobre o app, para contas beta: ela abre sozinha uma vez e fica disponível com a
+  Vesca até você enviar. <strong>Só se você enviar</strong>, guardamos as suas respostas
+  (inclusive o texto livre), a data, a versão do questionário e o seu idioma, sob um código pseudônimo (hash) do
+  identificador da sua conta, por até <strong>1 ano</strong>. Não escreva dados pessoais no texto livre. Finalidade:
+  melhorar o app. Base legal: seu consentimento, dado ao enviar (LGPD art. 7º, I). Entra na cópia dos seus dados e é
+  apagada ao excluir a conta. O registro da conta também guarda que você respondeu e qual poção escolheu.
 </p>
 
 <h2>7. Idade mínima</h2>
