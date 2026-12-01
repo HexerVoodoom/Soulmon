@@ -121,3 +121,5 @@ O cartão "Especial do dia" (`SpecialMissionCard`) é inline na folha Missões, 
 > **Feira de verdade (10/11/2026):** usa a MESMA vaga `feiraEvento` (2c): quando a volta traz `feiraLoja`, ela é o que abre (`FeiraLojaSheet`), no lugar do mistério; "visto" ao MOSTRAR em `FEIRA_EVENTO_VISTO` (`loja:<dia>`). Nunca os dois juntos.
 
 **17/11/2026 (dono):** no PRIMEIRO dia (cartão `firstDay` de pé) `catalogOnboarding`, `dayGoals` e `checkIn` ficam fora da fila (`primeiroDiaAtivo` em `App.tsx`); o Stroll não é oferecido no 1º dia (linha do menu de Missões e marca "!" omitidas).
+
+- `vescaSurvey` (01/12/2026): pesquisa da Vesca, só beta, uma vez (`grants.pesquisaVescaAuto_2026_12`, gravada ao mostrar); depois de `messenger`, antes de `catalogLevelInvite`; segurada pelo Soulmon dormindo, pela abertura e pelo cristal.

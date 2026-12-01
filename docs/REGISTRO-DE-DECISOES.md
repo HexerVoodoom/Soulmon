@@ -7294,3 +7294,11 @@ O gauge de evolução passa de 30/45/60 para **55/135/200** (rookie/champion/ult
 **§P5-BB-EXCLUSIVO, revisão do QA (01/12/2026; revê "Limites" acima):** tentativas do bb passam a 3 por dia UTC (`ent.bbDia`, 429 `sprite-bb-daily`) e 9 no total (`ent.bbTries`); entregas no máximo 2 (`ent.bbEntregas`): a 1ª e uma reposição, só quando o cache `sprite:img:<id>:bb` não existe. Conta antiga com `aiForms.bb` e sem cache volta a gerar, dentro dos mesmos tetos. `bb-birth-only` antes do sync não conta falha no cliente; esgotado mostra aviso de suporte.
 
 **§P5-HEX-TODOS (01/12/2026, correção):** a Hexsmith aceita nos slots de elemento todo elemento que tem poção (273: simples, duplos, triplos e quádruplos). Antes o app recusava os 63 curados (ex.: Carniceiro). O `neutro` fica de fora.
+
+## §P3-QUESTIONARIO-BETA (provisório) — só beta, abre sozinho uma vez (01/12/2026, dono)
+
+- Porta e envio só para beta (`verifiedBetaFull`, a mesma lista da conta completa), conferido no servidor; não-beta não vê nada.
+- Respondida, a porta some (sem frase de agradecimento no menu).
+- Abre sozinha uma vez (item `vescaSurvey` da fila), depois da abertura e do cristal, na Home e fora do primeiro dia; fechar não perde, a porta na Vesca continua.
+- Quem respondeu antes e ainda não recebeu a poção continua recebendo, mesmo fora do beta.
+- Falsifica: beta relatando que não viu a abertura automática, ou que ela cortou outra tela.
