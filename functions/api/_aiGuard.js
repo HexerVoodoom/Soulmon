@@ -254,8 +254,8 @@ export const bbRitmoLento = (ent) => Number(ent?.bbTries ?? 0) >= BB_TRIES_RAPID
 const bbTetoDia = (ent) => (bbRitmoLento(ent) ? 1 : BB_TRIES_DIA);
 /** Com o desenho ainda em voo, a escolha do genérico só abre depois deste tempo da 1ª tentativa. */
 export const BB_ESCOLHA_MS = 180_000;
-/** Imagem ENTREGUE por conta: uma. */
-export const BB_ENTREGAS_MAX = 1;
+/** Imagens entregues por conta: a 1ª e UMA reposição, só alcançável com o cache perdido. */
+export const BB_ENTREGAS_MAX = 2;
 const bbHoje = (ent) => (ent?.bbDia?.d === day() ? Number(ent.bbDia.n) : 0);
 const bbEntregas = (ent) => Number(ent?.bbEntregas ?? (ent?.bbDone ? 1 : 0));
 /** Pedido em curso (`ent.bbEmVoo`, gravado sob a trava do entitlement): a trava KV não é atômica. Worker morto destrava no prazo. */
@@ -277,32 +277,44 @@ function bbRecusa(ent) {
 }
 
 /**
- * A conta completa (a rota prova) fica com o bebê genérico. Fecha a geração do bb nesta conta. Decide sob a MESMA trava da entrega
- * (`fecharBB`): o que chegar primeiro vale. Abre quando há tentativa TERMINADA sem entrega, ou tentativa registrada há 180 s;
- * com a entrega feita só abre se a arte se perdeu (sem cache), e aí sem Golden. O Golden Glitchtama sai uma vez (`ent.bbDourado`):
- * só a 1ª resposta traz `dourado: true`. `consultar` não grava nada.
+ * A conta completa (a rota prova) fica com o bebê genérico. Fecha a geração do bb nesta conta e concede o Golden Glitchtama NA MESMA
+ * escrita (falhou = nada muda). Decide sob a mesma trava da entrega (`fecharBB`): o que chegar primeiro vale. Com a arte entregue
+ * guardada não há escolha. Abre depois de uma falha (tentativa terminada ou recusa de cota, `bbFalhou`) ou de 180 s do 1º pedido;
+ * com as duas entregas gastas e a arte perdida, abre direto. Repetir devolve o mesmo `dourado` (resposta perdida não perde o item;
+ * quem não deixa virar dois é o `save`). `consultar` não grava nada.
  */
 export async function escolherBBGenerico(env, saveId, { consultar = false } = {}) {
   return comTravaDoEnt(env, saveId, async () => {
     const ent = await readEntitlement(env, saveId);
-    if (ent.bbGenerico) return { ok: true, dourado: false };
+    if (ent.bbGenerico) return { ok: true, dourado: ent.bbDourado === true };
+    if (await kvOrThrow(env).get(`sprite:img:${saveId}:bb`)) return { ok: false, reason: 'bb-delivered' };
     const entregue = bbEntregas(ent) >= BB_ENTREGAS_MAX;
-    if (entregue) {
-      if (await kvOrThrow(env).get(`sprite:img:${saveId}:bb`)) return { ok: false, reason: 'bb-delivered' };
-    } else {
-      const tentativas = Number(ent.bbTries) || 0;
-      const emVoo = Date.now() - (Number(ent.bbEmVoo) || 0) < BB_EM_VOO_MS;
-      const terminadas = tentativas - (emVoo ? 1 : 0);
-      const esperou = tentativas >= 1 && Date.now() - (Number(ent.bbDesde) || Date.now()) >= BB_ESCOLHA_MS;
-      if (terminadas < 1 && !esperou) return { ok: false, reason: 'bb-not-yet' };
-    }
-    const dourado = !entregue && !ent.bbDourado;
+    const tentativas = Number(ent.bbTries) || 0;
+    const emVoo = Date.now() - (Number(ent.bbEmVoo) || 0) < BB_EM_VOO_MS;
+    const falhou = !!ent.bbFalhou || tentativas - (emVoo ? 1 : 0) >= 1;
+    const esperou = Date.now() - (Number(ent.bbDesde) || Date.now()) >= BB_ESCOLHA_MS;
+    if (!entregue && !falhou && !esperou) return { ok: false, reason: 'bb-not-yet' };
+    const dourado = ent.bbDourado !== 'gasto';
     if (consultar) return { ok: true, dourado, entregue };
     ent.bbGenerico = Date.now();
     if (dourado) ent.bbDourado = true;
     await writeEntitlement(env, saveId, ent);
     return { ok: true, dourado };
   });
+}
+
+/** O pedido do bb foi recusado sem gerar (cota, limite por IP, provedor desligado): conta como falha para abrir a escolha. */
+export async function marcarBBFalhou(env, saveId) {
+  try {
+    await comTravaDoEnt(env, saveId, async () => {
+      const ent = await readEntitlement(env, saveId);
+      if (ent.bbFalhou) return;
+      ent.bbFalhou = true;
+      await writeEntitlement(env, saveId, ent);
+    });
+  } catch (err) {
+    console.error('aiGuard: falha ao marcar a recusa do bb', err?.message);
+  }
 }
 
 /** Tira a chave ANTIGA da forma: `formUsed` já somou o valor dela na nova. */

@@ -834,6 +834,7 @@ async function handleDeleteConfirm(env, saveId, body) {
       ...(ent.bbGenerico ? { bbGenerico: Number(ent.bbGenerico) || 1 } : {}),
       // `'gasto'`: o save (e o item) morre na exclusão; recriar a conta não entrega outro.
       ...(ent.bbDourado ? { bbDourado: 'gasto' } : {}),
+      ...(ent.bbFalhou ? { bbFalhou: true } : {}),
       ...(ent.bbDesde ? { bbDesde: Number(ent.bbDesde) || 0 } : {}),
       ...(ent.bbEmVoo ? { bbEmVoo: Number(ent.bbEmVoo) || 0 } : {}),
       ...(ent.rebirthSpriteResetAt ? { rebirthSpriteResetAt: ent.rebirthSpriteResetAt } : {}),

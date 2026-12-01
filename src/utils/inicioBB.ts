@@ -131,11 +131,11 @@ export function bbExclusivoPendente(
  * A pessoa ficou com o bebê genérico (§P5-BB-DEMORA): marca no save (a troca automática não roda mais, em nenhum aparelho) e,
  * se o SERVIDOR concedeu, entrega o Golden Glitchtama. Idempotente: com a marca já no save, nada muda.
  */
-export function aplicarBBGenerico<T extends { bbGenerico?: boolean; foodInventory: Record<string, number> }>(s: T, dourado: boolean): T {
+export function aplicarBBGenerico<T extends { bbGenerico?: boolean; goldenGlitchtamaUsadoEm?: number; foodInventory: Record<string, number> }>(s: T, dourado: boolean): T {
   if (s.bbGenerico) return s;
   return {
     ...s, bbGenerico: true,
-    ...(dourado ? { foodInventory: { ...s.foodInventory, [GOLDEN_GLITCHTAMA_EMOJI]: (s.foodInventory[GOLDEN_GLITCHTAMA_EMOJI] ?? 0) + 1 } } : {}),
+    ...(dourado && !s.goldenGlitchtamaUsadoEm ? { foodInventory: { ...s.foodInventory, [GOLDEN_GLITCHTAMA_EMOJI]: 1 } } : {}),
   };
 }
 

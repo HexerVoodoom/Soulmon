@@ -112,7 +112,7 @@ import { type Language, useTranslation, resolveLanguage, setTxLanguage } from '.
 import { SoulmonWidget, widgetOwnSpriteUrl, widgetPetName, widgetPetLine, widgetGroveStage, widgetNextTask, widgetDayEndsAt, widgetBgId, widgetTaskList, readWidgetEvents, ackWidgetEvents } from './plugins/SoulmonWidgetPlugin';
 import { applyWidgetEvents, sanitizeApplied, sanitizeWidgetEvents, type WidgetDrainResult } from './utils/widgetEvents';
 import { unlockedAchievements, unlockedLevelKeys, achievementLevels, achievementOfKey, achievementPointsTotal, settleAchievements, contarEvolucao, ACHIEVEMENT_LABELS } from './utils/achievements';
-import { goldenDiasRestantes } from './utils/goldenGlitchtama';
+import { goldenDiasRestantes, goldenBuffAtivo, goldenExpiraEm } from './utils/goldenGlitchtama';
 import { useGameState, getMaxHPForStage, type GameState, type Activity, type Task, type Step } from './contexts/GameStateContext';
 import { STORAGE_KEYS } from './utils/storageKeys';
 import { buyGlitchtama, glitchtamaBuyRefusal, glitchtamaBuysLeft, type GlitchtamaBuyRefusal } from './utils/glitchtamaTeste';
@@ -8177,6 +8177,7 @@ export default function App() {
               bbPronto={isBBStage(gameState.evolutionStage) && gaugeFull(gameState.evolutionPoints, gameState.evolutionStage, gameState.unlockedEvolutions, gameState.totalXP)}
               gaugeGoal={gaugeGoalFor(gameState.evolutionStage, gameState.unlockedEvolutions)}
               glitchtamaBuffAte={glitchtamaBuffAtivo(gameState.glitchtamaUsadoEm, Date.now()) ? glitchtamaExpiraEm(gameState.glitchtamaUsadoEm) : undefined}
+              goldenBuffAte={goldenBuffAtivo(gameState.goldenGlitchtamaUsadoEm, Date.now()) ? goldenExpiraEm(gameState.goldenGlitchtamaUsadoEm) : undefined}
               onDegenerate={handleDegenerate}
               onSwitchForm={handleSwitchForm}
               stages={gameState.soulmonStages ?? []}

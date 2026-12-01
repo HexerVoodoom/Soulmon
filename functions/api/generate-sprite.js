@@ -58,7 +58,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import { chromaKeyPng, chromaKeyPngChecked, chromaKeyOfPrompt, BadChromaError } from './_chroma.js';
-import { guardAiRequest, bbRitmoLento, VALID_FORM_ID } from './_aiGuard.js';
+import { guardAiRequest, bbRitmoLento, marcarBBFalhou, VALID_FORM_ID } from './_aiGuard.js';
 import { legacyFormIdOf } from './_branchLegacy.js';
 import { requirePaidTier, readEntitlement, comEntitlementLegivel } from './_entitlements.js';
 import { reserveRegen, completeRegen, refundRegen, REGEN_STALE_MS } from './_spriteRegen.js';
@@ -833,6 +833,7 @@ async function onRequestPostBruto({ request, env }) {
     const cota = regenPago ? { regenPaid: true } : formId === 'bb' ? { semVitalicio: true, bb: true } : null;
     const gate = await guardAiRequest(request, env, 'sprite', id, 1, formId, null, cota);
     if (!gate.ok) {
+      if (formId === 'bb' && ['ai-daily-limit', 'ai-monthly-budget-reached', 'ai-daily-budget-reached'].includes(gate.reason)) await marcarBBFalhou(env, id);
       return Response.json(
         { error: gate.reason, ...(gate.message ? { message: gate.message } : {}) },
         { status: gate.status, headers: CORS },
@@ -843,6 +844,7 @@ async function onRequestPostBruto({ request, env }) {
     const porIp = await takeIpQuota(env, request, 'sprite');
     if (!porIp.ok) {
       await gate.release('limite por ip-hash', { semProvedor: true });
+      if (formId === 'bb') await marcarBBFalhou(env, id);
       return Response.json({ error: porIp.reason, message: AI_REFUSAL_MESSAGES[porIp.reason] }, { status: porIp.status, headers: CORS });
     }
 
@@ -917,6 +919,7 @@ async function onRequestPostBruto({ request, env }) {
         // existe para limitar.
         if (!isRefusal(err)) await gate.release(err.notConfigured ? 'provedor não configurado' : `falha do provedor: ${err.message}`, { semProvedor: !!err.notConfigured });
         if (err.notConfigured) {
+          if (formId === 'bb') await marcarBBFalhou(env, id);
           // L07-05: código fixo; a mensagem crua (nomes de variável) fica só no log.
           console.warn('sprite: provedor não configurado:', err.message);
           return Response.json({ error: 'sprite-provider-not-configured' }, { status: 503, headers: CORS });

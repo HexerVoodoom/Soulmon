@@ -172,8 +172,8 @@ const TERMS: Term[] = [
   },
   {
     icon: '🌟', en: 'Golden Glitchtama', pt: 'Golden Glitchtama',
-    descEn: 'Use it for +5% evolution progress for 30 days; it adds to the common Glitchtama. If your exclusive baby is taking too long and you choose a generic one, you get one, once per account (after at least one drawing attempt).',
-    descPt: 'Usar dá +5% de progressão de evolução por 30 dias; soma com o Glitchtama comum. Se o bebê exclusivo demorar e você ficar com um genérico, ganha um, uma vez por conta (depois de ao menos uma tentativa de desenho).',
+    descEn: 'Use it for +5% evolution progress for 30 days; it adds to the common Glitchtama. If your exclusive baby is taking too long and you choose a generic one, you get one to make up for it, once per account.',
+    descPt: 'Usar dá +5% de progressão de evolução por 30 dias; soma com o Glitchtama comum. Se o bebê exclusivo demorar e você ficar com um genérico, ganha um como compensação, uma vez por conta.',
   },
   {
     // 🧭 Passeio e Travessias (30/09/2026). Sem número, sem prazo, sem prêmio.

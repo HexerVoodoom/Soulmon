@@ -7313,3 +7313,5 @@ O gauge de evolução passa de 30/45/60 para **55/135/200** (rookie/champion/ult
 - Abre sozinha uma vez (item `vescaSurvey` da fila), depois da abertura e do cristal, na Home e fora do primeiro dia; fechar não perde, a porta na Vesca continua.
 - Quem respondeu antes e ainda não recebeu a poção continua recebendo, mesmo fora do beta.
 - Falsifica: beta relatando que não viu a abertura automática, ou que ela cortou outra tela.
+
+**§P5-BB-DEMORA, decisões finais do dono (01/12/2026; revê as anteriores):** voltam as 2 entregas por conta (reposição se a arte se perder). Toda conta completa que aceita o genérico recebe o Golden (1 por conta), na mesma escrita da aceitação; a oferta segue só após falha ou 180 s e nunca com a arte entregue guardada. O `save` zera 🌟 sem a concessão e limita a 1. Selo do Golden no Centro de Evolução.

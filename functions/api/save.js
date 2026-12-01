@@ -786,6 +786,21 @@ async function onRequestBruto({ request, env }) {
     if (typeof prev?.value === 'string' && prev.value.includes('"bbGenerico":true')) {
       try { if (JSON.parse(prev.value)?.bbGenerico === true) state.bbGenerico = true; } catch { /* gravado ilegível: nada a preservar */ }
     }
+    // 🌟 Golden Glitchtama (§P5-BB-DEMORA): hoje a única origem é a compensação do genérico. Sem a concessão do servidor
+    // (`ent.bbDourado`) ou já usado = 0; com ela = no máximo 1. Entitlement ilegível não deixa a contagem subir.
+    if (Number(state.foodInventory?.['🌟']) > 0) {
+      let gravado = {};
+      if (typeof prev?.value === 'string') { try { gravado = JSON.parse(prev.value) ?? {}; } catch { gravado = {}; } }
+      let teto = 0;
+      try {
+        if ((await readEntitlement(env, saveId)).bbDourado === true && !gravado.goldenGlitchtamaUsadoEm && !state.goldenGlitchtamaUsadoEm) teto = 1;
+      } catch (err) {
+        console.error('save: entitlement ilegível para o Golden', err?.message);
+        teto = Math.min(1, Number(gravado.foodInventory?.['🌟']) || 0);
+      }
+      const n = Math.min(teto, Math.floor(Number(state.foodInventory['🌟'])));
+      if (n > 0) state.foodInventory['🌟'] = n; else delete state.foodInventory['🌟'];
+    }
     // Cooldown/buff do 🌀 Glitchtama (10/11/2026, `_glitchtama.js`): o instante do último uso só anda para a frente — apagar o save local ou
     // voltar o relógio não devolve o uso semanal. Só parseia o gravado quando ele tem o campo.
     {

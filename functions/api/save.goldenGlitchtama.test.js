@@ -3,6 +3,7 @@
  * não reabre a janela de 30 dias. Mesmo espelho monotônico do 🌀 (`enforceGlitchtamaUsadoEm`).
  */
 import { describe, it, expect, vi } from 'vitest';
+import { ENT_PREFIX } from './_entitlements.js';
 
 vi.mock('./_auth.js', () => ({
   requireVerifiedOwner: async () => ({ ok: true, email: 'jogador@example.com' }),
@@ -24,6 +25,24 @@ const post = (e, state) => save({
   env: e,
 });
 const gravado = (e) => JSON.parse(e.store.get(ID));
+
+describe('🌟 no save: só com a concessão do servidor, no máximo 1', () => {
+  const inv = n => ({ gamePoints: 1, foodInventory: { '🌟': n } });
+  it('sem ent.bbDourado zera', async () => {
+    const e = env();
+    await post(e, inv(3));
+    expect(gravado(e).foodInventory['🌟']).toBeUndefined();
+  });
+  it('com a concessão limita a 1; depois de usado não volta', async () => {
+    const e = env();
+    await e.DIGIAPP_SAVES.put(ENT_PREFIX + ID, JSON.stringify({ tier: 'paid', bbDourado: true }));
+    await post(e, inv(5));
+    expect(gravado(e).foodInventory['🌟']).toBe(1);
+    await post(e, { gamePoints: 1, foodInventory: {}, goldenGlitchtamaUsadoEm: Date.now() });
+    await post(e, inv(1));
+    expect(gravado(e).foodInventory['🌟']).toBeUndefined();
+  });
+});
 
 describe('bbGenerico: monotônico no servidor', () => {
   it('aparelho sem o campo (ou com false) não apaga a escolha gravada', async () => {

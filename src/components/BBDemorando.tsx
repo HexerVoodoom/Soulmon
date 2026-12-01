@@ -31,12 +31,14 @@ export function BBDemorando({ language, ocupado, dourado, entregue, onEsperar, o
               : 'The crystal is still drawing your exclusive baby. If you wait, we keep trying on our own.'}
         </p>
         <p style={{ ...sm2Text, margin: 0 }}>
+          {dourado
+            ? (isPt
+              ? 'Pedimos desculpas pelo transtorno e podemos te oferecer um Golden Glitchtama como compensação (+5% de evolução por 30 dias).'
+              : 'We are sorry for the trouble, and we can offer you a Golden Glitchtama to make up for it (+5% evolution for 30 days).') + ' '
+            : ''}
           {isPt
             ? 'Se preferir, um bebê genérico choca agora e fica com você no lugar do exclusivo.'
-            : 'Or a generic baby hatches now and stays with you instead of the exclusive one.'}
-          {dourado && (isPt
-            ? ' Vem junto um Golden Glitchtama (+5% de evolução por 30 dias, uma vez por conta).'
-            : ' It comes with a Golden Glitchtama (+5% evolution for 30 days, once per account).')}
+            : 'If you like, a generic baby hatches now and stays with you instead of the exclusive one.'}
         </p>
       </div>
     </ModalSheet>
