@@ -4,19 +4,18 @@
  *  · D30: FREE recebe um BB PRONTO do pool (`data/bbPool.ts`), custo de API zero.
  *  · D31: quem JÁ ENTRA pagante (entitlement `paid` no nascimento) ganha o BB EXCLUSIVO, gerado pelo
  *    pipeline de sprite de sempre (formId `bb`, prompt do estágio bb em `creature.bbPrompts`). Se a geração
- *    falhar ou estourar a espera, cai no BB do pool: o nascimento nunca trava.
- *  · D32: quem paga DEPOIS de já ter o BB do pool NÃO ganha BB gerado. Nada aqui roda fora do nascimento:
- *    a geração do BB só é pedida por `gerarBBExclusivo`, chamado só na cerimônia de nascimento; o upgrade
- *    (`handleUpgradeRevealed`) não passa por aqui, e a próxima forma gerada é o rookie.
+ *    falhar ou estourar a espera, o cristal ESPERA e `hooks/useBBExclusivo` tenta de novo: conta paga nunca recebe o do pool.
+ *  · 01/12/2026 (dono, revê o D32 para save com a flag do reset): conta completa sem BB próprio troca o do pool pelo
+ *    exclusivo, uma vez por conta (`useBBExclusivo`; trava no servidor).
  *
  * Nunca lança. Não gera nada para free.
  */
 export const BB_EXCLUSIVO_ESPERA_MS = 12_000;
 
 /** O pipeline de sprite de sempre (`generate-sprite`, tetos do servidor), com `formId: 'bb'`. Carrega sob demanda. */
-export async function gerarBBPeloPipeline(prompt: string, promptFallback: string): Promise<string> {
+export async function gerarBBPeloPipeline(prompt: string, promptFallback: string, referencia?: string): Promise<string> {
   const { requestSprite } = await import('./spriteGen');
-  return (await requestSprite(prompt, { promptFallback, formId: 'bb' })).image;
+  return (await requestSprite(prompt, { promptFallback, formId: 'bb', ...(referencia ? { referenceImageUrls: [referencia] } : {}) })).image;
 }
 
 export interface BBPrompts { imagePrompt: string; imagePromptFallback: string }
