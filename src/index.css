@@ -2448,6 +2448,10 @@ select:focus-visible {
   background: url('./assets/backgrounds/home-scene-texture.webp') center top / cover no-repeat;
   opacity: .1;
 }
+/* TEMA CLARO (dono, 01/12/2026): a página é lisa e opaca, sem a textura de circuito. */
+[data-theme="light"] :is(.sm2-home-bg, .sm-pet-sticky) { background-color: var(--sm2-home-marfim); }
+[data-theme="light"] .sm2-home-bg::after,
+[data-theme="light"] .sm-pet-sticky::before { content: none; }
 
 /* Altura da JANELA do palco. Não é a altura da composição: a composição
    continua com os 250px do `STAGE_HEIGHT` e é ancorada ao FUNDO da janela, que
@@ -2927,6 +2931,8 @@ span.sm2-potion-icon[data-prato-art] { font-size: 120px; } /* emoji do prato sem
 :root, [data-theme="light"] {
   /* superfícies */
   --sm2-bg: #F1F7F5;
+  /* Fundo da Home no claro: marfim acinzentado liso (dono, 01/12/2026). */
+  --sm2-home-marfim: #EDEBE4;
   --sm2-surface: #FFFFFF;
   --sm2-surface-2: #E9F2EF;
   /* Chaves da jornada do foco (§247): ícone/borda, ≥3:1 sobre bg, surface e surface-2. */
@@ -3008,6 +3014,7 @@ span.sm2-potion-icon[data-prato-art] { font-size: 120px; } /* emoji do prato sem
 /* ── TOKENS — TEMA ESCURO (canônico: o Soulmon é noturno) ────────────────── */
 [data-theme="dark"] {
   --sm2-bg: #08191A;
+  --sm2-home-marfim: #08191A; /* só o claro usa o marfim; no escuro a Home segue no fundo do tema */
   --sm2-surface: #0F2A29;
   --sm2-surface-2: #163735;
   /* Chaves da jornada do foco (§247): ícone/borda, ≥3:1 sobre bg, surface e surface-2. */
