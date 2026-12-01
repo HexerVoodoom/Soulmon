@@ -22,6 +22,7 @@
   import { BetaClosedGate } from './components/BetaClosedGate';
   import { installEmbedNetworkGuard, isEmbedMode } from './utils/embedMode';
   import { carregarCatalogosNovos } from './utils/catalogosNovosLoader';
+  import { carregarIdiomaExtra } from './utils/i18nLoader';
   import { comPrazo, esperarMinimo, restaDoMinimo } from './utils/loadingMinimo';
   import { preloadDaTela } from './utils/preloadImage';
   import { tituloDaTemporada } from './utils/tituloTemporada';
@@ -75,7 +76,7 @@
     b.onclick = () => { b.remove(); pular(); };
     sp.appendChild(b);
   };
-  const catalogos = carregarCatalogosNovos();
+  const catalogos = Promise.all([carregarCatalogosNovos(), carregarIdiomaExtra()]);
   const liberada = esperarMinimo(catalogos.catch(() => undefined), restaDoMinimo(0, performance.now()), ofereceSkipNaSplash);
   void Promise.all([catalogos, liberada]).then(() => { document.querySelector('#splash [data-pular]')?.remove(); createRoot(document.getElementById("root")!).render(
     <ErrorBoundary>

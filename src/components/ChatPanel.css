@@ -29,6 +29,7 @@
   border-bottom: 1px solid var(--sm2-line);
 }
 .sm3-chatpanel-cheia .sm3-chatpanel-topo { padding-top: calc(4px + env(safe-area-inset-top, 0px)); }
+.sm3-chatpanel-retrato { display: inline-flex; flex: none; padding: 10px; }
 .sm3-chatpanel-sprite { flex: none; object-fit: contain; image-rendering: pixelated; }
 .sm3-chatpanel-titulo {
   flex: 1 1 auto;

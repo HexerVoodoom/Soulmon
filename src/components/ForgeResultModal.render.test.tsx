@@ -102,7 +102,7 @@ describe('Hexsmith: modal de resultado', () => {
 });
 
 describe('Pocao de elemento: modal de resultado', () => {
-  const base = { open: true, language: 'pt-BR' as const, onBack: () => {}, essences: { agua: 100 }, unlocked: ['agua'] };
+  const base = { open: true, language: 'pt-BR' as const, onBack: () => {}, essences: { agua: 100 }, inventory: { soulflask: 1 }, unlocked: ['agua'] };
   const criar = () => { click(q('[data-potion-create="agua"]')); click(q('[data-potion-confirm]')); };
   it('craft aceito: abre UM modal com a pocao; Fechar fecha', () => {
     render(<ElementPotionSheet {...base} onCraft={() => true} />);
@@ -119,7 +119,7 @@ describe('Pocao de elemento: modal de resultado', () => {
     expect(modais().length).toBe(0);
   });
   it('composta: tambem abre o modal', () => {
-    const inv = { [potionKey('agua')]: 1, [potionKey('terra')]: 1 };
+    const inv = { [potionKey('agua')]: 1, [potionKey('terra')]: 1, soulflask: 1 };
     render(<ElementPotionSheet {...base} essences={{ pantano: 50 }} inventory={inv} unlocked={['agua', 'terra', 'pantano']} onCraft={() => true} />);
     const b = q('[data-potion-create="pantano"]') as HTMLButtonElement | null;
     expect(b).not.toBeNull();

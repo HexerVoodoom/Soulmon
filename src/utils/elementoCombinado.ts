@@ -247,17 +247,15 @@ export function stagesComElemento<T extends { stage: string; branch?: string; im
 }
 
 /**
- * As poções que entram no PROMPT por estágio (dono, 10/11/2026): a ativa vale para a forma atual (`potionElement`) e a pendente
- * (`evolutionPotion`, no cristal) para o estágio-destino. Sem nenhuma, `undefined` — o prompt fica como antes do #722.
+ * A poção que entra no PROMPT por estágio (dono, 10/11/2026): a ativa vale para a forma atual (`potionElement`). Sem ela,
+ * `undefined` — o prompt fica como antes do #722.
  */
 export function pocoesDoEstado(s: {
-  evolutionStage: string; potionElement?: string; evolutionPotion?: string; evolutionCrystal?: { from: string; to: string };
+  evolutionStage: string; potionElement?: string;
 }): Partial<Record<FichaStage, string>> | undefined {
   const nivel = (id: string): FichaStage => (['champion', 'ultimate', 'mega'].includes(id.split('-')[0]) ? id.split('-')[0] : id === 'ultra' ? 'ultra' : 'rookie') as FichaStage;
   const out: Partial<Record<FichaStage, string>> = {};
   if (s.potionElement) out[nivel(s.evolutionStage)] = s.potionElement;
-  const c = s.evolutionCrystal;
-  if (c && c.from === s.evolutionStage && s.evolutionPotion) out[nivel(c.to)] = s.evolutionPotion;
   return Object.keys(out).length ? out : undefined;
 }
 
@@ -271,14 +269,12 @@ export function elementoParaGerar(
   return novoDominante ? { jornada: undefined, base: novoDominante } : { jornada, base: baseAtual };
 }
 
-/** De qual FORMA é cada poção de `pocoesDoEstado`: a ativa é da forma atual; a pendente, da forma-destino do cristal (`crystal.to`). */
+/** De qual FORMA é a poção de `pocoesDoEstado`: a forma atual. */
 export function formasDasPocoes(s: {
-  evolutionStage: string; potionElement?: string; evolutionPotion?: string; evolutionCrystal?: { from: string; to: string };
+  evolutionStage: string; potionElement?: string;
 }): Partial<Record<FichaStage, string>> | undefined {
   const nivel = (id: string): FichaStage => (['champion', 'ultimate', 'mega'].includes(id.split('-')[0]) ? id.split('-')[0] : id === 'ultra' ? 'ultra' : 'rookie') as FichaStage;
   const out: Partial<Record<FichaStage, string>> = {};
   if (s.potionElement) out[nivel(s.evolutionStage)] = s.evolutionStage;
-  const c = s.evolutionCrystal;
-  if (c && c.from === s.evolutionStage && s.evolutionPotion) out[nivel(c.to)] = c.to;
   return Object.keys(out).length ? out : undefined;
 }

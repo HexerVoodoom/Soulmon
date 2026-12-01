@@ -20,7 +20,7 @@ describe('ElementPotionSheet: lista completa', () => {
   });
   it('quem já consegue criar vem primeiro, destacado e com Criar ativo; confirmar chama onCraft', () => {
     const onCraft = vi.fn();
-    render(<ElementPotionSheet {...base} essences={{ agua: 100 }} unlocked={['agua']} onCraft={onCraft} />);
+    render(<ElementPotionSheet {...base} essences={{ agua: 100 }} inventory={{ soulflask: 1 }} unlocked={['agua']} onCraft={onCraft} />);
     const first = document.querySelector('[data-potion-item]')!;
     expect(first.getAttribute('data-potion-item')).toBe('agua');
     expect(first.getAttribute('data-can-craft')).toBe('true');
@@ -32,13 +32,13 @@ describe('ElementPotionSheet: lista completa', () => {
     expect(onCraft).toHaveBeenCalledWith('agua');
   });
   it('17/11: sem a linha de filtros de status nem painel do Neutro; só os três espaços de elemento', () => {
-    render(<ElementPotionSheet {...base} essences={{ agua: 100 }} unlocked={['agua']} onCraft={() => {}} />);
+    render(<ElementPotionSheet {...base} essences={{ agua: 100 }} inventory={{ soulflask: 1 }} unlocked={['agua']} onCraft={() => {}} />);
     expect(document.querySelector('[data-potion-filters]')).toBeNull();
     expect(document.querySelector('[data-filter]')).toBeNull();
     expect(document.querySelector('[data-neutro-potion]')).toBeNull();
   });
   it('17/11: a poção do Neutro é uma linha comum, a ÚLTIMA da lista, igual às outras', () => {
-    render(<ElementPotionSheet {...base} essences={{ agua: 100 }} unlocked={['agua', 'neutro']} onCraft={() => {}} />);
+    render(<ElementPotionSheet {...base} essences={{ agua: 100 }} inventory={{ soulflask: 1 }} unlocked={['agua', 'neutro']} onCraft={() => {}} />);
     for (let i = 0; i < 20 && document.querySelector('[data-potion-more]'); i++) fireEvent.click(document.querySelector('[data-potion-more]')!);
     const itens = [...document.querySelectorAll('[data-potion-options] > li')];
     expect(itens.length).toBeGreaterThan(2);
@@ -48,7 +48,7 @@ describe('ElementPotionSheet: lista completa', () => {
     expect(itens.filter(i => i.querySelector('[data-ing-neutro-essence]'))).toEqual([ultimo]);
   });
   it('composta: lista a poção de cada base e as essências dela', () => {
-    const l = potionListFor({ terra: 100, agua: 100, pantano: 50 }, { 'potion:terra': 1, 'potion:agua': 1 }, [], ['pantano']).filter(r => r.potions.length > 0);
+    const l = potionListFor({ terra: 100, agua: 100, pantano: 50 }, { 'potion:terra': 1, 'potion:agua': 1, soulflask: 1 }, [], ['pantano']).filter(r => r.potions.length > 0);
     expect(l.length).toBeGreaterThan(0);
     expect(l.every(r => r.potions.length >= 2)).toBe(true);
     const p = l.find(r => r.id === 'pantano');

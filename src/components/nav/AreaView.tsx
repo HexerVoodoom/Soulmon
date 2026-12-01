@@ -349,6 +349,8 @@ export interface AreaViewProps {
   labContent: ReactNode;
   /** Criar poção (saiu do Centro de Evolução): o `App` monta a folha; o prédio abre por esta escolha de 2 opções. */
   potionContent?: (onBack: () => void) => ReactNode;
+  /** Toque em "Criar poção" (os frascos de presente entram aqui, `utils/potionCosts.ts`). */
+  onOpenPotion?: () => void;
   /** Hall (F5, ex-PR #117): a `LibraryPage` embutida, montada no `App` — uma
    *  visão por construção (Biblioteca = diretório, Círculo de Amigos = amigos). */
   hallContent: (view: 'directory' | 'friends') => ReactNode;
@@ -923,7 +925,7 @@ export function AreaView(props: AreaViewProps) {
                   <button type="button" style={sm2Button('primary', false, 'lg')} data-lab-choice-evolution onClick={() => setEvoSub('evolution')}>
                     {language === 'pt-BR' ? 'Ver evolução' : 'View evolution'}
                   </button>
-                  <button type="button" style={sm2Button('outline', false, 'lg')} data-lab-choice-potion onClick={() => setEvoSub('potion')}>
+                  <button type="button" style={sm2Button('outline', false, 'lg')} data-lab-choice-potion onClick={() => { setEvoSub('potion'); props.onOpenPotion?.(); }}>
                     {language === 'pt-BR' ? 'Criar poção' : 'Create Potion'}
                   </button>
                 </div>

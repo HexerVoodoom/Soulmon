@@ -182,6 +182,8 @@ interface CompanionHUDProps {
   eggType?: StarterId;
   /** Modo demo (utils/monetization.ts): personagem pré-pronto escolhido — sobrepõe eggType no sprite. */
   demoCharacterId?: string;
+  /** Moldura de avatar equipada (retrato do chat). */
+  equippedFrame?: string | null;
   /** Sprite PRÓPRIO da forma atual, quando existe **e já foi adotado**
    *  (`utils/spriteLibrary.ts`). Ausente = arte de reserva, que é o piso e
    *  nunca um erro: o visor não tem estado de carregamento nem de erro
@@ -433,6 +435,7 @@ export const CompanionHUD = memo(function CompanionHUD({
   play,
   evolutionFlash = false,
   feedAnim = null,
+  equippedFrame,
 }: CompanionHUDProps) {
   // Energy bars = the stage's daily task requirement (falls back to HP max for
   // older callers that don't pass it).
@@ -1355,6 +1358,7 @@ export const CompanionHUD = memo(function CompanionHUD({
         onUserMessage={onChatSent}
         focusRequest={chatFocusRequest}
         spriteSrc={sprite || undefined}
+        frameId={equippedFrame}
         chatContext={chatContext}
         language={language}
       />

@@ -202,6 +202,39 @@ export async function buyEssence(element: string, qty: number, opIdExplicito?: s
   return { ok: false, reason: 'network' };
 }
 
+/** FRASCO DE ALMA (30/11/2026): 1 frasco por Créditos NO SERVIDOR (`buy-flask`, preço lá). Mesmo contrato de `buyEssence`. */
+export async function buyFlask(): Promise<{ ok: true; ent?: Entitlement; qty: number } | { ok: false; reason: string }> {
+  return postDeFrasco('buy-flask', 'flask');
+}
+
+/** Os frascos de presente (1x por conta, decidido no servidor). `already` = a conta já recebeu. */
+export async function claimFlaskGift(): Promise<{ ok: true; qty: number } | { ok: false; reason: string }> {
+  return postDeFrasco('claim-flask-gift', 'flask-gift');
+}
+
+/** POST com `opId` pendente e um reenvio quando a resposta se perde (o servidor deduplica). */
+async function postDeFrasco(action: string, operacao: string): Promise<{ ok: true; ent?: Entitlement; qty: number } | { ok: false; reason: string }> {
+  const id = currentSaveId();
+  if (!id) return { ok: false, reason: 'no-save' };
+  const gesto = abrirGesto(id, operacao, '1');
+  for (let tentativa = 0; tentativa < 2; tentativa++) {
+    try {
+      const res = await fetch(`/api/entitlements?action=${action}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...(await authHeaders()) },
+        body: JSON.stringify({ id, opId: gesto.opId }),
+      });
+      const data = await res.json().catch(() => null);
+      if (res.ok && data === null) continue; // 200 ilegível: o servidor pode ter cobrado; reenvia com o MESMO opId
+      gesto.fechar(res.status, data?.ok === true, data?.reason);
+      if (!res.ok || !data?.ok) return { ok: false, reason: typeof data?.reason === 'string' ? data.reason : 'error' };
+      const ent = entDaResposta(data);
+      return { ok: true, qty: Number(data.qty) || 0, ...(ent ? { ent } : {}) };
+    } catch { /* rede: uma nova tentativa com o MESMO opId */ }
+  }
+  return { ok: false, reason: 'network' };
+}
+
 export type RecoveryBuyResult =
   | { ok: true; ent?: Entitlement; kind: 'energy' | 'life'; restores: number; price: number }
   | { ok: false; reason: string };

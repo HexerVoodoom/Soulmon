@@ -16,6 +16,7 @@ import {
   DEFAULT_PERIOD, cleanScore, isPeriod, isRankedGame, readBoard, scoreIsPlausible, submitScore, TOP_DEFAULT, TOP_MAX,
 } from './_rankings.js';
 import { readRiftLayers } from './_dayCounters.js';
+import { rankedFechado, RANKED_REABRE_MS } from './_resetGeral.js';
 import { agendarSimuladosDia, stripSimulated } from './_simulados.js';
 import { closePreviousMonth, readMyPrize, RIFT_GAME } from './_riftPayout.js';
 import { closeArcadeMonth } from './_arcadePrize.js';
@@ -73,6 +74,7 @@ export async function onRequest(context) {
   await agendarSimuladosDia(context);
 
   if (request.method === 'POST') {
+    if (rankedFechado()) return json({ error: 'ranked closed', reopensAt: RANKED_REABRE_MS }, 403);
     const score = cleanScore(q.score, game);
     if (score === null || !scoreIsPlausible(game, score)) return json({ error: 'invalid score' }, 400);
     // Endless Rift paga Creditos: o score nao pode passar das camadas que o SERVIDOR viu comecadas no mes (`_dayCounters.js`). 409 se passar.
