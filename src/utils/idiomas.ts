@@ -37,6 +37,28 @@ export function sugerirIdioma(aparelho: readonly string[], habilitados: IdiomaEx
   return null;
 }
 
+/** Código de `IDIOMAS` para uma língua do aparelho (`navigator.languages`); `null` se não há extra para ela. `zh` solto é ambíguo: null. */
+export function mapearAparelho(lang: string): string | null {
+  const l = lang.toLowerCase();
+  const base = l.split('-')[0];
+  if (base === 'es') return 'es-419';
+  if (base === 'ja') return 'ja-JP';
+  if (base === 'ko') return 'ko-KR';
+  if (base === 'de') return 'de-DE';
+  if (base === 'fr') return 'fr-FR';
+  if (base === 'zh') {
+    if (/-(tw|hk|mo|hant)(-|$)/.test(l)) return 'zh-Hant';
+    if (/-(cn|sg|hans)(-|$)/.test(l)) return 'zh-Hans';
+  }
+  return null;
+}
+
+/** Primeiro idioma do aparelho que mapeia para um extra habilitado. */
+export const idiomaDoAparelho = (aparelho: readonly string[], habilitados: IdiomaExtra[]): string | null => {
+  for (const l of aparelho) { const c = mapearAparelho(l); if (c && habilitados.some(i => i.codigo === c)) return c; }
+  return null;
+};
+
 /** Opções do seletor das Configurações: só os habilitados (em preview, também o `?locale=` forçado). */
 export const idiomasDoSeletor = (): IdiomaExtra[] =>
   idiomasHabilitados(import.meta.env.DEV || import.meta.env.VITE_I18N_PREVIEW === '1' ? new URLSearchParams(window.location.search).get('locale') : null);

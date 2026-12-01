@@ -1,5 +1,8 @@
 import { setExtraLookup } from './i18n';
-import { IDIOMAS, idiomasHabilitados, lerIdiomaExtra, type IdiomaExtra } from './idiomas';
+import { IDIOMAS, idiomaDoAparelho, idiomasHabilitados, gravarIdiomaExtra, lerIdiomaExtra, type IdiomaExtra } from './idiomas';
+import { avisarTrocaDeIdioma } from './idiomaVivo';
+import { readLocal } from './safeStorage';
+import { STORAGE_KEYS } from './storageKeys';
 
 /** Um chunk lazy por arquivo `src/locales/<idioma>.json` (`{ "inglês[##ctx]": "tradução" }`). */
 const DICIONARIOS = import.meta.glob<Record<string, string>>('../locales/*.json', { import: 'default' });
@@ -17,22 +20,59 @@ export async function carregarIdiomaExtra(
   liberado: boolean = PREVIEW(),
   escolhido: string | null = lerIdiomaExtra(),
   lista: IdiomaExtra[] = IDIOMAS,
+  aparelho: readonly string[] = navigator.languages ?? [],
+  jaEscolheuBase: boolean = !!readLocal(STORAGE_KEYS.LANGUAGE),
 ): Promise<void> {
   const forcado = liberado ? new URLSearchParams(search).get('locale') : null;
-  const locale = forcado ?? (idiomasHabilitados(null, lista).some(i => i.codigo === escolhido) ? escolhido : null);
+  const habilitados = idiomasHabilitados(null, lista);
+  // Preferência salva > idioma do aparelho (só habilitado; nunca a quem já escolheu PT/EN ou um extra).
+  const locale = forcado ?? (habilitados.some(i => i.codigo === escolhido) ? escolhido : escolhido || jaEscolheuBase ? null : idiomaDoAparelho(aparelho, habilitados));
   if (!locale) return;
   try {
-    if (locale === 'en-XA') {
-      const { pseudo } = await import('./i18nPseudo');
-      setExtraLookup((_key, en) => pseudo(en));
-    } else {
-      const dict = await DICIONARIOS[`../locales/${locale}.json`]?.();
-      if (!dict) return;
-      setExtraLookup(key => dict[key]);
-    }
-    document.documentElement.dataset.locale = locale;
-    document.documentElement.lang = lista.find(i => i.codigo === locale)?.htmlLang ?? locale;
+    const lookup = await montarLookup(locale);
+    if (lookup) instalar(locale, lookup, lista);
   } catch (e) {
     console.warn('i18n: dicionário não carregou; segue em PT/EN', e);
+  }
+}
+
+async function montarLookup(locale: string): Promise<Parameters<typeof setExtraLookup>[0]> {
+  if (locale === 'en-XA') {
+    const { pseudo } = await import('./i18nPseudo');
+    return (_key, en) => pseudo(en);
+  }
+  const dict = await DICIONARIOS[`../locales/${locale}.json`]?.();
+  return dict ? key => dict[key] : null;
+}
+
+function instalar(locale: string | null, lookup: Parameters<typeof setExtraLookup>[0], lista: IdiomaExtra[], base?: string): void {
+  setExtraLookup(lookup);
+  if (locale) {
+    document.documentElement.dataset.locale = locale;
+    document.documentElement.lang = lista.find(i => i.codigo === locale)?.htmlLang ?? locale;
+  } else {
+    delete document.documentElement.dataset.locale;
+    document.documentElement.lang = (base ?? readLocal(STORAGE_KEYS.LANGUAGE)) === 'pt-BR' ? 'pt-BR' : 'en';
+  }
+  avisarTrocaDeIdioma();
+}
+
+let troca = 0;
+/**
+ * Troca ao vivo, sem recarregar. O dicionário novo carrega ANTES; só ao terminar o lookup é trocado de uma vez
+ * (nenhum frame misturado). Falha/chunk ausente: segue no idioma anterior e devolve `{ ok: false }` p/ o seletor avisar.
+ * `null` volta ao PT/EN. Vence a última chamada se duas se cruzarem.
+ */
+export async function trocarIdiomaExtra(codigo: string | null, lista: IdiomaExtra[] = IDIOMAS, base?: string): Promise<{ ok: true } | { ok: false; erro: unknown }> {
+  const minha = ++troca;
+  try {
+    const lookup = codigo ? await montarLookup(codigo) : null;
+    if (codigo && !lookup) throw new Error(`sem dicionário para ${codigo}`);
+    if (minha !== troca) return { ok: true }; // outra troca mais nova já assumiu
+    gravarIdiomaExtra(codigo);
+    instalar(codigo, lookup, lista, base);
+    return { ok: true };
+  } catch (erro) {
+    return { ok: false, erro };
   }
 }
