@@ -5,6 +5,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ModalSheet, sm2Button, sm2Hint, sm2Text } from './form/FormKit';
 import { ElementIcon, elName } from './ElementBaseSlots';
+import { PocaoCriada } from './PocaoCriada';
 import { useGameState } from '../contexts/GameStateContext';
 import { surveyCall, type SurveyReply } from '../utils/entitlements';
 import { isDemoMode } from '../utils/demoMode';
@@ -13,11 +14,14 @@ import { areaNpcVoice } from '../utils/areaNpcVoice';
 import { SURVEY_GRANT, SURVEY_TEXT_MAX, applySurveyPotion, surveyAnswers, surveyComplete, surveyQuestions, toggleSurveyPick, type SurveyPicks } from '../utils/vescaSurvey';
 import { tx, type Language } from '../utils/i18n';
 
-export function VescaSurveyDoor({ language }: { language: Language }) {
+/** `onAutoClose` = abertura automática (fila do App): sem porta, o modal já nasce aberto. */
+export function VescaSurveyDoor({ language, onAutoClose }: { language: Language; onAutoClose?: () => void }) {
+  const auto = !!onAutoClose;
   const { gameState, setGameState } = useGameState();
   const demo = isDemoMode(gameState);
   const [status, setStatus] = useState<SurveyReply | null>(null);
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(auto);
+  const close = () => { setOpen(false); onAutoClose?.(); };
   const [picks, setPicks] = useState<SurveyPicks>({});
   const [text, setText] = useState('');
   const [element, setElement] = useState('');
@@ -38,15 +42,15 @@ export function VescaSurveyDoor({ language }: { language: Language }) {
     void surveyCall('survey-ack', {});
   }, [pending, inSave, setGameState]);
 
-  if (demo || (status?.ok === true && !status.done && status.hasSave === false) || (status?.ok === false && status.reason === 'no-save')) {
-    return <p data-survey="no-save" style={sm2Hint}>{tx('A pesquisa da Vesca pede uma conta com o jogo salvo na nuvem.', "Vesca's survey needs an account with your game saved to the cloud.")}</p>;
+  const done = status?.ok === true && status.done;
+  // Só beta (o servidor decide) vê algo; respondida, a porta some. A abertura automática que não tem o que mostrar devolve a vez à fila.
+  const eligible = status?.ok === true && status.eligible === true;
+  const useless = auto && !!status && (!eligible || (done && !open) || (status.ok === true && status.hasSave === false));
+  useEffect(() => { if (useless) onAutoClose?.(); }, [useless, onAutoClose]);
+  if (demo || status?.ok !== true || !eligible || (done && !open)) return null;
+  if (!done && status.hasSave === false) {
+    return auto ? null : <p data-survey="no-save" style={sm2Hint}>{tx('A pesquisa da Vesca pede uma conta com o jogo salvo na nuvem.', "Vesca's survey needs an account with your game saved to the cloud.")}</p>;
   }
-  if (!status) return <p data-survey="loading" role="status" style={sm2Hint}>{tx('Carregando a pesquisa…', 'Loading the survey…')}</p>;
-  if (status.ok === false) {
-    return <button type="button" data-survey="retry" style={sm2Button('quiet')} onClick={load}>{tx('Não deu para abrir a pesquisa. Tentar de novo', 'Could not open the survey. Try again')}</button>;
-  }
-  const done = status.done;
-  if (done && !open) return <p data-survey="done" style={sm2Hint}>{tx('Vesca: obrigada por responder a pesquisa.', 'Vesca: thank you for answering the survey.')}</p>;
 
   const isPt = language === 'pt-BR';
   const ready = surveyComplete(picks) && !!element;
@@ -62,26 +66,22 @@ export function VescaSurveyDoor({ language }: { language: Language }) {
       : tx('Não consegui enviar. Suas respostas continuam aqui; tente de novo.', 'Could not send. Your answers are still here; try again.'));
   };
 
+  // Recebeu: o MESMO modal de "Poção criada" (01/12/2026, dono).
+  if (done && status.element) return <PocaoCriada language={language} elementId={status.element} onClose={close} />;
+
   return (
     <>
-      {!done && <button type="button" data-survey="open" style={sm2Button('quiet', false, 'lg')} onClick={() => setOpen(true)}>{tx('Pesquisa da Vesca (ganhe uma poção)', "Vesca's survey (get a potion)")}</button>}
+      {!done && !auto && <button type="button" data-survey="open" style={sm2Button('quiet', false, 'lg')} onClick={() => setOpen(true)}>{tx('Pesquisa da Vesca (ganhe uma poção)', "Vesca's survey (get a potion)")}</button>}
       {open && (
-        <ModalSheet open moldura="dono" fundoVazio sobreTelas dismissOnBackdrop={false} title={areaNpcVoice('laboratorio', language).name} onClose={() => setOpen(false)} language={language}
+        <ModalSheet open moldura="dono" fundoVazio sobreTelas dismissOnBackdrop={false} title={areaNpcVoice('laboratorio', language).name} onClose={close} language={language}
           footer={(
             <div style={{ display: 'grid', gap: 8, justifyItems: 'center' }}>
               {error && <p role="alert" style={sm2Text}>{error}</p>}
-              {done
-                ? <button type="button" data-survey-ok style={sm2Button('primary')} onClick={() => setOpen(false)}>OK</button>
-                : <button type="button" data-survey-send disabled={!ready || sending} style={sm2Button('primary', !ready || sending)} onClick={() => void send()}>
-                    {sending ? tx('Enviando…', 'Sending…') : tx('Enviar e receber a poção', 'Send and get the potion')}
-                  </button>}
+              <button type="button" data-survey-send disabled={!ready || sending} style={sm2Button('primary', !ready || sending)} onClick={() => void send()}>
+                {sending ? tx('Enviando…', 'Sending…') : tx('Enviar e receber a poção', 'Send and get the potion')}
+              </button>
             </div>
           )}>
-          {done ? (
-            <p data-survey="thanks" role="status" className="sm2-nova-corpo" style={{ ...sm2Text, textAlign: 'center' }}>
-              {tx('Obrigada! A Poção de {el} é sua.', 'Thank you! The {el} Potion is yours.').replace('{el}', elName(status.element ?? '', isPt))}
-            </p>
-          ) : (
             <form className="sm2-nova-corpo sm2-survey" onSubmit={e => e.preventDefault()}>
               <p style={sm2Text}>{tx('Responda as perguntas e escolha uma poção de presente. Vale uma vez por conta.', 'Answer the questions and pick a potion as a gift. Once per account.')}</p>
               {surveyQuestions().map((q, n) => {
@@ -119,7 +119,6 @@ export function VescaSurveyDoor({ language }: { language: Language }) {
                 </div>
               </fieldset>
             </form>
-          )}
         </ModalSheet>
       )}
     </>

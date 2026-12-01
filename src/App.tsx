@@ -100,7 +100,6 @@ import { sanitizeEquippedFrame } from './utils/frames';
 import { CROSSINGS_EMPTY, HOME_REGION, type CrossingsState } from './types/travessias';
 import { IntroScreen } from './components/IntroScreen';
 import { LoadingComDicas, SeguraMinimo } from './components/loading/LoadingComDicas';
-import { EntradaCombate } from './components/loading/EntradaCombate';
 import { CATEGORY_ATTRIBUTES, type ActivityCategory, XP_THRESHOLDS } from './types/attributes';
 import { type CareEvent } from './components/CareSystem';
 import { FORM_REQUIREMENTS, getStageLevel, canSelectWeekdays, getMaxEnergyForStage } from './types/progression';
@@ -307,6 +306,8 @@ const carregarBBPool = (): Promise<BBPoolMod> => Promise.all([import('./data/bbP
 import { gerarBBExclusivo, gerarBBPeloPipeline } from './utils/bbNascimento';
 import { pedirFreeRookie } from './utils/freeRookie';
 import { useBBExclusivo } from './hooks/useBBExclusivo';
+import { useVescaSurveyAuto } from './hooks/useVescaSurveyAuto';
+import { SURVEY_AUTO_GRANT, SURVEY_GRANT } from './utils/vescaSurvey';
 import { AoMontar } from './components/AoMontar';
 import type { BitsExchangeOutcome } from './utils/bitsPackCopy';
 import { ArcadeModal } from './components/play/ArcadeModal';
@@ -506,6 +507,7 @@ import { limparPocaoAoEvoluir, craftPotion, canAffordPotion, isPotionUnlocked, e
 // Oferta da Vesca: só monta com 100 essências; a copy dos prédios (→ areaNpcVoice → guildCopy) fica fora da entrada.
 const VescaPotionOffer = lazy(() => import('./components/VescaPotionOffer').then(m => ({ default: m.VescaPotionOffer })));
 const VescaFlaskIntro = lazy(() => import('./components/VescaPotionOffer').then(m => ({ default: m.VescaFlaskIntro })));
+const VescaSurveyDoor = lazy(() => import('./components/VescaSurvey').then(m => ({ default: m.VescaSurveyDoor })));
 type FlaskIntroStatus = import('./components/VescaPotionOffer').FlaskIntroStatus;
 const EssencesSection = lazy(() => import('./components/EssencesSection').then(m => ({ default: m.EssencesSection })));
 const DreamDex = lazy(() => import('./components/DreamDex').then(m => ({ default: m.DreamDex })));
@@ -2570,6 +2572,12 @@ export default function App() {
     setCoach(startHomeCoach());
   }, [coachElegivel, language, setGameState]);
   const encerrarCoach = useCallback(() => setCoach(null), []);
+  /* PESQUISA DA VESCA (01/12/2026, dono): abre sozinha UMA vez, só beta (o servidor decide), depois da abertura e do cristal, na Home. */
+  const surveyAutoPronto = useVescaSurveyAuto(!demo && hasCompletedOnboarding && hasCompletedTutorial && !primeiroDiaAtivo
+    && toasterMontado && !showIntro && !bbNoCristal && !chocarAberto
+    && !gameState.grants?.[SURVEY_AUTO_GRANT] && !gameState.grants?.[SURVEY_GRANT]);
+  const [surveyAutoOpen, setSurveyAutoOpen] = useState(false);
+  const closeSurveyAuto = useCallback(() => setSurveyAutoOpen(false), []);
   /* A intro do prédio na 1ª visita (29/11/2026, `utils/areaIntro.ts`). */
   const areaIntroPendente = pendingAreaIntro(currentView, gameState.areaIntrosSeen);
   const presentation = usePresentationQueue({
@@ -2586,6 +2594,7 @@ export default function App() {
       dailyReport: showDailyReport && Boolean(gameState.lastDayReport),
       evoRecap: evoRecap !== null,
       areaIntro: areaIntroShown !== null || areaIntroPendente !== null,
+      vescaSurvey: surveyAutoOpen || (surveyAutoPronto && currentView === 'home' && evolutionCeremony === null),
       mapTutorial: mapTutorialOpen,
       unlockToast: unlockToastIds.length > 0,
       noticeToast: noticeKey !== null,
@@ -2629,6 +2638,10 @@ export default function App() {
         // "visto" ao MOSTRAR (`areaIntrosSeen`)
         setAreaIntroShown(areaIntroPendente);
         setGameState(prev => markAreaIntroSeen(prev, areaIntroPendente));
+      } else if (id === 'vescaSurvey') {
+        // "visto" ao MOSTRAR: fechar não perde a pesquisa (a porta na Vesca continua)
+        setSurveyAutoOpen(true);
+        setGameState(prev => ({ ...prev, grants: { ...(prev.grants ?? {}), [SURVEY_AUTO_GRANT]: true as const } }));
       } else if (id === 'messenger') {
         // §390: o pop-up do Papus é UMA vez na vida da conta; "visto" ao MOSTRAR, no save (vale em qualquer aparelho)
         setGameState(prev => {
@@ -2682,6 +2695,7 @@ export default function App() {
         case 'dailyReport': closeDailyReport(); break;
         case 'evoRecap': setEvoRecap(null); break;
         case 'areaIntro': setAreaIntroShown(null); break;
+        case 'vescaSurvey': setSurveyAutoOpen(false); break;
         case 'mapTutorial': setMapTutorialShown(false); break;
         case 'unlockToast': setUnlockToastIds([]); break;
         case 'noticeToast': setNoticeKey(null); break;
@@ -10424,6 +10438,11 @@ export default function App() {
           />
         </PresentationSlot>
       )}
+      {interstitial === 'vescaSurvey' && surveyAutoOpen && (
+        <PresentationSlot id="vescaSurvey" onFail={() => presentation.fail('vescaSurvey')} fallback={null}>
+          <VescaSurveyDoor language={language} onAutoClose={closeSurveyAuto} />
+        </PresentationSlot>
+      )}
       {interstitial === 'areaIntro' && areaIntroShown !== null && (
         <PresentationSlot id="areaIntro" onFail={() => presentation.fail('areaIntro')} fallback={null}>
           <AreaIntro area={areaIntroShown} language={language} onFinish={() => setAreaIntroShown(null)} />
@@ -10677,10 +10696,18 @@ export default function App() {
           acordar do dia, a qualquer hora; espera masmorra/missão e a celebração
           da conclusão (utils/nightmareWake.ts). Perder não custa nada,
           e a tela diz isso. */}
-      {/* A luta entra pelo pop-up próprio do Pesadelo (mínimo 2 s); o watchdog do slot conta depois dele. */}
-      {interstitial === 'nightmare' && !goodDreamNow && (
-        <EntradaCombate tela="pesadelo" language={language} carregar={() => import('./components/NightmareBattleHost')}>
-        <PresentationSlot id="nightmare" onFail={() => presentation.fail('nightmare')}>
+      {interstitial === 'nightmare' && (
+        <PresentationSlot id="nightmare" onFail={() => presentation.fail('nightmare')} fallback={<LoadingComDicas language={language}><ScreenSkeleton language={language} variant="overlay" /></LoadingComDicas>}>
+        {goodDreamNow ? (
+          <GoodDream
+            open
+            honor={gameState.nightmares?.goodDream ? GOOD_DREAM_HONOR : 0}
+            petStage={gameState.evolutionStage}
+            demoCharacterId={petLine}
+            language={language}
+            onClaim={claimGoodDreamNow}
+          />
+        ) : (
         <NightmareBattleHost
           open
           rest={gameState.rest}
@@ -10702,19 +10729,7 @@ export default function App() {
           onClose={closeNightmare}
           onVanish={vanishNightmare}
         />
-        </PresentationSlot>
-        </EntradaCombate>
-      )}
-      {interstitial === 'nightmare' && goodDreamNow && (
-        <PresentationSlot id="nightmare" onFail={() => presentation.fail('nightmare')} fallback={<LoadingComDicas language={language}><ScreenSkeleton language={language} variant="overlay" /></LoadingComDicas>}>
-          <GoodDream
-            open
-            honor={gameState.nightmares?.goodDream ? GOOD_DREAM_HONOR : 0}
-            petStage={gameState.evolutionStage}
-            demoCharacterId={petLine}
-            language={language}
-            onClaim={claimGoodDreamNow}
-          />
+        )}
           <SeguraMinimo />
         </PresentationSlot>
       )}
