@@ -19,7 +19,7 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 **Persistência (save, conta, storage)** — [`accountData.ts`](#srcutilsaccountdatats), [`auth.ts`](#srcutilsauthts), [`cloudSave.ts`](#srcutilscloudsavets), [`consent.ts`](#srcutilsconsentts), [`playerDay.ts`](#srcutilsplayerdayts), [`safeStorage.ts`](#srcutilssafestoragets), [`serverConfig.ts`](#srcutilsserverconfigts), [`storageKeys.ts`](#srcutilsstoragekeysts)
 **Push e notificações** — [`notifications.ts`](#srcutilsnotificationsts), [`pushPriming.ts`](#srcutilspushprimingts), [`vapid.ts`](#srcutilsvapidts)
 **Comunidade e chat** — [`chatKeywords.ts`](#srcutilschatkeywordsts), [`chatSafety.ts`](#srcutilschatsafetyts), [`community.ts`](#srcutilscommunityts)
-**Utilidades gerais** — [`aiClient.ts`](#srcutilsaiclientts), [`audioFile.ts`](#srcutilsaudiofilets), [`chatErrorCopy.ts`](#srcutilschaterrorcopyts), [`i18n.ts`](#srcutilsi18nts), [`telemetry.ts`](#srcutilstelemetryts), [`tzOffset.ts`](#srcutilstzoffsetts), [`weekdays.ts`](#srcutilsweekdaysts)
+**Utilidades gerais** — [`aiClient.ts`](#srcutilsaiclientts), [`audioFile.ts`](#srcutilsaudiofilets), [`chatErrorCopy.ts`](#srcutilschaterrorcopyts), [`i18n.ts`](#srcutilsi18nts), [`i18nLoader.ts`](#srcutilsi18nloaderts), [`i18nPseudo.ts`](#srcutilsi18npseudots), [`telemetry.ts`](#srcutilstelemetryts), [`tzOffset.ts`](#srcutilstzoffsetts), [`weekdays.ts`](#srcutilsweekdaysts)
 
 ## Módulos (ordem alfabética)
 
@@ -917,6 +917,7 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 **Régua:** `src/utils/attackFxArt.test.ts` (`ls src/utils/attackFxArt*.test.ts`, 21/09/2026 — dizia "nenhuma"; ajustado em `66e32d43` para as auras 96²).
 
 ### `src/utils/achievements.ts`
+**3 níveis (30/11/2026):** `NIVEL_MULTIPLOS` (1, 3, 6) · `ACHIEVEMENT_GOAL` · `achievementTargetAt(id, nivel)` (`null` = inalcançável) · `achievementLevels(slice)` (0 a 3, contado desde `conquistaBase`) · `unlockedLevelKeys(slice)` (`id@2`/`id@3`) · `achievementOfKey` · tipos `AchievementLevelKey`, `AchievementKey`, `ConquistaBase`, `ConquistaContagem` · `contarEvolucao(save, stage)` (chamado pelo `handleEvolve`) · `achievementUnit(id)` · reexporta `sanitizeConquistasNiveisPagas`/`sanitizeConquistaBase`/`sanitizeConquistaContagem` de `_conquistas.js`. `settleAchievements` e `achievementPointsTotal` aceitam também chaves de nível.
 **Dono de:** as CONQUISTAS exibíveis (15 desde 30/10/2026: +6 do dex de elementos `dex-base-all`, `dex-fused-25/50/100/all`, `dex-all`, lendo `defeatedElements`; Pontos de Conquista `ACHIEVEMENT_POINTS`/`achievementPointsTotal` derivados, prêmio único em Bits `ACHIEVEMENT_BITS` controlado por `settleAchievements` + `conquistasPagas` no save). Antes eram 9 (emblemas de arte), DERIVADAS do save na leitura — nada persistido (única exceção: `conquistasHerdadas`, abaixo), nenhuma lê streak, **nenhuma conta tarefas** (desde `42b07bec`, decisão #30).
 **Exports:**
 - `ACHIEVEMENT_HOW` (texto de posse/instrução de cada emblema, nunca "faltam N") · `achievementShortName(id, isPt)` (o trecho antes do " — " do rótulo).
@@ -1489,7 +1490,7 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 **Cambista (§205):** `EssenceBuyResult` (`{ ok: true; ent; element; qty; price }` | `{ ok: false; reason }`) é o retorno de `buyEssence(element, qty, opId?)`.
 
 ### `src/utils/evolutionGauge.ts`
-**Dono de:** o GAUGE DE EVOLUÇÃO (decisão do dono, 11/10/2026) — o critério de evolução que substituiu `perfectDays`. Peso de esforço (hábito = 1, tarefa = effort 1–3), creditado na virada (`computeDailyReset`) com teto diário = `FORM_REQUIREMENTS[estágio].required`, nunca decresce por dia ruim, zera ao evoluir. Meta por estágio = `FORM_REQUIREMENTS[…].gauge` (30/45/60/60; no mega sem as três megas, `ULTRA_PATIENCE_POINTS` = 270). Migração de save: `perfectDays` → mesma fração da barra (arredonda para cima). A queda usa `degeneratedEvolutionPoints` (em `dailyReset.ts`).
+**Dono de:** o GAUGE DE EVOLUÇÃO (decisão do dono, 11/10/2026) — o critério de evolução que substituiu `perfectDays`. Peso de esforço (hábito = 1, tarefa = effort 1–3), creditado na virada (`computeDailyReset`) com teto diário = `FORM_REQUIREMENTS[estágio].required`, nunca decresce por dia ruim, zera ao evoluir. Meta por estágio = `FORM_REQUIREMENTS[…].gauge` (55/135/200; no mega, `ULTRA_PATIENCE_POINTS` = 270). Migração de save: `perfectDays` → mesma fração da barra (arredonda para cima). A queda usa `degeneratedEvolutionPoints` (em `dailyReset.ts`).
 **Exports:** `dailyGaugeCap`, `gaugeGoalFor`, `gaugeContribution`, `creditGauge`, `gaugeFull`, `gaugePointsLeft`, `migrateEvolutionPoints`, `hydrateEvolutionPoints`, `gaugeView`, `GaugeView`.
 **Chamado por:** `src/App.tsx`, `src/utils/dailyReset.ts`, `src/utils/spriteTrigger.ts`, `src/utils/specialItemUse.ts`, `src/utils/gmTools.ts`, `src/contexts/GameStateContext.tsx`, `src/components/EvolutionPath.tsx`, `src/components/EvolutionGaugeMini.tsx`.
 **Régua:** `src/utils/evolutionGauge.test.ts` (regra, migração, simulação leve/médio/intenso).
@@ -1831,11 +1832,24 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 - `function resolveLanguage(stored: string | null): Language` — Idioma inicial: o que o usuário escolheu, senão o do aparelho. Ponto ÚNICO dessa decisão.
 - `Translations` (interface)
 - `translations` — tabela/dado de configuração (ver código; 41+ linhas).
+- `tx(pt, en, ctx?)`, `pick(item, campo)`, `txKey`, `setTxLanguage`, `setExtraLookup` — texto inline com idiomas extras (o inglês é a chave; sem tradução cai no inglês). `pt`/`en` literais.
 - `function useTranslation(language: Language)` — As traduções do idioma dado (`translations[language]`).
 - `function getLanguageName(language: Language): string` — Nome do idioma em prosa ('Português'/'English').
 - `function getLanguageFlag(language: Language): string` — Emoji de bandeira do idioma.
 **Chamado por:** `src/App.tsx`, `src/components/AISettingsModal.tsx`, `src/components/AccountDataSection.tsx`, `src/components/AccountSection.tsx`, `src/components/AdventureDiary.tsx`, `src/components/ArenaGame.tsx`, `src/components/BalanceWeekModal.tsx`, `src/components/BestiaryCard.tsx`, `src/components/BirthCard.tsx`, `src/components/ChatBox.tsx`, `src/components/CompanionHUD.tsx`, `src/components/ConfirmDialog.tsx`, `src/components/ContentModals.tsx`, `src/components/CoopPanel.tsx`, `src/components/CreateModal.tsx`, `src/components/CreditsModal.tsx`, `src/components/DailyReportModal.tsx`, `src/components/DinoGame.tsx`, `src/components/DreamDex.tsx`, `src/components/DungeonGame.tsx`, `src/components/EditModal.tsx`, `src/components/FirstDayCard.tsx`, `src/components/FormAlbum.tsx`, `src/components/GameTutorialFlow.tsx`, `src/components/GuideModal.tsx`, `src/components/HabitConstancy.tsx`, `src/components/HelpModal.tsx`, `src/components/InstallPrompt.tsx`, `src/components/ItemsWindow.tsx`, `src/components/LibraryPage.tsx`, `src/components/MemoriesCard.tsx`, `src/components/MilestoneCeremony.tsx`, `src/components/MorningCheckIn.tsx`, `src/components/MorningDream.tsx`, `src/components/NewReadingModal.tsx`, `src/components/NightmareBattle.tsx`, `src/components/OraclePage.tsx`, `src/components/PixelizerCard.tsx`, `src/components/PlayCard.tsx`, `src/components/PlayerDetailModal.tsx`, `src/components/ProtectProgressModal.tsx`, `src/components/QuickAddBar.tsx`, `src/components/RPSGame.tsx`, `src/components/RebirthModal.tsx`, `src/components/RestWindowCard.tsx`, ⚰️ `src/components/SettingsModal.tsx` (apagado em `4a8b8049`), `src/components/SettingsPage.tsx`, `src/components/SoulmonOnboarding.tsx`, `src/components/StatsPage.tsx`, `src/components/StepRow.tsx`, `src/components/StepsCard.tsx`, `src/components/TaskEditModal.tsx`, `src/components/TaskMeta.tsx`, `src/components/TriagePile.tsx`, `src/components/UnlockAccountModal.tsx`, `src/components/WeeklyReportCard.tsx`, `src/components/WelcomePromptModal.tsx`, `src/components/form/FormKit.tsx`, `src/components/pixel/HomeHud.tsx`, `src/components/pixel/PixelKit.tsx`, `src/components/pixel/RitualPanel.tsx`, `src/components/ui/OfflineSeal.tsx`, `src/components/ui/ScreenSkeleton.tsx`, `src/contexts/GameStateContext.tsx`, `src/hooks/useCareSystem.ts`, `src/utils/spriteCopy.ts`, `src/utils/steps.ts`, `src/utils/weekdays.ts`; e desde a minimal-ui (23–24/09/2026) `src/components/nav/AreaScene.tsx`, `AreaView.tsx`, `MapPage.tsx`, `src/components/play/PlaySheets.tsx`, `src/components/mercado/MercadoSheets.tsx`, `ShopShelf.tsx`, `src/components/arena/DueloSheet.tsx`, `src/components/home/Mochila.tsx`, `src/utils/areaNpcVoice.ts`, `areaSheetCopy.ts`, `playAreaLots.ts` (⚰️ `ActivitiesPage.tsx`, `BottomNav.tsx` e `ShopModal.tsx` apagados)
-**Régua:** nenhuma (`ls src/utils/i18n*.test.ts` vazio).
+**Régua:** `i18n.tx.test.ts`, `i18nKeys.contract.test.ts` (chave órfã, literais, cobertura).
+
+### `src/utils/i18nLoader.ts`
+**Dono de:** a ativação de idioma extra, só em dev ou com `VITE_I18N_PREVIEW=1`, por `?locale=en-XA` ou `?locale=<arquivo>`.
+**Exports:** `carregarIdiomaExtra(search?, liberado?)` — carrega por `import()` o dicionário `src/locales/<idioma>.json` ou o pseudo-idioma.
+**Chamado por:** `src/main.tsx`.
+**Régua:** `i18n.tx.test.ts`.
+
+### `src/utils/i18nPseudo.ts`
+**Dono de:** o pseudo-idioma de teste (`en-XA`): acentua e alonga ~30%.
+**Exports:** `pseudo(en)`.
+**Chamado por:** `utils/i18nLoader.ts` (`import()`).
+**Régua:** `i18n.tx.test.ts`.
 
 ### `src/utils/eatArt.ts`
 **Dono de:** os 3 PNGs de estágio de comer (`assets/soulmon/items/eat/<comida>-1|2|3.png`), achados por `import.meta.glob`.
@@ -5092,3 +5106,7 @@ Toque na notificação → tela (29/11/2026). `sanitizeDestination` (lista fecha
 ### `src/utils/dicasDeLoading.ts`
 **Dono de:** os textos PT e EN das dicas de carregamento (`DICAS`) e o rodízio (`proximaDica`). Só regras reais; cada dica cita o dono da regra em comentário.
 **Chamado por:** `loading/LoadingComDicas.tsx`. **Régua:** `dicasDeLoading.test.ts` (números presos às constantes).
+
+## `src/utils/potionForm.ts`
+
+Uso da poção (30/11/2026): `planPotionForm` (recusas antes de consumir, chave `forma@elemento`, referência por `referenciaVisual.ts › referenciaDaPocao`, só URL `/api/sprite-image`), `applyPotionForm` (consome e equipa numa escrita, só com a arte no acervo), textos de recusa. `elementPotion.ts` ganhou `hasFlask`, `limparPocaoAoEvoluir` e `devolverPocaoPendente` (saem `givePotion`/`applyPotionOnEvolve`); `potionCosts.ts` tem o Frasco de Alma e `applyFlaskGift`. `src/test/evoluirComPocao.ts` é só de teste.

@@ -8,7 +8,7 @@ import { RAVEN_ENTRY } from './enemyRoster';
 
 const bases = (q: number) => Object.fromEntries(BASE_ELEMENT_IDS.map(b => [b, q]));
 const cheio = () => ({ ...bases(100), neutro: 50 });
-const st = (over: Record<string, unknown> = {}) => ({ defeatedElements: ['neutro'], essences: cheio() as Record<string, number>, essenceSpent: {} as Record<string, number>, foodInventory: {} as Record<string, number>, ...over });
+const st = (over: Record<string, unknown> = {}) => ({ defeatedElements: ['neutro'], essences: cheio() as Record<string, number>, essenceSpent: {} as Record<string, number>, foodInventory: { soulflask: 1 } as Record<string, number>, ...over });
 
 describe('poção do Neutro (REGISTRO §452)', () => {
   it('progresso: x de 20 bases e neutro x/50; poção-base vale no lugar das 100 essências', () => {
@@ -27,7 +27,7 @@ describe('poção do Neutro (REGISTRO §452)', () => {
   });
   it('mistura por elemento: consome essência onde basta e a poção onde não', () => {
     const [a, ...resto] = BASE_ELEMENT_IDS;
-    const prev = st({ essences: { ...cheio(), [a]: 0 }, foodInventory: { [potionKey(a)]: 2 } });
+    const prev = st({ essences: { ...cheio(), [a]: 0 }, foodInventory: { [potionKey(a)]: 2, soulflask: 1 } });
     expect(canAffordPotion(prev.essences, 'neutro', prev.foodInventory)).toBe(true);
     const n = craftPotion(prev, 'neutro');
     expect(n.foodInventory[potionKey('neutro')]).toBe(1);

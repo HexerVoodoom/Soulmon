@@ -22,7 +22,7 @@ export function UserAvatar({ avatarId, frameId, seed, size = 36, alt = '' }: {
   const id = resolveAvatarId(avatarId, seed);
   const frame = frameOrBasic(frameId);
   return (
-    <AvatarFrame frame={frame} size={size} round>
+    <AvatarFrame frame={frame} size={size}>
       <span
         data-user-avatar={id}
         style={{

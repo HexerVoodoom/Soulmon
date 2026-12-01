@@ -9,4 +9,10 @@ describe('paridade conquistasPagas (cliente x servidor)', () => {
       expect(server.sanitizeConquistasPagas(raw)).toEqual(sanitizeConquistasPagas(raw));
     }
   });
+  it('conquistasNiveisPagas, foto e contagem: só a forma', () => {
+    expect(server.sanitizeConquistasNiveisPagas(['habit-7@3', 'habit-7@2', 'habit-7', 'zzz@2', 'habit-7@2'])).toEqual(['habit-7@2', 'habit-7@3']);
+    expect(server.sanitizeConquistasNiveisPagas('x')).toBeUndefined();
+    expect(server.sanitizeConquistaContagem({ evolucoes: -1, megas: 2.5 })).toEqual({ evolucoes: 0, megas: 2, elementos: [] });
+    expect(server.sanitizeConquistaBase([])).toBeUndefined();
+  });
 });

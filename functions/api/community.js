@@ -49,6 +49,7 @@
 
 import { lerIndice, indexarPontos, completarIndice, podarIndice, ordenar } from './_rankIndex.js';
 import { adminSaveIds } from './_rankAdmin.js';
+import { rankVale, carimbarRank } from './_resetGeral.js';
 import { historicoDoJogador, registrarColocacao } from './_seasonHist.js';
 import { authorizeSaveAccess, authStatus } from './_auth.js';
 import { clientKey, takeToken, tooManyRequests } from './_rateLimit.js';
@@ -235,9 +236,11 @@ function emLotes(itens, n) {
 
 async function getRank(env, season, id) {
   const raw = await kvOrThrow(env).get(`rank:${season}:${id}`);
-  return raw ? JSON.parse(raw) : { points: 0, wins: 0, losses: 0, day: today(), matchesToday: 0 };
+  const rec = raw ? JSON.parse(raw) : null;
+  return rec && rankVale(season, rec) ? rec : { points: 0, wins: 0, losses: 0, day: today(), matchesToday: 0 };
 }
 async function putRank(env, season, id, rec) {
+  rec = carimbarRank(season, rec);
   // `metadata.pts` deixa o preenchimento do índice (`_rankIndex.js`) ler os pontos pelo `list`, sem um `get` por linha.
   await kvOrThrow(env).put(`rank:${season}:${id}`, JSON.stringify(rec), { expirationTtl: 86400 * 120, metadata: { pts: Number(rec?.points) || 0 } });
   // GM/admin luta e tem a linha (cota diária), mas NUNCA entra na ordem da season (`_rankAdmin.js`).
@@ -1536,6 +1539,7 @@ async function handleCommunity(context) {
         if (!raw) { semLinha.push(k.slice(`rank:${season}:`.length)); continue; }
         let rec;
         try { rec = JSON.parse(raw); } catch { continue; }
+        if (!rankVale(season, rec)) continue;
         allPoints.push({ owner: k.slice(`rank:${season}:`.length), points: Number(rec.points) || 0 });
         // Atenção: a chave do rank é o saveId. Esta variável já se chamou `pid`,
         // o que ajudava a esconder que o ranking publicava a chave do save.
@@ -1636,6 +1640,7 @@ async function handleCommunity(context) {
       // `points` não numérico vira 0 como no `rank` — `NaN` no `sort` embaralhava o pódio.
       let rec;
       try { rec = JSON.parse(raw); } catch { continue; }
+      if (!rankVale(season, rec)) continue;
       rows.push({ id: k.slice(`rank:${season}:`.length), points: Number(rec?.points) || 0 });
     }
     rows.sort((a, b) => b.points - a.points);

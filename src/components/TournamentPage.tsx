@@ -103,6 +103,7 @@ import { Icon } from './ui/Icon';
 import { HonorIcon } from './ui/HonorIcon';
 import { InfoTip, InfoTipSection } from './ui/InfoTip';
 import { AvatarFrame, FrameSelector } from './ui/AvatarFrame';
+import { RetratoRedondo } from './ui/RetratoRedondo';
 import { MiniGlass } from './ui/MiniGlass';
 import { EscolhaLinha, SortearNovos } from './ui/EscolhaLinha';
 import { PixelMeter } from './pixel/PixelKit';
@@ -996,9 +997,9 @@ export function TournamentPage({ ocultoDaLista = false, saveId, petStage, petLin
               conta partida do dia, não chama o servidor, não rende nada — o resultado diz isso. */}
           {opponents?.length === 0 && !loadFailed && TOURNAMENT_NPCS.map(n => (
             <div key={n.id} data-torneio-npc={n.id} style={{ ...cardStyle, display: 'flex', alignItems: 'center', gap: 10, padding: '8px 12px', minHeight: 56 }}>
-              <MiniGlass size={64}>
+              <RetratoRedondo size={64}>
                 <img src={tournamentNpcSprite(n, petStage)} alt="" width={64} height={64} style={{ width: 64, height: 64, objectFit: 'contain', display: 'block', imageRendering: 'pixelated' }} />
-              </MiniGlass>
+              </RetratoRedondo>
               <div style={{ flex: 1, minWidth: 0 }}>
                 <p style={{ ...sm2Text, margin: 0, fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                   {isPt ? n.namePt : n.nameEn}
@@ -1022,9 +1023,9 @@ export function TournamentPage({ ocultoDaLista = false, saveId, petStage, petLin
               sem Honra), mas vencê-lo libera o elemento dele no dex. A escolha é estável por conta e dia (`utils/strayFoes.ts`). */}
           {opponents?.length === 0 && !loadFailed && stray && (
             <div data-torneio-stray={stray.key} style={{ ...cardStyle, display: 'flex', alignItems: 'center', gap: 10, padding: '8px 12px', minHeight: 56 }}>
-              <MiniGlass size={64}>
+              <RetratoRedondo size={64}>
                 {rosterSpriteOf(stray) && <img src={rosterSpriteOf(stray)} alt="" width={64} height={64} style={{ width: 64, height: 64, objectFit: 'contain', display: 'block', imageRendering: 'pixelated' }} />}
-              </MiniGlass>
+              </RetratoRedondo>
               <div style={{ flex: 1, minWidth: 0 }}>
                 <p style={{ ...sm2Text, margin: 0, fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{wildFoeLabel(stray.stage, isPt)}</p>
                 <p className="sm2-num" style={{ ...sm2Hint, marginTop: 2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{isPt ? 'Treino' : 'Training'} · {getStageLevel(petStage)}</p>
@@ -1058,7 +1059,7 @@ export function TournamentPage({ ocultoDaLista = false, saveId, petStage, petLin
               <EscolhaLinha
                 key={o.id}
                 // A criatura do amigo no estágio REAL, num mini-visor 64 (ícone-ficha 64² da linha, D-J13; ou o sprite a 0,25×) — sem faixa, sem rank (J1, veto 3b).
-                lead={<MiniGlass size={64}><img src={opponentIcon(o, 64) ?? opponentSprite(o)} alt="" width={64} height={64} style={{ width: 64, height: 64, imageRendering: 'pixelated', display: 'block' }} /></MiniGlass>}
+                lead={<RetratoRedondo size={64} frameId={o.frameId}><img src={opponentIcon(o, 64) ?? opponentSprite(o)} alt="" width={64} height={64} style={{ width: 64, height: 64, imageRendering: 'pixelated', display: 'block' }} /></RetratoRedondo>}
                 // §321: o clã embaixo do nome do oponente.
                 title={<PlayerName name={o.name} guildName={o.guildName} isPt={isPt} />}
                 sub={<><EstagioMarca forma={o.stage} isPt={isPt} />{o.petName} · {getStageLevel(o.stage)}</>}
@@ -1168,7 +1169,7 @@ export function TournamentPage({ ocultoDaLista = false, saveId, petStage, petLin
               <EscolhaLinha
                 key={o.id}
                 rowProps={{ 'data-treino-oponente': true }}
-                lead={<MiniGlass size={64}><img src={opponentIcon(o, 64) ?? opponentSprite(o)} alt="" width={64} height={64} style={{ width: 64, height: 64, imageRendering: 'pixelated', display: 'block' }} /></MiniGlass>}
+                lead={<RetratoRedondo size={64} frameId={o.frameId}><img src={opponentIcon(o, 64) ?? opponentSprite(o)} alt="" width={64} height={64} style={{ width: 64, height: 64, imageRendering: 'pixelated', display: 'block' }} /></RetratoRedondo>}
                 title={<PlayerName name={o.name} guildName={o.guildName} isPt={isPt} />}
                 sub={<><EstagioMarca forma={o.stage} isPt={isPt} />{o.petName} · {getStageLevel(o.stage)}</>}
                 reward={<RewardPreview mode="before" language={isPt ? 'pt-BR' : 'en-US'} size={14} items={[{ kind: 'honor', max: SPAR_HONOR_MAX }]} />}

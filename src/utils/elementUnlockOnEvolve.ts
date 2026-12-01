@@ -11,7 +11,7 @@
 import { applyElementsDefeated, isLibraryElement } from './elementDex';
 import { petElementOf } from './starterElements';
 
-export function applyElementUnlockOnEvolve<T extends Parameters<typeof petElementOf>[0] & { defeatedElements?: string[] }>(s: T): T {
+export function applyElementUnlockOnEvolve<T extends Parameters<typeof petElementOf>[0] & Parameters<typeof applyElementsDefeated>[0]>(s: T): T {
   const id = petElementOf(s);
   return isLibraryElement(id) ? applyElementsDefeated(s, [id]) : s;
 }

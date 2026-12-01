@@ -46,6 +46,7 @@ import { Icon } from './ui/Icon';
 import { amigosPresente, amigosDueloAmistoso } from '../assets/soulmon/icones-ui';
 import { InfoTip } from './ui/InfoTip';
 import { MiniGlass } from './ui/MiniGlass';
+import { RetratoRedondo } from './ui/RetratoRedondo';
 import { Field, ModalSheet, sm2Button } from './form/FormKit';
 import type { Language } from '../utils/i18n';
 import type { PlayerDayAnchor } from '../utils/playerDay';
@@ -830,7 +831,7 @@ export function LibraryPage({ saveId, friends, canGiftToday = false, onFriendsCh
                 {/* A identidade do outro é a CRIATURA num mini-visor 64² sem
                     anel (D-S1/D-S2): sprite 256² a 64 (0,25×). A linha que não
                     carregou fica com o vidro APAGADO — sem "?", sem `person`. */}
-                <MiniGlass size={64}>
+                <RetratoRedondo size={64} frameId={p.frameId}>
                   {!p.unresolved && (
                     <img
                       src={sprite}
@@ -840,7 +841,7 @@ export function LibraryPage({ saveId, friends, canGiftToday = false, onFriendsCh
                       style={{ display: 'block', width: 64, height: 64, objectFit: 'contain', imageRendering: 'pixelated' }}
                     />
                   )}
-                </MiniGlass>
+                </RetratoRedondo>
                 <span className="sm2-lib-nm">
                   <span className="t">
                     {/* §321: o clã embaixo do nome do JOGADOR (no Hall a linha é o nome da criatura, e o clã fica no perfil). */}
