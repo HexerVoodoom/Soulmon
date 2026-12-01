@@ -1,7 +1,7 @@
 import { ALL_SHOP_ITEMS } from '../utils/shop';
 import { PET_BACKGROUNDS } from '../utils/backgrounds';
 import { SLOT_ORDER, decorFitsSetting, decorRenderBox, itemCabeNoSlot, slotBoxStyle, slotParaItem, type SlotId } from '../utils/petStage';
-import { DECOR_ART, DECOR_APAGADA, DECOR_CHAMA } from '../utils/decorArt';
+import { DECOR_ART, DECOR_ACESA, DECOR_APAGADA, DECOR_CHAMA } from '../utils/decorArt';
 import { ArcadeTela } from './ArcadeTela';
 import campfireBase from '../assets/decor-fx/furn-campfire-base.png';
 import campfireFrente from '../assets/decor-fx/furn-campfire-frente.png';
@@ -272,7 +272,7 @@ export function PetStageBrilhos({ equippedDecor, equippedBackground, isSleeping 
             <span className="sm-decor-luz-halo" data-decor-luz={luz.modo} data-tom={luz.tom} data-on={decorLuzAcesa(luz, isSleeping) || undefined} style={{ left: `${luz.x}%`, top: `${luz.y}%`, width: `${luz.d}%` }} />
             {art && luz.modo === 'sempre' && <img src={art} alt="" className={flutua(item.id).trim() || undefined} style={{ position: 'relative', width: '100%', height: '100%', objectFit: 'contain', imageRendering: 'pixelated', filter: 'drop-shadow(0 1px 2px rgba(0,0,0,0.35))' }} />}
             {luz.modo === 'sempre' && <ChamaTira id={item.id} on />}
-            {art && luz.modo === 'noite' && <img src={art} alt="" style={{ position: 'relative', width: '100%', height: '100%', objectFit: 'contain', imageRendering: 'pixelated', filter: 'brightness(1.3) saturate(1.25) drop-shadow(0 0 5px hsl(165 95% 62% / .95)) drop-shadow(0 0 14px hsl(165 90% 55% / .65))' }} />}
+            {art && luz.modo === 'noite' && <img src={DECOR_ACESA[item.id] ?? art} alt="" style={DECOR_ACESA[item.id] ? { position: 'relative', width: '100%', height: '100%', objectFit: 'contain', imageRendering: 'pixelated' } : { position: 'relative', width: '100%', height: '100%', objectFit: 'contain', imageRendering: 'pixelated', filter: 'brightness(1.3) saturate(1.25) drop-shadow(0 0 5px hsl(165 95% 62% / .95)) drop-shadow(0 0 14px hsl(165 90% 55% / .65))' }} />}
           </div>
         );
       })}

@@ -1473,6 +1473,10 @@ export const CompanionHUD = memo(function CompanionHUD({
               }}
             />
           )}
+          {cenarioBase && PET_BACKGROUNDS[cenarioId]?.fx && (
+            <img src={PET_BACKGROUNDS[cenarioId].fx} alt="" aria-hidden="true" data-cena-fx className="sm-cena-fx"
+              style={{ position: 'absolute', left: 0, width: '100%', ...arteCaixa, objectFit: 'cover', objectPosition: 'center bottom', pointerEvents: 'none', WebkitMaskImage: CENA_ARTE_MASK, maskImage: CENA_ARTE_MASK }} />
+          )}
           {/* Os corações de HP saíram daqui (rodada 3 / B1): viraram cápsula
               emoldurada no HUD do topo, ao lado de ENERGIA. Eram o único
               medidor do app desenhado sem superfície — e o T1 os citava como

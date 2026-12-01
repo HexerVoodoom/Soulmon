@@ -106,6 +106,10 @@ export interface DecorChama { src: string; quadros: number }
 export const DECOR_CHAMA: Record<string, DecorChama> = {};
 export function injetarChamasDeDecor(t: Readonly<Record<string, DecorChama>>): void { Object.assign(DECOR_CHAMA, t); }
 
+/** Arte própria de peça 'noite' com a luz apagada (pisca-pisca); sem entrada, vale o filtro de brilho. */
+export const DECOR_ACESA: Record<string, string> = {};
+export function injetarArteAcesa(t: Readonly<Record<string, string>>): void { Object.assign(DECOR_ACESA, t); }
+
 // Estado APAGADA das 6 luzes de decoração (modo 'luz' de decorLuz.ts): arte própria, mesma caixa da acesa; substitui o filtro escurecido quando o pet dorme.
 import apagadaLamp from '../assets/decor-apagadas/lamp-apagada.png';
 import apagadaLantern from '../assets/decor-apagadas/lantern-apagada.png';

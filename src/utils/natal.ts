@@ -4,12 +4,19 @@ export const NATAL_FUNDO_ID = 'natal-fundo';
 export const NATAL_MOLDURA_ID = 'natal-moldura';
 export const NATAL_CAIXA_ID = 'furn-natal-caixa';
 export const NATAL_CAIXAS_ID = 'furn-natal-caixas';
+/** Premium (assinar durante o evento). */
+export const NATAL_ARVORE_ID = 'furn-natal-arvore';
+export const NATAL_PISCA_ID = 'furn-natal-pisca';
+export const NATAL_NEVE_ID = 'natal-fundo-neve';
 
 const POSSE = {
   [NATAL_FUNDO_ID]: 'ownedBackgrounds',
   [NATAL_MOLDURA_ID]: 'ownedFrames',
   [NATAL_CAIXA_ID]: 'ownedFurniture',
   [NATAL_CAIXAS_ID]: 'ownedFurniture',
+  [NATAL_ARVORE_ID]: 'ownedFurniture',
+  [NATAL_PISCA_ID]: 'ownedFurniture',
+  [NATAL_NEVE_ID]: 'ownedBackgrounds',
 } as const;
 export const NATAL_PREMIOS: readonly string[] = Object.keys(POSSE);
 

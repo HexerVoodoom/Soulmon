@@ -121,3 +121,26 @@ describe('presentes e save de ponta a ponta', () => {
     expect(await presentesDeNatal(env, A)).toBe(1);
   });
 });
+
+describe('§P5-NATAL-PREMIUM', () => {
+  const nat = async (state, gravado, quando, membro) => (await import('./_natal.js')).enforceNatal(state, gravado, Date.parse(quando), 0, membro).state;
+  const dez10 = Array.from({ length: 10 }, (_, i) => `2026-12-${String(i + 1).padStart(2, '0')}`);
+  it('assinante no evento: árvore e pisca na hora; fundo só com a meta', async () => {
+    const s = await nat({}, undefined, '2026-12-15T12:00:00Z', true);
+    expect(s.natalPremios).toEqual(['furn-natal-arvore', 'furn-natal-pisca']);
+    expect((await nat({ eaDias: dez10 }, undefined, '2026-12-16T12:00:00Z', true)).ownedBackgrounds).toContain('natal-fundo-neve');
+  });
+  it('sem assinatura nada premium, e forjar não adianta', async () => {
+    const s = await nat({ eaDias: dez10, natalPremios: ['furn-natal-arvore'], ownedFurniture: ['furn-natal-pisca'] }, undefined, '2026-12-16T12:00:00Z', false);
+    expect(s.natalPremios).toEqual(['natal-fundo']);
+    expect(s.ownedFurniture).toEqual([]);
+  });
+  it('fora da janela não concede; quem já tem a árvore é dono para sempre e ganha o fundo na carência', async () => {
+    expect((await nat({}, undefined, '2026-12-14T12:00:00Z', true)).natalPremios).toBeUndefined();
+    expect((await nat({}, undefined, '2027-01-08T12:00:00Z', true)).natalPremios).toBeUndefined();
+    const g = { natalPremios: ['furn-natal-arvore', 'furn-natal-pisca'], natalDias: dez10 };
+    expect((await nat({}, g, '2027-01-08T12:00:00Z', false)).natalPremios).toContain('natal-fundo-neve');
+    expect((await nat({}, g, '2027-06-01T12:00:00Z', false)).natalPremios).toEqual(g.natalPremios);
+  });
+});
+

@@ -7395,3 +7395,5 @@ O gauge de evolução passa de 30/45/60 para **55/135/200** (rookie/champion/ult
 
 
 **§P5-FORMAS-1 (dono, 01/12/2026):** Bebê e Rookie não abrem o modal de formas alternativas, só a imagem grande (exceção mantida: Rookie abaixo da forma atual abre "Degenerar para…", único caminho de volta). Texto único da poção na mochila e no modal das formas. O ✕ dos diálogos com placa vai para a argola esquerda da moldura. O texto diz que a troca livre é entre formas do mesmo nível (dono, modal); nível abaixo pede degenerar. **Falsifica:** o dono querer troca entre níveis sem custo.
+
+**§P5-NATAL-PREMIUM (01/12/2026):** assinatura ativa em um dia de 15/12 a 05/01 (lida do entitlement no servidor; qualquer plano, inclusive comprada antes) dá árvore e pisca-pisca no save; quem os tem leva o fundo com neve com 10 dias jogados em dezembro (carência até 12/01). Permanentes. A neve some com movimento reduzido. **Falsifica:** o dono querer só assinatura NOVA no evento.
