@@ -652,7 +652,7 @@ function plan(c, saveId) {
       // em `sobrevive` (5 anos, justificativa fiscal que não se aplica a licença).
       ...c.steamLicenseKeys,
     ].filter(Boolean),
-    minimiza: c.entitlement ? [`${ENT_PREFIX}${saveId} — usage (AI, ads), the paid tier, the Credits balance and purchase details are removed (a purchase is not restored after deletion); only the AI counters and the owner courtesy stay`] : [],
+    minimiza: c.entitlement ? [`${ENT_PREFIX}${saveId} — usage (AI, ads), the paid tier, the Credits balance, the survey mark (ent.survey) and purchase details are removed (a purchase is not restored after deletion); only the AI counters and the owner courtesy stay`] : [],
     // Sobrevive o comprovante de COMPRA (Play/cortesia). A licença Steam saiu
     // desta lista em 22/09/2026 e passou para `apaga` (#54).
     sobrevive: Array.isArray(c.entitlement?.consumedOrders)
