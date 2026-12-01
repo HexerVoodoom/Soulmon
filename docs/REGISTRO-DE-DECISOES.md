@@ -7258,3 +7258,10 @@ O gauge de evolução passa de 30/45/60 para **55/135/200** (rookie/champion/ult
 - **Mergulho:** todos (pagando ou não) passam por vídeo → flash suave → cena do cristal (`Mergulho`). O vídeo aprovado (30/11/2026) está em `public/video/`, recodificado a 540x960 (715 KB); toca com som só se o app não está mudo e o navegador aceita, senão mudo; o flash usa `LUZ_COR`. Sem o arquivo o fluxo cai no flash.
 
 **Alternativa que perdeu:** nome novo também no modal de compra e nos demais convites (o pedido foi só este momento). **Gatilho para rever:** o dono querer o Soul Link como nome do produto no app inteiro e na Play.
+
+## §P-TORNEIO-TRAVA — Ranqueada fechada até 02/12 00:01 BRT; cartões só com Honra (30/11/2026, dono)
+
+- `rankedFechado()` (`functions/api/_resetGeral.js`) é a regra única: o servidor recusa `duelStart` e `match` (403 `ranked closed`) e a tela troca a lista pelo aviso. Treino segue aberto. A season continua sendo `2026-12` e vai até o último dia do mês.
+- `opponents` continua respondendo (a Fusão PvP usa a mesma lista).
+- Mesmo dia, dono: "Travar todos". `/api/rankings` recusa envio e `submitScore` (`_rankings.js`) não grava nada de nenhum jogo (minijogos, Fusão PvP, Endless Rift, simulados); `RankingPanel` mostra quando abre. Jogar continua. Limites: a profundidade do Rift alcançada durante a trava fica no save e pode ser enviada depois; placares gravados antes da trava permanecem.
+- Cartões de oponente mostram só Honra (o XP de Vínculo continua sendo pago). Na `EscolhaLinha` a recompensa desceu para a coluna do nome.
