@@ -127,11 +127,11 @@ describe('mínimo de 2 s na tela (dono, 30/11/2026)', () => {
     expect(botao()).toBeNull();
   });
 
-  it('o vigia da fila de apresentação não descarta o item enquanto a contagem corre', async () => {
+  it('carga de 12 s: o vigia da fila não descarta o item (nem durante a contagem)', async () => {
     const falhou = vi.fn();
-    const Conteudo = lazy(() => new Promise<{ default: () => ReactElement }>(r => setTimeout(() => r({ default: () => <p>pronto</p> }), 7000)));
+    const Conteudo = lazy(() => new Promise<{ default: () => ReactElement }>(r => setTimeout(() => r({ default: () => <p>pronto</p> }), 12000)));
     render(<PresentationSlot id="nightmare" timeoutMs={PRESENTATION_COM_LOADING_TIMEOUT_MS} onFail={falhou} fallback={<LoadingComDicas language="pt-BR" />}><Conteudo /><SeguraMinimo /></PresentationSlot>);
-    for (let i = 0; i < 30; i++) await passaAsync(500);
+    for (let i = 0; i < 44; i++) await passaAsync(500);
     expect(falhou).not.toHaveBeenCalled();
     expect(screen.getByText('pronto')).toBeTruthy();
   });

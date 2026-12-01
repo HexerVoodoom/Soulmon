@@ -93,6 +93,18 @@ describe('usePresentationQueue', () => {
   });
 });
 
+describe('skip: pular sem consumir', () => {
+  it('o item sai da fila e o `onDismiss` não é chamado', () => {
+    const onDismiss = vi.fn();
+    const ready = { nightmare: true } as never;
+    const { result } = renderHook(() => usePresentationQueue({ ready, onDismiss }));
+    expect(result.current.current).toBe('nightmare');
+    act(() => result.current.skip('nightmare'));
+    expect(result.current.current).not.toBe('nightmare');
+    expect(onDismiss).not.toHaveBeenCalled();
+  });
+});
+
 describe('PresentationSlot: erro de render e chunk que não carrega não travam a fila', () => {
   it('um item que lança no render vira `onFail` e o resto da árvore segue de pé', async () => {
     const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
