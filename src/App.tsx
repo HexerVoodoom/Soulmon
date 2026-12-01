@@ -108,7 +108,7 @@ import { gaugeFull, pontosAoMudarDeEstagio, gaugeContribution, gaugeGoalFor } fr
 import { addBonusTask, bonusActivityIdsOf, bonusTaskGaugeBonus, isBonusActivity } from './utils/bonusTask';
 import { weeklyBonusActivityToday, weeklyRetro, needsWeeklyRetro, makeWeeklyBonus, recordWeekStage, evolvedLastWeek, mondayOf } from './utils/weeklyRetro';
 import { glitchtamaDiasRestantes, glitchtamaExpiraEm, glitchtamaBuffAtivo } from './utils/glitchtamaBuff';
-import { type Language, useTranslation, resolveLanguage } from './utils/i18n';
+import { type Language, useTranslation, resolveLanguage, setTxLanguage } from './utils/i18n';
 import { SoulmonWidget, widgetOwnSpriteUrl, widgetPetName, widgetPetLine, widgetGroveStage, widgetNextTask, widgetDayEndsAt, widgetBgId, widgetTaskList, readWidgetEvents, ackWidgetEvents } from './plugins/SoulmonWidgetPlugin';
 import { applyWidgetEvents, sanitizeApplied, sanitizeWidgetEvents, type WidgetDrainResult } from './utils/widgetEvents';
 import { unlockedAchievements, achievementPointsTotal, settleAchievements, ACHIEVEMENT_POINTS, ACHIEVEMENT_LABELS } from './utils/achievements';
@@ -1409,6 +1409,7 @@ export default function App() {
   const [language, setLanguage] = useState<Language>(
     () => resolveLanguage(readLocal(STORAGE_KEYS.LANGUAGE)),
   );
+  setTxLanguage(language); // no render, para os filhos já lerem o idioma certo em `tx()`
   // `<html lang>` acompanha o idioma do app (QA L09-01): leitor de tela e
   // hifenização escolhem a voz/regra pelo atributo, e o HTML nasce `en`.
   useEffect(() => {

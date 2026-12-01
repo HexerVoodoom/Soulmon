@@ -3,6 +3,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { screen, fireEvent, render } from '@testing-library/react';
 import { renderWithCss } from '../test/renderEnv';
 import { BonusTaskIntroModal } from './BonusTaskIntroModal';
+import { setTxLanguage } from '../utils/i18n';
 import { CompletionTag } from './CompletionTag';
 import { RitualRow } from './pixel/RitualPanel';
 import { emphasizeSoulFragment } from './ui/SoulFragmentTerm';
@@ -22,6 +23,7 @@ describe('tarefa bônus — UI (13/11/2026)', () => {
 
   it('o modal mostra "Item comum" e "Item especial" e a frase do dono; Entendi fecha', () => {
     const onClose = vi.fn();
+    setTxLanguage('pt-BR');
     renderWithCss(<BonusTaskIntroModal open language="pt-BR" onClose={onClose} />);
     expect(screen.getByText('Item comum')).toBeTruthy();
     expect(screen.getByText('Item especial')).toBeTruthy();
