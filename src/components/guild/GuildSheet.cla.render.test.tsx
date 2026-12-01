@@ -159,7 +159,8 @@ describe('Plantio / Jardim (L5-D2)', () => {
     expect(container.querySelectorAll('[data-plantio-defesa] li img')).toHaveLength(3);
     expect(calls.some(c => c.action === 'claProteger')).toBe(false); // abrir o combate não protege
     fireEvent.click(container.querySelector('[data-plantio-lutar]')!);
-    await waitFor(() => expect(calls.some(c => c.action === 'claProteger')).toBe(true), { timeout: 4000 }); // a entrada do Bosque segura 2 s
+    // a entrada do Bosque segura 2 s e depois pede o "continuar"
+    await waitFor(() => { document.querySelector<HTMLElement>('[data-continuar]')?.click(); expect(calls.some(c => c.action === 'claProteger')).toBe(true); }, { timeout: 5000 });
     await waitFor(() => expect(container.querySelector('[data-plantio-protegido]')).not.toBeNull());
     expect(container.querySelector('[data-plantio-defesa]')).toBeNull();
   });

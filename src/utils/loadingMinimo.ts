@@ -1,5 +1,8 @@
 /** Toda TELA de loading que apareceu fica ao menos isto (dono, 30/11/2026). Não soma: carga mais longa sai quando termina. */
-export const MINIMO_LOADING_MS = 3000;
+export const MINIMO_LOADING_MS = 2000;
+
+/** Segundos que a tela pronta ainda espera pelo "Toque para continuar" antes de seguir sozinha (dono, 01/12/2026). */
+export const SEGUNDOS_PARA_CONTINUAR = 5;
 
 /** Quanto falta para completar o mínimo desde `desde` (ms do mesmo relógio de `agora`). */
 export const restaDoMinimo = (desde: number, agora: number) => Math.max(0, MINIMO_LOADING_MS - (agora - desde));
@@ -10,20 +13,12 @@ export const esperar = (ms: number) => new Promise<void>(r => { setTimeout(r, ms
 export const TETO_LOADING_MS = 10000;
 
 /**
- * O mínimo na tela: resolve quando `carga` terminou E passaram `ms`. Se a carga termina antes, `ofereceSkip` recebe o
- * "Pular" (libera na hora). Nunca é oferecido com carga em curso. `carga` não pode rejeitar (use `comPrazo`).
+ * A saída de uma tela de loading: com `carga` pronta E `ms` passados, entrega `continuar` a `ofereceContinuar` e só
+ * resolve quando ele for chamado (pelo botão ou pela contagem do `Continuar`). `carga` não pode rejeitar (`comPrazo`).
  */
-export const esperarMinimo = (carga: Promise<unknown>, ms: number, ofereceSkip: (pular: () => void) => void) =>
+export const esperarContinuar = (carga: Promise<unknown>, ms: number, ofereceContinuar: (continuar: () => void) => void) =>
   new Promise<void>(resolve => {
-    if (ms <= 0) { void carga.then(() => resolve()); return; }
-    let carregou = false;
-    let venceu = false;
-    const t = setTimeout(() => { venceu = true; if (carregou) resolve(); }, ms);
-    void carga.then(() => {
-      carregou = true;
-      if (venceu) resolve();
-      else ofereceSkip(() => { clearTimeout(t); resolve(); });
-    });
+    void Promise.all([carga, esperar(ms)]).then(() => ofereceContinuar(() => resolve()));
   });
 
 /** Resolve quando `p` terminar (bem ou mal) ou no teto. Nunca rejeita. */

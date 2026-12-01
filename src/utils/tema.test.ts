@@ -275,7 +275,7 @@ describe('fiação (lê o FONTE, como os outros guards de call-site)', () => {
     expect(ler('src', 'components', 'IntroScreen.tsx')).toMatch(/<video[\s\S]*?\bmuted\b[\s\S]*?\/>/);
   });
 
-  it('a intro só chama o tema DENTRO do handler do toque que pula (D11 no chamador, nunca em efeito)', () => {
+  it('a intro só chama o tema DENTRO do handler do toque no quadro (D11 no chamador, nunca em efeito)', () => {
     const src = ler('src', 'components', 'IntroScreen.tsx');
     const semComentarios = src.replace(/\/\*[\s\S]*?\*\//g, '');
     expect(semComentarios.match(/iniciarTemaNoGesto\(\)/g)).toHaveLength(1);

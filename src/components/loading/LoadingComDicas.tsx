@@ -3,22 +3,22 @@ import { createPortal } from 'react-dom';
 import { arteDoMes } from '../../utils/loadingSazonal';
 import { proximaDica, type Dica } from '../../utils/dicasDeLoading';
 import { LoadingBar } from '../ui/LoadingBar';
-import { BotaoPular } from './BotaoPular';
+import { Continuar } from './Continuar';
 import type { Language } from '../../utils/i18n';
-import { esperarMinimo, restaDoMinimo } from '../../utils/loadingMinimo';
+import { esperarContinuar, restaDoMinimo } from '../../utils/loadingMinimo';
 
 /** Abaixo disto o carregamento é rápido: só o fallback de sempre. */
 export const LIMIAR_DICAS_MS = 600;
 /** Janela para emendar dois carregamentos seguidos (chunk e depois dados) na MESMA tela e dica. */
 const EMENDA_MS = 250;
 
-let espera: { inicio: number; fim: number | null; dica: Dica | null; visto?: number; pulou?: boolean } | null = null;
+let espera: { inicio: number; fim: number | null; dica: Dica | null; visto?: number; continuou?: boolean } | null = null;
 let segurando: Promise<void> | null = null;
-/* O "Pular" da espera atual: nasce em `segurar` (a carga já chegou) e a tela à vista o desenha. */
-let pular: (() => void) | null = null;
+/* O "continuar" da espera atual: nasce em `segurar` (carga pronta e mínimo cumprido) e a tela à vista o desenha. */
+let continuarAtual: (() => void) | null = null;
 const ouvintes = new Set<() => void>();
-const publicar = (p: (() => void) | null) => { pular = p; ouvintes.forEach(avisa => avisa()); };
-export const resetarLoadingComDicas = () => { espera = null; segurando = null; pular = null; };
+const publicar = (c: (() => void) | null) => { continuarAtual = c; ouvintes.forEach(avisa => avisa()); };
+export const resetarLoadingComDicas = () => { espera = null; segurando = null; continuarAtual = null; };
 
 function esperaAtual() {
   const agora = Date.now();
@@ -27,26 +27,22 @@ function esperaAtual() {
 }
 
 /**
- * O MÍNIMO NA TELA (dono, 30/11/2026): vai DENTRO do `Suspense`, ao lado do conteúdo. Se a tela de dicas está à vista
- * há menos que o mínimo, suspende a fronteira até completar: o conteúdo não monta (nem roda) por baixo. Sem tela à
- * vista (carga rápida), não segura nada.
+ * A SAÍDA DA TELA (dono, 01/12/2026): vai DENTRO do `Suspense`, ao lado do conteúdo. Com a tela de dicas à vista,
+ * suspende a fronteira até o "continuar" (mínimo cumprido, depois botão ou contagem): o conteúdo não monta (nem roda)
+ * por baixo. Sem tela à vista (carga rápida), não segura nada.
  */
-const resta = () => (espera?.visto !== undefined && espera.fim === null && !espera.pulou ? restaDoMinimo(espera.visto, Date.now()) : 0);
-function segurar(ms: number) {
-  const atual = espera;
-  return (segurando ??= esperarMinimo(Promise.resolve(), ms, p => {
-    // fora do render: `SeguraMinimo` chega aqui desenhando
-    queueMicrotask(() => publicar(() => { if (atual) atual.pulou = true; publicar(null); p(); }));
-  }).then(() => { segurando = null; publicar(null); }));
+const segura = () => espera?.visto !== undefined && espera.fim === null && !espera.continuou;
+function segurar() {
+  const atual = espera!;
+  return (segurando ??= esperarContinuar(Promise.resolve(), restaDoMinimo(atual.visto!, Date.now()), c => {
+    publicar(() => { atual.continuou = true; publicar(null); c(); });
+  }).then(() => { segurando = null; }));
 }
-/** O mesmo mínimo para esperas que não são `Suspense` (dados carregados por promessa). */
-export const esperarLoadingNaTela = () => { const ms = resta(); return ms > 0 ? segurar(ms) : Promise.resolve(); };
+/** A mesma saída para esperas que não são `Suspense` (dados carregados por promessa). */
+export const esperarLoadingNaTela = () => (segura() ? segurar() : Promise.resolve());
 export function SeguraMinimo() {
   const passou = useRef(false);
-  if (!passou.current) {
-    const ms = resta();
-    if (ms > 0) throw segurar(ms);
-  }
+  if (!passou.current && segura()) throw segurar();
   useEffect(() => { passou.current = true; }, []);
   return null;
 }
@@ -54,15 +50,15 @@ export function SeguraMinimo() {
 /**
  * TELA DE DICAS dos carregamentos longos de combate (dono, 29/11/2026). Vai no lugar do fallback: até
  * `LIMIAR_DICAS_MS` desenha `children` (o de sempre); passou, cobre a tela com a arte do mês e uma dica, que fica ao
- * menos `MINIMO_LOADING_MS` (via `SeguraMinimo`). Uma dica por espera, sem troca automática nem animação.
+ * menos `MINIMO_LOADING_MS` e sai pelo `Continuar` (via `SeguraMinimo`). Uma dica por espera, sem troca automática nem animação.
  */
 export function LoadingComDicas({ language, children }: { language: Language; children?: ReactNode }) {
   const [atual] = useState(esperaAtual);
   const [longo, setLongo] = useState(() => Date.now() - atual.inicio >= LIMIAR_DICAS_MS);
   const [semArte, setSemArte] = useState(false);
-  const [skip, setSkip] = useState(() => pular);
+  const [continuar, setContinuar] = useState(() => continuarAtual);
   useEffect(() => {
-    const avisa = () => setSkip(() => pular);
+    const avisa = () => setContinuar(() => continuarAtual);
     ouvintes.add(avisa);
     avisa();
     return () => { ouvintes.delete(avisa); };
@@ -87,10 +83,10 @@ export function LoadingComDicas({ language, children }: { language: Language; ch
         <div className="sm2-loading-texto">
           <p className="sm2-loading-rotulo">{pt ? 'Dica' : 'Tip'}</p>
           <p className="sm2-loading-dica">{pt ? dica.pt : dica.en}</p>
-          <LoadingBar language={language} />
+          <LoadingBar language={language} progress={continuar ? 1 : undefined} />
         </div>
       </div>
-      {skip && <BotaoPular language={language} onClick={skip} />}
+      {continuar && <Continuar language={language} onContinuar={continuar} />}
     </div>,
     document.body,
   );

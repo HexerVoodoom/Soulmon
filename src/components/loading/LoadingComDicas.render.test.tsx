@@ -73,42 +73,42 @@ describe('LoadingComDicas — só em carregamento longo', () => {
   });
 });
 
-describe('mínimo de 3 s na tela (dono, 30/11/2026)', () => {
+describe('mínimo de 2 s na tela (dono, 30/11/2026)', () => {
   const passaAsync = (ms: number) => act(async () => { await vi.advanceTimersByTimeAsync(ms); });
   const montar = (chegaEm: number) => {
     const Conteudo = lazy(() => new Promise<{ default: () => ReactElement }>(r => setTimeout(() => r({ default: () => <p>pronto</p> }), chegaEm)));
     render(<Suspense fallback={<LoadingComDicas language="pt-BR" />}><Conteudo /><SeguraMinimo /></Suspense>);
   };
 
-  it('chegou logo depois de a tela aparecer: ela fica o mínimo e só então entra o conteúdo', async () => {
+  const botao = () => document.querySelector<HTMLButtonElement>('[data-continuar]');
+
+  it('chegou logo depois de a tela aparecer: mínimo, depois o botão; tocar mostra o conteúdo', async () => {
     montar(LIMIAR_DICAS_MS + 100);
     await passaAsync(LIMIAR_DICAS_MS);
     await passaAsync(MINIMO_LOADING_MS - 50);
-    expect(tela()).not.toBeNull();
+    expect(botao()).toBeNull();
     expect(screen.queryByText('pronto')).toBeNull();
-    await passaAsync(500);
-    expect(screen.getByText('pronto')).toBeTruthy();
-    expect(tela()).toBeNull();
-  });
-
-  it('Pular só depois de o conteúdo chegar, e libera antes do mínimo', async () => {
-    montar(LIMIAR_DICAS_MS + 400);
-    await passaAsync(LIMIAR_DICAS_MS + 300);
-    expect(document.querySelector('[data-pular]')).toBeNull();
-    await passaAsync(700);
-    const botao = document.querySelector<HTMLButtonElement>('[data-pular]')!;
-    expect(botao.textContent).toBe('Pular');
-    await act(async () => { botao.click(); });
+    await passaAsync(100);
+    expect(botao()!.textContent).toBe('Toque para continuar');
+    expect(screen.queryByText('pronto')).toBeNull();
+    await act(async () => { botao()!.click(); });
     await passaAsync(600);
     expect(screen.getByText('pronto')).toBeTruthy();
     expect(tela()).toBeNull();
   });
 
-  it('carga mais longa que o mínimo sai quando termina, sem somar', async () => {
+  it('carga mais longa que o mínimo: o botão vem quando termina e a contagem segue sozinha', async () => {
     montar(6000);
     await passaAsync(LIMIAR_DICAS_MS);
-    await passaAsync(6000 - LIMIAR_DICAS_MS + 400);
+    await passaAsync(4000);
+    expect(botao()).toBeNull();
+    await passaAsync(3000);
+    await passaAsync(100); // o React do teste só desenha no fim de cada act
+    await passaAsync(100);
+    expect(botao()).not.toBeNull();
+    for (let i = 0; i < 6; i++) await passaAsync(1000);
     expect(screen.getByText('pronto')).toBeTruthy();
+    expect(tela()).toBeNull();
   });
 
   it('carga rápida não vê tela nem espera', async () => {

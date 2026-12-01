@@ -23,7 +23,7 @@
   import { installEmbedNetworkGuard, isEmbedMode } from './utils/embedMode';
   import { carregarCatalogosNovos } from './utils/catalogosNovosLoader';
   import { carregarIdiomaExtra } from './utils/i18nLoader';
-  import { comPrazo, esperarMinimo, restaDoMinimo } from './utils/loadingMinimo';
+  import { comPrazo, esperar, restaDoMinimo } from './utils/loadingMinimo';
   import { preloadDaTela } from './utils/preloadImage';
   import { tituloDaTemporada } from './utils/tituloTemporada';
 
@@ -64,21 +64,8 @@
     palco.appendChild(arte);
     document.getElementById('splash')?.appendChild(palco);
   }
-  // Catálogos prontos antes do mínimo: a splash ganha o "Pular" (mesmo visual do `BotaoPular`).
-  const ofereceSkipNaSplash = (pular: () => void) => {
-    const sp = document.getElementById('splash');
-    if (!sp) return;
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'sm2-pular';
-    b.dataset.pular = '';
-    b.textContent = navigator.language.toLowerCase().startsWith('pt') ? 'Pular' : 'Skip';
-    b.onclick = () => { b.remove(); pular(); };
-    sp.appendChild(b);
-  };
-  const catalogos = Promise.all([carregarCatalogosNovos(), carregarIdiomaExtra()]);
-  const liberada = esperarMinimo(catalogos.catch(() => undefined), restaDoMinimo(0, performance.now()), ofereceSkipNaSplash);
-  void Promise.all([catalogos, liberada]).then(() => { document.querySelector('#splash [data-pular]')?.remove(); createRoot(document.getElementById("root")!).render(
+  // A splash emenda na intro, que é quem mostra o "Toque para continuar": aqui só o mínimo.
+  void Promise.all([carregarCatalogosNovos(), carregarIdiomaExtra(), esperar(restaDoMinimo(0, performance.now()))]).then(() => { createRoot(document.getElementById("root")!).render(
     <ErrorBoundary>
       <ThemeProvider>
        <UiSkinProvider>

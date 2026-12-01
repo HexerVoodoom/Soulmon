@@ -1,11 +1,11 @@
 import { Suspense, useEffect, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { proximaDica } from '../../utils/dicasDeLoading';
-import { MINIMO_LOADING_MS, TETO_LOADING_MS, comPrazo, esperarMinimo } from '../../utils/loadingMinimo';
+import { MINIMO_LOADING_MS, TETO_LOADING_MS, comPrazo, esperarContinuar } from '../../utils/loadingMinimo';
 import { preloadDaTela } from '../../utils/preloadImage';
 import { useBackLayer } from '../../utils/backStack';
 import { LoadingBar } from '../ui/LoadingBar';
-import { BotaoPular } from './BotaoPular';
+import { Continuar } from './Continuar';
 import type { Language } from '../../utils/i18n';
 import arenaArt from '../../assets/brand/combate/loading-arena.webp';
 import masmorraArt from '../../assets/brand/combate/loading-masmorra.webp';
@@ -25,8 +25,8 @@ function Montou({ avisa }: { avisa: () => void }) {
 }
 
 /**
- * ENTRADA dos combates (dono, 30/11/2026), uma arte por situação: tela cheia com arte própria, SEMPRE, por no mínimo `MINIMO_LOADING_MS` (ou até o "Pular", que só aparece com `carregar` já pronto).
- * O conteúdo só monta depois disso E de `carregar` (chunk, dados e arte do 1º round, pedidos já na entrada para o mínimo
+ * ENTRADA dos combates (dono, 30/11/2026), uma arte por situação: tela cheia com arte própria, SEMPRE, por no mínimo `MINIMO_LOADING_MS`; pronta, mostra o `Continuar`.
+ * O conteúdo só monta depois do "continuar", que exige o mínimo E `carregar` (chunk, dados e arte do 1º round, pedidos já na entrada para o mínimo
  * não somar); a tela sai com as imagens que o conteúdo desenhou decodificadas. No teto (`TETO_LOADING_MS`) segue sem
  * esperar. Vive o tempo da visita: remontagens e esperas de dentro do jogo não a trazem de volta.
  */
@@ -39,7 +39,7 @@ export function EntradaCombate({ tela, language, carregar, onBack, children }: {
   children: ReactNode;
 }) {
   const [passou, setPassou] = useState(false);
-  const [pular, setPular] = useState<(() => void) | null>(null);
+  const [continuar, setContinuar] = useState<(() => void) | null>(null);
   const [montou, setMontou] = useState(false);
   const [decodificou, setDecodificou] = useState(false);
   const [semArte, setSemArte] = useState(false);
@@ -49,8 +49,8 @@ export function EntradaCombate({ tela, language, carregar, onBack, children }: {
   useEffect(() => {
     let vivo = true;
     // a falha de `carregar` aparece no próprio conteúdo, que pede de novo
-    void esperarMinimo(comPrazo(carregar()), MINIMO_LOADING_MS, p => { if (vivo) setPular(() => p); })
-      .then(() => { if (vivo) { setPassou(true); setPular(null); } });
+    void esperarContinuar(comPrazo(carregar()), MINIMO_LOADING_MS, c => { if (vivo) setContinuar(() => c); })
+      .then(() => { if (vivo) { setPassou(true); setContinuar(null); } });
     return () => { vivo = false; };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
@@ -67,7 +67,7 @@ export function EntradaCombate({ tela, language, carregar, onBack, children }: {
     <div className="sm2-loading-combate-texto">
       <p className="sm2-loading-rotulo">{pt ? 'Dica' : 'Tip'}</p>
       <p className="sm2-loading-dica">{pt ? dica.pt : dica.en}</p>
-      <LoadingBar language={language} />
+      <LoadingBar language={language} progress={continuar || passou ? 1 : undefined} />
     </div>
   );
   return (
@@ -81,7 +81,7 @@ export function EntradaCombate({ tela, language, carregar, onBack, children }: {
       {!(montou && decodificou) && createPortal(
         <div className={`sm2-visor sm2-loading-combate${popup ? ' sm2-loading-popup' : ''}`} data-loading-combate={tela} role="status">
           {popup ? <div className="sm2-loading-popup-caixa">{imagem}{texto}</div> : <>{imagem}{texto}</>}
-          {pular && <BotaoPular language={language} onClick={() => { setPular(null); pular(); }} />}
+          {continuar && <Continuar language={language} onContinuar={continuar} />}
         </div>,
         document.body,
       )}

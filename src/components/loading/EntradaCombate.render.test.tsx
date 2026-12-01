@@ -9,6 +9,8 @@ beforeEach(() => { vi.useFakeTimers(); });
 afterEach(() => { cleanup(); vi.useRealTimers(); vi.unstubAllGlobals(); });
 const tela = () => document.querySelector('[data-loading-combate]');
 const passa = (ms: number) => act(async () => { await vi.advanceTimersByTimeAsync(ms); });
+const botao = () => document.querySelector<HTMLButtonElement>('[data-continuar]');
+const continua = async () => { await act(async () => { botao()!.click(); }); await passa(0); };
 
 describe('EntradaCombate', () => {
   it('aparece na hora, segura o mínimo com carga rápida e só então monta; remontar dentro não a traz de volta', async () => {
@@ -24,6 +26,7 @@ describe('EntradaCombate', () => {
     expect(montou).not.toHaveBeenCalled();
     expect(tela()).not.toBeNull();
     await passa(1);
+    await continua();
     expect(screen.getByText('jogo')).toBeTruthy();
     expect(tela()).toBeNull();
     r.rerender(ui('b'));
@@ -37,6 +40,8 @@ describe('EntradaCombate', () => {
     render(<EntradaCombate tela="masmorra" language="en-US" carregar={carregar}><Jogo /></EntradaCombate>);
     await passa(4999);
     expect(tela()).not.toBeNull();
+    await passa(1);
+    await continua();
     await passa(400); // folga do React ao revelar uma fronteira suspensa
     expect(screen.getByText('jogo')).toBeTruthy();
     expect(tela()).toBeNull();
@@ -49,7 +54,9 @@ describe('EntradaCombate', () => {
     let libera!: () => void;
     vi.stubGlobal('Image', class { src = ''; decode() { return this.src === '/cena.webp' ? new Promise<void>(r => { libera = r; }) : Promise.resolve(); } });
     render(ui(() => Promise.resolve()));
-    await passa(MINIMO_LOADING_MS + 500);
+    await passa(MINIMO_LOADING_MS);
+    await continua();
+    await passa(500);
     expect(screen.getByAltText('jogo')).toBeTruthy();
     expect(tela()).not.toBeNull();
     await act(async () => { libera(); });
@@ -63,7 +70,7 @@ describe('EntradaCombate', () => {
     await passa(MINIMO_LOADING_MS - 1);
     expect(screen.queryByAltText('jogo')).toBeNull();
     await passa(1);
-    await passa(0);
+    await continua();
     expect(tela()).toBeNull();
   });
 
@@ -74,34 +81,40 @@ describe('EntradaCombate', () => {
     expect(screen.queryByAltText('jogo')).toBeNull();
     await passa(1);
     await passa(0);
+    await continua();
     expect(screen.getByAltText('jogo')).toBeTruthy();
     expect(tela()).toBeNull();
   });
 });
 
-describe('EntradaCombate: Pular', () => {
-  const botao = () => document.querySelector<HTMLButtonElement>('[data-pular]');
-
-  it('não aparece enquanto carrega; carga pronta antes do mínimo: aparece e libera na hora', async () => {
+describe('EntradaCombate: continuar', () => {
+  it('nada de botão antes do mínimo ou com carga em curso; pronta: botão e contagem, tocar monta', async () => {
     let chegou!: () => void;
     const carga = new Promise<void>(r => { chegou = r; });
     render(<EntradaCombate tela="arena" language="pt-BR" carregar={() => carga}><p>jogo</p></EntradaCombate>);
-    await passa(1000);
+    await passa(MINIMO_LOADING_MS + 1000);
     expect(botao()).toBeNull();
     await act(async () => { chegou(); });
-    expect(botao()!.textContent).toBe('Pular');
-    await act(async () => { botao()!.click(); });
     await passa(0);
+    expect(botao()!.textContent).toBe('Toque para continuar');
+    expect(document.querySelector('[data-conta]')!.textContent).toBe('5');
+    expect(screen.queryByText('jogo')).toBeNull();
+    await continua();
     expect(screen.getByText('jogo')).toBeTruthy();
     expect(tela()).toBeNull();
   });
 
-  it('carga que só termina depois do mínimo nunca oferece o Pular', async () => {
-    render(<EntradaCombate tela="arena" language="en-US" carregar={() => new Promise(r => setTimeout(r, MINIMO_LOADING_MS + 1000))}><p>jogo</p></EntradaCombate>);
-    await passa(MINIMO_LOADING_MS + 500);
-    expect(botao()).toBeNull();
-    await passa(500);
-    expect(botao()).toBeNull();
+  it('sem toque, segue sozinha ao fim da contagem', async () => {
+    render(<EntradaCombate tela="arena" language="en-US" carregar={() => Promise.resolve()}><p>jogo</p></EntradaCombate>);
+    await passa(MINIMO_LOADING_MS);
+    expect(botao()!.textContent).toBe('Tap to continue');
+    for (let i = 0; i < 4; i++) await passa(1000);
+    expect(document.querySelector('[data-conta]')!.textContent).toBe('1');
+    expect(screen.queryByText('jogo')).toBeNull();
+    await passa(1000);
+    await passa(0);
+    expect(screen.getByText('jogo')).toBeTruthy();
+    expect(tela()).toBeNull();
   });
 });
 

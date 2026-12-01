@@ -15,57 +15,47 @@ afterEach(() => { delete nav.userActivation; });
 /**
  * A intro pelo canvas Onboarding-funil (ONB-03/04, DECISÕES §23, X4):
  * o mesmo `.sm2-splash` da splash, paleta do visor, o quadro inteiro é o
- * alvo "Skip intro" com teclado, e nenhum literal de cor.
+ * botão "Tap to continue" com contagem, e nenhum literal de cor.
  */
 describe('IntroScreen — a continuação do boot no visor', () => {
-  it('o quadro inteiro é `role=button` "Skip intro", e Enter/Espaço pulam', async () => {
+  it('aos 2 s aparece o "Tap to continue" focado; tocar nele continua', () => {
     vi.useFakeTimers();
     const onFinish = vi.fn();
-    render(<IntroScreen onFinish={onFinish} />);
-    const alvo = screen.getByRole('button', { name: 'Skip intro' });
-    expect(alvo.classList.contains('sm2-splash')).toBe(true);
-    expect(alvo.classList.contains('sm2-visor')).toBe(true);
-    expect(alvo.getAttribute('tabindex')).toBe('0');
-    fireEvent.keyDown(alvo, { key: 'Enter' });
-    act(() => { vi.advanceTimersByTime(450); });
+    render(<IntroScreen onFinish={() => onFinish()} />);
+    act(() => { vi.advanceTimersByTime(1999); });
+    expect(screen.queryByRole('button')).toBeNull();
+    act(() => { vi.advanceTimersByTime(1); });
+    const botao = screen.getByRole('button', { name: 'Tap to continue' });
+    expect(document.activeElement).toBe(botao);
+    const conta = document.querySelector('[data-conta]')!;
+    expect(conta.textContent).toBe('5');
+    expect(conta.getAttribute('aria-hidden')).toBe('true');
+    fireEvent.click(botao);
+    act(() => { vi.advanceTimersByTime(400); });
     expect(onFinish).toHaveBeenCalledTimes(1);
     vi.useRealTimers();
   });
 
-  it('um só "Skip" no canto (sem "Tap to skip"), e o toque nele pula', () => {
+  it('sem toque, a contagem 5→1 segue sozinha (uma vez só), mesmo com o pai re-renderizando', () => {
     vi.useFakeTimers();
     const onFinish = vi.fn();
-    render(<IntroScreen onFinish={onFinish} />);
-    expect(screen.queryByText(/tap to skip/i)).toBeNull();
-    fireEvent.click(screen.getByText('Skip'));
-    act(() => { vi.advanceTimersByTime(450); });
-    expect(onFinish).toHaveBeenCalledTimes(1);
-    vi.useRealTimers();
-  });
-
-  it('o fim natural do vídeo abre o app direto, sem segunda tela de loading (§P-ABERTURA-UNICA)', () => {
-    const onFinish = vi.fn();
-    render(<IntroScreen onFinish={onFinish} />);
-    fireEvent.ended(document.querySelector('video')!);
-    expect(onFinish).toHaveBeenCalledTimes(1);
-  });
-
-  it('re-render do pai não encurta o vídeo para o tempo de reserva', () => {
-    vi.useFakeTimers();
-    const onFinish = vi.fn();
-    const { rerender } = render(<IntroScreen onFinish={() => onFinish()} />);
-    const video = document.querySelector('video')!;
-    Object.defineProperty(video, 'duration', { value: 10 });
-    fireEvent.loadedMetadata(video);
-    rerender(<IntroScreen onFinish={() => onFinish()} />);
-    act(() => { vi.advanceTimersByTime(5000); });
+    const r = render(<IntroScreen onFinish={() => onFinish()} />);
+    act(() => { vi.advanceTimersByTime(2000); });
+    for (const n of ['4', '3', '2', '1']) {
+      act(() => { vi.advanceTimersByTime(1000); });
+      r.rerender(<IntroScreen onFinish={() => onFinish()} />);
+      expect(document.querySelector('[data-conta]')!.textContent).toBe(n);
+    }
     expect(onFinish).not.toHaveBeenCalled();
+    act(() => { vi.advanceTimersByTime(1000); });
+    act(() => { vi.advanceTimersByTime(400); });
+    expect(onFinish).toHaveBeenCalledTimes(1);
     vi.useRealTimers();
   });
 
   it('o vídeo é `cover` dentro do vidro e o fundo é o token do visor, não um literal', () => {
     render(<IntroScreen onFinish={() => {}} />);
-    const alvo = screen.getByRole('button', { name: 'Skip intro' });
+    const alvo = screen.getByTestId('intro-screen');
     const video = alvo.querySelector('video')!;
     expect(video.classList.contains('sm2-splash-video')).toBe(true);
     expect(computed(video, 'object-fit')).toBe('cover');
@@ -78,7 +68,6 @@ describe('IntroScreen — a continuação do boot no visor', () => {
     render(<IntroScreen onFinish={() => {}} />);
     const video = document.querySelector('video')!;
     fireEvent.error(video);
-    expect(screen.queryByRole('button')).toBeNull();
     const img = document.querySelector('img.sm2-splash-raven') as HTMLImageElement;
     expect(img.width).toBe(128);
     expect(img.parentElement!.classList.contains('sm2-splash')).toBe(true);
@@ -121,7 +110,7 @@ describe('IntroScreen — sem a tela de play cinza', () => {
       const onFinish = vi.fn();
       render(<IntroScreen onFinish={onFinish} />);
       await screen.findByText('Tap to start');
-      fireEvent.click(screen.getByRole('button', { name: 'Skip intro' }));
+      fireEvent.click(screen.getByTestId('intro-screen'));
       expect(play).toHaveBeenCalledTimes(2);
       expect(screen.queryByText('Tap to start')).toBeNull();
       expect(onFinish).not.toHaveBeenCalled();
@@ -145,14 +134,17 @@ describe('IntroScreen — abre direto, sem "Tap to start"', () => {
     expect(screen.getByTestId('intro-loading-label')).toBeTruthy();
   });
 
-  it('pular a intro também pede o tema (gesto real, idempotente)', async () => {
+  it('a contagem não é gesto: seguir sozinha não pede o tema', async () => {
     comAtivacao(false);
     const tema = await import('../utils/tema');
     const espia = vi.spyOn(tema, 'iniciarTemaNoGesto').mockImplementation(() => {});
+    vi.useFakeTimers();
     render(<IntroScreen onFinish={() => {}} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Skip intro' }));
-    expect(espia).toHaveBeenCalledTimes(1);
+    act(() => { vi.advanceTimersByTime(2000); });
+    for (let i = 0; i < 6; i++) act(() => { vi.advanceTimersByTime(1000); });
+    expect(espia).not.toHaveBeenCalled();
     espia.mockRestore();
+    vi.useRealTimers();
   });
 
   it('o fonte não tem mais a tela de abertura', () => {
