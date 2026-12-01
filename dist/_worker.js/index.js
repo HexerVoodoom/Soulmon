@@ -845,6 +845,407 @@ async function requireVerifiedOwner(request, env, saveId) {
 }
 __name(requireVerifiedOwner, "requireVerifiedOwner");
 
+// api/_elementoBase.js
+var COUNTER_RING = [
+  "fogo",
+  "planta",
+  "vida",
+  "terra",
+  "gravidade",
+  "ar",
+  "som",
+  "eletricidade",
+  "industrial",
+  "fada",
+  "agua",
+  "marcial",
+  "arcano",
+  "tempo",
+  "espaco",
+  "luz",
+  "sombra",
+  "morte",
+  "vileza",
+  "vigor"
+];
+var BASE_DO_PAR = {
+  // os 50 curados (§232): 1o componente da receita
+  geiser: "fogo",
+  vulcao: "fogo",
+  deserto: "fogo",
+  relampago_seco: "fogo",
+  supernova: "fogo",
+  nevasca: "agua",
+  permafrost: "agua",
+  monsoes: "agua",
+  peste_negra: "agua",
+  coro_dos_afogados: "agua",
+  ossario_vivo: "terra",
+  jardim_eterno: "terra",
+  aurora_boreal: "ar",
+  duelista_temporal: "ar",
+  pulso_cosmico: "eletricidade",
+  sabbat: "arcano",
+  hipnose: "arcano",
+  materia_escura: "gravidade",
+  milagre: "luz",
+  memoria: "tempo",
+  coral_celeste: "som",
+  via_lactea: "espaco",
+  delirio: "vileza",
+  cacador_de_almas: "marcial",
+  presagio: "tempo",
+  horizonte_de_eventos: "gravidade",
+  lamina_do_juizo: "marcial",
+  bencao_marcial: "luz",
+  arauto: "marcial",
+  farol: "luz",
+  carniceiro: "vileza",
+  entropia_final: "tempo",
+  gladiador: "marcial",
+  punho_gravitico: "marcial",
+  avatar_elemental: "fogo",
+  titano_forjado: "fogo",
+  cataclismo: "fogo",
+  sopro_do_dragao: "fogo",
+  ragnarok: "fogo",
+  genesis: "agua",
+  tempestade_perfeita: "agua",
+  leviata: "agua",
+  senhor_da_praga: "agua",
+  sinfonia_do_caos: "arcano",
+  vontade_absoluta: "arcano",
+  arquiteto_da_realidade: "arcano",
+  ceifador_estelar: "sombra",
+  renascimento: "luz",
+  juizo_final: "luz",
+  cavaleiro_absoluto: "luz",
+  // curados novos e promovidos (emenda ao §232): 1o componente
+  clareira: "planta",
+  alto_forno: "industrial",
+  bencao_feerica: "fada",
+  floresta_ancestral: "planta",
+  colosso_blindado: "industrial",
+  corte_feerica: "fada",
+  pestilencia: "planta",
+  maldicao: "fada",
+  cyber: "industrial",
+  // lote 5 (23/11/2026, P5): 1o componente = dominante
+  fantasma: "morte",
+  morto_vivo: "morte",
+  sangue: "vida",
+  furia: "fogo",
+  vapor: "fogo",
+  lava: "fogo",
+  incendio: "fogo",
+  plasma: "fogo",
+  fogo_feiticeiro: "fogo",
+  fogo_negro: "fogo",
+  chama_solar: "fogo",
+  fogo_infernal: "fogo",
+  chama_azul: "fogo",
+  fenix: "fogo",
+  fervor: "fogo",
+  pantano: "agua",
+  gelo: "agua",
+  agua_viva: "agua",
+  mare: "agua",
+  abismo: "agua",
+  prisma: "agua",
+  acido: "agua",
+  veneno: "agua",
+  nascente: "agua",
+  correnteza: "agua",
+  areia: "terra",
+  magnetismo: "terra",
+  cristal: "terra",
+  obsidiana: "terra",
+  ouro_vivo: "terra",
+  solo_profano: "terra",
+  ossuario: "terra",
+  flora: "terra",
+  tita: "terra",
+  tempestade: "ar",
+  eter: "ar",
+  murmurio: "ar",
+  aurora: "ar",
+  enxofre: "ar",
+  miasma: "ar",
+  alento: "ar",
+  impeto: "ar",
+  fluxo: "eletricidade",
+  trovao_negro: "eletricidade",
+  fulgor: "eletricidade",
+  tormento: "eletricidade",
+  galvanismo: "eletricidade",
+  sinapse: "eletricidade",
+  reflexo: "eletricidade",
+  ocultismo: "arcano",
+  runa: "arcano",
+  pacto: "arcano",
+  alma: "arcano",
+  essencia: "arcano",
+  encantamento: "arcano",
+  crepusculo: "sombra",
+  terror: "sombra",
+  espectro: "sombra",
+  parasita: "sombra",
+  assassinio: "sombra",
+  heresia: "luz",
+  julgamento: "luz",
+  santidade: "luz",
+  bravura: "luz",
+  praga: "vileza",
+  mutacao: "vileza",
+  carnificina: "vileza",
+  equilibrio: "morte",
+  ceifa: "morte",
+  vitalidade: "vida",
+  forja: "marcial",
+  tempera: "marcial",
+  aco: "marcial",
+  esgrima: "marcial",
+  aco_voltaico: "marcial",
+  arsenal: "marcial",
+  lamina_oculta: "marcial",
+  lamina_radiante: "marcial",
+  serrilha: "marcial",
+  fio_funebre: "marcial",
+  lamina_viva: "marcial",
+  maestria: "marcial",
+  pira_eterna: "tempo",
+  erosao: "tempo",
+  fossil: "tempo",
+  aceleracao: "tempo",
+  instante: "tempo",
+  cronomancia: "tempo",
+  entropia: "tempo",
+  eon: "tempo",
+  ruina: "tempo",
+  ocaso: "tempo",
+  florescer: "tempo",
+  frenesi: "tempo",
+  contratempo: "tempo",
+  estrondo: "som",
+  sonar: "som",
+  terremoto: "som",
+  estampido: "som",
+  trovao: "som",
+  cantico: "som",
+  sussurro: "som",
+  harmonia: "som",
+  dissonancia: "som",
+  requiem: "som",
+  melodia: "som",
+  brado: "som",
+  cadencia: "som",
+  eco: "som",
+  fornalha_estelar: "gravidade",
+  voragem: "gravidade",
+  colapso: "gravidade",
+  vacuo: "gravidade",
+  magnetar: "gravidade",
+  singularidade: "gravidade",
+  buraco_negro: "gravidade",
+  halo_gravitacional: "gravidade",
+  jugo: "gravidade",
+  implosao: "gravidade",
+  ancora_vital: "gravidade",
+  peso_descomunal: "gravidade",
+  ariete: "gravidade",
+  dilatacao: "gravidade",
+  onda_de_choque: "gravidade",
+  meteoro: "espaco",
+  cometa: "espaco",
+  asteroide: "espaco",
+  estratosfera: "espaco",
+  pulsar: "espaco",
+  portal: "espaco",
+  vazio: "espaco",
+  constelacao: "espaco",
+  devorador: "espaco",
+  nebulosa: "espaco",
+  semente_estelar: "espaco",
+  gigante_estelar: "espaco",
+  lamina_sideral: "espaco",
+  continuum: "espaco",
+  silencio_cosmico: "espaco",
+  dobra: "espaco",
+  fogo_fatuo: "fada",
+  orvalho: "fada",
+  circulo_feerico: "fada",
+  brisa_cintilante: "fada",
+  glitter: "fada",
+  feerie: "fada",
+  sonho_sombrio: "fada",
+  arco_iris: "fada",
+  encanto_traicoeiro: "fada",
+  banshee: "fada",
+  coracao: "fada",
+  graca: "fada",
+  lamina_purpurina: "fada",
+  sono_encantado: "fada",
+  cancao_feerica: "fada",
+  leveza: "fada",
+  poeira_estelar: "fada",
+  fornalha: "industrial",
+  hidraulica: "industrial",
+  mineracao: "industrial",
+  pneumatica: "industrial",
+  usina: "industrial",
+  artificio: "industrial",
+  fuligem: "industrial",
+  holofote: "industrial",
+  poluicao: "industrial",
+  ferro_velho: "industrial",
+  biomecanica: "industrial",
+  exoesqueleto: "industrial",
+  armaria: "industrial",
+  relojoaria: "industrial",
+  britadeira: "industrial",
+  prensa: "industrial",
+  estacao_orbital: "industrial",
+  brinquedo: "industrial",
+  queimada: "planta",
+  mangue: "planta",
+  raiz_profunda: "planta",
+  polen: "planta",
+  fotossintese: "planta",
+  druidismo: "planta",
+  fungo: "planta",
+  girassol: "planta",
+  espinheiro: "planta",
+  murcha: "planta",
+  seiva: "planta",
+  carvalho: "planta",
+  bambu: "planta",
+  estacoes: "planta",
+  farfalhar: "planta",
+  trepadeira: "planta",
+  arvore_mundo: "planta",
+  jardim_encantado: "planta",
+  estufa: "planta"
+};
+function baseDominante(id) {
+  return Object.prototype.hasOwnProperty.call(BASE_DO_PAR, id) ? BASE_DO_PAR[id] : id;
+}
+__name(baseDominante, "baseDominante");
+function counters(attacker, defender) {
+  const i2 = COUNTER_RING.indexOf(attacker);
+  if (i2 < 0) return false;
+  return COUNTER_RING[(i2 + 1) % COUNTER_RING.length] === defender || COUNTER_RING[(i2 + 2) % COUNTER_RING.length] === defender;
+}
+__name(counters, "counters");
+function vantagemElemental(atacante, defensor) {
+  if (typeof atacante !== "string" || typeof defensor !== "string") return 0;
+  const a = baseDominante(atacante), d = baseDominante(defensor);
+  if (counters(a, d)) return 1;
+  if (counters(d, a)) return -1;
+  return 0;
+}
+__name(vantagemElemental, "vantagemElemental");
+function aplicarElementosDuelo(me, opp, escala = 1) {
+  const advMe = vantagemElemental(me.fx?.elVantagem ?? me.fx?.elBasica, opp.fx?.elDefesa ?? opp.fx?.elVantagem ?? opp.fx?.elBasica);
+  const advOpp = vantagemElemental(opp.fx?.elVantagem ?? opp.fx?.elBasica, me.fx?.elDefesa ?? me.fx?.elVantagem ?? me.fx?.elBasica);
+  const com2 = /* @__PURE__ */ __name((c, adv) => adv === 0 ? c : { ...c, bonus: (1 + c.bonus) / (1 - escala * adv / 10) - 1 }, "com");
+  return { meCombatant: com2(me.combatant, advMe), oppCombatant: com2(opp.combatant, advOpp) };
+}
+__name(aplicarElementosDuelo, "aplicarElementosDuelo");
+
+// api/_survey.js
+var SURVEY_VERSION = 1;
+var SURVEY_PREFIX = "survey:";
+var SURVEY_TTL_SECONDS = 365 * 24 * 60 * 60;
+var SURVEY_TEXT_MAX = 500;
+var SURVEY_QUESTIONS = {
+  help: { options: ["a-lot", "a-bit", "barely", "hurting"] },
+  liking: { options: ["loving", "liking", "so-so", "disliking"] },
+  favorites: { max: 2, options: ["tasks", "focus", "arena", "dungeon", "minigames", "care", "collect"] },
+  loss: { options: ["very", "a-bit", "indifferent"] },
+  nps: { options: ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10"] },
+  blockers: { max: 2, solo: "nothing", options: ["nothing", "confusing", "bugs", "slow", "little-to-do", "demanding", "price"] }
+};
+async function surveyKey(saveId) {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(saveId));
+  return SURVEY_PREFIX + [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+__name(surveyKey, "surveyKey");
+function sanitizeAnswers(raw) {
+  if (!raw || typeof raw !== "object") return null;
+  const out = {};
+  for (const [id, q] of Object.entries(SURVEY_QUESTIONS)) {
+    const v = raw[id];
+    if (!q.max) {
+      if (!q.options.includes(v)) return null;
+    } else if (!Array.isArray(v) || v.length < 1 || v.length > q.max || new Set(v).size !== v.length || !v.every((x2) => q.options.includes(x2)) || q.solo && v.length > 1 && v.includes(q.solo)) return null;
+    out[id] = q.max ? [...v] : v;
+  }
+  const text = typeof raw.text === "string" ? raw.text.replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, " ").trim().slice(0, SURVEY_TEXT_MAX) : "";
+  return { ...out, text };
+}
+__name(sanitizeAnswers, "sanitizeAnswers");
+var view = /* @__PURE__ */ __name((s) => s ? { done: true, element: s.element, delivered: s.delivered === true } : { done: false }, "view");
+async function surveyStatus(env, saveId, eligible = false) {
+  const ent = await readEntitlement(env, saveId);
+  const hasSave = !!ent.survey || !!await kvOrThrow(env).get(saveId);
+  return { ok: true, eligible, hasSave, ...view(ent.survey) };
+}
+__name(surveyStatus, "surveyStatus");
+async function submitSurvey(env, saveId, body, eligible = false) {
+  return comTravaDoEnt(env, saveId, async () => {
+    const ent = await readEntitlement(env, saveId);
+    if (ent.survey) return { ok: true, ...view(ent.survey) };
+    if (!eligible) return { ok: false, reason: "not-beta", status: 403 };
+    const answers = sanitizeAnswers(body?.answers);
+    if (!answers) return { ok: false, reason: "bad-answers", status: 400 };
+    if (!COUNTER_RING.includes(body?.element)) return { ok: false, reason: "bad-element", status: 400 };
+    const store = kvOrThrow(env);
+    if (!await store.get(saveId)) return { ok: false, reason: "no-save", status: 409 };
+    const record = { version: SURVEY_VERSION, at: (/* @__PURE__ */ new Date()).toISOString(), lang: body?.lang === "pt-BR" ? "pt-BR" : "en-US", answers };
+    await store.put(await surveyKey(saveId), JSON.stringify(record), { expirationTtl: SURVEY_TTL_SECONDS });
+    ent.survey = { element: body.element, at: record.at };
+    await writeEntitlement(env, saveId, ent);
+    return { ok: true, ...view(ent.survey) };
+  });
+}
+__name(submitSurvey, "submitSurvey");
+async function ackSurvey(env, saveId) {
+  return comTravaDoEnt(env, saveId, async () => {
+    const ent = await readEntitlement(env, saveId);
+    if (!ent.survey) return { ok: false, reason: "not-done", status: 409 };
+    if (!ent.survey.delivered) {
+      ent.survey = { ...ent.survey, delivered: true };
+      await writeEntitlement(env, saveId, ent);
+    }
+    return { ok: true, ...view(ent.survey) };
+  });
+}
+__name(ackSurvey, "ackSurvey");
+async function exportSurveys(env, cursor) {
+  const store = kvOrThrow(env);
+  const page = await store.list({ prefix: SURVEY_PREFIX, limit: 500, ...cursor ? { cursor } : {} });
+  const responses = [];
+  const totals = {};
+  for (const { name } of page.keys || []) {
+    let r = null;
+    try {
+      r = JSON.parse(await store.get(name) || "null");
+    } catch {
+      r = null;
+    }
+    if (!r?.answers) continue;
+    responses.push(r);
+    for (const id of Object.keys(SURVEY_QUESTIONS)) {
+      for (const v of [].concat(r.answers[id] ?? [])) {
+        totals[id] ??= {};
+        totals[id][v] = (totals[id][v] ?? 0) + 1;
+      }
+    }
+  }
+  return { count: responses.length, totals, responses, cursor: page.list_complete ? null : page.cursor ?? null };
+}
+__name(exportSurveys, "exportSurveys");
+
 // api/_mealRhythm.js
 var MEAL_KEYS = ["breakfast", "lunch", "dinner"];
 var MEAL_STEP_MIN = 30;
@@ -1161,6 +1562,11 @@ function aplicarResetGeral(s, nasceuEm, agora = Date.now()) {
   };
 }
 __name(aplicarResetGeral, "aplicarResetGeral");
+function semBBProprio(s) {
+  const url = s?.spriteLibrary?.sprites?.bb?.url;
+  return !url || typeof url === "string" && /^\/(?:src\/)?assets\//.test(url);
+}
+__name(semBBProprio, "semBBProprio");
 
 // api/_admin.js
 var ADMIN_AI_CAP_MULTIPLIER = 3;
@@ -1201,8 +1607,8 @@ async function verifiedAdmin(env, request, saveId) {
   }
 }
 __name(verifiedAdmin, "verifiedAdmin");
-function adminPublicView(view) {
-  return { ...view, tier: "paid", credits: ADMIN_CREDITS_DISPLAY, admin: true };
+function adminPublicView(view2) {
+  return { ...view2, tier: "paid", credits: ADMIN_CREDITS_DISPLAY, admin: true };
 }
 __name(adminPublicView, "adminPublicView");
 function logAdminSession(route) {
@@ -2715,313 +3121,6 @@ function fichaJornadaFamilia(ficha, stage) {
 }
 __name(fichaJornadaFamilia, "fichaJornadaFamilia");
 
-// api/_elementoBase.js
-var COUNTER_RING = [
-  "fogo",
-  "planta",
-  "vida",
-  "terra",
-  "gravidade",
-  "ar",
-  "som",
-  "eletricidade",
-  "industrial",
-  "fada",
-  "agua",
-  "marcial",
-  "arcano",
-  "tempo",
-  "espaco",
-  "luz",
-  "sombra",
-  "morte",
-  "vileza",
-  "vigor"
-];
-var BASE_DO_PAR = {
-  // os 50 curados (§232): 1o componente da receita
-  geiser: "fogo",
-  vulcao: "fogo",
-  deserto: "fogo",
-  relampago_seco: "fogo",
-  supernova: "fogo",
-  nevasca: "agua",
-  permafrost: "agua",
-  monsoes: "agua",
-  peste_negra: "agua",
-  coro_dos_afogados: "agua",
-  ossario_vivo: "terra",
-  jardim_eterno: "terra",
-  aurora_boreal: "ar",
-  duelista_temporal: "ar",
-  pulso_cosmico: "eletricidade",
-  sabbat: "arcano",
-  hipnose: "arcano",
-  materia_escura: "gravidade",
-  milagre: "luz",
-  memoria: "tempo",
-  coral_celeste: "som",
-  via_lactea: "espaco",
-  delirio: "vileza",
-  cacador_de_almas: "marcial",
-  presagio: "tempo",
-  horizonte_de_eventos: "gravidade",
-  lamina_do_juizo: "marcial",
-  bencao_marcial: "luz",
-  arauto: "marcial",
-  farol: "luz",
-  carniceiro: "vileza",
-  entropia_final: "tempo",
-  gladiador: "marcial",
-  punho_gravitico: "marcial",
-  avatar_elemental: "fogo",
-  titano_forjado: "fogo",
-  cataclismo: "fogo",
-  sopro_do_dragao: "fogo",
-  ragnarok: "fogo",
-  genesis: "agua",
-  tempestade_perfeita: "agua",
-  leviata: "agua",
-  senhor_da_praga: "agua",
-  sinfonia_do_caos: "arcano",
-  vontade_absoluta: "arcano",
-  arquiteto_da_realidade: "arcano",
-  ceifador_estelar: "sombra",
-  renascimento: "luz",
-  juizo_final: "luz",
-  cavaleiro_absoluto: "luz",
-  // curados novos e promovidos (emenda ao §232): 1o componente
-  clareira: "planta",
-  alto_forno: "industrial",
-  bencao_feerica: "fada",
-  floresta_ancestral: "planta",
-  colosso_blindado: "industrial",
-  corte_feerica: "fada",
-  pestilencia: "planta",
-  maldicao: "fada",
-  cyber: "industrial",
-  // lote 5 (23/11/2026, P5): 1o componente = dominante
-  fantasma: "morte",
-  morto_vivo: "morte",
-  sangue: "vida",
-  furia: "fogo",
-  vapor: "fogo",
-  lava: "fogo",
-  incendio: "fogo",
-  plasma: "fogo",
-  fogo_feiticeiro: "fogo",
-  fogo_negro: "fogo",
-  chama_solar: "fogo",
-  fogo_infernal: "fogo",
-  chama_azul: "fogo",
-  fenix: "fogo",
-  fervor: "fogo",
-  pantano: "agua",
-  gelo: "agua",
-  agua_viva: "agua",
-  mare: "agua",
-  abismo: "agua",
-  prisma: "agua",
-  acido: "agua",
-  veneno: "agua",
-  nascente: "agua",
-  correnteza: "agua",
-  areia: "terra",
-  magnetismo: "terra",
-  cristal: "terra",
-  obsidiana: "terra",
-  ouro_vivo: "terra",
-  solo_profano: "terra",
-  ossuario: "terra",
-  flora: "terra",
-  tita: "terra",
-  tempestade: "ar",
-  eter: "ar",
-  murmurio: "ar",
-  aurora: "ar",
-  enxofre: "ar",
-  miasma: "ar",
-  alento: "ar",
-  impeto: "ar",
-  fluxo: "eletricidade",
-  trovao_negro: "eletricidade",
-  fulgor: "eletricidade",
-  tormento: "eletricidade",
-  galvanismo: "eletricidade",
-  sinapse: "eletricidade",
-  reflexo: "eletricidade",
-  ocultismo: "arcano",
-  runa: "arcano",
-  pacto: "arcano",
-  alma: "arcano",
-  essencia: "arcano",
-  encantamento: "arcano",
-  crepusculo: "sombra",
-  terror: "sombra",
-  espectro: "sombra",
-  parasita: "sombra",
-  assassinio: "sombra",
-  heresia: "luz",
-  julgamento: "luz",
-  santidade: "luz",
-  bravura: "luz",
-  praga: "vileza",
-  mutacao: "vileza",
-  carnificina: "vileza",
-  equilibrio: "morte",
-  ceifa: "morte",
-  vitalidade: "vida",
-  forja: "marcial",
-  tempera: "marcial",
-  aco: "marcial",
-  esgrima: "marcial",
-  aco_voltaico: "marcial",
-  arsenal: "marcial",
-  lamina_oculta: "marcial",
-  lamina_radiante: "marcial",
-  serrilha: "marcial",
-  fio_funebre: "marcial",
-  lamina_viva: "marcial",
-  maestria: "marcial",
-  pira_eterna: "tempo",
-  erosao: "tempo",
-  fossil: "tempo",
-  aceleracao: "tempo",
-  instante: "tempo",
-  cronomancia: "tempo",
-  entropia: "tempo",
-  eon: "tempo",
-  ruina: "tempo",
-  ocaso: "tempo",
-  florescer: "tempo",
-  frenesi: "tempo",
-  contratempo: "tempo",
-  estrondo: "som",
-  sonar: "som",
-  terremoto: "som",
-  estampido: "som",
-  trovao: "som",
-  cantico: "som",
-  sussurro: "som",
-  harmonia: "som",
-  dissonancia: "som",
-  requiem: "som",
-  melodia: "som",
-  brado: "som",
-  cadencia: "som",
-  eco: "som",
-  fornalha_estelar: "gravidade",
-  voragem: "gravidade",
-  colapso: "gravidade",
-  vacuo: "gravidade",
-  magnetar: "gravidade",
-  singularidade: "gravidade",
-  buraco_negro: "gravidade",
-  halo_gravitacional: "gravidade",
-  jugo: "gravidade",
-  implosao: "gravidade",
-  ancora_vital: "gravidade",
-  peso_descomunal: "gravidade",
-  ariete: "gravidade",
-  dilatacao: "gravidade",
-  onda_de_choque: "gravidade",
-  meteoro: "espaco",
-  cometa: "espaco",
-  asteroide: "espaco",
-  estratosfera: "espaco",
-  pulsar: "espaco",
-  portal: "espaco",
-  vazio: "espaco",
-  constelacao: "espaco",
-  devorador: "espaco",
-  nebulosa: "espaco",
-  semente_estelar: "espaco",
-  gigante_estelar: "espaco",
-  lamina_sideral: "espaco",
-  continuum: "espaco",
-  silencio_cosmico: "espaco",
-  dobra: "espaco",
-  fogo_fatuo: "fada",
-  orvalho: "fada",
-  circulo_feerico: "fada",
-  brisa_cintilante: "fada",
-  glitter: "fada",
-  feerie: "fada",
-  sonho_sombrio: "fada",
-  arco_iris: "fada",
-  encanto_traicoeiro: "fada",
-  banshee: "fada",
-  coracao: "fada",
-  graca: "fada",
-  lamina_purpurina: "fada",
-  sono_encantado: "fada",
-  cancao_feerica: "fada",
-  leveza: "fada",
-  poeira_estelar: "fada",
-  fornalha: "industrial",
-  hidraulica: "industrial",
-  mineracao: "industrial",
-  pneumatica: "industrial",
-  usina: "industrial",
-  artificio: "industrial",
-  fuligem: "industrial",
-  holofote: "industrial",
-  poluicao: "industrial",
-  ferro_velho: "industrial",
-  biomecanica: "industrial",
-  exoesqueleto: "industrial",
-  armaria: "industrial",
-  relojoaria: "industrial",
-  britadeira: "industrial",
-  prensa: "industrial",
-  estacao_orbital: "industrial",
-  brinquedo: "industrial",
-  queimada: "planta",
-  mangue: "planta",
-  raiz_profunda: "planta",
-  polen: "planta",
-  fotossintese: "planta",
-  druidismo: "planta",
-  fungo: "planta",
-  girassol: "planta",
-  espinheiro: "planta",
-  murcha: "planta",
-  seiva: "planta",
-  carvalho: "planta",
-  bambu: "planta",
-  estacoes: "planta",
-  farfalhar: "planta",
-  trepadeira: "planta",
-  arvore_mundo: "planta",
-  jardim_encantado: "planta",
-  estufa: "planta"
-};
-function baseDominante(id) {
-  return Object.prototype.hasOwnProperty.call(BASE_DO_PAR, id) ? BASE_DO_PAR[id] : id;
-}
-__name(baseDominante, "baseDominante");
-function counters(attacker, defender) {
-  const i2 = COUNTER_RING.indexOf(attacker);
-  if (i2 < 0) return false;
-  return COUNTER_RING[(i2 + 1) % COUNTER_RING.length] === defender || COUNTER_RING[(i2 + 2) % COUNTER_RING.length] === defender;
-}
-__name(counters, "counters");
-function vantagemElemental(atacante, defensor) {
-  if (typeof atacante !== "string" || typeof defensor !== "string") return 0;
-  const a = baseDominante(atacante), d = baseDominante(defensor);
-  if (counters(a, d)) return 1;
-  if (counters(d, a)) return -1;
-  return 0;
-}
-__name(vantagemElemental, "vantagemElemental");
-function aplicarElementosDuelo(me, opp, escala = 1) {
-  const advMe = vantagemElemental(me.fx?.elVantagem ?? me.fx?.elBasica, opp.fx?.elDefesa ?? opp.fx?.elVantagem ?? opp.fx?.elBasica);
-  const advOpp = vantagemElemental(opp.fx?.elVantagem ?? opp.fx?.elBasica, me.fx?.elDefesa ?? me.fx?.elVantagem ?? me.fx?.elBasica);
-  const com2 = /* @__PURE__ */ __name((c, adv) => adv === 0 ? c : { ...c, bonus: (1 + c.bonus) / (1 - escala * adv / 10) - 1 }, "com");
-  return { meCombatant: com2(me.combatant, advMe), oppCombatant: com2(opp.combatant, advOpp) };
-}
-__name(aplicarElementosDuelo, "aplicarElementosDuelo");
-
 // api/_hexsmith.js
 var HEX_SLOTS = ["coroa", "amuleto", "garra", "couraca", "luvas", "especial"];
 var HEX_ELEMENT_SLOTS = ["amuleto", "garra", "couraca"];
@@ -3042,7 +3141,7 @@ var HEX_CROWN_VARIANTS = {
   slow: { family: "defDebuff", effect: "slow" },
   silence: { family: "defDebuff", effect: "silence" }
 };
-var HEX_MAX_OWNED = 3 * 210 + 7 + HEX_CROWN_EFFECTS.length + CROWN_ONLY_FAMILIES.length + 2 * HEX_STRIKES.length;
+var HEX_MAX_OWNED = 3 * 273 + 7 + HEX_CROWN_EFFECTS.length + CROWN_ONLY_FAMILIES.length + 2 * HEX_STRIKES.length;
 var ELEMENT_IDS = /* @__PURE__ */ new Set([...COUNTER_RING, ...Object.keys(BASE_DO_PAR)]);
 function parseHexItem(idRaw) {
   const id = migrateHexId(idRaw);
@@ -3866,8 +3965,8 @@ function novoCodigo() {
 __name(novoCodigo, "novoCodigo");
 async function sortearCodigoLivre(env) {
   for (let i2 = 0; i2 < 3; i2++) {
-    const tentativa = novoCodigo();
-    if (!await kvOrThrow(env).get(coopCodeKey(tentativa))) return tentativa;
+    const tentativa2 = novoCodigo();
+    if (!await kvOrThrow(env).get(coopCodeKey(tentativa2))) return tentativa2;
   }
   return null;
 }
@@ -5413,6 +5512,13 @@ async function collect(env, saveId, opts = {}) {
   } catch {
     mail = null;
   }
+  const surveyId = await surveyKey(saveId);
+  let survey = null;
+  try {
+    survey = JSON.parse(await store.get(surveyId) || "null");
+  } catch {
+    survey = null;
+  }
   const entRaw = await store.get(ENT_PREFIX + saveId);
   let entitlement = null;
   if (entRaw) {
@@ -5490,7 +5596,7 @@ async function collect(env, saveId, opts = {}) {
   } catch {
   }
   const steamLicenseKeys = steamLicenseKeysOf(entitlement);
-  return { pid, state, profile, gifts, entitlement, ranks, rankKeys, rankingData, pidIndexed, sprites, coopGroupId, coopExport, steamLicenseKeys, leve };
+  return { pid, state, profile, gifts, surveyId, survey, entitlement, ranks, rankKeys, rankingData, pidIndexed, sprites, coopGroupId, coopExport, steamLicenseKeys, leve };
 }
 __name(collect, "collect");
 async function pidDeAmigo(env, friendSaveId) {
@@ -5535,6 +5641,8 @@ async function handleExport(env, saveId) {
       [`pid:${c.pid}`]: c.pidIndexed ? saveId : null,
       [`gifts:${saveId}`]: c.gifts,
       [`mail:${saveId}`]: c.mail,
+      // Questionário da Vesca (chave com o hash do saveId).
+      [c.surveyId]: c.survey,
       [`${ENT_PREFIX}${saveId}`]: c.entitlement ? { ...c.entitlement, orderDetails: maskOrderDetails(c.entitlement.orderDetails) } : null,
       ranks: c.ranks,
       // Ranking dos minijogos/Endless Rift (melhor score por jogo e período), lastro e prêmios do Rift, e o apelido reservado.
@@ -5561,6 +5669,7 @@ function plan(c, saveId) {
       c.pidIndexed ? `pid:${c.pid}` : null,
       c.gifts ? `gifts:${saveId}` : null,
       c.mail ? `mail:${saveId}` : null,
+      c.survey ? c.surveyId : null,
       ...c.rankKeys,
       ...c.rankingData.keys,
       ...c.sprites.imgs,
@@ -5576,7 +5685,7 @@ function plan(c, saveId) {
       // em `sobrevive` (5 anos, justificativa fiscal que não se aplica a licença).
       ...c.steamLicenseKeys
     ].filter(Boolean),
-    minimiza: c.entitlement ? [`${ENT_PREFIX}${saveId} \u2014 usage (AI, ads), the paid tier, the Credits balance and purchase details are removed (a purchase is not restored after deletion); only the AI counters and the owner courtesy stay`] : [],
+    minimiza: c.entitlement ? [`${ENT_PREFIX}${saveId} \u2014 usage (AI, ads), the paid tier, the Credits balance, the survey mark (ent.survey) and purchase details are removed (a purchase is not restored after deletion); only the AI counters and the owner courtesy stay`] : [],
     // Sobrevive o comprovante de COMPRA (Play/cortesia). A licença Steam saiu
     // desta lista em 22/09/2026 e passou para `apaga` (#54).
     sobrevive: Array.isArray(c.entitlement?.consumedOrders) ? c.entitlement.consumedOrders.filter((o) => !(typeof o === "string" && o.startsWith("steam:own:"))).map((o) => `${ORDER_PREFIX}${o}`) : []
@@ -5672,6 +5781,7 @@ async function handleDeleteConfirm(env, saveId, body) {
   for (const k of c.sprites.imgs) await tentar(k, () => store.delete(k));
   for (const k of c.sprites.locks) await tentar(k, () => store.delete(k));
   for (const k of c.steamLicenseKeys) await tentar(k, () => store.delete(k));
+  await tentar(c.surveyId, () => store.delete(c.surveyId));
   let semAnonimizar = [];
   if (c.entitlement) {
     const ids4 = (Array.isArray(c.entitlement.consumedOrders) ? c.entitlement.consumedOrders : []).filter((o) => typeof o === "string" && !o.startsWith("steam:own:") && !o.startsWith("courtesy:") && !o.startsWith("gift:"));
@@ -5700,6 +5810,16 @@ async function handleDeleteConfirm(env, saveId, body) {
       // são números, como o resto do que fica aqui.
       aiLifetime: { sprite: Number(ent.aiLifetime?.sprite) || 0 },
       aiForms: ent.aiForms && typeof ent.aiForms === "object" ? ent.aiForms : {},
+      ...ent.bbTries ? { bbTries: Number(ent.bbTries) || 0 } : {},
+      ...ent.bbDone ? { bbDone: true } : {},
+      ...ent.bbEntregas ? { bbEntregas: Number(ent.bbEntregas) || 0 } : {},
+      ...ent.bbDia ? { bbDia: ent.bbDia } : {},
+      ...ent.bbGenerico ? { bbGenerico: Number(ent.bbGenerico) || 1 } : {},
+      // `'gasto'`: o save (e o item) morre na exclusão; recriar a conta não entrega outro.
+      ...ent.bbDourado ? { bbDourado: "gasto" } : {},
+      ...ent.bbFalhou ? { bbFalhou: true } : {},
+      ...ent.bbDesde ? { bbDesde: Number(ent.bbDesde) || 0 } : {},
+      ...ent.bbEmVoo ? { bbEmVoo: Number(ent.bbEmVoo) || 0 } : {},
       ...ent.rebirthSpriteResetAt ? { rebirthSpriteResetAt: ent.rebirthSpriteResetAt } : {},
       // "Gerar de novo" (rodada 5): a cota MENSAL por forma também sobrevive à exclusão (excluir e relogar não devolve a regeração do mês).
       ...ent.aiRegen && typeof ent.aiRegen === "object" && !Array.isArray(ent.aiRegen) && Object.keys(ent.aiRegen).length > 0 ? { aiRegen: ent.aiRegen } : {},
@@ -5831,8 +5951,8 @@ async function verifiedBetaFull(env, request, saveId) {
   }
 }
 __name(verifiedBetaFull, "verifiedBetaFull");
-function betaFullPublicView(view) {
-  return { ...view, tier: "paid", provider: view.provider ?? "beta", betaFull: true };
+function betaFullPublicView(view2) {
+  return { ...view2, tier: "paid", provider: view2.provider ?? "beta", betaFull: true };
 }
 __name(betaFullPublicView, "betaFullPublicView");
 
@@ -6664,10 +6784,10 @@ var AI_LIMITS = {
   // refeitura automática por RECUSA de conteúdo (não saiu imagem) não conta na
   // forma, só no vitalício. Vitalício 15 = 11 formas + 4 de folga para recusas.
   // Renascer NÃO zera mais nada (ver `resetSpriteLifetimeOnRebirth`). Teto
-  // GLOBAL DIÁRIO 40 (Higgsfield) além do mensal de 800.
+  // GLOBAL DIÁRIO 100 (Higgsfield; era 40 até 01/12/2026) além do mensal de 800.
   // 30/11/2026 (dono): fim da liberação dos testes iniciais (21/10), voltam os números de produção. Quem passou deles só deixa de
   // gerar mais (a arte em cache continua); a liberação manual de uma forma (`sprite-admin.js`) segue funcionando para essas contas.
-  sprite: { perAccount: 6, perAccountLifetime: 15, perFormLifetime: 1, globalMonth: 800, globalDay: 40 }
+  sprite: { perAccount: 6, perAccountLifetime: 15, perFormLifetime: 1, globalMonth: 800, globalDay: 100 }
 };
 var day = /* @__PURE__ */ __name((now = /* @__PURE__ */ new Date()) => now.toISOString().slice(0, 10), "day");
 function playerDayHint(request, now = /* @__PURE__ */ new Date()) {
@@ -6744,6 +6864,58 @@ function lifetimeUsed(ent, bucket) {
 }
 __name(lifetimeUsed, "lifetimeUsed");
 var VALID_FORM_ID = /^(?:bb|rookie|(?:ultra|(?:champion|ultimate|mega)-(?:power|harmony|benevolence))(?:@[a-z_]{2,24})?)$/;
+var BB_TRIES_DIA = 3;
+var BB_TRIES_RAPIDAS = 9;
+var bbRitmoLento = /* @__PURE__ */ __name((ent) => Number(ent?.bbTries ?? 0) >= BB_TRIES_RAPIDAS, "bbRitmoLento");
+var bbTetoDia = /* @__PURE__ */ __name((ent) => bbRitmoLento(ent) ? 1 : BB_TRIES_DIA, "bbTetoDia");
+var BB_ESCOLHA_MS = 18e4;
+var BB_ENTREGAS_MAX = 2;
+var bbHoje = /* @__PURE__ */ __name((ent) => ent?.bbDia?.d === day() ? Number(ent.bbDia.n) : 0, "bbHoje");
+var bbEntregas = /* @__PURE__ */ __name((ent) => Number(ent?.bbEntregas ?? (ent?.bbDone ? 1 : 0)), "bbEntregas");
+var BB_EM_VOO_MS = 5 * 6e4;
+function bbRecusa(ent) {
+  const hoje = bbHoje(ent);
+  const entregas = bbEntregas(ent);
+  if (![hoje, entregas].every((n) => Number.isFinite(n) && n >= 0)) throw new Error("contador do bb ileg\xEDvel");
+  if (ent?.bbGenerico) return refuse(409, "sprite-bb-generic");
+  if (entregas >= BB_ENTREGAS_MAX) return refuse(409, "sprite-form-cap");
+  if (Date.now() - (Number(ent?.bbEmVoo) || 0) < BB_EM_VOO_MS) return refuse(202, "sprite-bb-pending");
+  return hoje < bbTetoDia(ent) ? null : refuse(429, "sprite-bb-daily");
+}
+__name(bbRecusa, "bbRecusa");
+async function escolherBBGenerico(env, saveId, { consultar = false } = {}) {
+  return comTravaDoEnt(env, saveId, async () => {
+    const ent = await readEntitlement(env, saveId);
+    if (ent.bbGenerico) return { ok: true, dourado: ent.bbDourado === true };
+    if (await kvOrThrow(env).get(`sprite:img:${saveId}:bb`)) return { ok: false, reason: "bb-delivered" };
+    const entregue = bbEntregas(ent) >= BB_ENTREGAS_MAX;
+    const tentativas = Number(ent.bbTries) || 0;
+    const emVoo = Date.now() - (Number(ent.bbEmVoo) || 0) < BB_EM_VOO_MS;
+    const falhou = !!ent.bbFalhou || tentativas - (emVoo ? 1 : 0) >= 1;
+    const esperou = Date.now() - (Number(ent.bbDesde) || Date.now()) >= BB_ESCOLHA_MS;
+    if (!entregue && !falhou && !esperou) return { ok: false, reason: "bb-not-yet" };
+    const dourado = ent.bbDourado !== "gasto";
+    if (consultar) return { ok: true, dourado, entregue };
+    ent.bbGenerico = Date.now();
+    if (dourado) ent.bbDourado = true;
+    await writeEntitlement(env, saveId, ent);
+    return { ok: true, dourado };
+  });
+}
+__name(escolherBBGenerico, "escolherBBGenerico");
+async function marcarBBFalhou(env, saveId) {
+  try {
+    await comTravaDoEnt(env, saveId, async () => {
+      const ent = await readEntitlement(env, saveId);
+      if (ent.bbFalhou) return;
+      ent.bbFalhou = true;
+      await writeEntitlement(env, saveId, ent);
+    });
+  } catch (err2) {
+    console.error("aiGuard: falha ao marcar a recusa do bb", err2?.message);
+  }
+}
+__name(marcarBBFalhou, "marcarBBFalhou");
 function foldLegacyForm(aiForms, formId) {
   const out = { ...aiForms || {} };
   const antigo = legacyFormIdOf(formId);
@@ -6793,7 +6965,7 @@ async function guardAiRequest(request, env, bucket, saveId, units = 1, formId = 
   const accountKey = `ai:${bucket}:${saveId}:${accountDay}`;
   const dayKey = usesMonth && typeof limits.globalDay === "number" ? `ai:${bucket}:@all:${today3}` : null;
   const regenPaga = opts?.regenPaid === true && bucket === "sprite";
-  const hasLifetime = !regenPaga && typeof limits.perAccountLifetime === "number";
+  const hasLifetime = !regenPaga && opts?.semVitalicio !== true && typeof limits.perAccountLifetime === "number";
   if (formId !== null && formId !== void 0) {
     if (typeof formId !== "string" || !VALID_FORM_ID.test(formId)) {
       return refuse(400, "invalid-form-id");
@@ -6801,6 +6973,7 @@ async function guardAiRequest(request, env, bucket, saveId, units = 1, formId = 
   }
   const hasFormCap = !regenPaga && typeof limits.perFormLifetime === "number" && typeof formId === "string" && formId.length > 0;
   const hasTierCap = !!limits.perAccountByTier;
+  const extraBB = opts?.bb === true && !formId;
   let ent = null;
   let perAccount = limits.perAccount * adminMul;
   let usedLifetime = 0;
@@ -6833,7 +7006,17 @@ async function guardAiRequest(request, env, bucket, saveId, units = 1, formId = 
   if (hasLifetime && usedLifetime + units > capLifetime) {
     return refuse(402, "sprite-lifetime-cap");
   }
-  if (hasFormCap && usedForm + units > capForm) {
+  const ehBB = hasFormCap && formId === "bb";
+  if (ehBB) {
+    let recusa;
+    try {
+      recusa = bbRecusa(ent);
+    } catch (err2) {
+      console.error("aiGuard: contador ileg\xEDvel, recusando", err2?.message);
+      return refuse(503, "ai-quota-unavailable");
+    }
+    if (recusa) return recusa;
+  } else if (hasFormCap && usedForm + units > capForm) {
     return refuse(409, "sprite-form-cap");
   }
   if (usedAccount + units > perAccount) {
@@ -6849,15 +7032,25 @@ async function guardAiRequest(request, env, bucket, saveId, units = 1, formId = 
     return refuse(503, "ai-daily-budget-reached");
   }
   try {
-    if (hasLifetime || hasFormCap) {
+    if (hasLifetime || hasFormCap || extraBB) {
       const recusa = await comTravaDoEnt(env, saveId, async () => {
         const atual = await readEntitlement(env, saveId);
         const vida = hasLifetime ? lifetimeUsed(atual, bucket) : 0;
         const forma = hasFormCap ? formUsed(atual, formId) : 0;
         if (hasLifetime && vida + units > capLifetime) return refuse(402, "sprite-lifetime-cap");
-        if (hasFormCap && forma + units > capForm) return refuse(409, "sprite-form-cap");
+        const recusaBB = ehBB ? bbRecusa(atual) : extraBB && bbHoje(atual) >= bbTetoDia(atual) ? refuse(429, "sprite-bb-daily") : null;
+        if (recusaBB) return recusaBB;
+        if (!ehBB && hasFormCap && forma + units > capForm) return refuse(409, "sprite-form-cap");
+        if (ehBB || extraBB) {
+          atual.bbTries = (Number(atual.bbTries) || 0) + 1;
+          atual.bbDia = { d: day(), n: bbHoje(atual) + 1 };
+        }
+        if (ehBB) {
+          atual.bbEmVoo = Date.now();
+          atual.bbDesde = Number(atual.bbDesde) || Date.now();
+        }
         if (hasLifetime) atual.aiLifetime = { ...atual.aiLifetime || {}, [bucket]: vida + units };
-        if (hasFormCap) atual.aiForms = { ...foldLegacyForm(atual.aiForms, formId), [formId]: forma + units };
+        if (hasFormCap) atual.aiForms = { ...foldLegacyForm(atual.aiForms, formId), [formId]: ehBB ? 1 : forma + units };
         await writeEntitlement(env, saveId, atual);
         return null;
       });
@@ -6877,15 +7070,16 @@ async function guardAiRequest(request, env, bucket, saveId, units = 1, formId = 
   if (dayKey && cruzouLimiar(usedDay, usedDay + units, limits.globalDay)) {
     await alertAdmin(env, `${bucket}-dia-80`, `${usedDay + units}/${limits.globalDay}`);
   }
-  return { ok: true, release: makeRelease(env, { saveId, bucket, units, formId, hasLifetime, hasFormCap, globalKey, globalTtl, accountKey, adminKey, dayKey }) };
+  return { ok: true, release: makeRelease(env, { bb: opts?.bb === true, saveId, bucket, units, formId, hasLifetime, hasFormCap, globalKey, globalTtl, accountKey, adminKey, dayKey }) };
 }
 __name(guardAiRequest, "guardAiRequest");
 function makeRelease(env, ctx) {
   let devolvida = false;
-  return /* @__PURE__ */ __name(async function release(motivo) {
+  return /* @__PURE__ */ __name(async function release(motivo, { semProvedor = false } = {}) {
     if (devolvida) return;
     devolvida = true;
-    const { saveId, bucket, units, formId, hasLifetime, hasFormCap, globalKey, globalTtl, accountKey, adminKey, dayKey } = ctx;
+    const { bb, saveId, bucket, units, formId, hasLifetime, hasFormCap, globalKey, globalTtl, accountKey, adminKey, dayKey } = ctx;
+    const globalFica = bb && !semProvedor;
     const menos = /* @__PURE__ */ __name((n) => Math.max(0, n - units), "menos");
     try {
       if (hasLifetime || hasFormCap) {
@@ -6893,14 +7087,18 @@ function makeRelease(env, ctx) {
           const ent = await readEntitlement(env, saveId);
           if (hasLifetime) ent.aiLifetime = { ...ent.aiLifetime || {}, [bucket]: menos(lifetimeUsed(ent, bucket)) };
           if (hasFormCap) ent.aiForms = { ...foldLegacyForm(ent.aiForms, formId), [formId]: menos(formUsed(ent, formId)) };
+          if (semProvedor && hasFormCap && formId === "bb") {
+            ent.bbTries = Math.max(0, (Number(ent.bbTries) || 0) - 1);
+            if (ent.bbDia) ent.bbDia = { ...ent.bbDia, n: Math.max(0, (Number(ent.bbDia.n) || 0) - 1) };
+          }
           await writeEntitlement(env, saveId, ent);
         });
       }
       const [g, a] = [await readCounter(env, globalKey), await readCounter(env, accountKey)];
-      await kvOrThrow(env).put(globalKey, String(menos(g)), { expirationTtl: globalTtl });
+      if (!globalFica) await kvOrThrow(env).put(globalKey, String(menos(g)), { expirationTtl: globalTtl });
       await kvOrThrow(env).put(accountKey, String(menos(a)), { expirationTtl: TTL_SECONDS });
-      if (adminKey) await kvOrThrow(env).put(adminKey, String(menos(await readCounter(env, adminKey))), { expirationTtl: MONTH_TTL_SECONDS });
-      if (dayKey) await kvOrThrow(env).put(dayKey, String(menos(await readCounter(env, dayKey))), { expirationTtl: TTL_SECONDS });
+      if (adminKey && !globalFica) await kvOrThrow(env).put(adminKey, String(menos(await readCounter(env, adminKey))), { expirationTtl: MONTH_TTL_SECONDS });
+      if (dayKey && !globalFica) await kvOrThrow(env).put(dayKey, String(menos(await readCounter(env, dayKey))), { expirationTtl: TTL_SECONDS });
       console.warn(`aiGuard: ${units} unidade(s) devolvida(s) em ${bucket}/${formId ?? "-"} \u2014 ${motivo}`);
     } catch (err2) {
       console.error("aiGuard: falha ao devolver cota reservada", err2?.message);
@@ -6908,6 +7106,25 @@ function makeRelease(env, ctx) {
   }, "release");
 }
 __name(makeRelease, "makeRelease");
+async function fecharBB(env, saveId, entregue, gerada = false, aoEntregar = null) {
+  return comTravaDoEnt(env, saveId, async () => {
+    const ent = await readEntitlement(env, saveId);
+    if (entregue && ent.bbGenerico) {
+      delete ent.bbEmVoo;
+      await writeEntitlement(env, saveId, ent);
+      return false;
+    }
+    if (aoEntregar) await aoEntregar();
+    if (entregue && !gerada && ent.bbDone && !ent.bbEmVoo) return true;
+    if (gerada) ent.bbEntregas = bbEntregas(ent) + 1;
+    delete ent.bbEmVoo;
+    if (entregue) ent.bbDone = true;
+    else ent.aiForms = { ...ent.aiForms || {}, bb: 0 };
+    await writeEntitlement(env, saveId, ent);
+    return true;
+  });
+}
+__name(fecharBB, "fecharBB");
 function perMinuteGate(bucket, saveId) {
   const lim = AI_LIMITS[bucket]?.perMinute;
   if (!lim || !saveId) return null;
@@ -9712,10 +9929,10 @@ var wblk = /* @__PURE__ */ __name(function(dat, out, final, syms, lf, df, eb, li
 }, "wblk");
 var deo = /* @__PURE__ */ new i32([65540, 131080, 131088, 131104, 262176, 1048704, 1048832, 2114560, 2117632]);
 var et = /* @__PURE__ */ new u8(0);
-var dflt = /* @__PURE__ */ __name(function(dat, lvl, plvl, pre, post, st) {
+var dflt = /* @__PURE__ */ __name(function(dat, lvl, plvl, pre, post2, st) {
   var s = st.z || dat.length;
-  var o = new u8(pre + s + 5 * (1 + Math.ceil(s / 7e3)) + post);
-  var w = o.subarray(pre, o.length - post);
+  var o = new u8(pre + s + 5 * (1 + Math.ceil(s / 7e3)) + post2);
+  var w = o.subarray(pre, o.length - post2);
   var lst = st.l;
   var pos = (st.r || 0) & 7;
   if (lvl) {
@@ -9811,7 +10028,7 @@ var dflt = /* @__PURE__ */ __name(function(dat, lvl, plvl, pre, post, st) {
     }
     st.i = s;
   }
-  return slc(o, 0, pre + shft(pos) + post);
+  return slc(o, 0, pre + shft(pos) + post2);
 }, "dflt");
 var adler = /* @__PURE__ */ __name(function() {
   var a = 1, b = 0;
@@ -9833,7 +10050,7 @@ var adler = /* @__PURE__ */ __name(function() {
     }, "d")
   };
 }, "adler");
-var dopt = /* @__PURE__ */ __name(function(dat, opt, pre, post, st) {
+var dopt = /* @__PURE__ */ __name(function(dat, opt, pre, post2, st) {
   if (!st) {
     st = { l: 1 };
     if (opt.dictionary) {
@@ -9845,7 +10062,7 @@ var dopt = /* @__PURE__ */ __name(function(dat, opt, pre, post, st) {
       st.w = dict.length;
     }
   }
-  return dflt(dat, opt.level == null ? 6 : opt.level, opt.mem == null ? st.l ? Math.ceil(Math.max(8, Math.min(13, Math.log(dat.length))) * 1.5) : 20 : 12 + opt.mem, pre, post, st);
+  return dflt(dat, opt.level == null ? 6 : opt.level, opt.mem == null ? st.l ? Math.ceil(Math.max(8, Math.min(13, Math.log(dat.length))) * 1.5) : 20 : 12 + opt.mem, pre, post2, st);
 }, "dopt");
 var wbytes = /* @__PURE__ */ __name(function(d, b, v) {
   for (; v; ++b)
@@ -10458,19 +10675,19 @@ function enquadrar(width, height, data) {
 }
 __name(enquadrar, "enquadrar");
 function chromaKeyPngChecked(pngBytes, key2 = "green") {
-  const tentativa = /* @__PURE__ */ __name((connectedOnly) => {
+  const tentativa2 = /* @__PURE__ */ __name((connectedOnly) => {
     const { width, height, data } = decodePng(pngBytes);
     const m = keyRgba(width, height, data, key2, { connectedOnly });
     return { width, height, data, m };
   }, "tentativa");
-  const normal = tentativa(false);
+  const normal = tentativa2(false);
   if (normal.m.bgFraction < MIN_BG_FRACTION) throw new BadChromaError(`sem fundo ${key2 === "magenta" ? "magenta" : key2 === "blue" ? "azul" : "verde"} (${(normal.m.bgFraction * 100).toFixed(1)}% removido)`);
   const erroNormal = normal.m.holeFraction > MAX_HOLE_FRACTION ? new BadChromaError(`verde demais na criatura (${(normal.m.holeFraction * 100).toFixed(1)}%)`) : null;
   let risco = avaliarRiscoRecorte(normal.m);
   let escolhido = normal;
   let modo = "normal";
   if (erroNormal || risco.suspeito) {
-    const conexo = tentativa(true);
+    const conexo = tentativa2(true);
     if (conexo.m.opaque > 0 && (erroNormal || conexo.m.opaque > normal.m.opaque)) {
       escolhido = conexo;
       modo = "conectado";
@@ -10652,7 +10869,7 @@ __name(devolver, "devolver");
 
 // api/_ipHash.js
 var IP_HASH_TTL_SECONDS = 30 * 24 * 60 * 60;
-var IP_LIMITS = { newAccount: 3, sprite: 4 };
+var IP_LIMITS = { newAccount: 3, sprite: 4, freeSlot: 3 };
 var PREFIX = "iph:";
 var hex = /* @__PURE__ */ __name((buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join(""), "hex");
 function clientIp(request) {
@@ -10674,7 +10891,7 @@ async function takeIpQuota(env, request, kind, now = /* @__PURE__ */ new Date())
   const key2 = `${PREFIX}${kind}:${hash}:${now.toISOString().slice(0, 10)}`;
   const store = kvOrThrow(env);
   const n = Number(await store.get(key2)) || 0;
-  if (n >= limit) return { ok: false, status: 429, reason: kind === "sprite" ? "ip-sprite-limit" : "ip-new-account-limit" };
+  if (n >= limit) return { ok: false, status: 429, reason: kind === "sprite" ? "ip-sprite-limit" : kind === "freeSlot" ? "ip-free-slot-limit" : "ip-new-account-limit" };
   await store.put(key2, String(n + 1), { expirationTtl: IP_HASH_TTL_SECONDS });
   return { ok: true, hash };
 }
@@ -11098,6 +11315,7 @@ async function onRequestPostBruto2({ request, env }) {
   let regenId = null;
   let regenEntregue = false;
   let regenCredits = null;
+  let bbAberto = null;
   try {
     if (flagOn(env?.SPRITE_DISABLED)) {
       return Response.json({ error: "sprite-disabled", message: AI_REFUSAL_MESSAGES["sprite-disabled"] }, { status: 503, headers: CORS6 });
@@ -11141,6 +11359,7 @@ async function onRequestPostBruto2({ request, env }) {
         return Response.json({ error: "invalid-form-id" }, { status: 400, headers: CORS6 });
       }
     }
+    let trocaDoBB = false;
     if (formId === "bb") {
       let estado2 = null;
       try {
@@ -11153,7 +11372,12 @@ async function onRequestPostBruto2({ request, env }) {
         console.error("generate-sprite: save ileg\xEDvel para o BB, recusando", err2?.message);
         return Response.json({ error: "ai-quota-unavailable" }, { status: 503, headers: CORS6 });
       }
-      const recusa = recusaGeracaoBB(estado2, { regenerar: corpo.regenerate === true || regenPago });
+      if ((await readEntitlement(env, id)).bbGenerico) {
+        return Response.json({ error: "sprite-bb-generic" }, { status: 409, headers: CORS6 });
+      }
+      const pedeNovo = corpo.regenerate === true || regenPago;
+      trocaDoBB = !pedeNovo && !env.__freeGen && temResetGeral(estado2) && semBBProprio(estado2);
+      const recusa = trocaDoBB ? null : recusaGeracaoBB(estado2, { regenerar: pedeNovo });
       if (recusa) return Response.json({ error: recusa, reason: recusa, ...BB_BIRTH_ONLY_MESSAGE }, { status: 409, headers: CORS6 });
     }
     if (typeof formId === "string" && formId.length > 0) {
@@ -11178,6 +11402,7 @@ async function onRequestPostBruto2({ request, env }) {
           guardada = null;
         }
         if (guardada?.image) {
+          if (formId === "bb" && !await fecharBB(env, id, true)) return Response.json({ error: "sprite-bb-generic" }, { status: 409, headers: CORS6 });
           return Response.json(
             { image: guardada.image, provider: guardada.provider, cached: true },
             { headers: CORS6 }
@@ -11215,16 +11440,21 @@ async function onRequestPostBruto2({ request, env }) {
       regenId = id;
       regenCredits = r.credits;
     }
-    const gate2 = await guardAiRequest(request, env, "sprite", id, 1, formId, null, regenPago ? { regenPaid: true } : null);
+    const gratis = env.__freeGen === true;
+    const cota = regenPago ? { regenPaid: true } : formId === "bb" ? { semVitalicio: true, bb: true } : null;
+    const gate2 = await guardAiRequest(request, env, "sprite", id, 1, gratis ? null : formId, null, cota);
     if (!gate2.ok) {
+      if (formId === "bb" && ["ai-daily-limit", "ai-monthly-budget-reached", "ai-daily-budget-reached"].includes(gate2.reason)) await marcarBBFalhou(env, id);
       return Response.json(
         { error: gate2.reason, ...gate2.message ? { message: gate2.message } : {} },
         { status: gate2.status, headers: CORS6 }
       );
     }
+    if (formId === "bb") bbAberto = id;
     const porIp = await takeIpQuota(env, request, "sprite");
     if (!porIp.ok) {
-      await gate2.release("limite por ip-hash");
+      await gate2.release("limite por ip-hash", { semProvedor: true });
+      if (formId === "bb") await marcarBBFalhou(env, id);
       return Response.json({ error: porIp.reason, message: AI_REFUSAL_MESSAGES[porIp.reason] }, { status: porIp.status, headers: CORS6 });
     }
     const responder = /* @__PURE__ */ __name(async (outCru) => {
@@ -11237,7 +11467,8 @@ async function onRequestPostBruto2({ request, env }) {
         }
         image = republicada;
       }
-      if (typeof formId === "string" && formId.length > 0) {
+      const cachear = /* @__PURE__ */ __name(async () => {
+        if (gratis || typeof formId !== "string" || !formId) return;
         await guardarFonteBruta(env, id, formId, fonteBruta);
         try {
           await kvOrThrow(env).put(
@@ -11247,7 +11478,12 @@ async function onRequestPostBruto2({ request, env }) {
         } catch (err2) {
           console.error("generate-sprite: falha ao cachear o resultado", err2?.message);
         }
-      }
+      }, "cachear");
+      if (bbAberto) {
+        const entregou = await fecharBB(env, id, true, true, cachear);
+        bbAberto = null;
+        if (!entregou) return Response.json({ error: "sprite-bb-generic" }, { status: 409, headers: CORS6 });
+      } else await cachear();
       if (regenOp) {
         regenEntregue = true;
         try {
@@ -11259,20 +11495,23 @@ async function onRequestPostBruto2({ request, env }) {
       }
       return Response.json({ ...out, image }, { headers: CORS6 });
     }, "responder");
+    const soReserva = formId === "bb" && !!promptFallback && bbRitmoLento(await readEntitlement(env, id));
+    const primeiro = soReserva ? promptFallback : prompt;
     try {
-      const out = await generateWithProviders(env, prompt, referenceImageUrls);
+      const out = await generateWithProviders(env, primeiro, referenceImageUrls);
       return await responder(out);
     } catch (err2) {
-      const canRetry = typeof promptFallback === "string" && promptFallback.length > 0 && promptFallback !== prompt;
+      const canRetry = typeof promptFallback === "string" && promptFallback.length > 0 && promptFallback !== primeiro;
       if (!canRetry || !isRefusal(err2)) {
-        if (!isRefusal(err2)) await gate2.release(err2.notConfigured ? "provedor n\xE3o configurado" : `falha do provedor: ${err2.message}`);
+        if (!isRefusal(err2)) await gate2.release(err2.notConfigured ? "provedor n\xE3o configurado" : `falha do provedor: ${err2.message}`, { semProvedor: !!err2.notConfigured });
         if (err2.notConfigured) {
+          if (formId === "bb") await marcarBBFalhou(env, id);
           console.warn("sprite: provedor n\xE3o configurado:", err2.message);
           return Response.json({ error: "sprite-provider-not-configured" }, { status: 503, headers: CORS6 });
         }
         throw err2;
       }
-      const extra = await guardAiRequest(request, env, "sprite", id, 1, null, null, regenPago ? { regenPaid: true } : null);
+      const extra = await guardAiRequest(request, env, "sprite", id, 1, null, null, cota);
       if (!extra.ok) {
         return Response.json(
           { error: extra.reason, ...extra.message ? { message: extra.message } : {} },
@@ -11297,6 +11536,13 @@ async function onRequestPostBruto2({ request, env }) {
         await refundRegen(env, regenId, regenOp);
       } catch (err2) {
         console.error("generate-sprite: falha ao devolver a regera\xE7\xE3o", err2?.message);
+      }
+    }
+    if (bbAberto) {
+      try {
+        await fecharBB(env, bbAberto, false);
+      } catch (err2) {
+        console.error("generate-sprite: falha ao devolver a forma bb", err2?.message);
       }
     }
     await destravar(env, lock);
@@ -12448,10 +12694,12 @@ async function loadDuelSide(env, saveId) {
 }
 __name(loadDuelSide, "loadDuelSide");
 
+// api/_guerraPts.js
+var WAR_PTS = Object.freeze({ win: 24, draw: 12, loss: 8 });
+
 // api/_guerra.js
 var WAR_MIN = 2;
 var WAR_MAX = 4;
-var WAR_PTS = Object.freeze({ win: 24, draw: 12, loss: 8 });
 var WAR_QUEUE_TTL = 86400 * 2;
 var WAR_RES_TTL = 86400 * 30;
 var coopWarQKey = /* @__PURE__ */ __name((size) => `coopWarQ:${size}`, "coopWarQKey");
@@ -18078,7 +18326,7 @@ function log2(event, saveId, extra = {}) {
   console.log(JSON.stringify({ event, saveIdPrefix: String(saveId).slice(0, 8), ...extra }));
 }
 __name(log2, "log");
-async function handleGrant(request, env) {
+function ownerKeyRefusal(request, env) {
   if (!env?.ENTITLEMENTS_ADMIN_KEY) return json5({ error: "Not found" }, 404);
   const gate2 = takeToken("entitlements-grant", clientKey(request), GRANT_RATE);
   if (!gate2.ok) return tooManyRequests(gate2.retryAfter, CORS10);
@@ -18086,6 +18334,12 @@ async function handleGrant(request, env) {
   const given = header.startsWith("Bearer ") ? header.slice("Bearer ".length).trim() : "";
   if (!secretEquals2(given, env.ENTITLEMENTS_ADMIN_KEY)) return json5({ error: "Unauthorized" }, 401);
   if (!kv(env)) return json5({ error: "Storage not bound" }, 500);
+  return null;
+}
+__name(ownerKeyRefusal, "ownerKeyRefusal");
+async function handleGrant(request, env) {
+  const refusal = ownerKeyRefusal(request, env);
+  if (refusal) return refusal;
   const body = await request.json().catch(() => null);
   const saveId = body?.saveId;
   if (typeof saveId !== "string" || !VALID_ID.test(saveId)) return json5({ error: "Invalid save ID" }, 400);
@@ -18116,11 +18370,17 @@ async function onRequestGetBruto({ request, env }) {
   if (url.searchParams.get("action") === "beta-full") {
     return json5({ betaFull: (await verifiedBetaFull(env, request)).betaFull }, 200);
   }
+  if (url.searchParams.get("action") === "survey-export") {
+    return ownerKeyRefusal(request, env) ?? json5(await exportSurveys(env, url.searchParams.get("cursor")));
+  }
   const saveId = url.searchParams.get("id");
   if (!saveId || !VALID_ID.test(saveId)) return json5({ error: "Invalid save ID" }, 400);
   if (!kv(env)) return json5({ error: "Storage not bound" }, 500);
   const auth = await authorizeSaveAccess(request, env, saveId);
   if (!auth.ok) return json5({ error: auth.reason }, authStatus(auth));
+  if (url.searchParams.get("action") === "survey") {
+    return json5(await surveyStatus(env, saveId, (await verifiedBetaFull(env, request, saveId)).betaFull));
+  }
   await garantirVitalicio(env, saveId);
   const { ent } = await auditRefunds(env, saveId, (order) => {
     if (order.provider === COURTESY_PROVIDER) return Promise.resolve(false);
@@ -18133,12 +18393,12 @@ async function onRequestGetBruto({ request, env }) {
   if (admin) logAdminSession("entitlements");
   const { betaFull } = admin ? { betaFull: false } : await verifiedBetaFull(env, request, saveId);
   const base = betaFull ? betaFullPublicView(publicView(ent)) : publicView(ent);
-  const view = admin ? adminPublicView(publicView(ent)) : { ...base, admin: false };
+  const view2 = admin ? adminPublicView(publicView(ent)) : { ...base, admin: false };
   const agora = Date.now();
   const ancora = ancoraDeLeitura(ent, tzDe(url.searchParams.get("zone"), url.searchParams.get("off")), agora);
   const trocaHoje = bitsBoughtToday(ent, agora, ancora) > 0 ? { bitsPackLeft: bitsPackLeftToday(ent, agora, ancora) } : {};
   return json5({
-    ...view,
+    ...view2,
     ...trocaHoje,
     bitsLeftToday: bitsPackLeftToday(ent, agora, ancora),
     bitsResetAt: bitsDayResetAt(agora, ancora),
@@ -18158,7 +18418,7 @@ async function onRequestPostBruto3({ request, env }) {
   if (!auth.ok) return json5({ error: auth.reason }, authStatus(auth));
   const { admin } = await verifiedAdmin(env, request, saveId);
   const { betaFull } = admin ? { betaFull: false } : await verifiedBetaFull(env, request, saveId);
-  const view = /* @__PURE__ */ __name((ent) => admin ? adminPublicView(publicView(ent)) : { ...betaFull ? betaFullPublicView(publicView(ent)) : publicView(ent), admin: false }, "view");
+  const view2 = /* @__PURE__ */ __name((ent) => admin ? adminPublicView(publicView(ent)) : { ...betaFull ? betaFullPublicView(publicView(ent)) : publicView(ent), admin: false }, "view");
   if (action === "spend") {
     if (body?.reason === "exchange-bits") return json5({ ok: false, reason: "exchange-moved", error: "gone" }, 404);
     if (String(body?.opId ?? "").startsWith("flask-")) return json5({ ok: false, reason: "bad-op" }, 400);
@@ -18166,11 +18426,11 @@ async function onRequestPostBruto3({ request, env }) {
     if (admin) {
       if (!Number.isInteger(amount) || amount <= 0) return json5({ ok: false, reason: "insufficient" }, 402);
       logAdminSession("spend");
-      return json5({ ok: true, ...view(await readEntitlement(env, saveId)) });
+      return json5({ ok: true, ...view2(await readEntitlement(env, saveId)) });
     }
     const ent = await spendCredits(env, saveId, amount, body?.opId);
     if (!ent) return json5({ ok: false, reason: "insufficient" }, 402);
-    return json5({ ok: true, ...view(ent) });
+    return json5({ ok: true, ...view2(ent) });
   }
   if (action === "buy-essence") {
     const element = body?.element;
@@ -18207,10 +18467,22 @@ async function onRequestPostBruto3({ request, env }) {
       ent = await spendCredits(env, saveId, price, opId);
       if (!ent) return json5({ ok: false, reason: "insufficient" }, 402);
     }
-    const out = { ok: true, element, qty, price, ...view(ent) };
+    const out = { ok: true, element, qty, price, ...view2(ent) };
     if (!admin) await store?.put(replayKey, JSON.stringify(out), { expirationTtl: 24 * 60 * 60 });
     log2("essence-buy", saveId, { element, qty, price, admin });
     return json5(out);
+  }
+  if (action === "survey-submit" || action === "survey-ack") {
+    const { status = 200, ...r } = action === "survey-submit" ? await submitSurvey(env, saveId, body, (await verifiedBetaFull(env, request, saveId)).betaFull) : await ackSurvey(env, saveId);
+    log2(action, saveId, { ok: r.ok });
+    return json5(r, status);
+  }
+  if (action === "bb-generic") {
+    if (!admin && !betaFull && (await readEntitlement(env, saveId)).tier !== "paid") return json5({ ok: false, reason: "paid-tier-required" }, 402);
+    const consultar = body?.consultar === true;
+    const r = await escolherBBGenerico(env, saveId, { consultar });
+    if (!consultar) log2("bb-generic", saveId, { ok: r.ok, dourado: r.dourado === true });
+    return json5(r, r.ok || consultar ? 200 : 409);
   }
   if (action === "buy-flask" || action === "claim-flask-gift") {
     const opId = body?.opId;
@@ -18229,7 +18501,7 @@ async function onRequestPostBruto3({ request, env }) {
       if (!ent) return json5({ ok: false, reason: "insufficient" }, 402);
     }
     log2("flask-buy", saveId, { price: FLASK_PRICE, admin });
-    return json5({ ok: true, qty: 1, price: FLASK_PRICE, ...view(ent) });
+    return json5({ ok: true, qty: 1, price: FLASK_PRICE, ...view2(ent) });
   }
   if (action === "buy-recovery") {
     const r = await buyRecovery(env, saveId, body?.kind, body?.opId, { admin });
@@ -18239,7 +18511,7 @@ async function onRequestPostBruto3({ request, env }) {
     }
     if (admin) logAdminSession("buy-recovery");
     log2("recovery-buy", saveId, { kind: r.kind, price: r.price, admin });
-    return json5({ ok: true, kind: r.kind, restores: r.restores, price: r.price, leftThisWeek: r.leftThisWeek, ...r.replay ? { replay: true } : {}, ...view(r.ent) });
+    return json5({ ok: true, kind: r.kind, restores: r.restores, price: r.price, leftThisWeek: r.leftThisWeek, ...r.replay ? { replay: true } : {}, ...view2(r.ent) });
   }
   if (action === "buy-bits") {
     const r = await buyBitsPack(env, saveId, body?.pack, body?.opId, { admin, replayOnly: body?.replayOnly === true, tz: tzDe(body?.zone, body?.off) });
@@ -18253,7 +18525,7 @@ async function onRequestPostBruto3({ request, env }) {
     }
     if (admin) logAdminSession("buy-bits");
     log2("bits-pack", saveId, { pack: r.pack, price: r.price, replay: !!r.replay, admin });
-    return json5({ ok: true, pack: r.pack, bits: r.bits, price: r.price, ...doDia, ...r.replay ? { replay: true } : {}, ...view(r.ent) });
+    return json5({ ok: true, pack: r.pack, bits: r.bits, price: r.price, ...doDia, ...r.replay ? { replay: true } : {}, ...view2(r.ent) });
   }
   if (action === "rebirth-reset") {
     const store = kv(env);
@@ -18270,7 +18542,7 @@ async function onRequestPostBruto3({ request, env }) {
     if (tierAtual !== "paid") return json5({ ok: false, reason: "not-paid" }, 403);
     if (!gateFor("renascimento", bondLevelFor(state?.totalXP)).open) return json5({ ok: false, reason: "low-bond" }, 403);
     const { ent, jaFeito } = await resetSpriteLifetimeOnRebirth(env, saveId);
-    return json5({ ok: true, jaFeito, ...view(ent) });
+    return json5({ ok: true, jaFeito, ...view2(ent) });
   }
   if (action === "ad") {
     if (env.ADMOB_SSV_ENABLED !== "true") {
@@ -18382,24 +18654,74 @@ async function hashToken(token) {
 }
 __name(hashToken, "hashToken");
 
+// api/_freeSlot.js
+var SLOT = "freeslot:";
+var SEM_CONTA = "free-rookie";
+function emailCanonico(email) {
+  const [local, dominio, ...resto] = String(email ?? "").trim().toLowerCase().split("@");
+  if (!local || !dominio || resto.length) return "";
+  const d = dominio === "googlemail.com" ? "gmail.com" : dominio;
+  const l = local.split("+")[0];
+  return `${d === "gmail.com" ? l.replaceAll(".", "") : l}@${d}`;
+}
+__name(emailCanonico, "emailCanonico");
+async function emailHmac(env, email) {
+  const segredo = env?.FREE_ROOKIE_SECRET;
+  const e = emailCanonico(email);
+  if (!segredo || !e) return null;
+  const key2 = await crypto.subtle.importKey("raw", new TextEncoder().encode(String(segredo)), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const sig = await crypto.subtle.sign("HMAC", key2, new TextEncoder().encode(`free-rookie:${e}`));
+  return [...new Uint8Array(sig)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+__name(emailHmac, "emailHmac");
+var existe = /* @__PURE__ */ __name(async (env, orderId) => !!await env.DB.prepare("SELECT save_id FROM order_claims WHERE order_id = ?").bind(orderId).first(), "existe");
+async function vagaDe(env, email) {
+  const h = await emailHmac(env, email);
+  return h && env.DB && await existe(env, SLOT + h) ? h : null;
+}
+__name(vagaDe, "vagaDe");
+async function reservarVaga(env, request, email, saveId) {
+  const h = await emailHmac(env, email);
+  if (!h || !env.DB) return false;
+  if (await kvOrThrow(env).get(freeGenKey(saveId))) return await existe(env, SLOT + h);
+  if (await existe(env, `freegen:${h}`) || await existe(env, `freegen:${saveId}`)) return false;
+  if (await existe(env, freeTryRow(h, FREEGEN_MAX_TENTATIVAS))) return false;
+  if (await existe(env, SLOT + h)) return true;
+  const limite = Math.floor(Number(env.FREE_ROOKIE_SLOTS));
+  if (!(limite > 0)) return false;
+  if (!(await takeIpQuota(env, request, "freeSlot")).ok) return false;
+  try {
+    const r = await env.DB.prepare(
+      "INSERT INTO order_claims (order_id, save_id, claimed_at, expires_at) SELECT ?, ?, ?, NULL WHERE (SELECT COUNT(*) FROM order_claims WHERE order_id >= ? AND order_id < ?) < ?"
+    ).bind(SLOT + h, SEM_CONTA, Date.now(), SLOT, "freeslot;", limite).run();
+    return (r?.meta?.changes ?? 0) === 1;
+  } catch (err2) {
+    if (!ehViolacaoDeChave(err2)) throw err2;
+    return true;
+  }
+}
+__name(reservarVaga, "reservarVaga");
+
 // api/_freeGen.js
 var FREEGEN_PREFIX = "freeGen:";
 var freeGenKey = /* @__PURE__ */ __name((saveId) => `${FREEGEN_PREFIX}${saveId}`, "freeGenKey");
 var FREEGEN_LEASE_MS = 10 * 6e4;
+var FREEGEN_MAX_TENTATIVAS = 3;
+var freeTryRow = /* @__PURE__ */ __name((chave, n) => `freetry:${chave}:${n}`, "freeTryRow");
 var FALLBACK = (
   /** @type {const} */
   { image: null, fallback: true }
 );
-async function reservar2(env, saveId) {
+async function reservar2(env, chave, dono) {
   if (!env.DB) {
     console.error("free-rookie: sem D1, gera\xE7\xE3o recusada");
     return null;
   }
-  const row = `freegen:${saveId}`;
+  const row = `freegen:${chave}`;
   const agora = Date.now();
   await env.DB.prepare("DELETE FROM order_claims WHERE order_id = ? AND expires_at IS NOT NULL AND expires_at <= ?").bind(row, agora).run();
   try {
-    await env.DB.prepare("INSERT INTO order_claims (order_id, save_id, claimed_at, expires_at) VALUES (?, ?, ?, ?)").bind(row, saveId, agora, agora + FREEGEN_LEASE_MS).run();
+    await env.DB.prepare("INSERT INTO order_claims (order_id, save_id, claimed_at, expires_at) VALUES (?, ?, ?, ?)").bind(row, dono, agora, agora + FREEGEN_LEASE_MS).run();
   } catch (err2) {
     if (!ehViolacaoDeChave(err2)) throw err2;
     return null;
@@ -18410,7 +18732,21 @@ async function reservar2(env, saveId) {
   };
 }
 __name(reservar2, "reservar");
-async function freeRookie(env, saveId, generate) {
+async function tentativa(env, chave, dono) {
+  for (let n = 1; n <= FREEGEN_MAX_TENTATIVAS; n++) {
+    const row = freeTryRow(chave, n);
+    try {
+      await env.DB.prepare("INSERT INTO order_claims (order_id, save_id, claimed_at, expires_at) VALUES (?, ?, ?, ?)").bind(row, dono, Date.now(), null).run();
+    } catch (err2) {
+      if (!ehViolacaoDeChave(err2)) throw err2;
+      continue;
+    }
+    return { devolver: /* @__PURE__ */ __name(() => env.DB.prepare("DELETE FROM order_claims WHERE order_id = ?").bind(row).run(), "devolver") };
+  }
+  return null;
+}
+__name(tentativa, "tentativa");
+async function freeRookie(env, saveId, generate, hash) {
   const store = kvOrThrow(env);
   const k = freeGenKey(saveId);
   const pronta = /* @__PURE__ */ __name(async () => {
@@ -18425,16 +18761,19 @@ async function freeRookie(env, saveId, generate) {
   }, "pronta");
   const antes = await pronta();
   if (antes) return antes;
-  const reserva = await reservar2(env, saveId);
+  const reserva = await reservar2(env, hash ?? saveId, hash ? SEM_CONTA : saveId);
   if (!reserva) return await pronta() ?? FALLBACK;
   let entregue = false;
   try {
+    const vez = await tentativa(env, hash ?? saveId, hash ? SEM_CONTA : saveId);
+    if (!vez) return FALLBACK;
     let r = null;
     try {
       r = await generate();
     } catch {
       r = null;
     }
+    if (r?.semTentativa) await vez.devolver();
     if (!r?.image) return FALLBACK;
     await store.put(k, JSON.stringify({ image: r.image, provider: r.provider ?? null, at: Date.now() }));
     entregue = true;
@@ -18457,15 +18796,22 @@ async function freeRookie(env, saveId, generate) {
 __name(freeRookie, "freeRookie");
 
 // api/free-rookie.js
-async function onRequestPost6({ request, env }) {
+async function post({ request, env }) {
   const corpo = await request.json().catch(() => null);
-  if (!corpo || typeof corpo.id !== "string" || typeof corpo.formId !== "string" || typeof corpo.prompt !== "string") {
+  const reserva = corpo?.action === "reserve";
+  if (!corpo || typeof corpo.id !== "string" || !reserva && (typeof corpo.formId !== "string" || typeof corpo.prompt !== "string")) {
     return Response.json({ error: "bad-request" }, { status: 400 });
   }
-  if (corpo.formId !== "rookie") return Response.json({ error: "invalid-form-id" }, { status: 400 });
+  if (!reserva && corpo.formId !== "rookie") return Response.json({ error: "invalid-form-id" }, { status: 400 });
   const auth = await authorizeSaveAccess(request, env, corpo.id);
   if (!auth.ok) return Response.json({ error: auth.reason }, { status: authStatus(auth) });
   const { id, formId, prompt, promptFallback } = corpo;
+  if (reserva) {
+    const pago = (await requirePaidTier(env, id)).ok || (await verifiedBetaFull(env, request, id)).betaFull;
+    return Response.json({ slot: !pago && await reservarVaga(env, request, auth.email, id) });
+  }
+  const hash = await vagaDe(env, auth.email);
+  if (!hash) return Response.json({ image: null, fallback: true });
   const generate = /* @__PURE__ */ __name(async () => {
     const req2 = new Request(request.url, {
       method: "POST",
@@ -18474,12 +18820,13 @@ async function onRequestPost6({ request, env }) {
       // sem referenceImageUrls, sem regenerate
     });
     const r = await onRequestPost3({ request: req2, env: { ...env, __freeGen: true } });
-    return r.ok ? await r.json().catch(() => null) : null;
+    if (r.status === 200) return await r.json().catch(() => null);
+    return r.status === 500 || r.status === 502 ? null : { semTentativa: true };
   }, "generate");
-  const out = await freeRookie(env, id, generate);
-  return Response.json(out);
+  return Response.json(await freeRookie(env, id, generate, hash));
 }
-__name(onRequestPost6, "onRequestPost");
+__name(post, "post");
+var onRequestPost6 = comEntitlementLegivel(post, {});
 
 // api/gm-carta-teste.js
 var headers = { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" };
@@ -22356,6 +22703,32 @@ async function onRequestBruto2({ request, env }) {
         else delete state.duelInvites;
       }
     }
+    if (typeof prev?.value === "string" && prev.value.includes('"bbGenerico":true')) {
+      try {
+        if (JSON.parse(prev.value)?.bbGenerico === true) state.bbGenerico = true;
+      } catch {
+      }
+    }
+    if (Number(state.foodInventory?.["\u{1F31F}"]) > 0) {
+      let gravado = {};
+      if (typeof prev?.value === "string") {
+        try {
+          gravado = JSON.parse(prev.value) ?? {};
+        } catch {
+          gravado = {};
+        }
+      }
+      let teto = 0;
+      try {
+        if ((await readEntitlement(env, saveId)).bbDourado === true && !gravado.goldenGlitchtamaUsadoEm && !state.goldenGlitchtamaUsadoEm) teto = 1;
+      } catch (err2) {
+        console.error("save: entitlement ileg\xEDvel para o Golden", err2?.message);
+        teto = Math.min(1, Number(gravado.foodInventory?.["\u{1F31F}"]) || 0);
+      }
+      const n = Math.min(teto, Math.floor(Number(state.foodInventory["\u{1F31F}"])));
+      if (n > 0) state.foodInventory["\u{1F31F}"] = n;
+      else delete state.foodInventory["\u{1F31F}"];
+    }
     {
       const temGravado = typeof prev?.value === "string" && prev.value.includes('"glitchtamaUsadoEm"');
       if (temGravado || "glitchtamaUsadoEm" in state) {
@@ -22370,6 +22743,22 @@ async function onRequestBruto2({ request, env }) {
         const gu = enforceGlitchtamaUsadoEm(state.glitchtamaUsadoEm, gravado.glitchtamaUsadoEm);
         if (gu !== void 0) state.glitchtamaUsadoEm = gu;
         else delete state.glitchtamaUsadoEm;
+      }
+    }
+    {
+      const temGravado = typeof prev?.value === "string" && prev.value.includes('"goldenGlitchtamaUsadoEm"');
+      if (temGravado || "goldenGlitchtamaUsadoEm" in state) {
+        let gravado = {};
+        if (temGravado) {
+          try {
+            gravado = JSON.parse(prev.value) ?? {};
+          } catch {
+            gravado = {};
+          }
+        }
+        const gg = enforceGlitchtamaUsadoEm(state.goldenGlitchtamaUsadoEm, gravado.goldenGlitchtamaUsadoEm);
+        if (gg !== void 0) state.goldenGlitchtamaUsadoEm = gg;
+        else delete state.goldenGlitchtamaUsadoEm;
       }
     }
     let serialized;
@@ -22486,6 +22875,15 @@ async function onRequestPostBruto5({ request, env }) {
     const { perFormLifetime, perAccountLifetime } = AI_LIMITS.sprite;
     forms2[formId] = Math.max(0, Math.min(antes2, perFormLifetime) - 1);
     ent.aiForms = forms2;
+    if (formId === "bb") {
+      delete ent.bbTries;
+      delete ent.bbDia;
+      delete ent.bbDone;
+      delete ent.bbEntregas;
+      delete ent.bbGenerico;
+      delete ent.bbDesde;
+      delete ent.bbFalhou;
+    }
     if ((Number(ent.aiLifetime?.sprite) || 0) > perAccountLifetime) ent.aiLifetime = { ...ent.aiLifetime, sprite: perAccountLifetime - 1 };
     await writeEntitlement(env, id, ent);
     return { forms: forms2, antes: antes2 };
@@ -23455,7 +23853,7 @@ async function onRequest10({ request, env }) {
 }
 __name(onRequest10, "onRequest");
 
-// ../.wrangler/tmp/pages-PoY7LO/functionsRoutes-0.5352099816937962.mjs
+// ../.wrangler/tmp/pages-PzqTQo/functionsRoutes-0.5456792754424479.mjs
 var routes = [
   {
     routePath: "/api/account",
