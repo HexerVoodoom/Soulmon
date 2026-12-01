@@ -2799,7 +2799,7 @@ Tela de entrada dos combates (Arena, Calabouço, Fenda Sem Fim, Soul Barrage, Fu
 **Chamado por:** `nav/AreaView.tsx`, `guild/PlantioVisor.tsx`, `guild/GuildSheet.tsx`, `App.tsx` (Pesadelo). **Régua:** `loading/EntradaCombate.render.test.tsx`.
 
 ### `src/components/loading/BotaoPular.tsx`
-**Dono de:** o "Pular"/"Skip" do canto superior direito das telas de loading (alvo de 44 px). Só é desenhado quando a carga já terminou antes do mínimo (30/11/2026). A abertura em vídeo segue com o "toque para pular" próprio.
+**Dono de:** o "Pular"/"Skip" do canto superior direito das telas de loading (alvo de 44 px). Só é desenhado quando a carga já terminou antes do mínimo (30/11/2026). A abertura em vídeo (`IntroScreen`, o quadro todo é o alvo) e a `IntroCinematica` (pulo sempre disponível) usam o mesmo visual.
 **Chamado por:** `loading/EntradaCombate.tsx`, `loading/LoadingComDicas.tsx` (a splash repete o visual em `main.tsx`).
 
 ### `src/components/loading/LoadingComDicas.tsx`
