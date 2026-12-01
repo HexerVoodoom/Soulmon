@@ -414,7 +414,7 @@ export function CheckRow({
  * Foco preso, Escape fecha e o foco volta para quem abriu (`useDialogA11y`).
  */
 export function ModalSheet({
-  open, title, onClose, language, children, footer, maxWidth = 480, closeSide = 'start', onBack, info, dismissOnBackdrop, placement = 'bottom', sobreTelas = false, titulo = 'inline', fundo, moldura, titleNode, fundoVazio,
+  open, title, onClose, language, children, footer, maxWidth = 480, closeSide = 'start', onBack, info, dismissOnBackdrop, placement = 'bottom', sobreTelas = false, titulo = 'inline', fundo, moldura, titleNode, fundoVazio, npcArt,
 }: {
   /** 24/11/2026 (dono): só na folha de BAIXO com moldura. `'dono'` = a moldura final (`.sm2-moldura-modal--dono`, arte `moldura/npc-*`): placa teal, ✕ CENTRADO no medalhão esquerdo, (i) no ornamento direito. O padrão não muda. */
   moldura?: 'dono';
@@ -464,6 +464,8 @@ export function ModalSheet({
    *  — a edição abria escondida e a tela, inerte, parecia travada. Com `sobreTelas` a folha vai para o `<body>` (portal) e registra a
    *  camada do voltar do sistema (o voltar fecha a folha, não a tela de baixo). */
   sobreTelas?: boolean;
+  /** Só na folha de BAIXO fora do miolo: NPC acima do painel, sobre o véu, apoiado na borda superior. Encolhe em tela baixa, nunca cobre o painel. */
+  npcArt?: string;
 }) {
   const isPt = language === 'pt-BR';
   const centered = placement === 'center';
@@ -501,9 +503,14 @@ export function ModalSheet({
         ...(noMiolo ? { position: 'relative' as const, flex: 1, minHeight: 0 } : { position: 'fixed' as const, inset: 0 }), zIndex: 120,
         background: noMiolo ? 'transparent' : 'rgba(4, 18, 20, .55)',
         display: 'flex', alignItems: noMiolo ? 'stretch' : centered ? 'center' : 'flex-end', justifyContent: 'center',
+        ...(npcArt ? { flexDirection: 'column' as const, alignItems: 'center', justifyContent: 'flex-end', paddingTop: 'env(safe-area-inset-top, 0px)' } : null),
         ...(centered && !noMiolo ? { padding: 'calc(16px + env(safe-area-inset-top, 0px)) 16px calc(16px + env(safe-area-inset-bottom, 0px))', boxSizing: 'border-box' as const } : null),
       }}
     >
+      {npcArt && (
+        <img src={npcArt} alt="" aria-hidden="true" draggable={false} data-modal-npc
+          style={{ flex: '0 1 33dvh', minHeight: 0, maxWidth: '80%', objectFit: 'contain', objectPosition: 'bottom', pointerEvents: 'none', filter: 'drop-shadow(0 6px 8px rgba(0,0,0,.6))' }} />
+      )}
       <Casca
         ref={dialogRef}
         role="dialog"
@@ -522,6 +529,7 @@ export function ModalSheet({
               ? { width: '100%', maxWidth, maxHeight: centered ? '88dvh' : '92vh', ...(centered ? { minHeight: 'min(calc(var(--u, 1vw) * 70), 80dvh)' } : null), boxShadow: SM2_SHADOW_SHEET }
               : { width: '100%', maxWidth, maxHeight: centered ? '88dvh' : '92vh', backgroundColor: 'var(--sm2-surface)', borderRadius: centered ? 20 : '20px 20px 0 0', boxShadow: SM2_SHADOW_SHEET }),
           display: 'flex', flexDirection: 'column', overflow: 'hidden',
+          ...(npcArt ? { flexShrink: 0 } : null),
         }}
       >
         {/* O GRABBER — a alcinha. É a convenção que diz "isto vem de baixo e

@@ -98,13 +98,19 @@ const loadArenaGame = () => import('../ArenaGame');
 const ArenaGame = lazy(() => loadArenaGame().then(m => ({ default: m.ArenaGame })));
 /** Chunk, bestiário e a arte da 1ª rodada (a semente vem do card escolhido na `DueloSheet`; sem ela o jogo sorteia ao montar). */
 /** Jogos de combate com arte de entrada própria (`EntradaCombate`); os demais abrem pelo esqueleto de sempre. */
-const ENTRADA_DO_JOGO = { masmorra: 'fenda', barrage: 'barrage', match3: 'fusion' } as const;
+const ENTRADA_DO_JOGO = {
+  masmorra: { tela: 'fenda', carregar: loadDungeonGame },
+  barrage: { tela: 'barrage', carregar: () => import('../SoulBarrage') },
+  match3: { tela: 'fusion', carregar: loadMatch3Game },
+} as const;
 function MolduraDoJogo({ game, language, onBack, children }: { game: string; language: Language; onBack: () => void; children: ReactNode }) {
-  const tela = ENTRADA_DO_JOGO[game as keyof typeof ENTRADA_DO_JOGO];
-  return tela
-    ? <EntradaCombate tela={tela} language={language} onBack={onBack}>{children}</EntradaCombate>
+  const entrada = ENTRADA_DO_JOGO[game as keyof typeof ENTRADA_DO_JOGO];
+  return entrada
+    ? <EntradaCombate {...entrada} language={language} onBack={onBack}>{children}</EntradaCombate>
     : <Suspense fallback={<ScreenSkeleton language={language} variant="overlay" label={language === 'pt-BR' ? 'Abrindo' : 'Opening'} />}>{children}</Suspense>;
 }
+/** `RogueDungeon` vem no próprio chunk: não há o que esperar. */
+const jaCarregado = () => Promise.resolve();
 const carregarArena = (seed: number | undefined, ladder: number, level: number) => Promise.all([
   loadArenaGame().then(m => (seed === undefined ? undefined : preloadImages(m.artesDaRodada(seed, 1, ladder, level)))),
   import('../../utils/arena').then(m => m.loadBestiaryPool()),
@@ -789,7 +795,7 @@ export function AreaView(props: AreaViewProps) {
         {rogueGate && <Suspense fallback={<ScreenSkeleton language={language} variant="overlay" />}><RogueKeyGate language={language} onClose={close} expired={play.dungeonKeyExpired} onGoToWorkshop={() => { close(); requestGoToBuilding('forja.oficina'); }} /></Suspense>}
         {rogueFull && play.rogue && (
           <div style={{ position: 'absolute', inset: 0, zIndex: 6000 }}>
-            <EntradaCombate tela="masmorra" language={language} onBack={close}>
+            <EntradaCombate tela="masmorra" language={language} carregar={jaCarregado} onBack={close}>
               <RogueDungeon petBase={props.petBase} language={language} todayKey={play.todayKey ?? playerDayIso(new Date(), undefined)} saved={play.rogue.saved} onChange={play.rogue.onChange} combatant={play.rogue.combatant} saveId={props.guild.saveId} onEarnPoints={(pts) => props.onEarnPoints(pts, 0, 'explorar')} evolutionStage={props.evolutionStage} demoCharacterId={props.demoCharacterId} petName={props.petName} petElement={props.petElement} playerLevel={props.playerLevel} skills={props.skills} onClose={close} onEnemySeen={play.onBestiarySeen} />
             </EntradaCombate>
           </div>

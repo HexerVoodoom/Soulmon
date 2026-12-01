@@ -29,6 +29,7 @@
  * desempate por ritmo de cuidado, e a situação de cada nó dita em PALAVRAS no
  * `aria-label` (WCAG 1.4.1: cor e posição nunca são o único portador).
  */
+import { isDesktopStore, noSalesLine } from '../utils/desktopStore';
 import { EvolutionRing } from './EvolutionRing';
 import { emphasizeSoulFragment } from './ui/SoulFragmentTerm';
 import { EvolveButton } from './pixel/EvolveButton';
@@ -1360,7 +1361,7 @@ export function EvolutionPath({
           <p style={sectionLabel}>{isPt ? 'Seu Soulmon' : 'Your Soulmon'}</p>
           <p style={{ ...sm2Text, margin: 0 }}>
             {evolucaoPaga
-              ? (isPt
+              ? isDesktopStore() ? noSalesLine(isPt) : (isPt
                 ? 'Para evoluir daqui em diante, assine: o seu Soulmon próprio nasce das suas respostas.'
                 : 'To evolve from here on, subscribe: your own Soulmon is born from your answers.')
               : revelacaoPendente

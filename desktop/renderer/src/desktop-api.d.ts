@@ -10,6 +10,9 @@ interface SoulmonDesktopApi {
   setInteractive(on: boolean): void;
   openMenu(centerX?: number): void;
   minimizeMenu(): void;
+  petInfo(): Promise<{ appMode: boolean; look: { sprite: string; facesLeft: boolean } | null }>;
+  onPetLook(cb: (look: { sprite: string; facesLeft: boolean }) => void): void;
+  sendPetHome(): void;
   openFullApp(): void;
   quit(): void;
   onUpdateReady(cb: () => void): void;

@@ -43,8 +43,9 @@ export function EscolhaLinha({ lead, title, sub, reward, actionLabel, actionAria
         {sub !== undefined && (
           <p className="sm2-num" style={{ ...sm2Hint, marginTop: 2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{sub}</p>
         )}
+        {/* Embaixo do nome (30/11/2026): ao lado, em 360 px, esmagava o nome e empurrava o botão para fora. */}
+        {reward !== undefined && <div style={{ marginTop: 2 }}>{reward}</div>}
       </div>
-      {reward !== undefined && <div style={{ flexShrink: 0 }}>{reward}</div>}
       <button
         type="button"
         {...actionProps}

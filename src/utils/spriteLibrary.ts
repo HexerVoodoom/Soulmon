@@ -198,6 +198,14 @@ export function isSafeSpriteUrl(url: unknown): url is string {
   return SPRITE_URL_PERMITIDA.test(limpa);
 }
 
+/**
+ * A arte do BB do POOL é asset do próprio app (`data/bbPoolArt.ts`): caminho `/assets/…`, que a guarda acima recusa. Sem esta
+ * porta a arte era descartada calada e o Soulmon ficava no cristal para sempre (01/12/2026). Vale só para a forma `bb`.
+ */
+const ARTE_DO_APP = /^\/(?:src\/)?assets\/(?:[\w-]+\/)*[\w-]+\.(?:png|webp)$/;
+const urlDoAcervo = (formId: string, url: unknown): boolean =>
+  isSafeSpriteUrl(url) || (formId === 'bb' && typeof url === 'string' && ARTE_DO_APP.test(url));
+
 // ── F-1 (lado dos componentes): o ramo do ASSET EMPACOTADO ────────────────
 //
 // A Biblioteca e o perfil de outro jogador fazem
@@ -330,7 +338,7 @@ export function normalizeSpriteLibrary(raw: unknown): SpriteLibrary {
       // F-1: `typeof url === 'string'` sozinho deixava passar qualquer
       // esquema. A entrada recusada simplesmente NÃO entra no acervo — e
       // cair na arte de reserva é o piso do Invariante nº 1, nunca um erro.
-      if (entry && typeof entry === 'object' && isSafeSpriteUrl((entry as SpriteEntry).url)) {
+      if (entry && typeof entry === 'object' && urlDoAcervo(formId, (entry as SpriteEntry).url)) {
         const e = entry as SpriteEntry;
         lib.sprites[formId] = {
           url: e.url,
@@ -344,7 +352,7 @@ export function normalizeSpriteLibrary(raw: unknown): SpriteLibrary {
   if (r.previousSprites && typeof r.previousSprites === 'object') {
     const prevSprites: Record<string, SpriteEntry> = {};
     for (const [formId, entry] of Object.entries(r.previousSprites)) {
-      if (entry && typeof entry === 'object' && isSafeSpriteUrl((entry as SpriteEntry).url)) {
+      if (entry && typeof entry === 'object' && urlDoAcervo(formId, (entry as SpriteEntry).url)) {
         const e = entry as SpriteEntry;
         prevSprites[formId] = {
           url: e.url,
@@ -447,7 +455,7 @@ export function recordSprite(
   // F-1, segunda porta: a resposta do servidor entra aqui SEM passar pela
   // normalização (`useSpriteGeneration.ts` grava `url: image` direto), e só
   // seria validada no reload seguinte. Mesma guarda, mesmo lugar da decisão.
-  if (!isSafeSpriteUrl(entry.url)) return lib;
+  if (!urlDoAcervo(entry.formId, entry.url)) return lib;
   const anterior = lib.sprites[entry.formId];
   const previousSprites = anterior && anterior.url !== entry.url
     ? { ...(lib.previousSprites ?? {}), [entry.formId]: { ...anterior } }

@@ -645,7 +645,7 @@ export function GuildSheet({ saveId, language, metaDoDiaCumprida, fioGoal, pende
         onAssistir={assistirGuerra}
       />
       {warReplay && createPortal(
-        <EntradaCombate tela="guerra" language={language} onBack={() => setWarReplay(null)}><GuildWarReplay replay={warReplay} isPt={language === 'pt-BR'} onClose={() => setWarReplay(null)} /></EntradaCombate>,
+        <EntradaCombate tela="guerra" language={language} carregar={() => import('../GuildWarReplay')} onBack={() => setWarReplay(null)}><GuildWarReplay replay={warReplay} isPt={language === 'pt-BR'} onClose={() => setWarReplay(null)} /></EntradaCombate>,
         document.body,
       )}
       </>

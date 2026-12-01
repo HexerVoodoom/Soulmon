@@ -1,3 +1,4 @@
+import { isDesktopStore } from '../../utils/desktopStore';
 import type { CSSProperties } from 'react';
 import { sm2Button, sm2Hint, sm2Text } from '../form/FormKit';
 import { sheetCard, sheetCardTitle } from '../nav/sheetKit';
@@ -123,6 +124,8 @@ export function RegenAparencia({ language, state, currentUrl, newUrl }: RegenApa
             <button type="button" data-regen-yes style={{ ...sm2Button('primary'), flex: 1 }} onClick={state.confirm}>{L(T.confirmYes)}</button>
           </div>
         </>
+      ) : av === 'no-credits' && isDesktopStore() ? (
+        <p style={{ ...sm2Hint, margin: 0 }}>{noticeText({ why: 'no-credits' } as RegenNotice, isPt)}</p>
       ) : (
         <button
           type="button"

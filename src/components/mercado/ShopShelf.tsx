@@ -1,3 +1,4 @@
+import { isDesktopStore } from '../../utils/desktopStore';
 import { missionsInQueueOrder } from '../../utils/missionOrder';
 import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react';
 import { bitsStyle, emblemStyle, BITS_PACKS, BITS_PACK_DAILY_CAP, CREDIT_COLOR, EMBLEMS_PER_LOSS, EMBLEMS_PER_WIN, MINIGAME_BITS_PER_DAY, type BitsPack, type CurrencyId } from '../../utils/currencies';
@@ -27,6 +28,7 @@ import type { SlotId } from '../../utils/petStage';
 import { decorBlockReason, decorReasonText, decorRuleText } from '../../utils/decorRules';
 import type { WeeklyMission, WeeklyMissionId } from '../../utils/weeklyMissions';
 import type { Language } from '../../utils/i18n';
+import { tx } from '../../utils/i18n';
 
 /**
  * A PRATELEIRA — as peças da loja, reempacotadas para morar dentro do
@@ -112,7 +114,7 @@ export function CurrencyBalance({ currency, value, language }: { currency: Curre
       <p data-balance="emblems" style={{ margin: 0, display: 'flex', alignItems: 'center', gap: 4 }}>
         <HonorIcon size={ICON_INLINE} />
         <span className="sm2-num" style={emblemNum}>{value}</span>
-        <span style={{ ...unitStyle, marginLeft: 2 }}>{isPt ? 'Honra' : 'Honor'}</span>
+        <span style={{ ...unitStyle, marginLeft: 2 }}>{tx('Honra', 'Honor')}</span>
       </p>
     );
   }
@@ -121,7 +123,7 @@ export function CurrencyBalance({ currency, value, language }: { currency: Curre
       <p data-balance="credits" style={{ ...sm2Text, margin: 0, display: 'flex', alignItems: 'center', gap: 4 }}>
         <CreditIcon size={ICON_INLINE} style={{ flexShrink: 0 }} />
         <span className="sm2-num">{value}</span>
-        <span style={{ ...unitStyle, marginLeft: 2 }}>{isPt ? 'Créditos' : 'Credits'}</span>
+        <span style={{ ...unitStyle, marginLeft: 2 }}>{tx('Créditos', 'Credits')}</span>
       </p>
     );
   }
@@ -184,7 +186,7 @@ export function ShopStatus({ flash, idle, language }: { flash: ShopFlash | null;
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
       {status}
-      <InfoTip language={language} label={language === 'pt-BR' ? 'Sobre esta moeda' : 'About this currency'} align="left" style={{ minHeight: 24 }}>
+      <InfoTip language={language} label={tx('Sobre esta moeda', 'About this currency')} align="left" style={{ minHeight: 24 }}>
         {idle}
       </InfoTip>
     </div>
@@ -296,7 +298,7 @@ export function ShopShelf({
     const m = MISSIONS.find(x => x.id === missionId);
     if (!m) return '';
     const cur = Math.min(missionProgress[m.id] ?? 0, m.target);
-    if (cur >= m.target && missionClaimed && !missionClaimed.includes(m.id)) return isPt ? 'Cumprida: resgate em Missões (!) › Conquistas' : 'Done: claim it in Missions (!) › Achievements';
+    if (cur >= m.target && missionClaimed && !missionClaimed.includes(m.id)) return tx('Cumprida: resgate em Missões (!) › Conquistas', 'Done: claim it in Missions (!) › Achievements');
     /* WP4.12 (achado E4) — ZERO NÃO É PROGRESSO, é a ausência dele. */
     const prog = m.target > 1 && cur > 0 ? ` · ${cur}/${m.target}` : '';
     return `${isPt ? m.descPt : m.descEn}${prog}`;
@@ -355,7 +357,7 @@ export function ShopShelf({
     const action = unlocked ? () => setPicked(item) : undefined;
 
     const status = owned
-      ? (equipped ? (isPt ? 'Equipado' : 'Equipped') : (isPt ? 'Equipar' : 'Equip'))
+      ? (equipped ? (tx('Equipado', 'Equipped')) : (tx('Equipar', 'Equip')))
       : null;
 
     const sub = !unlocked ? lockLine(item)
@@ -371,7 +373,7 @@ export function ShopShelf({
         aria-disabled={unlocked ? undefined : true}
         tabIndex={unlocked ? undefined : -1}
         aria-label={unlocked
-          ? `${name} — ${owned ? status : `${item.price} ${isEmblem ? (isPt ? 'Honra' : 'Honor') : 'Bits'}`}`
+          ? `${name} — ${owned ? status : `${item.price} ${isEmblem ? (tx('Honra', 'Honor')) : 'Bits'}`}`
           : `${name} — ${isPt ? 'bloqueado' : 'locked'}: ${lockLine(item)}`}
         style={{
           display: 'flex', alignItems: 'center', gap: 10, width: '100%',
@@ -413,7 +415,7 @@ export function ShopShelf({
           )
         ) : isEmblem ? (
           <span className="sm2-num" style={{ ...emblemNum, display: 'inline-flex', alignItems: 'baseline', gap: 4, whiteSpace: 'nowrap', flex: 'none', color: affordable ? emblemNum.color : 'var(--sm2-muted)' }}>
-            {item.price}<span style={unitStyle}>{isPt ? 'Honra' : 'Honor'}</span>
+            {item.price}<span style={unitStyle}>{tx('Honra', 'Honor')}</span>
           </span>
         ) : discounts?.[item.id] ? (
           <span data-shop-discount={discounts[item.id].pct} style={{ display: 'inline-flex', flexDirection: 'column', alignItems: 'flex-end', gap: 2, flex: 'none' }}>
@@ -434,19 +436,19 @@ export function ShopShelf({
     <div data-shop-shelf={currency} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sm2-space-2, 8px)' }}>
       {!hideDecorRule && shelf.some(i => i.kind === 'furniture') && <DecorRuleLine language={language} />}
       {shelf.length === 0
-        ? <p style={{ ...sm2Hint, textAlign: 'center', padding: '16px 0', margin: 0 }}>{emptyHint ?? (isPt ? 'Nada por aqui ainda.' : 'Nothing here yet.')}</p>
+        ? <p style={{ ...sm2Hint, textAlign: 'center', padding: '16px 0', margin: 0 }}>{emptyHint ?? (tx('Nada por aqui ainda.', 'Nothing here yet.'))}</p>
         : (
           <>
             {/* REGISTRO §122 (19/10/2026): sem seção de promoção/"For sale". O que a pessoa já tem fica numa seção própria no topo (H7); o resto é a lista normal. */}
             {owned.length > 0 && (
-              <section data-shop-owned aria-label={isPt ? 'Já são seus' : 'Already yours'} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sm2-space-2, 8px)' }}>
-                <h3 style={groupHead}>{isPt ? 'Já são seus' : 'Already yours'}</h3>
+              <section data-shop-owned aria-label={tx('Já são seus', 'Already yours')} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sm2-space-2, 8px)' }}>
+                <h3 style={groupHead}>{tx('Já são seus', 'Already yours')}</h3>
                 {owned.map(renderItem)}
               </section>
             )}
             {afterOwned}
             {forSale.length === 0
-              ? <p style={{ ...sm2Hint, textAlign: 'center', padding: '16px 0', margin: 0 }}>{isPt ? 'Tudo daqui já é seu.' : 'Everything here is already yours.'}</p>
+              ? <p style={{ ...sm2Hint, textAlign: 'center', padding: '16px 0', margin: 0 }}>{tx('Tudo daqui já é seu.', 'Everything here is already yours.')}</p>
               : forSale.map(renderItem)}
             {atEnd}
           </>
@@ -468,7 +470,7 @@ export function ShopShelf({
         bitsPrice={(v, dim) => <Bits value={v} dim={dim} />}
         emblemPrice={(v, dim) => (
           <span className="sm2-num" style={{ ...emblemNum, display: 'inline-flex', alignItems: 'baseline', gap: 4, whiteSpace: 'nowrap', color: dim ? 'var(--sm2-muted)' : emblemNum.color }}>
-            {v}<span style={unitStyle}>{isPt ? 'Honra' : 'Honor'}</span>
+            {v}<span style={unitStyle}>{tx('Honra', 'Honor')}</span>
           </span>
         )}
       />
@@ -498,9 +500,9 @@ export function DecorRuleLine({ language }: { language: Language }) {
   const t = decorRuleText(language === 'pt-BR');
   return (
     <div data-decor-rule style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-      <p style={{ ...sm2Text, margin: 0, fontWeight: 500 }}>{language === 'pt-BR' ? 'Regra da decoração' : 'Decoration rule'}</p>
+      <p style={{ ...sm2Text, margin: 0, fontWeight: 500 }}>{tx('Regra da decoração', 'Decoration rule')}</p>
       {/* I13 (02/10/2026): a regra inteira mora atrás do "?" (texto único em `decorRules`). */}
-      <InfoTip language={language} label={language === 'pt-BR' ? 'Como funciona a decoração' : 'How decoration works'} align="right">
+      <InfoTip language={language} label={tx('Como funciona a decoração', 'How decoration works')} align="right">
         <span style={{ display: 'block', fontWeight: 500 }}>{t.limit}</span>
         <span style={{ display: 'block', marginTop: 6 }}>{t.scenes}</span>
       </InfoTip>
@@ -510,8 +512,8 @@ export function DecorRuleLine({ language }: { language: Language }) {
 
 /** Nome da moeda, para a linha de saldo da confirmação. */
 function unitName(currency: CurrencyId, isPt: boolean): string {
-  if (currency === 'emblems') return isPt ? 'Honra' : 'Honor';
-  if (currency === 'credits') return isPt ? 'Créditos' : 'Credits';
+  if (currency === 'emblems') return tx('Honra', 'Honor');
+  if (currency === 'credits') return tx('Créditos', 'Credits');
   return 'Bits';
 }
 
@@ -521,7 +523,7 @@ export function PurchaseQuestion({ name, price, currency, isPt }: {
 }) {
   return (
     <>
-      {isPt ? 'Comprar ' : 'Buy '}<strong>{name}</strong>{isPt ? ' por ' : ' for '}
+      {tx('Comprar ', 'Buy ')}<strong>{name}</strong>{tx(' por ', ' for ')}
       <span className="sm2-num">{price}</span> {unitName(currency, isPt)}?
     </>
   );
@@ -552,21 +554,21 @@ export function PurchaseConfirmSheet({ open, language, question, balance, cost, 
   const unit = unitName(currency, isPt);
   const row: CSSProperties = { ...sm2Text, margin: 0, display: 'flex', justifyContent: 'space-between', gap: 12 };
   return (
-    <ModalSheet open={open} moldura="dono" fundoVazio title={isPt ? 'Confirmar compra' : 'Confirm purchase'} onClose={onCancel} language={language} maxWidth={420}>
+    <ModalSheet open={open} moldura="dono" fundoVazio title={tx('Confirmar compra', 'Confirm purchase')} onClose={onCancel} language={language} maxWidth={420}>
       <div data-purchase-confirm className="sm2-nova-corpo" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
         <BackArrow onClick={onCancel} language={language} style={{ margin: '-8px 0 -4px -10px' }} />
         <p data-purchase-question style={{ ...sm2Text, margin: 0, fontWeight: 500 }}>{question}</p>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-          <p style={row}><span style={sm2Hint}>{isPt ? 'Custo' : 'Cost'}</span><span className="sm2-num" data-purchase-cost>{cost} {unit}</span></p>
-          <p style={row}><span style={sm2Hint}>{isPt ? 'Saldo agora' : 'Balance now'}</span><span className="sm2-num">{balance} {unit}</span></p>
-          <p style={row}><span style={sm2Hint}>{isPt ? 'Saldo depois' : 'Balance after'}</span><span className="sm2-num" data-purchase-after>{Math.max(0, balance - cost)} {unit}</span></p>
+          <p style={row}><span style={sm2Hint}>{tx('Custo', 'Cost')}</span><span className="sm2-num" data-purchase-cost>{cost} {unit}</span></p>
+          <p style={row}><span style={sm2Hint}>{tx('Saldo agora', 'Balance now')}</span><span className="sm2-num">{balance} {unit}</span></p>
+          <p style={row}><span style={sm2Hint}>{tx('Saldo depois', 'Balance after')}</span><span className="sm2-num" data-purchase-after>{Math.max(0, balance - cost)} {unit}</span></p>
         </div>
         <div style={{ display: 'flex', gap: 8 }}>
           <button type="button" data-purchase-cancel onClick={onCancel} style={{ ...sm2Button('outline'), flex: 1 }}>
-            {isPt ? 'Cancelar' : 'Cancel'}
+            {tx('Cancelar', 'Cancel')}
           </button>
           <button type="button" data-purchase-ok onClick={onConfirm} style={{ ...sm2Button('primary'), flex: 1 }}>
-            {isPt ? 'Confirmar' : 'Confirm'}
+            {tx('Confirmar', 'Confirm')}
           </button>
         </div>
       </div>
@@ -593,8 +595,8 @@ export function HowToEarnSheet({ item, currency, language, onClose }: {
   const name = item ? (isPt ? item.namePt : item.nameEn) : '';
   const isEmblem = currency === 'emblems';
   const title = isEmblem
-    ? (isPt ? 'Como conseguir Honra' : 'How to get Honor')
-    : (isPt ? 'Como conseguir Bits' : 'How to get Bits');
+    ? (tx('Como conseguir Honra', 'How to get Honor'))
+    : (tx('Como conseguir Bits', 'How to get Bits'));
   const ways: { key: string; icon: string; text: string }[] = isEmblem
     ? [
         {
@@ -605,9 +607,7 @@ export function HowToEarnSheet({ item, currency, language, onClose }: {
         },
         {
           key: 'semana', icon: 'flag',
-          text: isPt
-            ? 'As missões da semana, também no Torneio, pagam Honra.'
-            : "The week's missions, also in the Tournament, pay Honor.",
+          text: tx('As missões da semana, também no Torneio, pagam Honra.', "The week's missions, also in the Tournament, pay Honor."),
         },
       ]
     : [
@@ -641,7 +641,7 @@ export function HowToEarnSheet({ item, currency, language, onClose }: {
           ))}
         </ul>
         <button type="button" data-how-to-earn-ok onClick={onClose} style={{ ...sm2Button('primary'), width: '100%' }}>
-          {isPt ? 'Entendi' : 'Got it'}
+          {tx('Entendi', 'Got it')}
         </button>
       </div>
     </ModalSheet>
@@ -690,7 +690,7 @@ export function CreditExchange({ language, credits, onExchangeCredits, onRecover
       <p style={{ ...sm2Text, margin: 0, display: 'flex', alignItems: 'center', gap: 6 }}>
         <CreditIcon size={ICON_INLINE} style={{ flexShrink: 0 }} />
         {/* O saldo já aparece no canto da folha (dono, 25/11/2026): aqui só o título. */}
-        <span>{isPt ? 'Pacotes de Bits' : 'Bits packs'}</span>
+        <span>{tx('Pacotes de Bits', 'Bits packs')}</span>
       </p>
       <div data-bits-packs style={{ display: 'grid', gridTemplateColumns: `repeat(${BITS_PACKS.length}, minmax(0, 1fr))`, gap: 6 }}>
         {BITS_PACKS.map(pack => {
@@ -698,7 +698,7 @@ export function CreditExchange({ language, credits, onExchangeCredits, onRecover
           const why = bitsPackBlockedLabel(pack, credits, left, isPt);
           const can = why === null && exchanging === null;
           const off = bitsPackDiscountLabel(pack);
-          const brl = isPt ? bitsPackBrlEstimate(pack) : null;
+          const brl = isPt && !isDesktopStore() ? bitsPackBrlEstimate(pack) : null;
           return (
             <button
               key={pack.id}
@@ -730,15 +730,15 @@ export function CreditExchange({ language, credits, onExchangeCredits, onRecover
           );
         })}
       </div>
-      {faltaSaldo && onGetCredits && (
+      {faltaSaldo && onGetCredits && !isDesktopStore() && (
         <button type="button" data-get-credits onClick={onGetCredits} style={{ ...sm2Button('outline', false, 'sm'), alignSelf: 'flex-start', gap: 6 }}>
           <CreditIcon size={ICON_INLINE} style={{ flexShrink: 0 }} />
-          {isPt ? 'Comprar Créditos' : 'Get Credits'}
+          {tx('Comprar Créditos', 'Get Credits')}
         </button>
       )}
       <p data-exchange-room style={{ ...sm2Hint, margin: 0 }}>
         {isPt
-          ? `Até ${BITS_PACK_DAILY_CAP} Bits por dia em pacotes. Hoje ainda cabem ${left} Bits. Os valores em reais são estimados; o preço real é o da Play.`
+          ? `Até ${BITS_PACK_DAILY_CAP} Bits por dia em pacotes. Hoje ainda cabem ${left} Bits.${isDesktopStore() ? '' : ' Os valores em reais são estimados; o preço real é o da Play.'}`
           : `Up to ${BITS_PACK_DAILY_CAP} Bits a day in packs. ${left} Bits still fit today.`}
       </p>
       <PurchaseConfirmSheet
@@ -746,8 +746,8 @@ export function CreditExchange({ language, credits, onExchangeCredits, onRecover
         language={language}
         question={pending
           ? <>
-              {isPt ? 'Trocar ' : 'Swap '}<span className="sm2-num">{pending.credits}</span>
-              {isPt ? ' Créditos por ' : ' Credits for '}<span className="sm2-num">{pending.bits}</span> Bits?
+              {tx('Trocar ', 'Swap ')}<span className="sm2-num">{pending.credits}</span>
+              {tx(' Créditos por ', ' Credits for ')}<span className="sm2-num">{pending.bits}</span> Bits?
             </>
           : null}
         balance={credits}
@@ -776,7 +776,7 @@ export function WeeklyMissionList({ language, weeklyMissions, onClaimWeekly, nav
 }) {
   const isPt = language === 'pt-BR';
   if (weeklyMissions.length === 0) {
-    return <p style={{ ...sm2Hint, textAlign: 'center', padding: '16px 0', margin: 0 }}>{isPt ? 'As missões da semana aparecem aqui.' : "This week's missions show up here."}</p>;
+    return <p style={{ ...sm2Hint, textAlign: 'center', padding: '16px 0', margin: 0 }}>{tx('As missões da semana aparecem aqui.', "This week's missions show up here.")}</p>;
   }
   return (
     <MissionCardList attrs={{ 'data-weekly-missions': '' }}>

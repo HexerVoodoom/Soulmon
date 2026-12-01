@@ -11,16 +11,49 @@
 // que a página leia nada do Electron nem execute nada no processo principal —
 // e o token vai só para a memória do main process, nunca para disco.
 const { contextBridge, ipcRenderer } = require('electron');
-const { expDoJwtMs } = require('./jwtExp.js');
+
+// `exp` lido do próprio JWT (QA rodada 2, segurança §10): payload base64url com
+// `exp` em segundos. Não verifica assinatura (isso é do servidor). Mora AQUI
+// porque preload em sandbox não consegue `require` de arquivo local.
+/**
+ * @param {unknown} token
+ * @returns {number | null} validade em ms (epoch), ou `null` se o token não
+ *   tiver a forma `a.b.c` com `exp` numérico positivo no payload.
+ */
+function expDoJwtMs(token) {
+  try {
+    const partes = String(token).split('.');
+    if (partes.length !== 3) return null;
+    const b64 = partes[1].replace(/-/g, '+').replace(/_/g, '/');
+    const pad = b64 + '='.repeat((4 - (b64.length % 4)) % 4);
+    const payload = JSON.parse(Buffer.from(pad, 'base64').toString('utf8'));
+    const exp = Number(payload && payload.exp);
+    return Number.isFinite(exp) && exp > 0 ? exp * 1000 : null;
+  } catch {
+    return null;
+  }
+}
 
 /**
  * Validade do ID token do Firebase por contrato do SDK: 1h. Só usada quando o
  * app não manda `expiresAt` legível E o próprio token não traz `exp` legível
- * (`jwtExp.js`, QA rodada 2 §10). Validade DESCONHECIDA é "vence em 1h",
+ * (`expDoJwtMs`, QA rodada 2 §10). Validade DESCONHECIDA é "vence em 1h",
  * nunca "nunca vence": até 22/09/2026 ela colapsava em `exp: 0` e `main.js` ›
  * `auth-get` lia zero como sessão eterna (QA rodada 1 §5).
  */
 const DEFAULT_TOKEN_TTL_MS = 60 * 60 * 1000;
+
+// Soulmon andando na tela (src/utils/desktopPet.ts). No overlay antigo o
+// processo principal ignora o pedido.
+contextBridge.exposeInMainWorld('soulmonDesktopPet', {
+  isOut: () => ipcRenderer.invoke('pet-is-out'),
+  walk: (sprite, facesLeft) => ipcRenderer.send('pet-set-out', { sprite, facesLeft }),
+  onChange(cb) {
+    const ouvir = (_e, out) => cb(out);
+    ipcRenderer.on('pet-out-changed', ouvir);
+    return () => ipcRenderer.removeListener('pet-out-changed', ouvir);
+  },
+});
 
 contextBridge.exposeInMainWorld('soulmonDesktopAuth', {
   /** Marca de presença: o app web usa isto pra saber que roda no desktop. */

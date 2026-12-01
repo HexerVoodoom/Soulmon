@@ -1,3 +1,4 @@
+import { isDesktopStore } from '../utils/desktopStore';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { usePrefersReducedMotion } from './ui/Viewport';
 import { CRIACAO_ART } from '../utils/criacaoEvolucaoArt';
@@ -171,12 +172,13 @@ export function OvoCristal({ language, comprado, ocupado, onConhecer, onGuia, on
         </button>
       ) : acordado ? (
         <div data-ovo-botoes className="sm2-sheet-fade" style={{ width: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}>
-          <button type="button" data-ovo-conhecer style={{ ...sm2Button('primary', ocupado), width: '100%' }}
+          {!isDesktopStore() && <button type="button" data-ovo-conhecer style={{ ...sm2Button('primary', ocupado), width: '100%' }}
             onClick={onConhecer} disabled={ocupado}>
             {isPt ? 'Conhecer o seu Soulmon' : 'Meet your Soulmon'}
-          </button>
+          </button>}
+          {/* Steam: sem compra, o guia é o único caminho e vira o primário. */}
           <button type="button" data-ovo-guia data-ovo-link
-            style={{
+            style={isDesktopStore() ? { ...sm2Button('primary', ocupado), width: '100%' } : {
               ...sm2Hint, background: 'none', border: 'none', margin: 0, padding: '0 12px', minHeight: 44,
               cursor: ocupado ? 'default' : 'pointer', textDecoration: 'underline', textUnderlineOffset: 3,
             }}
