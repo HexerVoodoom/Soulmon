@@ -304,6 +304,8 @@ interface SoulmonOnboardingProps {
 
 /** Quanto a oferta do Soul Link espera o servidor dizer se a conta já paga. */
 const ACESSO_ESPERA_MS = 4000;
+/** Marca de sessão: a leitura do rookie já recarregou a página uma vez. */
+const LEITURA_RECARREGOU = 'soulmon-leitura-recarregou';
 
 /**
  * WP1.1 — quanto o reveal espera pelo desenho antes de seguir só com o texto.
@@ -981,6 +983,8 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
   /** O servidor CONFIRMOU a vaga do rookie exclusivo. Sem resposta = sem promessa. */
   const [vaga, setVaga] = useState(false);
   const [erroLeitura, setErroLeitura] = useState(false);
+  const vagaEmVoo = useRef<Promise<boolean> | null>(null);
+  const falhasLeitura = useRef(0);
   useEffect(() => {
     if (!inicioBBLigado() || step !== CHOICE_STEP || comprado || !authEmail) return;
     let cancelado = false;
@@ -988,9 +992,11 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
     void Promise.all([fetchEntitlement().catch(() => null), Promise.resolve(fetchBetaFull()).catch(() => false)]).then(([ent, beta]) => {
       if (cancelado) return;
       if (ent?.tier !== 'paid' && !beta) {
-        void pedirVagaRookie().then(ok => {
+        vagaEmVoo.current = pedirVagaRookie();
+        void vagaEmVoo.current.then(ok => {
+          // A vaga já foi gasta no servidor: o `ok` vale mesmo depois de a pessoa sair da oferta.
+          if (ok) setVaga(true);
           if (cancelado) return;
-          setVaga(ok);
           setAcessoConferido(true);
         });
         return;
@@ -1599,27 +1605,40 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
 
     // Defensivo: a geracao ja apagou o rascunho; o demo nunca cria um.
     clearOracleDraft();
-    // O trecho do portao acabou. Rascunho velho aqui faria uma instalacao
-    // seguinte retomar um portao que esta pessoa ja atravessou.
-    clearGateDraft();
     const catalogChoice = { areas, struggles, strengths, itemIds: starterKept.map(i => i.id) };
     const firstTask = firstTaskFrom(firstTaskValue, areas, isPt) ?? undefined;
     const restWindow = isUpgrade ? undefined : onboardingSleepWindow(sleepStart, sleepEnd);
     if (flow === 'demo' && demoCharacterId) {
       let rookieExclusivo: RookieExclusivo | undefined;
-      if (vaga) {
-        // A promessa depende deste prompt ficar no save: sem ele não se entra; o toque tenta de novo.
+      // Reserva ainda em voo: espera a resposta (com teto) para não gastar a vaga sem entregar.
+      const temVaga = vaga || (!!vagaEmVoo.current && await Promise.race([
+        vagaEmVoo.current,
+        new Promise<boolean>(r => window.setTimeout(() => r(false), REVEAL_WAIT_MS)),
+      ]));
+      if (temVaga) {
+        // A promessa depende deste prompt no save: 1ª falha pede outro toque; 2ª recarrega uma vez (o import volta); depois, entra.
         try {
           const st = (await lerOraculo(testAnswers)).r.creature.stages.find(x => x.stage === 'rookie');
           if (!st?.imagePrompt) throw new Error('sem prompt de rookie');
           rookieExclusivo = { imagePrompt: st.imagePrompt, imagePromptFallback: st.imagePromptFallback };
         } catch (err) {
           console.error('rookie exclusivo: leitura falhou', err);
-          setErroLeitura(true);
-          setSubmitting(false);
-          return;
+          let recarregou = false;
+          try { recarregou = sessionStorage.getItem(LEITURA_RECARREGOU) === '1'; } catch { recarregou = true; }
+          if (!recarregou) {
+            if (++falhasLeitura.current >= 2) {
+              try { sessionStorage.setItem(LEITURA_RECARREGOU, '1'); window.location.reload(); return; } catch { /* sem sessionStorage: segue e entra */ }
+            } else {
+              setErroLeitura(true);
+              setSubmitting(false);
+              return;
+            }
+          }
         }
       }
+      // O trecho do portao acabou. Rascunho velho aqui faria uma instalacao
+      // seguinte retomar um portao que esta pessoa ja atravessou.
+      clearGateDraft();
       await onComplete({
         rookieExclusivo,
         mode: 'demo',
@@ -1638,6 +1657,7 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
         soulTestAnswers: testAnswers,
       });
     } else if (result) {
+      clearGateDraft();
       await onComplete({
         mode: 'oracle',
         userName: nickname.trim(),

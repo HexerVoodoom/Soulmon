@@ -9,11 +9,12 @@
  * Nunca há ovo, reveal, batismo nem "pronto para chocar" no onboarding novo; o "Me empreste um Soulmon guia" saiu.
  */
 import { describe, it, expect, vi, beforeAll, beforeEach, afterEach } from 'vitest';
-import { screen, fireEvent, act } from '@testing-library/react';
+import { screen, fireEvent, act, cleanup } from '@testing-library/react';
 import { renderWithCss, installFakeStorage } from '../test/renderEnv';
 import { SoulmonOnboarding, SOUL_LINK_ARTE, type OnboardingCompleteData } from './SoulmonOnboarding';
 import { atravessarPerguntasIniciais } from '../test/metasOnboarding';
 import { STARTER_IDS } from '../utils/sprites';
+import { readGateDraft } from '../utils/gateDraft';
 import { FLASH_DESCE_MS, FLASH_SOBE_MS, MERGULHO_ARQUIVO, MERGULHO_ESPERA_MS } from './onboarding/mergulho/Mergulho';
 
 const compra = vi.hoisted(() => ({ purchase: vi.fn() }));
@@ -23,7 +24,11 @@ vi.mock('../utils/playBilling', async (importOriginal) => {
 });
 
 /** `email` null = sem auth (padrão); `vaga` = o que o servidor responde ao pedido de vaga. */
-const conta = vi.hoisted(() => ({ email: null as string | null, vaga: false }));
+const conta = vi.hoisted(() => ({ email: null as string | null, vaga: false as boolean | Promise<boolean>, leituraFalha: false }));
+vi.mock('../utils/soulProfile', async (importOriginal) => {
+  const orig = await importOriginal<typeof import('../utils/soulProfile')>();
+  return { ...orig, buildSoulProfile: (...a: Parameters<typeof orig.buildSoulProfile>) => { if (conta.leituraFalha) throw new Error('leitura'); return orig.buildSoulProfile(...a); } };
+});
 vi.mock('../utils/auth', async (importOriginal) => {
   const orig = await importOriginal<typeof import('../utils/auth')>();
   return { ...orig, isAuthConfigured: () => !!conta.email, getCurrentEmail: async () => conta.email };
@@ -182,7 +187,7 @@ describe('Início BB — vaga do rookie exclusivo', () => {
     window.matchMedia = ((q: string) => ({ matches: false, media: q, onchange: null, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, dispatchEvent: () => false })) as unknown as typeof window.matchMedia;
     vi.useFakeTimers();
   });
-  afterEach(() => { conta.email = null; conta.vaga = false; vi.useRealTimers(); vi.unstubAllGlobals(); });
+  afterEach(() => { conta.email = null; conta.vaga = false; conta.leituraFalha = false; vi.useRealTimers(); vi.unstubAllGlobals(); });
 
   async function ateAOfertaLogado(onComplete: (d: OnboardingCompleteData) => void) {
     renderWithCss(<SoulmonOnboarding onComplete={onComplete} />);
@@ -209,6 +214,50 @@ describe('Início BB — vaga do rookie exclusivo', () => {
     await vi.waitFor(() => expect(onComplete).toHaveBeenCalled(), { timeout: 45_000 });
     const d = onComplete.mock.calls[0][0] as Extract<OnboardingCompleteData, { mode: 'demo' }>;
     expect(!!d.rookieExclusivo?.imagePrompt).toBe(vaga);
+  }, 60_000);
+
+  it('reserva em voo: "Agora não" e "Entrar" não perdem a vaga confirmada depois', async () => {
+    let responder: (ok: boolean) => void = () => {};
+    conta.vaga = new Promise<boolean>(r => { responder = r; });
+    const onComplete = vi.fn();
+    await ateAOfertaLogado(onComplete);
+    fireEvent.click(btn('Not now'));
+    vi.useRealTimers();
+    fireEvent.click(btn('Enter'));
+    await act(async () => { responder(true); });
+    await vi.waitFor(() => expect(onComplete).toHaveBeenCalled(), { timeout: 45_000 });
+    expect(onComplete.mock.calls[0][0].rookieExclusivo?.imagePrompt).toBeTruthy();
+  }, 60_000);
+
+  it('leitura falha sempre: avisa na 1ª e na 2ª recarrega uma vez; falhando de novo, entra e apaga o rascunho', async () => {
+    conta.vaga = true; conta.leituraFalha = true;
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const onComplete = vi.fn();
+    const reload = vi.fn();
+    sessionStorage.clear();
+    vi.stubGlobal('location', Object.assign(new URL(window.location.href), { reload }));
+    await ateAOfertaLogado(onComplete);
+    fireEvent.click(btn('Not now'));
+    vi.useRealTimers();
+    fireEvent.click(btn('Enter'));
+    await vi.waitFor(() => expect(screen.getByRole('alert')).toBeTruthy(), { timeout: 45_000 });
+    expect(onComplete).not.toHaveBeenCalled();
+    await act(async () => { fireEvent.click(btn('Enter')); });
+    await vi.waitFor(() => expect(reload).toHaveBeenCalledTimes(1), { timeout: 45_000 });
+    expect(onComplete).not.toHaveBeenCalled();
+    expect(readGateDraft()?.testAnswers).toBeTruthy(); // só nesta janela, para o recarregamento
+    // Recarregou: monta de novo, retoma pelo rascunho, e a próxima falha entra.
+    cleanup();
+    renderWithCss(<SoulmonOnboarding onComplete={onComplete} />);
+    await vi.waitFor(() => expect(btn('Not now')).toBeTruthy(), { timeout: 10_000 });
+    fireEvent.click(btn('Not now'));
+    await act(async () => { fireEvent.click(btn('Enter')); });
+    await vi.waitFor(() => expect(onComplete).toHaveBeenCalled(), { timeout: 45_000 });
+    expect(reload).toHaveBeenCalledTimes(1);
+    expect(onComplete.mock.calls[0][0].rookieExclusivo).toBeUndefined();
+    expect(readGateDraft()).toBeFalsy();
+    sessionStorage.clear();
+    vi.restoreAllMocks();
   }, 60_000);
 });
 
