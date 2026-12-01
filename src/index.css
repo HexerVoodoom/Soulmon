@@ -5272,7 +5272,7 @@ details[open] > .sm2-details-summary .sm2-details-chevron { transform: rotate(18
 .sm2-splash-pix { margin: 0; font-size: var(--sm2-text-sm); letter-spacing: .16em; color: var(--sm2-muted); text-transform: uppercase; }
 /* A INTRO dentro do mesmo visor: o vídeo `cover`, o corvo (ilustração 512²
    a 128 = 0,25×, `image-rendering: auto` — como o `bg-room`) e o wordmark
-   Silkscreen 20; "TAP TO SKIP" 14 `muted` no pé, dentro do alvo. */
+   Silkscreen 20; "Skip" (`.sm2-pular`) no canto, dentro do alvo. */
 .sm2-splash-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
 .sm2-splash-raven { width: 128px; height: 128px; display: block; image-rendering: auto; }
 .sm2-splash-wordmark { margin: 0; font-family: inherit; font-size: var(--sm2-text-lg); font-weight: 400; letter-spacing: .12em; line-height: 1.2; text-transform: uppercase; color: var(--sm2-primary-ink); }
@@ -8400,6 +8400,7 @@ html:not([data-ui="minimal"]) .sm2-moldura-modal--correio .sm2-area-back[data-ba
 .sm2-loading-popup-caixa > img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .sm2-loading-popup-caixa > .sm2-loading-combate-texto { top: 59%; bottom: 9%; height: auto; left: 13%; right: 13%; padding: 0; gap: 8px; justify-content: safe center; overflow-y: auto; }
 .sm2-loading-popup-caixa .sm2-loading-dica { font-size: var(--sm2-text-sm); line-height: 1.35; }
+.sm2-pular { position: absolute; right: 16px; top: calc(16px + env(safe-area-inset-top, 0px)); z-index: 2; display: flex; align-items: center; justify-content: center; min-width: 72px; min-height: 44px; padding: 0; border: 0; background: none; color: var(--sm2-primary-ink); font-family: var(--sm2-font-text); font-size: var(--sm2-text-md); text-decoration: underline; text-underline-offset: 4px; text-shadow: 0 1px 3px rgba(0,0,0,.9), 0 0 8px rgba(0,0,0,.9); cursor: pointer; }
 .sm2-loading-quadro { container-type: size; }
 .sm2-loading-quadro > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
 .sm2-loading-texto { position: absolute; left: 12%; right: 12%; top: 22%; height: 48%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3cqh; text-align: center; overflow: hidden; }

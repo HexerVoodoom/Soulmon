@@ -1,5 +1,7 @@
 // ---------------------------------------------------------------------------
-// O PLANTIO DO CLÃ (D-14..D-17). UMA planta por clã por ESTAÇÃO.
+// O PLANTIO DO CLÃ (D-14..D-17). UMA planta por clã por ESTAÇÃO, e UMA POR VEZ (dono, 30/11/2026): enquanto a última
+// plantada não amadurece ela segue sendo cuidada, mesmo em outra estação; só madura é que a seguinte se planta. Se a
+// espécie da estação já completou num ano anterior, o mesmo botão é "melhorar" (`upgrade`: mesma ação, nível +1).
 //
 // CALENDÁRIO FIXO (hemisfério SUL, dono brasileiro; sem fuso, pelo dia do jogador):
 //   primavera set-nov = cerejeira (cerejeira+acácia) · verão dez-fev = cacto (cacto+coqueiro)
@@ -34,7 +36,7 @@ import { semanaDoDia, numDia, diaDeNum } from './_coop.js';
 
 export const PLANTIO_TTL = 86400 * 400;
 export const PLANTIO_DIAS = 14;
-export const PLANTIO_HIST_MAX = 120;
+export const PLANTIO_HIST_MAX = 400; // = dias do TTL: a planta pode atravessar estações sem perder dia cuidado
 export const ARVORE_TIER_MAX = 3;
 export const ARVORE_NIVEL_MAX = 9;
 
@@ -161,11 +163,12 @@ async function registrarCompleta(env, gid, planta) {
   await kvOrThrow(env).put(arvoresKey(gid), JSON.stringify({ ...raw, completas }));
 }
 
-/** Planta a espécie da estação de `hoje`. `{ok:false, reason:'already-planted'}` se já há planta nesta estação. */
-export async function plantar(env, gid, save, hoje) {
-  const est = estacaoDoDia(hoje);
-  const atual = await lerPlanta(env, gid);
+/** Planta a espécie da estação de `hoje`. `reason`: 'already-planted' (já há planta desta estação) | 'not-grown' (a última ainda cresce). */
+export async function plantar(env, g, save, hoje) {
+  const { est, planta: atual, cresc } = await estado(env, g, hoje);
   if (atual && atual.season === est.key) return { ok: false, reason: 'already-planted' };
+  if (atual && !cresc.mature) return { ok: false, reason: 'not-grown' };
+  const gid = g.id;
   const { nivel, tier } = arvoreDe((await lerCompletas(env, gid))[est.especie], est.ano);
   const planta = { v: 1, season: est.key, species: est.especie, plantedDay: hoje, by: save, nivel, tier };
   await kvOrThrow(env).put(plantioKey(gid), JSON.stringify(planta), { expirationTtl: PLANTIO_TTL });
@@ -182,7 +185,10 @@ async function estado(env, g, hoje) {
   const cresc = avaliarCrescimento({ plantedDay: planta.plantedDay, today: hoje, membros, membro });
   // A planta da estação passada também é avaliada: é a última chance de anotar que ela completou antes do próximo plantio.
   if (cresc.mature) await registrarCompleta(env, g.id, planta);
-  if (planta.season !== est.key) return { est, planta: null };
+  // Já anotada como completa não "desamadurece" (quem regou pode ter saído do clã).
+  else if ((await lerCompletas(env, g.id))[planta.species]?.includes(+planta.season.slice(0, 4))) Object.assign(cresc, { mature: true, cared: PLANTIO_DIAS });
+  // Sai de cena só a madura de outra estação que amadureceu DENTRO da própria; a atrasada fica para ser colhida até o próximo plantio.
+  if (planta.season !== est.key && cresc.mature && (!cresc.maturedOn || estacaoDoDia(cresc.maturedOn).key === planta.season)) return { est, planta: null };
   return { est, planta, membros, membro, cresc };
 }
 
@@ -308,11 +314,15 @@ export async function vistaDoPlantio(env, g, eu, hoje) {
   const s = await estado(env, g, hoje);
   // `completed`: anos completados por espécie, o mesmo para o clã todo (o app deriva o nível do Bosque daqui).
   const base = { season: s.est.estacao, seasonKey: s.est.key, species: s.est.especie, planted: !!s.planta, completed: await lerCompletas(env, g.id) };
+  base.upgrade = !!base.completed[s.est.especie]?.some(a => a < s.est.ano);
   if (!s.planta) return { ...base, canPlant: true, stage: 0, mature: false, level: null, tier: null, today: { waterOk: false, protectedToday: false }, mine: { wateredToday: false, canHarvest: false } };
   const c = s.cresc;
   const mine = s.membro[eu] ?? normalizarMembro(null);
+  const outra = s.planta.season !== s.est.key;
   return {
-    ...base, canPlant: false,
+    ...base, canPlant: outra && c.mature,
+    // Planta que atravessou a estação: a vista descreve a PLANTA (estação, espécie, ano do ciclo dela).
+    ...(outra ? { season: s.planta.season.slice(5), species: s.planta.species, carriedYear: +s.planta.season.slice(0, 4) } : {}),
     stage: c.mature ? 4 : Math.min(3, Math.floor((c.cared / PLANTIO_DIAS) * 4)),
     mature: c.mature,
     progress: Math.round((c.cared / PLANTIO_DIAS) * 100),

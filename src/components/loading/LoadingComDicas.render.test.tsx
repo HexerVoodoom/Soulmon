@@ -73,7 +73,7 @@ describe('LoadingComDicas — só em carregamento longo', () => {
   });
 });
 
-describe('mínimo de 2 s na tela (dono, 30/11/2026)', () => {
+describe('mínimo de 3 s na tela (dono, 30/11/2026)', () => {
   const passaAsync = (ms: number) => act(async () => { await vi.advanceTimersByTimeAsync(ms); });
   const montar = (chegaEm: number) => {
     const Conteudo = lazy(() => new Promise<{ default: () => ReactElement }>(r => setTimeout(() => r({ default: () => <p>pronto</p> }), chegaEm)));
@@ -87,6 +87,19 @@ describe('mínimo de 2 s na tela (dono, 30/11/2026)', () => {
     expect(tela()).not.toBeNull();
     expect(screen.queryByText('pronto')).toBeNull();
     await passaAsync(500);
+    expect(screen.getByText('pronto')).toBeTruthy();
+    expect(tela()).toBeNull();
+  });
+
+  it('Pular só depois de o conteúdo chegar, e libera antes do mínimo', async () => {
+    montar(LIMIAR_DICAS_MS + 400);
+    await passaAsync(LIMIAR_DICAS_MS + 300);
+    expect(document.querySelector('[data-pular]')).toBeNull();
+    await passaAsync(700);
+    const botao = document.querySelector<HTMLButtonElement>('[data-pular]')!;
+    expect(botao.textContent).toBe('Pular');
+    await act(async () => { botao.click(); });
+    await passaAsync(600);
     expect(screen.getByText('pronto')).toBeTruthy();
     expect(tela()).toBeNull();
   });

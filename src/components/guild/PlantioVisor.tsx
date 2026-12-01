@@ -1,5 +1,5 @@
 /**
- * O PLANTIO DO CLÃ (D-14..D-17, D-38): UMA planta por estação, cuidada por todos — as MESMAS 4 árvores do Bosque:
+ * O PLANTIO DO CLÃ (D-14..D-17, D-38): UMA planta por estação e uma por vez (§P-GROVE-UMA-PLANTA), cuidada por todos — as MESMAS 4 árvores do Bosque:
  * abóbora no outono, pinheiro no inverno, cerejeira e acácia na primavera, cacto e coqueiro no verão (calendário do
  * hemisfério sul — o servidor decide). Girassol e melancia saíram em 18/10/2026 e migram para a espécie da mesma
  * estação (`claApi.ESPECIE_LEGADO`).
@@ -186,6 +186,11 @@ export function SalaPlantio({ saveId, language, t, tz, reducedMotion, onReward, 
 
   const v: PlantioView | null = view;
   const especie = v ? t(`guild.plantio.especie.${v.species}` as GuildKey) : '';
+  const botaoPlantar = v?.canPlant && (
+    <button type="button" data-plantio-plantar disabled={ocupado} aria-disabled={ocupado ? true : undefined} aria-busy={ocupado ? true : undefined} onClick={() => { requireAwake('hall.grove', () => { void fazer('claPlantar'); }); }} style={{ ...sm2Button('primary', ocupado, 'sm', { wide: true }), width: '100%' }}>
+      <Icon name="add" size={20} />{t(v.upgrade ? 'guild.plantio.melhorar' : 'guild.plantio.plantar')}
+    </button>
+  );
   return (
     <section className="sm2-guild-sec" aria-label={t('guild.plantio.titulo')} data-guild-room="plantio" aria-busy={status === 'loading' ? true : undefined}>
       {status === 'loading' && <p className="sm2-lib-busy" aria-busy="true"><Icon name="sync" size={24} tone="muted" className="animate-spin" />{t('guild.cla.carregando')}</p>}
@@ -222,12 +227,8 @@ export function SalaPlantio({ saveId, language, t, tz, reducedMotion, onReward, 
 
           {!v.planted ? (
             <>
-              <p className="sm2-lib-s" style={{ margin: 0 }} data-plantio-vazio>{t('guild.plantio.vazio')}</p>
-              {v.canPlant && (
-                <button type="button" data-plantio-plantar disabled={ocupado} aria-disabled={ocupado ? true : undefined} aria-busy={ocupado ? true : undefined} onClick={() => { requireAwake('hall.grove', () => { void fazer('claPlantar'); }); }} style={{ ...sm2Button('primary', ocupado, 'sm', { wide: true }), width: '100%' }}>
-                  <Icon name="add" size={20} />{t('guild.plantio.plantar')}
-                </button>
-              )}
+              {!v.upgrade && <p className="sm2-lib-s" style={{ margin: 0 }} data-plantio-vazio>{t('guild.plantio.vazio')}</p>}
+              {botaoPlantar}
             </>
           ) : (
             <>
@@ -280,6 +281,8 @@ export function SalaPlantio({ saveId, language, t, tz, reducedMotion, onReward, 
                 <p className="sm2-lib-s" style={{ margin: 0 }} data-plantio-colhido>{t('guild.plantio.colhido')}</p>
               ))}
 
+              {botaoPlantar}
+
               {!unico && v.level !== null && v.tier !== null && (
                 <p className="sm2-lib-s" style={{ margin: 0 }} data-plantio-arvore>
                   {t('guild.plantio.arvore')}{' · '}{t('guild.plantio.nivel')} <span className="sm2-num">{v.level}</span>{' · '}{t('guild.plantio.fruto')} <span className="sm2-num">{v.tier}</span>
@@ -322,7 +325,7 @@ function Defesa({ t, isPt, estado, evolutionStage, demoCharacterId, skills, petE
         <Icon name="swords" size={20} />{t('guild.plantio.defesa.lutar')}
       </button>
       {lutando && (
-        <EntradaCombate tela="bosque" language={isPt ? 'pt-BR' : 'en-US'} onBack={() => setLutando(false)}>
+        <EntradaCombate tela="bosque" language={isPt ? 'pt-BR' : 'en-US'} carregar={() => import('./GroveRaidFight')} onBack={() => setLutando(false)}>
           <GroveRaidFight isPt={isPt} seed={seed} combatant={combatant} skills={skills} petElement={petElement} evolutionStage={evolutionStage} demoCharacterId={demoCharacterId} mySprite={mySprite} niveis={niveis} onResult={fim} />
         </EntradaCombate>
       )}
