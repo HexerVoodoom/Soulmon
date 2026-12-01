@@ -11,6 +11,9 @@ import { join } from 'node:path';
 import { LoadingComDicas, LIMIAR_DICAS_MS, resetarLoadingComDicas } from './LoadingComDicas';
 import { IntroScreen } from '../IntroScreen';
 
+// O vídeo de abertura vale fora da temporada: a arte do Prelúdio (até 31/12/2026) é testada em IntroScreen.render.test.
+vi.mock('../../utils/aberturaTemporada', () => ({ aberturaDaTemporada: () => null }));
+
 // Sem arte no repo hoje: o mês 12 é simulado para provar a troca.
 vi.mock('../../utils/loadingSazonal', async original => {
   const m = await original<typeof import('../../utils/loadingSazonal')>();

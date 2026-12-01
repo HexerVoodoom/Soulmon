@@ -6,10 +6,14 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { IntroScreen } from './IntroScreen';
 
+/** Os testes do vídeo partem de FORA da temporada; os do Prelúdio ligam a arte. */
+const temporada = vi.hoisted(() => ({ arte: null as { src: string; alt: string } | null }));
+vi.mock('../utils/aberturaTemporada', () => ({ aberturaDaTemporada: () => temporada.arte }));
+
 const nav = navigator as unknown as { userActivation?: unknown };
 /** Já houve gesto na sessão: a tela de abertura é pulada (os testes do vídeo partem daqui). */
 const comAtivacao = (ativo: boolean) => Object.defineProperty(navigator, 'userActivation', { configurable: true, value: ativo ? { hasBeenActive: true } : undefined });
-beforeEach(() => { comAtivacao(true); localStorage.clear(); });
+beforeEach(() => { comAtivacao(true); localStorage.clear(); temporada.arte = null; });
 afterEach(() => { delete nav.userActivation; });
 
 /**
@@ -210,5 +214,38 @@ describe('IntroScreen — sem pílula de boas-vindas (dono, 30/11/2026)', () => 
     render(<IntroScreen onFinish={() => {}} />);
     expect(screen.queryByText(/welcome|bem-vindo/i)).toBeNull();
     expect(screen.getByTestId('intro-loading-label')).toBeTruthy();
+  });
+});
+
+describe('IntroScreen — abertura da temporada (Prelúdio, até 31/12/2026)', () => {
+  beforeEach(() => { temporada.arte = { src: '/preludio.webp', alt: 'Soulmon: Prelude' }; });
+
+  it('a arte substitui o vídeo, o texto de carga e o vidro', () => {
+    render(<IntroScreen onFinish={() => {}} />);
+    expect(document.querySelector('img[data-abertura]')?.getAttribute('src')).toBe('/preludio.webp');
+    expect(document.querySelector('video')).toBeNull();
+    expect(screen.queryByTestId('intro-loading-label')).toBeNull();
+    expect(document.querySelector('.sm2-viewport-glass')).toBeNull();
+  });
+
+  it('mínimo 2 s, depois "Tap to continue" com contagem 5 e toque que continua', () => {
+    vi.useFakeTimers();
+    const onFinish = vi.fn();
+    render(<IntroScreen onFinish={() => onFinish()} />);
+    act(() => { vi.advanceTimersByTime(1999); });
+    expect(screen.queryByRole('button')).toBeNull();
+    act(() => { vi.advanceTimersByTime(1); });
+    expect(document.querySelector('[data-conta]')!.textContent).toBe('5');
+    fireEvent.click(screen.getByRole('button', { name: 'Tap to continue' }));
+    act(() => { vi.advanceTimersByTime(400); });
+    expect(onFinish).toHaveBeenCalledTimes(1);
+    vi.useRealTimers();
+  });
+
+  it('o CSS cobre a tela com a arte (cover) e ela não rouba o toque', () => {
+    render(<IntroScreen onFinish={() => {}} />);
+    const arte = document.querySelector('img[data-abertura]') as HTMLElement;
+    expect(computed(arte, 'object-fit')).toBe('cover');
+    expect(computed(arte, 'pointer-events')).toBe('none');
   });
 });
