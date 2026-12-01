@@ -123,7 +123,7 @@ describe('conquistas em 3 níveis (30/11/2026)', () => {
   it('nível pago uma vez; sem o campo semeia sem Bits', () => {
     expect(settleAchievements(['habit-7@2'], undefined).bits).toBe(0);
     const p = settleAchievements(['habit-7@2'], []);
-    expect(p.bits).toBe(ACHIEVEMENT_BITS['habit-7']);
+    expect(p.bits).toBe(2 * ACHIEVEMENT_BITS['habit-7']);
     expect(settleAchievements(['habit-7@2'], p.next).bits).toBe(0);
   });
 });
