@@ -61,7 +61,7 @@ export function VescaSurveyDoor({ language, onAutoClose }: { language: Language;
     setError('');
     const r = await surveyCall('survey-submit', { answers: surveyAnswers(picks, text), element, lang: language });
     setSending(false);
-    if (r.ok === true) { setStatus(r); return; }
+    if (r.ok === true) { setStatus({ ...r, eligible: true }); return; } // o submit não devolve `eligible`
     setError(r.reason === 'no-save'
       ? tx('Seu jogo ainda não está salvo na nuvem. Tente de novo em instantes.', 'Your game is not saved to the cloud yet. Try again in a moment.')
       : tx('Não consegui enviar. Suas respostas continuam aqui; tente de novo.', 'Could not send. Your answers are still here; try again.'));

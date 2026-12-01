@@ -69,6 +69,7 @@ export function useBBExclusivo(args: {
   const [reconsulta, setReconsulta] = useState(0);
   const relogio = useRef<ReturnType<typeof setTimeout>>(undefined);
   const esperando = useRef(false);
+  const jaBuscou = useRef(false);
   const [aviso, setAviso] = useState<typeof BB_AVISO_ESGOTADO | null>(null);
   useEffect(() => {
     if (!aviso || !args.podeAvisar) return;
@@ -94,10 +95,17 @@ export function useBBExclusivo(args: {
     void escolherBBGenerico(true).then(r => {
       if (!vivo) return;
       if (r.ok) setOferta({ dourado: r.dourado, entregue: r.entregue === true });
+      // Pronto no servidor com a geração em recuo (até amanhã): buscar agora, uma vez por abertura.
+      else if (r.reason === 'bb-delivered' && esperando.current && !jaBuscou.current) { jaBuscou.current = true; setQuer(false); buscarAgora(); }
       else t = setTimeout(() => setReconsulta(v => v + 1), BB_RECONSULTA_MS);
     });
     return () => { vivo = false; clearTimeout(t); };
   }, [noCristal, quer, oferta, reconsulta]);
+
+  const buscarAgora = () => {
+    clearTimeout(relogio.current);
+    encerrado.current = ''; esperando.current = false; setVez(v => v + 1);
+  };
 
   /** Registra no servidor e adota o do pool. Do botão, e de quando o servidor diz que a conta já escolheu (outro aparelho). */
   const ficarComGenerico = async () => {
@@ -115,7 +123,7 @@ export function useBBExclusivo(args: {
         if (ref.current.noCristalSemArte) ref.current.adotar(url);
       } else if (r && !r.ok && r.reason === 'bb-delivered') {
         // O exclusivo já saiu: buscar agora (volta pelo cache).
-        setQuer(false); encerrado.current = ''; esperando.current = false; setVez(v => v + 1);
+        setQuer(false); buscarAgora();
       } else toast(ref.current.isPt ? BB_AVISO_FALHOU_ESCOLHA.pt : BB_AVISO_FALHOU_ESCOLHA.en);
     } finally {
       ocupado.current = false;
