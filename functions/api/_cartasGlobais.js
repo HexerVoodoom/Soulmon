@@ -66,6 +66,20 @@ export const CARTAS_GLOBAIS = [
       npc: 'mensageiro',
     },
   },
+  // AVISO DO RESET (dono, 30/11/2026): sem anexo. Entregue só até o reset (01/12 00:00 BRT); quem recebeu fica com a carta até expirar.
+  {
+    id: 'aviso-reset-2026-12',
+    ativa: true,
+    desde: Date.UTC(2026, 10, 30, 3, 0),
+    ate: Date.UTC(2026, 11, 1, 3, 0),
+    carta: {
+      titlePt: 'Reset amanhã',
+      titleEn: 'Reset tomorrow',
+      bodyPt: 'Amanhã o jogo passa por um reset: seu Soulmon volta ao ovo; Vínculo, talentos e conquistas recomeçam. Formas desbloqueadas, itens, Bits e poções continuam seus. Ajustamos o balanceamento para uma experiência mais completa. Obrigado por ajudar a construir o universo de Soulmon; contamos com você. Começa o pré-lançamento, com itens exclusivos, e não haverá outro soft reset. Em breve chega uma atualização pela Play Store e o jogo ficará aberto a todos.',
+      bodyEn: 'Tomorrow the game goes through a reset: your Soulmon returns to the egg; Bond, talents and achievements start over. Unlocked forms, items, Bits and potions remain yours. We adjusted the balance for a fuller experience. Thank you for helping build the Soulmon universe; we are counting on you. Pre-launch begins, with exclusive items, and there will be no other soft reset. An update through the Play Store is coming soon and the game will be open to everyone.',
+      npc: 'mensageiro',
+    },
+  },
 ];
 
 export const PRAZO_PRESENTE_MS = 7 * 86400_000;
