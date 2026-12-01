@@ -19,7 +19,7 @@ export type Attr = 'power' | 'harmony' | 'benevolence';
  * Purchase gate. Locked items still show in the shop — darkened, with a
  * padlock; tapping them reveals HOW to unlock:
  * - 'mission': buyable after the mission (utils/missions.ts) is complete.
- * - 'subscription': claimable (free) while the quarterly cosmetic subscription is
+ * - 'subscription': claimable (free) while the subscription is
  *   active (docs/ASSINATURA-SPEC.md, D10). Same mould as 'mission': the item shows
  *   darkened and says why — it never disappears in silence. `quarter` names the set.
  */
@@ -705,26 +705,26 @@ const SUB_UNLOCK: UnlockReq = { kind: 'subscription', quarter: SUBSCRIPTION_QUAR
 export const SUBSCRIPTION_ITEMS: ShopItem[] = [
   { id: 'bg-sub-2026q4-lago', kind: 'bg', icon: '🏮',
     namePt: 'Lago das Lanternas', nameEn: 'Lantern Lake',
-    descPt: 'Do trimestre — um lago ao entardecer, com lanternas na margem', descEn: 'Of the quarter — a lake at dusk, lanterns along the shore',
+    descPt: 'Da assinatura — um lago ao entardecer, com lanternas na margem', descEn: 'Subscription — a lake at dusk, lanterns along the shore',
     price: 0, unlock: SUB_UNLOCK },
   { id: 'bg-sub-2026q4-loft', kind: 'bg', icon: '🪟',
     namePt: 'Sótão da Lareira', nameEn: 'Hearth Loft',
-    descPt: 'Do trimestre — um sótão quentinho para a época mais fria', descEn: 'Of the quarter — a warm loft for the coldest season',
+    descPt: 'Da assinatura — um sótão quentinho para a época mais fria', descEn: 'Subscription — a warm loft for the coldest season',
     price: 0, unlock: SUB_UNLOCK },
   { id: 'furn-sub-2026q4-lanterna', kind: 'furniture', icon: '🏮',
     slot: 'floor-right', fits: 'any',
     namePt: 'Lanterna da Estação', nameEn: 'Season Lantern',
-    descPt: 'Do trimestre — ocupa o canto direito, combina com qualquer cenário', descEn: 'Of the quarter — takes the right corner, fits any scene',
+    descPt: 'Da assinatura — ocupa o canto direito, combina com qualquer cenário', descEn: 'Subscription — takes the right corner, fits any scene',
     price: 0, unlock: SUB_UNLOCK },
   { id: 'furn-sub-2026q4-guirlanda', kind: 'furniture', icon: '🎏',
     slot: 'wall', fits: 'any',
-    namePt: 'Guirlanda do Trimestre', nameEn: 'Quarter Garland',
-    descPt: 'Do trimestre — pendurada acima do pet, em qualquer cenário', descEn: 'Of the quarter — hangs above the pet, in any scene',
+    namePt: 'Guirlanda da Estação', nameEn: 'Season Garland',
+    descPt: 'Da assinatura — pendurada acima do pet, em qualquer cenário', descEn: 'Subscription — hangs above the pet, in any scene',
     price: 0, unlock: SUB_UNLOCK },
   { id: 'furn-sub-2026q4-sino', kind: 'furniture', icon: '🎐',
     slot: 'wall', fits: 'any',
     namePt: 'Sino de Vento da Estação', nameEn: 'Season Wind Chime',
-    descPt: 'Do trimestre — pendurado acima do pet, em qualquer cenário', descEn: 'Of the quarter — hangs above the pet, in any scene',
+    descPt: 'Da assinatura — pendurado acima do pet, em qualquer cenário', descEn: 'Subscription — hangs above the pet, in any scene',
     price: 0, unlock: SUB_UNLOCK },
 ];
 

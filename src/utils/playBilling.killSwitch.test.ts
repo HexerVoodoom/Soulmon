@@ -44,7 +44,7 @@ describe('loja fechada (BILLING_DISABLED)', () => {
   it('purchaseSubscription: idem', async () => {
     const p = plugin();
     cfg.billingDisabled = true;
-    expect(await purchaseSubscription('soulmon_cosmetic_quarterly')).toEqual({ ok: false, reason: 'billing-disabled' });
+    expect(await purchaseSubscription('soulmon_member_1m')).toEqual({ ok: false, reason: 'billing-disabled' });
     expect(p.purchase).not.toHaveBeenCalled();
   });
 

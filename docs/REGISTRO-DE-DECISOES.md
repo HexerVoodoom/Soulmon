@@ -7358,3 +7358,12 @@ O gauge de evolução passa de 30/45/60 para **55/135/200** (rookie/champion/ult
 - Falsifica: tela do app mostrando dólar como reserva.
 
 **§P5-BB-DEMORA, QA (01/12/2026):** "Gerar a aparência de novo" não aparece para a forma `bb` (o servidor sempre recusa); o aviso "está demorando" entra na fila de apresentação (`bbDemora`) e só abre na Home.
+
+## §P5-ASSINATURA-1 (provisório, a numerar pela dona dos docs) — Membership, PR 1: servidor e catálogo (01/12/2026, dono)
+
+- **Decidido:** assinaturas `soulmon_member_1m`/`6m`/`12m` (um plano base cada). O trimestral `soulmon_cosmetic_quarterly` sai sem tratamento de legado (ninguém comprou; revê a D10 na cadência). Qualquer um dos três abre a vitrine cosmética. Nenhum tier nem Crédito. A compra fica escondida até a tela Membership (PR 3).
+- **Estado:** `ent.subs` guarda todas as cadeias; `ent.sub` é a que vale, com `product`, `plan`, `since`. Aviso de token antigo e upgrade pendente não fecham o período vigente.
+- **Pendente:** pacote mensal (PR 2), troca de plano no Android, textos jurídicos e ficha da Play (ainda falam em trimestre).
+- **Falsifica:** conta sem plano `soulmon_member_*` vigente com `memberActive: true`, ou cobrança em dobro sem troca de plano depois de aberta a venda.
+
+**§P5-ASSINATURA-1, revisão de segurança (01/12/2026):** recompra feita pela Play Store após expirar vale para a conta da assinatura expirada (vigência antes do ack); a raiz da cadeia para no 1º elo já reivindicado e os demais viram apelidos (`subroot:`), nunca raiz; cadeia longa não falha; `400` no ack só conta se a Google confirmar relendo. Não testado contra a Google real.

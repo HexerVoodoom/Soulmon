@@ -113,7 +113,7 @@
 
 import {
   VALID_ID, ENT_PREFIX, ORDER_PREFIX, RETENTION_TTL_SECONDS, readEntitlement,
-  anonimizarClaims, comEntitlementLegivel, EntitlementIlegivelError, comTravaDoEnt, ENT_LOCK_ESPERA_LONGA_MS } from './_entitlements.js';
+  anonimizarClaims, comEntitlementLegivel, EntitlementIlegivelError, comTravaDoEnt, subChains, ENT_LOCK_ESPERA_LONGA_MS } from './_entitlements.js';
 import { requireVerifiedOwner } from './_auth.js';
 import { surveyKey } from './_survey.js';
 import { kv, kvOrThrow } from './_kv.js';
@@ -792,7 +792,7 @@ async function handleDeleteConfirm(env, saveId, body) {
   if (c.entitlement) {
     const ids = (Array.isArray(c.entitlement.consumedOrders) ? c.entitlement.consumedOrders : [])
       .filter(o => typeof o === 'string' && !o.startsWith('steam:own:') && !o.startsWith('courtesy:') && !o.startsWith('gift:'));
-    if (c.entitlement.sub?.rootHash) ids.push(`play:sub:${c.entitlement.sub.rootHash}`);
+    for (const s of subChains(c.entitlement)) if (s.rootHash) ids.push(`play:sub:${s.rootHash}`);
     semAnonimizar = await anonimizarClaims(env, ids);
     for (const o of semAnonimizar) falhou.push(`ord:${o}`);
   }

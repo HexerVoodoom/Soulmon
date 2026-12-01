@@ -80,12 +80,11 @@ Arquivos envolvidos:
 
 ## 1. Produtos no Google Play Console
 
-> **Assinatura (11/10/2026):** o catálogo ganha o SKU de **assinatura** `soulmon_cosmetic_quarterly`
-> (R$ 9,90 / 3 meses, **sem trial**, só cosmético: `bg`/`furniture`). Criação: *Monetizar ->
-> Produtos -> **Assinaturas***, base plan trimestral (`BETA-FECHADO-RUNBOOK.md` Fase 6.3). A
-> vigência vem da Play (`purchases.subscriptionsv2`), o servidor recebe RTDN em `/api/rtdn` e a
-> vigência **nunca** é lida por regra de jogo (`docs/ASSINATURA-SPEC.md`, D10). Os preços da tabela
-> abaixo são **sugestão** — o dono ainda não confirmou (C12).
+> **Assinatura (01/12/2026, Membership):** três produtos de **assinatura**, um plano base cada, **sem trial**:
+> `soulmon_member_1m` (R$ 19,90/mês), `soulmon_member_6m` (R$ 107,46/6 meses), `soulmon_member_12m` (R$ 191,04/ano).
+> Passo a passo na §8. O preço é o do Console; o código não o cobra. A vigência vem da Play
+> (`purchases.subscriptionsv2`), o servidor recebe RTDN em `/api/rtdn` e ela **nunca** é lida por regra de jogo.
+> O trimestral da D10 foi removido (ninguém comprou).
 
 Em **Monetizar → Produtos no app → Produtos gerenciados**, criar com estes IDs
 exatos (têm que bater com `PRODUCTS` em `functions/api/billing.js` e com
@@ -224,7 +223,7 @@ antes disso — ela é o único freio hoje.
 - [ ] Conta de serviço criada, com permissão financeira e API habilitada
 - [ ] `GOOGLE_PLAY_SERVICE_ACCOUNT` e `ANDROID_PACKAGE_NAME` no Worker (`wrangler secret put`)
 - [x] `google-services.json` do `soulmon-app` com o pacote `com.soulmon` (conferido 11/10/2026); falta só cadastrar os SHA (Runbook Fase 5)
-- [ ] Produto de **assinatura** `soulmon_cosmetic_quarterly` criado (sem trial) e RTDN configurado (Runbook 6.3 e 7.3)
+- [ ] 3 produtos de **assinatura** (`soulmon_member_1m`/`6m`/`12m`) criados (sem trial) e RTDN configurado (§8)
 - [ ] Teste de compra, de assinatura e de **Restaurar compras** em licença de teste
 - [ ] Compra testada com **licença de teste** (Play Console → Testes de
       licença) — não use cartão real para testar
@@ -410,42 +409,38 @@ creditaria a compra de outro jogador.
 
 ---
 
-## 8. Assinatura cosmética trimestral — passo a passo do Console e do Worker
+## 8. Assinatura (Membership) — passo a passo do Console e do Worker
 
-Decisão do dono **D10** (`docs/ASSINATURA-SPEC.md`): cosmético trimestral, **sem
-free trial**, sem Créditos, sem benefício de cuidado, e o que foi entregue nunca é
-retirado. O código está implementado; esta seção é só o que fica **fora** dele.
+Três produtos, **sem free trial**, sem Créditos nem tier. O pacote mensal de itens ainda não existe no código, e a
+compra está **escondida no app** até a tela Membership: crie os produtos, mas a venda só abre com ela.
 
 ```
 app → Play (assina) → purchaseToken
-   → POST /api/billing?action=verify { productId: soulmon_cosmetic_quarterly }
+   → POST /api/billing?action=verify { productId: soulmon_member_{1m,6m,12m} }
       → servidor: GET purchases.subscriptionsv2 (a verdade é da Google)
       → vínculo obfuscatedExternalAccountId == saveId (SEMPRE exigido)
       → claim da RAIZ da cadeia linkedPurchaseToken em order_claims (409 se de outra conta)
-      → ent.sub.until = expiryTime que a Google devolveu (o cliente não escreve vigência)
-      → acknowledge no servidor
-Google → Pub/Sub → POST /api/rtdn (OIDC) → reconsulta a Google → renova/fecha a vitrine
+      → ent.sub (produto, plano, since, until = expiryTime da Google)
+      → acknowledge no servidor, no SKU que a Google devolveu
+Google → Pub/Sub → POST /api/rtdn (OIDC) → reconsulta a Google → renova/fecha
 ```
 
-### 8.1 Criar a assinatura no Play Console
+### 8.1 Criar as assinaturas no Play Console
 
-1. **Monetizar → Produtos → Assinaturas → Criar assinatura.**
-2. **ID do produto: `soulmon_cosmetic_quarterly`** (exatamente; é o `SUBSCRIPTION_SKU`).
-   Nome: "Assinatura de cenários e decoração".
-3. **Adicionar plano básico** (*base plan*): renovação automática, período de
-   cobrança **3 meses** (trimestral), preço **R$ 9,90**. Defina os preços por país
-   (a Play converte; o app mostra o preço localizado do próprio ProductDetails).
-4. **NÃO crie ofertas.** Nada de *free trial*, preço introdutório ou promoção neste
-   plano: o servidor **recusa** compra feita por oferta (`offer-not-allowed`) e o
-   app só oferece o plano básico. Se criar por engano e alguém pagar por ela, essa
-   pessoa fica sem a vitrine até você remover a oferta e ela reabrir o app.
-5. **Período de carência (*grace period*)**: pode ligar (recomendado 3 a 7 dias). O
-   servidor mantém a vitrine aberta durante a carência. *Account hold*: o servidor
-   fecha a vitrine (o que já foi resgatado continua da pessoa).
-6. **Reassinatura após expirar** (opção da Play, ligada por padrão): pode deixar. Gera
-   um token novo ligado ao antigo (`linkedPurchaseToken`); o servidor trata a cadeia
-   como UMA assinatura de UMA conta.
-7. Ative o plano básico. Confirme: *preço R$ 9,90 / 3 meses, sem oferta*.
+**Monetizar → Produtos → Assinaturas → Criar assinatura**, uma vez para cada linha:
+
+| ID do produto (exato) | Plano base (renovação automática) | Preço BRL |
+|---|---|---|
+| `soulmon_member_1m` | 1 mês | R$ 19,90 |
+| `soulmon_member_6m` | 6 meses | R$ 107,46 |
+| `soulmon_member_12m` | 12 meses | R$ 191,04 |
+
+1. **Um plano base por produto**; o ID do plano é livre.
+2. **NÃO crie ofertas** (trial, preço introdutório, promoção): o servidor recusa (`offer-not-allowed`).
+3. **Período de carência**: recomendado 3 a 7 dias (o servidor mantém o acesso). *Account hold* fecha o acesso.
+4. **Reassinatura após expirar**: pode deixar ligada (token novo ligado ao antigo; o servidor trata como uma cadeia).
+5. Troca de plano dentro do app ainda **não** existe no Android (falta `SubscriptionUpdateParams`): sem isso, assinar um
+   segundo plano gera duas cobranças.
 
 ### 8.2 Permissões da conta de serviço
 
@@ -516,10 +511,10 @@ uma custa uma consulta à Google). A trava de unicidade da assinatura usa a tabe
 ### 8.5 Testar (licença de teste)
 
 - Play Console → **Testes de licença**: adicione os e-mails dos testadores. Assinatura
-  de teste **renova rápido** (um mês vira ~5 min; trimestral, poucos minutos) e cancela
+  de teste **renova rápido** (um mês vira ~5 min) e cancela
   sozinha após alguns ciclos; o servidor marca `test: true` no estado.
 - Verificações (cole a saída no PR/STATUS): assinar → vitrine abre (Mercado → Background
-  e Decoração, seção "Do trimestre"); resgatar um item; cancelar na Central de assinaturas
+  e Decoração, conjunto da assinatura); resgatar um item; cancelar na Central de assinaturas
   → vitrine continua até o fim do período; deixar expirar → vitrine fecha **e o item
   resgatado continua equipável**; assinar com a conta B o token da conta A → 409.
 - Reconhecimento: a assinatura **não** pode ser estornada após 3 dias (se for, o *acknowledge*
@@ -527,7 +522,7 @@ uma custa uma consulta à Google). A trava de unicidade da assinatura usa a tabe
 
 ### 8.6 Checklist da assinatura
 
-- [ ] Assinatura `soulmon_cosmetic_quarterly` criada, plano básico trimestral R$ 9,90, **sem oferta/trial**
+- [ ] `soulmon_member_1m`, `soulmon_member_6m` e `soulmon_member_12m` criadas, um plano básico cada, **sem oferta/trial**
 - [ ] Conta de serviço com *ver informações financeiras* + *gerenciar pedidos e assinaturas*
 - [ ] Tópico Pub/Sub + permissão `pubsub.publisher` para `google-play-developer-notifications@system.gserviceaccount.com`
 - [ ] Assinatura push autenticada apontando para `/api/rtdn`
