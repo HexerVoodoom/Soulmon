@@ -1631,6 +1631,8 @@ faixa em `public/push/` (`functions/api/_pushArt.js`); a chama é o padrão.
 
 ### 10.2 O splash — o aparelho ligando
 
+**Loader padrão e Prelúdio (01/12/2026).** Toda tela de loading usa UM componente, `ui/Loader.tsx` (`.sm2-loader`): texto em fonte pixel ("ESTABELECENDO CONEXÃO…"/"ESTABLISHING LINK…", `aria-hidden`) + `LoadingBar`, agora **segmentada** (`.sm2-loadbar`: 10px de altura, máscara `repeating-linear-gradient` em blocos de 10px com vão de 2px; só tokens). Posição única: `--sm2-loader-b` = 17% de baixo (centro da faixa dos 35% finais), sobre uma placa `--sm2-viewport-bg` a 74% para ler em qualquer fundo; os fundos mudam, o loader não. Usado em `IntroScreen`, `LoadingComDicas` e `EntradaCombate`; sem `progress` a barra é simulada (teto 94%) e vai a 100% ao ficar pronta. Até 31/12/2026 a arte "Prelúdio"/"Prelude" (`.sm2-abertura-arte`, 9:16, `cover`, ~155 KB cada, fora do bundle de entrada) cobre splash e intro. A splash estática do `index.html` não leva o loader.
+
 O `#splash` vive **inline no `index.html`** como MARKUP (nada de bundle no
 caminho crítico) e é o fundo do VISOR do aparelho, em tela cheia (canvas
 Onboarding-funil ONB-01, `docs/design/DECISOES-WIREFRAME.md` §23; `fd9ec04d`,

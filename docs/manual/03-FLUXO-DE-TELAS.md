@@ -295,6 +295,8 @@ Folhas de BASE (`ModalSheet`, `AreaSheet`, Mochila) entram SUBINDO (`translateY(
   "Browser: …" conforme o ramo.
   **Idioma**: um segundo script troca só o `aria-label` da barra (`Loading` → `Carregando`)
   quando `navigator.language` começa com `pt` — ⚰️ não há mais texto visível na splash.
+- **Prelúdio (até 31/12/2026, UTC)**: `main.tsx` põe sobre a splash a arte `.sm2-abertura-arte` (`aberturaDaTemporada()`, `src/utils/aberturaTemporada.ts`; PT/EN, `cover`, `aria-hidden`), a mesma da intro. Depois da virada a splash volta a ser só a barra.
+- **Saída mínima**: a splash também respeita `MINIMO_LOADING_MS` (2 s, `utils/loadingMinimo.ts`) contado do início da navegação; não soma com carga lenta.
 - **O que se vê/faz**: nada é clicável.
 - **Dono**: `index.html` (`#splash`) + `src/main.tsx` (`remover`).
 - **Régua**: `src/security/oldWebview.test.ts` (o aviso em vez de tela branca; ⚠️ o caso "antigo" só falha em oklch/color-mix — `selector(&)` não é exercitado sozinho), `tests/indexHtmlGateWebView.test.ts` (desde `a6c1cd8a`: os dois ramos, os dois links da Play só no Android, `lang`, o e-mail igual ao de `FeedbackLink.tsx`) e `src/security/csp.test.ts` (o hash do script mudou em `42b07bec` e de novo em `a6c1cd8a`, e a CSP em `public/_headers` acompanhou as duas vezes).
@@ -303,10 +305,7 @@ Folhas de BASE (`ModalSheet`, `AreaSheet`, Mochila) entram SUBINDO (`translateY(
 dispara, e o `setTimeout` agendado dentro dele também não — a splash ficava por
 cima de um app já carregado. Corrigido em 27/08/2026 (comentário em `main.tsx`).
 
-### 2.2 `IntroScreen` — o vídeo de marca
-
-- **Chega por**: `showIntro` nasce `true` (`useState(true)`). **Sem tela "Tap to start" (11/11/2026, REGISTRO §292):** a intro abre direto no vídeo + "Carregando dados..."; a música-tema liga no 1º toque/tecla em qualquer lugar (ouvinte passivo de `main.tsx`; o toque de pular também chama `iniciarTemaNoGesto`). Antes (07/10, S17) havia uma tela de abertura só para dar esse gesto.
-- **Sai para**: `onFinish` → `setShowIntro(false)`.
+(m)=>"### 2.2 `IntroScreen` — a abertura (vídeo de marca ou Prelúdio)\n\n- **Chega por**: "+m.match(/\*\*Chega por\*\*: ([^\n]*)/)[1].replace("a intro abre direto no vídeo + \"Carregando dados...\"","a intro abre direto no vídeo (ou na arte do Prelúdio) + o loader padrão")+"\n- **Sai para**: `onFinish` → `setShowIntro(false)`, depois do `Continuar` (abaixo)."
 - **Aparece quando**:
 
   ```jsx
@@ -315,17 +314,9 @@ cima de um app já carregado. Corrigido em 27/08/2026 (comentário em `main.tsx`
   }
   ```
 
-- **Estados**: **erro** — `onError` do `<video>` liga `videoFailed` e a tela cai
-  no mascote + wordmark dentro do mesmo `.sm2-splash`, com `scheduleFinish(1500)`
-  (⚰️ o gradiente Tailwind e o literal `#0b0d16` saíram em `f6a0fadf`, 20/09/2026).
-  **Duração**: `onLoadedMetadata` assume a duração real do vídeo; sem ela, 1500 ms.
-- **O que se vê/faz**: **a superfície inteira é o alvo "Pular introdução" /
-  "Skip intro"** — o `<div>` raiz recebe `role="button"`, `tabIndex={0}`,
-  `aria-label={skipLabel}`, `onClick={skip}` e Enter/Espaço (`onKeyDown`); `skip`
-  reagenda a saída para 400 ms. Com `videoFailed` o alvo **não** é montado
-  (`const alvo = videoFailed ? {} : {…}`): a tela de erro sai sozinha em 1,5 s.
-  Desde `f6a0fadf` (canvas Onboarding-funil, `DECISOES-WIREFRAME.md` §23, D-O3/X4)
-  a intro é a continuação da splash do `index.html` no mesmo `.sm2-splash`.
+- **Estados**: **Prelúdio** — de 01/12 a 31/12/2026 (`arenaSeasonKey` ≤ `2026-12`), a arte única `preludio-{pt,en}.webp` (`img[data-abertura]`, `cover`) SUBSTITUI vídeo, pôster, texto de carga e vidro; fora da temporada volta o vídeo. **erro** — `onError` do `<video>` liga `videoFailed` e a tela cai no mascote + wordmark dentro do mesmo `.sm2-splash` (⚰️ o gradiente Tailwind e o literal `#0b0d16` saíram em `f6a0fadf`, 20/09/2026). **Autoplay recusado** — aparece "Toque para começar"/"Tap to start" e o toque só destrava o vídeo (e liga a música-tema).
+- **O que se vê/faz** (regra de TODA tela de loading, 01/12/2026): fica ao menos **2 s** (`MINIMO_LOADING_MS`; não soma com carga lenta); passados os 2 s, e com a carga pronta, entra o `Continuar` (`loading/Continuar.tsx`): botão "Toque para continuar"/"Tap to continue" embaixo (texto branco, negrito, pulsação lenta) cobrindo a tela inteira — **tocar em qualquer lugar continua** — e a contagem **5→1** no canto superior direito (`aria-hidden`); no zero segue sozinha. O loader padrão (`ui/Loader`, §10.2 do manual 04) fica sempre na mesma posição. A saída tem fade de 400 ms. ⚰️ O "Pular introdução" na superfície inteira e o botão "Pular" de 3 s saíram. A **cinemática da 1ª vez** (`IntroCinematica`) continua com o próprio "Pular" no canto.
+- **Quando a carga demora**: as telas de loading dos combates e de apresentações (`EntradaCombate`, `LoadingComDicas`, Pesadelo e Sonho bom) esperam a carga até `TETO_LOADING_MS` (10 s, `comPrazo`), mas o vigia da fila de apresentações (`PresentationSlot`) só os descarta em `PRESENTATION_COM_LOADING_TIMEOUT_MS` (60 s; o padrão sem loading é 8 s). Estouro ou erro **pula sem consumir** o evento (`usePresentationQueue.skip`): o Pesadelo e o Sonho bom voltam na próxima abertura.
 - **Dono**: `src/components/IntroScreen.tsx`.
 - **Régua**: nenhuma.
 
