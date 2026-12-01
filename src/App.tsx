@@ -219,7 +219,7 @@ import { useOcioso } from './hooks/useOcioso';
 import { useOfertaPendente } from './hooks/useOfertaPendente';
 import { nightmareGateOpen, nightmareRetryInMs, dreamMode } from './utils/nightmareWake';
 import { dayWakePending as dayWakePendingFor, didCompleteToday, isBlockedUntilWake, wakeWarning, wakesByCompletion } from './utils/dayWake';
-import { PresentationSlot } from './components/PresentationSlot';
+import { PresentationSlot, PRESENTATION_COM_LOADING_TIMEOUT_MS } from './components/PresentationSlot';
 import { NoticeToast, TaskAutoTag, TaskCreatedToast, parseNoticeSeen, pickNoticeKey, recordNoticeShown, type NoticeToastKey } from './components/NoticeToast';
 import { escolherBalao, dispensar, balaoDouradoText, balaoDouradoAria, BALAO_DOURADO_VISIVEL_MS, type BalaoTipo } from './utils/balaoDourado';
 import { useBalaoDouradoIgnorado } from './hooks/useBalaoDouradoIgnorado';
@@ -10704,7 +10704,7 @@ export default function App() {
           da conclusão (utils/nightmareWake.ts). Perder não custa nada,
           e a tela diz isso. */}
       {interstitial === 'nightmare' && (
-        <PresentationSlot id="nightmare" onFail={() => presentation.fail('nightmare')} fallback={<LoadingComDicas language={language}><ScreenSkeleton language={language} variant="overlay" /></LoadingComDicas>}>
+        <PresentationSlot id="nightmare" timeoutMs={PRESENTATION_COM_LOADING_TIMEOUT_MS} onFail={() => presentation.fail('nightmare')} fallback={<LoadingComDicas language={language}><ScreenSkeleton language={language} variant="overlay" /></LoadingComDicas>}>
         {goodDreamNow ? (
           <GoodDream
             open

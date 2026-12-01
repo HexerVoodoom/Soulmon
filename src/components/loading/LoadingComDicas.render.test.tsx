@@ -5,6 +5,7 @@ import { lazy, Suspense, type ReactElement } from 'react';
 import { LoadingComDicas, SeguraMinimo, LIMIAR_DICAS_MS, resetarLoadingComDicas } from './LoadingComDicas';
 import { MINIMO_LOADING_MS } from '../../utils/loadingMinimo';
 import { DICAS } from '../../utils/dicasDeLoading';
+import { PresentationSlot, PRESENTATION_COM_LOADING_TIMEOUT_MS } from '../PresentationSlot';
 
 // Sem arte no repo hoje: o mês 12 é simulado para provar a troca.
 vi.mock('../../utils/loadingSazonal', async original => {
@@ -109,6 +110,30 @@ describe('mínimo de 2 s na tela (dono, 30/11/2026)', () => {
     for (let i = 0; i < 6; i++) await passaAsync(1000);
     expect(screen.getByText('pronto')).toBeTruthy();
     expect(tela()).toBeNull();
+  });
+
+  it('tela fechada antes do continuar: a espera seguinte não herda o botão velho', async () => {
+    montar(LIMIAR_DICAS_MS + 100);
+    await passaAsync(LIMIAR_DICAS_MS);
+    await passaAsync(MINIMO_LOADING_MS + 100);
+    await passaAsync(100);
+    await passaAsync(100);
+    expect(botao()).not.toBeNull();
+    cleanup();
+    await passaAsync(1000);
+    montar(8000);
+    await passaAsync(LIMIAR_DICAS_MS);
+    expect(tela()).not.toBeNull();
+    expect(botao()).toBeNull();
+  });
+
+  it('o vigia da fila de apresentação não descarta o item enquanto a contagem corre', async () => {
+    const falhou = vi.fn();
+    const Conteudo = lazy(() => new Promise<{ default: () => ReactElement }>(r => setTimeout(() => r({ default: () => <p>pronto</p> }), 7000)));
+    render(<PresentationSlot id="nightmare" timeoutMs={PRESENTATION_COM_LOADING_TIMEOUT_MS} onFail={falhou} fallback={<LoadingComDicas language="pt-BR" />}><Conteudo /><SeguraMinimo /></PresentationSlot>);
+    for (let i = 0; i < 30; i++) await passaAsync(500);
+    expect(falhou).not.toHaveBeenCalled();
+    expect(screen.getByText('pronto')).toBeTruthy();
   });
 
   it('carga rápida não vê tela nem espera', async () => {

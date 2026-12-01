@@ -1584,9 +1584,9 @@ A passagem do fim das perguntas para a cena do cristal (`PRONTO_STEP` do Início
 **Avisos do arquivo:** muda e sem recompensa (R-NOVA); a apresentação do NPC só vem na primeira entrada no prédio.
 
 ### `src/components/PresentationSlot.tsx`
-**Dono de:** a moldura de segurança de cada item da fila central de modais: `Suspense` + boundary de erro. Erro de render ou chunk que não carrega em `PRESENTATION_LOAD_TIMEOUT_MS` (8 s) viram `onFail`, e a fila pula o item.
+**Dono de:** a moldura de segurança de cada item da fila central de modais: `Suspense` + boundary de erro. Erro de render ou chunk que não carrega em `PRESENTATION_LOAD_TIMEOUT_MS` (8 s; o item com tela de loading passa `timeoutMs={PRESENTATION_COM_LOADING_TIMEOUT_MS}`, que soma o mínimo e a contagem) viram `onFail`, e a fila pula o item.
 **Props principais:** `id`, `onFail()`, `fallback?`, `children`.
-**Exports:** `PresentationSlot`, `PRESENTATION_LOAD_TIMEOUT_MS`.
+**Exports:** `PresentationSlot`, `PRESENTATION_LOAD_TIMEOUT_MS`, `PRESENTATION_COM_LOADING_TIMEOUT_MS`.
 **Chamado por:** `src/App.tsx` (um por item de `PRESENTATION_ORDER`).
 **Régua:** `src/hooks/usePresentationQueue.test.tsx` (bloco "PresentationSlot").
 **Avisos do arquivo:** reporta o erro por `reportCrash('boundary')` (sem conteúdo do usuário); `onFail` é chamado fora do render (microtask).

@@ -22,7 +22,12 @@ export const resetarLoadingComDicas = () => { espera = null; segurando = null; c
 
 function esperaAtual() {
   const agora = Date.now();
-  if (!espera || (espera.fim !== null && agora - espera.fim > EMENDA_MS)) espera = { inicio: agora, fim: null, dica: null };
+  if (!espera || (espera.fim !== null && agora - espera.fim > EMENDA_MS)) {
+    // espera nova: o "continuar" de uma tela fechada no meio não vale mais
+    espera = { inicio: agora, fim: null, dica: null };
+    segurando = null;
+    continuarAtual = null;
+  }
   return espera;
 }
 
@@ -35,6 +40,7 @@ const segura = () => espera?.visto !== undefined && espera.fim === null && !espe
 function segurar() {
   const atual = espera!;
   return (segurando ??= esperarContinuar(Promise.resolve(), restaDoMinimo(atual.visto!, Date.now()), c => {
+    if (atual !== espera) return;
     publicar(() => { atual.continuou = true; publicar(null); c(); });
   }).then(() => { segurando = null; }));
 }
