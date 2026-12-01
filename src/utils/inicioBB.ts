@@ -135,7 +135,8 @@ export function aplicarBBGenerico<T extends { bbGenerico?: boolean; goldenGlitch
   if (s.bbGenerico) return s;
   return {
     ...s, bbGenerico: true,
-    ...(dourado && !s.goldenGlitchtamaUsadoEm ? { foodInventory: { ...s.foodInventory, [GOLDEN_GLITCHTAMA_EMOJI]: 1 } } : {}),
+    // Soma: o pacote mensal também dá Golden (o servidor limita o estoque ao concedido; `bbGenerico` garante uma vez só).
+    ...(dourado ? { foodInventory: { ...s.foodInventory, [GOLDEN_GLITCHTAMA_EMOJI]: (s.foodInventory[GOLDEN_GLITCHTAMA_EMOJI] ?? 0) + 1 } } : {}),
   };
 }
 

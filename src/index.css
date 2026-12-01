@@ -8445,3 +8445,14 @@ html:not([data-ui="minimal"]) .sm2-moldura-modal--correio .sm2-area-back[data-ba
 .sm-natal li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px var(--sm2-space-2); padding: var(--sm2-space-2); border: 1px solid var(--sm2-line); border-radius: var(--sm2-radius-sm); overflow-wrap: anywhere; }
 .sm-natal li[data-ganho] { border-color: var(--sm2-primary-ink); }
 .sm-natal li small { grid-column: 1 / -1; }
+
+/* Pacotes de Bits do Cambista (01/12/2026, dono): CARD simples, sem a moldura de botão (que deformava numa peça alta). */
+.sm2-bits-card {
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 4px;
+  width: 100%; min-width: 0; min-height: 44px; padding: 8px 4px; box-sizing: border-box;
+  text-align: center; color: var(--sm2-ink); background: var(--sm2-surface-2);
+  border: 1px solid var(--sm2-line); border-radius: var(--sm2-radius-md); cursor: pointer;
+}
+.sm2-bits-card:disabled { opacity: .6; cursor: default; }
+.sm2-bits-card:focus-visible { outline: 2px solid var(--sm2-ink); outline-offset: 2px; }
+

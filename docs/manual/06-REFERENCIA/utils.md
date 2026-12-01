@@ -5148,3 +5148,7 @@ Perguntas e textos da pesquisa da Vesca (`surveyQuestions`, ids em paridade com 
 ### `src/utils/natalCatalogo.ts`
 **Dono de:** o catálogo visual (chunk lazy) dos prêmios de Natal: fundo, moldura, duas decorações. Arte final aprovada (01/12/2026).
 **Chamado por:** `catalogosNovos.ts`, `EarlyAccessAvisoModal.tsx`. **Régua:** `src/assets/artMaps.contract.test.ts`.
+
+### `src/utils/memberPack.ts`
+
+Entrega no save do pacote mensal da assinatura (`applyMemberPack`, uma vez por número de pacote).
