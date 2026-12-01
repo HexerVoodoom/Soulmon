@@ -17,6 +17,7 @@ import { renderWithCss } from '../test/renderEnv';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { ArenaGame } from './ArenaGame';
+import { resetarLoadingComDicas } from './loading/LoadingComDicas';
 import { CHEER_TAPS_FULL } from '../utils/energia';
 import { SPECIAL_INTRO_MS } from '../utils/combatFx';
 import type { StageSkills } from '../utils/soulProfile/ficha/skills';
@@ -135,6 +136,7 @@ async function proximaRodada() {
 
 beforeEach(() => {
   vi.useFakeTimers();
+  resetarLoadingComDicas(); // módulo guarda a espera entre testes; o relógio falso a deixava presa no teste seguinte
   Object.assign(H, { startEnergy: [], foeHp: 1, playerHp: 1, forceDraw: false, calls: 0, answers: [], cheerSeen: 0 });
 });
 afterEach(() => { cleanup(); vi.useRealTimers(); vi.unstubAllGlobals(); });
