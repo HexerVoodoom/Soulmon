@@ -90,7 +90,9 @@ describe('vaga do rookie grátis', () => {
     const e = env();
     const rs = await Promise.all(['a', 'b', 'c', 'd'].map(n => reservarVaga(e, req, `${n}@gmail.com`, n)));
     expect(rs.filter(Boolean)).toHaveLength(2);
-    expect(await reservarVaga(e, req, 'a@gmail.com', 'a')).toBe(true);
+    // quem vence a corrida varia: repete com um dos vencedores
+    const venceu = ['a', 'b', 'c', 'd'][rs.findIndex(Boolean)];
+    expect(await reservarVaga(e, req, `${venceu}@gmail.com`, venceu)).toBe(true);
     expect(await reservarVaga(e, req, 'z@gmail.com', 'z')).toBe(false);
   });
   it('vaga nova: só login Google ou provedor conhecido; domínio próprio não gasta', async () => {

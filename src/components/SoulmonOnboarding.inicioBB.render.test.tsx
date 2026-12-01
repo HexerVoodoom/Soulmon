@@ -8,6 +8,7 @@
  *
  * Nunca há ovo, reveal, batismo nem "pronto para chocar" no onboarding novo; o "Me empreste um Soulmon guia" saiu.
  */
+import { lerRookiePendente, rookieDaLeitura, ROOKIE_PENDENTE_PRAZO_MS } from '../utils/rookiePendente';
 import { describe, it, expect, vi, beforeAll, beforeEach, afterEach } from 'vitest';
 import { screen, fireEvent, act, cleanup } from '@testing-library/react';
 import { renderWithCss, installFakeStorage } from '../test/renderEnv';
@@ -256,6 +257,13 @@ describe('Início BB — vaga do rookie exclusivo', () => {
     expect(reload).toHaveBeenCalledTimes(1);
     expect(onComplete.mock.calls[0][0].rookieExclusivo).toBeUndefined();
     expect(readGateDraft()).toBeFalsy();
+    // A vaga não se perde: os dados ficam com prazo e a retomada, com a leitura de volta, devolve o prompt.
+    const dados = lerRookiePendente();
+    expect(dados?.testAnswers).toBeTruthy();
+    conta.leituraFalha = false;
+    expect((await rookieDaLeitura(dados!))?.imagePrompt).toBeTruthy();
+    expect(lerRookiePendente(Date.now() + ROOKIE_PENDENTE_PRAZO_MS + 1)).toBeNull();
+    expect(localStorage.getItem('soulmon-rookie-pendente-v1')).toBeNull();
     sessionStorage.clear();
     vi.restoreAllMocks();
   }, 60_000);

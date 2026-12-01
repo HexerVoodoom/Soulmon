@@ -1,14 +1,15 @@
 /**
  * Pesquisa da Vesca (01/12/2026): a porta no menu do Centro de Evolução e o modal. O servidor decide 1x por conta e o elemento
- * (`functions/api/_survey.js`); aqui a poção entra no save e só então vai a confirmação (`survey-ack`).
+ * (`functions/api/_survey.js`); aqui a poção entra no save; o `survey-ack` só sai depois do save na nuvem (`utils/surveyAck.ts`).
  */
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { ModalSheet, sm2Button, sm2Hint, sm2Text } from './form/FormKit';
 import { ElementIcon, elName } from './ElementBaseSlots';
 import { PocaoCriada } from './PocaoCriada';
 import { useGameState } from '../contexts/GameStateContext';
 import { surveyCall, type SurveyReply } from '../utils/entitlements';
 import { isDemoMode } from '../utils/demoMode';
+import { marcarSurveyAckPendente } from '../utils/surveyAck';
 import { BASE_ELEMENT_IDS } from '../utils/elementDex';
 import { areaNpcVoice } from '../utils/areaNpcVoice';
 import { lotNpcArt } from '../assets/soulmon/npcs';
@@ -34,13 +35,10 @@ export function VescaSurveyDoor({ language, onAutoClose }: { language: Language;
 
   const pending = status?.ok === true && status.done && !status.delivered ? status.element : undefined;
   const inSave = !!gameState.grants?.[SURVEY_GRANT];
-  const acked = useRef(false);
   useEffect(() => {
     if (!pending) return;
-    if (!inSave) { setGameState(prev => applySurveyPotion(prev, pending)); return; }
-    if (acked.current) return;
-    acked.current = true; // se falhar, a próxima visita confirma
-    void surveyCall('survey-ack', {});
+    marcarSurveyAckPendente(); // o ack sai do `GameStateContext`, depois do save ok na nuvem
+    if (!inSave) setGameState(prev => applySurveyPotion(prev, pending));
   }, [pending, inSave, setGameState]);
 
   const done = status?.ok === true && status.done;

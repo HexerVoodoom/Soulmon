@@ -51,6 +51,8 @@ const GAME_STATE = 'soulmon_state_v1';
  * aqui no mesmo PR (e daí em diante também não pode sumir).
  */
 const NOVAS_DESDE_20_10_2026: readonly string[] = [
+  'soulmon-survey-ack-v1', // 01/12/2026: ack da pesquisa da Vesca à espera do save na nuvem
+  'soulmon-rookie-pendente-v1', // 01/12/2026: retomada do rookie grátis (7 dias)
   'soulmon-drive-fechados-v1',
   'soulmon-bb-nascimento',
   'soulmon-bb-espera-ate',

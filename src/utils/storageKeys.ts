@@ -307,6 +307,10 @@ export const STORAGE_KEYS = {
   /** L03-01 (21/10/2026) — gids dos presentes de amigos JÁ CREDITADOS neste aparelho (lista JSON, teto 200, FIFO).
    *  Impede recrédito quando o ack ao servidor se perde. É da CONTA: o logout apaga. Dono: `community.ts` (`resgatarPresentes`). */
   GIFTS_CREDITED: 'soulmon-gifts-credited-v1',
+  /** `'1'` = a poção da pesquisa da Vesca espera um save ok na nuvem para o `survey-ack`. Dono: `surveyAck.ts`. */
+  SURVEY_ACK_PENDENTE: 'soulmon-survey-ack-v1',
+  /** Dados da leitura do rookie grátis que falhou de vez, com prazo de 7 dias. É da CONTA: o logout apaga. Dono: `rookiePendente.ts`. */
+  ROOKIE_PENDENTE: 'soulmon-rookie-pendente-v1',
   /** Drive em accordion (Biblioteca): ids dos níveis FECHADOS, JSON string[]. */
   DRIVE_ACORDEAO_FECHADOS: 'soulmon-drive-fechados-v1',
 } as const;

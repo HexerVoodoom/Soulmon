@@ -307,6 +307,7 @@ type BBPoolMod = { sortearBB: typeof import('./data/bbPool').sortearBB; BB_POOL_
 const carregarBBPool = (): Promise<BBPoolMod> => Promise.all([import('./data/bbPool'), import('./data/bbPoolArt')]).then(([a, b]) => ({ sortearBB: a.sortearBB, BB_POOL_ART: b.BB_POOL_ART }));
 import { gerarBBExclusivo, gerarBBPeloPipeline } from './utils/bbNascimento';
 import { pedirFreeRookie, sanitizeRookieExclusivo, semRookieGratis } from './utils/freeRookie';
+import { apagarRookiePendente, lerRookiePendente, rookieDaLeitura } from './utils/rookiePendente';
 import { useBBExclusivo } from './hooks/useBBExclusivo';
 import { useVescaSurveyAuto } from './hooks/useVescaSurveyAuto';
 import { SURVEY_AUTO_GRANT, SURVEY_GRANT } from './utils/vescaSurvey';
@@ -1479,6 +1480,19 @@ export default function App() {
   const [hasCompletedOnboarding, setHasCompletedOnboarding] = useState(() => {
     return readFlag(STORAGE_KEYS.ONBOARDING_COMPLETE);
   });
+  // Leitura do rookie grátis que falhou no onboarding: cada abertura tenta de novo, até o prazo. O registro só sai quando o
+  // prompt já veio no save (abertura seguinte), para uma adoção da nuvem no meio não perder a vaga.
+  const rookieRetomado = useRef(false);
+  useEffect(() => {
+    if (!hasCompletedOnboarding || rookieRetomado.current) return;
+    rookieRetomado.current = true;
+    const dados = lerRookiePendente();
+    if (!dados) return;
+    if (gameState.rookieExclusivo || gameState.accountTier === 'paid') { apagarRookiePendente(); return; }
+    void rookieDaLeitura(dados).then(r => {
+      if (r) setGameState(prev => (prev.accountTier === 'demo' && !prev.rookieExclusivo ? { ...prev, rookieExclusivo: r } : prev));
+    });
+  }, [hasCompletedOnboarding, gameState.rookieExclusivo, gameState.accountTier, setGameState]);
   /**
    * P4 — as atividades que o "Equilibrar minha semana" pode reorganizar.
    *
