@@ -5099,6 +5099,10 @@ Toque na notificação → tela (29/11/2026). `sanitizeDestination` (lista fecha
 **Dono de:** qual arte as telas de carregamento usam no mês (virada UTC de `arenaSeasonKey`): `indexarArtes`, `ARTES_SAZONAIS`, `mesDaTemporada`, `arteDoMes`, `aquecerArtesDoMes`. Arquivos `assets/brand/sazonal/loading-MM.webp` e `loading-dicas-MM.webp`.
 **Chamado por:** `IntroScreen.tsx`, `loading/TelaDoMes.tsx`, `loading/LoadingComDicas.tsx`. **Régua:** `loadingSazonal.test.ts`.
 
+### `src/utils/tituloTemporada.ts`
+**Dono de:** o título da temporada na abertura (`tituloDaTemporada`: "Epílogo"/"Epilogue", arte em `assets/brand/temporada/`), só até 31/12/2026 (UTC).
+**Chamado por:** `main.tsx` (splash), `IntroScreen.tsx`. **Régua:** `tituloTemporada.test.ts`.
+
 ### `src/utils/loadingMinimo.ts`
 **Dono de:** o tempo mínimo de uma tela de loading (`MINIMO_LOADING_MS`, 3 s; não soma com carga lenta) e o "Pular" (`esperarMinimo`: só oferecido com a carga pronta antes do mínimo): `restaDoMinimo`, `esperar`.
 **Chamado por:** `main.tsx` (splash), `loading/EntradaCombate.tsx`, `loading/LoadingComDicas.tsx`. **Régua:** `loading/LoadingComDicas.render.test.tsx`.

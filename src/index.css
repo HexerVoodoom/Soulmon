@@ -5300,6 +5300,7 @@ details[open] > .sm2-details-summary .sm2-details-chevron { transform: rotate(18
    assado. Ancorado na caixa 9:16 da arte (como o selo): faixa entre as silhuetas e
    os cristais, y 59-69% do quadro. Tokens do visor; a barra enche no tempo da intro
    (`--intro-ms`) e o selo final aparece no fim. */
+.sm2-intro-temporada { position: absolute; left: 50%; top: 7.5%; height: 9.5%; width: auto; max-width: 62%; object-fit: contain; transform: translateX(-50%); }
 .sm2-intro-load {
   position: absolute; left: 50%; top: 63%; width: 56%; transform: translate(-50%, -50%);
   display: flex; flex-direction: column; align-items: center; gap: 1.6cqw;
