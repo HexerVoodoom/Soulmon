@@ -7319,3 +7319,9 @@ O gauge de evolução passa de 30/45/60 para **55/135/200** (rookie/champion/ult
 - Abre sozinha uma vez (item `vescaSurvey` da fila), depois da abertura e do cristal, na Home e fora do primeiro dia; fechar não perde, a porta na Vesca continua.
 - Quem respondeu antes e ainda não recebeu a poção continua recebendo, mesmo fora do beta.
 - Falsifica: beta relatando que não viu a abertura automática, ou que ela cortou outra tela.
+
+## §P-DOT-4-VISUAIS — Dano contínuo do especial com um visual por elemento (01/12/2026, dono)
+
+- Mesma mecânica e mesmas chances. Queimadura: fogo, luz, eletricidade, industrial. Veneno: planta, vileza, água, terra. Sangramento: marcial, vigor, ar, som, gravidade, vida. Maldição: sombra, morte, arcano, tempo, espaço, fada.
+- Derivado e triplo herdam do 1º componente (`elementEffects.ts`; exceções antigas `veneno`/`acido` mantidas). Vale para o pet, o inimigo (pelo elemento do golpe dele) e o Duelo.
+- Sangramento não tem peça própria: usa o glifo e a folha do DoT genérico (um corte vermelho com gota), com forma e texto próprios.

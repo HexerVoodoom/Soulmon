@@ -13,6 +13,7 @@ import { EFFECT_FAMILY, EFFECT_TUNE_PESADELO, effectTuneMasmorra, type Special, 
 
 export type EfeitoElemento =
   | 'queimadura' | 'veneno' | 'maldicao' | 'silencio' | 'lentidao' | 'curaContinua'
+  | 'sangramento' | 'maldicaoContinua' // visuais do dano contínuo (dono, 01/12/2026)
   | 'defesaTerra' | 'defesaAgua' | 'ataqueFisico' | 'ataqueMagico' | 'velocidade' | 'curaGrande'
   // §236: os 11 elementos restantes. Mesmas mecânicas, selo próprio.
   | 'peso' | 'retardo' | 'ferrugem' | 'distorcao' // lentidão
@@ -20,10 +21,20 @@ export type EfeitoElemento =
   | 'seiva' | 'poDeFada' | 'folego' // cura contínua
   | 'escudoPeso' | 'blindagem' | 'furia' | 'postura' | 'aceleracao' | 'carga'; // buff da própria família
 
+/** Os 4 visuais do dano contínuo, um por elemento base (dono, 01/12/2026). Só aparência: mecânica e chances iguais. */
+const DOT_POR_ELEMENTO: Readonly<Record<string, EfeitoElemento>> = Object.fromEntries((
+  [
+    ['queimadura', ['fogo', 'luz', 'eletricidade', 'industrial']],
+    ['veneno', ['planta', 'vileza', 'agua', 'terra']],
+    ['sangramento', ['marcial', 'vigor', 'ar', 'som', 'gravidade', 'vida']],
+    ['maldicaoContinua', ['sombra', 'morte', 'arcano', 'tempo', 'espaco', 'fada']],
+  ] as const
+).flatMap(([efeito, els]) => els.map((el) => [el, efeito])));
+
 /** Elemento base → efeito, por família. O que não está aqui não tem efeito próprio. */
 const TABELA: Readonly<Record<SpecialFamily, Readonly<Record<string, EfeitoElemento>>>> = {
   direct: {},
-  dot: { fogo: 'queimadura', vileza: 'veneno' },
+  dot: DOT_POR_ELEMENTO,
   defDebuff: { vileza: 'maldicao', sombra: 'maldicao', morte: 'maldicao', som: 'silencio', ar: 'lentidao' },
   shield: { terra: 'defesaTerra', agua: 'defesaAgua', vida: 'curaContinua' },
   atkBuff: { terra: 'ataqueFisico', agua: 'ataqueMagico' },
@@ -49,7 +60,7 @@ const TABELA_11: Readonly<Partial<Record<SpecialFamily, Readonly<Record<string, 
   spdBuff: { tempo: 'aceleracao', eletricidade: 'carga' },
 };
 
-/** Derivados cujo NOME promete um efeito que os componentes não dão (Veneno é água + morte). */
+/** Derivados cujo NOME promete um efeito que o 1º componente não dá. */
 const EXCECAO_DERIVADO: Readonly<Record<string, Partial<Record<SpecialFamily, EfeitoElemento>>>> = {
   veneno: { dot: 'veneno' },
   acido: { dot: 'veneno' },
