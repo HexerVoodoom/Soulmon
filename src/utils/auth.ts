@@ -160,6 +160,8 @@ export async function entrarComGoogle(): Promise<ResultadoAuth> {
   // No APK o caminho é outro (ver o comentário acima) — e a persistência é
   // garantida lá também, por `garantirPersistencia`, antes do `signInWithCredential`.
   if (Capacitor.isNativePlatform()) return entrarComGoogleNativo();
+  const ponte = desktopBridge();
+  if (ponte?.googleSignIn) return entrarComGoogleDesktop(ponte);
   // Fora do `try` de proposito: o `catch` precisa deles para poder cair no
   // redirecionamento quando o popup e bloqueado.
   // QA1: o carregamento do SDK também pode falhar (chunk que não baixou,
@@ -222,12 +224,36 @@ export async function entrarComGoogle(): Promise<ResultadoAuth> {
  * `{ ok: false }` para o portão mostrar a mensagem. NUNCA cai no popup/redirect
  * do navegador: foi exatamente esse caminho que deixava a tela branca.
  */
-async function entrarComGoogleNativo(): Promise<ResultadoAuth> {
-  try {
+function entrarComGoogleNativo(): Promise<ResultadoAuth> {
+  return entrarComGoogleViaToken('nativo', async () => {
     const { FirebaseAuthentication } = await import('@capacitor-firebase/authentication');
     const nativo = await FirebaseAuthentication.signInWithGoogle({ skipNativeAuth: true });
     const idToken = nativo.credential?.idToken;
     if (!idToken) throw Object.assign(new Error('sem idToken'), { code: 'nativo/sem-id-token' });
+    return idToken;
+  });
+}
+
+/**
+ * Login com Google no DESKTOP: o Google recusa login dentro de janela embutida
+ * (Electron), então a escolha da conta acontece no navegador do sistema
+ * (`desktop/electron/googleLogin.js` + página `/desktop-login`) e só o idToken
+ * volta para cá. Daí em diante é o mesmo caminho do APK.
+ */
+function entrarComGoogleDesktop(ponte: DesktopAuthBridge): Promise<ResultadoAuth> {
+  return entrarComGoogleViaToken('desktop', async () => {
+    const r = await ponte.googleSignIn!();
+    if (r.idToken) return r.idToken;
+    // Prazo esgotado ou outro login iniciado = a pessoa não concluiu: mensagem de "fechou", não de falha.
+    const desistiu = r.error === 'timeout' || r.error === 'substituido';
+    throw Object.assign(new Error(r.error ?? 'sem idToken'), { code: desistiu ? 'auth/popup-closed-by-user' : 'desktop/sem-id-token' });
+  });
+}
+
+/** Cria a sessão do SDK web a partir de um idToken do Google obtido FORA do SDK (APK ou navegador do sistema). */
+async function entrarComGoogleViaToken(origem: 'nativo' | 'desktop', obterIdToken: () => Promise<string>): Promise<ResultadoAuth> {
+  try {
+    const idToken = await obterIdToken();
     const { auth, authMod } = await getAuth();
     await garantirPersistencia(auth, authMod);
     const cred = await authMod.signInWithCredential(
@@ -242,7 +268,7 @@ async function entrarComGoogleNativo(): Promise<ResultadoAuth> {
     // Mesmo padrão do caminho web: o código CRU vai para o console, sempre.
     // No nativo o plugin rejeita muitas vezes SEM `code` (só a mensagem do
     // Credential Manager), então a mensagem vai junto.
-    console.warn('[auth] entrarComGoogle (nativo) falhou', { code, message });
+    console.warn(`[auth] entrarComGoogle (${origem}) falhou`, { code, message });
     // O Credential Manager não tem código para "a pessoa fechou o seletor": a
     // exceção é `GetCredentialCancellationException` e chega só como texto.
     if (!code && /cancel/i.test(message)) return { ok: false, erro: 'popup-fechado' };
@@ -414,15 +440,43 @@ export async function signOut(): Promise<void> {
   }
 }
 
+/**
+ * Página `/desktop-login` (navegador do sistema, aberta pelo app de computador):
+ * escolhe a conta Google e devolve só o idToken. Usa um app Firebase PRÓPRIO com
+ * sessão em memória, para não trocar a conta de quem já está logado no site
+ * neste mesmo navegador.
+ */
+let authDoLoginDesktop: import('firebase/auth').Auth | null = null;
+export async function idTokenGoogleSemSessao(): Promise<{ ok: true; idToken: string } | { ok: false; erro: AuthErro }> {
+  if (!isAuthConfigured()) return { ok: false, erro: 'desconhecido' };
+  try {
+    const [{ initializeApp }, authMod] = await Promise.all([import('firebase/app'), import('firebase/auth')]);
+    authDoLoginDesktop ??= authMod.initializeAuth(
+      initializeApp({ apiKey: cfg.apiKey!, authDomain: cfg.authDomain!, projectId: cfg.projectId!, appId: cfg.appId }, 'desktop-login'),
+      { persistence: authMod.inMemoryPersistence, popupRedirectResolver: authMod.browserPopupRedirectResolver },
+    );
+    const resultado = await authMod.signInWithPopup(authDoLoginDesktop, new authMod.GoogleAuthProvider());
+    const idToken = authMod.GoogleAuthProvider.credentialFromResult(resultado)?.idToken;
+    return idToken ? { ok: true, idToken } : { ok: false, erro: 'desconhecido' };
+  } catch (err) {
+    const code = String((err as { code?: string })?.code ?? '');
+    console.warn('[auth] idTokenGoogleSemSessao falhou', { code });
+    return { ok: false, erro: traduzErroAuth(code) };
+  }
+}
+
 // ---------------------------------------------------------------- desktop
 
 interface DesktopAuthBridge {
   isDesktop: true;
+  /** Ausente numa casca antiga: aí o login cai no popup de sempre. */
+  googleSignIn?(): Promise<{ idToken?: string; error?: string }>;
   publish(payload: { token: string | null; email?: string | null; expiresAt?: number }): void;
 }
 
 /** A ponte só existe quando esta página roda dentro do Electron do desktop. */
 function desktopBridge(): DesktopAuthBridge | undefined {
+  if (typeof window === 'undefined') return undefined;
   return (window as unknown as { soulmonDesktopAuth?: DesktopAuthBridge }).soulmonDesktopAuth;
 }
 

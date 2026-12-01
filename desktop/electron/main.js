@@ -28,6 +28,7 @@ const { shouldAutoUpdate } = require('./updatePolicy.js');
 const pkgEmpacotado = require('../package.json');
 // Modo app (PoC Steam): em vez do overlay, abre o app completo numa janela.
 const { isAppMode } = require('./modePolicy.js');
+const { criarLoginGoogle } = require('./googleLogin.js');
 const APP_MODE = isAppMode(pkgEmpacotado, process.env);
 
 // Altura da faixa: 72 — a criatura a 64 (384 ÷ 6, escala inteira) rente ao
@@ -396,7 +397,21 @@ ipcMain.on('pet-set-out', (event, payload) => {
   if (!/^(https:|data:image\/)/.test(sprite) && !sprite.startsWith(`${APP_ORIGIN}/`)) return;
   setPetOut({ sprite, facesLeft: payload.facesLeft === true });
 });
-ipcMain.on('pet-home', () => { if (APP_MODE) { setPetOut(null); openFullApp(); } });
+// Login com Google no navegador do sistema (o Google recusa janela embutida; ver googleLogin.js).
+const loginGoogle = criarLoginGoogle({
+  http: require('node:http'),
+  randomBytes: require('node:crypto').randomBytes,
+  timingSafeEqual: require('node:crypto').timingSafeEqual,
+  abrir: (url) => shell.openExternal(url),
+  appUrl: FULL_APP_URL,
+});
+ipcMain.handle('google-sign-in', async (event) => {
+  if (!isTrustedAuthSender(event.senderFrame?.url, APP_ORIGIN)) return { error: 'origem' };
+  const r = await loginGoogle.iniciar();
+  if ('idToken' in r) openFullApp(); // traz a janela do app de volta à frente
+  return r;
+});
+ipcMain.on('pet-home',() => { if (APP_MODE) { setPetOut(null); openFullApp(); } });
 ipcMain.handle('pet-is-out', () => !!petOut);
 ipcMain.handle('pet-info', () => ({ appMode: APP_MODE, look: petOut }));
 ipcMain.on('window-control', (event, action) => {

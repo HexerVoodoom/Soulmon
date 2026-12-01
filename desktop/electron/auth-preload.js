@@ -58,6 +58,8 @@ contextBridge.exposeInMainWorld('soulmonDesktopPet', {
 contextBridge.exposeInMainWorld('soulmonDesktopAuth', {
   /** Marca de presença: o app web usa isto pra saber que roda no desktop. */
   isDesktop: true,
+  /** Login Google pelo navegador do sistema → `{ idToken }` ou `{ error }`. */
+  googleSignIn: () => ipcRenderer.invoke('google-sign-in'),
   /**
    * @param {{ token: string|null, email?: string|null, expiresAt?: number }} payload
    *   `null` em token = deslogou.

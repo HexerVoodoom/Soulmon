@@ -60,7 +60,13 @@
     document.getElementById('splash')?.appendChild(img);
   }
   // A splash emenda na intro, que é quem mostra o "Toque para continuar": aqui só o mínimo.
-  void Promise.all([carregarCatalogosNovos(), carregarIdiomaExtra(), esperar(restaDoMinimo(0, performance.now()))]).then(() => { createRoot(document.getElementById("root")!).render(
+  // `/desktop-login` (aberta no navegador do sistema pelo app de computador): só a página do login Google, sem o jogo.
+  if (window.location.pathname === '/desktop-login') {
+    void import('./components/DesktopGoogleLogin').then(m => {
+      createRoot(document.getElementById('root')!).render(<m.DesktopGoogleLogin />);
+      document.getElementById('splash')?.remove();
+    });
+  } else void Promise.all([carregarCatalogosNovos(), carregarIdiomaExtra(), esperar(restaDoMinimo(0, performance.now()))]).then(() => { createRoot(document.getElementById("root")!).render(
     <ErrorBoundary>
       <ThemeProvider>
        <UiSkinProvider>

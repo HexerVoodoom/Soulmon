@@ -5100,6 +5100,12 @@ Toque na notificação → tela (29/11/2026). `sanitizeDestination` (lista fecha
 **Chamado por:** `src/components/CompanionHUD.tsx` (botão "Passear", arrastar, esconder o pet). Sem a ponte `window.soulmonDesktopPet` (`desktop/electron/auth-preload.js`) nada aparece.
 **Régua:** `src/utils/desktopPet.test.ts`.
 
+### `src/utils/desktopGoogleLogin.ts`
+**Dono de:** o contrato da página `/desktop-login` com o app de computador (login Google no navegador do sistema, 01/12/2026).
+**Exports:** `lerParametrosLoginDesktop(search)` (porta 1024–65535 e `state` de 32 hex, senão `null`); `urlDeRetornoDesktop(params, idToken)` (sempre `http://127.0.0.1`, token no fragmento); tipo `ParametrosLoginDesktop`.
+**Chamado por:** `src/components/DesktopGoogleLogin.tsx`.
+**Régua:** `src/utils/desktopGoogleLogin.test.ts`.
+
 ### `src/utils/earlyAccess.ts`
 
 **Dono de:** os prêmios por dias ativos do early access (01 a 31/12/2026): ids, marcos, aplicação da resposta do servidor, popups pendentes. O cliente nunca concede sozinho.

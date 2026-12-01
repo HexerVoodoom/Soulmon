@@ -843,6 +843,13 @@ Uma entrada por módulo não-teste de `src/components` (91 módulos, `find src/c
 **Régua:** nenhuma (`find src/components -maxdepth 1 -name 'CreditsModal.*test.ts*'` vazio, 09/09/2026); as fronteiras entre moedas são travadas em `src/utils/currencies.ts`.
 **Avisos do arquivo:** Créditos usam só `Icon name="diamond"`, sem PNG/emoji de gem (as três moedas nunca se misturam visualmente); ícone nunca dentro de box; nenhuma roda de carregamento — botão ocupado diz que está trabalhando por texto.
 
+### `src/components/DesktopGoogleLogin.tsx`
+**Dono de:** a página `/desktop-login`, aberta no navegador do sistema pelo app de computador (o Google recusa login em janela embutida). Mostra "Continuar com o Google", chama `idTokenGoogleSemSessao` (`utils/auth.ts`, sessão só em memória) e devolve o idToken a uma porta local. Não monta o jogo.
+**Props:** nenhuma.
+**Chamado por:** `src/main.tsx` (quando `pathname === '/desktop-login'`, import dinâmico).
+**Depende de:** `utils/auth.ts`, `utils/desktopGoogleLogin.ts`.
+**Régua:** a leitura dos parâmetros e a URL de retorno em `src/utils/desktopGoogleLogin.test.ts`; o login em si exige conta Google real e é conferido à mão.
+
 ### `src/components/DailyReportModal.tsx`
 **Sync 16/11/2026 (`b0c1e59c..6b7773143`):** prop `onGoHome?` (fim da cena do Passeio "Voltar para casa": fecha o resumo e leva à Home; sem ela só fecha).
 **Dono de:** o relatório do dia, mostrado uma vez na primeira abertura após a virada — resumo de cuidado, humor, aventura da noite e convite de desbloqueio no value moment.
