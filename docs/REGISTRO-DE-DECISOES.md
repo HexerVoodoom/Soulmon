@@ -7275,3 +7275,5 @@ O gauge de evolução passa de 30/45/60 para **55/135/200** (rookie/champion/ult
 - `DIVIDA_ATUAL['index.js']`: 1_114_218 -> 1_140_050 (+25,2 KB), build limpo da main @ 1b94af5fe. Teto e folga inalterados; CSS dentro da folga.
 - **Causa provável (não medida por PR):** lote grande do lançamento (#1416, #1415, #1427 e demais até #1431). Corte segue: code-split / partir o `App.tsx`.
 - **Rollback:** reverter o PR do `dist/`.
+
+**§P5-HEX-TODOS (01/12/2026, correção):** a Hexsmith aceita nos slots de elemento todo elemento que tem poção (273: simples, duplos, triplos e quádruplos). Antes o app recusava os 63 curados (ex.: Carniceiro). O `neutro` fica de fora.
