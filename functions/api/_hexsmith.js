@@ -6,7 +6,7 @@
 import { COUNTER_RING, BASE_DO_PAR } from './_elementoBase.js';
 import { SPECIAL_FAMILIES, CROWN_ONLY_FAMILIES } from './_combate.js';
 
-export const HEX_SLOTS = ['coroa', 'amuleto', 'garra', 'couraca', 'luvas'];
+export const HEX_SLOTS = ['coroa', 'amuleto', 'garra', 'couraca', 'luvas', 'especial'];
 export const HEX_ELEMENT_SLOTS = ['amuleto', 'garra', 'couraca'];
 export const HEX_STRIKES = ['magic', 'ranged-slash', 'melee-slash', 'melee-smash'];
 /** Espelho de `LEGACY_STRIKE`/`migrateHexId` (app): `luvas:ranged` -> `luvas:magic`, `luvas:melee` -> `luvas:melee-slash`. Idempotente. */
@@ -24,7 +24,7 @@ export const HEX_CROWN_VARIANTS = {
   slow: { family: 'defDebuff', effect: 'slow' },
   silence: { family: 'defDebuff', effect: 'silence' },
 };
-export const HEX_MAX_OWNED = 3 * 210 + 7 + HEX_CROWN_EFFECTS.length + CROWN_ONLY_FAMILIES.length + 2;
+export const HEX_MAX_OWNED = 3 * 210 + 7 + HEX_CROWN_EFFECTS.length + CROWN_ONLY_FAMILIES.length + 2 * HEX_STRIKES.length;
 
 const ELEMENT_IDS = new Set([...COUNTER_RING, ...Object.keys(BASE_DO_PAR)]);
 
@@ -74,7 +74,7 @@ export function hexCrownEquipped(raw) {
 /**
  * O que o equipado reescreve. Campo ausente = o codigo original vale.
  * @param {unknown} raw
- * @returns {{ specialFamily?: string, specialEffect?: string, specialElement?: string, basicElement?: string, defenseElement?: string, strike?: string }}
+ * @returns {{ specialFamily?: string, specialEffect?: string, specialElement?: string, basicElement?: string, defenseElement?: string, strike?: string, specialStrike?: string }}
  */
 export function hexOverrides(raw) {
   const { equipped } = sanitizeHexsmith(raw);
@@ -82,7 +82,7 @@ export function hexOverrides(raw) {
   const v = (slot) => (equipped[slot] ? parseHexItem(equipped[slot])?.value : undefined);
   /** @type {Record<string, string>} */
   const out = {};
-  const pairs = [['coroa', 'specialFamily'], ['amuleto', 'specialElement'], ['garra', 'basicElement'], ['couraca', 'defenseElement'], ['luvas', 'strike']];
+  const pairs = [['coroa', 'specialFamily'], ['amuleto', 'specialElement'], ['garra', 'basicElement'], ['couraca', 'defenseElement'], ['luvas', 'strike'], ['especial', 'specialStrike']];
   for (const [slot, key] of pairs) { const x = v(slot); if (x) out[key] = x; }
   const crown = v('coroa');
   if (crown && HEX_CROWN_EFFECTS.includes(crown)) {
@@ -101,6 +101,7 @@ export const HEX_COSTS = {
   element: { potions: 1, bits: 1500, fragments: 12 },
   coroa: { potions: 0, bits: 2000, fragments: 70 },
   luvas: { potions: 0, bits: 500, fragments: 18 },
+  especial: { potions: 0, bits: 1000, fragments: 36 },
 };
 
 /** @param {string} id @returns {{ potions: number, potionElement?: string, bits: number, fragments: number } | undefined} */
@@ -108,7 +109,7 @@ export function hexCost(id) {
   const it = parseHexItem(id);
   if (!it) return undefined;
   if (HEX_ELEMENT_SLOTS.includes(it.slot)) return { ...HEX_COSTS.element, potionElement: it.value };
-  return { ...(it.slot === 'coroa' ? HEX_COSTS.coroa : HEX_COSTS.luvas) };
+  return { ...HEX_COSTS[/** @type {'coroa' | 'luvas' | 'especial'} */ (it.slot)] };
 }
 
 /** @param {unknown} v */

@@ -155,8 +155,7 @@ export function IntroCinematica({ language, onDone, paineis = PAINEIS }: Props) 
           {som ? '🔊' : '🔇'}
         </button>
       )}
-      <button type="button" data-testid="intro-pular" onClick={fim}
-        style={{ position: 'absolute', top: 16, right: 16, background: 'transparent', color: '#fff', border: '1px solid #fff8', borderRadius: 8, padding: '8px 14px', cursor: 'pointer' }}>
+      <button type="button" data-testid="intro-pular" className="sm2-visor sm2-pular" onClick={fim}>
         {isPt ? 'Pular' : 'Skip'}
       </button>
     </div>

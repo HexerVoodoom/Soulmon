@@ -69,7 +69,7 @@ describe('Coroas de família nova (H2, trilha B: defBuff, atkDebuff, spdDebuff)'
       const url = resolveHexCrownArt(f);
       expect(url === undefined || typeof url === 'string').toBe(true);
     }
-    expect(HEX_MAX_OWNED).toBe(3 * 210 + 7 + HEX_CROWN_EFFECTS.length + CROWN_ONLY_FAMILIES.length + 2);
+    expect(HEX_MAX_OWNED).toBe(3 * 210 + 7 + HEX_CROWN_EFFECTS.length + CROWN_ONLY_FAMILIES.length + 2 * 4);
   });
 });
 

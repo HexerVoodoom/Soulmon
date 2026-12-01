@@ -23,7 +23,7 @@
   import { installEmbedNetworkGuard, isEmbedMode } from './utils/embedMode';
   import { carregarCatalogosNovos } from './utils/catalogosNovosLoader';
   import { carregarIdiomaExtra } from './utils/i18nLoader';
-  import { comPrazo, esperar, restaDoMinimo } from './utils/loadingMinimo';
+  import { comPrazo, esperarMinimo, restaDoMinimo } from './utils/loadingMinimo';
   import { preloadDaTela } from './utils/preloadImage';
 
   // /embed (demo do portfólio): sem termo, então NADA sai — corta `/api/*` e beacon
@@ -51,7 +51,21 @@
   // Os catálogos grandes de cosméticos vêm de um chunk lazy (fora da entrada, REGISTRO §498): o 1º render espera a carga, para o
   // `GameStateProvider` ler o save e a Home pintar já com a loja, os cenários e as molduras completos.
   // A splash é tela de loading: fica ao menos o mínimo contado do início da navegação (não soma com carga lenta).
-  void Promise.all([carregarCatalogosNovos(), esperar(restaDoMinimo(0, performance.now())), carregarIdiomaExtra()]).then(() => { createRoot(document.getElementById("root")!).render(
+  // Catálogos prontos antes do mínimo: a splash ganha o "Pular" (mesmo visual do `BotaoPular`).
+  const ofereceSkipNaSplash = (pular: () => void) => {
+    const sp = document.getElementById('splash');
+    if (!sp) return;
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'sm2-pular';
+    b.dataset.pular = '';
+    b.textContent = navigator.language.toLowerCase().startsWith('pt') ? 'Pular' : 'Skip';
+    b.onclick = () => { b.remove(); pular(); };
+    sp.appendChild(b);
+  };
+  const catalogos = Promise.all([carregarCatalogosNovos(), carregarIdiomaExtra()]);
+  const liberada = esperarMinimo(catalogos.catch(() => undefined), restaDoMinimo(0, performance.now()), ofereceSkipNaSplash);
+  void Promise.all([catalogos, liberada]).then(() => { document.querySelector('#splash [data-pular]')?.remove(); createRoot(document.getElementById("root")!).render(
     <ErrorBoundary>
       <ThemeProvider>
        <UiSkinProvider>

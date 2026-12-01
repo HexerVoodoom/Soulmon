@@ -54,10 +54,11 @@ export function nivelDoPlantio(v: Pick<PlantioView, 'planted' | 'mature' | 'stag
  * Registra o que a vista do plantio de `dia` mostra. Só vale se a vista é da estação de `dia`.
  * Completar (4) pela 1ª vez grava `completaEm`; amadurecer de novo em ciclo POSTERIOR grava `perfeitaEm`.
  */
-export function registrarPlantio(base: BosqueArvores, v: Pick<PlantioView, 'planted' | 'mature' | 'stage' | 'season' | 'completed'>, dia: string): BosqueArvores {
+export function registrarPlantio(base: BosqueArvores, v: Pick<PlantioView, 'planted' | 'mature' | 'stage' | 'season' | 'completed' | 'carriedYear'>, dia: string): BosqueArvores {
   const prev = somarCompletas(base, v.completed);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(dia)) return prev; // só ISO (`playerDayIso`); `toDateString` não tem ciclo
-  const { estacao, ano: ciclo } = cicloDoDia(dia);
+  // A planta que atravessou a estação grava na árvore DELA, no ciclo dela.
+  const { estacao, ano: ciclo } = v.carriedYear !== undefined ? { estacao: v.season, ano: v.carriedYear } : cicloDoDia(dia);
   const lvl = nivelDoPlantio(v);
   if (lvl === 0 || v.season !== estacao) return prev;
   const antes = prev[estacao];
