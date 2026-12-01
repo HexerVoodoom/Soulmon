@@ -72,6 +72,753 @@ async function gateTombstone(env, saveId, authTime) {
 }
 __name(gateTombstone, "gateTombstone");
 
+// api/_elementoBase.js
+var COUNTER_RING = [
+  "fogo",
+  "planta",
+  "vida",
+  "terra",
+  "gravidade",
+  "ar",
+  "som",
+  "eletricidade",
+  "industrial",
+  "fada",
+  "agua",
+  "marcial",
+  "arcano",
+  "tempo",
+  "espaco",
+  "luz",
+  "sombra",
+  "morte",
+  "vileza",
+  "vigor"
+];
+var BASE_DO_PAR = {
+  // os 50 curados (§232): 1o componente da receita
+  geiser: "fogo",
+  vulcao: "fogo",
+  deserto: "fogo",
+  relampago_seco: "fogo",
+  supernova: "fogo",
+  nevasca: "agua",
+  permafrost: "agua",
+  monsoes: "agua",
+  peste_negra: "agua",
+  coro_dos_afogados: "agua",
+  ossario_vivo: "terra",
+  jardim_eterno: "terra",
+  aurora_boreal: "ar",
+  duelista_temporal: "ar",
+  pulso_cosmico: "eletricidade",
+  sabbat: "arcano",
+  hipnose: "arcano",
+  materia_escura: "gravidade",
+  milagre: "luz",
+  memoria: "tempo",
+  coral_celeste: "som",
+  via_lactea: "espaco",
+  delirio: "vileza",
+  cacador_de_almas: "marcial",
+  presagio: "tempo",
+  horizonte_de_eventos: "gravidade",
+  lamina_do_juizo: "marcial",
+  bencao_marcial: "luz",
+  arauto: "marcial",
+  farol: "luz",
+  carniceiro: "vileza",
+  entropia_final: "tempo",
+  gladiador: "marcial",
+  punho_gravitico: "marcial",
+  avatar_elemental: "fogo",
+  titano_forjado: "fogo",
+  cataclismo: "fogo",
+  sopro_do_dragao: "fogo",
+  ragnarok: "fogo",
+  genesis: "agua",
+  tempestade_perfeita: "agua",
+  leviata: "agua",
+  senhor_da_praga: "agua",
+  sinfonia_do_caos: "arcano",
+  vontade_absoluta: "arcano",
+  arquiteto_da_realidade: "arcano",
+  ceifador_estelar: "sombra",
+  renascimento: "luz",
+  juizo_final: "luz",
+  cavaleiro_absoluto: "luz",
+  // curados novos e promovidos (emenda ao §232): 1o componente
+  clareira: "planta",
+  alto_forno: "industrial",
+  bencao_feerica: "fada",
+  floresta_ancestral: "planta",
+  colosso_blindado: "industrial",
+  corte_feerica: "fada",
+  pestilencia: "planta",
+  maldicao: "fada",
+  cyber: "industrial",
+  // lote 5 (23/11/2026, P5): 1o componente = dominante
+  fantasma: "morte",
+  morto_vivo: "morte",
+  sangue: "vida",
+  furia: "fogo",
+  vapor: "fogo",
+  lava: "fogo",
+  incendio: "fogo",
+  plasma: "fogo",
+  fogo_feiticeiro: "fogo",
+  fogo_negro: "fogo",
+  chama_solar: "fogo",
+  fogo_infernal: "fogo",
+  chama_azul: "fogo",
+  fenix: "fogo",
+  fervor: "fogo",
+  pantano: "agua",
+  gelo: "agua",
+  agua_viva: "agua",
+  mare: "agua",
+  abismo: "agua",
+  prisma: "agua",
+  acido: "agua",
+  veneno: "agua",
+  nascente: "agua",
+  correnteza: "agua",
+  areia: "terra",
+  magnetismo: "terra",
+  cristal: "terra",
+  obsidiana: "terra",
+  ouro_vivo: "terra",
+  solo_profano: "terra",
+  ossuario: "terra",
+  flora: "terra",
+  tita: "terra",
+  tempestade: "ar",
+  eter: "ar",
+  murmurio: "ar",
+  aurora: "ar",
+  enxofre: "ar",
+  miasma: "ar",
+  alento: "ar",
+  impeto: "ar",
+  fluxo: "eletricidade",
+  trovao_negro: "eletricidade",
+  fulgor: "eletricidade",
+  tormento: "eletricidade",
+  galvanismo: "eletricidade",
+  sinapse: "eletricidade",
+  reflexo: "eletricidade",
+  ocultismo: "arcano",
+  runa: "arcano",
+  pacto: "arcano",
+  alma: "arcano",
+  essencia: "arcano",
+  encantamento: "arcano",
+  crepusculo: "sombra",
+  terror: "sombra",
+  espectro: "sombra",
+  parasita: "sombra",
+  assassinio: "sombra",
+  heresia: "luz",
+  julgamento: "luz",
+  santidade: "luz",
+  bravura: "luz",
+  praga: "vileza",
+  mutacao: "vileza",
+  carnificina: "vileza",
+  equilibrio: "morte",
+  ceifa: "morte",
+  vitalidade: "vida",
+  forja: "marcial",
+  tempera: "marcial",
+  aco: "marcial",
+  esgrima: "marcial",
+  aco_voltaico: "marcial",
+  arsenal: "marcial",
+  lamina_oculta: "marcial",
+  lamina_radiante: "marcial",
+  serrilha: "marcial",
+  fio_funebre: "marcial",
+  lamina_viva: "marcial",
+  maestria: "marcial",
+  pira_eterna: "tempo",
+  erosao: "tempo",
+  fossil: "tempo",
+  aceleracao: "tempo",
+  instante: "tempo",
+  cronomancia: "tempo",
+  entropia: "tempo",
+  eon: "tempo",
+  ruina: "tempo",
+  ocaso: "tempo",
+  florescer: "tempo",
+  frenesi: "tempo",
+  contratempo: "tempo",
+  estrondo: "som",
+  sonar: "som",
+  terremoto: "som",
+  estampido: "som",
+  trovao: "som",
+  cantico: "som",
+  sussurro: "som",
+  harmonia: "som",
+  dissonancia: "som",
+  requiem: "som",
+  melodia: "som",
+  brado: "som",
+  cadencia: "som",
+  eco: "som",
+  fornalha_estelar: "gravidade",
+  voragem: "gravidade",
+  colapso: "gravidade",
+  vacuo: "gravidade",
+  magnetar: "gravidade",
+  singularidade: "gravidade",
+  buraco_negro: "gravidade",
+  halo_gravitacional: "gravidade",
+  jugo: "gravidade",
+  implosao: "gravidade",
+  ancora_vital: "gravidade",
+  peso_descomunal: "gravidade",
+  ariete: "gravidade",
+  dilatacao: "gravidade",
+  onda_de_choque: "gravidade",
+  meteoro: "espaco",
+  cometa: "espaco",
+  asteroide: "espaco",
+  estratosfera: "espaco",
+  pulsar: "espaco",
+  portal: "espaco",
+  vazio: "espaco",
+  constelacao: "espaco",
+  devorador: "espaco",
+  nebulosa: "espaco",
+  semente_estelar: "espaco",
+  gigante_estelar: "espaco",
+  lamina_sideral: "espaco",
+  continuum: "espaco",
+  silencio_cosmico: "espaco",
+  dobra: "espaco",
+  fogo_fatuo: "fada",
+  orvalho: "fada",
+  circulo_feerico: "fada",
+  brisa_cintilante: "fada",
+  glitter: "fada",
+  feerie: "fada",
+  sonho_sombrio: "fada",
+  arco_iris: "fada",
+  encanto_traicoeiro: "fada",
+  banshee: "fada",
+  coracao: "fada",
+  graca: "fada",
+  lamina_purpurina: "fada",
+  sono_encantado: "fada",
+  cancao_feerica: "fada",
+  leveza: "fada",
+  poeira_estelar: "fada",
+  fornalha: "industrial",
+  hidraulica: "industrial",
+  mineracao: "industrial",
+  pneumatica: "industrial",
+  usina: "industrial",
+  artificio: "industrial",
+  fuligem: "industrial",
+  holofote: "industrial",
+  poluicao: "industrial",
+  ferro_velho: "industrial",
+  biomecanica: "industrial",
+  exoesqueleto: "industrial",
+  armaria: "industrial",
+  relojoaria: "industrial",
+  britadeira: "industrial",
+  prensa: "industrial",
+  estacao_orbital: "industrial",
+  brinquedo: "industrial",
+  queimada: "planta",
+  mangue: "planta",
+  raiz_profunda: "planta",
+  polen: "planta",
+  fotossintese: "planta",
+  druidismo: "planta",
+  fungo: "planta",
+  girassol: "planta",
+  espinheiro: "planta",
+  murcha: "planta",
+  seiva: "planta",
+  carvalho: "planta",
+  bambu: "planta",
+  estacoes: "planta",
+  farfalhar: "planta",
+  trepadeira: "planta",
+  arvore_mundo: "planta",
+  jardim_encantado: "planta",
+  estufa: "planta"
+};
+function baseDominante(id) {
+  return Object.prototype.hasOwnProperty.call(BASE_DO_PAR, id) ? BASE_DO_PAR[id] : id;
+}
+__name(baseDominante, "baseDominante");
+function counters(attacker, defender) {
+  const i2 = COUNTER_RING.indexOf(attacker);
+  if (i2 < 0) return false;
+  return COUNTER_RING[(i2 + 1) % COUNTER_RING.length] === defender || COUNTER_RING[(i2 + 2) % COUNTER_RING.length] === defender;
+}
+__name(counters, "counters");
+function vantagemElemental(atacante, defensor) {
+  if (typeof atacante !== "string" || typeof defensor !== "string") return 0;
+  const a = baseDominante(atacante), d = baseDominante(defensor);
+  if (counters(a, d)) return 1;
+  if (counters(d, a)) return -1;
+  return 0;
+}
+__name(vantagemElemental, "vantagemElemental");
+function aplicarElementosDuelo(me, opp, escala = 1) {
+  const advMe = vantagemElemental(me.fx?.elVantagem ?? me.fx?.elBasica, opp.fx?.elDefesa ?? opp.fx?.elVantagem ?? opp.fx?.elBasica);
+  const advOpp = vantagemElemental(opp.fx?.elVantagem ?? opp.fx?.elBasica, me.fx?.elDefesa ?? me.fx?.elVantagem ?? me.fx?.elBasica);
+  const com2 = /* @__PURE__ */ __name((c, adv) => adv === 0 ? c : { ...c, bonus: (1 + c.bonus) / (1 - escala * adv / 10) - 1 }, "com");
+  return { meCombatant: com2(me.combatant, advMe), oppCombatant: com2(opp.combatant, advOpp) };
+}
+__name(aplicarElementosDuelo, "aplicarElementosDuelo");
+
+// api/_billing.js
+var SUB_PLANS = {
+  soulmon_member_1m: "1m",
+  soulmon_member_6m: "6m",
+  soulmon_member_12m: "12m"
+};
+var MEMBER_SKUS = Object.keys(SUB_PLANS);
+var PRODUCTS = {
+  // ASSINATURA (D10 + Membership). Não concede tier nem Créditos: o que ela abre é a vitrine cosmética da assinatura
+  // (bg/furniture), e a vigência vive em `ent.sub`, que só a Google escreve. `grantTier:null` e `grantCredits:0` são
+  // travados por teste de catálogo.
+  ...Object.fromEntries(MEMBER_SKUS.map((id) => [id, { kind: "subscription", grantTier: null, grantCredits: 0, consumable: false }])),
+  "soulmon.unlock.full": { grantTier: "paid", grantCredits: 0, consumable: false },
+  "soulmon.credits.60": { grantTier: null, grantCredits: 60, consumable: true },
+  "soulmon.credits.150": { grantTier: null, grantCredits: 150, consumable: true },
+  "soulmon.credits.400": { grantTier: null, grantCredits: 400, consumable: true },
+  // MOLDURAS DO WIDGET V-PET (dono, 04/11/2026): uma por elemento BASE, produto PERMANENTE (não consumível) da Play.
+  // Concede só `grantFrame` (cosmético): nada de tier, Créditos ou vantagem. Espelho: src/utils/widgetFrames.ts
+  // (`elementDex.parity`-style: widgetFrames.parity.test.js trava os ids).
+  ...Object.fromEntries(COUNTER_RING.map((el) => [`moldura_${el}`, { grantTier: null, grantCredits: 0, consumable: false, grantFrame: el }]))
+};
+var STEAM_ITEMS = {
+  101: "soulmon.credits.60",
+  102: "soulmon.credits.150",
+  103: "soulmon.credits.400"
+};
+var enc = new TextEncoder();
+function b64url(buf) {
+  return btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+__name(b64url, "b64url");
+function pemToArrayBuffer(pem) {
+  const b642 = pem.replace(/-----BEGIN PRIVATE KEY-----/, "").replace(/-----END PRIVATE KEY-----/, "").replace(/\s+/g, "");
+  const raw = atob(b642);
+  const buf = new Uint8Array(raw.length);
+  for (let i2 = 0; i2 < raw.length; i2++) buf[i2] = raw.charCodeAt(i2);
+  return buf.buffer;
+}
+__name(pemToArrayBuffer, "pemToArrayBuffer");
+var cachedToken = null;
+var cachedExpiry = 0;
+async function getAccessToken(serviceAccount) {
+  const now = Math.floor(Date.now() / 1e3);
+  if (cachedToken && now < cachedExpiry - 60) return cachedToken;
+  const header = b64url(enc.encode(JSON.stringify({ alg: "RS256", typ: "JWT" })));
+  const claims = b64url(enc.encode(JSON.stringify({
+    iss: serviceAccount.client_email,
+    scope: "https://www.googleapis.com/auth/androidpublisher",
+    aud: "https://oauth2.googleapis.com/token",
+    iat: now,
+    exp: now + 3600
+  })));
+  const key2 = await crypto.subtle.importKey(
+    "pkcs8",
+    pemToArrayBuffer(serviceAccount.private_key),
+    { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" },
+    false,
+    ["sign"]
+  );
+  const sig = await crypto.subtle.sign("RSASSA-PKCS1-v1_5", key2, enc.encode(`${header}.${claims}`));
+  const jwt = `${header}.${claims}.${b64url(sig)}`;
+  const res = await fetch("https://oauth2.googleapis.com/token", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({
+      grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer",
+      assertion: jwt
+    })
+  });
+  if (!res.ok) throw new Error(`Play token exchange failed: ${res.status} ${await res.text()}`);
+  const data = await res.json();
+  cachedToken = data.access_token;
+  cachedExpiry = now + (data.expires_in || 3600);
+  return cachedToken;
+}
+__name(getAccessToken, "getAccessToken");
+async function verifyPlayPurchase(env, { productId, purchaseToken, saveId }) {
+  const rawAccount = env.GOOGLE_PLAY_SERVICE_ACCOUNT;
+  const packageName = env.ANDROID_PACKAGE_NAME;
+  if (!rawAccount || !packageName) return { ok: false, reason: "billing-not-configured" };
+  const product = typeof productId === "string" && Object.hasOwn(PRODUCTS, productId) ? PRODUCTS[productId] : void 0;
+  if (!product) return { ok: false, reason: "unknown-product" };
+  if (!purchaseToken || typeof purchaseToken !== "string") return { ok: false, reason: "missing-token" };
+  let serviceAccount;
+  try {
+    serviceAccount = JSON.parse(rawAccount);
+  } catch {
+    return { ok: false, reason: "billing-misconfigured" };
+  }
+  let purchase;
+  try {
+    const token = await getAccessToken(serviceAccount);
+    const endpoint = `https://androidpublisher.googleapis.com/androidpublisher/v3/applications/${encodeURIComponent(packageName)}/purchases/products/${encodeURIComponent(productId)}/tokens/${encodeURIComponent(purchaseToken)}`;
+    const res = await fetch(endpoint, { headers: { Authorization: `Bearer ${token}` } });
+    if (!res.ok) {
+      return { ok: false, reason: "invalid-purchase", status: res.status };
+    }
+    purchase = await res.json();
+  } catch (err2) {
+    console.error("billing verify error (play):", String(err2?.message ?? err2).slice(0, 120));
+    return { ok: false, reason: "verification-failed" };
+  }
+  if (purchase.purchaseState !== 0) {
+    return { ok: false, reason: "not-purchased", status: purchase.purchaseState };
+  }
+  if (!isPlayPurchaseBoundTo(purchase, saveId, env)) {
+    return { ok: false, reason: "account-mismatch" };
+  }
+  return Object.assign(
+    { ok: (
+      /** @type {const} */
+      true
+    ), orderId: `play:${purchase.orderId}`, product },
+    { consumed: purchase.consumptionState === 1 }
+  );
+}
+__name(verifyPlayPurchase, "verifyPlayPurchase");
+function isPlayPurchaseBoundTo(purchase, saveId, env = {}) {
+  const bound = purchase?.obfuscatedExternalAccountId;
+  if (bound) return !!saveId && String(bound) === String(saveId);
+  return env.PLAY_REQUIRE_ACCOUNT_BINDING !== "true";
+}
+__name(isPlayPurchaseBoundTo, "isPlayPurchaseBoundTo");
+async function isPlayPurchaseVoided(env, { productId, purchaseToken }) {
+  const rawAccount = env.GOOGLE_PLAY_SERVICE_ACCOUNT;
+  const packageName = env.ANDROID_PACKAGE_NAME;
+  if (!rawAccount || !packageName || !productId || !purchaseToken) return null;
+  let serviceAccount;
+  try {
+    serviceAccount = JSON.parse(rawAccount);
+  } catch {
+    return null;
+  }
+  try {
+    const token = await getAccessToken(serviceAccount);
+    const endpoint = `https://androidpublisher.googleapis.com/androidpublisher/v3/applications/${encodeURIComponent(packageName)}/purchases/products/${encodeURIComponent(productId)}/tokens/${encodeURIComponent(purchaseToken)}`;
+    const res = await fetch(endpoint, { headers: { Authorization: `Bearer ${token}` } });
+    if (!res.ok) return null;
+    const purchase = await res.json();
+    if (purchase.purchaseState === 1) return true;
+    if (purchase.purchaseState === 0) return false;
+    return null;
+  } catch (err2) {
+    console.error("refund check error (play):", String(err2?.message ?? err2).slice(0, 120));
+    return null;
+  }
+}
+__name(isPlayPurchaseVoided, "isPlayPurchaseVoided");
+var ANDROID_PUBLISHER_APPS = "https://androidpublisher.googleapis.com/androidpublisher/v3/applications";
+var SUB_ENTITLED_STATES = /* @__PURE__ */ new Set([
+  "SUBSCRIPTION_STATE_ACTIVE",
+  "SUBSCRIPTION_STATE_IN_GRACE_PERIOD",
+  "SUBSCRIPTION_STATE_CANCELED"
+]);
+var SUB_CHAIN_MAX_HOPS = 5;
+async function sha256Hex(text) {
+  const buf = await crypto.subtle.digest("SHA-256", enc.encode(String(text)));
+  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+__name(sha256Hex, "sha256Hex");
+function maskToken(token) {
+  const t = String(token ?? "");
+  return t.length <= 8 ? "***" : `${t.slice(0, 4)}...${t.slice(-2)}(${t.length})`;
+}
+__name(maskToken, "maskToken");
+async function subscriptionOrderId(rootToken) {
+  return `play:sub:${await sha256Hex(rootToken)}`;
+}
+__name(subscriptionOrderId, "subscriptionOrderId");
+function playSubConfig(env) {
+  const rawAccount = env.GOOGLE_PLAY_SERVICE_ACCOUNT;
+  const packageName = env.ANDROID_PACKAGE_NAME;
+  if (!rawAccount || !packageName) return { error: "billing-not-configured" };
+  try {
+    return { serviceAccount: JSON.parse(rawAccount), packageName };
+  } catch {
+    return { error: "billing-misconfigured" };
+  }
+}
+__name(playSubConfig, "playSubConfig");
+async function fetchSubscriptionV2(env, purchaseToken) {
+  const cfg = playSubConfig(env);
+  if (cfg.error) return { ok: false, reason: cfg.error };
+  if (!purchaseToken || typeof purchaseToken !== "string") return { ok: false, reason: "missing-token" };
+  try {
+    const token = await getAccessToken(cfg.serviceAccount);
+    const res = await fetch(
+      `${ANDROID_PUBLISHER_APPS}/${encodeURIComponent(cfg.packageName)}/purchases/subscriptionsv2/tokens/${encodeURIComponent(purchaseToken)}`,
+      { headers: { Authorization: `Bearer ${token}` } }
+    );
+    if (res.status === 400 || res.status === 404 || res.status === 410) {
+      return { ok: false, reason: "invalid-purchase", status: res.status };
+    }
+    if (!res.ok) return { ok: false, reason: "verification-failed", status: res.status };
+    const sub = await res.json().catch(() => null);
+    if (!sub || typeof sub !== "object") return { ok: false, reason: "verification-failed" };
+    return { ok: true, sub };
+  } catch (err2) {
+    console.error("billing verify error (play sub):", String(err2?.message ?? err2).slice(0, 120));
+    return { ok: false, reason: "verification-failed" };
+  }
+}
+__name(fetchSubscriptionV2, "fetchSubscriptionV2");
+async function resolveSubscriptionRoot(env, purchaseToken, firstSub, lookup) {
+  let token = purchaseToken;
+  let sub = firstSub;
+  const seen = [];
+  for (let hop = 0; hop < SUB_CHAIN_MAX_HOPS; hop++) {
+    const linked = sub?.linkedPurchaseToken;
+    if (!linked || typeof linked !== "string" || linked === token) return { ok: true, rootToken: token, seen };
+    seen.push(token);
+    if (lookup && await lookup(await subscriptionOrderId(linked))) return { ok: true, rootToken: linked, seen };
+    const up = await fetchSubscriptionV2(env, linked);
+    if (up.ok) {
+      token = linked;
+      sub = up.sub;
+      continue;
+    }
+    if (up.reason === "invalid-purchase") return { ok: true, rootToken: linked, seen };
+    return { ok: false, reason: up.reason };
+  }
+  return { ok: true, rootToken: token, seen };
+}
+__name(resolveSubscriptionRoot, "resolveSubscriptionRoot");
+async function outOfAppOwner(sub, lookup) {
+  if (sub?.externalAccountIdentifiers?.obfuscatedExternalAccountId) return null;
+  const ctx = sub?.outOfAppPurchaseContext;
+  const id = ctx?.expiredExternalAccountIdentifiers?.obfuscatedExternalAccountId;
+  const expired = ctx?.expiredPurchaseToken;
+  const dono = lookup && typeof expired === "string" && expired ? await lookup(await subscriptionOrderId(expired)) : null;
+  if (id && dono && String(id) !== String(dono)) return null;
+  return String(id || dono || "") || null;
+}
+__name(outOfAppOwner, "outOfAppOwner");
+function interpretSubscription(sub, { saveId, now = Date.now(), expiredOwner = null, productHint } = {}) {
+  const items = Array.isArray(sub?.lineItems) ? sub.lineItems.filter((li) => Object.hasOwn(SUB_PLANS, String(li?.productId))) : [];
+  if (items.length === 0) return { ok: false, reason: "unknown-product" };
+  if (items.some((li) => li?.offerDetails?.offerId)) return { ok: false, reason: "offer-not-allowed" };
+  const bound = sub?.externalAccountIdentifiers?.obfuscatedExternalAccountId || expiredOwner;
+  if (!bound || !saveId || String(bound) !== String(saveId)) return { ok: false, reason: "account-mismatch" };
+  const state = String(sub?.subscriptionState ?? "");
+  const ends = /* @__PURE__ */ __name((li) => Date.parse(li?.expiryTime) || 0, "ends");
+  const item = items.reduce((a, b) => ends(b) > ends(a) ? b : a);
+  const expiry = ends(item);
+  const entitled = SUB_ENTITLED_STATES.has(state) && expiry > now;
+  return {
+    ok: true,
+    entitled,
+    state,
+    until: entitled ? expiry : Math.min(expiry, now),
+    test: !!sub?.testPurchase,
+    ackPending: sub?.acknowledgementState === "ACKNOWLEDGEMENT_STATE_PENDING",
+    product: item.productId,
+    // Reconhecer exige o produto que ESTA compra criou (troca adiada: o de maior expiryTime é o antigo).
+    ackProduct: (items.find((li) => li.productId === productHint) ?? item).productId,
+    products: items.map((li) => li.productId),
+    startedAt: Date.parse(sub?.startTime) || 0
+  };
+}
+__name(interpretSubscription, "interpretSubscription");
+async function verifyPlaySubscription(env, { purchaseToken, saveId, productId, lookup, rootOwner }) {
+  const got = await fetchSubscriptionV2(env, purchaseToken);
+  if (!got.ok) return got;
+  let expiredOwner = await outOfAppOwner(got.sub, lookup);
+  let root = null;
+  if (!expiredOwner && !got.sub?.externalAccountIdentifiers?.obfuscatedExternalAccountId && rootOwner) {
+    root = await resolveSubscriptionRoot(env, purchaseToken, got.sub, lookup);
+    if (!root.ok) return root;
+    expiredOwner = await rootOwner(root.rootToken);
+  }
+  const read2 = interpretSubscription(got.sub, { saveId, expiredOwner, productHint: productId });
+  if (!read2.ok) return read2;
+  if (!read2.entitled) return { ok: false, reason: "not-active" };
+  root ??= await resolveSubscriptionRoot(env, purchaseToken, got.sub, lookup);
+  if (!root.ok) return root;
+  return {
+    ok: true,
+    orderId: await subscriptionOrderId(root.rootToken),
+    product: PRODUCTS[read2.product],
+    subscription: { ...read2, rootToken: root.rootToken, seen: root.seen }
+  };
+}
+__name(verifyPlaySubscription, "verifyPlaySubscription");
+async function acknowledgePlaySubscription(env, { purchaseToken, productId, ackPending = true }) {
+  if (!ackPending) return true;
+  const cfg = playSubConfig(env);
+  if (cfg.error) return false;
+  try {
+    const token = await getAccessToken(cfg.serviceAccount);
+    const res = await fetch(
+      `${ANDROID_PUBLISHER_APPS}/${encodeURIComponent(cfg.packageName)}/purchases/subscriptions/${encodeURIComponent(productId)}/tokens/${encodeURIComponent(purchaseToken)}:acknowledge`,
+      { method: "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" }, body: "{}" }
+    );
+    if (res.ok) return true;
+    if (res.status === 400) {
+      const again = await fetchSubscriptionV2(env, purchaseToken);
+      if (again.ok && again.sub.acknowledgementState === "ACKNOWLEDGEMENT_STATE_ACKNOWLEDGED") return true;
+    }
+    console.error("billing ack error (play sub):", res.status, maskToken(purchaseToken));
+    return false;
+  } catch (err2) {
+    console.error("billing ack error (play sub):", String(err2?.message ?? err2).slice(0, 120), maskToken(purchaseToken));
+    return false;
+  }
+}
+__name(acknowledgePlaySubscription, "acknowledgePlaySubscription");
+var STEAM_PARTNER = "https://partner.steam-api.com";
+var STEAM_PUBLIC = "https://api.steampowered.com";
+function steamConfig(env) {
+  const key2 = env.STEAM_PUBLISHER_KEY;
+  const appId = env.STEAM_APP_ID;
+  return key2 && appId ? { key: key2, appId } : null;
+}
+__name(steamConfig, "steamConfig");
+async function authenticateSteamTicket({ key: key2, appId }, ticket) {
+  const url = `${STEAM_PARTNER}/ISteamUserAuth/AuthenticateUserTicket/v1/?key=${encodeURIComponent(key2)}&appid=${encodeURIComponent(appId)}&ticket=${encodeURIComponent(ticket)}`;
+  const res = await fetch(url);
+  if (!res.ok) return { ok: false, reason: "steam-unreachable" };
+  const data = await res.json().catch(() => null);
+  const params = data?.response?.params;
+  if (data?.response?.error || !params || params.result !== "OK") {
+    return { ok: false, reason: "invalid-ticket" };
+  }
+  if (params.publisherbanned) return { ok: false, reason: "banned" };
+  return { ok: true, steamId: String(params.steamid), ownerSteamId: String(params.ownersteamid ?? params.steamid) };
+}
+__name(authenticateSteamTicket, "authenticateSteamTicket");
+async function verifySteamOwnership(env, { ticket }) {
+  const cfg = steamConfig(env);
+  if (!cfg) return { ok: false, reason: "billing-not-configured" };
+  if (!ticket || typeof ticket !== "string") return { ok: false, reason: "missing-token" };
+  let auth;
+  try {
+    auth = await authenticateSteamTicket(cfg, ticket);
+  } catch (err2) {
+    console.error("billing verify error (steam ticket):", String(err2?.message ?? err2).slice(0, 120));
+    return { ok: false, reason: "verification-failed" };
+  }
+  if (!auth.ok) return auth;
+  if (auth.steamId !== auth.ownerSteamId) return { ok: false, reason: "family-shared" };
+  let owns = false;
+  try {
+    const url = `${STEAM_PUBLIC}/ISteamUser/CheckAppOwnership/v2/?key=${encodeURIComponent(cfg.key)}&steamid=${encodeURIComponent(auth.steamId)}&appid=${encodeURIComponent(cfg.appId)}`;
+    const res = await fetch(url);
+    if (!res.ok) return { ok: false, reason: "verification-failed" };
+    const data = await res.json().catch(() => null);
+    owns = data?.appownership?.ownsapp === true;
+  } catch (err2) {
+    console.error("billing verify error (steam ownership):", String(err2?.message ?? err2).slice(0, 120));
+    return { ok: false, reason: "verification-failed" };
+  }
+  if (!owns) return { ok: false, reason: "not-purchased" };
+  const licenseKey = `steam:own:${cfg.appId}:${auth.steamId}`;
+  return {
+    ok: true,
+    orderId: licenseKey,
+    licenseKey,
+    product: PRODUCTS["soulmon.unlock.full"]
+  };
+}
+__name(verifySteamOwnership, "verifySteamOwnership");
+async function verifySteamPurchase(env, { orderId, ticket }) {
+  const cfg = steamConfig(env);
+  if (!cfg) return { ok: false, reason: "billing-not-configured" };
+  if (!orderId || !/^\d{1,32}$/.test(String(orderId))) return { ok: false, reason: "missing-token" };
+  if (!ticket) return { ok: false, reason: "missing-ticket" };
+  let auth;
+  try {
+    auth = await authenticateSteamTicket(cfg, ticket);
+  } catch (err2) {
+    console.error("billing verify error (steam ticket):", String(err2?.message ?? err2).slice(0, 120));
+    return { ok: false, reason: "verification-failed" };
+  }
+  if (!auth.ok) return { ok: false, reason: auth.reason };
+  let params;
+  try {
+    const url = `${STEAM_PARTNER}/ISteamMicroTxn/QueryTxn/v3/?key=${encodeURIComponent(cfg.key)}&appid=${encodeURIComponent(cfg.appId)}&orderid=${encodeURIComponent(orderId)}`;
+    const res = await fetch(url);
+    if (!res.ok) return { ok: false, reason: "invalid-purchase" };
+    const data = await res.json().catch(() => null);
+    params = data?.response?.params;
+  } catch (err2) {
+    console.error("billing verify error (steam txn):", String(err2?.message ?? err2).slice(0, 120));
+    return { ok: false, reason: "verification-failed" };
+  }
+  if (!params) return { ok: false, reason: "invalid-purchase" };
+  if (params.status !== "Succeeded") return { ok: false, reason: "not-purchased" };
+  if (String(params.steamid ?? "") !== auth.steamId) {
+    return { ok: false, reason: "not-purchased" };
+  }
+  const items = Array.isArray(params.items) ? params.items : [];
+  if (items.length !== 1) {
+    return { ok: false, reason: "unsupported-transaction" };
+  }
+  const productId = STEAM_ITEMS[Number(items[0].itemid)];
+  const product = productId ? PRODUCTS[productId] : void 0;
+  if (!product) return { ok: false, reason: "unknown-product" };
+  return { ok: true, orderId: `steam:txn:${params.orderid ?? orderId}`, product, productId };
+}
+__name(verifySteamPurchase, "verifySteamPurchase");
+async function isSteamOwnershipVoided(env, { orderId }) {
+  const cfg = steamConfig(env);
+  const match2 = /^steam:own:(\d{1,32}):(\d{1,32})$/.exec(String(orderId ?? ""));
+  if (!cfg || !match2) return null;
+  const steamId = match2[2];
+  try {
+    const url = `${STEAM_PUBLIC}/ISteamUser/CheckAppOwnership/v2/?key=${encodeURIComponent(cfg.key)}&steamid=${encodeURIComponent(steamId)}&appid=${encodeURIComponent(cfg.appId)}`;
+    const res = await fetch(url);
+    if (!res.ok) return null;
+    const data = await res.json().catch(() => null);
+    const owns = data?.appownership?.ownsapp;
+    if (owns === true) return false;
+    if (owns === false) return true;
+    return null;
+  } catch (err2) {
+    console.error("refund check error (steam ownership):", String(err2?.message ?? err2).slice(0, 120));
+    return null;
+  }
+}
+__name(isSteamOwnershipVoided, "isSteamOwnershipVoided");
+async function isSteamPurchaseVoided(env, { orderId }) {
+  const cfg = steamConfig(env);
+  const raw = String(orderId ?? "").replace(/^steam:txn:/, "");
+  if (!cfg || !/^\d{1,32}$/.test(raw)) return null;
+  try {
+    const url = `${STEAM_PARTNER}/ISteamMicroTxn/QueryTxn/v3/?key=${encodeURIComponent(cfg.key)}&appid=${encodeURIComponent(cfg.appId)}&orderid=${encodeURIComponent(raw)}`;
+    const res = await fetch(url);
+    if (!res.ok) return null;
+    const data = await res.json().catch(() => null);
+    const status = data?.response?.params?.status;
+    if (!status) return null;
+    if (status === "Succeeded") return false;
+    return ["Refunded", "PartialRefund", "Chargeback", "Failed"].includes(status);
+  } catch (err2) {
+    console.error("refund check error (steam):", String(err2?.message ?? err2).slice(0, 120));
+    return null;
+  }
+}
+__name(isSteamPurchaseVoided, "isSteamPurchaseVoided");
+
 // api/_entitlements.js
 var ENT_PREFIX = "ent:";
 var ORDER_PREFIX = "ord:";
@@ -129,10 +876,10 @@ function emptyEntitlement() {
      */
     aiForms: {},
     /**
-     * ASSINATURA COSMÉTICA (D10). `{ rootHash, until, state, test, updatedAt }` ou
-     * `null`. `until` (epoch ms) é o `expiryTime` que a GOOGLE devolveu — só
+     * ASSINATURA (D10 + Membership). `{ rootHash, tokenHash, product, plan, since, startedAt, until, state, test, updatedAt }`
+     * ou `null`: a cadeia que vale (`bestSub`). Todas as cadeias da conta ficam em `subs` (só existe depois da 1ª escrita). `until` (epoch ms) é o `expiryTime` que a GOOGLE devolveu — só
      * `applySubscriptionState` escreve, e só a partir de uma consulta à Google.
-     * NUNCA é lido por regra de jogo: abre a vitrine do trimestre e mais nada
+     * NUNCA é lido por regra de jogo: abre a vitrine da assinatura e mais nada
      * (guard: src/security/subscriptionBoundary.contract.test.ts). Fica FORA de
      * `orderDetails` de propósito: o reembolso do vitalício (auditRefunds) não
      * pode tocar nela, e ela não concede tier nem Créditos.
@@ -309,24 +1056,97 @@ function publicView(ent) {
     // Só quando a conta já teve assinatura: contas sem ela mantêm o formato de sempre.
     // Só quando há alguma: contas sem moldura mantêm o formato de sempre.
     ...Array.isArray(ent.frames) && ent.frames.length ? { frames: [...ent.frames] } : {},
-    ...ent.sub ? { subActive: isSubscriptionActive(ent), subUntil: Number(ent.sub.until) || 0 } : {}
+    ...ent.sub ? subView(ent) : {}
   };
 }
 __name(publicView, "publicView");
-function isSubscriptionActive(ent, now = Date.now()) {
-  return !!ent?.sub && Number(ent.sub.until) > now;
+function subView(ent, now = Date.now()) {
+  const s = bestSub(ent, now);
+  const member = isMemberActive(ent, now);
+  return {
+    subActive: member,
+    subUntil: Number(s.until) || 0,
+    subPlan: SUB_PLANS[s.product],
+    subSince: Number(s.since) || 0,
+    memberActive: member
+  };
 }
-__name(isSubscriptionActive, "isSubscriptionActive");
-async function applySubscriptionState(env, saveId, { rootHash, until, state, entitled, test = false }, now = Date.now()) {
+__name(subView, "subView");
+function subChains(ent) {
+  if (Array.isArray(ent?.subs) && ent.subs.length) return ent.subs;
+  return ent?.sub ? [ent.sub] : [];
+}
+__name(subChains, "subChains");
+function bestSub(ent, now = Date.now()) {
+  const live = /* @__PURE__ */ __name((s) => Number(s.until) > now ? 1 : 0, "live");
+  return [...subChains(ent)].sort((a, b) => live(b) - live(a) || (Number(b.until) || 0) - (Number(a.until) || 0))[0] ?? null;
+}
+__name(bestSub, "bestSub");
+function isMemberActive(ent, now = Date.now()) {
+  return subChains(ent).some((s) => MEMBER_SKUS.includes(s.product) && Number(s.until) > now);
+}
+__name(isMemberActive, "isMemberActive");
+var SUB_STREAK_GAP_MS = 3 * 24 * 60 * 60 * 1e3;
+var SUB_CHAINS_MAX = 20;
+function streakStart(prev, others, next, tokenChanged, now) {
+  const start = next.startedAt > 0 && next.startedAt <= now ? next.startedAt : now;
+  const joins = /* @__PURE__ */ __name((s) => SUB_ENTITLED_STATES.has(s.state) && Number(s.until) + SUB_STREAK_GAP_MS >= start, "joins");
+  const own3 = !!prev && SUB_ENTITLED_STATES.has(prev.state) && (!tokenChanged || joins(prev));
+  const inherited = [own3 ? prev : null, ...others.filter(joins)].map((s) => Number(s?.since)).filter((n) => n > 0);
+  if (inherited.length) return Math.min(...inherited);
+  return prev && !tokenChanged ? now : start;
+}
+__name(streakStart, "streakStart");
+var DIAS_DO_PLANO = { "1m": 31, "6m": 186, "12m": 366 };
+function comEstorno(chain, fim, product) {
+  const de = fim - (DIAS_DO_PLANO[SUB_PLANS[product]] ?? 31) * 864e5;
+  const atuais = chain.estornos ?? [];
+  if (atuais.some(([, a]) => Math.abs(a - fim) < 3 * 864e5)) return chain;
+  return { ...chain, estornos: [...atuais, [de, fim]].slice(-12) };
+}
+__name(comEstorno, "comEstorno");
+async function applySubscriptionState(env, saveId, { rootHash, tokenHash, product, startedAt = 0, until, state, entitled, test = false, voided = false }, now = Date.now()) {
   return comTravaDoEnt(env, saveId, async () => {
     const ent = await readEntitlement(env, saveId);
-    const cur = ent.sub;
-    if (cur && cur.rootHash !== rootHash && !entitled) return { ent, changed: false };
-    const next = { rootHash, until: Math.max(0, Number(until) || 0), state: String(state ?? ""), test: !!test, updatedAt: now };
-    if (cur && cur.rootHash === rootHash && cur.until === next.until && cur.state === next.state && cur.test === next.test) {
+    const chains = subChains(ent);
+    const prev = chains.find((s) => s.rootHash === rootHash);
+    const others = chains.filter((s) => s.rootHash !== rootHash);
+    const tokenChanged = !!(prev?.tokenHash && tokenHash && prev.tokenHash !== tokenHash);
+    if (!prev && !entitled && others.length && !voided) return { ent, changed: false };
+    if (tokenChanged) {
+      const older = startedAt > 0 && startedAt < prev.startedAt;
+      const newerExpired = startedAt > prev.startedAt && state === "SUBSCRIPTION_STATE_EXPIRED";
+      if (older || !entitled && Number(prev.until) > now && !newerExpired) {
+        if (!voided) return { ent, changed: false };
+        const marcado = comEstorno(prev, Number(until) || now, product);
+        if (marcado === prev) return { ent, changed: false };
+        ent.subs = [...others, marcado];
+        ent.sub = bestSub(ent, now);
+        await writeEntitlement(env, saveId, ent);
+        return { ent, changed: true };
+      }
+    }
+    let next = {
+      rootHash,
+      tokenHash,
+      product,
+      plan: SUB_PLANS[product],
+      startedAt,
+      since: Number(prev?.since) || 0,
+      until: Math.max(0, Number(until) || 0),
+      state: String(state ?? ""),
+      test: !!test,
+      updatedAt: now,
+      // Períodos estornados desta cadeia (a Play avisa uma vez; aviso posterior não apaga).
+      ...prev?.estornos ? { estornos: prev.estornos } : {}
+    };
+    if (voided) next = comEstorno(next, Math.max(Number(prev?.until) || 0, next.until), product);
+    if (entitled) next.since = streakStart(prev, others, next, tokenChanged, now);
+    if (prev && ["tokenHash", "product", "since", "until", "state", "test", "estornos"].every((k) => prev[k] === next[k])) {
       return { ent, changed: false };
     }
-    ent.sub = next;
+    ent.subs = [...others, next].slice(-SUB_CHAINS_MAX);
+    ent.sub = bestSub(ent, now);
     await writeEntitlement(env, saveId, ent);
     return { ent, changed: true };
   }, { esperaMs: ENT_LOCK_ESPERA_LONGA_MS });
@@ -445,13 +1265,27 @@ __name(claimOrderAtomic, "claimOrderAtomic");
 var CLAIM_EXCLUIDA = "deleted";
 async function anonimizarClaims(env, orderIds) {
   const falhou = [];
+  const anonimizar = /* @__PURE__ */ __name(async (id) => {
+    if (env.DB) {
+      await env.DB.prepare("UPDATE order_claims SET save_id = ? WHERE order_id = ?").bind(CLAIM_EXCLUIDA, id).run();
+      await env.DB.prepare("UPDATE order_claims SET save_id = ? WHERE order_id = ?").bind(CLAIM_EXCLUIDA, GRANT_PREFIX + id).run();
+    } else {
+      await kvOrThrow(env).put(ORDER_PREFIX + id, CLAIM_EXCLUIDA, { expirationTtl: RETENTION_TTL_SECONDS });
+    }
+  }, "anonimizar");
   for (const orderId of orderIds) {
     try {
-      if (env.DB) {
-        await env.DB.prepare("UPDATE order_claims SET save_id = ? WHERE order_id = ?").bind(CLAIM_EXCLUIDA, orderId).run();
-        await env.DB.prepare("UPDATE order_claims SET save_id = ? WHERE order_id = ?").bind(CLAIM_EXCLUIDA, GRANT_PREFIX + orderId).run();
-      } else {
-        await kvOrThrow(env).put(ORDER_PREFIX + orderId, CLAIM_EXCLUIDA, { expirationTtl: RETENTION_TTL_SECONDS });
+      await anonimizar(orderId);
+      if (orderId.startsWith("play:sub:")) {
+        const idx = SUB_ALIAS_IDX + orderId.slice("play:sub:".length);
+        let hashes = [];
+        try {
+          hashes = JSON.parse(await kvOrThrow(env).get(idx) || "[]");
+        } catch {
+          hashes = [];
+        }
+        for (const h of Array.isArray(hashes) ? hashes : []) await anonimizar(`play:sub:${h}`);
+        await kvOrThrow(env).delete(idx);
       }
     } catch {
       falhou.push(orderId);
@@ -460,6 +1294,40 @@ async function anonimizarClaims(env, orderIds) {
   return falhou;
 }
 __name(anonimizarClaims, "anonimizarClaims");
+var SUB_ALIAS_IDX = "subals:";
+var SUB_ALIAS_MAX = 50;
+var SUB_ROOT_OF = "subroot:";
+async function canonicalSubHash(env, hash) {
+  return await kvOrThrow(env).get(SUB_ROOT_OF + hash) || hash;
+}
+__name(canonicalSubHash, "canonicalSubHash");
+async function claimSubscriptionAliases(env, saveId, rootHash, tokens2) {
+  const novos = [];
+  for (const t of Array.isArray(tokens2) ? tokens2 : []) {
+    try {
+      const h = await sha256Hex(t);
+      if (h === rootHash) continue;
+      if (!(await claimOrder(env, saveId, `play:sub:${h}`)).ok) continue;
+      await kvOrThrow(env).put(SUB_ROOT_OF + h, rootHash, { expirationTtl: RETENTION_TTL_SECONDS });
+      novos.push(h);
+    } catch {
+    }
+  }
+  if (!novos.length) return;
+  try {
+    const store = kvOrThrow(env);
+    let atuais = [];
+    try {
+      atuais = JSON.parse(await store.get(SUB_ALIAS_IDX + rootHash) || "[]");
+    } catch {
+      atuais = [];
+    }
+    const lista4 = [.../* @__PURE__ */ new Set([...Array.isArray(atuais) ? atuais : [], ...novos])].slice(-SUB_ALIAS_MAX);
+    await store.put(SUB_ALIAS_IDX + rootHash, JSON.stringify(lista4), { expirationTtl: RETENTION_TTL_SECONDS });
+  } catch {
+  }
+}
+__name(claimSubscriptionAliases, "claimSubscriptionAliases");
 var GRANT_PREFIX = "grant:";
 var ORDER_HISTORY_MAX = 200;
 function podarOrderDetails(details, max2 = ORDER_HISTORY_MAX) {
@@ -774,7 +1642,8 @@ async function verifyIdToken(idToken, projectId) {
     if (!ok3) return null;
     return {
       email: normalizeEmail2(payload.email),
-      authTime: typeof payload.auth_time === "number" && Number.isFinite(payload.auth_time) ? payload.auth_time : 0
+      authTime: typeof payload.auth_time === "number" && Number.isFinite(payload.auth_time) ? payload.auth_time : 0,
+      ...typeof payload.firebase?.sign_in_provider === "string" && { provider: payload.firebase.sign_in_provider }
     };
   } catch {
     return null;
@@ -813,7 +1682,7 @@ async function authorizeSaveAccess(request, env, saveId) {
   const tombstone = await gateTombstone(env, saveId, claims.authTime);
   if (tombstone.deleted) return { ok: false, enforced: true, status: 410, reason: "account-deleted", deletedAt: tombstone.at };
   if (betaGate(env, { email: claims.email }, "core")) return { ok: false, enforced: true, status: 403, reason: "beta-closed" };
-  return { ok: true, enforced: true, email: claims.email, authTime: claims.authTime, tombstone };
+  return { ok: true, enforced: true, email: claims.email, authTime: claims.authTime, provider: claims.provider, tombstone };
 }
 __name(authorizeSaveAccess, "authorizeSaveAccess");
 function authStatus(auth) {
@@ -844,313 +1713,6 @@ async function requireVerifiedOwner(request, env, saveId) {
   return { ok: true, email: claims.email };
 }
 __name(requireVerifiedOwner, "requireVerifiedOwner");
-
-// api/_elementoBase.js
-var COUNTER_RING = [
-  "fogo",
-  "planta",
-  "vida",
-  "terra",
-  "gravidade",
-  "ar",
-  "som",
-  "eletricidade",
-  "industrial",
-  "fada",
-  "agua",
-  "marcial",
-  "arcano",
-  "tempo",
-  "espaco",
-  "luz",
-  "sombra",
-  "morte",
-  "vileza",
-  "vigor"
-];
-var BASE_DO_PAR = {
-  // os 50 curados (§232): 1o componente da receita
-  geiser: "fogo",
-  vulcao: "fogo",
-  deserto: "fogo",
-  relampago_seco: "fogo",
-  supernova: "fogo",
-  nevasca: "agua",
-  permafrost: "agua",
-  monsoes: "agua",
-  peste_negra: "agua",
-  coro_dos_afogados: "agua",
-  ossario_vivo: "terra",
-  jardim_eterno: "terra",
-  aurora_boreal: "ar",
-  duelista_temporal: "ar",
-  pulso_cosmico: "eletricidade",
-  sabbat: "arcano",
-  hipnose: "arcano",
-  materia_escura: "gravidade",
-  milagre: "luz",
-  memoria: "tempo",
-  coral_celeste: "som",
-  via_lactea: "espaco",
-  delirio: "vileza",
-  cacador_de_almas: "marcial",
-  presagio: "tempo",
-  horizonte_de_eventos: "gravidade",
-  lamina_do_juizo: "marcial",
-  bencao_marcial: "luz",
-  arauto: "marcial",
-  farol: "luz",
-  carniceiro: "vileza",
-  entropia_final: "tempo",
-  gladiador: "marcial",
-  punho_gravitico: "marcial",
-  avatar_elemental: "fogo",
-  titano_forjado: "fogo",
-  cataclismo: "fogo",
-  sopro_do_dragao: "fogo",
-  ragnarok: "fogo",
-  genesis: "agua",
-  tempestade_perfeita: "agua",
-  leviata: "agua",
-  senhor_da_praga: "agua",
-  sinfonia_do_caos: "arcano",
-  vontade_absoluta: "arcano",
-  arquiteto_da_realidade: "arcano",
-  ceifador_estelar: "sombra",
-  renascimento: "luz",
-  juizo_final: "luz",
-  cavaleiro_absoluto: "luz",
-  // curados novos e promovidos (emenda ao §232): 1o componente
-  clareira: "planta",
-  alto_forno: "industrial",
-  bencao_feerica: "fada",
-  floresta_ancestral: "planta",
-  colosso_blindado: "industrial",
-  corte_feerica: "fada",
-  pestilencia: "planta",
-  maldicao: "fada",
-  cyber: "industrial",
-  // lote 5 (23/11/2026, P5): 1o componente = dominante
-  fantasma: "morte",
-  morto_vivo: "morte",
-  sangue: "vida",
-  furia: "fogo",
-  vapor: "fogo",
-  lava: "fogo",
-  incendio: "fogo",
-  plasma: "fogo",
-  fogo_feiticeiro: "fogo",
-  fogo_negro: "fogo",
-  chama_solar: "fogo",
-  fogo_infernal: "fogo",
-  chama_azul: "fogo",
-  fenix: "fogo",
-  fervor: "fogo",
-  pantano: "agua",
-  gelo: "agua",
-  agua_viva: "agua",
-  mare: "agua",
-  abismo: "agua",
-  prisma: "agua",
-  acido: "agua",
-  veneno: "agua",
-  nascente: "agua",
-  correnteza: "agua",
-  areia: "terra",
-  magnetismo: "terra",
-  cristal: "terra",
-  obsidiana: "terra",
-  ouro_vivo: "terra",
-  solo_profano: "terra",
-  ossuario: "terra",
-  flora: "terra",
-  tita: "terra",
-  tempestade: "ar",
-  eter: "ar",
-  murmurio: "ar",
-  aurora: "ar",
-  enxofre: "ar",
-  miasma: "ar",
-  alento: "ar",
-  impeto: "ar",
-  fluxo: "eletricidade",
-  trovao_negro: "eletricidade",
-  fulgor: "eletricidade",
-  tormento: "eletricidade",
-  galvanismo: "eletricidade",
-  sinapse: "eletricidade",
-  reflexo: "eletricidade",
-  ocultismo: "arcano",
-  runa: "arcano",
-  pacto: "arcano",
-  alma: "arcano",
-  essencia: "arcano",
-  encantamento: "arcano",
-  crepusculo: "sombra",
-  terror: "sombra",
-  espectro: "sombra",
-  parasita: "sombra",
-  assassinio: "sombra",
-  heresia: "luz",
-  julgamento: "luz",
-  santidade: "luz",
-  bravura: "luz",
-  praga: "vileza",
-  mutacao: "vileza",
-  carnificina: "vileza",
-  equilibrio: "morte",
-  ceifa: "morte",
-  vitalidade: "vida",
-  forja: "marcial",
-  tempera: "marcial",
-  aco: "marcial",
-  esgrima: "marcial",
-  aco_voltaico: "marcial",
-  arsenal: "marcial",
-  lamina_oculta: "marcial",
-  lamina_radiante: "marcial",
-  serrilha: "marcial",
-  fio_funebre: "marcial",
-  lamina_viva: "marcial",
-  maestria: "marcial",
-  pira_eterna: "tempo",
-  erosao: "tempo",
-  fossil: "tempo",
-  aceleracao: "tempo",
-  instante: "tempo",
-  cronomancia: "tempo",
-  entropia: "tempo",
-  eon: "tempo",
-  ruina: "tempo",
-  ocaso: "tempo",
-  florescer: "tempo",
-  frenesi: "tempo",
-  contratempo: "tempo",
-  estrondo: "som",
-  sonar: "som",
-  terremoto: "som",
-  estampido: "som",
-  trovao: "som",
-  cantico: "som",
-  sussurro: "som",
-  harmonia: "som",
-  dissonancia: "som",
-  requiem: "som",
-  melodia: "som",
-  brado: "som",
-  cadencia: "som",
-  eco: "som",
-  fornalha_estelar: "gravidade",
-  voragem: "gravidade",
-  colapso: "gravidade",
-  vacuo: "gravidade",
-  magnetar: "gravidade",
-  singularidade: "gravidade",
-  buraco_negro: "gravidade",
-  halo_gravitacional: "gravidade",
-  jugo: "gravidade",
-  implosao: "gravidade",
-  ancora_vital: "gravidade",
-  peso_descomunal: "gravidade",
-  ariete: "gravidade",
-  dilatacao: "gravidade",
-  onda_de_choque: "gravidade",
-  meteoro: "espaco",
-  cometa: "espaco",
-  asteroide: "espaco",
-  estratosfera: "espaco",
-  pulsar: "espaco",
-  portal: "espaco",
-  vazio: "espaco",
-  constelacao: "espaco",
-  devorador: "espaco",
-  nebulosa: "espaco",
-  semente_estelar: "espaco",
-  gigante_estelar: "espaco",
-  lamina_sideral: "espaco",
-  continuum: "espaco",
-  silencio_cosmico: "espaco",
-  dobra: "espaco",
-  fogo_fatuo: "fada",
-  orvalho: "fada",
-  circulo_feerico: "fada",
-  brisa_cintilante: "fada",
-  glitter: "fada",
-  feerie: "fada",
-  sonho_sombrio: "fada",
-  arco_iris: "fada",
-  encanto_traicoeiro: "fada",
-  banshee: "fada",
-  coracao: "fada",
-  graca: "fada",
-  lamina_purpurina: "fada",
-  sono_encantado: "fada",
-  cancao_feerica: "fada",
-  leveza: "fada",
-  poeira_estelar: "fada",
-  fornalha: "industrial",
-  hidraulica: "industrial",
-  mineracao: "industrial",
-  pneumatica: "industrial",
-  usina: "industrial",
-  artificio: "industrial",
-  fuligem: "industrial",
-  holofote: "industrial",
-  poluicao: "industrial",
-  ferro_velho: "industrial",
-  biomecanica: "industrial",
-  exoesqueleto: "industrial",
-  armaria: "industrial",
-  relojoaria: "industrial",
-  britadeira: "industrial",
-  prensa: "industrial",
-  estacao_orbital: "industrial",
-  brinquedo: "industrial",
-  queimada: "planta",
-  mangue: "planta",
-  raiz_profunda: "planta",
-  polen: "planta",
-  fotossintese: "planta",
-  druidismo: "planta",
-  fungo: "planta",
-  girassol: "planta",
-  espinheiro: "planta",
-  murcha: "planta",
-  seiva: "planta",
-  carvalho: "planta",
-  bambu: "planta",
-  estacoes: "planta",
-  farfalhar: "planta",
-  trepadeira: "planta",
-  arvore_mundo: "planta",
-  jardim_encantado: "planta",
-  estufa: "planta"
-};
-function baseDominante(id) {
-  return Object.prototype.hasOwnProperty.call(BASE_DO_PAR, id) ? BASE_DO_PAR[id] : id;
-}
-__name(baseDominante, "baseDominante");
-function counters(attacker, defender) {
-  const i2 = COUNTER_RING.indexOf(attacker);
-  if (i2 < 0) return false;
-  return COUNTER_RING[(i2 + 1) % COUNTER_RING.length] === defender || COUNTER_RING[(i2 + 2) % COUNTER_RING.length] === defender;
-}
-__name(counters, "counters");
-function vantagemElemental(atacante, defensor) {
-  if (typeof atacante !== "string" || typeof defensor !== "string") return 0;
-  const a = baseDominante(atacante), d = baseDominante(defensor);
-  if (counters(a, d)) return 1;
-  if (counters(d, a)) return -1;
-  return 0;
-}
-__name(vantagemElemental, "vantagemElemental");
-function aplicarElementosDuelo(me, opp, escala = 1) {
-  const advMe = vantagemElemental(me.fx?.elVantagem ?? me.fx?.elBasica, opp.fx?.elDefesa ?? opp.fx?.elVantagem ?? opp.fx?.elBasica);
-  const advOpp = vantagemElemental(opp.fx?.elVantagem ?? opp.fx?.elBasica, me.fx?.elDefesa ?? me.fx?.elVantagem ?? me.fx?.elBasica);
-  const com2 = /* @__PURE__ */ __name((c, adv) => adv === 0 ? c : { ...c, bonus: (1 + c.bonus) / (1 - escala * adv / 10) - 1 }, "com");
-  return { meCombatant: com2(me.combatant, advMe), oppCombatant: com2(opp.combatant, advOpp) };
-}
-__name(aplicarElementosDuelo, "aplicarElementosDuelo");
 
 // api/_survey.js
 var SURVEY_VERSION = 1;
@@ -1628,10 +2190,10 @@ async function adminSaveIds(env) {
   const hit = cache.get(raw);
   if (hit) return hit;
   const emails = [...parseAdminEmails(raw)];
-  const ids4 = new Set(await Promise.all(emails.map((e) => emailToSaveId(e))));
+  const ids5 = new Set(await Promise.all(emails.map((e) => emailToSaveId(e))));
   cache.clear();
-  cache.set(raw, ids4);
-  return ids4;
+  cache.set(raw, ids5);
+  return ids5;
 }
 __name(adminSaveIds, "adminSaveIds");
 async function adminSaveIdsSeguro(env) {
@@ -5784,9 +6346,9 @@ async function handleDeleteConfirm(env, saveId, body) {
   await tentar(c.surveyId, () => store.delete(c.surveyId));
   let semAnonimizar = [];
   if (c.entitlement) {
-    const ids4 = (Array.isArray(c.entitlement.consumedOrders) ? c.entitlement.consumedOrders : []).filter((o) => typeof o === "string" && !o.startsWith("steam:own:") && !o.startsWith("courtesy:") && !o.startsWith("gift:"));
-    if (c.entitlement.sub?.rootHash) ids4.push(`play:sub:${c.entitlement.sub.rootHash}`);
-    semAnonimizar = await anonimizarClaims(env, ids4);
+    const ids5 = (Array.isArray(c.entitlement.consumedOrders) ? c.entitlement.consumedOrders : []).filter((o) => typeof o === "string" && !o.startsWith("steam:own:") && !o.startsWith("courtesy:") && !o.startsWith("gift:"));
+    for (const s of subChains(c.entitlement)) if (s.rootHash) ids5.push(`play:sub:${s.rootHash}`);
+    semAnonimizar = await anonimizarClaims(env, ids5);
     for (const o of semAnonimizar) falhou.push(`ord:${o}`);
   }
   if (c.entitlement) {
@@ -5817,6 +6379,8 @@ async function handleDeleteConfirm(env, saveId, body) {
       ...ent.bbGenerico ? { bbGenerico: Number(ent.bbGenerico) || 1 } : {},
       // `'gasto'`: o save (e o item) morre na exclusão; recriar a conta não entrega outro.
       ...ent.bbDourado ? { bbDourado: "gasto" } : {},
+      // Pacote mensal: recriar a conta não entrega de novo o período; os Golden já concedidos morrem com o save (contam como usados).
+      ...ent.memberPack ? { memberPack: { ...ent.memberPack, gasto: true }, goldenUsed: { n: Number(ent.memberPack.n) || 0, at: Date.now() } } : {},
       ...ent.bbFalhou ? { bbFalhou: true } : {},
       ...ent.bbDesde ? { bbDesde: Number(ent.bbDesde) || 0 } : {},
       ...ent.bbEmVoo ? { bbEmVoo: Number(ent.bbEmVoo) || 0 } : {},
@@ -5956,412 +6520,6 @@ function betaFullPublicView(view2) {
 }
 __name(betaFullPublicView, "betaFullPublicView");
 
-// api/_billing.js
-var SUBSCRIPTION_SKU = "soulmon_cosmetic_quarterly";
-var PRODUCTS = {
-  // ASSINATURA COSMÉTICA TRIMESTRAL (D10, docs/ASSINATURA-SPEC.md). Não concede
-  // tier nem Créditos: o que ela abre é a vitrine do trimestre (bg/furniture), e
-  // isso vive em `ent.sub.until`, que só a Google escreve. `grantTier:null` e
-  // `grantCredits:0` são travados por teste de catálogo.
-  [SUBSCRIPTION_SKU]: { kind: "subscription", grantTier: null, grantCredits: 0, consumable: false },
-  "soulmon.unlock.full": { grantTier: "paid", grantCredits: 0, consumable: false },
-  "soulmon.credits.60": { grantTier: null, grantCredits: 60, consumable: true },
-  "soulmon.credits.150": { grantTier: null, grantCredits: 150, consumable: true },
-  "soulmon.credits.400": { grantTier: null, grantCredits: 400, consumable: true },
-  // MOLDURAS DO WIDGET V-PET (dono, 04/11/2026): uma por elemento BASE, produto PERMANENTE (não consumível) da Play.
-  // Concede só `grantFrame` (cosmético): nada de tier, Créditos ou vantagem. Espelho: src/utils/widgetFrames.ts
-  // (`elementDex.parity`-style: widgetFrames.parity.test.js trava os ids).
-  ...Object.fromEntries(COUNTER_RING.map((el) => [`moldura_${el}`, { grantTier: null, grantCredits: 0, consumable: false, grantFrame: el }]))
-};
-var STEAM_ITEMS = {
-  101: "soulmon.credits.60",
-  102: "soulmon.credits.150",
-  103: "soulmon.credits.400"
-};
-var enc = new TextEncoder();
-function b64url(buf) {
-  return btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-}
-__name(b64url, "b64url");
-function pemToArrayBuffer(pem) {
-  const b642 = pem.replace(/-----BEGIN PRIVATE KEY-----/, "").replace(/-----END PRIVATE KEY-----/, "").replace(/\s+/g, "");
-  const raw = atob(b642);
-  const buf = new Uint8Array(raw.length);
-  for (let i2 = 0; i2 < raw.length; i2++) buf[i2] = raw.charCodeAt(i2);
-  return buf.buffer;
-}
-__name(pemToArrayBuffer, "pemToArrayBuffer");
-var cachedToken = null;
-var cachedExpiry = 0;
-async function getAccessToken(serviceAccount) {
-  const now = Math.floor(Date.now() / 1e3);
-  if (cachedToken && now < cachedExpiry - 60) return cachedToken;
-  const header = b64url(enc.encode(JSON.stringify({ alg: "RS256", typ: "JWT" })));
-  const claims = b64url(enc.encode(JSON.stringify({
-    iss: serviceAccount.client_email,
-    scope: "https://www.googleapis.com/auth/androidpublisher",
-    aud: "https://oauth2.googleapis.com/token",
-    iat: now,
-    exp: now + 3600
-  })));
-  const key2 = await crypto.subtle.importKey(
-    "pkcs8",
-    pemToArrayBuffer(serviceAccount.private_key),
-    { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" },
-    false,
-    ["sign"]
-  );
-  const sig = await crypto.subtle.sign("RSASSA-PKCS1-v1_5", key2, enc.encode(`${header}.${claims}`));
-  const jwt = `${header}.${claims}.${b64url(sig)}`;
-  const res = await fetch("https://oauth2.googleapis.com/token", {
-    method: "POST",
-    headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams({
-      grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer",
-      assertion: jwt
-    })
-  });
-  if (!res.ok) throw new Error(`Play token exchange failed: ${res.status} ${await res.text()}`);
-  const data = await res.json();
-  cachedToken = data.access_token;
-  cachedExpiry = now + (data.expires_in || 3600);
-  return cachedToken;
-}
-__name(getAccessToken, "getAccessToken");
-async function verifyPlayPurchase(env, { productId, purchaseToken, saveId }) {
-  const rawAccount = env.GOOGLE_PLAY_SERVICE_ACCOUNT;
-  const packageName = env.ANDROID_PACKAGE_NAME;
-  if (!rawAccount || !packageName) return { ok: false, reason: "billing-not-configured" };
-  const product = typeof productId === "string" && Object.hasOwn(PRODUCTS, productId) ? PRODUCTS[productId] : void 0;
-  if (!product) return { ok: false, reason: "unknown-product" };
-  if (!purchaseToken || typeof purchaseToken !== "string") return { ok: false, reason: "missing-token" };
-  let serviceAccount;
-  try {
-    serviceAccount = JSON.parse(rawAccount);
-  } catch {
-    return { ok: false, reason: "billing-misconfigured" };
-  }
-  let purchase;
-  try {
-    const token = await getAccessToken(serviceAccount);
-    const endpoint = `https://androidpublisher.googleapis.com/androidpublisher/v3/applications/${encodeURIComponent(packageName)}/purchases/products/${encodeURIComponent(productId)}/tokens/${encodeURIComponent(purchaseToken)}`;
-    const res = await fetch(endpoint, { headers: { Authorization: `Bearer ${token}` } });
-    if (!res.ok) {
-      return { ok: false, reason: "invalid-purchase", status: res.status };
-    }
-    purchase = await res.json();
-  } catch (err2) {
-    console.error("billing verify error (play):", String(err2?.message ?? err2).slice(0, 120));
-    return { ok: false, reason: "verification-failed" };
-  }
-  if (purchase.purchaseState !== 0) {
-    return { ok: false, reason: "not-purchased", status: purchase.purchaseState };
-  }
-  if (!isPlayPurchaseBoundTo(purchase, saveId, env)) {
-    return { ok: false, reason: "account-mismatch" };
-  }
-  return Object.assign(
-    { ok: (
-      /** @type {const} */
-      true
-    ), orderId: `play:${purchase.orderId}`, product },
-    { consumed: purchase.consumptionState === 1 }
-  );
-}
-__name(verifyPlayPurchase, "verifyPlayPurchase");
-function isPlayPurchaseBoundTo(purchase, saveId, env = {}) {
-  const bound = purchase?.obfuscatedExternalAccountId;
-  if (bound) return !!saveId && String(bound) === String(saveId);
-  return env.PLAY_REQUIRE_ACCOUNT_BINDING !== "true";
-}
-__name(isPlayPurchaseBoundTo, "isPlayPurchaseBoundTo");
-async function isPlayPurchaseVoided(env, { productId, purchaseToken }) {
-  const rawAccount = env.GOOGLE_PLAY_SERVICE_ACCOUNT;
-  const packageName = env.ANDROID_PACKAGE_NAME;
-  if (!rawAccount || !packageName || !productId || !purchaseToken) return null;
-  let serviceAccount;
-  try {
-    serviceAccount = JSON.parse(rawAccount);
-  } catch {
-    return null;
-  }
-  try {
-    const token = await getAccessToken(serviceAccount);
-    const endpoint = `https://androidpublisher.googleapis.com/androidpublisher/v3/applications/${encodeURIComponent(packageName)}/purchases/products/${encodeURIComponent(productId)}/tokens/${encodeURIComponent(purchaseToken)}`;
-    const res = await fetch(endpoint, { headers: { Authorization: `Bearer ${token}` } });
-    if (!res.ok) return null;
-    const purchase = await res.json();
-    if (purchase.purchaseState === 1) return true;
-    if (purchase.purchaseState === 0) return false;
-    return null;
-  } catch (err2) {
-    console.error("refund check error (play):", String(err2?.message ?? err2).slice(0, 120));
-    return null;
-  }
-}
-__name(isPlayPurchaseVoided, "isPlayPurchaseVoided");
-var ANDROID_PUBLISHER_APPS = "https://androidpublisher.googleapis.com/androidpublisher/v3/applications";
-var SUB_ENTITLED_STATES = /* @__PURE__ */ new Set([
-  "SUBSCRIPTION_STATE_ACTIVE",
-  "SUBSCRIPTION_STATE_IN_GRACE_PERIOD",
-  "SUBSCRIPTION_STATE_CANCELED"
-]);
-var SUB_CHAIN_MAX_HOPS = 5;
-async function sha256Hex(text) {
-  const buf = await crypto.subtle.digest("SHA-256", enc.encode(String(text)));
-  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
-}
-__name(sha256Hex, "sha256Hex");
-function maskToken(token) {
-  const t = String(token ?? "");
-  return t.length <= 8 ? "***" : `${t.slice(0, 4)}...${t.slice(-2)}(${t.length})`;
-}
-__name(maskToken, "maskToken");
-async function subscriptionOrderId(rootToken) {
-  return `play:sub:${await sha256Hex(rootToken)}`;
-}
-__name(subscriptionOrderId, "subscriptionOrderId");
-function playSubConfig(env) {
-  const rawAccount = env.GOOGLE_PLAY_SERVICE_ACCOUNT;
-  const packageName = env.ANDROID_PACKAGE_NAME;
-  if (!rawAccount || !packageName) return { error: "billing-not-configured" };
-  try {
-    return { serviceAccount: JSON.parse(rawAccount), packageName };
-  } catch {
-    return { error: "billing-misconfigured" };
-  }
-}
-__name(playSubConfig, "playSubConfig");
-async function fetchSubscriptionV2(env, purchaseToken) {
-  const cfg = playSubConfig(env);
-  if (cfg.error) return { ok: false, reason: cfg.error };
-  if (!purchaseToken || typeof purchaseToken !== "string") return { ok: false, reason: "missing-token" };
-  try {
-    const token = await getAccessToken(cfg.serviceAccount);
-    const res = await fetch(
-      `${ANDROID_PUBLISHER_APPS}/${encodeURIComponent(cfg.packageName)}/purchases/subscriptionsv2/tokens/${encodeURIComponent(purchaseToken)}`,
-      { headers: { Authorization: `Bearer ${token}` } }
-    );
-    if (res.status === 400 || res.status === 404 || res.status === 410) {
-      return { ok: false, reason: "invalid-purchase", status: res.status };
-    }
-    if (!res.ok) return { ok: false, reason: "verification-failed", status: res.status };
-    const sub = await res.json().catch(() => null);
-    if (!sub || typeof sub !== "object") return { ok: false, reason: "verification-failed" };
-    return { ok: true, sub };
-  } catch (err2) {
-    console.error("billing verify error (play sub):", String(err2?.message ?? err2).slice(0, 120));
-    return { ok: false, reason: "verification-failed" };
-  }
-}
-__name(fetchSubscriptionV2, "fetchSubscriptionV2");
-async function resolveSubscriptionRoot(env, purchaseToken, firstSub) {
-  let token = purchaseToken;
-  let sub = firstSub;
-  for (let hop = 0; hop < SUB_CHAIN_MAX_HOPS; hop++) {
-    const linked = sub?.linkedPurchaseToken;
-    if (!linked || typeof linked !== "string" || linked === token) return { ok: true, rootToken: token };
-    const up = await fetchSubscriptionV2(env, linked);
-    if (up.ok) {
-      token = linked;
-      sub = up.sub;
-      continue;
-    }
-    if (up.reason === "invalid-purchase") return { ok: true, rootToken: linked };
-    return { ok: false, reason: up.reason };
-  }
-  return { ok: false, reason: "verification-failed" };
-}
-__name(resolveSubscriptionRoot, "resolveSubscriptionRoot");
-function interpretSubscription(sub, { saveId, now = Date.now() } = {}) {
-  const items = Array.isArray(sub?.lineItems) ? sub.lineItems.filter((li) => li?.productId === SUBSCRIPTION_SKU) : [];
-  if (items.length === 0) return { ok: false, reason: "unknown-product" };
-  if (items.some((li) => li?.offerDetails?.offerId)) return { ok: false, reason: "offer-not-allowed" };
-  const bound = sub?.externalAccountIdentifiers?.obfuscatedExternalAccountId;
-  if (!bound || !saveId || String(bound) !== String(saveId)) return { ok: false, reason: "account-mismatch" };
-  const state = String(sub?.subscriptionState ?? "");
-  const expiries = items.map((li) => Date.parse(li?.expiryTime)).filter(Number.isFinite);
-  const expiry = expiries.length ? Math.max(...expiries) : 0;
-  const entitled = SUB_ENTITLED_STATES.has(state) && expiry > now;
-  return {
-    ok: true,
-    entitled,
-    state,
-    until: entitled ? expiry : Math.min(expiry, now),
-    test: !!sub?.testPurchase,
-    ackPending: sub?.acknowledgementState === "ACKNOWLEDGEMENT_STATE_PENDING"
-  };
-}
-__name(interpretSubscription, "interpretSubscription");
-async function verifyPlaySubscription(env, { purchaseToken, saveId }) {
-  const got = await fetchSubscriptionV2(env, purchaseToken);
-  if (!got.ok) return got;
-  const read2 = interpretSubscription(got.sub, { saveId });
-  if (!read2.ok) return read2;
-  if (!read2.entitled) return { ok: false, reason: "not-active" };
-  const root = await resolveSubscriptionRoot(env, purchaseToken, got.sub);
-  if (!root.ok) return root;
-  return {
-    ok: true,
-    orderId: await subscriptionOrderId(root.rootToken),
-    product: PRODUCTS[SUBSCRIPTION_SKU],
-    subscription: { ...read2, rootToken: root.rootToken }
-  };
-}
-__name(verifyPlaySubscription, "verifyPlaySubscription");
-async function acknowledgePlaySubscription(env, { purchaseToken, ackPending = true }) {
-  if (!ackPending) return true;
-  const cfg = playSubConfig(env);
-  if (cfg.error) return false;
-  try {
-    const token = await getAccessToken(cfg.serviceAccount);
-    const res = await fetch(
-      `${ANDROID_PUBLISHER_APPS}/${encodeURIComponent(cfg.packageName)}/purchases/subscriptions/${encodeURIComponent(SUBSCRIPTION_SKU)}/tokens/${encodeURIComponent(purchaseToken)}:acknowledge`,
-      { method: "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" }, body: "{}" }
-    );
-    if (res.ok || res.status === 400) return true;
-    console.error("billing ack error (play sub):", res.status, maskToken(purchaseToken));
-    return false;
-  } catch (err2) {
-    console.error("billing ack error (play sub):", String(err2?.message ?? err2).slice(0, 120), maskToken(purchaseToken));
-    return false;
-  }
-}
-__name(acknowledgePlaySubscription, "acknowledgePlaySubscription");
-var STEAM_PARTNER = "https://partner.steam-api.com";
-var STEAM_PUBLIC = "https://api.steampowered.com";
-function steamConfig(env) {
-  const key2 = env.STEAM_PUBLISHER_KEY;
-  const appId = env.STEAM_APP_ID;
-  return key2 && appId ? { key: key2, appId } : null;
-}
-__name(steamConfig, "steamConfig");
-async function authenticateSteamTicket({ key: key2, appId }, ticket) {
-  const url = `${STEAM_PARTNER}/ISteamUserAuth/AuthenticateUserTicket/v1/?key=${encodeURIComponent(key2)}&appid=${encodeURIComponent(appId)}&ticket=${encodeURIComponent(ticket)}`;
-  const res = await fetch(url);
-  if (!res.ok) return { ok: false, reason: "steam-unreachable" };
-  const data = await res.json().catch(() => null);
-  const params = data?.response?.params;
-  if (data?.response?.error || !params || params.result !== "OK") {
-    return { ok: false, reason: "invalid-ticket" };
-  }
-  if (params.publisherbanned) return { ok: false, reason: "banned" };
-  return { ok: true, steamId: String(params.steamid), ownerSteamId: String(params.ownersteamid ?? params.steamid) };
-}
-__name(authenticateSteamTicket, "authenticateSteamTicket");
-async function verifySteamOwnership(env, { ticket }) {
-  const cfg = steamConfig(env);
-  if (!cfg) return { ok: false, reason: "billing-not-configured" };
-  if (!ticket || typeof ticket !== "string") return { ok: false, reason: "missing-token" };
-  let auth;
-  try {
-    auth = await authenticateSteamTicket(cfg, ticket);
-  } catch (err2) {
-    console.error("billing verify error (steam ticket):", String(err2?.message ?? err2).slice(0, 120));
-    return { ok: false, reason: "verification-failed" };
-  }
-  if (!auth.ok) return auth;
-  if (auth.steamId !== auth.ownerSteamId) return { ok: false, reason: "family-shared" };
-  let owns = false;
-  try {
-    const url = `${STEAM_PUBLIC}/ISteamUser/CheckAppOwnership/v2/?key=${encodeURIComponent(cfg.key)}&steamid=${encodeURIComponent(auth.steamId)}&appid=${encodeURIComponent(cfg.appId)}`;
-    const res = await fetch(url);
-    if (!res.ok) return { ok: false, reason: "verification-failed" };
-    const data = await res.json().catch(() => null);
-    owns = data?.appownership?.ownsapp === true;
-  } catch (err2) {
-    console.error("billing verify error (steam ownership):", String(err2?.message ?? err2).slice(0, 120));
-    return { ok: false, reason: "verification-failed" };
-  }
-  if (!owns) return { ok: false, reason: "not-purchased" };
-  const licenseKey = `steam:own:${cfg.appId}:${auth.steamId}`;
-  return {
-    ok: true,
-    orderId: licenseKey,
-    licenseKey,
-    product: PRODUCTS["soulmon.unlock.full"]
-  };
-}
-__name(verifySteamOwnership, "verifySteamOwnership");
-async function verifySteamPurchase(env, { orderId, ticket }) {
-  const cfg = steamConfig(env);
-  if (!cfg) return { ok: false, reason: "billing-not-configured" };
-  if (!orderId || !/^\d{1,32}$/.test(String(orderId))) return { ok: false, reason: "missing-token" };
-  if (!ticket) return { ok: false, reason: "missing-ticket" };
-  let auth;
-  try {
-    auth = await authenticateSteamTicket(cfg, ticket);
-  } catch (err2) {
-    console.error("billing verify error (steam ticket):", String(err2?.message ?? err2).slice(0, 120));
-    return { ok: false, reason: "verification-failed" };
-  }
-  if (!auth.ok) return { ok: false, reason: auth.reason };
-  let params;
-  try {
-    const url = `${STEAM_PARTNER}/ISteamMicroTxn/QueryTxn/v3/?key=${encodeURIComponent(cfg.key)}&appid=${encodeURIComponent(cfg.appId)}&orderid=${encodeURIComponent(orderId)}`;
-    const res = await fetch(url);
-    if (!res.ok) return { ok: false, reason: "invalid-purchase" };
-    const data = await res.json().catch(() => null);
-    params = data?.response?.params;
-  } catch (err2) {
-    console.error("billing verify error (steam txn):", String(err2?.message ?? err2).slice(0, 120));
-    return { ok: false, reason: "verification-failed" };
-  }
-  if (!params) return { ok: false, reason: "invalid-purchase" };
-  if (params.status !== "Succeeded") return { ok: false, reason: "not-purchased" };
-  if (String(params.steamid ?? "") !== auth.steamId) {
-    return { ok: false, reason: "not-purchased" };
-  }
-  const items = Array.isArray(params.items) ? params.items : [];
-  if (items.length !== 1) {
-    return { ok: false, reason: "unsupported-transaction" };
-  }
-  const productId = STEAM_ITEMS[Number(items[0].itemid)];
-  const product = productId ? PRODUCTS[productId] : void 0;
-  if (!product) return { ok: false, reason: "unknown-product" };
-  return { ok: true, orderId: `steam:txn:${params.orderid ?? orderId}`, product, productId };
-}
-__name(verifySteamPurchase, "verifySteamPurchase");
-async function isSteamOwnershipVoided(env, { orderId }) {
-  const cfg = steamConfig(env);
-  const match2 = /^steam:own:(\d{1,32}):(\d{1,32})$/.exec(String(orderId ?? ""));
-  if (!cfg || !match2) return null;
-  const steamId = match2[2];
-  try {
-    const url = `${STEAM_PUBLIC}/ISteamUser/CheckAppOwnership/v2/?key=${encodeURIComponent(cfg.key)}&steamid=${encodeURIComponent(steamId)}&appid=${encodeURIComponent(cfg.appId)}`;
-    const res = await fetch(url);
-    if (!res.ok) return null;
-    const data = await res.json().catch(() => null);
-    const owns = data?.appownership?.ownsapp;
-    if (owns === true) return false;
-    if (owns === false) return true;
-    return null;
-  } catch (err2) {
-    console.error("refund check error (steam ownership):", String(err2?.message ?? err2).slice(0, 120));
-    return null;
-  }
-}
-__name(isSteamOwnershipVoided, "isSteamOwnershipVoided");
-async function isSteamPurchaseVoided(env, { orderId }) {
-  const cfg = steamConfig(env);
-  const raw = String(orderId ?? "").replace(/^steam:txn:/, "");
-  if (!cfg || !/^\d{1,32}$/.test(raw)) return null;
-  try {
-    const url = `${STEAM_PARTNER}/ISteamMicroTxn/QueryTxn/v3/?key=${encodeURIComponent(cfg.key)}&appid=${encodeURIComponent(cfg.appId)}&orderid=${encodeURIComponent(raw)}`;
-    const res = await fetch(url);
-    if (!res.ok) return null;
-    const data = await res.json().catch(() => null);
-    const status = data?.response?.params?.status;
-    if (!status) return null;
-    if (status === "Succeeded") return false;
-    return ["Refunded", "PartialRefund", "Chargeback", "Failed"].includes(status);
-  } catch (err2) {
-    console.error("refund check error (steam):", String(err2?.message ?? err2).slice(0, 120));
-    return null;
-  }
-}
-__name(isSteamPurchaseVoided, "isSteamPurchaseVoided");
-
 // api/billing.js
 var CORS3 = {
   "Access-Control-Allow-Origin": "*",
@@ -6478,24 +6636,32 @@ async function onRequestPostBruto({ request, env }) {
 }
 __name(onRequestPostBruto, "onRequestPostBruto");
 async function handleSubscription(env, saveId, body) {
-  const result = await verifyPlaySubscription(env, { purchaseToken: body?.purchaseToken, saveId });
+  const result = await verifyPlaySubscription(env, {
+    purchaseToken: body?.purchaseToken,
+    saveId,
+    productId: body?.productId,
+    lookup: /* @__PURE__ */ __name((orderId2) => lookupOrderOwner(env, orderId2), "lookup"),
+    // raiz estável da cadeia e recompra feita pela Play Store
+    rootOwner: /* @__PURE__ */ __name(async (rootToken) => lookupOrderOwner(env, `play:sub:${await canonicalSubHash(env, await sha256Hex(rootToken))}`), "rootOwner")
+  });
   if (!result.ok) {
     console.log(JSON.stringify({ event: "billing.sub.refused", saveIdPrefix: String(saveId).slice(0, 8), reason: result.reason }));
     return json2({ ok: false, reason: result.reason, status: result.status }, STATUS_BY_REASON[result.reason] ?? 402);
   }
-  const fechada = await recusaSeLojaFechada(env, saveId, result.orderId);
+  const rootHash = await canonicalSubHash(env, await sha256Hex(result.subscription.rootToken));
+  const orderId = `play:sub:${rootHash}`;
+  const fechada = await recusaSeLojaFechada(env, saveId, orderId);
   if (fechada) return fechada;
-  const claim = await claimOrder(env, saveId, result.orderId);
+  const claim = await claimOrder(env, saveId, orderId);
   if (!claim.ok) return json2({ ok: false, reason: claim.reason }, STATUS_BY_REASON[claim.reason]);
   const s = result.subscription;
+  await claimSubscriptionAliases(env, saveId, rootHash, s.seen);
   const { ent, changed } = await applySubscriptionState(env, saveId, {
-    rootHash: await sha256Hex(s.rootToken),
-    until: s.until,
-    state: s.state,
-    entitled: s.entitled,
-    test: s.test
+    ...s,
+    rootHash,
+    tokenHash: await sha256Hex(body.purchaseToken)
   });
-  const acked = await acknowledgePlaySubscription(env, { purchaseToken: body.purchaseToken, ackPending: s.ackPending });
+  const acked = await acknowledgePlaySubscription(env, { purchaseToken: body.purchaseToken, productId: s.ackProduct, ackPending: s.ackPending });
   console.log(JSON.stringify({
     event: "billing.sub.verified",
     saveIdPrefix: String(saveId).slice(0, 8),
@@ -8369,11 +8535,11 @@ async function indexarPontos(env, season, id, points) {
   }
 }
 __name(indexarPontos, "indexarPontos");
-async function podarIndice(env, season, ids4) {
-  if (!ids4.length) return;
+async function podarIndice(env, season, ids5) {
+  if (!ids5.length) return;
   const idx = await lerIndice2(env, season);
   let mudou = false;
-  for (const id of ids4) if (id in idx.p) {
+  for (const id of ids5) if (id in idx.p) {
     delete idx.p[id];
     mudou = true;
   }
@@ -8545,9 +8711,9 @@ async function veladoTesterHash(email) {
 }
 __name(veladoTesterHash, "veladoTesterHash");
 async function isVeladoTester(env, email) {
-  const lista3 = String(env?.ONBOARDING_VELADO_TESTERS ?? "").toLowerCase().split(/[\s,]+/).filter(Boolean);
-  if (!email || lista3.length === 0) return false;
-  return lista3.includes(await veladoTesterHash(email));
+  const lista4 = String(env?.ONBOARDING_VELADO_TESTERS ?? "").toLowerCase().split(/[\s,]+/).filter(Boolean);
+  if (!email || lista4.length === 0) return false;
+  return lista4.includes(await veladoTesterHash(email));
 }
 __name(isVeladoTester, "isVeladoTester");
 function recusaGeracaoBB(state, opts = {}) {
@@ -10469,6 +10635,40 @@ function keyRgbaBlueFlood(width, height, rgba) {
   };
 }
 __name(keyRgbaBlueFlood, "keyRgbaBlueFlood");
+function incluirVaosDoFundo(width, height, rgba, cand, fundo) {
+  const n = width * height;
+  const canais = [[], [], []];
+  for (let i2 = 0; i2 < n; i2++) if (fundo[i2]) for (let c = 0; c < 3; c++) canais[c].push(rgba[i2 * 4 + c]);
+  if (!canais[0].length) return;
+  const bg = canais.map((v) => v.sort((a, b) => a - b)[v.length >> 1]);
+  const igual = /* @__PURE__ */ __name((i2) => [0, 1, 2].reduce((s, c) => s + (rgba[i2 * 4 + c] - bg[c]) ** 2, 0) <= PURE_TOL2, "igual");
+  const visto = new Uint8Array(fundo);
+  const st = [];
+  const ver = /* @__PURE__ */ __name((j) => {
+    if (cand[j] && !visto[j]) {
+      visto[j] = 1;
+      st.push(j);
+    }
+  }, "ver");
+  for (let s = 0; s < n; s++) {
+    const membros = [];
+    ver(s);
+    while (st.length) {
+      const i2 = (
+        /** @type {number} */
+        st.pop()
+      );
+      membros.push(i2);
+      const x2 = i2 % width;
+      if (x2 > 0) ver(i2 - 1);
+      if (x2 < width - 1) ver(i2 + 1);
+      if (i2 >= width) ver(i2 - width);
+      if (i2 < n - width) ver(i2 + width);
+    }
+    if (membros.length && membros.filter(igual).length * 2 >= membros.length) for (const i2 of membros) fundo[i2] = 1;
+  }
+}
+__name(incluirVaosDoFundo, "incluirVaosDoFundo");
 function keyRgba(width, height, rgba, key2 = "green", opts = {}) {
   const magenta = key2 === "magenta";
   const blue = key2 === "blue";
@@ -10517,6 +10717,7 @@ function keyRgba(width, height, rgba, key2 = "green", opts = {}) {
       if (i2 >= width) sd(i2 - width);
       if (i2 < n - width) sd(i2 + width);
     }
+    incluirVaosDoFundo(width, height, rgba, cand, conexo);
   }
   for (let i2 = 0; i2 < n; i2++) {
     const p = i2 * 4;
@@ -10644,6 +10845,7 @@ function chromaKeyPng(pngBytes, key2 = "green") {
 }
 __name(chromaKeyPng, "chromaKeyPng");
 var NEAR_SUSPECT = 0.12;
+var MIN_GANHO_CONEXO = 2e-3;
 var HOLE_SUSPECT = 0.04;
 var FLAG_RECORTE_SUSPEITO = "recorte-suspeito";
 function avaliarRiscoRecorte(m) {
@@ -10688,11 +10890,13 @@ function chromaKeyPngChecked(pngBytes, key2 = "green") {
   let modo = "normal";
   if (erroNormal || risco.suspeito) {
     const conexo = tentativa2(true);
-    if (conexo.m.opaque > 0 && (erroNormal || conexo.m.opaque > normal.m.opaque)) {
+    const preservou = conexo.m.opaque - normal.m.opaque > normal.m.opaque * MIN_GANHO_CONEXO;
+    if (conexo.m.opaque > 0 && (erroNormal || preservou)) {
       escolhido = conexo;
       modo = "conectado";
       risco = avaliarRiscoRecorte(conexo.m);
     } else if (erroNormal) throw erroNormal;
+    else if (conexo.m.opaque > 0) risco = avaliarRiscoRecorte({ ...normal.m, holeFraction: 0 });
   }
   const png = enquadrar(escolhido.width, escolhido.height, escolhido.data);
   return {
@@ -10801,10 +11005,10 @@ function opsOf(ent) {
 }
 __name(opsOf, "opsOf");
 function podarOps(ops) {
-  const ids4 = Object.keys(ops);
-  if (ids4.length <= REGEN_OPS_KEEP) return ops;
-  ids4.sort((a, b) => (Number(ops[b]?.at) || 0) - (Number(ops[a]?.at) || 0));
-  return Object.fromEntries(ids4.slice(0, REGEN_OPS_KEEP).map((k) => [k, ops[k]]));
+  const ids5 = Object.keys(ops);
+  if (ids5.length <= REGEN_OPS_KEEP) return ops;
+  ids5.sort((a, b) => (Number(ops[b]?.at) || 0) - (Number(ops[a]?.at) || 0));
+  return Object.fromEntries(ids5.slice(0, REGEN_OPS_KEEP).map((k) => [k, ops[k]]));
 }
 __name(podarOps, "podarOps");
 function temPrimeiraGeracao(ent, formId) {
@@ -11747,23 +11951,23 @@ var GAUGE_SIM = Object.freeze({
 });
 function progressoDoDia(p, day2) {
   const taxa = FAIXA_P[p.faixa];
-  let dias3 = Math.max(0, Math.floor((dayStart(day2) - dayStart(SIM_ANCORA_DIA)) / DAY_MS));
+  let dias4 = Math.max(0, Math.floor((dayStart(day2) - dayStart(SIM_ANCORA_DIA)) / DAY_MS));
   let i2 = ESTAGIOS.indexOf(p.ancora.estagio);
   let pontos = p.ancora.pontos;
   while (i2 < 4) {
     const { teto, meta } = GAUGE_SIM[ESTAGIOS[i2]];
     const faltam = Math.ceil(Math.max(0, meta - pontos) / (taxa * teto));
-    if (dias3 < faltam) {
+    if (dias4 < faltam) {
       const estagio = ESTAGIOS[i2];
-      const atual = Math.min(meta, pontos + dias3 * taxa * teto);
+      const atual = Math.min(meta, pontos + dias4 * taxa * teto);
       const span = STAGE_FIRST_LEVEL[ESTAGIOS[i2 + 1]] - STAGE_FIRST_LEVEL[estagio];
       return { level: Math.min(STAGE_FIRST_LEVEL[estagio] + span - 1, STAGE_FIRST_LEVEL[estagio] + Math.floor(atual / meta * span)), stage: estagio };
     }
-    dias3 -= faltam;
+    dias4 -= faltam;
     pontos = 0;
     i2++;
   }
-  return { level: Math.min(MAX_LEVEL2, STAGE_FIRST_LEVEL.ultra + Math.floor(pontos + dias3 * taxa)), stage: "ultra" };
+  return { level: Math.min(MAX_LEVEL2, STAGE_FIRST_LEVEL.ultra + Math.floor(pontos + dias4 * taxa)), stage: "ultra" };
 }
 __name(progressoDoDia, "progressoDoDia");
 var SIM_FORMA_MAX = "ultra";
@@ -12232,7 +12436,7 @@ var DONE_MAX = 100;
 var TTL_S = 86400 * 400;
 var MAIL_BITS_MAX = 5e3;
 var MAIL_EMBLEMS_MAX = 500;
-var MAIL_ITEMS = /* @__PURE__ */ new Set(["furn-arcade-cab"]);
+var MAIL_ITEMS = /* @__PURE__ */ new Set(["furn-arcade-cab", "bg-arcade"]);
 var texto = /* @__PURE__ */ __name((v, max2) => typeof v === "string" ? v.trim().slice(0, max2) : "", "texto");
 var inteiro = /* @__PURE__ */ __name((v, max2) => typeof v === "number" && Number.isFinite(v) ? Math.max(0, Math.min(max2, Math.floor(v))) : 0, "inteiro");
 function sanitizeMail(m) {
@@ -12863,10 +13067,10 @@ var hash322 = /* @__PURE__ */ __name((txt) => {
   return h;
 }, "hash32");
 function ordemDasSementes(gids, gidReal, hoje) {
-  const lista3 = gids.filter((x2) => x2 !== gidReal);
-  if (lista3.length === 0) return [];
-  const k = hash322(`${gidReal}|${hoje}`) % lista3.length;
-  return [...lista3.slice(k), ...lista3.slice(0, k)];
+  const lista4 = gids.filter((x2) => x2 !== gidReal);
+  if (lista4.length === 0) return [];
+  const k = hash322(`${gidReal}|${hoje}`) % lista4.length;
+  return [...lista4.slice(k), ...lista4.slice(0, k)];
 }
 __name(ordemDasSementes, "ordemDasSementes");
 async function esquadraoSemente(env, sims, size) {
@@ -13047,36 +13251,36 @@ async function enviadosHoje(env, gid, from, members, day2) {
 __name(enviadosHoje, "enviadosHoje");
 async function presentesPendentes(env, gid, to, members, hoje) {
   const { claimed } = await lerResgatados(env, gid, to);
-  const lista3 = [];
+  const lista4 = [];
   for (const from of members) {
     if (from === to) continue;
     for (const g of (await lerSaida(env, gid, from, to)).gifts) {
-      if (presenteVale(g.day, hoje) && !claimed.some((c) => c.id === idDoPresente(from, g.day))) lista3.push({ from, day: g.day, item: g.item });
+      if (presenteVale(g.day, hoje) && !claimed.some((c) => c.id === idDoPresente(from, g.day))) lista4.push({ from, day: g.day, item: g.item });
     }
   }
-  return lista3.sort((a, b) => a.day < b.day ? -1 : a.day > b.day ? 1 : 0);
+  return lista4.sort((a, b) => a.day < b.day ? -1 : a.day > b.day ? 1 : 0);
 }
 __name(presentesPendentes, "presentesPendentes");
-async function resgatarPresente(env, gid, to, members, from, day2, hoje, ids4 = {}) {
+async function resgatarPresente(env, gid, to, members, from, day2, hoje, ids5 = {}) {
   const { claimed } = await lerResgatados(env, gid, to);
   const id = idDoPresente(from, day2);
   const ja = claimed.find((c) => c.id === id);
   if (ja) return { ok: true, item: ja.item, receipt: ja.receipt, repeat: true };
   const p = (await presentesPendentes(env, gid, to, members, hoje)).find((x2) => x2.from === from && x2.day === day2);
   if (!p) return { ok: false };
-  const receipt = `${gid}|${ids4[to] ?? "me"}|${ids4[from] ?? "x"}|${day2}`;
+  const receipt = `${gid}|${ids5[to] ?? "me"}|${ids5[from] ?? "x"}|${day2}`;
   await kvOrThrow(env).put(presInKey(gid, to), JSON.stringify({ v: 1, claimed: [...claimed, { id, item: p.item, receipt }].slice(-PRESENTE_RESGATADOS_MAX) }), { expirationTtl: PRACA_TTL });
   return { ok: true, item: p.item, receipt };
 }
 __name(resgatarPresente, "resgatarPresente");
-async function vistaDaPraca(env, gid, eu, members, ids4, hoje) {
+async function vistaDaPraca(env, gid, eu, members, ids5, hoje) {
   const praca = await lerPraca(env, gid);
   const pend = await presentesPendentes(env, gid, eu, members, hoje);
   const enviados = await enviadosHoje(env, gid, eu, members, hoje);
   return {
-    slots: praca.slots.map((s, i2) => s ? { slot: i2, item: s.item, by: s.by && ids4[s.by] ? ids4[s.by] : null, mine: s.by === eu } : { slot: i2, item: null, by: null, mine: false }),
-    gifts: pend.map((p) => ({ from: ids4[p.from], day: p.day, item: p.item, id: `${ids4[p.from]}|${p.day}` })),
-    mine: { sentToday: enviados.map((s) => ids4[s]) }
+    slots: praca.slots.map((s, i2) => s ? { slot: i2, item: s.item, by: s.by && ids5[s.by] ? ids5[s.by] : null, mine: s.by === eu } : { slot: i2, item: null, by: null, mine: false }),
+    gifts: pend.map((p) => ({ from: ids5[p.from], day: p.day, item: p.item, id: `${ids5[p.from]}|${p.day}` })),
+    mine: { sentToday: enviados.map((s) => ids5[s]) }
   };
 }
 __name(vistaDaPraca, "vistaDaPraca");
@@ -14376,9 +14580,9 @@ var CATALOGO = [
 ];
 var unico = /* @__PURE__ */ __name((tipo) => tipo === "bg" || tipo === "furniture" || tipo === "hex", "unico");
 function possuidosDoSave(stored) {
-  const lista3 = /* @__PURE__ */ __name((v) => Array.isArray(v) ? v.filter((x2) => typeof x2 === "string") : [], "lista");
+  const lista4 = /* @__PURE__ */ __name((v) => Array.isArray(v) ? v.filter((x2) => typeof x2 === "string") : [], "lista");
   const s = stored && typeof stored === "object" ? stored : {};
-  return /* @__PURE__ */ new Set([...lista3(s.ownedBackgrounds), ...lista3(s.ownedFurniture), ...sanitizeHexsmith(s.hexsmith).owned]);
+  return /* @__PURE__ */ new Set([...lista4(s.ownedBackgrounds), ...lista4(s.ownedFurniture), ...sanitizeHexsmith(s.hexsmith).owned]);
 }
 __name(possuidosDoSave, "possuidosDoSave");
 var descontoDoItem = /* @__PURE__ */ __name((semente, id) => DESCONTO_MIN + hash324(`${semente}:desc:${id}`) % (DESCONTO_MAX - DESCONTO_MIN + 1), "descontoDoItem");
@@ -14387,14 +14591,14 @@ function haFeiraDeVerdade(save, hoje, bonusPct = 0) {
   return ISO_DIA2.test(hoje) && hash324(`feiraLoja:${save}:${hoje}:roll`) % 100 < FEIRA_LOJA_PCT + Math.max(0, bonusPct);
 }
 __name(haFeiraDeVerdade, "haFeiraDeVerdade");
-var ordenar2 = /* @__PURE__ */ __name((lista3, semente, rotulo) => [...lista3].sort((a, b) => hash324(`${semente}:${rotulo}:${a.id}`) - hash324(`${semente}:${rotulo}:${b.id}`) || (a.id < b.id ? -1 : 1)), "ordenar");
+var ordenar2 = /* @__PURE__ */ __name((lista4, semente, rotulo) => [...lista4].sort((a, b) => hash324(`${semente}:${rotulo}:${a.id}`) - hash324(`${semente}:${rotulo}:${b.id}`) || (a.id < b.id ? -1 : 1)), "ordenar");
 function candidatosHex() {
-  const ids4 = [
+  const ids5 = [
     ...SPECIAL_FAMILIES.map((f) => `coroa:${f}`),
     ...HEX_STRIKES.map((v) => `luvas:${v}`),
     ...["amuleto", "garra", "couraca"].flatMap((s) => COUNTER_RING.map((e) => `${s}:${e}`))
   ];
-  return ids4.filter((id) => parseHexItem(id)).map((id) => ({ id, tipo: "hex", preco: hexCost(id)?.bits ?? 0 }));
+  return ids5.filter((id) => parseHexItem(id)).map((id) => ({ id, tipo: "hex", preco: hexCost(id)?.bits ?? 0 }));
 }
 __name(candidatosHex, "candidatosHex");
 function sortearFeiraLoja(save, hoje, possuidos = /* @__PURE__ */ new Set(), bonusPct = 0) {
@@ -14728,13 +14932,13 @@ async function vistaDaGuilda(env, g, euSave, hoje = (/* @__PURE__ */ new Date())
   const cartoes = await lerCartoes(env, g, /* @__PURE__ */ new Date(), cartoesProntos ?? {});
   const cart = g.members.map((m) => cartoes[m]);
   const buffs = await vistaDosBuffs(env, g, cartoes);
-  const dias3 = cart.map((c, i2) => {
+  const dias4 = cart.map((c, i2) => {
     const proprios = checkinsDoCartao(c, semana);
     return proprios.length > 0 ? proprios : g.checkins?.[g.members[i2]] || [];
   });
   const fios = cart.map(fioDoCartao);
   const firmou = fios.map((f) => !!f?.days?.includes(hoje));
-  const veio = dias3.map((d, i2) => d.includes(hoje) || firmou[i2]);
+  const veio = dias4.map((d, i2) => d.includes(hoje) || firmou[i2]);
   const membros = await Promise.all(g.members.map(async (m, i2) => {
     const memberId = await idOpacoDoMembro(env, g.id, m);
     return {
@@ -15142,10 +15346,10 @@ async function handleGuild({ request, env }) {
     const g = await grupoDe(env, id, semana);
     if (!g) return erro("no {g}", 404);
     const hoje2 = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
-    const ids4 = {};
-    for (const m of g.members) ids4[m] = await idOpacoDoMembro(env, g.id, m);
-    const salvoDe = /* @__PURE__ */ __name((opaco) => g.members.find((m) => ids4[m] === opaco), "salvoDe");
-    const praca = /* @__PURE__ */ __name(async () => vistaDaPraca(env, g.id, id, g.members, ids4, hoje2), "praca");
+    const ids5 = {};
+    for (const m of g.members) ids5[m] = await idOpacoDoMembro(env, g.id, m);
+    const salvoDe = /* @__PURE__ */ __name((opaco) => g.members.find((m) => ids5[m] === opaco), "salvoDe");
+    const praca = /* @__PURE__ */ __name(async () => vistaDaPraca(env, g.id, id, g.members, ids5, hoje2), "praca");
     const plantio = /* @__PURE__ */ __name(async () => vistaDoPlantio(env, g, id, hoje2), "plantio");
     const conflito = /* @__PURE__ */ __name((r) => erro(r.reason.replace(/-/g, " "), r.reason === "no-plant" ? 404 : 409), "conflito");
     if (action === "claPraca") return json15({ praca: await praca() });
@@ -15166,7 +15370,7 @@ async function handleGuild({ request, env }) {
       const [de, dia2] = String(body.giftId ?? "").split("|");
       const origem = salvoDe(de);
       if (!origem || !dia2) return erro("nothing to claim", 404);
-      const r = await resgatarPresente(env, g.id, id, g.members, origem, dia2, hoje2, ids4);
+      const r = await resgatarPresente(env, g.id, id, g.members, origem, dia2, hoje2, ids5);
       if (!r.ok) return erro("nothing to claim", 404);
       return json15({ claimed: { item: r.item, receipt: r.receipt }, praca: await praca() });
     }
@@ -15485,8 +15689,8 @@ function isDayCompleteInSave(state, day2) {
   const acts = Array.isArray(state.activities) ? state.activities : [];
   for (const a of acts) {
     if (!a || typeof a !== "object") continue;
-    const dias3 = Array.isArray(a.weekDays) ? a.weekDays : [];
-    if (dias3.length > 0 && !dias3.includes(wd)) continue;
+    const dias4 = Array.isArray(a.weekDays) ? a.weekDays : [];
+    if (dias4.length > 0 && !dias4.includes(wd)) continue;
     if (dateOf(a.lastCompletedDate) !== day2) return false;
   }
   return true;
@@ -15597,12 +15801,26 @@ async function presentesDeHoje(env, id, dia) {
   return v.day === dia ? ids(v.to) : [];
 }
 __name(presentesDeHoje, "presentesDeHoje");
-async function marcarPresenteDeHoje(env, id, friendSave, dia) {
-  const to = await presentesDeHoje(env, id, dia);
+async function marcarPresenteDeHoje(env, id, friendSave, dia, diaNatal) {
+  const v = await lerJson3(env, sentKey(id), {});
+  const to = v.day === dia ? ids(v.to) : [];
   if (!to.includes(friendSave)) to.push(friendSave);
-  await gravar3(env, sentKey(id), { day: dia, to });
+  let { natal, natalDia, natalTo } = v;
+  if (diaNatal) {
+    natalTo = natalDia === diaNatal ? ids(natalTo) : [];
+    natalDia = diaNatal;
+    if (!natalTo.includes(friendSave)) {
+      natalTo.push(friendSave);
+      natal = (Number(natal) || 0) + 1;
+    }
+  }
+  await gravar3(env, sentKey(id), { day: dia, to, ...natal ? { natal, natalDia, natalTo } : {} });
 }
 __name(marcarPresenteDeHoje, "marcarPresenteDeHoje");
+async function presentesDeNatal(env, id) {
+  return Number((await lerJson3(env, sentKey(id), {})).natal) || 0;
+}
+__name(presentesDeNatal, "presentesDeNatal");
 var GIFT_CLAIM_TTL_MS = 2 * 864e5;
 async function reivindicarPresenteDoDia(env, id, friendSave, dia) {
   if (!env.DB) return { ok: true, soltar: /* @__PURE__ */ __name(async () => {
@@ -15707,19 +15925,160 @@ async function espelharAmizades(env, saveId) {
       pulados++;
       continue;
     }
-    const lista3 = ids(outro.friends);
-    if (lista3.includes(saveId)) continue;
-    if (lista3.length >= MAX_FRIENDS) {
+    const lista4 = ids(outro.friends);
+    if (lista4.includes(saveId)) continue;
+    if (lista4.length >= MAX_FRIENDS) {
       pulados++;
       continue;
     }
-    outro.friends = [...lista3, saveId];
+    outro.friends = [...lista4, saveId];
     await putProfile(env, f, outro);
     espelhados++;
   }
   return { espelhados, pulados };
 }
 __name(espelharAmizades, "espelharAmizades");
+
+// api/_earlyAccess.js
+var EA_INICIO_MS = Date.UTC(2026, 11, 1, 3);
+var EA_FIM_MS = Date.UTC(2027, 0, 1, 3);
+var EA_ATRASO_DIAS = 3;
+var FOLGA_RELOGIO_MS = 10 * 60 * 1e3;
+var EA_MARCOS = [
+  { dias: 3, premio: "ea-fundo", campo: "ownedBackgrounds" },
+  { dias: 7, premio: "ea-moldura", campo: "ownedFrames" },
+  { dias: 14, premio: "ea_dezembro", campo: "widgetFramesOwned" },
+  { dias: 21, premio: "furn-ea-farol", campo: "ownedFurniture" }
+];
+var EA_PREMIOS = EA_MARCOS.map((m) => m.premio);
+var DIA = /^2026-12-(0[1-9]|[12]\d|3[01])$/;
+var diaBrasilia = /* @__PURE__ */ __name((ms) => new Date(ms - 3 * 36e5).toISOString().slice(0, 10), "diaBrasilia");
+var dias = /* @__PURE__ */ __name((v) => Array.isArray(v) ? v.filter((d) => typeof d === "string" && DIA.test(d)) : [], "dias");
+var ids2 = /* @__PURE__ */ __name((v) => Array.isArray(v) ? EA_PREMIOS.filter((id) => v.includes(id)) : [], "ids");
+function diasDoSave(state, agora) {
+  const piso = diaBrasilia(agora - EA_ATRASO_DIAS * 864e5);
+  const out = [];
+  const instantes = [
+    ...Array.isArray(state.completedTasks) ? state.completedTasks.map((t) => t?.completedAt) : [],
+    ...Array.isArray(state.activityLog) ? state.activityLog : []
+  ];
+  for (const raw of instantes) {
+    if (typeof raw !== "string") continue;
+    const ms = Date.parse(raw);
+    if (!(ms >= EA_INICIO_MS && ms < EA_FIM_MS && ms <= agora + FOLGA_RELOGIO_MS)) continue;
+    const d = diaBrasilia(ms);
+    if (d >= piso) out.push(d);
+  }
+  return out;
+}
+__name(diasDoSave, "diasDoSave");
+function enforceEarlyAccess(state, gravado, agora) {
+  const d = [.../* @__PURE__ */ new Set([...dias(gravado?.eaDias), ...agora >= EA_INICIO_MS ? diasDoSave(state, agora) : []])].sort();
+  const antes = ids2(gravado?.eaPremios);
+  const premios2 = EA_MARCOS.filter((m) => antes.includes(m.premio) || d.length >= m.dias).map((m) => m.premio);
+  const avisados = EA_PREMIOS.filter((id) => premios2.includes(id) && (ids2(state.eaAvisados).includes(id) || ids2(gravado?.eaAvisados).includes(id)));
+  for (const { premio, campo } of EA_MARCOS) {
+    const lista4 = Array.isArray(state[campo]) ? state[campo] : void 0;
+    if (premios2.includes(premio)) {
+      if (!lista4?.includes(premio)) state[campo] = [...lista4 ?? [], premio];
+    } else if (lista4?.includes(premio)) state[campo] = lista4.filter((x2) => x2 !== premio);
+  }
+  if (d.length) state.eaDias = d;
+  else delete state.eaDias;
+  if (premios2.length) state.eaPremios = premios2;
+  else delete state.eaPremios;
+  if (avisados.length) state.eaAvisados = avisados;
+  else delete state.eaAvisados;
+  const info = agora >= EA_INICIO_MS || d.length ? { dias: d, premios: premios2 } : null;
+  return { state, info };
+}
+__name(enforceEarlyAccess, "enforceEarlyAccess");
+
+// api/_natal.js
+var PREMIUM = ["furn-natal-arvore", "furn-natal-pisca", "natal-fundo-neve"];
+var INICIO_MS = Date.parse("2026-12-15T03:00:00Z");
+var FIM_MS = Date.parse("2027-01-06T03:00:00Z");
+var DEZEMBRO = /^2026-12-(0[1-9]|[12]\d|3[01])$/;
+function natalAtivo(dayKey) {
+  return /^\d{4}-\d{2}-\d{2}$/.test(dayKey) && dayKey >= "2026-12-15" && dayKey <= "2027-01-05";
+}
+__name(natalAtivo, "natalAtivo");
+var natalConcede = /* @__PURE__ */ __name((dayKey) => natalAtivo(dayKey) || dayKey >= "2027-01-06" && dayKey <= "2027-01-12", "natalConcede");
+var diasJogadosEmDezembro = /* @__PURE__ */ __name((dias4) => new Set(dias4.filter((d) => DEZEMBRO.test(d))).size, "diasJogadosEmDezembro");
+var fundoNatalLiberado = /* @__PURE__ */ __name((dias4) => diasJogadosEmDezembro(dias4) >= 10, "fundoNatalLiberado");
+var NATAL_MARCOS = [
+  { premio: "natal-fundo", campo: "ownedBackgrounds", ganhou: /* @__PURE__ */ __name((c) => fundoNatalLiberado(c.dias), "ganhou") },
+  { premio: "natal-moldura", campo: "ownedFrames", ganhou: /* @__PURE__ */ __name((c) => c.hoje >= "2026-12-19" && c.hoje <= "2026-12-25", "ganhou") },
+  { premio: "furn-natal-caixa", campo: "ownedFurniture", ganhou: /* @__PURE__ */ __name((c) => c.presentes >= 10, "ganhou") },
+  { premio: "furn-natal-caixas", campo: "ownedFurniture", ganhou: /* @__PURE__ */ __name((c) => c.presentes >= 25, "ganhou") },
+  // PREMIUM (§P5-NATAL-PREMIUM): assinante num dia do evento leva árvore e pisca na hora; quem os tem leva o fundo com neve na meta.
+  { premio: "furn-natal-arvore", campo: "ownedFurniture", ganhou: /* @__PURE__ */ __name((c) => c.membro, "ganhou") },
+  { premio: "furn-natal-pisca", campo: "ownedFurniture", ganhou: /* @__PURE__ */ __name((c) => c.membro, "ganhou") },
+  { premio: "natal-fundo-neve", campo: "ownedBackgrounds", ganhou: /* @__PURE__ */ __name((c) => (c.membro || c.antes.includes("furn-natal-arvore")) && fundoNatalLiberado(c.dias), "ganhou") }
+];
+async function assinaturaNoNatal(env, saveId, gravado, state, agora) {
+  const nada = { membro: false, estornado: false };
+  const hoje = diaBrasilia(agora);
+  if (hoje < "2026-12-15") return nada;
+  const tem = /* @__PURE__ */ __name((s, id) => Array.isArray(s?.natalPremios) && s.natalPremios.includes(id), "tem");
+  const temPremium = PREMIUM.some((id) => tem(gravado, id) || tem(state, id));
+  const faltaNaJanela = natalAtivo(hoje) && !["furn-natal-arvore", "furn-natal-pisca"].every((id) => tem(gravado, id));
+  if (!temPremium && !faltaNaJanela) return nada;
+  try {
+    const ent = await readEntitlement(env, saveId);
+    const estornado = natalEstornado(ent);
+    return { membro: !estornado && isMemberActive(ent, agora), estornado };
+  } catch (err2) {
+    console.warn("natal: entitlement indisponivel", { saveIdPrefix: saveId.slice(0, 8), erro: String(err2?.message ?? err2) });
+    return nada;
+  }
+}
+__name(assinaturaNoNatal, "assinaturaNoNatal");
+function natalEstornado(ent) {
+  const chains = subChains(ent);
+  const cruza = /* @__PURE__ */ __name((s) => !!s.estornos?.some(([de, ate]) => de < FIM_MS && ate > INICIO_MS), "cruza");
+  return chains.some(cruza) && !chains.some((s) => !s.estornos && Number(s.startedAt) < FIM_MS && Number(s.until) >= INICIO_MS);
+}
+__name(natalEstornado, "natalEstornado");
+var NATAL_PREMIOS = NATAL_MARCOS.map((m) => m.premio);
+var lista2 = /* @__PURE__ */ __name((v) => Array.isArray(v) ? v : [], "lista");
+var dias2 = /* @__PURE__ */ __name((v) => lista2(v).filter((d) => typeof d === "string" && DEZEMBRO.test(d)), "dias");
+var ids3 = /* @__PURE__ */ __name((v) => NATAL_PREMIOS.filter((id) => lista2(v).includes(id)), "ids");
+var inteiro2 = /* @__PURE__ */ __name((v) => Number.isSafeInteger(v) && v > 0 ? v : 0, "inteiro");
+function enforceNatal(state, gravado, agora, contados = 0, { membro = false, estornado = false } = {}) {
+  const hoje = diaBrasilia(agora);
+  const concede = natalConcede(hoje);
+  const comecou = hoje >= "2026-12-15";
+  const d = [.../* @__PURE__ */ new Set([...dias2(gravado?.natalDias), ...dias2(state.eaDias)])].sort();
+  const presentes = comecou ? Math.max(inteiro2(gravado?.natalPresentes), inteiro2(contados)) : 0;
+  const antes = comecou ? ids3(gravado?.natalPremios) : [];
+  const c = { dias: d, hoje, presentes, antes, membro: membro === true && natalAtivo(hoje) };
+  const premios2 = NATAL_MARCOS.filter((m) => !(estornado && PREMIUM.includes(m.premio)) && (antes.includes(m.premio) || concede && m.ganhou(c))).map((m) => m.premio);
+  if (estornado) {
+    if (PREMIUM.includes(state.equippedBackground)) state.equippedBackground = null;
+    if (state.equippedDecor && typeof state.equippedDecor === "object") {
+      state.equippedDecor = Object.fromEntries(Object.entries(state.equippedDecor).filter(([, id]) => !PREMIUM.includes(id)));
+    }
+  }
+  const avisados = premios2.filter((id) => ids3(state.natalAvisados).includes(id) || ids3(gravado?.natalAvisados).includes(id));
+  for (const { premio, campo } of NATAL_MARCOS) {
+    const posse = Array.isArray(state[campo]) ? state[campo] : void 0;
+    if (premios2.includes(premio)) {
+      if (!posse?.includes(premio)) state[campo] = [...posse ?? [], premio];
+    } else if (posse?.includes(premio)) state[campo] = posse.filter((x2) => x2 !== premio);
+  }
+  if (d.length) state.natalDias = d;
+  else delete state.natalDias;
+  if (premios2.length) state.natalPremios = premios2;
+  else delete state.natalPremios;
+  if (presentes) state.natalPresentes = presentes;
+  else delete state.natalPresentes;
+  if (avisados.length) state.natalAvisados = avisados;
+  else delete state.natalAvisados;
+  const info = concede || premios2.length || estornado ? { dias: d, premios: premios2, presentes, ...estornado ? { estornados: PREMIUM } : {} } : null;
+  return { state, info };
+}
+__name(enforceNatal, "enforceNatal");
 
 // api/_honra.js
 var HONRA_PONTOS_VITORIA = 20;
@@ -16060,7 +16419,9 @@ var FRAME_IDS = /* @__PURE__ */ new Set([
   // Beta tester (pré-lançamento): a POSSE vive no entitlement (`_betaTester.js`); o save e o perfil sem posse perdem o id.
   "beta-tester-moldura",
   // Prêmio do early access (29/11/2026, 7 dias ativos). Espelho de `earlyAccessCatalogo.ts`.
-  "ea-moldura"
+  "ea-moldura",
+  // Prêmio do Natal (§P3-NATAL). Espelho de `natalCatalogo.ts`.
+  "natal-moldura"
 ]);
 function frameIdOrNull(raw) {
   return typeof raw === "string" && FRAME_IDS.has(raw) ? raw : null;
@@ -16144,28 +16505,28 @@ async function recordMissionEvent(store, saveId, kind, dia, nowMs = Date.now()) 
     await store.put(key(saveId, week, kind), JSON.stringify({ ...atual, [iso]: n + 1 }), { expirationTtl: LEDGER_TTL });
     return true;
   }
-  const dias3 = (
+  const dias4 = (
     /** @type {string[]} */
     atual
   );
-  if (dias3.includes(iso)) return false;
-  await store.put(key(saveId, week, kind), JSON.stringify([...dias3, iso].sort()), { expirationTtl: LEDGER_TTL });
+  if (dias4.includes(iso)) return false;
+  await store.put(key(saveId, week, kind), JSON.stringify([...dias4, iso].sort()), { expirationTtl: LEDGER_TTL });
   return true;
 }
 __name(recordMissionEvent, "recordMissionEvent");
 async function recordJournalDays(store, saveId, caderno, nowMs = Date.now()) {
   if (!Array.isArray(caderno)) return;
-  const dias3 = /* @__PURE__ */ new Set();
+  const dias4 = /* @__PURE__ */ new Set();
   for (const e of caderno) {
     const d = isObj(e) ? toIsoDay(e.day) : null;
-    if (d && diaAceito(d, nowMs, true)) dias3.add(d);
+    if (d && diaAceito(d, nowMs, true)) dias4.add(d);
   }
-  for (const d of dias3) await recordMissionEvent(store, saveId, "j", d, nowMs);
+  for (const d of dias4) await recordMissionEvent(store, saveId, "j", d, nowMs);
 }
 __name(recordJournalDays, "recordJournalDays");
-async function confirmadoSemana(store, saveId, week, ids4) {
+async function confirmadoSemana(store, saveId, week, ids5) {
   const out = {};
-  for (const id of ids4) {
+  for (const id of ids5) {
     const { kind } = WEEKLY_VALIDATED[id];
     const r = await lerRazao(store, saveId, week, kind);
     out[id] = kind === "g" ? Object.values(r).reduce((a, n) => a + n, 0) : r.length;
@@ -16174,22 +16535,22 @@ async function confirmadoSemana(store, saveId, week, ids4) {
 }
 __name(confirmadoSemana, "confirmadoSemana");
 var cnt = /* @__PURE__ */ __name((counts, id) => isObj(counts) && Number.isFinite(counts[id]) && counts[id] > 0 ? Math.floor(counts[id]) : 0, "cnt");
-var lista2 = /* @__PURE__ */ __name((v) => Array.isArray(v) ? v.filter((x2) => typeof x2 === "string") : [], "lista");
+var lista3 = /* @__PURE__ */ __name((v) => Array.isArray(v) ? v.filter((x2) => typeof x2 === "string") : [], "lista");
 async function enforceWeeklyMissions(store, saveId, incoming, gravado) {
   if (!isObj(incoming) || typeof incoming.week !== "string" || !WEEK_KEY.test(incoming.week)) return incoming;
   const base = isObj(gravado) && gravado.week === incoming.week ? gravado : { counts: {}, claimed: [] };
   const baseCounts = isObj(base.counts) ? base.counts : {};
-  const baseClaimed = lista2(base.claimed);
+  const baseClaimed = lista3(base.claimed);
   const counts = isObj(incoming.counts) ? { ...incoming.counts } : {};
-  let claimed = lista2(incoming.claimed);
+  let claimed = lista3(incoming.claimed);
   if (has4(counts, LEGACY_WEEKLY)) {
     const g = cnt(baseCounts, LEGACY_WEEKLY);
     if (g > 0) counts[LEGACY_WEEKLY] = Math.min(cnt(counts, LEGACY_WEEKLY), g);
     else delete counts[LEGACY_WEEKLY];
   }
   claimed = claimed.filter((x2) => x2 !== LEGACY_WEEKLY || baseClaimed.includes(LEGACY_WEEKLY));
-  const ids4 = Object.keys(WEEKLY_VALIDATED).filter((id) => cnt(counts, id) > 0 || claimed.includes(id));
-  const confirmado = ids4.length ? await confirmadoSemana(store, saveId, incoming.week, ids4) : {};
+  const ids5 = Object.keys(WEEKLY_VALIDATED).filter((id) => cnt(counts, id) > 0 || claimed.includes(id));
+  const confirmado = ids5.length ? await confirmadoSemana(store, saveId, incoming.week, ids5) : {};
   const legado = /* @__PURE__ */ __name((id) => id === "gift-sent" ? cnt(baseCounts, LEGACY_WEEKLY) : 0, "legado");
   for (const id of Object.keys(WEEKLY_VALIDATED)) {
     const { target } = WEEKLY_VALIDATED[id];
@@ -16208,11 +16569,11 @@ async function enforceDailyMissions(store, saveId, incoming, gravado) {
   const { event } = DAILY_VALIDATED;
   const todas = [DAILY_VALIDATED, ...DAILY_VALIDATED_EXTRA];
   const counts = isObj(incoming.counts) ? { ...incoming.counts } : {};
-  let claimed = lista2(incoming.claimed);
+  let claimed = lista3(incoming.claimed);
   if (cnt(counts, event) === 0 && !todas.some((v) => claimed.includes(v.id))) return incoming;
   const baseMesmoDia = isObj(gravado) && gravado.day === incoming.day;
   const baseN = baseMesmoDia ? cnt(gravado.counts, event) : 0;
-  const pagoAntes = /* @__PURE__ */ __name((id) => baseMesmoDia && lista2(gravado.claimed).includes(id), "pagoAntes");
+  const pagoAntes = /* @__PURE__ */ __name((id) => baseMesmoDia && lista3(gravado.claimed).includes(id), "pagoAntes");
   const iso = toIsoDay(incoming.day);
   const week = iso ? isoWeekOf(iso) : null;
   const confirmado = iso && week ? (await lerRazao(store, saveId, week, "g"))[iso] ?? 0 : 0;
@@ -17507,10 +17868,10 @@ async function handleCommunity(context) {
   }
   if (action === "mailSend" && method === "POST") {
     if (!env.SEASON_ADMIN_KEY || !secretEquals(body.adminKey, env.SEASON_ADMIN_KEY)) return json3({ error: "unauthorized" }, 401);
-    const ids4 = body.ids;
-    if (!Array.isArray(ids4) || ids4.length === 0 || ids4.length > 100 || !ids4.every((x2) => typeof x2 === "string" && x2.length <= 80)) return json3({ error: "invalid ids" }, 400);
+    const ids5 = body.ids;
+    if (!Array.isArray(ids5) || ids5.length === 0 || ids5.length > 100 || !ids5.every((x2) => typeof x2 === "string" && x2.length <= 80)) return json3({ error: "invalid ids" }, 400);
     let sent = 0;
-    for (const alvo of ids4) if (await enqueueMail(env, kvOrThrow(env), alvo, { ...body.mail, at: Date.now() })) sent++;
+    for (const alvo of ids5) if (await enqueueMail(env, kvOrThrow(env), alvo, { ...body.mail, at: Date.now() })) sent++;
     return json3({ ok: true, sent });
   }
   if (action === "trophies" && method === "GET") {
@@ -17738,8 +18099,16 @@ async function handleCommunity(context) {
       if (hoje.includes(friendSave) || me.giftLog && me.giftLog[friendSave] === diaMeu) return json3({ error: "already gifted today" }, 429);
       const reivindicacao = await reivindicarPresenteDoDia(env, id, friendSave, diaMeu);
       if (!reivindicacao.ok) return json3({ error: "already gifted today" }, 429);
+      let diaNatal = diaBrasilia(Date.now());
       try {
-        await marcarPresenteDeHoje(env, id, friendSave, diaMeu);
+        const amigo = diaNatal && natalAtivo(diaNatal) ? await getProfile(env, friendSave) : null;
+        if (!amigo || amigo.simulated === true) diaNatal = void 0;
+      } catch (err2) {
+        console.warn("gift: presente fora da contagem de Natal", { erro: String(err2?.message ?? err2) });
+        diaNatal = void 0;
+      }
+      try {
+        await withDuelLock(`gsent:${id}`, () => marcarPresenteDeHoje(env, id, friendSave, diaMeu, diaNatal));
       } catch (err2) {
         await reivindicacao.soltar();
         throw err2;
@@ -17795,7 +18164,7 @@ async function handleCommunity(context) {
   if (action === "gifts" && method === "GET") {
     const denied = await denyUnlessOwner(id);
     if (denied) return denied;
-    const comGid = /* @__PURE__ */ __name((lista3) => (Array.isArray(lista3) ? lista3 : []).filter((g) => g && typeof g === "object").map((g, i2) => typeof g.gid === "string" && g.gid ? g : { ...g, gid: `${g.at}:${g.from}:${g.bits}:${i2}` }), "comGid");
+    const comGid = /* @__PURE__ */ __name((lista4) => (Array.isArray(lista4) ? lista4 : []).filter((g) => g && typeof g === "object").map((g, i2) => typeof g.gid === "string" && g.gid ? g : { ...g, gid: `${g.at}:${g.from}:${g.bits}:${i2}` }), "comGid");
     const lerLista = /* @__PURE__ */ __name(async () => {
       const raw = await kvOrThrow(env).get(`gifts:${id}`);
       if (!raw) return [];
@@ -17847,15 +18216,15 @@ async function handleCommunity(context) {
     }
     const alvo = new Set(gids);
     const raw = await kvOrThrow(env).get(`gifts:${id}`);
-    let lista3 = [];
+    let lista4 = [];
     try {
-      lista3 = raw ? JSON.parse(raw) : [];
+      lista4 = raw ? JSON.parse(raw) : [];
     } catch {
-      lista3 = [];
+      lista4 = [];
     }
-    if (!Array.isArray(lista3)) lista3 = [];
+    if (!Array.isArray(lista4)) lista4 = [];
     const gidDe = /* @__PURE__ */ __name((g, i2) => typeof g.gid === "string" && g.gid ? g.gid : `${g.at}:${g.from}:${g.bits}:${i2}`, "gidDe");
-    const validos = lista3.filter((g) => g && typeof g === "object");
+    const validos = lista4.filter((g) => g && typeof g === "object");
     const restantes = validos.filter((g, i2) => !alvo.has(gidDe(g, i2)));
     const removed = validos.length - restantes.length;
     if (removed > 0) {
@@ -18081,6 +18450,29 @@ async function claimFlaskGift(env, saveId, opId) {
   });
 }
 __name(claimFlaskGift, "claimFlaskGift");
+
+// api/_memberPack.js
+var MEMBER_PACK_PERIOD_MS = 30 * 864e5;
+async function claimMemberPack(env, saveId, now = Date.now()) {
+  return comTravaDoEnt(env, saveId, async () => {
+    const ent = await readEntitlement(env, saveId);
+    if (!isMemberActive(ent, now)) return { ok: false, reason: "not-member" };
+    const n = Number(ent.memberPack?.n) || 0;
+    const at = Number(ent.memberPack?.at) || 0;
+    if (n > 0 && now - at < MEMBER_PACK_PERIOD_MS) {
+      if (ent.memberPack.gasto) return { ok: false, reason: "spent" };
+      return { ok: true, n, nextAt: at + MEMBER_PACK_PERIOD_MS, replay: true };
+    }
+    ent.memberPack = { n: n + 1, at: now };
+    await writeEntitlement(env, saveId, ent);
+    return { ok: true, n: n + 1, nextAt: now + MEMBER_PACK_PERIOD_MS, replay: false };
+  });
+}
+__name(claimMemberPack, "claimMemberPack");
+function goldenConcedidos(ent) {
+  return (ent?.bbDourado === true ? 1 : 0) + (Number(ent?.memberPack?.n) || 0);
+}
+__name(goldenConcedidos, "goldenConcedidos");
 
 // api/_essenceShop.js
 var ESSENCE_MAX_PER_ELEMENT = 1e6;
@@ -18484,6 +18876,11 @@ async function onRequestPostBruto3({ request, env }) {
     if (!consultar) log2("bb-generic", saveId, { ok: r.ok, dourado: r.dourado === true });
     return json5(r, r.ok || consultar ? 200 : 409);
   }
+  if (action === "claim-member-pack") {
+    const r = await claimMemberPack(env, saveId);
+    if (r.ok && !r.replay) log2("member-pack", saveId, { n: r.n });
+    return json5(r, r.ok ? 200 : 403);
+  }
   if (action === "buy-flask" || action === "claim-flask-gift") {
     const opId = body?.opId;
     if (typeof opId !== "string" || !/^[A-Za-z0-9_-]{8,58}$/.test(opId)) return json5({ ok: false, reason: "bad-op" }, 400);
@@ -18665,6 +19062,31 @@ function emailCanonico(email) {
   return `${d === "gmail.com" ? l.replaceAll(".", "") : l}@${d}`;
 }
 __name(emailCanonico, "emailCanonico");
+var DOMINIOS_COM_VAGA = /* @__PURE__ */ new Set([
+  "gmail.com",
+  "outlook.com",
+  "outlook.com.br",
+  "hotmail.com",
+  "hotmail.com.br",
+  "live.com",
+  "msn.com",
+  "yahoo.com",
+  "yahoo.com.br",
+  "icloud.com",
+  "me.com",
+  "mac.com",
+  "proton.me",
+  "protonmail.com",
+  "uol.com.br",
+  "bol.com.br",
+  "terra.com.br",
+  "ig.com.br"
+]);
+function podeGanharVaga(email, provider) {
+  const dominio = emailCanonico(email).split("@")[1];
+  return !!dominio && (provider === "google.com" || DOMINIOS_COM_VAGA.has(dominio));
+}
+__name(podeGanharVaga, "podeGanharVaga");
 async function emailHmac(env, email) {
   const segredo = env?.FREE_ROOKIE_SECRET;
   const e = emailCanonico(email);
@@ -18680,13 +19102,14 @@ async function vagaDe(env, email) {
   return h && env.DB && await existe(env, SLOT + h) ? h : null;
 }
 __name(vagaDe, "vagaDe");
-async function reservarVaga(env, request, email, saveId) {
+async function reservarVaga(env, request, email, saveId, provider) {
   const h = await emailHmac(env, email);
   if (!h || !env.DB) return false;
   if (await kvOrThrow(env).get(freeGenKey(saveId))) return await existe(env, SLOT + h);
   if (await existe(env, `freegen:${h}`) || await existe(env, `freegen:${saveId}`)) return false;
   if (await existe(env, freeTryRow(h, FREEGEN_MAX_TENTATIVAS))) return false;
   if (await existe(env, SLOT + h)) return true;
+  if (!podeGanharVaga(email, provider)) return false;
   const limite = Math.floor(Number(env.FREE_ROOKIE_SLOTS));
   if (!(limite > 0)) return false;
   if (!(await takeIpQuota(env, request, "freeSlot")).ok) return false;
@@ -18808,7 +19231,7 @@ async function post({ request, env }) {
   const { id, formId, prompt, promptFallback } = corpo;
   if (reserva) {
     const pago = (await requirePaidTier(env, id)).ok || (await verifiedBetaFull(env, request, id)).betaFull;
-    return Response.json({ slot: !pago && await reservarVaga(env, request, auth.email, id) });
+    return Response.json({ slot: !pago && await reservarVaga(env, request, auth.email, id, auth.provider) });
   }
   const hash = await vagaDe(env, auth.email);
   if (!hash) return Response.json({ image: null, fallback: true });
@@ -19062,8 +19485,8 @@ async function receive2({ request, env }, fetchImpl) {
   if (env?.FIREBASE_PROJECT_ID && bearerToken(request)) {
     try {
       const claims = await verifyIdToken(bearerToken(request), env.FIREBASE_PROJECT_ID);
-      if (claims?.sub) {
-        const g = takeToken("feedback-acct", await sha(String(claims.sub)), RATE_ACCOUNT);
+      if (claims?.email) {
+        const g = takeToken("feedback-acct", await sha(claims.email), RATE_ACCOUNT);
         if (!g.ok) return tooManyRequests(g.retryAfter, CORS12);
       }
     } catch {
@@ -19854,8 +20277,8 @@ async function ackReport(env, saveId, reportId, now = Date.now()) {
 __name(ackReport, "ackReport");
 async function listByAccount(env, saveId, max2 = 5) {
   const page = await kvOrThrow(env).list({ prefix: `${REVIEW_BY_PREFIX}${saveId}:`, limit: 50 });
-  const ids4 = page.keys.map((k) => k.name.slice(`${REVIEW_BY_PREFIX}${saveId}:`.length)).filter((i2) => ID_RE2.test(i2));
-  const reports = (await Promise.all(ids4.map((i2) => readReport(env, i2)))).filter(Boolean);
+  const ids5 = page.keys.map((k) => k.name.slice(`${REVIEW_BY_PREFIX}${saveId}:`.length)).filter((i2) => ID_RE2.test(i2));
+  const reports = (await Promise.all(ids5.map((i2) => readReport(env, i2)))).filter(Boolean);
   return reports.sort((a, b) => b.createdAt - a.createdAt).slice(0, max2);
 }
 __name(listByAccount, "listByAccount");
@@ -19907,8 +20330,8 @@ async function formaAnteriorDoSave(env, saveId, formId) {
   }
   for (const id of candidatas) {
     const el = s.formaAltEquipada?.[id];
-    const lista3 = s.formasAlt?.[id];
-    const alternativa = el && nivelDe(id) !== "rookie" && lista3?.length && lista3[0] !== el;
+    const lista4 = s.formasAlt?.[id];
+    const alternativa = el && nivelDe(id) !== "rookie" && lista4?.length && lista4[0] !== el;
     for (const k of [alternativa ? `${id}@${el}` : id, id]) {
       const escondida = lib.pendingTune?.formId === k || Array.isArray(lib.reverted) && lib.reverted.includes(k);
       const arte = (escondida ? lib.previousSprites?.[k] : null) ?? lib.sprites[k];
@@ -20493,6 +20916,7 @@ __name(onRequestGet8, "onRequestGet");
 
 // api/_arcadePrize.js
 var ARCADE_ITEM_ID = "furn-arcade-cab";
+var ARCADE_BG_ID = "bg-arcade";
 var ARCADE_MONTHLY_GAMES = Object.freeze(["match3", "match3-pvp"]);
 var ARCADE_ALT_PRIZE = Object.freeze({ enabled: true, bits: 0, emblems: 30 });
 var RUNNING_STALE_MS2 = 10 * 60 * 1e3;
@@ -20506,20 +20930,21 @@ var MESES_PT = ["janeiro", "fevereiro", "mar\xE7o", "abril", "maio", "junho", "j
 var MESES_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 var JOGO_NOME = { match3: ["Elemental Fusion (Aventura)", "Elemental Fusion (Adventure)"], "match3-pvp": ["Elemental Fusion (PvP)", "Elemental Fusion (PvP)"] };
 function cartaDoPremio(pk, game, anexo, alt) {
+  const fundo = anexo === ARCADE_BG_ID;
   const [y, m] = pk.split("-").map(Number);
   const [jp, je] = JOGO_NOME[game] ?? [game, game];
   const mesPt = `${MESES_PT[m - 1]} de ${y}`;
   const mesEn = `${MESES_EN[m - 1]} ${y}`;
   const comAlt = !anexo && !!alt && (alt.bits > 0 || alt.emblems > 0);
-  const fimPt = anexo ? "Vai anexado a esta carta o Fliperama de Canto: toque em resgatar e ele entra na sua decora\xE7\xE3o." : comAlt ? "Voc\xEA j\xE1 tem o Fliperama de Canto, ent\xE3o vai outro presente anexado: toque em resgatar." : "Voc\xEA j\xE1 tem o Fliperama de Canto, ent\xE3o esta carta \xE9 s\xF3 o nosso aplauso.";
-  const fimEn = anexo ? "The Corner Arcade is attached to this letter: tap claim and it goes to your decor." : comAlt ? "You already own the Corner Arcade, so another gift is attached: tap claim." : "You already own the Corner Arcade, so this letter is just our applause.";
+  const fimPt = fundo ? "Segunda vit\xF3ria: vai anexado o fundo Sala de Fliperama. Toque em resgatar e ele entra nos seus fundos." : anexo ? "Vai anexado a esta carta o Fliperama de Canto: toque em resgatar e ele entra na sua decora\xE7\xE3o." : comAlt ? "Voc\xEA j\xE1 tem o Fliperama de Canto, ent\xE3o vai outro presente anexado: toque em resgatar." : "Voc\xEA j\xE1 tem o Fliperama de Canto, ent\xE3o esta carta \xE9 s\xF3 o nosso aplauso.";
+  const fimEn = fundo ? "Second win: the Arcade Room background is attached. Tap claim and it goes to your backgrounds." : anexo ? "The Corner Arcade is attached to this letter: tap claim and it goes to your decor." : comAlt ? "You already own the Corner Arcade, so another gift is attached: tap claim." : "You already own the Corner Arcade, so this letter is just our applause.";
   return {
     mid: arcadeMark(pk, game),
     titlePt: "Parab\xE9ns pelo 1\xBA lugar!",
     titleEn: "Congratulations on 1st place!",
     bodyPt: `Voc\xEA terminou em 1\xBA lugar no ranking de ${mesPt} em ${jp}. ${fimPt}`,
     bodyEn: `You finished 1st in the ${mesEn} ranking of ${je}. ${fimEn}`,
-    ...anexo ? { item: ARCADE_ITEM_ID } : {},
+    ...anexo ? { item: fundo ? ARCADE_BG_ID : ARCADE_ITEM_ID } : {},
     ...comAlt ? { bits: alt.bits, emblems: alt.emblems } : {}
   };
 }
@@ -20562,10 +20987,11 @@ async function premiar(env, store, pk, game, w, now) {
   const key2 = auditKey(pk, game);
   if (await store.get(key2)) return null;
   const save = await lerSave(env, w.saveId);
-  const jaTem = possuidosDoSave(save).has(ARCADE_ITEM_ID) || await temItemNaCaixa(store, w.saveId, ARCADE_ITEM_ID);
-  const carta = cartaDoPremio(pk, game, !jaTem, ARCADE_ALT_PRIZE.enabled ? ARCADE_ALT_PRIZE : null);
+  const tem = /* @__PURE__ */ __name(async (id) => possuidosDoSave(save).has(id) || await temItemNaCaixa(store, w.saveId, id), "tem");
+  const anexo = !await tem(ARCADE_ITEM_ID) ? true : !await tem(ARCADE_BG_ID) ? ARCADE_BG_ID : false;
+  const carta = cartaDoPremio(pk, game, anexo, ARCADE_ALT_PRIZE.enabled ? ARCADE_ALT_PRIZE : null);
   const enviada = await enqueueMail(env, store, w.saveId, { ...carta, at: now.getTime() });
-  const status = !enviada ? "already" : !jaTem ? "item" : carta.bits || carta.emblems ? "alt" : "owned";
+  const status = !enviada ? "already" : anexo ? anexo === ARCADE_BG_ID ? "background" : "item" : carta.bits || carta.emblems ? "alt" : "owned";
   await store.put(key2, JSON.stringify({ month: pk, game, saveId: w.saveId, score: w.score, at: now.getTime(), status, mid: carta.mid }), TTL5);
   return { game, saveId: w.saveId, status };
 }
@@ -20850,31 +21276,43 @@ function decodeData(data) {
   }
 }
 __name(decodeData, "decodeData");
-async function reconcileToken(env, purchaseToken, kind) {
+async function reconcileToken(env, purchaseToken, kind, voided = kind === "voided") {
   const got = await fetchSubscriptionV2(env, purchaseToken);
   if (!got.ok) {
     if (got.reason === "invalid-purchase") return { status: 200, outcome: "token-unknown" };
     return { status: 503, outcome: got.reason };
   }
-  const root = await resolveSubscriptionRoot(env, purchaseToken, got.sub);
+  const lookup = /* @__PURE__ */ __name((id) => lookupOrderOwner(env, id), "lookup");
+  const root = await resolveSubscriptionRoot(env, purchaseToken, got.sub, lookup);
   if (!root.ok) return { status: 503, outcome: root.reason };
-  const orderId = await subscriptionOrderId(root.rootToken);
-  const owner = await lookupOrderOwner(env, orderId);
+  const rootHash = await canonicalSubHash(env, await sha256Hex(root.rootToken));
+  const orderId = `play:sub:${rootHash}`;
+  let owner = await lookupOrderOwner(env, orderId);
+  if (!owner) {
+    const recompra = await outOfAppOwner(got.sub, lookup);
+    const lida = recompra && recompra !== CLAIM_EXCLUIDA ? interpretSubscription(got.sub, { saveId: recompra, expiredOwner: recompra }) : null;
+    if (lida && lida.ok && "entitled" in lida && lida.entitled && !await readTombstone(env, recompra) && (await claimOrder(env, recompra, orderId)).ok) owner = recompra;
+  }
   if (!owner) {
     const peek = interpretSubscription(got.sub, { saveId: got.sub?.externalAccountIdentifiers?.obfuscatedExternalAccountId });
-    if (peek.ok && peek.entitled) await acknowledgePlaySubscription(env, { purchaseToken, ackPending: peek.ackPending });
+    if (peek.ok && peek.entitled) await acknowledgePlaySubscription(env, { purchaseToken, productId: peek.ackProduct, ackPending: peek.ackPending });
     return { status: 200, outcome: "unclaimed" };
   }
-  const read2 = interpretSubscription(got.sub, { saveId: owner });
+  if (owner === CLAIM_EXCLUIDA) return { status: 200, outcome: "ignored-deleted" };
+  const read2 = interpretSubscription(got.sub, { saveId: owner, expiredOwner: owner });
   if (!read2.ok) return { status: 200, outcome: `ignored-${read2.reason}` };
+  await claimSubscriptionAliases(env, owner, rootHash, root.seen);
   const { changed } = await applySubscriptionState(env, owner, {
-    rootHash: await sha256Hex(root.rootToken),
-    until: read2.until,
-    state: read2.state,
-    entitled: read2.entitled,
-    test: read2.test
+    ...read2,
+    voided,
+    rootHash,
+    tokenHash: await sha256Hex(purchaseToken)
   });
-  if (read2.entitled) await acknowledgePlaySubscription(env, { purchaseToken, ackPending: read2.ackPending });
+  if (read2.entitled) {
+    for (const productId of /* @__PURE__ */ new Set([read2.ackProduct, ...read2.products])) {
+      if (await acknowledgePlaySubscription(env, { purchaseToken, productId, ackPending: read2.ackPending })) break;
+    }
+  }
   log3("rtdn.sub.reconciled", {
     kind,
     saveIdPrefix: String(owner).slice(0, 8),
@@ -20922,7 +21360,8 @@ async function onRequestPost11({ request, env }) {
       log3("rtdn.test", { messageId });
       result = { status: 200, outcome: "test" };
     } else if (note.subscriptionNotification?.purchaseToken) {
-      result = await reconcileToken(env, String(note.subscriptionNotification.purchaseToken), "subscription");
+      const n = note.subscriptionNotification;
+      result = await reconcileToken(env, String(n.purchaseToken), "subscription", Number(n.notificationType) === 12);
     } else if (note.voidedPurchaseNotification?.purchaseToken && Number(note.voidedPurchaseNotification.productType) === 1) {
       result = await reconcileToken(env, String(note.voidedPurchaseNotification.purchaseToken), "voided");
     }
@@ -20939,61 +21378,6 @@ async function onRequestPost11({ request, env }) {
   return json10({ ok: true, outcome: result.outcome });
 }
 __name(onRequestPost11, "onRequestPost");
-
-// api/_earlyAccess.js
-var EA_INICIO_MS = Date.UTC(2026, 11, 1, 3);
-var EA_FIM_MS = Date.UTC(2027, 0, 1, 3);
-var EA_ATRASO_DIAS = 3;
-var FOLGA_RELOGIO_MS = 10 * 60 * 1e3;
-var EA_MARCOS = [
-  { dias: 3, premio: "ea-fundo", campo: "ownedBackgrounds" },
-  { dias: 7, premio: "ea-moldura", campo: "ownedFrames" },
-  { dias: 14, premio: "ea_dezembro", campo: "widgetFramesOwned" },
-  { dias: 21, premio: "furn-ea-farol", campo: "ownedFurniture" }
-];
-var EA_PREMIOS = EA_MARCOS.map((m) => m.premio);
-var DIA = /^2026-12-(0[1-9]|[12]\d|3[01])$/;
-var diaBrasilia = /* @__PURE__ */ __name((ms) => new Date(ms - 3 * 36e5).toISOString().slice(0, 10), "diaBrasilia");
-var dias = /* @__PURE__ */ __name((v) => Array.isArray(v) ? v.filter((d) => typeof d === "string" && DIA.test(d)) : [], "dias");
-var ids2 = /* @__PURE__ */ __name((v) => Array.isArray(v) ? EA_PREMIOS.filter((id) => v.includes(id)) : [], "ids");
-function diasDoSave(state, agora) {
-  const piso = diaBrasilia(agora - EA_ATRASO_DIAS * 864e5);
-  const out = [];
-  const instantes = [
-    ...Array.isArray(state.completedTasks) ? state.completedTasks.map((t) => t?.completedAt) : [],
-    ...Array.isArray(state.activityLog) ? state.activityLog : []
-  ];
-  for (const raw of instantes) {
-    if (typeof raw !== "string") continue;
-    const ms = Date.parse(raw);
-    if (!(ms >= EA_INICIO_MS && ms < EA_FIM_MS && ms <= agora + FOLGA_RELOGIO_MS)) continue;
-    const d = diaBrasilia(ms);
-    if (d >= piso) out.push(d);
-  }
-  return out;
-}
-__name(diasDoSave, "diasDoSave");
-function enforceEarlyAccess(state, gravado, agora) {
-  const d = [.../* @__PURE__ */ new Set([...dias(gravado?.eaDias), ...agora >= EA_INICIO_MS ? diasDoSave(state, agora) : []])].sort();
-  const antes = ids2(gravado?.eaPremios);
-  const premios2 = EA_MARCOS.filter((m) => antes.includes(m.premio) || d.length >= m.dias).map((m) => m.premio);
-  const avisados = EA_PREMIOS.filter((id) => premios2.includes(id) && (ids2(state.eaAvisados).includes(id) || ids2(gravado?.eaAvisados).includes(id)));
-  for (const { premio, campo } of EA_MARCOS) {
-    const lista3 = Array.isArray(state[campo]) ? state[campo] : void 0;
-    if (premios2.includes(premio)) {
-      if (!lista3?.includes(premio)) state[campo] = [...lista3 ?? [], premio];
-    } else if (lista3?.includes(premio)) state[campo] = lista3.filter((x2) => x2 !== premio);
-  }
-  if (d.length) state.eaDias = d;
-  else delete state.eaDias;
-  if (premios2.length) state.eaPremios = premios2;
-  else delete state.eaPremios;
-  if (avisados.length) state.eaAvisados = avisados;
-  else delete state.eaAvisados;
-  const info = agora >= EA_INICIO_MS || d.length ? { dias: d, premios: premios2 } : null;
-  return { state, info };
-}
-__name(enforceEarlyAccess, "enforceEarlyAccess");
 
 // api/_widgetFrames.js
 var SKINS_DE_WIDGET = EA_MARCOS.filter((m) => m.campo === "widgetFramesOwned").map((m) => m.premio);
@@ -21133,7 +21517,7 @@ var MATERIAL_IDS = [
 var BUILDING_RE = /^(jogos|exploracao|forja|arena|laboratorio|hall)\.[a-z]{1,24}$/;
 var MAX_LIST = 20;
 var has5 = /* @__PURE__ */ __name((o, k) => Object.prototype.hasOwnProperty.call(o, k), "has");
-function ids3(v) {
+function ids4(v) {
   const out = [];
   if (Array.isArray(v)) {
     for (const raw of v) {
@@ -21144,7 +21528,7 @@ function ids3(v) {
   }
   return out;
 }
-__name(ids3, "ids");
+__name(ids4, "ids");
 function sanitizeBuildingQuests(raw) {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return void 0;
   const r = (
@@ -21161,8 +21545,8 @@ function sanitizeBuildingQuests(raw) {
     const v = has5(m, id) ? m[id] : void 0;
     if (typeof v === "number" && Number.isFinite(v) && v > 0) materials[id] = Math.min(MATERIAL_CAP, Math.floor(v));
   }
-  const visited = ids3(r.visited);
-  const claimed = ids3(r.claimed);
+  const visited = ids4(r.visited);
+  const claimed = ids4(r.claimed);
   for (const c of claimed) if (!visited.includes(c)) visited.push(c);
   return { day: r.day, visited, claimed, materials };
 }
@@ -21514,7 +21898,7 @@ function sanitizeConquistasPagas(raw) {
 }
 __name(sanitizeConquistasPagas, "sanitizeConquistasPagas");
 var ehObjeto3 = /* @__PURE__ */ __name((v) => typeof v === "object" && v !== null && !Array.isArray(v), "ehObjeto");
-var inteiro2 = /* @__PURE__ */ __name((v) => Number.isFinite(v) && v > 0 ? Math.min(Math.floor(v), 1e6) : 0, "inteiro");
+var inteiro3 = /* @__PURE__ */ __name((v) => Number.isFinite(v) && v > 0 ? Math.min(Math.floor(v), 1e6) : 0, "inteiro");
 function sanitizeConquistasNiveisPagas(raw) {
   if (!Array.isArray(raw)) return void 0;
   return ACHIEVEMENT_IDS.flatMap((id) => [`${id}@2`, `${id}@3`]).filter((k) => raw.includes(k));
@@ -21524,17 +21908,17 @@ function sanitizeConquistaBase(raw) {
   if (!ehObjeto3(raw)) return void 0;
   const habitos = Object.entries(ehObjeto3(raw.habitos) ? raw.habitos : {}).slice(0, 500);
   return {
-    diasCompletos: inteiro2(raw.diasCompletos),
-    fendas: inteiro2(raw.fendas),
+    diasCompletos: inteiro3(raw.diasCompletos),
+    fendas: inteiro3(raw.fendas),
     formas: (Array.isArray(raw.formas) ? raw.formas : []).filter((f) => typeof f === "string").slice(0, 100),
-    campeoes: inteiro2(raw.campeoes),
-    habitos: Object.fromEntries(habitos.map(([id, n]) => [id, inteiro2(n)]))
+    campeoes: inteiro3(raw.campeoes),
+    habitos: Object.fromEntries(habitos.map(([id, n]) => [id, inteiro3(n)]))
   };
 }
 __name(sanitizeConquistaBase, "sanitizeConquistaBase");
 function sanitizeConquistaContagem(raw) {
   if (!ehObjeto3(raw)) return void 0;
-  return { evolucoes: inteiro2(raw.evolucoes), megas: inteiro2(raw.megas), elementos: sanitizeDefeatedElements(raw.elementos) ?? [] };
+  return { evolucoes: inteiro3(raw.evolucoes), megas: inteiro3(raw.megas), elementos: sanitizeDefeatedElements(raw.elementos) ?? [] };
 }
 __name(sanitizeConquistaContagem, "sanitizeConquistaContagem");
 
@@ -21852,14 +22236,14 @@ __name(enforceEssences, "enforceEssences");
 var FUNDADOR_PREMIOS = ["founder-fundo", "founder-moldura", "founder-retrato", "furn-cristal-fundador"];
 var FUNDADOR_DIAS_MAX = 1e5;
 var ISO = /^\d{4}-\d{2}-\d{2}$/;
-var dias2 = /* @__PURE__ */ __name((v) => typeof v === "number" && Number.isFinite(v) ? Math.min(FUNDADOR_DIAS_MAX, Math.max(0, Math.floor(v))) : 0, "dias");
+var dias3 = /* @__PURE__ */ __name((v) => typeof v === "number" && Number.isFinite(v) ? Math.min(FUNDADOR_DIAS_MAX, Math.max(0, Math.floor(v))) : 0, "dias");
 var ultimo = /* @__PURE__ */ __name((v) => typeof v === "string" && ISO.test(v) ? v : void 0, "ultimo");
 var premios = /* @__PURE__ */ __name((v) => Array.isArray(v) ? FUNDADOR_PREMIOS.filter((id) => v.includes(id)) : [], "premios");
 function enforceFundador(state, gravado) {
   const temEntrada = "fundadorDias" in state || "fundadorUltimoDia" in state || "fundadorPremios" in state || "fundadorAvisados" in state;
   const temGravado = !!gravado && ("fundadorDias" in gravado || "fundadorUltimoDia" in gravado || "fundadorPremios" in gravado || "fundadorAvisados" in gravado);
   if (!temEntrada && !temGravado) return state;
-  const d = Math.max(dias2(state.fundadorDias), dias2(gravado?.fundadorDias));
+  const d = Math.max(dias3(state.fundadorDias), dias3(gravado?.fundadorDias));
   const u = [ultimo(state.fundadorUltimoDia), ultimo(gravado?.fundadorUltimoDia)].filter(Boolean).sort().pop();
   const novoP = premios(state.fundadorPremios);
   const velhoP = premios(gravado?.fundadorPremios);
@@ -21890,7 +22274,7 @@ function grantFundadorOnServer(stored) {
     state: {
       ...stored,
       fundadorPremios: [...FUNDADOR_PREMIOS],
-      fundadorDias: Math.max(dias2(stored.fundadorDias), 5),
+      fundadorDias: Math.max(dias3(stored.fundadorDias), 5),
       ownedBackgrounds: com(stored.ownedBackgrounds, "founder-fundo"),
       ownedFrames: com(stored.ownedFrames, "founder-moldura"),
       ownedFurniture: com(stored.ownedFurniture, "furn-cristal-fundador")
@@ -22592,6 +22976,28 @@ async function onRequestBruto2({ request, env }) {
       }
       earlyAccess = enforceEarlyAccess(state, gravado, Date.now()).info ?? void 0;
     }
+    let natal;
+    {
+      const temGravado = typeof prev?.value === "string" && prev.value.includes('"natal');
+      let gravado;
+      if (temGravado) {
+        try {
+          gravado = JSON.parse(prev.value);
+        } catch {
+          gravado = void 0;
+        }
+      }
+      const agora = Date.now();
+      let contados = 0;
+      if (natalConcede(diaBrasilia(agora)) && !(gravado?.natalPresentes >= 25)) {
+        try {
+          contados = await presentesDeNatal(env, saveId);
+        } catch (err2) {
+          console.warn("save: contador de presentes de Natal indisponivel", { saveIdPrefix: saveId.slice(0, 8), erro: String(err2?.message ?? err2) });
+        }
+      }
+      natal = enforceNatal(state, gravado, agora, contados, await assinaturaNoNatal(env, saveId, gravado, state, agora)).info ?? void 0;
+    }
     {
       const temSemanal = isPlainObj(state.weeklyMissions) && (state.weeklyMissions.counts !== void 0 || state.weeklyMissions.claimed !== void 0);
       const temDiaria = isPlainObj(state.dailyMissions);
@@ -22709,26 +23115,6 @@ async function onRequestBruto2({ request, env }) {
       } catch {
       }
     }
-    if (Number(state.foodInventory?.["\u{1F31F}"]) > 0) {
-      let gravado = {};
-      if (typeof prev?.value === "string") {
-        try {
-          gravado = JSON.parse(prev.value) ?? {};
-        } catch {
-          gravado = {};
-        }
-      }
-      let teto = 0;
-      try {
-        if ((await readEntitlement(env, saveId)).bbDourado === true && !gravado.goldenGlitchtamaUsadoEm && !state.goldenGlitchtamaUsadoEm) teto = 1;
-      } catch (err2) {
-        console.error("save: entitlement ileg\xEDvel para o Golden", err2?.message);
-        teto = Math.min(1, Number(gravado.foodInventory?.["\u{1F31F}"]) || 0);
-      }
-      const n = Math.min(teto, Math.floor(Number(state.foodInventory["\u{1F31F}"])));
-      if (n > 0) state.foodInventory["\u{1F31F}"] = n;
-      else delete state.foodInventory["\u{1F31F}"];
-    }
     {
       const temGravado = typeof prev?.value === "string" && prev.value.includes('"glitchtamaUsadoEm"');
       if (temGravado || "glitchtamaUsadoEm" in state) {
@@ -22761,6 +23147,35 @@ async function onRequestBruto2({ request, env }) {
         else delete state.goldenGlitchtamaUsadoEm;
       }
     }
+    let goldenUsoPendente = 0;
+    {
+      const usadoEm = Number(state.goldenGlitchtamaUsadoEm) || 0;
+      if (Number(state.foodInventory?.["\u{1F31F}"]) > 0 || usadoEm > 0) {
+        let teto = 0;
+        try {
+          const ent = await readEntitlement(env, saveId);
+          const novo = usadoEm > (Number(ent.goldenUsed?.at) || 0);
+          if (novo) goldenUsoPendente = usadoEm;
+          teto = Math.max(0, goldenConcedidos(ent) - (Number(ent.goldenUsed?.n) || 0) - (novo ? 1 : 0));
+        } catch (err2) {
+          console.error("save: entitlement ileg\xEDvel para o Golden", err2?.message);
+          let gravado = {};
+          if (typeof prev?.value === "string") {
+            try {
+              gravado = JSON.parse(prev.value) ?? {};
+            } catch {
+              gravado = {};
+            }
+          }
+          teto = Number(gravado.foodInventory?.["\u{1F31F}"]) || 0;
+        }
+        if (Number(state.foodInventory?.["\u{1F31F}"]) > 0) {
+          const n = Math.min(teto, 12, Math.floor(Number(state.foodInventory["\u{1F31F}"])));
+          if (n > 0) state.foodInventory["\u{1F31F}"] = n;
+          else delete state.foodInventory["\u{1F31F}"];
+        }
+      }
+    }
     let serialized;
     try {
       serialized = JSON.stringify(state);
@@ -22788,7 +23203,7 @@ async function onRequestBruto2({ request, env }) {
       console.info("save: escrita sem baseRevision", { saveIdPrefix: saveId.slice(0, 8) });
     } else if (base !== cur) {
       if (typeof prev?.metadata?.h === "string" && prev.metadata.h === h) {
-        return Response.json({ ok: true, revision: cur, duplicate: true, ...earlyAccess ? { earlyAccess } : {} }, { headers: CORS15 });
+        return Response.json({ ok: true, revision: cur, duplicate: true, ...earlyAccess ? { earlyAccess } : {}, ...natal ? { natal } : {} }, { headers: CORS15 });
       }
       console.warn("save: 409 conflito de revis\xE3o", { saveIdPrefix: saveId.slice(0, 8), base, cur });
       return Response.json({ error: "conflict", revision: cur }, { status: 409, headers: CORS15 });
@@ -22833,6 +23248,15 @@ async function onRequestBruto2({ request, env }) {
       expirationTtl: SAVE_TTL_SECONDS2,
       metadata: { t: Date.now(), f, r: cur + 1, h, ...orcamento?.meta ?? {} }
     });
+    if (goldenUsoPendente) {
+      await comTravaDoEnt(env, saveId, async () => {
+        const atual = await readEntitlement(env, saveId);
+        if (goldenUsoPendente > (Number(atual.goldenUsed?.at) || 0)) {
+          atual.goldenUsed = { n: (Number(atual.goldenUsed?.n) || 0) + 1, at: goldenUsoPendente };
+          await writeEntitlement(env, saveId, atual);
+        }
+      }).catch((err2) => console.warn("save: uso do Golden n\xE3o registrado, save segue", { saveIdPrefix: saveId.slice(0, 8), erro: String(err2?.message ?? err2) }));
+    }
     if (orcamento?.observacao) {
       console.warn("save: crescimento de Bits acima do or\xE7amento (s\xF3 observa\xE7\xE3o)", { saveIdPrefix: saveId.slice(0, 8), excedente: orcamento.observacao.excedente });
       await registrarObservacao(env, saveId, orcamento.observacao).catch((err2) => {
@@ -22842,7 +23266,7 @@ async function onRequestBruto2({ request, env }) {
     await bumpRiftLayers(kvOrThrow(env), saveId, ddAntes, ddDepois, Date.now(), { recordAntes: recAntes, recordDepois: recDepois }).catch(() => {
     });
     await recoverStrayFromSave(env, saveId, state);
-    return Response.json({ ok: true, revision: cur + 1, ...earlyAccess ? { earlyAccess } : {} }, { headers: CORS15 });
+    return Response.json({ ok: true, revision: cur + 1, ...earlyAccess ? { earlyAccess } : {}, ...natal ? { natal } : {} }, { headers: CORS15 });
   }
   return Response.json({ error: "Method not allowed" }, { status: 405, headers: CORS15 });
 }
@@ -23591,9 +24015,9 @@ function pickEssence(env, rng) {
   for (let acc = ESSENCE_SIZE_ODDS[0]; n < 3 && r >= acc; acc += ESSENCE_SIZE_ODDS[++n]) ;
   const combos = essenceCombos(base);
   while (n > 0 && !combos[n].length) n--;
-  const lista3 = combos[n];
+  const lista4 = combos[n];
   const q = rng();
-  return lista3[Math.min(lista3.length - 1, Math.floor(q * lista3.length))];
+  return lista4[Math.min(lista4.length - 1, Math.floor(q * lista4.length))];
 }
 __name(pickEssence, "pickEssence");
 var ENV_MATERIALS = {
@@ -23853,7 +24277,7 @@ async function onRequest10({ request, env }) {
 }
 __name(onRequest10, "onRequest");
 
-// ../.wrangler/tmp/pages-rN632h/functionsRoutes-0.44089894582671396.mjs
+// ../.wrangler/tmp/pages-OASMol/functionsRoutes-0.812192234249621.mjs
 var routes = [
   {
     routePath: "/api/account",
