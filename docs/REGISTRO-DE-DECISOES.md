@@ -7230,3 +7230,5 @@ O gauge de evolução passa de 30/45/60 para **55/135/200** (rookie/champion/ult
 **Ajuste (dono):** o 1º toque em "Criar poção" abre a apresentação da Vesca; o presente é pedido na abertura, então fechar o modal não o perde.
 
 **§P5-CONQUISTAS-3N, ajuste (dono, 30/11/2026):** o nível 2 paga 2x e o nível 3 paga 3x os Bits do nível 1 (`achievementBitsOf`).
+
+**§P5-RESET-GERAL, Endless Rift (dono, 30/11/2026):** o reset geral também volta o Rift ao início (recorde, andar, descida em curso) e zera o placar de dezembro (chave `2026-12r`, `periodoDoRift`); itens, Fragmentos e Bits ficam; o placar e o prêmio pendente de novembro ficam como estão.

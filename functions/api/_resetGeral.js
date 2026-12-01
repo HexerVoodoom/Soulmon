@@ -47,6 +47,14 @@ export function grantsDeQuemNasce(grants, agora = Date.now()) {
   return agora >= RESET_GERAL_CORTE_MS ? { ...(ehObjeto(grants) ? grants : {}), [RESET_GERAL_ID]: true } : grants;
 }
 
+/**
+ * Endless Rift (dono, 30/11/2026): o ranking e o lastro de camadas de dezembro recomeçam numa chave nova (`2026-12r`).
+ * O que foi gravado antes fica intocado na chave antiga; novembro (e o prêmio pendente dele) não muda.
+ */
+export function periodoDoRift(pk, agora = Date.now()) {
+  return valeODepois(pk, agora) ? `${pk}r` : pk;
+}
+
 export function temResetGeral(s) {
   return s?.grants?.[RESET_GERAL_ID] === true;
 }
@@ -91,6 +99,13 @@ export function aplicarResetGeral(s, nasceuEm, agora = Date.now()) {
     potionElement: undefined,
     chipsStage: undefined,
     chipsReduceStage: undefined,
+    // Endless Rift volta ao início (as poções deixadas com ele ficam: o app as devolve quando não há descida).
+    dungeonDepthRecord: undefined,
+    dungeonResumeLayer: undefined,
+    dungeonAway: undefined,
+    dungeonReturnPending: undefined,
+    riftMonth: undefined,
+    riftPortalsSeen: undefined,
     powerPoints: 0,
     harmonyPoints: 0,
     benevolencePoints: 0,

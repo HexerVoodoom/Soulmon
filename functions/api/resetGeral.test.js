@@ -1,5 +1,7 @@
 import { describe, it, expect, afterAll, beforeAll, vi } from 'vitest';
 import { onRequest } from './save.js';
+import { submitScore, readBoard } from './_rankings.js';
+import { periodoDoRift } from './_resetGeral.js';
 import { sanitizeConquistaContagem } from './_conquistas.js';
 import { grantsDeQuemNasce, RESET_GERAL_ID, rankVale, carimbarRank, aplicarResetGeral, setResetGeral, temResetGeral, RESET_GERAL_CORTE_MS } from './_resetGeral.js';
 
@@ -94,5 +96,33 @@ describe('conquistaContagem no servidor', () => {
     const boa = { evolucoes: 2, megas: 1, elementos: ['fire'] };
     expect(sanitizeConquistaContagem(boa)).toMatchObject({ evolucoes: 2, megas: 1 });
     expect(sanitizeConquistaContagem('x')).toBeUndefined();
+  });
+});
+
+describe('reset geral: Endless Rift', () => {
+  beforeAll(() => { setResetGeral(true); vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(DEPOIS); });
+  afterAll(() => { setResetGeral(false); vi.useRealTimers(); });
+
+  it('o save volta ao início do Rift; Bits, Fragmentos e poções ficam', () => {
+    const r = aplicarResetGeral({ ...veterano(), dungeonDepthRecord: 40, dungeonResumeLayer: 39, riftPortalsSeen: 4, riftMonth: { m: '2026-12', best: 40, claimed: 2 }, bossShards: 7, dungeonPotions: { a: 1 } }, undefined, DEPOIS);
+    expect([r.dungeonDepthRecord, r.dungeonResumeLayer, r.riftMonth, r.riftPortalsSeen]).toEqual([undefined, undefined, undefined, undefined]);
+    expect(r).toMatchObject({ bossShards: 7, dungeonPotions: { a: 1 }, gamePoints: 700 });
+  });
+
+  it('o placar de dezembro começa vazio e o antigo fica guardado; novembro não muda', async () => {
+    expect(periodoDoRift('2026-12', DEPOIS)).toBe('2026-12r');
+    expect(periodoDoRift('2026-11', DEPOIS)).toBe('2026-11');
+    const antiga = 'rk:endless-rift:2026-12:x:' + 'e'.repeat(32);
+    const store = new Map([[antiga, ''], ['rkme:endless-rift:2026-12:' + 'e'.repeat(32), '90']]);
+    const env = { DIGIAPP_SAVES: {
+      get: async (k) => store.get(k) ?? null,
+      put: async (k, v) => { store.set(k, v); },
+      delete: async (k) => { store.delete(k); },
+      list: async ({ prefix }) => ({ keys: [...store.keys()].filter(k => k.startsWith(prefix)).map(name => ({ name })), list_complete: true }),
+    } };
+    const id = 'e'.repeat(32);
+    expect((await readBoard(env, { game: 'endless-rift', period: 'monthly', saveId: id })).top).toEqual([]);
+    expect(await submitScore(env, { game: 'endless-rift', period: 'monthly', saveId: id, score: 3 })).toEqual({ improved: true, best: 3 });
+    expect(store.has(antiga)).toBe(true);
   });
 });

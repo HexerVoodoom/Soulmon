@@ -311,8 +311,9 @@ async function collectRankingKeys(env, saveId, leve = false) {
   const agora = new Date();
   for (let i = 0; i < 3; i++) {
     const m = new Date(Date.UTC(agora.getUTCFullYear(), agora.getUTCMonth() - i, 1)).toISOString().slice(0, 7);
-    const rl = `riftlayers:${m}:${saveId}`;
-    if ((await store.get(rl)) !== null) keys.push(rl);
+    for (const rl of [`riftlayers:${m}:${saveId}`, `riftlayers:${m}r:${saveId}`]) { // `r` = chave do mês do reset geral
+      if ((await store.get(rl)) !== null) keys.push(rl);
+    }
   }
   if (!leve) for (const prefix of ['rift-pending:', 'rift-paid:']) {
     for (const k of (await listPrefix(env, prefix)).filter(x => x.endsWith(`:${saveId}`))) keys.push(k);
