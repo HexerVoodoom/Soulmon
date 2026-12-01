@@ -26,7 +26,7 @@ describe('Centro de Evolução na forma BB', () => {
     expect(topo.className).toBe('sm2-evo-topo');
     expect(topo.firstElementChild).toBe(screen.getByTestId('sm-no-bb'));
     expect(topo.lastElementChild).toBe(screen.getByTestId('sm-no-rookie'));
-    expect(screen.getByRole('img', { name: 'Bebê, forma atual' }).querySelector('img')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Bebê, forma atual' }).querySelector('img')).toBeTruthy();
     expect(screen.getByTestId('sm-nome-no-rookie').textContent).toBe('???');
     expect(screen.getByTestId('sm-no-rookie').querySelector('[data-soul-node="forecast"]')).toBeTruthy();
     expect(screen.getByTestId('sm-no-champion-harmony').querySelector('[data-soul-node="locked"]')).toBeTruthy();
@@ -52,7 +52,7 @@ describe('Centro de Evolução na forma BB', () => {
     const recarregado = libraryOf({ spriteLibrary: JSON.parse(JSON.stringify(salvo)) } as never);
     for (const forma of ['rookie', 'champion-harmony']) {
       const { unmount } = renderWithCss(<EvolutionPath {...props} language="pt-BR" currentStageId={forma} unlockedEvolutions={['rookie']} spriteLibrary={recarregado} />);
-      expect(screen.getByRole('img', { name: 'Bebê, primeira forma' }).querySelector('img')?.getAttribute('src')).toBe('/assets/bb-fogo-01.png');
+      expect(screen.getByRole('button', { name: 'Bebê, primeira forma' }).querySelector('img')?.getAttribute('src')).toBe('/assets/bb-fogo-01.png');
       unmount();
     }
   });

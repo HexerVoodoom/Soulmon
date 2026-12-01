@@ -2,8 +2,8 @@
  * FORMAS ALTERNATIVAS (pedido do dono, 05/11/2026) — a tela que lista as versões por elemento de UMA forma.
  *
  * Em cima, as formas já desbloqueadas daquele nível (a 1ª é a original); cada uma pode ser equipada. Embaixo, sempre
- * `ocultasDaForma` interrogações (3, a menos que todos os elementos já tenham sido feitos). Sem nenhuma alternativa ainda, a
- * tela ensina o caminho: degenerar e evoluir de novo com uma poção elemental. A regra mora em `utils/formasAlternativas.ts`.
+ * `ocultasDaForma` interrogações (3, a menos que todos os elementos já tenham sido feitos). Bebê e Rookie não têm
+ * alternativa: o toque neles abre só a imagem grande (`EvolutionPath`). A regra mora em `utils/formasAlternativas.ts`.
  */
 import { useState } from 'react';
 import { ElementModal } from '../ElementModal';
@@ -12,7 +12,7 @@ import { sm2Button, sm2Hint, sm2Text } from '../form/FormKit';
 import { SoulNode } from './SoulNode';
 import { slotDaForma } from './nodeArt';
 import { ElementIcon } from '../ElementBaseSlots';
-import { ALT_ORIGINAL, ocultasDaForma, type FormasAlt } from '../../utils/formasAlternativas';
+import { ALT_ORIGINAL, formaTemAlternativas, ocultasDaForma, TEXTO_POCAO, type FormasAlt } from '../../utils/formasAlternativas';
 import { ALL_ELEMENT_IDS } from '../../utils/elementDex';
 import { CURATED_ELEMENT_IDS } from '../../utils/elementosCurados';
 import { elementoNomeDe } from '../../utils/soulProfile/ficha/elementoNome';
@@ -57,12 +57,8 @@ export function FormasAlternativasSheet({ isPt, formId, nomeDaForma, nomeDoEstag
           {/* O estágio mora na PLACA (title); aqui só o subtítulo, sem repetir o título. */}
           <p style={{ ...sm2Hint, margin: 0, overflowWrap: 'normal', wordBreak: 'keep-all', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{nomeDoEstagio ? `${fraseModo} · ${nomeDaForma}` : nomeDaForma}</p>
         </div>
-        {modo === 'equipar' && itens.length <= 1 && (
-          <p style={{ ...sm2Hint, margin: 0 }} data-testid="sm-formas-alt-dica">
-            {isPt
-              ? 'Se você degenerar e evoluir usando uma poção elemental, você desbloqueará uma nova forma deste nível.'
-              : 'If you degenerate and evolve again using an elemental potion, you will unlock a new form of this level.'}
-          </p>
+        {formaTemAlternativas(formId) && (
+          <p style={{ ...sm2Hint, margin: 0 }} data-testid="sm-formas-alt-dica">{isPt ? TEXTO_POCAO.pt : TEXTO_POCAO.en}</p>
         )}
         {itens.map((it, i) => {
           const eq = modo === 'equipar' && ehAtual && (it.elemento === equipadaEf || (!equipadaEf && i === 0));
