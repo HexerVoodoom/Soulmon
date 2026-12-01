@@ -8437,6 +8437,15 @@ html:not([data-ui="minimal"]) .sm2-moldura-modal--correio .sm2-area-back[data-ba
 .sm2-survey-text { display: grid; gap: var(--sm2-space-2); }
 .sm2-survey-text textarea { inline-size: 100%; box-sizing: border-box; padding: var(--sm2-space-2); border: 1px solid var(--sm2-line); border-radius: var(--sm2-radius-sm); background: var(--sm2-surface); color: var(--sm2-ink); font: inherit; font-size: var(--sm2-text-md, 16px); resize: vertical; }
 
+/* Evento de Natal (§P3-NATAL): porta no Mapa e lista de metas (`NatalSheet.tsx`). */
+.sm-natal-porta { position: absolute; right: 12px; top: calc(var(--sm2-topbar-push, 0px) + 8px); z-index: 2; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid #D6453D; background: rgba(8,25,26,.9); color: #E9F5F2; font-family: var(--sm2-font-display); font-size: var(--sm2-text-sm); font-weight: 800; cursor: pointer; }
+.sm-natal { display: grid; gap: var(--sm2-space-4); }
+.sm-natal p { margin: 0; }
+.sm-natal ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sm2-space-2); }
+.sm-natal li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px var(--sm2-space-2); padding: var(--sm2-space-2); border: 1px solid var(--sm2-line); border-radius: var(--sm2-radius-sm); overflow-wrap: anywhere; }
+.sm-natal li[data-ganho] { border-color: var(--sm2-primary-ink); }
+.sm-natal li small { grid-column: 1 / -1; }
+
 /* Pacotes de Bits do Cambista (01/12/2026, dono): CARD simples, sem a moldura de botão (que deformava numa peça alta). */
 .sm2-bits-card {
   display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 4px;

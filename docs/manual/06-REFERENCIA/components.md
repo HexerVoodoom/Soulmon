@@ -2830,3 +2830,7 @@ Tela de entrada dos combates (Arena, Calabouço, Fenda Sem Fim, Soul Barrage, Fu
 
 ### `src/components/BBDemorando.tsx`
 **Dono de:** o aviso "está demorando" do bebê exclusivo (esperar ou ficar com o genérico; PT/EN). Regra em `hooks/useBBExclusivo`. **Chamado por:** `App.tsx`.
+
+### `src/components/NatalSheet.tsx`
+**Dono de:** a tela do evento de Natal (período, 4 metas, progresso, ganho). Só leitura; chunk lazy aberto pela porta no Mapa (`nav/MapPage.tsx`), visível só na janela.
+**Chamado por:** `nav/MapPage.tsx`. **Régua:** `src/components/NatalSheet.render.test.tsx`.

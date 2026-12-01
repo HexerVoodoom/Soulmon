@@ -55,7 +55,9 @@ import { frameIdOrNull } from './_frames.js';
 import { BETA_AVATAR_FRAME, BETA_WIDGET_FRAME, garantirVitalicio } from './_betaTester.js';
 import { avatarIdOrNull } from './_avatares.js';
 import { enforceFundador, grantFundadorOnServer } from './_fundador.js';
-import { enforceEarlyAccess } from './_earlyAccess.js';
+import { enforceEarlyAccess, diaBrasilia } from './_earlyAccess.js';
+import { enforceNatal, natalConcede } from './_natal.js';
+import { presentesDeNatal } from './_amigos.js';
 import { clientKey, takeToken, tooManyRequests } from './_rateLimit.js';
 import { medirOrcamentoDeBits, registrarObservacao, metaDoOrcamentoGravada, metaDoSaldo } from './_bitsOrcamento.js';
 
@@ -706,6 +708,21 @@ async function onRequestBruto({ request, env }) {
       if (temGravado) { try { gravado = JSON.parse(prev.value); } catch { gravado = undefined; } }
       earlyAccess = enforceEarlyAccess(state, gravado, Date.now()).info ?? undefined;
     }
+    // Natal (§P3-NATAL, `_natal.js`). Roda DEPOIS do early access (usa os `eaDias` que ele derivou). Falha no contador não derruba o save.
+    let natal;
+    {
+      const temGravado = typeof prev?.value === 'string' && prev.value.includes('"natal');
+      let gravado;
+      if (temGravado) { try { gravado = JSON.parse(prev.value); } catch { gravado = undefined; } }
+      const agora = Date.now();
+      let contados = 0;
+      if (natalConcede(diaBrasilia(agora)) && !(gravado?.natalPresentes >= 25)) {
+        try { contados = await presentesDeNatal(env, saveId); } catch (err) {
+          console.warn('save: contador de presentes de Natal indisponivel', { saveIdPrefix: saveId.slice(0, 8), erro: String(err?.message ?? err) });
+        }
+      }
+      natal = enforceNatal(state, gravado, agora, contados).info ?? undefined;
+    }
     // Missoes validadas no servidor (12/11/2026, REGISTRO §307, `_missionEvents.js`): semanais journal-days / focus-days / gift-sent e a diaria
     // d-presente so contam o que o servidor confirmou (entrada do Caderno salva, jornada do foco concluida com recibo, presente aceito).
     // O journal e registrado AQUI (as entradas vem neste POST), antes da conferencia; o resto ja foi gravado pelas rotas dos eventos.
@@ -870,7 +887,7 @@ async function onRequestBruto({ request, env }) {
       console.info('save: escrita sem baseRevision', { saveIdPrefix: saveId.slice(0, 8) });
     } else if (base !== cur) {
       if (typeof prev?.metadata?.h === 'string' && prev.metadata.h === h) {
-        return Response.json({ ok: true, revision: cur, duplicate: true, ...(earlyAccess ? { earlyAccess } : {}) }, { headers: CORS });
+        return Response.json({ ok: true, revision: cur, duplicate: true, ...(earlyAccess ? { earlyAccess } : {}), ...(natal ? { natal } : {}) }, { headers: CORS });
       }
       console.warn('save: 409 conflito de revisão', { saveIdPrefix: saveId.slice(0, 8), base, cur });
       return Response.json({ error: 'conflict', revision: cur }, { status: 409, headers: CORS });
@@ -935,7 +952,7 @@ async function onRequestBruto({ request, env }) {
     await bumpRiftLayers(kvOrThrow(env), saveId, ddAntes, ddDepois, Date.now(), { recordAntes: recAntes, recordDepois: recDepois }).catch(() => {});
     // §213 emenda: desgarrado recupera com 2 dias completos seguidos, recalculados AQUI a partir do save gravado.
     await recoverStrayFromSave(env, saveId, state);
-    return Response.json({ ok: true, revision: cur + 1, ...(earlyAccess ? { earlyAccess } : {}) }, { headers: CORS });
+    return Response.json({ ok: true, revision: cur + 1, ...(earlyAccess ? { earlyAccess } : {}), ...(natal ? { natal } : {}) }, { headers: CORS });
   }
 
   return Response.json({ error: 'Method not allowed' }, { status: 405, headers: CORS });

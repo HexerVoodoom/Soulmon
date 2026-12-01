@@ -4,6 +4,7 @@
 // Chaves (todas por saveId, nunca saem em resposta pública):
 //   freq:<saveId>   → { in: [{ from, at }], out: [saveId] }   convites recebidos e enviados, pendentes
 //   gsent:<saveId>  → { day, to: [saveId] }                   presentes que ESTA conta já mandou hoje (UTC)
+//                     + { natal, natalDia, natalTo }          contador do Natal (§P3-NATAL): mora aqui porque a chave já sai na exclusão
 //   gnote:<saveId>  → { items: [{ name, bits, at }], seenAt } histórico de quem presenteou (a fila `gifts:` é destrutiva)
 
 import { kvOrThrow } from './_kv.js';
@@ -58,10 +59,29 @@ export async function presentesDeHoje(env, id, dia) {
   const v = await lerJson(env, sentKey(id), { day: '', to: [] });
   return v.day === dia ? ids(v.to) : [];
 }
-export async function marcarPresenteDeHoje(env, id, friendSave, dia) {
-  const to = await presentesDeHoje(env, id, dia);
+/**
+ * `diaNatal` (dia de Brasília do SERVIDOR) só vem quando o presente conta para o Natal. Conta 1 por amigo por dia do servidor:
+ * o `dia` do remetente vem da âncora do cliente e não serve de régua. Uma escrita só (o KV limita 1 escrita/s por chave).
+ * @param {any} env @param {string} id @param {string} friendSave @param {string} dia @param {string} [diaNatal]
+ */
+export async function marcarPresenteDeHoje(env, id, friendSave, dia, diaNatal) {
+  const v = await lerJson(env, sentKey(id), {});
+  const to = v.day === dia ? ids(v.to) : [];
   if (!to.includes(friendSave)) to.push(friendSave);
-  await gravar(env, sentKey(id), { day: dia, to });
+  let { natal, natalDia, natalTo } = v;
+  if (diaNatal) {
+    natalTo = natalDia === diaNatal ? ids(natalTo) : [];
+    natalDia = diaNatal;
+    if (!natalTo.includes(friendSave)) {
+      natalTo.push(friendSave);
+      natal = (Number(natal) || 0) + 1;
+    }
+  }
+  await gravar(env, sentKey(id), { day: dia, to, ...(natal ? { natal, natalDia, natalTo } : {}) });
+}
+/** Presentes do Natal já contados para `id`. */
+export async function presentesDeNatal(env, id) {
+  return Number((await lerJson(env, sentKey(id), {})).natal) || 0;
 }
 
 /** Prazo da linha `gift:` no D1: o dia do jogador cabe com folga em 2 dias UTC. */

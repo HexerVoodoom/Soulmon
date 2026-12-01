@@ -989,6 +989,11 @@ Forma segura de `areaIntrosSeen` no `save.js`: só os 7 ids de área, sem repeti
 **Dono de:** a regra autoritativa dos prêmios do early access: conta dias (Brasília) no POST do save, concede, descarta posse forjada.
 **Chamado por:** `save.js`, `_widgetFrames.js`. **Régua:** `functions/api/earlyAccess.test.js`, `functions/api/save.earlyAccess.test.js`.
 
+### `functions/api/_natal.js`
+
+**Dono de:** a regra autoritativa do evento de Natal (15/12/2026 a 05/01/2027, Brasília, relógio do servidor): janela, 4 prêmios, descarte de posse forjada no POST do save. Roda depois de `enforceEarlyAccess` (une `eaDias` a `natalDias`). Presentes vêm do contador `natal` em `gsent:<saveId>` (`_amigos.js` › `marcarPresenteDeHoje`/`presentesDeNatal`).
+**Chamado por:** `save.js`, `community.js` (`natalAtivo` na ação `gift`). **Régua:** `functions/api/natal.test.js`.
+
 ### `functions/api/_survey.js`
 
 **Questionário da Vesca (01/12/2026).** Dono único no servidor: `SURVEY_QUESTIONS` (listas fechadas), `sanitizeAnswers` (texto até 500), `submitSurvey` (1x por conta em `ent.survey`, sob a trava do entitlement; exige save na nuvem e elemento base; reenvio devolve o gravado), `surveyStatus`, `ackSurvey` (poção entrou no save), `surveyKey` e `exportSurveys`. Respostas em `survey:<sha256(saveId)>` (1 ano; apagadas e exportadas por `account.js`). Rotas em `entitlements.js`: `survey`, `survey-submit`, `survey-ack`, `survey-export`.

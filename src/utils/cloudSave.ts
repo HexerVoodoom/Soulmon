@@ -22,6 +22,7 @@ import { preservarConflictBackup, saveTemProgresso, empurrarNoAnel } from './bac
 import { resolveLanguage } from './i18n';
 import { lerRevisao, gravarRevisao, esquecerRevisao } from './saveRevision';
 import { publicarEarlyAccess } from './earlyAccess';
+import { publicarNatal } from './natal';
 
 export { lerRevisao, gravarRevisao, esquecerRevisao };
 
@@ -298,6 +299,7 @@ async function postar(saveId: string, state: unknown, base: number | null, opts:
       const r = revisaoDoCorpo(corpo);
       if (r !== undefined && r >= (lerRevisao(saveId) ?? 0)) gravarRevisao(saveId, r);
       publicarEarlyAccess(saveId, corpo); // prêmios do early access confirmados pelo servidor
+      publicarNatal(saveId, corpo);
     } catch { /* corpo vazio ou não-JSON */ }
     // `writeLocal`, não `setItem` cru: com o storage cheio o `setItem` lançava
     // DENTRO deste try e o `catch` devolvia falha — o servidor tinha aceitado
