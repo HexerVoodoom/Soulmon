@@ -4774,7 +4774,7 @@ Espelho do cliente de `functions/api/_recoveryShop.js` (24/11/2026, dono): `RECO
 **Dono de:** a regra única do D8: conta grátis evolui BB para rookie de graça; a partir de rookie, evoluir exige conta paga.
 
 ### `src/utils/freeRookie.ts`
-**Dono de:** `pedirFreeRookie`: POST `/api/free-rookie`, devolve a imagem do rookie grátis por e-mail ou `null` (o chamador usa o inicial pronto).
+**Dono de:** `pedirFreeRookie`: POST `/api/free-rookie`, devolve a imagem do rookie grátis por e-mail ou `null` (o chamador usa o inicial pronto). `semRookieGratis(lib)`: na revelação paga, tira a arte grátis do `rookie` do acervo (01/12/2026).
 
 ### `src/utils/mercMission.ts`
 **Dono de:** a Guilda dos Mercenários do onboarding velado (plano §11): missão do dia (tarefa de UM dia do catálogo próprio `src/data/mercTarefas.ts`, com benefício PT/EN; `tarefaDaMissao` e `renovarMercPendente` trocam a proposta pendente fora da regra, §245), `sanitizeMercMission` e a pergunta de honestidade; campo de save `mercMission`.

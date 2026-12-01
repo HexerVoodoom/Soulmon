@@ -7249,6 +7249,17 @@ O gauge de evolução passa de 30/45/60 para **55/135/200** (rookie/champion/ult
 - **Claro:** a área do Soulmon na Home é delimitada por moldura CSS (borda turquesa, fio de cobre, duas folhinhas nos cantos de cima; sem engrenagem), com a arte recortada no mesmo retângulo. Substitui o degradê do H8.
 - **Escuro:** sem mudança. A máscara da arte (`CENA_ARTE_MASK`), comum aos dois temas, ficou.
 
+## §P-ONB-SOUL-LINK (provisório, a numerar pela dona dos docs) — A oferta do fim do onboarding vira o Soul Link, e o mergulho leva à cena do cristal (30/11/2026, dono)
+
+- **Oferta:** a pergunta de acesso do Início BB (§472) passa a se apresentar como **Soul Link**. É o MESMO desbloqueio completo (`FULL_UNLOCK_SKU`, mesmo preço, `UnlockAccountModal` e verificação no servidor); só a apresentação deste momento mudou. Diz: vínculo perfeito, única oportunidade de ver a forma bebê exclusiva (§214, D31 a D33), sem a compra agora o jogador segue com um Soulmon do berçário, a evolução até o rookie não custa nada e as próximas formas ainda podem ser exclusivas com a compra depois. Preço e "compra única" na própria tela; "Agora não" com a mesma largura. Conta que já paga não vê a oferta: a tela espera o servidor (até 4 s) antes de desenhá-la.
+- **Rookie exclusivo grátis (dono, 30/11/2026: garantido, sem reroll, 1x por e-mail mesmo com a conta excluída):** vagas limitadas, reservadas no servidor quando a oferta aparece (`_freeSlot.js`; o limite é configurado fora do repositório, no secret `FREE_ROOKIE_SLOTS`, junto de `FREE_ROOKIE_SECRET`; sem os dois não há vaga). Só com a vaga confirmada a tela promete a forma; sem vaga ou sem resposta, texto genérico e inicial pronto. Quem entra com vaga leva no save o prompt do rookie (`rookieExclusivo`, leitura local do oráculo, sem IA); a arte é pedida no cristal BB para rookie e, se falhar, a cada abertura, com o inicial no lugar. Uma geração por e-mail; a vaga fica em caso de falha. Os tetos de `_aiGuard.js` não mudaram: o grátis divide o teto global com os pagantes. Conta paga segue D31/D33.
+- **Privacidade (dono, 01/12/2026, "publicar com aviso"):** `public/privacidade.html` §6d passa a dizer que um código irreversível derivado do e-mail com chave secreta (nunca o e-mail) fica guardado após a exclusão, sem prazo, para o rookie grátis valer 1x por e-mail (`order_claims`), e que o contador por hash de IP vale também para a reserva; `PRIVACY_VERSION` 2026-12-01.
+- **Nome e arte (dono, 30/11/2026):** o artefato se chama **Soul Link** nos dois idiomas; a janela de compra continua "Desbloquear". A arte entra em `public/img/soul-link.png` (`SOUL_LINK_ARTE`), em caixa fixa de 128 px (arte aprovada em 30/11/2026, reduzida a 384 px); se não carregar, aparece o cristal apagado.
+- **Mergulho:** todos (pagando ou não) passam por vídeo → flash suave → cena do cristal (`Mergulho`). O vídeo aprovado (30/11/2026) está em `public/video/`, recodificado a 540x960 (715 KB); toca com som só se o app não está mudo e o navegador aceita, senão mudo; o flash usa `LUZ_COR`. Sem o arquivo o fluxo cai no flash.
+- **Delta 01/12/2026 (riscos do PR):** 3 tentativas no provedor por vaga; arte grátis fora do cache `sprite:img:` e do teto por forma; a revelação paga tira a arte grátis do acervo; conta recriada recebe o mesmo rookie; privacidade §6d cita data/hora e distingue o registro antigo (hash sem chave).
+
+**Alternativa que perdeu:** nome novo também no modal de compra e nos demais convites (o pedido foi só este momento). **Gatilho para rever:** o dono querer o Soul Link como nome do produto no app inteiro e na Play.
+
 ## §P3-QUESTIONARIO (provisório) — Questionário da Vesca (01/12/2026, dono)
 
 **Decisão do dono:** pesquisa opcional no Laboratório (6 perguntas de marcar + texto livre), 1x por conta; quem envia escolhe 1 poção de elemento base, sem Frasco nem essências, qualquer que seja a resposta.
@@ -7257,6 +7268,7 @@ O gauge de evolução passa de 30/45/60 para **55/135/200** (rookie/champion/ult
 **Falsifica:** duas poções na mesma conta, resposta enviada sem poção, ou quase ninguém abrir a porta.
 
 **§P5-BB-POOL (01/12/2026, correção):** a arte do BB do pool (`/assets/…`) passa a entrar no acervo, só na forma `bb`; antes era descartada e o Soulmon ficava no cristal. Limite: a URL salva leva o hash do arquivo; se a arte do pool for trocada, essa entrada precisa ser refeita.
+
 ## §P-GROVE-UMA-PLANTA (provisório, a numerar pela dona dos docs) — Plantio: uma árvore por vez (30/11/2026, dono)
 
 - Só se planta a próxima quando a última amadurece (14 dias cuidados); imatura segue sendo cuidada em outra estação. Estação cuja espécie já completou: o botão é "Melhorar a árvore desta estação" (mesma ação, nível +1). "Evolução máxima" = madura no ciclo (o nível 5 só existe um ano depois).
@@ -7294,3 +7306,16 @@ O gauge de evolução passa de 30/45/60 para **55/135/200** (rookie/champion/ult
 **§P5-BB-EXCLUSIVO, revisão do QA (01/12/2026; revê "Limites" acima):** tentativas do bb passam a 3 por dia UTC (`ent.bbDia`, 429 `sprite-bb-daily`) e 9 no total (`ent.bbTries`); entregas no máximo 2 (`ent.bbEntregas`): a 1ª e uma reposição, só quando o cache `sprite:img:<id>:bb` não existe. Conta antiga com `aiForms.bb` e sem cache volta a gerar, dentro dos mesmos tetos. `bb-birth-only` antes do sync não conta falha no cliente; esgotado mostra aviso de suporte.
 
 **§P5-HEX-TODOS (01/12/2026, correção):** a Hexsmith aceita nos slots de elemento todo elemento que tem poção (273: simples, duplos, triplos e quádruplos). Antes o app recusava os 63 curados (ex.: Carniceiro). O `neutro` fica de fora.
+
+## §P-PESADELO-ARTE — A arte do Pesadelo é dos modais, não do loading (01/12/2026, dono; corrige o #1405)
+
+- `popup-pesadelo-v3.webp` é a moldura do convite ("Encarar o pesadelo") e do fim de luta (vitória e derrota) em `NightmareBattle`; a criatura aparece na cena e o texto na janela escura. Esticada 10% na vertical para a vitória caber em 360 px.
+- A entrada do Pesadelo volta ao loading de antes do #1405 (`LoadingComDicas` no `PresentationSlot`).
+
+## §P3-QUESTIONARIO-BETA (provisório) — só beta, abre sozinho uma vez (01/12/2026, dono)
+
+- Porta e envio só para beta (`verifiedBetaFull`, a mesma lista da conta completa), conferido no servidor; não-beta não vê nada.
+- Respondida, a porta some (sem frase de agradecimento no menu).
+- Abre sozinha uma vez (item `vescaSurvey` da fila), depois da abertura e do cristal, na Home e fora do primeiro dia; fechar não perde, a porta na Vesca continua.
+- Quem respondeu antes e ainda não recebeu a poção continua recebendo, mesmo fora do beta.
+- Falsifica: beta relatando que não viu a abertura automática, ou que ela cortou outra tela.

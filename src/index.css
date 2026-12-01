@@ -4856,6 +4856,15 @@ html:not([data-ui="minimal"]) button:not([style*="--sm2-btn-chip"])[style*="--sm
   html:not([data-ui="minimal"]) button:not([style*="--sm2-btn-chip"])[style*="--sm2-btn-kind: danger"],
   html:not([data-ui="minimal"]) button:not([style*="--sm2-btn-chip"])[style*="--sm2-btn-kind:danger"] { font-size: calc(var(--sm2-text-sm) - 1.5px) !important; }
 }
+/* Convite de compra: card com 2 a 4 linhas, precisa de folga vertical para o texto não cruzar a moldura (o `padding-block: 0` acima é para botão de 1 linha). */
+html:not([data-ui="minimal"]) button[data-unlock-nudge]:not([style*="--sm2-btn-chip"])[style*="--sm2-btn-kind"] { padding-block: var(--sm2-space-4) !important; }
+/* Os convites do Centro de Evolução usam o card alto (dono, 01/12): cantos na metade da arte (46×80 → 23×40 px), só as retas esticam. */
+html:not([data-ui="minimal"]) button[data-unlock-nudge][data-convite-evo]:not([style*="--sm2-btn-chip"])[style*="--sm2-btn-kind"] {
+  border-width: 14px 24px !important;
+  border-image: url('./assets/soulmon/ui/sm2/sm2-convite-card.webp') 46 80 fill / 23px 40px stretch !important;
+  padding: var(--sm2-space-half, 2px) 0 !important;
+  text-shadow: none; /* sem isto a sombra desenha o nome do glifo do ícone por trás do texto */
+}
 html:not([data-ui="minimal"]) button:not([style*="--sm2-btn-chip"])[style*="--sm2-btn-kind"]:disabled {
   color: rgb(255 255 255 / .72) !important;
   text-shadow: none;
@@ -8397,13 +8406,13 @@ html:not([data-ui="minimal"]) .sm2-moldura-modal--correio .sm2-area-back[data-ba
 .sm2-loading-combate-texto { position: absolute; left: 0; right: 0; bottom: 0; height: 35%; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; overflow: hidden; text-shadow: 0 1px 3px rgba(0,0,0,.9);
   padding: 0 calc(24px + env(safe-area-inset-right, 0px)) env(safe-area-inset-bottom, 0px) calc(24px + env(safe-area-inset-left, 0px)); }
 /* Pop-up do Pesadelo: caixa na proporção da arte; o texto ocupa a janela escura (59%–91% da altura). */
-.sm2-loading-popup { display: flex; align-items: center; justify-content: center; }
-.sm2-loading-popup-caixa { position: relative; width: min(calc(100% - 32px), 420px, calc(80vh * 742 / 915)); aspect-ratio: 742 / 915; }
-.sm2-loading-popup-caixa > img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.sm2-loading-popup-caixa > .sm2-loading-combate-texto { top: 59%; bottom: 9%; height: auto; left: 13%; right: 13%; padding: 0; gap: 8px; justify-content: safe center; overflow-y: auto; }
-.sm2-loading-popup-caixa .sm2-loading-dica { font-size: var(--sm2-text-sm); line-height: 1.35; }
+/* Pop-up do Pesadelo (convite e fim de luta): moldura 742x915 com alfa, esticada 10% na vertical para o texto da vitória caber em 360 px; cena em cima, texto na janela escura. */
+.sm2-pesadelo-popup { position: relative; width: 100%; aspect-ratio: 742 / 1010; text-align: center; }
+.sm2-pesadelo-arte { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.sm2-pesadelo-cena { position: absolute; left: 12%; right: 12%; top: 11%; height: 44%; display: flex; align-items: flex-end; justify-content: center; }
+.sm2-pesadelo-texto { position: absolute; left: 12%; right: 12%; top: 55%; bottom: 7%; display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: 4px; overflow-y: auto; }
 .sm2-pular { position: absolute; right: 16px; top: calc(16px + env(safe-area-inset-top, 0px)); z-index: 2; display: flex; align-items: center; justify-content: center; min-width: 72px; min-height: 44px; padding: 0; border: 0; background: none; color: var(--sm2-primary-ink); font-family: var(--sm2-font-text); font-size: var(--sm2-text-md); text-decoration: underline; text-underline-offset: 4px; text-shadow: 0 1px 3px rgba(0,0,0,.9), 0 0 8px rgba(0,0,0,.9); cursor: pointer; }
-.sm2-conta { position: absolute; right: 16px; top: calc(16px + env(safe-area-inset-top, 0px)); z-index: 2; font-family: var(--sm2-font-pixel); min-width: 32px; line-height: 32px; text-align: center; border-radius: 999px; background: var(--sm2-viewport-bg); font-size: var(--sm2-text-md); color: var(--sm2-primary-ink); text-shadow: 0 1px 3px rgba(0,0,0,.9), 0 0 8px rgba(0,0,0,.9); pointer-events: none; }
+.sm2-contagem { position: absolute; right: 16px; top: calc(16px + env(safe-area-inset-top, 0px)); z-index: 2; font-family: var(--sm2-font-pixel); min-width: 32px; line-height: 32px; text-align: center; border-radius: 999px; background: var(--sm2-viewport-bg); font-size: var(--sm2-text-md); color: var(--sm2-primary-ink); text-shadow: 0 1px 3px rgba(0,0,0,.9), 0 0 8px rgba(0,0,0,.9); pointer-events: none; }
 .sm2-continuar { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 2; min-height: 48px; padding: 0 24px; white-space: nowrap; border: 0; background: none; color: white; font-family: var(--sm2-font-text); font-size: var(--sm2-text-md); font-weight: 700; text-shadow: 0 1px 3px rgba(0,0,0,.9), 0 0 8px rgba(0,0,0,.9); cursor: pointer; }
 /* Pisca fraco e lento; com "reduzir movimento" fica parado. */
 @media (prefers-reduced-motion: no-preference) { .sm2-continuar { animation: sm2-continuar-pulso 1.8s ease-in-out infinite alternate; } }

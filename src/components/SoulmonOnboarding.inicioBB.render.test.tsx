@@ -11,14 +11,26 @@
 import { describe, it, expect, vi, beforeAll, beforeEach, afterEach } from 'vitest';
 import { screen, fireEvent, act } from '@testing-library/react';
 import { renderWithCss, installFakeStorage } from '../test/renderEnv';
-import { SoulmonOnboarding, type OnboardingCompleteData } from './SoulmonOnboarding';
+import { SoulmonOnboarding, SOUL_LINK_ARTE, type OnboardingCompleteData } from './SoulmonOnboarding';
 import { atravessarPerguntasIniciais } from '../test/metasOnboarding';
 import { STARTER_IDS } from '../utils/sprites';
+import { FLASH_DESCE_MS, FLASH_SOBE_MS, MERGULHO_ARQUIVO, MERGULHO_ESPERA_MS } from './onboarding/mergulho/Mergulho';
 
 const compra = vi.hoisted(() => ({ purchase: vi.fn() }));
 vi.mock('../utils/playBilling', async (importOriginal) => {
   const orig = await importOriginal<typeof import('../utils/playBilling')>();
   return { ...orig, isBillingAvailable: () => true, useStoreOpen: () => true, purchase: (...a: unknown[]) => compra.purchase(...a) };
+});
+
+/** `email` null = sem auth (padrão); `vaga` = o que o servidor responde ao pedido de vaga. */
+const conta = vi.hoisted(() => ({ email: null as string | null, vaga: false }));
+vi.mock('../utils/auth', async (importOriginal) => {
+  const orig = await importOriginal<typeof import('../utils/auth')>();
+  return { ...orig, isAuthConfigured: () => !!conta.email, getCurrentEmail: async () => conta.email };
+});
+vi.mock('../utils/freeRookie', async (importOriginal) => {
+  const orig = await importOriginal<typeof import('../utils/freeRookie')>();
+  return { ...orig, pedirVagaRookie: async () => conta.vaga };
 });
 
 const btn = (nome: string | RegExp) => screen.getByRole('button', { name: nome }) as HTMLButtonElement;
@@ -47,12 +59,19 @@ describe('Início BB — o fim do onboarding', () => {
     await atravessarPerguntasIniciais(pt);
   }
 
-  it('EN: sem acesso, a pergunta de assinar com o aviso do bebê (só agora, no nascimento); sem ovo nem guia', async () => {
+  it('EN: sem acesso, a oferta do Soul Link com preço, termos e o aviso do bebê; sem ovo nem guia', async () => {
     await ateAOferta();
-    expect(screen.getByText('Want to generate your own Soulmon?')).toBeTruthy();
+    expect(screen.getByText('Do you want your Soul Link?')).toBeTruthy();
+    const arte = document.querySelector('[data-soul-link-arte]') as HTMLImageElement;
+    expect(arte.getAttribute('src')).toBe(SOUL_LINK_ARTE);
+    fireEvent.error(arte); // sem o arquivo: troca pela reserva, mesmo tamanho
+    expect(arte.getAttribute('src')).not.toBe(SOUL_LINK_ARTE);
+    expect(arte.getAttribute('width')).toBe('128');
     expect(document.querySelector('[data-inicio-bb-aviso]')?.textContent).toBe(
-      'The first form, the baby, is only drawn for you now, at birth: it is not generated again later. The other forms can become yours later on, if you subscribe.');
-    expect(btn('Subscribe and generate mine')).toBeTruthy();
+      'This is the only chance to see an exclusive baby form: it is only drawn now, at birth.');
+    expect(document.querySelector('[data-soul-link-depois]')?.textContent).toContain('Soulmon from the nursery');
+    expect(document.querySelector('[data-soul-link-termos]')?.textContent).toMatch(/(BRL|US\$) .*one-time purchase/);
+    expect(btn(/^Buy the Soul Link — (BRL|US\$)/)).toBeTruthy();
     expect(btn('Not now')).toBeTruthy();
     expect(document.querySelector('[data-ovo]')).toBeNull();
     expect(screen.queryByText(/guide Soulmon/)).toBeNull();
@@ -61,19 +80,67 @@ describe('Início BB — o fim do onboarding', () => {
 
   it('PT: os mesmos textos em português', async () => {
     await ateAOferta(() => {}, true);
-    expect(screen.getByText('Quer gerar o seu próprio Soulmon?')).toBeTruthy();
+    expect(screen.getByText('Quer o seu Soul Link?')).toBeTruthy();
     expect(document.querySelector('[data-inicio-bb-aviso]')?.textContent).toBe(
-      'A primeira forma, o bebê, só é desenhada para você agora, no nascimento: depois ela não é gerada de novo. As outras formas podem ser suas mais tarde, se você assinar.');
-    expect(btn('Assinar e gerar o meu')).toBeTruthy();
+      'Esta é a única oportunidade de ver uma forma bebê exclusiva: ela só é desenhada agora, no nascimento.');
+    expect(document.querySelector('[data-soul-link-termos]')?.textContent).toMatch(/R\$ .*compra única/);
+    expect(btn(/^Comprar o Soul Link — R\$/)).toBeTruthy();
     expect(btn('Agora não')).toBeTruthy();
+  });
+
+  it('o mergulho cobre a cena do cristal: Pular leva ao flash, que esmaece e some', async () => {
+    await ateAOferta();
+    expect(document.querySelector('[data-mergulho]')).toBeNull();
+    fireEvent.click(btn('Not now'));
+    expect(document.querySelector('[data-inicio-pronto]')).toBeTruthy(); // montada por baixo
+    const v = document.querySelector('[data-mergulho] video') as HTMLVideoElement;
+    expect(v.getAttribute('poster')).toBe(MERGULHO_ARQUIVO.poster);
+    expect(v.muted).toBe(false); // app com som: tenta tocar com som
+    fireEvent.click(btn('Skip'));
+    expect(document.querySelector('[data-mergulho="sobe"] [data-mergulho-flash]')).toBeTruthy();
+    await act(async () => { await vi.advanceTimersByTimeAsync(FLASH_SOBE_MS); });
+    expect(document.querySelector('[data-mergulho="desce"]')).toBeTruthy();
+    await act(async () => { await vi.advanceTimersByTimeAsync(FLASH_DESCE_MS); });
+    expect(document.querySelector('[data-mergulho]')).toBeNull();
+  });
+
+  it('com o app mudo o vídeo toca mudo; com o som recusado pelo navegador, tenta de novo mudo', async () => {
+    const play = vi.spyOn(window.HTMLMediaElement.prototype, 'play')
+      .mockImplementationOnce(() => Promise.reject(new Error('autoplay'))).mockImplementation(() => Promise.resolve());
+    await ateAOferta();
+    await act(async () => { fireEvent.click(btn('Not now')); });
+    expect((document.querySelector('[data-mergulho] video') as HTMLVideoElement).muted).toBe(true);
+    expect(play).toHaveBeenCalledTimes(2);
+    expect(document.querySelector('[data-mergulho="video"]')).toBeTruthy();
+    play.mockRestore();
+  });
+
+  it.each(['erro do arquivo', 'parado'])('vídeo com %s: segue sem travar', async caso => {
+    await ateAOferta();
+    fireEvent.click(btn('Not now'));
+    if (caso === 'parado') await act(async () => { await vi.advanceTimersByTimeAsync(MERGULHO_ESPERA_MS); });
+    else fireEvent.error(document.querySelector('[data-mergulho] video')!);
+    await act(async () => { await vi.advanceTimersByTimeAsync(FLASH_SOBE_MS); });
+    await act(async () => { await vi.advanceTimersByTimeAsync(FLASH_DESCE_MS); });
+    expect(document.querySelector('[data-mergulho]')).toBeNull();
+  });
+
+  it.each(['movimento reduzido', 'offline'])('%s: sem vídeo na tela, só o flash', async caso => {
+    if (caso === 'offline') vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+    else window.matchMedia = ((q: string) => ({ matches: q.includes('reduced-motion'), media: q, onchange: null, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, dispatchEvent: () => false })) as unknown as typeof window.matchMedia;
+    await ateAOferta();
+    fireEvent.click(btn('Not now'));
+    expect(document.querySelector('[data-mergulho="sobe"]')).toBeTruthy();
+    if (caso === 'movimento reduzido') expect(document.querySelector('[data-mergulho] video')).toBeNull();
+    vi.restoreAllMocks();
   });
 
   it('"Assinar" abre o modal de compra EXISTENTE; "Not now" do modal volta à pergunta', async () => {
     await ateAOferta();
-    fireEvent.click(btn('Subscribe and generate mine'));
+    fireEvent.click(btn(/^Buy the Soul Link/));
     expect(btn(/^Unlock/)).toBeTruthy();
     fireEvent.click(btn('Not now'));
-    expect(screen.getByText('Want to generate your own Soulmon?')).toBeTruthy();
+    expect(screen.getByText('Do you want your Soul Link?')).toBeTruthy();
   });
 
   it('recusou: "ready soon" e, ao entrar, o jogo abre no grátis com um inicial (o BB vem do pool depois)', async () => {
@@ -94,7 +161,7 @@ describe('Início BB — o fim do onboarding', () => {
     compra.purchase.mockResolvedValue({ ok: true, ent: { tier: 'paid' } });
     const onComplete = vi.fn();
     await ateAOferta(onComplete);
-    fireEvent.click(btn('Subscribe and generate mine'));
+    fireEvent.click(btn(/^Buy the Soul Link/));
     await act(async () => { fireEvent.click(btn(/^Unlock/)); });
     vi.useRealTimers(); // a leitura do oráculo é real (import + cálculo): espera de verdade
     expect(await screen.findByText('Your Soulmon will be ready soon', {}, { timeout: 45_000 })).toBeTruthy();
@@ -107,3 +174,41 @@ describe('Início BB — o fim do onboarding', () => {
     expect(d.oracleResult.creature.bbPrompts?.imagePrompt).toBeTruthy();
   }, 60_000);
 });
+
+describe('Início BB — vaga do rookie exclusivo', () => {
+  beforeEach(() => {
+    installFakeStorage(); conta.email = 'a@b.com';
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ found: false }), { status: 200 })));
+    window.matchMedia = ((q: string) => ({ matches: false, media: q, onchange: null, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, dispatchEvent: () => false })) as unknown as typeof window.matchMedia;
+    vi.useFakeTimers();
+  });
+  afterEach(() => { conta.email = null; conta.vaga = false; vi.useRealTimers(); vi.unstubAllGlobals(); });
+
+  async function ateAOfertaLogado(onComplete: (d: OnboardingCompleteData) => void) {
+    renderWithCss(<SoulmonOnboarding onComplete={onComplete} />);
+    // A restauração da sessão é assíncrona: no 1º caso (módulos frios, CI lento) os termos demoram.
+    const TERMOS = 'I have read and agree to the Terms of Use and the Privacy Policy';
+    for (let i = 0; i < 400 && !screen.queryByText(TERMOS); i++) {
+      vi.useRealTimers(); await new Promise(r => setTimeout(r, 25)); vi.useFakeTimers();
+      await act(async () => { await vi.advanceTimersByTimeAsync(50); });
+    }
+    passarTermos();
+    await atravessarPerguntasIniciais(false);
+    await act(async () => { await vi.advanceTimersByTimeAsync(5000); });
+  }
+
+  it.each([true, false])('vaga=%s: só com a confirmação do servidor há promessa e o prompt vai no save', async vaga => {
+    conta.vaga = vaga;
+    const onComplete = vi.fn();
+    await ateAOfertaLogado(onComplete);
+    const texto = document.querySelector('[data-soul-link-depois]')!.textContent!;
+    expect(texto.includes('exclusive rookie form is guaranteed')).toBe(vaga);
+    fireEvent.click(btn('Not now'));
+    vi.useRealTimers(); // a leitura do oráculo é real
+    fireEvent.click(btn('Enter'));
+    await vi.waitFor(() => expect(onComplete).toHaveBeenCalled(), { timeout: 45_000 });
+    const d = onComplete.mock.calls[0][0] as Extract<OnboardingCompleteData, { mode: 'demo' }>;
+    expect(!!d.rookieExclusivo?.imagePrompt).toBe(vaga);
+  }, 60_000);
+});
+

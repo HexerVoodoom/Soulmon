@@ -46,7 +46,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { RitualDialog } from './ritual/RitualKit';
 import { sm2Button, sm2Hint, sm2Text } from './form/FormKit';
-import { GameVisor, VisorSprite, VisorFx, VisorSparks, DIALOG_VISOR_W, phaseTitle } from './games/GameKit';
+import { VisorFx, VisorSparks, phaseTitle } from './games/GameKit';
 import { nightmareScene } from '../utils/dungeonScenes';
 import { entrarNaSuperficie } from '../utils/musica';
 import { getSpriteForStage, DUNGEON_LINE_SPRITES } from '../utils/sprites';
@@ -87,6 +87,7 @@ import {
 } from '../utils/nightmares';
 import { NIGHTMARE_ELEMENT } from '../utils/nightmareElement';
 import { shadowSource } from '../utils/nightmareShadows';
+import popupArt from '../assets/brand/combate/popup-pesadelo-v3.webp';
 import type { DungeonEnemy } from '../utils/dungeon';
 import type { DreamRarity } from '../utils/restWindow';
 import type { Language } from '../utils/i18n';
@@ -126,10 +127,10 @@ export interface NightmareBattleProps {
 /** O convite mostra o próprio pesadelo da noite (a sombra `dino-shadow-*`); sem onda, a sombra do degrau 2. */
 const INTRO_FALLBACK = shadowSource(1, 0).src;
 
-/** O convite do pesadelo é SOMBRIO (REGISTRO §88): fundo preto, a sombra com glitch e aberração cromática (violeta/ciano, nunca vermelho). O CSS do glitch (`.nm-glitch`) mora no `src/index.css`. */
-const NIGHTMARE_DARK_CARD: CSSProperties = {
-  backgroundColor: '#05080c',
-  boxShadow: '0 0 0 1px #3b2a7a, 0 0 32px rgba(118,59,255,.35)',
+/** Convite e fim de luta (REGISTRO §88): a arte do Pesadelo é a moldura do cartão (dono, 01/12); a cena em cima, o texto na janela escura. */
+const NIGHTMARE_ART_CARD: CSSProperties = {
+  background: 'none', boxShadow: 'none', padding: 0, borderRadius: 0, overflow: 'visible', maxHeight: 'none',
+  width: 'min(100%, 360px, calc(90vh * 742 / 1010))',
 };
 
 type Phase = 'intro' | 'fight' | 'won' | 'lost';
@@ -412,38 +413,42 @@ export function NightmareBattle({
     );
   }
 
-  /* O VISOR do diálogo (288 = 144×2): o pet a 128 embaixo à esquerda; na caixa
-     do outro (alto à direita) o espírito 128² a 1× na proposta, a faísca na
-     vitória — nunca sobre o pet (X1); na derrota nada: o pet inteiro, porque
-     nada caiu (JOGO-25). */
-  const otherBox: CSSProperties = { right: 8, top: 12 };
-  const visor = (height: 80 | 72, other: React.ReactNode) => (
-    <GameVisor width={DIALOG_VISOR_W} height={height} scene={sceneBg}>
-      {other}
-      <VisorSprite src={petSprite} alt="" style={{ left: 8, bottom: 8, ...petScaleStyle(petScale) }} data-visor-pet />
-    </GameVisor>
+  /* A criatura na cena da arte: o pet no fim da luta (a faísca na vitória, nunca sobre ele; na derrota ele está inteiro, JOGO-25). */
+  const petNaCena = (extra: React.ReactNode) => (
+    <div className="sm2-pesadelo-cena">
+      {extra}
+      <img src={petSprite} alt="" draggable={false} data-visor-pet style={{ width: 128, height: 128, objectFit: 'contain', imageRendering: 'pixelated', ...petScaleStyle(petScale) }} />
+    </div>
   );
-  const btn = (variant: 'primary' | 'outline'): CSSProperties => ({ ...sm2Button(variant), width: '100%', maxWidth: 260, alignSelf: 'center' });
+  const btn = (variant: 'primary' | 'outline'): CSSProperties => ({ ...sm2Button(variant), width: '100%', maxWidth: 220, alignSelf: 'center', flexShrink: 0 });
 
   return (
     <RitualDialog
       label={title}
       onClose={onClose}
       zIndex={210}
-      maxWidth={340}
+      maxWidth={360}
       closeLabel={isPt ? 'Fechar' : 'Close'}
       closeSide="end"
-      theme={phase === 'intro' ? 'dark' : undefined}
-      style={{ alignItems: 'center', textAlign: 'center', gap: 10, paddingTop: 44, ...(phase === 'intro' ? NIGHTMARE_DARK_CARD : null) }}
+      theme="dark"
+      semMoldura
+      style={NIGHTMARE_ART_CARD}
     >
+      <div className="sm2-pesadelo-popup" data-nightmare-popup={phase}>
+      <img className="sm2-pesadelo-arte" src={popupArt} alt="" draggable={false} />
       {/* ── Convite ─────────────────────────────────────────────────── */}
       {phase === 'intro' && (
         <>
           {wave.length > 0 && (
-            <>
+            <div className="sm2-pesadelo-cena">
               <div className="nm-glitch" data-nightmare-shadow aria-hidden="true">
                 <img className="nm-glitch__img" data-visor-enemy src={wave[0]?.sprite ?? INTRO_FALLBACK} alt="" width={160} height={160} draggable={false} />
               </div>
+            </div>
+          )}
+          <div className="sm2-pesadelo-texto">
+          {wave.length > 0 && (
+            <>
               <h2 style={{ margin: 0, fontFamily: 'var(--sm2-font-display)', fontWeight: 600, fontSize: 'var(--sm2-text-lg)', lineHeight: 'var(--sm2-leading-title)', color: 'var(--sm2-ink)' }}>{isPt ? NIGHTMARE_INTRO_TITLE.pt : NIGHTMARE_INTRO_TITLE.en}</h2>
               <p style={{ ...sm2Text, margin: 0, fontWeight: 600 }} data-nightmare-name>{title}</p>
               <p style={{ ...sm2Text, margin: 0 }} data-nightmare-flavor>{flavor}</p>
@@ -467,13 +472,15 @@ export function NightmareBattle({
               <button type="button" onClick={onClose} style={btn('primary')}>{goodMorning}</button>
             </>
           )}
+          </div>
         </>
       )}
 
       {/* ── Vitória: a faísca no lugar do pesadelo, nunca sobre o pet ── */}
       {phase === 'won' && rewards && (
         <div aria-live="polite" style={{ display: 'contents' }}>
-          {visor(72, <><VisorFx icon="✨" style={{ right: 8, top: 8 }} data-visor-fx="sparkle" /><VisorSparks /></>)}
+          {petNaCena(<><VisorFx icon="✨" style={{ right: 8, top: 8 }} data-visor-fx="sparkle" /><VisorSparks /></>)}
+          <div className="sm2-pesadelo-texto">
           <p style={phaseTitle}>{isPt ? 'Seu Soulmon cuidou da sua noite!' : 'Your Soulmon looked after your night!'}</p>
           <p style={sm2Hint} data-nightmare-end="extinct">{nightmareEndText('extinct', language)}</p>
           <p style={{ ...sm2Text, margin: 0 }}>
@@ -481,17 +488,21 @@ export function NightmareBattle({
             {' '}<RewardPreview mode="after" language={language} items={[{ kind: 'xp', amount: bondXP({ kind: 'nightmareCleared' }) }]} />
           </p>
           <button type="button" onClick={onClose} style={btn('primary')}>{goodMorning}</button>
+          </div>
         </div>
       )}
 
       {/* ── Derrota: só o título e o botão (dono, R6, 19/10/2026) — a frase "nada foi perdido" saiu; a REGRA (perder não custa nada) segue valendo ── */}
       {phase === 'lost' && (
         <div aria-live="polite" style={{ display: 'contents' }}>
-          {visor(72, null)}
+          {petNaCena(null)}
+          <div className="sm2-pesadelo-texto">
           <p style={phaseTitle} data-nightmare-end="faded">{nightmareEndText('faded', language)}</p>
           <button type="button" onClick={onClose} style={btn('primary')}>{goodMorning}</button>
+          </div>
         </div>
       )}
+      </div>
     </RitualDialog>
   );
 }

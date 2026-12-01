@@ -213,7 +213,7 @@ export async function claimFlaskGift(): Promise<{ ok: true; qty: number } | { ok
 }
 
 export type SurveyReply =
-  | { ok: true; done: boolean; element?: string; delivered?: boolean; hasSave?: boolean }
+  | { ok: true; eligible?: boolean; done: boolean; element?: string; delivered?: boolean; hasSave?: boolean }
   | { ok: false; reason: string };
 
 /** QUESTIONÁRIO DA VESCA (`functions/api/_survey.js`): sem `body` consulta; com `body` envia ou confirma. Repetir é seguro (1x no servidor). */

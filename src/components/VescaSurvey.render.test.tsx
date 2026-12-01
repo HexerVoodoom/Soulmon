@@ -5,6 +5,7 @@ import { renderWithCss, installDomGlobals } from '../test/renderEnv';
 import { GameStateProvider, useGameState } from '../contexts/GameStateContext';
 import { STORAGE_KEYS } from '../utils/storageKeys';
 import { SURVEY_GRANT } from '../utils/vescaSurvey';
+import { setTxLanguage } from '../utils/i18n';
 import { VescaSurveyDoor } from './VescaSurvey';
 
 const calls = vi.hoisted(() => ({ fn: vi.fn() }));
@@ -17,7 +18,7 @@ vi.mock('../utils/cloudSave', () => ({
 let inv: Record<string, number> = {};
 let grants: Record<string, true> | undefined;
 function Spy() { const { gameState } = useGameState(); inv = gameState.foodInventory; grants = gameState.grants; return null; }
-const montar = () => renderWithCss(<GameStateProvider><VescaSurveyDoor language="pt-BR" /><Spy /></GameStateProvider>);
+const montar = (lang: 'pt-BR' | 'en-US' = 'pt-BR', onAutoClose?: () => void) => renderWithCss(<GameStateProvider><VescaSurveyDoor language={lang} onAutoClose={onAutoClose} /><Spy /></GameStateProvider>);
 const q = (s: string) => document.querySelector<HTMLInputElement>(s)!;
 const marcar = (pergunta: string, v: string) => fireEvent.click(q(`[data-survey-q="${pergunta}"] input[value="${v}"]`));
 
@@ -28,9 +29,9 @@ describe('Pesquisa da Vesca', () => {
   it('erro de rede mantém as respostas; o reenvio entrega a poção uma vez e confirma', async () => {
     let envios = 0;
     calls.fn.mockImplementation(async (a: string) => {
-      if (a === 'survey') return { ok: true, done: false, hasSave: true };
-      if (a === 'survey-ack') return { ok: true, done: true, delivered: true };
-      return ++envios === 1 ? { ok: false, reason: 'network' } : { ok: true, done: true, element: 'fogo', delivered: false };
+      if (a === 'survey') return { ok: true, eligible: true, done: false, hasSave: true };
+      if (a === 'survey-ack') return { ok: true, eligible: true, done: true, delivered: true };
+      return ++envios === 1 ? { ok: false, reason: 'network' } : { ok: true, eligible: true, done: true, element: 'fogo', delivered: false };
     });
     montar();
     await waitFor(() => expect(q('[data-survey="open"]')).not.toBeNull());
@@ -50,19 +51,58 @@ describe('Pesquisa da Vesca', () => {
     await waitFor(() => expect(calls.fn).toHaveBeenCalledWith('survey-ack', {}));
     expect(inv['potion:fogo']).toBe(1);
     expect(grants?.[SURVEY_GRANT]).toBe(true);
-    expect(q('[data-survey="thanks"]')).not.toBeNull();
+    expect(q('[data-pocao-criada] [data-pocao-texto]')).not.toBeNull();
+    expect(q('[data-survey-send]')).toBeNull();
     expect(calls.fn.mock.calls.filter(c => c[0] === 'survey-ack')).toHaveLength(1);
     expect(calls.fn.mock.calls[1][1].answers).toMatchObject({ nps: '9', favorites: ['tasks', 'focus'], blockers: ['nothing'] });
   });
 
-  it('já respondida e entregue: só o agradecimento, sem poção; sem nuvem: aviso', async () => {
-    calls.fn.mockResolvedValue({ ok: true, done: true, element: 'fogo', delivered: true });
-    montar();
-    await waitFor(() => expect(q('[data-survey="done"]')).not.toBeNull());
-    expect(inv['potion:fogo']).toBeUndefined();
-    cleanup();
-    calls.fn.mockResolvedValue({ ok: false, reason: 'no-save' });
+  it('respondida: a porta some e não entrega de novo; não-beta, erro e sem save de não-beta: nada', async () => {
+    for (const resposta of [
+      { ok: true, eligible: true, done: true, element: 'fogo', delivered: true },
+      { ok: true, eligible: false, done: false, hasSave: true },
+      { ok: false, reason: 'network' },
+    ]) {
+      calls.fn.mockClear(); calls.fn.mockResolvedValue(resposta);
+      montar();
+      await waitFor(() => expect(calls.fn).toHaveBeenCalled());
+      await new Promise(r => setTimeout(r, 0));
+      expect(document.querySelector('[data-survey]')).toBeNull();
+      expect(inv['potion:fogo']).toBeUndefined();
+      cleanup();
+    }
+    calls.fn.mockResolvedValue({ ok: true, eligible: true, done: false, hasSave: false });
     montar();
     await waitFor(() => expect(q('[data-survey="no-save"]')).not.toBeNull());
+  });
+
+  it('beta: cancelar não perde, a porta reabre (PT e EN)', async () => {
+    calls.fn.mockResolvedValue({ ok: true, eligible: true, done: false, hasSave: true });
+    for (const [lang, rotulo] of [['pt-BR', 'Pesquisa da Vesca (ganhe uma poção)'], ['en-US', "Vesca's survey (get a potion)"]] as const) {
+      setTxLanguage(lang);
+      montar(lang);
+      await waitFor(() => expect(q('[data-survey="open"]')?.textContent).toBe(rotulo));
+      fireEvent.click(q('[data-survey="open"]'));
+      fireEvent.click(q('[data-modal-close], [aria-label="Fechar"], [aria-label="Close"]'));
+      expect(document.querySelector('[data-survey-send]')).toBeNull();
+      fireEvent.click(q('[data-survey="open"]'));
+      expect(q('[data-survey-send]')).not.toBeNull();
+      cleanup();
+    }
+  });
+
+  it('abertura automática: abre sem porta e fechar devolve a vez; sem o que mostrar, devolve sozinha', async () => {
+    const fim = vi.fn();
+    calls.fn.mockResolvedValue({ ok: true, eligible: true, done: false, hasSave: true });
+    montar('pt-BR', fim);
+    await waitFor(() => expect(q('[data-survey-send]')).not.toBeNull());
+    expect(document.querySelector('[data-survey="open"]')).toBeNull();
+    fireEvent.click(q('[data-modal-close], [aria-label="Fechar"], [aria-label="Close"]'));
+    expect(fim).toHaveBeenCalled();
+    cleanup(); fim.mockClear();
+    calls.fn.mockResolvedValue({ ok: true, eligible: false, done: false, hasSave: true });
+    montar('pt-BR', fim);
+    await waitFor(() => expect(fim).toHaveBeenCalled());
+    expect(document.querySelector('[data-survey-send]')).toBeNull();
   });
 });

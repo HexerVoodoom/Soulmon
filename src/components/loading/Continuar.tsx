@@ -19,7 +19,7 @@ export function Continuar({ language, onContinuar }: { language: Language; onCon
   }, [resta]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <>
-      {resta > 0 && <span className="sm2-conta" data-conta aria-hidden="true">{resta}</span>}
+      {resta > 0 && <span className="sm2-contagem" data-conta aria-hidden="true">{resta}</span>}
       <button type="button" className="sm2-continuar" data-continuar onClick={e => { e.stopPropagation(); continuar(); }}>
         {language === 'pt-BR' ? 'Toque para continuar' : 'Tap to continue'}
       </button>
