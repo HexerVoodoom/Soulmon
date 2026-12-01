@@ -42,6 +42,7 @@ import { CristalChama } from '../ui/CristalChama';
 import { useDialogA11y } from '../../hooks/useDialogA11y';
 import { isDemoBlockedLot, demoRefusalText } from '../../utils/demoMode';
 import type { BuildingId } from '../../utils/gates';
+import { tx } from '../../utils/i18n';
 
 /** Distância (px) que separa um TOQUE de um ARRASTO. Abaixo disto é toque, e
  *  toque nunca usa o item. */
@@ -322,7 +323,7 @@ export function Mochila({
   // O card de usar: sem o save, um estado neutro (fome vazia, nada no limite) mostra só o que o item dá.
   const agora = Date.now();
   const descSelecionado = (selecionadoVisivel && getFoodDesc(selecionadoVisivel, language))
-    || (isPt ? 'Enche a fome e dá pontos de atributo.' : 'Fills hunger and gives attribute points.');
+    || (tx('Enche a fome e dá pontos de atributo.', 'Fills hunger and gives attribute points.'));
   const previa = selecionadoVisivel ? previewItem({
     healthPoints: 0, maxHealthPoints: 1, energyPoints: 0, hunger: { v: 0, at: agora }, perfectDays: 0, totalXP: 0,
     powerPoints: 999, harmonyPoints: 999, benevolencePoints: 999,
@@ -332,7 +333,7 @@ export function Mochila({
 
   const arrastando = fantasma !== null;
   const nomePet = petName || 'Soulmon';
-  const infoLabel = isPt ? 'Como usar um item' : 'How to use an item';
+  const infoLabel = tx('Como usar um item', 'How to use an item');
   const infoTexto = isPt ? `Arraste até o ${nomePet} pra usar` : `Drag onto ${nomePet} to use`;
   const lang = isPt ? 'pt-BR' as const : 'en-US' as const;
 
@@ -344,16 +345,16 @@ export function Mochila({
       {/* Fechar (X redondo, alvo 44) à ESQUERDA + título no centro; o "i" mora no ornamento da moldura (`ModalFrame info`).
           Sem moldura (kill-switch), o "i" volta para a linha do título. */}
       <div className="sm3-mochila-head">
-        <button type="button" className="sm3-files-fechar" onClick={onClose} aria-label={isPt ? 'Fechar' : 'Close'}>
+        <button type="button" className="sm3-files-fechar" onClick={onClose} aria-label={tx('Fechar', 'Close')}>
           <Icon name="close" size={20} tone="inherit" />
         </button>
-        <h2 className="sm3-mochila-titulo">{isPt ? 'Arquivos' : 'Files'}</h2>
+        <h2 className="sm3-mochila-titulo">{tx('Arquivos', 'Files')}</h2>
         {!emoldurado && (
           <InfoTip language={language} label={infoLabel} align="right">{infoTexto}</InfoTip>
         )}
       </div>
 
-        <div className="sm3-mochila-abas" role="tablist" aria-label={isPt ? 'Tipos de item' : 'Item types'} onKeyDown={onAbasKeyDown}>
+        <div className="sm3-mochila-abas" role="tablist" aria-label={tx('Tipos de item', 'Item types')} onKeyDown={onAbasKeyDown}>
           {ABAS.map(t => (
             <button
               key={t.id}
@@ -381,9 +382,7 @@ export function Mochila({
         >
           {lista.length === 0 && aba === 'comida' ? (
             <p className="sm3-mochila-vazia" data-mochila-vazia>
-              {isPt
-                ? 'Nada por aqui. Complete tarefas pra ganhar comida.'
-                : 'Nothing here yet. Complete tasks to earn food.'}
+              {tx('Nada por aqui. Complete tarefas pra ganhar comida.', 'Nothing here yet. Complete tasks to earn food.')}
             </p>
           ) : (
             lista.length > 0 && <div className="sm3-mochila-grade">
@@ -425,13 +424,13 @@ export function Mochila({
 
           {aba === 'especiais' && lista.length === 0 && (
             <p className="sm3-mochila-vazia" data-mochila-vazia>
-              {isPt ? 'Nenhum item especial ainda. Os especiais vêm da Fenda.' : 'No special items yet. Specials come from the Rift.'}
+              {tx('Nenhum item especial ainda. Os especiais vêm da Fenda.', 'No special items yet. Specials come from the Rift.')}
             </p>
           )}
 
           {aba === 'materiais' && listaMateriais.length > 0 && (
-            <section className="sm3-materiais" data-mochila-materiais aria-label={isPt ? 'Materiais' : 'Materials'}>
-              <h3 className="sm3-materiais-titulo sm2-sr-only">{isPt ? 'Materiais' : 'Materials'}</h3>
+            <section className="sm3-materiais" data-mochila-materiais aria-label={tx('Materiais', 'Materials')}>
+              <h3 className="sm3-materiais-titulo sm2-sr-only">{tx('Materiais', 'Materials')}</h3>
               <ul className="sm3-materiais-lista">
                 {listaMateriais.map(m => {
                   const n = materials?.[m.id] ?? 0;
@@ -480,9 +479,9 @@ export function Mochila({
                   return (
                     <div ref={popRef} id="sm3-material-pop" className="sm3-material-pop" data-material-pop={extra.id} role="group" aria-label={nome}>
                       <p className="sm3-material-pop-nome"><span aria-hidden="true">{extra.icon}</span> {nome} <span className="sm2-num">×{extraQty(extra.id)}</span></p>
-                      <p className="sm3-material-pop-texto" data-material-where><strong>{isPt ? 'Encontrado em' : 'Found at'}</strong> {g.sources}</p>
+                      <p className="sm3-material-pop-texto" data-material-where><strong>{tx('Encontrado em', 'Found at')}</strong> {g.sources}</p>
                       {g.uses.length > 0
-                        ? <p className="sm3-material-pop-texto" data-material-use><strong>{isPt ? 'Usar em' : 'Use'}</strong> {g.uses.join(', ')}</p>
+                        ? <p className="sm3-material-pop-texto" data-material-use><strong>{tx('Usar em', 'Use')}</strong> {g.uses.join(', ')}</p>
                         : <p className="sm3-material-pop-texto" data-material-use data-material-no-use>{g.usoAinda}</p>}
                     </div>
                   );
@@ -496,9 +495,9 @@ export function Mochila({
                 return (
                   <div ref={popRef} id="sm3-material-pop" className="sm3-material-pop" data-material-pop={m.id} role="group" aria-label={nome}>
                     <p className="sm3-material-pop-nome"><MaterialIcon id={m.id} emoji={m.icon} size={20} /> {nome} <span className="sm2-num">×{materials?.[m.id] ?? 0}</span></p>
-                    <p className="sm3-material-pop-texto" data-material-where><strong>{isPt ? 'Encontrado em' : 'Found at'}</strong> {g.sources}</p>
+                    <p className="sm3-material-pop-texto" data-material-where><strong>{tx('Encontrado em', 'Found at')}</strong> {g.sources}</p>
                     {g.uses.length > 0
-                      ? <p className="sm3-material-pop-texto" data-material-use><strong>{isPt ? 'Usar em' : 'Use'}</strong> {g.uses.join(', ')}</p>
+                      ? <p className="sm3-material-pop-texto" data-material-use><strong>{tx('Usar em', 'Use')}</strong> {g.uses.join(', ')}</p>
                       : <p className="sm3-material-pop-texto" data-material-use data-material-no-use>{g.usoAinda}</p>}
                     {bloqueado
                       ? <p className="sm3-material-pop-texto" data-material-demo>{demoRefusalText(isPt)}</p>
@@ -506,7 +505,7 @@ export function Mochila({
                         <button type="button" style={sm2Button('primary', false, 'sm')} data-material-go={m.building}
                           aria-label={isPt ? `Ir para ${lugar}` : `Go to ${lugar}`}
                           onClick={() => { setMatAberto(null); onClose(); onGoToBuilding(m.building); }}>
-                          {isPt ? 'Ir lá' : 'Go there'}
+                          {tx('Ir lá', 'Go there')}
                         </button>
                       )}
                   </div>
@@ -529,7 +528,7 @@ export function Mochila({
                   : `Use ${getFileName(selecionadoVisivel, language)}`}
                 onClick={() => usarComTrava(selecionadoVisivel)}
               >
-                {isPt ? 'Usar' : 'Use'}
+                {tx('Usar', 'Use')}
               </button>
               {previa && (
                 <div className="sm3-mochila-usar-desc" data-mochila-efeito style={{ flex: '1 0 100%', minWidth: 0 }}>
@@ -546,7 +545,7 @@ export function Mochila({
     ref: dialogRef,
     role: 'dialog' as const,
     'aria-modal': true,
-    'aria-label': isPt ? 'Arquivos' : 'Files',
+    'aria-label': tx('Arquivos', 'Files'),
   };
 
   return (

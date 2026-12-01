@@ -4,6 +4,7 @@ import { missionLive, strollLineState } from '../../utils/travessiasSave';
 import { travessiaTitle } from '../../utils/travessiaTitles';
 import { sm2Button } from '../form/FormKit';
 import { ClaimButton, MissionCard, type MissionEntry } from './MissionCard';
+import { tx } from '../../utils/i18n';
 
 /**
  * A LINHA "Stroll" do menu de Missões da Home (07/10/2026, "Stroll fica com o NPC"; REGISTRO §413, 16/11/2026).
@@ -36,11 +37,11 @@ export function strollEntries({ language, crossings, todayKey, onClaim, onDone, 
   const title = escolhido
     ? (
       <>
-        <span data-stroll-word style={{ color: 'var(--sm2-primary-ink)' }}>{isPt ? 'Passeio' : 'Stroll'}</span>
+        <span data-stroll-word style={{ color: 'var(--sm2-primary-ink)' }}>{tx('Passeio', 'Stroll')}</span>
         {` · ${escolhido}`}
       </>
     )
-    : (isPt ? 'Faça um passeio' : 'Take a stroll');
+    : (tx('Faça um passeio', 'Take a stroll'));
   return [{
     key: 'stroll',
     state,
@@ -51,12 +52,12 @@ export function strollEntries({ language, crossings, todayKey, onClaim, onDone, 
         attrs={{ 'data-stroll-line': '', 'data-status': st }}
         status={state}
         title={title}
-        desc={escolhido ? undefined : (isPt ? 'A aventura acontece no lote do Passeio.' : 'The adventure happens at the Stroll lot.')}
+        desc={escolhido ? undefined : (tx('A aventura acontece no lote do Passeio.', 'The adventure happens at the Stroll lot.'))}
         onGo={onGo}
         goAttr="data-stroll-go"
         action={<ClaimButton language={language} attrs={{ 'data-claim': 'stroll' }} onClick={onClaim} />}
         openAction={escolhido && onDone
-          ? <button type="button" data-stroll-done style={sm2Button('primary', false, 'sm')} onClick={onDone}>{isPt ? 'Feito' : 'Done'}</button>
+          ? <button type="button" data-stroll-done style={sm2Button('primary', false, 'sm')} onClick={onDone}>{tx('Feito', 'Done')}</button>
           : undefined}
       />
     ),

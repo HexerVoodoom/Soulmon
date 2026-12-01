@@ -11,6 +11,7 @@ import type { QuestMark as MissionMarkKind } from '../../utils/questMarks';
 import { Icon } from '../ui/Icon';
 import { lotIconArt, lotIconName } from '../../utils/lotIcons';
 import { LockBadge, LockNotice, lockLabel } from '../ui/LockBadge';
+import { tx } from '../../utils/i18n';
 
 /**
  * O MOLDE DE UMA ÁREA (minimal-ui F4) — reusado pelas 6 áreas do Mapa.
@@ -329,11 +330,11 @@ export function AreaScene({ areaId, language, lots, background, notice, onNotice
             color: 'var(--sm2-muted, var(--sm2-ink))', fontFamily: 'var(--sm2-font-text)', fontSize: 'var(--sm2-text-sm)',
           }}
         >
-          {isPt ? 'Em breve, mais coisas por aqui.' : 'More things coming here soon.'}
+          {tx('Em breve, mais coisas por aqui.', 'More things coming here soon.')}
         </p>
       )}
 
-      {notice && <LockNotice text={notice} onClose={onNoticeClose} closeLabel={language === 'pt-BR' ? 'Fechar aviso' : 'Close notice'} />}
+      {notice && <LockNotice text={notice} onClose={onNoticeClose} closeLabel={tx('Fechar aviso', 'Close notice')} />}
 
       {children}
     </div>

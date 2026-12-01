@@ -7,6 +7,7 @@ import { strollEntries } from './StrollQuestLine';
 import { buildingQuestEntries, type BuildingQuestsProps } from './BuildingQuestList';
 import { dailyMissionEntries, type DailyMissionsProps } from './DailyMissionList';
 import { specialMissionEntries, type SpecialMissionProps } from './SpecialMissionCard';
+import { tx } from '../../utils/i18n';
 
 /**
  * O QUADRO DA ABA DIÁRIAS (revisão do dono, 20/10/2026): UM `<ul>` com tudo de "Hoje". Ordem (`layoutMissionBoard`):
@@ -39,7 +40,7 @@ export function DailyMissionBoard({ language, special, crossings, todayKey, onCl
     <MissionCardList attrs={{ 'data-daily-board': '' }}>
       {top.length > 0 && (
         <li data-special-label="" style={{ ...sm2Hint, listStyle: 'none', margin: 0, padding: 0 }}>
-          {isPt ? 'Missão especial' : 'Special mission'}
+          {tx('Missão especial', 'Special mission')}
         </li>
       )}
       {top.map(e => e.node)}
