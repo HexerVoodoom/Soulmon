@@ -83,6 +83,7 @@ async function reconcileToken(env, purchaseToken, kind) {
     return { status: 200, outcome: 'unclaimed' };
   }
 
+  if (owner === CLAIM_EXCLUIDA) return { status: 200, outcome: 'ignored-deleted' }; // conta excluída: nada a gravar
   // Sem id de conta na resposta (recompra pela Play, antes OU depois do ack), o dono é o do claim da cadeia.
   const read = interpretSubscription(got.sub, { saveId: owner, expiredOwner: owner });
   if (!read.ok) return { status: 200, outcome: `ignored-${read.reason}` };
