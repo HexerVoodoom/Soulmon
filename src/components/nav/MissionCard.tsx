@@ -6,6 +6,7 @@ import { Icon } from '../ui/Icon';
 import { sm2Button, sm2Hint, sm2Text } from '../form/FormKit';
 import { MissionMark } from '../play/MissionMark';
 import type { MissionGiver } from './npcGiver';
+import { tx } from '../../utils/i18n';
 
 /**
  * COMO UMA MISSÃO SE MOVE (dono, 14/10/2026, REGISTRO §62): quem renderiza a lista recebe isto e só pergunta por alvo.
@@ -109,7 +110,7 @@ export function MissionCard({ language, attrs, status, title, desc, progress, re
         {reward && (quiet || rewardAlways || status === 'ready') && <p data-mission-reward-text style={{ ...sm2Hint, margin: 0 }}>{reward}</p>}
         {giver && (
           <p data-mission-giver style={{ ...sm2Hint, margin: 0 }}>
-            <span>{isPt ? 'Com ' : 'From '}{giver.name}</span>
+            <span>{tx('Com ', 'From ')}{giver.name}</span>
           </p>
         )}
         {lockNote && !claimed && <p data-mission-lock style={{ ...sm2Hint, margin: 0 }}>{lockNote}</p>}
@@ -118,7 +119,7 @@ export function MissionCard({ language, attrs, status, title, desc, progress, re
         {status === 'ready' && !quiet && <MissionMark kind="ready" tone="gold" size={24} isPt={isPt} />}
         {status === 'ready' && action}
         {status === 'open' && openAction}
-        {claimed && <span style={{ fontSize: 'var(--sm2-text-sm)', color: 'var(--sm2-muted)' }}>{quiet ? (isPt ? 'Feita' : 'Done') : (isPt ? 'Resgatada' : 'Claimed')}</span>}
+        {claimed && <span style={{ fontSize: 'var(--sm2-text-sm)', color: 'var(--sm2-muted)' }}>{quiet ? (tx('Feita', 'Done')) : (tx('Resgatada', 'Claimed'))}</span>}
       </div>
       {/* Retrato de PERFIL do NPC (12/11/2026, pedido do dono): quadrado, foco no ROSTO (topo do busto), à direita do cartão. Sem NPC, não existe. */}
       {giver && (
@@ -138,5 +139,5 @@ export function MissionCardList({ children, attrs }: { children: ReactNode; attr
 
 /** O botão de Resgatar padrão. */
 export function ClaimButton({ language, attrs, onClick }: { language: Language; attrs?: Record<string, string>; onClick: () => void }) {
-  return <button type="button" style={sm2Button('primary', false, 'sm')} {...attrs} onClick={onClick}>{language === 'pt-BR' ? 'Resgatar' : 'Claim'}</button>;
+  return <button type="button" style={sm2Button('primary', false, 'sm')} {...attrs} onClick={onClick}>{tx('Resgatar', 'Claim')}</button>;
 }

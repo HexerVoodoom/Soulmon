@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react';
 import { placaMadeira } from '../../assets/soulmon/icones-ui';
 import { formatEnergyEta } from '../../utils/hunger';
 import type { Language } from '../../utils/i18n';
+import { tx } from '../../utils/i18n';
 
 /**
  * A PLACA DE MADEIRA da Home: "In Dungeon" + o tempo que falta para ele voltar (beta-2 6.2; antes: "Estou na masmorra, volto logo",
@@ -43,11 +44,11 @@ export function DungeonSign({ language, onTap, returnInMs }: { language: Languag
   const hasTime = typeof returnInMs === 'number' && Number.isFinite(returnInMs);
   const back = hasTime && (returnInMs as number) <= 0;
   // Já voltou: o TÍTULO muda (F2 do crítico: "In Dungeon" + "Back" se contradizia); a segunda linha completa a frase.
-  const label = back ? (isPt ? 'Voltou' : 'Back') : (isPt ? 'Na Fenda' : 'In the Rift');
-  const time = hasTime ? (back ? (isPt ? 'da Fenda' : 'from the Rift') : formatEnergyEta(returnInMs as number, isPt)) : null;
+  const label = back ? (tx('Voltou', 'Back')) : (tx('Na Fenda', 'In the Rift'));
+  const time = hasTime ? (back ? (tx('da Fenda', 'from the Rift')) : formatEnergyEta(returnInMs as number, isPt)) : null;
   const aria = back
-    ? `${label} ${time}. ${isPt ? 'Toque para receber' : 'Tap to welcome him'}`
-    : `${label}${time ? `, ${isPt ? `volta em ${time}` : `back in ${time}`}` : ''}. ${isPt ? 'Toque para ver' : 'Tap for details'}`;
+    ? `${label} ${time}. ${tx('Toque para receber', 'Tap to welcome him')}`
+    : `${label}${time ? `, ${isPt ? `volta em ${time}` : `back in ${time}`}` : ''}. ${tx('Toque para ver', 'Tap for details')}`;
   return (
     <div data-pet-masmorra style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', pointerEvents: 'auto' }}>
       {/* alvo de toque ≥ 44: a placa tem 120×70 */}

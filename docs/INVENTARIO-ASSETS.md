@@ -622,3 +622,8 @@ atal-guardado\`.
 ## Telas de loading: onde está cada arte (01/12/2026)
 
 Toda tela de loading usa o `ui/Loader` (texto pixel + barra segmentada) na mesma posição; só o fundo muda. Artes em `src/assets/brand/`: abertura = `temporada/preludio-{pt,en}.webp` (até 31/12) e o vídeo `intro.mp4` + `intro-poster.webp` (fora da temporada); combates = `combate/loading-{arena,masmorra,fenda,barrage,fusion,guerra,bosque,pesadelo}.webp`; dicas do mês = `sazonal/loading-dicas-12.webp` (retirada do repo em 30/11, guardada fora). Fundo claro da Home: sem arte, é a cor `--sm2-home-marfim` (#EDEBE4); a textura `home-scene-texture.webp` só vale no tema escuro.
+
+## P6, 01/12/2026: arte do Natal grátis (dezembro)
+
+- `backgrounds/natal-fundo.webp` (+ miniatura e widget Android), `decor/furn-natal-caixa.png`, `decor/furn-natal-caixas.png` e `soulmon/molduras/natal-moldura.png` (+ `molduras-redondas/natal-moldura.png`, alfa binário): arte final aprovada pelo dono, de `E:\Soulmon-assets
+atalinal(-leve)\`. Tabela de nomes e origens em `docs/design/ARTE-NATAL.md` (§P3-NATAL). Prêmios do evento, nunca à venda.

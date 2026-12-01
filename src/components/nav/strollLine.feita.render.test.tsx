@@ -4,7 +4,8 @@
  * (pela Home OU pelo NPC, o mesmo `applyStrollNow`) FICA marcado como feito na lista, e no dia seguinte a marca some.
  */
 import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
-import { cleanup, render, waitFor } from '@testing-library/react';
+import { cleanup, waitFor } from '@testing-library/react';
+import { render } from '../../test/renderTx';
 import { MissionsSheet } from './MissionsSheet';
 import { dailyOffer } from '../../utils/travessias';
 import { CROSSINGS_EMPTY, type CrossingsState } from '../../types/travessias';

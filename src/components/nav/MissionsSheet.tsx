@@ -16,6 +16,7 @@ import type { MissionNav } from './MissionCard';
 import type { SpecialMissionProps } from './SpecialMissionCard';
 import { FirstDayCard } from '../FirstDayCard';
 import type { FirstDayProgress } from '../../utils/firstDay';
+import { tx } from '../../utils/i18n';
 
 const WeeklyMissionList = lazy(() => import('../mercado/ShopShelf').then(m => ({ default: m.WeeklyMissionList })));
 const ConquistasSheet = lazy(() => import('../mercado/MercadoSheets').then(m => ({ default: m.ConquistasSheet })));
@@ -83,23 +84,23 @@ export function MissionsSheet({ initialTab = 'daily', open, onClose, language, c
     achievements: marks.conquistas,
   };
   const names: Record<MissionsTab, string> = {
-    daily: isPt ? 'Diárias' : 'Dailies',
-    weekly: isPt ? 'Semanal' : 'Weekly',
-    achievements: isPt ? 'Conquistas' : 'Achievements',
+    daily: tx('Diárias', 'Dailies'),
+    weekly: tx('Semanal', 'Weekly'),
+    achievements: tx('Conquistas', 'Achievements'),
   };
   if (!open) return null;
   /* O MESMO molde dos prédios (`AreaSheet`): NPC grande por cima da folha, por fora, com a fala (pedido do dono, 27/10/2026). O wrapper `fixed` é o de `DailyReportModal`, já que aqui não há a cena. */
   return (
     <div data-missions-frame style={{ position: 'fixed', inset: 0, zIndex: 200 }}>
     <AreaSheet fundoVazio
-      open={open} title={isPt ? 'Missões' : 'Missions'} onClose={onClose} language={language}
-      closeLabel={isPt ? 'Fechar' : 'Close'}
+      open={open} title={tx('Missões', 'Missions')} onClose={onClose} language={language}
+      closeLabel={tx('Fechar', 'Close')}
       npcArt={FUNCTION_NPC_ART.onboarding} npcVoice={functionNpcVoice('onboarding', language)}
     >
       <div data-missions-sheet={tab}>
         <PixelTabs
           variant="compact"
-          ariaLabel={isPt ? 'Tipos de missão' : 'Mission types'}
+          ariaLabel={tx('Tipos de missão', 'Mission types')}
           value={tab}
           onChange={go}
           style={{ marginBottom: 12 }}
@@ -132,18 +133,18 @@ export function MissionsSheet({ initialTab = 'daily', open, onClose, language, c
             {seen.has('daily') && (
               <div role="tabpanel" hidden={tab !== 'daily'} data-missions-panel="daily">
                 {firstDay && (
-                  <Section title={isPt ? 'Primeiro dia' : 'First day'} mark={marks.firstDay ?? null} isPt={isPt} id="first-day">
+                  <Section title={tx('Primeiro dia', 'First day')} mark={marks.firstDay ?? null} isPt={isPt} id="first-day">
                     <FirstDayCard progress={firstDay} language={language} />
                   </Section>
                 )}
-                <Section title={isPt ? 'Hoje' : 'Today'} mark={marks.daily} glyph={false} isPt={isPt} id="daily">
+                <Section title={tx('Hoje', 'Today')} mark={marks.daily} glyph={false} isPt={isPt} id="daily">
                   <DailyMissionBoard
                     language={language} special={special} crossings={crossings} todayKey={todayKey} hideStroll={Boolean(firstDay)}
                     onClaimStroll={onClaimStroll} onDoneStroll={onDoneStroll} onGoStroll={onGoStroll} buildings={buildings} dailies={dailies} nav={nav}
                   />
                 </Section>
                 {firsts && !allFirstTimesClaimed(firsts.state, firsts.bondLevel) && (
-                  <Section title={isPt ? 'Primeiras vezes' : 'First times'} mark={marks.firsts ?? null} glyph={false} isPt={isPt} id="first-times">
+                  <Section title={tx('Primeiras vezes', 'First times')} mark={marks.firsts ?? null} glyph={false} isPt={isPt} id="first-times">
                     <FirstTimesList language={language} {...firsts} nav={nav} />
                   </Section>
                 )}
@@ -151,16 +152,16 @@ export function MissionsSheet({ initialTab = 'daily', open, onClose, language, c
             )}
             {seen.has('weekly') && (
               <div role="tabpanel" hidden={tab !== 'weekly'} data-missions-panel="weekly">
-                <Section title={isPt ? 'Esta semana' : 'This week'} mark={marks.torneio} glyph={false} isPt={isPt} id="weekly">
+                <Section title={tx('Esta semana', 'This week')} mark={marks.torneio} glyph={false} isPt={isPt} id="weekly">
                   <WeeklyMissionList language={language} weeklyMissions={weekly} onClaimWeekly={onClaimWeekly} nav={nav} />
                 </Section>
               </div>
             )}
             {seen.has('achievements') && (
               <div role="tabpanel" hidden={tab !== 'achievements'} data-missions-panel="achievements">
-                <Section title={isPt ? 'Conquistas' : 'Achievements'} mark={marks.conquistas} isPt={isPt} id="achievements">
+                <Section title={tx('Conquistas', 'Achievements')} mark={marks.conquistas} isPt={isPt} id="achievements">
                   <p data-achievements-hint style={{ margin: '0 0 8px', fontSize: 'var(--sm2-text-sm)', color: 'var(--sm2-muted)' }}>
-                    {isPt ? 'Cumpra, resgate aqui e compre o item no Mercado, prédio Conquistas. Resgatar só libera a compra.' : 'Complete it, claim it here, then buy the item at the Market, Achievements building. Claiming only unlocks buying.'}
+                    {tx('Cumpra, resgate aqui e compre o item no Mercado, prédio Conquistas. Resgatar só libera a compra.', 'Complete it, claim it here, then buy the item at the Market, Achievements building. Claiming only unlocks buying.')}
                   </p>
                   <ConquistasSheet language={language} missionProgress={missionProgress} claimed={missionsClaimed} onClaim={onClaimMission} nav={nav} />
                 </Section>

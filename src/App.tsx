@@ -1466,7 +1466,7 @@ export default function App() {
   // `<html lang>` acompanha o idioma do app (QA L09-01): leitor de tela e
   // hifenização escolhem a voz/regra pelo atributo, e o HTML nasce `en`.
   useEffect(() => {
-    document.documentElement.lang = language === 'pt-BR' ? 'pt-BR' : 'en';
+    if (!document.documentElement.dataset.locale) document.documentElement.lang = language === 'pt-BR' ? 'pt-BR' : 'en'; // idioma extra já pôs o seu
   }, [language]);
   // Os hábitos semente da demo acompanham o idioma (QA L05-08): trocar o idioma depois de criar a demo deixava
   // "Drink a glass of water" numa UI em português. Só toca o nome idêntico ao semente do outro idioma.
