@@ -618,3 +618,7 @@ atal-guardado\`.
 ## Loading do Pesadelo (01/12/2026)
 
 `src/assets/brand/combate/loading-pesadelo.webp` = `E:\Soulmon-assets\p6-lote11\pesadelo\loading-pesadelo-v3.webp` (aprovada pelo dono): a v1 roxa sobre a v2 azul (ChatGPT), a 30% e deslocada.
+
+## Dano contínuo: sangramento (01/12/2026)
+
+Os 4 visuais do dano contínuo usam arte que já existia: queimadura (`st-queimadura`, `fx-queimadura-loop-sheet`), veneno (`st-veneno`, `fx-veneno-loop-sheet`), maldição (`st-maldicao`, `fx-maldicao-loop-sheet`) e sangramento, que reusa `st-dot` e `fx-dot-loop-sheet` (corte vermelho com gota). Não há peça própria de sangramento; se o dono quiser, entra em `docs/ASSETS-A-GERAR.md`.

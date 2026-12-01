@@ -3651,6 +3651,12 @@ intersticiais, sempre DEPOIS do sonho (dois modais empilhados fazem o de cima
 roubar o clique do de baixo). Sem janela de horas desde o §149: o portão é
 `nightmareGateOpen` em `src/utils/nightmareWake.ts`.
 
+**A arte do Pesadelo (01/12/2026, dono; REGISTRO §P-PESADELO-ARTE).** `popup-pesadelo-v3.webp` é a moldura dos DOIS modais do
+Pesadelo: o convite ("Encarar o pesadelo") e o fim de luta (vitória, "Bom dia!"; derrota, "o pesadelo desvaneceu, mas continua à
+espreita"). A cena de cima mostra a criatura da noite no convite e o Soulmon no fim; o texto vive na janela escura de baixo. A
+tela de ENTRADA (loading) tem arte própria e diferente, `loading-pesadelo.webp` (tela cheia, via `EntradaCombate`): são duas
+peças, não troque uma pela outra.
+
 ---
 
 <a id="aventura"></a>
@@ -4870,6 +4876,20 @@ que é convite e não tranca, e uma faixa que mede o jogador contra ele mesmo
 **rodada** (quando há mais gente), a **faixa** (a leitura do jogador contra ele
 mesmo), a **partida** (o que o servidor resolve e cobra) e a **Arena** (um
 minijogo à parte, que só empresta o nome). Cada uma abaixo.
+
+### Emenda 01/12/2026: rankings fechados até 02/12 00:01 (BRT)
+
+Depois do reset geral (§P5-RESET-GERAL), o dono fechou TODOS os rankings até **02/12/2026 00:01 BRT** (`RANKED_REABRE_MS`, `functions/api/_resetGeral.js`; regra única `rankedFechado(agora)`). A season de dezembro (`2026-12`) segue até o último dia do mês; o contador "N dias restantes" só volta na reabertura (30 dias).
+
+- **Servidor:** `duelStart` e `match` do Torneio respondem 403 `ranked closed` (com `reopensAt`); `/api/rankings` POST responde igual e `submitScore` (`_rankings.js`) não grava nada de nenhum jogo, nem de simulado. Leituras (`opponents`, `rank`, `GET rankings`) seguem abertas.
+- **Cliente:** a aba Ranqueada mostra "A Ranqueada volta em 02/12 às 00:01 (horário de Brasília). O Treino segue aberto." no lugar da lista; o `RankingPanel` dos minijogos, da Fusão PvP e do Endless Rift mostra "Ranking fechado: abre em 02/12 às 00:01" e não envia o placar. Jogar continua (a Fusão PvP ainda paga Bits e Honra).
+- **Cartões do Torneio** mostram só a Honra (o XP de Vínculo segue sendo pago, e a tela de resultado o mostra); a recompensa fica sob o nome do oponente (`EscolhaLinha`).
+- **Limites conhecidos:** a profundidade do Rift feita durante a trava fica no save e pode ser enviada depois da reabertura; placares gravados antes da trava permanecem.
+- Testes: `functions/api/rankedTrava.test.js`, `RankingPanel.fechado.render.test.tsx`. Nos testes a trava vem desligada (`VITEST`); `setTravaRanked(true)` a liga.
+
+### Guerra de Clãs: o resultado (01/12/2026, #1444)
+
+A sala da Guerra mostra o resultado em DUAS linhas: a frase ("Seu clã venceu a guerra!", "Empate com {nome}!", "{nome} venceu a guerra!") e "Recompensa: {n} de seiva", com `n` = `WAR_PTS[resultado]` × tamanho do esquadrão (vitória 24, empate 12, derrota 8 por pessoa; perder nunca rende zero). As marcas dos duelos ficam em linha. `WAR_PTS` mora em `functions/api/_guerraPts.js`; `GuildSheet.tsx` guarda o espelho `SEIVA_DA_GUERRA` e o teste da sala confere os dois.
 
 ### A rodada
 
@@ -6421,6 +6441,17 @@ Tudo abaixo é o que o código de `62f204e1b` faz. Decisões: `REGISTRO-DE-DECIS
 **🏟️ Arena em escada (§222, §240).** `arenaLadder` (save) soma 1 por run VENCIDA; derrota, empate e sair seguram. `arenaLadderStage`: 0–4 só Rookies; a partir de 5, um Champion a mais por degrau (5/8/11/14/17) subindo de trás para a frente; 20–32 o mesmo com Ultimate. Força = 1 + 0,0025 por vitória (teto em 32, ×1,08) com piso por estágio `ARENA_STAGE_FLOOR` (rookie 1, champion 1,07, ultimate 1,08). Ramo (`RAMO_CHANCE` = 1/3) só em rodada Ultimate; paralelo com `ARENA_PARALELO_CHANCE` = 1/6 quando o elemento da run é componente. Zero `rng` a mais. O servidor só deixa o valor crescer (`enforceArenaLadder`). **Chefe Ultra (10/11/2026, dono):** com `arenaLadder` ≥ `ARENA_CHEFE_ULTRA_MIN_LADDER` (32, o topo: todas as rodadas em Ultimate) a rodada 5 (boss) tem 1 chance em 4 (`ARENA_CHEFE_ULTRA_CHANCE`) de ser o Ultra de Mareoror ou Salsolura (50/50; `ARENA_CHEFES_ULTRA`, elemento `vapor`), com hp ×1,5 e dano ×1,25 sobre o chefe comum (`ARENA_CHEFE_ULTRA_MULT`); abaixo de 32 nunca aparece e o sorteio não muda. Fora do Desgarrado/combinada; sem recompensa nova (paga como o boss: 16 pontos, drop mega).
 
 **⚔️ Combate.** Cada elemento tem efeito real (`elementEffects.ts`, `TABELA` + `TABELA_11`, §228/§236): lentidão (Ar, Gravidade, Tempo, Industrial, Espaço), silêncio (Som, Luz, Eletricidade, Marcial, Arcano), cura contínua (Vida, Planta, Fada, Vigor); queimadura e veneno ficam só visuais; PvP não ganha regra nova. **Turno do afetado (§334, 13/11/2026):** DoT (veneno, queimadura, dano contínuo) e cura contínua tocam no COMEÇO de cada ação de QUEM OS CARREGA (golpe básico OU especial: "Sim, o especial também"), antes de ela sair, por 3 ações dele; DoT primeiro, depois a cura; quem cai no tick não golpeia nem lança. Veneno no PvE retunado para vencer pelo menos tanto quanto o dano direto: `PVE_FAMILY_POWER.arena.dot` = 1,11, `dungeon.dot` = 1,1, `pesadelo.dot` = 1,4 (vetor próprio do Pesadelo); no 1v1 `SPECIAL_POWER.dot` = 1,14. Vale em todos os modos, inclusive no servidor (duelo, Guerra, Feira). O efeito depende do elemento do ESPECIAL. Corte × concussão (`golpeImpacto.ts`, §227) é só visual, por elemento (Ar 75/25 corte, Terra 25/75); o ataque à distância de corte lança a lâmina e cresce com a perspectiva (`projetilEscala.ts`: esfera 1,00→1,10 do usuário ao inimigo; corte à distância 0,05→1,00 nos dois sentidos, `CUT_START` = 0,05). Cura do especial: `PVE_FAMILY_POWER.dungeon.heal` = 0,88. Elemento combinado por estágio (§232/§237): % de 1/2/3/4 componentes Rookie 95/5/0/0 até Ultra 5/10/25/60 (`elementoCombinado.ts`; sorte fixa por Soulmon; renascer dá sorte nova); 59 curados (205–207 promovidos, 262–267 novos); `ELEMENT_DEX_MAX` = 270.
+
+**🩸 Dano contínuo: 4 visuais por elemento (01/12/2026, dono; REGISTRO §P-DOT-4-VISUAIS).** Só aparência: a mecânica do `dot` e as chances não mudam. O elemento do especial escolhe o selo, o glifo e a folha do marcador (`elementEffects.ts` `DOT_POR_ELEMENTO` → `combatFx.ts` `STATUS_FX`):
+
+| Visual (EN / PT) | Elementos base |
+|---|---|
+| Burn / Queimadura | fogo, luz, eletricidade, industrial |
+| Poison / Veneno | planta, vileza, água, terra |
+| Bleeding / Sangramento | marcial, vigor, ar, som, gravidade, vida |
+| Cursed / Maldição | sombra, morte, arcano, tempo, espaço, fada |
+
+Derivados e triplos herdam do 1º componente (exceções antigas `veneno` e `ácido` = veneno). Vale para o Soulmon, para o inimigo (pelo elemento do golpe dele) e para o Duelo. A maldição de dano contínuo é o `maldicao` com a variante `continua` (o contador do DoT); a de defesa segue como antes. O sangramento reusa a arte do DoT genérico (corte vermelho com gota). Golpe sem elemento conhecido mantém o selo genérico "Dano contínuo". Régua: `src/utils/combate/dotVisual.test.ts` (os 273 elementos).
 
 **🔧 Chips e loja.** O Chip Triplo saiu da loja (quem tem segue usando); entram os Chips Redutores (−3, `REDUCE_CHIP_BOOST`, 360 Bits, limite próprio `chipsReduceStage`). Cenários ×2/×3/×5 e decoração 2×/3×/5× (`decorPrices.ts`); item de loja e moldura com `element` só aparecem para aquele elemento. Molduras do widget por elemento base (`widgetFrames.ts`; arquivo ausente = casco padrão). Nome do especial escolhido pelo jogador (20 caracteres, 1 troca por semana, filtro de palavrão no servidor, `_especialNomeRegra.js`).
 

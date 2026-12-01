@@ -199,7 +199,7 @@ Helper de `/api/app-config` (11/11/2026): `appVersionConfig(env)` devolve `{minV
 
 ### `functions/api/_resetGeral.js`
 
-Reset geral de 01/12/2026 (regra única, servidor e app). `RESET_GERAL_ID`, `RESET_GERAL_CORTE_MS` (01/12 00:00 BRT), `precisaDoResetGeral`, `aplicarResetGeral` (idempotente pela flag `grants`; volta ao BB, zera gauge, Vínculo e talentos; mantém formas, Bits, itens, essências) e `temResetGeral`. `save.js` copia o raw para `prereset:<saveId>` (90 dias) antes de gravar e recusa (409) POST sem a flag sobre save resetado. `setResetGeral` só para testes (desligado no vitest).
+Reset geral de 01/12/2026 (regra única, servidor e app). `RESET_GERAL_ID`, `RESET_GERAL_CORTE_MS` (01/12 00:00 BRT), `precisaDoResetGeral`, `aplicarResetGeral` (idempotente pela flag `grants`; volta ao BB, zera gauge, Vínculo e talentos; mantém formas, Bits, itens, essências) e `temResetGeral`. `save.js` copia o raw para `prereset:<saveId>` (90 dias) antes de gravar e recusa (409) POST sem a flag sobre save resetado. `setResetGeral` só para testes (desligado no vitest). **Ranqueada fechada (01/12/2026):** `RANKED_REABRE_MS` (02/12 00:01 BRT), `rankedFechado(agora)` e `setTravaRanked` (só testes; fora do VITEST a trava vem ligada) — `community.js` (`matchContext`: `duelStart` e `match`), `rankings.js` (POST) e `_rankings.js` (`submitScore`) a consultam.
 
 ### `functions/api/_memberPack.js`
 
@@ -755,7 +755,7 @@ Espelho servidor de `src/types/categories.ts`: `CATEGORIES`, `LEGACY_CATEGORY_MA
 
 
 ### `functions/api/_rankings.js`
-Ranking genérico (M8): um módulo para todos os jogos. Allowlist FECHADA `RANKED_GAMES` (dino, ppt, match3, eco, endless-rift, rogue-dungeon, soul-barrage, soul-barrage-2 — o modo Avançado da Chuva de Almas, recorde local em `BARRAGE_BEST_2`, dino-1, dino-2, zip, patches); períodos `weekly` (`YYYY-Www`, ISO, UTC) e `monthly` (`YYYY-MM`); faixas `TIER_IDS`/`TIER_CUTS` (madeira a diamante); `MAX_SCORE`, `TOP_DEFAULT`, `TOP_MAX`. Guarda o melhor score por período na KV.
+Ranking genérico (M8): um módulo para todos os jogos. Allowlist FECHADA `RANKED_GAMES` (dino, ppt, match3, eco, endless-rift, rogue-dungeon, soul-barrage, soul-barrage-2 — o modo Avançado da Chuva de Almas, recorde local em `BARRAGE_BEST_2`, dino-1, dino-2, zip, patches); períodos `weekly` (`YYYY-Www`, ISO, UTC) e `monthly` (`YYYY-MM`); faixas `TIER_IDS`/`TIER_CUTS` (madeira a diamante); `MAX_SCORE`, `TOP_DEFAULT`, `TOP_MAX`. Guarda o melhor score por período na KV. **Trava (01/12/2026):** `submitScore` não grava nada enquanto `rankedFechado(now)` (devolve `improved: false`).
 
 ### `functions/api/_riftPayout.js`
 Fechamento mensal do Endless Rift (M6): Créditos 50/25/10 para o top 3, pagos SÓ pelo servidor (exceção "Crédito como prêmio", decisão do dono de 25/10/2026). Fechamento preguiçoso no primeiro acesso a um endpoint de ranking do mês seguinte (`closePreviousMonth`); idempotente por trava `rift-payout:<YYYY-MM>` e por usuário `rift-paid:<YYYY-MM>:<saveId>`, gravadas ANTES de pagar (melhor perder um pagamento que pagar duas vezes). Também `readMyPrize`.
@@ -779,7 +779,7 @@ Lógica do "Pedir revisão do meu Soulmon" (descrita em `review-soulmon.js`, aci
 `GET /api/gm-soulmons?cursor=` — lista de Soulmons gerados, só para o GM (M12). Exige Bearer ID token cujo e-mail verificado esteja em `ADMIN_EMAILS`; qualquer outro caso é 403 `forbidden` idêntico. Fonte: `sprite:img:<saveId>:<formId>`; nome do perfil público; paginação por cursor da KV, 24 por página.
 
 ### `functions/api/rankings.js`
-`/api/rankings` (M8): `POST { id, game, score, period? }` submete (melhor score do período) e `GET ?game=&period=&id=&top=` devolve o top N e a posição/faixa de `id`. As duas exigem ID token que derive o saveId (`authorizeSaveAccess`); rate limit por IP (`LIMIT_IP` 60/min) e por submissão (`LIMIT_SUBMIT` 20/min). Regras em `_rankings.js`.
+`/api/rankings` (M8): `POST { id, game, score, period? }` submete (melhor score do período) e `GET ?game=&period=&id=&top=` devolve o top N e a posição/faixa de `id`. As duas exigem ID token que derive o saveId (`authorizeSaveAccess`); rate limit por IP (`LIMIT_IP` 60/min) e por submissão (`LIMIT_SUBMIT` 20/min). Regras em `_rankings.js`. Até 02/12/2026 00:01 BRT o POST responde 403 `ranked closed` com `reopensAt` (`rankedFechado`).
 
 ### `functions/api/_essenceShop.js`
 Dono do PREÇO das essências no Cambista (30/10/2026, REGISTRO §205): catálogo dos 210 ids (20 base + 190 pares, gerado de `DERIVED_ELEMENT_PAIRS`), `essenceUnitPrice` (base 1, par 2, 3+ bases 3) e `essencePackPrice` (pacotes 1 e 5; o de 5 = 10% off arredondado para baixo: 4/9/13). Usado por `entitlements.js` `?action=buy-essence` `{ id, element, qty, opId }`: `opId` obrigatório e idempotente (`essbuy:<saveId>:<opId>`, 24 h, + `spendCredits`), elemento desconhecido/qty inválida 400, trancado (fora do `defeatedElements` gravado) 403, teto `ESSENCE_MAX_PER_ELEMENT` 409, sem saldo 402; admin não debita; log `essence-buy`. A essência entra no save pelo cliente após o `ok` (limite honesto do save do cliente, ver `_essences.js`). Réguas: `essenceShop.test.js`, `essenceShop.parity.test.js`.
