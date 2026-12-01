@@ -981,6 +981,8 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
   /** O servidor CONFIRMOU a vaga do rookie exclusivo. Sem resposta = sem promessa. */
   const [vaga, setVaga] = useState(false);
   const [erroLeitura, setErroLeitura] = useState(false);
+  const vagaEmVoo = useRef<Promise<boolean> | null>(null);
+  const falhasLeitura = useRef(0);
   useEffect(() => {
     if (!inicioBBLigado() || step !== CHOICE_STEP || comprado || !authEmail) return;
     let cancelado = false;
@@ -988,9 +990,11 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
     void Promise.all([fetchEntitlement().catch(() => null), Promise.resolve(fetchBetaFull()).catch(() => false)]).then(([ent, beta]) => {
       if (cancelado) return;
       if (ent?.tier !== 'paid' && !beta) {
-        void pedirVagaRookie().then(ok => {
+        vagaEmVoo.current = pedirVagaRookie();
+        void vagaEmVoo.current.then(ok => {
+          // A vaga já foi gasta no servidor: o `ok` vale mesmo depois de a pessoa sair da oferta.
+          if (ok) setVaga(true);
           if (cancelado) return;
-          setVaga(ok);
           setAcessoConferido(true);
         });
         return;
@@ -1599,27 +1603,35 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
 
     // Defensivo: a geracao ja apagou o rascunho; o demo nunca cria um.
     clearOracleDraft();
-    // O trecho do portao acabou. Rascunho velho aqui faria uma instalacao
-    // seguinte retomar um portao que esta pessoa ja atravessou.
-    clearGateDraft();
     const catalogChoice = { areas, struggles, strengths, itemIds: starterKept.map(i => i.id) };
     const firstTask = firstTaskFrom(firstTaskValue, areas, isPt) ?? undefined;
     const restWindow = isUpgrade ? undefined : onboardingSleepWindow(sleepStart, sleepEnd);
     if (flow === 'demo' && demoCharacterId) {
       let rookieExclusivo: RookieExclusivo | undefined;
-      if (vaga) {
-        // A promessa depende deste prompt ficar no save: sem ele não se entra; o toque tenta de novo.
+      // Reserva ainda em voo: espera a resposta (com teto) para não gastar a vaga sem entregar.
+      const temVaga = vaga || (!!vagaEmVoo.current && await Promise.race([
+        vagaEmVoo.current,
+        new Promise<boolean>(r => window.setTimeout(() => r(false), REVEAL_WAIT_MS)),
+      ]));
+      if (temVaga) {
+        // A promessa depende deste prompt no save: a 1ª falha pede outro toque; a 2ª deixa entrar.
         try {
           const st = (await lerOraculo(testAnswers)).r.creature.stages.find(x => x.stage === 'rookie');
           if (!st?.imagePrompt) throw new Error('sem prompt de rookie');
           rookieExclusivo = { imagePrompt: st.imagePrompt, imagePromptFallback: st.imagePromptFallback };
         } catch (err) {
           console.error('rookie exclusivo: leitura falhou', err);
-          setErroLeitura(true);
-          setSubmitting(false);
-          return;
+          if (++falhasLeitura.current < 2) {
+            setErroLeitura(true);
+            setSubmitting(false);
+            return;
+          }
         }
       }
+      // O trecho do portao acabou. Rascunho velho aqui faria uma instalacao
+      // seguinte retomar um portao que esta pessoa ja atravessou.
+      // shortcut: com a leitura falha o rascunho FICA (respostas da forma pendente), mas nada o consome ainda.
+      if (!temVaga || rookieExclusivo) clearGateDraft();
       await onComplete({
         rookieExclusivo,
         mode: 'demo',
@@ -1638,6 +1650,7 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
         soulTestAnswers: testAnswers,
       });
     } else if (result) {
+      clearGateDraft();
       await onComplete({
         mode: 'oracle',
         userName: nickname.trim(),

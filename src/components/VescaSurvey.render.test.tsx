@@ -31,7 +31,7 @@ describe('Pesquisa da Vesca', () => {
     calls.fn.mockImplementation(async (a: string) => {
       if (a === 'survey') return { ok: true, eligible: true, done: false, hasSave: true };
       if (a === 'survey-ack') return { ok: true, eligible: true, done: true, delivered: true };
-      return ++envios === 1 ? { ok: false, reason: 'network' } : { ok: true, eligible: true, done: true, element: 'fogo', delivered: false };
+      return ++envios === 1 ? { ok: false, reason: 'network' } : { ok: true, done: true, element: 'fogo', delivered: false }; // como o servidor: o submit não devolve `eligible`
     });
     montar();
     await waitFor(() => expect(q('[data-survey="open"]')).not.toBeNull());

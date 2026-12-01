@@ -103,6 +103,21 @@ describe('useBBExclusivo', () => {
     expect(h.result.current.demorando).toBe(true);
     expect(escolheuGenerico).not.toHaveBeenCalled();
   });
+  it('bebê já pronto (bb-delivered) durante o recuo até amanhã: busca agora, uma vez', async () => {
+    m.escolher.mockResolvedValue({ ok: false, reason: 'bb-delivered' });
+    m.gerar.mockRejectedValueOnce(new Error('ai-daily-budget-reached'));
+    await rodar();
+    await passar(0);
+    expect(adotar).toHaveBeenCalledWith('https://x.test/api/sprite-image?k=1');
+    expect(m.gerar).toHaveBeenCalledTimes(2);
+  });
+  it('bb-delivered e a busca segue recusada: não vira laço', async () => {
+    m.escolher.mockResolvedValue({ ok: false, reason: 'bb-delivered' });
+    m.gerar.mockRejectedValue(new Error('ai-daily-budget-reached'));
+    await rodar();
+    await passar(BB_RECONSULTA_MS * 3);
+    expect(m.gerar).toHaveBeenCalledTimes(2);
+  });
   it('arte entregue e perdida: oferece o genérico (sem Golden)', async () => {
     m.escolher.mockResolvedValue({ ok: true, dourado: false, entregue: true });
     m.gerar.mockRejectedValue(new Error('sprite-form-cap'));
