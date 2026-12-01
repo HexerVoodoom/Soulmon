@@ -35,12 +35,12 @@ export function DesktopGoogleLogin() {
   return (
     <main style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', padding: 16, background: '#0b2a2c', color: '#e8f6f3', font: '16px system-ui, sans-serif' }}>
       <div style={{ maxWidth: 360, textAlign: 'center', display: 'grid', gap: 16 }}>
-        <h1 style={{ margin: 0, fontSize: 24 }}>{t.titulo}</h1>
+        <h1 style={{ margin: 0, fontSize: 'var(--sm2-text-2xl)' }}>{t.titulo}</h1>
         {params ? (
           <>
             <p style={{ margin: 0, lineHeight: 1.5 }}>{t.corpo}</p>
             <button type="button" onClick={entrar} disabled={ocupado}
-              style={{ padding: '12px 16px', borderRadius: 10, border: 0, background: '#2fb8a8', color: '#06201f', fontWeight: 700, fontSize: 16, cursor: ocupado ? 'wait' : 'pointer', opacity: ocupado ? 0.6 : 1 }}>
+              style={{ padding: '12px 16px', borderRadius: 10, border: 0, background: '#2fb8a8', color: '#06201f', fontWeight: 700, fontSize: 'var(--sm2-text-md)', cursor: ocupado ? 'wait' : 'pointer', opacity: ocupado ? 0.6 : 1 }}>
               {t.botao}
             </button>
             {falhou && <p role="alert" style={{ margin: 0 }}>{t.falha}</p>}
