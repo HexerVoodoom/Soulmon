@@ -7344,7 +7344,7 @@ body:has([data-area-sheet-backdrop], [aria-modal="true"]) .sm-demo-seal { opacit
    escolhido = `primary-soft` + fronteira e tinta `primary-ink` + negrito;
    não dá para forjar = tinta `muted` (escolhido mantém fundo/fronteira). */
 .sm2-hex { display: grid; gap: var(--sm2-space-4); width: 100%; max-width: 420px; margin: 0 auto; box-sizing: border-box; }
-.sm2-hex-map { position: relative; width: 100%; max-width: 420px; /* 18/11: 360 → 420 (a introdução foi para o "i") */ aspect-ratio: 1 / 1; margin: 0 auto; }
+.sm2-hex-map { position: relative; width: 100%; max-width: 420px; /* 18/11: 360 → 420 (a introdução foi para o "i") */ aspect-ratio: 640 / 680; margin: 0 auto var(--sm2-space-4); }
 .sm2-hex-map-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
 .sm2-hex-sprite { position: absolute; width: 22%; height: 22%; transform: translate(-50%, -50%); object-fit: contain; image-rendering: pixelated; }
 .sm2-hex-art { display: block; flex: none; object-fit: contain; &[data-empty="true"] { filter: grayscale(1); opacity: .55; } }
@@ -7356,9 +7356,9 @@ body:has([data-area-sheet-backdrop], [aria-modal="true"]) .sm-demo-seal { opacit
 .sm2-hex-art[data-hex-crown="heal"], .sm2-hex-art[data-hex-crown="hot"], .sm2-hex-art[data-hex-crown="spdBuff"] { background-color: var(--sm2-hex-plate, #08191A); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
 /* 18/11/2026 (dono): Porta com HEX EQUIPADO = o miolo do HEXÁGONO preenchido de turquesa claro (`--sm2-hex-slot-on`). Fica ATRÁS da arte do mapa
    (o vazado da placa mostra o preenchimento; o aro da arte esconde a costura), recortado no hexágono de ponta para cima do vazado (medido no
-   `mapa-portas.png`: 97×96 de 640, chanfro em 25%); sem borda nem brilho novo. Porta vazia: sem preenchimento. */
+   `mapa-portas.png`: 97×96 de 640×680, chanfro em 25%); sem borda nem brilho novo. Porta vazia: sem preenchimento. */
 .sm2-hex-slot-fill {
-  position: absolute; width: 15.6%; height: 15.4%; transform: translate(-50%, -50%); pointer-events: none;
+  position: absolute; width: 15.6%; height: 14.5%; transform: translate(-50%, -50%); pointer-events: none;
   background-color: var(--sm2-hex-slot-on); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
 }
 .sm2-hex-slot {
@@ -7378,6 +7378,9 @@ body:has([data-area-sheet-backdrop], [aria-modal="true"]) .sm-demo-seal { opacit
   color: var(--sm2-muted); text-decoration: underline dotted var(--sm2-line); text-underline-offset: 3px;
   &[data-on="true"] { color: var(--sm2-ink); }
 }
+/* 30/11/2026 (360 px): a Coroa leva o rótulo à ESQUERDA da Porta (embaixo ele caía sobre a trilha); ele e o do Especial quebram linha em vez de cortar. */
+.sm2-hex-slot[data-hex-slot="coroa"] .sm2-hex-slot-label { top: 50%; left: auto; right: calc(100% + var(--sm2-space-5)); transform: translateY(-50%); width: max-content; white-space: normal; }
+.sm2-hex-slot[data-hex-slot="especial"] .sm2-hex-slot-label { width: max-content; white-space: normal; }
 .sm2-hex-code-block { display: grid; gap: var(--sm2-space-3); padding: var(--sm2-space-4) var(--sm2-space-3); }
 .sm2-hex-code-block h3 { margin: 0; }
 .sm2-hex-code {

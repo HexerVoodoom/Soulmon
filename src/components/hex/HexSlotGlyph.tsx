@@ -14,6 +14,8 @@ const PATHS: Readonly<Record<HexSlot, string>> = {
   garra: 'M6 20 Q5 11 9 4 M11 20 Q11 11 14 4 M16 20 Q17 12 20 7',
   // couraça: peitoral com placa central
   couraca: 'M5 5 L9 4 Q12 6 15 4 L19 5 L18 15 Q12 21 6 15 Z M12 7 L12 17',
+  // especial: estrela de energia
+  especial: 'M12 3 L14 10 L21 12 L14 14 L12 21 L10 14 L3 12 L10 10 Z',
   // luvas: mão aberta com punho
   luvas: 'M7 20 L7 11 L7 6 M10 11 L10 4 M13 11 L13 4.5 M16 12 L16 6.5 M7 13 Q6 9 4 10 M7 20 L16 20 L16 12',
 };

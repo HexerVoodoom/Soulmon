@@ -20,7 +20,7 @@ import { Icon } from '../ui/Icon';
 import { GroveVisor, type GroveVisorProps } from './GroveVisor';
 import { useClaBuilding } from './claUi';
 
-export type OnPlantio = (v: Pick<PlantioView, 'planted' | 'mature' | 'stage' | 'season'>) => void;
+export type OnPlantio = (v: Pick<PlantioView, 'planted' | 'mature' | 'stage' | 'season' | 'carriedYear'>) => void;
 
 interface GroveFolhaProps {
   saveId: string;
