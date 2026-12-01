@@ -10919,7 +10919,7 @@ export default function App() {
           />
         </Suspense>
       )}
-      {bbEspera.demorando && <Suspense fallback={null}><BBDemorando language={language} ocupado={bbEspera.escolhendo} onEsperar={bbEspera.esperar} onGenerico={bbEspera.pegarGenerico} /></Suspense>}
+      {bbEspera.demorando && <Suspense fallback={null}><BBDemorando language={language} ocupado={bbEspera.escolhendo} dourado={bbEspera.oferta.dourado} entregue={bbEspera.oferta.entregue} onEsperar={bbEspera.esperar} onGenerico={bbEspera.pegarGenerico} /></Suspense>}
       <Toaster richColors />
       {/* Depois do Toaster: o efeito deste roda com ele já inscrito. */}
       <AoMontar avisar={setToasterMontado} />

@@ -307,9 +307,10 @@ async function onRequestPostBruto({ request, env }) {
   if (action === 'bb-generic') {
     // §P5-BB-DEMORA: só conta completa verificada (admin/beta-full vêm do token). Quem concede o Golden é o servidor.
     if (!admin && !betaFull && (await readEntitlement(env, saveId)).tier !== 'paid') return json({ ok: false, reason: 'paid-tier-required' }, 402);
-    const r = await escolherBBGenerico(env, saveId);
-    log('bb-generic', saveId, { ok: r.ok, dourado: r.dourado === true });
-    return json(r, r.ok ? 200 : 409);
+    const consultar = body?.consultar === true;
+    const r = await escolherBBGenerico(env, saveId, { consultar });
+    if (!consultar) log('bb-generic', saveId, { ok: r.ok, dourado: r.dourado === true });
+    return json(r, r.ok || consultar ? 200 : 409);
   }
 
   if (action === 'buy-flask' || action === 'claim-flask-gift') {

@@ -6,7 +6,7 @@ const m = vi.hoisted(() => ({ ent: vi.fn(), gerar: vi.fn(), toast: vi.fn(), esco
 vi.mock('../utils/entitlements', () => ({ fetchEntitlement: m.ent, escolherBBGenerico: m.escolher }));
 vi.mock('../utils/bbNascimento', () => ({ gerarBBPeloPipeline: m.gerar }));
 vi.mock('sonner', () => ({ toast: m.toast }));
-import { useBBExclusivo, ateAmanhaUTC, BB_RETENTAR_MS, BB_DEMORA_MS, BB_SONECA_MS, BB_AVISO_ESGOTADO } from './useBBExclusivo';
+import { useBBExclusivo, ateAmanhaUTC, BB_RETENTAR_MS, BB_DEMORA_MS, BB_SONECA_MS, BB_RECONSULTA_MS, BB_AVISO_ESGOTADO } from './useBBExclusivo';
 
 const GRANTS = { reset_geral_2026_12: true };
 const STAGES = [{ stage: 'rookie', imagePrompt: 'um corvo azul', imagePromptFallback: 'um corvo' }];
@@ -23,7 +23,7 @@ const passar = (ms: number) => act(async () => { await vi.advanceTimersByTimeAsy
 
 beforeEach(() => {
   vi.useFakeTimers(); vi.clearAllMocks(); localStorage.clear();
-  m.escolher.mockResolvedValue({ ok: true, dourado: true });
+  m.escolher.mockResolvedValue({ ok: true, dourado: true, entregue: false });
   m.ent.mockResolvedValue({ tier: 'paid' });
   m.gerar.mockResolvedValue('https://x.test/api/sprite-image?k=1');
 });
@@ -93,6 +93,22 @@ describe('useBBExclusivo', () => {
     expect(escolheuGenerico).toHaveBeenCalledWith(true);
     await act(async () => { soltar('https://x.test/exclusivo.png'); await vi.advanceTimersByTimeAsync(0); });
     expect(adotar.mock.calls).toEqual([['/assets/bb-fogo-01.png']]);
+  });
+  it('servidor ainda não libera: sem aviso; pergunta de novo', async () => {
+    m.escolher.mockResolvedValueOnce({ ok: false, reason: 'bb-not-yet' });
+    m.gerar.mockRejectedValue(new Error('ai-daily-budget-reached'));
+    const h = await rodar();
+    expect(h.result.current.demorando).toBe(false);
+    await passar(BB_RECONSULTA_MS);
+    expect(h.result.current.demorando).toBe(true);
+    expect(escolheuGenerico).not.toHaveBeenCalled();
+  });
+  it('arte entregue e perdida: oferece o genérico (sem Golden)', async () => {
+    m.escolher.mockResolvedValue({ ok: true, dourado: false, entregue: true });
+    m.gerar.mockRejectedValue(new Error('sprite-form-cap'));
+    const h = await rodar();
+    expect(h.result.current.demorando).toBe(true);
+    expect(h.result.current.oferta).toEqual({ dourado: false, entregue: true });
   });
   it('genérico sem servidor: nada muda', async () => {
     m.escolher.mockResolvedValue({ ok: false, reason: 'network' });

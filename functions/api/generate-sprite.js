@@ -58,7 +58,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import { chromaKeyPng, chromaKeyPngChecked, chromaKeyOfPrompt, BadChromaError } from './_chroma.js';
-import { guardAiRequest, VALID_FORM_ID } from './_aiGuard.js';
+import { guardAiRequest, bbRitmoLento, VALID_FORM_ID } from './_aiGuard.js';
 import { legacyFormIdOf } from './_branchLegacy.js';
 import { requirePaidTier, readEntitlement, comEntitlementLegivel } from './_entitlements.js';
 import { reserveRegen, completeRegen, refundRegen, REGEN_STALE_MS } from './_spriteRegen.js';
@@ -774,7 +774,8 @@ async function onRequestPostBruto({ request, env }) {
           guardada = null;
         }
         if (guardada?.image) {
-          if (formId === 'bb') await fecharBB(env, id, true); // entregar pelo cache também fecha o BB
+          // entregar pelo cache também fecha o BB
+          if (formId === 'bb' && !(await fecharBB(env, id, true))) return Response.json({ error: 'sprite-bb-generic' }, { status: 409, headers: CORS });
           return Response.json(
             { image: guardada.image, provider: guardada.provider, cached: true },
             { headers: CORS },
@@ -866,7 +867,8 @@ async function onRequestPostBruto({ request, env }) {
         }
         image = republicada;
       }
-      if (typeof formId === 'string' && formId.length > 0) {
+      const cachear = async () => {
+        if (typeof formId !== 'string' || !formId) return;
         await guardarFonteBruta(env, id, formId, fonteBruta);
         try {
           await kvOrThrow(env).put(
@@ -878,11 +880,13 @@ async function onRequestPostBruto({ request, env }) {
           // agora. O jogador recebe a arte que acabou de pagar.
           console.error('generate-sprite: falha ao cachear o resultado', err?.message);
         }
-      }
+      };
       if (bbAberto) {
-        await fecharBB(env, id, true, true); // não gravou = não entrega agora (o cache devolve depois)
+        // Cache e marca de entrega sob a trava do entitlement; escolheu o genérico com o desenho em voo = não entrega.
+        const entregou = await fecharBB(env, id, true, true, cachear); // não gravou = não entrega agora
         bbAberto = null;
-      }
+        if (!entregou) return Response.json({ error: 'sprite-bb-generic' }, { status: 409, headers: CORS });
+      } else await cachear();
       if (regenOp) {
         // A imagem está guardada e vai ao jogador: o gesto passa a `done` (repetir o `opId` devolve esta imagem, sem cobrar).
         // Se o registro falhar, o `finally` NÃO devolve (já entregamos): `regenEntregue` é a trava local.
@@ -893,13 +897,16 @@ async function onRequestPostBruto({ request, env }) {
       return Response.json({ ...out, image }, { headers: CORS });
     };
 
-    // 1ª tentativa: SEMPRE o prompt com as referências de gênero.
+    // 1ª tentativa: SEMPRE o prompt com as referências de gênero. Exceção: bb em ritmo lento (1/dia) não tem unidade para a
+    // refeitura, então vai direto no prompt sem referências (senão uma recusa se repetiria todo dia para sempre).
+    const soReserva = formId === 'bb' && !!promptFallback && bbRitmoLento(await readEntitlement(env, id));
+    const primeiro = soReserva ? promptFallback : prompt;
     try {
-      const out = await generateWithProviders(env, prompt, referenceImageUrls);
+      const out = await generateWithProviders(env, primeiro, referenceImageUrls);
       return await responder(out);
     } catch (err) {
       const canRetry =
-        typeof promptFallback === 'string' && promptFallback.length > 0 && promptFallback !== prompt;
+        typeof promptFallback === 'string' && promptFallback.length > 0 && promptFallback !== primeiro;
       if (!canRetry || !isRefusal(err)) {
         // X-1: a unidade foi RESERVADA antes da chamada (o KV não tem transação
         // e reserva não-escrita não segura concorrência). Como não saiu imagem

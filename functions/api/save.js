@@ -782,6 +782,10 @@ async function onRequestBruto({ request, env }) {
         if (di) state.duelInvites = di; else delete state.duelInvites;
       }
     }
+    // Bebê genérico (§P5-BB-DEMORA): escolha gravada não volta atrás (aparelho antigo sem o campo não apaga).
+    if (typeof prev?.value === 'string' && prev.value.includes('"bbGenerico":true')) {
+      try { if (JSON.parse(prev.value)?.bbGenerico === true) state.bbGenerico = true; } catch { /* gravado ilegível: nada a preservar */ }
+    }
     // Cooldown/buff do 🌀 Glitchtama (10/11/2026, `_glitchtama.js`): o instante do último uso só anda para a frente — apagar o save local ou
     // voltar o relógio não devolve o uso semanal. Só parseia o gravado quando ele tem o campo.
     {

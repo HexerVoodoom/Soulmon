@@ -25,6 +25,17 @@ const post = (e, state) => save({
 });
 const gravado = (e) => JSON.parse(e.store.get(ID));
 
+describe('bbGenerico: monotônico no servidor', () => {
+  it('aparelho sem o campo (ou com false) não apaga a escolha gravada', async () => {
+    const e = env();
+    expect((await post(e, { gamePoints: 1, bbGenerico: true })).status).toBe(200);
+    for (const extra of [{}, { bbGenerico: false }]) {
+      await post(e, { gamePoints: 2, ...extra });
+      expect(gravado(e).bbGenerico).toBe(true);
+    }
+  });
+});
+
 describe('goldenGlitchtamaUsadoEm: monotônico no servidor', () => {
   it('grava o primeiro uso', async () => {
     const e = env();

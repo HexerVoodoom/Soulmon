@@ -834,6 +834,7 @@ async function handleDeleteConfirm(env, saveId, body) {
       ...(ent.bbGenerico ? { bbGenerico: Number(ent.bbGenerico) || 1 } : {}),
       // `'gasto'`: o save (e o item) morre na exclusão; recriar a conta não entrega outro.
       ...(ent.bbDourado ? { bbDourado: 'gasto' } : {}),
+      ...(ent.bbDesde ? { bbDesde: Number(ent.bbDesde) || 0 } : {}),
       ...(ent.bbEmVoo ? { bbEmVoo: Number(ent.bbEmVoo) || 0 } : {}),
       ...(ent.rebirthSpriteResetAt ? { rebirthSpriteResetAt: ent.rebirthSpriteResetAt } : {}),
       // "Gerar de novo" (rodada 5): a cota MENSAL por forma também sobrevive à exclusão (excluir e relogar não devolve a regeração do mês).

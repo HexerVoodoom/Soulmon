@@ -23,6 +23,8 @@ export const BB_PENDENTE_MS = 45_000;
 export const BB_DEMORA_MS = 180_000;
 /** Depois de "esperar", o aviso fica quieto por isto. */
 export const BB_SONECA_MS = 6 * 3_600_000;
+/** O servidor ainda não libera a escolha: perguntar de novo depois disto. */
+export const BB_RECONSULTA_MS = 30_000;
 /** Recusas que só mudam no dia seguinte (UTC): volta lá, sem martelar. */
 const SO_AMANHA = new Set(['sprite-bb-daily', 'ai-daily-limit', 'ip-sprite-limit', 'ai-daily-budget-reached']);
 export const ateAmanhaUTC = (agora = Date.now()) => 86_400_000 - (agora % 86_400_000) + 60_000;
@@ -50,7 +52,7 @@ export function useBBExclusivo(args: {
   desistir: () => void;
   /** O servidor registrou a escolha do genérico: gravar no save (`aplicarBBGenerico`). */
   escolheuGenerico: (dourado: boolean) => void;
-}): { demorando: boolean; escolhendo: boolean; esperar: () => void; pegarGenerico: () => void } {
+}): { demorando: boolean; oferta: { dourado: boolean; entregue: boolean }; escolhendo: boolean; esperar: () => void; pegarGenerico: () => void } {
   const ref = useRef(args);
   ref.current = args;
   const [vez, setVez] = useState(0);
@@ -63,6 +65,8 @@ export function useBBExclusivo(args: {
   const ocupado = useRef(false);
   const generico = useRef(false);
   const paga = useRef(false);
+  const [oferta, setOferta] = useState<{ dourado: boolean; entregue: boolean } | null>(null);
+  const [reconsulta, setReconsulta] = useState(0);
   const relogio = useRef<ReturnType<typeof setTimeout>>(undefined);
   const esperando = useRef(false);
   const [aviso, setAviso] = useState<typeof BB_AVISO_ESGOTADO | null>(null);
@@ -81,6 +85,19 @@ export function useBBExclusivo(args: {
     const t = setTimeout(() => { setSoneca(0); setQuer(true); }, Math.max(BB_DEMORA_MS, soneca - Date.now()));
     return () => clearTimeout(t);
   }, [noCristal, soneca]);
+
+  // O aviso só aparece quando o SERVIDOR diz que a escolha está liberada (houve tentativa que terminou, ou 180 s de uma).
+  useEffect(() => {
+    if (!noCristal || !quer || oferta) return;
+    let vivo = true;
+    let t: ReturnType<typeof setTimeout> | undefined;
+    void escolherBBGenerico(true).then(r => {
+      if (!vivo) return;
+      if (r.ok) setOferta({ dourado: r.dourado, entregue: r.entregue === true });
+      else t = setTimeout(() => setReconsulta(v => v + 1), BB_RECONSULTA_MS);
+    });
+    return () => { vivo = false; clearTimeout(t); };
+  }, [noCristal, quer, oferta, reconsulta]);
 
   /** Registra no servidor e adota o do pool. Do botão, e de quando o servidor diz que a conta já escolheu (outro aparelho). */
   const ficarComGenerico = async () => {
@@ -153,7 +170,7 @@ export function useBBExclusivo(args: {
         // A entrega desta conta já saiu e a arte se perdeu: só o suporte.
         else if (motivo === 'sprite-form-cap') {
           encerrado.current = chave;
-          if (ref.current.noCristalSemArte) setAviso(BB_AVISO_ESGOTADO);
+          if (ref.current.noCristalSemArte) { paga.current = true; setAviso(BB_AVISO_ESGOTADO); setQuer(true); }
         }
         else if (motivo === 'paid-tier-required') encerrado.current = chave;
         else falhou(SO_AMANHA.has(motivo) ? ateAmanhaUTC() : undefined);
@@ -164,13 +181,15 @@ export function useBBExclusivo(args: {
   }, [pendente, chave, vez]);
 
   return {
-    demorando: noCristal && quer && Date.now() >= soneca && (paga.current || args.state.accountTier === 'paid'),
+    demorando: noCristal && quer && !!oferta && Date.now() >= soneca && (paga.current || args.state.accountTier === 'paid'),
+    oferta: oferta ?? { dourado: false, entregue: false },
     escolhendo,
     esperar: () => {
       const ate = Date.now() + BB_SONECA_MS;
       writeLocal(STORAGE_KEYS.BB_ESPERA_ATE, String(ate), { silent: true });
       setSoneca(ate);
       setQuer(false);
+      setOferta(null);
     },
     pegarGenerico: () => { void ficarComGenerico(); },
   };

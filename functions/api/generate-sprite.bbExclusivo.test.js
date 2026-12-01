@@ -77,21 +77,28 @@ describe('generate-sprite: BB exclusivo do veterano', () => {
     'fallback falha': (() => { let n = 0; return async () => (n++ % 2 === 0 ? recusa() : new Response('x', { status: 500 })); })(),
   };
   for (const [nome, impl] of Object.entries(falhas)) {
-    it(`${nome}: devolve a forma, 3 por dia, renova no dia seguinte, sem teto vitalício`, async () => {
-      const env = fakeEnv(veterano, { tier: 'paid', aiLifetime: { sprite: 15 }, bbTries: 9 }); // travada pelo teto antigo
+    it(`${nome}: devolve a forma; 3/dia até 9, depois 1/dia, sem travar`, async () => {
+      const env = fakeEnv(veterano, { tier: 'paid', aiLifetime: { sprite: 15 } });
       vi.stubGlobal('fetch', vi.fn(impl));
       const extra = nome === 'recusa sem fallback' || nome.startsWith('timeout') || nome === 'provedor 500' ? {} : { promptFallback: 'outro' };
       vi.useFakeTimers({ toFake: ['Date'] });
-      for (let d = 0; d < 5; d++) {
+      const porDia = [];
+      for (let d = 0; d < 8; d++) {
         vi.setSystemTime(new Date(Date.UTC(2026, 11, 2 + d, 12)));
-        for (let i = 0; i < 3; i++) expect((await pedir(env, extra)).status).toBe(500);
-        const quarta = await pedir(env, extra);
-        expect(quarta.status).toBe(429);
-        expect((await quarta.json()).error).toBe('sprite-bb-daily');
-        expect(entDe(env)).toMatchObject({ aiForms: { bb: 0 }, bbTries: 9 + 3 * (d + 1), aiLifetime: { sprite: 15 } });
+        let r;
+        for (let i = 0; i < 6; i++) {
+          r = await pedir(env, extra);
+          if (r.status === 429 && (await r.clone().json()).error === 'sprite-bb-daily') break;
+        }
+        expect((await r.json()).error).toBe('sprite-bb-daily');
+        porDia.push(entDe(env).bbDia.n);
+        expect(entDe(env)).toMatchObject({ aiForms: { bb: 0 }, aiLifetime: { sprite: 15 } });
       }
-      // provedor chamado = o teto GLOBAL do mês fica debitado
-      expect(Number(env.store.get('ai:sprite:@all:2026-12'))).toBeGreaterThanOrEqual(15);
+      expect(Math.max(...porDia)).toBeLessThanOrEqual(3);
+      expect(porDia.slice(-3)).toEqual([1, 1, 1]);
+      expect(entDe(env).bbTries).toBeLessThanOrEqual(9 + 8);
+      // provedor chamado = o teto GLOBAL do mês fica debitado, uma unidade por tentativa
+      expect(Number(env.store.get('ai:sprite:@all:2026-12'))).toBe(entDe(env).bbTries);
     });
   }
   it('republicação 502: forma volta, tentativa conta, diário fica debitado', async () => {
@@ -128,23 +135,47 @@ describe('generate-sprite: BB exclusivo do veterano', () => {
     env,
     request: new Request('https://soulmon.test/api/entitlements?action=bb-generic', { method: 'POST', body: JSON.stringify({ id: SAVE }) }),
   });
-  it('genérico: Golden 1x depois de uma tentativa; repetir devolve o mesmo', async () => {
+  it('genérico: Golden só na 1ª resposta', async () => {
     const env = fakeEnv(veterano, { tier: 'paid', bbTries: 1 });
-    for (let i = 0; i < 2; i++) expect(await (await escolher(env)).json()).toMatchObject({ ok: true, dourado: true });
+    expect(await (await escolher(env)).json()).toMatchObject({ ok: true, dourado: true });
+    expect(await (await escolher(env)).json()).toMatchObject({ ok: true, dourado: false });
     expect(entDe(env)).toMatchObject({ bbDourado: true });
   });
-  it('genérico sem tentativa: fica registrado, sem Golden (nem depois)', async () => {
-    const env = fakeEnv(veterano, { tier: 'paid' });
+  it('genérico: sem tentativa não abre; 1ª ainda em voo só depois de 180 s', async () => {
+    for (const ent of [{ tier: 'paid' }, { tier: 'paid', bbTries: 1, bbEmVoo: Date.now(), bbDesde: Date.now() - 1000 }]) {
+      const env = fakeEnv(veterano, ent);
+      const r = await escolher(env);
+      expect(r.status).toBe(409);
+      expect((await r.json()).reason).toBe('bb-not-yet');
+      expect(entDe(env).bbGenerico).toBeUndefined();
+    }
+    const env = fakeEnv(veterano, { tier: 'paid', bbTries: 1, bbEmVoo: Date.now() - 200_000, bbDesde: Date.now() - 200_000 });
+    expect(await (await escolher(env)).json()).toMatchObject({ ok: true, dourado: true });
+  });
+  it('escolha com o desenho em voo: a imagem não é cacheada nem entregue', async () => {
+    const env = fakeEnv(veterano, { tier: 'paid', bbTries: 1 });
+    vi.stubGlobal('fetch', vi.fn(async () => {
+      expect((await (await escolher(env)).json()).ok).toBe(true); // a anterior terminou sem entrega
+      return ok();
+    }));
+    const r = await pedir(env);
+    expect(r.status).toBe(409);
+    expect((await r.json()).error).toBe('sprite-bb-generic');
+    expect([...env.store.keys()].some(k => k.startsWith('sprite:img:'))).toBe(false);
+    expect(entDe(env).bbDone).toBeUndefined();
+    expect(entDe(env).bbEmVoo).toBeUndefined();
+  });
+  it('entregue com a arte perdida: genérico liberado, sem Golden', async () => {
+    const env = fakeEnv(veterano, { tier: 'paid', bbTries: 1, bbDone: true });
     expect(await (await escolher(env)).json()).toMatchObject({ ok: true, dourado: false });
-    expect(entDe(env).bbGenerico).toBeGreaterThan(0);
-    expect((await pedir(env)).status).toBe(409);
-    expect(await (await escolher(env)).json()).toMatchObject({ dourado: false });
+    expect(entDe(env).bbDourado).toBeUndefined();
   });
   it('genérico negado para conta grátis e para quem já recebeu o exclusivo', async () => {
     const gratis = fakeEnv(veterano, { tier: 'demo', bbTries: 1 });
     expect((await escolher(gratis)).status).toBe(402);
     expect(entDe(gratis).bbDourado).toBeUndefined();
     const entregue = fakeEnv(veterano, { tier: 'paid', bbTries: 1, bbDone: true });
+    entregue.store.set(`sprite:img:${SAVE}:bb`, '{"image":"https://x.test/a.png"}');
     expect((await escolher(entregue)).status).toBe(409);
     expect(entDe(entregue).bbGenerico).toBeUndefined();
   });

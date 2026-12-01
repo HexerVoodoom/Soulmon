@@ -7303,3 +7303,5 @@ O gauge de evolução passa de 30/45/60 para **55/135/200** (rookie/champion/ult
 - **Custo:** o bb fica fora do vitalício e, com o provedor chamado, não devolve os tetos globais.
 - **O que falsifica:** contas queimando os 3 do dia por semanas sem entrega (rever o teto ou o provedor).
 - **Rollback:** reverter o PR; o item concedido fica inerte se o código sair.
+
+**§P5-BB-DEMORA, revisão (01/12/2026):** escolha e entrega decidem sob a mesma trava (genérico escolhido em voo = imagem não é cacheada nem entregue); a escolha só abre com tentativa terminada sem entrega ou 180 s de uma tentativa; após 9 tentativas, 1 por dia; a refeitura conta no teto diário do bb; arte entregue e perdida libera o genérico sem Golden; `bbGenerico` não volta atrás no save; `dourado: true` só na 1ª concessão (resposta perdida = item perdido, aceito).

@@ -254,16 +254,16 @@ async function postDeFrasco(action: string, operacao: string): Promise<{ ok: tru
 }
 
 /** §P5-BB-DEMORA: registra no servidor a escolha do bebê genérico. `dourado` = o servidor concedeu o Golden Glitchtama. */
-export async function escolherBBGenerico(): Promise<{ ok: true; dourado: boolean } | { ok: false; reason: string }> {
+export async function escolherBBGenerico(consultar = false): Promise<{ ok: true; dourado: boolean; entregue?: boolean } | { ok: false; reason: string }> {
   const id = currentSaveId();
   if (!id) return { ok: false, reason: 'no-save' };
   try {
     const res = await fetch('/api/entitlements?action=bb-generic', {
-      method: 'POST', headers: { 'Content-Type': 'application/json', ...(await authHeaders()) }, body: JSON.stringify({ id }),
+      method: 'POST', headers: { 'Content-Type': 'application/json', ...(await authHeaders()) }, body: JSON.stringify({ id, ...(consultar ? { consultar: true } : {}) }),
     });
     const data = await res.json().catch(() => null);
     if (!res.ok || data?.ok !== true) return { ok: false, reason: typeof data?.reason === 'string' ? data.reason : 'error' };
-    return { ok: true, dourado: data.dourado === true };
+    return { ok: true, dourado: data.dourado === true, entregue: data.entregue === true };
   } catch { return { ok: false, reason: 'network' }; }
 }
 
