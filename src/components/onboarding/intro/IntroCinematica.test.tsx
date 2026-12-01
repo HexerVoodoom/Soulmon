@@ -113,3 +113,18 @@ describe('sequência do onboarding velado', () => {
     expect(container.innerHTML).toBe('');
   });
 });
+
+describe('opening para todos (01/12/2026): uma vez por conta ou aparelho', () => {
+  it('veterano que já viu a intro antiga vê de novo; depois do Pular não volta; coachSeen da conta também segura', async () => {
+    const { deveTocarAberturaGeral, ABERTURA_GERAL_KEY } = await import('./introGate');
+    localStorage.setItem('soulmon-intro-cinematica-vista', 'true'); // viu a intro antes desta versão
+    expect(deveTocarAberturaGeral(true, [])).toBe(true);
+    expect(deveTocarAberturaGeral(false, [])).toBe(false); // quem é novo segue o fluxo pré-login de sempre
+    expect(deveTocarAberturaGeral(true, [ABERTURA_GERAL_KEY])).toBe(false); // reinstalou: o save da conta lembra
+    const onDone = vi.fn();
+    render(<IntroCinematica language="pt-BR" onDone={onDone} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Pular' }));
+    expect(onDone).toHaveBeenCalledTimes(1);
+    expect(deveTocarAberturaGeral(true, [])).toBe(false);
+  });
+});
