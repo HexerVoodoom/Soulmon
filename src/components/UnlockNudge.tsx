@@ -92,7 +92,7 @@ export function UnlockNudge({ language, reason, variant = 'buy', onOpen, trailin
   if (variant !== 'reveal' && isDesktopStore()) return null;
 
   return (
-    <button type="button" onClick={onOpen} style={nudgeStyle}>
+    <button type="button" data-unlock-nudge data-convite-evo={isEvo || undefined} onClick={onOpen} style={nudgeStyle}>
       <Icon
         name={isCap ? 'lock_open' : 'auto_awesome'}
         size={24}

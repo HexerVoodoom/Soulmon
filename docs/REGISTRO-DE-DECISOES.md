@@ -7299,3 +7299,11 @@ O gauge de evolução passa de 30/45/60 para **55/135/200** (rookie/champion/ult
 
 - `popup-pesadelo-v3.webp` é a moldura do convite ("Encarar o pesadelo") e do fim de luta (vitória e derrota) em `NightmareBattle`; a criatura aparece na cena e o texto na janela escura. Esticada 10% na vertical para a vitória caber em 360 px.
 - A entrada do Pesadelo volta ao loading de antes do #1405 (`LoadingComDicas` no `PresentationSlot`).
+
+## §P3-QUESTIONARIO-BETA (provisório) — só beta, abre sozinho uma vez (01/12/2026, dono)
+
+- Porta e envio só para beta (`verifiedBetaFull`, a mesma lista da conta completa), conferido no servidor; não-beta não vê nada.
+- Respondida, a porta some (sem frase de agradecimento no menu).
+- Abre sozinha uma vez (item `vescaSurvey` da fila), depois da abertura e do cristal, na Home e fora do primeiro dia; fechar não perde, a porta na Vesca continua.
+- Quem respondeu antes e ainda não recebeu a poção continua recebendo, mesmo fora do beta.
+- Falsifica: beta relatando que não viu a abertura automática, ou que ela cortou outra tela.
