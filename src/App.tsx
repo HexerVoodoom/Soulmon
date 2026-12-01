@@ -290,6 +290,7 @@ import { markTaskChecked, grantReliefFood, countHauntedMission, settleTaskComple
 import { applyHabitCompletion, withHabitCompletion, ACTIVITY_LOG_CAP } from './utils/habitCompletionPay';
 import { registrarDiaComTarefa, concederTodosFundador, fundadorPendentes, marcarFundadorAvisados } from './utils/fundador';
 import { aplicarEarlyAccess, assinarEarlyAccess, earlyAccessPendentes, marcarEarlyAccessAvisados } from './utils/earlyAccess';
+import { aplicarNatal, assinarNatal, marcarNatalAvisados, natalPendentes } from './utils/natal';
 import { useDeferredFlush } from './hooks/useDeferredFlush';
 import { adminFromEntitlement, setAdminFlag, useAdmin } from './utils/adminFlag';
 import { isCorvo, shouldAutoAdoptCorvo, spriteLineOf } from './utils/corvoPet';
@@ -2567,10 +2568,11 @@ export default function App() {
   const fecharFundadorAviso = useCallback((id: string) => setGameState(prev => marcarFundadorAvisados(prev, [id])), [setGameState]);
   /* Prêmios do early access: o servidor confirma na resposta do save; aqui só se aplica (do save DESTA conta) e se avisa uma vez. */
   useEffect(() => assinarEarlyAccess((id, info) => { if (id === saveId) setGameState(prev => aplicarEarlyAccess(prev, info)); }), [saveId, setGameState]);
-  const eaPend = earlyAccessPendentes(gameState);
+  useEffect(() => assinarNatal((id, info) => { if (id === saveId) setGameState(prev => aplicarNatal(prev, info)); }), [saveId, setGameState]);
+  const eaPend = [...earlyAccessPendentes(gameState), ...natalPendentes(gameState)]; // Natal (§P3-NATAL) usa o mesmo item da fila
   const eaPodeAbrir = hasCompletedOnboarding && !showIntro && !isDemoMode(gameState) && currentView === 'home' && !bonusIntroOpen
     && (retroFechada || !needsWeeklyRetro(gameState, new Date())) && eaPend.length > 0;
-  const fecharEaAviso = useCallback((id: string) => setGameState(prev => marcarEarlyAccessAvisados(prev, [id])), [setGameState]);
+  const fecharEaAviso = useCallback((id: string) => setGameState(prev => marcarNatalAvisados(marcarEarlyAccessAvisados(prev, [id]), [id])), [setGameState]);
   /* Só quem acabou o onboarding HOJE e ainda não concluiu nada; espera o BB sair do cristal e a Home estar na tela. */
   const coachElegivel = !demo && hasCompletedOnboarding && hasCompletedTutorial && !showIntro && currentView === 'home' && !bbNoCristal
     && shouldStartHomeCoach({ coachSeen: gameState.coachSeen, firstDayIsToday: primeiroDiaAtivo, completedSomething: jaConcluiuAlgo });
@@ -8777,6 +8779,7 @@ export default function App() {
               language={language}
               onOpenArea={(id: AreaId) => goTo(areaView(id))}
               onSecretoGuilda={() => setGuildaOpen(true)}
+              natal={demo ? undefined : gameState}
               bondLevel={bondLevelFor(gameState.totalXP ?? 0)}
               bits={gameState.gamePoints ?? 0}
               emblems={gameState.emblems ?? 0}
@@ -10934,8 +10937,8 @@ export default function App() {
         <PresentationSlot id="earlyAccess" onFail={() => presentation.fail('earlyAccess')} fallback={null}>
           <EarlyAccessAvisoModal key={eaPend[0]} language={language} premio={eaPend[0]} onClose={() => fecharEaAviso(eaPend[0])}
             onEquip={(id) => {
-              if (id === 'ea-fundo') handleEquipBackground(id);
-              else if (id === 'ea-moldura') handleEquipFrame(id);
+              if (id === 'ea-fundo' || id === 'natal-fundo') handleEquipBackground(id);
+              else if (id === 'ea-moldura' || id === 'natal-moldura') handleEquipFrame(id);
               else handleSelectWidgetFrame(id);
               fecharEaAviso(id);
             }} />

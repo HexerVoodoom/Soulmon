@@ -7358,3 +7358,18 @@ O gauge de evolução passa de 30/45/60 para **55/135/200** (rookie/champion/ult
 - Falsifica: tela do app mostrando dólar como reserva.
 
 **§P5-BB-DEMORA, QA (01/12/2026):** "Gerar a aparência de novo" não aparece para a forma `bb` (o servidor sempre recusa); o aviso "está demorando" entra na fila de apresentação (`bbDemora`) e só abre na Home.
+
+## §P3-NATAL (provisório) — Evento de Natal grátis (01/12/2026, dono)
+
+**Regra.** Janela 15/12/2026 00:00 a 05/01/2027 inclusive (Brasília, relógio do servidor). Fundo `natal-fundo`: 10 dias jogados em dezembro, não seguidos, contados desde 01/12 e concedidos só na janela. Moldura `natal-moldura`: um save recebido de 19/12 00:00 a 25/12 23:59. Presentes de 20 Bits a amigos aceitos na janela: 10 = `furn-natal-caixa`, 25 = `furn-natal-caixas`. Itens permanentes, nunca à venda, invisíveis para quem não ganhou. Convite de amigo fica para outro PR.
+
+**Decisões de implementação.**
+- Dias: `natalDias` = união do gravado com `eaDias` (mesma derivação do early access, já confirmada pelo servidor).
+- Contador: campos `natal`/`natalDia`/`natalTo` dentro de `gsent:<saveId>` em vez de chave nova: a chave já sai na exclusão de conta (`account.js`), e o total vai para o save (`natalPresentes`), que entra na exportação. Conta 1 por amigo por dia do SERVIDOR; simulado não conta; falha da contagem não derruba o presente.
+- Reset geral e save zerado: o servidor repõe prêmios, dias e presentes a partir do save gravado. Conta excluída perde tudo.
+- Aviso: reusa o item `earlyAccess` da fila de apresentação.
+- Porta: botão no Mapa durante a janela (data do aparelho em UTC-3; só visual).
+
+**Limites honestos.** Bits, itens e horários de conclusão são escritos pelo cliente: save forjado acumula até 4 dias por sincronização (atraso de 3). Contas alternativas como amigas contam como presente. Sem D1, a repetição depende do dia que o cliente ancora; o contador do Natal usa o dia do servidor. O KV não tem compare-and-set: presentes simultâneos em isolates diferentes, ou leitura de KV atrasada ou falha, podem contar a menos (o total já gravado no save não desce). Prêmio só nasce em POST de save dentro da janela: 25º presente dado no último minuto sem sincronizar antes do fim não é concedido. `natal-moldura` no perfil público não confere posse (mesma regra das outras molduras de evento). Quem apaga `gsent:` à mão zera o contador.
+
+**Falsifica:** jogador sem prêmio com a meta cumprida dentro da janela; item de Natal visível a quem não ganhou.

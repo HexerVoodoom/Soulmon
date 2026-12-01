@@ -5136,3 +5136,15 @@ Perguntas e textos da pesquisa da Vesca (`surveyQuestions`, ids em paridade com 
 
 ### `src/utils/goldenGlitchtama.ts`
 **Dono de:** o 🌟 Golden Glitchtama (+5% de progresso por 30 dias, soma com o 🌀; §P5-BB-DEMORA). Funções puras. **Régua:** `goldenGlitchtama.test.ts`, `functions/api/save.goldenGlitchtama.test.js`.
+
+### `src/utils/natalMissoes.ts`
+**Dono de:** as regras puras do evento de Natal: `natalAtivo(dayKey)`, `diasJogadosEmDezembro(dias)`, `fundoNatalLiberado(dias)` (10 dias).
+**Chamado por:** `MapPage.tsx`, `NatalSheet.tsx`. **Régua:** `functions/api/natal.test.js` (paridade com `_natal.js`).
+
+### `src/utils/natal.ts`
+**Dono de:** os prêmios de Natal no cliente: ids, saneadores, aplicação da resposta do servidor, cura de posse, avisos pendentes. O cliente nunca concede sozinho.
+**Chamado por:** `App.tsx`, `GameStateContext.tsx`, `cloudSave.ts`. **Régua:** `src/components/NatalSheet.render.test.tsx`.
+
+### `src/utils/natalCatalogo.ts`
+**Dono de:** o catálogo visual (chunk lazy) dos prêmios de Natal: fundo, moldura, duas decorações. Arte PLACEHOLDER.
+**Chamado por:** `catalogosNovos.ts`, `EarlyAccessAvisoModal.tsx`. **Régua:** `src/assets/artMaps.contract.test.ts`.

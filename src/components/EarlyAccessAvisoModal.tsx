@@ -5,6 +5,11 @@ import fundo from '../assets/backgrounds/ea-fundo.webp';
 import moldura from '../assets/soulmon/molduras/ea-moldura.png';
 import widget from '../assets/soulmon/widget-molduras/ea_dezembro.webp';
 import farol from '../assets/decor/furn-ea-farol.png';
+import natalFundo from '../assets/backgrounds/natal-fundo.webp';
+import caixa from '../assets/decor/furn-natal-caixa.png';
+import caixas from '../assets/decor/furn-natal-caixas.png';
+import natalMoldura from '../assets/soulmon/molduras/natal-moldura.png';
+import { NATAL_CAIXA, NATAL_CAIXAS, NATAL_FUNDO, NATAL_MOLDURA } from '../utils/natalCatalogo';
 
 /**
  * AVISO DOS PRÊMIOS DO EARLY ACCESS (29/11/2026). Mesmo padrão do Conjunto Fundador: um popup por prêmio, arte + nome + frase,
@@ -16,7 +21,12 @@ const PREMIOS: Record<string, { pt: string; en: string; arte: string }> = {
   [EA_WIDGET_ID]: { pt: 'Skin de widget Primeira Luz', en: 'First Light widget skin', arte: widget },
   [EA_DECOR_ID]: { pt: 'Farol Primeira Luz', en: 'First Light Beacon', arte: farol },
 };
-const EQUIPAVEIS: readonly string[] = [EA_FUNDO_ID, EA_MOLDURA_ID, EA_WIDGET_ID];
+/** Natal (§P3-NATAL): mesmo popup. */
+const NATAL: Record<string, { pt: string; en: string; arte: string }> = Object.fromEntries(
+  ([[NATAL_FUNDO, natalFundo], [NATAL_MOLDURA, natalMoldura], [NATAL_CAIXA, caixa], [NATAL_CAIXAS, caixas]] as const)
+    .map(([c, arte]) => [c.id, { pt: c.namePt, en: c.nameEn, arte }]),
+);
+const EQUIPAVEIS: readonly string[] = [EA_FUNDO_ID, EA_MOLDURA_ID, EA_WIDGET_ID, NATAL_FUNDO.id, NATAL_MOLDURA.id];
 
 export function EarlyAccessAvisoModal({ language, premio, onClose, onEquip }: {
   language: Language;
@@ -25,13 +35,18 @@ export function EarlyAccessAvisoModal({ language, premio, onClose, onEquip }: {
   onEquip: (premio: string) => void;
 }) {
   const pt = language === 'pt-BR';
-  const p = PREMIOS[premio];
+  const natal = premio in NATAL;
+  const p = natal ? NATAL[premio] : PREMIOS[premio];
   const nome = (pt ? p?.pt : p?.en) ?? premio;
   const dias = EA_MARCOS.find(m => m.premio === premio)?.dias ?? 0;
-  const frase = pt ? `Acesso antecipado: ${dias} dias ativos em dezembro.` : `Early access: ${dias} active days in December.`;
-  const largo = premio === EA_FUNDO_ID || premio === EA_WIDGET_ID;
+  const frase = natal
+    ? (pt ? 'Evento de Natal: é seu para sempre.' : 'Christmas event: it is yours to keep.')
+    : pt ? `Acesso antecipado: ${dias} dias ativos em dezembro.` : `Early access: ${dias} active days in December.`;
+  const fundoLargo = premio === EA_FUNDO_ID || premio === NATAL_FUNDO.id;
+  const largo = fundoLargo || premio === EA_WIDGET_ID;
+  const titulo = natal ? (pt ? 'Prêmio de Natal' : 'Christmas reward') : pt ? 'Prêmio do acesso antecipado' : 'Early access reward';
   return (
-    <ModalSheet open placement="center" titulo="inline" title={pt ? 'Prêmio do acesso antecipado' : 'Early access reward'} onClose={onClose} language={language} maxWidth={328}
+    <ModalSheet open placement="center" titulo="inline" title={titulo} onClose={onClose} language={language} maxWidth={328}
       footer={EQUIPAVEIS.includes(premio) ? (
         <div className="sm2-forja-resultado-acoes">
           <button type="button" data-ea-equip className="sm2-kit-btn sm2-kit-btn-md sm2-kit-btn-primary" onClick={() => onEquip(premio)}>{pt ? 'Equipar' : 'Equip'}</button>
@@ -40,7 +55,7 @@ export function EarlyAccessAvisoModal({ language, premio, onClose, onEquip }: {
       <div data-ea-aviso={premio} className="sm2-forja-resultado" role="status">
         <span className="sm2-forja-resultado-arte" aria-hidden="true">
           <img data-ea-arte={premio} src={p?.arte} alt="" draggable={false}
-            style={{ width: largo ? 200 : 160, height: largo ? 120 : 160, objectFit: premio === EA_FUNDO_ID ? 'cover' : 'contain', borderRadius: premio === EA_FUNDO_ID ? 12 : 0 }} />
+            style={{ width: largo ? 200 : 160, height: largo ? 120 : 160, objectFit: fundoLargo ? 'cover' : 'contain', borderRadius: fundoLargo ? 12 : 0 }} />
         </span>
         <strong data-ea-nome className="sm2-forja-resultado-nome">{nome}</strong>
         <p data-ea-frase className="sm2-forja-resultado-efeito">{frase}</p>
