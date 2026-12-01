@@ -10,7 +10,7 @@
  *      couraca → ELEMENTO do Soulmon na DEFESA (só muda o dano que ele RECEBE);
  *      luvas   → ALCANCE do ataque básico (distância ou corpo a corpo) — SÓ VISUAL, não muda regra;
  *      especial → o MESMO eixo das Luvas (os 4 `HEX_STRIKES`) aplicado ao golpe do ESPECIAL — SÓ VISUAL.
- *  · Os slots de ELEMENTO aceitam QUALQUER um dos 210 elementos do dex e são pagos com POÇÕES DE ELEMENTO daquele elemento
+ *  · Os slots de ELEMENTO aceitam QUALQUER um dos 273 elementos com poção (210 do dex + 63 curados) e são pagos com POÇÕES DE ELEMENTO daquele elemento
  *    (`elementPotion.ts` — o "chip" que o Lab de Evolução fabrica com essências). Coroa e luvas pagam com recursos do Soulsmith
  *    (fragmentos da Masmorra) + Bits (§373: também os vindos de Crédito).
  *  · Itens são CAROS, NUNCA se perdem e NÃO podem ser vendidos: posse só cresce. A pessoa pode ter vários; equipa UM por slot.
@@ -22,7 +22,7 @@
  * Estado persistido: UM objeto, `GameState.hexsmith = { owned, equipped }`. Lixo é descartado item a item (`sanitizeHexsmith`).
  * Módulo PURO: sem React, sem relógio, sem localStorage.
  */
-import { ALL_ELEMENT_IDS, isDexElement } from './elementDex';
+import { ESSENCE_ELEMENT_IDS, isEssenceElement } from './elementDex';
 import { CROWN_ONLY_FAMILIES, SPECIAL_FAMILIES, type SpecialEffect, type SpecialFamily } from './combate/specials';
 import { spendableBits, type BitsOrigin } from './bitsOrigin';
 import { spendBits } from './equipment';
@@ -101,7 +101,7 @@ export function parseHexItem(idRaw: unknown): { slot: HexSlot; value: string } |
   const slot = id.slice(0, i) as HexSlot;
   const value = id.slice(i + 1);
   if (!HEX_SLOTS.includes(slot)) return undefined;
-  if (HEX_ELEMENT_SLOTS.includes(slot)) return isDexElement(value) ? { slot, value } : undefined;
+  if (HEX_ELEMENT_SLOTS.includes(slot)) return isEssenceElement(value) ? { slot, value } : undefined;
   if (slot === 'coroa') return (SPECIAL_FAMILIES as readonly string[]).includes(value) || (CROWN_ONLY_FAMILIES as readonly string[]).includes(value) || isCrownEffect(value) ? { slot, value } : undefined;
   return (HEX_STRIKES as readonly string[]).includes(value) ? { slot, value } : undefined;
 }
@@ -113,7 +113,7 @@ export const HEX_CROWN_VALUES: readonly string[] = [...SPECIAL_FAMILIES, ...HEX_
 
 /** Tudo que se pode forjar num slot (os valores, em ordem estável). */
 export function hexValuesOf(slot: HexSlot): readonly string[] {
-  if (HEX_ELEMENT_SLOTS.includes(slot)) return ALL_ELEMENT_IDS;
+  if (HEX_ELEMENT_SLOTS.includes(slot)) return ESSENCE_ELEMENT_IDS; // todo elemento que tem poção (base, par, triplo, quádruplo)
   return slot === 'coroa' ? HEX_CROWN_VALUES : HEX_STRIKES;
 }
 
@@ -130,7 +130,7 @@ export interface HexsmithState {
 }
 export const EMPTY_HEXSMITH: HexsmithState = { owned: [], equipped: {} };
 /** Teto de itens no save (sanidade: 3×210 + 7 + 3 + 3 + 2×4 = 651 itens possíveis; só cresce). */
-export const HEX_MAX_OWNED = 3 * 210 + 7 + HEX_CROWN_EFFECTS.length + CROWN_ONLY_FAMILIES.length + 2 * HEX_STRIKES.length;
+export const HEX_MAX_OWNED = 3 * 273 + 7 + HEX_CROWN_EFFECTS.length + CROWN_ONLY_FAMILIES.length + 2 * HEX_STRIKES.length;
 
 /** Leitura tolerante: posse só de itens válidos (sem repetir), equipado só se possuído E do slot certo. Nunca lança. */
 export function sanitizeHexsmith(raw: unknown): HexsmithState {
