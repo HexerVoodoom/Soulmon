@@ -917,7 +917,7 @@ acima da dobra em 412×915. A faixa é **opaca** — `--sm2-bg` sólido + a text
 P4 (10%) do canvas Home no `::before`, porque a página É o corpo do aparelho
 (D-H1) — a textura continua com `background-attachment: fixed`, para casar com a
 camada `.sm2-home-bg` que rola por baixo; ⚰️ o que saiu em 16/09/2026 foi a
-repetição do cenário equipado e a grade de circuito (pixel fora do visor).
+repetição do cenário equipado e a grade de circuito (pixel fora do visor). **Tema claro (01/12/2026):** página e faixa são marfim liso e opaco (`--sm2-home-marfim`), sem a textura P4; ela segue só no escuro.
 O scroll acontece só na lista de atividades abaixo. **Régua: nenhuma** (é
 geometria de CSS, não há teste de layout em jsdom).
 
