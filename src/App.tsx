@@ -5413,7 +5413,7 @@ export default function App() {
   }, [handleGuildClaimed, handleClaReward, setGameState]);
 
   /** BOSQUE: guarda o pico da árvore da estação (e o ano-ciclo de conclusão). Idempotente: vista igual devolve o MESMO estado. */
-  const handleBosquePlantio = useCallback((v: { planted: boolean; mature: boolean; stage: number; season: 'primavera' | 'verao' | 'outono' | 'inverno' }) => {
+  const handleBosquePlantio = useCallback((v: { planted: boolean; mature: boolean; stage: number; season: 'primavera' | 'verao' | 'outono' | 'inverno'; carriedYear?: number }) => {
     void import('./utils/bosqueArvores').then(({ registrarPlantio }) => {
       setGameState(prev => {
         const arv = registrarPlantio(prev.bosqueArvores ?? {}, v, playerDayIso(new Date(), prev.playerDayTz));

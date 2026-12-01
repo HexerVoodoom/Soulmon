@@ -29,16 +29,16 @@ describe('plantio: calendário', () => {
 });
 
 describe('plantio: uma por estação', () => {
-  it('segunda tentativa na mesma estação é recusada; estação nova libera', async () => {
+  it('segunda tentativa na mesma estação é recusada; estação nova com a planta crescendo também', async () => {
     const e = env(); const g = grupo();
-    expect((await plantar(e, g.id, A, '2026-04-02')).ok).toBe(true);
-    expect(await plantar(e, g.id, B, '2026-05-30')).toEqual({ ok: false, reason: 'already-planted' });
-    expect((await plantar(e, g.id, B, '2026-06-02')).ok).toBe(true);
+    expect((await plantar(e, g, A, '2026-04-02')).ok).toBe(true);
+    expect(await plantar(e, g, B, '2026-05-30')).toEqual({ ok: false, reason: 'already-planted' });
+    expect((await plantar(e, g, B, '2026-06-02')).reason).toBe('not-grown');
   });
   it('rega 1x por dia por membro (só quem tem a função water); sem planta = no-plant', async () => {
     const e = env(); const g = grupo();
     expect((await regar(e, g, A, '2026-04-02')).reason).toBe('no-plant');
-    await plantar(e, g.id, A, '2026-04-02');
+    await plantar(e, g, A, '2026-04-02');
     const r = reganteDe(g, '2026-04-02');
     // Cliente antigo (sem claSortear): a função atribuída vale do mesmo jeito.
     expect((await regar(e, g, r, '2026-04-02')).ok).toBe(true);
@@ -47,7 +47,7 @@ describe('plantio: uma por estação', () => {
   });
   it('proteção: só o protetor do dia, 1 por clã/dia', async () => {
     const e = env(); const g = grupo();
-    await plantar(e, g.id, A, '2026-04-02');
+    await plantar(e, g, A, '2026-04-02');
     const p = protetorDe(g, '2026-04-02');
     expect((await proteger(e, g, reganteDe(g, '2026-04-02'), '2026-04-02')).reason).toBe('no-draw');
     expect((await proteger(e, g, p, '2026-04-02')).ok).toBe(true);
@@ -55,7 +55,7 @@ describe('plantio: uma por estação', () => {
   });
   it('D2: sortear devolve a função atribuída (idempotente) e ninguém fica sem ação', async () => {
     const e = env(); const g = grupo([A, B, C]); const d = '2026-04-02';
-    await plantar(e, g.id, A, d);
+    await plantar(e, g, A, d);
     const kinds = [];
     for (const m of g.members) {
       const k = (await sortear(e, g, m, d)).kind;
@@ -106,7 +106,7 @@ describe('plantio: crescimento, atraso e colheita', () => {
   };
   it('14 dias cuidados completam; o dia seguinte já não rega', async () => {
     const e = env(); const g = grupo(); const ini = '2026-04-01';
-    await plantar(e, g.id, A, ini);
+    await plantar(e, g, A, ini);
     for (let i = 0; i < PLANTIO_DIAS; i++) await cuidar(e, g, dia(ini, i));
     const v = await vistaDoPlantio(e, g, A, dia(ini, PLANTIO_DIAS - 1));
     expect(v).toMatchObject({ mature: true, stage: 4, progress: 100, delayed: false });
@@ -114,7 +114,7 @@ describe('plantio: crescimento, atraso e colheita', () => {
   });
   it('dia sem proteção OU sem metade da rega = +1 dia de atraso; nunca mata nem baixa a qualidade', async () => {
     const e = env(); const g = grupo([A, B, C]); const ini = '2026-04-01';
-    await plantar(e, g.id, A, ini);
+    await plantar(e, g, A, ini);
     await cuidar(e, g, dia(ini, 0));                                     // ok
     await cuidar(e, g, dia(ini, 1), { semProtecao: true });  // sem proteção
     await cuidar(e, g, dia(ini, 2), { nRegam: 1 });          // 1 de 3 < metade (2)
@@ -135,7 +135,7 @@ describe('plantio: crescimento, atraso e colheita', () => {
   });
   it('colheita: só madura, 1 fruto por semana ISO por membro, volta na semana seguinte', async () => {
     const e = env(); const g = grupo(); const ini = '2026-04-01';
-    await plantar(e, g.id, A, ini);
+    await plantar(e, g, A, ini);
     expect((await colher(e, g, A, ini)).reason).toBe('not-grown');
     for (let i = 0; i < PLANTIO_DIAS; i++) await cuidar(e, g, dia(ini, i));
     const fim = dia(ini, PLANTIO_DIAS - 1);
@@ -151,7 +151,7 @@ describe('plantio: crescimento, atraso e colheita', () => {
   });
   it('vista não vaza saveId nem contagem por pessoa', async () => {
     const e = env(); const g = grupo();
-    await plantar(e, g.id, A, '2026-04-01');
+    await plantar(e, g, A, '2026-04-01');
     await cuidar(e, g, '2026-04-01');
     const txt = JSON.stringify(await vistaDoPlantio(e, g, B, '2026-04-01'));
     expect(txt).not.toContain(A);
@@ -177,19 +177,18 @@ describe('plantio: árvore persiste (D-17)', () => {
       await proteger(e, g, protetor, d);
     }
   };
-  it('estação INCOMPLETA recomeça na etapa 1; completa sobe para a 2', async () => {
+  it('primeira completa é a etapa 1; no ano seguinte sobe para a 2', async () => {
     const e = env(); const g = grupo();
-    await plantar(e, g.id, A, '2026-04-01');
-    expect((await plantar(e, g.id, A, '2027-04-01')).planta).toMatchObject({ species: 'abobora', nivel: 1, tier: 1 });
+    expect((await plantar(e, g, A, '2027-04-01')).planta).toMatchObject({ species: 'abobora', nivel: 1, tier: 1 });
     await completar(e, g, '2027-04-01');
     await vistaDoPlantio(e, g, A, dia('2027-04-01', PLANTIO_DIAS - 1));
-    const p = await plantar(e, g.id, A, '2028-04-01');
+    const p = await plantar(e, g, A, '2028-04-01');
     expect(p.planta).toMatchObject({ nivel: 2, tier: 2 });
     expect((await vistaDoPlantio(e, g, B, '2028-04-01')).completed).toEqual({ abobora: [2027] });
   });
   it('completou e ninguém olhou: a vista da estação seguinte ainda anota, antes do próximo plantio', async () => {
     const e = env(); const g = grupo();
-    await plantar(e, g.id, A, '2026-04-01');
+    await plantar(e, g, A, '2026-04-01');
     await completar(e, g, '2026-04-01');
     await e.DIGIAPP_SAVES.delete(arvoresKey(g.id));
     const v = await vistaDoPlantio(e, g, A, '2026-06-01');
@@ -201,7 +200,7 @@ describe('plantio: árvore persiste (D-17)', () => {
     kv.put = (k, v, o) => { if (k === arvoresKey(g.id)) opcoes.push(o); return put(k, v, o); };
     await kv.put(arvoresKey(g.id), JSON.stringify({ abobora: 2025 }));
     opcoes.length = 0;
-    await plantar(e, g.id, A, '2026-04-01');
+    await plantar(e, g, A, '2026-04-01');
     await completar(e, g, '2026-04-01');
     await vistaDoPlantio(e, g, A, dia('2026-04-01', PLANTIO_DIAS - 1));
     expect(opcoes).toEqual([undefined]); // gravado uma vez, sem expirationTtl
@@ -231,5 +230,34 @@ describe('plantio: migração das espécies aposentadas (D-38)', () => {
     const e = env();
     await e.DIGIAPP_SAVES.put(plantioKey('g1'), JSON.stringify({ v: 1, season: '2026-verao', species: 'melancia', plantedDay: '2026-12-02', by: 'a', nivel: 1, tier: 1 }));
     expect((await lerPlanta(e, 'g1')).species).toBe('cacto');
+  });
+});
+
+describe('plantio: uma por vez (dono, 30/11/2026)', () => {
+  const crescer = async (e, g, ini) => {
+    for (let i = 0; i < PLANTIO_DIAS; i++) {
+      const d = dia(ini, i), protetor = protetorDe(g, d);
+      for (const m of g.members) if (m !== protetor) await regar(e, g, m, d);
+      await proteger(e, g, protetor, d);
+    }
+  };
+  it('imatura segue sendo cuidada na estação seguinte e trava o plantio; madura atrasada libera', async () => {
+    const e = env(); const g = grupo();
+    await plantar(e, g, A, '2026-05-25');
+    const v = await vistaDoPlantio(e, g, A, '2026-06-02');
+    expect(v).toMatchObject({ planted: true, canPlant: false, season: 'outono', species: 'abobora', carriedYear: 2026 });
+    expect((await plantar(e, g, A, '2026-06-02')).reason).toBe('not-grown');
+    await crescer(e, g, '2026-06-02');
+    const fim = dia('2026-06-02', PLANTIO_DIAS - 1);
+    expect(await vistaDoPlantio(e, g, A, fim)).toMatchObject({ planted: true, mature: true, canPlant: true, upgrade: false });
+    expect((await plantar(e, g, A, fim)).planta).toMatchObject({ species: 'pinheiro' });
+  });
+  it('estação que já tem árvore completa oferece melhorar', async () => {
+    const e = env(); const g = grupo();
+    await plantar(e, g, A, '2026-04-01');
+    await crescer(e, g, '2026-04-01');
+    await vistaDoPlantio(e, g, A, dia('2026-04-01', PLANTIO_DIAS - 1));
+    expect(await vistaDoPlantio(e, g, A, '2027-04-01')).toMatchObject({ planted: false, canPlant: true, upgrade: true });
+    expect(await vistaDoPlantio(e, g, A, '2027-06-02')).toMatchObject({ canPlant: true, upgrade: false });
   });
 });

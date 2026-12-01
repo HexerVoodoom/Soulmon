@@ -104,6 +104,10 @@ export interface PlantioView {
   species: PlantSpecies;
   planted: boolean;
   canPlant: boolean;
+  /** O botão de plantar melhora uma árvore desta estação que já completou. */
+  upgrade?: boolean;
+  /** Só quando a planta é de outra estação (ainda crescendo ou amadureceu atrasada): o ano do ciclo dela. */
+  carriedYear?: number;
   /** 0..3 crescendo, 4 madura. */
   stage: number;
   mature: boolean;
@@ -144,6 +148,8 @@ export function sanitizePlantio(raw: unknown): PlantioView | null {
     season, species,
     planted: r.planted === true,
     canPlant: r.canPlant === true,
+    upgrade: r.upgrade === true,
+    carriedYear: int(r.carriedYear, 2000, 2200) ?? undefined,
     stage: int(r.stage, 0, 4) ?? 0,
     mature: r.mature === true,
     progress: int(r.progress, 0, 100) ?? 0,

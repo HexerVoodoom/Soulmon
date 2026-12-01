@@ -782,8 +782,8 @@ export async function handleGuild({ request, env }) {
     }
     if (action === 'claPlantio') return json({ plantio: await plantio() });
     if (action === 'claPlantar') {
-      const r = await plantar(env, g.id, id, hoje);
-      if (!r.ok) return erro('already planted', 409);
+      const r = await plantar(env, g, id, hoje);
+      if (!r.ok) return conflito(r);
       return json({ plantio: await plantio() });
     }
     if (action === 'claSortear') {

@@ -7249,6 +7249,12 @@ O gauge de evolução passa de 30/45/60 para **55/135/200** (rookie/champion/ult
 - **Claro:** a área do Soulmon na Home é delimitada por moldura CSS (borda turquesa, fio de cobre, duas folhinhas nos cantos de cima; sem engrenagem), com a arte recortada no mesmo retângulo. Substitui o degradê do H8.
 - **Escuro:** sem mudança. A máscara da arte (`CENA_ARTE_MASK`), comum aos dois temas, ficou.
 
+## §P-GROVE-UMA-PLANTA (provisório, a numerar pela dona dos docs) — Plantio: uma árvore por vez (30/11/2026, dono)
+
+- Só se planta a próxima quando a última amadurece (14 dias cuidados); imatura segue sendo cuidada em outra estação. Estação cuja espécie já completou: o botão é "Melhorar a árvore desta estação" (mesma ação, nível +1). "Evolução máxima" = madura no ciclo (o nível 5 só existe um ano depois).
+- **Substitui:** planta nova a cada estação, mesmo com a anterior incompleta. Planta antiga imatura ainda no KV (TTL 400 dias) volta a aparecer.
+- **Rollback:** reverter o PR (campos novos só na vista; nada novo no save).
+
 ## §P-TORNEIO-TRAVA — Ranqueada fechada até 02/12 00:01 BRT; cartões só com Honra (30/11/2026, dono)
 
 - `rankedFechado()` (`functions/api/_resetGeral.js`) é a regra única: o servidor recusa `duelStart` e `match` (403 `ranked closed`) e a tela troca a lista pelo aviso. Treino segue aberto. A season continua sendo `2026-12` e vai até o último dia do mês.
