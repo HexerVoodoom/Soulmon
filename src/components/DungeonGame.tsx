@@ -629,7 +629,7 @@ export function DungeonGame({ evolutionStage, demoCharacterId, petElement, skill
       playerElement: sp => fxElementId(sp ? ident.especial.elemento : ident.basico.elemento),
       foeElement: () => foeEl,
       playerKind: sp => (sp ? ident.especial.forma : ident.basico.forma),
-      playerImpact: sp => (!sp && ident.basico.impacto) || meleeImpactOf({ element: sp ? ident.especial.elemento : ident.basico.elemento, key: chaveDaIdentidade(ident) }),
+      playerImpact: sp => (sp ? ident.especial : ident.basico).impacto || meleeImpactOf({ element: sp ? ident.especial.elemento : ident.basico.elemento, key: chaveDaIdentidade(ident) }),
       foeImpact: (_f, sp) => meleeImpactOf({ element: foeEl, key: e?.name ?? foeEl, name: e?.name, forma: foeStrikeForm(foeEl, sp ? 'especial' : 'basica', e?.stage), ...(sp ? {} : { formKey: e?.stage }) }),
       foeKind: (_f, sp) => foeStrikeForm(foeEl, sp ? 'especial' : 'basica', e?.stage),
       labels: { blocked: isPt ? 'Defendeu!' : 'Defended!', ring: RING_TAG[lang], dodge: DODGE_TAG[lang] },

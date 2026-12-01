@@ -7262,3 +7262,10 @@ O gauge de evolução passa de 30/45/60 para **55/135/200** (rookie/champion/ult
 - `opponents` continua respondendo (a Fusão PvP usa a mesma lista).
 - Mesmo dia, dono: "Travar todos". `/api/rankings` recusa envio e `submitScore` (`_rankings.js`) não grava nada de nenhum jogo (minijogos, Fusão PvP, Endless Rift, simulados); `RankingPanel` mostra quando abre. Jogar continua. Limites: a profundidade do Rift alcançada durante a trava fica no save e pode ser enviada depois; placares gravados antes da trava permanecem.
 - Cartões de oponente mostram só Honra (o XP de Vínculo continua sendo pago). Na `EscolhaLinha` a recompensa desceu para a coluna do nome.
+
+## §P-HEX-ESPECIAL (provisório, a numerar pela dona dos docs) — 6ª Porta da Hexsmith: Especial (30/11/2026, dono)
+
+- **Porta nova** (`especial`) no lugar onde estava a Couraça; a Couraça desce para o centro de baixo, ao lado das Luvas. Mapa 640×680.
+- **Só visual:** 4 tipos iguais aos das Luvas; muda forma e acabamento do golpe ESPECIAL (PvE e PvP, `fx.golpeEsp`). Não muda dano nem família.
+- **Decidido pelo dono (30/11):** efeito só visual; preço = dobro das Luvas (36 fragmentos + 1000 Bits, `HEX_COSTS.especial`); nomes Especial / Finisher.
+- **Save:** aditivo; save sem a chave segue igual. Rollback: reverter o PR (ids `especial:*` passam a ser descartados na leitura).

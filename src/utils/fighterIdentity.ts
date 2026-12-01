@@ -48,6 +48,8 @@ export interface FighterFx {
   orig?: { familia?: string | null; elBasica?: string | null; elEspecial?: string | null } | null;
   /** REGISTRO §332: o ataque das Luvas (`HEX_STRIKES`): o ÚNICO item que troca o tipo do básico. Ausente = sem Luvas. */
   golpe?: string | null;
+  /** O ataque do HEX Especial (mesma lista): troca forma e acabamento do ESPECIAL. */
+  golpeEsp?: string | null;
 }
 
 /** As Luvas (espelho de `strikeParts` de `hexsmith.ts`, sem importar o módulo; `fighterIdentity.pvpTipo.test.ts` compara). */
@@ -103,6 +105,12 @@ export function fighterIdentity(par: StageSkills | null | undefined, fallbackEle
   };
 }
 
+/** O HEX Especial sobre uma identidade pronta (golpe ausente ou desconhecido = a mesma). */
+export function comGolpeEspecial(id: FighterIdentity, golpeEsp: unknown): FighterIdentity {
+  const g = golpeDasLuvas(golpeEsp);
+  return g ? { ...id, especial: { ...id.especial, ...g } } : id;
+}
+
 /** A identidade do OPONENTE (ou do próprio lado, vinda do servidor): o `fx` publicado. Mesma saída que `fighterIdentity` do save dele. */
 export function fighterIdentityFromFx(fx: Partial<FighterFx> | null | undefined, fallbackElement?: string | null): FighterIdentity {
   const sem = semFicha(fallbackElement);
@@ -116,11 +124,11 @@ export function fighterIdentityFromFx(fx: Partial<FighterFx> | null | undefined,
   const mag = typeof fx?.magia === 'boolean' ? (f: FighterStrike): FighterStrike => (f.forma === 'ranged' ? { ...f, impacto: fx!.magia ? 'concussao' : 'corte' } : f) : (f: FighterStrike) => f;
   // §332: as Luvas do oponente (publicadas em `golpe`) trocam a forma e o acabamento do básico, igual a `hexIdentity` no aparelho dele.
   const luvas = golpeDasLuvas(fx?.golpe);
-  return {
+  return comGolpeEspecial({
     basico: luvas ? { ...basico, forma: luvas.forma, impacto: luvas.impacto } : mag(basico),
     // sem escola do especial (save sem ficha) a família é a padrão de `familyOfSkill`; com ela, a publicada se for válida
     especial: { ...mag(esp), familia: fam ?? familyOfSkill({ escolaId: fx?.especial ?? undefined }) },
-  };
+  }, fx?.golpeEsp);
 }
 
 /**
