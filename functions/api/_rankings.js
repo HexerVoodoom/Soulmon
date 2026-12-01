@@ -32,7 +32,7 @@
 // `payablePlacements` os PULA ao decidir quem recebe prêmio.
 // ---------------------------------------------------------------------------
 
-import { periodoDoRift } from './_resetGeral.js';
+import { periodoDoRift, rankedFechado } from './_resetGeral.js';
 import { kvOrThrow } from './_kv.js';
 import { adminSaveIdsSeguro } from './_rankAdmin.js';
 import { getProfile } from './_profile.js';
@@ -213,6 +213,8 @@ export async function submitScore(env, { game, period, saveId, score, now = new 
   const prevRaw = await store.get(mk);
   const prev = prevRaw === null || prevRaw === undefined ? null : Number(prevRaw);
   const hasPrev = prev !== null && Number.isFinite(prev);
+  // Ranking fechado (até 02/12 00:01 BRT): nada é gravado, nem de jogador nem de simulado.
+  if (rankedFechado(now.getTime())) return { improved: false, best: hasPrev ? prev : 0 };
   if (hasPrev && (isLowerBetter(game) ? score >= prev : score <= prev)) return { improved: false, best: prev };
 
   const profile = await getProfile(env, saveId).catch(() => null);
