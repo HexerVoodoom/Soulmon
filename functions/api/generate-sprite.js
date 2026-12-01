@@ -824,8 +824,11 @@ async function onRequestPostBruto({ request, env }) {
       regenId = id;
       regenCredits = r.credits;
     }
+    // Rookie grátis (`__freeGen`): não ocupa o teto por forma nem o cache `sprite:img:` do `rookie`, que são da compra (a
+    // revelação paga). Quem limita as tentativas dele é `_freeGen.js`; a arte dele mora em `freeGen:<saveId>`.
+    const gratis = env.__freeGen === true;
     const cota = regenPago ? { regenPaid: true } : trocaDoBB ? { semVitalicio: true } : null;
-    const gate = await guardAiRequest(request, env, 'sprite', id, 1, formId, null, cota);
+    const gate = await guardAiRequest(request, env, 'sprite', id, 1, gratis ? null : formId, null, cota);
     if (!gate.ok) {
       return Response.json(
         { error: gate.reason, ...(gate.message ? { message: gate.message } : {}) },
@@ -861,7 +864,7 @@ async function onRequestPostBruto({ request, env }) {
         }
         image = republicada;
       }
-      if (typeof formId === 'string' && formId.length > 0) {
+      if (!gratis && typeof formId === 'string' && formId.length > 0) {
         await guardarFonteBruta(env, id, formId, fonteBruta);
         try {
           await kvOrThrow(env).put(

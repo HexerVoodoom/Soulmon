@@ -146,6 +146,7 @@ import { sanitizeRestaurant, type RestaurantState } from '../utils/restaurantSta
 import { sanitizeEssences, sanitizeEssenceSpent, sanitizeEssenceAway, type EssenceAway } from '../utils/essences';
 import { sanitizeElementId, curarPocaoOrfa, devolverPocaoPendente } from '../utils/elementPotion';
 import { sanitizeSoulTestAnswers } from '../utils/soulTestAnswers';
+import { sanitizeRookieExclusivo, type RookieExclusivo } from '../utils/freeRookie';
 import { sanitizeVoiceMode, type SoulmonVoiceMode } from '../utils/soulmonCharacter';
 import type { Answers } from '../utils/soulProfile/personality/types';
 import { sanitizeBitsCat } from '../utils/currencies';
@@ -893,6 +894,8 @@ export interface GameState {
    * `public/privacidade.html`.
    */
   soulTestAnswers?: Answers;
+  /** Prompt do rookie exclusivo grátis, só de quem o servidor confirmou vaga (`utils/freeRookie.ts`). Opcional. */
+  rookieExclusivo?: RookieExclusivo;
   /**
    * 12/11/2026 (beta12, B2) — como o Soulmon se relaciona com o jeito do
    * jogador: `complementar` (padrão; o que equilibra) ou `similar` (o mesmo
@@ -1779,6 +1782,7 @@ function hydrateSave(rawState: Partial<GameState>): GameState {
         // As 20 do teste (01/10/2026): só resposta bem formada passa; sem o
         // campo, continua ausente.
         soulTestAnswers: sanitizeSoulTestAnswers(loadedState.soulTestAnswers),
+        rookieExclusivo: sanitizeRookieExclusivo(loadedState.rookieExclusivo),
         // Beta12: só os dois valores conhecidos passam; ausente = padrão (complementar).
         soulmonVoiceMode: sanitizeVoiceMode(loadedState.soulmonVoiceMode),
         moodLog: arr<unknown>(loadedState.moodLog).filter(

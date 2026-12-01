@@ -25,6 +25,9 @@ import { CRIACAO_ART } from '../utils/criacaoEvolucaoArt';
 import { ONBOARDING_VELADO as VELADO_BUILD } from './onboarding/sequencia/flag';
 import { isInicioBB, isOnboardingVelado } from '../utils/bbStage';
 import { inicialDoBB } from '../utils/inicioBB';
+import { Mergulho } from './onboarding/mergulho/Mergulho';
+import { useUnlockPriceLabel } from '../utils/priceLabel';
+import { pedirVagaRookie, type RookieExclusivo } from '../utils/freeRookie';
 /* Build OU testador (o teste por pessoa só chega depois do login; lido a cada render/uso, não no load). */
 const veladoLigado = () => VELADO_BUILD || isOnboardingVelado();
 import { ROTEIRO, BERCO, ANCIAO, t as tVelado } from './onboarding/sequencia/copy';
@@ -228,6 +231,8 @@ export type OnboardingCompleteData = {
    * (`GameState.soulTestAnswers`) para o upgrade não perguntar de novo.
    */
   soulTestAnswers?: SoulAnswers;
+  /** Só com vaga confirmada pelo servidor: o prompt do rookie exclusivo grátis. */
+  rookieExclusivo?: RookieExclusivo;
   /** O traço (id de `PET_PASSIVES`) que o Soulmon DISSE na apresentação: o App grava este mesmo no save. */
   petPassive?: string;
 } & (
@@ -297,6 +302,9 @@ interface SoulmonOnboardingProps {
   obterBBExclusivo?: (prompts?: { imagePrompt: string; imagePromptFallback: string }) => Promise<{ url: string; formId: string } | 'esperar' | null>;
 }
 
+/** Quanto a oferta do Soul Link espera o servidor dizer se a conta já paga. */
+const ACESSO_ESPERA_MS = 4000;
+
 /**
  * WP1.1 — quanto o reveal espera pelo desenho antes de seguir só com o texto.
  *
@@ -357,6 +365,31 @@ export function gateLoginOutcome(erro?: AuthErro): number {
 }
 
 interface SavedProfile extends OracleInput { seed: number }
+
+/** PONTO ÚNICO da arte do artefato (origem: `E:\Soulmon-assets\soul-link\soul-link.png`). Sem o arquivo, cai no cristal apagado. */
+export const SOUL_LINK_ARTE = '/img/soul-link.png';
+
+/** Preço visível, termos e os dois botões da oferta. Componente à parte: o preço da loja é um hook. */
+function PrecoSoulLink({ isPt, onComprar, onRecusar }: { isPt: boolean; onComprar: () => void; onRecusar: () => void }) {
+  const preco = useUnlockPriceLabel(isPt);
+  return (
+    <>
+      <p data-soul-link-termos style={{ ...sm2Hint, margin: '0 0 16px' }}>
+        {isPt
+          ? `O Soul Link é o desbloqueio completo do Soulmon: ${preco}, compra única. Pagar nunca deixa sua criatura mais forte.`
+          : `The Soul Link is the Soulmon full unlock: ${preco}, one-time purchase. Paying never makes your creature stronger.`}
+      </p>
+      <div data-inicio-acesso style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+        <button type="button" data-inicio-assinar style={{ ...sm2Button('primary'), width: '100%' }} onClick={onComprar}>
+          {isPt ? `Comprar o Soul Link — ${preco}` : `Buy the Soul Link — ${preco}`}
+        </button>
+        <button type="button" data-inicio-gratis style={{ ...sm2Button('outline'), width: '100%' }} onClick={onRecusar}>
+          {isPt ? 'Agora não' : 'Not now'}
+        </button>
+      </div>
+    </>
+  );
+}
 
 export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed, onCancel, savedTestAnswers, onLanguageChange, onStartDemo, introPetPassive, introCategories, obterBB, obterBBExclusivo }: SoulmonOnboardingProps) {
   // WP5.8 — o preço que o Play vai cobrar NESTE aparelho; fora do Android
@@ -577,6 +610,8 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
    *  da demo (só o caminho secundário confirma; o primário não). */
   const [compraAberta, setCompraAberta] = useState(false);
   const [comprado, setComprado] = useState(false);
+  /** O mergulho (vídeo + flash) toca uma vez, por cima da cena do cristal. */
+  const [mergulhou, setMergulhou] = useState(false);
   const [confirmaDemo, setConfirmaDemo] = useState(false);
   const [avisoCompra, setAvisoCompra] = useState<string | null>(null);
   /** A caixa de consentimento vive FORA do texto legal: é elemento de UI
@@ -940,17 +975,31 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
     setCompraAberta(false);
   }, [betaFull, step, comprado]);
 
-  // Início BB: a conta JÁ paga (compra antiga, outro aparelho) também conta como acesso. O servidor decide; falha = pergunta.
+  // Início BB: a conta JÁ paga (compra antiga, outro aparelho, BETA_EMAILS) também conta como acesso. O servidor decide; a
+  // oferta só aparece DEPOIS da resposta (quem já paga não a vê); falha ou demora = pergunta.
+  const [acessoConferido, setAcessoConferido] = useState(false);
+  /** O servidor CONFIRMOU a vaga do rookie exclusivo. Sem resposta = sem promessa. */
+  const [vaga, setVaga] = useState(false);
+  const [erroLeitura, setErroLeitura] = useState(false);
   useEffect(() => {
     if (!inicioBBLigado() || step !== CHOICE_STEP || comprado || !authEmail) return;
     let cancelado = false;
-    void fetchEntitlement().then(ent => {
-      if (cancelado || ent?.tier !== 'paid') return;
+    const teto = window.setTimeout(() => setAcessoConferido(true), ACESSO_ESPERA_MS);
+    void Promise.all([fetchEntitlement().catch(() => null), Promise.resolve(fetchBetaFull()).catch(() => false)]).then(([ent, beta]) => {
+      if (cancelado) return;
+      if (ent?.tier !== 'paid' && !beta) {
+        void pedirVagaRookie().then(ok => {
+          if (cancelado) return;
+          setVaga(ok);
+          setAcessoConferido(true);
+        });
+        return;
+      }
       setFlow('oracle');
       setComprado(true);
       setCompraAberta(false);
-    }).catch(() => { /* sem resposta: a pergunta fica */ });
-    return () => { cancelado = true; };
+    });
+    return () => { cancelado = true; window.clearTimeout(teto); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step, authEmail]);
 
@@ -1015,10 +1064,8 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
     });
   };
 
-  // `finalTest` existe porque o último item do teste dispara a geração no MESMO
-  // clique que o responde: o `testAnswers` do estado ainda é o anterior nesse
-  // instante, e sem isso a 20ª resposta nunca chegava ao perfil de alma.
-  const doGenerate = async (finalTest: SoulAnswers = testAnswers) => {
+  /** A leitura do oráculo (local, sem IA): serve ao ritual pago e ao prompt do rookie de quem tem vaga. */
+  const lerOraculo = async (finalTest: SoulAnswers) => {
     // O motor da leitura (utils/soulProfile/) puxa a engine de efemérides e é
     // pesado — vem por import DINÂMICO, aqui na tela de geração, que é o único
     // momento do app em que ele é necessário e o único em que já existe uma
@@ -1063,8 +1110,17 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
     } else {
       r = await generateOracleAsync(input);
     }
+    return { r, input };
+  };
+
+  // `finalTest` existe porque o último item do teste dispara a geração no MESMO
+  // clique que o responde: o `testAnswers` do estado ainda é o anterior nesse
+  // instante, e sem isso a 20ª resposta nunca chegava ao perfil de alma.
+  const doGenerate = async (finalTest: SoulAnswers = testAnswers) => {
+    const { r, input } = await lerOraculo(finalTest);
+    const completo = !!input.soulProfile;
     setResult(r);
-    setEscolha({ original: r, input, completo: !!soulProfile });
+    setEscolha({ original: r, input, completo });
     setEscolhendo(false);
     // O ritual acabou: o rascunho sai AGORA, antes do reveal. Quem fechar no
     // reveal tem o perfil com `seed` abaixo — retomar no item 20 regeneraria
@@ -1550,7 +1606,22 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
     const firstTask = firstTaskFrom(firstTaskValue, areas, isPt) ?? undefined;
     const restWindow = isUpgrade ? undefined : onboardingSleepWindow(sleepStart, sleepEnd);
     if (flow === 'demo' && demoCharacterId) {
+      let rookieExclusivo: RookieExclusivo | undefined;
+      if (vaga) {
+        // A promessa depende deste prompt ficar no save: sem ele não se entra; o toque tenta de novo.
+        try {
+          const st = (await lerOraculo(testAnswers)).r.creature.stages.find(x => x.stage === 'rookie');
+          if (!st?.imagePrompt) throw new Error('sem prompt de rookie');
+          rookieExclusivo = { imagePrompt: st.imagePrompt, imagePromptFallback: st.imagePromptFallback };
+        } catch (err) {
+          console.error('rookie exclusivo: leitura falhou', err);
+          setErroLeitura(true);
+          setSubmitting(false);
+          return;
+        }
+      }
       await onComplete({
+        rookieExclusivo,
         mode: 'demo',
         userName: nickname.trim(),
         petName: petNameFinal,
@@ -1978,29 +2049,42 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
             com 5 toques aparecem "Conhecer o seu Soulmon" (abre o modal de compra existente) e "Me empreste um Soulmon
             guia" (a escolha dos 5 iniciais, que pede confirmação). Comprado: só o "Chocar". */}
         {step === CHOICE_STEP && inicioBBLigado() && (
-          comprado ? (
+          comprado || (authEmail && !acessoConferido) ? (
             <div role="status" aria-live="polite" style={{ paddingTop: 40, textAlign: 'center' }}><Spinner /></div>
           ) : (
             <StepShell
               title={isDesktopStore() ? (isPt ? 'Seu Soulmon vem do berçário' : 'Your Soulmon comes from the nursery')
-                : isPt ? 'Quer gerar o seu próprio Soulmon?' : 'Want to generate your own Soulmon?'}
+                : isPt ? 'Quer o seu Soul Link?' : 'Do you want your Soul Link?'}
               hint={isDesktopStore() ? noSalesLine(isPt) : isPt
-                ? 'Assinando, ele nasce das suas respostas: uma criatura só sua, desenhada para você. Sem assinar, você recebe um Soulmon do berçário e pode jogar do mesmo jeito.'
-                : 'Subscribe and it is born from your answers: a creature that is yours alone, drawn for you. Without subscribing, you get a Soulmon from the nursery and can play just the same.'}>
-              {/* Adendo do dono (17/11/2026): dito com calma, sem pressa — é um fato do nascimento, não uma oferta que acaba. */}
-              {!isDesktopStore() && <p data-inicio-bb-aviso style={{ ...sm2Hint, margin: '0 0 16px' }}>
-                {isPt
-                  ? 'A primeira forma, o bebê, só é desenhada para você agora, no nascimento: depois ela não é gerada de novo. As outras formas podem ser suas mais tarde, se você assinar.'
-                  : 'The first form, the baby, is only drawn for you now, at birth: it is not generated again later. The other forms can become yours later on, if you subscribe.'}
-              </p>}
-              <div data-inicio-acesso style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                {!isDesktopStore() && <button type="button" data-inicio-assinar style={{ ...sm2Button('primary'), width: '100%' }} onClick={abrirCompra}>
-                  {isPt ? 'Assinar e gerar o meu' : 'Subscribe and generate mine'}
-                </button>}
-                <button type="button" data-inicio-gratis style={{ ...sm2Button(isDesktopStore() ? 'primary' : 'outline'), width: '100%' }} onClick={escolherGratis}>
-                  {isDesktopStore() ? (isPt ? 'Continuar' : 'Continue') : isPt ? 'Agora não' : 'Not now'}
+                ? 'O Soul Link permite o vínculo perfeito: o seu Soulmon nasce das suas respostas, uma criatura só sua, desenhada para você.'
+                : 'The Soul Link allows the perfect bond: your Soulmon is born from your answers, a creature that is yours alone, drawn for you.'}>
+              {isDesktopStore() ? (
+              <div data-inicio-acesso>
+                <button type="button" data-inicio-gratis style={{ ...sm2Button('primary'), width: '100%' }} onClick={escolherGratis}>
+                  {isPt ? 'Continuar' : 'Continue'}
                 </button>
               </div>
+              ) : <>
+              {/* Adendo do dono (17/11/2026): dito com calma, sem pressa — é um fato do nascimento, não uma oferta que acaba. */}
+              {/* Caixa de tamanho fixo: a arte chegar, faltar ou falhar não move o texto. */}
+              <img data-soul-link-arte src={SOUL_LINK_ARTE} alt="" aria-hidden="true" width={128} height={128}
+                onError={e => { e.currentTarget.onerror = null; e.currentTarget.src = PLACEHOLDER_ART.dormant; }}
+                style={{ display: 'block', width: 128, height: 128, objectFit: 'contain', margin: '0 auto 12px' }} />
+              <p data-inicio-bb-aviso style={{ ...sm2Text, margin: '0 0 12px' }}>
+                {isPt
+                  ? 'Esta é a única oportunidade de ver uma forma bebê exclusiva: ela só é desenhada agora, no nascimento.'
+                  : 'This is the only chance to see an exclusive baby form: it is only drawn now, at birth.'}
+              </p>
+              <p data-soul-link-depois style={{ ...sm2Text, margin: '0 0 12px' }}>
+                {vaga ? (isPt
+                  ? 'Sem o Soul Link agora, você começa com um Soulmon do berçário e a sua forma rookie exclusiva é garantida, sem custo. Ela é desenhada para você uma única vez, na evolução; se o desenho não sair na hora, um inicial pronto fica no lugar até ele chegar.'
+                  : "Without the Soul Link now, you start with a Soulmon from the nursery and your exclusive rookie form is guaranteed, at no cost. It is drawn for you only once, when you evolve; if the drawing isn't ready then, a ready-made starter holds its place until it arrives.")
+                  : isPt
+                  ? 'Sem o Soul Link agora, você segue com um Soulmon do berçário e a evolução até a forma rookie não custa nada. Se comprar depois, as próximas formas ainda podem ser só suas.'
+                  : 'Without the Soul Link now, you go on with a Soulmon from the nursery, and evolving to the rookie form costs nothing. If you buy it later, the next forms can still be yours alone.'}
+              </p>
+              <PrecoSoulLink isPt={isPt} onComprar={abrirCompra} onRecusar={escolherGratis} />
+              </>}
               {avisoCompra && <p role="alert" style={{ ...alertStyle, marginTop: 16 }}>{avisoCompra}</p>}
               {compraAberta && (
                 <UnlockAccountModal
@@ -2015,6 +2099,7 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
         )}
 
         {/* PRONTO_STEP (Início BB): o fim do onboarding. O jogo abre na hora, com o Soulmon no cristal; o chocar é na Home. */}
+        {step === PRONTO_STEP && !mergulhou && <Mergulho language={lang} onFim={() => setMergulhou(true)} />}
         {step === PRONTO_STEP && (
           <StepShell
             title={isPt ? 'Seu Soulmon estará pronto em breve' : 'Your Soulmon will be ready soon'}
@@ -2025,6 +2110,7 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
               <img src={PLACEHOLDER_ART.forming} alt="" aria-hidden="true" width={128} height={128}
                 style={{ width: 128, height: 128, objectFit: 'contain', imageRendering: 'pixelated' }} />
             </div>
+            {erroLeitura && <p role="alert" style={{ ...alertStyle, marginBottom: 16 }}>{isPt ? 'Não deu para guardar a sua forma exclusiva agora. Toque em Entrar para tentar de novo.' : "We couldn't save your exclusive form just now. Tap Enter to try again."}</p>}
             <button type="button" data-inicio-entrar style={{ ...sm2Button('primary', submitting), width: '100%' }}
               onClick={() => { void finish(); }} disabled={submitting} aria-busy={submitting || undefined}>
               {submitting ? <Spinner /> : (isPt ? 'Entrar' : 'Enter')}

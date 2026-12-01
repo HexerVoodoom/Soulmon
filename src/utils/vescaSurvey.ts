@@ -7,6 +7,8 @@ import { potionKey } from './elementPotion';
 import { BASE_ELEMENT_IDS } from './elementDex';
 
 export const SURVEY_GRANT = 'pesquisaVesca_2026_12';
+/** A abertura automática já aconteceu (vale uma vez; depois só pela porta na Vesca). */
+export const SURVEY_AUTO_GRANT = 'pesquisaVescaAuto_2026_12';
 export const SURVEY_TEXT_MAX = 500;
 
 export interface SurveyQuestion { id: string; title: string; options: { id: string; label: string }[]; max?: number; solo?: string }

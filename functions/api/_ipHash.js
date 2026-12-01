@@ -12,7 +12,7 @@
 import { kvOrThrow } from './_kv.js';
 
 export const IP_HASH_TTL_SECONDS = 30 * 24 * 60 * 60;
-export const IP_LIMITS = { newAccount: 3, sprite: 4 };
+export const IP_LIMITS = { newAccount: 3, sprite: 4, freeSlot: 3 };
 const PREFIX = 'iph:';
 
 const hex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
@@ -33,7 +33,7 @@ export async function ipHash(env, request) {
 
 /**
  * Confere e debita um contador por ip-hash/dia.
- * @param {'newAccount'|'sprite'} kind
+ * @param {'newAccount'|'sprite'|'freeSlot'} kind
  * @returns {Promise<{ ok: true, hash: string|null } | { ok: false, status: 429, reason: string }>}
  */
 export async function takeIpQuota(env, request, kind, now = new Date()) {
@@ -43,7 +43,7 @@ export async function takeIpQuota(env, request, kind, now = new Date()) {
   const key = `${PREFIX}${kind}:${hash}:${now.toISOString().slice(0, 10)}`;
   const store = kvOrThrow(env);
   const n = Number(await store.get(key)) || 0;
-  if (n >= limit) return { ok: false, status: 429, reason: kind === 'sprite' ? 'ip-sprite-limit' : 'ip-new-account-limit' };
+  if (n >= limit) return { ok: false, status: 429, reason: kind === 'sprite' ? 'ip-sprite-limit' : kind === 'freeSlot' ? 'ip-free-slot-limit' : 'ip-new-account-limit' };
   await store.put(key, String(n + 1), { expirationTtl: IP_HASH_TTL_SECONDS });
   return { ok: true, hash };
 }

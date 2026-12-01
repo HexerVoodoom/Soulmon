@@ -57,6 +57,7 @@ export const PRESENTATION_IDLE = 'welcome' as const;
  *  ── DEPOIS, se sobrar vaga no teto de 3 (senão, próxima abertura) ──
  *  9. `levelUp` (celebração), 10. `evolveTask` ("crie mais atividades" depois de evoluir), 11. `groveMilestone`;
  *  ── FORA do início de dia ──
+ * 11b. `vescaSurvey` — a pesquisa da Vesca abrindo sozinha UMA vez (só beta; 01/12/2026): fora do teto; só o Soulmon dormindo, a abertura e o cristal a seguram (o App só diz pronto depois deles);
  * 12. `catalogLevelInvite`, 13. (o antigo `restSetup` virou passo do onboarding), convite: só numa abertura sem nada do início de dia;
  * 13b. `stepsInvite` — o convite curto da contagem de passos (só no app Android com contador e SÓ depois do onboarding; REGISTRO §283): na PRIMEIRA entrada,
  *     mesmo com início de dia (spec do dono, 29/11/2026): entra depois dele, sem gastar o teto; só o Soulmon dormindo o segura;
@@ -87,6 +88,7 @@ export const PRESENTATION_ORDER = [
   'evolveTask',
   'groveMilestone',
   'messenger',
+  'vescaSurvey',
   'catalogLevelInvite',
   'stepsInvite',
   'unlockToast',
@@ -117,7 +119,7 @@ export const CELEBRATION_IDS: readonly PresentationId[] = ['levelUp', 'evolveTas
 export const INVITE_IDS: readonly PresentationId[] = ['catalogLevelInvite'];
 
 /** Quem o Soulmon dormindo (`holdDayStart`) segura: início de dia, celebrações e convites. O que nasce de GESTO (triagem, intro de prédio, mapa) e o onboarding não. */
-const HELD_WHILE_ASLEEP: ReadonlySet<PresentationId> = new Set<PresentationId>([...DAY_START_IDS, ...CELEBRATION_IDS, ...INVITE_IDS, 'stepsInvite']);
+const HELD_WHILE_ASLEEP: ReadonlySet<PresentationId> = new Set<PresentationId>([...DAY_START_IDS, ...CELEBRATION_IDS, ...INVITE_IDS, 'stepsInvite', 'vescaSurvey']);
 
 /** Contexto da fila (opcional: sem ele, a regra é a de sempre — sem teto, sem espera). */
 export interface PresentationContext {
