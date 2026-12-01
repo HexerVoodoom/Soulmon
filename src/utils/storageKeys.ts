@@ -179,6 +179,8 @@ export const STORAGE_KEYS = {
   /** INÍCIO BB (17/11/2026): o nascimento ainda espera o BB e o chocar em tela cheia. JSON `{ pago, prompts? }`; some depois de chocar
    *  (`utils/inicioBB.ts`). Por aparelho de propósito: sem campo novo no save; outro aparelho só vê o BB já pronto. */
   BB_NASCIMENTO: 'soulmon-bb-nascimento',
+  /** §P5-BB-DEMORA: até quando o aviso "está demorando" fica quieto depois de "esperar" (ms epoch). */
+  BB_ESPERA_ATE: 'soulmon-bb-espera-ate',
   /** INÍCIO BB: o convite "para evoluir agora, assine" já abriu sozinho uma vez neste aparelho (rookie → champion, D8). */
   PAYWALL_CHAMPION_VISTO: 'soulmon-paywall-champion-visto',
   /** Até quando o botão "Gerar personagem" (Configurações › Sua conta) fica em espera (ms epoch). */

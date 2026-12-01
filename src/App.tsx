@@ -111,6 +111,7 @@ import { type Language, useTranslation, resolveLanguage, setTxLanguage } from '.
 import { SoulmonWidget, widgetOwnSpriteUrl, widgetPetName, widgetPetLine, widgetGroveStage, widgetNextTask, widgetDayEndsAt, widgetBgId, widgetTaskList, readWidgetEvents, ackWidgetEvents } from './plugins/SoulmonWidgetPlugin';
 import { applyWidgetEvents, sanitizeApplied, sanitizeWidgetEvents, type WidgetDrainResult } from './utils/widgetEvents';
 import { unlockedAchievements, unlockedLevelKeys, achievementLevels, achievementOfKey, achievementPointsTotal, settleAchievements, contarEvolucao, ACHIEVEMENT_LABELS } from './utils/achievements';
+import { goldenDiasRestantes, goldenBuffAtivo, goldenExpiraEm } from './utils/goldenGlitchtama';
 import { useGameState, getMaxHPForStage, type GameState, type Activity, type Task, type Step } from './contexts/GameStateContext';
 import { STORAGE_KEYS } from './utils/storageKeys';
 import { buyGlitchtama, glitchtamaBuyRefusal, glitchtamaBuysLeft, type GlitchtamaBuyRefusal } from './utils/glitchtamaTeste';
@@ -357,9 +358,10 @@ import { deveTocarAberturaGeral, ABERTURA_GERAL_KEY } from './components/onboard
 const SeletorIdiomaAbertura = lazy(() => import('./components/onboarding/intro/SeletorIdiomaAbertura').then(m => ({ default: m.SeletorIdiomaAbertura })));
 const IntroCinematica = lazy(() => import('./components/onboarding/intro/IntroCinematica').then(m => ({ default: m.IntroCinematica })));
 import { initialStageForNewSave, isBBStage } from './utils/bbStage';
-import { aguardandoChocar, elementoDoInicial, evolucaoPaga, gravarBBNascimento, inicialNaoEvolui, lerBBNascimento, limparBBNascimento, prontoParaChocar, veteranoPrecisaChocar, revelacaoPendente, type BBNascimento } from './utils/inicioBB';
+import { aguardandoChocar, aplicarBBGenerico, elementoDoInicial, evolucaoPaga, gravarBBNascimento, inicialNaoEvolui, lerBBNascimento, limparBBNascimento, prontoParaChocar, veteranoPrecisaChocar, revelacaoPendente, type BBNascimento } from './utils/inicioBB';
 import { grantsDeQuemNasce } from '../functions/api/_resetGeral.js';
 import { soulmonIntroLines } from './utils/soulmonIntro';
+const BBDemorando = lazy(() => import('./components/BBDemorando').then(m => ({ default: m.BBDemorando })));
 const ChocarBB = lazy(() => import('./components/ChocarBB').then(m => ({ default: m.ChocarBB })));
 import { addBossShards } from './utils/bossShards';
 import type { OnboardingCompleteData } from './components/SoulmonOnboarding';
@@ -1816,7 +1818,8 @@ export default function App() {
     gravarBBNascimento(m); setBbNasc(m);
   }, [hasCompletedOnboarding, gameState.evolutionStage, gameState.grants, spriteBB, bbNasc]);
   const [toasterMontado, setToasterMontado] = useState(false);
-  useBBExclusivo({
+  const bbEspera = useBBExclusivo({
+    escolheuGenerico: dourado => setGameState(prev => aplicarBBGenerico(prev, dourado)),
     podeAvisar: toasterMontado,
     ativo: hasCompletedOnboarding,
     state: gameState,
@@ -4341,6 +4344,13 @@ export default function App() {
           : `🌀 One Glitchtama a week: the +10% buff is still active (${dias} ${dias === 1 ? 'day' : 'days'} left). It'll wait for you.`);
         return;
       }
+      if (refused === 'golden-active') {
+        const dias = goldenDiasRestantes(gameState.goldenGlitchtamaUsadoEm, agora.getTime());
+        toast(language === 'pt-BR'
+          ? `🌟 O Golden Glitchtama ainda está ativo (${dias} ${dias === 1 ? 'dia' : 'dias'}). O próximo te espera.`
+          : `🌟 Your Golden Glitchtama is still active (${dias} ${dias === 1 ? 'day' : 'days'} left). The next one will wait.`);
+        return;
+      }
       if (refused === 'stage-cap' && special.kind === 'chip' && special.reduce) {
         toast(language === 'pt-BR'
           ? `Este Soulmon já recebeu ${REDUCE_CHIPS_PER_STAGE} chips redutores neste estágio. O chip te espera no próximo.`
@@ -4378,7 +4388,7 @@ export default function App() {
       // produto. Emprestar o som da evolucao para um item que da +1 dia completo
       // e a forma sonora de escalar celebracao com contagem (veto #16). Vai no
       // mesmo peso do coracaozinho: item especial.
-      if (special.kind === 'glitchtama' || special.kind === 'heart') playTaskComplete();
+      if (special.kind === 'glitchtama' || special.kind === 'golden-glitchtama' || special.kind === 'heart') playTaskComplete();
       else playFeed();
 
       // 🔄 Zerador: não dá para desfazer — confirmação simples antes (`utils/betaResetGrant.ts`).
@@ -4405,6 +4415,9 @@ export default function App() {
       if (special.kind !== 'chip') avisarGanho();
       if (special.kind === 'glitchtama') {
         toast(language === 'pt-BR' ? '🌀 Glitchtama! +10% de progressão de evolução por 7 dias' : '🌀 Glitchtama! +10% evolution progress for 7 days');
+      }
+      if (special.kind === 'golden-glitchtama') {
+        toast(language === 'pt-BR' ? '🌟 Golden Glitchtama! +5% de progressão de evolução por 30 dias' : '🌟 Golden Glitchtama! +5% evolution progress for 30 days');
       }
       return;
     }
@@ -8170,6 +8183,7 @@ export default function App() {
               bbPronto={isBBStage(gameState.evolutionStage) && gaugeFull(gameState.evolutionPoints, gameState.evolutionStage, gameState.unlockedEvolutions, gameState.totalXP)}
               gaugeGoal={gaugeGoalFor(gameState.evolutionStage, gameState.unlockedEvolutions)}
               glitchtamaBuffAte={glitchtamaBuffAtivo(gameState.glitchtamaUsadoEm, Date.now()) ? glitchtamaExpiraEm(gameState.glitchtamaUsadoEm) : undefined}
+              goldenBuffAte={goldenBuffAtivo(gameState.goldenGlitchtamaUsadoEm, Date.now()) ? goldenExpiraEm(gameState.goldenGlitchtamaUsadoEm) : undefined}
               onDegenerate={handleDegenerate}
               onSwitchForm={handleSwitchForm}
               stages={gameState.soulmonStages ?? []}
@@ -10928,6 +10942,7 @@ export default function App() {
           />
         </Suspense>
       )}
+      {bbEspera.demorando && <Suspense fallback={null}><BBDemorando language={language} ocupado={bbEspera.escolhendo} dourado={bbEspera.oferta.dourado} entregue={bbEspera.oferta.entregue} onEsperar={bbEspera.esperar} onGenerico={bbEspera.pegarGenerico} /></Suspense>}
       <Toaster richColors />
       {/* Depois do Toaster: o efeito deste roda com ele já inscrito. */}
       <AoMontar avisar={setToasterMontado} />

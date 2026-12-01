@@ -782,6 +782,25 @@ async function onRequestBruto({ request, env }) {
         if (di) state.duelInvites = di; else delete state.duelInvites;
       }
     }
+    // Bebê genérico (§P5-BB-DEMORA): escolha gravada não volta atrás (aparelho antigo sem o campo não apaga).
+    if (typeof prev?.value === 'string' && prev.value.includes('"bbGenerico":true')) {
+      try { if (JSON.parse(prev.value)?.bbGenerico === true) state.bbGenerico = true; } catch { /* gravado ilegível: nada a preservar */ }
+    }
+    // 🌟 Golden Glitchtama (§P5-BB-DEMORA): hoje a única origem é a compensação do genérico. Sem a concessão do servidor
+    // (`ent.bbDourado`) ou já usado = 0; com ela = no máximo 1. Entitlement ilegível não deixa a contagem subir.
+    if (Number(state.foodInventory?.['🌟']) > 0) {
+      let gravado = {};
+      if (typeof prev?.value === 'string') { try { gravado = JSON.parse(prev.value) ?? {}; } catch { gravado = {}; } }
+      let teto = 0;
+      try {
+        if ((await readEntitlement(env, saveId)).bbDourado === true && !gravado.goldenGlitchtamaUsadoEm && !state.goldenGlitchtamaUsadoEm) teto = 1;
+      } catch (err) {
+        console.error('save: entitlement ilegível para o Golden', err?.message);
+        teto = Math.min(1, Number(gravado.foodInventory?.['🌟']) || 0);
+      }
+      const n = Math.min(teto, Math.floor(Number(state.foodInventory['🌟'])));
+      if (n > 0) state.foodInventory['🌟'] = n; else delete state.foodInventory['🌟'];
+    }
     // Cooldown/buff do 🌀 Glitchtama (10/11/2026, `_glitchtama.js`): o instante do último uso só anda para a frente — apagar o save local ou
     // voltar o relógio não devolve o uso semanal. Só parseia o gravado quando ele tem o campo.
     {
@@ -791,6 +810,17 @@ async function onRequestBruto({ request, env }) {
         if (temGravado) { try { gravado = JSON.parse(prev.value) ?? {}; } catch { gravado = {}; } }
         const gu = enforceGlitchtamaUsadoEm(state.glitchtamaUsadoEm, gravado.glitchtamaUsadoEm);
         if (gu !== undefined) state.glitchtamaUsadoEm = gu; else delete state.glitchtamaUsadoEm;
+      }
+    }
+    // 🌟 Golden Glitchtama (Membership, 13/11/2026): mesmo espelho monotônico do 🌀 (`enforceGlitchtamaUsadoEm` é genérico: só anda para a
+    // frente, futuro > 1 dia do relógio do servidor é recusado). Janela de 30 dias, buff de +5% — ver `src/utils/goldenGlitchtama.ts`.
+    {
+      const temGravado = typeof prev?.value === 'string' && prev.value.includes('"goldenGlitchtamaUsadoEm"');
+      if (temGravado || 'goldenGlitchtamaUsadoEm' in state) {
+        let gravado = {};
+        if (temGravado) { try { gravado = JSON.parse(prev.value) ?? {}; } catch { gravado = {}; } }
+        const gg = enforceGlitchtamaUsadoEm(state.goldenGlitchtamaUsadoEm, gravado.goldenGlitchtamaUsadoEm);
+        if (gg !== undefined) state.goldenGlitchtamaUsadoEm = gg; else delete state.goldenGlitchtamaUsadoEm;
       }
     }
     // JSON aninhado fundo cabe no teto de bytes mas estoura a pilha em `JSON.stringify` (RangeError → exceção solta/500): recusa 400.

@@ -1,5 +1,6 @@
 // 🛒 Shop catalog — bought with minigame points (gamePoints).
 // Effects are applied in App.tsx (handleShopBuy); see docs/SHOP-PLAN.md.
+import { GOLDEN_GLITCHTAMA_EMOJI } from './goldenGlitchtama';
 import type { SlotId, DecorFit } from './petStage';
 import { GUILD_COPY_CORE } from './guildCopyCore';
 import { PREMIUM_SPECIAL_ITEMS } from './premiumFood';
@@ -103,7 +104,7 @@ export const SPARK_HOME_ENERGY = 5;
 // Keyed by their inventory emoji.
 export interface SpecialItem {
   emoji: string;
-  kind: 'chip' | 'heart' | 'glitchtama' | 'premium' | 'spark' | 'potion' | 'flask' | 'reset' | 'dish';
+  kind: 'chip' | 'heart' | 'glitchtama' | 'golden-glitchtama' | 'premium' | 'spark' | 'potion' | 'flask' | 'reset' | 'dish';
   attr?: Attr;
   /** Pontos de tipo por atributo ao usar o chip. Ausente = só `attr` com CHIP_BOOST. */
   boosts?: Record<Attr, number>;
@@ -120,6 +121,13 @@ export interface SpecialItem {
 export const GLITCHTAMA_EMOJI = '🌀';
 
 export const SPECIAL_ITEMS: Record<string, SpecialItem> = {
+  // 🌟 Golden Glitchtama — nunca vendido nem dropado: +5% de progressão por 30 dias, soma com o 🌀. Hoje a ÚNICA origem é a compensação
+  // de quem aceitou o bebê genérico (§P5-BB-DEMORA, 1 por conta, concedido pelo servidor); a assinatura (outra branch) é origem futura.
+  [GOLDEN_GLITCHTAMA_EMOJI]: {
+    emoji: GOLDEN_GLITCHTAMA_EMOJI, kind: 'golden-glitchtama',
+    namePt: 'Golden Glitchtama', nameEn: 'Golden Glitchtama',
+    descPt: 'Usar dá +5% de progressão de evolução por 30 dias (soma com o Glitchtama)', descEn: 'Use for +5% evolution progress for 30 days (stacks with the Glitchtama)',
+  },
   [GLITCHTAMA_EMOJI]: {
     emoji: GLITCHTAMA_EMOJI, kind: 'glitchtama',
     namePt: 'Glitchtama', nameEn: 'Glitchtama',
