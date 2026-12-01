@@ -77,19 +77,12 @@
 <p>Soulmon sells two things for real money:</p>
 <ul>
   <li>
-    <!-- EN shows the price in US dollars (owner decision #25, 2026-09-21).
-       The label lives in FULL_UNLOCK_PRICE_LABEL_USD (src/utils/monetization.ts);
-       src/utils/publishedPrice.test.ts compares this marker with it. The
-       number comes from docs/PLANO-PRODUTO.md Part 3 (the declared BRL/USD
-       pair) — confirm against the Play Console price before the first sale.
-       Do not write a price in this comment: the same test flags loose prices. -->
-    <strong>Full unlock</strong> (one-time payment, <span data-price="full-unlock">US$ 6.99</span>): lets you generate
-    your own creature instead of picking from the demo characters. The dollar
-    amount is the reference price; Google Play charges in your local currency,
-    and the price shown in the app at checkout is the one that applies.
-    <!-- Redação A (decisão provisória do coordenador, QA rodada 1 #15):
-         US$ como referência, moeda local cobra. Critério "feito" em
-         PLAY-LANCAMENTO §D.7: confirmar o USD no console. -->
+    <!-- No fixed value in English: Google Play sets the price per country
+       (owner decision, #1468). src/utils/publishedPrice.test.ts enforces it. -->
+    <strong>Full unlock</strong> (one-time payment): lets you generate
+    your own creature instead of picking from the demo characters. Google Play
+    charges in your local currency, and the price shown in the app at checkout
+    is the one that applies.
   </li>
   <li>
     <strong>Credits</strong>: a paid currency you spend on a New Reading
@@ -302,13 +295,14 @@
 <p>O Soulmon vende duas coisas com dinheiro real:</p>
 <ul>
   <li>
-    <!-- O preco vive dentro de data-price="full-unlock" nos DOIS idiomas.
+    <!-- O preco de referencia (R$) vive dentro de data-price="full-unlock", so no PT.
        src/utils/publishedPrice.test.ts compara com FULL_UNLOCK_PRICE_LABEL
        (src/utils/monetization.ts) e reprova se divergirem. Nao escreva preco
        fora do marcador: o mesmo teste reprova preco solto. -->
     <strong>Desbloqueio completo</strong> (pagamento único, <span data-price="full-unlock">R$ 29,90</span>): libera
     gerar sua própria criatura, em vez de escolher entre os personagens de
-    demonstração.
+    demonstração. O valor em reais é uma referência: o que vale é o preço que o
+    Google Play mostra na hora da compra, na sua moeda.
   </li>
   <li>
     <strong>Créditos</strong>: uma moeda paga que você usa na Nova Leitura

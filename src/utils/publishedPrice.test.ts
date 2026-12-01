@@ -11,10 +11,9 @@
 // HTML mora dentro dele, e o teste também reprova preço solto FORA do marcador
 // (senão bastaria escrever um novo "R$ 39,90" num parágrafo para escapar).
 //
-// Desde 21/09/2026 (decisão do dono #25) os DOIS idiomas têm moedas
-// diferentes: o PT publica `FULL_UNLOCK_PRICE_LABEL` (R$) e o EN publica
-// `FULL_UNLOCK_PRICE_LABEL_USD` (US$). A metade PT é o que vem antes de
-// `<h1 id="en">`; a EN é o que vem depois.
+// Desde 01/12/2026 (#1468) a moeda é a da Play: o PT publica
+// `FULL_UNLOCK_PRICE_LABEL` (R$) como referência; o EN não publica valor.
+// A metade PT começa em `<div id="pt"`.
 // ---------------------------------------------------------------------------
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { readFileSync } from 'node:fs';
@@ -54,9 +53,9 @@ function marcados(html: string): string[] {
 describe('preço do desbloqueio completo — Termos x código', () => {
   const { pt, en } = metades(HTML);
 
-  it('os Termos marcam o preço UMA vez em cada idioma', () => {
+  it('o PT marca o preço de referência UMA vez; o EN não marca nenhum', () => {
     expect(marcados(pt).length).toBe(1);
-    expect(marcados(en).length).toBe(1);
+    expect(marcados(en).length).toBe(0);
   });
 
   it('PT publica FULL_UNLOCK_PRICE_LABEL, em real', () => {
@@ -66,16 +65,6 @@ describe('preço do desbloqueio completo — Termos x código', () => {
     expect(rotulo, `"${rotulo}" precisa citar R$`).toContain('R$');
     expect(rotulo, 'o PT não publica dólar').not.toContain('US$');
     expect(valor(rotulo), `"${rotulo}" diverge de FULL_UNLOCK_PRICE_LABEL (${FULL_UNLOCK_PRICE_LABEL})`)
-      .toBe(esperado);
-  });
-
-  it('EN publica FULL_UNLOCK_PRICE_LABEL_USD, em dólar', () => {
-    const esperado = valor(FULL_UNLOCK_PRICE_LABEL_USD);
-    expect(Number.isNaN(esperado)).toBe(false);
-    expect(FULL_UNLOCK_PRICE_LABEL_USD).toContain('US$');
-    const [rotulo] = marcados(en);
-    expect(rotulo, `"${rotulo}" precisa citar US$`).toContain('US$');
-    expect(valor(rotulo), `"${rotulo}" diverge de FULL_UNLOCK_PRICE_LABEL_USD (${FULL_UNLOCK_PRICE_LABEL_USD})`)
       .toBe(esperado);
   });
 
@@ -90,11 +79,8 @@ describe('preço do desbloqueio completo — Termos x código', () => {
     // outros passarem vazios e o teste viraria decoração.
     const troca = (rotulo: string) => rotulo.replace(/\d/, d => String((Number(d) + 1) % 10));
     const ptDivergente = pt.replace(MARCADOR, (_t, r: string) => `<span data-price="full-unlock">${troca(r)}</span>`);
-    const enDivergente = en.replace(MARCADOR, (_t, r: string) => `<span data-price="full-unlock">${troca(r)}</span>`);
     expect(marcados(ptDivergente).length).toBe(1);
-    expect(marcados(enDivergente).length).toBe(1);
     expect(valor(marcados(ptDivergente)[0])).not.toBe(valor(FULL_UNLOCK_PRICE_LABEL));
-    expect(valor(marcados(enDivergente)[0])).not.toBe(valor(FULL_UNLOCK_PRICE_LABEL_USD));
   });
 });
 
