@@ -148,6 +148,7 @@ import { sanitizeEssences, sanitizeEssenceSpent, sanitizeEssenceAway, type Essen
 import { sanitizeElementId, curarPocaoOrfa, devolverPocaoPendente } from '../utils/elementPotion';
 import { sanitizeSoulTestAnswers } from '../utils/soulTestAnswers';
 import { sanitizeRookieExclusivo, type RookieExclusivo } from '../utils/freeRookie';
+import { SURVEY_GRANT } from '../utils/vescaSurvey';
 import { sanitizeVoiceMode, type SoulmonVoiceMode } from '../utils/soulmonCharacter';
 import type { Answers } from '../utils/soulProfile/personality/types';
 import { sanitizeBitsCat } from '../utils/currencies';
@@ -2415,6 +2416,8 @@ export function GameStateProvider({ children }: { children: ReactNode }) {
         if (resultado.ok) { falhaJaAvisada.current = null; marcarSincronizado(versaoDaMudanca); publicarPerfil();
           // L03-01: presente creditado só é confirmado ao servidor (ack) depois que o crédito está NA NUVEM. Não toca o estado (R-1).
           if ((readLocal(STORAGE_KEYS.GIFTS_CREDITED) ?? '').includes('"aPartirDaVersao"')) void import('../utils/giftsCredited').then(m => m.confirmarAteVersao(versaoDaMudanca)).catch(() => {});
+          // Pesquisa da Vesca: só confirma se a poção está no estado que ACABOU de subir (o `gameState` deste POST).
+          if (readLocal(STORAGE_KEYS.SURVEY_ACK_PENDENTE) && gameState.grants?.[SURVEY_GRANT]) void import('../utils/surveyAck').then(m => m.confirmarSurveyAck()).catch(() => {});
           return; }
         // 410: a conta foi excluída. Não é aviso — é parada: limpa, desloga e
         // volta ao portão (não toca em `setGameState`, R-1 respeitado).
