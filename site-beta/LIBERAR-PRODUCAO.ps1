@@ -1,4 +1,4 @@
-﻿# Libera o site do beta em PRODUCAO (soulmon.pages.dev/beta). Rodar SO pelo dono, na pasta site-beta:
+﻿# Libera o site do beta em PRODUCAO (soulmon.pages.dev). Rodar SO pelo dono, na pasta site-beta:
 #   powershell -ExecutionPolicy Bypass -File .\LIBERAR-PRODUCAO.ps1
 # Idempotente: pode rodar de novo. Nenhum valor secreto e impresso ou gravado no repo.
 # Chaves: ver COMO-CRIAR-AS-CHAVES.md. O HASH_SALT e gerado aqui e guardado FORA do repo,
@@ -86,13 +86,13 @@ if (-not (Select-String -Path 'dist\beta\index.html' -SimpleMatch $sitekey -Quie
 Write-Host '  Build ok.' -ForegroundColor Green
 
 Passo 6 'Publicar em PRODUCAO'
-if (-not (Confirma '  Publicar agora em https://soulmon.pages.dev/beta/ ?')) { Write-Host 'Nada publicado.'; exit 0 }
+if (-not (Confirma '  Publicar agora em https://soulmon.pages.dev/ ?')) { Write-Host 'Nada publicado.'; exit 0 }
 Wr pages deploy dist --project-name $PROJETO --branch main --commit-dirty=true
 
 Passo 7 'Conferindo o site no ar (so leitura)'
 Start-Sleep -Seconds 10
 $ok = $true
-foreach ($u in 'https://soulmon.pages.dev/beta/', 'https://soulmon.pages.dev/beta/en/', 'https://soulmon.pages.dev/beta/privacidade/', 'https://soulmon.pages.dev/api/vagas') {
+foreach ($u in 'https://soulmon.pages.dev/', 'https://soulmon.pages.dev/en/', 'https://soulmon.pages.dev/privacidade/', 'https://soulmon.pages.dev/api/vagas') {
   try { $r = Invoke-WebRequest -Uri $u -Method Get -UseBasicParsing -TimeoutSec 20; Write-Host "  $($r.StatusCode)  $u" -ForegroundColor Green }
   catch { $ok = $false; Write-Host "  FALHOU  $u  ($($_.Exception.Message))" -ForegroundColor Red }
 }
