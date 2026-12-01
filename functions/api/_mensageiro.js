@@ -21,8 +21,8 @@ const DONE_MAX = 100;
 const TTL_S = 86400 * 400;
 export const MAIL_BITS_MAX = 5000;
 export const MAIL_EMBLEMS_MAX = 500;
-/** Itens de decoração que uma carta pode levar de ANEXO (§482). Lista fechada: dado de fora nunca inventa item. */
-export const MAIL_ITEMS = new Set(['furn-arcade-cab']);
+/** Itens (decoração e o fundo do fliperama) que uma carta pode levar de ANEXO (§482). Lista fechada: dado de fora nunca inventa item. */
+export const MAIL_ITEMS = new Set(['furn-arcade-cab', 'bg-arcade']);
 
 const texto = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 const inteiro = (v, max) => (typeof v === 'number' && Number.isFinite(v) ? Math.max(0, Math.min(max, Math.floor(v))) : 0);
