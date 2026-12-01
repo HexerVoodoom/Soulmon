@@ -5149,6 +5149,15 @@ Perguntas e textos da pesquisa da Vesca (`surveyQuestions`, ids em paridade com 
 **Dono de:** o catálogo visual (chunk lazy) dos prêmios de Natal: fundo, moldura, duas decorações. Arte final aprovada (01/12/2026).
 **Chamado por:** `catalogosNovos.ts`, `EarlyAccessAvisoModal.tsx`. **Régua:** `src/assets/artMaps.contract.test.ts`.
 
+### `src/utils/leituraOraculo.ts`
+**Dono de:** a leitura local do oráculo (sem IA) usada pelo onboarding e pela retomada do rookie. **Exports:** `lerOraculo(dados)` → `{ r, input }`, tipo `DadosLeitura`.
+
+### `src/utils/rookiePendente.ts`
+**Dono de:** os dados da leitura do rookie grátis que falhou de vez, só no aparelho, com prazo de 7 dias. **Exports:** `ROOKIE_PENDENTE_PRAZO_MS`, `guardarRookiePendente`, `lerRookiePendente` (apaga o vencido), `apagarRookiePendente`, `rookieDaLeitura`. **Chamado por:** `SoulmonOnboarding.tsx`, `App.tsx`.
+
+### `src/utils/surveyAck.ts`
+**Dono de:** a marca do `survey-ack` pendente da pesquisa da Vesca. **Exports:** `marcarSurveyAckPendente`, `confirmarSurveyAck`. O ack só sai no sucesso do POST do save (`GameStateContext`).
+
 ### `src/utils/memberPack.ts`
 
 Entrega no save do pacote mensal da assinatura (`applyMemberPack`, uma vez por número de pacote).
