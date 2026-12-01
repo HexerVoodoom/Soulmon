@@ -19,8 +19,7 @@ import { FLASK_KEY } from '../utils/potionCosts';
  * `undefined` — se devolvesse arte, o mapa estaria mentindo.
  */
 import { premiumKey } from '../utils/premiumFood';
-import { potionKey } from '../utils/elementPotion';
-import { ALL_ELEMENT_IDS } from '../utils/elementDex';
+import { potionKey, POTION_ELEMENT_IDS } from '../utils/elementPotion';
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -120,7 +119,7 @@ describe('itens — comidas e especiais ↔ ITEM_ART', () => {
     const conhecidos = new Set([
       ...Object.values(FOOD_BY_CATEGORY).map(f => f.emoji),
       ...Object.values(FOOD_BY_CATEGORY).map(f => premiumKey(f.emoji)), // comida premium (★) reusa a arte da base
-      ...ALL_ELEMENT_IDS.map(potionKey), // Poção de Elemento: a arte é o ícone do elemento
+      ...POTION_ELEMENT_IDS.map(potionKey), // Poção de Elemento: a arte é o ícone do elemento
       FLASK_KEY, // Frasco de Alma (30/11/2026): ingrediente de poção
       BOSS_SHARD_KEY, // Fragmento de Boss (moeda do save, não item de mochila): ícone da linha de resultado
       ...Object.keys(DISH_SPECIAL_ITEMS), // prato do Restaurante (`dish:<id>`, §455): item da pastinha com arte própria

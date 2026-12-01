@@ -36,13 +36,12 @@ import { DISHES } from './restaurantMenu';
 import { dishKey } from './dishItems';
 import { dishArt } from './dishArt';
 import { premiumKey } from './premiumFood';
-import { potionKey } from './elementPotion';
+import { potionKey, POTION_ELEMENT_IDS } from './elementPotion';
 import { REDUCE_CHIP_SUFFIX } from './shop';
 import { potionArt } from './potionArt';
 import soulFlask from '../assets/soulmon/items/frasco-alma.png';
 import { FLASK_KEY } from './potionCosts';
 import { elementIcon } from './elementIconArt';
-import { ALL_ELEMENT_IDS } from './elementDex';
 
 /** Chave = emoji-identidade do item (FOOD_BY_CATEGORY / SPECIAL_ITEMS). */
 /** Chave do Fragmento de Boss (a mesma `key` da linha do resultado do Match-3). */
@@ -90,7 +89,7 @@ for (const f of Object.values(FOOD_BY_CATEGORY)) {
 }
 
 // Poção de Elemento (30/10/2026): arte própria por elemento base (`potionArt`); sem ela, o ícone do elemento.
-for (const id of ALL_ELEMENT_IDS) {
+for (const id of POTION_ELEMENT_IDS) {
   const icon = potionArt(id) ?? elementIcon(id);
   if (icon) ITEM_ART[potionKey(id)] = icon;
 }
