@@ -7248,3 +7248,9 @@ O gauge de evolução passa de 30/45/60 para **55/135/200** (rookie/champion/ult
 
 - **Claro:** a área do Soulmon na Home é delimitada por moldura CSS (borda turquesa, fio de cobre, duas folhinhas nos cantos de cima; sem engrenagem), com a arte recortada no mesmo retângulo. Substitui o degradê do H8.
 - **Escuro:** sem mudança. A máscara da arte (`CENA_ARTE_MASK`), comum aos dois temas, ficou.
+
+## §P-TORNEIO-TRAVA — Ranqueada fechada até 02/12 00:01 BRT; cartões só com Honra (30/11/2026, dono)
+
+- `rankedFechado()` (`functions/api/_resetGeral.js`) é a regra única: o servidor recusa `duelStart` e `match` (403 `ranked closed`) e a tela troca a lista pelo aviso. Treino segue aberto. A season continua sendo `2026-12` e vai até o último dia do mês.
+- `opponents` continua respondendo (a Fusão PvP usa a mesma lista). Rankings de minijogo e do Endless Rift não foram tocados.
+- Cartões de oponente mostram só Honra (o XP de Vínculo continua sendo pago). Na `EscolhaLinha` a recompensa desceu para a coluna do nome.

@@ -49,7 +49,7 @@
 
 import { lerIndice, indexarPontos, completarIndice, podarIndice, ordenar } from './_rankIndex.js';
 import { adminSaveIds } from './_rankAdmin.js';
-import { rankVale, carimbarRank } from './_resetGeral.js';
+import { rankVale, carimbarRank, rankedFechado, RANKED_REABRE_MS } from './_resetGeral.js';
 import { historicoDoJogador, registrarColocacao } from './_seasonHist.js';
 import { authorizeSaveAccess, authStatus } from './_auth.js';
 import { clientKey, takeToken, tooManyRequests } from './_rateLimit.js';
@@ -1153,6 +1153,8 @@ async function handleCommunity(context) {
      `duelStart` e `match` — as duas exigem a mesma autorização e o mesmo
      oponente; duas cópias divergiriam em silêncio. */
   const matchContext = async () => {
+    // Vale para `duelStart` e `match`. `opponents` fica aberto: é só leitura e a Fusão PvP usa a mesma lista.
+    if (rankedFechado()) return { res: json({ error: 'ranked closed', reopensAt: RANKED_REABRE_MS }, 403) };
     const { opponentId } = body;
     if (!VALID_ID.test(id || '') || !VALID_ID.test(opponentId || '')) return { res: json({ error: 'invalid id' }, 400) };
     // A partida credita OS DOIS lados e consome a cota diária de `id`. Sem
