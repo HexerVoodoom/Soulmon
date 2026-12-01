@@ -166,3 +166,10 @@ describe('generate-sprite: BB exclusivo do veterano', () => {
     expect(entDe(env).bbEmVoo).toBeUndefined();
   });
 });
+describe('Golden depois da exclusão da conta', () => {
+  it('marcado como gasto: não é entregue de novo', async () => {
+    const env = fakeEnv(veterano, { tier: 'paid', bbGenerico: 1, bbDourado: 'gasto' });
+    const r = await entPost({ env, request: new Request('https://soulmon.test/api/entitlements?action=bb-generic', { method: 'POST', body: JSON.stringify({ id: SAVE }) }) });
+    expect(await r.json()).toMatchObject({ ok: true, dourado: false });
+  });
+});

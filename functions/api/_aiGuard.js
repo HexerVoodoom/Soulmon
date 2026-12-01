@@ -280,7 +280,7 @@ export async function escolherBBGenerico(env, saveId) {
     if (!ent.bbGenerico) {
       if (bbEntregas(ent) >= BB_ENTREGAS_MAX) return { ok: false, reason: 'bb-delivered' };
       ent.bbGenerico = Date.now();
-      if (Number(ent.bbTries) >= 1) ent.bbDourado = true;
+      if (!ent.bbDourado && Number(ent.bbTries) >= 1) ent.bbDourado = true;
       await writeEntitlement(env, saveId, ent);
     }
     return { ok: true, dourado: ent.bbDourado === true };
