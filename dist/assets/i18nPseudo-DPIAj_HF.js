@@ -1,0 +1,1 @@
+const c={a:"á",e:"é",i:"í",o:"ö",u:"ü",c:"ç",n:"ñ",A:"Å",E:"É",O:"Ö",U:"Ü"};function n(e){const o=e.replace(/\{[^}]*\}|[aeioucnAEOU]/g,a=>c[a]??a),t=Math.max(1,Math.round(e.length*.3)-3);return`[${o} ${"~~~~ ".repeat(Math.ceil(t/5)).slice(0,t).trim()}]`}export{n as pseudo};

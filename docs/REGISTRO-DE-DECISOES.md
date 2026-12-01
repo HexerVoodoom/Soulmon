@@ -7269,3 +7269,9 @@ O gauge de evolução passa de 30/45/60 para **55/135/200** (rookie/champion/ult
 - **Só visual:** 4 tipos iguais aos das Luvas; muda forma e acabamento do golpe ESPECIAL (PvE e PvP, `fx.golpeEsp`). Não muda dano nem família.
 - **Decidido pelo dono (30/11):** efeito só visual; preço = dobro das Luvas (36 fragmentos + 1000 Bits, `HEX_COSTS.especial`); nomes Especial / Finisher.
 - **Save:** aditivo; save sem a chave segue igual. Rollback: reverter o PR (ids `especial:*` passam a ser descartados na leitura).
+
+## §P-DIST-0112 (provisório) — `dist/` do lançamento: re-medição do JS de entrada (01/12/2026)
+
+- `DIVIDA_ATUAL['index.js']`: 1_114_218 -> 1_140_050 (+25,2 KB), build limpo da main @ 1b94af5fe. Teto e folga inalterados; CSS dentro da folga.
+- **Causa provável (não medida por PR):** lote grande do lançamento (#1416, #1415, #1427 e demais até #1431). Corte segue: code-split / partir o `App.tsx`.
+- **Rollback:** reverter o PR do `dist/`.

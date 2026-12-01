@@ -238,7 +238,9 @@ const DIVIDA_ATUAL: Record<string, number> = {
   // presente de Créditos pelo correio, card de uso de comida, aros do Centro de Evolução e cabeçalhos do Bosque (#1342-#1352). Teto e folga inalterados.
   // 29/11/2026 (dist do #1367, re-medição): 1_105_265 -> 1_114_218 (+8,7 KB), build limpo desta branch sobre a main @ a6cdade17. Crescimento JUSTIFICADO pelos pedidos do dono:
   // prêmios do early access (#1366), tela do mês e dicas nos loadings (#1368), Reportar bug (#1370) e a carta de pré-lançamento (#1367). Teto e folga inalterados.
-  'index.js': 1_114_218,
+  // 01/12/2026 (dist do lançamento, re-medição): 1_114_218 -> 1_140_050 (+25,2 KB), build limpo da main @ 1b94af5fe. Crescimento do lote desde o último dist (@ 4cfce3376),
+  // pedidos do dono: reset geral/gauge/conquistas/frasco e poção (#1416), infra i18n (#1415, #1427) e demais PRs até o #1431. Teto e folga inalterados.
+  'index.js': 1_140_050,
   // 04/10/2026: 153_795 → 164_043 (+10 KB) — keyframes da cena de combate, sheets animados, mascote.
   // 11/10/2026 (onda de lançamento): 164_043 → 172_242 (+8 KB) — CSS das telas novas (Level Up, sessão de foco, premium,
   // música/arena, guilda, refeições). Re-medido em build limpo; débito para a sessão `velocidade-dev`.
