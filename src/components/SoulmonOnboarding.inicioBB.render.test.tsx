@@ -22,6 +22,17 @@ vi.mock('../utils/playBilling', async (importOriginal) => {
   return { ...orig, isBillingAvailable: () => true, useStoreOpen: () => true, purchase: (...a: unknown[]) => compra.purchase(...a) };
 });
 
+/** `email` null = sem auth (padrão); `vaga` = o que o servidor responde ao pedido de vaga. */
+const conta = vi.hoisted(() => ({ email: null as string | null, vaga: false }));
+vi.mock('../utils/auth', async (importOriginal) => {
+  const orig = await importOriginal<typeof import('../utils/auth')>();
+  return { ...orig, isAuthConfigured: () => !!conta.email, getCurrentEmail: async () => conta.email };
+});
+vi.mock('../utils/freeRookie', async (importOriginal) => {
+  const orig = await importOriginal<typeof import('../utils/freeRookie')>();
+  return { ...orig, pedirVagaRookie: async () => conta.vaga };
+});
+
 const btn = (nome: string | RegExp) => screen.getByRole('button', { name: nome }) as HTMLButtonElement;
 
 function passarTermos(pt = false) {
@@ -84,13 +95,24 @@ describe('Início BB — o fim do onboarding', () => {
     expect(document.querySelector('[data-inicio-pronto]')).toBeTruthy(); // montada por baixo
     const v = document.querySelector('[data-mergulho] video') as HTMLVideoElement;
     expect(v.getAttribute('poster')).toBe(MERGULHO_ARQUIVO.poster);
-    expect(v.muted).toBe(true);
+    expect(v.muted).toBe(false); // app com som: tenta tocar com som
     fireEvent.click(btn('Skip'));
     expect(document.querySelector('[data-mergulho="sobe"] [data-mergulho-flash]')).toBeTruthy();
     await act(async () => { await vi.advanceTimersByTimeAsync(FLASH_SOBE_MS); });
     expect(document.querySelector('[data-mergulho="desce"]')).toBeTruthy();
     await act(async () => { await vi.advanceTimersByTimeAsync(FLASH_DESCE_MS); });
     expect(document.querySelector('[data-mergulho]')).toBeNull();
+  });
+
+  it('com o app mudo o vídeo toca mudo; com o som recusado pelo navegador, tenta de novo mudo', async () => {
+    const play = vi.spyOn(window.HTMLMediaElement.prototype, 'play')
+      .mockImplementationOnce(() => Promise.reject(new Error('autoplay'))).mockImplementation(() => Promise.resolve());
+    await ateAOferta();
+    await act(async () => { fireEvent.click(btn('Not now')); });
+    expect((document.querySelector('[data-mergulho] video') as HTMLVideoElement).muted).toBe(true);
+    expect(play).toHaveBeenCalledTimes(2);
+    expect(document.querySelector('[data-mergulho="video"]')).toBeTruthy();
+    play.mockRestore();
   });
 
   it.each(['erro do arquivo', 'parado'])('vídeo com %s: segue sem travar', async caso => {
@@ -152,3 +174,36 @@ describe('Início BB — o fim do onboarding', () => {
     expect(d.oracleResult.creature.bbPrompts?.imagePrompt).toBeTruthy();
   }, 60_000);
 });
+
+describe('Início BB — vaga do rookie exclusivo', () => {
+  beforeEach(() => {
+    installFakeStorage(); conta.email = 'a@b.com';
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ found: false }), { status: 200 })));
+    window.matchMedia = ((q: string) => ({ matches: false, media: q, onchange: null, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, dispatchEvent: () => false })) as unknown as typeof window.matchMedia;
+    vi.useFakeTimers();
+  });
+  afterEach(() => { conta.email = null; conta.vaga = false; vi.useRealTimers(); vi.unstubAllGlobals(); });
+
+  async function ateAOfertaLogado(onComplete: (d: OnboardingCompleteData) => void) {
+    renderWithCss(<SoulmonOnboarding onComplete={onComplete} />);
+    await act(async () => { await vi.advanceTimersByTimeAsync(50); });
+    passarTermos();
+    await atravessarPerguntasIniciais(false);
+    await act(async () => { await vi.advanceTimersByTimeAsync(5000); });
+  }
+
+  it.each([true, false])('vaga=%s: só com a confirmação do servidor há promessa e o prompt vai no save', async vaga => {
+    conta.vaga = vaga;
+    const onComplete = vi.fn();
+    await ateAOfertaLogado(onComplete);
+    const texto = document.querySelector('[data-soul-link-depois]')!.textContent!;
+    expect(texto.includes('exclusive rookie form is guaranteed')).toBe(vaga);
+    fireEvent.click(btn('Not now'));
+    vi.useRealTimers(); // a leitura do oráculo é real
+    fireEvent.click(btn('Enter'));
+    await vi.waitFor(() => expect(onComplete).toHaveBeenCalled(), { timeout: 45_000 });
+    const d = onComplete.mock.calls[0][0] as Extract<OnboardingCompleteData, { mode: 'demo' }>;
+    expect(!!d.rookieExclusivo?.imagePrompt).toBe(vaga);
+  }, 60_000);
+});
+

@@ -305,7 +305,7 @@ import { isOnboardingVelado, sanitizeStageId } from './utils/bbStage';
 type BBPoolMod = { sortearBB: typeof import('./data/bbPool').sortearBB; BB_POOL_ART: typeof import('./data/bbPoolArt').BB_POOL_ART };
 const carregarBBPool = (): Promise<BBPoolMod> => Promise.all([import('./data/bbPool'), import('./data/bbPoolArt')]).then(([a, b]) => ({ sortearBB: a.sortearBB, BB_POOL_ART: b.BB_POOL_ART }));
 import { gerarBBExclusivo, gerarBBPeloPipeline } from './utils/bbNascimento';
-import { pedirFreeRookie } from './utils/freeRookie';
+import { pedirFreeRookie, sanitizeRookieExclusivo } from './utils/freeRookie';
 import type { BitsExchangeOutcome } from './utils/bitsPackCopy';
 import { ArcadeModal } from './components/play/ArcadeModal';
 import type { SalaoGame } from './components/play/PlaySheets';
@@ -1178,9 +1178,10 @@ export default function App() {
     const id = setInterval(() => setAgoraCristal(Date.now()), 30_000);
     return () => clearInterval(id);
   }, [cristal]);
-  const promptRookie = stagesDoSprite?.find(st => st.stage === 'rookie');
-  const esperaRookie = precisaRookieGratis({ velado: veladoOn, crystal: cristal, geraProprio: temArtePropria, temPrompt: !!promptRookie, library: spriteAcervo });
-  // ONBOARDING_VELADO: o pedido do rookie grátis parte do CRISTAL (no toque ou na volta ao app). Falha = segue com o inicial pronto.
+  const promptRookie = gameState.rookieExclusivo;
+  // Quem compra segue a regra de pagante: o grátis nunca é pedido para conta paga.
+  const esperaRookie = precisaRookieGratis({ crystal: cristal, stage: gameState.evolutionStage, geraProprio: temArtePropria || gameState.accountTier === 'paid', temPrompt: !!promptRookie, library: spriteAcervo });
+  // Rookie exclusivo grátis: parte do cristal ou, se falhou, de uma abertura seguinte. Falha = segue com o inicial pronto.
   useEffect(() => {
     if (!esperaRookie || !promptRookie || freeRookie !== 'idle') return;
     setFreeRookie('loading');
@@ -7450,6 +7451,7 @@ export default function App() {
         // 01/10/2026 (dono): as 20 do teste longo entram no save também no
         // grátis — o upgrade não pergunta de novo (`utils/soulTestAnswers.ts`).
         soulTestAnswers: sanitizeSoulTestAnswers(data.soulTestAnswers) ?? prev.soulTestAnswers,
+        rookieExclusivo: sanitizeRookieExclusivo(data.rookieExclusivo),
         ...catalogSeen,
         ...restDoOnboarding(prev),
         // Prova do consentimento (timestamp + versão dos documentos). Vem do

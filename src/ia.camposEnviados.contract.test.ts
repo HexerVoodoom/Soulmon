@@ -49,7 +49,8 @@ const CAMPOS_DECLARADOS: Record<string, Record<string, string[][]>> = {
   '/api/free-rookie': {
     // Rookie grátis do onboarding Velado (D6/D20): o MESMO prompt de sprite do /api/generate-sprite,
     // subconjunto das chaves dele (sem referência nem cobrança).
-    'src/utils/freeRookie.ts': [['formId', 'prompt', 'promptFallback']],
+    // `action` é o pedido de vaga: não leva texto nem dado da pessoa.
+    'src/utils/freeRookie.ts': [['action'], ['formId', 'prompt', 'promptFallback']],
   },
 };
 

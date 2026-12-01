@@ -5,6 +5,23 @@ import { aiFetch } from './aiClient';
  * Devolve a imagem, ou `null` quando o servidor devolve fallback / falha (o chamador usa o inicial pronto).
  * Nunca lança.
  */
+export async function pedirVagaRookie(): Promise<boolean> {
+  try {
+    const r = await aiFetch('/api/free-rookie', { action: 'reserve' });
+    if (!r.ok) return false;
+    return ((await r.json().catch(() => null)) as { slot?: unknown } | null)?.slot === true;
+  } catch { return false; }
+}
+
+/** O prompt do rookie exclusivo, guardado no save de quem tem vaga: é o que permite desenhar depois (e após reinstalar). */
+export interface RookieExclusivo { imagePrompt: string; imagePromptFallback: string }
+
+export function sanitizeRookieExclusivo(raw: unknown): RookieExclusivo | undefined {
+  const r = raw as Partial<RookieExclusivo> | null | undefined;
+  const ok = (v: unknown): v is string => typeof v === 'string' && v.length > 0 && v.length <= 8000;
+  return r && ok(r.imagePrompt) ? { imagePrompt: r.imagePrompt, imagePromptFallback: ok(r.imagePromptFallback) ? r.imagePromptFallback : r.imagePrompt } : undefined;
+}
+
 export async function pedirFreeRookie(prompt: string, promptFallback?: string, formId = 'rookie'): Promise<string | null> {
   try {
     const r = await aiFetch('/api/free-rookie', { formId, prompt, promptFallback });

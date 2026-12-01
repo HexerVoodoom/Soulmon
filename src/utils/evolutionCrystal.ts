@@ -117,15 +117,16 @@ export function crystalPhase(i: CrystalPhaseInput): CrystalPhase {
 }
 
 /**
- * ONBOARDING_VELADO (D6/D20): este cristal (BB → rookie, conta sem geração própria) espera o rookie GRÁTIS?
- * O pedido morava só no toque (estado React): fechar o app no meio fazia o cristal voltar como `pronto` e concluir sem a
- * arte. Derivado do save, ele é refeito na volta (o servidor é idempotente por e-mail).
+ * Quem tem o prompt do rookie exclusivo (vaga confirmada) e ainda não tem a arte: pede no cristal BB → rookie e, se
+ * falhar, de novo enquanto estiver no rookie (cada abertura do app). Derivado do save: sobrevive a reinstalar; o
+ * servidor gera uma vez só por e-mail.
  */
 export function precisaRookieGratis(i: {
-  velado: boolean; crystal: EvolutionCrystal | null; geraProprio: boolean; temPrompt: boolean; library: SpriteLibrary;
+  crystal: EvolutionCrystal | null; stage: string; geraProprio: boolean; temPrompt: boolean; library: SpriteLibrary;
 }): boolean {
+  if (i.geraProprio || !i.temPrompt || hasSprite(i.library, 'rookie')) return false;
   const c = i.crystal;
-  return !!c && i.velado && !i.geraProprio && i.temPrompt && c.to === 'rookie' && sanitizeStageId(c.from) === 'bb' && !hasSprite(i.library, 'rookie');
+  return i.stage === 'rookie' || (!!c && c.to === 'rookie' && sanitizeStageId(c.from) === 'bb');
 }
 
 /**

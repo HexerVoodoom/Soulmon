@@ -3,11 +3,13 @@
 // vídeo parado ou movimento reduzido caem direto no flash.
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import type { Language } from '../../../utils/i18n';
+import { isMuted } from '../../../utils/sounds';
+import { LUZ_COR } from '../../OnboardingOvo';
 
-/** PONTO ÚNICO do arquivo: pôr o vídeo e o poster em `public/video/` com estes nomes (origem: `E:\Soulmon-assets\onboarding-mergulho\`). */
+/** PONTO ÚNICO do arquivo (origem: `E:\Soulmon-assets\onboarding-mergulho\`; recodificado a 540x960 para caber em 800 KB). */
 export const MERGULHO_ARQUIVO = {
   video: '/video/onboarding-mergulho.mp4',
-  poster: '/video/onboarding-mergulho.jpg',
+  poster: '/video/onboarding-mergulho.webp',
 };
 /** Sem começar a tocar neste prazo, segue. */
 export const MERGULHO_ESPERA_MS = 4000;
@@ -44,8 +46,11 @@ export function Mergulho({ language, onFim }: { language: Language; onFim: () =>
   useEffect(() => {
     const v = video.current;
     if (!v) return;
-    v.muted = true; // o React não reflete `muted` como atributo; sem isto o autoplay é recusado
-    v.play()?.catch(flash);
+    // Com som só se o app não está mudo E o navegador aceitar; recusou = toca mudo; recusou de novo = flash.
+    const mudo = () => { v.muted = true; v.play()?.catch(flash); };
+    if (isMuted()) { mudo(); return; }
+    v.muted = false;
+    v.play()?.catch(mudo);
   }, []);
 
   return (
@@ -54,14 +59,14 @@ export function Mergulho({ language, onFim }: { language: Language; onFim: () =>
       style={{ position: 'fixed', inset: 0, zIndex: 2000, overflow: 'hidden', background: fase === 'desce' ? 'transparent' : '#02090b' }}>
       <style>{'@keyframes sm-mergulho-sobe{from{opacity:0}to{opacity:1}}@keyframes sm-mergulho-desce{from{opacity:1}to{opacity:0}}'}</style>
       {fase !== 'desce' && !reduzido && (
-        <video ref={video} src={MERGULHO_ARQUIVO.video} poster={MERGULHO_ARQUIVO.poster} muted autoPlay playsInline preload="auto"
+        <video ref={video} src={MERGULHO_ARQUIVO.video} poster={MERGULHO_ARQUIVO.poster} playsInline preload="auto"
           aria-hidden="true" onPlaying={() => setTocando(true)} onEnded={flash} onError={flash}
           style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />
       )}
       {fase !== 'video' && (
         <div data-mergulho-flash aria-hidden="true" style={{
           position: 'absolute', inset: 0,
-          background: 'radial-gradient(circle at 50% 45%, #ffffff 0%, #eafffb 45%, #a9ece2 100%)',
+          background: LUZ_COR, // o último quadro do vídeo é esta cor
           animation: fase === 'sobe' ? `sm-mergulho-sobe ${FLASH_SOBE_MS}ms ease-in both` : `sm-mergulho-desce ${FLASH_DESCE_MS}ms ease-out both`,
         }} />
       )}
