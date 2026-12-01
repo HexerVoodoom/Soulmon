@@ -8436,3 +8436,14 @@ html:not([data-ui="minimal"]) .sm2-moldura-modal--correio .sm2-area-back[data-ba
 .sm2-survey input[type="radio"], .sm2-survey input[type="checkbox"] { inline-size: 20px; block-size: 20px; flex-shrink: 0; margin: 0; accent-color: var(--sm2-primary-ink); }
 .sm2-survey-text { display: grid; gap: var(--sm2-space-2); }
 .sm2-survey-text textarea { inline-size: 100%; box-sizing: border-box; padding: var(--sm2-space-2); border: 1px solid var(--sm2-line); border-radius: var(--sm2-radius-sm); background: var(--sm2-surface); color: var(--sm2-ink); font: inherit; font-size: var(--sm2-text-md, 16px); resize: vertical; }
+
+/* Pacotes de Bits do Cambista (01/12/2026, dono): CARD simples, sem a moldura de botão (que deformava numa peça alta). */
+.sm2-bits-card {
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 4px;
+  width: 100%; min-width: 0; min-height: 44px; padding: 8px 4px; box-sizing: border-box;
+  text-align: center; color: var(--sm2-ink); background: var(--sm2-surface-2);
+  border: 1px solid var(--sm2-line); border-radius: var(--sm2-radius-md); cursor: pointer;
+}
+.sm2-bits-card:disabled { opacity: .6; cursor: default; }
+.sm2-bits-card:focus-visible { outline: 2px solid var(--sm2-ink); outline-offset: 2px; }
+
