@@ -58,9 +58,9 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import { chromaKeyPng, chromaKeyPngChecked, chromaKeyOfPrompt, BadChromaError } from './_chroma.js';
-import { guardAiRequest, VALID_FORM_ID } from './_aiGuard.js';
+import { guardAiRequest, bbRitmoLento, marcarBBFalhou, VALID_FORM_ID } from './_aiGuard.js';
 import { legacyFormIdOf } from './_branchLegacy.js';
-import { requirePaidTier, comEntitlementLegivel } from './_entitlements.js';
+import { requirePaidTier, readEntitlement, comEntitlementLegivel } from './_entitlements.js';
 import { reserveRegen, completeRegen, refundRegen, REGEN_STALE_MS } from './_spriteRegen.js';
 import { verifiedAdmin } from './_admin.js';
 import { verifiedBetaFull } from './_betaFull.js';
@@ -731,9 +731,13 @@ async function onRequestPostBruto({ request, env }) {
         console.error('generate-sprite: save ilegível para o BB, recusando', err?.message);
         return Response.json({ error: 'ai-quota-unavailable' }, { status: 503, headers: CORS });
       }
+      // Quem ficou com o genérico não ganha depois o exclusivo (nem pelo cache de um pedido que ainda estava em voo).
+      if ((await readEntitlement(env, id)).bbGenerico) {
+        return Response.json({ error: 'sprite-bb-generic' }, { status: 409, headers: CORS });
+      }
       const pedeNovo = corpo.regenerate === true || regenPago;
       // BB exclusivo da conta completa (01/12/2026): `tierOk` sem `__freeGen` = pago/admin/beta-full verificados aqui. Passa da
-      // recusa e do teto vitalício da conta; os tetos de entrega e tentativa do bb moram em `_aiGuard.js`.
+      // recusa; os tetos de entrega e tentativa do bb moram em `_aiGuard.js`.
       trocaDoBB = !pedeNovo && !env.__freeGen && temResetGeral(estado) && semBBProprio(estado);
       const recusa = trocaDoBB ? null : recusaGeracaoBB(estado, { regenerar: pedeNovo });
       if (recusa) return Response.json({ error: recusa, reason: recusa, ...BB_BIRTH_ONLY_MESSAGE }, { status: 409, headers: CORS });
@@ -770,7 +774,8 @@ async function onRequestPostBruto({ request, env }) {
           guardada = null;
         }
         if (guardada?.image) {
-          if (formId === 'bb') await fecharBB(env, id, true); // entregar pelo cache também fecha o BB
+          // entregar pelo cache também fecha o BB
+          if (formId === 'bb' && !(await fecharBB(env, id, true))) return Response.json({ error: 'sprite-bb-generic' }, { status: 409, headers: CORS });
           return Response.json(
             { image: guardada.image, provider: guardada.provider, cached: true },
             { headers: CORS },
@@ -827,9 +832,11 @@ async function onRequestPostBruto({ request, env }) {
     // Rookie grátis (`__freeGen`): não ocupa o teto por forma nem o cache `sprite:img:` do `rookie`, que são da compra (a
     // revelação paga). Quem limita as tentativas dele é `_freeGen.js`; a arte dele mora em `freeGen:<saveId>`.
     const gratis = env.__freeGen === true;
-    const cota = regenPago ? { regenPaid: true } : trocaDoBB ? { semVitalicio: true } : null;
+    // O bb fica fora do vitalício (nascimento e troca): recusas repetidas dia a dia consumiriam a árvore inteira e travariam a conta.
+    const cota = regenPago ? { regenPaid: true } : formId === 'bb' ? { semVitalicio: true, bb: true } : null;
     const gate = await guardAiRequest(request, env, 'sprite', id, 1, gratis ? null : formId, null, cota);
     if (!gate.ok) {
+      if (formId === 'bb' && ['ai-daily-limit', 'ai-monthly-budget-reached', 'ai-daily-budget-reached'].includes(gate.reason)) await marcarBBFalhou(env, id);
       return Response.json(
         { error: gate.reason, ...(gate.message ? { message: gate.message } : {}) },
         { status: gate.status, headers: CORS },
@@ -840,6 +847,7 @@ async function onRequestPostBruto({ request, env }) {
     const porIp = await takeIpQuota(env, request, 'sprite');
     if (!porIp.ok) {
       await gate.release('limite por ip-hash', { semProvedor: true });
+      if (formId === 'bb') await marcarBBFalhou(env, id);
       return Response.json({ error: porIp.reason, message: AI_REFUSAL_MESSAGES[porIp.reason] }, { status: porIp.status, headers: CORS });
     }
 
@@ -864,7 +872,8 @@ async function onRequestPostBruto({ request, env }) {
         }
         image = republicada;
       }
-      if (!gratis && typeof formId === 'string' && formId.length > 0) {
+      const cachear = async () => {
+        if (gratis || typeof formId !== 'string' || !formId) return;
         await guardarFonteBruta(env, id, formId, fonteBruta);
         try {
           await kvOrThrow(env).put(
@@ -876,11 +885,13 @@ async function onRequestPostBruto({ request, env }) {
           // agora. O jogador recebe a arte que acabou de pagar.
           console.error('generate-sprite: falha ao cachear o resultado', err?.message);
         }
-      }
+      };
       if (bbAberto) {
-        await fecharBB(env, id, true, true); // não gravou = não entrega agora (o cache devolve depois)
+        // Cache e marca de entrega sob a trava do entitlement; escolheu o genérico com o desenho em voo = não entrega.
+        const entregou = await fecharBB(env, id, true, true, cachear); // não gravou = não entrega agora
         bbAberto = null;
-      }
+        if (!entregou) return Response.json({ error: 'sprite-bb-generic' }, { status: 409, headers: CORS });
+      } else await cachear();
       if (regenOp) {
         // A imagem está guardada e vai ao jogador: o gesto passa a `done` (repetir o `opId` devolve esta imagem, sem cobrar).
         // Se o registro falhar, o `finally` NÃO devolve (já entregamos): `regenEntregue` é a trava local.
@@ -891,13 +902,16 @@ async function onRequestPostBruto({ request, env }) {
       return Response.json({ ...out, image }, { headers: CORS });
     };
 
-    // 1ª tentativa: SEMPRE o prompt com as referências de gênero.
+    // 1ª tentativa: SEMPRE o prompt com as referências de gênero. Exceção: bb em ritmo lento (1/dia) não tem unidade para a
+    // refeitura, então vai direto no prompt sem referências (senão uma recusa se repetiria todo dia para sempre).
+    const soReserva = formId === 'bb' && !!promptFallback && bbRitmoLento(await readEntitlement(env, id));
+    const primeiro = soReserva ? promptFallback : prompt;
     try {
-      const out = await generateWithProviders(env, prompt, referenceImageUrls);
+      const out = await generateWithProviders(env, primeiro, referenceImageUrls);
       return await responder(out);
     } catch (err) {
       const canRetry =
-        typeof promptFallback === 'string' && promptFallback.length > 0 && promptFallback !== prompt;
+        typeof promptFallback === 'string' && promptFallback.length > 0 && promptFallback !== primeiro;
       if (!canRetry || !isRefusal(err)) {
         // X-1: a unidade foi RESERVADA antes da chamada (o KV não tem transação
         // e reserva não-escrita não segura concorrência). Como não saiu imagem
@@ -908,6 +922,7 @@ async function onRequestPostBruto({ request, env }) {
         // existe para limitar.
         if (!isRefusal(err)) await gate.release(err.notConfigured ? 'provedor não configurado' : `falha do provedor: ${err.message}`, { semProvedor: !!err.notConfigured });
         if (err.notConfigured) {
+          if (formId === 'bb') await marcarBBFalhou(env, id);
           // L07-05: código fixo; a mensagem crua (nomes de variável) fica só no log.
           console.warn('sprite: provedor não configurado:', err.message);
           return Response.json({ error: 'sprite-provider-not-configured' }, { status: 503, headers: CORS });

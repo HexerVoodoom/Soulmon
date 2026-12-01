@@ -2807,9 +2807,9 @@ Modal "Avaliar / Agora nao" mostrado depois da evolucao (App.tsx).
 
 ### `src/components/loading/EntradaCombate.tsx`
 
-Tela de entrada dos combates (Arena, Calabouço, Fenda Sem Fim, Soul Barrage, Fusão Elemental, Guerra do Clã, Defesa do Bosque em tela cheia; Pesadelo em pop-up próprio), com arte própria (`assets/brand/combate/`), dica e barra nos 35% de baixo. Aparece sempre ao entrar, por no mínimo `MINIMO_LOADING_MS`; o conteúdo só monta depois, e `carregar` pede chunk/dados em paralelo; pronta a carga antes do mínimo, aparece o "Pular".
+Tela de entrada dos combates (Arena, Calabouço, Fenda Sem Fim, Soul Barrage, Fusão Elemental, Guerra do Clã, Defesa do Bosque em tela cheia; o Pesadelo usa o loading comum), com arte própria (`assets/brand/combate/`), dica e barra nos 35% de baixo. Aparece sempre ao entrar, por no mínimo `MINIMO_LOADING_MS`; o conteúdo só monta depois, e `carregar` pede chunk/dados em paralelo; pronta a carga antes do mínimo, aparece o "Pular".
 
-**Chamado por:** `nav/AreaView.tsx`, `guild/PlantioVisor.tsx`, `guild/GuildSheet.tsx`, `App.tsx` (Pesadelo). **Régua:** `loading/EntradaCombate.render.test.tsx`.
+**Chamado por:** `nav/AreaView.tsx`, `guild/PlantioVisor.tsx`, `guild/GuildSheet.tsx`. **Régua:** `loading/EntradaCombate.render.test.tsx`.
 
 ### `src/components/loading/BotaoPular.tsx`
 **Dono de:** o "Pular"/"Skip" do canto superior direito das telas de loading (alvo de 44 px). Só é desenhado quando a carga já terminou antes do mínimo (30/11/2026). A abertura em vídeo (`IntroScreen`, o quadro todo é o alvo) e a `IntroCinematica` (pulo sempre disponível) usam o mesmo visual.
@@ -2827,3 +2827,6 @@ Tela de entrada dos combates (Arena, Calabouço, Fenda Sem Fim, Soul Barrage, Fu
 ### `src/components/VescaSurvey.tsx`
 
 **`VescaSurveyDoor` (01/12/2026):** `{ language }` — porta da pesquisa no menu do Centro de Evolução e o modal (`ModalSheet`, radios/checkboxes nativos, `.sm2-survey`). Estados: carregando, erro com nova tentativa, sem save na nuvem/demo, aberta, enviando, agradecimento. Põe a poção no save e só depois chama `survey-ack`.
+
+### `src/components/BBDemorando.tsx`
+**Dono de:** o aviso "está demorando" do bebê exclusivo (esperar ou ficar com o genérico; PT/EN). Regra em `hooks/useBBExclusivo`. **Chamado por:** `App.tsx`.

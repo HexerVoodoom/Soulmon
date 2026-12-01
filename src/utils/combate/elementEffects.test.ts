@@ -22,7 +22,7 @@ describe('§228: efeito pelo elemento do especial', () => {
   });
   it('família sem par no elemento fica sem efeito próprio', () => {
     expect(efeitoDoEspecial('shield', 'fogo')).toBeNull();
-    expect(efeitoDoEspecial('dot', 'marcial')).toBeNull();
+    expect(efeitoDoEspecial('dot', 'neutro')).toBeNull();
     expect(efeitoDoEspecial(null, 'fogo')).toBeNull();
     expect(efeitoDoEspecial('dot', null)).toBeNull();
   });

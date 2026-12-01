@@ -31,6 +31,7 @@ import type { PlayerDayAnchor } from './playerDay';
 import { noteFreeBits } from './bitsOrigin';
 import { creditGauge, gaugeContribution, gaugeFull, aplicarBuffClaGauge, pontosAoMudarDeEstagio } from './evolutionGauge';
 import { aplicarBuffGlitchtama, glitchtamaBuffAtivo } from './glitchtamaBuff';
+import { aplicarBuffGolden, goldenBuffAtivo } from './goldenGlitchtama';
 import { CATALOG_OPT_IN_ONLY_IDS } from '../data/catalogoCarga';
 import { parseDayKeyLocal } from './dayKeyParse';
 import { specialMissionGaugeBonus, markSpecialMissionCredited } from './specialMissions';
@@ -1000,7 +1001,13 @@ function computeDailyResetCore<T extends Record<string, any>>(prev: T, opts: Dai
   /* Buff do clã (10/11/2026): +5% sobre o crédito de TAREFAS do dia, nunca acima do teto diário do estágio (`aplicarBuffClaGauge`). */
   const clanContrib = gaugeContribution(dailyDone, prev.evolutionStage);
   const clanExtra = aplicarBuffClaGauge(clanContrib, prev.evolutionStage, now.getTime()) - clanContrib;
-  const gaugeGain = buffGlitch.ganho + clanExtra;
+  /* 🌟 Golden Glitchtama (Membership): +5% sobre o MESMO ganho-base, em campos próprios — soma com o 🌀 (não compõe sobre ele). */
+  const buffGolden = aplicarBuffGolden(
+    gaugeGainBase,
+    (prev as any).goldenGlitchtamaCarry ?? 0,
+    goldenBuffAtivo((prev as any).goldenGlitchtamaUsadoEm, now.getTime()),
+  );
+  const gaugeGain = buffGlitch.ganho + buffGolden.bonus + clanExtra;
   // PR12b (`tal-com-06`): os Bits do dia completo com o Comércio. Picks inválidos para o Vínculo valem zero.
   const dayBits = missionBitsGain(BITS_PER_COMPLETE_DAY, sanitizeTalentPicks(prev.talentPicks, bondLevelFor(prev.totalXP ?? 0)));
 
@@ -1323,6 +1330,7 @@ function computeDailyResetCore<T extends Record<string, any>>(prev: T, opts: Dai
     evolutionPoints: newEvolutionPoints,
     ...(prev.megaPoints !== undefined || newMegaPoints > 0 ? { megaPoints: newMegaPoints } : {}),
     ...((prev as any).glitchtamaCarry !== undefined || buffGlitch.carry > 0 ? { glitchtamaCarry: buffGlitch.carry } : {}),
+    ...((prev as any).goldenGlitchtamaCarry !== undefined || buffGolden.carry > 0 ? { goldenGlitchtamaCarry: buffGolden.carry } : {}),
     ...(specialMissionBonus > 0 && prev.specialMission ? { specialMission: markSpecialMissionCredited(prev.specialMission, [yesterdayString, playerDayKey(diaJulgado, prev.playerDayTz)]) } : {}),
     // A tarefa bônus vale só para o dia dela: a virada a encerra (paga ou não), então nunca paga duas vezes.
     ...((prev as any).bonusTask ? { bonusTask: undefined } : {}),

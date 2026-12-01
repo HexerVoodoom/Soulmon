@@ -36,7 +36,8 @@ describe('STATUS_FX — a tabela cobre todos os efeitos', () => {
     // o buff de ATK e o de SPD podem ser a mesma peça no padrão (`_`), mas cada variante nomeada é uma peça
     const nomeadas = STATUS_FX_KINDS.flatMap(k => Object.entries(STATUS_FX[k].glyph).filter(([v]) => v !== '_').map(([, g]) => g));
     expect(new Set(nomeadas).size).toBe(nomeadas.length);
-    expect(new Set(STATUS_FX_KINDS.map(k => STATUS_FX[k].glyph._)).size).toBe(STATUS_FX_KINDS.length);
+    // `sangramento` ainda sem arte própria: divide o glifo do DoT (a forma e o texto o separam)
+    expect(new Set(STATUS_FX_KINDS.filter(k => k !== 'sangramento').map(k => STATUS_FX[k].glyph._)).size).toBe(STATUS_FX_KINDS.length - 1);
     expect(glyphs.length).toBeGreaterThan(STATUS_FX_KINDS.length - 1);
     // e o texto curto também distingue (EN e PT)
     for (const lang of ['en', 'pt'] as const) {

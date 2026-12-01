@@ -464,7 +464,8 @@ export function ModalSheet({
    *  — a edição abria escondida e a tela, inerte, parecia travada. Com `sobreTelas` a folha vai para o `<body>` (portal) e registra a
    *  camada do voltar do sistema (o voltar fecha a folha, não a tela de baixo). */
   sobreTelas?: boolean;
-  /** Só na folha de BAIXO fora do miolo: NPC acima do painel, sobre o véu, apoiado na borda superior. Encolhe em tela baixa, nunca cobre o painel. */
+  /** MODAL DE NPC (obrigatório quando quem fala é um NPC): folha de BAIXO fora do miolo, NPC acima do painel, sobre o véu, apoiado na borda superior; o painel
+   *  ocupa no máximo ~metade da tela (55dvh) e o conteúdo rola dentro. O NPC encolhe em tela baixa, nunca cobre o painel. Régua: `modalDeNpc.contract.test.ts`. */
   npcArt?: string;
 }) {
   const isPt = language === 'pt-BR';
@@ -529,7 +530,8 @@ export function ModalSheet({
               ? { width: '100%', maxWidth, maxHeight: centered ? '88dvh' : '92vh', ...(centered ? { minHeight: 'min(calc(var(--u, 1vw) * 70), 80dvh)' } : null), boxShadow: SM2_SHADOW_SHEET }
               : { width: '100%', maxWidth, maxHeight: centered ? '88dvh' : '92vh', backgroundColor: 'var(--sm2-surface)', borderRadius: centered ? 20 : '20px 20px 0 0', boxShadow: SM2_SHADOW_SHEET }),
           display: 'flex', flexDirection: 'column', overflow: 'hidden',
-          ...(npcArt ? { flexShrink: 0 } : null),
+          // REGRA DE MODAL DE NPC (01/12/2026, dono): NPC visível acima, painel em ~metade da tela, o conteúdo rola dentro.
+          ...(npcArt ? { flexShrink: 0, maxHeight: '55dvh' } : null),
         }}
       >
         {/* O GRABBER — a alcinha. É a convenção que diz "isto vem de baixo e

@@ -114,6 +114,8 @@ interface EvolutionPathProps {
   gaugeGoal: number;
   /** 🌀 Buff do Glitchtama ativo: instante (ms) em que expira; ausente = sem buff (`utils/glitchtamaBuff.ts`). */
   glitchtamaBuffAte?: number;
+  /** 🌟 Buff do Golden Glitchtama ativo: instante (ms) em que expira (`utils/goldenGlitchtama.ts`). */
+  goldenBuffAte?: number;
   onDegenerate?: (targetStageId: string) => void;
   /** Troca lateral (mesmo nível, outra forma já desbloqueada): grátis, sem queda. */
   onSwitchForm?: (targetStageId: string, elemento?: string) => void;
@@ -260,6 +262,7 @@ export function EvolutionPath({
   bbPronto = false,
   gaugeGoal,
   glitchtamaBuffAte,
+  goldenBuffAte,
   onDegenerate,
   onSwitchForm,
   stages,
@@ -1239,6 +1242,13 @@ export function EvolutionPath({
               {isPt
                 ? `🌀 Glitchtama ativo: +10% de progressão até ${new Date(glitchtamaBuffAte).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })}. Novo uso depois disso.`
                 : `🌀 Glitchtama active: +10% progress until ${new Date(glitchtamaBuffAte).toLocaleDateString('en-US', { month: '2-digit', day: '2-digit' })}. Next use after that.`}
+            </p>
+          )}
+          {goldenBuffAte !== undefined && (
+            <p data-golden-buff style={{ ...sm2Hint, margin: 0, textAlign: 'center' }}>
+              {isPt
+                ? `🌟 Golden Glitchtama ativo: +5% de progressão até ${new Date(goldenBuffAte).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })}.`
+                : `🌟 Golden Glitchtama active: +5% progress until ${new Date(goldenBuffAte).toLocaleDateString('en-US', { month: '2-digit', day: '2-digit' })}.`}
             </p>
           )}
           {/* 💎 31/10/2026 (dono): barra a 100% → o botão Evoluir aparece aqui também (o mesmo gesto do visor e da Home). */}

@@ -4,6 +4,7 @@ import { dishById } from './restaurantMenu';
 import type { RestaurantState } from './restaurantState';
 import { resetAlignmentPoints } from './betaResetGrant';
 import { glitchtamaBuffAtivo } from './glitchtamaBuff';
+import { goldenBuffAtivo } from './goldenGlitchtama';
 import { playerDayIso, type PlayerDayAnchor } from './playerDay';
 import { HUNGER_PER_PREMIUM, HUNGER_PREMIUM_REFUSE_AT, eat, hungerAt, maxEnergyOf, setEnergy, settleEnergy, type EnergyClock, type HungerRecord } from './hunger';
 import {
@@ -47,7 +48,7 @@ import {
  * roda 2× no StrictMode.
  */
 
-export type SpecialRefusal = 'no-stock' | 'already-full' | 'daily-cap' | 'weekly-cap' | 'stage-cap' | 'nothing-to-reduce' | 'not-usable';
+export type SpecialRefusal = 'no-stock' | 'already-full' | 'daily-cap' | 'weekly-cap' | 'golden-active' | 'stage-cap' | 'nothing-to-reduce' | 'not-usable';
 
 /**
  * D-97 (19/10/2026): no máximo 3 chips por ESTÁGIO de evolução, TODOS os tipos
@@ -112,6 +113,8 @@ export interface SpecialItemState {
   attributesSinceLastEvolution: { power: number; harmony: number; benevolence: number };
   /** 🌀 Instante (ms) do último uso do Glitchtama: buff de +10% e cooldown de 7 dias a partir dele (`utils/glitchtamaBuff.ts`). */
   glitchtamaUsadoEm?: number;
+  /** 🌟 Instante (ms) do último uso do Golden Glitchtama: buff de +5% por 30 dias (`utils/goldenGlitchtama.ts`). */
+  goldenGlitchtamaUsadoEm?: number;
   /** Comida premium: fome/relógio da energia (`utils/hunger.ts`) + registro de tetos. A comida NÃO dá energia direto (REGISTRO §40). */
   energyPoints?: number;
   evolutionStage?: string;
@@ -151,6 +154,7 @@ export function specialRefusal(state: SpecialItemState, emoji: string, now: Date
   // Faísca de Alma: restaura a energia da Home; com ela cheia recusa e o item volta intacto.
   if (special.kind === 'spark' && settleEnergy({ ...state, energyPoints: state.energyPoints ?? 0 }, now.getTime()).energyPoints >= maxEnergyOf(state)) return 'already-full';
   if (special.kind === 'glitchtama' && glitchtamaBuffAtivo(state.glitchtamaUsadoEm, now.getTime())) return 'weekly-cap';
+  if (special.kind === 'golden-glitchtama' && goldenBuffAtivo(state.goldenGlitchtamaUsadoEm, now.getTime())) return 'golden-active';
   // Comida premium: fome quase cheia recusa (o item volta, não se queima à toa), e há 1 uso por dia.
   if (special.kind === 'premium') {
     if (premiumUsedToday(state, now) >= PREMIUM_USES_PER_DAY) return 'daily-cap';
@@ -208,6 +212,11 @@ export function applySpecialItem<T extends SpecialItemState>(
     // passada já vê o buff e recusa). Antes: enchia a barra e dava +1 dia perfeito (revogado pelo dono). Quem credita o +10%
     // é a virada (`dailyReset`), sobre o ganho de cada dia.
     return { state: { ...prev, foodInventory, glitchtamaUsadoEm: now.getTime() } };
+  }
+
+  if (special.kind === 'golden-glitchtama') {
+    // 🌟 Mesmo molde do 🌀: só grava o instante (o +5% é creditado na virada, `dailyReset`), no retorno que consome o item.
+    return { state: { ...prev, foodInventory, goldenGlitchtamaUsadoEm: now.getTime() } };
   }
 
   if (special.kind === 'premium') {

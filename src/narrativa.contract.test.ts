@@ -185,6 +185,11 @@ const EXCECOES: Record<string, { arquivos: string[]; proposta: string }> = {
   'Glitchtama': {
     proposta: 'P5 — rótulo do item. ACEITO PELO DONO em 21/09/2026',
     arquivos: [
+      // 01/12/2026, dono (modal): Golden Glitchtama do plano de assinatura é a compensação do bebê genérico (§P5-BB-DEMORA).
+      'src/components/BBDemorando.tsx',
+      'src/utils/entitlements.ts',
+      'src/utils/goldenGlitchtama.ts',
+      'src/utils/inicioBB.ts',
       // 10/11/2026, pedido do dono: o Desfeito vende o item (EXCEÇÃO DE TESTE, flag em glitchtamaTeste.ts) — o botão leva o nome do item.
       'src/components/nav/GuildaMapPage.tsx',
       'src/utils/glitchtamaTeste.ts',

@@ -13,6 +13,7 @@
 import { isBBStage, BB_STAGE } from './bbStage';
 import { temResetGeral, semBBProprio } from '../../functions/api/_resetGeral.js';
 import { evolutionPaywalled } from './evolutionPaywall';
+import { GOLDEN_GLITCHTAMA_EMOJI } from './goldenGlitchtama';
 import { isStarterId, STARTER_IDS, type StarterId } from './sprites';
 import { STARTER_ELEMENT } from './starterElements';
 import { readJson, removeLocal, writeJson } from './safeStorage';
@@ -120,10 +121,22 @@ export function identidadeDoBB(
  * qualquer estágio. QUEM recebe (conta completa) é o entitlement do servidor que diz, nunca este predicado.
  */
 export function bbExclusivoPendente(
-  s: Parameters<typeof identidadeDoBB>[0] & { grants?: Record<string, unknown> },
+  s: Parameters<typeof identidadeDoBB>[0] & { grants?: Record<string, unknown>; bbGenerico?: boolean },
   noCristalSemArte: boolean,
 ): boolean {
-  return noCristalSemArte || (temResetGeral(s) && semBBProprio(s) && !!identidadeDoBB(s, null));
+  return noCristalSemArte || (!s.bbGenerico && temResetGeral(s) && semBBProprio(s) && !!identidadeDoBB(s, null));
+}
+
+/**
+ * A pessoa ficou com o bebê genérico (§P5-BB-DEMORA): marca no save (a troca automática não roda mais, em nenhum aparelho) e,
+ * se o SERVIDOR concedeu, entrega o Golden Glitchtama. Idempotente: com a marca já no save, nada muda.
+ */
+export function aplicarBBGenerico<T extends { bbGenerico?: boolean; goldenGlitchtamaUsadoEm?: number; foodInventory: Record<string, number> }>(s: T, dourado: boolean): T {
+  if (s.bbGenerico) return s;
+  return {
+    ...s, bbGenerico: true,
+    ...(dourado && !s.goldenGlitchtamaUsadoEm ? { foodInventory: { ...s.foodInventory, [GOLDEN_GLITCHTAMA_EMOJI]: 1 } } : {}),
+  };
 }
 
 /** O Soulmon ainda está no cristal esperando o chocar (com ou sem a arte do BB pronta). */

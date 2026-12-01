@@ -609,7 +609,7 @@ atal-guardado\`.
 
 ## P6, 30/11/2026: artes de loading dos combates
 
-- `brand/combate/loading-{fenda,barrage,fusion,guerra,bosque}.webp` (720x1280, texto nos 35% de baixo) e `popup-pesadelo-v3.webp` (alfa 742x915, texto em 59%–91%): uma por situação, via `loading/EntradaCombate`. Aprovadas pelo dono.
+- `brand/combate/loading-{fenda,barrage,fusion,guerra,bosque}.webp` (720x1280, texto nos 35% de baixo) (uma por situação, via `loading/EntradaCombate`) e `popup-pesadelo-v3.webp` (alfa 742x915, exibida a 742x1010: moldura do convite e do fim de luta em `NightmareBattle`; não é loading). Aprovadas pelo dono.
 
 ## Título da temporada "Monumento" (30/11/2026)
 
