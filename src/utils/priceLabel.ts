@@ -47,7 +47,8 @@ export const MOEDA_DO_FALLBACK = 'BRL';
  */
 export function precoComMoeda(label: string, ehFallback: boolean, isPt: boolean): string {
   if (isPt || !ehFallback) return label;
-  return `${label} ${MOEDA_DO_FALLBACK}`;
+  // Uma marca de moeda só: "BRL 29.90", nunca "R$ 29,90 BRL".
+  return label.replace(/^R\$\s*/, `${MOEDA_DO_FALLBACK} `).replace(',', '.');
 }
 
 /**
