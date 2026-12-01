@@ -3014,6 +3014,7 @@ span.sm2-potion-icon[data-prato-art] { font-size: 120px; } /* emoji do prato sem
 /* ── TOKENS — TEMA ESCURO (canônico: o Soulmon é noturno) ────────────────── */
 [data-theme="dark"] {
   --sm2-bg: #08191A;
+  --sm2-home-marfim: #08191A; /* só o claro usa o marfim; no escuro a Home segue no fundo do tema */
   --sm2-surface: #0F2A29;
   --sm2-surface-2: #163735;
   /* Chaves da jornada do foco (§247): ícone/borda, ≥3:1 sobre bg, surface e surface-2. */
