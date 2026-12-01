@@ -609,3 +609,7 @@ atal-guardado\`.
 ## P6, 30/11/2026: artes de loading dos combates
 
 - `brand/combate/loading-{fenda,barrage,fusion,guerra,bosque}.webp` (720x1280, texto nos 35% de baixo) e `popup-pesadelo-v3.webp` (alfa 742x915, texto em 59%–91%): uma por situação, via `loading/EntradaCombate`. Aprovadas pelo dono.
+
+## Título da temporada "Monumento" (30/11/2026)
+
+`src/assets/brand/temporada/monumento-{pt,en}.webp` (originais em `E:Soulmon-assets	emporadas`): "Epílogo"/"Epilogue" na splash e na abertura até 31/12/2026.
