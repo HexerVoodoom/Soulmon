@@ -2794,9 +2794,13 @@ Modal "Avaliar / Agora nao" mostrado depois da evolucao (App.tsx).
 
 ### `src/components/loading/EntradaCombate.tsx`
 
-Tela de entrada dos combates (Arena, Calabouço, Fenda Sem Fim, Soul Barrage, Fusão Elemental, Guerra do Clã, Defesa do Bosque em tela cheia; Pesadelo em pop-up próprio), com arte própria (`assets/brand/combate/`), dica e barra nos 35% de baixo. Aparece sempre ao entrar, por no mínimo `MINIMO_LOADING_MS`; o conteúdo só monta depois, e `carregar` pede chunk/dados em paralelo.
+Tela de entrada dos combates (Arena, Calabouço, Fenda Sem Fim, Soul Barrage, Fusão Elemental, Guerra do Clã, Defesa do Bosque em tela cheia; Pesadelo em pop-up próprio), com arte própria (`assets/brand/combate/`), dica e barra nos 35% de baixo. Aparece sempre ao entrar, por no mínimo `MINIMO_LOADING_MS`; o conteúdo só monta depois, e `carregar` pede chunk/dados em paralelo; pronta a carga antes do mínimo, aparece o "Pular".
 
 **Chamado por:** `nav/AreaView.tsx`, `guild/PlantioVisor.tsx`, `guild/GuildSheet.tsx`, `App.tsx` (Pesadelo). **Régua:** `loading/EntradaCombate.render.test.tsx`.
+
+### `src/components/loading/BotaoPular.tsx`
+**Dono de:** o "Pular"/"Skip" do canto inferior direito das telas de loading (alvo de 44 px). Só é desenhado quando a carga já terminou antes do mínimo (30/11/2026). A abertura em vídeo segue com o "toque para pular" próprio.
+**Chamado por:** `loading/EntradaCombate.tsx`, `loading/LoadingComDicas.tsx` (a splash repete o visual em `main.tsx`).
 
 ### `src/components/loading/LoadingComDicas.tsx`
 **Dono de:** a tela de dicas dos carregamentos longos de combate: só depois de `LIMIAR_DICAS_MS`, sem segurar nada, mesma dica em carregamentos emendados.
