@@ -7,6 +7,7 @@ import {
   fetchRanking, submitScore, isTimeRanked, formatRankTime,
   type RankedGame, type RankingBoard, type RankingPeriod,
 } from '../utils/rankings';
+import { rankedFechado } from '../../functions/api/_resetGeral.js';
 
 /**
  * Ranking de um jogo. A FAIXA vem antes da lista (a posição absoluta é leitura de comparação;
@@ -27,15 +28,24 @@ export function RankingPanel({ game, saveId, language, score = null, period = 'w
   const [open, setOpen] = useState(false);
   const [failed, setFailed] = useState(false);
   const sent = useRef(false);
+  const fechado = rankedFechado();
 
   useEffect(() => {
-    if (!saveId || sent.current) return;
+    if (fechado || !saveId || sent.current) return;
     sent.current = true;
     const run = score !== null ? submitScore(game, saveId, score, period) : fetchRanking(game, saveId, period, RANKING_LIST_SIZE);
     run.then(setBoard).catch(() => { setFailed(true); /* sem rede: o painel some (inline mostra o aviso) */ });
-  }, [game, saveId, score, period]);
+  }, [fechado, game, saveId, score, period]);
 
   if (!saveId) return null;
+  if (fechado) {
+    return (
+      <p data-ranking-fechado role="status" style={{ margin: 0, textAlign: 'center', color: 'var(--sm2-muted)' }}>
+        {isPt ? 'Ranking fechado: abre em 02/12 às 00:01 (horário de Brasília).' : 'Ranking closed: it opens Dec 2 at 00:01 (Brasília time).'}
+        {!inline && score !== null && (isPt ? ' Esta partida não conta.' : ' This match does not count.')}
+      </p>
+    );
+  }
   // Estados da lista (18/11/2026, mocks do dono): só a tabela inline (a pergunta do Pipo) mostra carregando/offline; no fim da partida o painel segue sumindo em silêncio.
   if (!board) {
     if (!inline) return null;
