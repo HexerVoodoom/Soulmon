@@ -5136,3 +5136,7 @@ Perguntas e textos da pesquisa da Vesca (`surveyQuestions`, ids em paridade com 
 
 ### `src/utils/goldenGlitchtama.ts`
 **Dono de:** o 🌟 Golden Glitchtama (+5% de progresso por 30 dias, soma com o 🌀; §P5-BB-DEMORA). Funções puras. **Régua:** `goldenGlitchtama.test.ts`, `functions/api/save.goldenGlitchtama.test.js`.
+
+### `src/utils/memberPack.ts`
+
+Entrega no save do pacote mensal da assinatura (`applyMemberPack`, uma vez por número de pacote).

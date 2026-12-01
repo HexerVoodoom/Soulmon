@@ -7,7 +7,8 @@
 // escreve. Sem isso, bastava editar o localStorage para virar assinante ou se
 // dar créditos infinitos.
 
-import { VALID_ID, readEntitlement, publicView, comEntitlementLegivel } from './_entitlements.js';
+import { VALID_ID, readEntitlement, writeEntitlement, publicView, comEntitlementLegivel, comTravaDoEnt } from './_entitlements.js';
+import { goldenConcedidos } from './_memberPack.js';
 import { COUNTER_RING } from './_elementoBase.js';
 import { enforceWidgetFramesOwned, SKINS_DE_WIDGET } from './_widgetFrames.js';
 import { authorizeSaveAccess, authStatus } from './_auth.js';
@@ -786,21 +787,6 @@ async function onRequestBruto({ request, env }) {
     if (typeof prev?.value === 'string' && prev.value.includes('"bbGenerico":true')) {
       try { if (JSON.parse(prev.value)?.bbGenerico === true) state.bbGenerico = true; } catch { /* gravado ilegível: nada a preservar */ }
     }
-    // 🌟 Golden Glitchtama (§P5-BB-DEMORA): hoje a única origem é a compensação do genérico. Sem a concessão do servidor
-    // (`ent.bbDourado`) ou já usado = 0; com ela = no máximo 1. Entitlement ilegível não deixa a contagem subir.
-    if (Number(state.foodInventory?.['🌟']) > 0) {
-      let gravado = {};
-      if (typeof prev?.value === 'string') { try { gravado = JSON.parse(prev.value) ?? {}; } catch { gravado = {}; } }
-      let teto = 0;
-      try {
-        if ((await readEntitlement(env, saveId)).bbDourado === true && !gravado.goldenGlitchtamaUsadoEm && !state.goldenGlitchtamaUsadoEm) teto = 1;
-      } catch (err) {
-        console.error('save: entitlement ilegível para o Golden', err?.message);
-        teto = Math.min(1, Number(gravado.foodInventory?.['🌟']) || 0);
-      }
-      const n = Math.min(teto, Math.floor(Number(state.foodInventory['🌟'])));
-      if (n > 0) state.foodInventory['🌟'] = n; else delete state.foodInventory['🌟'];
-    }
     // Cooldown/buff do 🌀 Glitchtama (10/11/2026, `_glitchtama.js`): o instante do último uso só anda para a frente — apagar o save local ou
     // voltar o relógio não devolve o uso semanal. Só parseia o gravado quando ele tem o campo.
     {
@@ -821,6 +807,32 @@ async function onRequestBruto({ request, env }) {
         if (temGravado) { try { gravado = JSON.parse(prev.value) ?? {}; } catch { gravado = {}; } }
         const gg = enforceGlitchtamaUsadoEm(state.goldenGlitchtamaUsadoEm, gravado.goldenGlitchtamaUsadoEm);
         if (gg !== undefined) state.goldenGlitchtamaUsadoEm = gg; else delete state.goldenGlitchtamaUsadoEm;
+      }
+    }
+    let goldenUsoPendente = 0;
+    // 🌟 Golden Glitchtama: origens = compensação do bebê genérico (`ent.bbDourado`) e pacote mensal da assinatura
+    // (`ent.memberPack.n`). Estoque no save <= concedidos - usados; cada uso (o instante, monotônico acima, andando para a
+    // frente) é contado no servidor, em `ent.goldenUsed`. Entitlement ilegível não deixa a contagem subir.
+    {
+      const usadoEm = Number(state.goldenGlitchtamaUsadoEm) || 0;
+      if (Number(state.foodInventory?.['🌟']) > 0 || usadoEm > 0) {
+        let teto = 0;
+        try {
+          const ent = await readEntitlement(env, saveId);
+          // O uso novo entra no teto já aqui, mas só é CONTADO depois que o save for gravado (um 409/429 não gasta o item).
+          const novo = usadoEm > (Number(ent.goldenUsed?.at) || 0);
+          if (novo) goldenUsoPendente = usadoEm;
+          teto = Math.max(0, goldenConcedidos(ent) - (Number(ent.goldenUsed?.n) || 0) - (novo ? 1 : 0));
+        } catch (err) {
+          console.error('save: entitlement ilegível para o Golden', err?.message);
+          let gravado = {};
+          if (typeof prev?.value === 'string') { try { gravado = JSON.parse(prev.value) ?? {}; } catch { gravado = {}; } }
+          teto = Number(gravado.foodInventory?.['🌟']) || 0;
+        }
+        if (Number(state.foodInventory?.['🌟']) > 0) {
+          const n = Math.min(teto, 12, Math.floor(Number(state.foodInventory['🌟'])));
+          if (n > 0) state.foodInventory['🌟'] = n; else delete state.foodInventory['🌟'];
+        }
       }
     }
     // JSON aninhado fundo cabe no teto de bytes mas estoura a pilha em `JSON.stringify` (RangeError → exceção solta/500): recusa 400.
@@ -902,6 +914,16 @@ async function onRequestBruto({ request, env }) {
       expirationTtl: SAVE_TTL_SECONDS,
       metadata: { t: Date.now(), f, r: cur + 1, h, ...(orcamento?.meta ?? {}) },
     });
+    if (goldenUsoPendente) {
+      // Falha aqui não derruba o save já gravado: o uso é contado no próximo (o instante continua à frente).
+      await comTravaDoEnt(env, saveId, async () => {
+        const atual = await readEntitlement(env, saveId);
+        if (goldenUsoPendente > (Number(atual.goldenUsed?.at) || 0)) {
+          atual.goldenUsed = { n: (Number(atual.goldenUsed?.n) || 0) + 1, at: goldenUsoPendente };
+          await writeEntitlement(env, saveId, atual);
+        }
+      }).catch(err => console.warn('save: uso do Golden não registrado, save segue', { saveIdPrefix: saveId.slice(0, 8), erro: String(err?.message ?? err) }));
+    }
     if (orcamento?.observacao) {
       console.warn('save: crescimento de Bits acima do orçamento (só observação)', { saveIdPrefix: saveId.slice(0, 8), excedente: orcamento.observacao.excedente });
       // Mesmo motivo do `try` acima: o save já está gravado, e o registro é só para a decisão de 28/11/2026.
