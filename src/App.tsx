@@ -1,3 +1,4 @@
+import { isDesktopStore } from './utils/desktopStore';
 import { aoDescerDeForma, capturarForma, trocarFormaCompleta } from './utils/formaSnapshot';
 import { useState, useEffect, useCallback, useMemo, useRef, useId, useSyncExternalStore, lazy, Suspense, Fragment } from 'react';
 import type { ReactNode } from 'react';
@@ -305,7 +306,7 @@ import { isOnboardingVelado, sanitizeStageId } from './utils/bbStage';
 type BBPoolMod = { sortearBB: typeof import('./data/bbPool').sortearBB; BB_POOL_ART: typeof import('./data/bbPoolArt').BB_POOL_ART };
 const carregarBBPool = (): Promise<BBPoolMod> => Promise.all([import('./data/bbPool'), import('./data/bbPoolArt')]).then(([a, b]) => ({ sortearBB: a.sortearBB, BB_POOL_ART: b.BB_POOL_ART }));
 import { gerarBBExclusivo, gerarBBPeloPipeline } from './utils/bbNascimento';
-import { pedirFreeRookie, sanitizeRookieExclusivo } from './utils/freeRookie';
+import { pedirFreeRookie, sanitizeRookieExclusivo, semRookieGratis } from './utils/freeRookie';
 import type { BitsExchangeOutcome } from './utils/bitsPackCopy';
 import { ArcadeModal } from './components/play/ArcadeModal';
 import type { SalaoGame } from './components/play/PlaySheets';
@@ -1191,10 +1192,13 @@ export default function App() {
     setFreeRookie('loading');
     const dayKey = playerDayKey(new Date(), gameState.playerDayTz);
     void pedirFreeRookie(promptRookie.imagePrompt, promptRookie.imagePromptFallback).then(image => {
-      if (image) updateSpriteLibrary(prev => recordSprite(prev, { url: image, formId: 'rookie', at: Date.now() }, { adopt: 'now', dayKey }));
+      // Resposta que chega depois da revelação paga (que apaga o `rookieExclusivo`) é descartada.
+      if (image) setGameState(prev => (prev.rookieExclusivo
+        ? { ...prev, spriteLibrary: recordSprite(prev.spriteLibrary ?? emptySpriteLibrary(), { url: image, formId: 'rookie', at: Date.now() }, { adopt: 'now', dayKey }) }
+        : prev));
       setFreeRookie('done');
     });
-  }, [esperaRookie, promptRookie, freeRookie, gameState.playerDayTz, updateSpriteLibrary]);
+  }, [esperaRookie, promptRookie, freeRookie, gameState.playerDayTz, setGameState]);
   const cristalFase: CrystalPhase | null = !cristal ? null
     : freeRookie === 'loading' || (esperaRookie && freeRookie === 'idle') ? 'gerando'
     : crystalPhase({
@@ -1850,7 +1854,7 @@ export default function App() {
     && gaugeFull(gameState.evolutionPoints, gameState.evolutionStage, gameState.unlockedEvolutions, gameState.totalXP)
     && podeEvoluirDepoisDaQueda(gameState);
   useEffect(() => {
-    if (!prontoMasPago || currentView !== 'home' || readFlag(STORAGE_KEYS.PAYWALL_CHAMPION_VISTO)) return;
+    if (!prontoMasPago || isDesktopStore() || currentView !== 'home' || readFlag(STORAGE_KEYS.PAYWALL_CHAMPION_VISTO)) return;
     writeFlag(STORAGE_KEYS.PAYWALL_CHAMPION_VISTO, true, { silent: true });
     setUnlockReason('evolve-free');
   }, [prontoMasPago, currentView, setUnlockReason]);
@@ -2836,7 +2840,7 @@ export default function App() {
     const prev = playReviewPrevStageRef.current;
     playReviewPrevStageRef.current = gameState.evolutionStage;
     if (prev === gameState.evolutionStage || demo || !hasCompletedOnboarding) return;
-    if (shouldAskReview(parsePlayReview(readLocal(STORAGE_KEYS.PLAY_REVIEW)), playReviewLevelIndex(prev), playReviewLevelIndex(gameState.evolutionStage))) {
+    if (!isDesktopStore() && shouldAskReview(parsePlayReview(readLocal(STORAGE_KEYS.PLAY_REVIEW)), playReviewLevelIndex(prev), playReviewLevelIndex(gameState.evolutionStage))) {
       playReviewPendingRef.current = true;
     }
   }, [gameState.evolutionStage, demo, hasCompletedOnboarding]);
@@ -5863,9 +5867,11 @@ export default function App() {
          gera sprite) pediria a forma inicial de novo e entregaria outro bicho.
          `adopt: 'now'` porque aqui também não há história a proteger: é a
          primeira criatura autoral deste save. */
-      spriteLibrary: revealSprite
-        ? recordSprite(prev.spriteLibrary ?? emptySpriteLibrary(), revealSprite, { adopt: 'now' })
-        : prev.spriteLibrary,
+      spriteLibrary: (() => {
+        const lib = prev.rookieExclusivo && prev.spriteLibrary ? semRookieGratis(prev.spriteLibrary) : prev.spriteLibrary;
+        return revealSprite ? recordSprite(lib ?? emptySpriteLibrary(), revealSprite, { adopt: 'now' }) : lib;
+      })(),
+      rookieExclusivo: undefined,
       soulmonMeta: {
         ...prev.soulmonMeta,
         seed: result.seed,

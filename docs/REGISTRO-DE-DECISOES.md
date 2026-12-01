@@ -7256,11 +7256,13 @@ O gauge de evolução passa de 30/45/60 para **55/135/200** (rookie/champion/ult
 - **Privacidade (dono, 01/12/2026, "publicar com aviso"):** `public/privacidade.html` §6d passa a dizer que um código irreversível derivado do e-mail com chave secreta (nunca o e-mail) fica guardado após a exclusão, sem prazo, para o rookie grátis valer 1x por e-mail (`order_claims`), e que o contador por hash de IP vale também para a reserva; `PRIVACY_VERSION` 2026-12-01.
 - **Nome e arte (dono, 30/11/2026):** o artefato se chama **Soul Link** nos dois idiomas; a janela de compra continua "Desbloquear". A arte entra em `public/img/soul-link.png` (`SOUL_LINK_ARTE`), em caixa fixa de 128 px (arte aprovada em 30/11/2026, reduzida a 384 px); se não carregar, aparece o cristal apagado.
 - **Mergulho:** todos (pagando ou não) passam por vídeo → flash suave → cena do cristal (`Mergulho`). O vídeo aprovado (30/11/2026) está em `public/video/`, recodificado a 540x960 (715 KB); toca com som só se o app não está mudo e o navegador aceita, senão mudo; o flash usa `LUZ_COR`. Sem o arquivo o fluxo cai no flash.
+- **Delta 01/12/2026 (riscos do PR):** 3 tentativas no provedor por vaga; arte grátis fora do cache `sprite:img:` e do teto por forma; a revelação paga tira a arte grátis do acervo; conta recriada recebe o mesmo rookie; privacidade §6d cita data/hora e distingue o registro antigo (hash sem chave).
 
 **Alternativa que perdeu:** nome novo também no modal de compra e nos demais convites (o pedido foi só este momento). **Gatilho para rever:** o dono querer o Soul Link como nome do produto no app inteiro e na Play.
 
 
 **§P5-BB-POOL (01/12/2026, correção):** a arte do BB do pool (`/assets/…`) passa a entrar no acervo, só na forma `bb`; antes era descartada e o Soulmon ficava no cristal. Limite: a URL salva leva o hash do arquivo; se a arte do pool for trocada, essa entrada precisa ser refeita.
+
 ## §P-GROVE-UMA-PLANTA (provisório, a numerar pela dona dos docs) — Plantio: uma árvore por vez (30/11/2026, dono)
 
 - Só se planta a próxima quando a última amadurece (14 dias cuidados); imatura segue sendo cuidada em outra estação. Estação cuja espécie já completou: o botão é "Melhorar a árvore desta estação" (mesma ação, nível +1). "Evolução máxima" = madura no ciclo (o nível 5 só existe um ano depois).

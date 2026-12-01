@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Soulmon</title>
+<style>
+  /* Moldura no estilo do widget: casco turquesa escuro com cano de cobre. As
+     medidas (barra 40, borda 12) espelham FRAME em main.js.
+     shortcut: desenhada em CSS; trocar por arte retrato quando existir. */
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; overflow: hidden; user-select: none; }
+  body { background: #0b1f22; border: 3px solid #b8763f; border-radius: 10px; box-shadow: inset 0 0 0 3px #123c40, inset 0 0 0 5px #7a4a26; }
+  header { -webkit-app-region: drag; height: 37px; display: flex; align-items: center; justify-content: space-between; padding: 0 10px; color: #8ff0e4; font: 600 13px system-ui, sans-serif; }
+  button { -webkit-app-region: no-drag; width: 28px; height: 24px; border: 1px solid #b8763f; border-radius: 6px; background: #123c40; color: #e8f3f1; cursor: pointer; font: 14px system-ui, sans-serif; }
+  button:focus-visible { outline: 2px solid #8ff0e4; }
+  nav { display: flex; gap: 6px; }
+</style>
+</head>
+<body>
+  <header>
+    <span>Soulmon</span>
+    <nav>
+      <button type="button" aria-label="Minimize" onclick="soulmonDesktop.windowControl('minimize')">&#8211;</button>
+      <button type="button" aria-label="Close" onclick="soulmonDesktop.windowControl('close')">&#10005;</button>
+    </nav>
+  </header>
+</body>
+</html>

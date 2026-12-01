@@ -880,7 +880,7 @@ quando a conta é apagada. As marcas "em curso 22/09" desta tabela **aterrissara
 | # | Chave | Conteúdo | Escreve | TTL | Excl. |
 |---|---|---|---|---|---|
 | 26 | `freeGen:<saveId>` | O rookie GRÁTIS por e-mail (`{ image, provider, at }`, D6/D20). Uma geração por conta, para sempre. | `_freeGen.js › freeRookie` | **sem TTL, de propósito** | **NÃO apaga**: apagar e recriar a conta devolve o mesmo sprite |
-| 26b | D1 `order_claims`: `freeslot:<hmac>`, `freegen:<hmac>` | Vaga e geração usada do rookie grátis; só HMAC do e-mail | `_freeSlot.js`, `_freeGen.js` | sem prazo | **NÃO apaga** (1x por e-mail) |
+| 26b | D1 `order_claims`: `freeslot:<hmac>`, `freegen:<hmac>`, `freetry:<hmac>:<n>` (data/hora em `claimed_at`) | Vaga e geração usada do rookie grátis; só HMAC do e-mail | `_freeSlot.js`, `_freeGen.js` | sem prazo | **NÃO apaga** (1x por e-mail) |
 | 27 | `essbuy:<saveId>:<opId>` | Idempotência da compra de essência no Cambista; valor = a resposta (não grava para admin). | `entitlements.js › buy-essence` | 24 h | não (expira) |
 | 28 | `rankIndex:<season>` | `{ v: 1, p: { <saveId>: pontos }, done, cursor }` — o índice ORDENÁVEL da season (REGISTRO §23). `p` é só candidato à ordem: a verdade é `rank:<season>:<saveId>`, reconferida por quem lê. | `_rankIndex.js › indexarPontos` (em todo `putRank`); `completarIndice`/`podarIndice` (leitura autenticada e `closeSeason`) | 120 d (= `rank:`) | global (ver nota) |
 | 29 | `coopDir:<dirId>` | Uma entrada por clã COM VAGA no diretório: `{ gid, n, s }` + metadata `{ n, s }`; `dirId` opaco (hash de `gid`). | `_claDiretorio.js › sincronizarDiretorio` | com prazo; some quando o clã enche ou some | global |

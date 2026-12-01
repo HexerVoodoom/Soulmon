@@ -1,3 +1,4 @@
+import { isDesktopStore } from '../../utils/desktopStore';
 import { createContext, useContext, useLayoutEffect, type ReactNode } from 'react';
 import type { Language } from '../../utils/i18n';
 import { InfoTip } from '../ui/InfoTip';
@@ -116,7 +117,8 @@ export function TopStatusBar({ data, covered = false }: { data?: TopStatusBarDat
         {slot('honra', isPt ? `${d.emblems.toLocaleString(lang)} de Honra — como conseguir` : `${d.emblems.toLocaleString(lang)} Honor — how to earn`, <HonorIcon size={24} />, abreviar(d.emblems, lang),
           isPt ? 'Honra: ganhe em combates do Torneio, no treino e em missões da semana. Gaste na aba Honra das lojinhas.' : 'Honor: earn it in Tournament fights, sparring and weekly missions. Spend it in the Honor tab of the shops.', 'right')}
         {slot('credito', isPt ? `${d.credits.toLocaleString(lang)} Créditos — como conseguir` : `${d.credits.toLocaleString(lang)} Credits — how to get`, <CreditIcon size={24} />, abreviar(d.credits, lang),
-          isPt ? 'Créditos: só por compra com dinheiro real. Servem para pacotes de Bits e para sortear de novo.' : 'Credits: only by purchase with real money. Use them for Bits packs and rerolls.', 'right')}
+          isDesktopStore() ? (isPt ? 'Créditos: servem para pacotes de Bits e para sortear de novo.' : 'Credits: use them for Bits packs and rerolls.')
+          : isPt ? 'Créditos: só por compra com dinheiro real. Servem para pacotes de Bits e para sortear de novo.' : 'Credits: only by purchase with real money. Use them for Bits packs and rerolls.', 'right')}
       </div>
     </div>
   );

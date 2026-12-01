@@ -35,7 +35,9 @@ async function post({ request, env }) {
       body: JSON.stringify({ id, formId, prompt, promptFallback }), // sem referenceImageUrls, sem regenerate
     });
     const r = await generateSprite({ request: req, env: { ...env, __freeGen: true } });
-    return r.ok ? await r.json().catch(() => null) : null;
+    if (r.status === 200) return await r.json().catch(() => null);
+    // 500/502 = o provedor foi chamado e falhou ou recusou; o resto parou antes dele e não gasta tentativa.
+    return r.status === 500 || r.status === 502 ? null : { semTentativa: true };
   };
   return Response.json(await freeRookie(env, id, generate, hash));
 }

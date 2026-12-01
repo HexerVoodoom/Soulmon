@@ -1,3 +1,4 @@
+import { isDesktopStore } from '../utils/desktopStore';
 import { useEffect, useState } from 'react';
 import { Icon } from './ui/Icon';
 import { sm2Button, sm2Hint, sm2Text } from './form/FormKit';
@@ -77,7 +78,11 @@ export function WidgetFramePicker({ language, data }: { language: Language; data
   return (
     <div data-widget-frame-picker style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
       <p style={{ ...sm2Hint, margin: 0 }}>
-        {isPt
+        {isDesktopStore()
+          ? (isPt
+            ? 'O casco do widget V-Pet. Cada elemento tem o seu: ele vem sozinho quando o Soulmon evolui para esse elemento.'
+            : 'The V-Pet widget casing. Each element has its own: it comes free when your Soulmon evolves into that element.')
+          : isPt
           ? 'O casco do widget V-Pet. Cada elemento tem o seu: ele vem sozinho quando o Soulmon evolui para esse elemento, ou dá para comprar antes.'
           : 'The V-Pet widget casing. Each element has its own: it comes free when your Soulmon evolves into that element, or you can buy it early.'}
       </p>
@@ -100,7 +105,7 @@ export function WidgetFramePicker({ language, data }: { language: Language; data
             {preview(r.id)}
             <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
               <span style={{ ...sm2Text, fontWeight: 500, overflowWrap: 'anywhere' }}>{r.element}</span>
-              {r.status === 'locked' && <span data-widget-frame-hint style={sm2Hint}>{widgetFrameUnlockHint(r.id, language)}</span>}
+              {r.status === 'locked' && !isDesktopStore() && <span data-widget-frame-hint style={sm2Hint}>{widgetFrameUnlockHint(r.id, language)}</span>}
               {notice?.id === r.id && <span role="status" style={sm2Hint}>{notice.msg}</span>}
             </span>
             {r.status === 'selected' && inUse}
@@ -109,7 +114,7 @@ export function WidgetFramePicker({ language, data }: { language: Language; data
                 {isPt ? 'Usar' : 'Use'}
               </button>
             )}
-            {r.status === 'locked' && (
+            {r.status === 'locked' && !isDesktopStore() && (
               busy === r.id ? (
                 <span role="status" style={{ ...sm2Hint, flex: 'none' }}>{isPt ? 'Comprando…' : 'Buying…'}</span>
               ) : confirming === r.id ? (

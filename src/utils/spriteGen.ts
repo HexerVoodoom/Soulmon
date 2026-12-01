@@ -1,6 +1,7 @@
 // Cliente de geração de sprite: chama a Function /api/generate-sprite (Gemini)
 // e converte a imagem retornada em sprite v-pet DE VERDADE via o Pixelador,
 // sem o usuário precisar copiar prompt ou fazer upload.
+import { isDesktopStore } from './desktopStore';
 import { pixelizeBuffer } from './pixelizer';
 import { isSafeSpriteUrl } from './spriteLibrary';
 import { aiFetch } from './aiClient';
@@ -43,7 +44,7 @@ export function avisarContaNaoPaga(): boolean {
   const en = String(readLocal(STORAGE_KEYS.LANGUAGE) ?? '').startsWith('en');
   toast(en ? AVISO_CONTA_NAO_PAGA.en : AVISO_CONTA_NAO_PAGA['pt-BR'], {
     duration: 9000,
-    action: {
+    action: isDesktopStore() ? undefined : {
       label: en ? AVISO_CONTA_NAO_PAGA.acao.en : AVISO_CONTA_NAO_PAGA.acao['pt-BR'],
       onClick: () => { if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent(UNLOCK_NEEDED_EVENT)); },
     },

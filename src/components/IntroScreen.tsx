@@ -7,6 +7,7 @@ import { readLocal } from '../utils/safeStorage';
 import { STORAGE_KEYS } from '../utils/storageKeys';
 import { iniciarTemaNoGesto } from '../utils/tema';
 import { aquecerArtesDoMes } from '../utils/loadingSazonal';
+import { tituloDaTemporada } from '../utils/tituloTemporada';
 
 /**
  * A INTRO é a continuação do boot (canvas Onboarding-funil ONB-03/04,
@@ -40,6 +41,7 @@ export function IntroScreen({ onFinish }: { onFinish: () => void }) {
      play CINZA nativo, a tela mostra o PÔSTER da marca e o convite é nosso. */
   const [blocked, setBlocked] = useState(false);
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const titulo = tituloDaTemporada();
   const doneTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const leaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -140,6 +142,9 @@ export function IntroScreen({ onFinish }: { onFinish: () => void }) {
         </>
       )}
       {!videoFailed && <IntroLoading isPt={isPt} ms={INTRO_VIDEO_MS} />}
+      {!videoFailed && titulo && (
+        <span className="sm2-intro-stage"><span className="sm2-intro-art"><img className="sm2-intro-temporada" data-temporada src={titulo.src} alt={titulo.alt} draggable={false} /></span></span>
+      )}
       <span className="sm2-viewport-glass" aria-hidden="true" />
       {/* "Pular" (30/11/2026) é só o desenho do alvo: o toque sobe para o quadro inteiro. Sem autoplay, o convite é o de começar. */}
       {!videoFailed && (blocked

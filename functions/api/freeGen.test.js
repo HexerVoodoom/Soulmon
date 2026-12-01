@@ -39,7 +39,7 @@ describe('freeRookie', () => {
     expect(await freeRookie(env, 'abc', async () => { throw new Error('x'); })).toEqual({ image: null, fallback: true });
     expect(await freeRookie(env, 'abc', async () => null)).toEqual({ image: null, fallback: true });
     expect(env.SOULMON_SAVES.m.size).toBe(0);
-    expect(env.DB.rows.size).toBe(0);
+    expect(env.DB.rows.has('freegen:abc')).toBe(false);
     expect((await freeRookie(env, 'abc', ok)).image).toBeTruthy();
   });
   it('reserva órfã vence sozinha', async () => {
@@ -119,6 +119,31 @@ describe('vaga do rookie grátis', () => {
     await freeRookie(e, 'a', async () => null, hash);
     expect(await reservarVaga(e, req, 'a@x.com', 'a')).toBe(true);
     expect((await freeRookie(e, 'a', ok, hash)).image).toBeTruthy();
+  });
+  it('falha do provedor: no máximo 3 tentativas por vaga, e a promessa acaba junto', async () => {
+    const e = env();
+    await reservarVaga(e, req, 'a@x.com', 'a');
+    const hash = await vagaDe(e, 'a@x.com');
+    let n = 0;
+    // recusa antes do provedor não gasta tentativa
+    for (let i = 0; i < 5; i++) await freeRookie(e, 'a', async () => ({ semTentativa: true }), hash);
+    expect(await reservarVaga(e, req, 'a@x.com', 'a')).toBe(true);
+    for (let i = 0; i < 6; i++) await freeRookie(e, 'a', async () => { n++; return null; }, hash);
+    expect(n).toBe(3);
+    expect(await reservarVaga(e, req, 'a@x.com', 'a')).toBe(false);
+  });
+  it('conta recriada com o mesmo e-mail recebe o MESMO rookie, sem gerar de novo', async () => {
+    const e = env();
+    await reservarVaga(e, req, 'a@x.com', 'a');
+    const hash = await vagaDe(e, 'a@x.com');
+    await freeRookie(e, 'a', ok, hash);
+    expect(await reservarVaga(e, req, 'a@x.com', 'a')).toBe(true);
+    expect(await freeRookie(e, 'a', async () => { throw new Error('não devia gerar'); }, hash)).toEqual({ image: 'https://x/1.png', cached: true });
+  });
+  it('registro antigo (sem vaga) não vira promessa', async () => {
+    const e = env();
+    await freeRookie(e, 'a', ok);
+    expect(await reservarVaga(e, req, 'a@x.com', 'a')).toBe(false);
   });
   it('rota: sem e-mail verificado não há vaga nem geração, e a resposta não revela o limite', async () => {
     const e = env();

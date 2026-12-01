@@ -5,6 +5,9 @@
  * (a exclusão não toca neste prefixo): apagar e recriar devolve o MESMO sprite e não dá outra geração.
  * Idempotente: a 2ª chamada devolve a mesma imagem. Sem imagem do BB como referência (D20).
  *
+ * Falha do provedor não gasta a vaga, mas cada chamada a ele conta: no máximo `FREEGEN_MAX_TENTATIVAS` (linhas
+ * permanentes `freetry:<HMAC>:<n>`). Recusa ANTES do provedor (`semTentativa`: cota, teto, lock) não conta.
+ *
  * UMA geração por conta: antes de chamar o provedor, reserva a linha `freegen:<HMAC do e-mail>` em `order_claims`
  * (PRIMARY KEY do D1 = atômico; a KV não é). Falha devolve a reserva; sucesso a torna permanente.
  */
@@ -16,6 +19,9 @@ export const FREEGEN_PREFIX = 'freeGen:';
 export const freeGenKey = saveId => `${FREEGEN_PREFIX}${saveId}`;
 /** Reserva órfã (worker morto no meio) vence sozinha. Folga sobre o poll do provedor (~80 s, duas tentativas). */
 export const FREEGEN_LEASE_MS = 10 * 60_000;
+
+export const FREEGEN_MAX_TENTATIVAS = 3;
+export const freeTryRow = (chave, n) => `freetry:${chave}:${n}`;
 
 const FALLBACK = /** @type {const} */ ({ image: null, fallback: true });
 
@@ -38,10 +44,26 @@ async function reservar(env, chave, dono) {
   };
 }
 
+/** Ocupa a próxima tentativa livre (PRIMARY KEY = atômico). Devolve `{ devolver }` ou `null` (esgotadas). */
+async function tentativa(env, chave, dono) {
+  for (let n = 1; n <= FREEGEN_MAX_TENTATIVAS; n++) {
+    const row = freeTryRow(chave, n);
+    try {
+      await env.DB.prepare('INSERT INTO order_claims (order_id, save_id, claimed_at, expires_at) VALUES (?, ?, ?, ?)')
+        .bind(row, dono, Date.now(), null).run();
+    } catch (err) {
+      if (!ehViolacaoDeChave(err)) throw err;
+      continue;
+    }
+    return { devolver: () => env.DB.prepare('DELETE FROM order_claims WHERE order_id = ?').bind(row).run() };
+  }
+  return null;
+}
+
 /**
  * @param {object} env  KV (`kvOrThrow`) + D1 (`DB`)
  * @param {string} saveId
- * @param {() => Promise<{image?: string, provider?: string} | null>} generate gera SEM referência; null/lança = falhou
+ * @param {() => Promise<{image?: string, provider?: string, semTentativa?: boolean} | null>} generate gera SEM referência; null/lança = falhou
  * @param {string} [hash] HMAC do e-mail (`_freeSlot.js`): a geração vale 1x por e-mail, mesmo com a conta excluída
  * @returns {Promise<{image: string, cached: boolean} | {image: null, fallback: true}>}
  */
@@ -59,8 +81,11 @@ export async function freeRookie(env, saveId, generate, hash) {
   if (!reserva) return (await pronta()) ?? FALLBACK; // outra chamada está gerando (ou já gerou)
   let entregue = false;
   try {
+    const vez = await tentativa(env, hash ?? saveId, hash ? SEM_CONTA : saveId);
+    if (!vez) return FALLBACK;
     let r = null;
     try { r = await generate(); } catch { r = null; }
+    if (r?.semTentativa) await vez.devolver();
     if (!r?.image) return FALLBACK; // cliente usa o inicial pronto; nada gravado, tenta de novo depois
     await store.put(k, JSON.stringify({ image: r.image, provider: r.provider ?? null, at: Date.now() })); // sem TTL
     entregue = true;

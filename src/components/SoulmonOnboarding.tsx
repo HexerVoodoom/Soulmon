@@ -1,3 +1,4 @@
+import { isDesktopStore, noSalesLine } from '../utils/desktopStore';
 import { DEMO_BUTTON_ENABLED } from '../utils/demoButton';
 import { useState, useRef, useEffect, useMemo, lazy, Suspense, type CSSProperties } from 'react';
 import { Icon } from './ui/Icon';
@@ -2051,10 +2052,18 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
             <div role="status" aria-live="polite" style={{ paddingTop: 40, textAlign: 'center' }}><Spinner /></div>
           ) : (
             <StepShell
-              title={isPt ? 'Quer o seu Soul Link?' : 'Do you want your Soul Link?'}
-              hint={isPt
+              title={isDesktopStore() ? (isPt ? 'Seu Soulmon vem do berçário' : 'Your Soulmon comes from the nursery')
+                : isPt ? 'Quer o seu Soul Link?' : 'Do you want your Soul Link?'}
+              hint={isDesktopStore() ? noSalesLine(isPt) : isPt
                 ? 'O Soul Link permite o vínculo perfeito: o seu Soulmon nasce das suas respostas, uma criatura só sua, desenhada para você.'
                 : 'The Soul Link allows the perfect bond: your Soulmon is born from your answers, a creature that is yours alone, drawn for you.'}>
+              {isDesktopStore() ? (
+              <div data-inicio-acesso>
+                <button type="button" data-inicio-gratis style={{ ...sm2Button('primary'), width: '100%' }} onClick={escolherGratis}>
+                  {isPt ? 'Continuar' : 'Continue'}
+                </button>
+              </div>
+              ) : <>
               {/* Adendo do dono (17/11/2026): dito com calma, sem pressa — é um fato do nascimento, não uma oferta que acaba. */}
               {/* Caixa de tamanho fixo: a arte chegar, faltar ou falhar não move o texto. */}
               <img data-soul-link-arte src={SOUL_LINK_ARTE} alt="" aria-hidden="true" width={128} height={128}
@@ -2074,6 +2083,7 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
                   : 'Without the Soul Link now, you go on with a Soulmon from the nursery, and evolving to the rookie form costs nothing. If you buy it later, the next forms can still be yours alone.'}
               </p>
               <PrecoSoulLink isPt={isPt} onComprar={abrirCompra} onRecusar={escolherGratis} />
+              </>}
               {avisoCompra && <p role="alert" style={{ ...alertStyle, marginTop: 16 }}>{avisoCompra}</p>}
               {compraAberta && (
                 <UnlockAccountModal

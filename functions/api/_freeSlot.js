@@ -9,6 +9,7 @@
 import { ehViolacaoDeChave } from './_entitlements.js';
 import { kvOrThrow } from './_kv.js';
 import { takeIpQuota } from './_ipHash.js';
+import { FREEGEN_MAX_TENTATIVAS, freeGenKey, freeTryRow } from './_freeGen.js';
 
 const SLOT = 'freeslot:';
 /** `save_id` das linhas daqui: constante, para a linha não apontar para conta nenhuma. */
@@ -42,13 +43,16 @@ export async function vagaDe(env, email) {
 }
 
 /**
- * Reserva (idempotente) a vaga deste e-mail. `true` só quando a geração AINDA pode ser prometida: vaga existente ou
- * recém-criada e nenhuma geração já feita (nem pela regra antiga, chaveada por saveId).
+ * Reserva (idempotente) a vaga deste e-mail. `true` só quando o rookie exclusivo AINDA pode ser prometido: vaga
+ * existente ou recém-criada com tentativa sobrando, ou rookie dela já desenhado e guardado (conta recriada recebe o
+ * MESMO). Geração pela regra antiga (sem vaga) não vira promessa.
  */
 export async function reservarVaga(env, request, email, saveId) {
   const h = await emailHmac(env, email);
   if (!h || !env.DB) return false;
-  if (await existe(env, `freegen:${h}`) || await existe(env, `freegen:${saveId}`) || await kvOrThrow(env).get(`freeGen:${saveId}`)) return false;
+  if (await kvOrThrow(env).get(freeGenKey(saveId))) return await existe(env, SLOT + h);
+  if (await existe(env, `freegen:${h}`) || await existe(env, `freegen:${saveId}`)) return false;
+  if (await existe(env, freeTryRow(h, FREEGEN_MAX_TENTATIVAS))) return false;
   if (await existe(env, SLOT + h)) return true;
   const limite = Math.floor(Number(env.FREE_ROOKIE_SLOTS));
   if (!(limite > 0)) return false;
