@@ -51,13 +51,15 @@ window.matchMedia ??= ((q: string) => ({
 vi.stubGlobal('fetch', vi.fn(() => new Promise<Response>(() => {})));
 
 afterEach(() => { cleanup(); localStorage.clear(); });
+/** A abertura e as telas de loading prontas pedem o "continuar". */
+const continuar = () => { document.querySelector<HTMLElement>('[data-continuar]')?.click(); };
 
 describe('app aberto com o Soulmon no cristal, antes do chunk das pistas', () => {
   // Controle positivo, e PRIMEIRO de propósito: com a arte pronta a cerimônia abre, o que carrega o chunk lazy dela;
   // sem isso o teste de baixo passaria só porque a cerimônia ainda não tinha chegado.
   it('com a arte nova: a cerimônia abre', async () => {
     await abrir(saveNoCristal(true));
-    await waitFor(() => expect(document.querySelector('[data-evolution-ceremony]')).toBeTruthy(), { timeout: 10_000 });
+    await waitFor(() => { continuar(); expect(document.querySelector('[data-evolution-ceremony]')).toBeTruthy(); }, { timeout: 10_000 });
   }, 30_000);
 
   it('sem a arte nova: a cerimônia não abre e o save continua no cristal', async () => {
@@ -71,7 +73,7 @@ describe('app aberto com o Soulmon no cristal, antes do chunk das pistas', () =>
 });
 
 const pularAbertura = async () => {
-  await waitFor(() => expect(document.querySelector('[data-testid="intro-cinematica"]')).toBeTruthy(), { timeout: 10_000 });
+  await waitFor(() => { continuar(); expect(document.querySelector('[data-testid="intro-cinematica"]')).toBeTruthy(); }, { timeout: 10_000 });
   expect(document.querySelector('[data-evolution-ceremony]')).toBeNull();
   expect(document.querySelector('[data-chocar-bb]')).toBeNull();
   const pular = [...document.querySelectorAll('button')].find(b => /skip|pular/i.test(b.textContent ?? ''))!;
@@ -82,7 +84,7 @@ describe('opening para todos: fechado, o cristal segue na MESMA sessão', () => 
   it('a cerimônia de evolução abre depois do Pular', async () => {
     await abrir({ ...saveNoCristal(true), coachSeen: [] });
     await pularAbertura();
-    await waitFor(() => expect(document.querySelector('[data-evolution-ceremony]')).toBeTruthy(), { timeout: 10_000 });
+    await waitFor(() => { continuar(); expect(document.querySelector('[data-evolution-ceremony]')).toBeTruthy(); }, { timeout: 10_000 });
   }, 40_000);
 
   it('o ChocarBB do veterano (arte do pool) abre depois do Pular', async () => {
@@ -90,6 +92,6 @@ describe('opening para todos: fechado, o cristal segue na MESMA sessão', () => 
     const spriteLibrary = recordSprite(emptySpriteLibrary(), { url: '/assets/bb-fogo-01-abc.webp', formId: 'bb', at: Date.now() }, { adopt: 'now' });
     await abrir({ ...saveNoCristal(false), coachSeen: [], evolutionStage: 'bb', evolutionCrystal: undefined, demoCharacterId: undefined, spriteLibrary });
     await pularAbertura();
-    await waitFor(() => expect(document.querySelector('[data-chocar-bb]')).toBeTruthy(), { timeout: 10_000 });
+    await waitFor(() => { continuar(); expect(document.querySelector('[data-chocar-bb]')).toBeTruthy(); }, { timeout: 10_000 });
   }, 40_000);
 });

@@ -1149,7 +1149,7 @@ Sobrepõe o `bitsCap` do `ResultExtrasContext` com o teto diário efetivo da Fen
 **Dono de:** a splash screen do cold start — toca o vídeo de marca e cai no gate de onboarding/app principal.
 **Props principais:** `{ onFinish: () => void }` (tipo inline, sem interface nomeada).
 **Exports:** `IntroScreen(props)`.
-**Estado/efeitos relevantes:** sem tela de abertura desde 11/11/2026 (§292: `TelaDeAbertura`/`precisaDeAbertura` removidas; a intro abre direto e o tema liga no 1º gesto, pelo ouvinte de `main.tsx`; o toque de pular chama `iniciarTemaNoGesto()`); `useState` (`leaving`, `videoFailed`); `useRef` (`doneTimerRef`, `leaveTimerRef`); `useEffect` agenda `scheduleFinish(1500)` como fallback, substituído pela duração real do vídeo quando conhecida; toque/clique pula direto com o mesmo fade de 400ms.
+**Estado/efeitos relevantes:** sem tela de abertura desde 11/11/2026 (§292: `TelaDeAbertura`/`precisaDeAbertura` removidas; a intro abre direto e o tema liga no 1º gesto, pelo ouvinte de `main.tsx`; só o toque que destrava o vídeo chama `iniciarTemaNoGesto()` (saída pelo `Continuar` desde 01/12/2026)); `useState` (`leaving`, `videoFailed`); `useRef` (`doneTimerRef`, `leaveTimerRef`); `useEffect` agenda `scheduleFinish(1500)` como fallback, substituído pela duração real do vídeo quando conhecida; toque/clique pula direto com o mesmo fade de 400ms.
 **Chamado por:** `src/App.tsx` (`grep -rl "from '.*/IntroScreen'" src`, 09/09/2026).
 **Régua:** `src/components/IntroScreen.render.test.tsx`.
 **Avisos do arquivo:** puramente cosmético, self-dismiss via `onFinish`; cai para o wordmark raven/gradiente se o vídeo falhar (WebView antiga sem suporte ao formato).
@@ -1584,9 +1584,9 @@ A passagem do fim das perguntas para a cena do cristal (`PRONTO_STEP` do Início
 **Avisos do arquivo:** muda e sem recompensa (R-NOVA); a apresentação do NPC só vem na primeira entrada no prédio.
 
 ### `src/components/PresentationSlot.tsx`
-**Dono de:** a moldura de segurança de cada item da fila central de modais: `Suspense` + boundary de erro. Erro de render ou chunk que não carrega em `PRESENTATION_LOAD_TIMEOUT_MS` (8 s) viram `onFail`, e a fila pula o item.
+**Dono de:** a moldura de segurança de cada item da fila central de modais: `Suspense` + boundary de erro. Erro de render ou chunk que não carrega em `PRESENTATION_LOAD_TIMEOUT_MS` (8 s; o item com tela de loading passa `timeoutMs={PRESENTATION_COM_LOADING_TIMEOUT_MS}`, que soma o mínimo e a contagem) viram `onFail`, e a fila pula o item.
 **Props principais:** `id`, `onFail()`, `fallback?`, `children`.
-**Exports:** `PresentationSlot`, `PRESENTATION_LOAD_TIMEOUT_MS`.
+**Exports:** `PresentationSlot`, `PRESENTATION_LOAD_TIMEOUT_MS`, `PRESENTATION_COM_LOADING_TIMEOUT_MS`.
 **Chamado por:** `src/App.tsx` (um por item de `PRESENTATION_ORDER`).
 **Régua:** `src/hooks/usePresentationQueue.test.tsx` (bloco "PresentationSlot").
 **Avisos do arquivo:** reporta o erro por `reportCrash('boundary')` (sem conteúdo do usuário); `onFail` é chamado fora do render (microtask).
@@ -2807,13 +2807,13 @@ Modal "Avaliar / Agora nao" mostrado depois da evolucao (App.tsx).
 
 ### `src/components/loading/EntradaCombate.tsx`
 
-Tela de entrada dos combates (Arena, Calabouço, Fenda Sem Fim, Soul Barrage, Fusão Elemental, Guerra do Clã, Defesa do Bosque em tela cheia; o Pesadelo usa o loading comum), com arte própria (`assets/brand/combate/`), dica e barra nos 35% de baixo. Aparece sempre ao entrar, por no mínimo `MINIMO_LOADING_MS`; o conteúdo só monta depois, e `carregar` pede chunk/dados em paralelo; pronta a carga antes do mínimo, aparece o "Pular".
+Tela de entrada dos combates (Arena, Calabouço, Fenda Sem Fim, Soul Barrage, Fusão Elemental, Guerra do Clã, Defesa do Bosque em tela cheia; o Pesadelo usa o loading comum), com arte própria (`assets/brand/combate/`), dica e barra nos 35% de baixo. Aparece sempre ao entrar, por no mínimo `MINIMO_LOADING_MS`; o conteúdo só monta depois, e `carregar` pede chunk/dados em paralelo; pronta e passado o mínimo, aparece o `Continuar`.
 
 **Chamado por:** `nav/AreaView.tsx`, `guild/PlantioVisor.tsx`, `guild/GuildSheet.tsx`. **Régua:** `loading/EntradaCombate.render.test.tsx`.
 
-### `src/components/loading/BotaoPular.tsx`
-**Dono de:** o "Pular"/"Skip" do canto superior direito das telas de loading (alvo de 44 px). Só é desenhado quando a carga já terminou antes do mínimo (30/11/2026). A abertura em vídeo (`IntroScreen`, o quadro todo é o alvo) e a `IntroCinematica` (pulo sempre disponível) usam o mesmo visual.
-**Chamado por:** `loading/EntradaCombate.tsx`, `loading/LoadingComDicas.tsx` (a splash repete o visual em `main.tsx`).
+### `src/components/loading/Continuar.tsx`
+**Dono de:** a saída das telas de loading prontas (01/12/2026): botão "Toque para continuar"/"Tap to continue" centralizado embaixo (texto branco sem contorno, com pulso de opacidade lento, parado em "reduzir movimento") e contagem 5→1 no canto superior direito (`aria-hidden`); no zero segue sozinha.
+**Chamado por:** `loading/EntradaCombate.tsx`, `loading/LoadingComDicas.tsx`, `IntroScreen.tsx`. **Régua:** `loading/EntradaCombate.render.test.tsx`.
 
 ### `src/components/loading/LoadingComDicas.tsx`
 **Dono de:** a tela de dicas dos carregamentos longos de combate: só depois de `LIMIAR_DICAS_MS`, sem segurar nada, mesma dica em carregamentos emendados.

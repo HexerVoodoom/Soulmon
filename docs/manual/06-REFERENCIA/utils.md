@@ -5119,7 +5119,7 @@ Toque na notificação → tela (29/11/2026). `sanitizeDestination` (lista fecha
 **Chamado por:** `main.tsx` (splash), `IntroScreen.tsx`. **Régua:** `tituloTemporada.test.ts`.
 
 ### `src/utils/loadingMinimo.ts`
-**Dono de:** o tempo mínimo de uma tela de loading (`MINIMO_LOADING_MS`, 3 s; não soma com carga lenta) e o "Pular" (`esperarMinimo`: só oferecido com a carga pronta antes do mínimo): `restaDoMinimo`, `esperar`.
+**Dono de:** o tempo mínimo de uma tela de loading (`MINIMO_LOADING_MS`, 2 s; não soma com carga lenta), os segundos até seguir sozinha (`SEGUNDOS_PARA_CONTINUAR`, 5) e `esperarContinuar`: `restaDoMinimo`, `esperar`.
 **Chamado por:** `main.tsx` (splash), `loading/EntradaCombate.tsx`, `loading/LoadingComDicas.tsx`. **Régua:** `loading/LoadingComDicas.render.test.tsx`.
 
 ### `src/utils/dicasDeLoading.ts`
