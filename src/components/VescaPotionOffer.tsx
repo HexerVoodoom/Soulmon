@@ -3,6 +3,7 @@ import { ModalSheet, sm2Button, sm2Hint, sm2Text } from './form/FormKit';
 import { ElementIcon as Icon, elName } from './ElementBaseSlots';
 import { potionArt } from '../utils/potionArt';
 import { limiarDaPocao } from '../utils/elementPotion';
+import { FLASK_GIFT, FLASK_PRICE } from '../utils/potionCosts';
 import { PocaoCriada } from './PocaoCriada';
 import { areaNpcVoice } from '../utils/areaNpcVoice';
 import type { Language } from '../utils/i18n';
@@ -65,6 +66,30 @@ export function VescaPotionOffer({ language, elementId, elementIds, onMake, onDi
         {!grupo && (potionArt(elementId) ? <img src={potionArt(elementId)} alt="" aria-hidden="true" width={64} height={64} draggable={false} data-vesca-potion-art /> : <Icon id={elementId} size={32} />)}
         {!grupo && <p style={sm2Text}>{isPt ? `Você já juntou ${limiar} essências de ${el}. Quer que eu faça a poção agora?` : `You have gathered ${limiar} ${el} essences. Shall I brew the potion now?`}</p>}
         {!grupo && <p style={sm2Hint}>{isPt ? `Gasta ${limiar} essências e 1 Frasco de Alma (Laboratório > Criar poção). Se preferir, faça depois.` : `Costs ${limiar} essences and 1 Soul Flask (Laboratory > Create potion). You can also do it later.`}</p>}
+      </div>
+    </ModalSheet>
+  );
+}
+
+export type FlaskIntroStatus = 'pending' | 'given' | 'already' | 'failed';
+
+/** Apresentação da Vesca no 1º toque em "Criar poção" (30/11/2026, dono). Quem pede o presente é o App; aqui só a fala. */
+export function VescaFlaskIntro({ language, status, onClose }: { language: Language; status: FlaskIntroStatus; onClose: () => void }) {
+  const isPt = language === 'pt-BR';
+  const presente: Record<FlaskIntroStatus, string> = {
+    pending: isPt ? 'Separando seus frascos…' : 'Getting your flasks…',
+    given: isPt ? `Tome: ${FLASK_GIFT} Frascos de Alma, de presente. Já estão com você.` : `Here: ${FLASK_GIFT} Soul Flasks, a gift. They are yours now.`,
+    already: isPt ? 'Os frascos de presente desta conta já foram entregues.' : "This account's gift flasks were already delivered.",
+    failed: isPt ? 'Não consegui entregar os frascos agora. Toque em "Criar poção" de novo para tentar.' : 'I could not hand over the flasks now. Tap "Create Potion" again to retry.',
+  };
+  return (
+    <ModalSheet open moldura="dono" fundoVazio sobreTelas title={areaNpcVoice('laboratorio', language).name} onClose={onClose} language={language}
+      footer={<div style={{ display: 'flex', justifyContent: 'center' }}><button type="button" data-vesca-intro-ok style={sm2Button('primary')} onClick={onClose}>OK</button></div>}>
+      <div data-vesca-intro={status} className="sm2-nova-corpo" style={{ display: 'grid', gap: 10, justifyItems: 'center', textAlign: 'center' }}>
+        <p style={sm2Text}>{isPt ? 'Cada poção pede essências do elemento e 1 Frasco de Alma.' : 'Each potion takes essences of its element and 1 Soul Flask.'}</p>
+        <p style={sm2Text}>{isPt ? 'Ao usar a poção, uma forma nova do estágio atual é desenhada na hora.' : 'When you use the potion, a new form of the current stage is drawn right away.'}</p>
+        <p style={sm2Hint}>{isPt ? `Cada frasco novo custa ${FLASK_PRICE} Créditos.` : `Each new flask costs ${FLASK_PRICE} Credits.`}</p>
+        <p role="status" style={sm2Text}>{presente[status]}</p>
       </div>
     </ModalSheet>
   );

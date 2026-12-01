@@ -9,10 +9,10 @@ import { activeCrystal, type EvolutionCrystal } from './evolutionCrystal';
 import { ALT_ORIGINAL, elementoDaForma, formaTemAlternativas, type FormaAltEquipada, type FormasAlt } from './formasAlternativas';
 import type { ElementoJornada } from './elementoJornada';
 import { trocarFormaCompleta, type FormaState } from './formaSnapshot';
-import { urlDaFormaAnterior } from './referenciaVisual';
+import { referenciaDaPocao } from './referenciaVisual';
 import { emptySpriteLibrary, isAccountCapped, isFormCapped, recordSprite, type SpriteEntry, type SpriteLibrary } from './spriteLibrary';
 
-export type PotionFormRefusal = 'no-stock' | 'no-stage' | 'crystal' | 'no-own-art' | 'same-form' | 'capped' | 'no-reference';
+export type PotionFormRefusal = 'no-stock' | 'no-stage' | 'crystal' | 'no-own-art' | 'same-form' | 'capped';
 
 export type PotionFormState = FormaState & {
   foodInventory: Record<string, number>;
@@ -33,7 +33,7 @@ export interface PotionFormPlan {
   lista: string[];
   /** A arte já está no acervo: não se gera de novo. */
   hasArt: boolean;
-  /** Arte da forma anterior equipada (só quando precisa desenhar). */
+  /** Arte própria de referência (só ao desenhar; cadeia em `referenciaDaPocao`). Ausente = a conta não tem nenhuma: gera sem. */
   referencia?: string;
 }
 
@@ -55,10 +55,9 @@ export function planPotionForm(s: PotionFormState, key: string, canDraw: boolean
   const lib = s.spriteLibrary ?? emptySpriteLibrary();
   if (lib.sprites[formKey]) return { element, formId, formKey, lista, hasArt: true };
   if (isAccountCapped(lib) || isFormCapped(lib, formKey)) return { refused: 'capped' };
-  const referencia = urlDaFormaAnterior(lib, formKey, {
+  const referencia = referenciaDaPocao(lib, formKey, {
     branch: s.currentBranch, unlocked: s.unlockedEvolutions, formasAlt: s.formasAlt, formaAltEquipada: s.formaAltEquipada,
   });
-  if (!referencia) return { refused: 'no-reference' };
   return { element, formId, formKey, lista, hasArt: false, referencia };
 }
 
@@ -92,7 +91,6 @@ export function potionRefusalText(r: PotionFormRefusal, isPt: boolean): string {
     'no-own-art': ['A poção precisa de um Soulmon próprio, da conta completa. Ela fica guardada.', 'The potion needs your own Soulmon, from the full account. It stays with you.'],
     'same-form': ['Seu Soulmon já está com este elemento nesta forma. A poção fica guardada.', 'Your Soulmon already carries this element in this form. The potion stays with you.'],
     capped: ['O limite de desenhos desta forma (ou da conta) já foi usado. A poção fica guardada.', 'The drawing limit for this form (or account) is used up. The potion stays with you.'],
-    'no-reference': ['A forma anterior ainda não tem arte própria para servir de referência. A poção fica guardada.', 'Your previous form has no art of its own to use as reference yet. The potion stays with you.'],
   };
   return t[r][isPt ? 0 : 1];
 }

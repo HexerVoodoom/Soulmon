@@ -503,6 +503,8 @@ import { planPotionForm, applyPotionForm, potionRefusalText, potionDrawFailText 
 import { limparPocaoAoEvoluir, craftPotion, canAffordPotion, isPotionUnlocked, essenceThresholdCrossings, limiarDaPocao, POTION_ELEMENT_IDS, VESCA_OFFER_ELEMENT_IDS, readVescaOffered, writeVescaOffered, POTION_COSTS } from './utils/elementPotion';
 // Oferta da Vesca: só monta com 100 essências; a copy dos prédios (→ areaNpcVoice → guildCopy) fica fora da entrada.
 const VescaPotionOffer = lazy(() => import('./components/VescaPotionOffer').then(m => ({ default: m.VescaPotionOffer })));
+const VescaFlaskIntro = lazy(() => import('./components/VescaPotionOffer').then(m => ({ default: m.VescaFlaskIntro })));
+type FlaskIntroStatus = import('./components/VescaPotionOffer').FlaskIntroStatus;
 const EssencesSection = lazy(() => import('./components/EssencesSection').then(m => ({ default: m.EssencesSection })));
 const DreamDex = lazy(() => import('./components/DreamDex').then(m => ({ default: m.DreamDex })));
 const AdventureDiary = lazy(() => import('./components/AdventureDiary').then(m => ({ default: m.AdventureDiary })));
@@ -1267,7 +1269,7 @@ export default function App() {
       const stage = descritoresCarregados()
         ? stagesComElemento(gs.soulmonStages, gs.elementoJornada, { [fichaStageOf(p.formId)]: p.element }, gs.soulmonMeta?.dominantElement)?.find(st => creatureFormId(st) === p.formId)
         : undefined;
-      if (!stage || !p.referencia) { toast(potionDrawFailText('error', isPt)); return; }
+      if (!stage) { toast(potionDrawFailText('error', isPt)); return; }
       const aviso = toast.loading(isPt ? 'Desenhando a forma nova…' : 'Drawing the new form…');
       const r = await spriteGen.potion(p.formKey, stage, p.referencia);
       toast.dismiss(aviso);
@@ -5248,13 +5250,16 @@ export default function App() {
       ...(r.ent ? { credits: r.ent.credits, accountTier: r.ent.tier } : {}),
     }));
   }, [language, setGameState, gameState, refuseDemo]);
-  /** Os frascos de presente ao tocar "Criar poção". Falha de rede = tenta no próximo toque. */
+  /** 1º toque em "Criar poção": a Vesca se apresenta e os frascos são pedidos JÁ (fechar o modal não perde o presente). Falha = próximo toque. */
+  const [vescaFrascos, setVescaFrascos] = useState<FlaskIntroStatus | null>(null);
   const handleOpenPotion = useCallback(() => {
     if (isDemoMode(gameState) || gameState.grants?.[FLASK_GIFT_GRANT]) return;
+    setVescaFrascos('pending');
     void claimFlaskGift().then(r => {
-      if (r.ok === false && r.reason !== 'already') return;
-      setGameState(prev => applyFlaskGift(prev, r.ok));
-      if (r.ok) toast(language === 'pt-BR' ? `Vesca: ${FLASK_GIFT} Frascos de Alma de presente.` : `Vesca: ${FLASK_GIFT} Soul Flasks as a gift.`);
+      const status: FlaskIntroStatus = r.ok === true ? 'given' : r.reason === 'already' ? 'already' : 'failed';
+      if (status !== 'failed') setGameState(prev => applyFlaskGift(prev, r.ok));
+      setVescaFrascos(prev => prev && status); // fechado antes da resposta: não reabre
+      if (status === 'given') toast(language === 'pt-BR' ? `Vesca: ${FLASK_GIFT} Frascos de Alma de presente.` : `Vesca: ${FLASK_GIFT} Soul Flasks as a gift.`);
     });
   }, [gameState, language, setGameState]);
 
@@ -10036,6 +10041,9 @@ export default function App() {
         />
       )}
 
+      {vescaFrascos && (
+        <Suspense fallback={null}><VescaFlaskIntro language={language} status={vescaFrascos} onClose={() => setVescaFrascos(null)} /></Suspense>
+      )}
       {/* Vesca: oferta da poção ao juntar 100 essências de um elemento base (08/11/2026). */}
       {vescaAtual && (
         <Suspense fallback={null}>

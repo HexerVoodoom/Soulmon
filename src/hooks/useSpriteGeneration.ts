@@ -97,7 +97,7 @@ export interface SpriteGenerationStatus {
    * Desenho pedido por uma poção (`utils/potionForm.ts`): UMA tentativa, sem recuo, com a referência dada. NÃO grava a arte (quem
    * grava é o `applyPotionForm`, junto com o consumo); em falha devolve o motivo e só guarda os tetos terminais.
    */
-  potion: (formKey: string, stage: CreatureStage, referencia: string) => Promise<{ entry: SpriteEntry } | { reason: string }>;
+  potion: (formKey: string, stage: CreatureStage, referencia?: string) => Promise<{ entry: SpriteEntry } | { reason: string }>;
 }
 
 export function useSpriteGeneration(args: UseSpriteGenerationArgs): SpriteGenerationStatus {
@@ -280,13 +280,13 @@ export function useSpriteGeneration(args: UseSpriteGenerationArgs): SpriteGenera
     return true;
   }, [executarLote, updateLibrary]);
 
-  const potion = useCallback(async (formKey: string, stage: CreatureStage, referencia: string) => {
+  const potion = useCallback(async (formKey: string, stage: CreatureStage, referencia?: string) => {
     if (running.current) return { reason: 'busy' };
     running.current = true;
     setGenerating([formKey]);
     try {
       const { image, provider } = await requestSprite(stage.imagePrompt, {
-        promptFallback: stage.imagePromptFallback, formId: formKey, referenceImageUrls: [referencia], pocao: true,
+        promptFallback: stage.imagePromptFallback, formId: formKey, referenceImageUrls: referencia ? [referencia] : undefined, pocao: true,
       });
       return { entry: { url: image, formId: formKey, provider, at: Date.now() } };
     } catch (err) {

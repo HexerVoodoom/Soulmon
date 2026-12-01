@@ -4,7 +4,9 @@ import { aoDescerDeForma } from './formaSnapshot';
 import { applyFlaskGift } from './potionCosts';
 import { emptySpriteLibrary } from './spriteLibrary';
 
-const arte = (formId: string) => ({ url: `https://x.test/api/sprite-image?k=${formId}`, formId, at: 1 });
+// Token de 32 hex, como o do servidor, derivado do id (referência fora desse formato é descartada).
+const token = (id: string) => [...id].map(c => c.charCodeAt(0).toString(16)).join('').padEnd(32, '0').slice(-32);
+const arte = (formId: string) => ({ url: `https://x.test/api/sprite-image?k=${token(formId)}`, formId, at: 1 });
 const K = 'potion:fogo';
 const estado = (over: Partial<PotionFormState> = {}): PotionFormState => ({
   evolutionStage: 'champion-power', foodInventory: { [K]: 1 }, currentBranch: 'power', unlockedEvolutions: ['rookie', 'champion-power'],
@@ -40,7 +42,28 @@ describe('usar a poção', () => {
     expect(planPotionForm(estado({ foodInventory: { 'potion:sombra': 1 } }), 'potion:sombra', true)).toEqual({ refused: 'same-form' });
     const capped = { ...estado().spriteLibrary!, failures: { 'champion-power@fogo': { terminal: 'form-cap' } } } as unknown as PotionFormState['spriteLibrary'];
     expect(planPotionForm(estado({ spriteLibrary: capped }), K, true)).toEqual({ refused: 'capped' });
-    expect(planPotionForm(estado({ spriteLibrary: emptySpriteLibrary() }), K, true)).toEqual({ refused: 'no-reference' });
+  });
+  it('cadeia de reserva: sempre há referência quando há alguma arte própria aceita', () => {
+    const formas = ['champion', 'ultimate', 'mega'].flatMap(n => ['power', 'harmony', 'benevolence'].map(g => `${n}-${g}`)).concat('ultra');
+    // Uma arte por vez: bb, rookie, outro galho, alternativa, mesmo estágio, acima.
+    const acervos = ['bb', 'rookie', 'champion-harmony', 'champion-power@agua', 'ultimate-benevolence', 'mega-power', 'ultra'];
+    for (const forma of formas) for (const unica of acervos) {
+      if (unica === forma) continue;
+      const p = planPotionForm(estado({ evolutionStage: forma, spriteLibrary: { ...emptySpriteLibrary(), sprites: { [unica]: arte(unica) } } }), K, true);
+      expect(p, `${forma} / ${unica}`).toMatchObject({ hasArt: false, referencia: arte(unica).url });
+    }
+  });
+  it('cadeia de reserva: o estágio abaixo vence o resto, e URL que o servidor descartaria é pulada', () => {
+    const lib = { ...emptySpriteLibrary(), sprites: {
+      bb: arte('bb'), 'champion-harmony@agua': arte('champion-harmony@agua'), 'ultimate-power': arte('ultimate-power'),
+      'champion-power': { ...arte('champion-power'), url: 'https://images.higgs.ai/x.png' },
+    } };
+    expect(planPotionForm(estado({ evolutionStage: 'ultimate-harmony', spriteLibrary: lib }), K, true)).toMatchObject({ referencia: arte('champion-harmony@agua').url });
+  });
+  it('sem nenhuma arte aceita ainda gera, sem referência', () => {
+    const p = planPotionForm(estado({ spriteLibrary: emptySpriteLibrary() }), K, true);
+    expect(p).toMatchObject({ formKey: 'champion-power@fogo', hasArt: false });
+    expect((p as { referencia?: string }).referencia).toBeUndefined();
   });
   it('ultra aceita forma alternativa', () => {
     const lib = { ...emptySpriteLibrary(), sprites: { 'mega-power': arte('mega-power') } };
