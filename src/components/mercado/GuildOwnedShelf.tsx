@@ -10,6 +10,7 @@ import { groveStageName } from '../../utils/guildCopy';
 import type { Language } from '../../utils/i18n';
 import { BackgroundLightbox, ItemLightbox } from './ShopItemSheet';
 import { shopTagStyle, type ShopActions, type ShopOwnership } from './ShopShelf';
+import { tx } from '../../utils/i18n';
 
 /**
  * "DA SUA RODA" — o que a Guilda deu e NÃO se compra (`docs/PLANO-GUILDA.md` §3,
@@ -59,7 +60,7 @@ export function GuildOwnedShelf({ language, kind, ownership, actions }: {
   if (items.length === 0) return null;
 
   return (
-    <section data-guild-owned={kind} aria-label={isPt ? 'Já são seus' : 'Already yours'} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+    <section data-guild-owned={kind} aria-label={tx('Já são seus', 'Already yours')} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
       {items.map(it => {
         const equipped = it.slot ? ownership.equippedDecor[it.slot] === it.id : ownership.equippedBackground === it.id;
         const toggle = () => {
@@ -100,11 +101,11 @@ export function GuildOwnedShelf({ language, kind, ownership, actions }: {
               {equipped && (
                 <span style={{ ...shopTagStyle, alignSelf: 'flex-start', color: 'var(--sm2-primary-ink)' }}>
                   <Icon name="check_circle" size={20} fill={1} tone="primary" />
-                  {isPt ? 'Equipado' : 'Equipped'}
+                  {tx('Equipado', 'Equipped')}
                 </span>
               )}
             </span>
-            {!equipped && <span style={{ ...sm2Button('outline', false, 'sm'), padding: '0 12px', flex: 'none' }}>{isPt ? 'Equipar' : 'Equip'}</span>}
+            {!equipped && <span style={{ ...sm2Button('outline', false, 'sm'), padding: '0 12px', flex: 'none' }}>{tx('Equipar', 'Equip')}</span>}
             </button>
           </div>
         );

@@ -99,6 +99,7 @@ import { sanitizeTreinoTickets, TREINO_TICKET_MATCHES, TREINO_EXTRA_TICKET_BITS,
 import { RewardPreview } from './ui/RewardPreview';
 import { TIER_INSIGNIA_ART } from '../assets/soulmon/icones-ui';
 import { seasonDaysLabel } from '../utils/tournamentSeason';
+import { rankedFechado } from '../../functions/api/_resetGeral.js';
 import { Icon } from './ui/Icon';
 import { HonorIcon } from './ui/HonorIcon';
 import { InfoTip, InfoTipSection } from './ui/InfoTip';
@@ -454,9 +455,10 @@ export function TournamentPage({ ocultoDaLista = false, saveId, petStage, petLin
   const pvpAberto = meetsPvpBond(totalXP);
   /** Dono 12/11/2026: só a aba Ranqueada mantém limite por Vínculo (`BOND_RANKED_MIN_LEVEL`); o Treino abre para todos. */
   const rankedAberto = meetsRankedBond(totalXP);
+  const fechado = rankedFechado();
 
   const loadOpponents = (reroll = false) => {
-    if (!pvpAberto || !rankedAberto) return;
+    if (!pvpAberto || !rankedAberto || fechado) return;
     setLoadFailed(false);
     getOpponents(saveId, reroll)
       .then(r => {
@@ -472,7 +474,7 @@ export function TournamentPage({ ocultoDaLista = false, saveId, petStage, petLin
       .catch(() => { setOpponents([]); setLoadFailed(true); });
   };
 
-  useEffect(() => { loadOpponents(); }, [pvpAberto, rankedAberto, saveId]);
+  useEffect(() => { loadOpponents(); }, [pvpAberto, rankedAberto, fechado, saveId]);
 
   /** Sorteia os 3 de novo. O servidor recusa o segundo pedido sem combate no meio (429): aí só some o botão. */
   const rerollOpponents = () => {
@@ -856,7 +858,9 @@ export function TournamentPage({ ocultoDaLista = false, saveId, petStage, petLin
           Rank
         </p>
         {/* 18/11/2026 (dono): o tempo da temporada mora NESTA linha (Rank · faltam N dias · Honra), para ganhar espaço no topo. */}
-        <span data-torneio-temporada style={{ ...sm2Hint, flex: 1, minWidth: 0, margin: 0, textAlign: 'right' }}>{isPt ? 'Temporada' : 'Season'}: {seasonDaysLabel(new Date(), isPt ? 'pt-BR' : 'en-US')}</span>
+        <span data-torneio-temporada style={{ ...sm2Hint, flex: 1, minWidth: 0, margin: 0, textAlign: 'right' }}>{fechado
+          ? (isPt ? 'Temporada começa 02/12' : 'Season starts Dec 2')
+          : <>{isPt ? 'Temporada' : 'Season'}: {seasonDaysLabel(new Date(), isPt ? 'pt-BR' : 'en-US')}</>}</span>
         <span
           title={isPt ? 'Honra — só compra os prêmios do Torneio' : 'Honor — only buys Tournament rewards'}
           aria-label={`${isPt ? 'Honra' : 'Honor'}: ${emblems}`}
@@ -926,7 +930,7 @@ export function TournamentPage({ ocultoDaLista = false, saveId, petStage, petLin
       {/* Requisito do Torneio (H13): sem interruptor. Abaixo do Vínculo
           mínimo a aba diz POR QUE não abre e O QUE falta — progresso, nunca
           dívida. Aberto, só o aviso do apelido público (informação, não gesto). */}
-      {pvpAberto && tab === 'ranked' && !rankedAberto && (
+      {pvpAberto && tab === 'ranked' && !rankedAberto && !fechado && (
         <div data-torneio-requisito style={{ ...cardStyle, display: 'flex', flexDirection: 'column', gap: 10, padding: 14 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 4, margin: '-8px 0 -8px 0' }}>
             <p style={{ ...sm2Text, margin: 0, fontWeight: 500, flex: 1, minWidth: 0 }}>
@@ -959,7 +963,15 @@ export function TournamentPage({ ocultoDaLista = false, saveId, petStage, petLin
         </div>
       )}
 
-      {pvpAberto && rankedAberto && tab === 'ranked' && (
+      {pvpAberto && tab === 'ranked' && fechado && (
+        <p data-torneio-fechado role="status" style={{ ...cardStyle, ...sm2Text, margin: 0, padding: 14 }}>
+          {isPt
+            ? 'A Ranqueada volta em 02/12 às 00:01 (horário de Brasília). O Treino segue aberto.'
+            : 'Ranked returns Dec 2 at 00:01 (Brasília time). Sparring stays open.'}
+        </p>
+      )}
+
+      {pvpAberto && rankedAberto && !fechado && tab === 'ranked' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 4, margin: '-8px 0' }}>
             <p className="sm2-num" style={{ ...sm2Hint, flex: 1, minWidth: 0 }}>
@@ -1063,10 +1075,7 @@ export function TournamentPage({ ocultoDaLista = false, saveId, petStage, petLin
                 // §321: o clã embaixo do nome do oponente.
                 title={<PlayerName name={o.name} guildName={o.guildName} isPt={isPt} />}
                 sub={<><EstagioMarca forma={o.stage} isPt={isPt} />{o.petName} · {getStageLevel(o.stage)}</>}
-                reward={<RewardPreview mode="before" language={isPt ? 'pt-BR' : 'en-US'} size={14} items={[
-                  { kind: 'xp', max: bondXP({ kind: 'tournamentMatch', won: true }) },
-                  { kind: 'honor', max: EMBLEMS_PER_WIN },
-                ]} />}
+                reward={<RewardPreview mode="before" language={isPt ? 'pt-BR' : 'en-US'} size={14} items={[{ kind: 'honor', max: EMBLEMS_PER_WIN }]} />}
                 disabled={blocked || fighting !== null}
                 busy={fighting === o.id}
                 onAction={() => { requireAwake('arena.torneio', () => { void fight(o); }); }}
