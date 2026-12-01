@@ -120,7 +120,8 @@ const TRAVAS_PROPRIAS: { termo: string; re: RegExp; motivo: string }[] = [
 const EXCECOES: Record<string, { arquivos: string[]; decisao: string }> = {
   'Glitchtama': {
     decisao: 'P5 fechada pelo dono em 21/09/2026 (§14.4). O livrinho (959e3bee) e a ficha usam o nome do item. Declarado pela squad-narrativa na QA rodada 2 — não é decisão nova do dono.',
-    arquivos: [BOOKLET],
+    // termos e ficha: a assinatura nomeia o item que entrega (dono, 01/12/2026, §P5-ASSINATURA-3).
+    arquivos: [BOOKLET, 'public/termos.html', 'docs/PLAY-FICHA.md'],
   },
   'Vírus/Vacina/Virus/Vaccine (rótulo)': {
     decisao: 'P1 fechada (§14.4) e REVERTIDA em 29/09/2026 (§14.5). No livrinho o termo antigo aparece SÓ na nota de manutenção fora da ficção, registrando o renomeio.',

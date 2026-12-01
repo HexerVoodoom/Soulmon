@@ -108,7 +108,7 @@ describe('Configurações — SubscriptionSection', () => {
     vi.mocked(purchaseSubscription).mockResolvedValue({ ok: true, ent: { tier: 'demo', credits: 0, adsLeft: 3, admin: false, subActive: true, subUntil: Date.now() + 1e9 } });
     renderWithCss(<SubscriptionSection language="pt-BR" />);
     fireEvent.click(await screen.findByRole('button', { name: 'Assinar por R$ 9,90' }));
-    await waitFor(() => expect(screen.getByText(/O conjunto da assinatura está em Cenários e Decoração/)).toBeTruthy());
+    await waitFor(() => expect(screen.getByText(/O pacote do mês aparece em Arquivos/)).toBeTruthy());
     expect(purchaseSubscription).toHaveBeenCalledWith('soulmon_member_1m');
   });
 

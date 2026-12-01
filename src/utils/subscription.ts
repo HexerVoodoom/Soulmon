@@ -109,9 +109,9 @@ export function subscriptionDisclosure(language: Language, price: string, period
   if (language === 'pt-BR') {
     return [
       'A cada 30 dias de assinatura ativa: 1 Golden Glitchtama (+5% de progresso de evolução por 30 dias), 2 Coraçõezinhos e 2 Faíscas de Alma, entregues ao abrir o app. Um período sem abrir o app não acumula.',
-      'Enquanto ativa, você também resgata os cenários e a decoração da assinatura. Não dá Créditos e não tem item sorteado.',
+      'Enquanto ativa, você também resgata os cenários e a decoração da assinatura. A assinatura não dá Créditos e não tem item sorteado.',
       `${price} ${when}. A assinatura renova sozinha ${when} até você cancelar. A cobrança é da Google Play.`,
-      'O que você já recebeu ou resgatou continua seu, mesmo se cancelar.',
+      'O que você já recebeu ou resgatou fica seu para sempre, mesmo se cancelar.',
       'Para cancelar ou trocar de plano, toque em "Gerenciar assinatura" (Google Play). Cancelar vale a partir da próxima renovação: o período já pago continua.',
     ];
   }
