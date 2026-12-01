@@ -30,7 +30,7 @@ const pedir = (env, extra = {}) => onRequestPost({
 const ok = () => new Response(JSON.stringify({ candidates: [{ finishReason: 'STOP', content: { parts: [{ inlineData: { mimeType: 'image/png', data: 'AAAA' } }] } }] }), { status: 200, headers: { 'Content-Type': 'application/json' } });
 let ia;
 beforeEach(() => { ia = 0; vi.stubGlobal('fetch', vi.fn(async () => { ia++; return ok(); })); });
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers(); });
 
 describe('generate-sprite: BB exclusivo do veterano', () => {
   it('gera UMA vez, mesmo com o vitalício cheio; depois cache, e sem o cache a 2ª é recusada', async () => {
@@ -41,10 +41,12 @@ describe('generate-sprite: BB exclusivo do veterano', () => {
     const cache = [...env.store.keys()].filter(k => k.startsWith('sprite:img:'));
     expect(cache).toHaveLength(1);
     env.store.delete(cache[0]);
+    expect((await pedir(env)).status).toBe(200); // arte perdida: UMA reposição
+    env.store.delete(cache[0]);
     const r = await pedir(env);
     expect(r.status).toBe(409);
     expect((await r.json()).error).toBe('sprite-form-cap');
-    expect(ia).toBe(1);
+    expect(ia).toBe(2);
   });
   it('o cliente não abre geração extra: regenerate/regenPaid recusados', async () => {
     for (const extra of [{ regenerate: true }, { regenPaid: true, opId: 'op-12345678' }]) expect((await pedir(fakeEnv(), extra)).status).toBe(409);
@@ -76,14 +78,23 @@ describe('generate-sprite: BB exclusivo do veterano', () => {
     'fallback falha': (() => { let n = 0; return async () => (n++ % 2 === 0 ? recusa() : new Response('x', { status: 500 })); })(),
   };
   for (const [nome, impl] of Object.entries(falhas)) {
-    it(`${nome}: devolve a forma, conta a tentativa e esgota na 3a`, async () => {
+    it(`${nome}: devolve a forma, 3 por dia, 9 no total`, async () => {
       const env = fakeEnv();
       vi.stubGlobal('fetch', vi.fn(impl));
       const extra = nome === 'recusa sem fallback' || nome.startsWith('timeout') || nome === 'provedor 500' ? {} : { promptFallback: 'outro' };
-      for (let i = 1; i <= 3; i++) {
+      vi.useFakeTimers({ toFake: ['Date'] });
+      for (let i = 1; i <= 9; i++) {
+        vi.setSystemTime(new Date(Date.UTC(2026, 11, 2 + Math.floor((i - 1) / 3), 12)));
         expect((await pedir(env, extra)).status).toBe(500);
         expect(entDe(env)).toMatchObject({ aiForms: { bb: 0 }, bbTries: i });
+        if (i === 3) {
+          const dia = await pedir(env, extra);
+          expect(dia.status).toBe(429);
+          expect((await dia.json()).error).toBe('sprite-bb-daily');
+          expect(entDe(env).bbTries).toBe(3);
+        }
       }
+      vi.setSystemTime(new Date(Date.UTC(2026, 11, 20, 12)));
       const r = await pedir(env, extra);
       expect(r.status).toBe(409);
       expect((await r.json()).error).toBe('sprite-bb-exhausted');
@@ -97,17 +108,21 @@ describe('generate-sprite: BB exclusivo do veterano', () => {
     expect(entDe(env)).toMatchObject({ aiForms: { bb: 0 }, bbTries: 1 });
     expect([...env.store.entries()].find(([k]) => k.startsWith(`ai:sprite:${SAVE}:`))[1]).toBe('1');
   });
-  it('worker morto (forma gasta, sem cache nem trava): tenta de novo; sem contador (conta antiga) segue fechado', async () => {
+  it('worker morto (forma gasta, sem cache nem trava): tenta de novo; conta antiga sem contador e sem cache também sai', async () => {
     const morto = fakeEnv(veterano, { tier: 'paid', aiForms: { bb: 1 }, bbTries: 1 });
     expect((await pedir(morto)).status).toBe(200);
     expect(entDe(morto)).toMatchObject({ bbDone: true, bbTries: 2 });
-    expect((await pedir(fakeEnv(veterano, { tier: 'paid', aiForms: { bb: 1 } }))).status).toBe(409);
-    expect(ia).toBe(1);
+    const antiga = fakeEnv(veterano, { tier: 'paid', aiForms: { bb: 1 } });
+    expect((await pedir(antiga)).status).toBe(200);
+    expect(entDe(antiga)).toMatchObject({ bbTries: 1, bbEntregas: 1 });
+    expect(ia).toBe(2);
   });
-  it('entregue e depois sem cache e sem a forma (exclusão e recriação): nunca 2a imagem', async () => {
+  it('entregue e depois sem cache (exclusão e recriação): uma reposição, nunca a 3a', async () => {
     const env = fakeEnv(veterano, { tier: 'paid', aiForms: {}, bbTries: 1, bbDone: true });
+    expect((await pedir(env)).status).toBe(200);
+    for (const k of [...env.store.keys()]) if (k.startsWith('sprite:img:')) env.store.delete(k);
     expect((await pedir(env)).status).toBe(409);
-    expect(ia).toBe(0);
+    expect(ia).toBe(1);
   });
   it('pedido em curso: o paralelo recebe 202 sem gerar; worker morto destrava depois do prazo', async () => {
     const emCurso = fakeEnv(veterano, { tier: 'paid', aiForms: { bb: 1 }, bbTries: 1, bbEmVoo: Date.now() - 60_000 });
@@ -123,7 +138,7 @@ describe('generate-sprite: BB exclusivo do veterano', () => {
     const env = fakeEnv();
     delete env.GEMINI_API_KEY;
     for (let i = 0; i < 4; i++) expect((await (await pedir(env)).json()).error).toBe('sprite-provider-not-configured');
-    expect(entDe(env)).toMatchObject({ aiForms: { bb: 0 }, bbTries: 0 });
+    expect(entDe(env)).toMatchObject({ aiForms: { bb: 0 }, bbTries: 0, bbDia: { n: 0 } });
     expect(entDe(env).bbEmVoo).toBeUndefined();
   });
 });

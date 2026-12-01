@@ -48,7 +48,7 @@ async function onRequestPostBruto({ request, env }) {
     const { perFormLifetime, perAccountLifetime } = AI_LIMITS.sprite;
     forms[formId] = Math.max(0, Math.min(antes, perFormLifetime) - 1);
     ent.aiForms = forms;
-    if (formId === 'bb') { delete ent.bbTries; delete ent.bbDone; }
+    if (formId === 'bb') { delete ent.bbTries; delete ent.bbDia; delete ent.bbDone; delete ent.bbEntregas; }
     if ((Number(ent.aiLifetime?.sprite) || 0) > perAccountLifetime) ent.aiLifetime = { ...ent.aiLifetime, sprite: perAccountLifetime - 1 };
     await writeEntitlement(env, id, ent);
     return { forms, antes };

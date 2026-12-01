@@ -6,7 +6,7 @@ const m = vi.hoisted(() => ({ ent: vi.fn(), gerar: vi.fn(), toast: vi.fn() }));
 vi.mock('../utils/entitlements', () => ({ fetchEntitlement: m.ent }));
 vi.mock('../utils/bbNascimento', () => ({ gerarBBPeloPipeline: m.gerar }));
 vi.mock('sonner', () => ({ toast: m.toast }));
-import { useBBExclusivo, BB_RETENTAR_MS } from './useBBExclusivo';
+import { useBBExclusivo, BB_RETENTAR_MS, BB_AVISO_ESGOTADO } from './useBBExclusivo';
 
 const GRANTS = { reset_geral_2026_12: true };
 const STAGES = [{ stage: 'rookie', imagePrompt: 'um corvo azul', imagePromptFallback: 'um corvo' }];
@@ -73,7 +73,13 @@ describe('useBBExclusivo', () => {
     await rodar();
     await passar(BB_RETENTAR_MS[3] * 3);
     expect(m.gerar).toHaveBeenCalledTimes(1);
-    expect(m.toast).toHaveBeenCalledTimes(1);
+    expect(m.toast.mock.calls).toEqual([[BB_AVISO_ESGOTADO.pt]]);
+  });
+  it('bb-birth-only (antes do sync) não consome falhas: gera quando o save chega', async () => {
+    for (let i = 0; i < 4; i++) m.gerar.mockRejectedValueOnce(new Error('bb-birth-only'));
+    await rodar();
+    for (let i = 0; i < 5; i++) await passar(BB_RETENTAR_MS[3]);
+    expect(adotar).toHaveBeenCalledTimes(1);
   });
   it('forma já gasta no servidor: para nesta abertura', async () => {
     m.gerar.mockRejectedValue(new Error('sprite-form-cap'));

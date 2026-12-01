@@ -3,7 +3,7 @@
  * O lote Soulsmith (`forja.ferreiro`) abre a AreaSheet COM a Vitra (retrato + fala, como a Hexsmith) e a Forja de Alma (ForgeCard, lista de upar)
  * DENTRO da folha, rolável; um ✕ só (o da folha); sem a folha intermediária antiga nem tela cheia (23/11/2026, pedido do dono).
  */
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, vi, beforeAll, beforeEach, afterEach } from 'vitest';
 import type { ComponentProps } from 'react';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -32,6 +32,8 @@ const base = (): ComponentProps<typeof AreaView> => ({
 }) as unknown as ComponentProps<typeof AreaView>;
 
 beforeEach(() => { installDomGlobals(); localStorage.clear(); localStorage.setItem(STORAGE_KEYS.GAME_STATE, JSON.stringify({ activities: [], tasks: [], totalXP: 100000 })); });
+// O ForgeCard entra por `lazy()`: o import a frio, sob carga, estourava o 1 s do `waitFor`. Aquecido aqui, a espera é só do React.
+beforeAll(async () => { await import('../ForgeCard'); });
 afterEach(cleanup);
 
 for (const largura of [360, 375, 412]) {

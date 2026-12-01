@@ -733,7 +733,7 @@ async function onRequestPostBruto({ request, env }) {
       }
       const pedeNovo = corpo.regenerate === true || regenPago;
       // BB exclusivo da conta completa (01/12/2026): `tierOk` sem `__freeGen` = pago/admin/beta-full verificados aqui. Passa da
-      // recusa e do teto vitalício da conta; a trava de UMA vez é o teto da forma `bb` (`_aiGuard.js`).
+      // recusa e do teto vitalício da conta; os tetos de entrega e tentativa do bb moram em `_aiGuard.js`.
       trocaDoBB = !pedeNovo && !env.__freeGen && temResetGeral(estado) && semBBProprio(estado);
       const recusa = trocaDoBB ? null : recusaGeracaoBB(estado, { regenerar: pedeNovo });
       if (recusa) return Response.json({ error: recusa, reason: recusa, ...BB_BIRTH_ONLY_MESSAGE }, { status: 409, headers: CORS });
@@ -875,7 +875,7 @@ async function onRequestPostBruto({ request, env }) {
         }
       }
       if (bbAberto) {
-        await fecharBB(env, id, true); // não gravou = não entrega agora (o cache devolve depois)
+        await fecharBB(env, id, true, true); // não gravou = não entrega agora (o cache devolve depois)
         bbAberto = null;
       }
       if (regenOp) {
@@ -944,7 +944,7 @@ async function onRequestPostBruto({ request, env }) {
     if (regenOp && !regenEntregue) {
       try { await refundRegen(env, regenId, regenOp); } catch (err) { console.error('generate-sprite: falha ao devolver a regeração', err?.message); }
     }
-    // BB sem imagem entregue (502, recusa, exceção): a forma volta; quem limita a repetição é `bbTries`.
+    // BB sem imagem entregue (502, recusa, exceção): a forma volta; quem limita a repetição são os tetos do bb (`_aiGuard.js`).
     if (bbAberto) {
       try { await fecharBB(env, bbAberto, false); } catch (err) { console.error('generate-sprite: falha ao devolver a forma bb', err?.message); }
     }

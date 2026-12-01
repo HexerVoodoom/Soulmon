@@ -7291,4 +7291,6 @@ O gauge de evolução passa de 30/45/60 para **55/135/200** (rookie/champion/ult
 - **Limites:** inicial sem `soulmonStages` não gera (sem identidade) e fica no pool até o ritual; pedido sem imagem entregue (502, recusa, falha, worker morto) devolve só a forma e conta em `ent.bbTries` (máx. 3, nunca devolvido, exceto no limite por IP; sobrevive à exclusão; esgotado = 409 `sprite-bb-exhausted`, liberar por `sprite-admin`). Imagem entregue marca `ent.bbDone`.
 - **Rollback:** reverter o PR; o cache `sprite:img:<id>:bb` e as artes já adotadas continuam válidos.
 
+**§P5-BB-EXCLUSIVO, revisão do QA (01/12/2026; revê "Limites" acima):** tentativas do bb passam a 3 por dia UTC (`ent.bbDia`, 429 `sprite-bb-daily`) e 9 no total (`ent.bbTries`); entregas no máximo 2 (`ent.bbEntregas`): a 1ª e uma reposição, só quando o cache `sprite:img:<id>:bb` não existe. Conta antiga com `aiForms.bb` e sem cache volta a gerar, dentro dos mesmos tetos. `bb-birth-only` antes do sync não conta falha no cliente; esgotado mostra aviso de suporte.
+
 **§P5-HEX-TODOS (01/12/2026, correção):** a Hexsmith aceita nos slots de elemento todo elemento que tem poção (273: simples, duplos, triplos e quádruplos). Antes o app recusava os 63 curados (ex.: Carniceiro). O `neutro` fica de fora.
