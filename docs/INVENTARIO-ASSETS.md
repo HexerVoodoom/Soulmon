@@ -619,6 +619,10 @@ atal-guardado\`.
 
 `src/assets/brand/combate/loading-pesadelo.webp` = `E:\Soulmon-assets\p6-lote11\pesadelo\loading-pesadelo-v3.webp` (aprovada pelo dono): a v1 roxa sobre a v2 azul (ChatGPT), a 30% e deslocada.
 
+## Dano contínuo: sangramento (01/12/2026)
+
+Os 4 visuais do dano contínuo usam arte que já existia: queimadura (`st-queimadura`, `fx-queimadura-loop-sheet`), veneno (`st-veneno`, `fx-veneno-loop-sheet`), maldição (`st-maldicao`, `fx-maldicao-loop-sheet`) e sangramento, que reusa `st-dot` e `fx-dot-loop-sheet` (corte vermelho com gota). Não há peça própria de sangramento; se o dono quiser, entra em `docs/ASSETS-A-GERAR.md`.
+
 ## P6, 01/12/2026: arte do Natal grátis (dezembro)
 
 - `backgrounds/natal-fundo.webp` (+ miniatura e widget Android), `decor/furn-natal-caixa.png`, `decor/furn-natal-caixas.png` e `soulmon/molduras/natal-moldura.png` (+ `molduras-redondas/natal-moldura.png`, alfa binário): arte final aprovada pelo dono, de `E:\Soulmon-assets
