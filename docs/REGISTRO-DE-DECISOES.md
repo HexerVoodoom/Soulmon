@@ -7367,3 +7367,5 @@ O gauge de evolução passa de 30/45/60 para **55/135/200** (rookie/champion/ult
 - **Falsifica:** conta sem plano `soulmon_member_*` vigente com `memberActive: true`, ou cobrança em dobro sem troca de plano depois de aberta a venda.
 
 **§P5-ASSINATURA-1, revisão de segurança (01/12/2026):** recompra feita pela Play Store após expirar vale para a conta da assinatura expirada (vigência antes do ack); a raiz da cadeia para no 1º elo já reivindicado e os demais viram apelidos (`subroot:`), nunca raiz; cadeia longa não falha; `400` no ack só conta se a Google confirmar relendo. Não testado contra a Google real.
+
+**§P5-ASSINATURA-2 (01/12/2026), pacote mensal:** por 30 dias de assinatura ativa, 1 Golden Glitchtama, 2 Coraçõezinhos (💗) e 2 Faíscas de Alma (✨, a recarga de energia). Servidor decide (`claim-member-pack`, `ent.memberPack.n` = meses para a fidelidade); o Golden no save é limitado a concedidos menos usados. Corações e faíscas moram no save (forjáveis como os demais itens). Mês assinado sem abrir o app não acumula pacote.

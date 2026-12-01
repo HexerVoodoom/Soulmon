@@ -70,6 +70,7 @@ import { isPlayPurchaseVoided, isSteamPurchaseVoided, isSteamOwnershipVoided } f
 import { clientKey, takeToken, tooManyRequests } from './_rateLimit.js';
 import { kv } from './_kv.js';
 import { FLASK_PRICE, claimFlaskGift } from './_flaskShop.js';
+import { claimMemberPack } from './_memberPack.js';
 import { escolherBBGenerico } from './_aiGuard.js';
 import { surveyStatus, submitSurvey, ackSurvey, exportSurveys } from './_survey.js';
 import { isKnownEssenceElement, essencePackPrice, ESSENCE_MAX_PER_ELEMENT } from './_essenceShop.js';
@@ -315,6 +316,13 @@ async function onRequestPostBruto({ request, env }) {
     const r = await escolherBBGenerico(env, saveId, { consultar });
     if (!consultar) log('bb-generic', saveId, { ok: r.ok, dourado: r.dourado === true });
     return json(r, r.ok || consultar ? 200 : 409);
+  }
+
+  if (action === 'claim-member-pack') {
+    // PACOTE MENSAL DA ASSINATURA (`_memberPack.js`): direito, período e número são do servidor; o corpo não manda nada.
+    const r = await claimMemberPack(env, saveId);
+    if (r.ok && !r.replay) log('member-pack', saveId, { n: r.n });
+    return json(r, r.ok ? 200 : 403);
   }
 
   if (action === 'buy-flask' || action === 'claim-flask-gift') {
