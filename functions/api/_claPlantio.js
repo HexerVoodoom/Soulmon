@@ -36,7 +36,7 @@ import { semanaDoDia, numDia, diaDeNum } from './_coop.js';
 
 export const PLANTIO_TTL = 86400 * 400;
 export const PLANTIO_DIAS = 14;
-export const PLANTIO_HIST_MAX = 120;
+export const PLANTIO_HIST_MAX = 400; // = dias do TTL: a planta pode atravessar estações sem perder dia cuidado
 export const ARVORE_TIER_MAX = 3;
 export const ARVORE_NIVEL_MAX = 9;
 
