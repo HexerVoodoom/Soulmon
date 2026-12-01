@@ -823,70 +823,12 @@ describe('os gestos: três, fixos, anônimos, sem push', () => {
   });
 });
 
-describe('o Mural: marcos e peças de maré', () => {
-  const mural = () => document.querySelector('[data-guild-room="mural"]');
-
-  it('vazio é SILÊNCIO: sem estágio e sem peça, nem o título é desenhado', async () => {
-    vi.mocked(getGuild).mockResolvedValue(noEstagio(3, 0));
+describe('o Mural saiu do Grove (dono, 30/11/2026)', () => {
+  it('mesmo com estágio e peças, nenhum histórico é desenhado', async () => {
+    vi.mocked(getGuild).mockResolvedValue(noEstagio(3, 3, {}, { ornaments: [{ tide: 'T1', size: 'petala', day: '2026-08-10' }] }));
     await montar({ room: 'grove' });
-    expect(mural()).toBeNull();
+    expect(document.querySelector('[data-guild-room="mural"]')).toBeNull();
     expect(screen.queryByText(PT('guild.mural.titulo'))).toBeNull();
-    expect(document.body.textContent).not.toMatch(/nada ainda|nothing yet/i);
-  });
-
-  it('marcos com a DATA que este aparelho viu; estágio que ele NÃO presenciou fica de fora — sem data é silêncio (L3 B3)', async () => {
-    vi.mocked(getGuild).mockResolvedValue(noEstagio(3, 3));
-    await montar({ room: 'grove' });
-    const itens = Array.from(mural()!.querySelectorAll('li')).map(li => li.textContent!);
-    expect(itens).toHaveLength(1);
-    expect(itens[0]).toMatch(/^Copa, \d{1,2} de \w+ de \d{4}$/);
-    expect(mural()!.textContent).not.toMatch(/Clareira|Ramagem/);
-    expect(screen.getByRole('region', { name: 'Mural da roda' })).toBeTruthy();
-  });
-
-  it('peças de maré: os três tamanhos, com nome próprio e data — UM texto para os três', async () => {
-    const ornaments = [
-      { tide: 'T1', size: 'petala', day: '2026-08-10' },
-      { tide: 'T2', size: 'corola', day: '2026-09-21' },
-      { tide: 'T3', size: 'floracao', day: '2026-10-05' },
-    ];
-    vi.mocked(getGuild).mockResolvedValue(noEstagio(3, 1, {}, { ornaments }));
-    await montar({ room: 'grove' });
-    const pecas = Array.from(mural()!.querySelectorAll('[data-mural-mare]')).map(li => li.textContent!);
-    expect(pecas).toEqual([
-      'Pétala · Floração colhida, 10 de agosto de 2026',
-      'Corola · Floração colhida, 21 de setembro de 2026',
-      'Floração cheia · Floração colhida, 5 de outubro de 2026',
-    ]);
-    cleanup();
-    localStorage.clear();
-    await montar({ language: 'en-US', room: 'grove' });
-    expect(Array.from(mural()!.querySelectorAll('[data-mural-mare]')).map(li => li.textContent!.split(' · ')[0])).toEqual(['Petal', 'Corolla', 'Full bloom']);
-  });
-
-  it('só peças, sem estágio: o Mural aparece (a peça é permanente)', async () => {
-    vi.mocked(getGuild).mockResolvedValue(noEstagio(3, 0, {}, { ornaments: [{ tide: 'T1', size: 'petala', day: '2026-08-10' }] }));
-    await montar({ room: 'grove' });
-    expect(mural()).toBeTruthy();
-  });
-
-  it('nenhum número por pessoa, nenhum nome de membro, ninguém que chegou ou saiu', async () => {
-    vi.mocked(getGuild).mockResolvedValue(noEstagio(4, 4, {}, { ornaments: [{ tide: 'T1', size: 'floracao', day: '2026-09-01' }] }, {}, [0, 1]));
-    await montar({ room: 'grove' });
-    const txt = mural()!.textContent!;
-    expect(txt).not.toMatch(/Ana|Bia|Caio|Dani/);
-    expect(txt).not.toMatch(/chegou|saiu|entrou|joined|left/i);
-    expect(txt.replace(/\d{1,2} de \w+ de \d{4}/g, '')).not.toMatch(/\d/);
-  });
-
-  it('uma peça com tamanho inventado pelo servidor é descartada', () => {
-    const v = sanitizeGuildView({ ...noEstagio(2, 1), bosque: { stageIndex: 1, ornaments: [{ tide: 'T1', size: 'gigante', day: '2026-08-10' }, { tide: 'T2', size: 'corola', day: '2026-08-17' }] } })!;
-    expect(v.bosque.ornaments).toEqual([{ tide: 'T2', size: 'corola', day: '2026-08-17' }]);
-  });
-
-  it('o Mural não ordena nem reverte (a ordem é a do servidor)', () => {
-    const fonte = fs.readFileSync(path.resolve(__dirname, 'GuildSheet.tsx'), 'utf8');
-    expect(fonte).not.toMatch(/\.sort\(|\.toSorted\(|\.reverse\(/);
   });
 });
 

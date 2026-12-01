@@ -203,6 +203,16 @@ describe('RespiracaoGame', () => {
     } finally { window.matchMedia = prev; }
   });
 
+  it('regressivo embaixo enquanto roda (1 min = 6 ciclos de 10 s), fora dele não existe', () => {
+    vi.useFakeTimers();
+    const { container } = renderWithCss(<RespiracaoGame language="pt-BR" evolutionStage="rookie" onExit={() => {}} />);
+    expect(container.querySelector('[data-refugio-timer]')).toBeNull();
+    fireEvent.click(q(container, '[data-respiracao-start]'));
+    expect(q(container, '[data-refugio-timer]').textContent).toBe('1:00');
+    act(() => { vi.advanceTimersByTime(15_000); });
+    expect(q(container, '[data-refugio-timer]').textContent).toBe('0:45');
+  });
+
   it('J6: o rótulo do botão em PT-BR', () => {
     vi.useFakeTimers();
     const { container } = renderWithCss(<RespiracaoGame language="pt-BR" evolutionStage="rookie" onExit={() => {}} />);

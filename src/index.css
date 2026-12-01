@@ -2792,6 +2792,9 @@ span.sm2-potion-icon[data-prato-art] { font-size: 120px; } /* emoji do prato sem
 /* Fogo turquesa do Cristal Fundador: folha de N quadros lado a lado sobre a arte; `steps(N, jump-none)` mostra os N quadros em 0%, 25%, 50%, 75%, 100% (com N-1 os quadros caíam em frações de célula e a chama saltava para os lados; corrigido 24/11/2026). Reduzido = quadro 1. */
 .sm-decor-chama { position: absolute; inset: 0; background-repeat: no-repeat; background-position: 0 0; image-rendering: pixelated; animation: sm-decor-chama-quadros .7s steps(5, jump-none) infinite; }
 @keyframes sm-decor-chama-quadros { to { background-position: 100% 0; } }
+/* Cristal Fundador levitando: sobe e desce devagar (só transform). Movimento reduzido: a regra global para a animação no repouso. */
+.sm-decor-flutua { animation: sm-decor-flutua 4.8s ease-in-out infinite; }
+@keyframes sm-decor-flutua { 50% { transform: translateY(-8%); } }
 /* Tela do fliperama: 41×40 px da arte em (70,44). */
 .sm-decor-tela { position: absolute; left: 41.7%; top: 26.2%; width: 24.4%; height: 23.8%; image-rendering: pixelated; border-radius: 2px; opacity: .92; }
 
@@ -3759,6 +3762,8 @@ span.sm2-potion-icon[data-prato-art] { font-size: 120px; } /* emoji do prato sem
   /* Cena de combate (rodada 5, I10): sem investida, projétil nem pulso — só o flash no alvo. */
   .sm-bs-lunge, .sm-bs-fly, .sm-bs-cast, .sm-bs-hit { animation: none !important; }
   .sm-bs-fly, .sm-bs-cast { display: none !important; }
+  .sm-bs-miss { animation: none !important; }
+  .sm-bs-miss-text { animation-name: sm-bs-miss-fade !important; }
   /* Especial maior (11/10/2026): a esfera grande some como a comum; o corte/impacto grande vira o flash único (sem crescer). */
   .sm-bs-fly.sm-bs-big { display: none !important; }
   .sm-bs-pop.sm-bs-big { animation-name: sm-bs-flash !important; }
@@ -3803,7 +3808,6 @@ span.sm2-potion-icon[data-prato-art] { font-size: 120px; } /* emoji do prato sem
   /* A barra de carregamento (REGISTRO §50): sem brilho e o preenchimento da
      splash anda em PASSOS; o do componente já anda em passos em JS. */
   .sm2-loadbar i { transition: none !important; box-shadow: none !important; }
-  #splash .sm2-loadbar i { animation: sm2-loadbar-boot-steps 14s steps(5, end) forwards !important; }
   /* Spritesheet: para no ÚLTIMO quadro (o estado final do efeito), sem varrer. */
   .sm-sheet { animation: none !important; background-position-x: calc(-1 * var(--sm-sheet-w) + var(--sm-sheet-w) / var(--sm-sheet-frames)) !important; }
   /* A varredura da sintonia NÃO TOCA (§6 da spec). O corte de verdade é em JS
@@ -4165,6 +4169,14 @@ body {
    14px e não 12: o piso do sistema é 12, mas isto é o canal de ERRO,
    OFFLINE e IA-INDISPONÍVEL — texto que o usuário precisa ler para decidir
    é 14 (`src/styles/tokens.md`). */
+/* ALTURA ÚNICA dos avisos (sonner, NoticeToast e irmãos, CompletionTag): logo acima do campo de chat, com a safe-area.
+   Com a tag de "feito" na tela, os demais sobem para não cobrir o Desfazer. */
+:root { --sm-toast-base: calc(env(safe-area-inset-bottom, 0px) + 72px); --sm-toast-bottom: var(--sm-toast-base); }
+:root:has([data-completion-tag]) { --sm-toast-bottom: calc(var(--sm-toast-base) + 80px); }
+/* O toast do sonner não segura o toque do que está embaixo; só os botões dele respondem. */
+[data-sonner-toast].sm2-toast { pointer-events: none; }
+[data-sonner-toast].sm2-toast button { pointer-events: auto; }
+
 [data-sonner-toast].sm2-toast[data-styled='true'] {
   font-family: var(--sm2-font-text);
   font-size: var(--sm2-text-sm);
@@ -4848,6 +4860,13 @@ html:not([data-ui="minimal"]) button:not([style*="--sm2-btn-chip"])[style*="--sm
   color: rgb(255 255 255 / .72) !important;
   text-shadow: none;
 }
+/* Inativo mas TOCÁVEL (Grove, 30/11): `aria-disabled` + o toque explica; veste o desabilitado da arte, sem o brilho. */
+html:not([data-ui="minimal"]) button:not([style*="--sm2-btn-chip"])[data-sm2-inativo][style*="--sm2-btn-kind"] {
+  --arte: url('./assets/soulmon/ui/sm2/sm2-outline-disabled.webp') !important;
+  color: rgb(255 255 255 / .6) !important;
+  text-shadow: none;
+  filter: grayscale(1) brightness(.75);
+}
 /* Grupo A (fase 4): os botões por CLASSE (`.sm2-kit-btn-primary|outline`, md/lg) ganham a MESMA arte 9-slice. `-sm` = chip (bordinha, sem arte); ghost/quiet sem arte. */
 html:not([data-ui="minimal"]) .sm2-kit-btn-primary:not(.sm2-kit-btn-sm) { --arte: url('./assets/soulmon/ui/sm2/sm2-primary-normal.webp'); }
 html:not([data-ui="minimal"]) .sm2-kit-btn-primary:not(.sm2-kit-btn-sm):active:not(:disabled) { --arte: url('./assets/soulmon/ui/sm2/sm2-primary-pressed.webp'); }
@@ -5245,7 +5264,7 @@ details[open] > .sm2-details-summary .sm2-details-chevron { transform: rotate(18
   -webkit-font-smoothing: none;
   image-rendering: pixelated;
 }
-#splash { z-index: 9999; transition: opacity .22s ease .12s; }
+#splash { z-index: 9999; transition: opacity .22s ease .12s; container-type: size; }
 #splash.done { opacity: 0; pointer-events: none; }
 /* O reflexo do vidro, sem raio (é a tela inteira). */
 .sm2-splash > .sm2-viewport-glass { border-radius: 0; }
@@ -5268,32 +5287,13 @@ details[open] > .sm2-details-summary .sm2-details-chevron { transform: rotate(18
    creme, contorno preto grosso e um segundo contorno cobre por fora. */
 .sm2-intro-stage { position: absolute; inset: 0; container-type: size; pointer-events: none; overflow: hidden; }
 .sm2-intro-art {
-  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
-  width: max(100cqw, calc(100cqh * 9 / 16)); height: max(100cqh, calc(100cqw * 16 / 9));
+  /* A MESMA geometria do `.sm2-quadro-seguro` (o vídeo): as sobreposições ficam coladas na arte. */
+  --qw: min(max(100cqw, calc(100cqh * 9 / 16)), 125cqw, 82.7cqh); --qh: calc(var(--qw) * 16 / 9);
+  position: absolute; left: 50%; transform: translateX(-50%);
+  top: calc(max(min(100cqh - var(--qh), 0px), var(--qh) * -0.02) + max(0px, (100cqh - var(--qh)) / 2));
+  width: var(--qw); height: var(--qh);
   container-type: size;
 }
-.sm2-intro-pill {
-  position: absolute; left: 50%; top: 5.3%; width: 33%; height: 3.8%; transform: translate(-50%, -50%);
-  display: flex; align-items: center; justify-content: center; box-sizing: border-box;
-  background: var(--sm2-surface);
-  border-radius: 999px;
-  font-family: var(--sm2-font-pixel);
-  font-weight: 700;
-  font-size: max(var(--sm2-text-sm), 3.2cqw);
-  letter-spacing: .02em;
-  line-height: 1;
-  text-transform: uppercase;
-  white-space: nowrap;
-  color: var(--sm2-viewport-ink);
-  -webkit-text-stroke: .16em var(--sm2-viewport-bg);
-  paint-order: stroke fill;
-  text-shadow:
-    .08em 0 0 var(--sm2-viewport-ring), -.08em 0 0 var(--sm2-viewport-ring),
-    0 .08em 0 var(--sm2-viewport-ring), 0 -.08em 0 var(--sm2-viewport-ring),
-    .08em .08em 0 var(--sm2-viewport-ring), -.08em -.08em 0 var(--sm2-viewport-ring),
-    .08em -.08em 0 var(--sm2-viewport-ring), -.08em .08em 0 var(--sm2-viewport-ring);
-}
-
 .sm2-splash[role="button"]:focus-visible { outline: 2px solid var(--sm2-primary-ink); outline-offset: -4px; }
 
 /* TEXTO DE CARREGAMENTO da intro (L11-08, 21/10/2026): a arte não traz mais texto
@@ -5342,7 +5342,7 @@ details[open] > .sm2-details-summary .sm2-details-chevron { transform: rotate(18
   background: color-mix(in srgb, var(--lb) 12%, transparent);
   transition: opacity .22s ease;
 }
-.sm2-visor .sm2-loadbar, .sm2-loadbar-boot { --lb: var(--sm2-primary-ink); }
+.sm2-visor .sm2-loadbar { --lb: var(--sm2-primary-ink); }
 .sm2-loadbar i {
   display: block;
   height: 100%;
@@ -5356,11 +5356,6 @@ details[open] > .sm2-details-summary .sm2-details-chevron { transform: rotate(18
 .sm2-loadbar.is-done i { width: 100% !important; }
 .sm2-loadbar-still i { transition: none; box-shadow: none; }
 /* Splash: preenchimento assintótico em CSS puro (sobe rápido, desacelera, para em 92%). */
-#splash .sm2-loadbar i { animation: sm2-loadbar-boot 14s cubic-bezier(.12,.7,.25,1) forwards; }
-#splash .sm2-loadbar.is-done { opacity: 1; }
-#splash .sm2-loadbar.is-done i { animation: none; }
-@keyframes sm2-loadbar-boot { from { width: 4%; } to { width: 92%; } }
-@keyframes sm2-loadbar-boot-steps { from { width: 4%; } to { width: 80%; } }
 
 /* LOJA (canvas §26) — o card-aparelho: a arte no mini-visor, o véu do travado, a barra da missão.
    Nenhum token novo; o resto do card é inline em `ShopModal.tsx`. */
@@ -5790,28 +5785,31 @@ input[type="time"] { color-scheme: light; }
 }
 .sm3-cena .sm3-cena-viewport .sm2-viewport-screen,
 .sm3-cena .sm3-cena-viewport .sm2-viewport-glass { border-radius: 0; margin-inline: auto; }
-/* A costura do mock: a cena se funde ao fundo da página em cima e embaixo
-   (36px). Decorativo, sem ponteiro. */
-.sm3-cena::before,
-.sm3-cena::after {
+/* TEMA CLARO (dono, 30/11/2026): moldura simples no lugar do degradê H8 que
+   delimitava a área. Turquesa por fora, fio de cobre por dentro, duas
+   folhinhas nos cantos de cima; sem engrenagem. A arte é recortada no mesmo
+   retângulo (só o visor: HP, cuidados e balão ficam inteiros). No escuro não
+   há moldura nem degradê: o fundo da Home aparece. */
+[data-theme="light"] .sm3-cena .sm3-cena-viewport { clip-path: inset(4px 8px round 14px); }
+[data-theme="light"] .sm3-cena::before,
+[data-theme="light"] .sm3-cena::after {
   content: "";
   position: absolute;
-  left: 0;
-  right: 0;
-  height: 44px;
-  z-index: 2;
+  inset: 4px 8px;
+  z-index: 11;
   pointer-events: none;
 }
-/* H8 (02/10/2026): SEM risco delimitando a área — as duas bordas (cima e baixo)
-   são o MESMO fade discreto, em degraus suaves, e a vinheta/reflexo do vidro
-   some nesta faixa (era ela que desenhava a quina escura em volta). */
-.sm3-cena::before {
-  top: 0;
-  background: linear-gradient(var(--sm2-bg) 0%, color-mix(in srgb, var(--sm2-bg) 60%, transparent) 40%, color-mix(in srgb, var(--sm2-bg) 18%, transparent) 75%, transparent 100%);
+[data-theme="light"] .sm3-cena::after {
+  border: 2px solid var(--sm2-primary-fill);
+  border-radius: 14px;
+  box-shadow: inset 0 0 0 1px var(--sm-px-copper);
 }
-.sm3-cena::after {
-  bottom: 0;
-  background: linear-gradient(transparent 0%, color-mix(in srgb, var(--sm2-bg) 18%, transparent) 25%, color-mix(in srgb, var(--sm2-bg) 60%, transparent) 60%, var(--sm2-bg) 100%);
+[data-theme="light"] .sm3-cena::before {
+  inset: 0 4px;
+  z-index: 12;
+  --folha: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='%234E9A5C' stroke='%23245C38'%3E%3Cpath d='M3 3C10 1 15 4 15 10 9 11 4 9 3 3Z'/%3E%3Cpath d='M3 3C1 9 3 14 9 15 10 10 8 5 3 3Z'/%3E%3C/g%3E%3C/svg%3E");
+  --folha-d: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='%234E9A5C' stroke='%23245C38'%3E%3Cpath d='M21 3C14 1 9 4 9 10 15 11 20 9 21 3Z'/%3E%3Cpath d='M21 3C23 9 21 14 15 15 14 10 16 5 21 3Z'/%3E%3C/g%3E%3C/svg%3E");
+  background: var(--folha) left top / 24px 24px no-repeat, var(--folha-d) right top / 24px 24px no-repeat;
 }
 .sm3-cena .sm3-cena-viewport .sm2-viewport-glass { background-image: none; }
 
@@ -5832,7 +5830,7 @@ input[type="time"] { color-scheme: light; }
   font-size: var(--sm2-text-xs);
   font-weight: 800;
   color: var(--sm2-viewport-ink);
-  /* Halo escuro: no tema claro a faixa fica sobre o degradê que sobe para o fundo da página. */
+  /* Halo escuro: a faixa fica sobre a cena pintada, nos dois temas. */
   text-shadow: 0 0 6px var(--sm2-viewport-bg), 0 1px 0 rgba(0, 0, 0, .6);
   filter: drop-shadow(0 0 3px var(--sm2-viewport-bg));
 }
@@ -6227,6 +6225,11 @@ button.sm3-hunger[data-hunger-tier="starving"], span[data-hunger-tier="starving"
   background-color: var(--sm2-surface-2);
 }
 .sm3-mochila-usar-nome { margin: 0; font-weight: 700; font-size: var(--sm2-text-sm); color: var(--sm2-ink); }
+/* os 3 atributos em uma linha a 360 px; se quebrar em tela menor, alinha à esquerda */
+.sm3-mochila-usar .sm2-attr-box { justify-content: flex-start; column-gap: var(--sm2-space-1); padding-inline: 2px; }
+.sm3-mochila-usar .sm2-attr-box > span { gap: 2px !important; white-space: nowrap; }
+.sm3-mochila-usar .sm2-attr-box > [data-points="high"] { padding-inline: 3px !important; }
+.sm3-mochila-usar .sm2-attr-box > span > :first-child { width: 14px !important; height: 14px !important; }
 .sm3-mochila-usar-desc { margin: 2px 0 0; font-size: var(--sm2-text-xs); color: var(--sm2-muted); }
 .sm3-fantasma {
   position: fixed;
@@ -6632,9 +6635,13 @@ html:not([data-ui="minimal"]) .sm2-moldura-modal--ranking .sm2-moldura-modal__la
    vão entre o topo e o pet que o dono pediu para tirar. A composição continua
    ancorada no FUNDO (o chão não se mexe); o que encolhe é o céu. O balão de
    fala é overlay e nunca muda esta altura. O `CompanionHUD` mede o token. */
-:root { --sm3-cena-h: 244px; }
-@media (max-height: 800px) { :root { --sm3-cena-h: 232px; } }
+:root { --sm3-cena-h: 268px; }
+@media (max-height: 800px) { :root { --sm3-cena-h: 250px; } }
 .sm3-home-sticky .sm3-cena { height: var(--sm3-cena-h); overflow: hidden; }
+
+/* Tema claro: os controles do pé entram 4px para não encostar na moldura. */
+[data-theme="light"] .sm3-cena .sm3-stats { translate: 4px -4px; }
+[data-theme="light"] .sm3-cena .sm3-cuidar { translate: -4px -4px; }
 
 /* C13 — coração e energia viraram BOTÕES (abrem a dica de como sobe/desce).
    Visual idêntico ao da leitura (`.sm3-stat`), alvo de toque de 44 de altura
@@ -6869,6 +6876,18 @@ button.sm3-stat:focus-visible { outline: 3px solid var(--sm2-primary-fill); outl
   70% { transform: translateX(-2px); filter: none; }
 }
 .sm-bs-hit { animation: sm-bs-hit 420ms ease-out var(--bs-delay, 0ms) 1 both; }
+
+/* Golpe errado: o alvo desliza para o lado e volta; o "Miss" sobe e desce com fade (o translateX(-50%) centra o texto). */
+@keyframes sm-bs-miss { 0%, 100% { transform: translateX(0); } 40% { transform: translateX(var(--bs-miss-dx)); } }
+.sm-bs-miss { animation: sm-bs-miss 280ms ease-out 1; }
+@keyframes sm-bs-miss-text {
+  0% { opacity: 0; transform: translate(-50%, 6px); }
+  45% { opacity: 1; transform: translate(-50%, -18px); }
+  65% { opacity: 1; transform: translate(-50%, -16px); }
+  100% { opacity: 0; transform: translate(-50%, 0); }
+}
+.sm-bs-miss-text { animation: sm-bs-miss-text 850ms ease-in-out forwards; }
+@keyframes sm-bs-miss-fade { 0%, 100% { opacity: 0; } 20%, 70% { opacity: 1; } }
 
 /* FX DE STATUS E CÍRCULO DE CAST (PR11, `components/games/BattleStage.tsx`). Só tokens e a arte de `combate-v3`.
    `.sm-bs-sheet`: a folha de loop 3×2 (128 px por quadro) corre em 6 passos secos — sem interpolar, é pixel art.
@@ -7674,9 +7693,6 @@ body[data-modal-open] .sm2-area-back:not([aria-modal="true"] .sm2-area-back):not
 .sm2-evo-bb { grid-column: 1; grid-row: 1; justify-self: end; display: flex; flex-direction: column; align-items: center; gap: var(--sm2-space-1); min-inline-size: 0; }
 .sm2-evo-bb__vidro { display: grid; place-items: center; inline-size: calc(var(--sm2-space-4) * 3); aspect-ratio: 1; border-radius: 50%; border: 2px solid var(--sm2-primary-ink); overflow: hidden; }
 .sm2-evo-bb__sprite { inline-size: 80%; block-size: 80%; object-fit: contain; image-rendering: pixelated; }
-/* Com o aro de arte (spec §25.1) o vidro do bebê perde o anel em CSS e deixa o aro passar da borda. */
-.sm2-evo-bb__vidro:has(.sm2-evo-bb__aro) { position: relative; border-color: transparent; overflow: visible; }
-.sm2-evo-bb__aro { position: absolute; max-width: none; pointer-events: none; }
 .sm2-evo-bb__nome { font-family: var(--sm2-font-text); font-size: var(--sm2-text-xs); font-weight: 700; color: var(--sm2-ink); }
 @container (max-width: 380px) {
   .sm2-evo-caminhos > * { padding-inline: 0; --sm2-evo-nome-fs: calc(var(--sm2-text-xs) - 1px); --sm2-evo-glow-blur: 8px; --sm2-evo-glow-spread: 1px; --sm2-evo-hint-lh: 1.25; }
@@ -8038,6 +8054,203 @@ html:not([data-ui="minimal"]) .sm2-moldura-modal--correio .sm2-area-back[data-ba
 .sm2-carta__premio img { flex: none; width: 48px; height: 48px; object-fit: contain; image-rendering: pixelated; }
 .sm2-carta__premio p { margin: 0; min-width: 0; font-size: var(--sm2-text-sm); line-height: 1.45; }
 
+/* ── HOME NOVA (dono, 29/11/2026: "é pra ficar exatamente assim") ──────────
+   Mockup 379×818. Fundo e moldura ficam na camada `.sm2-home-bg` (fixed, z 0,
+   sem toque), ATRÁS de toda a UI. Só no tema escuro: a arte é noturna e a tinta
+   do tema claro não passa AA sobre ela. A moldura é só TOPO e BASE (dono,
+   30/11/2026: sem molduras laterais), na proporção da arte, com as pontas dos
+   trilhos esmaecidas; o conteúdo usa a largura toda, nas margens do mockup. */
+.sm2-home-moldura { display: none; }
+[data-theme="dark"] .sm2-home-bg::after {
+  background: linear-gradient(rgba(8, 25, 26, .45), rgba(8, 25, 26, .45)), url('./assets/backgrounds/home-fundo.webp') center / cover no-repeat;
+  opacity: 1;
+}
+[data-theme="dark"] .sm2-home-moldura {
+  display: flex;
+  flex-direction: column;
+  position: absolute;
+  z-index: 1;
+  /* O topo sobe um pouco: só as folhas aparecem e o cristal fica acima da placa do nome. */
+  top: calc(env(safe-area-inset-top, 0px) - min(6vw, 24px) - var(--sm2-home-sobe));
+  bottom: env(safe-area-inset-bottom, 0px);
+  left: env(safe-area-inset-left, 0px);
+  right: env(safe-area-inset-right, 0px);
+  max-width: 560px;
+  margin-inline: auto;
+}
+.sm2-home-moldura::before {
+  content: "";
+  flex: none;
+  aspect-ratio: 530 / 250;
+  background: url('./assets/backgrounds/home-moldura-topo.webp') center / 100% 100% no-repeat;
+  -webkit-mask-image: linear-gradient(#000 45%, transparent 85%);
+  mask-image: linear-gradient(#000 45%, transparent 85%);
+}
+.sm2-home-moldura > i { flex: 1 1 0; min-height: 0; }
+.sm2-home-moldura::after {
+  content: "";
+  flex: none;
+  aspect-ratio: 530 / 200;
+  background: url('./assets/backgrounds/home-moldura-base.webp') center / 100% 100% no-repeat;
+  -webkit-mask-image: linear-gradient(transparent 15%, #000 65%);
+  mask-image: linear-gradient(transparent 15%, #000 65%);
+}
+/* A faixa do pet e o pé da cena deixam o fundo aparecer. */
+[data-theme="dark"] .sm-pet-sticky { background-color: transparent; }
+[data-theme="dark"] .sm-pet-sticky::before { content: none; }
+[data-theme="dark"] .sm3-cena[data-cena-pintada] .sm3-cena-viewport .sm2-viewport-screen,
+[data-theme="dark"] .sm3-cena[data-cena-pintada] .sm3-cena-viewport .sm2-viewport-glass { background-color: transparent !important; }
+/* Dormindo: o véu da noite some junto com o pé da arte, sem quina sobre o fundo. */
+[data-theme="dark"] .sm3-cena[data-cena-pintada] [data-sleep-veil] {
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 70px), transparent calc(100% - 42px));
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 70px), transparent calc(100% - 42px));
+}
+
+/* ── TOPO: medalhão (x 0–57, y 14–69) · placa do nome (y 30–59) · botões (y 31–58) ── */
+/* O topo da Home sobe para dentro da área segura (dono, 30/11/2026): até 20px, nunca mais que 60% do recorte; sem recorte, não sobe. */
+:root { --sm2-home-sobe: min(20px, env(safe-area-inset-top, 0px) * .6); }
+[data-theme="dark"] [data-home-col] .sm2-hud { margin-top: calc(-1 * var(--sm2-home-sobe)); margin-bottom: -2px; }
+[data-theme="dark"] .sm2-hud-brand { position: relative; }
+[data-theme="dark"] .sm2-hud-brand [data-hud-leading] { margin-left: -16px; }
+[data-theme="dark"] .sm2-hud-brand [data-profile-avatar-btn] { transform: translate(18px, 9px) scale(1.18); }
+[data-theme="dark"] .sm2-hud-brand [data-profile-avatar-overlay] { top: 50% !important; }
+[data-theme="dark"] .sm2-hud-brand [data-profile-avatar-btn]:has([data-avatar-frame="basico"])::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 57px;
+  height: 57px;
+  transform: translate(-50%, -50%);
+  background: url('./assets/backgrounds/home-medalhao.webp') center / 100% 100% no-repeat;
+  pointer-events: none;
+}
+[data-theme="dark"] .sm2-hud-brand [data-profile-level] {
+  z-index: 23 !important;
+  right: auto !important;
+  left: 50%;
+  bottom: -4px !important;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-size: var(--sm2-text-xs) !important;
+}
+[data-theme="dark"] .sm2-hud-brand [data-hud-center] {
+  position: absolute;
+  left: 96px;
+  right: 100px;
+  top: 19px;
+  height: 29px;
+  justify-content: center;
+  background: url('./assets/backgrounds/home-placa.svg') center / 100% 100% no-repeat;
+}
+[data-theme="dark"] .sm2-hud-brand .sm2-home-petname,
+[data-theme="dark"] .sm2-hud-brand .sm2-hud-wordmark {
+  max-width: calc(100% - 28px) !important;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--sm2-text-md);
+  line-height: 29px;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  color: var(--sm2-ink);
+}
+@media (max-width: 360px) {
+  [data-theme="dark"] .sm2-hud-brand [data-hud-center] { left: 82px; right: 92px; }
+  [data-theme="dark"] .sm2-hud-brand .sm2-home-petname,
+  [data-theme="dark"] .sm2-hud-brand .sm2-hud-wordmark { font-size: var(--sm2-text-sm); letter-spacing: .12em; max-width: calc(100% - 16px) !important; }
+}
+/* Mapa, carta e missões lado a lado: [!] [carta] [mapa]. Alvo 34×44 (sem sobrepor o vizinho). */
+[data-theme="dark"] .sm2-corner-link:has([data-corner-map-icon]),
+[data-theme="dark"] [data-mail-link],
+[data-theme="dark"] [data-missions-link]:not([data-missions-row="0"]) {
+  top: calc(max(env(safe-area-inset-top, 0px), var(--sm2-topbar-push, 0px)) + 22px - var(--sm2-home-sobe)) !important;
+  width: 40px !important;
+  height: 44px !important;
+}
+[data-theme="dark"] .sm2-corner-link:has([data-corner-map-icon]) { right: 8px !important; }
+[data-theme="dark"] [data-mail-link] { right: 48px !important; }
+[data-theme="dark"] [data-missions-link][data-missions-row="1"] { right: 48px !important; }
+[data-theme="dark"] [data-missions-link][data-missions-row="2"] { right: 88px !important; }
+[data-theme="dark"] .sm2-corner-link [data-corner-map-icon],
+[data-theme="dark"] [data-mail-link] [data-mail-icon],
+[data-theme="dark"] [data-missions-link]:not([data-missions-row="0"]) > span {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 33px !important;
+  height: 34px !important;
+  transform: none !important;
+  background: center / 100% 100% no-repeat;
+}
+[data-theme="dark"] .sm2-corner-link [data-corner-map-icon] { background-image: url('./assets/backgrounds/home-btn-mapa.webp'); }
+[data-theme="dark"] [data-mail-link] [data-mail-icon] { background-image: url('./assets/backgrounds/home-btn-carta.webp'); }
+[data-theme="dark"] [data-mail-link] [data-mail-icon] > :not([data-mail-dot]),
+[data-theme="dark"] .sm2-corner-link [data-corner-map-icon] > * { visibility: hidden; }
+[data-theme="dark"] [data-missions-link]:not([data-missions-row="0"]) > span { background-image: url('./assets/backgrounds/home-btn-vazio.webp'); }
+[data-theme="dark"] [data-missions-link]:not([data-missions-row="0"]) > span > * { transform: scale(.8); flex: none; }
+[data-theme="dark"] [data-missions-link][data-mission-mark-home="available"]:not([data-missions-row="0"]) > span { background-image: url('./assets/backgrounds/home-btn-missao.webp'); }
+[data-theme="dark"] [data-missions-link][data-mission-mark-home="available"]:not([data-missions-row="0"]) > span > * { visibility: hidden; }
+
+/* ── PAINEL DE STATUS (y 298–331) e os 3 botões (32×32, y 300–332) ────────── */
+[data-theme="dark"] .sm3-home-sticky .sm3-stats {
+  left: 16px;
+  bottom: 7px;
+  height: 33px;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 0 14px;
+  gap: 10px;
+  background: url('./assets/backgrounds/home-painel.webp') center / 100% 100% no-repeat;
+  border: 0;
+}
+[data-theme="dark"] .sm3-home-sticky .sm3-cuidar { right: 16px; bottom: 4px; gap: 8px; }
+@media (max-width: 360px) {
+  [data-theme="dark"] .sm3-home-sticky .sm3-cuidar { right: 8px; gap: 4px; }
+  [data-theme="dark"] .sm3-home-sticky .sm3-stats { left: 8px; padding: 0 8px; gap: 6px; }
+}
+[data-theme="dark"] .sm3-cuidar .sm3-cuidado {
+  width: 38px;
+  height: 38px;
+  border: 0;
+  border-radius: var(--sm2-radius-sm);
+  background: center / 100% 100% no-repeat;
+}
+[data-theme="dark"] .sm3-cuidado[data-cuidado="mochila"] { background-image: url('./assets/backgrounds/home-btn-mochila.webp'); }
+[data-theme="dark"] .sm3-cuidado[data-cuidado="banho"] { background-image: url('./assets/backgrounds/home-btn-banho.webp'); }
+[data-theme="dark"] .sm3-cuidado[data-cuidado="dormir"] { background-image: url('./assets/backgrounds/home-btn-luz.webp'); }
+[data-theme="dark"] .sm3-cuidado > img,
+[data-theme="dark"] .sm3-cuidado > svg { visibility: hidden; }
+/* Dormindo o botão precisa dizer "apagada": moldura vazia + o glifo do app. */
+[data-theme="dark"] .sm3-cuidado[data-cuidado="dormir"][data-on] { background-image: url('./assets/backgrounds/home-btn-cuidado-vazio.webp'); box-shadow: 0 0 8px color-mix(in srgb, var(--sm2-viewport-ink) 50%, transparent); }
+[data-theme="dark"] .sm3-cuidado[data-cuidado="dormir"][data-on] > img { visibility: visible; width: 26px; height: 26px; }
+[data-theme="dark"] .sm3-cuidado-inerte { outline: 1px dashed var(--sm2-viewport-ink); outline-offset: 1px; }
+
+/* ── "+", lista e dock do chat ────────────────────────────────────────────── */
+[data-theme="dark"] [data-home-scroll] .sm3-add > span {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  color: transparent;
+  background: url('./assets/backgrounds/home-btn-mais.webp') center / 100% 100% no-repeat;
+}
+[data-theme="dark"] .sm3-dock.sm-chat-fixed {
+  padding: 6px calc(6px + clamp(0px, 100vw - 360px, 19px)) calc(18px + env(safe-area-inset-bottom, 0px)) 6px;
+  background: none;
+}
+[data-theme="dark"] .sm3-dock .sm3-term { height: 41px; }
+
+/* Lista no ritmo do mockup: TODAY y 365, linhas de 51, caixa em x 28, nome em x 66. */
+/* A lista termina no topo do dock (como no mockup): nada rola por baixo dele, e a base da moldura fica limpa. */
+[data-theme="dark"] [data-home-scroll] { margin-top: -30px; margin-bottom: calc(env(safe-area-inset-bottom, 0px) + 59px); padding-bottom: 8px !important; padding-right: clamp(0px, 100vw - 360px, 19px); }
+[data-theme="dark"] [data-home-scroll] #lista-do-dia { margin-bottom: -16px; }
+[data-theme="dark"] [data-home-scroll] .sm2-ritual-list { padding: 0 2px; }
+[data-theme="dark"] [data-home-scroll] .sm3-hoje-head { padding-left: 2px; padding-right: 12px; }
+[data-theme="dark"] [data-home-scroll] .sm3-secao { padding: 6px 0 2px 2px; }
+[data-theme="dark"] [data-home-scroll] .sm2-ritual ~ .sm3-secao { padding: 17px 0 14px 2px; border-top: 1px solid var(--sm2-line); }
+[data-theme="dark"] [data-home-scroll] .sm2-ritual-row { min-height: 51px; gap: 4px !important; }
+[data-theme="dark"] [data-home-scroll] [data-ritual-below]:empty { padding: 0 !important; }
 /* MODAL DE RESULTADO DE FORJA (23/11/2026): arte + nome + efeito no popup central; largura vem do `ModalSheet` (<= 328px), nada fixo aqui. */
 .sm2-forja-resultado { display: grid; justify-items: center; gap: var(--sm2-space-2); text-align: center; padding: var(--sm2-space-2) 0; }
 .sm2-forja-resultado-arte { display: inline-flex; align-items: center; justify-content: center; min-width: 56px; min-height: 56px; }
@@ -8151,13 +8364,36 @@ html:not([data-ui="minimal"]) .sm2-moldura-modal--correio .sm2-area-back[data-ba
 /* CSS da pele minimal (`html[data-ui="minimal"]`) mora SÓ aqui, sem arte (url/--arte/border-image). Hoje vazio: a minimal é a base de tokens. */
 /* <<< UI MINIMAL */
 
-/* TELAS DE LOADING SAZONAIS (29/11/2026): o quadro 9:16 da arte aparece sempre inteiro em qualquer aparelho; as medidas
-   são % da arte. Texto das dicas entre 22% e 70% da altura. Sem animação própria (a `.sm2-loadbar` já respeita
-   movimento reduzido). */
-.sm2-loading-sazonal { position: fixed; inset: 0; z-index: 6500; display: flex; align-items: center; justify-content: center; overflow: hidden; background: var(--sm2-viewport-bg); container-type: size; }
-.sm2-loading-quadro { position: relative; width: min(100cqw, 56.25cqh); aspect-ratio: 9 / 16; container-type: size; flex: none; }
-.sm2-loading-quadro > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; }
-.sm2-loading-barra { position: absolute; left: 0; right: 0; top: 65%; display: flex; justify-content: center; }
+/* TELAS DE LOADING SAZONAIS e ABERTURA (29/11/2026): TELA CHEIA em qualquer proporção. A arte 9:16 cobre a tela; o corte
+   nunca passa da área segura (nas laterais fica ao menos 80% da arte: 125cqw; na altura, de 2% a 70%: 82.7cqh) e o que
+   sobra é o fundo estendido (a própria arte, desfocada). Medidas internas em % da arte; texto das dicas entre 22% e 70%.
+   Sem animação própria (a `.sm2-loadbar` já respeita movimento reduzido). */
+.sm2-loading-sazonal { position: fixed; inset: 0; z-index: 6500; overflow: hidden; background: var(--sm2-viewport-bg); container-type: size; }
+.sm2-intro-tela { container-type: size; }
+.sm2-fundo-estendido { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: blur(18px) brightness(.6); transform: scale(1.12); pointer-events: none; }
+.sm2-quadro-seguro {
+  --qw: min(max(100cqw, 56.25cqh), 125cqw, 82.7cqh); --qh: calc(var(--qw) * 16 / 9);
+  position: absolute; left: 50%; right: auto; bottom: auto; transform: translateX(-50%);
+  top: calc(max(min(100cqh - var(--qh), 0px), var(--qh) * -0.02) + max(0px, (100cqh - var(--qh)) / 2));
+  width: var(--qw); height: var(--qh);
+}
+/* Deitado, as bordas laterais da arte se dissolvem no fundo estendido. */
+@container (orientation: landscape) {
+  .sm2-quadro-seguro { -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+}
+/* Entrada da Arena e da Masmorra (30/11/2026): a arte cobre a tela toda; dica e barra nos ~35% calmos de baixo. */
+.sm2-loading-combate { position: fixed; inset: 0; z-index: 6500; overflow: hidden; background: var(--sm2-viewport-bg); }
+.sm2-loading-combate > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.sm2-loading-combate-texto { position: absolute; left: 0; right: 0; bottom: 0; height: 35%; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; overflow: hidden; text-shadow: 0 1px 3px rgba(0,0,0,.9);
+  padding: 0 calc(24px + env(safe-area-inset-right, 0px)) env(safe-area-inset-bottom, 0px) calc(24px + env(safe-area-inset-left, 0px)); }
+/* Pop-up do Pesadelo: caixa na proporção da arte; o texto ocupa a janela escura (59%–91% da altura). */
+.sm2-loading-popup { display: flex; align-items: center; justify-content: center; }
+.sm2-loading-popup-caixa { position: relative; width: min(calc(100% - 32px), 420px, calc(80vh * 742 / 915)); aspect-ratio: 742 / 915; }
+.sm2-loading-popup-caixa > img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.sm2-loading-popup-caixa > .sm2-loading-combate-texto { top: 59%; bottom: 9%; height: auto; left: 13%; right: 13%; padding: 0; gap: 8px; justify-content: safe center; overflow-y: auto; }
+.sm2-loading-popup-caixa .sm2-loading-dica { font-size: var(--sm2-text-sm); line-height: 1.35; }
+.sm2-loading-quadro { container-type: size; }
+.sm2-loading-quadro > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
 .sm2-loading-texto { position: absolute; left: 12%; right: 12%; top: 22%; height: 48%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3cqh; text-align: center; overflow: hidden; }
 .sm2-loading-rotulo { margin: 0; font-family: var(--sm2-font-pixel); font-size: var(--sm2-text-sm); letter-spacing: .16em; text-transform: uppercase; color: var(--sm2-primary-ink); }
 .sm2-loading-dica { margin: 0; font-family: var(--sm2-font-text); font-size: clamp(var(--sm2-text-sm), 5cqw, var(--sm2-text-lg)); line-height: var(--sm2-leading-body); color: var(--sm2-ink); text-wrap: balance; }

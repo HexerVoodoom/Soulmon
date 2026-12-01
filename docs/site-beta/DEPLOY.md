@@ -225,7 +225,7 @@ npm run proxima-leva -- --ativo email@exemplo.com --remote
 
 **Lista de espera (vagas esgotadas):** em `site-beta\wrangler.jsonc` troque `"LEVA_ESTADO": "abertas"` por `"LEVA_ESTADO": "espera"` e refaça a Parte 3 (build e deploy). O formulário passa a dizer que a pessoa entrou na fila.
 
-**Remoção a pedido:** só quando o próprio endereço pedir (escrevendo do e-mail inscrito para mateus.sprnd@gmail.com):
+**Remoção a pedido:** só quando o próprio endereço pedir (escrevendo do e-mail inscrito para soulmon.revisor@gmail.com):
 
 ```powershell
 npm run remover -- email@exemplo.com --remote

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { sm2Button, sm2Hint } from '../form/FormKit';
-import { ARENA_ROUNDS, elementLabel, loadBestiaryPool } from '../../utils/arena';
+import { ARENA_ROUNDS, elementLabel, loadBestiaryPool, sanitizeArenaLadder } from '../../utils/arena';
 import { useGameStateOptional } from '../../contexts/GameStateContext';
 import { SCENE_BG, ARENA_BANNER_ATIVO } from '../../utils/fxPackArt';
 import { ARENA_CHOICES, ARENA_REROLL_FREE_PER_HOUR, arenaCardElements, arenaCards, arenaRerollCost, arenaRerollsFreeLeft, arenaRerollsThisHour, arenaRerollsToday, type ArenaReroll } from '../../utils/arenaSorteio';
@@ -58,7 +58,7 @@ export interface ArenaRerollProps {
   onReroll: () => boolean;
   /** Runs terminadas no dia (`arenaRuns`): cada uma re-sorteia os cards de graça. */
   runs?: ArenaReroll;
-  /** §222: o valor da escada (`arenaLadder`): o card mostra o que a luta vai ter. */
+  /** Vitórias da temporada (`arenaLadder`): a Fase mostrada é este número + 1. */
   ladder?: number;
   /** ⚔️ §458: o estoque de convites de Duelo e a troca por energia. Ausente = sem gate (testes antigos). */
   invites?: { count: number; max: number; perEnergy: number; canExchange: boolean; onExchange: () => boolean; onBegin: () => boolean };
@@ -196,7 +196,9 @@ export function DueloSheet({ language, onStart, arena }: {
       {arena.invites && podeComprarConvites(arena.invites.count) && <ComprarConvites isPt={isPt} inv={arena.invites} />}
       {/* 11.3 (beta-2): elemento e golpes saíram da Arena livre e moram no PERFIL do Soulmon (Laboratório) — fonte única em `utils/soulmonPerfil.ts`. */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-        <span style={{ flex: 1 }} />
+        <span data-arena-fase className="sm2-num" style={{ ...sm2Hint, flex: 1 }}>
+          {isPt ? 'Fase' : 'Level'} {sanitizeArenaLadder(arena.ladder) + 1}
+        </span>
         <ModalInfo language={language} label={isPt ? 'Como funciona a Arena' : 'How the Arena works'} align="right">
           <span data-duelo-ajuda>
             <span style={{ display: 'block' }}>
@@ -225,6 +227,11 @@ export function DueloSheet({ language, onStart, arena }: {
               {isPt
                 ? `Arena: ${ARENA_ROUNDS} rodadas PvE; você ESCOLHE os adversários (1 de ${ARENA_CHOICES} desafios), de poder parecido. Vencer rende Bits; perder não custa nada. Sortear de novo: ${ARENA_REROLL_FREE_PER_HOUR} grátis por hora, depois Bits.`
                 : `Arena: ${ARENA_ROUNDS} PvE rounds; you CHOOSE opponents of similar power (1 of ${ARENA_CHOICES} challenges). Wins earn Bits; losses cost nothing. Draw again: ${ARENA_REROLL_FREE_PER_HOUR} free an hour, then Bits.`}
+            </span>
+            <span data-duelo-ajuda-fase style={{ display: 'block', marginTop: 6 }}>
+              {isPt
+                ? 'Cada vitória sobe uma Fase e endurece mais uma rodada. Os inimigos chegam ao estágio do seu Soulmon. Perder mantém a Fase; ela volta a 1 todo mês.'
+                : "Each win raises the Level and toughens one more round. Foes reach your Soulmon's stage. A loss keeps the Level; it returns to 1 every month."}
             </span>
             <span style={{ display: 'block', marginTop: 6 }}>
               {isPt

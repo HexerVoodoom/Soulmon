@@ -166,8 +166,9 @@ export function decorRenderBox(slot: DecorSlot): { w: number; h: number } {
  * caixa) ficam em ≈259. Vale para TODO sprite do roster, não só os iniciais.
  * Tudo que se ancora nos pés (sombra, mochila do passeio, alvo da evolução,
  * efeitos) lê `PET_TOP_OFFSET` ou soma esta constante — nunca o número.
+ * 30/11/2026: com o rookie dobrado, +14 para os pés e o cocô não caírem atrás da faixa de status e dos botões de cuidado.
  */
-export const PET_LIFT = 44;
+export const PET_LIFT = 58;
 
 /**
  * Deslocamento vertical do PET dentro da área, em px a partir de `top: 50%`.

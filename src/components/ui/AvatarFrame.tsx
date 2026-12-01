@@ -3,6 +3,7 @@ import type { CSSProperties, ReactNode } from 'react';
 import { Icon } from './Icon';
 import { MiniGlass } from './MiniGlass';
 import { FRAMES, FRAME_ART_CANVAS, FRAME_ART_OPENING, FRAME_ROUND_ART, FRAME_ROUND_ART_CANVAS, FRAME_ROUND_ART_OPENING, frameArt, frameAvailable, type AvatarFrame as FrameDef, type FrameContext } from '../../utils/frames';
+import { BETA_AVATAR_FRAME_ID } from '../../utils/betaTester';
 import { PixelIcon } from './PixelIcon';
 import { BitsAmount } from './BitsAmount';
 import { STATUS_ICON_ART } from '../../assets/soulmon/icones-ui/interacao';
@@ -142,7 +143,8 @@ export function FrameSelector({ ctx, equipped, onEquip, previewSrc, isPt, bits =
   });
   return (
     <ul data-frame-selector style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 6 }}>
-      {FRAMES.filter(f => elementShopVisible(f, petElement, ctx.owned)).map(f => {
+      {/* A de beta tester só aparece para quem a tem: não há como consegui-la depois. */}
+      {FRAMES.filter(f => elementShopVisible(f, petElement, ctx.owned) && (f.id !== BETA_AVATAR_FRAME_ID || ctx.owned.includes(f.id))).map(f => {
         const ok = frameAvailable(f, ctx);
         const on = ok && equipped === f.id;
         const name = isPt ? f.namePt : f.nameEn;

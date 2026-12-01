@@ -14,6 +14,8 @@ import { COSMETICOS_NOVOS, ARTE_BG_NOVOS, ARTE_DECOR_NOVOS } from './cosmeticosN
 import { HONRA_DECOR, ARTE_DECOR_HONRA } from './honraDecor';
 import { CRISTAL_FUNDADOR, ARTE_CRISTAL_FUNDADOR, CHAMA_CRISTAL_FUNDADOR } from './cristalFundador';
 import { FUNDADOR_FUNDO, FUNDADOR_FUNDO_CENARIO, FUNDADOR_MOLDURA } from './fundadorCatalogo';
+import { BETA_TESTER_MOLDURA } from './betaTesterCatalogo';
+import { ARTE_EA_DECOR, CHAMA_EA_DECOR, EA_DECOR, EA_FUNDO, EA_FUNDO_CENARIO, EA_MOLDURA } from './earlyAccessCatalogo';
 
 export function aplicarCatalogosNovos(): void {
   injetarCatalogosNovos(
@@ -37,6 +39,12 @@ export function aplicarCatalogosNovos(): void {
   injetarArteDeDecor(ARTE_DECOR_NOVOS, ARTE_DECOR_HONRA, ARTE_CRISTAL_FUNDADOR);
   injetarConcessoes([CRISTAL_FUNDADOR, FUNDADOR_FUNDO]);
   injetarCenariosNovos([FUNDADOR_FUNDO_CENARIO]);
-  injetarMolduras([FUNDADOR_MOLDURA]);
+  injetarMolduras([FUNDADOR_MOLDURA, BETA_TESTER_MOLDURA]);
   injetarChamasDeDecor(CHAMA_CRISTAL_FUNDADOR);
+  // Prêmios do early access (29/11/2026, `earlyAccessCatalogo.ts`)
+  injetarArteDeDecor(ARTE_EA_DECOR);
+  injetarConcessoes([EA_DECOR, EA_FUNDO]);
+  injetarCenariosNovos([EA_FUNDO_CENARIO]);
+  injetarMolduras([EA_MOLDURA]);
+  injetarChamasDeDecor(CHAMA_EA_DECOR);
 }

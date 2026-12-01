@@ -12,7 +12,7 @@ Caminho: `src/assets/soulmon/molduras-redondas/<id>.png`. Trocar o arquivo troca
 - `rank-mestre` e `rank-grao-mestre`: placa lisa horizontal centrada em y=230 (cerca de 88×30 px); o "#N" é texto do app.
 - Sem texto na arte.
 
-## Molduras a recriar
+## Molduras
 - `beta-tester-moldura`
 - `conquista-constancia`
 - `ea-moldura`
@@ -65,6 +65,4 @@ Caminho: `src/assets/soulmon/molduras-redondas/<id>.png`. Trocar o arquivo troca
 
 `basico` é o anel preto em CSS; um `basico.png` aqui passa a valer, se o dono quiser arte para ela.
 
-`beta-tester-moldura` vem do PR de pré-lançamento e `ea-moldura` do PR dos prêmios do early access: sem arquivo redondo, o app usa a arte 192² delas (`molduras/<id>.png`). A `ea-moldura` 192² já é a arte final "holograma" da P6; a versão 256² segue pendente.
-
-Os arquivos atuais são provisórios, gerados por `scripts/molduras-redondas-provisorias.py` a partir das cores da arte antiga.
+As 49 artes finais da P6 (aprovadas pelo dono em 30/11/2026) estão na pasta. `scripts/molduras-redondas-provisorias.py` gerou só as provisórias; não rode com `--force`, ele apagaria a arte final.

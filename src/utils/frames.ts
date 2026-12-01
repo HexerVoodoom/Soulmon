@@ -185,7 +185,7 @@ export function frameArt(id: string): string | undefined {
 // ── ARTE REDONDA (retratos, 29/11/2026) ────────────────────────────────────────────────────────────
 // Medalhão robusto por moldura em `assets/soulmon/molduras-redondas/<id>.png`: PNG RGBA 256², abertura CIRCULAR de 176 px
 // centrada (transparente), anel de ~88 a ~124 px de raio. Tem precedência sobre a arte quadrada antiga; trocar o arquivo
-// troca a moldura, sem código. Os atuais são provisórios (`scripts/molduras-redondas-provisorias.py`).
+// troca a moldura, sem código. Os atuais são a arte final da P6.
 export const FRAME_ROUND_ART_CANVAS = 256;
 export const FRAME_ROUND_ART_OPENING = 176;
 const ROUND_PNG = import.meta.glob<string>('../assets/soulmon/molduras-redondas/*.png', { eager: true, query: '?no-inline', import: 'default' });

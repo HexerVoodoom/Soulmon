@@ -58,6 +58,7 @@ const NOVAS_DESDE_20_10_2026: readonly string[] = [
   'soulmon-mail-announced',
   'soulmon-play-review',
   'soulmon-prefetch-onboarding',
+  'soulmon-prefetch-modo',
   'soulmon-foco-plan-draft',
   'soulmon-foco-journey-keys',
   'soulmon-foco-journey-prefs',

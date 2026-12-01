@@ -1,15 +1,17 @@
 // @vitest-environment jsdom
-import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { MapPage } from './MapPage';
 import { AreaSheet } from './AreaSheet';
 import { TopStatusBar, TopStatusBarContext, abreviar, formatEnergia, type TopStatusBarData } from './TopStatusBar';
+const jogo = vi.hoisted(() => ({ atual: null as null | { gameState: unknown } }));
+vi.mock('../../contexts/GameStateContext', () => ({ useGameStateOptional: () => jogo.atual }));
 import { aquecerRender, computed, renderWithCss } from '../../test/renderEnv';
 
 beforeAll(aquecerRender, 60_000);
-afterEach(() => { cleanup(); document.documentElement.style.removeProperty('--sm2-topbar-push'); });
+afterEach(() => { cleanup(); jogo.atual = null; document.documentElement.style.removeProperty('--sm2-topbar-push'); });
 
 const css = readFileSync(join(__dirname, '../../index.css'), 'utf8');
 const bloco = (sel: string) => {
@@ -23,6 +25,16 @@ const dados: TopStatusBarData = { language: 'pt-BR', credits: 99999, emblems: 12
 const slots = (c: HTMLElement) => Array.from(c.querySelectorAll('[data-topbar] [data-topbar-slot]')) as HTMLElement[];
 
 describe('TopStatusBar: ordem, abreviação e rótulos', () => {
+  it('toque nos Bits mostra o ganho de hoje nos jogos contra o teto', () => {
+    const gameState = { minigameBits: { day: new Date().toDateString(), earned: 150 }, totalXP: 0 };
+    jogo.atual = { gameState };
+    const { container } = renderWithCss(
+      <TopStatusBar data={{ ...dados, language: 'en-US' }} />,
+    );
+    fireEvent.click(container.querySelector('[data-topbar-slot="bits"]')!);
+    expect(document.querySelector('[data-topbar-bits-hoje]')!.textContent).toBe('Earned today in games: 150/180');
+  });
+
   it('4 slots na ordem do dono: Bits | Energia (esq.), vazio no meio, Honra | Créditos (dir.)', () => {
     const { container } = renderWithCss(<TopStatusBar data={dados} />);
     expect(slots(container).map(s => s.getAttribute('data-topbar-slot'))).toEqual(['bits', 'energia', 'honra', 'credito']);

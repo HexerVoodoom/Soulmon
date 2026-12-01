@@ -77,8 +77,8 @@ const pt = {
     nota: 'Só Android · 18+ · Grátis para entrar.',
   },
   premios: {
-    h2: 'Prêmios do beta',
-    p: 'O conjunto Fundador: quatro itens exclusivos para todo mundo que joga o beta, liberados conforme você joga. Os dias se somam: conta cada dia em que você conclui pelo menos 1 tarefa, mesmo que não sejam seguidos. Quem já tem conta recebe os quatro de uma vez.',
+    h2: 'Prêmios do acesso antecipado',
+    p: 'O conjunto Fundador: quatro itens exclusivos para todo mundo que joga no acesso antecipado, liberados conforme você joga. Os dias se somam: conta cada dia em que você conclui pelo menos 1 tarefa, mesmo que não sejam seguidos. Quem já tem conta recebe os quatro de uma vez.',
     // [id, nome, marco que libera, texto]. Ordem de desbloqueio.
     itens: [
       ['background', 'Fundo Fundador', '1 dia com tarefa', 'Um fundo exclusivo para o seu perfil.'],
@@ -93,18 +93,18 @@ const pt = {
   faq: {
     h2: 'Perguntas frequentes',
     itens: [
-      ['Quanto custa?', 'Entrar não custa nada. O jogo tem loja, e compras dentro do beta são de teste.'],
+      ['Quanto custa?', 'Entrar não custa nada. O jogo tem loja, e compras no acesso antecipado são de teste.'],
       ['Preciso jogar todo dia?', 'Não há rotina diária obrigatória. O Google Play exige que os testadores permaneçam inscritos por 14 dias seguidos. Você pode explorar o Soulmon no seu ritmo, e qualquer feedback que compartilhar ajuda a melhorar o jogo.'],
-      ['Funciona no iPhone?', 'Não. O beta é só para Android.'],
+      ['Funciona no iPhone?', 'Não. O acesso antecipado é só para Android.'],
       ['Quem pode entrar?', 'Quem tem 18 anos ou mais e um celular Android com a Play Store.'],
-      ['Quando vou ter acesso?', 'Depois de seguir os três passos de "Como entrar", você entra no teste fechado pela Play Store.'],
-      ['O que preciso fazer depois de entrar?', 'O teste fechado da Play exige que você continue participando por 14 dias.'],
-      ['Meu progresso fica salvo?', 'Sim, o progresso fica salvo na sua conta do Soulmon e continua quando você atualiza o app. Por ser uma versão de teste, podem aparecer falhas; se algo se perder, conte para a gente.'],
+      ['Quando vou ter acesso?', 'Depois dos três passos de "Como entrar", você entra no acesso antecipado pela Play Store.'],
+      ['O que preciso fazer depois de entrar?', 'Instale pelo link da loja e use no seu ritmo. Seu feedback ajuda a moldar o lançamento.'],
+      ['Meu progresso fica salvo?', 'Sim, o progresso fica salvo na sua conta do Soulmon e continua quando você atualiza o app. Por ser acesso antecipado, podem aparecer falhas; se algo se perder, conte para a gente.'],
       ['Posso sair quando eu quiser?', 'Pode. Você decide quando sair do teste, e a exclusão da conta fica em Configurações, Seus dados. Só lembre que o Google conta 14 dias seguidos de participação.'],
       ['Preciso reportar bugs?', 'Não, é opcional. Depois da sua primeira sessão, vamos fazer uma pergunta rápida; qualquer feedback ajuda a melhorar o jogo.'],
-      ['Tem compras dentro do app?', 'O jogo tem loja, mas no beta as compras são de teste: ninguém é cobrado.'],
-      ['O que acontece depois do beta?', 'O beta é um teste fechado antes do lançamento público. Quando houver notícia sobre o lançamento, avisamos quem participou.'],
-      ['O que fazem com meus dados?', 'O e-mail serve só para o convite do beta. Para pedir a remoção, escreva do próprio endereço para ' + CONTATO + '.'],
+      ['Tem compras dentro do app?', 'O jogo tem loja, mas no acesso antecipado as compras são de teste: ninguém é cobrado.'],
+      ['O que acontece depois do acesso antecipado?', 'O acesso antecipado vem antes do lançamento oficial, em 1º de janeiro. Avisamos quem participa.'],
+      ['O que fazem com meus dados?', 'O e-mail serve só para o convite do acesso antecipado. Para pedir a remoção, escreva do próprio endereço para ' + CONTATO + '.'],
     ] as [string, string][],
   },
 };
@@ -181,8 +181,8 @@ const en: typeof pt = {
     nota: 'Android only · 18+ · Free to join.',
   },
   premios: {
-    h2: 'Beta rewards',
-    p: 'The Founder set: four exclusive items for everyone who plays the beta, unlocked as you play. Days add up: every day you complete at least one task counts, even if they are not in a row. Already have an account? You get all four at once.',
+    h2: 'Early access rewards',
+    p: 'The Founder set: four exclusive items for everyone who plays during early access, unlocked as you play. Days add up: every day you complete at least one task counts, even if they are not in a row. Already have an account? You get all four at once.',
     itens: [
       ['background', 'Founder Background', '1 day with a task', 'An exclusive background for your profile.'],
       ['moldura', 'Founder Frame', '2 days with a task', 'An exclusive frame for your portrait.'],
@@ -196,19 +196,67 @@ const en: typeof pt = {
   faq: {
     h2: 'FAQ',
     itens: [
-      ['What does it cost?', 'Joining costs nothing. The game has a shop, and purchases during the beta are test purchases.'],
+      ['What does it cost?', 'Joining costs nothing. The game has a shop, and purchases during early access are test purchases.'],
       ['Do I need to play every day?', 'No daily play schedule is required. Google Play requires testers to remain opted in for 14 consecutive days. You can explore Soulmon at your own pace, and any feedback you share helps improve the game.'],
-      ['Does it work on iPhone?', 'No. The beta is Android only.'],
+      ['Does it work on iPhone?', 'No. Early access is Android only.'],
       ['Who can join?', 'Anyone 18 or older with an Android phone that has the Play Store.'],
-      ['When will I get access?', 'After the three steps in "How to join", you enter the closed test through the Play Store.'],
-      ['What do I need to do after joining?', 'The Play closed test requires you to stay in for 14 days.'],
-      ['Will my progress be saved?', 'Yes, your progress is saved to your Soulmon account and carries on when you update the app. Because this is a test version, glitches can happen; if something gets lost, let us know.'],
+      ['When will I get access?', 'After the three steps in "How to join", you get early access through the Play Store.'],
+      ['What do I need to do after joining?', 'Install through the store link and play at your own pace. Your feedback helps shape the launch.'],
+      ['Will my progress be saved?', 'Yes, your progress is saved to your Soulmon account and carries on when you update the app. Because this is early access, glitches can happen; if something gets lost, let us know.'],
       ['Can I leave whenever I want?', 'Yes. You decide when to leave the test, and account deletion is under Settings, Your data. Just remember that Google counts 14 consecutive days of participation.'],
       ['Do I need to report bugs?', 'No, it is optional. After your first session we will ask one quick question; any feedback helps improve the game.'],
-      ['Are there in-app purchases?', 'The game has a shop, but during the beta purchases are test-only: nobody is charged.'],
-      ['What happens after the beta?', 'The beta is a closed test before the public launch. When there is news about the launch, we will let participants know.'],
-      ['What happens to my data?', 'Your email is used only for the beta invitation. To have it removed, write from that address to ' + CONTATO + '.'],
+      ['Are there in-app purchases?', 'The game has a shop, but during early access purchases are test-only: nobody is charged.'],
+      ['What happens after early access?', 'Early access comes before the official launch on January 1st. We will let participants know.'],
+      ['What happens to my data?', 'Your email is used only for the early access invitation. To have it removed, write from that address to ' + CONTATO + '.'],
     ],
+  },
+};
+
+// Cenário B (app público na Play, ver src/lib/fase.ts): só o que muda. FAQ casado pela pergunta de cima.
+export const PRODUCAO = {
+  pt: {
+    entrar: { h2: 'Como entrar', frase: 'Instale pela Play Store e comece.', play: 'Baixar na Play Store' },
+    breve: { frase: 'O acesso antecipado abre pela Play Store.', play: 'Disponível em breve na Google Play', quando: 'Em breve: o acesso antecipado abre pela Play Store.', steam: 'No Android, o acesso antecipado chega em breve.' },
+    steam: {
+      eyebrow: 'PLAY STORE 01/01/2027 · STEAM EM JANEIRO', h2: 'Seu Soulmon também no computador.',
+      p: 'A versão Steam, para Windows, vai levar o seu Soulmon para a área de trabalho.',
+      itens: ['Seu Soulmon caminha sobre a barra de tarefas do Windows', 'O app abre em uma janela com formato de celular', 'Leve para passear ou envie para casa'],
+      nota: 'No Android, o acesso antecipado já está aberto.',
+      faq: ['Tem versão para computador?', 'A versão Steam, para Windows, está prevista para janeiro de 2027.'] as [string, string],
+    },
+    faq: {
+      'Quanto custa?': ['Quanto custa?', 'Entrar não custa nada. O modo grátis vai do ovo ao primeiro estágio, com um personagem de demonstração. A criatura gerada pelo Oráculo e as evoluções fazem parte de uma compra única. Há outras compras opcionais com dinheiro real, entre elas cosméticos.'],
+      'Preciso jogar todo dia?': ['Preciso jogar todo dia?', 'Não há rotina diária obrigatória. Explore o Soulmon no seu ritmo; qualquer feedback ajuda a melhorar o jogo.'],
+      'Funciona no iPhone?': ['Funciona no iPhone?', 'Não. Por enquanto é só para Android.'],
+      'Quando vou ter acesso?': ['Quando vou ter acesso?', 'Agora: é só instalar pela Play Store.'],
+      'O que fazem com meus dados?': ['O que fazem com meus dados?', 'O site mede visitas e cliques sem cookies e não pede seu e-mail. Quem se cadastrou antes pode pedir a remoção escrevendo do próprio endereço para ' + CONTATO + '.'],
+      'O que preciso fazer depois de entrar?': ['O que preciso fazer depois de instalar?', 'Crie seu Soulmon e use no seu ritmo. Seu feedback ajuda a moldar o lançamento.'],
+      'Posso sair quando eu quiser?': ['Posso sair quando eu quiser?', 'Pode. A exclusão da conta fica em Configurações, Seus dados.'],
+      'Tem compras dentro do app?': ['Tem compras dentro do app?', 'Sim. A compra única libera a criatura gerada pelo Oráculo e as evoluções. A loja também tem compras opcionais com dinheiro real, entre elas cosméticos.'],
+      'O que acontece depois do acesso antecipado?': ['O que vem depois do acesso antecipado?', 'O lançamento oficial, em 1º de janeiro. Avisamos quem participa.'],
+    } as Record<string, [string, string]>,
+  },
+  en: {
+    entrar: { h2: 'How to join', frase: 'Install from the Play Store and start.', play: 'Get it on Google Play' },
+    breve: { frase: 'Early access opens through the Play Store.', play: 'Coming soon to Google Play', quando: 'Soon: early access opens through the Play Store.', steam: 'Early access is coming soon on Android.' },
+    steam: {
+      eyebrow: 'PLAY STORE JAN 1ST, 2027 · STEAM IN JANUARY', h2: 'Your Soulmon on your computer too.',
+      p: 'The Steam version for Windows will bring your Soulmon to your desktop.',
+      itens: ['Your Soulmon walks along the Windows taskbar', 'The app opens in a phone-shaped window', 'Take it for a stroll or send it home'],
+      nota: 'Early access is open now on Android.',
+      faq: ['Is there a computer version?', 'The Steam version, for Windows, is planned for January 2027.'] as [string, string],
+    },
+    faq: {
+      'What does it cost?': ['What does it cost?', 'Joining costs nothing. Free mode goes from the egg to the first stage, with a demo character. The Oracle-generated creature and the evolutions are part of a one-time purchase. There are other optional real-money purchases, including cosmetics.'],
+      'Do I need to play every day?': ['Do I need to play every day?', 'No daily play schedule is required. Explore Soulmon at your own pace; any feedback helps improve the game.'],
+      'Does it work on iPhone?': ['Does it work on iPhone?', 'No. It is Android only for now.'],
+      'When will I get access?': ['When will I get access?', 'Now: just install it from the Play Store.'],
+      'What happens to my data?': ['What happens to my data?', 'The site measures visits and clicks without cookies and does not ask for your email. If you signed up before, you can ask for removal by writing from that address to ' + CONTATO + '.'],
+      'What do I need to do after joining?': ['What do I do after installing?', 'Create your Soulmon and play at your own pace. Your feedback helps shape the launch.'],
+      'Can I leave whenever I want?': ['Can I leave whenever I want?', 'Yes. Account deletion is under Settings, Your data.'],
+      'Are there in-app purchases?': ['Are there in-app purchases?', 'Yes. A one-time purchase unlocks the Oracle-generated creature and the evolutions. The shop also has optional real-money purchases, including cosmetics.'],
+      'What happens after early access?': ['What comes after early access?', 'The official launch, on January 1st. We will let participants know.'],
+    } as Record<string, [string, string]>,
   },
 };
 

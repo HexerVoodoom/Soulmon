@@ -123,8 +123,8 @@ export function GuideModal({ isOpen, onClose, language = 'en-US' }: GuideModalPr
               ditos — com a permanência primeiro, que é a que não pede descer. */}
           <p style={para}>
             {L(
-              `Para chegar ao Ultra, primeiro libere as ${ULTRA_MEGA_IDS.length} Megas (poder, harmonia e benevolência). Só depois disso a barra do Ultra começa a encher, e ela pede ${ULTRA_PATIENCE_POINTS} passos como mega.`,
-              `To reach the Ultra, first unlock all ${ULTRA_MEGA_IDS.length} Megas (power, harmony and benevolence). Only after that does the Ultra bar start filling, and it asks for ${ULTRA_PATIENCE_POINTS} steps as a mega.`,
+              `Para chegar ao Ultra, a barra do Ultra enche desde a primeira Mega e soma os passos de qualquer uma delas (trocar não recomeça). Ele abre quando houver ${ULTRA_PATIENCE_POINTS} passos como Mega e as ${ULTRA_MEGA_IDS.length} Megas (poder, harmonia e benevolência) liberadas.`,
+              `To reach the Ultra, the Ultra bar fills from your first Mega and adds up steps from any of them (switching never starts over). It opens once you have ${ULTRA_PATIENCE_POINTS} steps as a Mega and all ${ULTRA_MEGA_IDS.length} Megas (power, harmony and benevolence) unlocked.`,
             )}
           </p>
           {/* Renascimento: o degrau depois do topo. Fica logo abaixo do Ultra
@@ -198,8 +198,8 @@ export function GuideModal({ isOpen, onClose, language = 'en-US' }: GuideModalPr
           </p>
           <p style={para}>
             {L(
-              `Sumiu por ${ABSENCE_FORGIVENESS_DAYS} dias ou mais? Voltar não custa nada. Toda segunda seu Soulmon recupera ${WEEKLY_RELIEF_HEARTS} coração. O relatório diário diz qual pausa segurou o dia.`,
-              `Away for ${ABSENCE_FORGIVENESS_DAYS} days or more? Coming back costs nothing. Every Monday it recovers ${WEEKLY_RELIEF_HEARTS} of a heart. The daily report says which pause held the day.`,
+              `Sumiu por ${ABSENCE_FORGIVENESS_DAYS} dias ou mais? O que custa não é voltar, é o tempo sem jogar: a fome pode tirar até 1 coração. Tarefas perdidas não tiram corações. Toda segunda seu Soulmon recupera ${WEEKLY_RELIEF_HEARTS} coração. O relatório diário diz qual pausa segurou o dia.`,
+              `Away for ${ABSENCE_FORGIVENESS_DAYS} days or more? Coming back is not what costs; time away from the game can: hunger may take up to 1 heart. Missed tasks cost no hearts. Every Monday it recovers ${WEEKLY_RELIEF_HEARTS} of a heart. The daily report says which pause held the day.`,
             )}
           </p>
           <p style={para}>
@@ -242,8 +242,8 @@ export function GuideModal({ isOpen, onClose, language = 'en-US' }: GuideModalPr
           </p>
           <p style={para}>
             {L(
-              `NÃO dá energia direto e NÃO cura coração. Fome não custa nada além da energia parada. Até ${FOOD_LIMIT_PER_HOUR} vezes por hora.`,
-              `It does NOT give energy directly or heal hearts. Hunger costs nothing beyond paused energy. Up to ${FOOD_LIMIT_PER_HOUR} times an hour.`,
+              `NÃO dá energia direto e NÃO cura coração. Fome para a energia e, se durar, tira meio coração a cada 12 h. Até ${FOOD_LIMIT_PER_HOUR} vezes por hora.`,
+              `It does NOT give energy directly or heal hearts. Hunger pauses energy and, if it lasts, takes half a heart every 12 h. Up to ${FOOD_LIMIT_PER_HOUR} times an hour.`,
             )}
           </p>
           <p style={para}>

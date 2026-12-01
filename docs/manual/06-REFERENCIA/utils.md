@@ -10,7 +10,7 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 
 ## Índice por família
 
-**Cuidado (corações, comida, ritmo, sono, renascimento)** — [`adventure.ts`](#srcutilsadventurets), [`anniversary.ts`](#srcutilsanniversaryts), [`bond.ts`](#srcutilsbondts), [`branchMigration.ts`](#srcutilsbranchmigrationts), [`careCaps.ts`](#srcutilscarecapsts), [`carePattern.ts`](#srcutilscarepatternts), [`careRules.ts`](#srcutilscarerulests), [`careUpdaters.ts`](#srcutilscareupdatersts), [`collectionDates.ts`](#srcutilscollectiondatests), [`completionUndo.ts`](#srcutilscompletionundots), [`taskUncomplete.ts`](#srcutilstaskuncompletets), [`dayKeyLabel.ts`](#srcutilsdaykeylabelts), [`demoMode.ts`](#srcutilsdemomodets), [`demoStart.ts`](#srcutilsdemostartts), [`embedMode.ts`](#srcutilsembedmodets), [`dailyReset.ts`](#srcutilsdailyresetts), [`trocaLateral.ts`](#srcutilstrocalateralts), [`evolutionForecast.ts`](#srcutilsevolutionforecastts), [`evolutionTarget.ts`](#srcutilsevolutiontargetts), [`firstDay.ts`](#srcutilsfirstdayts), [`memories.ts`](#srcutilsmemoriests), [`mood.ts`](#srcutilsmoodts), [`nightmares.ts`](#srcutilsnightmarests), [`passives.ts`](#srcutilspassivests), [`petBounce.ts`](#srcutilspetbouncets), [`petName.ts`](#srcutilspetnamets), [`petNeeds.ts`](#srcutilspetneedsts), [`petStage.ts`](#srcutilspetstagets), [`petVoice.ts`](#srcutilspetvoicets), [`talentoVoice.ts`](#srcutilstalentovoicets), [`poopDrain.ts`](#srcutilspoopdraints), [`rebirth.ts`](#srcutilsrebirthts), [`restWindow.ts`](#srcutilsrestwindowts), [`premiumFood.ts`](#srcutilspremiumfoodts), [`specialItemUse.ts`](#srcutilsspecialitemusets), [`steps.ts`](#srcutilsstepsts), [`welcomeBack.ts`](#srcutilswelcomebackts)
+**Cuidado (corações, comida, ritmo, sono, renascimento)** — [`adventure.ts`](#srcutilsadventurets), [`anniversary.ts`](#srcutilsanniversaryts), [`bond.ts`](#srcutilsbondts), [`branchMigration.ts`](#srcutilsbranchmigrationts), [`careCaps.ts`](#srcutilscarecapsts), [`carePattern.ts`](#srcutilscarepatternts), [`cenaArte.ts`](#srcutilscenaartets), [`careRules.ts`](#srcutilscarerulests), [`careUpdaters.ts`](#srcutilscareupdatersts), [`collectionDates.ts`](#srcutilscollectiondatests), [`completionUndo.ts`](#srcutilscompletionundots), [`taskUncomplete.ts`](#srcutilstaskuncompletets), [`dayKeyLabel.ts`](#srcutilsdaykeylabelts), [`demoMode.ts`](#srcutilsdemomodets), [`demoStart.ts`](#srcutilsdemostartts), [`embedMode.ts`](#srcutilsembedmodets), [`dailyReset.ts`](#srcutilsdailyresetts), [`trocaLateral.ts`](#srcutilstrocalateralts), [`evolutionForecast.ts`](#srcutilsevolutionforecastts), [`evolutionTarget.ts`](#srcutilsevolutiontargetts), [`firstDay.ts`](#srcutilsfirstdayts), [`memories.ts`](#srcutilsmemoriests), [`mood.ts`](#srcutilsmoodts), [`nightmares.ts`](#srcutilsnightmarests), [`passives.ts`](#srcutilspassivests), [`petBounce.ts`](#srcutilspetbouncets), [`petName.ts`](#srcutilspetnamets), [`petNeeds.ts`](#srcutilspetneedsts), [`petStage.ts`](#srcutilspetstagets), [`petVoice.ts`](#srcutilspetvoicets), [`talentoVoice.ts`](#srcutilstalentovoicets), [`poopDrain.ts`](#srcutilspoopdraints), [`rebirth.ts`](#srcutilsrebirthts), [`restWindow.ts`](#srcutilsrestwindowts), [`premiumFood.ts`](#srcutilspremiumfoodts), [`specialItemUse.ts`](#srcutilsspecialitemusets), [`steps.ts`](#srcutilsstepsts), [`welcomeBack.ts`](#srcutilswelcomebackts)
 **Tarefas e hábitos** — [`categoryExamples.ts`](#srcutilscategoryexamplests), [`goalToCategory.ts`](#srcutilsgoaltocategoryts), [`habitCreate.ts`](#srcutilshabitcreatets), [`habitRhythm.ts`](#srcutilshabitrhythmts), [`quickAdd.ts`](#srcutilsquickaddts), [`rituals.ts`](#srcutilsritualsts), [`taskSuggestions.ts`](#srcutilstasksuggestionsts), [`taskTriage.ts`](#srcutilstasktriagets), [`tinyOffer.ts`](#srcutilstinyofferts), [`weekBalance.ts`](#srcutilsweekbalancets)
 **Economia (moedas, loja, monetização)** — [`backgrounds.ts`](#srcutilsbackgroundsts), [`cosmeticosNovos.ts`](#srcutilscosmeticosnovosts), [`cosmeticosNovosCores.ts`](#srcutilscosmeticosnovoscorests), [`honraDecor.ts`](#srcutilshonradecorts), [`cristalFundador.ts`](#srcutilscristalfundadorts), [`fundador.ts`](#srcutilsfundadorts), [`fundadorCatalogo.ts`](#srcutilsfundadorcatalogots), [`currencies.ts`](#srcutilscurrenciests), [`entitlements.ts`](#srcutilsentitlementsts), [`mercadoCatalog.ts`](#srcutilsmercadocatalogts), [`missions.ts`](#srcutilsmissionsts), [`monetization.ts`](#srcutilsmonetizationts), [`offerMoment.ts`](#srcutilsoffermomentts), [`playBilling.ts`](#srcutilsplaybillingts), [`priceLabel.ts`](#srcutilspricelabelts), [`seasons.ts`](#srcutilsseasonsts), [`shop.ts`](#srcutilsshopts), [`shopBuy.ts`](#srcutilsshopbuyts), [`weeklyMissions.ts`](#srcutilsweeklymissionsts)
 **Jogos (arena, masmorra, torneio)** — [`arena.ts`](#srcutilsarenats), [`arenaSorteio.ts`](#srcutilsarenasorteiots), [`arenaComponentes.ts`](#srcutilsarenacomponentests), [`arenaTema.ts`](#srcutilsarenatemats), [`dungeon.ts`](#srcutilsdungeonts), [`profissaoMasmorra.ts`](#srcutilsprofissaomasmorrats), [`dungeonScenes.ts`](#srcutilsdungeonscenests), [`visorScenes.ts`](#srcutilsvisorscenests), [`fxArt.ts`](#srcutilsfxartts), [`tournamentSeason.ts`](#srcutilstournamentseasonts), [`tournamentTiers.ts`](#srcutilstournamenttiersts)
@@ -317,6 +317,11 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 **Avisos do arquivo:**
 - ⚠️ Mover o teto para o save fecha o furo só ENQUANTO os dois aparelhos estiverem no MESMO save — dois aparelhos escrevendo em paralelo ainda dependem de save confiável na nuvem (fatia 1, não fechada).
 **Regra de negócio:** Os tetos de carinho (1 coração/dia) e comida (6/hora) vivem no SAVE, não no aparelho. [02-REGRAS-DE-NEGOCIO.md](../02-REGRAS-DE-NEGOCIO.md).
+
+### `src/utils/cenaArte.ts`
+**Dono de:** a caixa da arte do cenário da Home dentro da composição do palco.
+**Exports:**
+- `function cenaArteCaixa(janela: number, desce: number): { top: number; height: number }` — a arte cresce até o topo da janela do palco sem mover a linha do chão (`GROUND_Y`).
 
 ### `src/utils/carePattern.ts`
 **Dono de:** Lê o histórico de conclusões e classifica o ritmo de cuidado (Constante/Explosivo/Equilibrado) — desempate de galho de evolução.
@@ -855,6 +860,17 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 **Exports:** `CosmeticoKind`, `CosmeticoNovo` (tipos) · `COSMETICOS_PLANEJADOS` (todas as 108) · `COSMETICOS_NOVOS` (só as com arte) · `ARTE_BG_NOVOS` · `ARTE_DECOR_NOVOS` · `DECOR_ART_SCALE` (caixa × 3, tapete × 2).
 **Chamado por:** `src/utils/shop.ts` (itens `bg`/`furniture`), `src/utils/frames.ts` (molduras de loja), `src/utils/backgrounds.ts` (`PET_BACKGROUNDS`), `src/utils/decorArt.ts` (`DECOR_ART`), `src/utils/decorPrices.ts` (`DECOR_PRICE_TABLE`).
 **Régua:** `src/utils/cosmeticosNovos.test.ts` (ids, preços, slots, arte 1:1), `src/utils/decorPrices.test.ts`, `src/assets/arteDono20261004.contract.test.ts`, `src/assets/artMaps.contract.test.ts`, `functions/api/feiraLoja.paridade.test.js`, `src/utils/avatar.test.ts` (paridade de `functions/api/_frames.js`).
+
+### `src/utils/betaTester.ts`
+**Dono de:** o id definitivo da moldura de avatar de beta tester (`beta-tester-moldura`); módulo mínimo do chunk de entrada.
+**Exports:** `BETA_AVATAR_FRAME_ID`.
+**Chamado por:** `mensageiro.ts`, `components/ui/AvatarFrame.tsx`, `betaTesterCatalogo.ts`. Espelho: `functions/api/_betaTester.js`.
+**Régua:** `src/utils/mensageiro.betaTester.test.ts`, `functions/api/cartas.betaTester.test.js`.
+
+### `src/utils/betaTesterCatalogo.ts`
+**Dono de:** o catálogo visual da moldura de beta tester (origem `event`, nunca à venda; o seletor só a mostra para quem a tem).
+**Exports:** `BETA_TESTER_MOLDURA`.
+**Chamado por:** `catalogosNovos.ts`. **Régua:** `src/utils/mensageiro.betaTester.test.ts`.
 
 ### `src/utils/cristalFundador.ts`
 **Dono de:** o Cristal Fundador / Founder Crystal (`furn-cristal-fundador`): cosmético de concessão, `kind: 'furniture'`, espaço `floor-right`, `fits: 'any'`, **nunca à venda** (fora de `SHOP_ITEMS`/`TOURNAMENT_ITEMS`, `price: 0`, `unlock` de missão inexistente; entra por `injetarConcessoes` em `shop.ts`). Sempre aceso (`decorLuz.ts`, modo `sempre`), com a arte `assets/decor/furn-cristal-fundador.png` (168×168) e o fogo turquesa `assets/decor-fx/furn-cristal-fundador-chama.png` (folha 5×168, ~140 ms/quadro). Sem campo nem chave nova no save. **A entrega por progressão (Fundo/Moldura/Retrato/Cristal) ainda não existe: aguarda decisão do dono.**
@@ -3556,6 +3572,12 @@ Dono do REGISTRO §209 (31/10/2026): `resetAlignmentPoints` (zera `powerPoints`/
 **Dono de:** as FORMAS JÁ VISTAS dos Soulmon de outros jogadores na Biblioteca (REGISTRO §210, 31/10/2026): `{ [idDoJogador]: SeenForm[] }` na chave `STORAGE_KEYS.LIBRARY_FORMS`, só no aparelho (não vai no save em nuvem). Dedupe por estágio + URL, no máximo 8 formas por criatura, URL só de host permitido (`isSafeSpriteSrc`), leitura tolerante a lixo; junta com o histórico do amigo vindo de `community.js?action=forms`.
 **Consumidores:** `LibraryPage.tsx` (grava a forma atual ao carregar a lista e abre o modal com todas).
 
+### `src/utils/preloadImage.ts`
+**Dono de:** a pré-carga (download + `decode`) de imagem antes de ela entrar na tela (§P-PRECARGA-ROUND). Erro silencioso.
+**Exports:** `preloadImages(fontes)` — URL ou `background` CSS; nunca rejeita.
+**Chamado por:** `src/components/ArenaGame.tsx`, `src/components/DungeonGame.tsx`
+**Régua:** `preloadImage.test.ts`
+
 ### `src/utils/premiumFood.ts`
 **Dono de:** A COMIDA PREMIUM (chave de inventário `emoji + ★`, números, tetos por dia/semana, drop determinístico) — dono único; o USO mora em `specialItemUse.ts` e o drop em `careRules.completeTask`.
 **Exports:**
@@ -4405,13 +4427,7 @@ Textos das recusas do Soulsmith (EN/PT); só a tela lazy os lê. Sincronização
 ### `src/utils/feedbackClient.ts`
 **Dono de:** o envio do modal de feedback da Home a `POST /api/feedback`. Só tipo, texto e diagnóstico não pessoal (versão, build, plataforma, idioma); `Authorization` só quando há login (limite por conta no servidor).
 **Exports:** `FeedbackType`, `FEEDBACK_TYPES`, `FEEDBACK_MAX` (2000), `buildFeedbackPayload(type, message, language)`, `sendFeedback(type, message, language, fetchImpl?)` → `{ ok, delivered }` ou `{ ok: false, reason: invalid | rate | server | network }`; nunca lança.
-**Quem usa:** `components/nav/HomeFeedbackButton.tsx`.
-
-### `src/utils/feedbackFlag.ts`
-**Dono de:** a flag de versão do botão de feedback/bug da Home (24/11/2026): visível por padrão (beta); `VITE_HIDE_FEEDBACK_BUTTON=1` (ou `true`) o esconde só na versão final. Não toca o save.
-**Exports:** `isFeedbackButtonVisible()`.
-**Quem usa:** `components/nav/HomeFeedbackButton.tsx`.
-**Régua:** `components/nav/HomeFeedbackButton.flag.render.test.tsx`.
+**Quem usa:** `components/BugReportRow.tsx`.
 
 ### `src/utils/recargaPorChunk.ts`
 
@@ -5038,6 +5054,8 @@ Dono da regra "OU ampulheta OU relógio" das criaturas de tempo (§324): `umMoti
 
 **Dono de:** o que um item dá (`nominalEffect`), o que entra neste save (`applyItem`, `previewItem`) e os textos PT/EN (`effectLines`, `effectNotes`, `effectSummary`, `dishGivesText`). Não tem número próprio: roda `applyFeed`/`applySpecialItem` e compara. **Régua:** `src/utils/itemEffects.test.ts`.
 
+**30/11/2026 (dono):** a fome aparece em valor bruto na unidade da barra (0..3; +1,5 / +3), sem "%": `HUNGER_TOKEN` marca o lugar do ícone e `hungerWords` o troca pela palavra em superfície só de texto (desktop). `shop.ts › isFoodKey` diz o que é comida.
+
 ### `src/utils/dishEffectText.ts` (29/11/2026)
 
 **Dono de:** `effectText`, o efeito do prato em texto (reexportado por `utils/restaurantCopy.ts`).
@@ -5053,9 +5071,23 @@ Dono da regra "OU ampulheta OU relógio" das criaturas de tempo (§324): `umMoti
 
 Toque na notificação → tela (29/11/2026). `sanitizeDestination` (lista fechada; desconhecido = Home), `destinationFromUrl` (`?dest=`), `DESTINATION_LOT` e `emitNotificationDestination`. Régua: `notificationRoute.test.ts`.
 
+### `src/utils/earlyAccess.ts`
+
+**Dono de:** os prêmios por dias ativos do early access (01 a 31/12/2026): ids, marcos, aplicação da resposta do servidor, popups pendentes. O cliente nunca concede sozinho.
+**Chamado por:** `App.tsx`, `GameStateContext.tsx`, `cloudSave.ts`. **Régua:** `src/utils/earlyAccess.test.ts`, `functions/api/earlyAccess.test.js`.
+
+### `src/utils/earlyAccessCatalogo.ts`
+
+**Dono de:** o catálogo visual (chunk lazy) dos prêmios do early access: fundo, moldura, decoração animada.
+**Chamado por:** `catalogosNovos.ts`. **Régua:** `src/assets/artMaps.contract.test.ts`.
+
 ### `src/utils/loadingSazonal.ts`
 **Dono de:** qual arte as telas de carregamento usam no mês (virada UTC de `arenaSeasonKey`): `indexarArtes`, `ARTES_SAZONAIS`, `mesDaTemporada`, `arteDoMes`, `aquecerArtesDoMes`. Arquivos `assets/brand/sazonal/loading-MM.webp` e `loading-dicas-MM.webp`.
 **Chamado por:** `IntroScreen.tsx`, `loading/TelaDoMes.tsx`, `loading/LoadingComDicas.tsx`. **Régua:** `loadingSazonal.test.ts`.
+
+### `src/utils/loadingMinimo.ts`
+**Dono de:** o tempo mínimo de uma tela de loading (`MINIMO_LOADING_MS`, 2 s; não soma com carga lenta): `restaDoMinimo`, `esperar`.
+**Chamado por:** `main.tsx` (splash), `loading/TelaDoMes.tsx`, `loading/LoadingComDicas.tsx`. **Régua:** `loading/LoadingComDicas.render.test.tsx`.
 
 ### `src/utils/dicasDeLoading.ts`
 **Dono de:** os textos PT e EN das dicas de carregamento (`DICAS`) e o rodízio (`proximaDica`). Só regras reais; cada dica cita o dono da regra em comentário.

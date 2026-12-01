@@ -75,6 +75,7 @@ import { tileElementName } from '../utils/match3Pvp';
 import { DungeonPotionsModal } from './DungeonPotionsModal';
 import { deixarPocoes, devolverPocoes, pocoesDoJogador, potionsTotal, recolherPocoes, type PotionStock } from '../utils/dungeonPotions';
 import { combatSceneBgDaCamada } from '../utils/combatArt';
+import { preloadImages } from '../utils/preloadImage';
 import { jeitoDaProfissao, fraseDaProfissao, jeitoParaPve } from '../utils/profissaoMasmorra';
 import { useGameStateOptional } from '../contexts/GameStateContext';
 import { companheiroDoEstado } from '../utils/companheiroInvocado';
@@ -367,6 +368,15 @@ export function DungeonGame({ evolutionStage, demoCharacterId, petElement, skill
   /** A onda de uma CAMADA: a força é a do andar EFETIVO (`effectiveFloor`: a zona de conforto do Lv luta no andar 1);
       o sabor e a semente da luta saem da camada de verdade, para duas camadas da zona não repetirem a mesma luta. */
   const waveOf = (layer: number) => dungeonWaveOf(runSeedRef.current, layer, nivelJogador, evolutionStage);
+  // Durante a camada N, baixa e decodifica o resto da escada dela e a arte da próxima camada de combate (a mesma de `avancar`).
+  useEffect(() => {
+    if (phase !== 'fight') return;
+    const prox = riftCombatLayer(floor + 1);
+    void preloadImages([
+      combatSceneBgDaCamada(elementoDaCamada(prox), prox),
+      ...[...enemies, ...(prox <= DUNGEON_MAX_LAYER ? waveOf(prox) : [])].map(e => e.sprite),
+    ]);
+  }, [phase, floor, enemies]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /* 🔋 ENERGIA, TETO E RECORDE (REGISTRO §31). Sem provider (demo, testes) não há save: nada é cobrado nem fecha. */
   const recorde = sanitizeDepthRecord(gs?.dungeonDepthRecord);
@@ -1066,7 +1076,7 @@ export function DungeonGame({ evolutionStage, demoCharacterId, petElement, skill
     <GameRoot moldura={{ tela: 'fenda', title: isPt ? 'Fenda' : 'Rift' }}>
       {portalToast && (
         <div role="status" data-rift-portal-toast onClick={() => setPortalToast(false)} style={{
-          position: 'fixed', zIndex: 150, left: '50%', transform: 'translateX(-50%)', top: 'calc(env(safe-area-inset-top, 0px) + 12px)', maxWidth: 'min(92vw, 420px)', minHeight: 44,
+          position: 'fixed', zIndex: 150, left: '50%', transform: 'translateX(-50%)', bottom: 'var(--sm-toast-bottom)', maxWidth: 'min(92vw, 420px)', minHeight: 44,
           padding: '10px 16px', boxSizing: 'border-box', cursor: 'pointer', background: 'rgba(15,42,41,.96)', color: '#E9F5F2', border: '2px solid var(--sm2-gold-fill)', borderRadius: 16,
           boxShadow: '0 6px 18px rgba(0,0,0,.45)', font: '500 14px/1.35 var(--sm2-font-text)', textAlign: 'center', display: 'flex', alignItems: 'center',
         }}>{riftMapCopy(isPt).portalUnlockedToast}</div>

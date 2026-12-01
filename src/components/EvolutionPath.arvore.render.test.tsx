@@ -103,9 +103,9 @@ describe('árvore do Centro de Evolução', () => {
   it('glow da forma atual: Harmonia azul `#009ED8`; o ouro da Benevolência (`#F2C230`) é const própria do glow', () => {
     renderWithCss(<EvolutionPath {...props} currentStageId="champion-harmony" />);
     const atual = screen.getByTestId('sm-no-champion-harmony').querySelector('button[data-soul-node]') as HTMLElement;
-    // Com o aro de arte (spec §25.1) o brilho sai do aro: a cor chega por `--sm2-no-cor`, sem o halo da caixa.
-    expect(atual.querySelector<HTMLElement>('img[data-node-slot]')!.style.getPropertyValue('--sm2-no-cor').toLowerCase()).toMatch(/0, 158, 216|#009ed8/);
-    expect(atual.style.boxShadow).toBe('');
+    // 30/11/2026 (dono): a árvore usa só o círculo, sem aro de arte; o brilho é o halo da caixa.
+    expect(document.querySelector('[data-testid="sm-arvore"] img[data-node-slot]')).toBeNull();
+    expect(atual.style.boxShadow).not.toBe('');
     expect(readFileSync(resolve(__dirname, './EvolutionPath.tsx'), 'utf8')).toContain("benevolence: '#F2C230'");
   });
 

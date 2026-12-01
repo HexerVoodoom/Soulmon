@@ -1,2 +1,23 @@
 / /beta/ 302
 /en/ /beta/en/ 302
+# Entrada direta pela Play (dono, 29/11): versoes e cartas antigas abrem a pagina principal.
+/beta/b /beta/ 302
+/beta/b/* /beta/ 302
+/beta/en/b /beta/en/ 302
+/beta/en/b/* /beta/en/ 302
+/beta/c /beta/ 302
+/beta/c/* /beta/ 302
+/beta/en/c /beta/en/ 302
+/beta/en/c/* /beta/en/ 302
+/beta/d /beta/ 302
+/beta/d/* /beta/ 302
+/beta/en/d /beta/en/ 302
+/beta/en/d/* /beta/en/ 302
+/beta/carta/pt /beta/ 302
+/beta/carta/pt.html /beta/ 302
+/beta/carta/email-pt /beta/ 302
+/beta/carta/email-pt.html /beta/ 302
+/beta/carta/en /beta/en/ 302
+/beta/carta/en.html /beta/en/ 302
+/beta/carta/email-en /beta/en/ 302
+/beta/carta/email-en.html /beta/en/ 302

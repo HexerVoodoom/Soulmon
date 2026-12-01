@@ -14,6 +14,12 @@ import { ELEMENTOS_CURADOS, curatedComponents } from './elementosCurados';
 import { DERIVED_ELEMENT_PAIRS } from './soulProfile/derivedElements';
 import { CLASS_ELEMENT_ORDER } from './soulProfile/types';
 import POOL_JSON from './soulProfile/bestiary/pool.json';
+import { ARENA_FOES as ARENA_FOES_REF } from './arena';
+
+// §543: estes gates medem equilíbrio (build, família, perícia) na RÉGUA do chefe de antes (1,20/0,495, Fase 1), onde os limites
+// foram calibrados. O chefe do jogo ficou mais fraco no começo por decisão do dono; a dificuldade por Fase é medida em `arena.escada.test.ts`.
+Object.assign(ARENA_FOES_REF.boss, { hp: 1.2, power: 0.495 });
+
 
 vi.setConfig({ testTimeout: 300_000 });
 

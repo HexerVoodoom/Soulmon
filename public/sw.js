@@ -1,6 +1,6 @@
 // Soulmon Service Worker — cache-first for static assets
 
-const CACHE_VERSION = 'v266';
+const CACHE_VERSION = 'v268';
 const STATIC_CACHE = `soulmon-static-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `soulmon-runtime-${CACHE_VERSION}`;
 /**
@@ -15,7 +15,10 @@ const RUNTIME_CACHE = `soulmon-runtime-${CACHE_VERSION}`;
  * Trocar o NOME deste cache (v1 → v2) é o único jeito de esvaziá-lo de propósito.
  */
 const ASSET_CACHE = 'soulmon-assets-v1';
-const ASSET_CACHE_MAX = 6000;
+/** Folga acima do índice do pré-download (6613 arquivos em 30/11/2026); `prefetchIndex.contract.test.ts` impede o índice de encostar. */
+const ASSET_CACHE_MAX = 12000;
+/** Sons (`/sounds/*`, sem hash no nome): o índice pede `?h=<hash do conteúdo>`; só esse pedido grava, e troca a versão anterior. */
+const SOUND_CACHE = 'soulmon-sounds-v1';
 /** Nome com hash de conteúdo (`cenario-AbC123xY.webp`): imutável, pode ir para o ASSET_CACHE. */
 const temHash = (pathname) => /-[A-Za-z0-9_-]{8,}\.[a-z0-9]+$/.test(pathname);
 const cacheDoAsset = (pathname) => (temHash(pathname) ? ASSET_CACHE : STATIC_CACHE);
@@ -34,13 +37,69 @@ function migrarParaAcervo(nomes) {
   ))).catch(() => undefined);
 }
 
-/** Melhor-esforço: mantém o ASSET_CACHE abaixo do teto apagando os mais antigos (ordem de inserção). */
+/**
+ * Melhor-esforço: mantém o ASSET_CACHE abaixo do teto apagando os mais antigos (ordem de inserção) que NÃO estão no
+ * índice do deploy atual. Sem índice (offline/erro) não apaga nada: melhor passar do teto do que apagar o que vale.
+ */
 function podarAcervo() {
   return caches.open(ASSET_CACHE).then((c) => c.keys().then((keys) => {
     const sobra = keys.length - ASSET_CACHE_MAX;
     if (sobra <= 0) return undefined;
-    return Promise.all(keys.slice(0, sobra).map((k) => c.delete(k).catch(() => false)));
+    return fetch('/prefetch-index.json', { cache: 'no-store' }).then((r) => r.json()).then((idx) => {
+      const atuais = new Set([...idx.essencial, ...idx.resto].map(([u]) => u));
+      const velhos = keys.filter((k) => !atuais.has(new URL(k.url).pathname));
+      return Promise.all(velhos.slice(0, sobra).map((k) => c.delete(k).catch(() => false)));
+    });
   })).catch(() => undefined);
+}
+
+/** Pedido `Range` sobre a cópia inteira guardada: o `<audio>` offline recebe o 206 que espera. */
+function fatiar(res, range) {
+  return res.blob().then((blob) => {
+    const total = blob.size;
+    const m = /^bytes=(\d*)-(\d*)$/.exec(range);
+    const ini = m && m[1] ? Number(m[1]) : m && m[2] ? Math.max(0, total - Number(m[2])) : NaN;
+    const fim = m && m[1] && m[2] ? Math.min(Number(m[2]), total - 1) : total - 1;
+    if (!(ini <= fim)) return new Response('', { status: 416, headers: { 'Content-Range': `bytes */${total}` } });
+    return new Response(blob.slice(ini, fim + 1), {
+      status: 206,
+      headers: {
+        'Content-Type': res.headers.get('content-type') || '',
+        'Content-Range': `bytes ${ini}-${fim}/${total}`,
+        'Content-Length': String(fim - ini + 1),
+        'Accept-Ranges': 'bytes',
+      },
+    });
+  });
+}
+
+/** Grava a cópia inteira sob `?h=` e só então tira a versão anterior do mesmo arquivo. */
+function guardarSom(request, res) {
+  return caches.open(SOUND_CACHE).then((c) => c.put(request, res).then(() =>
+    c.keys(request, { ignoreSearch: true }).then((ks) => Promise.all(ks.filter((k) => k.url !== request.url).map((k) => c.delete(k)))),
+  )).catch(() => undefined);
+}
+
+/** `/sounds/*`: cópia guardada primeiro; sem ela, a rede como antes (Range e música em streaming passam sem gravar). */
+function responderSom(event, request, url) {
+  const range = request.headers.get('range');
+  const versionado = url.searchParams.has('h');
+  return caches.open(SOUND_CACHE)
+    .then((c) => c.match(request, { ignoreSearch: !versionado }))
+    .catch(() => undefined)
+    .then((hit) => {
+      if (hit) return range ? fatiar(hit, range) : hit;
+      if (range || (!versionado && /^\/sounds\/(tema|musica)-/.test(url.pathname))) return fetch(request);
+      return fetch(request).then((res) => {
+        const html = /text\/html/i.test((res.headers && res.headers.get('content-type')) || '');
+        if (cacheavel(res) && !html) {
+          const clone = res.clone();
+          if (versionado) event.waitUntil(guardarSom(request, clone));
+          else caches.open(RUNTIME_CACHE).then((c) => c.put(request, clone));
+        }
+        return res;
+      }).catch(() => caches.match(request));
+    });
 }
 
 // Core shell — always cache on install
@@ -109,7 +168,7 @@ self.addEventListener('activate', (event) => {
           // versão anterior, e só esta limpeza os alcança. Tirá-lo da lista
           // deixaria lixo permanente na origem — a única coisa que o rename de
           // 07/09/2026 poderia quebrar, e ela fica coberta.
-          .filter((k) => (k.startsWith('soulmon-') || k.startsWith('digiapp-')) && k !== STATIC_CACHE && k !== RUNTIME_CACHE && k !== ASSET_CACHE)
+          .filter((k) => (k.startsWith('soulmon-') || k.startsWith('digiapp-')) && k !== STATIC_CACHE && k !== RUNTIME_CACHE && k !== ASSET_CACHE && k !== SOUND_CACHE)
           // `.catch` por chave: se UMA delecao falhar (cache em uso, quota,
           // storage em modo estrito), o `Promise.all` rejeitaria e o
           // `self.clients.claim()` abaixo — que esta no `.then` — nunca
@@ -131,11 +190,15 @@ self.addEventListener('fetch', (event) => {
   // Skip non-GET and cross-origin requests
   if (request.method !== 'GET' || url.origin !== self.location.origin) return;
 
-  // Música-tema (S17) e músicas de combate (`/sounds/musica-*`, 19/10/2026): ~2,4 MB em streaming. Um `<audio>` pede por faixa de bytes
-  // (`Range` → 206), e `cache.put` de 206 lança ou grava um pedaço sob a chave do
-  // arquivo inteiro. O SW não toca nesses pedidos — o navegador cuida do Range e
-  // do cache HTTP. (E ela nunca entra em PRECACHE_URLS: só baixa após o gesto.)
-  if (request.headers.get('range') || url.pathname.startsWith('/sounds/tema-') || url.pathname.startsWith('/sounds/musica-')) return;
+  // Sons: antes do corte de Range abaixo, para a cópia guardada tocar offline (`responderSom`).
+  if (url.pathname.startsWith('/sounds/')) {
+    event.respondWith(responderSom(event, request, url));
+    return;
+  }
+
+  // Fora de `/sounds/`, pedido por faixa de bytes (`Range` → 206, ex.: vídeo) segue sem o SW:
+  // `cache.put` de 206 lança ou grava um pedaço sob a chave do arquivo inteiro.
+  if (request.headers.get('range')) return;
 
   // Never cache API calls (e.g. /api/save) — a cached cloud save could be
   // served stale offline and overwrite fresher local state.

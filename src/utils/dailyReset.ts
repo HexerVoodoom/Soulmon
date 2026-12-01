@@ -29,7 +29,7 @@ import { playerDayKey } from './playerDay';
 import { hiddenForDayKey, type DayPlan } from './dayPlan';
 import type { PlayerDayAnchor } from './playerDay';
 import { noteFreeBits } from './bitsOrigin';
-import { creditGauge, gaugeContribution, gaugeFull, aplicarBuffClaGauge, gaugeTravadaPelasMegas } from './evolutionGauge';
+import { creditGauge, gaugeContribution, gaugeFull, aplicarBuffClaGauge, pontosAoMudarDeEstagio } from './evolutionGauge';
 import { aplicarBuffGlitchtama, glitchtamaBuffAtivo } from './glitchtamaBuff';
 import { CATALOG_OPT_IN_ONLY_IDS } from '../data/catalogoCarga';
 import { parseDayKeyLocal } from './dayKeyParse';
@@ -1027,11 +1027,9 @@ function computeDailyResetCore<T extends Record<string, any>>(prev: T, opts: Dai
 
   let newHP = prev.healthPoints;
   let newPerfectDays = prev.perfectDays;
-  // 16/11/2026: no mega, a barra do Ultra só acumula com as três megas liberadas; antes, os pontos ficam como estão (guardados).
-  const ultraTravado = gaugeTravadaPelasMegas(prev.evolutionStage, prev.unlockedEvolutions);
-  let newEvolutionPoints = ultraTravado
-    ? (prev.evolutionPoints ?? 0)
-    : creditGauge(prev.evolutionPoints ?? 0, dailyDone, prev.evolutionStage) + specialBonus + (gaugeGain - gaugeGainBase);
+  let newEvolutionPoints = creditGauge(prev.evolutionPoints ?? 0, dailyDone, prev.evolutionStage) + specialBonus + (gaugeGain - gaugeGainBase);
+  // Dias de Mega guardados enquanto o pet está abaixo da Mega (ver `pontosAoMudarDeEstagio`).
+  let newMegaPoints: number = prev.megaPoints ?? 0;
   let newEvolutionStage = prev.evolutionStage;
   const finalUnlockedEvolutions = [...prev.unlockedEvolutions];
   let wasDegeneratedByHP = false;
@@ -1131,7 +1129,6 @@ function computeDailyResetCore<T extends Record<string, any>>(prev: T, opts: Dai
   // destravar.
   if (!MANUAL_EVOLUTION && !prev.evolutionLocked && gaugeFull(newEvolutionPoints, prev.evolutionStage, prev.unlockedEvolutions)) {
     newPerfectDays = 0;
-    newEvolutionPoints = 0;
 
     // Branch = atributo dominante RECENTE (não o total histórico), pra que o
     // hábito atual do jogador ainda mande no rumo da evolução.
@@ -1149,6 +1146,8 @@ function computeDailyResetCore<T extends Record<string, any>>(prev: T, opts: Dai
     newRecentAttrs = { power: 0, harmony: 0, benevolence: 0 };
 
     newEvolutionStage = getNextEvolution(prev.evolutionStage, branch, prev.unlockedEvolutions);
+    ({ evolutionPoints: newEvolutionPoints, megaPoints: newMegaPoints } = pontosAoMudarDeEstagio(
+      { evolutionStage: prev.evolutionStage, evolutionPoints: newEvolutionPoints, megaPoints: newMegaPoints }, newEvolutionStage, 0));
     const naturalNext = newEvolutionStage;
 
     const newStageLevel = getStageLevel(newEvolutionStage);
@@ -1168,6 +1167,8 @@ function computeDailyResetCore<T extends Record<string, any>>(prev: T, opts: Dai
 
     if (caiuDeEstagio) {
       wasDegeneratedByHP = true;
+      const estagioAntesDaQueda = newEvolutionStage;
+      const pontosAntesDaQueda = newEvolutionPoints;
       newEvolutionStage = previousForm;
 
       const degeneratedLevel = getStageLevel(newEvolutionStage);
@@ -1189,7 +1190,9 @@ function computeDailyResetCore<T extends Record<string, any>>(prev: T, opts: Dai
       // MANUAL (`handleDegenerate`, App.tsx) precisa da mesma — e enquanto ela
       // estava duplicada os dois divergiram.
       newPerfectDays = degeneratedPerfectDays(prev.perfectDays, degeneratedLevel);
-      newEvolutionPoints = degeneratedEvolutionPoints(newEvolutionPoints, degeneratedLevel);
+      ({ evolutionPoints: newEvolutionPoints, megaPoints: newMegaPoints } = pontosAoMudarDeEstagio(
+        { evolutionStage: estagioAntesDaQueda, evolutionPoints: pontosAntesDaQueda, megaPoints: newMegaPoints }, newEvolutionStage,
+        degeneratedEvolutionPoints(pontosAntesDaQueda, degeneratedLevel)));
       newRecentAttrs = { power: 0, harmony: 0, benevolence: 0 };
     } else {
       // RAIZ da árvore (rookie): não existe forma abaixo, então `getPreviousForm`
@@ -1316,6 +1319,7 @@ function computeDailyResetCore<T extends Record<string, any>>(prev: T, opts: Dai
     maxHealthPoints: newMaxHP,
     perfectDays: newPerfectDays,
     evolutionPoints: newEvolutionPoints,
+    ...(prev.megaPoints !== undefined || newMegaPoints > 0 ? { megaPoints: newMegaPoints } : {}),
     ...((prev as any).glitchtamaCarry !== undefined || buffGlitch.carry > 0 ? { glitchtamaCarry: buffGlitch.carry } : {}),
     ...(specialMissionBonus > 0 && prev.specialMission ? { specialMission: markSpecialMissionCredited(prev.specialMission, [yesterdayString, playerDayKey(diaJulgado, prev.playerDayTz)]) } : {}),
     // A tarefa bônus vale só para o dia dela: a virada a encerra (paga ou não), então nunca paga duas vezes.
@@ -1402,7 +1406,7 @@ function computeDailyResetCore<T extends Record<string, any>>(prev: T, opts: Dai
       hungerHeartsLost: Math.max(0, Number((prev as any).hungerPenalty?.unreported) || 0),
       perfectDays: newPerfectDays,
       /** 🧬 Quanto o gauge recebeu nesta virada e onde ele ficou. */
-      gaugeGain: ultraTravado ? 0 : gaugeGain,
+      gaugeGain,
       /** Parte de `gaugeGain` que veio da missão especial (0 ou 1). */
       specialBonus: specialMissionBonus,
       /** Parte de `gaugeGain` que veio da tarefa bônus (0 ou 1, `utils/bonusTask.ts`). */

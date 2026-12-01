@@ -126,6 +126,8 @@ export interface PlantioView {
   /** A ação do dia sorteada pelo SERVIDOR e ainda por fazer; canDraw = ainda não sorteou hoje. */
   task: 'water' | 'protect' | null;
   canDraw: boolean;
+  /** Anos em que cada espécie COMPLETOU (do clã). Ausente em servidor antigo. */
+  completed?: Partial<Record<PlantSpecies, number[]>>;
 }
 
 const int = (v: unknown, lo: number, hi: number): number | null => (typeof v === 'number' && Number.isFinite(v) ? Math.min(hi, Math.max(lo, Math.floor(v))) : null);
@@ -157,6 +159,10 @@ export function sanitizePlantio(raw: unknown): PlantioView | null {
     underAttack: r.underAttack === true,
     task: mine.task === 'water' || mine.task === 'protect' ? mine.task : null,
     canDraw: mine.canDraw === true,
+    completed: Object.fromEntries(PLANT_SPECIES.flatMap(s => {
+      const l = obj(r.completed)[s];
+      return Array.isArray(l) ? [[s, l.filter((a): a is number => Number.isInteger(a) && a >= 2000 && a <= 2200).sort((a, b) => a - b)]] : [];
+    })),
   };
 }
 

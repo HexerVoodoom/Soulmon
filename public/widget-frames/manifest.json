@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": 1,
+  "version": 6,
   "enabled": true,
   "geometry": {
     "w": 576,
@@ -54,6 +54,32 @@
       "url": "arcano.520b8712.png",
       "sha256": "520b8712e41daf0806c809ab8bd1f973d2ca5ab340f39ff61fd0fdb40441604e",
       "bytes": 73322
+    },
+    {
+      "id": "beta_tester",
+      "name": {
+        "pt-BR": "Beta Tester",
+        "en": "Beta Tester"
+      },
+      "acquire": {
+        "type": "free"
+      },
+      "url": "beta_tester.fdfacfed.png",
+      "sha256": "fdfacfed2da6c9fb89ad64fe4eb6305990b23b6e30e4d7e4f0a2391572b7ffc3",
+      "bytes": 67712
+    },
+    {
+      "id": "ea_dezembro",
+      "name": {
+        "pt-BR": "Primeira Luz",
+        "en": "First Light"
+      },
+      "acquire": {
+        "type": "free"
+      },
+      "url": "ea_dezembro.f9799bbb.png",
+      "sha256": "f9799bbbd32ef94d530d905a085aed101ffc65a34acc21b7630ce98aaddaeaa8",
+      "bytes": 257121
     },
     {
       "id": "eletricidade",

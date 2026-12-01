@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import ravenMascot from '../assets/soulmon/mascot-raven.png';
 import introVideo from '../assets/brand/intro.mp4';
 import introPoster from '../assets/brand/intro-poster.webp';
@@ -6,8 +6,6 @@ import { resolveLanguage } from '../utils/i18n';
 import { readLocal } from '../utils/safeStorage';
 import { STORAGE_KEYS } from '../utils/storageKeys';
 import { iniciarTemaNoGesto } from '../utils/tema';
-import { IntroWelcomePill } from './ui/IntroWelcomePill';
-import { TelaDoMes } from './loading/TelaDoMes';
 import { aquecerArtesDoMes } from '../utils/loadingSazonal';
 
 /**
@@ -33,17 +31,8 @@ import { aquecerArtesDoMes } from '../utils/loadingSazonal';
  * pula a intro também chama `iniciarTemaNoGesto` (idempotente) por garantia.
  */
 export function IntroScreen({ onFinish }: { onFinish: () => void }) {
-  /* 29/11/2026 (dono): o vídeo vem PRIMEIRO; terminado (ou pulado), entra a tela temática do mês. */
-  const [videoAcabou, setVideoAcabou] = useState(false);
-  const acabarVideo = useCallback(() => setVideoAcabou(true), []);
+  // Pede o fundo das dicas do mês enquanto há rede.
   useEffect(() => { aquecerArtesDoMes(); }, []);
-  if (videoAcabou) {
-    return <TelaDoMes language={resolveLanguage(readLocal(STORAGE_KEYS.LANGUAGE))} onDone={onFinish} />;
-  }
-  return <IntroVideo onFinish={acabarVideo} />;
-}
-
-function IntroVideo({ onFinish }: { onFinish: () => void }) {
   const isPt = resolveLanguage(readLocal(STORAGE_KEYS.LANGUAGE)) === 'pt-BR';
   const [leaving, setLeaving] = useState(false);
   const [videoFailed, setVideoFailed] = useState(false);
@@ -54,11 +43,15 @@ function IntroVideo({ onFinish }: { onFinish: () => void }) {
   const doneTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const leaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  // O pai passa uma arrow nova a cada render: por ref, para um re-render não rearmar o relógio de 1,5 s no meio do vídeo.
+  const fim = useRef(onFinish);
+  fim.current = onFinish;
+
   const scheduleFinish = (totalMs: number) => {
     if (leaveTimerRef.current) clearTimeout(leaveTimerRef.current);
     if (doneTimerRef.current) clearTimeout(doneTimerRef.current);
     leaveTimerRef.current = setTimeout(() => setLeaving(true), Math.max(totalMs - 400, 0));
-    doneTimerRef.current = setTimeout(onFinish, totalMs);
+    doneTimerRef.current = setTimeout(() => fim.current(), totalMs);
   };
 
   // Toque/tecla em qualquer lugar: pula direto pro app, com o mesmo fade de
@@ -87,7 +80,7 @@ function IntroVideo({ onFinish }: { onFinish: () => void }) {
       if (doneTimerRef.current) clearTimeout(doneTimerRef.current);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [onFinish]);
+  }, []);
 
   // Autoplay mudo costuma passar; se não passar, o `play()` rejeita e é aqui que sabemos.
   useEffect(() => {
@@ -105,7 +98,7 @@ function IntroVideo({ onFinish }: { onFinish: () => void }) {
   return (
     <div
       {...alvo}
-      className="sm2-visor sm2-splash"
+      className="sm2-visor sm2-splash sm2-intro-tela"
       data-testid="intro-screen"
       style={{
         zIndex: 500,
@@ -116,6 +109,7 @@ function IntroVideo({ onFinish }: { onFinish: () => void }) {
         pointerEvents: leaving ? 'none' : 'auto',
       }}
     >
+      {!videoFailed && <img className="sm2-fundo-estendido" src={introPoster} alt="" aria-hidden="true" draggable={false} />}
       {!videoFailed ? (
         <video
           ref={videoRef}
@@ -131,12 +125,12 @@ function IntroVideo({ onFinish }: { onFinish: () => void }) {
           disablePictureInPicture
           disableRemotePlayback
           controlsList="nodownload nofullscreen noremoteplayback"
-          className="sm2-splash-video"
+          className="sm2-splash-video sm2-quadro-seguro"
           onLoadedMetadata={e => {
             const dur = e.currentTarget.duration;
             if (isFinite(dur) && dur > 0) scheduleFinish(dur * 1000);
           }}
-          onEnded={onFinish}
+          onEnded={() => fim.current()}
           onError={() => { setVideoFailed(true); scheduleFinish(1500); }}
         />
       ) : (
@@ -145,7 +139,6 @@ function IntroVideo({ onFinish }: { onFinish: () => void }) {
           <p className="sm2-splash-wordmark">Soulmon</p>
         </>
       )}
-      {!videoFailed && <IntroWelcomePill />}
       {!videoFailed && <IntroLoading isPt={isPt} ms={INTRO_VIDEO_MS} />}
       <span className="sm2-viewport-glass" aria-hidden="true" />
       {!videoFailed && (

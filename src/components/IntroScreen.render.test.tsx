@@ -5,7 +5,6 @@ import { renderWithCss as render, computed } from '../test/renderEnv';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { IntroScreen } from './IntroScreen';
-import { MINIMO_TELA_DO_MES_MS } from './loading/TelaDoMes';
 
 const nav = navigator as unknown as { userActivation?: unknown };
 /** Já houve gesto na sessão: a tela de abertura é pulada (os testes do vídeo partem daqui). */
@@ -29,23 +28,28 @@ describe('IntroScreen — a continuação do boot no visor', () => {
     expect(alvo.getAttribute('tabindex')).toBe('0');
     fireEvent.keyDown(alvo, { key: 'Enter' });
     act(() => { vi.advanceTimersByTime(450); });
-    // 29/11/2026: o vídeo acabou, entra a tela do mês; o app só abre depois do mínimo de leitura.
-    expect(onFinish).not.toHaveBeenCalled();
-    expect(document.querySelector('video')).toBeNull();
-    const arte = document.querySelector('[data-tela-do-mes] img')!;
-    fireEvent.load(arte);
-    await act(async () => { await vi.advanceTimersByTimeAsync(MINIMO_TELA_DO_MES_MS + 20); });
     expect(onFinish).toHaveBeenCalledTimes(1);
     vi.useRealTimers();
   });
 
-  it('o fim natural do vídeo também passa pela tela do mês, vídeo primeiro', () => {
+  it('o fim natural do vídeo abre o app direto, sem segunda tela de loading (§P-ABERTURA-UNICA)', () => {
     const onFinish = vi.fn();
     render(<IntroScreen onFinish={onFinish} />);
-    expect(document.querySelector('[data-tela-do-mes]')).toBeNull();
     fireEvent.ended(document.querySelector('video')!);
-    expect(document.querySelector('[data-tela-do-mes]')).not.toBeNull();
+    expect(onFinish).toHaveBeenCalledTimes(1);
+  });
+
+  it('re-render do pai não encurta o vídeo para o tempo de reserva', () => {
+    vi.useFakeTimers();
+    const onFinish = vi.fn();
+    const { rerender } = render(<IntroScreen onFinish={() => onFinish()} />);
+    const video = document.querySelector('video')!;
+    Object.defineProperty(video, 'duration', { value: 10 });
+    fireEvent.loadedMetadata(video);
+    rerender(<IntroScreen onFinish={() => onFinish()} />);
+    act(() => { vi.advanceTimersByTime(5000); });
     expect(onFinish).not.toHaveBeenCalled();
+    vi.useRealTimers();
   });
 
   it('o vídeo é `cover` dentro do vidro e o fundo é o token do visor, não um literal', () => {
@@ -185,34 +189,10 @@ describe('IntroScreen — texto de carregamento em DOM (sem texto assado)', () =
 });
 
 /** REGISTRO §79 — pílula "Welcome" sobre o texto pintado da arte. */
-describe('IntroScreen — pílula Welcome', () => {
-  it('EN "Welcome" / PT "Bem-vindo", decorativa e sem pegar o toque', () => {
-    const { unmount } = render(<IntroScreen onFinish={() => {}} />);
-    const p = screen.getByTestId('intro-pill-welcome');
-    expect(p.textContent).toBe('Welcome');
-    expect(screen.getByTestId('intro-welcome-stage').getAttribute('aria-hidden')).toBe('true');
-    expect(computed(screen.getByTestId('intro-welcome-stage'), 'pointer-events')).toBe('none');
-    expect(screen.getByRole('button', { name: 'Skip intro' })).toBeTruthy();
-    unmount();
-    localStorage.setItem('soulmon-language', 'pt-BR');
+describe('IntroScreen — sem pílula de boas-vindas (dono, 30/11/2026)', () => {
+  it('nada de "Welcome" sobre o vídeo; a barra de carregamento fica', () => {
     render(<IntroScreen onFinish={() => {}} />);
-    expect(screen.getByTestId('intro-pill-welcome').textContent).toBe('Bem-vindo');
-  });
-
-  it('o selo cobre só o patch/versão do topo em qualquer proporção (geometria do cover 9:16)', () => {
-    const css = readFileSync(join(__dirname, '../index.css'), 'utf8');
-    const bloco = css.match(/\.sm2-intro-pill \{([^}]*)\}/)![1];
-    const n = (re: RegExp) => parseFloat(bloco.match(re)![1]);
-    const t = n(/top: ([\d.]+)%/), w = n(/width: ([\d.]+)%/), h = n(/height: ([\d.]+)%/);
-    // VERSION 1.2 no quadro 720x1280: x 285-435, y 55-82 (folga de 6 px)
-    expect(50 - w / 2).toBeLessThanOrEqual(((285 - 6) / 720) * 100);
-    expect(50 + w / 2).toBeGreaterThanOrEqual(((435 + 6) / 720) * 100);
-    expect(t - h / 2).toBeLessThanOrEqual(((55 - 6) / 1280) * 100);
-    expect(t + h / 2).toBeGreaterThanOrEqual(((82 + 6) / 1280) * 100);
-    // pequeno e longe do meio: não toca LOADING (y>=755) nem a barra
-    expect(t + h / 2).toBeLessThan((755 / 1280) * 100);
-    expect(screen.queryByTestId('intro-pill-version')).toBeNull();
-    expect(css).toContain('max(100cqw, calc(100cqh * 9 / 16))');
-    expect(bloco).toContain('-webkit-text-stroke');
+    expect(screen.queryByText(/welcome|bem-vindo/i)).toBeNull();
+    expect(screen.getByTestId('intro-loading-label')).toBeTruthy();
   });
 });

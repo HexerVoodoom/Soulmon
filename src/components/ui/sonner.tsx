@@ -67,6 +67,10 @@ const Toaster = ({ ...props }: ToasterProps) => {
   return (
     <Sonner
       theme={theme}
+      // Todo toast sai EMBAIXO (dono, 30/11/2026): a altura mora em `--sm-toast-bottom` (index.css), a mesma das tags da Home.
+      position="bottom-center"
+      offset={{ bottom: "var(--sm-toast-bottom)" }}
+      mobileOffset={{ bottom: "var(--sm-toast-bottom)", left: 16, right: 16 }}
       className="toaster group"
       // A classe entra por `toastOptions` porque o CSS do sonner é INJETADO em
       // runtime (um `<style>` no head, depois do nosso bundle): sem uma classe

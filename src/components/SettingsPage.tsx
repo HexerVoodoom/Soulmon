@@ -18,7 +18,8 @@ import { isTelemetryEnabled, setTelemetryEnabled, telemetryConsentCopy } from '.
 import { useTheme } from '../contexts/ThemeContext';
 import { UiSkinRow } from './UiSkinRow';
 import { desligarMusica, ligarMusica, musicaPreferida } from '../utils/musica';
-import { APP_VERSION, FeedbackRow, BugReportRow } from './FeedbackLink';
+import { APP_VERSION, FeedbackRow } from './FeedbackLink';
+import { BugReportRow } from './BugReportRow';
 import { ProfileEditor } from './perfil/ProfileEditor';
 import { EditHomeScreen, type EditHomeProps } from './perfil/EditHomeScreen';
 import { PerfilCardTile } from './perfil/PerfilCardTile';
@@ -30,8 +31,6 @@ import { BondXpBar } from './perfil/BondXpBar';
 import { GmPanel, type GmActions } from './GmPanel';
 import { MealRhythmRows } from './MealRhythmRows';
 import { requestOpenFrameShop } from '../utils/frameShopNav';
-import { SpritePoseRows } from './SpritePoseRows';
-import type { SpritePose } from '../utils/spritePose';
 import type { MealRhythmSettings } from '../utils/mealRhythm';
 import type { SoulmonVoiceMode } from '../utils/soulmonCharacter';
 
@@ -44,7 +43,7 @@ import type { SoulmonVoiceMode } from '../utils/soulmonCharacter';
  * e um bloco de código de recuperação que ocupava um terço da rolagem para uma
  * tarefa que quase ninguém faz.
  *
- * Agora são CINCO grupos por intenção do usuário, uma única ação dominante
+ * Agora são QUATRO grupos por intenção do usuário (dono, 30/11/2026), uma única ação dominante
  * (entrar/sincronizar — o único botão preenchido da página), e o que é
  * avançado (código de recuperação, restauração manual) vive atrás de uma
  * revelação. Toda linha de configuração é alvo de toque inteiro.
@@ -54,6 +53,8 @@ import type { SoulmonVoiceMode } from '../utils/soulmonCharacter';
  * da Home (que saiu em 07/10/2026, Tarefa C); a flag veio junto. Para reabrir, vire-a (`nav.render.test.tsx` trava o estado).
  */
 export const MENU_SHOWS_RITUAL_TOOLS = false;
+/** "Meus cartões de estudo" OCULTO por enquanto (dono, 30/11/2026). Para reabrir, vire a flag. */
+export const SHOWS_STUDY_CARDS: boolean = false;
 
 interface SettingsPageProps {
   /** Mudo global (S-som). Sem estes dois, o jogador não alcança o mudo — esta
@@ -90,8 +91,8 @@ interface SettingsPageProps {
   /** Beta12 (B2): como o Soulmon se relaciona com o seu jeito (`complementar` é o padrão). Sem o callback a linha não existe. */
   voiceMode?: SoulmonVoiceMode;
   onChangeVoiceMode?: (next: SoulmonVoiceMode) => void;
-  /** Pose do sprite (`utils/spritePose.ts`). A escrita é do `applySpritePose`, não de callback. */
-  spritePose?: Partial<SpritePose>;
+  /** O cartão de passos (o App monta): mora dentro de "Seu ritmo". */
+  steps?: ReactNode;
   onRestoreFromCloud: (saveId: string) => Promise<boolean>;
   /** Amarra o save ao e-mail VERIFICADO pelo Google (G4: o campo de e-mail
    *  livre saiu; quem chama é o botão "Entrar com Google" da `AccountSection`). */
@@ -136,28 +137,25 @@ interface SettingsPageProps {
 }
 
 /**
- * O grupo por intenção é o `GroupCard` do `FormKit` (canvas Conta D-K1: card
- * SIS-03 com o título Cinzel 20). A `RestWindowCard` e o `StepsCard`, que o
- * App monta logo abaixo desta página, desenham o MESMO card — por isso ele
- * saiu daqui.
- */
-/**
  * G2 (navegação do dono, 01/10/2026): todo grupo das Configurações é um
  * ACORDEÃO FECHADO — só o título e o indicador de abrir. Uma tela de onze
  * assuntos abertos era uma parede; fechada, ela vira um índice.
  */
-function Group({ title, children, titleAside, open, onOpenChange }: {
+function Group({ title, children, onOpenChange }: {
   title: string;
   children: ReactNode;
-  titleAside?: ReactNode;
-  open?: boolean;
   onOpenChange?: (open: boolean) => void;
 }) {
   return (
-    <GroupCard collapsible title={title} titleAside={titleAside} open={open} onOpenChange={onOpenChange}>
+    <GroupCard collapsible title={title} onOpenChange={onOpenChange}>
       {children}
     </GroupCard>
   );
+}
+
+/** Subtítulo de um assunto dentro de um cartão. */
+function Sub({ children }: { children: string }) {
+  return <h3 className="sm2-title" style={{ margin: 0, fontSize: 'var(--sm2-text-md)', flex: 1, minWidth: 0 }}>{children}</h3>;
 }
 
 /**
@@ -293,7 +291,7 @@ export function SettingsPage({
   onChangeMealRhythm,
   voiceMode = 'complementar',
   onChangeVoiceMode,
-  spritePose,
+  steps,
   redeemed = false,
   showRedeemed = false,
   onToggleShowRedeemed,
@@ -320,7 +318,6 @@ export function SettingsPage({
   const [copied, setCopied] = useState(false);
   const [restoreInput, setRestoreInput] = useState('');
   const [restoreStatus, setRestoreStatus] = useState<'idle' | 'loading' | 'ok' | 'err'>('idle');
-  const [dataOpen, setDataOpen] = useState(false);
 
   // Janela de sono automático: lida e gravada direto no localStorage; o efeito
   // do App pega a mudança no tique de minuto seguinte.
@@ -513,18 +510,14 @@ export function SettingsPage({
             </p>
           </div>
         </Disclosure>
-      </Group>
 
-      {/* ── SEUS DADOS — levar embora e apagar. Grupo PRÓPRIO, e não uma
-             revelação dentro de "Sua conta": exportar e apagar não são
-             ajustes avançados, são o direito de entrar e sair. ─────────── */}
-      <Group
-        title={isPt ? 'Seus dados' : 'Your data'}
-        open={dataOpen}
-        onOpenChange={setDataOpen}
-        titleAside={(
-          /* G5 → I13 (02/10/2026): o "?" próprio virou o `InfoTip` padrão; as
-             explicações dos botões e da lista pública moram TODAS atrás dele. */
+      {/* ── SEUS DADOS — levar embora e apagar. Dentro de "Sua conta" (dono, 30/11/2026), à vista e
+             não numa revelação: exportar e apagar são o direito de entrar e sair. */}
+        <div data-your-data style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <Sub>{isPt ? 'Seus dados' : 'Your data'}</Sub>
+          {/* G5 → I13 (02/10/2026): o "?" próprio virou o `InfoTip` padrão; as
+              explicações dos botões e da lista pública moram TODAS atrás dele. */}
           <InfoTip language={language} label={isPt ? 'O que estes botões fazem' : 'What these buttons do'} align="right" style={{ alignSelf: 'center' }}>
             <span data-data-help-panel style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
               <span data-data-help-text="export">
@@ -546,8 +539,7 @@ export function SettingsPage({
               )}
             </span>
           </InfoTip>
-        )}
-      >
+        </div>
         <AccountDataSection language={language} />
         <TelemetrySection language={language} />
         <SwitchRow
@@ -567,6 +559,7 @@ export function SettingsPage({
             label={isPt ? 'Aparecer na lista pública do Torneio e na faixa de evoluções' : 'Show me on the public Tournament list and the evolution banner'}
           />
         )}
+        </div>
       </Group>
       </>
       )}
@@ -575,31 +568,53 @@ export function SettingsPage({
              confere; ver utils/adminFlag.ts). */}
       {gm && <GmPanel language={language} gm={gm} />}
 
-      {/* ── A MARCA DA VOLTA (WP4.19) ───────────────────────────────────────
-             Só aparece para quem TEM a volta. E vem desligada: quem caiu e
-             subiu de novo decide se quer contar isso — o app não conta por
-             ninguém. Nada aqui é marca de QUEDA: não existe tela dizendo
-             "este bicho já caiu", e desligar não apaga nada do save. */}
-      {redeemed && onToggleShowRedeemed && (
-        <Group title={isPt ? 'Sua história' : 'Your story'}>
-          <SwitchRow
-            checked={showRedeemed}
-            onToggle={onToggleShowRedeemed}
-            label={isPt ? 'Mostrar a marca da volta' : 'Show the comeback mark'}
-            language={language}
-            infoLabel={isPt ? 'Sobre a marca da volta' : 'About the comeback mark'}
-            info={isPt
-              ? 'Seu Soulmon já se recuperou por inteiro. Mostrar isso é escolha sua.'
-              : 'Your Soulmon has fully recovered before. Showing it is up to you.'}
-          />
-        </Group>
-      )}
+      {/* ── SOULMON — aparência, som e o que ele te manda, num cartão só (dono, 30/11/2026). ── */}
+      <Group title="Soulmon">
+        <Sub>{isPt ? 'Aparência' : 'Appearance'}</Sub>
+        {/* Segmentos TONAIS (D-K2): o ativo em `primary-soft` + `primary-ink` +
+            borda; nunca placa cheia — "onde estou" não é ação. O rótulo 12
+            `muted` à esquerda é o nome do radiogroup, visível. */}
+        <div className="sm2-conta-rg">
+          <span className="sm2-conta-rg-lb" id="sm-conta-theme-lb">{isPt ? 'Tema' : 'Theme'}</span>
+          <div role="radiogroup" aria-labelledby="sm-conta-theme-lb" className="sm2-conta-rg-seg">
+            {([
+              { k: 'light' as const, l: isPt ? 'Claro' : 'Light' },
+              { k: 'dark' as const, l: isPt ? 'Escuro' : 'Dark' },
+              { k: 'system' as const, l: isPt ? 'Sistema' : 'System' },
+            ]).map(o => (
+              <Segment key={o.k} tonal selected={themeMode === o.k} onSelect={() => setThemeMode(o.k)} label={o.l} />
+            ))}
+          </div>
+        </div>
+        <UiSkinRow language={language} />
+        {/* Beta12 (B2): COMPLEMENTAR (padrão) ou o mesmo jeito do jogador. O rótulo não diz o tipo de ninguém. */}
+        {onChangeVoiceMode && (
+          <div className="sm2-conta-rg">
+            <span className="sm2-conta-rg-lb" id="sm-conta-voice-lb">{t.settings.voiceMode}</span>
+            <div role="radiogroup" aria-labelledby="sm-conta-voice-lb" className="sm2-conta-rg-seg">
+              {([
+                { k: 'complementar' as const, l: t.settings.voiceModeComplementary },
+                { k: 'similar' as const, l: t.settings.voiceModeSimilar },
+              ]).map(o => (
+                <Segment key={o.k} tonal selected={voiceMode === o.k} onSelect={() => onChangeVoiceMode(o.k)} label={o.l} />
+              ))}
+            </div>
+          </div>
+        )}
+        <div className="sm2-conta-rg">
+          <span className="sm2-conta-rg-lb" id="sm-conta-lang-lb">{t.settings.language}</span>
+          <div role="radiogroup" aria-labelledby="sm-conta-lang-lb" className="sm2-conta-rg-seg">
+            {(['en-US', 'pt-BR'] as Language[]).map(l => (
+              <Segment key={l} tonal selected={language === l} onSelect={() => onChangeLanguage(l)} label={getLanguageName(l)} />
+            ))}
+          </div>
+        </div>
 
-      {/* ── SOM ─────────────────────────────────────────────────────────────
-             D11: som só por gesto; o app funciona 100 % mudo. "Música" é UMA preferência
-             (§129) que vale para todas as faixas; nasce LIGADA e este toque É o gesto que a liga. */}
-      {onToggleSound && (
-        <Group title={isPt ? 'Som' : 'Sound'}>
+        {/* D11: som só por gesto; o app funciona 100 % mudo. "Música" é UMA preferência
+            (§129) que vale para todas as faixas; nasce LIGADA e este toque É o gesto que a liga. */}
+        {onToggleSound && (
+          <>
+          <Sub>{isPt ? 'Som' : 'Sound'}</Sub>
           <SwitchRow
             checked={!soundMuted}
             onToggle={onToggleSound}
@@ -624,11 +639,10 @@ export function SettingsPage({
               ? (isPt ? 'Com os sons desligados, a música fica em silêncio.' : 'With sound off, the music stays silent.')
               : (isPt ? 'Vale para o tema da Home, a música de combate (Fenda, Arena, Duelo, Torneio) e a do Pesadelo. Começa no primeiro toque e para quando o app sai de vista.' : 'Covers the Home theme, the combat music (Dungeon, Arena, Duel, Tournament) and the Nightmare. Starts on your first tap and stops when the app is out of view.')}
           />
-        </Group>
-      )}
+          </>
+        )}
 
-      {/* ── O QUE O SOULMON TE MANDA ──────────────────────────────────────── */}
-      <Group title={isPt ? 'O que o Soulmon te manda' : 'What Soulmon sends you'}>
+        <Sub>{isPt ? 'Notificações' : 'Notifications'}</Sub>
         <SwitchRow
           checked={notificationsEnabled}
           onToggle={onToggleNotifications}
@@ -646,98 +660,44 @@ export function SettingsPage({
           />
         )}
         <FocoVibrateRow language={language} />
-      </Group>
 
-      {/* ── APARÊNCIA ─────────────────────────────────────────────────────── */}
-      <Group title={isPt ? 'Aparência' : 'Appearance'}>
-        {/* Segmentos TONAIS (D-K2): o ativo em `primary-soft` + `primary-ink` +
-            borda; nunca placa cheia — "onde estou" não é ação. O rótulo 12
-            `muted` à esquerda é o nome do radiogroup, visível. */}
-        <div className="sm2-conta-rg">
-          <span className="sm2-conta-rg-lb" id="sm-conta-theme-lb">{isPt ? 'Tema' : 'Theme'}</span>
-          <div role="radiogroup" aria-labelledby="sm-conta-theme-lb" className="sm2-conta-rg-seg">
-            {([
-              { k: 'light' as const, l: isPt ? 'Claro' : 'Light' },
-              { k: 'dark' as const, l: isPt ? 'Escuro' : 'Dark' },
-              { k: 'system' as const, l: isPt ? 'Sistema' : 'System' },
-            ]).map(o => (
-              <Segment key={o.k} tonal selected={themeMode === o.k} onSelect={() => setThemeMode(o.k)} label={o.l} />
-            ))}
-          </div>
-        </div>
-        <UiSkinRow language={language} />
-        <SpritePoseRows language={language} pose={spritePose} />
-        {/* Beta12 (B2): COMPLEMENTAR (padrão) ou o mesmo jeito do jogador. O rótulo não diz o tipo de ninguém. */}
-        {onChangeVoiceMode && (
-          <div className="sm2-conta-rg">
-            <span className="sm2-conta-rg-lb" id="sm-conta-voice-lb">{t.settings.voiceMode}</span>
-            <div role="radiogroup" aria-labelledby="sm-conta-voice-lb" className="sm2-conta-rg-seg">
-              {([
-                { k: 'complementar' as const, l: t.settings.voiceModeComplementary },
-                { k: 'similar' as const, l: t.settings.voiceModeSimilar },
-              ]).map(o => (
-                <Segment key={o.k} tonal selected={voiceMode === o.k} onSelect={() => onChangeVoiceMode(o.k)} label={o.l} />
-              ))}
-            </div>
-            <span className="sm2-conta-rg-lb" style={{ display: 'block', marginTop: 4 }}>{t.settings.voiceModeHint}</span>
-          </div>
+        {/* A MARCA DA VOLTA (WP4.19): só para quem TEM a volta, e vem desligada — o app não conta por
+            ninguém. Nada aqui é marca de QUEDA, e desligar não apaga nada do save. */}
+        {redeemed && onToggleShowRedeemed && (
+          <>
+          <Sub>{isPt ? 'Sua história' : 'Your story'}</Sub>
+          <SwitchRow
+            checked={showRedeemed}
+            onToggle={onToggleShowRedeemed}
+            label={isPt ? 'Mostrar a marca da volta' : 'Show the comeback mark'}
+            language={language}
+            infoLabel={isPt ? 'Sobre a marca da volta' : 'About the comeback mark'}
+            info={isPt
+              ? 'Seu Soulmon já se recuperou por inteiro. Mostrar isso é escolha sua.'
+              : 'Your Soulmon has fully recovered before. Showing it is up to you.'}
+          />
+          </>
         )}
-        <div className="sm2-conta-rg">
-          <span className="sm2-conta-rg-lb" id="sm-conta-lang-lb">{t.settings.language}</span>
-          <div role="radiogroup" aria-labelledby="sm-conta-lang-lb" className="sm2-conta-rg-seg">
-            {(['en-US', 'pt-BR'] as Language[]).map(l => (
-              <Segment key={l} tonal selected={language === l} onSelect={() => onChangeLanguage(l)} label={getLanguageName(l)} />
-            ))}
-          </div>
-        </div>
       </Group>
 
-      {/* ── AJUDA ─────────────────────────────────────────────────────────── */}
+      {/* ── AJUDA, com o SOBRE dentro (dono, 30/11/2026). ───────────────── */}
       <div data-coach="help" style={{ display: 'contents' }}>
       <Group title={isPt ? 'Ajuda' : 'Help'} onOpenChange={o => { if (o) onHelpOpen?.(); }}>
         <ActionRow label={t.settings.openGuide} onClick={onOpenGuide} />
-        {onReplayWelcomeTour && <ActionRow label={isPt ? 'Rever o tutorial' : 'Replay tutorial'} onClick={onReplayWelcomeTour} />}
         <ActionRow label={t.settings.openGlossary} onClick={onOpenGlossary} />
-        {onOpenStudyCards && <ActionRow label={isPt ? 'Meus cartões de estudo' : 'My study cards'} onClick={onOpenStudyCards} />}
-        {onOpenCredits && <ActionRow label={isPt ? 'Créditos' : 'Credits'} onClick={onOpenCredits} />}
-        {onReplayIntro && <ActionRow label={isPt ? 'Ver abertura' : 'Watch the opening'} onClick={onReplayIntro} />}
-        {onReplayStory && <ActionRow label={isPt ? 'Ver intro' : 'Watch the intro'} onClick={onReplayStory} />}
-        {MENU_SHOWS_RITUAL_TOOLS && onOpenOracle && <ActionRow label={isPt ? 'Oráculo' : 'Oracle'} onClick={onOpenOracle} />}
-        {MENU_SHOWS_RITUAL_TOOLS && onResetOnboarding && <ActionRow label={isPt ? 'Refazer o ritual' : 'Redo the ritual'} onClick={onResetOnboarding} />}
-        {/* A4/A5 (QA rodada 2): os Termos não tinham link dentro do app, e a
-            Política abria sempre a versão PT. Em EN os dois apontam para a
-            âncora `#en` (mesma tabela do `TermsUpdateBanner`). */}
-        <ActionRow
-          label={isPt ? 'Termos de Uso' : 'Terms of Use'}
-          href={isPt ? '/termos.html#pt' : '/termos.html'}
-          language={language}
-        />
-        <ActionRow
-          label={isPt ? 'Política de privacidade' : 'Privacy policy'}
-          href={isPt ? '/privacidade.html#pt' : '/privacidade.html'}
-          language={language}
-        />
-        <ActionRow
-          label={isPt ? 'Sobre e licenças' : 'About and licenses'}
-          href={isPt ? '/licencas.html#pt' : '/licencas.html'}
-          language={language}
-        />
-        {/* O canal de feedback fica em Ajuda, logo acima da versão que vai no
-            e-mail: é onde a pessoa procura quando algo não funciona
-            (design-critic B3, 21/09/2026; `FeedbackLink.tsx`). */}
+        {SHOWS_STUDY_CARDS && onOpenStudyCards && <ActionRow label={isPt ? 'Meus cartões de estudo' : 'My study cards'} onClick={onOpenStudyCards} />}
+        {/* O canal de feedback fica em Ajuda: é onde a pessoa procura quando algo
+            não funciona (design-critic B3, 21/09/2026; `FeedbackLink.tsx`). */}
         <FeedbackRow language={language} saveId={saveId} />
-        <BugReportRow language={language} view="settings" />
+        <BugReportRow language={language} />
         <ReviewSoulmonRow language={language} review={review} />
-        <p className="sm2-num" style={{ ...sm2Hint, minHeight: 24, display: 'flex', alignItems: 'center' }}>Soulmon {APP_VERSION}</p>
-      </Group>
-      </div>
 
-      {/* ── SOBRE — os três limites da §16 da bíblia (`docs/NARRATIVA-E-UNIVERSO.md`),
-             em voz de PRODUTO. É a exceção declarada ao registro diegético
-             (L10): enquanto este grupo não existia, a ficção era a única
-             descrição disponível do que acontece com a pessoa. Sóbrio, sem
-             metáfora, sem "a Malha" — fora do visor, nada de kit pixel. ──── */}
-      <Group title={isPt ? 'Sobre' : 'About'}>
+        {/* SOBRE — os três limites da §16 da bíblia (`docs/NARRATIVA-E-UNIVERSO.md`),
+            em voz de PRODUTO. É a exceção declarada ao registro diegético
+            (L10): enquanto este texto não existia, a ficção era a única
+            descrição disponível do que acontece com a pessoa. Sóbrio, sem
+            metáfora, sem "a Malha" — fora do visor, nada de kit pixel. */}
+        <Disclosure label={isPt ? 'Sobre' : 'About'}>
         <p style={sm2Text}>
           {isPt
             ? 'O Soulmon é um app de hábitos com um bichinho virtual. Ele não avalia, não diagnostica, não trata e não substitui acompanhamento de saúde.'
@@ -777,7 +737,34 @@ export function SettingsPage({
           href={isPt ? '/privacidade.html#chat-contexto' : '/privacidade.html#chat-context'}
           language={language}
         />
+        {onReplayWelcomeTour && <ActionRow label={isPt ? 'Rever o tutorial' : 'Replay tutorial'} onClick={onReplayWelcomeTour} />}
+        {onOpenCredits && <ActionRow label={isPt ? 'Créditos' : 'Credits'} onClick={onOpenCredits} />}
+        {onReplayIntro && <ActionRow label={isPt ? 'Ver abertura' : 'Watch the opening'} onClick={onReplayIntro} />}
+        {onReplayStory && <ActionRow label={isPt ? 'Ver intro' : 'Watch the intro'} onClick={onReplayStory} />}
+        {MENU_SHOWS_RITUAL_TOOLS && onOpenOracle && <ActionRow label={isPt ? 'Oráculo' : 'Oracle'} onClick={onOpenOracle} />}
+        {MENU_SHOWS_RITUAL_TOOLS && onResetOnboarding && <ActionRow label={isPt ? 'Refazer o ritual' : 'Redo the ritual'} onClick={onResetOnboarding} />}
+        {/* A4/A5 (QA rodada 2): os Termos não tinham link dentro do app, e a
+            Política abria sempre a versão PT. Em EN os dois apontam para a
+            âncora `#en` (mesma tabela do `TermsUpdateBanner`). */}
+        <ActionRow
+          label={isPt ? 'Termos de Uso' : 'Terms of Use'}
+          href={isPt ? '/termos.html#pt' : '/termos.html'}
+          language={language}
+        />
+        <ActionRow
+          label={isPt ? 'Política de privacidade' : 'Privacy policy'}
+          href={isPt ? '/privacidade.html#pt' : '/privacidade.html'}
+          language={language}
+        />
+        <ActionRow
+          label={isPt ? 'Sobre e licenças' : 'About and licenses'}
+          href={isPt ? '/licencas.html#pt' : '/licencas.html'}
+          language={language}
+        />
+        <p className="sm2-num" style={{ ...sm2Hint, minHeight: 24, display: 'flex', alignItems: 'center' }}>Soulmon {APP_VERSION}</p>
+        </Disclosure>
       </Group>
+      </div>
 
       {/* ── SEU RITMO — encosta na Janela de Descanso, que o App desenha logo
              abaixo desta página. Os dois falam da mesma coisa. ───────────── */}
@@ -815,6 +802,7 @@ export function SettingsPage({
             ? 'Um aviso 30 minutos antes da hora de dormir. Sem o lembrete, a noite pode não ser registrada e o pesadelo do dia não aparece.'
             : 'A nudge 30 minutes before bedtime. Without the reminder, the night may not be recorded and the day\'s nightmare will not show up.'}
         />
+        {steps}
       </Group>
 
     </>

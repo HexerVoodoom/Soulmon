@@ -69,14 +69,15 @@ describe('a casa da guilda', () => {
     expect((await call(e, 'guildDonate', { body: { id: A, bits: 50 } })).status).toBe(404);
     expect((await call(e, 'guildSlot', { body: { id: A, item: 'furn-lamp' } })).status).toBe(404);
   });
-  it('a vista nunca carrega pontos, limiares nem doação por pessoa', async () => {
+  it('a vista só carrega o progresso do CLÃ: nada de pontos crus nem doação por pessoa', async () => {
     const { e } = await setup();
     await call(e, 'guildDonate', { body: { id: A, bits: 100 } });
     await call(e, 'guildSlot', { body: { id: A, item: 'furn-lamp' } });
     const txt = JSON.stringify(await vista(e, B));
     for (const proibido of ['pts', 'bitsToday', 'doacao', 'legado', 'total']) expect(txt).not.toContain(proibido);
     const casa = (await vista(e, B)).casa;
-    expect(Object.keys(casa).sort()).toEqual(['bitsTotal', 'buffs', 'mine', 'nivel', 'nivelIndex', 'perto', 'slots']);
+    expect(Object.keys(casa).sort()).toEqual(['bitsTotal', 'buffs', 'mine', 'nivel', 'nivelIndex', 'perto', 'progresso', 'slots']);
+    expect(casa.progresso).toEqual({ atual: 20, meta: CASA_THRESHOLDS[1] }); // 10 pts × ritmo do clã pequeno
     expect(casa.slots).toHaveLength(1);
     expect(casa.slots[0]).toMatchObject({ item: 'furn-lamp', euMesmo: false });
     expect(casa.mine.slot).toBeNull(); // o slot do outro não é "meu"
@@ -116,6 +117,8 @@ describe('a casa da guilda', () => {
     let ant = -1;
     for (let t = 0; t < 1200; t += 7) { const s = casaStageFor(t).stageIndex; expect(s).toBeGreaterThanOrEqual(ant); ant = s; }
     expect(casaStageFor(CASA_THRESHOLDS[5]).stageIndex).toBe(5);
+    expect(casaStageFor(CASA_THRESHOLDS[1] + 5).progresso).toEqual({ atual: 5, meta: CASA_THRESHOLDS[2] - CASA_THRESHOLDS[1] });
+    expect(casaStageFor(CASA_THRESHOLDS[5]).progresso).toBeNull();
     expect(casaStageFor(0).stageIndex).toBe(0);
     expect(normalizarCasa({ pts: { doacao: -3, missao: 'x' }, slot: '!!' })).toEqual({ v: 1, day: null, bitsToday: 0, pts: { doacao: 0, missao: 0, guerra: 0 }, desafioBits: 0, desafioDay: null, slot: null });
   });

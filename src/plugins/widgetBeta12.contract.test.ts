@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
-import { WIDGET_FRAME_ELEMENTS } from '../utils/widgetFrames';
+import { BETA_WIDGET_FRAME_ID, WIDGET_FRAME_ELEMENTS } from '../utils/widgetFrames';
 
 // Beta12 (frente A, nativo Android). A lógica de decisão vive em Kotlin e tem JUnit (`WidgetFrameStoreTest`, `WidgetAdaptiveTest`,
 // `WidgetVpetTest`); aqui ficam o que só se confere lendo o fonte/arquivo: o manifesto de molduras servido pela web, os receivers
@@ -32,8 +32,12 @@ describe('A1 › manifesto de molduras do widget (public/widget-frames)', () => 
   });
 
   it('v1 = as 20 embutidas do APK (mesmos ids da allowlist do TS e arte idêntica à do drawable)', () => {
-    expect(manifest.frames.map(f => f.id).sort()).toEqual([...WIDGET_FRAME_ELEMENTS].sort());
-    for (const f of manifest.frames) {
+    // `beta_tester` (pré-lançamento) e `ea_dezembro` (early access) são só remotas: chegam pelo manifesto, sem drawable no APK.
+    const remotas = [BETA_WIDGET_FRAME_ID, 'ea_dezembro'];
+    const embutidas = manifest.frames.filter(f => !remotas.includes(f.id));
+    expect(embutidas.map(f => f.id).sort()).toEqual([...WIDGET_FRAME_ELEMENTS].sort());
+    for (const id of remotas) expect(manifest.frames.map(f => f.id)).toContain(id);
+    for (const f of embutidas) {
       const embutida = readFileSync(`${main}/res/drawable-nodpi/moldura_vpet_${f.id}.png`);
       expect(createHash('sha256').update(embutida).digest('hex')).toBe(f.sha256);
     }
@@ -60,8 +64,11 @@ describe('A1 › manifesto de molduras do widget (public/widget-frames)', () => 
     expect(arquivos).toEqual(manifest.frames.map(f => f.url).sort());
   });
 
-  it('dist/ (commitado) tem o mesmo manifesto, e os cabeçalhos: manifesto revalida, imagens com hash são imutáveis', () => {
-    expect(read('dist/widget-frames/manifest.json')).toBe(read('public/widget-frames/manifest.json'));
+  it('dist/ (commitado) não diverge do manifesto (pode estar um rebuild atrás), e os cabeçalhos: manifesto revalida, imagens com hash são imutáveis', () => {
+    // `dist/` só é reconstruído no PR de lote (REGISTRO §506): toda moldura publicada lá tem de ser idêntica à de `public/`.
+    const dist = JSON.parse(read('dist/widget-frames/manifest.json')) as typeof manifest;
+    expect(dist.version).toBeLessThanOrEqual(manifest.version);
+    for (const f of dist.frames) expect(manifest.frames).toContainEqual(f);
     for (const arq of ['public/_headers', 'dist/_headers']) {
       const h = read(arq);
       expect(h).toMatch(/\/widget-frames\/manifest\.json\r?\n\s+Cache-Control: no-cache\r?\n/);
@@ -174,9 +181,9 @@ describe('H › keep-awake nativo', () => {
 });
 
 describe('versão do APK', () => {
-  it('beta12 = versionCode 32 / 1.3.0-beta12', () => {
+  it('ea1 = versionCode 33 / 1.4.0-ea1', () => {
     const g = semComentarios(read('android/app/build.gradle'));
-    expect(g).toMatch(/versionCode 32\b/);
-    expect(g).toMatch(/versionName "1\.3\.0-beta12"/);
+    expect(g).toMatch(/versionCode 33\b/);
+    expect(g).toMatch(/versionName "1\.4\.0-ea1"/);
   });
 });

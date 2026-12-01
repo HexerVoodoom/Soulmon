@@ -2,12 +2,14 @@
 
 Extraída de `site-beta/src/components/Privacidade.astro` (versão 1, novembro de 2026; `POLITICA_VERSAO=2026-11-v1`). Proposta, **não é parecer jurídico**. Não editar aqui o texto publicado: a fonte é o `.astro`.
 
+A **versão 2** (entrada direta pela Play, sem formulário), pendente de revisão do dono, está só no `.astro` (`blocosPlay`). O texto abaixo é a versão 1.
+
 ## Português
 
 **Privacidade do cadastro do beta** (Versão 1, novembro de 2026.)
 
 **Quem cuida dos dados**
-Mateus Sperandio, responsável pelo projeto Soulmon. Contato: mateus.sprnd@gmail.com.
+Mateus Sperandio, responsável pelo projeto Soulmon. Contato: soulmon.revisor@gmail.com.
 
 **O que guardamos**
 E-mail da conta Google; idioma; origem da visita (UTM) quando houver; versão desta política e data do aceite; leva, data do convite, data de instalação, data de entrada no teste fechado (opt-in), e último dia de uso do jogo (esses dois últimos marcados à mão pelo responsável).
@@ -33,7 +35,7 @@ Os cadastros são removidos automaticamente 12 meses depois do cadastro (ou ante
 Depois de apagados, os dados ainda podem existir por até 7 dias no backup automático do D1, até expirarem sozinhos.
 
 **Seus direitos**
-Você pode pedir acesso, correção ou remoção escrevendo do próprio endereço inscrito para mateus.sprnd@gmail.com. A remoção apaga o registro de verdade, ressalvado o backup de 7 dias acima.
+Você pode pedir acesso, correção ou remoção escrevendo do próprio endereço inscrito para soulmon.revisor@gmail.com. A remoção apaga o registro de verdade, ressalvado o backup de 7 dias acima.
 Quem recebeu um convite sem ter se inscrito pode pedir remoção da mesma forma.
 
 **Cookies**
@@ -49,7 +51,7 @@ Esta política cobre só o cadastro do beta. O uso do app segue os termos e a po
 **Beta sign-up privacy** (Version 1, November 2026.)
 
 **Who looks after the data**
-Mateus Sperandio, who runs the Soulmon project. Contact: mateus.sprnd@gmail.com.
+Mateus Sperandio, who runs the Soulmon project. Contact: soulmon.revisor@gmail.com.
 
 **What we keep**
 Your Google account email; language; visit source (UTM) when present; version of this policy and date you accepted it; wave, invite date, install date, closed-test opt-in date, and last day the game was used (the last two set by hand by the project owner).
@@ -75,7 +77,7 @@ Sign-ups are removed automatically 12 months after the sign-up (or sooner if you
 After deletion, data may still exist for up to 7 days in the automatic D1 backup, until it expires.
 
 **Your rights**
-You can request access, correction or removal by writing from the signed-up address to mateus.sprnd@gmail.com. Removal truly deletes the record, apart from the 7-day backup above.
+You can request access, correction or removal by writing from the signed-up address to soulmon.revisor@gmail.com. Removal truly deletes the record, apart from the 7-day backup above.
 Anyone who got an invite without signing up can request removal the same way.
 
 **Cookies**
@@ -121,7 +123,7 @@ Resolvidas nesta versão: novidades (campo e coluna removidos), retenção de 12
 - **Base legal:** consentimento declarado; revisar se basta para a lista de espera e se a retirada de consentimento está operacional (hoje, por e-mail).
 - **18+ autodeclarado:** sem verificação; só a data do aceite é guardada, não a declaração em si. Avaliar se isso basta.
 - **Backup de 7 dias do D1 (Time Travel):** o texto já avisa; confirmar que é aceitável e se a resposta ao titular deve citá-lo.
-- **Contato:** mateus.sprnd@gmail.com é e-mail pessoal; decidir se continua sendo o canal oficial e quem responde.
+- **Contato:** trocado em 29/11/2026 para a caixa soulmon.revisor@gmail.com (dono); definir quem responde.
 - **Resposta ao titular:** definir prazo (sugestão: 15 dias), procedimento de verificação do remetente e registro do atendimento.
 - **Papéis:** quem é controlador (Mateus Sperandio como pessoa física?) e se precisa de encarregado/DPO.
 - **Divergências acima**, antes de publicar. Todo o texto segue **pendente de revisão do dono/jurídico**.

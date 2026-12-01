@@ -7,8 +7,9 @@
 // membro também pode pôr UM item do próprio inventário num slot dele.
 //
 // REGRAS QUE FICAM (PLANO-GUILDA §3, "o que NUNCA acontece"):
-//  · a vista NUNCA devolve pontos, limiares nem "faltam N", e nada por pessoa
-//    em número — só o estágio e um binário `perto`. Doar não vira placar;
+//  · a vista devolve o estágio, `perto` e o PROGRESSO do clã até o próximo
+//    estágio (dono, 30/11/2026); nunca "faltam N" nem nada por pessoa em número.
+//    Doar não vira placar;
 //  · só sobe: sair NÃO diminui (os pontos do membro viram `casaLegado`);
 //  · o slot mostra o ITEM (decoração que a pessoa quis pôr), nunca quanto doou;
 //  · dinheiro real não compra poder aqui: a doação é em Bits (ganhos ou vindos de Crédito, §373; sem gate por origem), e só cosmético muda.
@@ -94,7 +95,9 @@ export function casaStageFor(total) {
   for (let k = 0; k < CASA_THRESHOLDS.length; k++) if (t >= CASA_THRESHOLDS[k]) i = k;
   const prox = CASA_THRESHOLDS[i + 1];
   const perto = prox !== undefined && (t - CASA_THRESHOLDS[i]) / (prox - CASA_THRESHOLDS[i]) >= 1 - CASA_PERTO_FRACAO;
-  return { stage: CASA_STAGES[i], stageIndex: i, perto };
+  // A barra do Grove: seiva DENTRO do estágio atual / o que o próximo pede (só o total do clã). `null` no último.
+  const progresso = prox === undefined ? null : { atual: t - CASA_THRESHOLDS[i], meta: prox - CASA_THRESHOLDS[i] };
+  return { stage: CASA_STAGES[i], stageIndex: i, perto, progresso };
 }
 
 /**

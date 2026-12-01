@@ -1018,14 +1018,14 @@ maioria dos donos de Vital Bracelet parar nos estágios médios.
 · `'ultra'`. `getStageLevel` lê o nível do prefixo; `getStageBranch` extrai o
 galho. Não existe tabela por espécie.
 
-**A regra do Ultra (16/11/2026, REGISTRO §461) — um caminho só.** `canReachUltra({
+**A regra do Ultra (30/11/2026, REGISTRO §P-ULTRA-DIAS) — um caminho só.** `canReachUltra({
 unlockedEvolutions })` devolve `true` só com as três `mega-*` liberadas
 (`megasLiberadas` = 3). A barra do mega é a do Ultra (`ULTRA_PATIENCE_POINTS` =
-`ULTRA_PATIENCE_DAYS` 45 × 6 = 270) e **só acumula depois das três megas**
-(`gaugeTravadaPelasMegas`); antes, os pontos ficam guardados e a UI diz quantas
-megas já vieram. `getNextEvolution` faz a pergunta a `canReachUltra` e não decide
-critério. ⚠️ Revoga o "segundo caminho por permanência" (WP4.2/D6, 06/09/2026),
-em que 45 dias só com uma mega abriam o Ultra.
+`ULTRA_PATIENCE_DAYS` 45 × 6 = 270) e **acumula desde a primeira mega**, com
+qualquer uma equipada; ao sair da mega os pontos vão para `megaPoints` e voltam
+ao entrar numa mega (`pontosAoMudarDeEstagio`). Destravar exige as três megas E
+os pontos (`gaugeTravadaPelasMegas`). `getNextEvolution` faz a pergunta a
+`canReachUltra` e não decide critério.
 
 **Dono.** `src/types/progression.ts` — `FORM_REQUIREMENTS`, `MAX_HP_BY_FORM`,
 `MAX_STAGE_REQUIREMENT`, `ULTRA_PATIENCE_DAYS`, `canReachUltra`,
@@ -6361,6 +6361,8 @@ Tudo abaixo é o que o código de `5229b1be` faz. Decisões: `REGISTRO-DE-DECISO
 **🏘️ Procurar clã (§203).** ⚠️ Emenda à regra "entrada só por código": quem não tem clã vê o diretório de clãs com vaga (tamanho < `COOP_MAX_MEMBERS` = 6, ou 12 no clã antigo) e **pede para entrar**; o **anfitrião aprova** (Recusar à esquerda, Aceitar à direita) — entra sem código. Consentimento ativo do anfitrião é o que o código protegia; a lista mostra só nome e "n de max". Servidor: `_claDiretorio.js` + `guild.js` (`guildDirectory`, `guildRequest`, `guildRequestCancel`, `guildRequests`, `guildRequestDecide`, `guildRequestsOpen`); a vaga é conferida na aprovação; 10 pedidos/hora por pessoa. Chave "Aceitar pedidos" do anfitrião (padrão ligada; desligada tira o clã do diretório). Sem expulsão (G7) e sair sem perda (LV-G5) não mudam.
 
 **🌿 Bosque: o ataque ao Plantio é luta (§204).** ⚰️ `plantioDefesa.ts` (resolução instantânea) foi apagado. "Lutar" abre `GroveRaidFight` contra 3 pragas ao mesmo tempo (`groveRaid.ts`, `groveRaidLineup`, força = `dungeonFoe` andar 1) com torcida, anel e esquiva. Vencer → `claProteger`; perder/sair → **custo zero**, nova semente (a planta nunca morre). Inimigos temáticos em `temaInimigos.ts` (`kind:'api'`, fora do `ENEMY_ROSTER`); Soul Barrage renovada. Arte própria pendente (placeholder = criatura base do elemento).
+
+**🌱 Plantio do Grove (30/11/2026, REGISTRO §P-GROVE-BOTAO-UNICO; reverte o plantio automático do L5-D2).** Plantar é toque ("Plantar a próxima árvore", qualquer membro, espécie da estação corrente, uma por estação). Um botão só: sem a meta do dia, "Complete as tarefas" (inativo, Lilia explica); liberado, "Regar o Jardim" ou "Defender o Jardim" pela função do dia do servidor; feito, o botão inativo escreve "Volte amanhã" (os dois inativos com visual desabilitado). Nível da árvore = 1 + anos anteriores em que a espécie completou (`claArvores.completas`, sem TTL; teto 9, tier até 3); incompleta recomeça na etapa 1. No Bosque do app: 1 ano completo = árvore completa, 2 = aperfeiçoada, igual para o clã todo. A árvore da Casa mostra barra com seiva no estágio / meta do próximo (só o agregado do clã). O Mural saiu do Grove.
 
 **💱 Cambista vende essências (§205).** Aba Essências por **Créditos**: base = 1, par = 2, 3+ bases = 3 por unidade; pacote de 5 com 10% off arredondado para baixo (4 / 9 / 13). O servidor calcula o preço e cobra (`POST /api/entitlements?action=buy-essence`, `_essenceShop.js`, `opId` idempotente); trancado (lido do `defeatedElements` gravado) = 403. Limite honesto: a essência mora no save do cliente.
 

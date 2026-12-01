@@ -39,6 +39,11 @@
 .vd-acao .trailer-fig { width: 100%; max-width: 960px; margin: 0; }
 .vd-acao .vb-telas { position: relative; }
 
+/* Versão Steam: um cartão central. */
+.vd-steam { display: grid; justify-items: center; }
+.vd-steam-caixa { display: grid; justify-items: center; gap: var(--sb-e-3); width: 100%; max-width: 40rem; padding: var(--sb-e-5) var(--sb-e-4); text-align: center; }
+.vd-steam-caixa > * { margin: 0; }
+
 /* Prêmios do beta: seção própria. */
 .vd-premios .vb-premios { margin-top: 0; width: 100%; }
 .vd-premios .vb-premios-lista { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-inline: auto; }
@@ -55,3 +60,11 @@
   .vd > .vb-fundador .inscrever-caixa, .vd > .inscrever .inscrever-caixa { margin-block: 0; }
 }
 .vd-quiz { max-width: 36rem; margin: -8px auto 0; color: var(--sb-ouro); font-weight: var(--sb-peso-forte); }
+
+/* Rótulos longos dos CTAs quebram em duas linhas em vez de invadir a moldura (320 px, zoom). */
+.vd .vb-cta, .vd .grupo-cta, .fixo .botao.fixo-cta { white-space: normal; line-height: 1.15; }
+/* Entrada direta pela Play: um só eixo central (título, frase e botões). */
+.entrar.entrar-play .entrar-cab { display: block; text-align: center; justify-content: center !important; margin-inline: auto !important; }
+.entrar.entrar-play .inscrever-caixa { position: relative; margin-inline: auto; }
+.entrar.entrar-play .entrar-cab .frase { display: block; width: 100%; max-width: none; margin-inline: auto; text-align: center; }
+@media (max-width: 359px) { .vd .vb-cta, .vd .grupo-cta, .fixo .botao.fixo-cta { font-size: .875rem; letter-spacing: 0; gap: 8px; } }

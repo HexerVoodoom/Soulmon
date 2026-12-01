@@ -9,7 +9,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { renderWithCss } from '../test/renderEnv';
 import { AreaIntro } from './AreaIntro';
-import { CareSystem, CARE_X_PCT } from './CareSystem';
+import { CareSystem, poopFramePx } from './CareSystem';
 
 afterEach(cleanup);
 const src = (rel: string) => readFileSync(resolve(__dirname, rel), 'utf8');
@@ -42,11 +42,16 @@ describe('P7 — evolução', () => {
   });
 });
 
-describe('P8 — o cocô/comida não cai sobre a coluna dos cuidados', () => {
-  it('x do objeto fica na faixa livre (< 60%, onde os botões de cuidado ainda não chegam)', () => {
-    expect(CARE_X_PCT).toBeLessThan(60);
-    const { container } = render(<CareSystem careEvent={{ type: 'poop', requestTime: 1, showSprite: true }} onCareEventComplete={() => {}} />);
-    expect((container.querySelector('[data-care-poop]') as HTMLElement).style.left).toBe(`${CARE_X_PCT}%`);
+describe('P8 — o cocô ao lado do Soulmon, no chão e menor que ele', () => {
+  it.each([63, 127, 146, 173, 211])('Soulmon de %i px', (petPx) => {
+    const footY = 190;
+    const { container } = render(<CareSystem careEvent={{ type: 'poop', requestTime: 1, showSprite: true }} onCareEventComplete={() => {}} petPx={petPx} footY={footY} />);
+    const el = container.querySelector('[data-care-poop]') as HTMLElement;
+    const size = poopFramePx(petPx), k = size / 64;
+    expect(el.style.width).toBe(`${size}px`);
+    expect(35 * k).toBeLessThan(petPx * 0.65); // arte visível claramente menor
+    expect(parseFloat(el.style.top) + 60 * k).toBeCloseTo(footY, 0); // base na linha dos pés
+    expect(Math.round(petPx / 2 + 4 + (35 / 2 - 32.5) * k) + 15 * k).toBeGreaterThanOrEqual(petPx / 2); // não cobre
   });
 });
 

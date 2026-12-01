@@ -55,6 +55,19 @@ describe('ChamaGame', () => {
     expect(q(container, '[data-chama-bits]')).toBeNull();
   });
 
+  it('regressivo visível durante a sessão e some no fim', () => {
+    localStorage.setItem(STORAGE_KEYS.CHAMA_AVISO, '1');
+    let t = 0;
+    const { container } = renderWithCss(<ChamaGame language="pt-BR" evolutionStage="rookie" onExit={() => {}} agora={() => t} />);
+    fireEvent.click(q(container, '[data-chama-min="3"]'));
+    fireEvent.click(q(container, '[data-chama-start]'));
+    expect(q(container, '[data-refugio-timer]').textContent).toBe('3:00');
+    t += 61_000; act(() => { vi.advanceTimersByTime(250); });
+    expect(q(container, '[data-refugio-timer]').textContent).toBe('1:59');
+    fireEvent.click(q(container, '[data-chama-sair]'));
+    expect(q(container, '[data-refugio-timer]')).toBeNull();
+  });
+
   it('sair no meio não paga nem pune', () => {
     localStorage.setItem(STORAGE_KEYS.CHAMA_AVISO, '1');
     const earn = vi.fn();

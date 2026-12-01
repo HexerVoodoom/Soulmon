@@ -85,6 +85,12 @@ describe('POST /api/inscrever', () => {
     expect(count()).toBe(3);
   });
 
+  it('cadastro fechado recusa e nao grava', async () => {
+    env.INSCRICAO = 'fechada';
+    expect((await post()).status).toBe(410);
+    expect(count()).toBe(0);
+  });
+
   it('sem token nao insere', async () => {
     const r = await post({ turnstile: '' });
     expect(r.status).toBe(403);

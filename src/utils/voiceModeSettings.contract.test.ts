@@ -15,9 +15,9 @@ const src = (rel: string) => readFileSync(resolve(__dirname, '..', rel), 'utf8')
 describe('modo da voz do Soulmon nas Configurações', () => {
   const pt = (translations as Record<string, { settings: Record<string, string> }>)['pt-BR'].settings;
   const en = (translations as Record<string, { settings: Record<string, string> }>)['en-US'].settings;
-  const KEYS = ['voiceMode', 'voiceModeComplementary', 'voiceModeSimilar', 'voiceModeHint'];
+  const KEYS = ['voiceMode', 'voiceModeComplementary', 'voiceModeSimilar'];
 
-  it('os quatro textos existem nos dois idiomas', () => {
+  it('os três textos existem nos dois idiomas', () => {
     for (const k of KEYS) {
       expect(pt[k], `pt ${k}`).toBeTruthy();
       expect(en[k], `en ${k}`).toBeTruthy();

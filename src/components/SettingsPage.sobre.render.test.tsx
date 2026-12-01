@@ -32,6 +32,8 @@ function installMatchMedia() {
  *  `hidden` some da árvore de acessibilidade). */
 function abrirGrupos() {
   document.querySelectorAll<HTMLButtonElement>('[data-group-toggle][aria-expanded="false"]').forEach(b => fireEvent.click(b));
+  // O "Sobre" é uma revelação dentro da Ajuda (30/11/2026).
+  screen.queryAllByRole('button', { name: /^(Sobre|About)$/ }).forEach(b => fireEvent.click(b));
 }
 
 function renderSettings(language: 'pt-BR' | 'en-US') {
@@ -114,16 +116,16 @@ describe('Ajuda — falar com quem faz o Soulmon', () => {
     expect(href).toContain('From: settings');
   });
 
-  it('a linha fica no grupo Ajuda, logo ACIMA da versão (B3) — não em Sobre', () => {
+  it('a linha fica na Ajuda, ACIMA do Sobre, e a versão mora dentro do Sobre', () => {
     renderSettings('pt-BR');
     const a = screen.getByRole('link', { name: /Falar com quem faz o Soulmon/ });
     const versao = screen.getByText(`Soulmon ${APP_VERSION}`);
     const ajuda = screen.getByText('Ajuda');
     const sobre = screen.getByText('Sobre');
-    const pos = (el: Element) => (ajuda.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
-    expect(pos(a)).toBe(true);
-    expect((a.compareDocumentPosition(versao) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0).toBe(true);
-    expect((versao.compareDocumentPosition(sobre) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0).toBe(true);
+    const depois = (x: Element, y: Element) => (x.compareDocumentPosition(y) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+    expect(depois(ajuda, a)).toBe(true);
+    expect(depois(a, sobre)).toBe(true);
+    expect(depois(sobre, versao)).toBe(true);
   });
 
   it('a versão do rodapé e a do e-mail são a MESMA constante', () => {
@@ -219,27 +221,14 @@ describe('Gerar Soulmon — 3 usos, cooldown e dica do Centro de Evolução', ()
 });
 
 describe('Ajuda — reportar bug', () => {
-  it('EN: linha logo abaixo do feedback, mailto com [Soulmon bug] e diagnóstico sem dado pessoal', () => {
-    renderSettings('en-US');
-    const fb = screen.getByRole('link', { name: /Talk to the people who make Soulmon/ });
-    const bug = screen.getByRole('link', { name: /Report a bug/ }) as HTMLAnchorElement;
-    expect(fb.nextElementSibling).toBe(bug);
-    const href = bug.getAttribute('href') ?? '';
-    expect(href.startsWith(`mailto:${FEEDBACK_EMAIL}?`)).toBe(true);
-    const params = new URLSearchParams(href.slice(href.indexOf('?') + 1));
-    expect(params.get('subject')).toBe('[Soulmon bug]');
-    const body = params.get('body') ?? '';
-    for (const k of [`Version: ${APP_VERSION}`, 'Build:', 'Platform:', 'Language: en-US', 'View: settings', 'User agent:', 'Time:']) expect(body).toContain(k);
-    expect(body).not.toContain('abcdef01');
-    expect(body).not.toMatch(/@/);
-  });
-
-  it('PT: rótulo e corpo em português', () => {
-    renderSettings('pt-BR');
-    const bug = screen.getByRole('link', { name: /Reportar bug/ }) as HTMLAnchorElement;
-    const params = new URLSearchParams((bug.getAttribute('href') ?? '').split('?')[1]);
-    expect(params.get('subject')).toBe('[Soulmon bug]');
-    expect(params.get('body')).toContain('Plataforma:');
-    expect(params.get('body')).toContain('Tela: settings');
-  });
+  it.each([['en-US', /Report a bug/, /Talk to the people who make Soulmon/], ['pt-BR', /Reportar bug/, /Falar com quem faz o Soulmon/]] as const)(
+    '%s: linha logo abaixo do feedback, com o besouro, botão que abre o modal (não e-mail)', (lang, nome, acima) => {
+      renderSettings(lang);
+      const fb = screen.getByRole('link', { name: acima });
+      const bug = screen.getByRole('button', { name: nome });
+      expect(fb.nextElementSibling).toBe(bug);
+      expect(bug.getAttribute('href')).toBeNull();
+      expect(bug.getAttribute('aria-haspopup')).toBe('dialog');
+      expect(bug.querySelector('svg[data-bug-outline]')).not.toBeNull();
+    });
 });

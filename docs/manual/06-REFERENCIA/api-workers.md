@@ -941,6 +941,11 @@ Registros de nomes (telas, features, minigames) e faixas de tempo usados por `ap
 **Entrega:** `_mensageiro.js` (`readMail`) a chama na leitura da caixa e põe a carta uma vez na fila `mail:<saveId>`; o `mid` entra em `done` quando a carta é apagada ou expira. Retirar = deixar `ate` no passado (quem já recebeu a mantém até expirar).
 **Chamado por:** `_mensageiro.js`. **Régua:** `functions/api/cartas.test.js`.
 
+### `functions/api/_betaTester.js` (29/11/2026, carta de pré-lançamento)
+**Dono de:** os ids dos cosméticos de beta tester (skin de widget `beta_tester`, moldura `beta-tester-moldura`) e a elegibilidade: conta usada antes de 01/12/2026 00:00 BRT, provada só por dado gravado pelo servidor (metadata `f`/`t` do save, `createdAt`/`lastLoginAt` do perfil) ou pela própria leitura autenticada antes do corte.
+**Exports:** `CORTE_DA_CONTA` · `BETA_WIDGET_FRAME` · `BETA_AVATAR_FRAME` · `contaDoBeta` · `garantirVitalicio` (acesso vitalício `tier: 'paid'` no login, sem Créditos; só a exclusão da conta tira).
+**Chamado por:** `_mensageiro.js`, `save.js`, `community.js`, `entitlements.js`. **Régua:** `functions/api/cartas.betaTester.test.js`, `functions/api/betaVitalicio.test.js`.
+
 ### Sincronização 16/11/2026 (delta `b0c1e59c..6b7773143`)
 - **Mortos:** `functions/api/_lojaCla.js` (apagado em `e91c1f8bd`; entrada histórica acima) e `functions/gm/*` (falso positivo do glob, ver a entrada `functions/gm/*`).
 - **Novos com entrada própria acima:** `_appVersion`, `_bitsOrcamento`, `_bitsPacks`, `_buffsCla`, `_cartasGlobais`, `_categories`, `_chromaHue`, `_combateAux`, `_companheiroInvocado`, `_conviteLimite`, `_duelInvites`, `_encontro`, `_feiraLoja`, `_foeFamilies`, `_funTickets`, `_glitchtama`, `_guildaNome`, `_hexRename`, `_libraryMemory`, `_missionEvents`, `_oponenteEstagio`, `_rankAdmin`, `_reviewTeam`, `_seasonHist`, `_spriteReview`, `_treino`, `_usageRegistry`, `app-config.js`, `gm-reviews.js`, `review-soulmon.js` e `functions/gm/reviews.js`.
@@ -958,3 +963,8 @@ Forma segura de `areaIntrosSeen` no `save.js`: só os 7 ids de área, sem repeti
 ### `functions/api/_coachSeen.js` (25/11/2026)
 
 **Dono de:** a forma segura do `coachSeen` do save (tutoriais de apontar já vistos): chaves `[a-z0-9:_-]{1,60}` sem repetir, teto 50. Chamado por `save.js`. **Régua:** `functions/api/save.coachSeen.test.js`.
+
+### `functions/api/_earlyAccess.js`
+
+**Dono de:** a regra autoritativa dos prêmios do early access: conta dias (Brasília) no POST do save, concede, descarta posse forjada.
+**Chamado por:** `save.js`, `_widgetFrames.js`. **Régua:** `functions/api/earlyAccess.test.js`, `functions/api/save.earlyAccess.test.js`.

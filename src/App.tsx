@@ -20,7 +20,6 @@ import {
 } from './utils/telemetry';
 import { CornerLink } from './components/nav/CornerLink';
 import { TopStatusBar, TopStatusBarContext, type TopStatusBarData } from './components/nav/TopStatusBar';
-import { HomeFeedbackButton } from './components/nav/HomeFeedbackButton';
 import { MissionsLink } from './components/nav/MissionsLink';
 import { AvisosLink } from './components/nav/AvisosLink';
 import { MailLink } from './components/nav/MailLink';
@@ -100,11 +99,12 @@ import { clearLegacy, loadLegacyEntries, mergeEntries, type CadernoEntry } from 
 import { sanitizeEquippedFrame } from './utils/frames';
 import { CROSSINGS_EMPTY, HOME_REGION, type CrossingsState } from './types/travessias';
 import { IntroScreen } from './components/IntroScreen';
-import { LoadingComDicas } from './components/loading/LoadingComDicas';
+import { LoadingComDicas, SeguraMinimo } from './components/loading/LoadingComDicas';
+import { EntradaCombate } from './components/loading/EntradaCombate';
 import { CATEGORY_ATTRIBUTES, type ActivityCategory, XP_THRESHOLDS } from './types/attributes';
 import { type CareEvent } from './components/CareSystem';
 import { FORM_REQUIREMENTS, getStageLevel, canSelectWeekdays, getMaxEnergyForStage } from './types/progression';
-import { gaugeFull, gaugeContribution, gaugeGoalFor } from './utils/evolutionGauge';
+import { gaugeFull, pontosAoMudarDeEstagio, gaugeContribution, gaugeGoalFor } from './utils/evolutionGauge';
 import { addBonusTask, bonusActivityIdsOf, bonusTaskGaugeBonus, isBonusActivity } from './utils/bonusTask';
 import { weeklyBonusActivityToday, weeklyRetro, needsWeeklyRetro, makeWeeklyBonus, recordWeekStage, evolvedLastWeek, mondayOf } from './utils/weeklyRetro';
 import { glitchtamaDiasRestantes, glitchtamaExpiraEm, glitchtamaBuffAtivo } from './utils/glitchtamaBuff';
@@ -288,6 +288,7 @@ import { uncompleteTask, uncompleteBlock, uncompleteBlockText } from './utils/ta
 import { markTaskChecked, grantReliefFood, countHauntedMission, settleTaskCompletion } from './utils/taskCompletionPay';
 import { applyHabitCompletion, withHabitCompletion, ACTIVITY_LOG_CAP } from './utils/habitCompletionPay';
 import { registrarDiaComTarefa, concederTodosFundador, fundadorPendentes, marcarFundadorAvisados } from './utils/fundador';
+import { aplicarEarlyAccess, assinarEarlyAccess, earlyAccessPendentes, marcarEarlyAccessAvisados } from './utils/earlyAccess';
 import { useDeferredFlush } from './hooks/useDeferredFlush';
 import { adminFromEntitlement, setAdminFlag, useAdmin } from './utils/adminFlag';
 import { isCorvo, shouldAutoAdoptCorvo, spriteLineOf } from './utils/corvoPet';
@@ -625,6 +626,7 @@ const SettingsPage = lazy(() => import('./components/SettingsPage').then(m => ({
 // do Dino são lotes da Exploração, o Pedra, papel e tesoura é lote de Jogos —
 // todos dentro do `AreaView` (ex-PR #118).
 const SoulmonOnboarding = lazy(() => import('./components/SoulmonOnboarding').then(m => ({ default: m.SoulmonOnboarding })));
+const EarlyAccessAvisoModal = lazy(() => import('./components/EarlyAccessAvisoModal').then(m => ({ default: m.EarlyAccessAvisoModal })));
 const FundadorAvisoModal = lazy(() => import('./components/FundadorAvisoModal').then(m => ({ default: m.FundadorAvisoModal })));
 const WeeklyRetroModal = lazy(() => import('./components/WeeklyRetroModal').then(m => ({ default: m.WeeklyRetroModal })));
 const BalanceWeekModal = lazy(() => import('./components/BalanceWeekModal').then(m => ({ default: m.BalanceWeekModal })));
@@ -2509,6 +2511,12 @@ export default function App() {
     && (retroFechada || !needsWeeklyRetro(gameState, new Date())) && fundadorPend.length > 0;
   /** Um modal por prêmio, na ordem Fundo → Moldura → Retrato → Cristal: fechar grava SÓ o id da tela; o próximo abre em seguida (mesmo item da fila). */
   const fecharFundadorAviso = useCallback((id: string) => setGameState(prev => marcarFundadorAvisados(prev, [id])), [setGameState]);
+  /* Prêmios do early access: o servidor confirma na resposta do save; aqui só se aplica (do save DESTA conta) e se avisa uma vez. */
+  useEffect(() => assinarEarlyAccess((id, info) => { if (id === saveId) setGameState(prev => aplicarEarlyAccess(prev, info)); }), [saveId, setGameState]);
+  const eaPend = earlyAccessPendentes(gameState);
+  const eaPodeAbrir = hasCompletedOnboarding && !showIntro && !isDemoMode(gameState) && currentView === 'home' && !bonusIntroOpen
+    && (retroFechada || !needsWeeklyRetro(gameState, new Date())) && eaPend.length > 0;
+  const fecharEaAviso = useCallback((id: string) => setGameState(prev => marcarEarlyAccessAvisados(prev, [id])), [setGameState]);
   /* Só quem acabou o onboarding HOJE e ainda não concluiu nada; espera o BB sair do cristal e a Home estar na tela. */
   const coachElegivel = !demo && hasCompletedOnboarding && hasCompletedTutorial && !showIntro && currentView === 'home' && !bbNoCristal
     && shouldStartHomeCoach({ coachSeen: gameState.coachSeen, firstDayIsToday: primeiroDiaAtivo, completedSomething: jaConcluiuAlgo });
@@ -2542,6 +2550,7 @@ export default function App() {
       checkIn: !primeiroDiaAtivo && Boolean(checkInPlanData),
       // Aviso do Conjunto Fundador: UM item da fila (nunca por cima de outro modal). Só na Home, sem a retrospectiva na frente nem o intro de bônus.
       fundador: fundadorPodeAbrir,
+      earlyAccess: eaPodeAbrir,
       evolveTask: evolveModalStage !== null && evolutionCeremony === null,
       evoStats: evoStatsShown !== null && evolutionCeremony === null,
       elementoNovo: (elemMostrados !== null || elemPendentes.length > 0) && evolutionCeremony === null && evolveModalStage === null && evoStatsShown === null && evoRecap === null && elementoNovoPodeAbrir(elemEsperaSaida, currentView, areaAtividade),
@@ -2635,6 +2644,7 @@ export default function App() {
         case 'dayGoals': setDayGoalsOpen(false); break;
         case 'checkIn': handleCheckInSkip(); break;
         case 'fundador': if (fundadorPend[0]) fecharFundadorAviso(fundadorPend[0]); break;
+        case 'earlyAccess': if (eaPend[0]) fecharEaAviso(eaPend[0]); break;
         case 'evolveTask': setEvolveModalStage(null); break;
         case 'evoStats': setEvoStatsShown(null); break;
         case 'elementoNovo': setElemMostrados(null); break;
@@ -4154,7 +4164,7 @@ export default function App() {
         healthPoints: newHP,
         maxHealthPoints: getMaxHPForStage(newEvolutionStage),
         perfectDays: 0,
-        evolutionPoints: 0,
+        ...pontosAoMudarDeEstagio(prev, newEvolutionStage, 0),
         attributesSinceLastEvolution: { power: 0, harmony: 0, benevolence: 0 },
         // §209 (31/10/2026, dono): ao evoluir, Benevolência, Harmonia e Poder voltam a ZERO. O galho/elemento DESTA
         // evolução já foi decidido acima com os pontos de antes (`alvo`); o reset vem depois do uso.
@@ -5581,6 +5591,7 @@ export default function App() {
       maxActivityCap: FORM_REQUIREMENTS.rookie.cap,
       perfectDays: 0,
       evolutionPoints: 0,
+      megaPoints: undefined,
       powerPoints: 0,
       harmonyPoints: 0,
       benevolencePoints: 0,
@@ -6914,6 +6925,8 @@ export default function App() {
   const mostrarCartaoDePassos = useCallback((el: HTMLDivElement | null) => {
     if (!el || !irAoCartaoDePassos.current) return;
     irAoCartaoDePassos.current = false;
+    // o cartão mora dentro de "Seu ritmo", que nasce fechado: abre antes de rolar
+    el.closest('[data-group-open="false"]')?.querySelector<HTMLButtonElement>('[data-group-toggle]')?.click();
     // a página de Configurações é `lazy`: espera ela ocupar o lugar acima do cartão antes de rolar
     window.setTimeout(() => el.scrollIntoView?.({ block: 'center' }), 400);
   }, []);
@@ -7199,7 +7212,7 @@ export default function App() {
         healthPoints: newHP,
         maxHealthPoints: newHP,
         perfectDays: newPerfectDays,
-        evolutionPoints: newEvolutionPoints,
+        ...pontosAoMudarDeEstagio(prev, targetStage, newEvolutionPoints),
         degeneratedByHP: false,
         // Reset recent branch window — next evolution reflects habits going forward
         attributesSinceLastEvolution: { power: 0, harmony: 0, benevolence: 0 },
@@ -8295,12 +8308,11 @@ export default function App() {
             /></Suspense>
           )}
 
-          {/* "VIRAR SOULMON" também aqui (14/10/2026): o controle morava só em Configurações › Aparência e o dono não o achou — o
-              bicho aparecia olhando para o lado errado. É a MESMA linha (`SpritePoseRows`, `only="flip"`), a mesma escrita
-              (`applySpritePose`) e vale para TODOS (grátis, demo e pago): nenhum tier a esconde. */}
+          {/* POSE do Soulmon ("Virar" e "Soulmon voando"): mora só aqui desde 30/11/2026 (dono). Escrita por
+              `applySpritePose` e vale para TODOS (grátis, demo e pago): nenhum tier a esconde. */}
           {labTab === 'pet' && (
             <div style={{ marginTop: 16 }} data-testid="pet-virar">
-              <SpritePoseRows language={language} pose={gameState.spritePose} only="flip" />
+              <SpritePoseRows language={language} pose={gameState.spritePose} />
             </div>
           )}
 
@@ -8340,6 +8352,8 @@ export default function App() {
             <Suspense fallback={<ScreenSkeleton language={language} variant="inline" />}>
               <SoulmonPerfil
                 language={language}
+                petSprite={petChocando ? PLACEHOLDER_ART.forming : minhaCriaturaUrl}
+                petName={gameState.soulmonMeta?.petName}
                 input={{
                   evolutionStage: gameState.evolutionStage,
                   perfectDays: gameState.perfectDays,
@@ -8608,7 +8622,9 @@ export default function App() {
             `background-attachment: fixed` para a faixa fixa do pet casar
             pixel a pixel com o fundo que rola por baixo dela. */}
         {pane === 'main' && (
-          <div aria-hidden="true" className="sm2-home-bg" data-home-texture />
+          <div aria-hidden="true" className="sm2-home-bg" data-home-texture>
+            <div className="sm2-home-moldura"><i /></div>
+          </div>
         )}
 
         {/* Scrollable Content - padding bottom pra não ficar atrás do link de canto (+ chat na home)
@@ -9051,8 +9067,6 @@ export default function App() {
                       language={language}
                       onClick={() => goTo('page:settings')}
                     />
-                    {/* Feedback/bug só-ícone, logo abaixo do avatar (dono, 04/11/2026). */}
-                    <HomeFeedbackButton language={language} />
                   </>
                 )}
               />
@@ -9668,6 +9682,24 @@ export default function App() {
           {reverIntro && <Suspense fallback={null}><IntroCinematica language={language} onDone={() => setReverIntro(false)} /></Suspense>}
           {pane === 'settings' && (
             <Suspense fallback={<ScreenSkeleton language={language} />}><SettingsPage
+              /* PASSOS dentro de "Seu ritmo" (dono, 30/11/2026): preferência de privacidade (ligar/desligar um sensor).
+                 Some sem sensor; quem disse "agora não" continua vendo o cartão aqui. */
+              steps={shouldShowStepsSettingsEntry(stepsAvailable) ? (
+                <div ref={mostrarCartaoDePassos} data-steps-settings="">
+                  <Suspense fallback={null}><StepsCard
+                    embedded
+                    steps={stepsToday}
+                    available
+                    hasPermission={gameState.stepsConsent === 'granted' && stepsPermission === true}
+                    language={language}
+                    onRequestPermission={handleStepsRequestPermission}
+                    onDismiss={handleStepsDecline}
+                    goal={sanitizeStepGoal(gameState.stepGoal)}
+                    todayGoal={specialMissionGoal(gameState.specialMission?.day === playerDayKey(new Date(), gameState.playerDayTz) ? gameState.specialMission : undefined, gameState.stepGoal)}
+                    onChangeGoal={handleChangeStepGoal}
+                  /></Suspense>
+                </div>
+              ) : undefined}
               soundMuted={soundMuted}
               onToggleSound={handleToggleSound}
               /* WP4.19 — a marca da volta. Só existe para quem já caiu e
@@ -9730,7 +9762,6 @@ export default function App() {
               notificationsEnabled={notificationsEnabled}
               onToggleNotifications={handleToggleNotifications}
               mealRhythm={gameState.mealRhythm}
-              spritePose={gameState.spritePose}
               onChangeMealRhythm={next => setGameState(prev => ({ ...prev, mealRhythm: next }))}
               onRestoreFromCloud={async (id) => {
                 const { cloudLoad, adoptCloudSave } = await import('./utils/cloudSave');
@@ -9779,32 +9810,6 @@ export default function App() {
 
           {/* B5 (18/10/2026): o cartão da Janela de Descanso saiu das Configurações — o ÚNICO horário de sono é o do sono automático
               (grupo "Seu ritmo"), e `rest.window` passa a seguir esse horário (efeito do sono automático, acima). */}
-
-          {/* PASSOS em CONFIGURAÇÕES, logo abaixo da Janela de Descanso: é uma
-              PREFERÊNCIA de privacidade (ligar/desligar um sensor, com o texto
-              de consentimento), e não conteúdo de jogo — na Home ou na página
-              do Pet ele leria como mais um medidor a administrar, que é
-              exatamente o que a Parte 3 do plano proíbe.
-
-              Some por completo quando não há sensor (PWA, a maior parte da
-              base). Quem disse "agora não" no convite continua vendo o cartão AQUI
-              (é a porta para mudar de ideia sozinho): o convite não volta, o cartão
-              só espera ser aberto. */}
-          {pane === 'settings' && shouldShowStepsSettingsEntry(stepsAvailable) && (
-            <div ref={mostrarCartaoDePassos} data-steps-settings="" style={{ marginTop: 16 }}>
-              <StepsCard
-                steps={stepsToday}
-                available
-                hasPermission={gameState.stepsConsent === 'granted' && stepsPermission === true}
-                language={language}
-                onRequestPermission={handleStepsRequestPermission}
-                onDismiss={handleStepsDecline}
-                goal={sanitizeStepGoal(gameState.stepGoal)}
-                todayGoal={specialMissionGoal(gameState.specialMission?.day === playerDayKey(new Date(), gameState.playerDayTz) ? gameState.specialMission : undefined, gameState.stepGoal)}
-                onChangeGoal={handleChangeStepGoal}
-              />
-            </div>
-          )}
 
           {pane === 'oracle' && (
             <Suspense fallback={<ScreenSkeleton language={language} variant="overlay" />}>
@@ -10657,18 +10662,10 @@ export default function App() {
           acordar do dia, a qualquer hora; espera masmorra/missão e a celebração
           da conclusão (utils/nightmareWake.ts). Perder não custa nada,
           e a tela diz isso. */}
-      {interstitial === 'nightmare' && (
-        <PresentationSlot id="nightmare" onFail={() => presentation.fail('nightmare')} fallback={<LoadingComDicas language={language}><ScreenSkeleton language={language} variant="overlay" /></LoadingComDicas>}>
-        {goodDreamNow ? (
-          <GoodDream
-            open
-            honor={gameState.nightmares?.goodDream ? GOOD_DREAM_HONOR : 0}
-            petStage={gameState.evolutionStage}
-            demoCharacterId={petLine}
-            language={language}
-            onClaim={claimGoodDreamNow}
-          />
-        ) : (
+      {/* A luta entra pelo pop-up próprio do Pesadelo (mínimo 2 s); o watchdog do slot conta depois dele. */}
+      {interstitial === 'nightmare' && !goodDreamNow && (
+        <EntradaCombate tela="pesadelo" language={language} carregar={() => import('./components/NightmareBattleHost')}>
+        <PresentationSlot id="nightmare" onFail={() => presentation.fail('nightmare')}>
         <NightmareBattleHost
           open
           rest={gameState.rest}
@@ -10690,7 +10687,20 @@ export default function App() {
           onClose={closeNightmare}
           onVanish={vanishNightmare}
         />
-        )}
+        </PresentationSlot>
+        </EntradaCombate>
+      )}
+      {interstitial === 'nightmare' && goodDreamNow && (
+        <PresentationSlot id="nightmare" onFail={() => presentation.fail('nightmare')} fallback={<LoadingComDicas language={language}><ScreenSkeleton language={language} variant="overlay" /></LoadingComDicas>}>
+          <GoodDream
+            open
+            honor={gameState.nightmares?.goodDream ? GOOD_DREAM_HONOR : 0}
+            petStage={gameState.evolutionStage}
+            demoCharacterId={petLine}
+            language={language}
+            onClaim={claimGoodDreamNow}
+          />
+          <SeguraMinimo />
         </PresentationSlot>
       )}
 
@@ -10861,6 +10871,17 @@ export default function App() {
             }} />
         </PresentationSlot>
       )}
+      {interstitial === 'earlyAccess' && eaPend.length > 0 && (
+        <PresentationSlot id="earlyAccess" onFail={() => presentation.fail('earlyAccess')} fallback={null}>
+          <EarlyAccessAvisoModal key={eaPend[0]} language={language} premio={eaPend[0]} onClose={() => fecharEaAviso(eaPend[0])}
+            onEquip={(id) => {
+              if (id === 'ea-fundo') handleEquipBackground(id);
+              else if (id === 'ea-moldura') handleEquipFrame(id);
+              else handleSelectWidgetFrame(id);
+              fecharEaAviso(id);
+            }} />
+        </PresentationSlot>
+      )}
       {bonusIntroOpen && (
         <Suspense fallback={null}>
           <BonusTaskIntroModal
@@ -10870,7 +10891,7 @@ export default function App() {
           />
         </Suspense>
       )}
-      <Toaster richColors position="top-right" />
+      <Toaster richColors />
     </div>
     </WakeToEnterProvider>
   );
