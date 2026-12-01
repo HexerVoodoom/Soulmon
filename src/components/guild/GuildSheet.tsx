@@ -624,7 +624,7 @@ export function GuildSheet({ saveId, language, metaDoDiaCumprida, fioGoal, pende
     setOcupado(true);
     setAviso(null);
     seekGuildWar(saveId, tz.current)
-      .then(r => { if (vivo.current) { setWar(r.war); if (r.state === 'done') { void carregar(true); setAnuncio(t(`guild.guerra.resultado.${r.war.last?.outcome ?? 'draw'}`, { nome: r.war.last?.enemy ?? '' })); } } })
+      .then(r => { if (vivo.current) { setWar(r.war); if (r.state === 'done') { void carregar(true); if (r.war.last) setAnuncio(linhasDaGuerra(t, r.war.last).join(' ')); } } })
       .catch(e => { if (vivo.current) setAviso(GUILD_ERROR_KEY[kindOf(e)]); })
       .finally(() => { busy.current = false; if (vivo.current) setOcupado(false); });
   };
@@ -1002,6 +1002,13 @@ function GestosRecebidos({ guild, t, language }: { guild: GuildView; t: T; langu
   );
 }
 
+/** Espelho de `WAR_PTS` (`functions/api/_guerraPts.js`): seiva por pessoa do esquadrão; o teste da sala confere os dois. */
+const SEIVA_DA_GUERRA = { win: 24, draw: 12, loss: 8 } as const;
+const linhasDaGuerra = (t: T, r: NonNullable<GuildWar['last']>) => [
+  t(`guild.guerra.resultado.${r.outcome}`, { nome: r.enemy }),
+  t('guild.guerra.resultado.recompensa', { n: SEIVA_DA_GUERRA[r.outcome] * r.size }),
+];
+
 /**
  * A GUERRA 4×4 (PR4): o visor do esquadrão contra silhuetas, o botão de procurar (pareia POR TAMANHO) e o
  * último resultado — como marcas por confronto, nunca números. Perder não custa nada e a casa recebe a seiva.
@@ -1023,15 +1030,15 @@ function SalaGuerra({ guild, t, language, war, hoje, ocupado, mySprite, reducedM
       </div>
       {war.last && (
         <>
-          <ul className="sm2-grove-recv" data-guerra-duelos style={{ display: 'flex', justifyContent: 'center', gap: 8, listStyle: 'none', padding: 0, margin: 0 }}>
+          <ul className="sm2-grove-recv" data-guerra-duelos style={{ display: 'flex', flexDirection: 'row', justifyContent: 'center', gap: 8, listStyle: 'none', padding: 0, margin: 0 }}>
             {war.last.duels.map((d, i) => (
               <li key={i} aria-label={t(`guild.guerra.duelo.${d}`)} data-guerra-duelo={d}>
                 <Icon name={ICONE[d]} size={24} tone={d === 'win' ? 'primary' : 'muted'} fill={d === 'win' ? 1 : 0} />
               </li>
             ))}
           </ul>
-          <p className="sm2-stats-t" style={{ margin: 0 }} data-guerra-resultado={war.last.outcome}>
-            {t(`guild.guerra.resultado.${war.last.outcome}`, { nome: war.last.enemy })}
+          <p className="sm2-stats-t" style={{ margin: 0, textAlign: 'center' }} data-guerra-resultado={war.last.outcome}>
+            {linhasDaGuerra(t, war.last).map(l => <span key={l} style={{ display: 'block' }}>{l}</span>)}
           </p>
           <button type="button" data-guerra-assistir disabled={ocupado} onClick={onAssistir} style={{ ...sm2Button('outline', ocupado, 'sm', { wide: true }), width: '100%' }}>
             <Icon name="swords" size={20} />

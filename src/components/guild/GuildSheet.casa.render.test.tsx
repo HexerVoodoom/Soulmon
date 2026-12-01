@@ -2,6 +2,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, waitFor, cleanup } from '@testing-library/react';
 import { GuildSheet } from './GuildSheet';
+import { WAR_PTS } from '../../../functions/api/_guerraPts.js';
 import { playerDayKey } from '../../utils/playerDay';
 
 const vista = (casa: unknown) => ({
@@ -263,9 +264,16 @@ describe('a Guerra no lote da Arena', () => {
     const { container } = render(<GuildSheet {...base} room="guerra" />);
     await waitFor(() => expect(container.querySelector('[data-guerra-resultado="loss"]')).not.toBeNull());
     expect(container.querySelectorAll('[data-guerra-duelo]').length).toBe(2);
-    expect(container.querySelector('[data-guerra-resultado]')!.textContent).toMatch(/Rivais/);
-    expect(container.querySelector('[data-guerra-resultado]')!.textContent).toMatch(/seiva do mesmo jeito/);
+    expect((container.querySelector('[data-guerra-duelos]') as HTMLElement).style.flexDirection).toBe('row');
+    expect([...container.querySelector('[data-guerra-resultado]')!.children].map(l => l.textContent)).toEqual(['Rivais venceu a guerra!', `Recompensa: ${WAR_PTS.loss * 2} de seiva`]);
     expect(container.querySelector('[data-guerra-buscar]')).toBeNull();
+  });
+
+  it.each([['win', 'Seu clã venceu a guerra!'], ['draw', 'Empate com Rivais!']] as const)('resultado %s: duas linhas com a seiva do servidor', async (outcome, frase) => {
+    guerraMock({ waiting: null, last: { day: '2026-01-01', outcome, duels: [outcome, outcome, outcome], size: 3, enemy: 'Rivais' } });
+    const { container } = render(<GuildSheet {...base} room="guerra" />);
+    await waitFor(() => expect(container.querySelector('[data-guerra-resultado]')).not.toBeNull());
+    expect([...container.querySelector('[data-guerra-resultado]')!.children].map(l => l.textContent)).toEqual([frase, `Recompensa: ${WAR_PTS[outcome] * 3} de seiva`]);
   });
 
   it('o servidor sem a rota da guerra: a sala simplesmente não aparece', async () => {
