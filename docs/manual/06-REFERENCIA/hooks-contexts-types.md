@@ -15,6 +15,13 @@
 
 ## src/hooks
 
+### `src/hooks/useVescaSurveyAuto.ts`
+**Dono de:** saber se a pesquisa da Vesca deve abrir sozinha (01/12/2026): pergunta ao servidor uma vez por abertura (`survey`) e só devolve `true` para beta, não respondida e com save na nuvem.
+**Exports:** `useVescaSurveyAuto(active)`.
+**Chamado por:** `src/App.tsx` (item `vescaSurvey` da fila).
+**Régua:** `src/components/VescaSurvey.render.test.tsx` (tela), `functions/api/survey.test.js` (gate beta).
+**Avisos do arquivo:** a marca de "já abriu" é do App (`grants`, `SURVEY_AUTO_GRANT`), gravada ao mostrar.
+
 ### `src/hooks/useMailbox.ts`
 **Dono de:** o espelho local da caixa de cartas (`mail`, `unread`) e as ações `openLetter`, `claim`, `claimAll`, `remove`, `removeRead`, `answerInvite` (convite de amizade, §288) e `joinGuildFromLetter` (convite de clã, §358: o `joinGuild` do Salão com o `guildCode` da carta; entrou = tira da caixa todo convite de clã; já em clã ou código morto = a carta sai; cheio = fica; sem rede = lança); relê ao abrir, ao voltar à aba e a cada 5 min; credita no save só o que o servidor entregou. **Chamado por:** `src/App.tsx`. Decisão: REGISTRO §246.
 

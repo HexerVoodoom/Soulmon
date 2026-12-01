@@ -46,17 +46,19 @@ export function sanitizeAnswers(raw) {
 
 const view = (s) => (s ? { done: true, element: s.element, delivered: s.delivered === true } : { done: false });
 
-export async function surveyStatus(env, saveId) {
+/** `eligible` = beta (`verifiedBetaFull`, quem chama decide): só ele vê a porta e responde. */
+export async function surveyStatus(env, saveId, eligible = false) {
   const ent = await readEntitlement(env, saveId);
   const hasSave = !!ent.survey || !!(await kvOrThrow(env).get(saveId));
-  return { ok: true, hasSave, ...view(ent.survey) };
+  return { ok: true, eligible, hasSave, ...view(ent.survey) };
 }
 
 /** Já respondida = devolve o que está gravado (replay), ignorando o corpo novo. */
-export async function submitSurvey(env, saveId, body) {
+export async function submitSurvey(env, saveId, body, eligible = false) {
   return comTravaDoEnt(env, saveId, async () => {
     const ent = await readEntitlement(env, saveId);
     if (ent.survey) return { ok: true, ...view(ent.survey) };
+    if (!eligible) return { ok: false, reason: 'not-beta', status: 403 };
     const answers = sanitizeAnswers(body?.answers);
     if (!answers) return { ok: false, reason: 'bad-answers', status: 400 };
     if (!COUNTER_RING.includes(body?.element)) return { ok: false, reason: 'bad-element', status: 400 };

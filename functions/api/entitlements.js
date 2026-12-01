@@ -8,7 +8,7 @@
 //   POST /api/entitlements?action=ad            { id }
 //   POST /api/entitlements?action=buy-essence   { id, element, qty: inteiro ≥1, opId }  ← CAMBISTA (§205, qty livre e sem limite por compra §479)
 //   POST /api/entitlements?action=buy-flask        { id, opId }   ← FRASCO DE ALMA (30/11/2026; 1 por 60 Créditos)
-//   GET  /api/entitlements?action=survey&id=<saveId>   ← QUESTIONÁRIO DA VESCA (`_survey.js`): { done, element, delivered }
+//   GET  /api/entitlements?action=survey&id=<saveId>   ← QUESTIONÁRIO DA VESCA (`_survey.js`, só beta): { eligible, done, element, delivered }
 //   POST /api/entitlements?action=survey-submit    { id, answers, element, lang }  ← 1x por conta
 //   POST /api/entitlements?action=survey-ack       { id }
 //   GET  /api/entitlements?action=survey-export[&cursor=]  ← só o dono (Bearer ENTITLEMENTS_ADMIN_KEY)
@@ -174,7 +174,9 @@ async function onRequestGetBruto({ request, env }) {
 
   const auth = await authorizeSaveAccess(request, env, saveId);
   if (!auth.ok) return json({ error: auth.reason }, authStatus(auth));
-  if (url.searchParams.get('action') === 'survey') return json(await surveyStatus(env, saveId));
+  if (url.searchParams.get('action') === 'survey') {
+    return json(await surveyStatus(env, saveId, (await verifiedBetaFull(env, request, saveId)).betaFull));
+  }
 
   // Vitalício do beta tester: concedido no login, antes de montar a visão.
   await garantirVitalicio(env, saveId);
@@ -299,7 +301,9 @@ async function onRequestPostBruto({ request, env }) {
   }
 
   if (action === 'survey-submit' || action === 'survey-ack') {
-    const { status = 200, ...r } = action === 'survey-submit' ? await submitSurvey(env, saveId, body) : await ackSurvey(env, saveId);
+    const { status = 200, ...r } = action === 'survey-submit'
+      ? await submitSurvey(env, saveId, body, (await verifiedBetaFull(env, request, saveId)).betaFull)
+      : await ackSurvey(env, saveId);
     log(action, saveId, { ok: r.ok });
     return json(r, status);
   }

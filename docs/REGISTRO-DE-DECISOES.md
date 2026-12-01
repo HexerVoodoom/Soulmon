@@ -7305,3 +7305,11 @@ O gauge de evolução passa de 30/45/60 para **55/135/200** (rookie/champion/ult
 - **Rollback:** reverter o PR; o item concedido fica inerte se o código sair.
 
 **§P5-BB-DEMORA, revisão (01/12/2026):** escolha e entrega decidem sob a mesma trava (genérico escolhido em voo = imagem não é cacheada nem entregue); a escolha só abre com tentativa terminada sem entrega ou 180 s de uma tentativa; após 9 tentativas, 1 por dia; a refeitura conta no teto diário do bb; arte entregue e perdida libera o genérico sem Golden; `bbGenerico` não volta atrás no save; `dourado: true` só na 1ª concessão (resposta perdida = item perdido, aceito).
+
+## §P3-QUESTIONARIO-BETA (provisório) — só beta, abre sozinho uma vez (01/12/2026, dono)
+
+- Porta e envio só para beta (`verifiedBetaFull`, a mesma lista da conta completa), conferido no servidor; não-beta não vê nada.
+- Respondida, a porta some (sem frase de agradecimento no menu).
+- Abre sozinha uma vez (item `vescaSurvey` da fila), depois da abertura e do cristal, na Home e fora do primeiro dia; fechar não perde, a porta na Vesca continua.
+- Quem respondeu antes e ainda não recebeu a poção continua recebendo, mesmo fora do beta.
+- Falsifica: beta relatando que não viu a abertura automática, ou que ela cortou outra tela.
