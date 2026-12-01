@@ -44,4 +44,27 @@ describe('pacote mensal da assinatura', () => {
     expect((await post({ foodInventory: { '🌟': 2 }, goldenGlitchtamaUsadoEm: t })).foodInventory['🌟']).toBe(1);
     expect((await post({ foodInventory: { '🌟': 1 }, goldenGlitchtamaUsadoEm: t + 1000 })).foodInventory['🌟']).toBeUndefined();
   });
+
+  it('um save recusado (409) não gasta o Golden', async () => {
+    const t = Date.now();
+    const e = env(membro(t));
+    await claimMemberPack(e, ID, t);
+    const url = `https://x/api/save?id=${ID}`;
+    const post = (body) => onRequest({ env: e, request: new Request(url, { method: 'POST', body: JSON.stringify(body) }) });
+    await post({ state: { foodInventory: { '🌟': 1 }, n: 1 } });
+    const velho = await post({ state: { foodInventory: {}, goldenGlitchtamaUsadoEm: t }, baseRevision: 0 });
+    expect(velho.status).toBe(409);
+    expect((await readEntitlement(e, ID)).goldenUsed).toBeUndefined();
+    await post({ state: { foodInventory: { '🌟': 1 }, n: 2 }, baseRevision: 1 });
+    expect(JSON.parse(e.store.get(ID)).foodInventory['🌟']).toBe(1);
+  });
+
+  it('conta recriada no mesmo período não recebe o pacote de novo', async () => {
+    const t = Date.now();
+    const e = env({ ...membro(t), memberPack: { n: 1, at: t, gasto: true } });
+    expect(await claimMemberPack(e, ID, t + DAY)).toEqual({ ok: false, reason: 'spent' });
+    expect(await claimMemberPack(e, ID, t + MEMBER_PACK_PERIOD_MS)).toMatchObject({ ok: true, n: 2 });
+    expect((await readEntitlement(e, ID)).memberPack.gasto).toBeUndefined();
+  });
 });
+

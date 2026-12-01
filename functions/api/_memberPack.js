@@ -11,7 +11,7 @@ export const MEMBER_PACK_PERIOD_MS = 30 * 86400000;
 
 /**
  * Idempotente: dentro do mesmo período devolve o MESMO `n` (o app só entrega o que o save ainda não marcou).
- * @returns {Promise<{ ok: true, n: number, nextAt: number, replay: boolean } | { ok: false, reason: 'not-member' }>}
+ * @returns {Promise<{ ok: true, n: number, nextAt: number, replay: boolean } | { ok: false, reason: 'not-member' | 'spent' }>}
  */
 export async function claimMemberPack(env, saveId, now = Date.now()) {
   return comTravaDoEnt(env, saveId, async () => {
@@ -19,7 +19,11 @@ export async function claimMemberPack(env, saveId, now = Date.now()) {
     if (!isMemberActive(ent, now)) return { ok: false, reason: 'not-member' };
     const n = Number(ent.memberPack?.n) || 0;
     const at = Number(ent.memberPack?.at) || 0;
-    if (n > 0 && now - at < MEMBER_PACK_PERIOD_MS) return { ok: true, n, nextAt: at + MEMBER_PACK_PERIOD_MS, replay: true };
+    if (n > 0 && now - at < MEMBER_PACK_PERIOD_MS) {
+      // Conta excluída e recriada no mesmo período: o save novo não tem a marca, então não se reentrega.
+      if (ent.memberPack.gasto) return { ok: false, reason: 'spent' };
+      return { ok: true, n, nextAt: at + MEMBER_PACK_PERIOD_MS, replay: true };
+    }
     ent.memberPack = { n: n + 1, at: now };
     await writeEntitlement(env, saveId, ent);
     return { ok: true, n: n + 1, nextAt: now + MEMBER_PACK_PERIOD_MS, replay: false };
