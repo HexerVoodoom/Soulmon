@@ -4,7 +4,8 @@ import {
 } from './form/FormKit';
 import { Icon } from './ui/Icon';
 import { InfoTip } from './ui/InfoTip';
-import { Language, useTranslation, getLanguageName } from '../utils/i18n';
+import { Language, useTranslation, getLanguageName, setExtraLookup } from '../utils/i18n';
+import { gravarIdiomaExtra, idiomasDoSeletor, lerIdiomaExtra } from '../utils/idiomas';
 import { readFlag, readFlagOr, readLocal, writeFlag, writeLocal } from '../utils/safeStorage';
 import { isVibrateOn, setVibrateOn } from '../utils/focoTimer';
 import { AccountSection } from './AccountSection';
@@ -269,6 +270,12 @@ export function SettingsPage({
   const [musica, setMusica] = useState(() => musicaPreferida());
   const isPt = language === 'pt-BR';
   const t = useTranslation(language);
+  const idiomasExtras = idiomasDoSeletor();
+  const [idiomaExtra, setIdiomaExtra] = useState(lerIdiomaExtra);
+  const deixarIdiomaExtra = (l: Language) => {
+    gravarIdiomaExtra(null); setExtraLookup(null); setIdiomaExtra(null);
+    delete document.documentElement.dataset.locale; document.documentElement.lang = l === 'pt-BR' ? 'pt-BR' : 'en';
+  };
 
   const [copied, setCopied] = useState(false);
   const [restoreInput, setRestoreInput] = useState('');
@@ -555,7 +562,10 @@ export function SettingsPage({
           <span className="sm2-conta-rg-lb" id="sm-conta-lang-lb">{t.settings.language}</span>
           <div role="radiogroup" aria-labelledby="sm-conta-lang-lb" className="sm2-conta-rg-seg">
             {(['en-US', 'pt-BR'] as Language[]).map(l => (
-              <Segment key={l} tonal selected={language === l} onSelect={() => onChangeLanguage(l)} label={getLanguageName(l)} />
+              <Segment key={l} tonal selected={language === l && !idiomaExtra} onSelect={() => { if (idiomaExtra) deixarIdiomaExtra(l); onChangeLanguage(l); }} label={getLanguageName(l)} />
+            ))}
+            {idiomasExtras.map(i => (
+              <Segment key={i.codigo} tonal selected={idiomaExtra === i.codigo} onSelect={() => { gravarIdiomaExtra(i.codigo); window.location.reload(); }} label={i.nome} />
             ))}
           </div>
         </div>

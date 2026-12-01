@@ -1,5 +1,6 @@
 import { ENERGY_ICON } from '../../utils/rewardIcons';
 import { LOT_MARK_SIZE } from '../../utils/areaLotGeometry';
+import { tx } from '../../utils/i18n';
 
 /**
  * A MOEDA DE RECURSO sobre o prédio (dono, 04/11/2026): o raio da energia em AMARELO dentro de um círculo escuro de fio de cobre
@@ -22,7 +23,7 @@ export function LotCoin({ isPt, size = LOT_MARK_SIZE }: { isPt: boolean; size?: 
     >
       <span
         role="img"
-        aria-label={isPt ? 'Energia disponível aqui' : 'Energy available here'}
+        aria-label={tx('Energia disponível aqui', 'Energy available here')}
         style={{ display: 'block', width: size * 0.62, height: size * 0.62, background: BOLT_YELLOW, WebkitMask: m, mask: m, imageRendering: 'pixelated' }}
       />
     </span>

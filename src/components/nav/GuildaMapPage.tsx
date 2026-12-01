@@ -11,6 +11,7 @@ import { GLITCHTAMA_TESTE_ON, GLITCHTAMA_TESTE_PRECO_BITS, GLITCHTAMA_TESTE_COMP
 import { arteOnboarding } from '../onboarding/sequencia/assets';
 import { Icon } from '../ui/Icon';
 import bgGuilda from '../../assets/soulmon/mapa/bg-guilda.png';
+import { tx } from '../../utils/i18n';
 
 export type GuildaPredio = MercOrdem | 'remendados' | 'desfeitos';
 
@@ -58,7 +59,7 @@ export function GuildaMapPage({ language, onClose, hoje, dayKey, bb = false, onA
   return (
     <section
       data-guilda-map
-      aria-label={isPt ? 'Guilda dos Mercenários' : 'Mercenary Guild'}
+      aria-label={tx('Guilda dos Mercenários', 'Mercenary Guild')}
       style={{ position: 'fixed', inset: 0, zIndex: 30, overflow: 'hidden', containerType: 'size', background: `url(${bgGuilda}) center / cover no-repeat, var(--sm2-bg)` }}
     >
       <div style={MAPA_PALCO_STYLE}>
@@ -94,7 +95,7 @@ export function GuildaMapPage({ language, onClose, hoje, dayKey, bb = false, onA
         type="button"
         data-guilda-voltar
         onClick={onClose}
-        aria-label={isPt ? 'Voltar ao Mapa' : 'Back to the Map'}
+        aria-label={tx('Voltar ao Mapa', 'Back to the Map')}
         style={{ position: 'absolute', left: 12, top: 'calc(12px + env(safe-area-inset-top, 0px))', width: 44, height: 44, display: 'grid', placeItems: 'center', background: 'transparent', border: 'none', padding: 0, cursor: 'pointer' }}
       >
         <Icon name="arrow_back" size={32} tone="gold" />
@@ -109,7 +110,7 @@ export function GuildaMapPage({ language, onClose, hoje, dayKey, bb = false, onA
         />
       )}
       {blocked}
-      {aviso && <LockNotice text={isPt ? 'Só dá para pegar uma missão por dia, de um dos três.' : 'You can take only one mission a day, from one of the three.'} />}
+      {aviso && <LockNotice text={tx('Só dá para pegar uma missão por dia, de um dos três.', 'You can take only one mission a day, from one of the three.')} />}
       {npc && aberto && (
         <ModalSheet open moldura="dono" fundoVazio sobreTelas npcArt={arteOnboarding(aberto.retrato)} onClose={() => setNpc(null)} language={language} maxWidth={440} title={isPt ? aberto.pt : aberto.en}>
           <div data-guilda-npc={npc} className="sm2-nova-corpo" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }}>
@@ -117,7 +118,7 @@ export function GuildaMapPage({ language, onClose, hoje, dayKey, bb = false, onA
             {npc === 'desfeitos' && GLITCHTAMA_TESTE_ON && glitchtama && (
               <>
                 <p style={{ ...sm2Text, margin: 0, textAlign: 'center' }} data-glitchtama-fala>
-                  {isPt ? 'Mas eu tenho algo que a torre deixou cair. Um Glitchtama, por um Bit.' : 'But I have something the tower dropped. A Glitchtama, for one Bit.'}
+                  {tx('Mas eu tenho algo que a torre deixou cair. Um Glitchtama, por um Bit.', 'But I have something the tower dropped. A Glitchtama, for one Bit.')}
                 </p>
                 <button
                   type="button"
@@ -142,7 +143,7 @@ export function GuildaMapPage({ language, onClose, hoje, dayKey, bb = false, onA
                 </button>
                 <p style={{ ...sm2Hint, margin: 0 }} data-glitchtama-restam>
                   {isPt ? `restam ${glitchtama.left} hoje` : `${glitchtama.left} left today`}
-                  {comprou ? (isPt ? ' · na mochila (Especiais)' : ' · in your bag (Specials)') : ''}
+                  {comprou ? (tx(' · na mochila (Especiais)', ' · in your bag (Specials)')) : ''}
                 </p>
               </>
             )}

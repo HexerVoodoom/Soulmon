@@ -69,7 +69,7 @@ export function MapPage({ language, onOpenArea, onSecretoGuilda, bits, emblems, 
       }}
     >
       <h1 id="sm-map-title" style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0,0,0,0)' }}>
-        {isPt ? 'Mapa' : 'Map'}
+        {tx('Mapa', 'Map')}
       </h1>
 
       {/* Vinheta leve no canto superior esquerdo — onde mora o link da Home (B2). */}
@@ -161,7 +161,7 @@ export function MapPage({ language, onOpenArea, onSecretoGuilda, bits, emblems, 
       {naJanela && natalAberto && (
         <Suspense fallback={null}><NatalSheet language={language} natal={natal} onClose={() => setNatalAberto(false)} /></Suspense>
       )}
-      {lockNote && <LockNotice text={lockNote} onClose={() => setLockNote(null)} closeLabel={isPt ? 'Fechar aviso' : 'Close notice'} />}
+      {lockNote && <LockNotice text={lockNote} onClose={() => setLockNote(null)} closeLabel={tx('Fechar aviso', 'Close notice')} />}
     </section>
   );
 }
