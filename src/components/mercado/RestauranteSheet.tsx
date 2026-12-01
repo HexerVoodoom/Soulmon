@@ -24,6 +24,7 @@ import { CHEF_VOICE, COMBAT_NOTE, effectText, refusalText } from '../../utils/re
 import { PratoFeito } from '../PratoFeito';
 import { dishKey } from '../../utils/dishItems';
 import type { Language } from '../../utils/i18n';
+import { tx } from '../../utils/i18n';
 
 /** Lado do ícone de ingrediente (px) e do desenho do prato. */
 const ING = 20;
@@ -76,7 +77,7 @@ export function RestauranteSheet({ language }: { language: Language }) {
           : `Every dish goes to Files; when used it fills hunger all the way and gives a boost. One boost at a time; up to ${DISHES_PER_DAY} dishes a day. ${COMBAT_NOTE.en}`}
       />
       {chefs.length > 1 && (
-        <div data-restaurante-chefs role="group" aria-label={isPt ? 'Chefs de domingo' : 'Sunday chefs'} style={{ display: 'flex', gap: 8 }}>
+        <div data-restaurante-chefs role="group" aria-label={tx('Chefs de domingo', 'Sunday chefs')} style={{ display: 'flex', gap: 8 }}>
           {chefs.map(c => {
             const v = CHEF_VOICE[c];
             const on = chefSel === c;
@@ -100,7 +101,7 @@ export function RestauranteSheet({ language }: { language: Language }) {
         <p data-restaurante-chef-line style={{ ...sm2Hint, margin: 0 }}>{isPt ? CHEF_VOICE[chefSel].linePt : CHEF_VOICE[chefSel].lineEn}</p>
       )}
       <p data-restaurante-status style={{ ...sm2Hint, margin: 0 }}>
-        <span className="sm2-num">{used}/{DISHES_PER_DAY}</span> {isPt ? 'pratos hoje' : 'dishes today'}
+        <span className="sm2-num">{used}/{DISHES_PER_DAY}</span> {tx('pratos hoje', 'dishes today')}
         {buff && buffDish ? (isPt
           ? ` · ativo: ${buffDish.namePt} (${effectText({ kind: buff.kind, value: buff.value }, true)}, até ${new Date(buff.until).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })})`
           : ` · active: ${buffDish.nameEn} (${effectText({ kind: buff.kind, value: buff.value }, false)}, until ${new Date(buff.until).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })})`) : null}
@@ -147,7 +148,7 @@ export function RestauranteSheet({ language }: { language: Language }) {
                 onClick={() => setPending(d)}
                 style={{ ...sm2Button('outline', !!refused), flexShrink: 0, padding: '4px 8px', gap: 4 }}
               >
-                <span>{isPt ? 'Cozinhar' : 'Cook'}</span>
+                <span>{tx('Cozinhar', 'Cook')}</span>
                 <BitsAmount value={d.bits} size={14} />
               </button>
             </li>
