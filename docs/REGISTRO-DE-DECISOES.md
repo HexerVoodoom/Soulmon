@@ -7259,6 +7259,8 @@ O gauge de evolução passa de 30/45/60 para **55/135/200** (rookie/champion/ult
 
 **Alternativa que perdeu:** nome novo também no modal de compra e nos demais convites (o pedido foi só este momento). **Gatilho para rever:** o dono querer o Soul Link como nome do produto no app inteiro e na Play.
 
+
+**§P5-BB-POOL (01/12/2026, correção):** a arte do BB do pool (`/assets/…`) passa a entrar no acervo, só na forma `bb`; antes era descartada e o Soulmon ficava no cristal. Limite: a URL salva leva o hash do arquivo; se a arte do pool for trocada, essa entrada precisa ser refeita.
 ## §P-GROVE-UMA-PLANTA (provisório, a numerar pela dona dos docs) — Plantio: uma árvore por vez (30/11/2026, dono)
 
 - Só se planta a próxima quando a última amadurece (14 dias cuidados); imatura segue sendo cuidada em outra estação. Estação cuja espécie já completou: o botão é "Melhorar a árvore desta estação" (mesma ação, nível +1). "Evolução máxima" = madura no ciclo (o nível 5 só existe um ano depois).
