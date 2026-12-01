@@ -7,6 +7,8 @@
 //   POST /api/entitlements?action=spend         { id, amount, reason }
 //   POST /api/entitlements?action=ad            { id }
 //   POST /api/entitlements?action=buy-essence   { id, element, qty: inteiro ≥1, opId }  ← CAMBISTA (§205, qty livre e sem limite por compra §479)
+//   POST /api/entitlements?action=buy-flask        { id, opId }   ← FRASCO DE ALMA (30/11/2026; 1 por 60 Créditos)
+//   POST /api/entitlements?action=claim-flask-gift { id, opId }   ← 3 frascos, 1x por conta
 //   POST /api/entitlements?action=buy-recovery  { id, kind: "energy"|"life", opId }  ← EXCHANGER (24/11/2026; 150 Créditos cada, 1 de cada por semana ISO, no servidor)
 //   POST /api/entitlements?action=buy-bits      { id, pack, opId, replayOnly?, zone?, off? }  ← PACOTES DE BITS (§373; `_bitsPacks.js`)
 //        `replayOnly: true` (§386): só o replay de um pedido já atendido; desconhecido = 409 `no-op`, nada comprado
@@ -57,10 +59,12 @@
 import {
   VALID_ID, publicView, spendCredits, grantAdReward, auditRefunds,
   grantCourtesy, COURTESY_PROVIDER, resetSpriteLifetimeOnRebirth, readEntitlement, comEntitlementLegivel } from './_entitlements.js';
+import { garantirVitalicio } from './_betaTester.js';
 import { authorizeSaveAccess, authStatus } from './_auth.js';
 import { isPlayPurchaseVoided, isSteamPurchaseVoided, isSteamOwnershipVoided } from './_billing.js';
 import { clientKey, takeToken, tooManyRequests } from './_rateLimit.js';
 import { kv } from './_kv.js';
+import { FLASK_PRICE, claimFlaskGift } from './_flaskShop.js';
 import { isKnownEssenceElement, essencePackPrice, ESSENCE_MAX_PER_ELEMENT } from './_essenceShop.js';
 import { buyRecovery } from './_recoveryShop.js';
 import { bondLevelFor } from './_bond.js';
@@ -155,6 +159,9 @@ async function onRequestGetBruto({ request, env }) {
   const auth = await authorizeSaveAccess(request, env, saveId);
   if (!auth.ok) return json({ error: auth.reason }, authStatus(auth));
 
+  // Vitalício do beta tester: concedido no login, antes de montar a visão.
+  await garantirVitalicio(env, saveId);
+
   // Conferência de reembolso, no máximo 1×/dia por conta (auditRefunds decide).
   // Fica aqui, e não num cron, porque é o único ponto por onde toda conta ativa
   // passa — e é justamente quem usa o app que precisa perder o benefício
@@ -223,6 +230,8 @@ async function onRequestPostBruto({ request, env }) {
     // por Crédito, o câmbio velho, fora do teto). Nenhum outro `reason` muda.
     // 404 `gone`, NÃO 410 (§381, mesma decisão de §375): wrappers do app leem 410 como conta excluída e deslogam o cliente antigo.
     if (body?.reason === 'exchange-bits') return json({ ok: false, reason: 'exchange-moved', error: 'gone' }, 404);
+    // `flask-` é o espaço de chaves da compra do frasco: gasto avulso ali valeria como pagamento dele.
+    if (String(body?.opId ?? '').startsWith('flask-')) return json({ ok: false, reason: 'bad-op' }, 400);
     const amount = Number(body?.amount);
     if (admin) {
       // Admin NÃO debita: nada é escrito em `ent:` nem em `spend:`.
@@ -270,6 +279,27 @@ async function onRequestPostBruto({ request, env }) {
     if (!admin) await store?.put(replayKey, JSON.stringify(out), { expirationTtl: 24 * 60 * 60 });
     log('essence-buy', saveId, { element, qty, price, admin });
     return json(out);
+  }
+
+  if (action === 'buy-flask' || action === 'claim-flask-gift') {
+    // FRASCO DE ALMA (`_flaskShop.js`): preço e quantidade são do servidor; `opId` obrigatório.
+    const opId = body?.opId;
+    // 58: sobra espaço para o prefixo `flask-` dentro do limite de 64 do `spendCredits`.
+    if (typeof opId !== 'string' || !/^[A-Za-z0-9_-]{8,58}$/.test(opId)) return json({ ok: false, reason: 'bad-op' }, 400);
+    if (action === 'claim-flask-gift') {
+      const r = await claimFlaskGift(env, saveId, opId);
+      log('flask-gift', saveId, { ok: r.ok });
+      return json(r, r.ok ? 200 : 409);
+    }
+    let ent;
+    if (admin) { logAdminSession('buy-flask'); ent = await readEntitlement(env, saveId); }
+    else {
+      // Prefixo: um `opId` já gasto em outra compra não vale como pagamento do frasco.
+      ent = await spendCredits(env, saveId, FLASK_PRICE, `flask-${opId}`);
+      if (!ent) return json({ ok: false, reason: 'insufficient' }, 402);
+    }
+    log('flask-buy', saveId, { price: FLASK_PRICE, admin });
+    return json({ ok: true, qty: 1, price: FLASK_PRICE, ...view(ent) });
   }
 
   if (action === 'buy-recovery') {

@@ -162,8 +162,8 @@ const TERMS: Term[] = [
   },
   {
     icon: '🧪', en: 'Element potion', pt: 'Poção de elemento',
-    descEn: 'In the Laboratory, at the Evolution Center, spend element essences to brew a potion. Give it to your Soulmon from Files: at the next evolution it carries that element. Only affects the next evolution; after that your Soulmon returns to its score-based element. A new potion replaces the one waiting.',
-    descPt: 'No Laboratório, no Centro de Evolução, gaste essências de elementos para preparar uma poção. Dê ao Soulmon pela pasta de itens: na próxima evolução ele carrega esse elemento. Vale só para a próxima evolução; depois o Soulmon volta ao elemento da pontuação dele. Uma poção nova substitui a que estava esperando.',
+    descEn: 'Element potion: at the Evolution Center, spend essences and 1 Soul Flask (60 Credits; Vesca gives 3 once) to brew a potion. Use it from Files and confirm: your Soulmon gets, right away, an alternative form of its current stage with that element, and progress stays (BB and Rookie cannot). The potion is only spent if the art comes out; degenerating returns to the original form.',
+    descPt: 'Poção de elemento: no Centro de Evolução, gaste essências e 1 Frasco de Alma (60 Créditos; a Vesca dá 3 uma única vez) para preparar uma poção. Use pela pasta de itens e confirme: o Soulmon ganha na hora uma forma alternativa do estágio atual com esse elemento, e o progresso não muda (BB e Rookie não aceitam). A poção só é gasta se a arte sair; degenerar volta à forma original.',
   },
   {
     icon: '🌀', en: 'Glitchtama', pt: 'Glitchtama',

@@ -45,7 +45,7 @@ export function UnlockToast({ ids, language, onDone }: { ids: readonly BuildingI
       onClick={onDone}
       style={{
         position: 'fixed', zIndex: 150, left: '50%', transform: 'translateX(-50%)',
-        top: 'calc(env(safe-area-inset-top, 0px) + 12px)', maxWidth: 'min(92vw, 420px)', minHeight: 44,
+        bottom: 'var(--sm-toast-bottom)', maxWidth: 'min(92vw, 420px)', minHeight: 44,
         padding: '10px 16px', boxSizing: 'border-box', cursor: 'pointer',
         background: 'rgba(15,42,41,.96)', color: '#E9F5F2',
         border: '2px solid var(--sm2-gold-fill)', borderRadius: 16,

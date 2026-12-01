@@ -28,8 +28,12 @@ import type { Language } from './i18n';
 /** Os 20 elementos base, na ordem do anel/catálogo. */
 export const WIDGET_FRAME_ELEMENTS: readonly string[] = BASE_ELEMENT_IDS;
 
-/** Skins de CONCESSÃO (não são de elemento nem à venda): prêmio do early access. Arte: manifesto remoto `public/widget-frames/`. */
+/** Skin do beta tester (pré-lançamento): sem compra e sem evolução; a posse vem SÓ do entitlement. Espelho: `_betaTester.js`. */
+export const BETA_WIDGET_FRAME_ID = 'beta_tester';
+
+/** Skins de CONCESSÃO (não são de elemento nem à venda): prêmios do early access e do beta tester. Arte: manifesto remoto `public/widget-frames/`. */
 export const WIDGET_SKIN_NAMES: Readonly<Record<string, { pt: string; en: string }>> = {
+  [BETA_WIDGET_FRAME_ID]: { pt: 'Beta Tester', en: 'Beta Tester' },
   ea_dezembro: { pt: 'Primeira Luz', en: 'First Light' },
 };
 
@@ -83,7 +87,7 @@ export function grantFrameOnEvolution(
 
 /** União da posse: as do save (evolução) + as compradas (servidor). Sem repetição. */
 export function effectiveOwnedFrames(saveOwned: readonly string[] | undefined, paid: readonly string[] | undefined): string[] {
-  return sanitizeOwnedWidgetFrames([...(saveOwned ?? []), ...(paid ?? [])]);
+  return sanitizeOwnedWidgetFrames([...(saveOwned ?? []).filter(id => id !== BETA_WIDGET_FRAME_ID), ...(paid ?? [])]);
 }
 
 /**

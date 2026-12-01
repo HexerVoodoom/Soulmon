@@ -62,14 +62,17 @@ export function useMailbox<S extends MailState & { friends?: string[]; playerDay
   /** Os Créditos do presente moram no servidor: relê o saldo depois de resgatar (falha = a sincronização de sempre cobre). */
   const syncCredits = useCallback(async () => {
     const ent = await (await import('../utils/entitlements')).fetchEntitlement().catch(() => null);
-    if (ent) setState(prev => ({ ...prev, credits: ent.credits, accountTier: ent.tier }));
+    if (!ent) return;
+    // A skin de widget de beta tester vem no entitlement (`frames`).
+    (await import('../utils/widgetFrames')).setPaidWidgetFramesFromEntitlement(ent);
+    setState(prev => ({ ...prev, credits: ent.credits, accountTier: ent.tier }));
   }, [setState]);
 
   /** Resgata UMA carta. Devolve o que o servidor entregou agora (vazio se já tinha sido resgatada). Lança sem rede. */
   const claim = useCallback(async (mid: string): Promise<MailGrant[]> => {
     const { granted } = await (await api()).claimMail(saveId, [mid]);
     credit(granted);
-    if (mail.some(m => m.mid === mid && (m.credits ?? 0) > 0)) await syncCredits();
+    if (mail.some(m => m.mid === mid && ((m.credits ?? 0) > 0 || !!m.avatarFrame))) await syncCredits();
     setMail(l => markClaimed(l, new Set([mid]), Date.now()));
     return granted;
   }, [saveId, mail, credit, syncCredits]);
@@ -78,7 +81,7 @@ export function useMailbox<S extends MailState & { friends?: string[]; playerDay
   const claimAll = useCallback(async (): Promise<MailGrant[]> => {
     const { granted } = await (await api()).claimMail(saveId, 'all');
     credit(granted);
-    if (mail.some(m => (m.credits ?? 0) > 0 && !m.claimedAt)) await syncCredits();
+    if (mail.some(m => ((m.credits ?? 0) > 0 || !!m.avatarFrame) && !m.claimedAt)) await syncCredits();
     setMail(l => markClaimed(l, new Set(granted.map(g => g.mid)), Date.now()));
     return granted;
   }, [saveId, mail, credit, syncCredits]);

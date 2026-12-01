@@ -311,8 +311,10 @@ async function collectRankingKeys(env, saveId, leve = false) {
   const agora = new Date();
   for (let i = 0; i < 3; i++) {
     const m = new Date(Date.UTC(agora.getUTCFullYear(), agora.getUTCMonth() - i, 1)).toISOString().slice(0, 7);
-    const rl = `riftlayers:${m}:${saveId}`;
-    if ((await store.get(rl)) !== null) keys.push(rl);
+    // `2026-12r` = chave do mês do reset geral (só nele, para não gastar operação de KV nos outros).
+    for (const rl of [`riftlayers:${m}:${saveId}`, ...(m === '2026-12' ? [`riftlayers:${m}r:${saveId}`] : [])]) {
+      if ((await store.get(rl)) !== null) keys.push(rl);
+    }
   }
   if (!leve) for (const prefix of ['rift-pending:', 'rift-paid:']) {
     for (const k of (await listPrefix(env, prefix)).filter(x => x.endsWith(`:${saveId}`))) keys.push(k);

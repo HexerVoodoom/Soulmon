@@ -20,6 +20,7 @@ import { renderWithCss } from '../test/renderEnv';
 import { EvolutionPath } from './EvolutionPath';
 import { emptySpriteLibrary, recordFailure, type SpriteLibrary } from '../utils/spriteLibrary';
 import type { CreatureStage } from '../utils/oracle';
+import { FORM_REQUIREMENTS } from '../types/progression';
 
 const stage = (over: Partial<CreatureStage>): CreatureStage => ({
   stage: 'rookie',
@@ -43,7 +44,7 @@ const base = {
   currentBranch: 'harmony' as const,
   powerPoints: 1, harmonyPoints: 3, benevolencePoints: 0,
   evolutionPoints: 2,
-  gaugeGoal: 30,
+  gaugeGoal: FORM_REQUIREMENTS.rookie.gauge,
   stages,
   unlockedEvolutions: ['rookie'],
   language: 'pt-BR' as const,
@@ -99,7 +100,7 @@ describe('§2.2 — cada forma diz em que estado a arte dela está', () => {
         {...base}
         // `required` do rookie é 4 → `faltam === 1` é a véspera. O gatilho lê
         // `required`, nunca `daysToEvolve` (§3.1).
-        evolutionPoints={27}
+        evolutionPoints={FORM_REQUIREMENTS.rookie.gauge - 3}
         spriteLibrary={falhou()}
         onRetrySprite={() => {}}
       />,

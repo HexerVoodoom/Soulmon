@@ -2,18 +2,17 @@ import { ALL_ELEMENT_IDS, ESSENCE_ELEMENT_IDS } from "./elementDex";
 import { essenceDropsOfFoe } from "./essences";
 import { describe, it, expect, vi } from 'vitest';
 import {
-  potionCost, potionIngredients, essenceThresholdCrossings, potionKey, canAffordPotion, elementsMatchingBases, affordablePotionElements, craftPotion, givePotion, isPotionUnlocked,
-  applyPotionOnEvolve, isPotionKey, potionCostFor, elementComposition, readVescaOffered, writeVescaOffered,
+  potionCost, potionIngredients, essenceThresholdCrossings, potionKey, canAffordPotion, elementsMatchingBases, affordablePotionElements, craftPotion, isPotionUnlocked,
+  limparPocaoAoEvoluir, devolverPocaoPendente, isPotionKey, potionCostFor, elementComposition, readVescaOffered, writeVescaOffered,
 } from './elementPotion';
 import { DERIVED_ELEMENT_PAIRS } from './soulProfile/derivedElements';
 import { SPECIAL_ITEMS } from './shop';
 import { applySpecialItem } from './specialItemUse';
 import { spendEssences } from './essences';
-import { petElementOf } from './starterElements';
 
 const vapor = DERIVED_ELEMENT_PAIRS.find(d => d.id === 'vapor')!; // fogo + agua
 const [a, b] = vapor.componentes;
-const base = (e: Record<string, number> = {}, defeated: string[] = [...ALL_ELEMENT_IDS]): { defeatedElements?: string[]; essences: Record<string, number>; essenceSpent?: Record<string, number>; foodInventory: Record<string, number> } => ({ defeatedElements: defeated, essences: e, foodInventory: {} });
+const base = (e: Record<string, number> = {}, defeated: string[] = [...ALL_ELEMENT_IDS]): { defeatedElements?: string[]; essences: Record<string, number>; essenceSpent?: Record<string, number>; foodInventory: Record<string, number> } => ({ defeatedElements: defeated, essences: e, foodInventory: { soulflask: 9 } });
 
 describe('poção de elemento', () => {
   it('custos: base 100 da própria; composto = 50 do composto + 1 poção de cada base', () => {
@@ -37,10 +36,11 @@ describe('poção de elemento', () => {
     expect(elementsMatchingBases([a, null, a])).toEqual(elementsMatchingBases([a]));
   });
   it('só o que dá para pagar (composto exige as poções das bases)', () => {
-    const inv = { [potionKey(a)]: 1, [potionKey(b)]: 1 };
+    const inv = { [potionKey(a)]: 1, [potionKey(b)]: 1, soulflask: 1 };
     expect(affordablePotionElements({}, ['agua'])).toEqual([]);
     expect(affordablePotionElements({ agua: 99 }, ['agua'])).toEqual([]);
-    expect(affordablePotionElements({ agua: 100 }, ['agua'])).toEqual(['agua']);
+    expect(affordablePotionElements({ agua: 100 }, ['agua'], { soulflask: 1 })).toEqual(['agua']);
+    expect(affordablePotionElements({ agua: 100 }, ['agua'])).toEqual([]); // sem frasco
     expect(affordablePotionElements({ vapor: 50 }, [a, b])).toEqual([]); // faltam as poções
     expect(affordablePotionElements({ vapor: 50 }, [a, b], { [potionKey(a)]: 1 })).toEqual([]); // falta uma
     expect(affordablePotionElements({ vapor: 49 }, [a, b], inv)).toEqual([]);
@@ -77,45 +77,41 @@ describe('poção de elemento', () => {
   it('fabricar composto consome 1 poção de cada base + 50 do composto; sem poção = nada muda', () => {
     const sem = base({ vapor: 80 });
     expect(craftPotion(sem, 'vapor')).toBe(sem);
-    const s0 = { ...base({ vapor: 80 }), foodInventory: { [potionKey(a)]: 2, [potionKey(b)]: 1 } };
+    const s0 = { ...base({ vapor: 80 }), foodInventory: { [potionKey(a)]: 2, [potionKey(b)]: 1, soulflask: 1 } };
     const s1 = craftPotion(s0, 'vapor');
     expect(s1.essences).toEqual({ vapor: 30 });
     expect(s1.essenceSpent).toEqual({ vapor: 50 });
-    expect(s1.foodInventory).toEqual({ [potionKey(a)]: 1, [potionKey('vapor')]: 1 });
+    expect(s1.foodInventory).toEqual({ [potionKey(a)]: 1, [potionKey('vapor')]: 1 }); // o frasco foi junto
     expect(craftPotion(s1, 'vapor')).toBe(s1); // segundo toque: sem saldo de essência nem de poção
   });
   it('spendEssences é tudo-ou-nada', () => {
     expect(spendEssences({ essences: { fogo: 5 } }, [{ id: 'fogo', qty: 3 }, { id: 'agua', qty: 1 }])).toBeNull();
   });
-  it('dar a poção: sobrescreve a anterior e consome', () => {
-    const k1 = potionKey('fogo'); const k2 = potionKey('agua');
-    let s = { ...base(), foodInventory: { [k1]: 1, [k2]: 2 } } as ReturnType<typeof base> & { evolutionPotion?: string };
-    s = givePotion(s, k1); expect(s.evolutionPotion).toBe('fogo'); expect(s.foodInventory[k1]).toBeUndefined();
-    s = givePotion(s, k2); expect(s.evolutionPotion).toBe('agua'); expect(s.foodInventory[k2]).toBe(1);
-    expect(givePotion(s, k1)).toBe(s);
+  it('o frasco de alma é gasto junto; sem frasco nada muda', () => {
+    expect(craftPotion(base({ fogo: 100 }), 'fogo').foodInventory.soulflask).toBe(8);
+    const sem = { ...base({ fogo: 100 }), foodInventory: {} };
+    expect(craftPotion(sem, 'fogo')).toBe(sem);
   });
-  it('catálogo especial + uso pela porta única', () => {
+  it('a poção não se gasta pela porta dos itens (o uso é o de `potionForm.ts`)', () => {
     const k = potionKey('lava');
     expect(isPotionKey(k)).toBe(true); expect(isPotionKey('potion:xx')).toBe(false);
     expect(SPECIAL_ITEMS[k]?.kind).toBe('potion');
     const prev = { foodInventory: { [k]: 1 }, perfectDays: 0, healthPoints: 1, maxHealthPoints: 3 } as unknown as Parameters<typeof applySpecialItem>[0];
     const r = applySpecialItem(prev, k, new Date());
-    expect(r.state.evolutionPotion).toBe('lava'); expect(r.state.foodInventory[k]).toBeUndefined();
-    expect(applySpecialItem(r.state, k, new Date()).refused).toBe('no-stock');
+    expect(r.refused).toBe('not-usable'); expect(r.state).toBe(prev);
   });
-  it('evolução consome a poção uma vez e o elemento passa a valer', () => {
-    const s = applyPotionOnEvolve({ evolutionPotion: 'lava' });
-    expect(s).toEqual({ evolutionPotion: undefined, potionElement: 'lava' });
-    expect(petElementOf({ potionElement: 'lava', soulmonMeta: { dominantElement: 'fogo' } })).toBe('lava');
+  it('evoluir não leva o elemento de poção adiante', () => {
+    expect(limparPocaoAoEvoluir({ potionElement: 'lava' as string | undefined }).potionElement).toBeUndefined();
+    const s = {}; expect(limparPocaoAoEvoluir(s)).toBe(s);
   });
-  it('a poção vale só para a PRÓXIMA evolução; a seguinte volta ao elemento da pontuação', () => {
-    const meta = { dominantElement: 'fogo' };
-    const e1 = applyPotionOnEvolve({ evolutionPotion: 'lava' as string | undefined, potionElement: undefined as string | undefined });
-    expect(petElementOf({ potionElement: e1.potionElement, soulmonMeta: meta })).toBe('lava');
-    const e2 = applyPotionOnEvolve(e1);
-    expect(e2.potionElement).toBeUndefined();
-    expect(petElementOf({ potionElement: e2.potionElement, soulmonMeta: meta })).toBe(petElementOf({ soulmonMeta: meta }));
-    expect(applyPotionOnEvolve(e2)).toBe(e2);
+  it('save com poção pendente antiga: volta ao inventário, solta a chave do cristal, idempotente', () => {
+    const antigo = { foodInventory: {} as Record<string, number>, evolutionPotion: 'lava', evolutionCrystal: { to: 'champion-power', key: 'champion-power@lava' as string | undefined } };
+    const novo = devolverPocaoPendente(antigo);
+    expect(novo.foodInventory).toEqual({ [potionKey('lava')]: 1 });
+    expect('evolutionPotion' in novo).toBe(false);
+    expect(novo.evolutionCrystal.key).toBeUndefined();
+    expect(devolverPocaoPendente(novo)).toBe(novo);
+    expect(devolverPocaoPendente({ foodInventory: {}, evolutionPotion: 'xx' })).toEqual({ foodInventory: {} });
   });
 });
 
@@ -141,7 +137,7 @@ describe('curados (3–4 bases) funcionam como os pares', () => {
     expect(isPotionKey(potionKey('pesadelo'))).toBe(false);
   });
   it('fabrica com 50 essências + 1 poção de cada base', () => {
-    const st = { ...base({ geiser: 50 }, ['geiser']), foodInventory: { 'potion:fogo': 1, 'potion:agua': 1, 'potion:terra': 1 } as Record<string, number> };
+    const st = { ...base({ geiser: 50 }, ['geiser']), foodInventory: { 'potion:fogo': 1, 'potion:agua': 1, 'potion:terra': 1, soulflask: 1 } as Record<string, number> };
     const out = craftPotion(st, 'geiser');
     expect(out.foodInventory['potion:geiser']).toBe(1);
     expect(out.essences.geiser ?? 0).toBe(0);

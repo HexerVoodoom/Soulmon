@@ -200,8 +200,8 @@ export function UnlockAccountModal({ language, reason, onUnlocked, onClose }: Un
             : 'The crystal holds a Soulmon made from who you are: the ritual is born from your answers, and only you will have this creature.')
           : reason === 'evolve-free'
           ? (isPt
-            ? 'O modo grátis vai do ovo até o Rookie. Evoluir adiante é parte do Soulmon completo — cuidado e vida nunca estão à venda.'
-            : 'Free mode goes from the egg to Rookie. Evolving further is part of the full Soulmon — care and health are never for sale.')
+            ? 'O modo grátis vai do ovo até o Rookie. Evoluir adiante é parte do Soulmon completo.'
+            : 'Free mode goes from the egg to Rookie. Evolving further is part of the full Soulmon.')
           : reason === 'task-limit'
           ? (isPt
             ? `No modo grátis cabem ${DEMO_ACTIVITY_TOTAL_CAP} hábitos ativos (os diários; tarefas agendadas não contam) — a rotina inteira do Rookie. `

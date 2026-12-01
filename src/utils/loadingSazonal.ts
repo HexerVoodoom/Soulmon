@@ -3,6 +3,7 @@
  * da Arena (`arenaSeasonKey`). Nomes em `assets/brand/sazonal/`: `loading-MM.webp` (abertura) e `loading-dicas-MM.webp`
  * (fundo das dicas, 720x1280, área de texto entre 22% e 70% da altura). Mês sem arte = indefinido; quem desenha cai no
  * quadro da marca. Arte nova entra só soltando o arquivo na pasta.
+ * A abertura não tem mais tela do mês (§P-ABERTURA-UNICA): só as dicas são desenhadas.
  */
 import { arenaSeasonKey } from './arenaLadder';
 
@@ -23,11 +24,8 @@ export const ARTES_SAZONAIS = indexarArtes(
 
 export const mesDaTemporada = (agora: Date | number = Date.now()): string => arenaSeasonKey(agora).slice(5, 7);
 
-/** ESTREIA (dono, 29/11/2026): o Natal entra já na publicação. Chave "AAAA-MM": vale só para aquele mês daquele ano. */
-const ESTREIA: Record<string, string> = { '2026-11': '12' };
-
 export function arteDoMes(agora: Date | number = Date.now(), mapa: Record<string, ArteDoMes> = ARTES_SAZONAIS): ArteDoMes {
-  const a = mapa[ESTREIA[arenaSeasonKey(agora)] ?? mesDaTemporada(agora)];
+  const a = mapa[mesDaTemporada(agora)];
   return { abertura: a?.abertura, dicas: a?.dicas };
 }
 

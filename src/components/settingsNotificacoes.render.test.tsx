@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /**
- * Config → "What Soulmon sends you" / "Your data" (19/10/2026, D-17, D-19..D-21, REGISTRO §117):
+ * Config → cartão "Soulmon" (notificações) / "Your data" dentro da conta (19/10/2026, D-17, D-19..D-21, REGISTRO §117):
  * Vibrate mora no grupo de envio; "Meal reminders" e "AI chat" não existem; o opt-out da IA é uma linha em "Your data".
  */
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
@@ -74,14 +74,14 @@ describe('Configurações: notificações e dados (REGISTRO §117)', () => {
     expect(linhas).toHaveLength(1);
     fireEvent.click(linhas[0]);
     expect(onAI).toHaveBeenCalledTimes(1);
-    expect(within(grupo(/What Soulmon sends you/)).queryByText(/Send chat to AI provider/)).toBeNull();
+    expect(within(grupo(/^Soulmon$/)).queryByText(/Send chat to AI provider/)).toBeNull();
   });
 
   it('PT: Vibrar quando o foco acabar vive no grupo de envio, não em Seus dados', () => {
     montar('pt-BR');
     const vib = screen.getAllByRole('switch', { hidden: true }).find(e => /Vibrar quando o foco acabar/.test(e.textContent || ''))!;
     expect(vib).toBeTruthy();
-    expect(within(grupo(/O que o Soulmon te manda/)).queryByText(/Vibrar quando o foco acabar/)).not.toBeNull();
-    expect(within(grupo(/Seus dados/)).queryByText(/Vibrar quando o foco acabar/)).toBeNull();
+    expect(within(grupo(/^Soulmon$/)).queryByText(/Vibrar quando o foco acabar/)).not.toBeNull();
+    expect(within(document.querySelector<HTMLElement>('[data-your-data]')!).queryByText(/Vibrar quando o foco acabar/)).toBeNull();
   });
 });

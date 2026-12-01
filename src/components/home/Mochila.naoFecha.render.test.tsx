@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /**
- * Mochila (22–23/11/2026): usar item e soltar arrasto sobre o véu NÃO fecham a folha; só o jogador fecha (X, Esc, toque no véu).
+ * Mochila: soltar arrasto sobre o véu não fecha a folha; USAR COMIDA fecha (30/11/2026, no CompanionHUD); item especial não.
  * Arrastar RECOLHE a folha (o pet aparece), mas só depois de um toque longo: rolar a lista nunca arrasta item sem querer.
  */
 import { describe, it, expect, vi, beforeAll, afterEach } from 'vitest';
@@ -8,7 +8,10 @@ import { createRef } from 'react';
 import { screen, fireEvent, act } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
 import { renderWithCss } from '../../test/renderEnv';
-import { Mochila, LONG_PRESS_MS } from './Mochila';
+import { Mochila, LONG_PRESS_MS, isFoodKey } from './Mochila';
+import { premiumKey } from '../../utils/premiumFood';
+import { dishKey } from '../../utils/dishItems';
+import { REDUCE_CHIP_EMOJI } from '../../utils/shop';
 
 beforeAll(() => {
   if (typeof window.PointerEvent === 'undefined') {
@@ -152,13 +155,17 @@ describe('Mochila: rolar a lista x arrastar o item (dono, 23/11/2026)', () => {
   });
 });
 
-describe('CompanionHUD: usar item não fecha a Mochila', () => {
-  it('handleUseItem não chama setMochilaOpen(false)', () => {
+describe('CompanionHUD: usar COMIDA fecha a Mochila (dono, 30/11/2026)', () => {
+  it('handleUseItem fecha para comida e continua chamando onFeed', () => {
     const src = readFileSync('src/components/CompanionHUD.tsx', 'utf8');
     const i = src.indexOf('const handleUseItem');
     const corpo = src.slice(i, src.indexOf('}, [onFeed]);', i));
     expect(i).toBeGreaterThan(0);
-    expect(corpo).not.toMatch(/setMochilaOpen\(\s*false\s*\)/);
+    expect(corpo).toMatch(/if \(isFoodKey\(emoji\)\) setMochilaOpen\(false\)/);
     expect(corpo).toMatch(/onFeed\?\.\(emoji\)/);
+  });
+  it('isFoodKey: comida comum, premium e prato sim; chip e coração não', () => {
+    expect(['🍎', premiumKey('🍎'), dishKey('cha-de-orvalho')].map(isFoodKey)).toEqual([true, true, true]);
+    expect(['💗', REDUCE_CHIP_EMOJI.power].map(isFoodKey)).toEqual([false, false]);
   });
 });

@@ -88,11 +88,20 @@ export function sanitizeDefeatedElements(raw: unknown): string[] {
 export const dexUnlockedSet = (list: readonly string[] | undefined): Set<string> =>
   new Set((list ?? []).filter(isLibraryElement));
 
+type ComDex = { defeatedElements?: string[]; conquistaBase?: unknown; conquistaContagem?: { evolucoes: number; megas: number; elementos: string[] } };
+
 /** Adiciona elementos vencidos. IDEMPOTENTE: nada novo → devolve o MESMO objeto. Ignora o que não é do catálogo. */
-export function applyElementsDefeated<T extends { defeatedElements?: string[] }>(prev: T, ids: readonly (string | undefined)[]): T {
+export function applyElementsDefeated<T extends ComDex>(prev: T, ids: readonly (string | undefined)[]): T {
   const have = prev.defeatedElements ?? [];
-  const novos: string[] = [];
-  for (const id of ids) if (isLibraryElement(id) && !have.includes(id) && !novos.includes(id)) novos.push(id);
-  if (novos.length === 0) return prev;
-  return { ...prev, defeatedElements: [...have, ...novos] };
+  const faltam = (lista: readonly string[]) => [...new Set(ids)].filter((id): id is string => isLibraryElement(id) && !lista.includes(id));
+  const novos = faltam(have);
+  // Depois do reset geral, as conquistas do dex contam o que for vencido DE NOVO (o dex em si não zera).
+  const contados = prev.conquistaContagem?.elementos ?? [];
+  const recontar = prev.conquistaBase ? faltam(contados) : [];
+  if (novos.length === 0 && recontar.length === 0) return prev;
+  return {
+    ...prev,
+    ...(novos.length ? { defeatedElements: [...have, ...novos] } : null),
+    ...(recontar.length ? { conquistaContagem: { evolucoes: 0, megas: 0, ...prev.conquistaContagem, elementos: [...contados, ...recontar] } } : null),
+  };
 }

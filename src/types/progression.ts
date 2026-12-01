@@ -24,6 +24,7 @@
 // que a opção (a) do WP4.1 propunha), o lugar de fazer isso é MUDAR `required`
 // ou o que o compara — nunca acrescentar um segundo número ao lado dele.
 //
+// 30/11/2026 (dono): 1ª Mega em ~90 dias com 90% da meta diária (55/135/200).
 // 🧬 `gauge` (11/10/2026, decisão do dono): o GAUGE DE EVOLUÇÃO substituiu o
 // "dia completo" como critério de evolução. É o PESO DE ESFORÇO (hábito = 1,
 // tarefa = effort 1–3) acumulado no estágio, creditado na virada com teto
@@ -31,9 +32,9 @@
 // `required` continua sendo a meta diária e o teto diário do gauge; o
 // número de barras de energia é `getMaxEnergyForStage` (com folga, ver lá).
 export const FORM_REQUIREMENTS = {
-  rookie: { required: 4, cap: 6, gauge: 30 },
-  champion: { required: 5, cap: 7, gauge: 45 },
-  ultimate: { required: 5, cap: 8, gauge: 60 },
+  rookie: { required: 4, cap: 6, gauge: 55 },
+  champion: { required: 5, cap: 7, gauge: 135 },
+  ultimate: { required: 5, cap: 8, gauge: 200 },
   mega: { required: 6, cap: 9, gauge: 60 },
   ultra: { required: 6, cap: 10, gauge: 0 },
 } as const;
@@ -41,14 +42,10 @@ export const FORM_REQUIREMENTS = {
 /**
  * A REGRA DO ULTRA (16/11/2026, decisão do dono): UM caminho só.
  *
- *  1. **Liberar as três megas** (poder, harmonia, benevolência) — porta: sem elas o
- *     Ultra não abre e a barra do Ultra nem acumula.
- *  2. **Juntar `ULTRA_PATIENCE_POINTS` pontos** (45 dias de teto diário do mega) — só
- *     DEPOIS das três megas liberadas.
+ *  1. **Juntar `ULTRA_PATIENCE_POINTS` pontos** (45 dias de teto diário do mega): contam desde a PRIMEIRA mega,
+ *     com qualquer uma equipada, e somam entre trocas e quedas (30/11/2026, `pontosAoMudarDeEstagio`).
+ *  2. **Liberar as três megas** (poder, harmonia, benevolência): porta do destravar; sem elas o Ultra não abre.
  *
- * Antes (WP4.2/D6, 06/09/2026) eram dois caminhos alternativos: as três megas
- * (e aí bastava o gauge do mega) OU 45 dias só com uma mega. O segundo foi
- * retirado: o Ultra é conteúdo late game e conhecer os três galhos é o que o abre.
  * A meta (45 dias) NÃO mudou; é um número só, aqui.
  */
 export const ULTRA_PATIENCE_DAYS = 45;
@@ -65,7 +62,7 @@ export function megasLiberadas(unlockedEvolutions?: readonly string[]): number {
   return ULTRA_MEGA_IDS.filter(id => desbloqueadas.includes(id)).length;
 }
 
-/** As três megas já foram liberadas? (a porta do Ultra e da barra dele) */
+/** As três megas já foram liberadas? (a porta do Ultra) */
 export function hasMegaCollection(unlockedEvolutions?: readonly string[]): boolean {
   return megasLiberadas(unlockedEvolutions) === ULTRA_MEGA_IDS.length;
 }

@@ -32,6 +32,8 @@ function installMatchMedia() {
  *  `hidden` some da árvore de acessibilidade). */
 function abrirGrupos() {
   document.querySelectorAll<HTMLButtonElement>('[data-group-toggle][aria-expanded="false"]').forEach(b => fireEvent.click(b));
+  // O "Sobre" é uma revelação dentro da Ajuda (30/11/2026).
+  screen.queryAllByRole('button', { name: /^(Sobre|About)$/ }).forEach(b => fireEvent.click(b));
 }
 
 function renderSettings(language: 'pt-BR' | 'en-US') {
@@ -114,16 +116,16 @@ describe('Ajuda — falar com quem faz o Soulmon', () => {
     expect(href).toContain('From: settings');
   });
 
-  it('a linha fica no grupo Ajuda, logo ACIMA da versão (B3) — não em Sobre', () => {
+  it('a linha fica na Ajuda, ACIMA do Sobre, e a versão mora dentro do Sobre', () => {
     renderSettings('pt-BR');
     const a = screen.getByRole('link', { name: /Falar com quem faz o Soulmon/ });
     const versao = screen.getByText(`Soulmon ${APP_VERSION}`);
     const ajuda = screen.getByText('Ajuda');
     const sobre = screen.getByText('Sobre');
-    const pos = (el: Element) => (ajuda.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
-    expect(pos(a)).toBe(true);
-    expect((a.compareDocumentPosition(versao) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0).toBe(true);
-    expect((versao.compareDocumentPosition(sobre) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0).toBe(true);
+    const depois = (x: Element, y: Element) => (x.compareDocumentPosition(y) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+    expect(depois(ajuda, a)).toBe(true);
+    expect(depois(a, sobre)).toBe(true);
+    expect(depois(sobre, versao)).toBe(true);
   });
 
   it('a versão do rodapé e a do e-mail são a MESMA constante', () => {

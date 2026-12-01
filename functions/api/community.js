@@ -49,13 +49,14 @@
 
 import { lerIndice, indexarPontos, completarIndice, podarIndice, ordenar } from './_rankIndex.js';
 import { adminSaveIds } from './_rankAdmin.js';
+import { rankVale, carimbarRank, rankedFechado, RANKED_REABRE_MS } from './_resetGeral.js';
 import { historicoDoJogador, registrarColocacao } from './_seasonHist.js';
 import { authorizeSaveAccess, authStatus } from './_auth.js';
 import { clientKey, takeToken, tooManyRequests } from './_rateLimit.js';
 import { bondLevelOf } from './_bond.js';
 import { gateFor } from './_gates.js';
 import { BB_LOCKED_MESSAGE } from './_velado.js';
-import { ehViolacaoDeChave } from './_entitlements.js';
+import { ehViolacaoDeChave, readEntitlement } from './_entitlements.js';
 import { kv, kvOrThrow } from './_kv.js';
 import {
   PID_PREFIX, legacyPidFor, newPid, ensurePid, indexPublicId,
@@ -81,6 +82,7 @@ import { avatarIdOrNull } from './_avatares.js';
 import { artLineOrNull, spriteUrlOrNull } from './_artLine.js';
 import { formsFromSaveState } from './_formHistory.js';
 import { frameIdOrNull } from './_frames.js';
+import { BETA_AVATAR_FRAME } from './_betaTester.js';
 import { EVO_FEED_KEY, EVO_FEED_VIEW, EVO_FEED_BLOB_TTL_S, peakOf, parseStage, decideEvo, buildEvent, readFeed, pushEvent, purgeFeedOf, liveFeed, publicEvent } from './_evoFeed.js';
 import { flagOn } from './_killSwitch.js';
 import { isStrayProfile, strayView, STRAY_POOL_MAX, markStrayIfInactive, strayFieldsOf, strayRecoveryProgress, playerDayOf, STRAY_RECOVERY_DAYS } from './_strays.js';
@@ -234,9 +236,11 @@ function emLotes(itens, n) {
 
 async function getRank(env, season, id) {
   const raw = await kvOrThrow(env).get(`rank:${season}:${id}`);
-  return raw ? JSON.parse(raw) : { points: 0, wins: 0, losses: 0, day: today(), matchesToday: 0 };
+  const rec = raw ? JSON.parse(raw) : null;
+  return rec && rankVale(season, rec) ? rec : { points: 0, wins: 0, losses: 0, day: today(), matchesToday: 0 };
 }
 async function putRank(env, season, id, rec) {
+  rec = carimbarRank(season, rec);
   // `metadata.pts` deixa o preenchimento do índice (`_rankIndex.js`) ler os pontos pelo `list`, sem um `get` por linha.
   await kvOrThrow(env).put(`rank:${season}:${id}`, JSON.stringify(rec), { expirationTtl: 86400 * 120, metadata: { pts: Number(rec?.points) || 0 } });
   // GM/admin luta e tem a linha (cota diária), mas NUNCA entra na ordem da season (`_rankAdmin.js`).
@@ -658,6 +662,9 @@ async function handleCommunity(context) {
         }
       }
     }
+    let frameId = 'frameId' in body ? frameIdOrNull(body.frameId) : frameIdOrNull(prev.frameId);
+    // Moldura de beta tester: só no perfil público de quem tem a posse no entitlement.
+    if (frameId === BETA_AVATAR_FRAME && !(await readEntitlement(env, id)).avatarFrames?.includes(BETA_AVATAR_FRAME)) frameId = null;
     const profile = {
       id,
       name: apelidoFinal || sanitizarNomeDeGuilda(prev.name) || 'Anônimo',
@@ -666,7 +673,7 @@ async function handleCommunity(context) {
       // Foto e moldura (Tarefa C): so IDs das listas fechadas. Ausencia herda o gravado (cliente antigo nao apaga);
       // `null` explicito limpa (volta ao padrao do NPC / sem moldura).
       avatarId: 'avatarId' in body ? avatarIdOrNull(body.avatarId) : avatarIdOrNull(prev.avatarId),
-      frameId: 'frameId' in body ? frameIdOrNull(body.frameId) : frameIdOrNull(prev.frameId),
+      frameId,
       // Linha de arte (D-60): só id de lista fechada (`_artLine.js`); ausência herda o gravado, `null` limpa.
       artLine: 'artLine' in body ? artLineOrNull(body.artLine) : artLineOrNull(prev.artLine),
       // URL do sprite gerado pelo jogador (`/api/sprite-image?k=...` ou allowlist CDN): ausência herda o gravado, `null` limpa.
@@ -1146,6 +1153,8 @@ async function handleCommunity(context) {
      `duelStart` e `match` — as duas exigem a mesma autorização e o mesmo
      oponente; duas cópias divergiriam em silêncio. */
   const matchContext = async () => {
+    // Vale para `duelStart` e `match`. `opponents` fica aberto: é só leitura e a Fusão PvP usa a mesma lista.
+    if (rankedFechado()) return { res: json({ error: 'ranked closed', reopensAt: RANKED_REABRE_MS }, 403) };
     const { opponentId } = body;
     if (!VALID_ID.test(id || '') || !VALID_ID.test(opponentId || '')) return { res: json({ error: 'invalid id' }, 400) };
     // A partida credita OS DOIS lados e consome a cota diária de `id`. Sem
@@ -1532,6 +1541,7 @@ async function handleCommunity(context) {
         if (!raw) { semLinha.push(k.slice(`rank:${season}:`.length)); continue; }
         let rec;
         try { rec = JSON.parse(raw); } catch { continue; }
+        if (!rankVale(season, rec)) continue;
         allPoints.push({ owner: k.slice(`rank:${season}:`.length), points: Number(rec.points) || 0 });
         // Atenção: a chave do rank é o saveId. Esta variável já se chamou `pid`,
         // o que ajudava a esconder que o ranking publicava a chave do save.
@@ -1632,6 +1642,7 @@ async function handleCommunity(context) {
       // `points` não numérico vira 0 como no `rank` — `NaN` no `sort` embaralhava o pódio.
       let rec;
       try { rec = JSON.parse(raw); } catch { continue; }
+      if (!rankVale(season, rec)) continue;
       rows.push({ id: k.slice(`rank:${season}:`.length), points: Number(rec?.points) || 0 });
     }
     rows.sort((a, b) => b.points - a.points);

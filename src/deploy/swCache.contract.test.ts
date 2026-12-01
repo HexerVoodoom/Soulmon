@@ -39,14 +39,15 @@ describe('1. o nome do bundle muda a cada build (cache-first não alcança bundl
     expect(assets.length, 'AUTOVERIFICAÇÃO: o extrator achou assets').toBeGreaterThan(0);
     for (const a of assets) {
       // `index-DKHQ7iRe.js` — sufixo de ≥8 chars base64url antes da extensão.
+      // webp entrou em 30/11: o pôster da abertura (#1406) é pré-carregado no HTML, com hash do Vite.
       expect(a, `${a} não tem hash: um deploy novo reusaria a MESMA URL e o
         handler cache-first de /assets/ serviria o arquivo velho para sempre`)
-        .toMatch(/-[A-Za-z0-9_-]{8,}\.(js|css)$/);
+        .toMatch(/-[A-Za-z0-9_-]{8,}\.(js|css|webp)$/);
     }
   });
 
   it('AUTOVERIFICAÇÃO: o guard reprova um nome sem hash', () => {
-    expect(assetsDoHtml('<script src="/assets/index.js">')[0]).not.toMatch(/-[A-Za-z0-9_-]{8,}\.(js|css)$/);
+    expect(assetsDoHtml('<script src="/assets/index.js">')[0]).not.toMatch(/-[A-Za-z0-9_-]{8,}\.(js|css|webp)$/);
   });
 
   it('o HTML publicado não aponta para asset que não foi publicado', () => {

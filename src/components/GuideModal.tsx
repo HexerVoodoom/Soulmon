@@ -123,8 +123,8 @@ export function GuideModal({ isOpen, onClose, language = 'en-US' }: GuideModalPr
               ditos — com a permanência primeiro, que é a que não pede descer. */}
           <p style={para}>
             {L(
-              `Para chegar ao Ultra, primeiro libere as ${ULTRA_MEGA_IDS.length} Megas (poder, harmonia e benevolência). Só depois disso a barra do Ultra começa a encher, e ela pede ${ULTRA_PATIENCE_POINTS} passos como mega.`,
-              `To reach the Ultra, first unlock all ${ULTRA_MEGA_IDS.length} Megas (power, harmony and benevolence). Only after that does the Ultra bar start filling, and it asks for ${ULTRA_PATIENCE_POINTS} steps as a mega.`,
+              `Para chegar ao Ultra, a barra do Ultra enche desde a primeira Mega e soma os passos de qualquer uma delas (trocar não recomeça). Ele abre quando houver ${ULTRA_PATIENCE_POINTS} passos como Mega e as ${ULTRA_MEGA_IDS.length} Megas (poder, harmonia e benevolência) liberadas.`,
+              `To reach the Ultra, the Ultra bar fills from your first Mega and adds up steps from any of them (switching never starts over). It opens once you have ${ULTRA_PATIENCE_POINTS} steps as a Mega and all ${ULTRA_MEGA_IDS.length} Megas (power, harmony and benevolence) unlocked.`,
             )}
           </p>
           {/* Renascimento: o degrau depois do topo. Fica logo abaixo do Ultra
@@ -162,8 +162,8 @@ export function GuideModal({ isOpen, onClose, language = 'en-US' }: GuideModalPr
           </p>
           <p style={para}>
             {L(
-              'Poção de elemento: no Centro de Evolução, gaste essências para preparar uma poção. Dê ao Soulmon pela pasta de itens e, na próxima evolução, ele carrega esse elemento. Vale só para a próxima evolução; depois o Soulmon volta ao elemento da pontuação dele. Outra poção substitui a que espera.',
-              'Element potion: at the Evolution Center, spend essences to brew a potion. Give it to your Soulmon from Files and, at the next evolution, it carries that element. Only affects the next evolution; after that your Soulmon returns to its score-based element. Another potion replaces the one waiting.',
+              'Poção de elemento: no Centro de Evolução, gaste essências e 1 Frasco de Alma (60 Créditos; a Vesca dá 3 uma única vez) para preparar uma poção. Use pela pasta de itens e confirme: o Soulmon ganha na hora uma forma alternativa do estágio atual com esse elemento, e o progresso não muda (BB e Rookie não aceitam). A poção só é gasta se a arte sair; degenerar volta à forma original.',
+              'Element potion: at the Evolution Center, spend essences and 1 Soul Flask (60 Credits; Vesca gives 3 once) to brew a potion. Use it from Files and confirm: your Soulmon gets, right away, an alternative form of its current stage with that element, and progress stays (BB and Rookie cannot). The potion is only spent if the art comes out; degenerating returns to the original form.',
             )}
           </p>
           <p style={para}>
@@ -198,8 +198,8 @@ export function GuideModal({ isOpen, onClose, language = 'en-US' }: GuideModalPr
           </p>
           <p style={para}>
             {L(
-              `Sumiu por ${ABSENCE_FORGIVENESS_DAYS} dias ou mais? Voltar não custa nada. Toda segunda seu Soulmon recupera ${WEEKLY_RELIEF_HEARTS} coração. O relatório diário diz qual pausa segurou o dia.`,
-              `Away for ${ABSENCE_FORGIVENESS_DAYS} days or more? Coming back costs nothing. Every Monday it recovers ${WEEKLY_RELIEF_HEARTS} of a heart. The daily report says which pause held the day.`,
+              `Sumiu por ${ABSENCE_FORGIVENESS_DAYS} dias ou mais? O que custa não é voltar, é o tempo sem jogar: a fome pode tirar até 1 coração. Tarefas perdidas não tiram corações. Toda segunda seu Soulmon recupera ${WEEKLY_RELIEF_HEARTS} coração. O relatório diário diz qual pausa segurou o dia.`,
+              `Away for ${ABSENCE_FORGIVENESS_DAYS} days or more? Coming back is not what costs; time away from the game can: hunger may take up to 1 heart. Missed tasks cost no hearts. Every Monday it recovers ${WEEKLY_RELIEF_HEARTS} of a heart. The daily report says which pause held the day.`,
             )}
           </p>
           <p style={para}>
@@ -242,8 +242,8 @@ export function GuideModal({ isOpen, onClose, language = 'en-US' }: GuideModalPr
           </p>
           <p style={para}>
             {L(
-              `NÃO dá energia direto e NÃO cura coração. Fome não custa nada além da energia parada. Até ${FOOD_LIMIT_PER_HOUR} vezes por hora.`,
-              `It does NOT give energy directly or heal hearts. Hunger costs nothing beyond paused energy. Up to ${FOOD_LIMIT_PER_HOUR} times an hour.`,
+              `NÃO dá energia direto e NÃO cura coração. Fome para a energia e, se durar, tira meio coração a cada 12 h. Até ${FOOD_LIMIT_PER_HOUR} vezes por hora.`,
+              `It does NOT give energy directly or heal hearts. Hunger pauses energy and, if it lasts, takes half a heart every 12 h. Up to ${FOOD_LIMIT_PER_HOUR} times an hour.`,
             )}
           </p>
           <p style={para}>

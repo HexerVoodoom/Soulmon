@@ -1,0 +1,156 @@
+---
+// Página de imprensa e criadores (dono, 30/11). RASCUNHO PENDENTE DE APROVAÇÃO DO DONO.
+// Só material próprio. Downloads gerados por scripts/imprensa.py. Vídeos e capturas: o que estiver em public/imprensa/midia.
+import Base from '../layouts/Base.astro';
+import { existsSync, readdirSync } from 'node:fs';
+import { b } from '../lib/base';
+import { CAMINHOS, PRINCIPAL, sprite } from '../lib/arvore.mjs';
+import { TEXTOS, CONTATO, type Lang } from '../i18n/textos';
+import { PLAY_ABERTA, PLAY_URL } from '../lib/fase';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = TEXTOS[lang]; const pt = lang === 'pt';
+const aqui = b(pt ? '/press/' : '/en/press/'); const outra = b(pt ? '/en/press/' : '/press/');
+const midia = existsSync('public/imprensa/midia') ? readdirSync('public/imprensa/midia').sort() : [];
+const videos = midia.filter((f) => f.endsWith('.mp4')); const telas = midia.filter((f) => /\.(png|webp|jpe?g)$/.test(f));
+const L = pt ? {
+  titulo: 'Imprensa e criadores', desc: 'Logo, criaturas, textos e ficha do Soulmon para cobertura.',
+  intro: 'Material do Soulmon para matérias, vídeos e transmissões. Pode usar para falar do jogo.',
+  fichaH: 'Ficha', ficha: [
+    ['Nome', 'Soulmon'], ['Responsável', 'Mateus Sperandio'],
+    ['Android', 'Acesso antecipado a partir de 01/12/2026; lançamento oficial em 01/01/2027 (Play Store)'],
+    ['Windows', 'Versão Steam prevista para janeiro de 2027'], ['Idiomas', 'Português e inglês'],
+    ['Preço', 'Entrar não custa nada. O modo grátis vai do ovo ao primeiro estágio, com um personagem de demonstração. A criatura gerada pelo Oráculo e as evoluções fazem parte de uma compra única; há outras compras opcionais com dinheiro real'],
+    ['IA', 'A imagem e as falas da criatura são geradas por inteligência artificial'], ['Idade', '18+'],
+  ],
+  curtaH: 'Descrição curta', curta: 'Uma criatura que nasce das suas respostas e muda de forma com o seu dia.',
+  longaH: 'Descrição longa', longa: [
+    'Soulmon é um jogo em que a sua criatura nasce das suas respostas e muda de forma com o que você faz.',
+    'Você responde ao Oráculo, e a linha de formas da criatura é gerada a partir das respostas. Do outro lado da tela, o seu dia é o que dá corpo a ela: tarefas e hábitos reais viram energia e uma inclinação entre três caminhos, Poder, Harmonia e Benevolência. Quando o caminho está pronto, é você quem toca para ela mudar de forma.',
+    'Dá para cuidar da criatura, conversar com ela e pedir pela conversa que ela crie uma tarefa ou um hábito. Fora da rotina, há exploração, duelos, jogos, guilda, mercado e decoração.',
+    'O modo grátis vai do ovo ao primeiro estágio, com um personagem de demonstração. A criatura só sua, gerada pelo Oráculo, e as evoluções seguintes são parte de uma compra única.',
+  ],
+  logosH: 'Logos', logoNomes: ['Logo completo', 'Logo compacto'], baixar: 'Baixar PNG', zipLogos: 'Baixar os logos (ZIP)',
+  arvH: 'Criaturas e evoluções', arv: 'Quatro linhas completas: a forma inicial, os três caminhos e a forma final, que exige os três caminhos no topo. São criaturas de exemplo. Toque em uma para baixar.', zipArv: 'Baixar todas (ZIP, PNG transparente)',
+  linhas: { fogo: 'Fogo', fada: 'Fada', planta: 'Planta', noturno: 'Noturno' } as Record<string, string>,
+  feitoH: 'O que dá para fazer', feitos: [
+    ['Tarefas e hábitos', 'Os seus, do mundo real, pesados pelo esforço, com catálogo de atividades.'],
+    ['Pedir pelo chat', 'Peça uma tarefa ou um hábito ao seu Soulmon; ele propõe e você confirma.'],
+    ['Evolução', 'Três caminhos e uma forma final; a mudança acontece quando você toca.'],
+    ['Oráculo', 'Suas respostas geram a criatura e a linha de formas.'],
+    ['Check-in e diário', 'Check-in da manhã e diário de aventuras.'],
+    ['Forja', 'Foco, Caderno, Refúgio, Soulsmith e Hexsmith.'],
+    ['Respiração e sono', 'Respirar com o Soulmon, sonhos e Pesadelo.'],
+    ['Exploração', 'Passeio, Fenda Sem Fim e Calabouço.'],
+    ['Arena', 'Torneio, Arena livre e Guerra de clãs.'],
+    ['Jogos', 'Corrida com obstáculos, Fusão Elemental, Pedra · Papel · Tesoura, Chuva de Almas, Eco do Pet e Trilha do Pet.'],
+    ['Missões', 'Objetivos para cumprir no jogo.'],
+    ['Guilda', 'Entre por código ou procure um grupo que aceite pedidos; sem mensagens livres.'],
+    ['Mercado', 'Itens, decoração e fundos.'],
+    ['Widget Android', 'A criatura na tela inicial do celular.'],
+  ],
+  midiaH: 'Vídeos e capturas', semMidia: 'Em produção.',
+  contatoH: 'Contato', contato: 'Imprensa e criadores:', play: 'Ficha na Play Store', breve: 'Disponível em breve na Google Play.', voltar: 'Voltar ao site',
+} : {
+  titulo: 'Press and creators', desc: 'Soulmon logo, creatures, texts and fact sheet for coverage.',
+  intro: 'Soulmon material for articles, videos and streams. Feel free to use it when covering the game.',
+  fichaH: 'Fact sheet', ficha: [
+    ['Name', 'Soulmon'], ['Developer', 'Mateus Sperandio'],
+    ['Android', 'Early access from December 1st, 2026; official launch on January 1st, 2027 (Play Store)'],
+    ['Windows', 'Steam version planned for January 2027'], ['Languages', 'Portuguese and English'],
+    ['Price', 'Free to join. Free mode goes from the egg to the first stage, with a demo character. The Oracle-generated creature and further evolutions are part of a one-time purchase; there are other optional real-money purchases'],
+    ['AI', 'The creature image and lines are generated by artificial intelligence'], ['Age', '18+'],
+  ],
+  curtaH: 'Short description', curta: 'A creature born from your answers. It takes new forms as your days do.',
+  longaH: 'Long description', longa: [
+    'Soulmon is a game in which your creature is born from your answers and takes new forms from what you do.',
+    'You answer the Oracle, and the creature’s line of forms is generated from those answers. On the other side of the screen, your day is what gives it a body: real tasks and habits become energy and a leaning between three paths, Power, Harmony and Benevolence. When the path is ready, you are the one who taps for it to change.',
+    'You can care for your creature, talk to it and ask it in the chat to create a task or a habit. Beyond your routine there is exploration, duels, games, guilds, a market and decoration.',
+    'Free mode goes from the egg to the first stage, with a demo character. A creature of your own, generated by the Oracle, and the further evolutions are part of a one-time purchase.',
+  ],
+  logosH: 'Logos', logoNomes: ['Full logo', 'Compact logo'], baixar: 'Download PNG', zipLogos: 'Download the logos (ZIP)',
+  arvH: 'Creatures and evolutions', arv: 'Four complete lines: the starting form, the three paths and the final form, which requires all three paths at the top. These are example creatures. Tap one to download it.', zipArv: 'Download all (ZIP, transparent PNG)',
+  linhas: { fogo: 'Fire', fada: 'Fairy', planta: 'Plant', noturno: 'Noturno' } as Record<string, string>,
+  feitoH: 'What you can do', feitos: [
+    ['Tasks and habits', 'Your own, from real life, weighted by effort, with an activity catalog.'],
+    ['Ask in the chat', 'Ask your Soulmon for a task or a habit; it proposes and you confirm.'],
+    ['Evolution', 'Three paths and a final form; the change happens when you tap.'],
+    ['Oracle', 'Your answers generate the creature and its line of forms.'],
+    ['Check-in and diary', 'A morning check-in and an adventure diary.'],
+    ['Forge', 'Focus, Journal, Refuge, Soulsmith and Hexsmith.'],
+    ['Breathing and sleep', 'Breathe with your Soulmon, dreams and Nightmare.'],
+    ['Exploration', 'Stroll, Endless Rift and Dungeon.'],
+    ['Arena', 'Tournament, Open Arena and Clan War.'],
+    ['Games', 'Obstacle Run, Elemental Fusion, Rock · Paper · Scissors, Soul Barrage, Pet’s Echo and Pet Trail.'],
+    ['Missions', 'In-game goals to complete.'],
+    ['Guild', 'Join by code or find a group that accepts requests; no free-text messages.'],
+    ['Market', 'Items, decor and backgrounds.'],
+    ['Android widget', 'Your creature on the phone home screen.'],
+  ],
+  midiaH: 'Videos and screenshots', semMidia: 'In production.',
+  contatoH: 'Contact', contato: 'Press and creators:', play: 'Play Store page', breve: 'Coming soon to Google Play.', voltar: 'Back to the site',
+};
+const LOGOS = ['soulmon-logo-completo', 'soulmon-logo-compacto'];
+const arq = (n: string) => b(`/imprensa/soulmons/${n}.png`);
+// Na tela vai o 128 do site (leve, sem redução quebrada); o clique baixa o PNG 512.
+const FM = ['rookie', 'champion', 'ultimate', 'mega', 'ultra'];
+const ver = (lin: string, n: number, cm?: string) => b(`${cm ? sprite(lin, cm, FM[n - 1]) : `/sprites/${lin}-${FM[n - 1]}`}-128.webp`);
+const nomes = t.ciclo.nomes;
+---
+<Base lang={lang} alternativa={outra} aqui={aqui} titulo={`${L.titulo} | Soulmon`} desc={L.desc}>
+  <div class="legal imprensa">
+    <div class="hero-barra">
+      <a href={t.home} class="logo"><img src={b('/site/logo-240.webp')} width="240" height="252" alt={t.logoAlt} /></a>
+      <a class="idioma" href={outra} hreflang={t.outraCod} lang={t.outraCod}>{t.outraNome}</a>
+    </div>
+    <main>
+      <h1>{L.titulo}</h1>
+      <p>{L.intro}</p>
+      <section><h2>{L.fichaH}</h2><dl>{L.ficha.map(([k, v]) => <><dt>{k}</dt><dd>{v}</dd></>)}</dl></section>
+      <section><h2>{L.curtaH}</h2><p>{L.curta}</p><h2>{L.longaH}</h2>{L.longa.map((p) => <p>{p}</p>)}</section>
+      <section><h2>{L.logosH}</h2>
+        <ul class="im-logos">{LOGOS.map((n, i) => <li><img src={b(`/imprensa/${n}.png`)} width="320" height="260" alt={`Soulmon, ${L.logoNomes[i]}`} loading="lazy" /><a href={b(`/imprensa/${n}.png`)} download>{L.baixar}: {L.logoNomes[i]}</a></li>)}</ul>
+        <p><a class="botao contorno" href={b('/imprensa/soulmon-logos.zip')} download>{L.zipLogos}</a></p>
+      </section>
+      <section><h2>{L.arvH}</h2><p>{L.arv}</p>
+        <p><a class="botao contorno" href={b('/imprensa/soulmon-evolucoes.zip')} download>{L.zipArv}</a></p>
+        {Object.keys(PRINCIPAL).map((lin) => (
+          <div class="im-arvore">
+            <h3>{L.linhas[lin]}</h3>
+            <figure><a href={arq(`${lin}-1-inicio`)} download><img src={ver(lin, 1)} width="128" height="128" alt={`${L.baixar}: ${L.linhas[lin]}, ${nomes[0]}`} loading="lazy" /></a><figcaption>{nomes[0]}</figcaption></figure>
+            {CAMINHOS.map((cm: string, ci: number) => (
+              <div class="im-caminho"><h4>{t.soul.caminhos[ci]}</h4>
+                {[2, 3, 4].map((n) => <figure><a href={arq(`${lin}-${n}-${cm}`)} download><img src={ver(lin, n, cm)} width="128" height="128" alt={`${L.baixar}: ${L.linhas[lin]}, ${t.soul.caminhos[ci]}, ${nomes[n - 1]}`} loading="lazy" /></a><figcaption>{nomes[n - 1]}</figcaption></figure>)}
+              </div>
+            ))}
+            <figure><a href={arq(`${lin}-5-zenite`)} download><img src={ver(lin, 5)} width="128" height="128" alt={`${L.baixar}: ${L.linhas[lin]}, ${nomes[4]}`} loading="lazy" /></a><figcaption>{nomes[4]}</figcaption></figure>
+          </div>
+        ))}
+      </section>
+      <section><h2>{L.feitoH}</h2><ul>{L.feitos.map(([h, p]) => <li><strong>{h}.</strong> {p}</li>)}</ul></section>
+      <section><h2>{L.midiaH}</h2>
+        {midia.length === 0 && <p>{L.semMidia}</p>}
+        {videos.map((f) => <figure><video controls playsinline preload="none" src={b(`/imprensa/midia/${f}`)}></video><figcaption><a href={b(`/imprensa/midia/${f}`)} download>{f}</a></figcaption></figure>)}
+        {telas.length > 0 && <ul class="im-telas">{telas.map((f) => <li><a href={b(`/imprensa/midia/${f}`)} download><img src={b(`/imprensa/midia/${f}`)} alt={f} loading="lazy" width="270" height="480" /></a></li>)}</ul>}
+      </section>
+      <section><h2>{L.contatoH}</h2><p>{L.contato} <a href={`mailto:${CONTATO}`}>{CONTATO}</a></p><p>{PLAY_ABERTA ? <a href={PLAY_URL}>{L.play}</a> : L.breve}</p></section>
+      <p><a class="botao contorno" href={t.home}>{L.voltar}</a></p>
+    </main>
+  </div>
+</Base>
+<style>
+  img { max-width: 100%; height: auto; display: block; margin-inline: auto; }
+  .botao { white-space: normal; max-width: 100%; text-align: center; }
+  dt { font-weight: 700; margin-top: 12px; }
+  dd { margin: 0; overflow-wrap: anywhere; }
+  figure { margin: 0; text-align: center; }
+  figcaption { font-size: .75rem; letter-spacing: -.01em; }
+  .im-logos, .im-telas { list-style: none; padding: 0; display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); text-align: center; }
+  .im-logos img { width: 100%; height: 220px; object-fit: contain; }
+  .im-logos a { display: block; padding: 12px 0; }
+  .im-arvore { display: grid; gap: 12px; margin-top: 24px; }
+  .im-caminho { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .im-caminho h4 { grid-column: 1 / -1; margin: 0; text-align: center; }
+  .im-arvore img { image-rendering: pixelated; }
+  video { max-width: 100%; max-height: 70vh; }
+</style>

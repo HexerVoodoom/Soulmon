@@ -205,6 +205,8 @@ export interface RequestSpriteOptions {
    * Neste modo os erros NÃO viram avisos globais nem `SpriteGenReason`: o `SpriteGenError` leva o código do servidor em `message`.
    */
   regenPaid?: { opId: string };
+  /** Forma pedida pelo uso de uma poção: o servidor não devolve a arte-base recente no lugar da alternativa. */
+  pocao?: boolean;
   signal?: AbortSignal;
 }
 
@@ -213,7 +215,7 @@ export async function requestSprite(
   prompt: string,
   options: RequestSpriteOptions = {},
 ): Promise<{ image: string; provider?: string; cached?: boolean; credits?: number }> {
-  const { referenceImageUrls, promptFallback, formId, regenerate, regenPaid, signal } = options;
+  const { referenceImageUrls, promptFallback, formId, regenerate, regenPaid, pocao, signal } = options;
   // aiFetch acrescenta o saveId e o token — o servidor recusa sem eles
   // (_aiGuard.js). Esta é a rota que custa dinheiro de verdade.
   let res: Response;
@@ -221,7 +223,7 @@ export async function requestSprite(
     // `undefined` some no JSON: só vai o que foi pedido. Chaves literais (não spread) para a lista de `ia.camposEnviados.contract.test.ts` ser verificável.
     res = await aiFetch(
       '/api/generate-sprite',
-      { prompt, referenceImageUrls, promptFallback, formId, regenerate: regenerate ? true : undefined, regenPaid: regenPaid ? true : undefined, opId: regenPaid?.opId },
+      { prompt, referenceImageUrls, promptFallback, formId, regenerate: regenerate ? true : undefined, regenPaid: regenPaid ? true : undefined, opId: regenPaid?.opId, pocao: pocao ? true : undefined },
       { signal },
     );
   } catch (err) {

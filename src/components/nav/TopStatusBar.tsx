@@ -7,6 +7,10 @@ import { HonorIcon } from '../ui/HonorIcon';
 import { BitsIcon } from '../ui/BitsIcon';
 import { PixelIcon } from '../ui/PixelIcon';
 import { statTip } from '../home/statTips';
+import { useGameStateOptional } from '../../contexts/GameStateContext';
+import { useRiftTalents } from '../../contexts/useTalentBonus';
+import { minigameBitsCap, minigameBitsToday } from '../../utils/currencies';
+import { playerDayKey } from '../../utils/playerDay';
 
 /**
  * A BARRINHA DO TOPO (24/11/2026, P2 + arte da P6): faixa fina FIXA no topo do Mapa e dos prédios (`AreaSheet`).
@@ -53,6 +57,8 @@ export function TopStatusBar({ data, covered = false }: { data?: TopStatusBarDat
   const ctx = useContext(TopStatusBarContext);
   const d = data ?? ctx;
   const on = d != null;
+  const gs = useGameStateOptional()?.gameState;
+  const { riftBitsCap } = useRiftTalents();
   // Layout effect: o push existe ANTES da 1ª pintura (o index.css também o define por `:root:has([data-topbar])`, sem depender de JS).
   useLayoutEffect(() => {
     if (!on) return;
@@ -71,6 +77,13 @@ export function TopStatusBar({ data, covered = false }: { data?: TopStatusBarDat
   const tip = () => {
     const t = statTip('energy', isPt);
     return <><b>{t.title}</b> — <b>{t.upLabel}</b> {t.up} <b>{t.downLabel}</b> {t.down}</>;
+  };
+  // Ganho de HOJE contra o teto: só os jogos têm teto (`minigameBits`); os outros ganhos de Bits não contam aqui.
+  const hojeBits = () => {
+    if (!gs) return null;
+    const cap = minigameBitsCap(riftBitsCap);
+    const n = Math.min(cap, minigameBitsToday(gs, playerDayKey(new Date(), gs.playerDayTz)));
+    return <span data-topbar-bits-hoje className="sm2-num" style={{ display: 'block', marginTop: 4 }}><b>{isPt ? `Ganhos hoje nos jogos: ${n}/${cap}` : `Earned today in games: ${n}/${cap}`}</b></span>;
   };
   const slot = (id: string, label: string, icon: ReactNode, value: string, body: ReactNode, align: 'left' | 'right') => (
     <InfoTip
@@ -97,7 +110,7 @@ export function TopStatusBar({ data, covered = false }: { data?: TopStatusBarDat
     >
       <div className="sm2-topbar__grupo sm2-topbar__grupo--esq">
         {slot('bits', `${d.bits.toLocaleString(lang)} Bits — ${isPt ? 'como conseguir' : 'how to earn'}`, <BitsIcon size={24} />, abreviar(d.bits, lang, 10000),
-          isPt ? 'Bits: ganhe cumprindo o dia (tarefas e hábitos) e jogando minijogos, a Masmorra e a Arena. Gaste na loja.' : 'Bits: earn them by finishing your day (tasks and habits) and playing minigames, the Dungeon and the Arena. Spend them in the shop.', 'left')}
+          <>{isPt ? 'Bits: ganhe cumprindo o dia (tarefas e hábitos) e jogando minijogos, a Masmorra e a Arena. Gaste na loja.' : 'Bits: earn them by finishing your day (tasks and habits) and playing minigames, the Dungeon and the Arena. Spend them in the shop.'}{hojeBits()}</>, 'left')}
         {slot('energia', isPt ? `Energia: ${d.energy} de ${d.maxEnergy}` : `Energy: ${d.energy} of ${d.maxEnergy}`, <PixelIcon name="energia" size={24} />, formatEnergia(d.energy, d.maxEnergy), tip(), 'left')}
       </div>
       <div className="sm2-topbar__grupo sm2-topbar__grupo--dir">

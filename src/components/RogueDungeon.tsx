@@ -14,7 +14,7 @@ import { Icon } from './ui/Icon';
 import { rogueBonusIcon } from '../utils/rogueBonusArt';
 import { rogueCardArt } from '../utils/rogueCardArt';
 import type { GameChallenge } from '../utils/gameChallenge';
-import { LoadingComDicas } from './loading/LoadingComDicas';
+import { LoadingComDicas, SeguraMinimo } from './loading/LoadingComDicas';
 import { loadDinoGame, loadEcoGame, loadMatch3Game, loadPatchesGame, loadRPSGame, loadSeloGame, loadZipGame } from './nav/playPrefetch';
 import type { Language } from '../utils/i18n';
 import type { Combatant } from '../utils/combate/curve';
@@ -378,6 +378,7 @@ export function RogueDungeon({ language, todayKey, saved, onChange, combatant, s
           <ChallengeBoundary isPt={isPt} onBack={() => setFighting(false)}>
             <RogueFight language={language} run={run} step={run.step} combatant={combatant} skills={skills} petElement={petElement} evolutionStage={evolutionStage} demoCharacterId={demoCharacterId} floor={floor} onResult={fightResult} onEnemySeen={onEnemySeen} />
           </ChallengeBoundary>
+          <SeguraMinimo />
         </Suspense>
       )}
 
@@ -390,6 +391,7 @@ export function RogueDungeon({ language, todayKey, saved, onChange, combatant, s
                 ? <LoadingComDicas language={language}><p style={text}>{isPt ? 'Carregando…' : 'Loading…'}</p></LoadingComDicas>
                 : <p style={text}>{isPt ? 'Carregando…' : 'Loading…'}</p>}>
                 {renderGame(ch.game)}
+                <SeguraMinimo />
               </Suspense>
             </ChallengeBoundary>
           </div>

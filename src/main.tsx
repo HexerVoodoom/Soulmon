@@ -20,8 +20,11 @@
   import { installGlobalCrashHandlers } from './utils/crashReport';
   import { installChunkReloadHandlers } from './utils/recargaPorChunk';
   import { BetaClosedGate } from './components/BetaClosedGate';
-  import { installEmbedNetworkGuard } from './utils/embedMode';
+  import { installEmbedNetworkGuard, isEmbedMode } from './utils/embedMode';
   import { carregarCatalogosNovos } from './utils/catalogosNovosLoader';
+  import { carregarIdiomaExtra } from './utils/i18nLoader';
+  import { comPrazo, esperar, restaDoMinimo } from './utils/loadingMinimo';
+  import { preloadDaTela } from './utils/preloadImage';
 
   // /embed (demo do portfólio): sem termo, então NADA sai — corta `/api/*` e beacon
   // antes de qualquer provider ou handler de crash (ver `utils/embedMode.ts`). Fora do embed é no-op.
@@ -47,7 +50,8 @@
 
   // Os catálogos grandes de cosméticos vêm de um chunk lazy (fora da entrada, REGISTRO §498): o 1º render espera a carga, para o
   // `GameStateProvider` ler o save e a Home pintar já com a loja, os cenários e as molduras completos.
-  void carregarCatalogosNovos().then(() => { createRoot(document.getElementById("root")!).render(
+  // A splash é tela de loading: fica ao menos o mínimo contado do início da navegação (não soma com carga lenta).
+  void Promise.all([carregarCatalogosNovos(), esperar(restaDoMinimo(0, performance.now())), carregarIdiomaExtra()]).then(() => { createRoot(document.getElementById("root")!).render(
     <ErrorBoundary>
       <ThemeProvider>
        <UiSkinProvider>
@@ -60,11 +64,19 @@
        </UiSkinProvider>
       </ThemeProvider>
     </ErrorBoundary>
-  ); sairDaSplash(); });
+  ); sairDaSplash(); baixarAcervo(); });
+
+  // Pré-download do acervo (§P-PREFETCH): 5 s depois do 1º render, para não disputar com o boot. Nunca no /embed.
+  const baixarAcervo = () => {
+    if (isEmbedMode()) return;
+    window.setTimeout(() => {
+      import('./utils/prefetchOnboarding').then(m => m.iniciarPrefetchOnboarding()).catch(() => undefined);
+    }, 5000);
+  };
 
   // Splash estática do index.html: some com fade assim que o app pinta o
-  // primeiro frame (2× rAF = depois do primeiro paint de verdade). Sem timer
-  // artificial — a splash dura exatamente o que o carregamento durar. O nó
+  // primeiro frame (2× rAF = depois do primeiro paint de verdade). Dura o
+  // carregamento (e a decodificação da 1ª tela), e ao menos `MINIMO_LOADING_MS` (acima). O nó
   // sai do DOM no fim da transição pra não ficar um overlay morto por cima
   // de tudo (mesmo invisível, é um fixed inset-0 no topo do stacking).
   //
@@ -85,13 +97,14 @@
       if (!sp) return;
       sp.remove();
     };
-    requestAnimationFrame(() => requestAnimationFrame(() => {
+    const pintou = comPrazo(new Promise<void>(r => requestAnimationFrame(() => requestAnimationFrame(() => r()))), 1200);
+    // Só a 1ª tela: espera as imagens dela decodificarem, com teto (`comPrazo`).
+    void comPrazo(pintou.then(() => preloadDaTela(document.getElementById('root')!))).then(() => {
       const sp = document.getElementById('splash');
       if (!sp) return;
-      // A barra completa (100%) e a splash some em fade curto (REGISTRO §50).
-      sp.querySelector('.sm2-loadbar')?.classList.add('is-done');
+      // Fade curto (REGISTRO §50).
       sp.classList.add('done');
       sp.addEventListener('transitionend', remover, { once: true });
-    }));
-    window.setTimeout(remover, 1200);
+      window.setTimeout(remover, 1200);
+    });
   };

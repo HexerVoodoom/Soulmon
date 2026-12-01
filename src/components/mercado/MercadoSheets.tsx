@@ -41,6 +41,7 @@ import {
   type ShopActions, type ShopOwnership,
 } from './ShopShelf';
 import type { WeeklyMission, WeeklyMissionId } from '../../utils/weeklyMissions';
+import { tx } from '../../utils/i18n';
 
 /**
  * O CONTEÚDO DAS LOJINHAS DO MERCADO (minimal-ui F5) — o que entra dentro do
@@ -60,8 +61,8 @@ const stickyHead: CSSProperties = {
 };
 
 function currencyLabel(c: CurrencyId, isPt: boolean): string {
-  if (c === 'emblems') return isPt ? 'Honra' : 'Honor';
-  if (c === 'credits') return isPt ? 'Créditos' : 'Credits';
+  if (c === 'emblems') return tx('Honra', 'Honor');
+  if (c === 'credits') return tx('Créditos', 'Credits');
   return 'Bits';
 }
 
@@ -74,7 +75,7 @@ export function CurrencyPills({ tabs, value, onChange, isPt }: {
   tabs: readonly CurrencyId[]; value: CurrencyId; onChange: (c: CurrencyId) => void; isPt: boolean;
 }) {
   return (
-    <div role="tablist" aria-label={isPt ? 'Moeda da lojinha' : 'Stall currency'} data-currency-pills style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+    <div role="tablist" aria-label={tx('Moeda da lojinha', 'Stall currency')} data-currency-pills style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
       {tabs.map(c => {
         const on = c === value;
         return (
@@ -100,9 +101,9 @@ export function CurrencyPills({ tabs, value, onChange, isPt }: {
 
 /** Linha de apoio da região viva quando nada aconteceu ainda. */
 function idleLine(c: CurrencyId, isPt: boolean): string {
-  if (c === 'emblems') return isPt ? 'Honra só vem do Torneio — e só compra cosmético.' : 'Honor only comes from the Tournament — and only buys cosmetics.';
-  if (c === 'credits') return isPt ? 'Créditos viram Bits aqui. O contrário não existe.' : "Credits turn into Bits here. There's no way back.";
-  return isPt ? 'Ganhe Bits nos minijogos.' : 'Earn Bits in the minigames.';
+  if (c === 'emblems') return tx('Honra só vem do Torneio — e só compra cosmético.', 'Honor only comes from the Tournament — and only buys cosmetics.');
+  if (c === 'credits') return tx('Créditos viram Bits aqui. O contrário não existe.', "Credits turn into Bits here. There's no way back.");
+  return tx('Ganhe Bits nos minijogos.', 'Earn Bits in the minigames.');
 }
 
 export interface MercadoStallProps extends ShopOwnership, ShopActions {
@@ -142,10 +143,10 @@ export function MercadoStallSheet(props: MercadoStallProps) {
       <div style={stickyHead}>
         {stall === 'background' && (
           <PixelTabs
-            items={STALL_KIND_ORDER.filter(k => k !== 'widget' || !!props.widgetFrames).map(k => ({ key: k, label: k === 'frames' ? (isPt ? 'Molduras' : 'Frames') : k === 'widget' ? 'Widget' : 'Backgrounds' }))}
+            items={STALL_KIND_ORDER.filter(k => k !== 'widget' || !!props.widgetFrames).map(k => ({ key: k, label: k === 'frames' ? (tx('Molduras', 'Frames')) : k === 'widget' ? 'Widget' : 'Backgrounds' }))}
             value={kind}
             onChange={setKind}
-            ariaLabel={isPt ? 'O que a Panora vende' : 'What Panora sells'}
+            ariaLabel={tx('O que a Panora vende', 'What Panora sells')}
           />
         )}
         {tabs.length > 1 && !showWidget && (
@@ -162,8 +163,8 @@ export function MercadoStallSheet(props: MercadoStallProps) {
 
       {/* D-58 (19/10/2026): as missões da semana (pagas em Honra) abrem a aba Honra — a torneira ao lado do ralo, e só ali. */}
       {!showWidget && cur === 'emblems' && weekly && weekly.length > 0 && (
-        <section data-mercado-weekly aria-label={isPt ? 'Missões da semana' : 'Weekly missions'} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <h3 className="sm2-title" style={{ margin: 0, fontSize: 'var(--sm2-text-md)' }}>{isPt ? 'Esta semana' : 'This week'}</h3>
+        <section data-mercado-weekly aria-label={tx('Missões da semana', 'Weekly missions')} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <h3 className="sm2-title" style={{ margin: 0, fontSize: 'var(--sm2-text-md)' }}>{tx('Esta semana', 'This week')}</h3>
           <WeeklyMissionList language={language} weeklyMissions={weekly} onClaimWeekly={onClaimWeekly} />
         </section>
       )}
@@ -216,10 +217,10 @@ export function MercadoStallSheet(props: MercadoStallProps) {
 
 function categoryLabel(c: MissionCategory, isPt: boolean): string {
   switch (c) {
-    case 'evolution': return isPt ? 'Evolução' : 'Evolution';
-    case 'dungeon': return isPt ? 'Masmorra' : 'Dungeon';
-    case 'games': return isPt ? 'Jogos' : 'Games';
-    case 'constancy': return isPt ? 'Constância' : 'Consistency';
+    case 'evolution': return tx('Evolução', 'Evolution');
+    case 'dungeon': return tx('Masmorra', 'Dungeon');
+    case 'games': return tx('Jogos', 'Games');
+    case 'constancy': return tx('Constância', 'Consistency');
   }
 }
 
@@ -266,7 +267,7 @@ export function ConquistasSheet({ language, missionProgress, claimed, onClaim, n
           items={MISSION_CATEGORIES.map(c => ({ key: c, label: categoryLabel(c, isPt) }))}
           value={cat}
           onChange={setCat}
-          ariaLabel={isPt ? 'Categoria das conquistas' : 'Achievement category'}
+          ariaLabel={tx('Categoria das conquistas', 'Achievement category')}
         />
       </div>
       {/* H9 (01/10/2026, navegação do dono): cada conquista é um card que diz
@@ -311,7 +312,7 @@ export function ConquistasSheet({ language, missionProgress, claimed, onClaim, n
                   <span data-mission-how style={{ display: 'block' }}>{isPt ? m.descPt : m.descEn}</span>
                   {rewardName && !done && (
                     <span style={{ display: 'block', marginTop: 6 }}>
-                      {isPt ? 'Cenário exclusivo: a lojinha de Background libera quando esta conquista fecha.' : 'Exclusive scene: the Background stall unlocks it when this achievement is done.'}
+                      {tx('Cenário exclusivo: a lojinha de Background libera quando esta conquista fecha.', 'Exclusive scene: the Background stall unlocks it when this achievement is done.')}
                     </span>
                   )}
                 </InfoTip>
@@ -319,9 +320,9 @@ export function ConquistasSheet({ language, missionProgress, claimed, onClaim, n
                   <Icon name="check_circle" size={24} fill={1} tone="primary" label={isPt ? 'resgatada' : 'claimed'} />
                 ) : done ? (
                   onClaim ? (
-                    <button type="button" data-claim-mission={m.id} style={sm2Button('primary', false, 'sm')} onClick={() => onClaim(m.id)}>{isPt ? 'Resgatar' : 'Claim'}</button>
+                    <button type="button" data-claim-mission={m.id} style={sm2Button('primary', false, 'sm')} onClick={() => onClaim(m.id)}>{tx('Resgatar', 'Claim')}</button>
                   ) : (
-                    <span data-claim-hint style={{ ...sm2Hint, flex: 'none' }}>{isPt ? 'Resgate em Missões (!)' : 'Claim in Missions (!)'}</span>
+                    <span data-claim-hint style={{ ...sm2Hint, flex: 'none' }}>{tx('Resgate em Missões (!)', 'Claim in Missions (!)')}</span>
                   )
                 ) : m.target > 1 && cur > 0 ? (
                   <span className="sm2-num" style={{ ...sm2Hint, flex: 'none', whiteSpace: 'nowrap' }}>{cur}/{m.target}</span>
@@ -346,14 +347,14 @@ export function ConquistasSheet({ language, missionProgress, claimed, onClaim, n
                   </button>
                   <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
                     <span style={{ ...sm2Hint, letterSpacing: '0.06em', textTransform: 'uppercase', fontWeight: 600 }}>
-                      {isPt ? 'O que ganha' : 'What you get'}
+                      {tx('O que ganha', 'What you get')}
                     </span>
                     <span style={{ ...sm2Text, fontWeight: 500 }}>{rewardName}</span>
                     {resgatada && !shop && (
-                      <span data-mission-buy-hint style={sm2Hint}>{isPt ? 'Resgatada — compre na lojinha de Background, no Mercado.' : 'Claimed — buy it in the Background stall at the Market.'}</span>
+                      <span data-mission-buy-hint style={sm2Hint}>{tx('Resgatada — compre na lojinha de Background, no Mercado.', 'Claimed — buy it in the Background stall at the Market.')}</span>
                     )}
                     {done && !resgatada && (
-                      <span style={sm2Hint}>{isPt ? 'Resgate para liberar a compra no Mercado.' : 'Claim it to unlock buying at the Market.'}</span>
+                      <span style={sm2Hint}>{tx('Resgate para liberar a compra no Mercado.', 'Claim it to unlock buying at the Market.')}</span>
                     )}
                     {aviso?.id === m.id && <span role="status" data-mission-buy-flash style={sm2Hint}>{aviso.msg}</span>}
                   </span>
@@ -367,7 +368,7 @@ export function ConquistasSheet({ language, missionProgress, claimed, onClaim, n
                     shop.ownedBackgrounds.includes(reward.id) ? (
                       <span data-mission-owned style={{ ...sm2Hint, flex: 'none', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
                         <Icon name="check_circle" size={20} fill={1} tone="primary" />
-                        {isPt ? 'Seu' : 'Yours'}
+                        {tx('Seu', 'Yours')}
                       </span>
                     ) : confirmando === m.id ? (
                       <button type="button" data-mission-buy-confirm={reward.id} aria-label={isPt ? `Confirmar ${reward.price} Bits` : `Confirm ${reward.price} Bits`} style={{ ...sm2Button('primary', false, 'sm'), flex: 'none' }}
@@ -376,7 +377,7 @@ export function ConquistasSheet({ language, missionProgress, claimed, onClaim, n
                           const ok = shop.onBuy(reward.id);
                           setAviso({ id: m.id, ok, msg: ok ? (isPt ? `${rewardName} comprado.` : `${rewardName} purchased.`) : (isPt ? `Saldo insuficiente para ${rewardName}.` : `Not enough to buy ${rewardName}.`) });
                         }}>
-                        {isPt ? 'Confirmar' : 'Confirm'} <BitsAmount value={reward.price} size={16} style={{ color: 'inherit' }} />
+                        {tx('Confirmar', 'Confirm')} <BitsAmount value={reward.price} size={16} style={{ color: 'inherit' }} />
                       </button>
                     ) : (
                       <button type="button" data-mission-buy={reward.id} style={{ ...sm2Button('primary', shop.balance < reward.price, 'sm'), flex: 'none' }}
@@ -386,7 +387,7 @@ export function ConquistasSheet({ language, missionProgress, claimed, onClaim, n
                           setAviso(null);
                           setConfirmando(m.id);
                         }}>
-                        {isPt ? 'Comprar' : 'Buy'} · <BitsAmount value={reward.price} size={16} style={{ color: 'inherit' }} />
+                        {tx('Comprar', 'Buy')} · <BitsAmount value={reward.price} size={16} style={{ color: 'inherit' }} />
                       </button>
                     )
                   ) : null}
@@ -470,14 +471,14 @@ export function CambistaSheet({ language, credits, onExchangeCredits, onRecoverP
     try {
       const r = await onBuyRecovery(kind);
       setRecMsg(r.ok
-        ? (isPt ? 'Feito!' : 'Done!')
+        ? (tx('Feito!', 'Done!'))
         : r.reason === 'weekly-cap'
-          ? (isPt ? 'Limite semanal atingido: volta na próxima semana.' : 'Weekly limit reached: back next week.')
+          ? (tx('Limite semanal atingido: volta na próxima semana.', 'Weekly limit reached: back next week.'))
           : r.reason === 'insufficient'
-            ? (isPt ? 'Créditos insuficientes.' : 'Not enough Credits.')
+            ? (tx('Créditos insuficientes.', 'Not enough Credits.'))
             : r.reason === 'full'
-              ? (isPt ? 'Já está cheio.' : 'Already full.')
-              : (isPt ? 'A troca não foi concluída. Tente de novo.' : 'The trade did not go through. Try again.'));
+              ? (tx('Já está cheio.', 'Already full.'))
+              : (tx('A troca não foi concluída. Tente de novo.', 'The trade did not go through. Try again.')));
     } finally { setBuyingRec(null); }
   };
   const confirmEssence = async (qty: number) => {
@@ -487,7 +488,7 @@ export function CambistaSheet({ language, credits, onExchangeCredits, onRecoverP
     setBuyingEss(true);
     try { await onBuyEssence(id, qty); } finally { setBuyingEss(false); }
   };
-  const label = (t: CambistaTab) => t === 'bits' ? 'Bits' : t === 'essences' ? (isPt ? 'Essências' : 'Essences') : (isPt ? 'Outros' : 'Other');
+  const label = (t: CambistaTab) => t === 'bits' ? 'Bits' : t === 'essences' ? (tx('Essências', 'Essences')) : (tx('Outros', 'Other'));
   return (
     <div data-cambista data-cambista-tab={tab} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
       <div style={stickyHead}>
@@ -495,7 +496,7 @@ export function CambistaSheet({ language, credits, onExchangeCredits, onRecoverP
           items={CAMBISTA_TABS.map(t => ({ key: t, label: label(t) }))}
           value={tab}
           onChange={setTab}
-          ariaLabel={isPt ? 'O que o Cambista troca' : 'What the Exchanger trades'}
+          ariaLabel={tx('O que o Cambista troca', 'What the Exchanger trades')}
         />
         {tab === 'bits' && (
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -516,9 +517,7 @@ export function CambistaSheet({ language, credits, onExchangeCredits, onRecoverP
           {tab === 'bits' && accountTier === 'demo' && onUnlock && !isDesktopStore() && (
             <section data-unlock-passive style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 4 }}>
               <p style={{ ...sm2Hint, margin: 0 }}>
-                {isPt
-                  ? 'Sem pressa: isto fica aqui sempre que você quiser olhar.'
-                  : 'No rush — this stays here whenever you want to look.'}
+                {tx('Sem pressa: isto fica aqui sempre que você quiser olhar.', 'No rush — this stays here whenever you want to look.')}
               </p>
               <div style={{ maxWidth: 280 }}>
                 <UnlockNudge language={language} reason="shop" onOpen={onUnlock} />
@@ -529,10 +528,10 @@ export function CambistaSheet({ language, credits, onExchangeCredits, onRecoverP
       )}
 
       {tab === 'essences' && (
-        <section data-cambista-essences aria-label={isPt ? 'Essências' : 'Essences'} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+        <section data-cambista-essences aria-label={tx('Essências', 'Essences')} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <p style={{ ...sm2Hint, margin: 0, flex: 1, minWidth: 0 }}>
-              {isPt ? 'Essências por Créditos: 1 por elemento base, 2 por par, 3 por tripla. Pacote de 5 sai com 10% de desconto.' : 'Essences for Credits: 1 per base element, 2 per pair, 3 per triple. A pack of 5 is 10% off.'}
+              {tx('Essências por Créditos: 1 por elemento base, 2 por par, 3 por tripla. Pacote de 5 sai com 10% de desconto.', 'Essences for Credits: 1 per base element, 2 per pair, 3 per triple. A pack of 5 is 10% off.')}
             </p>
             <CurrencyBalance currency="credits" value={credits} language={language} />
           </div>
@@ -544,7 +543,7 @@ export function CambistaSheet({ language, credits, onExchangeCredits, onRecoverP
               return (
                 <li key={id} data-essence-row={id} data-essence-locked={known ? undefined : ''} style={{ opacity: known ? 1 : 0.6, minHeight: 40, display: 'flex', alignItems: 'center', gap: 8, ...sm2Text }}>
                   {known ? <ElementIcon id={id} size={24} /> : <span aria-hidden="true" style={{ width: 24, textAlign: 'center' }}>?</span>}
-                  <span style={{ flex: 1, minWidth: 0 }} aria-label={known ? undefined : (isPt ? 'Elemento ainda não desbloqueado no Drive' : 'Element not yet unlocked in the Drive')}>
+                  <span style={{ flex: 1, minWidth: 0 }} aria-label={known ? undefined : (tx('Elemento ainda não desbloqueado no Drive', 'Element not yet unlocked in the Drive'))}>
                     {name}
                   </span>
                   {known && onBuyEssence ? (
@@ -556,7 +555,7 @@ export function CambistaSheet({ language, credits, onExchangeCredits, onRecoverP
                       onClick={() => setPendingEss(id)}
                       style={{ ...sm2Button('outline', buyingEss), flexShrink: 0, padding: '4px 10px', gap: 4 }}
                     >
-                      <span>{isPt ? 'Comprar' : 'Buy'}</span>
+                      <span>{tx('Comprar', 'Buy')}</span>
                       <CreditIcon size={20} />
                       <span className="sm2-num" data-essence-price>{essenceUnitPrice(id)}</span>
                     </button>
@@ -586,17 +585,17 @@ export function CambistaSheet({ language, credits, onExchangeCredits, onRecoverP
             const st = recoveryState ?? { energy: 0, maxEnergy: 1, hp: 0, maxHp: 1 };
             const bloqueio = recoveryBlock(kind, { credits, ...st });
             const off = !onBuyRecovery || bloqueio !== null || buyingRec !== null;
-            const nome = kind === 'energy' ? (isPt ? 'Recuperar energia' : 'Recover energy') : (isPt ? 'Recuperar vida' : 'Recover life');
+            const nome = kind === 'energy' ? (tx('Recuperar energia', 'Recover energy')) : (tx('Recuperar vida', 'Recover life'));
             const efeito = kind === 'energy' ? (isPt ? `+${item.restores} de energia` : `+${item.restores} energy`) : (isPt ? `+${item.restores} coração` : `+${item.restores} heart`);
             return (
               <div key={kind} data-recovery-item={kind} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 12px', borderRadius: 12, border: '1px solid var(--sm2-line)', background: 'var(--sm2-surface-2)' }}>
                 <span style={{ flex: 1, minWidth: 0 }}>
                   <span style={{ ...sm2Text, display: 'block', fontWeight: 600 }}>{nome}</span>
                   <span style={{ ...sm2Hint, display: 'block' }}>{efeito}{' · '}{isPt ? `até ${item.weeklyCap} por semana` : `up to ${item.weeklyCap} per week`}</span>
-                  {bloqueio && recoveryState && <span data-recovery-why style={{ ...sm2Hint, display: 'block' }}>{bloqueio === 'full' ? (isPt ? 'Já está cheio' : 'Already full') : (isPt ? 'Créditos insuficientes' : 'Not enough Credits')}</span>}
+                  {bloqueio && recoveryState && <span data-recovery-why style={{ ...sm2Hint, display: 'block' }}>{bloqueio === 'full' ? (tx('Já está cheio', 'Already full')) : (tx('Créditos insuficientes', 'Not enough Credits'))}</span>}
                 </span>
                 <button type="button" data-recovery-buy={kind} disabled={off} aria-disabled={off ? true : undefined} onClick={() => void doRecovery(kind)} style={{ ...sm2Button('primary', off), flexShrink: 0 }}>
-                  <span className="sm2-num">{item.credits}</span>{' '}{isPt ? 'Créd.' : 'Credits'}
+                  <span className="sm2-num">{item.credits}</span>{' '}{tx('Créd.', 'Credits')}
                 </button>
               </div>
             );

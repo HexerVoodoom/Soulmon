@@ -634,8 +634,8 @@ Uma entrada por módulo não-teste de `src/components` (91 módulos, `find src/c
 
 ### `src/components/perfil/SoulmonPerfil.tsx`
 **Sync 16/11/2026 (`b0c1e59c..6b7773143`):** o nome do especial é só leitura (`EspecialNomeLeitura`).
-**Dono de:** a folha do prédio **Perfil** do Soulmon (`laboratorio.perfil`, beta-2 item 11, 13/10/2026) — duas cartas curtas, só valores QUALITATIVOS e só o que o app tem: **Quem ele é** (personalidade = o traço de nascimento; atributo principal = Força/Resistência/Agilidade; nível do equipamento do Soulsmith) e **Como luta** (elemento principal, tipo de ataque, nome e efeito do especial e, só quando difere do principal, o elemento do especial). A linha some quando o dado não existe. Sem pontuação, sem melhoria do Soulsmith (o aprimoramento mora no Mercado). Ícones: arte que já existia no repo.
-**Props principais:** `language`, `input: PerfilInput` (`utils/soulmonPerfil.ts`).
+**Dono de:** a folha do prédio **Perfil** do Soulmon (`laboratorio.perfil`, beta-2 item 11, 13/10/2026) — a imagem grande do Soulmon no topo (`data-perfil-hero`, sem fundo, aura ou moldura; 30/11/2026) e, abaixo, duas cartas curtas, só valores QUALITATIVOS e só o que o app tem: **Quem ele é** (personalidade = o traço de nascimento; atributo principal = Força/Resistência/Agilidade; nível do equipamento do Soulsmith) e **Como luta** (elemento principal, tipo de ataque, nome e efeito do especial e, só quando difere do principal, o elemento do especial). A linha some quando o dado não existe. Sem pontuação, sem melhoria do Soulsmith (o aprimoramento mora no Mercado). Ícones: arte que já existia no repo.
+**Props principais:** `language`, `input: PerfilInput` (`utils/soulmonPerfil.ts`), `petSprite?`, `petName?`.
 **Exports:** `SoulmonPerfil(props)`.
 **Chamado por:** `src/App.tsx` (`labContent`, `labTab === 'perfil'`, `lazy`).
 **Régua:** `src/components/perfil/SoulmonPerfil.render.test.tsx`, `src/utils/soulmonPerfil.test.ts`.
@@ -1745,6 +1745,12 @@ Era um `<img>` com fallback visual (SVG de erro em base64) remanescente do impor
 **Chamado por:** `src/components/refugio/RespiracaoGame.tsx`.
 **Régua:** `src/components/refugio/chama.render.test.tsx`.
 
+### `src/components/refugio/TempoRestante.tsx`
+**Dono de:** o regressivo discreto (m:ss, `role="timer"`) das atividades do Refúgio com duração (30/11/2026); as Bolhas calmas não têm.
+**Exports:** `TempoRestante({ ms, isPt, style })`.
+**Chamado por:** `src/components/refugio/RespiracaoGame.tsx`, `src/components/refugio/ChamaGame.tsx`.
+**Régua:** `src/components/refugio/chama.render.test.tsx`, `src/components/mente/revisaoRespiracao.render.test.tsx`.
+
 ### `src/components/refugio/ChamaGame.tsx`
 **Sync 16/11/2026 (`b0c1e59c..6b7773143`):** a chama é a folha de 36 quadros em grade 6×6 (`chama-v4-folha.webp`), tocada por CSS `step-end`; maior e centralizada.
 **Dono de:** o exercício Chama (trataka, 04/11/2026): aviso da 1ª vez, escolha de duração e modo olhos fechados, sessão em tela cheia com chama lenta (WCAG 2.3.1), sino + vibração, wake lock, toque duplo privado e Bits fixos 1×/dia. Arte opcional em `src/assets/soulmon/chama/fundo.webp`; a chama é a folha 6x6 de 36 quadros `chama-alma/chama-v4-folha.webp` (CSS `step-end`, 2,4 s, parada em movimento reduzido). É a exceção do Refúgio: soa nas trocas e paga Bits.
@@ -2255,7 +2261,7 @@ não escreve estado por conta própria. `AreaView` ganhou `buildingMarks` e `onV
 **Chamado por:** `UnlockNudge.tsx`, `UnlockAccountModal.tsx`, `src/App.tsx`.
 
 ### `src/components/SpritePoseRows.tsx`
-**Dono de:** as duas linhas da pose do Soulmon em Configurações > Aparência — "Virar Soulmon" / "Flip Soulmon" (`flipX`) e "Soulmon voando" / "Soulmon flying" (`altitude`). Só desenha; escreve por `applySpritePose`.
+**Dono de:** as duas linhas da pose do Soulmon na página do Pet (Laboratório; saíram das Configurações em 30/11/2026) — "Virar Soulmon" / "Flip Soulmon" (`flipX`) e "Soulmon voando" / "Soulmon flying" (`altitude`). Só desenha; escreve por `applySpritePose`.
 **Exports:** `SpritePoseRows({ language, pose })`.
 **Chamado por:** `src/components/SettingsPage.tsx`.
 **Régua:** `src/components/SpritePoseRows.render.test.tsx`.
@@ -2476,7 +2482,7 @@ Dono único da UI do filtro de elementos base: 3 campos de dropdown lado a lado 
 ### `src/components/ElementPotionSheet.tsx`
 **Sync 16/11/2026 (`b0c1e59c..6b7773143`):** a folha lista TODAS as poções (ícone + "tem/precisa" por ingrediente), filtro por 3 espaços de elemento base (E) + status (`POTION_FILTERS`: todas, posso criar, essências suficientes, base, composta), paginada em 30 (`PAGE`); as criáveis vêm primeiro; o Neutro tem painel próprio (`NeutroPotionPanel`, `ELEMENTO_NEUTRO_ID`, `NEUTRO_POTION_COSTS`).
 
-Folha da Poção de Elemento (Laboratório › Centro de Evolução): 3 espaços de base, lista filtrada (E) só do que o jogador paga (elemento ainda não desbloqueado na Biblioteca aparece como "???" e não se cria — `isPotionUnlocked`), confirmação com custo e `onCraft`. Regras em `utils/elementPotion.ts`. Avisa (aviso da poção na espera e nota) que vale só para a próxima evolução; depois o Soulmon volta ao elemento da pontuação.
+Folha da Poção de Elemento (Laboratório › Centro de Evolução): 3 espaços de base, lista filtrada (E) só do que o jogador paga (elemento ainda não desbloqueado na Biblioteca aparece como "???" e não se cria — `isPotionUnlocked`), confirmação com custo e `onCraft`. Regras em `utils/elementPotion.ts`. Avisa (aviso da poção na espera e nota) que vale só para a próxima evolução; depois o Soulmon volta ao elemento da pontuação. **30/11/2026:** a folha mostra o saldo de Frascos de Alma com compra confirmada (60 Créditos); o 1º toque em "Criar poção" abre a `VescaFlaskIntro` (em `VescaPotionOffer.tsx`) e entrega os 3 de presente; usar a poção (Arquivos) abre confirmação e desenha a forma alternativa na hora (`utils/potionForm.ts`), sem poção pendente.
 **Sync 09/11/2026 (`5229b1be..62f204e1b`):** prop nova `inventory` (`foodInventory`): o elemento COMPOSTO consome 1 poção de cada base dele além das essências (`potionIngredients`/`potionKey`), mostradas em linhas `data-cost-potion` "n / possuídas"; `affordablePotionElements`/`canAffordPotion` recebem o inventário. Custo base 100 da própria essência; composto 50 dele (`POTION_COSTS`, §249/§250); a oferta da Vesca (`VescaPotionOffer`) é a porta de entrada.
 
 ### `src/components/VescaPotionOffer.tsx`
@@ -2767,6 +2773,8 @@ Modal "Avaliar / Agora nao" mostrado depois da evolucao (App.tsx).
 
 **Dono de:** o efeito de um item em tela (caixa Poder/Harmonia/Benevolência + linhas de fome, energia, vida e reforço): o que o item dá, ou o que entrou. **Régua:** `src/components/home/Mochila.efeitos.render.test.tsx`.
 
+**30/11/2026 (dono):** `HungerText` desenha o ícone da fome (nome em `alt`/`aria-label`) no card, no aviso, no Restaurante, na confirmação e no "Prato feito". Usar COMIDA (botão ou arrasto) fecha a Mochila; chip e item especial não (`CompanionHUD › handleUseItem`).
+
 ### `src/components/avisarGanhoDoItem.tsx` (29/11/2026)
 
 **Dono de:** o aviso depois de usar comida, prato ou chip, com o valor real aplicado. **Chamado por:** `src/App.tsx`. **Régua:** `src/components/home/Mochila.efeitos.render.test.tsx`.
@@ -2784,6 +2792,17 @@ Modal "Avaliar / Agora nao" mostrado depois da evolucao (App.tsx).
 **Dono de:** a tela temática do mês depois do vídeo de abertura: mínimo de leitura (`MINIMO_TELA_DO_MES_MS`), teto (`TETO_TELA_DO_MES_MS`) e queda para o pôster da marca.
 **Chamado por:** `IntroScreen.tsx`. **Régua:** `loading/TelaDoMes.render.test.tsx`, `IntroScreen.render.test.tsx`.
 
+### `src/components/loading/EntradaCombate.tsx`
+
+Tela de entrada dos combates (Arena, Calabouço, Fenda Sem Fim, Soul Barrage, Fusão Elemental, Guerra do Clã, Defesa do Bosque em tela cheia; Pesadelo em pop-up próprio), com arte própria (`assets/brand/combate/`), dica e barra nos 35% de baixo. Aparece sempre ao entrar, por no mínimo `MINIMO_LOADING_MS`; o conteúdo só monta depois, e `carregar` pede chunk/dados em paralelo.
+
+**Chamado por:** `nav/AreaView.tsx`, `guild/PlantioVisor.tsx`, `guild/GuildSheet.tsx`, `App.tsx` (Pesadelo). **Régua:** `loading/EntradaCombate.render.test.tsx`.
+
 ### `src/components/loading/LoadingComDicas.tsx`
 **Dono de:** a tela de dicas dos carregamentos longos de combate: só depois de `LIMIAR_DICAS_MS`, sem segurar nada, mesma dica em carregamentos emendados.
-**Chamado por:** `nav/AreaView.tsx`, `ArenaGame.tsx`, `RogueDungeon.tsx`, `guild/PlantioVisor.tsx`, `guild/GuildSheet.tsx`, `App.tsx` (Pesadelo). **Régua:** `loading/LoadingComDicas.render.test.tsx`.
+**Chamado por:** `ArenaGame.tsx`, `RogueDungeon.tsx`, `App.tsx` (Sonho bom). **Régua:** `loading/LoadingComDicas.render.test.tsx`.
+
+### `src/components/ui/RetratoRedondo.tsx`
+
+**Dono de:** o retrato circular de um Soulmon com a moldura medalhão do dono (Torneio, busca, comunidade, chat).
+**Chamado por:** `TournamentPage.tsx`, `PlayerSearch.tsx`, `LibraryPage.tsx`, `ChatPanel.tsx`. **Régua:** `src/components/ui/RetratoRedondo.render.test.tsx`.

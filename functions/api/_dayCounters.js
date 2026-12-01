@@ -16,6 +16,7 @@
  * de relógio adiantado, e os Bits/XP seguem presos aos tetos diários próprios). Pages Functions não importam de `src/`: a FORMA é
  * copiada e travada por `dayCounters.parity.test.js`.
  */
+import { periodoDoRift } from './_resetGeral.js';
 
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
 const DAY_MS = 86_400_000;
@@ -176,7 +177,7 @@ export function enforceArenaSeason(incoming, stored, nowMs = Date.now()) {
 // cliente. A porta de saída é a REVISÃO DO DONO: o prêmio só é pago após aprovação na página GM, que mostra base/n/recorde.
 // Mês = UTC do servidor (o mesmo do ranking). Valor legado (só um número = camadas somadas) segue lido como `{ n, base: 1 }`.
 // ---------------------------------------------------------------------------
-export const riftLayersKey = (month, saveId) => `riftlayers:${month}:${saveId}`;
+export const riftLayersKey = (month, saveId) => `riftlayers:${periodoDoRift(month)}:${saveId}`;
 const monthOf = (nowMs) => new Date(nowMs).toISOString().slice(0, 7);
 const prevMonthOf = (nowMs) => { const d = new Date(nowMs); return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() - 1, 1)).toISOString().slice(0, 7); };
 
@@ -226,7 +227,8 @@ export async function bumpRiftLayers(store, saveId, antes, depois, nowMs = Date.
   const recDepois = num(ctx.recordDepois, 0, DUNGEON_MAX_LAYER);
   if (!l) {
     // 1º lastro do mês: o recorde do servidor vem do mês anterior; sem ele, é a 1ª vez que o servidor vê esta conta (confiado).
-    const ant = await readRiftLastro(store, saveId, nowMs, prevMonthOf(nowMs)).catch(() => null);
+    // No mês do reset o recorde recomeça: nada herdado de novembro.
+    const ant = periodoDoRift(month, nowMs) !== month ? null : await readRiftLastro(store, saveId, nowMs, prevMonthOf(nowMs)).catch(() => null);
     const rec0 = ant ? Math.max(ant.rec, ant.base + ant.n - 1) : num(ctx.recordAntes, 0, DUNGEON_MAX_LAYER);
     l = { n: 0, base: riftStartLayer(rec0), rec: rec0, d: day, dn: 0 };
   }

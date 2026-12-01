@@ -1,5 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { ACHIEVEMENT_IDS, ACHIEVEMENT_POINTS, ACHIEVEMENT_BITS, achievementPointsTotal, settleAchievements, sanitizeConquistasPagas, unlockedAchievements, gatilhoAntigoTasks100 } from './achievements';
+import { ACHIEVEMENT_IDS, ACHIEVEMENT_POINTS, ACHIEVEMENT_BITS, achievementPointsTotal, settleAchievements, sanitizeConquistasPagas, unlockedAchievements, gatilhoAntigoTasks100,
+  achievementLevels, achievementTargetAt, unlockedLevelKeys, contarEvolucao } from './achievements';
+import { applyElementsDefeated } from './elementDex';
 import { BASE_ELEMENT_IDS, DERIVED_ELEMENT_IDS } from './elementDex';
 import { EMBLEM_COUNT, emblemArt } from './emblemArt';
 
@@ -82,5 +84,46 @@ describe('Pontos de Conquista e prêmio em Bits', () => {
   it('sanitizador: lixo vira undefined, ids desconhecidos/repetidos somem', () => {
     expect(sanitizeConquistasPagas('x')).toBeUndefined();
     expect(sanitizeConquistasPagas(['habit-7', 'habit-7', 'zzz', 5])).toEqual(['habit-7']);
+  });
+});
+
+describe('conquistas em 3 níveis (30/11/2026)', () => {
+  const r = (totalDone: number) => ({ h: { totalDone } }) as never;
+  const base = { diasCompletos: 40, fendas: 12, formas: ['rookie', 'mega-power'], campeoes: 1, habitos: { h: 70 } };
+  it('nível 1 na meta, 2 em 3x, 3 em 6x', () => {
+    expect(achievementLevels({ ...vazio, habitRhythms: r(20) })['habit-7']).toBe(1);
+    expect(achievementLevels({ ...vazio, habitRhythms: r(21) })['habit-7']).toBe(2);
+    expect(achievementLevels({ ...vazio, habitRhythms: r(42) })['habit-7']).toBe(3);
+    expect(unlockedLevelKeys({ ...vazio, dungeonRunsCompleted: 30 })).toEqual(['dungeon-10@2']);
+  });
+  it('depois do reset conta da foto; herança e formas antigas não reabrem', () => {
+    const s = { ...vazio, conquistaBase: base, totalPerfectDays: 40, dungeonRunsCompleted: 12, habitRhythms: r(70),
+      unlockedEvolutions: ['rookie', 'mega-power'], conquistasHerdadas: ['dias-completos-30' as const], trophies: [{ season: 'a', place: 1 as const }] };
+    expect(unlockedAchievements(s)).toEqual([]);
+    expect(unlockedAchievements({ ...s, dungeonRunsCompleted: 22 })).toEqual(['dungeon-10']);
+  });
+  it('evoluções contam por vez, inclusive a mesma forma; rookie não conta', () => {
+    let s: Parameters<typeof achievementLevels>[0] = { ...vazio, conquistaBase: base, unlockedEvolutions: ['rookie', 'mega-power'] };
+    for (const st of ['rookie', 'champion-power', 'mega-power', 'mega-power']) s = contarEvolucao(s, st);
+    expect(achievementLevels(s)['first-evolution']).toBe(2);
+    expect(achievementLevels(s)['mega-form']).toBe(1);
+  });
+  it('dex: vencer de novo conta depois do reset, sem mexer no dex e sem repetir', () => {
+    const a = { conquistaBase: base, defeatedElements: [BASE_ELEMENT_IDS[0]] };
+    const b = applyElementsDefeated(a, [BASE_ELEMENT_IDS[0]]);
+    expect(b).toMatchObject({ defeatedElements: [BASE_ELEMENT_IDS[0]], conquistaContagem: { elementos: [BASE_ELEMENT_IDS[0]] } });
+    expect(applyElementsDefeated(b, [BASE_ELEMENT_IDS[0]])).toBe(b);
+  });
+  it('o dex finito marca o nível inalcançável', () => {
+    expect(achievementTargetAt('dex-fused-25', 3)).toBe(150);
+    expect(achievementTargetAt('dex-fused-50', 2)).toBe(150);
+    expect(achievementTargetAt('dex-fused-50', 3)).toBeNull();
+    for (const id of ['dex-base-all', 'dex-fused-100', 'dex-fused-all', 'dex-all'] as const) expect(achievementTargetAt(id, 2)).toBeNull();
+  });
+  it('nível pago uma vez; sem o campo semeia sem Bits', () => {
+    expect(settleAchievements(['habit-7@2'], undefined).bits).toBe(0);
+    const p = settleAchievements(['habit-7@2'], []);
+    expect(p.bits).toBe(2 * ACHIEVEMENT_BITS['habit-7']);
+    expect(settleAchievements(['habit-7@2'], p.next).bits).toBe(0);
   });
 });

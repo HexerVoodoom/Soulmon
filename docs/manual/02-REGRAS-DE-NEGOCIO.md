@@ -1018,14 +1018,14 @@ maioria dos donos de Vital Bracelet parar nos estágios médios.
 · `'ultra'`. `getStageLevel` lê o nível do prefixo; `getStageBranch` extrai o
 galho. Não existe tabela por espécie.
 
-**A regra do Ultra (16/11/2026, REGISTRO §461) — um caminho só.** `canReachUltra({
+**A regra do Ultra (30/11/2026, REGISTRO §P-ULTRA-DIAS) — um caminho só.** `canReachUltra({
 unlockedEvolutions })` devolve `true` só com as três `mega-*` liberadas
 (`megasLiberadas` = 3). A barra do mega é a do Ultra (`ULTRA_PATIENCE_POINTS` =
-`ULTRA_PATIENCE_DAYS` 45 × 6 = 270) e **só acumula depois das três megas**
-(`gaugeTravadaPelasMegas`); antes, os pontos ficam guardados e a UI diz quantas
-megas já vieram. `getNextEvolution` faz a pergunta a `canReachUltra` e não decide
-critério. ⚠️ Revoga o "segundo caminho por permanência" (WP4.2/D6, 06/09/2026),
-em que 45 dias só com uma mega abriam o Ultra.
+`ULTRA_PATIENCE_DAYS` 45 × 6 = 270) e **acumula desde a primeira mega**, com
+qualquer uma equipada; ao sair da mega os pontos vão para `megaPoints` e voltam
+ao entrar numa mega (`pontosAoMudarDeEstagio`). Destravar exige as três megas E
+os pontos (`gaugeTravadaPelasMegas`). `getNextEvolution` faz a pergunta a
+`canReachUltra` e não decide critério.
 
 **Dono.** `src/types/progression.ts` — `FORM_REQUIREMENTS`, `MAX_HP_BY_FORM`,
 `MAX_STAGE_REQUIREMENT`, `ULTRA_PATIENCE_DAYS`, `canReachUltra`,
@@ -5754,6 +5754,14 @@ original mandava isto para a aba Missões da loja, que não existe mais.
 <a id="conquistas"></a>
 ## 57-A. 🏆 Conquistas (emblemas de arte)
 
+**3 níveis (30/11/2026, §P5-CONQUISTAS-3N; prevalece sobre o texto abaixo onde divergir).** São 15. Nível 1 = meta de sempre
+(`ACHIEVEMENT_GOAL`), nível 2 = 3x, nível 3 = 6x (`achievementTargetAt`, `achievementLevels`). Depois do reset geral os contadores partem
+da foto `conquistaBase` (a herança `conquistasHerdadas` só vale sem foto); sem foto contam desde zero. Evoluções, chegadas à mega e
+elementos vencidos de novo ficam em `conquistaContagem` (`contarEvolucao`, `applyElementsDefeated`). Meta acima do total de elementos é
+inalcançável e nunca abre: nível 2 e 3 de `dex-base-all`, `dex-fused-100`, `dex-fused-all`, `dex-all`; nível 3 de `dex-fused-50`.
+Cada nível paga os Bits e os Pontos do primeiro, uma vez: nível 1 em `conquistasPagas` (nunca repaga após o reset), níveis 2/3 em
+`conquistasNiveisPagas` (`id@2`). A decoração do nível 3 ainda não existe: a Ficha diz "recompensa em breve" e nada é concedido.
+
 **Em uma frase.** Nove emblemas que se abrem lendo contadores que já existem no
 save — nada é gravado (única exceção: `conquistasHerdadas`, a herança da
 `tasks-100` ⚰️, gravada UMA vez no load), nada se compra, nada fecha depois de
@@ -6248,7 +6256,7 @@ Desde 15/10/2026 (REGISTRO §75) cada inicial usa **um elemento base** (`STARTER
 Tudo abaixo é o que o código de `f3acead1` faz. Cada item aponta o dono; a
 decisão em aberto vai para [`PERGUNTAS-DO-DONO.md`](../PERGUNTAS-DO-DONO.md).
 
-**🧬 Gauge de evolução (substitui o dia completo como critério).** Dono único: `utils/evolutionGauge.ts`. `evolutionPoints` (no save) enche com o **peso de esforço** concluído, nunca contagem de itens. Três travas: teto diário = `FORM_REQUIREMENTS[estágio].required` (`dailyGaugeCap`); nunca decresce por dia ruim (só zera ao evoluir e cai a um piso na degeneração, `degeneratedEvolutionPoints` em `dailyReset.ts`); creditado **só na virada** (`computeDailyReset`), sobre o mesmo `dailyDone` que julga o coração. Metas por estágio em `FORM_REQUIREMENTS`: rookie 30 · champion 45 · ultimate 60 · mega 60 (sem a coleção das três megas vale `ULTRA_PATIENCE_POINTS`) · ultra 0 (`gaugeGoalFor`). Save antigo migra por `migrateEvolutionPoints` (`perfectDays` na mesma fração da barra, arredondando para cima) e a hidratação é idempotente (`hydrateEvolutionPoints`). A Glitchtama (1 por semana) liga um buff de +10% sobre o ganho de cada virada por 7 dias (`aplicarBuffGlitchtama`, `utils/glitchtamaBuff.ts`). O **dia completo** continua existindo como **selo cosmético** (`perfectDays` segue acumulando, mas não é mais o critério). O cadeado (§17) segue travando a cerimônia; o gesto de evoluir só acende com o gauge cheio (`gaugeFull`).
+**🧬 Gauge de evolução (substitui o dia completo como critério).** Dono único: `utils/evolutionGauge.ts`. `evolutionPoints` (no save) enche com o **peso de esforço** concluído, nunca contagem de itens. Três travas: teto diário = `FORM_REQUIREMENTS[estágio].required` (`dailyGaugeCap`); nunca decresce por dia ruim (só zera ao evoluir e cai a um piso na degeneração, `degeneratedEvolutionPoints` em `dailyReset.ts`; descer para ultimate devolve sempre metade do gauge); creditado **só na virada** (`computeDailyReset`), sobre o mesmo `dailyDone` que julga o coração. Metas por estágio em `FORM_REQUIREMENTS`: rookie 55 · champion 135 · ultimate 200 (30/11/2026, §P5-GAUGE-90D; ~90 dias até a 1ª Mega a 90% da meta) · mega `ULTRA_PATIENCE_POINTS` (270) · ultra 0 (`gaugeGoalFor`). Save antigo migra por `migrateEvolutionPoints` (`perfectDays` na mesma fração da barra, arredondando para cima) e a hidratação é idempotente (`hydrateEvolutionPoints`). A Glitchtama (1 por semana) liga um buff de +10% sobre o ganho de cada virada por 7 dias (`aplicarBuffGlitchtama`, `utils/glitchtamaBuff.ts`). O **dia completo** continua existindo como **selo cosmético** (`perfectDays` segue acumulando, mas não é mais o critério). O cadeado (§17) segue travando a cerimônia; o gesto de evoluir só acende com o gauge cheio (`gaugeFull`).
 
 **💠 Fragmento de Alma (20/10/2026, REGISTRO §153).** É o NOME visível do `evolutionPoints`: 1 ponto do gauge = 1 Fragmento de Alma, mesmo campo e mesmo significado no save (sem migração). Continua por **esforço** (tarefa 1–3, hábito `HABIT_WEIGHT`), com teto diário = meta do estágio e crédito na virada; é CONSUMIDO ao evoluir (a cerimônia diz o custo uma vez). Vocabulário e frases: `utils/soulFragment.ts`; glifo: `components/ui/SoulFragmentIcon.tsx`. Nenhuma regra de jogo mudou.
 
@@ -6362,9 +6370,11 @@ Tudo abaixo é o que o código de `5229b1be` faz. Decisões: `REGISTRO-DE-DECISO
 
 **🌿 Bosque: o ataque ao Plantio é luta (§204).** ⚰️ `plantioDefesa.ts` (resolução instantânea) foi apagado. "Lutar" abre `GroveRaidFight` contra 3 pragas ao mesmo tempo (`groveRaid.ts`, `groveRaidLineup`, força = `dungeonFoe` andar 1) com torcida, anel e esquiva. Vencer → `claProteger`; perder/sair → **custo zero**, nova semente (a planta nunca morre). Inimigos temáticos em `temaInimigos.ts` (`kind:'api'`, fora do `ENEMY_ROSTER`); Soul Barrage renovada. Arte própria pendente (placeholder = criatura base do elemento).
 
+**🌱 Plantio do Grove (30/11/2026, REGISTRO §P-GROVE-BOTAO-UNICO; reverte o plantio automático do L5-D2).** Plantar é toque ("Plantar a próxima árvore", qualquer membro, espécie da estação corrente, uma por estação). Um botão só: sem a meta do dia, "Complete as tarefas" (inativo, Lilia explica); liberado, "Regar o Jardim" ou "Defender o Jardim" pela função do dia do servidor; feito, o botão inativo escreve "Volte amanhã" (os dois inativos com visual desabilitado). Nível da árvore = 1 + anos anteriores em que a espécie completou (`claArvores.completas`, sem TTL; teto 9, tier até 3); incompleta recomeça na etapa 1. No Bosque do app: 1 ano completo = árvore completa, 2 = aperfeiçoada, igual para o clã todo. A árvore da Casa mostra barra com seiva no estágio / meta do próximo (só o agregado do clã). O Mural saiu do Grove.
+
 **💱 Cambista vende essências (§205).** Aba Essências por **Créditos**: base = 1, par = 2, 3+ bases = 3 por unidade; pacote de 5 com 10% off arredondado para baixo (4 / 9 / 13). O servidor calcula o preço e cobra (`POST /api/entitlements?action=buy-essence`, `_essenceShop.js`, `opId` idempotente); trancado (lido do `defeatedElements` gravado) = 403. Limite honesto: a essência mora no save do cliente.
 
-**🧪 Poção de Elemento (§206).** Vale **só para a próxima evolução**; `applyPotionOnEvolve` agora limpa também `potionElement` (bug). Depois o Soulmon volta ao elemento da pontuação.
+**🧪 Poção de Elemento (30/11/2026, substitui §206 "só para a próxima evolução").** Criar gasta a receita + 1 Frasco de Alma (`soulflask`, 60 Créditos no servidor: `buy-flask`; 3 de presente 1x por conta no 1º toque em "Criar poção", com a apresentação da Vesca (`VescaFlaskIntro`; falha tenta no próximo toque; demo não recebe): `claim-flask-gift`). Usar (com confirmação) desenha e equipa NA HORA `<estágio-galho>@<elemento>`, com referência em cadeia (`referenciaDaPocao`: anterior equipada → arte do estágio anterior → mais próxima abaixo → arte atual; sem nenhuma aceita, gera sem); gauge intacto; consome só se a arte saiu (ou já estava no acervo); BB/Rookie recusam; Ultra aceita; tetos de geração valem. Degenerar descarta e volta à original. Dono: `utils/potionForm.ts`.
 
 **🥚 Forma BB (§207, §214; Onboarding Velado).** ⚠️ Exceção ao "a árvore nasce em rookie": existe o estágio `bb` ANTES do rookie (`utils/bbStage.ts`, constantes em `types/progression.ts`). HP **1** (um coração; dono, 25/11/2026, era 6; save antigo é aparado para 1 no load, idempotente); sem requisito diário, gauge, perda de coração, dreno de fome/cocô nem folga; evolui para rookie com `bondLevelFor(totalXP) >= 2`. Torneio, Duelo PvP e Guilda recusam o BB com motivo (`bbRefusal` → `'bb-locked'`; servidor em `_duelLoad.js`/`community.js`/`guild.js`, espelho `_velado.js`, paridade `velado.parity.test.js`). `bb` fica FORA de `FORM_REQUIREMENTS`. Interruptor `ONBOARDING_VELADO` (var do Worker; `/api/config` › `onboardingVelado`), **desligado por padrão**. Origem do BB: free = BB do **pool** (280 imagens, `data/bbPool.ts`); quem JÁ ENTRA pagante (entitlement `paid` até o reveal) ganha BB exclusivo gerado (`utils/bbNascimento.ts`, `formId: 'bb'`, espera de 12 s; consome 1 geração do teto vitalício); quem paga depois mantém o do pool (D32).
 

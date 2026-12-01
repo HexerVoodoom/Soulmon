@@ -415,7 +415,7 @@ dado existir):
 | **Rota de redenção visível** (o Numemon → Monzaemon) | V-Pet 97 📰: a forma-castigo tem saída, com janela de 48h. *"O bicho ruim não é um beco; é um retrato com saída"* | — | — | ⬜ **Não implementado.** O `carePattern` já é seletor sem "melhor"; falta a narrativa |
 | **Atividades acopladas a alguma necessidade mesmo depois de comprar tudo** | "Motivational sand traps" (Far Cry 3) 🎥: atividade desconectada vira **ruído**, não oportunidade | — | — | ⏸️ **Eixo D30–D90, o mais fraco do produto** |
 | **Camada 3 CONGELADA até 10 usuários × 14 dias de dado** (21/09/2026) | 🧭 dono, QA GERAL #13. Camada 3 = o que está ACIMA do núcleo tarefas→cuidado→evolução: Steam, coop, som novo, arte extra, narrativa. `PLANO-PRODUTO` Parte 5 mandou "só isso" há 5 semanas e a Camada 3 ganhou som, arte, torneio por season e coop enquanto a Camada 1 continua sem gerar moeda (`08-produto-maestro.md` §"Já coberto, NÃO corrigido") — drift sem registro | Continuar a Camada 3 e registrar o contrário (o que não pode é drift sem decisão) | `docs/reviews/2026-09-21-qa-geral/08-produto-maestro.md` item 8; `PERGUNTAS-DO-DONO.md` #11/#13 | ✅ decidido. **Gatilho de revisão:** 10 usuários conhecidos (PWA) com 14 dias de dado cada (`METRICS_ADMIN_KEY` + `scripts/metrics-report.mjs`). **Exceção registrada (22/09/2026, QA Rodada 2 `05` §3.1):** `docs/BOOKLET-UNIVERSO.md` (`959e3bee`, 1 084 linhas de narrativa PT+EN) entrou em 22/09 **sob o congelamento** — é "narrativa", que esta linha lista. Fica como **exceção**: é doc de jogador derivado da bíblia, **sem asset, sem código, sem regra**; não abre precedente para som/arte/coop/Steam. Se o dono não a aceitar, o booklet é datado como pós-E0 e sai do MAPA §6.2 (etiqueta plano) ⚠️ **Exceção registrada (29/09/2026, ordem do dono): a GUILDA (Bosque + Feira, `docs/PLANO-GUILDA.md`) entra em execução sob o congelamento.** Diferente do booklet, esta exceção É de código e regra (evolui o coop, listado acima): o dono ordenou implementar, e as decisões G1..G17 do plano valem como a medição disponível na hora. Não abre precedente para som/arte/Steam; o gatilho de revisão desta linha continua o mesmo |
-| **Teto de bytes re-medido, corte real como tarefa própria** (30/09/2026) | 🧭 dono, modal de 30/09: 're-medir e registrar o novo teto'. JS de entrada 649.474 → 718.798 B e CSS 142.696 → 153.795 B pelo lote da Guilda, administrador, corvinho e mapas (justificativa datada em `src/deploy/orcamentoDeBytes.contract.test.ts`) | Cortar do chunk de entrada agora (risco de regressão na inicialização) ou deixar vermelho | `orcamentoDeBytes.contract.test.ts` (`DIVIDA_ATUAL`) | ✅ decidido. **Gatilho de revisão:** o próximo crescimento acima da folga de 8 KB, ou a correção #2 (auditar o chunk de entrada) ⚠️ **Re-medido em 24/11/2026 (dist em lote):** JS de entrada 1.062.299 → 1.072.142 B (+9,6 KB) e CSS 206.369 → 220.610 B (+13,9 KB), crescimento justificado pelos pedidos do dono do dia (moldura cristal nova + quinas, título inline sem placa em ~22 modais, Fundador, popups do Passeio/NPC, Evolution Center e pílulas); teto e folga inalterados, o corte real segue sendo code-split / partir o `App.tsx`. **Lote 2 (24/11/2026, main @ d876934a4):** JS 1.072.142 → 1.085.676 B (+13,2 KB) e CSS 220.610 → 231.756 B (+10,9 KB), pedidos do dono: data-ui / duas interfaces (fase 1) e modais; mesmo critério. **Lote 3 (24/11/2026, main @ f00d16b57):** CSS 231.756 → 241.020 B (+9,3 KB; JS 1.088.079 B, dentro da folga), escopo data-ui minimal e arte nos botões (#1264/#1266/#1268/#1273); mesmo critério. **Lote de 29/11/2026 (main @ ca0d8eb3c):** JS 1.085.676 → 1.094.867 B (+9,0 KB; CSS 245.484 B, dentro da folga), pedidos do dono: intro por prédio, onboarding, tutorial da Ambra, conquistas, porte do sprite e Rift (#1289 #1296-#1306); mesmo critério. **Lote do prazo 30/11 (29/11/2026, main @ 9c723c49d):** JS 1.094.867 → 1.105.265 B (+10,2 KB; CSS 246.453 B, dentro da folga), pedidos do dono: presente pelo correio, comida, Centro de Evolução e Bosque (#1342-#1352); mesmo critério. **Lote do correio (29/11/2026, main @ c9cbc821f):** CSS 241.020 → 251.657 B (+10,4 KB; JS 1.109.063 B, dentro da folga), pedidos do dono: modal do correio (#1360) e placa dourada (#1356); mesmo critério. |
+| **Teto de bytes re-medido, corte real como tarefa própria** (30/09/2026) | 🧭 dono, modal de 30/09: 're-medir e registrar o novo teto'. JS de entrada 649.474 → 718.798 B e CSS 142.696 → 153.795 B pelo lote da Guilda, administrador, corvinho e mapas (justificativa datada em `src/deploy/orcamentoDeBytes.contract.test.ts`) | Cortar do chunk de entrada agora (risco de regressão na inicialização) ou deixar vermelho | `orcamentoDeBytes.contract.test.ts` (`DIVIDA_ATUAL`) | ✅ decidido. **Gatilho de revisão:** o próximo crescimento acima da folga de 8 KB, ou a correção #2 (auditar o chunk de entrada) ⚠️ **Re-medido em 24/11/2026 (dist em lote):** JS de entrada 1.062.299 → 1.072.142 B (+9,6 KB) e CSS 206.369 → 220.610 B (+13,9 KB), crescimento justificado pelos pedidos do dono do dia (moldura cristal nova + quinas, título inline sem placa em ~22 modais, Fundador, popups do Passeio/NPC, Evolution Center e pílulas); teto e folga inalterados, o corte real segue sendo code-split / partir o `App.tsx`. **Lote 2 (24/11/2026, main @ d876934a4):** JS 1.072.142 → 1.085.676 B (+13,2 KB) e CSS 220.610 → 231.756 B (+10,9 KB), pedidos do dono: data-ui / duas interfaces (fase 1) e modais; mesmo critério. **Lote 3 (24/11/2026, main @ f00d16b57):** CSS 231.756 → 241.020 B (+9,3 KB; JS 1.088.079 B, dentro da folga), escopo data-ui minimal e arte nos botões (#1264/#1266/#1268/#1273); mesmo critério. **Lote de 29/11/2026 (main @ ca0d8eb3c):** JS 1.085.676 → 1.094.867 B (+9,0 KB; CSS 245.484 B, dentro da folga), pedidos do dono: intro por prédio, onboarding, tutorial da Ambra, conquistas, porte do sprite e Rift (#1289 #1296-#1306); mesmo critério. **Lote do prazo 30/11 (29/11/2026, main @ 9c723c49d):** JS 1.094.867 → 1.105.265 B (+10,2 KB; CSS 246.453 B, dentro da folga), pedidos do dono: presente pelo correio, comida, Centro de Evolução e Bosque (#1342-#1352); mesmo critério. **Lote do correio (29/11/2026, main @ c9cbc821f):** CSS 241.020 → 251.657 B (+10,4 KB; JS 1.109.063 B, dentro da folga), pedidos do dono: modal do correio (#1360) e placa dourada (#1356); mesmo critério. **Lote de 30/11/2026 (main @ e8525dbf2):** CSS 251.657 → 261.426 B (+9,5 KB; JS 1.114.880 B, dentro da folga), pedidos do dono: Home nova do mockup (#1369), loading do mês e prêmios de acesso antecipado (#1364-#1374); mesmo critério. |
 | **Três prédios em Jogos: Salão de Jogos (Dino + PPT), Ateliê da Mente (Eco, Bolhas do Sonho, Troca de Regra, Picross da Malha, Revisão da Malha) e Refúgio (respiração + bolhas calmas)** (30/09/2026) | 🧭 dono, depois do `docs/BENCHMARK-MINIJOGOS.md`: "Gostei dos 5! mas mantenha o PPT, dino run e a mecânica de pesadelos atuais… um prédio para os jogos livres, outro para os com benefícios cognitivos e outro para momentos críticos como onde respiração". Evidência do benchmark §1: transferência distante ≈ nula (Simons 2016, Melby-Lervåg 2016, Sala & Gobet 2019); FTC × Lumosity 2016; recuperação espaçada = utilidade alta (Dunlosky 2013) | Um lote só com todos os jogos; ou prometer efeito cognitivo na copy | `src/utils/playAreaLots.ts`, `src/components/play/PlaySheets.tsx`, `src/components/mente/`, `src/components/refugio/`, `src/utils/mente/`, `src/utils/refugio/` | ✅ decidido. **Exceção registrada ao congelamento da Camada 3** (como a Guilda): é código e regra, ordenado pelo dono. Regras que valem: os jogos do Ateliê pagam Bits só pelo funil único (`handleEarnGamePoints`, teto `MINIGAME_BITS_PER_DAY`); **o Refúgio não paga, não pontua e não mede nada** e mostra o aviso de ajuda profissional (CVV 188 / 988 / 116 123); nenhuma copy promete efeito cognitivo (teste em `playArea.render.test.tsx`); jogos nascem mudos (R-NOVA). A Corrida do Dino saiu da Exploração para o Salão; a Masmorra e o Pesadelo não mudaram. **Gatilho de revisão:** relato de alguém entendendo o Refúgio como tratamento, ou os jogos do Ateliê virarem fonte dominante de Bits |
 | **Masmorra vira DESCIDA IDLE: lutas automáticas, HP que não enche e volta com o tempo, andares infinitos** (08/10/2026) | 🧭 dono: "As dungeons precisam ser mais 'idle'. Tira o botão pra desafiar o oponente seguinte, e o HP do user não enche entre uma run e outra. A cada 6 batalhas ele desce um andar até acabar o HP." Respostas no modal: (a) o HP **recupera com o tempo**, até com o app fechado, e nunca custa coração nem Bits; (b) descida **infinita** até o HP acabar, os 5 andares/Glitchtama viram **marco**; (c) lutas automáticas ≈3–5 s entre uma e outra, com pausar/sair. Evidência: a calibração do combate v3 já tinha a parede no andar 5–6 (mediu 36% / 0%), então "até acabar o HP" termina sozinho (simulação: média 5,35 andares, máx 6, ≤ ~21 min); o teto diário de Bits (`MINIGAME_BITS_PER_DAY`) segue sendo o freio de farm | Manter o botão "Desafiar" e o HP cheio a cada run (o desenho anterior, run de 5 andares); enchimento por Bits/Créditos (vender HP = pay-to-skip e fura a regra de que dinheiro não compra vantagem); regeneração por TICK (não sobrevive ao app fechado e vira spam de cloud save) | `src/utils/dungeonIdle.ts` (constantes + `hpAgora`), `src/components/DungeonGame.tsx`, `GameState.dungeonHp` | ✅ implementado. Constantes **escolhidas pela squad, o dono ajusta**: 4 h zero→cheio, piso 25%, 4 s entre lutas. Duas escolhas de desenho a rever: (1) a cura de ~25% ao limpar um andar **ficou** (é dentro da descida; a parede calibrada, o ofício `curaAndar` e o talento `healBoost` dependem dela); (2) o marco paga ao **limpar** o andar 5 (equivale ao antigo "concluir"), não ao chegar nele. **Gatilho de revisão:** descidas que terminam em < 1 min de jogo ativo (parede cedo demais), jogadores relatando espera como punição, ou o idle virar fonte dominante de Bits |
 | **Masmorra paga ×0,4 (`DUNGEON_BITS_FACTOR`)** — Bits por inimigo, bônus de andar (4/6/8/10/12) e o custo de começar mais fundo (16/nível) (30/09/2026) | 🧭 dono, modal de 30/09 sobre o `BALANCO-MINIJOGOS.md` §4: uma run completa pagava 327–417 Bits, 2–3× o teto diário de 150, enchia o teto no 2º/3º andar e zerava os outros jogos no dia | manter; tetos separados por prédio | `src/utils/dungeon.ts` › `DUNGEON_BITS_FACTOR`; `DungeonGame` › `clearBonus` | ✅ run completa ~130–170. Régua: `utils/mente/balanco.test.ts`. A Arena (50 Bits por run completa) foi medida e ficou como está. ⚰️ 14/11/2026: fator 0,4 → 0,2 (bônus 2/3/4/5/6), §372 |
@@ -7085,6 +7085,18 @@ Estado da `origin/main` ao reconciliar: o último § é o **§511** (Cristal Fun
 - **Substitui** o trecho "sem tela específica" de §P-NOTIF-TOQUE.
 - **Não confirmado:** nada foi provado em aparelho.
 
+## §P-PRE-LANCAMENTO (provisório, a numerar pela dona dos docs) — Carta de pré-lançamento (29/11/2026, dono)
+
+- **Decisão:** carta global a partir de 30/11 12:00 BRT (beta encerra em 01/12, começa o early access com bônus exclusivos, lançamento oficial em 01/01/2027). Toda conta com login usada antes de 01/12 00:00 BRT ganha a skin de widget e a moldura de avatar de beta tester; entrega e resgate até 31/01/2027 23:59 BRT.
+- **Elegibilidade:** leitura autenticada da caixa antes do corte, ou `f`/`t` do metadata do cloud save, ou `createdAt`/`lastLoginAt` do perfil antes do corte. Nada do corpo do save. Sem D1 e `FIREBASE_PROJECT_ID` não entrega.
+- **Posse:** entitlement (`frames` e `avatarFrames`), pela via das compras (pedido `gift:pre-lancamento-2026-11:<saveId>`). `save.js` e `community.js` retiram a moldura de quem não a tem.
+- **Arte (definitiva troca só os arquivos):** avatar `src/assets/soulmon/molduras/beta-tester-moldura.png`, PNG com alfa 192×192, abertura central 96 px. Widget `node scripts/widget-frames-publish.mjs add beta_tester <arte.png> --pt "Beta Tester" --en "Beta Tester"`: PNG 576×384, até 256 KB, LCD x 108–467 / y 71–263 transparente. Prévia no app `src/assets/soulmon/widget-molduras/beta_tester.webp`, 576×384 com alfa. Depois, build (`dist/`) e deploy. Arte final aprovada pelo dono (P6, lote 9): `early-3.png` reduzida a 192 px com abertura 96, e `widget-beta-576.png` com paleta reduzida para caber em 256 KB.
+- **APK:** não precisa de APK novo para quem está no versionCode 32 (1.3.0-beta12) ou maior, que baixa molduras do manifesto; versão anterior mostra o casco padrão.
+- **Desligar:** `ativa: false` para entrega, resgate e novas concessões do vitalício; o já concedido fica.
+- **Vitalício (dono, 29/11):** a mesma elegibilidade dá `tier: 'paid'` (o que `soulmon.unlock.full` concede), sem Créditos, compras avulsas nem custos recorrentes. Concedido no GET do save e do entitlement, sem resgate e sem prazo, pela via das compras (`gift:beta-lifetime:<saveId>`). Fora da auditoria de reembolso; quem pagou segue reportado como compra. Só a exclusão da conta tira, e recriar não devolve (`accountDeletedAt` e pedido consumido).
+- **Rever se:** o custo de geração de sprite por conta presenteada pesar (teto global 800/mês e 40/dia é dividido com quem paga).
+
+
 
 ## §P-EA-PREMIOS (provisório, a numerar pela dona dos docs) — Prêmios por dias ativos do early access (29/11/2026, dono)
 
@@ -7095,6 +7107,11 @@ Estado da `origin/main` ao reconciliar: o último § é o **§511** (Cristal Fun
 - **Campos novos do save:** `eaDias`, `eaPremios`, `eaAvisados`.
 - **Arte (30/11/2026): kit final da P6 instalado** (fundo recortado em paisagem sem o anel holográfico do alto; widget e farol do #1373). Trocável nos mesmos caminhos (ver cabeçalho de `src/utils/earlyAccessCatalogo.ts`). A skin vai pelo manifesto remoto `public/widget-frames/` (v2): só chega ao Android depois do próximo build do `dist/` e deploy.
 
+## §P-RETRATOS (provisório, a numerar pela dona dos docs) — Avatares viram retratos redondos (29/11/2026, dono)
+
+- `AvatarFrame` recorta sempre em círculo; novo `RetratoRedondo` no Torneio, busca de jogadores, comunidade e topo do chat. Clã (lista de membros sem avatar) e cartas (sem avatar nem moldura) não mudam.
+- Arte nova: `assets/soulmon/molduras-redondas/<id>.png` (spec em `docs/design/ARTE-MOLDURAS-REDONDAS-P6.md`), com precedência sobre a quadrada antiga (mantida). Arte final P6 (49 medalhões aprovados pelo dono) aplicada em 30/11/2026. Posse e ids intactos.
+
 ## §P-LOADING-SAZONAL (provisório, a numerar pela dona dos docs) — Tela do mês depois do vídeo e dicas nos loadings de combate (29/11/2026, dono)
 
 - **Ordem:** vídeo de abertura primeiro; terminado ou pulado, a tela temática do mês (`components/loading/TelaDoMes.tsx`) fica no mínimo 1,5 s e até a arte e as fontes carregarem, com teto de 4 s.
@@ -7102,9 +7119,139 @@ Estado da `origin/main` ao reconciliar: o último § é o **§511** (Cristal Fun
 - **Dicas:** `components/loading/LoadingComDicas.tsx` só aparece se o carregamento de combate passa de 600 ms e some quando o conteúdo chega (nenhum atraso). Textos em `utils/dicasDeLoading.ts`, só regras reais, com os números travados por teste. Regra que mudar leva a dica junto.
 - **Offline:** as artes não entram no precache do SW (nome com hash); são pedidas durante o vídeo e ficam no cache de assets.
 
+## §P-TETOS-SPRITE (provisório, a numerar pela dona dos docs) — Tetos de geração de sprite voltam aos de produção (30/11/2026, dono)
+
+- **Decisão:** 6 por dia, 15 por conta, 1 por forma (800/mês e 40/dia globais, sem mudança). Fecha a liberação de 21/10.
+- **Quem passou do teto:** só deixa de gerar mais; a arte em cache e a regeração paga seguem (a paga respeita o diário). Admin segue com o multiplicador 3 e o redesenho da revisão não usa esses tetos; `sprite-admin` libera a forma mesmo em conta acima do teto.
+- **Perdeu:** manter os tetos de teste, que com o vitalício do beta abririam custo de até 500 imagens por conta.
+
 ## §P-LOADING-TELA-CHEIA (provisório, a numerar pela dona dos docs) — Abertura e loadings sem faixas; Natal já em novembro de 2026 (29/11/2026, dono)
 
 - **Gatilho:** no aparelho (720x1600) a tela do mês aparecia com faixas escuras e com o pôster da marca, não o Natal.
 - **Tela cheia:** vídeo de abertura, tela do mês e dicas cobrem a tela; o corte para na área segura (80% da largura, 2% a 70% da altura) e o resto é a própria arte desfocada.
 - **Estreia:** `2026-11` usa `loading-12`; só esse mês desse ano. Depois vale a troca mensal.
 - **Substitui** o "quadro 9:16 sempre inteiro" de §P-LOADING-SAZONAL.
+- **Revogada a estreia e a arte de Natal (30/11/2026, dono: "não vamos usar agora"):** sem arte no repo, todo mês cai no quadro da marca; os arquivos estão guardados fora do repo. A troca mensal por arquivo segue valendo.
+
+## §P5-REFUGIO-TIMER (provisório, a numerar pela dona dos docs) — Regressivo discreto no Refúgio (30/11/2026, dono)
+
+- **Regra:** Respiração e Chama mostram o tempo restante (m:ss) embaixo, centralizado, só durante a sessão (`refugio/TempoRestante.tsx`).
+- **Bolhas calmas:** sem timer, porque não têm duração.
+- **Perdeu:** dar duração às Bolhas ou contar bolhas restantes até 30.
+
+## §P-ULTRA-DIAS (provisório, a numerar pela dona dos docs) — Dias de Mega contam desde a primeira Mega (30/11/2026, dono)
+
+- **Regra antiga (§461):** a barra do Ultra só acumulava com as três Megas liberadas; evoluir para outra Mega zerava os pontos.
+- **Regra nova:** os pontos contam desde a primeira Mega, com qualquer uma, e somam entre trocas (`megaPoints` guarda ao descer). O Ultra só destrava com as três Megas E 270 pontos.
+- **Saves:** nada é tirado; pontos que já estavam na barra da Mega seguem valendo. Pontos zerados por uma evolução anterior não ficaram gravados e não são reconstruídos.
+- **Visual:** a árvore "Linhas de evolução" usa só o círculo; os aros de arte seguem nas formas alternativas.
+
+## §P-GROVE-BOTAO-UNICO (provisório, a numerar pela dona dos docs) — Grove com um botão, plantio por toque e barra da árvore (30/11/2026, dono)
+
+- **REVERTE L5-D2** no ponto do plantio automático: com a terra vazia aparece "Plantar a próxima árvore" (qualquer membro; a espécie é a da estação em que o toque acontece; pergunta de acordar, §329). A hora em que o servidor aceita plantar não mudou (uma planta por estação); a colheita semanal também não.
+- **Botão único:** meta do dia não cumprida (ou zero tarefas) = inativo, "Complete as tarefas" / "Complete your tasks", e o toque mostra a fala da Lilia; liberado = "Regar o Jardim" ou "Defender o Jardim" conforme a função do dia, que a vista (`claPlantio`, `mine.task`) já entrega sem sorteio gravado; feito = botão inativo "Volte amanhã" (e aviso no toque). Os inativos têm visual desabilitado (`data-sm2-inativo`). A linha "faltam N" acima do botão saiu.
+- **Saíram:** a arte do topo do card do plantio e o Mural do Grove.
+- **Card da árvore do clã:** barra `EvoBar` com a seiva dentro do estágio / o que o próximo pede (`casa.progresso`); no último estágio, barra cheia sem número. Muda a regra "a vista nunca devolve pontos": o agregado do clã agora sai; doação por pessoa e "faltam N" seguem fora.
+- **Etapa da árvore:** nível = 1 + anos ANTERIORES em que a espécie completou (planta madura). Incompleta não sobe; o que já completou não se perde. O servidor grava `claArvores:<gid>.completas` sem TTL e manda `completed` na vista; o app soma isso ao `bosqueArvores` (nunca apaga o local).
+- **Bug corrigido:** `claArvores` tinha TTL de 400 dias e só era regravado em espécie nova, então o nível voltava a 1.
+- **Sem migração destrutiva:** o campo antigo (ano do 1º plantio) fica e não é lido; a planta atual mantém nível/tier gravados. Estação completada antes deste deploy e já sobrescrita por outro plantio não é recuperável no servidor (no aparelho que viu, o save a mantém).
+- **Perdeu:** recalcular as completas pelos registros de rega antigos (cortados em 120 dias e sem a planta correspondente).
+
+## §P-TAMANHO-ESTAGIO (provisório, a numerar pela dona dos docs) — Bebê no tamanho do antigo rookie; rookie em dobro; cocô ao lado (30/11/2026, dono)
+
+- **Alvos:** bb 0,24 para 0,33; rookie 0,33 para 0,66; champion 0,62 para 0,74; ultimate, mega e ultra sem mudança. Porte (tiny 70%) intacto. Vale onde `spriteScale.ts` vale (Home e combates).
+- **Cocô:** base na linha dos pés, ao lado, cerca de 40% do Soulmon; o bicho fica parado no centro enquanto há cocô. Pés 14 px acima (`PET_LIFT` 58).
+
+## §P-PREFETCH (provisório, a numerar pela dona dos docs) — Acervo inteiro no aparelho, baixado no boot (30/11/2026, dono)
+
+- **Decisão:** todo boot (não só o onboarding; nunca no `/embed`) baixa em segundo plano; Wi-Fi/ethernet baixa tudo, sons inclusive; outra rede só o essencial (nenhum som). Preferência `soulmon-prefetch-modo` = `tudo` (`definirPrefetchTudo`) força tudo; a opção em Ajustes vem depois.
+- **Acervo:** teto 6000 → 12000 (o índice tinha 6613 e a poda apagava asset em uso); a poda só tira o que não está no índice atual. `storage.persist()` melhor esforço; orçamento = metade da quota (250 MB sem estimativa).
+- **Sons:** índice com `?h=<hash>`; o SW guarda em `soulmon-sounds-v1`, serve a cópia primeiro e responde `Range` fatiando. Sem cópia, tema/música/Range vão à rede sem gravar. `CACHE_VERSION` sobe.
+- **Limite:** som que mudou segue tocando a cópia antiga até o próximo download "tudo". **Perdeu:** rede primeiro para som (gasta dados de novo) e baixar sons no móvel.
+- **Falsifica:** reclamação de dados/espaço, ou asset baixado de novo sem ter mudado.
+
+## §P-PRECARGA-ROUND — a arte do round N+1 chega durante o N (30/11/2026)
+
+- Pedido do dono: a ação nunca começa com imagem chegando.
+- `utils/preloadImage.ts` (`new Image` + `decode`, erro silencioso, aceita `url()` de CSS; devolve promessa, para as telas de loading reusarem).
+- Arena: durante a luta, sprites da rodada seguinte pelo MESMO `arenaFoesOfSeed` e a mesma cadeia de arte (`spriteDoInimigo`), mais o cenário da run.
+- Masmorra: durante a luta, o resto da escada da camada, a onda e o cenário de `riftCombatLayer(floor + 1)`.
+- **Fora:** a 1ª rodada/camada (cabe à tela de loading), o desgarrado de jogador (arte remota decidida na hora) e o cenário de reserva da masmorra. A reserva sorteada `getDungeonEnemySprite` pode pré-carregar um bicho diferente do que sair.
+
+## §P-LOADING-ASSETS (provisório, a numerar pela dona dos docs) — O loading só sai com a tela decodificada (30/11/2026, dono)
+
+- **Splash:** depois do 1º render, espera as imagens da 1ª tela (`preloadDaTela` em `#root`) decodificarem. O resto fica para o 2º plano.
+- **Entrada de Arena/Calabouço:** o conteúdo monta quando passaram os 2 s E `carregar` terminou (Arena: chunk, bestiário e arte da 1ª rodada por `artesDaRodada`, o mesmo sorteio do jogo); a tela sai com as imagens do conteúdo decodificadas.
+- **Saída segura:** erro ou offline segue no mínimo; carga pendurada segue no teto `TETO_LOADING_MS` (10 s). Exceção: chunk que não chegou mantém a entrada (não há conteúdo para mostrar), como antes.
+- **Limite:** imagem que só existe em folha de estilo não é esperada.
+- **Perdeu:** lista fixa de assets por tela (duplicaria os sorteios).
+
+## §P-ABERTURA-UNICA (provisório, a numerar pela dona dos docs) — Uma tela de loading na abertura (30/11/2026, dono)
+
+- **Antes:** splash só com barra, intro (vídeo, "tap to skip") e a tela do mês (que, sem a arte de Natal, repetia o pôster com o logo).
+- **Agora:** uma só. A splash do `index.html` mostra o pôster no mesmo quadro da `IntroScreen` e emenda no vídeo; terminado ou pulado, abre o app. `TelaDoMes` saiu.
+- **Mantido:** mínimo de 2 s (agora no pôster) e a espera dos assets da 1ª tela com teto de 10 s. Cinemática da 1ª abertura e dicas de combate não mudam.
+- **Pílula "Bem-vindo" saiu** (dono, 30/11/2026): nada sobre o vídeo além da barra "Carregando dados" e do "toque para pular".
+
+## §P-HOME-CHAT-STATUS (provisório, a numerar pela dona dos docs) — Borda do chat e altura da caixa de status na Home (30/11/2026, dono)
+
+- **Pedido:** depois de comparar com a Home alternativa (`feat/home-alt-comparacao`, não adotada): "gostei só da borda do box do chat no bottom; aumenta a altura da borda dos ícones de coração, energia e fome para ficar da mesma altura dos ícones de banho e luz".
+- **Chat (`.sm3-term`), os dois temas:** borda de 1px em gradiente iluminado, gradiente interno e glow no `>_` (mais fraco no claro). O foco segue com borda sólida em `--sm2-primary-ink`.
+- **Status (tema escuro, o único com caixa):** `.sm3-stats` passa de 33px para 38px, com a mesma base (4px) dos botões de cuidado.
+- **O resto da Home não muda.**
+
+## §553 — Arena por Fase: forma no estágio do jogador, sem teto, Mega e Ultra com mais elementos (30/11/2026, dono; substitui a escada do §222 e o piso do §240)
+
+**Pedido.** "À medida que vou vencendo, os inimigos têm que ficar mais fortes, mas não só aumentando status: aparecendo em formas mais evoluídas. Estando Mega, eu deveria enfrentar inimigos Mega." Mais elementos compostos quanto mais alto o nível. Um sistema de Fase único, sem teto.
+
+**Causa do pedido anterior não ter valido (§403).** A tabela de pesos ganhou a linha `mega`, mas `ArenaLadderStage` parava em Ultimate: a linha nunca era lida. A forma também não olhava o estágio do jogador.
+
+**Decisão.**
+- FASE = `arenaLadder` + 1. Zera todo mês, derrota segura, sem teto de força (o contador satura em 999).
+- Força: cada vitória endurece UMA rodada, da 1ª à 5ª, e recomeça. +6% de HP e dano por vez nas rodadas 1-4 e +2% no chefe. Chefe base 1,10/0,45 (era 1,20/0,495). Rodada já endurecida ganha especial.
+- Forma: o estágio do jogador. 0-4 vitórias: rodadas 1 e 2 um abaixo; 5-9: só a rodada 2; 10+: todas. Nunca acima. Jogador Ultra enfrenta Mega (não há arte comum de Ultra: fila de assets).
+- Chefe Ultra raro: 32 vitórias (regra anterior) E jogador Mega ou Ultra.
+- Elementos (1/2/3/4, %): Ultimate 15/50/30/5, Mega 5/20/50/25, jogador Ultra 5/10/25/60; Champion segue a §232. Com a arte de hoje o Mega sai 8/0/60/33 e o Ultra 7/0/30/64 (Mega de 2 elementos existe para 2 das 20 bases).
+- A regra "forma nunca abaixo da faixa do HP" (11/11) saiu da Arena; segue na masmorra.
+
+**Medido** (`ARENA_MEDIR=1`, `arena.escada.test.ts`; 1.200 runs por célula, builds e famílias misturadas, confronto neutro), jogador Mega level 26, % de vitória da run (sem jogar / média / perfeito com torcida): F1 85/92/99 · F5 56/74/96 · F11 31/47/85 · F16 14/29/73 · F21 5/14/54 · F26 2/5/37. Os outros estágios ficam a poucos pontos disso. Desvantagem de elemento, média / perfeito: F1 46/82 · F16 2/24.
+
+**Limites.** Os gates de equilíbrio (spread entre famílias e builds, perícia, torcida, Coroas do Hexsmith) seguem medindo na régua do chefe antigo na Fase 1. Em Fases altas as rodadas 1-4 ganham especial e a diferença entre famílias sobe acima de 20 pp (medido ~29 pp perto da Fase 6 com o chefe novo): não há gate para isso. Sem teto, por volta da Fase 26 o jogo médio quase não vence.
+
+**O que falsifica.** Jogador preso com derrotas seguidas antes do fim do mês, ou queixa de que a Fase 1 ficou fácil. **Rollback:** reverter o PR (sem campo novo no save).
+
+## §P5-RESET-GERAL (provisório) — reset geral de 01/12/2026 (30/11/2026, dono)
+
+**Decisão do dono:** todo save anterior a 01/12 00:00 BRT volta ao ovo (BB) com Vínculo e talentos zerados; formas desbloqueadas ficam (Ultra aceita as Megas antigas), sem bônus de queda; Bits, itens e essências ficam. Conquistas zeram junto com os 3 níveis (PR seguinte), contando a partir de `conquistaBase`.
+**Regra:** `functions/api/_resetGeral.js`. **Reversão:** copiar `prereset:<saveId>` de volta com revisão +1 MANTENDO a flag (senão o reset repete). **Falsifica:** save resetado duas vezes, conta nova resetada, ou aparelho antigo gravando por cima.
+
+## §P5-CONQUISTAS-3N (provisório) — conquistas em 3 níveis (30/11/2026, dono)
+
+**Decisão do dono:** nível 1 como antes, 2 = 3x, 3 = 6x; só o 3 libera uma decoração exclusiva por conquista (15, arte ainda não existe). No reset de 01/12 as conquistas zeram.
+**Provisório:** níveis 2/3 pagam os mesmos Bits e Pontos do 1; nível 1 já pago não repaga; meta acima do total de elementos fica inalcançável (perdeu: rebaixar a meta ao teto); `mega-form` conta chegadas à mega por evolução.
+**Falsifica:** Bits pagos duas vezes pela mesma chave, conquista aberta logo após o reset, ou jogador caindo de forma de propósito para subir `mega-form`.
+## §P5-GAUGE-90D (provisório, a numerar pela dona dos docs) — 1ª Mega em ~90 dias (30/11/2026, dono)
+
+O gauge de evolução passa de 30/45/60 para **55/135/200** (rookie/champion/ultimate; espelho `GAUGE_SIM`), para a 1ª Mega levar ~90 dias a 90% da meta diária (81 dias a 100%). A queda para ultimate devolve **sempre metade** do gauge (pontos juntados na Mega não pagam a 2ª/3ª). Os simulados mantêm as âncoras; o piso de Ultimate+ em 11/11 baixou de 20% para 17% (medido 17,6%). **Falsifica:** jogador abandonar antes da 1ª Mega por a barra parecer parada.
+## §P5-FRASCO-POCAO (provisório) — Frasco de Alma e poção de efeito imediato (30/11/2026, dono)
+
+**Decisão do dono:** criar poção custa também 1 Frasco de Alma (60 Créditos; 3 de presente 1x por conta na Vesca). Usar a poção, com confirmação, cria na hora a forma alternativa do estágio atual (referência: a forma anterior), sem mexer no progresso; só consome se a arte sair; degenerar volta à original.
+**Perdeu:** poção pendente para a próxima evolução (§206). Pendente antiga volta ao inventário na carga.
+**Limites:** preço, débito e presente são do servidor; frasco e poção moram no save (editável pelo cliente). **Falsifica:** frasco cobrado sem entrar, poção consumida sem arte, presente repetido.
+**Ajuste (dono):** sem arte na forma anterior não se recusa mais: a referência desce em cadeia até qualquer arte própria aceita pelo servidor (asset do app e `data:` não são) e, sem nenhuma, gera sem referência.
+**Ajuste (dono):** o 1º toque em "Criar poção" abre a apresentação da Vesca; o presente é pedido na abertura, então fechar o modal não o perde.
+
+**§P5-CONQUISTAS-3N, ajuste (dono, 30/11/2026):** o nível 2 paga 2x e o nível 3 paga 3x os Bits do nível 1 (`achievementBitsOf`).
+
+**§P5-RESET-GERAL, Endless Rift (dono, 30/11/2026):** o reset geral também volta o Rift ao início (recorde, andar, descida em curso) e zera o placar de dezembro (chave `2026-12r`, `periodoDoRift`); itens, Fragmentos e Bits ficam; o placar e o prêmio pendente de novembro ficam como estão.
+## §P-HOME-CLARO-MOLDURA (provisório, a numerar pela dona dos docs) — Tema claro: moldura no lugar do degradê (30/11/2026, dono)
+
+- **Claro:** a área do Soulmon na Home é delimitada por moldura CSS (borda turquesa, fio de cobre, duas folhinhas nos cantos de cima; sem engrenagem), com a arte recortada no mesmo retângulo. Substitui o degradê do H8.
+- **Escuro:** sem mudança. A máscara da arte (`CENA_ARTE_MASK`), comum aos dois temas, ficou.
+
+## §P-TORNEIO-TRAVA — Ranqueada fechada até 02/12 00:01 BRT; cartões só com Honra (30/11/2026, dono)
+
+- `rankedFechado()` (`functions/api/_resetGeral.js`) é a regra única: o servidor recusa `duelStart` e `match` (403 `ranked closed`) e a tela troca a lista pelo aviso. Treino segue aberto. A season continua sendo `2026-12` e vai até o último dia do mês.
+- `opponents` continua respondendo (a Fusão PvP usa a mesma lista).
+- Mesmo dia, dono: "Travar todos". `/api/rankings` recusa envio e `submitScore` (`_rankings.js`) não grava nada de nenhum jogo (minijogos, Fusão PvP, Endless Rift, simulados); `RankingPanel` mostra quando abre. Jogar continua. Limites: a profundidade do Rift alcançada durante a trava fica no save e pode ser enviada depois; placares gravados antes da trava permanecem.
+- Cartões de oponente mostram só Honra (o XP de Vínculo continua sendo pago). Na `EscolhaLinha` a recompensa desceu para a coluna do nome.

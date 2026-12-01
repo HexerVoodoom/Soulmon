@@ -246,12 +246,13 @@ describe('ramos na Arena e no Desgarrado do Torneio (§221)', () => {
   it('chefe do Elemental Fusion continua sem ramo (semRamos), por muitas sementes', () => {
     for (let seed = 1; seed <= 3000; seed++) expect(isRamoKey(newBossCombat(mulberry32(seed)).enemies[0].roster)).toBe(false);
   });
-  it('Arena comum: ramo só em rodada Ultimate da escada (§222); nunca mega', () => {
+  it('Arena comum: ramo só em rodada Ultimate ou Mega, na forma da rodada (§543)', () => {
     let achou = 0;
-    for (let seed = 1; seed <= 4000; seed++) for (let r = 1; r <= 5; r++) for (const e of buildArenaRound(r, 1, mulberry32(seed * 7 + r), undefined, false, false, ARENA_BASE_ELEMENTS[seed % ARENA_BASE_ELEMENTS.length], [0, 14, 20, 32][seed % 4])) {
+    for (let seed = 1; seed <= 4000; seed++) for (let r = 1; r <= 5; r++) for (const e of buildArenaRound(r, 1, mulberry32(seed * 7 + r), undefined, false, false, ARENA_BASE_ELEMENTS[seed % ARENA_BASE_ELEMENTS.length], [0, 14, 20, 32][seed % 4], [18, 26][seed % 2])) {
       if (!e.ramoKey) continue;
       achou++;
-      expect(arenaLadderStage([0, 14, 20, 32][seed % 4], r)).toBe('ultimate'); expect(e.form).toBe('ultimate');
+      const st = arenaLadderStage([0, 14, 20, 32][seed % 4], r, [18, 26][seed % 2]);
+      expect(['ultimate', 'mega']).toContain(st); expect(e.form).toBe(st);
       expect(isRamoKey(arenaFoeKey(e))).toBe(true);
       expect(rosterEntryOfKey(e.ramoKey)!.element).toBe(e.elements[0]);
     }
@@ -259,7 +260,7 @@ describe('ramos na Arena e no Desgarrado do Torneio (§221)', () => {
   });
   it('Arena Desgarrada: segue a escada; ramo só em ultimate, com a arte resolvida', () => {
     let achou = 0;
-    for (let seed = 1; seed <= 3000; seed++) for (let r = 1; r <= 5; r++) for (const e of buildArenaRound(r, 1, mulberry32(seed * 13 + r), undefined, true, false, ARENA_BASE_ELEMENTS[seed % ARENA_BASE_ELEMENTS.length], 32)) {
+    for (let seed = 1; seed <= 3000; seed++) for (let r = 1; r <= 5; r++) for (const e of buildArenaRound(r, 1, mulberry32(seed * 13 + r), undefined, true, false, ARENA_BASE_ELEMENTS[seed % ARENA_BASE_ELEMENTS.length], 32, 18)) {
       if (!e.ramoKey) continue;
       achou++;
       expect(e.form).toBe('ultimate'); expect(e.stray).toBe(true);
@@ -354,12 +355,12 @@ describe('formas paralelas de champion/ultimate (09/11/2026)', () => {
   it('Arena de run do elemento: aparecem só no champion/ultimate da escada, só se o elemento da run é componente, com chave válida e arte', () => {
     const achou = new Map<string, number>();
     for (let seed = 1; seed <= 3000; seed++) for (let r = 1; r <= 5; r++) for (const el of ARENA_BASE_ELEMENTS) {
-      const ladder = [0, 8, 14, 32][seed % 4];
-      for (const e of buildArenaRound(r, 1, mulberry32(seed * 11 + r), undefined, false, false, el, ladder)) {
+      const ladder = [0, 8, 14, 32][seed % 4], lv = [10, 18][seed % 2];
+      for (const e of buildArenaRound(r, 1, mulberry32(seed * 11 + r), undefined, false, false, el, ladder, lv)) {
         if (!e.paraleloKey) continue;
         const entry = rosterEntryOfKey(e.paraleloKey)!;
         expect(entry.kind).toBe('paralelo');
-        expect(entry.stage).toBe(arenaLadderStage(ladder, r));
+        expect(entry.stage).toBe(arenaLadderStage(ladder, r, lv));
         expect(entry.elements).toContain(el);
         expect(e.element).toBe(entry.element);
         expect(arenaFoeKey(e)).toBe(e.paraleloKey);
@@ -371,7 +372,7 @@ describe('formas paralelas de champion/ultimate (09/11/2026)', () => {
   // timeout próprio: o laço (3000 sementes x 5 rodadas x elementos) leva ~9 s local e ~17 s no CI, acima do padrão de 15 s (flake)
   }, 60_000);
   it('Arena Desgarrada e Desgarrado do Torneio não recebem forma paralela', () => {
-    for (let seed = 1; seed <= 1500; seed++) for (let r = 1; r <= 5; r++) for (const e of buildArenaRound(r, 1, mulberry32(seed * 13 + r), undefined, true, false, ARENA_BASE_ELEMENTS[seed % ARENA_BASE_ELEMENTS.length], 32)) expect(e.paraleloKey).toBeUndefined();
+    for (let seed = 1; seed <= 1500; seed++) for (let r = 1; r <= 5; r++) for (const e of buildArenaRound(r, 1, mulberry32(seed * 13 + r), undefined, true, false, ARENA_BASE_ELEMENTS[seed % ARENA_BASE_ELEMENTS.length], 32, 18)) expect(e.paraleloKey).toBeUndefined();
     for (let d = 1; d <= 400; d++) expect(strayForTournament('conta', `2026-11-${d}`).kind).not.toBe('paralelo');
   });
   it('determinismo: mesma semente = mesma rodada; a contagem de sorteios é a de antes (nenhum rng a mais)', () => {

@@ -13,6 +13,7 @@ import { isShopItemUnlocked } from '../../utils/missions';
 import type { Language } from '../../utils/i18n';
 import { BackgroundLightbox, ItemLightbox } from './ShopItemSheet';
 import { shopTagStyle, type ShopActions, type ShopOwnership } from './ShopShelf';
+import { tx } from '../../utils/i18n';
 
 /**
  * "DO TRIMESTRE" — o conjunto cosmético da assinatura (D10, `docs/ASSINATURA-SPEC.md`).
@@ -60,7 +61,7 @@ export function SubscriptionShelf({ language, kind, ownership, actions }: {
     const name = isPt ? item.namePt : item.nameEn;
     setSaid(ok
       ? (isPt ? `${name} é seu agora.` : `${name} is yours now.`)
-      : (isPt ? 'Não deu para resgatar agora.' : 'Could not claim it right now.'));
+      : (tx('Não deu para resgatar agora.', 'Could not claim it right now.')));
   };
 
   const art = (item: ShopItem, equipped: boolean, locked: boolean) => {
@@ -96,12 +97,10 @@ export function SubscriptionShelf({ language, kind, ownership, actions }: {
     >{node}</button>
   );
 
-  const why = isPt
-    ? 'Faz parte da assinatura do trimestre. Em Configurações, "Sua conta", você vê como funciona.'
-    : 'Part of the quarterly subscription. In Settings, "Your account", you can see how it works.';
+  const why = tx('Faz parte da assinatura do trimestre. Em Configurações, "Sua conta", você vê como funciona.', 'Part of the quarterly subscription. In Settings, "Your account", you can see how it works.');
 
   return (
-    <section data-subscription-shelf={kind} aria-label={isPt ? 'Conjunto da assinatura' : 'Subscription set'} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+    <section data-subscription-shelf={kind} aria-label={tx('Conjunto da assinatura', 'Subscription set')} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
       {items.map(item => {
         const name = isPt ? item.namePt : item.nameEn;
         const owned = ownedList.includes(item.id);
@@ -118,7 +117,7 @@ export function SubscriptionShelf({ language, kind, ownership, actions }: {
               {thumb(item, art(item, equipped, false))}
               <button
                 type="button" data-subscription-item={item.id} data-state="owned" aria-pressed={equipped}
-                aria-label={`${name} — ${equipped ? (isPt ? 'Equipado' : 'Equipped') : (isPt ? 'Equipar' : 'Equip')}`}
+                aria-label={`${name} — ${equipped ? (tx('Equipado', 'Equipped')) : (tx('Equipar', 'Equip'))}`}
                 onClick={toggle}
                 style={mainBtn}
               >
@@ -127,11 +126,11 @@ export function SubscriptionShelf({ language, kind, ownership, actions }: {
                 {equipped && (
                   <span style={{ ...shopTagStyle, alignSelf: 'flex-start', color: 'var(--sm2-primary-ink)' }}>
                     <Icon name="check_circle" size={20} fill={1} tone="primary" />
-                    {isPt ? 'Equipado' : 'Equipped'}
+                    {tx('Equipado', 'Equipped')}
                   </span>
                 )}
               </span>
-              {!equipped && <span style={{ ...sm2Button('outline', false, 'sm'), padding: '0 12px', flex: 'none' }}>{isPt ? 'Equipar' : 'Equip'}</span>}
+              {!equipped && <span style={{ ...sm2Button('outline', false, 'sm'), padding: '0 12px', flex: 'none' }}>{tx('Equipar', 'Equip')}</span>}
               </button>
             </div>
           );
@@ -143,7 +142,7 @@ export function SubscriptionShelf({ language, kind, ownership, actions }: {
               {thumb(item, art(item, false, false))}
               <button
                 type="button" data-subscription-item={item.id} data-state="claimable"
-                aria-label={`${name} — ${isPt ? 'Resgatar' : 'Claim'}`}
+                aria-label={`${name} — ${tx('Resgatar', 'Claim')}`}
                 onClick={() => claim(item)}
                 style={mainBtn}
               >
@@ -151,7 +150,7 @@ export function SubscriptionShelf({ language, kind, ownership, actions }: {
                 <span style={{ ...sm2Text, fontWeight: 500, overflow: 'hidden', display: '-webkit-box', WebkitBoxOrient: 'vertical', WebkitLineClamp: 2, overflowWrap: 'anywhere' }} title={name}>{name}</span>
                 <span style={sm2Hint}>{isPt ? item.descPt : item.descEn}</span>
               </span>
-              <span style={{ ...sm2Button('primary', false, 'sm'), padding: '0 12px', flex: 'none' }}>{isPt ? 'Resgatar' : 'Claim'}</span>
+              <span style={{ ...sm2Button('primary', false, 'sm'), padding: '0 12px', flex: 'none' }}>{tx('Resgatar', 'Claim')}</span>
               </button>
             </div>
           );

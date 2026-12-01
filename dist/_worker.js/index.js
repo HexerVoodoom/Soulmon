@@ -282,11 +282,17 @@ async function resetSpriteLifetimeOnRebirth(env, saveId) {
 __name(resetSpriteLifetimeOnRebirth, "resetSpriteLifetimeOnRebirth");
 function paidProviderOf(ent) {
   const details = Array.isArray(ent?.orderDetails) ? ent.orderDetails : [];
+  let presente = null;
   for (let i2 = details.length - 1; i2 >= 0; i2--) {
     const o = details[i2];
-    if (o && o.grantTier === "paid" && !o.voided) return typeof o.provider === "string" ? o.provider : null;
+    if (!o || o.grantTier !== "paid" || o.voided) continue;
+    if (o.provider === GIFT_PROVIDER) {
+      presente = GIFT_PROVIDER;
+      continue;
+    }
+    return typeof o.provider === "string" ? o.provider : null;
   }
-  return null;
+  return presente;
 }
 __name(paidProviderOf, "paidProviderOf");
 function publicView(ent) {
@@ -475,6 +481,7 @@ async function aplicarCompraVerificada(env, saveId, {
   grantTier,
   grantCredits,
   grantFrame,
+  grantAvatarFrame,
   provider,
   productId,
   purchaseToken
@@ -499,6 +506,10 @@ async function aplicarCompraVerificada(env, saveId, {
   if (typeof grantFrame === "string") {
     if (!Array.isArray(ent.frames)) ent.frames = [];
     if (!ent.frames.includes(grantFrame)) ent.frames.push(grantFrame);
+  }
+  if (typeof grantAvatarFrame === "string") {
+    if (!Array.isArray(ent.avatarFrames)) ent.avatarFrames = [];
+    if (!ent.avatarFrames.includes(grantAvatarFrame)) ent.avatarFrames.push(grantAvatarFrame);
   }
   if (orderId) {
     ent.consumedOrders.push(orderId);
@@ -1123,10 +1134,10 @@ async function adminSaveIds(env) {
   const hit = cache.get(raw);
   if (hit) return hit;
   const emails = [...parseAdminEmails(raw)];
-  const ids3 = new Set(await Promise.all(emails.map((e) => emailToSaveId(e))));
+  const ids4 = new Set(await Promise.all(emails.map((e) => emailToSaveId(e))));
   cache.clear();
-  cache.set(raw, ids3);
-  return ids3;
+  cache.set(raw, ids4);
+  return ids4;
 }
 __name(adminSaveIds, "adminSaveIds");
 async function adminSaveIdsSeguro(env) {
@@ -1358,7 +1369,8 @@ function casaStageFor(total) {
   for (let k = 0; k < CASA_THRESHOLDS.length; k++) if (t >= CASA_THRESHOLDS[k]) i2 = k;
   const prox = CASA_THRESHOLDS[i2 + 1];
   const perto = prox !== void 0 && (t - CASA_THRESHOLDS[i2]) / (prox - CASA_THRESHOLDS[i2]) >= 1 - CASA_PERTO_FRACAO;
-  return { stage: CASA_STAGES[i2], stageIndex: i2, perto };
+  const progresso = prox === void 0 ? null : { atual: t - CASA_THRESHOLDS[i2], meta: prox - CASA_THRESHOLDS[i2] };
+  return { stage: CASA_STAGES[i2], stageIndex: i2, perto, progresso };
 }
 __name(casaStageFor, "casaStageFor");
 async function doarBits(env, gid, save, day2, bits2, ritmo = 1) {
@@ -5564,9 +5576,9 @@ async function handleDeleteConfirm(env, saveId, body) {
   for (const k of c.steamLicenseKeys) await tentar(k, () => store.delete(k));
   let semAnonimizar = [];
   if (c.entitlement) {
-    const ids3 = (Array.isArray(c.entitlement.consumedOrders) ? c.entitlement.consumedOrders : []).filter((o) => typeof o === "string" && !o.startsWith("steam:own:") && !o.startsWith("courtesy:") && !o.startsWith("gift:"));
-    if (c.entitlement.sub?.rootHash) ids3.push(`play:sub:${c.entitlement.sub.rootHash}`);
-    semAnonimizar = await anonimizarClaims(env, ids3);
+    const ids4 = (Array.isArray(c.entitlement.consumedOrders) ? c.entitlement.consumedOrders : []).filter((o) => typeof o === "string" && !o.startsWith("steam:own:") && !o.startsWith("courtesy:") && !o.startsWith("gift:"));
+    if (c.entitlement.sub?.rootHash) ids4.push(`play:sub:${c.entitlement.sub.rootHash}`);
+    semAnonimizar = await anonimizarClaims(env, ids4);
     for (const o of semAnonimizar) falhou.push(`ord:${o}`);
   }
   if (c.entitlement) {
@@ -6555,8 +6567,9 @@ var AI_LIMITS = {
   // forma, só no vitalício. Vitalício 15 = 11 formas + 4 de folga para recusas.
   // Renascer NÃO zera mais nada (ver `resetSpriteLifetimeOnRebirth`). Teto
   // GLOBAL DIÁRIO 40 (Higgsfield) além do mensal de 800.
-  // 21/10/2026 (dono): tetos de geração LIBERADOS só para os testes iniciais. Valores de produção: perAccount 6, perAccountLifetime 15, perFormLifetime 1.
-  sprite: { perAccount: 60, perAccountLifetime: 500, perFormLifetime: 20, globalMonth: 800, globalDay: 40 }
+  // 30/11/2026 (dono): fim da liberação dos testes iniciais (21/10), voltam os números de produção. Quem passou deles só deixa de
+  // gerar mais (a arte em cache continua); a liberação manual de uma forma (`sprite-admin.js`) segue funcionando para essas contas.
+  sprite: { perAccount: 6, perAccountLifetime: 15, perFormLifetime: 1, globalMonth: 800, globalDay: 40 }
 };
 var day = /* @__PURE__ */ __name((now = /* @__PURE__ */ new Date()) => now.toISOString().slice(0, 10), "day");
 function playerDayHint(request, now = /* @__PURE__ */ new Date()) {
@@ -8041,11 +8054,11 @@ async function indexarPontos(env, season, id, points) {
   }
 }
 __name(indexarPontos, "indexarPontos");
-async function podarIndice(env, season, ids3) {
-  if (!ids3.length) return;
+async function podarIndice(env, season, ids4) {
+  if (!ids4.length) return;
   const idx = await lerIndice2(env, season);
   let mudou = false;
-  for (const id of ids3) if (id in idx.p) {
+  for (const id of ids4) if (id in idx.p) {
     delete idx.p[id];
     mudou = true;
   }
@@ -9045,7 +9058,7 @@ var SIM_ELEMENTO_REVISADO = Object.freeze({
   sim_0170: { de: "industrial", para: "arcano" }
 });
 
-// ../../../nm-cache/node_modules/fflate/esm/browser.js
+// ../../nm-cache/node_modules/fflate/esm/browser.js
 var u8 = Uint8Array;
 var u16 = Uint16Array;
 var i32 = Int32Array;
@@ -10473,10 +10486,10 @@ function opsOf(ent) {
 }
 __name(opsOf, "opsOf");
 function podarOps(ops) {
-  const ids3 = Object.keys(ops);
-  if (ids3.length <= REGEN_OPS_KEEP) return ops;
-  ids3.sort((a, b) => (Number(ops[b]?.at) || 0) - (Number(ops[a]?.at) || 0));
-  return Object.fromEntries(ids3.slice(0, REGEN_OPS_KEEP).map((k) => [k, ops[k]]));
+  const ids4 = Object.keys(ops);
+  if (ids4.length <= REGEN_OPS_KEEP) return ops;
+  ids4.sort((a, b) => (Number(ops[b]?.at) || 0) - (Number(ops[a]?.at) || 0));
+  return Object.fromEntries(ids4.slice(0, REGEN_OPS_KEEP).map((k) => [k, ops[k]]));
 }
 __name(podarOps, "podarOps");
 function temPrimeiraGeracao(ent, formId) {
@@ -11390,23 +11403,23 @@ var GAUGE_SIM = Object.freeze({
 });
 function progressoDoDia(p, day2) {
   const taxa = FAIXA_P[p.faixa];
-  let dias2 = Math.max(0, Math.floor((dayStart(day2) - dayStart(SIM_ANCORA_DIA)) / DAY_MS));
+  let dias3 = Math.max(0, Math.floor((dayStart(day2) - dayStart(SIM_ANCORA_DIA)) / DAY_MS));
   let i2 = ESTAGIOS.indexOf(p.ancora.estagio);
   let pontos = p.ancora.pontos;
   while (i2 < 4) {
     const { teto, meta } = GAUGE_SIM[ESTAGIOS[i2]];
     const faltam = Math.ceil(Math.max(0, meta - pontos) / (taxa * teto));
-    if (dias2 < faltam) {
+    if (dias3 < faltam) {
       const estagio = ESTAGIOS[i2];
-      const atual = Math.min(meta, pontos + dias2 * taxa * teto);
+      const atual = Math.min(meta, pontos + dias3 * taxa * teto);
       const span = STAGE_FIRST_LEVEL[ESTAGIOS[i2 + 1]] - STAGE_FIRST_LEVEL[estagio];
       return { level: Math.min(STAGE_FIRST_LEVEL[estagio] + span - 1, STAGE_FIRST_LEVEL[estagio] + Math.floor(atual / meta * span)), stage: estagio };
     }
-    dias2 -= faltam;
+    dias3 -= faltam;
     pontos = 0;
     i2++;
   }
-  return { level: Math.min(MAX_LEVEL2, STAGE_FIRST_LEVEL.ultra + Math.floor(pontos + dias2 * taxa)), stage: "ultra" };
+  return { level: Math.min(MAX_LEVEL2, STAGE_FIRST_LEVEL.ultra + Math.floor(pontos + dias3 * taxa)), stage: "ultra" };
 }
 __name(progressoDoDia, "progressoDoDia");
 var SIM_FORMA_MAX = "ultra";
@@ -11767,6 +11780,21 @@ var CARTAS_GLOBAIS = [
       npc: "hexsmith"
     }
   },
+  // PRÉ-LANÇAMENTO (dono, 29/11/2026). Entregue de 30/11 12:00 BRT até o fim de 31/01/2027 às contas elegíveis; resgate no mesmo prazo.
+  {
+    id: "pre-lancamento-2026-11",
+    ativa: true,
+    desde: Date.UTC(2026, 10, 30, 15, 0),
+    ate: Date.UTC(2027, 1, 1, 3, 0),
+    betaTester: true,
+    carta: {
+      titlePt: "Obrigado, beta tester!",
+      titleEn: "Thank you, beta tester!",
+      bodyPt: "O pr\xE9-lan\xE7amento chegou! O beta se encerra em 01/12 e come\xE7a o acesso antecipado (early access), com b\xF4nus exclusivos. O lan\xE7amento oficial \xE9 em 01/01/2027. Por ter jogado o beta, voc\xEA ganha a skin de widget e a moldura de avatar de beta tester. Resgate at\xE9 31/01/2027. Al\xE9m disso, beta testers ter\xE3o acesso vital\xEDcio ao Soulmon, desde que n\xE3o deletem a conta.",
+      bodyEn: "Pre-launch is here! The beta ends on December 1 and early access begins, with exclusive bonuses. The official launch is on January 1, 2027. For playing the beta, you get the beta tester widget skin and avatar frame. Claim them by January 31, 2027. Also, beta testers get lifetime access to Soulmon, as long as they do not delete their account.",
+      npc: "mensageiro"
+    }
+  },
   // PRESENTE DE 50 CRÉDITOS (dono, 29/11/2026). `creditos` é a ÚNICA fonte do valor: nunca vem da carta gravada nem do cliente.
   // Entregue a quem abrir a caixa entre `desde` e `ate` (até 30/11 23:59 BRT); resgatável por `PRAZO_PRESENTE_MS` a partir da entrega.
   {
@@ -11789,10 +11817,50 @@ function presenteDe(mid) {
   return CARTAS_GLOBAIS.find((g) => g.ativa === true && (g.creditos ?? 0) > 0 && `global:${g.id}` === mid) ?? null;
 }
 __name(presenteDe, "presenteDe");
+function campanhaBetaDe(mid) {
+  return CARTAS_GLOBAIS.find((g) => g.ativa === true && g.betaTester === true && `global:${g.id}` === mid) ?? null;
+}
+__name(campanhaBetaDe, "campanhaBetaDe");
 function cartasGlobaisAtivas(now = Date.now()) {
   return CARTAS_GLOBAIS.filter((g) => g.ativa === true && now >= g.desde && now < g.ate).map((g) => ({ ...g.carta, mid: `global:${g.id}`, kind: "global" }));
 }
 __name(cartasGlobaisAtivas, "cartasGlobaisAtivas");
+
+// api/_betaTester.js
+var CORTE_DA_CONTA = Date.UTC(2026, 11, 1, 3, 0);
+var BETA_WIDGET_FRAME = "beta_tester";
+var BETA_AVATAR_FRAME = "beta-tester-moldura";
+var antesDoCorte = /* @__PURE__ */ __name((v) => typeof v === "number" && v > 0 && v < CORTE_DA_CONTA, "antesDoCorte");
+var CARTA_MID = "global:pre-lancamento-2026-11";
+async function contaDoBeta(env, kv2, saveId, now = Date.now()) {
+  if (now < CORTE_DA_CONTA) return true;
+  const save = await kv2.getWithMetadata?.(saveId);
+  if (save?.value && (antesDoCorte(save.metadata?.f) || antesDoCorte(save.metadata?.t))) return true;
+  const p = await getProfile(env, saveId);
+  return antesDoCorte(p?.createdAt) || antesDoCorte(p?.lastLoginAt);
+}
+__name(contaDoBeta, "contaDoBeta");
+var pedidoVitalicio = /* @__PURE__ */ __name((saveId) => `${GIFT_PROVIDER}:beta-lifetime:${saveId}`, "pedidoVitalicio");
+async function garantirVitalicio(env, saveId, now = Date.now()) {
+  if (!env?.DB || !env?.FIREBASE_PROJECT_ID || isSimuladoId(saveId) || !campanhaBetaDe(CARTA_MID)) return;
+  try {
+    const ent = await readEntitlement(env, saveId);
+    const orderId = pedidoVitalicio(saveId);
+    if (ent.accountDeletedAt || ent.consumedOrders.includes(orderId)) return;
+    if (!await contaDoBeta(env, kvOrThrow(env), saveId, now)) return;
+    await applyVerifiedPurchase(env, saveId, {
+      orderId,
+      grantTier: "paid",
+      grantCredits: 0,
+      provider: GIFT_PROVIDER,
+      productId: "beta-lifetime",
+      purchaseToken: null
+    });
+  } catch (err2) {
+    console.warn(JSON.stringify({ event: "beta.lifetime.failed", saveIdPrefix: String(saveId).slice(0, 8), error: err2?.message ?? String(err2) }));
+  }
+}
+__name(garantirVitalicio, "garantirVitalicio");
 
 // api/_mensageiro.js
 var QUEUE_MAX = 30;
@@ -11811,6 +11879,7 @@ function sanitizeMail(m) {
   const bodyEn = texto(m.bodyEn, 400);
   if (!mid || !bodyPt || !bodyEn) return null;
   const presente = m.kind === "global" ? presenteDe(mid) : null;
+  const beta = m.kind === "global" ? campanhaBetaDe(mid) : null;
   return {
     mid,
     bodyPt,
@@ -11821,6 +11890,7 @@ function sanitizeMail(m) {
     emblems: inteiro(m.emblems, MAIL_EMBLEMS_MAX),
     ...MAIL_ITEMS.has(m.item) ? { item: m.item } : {},
     ...presente ? { credits: presente.creditos } : {},
+    ...beta ? { widgetFrame: BETA_WIDGET_FRAME, avatarFrame: BETA_AVATAR_FRAME } : {},
     at: inteiro(m.at, Number.MAX_SAFE_INTEGER),
     read: m.read === true || inteiro(m.claimedAt, Number.MAX_SAFE_INTEGER) > 0,
     claimedAt: inteiro(m.claimedAt, Number.MAX_SAFE_INTEGER),
@@ -11844,14 +11914,19 @@ var tituloDe = /* @__PURE__ */ __name((corpo) => {
   const f = corpo.split(/(?<=[.!?])\s/)[0] || corpo;
   return f.length > 60 ? `${f.slice(0, 57)}...` : f;
 }, "tituloDe");
-var pendingReward = /* @__PURE__ */ __name((m) => (m.bits > 0 || m.emblems > 0 || m.credits > 0 || !!m.item) && !m.claimedAt, "pendingReward");
+var pendingReward = /* @__PURE__ */ __name((m) => (m.bits > 0 || m.emblems > 0 || m.credits > 0 || !!m.item || !!m.avatarFrame) && !m.claimedAt, "pendingReward");
+var betaVencido = /* @__PURE__ */ __name((m, now) => {
+  if (!m.avatarFrame || m.claimedAt) return false;
+  const c = campanhaBetaDe(m.mid);
+  return !c || now >= c.ate;
+}, "betaVencido");
 var presenteVencido = /* @__PURE__ */ __name((m, now) => {
   if (!(m.credits > 0) || m.claimedAt) return false;
   const p = presenteDe(m.mid);
   return !p || now >= Math.min(m.at, p.ate) + PRAZO_PRESENTE_MS;
 }, "presenteVencido");
 var podePagarPresente = /* @__PURE__ */ __name((env) => !!env?.DB && !!env?.FIREBASE_PROJECT_ID, "podePagarPresente");
-var expirada = /* @__PURE__ */ __name((m, now) => presenteVencido(m, now) || !pendingReward(m) && m.at > 0 && now - Math.max(m.at, m.claimedAt) > MAIL_TTL_MS, "expirada");
+var expirada = /* @__PURE__ */ __name((m, now) => presenteVencido(m, now) || betaVencido(m, now) || !pendingReward(m) && m.at > 0 && now - Math.max(m.at, m.claimedAt) > MAIL_TTL_MS, "expirada");
 function cortar(q) {
   const out = [...q];
   while (out.length > QUEUE_MAX) {
@@ -11961,7 +12036,12 @@ async function readMail(env, kv2, id, now = Date.now()) {
   if (!isSimuladoId(id)) {
     for (const g of cartasGlobaisAtivas(now)) {
       if (rec.done.includes(g.mid) || rec.q.some((m) => m.mid === g.mid)) continue;
-      if (presenteDe(g.mid) && !podePagarPresente(env)) continue;
+      const beta = campanhaBetaDe(g.mid);
+      if ((presenteDe(g.mid) || beta) && !podePagarPresente(env)) continue;
+      if (beta && !await contaDoBeta(env, kv2, id, now).catch((err2) => {
+        falhaDaCarta("readMail.beta", id)(err2);
+        return false;
+      })) continue;
       const msg = sanitizeMail({ ...g, at: now });
       if (!msg) continue;
       msg.read = false;
@@ -12005,7 +12085,7 @@ __name(reivindicar, "reivindicar");
 async function claimMail(kv2, id, mids, now = Date.now(), db, env) {
   const rec = await ler(kv2, id);
   const alvo = mids === null ? null : alvoDe(mids);
-  const candidatas = rec.q.filter((m) => pendingReward(m) && (!alvo || alvo.has(m.mid)) && !(m.credits > 0 && (!podePagarPresente(env) || isSimuladoId(id) || presenteVencido(m, now))));
+  const candidatas = rec.q.filter((m) => pendingReward(m) && (!alvo || alvo.has(m.mid)) && !((m.credits > 0 || m.avatarFrame) && (!podePagarPresente(env) || isSimuladoId(id) || presenteVencido(m, now) || betaVencido(m, now))));
   if (!candidatas.length) return [];
   const ganhas = /* @__PURE__ */ new Set();
   for (const m of candidatas.filter((c) => c.credits > 0)) {
@@ -12021,7 +12101,20 @@ async function claimMail(kv2, id, mids, now = Date.now(), db, env) {
     if (!duplicate) ganhas.add(m.mid);
   }
   const reivindicadas = [];
-  for (const m of candidatas.filter((c) => !(c.credits > 0))) {
+  for (const m of candidatas.filter((c) => c.avatarFrame)) {
+    const { ent, duplicate } = await applyVerifiedPurchase(env, id, {
+      orderId: `${GIFT_PROVIDER}:${m.mid.slice("global:".length)}:${id}`,
+      grantTier: null,
+      grantCredits: 0,
+      grantFrame: m.widgetFrame,
+      grantAvatarFrame: m.avatarFrame,
+      provider: GIFT_PROVIDER,
+      productId: m.mid,
+      purchaseToken: null
+    });
+    if (!duplicate || ent.avatarFrames?.includes(m.avatarFrame)) ganhas.add(m.mid);
+  }
+  for (const m of candidatas.filter((c) => !(c.credits > 0) && !c.avatarFrame)) {
     if (!db || await reivindicar(db, id, m.mid, now)) {
       ganhas.add(m.mid);
       reivindicadas.push(m.mid);
@@ -12031,7 +12124,7 @@ async function claimMail(kv2, id, mids, now = Date.now(), db, env) {
   const resgatadas = new Set(candidatas.map((m) => m.mid));
   rec.q = rec.q.map((m) => {
     if (!resgatadas.has(m.mid)) return m;
-    if (ganhas.has(m.mid)) granted.push({ mid: m.mid, titlePt: m.titlePt, titleEn: m.titleEn, bits: m.bits, emblems: m.emblems, ...m.credits ? { credits: m.credits } : {}, ...m.item ? { item: m.item } : {} });
+    if (ganhas.has(m.mid)) granted.push({ mid: m.mid, titlePt: m.titlePt, titleEn: m.titleEn, bits: m.bits, emblems: m.emblems, ...m.credits ? { credits: m.credits } : {}, ...m.avatarFrame ? { widgetFrame: m.widgetFrame, avatarFrame: m.avatarFrame } : {}, ...m.item ? { item: m.item } : {} });
     return { ...m, read: true, claimedAt: now };
   });
   try {
@@ -12599,26 +12692,26 @@ async function presentesPendentes(env, gid, to, members, hoje) {
   return lista2.sort((a, b) => a.day < b.day ? -1 : a.day > b.day ? 1 : 0);
 }
 __name(presentesPendentes, "presentesPendentes");
-async function resgatarPresente(env, gid, to, members, from, day2, hoje, ids3 = {}) {
+async function resgatarPresente(env, gid, to, members, from, day2, hoje, ids4 = {}) {
   const { claimed } = await lerResgatados(env, gid, to);
   const id = idDoPresente(from, day2);
   const ja = claimed.find((c) => c.id === id);
   if (ja) return { ok: true, item: ja.item, receipt: ja.receipt, repeat: true };
   const p = (await presentesPendentes(env, gid, to, members, hoje)).find((x2) => x2.from === from && x2.day === day2);
   if (!p) return { ok: false };
-  const receipt = `${gid}|${ids3[to] ?? "me"}|${ids3[from] ?? "x"}|${day2}`;
+  const receipt = `${gid}|${ids4[to] ?? "me"}|${ids4[from] ?? "x"}|${day2}`;
   await kvOrThrow(env).put(presInKey(gid, to), JSON.stringify({ v: 1, claimed: [...claimed, { id, item: p.item, receipt }].slice(-PRESENTE_RESGATADOS_MAX) }), { expirationTtl: PRACA_TTL });
   return { ok: true, item: p.item, receipt };
 }
 __name(resgatarPresente, "resgatarPresente");
-async function vistaDaPraca(env, gid, eu, members, ids3, hoje) {
+async function vistaDaPraca(env, gid, eu, members, ids4, hoje) {
   const praca = await lerPraca(env, gid);
   const pend = await presentesPendentes(env, gid, eu, members, hoje);
   const enviados = await enviadosHoje(env, gid, eu, members, hoje);
   return {
-    slots: praca.slots.map((s, i2) => s ? { slot: i2, item: s.item, by: s.by && ids3[s.by] ? ids3[s.by] : null, mine: s.by === eu } : { slot: i2, item: null, by: null, mine: false }),
-    gifts: pend.map((p) => ({ from: ids3[p.from], day: p.day, item: p.item, id: `${ids3[p.from]}|${p.day}` })),
-    mine: { sentToday: enviados.map((s) => ids3[s]) }
+    slots: praca.slots.map((s, i2) => s ? { slot: i2, item: s.item, by: s.by && ids4[s.by] ? ids4[s.by] : null, mine: s.by === eu } : { slot: i2, item: null, by: null, mine: false }),
+    gifts: pend.map((p) => ({ from: ids4[p.from], day: p.day, item: p.item, id: `${ids4[p.from]}|${p.day}` })),
+    mine: { sentToday: enviados.map((s) => ids4[s]) }
   };
 }
 __name(vistaDaPraca, "vistaDaPraca");
@@ -12664,8 +12757,8 @@ function estacaoDoDia(day2) {
   return { key: `${anoDaEstacao}-${estacao}`, estacao, especie: ESTACOES[estacao].especie, ano: anoDaEstacao };
 }
 __name(estacaoDoDia, "estacaoDoDia");
-function arvoreDe(primeiroAno, ano) {
-  const nivel = Math.min(ARVORE_NIVEL_MAX, Math.max(1, 1 + ano - primeiroAno));
+function arvoreDe(completas, ano) {
+  const nivel = Math.min(ARVORE_NIVEL_MAX, 1 + (completas ?? []).filter((a) => a < ano).length);
   return { nivel, tier: Math.min(ARVORE_TIER_MAX, nivel) };
 }
 __name(arvoreDe, "arvoreDe");
@@ -12736,26 +12829,27 @@ async function gravarMembro(env, gid, save, m) {
   return m;
 }
 __name(gravarMembro, "gravarMembro");
-async function lerArvores(env, gid) {
-  const r = parse4(await kvOrThrow(env).get(arvoresKey(gid)));
+async function lerCompletas(env, gid) {
+  const c = parse4(await kvOrThrow(env).get(arvoresKey(gid)))?.completas;
   const out = {};
-  for (const [k, v] of Object.entries(r ?? {})) {
-    const e = migrarEspecie(k);
-    if (ESPECIES.includes(e) && Number.isInteger(v)) out[e] = out[e] === void 0 ? v : Math.min(out[e], v);
-  }
+  for (const e of ESPECIES) if (Array.isArray(c?.[e])) out[e] = [...new Set(c[e].filter(Number.isInteger))].sort((x2, y) => x2 - y);
   return out;
 }
-__name(lerArvores, "lerArvores");
+__name(lerCompletas, "lerCompletas");
+async function registrarCompleta(env, gid, planta) {
+  const ano = +planta.season.slice(0, 4);
+  const completas = await lerCompletas(env, gid);
+  if (completas[planta.species]?.includes(ano)) return;
+  completas[planta.species] = [...completas[planta.species] ?? [], ano].sort((x2, y) => x2 - y);
+  const raw = parse4(await kvOrThrow(env).get(arvoresKey(gid)));
+  await kvOrThrow(env).put(arvoresKey(gid), JSON.stringify({ ...raw, completas }));
+}
+__name(registrarCompleta, "registrarCompleta");
 async function plantar(env, gid, save, hoje) {
   const est = estacaoDoDia(hoje);
   const atual = await lerPlanta(env, gid);
   if (atual && atual.season === est.key) return { ok: false, reason: "already-planted" };
-  const arvores = await lerArvores(env, gid);
-  const primeiro = arvores[est.especie] ?? est.ano;
-  if (arvores[est.especie] === void 0) {
-    await kvOrThrow(env).put(arvoresKey(gid), JSON.stringify({ ...arvores, [est.especie]: est.ano }), { expirationTtl: PLANTIO_TTL });
-  }
-  const { nivel, tier } = arvoreDe(primeiro, est.ano);
+  const { nivel, tier } = arvoreDe((await lerCompletas(env, gid))[est.especie], est.ano);
   const planta = { v: 1, season: est.key, species: est.especie, plantedDay: hoje, by: save, nivel, tier };
   await kvOrThrow(env).put(plantioKey(gid), JSON.stringify(planta), { expirationTtl: PLANTIO_TTL });
   return { ok: true, planta };
@@ -12764,11 +12858,14 @@ __name(plantar, "plantar");
 async function estado(env, g, hoje) {
   const planta = await lerPlanta(env, g.id);
   const est = estacaoDoDia(hoje);
-  if (!planta || planta.season !== est.key) return { est, planta: null };
+  if (!planta) return { est, planta: null };
   const membros = g.members.map((m) => ({ save: m, desde: g.desde?.[m] }));
   const lidos = await Promise.all(g.members.map((m) => lerMembro(env, g.id, m)));
   const membro = Object.fromEntries(g.members.map((m, i2) => [m, lidos[i2]]));
-  return { est, planta, membros, membro, cresc: avaliarCrescimento({ plantedDay: planta.plantedDay, today: hoje, membros, membro }) };
+  const cresc = avaliarCrescimento({ plantedDay: planta.plantedDay, today: hoje, membros, membro });
+  if (cresc.mature) await registrarCompleta(env, g.id, planta);
+  if (planta.season !== est.key) return { est, planta: null };
+  return { est, planta, membros, membro, cresc };
 }
 __name(estado, "estado");
 async function regar(env, g, save, hoje) {
@@ -12863,15 +12960,15 @@ async function colher(env, g, save, hoje) {
   return { ok: true, fruit, week: semana, receipt };
 }
 __name(colher, "colher");
-function tarefaDe(m, hoje, c) {
-  if (c.mature || m.sorteio?.day !== hoje) return null;
-  if (m.sorteio.kind === "water") return m.water.includes(hoje) ? null : "water";
+function tarefaDe(g, m, eu, hoje, c) {
+  if (c.mature) return null;
+  if (funcaoDeHoje(g, m, eu, hoje) === "water") return m.water.includes(hoje) ? null : "water";
   return m.prot.includes(hoje) || c.todayProtected ? null : "protect";
 }
 __name(tarefaDe, "tarefaDe");
 async function vistaDoPlantio(env, g, eu, hoje) {
   const s = await estado(env, g, hoje);
-  const base = { season: s.est.estacao, seasonKey: s.est.key, species: s.est.especie, planted: !!s.planta };
+  const base = { season: s.est.estacao, seasonKey: s.est.key, species: s.est.especie, planted: !!s.planta, completed: await lerCompletas(env, g.id) };
   if (!s.planta) return { ...base, canPlant: true, stage: 0, mature: false, level: null, tier: null, today: { waterOk: false, protectedToday: false }, mine: { wateredToday: false, canHarvest: false } };
   const c = s.cresc;
   const mine = s.membro[eu] ?? normalizarMembro(null);
@@ -12888,7 +12985,7 @@ async function vistaDoPlantio(env, g, eu, hoje) {
     progressDays: c.cared,
     totalDays: PLANTIO_DIAS,
     underAttack: !c.mature && !c.todayProtected,
-    mine: { wateredToday: mine.water.includes(hoje), canHarvest: c.mature && !mine.harvest.includes(semanaDoDia(hoje)), task: tarefaDe(mine, hoje, c), canDraw: !c.mature && mine.sorteio?.day !== hoje }
+    mine: { wateredToday: mine.water.includes(hoje), canHarvest: c.mature && !mine.harvest.includes(semanaDoDia(hoje)), task: tarefaDe(g, mine, eu, hoje, c), canDraw: !c.mature && mine.sorteio?.day !== hoje }
   };
 }
 __name(vistaDoPlantio, "vistaDoPlantio");
@@ -13921,12 +14018,12 @@ function haFeiraDeVerdade(save, hoje, bonusPct = 0) {
 __name(haFeiraDeVerdade, "haFeiraDeVerdade");
 var ordenar2 = /* @__PURE__ */ __name((lista2, semente, rotulo) => [...lista2].sort((a, b) => hash324(`${semente}:${rotulo}:${a.id}`) - hash324(`${semente}:${rotulo}:${b.id}`) || (a.id < b.id ? -1 : 1)), "ordenar");
 function candidatosHex() {
-  const ids3 = [
+  const ids4 = [
     ...SPECIAL_FAMILIES.map((f) => `coroa:${f}`),
     ...HEX_STRIKES.map((v) => `luvas:${v}`),
     ...["amuleto", "garra", "couraca"].flatMap((s) => COUNTER_RING.map((e) => `${s}:${e}`))
   ];
-  return ids3.filter((id) => parseHexItem(id)).map((id) => ({ id, tipo: "hex", preco: hexCost(id)?.bits ?? 0 }));
+  return ids4.filter((id) => parseHexItem(id)).map((id) => ({ id, tipo: "hex", preco: hexCost(id)?.bits ?? 0 }));
 }
 __name(candidatosHex, "candidatosHex");
 function sortearFeiraLoja(save, hoje, possuidos = /* @__PURE__ */ new Set(), bonusPct = 0) {
@@ -14260,13 +14357,13 @@ async function vistaDaGuilda(env, g, euSave, hoje = (/* @__PURE__ */ new Date())
   const cartoes = await lerCartoes(env, g, /* @__PURE__ */ new Date(), cartoesProntos ?? {});
   const cart = g.members.map((m) => cartoes[m]);
   const buffs = await vistaDosBuffs(env, g, cartoes);
-  const dias2 = cart.map((c, i2) => {
+  const dias3 = cart.map((c, i2) => {
     const proprios = checkinsDoCartao(c, semana);
     return proprios.length > 0 ? proprios : g.checkins?.[g.members[i2]] || [];
   });
   const fios = cart.map(fioDoCartao);
   const firmou = fios.map((f) => !!f?.days?.includes(hoje));
-  const veio = dias2.map((d, i2) => d.includes(hoje) || firmou[i2]);
+  const veio = dias3.map((d, i2) => d.includes(hoje) || firmou[i2]);
   const membros = await Promise.all(g.members.map(async (m, i2) => {
     const memberId = await idOpacoDoMembro(env, g.id, m);
     return {
@@ -14335,9 +14432,9 @@ async function vistaDaGuilda(env, g, euSave, hoje = (/* @__PURE__ */ new Date())
     // de tipos, em lote, sem quem nem quantos.
     gestures: size < GESTO_TIPO_MIN_MEMBROS ? [] : GUILD_GESTURES.filter((k) => recebidos.has(k)),
     gestureReceived: recebidos.size > 0 ? true : null,
-    // A CASA (PR2): só estágio, `perto` e os slots de item. Nunca pontos, limiares nem doação por pessoa.
+    // A CASA (PR2): estágio, `perto`, progresso do clã até o próximo estágio e os slots. Nunca doação por pessoa.
     casa: {
-      ...(({ stage: stage2, stageIndex: stageIndex2, perto: perto2 }) => ({ nivel: stage2, nivelIndex: stageIndex2, perto: perto2 }))(casaStageFor(totalDaCasa(g, cartoes))),
+      ...(({ stage: stage2, stageIndex: stageIndex2, perto: perto2, progresso }) => ({ nivel: stage2, nivelIndex: stageIndex2, perto: perto2, progresso }))(casaStageFor(totalDaCasa(g, cartoes))),
       // W14b: o TOTAL de Bits doados ao clã (um número do clã, nunca por pessoa).
       bitsTotal: bitsDaCasa(g, cartoes),
       slots: g.members.flatMap((m, i2) => {
@@ -14674,10 +14771,10 @@ async function handleGuild({ request, env }) {
     const g = await grupoDe(env, id, semana);
     if (!g) return erro("no {g}", 404);
     const hoje2 = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
-    const ids3 = {};
-    for (const m of g.members) ids3[m] = await idOpacoDoMembro(env, g.id, m);
-    const salvoDe = /* @__PURE__ */ __name((opaco) => g.members.find((m) => ids3[m] === opaco), "salvoDe");
-    const praca = /* @__PURE__ */ __name(async () => vistaDaPraca(env, g.id, id, g.members, ids3, hoje2), "praca");
+    const ids4 = {};
+    for (const m of g.members) ids4[m] = await idOpacoDoMembro(env, g.id, m);
+    const salvoDe = /* @__PURE__ */ __name((opaco) => g.members.find((m) => ids4[m] === opaco), "salvoDe");
+    const praca = /* @__PURE__ */ __name(async () => vistaDaPraca(env, g.id, id, g.members, ids4, hoje2), "praca");
     const plantio = /* @__PURE__ */ __name(async () => vistaDoPlantio(env, g, id, hoje2), "plantio");
     const conflito = /* @__PURE__ */ __name((r) => erro(r.reason.replace(/-/g, " "), r.reason === "no-plant" ? 404 : 409), "conflito");
     if (action === "claPraca") return json15({ praca: await praca() });
@@ -14698,7 +14795,7 @@ async function handleGuild({ request, env }) {
       const [de, dia2] = String(body.giftId ?? "").split("|");
       const origem = salvoDe(de);
       if (!origem || !dia2) return erro("nothing to claim", 404);
-      const r = await resgatarPresente(env, g.id, id, g.members, origem, dia2, hoje2, ids3);
+      const r = await resgatarPresente(env, g.id, id, g.members, origem, dia2, hoje2, ids4);
       if (!r.ok) return erro("nothing to claim", 404);
       return json15({ claimed: { item: r.item, receipt: r.receipt }, praca: await praca() });
     }
@@ -15017,8 +15114,8 @@ function isDayCompleteInSave(state, day2) {
   const acts = Array.isArray(state.activities) ? state.activities : [];
   for (const a of acts) {
     if (!a || typeof a !== "object") continue;
-    const dias2 = Array.isArray(a.weekDays) ? a.weekDays : [];
-    if (dias2.length > 0 && !dias2.includes(wd)) continue;
+    const dias3 = Array.isArray(a.weekDays) ? a.weekDays : [];
+    if (dias3.length > 0 && !dias3.includes(wd)) continue;
     if (dateOf(a.lastCompletedDate) !== day2) return false;
   }
   return true;
@@ -15588,7 +15685,11 @@ var FRAME_IDS = /* @__PURE__ */ new Set([
   "frame-ruinas-concreto-e-vergalhao",
   "frame-ruinas-sucata-florida",
   // Conjunto Fundador (23/11/2026): moldura de concessão (2º dia com tarefa). Espelho de `fundadorCatalogo.ts`.
-  "founder-moldura"
+  "founder-moldura",
+  // Beta tester (pré-lançamento): a POSSE vive no entitlement (`_betaTester.js`); o save e o perfil sem posse perdem o id.
+  "beta-tester-moldura",
+  // Prêmio do early access (29/11/2026, 7 dias ativos). Espelho de `earlyAccessCatalogo.ts`.
+  "ea-moldura"
 ]);
 function frameIdOrNull(raw) {
   return typeof raw === "string" && FRAME_IDS.has(raw) ? raw : null;
@@ -15672,28 +15773,28 @@ async function recordMissionEvent(store, saveId, kind, dia, nowMs = Date.now()) 
     await store.put(key(saveId, week, kind), JSON.stringify({ ...atual, [iso]: n + 1 }), { expirationTtl: LEDGER_TTL });
     return true;
   }
-  const dias2 = (
+  const dias3 = (
     /** @type {string[]} */
     atual
   );
-  if (dias2.includes(iso)) return false;
-  await store.put(key(saveId, week, kind), JSON.stringify([...dias2, iso].sort()), { expirationTtl: LEDGER_TTL });
+  if (dias3.includes(iso)) return false;
+  await store.put(key(saveId, week, kind), JSON.stringify([...dias3, iso].sort()), { expirationTtl: LEDGER_TTL });
   return true;
 }
 __name(recordMissionEvent, "recordMissionEvent");
 async function recordJournalDays(store, saveId, caderno, nowMs = Date.now()) {
   if (!Array.isArray(caderno)) return;
-  const dias2 = /* @__PURE__ */ new Set();
+  const dias3 = /* @__PURE__ */ new Set();
   for (const e of caderno) {
     const d = isObj(e) ? toIsoDay(e.day) : null;
-    if (d && diaAceito(d, nowMs, true)) dias2.add(d);
+    if (d && diaAceito(d, nowMs, true)) dias3.add(d);
   }
-  for (const d of dias2) await recordMissionEvent(store, saveId, "j", d, nowMs);
+  for (const d of dias3) await recordMissionEvent(store, saveId, "j", d, nowMs);
 }
 __name(recordJournalDays, "recordJournalDays");
-async function confirmadoSemana(store, saveId, week, ids3) {
+async function confirmadoSemana(store, saveId, week, ids4) {
   const out = {};
-  for (const id of ids3) {
+  for (const id of ids4) {
     const { kind } = WEEKLY_VALIDATED[id];
     const r = await lerRazao(store, saveId, week, kind);
     out[id] = kind === "g" ? Object.values(r).reduce((a, n) => a + n, 0) : r.length;
@@ -15716,8 +15817,8 @@ async function enforceWeeklyMissions(store, saveId, incoming, gravado) {
     else delete counts[LEGACY_WEEKLY];
   }
   claimed = claimed.filter((x2) => x2 !== LEGACY_WEEKLY || baseClaimed.includes(LEGACY_WEEKLY));
-  const ids3 = Object.keys(WEEKLY_VALIDATED).filter((id) => cnt(counts, id) > 0 || claimed.includes(id));
-  const confirmado = ids3.length ? await confirmadoSemana(store, saveId, incoming.week, ids3) : {};
+  const ids4 = Object.keys(WEEKLY_VALIDATED).filter((id) => cnt(counts, id) > 0 || claimed.includes(id));
+  const confirmado = ids4.length ? await confirmadoSemana(store, saveId, incoming.week, ids4) : {};
   const legado = /* @__PURE__ */ __name((id) => id === "gift-sent" ? cnt(baseCounts, LEGACY_WEEKLY) : 0, "legado");
   for (const id of Object.keys(WEEKLY_VALIDATED)) {
     const { target } = WEEKLY_VALIDATED[id];
@@ -16131,6 +16232,8 @@ async function handleCommunity(context) {
         }
       }
     }
+    let frameId = "frameId" in body ? frameIdOrNull(body.frameId) : frameIdOrNull(prev.frameId);
+    if (frameId === BETA_AVATAR_FRAME && !(await readEntitlement(env, id)).avatarFrames?.includes(BETA_AVATAR_FRAME)) frameId = null;
     const profile = {
       id,
       name: apelidoFinal || sanitizarNomeDeGuilda(prev.name) || "An\xF4nimo",
@@ -16139,7 +16242,7 @@ async function handleCommunity(context) {
       // Foto e moldura (Tarefa C): so IDs das listas fechadas. Ausencia herda o gravado (cliente antigo nao apaga);
       // `null` explicito limpa (volta ao padrao do NPC / sem moldura).
       avatarId: "avatarId" in body ? avatarIdOrNull(body.avatarId) : avatarIdOrNull(prev.avatarId),
-      frameId: "frameId" in body ? frameIdOrNull(body.frameId) : frameIdOrNull(prev.frameId),
+      frameId,
       // Linha de arte (D-60): só id de lista fechada (`_artLine.js`); ausência herda o gravado, `null` limpa.
       artLine: "artLine" in body ? artLineOrNull(body.artLine) : artLineOrNull(prev.artLine),
       // URL do sprite gerado pelo jogador (`/api/sprite-image?k=...` ou allowlist CDN): ausência herda o gravado, `null` limpa.
@@ -17028,10 +17131,10 @@ async function handleCommunity(context) {
   }
   if (action === "mailSend" && method === "POST") {
     if (!env.SEASON_ADMIN_KEY || !secretEquals(body.adminKey, env.SEASON_ADMIN_KEY)) return json3({ error: "unauthorized" }, 401);
-    const ids3 = body.ids;
-    if (!Array.isArray(ids3) || ids3.length === 0 || ids3.length > 100 || !ids3.every((x2) => typeof x2 === "string" && x2.length <= 80)) return json3({ error: "invalid ids" }, 400);
+    const ids4 = body.ids;
+    if (!Array.isArray(ids4) || ids4.length === 0 || ids4.length > 100 || !ids4.every((x2) => typeof x2 === "string" && x2.length <= 80)) return json3({ error: "invalid ids" }, 400);
     let sent = 0;
-    for (const alvo of ids3) if (await enqueueMail(env, kvOrThrow(env), alvo, { ...body.mail, at: Date.now() })) sent++;
+    for (const alvo of ids4) if (await enqueueMail(env, kvOrThrow(env), alvo, { ...body.mail, at: Date.now() })) sent++;
     return json3({ ok: true, sent });
   }
   if (action === "trophies" && method === "GET") {
@@ -17876,6 +17979,7 @@ async function onRequestGetBruto({ request, env }) {
   if (!kv(env)) return json5({ error: "Storage not bound" }, 500);
   const auth = await authorizeSaveAccess(request, env, saveId);
   if (!auth.ok) return json5({ error: auth.reason }, authStatus(auth));
+  await garantirVitalicio(env, saveId);
   const { ent } = await auditRefunds(env, saveId, (order) => {
     if (order.provider === COURTESY_PROVIDER) return Promise.resolve(false);
     if (order.provider !== "steam") {
@@ -19191,8 +19295,8 @@ async function ackReport(env, saveId, reportId, now = Date.now()) {
 __name(ackReport, "ackReport");
 async function listByAccount(env, saveId, max2 = 5) {
   const page = await kvOrThrow(env).list({ prefix: `${REVIEW_BY_PREFIX}${saveId}:`, limit: 50 });
-  const ids3 = page.keys.map((k) => k.name.slice(`${REVIEW_BY_PREFIX}${saveId}:`.length)).filter((i2) => ID_RE2.test(i2));
-  const reports = (await Promise.all(ids3.map((i2) => readReport(env, i2)))).filter(Boolean);
+  const ids4 = page.keys.map((k) => k.name.slice(`${REVIEW_BY_PREFIX}${saveId}:`.length)).filter((i2) => ID_RE2.test(i2));
+  const reports = (await Promise.all(ids4.map((i2) => readReport(env, i2)))).filter(Boolean);
   return reports.sort((a, b) => b.createdAt - a.createdAt).slice(0, max2);
 }
 __name(listByAccount, "listByAccount");
@@ -20276,9 +20380,65 @@ async function onRequestPost11({ request, env }) {
 }
 __name(onRequestPost11, "onRequestPost");
 
+// api/_earlyAccess.js
+var EA_INICIO_MS = Date.UTC(2026, 11, 1, 3);
+var EA_FIM_MS = Date.UTC(2027, 0, 1, 3);
+var EA_ATRASO_DIAS = 3;
+var FOLGA_RELOGIO_MS = 10 * 60 * 1e3;
+var EA_MARCOS = [
+  { dias: 3, premio: "ea-fundo", campo: "ownedBackgrounds" },
+  { dias: 7, premio: "ea-moldura", campo: "ownedFrames" },
+  { dias: 14, premio: "ea_dezembro", campo: "widgetFramesOwned" },
+  { dias: 21, premio: "furn-ea-farol", campo: "ownedFurniture" }
+];
+var EA_PREMIOS = EA_MARCOS.map((m) => m.premio);
+var DIA = /^2026-12-(0[1-9]|[12]\d|3[01])$/;
+var diaBrasilia = /* @__PURE__ */ __name((ms) => new Date(ms - 3 * 36e5).toISOString().slice(0, 10), "diaBrasilia");
+var dias = /* @__PURE__ */ __name((v) => Array.isArray(v) ? v.filter((d) => typeof d === "string" && DIA.test(d)) : [], "dias");
+var ids2 = /* @__PURE__ */ __name((v) => Array.isArray(v) ? EA_PREMIOS.filter((id) => v.includes(id)) : [], "ids");
+function diasDoSave(state, agora) {
+  const piso = diaBrasilia(agora - EA_ATRASO_DIAS * 864e5);
+  const out = [];
+  const instantes = [
+    ...Array.isArray(state.completedTasks) ? state.completedTasks.map((t) => t?.completedAt) : [],
+    ...Array.isArray(state.activityLog) ? state.activityLog : []
+  ];
+  for (const raw of instantes) {
+    if (typeof raw !== "string") continue;
+    const ms = Date.parse(raw);
+    if (!(ms >= EA_INICIO_MS && ms < EA_FIM_MS && ms <= agora + FOLGA_RELOGIO_MS)) continue;
+    const d = diaBrasilia(ms);
+    if (d >= piso) out.push(d);
+  }
+  return out;
+}
+__name(diasDoSave, "diasDoSave");
+function enforceEarlyAccess(state, gravado, agora) {
+  const d = [.../* @__PURE__ */ new Set([...dias(gravado?.eaDias), ...agora >= EA_INICIO_MS ? diasDoSave(state, agora) : []])].sort();
+  const antes = ids2(gravado?.eaPremios);
+  const premios2 = EA_MARCOS.filter((m) => antes.includes(m.premio) || d.length >= m.dias).map((m) => m.premio);
+  const avisados = EA_PREMIOS.filter((id) => premios2.includes(id) && (ids2(state.eaAvisados).includes(id) || ids2(gravado?.eaAvisados).includes(id)));
+  for (const { premio, campo } of EA_MARCOS) {
+    const lista2 = Array.isArray(state[campo]) ? state[campo] : void 0;
+    if (premios2.includes(premio)) {
+      if (!lista2?.includes(premio)) state[campo] = [...lista2 ?? [], premio];
+    } else if (lista2?.includes(premio)) state[campo] = lista2.filter((x2) => x2 !== premio);
+  }
+  if (d.length) state.eaDias = d;
+  else delete state.eaDias;
+  if (premios2.length) state.eaPremios = premios2;
+  else delete state.eaPremios;
+  if (avisados.length) state.eaAvisados = avisados;
+  else delete state.eaAvisados;
+  const info = agora >= EA_INICIO_MS || d.length ? { dias: d, premios: premios2 } : null;
+  return { state, info };
+}
+__name(enforceEarlyAccess, "enforceEarlyAccess");
+
 // api/_widgetFrames.js
+var SKINS_DE_WIDGET = EA_MARCOS.filter((m) => m.campo === "widgetFramesOwned").map((m) => m.premio);
 function onlyCatalogFrames(raw) {
-  return Array.isArray(raw) ? [...new Set(raw.filter((v) => typeof v === "string" && COUNTER_RING.includes(v)))] : [];
+  return Array.isArray(raw) ? [...new Set(raw.filter((v) => typeof v === "string" && (COUNTER_RING.includes(v) || SKINS_DE_WIDGET.includes(v))))] : [];
 }
 __name(onlyCatalogFrames, "onlyCatalogFrames");
 function evolutionFrameOf(state) {
@@ -20413,7 +20573,7 @@ var MATERIAL_IDS = [
 var BUILDING_RE = /^(jogos|exploracao|forja|arena|laboratorio|hall)\.[a-z]{1,24}$/;
 var MAX_LIST = 20;
 var has5 = /* @__PURE__ */ __name((o, k) => Object.prototype.hasOwnProperty.call(o, k), "has");
-function ids2(v) {
+function ids3(v) {
   const out = [];
   if (Array.isArray(v)) {
     for (const raw of v) {
@@ -20424,7 +20584,7 @@ function ids2(v) {
   }
   return out;
 }
-__name(ids2, "ids");
+__name(ids3, "ids");
 function sanitizeBuildingQuests(raw) {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return void 0;
   const r = (
@@ -20441,8 +20601,8 @@ function sanitizeBuildingQuests(raw) {
     const v = has5(m, id) ? m[id] : void 0;
     if (typeof v === "number" && Number.isFinite(v) && v > 0) materials[id] = Math.min(MATERIAL_CAP, Math.floor(v));
   }
-  const visited = ids2(r.visited);
-  const claimed = ids2(r.claimed);
+  const visited = ids3(r.visited);
+  const claimed = ids3(r.claimed);
   for (const c of claimed) if (!visited.includes(c)) visited.push(c);
   return { day: r.day, visited, claimed, materials };
 }
@@ -21108,14 +21268,14 @@ __name(enforceEssences, "enforceEssences");
 var FUNDADOR_PREMIOS = ["founder-fundo", "founder-moldura", "founder-retrato", "furn-cristal-fundador"];
 var FUNDADOR_DIAS_MAX = 1e5;
 var ISO = /^\d{4}-\d{2}-\d{2}$/;
-var dias = /* @__PURE__ */ __name((v) => typeof v === "number" && Number.isFinite(v) ? Math.min(FUNDADOR_DIAS_MAX, Math.max(0, Math.floor(v))) : 0, "dias");
+var dias2 = /* @__PURE__ */ __name((v) => typeof v === "number" && Number.isFinite(v) ? Math.min(FUNDADOR_DIAS_MAX, Math.max(0, Math.floor(v))) : 0, "dias");
 var ultimo = /* @__PURE__ */ __name((v) => typeof v === "string" && ISO.test(v) ? v : void 0, "ultimo");
 var premios = /* @__PURE__ */ __name((v) => Array.isArray(v) ? FUNDADOR_PREMIOS.filter((id) => v.includes(id)) : [], "premios");
 function enforceFundador(state, gravado) {
   const temEntrada = "fundadorDias" in state || "fundadorUltimoDia" in state || "fundadorPremios" in state || "fundadorAvisados" in state;
   const temGravado = !!gravado && ("fundadorDias" in gravado || "fundadorUltimoDia" in gravado || "fundadorPremios" in gravado || "fundadorAvisados" in gravado);
   if (!temEntrada && !temGravado) return state;
-  const d = Math.max(dias(state.fundadorDias), dias(gravado?.fundadorDias));
+  const d = Math.max(dias2(state.fundadorDias), dias2(gravado?.fundadorDias));
   const u = [ultimo(state.fundadorUltimoDia), ultimo(gravado?.fundadorUltimoDia)].filter(Boolean).sort().pop();
   const novoP = premios(state.fundadorPremios);
   const velhoP = premios(gravado?.fundadorPremios);
@@ -21146,7 +21306,7 @@ function grantFundadorOnServer(stored) {
     state: {
       ...stored,
       fundadorPremios: [...FUNDADOR_PREMIOS],
-      fundadorDias: Math.max(dias(stored.fundadorDias), 5),
+      fundadorDias: Math.max(dias2(stored.fundadorDias), 5),
       ownedBackgrounds: com(stored.ownedBackgrounds, "founder-fundo"),
       ownedFrames: com(stored.ownedFrames, "founder-moldura"),
       ownedFurniture: com(stored.ownedFurniture, "furn-cristal-fundador")
@@ -21421,6 +21581,7 @@ async function onRequestBruto2({ request, env }) {
     return Response.json({ error: "beta-closed", message: BETA_CLOSED_MESSAGE }, { status: 403, headers: CORS15 });
   }
   if (request.method === "GET") {
+    await garantirVitalicio(env, saveId);
     const { value: raw, metadata } = await kvOrThrow(env).getWithMetadata(saveId);
     if (!raw) return Response.json({ found: false }, { headers: CORS15 });
     const gravadoEm = Number(metadata?.t) || 0;
@@ -21445,11 +21606,15 @@ async function onRequestBruto2({ request, env }) {
     }
     await touchLastLogin(env, saveId);
     const state = JSON.parse(raw);
-    const ent = publicView(await readEntitlement(env, saveId));
+    const rawEnt = await readEntitlement(env, saveId);
+    const ent = publicView(rawEnt);
     const { admin } = await verifiedAdmin(env, request, saveId);
     const betaFull = admin ? false : (await verifiedBetaFull(env, request, saveId)).betaFull;
     state.accountTier = admin || betaFull ? "paid" : ent.tier;
     state.credits = admin ? ADMIN_CREDITS_DISPLAY : ent.credits;
+    if (rawEnt.avatarFrames?.includes(BETA_AVATAR_FRAME) && !state.ownedFrames?.includes?.(BETA_AVATAR_FRAME)) {
+      state.ownedFrames = [...Array.isArray(state.ownedFrames) ? state.ownedFrames : [], BETA_AVATAR_FRAME];
+    }
     return Response.json({ found: true, state, revision: revisionOf(metadata) }, { headers: CORS15 });
   }
   if (request.method === "POST" && url.searchParams.get("action") === "hexForge") {
@@ -21589,7 +21754,11 @@ async function onRequestBruto2({ request, env }) {
     if ("equippedFrame" in state) state.equippedFrame = frameIdOrNull(state.equippedFrame);
     if ("avatarId" in state) state.avatarId = avatarIdOrNull(state.avatarId);
     if ("ownedFrames" in state) state.ownedFrames = clampOwnedFrames(state.ownedFrames);
-    if ("widgetFrame" in state && !COUNTER_RING.includes(state.widgetFrame)) state.widgetFrame = null;
+    if ("widgetFrame" in state && !COUNTER_RING.includes(state.widgetFrame) && !SKINS_DE_WIDGET.includes(state.widgetFrame) && state.widgetFrame !== BETA_WIDGET_FRAME) state.widgetFrame = null;
+    if ((state.equippedFrame === BETA_AVATAR_FRAME || state.ownedFrames?.includes?.(BETA_AVATAR_FRAME)) && !(await readEntitlement(env, saveId)).avatarFrames?.includes(BETA_AVATAR_FRAME)) {
+      if (state.equippedFrame === BETA_AVATAR_FRAME) state.equippedFrame = null;
+      if (Array.isArray(state.ownedFrames)) state.ownedFrames = state.ownedFrames.filter((f2) => f2 !== BETA_AVATAR_FRAME);
+    }
     if ("talentPicks" in state) state.talentPicks = sanitizeTalentPicks(state.talentPicks, bondLevelFor(state.totalXP));
     if ("equipment" in state) state.equipment = sanitizeEquipment(state.equipment);
     if ("forge" in state) state.forge = sanitizeForge(state.forge);
@@ -21783,6 +21952,19 @@ async function onRequestBruto2({ request, env }) {
         enforceFundador(state, gravado);
       }
     }
+    let earlyAccess;
+    {
+      const temGravado = typeof prev?.value === "string" && prev.value.includes('"eaDias"');
+      let gravado;
+      if (temGravado) {
+        try {
+          gravado = JSON.parse(prev.value);
+        } catch {
+          gravado = void 0;
+        }
+      }
+      earlyAccess = enforceEarlyAccess(state, gravado, Date.now()).info ?? void 0;
+    }
     {
       const temSemanal = isPlainObj(state.weeklyMissions) && (state.weeklyMissions.counts !== void 0 || state.weeklyMissions.claimed !== void 0);
       const temDiaria = isPlainObj(state.dailyMissions);
@@ -21937,7 +22119,7 @@ async function onRequestBruto2({ request, env }) {
       console.info("save: escrita sem baseRevision", { saveIdPrefix: saveId.slice(0, 8) });
     } else if (base !== cur) {
       if (typeof prev?.metadata?.h === "string" && prev.metadata.h === h) {
-        return Response.json({ ok: true, revision: cur, duplicate: true }, { headers: CORS15 });
+        return Response.json({ ok: true, revision: cur, duplicate: true, ...earlyAccess ? { earlyAccess } : {} }, { headers: CORS15 });
       }
       console.warn("save: 409 conflito de revis\xE3o", { saveIdPrefix: saveId.slice(0, 8), base, cur });
       return Response.json({ error: "conflict", revision: cur }, { status: 409, headers: CORS15 });
@@ -21988,7 +22170,7 @@ async function onRequestBruto2({ request, env }) {
     await bumpRiftLayers(kvOrThrow(env), saveId, ddAntes, ddDepois, Date.now(), { recordAntes: recAntes, recordDepois: recDepois }).catch(() => {
     });
     await recoverStrayFromSave(env, saveId, state);
-    return Response.json({ ok: true, revision: cur + 1 }, { headers: CORS15 });
+    return Response.json({ ok: true, revision: cur + 1, ...earlyAccess ? { earlyAccess } : {} }, { headers: CORS15 });
   }
   return Response.json({ error: "Method not allowed" }, { status: 405, headers: CORS15 });
 }
@@ -22018,8 +22200,10 @@ async function onRequestPostBruto5({ request, env }) {
     const forms2 = { ...ent.aiForms || {} };
     const antes2 = (Number(forms2[formId]) || 0) + (antigo ? Number(forms2[antigo]) || 0 : 0);
     if (antigo) delete forms2[antigo];
-    forms2[formId] = Math.max(0, antes2 - 1);
+    const { perFormLifetime, perAccountLifetime } = AI_LIMITS.sprite;
+    forms2[formId] = Math.max(0, Math.min(antes2, perFormLifetime) - 1);
     ent.aiForms = forms2;
+    if ((Number(ent.aiLifetime?.sprite) || 0) > perAccountLifetime) ent.aiLifetime = { ...ent.aiLifetime, sprite: perAccountLifetime - 1 };
     await writeEntitlement(env, id, ent);
     return { forms: forms2, antes: antes2 };
   });
@@ -22988,7 +23172,7 @@ async function onRequest10({ request, env }) {
 }
 __name(onRequest10, "onRequest");
 
-// ../.wrangler/tmp/pages-3numca/functionsRoutes-0.2779599221938178.mjs
+// ../.wrangler/tmp/pages-rNENZ5/functionsRoutes-0.4828326538223986.mjs
 var routes = [
   {
     routePath: "/api/account",
@@ -23412,7 +23596,7 @@ var routes = [
   }
 ];
 
-// ../../../nm-cache/node_modules/path-to-regexp/dist.es2015/index.js
+// ../../nm-cache/node_modules/path-to-regexp/dist.es2015/index.js
 function lexer(str) {
   var tokens2 = [];
   var i2 = 0;
@@ -23738,7 +23922,7 @@ function pathToRegexp(path, keys, options) {
 }
 __name(pathToRegexp, "pathToRegexp");
 
-// ../../../nm-cache/node_modules/wrangler/templates/pages-template-worker.ts
+// ../../nm-cache/node_modules/wrangler/templates/pages-template-worker.ts
 var escapeRegex = /[.+?^${}()|[\]\\]/g;
 function* executeRequest(request) {
   const requestPath = new URL(request.url).pathname;

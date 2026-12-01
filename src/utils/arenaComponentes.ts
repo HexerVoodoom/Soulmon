@@ -1,13 +1,11 @@
 // ---------------------------------------------------------------------------
-// ARENA: QUANTOS ELEMENTOS TEM O INIMIGO ULTIMATE/MEGA (dono, 15/11/2026).
+// ARENA: QUANTOS ELEMENTOS TEM O INIMIGO ULTIMATE/MEGA (dono, 15/11 e 30/11/2026).
 //
 // Pedido: "aumentar a chance de ver o Ultimate com elemento combinado de dois elementos e o Mega com três; o último inimigo da
 // Arena vem sempre de elemento único; ainda com chance de 3, 4 e de elemento base". Dono ÚNICO da tabela de pesos e do relaxamento.
 //
 //   · `ARENA_COMPONENT_WEIGHTS` é A tabela que o dono ajusta (valores relativos; somam 100 por conveniência).
-//   · Rookie e Champion NÃO estão na tabela: seguem como antes (`ARENA_FUSED_FOE_CHANCE`, forma da escada).
-//   · A Arena não tem Mega hoje (`ArenaLadderStage` para em Ultimate), então a linha `mega` só vale se a escada ganhar esse degrau;
-//     o sorteador já a aceita e o teste a mede.
+//   · Rookie e Champion NÃO estão na tabela (Rookie: `ARENA_FUSED_FOE_CHANCE`; Champion: §232).
 //   · Sem RNG próprio: a Arena passa UM número do `mulberry32` da run (determinístico, nunca `Math.random`; card = luta).
 //   · O pool é o que TEM ARTE (forma `forma`/`paralelo` do roster, que contém o elemento da run). Tamanho sem criatura para o
 //     elemento da run relaxa para o tamanho MAIS PRÓXIMO que tenha (empate: o maior, que é a intenção do pedido); nunca trava.
@@ -21,12 +19,14 @@ export type ArenaComponentCount = 1 | 2 | 3 | 4;
 export const ARENA_COMPONENT_COUNTS: readonly ArenaComponentCount[] = [1, 2, 3, 4];
 
 /**
- * PESOS por estágio para o nº de componentes do elemento do inimigo (1 = elemento base). Ajuste AQUI e só aqui.
- * Ultimate: 2 componentes 55% · base 25% · 3 comp. 15% · 4 comp. 5%.  Mega: 3 comp. 50% · 2 comp. 20% · 4 comp. 20% · base 10%.
+ * PESOS por estágio para o nº de componentes do elemento do inimigo (1 = elemento base). Ajuste AQUI e só aqui (dono, 30/11/2026,
+ * REGISTRO §543). `ultra` é a linha do jogador Ultra, que enfrenta formas Mega. Champion usa a tabela §232 (`planArenaChampion`).
  */
-export const ARENA_COMPONENT_WEIGHTS: Readonly<Partial<Record<EnemyStage, Readonly<Record<ArenaComponentCount, number>>>>> = {
-  ultimate: { 1: 25, 2: 55, 3: 15, 4: 5 },
-  mega: { 1: 10, 2: 20, 3: 50, 4: 20 },
+export type ArenaWeightRow = EnemyStage | 'ultra';
+export const ARENA_COMPONENT_WEIGHTS: Readonly<Partial<Record<ArenaWeightRow, Readonly<Record<ArenaComponentCount, number>>>>> = {
+  ultimate: { 1: 15, 2: 50, 3: 30, 4: 5 },
+  mega: { 1: 5, 2: 20, 3: 50, 4: 25 },
+  ultra: { 1: 5, 2: 10, 3: 25, 4: 60 },
 };
 
 /** Os componentes de verdade de uma entrada do roster (o `elements` dela guarda só os 2 que mandam nos golpes). */
@@ -35,7 +35,7 @@ export function entryComponents(e: Pick<RosterEntry, 'element' | 'elements'>): r
 }
 
 /** Sorteia o tamanho desejado com `u` em [0,1): a faixa de cada tamanho é o peso dele sobre a soma. Estágio fora da tabela = `undefined` (nada muda). */
-export function drawComponentCount(stage: EnemyStage, u: number): ArenaComponentCount | undefined {
+export function drawComponentCount(stage: ArenaWeightRow, u: number): ArenaComponentCount | undefined {
   const w = ARENA_COMPONENT_WEIGHTS[stage];
   if (!w) return undefined;
   const total = ARENA_COMPONENT_COUNTS.reduce((s, n) => s + w[n], 0);
@@ -83,8 +83,8 @@ export interface ArenaComponentPlan {
  * O plano de UM inimigo: tamanho sorteado → relaxado → criatura. Usa UM número `v` em [0,1): o tamanho sai da faixa (pesos) e o índice
  * da criatura dos bits baixos do mesmo `v`. Estágio fora da tabela = `undefined` (quem chama segue o sorteio de sempre).
  */
-export function planArenaComponents(stage: EnemyStage, runElement: string, v: number, used: ReadonlySet<string> = new Set()): ArenaComponentPlan | undefined {
-  const want = drawComponentCount(stage, v);
+export function planArenaComponents(stage: EnemyStage, runElement: string, v: number, used: ReadonlySet<string> = new Set(), row: ArenaWeightRow = stage): ArenaComponentPlan | undefined {
+  const want = drawComponentCount(row, v);
   if (!want) return undefined;
   const pool = combinedPoolOf(stage, runElement);
   const got0 = relaxComponentCount(want, new Set(pool.keys()));

@@ -10,7 +10,10 @@ import foodSprite from 'figma:asset/90d2794255a0abd49ab9e2ca8c9f1c54b45d7cd0.png
    toca UMA vez (`forwards`) e PARA no quadro 3/3 — o quadro final É o cocô
    assentado; não existe mais um PNG estático por cima. Sob movimento
    reduzido a animação encolhe para o fim e o quadro 3 aparece direto. */
-const FX_PX = 128;
+/* Quadro final do `anim-poop-plop` na grade 64: arte entre x 15..50, base em y 60. */
+const CELL = 64, ART_W = 35, ART_CX = 32.5, ART_BASE = 60;
+/** O cocô mede ~40% do Soulmon; o quadro anda em passos de 32 px (pixel inteiro em tela 2x). */
+export const poopFramePx = (petPx: number) => 32 * Math.max(1, Math.round((petPx * 0.4 * CELL) / ART_W / 32));
 /* P8 (beta-2): o x do cocô/comida. Em 66% o objeto caía EM CIMA do botão da mochila (a coluna dos cuidados ocupa de ~65% à borda direita do
    cenário em 390 px) e o toque ia para o objeto sem querer. 55% fica na faixa livre entre a vitrine (47%) e os botões. */
 export const CARE_X_PCT = 55;
@@ -25,9 +28,13 @@ interface CareSystemProps {
   careEvent: CareEvent | null;
   onCareEventComplete: () => void;
   language?: 'pt-BR' | 'en-US';
+  /** Lado maior visível do Soulmon na cena (px): dá o tamanho e o lugar do cocô. */
+  petPx?: number;
+  /** Linha dos pés do Soulmon na composição (px do topo). */
+  footY?: number;
 }
 
-export function CareSystem({ careEvent, onCareEventComplete, language = 'en-US' }: CareSystemProps) {
+export function CareSystem({ careEvent, onCareEventComplete, language = 'en-US', petPx = 127, footY = 185 }: CareSystemProps) {
   const isPt = language === 'pt-BR';
   if (!careEvent || !careEvent.showSprite) {
     return null;
@@ -35,18 +42,22 @@ export function CareSystem({ careEvent, onCareEventComplete, language = 'en-US' 
 
   const isPoop = careEvent.type === 'poop';
   if (isPoop) {
+    const size = poopFramePx(petPx);
+    const k = size / CELL;
+    // ao lado do Soulmon (centrado), sem encostar; nunca passa da borda direita
+    const left = `min(calc(50% + ${Math.round(petPx / 2 + 4 + (ART_W / 2 - ART_CX) * k)}px), calc(100% - ${Math.round((ART_CX + ART_W / 2) * k)}px))`;
     return (
       <div
         className="absolute z-10"
         data-care-poop
         role="img"
         aria-label={isPt ? 'Cocô para limpar — dê um banho' : 'Poop to clean — use the shower'}
-        style={{ left: `${CARE_X_PCT}%`, top: `${GROUND_Y}%`, marginLeft: -FX_PX / 2, marginTop: -FX_PX - 8, width: FX_PX, height: FX_PX, pointerEvents: 'none' }}
+        style={{ left, top: footY - Math.round(ART_BASE * k), width: size, height: size, pointerEvents: 'none' }}
       >
         <SpriteAnim
           key={`plop-${careEvent.requestTime}`}
           sheet={ANIM_ART.poopPlop}
-          size={FX_PX}
+          size={size}
           durationMs={450}
           hold
           style={{ position: 'absolute', left: 0, top: 0 }}

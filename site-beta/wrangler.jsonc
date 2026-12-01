@@ -5,6 +5,7 @@
   "pages_build_output_dir": "dist",
   "compatibility_date": "2025-09-01",
   "vars": {
+    "INSCRICAO": "fechada",
     "LEVA_VAGAS": "50",
     "LEVA_ESTADO": "abertas",
     "TETO_DIA": "200",

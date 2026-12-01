@@ -15,11 +15,11 @@ beforeAll(async () => {
 });
 
 describe('a splash não tem ilustração; a chama do portão é consistente', () => {
-  it('index.html #splash: só a barra (sem svg, sem texto visível)', () => {
+  it('index.html #splash: só o pôster da abertura (sem barra, svg ou texto visível)', () => {
     const m = /<div id="splash"[^>]*>([\s\S]*?)<\/div>\s*<\/div>/.exec(html);
     expect(m, '#splash ausente').toBeTruthy();
-    expect(m![1]).not.toMatch(/<svg|<img|<h1|<p /);
-    expect(m![1]).toContain('class="sm2-loadbar');
+    expect(m![1]).not.toMatch(/<svg|<h1|<p |sm2-loadbar/);
+    expect(m![1].match(/<img[^>]*intro-poster\.webp/g)).toHaveLength(2); // fundo estendido + quadro
     expect(m![1]).toContain('role="progressbar"');
   });
 

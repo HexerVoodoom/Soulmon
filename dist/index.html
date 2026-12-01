@@ -81,28 +81,26 @@
           }
         })();
       </script>
-      <script type="module" crossorigin src="/assets/index-CG5ytXPs.js"></script>
+      <script type="module" crossorigin src="/assets/index-DBy3TtKB.js"></script>
       <link rel="modulepreload" crossorigin href="/assets/vendor-DDxydHEc.js">
       <link rel="modulepreload" crossorigin href="/assets/vendor-sonner-BFkWhx6y.js">
       <link rel="modulepreload" crossorigin href="/assets/vendor-capacitor-BLfbYhNv.js">
-      <link rel="stylesheet" crossorigin href="/assets/index-Q1Di3q2u.css">
+      <link rel="stylesheet" crossorigin href="/assets/index-BKrMZD9K.css">
     </head>
 
-    <!-- SPLASH — estática de propósito: aparece ANTES do bundle carregar (é
-         uma tela de loading de verdade, não um timer artificial). O React a
-         remove com fade no primeiro frame (main.tsx); se o bundle nem parsear,
-         o aviso de WebView antigo a remove também.
-
-         Desde 14/10/2026 (REGISTRO §50) é só o fundo do visor com UMA barra fina
-         turquesa que enche (a MESMA `.sm2-loadbar` do componente `LoadingBar`):
-         sem chama, wordmark, texto nem cristais. O CSS vive em `src/index.css`
-         (`.sm2-visor` + `.sm2-splash` + `.sm2-loadbar`); no build entra pelo
-         `<link>` bloqueante do `<head>`, então a splash lê os tokens de lá. -->
+    <!-- SPLASH — estática de propósito: aparece ANTES do bundle carregar. É o
+         MESMO quadro da abertura (`IntroScreen`: pôster da marca), para o app
+         abrir com UMA tela de loading só (§P-ABERTURA-UNICA): sem barra própria.
+         O React a remove com fade (main.tsx); se o bundle nem parsear, o aviso
+         de WebView antigo a remove. O CSS vive em `src/index.css`. -->
 
     <body>
       <div id="root"></div>
       <div id="splash" class="sm2-visor sm2-splash">
-        <div class="sm2-loadbar sm2-loadbar-boot" id="sp-bar" role="progressbar" aria-busy="true" aria-label="Loading"><i></i></div>
+        <div id="sp-bar" role="progressbar" aria-busy="true" aria-label="Loading">
+          <img class="sm2-fundo-estendido" src="/assets/intro-poster-D5STGIdU.webp" alt="" />
+          <img class="sm2-splash-video sm2-quadro-seguro" src="/assets/intro-poster-D5STGIdU.webp" alt="" />
+        </div>
       </div>
       <script>
         // Localiza a splash sem esperar o bundle (regra do app: PT-BR + EN).
@@ -184,7 +182,7 @@
             var contato = pt ? 'Se continuar travado, escreva para ' : 'If it stays stuck, write to ';
             // Mesmo endereço de `src/components/FeedbackLink.tsx` › FEEDBACK_EMAIL
             // (contrato em tests/indexHtmlGateWebView.test.ts compara os dois).
-            var email = 'mateus.sprnd@gmail.com';
+            var email = 'soulmon.revisor@gmail.com';
 
             // Montado com createElement + textContent, não com concatenação de
             // HTML. O user agent é dado de fora; filtrar caractere depois de

@@ -5,6 +5,7 @@ import { GUILD_COPY_CORE } from './guildCopyCore';
 import { PREMIUM_SPECIAL_ITEMS } from './premiumFood';
 import { POTION_SPECIAL_ITEMS } from './elementPotion';
 import { DISH_SPECIAL_ITEMS } from './dishItems';
+import { FLASK_KEY } from './potionCosts';
 import { RESET_POINTS_EMOJI } from './betaResetGrant';
 
 export type ShopItemKind = 'chip' | 'heart' | 'bg' | 'furniture' | 'emblem';
@@ -102,7 +103,7 @@ export const SPARK_HOME_ENERGY = 5;
 // Keyed by their inventory emoji.
 export interface SpecialItem {
   emoji: string;
-  kind: 'chip' | 'heart' | 'glitchtama' | 'premium' | 'spark' | 'potion' | 'reset' | 'dish';
+  kind: 'chip' | 'heart' | 'glitchtama' | 'premium' | 'spark' | 'potion' | 'flask' | 'reset' | 'dish';
   attr?: Attr;
   /** Pontos de tipo por atributo ao usar o chip. Ausente = só `attr` com CHIP_BOOST. */
   boosts?: Record<Attr, number>;
@@ -203,6 +204,12 @@ export const SPECIAL_ITEMS: Record<string, SpecialItem> = {
     namePt: 'Zerador de Pontos', nameEn: 'Point Reset',
     descPt: 'Zera Benevolência, Harmonia e Poder. Não muda elemento, forma nem poção.',
     descEn: 'Resets Benevolence, Harmony and Power to zero. Element, form and potion stay.',
+  },
+  // Frasco de Alma (30/11/2026): ingrediente de poção, não se usa sozinho. Dono: `utils/potionCosts.ts`.
+  [FLASK_KEY]: {
+    emoji: FLASK_KEY, kind: 'flask',
+    namePt: 'Frasco de Alma', nameEn: 'Soul Flask',
+    descPt: 'Criar uma poção elemental gasta 1 frasco.', descEn: 'Creating an elemental potion uses 1 flask.',
   },
   // Comida premium (uma por comida de categoria) — dono: `utils/premiumFood.ts`.
   ...PREMIUM_SPECIAL_ITEMS,
@@ -744,4 +751,10 @@ export function injetarConcessoes(itens: readonly ShopItem[]): void {
   CONCESSOES_ITEMS.push(...itens.filter(i => !tem.has(i.id)));
   ALL_SHOP_ITEMS.length = 0;
   ALL_SHOP_ITEMS.push(...SHOP_ITEMS, ...TOURNAMENT_ITEMS, ...GUILD_ITEMS, ...RANK_ITEMS, ...SUBSCRIPTION_ITEMS, ...CONCESSOES_ITEMS);
+}
+
+/** COMIDA (comum, premium ou prato): usar fecha a Mochila (dono, 30/11/2026). Chip e item especial não. */
+export function isFoodKey(key: string): boolean {
+  const k = SPECIAL_ITEMS[key]?.kind;
+  return !k || k === 'premium' || k === 'dish';
 }

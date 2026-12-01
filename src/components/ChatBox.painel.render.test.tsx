@@ -75,8 +75,8 @@ describe('painel do chat (C1/C2)', () => {
     const cheia = document.querySelector('[data-chat-modo="cheia"]') as HTMLElement;
     expect(cheia).toBeTruthy();
     const topo = cheia.querySelector('header')!;
-    expect(topo.firstElementChild?.hasAttribute('data-chat-sprite')).toBe(true);
-    expect(topo.firstElementChild?.getAttribute('src')).toBe('/sprite.png');
+    expect(topo.firstElementChild?.querySelector('[data-chat-sprite]')).toBeTruthy(); // retrato redondo (29/11/2026)
+    expect(topo.querySelector('[data-chat-sprite]')?.getAttribute('src')).toBe('/sprite.png');
     expect(cheia.querySelector('[data-chat-fechar]')).toBeTruthy();
     expect(within(cheia).getByLabelText(CAMPO)).toBeTruthy();
     fireEvent.click(cheia.querySelector('[data-chat-restaurar]')!);

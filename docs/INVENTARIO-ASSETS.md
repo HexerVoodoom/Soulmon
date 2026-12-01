@@ -591,8 +591,21 @@ Notas: a cota do ChatGPT foi atingida em 23/11 (retoma ao liberar); arquivo novo
 
 ## P6, 29/11/2026: loading de Natal (dezembro)
 
-- `brand/sazonal/loading-12.webp` e `loading-dicas-12.webp` (720x1280): abertura temática de dezembro e fundo das telas de dicas (centro vazio, 22% a 70% da altura). Aprovados pelo dono; falta o código de troca por mês (o vídeo da intro hoje cobre a tela).
+- `brand/sazonal/loading-12.webp` e `loading-dicas-12.webp` (720x1280): abertura temática de dezembro e fundo das telas de dicas (centro vazio, 22% a 70% da altura). Aprovados pelo dono; falta o código de troca por mês (o vídeo da intro hoje cobre a tela). **Retirados do repo em 30/11/2026** (dono: não usar agora); guardados em `E:\Soulmon-assets
+atal-guardado\`.
 
 ## P6, 30/11/2026: arte final do early access (widget e farol)
 
 - `public/widget-frames/ea_dezembro.*.png` + prévia `widget-molduras/ea_dezembro.webp` (576x384) e `decor/furn-ea-farol.png` + `decor-fx/furn-ea-farol-chama.png` (168² e 5 quadros): kit holograma aprovado pelo dono; o farol é derivado da decoração aprovada. Fundo `ea-fundo` instalado no #1374 (recorte em paisagem da arte vertical).
+
+## P6, 30/11/2026: fundo early deitado 
+
+- `backgrounds/ea-fundo.webp` + miniatura e `vpet_bg_ea_fundo.webp`. Aprovado pelo dono.
+
+## P6, 30/11/2026: arte final de beta tester
+
+- `soulmon/molduras/beta-tester-moldura.png` (192², furo útil 104 px) e skin `beta_tester` (576x384, manifesto + prévia): arte aprovada pelo dono (moldura circuito cristal, widget geodo).
+
+## P6, 30/11/2026: artes de loading dos combates
+
+- `brand/combate/loading-{fenda,barrage,fusion,guerra,bosque}.webp` (720x1280, texto nos 35% de baixo) e `popup-pesadelo-v3.webp` (alfa 742x915, texto em 59%–91%): uma por situação, via `loading/EntradaCombate`. Aprovadas pelo dono.

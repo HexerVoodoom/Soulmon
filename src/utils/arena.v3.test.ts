@@ -22,6 +22,13 @@ import { areaDaEscola } from './soulProfile/ficha/skills';
 import { AREA_FAMILIES, CHEER, PVE_FAMILY_POWER, SPECIAL_FAMILIES, type SpecialFamily } from './combate/specials';
 import { DODGE_REDUCE, RING_MULT } from './energia';
 import type { EscolaSkillId } from './soulProfile/ficha/types';
+import { ARENA_FOES as ARENA_FOES_REF } from './arena';
+
+// §543: estes gates medem equilíbrio (build, família, perícia) na RÉGUA do chefe de antes (1,20/0,495, Fase 1), onde os limites
+// foram calibrados. O chefe do jogo ficou mais fraco no começo por decisão do dono; a dificuldade por Fase é medida em `arena.escada.test.ts`.
+const CHEFE_DO_JOGO = { ...ARENA_FOES_REF.boss };
+Object.assign(ARENA_FOES_REF.boss, { hp: 1.2, power: 0.495 });
+
 
 // Simulações pesadas (muitas runs): a suíte inteira roda em paralelo e o padrão de 5 s estoura.
 vi.setConfig({ testTimeout: 180_000 });
@@ -74,7 +81,7 @@ describe('foes and rules of the group Arena (declared constants)', () => {
   it('the declared table, growth, heal and composition', () => {
     expect(ARENA_FOES.weak).toEqual({ hp: 0.45, power: 0.12 });
     expect(ARENA_FOES.medium).toEqual({ hp: 0.95, power: 0.235 });
-    expect(ARENA_FOES.boss).toEqual({ hp: 1.2, power: 0.495, special: true });
+    expect(CHEFE_DO_JOGO).toEqual({ hp: 1.1, power: 0.45, special: true });
     expect(ARENA_ROUND_GROWTH).toEqual({ hp: 0.04, power: 0.142 });
     expect(ROUND_CLEAR_HEAL).toBe(0.3);
     expect(ARENA_ROUNDS).toBe(5);

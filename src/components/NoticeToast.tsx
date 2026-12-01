@@ -66,7 +66,7 @@ export function NoticeToast({ noticeKey, language, onOpen, onDone }: { noticeKey
       onClick={() => { onDone(); onOpen(); }}
       style={{
         position: 'fixed', zIndex: 150, left: '50%', transform: 'translateX(-50%)',
-        top: 'calc(env(safe-area-inset-top, 0px) + 12px)', maxWidth: 'min(92vw, 420px)', minHeight: 44,
+        bottom: 'var(--sm-toast-bottom)', maxWidth: 'min(92vw, 420px)', minHeight: 44,
         padding: '10px 16px', boxSizing: 'border-box', cursor: 'pointer',
         background: 'rgba(15,42,41,.96)', color: '#E9F5F2',
         border: '2px solid var(--sm2-gold-fill)', borderRadius: 16,
@@ -81,10 +81,10 @@ export function NoticeToast({ noticeKey, language, onOpen, onDone }: { noticeKey
 
 /**
  * TAG "TAREFA" do check automático (beta12 §J, A7): borda arredondada, a palavra "Tarefa" e o checkbox JÁ marcado, como um recorte da
- * linha da tarefa na Home, no mesmo canto e estilo do `NoticeToast` (no topo, `NOTICE_TOAST_MS`). Não é modal, não pega foco e NÃO
+ * linha da tarefa na Home, no mesmo canto e estilo do `NoticeToast` (embaixo, `--sm-toast-bottom`, `NOTICE_TOAST_MS`). Não é modal, não pega foco e NÃO
  * bloqueia os botões de cuidado do pet (`pointerEvents: 'none'`: é só um aviso de que marcou). `role="status"` anuncia
  * "Tarefa concluída automaticamente: <nome>" ao leitor de tela. Sem animação própria (o respeito a `prefers-reduced-motion` é por
- * construção: nada se move). A fila é do App: no máximo UM aviso por vez no topo.
+ * construção: nada se move). A fila é do App: no máximo UM aviso por vez.
  */
 export function TaskAutoTag({ name, language, onDone }: { name: string; language: Language; onDone: () => void }) {
   const doneRef = useRef(onDone);
@@ -100,7 +100,7 @@ export function TaskAutoTag({ name, language, onDone }: { name: string; language
       data-task-auto-tag
       style={{
         position: 'fixed', zIndex: 150, left: '50%', transform: 'translateX(-50%)', pointerEvents: 'none',
-        top: 'calc(env(safe-area-inset-top, 0px) + 12px)', maxWidth: 'min(92vw, 420px)', minHeight: 44,
+        bottom: 'var(--sm-toast-bottom)', maxWidth: 'min(92vw, 420px)', minHeight: 44,
         padding: '6px 16px 6px 10px', boxSizing: 'border-box', display: 'flex', alignItems: 'center', gap: 8,
         background: 'rgba(15,42,41,.96)', color: '#E9F5F2',
         border: '2px solid var(--sm2-gold-fill)', borderRadius: 999,
@@ -117,8 +117,8 @@ export function TaskAutoTag({ name, language, onDone }: { name: string; language
 }
 
 /**
- * AVISO "TAREFA CRIADA" (REGISTRO §413): sobe no topo quando a pessoa escolhe o passeio no NPC — a escolha virou uma tarefa na Home.
- * Mesmo molde da tag "Tarefa" (`TaskAutoTag`: topo, `NOTICE_TOAST_MS`, não bloqueia toque, sem animação própria).
+ * AVISO "TAREFA CRIADA" (REGISTRO §413): aparece embaixo quando a pessoa escolhe o passeio no NPC — a escolha virou uma tarefa na Home.
+ * Mesmo molde da tag "Tarefa" (`TaskAutoTag`: embaixo, `NOTICE_TOAST_MS`, não bloqueia toque, sem animação própria).
  */
 export function TaskCreatedToast({ language, onDone }: { language: Language; onDone: () => void }) {
   const doneRef = useRef(onDone);
@@ -133,7 +133,7 @@ export function TaskCreatedToast({ language, onDone }: { language: Language; onD
       data-task-created-toast
       style={{
         position: 'fixed', zIndex: 150, left: '50%', transform: 'translateX(-50%)', pointerEvents: 'none',
-        top: 'calc(env(safe-area-inset-top, 0px) + 12px)', maxWidth: 'min(92vw, 420px)', minHeight: 44,
+        bottom: 'var(--sm-toast-bottom)', maxWidth: 'min(92vw, 420px)', minHeight: 44,
         padding: '6px 16px', boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'center',
         background: 'rgba(15,42,41,.96)', color: '#E9F5F2',
         border: '2px solid var(--sm2-gold-fill)', borderRadius: 999,

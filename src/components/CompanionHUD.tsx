@@ -7,7 +7,7 @@ import type { EnergyStatus } from '../utils/hunger';
 import { sanitizeSpritePose, mirrorSprite, AIR_LIFT_PX, type SpritePose } from '../utils/spritePose';
 import { getSpriteForStage, demoTintFilter, artFacesLeft, type StarterId } from '../utils/sprites';
 import { usePetScale, useGroundDrop } from '../hooks/usePetScale';
-import { petScaleStyle } from '../utils/spriteScale';
+import { petScaleStyle, visibleFillOf } from '../utils/spriteScale';
 import { PLACEHOLDER_ART } from '../utils/placeholderArt';
 import { petVoiceLine, type PetVoiceKind } from '../utils/petVoice';
 import { welcomeBackLine } from '../utils/welcomeBack';
@@ -28,10 +28,12 @@ import { EvolveButton, EVOLVE_BTN_H } from './pixel/EvolveButton';
 import { sm2Button } from './form/FormKit';
 import { useDesktopPet, soltouFora } from '../utils/desktopPet';
 import { type SlotId, PET_TOP_OFFSET, PET_LIFT, PET_BOX, PET_RENDER, STAGE_HEIGHT, GROUND_Y } from '../utils/petStage';
+import { cenaArteCaixa } from '../utils/cenaArte';
 import { PetStageDecor, PetStageToques, PetStageBrilhos } from './PetStageDecor';
 import { PET_BACKGROUNDS, isDarkBackground } from '../utils/backgrounds';
 import { sleepZPlacement } from '../utils/sleepZ';
 import { showerPlacement } from '../utils/showerPlacement';
+import { isFoodKey } from '../utils/shop';
 import { statTip, type StatTipKind } from './home/statTips';
 
 /** C3 — o cenário pintado quando nenhum está equipado: o Quarto grátis,
@@ -103,9 +105,9 @@ const RING_PX = 0;
 /* Beta-2 (3.3): a arte nasce de baixo de um degradê em cima (o topo da composição
    desce `CENA_DESCE` e deixaria uma quina) e some em degradê ANTES do chão
    (`GROUND_Y`, % da altura da composição), onde a linha pintada começa. */
-const CENA_ARTE_MASK = `linear-gradient(to bottom, transparent 0, #000 44px, #000 ${GROUND_Y - 18}%, transparent ${GROUND_Y - 1}%)`;
+const CENA_ARTE_MASK = `linear-gradient(to bottom, transparent 0, #000 16px, #000 ${GROUND_Y - 5}%, transparent ${GROUND_Y - 1}%)`;
 /** Beta-2 (3.3): quanto a composição desce na janela do palco (ver `stageDrop`). */
-const CENA_DESCE = 20;
+const CENA_DESCE = 23;
 /* A altura da faixa vem do token `--sm3-cena-h` (330 na referência de 390×844
    do mock aprovado; encolhe em tela baixa). Este é só o fallback do jsdom. */
 const STAGE_FALLBACK_H = 330;
@@ -181,6 +183,8 @@ interface CompanionHUDProps {
   eggType?: StarterId;
   /** Modo demo (utils/monetization.ts): personagem pré-pronto escolhido — sobrepõe eggType no sprite. */
   demoCharacterId?: string;
+  /** Moldura de avatar equipada (retrato do chat). */
+  equippedFrame?: string | null;
   /** Sprite PRÓPRIO da forma atual, quando existe **e já foi adotado**
    *  (`utils/spriteLibrary.ts`). Ausente = arte de reserva, que é o piso e
    *  nunca um erro: o visor não tem estado de carregamento nem de erro
@@ -432,6 +436,7 @@ export const CompanionHUD = memo(function CompanionHUD({
   play,
   evolutionFlash = false,
   feedAnim = null,
+  equippedFrame,
 }: CompanionHUDProps) {
   // Energy bars = the stage's daily task requirement (falls back to HP max for
   // older callers that don't pass it).
@@ -552,6 +557,7 @@ export const CompanionHUD = memo(function CompanionHUD({
      então chão, decoração e pés do pet não se desencontram (só o alvo do carinho,
      ancorado na janela, soma a mesma conta). */
   const stageDrop = CENA_DESCE;
+  const arteCaixa = cenaArteCaixa(tela.h * VIEW_SCALE, stageDrop);
   /* C13 — qual dica de leitura está aberta (coração ou energia). Fecha com
      novo toque no mesmo ícone, toque na própria dica, toque fora ou Esc. */
   const [statAberto, setStatAberto] = useState<StatTipKind | null>(null);
@@ -827,9 +833,11 @@ export const CompanionHUD = memo(function CompanionHUD({
      Não anda dormindo, não anda com a aba escondida (ninguém vê, e o timer
      ainda custa bateria) e não anda em `prefers-reduced-motion`. */
   // 💎 No cristal ele fica PARADO, no centro (pedido do dono, 31/10/2026).
-  useEffect(() => { if (emCristal) setWalkPx(0); }, [emCristal]);
+  // Com cocô na cena ele também para no centro: o cocô fica ao lado sem ser coberto.
+  const temCoco = careEvent?.type === 'poop';
+  useEffect(() => { if (emCristal || temCoco) setWalkPx(0); }, [emCristal, temCoco]);
   useEffect(() => {
-    if (reducedMotion || isSleeping || emCristal) return;
+    if (reducedMotion || isSleeping || emCristal || temCoco) return;
     /* O grupo do pet cresce `CENA_ZOOM` a partir do centro: cada passo lógico
        anda `CENA_ZOOM` na tela, então o alcance lógico encolhe na mesma razão. */
     const alcance = telaW / 2 / CENA_ZOOM - PET_RENDER / 2 - 6;
@@ -857,7 +865,7 @@ export const CompanionHUD = memo(function CompanionHUD({
       });
     }, WALK_TICK_MS);
     return () => clearInterval(id);
-  }, [reducedMotion, isSleeping, telaW, emCristal]);
+  }, [reducedMotion, isSleeping, telaW, emCristal, temCoco]);
 
   /* A PISCADA, em intervalo irregular (2,6–7,8s). Regular seria pisca-pisca. */
   useEffect(() => {
@@ -1099,9 +1107,10 @@ export const CompanionHUD = memo(function CompanionHUD({
      animação de comer e o "+1" voltam por `feedAnim`, só quando o App aceitou —
      recusa não anima. */
   const handleUseItem = useCallback((emoji: string) => {
-    // A Mochila NÃO fecha ao usar (pedido do dono 22/11/2026): o item usado só
-    // atualiza a contagem; quem fecha é o jogador (X, Esc ou toque no véu).
+    // Usar COMIDA (botão ou arrasto) fecha a Mochila; o aviso do que entrou é um toast e continua à vista (dono, 30/11/2026).
+    // Chip e item especial não fecham (22/11/2026): quem fecha é o jogador.
     setPetIsTarget(false);
+    if (isFoodKey(emoji)) setMochilaOpen(false);
     onFeed?.(emoji);
   }, [onFeed]);
 
@@ -1357,6 +1366,7 @@ export const CompanionHUD = memo(function CompanionHUD({
         onUserMessage={onChatSent}
         focusRequest={chatFocusRequest}
         spriteSrc={sprite || undefined}
+        frameId={equippedFrame}
         chatContext={chatContext}
         language={language}
       />
@@ -1380,7 +1390,7 @@ export const CompanionHUD = memo(function CompanionHUD({
         {/* A janela do palco: ancora os CONTROLES que ficam por cima da tela
             (evoluir, balão, alvo do carinho) e é a caixa que dá a largura
             medida para a escala inteira do visor. */}
-        <div className="sm2-device-stage sm3-cena" ref={stageRef}>
+        <div className="sm2-device-stage sm3-cena" ref={stageRef} data-cena-pintada={cenarioBase ? '' : undefined}>
         {/* ── O VISOR — elemento de marca nº 1 ────────────────────────────────
             O palco deixa de ser um retângulo de raio 28 e passa a ser a TELA de
             um aparelho v-pet: bisel de cobre por fora, interior escuro nos dois
@@ -1452,7 +1462,9 @@ export const CompanionHUD = memo(function CompanionHUD({
               data-cena-arte
               style={{
                 position: 'absolute',
-                inset: 0,
+                left: 0,
+                right: 0,
+                ...arteCaixa,
                 pointerEvents: 'none',
                 background: `${cenario} center bottom / cover no-repeat`,
                 imageRendering: 'auto', // arte PINTADA reduzida: suavizada (o pixelated do palco é para os sprites; nearest aqui vira serrilhado)
@@ -1507,7 +1519,8 @@ export const CompanionHUD = memo(function CompanionHUD({
           />
 
           {/* Care Event Sprite */}
-          {careEvent && <CareSystem careEvent={careEvent} onCareEventComplete={onCareEventComplete || (() => {})} language={language} />}
+          {careEvent && <CareSystem careEvent={careEvent} onCareEventComplete={onCareEventComplete || (() => {})} language={language}
+            petPx={petScale * visibleFillOf(sprite) * PET_RENDER * CENA_ZOOM} footY={STAGE_HEIGHT - PET_BOTTOM_IN_STAGE} />}
 
           {/* O VÉU DA NOITE (mock `dormindo`): escurece a cena INTEIRA — sobe
               além do topo da composição para cobrir o céu da faixa — e fica

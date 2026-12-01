@@ -16,6 +16,7 @@ import { takeIpQuota } from './_ipHash.js';
 import { verifiedAdmin, ADMIN_CREDITS_DISPLAY } from './_admin.js';
 import { verifiedBetaFull } from './_betaFull.js';
 import { kv, kvOrThrow } from './_kv.js';
+import { aplicarResetGeral, precisaDoResetGeral, temResetGeral, RESET_GERAL_CORTE_MS } from './_resetGeral.js';
 import { detectarRegressao, intencaoDeRegressao, guardarBackupAntesDeRegressao } from './_saveGuard.js';
 import { gateTombstone } from './_accountTombstone.js';
 import { bondLevelFor } from './_bond.js';
@@ -34,7 +35,7 @@ import { sanitizeDefeatedElements } from './_elementDex.js';
 import { sanitizeLibraryAck, sanitizeStrayPlayersSeen } from './_libraryAck.js';
 import { sanitizeLibrarySeen, sanitizeLibraryForms } from './_libraryMemory.js';
 import { touchLastLogin, recoverStrayFromSave } from './_strays.js';
-import { sanitizeConquistasPagas } from './_conquistas.js';
+import { sanitizeConquistasPagas, sanitizeConquistasNiveisPagas, sanitizeConquistaBase, sanitizeConquistaContagem } from './_conquistas.js';
 import { sanitizeMercMission } from './_mercMission.js';
 import { sanitizeBossShards } from './_bossShards.js';
 import { sanitizeDayPlan } from './_dayPlan.js';
@@ -50,6 +51,7 @@ import { enforceDungeonDaily, enforceCheckIns, enforceArenaReroll, enforceArenaS
 import { enforceEssences, enforceEssenceSpent } from './_essences.js';
 import { sanitizeRegenUsed } from './_spriteRegen.js';
 import { frameIdOrNull } from './_frames.js';
+import { BETA_AVATAR_FRAME, BETA_WIDGET_FRAME, garantirVitalicio } from './_betaTester.js';
 import { avatarIdOrNull } from './_avatares.js';
 import { enforceFundador, grantFundadorOnServer } from './_fundador.js';
 import { enforceEarlyAccess } from './_earlyAccess.js';
@@ -157,6 +159,31 @@ function firstSeenMeta(metadata) {
   return Number.isFinite(f) && f > 0 ? { f } : {};
 }
 const RENEW_AFTER_SECONDS = 86400 * 30;
+const PRERESET_TTL_SECONDS = 86400 * 90;
+
+/**
+ * Reset geral (`_resetGeral.js`) no save GRAVADO, no 1º acesso depois do corte: copia o raw para `prereset:<saveId>` (90 dias) e
+ * grava o resetado com revisão +1, para o aparelho antigo levar 409 e adotar a nuvem. Quem manda na idade é `f` (do servidor).
+ * Falha aqui LANÇA de propósito: sem cópia não se reseta, e atender o pedido deixaria o save velho vencer.
+ */
+async function resetarGravado(env, saveId) {
+  if (Date.now() < RESET_GERAL_CORTE_MS) return;
+  const lido = await kvOrThrow(env).getWithMetadata(saveId);
+  if (!lido?.value) return;
+  let gravado;
+  try { gravado = JSON.parse(lido.value); } catch { return; }
+  const nasceu = firstSeenMeta(lido.metadata).f;
+  if (!precisaDoResetGeral(gravado, nasceu)) return;
+  // A prova de conta do beta (`_betaTester.js`) lê o `t`, que esta escrita renova: concede antes.
+  await garantirVitalicio(env, saveId);
+  await kvOrThrow(env).put(`prereset:${saveId}`, lido.value, { expirationTtl: PRERESET_TTL_SECONDS });
+  const novo = JSON.stringify(aplicarResetGeral(gravado, nasceu));
+  await kvOrThrow(env).put(saveId, novo, {
+    expirationTtl: SAVE_TTL_SECONDS,
+    // Save sem `f` ganha a data antiga aqui: sem ela o próximo POST gravaria `f = agora` e o aparelho velho passaria pela trava 409.
+    metadata: { .../** @type {any} */ (lido.metadata), f: nasceu ?? Math.min(Number(/** @type {any} */ (lido.metadata)?.t) || RESET_GERAL_CORTE_MS - 1, RESET_GERAL_CORTE_MS - 1), t: Date.now(), r: revisionOf(lido.metadata) + 1, h: await sha256Hex(novo) },
+  });
+}
 
 /**
  * Revisão (ADR-004, contrato ADITIVO): `r` no METADATA da chave; o VALOR segue sendo o state JSON cru, então o código
@@ -269,7 +296,11 @@ async function onRequestBruto({ request, env }) {
     return Response.json({ error: 'beta-closed', message: BETA_CLOSED_MESSAGE }, { status: 403, headers: CORS });
   }
 
+  await resetarGravado(env, saveId);
+
   if (request.method === 'GET') {
+    // Vitalício do beta tester: ANTES da renovação de prazo, que reescreve o `t` (a prova de um save antigo sem `f`).
+    await garantirVitalicio(env, saveId);
     const { value: raw, metadata } = await kvOrThrow(env).getWithMetadata(saveId);
     if (!raw) return Response.json({ found: false }, { headers: CORS });
     // Renovação preguiçosa do prazo — ver SAVE_TTL_SECONDS. Falha aqui não
@@ -308,13 +339,18 @@ async function onRequestBruto({ request, env }) {
     const state = JSON.parse(raw);
     // Sobrepõe com a verdade do servidor — o que estiver gravado no save é
     // apenas um espelho e pode estar desatualizado (ou ter sido forjado).
-    const ent = publicView(await readEntitlement(env, saveId));
+    const rawEnt = await readEntitlement(env, saveId);
+    const ent = publicView(rawEnt);
     // ADMIN (`_admin.js`): tier efetivo derivado do TOKEN, nunca gravado.
     const { admin } = await verifiedAdmin(env, request, saveId);
     // BETA-FULL (`_betaFull.js`): allowlist = plano pago, derivado do token.
     const betaFull = admin ? false : (await verifiedBetaFull(env, request, saveId)).betaFull;
     state.accountTier = (admin || betaFull) ? 'paid' : ent.tier;
     state.credits = admin ? ADMIN_CREDITS_DISPLAY : ent.credits;
+    // Moldura de beta tester: a posse é do servidor; devolve ao save que a perdeu (outro aparelho, renascimento).
+    if (rawEnt.avatarFrames?.includes(BETA_AVATAR_FRAME) && !state.ownedFrames?.includes?.(BETA_AVATAR_FRAME)) {
+      state.ownedFrames = [...(Array.isArray(state.ownedFrames) ? state.ownedFrames : []), BETA_AVATAR_FRAME];
+    }
     return Response.json({ found: true, state, revision: revisionOf(metadata) }, { headers: CORS });
   }
 
@@ -464,7 +500,13 @@ async function onRequestBruto({ request, env }) {
     if ('equippedFrame' in state) state.equippedFrame = frameIdOrNull(state.equippedFrame);
     if ('avatarId' in state) state.avatarId = avatarIdOrNull(state.avatarId);
     if ('ownedFrames' in state) state.ownedFrames = clampOwnedFrames(state.ownedFrames);
-    if ('widgetFrame' in state && !COUNTER_RING.includes(state.widgetFrame) && !SKINS_DE_WIDGET.includes(state.widgetFrame)) state.widgetFrame = null;
+    if ('widgetFrame' in state && !COUNTER_RING.includes(state.widgetFrame) && !SKINS_DE_WIDGET.includes(state.widgetFrame) && state.widgetFrame !== BETA_WIDGET_FRAME) state.widgetFrame = null;
+    // Moldura de beta tester: sem posse no entitlement, o id sai da lista e da equipada.
+    if ((state.equippedFrame === BETA_AVATAR_FRAME || state.ownedFrames?.includes?.(BETA_AVATAR_FRAME))
+      && !(await readEntitlement(env, saveId)).avatarFrames?.includes(BETA_AVATAR_FRAME)) {
+      if (state.equippedFrame === BETA_AVATAR_FRAME) state.equippedFrame = null;
+      if (Array.isArray(state.ownedFrames)) state.ownedFrames = state.ownedFrames.filter(f => f !== BETA_AVATAR_FRAME);
+    }
     // Talentos (Combate v3 / PR7): o vetor e VALIDADO contra o Vinculo do proprio save (`totalXP` -> `bondLevelFor`,
     // o teto de pontos = level). Invalido (id desconhecido, grau a mais, pontos a mais) e DESCARTADO, nunca
     // corrigido. Limite honesto: `totalXP` tambem e escrito pelo cliente (ver `_bond.js`); o teto de 5% do canal
@@ -532,6 +574,19 @@ async function onRequestBruto({ request, env }) {
     if ('conquistasPagas' in state) {
       const q = sanitizeConquistasPagas(state.conquistasPagas);
       if (q) state.conquistasPagas = q; else delete state.conquistasPagas;
+    }
+    // Conquistas em 3 níveis (30/11/2026): níveis pagos, foto do reset e contagem, só a forma (`_conquistas.js`).
+    if ('conquistasNiveisPagas' in state) {
+      const q = sanitizeConquistasNiveisPagas(state.conquistasNiveisPagas);
+      if (q) state.conquistasNiveisPagas = q; else delete state.conquistasNiveisPagas;
+    }
+    if ('conquistaBase' in state) {
+      const q = sanitizeConquistaBase(state.conquistaBase);
+      if (q) state.conquistaBase = q; else delete state.conquistaBase;
+    }
+    if ('conquistaContagem' in state) {
+      const q = sanitizeConquistaContagem(state.conquistaContagem);
+      if (q) state.conquistaContagem = q; else delete state.conquistaContagem;
     }
     // Guilda dos Mercenarios (30/10/2026): {day, ordem, activityId, done}, so a forma. Espelho de `sanitizeMercMission` (cliente).
     // Fragmento de Boss (03/11/2026): inteiro 0..1e6, so a forma. Espelho de `sanitizeBossShards` (cliente).
@@ -794,6 +849,11 @@ async function onRequestBruto({ request, env }) {
         }
         console.warn('save: regressao PERMITIDA por intencao explicita', { saveIdPrefix: saveId.slice(0, 8), motivo: regressao.motivo, intencao });
       }
+    }
+    // Reset geral: aparelho que não adotou o reset (sem a flag) não grava por cima, mesmo sem `baseRevision`.
+    if (typeof prev?.value === 'string' && prev.value.includes('"reset_geral_') && !temResetGeral(state)
+      && !((firstSeenMeta(prev.metadata).f ?? 0) >= RESET_GERAL_CORTE_MS)) {
+      return Response.json({ error: 'conflict', revision: cur }, { status: 409, headers: CORS });
     }
     const f = firstSeenMeta(prev?.metadata).f ?? Date.now();
     // Orçamento de Bits (REGISTRO §387, `_bitsOrcamento.js`), MODO OBSERVAÇÃO: só mede e registra; `state`/`serialized` não são
