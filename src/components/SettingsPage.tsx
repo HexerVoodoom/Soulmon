@@ -82,9 +82,6 @@ interface SettingsPageProps {
   onOpenStudyCards?: () => void;
   notificationsEnabled: boolean;
   onToggleNotifications: () => void;
-  /** "Gerar personagem": só existe para quem está sem a criatura própria; `until` = fim da espera (ms epoch). */
-  /** "Gerar Soulmon" (teste fechado): aparece para todo testador, na demo ou não; `until` = fim da espera (ms epoch); `usesLeft`/`maxUses` = usos restantes e total. */
-  generateCharacter?: { onGenerate: () => void; until: number; usesLeft: number; maxUses: number };
   /** Ritmo das refeições (`utils/mealRhythm.ts`). Sem o callback a linha não existe. */
   mealRhythm?: MealRhythmSettings;
   onChangeMealRhythm?: (next: MealRhythmSettings) => void;
@@ -130,8 +127,6 @@ interface SettingsPageProps {
   demo?: { onLeave: () => void };
   onOpenOracle?: () => void;
   onResetOnboarding?: () => void;
-  /** ONBOARDING_VELADO: reabre a sequência narrativa (D12). Ausente = linha não aparece. */
-  onReplayStory?: () => void;
   /** ONBOARDING_VELADO: reabre a cinemática de introdução. */
   onReplayIntro?: () => void;
 }
@@ -234,43 +229,6 @@ function TelemetrySection({ language }: { language: Language }) {
   );
 }
 
-/**
- * "Gerar Soulmon" (teste fechado, 23/10/2026): confere o pagamento e gera; depois do toque fica em espera até o
- * desenho chegar (`until`). Mostra os usos que restam (`usesLeft` de `maxUses`) e avisa para usar o "Keep the old look"
- * (`spriteCopy` › `revert`) no Centro de Evolução antes de gerar de novo. Sem usos, o botão fica desligado.
- */
-function GenerateCharacterButton({ isPt, onGenerate, until, usesLeft, maxUses }: { isPt: boolean; onGenerate: () => void; until: number; usesLeft: number; maxUses: number }) {
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    if (until <= Date.now()) return;
-    const id = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(id);
-  }, [until]);
-  const left = Math.max(0, Math.ceil((until - now) / 1000));
-  const wait = left > 0;
-  const semUsos = usesLeft <= 0;
-  const mmss = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
-  return (
-    <div style={{ marginTop: 8 }} data-generate-character>
-      <button type="button" disabled={wait || semUsos} style={{ ...sm2Button('primary', wait || semUsos), width: '100%' }} onClick={onGenerate}>
-        {semUsos
-          ? (isPt ? `Gerar Soulmon (0/${maxUses})` : `Generate Soulmon (0/${maxUses})`)
-          : wait
-            ? (isPt ? `Gerando… volte em ${mmss} (${usesLeft}/${maxUses})` : `Generating… check back in ${mmss} (${usesLeft}/${maxUses})`)
-            : (isPt ? `Gerar Soulmon (${usesLeft}/${maxUses})` : `Generate Soulmon (${usesLeft}/${maxUses})`)}
-      </button>
-      <p style={{ ...sm2Hint, margin: '6px 0 0' }} data-generate-character-uses>
-        {isPt ? `Usos disponíveis: ${usesLeft} de ${maxUses}` : `Uses available: ${usesLeft} of ${maxUses}`}
-      </p>
-      <p style={{ ...sm2Hint, margin: '6px 0 0' }}>
-        {isPt
-          ? 'Antes de gerar de novo, use o recurso "Voltar ao traço antigo" no Centro de Evolução se preferir a versão anterior.'
-          : 'Before regenerating again, use the "keep the old look" resource on Evolution Center if you prefer the previous version.'}
-      </p>
-    </div>
-  );
-}
-
 export function SettingsPage({
   soundMuted = false,
   onToggleSound,
@@ -286,7 +244,6 @@ export function SettingsPage({
   onOpenStudyCards,
   notificationsEnabled,
   onToggleNotifications,
-  generateCharacter,
   mealRhythm,
   onChangeMealRhythm,
   voiceMode = 'complementar',
@@ -305,7 +262,6 @@ export function SettingsPage({
   demo,
   onOpenOracle,
   onResetOnboarding,
-  onReplayStory,
   onReplayIntro,
 }: SettingsPageProps) {
   const [profileOpen, setProfileOpen] = useState(false);
@@ -443,7 +399,6 @@ export function SettingsPage({
               ? 'Você está na demo: Vínculo nível 5, salva só neste aparelho. Sem XP, sem compras e sem PvP.'
               : 'You are in the demo: Bond level 5, saved on this device only. No XP, no purchases and no PvP.'}
           </p>
-          {generateCharacter && <GenerateCharacterButton isPt={isPt} {...generateCharacter} />}
           <ActionRow label={isPt ? 'Sair da demo' : 'Leave the demo'} onClick={demo.onLeave} />
         </Group>
       )}
@@ -455,8 +410,6 @@ export function SettingsPage({
             Google do portão. Quem está sem sessão ganha o botão do Google
             DENTRO da `AccountSection`, que é quem sabe se há sessão. */}
         <AccountSection language={language} onSignedIn={onLoginWithEmail} />
-
-        {generateCharacter && <GenerateCharacterButton isPt={isPt} {...generateCharacter} />}
 
         {/* Assinatura cosmética trimestral (D10): divulgação pré-compra, "Assinar" e
             "Gerenciar assinatura". Só enfeite — não toca em Créditos nem em cuidado. */}
@@ -740,7 +693,6 @@ export function SettingsPage({
         {onReplayWelcomeTour && <ActionRow label={isPt ? 'Rever o tutorial' : 'Replay tutorial'} onClick={onReplayWelcomeTour} />}
         {onOpenCredits && <ActionRow label={isPt ? 'Créditos' : 'Credits'} onClick={onOpenCredits} />}
         {onReplayIntro && <ActionRow label={isPt ? 'Ver abertura' : 'Watch the opening'} onClick={onReplayIntro} />}
-        {onReplayStory && <ActionRow label={isPt ? 'Ver intro' : 'Watch the intro'} onClick={onReplayStory} />}
         {MENU_SHOWS_RITUAL_TOOLS && onOpenOracle && <ActionRow label={isPt ? 'Oráculo' : 'Oracle'} onClick={onOpenOracle} />}
         {MENU_SHOWS_RITUAL_TOOLS && onResetOnboarding && <ActionRow label={isPt ? 'Refazer o ritual' : 'Redo the ritual'} onClick={onResetOnboarding} />}
         {/* A4/A5 (QA rodada 2): os Termos não tinham link dentro do app, e a

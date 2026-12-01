@@ -172,6 +172,8 @@ export const STORAGE_KEYS = {
   TUTORIAL_COMPLETE: 'soulmon-tutorial-complete',
   /** ONBOARDING_VELADO: a introdução cinematográfica pré-login já tocou. */
   INTRO_CINEMATICA_VISTA: 'soulmon-intro-cinematica-vista',
+  /** Opening para todos (01/12/2026): já tocou neste aparelho depois desta versão (espelho por conta: `coachSeen` 'abertura:geral'). */
+  ABERTURA_GERAL_VISTA: 'soulmon-abertura-geral-vista',
   /** ONBOARDING_VELADO: a sequência narrativa (puzzle/tarefa/alimentar/duelo) já foi vista. */
   ONBOARDING_VELADO_VISTO: 'soulmon-onboarding-velado-visto',
   /** INÍCIO BB (17/11/2026): o nascimento ainda espera o BB e o chocar em tela cheia. JSON `{ pago, prompts? }`; some depois de chocar
