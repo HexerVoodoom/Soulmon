@@ -7248,3 +7248,10 @@ O gauge de evolução passa de 30/45/60 para **55/135/200** (rookie/champion/ult
 
 - **Claro:** a área do Soulmon na Home é delimitada por moldura CSS (borda turquesa, fio de cobre, duas folhinhas nos cantos de cima; sem engrenagem), com a arte recortada no mesmo retângulo. Substitui o degradê do H8.
 - **Escuro:** sem mudança. A máscara da arte (`CENA_ARTE_MASK`), comum aos dois temas, ficou.
+
+## §P3-QUESTIONARIO (provisório) — Questionário da Vesca (01/12/2026, dono)
+
+**Decisão do dono:** pesquisa opcional no Laboratório (6 perguntas de marcar + texto livre), 1x por conta; quem envia escolhe 1 poção de elemento base, sem Frasco nem essências, qualquer que seja a resposta.
+**Provisório (da implementação):** a poção é escolhida no fim do formulário e vai no mesmo envio (perdeu: dois passos no servidor); o servidor reentrega a mesma poção até o app confirmar que ela entrou no save (`survey-ack`), depois nunca mais (perdeu: marca só no save, que um save zerado apaga); respostas por 1 ano sob hash do saveId; excluir a conta apaga respostas e marca; leitura por `curl` com `ENTITLEMENTS_ADMIN_KEY` (perdeu: página GM).
+**Limites:** a poção mora no save (editável pelo cliente); dois aparelhos antes da confirmação convergem pelo save na nuvem; o reset geral não mexe na marca nem na poção.
+**Falsifica:** duas poções na mesma conta, resposta enviada sem poção, ou quase ninguém abrir a porta.

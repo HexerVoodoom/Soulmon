@@ -8,6 +8,10 @@
 //   POST /api/entitlements?action=ad            { id }
 //   POST /api/entitlements?action=buy-essence   { id, element, qty: inteiro ≥1, opId }  ← CAMBISTA (§205, qty livre e sem limite por compra §479)
 //   POST /api/entitlements?action=buy-flask        { id, opId }   ← FRASCO DE ALMA (30/11/2026; 1 por 60 Créditos)
+//   GET  /api/entitlements?action=survey&id=<saveId>   ← QUESTIONÁRIO DA VESCA (`_survey.js`): { done, element, delivered }
+//   POST /api/entitlements?action=survey-submit    { id, answers, element, lang }  ← 1x por conta
+//   POST /api/entitlements?action=survey-ack       { id }
+//   GET  /api/entitlements?action=survey-export[&cursor=]  ← só o dono (Bearer ENTITLEMENTS_ADMIN_KEY)
 //   POST /api/entitlements?action=claim-flask-gift { id, opId }   ← 3 frascos, 1x por conta
 //   POST /api/entitlements?action=buy-recovery  { id, kind: "energy"|"life", opId }  ← EXCHANGER (24/11/2026; 150 Créditos cada, 1 de cada por semana ISO, no servidor)
 //   POST /api/entitlements?action=buy-bits      { id, pack, opId, replayOnly?, zone?, off? }  ← PACOTES DE BITS (§373; `_bitsPacks.js`)
@@ -65,6 +69,7 @@ import { isPlayPurchaseVoided, isSteamPurchaseVoided, isSteamOwnershipVoided } f
 import { clientKey, takeToken, tooManyRequests } from './_rateLimit.js';
 import { kv } from './_kv.js';
 import { FLASK_PRICE, claimFlaskGift } from './_flaskShop.js';
+import { surveyStatus, submitSurvey, ackSurvey, exportSurveys } from './_survey.js';
 import { isKnownEssenceElement, essencePackPrice, ESSENCE_MAX_PER_ELEMENT } from './_essenceShop.js';
 import { buyRecovery } from './_recoveryShop.js';
 import { bondLevelFor } from './_bond.js';
@@ -100,11 +105,11 @@ function log(event, saveId, extra = {}) {
 }
 
 /**
- * A cortesia. Ordem das checagens é a do fail-closed: existe a rota? → taxa →
+ * Porta das rotas do dono (cortesia, leitura do questionário): `null` = pode seguir. Ordem das checagens é a do fail-closed: existe a rota? → taxa →
  * chave → corpo. O saveId só é lido DEPOIS da chave, para que uma chamada sem
  * chave não descubra nem se o id é válido.
  */
-async function handleGrant(request, env) {
+function ownerKeyRefusal(request, env) {
   if (!env?.ENTITLEMENTS_ADMIN_KEY) return json({ error: 'Not found' }, 404);
 
   const gate = takeToken('entitlements-grant', clientKey(request), GRANT_RATE);
@@ -115,6 +120,12 @@ async function handleGrant(request, env) {
   if (!secretEquals(given, env.ENTITLEMENTS_ADMIN_KEY)) return json({ error: 'Unauthorized' }, 401);
 
   if (!kv(env)) return json({ error: 'Storage not bound' }, 500);
+  return null;
+}
+
+async function handleGrant(request, env) {
+  const refusal = ownerKeyRefusal(request, env);
+  if (refusal) return refusal;
   const body = await request.json().catch(() => null);
   const saveId = body?.saveId;
   // `typeof` antes do regex: `RegExp.test` coage o argumento, então `[id]` e
@@ -152,12 +163,16 @@ async function onRequestGetBruto({ request, env }) {
   if (url.searchParams.get('action') === 'beta-full') {
     return json({ betaFull: (await verifiedBetaFull(env, request)).betaFull }, 200);
   }
+  if (url.searchParams.get('action') === 'survey-export') {
+    return ownerKeyRefusal(request, env) ?? json(await exportSurveys(env, url.searchParams.get('cursor')));
+  }
   const saveId = url.searchParams.get('id');
   if (!saveId || !VALID_ID.test(saveId)) return json({ error: 'Invalid save ID' }, 400);
   if (!kv(env)) return json({ error: 'Storage not bound' }, 500);
 
   const auth = await authorizeSaveAccess(request, env, saveId);
   if (!auth.ok) return json({ error: auth.reason }, authStatus(auth));
+  if (url.searchParams.get('action') === 'survey') return json(await surveyStatus(env, saveId));
 
   // Vitalício do beta tester: concedido no login, antes de montar a visão.
   await garantirVitalicio(env, saveId);
@@ -279,6 +294,12 @@ async function onRequestPostBruto({ request, env }) {
     if (!admin) await store?.put(replayKey, JSON.stringify(out), { expirationTtl: 24 * 60 * 60 });
     log('essence-buy', saveId, { element, qty, price, admin });
     return json(out);
+  }
+
+  if (action === 'survey-submit' || action === 'survey-ack') {
+    const { status = 200, ...r } = action === 'survey-submit' ? await submitSurvey(env, saveId, body) : await ackSurvey(env, saveId);
+    log(action, saveId, { ok: r.ok });
+    return json(r, status);
   }
 
   if (action === 'buy-flask' || action === 'claim-flask-gift') {

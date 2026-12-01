@@ -977,3 +977,13 @@ Forma segura de `areaIntrosSeen` no `save.js`: só os 7 ids de área, sem repeti
 
 **Dono de:** a regra autoritativa dos prêmios do early access: conta dias (Brasília) no POST do save, concede, descarta posse forjada.
 **Chamado por:** `save.js`, `_widgetFrames.js`. **Régua:** `functions/api/earlyAccess.test.js`, `functions/api/save.earlyAccess.test.js`.
+
+### `functions/api/_survey.js`
+
+**Questionário da Vesca (01/12/2026).** Dono único no servidor: `SURVEY_QUESTIONS` (listas fechadas), `sanitizeAnswers` (texto até 500), `submitSurvey` (1x por conta em `ent.survey`, sob a trava do entitlement; exige save na nuvem e elemento base; reenvio devolve o gravado), `surveyStatus`, `ackSurvey` (poção entrou no save), `surveyKey` e `exportSurveys`. Respostas em `survey:<sha256(saveId)>` (1 ano; apagadas e exportadas por `account.js`). Rotas em `entitlements.js`: `survey`, `survey-submit`, `survey-ack`, `survey-export`.
+
+**Leitura pelo dono** (repetir com `&cursor=` enquanto vier `cursor`; `totals` é por página de 500):
+
+```bash
+curl -H "Authorization: Bearer $ENTITLEMENTS_ADMIN_KEY" "https://soulmon.mateus-sprnd.workers.dev/api/entitlements?action=survey-export"
+```
