@@ -7362,6 +7362,13 @@ O gauge de evolução passa de 30/45/60 para **55/135/200** (rookie/champion/ult
 
 **§P5-BB-DEMORA, QA (01/12/2026):** "Gerar a aparência de novo" não aparece para a forma `bb` (o servidor sempre recusa); o aviso "está demorando" entra na fila de apresentação (`bbDemora`) e só abre na Home.
 
+## §P3-FLIPERAMA-FUNDO (provisório) — 2º 1º lugar em minigame dá o fundo retrô (01/12/2026, dono)
+
+- Quem lidera um ranking mensal de minigame e já tem o Fliperama de Canto recebe o fundo `bg-arcade` (carta do Papus). Com os dois, volta o prêmio alternativo (30 de Honra).
+- App antigo (sem esta versão) resgata a carta sem creditar o fundo: o envio manual só depois do deploy e com o app atualizado.
+- Falsifica: vencedor com Fliperama recebendo Honra em vez do fundo.
+
+
 ## §P3-NATAL (provisório) — Evento de Natal grátis (01/12/2026, dono)
 
 **Regra.** Janela 15/12/2026 00:00 a 05/01/2027 inclusive (Brasília, relógio do servidor). Fundo `natal-fundo`: 10 dias jogados em dezembro, não seguidos, contados desde 01/12 e concedidos só na janela. Moldura `natal-moldura`: um save recebido de 19/12 00:00 a 25/12 23:59. Presentes de 20 Bits a amigos aceitos na janela: 10 = `furn-natal-caixa`, 25 = `furn-natal-caixas`. Itens permanentes, nunca à venda, invisíveis para quem não ganhou. Convite de amigo fica para outro PR.
