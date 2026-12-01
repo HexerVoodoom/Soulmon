@@ -19,7 +19,7 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 **Persistência (save, conta, storage)** — [`accountData.ts`](#srcutilsaccountdatats), [`auth.ts`](#srcutilsauthts), [`cloudSave.ts`](#srcutilscloudsavets), [`consent.ts`](#srcutilsconsentts), [`playerDay.ts`](#srcutilsplayerdayts), [`safeStorage.ts`](#srcutilssafestoragets), [`serverConfig.ts`](#srcutilsserverconfigts), [`storageKeys.ts`](#srcutilsstoragekeysts)
 **Push e notificações** — [`notifications.ts`](#srcutilsnotificationsts), [`pushPriming.ts`](#srcutilspushprimingts), [`vapid.ts`](#srcutilsvapidts)
 **Comunidade e chat** — [`chatKeywords.ts`](#srcutilschatkeywordsts), [`chatSafety.ts`](#srcutilschatsafetyts), [`community.ts`](#srcutilscommunityts)
-**Utilidades gerais** — [`aiClient.ts`](#srcutilsaiclientts), [`audioFile.ts`](#srcutilsaudiofilets), [`chatErrorCopy.ts`](#srcutilschaterrorcopyts), [`i18n.ts`](#srcutilsi18nts), [`i18nLoader.ts`](#srcutilsi18nloaderts), [`i18nPseudo.ts`](#srcutilsi18npseudots), [`idiomas.ts`](#srcutilsidiomasts), [`telemetry.ts`](#srcutilstelemetryts), [`tzOffset.ts`](#srcutilstzoffsetts), [`weekdays.ts`](#srcutilsweekdaysts)
+**Utilidades gerais** — [`aiClient.ts`](#srcutilsaiclientts), [`audioFile.ts`](#srcutilsaudiofilets), [`chatErrorCopy.ts`](#srcutilschaterrorcopyts), [`i18n.ts`](#srcutilsi18nts), [`i18nLoader.ts`](#srcutilsi18nloaderts), [`i18nPseudo.ts`](#srcutilsi18npseudots), [`idiomaVivo.tsx`](#srcutilsidiomavivotsx), [`idiomas.ts`](#srcutilsidiomasts), [`telemetry.ts`](#srcutilstelemetryts), [`tzOffset.ts`](#srcutilstzoffsetts), [`weekdays.ts`](#srcutilsweekdaysts)
 
 ## Módulos (ordem alfabética)
 
@@ -1841,13 +1841,19 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 
 ### `src/utils/i18nLoader.ts`
 **Dono de:** a ativação de idioma extra: o escolhido e habilitado em `idiomas.ts`, ou (só em dev / `VITE_I18N_PREVIEW=1`) `?locale=en-XA` / `?locale=<código>`. Define `<html lang>` e `dataset.locale`.
-**Exports:** `carregarIdiomaExtra(search?, liberado?, escolhido?, lista?)` — carrega por `import()` lazy o dicionário `src/locales/<idioma>.json` ou o pseudo-idioma; falha ou valor vazio cai no inglês.
-**Chamado por:** `src/main.tsx`.
-**Régua:** `i18n.tx.test.ts`, `idiomas.test.ts`.
+**Exports:** `trocarIdiomaExtra(codigo|null, lista?, base?)` — troca ao vivo e atômica (carrega antes, instala de uma vez; falha mantém o anterior e devolve `{ ok: false }`); `carregarIdiomaExtra(search?, liberado?, escolhido?, lista?, aparelho?, jaEscolheuBase?)` — na abertura: preferência > `navigator.languages` mapeado (só habilitados, nunca a quem já escolheu); carrega por `import()` lazy o dicionário `src/locales/<idioma>.json` ou o pseudo-idioma; falha ou valor vazio cai no inglês.
+**Chamado por:** `src/main.tsx`, `components/SettingsPage.tsx`.
+**Régua:** `i18n.tx.test.ts`, `idiomas.test.ts`, `idiomaVivo.render.test.tsx`.
+
+### `src/utils/idiomaVivo.tsx`
+**Dono de:** a versão do idioma extra (`useSyncExternalStore`) e `TelasPorIdioma`, que remonta só as telas a cada troca, abaixo do `GameStateProvider` (save e estado do jogo ficam).
+**Exports:** `avisarTrocaDeIdioma`, `useVersaoIdioma`, `TelasPorIdioma`.
+**Chamado por:** `src/App.tsx`, `utils/i18nLoader.ts`.
+**Régua:** `idiomaVivo.render.test.tsx`.
 
 ### `src/utils/idiomas.ts`
 **Dono de:** a lista única dos idiomas além de PT/EN (`es-419`, `ja-JP`, `zh-Hans`, `zh-Hant`, `fr-FR`, `ko-KR`, `de-DE`; todos `habilitado: false` em produção), a escolha gravada (`STORAGE_KEYS.LANGUAGE_EXTRA`) e a sugestão pelo idioma do aparelho (só habilitados; nunca troca sozinha).
-**Exports:** `IDIOMAS`, `idiomasHabilitados`, `idiomasDoSeletor`, `lerIdiomaExtra`, `gravarIdiomaExtra`, `sugerirIdioma`.
+**Exports:** `IDIOMAS`, `idiomasHabilitados`, `idiomasDoSeletor`, `lerIdiomaExtra`, `gravarIdiomaExtra`, `sugerirIdioma`, `mapearAparelho`, `idiomaDoAparelho`.
 **Chamado por:** `utils/i18nLoader.ts`, `components/SettingsPage.tsx`.
 **Régua:** `idiomas.test.ts`, `SettingsPage.idioma.render.test.tsx`.
 
