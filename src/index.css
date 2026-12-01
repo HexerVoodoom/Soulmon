@@ -4857,9 +4857,9 @@ html:not([data-ui="minimal"]) button:not([style*="--sm2-btn-chip"])[style*="--sm
   html:not([data-ui="minimal"]) button:not([style*="--sm2-btn-chip"])[style*="--sm2-btn-kind:danger"] { font-size: calc(var(--sm2-text-sm) - 1.5px) !important; }
 }
 /* Convite de compra: card com 2 a 4 linhas, precisa de folga vertical para o texto não cruzar a moldura (o `padding-block: 0` acima é para botão de 1 linha). */
-html:not([data-ui="minimal"]) button[data-unlock-nudge][style*="--sm2-btn-kind"] { padding-block: var(--sm2-space-4) !important; }
+html:not([data-ui="minimal"]) button[data-unlock-nudge]:not([style*="--sm2-btn-chip"])[style*="--sm2-btn-kind"] { padding-block: var(--sm2-space-4) !important; }
 /* Os convites do Centro de Evolução usam o card alto (dono, 01/12): cantos na metade da arte (46×80 → 23×40 px), só as retas esticam. */
-html:not([data-ui="minimal"]) button[data-unlock-nudge][data-convite-evo][style*="--sm2-btn-kind"] {
+html:not([data-ui="minimal"]) button[data-unlock-nudge][data-convite-evo]:not([style*="--sm2-btn-chip"])[style*="--sm2-btn-kind"] {
   border-width: 14px 24px !important;
   border-image: url('./assets/soulmon/ui/sm2/sm2-convite-card.webp') 46 80 fill / 23px 40px stretch !important;
   padding: var(--sm2-space-half, 2px) 0 !important;
