@@ -917,6 +917,7 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 **Régua:** `src/utils/attackFxArt.test.ts` (`ls src/utils/attackFxArt*.test.ts`, 21/09/2026 — dizia "nenhuma"; ajustado em `66e32d43` para as auras 96²).
 
 ### `src/utils/achievements.ts`
+**3 níveis (30/11/2026):** `NIVEL_MULTIPLOS` (1, 3, 6) · `ACHIEVEMENT_GOAL` · `achievementTargetAt(id, nivel)` (`null` = inalcançável) · `achievementLevels(slice)` (0 a 3, contado desde `conquistaBase`) · `unlockedLevelKeys(slice)` (`id@2`/`id@3`) · `achievementOfKey` · tipos `AchievementLevelKey`, `AchievementKey`, `ConquistaBase`, `ConquistaContagem` · `contarEvolucao(save, stage)` (chamado pelo `handleEvolve`) · `achievementUnit(id)` · reexporta `sanitizeConquistasNiveisPagas`/`sanitizeConquistaBase`/`sanitizeConquistaContagem` de `_conquistas.js`. `settleAchievements` e `achievementPointsTotal` aceitam também chaves de nível.
 **Dono de:** as CONQUISTAS exibíveis (15 desde 30/10/2026: +6 do dex de elementos `dex-base-all`, `dex-fused-25/50/100/all`, `dex-all`, lendo `defeatedElements`; Pontos de Conquista `ACHIEVEMENT_POINTS`/`achievementPointsTotal` derivados, prêmio único em Bits `ACHIEVEMENT_BITS` controlado por `settleAchievements` + `conquistasPagas` no save). Antes eram 9 (emblemas de arte), DERIVADAS do save na leitura — nada persistido (única exceção: `conquistasHerdadas`, abaixo), nenhuma lê streak, **nenhuma conta tarefas** (desde `42b07bec`, decisão #30).
 **Exports:**
 - `ACHIEVEMENT_HOW` (texto de posse/instrução de cada emblema, nunca "faltam N") · `achievementShortName(id, isPt)` (o trecho antes do " — " do rótulo).
@@ -1489,7 +1490,7 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 **Cambista (§205):** `EssenceBuyResult` (`{ ok: true; ent; element; qty; price }` | `{ ok: false; reason }`) é o retorno de `buyEssence(element, qty, opId?)`.
 
 ### `src/utils/evolutionGauge.ts`
-**Dono de:** o GAUGE DE EVOLUÇÃO (decisão do dono, 11/10/2026) — o critério de evolução que substituiu `perfectDays`. Peso de esforço (hábito = 1, tarefa = effort 1–3), creditado na virada (`computeDailyReset`) com teto diário = `FORM_REQUIREMENTS[estágio].required`, nunca decresce por dia ruim, zera ao evoluir. Meta por estágio = `FORM_REQUIREMENTS[…].gauge` (30/45/60/60; no mega sem as três megas, `ULTRA_PATIENCE_POINTS` = 270). Migração de save: `perfectDays` → mesma fração da barra (arredonda para cima). A queda usa `degeneratedEvolutionPoints` (em `dailyReset.ts`).
+**Dono de:** o GAUGE DE EVOLUÇÃO (decisão do dono, 11/10/2026) — o critério de evolução que substituiu `perfectDays`. Peso de esforço (hábito = 1, tarefa = effort 1–3), creditado na virada (`computeDailyReset`) com teto diário = `FORM_REQUIREMENTS[estágio].required`, nunca decresce por dia ruim, zera ao evoluir. Meta por estágio = `FORM_REQUIREMENTS[…].gauge` (55/135/200; no mega, `ULTRA_PATIENCE_POINTS` = 270). Migração de save: `perfectDays` → mesma fração da barra (arredonda para cima). A queda usa `degeneratedEvolutionPoints` (em `dailyReset.ts`).
 **Exports:** `dailyGaugeCap`, `gaugeGoalFor`, `gaugeContribution`, `creditGauge`, `gaugeFull`, `gaugePointsLeft`, `migrateEvolutionPoints`, `hydrateEvolutionPoints`, `gaugeView`, `GaugeView`.
 **Chamado por:** `src/App.tsx`, `src/utils/dailyReset.ts`, `src/utils/spriteTrigger.ts`, `src/utils/specialItemUse.ts`, `src/utils/gmTools.ts`, `src/contexts/GameStateContext.tsx`, `src/components/EvolutionPath.tsx`, `src/components/EvolutionGaugeMini.tsx`.
 **Régua:** `src/utils/evolutionGauge.test.ts` (regra, migração, simulação leve/médio/intenso).
@@ -5105,3 +5106,7 @@ Toque na notificação → tela (29/11/2026). `sanitizeDestination` (lista fecha
 ### `src/utils/dicasDeLoading.ts`
 **Dono de:** os textos PT e EN das dicas de carregamento (`DICAS`) e o rodízio (`proximaDica`). Só regras reais; cada dica cita o dono da regra em comentário.
 **Chamado por:** `loading/LoadingComDicas.tsx`. **Régua:** `dicasDeLoading.test.ts` (números presos às constantes).
+
+## `src/utils/potionForm.ts`
+
+Uso da poção (30/11/2026): `planPotionForm` (recusas antes de consumir, chave `forma@elemento`, referência por `referenciaVisual.ts › referenciaDaPocao`, só URL `/api/sprite-image`), `applyPotionForm` (consome e equipa numa escrita, só com a arte no acervo), textos de recusa. `elementPotion.ts` ganhou `hasFlask`, `limparPocaoAoEvoluir` e `devolverPocaoPendente` (saem `givePotion`/`applyPotionOnEvolve`); `potionCosts.ts` tem o Frasco de Alma e `applyFlaskGift`. `src/test/evoluirComPocao.ts` é só de teste.

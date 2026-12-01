@@ -111,7 +111,7 @@ import { glitchtamaDiasRestantes, glitchtamaExpiraEm, glitchtamaBuffAtivo } from
 import { type Language, useTranslation, resolveLanguage, setTxLanguage } from './utils/i18n';
 import { SoulmonWidget, widgetOwnSpriteUrl, widgetPetName, widgetPetLine, widgetGroveStage, widgetNextTask, widgetDayEndsAt, widgetBgId, widgetTaskList, readWidgetEvents, ackWidgetEvents } from './plugins/SoulmonWidgetPlugin';
 import { applyWidgetEvents, sanitizeApplied, sanitizeWidgetEvents, type WidgetDrainResult } from './utils/widgetEvents';
-import { unlockedAchievements, achievementPointsTotal, settleAchievements, ACHIEVEMENT_POINTS, ACHIEVEMENT_LABELS } from './utils/achievements';
+import { unlockedAchievements, unlockedLevelKeys, achievementLevels, achievementOfKey, achievementPointsTotal, settleAchievements, contarEvolucao, ACHIEVEMENT_LABELS } from './utils/achievements';
 import { useGameState, getMaxHPForStage, type GameState, type Activity, type Task, type Step } from './contexts/GameStateContext';
 import { STORAGE_KEYS } from './utils/storageKeys';
 import { buyGlitchtama, glitchtamaBuyRefusal, glitchtamaBuysLeft, type GlitchtamaBuyRefusal } from './utils/glitchtamaTeste';
@@ -309,7 +309,7 @@ import { pedirFreeRookie } from './utils/freeRookie';
 import type { BitsExchangeOutcome } from './utils/bitsPackCopy';
 import { ArcadeModal } from './components/play/ArcadeModal';
 import type { SalaoGame } from './components/play/PlaySheets';
-import { fetchEntitlement, spendCredits, buyEssence, buyRecovery, buyBitsPack, recoverPendingBitsBuys, claimAdReward, resetSpriteLifetimeAfterRebirth, type Entitlement } from './utils/entitlements';
+import { fetchEntitlement, spendCredits, buyEssence, buyFlask, claimFlaskGift, buyRecovery, buyBitsPack, recoverPendingBitsBuys, claimAdReward, resetSpriteLifetimeAfterRebirth, type Entitlement } from './utils/entitlements';
 import { purchase, reconcileSubscription, reconcilePurchases } from './utils/playBilling';
 import {
   effectiveOwnedFrames, grantFrameOnEvolution, resolveWidgetFrame, setPaidWidgetFramesFromEntitlement, usePaidWidgetFrames,
@@ -354,7 +354,8 @@ import { mostraVideoDeMarca, tocaCinematicaInicial, exigeTermo } from './utils/e
 const SeletorIdiomaAbertura = lazy(() => import('./components/onboarding/intro/SeletorIdiomaAbertura').then(m => ({ default: m.SeletorIdiomaAbertura })));
 const IntroCinematica = lazy(() => import('./components/onboarding/intro/IntroCinematica').then(m => ({ default: m.IntroCinematica })));
 import { initialStageForNewSave, isBBStage } from './utils/bbStage';
-import { aguardandoChocar, elementoDoInicial, evolucaoPaga, gravarBBNascimento, inicialNaoEvolui, lerBBNascimento, limparBBNascimento, prontoParaChocar, recusaGeracaoBB, revelacaoPendente, type BBNascimento } from './utils/inicioBB';
+import { aguardandoChocar, elementoDoInicial, evolucaoPaga, gravarBBNascimento, inicialNaoEvolui, lerBBNascimento, limparBBNascimento, prontoParaChocar, veteranoPrecisaChocar, recusaGeracaoBB, revelacaoPendente, type BBNascimento } from './utils/inicioBB';
+import { grantsDeQuemNasce } from '../functions/api/_resetGeral.js';
 import { soulmonIntroLines } from './utils/soulmonIntro';
 const ChocarBB = lazy(() => import('./components/ChocarBB').then(m => ({ default: m.ChocarBB })));
 import { addBossShards } from './utils/bossShards';
@@ -497,9 +498,13 @@ const XpGainDisplay = lazy(() => import('./components/XpGainDisplay').then(m => 
 const HelpModal = lazy(() => import('./components/HelpModal').then(m => ({ default: m.HelpModal })));
 import { CtaButton } from './components/ui/CtaButton';
 const ElementPotionSheet = lazy(() => import('./components/ElementPotionSheet').then(m => ({ default: m.ElementPotionSheet })));
-import { applyPotionOnEvolve, craftPotion, canAffordPotion, isPotionUnlocked, essenceThresholdCrossings, limiarDaPocao, POTION_ELEMENT_IDS, VESCA_OFFER_ELEMENT_IDS, readVescaOffered, writeVescaOffered, POTION_COSTS } from './utils/elementPotion';
+import { FLASK_KEY, FLASK_GIFT, FLASK_GIFT_GRANT, applyFlaskGift } from './utils/potionCosts';
+import { planPotionForm, applyPotionForm, potionRefusalText, potionDrawFailText } from './utils/potionForm';
+import { limparPocaoAoEvoluir, craftPotion, canAffordPotion, isPotionUnlocked, essenceThresholdCrossings, limiarDaPocao, POTION_ELEMENT_IDS, VESCA_OFFER_ELEMENT_IDS, readVescaOffered, writeVescaOffered, POTION_COSTS } from './utils/elementPotion';
 // Oferta da Vesca: só monta com 100 essências; a copy dos prédios (→ areaNpcVoice → guildCopy) fica fora da entrada.
 const VescaPotionOffer = lazy(() => import('./components/VescaPotionOffer').then(m => ({ default: m.VescaPotionOffer })));
+const VescaFlaskIntro = lazy(() => import('./components/VescaPotionOffer').then(m => ({ default: m.VescaFlaskIntro })));
+type FlaskIntroStatus = import('./components/VescaPotionOffer').FlaskIntroStatus;
 const EssencesSection = lazy(() => import('./components/EssencesSection').then(m => ({ default: m.EssencesSection })));
 const DreamDex = lazy(() => import('./components/DreamDex').then(m => ({ default: m.DreamDex })));
 const AdventureDiary = lazy(() => import('./components/AdventureDiary').then(m => ({ default: m.AdventureDiary })));
@@ -1108,7 +1113,6 @@ export default function App() {
   const chaveAtual = chaveDaFormaEquipada(gameState.evolutionStage, gameState.formasAlt, gameState.formaAltEquipada);
   /** A chave da forma-destino do cristal: com outro elemento num estágio já visitado, é a forma alternativa (arte NOVA). */
   const cristalAlvo = activeCrystal(gameState);
-  // 10/11/2026: a poção pendente (`evolutionPotion`) é o elemento da forma que vai nascer — a MESMA chave que `registrarFormaAoEvoluir` grava ao evoluir (senão a arte nasce numa chave e, ao evoluir, o app pede outra: 2ª imagem).
   const cristalKey = crystalSpriteKey(gameState, spriteAcervo);
   const updateSpriteLibrary = useCallback(
     (fn: (prev: SpriteLibrary) => SpriteLibrary) =>
@@ -1119,8 +1123,8 @@ export default function App() {
   // Pistas visuais de elemento: tabela em chunk lazy (orçamento de bytes); quando chega, os prompts de sprite são recalculados.
   const [descritoresTick, setDescritoresTick] = useState(0);
   useEffect(() => { void carregarDescritoresElemento(); return aoCarregarDescritores(() => setDescritoresTick(t => t + 1)); }, []);
-  const pocoesDoSprite = useMemo(() => pocoesDoEstado(gameState), [gameState.potionElement, gameState.evolutionPotion, gameState.evolutionStage, gameState.evolutionCrystal]); // eslint-disable-line react-hooks/exhaustive-deps
-  const stagesDoSprite = useMemo(() => stagesComElemento(gameState.soulmonStages, gameState.elementoJornada, pocoesDoSprite, gameState.soulmonMeta?.dominantElement, formasDasPocoes(gameState)), [gameState.soulmonStages, gameState.elementoJornada, pocoesDoSprite, gameState.soulmonMeta?.dominantElement, gameState.evolutionStage, gameState.potionElement, gameState.evolutionPotion, gameState.evolutionCrystal, descritoresTick]); // eslint-disable-line react-hooks/exhaustive-deps
+  const pocoesDoSprite = useMemo(() => pocoesDoEstado(gameState), [gameState.potionElement, gameState.evolutionStage]); // eslint-disable-line react-hooks/exhaustive-deps
+  const stagesDoSprite = useMemo(() => stagesComElemento(gameState.soulmonStages, gameState.elementoJornada, pocoesDoSprite, gameState.soulmonMeta?.dominantElement, formasDasPocoes(gameState)), [gameState.soulmonStages, gameState.elementoJornada, pocoesDoSprite, gameState.soulmonMeta?.dominantElement, gameState.evolutionStage, gameState.potionElement, descritoresTick]); // eslint-disable-line react-hooks/exhaustive-deps
   /** Este save tem arte própria? É a pergunta do CRISTAL: não depende do chunk das pistas ter chegado (no boot ele ainda não chegou). */
   const temArtePropria = (!gameState.demoCharacterId || gameState.accountTier === 'paid') && !petIsCorvo && (gameState.soulmonStages?.length ?? 0) > 0;
   const spriteGenOn = temArtePropria && descritoresCarregados(); // só gera com as pistas de elemento já carregadas (chunk lazy)
@@ -1246,6 +1250,42 @@ export default function App() {
   }, [setGameState]);
   // Toda ação sobre a arte de uma forma age na chave da forma EQUIPADA (`chaveDaFormaEquipada`), nunca no id do estágio.
   const chaveDe = useCallback((formId: string) => chaveDaFormaEquipada(formId, gameState.formasAlt, gameState.formaAltEquipada), [gameState.formasAlt, gameState.formaAltEquipada]);
+  /* USAR A POÇÃO (30/11/2026, `utils/potionForm.ts`): confirmação, desenho (se a arte não existe), consumo e equipar numa escrita só. */
+  const [pocaoPedida, setPocaoPedida] = useState<string | null>(null);
+  const pedirPocaoRef = useRef<(key: string) => void>(() => {});
+  pedirPocaoRef.current = (key: string) => {
+    const p = planPotionForm(gameState, key, temArtePropria);
+    if ('refused' in p) { toast(potionRefusalText(p.refused, language === 'pt-BR')); return; }
+    setPocaoPedida(key);
+  };
+  const usarPocao = async (key: string) => {
+    setPocaoPedida(null);
+    const isPt = language === 'pt-BR';
+    const p = planPotionForm(gameStateRef.current, key, temArtePropria);
+    if ('refused' in p) { toast(potionRefusalText(p.refused, isPt)); return; }
+    let entry: Parameters<typeof applyPotionForm>[3];
+    if (!p.hasArt) {
+      const gs = gameStateRef.current;
+      const stage = descritoresCarregados()
+        ? stagesComElemento(gs.soulmonStages, gs.elementoJornada, { [fichaStageOf(p.formId)]: p.element }, gs.soulmonMeta?.dominantElement)?.find(st => creatureFormId(st) === p.formId)
+        : undefined;
+      if (!stage) { toast(potionDrawFailText('error', isPt)); return; }
+      const aviso = toast.loading(isPt ? 'Desenhando a forma nova…' : 'Drawing the new form…');
+      const r = await spriteGen.potion(p.formKey, stage, p.referencia);
+      toast.dismiss(aviso);
+      if ('reason' in r) { toast(potionDrawFailText(r.reason, isPt)); return; }
+      entry = r.entry;
+    }
+    // O estado pode ter mudado durante o desenho (evoluiu, caiu): aí a arte fica no acervo e a poção, no inventário.
+    if (!applyPotionForm(gameStateRef.current, p.formKey, p.element, entry)) {
+      if (entry) { const e = entry; updateSpriteLibrary(prev => recordSprite(prev, e, { adopt: 'now' })); }
+      toast(potionDrawFailText('error', isPt));
+      return;
+    }
+    setGameState(prev => applyPotionForm(prev, p.formKey, p.element, entry) ?? prev);
+    playEvolve();
+    toast(isPt ? 'Forma nova equipada.' : 'New form equipped.');
+  };
   const handleTuneVisor = useCallback((formId: string) => spriteGen.tune(chaveDe(formId)), [spriteGen, chaveDe]);
   /* O botao "Tentar de novo" do card de falha de credencial. Nasceu INERTE no
      commit 60b0c89b: `onRetrySprite` e opcional, entao a prop faltando nao
@@ -1763,6 +1803,13 @@ export default function App() {
      exclusivo (D31, com o pool de reserva); free recebe o do pool (D30), filtrado pelo elemento do inicial que ele vai virar.
      Uma vez por abertura; se nada vier, o marcador sai e o Soulmon não fica preso no cristal. */
   const bbPedidoRef = useRef(false);
+  const veteranoMarcadoRef = useRef(false); // uma vez por abertura: sem arte, o marcador sai e não volta em laço
+  useEffect(() => {
+    if (!hasCompletedOnboarding || veteranoMarcadoRef.current || !veteranoPrecisaChocar(gameState, spriteBB, bbNasc)) return;
+    veteranoMarcadoRef.current = true;
+    const m: BBNascimento = { pago: false }; // arte do pool: custo zero
+    gravarBBNascimento(m); setBbNasc(m);
+  }, [hasCompletedOnboarding, gameState.evolutionStage, gameState.grants, spriteBB, bbNasc]);
   useEffect(() => {
     if (!hasCompletedOnboarding || !bbNasc || !bbNoCristal || spriteBB || bbPedidoRef.current) return;
     bbPedidoRef.current = true;
@@ -4152,9 +4199,9 @@ export default function App() {
       // WP4.19 — subir de novo depois de uma queda por HP apaga a marca da
       // queda e acende a da volta. A regra é de `dailyReset.ts` (dona), não
       // daqui: `App.tsx` só delega. Cosmética, opt-in, e nunca marca de queda.
-      // Poção de Elemento: o elemento pendente vira o do Soulmon e o campo é limpo (`utils/elementPotion.ts`).
+      // Poção de Elemento: o elemento de poção da forma de saída não passa adiante (`utils/elementPotion.ts`).
       // 09/11/2026: a forma que fica para trás é fotografada antes (`utils/formaSnapshot.ts`), para a queda poder voltar a ela.
-      const base = applyPotionOnEvolve(applyRedemption(capturarForma(prev), newEvolutionStage !== prev.evolutionStage));
+      const base = limparPocaoAoEvoluir(applyRedemption(capturarForma(prev), newEvolutionStage !== prev.evolutionStage));
       const evolved0 = {
         ...base,
         evolutionCrystal: undefined,
@@ -4190,11 +4237,11 @@ export default function App() {
         ),
       };
       // 15/11/2026 (dono): o elemento da forma nova (base, composto ou qualquer outro) é desbloqueado SOZINHO, pela porta única do dex (`applyElementsDefeated`, via `utils/elementUnlockOnEvolve.ts`).
-      const evolved = applyElementUnlockOnEvolve(evolved0);
+      const evolved = contarEvolucao(applyElementUnlockOnEvolve(evolved0), newEvolutionStage);
       // Antes → depois dos atributos de combate, da mesma derivação da luta (`utils/evolutionStatsDelta.ts`). Escrita idempotente.
       pendingEvoStatsRef.current = { delta: evolutionStatsDelta(prev, evolved), stage: newEvolutionStage };
       // FORMAS ALTERNATIVAS (05/11/2026): voltar a este estágio com outro elemento desbloqueia (e equipa) uma forma nova dele.
-      return { ...evolved, ...registrarFormaAoEvoluir(prev.formasAlt, prev.formaAltEquipada, newEvolutionStage, evolved.potionElement ?? elementoDaForma(evolved.elementoJornada, newEvolutionStage), libraryOf(prev)) };
+      return { ...evolved, ...registrarFormaAoEvoluir(prev.formasAlt, prev.formaAltEquipada, newEvolutionStage, elementoDaForma(evolved.elementoJornada, newEvolutionStage), libraryOf(prev)) };
     });
     playEvolve();
     setEvolutionFlash(true);
@@ -4248,6 +4295,11 @@ export default function App() {
     // grant attribute points (no energy) and the heart item only heals HP.
     // Neither counts against the 5-feeds-per-hour food limit.
     const special = SPECIAL_ITEMS[foodEmoji];
+    if (special?.kind === 'flask') {
+      toast(language === 'pt-BR' ? 'O Frasco de Alma é gasto ao criar uma poção no Laboratório.' : 'The Soul Flask is used when you create a potion in the Laboratory.');
+      return;
+    }
+    if (special?.kind === 'potion') { pedirPocaoRef.current(foodEmoji); return; }
     if (special) {
       // A REGRA mora em `utils/specialItemUse.ts` (leia o cabeçalho de lá para
       // saber por que não é o `careUpdaters.ts`). Aqui sobra só o efeito: o som
@@ -4290,12 +4342,6 @@ export default function App() {
         toast(language === 'pt-BR'
           ? `Este Soulmon já recebeu ${CHIPS_PER_STAGE} chips neste estágio. O chip te espera no próximo.`
           : `This Soulmon already got ${CHIPS_PER_STAGE} chips this stage. The chip will wait for the next one.`);
-        return;
-      }
-      if (refused === 'no-next-evolution') {
-        toast(language === 'pt-BR'
-          ? '🧪 Este Soulmon já está no estágio máximo: a poção não teria o que mudar. Ela te espera.'
-          : '🧪 This Soulmon is at its max stage: the potion would have nothing to change. It will wait.');
         return;
       }
       if (refused === 'already-full' && special.kind === 'spark') {
@@ -4345,9 +4391,6 @@ export default function App() {
       if (special.kind !== 'chip') avisarGanho();
       if (special.kind === 'glitchtama') {
         toast(language === 'pt-BR' ? '🌀 Glitchtama! +10% de progressão de evolução por 7 dias' : '🌀 Glitchtama! +10% evolution progress for 7 days');
-      }
-      if (special.kind === 'potion') {
-        toast(language === 'pt-BR' ? '🧪 Poção dada. Na próxima evolução o Soulmon carrega este elemento.' : '🧪 Potion given. At the next evolution your Soulmon carries this element.');
       }
       return;
     }
@@ -4979,27 +5022,35 @@ export default function App() {
   }, [missionProgress, setGameState, language, anunciarMaterial]);
   /* CONQUISTAS (30/10/2026): o prêmio em Bits sai UMA vez por conquista (`conquistasPagas`); save sem o campo é semeado com as já abertas
      (sem Bits retroativos). Os Pontos de Conquista são derivados — aqui só se MOSTRA o ganho. */
-  const conquistasAbertas = unlockedAchievements(gameState);
-  const conquistasChave = conquistasAbertas.join(',');
+  const conquistasChave = [...unlockedAchievements(gameState), ...unlockedLevelKeys(gameState)].join(',');
   useEffect(() => {
-    const cur = gameStateRef.current;
-    const r = settleAchievements(unlockedAchievements(cur), cur.conquistasPagas);
-    if (cur.conquistasPagas !== undefined && r.newly.length === 0) return;
+    /* Nível 1 e níveis 2/3 têm cada um o seu registro de pagos; a mesma regra (semente sem Bits, uma vez) vale para os dois. */
+    const acertar = (s: typeof gameState) => {
+      const um = settleAchievements(unlockedAchievements(s), s.conquistasPagas);
+      const mais = settleAchievements(unlockedLevelKeys(s), s.conquistasNiveisPagas);
+      const muda = s.conquistasPagas === undefined || s.conquistasNiveisPagas === undefined || um.newly.length + mais.newly.length > 0;
+      return { um, mais, muda, newly: [...um.newly, ...mais.newly], bits: um.bits + mais.bits };
+    };
+    const r = acertar(gameStateRef.current);
+    if (!r.muda) return;
     setGameState(prev => {
-      const x = settleAchievements(unlockedAchievements(prev), prev.conquistasPagas);
-      if (prev.conquistasPagas !== undefined && x.newly.length === 0) return prev;
-      return { ...prev, conquistasPagas: x.next, gamePoints: (prev.gamePoints ?? 0) + x.bits };
+      const x = acertar(prev);
+      if (!x.muda) return prev;
+      return { ...prev, conquistasPagas: x.um.next, conquistasNiveisPagas: x.mais.next, gamePoints: (prev.gamePoints ?? 0) + x.bits };
     });
     if (r.newly.length > 0) {
-      const pts = r.newly.reduce((n, id) => n + ACHIEVEMENT_POINTS[id], 0);
-      const nome = r.newly.length === 1 ? (language === 'pt-BR' ? ACHIEVEMENT_LABELS[r.newly[0]].pt : ACHIEVEMENT_LABELS[r.newly[0]].en) : String(r.newly.length);
+      const pts = achievementPointsTotal(r.newly);
+      const rotulo = ACHIEVEMENT_LABELS[achievementOfKey(r.newly[0])];
+      const nivel = r.newly[0].split('@')[1];
+      const sufixo = nivel ? (language === 'pt-BR' ? ` (nível ${nivel})` : ` (level ${nivel})`) : '';
+      const nome = r.newly.length === 1 ? (language === 'pt-BR' ? rotulo.pt : rotulo.en) + sufixo : String(r.newly.length);
       mostrarGanho(language === 'pt-BR' ? `Conquista: ${nome}` : `Achievement: ${nome}`, [
         { kind: 'custom', emoji: '🏆', label: language === 'pt-BR' ? 'Pontos de Conquista' : 'Achievement Points', amount: pts },
         { kind: 'bits', amount: r.bits },
       ]);
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [conquistasChave, gameState.conquistasPagas === undefined]);
+  }, [conquistasChave, gameState.conquistasPagas === undefined, gameState.conquistasNiveisPagas === undefined]);
   useEffect(() => {
     if (gameState.missionsClaimed !== undefined) return;
     const feitas = completedMissionIds(missionProgress);
@@ -5181,6 +5232,37 @@ export default function App() {
     setGameState(prev => ({ ...applyEssences(prev, [{ id: r.element, qty: r.qty }]), ...(r.ent ? { credits: r.ent.credits, accountTier: r.ent.tier } : {}) }));
     return true;
   }, [language, setGameState, gameState, refuseDemo]);
+
+  /** FRASCO DE ALMA (30/11/2026): o servidor cobra; o frasco só entra quando ele confirma. */
+  const comprandoFrascoRef = useRef(false); // duas chamadas juntas reusariam o opId: 1 débito, 2 frascos
+  const handleBuyFlask = useCallback(async () => {
+    if (isDemoMode(gameState)) { refuseDemo(); return; }
+    if (comprandoFrascoRef.current) return;
+    comprandoFrascoRef.current = true;
+    const r = await buyFlask().finally(() => { comprandoFrascoRef.current = false; });
+    if (!r.ok) {
+      toast(r.reason === 'insufficient'
+        ? (language === 'pt-BR' ? 'Créditos insuficientes.' : 'Not enough credits.')
+        : (language === 'pt-BR' ? 'A compra não foi concluída. Tente de novo.' : 'The purchase did not go through. Try again.'));
+      return;
+    }
+    setGameState(prev => ({
+      ...prev, foodInventory: { ...prev.foodInventory, [FLASK_KEY]: (prev.foodInventory[FLASK_KEY] ?? 0) + r.qty },
+      ...(r.ent ? { credits: r.ent.credits, accountTier: r.ent.tier } : {}),
+    }));
+  }, [language, setGameState, gameState, refuseDemo]);
+  /** 1º toque em "Criar poção": a Vesca se apresenta e os frascos são pedidos JÁ (fechar o modal não perde o presente). Falha = próximo toque. */
+  const [vescaFrascos, setVescaFrascos] = useState<FlaskIntroStatus | null>(null);
+  const handleOpenPotion = useCallback(() => {
+    if (isDemoMode(gameState) || gameState.grants?.[FLASK_GIFT_GRANT]) return;
+    setVescaFrascos('pending');
+    void claimFlaskGift().then(r => {
+      const status: FlaskIntroStatus = r.ok === true ? 'given' : r.reason === 'already' ? 'already' : 'failed';
+      if (status !== 'failed') setGameState(prev => applyFlaskGift(prev, r.ok));
+      setVescaFrascos(prev => prev && status); // fechado antes da resposta: não reabre
+      if (status === 'given') toast(language === 'pt-BR' ? `Vesca: ${FLASK_GIFT} Frascos de Alma de presente.` : `Vesca: ${FLASK_GIFT} Soul Flasks as a gift.`);
+    });
+  }, [gameState, language, setGameState]);
 
   /** EXCHANGER (24/11/2026): Recuperar energia (+5) e Recuperar vida (+1 coração) por Créditos. O servidor cobra, confere o teto SEMANAL
    *  (1 de cada) e deduplica; cheio é checado AQUI antes de chamar. O efeito só entra quando o servidor confirma. */
@@ -7459,6 +7541,7 @@ export default function App() {
         petPassive: rollPetPassive(),
         // WP1.16 — a data de nascimento da criatura, no dia do JOGADOR.
         bornAt: playerDayKey(new Date(), prev.playerDayTz),
+        grants: grantsDeQuemNasce(prev.grants),
         /* WP1.3 — o check-in NÃO dispara no D0.
            A fila de intersticiais podia abrir o ritual de planejamento em
            cima de quem tinha acabado de conhecer a criatura: a primeira coisa
@@ -7535,6 +7618,7 @@ export default function App() {
       consent: data.consent ?? prev.consent,
       petPassive: getPassive(data.petPassive)?.id ?? rollPetPassive(),
       bornAt: playerDayKey(new Date(), prev.playerDayTz),
+      grants: grantsDeQuemNasce(prev.grants),
       // WP1.3 — idem ao caminho demo: o ritual de planejamento não abre em
       // cima de quem acabou de conhecer a criatura. Ver a nota lá em cima.
       lastCheckInDate: playerDayKey(new Date(), prev.playerDayTz),
@@ -8086,7 +8170,7 @@ export default function App() {
             language={language}
             essences={gameState.essences}
             inventory={gameState.foodInventory}
-            pending={gameState.evolutionPotion}
+            onBuyFlask={handleBuyFlask}
             unlocked={gameState.defeatedElements}
             onBack={onBack}
             onCraft={(id) => {
@@ -8293,7 +8377,8 @@ export default function App() {
               stages={gameState.soulmonStages ?? []}
               dominantElement={petElementOf(gameState)}
               achievements={unlockedAchievements(gameState)}
-              achievementPoints={achievementPointsTotal(unlockedAchievements(gameState))}
+              achievementLevels={achievementLevels(gameState)}
+              achievementPoints={achievementPointsTotal([...unlockedAchievements(gameState), ...unlockedLevelKeys(gameState)])}
               unlockedEvolutions={gameState.unlockedEvolutions}
               currentStageId={gameState.evolutionStage}
               demoCharacterId={petLine}
@@ -9028,6 +9113,7 @@ export default function App() {
                 onLabTab={setLabTab}
                 labContent={labContent}
                 potionContent={potionContent}
+                onOpenPotion={handleOpenPotion}
                 hallContent={hallContent}
                 guild={{ saveId, metaDoDiaCumprida: fioMetaCumprida, fioGoal, pendentesDoDia, mySprite: minhaCriaturaUrl, playerDayTz: gameState.playerDayTz, onClaimed: handleGuildClaimed, onScenes: handleGuildScenes, accountTier: gameState.accountTier, onUnlock: () => setUnlockReason('shop'), onLogin: () => goTo('page:settings'), casa: { bits: gameState.gamePoints ?? 0, ownedFurniture: gameState.ownedFurniture ?? [], equippedDecor: gameState.equippedDecor ?? {}, donatedItem: gameState.guildDonatedItem ?? null, onSpend: handleGuildSpend, onSlot: handleGuildSlot }, missao: { state: guildMission, onSend: handleGuildMissionSend, onVerAchado: handleFeiraVoltaVer }, feira: { me: feiraMe, onCredit: handleFeiraCredit }, cla: { onReward: handleClaReward, arvores: gameState.bosqueArvores ?? EMPTY_ARVORES, onPlantio: handleBosquePlantio } }}
               />
@@ -9957,11 +10043,14 @@ export default function App() {
         />
       )}
 
+      {vescaFrascos && (
+        <Suspense fallback={null}><VescaFlaskIntro language={language} status={vescaFrascos} onClose={() => setVescaFrascos(null)} /></Suspense>
+      )}
       {/* Vesca: oferta da poção ao juntar 100 essências de um elemento base (08/11/2026). */}
       {vescaAtual && (
         <Suspense fallback={null}>
           <VescaPotionOffer language={language} elementId={vescaAtual} elementIds={vescaQueue} key={vescaAtual}
-            onMake={(id) => { if (!canAffordPotion(gameState.essences, id, gameState.foodInventory)) return false; setGameState(prev => craftPotion(prev, id)); return true; }}
+            onMake={(id) => { if (!canAffordPotion(gameState.essences, id, gameState.foodInventory)) { if (!gameState.foodInventory[FLASK_KEY]) toast(language === 'pt-BR' ? 'Falta 1 Frasco de Alma (Laboratório > Criar poção).' : 'You need 1 Soul Flask (Laboratory > Create potion).'); return false; } setGameState(prev => craftPotion(prev, id)); return true; }}
             onDismiss={() => { writeVescaOffered(new Set([...readVescaOffered(), ...vescaQueueRef.current])); setVescaQueue([]); }} />
         </Suspense>
       )}
@@ -10222,6 +10311,16 @@ export default function App() {
         busy={retirando}
       /></Suspense>}
 
+      <ConfirmDialog
+        isOpen={!!pocaoPedida}
+        language={language}
+        title={language === 'pt-BR' ? 'Usar a poção?' : 'Use the potion?'}
+        message={language === 'pt-BR'
+          ? 'Seu Soulmon ganha agora uma forma alternativa deste estágio, com o elemento da poção. O progresso não muda; degenerar volta à forma original.'
+          : "Your Soulmon gets an alternative form of this stage right now, with the potion's element. Progress stays; degenerating returns to the original form."}
+        onClose={() => setPocaoPedida(null)}
+        onConfirm={() => { if (pocaoPedida) void usarPocao(pocaoPedida); }}
+      />
       <ConfirmDialog
         isOpen={resetOnboardingOpen}
         onClose={() => setResetOnboardingOpen(false)}

@@ -24,6 +24,7 @@
 // que a opção (a) do WP4.1 propunha), o lugar de fazer isso é MUDAR `required`
 // ou o que o compara — nunca acrescentar um segundo número ao lado dele.
 //
+// 30/11/2026 (dono): 1ª Mega em ~90 dias com 90% da meta diária (55/135/200).
 // 🧬 `gauge` (11/10/2026, decisão do dono): o GAUGE DE EVOLUÇÃO substituiu o
 // "dia completo" como critério de evolução. É o PESO DE ESFORÇO (hábito = 1,
 // tarefa = effort 1–3) acumulado no estágio, creditado na virada com teto
@@ -31,9 +32,9 @@
 // `required` continua sendo a meta diária e o teto diário do gauge; o
 // número de barras de energia é `getMaxEnergyForStage` (com folga, ver lá).
 export const FORM_REQUIREMENTS = {
-  rookie: { required: 4, cap: 6, gauge: 30 },
-  champion: { required: 5, cap: 7, gauge: 45 },
-  ultimate: { required: 5, cap: 8, gauge: 60 },
+  rookie: { required: 4, cap: 6, gauge: 55 },
+  champion: { required: 5, cap: 7, gauge: 135 },
+  ultimate: { required: 5, cap: 8, gauge: 200 },
   mega: { required: 6, cap: 9, gauge: 60 },
   ultra: { required: 6, cap: 10, gauge: 0 },
 } as const;

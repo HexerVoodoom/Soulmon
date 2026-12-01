@@ -11,6 +11,7 @@
  *    que nasceu BB. A marca de "nasceu BB" é o próprio save (`unlockedEvolutions` contém `'bb'`), sem campo novo.
  */
 import { isBBStage, BB_STAGE } from './bbStage';
+import { temResetGeral } from '../../functions/api/_resetGeral.js';
 import { evolutionPaywalled } from './evolutionPaywall';
 import { isStarterId, STARTER_IDS, type StarterId } from './sprites';
 import { STARTER_ELEMENT } from './starterElements';
@@ -85,6 +86,11 @@ export function gravarBBNascimento(v: BBNascimento): void {
 }
 export function limparBBNascimento(): void {
   removeLocal(STORAGE_KEYS.BB_NASCIMENTO, { silent: true });
+}
+
+/** Veterano que voltou ao BB pelo reset geral não tem marcador nem arte do BB: precisa dos dois para chocar. */
+export function veteranoPrecisaChocar(s: { grants?: Record<string, unknown>; evolutionStage?: unknown }, spriteBB: string | undefined | null, marcador: BBNascimento | null): boolean {
+  return !marcador && !spriteBB && isBBStage(s.evolutionStage) && temResetGeral(s);
 }
 
 /** O Soulmon ainda está no cristal esperando o chocar (com ou sem a arte do BB pronta). */
