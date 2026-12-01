@@ -16,7 +16,7 @@ function mem({ save = true } = {}) {
   };
   return { env: { SOULMON_SAVES, ENTITLEMENTS_ADMIN_KEY: 'k' }, m };
 }
-const send = (t, extra = {}) => submitSurvey(t.env, ID, { answers: OK, element: 'fogo', lang: 'pt-BR', ...extra });
+const send = (t, extra = {}) => submitSurvey(t.env, ID, { answers: OK, element: 'fogo', lang: 'pt-BR', ...extra }, true);
 
 describe('questionário no servidor', () => {
   it('paridade com o cliente: perguntas, opções, limites e elementos base', () => {
@@ -39,7 +39,13 @@ describe('questionário no servidor', () => {
     expect([...t.m.keys()]).toEqual([ID]);
     const semSave = mem({ save: false });
     expect((await send(semSave)).reason).toBe('no-save');
-    expect(await surveyStatus(semSave.env, ID)).toEqual({ ok: true, hasSave: false, done: false });
+    expect(await surveyStatus(semSave.env, ID)).toEqual({ ok: true, eligible: false, hasSave: false, done: false });
+  });
+  it('não-beta: não responde nem grava', async () => {
+    const t = mem();
+    expect(await submitSurvey(t.env, ID, { answers: OK, element: 'fogo' })).toMatchObject({ ok: false, reason: 'not-beta', status: 403 });
+    expect([...t.m.keys()]).toEqual([ID]);
+    expect(await surveyStatus(t.env, ID)).toMatchObject({ eligible: false });
   });
   it('1x por conta: reenvio e consulta devolvem a MESMA poção; depois do ack fica entregue', async () => {
     const t = mem();
@@ -64,7 +70,8 @@ describe('questionário no servidor', () => {
   it('rotas: envio e exportação do dono (401 sem a chave, sem identificador na saída)', async () => {
     const t = mem();
     const post = await onRequestPost({ env: t.env, request: new Request('https://x/api/entitlements?action=survey-submit', { method: 'POST', body: JSON.stringify({ id: ID, answers: OK, element: 'luz' }) }) });
-    expect(await post.json()).toMatchObject({ ok: true, element: 'luz' });
+    expect(post.status).toBe(403); // sem token de beta, a rota recusa
+    await send(t, { element: 'luz', lang: undefined });
     const get = (key) => onRequestGet({ env: t.env, request: new Request('https://x/api/entitlements?action=survey-export', { headers: { Authorization: `Bearer ${key}` } }) });
     expect((await get('errada')).status).toBe(401);
     const out = await (await get('k')).json();
