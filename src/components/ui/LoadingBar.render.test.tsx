@@ -91,7 +91,7 @@ describe('LoadingBar', () => {
     expect(css).not.toMatch(/sm2-splash-bar|sm2-splash-crystal|sm2-splash-flame|sm2-splash-title/);
     expect(html).not.toContain('sm2-loadbar'); // a splash é o pôster da abertura (§P-ABERTURA-UNICA)
     expect(html).not.toMatch(/sm2-splash-bar|LOADING DATA/);
-    expect(css).toMatch(/\.sm2-loadbar\s*\{[^}]*height:\s*3px/);
+    expect(css).toMatch(/\.sm2-loadbar\s*\{[^}]*height:\s*10px/);
     expect(css).toMatch(/var\(--sm2-primary-fill\)/);
   });
 });

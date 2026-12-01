@@ -3718,8 +3718,6 @@ span.sm2-potion-icon[data-prato-art] { font-size: 120px; } /* emoji do prato sem
   .sm2-vit-chakra[data-ready="true"] { animation: none; }
   .sm2-evo-run { animation: none; padding-left: 0; }
   .sm2-cristal-chama[data-pulsar] { animation: none; } /* CristalChama */
-  .sm2-intro-bar-fill { animation: none; transform: scaleX(1); } /* intro: barra cheia (REGISTRO §168) */
-  .sm2-intro-load-done { animation: none; opacity: 1; }
   .nm-glitch__img { animation: none; } /* §88: glitch do convite do pesadelo */
   .sm-game-card__btn { transition: none; } .sm-game-card__btn:active { transform: none; } /* GameCard */
   .sm2-cta-texto { transition: none; } /* CtaTextButton */
@@ -5316,33 +5314,8 @@ details[open] > .sm2-details-summary .sm2-details-chevron { transform: rotate(18
   container-type: size;
 }
 
-/* TEXTO DE CARREGAMENTO da intro (L11-08, 21/10/2026): a arte não traz mais texto
-   assado. Ancorado na caixa 9:16 da arte (como o selo): faixa entre as silhuetas e
-   os cristais, y 59-69% do quadro. Tokens do visor; a barra enche no tempo da intro
-   (`--intro-ms`) e o selo final aparece no fim. */
 /* Abertura da temporada (Prelúdio): arte 9:16 de borda a borda; em tela mais alta (9:20) `cover` corta as laterais, onde não há conteúdo. */
 .sm2-abertura-arte { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; object-fit: cover; object-position: center; pointer-events: none; }
-.sm2-intro-load {
-  position: absolute; left: 50%; top: 63%; width: 56%; transform: translate(-50%, -50%);
-  display: flex; flex-direction: column; align-items: center; gap: 1.6cqw;
-  font-family: var(--sm2-font-pixel); text-transform: uppercase; white-space: nowrap;
-  font-size: max(var(--sm2-text-sm), 3.2cqw); letter-spacing: .08em; line-height: 1;
-  color: var(--sm2-primary-ink);
-  text-shadow: 0 1px 3px var(--sm2-viewport-bg), 0 0 8px var(--sm2-viewport-bg);
-}
-.sm2-intro-load-label { display: block; }
-.sm2-intro-bar {
-  width: 100%; height: 3cqw; box-sizing: border-box; padding: .5cqw;
-  background: var(--sm2-viewport-bg); border: 1px solid var(--sm2-primary-deep); border-radius: 999px; overflow: hidden;
-}
-.sm2-intro-bar-fill {
-  display: block; width: 100%; height: 100%; border-radius: 999px; background: var(--sm2-primary-ink);
-  transform-origin: left center; transform: scaleX(0);
-  animation: sm2-intro-fill var(--intro-ms, 4s) linear forwards;
-}
-.sm2-intro-load-done { opacity: 0; animation: sm2-intro-done var(--intro-ms, 4s) steps(1, end) forwards; }
-@keyframes sm2-intro-fill { to { transform: scaleX(1); } }
-@keyframes sm2-intro-done { 0%, 85% { opacity: 0; } 85.01%, 100% { opacity: 1; } }
 
 
 /* ── BARRA DE CARREGAMENTO (REGISTRO §50, 14/10/2026) ────────────────────────
@@ -5357,10 +5330,13 @@ details[open] > .sm2-details-summary .sm2-details-chevron { transform: rotate(18
   position: relative;
   display: block;
   width: min(240px, 60%);
-  height: 3px;
+  height: 10px;
   flex: none;
   box-sizing: border-box;
-  border-radius: 2px;
+  border-radius: 0;
+  /* Barra SEGMENTADA (dono, 01/12/2026): a máscara recorta trilho e preenchimento em blocos de 10px com vão de 2px. */
+  -webkit-mask: repeating-linear-gradient(90deg, #000 0 10px, transparent 10px 12px);
+  mask: repeating-linear-gradient(90deg, #000 0 10px, transparent 10px 12px);
   background: color-mix(in srgb, var(--lb) 12%, transparent);
   transition: opacity .22s ease;
 }
@@ -5369,11 +5345,13 @@ details[open] > .sm2-details-summary .sm2-details-chevron { transform: rotate(18
   display: block;
   height: 100%;
   width: 0;
-  border-radius: 2px;
   background: var(--lb);
-  box-shadow: 0 0 6px color-mix(in srgb, var(--lb) 55%, transparent);
   transition: width .18s linear;
 }
+/* O loader padrão (`ui/Loader.tsx`): texto pixel + barra, na mesma posição em toda tela de loading (35% de baixo, centro da faixa). */
+.sm2-loader { --sm2-loader-b: 17%; position: absolute; left: 50%; bottom: var(--sm2-loader-b); transform: translateX(-50%); z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 12px 18px; border-radius: 12px; background: color-mix(in srgb, var(--sm2-viewport-bg) 74%, transparent); pointer-events: none; }
+.sm2-loader .sm2-loadbar { width: min(264px, 72%); }
+.sm2-loader-texto { margin: 0; font-family: var(--sm2-font-pixel); font-size: var(--sm2-text-sm); letter-spacing: .12em; text-transform: uppercase; white-space: nowrap; color: var(--sm2-primary-ink); text-shadow: 0 1px 3px var(--sm2-viewport-bg), 0 0 8px var(--sm2-viewport-bg); }
 .sm2-loadbar.is-done { opacity: 0; }
 .sm2-loadbar.is-done i { width: 100% !important; }
 .sm2-loadbar-still i { transition: none; box-shadow: none; }
@@ -8420,7 +8398,7 @@ html:not([data-ui="minimal"]) .sm2-moldura-modal--correio .sm2-area-back[data-ba
 /* Entrada da Arena e da Masmorra (30/11/2026): a arte cobre a tela toda; dica e barra nos ~35% calmos de baixo. */
 .sm2-loading-combate { position: fixed; inset: 0; z-index: 6500; overflow: hidden; background: var(--sm2-viewport-bg); }
 .sm2-loading-combate > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
-.sm2-loading-combate-texto { position: absolute; left: 0; right: 0; bottom: 0; height: 35%; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; overflow: hidden; text-shadow: 0 1px 3px rgba(0,0,0,.9);
+.sm2-loading-combate-texto { position: absolute; left: 0; right: 0; bottom: calc(17% + 56px); height: auto; max-height: 24%; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; overflow: hidden; text-shadow: 0 1px 3px rgba(0,0,0,.9);
   padding: 0 calc(24px + env(safe-area-inset-right, 0px)) env(safe-area-inset-bottom, 0px) calc(24px + env(safe-area-inset-left, 0px)); }
 /* Pop-up do Pesadelo: caixa na proporção da arte; o texto ocupa a janela escura (59%–91% da altura). */
 /* Pop-up do Pesadelo (convite e fim de luta): moldura 742x915 com alfa, esticada 10% na vertical para o texto da vitória caber em 360 px; cena em cima, texto na janela escura. */

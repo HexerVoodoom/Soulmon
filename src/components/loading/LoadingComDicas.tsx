@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { arteDoMes } from '../../utils/loadingSazonal';
 import { proximaDica, type Dica } from '../../utils/dicasDeLoading';
-import { LoadingBar } from '../ui/LoadingBar';
+import { Loader } from '../ui/Loader';
 import { Continuar } from './Continuar';
 import type { Language } from '../../utils/i18n';
 import { esperarContinuar, restaDoMinimo } from '../../utils/loadingMinimo';
@@ -89,9 +89,9 @@ export function LoadingComDicas({ language, children }: { language: Language; ch
         <div className="sm2-loading-texto">
           <p className="sm2-loading-rotulo">{pt ? 'Dica' : 'Tip'}</p>
           <p className="sm2-loading-dica">{pt ? dica.pt : dica.en}</p>
-          <LoadingBar language={language} progress={continuar ? 1 : undefined} />
         </div>
       </div>
+      <Loader language={language} progress={continuar ? 1 : undefined} />
       {continuar && <Continuar language={language} onContinuar={continuar} />}
     </div>,
     document.body,

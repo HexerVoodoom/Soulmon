@@ -1972,8 +1972,14 @@ Cadeado dos prédios trancados por Vínculo (Tarefa A, 07/10/2026): `LockGlyph` 
 **Régua:** nenhuma direta (`find src/components/ui -maxdepth 1 -name 'OfflineSeal.*test.ts*'` vazio, 09/09/2026).
 **Avisos do arquivo:** `cloud_off`, não `wifi_off` — o que falha é o save na nuvem/resposta da IA, não a antena; não bloqueia nada — offline é um modo, o jogo roda local; `role="status"` + `aria-live="polite"`.
 
+### `src/components/ui/Loader.tsx`
+**Dono de:** o LOADER PADRÃO de toda tela de loading (dono, 01/12/2026): texto em fonte pixel ("Estabelecendo conexão…"/"Establishing link…") + `LoadingBar`, na mesma posição em qualquer fundo (`.sm2-loader`, `--sm2-loader-b`, centro da faixa de baixo ~35%).
+**Props principais:** `language?`, `progress?` (0-1; ausente = simulado).
+**Exports:** `Loader`.
+**Chamado por:** `IntroScreen`, `loading/LoadingComDicas`, `loading/EntradaCombate`.
+
 ### `src/components/ui/LoadingBar.tsx`
-**Dono de:** o ÚNICO indicador de carregando do app (REGISTRO §50): barra de 3px turquesa que enche da esquerda para a direita; sem texto, spinner nem ilustração. A splash do `index.html` usa o mesmo visual (`.sm2-loadbar` em `index.css`).
+**Dono de:** o ÚNICO indicador de carregando do app (REGISTRO §50): barra SEGMENTADA de 10px (máscara de blocos de 10px com vão de 2px, 01/12/2026) turquesa que enche da esquerda para a direita; sem spinner nem ilustração (o texto vem do `Loader`). A splash do `index.html` usa o mesmo visual (`.sm2-loadbar` em `index.css`).
 **Props principais:** `LoadingBarProps` — `progress?` (0-1; ausente = simulado assintótico, teto 94%), `done?` (completa a 100% e some em fade de 220ms), `onExited?`, `language?`, `label?` (só leitor de tela), `style?`.
 **Exports:** `LoadingBar` · `default` · `SIMULATED_CEILING` · `simulatedStep` · `steppedStep`.
 **Estado/efeitos relevantes:** `setInterval` de 120ms só no simulado (500ms em passos de 20% com `prefers-reduced-motion`); `role=progressbar` com `aria-valuenow` só quando determinado, `aria-busy`.

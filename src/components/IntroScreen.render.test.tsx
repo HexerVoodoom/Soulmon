@@ -148,7 +148,7 @@ describe('IntroScreen — abre direto, sem "Tap to start"', () => {
     expect(screen.queryByTestId('intro-open')).toBeNull();
     expect(screen.queryByRole('button', { name: /Tap to start|Toque para começar/ })).toBeNull();
     expect(document.querySelector('video')).not.toBeNull();
-    expect(screen.getByTestId('intro-loading-label')).toBeTruthy();
+    expect(document.querySelector('[data-loader]')).not.toBeNull();
   });
 
   it('a contagem não é gesto: seguir sozinha não pede o tema', async () => {
@@ -170,50 +170,30 @@ describe('IntroScreen — abre direto, sem "Tap to start"', () => {
   });
 });
 
-/**
- * 21/10/2026 (L11-08) — o vídeo e o pôster NÃO trazem mais texto assado
- * ("LOADING DATA...", "SOUL_LINK ESTABLISHED", "VERSION 1.2", estrela do Gemini):
- * o texto de carregamento é desenhado em DOM, PT e EN.
- */
-describe('IntroScreen — texto de carregamento em DOM (sem texto assado)', () => {
-  it('EN "Loading data..." + "Soul link established"; PT "Carregando dados..." + "Vínculo de alma estabelecido"; decorativo', () => {
+/** O loader padrão (`ui/Loader`, dono 01/12/2026): texto pixel PT/EN + barra segmentada; sem texto assado no vídeo. */
+describe('IntroScreen — loader padrão', () => {
+  it('EN "Establishing link…" e PT "Estabelecendo conexão…", decorativo', () => {
     const { unmount } = render(<IntroScreen onFinish={() => {}} />);
-    expect(screen.getByTestId('intro-loading-label').textContent).toBe('Loading data...');
-    expect(screen.getByTestId('intro-loading-done').textContent).toBe('Soul link established');
-    const palco = screen.getByTestId('intro-loading-stage');
-    expect(palco.getAttribute('aria-hidden')).toBe('true');
-    expect(computed(palco, 'pointer-events')).toBe('none');
+    expect(document.querySelector('.sm2-loader-texto')!.textContent).toBe('Establishing link…');
+    expect(document.querySelector('[data-loader] [data-loadbar]')).not.toBeNull();
     unmount();
     localStorage.setItem('soulmon-language', 'pt-BR');
     render(<IntroScreen onFinish={() => {}} />);
-    expect(screen.getByTestId('intro-loading-label').textContent).toBe('Carregando dados...');
-    expect(screen.getByTestId('intro-loading-done').textContent).toBe('Vínculo de alma estabelecido');
+    expect(document.querySelector('.sm2-loader-texto')!.textContent).toBe('Estabelecendo conexão…');
+    expect(document.querySelector('.sm2-loader-texto')!.getAttribute('aria-hidden')).toBe('true');
   });
 
-  it('erro do vídeo: o texto de carregamento some junto (o quadro vira corvo + wordmark)', () => {
+  it('erro do vídeo: o loader continua (o quadro vira corvo + wordmark)', () => {
     render(<IntroScreen onFinish={() => {}} />);
     fireEvent.error(document.querySelector('video')!);
-    expect(screen.queryByTestId('intro-loading-stage')).toBeNull();
+    expect(document.querySelector('[data-loader]')).not.toBeNull();
   });
 
-  it('CSS: só tokens (sem hex), barra enche no tempo da intro e reduced-motion mostra tudo pronto', () => {
+  it('CSS: só tokens (sem hex) e a barra é segmentada por máscara', () => {
     const css = readFileSync(join(__dirname, '../index.css'), 'utf8');
-    const ini = css.indexOf('.sm2-intro-load {');
-    const bloco = css.slice(ini, css.indexOf('@keyframes sm2-intro-done', ini));
-    expect(bloco).not.toMatch(/#[0-9a-fA-F]{3,8}/);
-    expect(bloco).toContain('animation: sm2-intro-fill var(--intro-ms');
-    const canonico = css.slice(css.lastIndexOf('@media (prefers-reduced-motion: reduce)'));
-    expect(canonico).toMatch(/\.sm2-intro-bar-fill \{ animation: none; transform: scaleX\(1\)/);
-    expect(canonico).toMatch(/\.sm2-intro-load-done \{ animation: none; opacity: 1/);
-  });
-});
-
-/** REGISTRO §79 — pílula "Welcome" sobre o texto pintado da arte. */
-describe('IntroScreen — sem pílula de boas-vindas (dono, 30/11/2026)', () => {
-  it('nada de "Welcome" sobre o vídeo; a barra de carregamento fica', () => {
-    render(<IntroScreen onFinish={() => {}} />);
-    expect(screen.queryByText(/welcome|bem-vindo/i)).toBeNull();
-    expect(screen.getByTestId('intro-loading-label')).toBeTruthy();
+    const ini = css.indexOf('.sm2-loader {');
+    expect(css.slice(ini, css.indexOf('.sm2-loadbar.is-done', ini))).not.toMatch(/#[0-9a-fA-F]{3,8}/);
+    expect(css.slice(css.indexOf('.sm2-loadbar {'))).toContain('mask: repeating-linear-gradient(90deg');
   });
 });
 
@@ -224,7 +204,7 @@ describe('IntroScreen — abertura da temporada (Prelúdio, até 31/12/2026)', (
     render(<IntroScreen onFinish={() => {}} />);
     expect(document.querySelector('img[data-abertura]')?.getAttribute('src')).toBe('/preludio.webp');
     expect(document.querySelector('video')).toBeNull();
-    expect(screen.queryByTestId('intro-loading-label')).toBeNull();
+    expect(document.querySelector('[data-loader]')).not.toBeNull();
     expect(document.querySelector('.sm2-viewport-glass')).toBeNull();
   });
 

@@ -4,7 +4,7 @@ import { proximaDica } from '../../utils/dicasDeLoading';
 import { MINIMO_LOADING_MS, TETO_LOADING_MS, comPrazo, esperarContinuar } from '../../utils/loadingMinimo';
 import { preloadDaTela } from '../../utils/preloadImage';
 import { useBackLayer } from '../../utils/backStack';
-import { LoadingBar } from '../ui/LoadingBar';
+import { Loader } from '../ui/Loader';
 import { Continuar } from './Continuar';
 import type { Language } from '../../utils/i18n';
 import arenaArt from '../../assets/brand/combate/loading-arena.webp';
@@ -65,7 +65,6 @@ export function EntradaCombate({ tela, language, carregar, onBack, children }: {
     <div className="sm2-loading-combate-texto">
       <p className="sm2-loading-rotulo">{pt ? 'Dica' : 'Tip'}</p>
       <p className="sm2-loading-dica">{pt ? dica.pt : dica.en}</p>
-      <LoadingBar language={language} progress={continuar || passou ? 1 : undefined} />
     </div>
   );
   return (
@@ -79,6 +78,7 @@ export function EntradaCombate({ tela, language, carregar, onBack, children }: {
       {!(montou && decodificou) && createPortal(
         <div className="sm2-visor sm2-loading-combate" data-loading-combate={tela} role="status">
           {imagem}{texto}
+          <Loader language={language} progress={continuar || passou ? 1 : undefined} />
           {continuar && <Continuar language={language} onContinuar={continuar} />}
         </div>,
         document.body,
