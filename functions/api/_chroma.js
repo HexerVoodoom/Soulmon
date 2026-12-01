@@ -192,8 +192,38 @@ function keyRgbaBlueFlood(width, height, rgba) {
   };
 }
 
+/** Vão enclausurado (asa, alça do sino) é o MESMO fundo: componente de cor de chave cuja maioria tem a cor amostrada na borda
+ *  entra em `fundo`. Verde próprio do desenho tem outro tom e fica de fora. */
+function incluirVaosDoFundo(width, height, rgba, cand, fundo) {
+  const n = width * height;
+  /** @type {number[][]} */
+  const canais = [[], [], []];
+  for (let i = 0; i < n; i++) if (fundo[i]) for (let c = 0; c < 3; c++) canais[c].push(rgba[i * 4 + c]);
+  if (!canais[0].length) return;
+  const bg = canais.map(v => v.sort((a, b) => a - b)[v.length >> 1]);
+  const igual = i => [0, 1, 2].reduce((s, c) => s + (rgba[i * 4 + c] - bg[c]) ** 2, 0) <= PURE_TOL2;
+  const visto = new Uint8Array(fundo);
+  /** @type {number[]} */
+  const st = [];
+  const ver = (/** @type {number} */ j) => { if (cand[j] && !visto[j]) { visto[j] = 1; st.push(j); } };
+  for (let s = 0; s < n; s++) {
+    /** @type {number[]} */
+    const membros = [];
+    ver(s);
+    while (st.length) {
+      const i = /** @type {number} */ (st.pop()); membros.push(i);
+      const x = i % width;
+      if (x > 0) ver(i - 1);
+      if (x < width - 1) ver(i + 1);
+      if (i >= width) ver(i - width);
+      if (i < n - width) ver(i + width);
+    }
+    if (membros.length && membros.filter(igual).length * 2 >= membros.length) for (const i of membros) fundo[i] = 1;
+  }
+}
+
 /** Chroma-key sobre RGBA (muta e devolve as métricas). `key`: 'green' | 'magenta' | 'blue'.
- *  `opts.connectedOnly`: so e fundo o que toca a borda (pixel da cor da chave DENTRO da criatura fica opaco e sem despill). */
+ *  `opts.connectedOnly`: so e fundo o que toca a borda ou tem a mesma cor dele (verde proprio da criatura fica opaco e sem despill). */
 export function keyRgba(width, height, rgba, key = 'green', opts = {}) {
   const magenta = key === 'magenta';
   const blue = key === 'blue';
@@ -232,6 +262,7 @@ export function keyRgba(width, height, rgba, key = 'green', opts = {}) {
       if (i >= width) sd(i - width);
       if (i < n - width) sd(i + width);
     }
+    incluirVaosDoFundo(width, height, rgba, cand, conexo);
   }
   for (let i = 0; i < n; i++) {
     const p = i * 4;
@@ -334,6 +365,8 @@ export function chromaKeyPng(pngBytes, key = 'green') {
 
 /** Fracao da criatura (alfa > 0) com matiz vivo a ate 30 graus da chave: acima disto o recorte provavelmente mordeu o corpo/franjou a borda. */
 export const NEAR_SUSPECT = 0.12;
+/** O modo conectado so vale se salvar mais que isto do corpo; menos que isso e franja de antialias na beira de um vao. */
+const MIN_GANHO_CONEXO = 0.002;
 /** Buracos internos (chave nao ligada a borda) acima disto da silhueta = transparencia anormal dentro da criatura. */
 export const HOLE_SUSPECT = 0.04;
 /** Flag gravada no registro do sprite quando o recorte e duvidoso (o fluxo "Revisar meu Soulmon" le `recorteSuspeito`). */
@@ -388,9 +421,12 @@ export function chromaKeyPngChecked(pngBytes, key = 'green') {
   let modo = 'normal';
   if (erroNormal || risco.suspeito) {
     const conexo = tentativa(true);
-    if (conexo.m.opaque > 0 && (erroNormal || conexo.m.opaque > normal.m.opaque)) {
+    const preservou = conexo.m.opaque - normal.m.opaque > normal.m.opaque * MIN_GANHO_CONEXO;
+    if (conexo.m.opaque > 0 && (erroNormal || preservou)) {
       escolhido = conexo; modo = 'conectado'; risco = avaliarRiscoRecorte(conexo.m);
     } else if (erroNormal) throw erroNormal;
+    // Nada a preservar: os buracos sao vaos de fundo, nao corpo comido.
+    else if (conexo.m.opaque > 0) risco = avaliarRiscoRecorte({ ...normal.m, holeFraction: 0 });
   }
   const png = enquadrar(escolhido.width, escolhido.height, escolhido.data);
   return {

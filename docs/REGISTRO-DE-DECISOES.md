@@ -7402,3 +7402,6 @@ O gauge de evolução passa de 30/45/60 para **55/135/200** (rookie/champion/ult
 
 
 **§P5-FORMAS-1 (dono, 01/12/2026):** Bebê e Rookie não abrem o modal de formas alternativas, só a imagem grande (exceção mantida: Rookie abaixo da forma atual abre "Degenerar para…", único caminho de volta). Texto único da poção na mochila e no modal das formas. O ✕ dos diálogos com placa vai para a argola esquerda da moldura. O texto diz que a troca livre é entre formas do mesmo nível (dono, modal); nível abaixo pede degenerar. **Falsifica:** o dono querer troca entre níveis sem custo.
+
+
+**§P5-CHROMA-1 (dono, 01/12/2026):** vão enclausurado com a cor do fundo (asa, alça de sino) é fundo; o modo conectado só preserva verde de outro tom, e só quando salva mais que 0,2% do corpo. **Falsifica:** sprite com detalhe legítimo na cor exata do fundo ficar furado.
