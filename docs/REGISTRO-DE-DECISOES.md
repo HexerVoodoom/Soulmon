@@ -7346,9 +7346,8 @@ O gauge de evolução passa de 30/45/60 para **55/135/200** (rookie/champion/ult
 - Pendentes (fora do padrão, a corrigir): a 1ª folha de `VescaPotionOffer.tsx` (oferta de poção, sem NPC acima) e o modal do NPC em `nav/GuildaMapPage.tsx` (retrato dentro do corpo).
 - Falsifica: formulário de NPC ilegível em tela baixa.
 
-## §P3-PRECO-EN (provisório) — preço de reserva em inglês em real (01/12/2026, dono)
+## §P3-PRECO-EN (provisório) — preço em inglês: app em BRL, Termos em dólar (01/12/2026, dono)
 
-- O preço de reserva em inglês é `BRL 29.90` (ligado o onboarding velado, `BRL 19.90`), não mais a referência em dólar (`US$ 6.99`, decisão #25). Vale para `monetization.ts` e `termos.html` EN.
-- Com a loja respondendo, vale o preço local dela.
-- Falsifica: publicar o produto em outra moeda de reserva.
+- No app, o preço de reserva em inglês é `BRL 29.90` (já era: `precoComMoeda`). Os Termos EN seguem com a referência `US$ 6.99` (decisão #25, mantida). Nenhum código mudou.
+- Falsifica: tela do app mostrando dólar como reserva.
 

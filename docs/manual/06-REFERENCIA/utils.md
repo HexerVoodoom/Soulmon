@@ -2082,7 +2082,7 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 - `CREDIT_PACKS` — tabela/dado de configuração (ver código; 5+ linhas).
 - `FULL_UNLOCK_SKU` — SKU do desbloqueio completo (compra única, NÃO consumível).
 - `FULL_UNLOCK_PRICE_LABEL` — Rotulo do preco do desbloqueio completo (`'R$ 29,90'`). **Ao mudar aqui, mude tambem `public/termos.html`** (secao 4, PT) — o HTML estatico nao importa TS, entao quem guarda a igualdade e `src/utils/publishedPrice.test.ts`, que reprova a divergencia em vez de confiar neste comentario.
-- `FULL_UNLOCK_PRICE_LABEL_EN = 'BRL 29.90'` (01/12/2026, dono; antes `FULL_UNLOCK_PRICE_LABEL_USD` em dólar, #25) — o preço de reserva **dos Termos em inglês** (§4 EN), o mesmo valor em real com a moeda por extenso. O app nunca cobra por este rótulo. `publishedPrice.test.ts` exige R$ no PT e BRL no EN.
+- `FULL_UNLOCK_PRICE_LABEL_USD = 'US$ 6.99'` (desde `42b07bec`, decisão #25) — o preço de referência em dólar **só para os Termos em inglês** (§4 EN); valor do `docs/PLANO-PRODUTO.md` Parte 3, ⚠️ a confirmar no Play Console antes da 1ª venda. O app nunca cobra por este rótulo. `publishedPrice.test.ts` passou a aceitar R$ no PT e US$ no EN com a paridade declarada.
 - `ADS_ENABLED` — `false`
 - `AD_REWARD_CREDITS` — `5`
 - `AD_DAILY_CAP` — `3`
@@ -2093,7 +2093,7 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 **Chamado por:** `src/App.tsx`, `src/components/CreditsModal.tsx`, `src/components/NewReadingModal.tsx`, `src/components/SoulmonOnboarding.batismo.render.test.tsx`, `src/components/SoulmonOnboarding.rascunho.render.test.tsx`, `src/components/SoulmonOnboarding.tsx`, `src/components/UnlockAccountModal.tsx`, `src/utils/habitCreate.ts`, `src/utils/priceLabel.ts`
 **Régua:** `monetization.fronteira.test.ts`
 **Regra de negócio:** O portão único (`canCreateActivity`) decide se uma atividade nova pode existir, por tier e teto do estágio. [02-REGRAS-DE-NEGOCIO.md](../02-REGRAS-DE-NEGOCIO.md).
-**Preço velado (Onboarding Velado):** `FULL_UNLOCK_PRICE_LABEL_VELADO` (`R$ 19,90`) e `FULL_UNLOCK_PRICE_LABEL_EN_VELADO` (`BRL 19.90`); com `ONBOARDING_VELADO` ligado, `FULL_UNLOCK_PRICE_LABEL` e `FULL_UNLOCK_PRICE_LABEL_EN` valem esses (senão `R$ 29,90` / `BRL 29.90`). Teste do preço do tester: `veladoTester.ts`.
+**Preço velado (Onboarding Velado):** `FULL_UNLOCK_PRICE_LABEL_VELADO` (`R$ 19,90`) e `FULL_UNLOCK_PRICE_LABEL_USD_VELADO` (`US$ 3.99`); com `ONBOARDING_VELADO` ligado, `FULL_UNLOCK_PRICE_LABEL` e `FULL_UNLOCK_PRICE_LABEL_USD` valem esses (senão `R$ 29,90` / `US$ 6.99`). Teste do preço do tester: `veladoTester.ts`.
 
 ### `src/utils/moodArt.ts`
 **Dono de:** a fronteira de troca da ARTE do humor (C6 da navegação do dono, 01/10/2026): id estável por valor (`rough`/`low`/`okay`/`good`/`great`) → URL da arte. Vazio até a frente de arte entregar; id sem arte cai no emoji de `mood.ts`.

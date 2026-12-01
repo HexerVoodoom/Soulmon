@@ -77,12 +77,14 @@
 <p>Soulmon sells two things for real money:</p>
 <ul>
   <li>
-    <!-- EN shows the same real price with the currency spelled out (owner, 2026-12-01).
-       The label lives in FULL_UNLOCK_PRICE_LABEL_EN (src/utils/monetization.ts);
-       src/utils/publishedPrice.test.ts compares this marker with it.
+    <!-- EN shows the price in US dollars (owner decision #25, 2026-09-21).
+       The label lives in FULL_UNLOCK_PRICE_LABEL_USD (src/utils/monetization.ts);
+       src/utils/publishedPrice.test.ts compares this marker with it. The
+       number comes from docs/PLANO-PRODUTO.md Part 3 (the declared BRL/USD
+       pair) — confirm against the Play Console price before the first sale.
        Do not write a price in this comment: the same test flags loose prices. -->
-    <strong>Full unlock</strong> (one-time payment, <span data-price="full-unlock">BRL 29.90</span>): lets you generate
-    your own creature instead of picking from the demo characters. This
+    <strong>Full unlock</strong> (one-time payment, <span data-price="full-unlock">US$ 6.99</span>): lets you generate
+    your own creature instead of picking from the demo characters. The dollar
     amount is the reference price; Google Play charges in your local currency,
     and the price shown in the app at checkout is the one that applies.
     <!-- Redação A (decisão provisória do coordenador, QA rodada 1 #15):
