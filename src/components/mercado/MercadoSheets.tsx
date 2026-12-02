@@ -356,7 +356,7 @@ export function ConquistasSheet({ language, missionProgress, claimed, onClaim, n
                     <span style={{ ...sm2Hint, letterSpacing: '0.06em', textTransform: 'uppercase', fontWeight: 600 }}>
                       {tx('O que ganha', 'What you get')}
                     </span>
-                    <RewardPill><Icon name="image" size={20} fill={1} tone="gold" />{rewardName}</RewardPill>
+                    <RewardPill><Icon name="palette" size={20} fill={1} tone="gold" />{rewardName}</RewardPill>
                     {resgatada && !shop && (
                       <span data-mission-buy-hint style={sm2Hint}>{tx('Resgatada — compre na lojinha de Background, no Mercado.', 'Claimed — buy it in the Background stall at the Market.')}</span>
                     )}
