@@ -139,7 +139,7 @@ import { migrateCatalogHabitDaily } from '../utils/catalogHabitMigrate';
 import { loadCatalog } from '../data/catalogoCarga';
 import { concederFundador, sanitizeFundadorAvisados, sanitizeFundadorDias, sanitizeFundadorPremios, sanitizeFundadorUltimoDia } from '../utils/fundador';
 import { curarPosseEarlyAccess, sanitizeEaDias, sanitizeEaIds } from '../utils/earlyAccess';
-import { curarPosseNatal, sanitizeNatalDias, sanitizeNatalIds, sanitizeNatalPresentes } from '../utils/natal';
+import { curarPosseNatal, sanitizeNatalDias, sanitizeNatalIds, sanitizeNatalPresentes, sanitizeNatalConvidados } from '../utils/natal';
 import { sanitizeDefeatedElements } from '../utils/elementDex';
 import { sanitizeLibraryAck, type LibraryAck } from '../utils/libraryNew';
 import { sanitizeStrayPlayersSeen, type StrayPlayerSeen } from '../utils/strayPlayers';
@@ -788,6 +788,7 @@ export interface GameState {
   natalDias?: string[];
   natalPremios?: string[];
   natalPresentes?: number;
+  natalConvidados?: number;
   natalAvisados?: string[];
   /** 🌳 TALENTOS do usuário (Combate v3 / PR7). Um id por GRAU comprado (`utils/talents.ts`); o resto (pontos, bônus) é
    *  derivado do Vínculo (`bondLevelFor(totalXP)`, nunca persistido). Vetor inválido é descartado na carga e no servidor
@@ -1990,6 +1991,7 @@ function hydrateSave(rawState: Partial<GameState>): GameState {
         natalDias: sanitizeNatalDias(loadedState.natalDias),
         natalPremios: sanitizeNatalIds(loadedState.natalPremios),
         natalPresentes: sanitizeNatalPresentes(loadedState.natalPresentes),
+        natalConvidados: sanitizeNatalConvidados(loadedState.natalConvidados),
         natalAvisados: sanitizeNatalIds(loadedState.natalAvisados),
       } as GameState)))));
 }
@@ -2059,6 +2061,7 @@ function freshGameState(): GameState {
       natalDias: [],
       natalPremios: [],
       natalPresentes: 0,
+      natalConvidados: 0,
       natalAvisados: [],
       guildDonatedItem: null,
       claReceipts: [],

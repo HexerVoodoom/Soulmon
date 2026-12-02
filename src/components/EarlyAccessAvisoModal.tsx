@@ -8,11 +8,12 @@ import farol from '../assets/decor/furn-ea-farol.png';
 import natalFundo from '../assets/backgrounds/natal-fundo.webp';
 import caixa from '../assets/decor/furn-natal-caixa.png';
 import caixas from '../assets/decor/furn-natal-caixas.png';
+import guirlanda from '../assets/decor/furn-natal-guirlanda.png';
 import arvore from '../assets/decor/furn-natal-arvore.png';
 import pisca from '../assets/decor-fx/furn-natal-pisca-aceso.png';
 import natalNeve from '../assets/backgrounds/natal-fundo-neve.webp';
 import natalMoldura from '../assets/soulmon/molduras/natal-moldura.png';
-import { NATAL_ARVORE, NATAL_NEVE, NATAL_PISCA, NATAL_CAIXA, NATAL_CAIXAS, NATAL_FUNDO, NATAL_MOLDURA } from '../utils/natalCatalogo';
+import { NATAL_ARVORE, NATAL_NEVE, NATAL_PISCA, NATAL_CAIXA, NATAL_CAIXAS, NATAL_GUIRLANDA, NATAL_FUNDO, NATAL_MOLDURA } from '../utils/natalCatalogo';
 
 /**
  * AVISO DOS PRÊMIOS DO EARLY ACCESS (29/11/2026). Mesmo padrão do Conjunto Fundador: um popup por prêmio, arte + nome + frase,
@@ -26,7 +27,7 @@ const PREMIOS: Record<string, { pt: string; en: string; arte: string }> = {
 };
 /** Natal (§P3-NATAL): mesmo popup. */
 const NATAL: Record<string, { pt: string; en: string; arte: string }> = Object.fromEntries(
-  ([[NATAL_FUNDO, natalFundo], [NATAL_MOLDURA, natalMoldura], [NATAL_CAIXA, caixa], [NATAL_CAIXAS, caixas], [NATAL_ARVORE, arvore], [NATAL_PISCA, pisca], [NATAL_NEVE, natalNeve]] as const)
+  ([[NATAL_FUNDO, natalFundo], [NATAL_MOLDURA, natalMoldura], [NATAL_CAIXA, caixa], [NATAL_CAIXAS, caixas], [NATAL_GUIRLANDA, guirlanda], [NATAL_ARVORE, arvore], [NATAL_PISCA, pisca], [NATAL_NEVE, natalNeve]] as const)
     .map(([c, arte]) => [c.id, { pt: c.namePt, en: c.nameEn, arte }]),
 );
 const EQUIPAVEIS: readonly string[] = [EA_FUNDO_ID, EA_MOLDURA_ID, EA_WIDGET_ID, NATAL_FUNDO.id, NATAL_MOLDURA.id, NATAL_NEVE.id];

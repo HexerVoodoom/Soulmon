@@ -70,3 +70,19 @@ describe('carregarIdiomaExtra', () => {
     expect(document.documentElement.dataset.locale).toBe('es-419');
   });
 });
+
+describe('idiomaEfetivo', () => {
+  it('sem extra: PT e EN como hoje; com extra: EN; voltar ao base restaura', async () => {
+    const { idiomaEfetivo } = await import('./idiomas');
+    expect(idiomaEfetivo('pt-BR', null)).toBe('pt-BR');
+    expect(idiomaEfetivo('en-US', undefined)).toBe('en-US');
+    expect(idiomaEfetivo('pt-BR', 'es-419')).toBe('en-US');
+    expect(idiomaEfetivo('pt-BR', undefined)).toBe('pt-BR');
+  });
+  it('com extra ativo: tx() = dicionário || EN, nunca PT', async () => {
+    const { tx, setTxLanguage, setExtraLookup } = await import('./i18n');
+    setTxLanguage('en-US'); setExtraLookup(k => (k === 'Hi' ? 'Hola' : undefined));
+    expect(tx('Oi', 'Hi')).toBe('Hola'); expect(tx('Tchau', 'Bye')).toBe('Bye');
+    setExtraLookup(null); setTxLanguage('pt-BR'); expect(tx('Oi', 'Hi')).toBe('Oi'); setTxLanguage('en-US');
+  });
+});

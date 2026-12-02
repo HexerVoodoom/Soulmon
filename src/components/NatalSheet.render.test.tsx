@@ -20,7 +20,7 @@ describe('Natal', () => {
     const v = (id: string) => document.querySelector(`[data-natal-meta="${id}"] [data-natal-estado]`)?.textContent;
     expect([v('natal-fundo'), v('furn-natal-caixa'), v('furn-natal-caixas')]).toEqual(['2/10', ganho, '12/25']);
     expect(document.body.textContent).toContain(nome);
-    expect(document.querySelectorAll('[data-natal-meta]')).toHaveLength(7);
+    expect(document.querySelectorAll('[data-natal-meta]')).toHaveLength(8);
   });
   it.each([['2026-12-15T02:59:00Z', false], ['2026-12-15T03:00:00Z', true], ['2027-01-06T02:59:00Z', true], ['2027-01-06T03:00:00Z', false]])('porta no Mapa em %s = %s', (iso, tem) => {
     vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date(iso));

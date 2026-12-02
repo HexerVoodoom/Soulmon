@@ -18,6 +18,9 @@ export const IDIOMAS: IdiomaExtra[] = [
 export const idiomasHabilitados = (forcado: string | null = null, lista: IdiomaExtra[] = IDIOMAS): IdiomaExtra[] =>
   lista.filter(i => i.habilitado || i.codigo === forcado);
 
+/** Com idioma extra ativo, o idioma efetivo é EN (o fallback do extra): ternários isPt fora de tx() não mostram PT. A preferência salva (base) não é tocada. */
+export const idiomaEfetivo = <L extends string>(base: L, extraAtivo: string | null | undefined): L | 'en-US' => (extraAtivo ? 'en-US' : base);
+
 export const lerIdiomaExtra = (): string | null => readLocal(STORAGE_KEYS.LANGUAGE_EXTRA) || null;
 export const gravarIdiomaExtra = (codigo: string | null): void => {
   if (codigo) writeLocal(STORAGE_KEYS.LANGUAGE_EXTRA, codigo, { silent: true });

@@ -427,6 +427,10 @@ export async function resgatarPresentes(id: string): Promise<{ gifts: GiftItem[]
   };
 }
 
+/** Convite de amigo do Natal (§P3-NATAL-CONVITE): meu código e andamento; usar o código de outro (uma vez por conta). */
+export const getNatalConvite = (id: string) => call<{ ok: true; codigo: string; validos: number; pendentes: number; meta: number }>('natalConvite', { params: { id } });
+export const usarNatalConvite = (id: string, code: string) => call<{ ok: true; desde: string }>('natalConviteUsar', { method: 'POST', body: { id, code } });
+
 /** O Mensageiro (§241): a fila de cartas e a confirmação do que já está no save. */
 export const getMail = (id: string) => call<{ mail: MailItem[] }>('mail', { params: { id } });
 /** Caixa de cartas (§246). O servidor é quem decide o resgate: `granted` é só o que saiu AGORA (repetir devolve vazio). */
