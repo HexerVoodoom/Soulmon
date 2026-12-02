@@ -54,6 +54,7 @@ import { sanitizeRegenUsed } from './_spriteRegen.js';
 import { frameIdOrNull } from './_frames.js';
 import { BETA_AVATAR_FRAME, BETA_WIDGET_FRAME, garantirVitalicio } from './_betaTester.js';
 import { avatarIdOrNull } from './_avatares.js';
+import { homeSkinIdOrNull, clampOwnedHomeSkins } from './_homeSkins.js';
 import { enforceFundador, grantFundadorOnServer } from './_fundador.js';
 import { enforceEarlyAccess, diaBrasilia } from './_earlyAccess.js';
 import { enforceNatal, natalConcede, assinaturaNoNatal } from './_natal.js';
@@ -501,6 +502,8 @@ async function onRequestBruto({ request, env }) {
     // Chave do Calabouço (§239): só a forma; como `focusKeyDay` e `rogueDungeon`, nasce de sessão guardada no aparelho, o servidor não a prova.
     if ('dungeonKeyDay' in state && !(typeof state.dungeonKeyDay === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(state.dungeonKeyDay))) delete state.dungeonKeyDay;
     if ('equippedFrame' in state) state.equippedFrame = frameIdOrNull(state.equippedFrame);
+    if ('equippedHomeSkin' in state) state.equippedHomeSkin = homeSkinIdOrNull(state.equippedHomeSkin); // §P5-SKIN-HOME: só a forma (cosmético)
+    if ('ownedHomeSkins' in state) state.ownedHomeSkins = clampOwnedHomeSkins(state.ownedHomeSkins);
     if ('avatarId' in state) state.avatarId = avatarIdOrNull(state.avatarId);
     if ('ownedFrames' in state) state.ownedFrames = clampOwnedFrames(state.ownedFrames);
     if ('widgetFrame' in state && !COUNTER_RING.includes(state.widgetFrame) && !SKINS_DE_WIDGET.includes(state.widgetFrame) && state.widgetFrame !== BETA_WIDGET_FRAME) state.widgetFrame = null;

@@ -4056,6 +4056,19 @@ Dono do REGISTRO §209 (31/10/2026): `resetAlignmentPoints` (zera `powerPoints`/
 **Régua:** `src/assets/arteDono20261004.contract.test.ts` (arte 1:1, canvas, abertura vazia), `src/utils/frames.test.ts` (catálogo, cosmética, sanitização, paridade de formato/teto com `functions/api/save.js`), `functions/api/save.frames.test.js`.
 **Save:** `GameState.ownedFrames?: string[]` (`?? []`) e `GameState.equippedFrame?: string | null` (`?? null`) — ver 07-DADOS-E-SAVE.
 
+### `src/utils/homeSkin.ts`
+**Dono de:** as SKINS DE INTERFACE DA HOME (02/12/2026, REGISTRO `§P5-SKIN-HOME`) — COSMÉTICA pura. Catálogo de 12 (`HOME_SKINS`: origem `free`, `shop` com `price` em Bits, `achievement`, `subscription`), posse DERIVADA na leitura (`homeSkinsDoJogador`: compradas + grátis + conquistas abertas), compra (`applyHomeSkinBuy`) e equipar (`applyHomeSkinEquip`). Interruptor `HOME_SKINS_ATIVAS` DESLIGADO até o OK do dono. Não confundir com a pele arte/minimal (`uiSkin.ts`) nem com a skin do widget V-Pet.
+**Exports:** `HOME_SKINS_ATIVAS` · `HOME_SKINS` · `homeSkinById` · `homeSkinsDoJogador` · `homeSkinAplicada` · `homeSkinBuyRefusal` · `applyHomeSkinBuy` · `applyHomeSkinEquip` · `sanitizeEquippedHomeSkin` · `sanitizeOwnedHomeSkins` · `HOME_SKIN_IDS` · `HOME_SKINS_MAX` · tipos `HomeSkin`, `HomeSkinOrigin`, `HomeSkinState`, `HomeSkinBuyRefusal`.
+**Chamado por:** `src/App.tsx` (handlers, `data-home-skin` no `<html>`), `src/contexts/GameStateContext.tsx` (sanitiza no load), `src/components/mercado/SkinShelf.tsx`.
+**Régua:** `src/utils/homeSkin.test.ts` (paridade com o servidor, posse derivada, compra, interruptor).
+**Save:** `GameState.ownedHomeSkins?: string[]` (só as compradas) e `GameState.equippedHomeSkin?: string | null` — ver 07-DADOS-E-SAVE.
+
+### `src/utils/homeSkinArt.ts`
+**Dono de:** a fronteira de arte das skins da Home: `HOME_SKIN_THUMBS` (id → miniatura de 96 px em `src/assets/home-skins/`, glob eager). `homeSkin.ts` fica puro.
+**Exports:** `HOME_SKIN_THUMBS`.
+**Chamado por:** `src/components/mercado/SkinShelf.tsx`.
+**Régua:** `src/utils/homeSkin.test.ts` (catálogo) — a arte não tem régua própria ainda.
+
 ### `src/utils/avatar.ts`
 **Dono de:** a foto de perfil por ID (Tarefa C): `AVATAR_ID_RE`, `DEFAULT_AVATAR_IDS`, `sanitizeAvatarId`, `defaultAvatarId` (padrão DETERMINÍSTICO por semente) e `resolveAvatarId`. Leve de propósito (chunk de entrada): não importa o catálogo nem as imagens. O save guarda só o id (`GameState.avatarId`).
 **Exports:** `AVATAR_ID_RE`, `DEFAULT_AVATAR_IDS`, `sanitizeAvatarId`, `defaultAvatarId`, `resolveAvatarId`.

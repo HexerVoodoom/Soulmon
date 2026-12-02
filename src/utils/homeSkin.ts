@@ -1,0 +1,118 @@
+/**
+ * SKINS DE INTERFACE DA HOME (pedido do dono, 02/12/2026; REGISTRO §P5-SKIN-HOME) — dono único. COSMÉTICA pura: nunca dá ponto nem vantagem.
+ * Um slot novo ao lado de moldura e fundo: `equippedHomeSkin` (id ou `null` = a Home de sempre) e `ownedHomeSkins` (só as COMPRADAS).
+ * As de origem grátis e de conquista são DERIVADAS na leitura (`homeSkinsDoJogador`), como as conquistas: uma fonte só, nada a migrar.
+ * Não confundir com a "pele" arte/minimal (`uiSkin.ts`, modo global das molduras) nem com a skin do widget V-Pet (`earlyAccess.ts`).
+ *
+ * ⚠️ INTERRUPTOR `HOME_SKINS_ATIVAS` DESLIGADO: preços e distribuição são PROPOSTA até o OK do dono, e a arte de Rosa e Win98 ainda
+ * não chegou. Desligado, a aba não aparece e nenhuma skin se aplica.
+ * Aplicação hoje: tokens de cor por skin (`index.css`, `[data-home-skin]`). A arte fatiada de cada skin entra depois, pelo campo `arte`.
+ */
+import { HOME_SKIN_IDS, HOME_SKINS_MAX, clampOwnedHomeSkins, homeSkinIdOrNull } from '../../functions/api/_homeSkins.js';
+import { unlockedAchievements, type AchievementId } from './achievements';
+import { spendBitsPaidFirst, type BitsOrigin } from './bitsOrigin';
+
+export const HOME_SKINS_ATIVAS = false;
+export { HOME_SKIN_IDS, HOME_SKINS_MAX };
+
+export type HomeSkinOrigin = 'free' | 'shop' | 'achievement' | 'subscription';
+
+export interface HomeSkin {
+  id: string;
+  namePt: string;
+  nameEn: string;
+  origin: HomeSkinOrigin;
+  /** Bits (só `shop`). PROPOSTA, sem valor até o OK. */
+  price?: number;
+  /** Conquista que a abre (só `achievement`). */
+  achievementId?: AchievementId;
+  /** 'free' com condição (ex.: Win98 abre no primeiro dia completo): a conquista que a abre. */
+  freeVia?: AchievementId;
+  /** Assinatura de 12 meses (`subscription`): concedida pelo servidor; ainda sem concessão (pendente). */
+  howPt?: string;
+  howEn?: string;
+  /** Cores da Home (tokens). */
+  accent: string;
+  bg: string;
+  /** Há arte fatiada instalada (`false` = só os tokens). */
+  arte: boolean;
+}
+
+export const HOME_SKINS: readonly HomeSkin[] = [
+  { id: 'rosa', namePt: 'Algodão-doce', nameEn: 'Cotton candy', origin: 'free', accent: '#F29BC0', bg: '#2a1a26', arte: false,
+    howPt: 'De todo jogador.', howEn: 'Everyone gets it.' },
+  { id: 'win98', namePt: 'Janelinha retrô', nameEn: 'Retro window', origin: 'free', freeVia: 'perfect-day', accent: '#2FB5B5', bg: '#0f2a2a', arte: false,
+    howPt: 'Conclua todas as tarefas de um dia.', howEn: 'Finish every task of a day.' },
+  { id: 'minimal', namePt: 'Minimalista', nameEn: 'Minimal', origin: 'shop', price: 300, accent: '#3FD6C6', bg: '#0b1514', arte: false },
+  { id: 'floresta', namePt: 'Floresta', nameEn: 'Forest', origin: 'shop', price: 900, accent: '#8BBF4A', bg: '#14261a', arte: false },
+  { id: 'aquario', namePt: 'Aquário', nameEn: 'Aquarium', origin: 'shop', price: 900, accent: '#39D0E6', bg: '#06303c', arte: false },
+  { id: 'pixel-retro', namePt: 'Pixel retrô', nameEn: 'Retro pixel', origin: 'shop', price: 900, accent: '#3FD0E8', bg: '#0c2430', arte: false },
+  { id: 'origami', namePt: 'Origami', nameEn: 'Origami', origin: 'shop', price: 1500, accent: '#E9A0A8', bg: '#173b3c', arte: false },
+  { id: 'cobre', namePt: 'Cobre', nameEn: 'Copper', origin: 'achievement', achievementId: 'habit-66', accent: '#E0904A', bg: '#1b2a2a', arte: false },
+  { id: 'pedra-runica', namePt: 'Pedra rúnica', nameEn: 'Runic stone', origin: 'achievement', achievementId: 'dungeon-10', accent: '#6FD0B8', bg: '#1f2a2c', arte: false },
+  { id: 'cristal-neon', namePt: 'Cristal neon', nameEn: 'Neon crystal', origin: 'achievement', achievementId: 'tournament-champion', accent: '#E34FD8', bg: '#0a0b24', arte: false },
+  { id: 'vitral', namePt: 'Vitral', nameEn: 'Stained glass', origin: 'subscription', accent: '#3FB6C8', bg: '#14304a', arte: false,
+    howPt: 'Para quem completa 1 ano de assinatura.', howEn: 'For members with a full year of membership.' },
+  { id: 'noite-estrelada', namePt: 'Noite estrelada', nameEn: 'Starry night', origin: 'subscription', accent: '#F2C75C', bg: '#10143a', arte: false,
+    howPt: 'Para quem completa 1 ano de assinatura.', howEn: 'For members with a full year of membership.' },
+];
+
+export const homeSkinById = (id: unknown): HomeSkin | undefined => HOME_SKINS.find(s => s.id === id);
+
+export const sanitizeEquippedHomeSkin = (raw: unknown): string | null => homeSkinIdOrNull(raw);
+export const sanitizeOwnedHomeSkins = (raw: unknown): string[] => clampOwnedHomeSkins(raw);
+
+export interface HomeSkinState {
+  gamePoints?: number;
+  bitsOrigin?: BitsOrigin;
+  ownedHomeSkins?: string[];
+  equippedHomeSkin?: string | null;
+}
+type Conquistas = Parameters<typeof unlockedAchievements>[0];
+
+/** Ids que o jogador pode usar agora: as compradas, as grátis (com a conquista, se a skin pede) e as de conquista abertas. */
+export function homeSkinsDoJogador(s: HomeSkinState & Partial<Conquistas>): ReadonlySet<string> {
+  const abertas = new Set<string>(unlockedAchievements(s as Conquistas));
+  const dono = new Set<string>(sanitizeOwnedHomeSkins(s.ownedHomeSkins));
+  for (const k of HOME_SKINS) {
+    if (k.origin === 'free' && (!k.freeVia || abertas.has(k.freeVia))) dono.add(k.id);
+    if (k.origin === 'achievement' && k.achievementId && abertas.has(k.achievementId)) dono.add(k.id);
+  }
+  return dono;
+}
+
+/** A skin que a Home desenha: a equipada, se o jogador a tem; senão nenhuma. Desligado o interruptor, nenhuma. */
+export function homeSkinAplicada(s: HomeSkinState & Partial<Conquistas>, ativas: boolean = HOME_SKINS_ATIVAS): HomeSkin | undefined {
+  if (!ativas) return undefined;
+  const id = sanitizeEquippedHomeSkin(s.equippedHomeSkin);
+  return id && homeSkinsDoJogador(s).has(id) ? homeSkinById(id) : undefined;
+}
+
+export type HomeSkinBuyRefusal = 'not-for-sale' | 'already-owned' | 'no-funds' | 'off';
+
+export function homeSkinBuyRefusal(s: HomeSkinState & Partial<Conquistas>, id: string, ativas: boolean = HOME_SKINS_ATIVAS): HomeSkinBuyRefusal | undefined {
+  if (!ativas) return 'off';
+  const k = homeSkinById(id);
+  if (!k || k.origin !== 'shop' || typeof k.price !== 'number') return 'not-for-sale';
+  if (homeSkinsDoJogador(s).has(id)) return 'already-owned';
+  if ((s.gamePoints ?? 0) < k.price) return 'no-funds';
+  return undefined;
+}
+
+/** Compra na Panora (Bits). Reconfere a recusa sobre o `prev`: dois toques no mesmo lote não cobram duas vezes. */
+export function applyHomeSkinBuy<T extends HomeSkinState & Partial<Conquistas>>(prev: T, id: string, ativas: boolean = HOME_SKINS_ATIVAS): { state: T; refused?: HomeSkinBuyRefusal } {
+  const refused = homeSkinBuyRefusal(prev, id, ativas);
+  if (refused) return { state: prev, refused };
+  const price = homeSkinById(id)!.price!;
+  const next: T = spendBitsPaidFirst({ ...prev, gamePoints: (prev.gamePoints ?? 0) - price }, price);
+  next.ownedHomeSkins = [...sanitizeOwnedHomeSkins(prev.ownedHomeSkins), id];
+  return { state: next };
+}
+
+/** Equipa (ou tira, com `null`) uma skin que o jogador tem. */
+export function applyHomeSkinEquip<T extends HomeSkinState & Partial<Conquistas>>(prev: T, id: string | null, ativas: boolean = HOME_SKINS_ATIVAS): T {
+  if (!ativas) return prev;
+  if (id !== null && !homeSkinsDoJogador(prev).has(id)) return prev;
+  const novo = id === null ? null : sanitizeEquippedHomeSkin(id);
+  return (prev.equippedHomeSkin ?? null) === novo ? prev : { ...prev, equippedHomeSkin: novo };
+}

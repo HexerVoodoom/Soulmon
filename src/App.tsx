@@ -96,6 +96,8 @@ import { ContentModals } from './components/ContentModals';
 const NotificationManager = lazy(() => import('./components/NotificationManager').then(m => ({ default: m.NotificationManager })));
 import { crossingsTouchMap, missionMark, strollLineState, claimStroll } from './utils/travessiasSave';
 import { clearLegacy, loadLegacyEntries, mergeEntries, type CadernoEntry } from './utils/cadernoSave';
+import { HOME_SKINS_ATIVAS, applyHomeSkinBuy, applyHomeSkinEquip, homeSkinAplicada, homeSkinBuyRefusal, homeSkinsDoJogador } from './utils/homeSkin';
+import type { HomeSkinsPanel } from './components/mercado/SkinShelf';
 import { sanitizeEquippedFrame } from './utils/frames';
 import { CROSSINGS_EMPTY, HOME_REGION, type CrossingsState } from './types/travessias';
 import { IntroScreen } from './components/IntroScreen';
@@ -5570,6 +5572,27 @@ export default function App() {
     setGameState(prev => (prev.equippedFrame ?? null) === id ? prev : { ...prev, equippedFrame: sanitizeEquippedFrame(id) });
   }, []);
 
+  /** SKINS DA HOME (§P5-SKIN-HOME, `utils/homeSkin.ts`): cosmética; compra em Bits na Panora e equipar. Interruptor `HOME_SKINS_ATIVAS`. */
+  const handleHomeSkinBuy = useCallback((id: string): boolean => {
+    if (isDemoMode(gameState)) { refuseDemo(); return false; }
+    if (homeSkinBuyRefusal(gameState, id)) return false;
+    setGameState(prev => {
+      const { state: comprado, refused } = applyHomeSkinBuy(prev, id);
+      return refused ? comprado : applyHomeSkinEquip(bumpDailyIn(comprado, 'compra'), id);
+    });
+    return true;
+  }, [gameState, refuseDemo, setGameState]);
+  const handleHomeSkinEquip = useCallback((id: string | null) => setGameState(prev => applyHomeSkinEquip(prev, id)), [setGameState]);
+  const skinDaHome = homeSkinAplicada(gameState);
+  const painelSkins: HomeSkinsPanel | undefined = HOME_SKINS_ATIVAS
+    ? { posse: [...homeSkinsDoJogador(gameState)], equipada: skinDaHome?.id ?? null, onBuy: handleHomeSkinBuy, onEquip: handleHomeSkinEquip }
+    : undefined;
+  useEffect(() => {
+    const el = document.documentElement;
+    if (pane === 'main' && skinDaHome) el.dataset.homeSkin = skinDaHome.id; else delete el.dataset.homeSkin;
+    return () => { delete el.dataset.homeSkin; };
+  }, [pane, skinDaHome?.id]);
+
   /** Comprar moldura de LOJA no Perfil/Torneio (B3): o handler único da compra, já equipando. */
 
   /** Nome público do jogador (B8): local + estado da tela; o perfil público é republicado no próximo save. */
@@ -8873,6 +8896,7 @@ export default function App() {
                   petElement: petElementOf(gameState),
                 }}
                 widgetFrames={widgetFramePicker}
+                homeSkins={painelSkins}
                 actions={{ onBuy: handleShopBuy, onBuyFrame: id => handleFrameBuy(id), onEquip: handleEquipBackground, onEquipFurniture: handleEquipFurniture, onClaimSubscription: handleClaimSubscription }}
                 points={gameState.gamePoints ?? 0}
                 emblems={gameState.emblems ?? 0}

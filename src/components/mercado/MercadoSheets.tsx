@@ -33,6 +33,7 @@ import { ElementBaseSlots, ElementIcon, emptySlots } from '../ElementBaseSlots';
 import { GuildOwnedShelf } from './GuildOwnedShelf';
 import { SubscriptionShelf } from './SubscriptionShelf';
 import { FrameShelf } from './FrameShelf';
+import { SkinShelf, type HomeSkinsPanel } from './SkinShelf';
 import { WidgetFramePicker } from '../WidgetFramePicker';
 import type { WidgetFramePickerData } from '../../utils/widgetFrames';
 import { ShopItemSheet } from './ShopItemSheet';
@@ -118,11 +119,13 @@ export interface MercadoStallProps extends ShopOwnership, ShopActions {
   onClaimWeekly?: (id: WeeklyMissionId) => void;
   /** Moldura do WIDGET V-Pet (dinheiro real, `utils/widgetFrames.ts`): a 3ª aba da lojinha de Background. Sem isto a aba não existe. */
   widgetFrames?: WidgetFramePickerData;
+  /** Skins da Home (§P5-SKIN-HOME): a aba só existe com isto (interruptor `HOME_SKINS_ATIVAS`). */
+  homeSkins?: HomeSkinsPanel;
 }
 
 /** As abas da lojinha de Background (D-24): Backgrounds à esquerda (abre nela), Frames à direita. */
-export type StallKind = 'backgrounds' | 'frames' | 'widget';
-export const STALL_KIND_ORDER: readonly StallKind[] = ['backgrounds', 'frames', 'widget'];
+export type StallKind = 'backgrounds' | 'frames' | 'skins' | 'widget';
+export const STALL_KIND_ORDER: readonly StallKind[] = ['backgrounds', 'frames', 'skins', 'widget'];
 
 /** Uma lojinha de compra (Itens, Decoração ou Background), com abas por moeda. */
 export function MercadoStallSheet(props: MercadoStallProps) {
@@ -136,6 +139,7 @@ export function MercadoStallSheet(props: MercadoStallProps) {
   const showFrames = stall === 'background' && kind === 'frames';
   /** A aba do widget V-Pet não tem moeda do jogo: o preço vem da Play. */
   const showWidget = stall === 'background' && kind === 'widget' && !!props.widgetFrames;
+  const showSkins = stall === 'background' && kind === 'skins' && !!props.homeSkins;
   const balance = cur === 'emblems' ? emblems : points;
 
   return (
@@ -143,13 +147,13 @@ export function MercadoStallSheet(props: MercadoStallProps) {
       <div style={stickyHead}>
         {stall === 'background' && (
           <PixelTabs
-            items={STALL_KIND_ORDER.filter(k => k !== 'widget' || !!props.widgetFrames).map(k => ({ key: k, label: k === 'frames' ? (tx('Molduras', 'Frames')) : k === 'widget' ? 'Widget' : 'Backgrounds' }))}
+            items={STALL_KIND_ORDER.filter(k => (k !== 'widget' || !!props.widgetFrames) && (k !== 'skins' || !!props.homeSkins)).map(k => ({ key: k, label: k === 'frames' ? (tx('Molduras', 'Frames')) : k === 'skins' ? 'Skins' : k === 'widget' ? 'Widget' : 'Backgrounds' }))}
             value={kind}
             onChange={setKind}
             ariaLabel={tx('O que a Panora vende', 'What Panora sells')}
           />
         )}
-        {tabs.length > 1 && !showWidget && (
+        {tabs.length > 1 && !showWidget && !showSkins && (
           <CurrencyPills tabs={tabs} value={cur} onChange={c => setCur(c as 'bits' | 'emblems')} isPt={isPt} />
         )}
         {!showWidget && <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -171,6 +175,8 @@ export function MercadoStallSheet(props: MercadoStallProps) {
 
       {showWidget ? (
         <WidgetFramePicker language={language} data={props.widgetFrames!} />
+      ) : showSkins ? (
+        <SkinShelf language={language} balance={points} panel={props.homeSkins!} />
       ) : showFrames ? (
         <FrameShelf
           language={language}

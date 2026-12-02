@@ -129,6 +129,7 @@ import { aplicarResetGeral } from '../../functions/api/_resetGeral.js';
 import { applyBetaResetGrant, sanitizeGrants, type Grants } from '../utils/betaResetGrant';
 import { normalizeEntries, type CadernoEntry } from '../utils/cadernoSave';
 import { sanitizeEquippedFrame, sanitizeOwnedFrames } from '../utils/frames';
+import { sanitizeEquippedHomeSkin, sanitizeOwnedHomeSkins } from '../utils/homeSkin';
 import { sanitizeOwnedWidgetFrames, sanitizeSelectedWidgetFrame } from '../utils/widgetFrames';
 import { spriteLineOf, isCorvo } from '../utils/corvoPet';
 import { newUuid } from '../utils/uuid';
@@ -807,6 +808,10 @@ export interface GameState {
   /** Id da moldura EQUIPADA (qualquer origem) ou `null` = sem moldura. Leitura: `?? null`; se deixou de valer (lugar de Mestre
    *  perdido), a tela desenha sem moldura (`resolveEquippedFrame`) e o id fica guardado. */
   equippedFrame?: string | null;
+  /** 🎨 SKINS DA HOME (02/12/2026, `utils/homeSkin.ts`) — COSMÉTICA. `ownedHomeSkins` = só as COMPRADAS; as grátis e as de conquista são derivadas
+   *  na leitura. `equippedHomeSkin` = id ou `null` (a Home de sempre). Leitura: `?? []` / `?? null`. O servidor só confere a FORMA. */
+  ownedHomeSkins?: string[];
+  equippedHomeSkin?: string | null;
   /** 🖼️ MOLDURAS DO WIDGET V-PET (04/11/2026, `utils/widgetFrames.ts`) — COSMÉTICA. Elementos base cuja moldura a EVOLUÇÃO liberou
    *  (as COMPRADAS vivem no servidor, `ent.frames`). Leitura: `?? []`; save antigo entra vazio. */
   widgetFramesOwned?: string[];
@@ -1852,6 +1857,8 @@ function hydrateSave(rawState: Partial<GameState>): GameState {
         // Molduras: lixo é descartado (`utils/frames.ts`), nunca derruba o load; save antigo entra vazio / sem moldura.
         ownedFrames: sanitizeOwnedFrames(loadedState.ownedFrames),
         equippedFrame: sanitizeEquippedFrame(loadedState.equippedFrame),
+        ownedHomeSkins: sanitizeOwnedHomeSkins(loadedState.ownedHomeSkins),
+        equippedHomeSkin: sanitizeEquippedHomeSkin(loadedState.equippedHomeSkin),
         // Molduras do widget: lixo é descartado, save antigo entra vazio / padrão (`utils/widgetFrames.ts`).
         widgetFramesOwned: sanitizeOwnedWidgetFrames(loadedState.widgetFramesOwned),
         widgetFrame: sanitizeSelectedWidgetFrame(loadedState.widgetFrame),

@@ -2448,6 +2448,21 @@ select:focus-visible {
   background: url('./assets/backgrounds/home-scene-texture.webp') center top / cover no-repeat;
   opacity: .1;
 }
+/* SKINS DA HOME (§P5-SKIN-HOME): tokens de cor por skin, só com a Home aberta (`data-home-skin` no <html>). A arte fatiada entra depois. */
+:root[data-home-skin="rosa"] { --sm2-viewport-accent: #F29BC0; --sm2-home-skin-bg: #2a1a26; }
+:root[data-home-skin="win98"] { --sm2-viewport-accent: #2FB5B5; --sm2-home-skin-bg: #0f2a2a; }
+:root[data-home-skin="cobre"] { --sm2-viewport-accent: #E0904A; --sm2-home-skin-bg: #1b2a2a; }
+:root[data-home-skin="vitral"] { --sm2-viewport-accent: #3FB6C8; --sm2-home-skin-bg: #14304a; }
+:root[data-home-skin="cristal-neon"] { --sm2-viewport-accent: #E34FD8; --sm2-home-skin-bg: #0a0b24; }
+:root[data-home-skin="floresta"] { --sm2-viewport-accent: #8BBF4A; --sm2-home-skin-bg: #14261a; }
+:root[data-home-skin="pixel-retro"] { --sm2-viewport-accent: #3FD0E8; --sm2-home-skin-bg: #0c2430; }
+:root[data-home-skin="origami"] { --sm2-viewport-accent: #E9A0A8; --sm2-home-skin-bg: #173b3c; }
+:root[data-home-skin="pedra-runica"] { --sm2-viewport-accent: #6FD0B8; --sm2-home-skin-bg: #1f2a2c; }
+:root[data-home-skin="aquario"] { --sm2-viewport-accent: #39D0E6; --sm2-home-skin-bg: #06303c; }
+:root[data-home-skin="noite-estrelada"] { --sm2-viewport-accent: #F2C75C; --sm2-home-skin-bg: #10143a; }
+:root[data-home-skin="minimal"] { --sm2-viewport-accent: #3FD6C6; --sm2-home-skin-bg: #0b1514; }
+:root[data-home-skin] .sm2-home-bg { background-color: var(--sm2-home-skin-bg); }
+:root[data-home-skin] .sm2-home-bg::after { opacity: 0; }
 /* TEMA CLARO (dono, 01/12/2026): a página é lisa e opaca, sem a textura de circuito. */
 [data-theme="light"] :is(.sm2-home-bg, .sm-pet-sticky) { background-color: var(--sm2-home-marfim); }
 [data-theme="light"] .sm2-home-bg::after,

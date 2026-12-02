@@ -1,0 +1,72 @@
+import { describe, it, expect } from 'vitest';
+import * as srv from '../../functions/api/_homeSkins.js';
+import {
+  HOME_SKINS, HOME_SKIN_IDS, homeSkinsDoJogador, homeSkinAplicada, homeSkinBuyRefusal, applyHomeSkinBuy, applyHomeSkinEquip,
+  sanitizeEquippedHomeSkin, sanitizeOwnedHomeSkins,
+} from './homeSkin';
+
+const base: { gamePoints: number; totalPerfectDays: number; ownedHomeSkins?: string[]; equippedHomeSkin?: string | null } = { gamePoints: 5000, totalPerfectDays: 0 };
+
+describe('skins da Home — catálogo e servidor', () => {
+  it('o catálogo do cliente e a lista do servidor têm os mesmos ids', () => {
+    expect([...HOME_SKINS.map(s => s.id)].sort()).toEqual([...srv.HOME_SKIN_IDS].sort());
+    expect(HOME_SKIN_IDS).toEqual(srv.HOME_SKIN_IDS);
+    expect(HOME_SKINS).toHaveLength(12);
+  });
+  it('só a origem `shop` tem preço; conquista e assinatura nomeiam a regra', () => {
+    for (const s of HOME_SKINS) {
+      expect(typeof s.price === 'number', s.id).toBe(s.origin === 'shop');
+      if (s.origin === 'achievement') expect(s.achievementId, s.id).toBeTruthy();
+    }
+  });
+  it('sanitiza: lixo vira nada, lista sem repetição', () => {
+    expect(sanitizeEquippedHomeSkin('cobre')).toBe('cobre');
+    expect(sanitizeEquippedHomeSkin('<x>')).toBeNull();
+    expect(sanitizeOwnedHomeSkins(['floresta', 'floresta', 'x', 3])).toEqual(['floresta']);
+    expect(srv.clampOwnedHomeSkins('x')).toEqual([]);
+  });
+});
+
+describe('skins da Home — posse derivada', () => {
+  it('Rosa é de todos; Win98 só depois do primeiro dia completo', () => {
+    expect(homeSkinsDoJogador(base).has('rosa')).toBe(true);
+    expect(homeSkinsDoJogador(base).has('win98')).toBe(false);
+    expect(homeSkinsDoJogador({ ...base, totalPerfectDays: 1 }).has('win98')).toBe(true);
+  });
+  it('as de loja, de conquista e de assinatura NÃO vêm de graça', () => {
+    const posse = homeSkinsDoJogador(base);
+    for (const id of ['minimal', 'floresta', 'aquario', 'pixel-retro', 'origami', 'cobre', 'pedra-runica', 'cristal-neon', 'vitral', 'noite-estrelada']) expect(posse.has(id), id).toBe(false);
+  });
+  it('a comprada entra na posse', () => {
+    expect(homeSkinsDoJogador({ ...base, ownedHomeSkins: ['floresta'] }).has('floresta')).toBe(true);
+  });
+});
+
+describe('skins da Home — compra e equipar', () => {
+  it('desligada (interruptor), nada compra nem equipa nem se aplica', () => {
+    expect(homeSkinBuyRefusal(base, 'floresta', false)).toBe('off');
+    expect(applyHomeSkinEquip({ ...base, equippedHomeSkin: null }, 'rosa', false).equippedHomeSkin).toBeNull();
+    expect(homeSkinAplicada({ ...base, equippedHomeSkin: 'rosa' }, false)).toBeUndefined();
+  });
+  it('ligada: compra cobra uma vez, e a segunda recusa', () => {
+    const { state, refused } = applyHomeSkinBuy(base, 'floresta', true);
+    expect(refused).toBeUndefined();
+    expect(state.gamePoints).toBe(5000 - 900);
+    expect(state.ownedHomeSkins).toEqual(['floresta']);
+    expect(applyHomeSkinBuy(state, 'floresta', true).refused).toBe('already-owned');
+    expect(applyHomeSkinBuy(state, 'floresta', true).state).toBe(state);
+  });
+  it('recusa: sem saldo, e o que não está à venda (conquista, assinatura, grátis)', () => {
+    expect(homeSkinBuyRefusal({ ...base, gamePoints: 100 }, 'floresta', true)).toBe('no-funds');
+    for (const id of ['cobre', 'vitral', 'rosa', 'nao-existe']) expect(homeSkinBuyRefusal(base, id, true), id).toBe('not-for-sale');
+  });
+  it('equipar exige ter; aplicar vale só para a equipada que o jogador tem', () => {
+    expect(applyHomeSkinEquip(base, 'floresta', true)).toBe(base);
+    const eq = applyHomeSkinEquip(base, 'rosa', true);
+    expect(eq.equippedHomeSkin).toBe('rosa');
+    expect(homeSkinAplicada(eq, true)?.id).toBe('rosa');
+    expect(applyHomeSkinEquip(eq, null, true).equippedHomeSkin).toBeNull();
+    // save forjado com uma skin que não é do jogador: a Home não a desenha
+    expect(homeSkinAplicada({ ...base, equippedHomeSkin: 'vitral' }, true)).toBeUndefined();
+  });
+});
