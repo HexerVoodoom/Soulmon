@@ -790,6 +790,8 @@ export function WeeklyMissionList({ language, weeklyMissions, onClaimWeekly, nav
             status={claimed ? 'claimed' : done ? 'ready' : 'open'}
             title={isPt ? mission.descPt : mission.descEn}
             progress={{ cur: count, target: mission.target }}
+            reward={<><HonorIcon size={ICON_TAG} /><span className="sm2-num">+{mission.emblems}</span></>}
+            rewardAlways
             onGo={go.onGo}
             lockNote={go.lockNote}
             action={

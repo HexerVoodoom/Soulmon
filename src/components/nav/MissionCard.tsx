@@ -5,6 +5,7 @@ import type { GoTarget } from '../../utils/missionTargets';
 import { Icon } from '../ui/Icon';
 import { sm2Button, sm2Hint, sm2Text } from '../form/FormKit';
 import { MissionMark } from '../play/MissionMark';
+import { RewardPill } from './RewardChip';
 import type { MissionGiver } from './npcGiver';
 import { tx } from '../../utils/i18n';
 
@@ -107,12 +108,7 @@ export function MissionCard({ language, attrs, status, title, desc, progress, re
             </span>
           </>
         )}
-        {reward && (quiet || rewardAlways || status === 'ready') && <p data-mission-reward-text style={{ ...sm2Hint, margin: 0 }}>{reward}</p>}
-        {giver && (
-          <p data-mission-giver style={{ ...sm2Hint, margin: 0 }}>
-            <span>{tx('Com ', 'From ')}{giver.name}</span>
-          </p>
-        )}
+        {reward && (quiet || rewardAlways || status === 'ready') && <p data-mission-reward-text style={{ margin: 0 }}><RewardPill>{reward}</RewardPill></p>}
         {lockNote && !claimed && <p data-mission-lock style={{ ...sm2Hint, margin: 0 }}>{lockNote}</p>}
       </div>
       <div style={{ flex: 'none', display: 'flex', alignItems: 'center', gap: 8 }}>

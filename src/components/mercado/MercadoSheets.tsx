@@ -4,6 +4,7 @@ import type { BitsExchangeOutcome } from '../../utils/bitsPackCopy';
 import { missionsInQueueOrder } from '../../utils/missionOrder';
 import { useState, type CSSProperties } from 'react';
 import { PixelTabs } from '../pixel/PixelKit';
+import { RewardPill } from '../nav/RewardChip';
 import { Icon } from '../ui/Icon';
 import { CreditIcon } from '../ui/CreditIcon';
 import { HonorIcon } from '../ui/HonorIcon';
@@ -355,7 +356,7 @@ export function ConquistasSheet({ language, missionProgress, claimed, onClaim, n
                     <span style={{ ...sm2Hint, letterSpacing: '0.06em', textTransform: 'uppercase', fontWeight: 600 }}>
                       {tx('O que ganha', 'What you get')}
                     </span>
-                    <span style={{ ...sm2Text, fontWeight: 500 }}>{rewardName}</span>
+                    <RewardPill><Icon name="image" size={20} fill={1} tone="gold" />{rewardName}</RewardPill>
                     {resgatada && !shop && (
                       <span data-mission-buy-hint style={sm2Hint}>{tx('Resgatada — compre na lojinha de Background, no Mercado.', 'Claimed — buy it in the Background stall at the Market.')}</span>
                     )}
