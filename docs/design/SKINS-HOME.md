@@ -13,27 +13,33 @@ A Home de hoje no tema escuro já é uma skin: a arte `home-*.webp` ligada por r
 ## 2. Registro e identidade (`src/utils/homeSkins.ts`, entra no bundle de entrada: só dados)
 
 ```ts
-type HomeSkinId = 'cobre' | 'vitral' | 'cristal-neon' | 'floresta' | 'pixel-retro' | 'origami' | 'pedra-runica' | 'aquario' | 'noite-estrelada' | 'minimal';
+type HomeSkinId = 'rosa' | 'win98' | 'cobre' | 'vitral' | 'cristal-neon' | 'floresta' | 'pixel-retro' | 'origami' | 'pedra-runica' | 'aquario' | 'noite-estrelada' | 'minimal';
 interface HomeSkin { id; ordem: number; namePt; nameEn; obtencao: { tipo: 'gratis' } | { tipo: 'dias'; dias: number } | { tipo: 'evento'; evento: string } | { tipo: 'assinante' }; }
 ```
 
-Só metadados (sem URL de imagem) ficam na entrada. A lista de ids é a fonte única; `parseHomeSkin(x)` devolve `'cobre'` para qualquer valor desconhecido (fallback).
+Só metadados (sem URL de imagem) ficam na entrada. A lista de ids é a fonte única; `parseHomeSkin(x)` devolve `'rosa'` para qualquer valor desconhecido (fallback).
 
-## 3. Obtenção (modelo misto, aceito pelo dono)
+## 3. Obtenção (tabela decidida pelo dono, 02/12/2026)
 
-| Skin | Obtenção |
-|---|---|
-| 01 Cobre, 04 Floresta, 10 Minimal | grátis, todas desbloqueadas |
-| 05 Pixel retro, 06 Origami, 07 Pedra rúnica, 08 Aquário | recompensa por dias jogados ou eventos (a definir com o dono: sugestão 7, 14, 30 e 60 dias de uso, e uma ou mais por evento sazonal) |
-| 02 Vitral, 03 Cristal neon, 09 Noite estrelada | exclusivas de assinante (junto da tela Membership, #1468) |
+| Skin | Obtenção | Chave no código |
+|---|---|---|
+| Rosa (clara) | grátis desde o início; é a skin PADRÃO e o fallback | n/a |
+| Cobre | conquista "Árvore 66 dias" | `habit-66` |
+| Pedra rúnica | conquista "Dez descidas da Fenda" | `dungeon-10` |
+| Cristal neon | conquista "Campeão do torneio" | `tournament-champion` |
+| Win98 | conquista "Primeiro dia completo" | `perfect-day` |
+| Vitral, Noite estrelada | assinatura de 12 meses | `soulmon_member_12m` |
+| Minimal | loja da Panora, aba Skins: 300 Bits | compra |
+| Floresta, Aquário, Pixel retro | loja da Panora, aba Skins: 900 Bits cada | compra |
+| Origami | loja da Panora, aba Skins: 1500 Bits | compra |
 
-Posse: `ownedHomeSkins?: string[]` no save (ids; ausente = só as grátis). Assinante: `useSubscriptionStatus()` (`utils/subscription.ts`); as exclusivas valem **enquanto a assinatura estiver ativa**; ao expirar, a skin ativa cai no fallback (Cobre) e a posse permanente das outras fica. Recompensa de dias/eventos entra por `grants` como os demais prêmios (idempotente por id).
+Posse: `ownedHomeSkins?: string[]` no save (ausente = só as grátis). Conquista: ao desbloquear o id (`unlockedAchievements`, `utils/achievements.ts`), a skin entra em `ownedHomeSkins` (idempotente, ids estáveis; vale também retroativo para quem já tem a conquista). Compra: item da loja (aba Skins) que grava o id em `ownedHomeSkins`, pelo mesmo caminho de compra dos cenários (preço em Bits, decidido pelo dono, 02/12/2026). Assinatura: SÓ o plano de 12 meses (`soulmon_member_12m`) libera Vitral e Noite estrelada; 1 e 6 meses NÃO; `useSubscriptionStatus()` + SKU do plano (`utils/subscription.ts`); valem **enquanto a assinatura de 12 meses estiver ativa**. Expirou: a skin ativa volta para a skin padrão, ou para a Cobre só se o jogador já a tiver (padrão = Rosa); nada é apagado, e ao reassinar a skin volta a poder ser usada.
 
 ## 4. Persistência e fallback
 
 - Save: `homeSkin?: string` (id ativo), no mesmo lugar de `equippedFrame`. Cache local `soulmon-home-skin` só para aplicar antes do React montar (sem flash), como o `data-ui`.
 - `data-home-skin="<id>"` no `<html>`; ausente ou inválido = Cobre.
-- Fallback em cadeia: skin inválida, não possuída, assinatura expirada ou **chunk que falhou ao carregar** => `cobre`. A Cobre é a skin embutida (sua CSS já está no CSS de entrada), então a Home nunca fica sem arte.
+- Fallback em cadeia: skin inválida, não possuída, assinatura expirada ou **chunk que falhou ao carregar** => `rosa`. A `rosa` é a skin embutida (até chegar a arte dela, o visual atual da Home, já no CSS de entrada), então a Home nunca fica sem arte.
 - Nunca bloquear a Home esperando a skin: a Home pinta com a Cobre/marfim e a skin entra quando o chunk chega (fade de 150 ms; `prefers-reduced-motion`: sem fade).
 
 ## 5. Carregamento sob demanda (JS de entrada §380)
@@ -93,16 +99,18 @@ Regras para a P6:
 - **Pré-visualizar** = aplicar a skin SEM gravar, com barra "Usar" / "Cancelar" por cima; sair sem tocar reverte. Aplicar = grava `homeSkin` no save (e no cache local).
 - Atalho opcional na Home (long-press na moldura) fica para depois.
 
-## 10. PRs (pequenos, sem merge sem OK do dono)
+## 10. PRs e divisão de trabalho (02/12/2026)
 
-1. `utils/homeSkins.ts` (registro, `parseHomeSkin`, regras de posse), campos `homeSkin`/`ownedHomeSkins` no save + migração, cache local, `data-home-skin`, `carregarHomeSkin` com fallback. Sem UI, sem arte nova.
-2. CSS do app passa a ler `--hs-*` (padrão = valor de hoje); a skin Cobre vira arquivo de skin; teste de paridade: Cobre = Home atual (captura byte a byte).
-3. Seletor nos Ajustes + pré-visualização + selos de obtenção.
-4. Uma PR por skin ou duas por vez: instala as peças da P6 + `paleta.json` + teste de contraste + captura 360 px da Home com a skin.
-5. Obtenção: recompensas por dias/eventos e a trava de assinante (depois do #1468).
+**P5, PR #1494 (já aberta):** campos `ownedHomeSkins`/`equippedHomeSkin` no save (+ clamp no servidor), catálogo de 12 skins (`utils/homeSkin.ts`, ids e tabela aprovada), aba Skins na loja da Panora e o seletor em Editar Home. Conquistas são derivadas na leitura (`unlockedAchievements`), sem gravar. Vitral e Noite estrelada derivam de `isPlano12Meses(status)` (#1468): expirou => padrão, nada apagado. Fallback Rosa. Onde esta spec fala de `homeSkin`/`homeSkins.ts`, vale o que o #1494 nomeou.
 
-## 11. Perguntas ao dono (só ele decide)
+**P2 (esta spec), em cima do #1494, só o que falta:**
+1. `data-home-skin` no `<html>` a partir de `equippedHomeSkin` (+ cache local para não piscar) e `carregarHomeSkin(id)` com fallback.
+2. O CSS do app passa a ler `--hs-*` (padrão = valor de hoje); teste de paridade: o visual atual = Home de hoje.
+3. Pré-visualização no seletor (aplicar sem gravar, "Usar"/"Cancelar").
+4. Uma PR por skin ou duas por vez: instala as peças da P6 + `paleta.json` + teste de contraste + captura 360 px.
 
-1. Tema claro: confirmar a proposta do §8 (skin nova vale nos dois temas com a própria paleta).
-2. Quantos dias jogados para cada uma das 4 skins de recompensa e quais eventos (§3).
-3. Assinante que expira: a skin exclusiva ativa volta para a Cobre (proposto) ou fica até o fim do dia?
+## 11. Decisões e perguntas
+
+Decididas (dono, via mestre, 02/12/2026; reversíveis): tema claro conforme §8; obtenção conforme §3 (conquistas, assinatura de 12 meses, loja da Panora); expiração conforme §3; **skin padrão e fallback = Rosa** (até ela ter arte, vale o visual atual da Home); só o plano de 12 meses libera Vitral e Noite estrelada.
+
+Abertas: nenhuma. Observação: a Cobre (conquista) usa a arte da Home atual, e o padrão Rosa só a substitui quando a arte da Rosa chegar (§7: peças da P6).
