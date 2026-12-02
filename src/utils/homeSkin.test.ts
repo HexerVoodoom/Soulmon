@@ -13,7 +13,7 @@ describe('skins da Home — catálogo e servidor', () => {
     expect(new Set(ids).size).toBe(ids.length);
     for (const id of ids) expect(srv.homeSkinIdOrNull(id), id).toBe(id);
     expect(HOME_SKIN_IDS).toEqual(ids);
-    expect(ids[0]).toBe('rosa'); // a padrão abre o carrossel
+    expect(ids[0]).toBe('padrao'); // a Padrão (a Home de hoje) abre o carrossel
     expect(ids.length).toBeLessThanOrEqual(srv.HOME_SKINS_MAX);
   });
   it('só a origem `shop` tem preço; conquista e assinatura nomeiam a regra', () => {
@@ -31,7 +31,8 @@ describe('skins da Home — catálogo e servidor', () => {
 });
 
 describe('skins da Home — posse derivada', () => {
-  it('só a Rosa é de todos (a padrão); Win98 só depois do primeiro dia completo', () => {
+  it('Padrão e Rosa são de todos; Win98 só depois do primeiro dia completo', () => {
+    expect(homeSkinsDoJogador(base).has('padrao')).toBe(true);
     expect(homeSkinsDoJogador(base).has('rosa')).toBe(true);
     expect(homeSkinsDoJogador(base).has('egirl')).toBe(false);
     expect(homeSkinsDoJogador(base).has('win98')).toBe(false);
@@ -68,11 +69,12 @@ describe('skins da Home — compra e equipar', () => {
     expect(applyHomeSkinEquip(base, 'floresta', true)).toBe(base);
     const eq = applyHomeSkinEquip(base, 'rosa', true);
     expect(eq.equippedHomeSkin).toBe('rosa');
-    expect(homeSkinAplicada(eq, true)?.id).toBe('rosa');
+    expect(homeSkinAplicada(eq, true)?.id).toBe('rosa'); // a Rosa é uma alternativa grátis, não a padrão
     expect(applyHomeSkinEquip(eq, null, true).equippedHomeSkin).toBeNull();
-    // save forjado com uma skin que não é do jogador: a Home cai na Rosa (padrão)
-    expect(homeSkinAplicada({ ...base, equippedHomeSkin: 'vitral' }, true)?.id).toBe('rosa');
-    expect(homeSkinAplicada({ ...base }, true)?.id).toBe('rosa');
+    // save forjado com uma skin que não é do jogador: volta à Padrão (nada desenhado)
+    expect(homeSkinAplicada({ ...base, equippedHomeSkin: 'vitral' }, true)).toBeUndefined();
+    expect(homeSkinAplicada({ ...base }, true)).toBeUndefined(); // jogador novo / quem nunca escolheu = a Home de hoje
+    expect(homeSkinAplicada({ ...base, equippedHomeSkin: 'padrao' }, true)).toBeUndefined();
   });
 });
 
@@ -82,7 +84,7 @@ describe('skins da Home — tabela de preços do dono (02/12/2026)', () => {
     expect(preco).toEqual({ minimal: 300, floresta: 3000, aquario: 3000, 'pixel-retro': 3000, egirl: 3000, kawaii: 3000, lofi: 3000, 'pc-bege': 3000, esports: 3000 });
     const conquista = Object.fromEntries(HOME_SKINS.filter(k => k.origin === 'achievement').map(k => [k.id, k.achievementId]));
     expect(conquista).toEqual({ 'palacio-celeste': 'mega-form', 'handheld-dmg': 'dex-base-all', cobre: 'habit-66', 'pedra-runica': 'dungeon-10', 'cristal-neon': 'tournament-champion' });
-    expect(HOME_SKINS.filter(k => k.origin === 'free').map(k => k.id).sort()).toEqual(['rosa', 'win98']);
+    expect(HOME_SKINS.filter(k => k.origin === 'free').map(k => k.id).sort()).toEqual(['padrao', 'rosa', 'win98']);
     expect(HOME_SKINS.find(k => k.id === 'win98')?.freeVia).toBe('perfect-day');
     // Origami: guardada para evento temático futuro — no catálogo, inativa, sem preço, fora da loja e do carrossel
     const origami = HOME_SKINS.find(k => k.id === 'origami')!;
@@ -96,18 +98,18 @@ describe('skins da Home — tabela de preços do dono (02/12/2026)', () => {
 });
 
 describe('skins da Home — interruptor ligado (padrão do app)', () => {
-  it('HOME_SKINS_ATIVAS vale true: sem escolha a Home usa a Rosa, e a compra/equipar funcionam sem passar o interruptor', () => {
+  it('HOME_SKINS_ATIVAS vale true: sem escolha a Home é a de sempre (Padrão), e a compra/equipar funcionam sem passar o interruptor', () => {
     expect(HOME_SKINS_ATIVAS).toBe(true);
-    expect(homeSkinAplicada({ ...base })?.id).toBe('rosa');
+    expect(homeSkinAplicada({ ...base })).toBeUndefined();
     const { state, refused } = applyHomeSkinBuy(base, 'minimal');
     expect(refused).toBeUndefined();
     expect(state.gamePoints).toBe(5000 - 300);
     expect(applyHomeSkinEquip(state, 'minimal').equippedHomeSkin).toBe('minimal');
     expect(homeSkinAplicada(applyHomeSkinEquip(state, 'minimal'))?.id).toBe('minimal');
   });
-  it('save antigo (sem os campos): nada quebra e a Home usa a Rosa', () => {
-    expect(homeSkinsDoJogador({}).has('rosa')).toBe(true);
-    expect(homeSkinAplicada({})?.id).toBe('rosa');
+  it('save antigo (sem os campos): nada quebra e a Home é a de sempre', () => {
+    expect(homeSkinsDoJogador({}).has('padrao')).toBe(true);
+    expect(homeSkinAplicada({})).toBeUndefined();
     expect(sanitizeEquippedHomeSkin(undefined)).toBeNull();
     expect(sanitizeOwnedHomeSkins(undefined)).toEqual([]);
   });

@@ -39,11 +39,6 @@ export function SkinShelf({ language, balance, panel }: { language: Language; ba
 
   return (
     <div data-skin-shelf style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-      {panel.equipada && (
-        <button type="button" data-skin-clear style={{ ...sm2Button('outline', false, 'sm'), alignSelf: 'flex-start' }} onClick={() => panel.onEquip(null)}>
-          {tx('Voltar à Home de sempre', 'Back to the usual Home')}
-        </button>
-      )}
       {HOME_SKINS.map(k => {
         const nome = isPt ? k.namePt : k.nameEn;
         const mine = panel.posse.includes(k.id);
