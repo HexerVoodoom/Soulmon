@@ -33,8 +33,7 @@ describe('o validador pega o que deve pegar', () => {
     ruim('<b>Go</b>', 'Ir', 'tags');
     ruim('Win 🔥', 'Ganar', 'emoji');
     ruim(' for ', 'por', 'espaço');
-    ruim('a
-b', 'a b', 'diferente');
+    ruim('a\nb', 'a b', 'diferente');
     ruim('Save', 1 as unknown as string, 'texto');
   });
   it('arquivo: JSON inválido, código desconhecido e órfã (só aviso)', () => {
