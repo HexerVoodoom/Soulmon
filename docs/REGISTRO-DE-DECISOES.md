@@ -7421,6 +7421,13 @@ Frase do resultado (sem o nome do rival na vitória) e "Recompensa: {n} de seiva
 
 `npm run i18n:validar` (`scripts/i18n-validar.mjs`, sem dependência nova) e `src/i18nValidar.contract.test.ts` barram, para todo `src/locales/*.json`: valor vazio, `##` no valor, placeholders, tags HTML, emoji, espaços das pontas e `\n` diferentes da chave em inglês, e arquivo cujo código não está em `IDIOMAS`. Chave que o código não usa mais só avisa (conversão para `tx()` parcial). Guia de uma página: `docs/manual/13-IDIOMAS.md`. **Alternativa que perdeu:** validar só no teste, sem script (sem a tabela de cobertura para quem adiciona um idioma). **Falsifica:** tradução legítima que precise de placeholder reordenado ou de emoji trocado por convenção local; aí a regra afrouxa só para aquele caso. **Rollback:** reverter o PR.
 
+## §P5-SKIN-HOME (provisório, a numerar pela dona dos docs) — Skins de interface da Home (02/12/2026, pedido do dono)
+
+- **Decidido:** nova peça customizável, um slot ao lado de moldura e fundo: `equippedHomeSkin` (id ou nada) e `ownedHomeSkins` (só as compradas). Grátis e de conquista são derivadas na leitura. À venda na mesma NPC das molduras e fundos (Panora), numa 4ª aba "Skins". São 12 (10 artes de 02/12 mais Rosa e Win98, a gerar pela P6).
+- **Proposta de distribuição (NÃO aprovada; preços e origem sem OK):** Rosa grátis; Win98 pelo "Primeiro dia completo"; Minimal 300 Bits; Floresta, Aquário e Pixel retrô 900; Origami 1500; Cobre pela conquista "Árvore — 66 dias"; Pedra rúnica por "Dez descidas da Fenda"; Cristal neon por "Campeão do torneio"; Vitral e Noite estrelada para quem completa 1 ano de assinatura.
+- **Estado:** interruptor `HOME_SKINS_ATIVAS` DESLIGADO: sem aba e sem efeito até o OK. A assinatura de 1 ano ainda não concede nada (pendente). Hoje a skin aplica só tokens de cor na Home (`[data-home-skin]`); a arte fatiada vem da P6 (as 10 são telas inteiras, não fatiadas).
+- **Não duplica:** a pele arte/minimal (`uiSkin.ts`, modo global das molduras) e a skin do widget V-Pet do Early Access (Android).
+- **Falsifica:** o dono querer a skin trocando também molduras e botões da Home pela arte (aí os tokens não bastam e a arte fatiada é obrigatória).
 ## §P3-NATAL-CONVITE (provisório) — Convite de amigo do Natal (02/12/2026, dono)
 
 - **Decidido pelo dono:** o convidado só conta depois de 3 dias de jogo vistos pelo servidor; quem convida leva um item único (guirlanda) com 3 convidados válidos; o convidado leva 2 Faíscas de Alma e 100 Bits por carta do Papus.
@@ -7434,3 +7441,9 @@ Frase do resultado (sem o nome do rival na vitória) e "Recompensa: {n} de seiva
 - O convite abre direto, sem loading. O `EntradaCombate tela="pesadelo"` agora mora DENTRO do `NightmareBattle`, só na fase de luta; o relógio da luta (`useGroupBattle`) só anda quando ele sai (`entrou`). A música do Pesadelo já toca no convite e segue. Acabada a luta, volta à Home sem outro loading.
 - Antes ele envolvia o convite inteiro em `App.tsx`: aparecia antes do modal e de novo ao remontar o item da fila.
 - A tela de vitória mostra "+N" com o ícone da Essência de Pesadelo (o prêmio já era concedido por `handleNightmareWin`; só não aparecia).
+
+**§P5-SKIN-HOME, tabela final do dono (02/12/2026, modal):** skins de LOJA a **3.000 Bits** (Floresta, Aquário, Pixel retrô, Origami, Kawaii, Lo-fi, PC bege, Esports); Minimal segue 300; **E-girl é grátis para todos** (já vem liberada, como a Rosa); Win98 pelo primeiro dia completo; conquistas: Cobre (habit-66), Pedra rúnica (dungeon-10), Cristal neon (tournament-champion), Palácio celeste (mega-form), Portátil clássico (dex-base-all); Vitral e Noite estrelada só no plano de 12 meses. Esports ainda sem imagem (P6 em andamento). Flag `HOME_SKINS_ATIVAS` segue desligada.
+
+**§P5-SKIN-HOME, Origami reservada (02/12/2026, dono):** a skin Origami fica GUARDADA para um evento temático futuro: no catálogo como `origin: 'event'` (inativa, sem preço), fora da loja da Panora e do carrossel; a arte permanece no repositório. **Falsifica:** o dono querer vendê-la ou dá-la por conquista antes do evento.
+
+**§P5-SKIN-HOME, correção do dono (02/12/2026):** a E-girl NÃO é grátis: volta à loja a 3.000 Bits. A única grátis para todos (inclusive novos) é a Rosa ("Algodão-doce", a padrão); Win98 segue pelo primeiro dia completo. Revê a linha anterior da tabela final.

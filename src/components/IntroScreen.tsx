@@ -115,7 +115,7 @@ export function IntroScreen({ onFinish }: { onFinish: () => void }) {
           <p className="sm2-splash-wordmark">Soulmon</p>
         </>
       )}
-      {!abertura && !videoFailed && <IntroLoading isPt={isPt} ms={MINIMO_LOADING_MS} />}
+      {!videoFailed && <IntroLoading isPt={isPt} ms={MINIMO_LOADING_MS} />}
       {!abertura && <span className="sm2-viewport-glass" aria-hidden="true" />}
       {blocked && !abertura && !videoFailed && <span className="sm2-splash-tap" aria-hidden="true"><span className="sm2-splash-pix">{isPt ? 'Toque para começar' : 'Tap to start'}</span></span>}
       {pronta && !leaving && <Continuar language={isPt ? 'pt-BR' : 'en-US'} onContinuar={continuar} />}
@@ -134,8 +134,8 @@ function IntroLoading({ isPt, ms }: { isPt: boolean; ms: number }) {
     <span className="sm2-intro-stage" aria-hidden="true" data-testid="intro-loading-stage">
       <span className="sm2-intro-art">
         <span className="sm2-intro-load" style={{ ['--intro-ms' as string]: `${ms}ms` }}>
-          <span className="sm2-intro-load-label" data-testid="intro-loading-label">{isPt ? 'Carregando dados...' : 'Loading data...'}</span>
-          <span className="sm2-intro-bar"><span className="sm2-intro-bar-fill" /></span>
+          <span className="sm2-intro-load-label" data-testid="intro-loading-label">{isPt ? 'Estabelecendo Soul Link...' : 'Establishing Soul Link...'}</span>
+          <span className="sm2-intro-bar"><span className="sm2-intro-bar-trilho"><span className="sm2-intro-bar-fill" /></span></span>
           <span className="sm2-intro-load-done" data-testid="intro-loading-done">{isPt ? 'Vínculo de alma estabelecido' : 'Soul link established'}</span>
         </span>
       </span>

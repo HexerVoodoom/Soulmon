@@ -176,9 +176,9 @@ describe('IntroScreen — abre direto, sem "Tap to start"', () => {
  * o texto de carregamento é desenhado em DOM, PT e EN.
  */
 describe('IntroScreen — texto de carregamento em DOM (sem texto assado)', () => {
-  it('EN "Loading data..." + "Soul link established"; PT "Carregando dados..." + "Vínculo de alma estabelecido"; decorativo', () => {
+  it('EN "Establishing Soul Link..." + "Soul link established"; PT "Estabelecendo Soul Link..." + "Vínculo de alma estabelecido"; decorativo', () => {
     const { unmount } = render(<IntroScreen onFinish={() => {}} />);
-    expect(screen.getByTestId('intro-loading-label').textContent).toBe('Loading data...');
+    expect(screen.getByTestId('intro-loading-label').textContent).toBe('Establishing Soul Link...');
     expect(screen.getByTestId('intro-loading-done').textContent).toBe('Soul link established');
     const palco = screen.getByTestId('intro-loading-stage');
     expect(palco.getAttribute('aria-hidden')).toBe('true');
@@ -186,7 +186,7 @@ describe('IntroScreen — texto de carregamento em DOM (sem texto assado)', () =
     unmount();
     localStorage.setItem('soulmon-language', 'pt-BR');
     render(<IntroScreen onFinish={() => {}} />);
-    expect(screen.getByTestId('intro-loading-label').textContent).toBe('Carregando dados...');
+    expect(screen.getByTestId('intro-loading-label').textContent).toBe('Estabelecendo Soul Link...');
     expect(screen.getByTestId('intro-loading-done').textContent).toBe('Vínculo de alma estabelecido');
   });
 
@@ -200,7 +200,8 @@ describe('IntroScreen — texto de carregamento em DOM (sem texto assado)', () =
     const css = readFileSync(join(__dirname, '../index.css'), 'utf8');
     const ini = css.indexOf('.sm2-intro-load {');
     const bloco = css.slice(ini, css.indexOf('@keyframes sm2-intro-done', ini));
-    expect(bloco).not.toMatch(/#[0-9a-fA-F]{3,8}/);
+    expect(bloco).not.toMatch(/#[0-9a-fA-F]{3,8}/);
+    expect(bloco).toContain('var(--sw, 100cqw) * .65'); // a barra e os dois textos cabem em 65% da largura da TELA (dono, 02/12/2026)
     expect(bloco).toContain('animation: sm2-intro-fill var(--intro-ms');
     const canonico = css.slice(css.lastIndexOf('@media (prefers-reduced-motion: reduce)'));
     expect(canonico).toMatch(/\.sm2-intro-bar-fill \{ animation: none; transform: scaleX\(1\)/);
@@ -224,7 +225,7 @@ describe('IntroScreen — abertura da temporada (Prelúdio, até 31/12/2026)', (
     render(<IntroScreen onFinish={() => {}} />);
     expect(document.querySelector('img[data-abertura]')?.getAttribute('src')).toBe('/preludio.webp');
     expect(document.querySelector('video')).toBeNull();
-    expect(screen.queryByTestId('intro-loading-label')).toBeNull();
+    expect(screen.getByTestId('intro-loading-label')).toBeTruthy();
     expect(document.querySelector('.sm2-viewport-glass')).toBeNull();
   });
 

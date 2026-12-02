@@ -24,7 +24,7 @@ const base = {
 
 describe('D-24: a lojinha de Background tem as abas [Backgrounds, Frames], nessa ordem, e abre em Backgrounds', () => {
   it('a ordem declarada é Backgrounds primeiro', () => {
-    expect(STALL_KIND_ORDER).toEqual(['backgrounds', 'frames', 'widget']); // 04/11/2026: 3ª aba, moldura do widget V-Pet
+    expect(STALL_KIND_ORDER).toEqual(['backgrounds', 'frames', 'skins', 'widget']); // 04/11/2026: moldura do widget V-Pet; 02/12/2026: skins da Home (a aba só existe com `homeSkins`)
   });
   it('o menu renderiza Backgrounds à esquerda de Frames; a primeira vem selecionada', () => {
     renderWithCss(<MercadoStallSheet {...base} stall="background" />);
