@@ -20,6 +20,8 @@
   --hs-aba: url('../../assets/skins-home/esports/aba.webp');
   --hs-barra-comando: url('../../assets/skins-home/esports/barra-comando.webp');
   --hs-ink: #F2F5F8; --hs-muted: #8A94A0; --hs-accent: #FF7A1A; --hs-line: #2A3038; --hs-surface: #0E1116; --hs-scrim: #080A0D;
+  --hs-destaque: #FF7A1A;
+  --hs-aba-ink: #F7F7F2;
   --hs-icone-vis: visible;
   --hs-mais-cor: var(--hs-accent); /* o "+" é texto: a arte da Cobre já o traz */
 }

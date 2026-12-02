@@ -20,6 +20,8 @@
   --hs-aba: url('../../assets/skins-home/pedra-runica/aba.webp');
   --hs-barra-comando: url('../../assets/skins-home/pedra-runica/barra-comando.webp');
   --hs-ink: #E4F0EA; --hs-muted: #A9C2B8; --hs-accent: #2DE0D0; --hs-line: #3E5A52; --hs-surface: #10241F; --hs-scrim: #0A1814;
+  --hs-destaque: #2DE0D0;
+  --hs-aba-ink: #F7F7F2;
   --hs-icone-vis: visible;
   --hs-mais-cor: var(--hs-accent); /* o "+" é texto: a arte da Cobre já o traz */
 }

@@ -20,6 +20,8 @@
   --hs-aba: url('../../assets/skins-home/lofi/aba.webp');
   --hs-barra-comando: url('../../assets/skins-home/lofi/barra-comando.webp');
   --hs-ink: #F7E9D2; --hs-muted: #CDB594; --hs-accent: #F2B24B; --hs-line: #6B4A32; --hs-surface: #221810; --hs-scrim: #160F0A;
+  --hs-destaque: #F2B24B;
+  --hs-aba-ink: #14201E;
   --hs-icone-vis: visible;
   --hs-mais-cor: var(--hs-accent); /* o "+" é texto: a arte da Cobre já o traz */
 }

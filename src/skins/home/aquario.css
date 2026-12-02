@@ -20,6 +20,8 @@
   --hs-aba: url('../../assets/skins-home/aquario/aba.webp');
   --hs-barra-comando: url('../../assets/skins-home/aquario/barra-comando.webp');
   --hs-ink: #E4F4F6; --hs-muted: #9CC3C8; --hs-accent: #3FD9E8; --hs-line: #2A5560; --hs-surface: #0F2B36; --hs-scrim: #08202A;
+  --hs-destaque: #3FD9E8;
+  --hs-aba-ink: #F7F7F2;
   --hs-icone-vis: visible;
   --hs-mais-cor: var(--hs-accent); /* o "+" é texto: a arte da Cobre já o traz */
 }

@@ -20,6 +20,8 @@
   --hs-aba: url('../../assets/skins-home/egirl/aba.webp');
   --hs-barra-comando: url('../../assets/skins-home/egirl/barra-comando.webp');
   --hs-ink: #FBE8F4; --hs-muted: #D9A8C8; --hs-accent: #FF5FB0; --hs-line: #6B2A55; --hs-surface: #1A0F1C; --hs-scrim: #120A14;
+  --hs-destaque: #FF5FB0;
+  --hs-aba-ink: #F7F7F2;
   --hs-icone-vis: visible;
   --hs-mais-cor: var(--hs-accent); /* o "+" é texto: a arte da Cobre já o traz */
 }

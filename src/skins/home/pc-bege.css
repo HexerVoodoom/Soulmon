@@ -20,6 +20,8 @@
   --hs-aba: url('../../assets/skins-home/pc-bege/aba.webp');
   --hs-barra-comando: url('../../assets/skins-home/pc-bege/barra-comando.webp');
   --hs-ink: #F4EAD6; --hs-muted: #C8BA9E; --hs-accent: #6BE06B; --hs-line: #6B5A3E; --hs-surface: #1C1A16; --hs-scrim: #12100C;
+  --hs-destaque: #6BE06B;
+  --hs-aba-ink: #14201E;
   --hs-icone-vis: visible;
   --hs-mais-cor: var(--hs-accent); /* o "+" é texto: a arte da Cobre já o traz */
 }

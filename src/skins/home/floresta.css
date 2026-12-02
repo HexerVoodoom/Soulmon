@@ -20,6 +20,8 @@
   --hs-aba: url('../../assets/skins-home/floresta/aba.webp');
   --hs-barra-comando: url('../../assets/skins-home/floresta/barra-comando.webp');
   --hs-ink: #E6F0DA; --hs-muted: #A8BFA0; --hs-accent: #7DE0C8; --hs-line: #3B5A3A; --hs-surface: #12261B; --hs-scrim: #0B1810;
+  --hs-destaque: #7DE0C8;
+  --hs-aba-ink: #F7F7F2;
   --hs-icone-vis: visible;
   --hs-mais-cor: var(--hs-accent); /* o "+" é texto: a arte da Cobre já o traz */
 }

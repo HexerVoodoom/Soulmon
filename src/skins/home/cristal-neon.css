@@ -20,6 +20,8 @@
   --hs-aba: url('../../assets/skins-home/cristal-neon/aba.webp');
   --hs-barra-comando: url('../../assets/skins-home/cristal-neon/barra-comando.webp');
   --hs-ink: #E8F7F8; --hs-muted: #A5C8CF; --hs-accent: #2DE0F0; --hs-line: #3A4A6B; --hs-surface: #0E1A24; --hs-scrim: #080F16;
+  --hs-destaque: #2DE0F0;
+  --hs-aba-ink: #F7F7F2;
   --hs-icone-vis: visible;
   --hs-mais-cor: var(--hs-accent); /* o "+" é texto: a arte da Cobre já o traz */
 }

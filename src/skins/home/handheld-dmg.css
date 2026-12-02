@@ -20,6 +20,8 @@
   --hs-aba: url('../../assets/skins-home/handheld-dmg/aba.webp');
   --hs-barra-comando: url('../../assets/skins-home/handheld-dmg/barra-comando.webp');
   --hs-ink: #D8EBC0; --hs-muted: #9DB87A; --hs-accent: #E3F58F; --hs-line: #4F6B3A; --hs-surface: #122014; --hs-scrim: #0A140C;
+  --hs-destaque: #E3F58F;
+  --hs-aba-ink: #F7F7F2;
   --hs-icone-vis: visible;
   --hs-mais-cor: var(--hs-accent); /* o "+" é texto: a arte da Cobre já o traz */
 }

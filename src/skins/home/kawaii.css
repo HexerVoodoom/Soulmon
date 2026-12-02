@@ -20,6 +20,8 @@
   --hs-aba: url('../../assets/skins-home/kawaii/aba.webp');
   --hs-barra-comando: url('../../assets/skins-home/kawaii/barra-comando.webp');
   --hs-ink: #FCEBF6; --hs-muted: #D8B0D0; --hs-accent: #FF8FC8; --hs-line: #6B3A68; --hs-surface: #26122C; --hs-scrim: #1A0C20;
+  --hs-destaque: #FF8FC8;
+  --hs-aba-ink: #F7F7F2;
   --hs-icone-vis: visible;
   --hs-mais-cor: var(--hs-accent); /* o "+" é texto: a arte da Cobre já o traz */
 }
