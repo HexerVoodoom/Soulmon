@@ -41,8 +41,32 @@ async function montarLookup(locale: string): Promise<Parameters<typeof setExtraL
     const { pseudo } = await import('./i18nPseudo');
     return (_key, en) => pseudo(en);
   }
-  const dict = await DICIONARIOS[`../locales/${locale}.json`]?.();
+  const dict = await carregarDicionario(locale);
   return dict ? key => dict[key] : null;
+}
+
+/** Só para teste: idiomas com chunk pedido/em cache. */
+export const idiomasPrecarregados = (): string[] => [...promessas.keys()];
+const promessas = new Map<string, Promise<Record<string, string> | undefined>>();
+/** import() do chunk uma vez só (a promise fica em cache); falha sai do cache para a próxima tentativa. */
+function carregarDicionario(locale: string): Promise<Record<string, string> | undefined> {
+  let p = promessas.get(locale);
+  if (!p) {
+    const f = DICIONARIOS[`../locales/${locale}.json`];
+    p = f ? f() : Promise.resolve(undefined);
+    promessas.set(locale, p);
+    p.catch(() => promessas.delete(locale));
+  }
+  return p;
+}
+
+/**
+ * Pré-carga: baixa o chunk do idioma (sem instalar nada) quando o seletor abre/foca/passa o mouse numa opção.
+ * Só idioma habilitado (ou liberado em preview); erro engolido: a troca de verdade repete e avisa.
+ */
+export function precarregarIdioma(codigo: string, lista: IdiomaExtra[] = IDIOMAS, liberado: boolean = PREVIEW()): void {
+  if (codigo === 'en-XA' || !(liberado || lista.some(i => i.codigo === codigo && i.habilitado))) return;
+  carregarDicionario(codigo).catch(() => {});
 }
 
 function instalar(locale: string | null, lookup: Parameters<typeof setExtraLookup>[0], lista: IdiomaExtra[], base?: string): void {

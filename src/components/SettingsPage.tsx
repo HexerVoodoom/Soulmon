@@ -6,7 +6,7 @@ import { Icon } from './ui/Icon';
 import { InfoTip } from './ui/InfoTip';
 import { toast } from 'sonner';
 import { Language, useTranslation, getLanguageName } from '../utils/i18n';
-import { trocarIdiomaExtra } from '../utils/i18nLoader';
+import { trocarIdiomaExtra, precarregarIdioma } from '../utils/i18nLoader';
 import { idiomasDoSeletor, lerIdiomaExtra } from '../utils/idiomas';
 import { readFlag, readFlagOr, readLocal, writeFlag, writeLocal } from '../utils/safeStorage';
 import { isVibrateOn, setVibrateOn } from '../utils/focoTimer';
@@ -572,7 +572,7 @@ export function SettingsPage({
               <Segment key={l} tonal selected={language === l && !idiomaExtra} onSelect={() => { if (idiomaExtra) deixarIdiomaExtra(l); onChangeLanguage(l); }} label={getLanguageName(l)} />
             ))}
             {idiomasExtras.map(i => (
-              <Segment key={i.codigo} tonal selected={idiomaExtra === i.codigo} onSelect={() => { void escolherIdiomaExtra(i.codigo); }} label={i.nome} />
+              <Segment key={i.codigo} tonal selected={idiomaExtra === i.codigo} onPreview={() => precarregarIdioma(i.codigo)} onSelect={() => { void escolherIdiomaExtra(i.codigo); }} label={i.nome} />
             ))}
           </div>
         </div>

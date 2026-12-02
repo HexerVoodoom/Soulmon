@@ -14,6 +14,9 @@ const CODIGO = new Set(['.js', '.css', '.woff', '.woff2']);
 const ARTE = new Set(['.webp', '.png', '.jpg', '.jpeg', '.svg']);
 const TEM_HASH = /-[A-Za-z0-9_-]{8,}\.[a-z0-9]+$/;
 
+/** Chunk de dicionário (`es-419-<hash>.js`, `zh-Hans-…`, `ja-JP-…`): código de `utils/idiomas.ts` + hash. Fora do índice: só o idioma ativo baixa, pelo SW. */
+export const ehDicionario = (nome) => /^[a-z]{2,3}-([A-Z][a-z]{3}|[A-Z]{2}|[0-9]{3})-[A-Za-z0-9_-]{8,}\.js$/.test(nome);
+
 export function ehEssencial(nome) {
   const ext = extname(nome).toLowerCase();
   if (CODIGO.has(ext)) return true;
@@ -28,7 +31,7 @@ export function gerarIndice(dist, agora = new Date()) {
   const essencial = [];
   const resto = [];
   for (const nome of existsSync(pasta) ? readdirSync(pasta).sort() : []) {
-    if (!TEM_HASH.test(nome)) continue; // só o que é imutável pode ir ao acervo
+    if (!TEM_HASH.test(nome) || ehDicionario(nome)) continue; // só o que é imutável pode ir ao acervo
     const ext = extname(nome).toLowerCase();
     if (!CODIGO.has(ext) && !ARTE.has(ext)) continue; // vídeo e afins ficam de fora
     const tam = statSync(resolve(pasta, nome)).size;
