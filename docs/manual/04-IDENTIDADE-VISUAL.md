@@ -917,7 +917,7 @@ acima da dobra em 412×915. A faixa é **opaca** — `--sm2-bg` sólido + a text
 P4 (10%) do canvas Home no `::before`, porque a página É o corpo do aparelho
 (D-H1) — a textura continua com `background-attachment: fixed`, para casar com a
 camada `.sm2-home-bg` que rola por baixo; ⚰️ o que saiu em 16/09/2026 foi a
-repetição do cenário equipado e a grade de circuito (pixel fora do visor).
+repetição do cenário equipado e a grade de circuito (pixel fora do visor). **Tema claro (01/12/2026):** página e faixa são marfim liso e opaco (`--sm2-home-marfim`), sem a textura P4; ela segue só no escuro.
 O scroll acontece só na lista de atividades abaixo. **Régua: nenhuma** (é
 geometria de CSS, não há teste de layout em jsdom).
 
@@ -1630,6 +1630,8 @@ derivados de `flame.ts`, referenciados em `public/sw.js` (`PUSH_ICON`,
 faixa em `public/push/` (`functions/api/_pushArt.js`); a chama é o padrão.
 
 ### 10.2 O splash — o aparelho ligando
+
+**Loader padrão e Prelúdio (01/12/2026).** Toda tela de loading usa UM componente, `ui/Loader.tsx` (`.sm2-loader`): texto em fonte pixel ("ESTABELECENDO CONEXÃO…"/"ESTABLISHING LINK…", `aria-hidden`) + `LoadingBar`, agora **segmentada** (`.sm2-loadbar`: 10px de altura, máscara `repeating-linear-gradient` em blocos de 10px com vão de 2px; só tokens). Posição única: `--sm2-loader-b` = 17% de baixo (centro da faixa dos 35% finais), sobre uma placa `--sm2-viewport-bg` a 74% para ler em qualquer fundo; os fundos mudam, o loader não. Usado em `IntroScreen`, `LoadingComDicas` e `EntradaCombate`; sem `progress` a barra é simulada (teto 94%) e vai a 100% ao ficar pronta. Até 31/12/2026 a arte "Prelúdio"/"Prelude" (`.sm2-abertura-arte`, 9:16, `cover`, ~155 KB cada, fora do bundle de entrada) cobre splash e intro. A splash estática do `index.html` não leva o loader.
 
 O `#splash` vive **inline no `index.html`** como MARKUP (nada de bundle no
 caminho crítico) e é o fundo do VISOR do aparelho, em tela cheia (canvas

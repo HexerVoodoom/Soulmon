@@ -52,6 +52,12 @@ A separação de responsabilidade é física, não estilística: `desktop/electr
 **Régua:** `desktop/renderer/src/navigationPolicy.test.ts`.
 **Avisos do arquivo:** o ataque do achado F-2 é CONTRAINTUITIVO — `auth-preload.js` só expõe canal de SAÍDA, então uma página hostil não LÊ o token da vítima; o que ela consegue é o INVERSO — publicar o token DELA, e o overlay da vítima passa a sincronizar os dados dela para a conta do atacante (fixação de sessão ao contrário). Por isso a checagem é de ORIGEM do remetente, nunca de formato do payload.
 
+### `desktop/electron/googleLogin.js`
+
+**Dono de:** o login com Google do desktop pelo navegador do sistema (o Google recusa janela embutida): `criarLoginGoogle(dep).iniciar()` sobe um servidor em 127.0.0.1, abre `<app>/desktop-login?port&state` e resolve com `{ idToken }` ou `{ error }` (`timeout` em 3 min, `substituido`, `porta`, `navegador`). Confere `state` (uso único), Host e Origin; ligado em `main.js` pelo IPC `google-sign-in` (só origem confiável) e exposto como `soulmonDesktopAuth.googleSignIn`.
+
+**Régua:** `desktop/renderer/src/googleLogin.test.ts`.
+
 ### `desktop/electron/modePolicy.js`
 
 **Dono de:** decidir se o processo abre o overlay (padrão) ou o app completo numa janela (modo app, prova de conceito da Steam): `isAppMode(pkg, env)`, ligado por `extraMetadata.appMode` (`dist:steam-app`) ou `SOULMON_DESKTOP_MODE=app`. `electron/offline.html` é o aviso de sem conexão dessa janela.

@@ -1,6 +1,7 @@
 // Vista do HISTÓRICO de temporadas do Torneio (pílula "Última temporada" + modal). Puro: o servidor
 // (`functions/api/_seasonHist.js`) é a autoridade da colocação; aqui só se junta, ordena e escreve.
 import type { SeasonHistory, SeasonHistoryEntry } from './community';
+import { formatarData, localeAtivo } from './formato';
 
 type Lang = 'pt-BR' | 'en-US';
 
@@ -18,7 +19,7 @@ export function seasonMonthLabel(season: string, language: Lang): string {
   const m = /^(\d{4})-(\d{2})$/.exec(season);
   if (!m) return season;
   const d = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, 1));
-  const txt = d.toLocaleDateString(language, { month: 'long', year: 'numeric', timeZone: 'UTC' });
+  const txt = formatarData(d, { month: 'long', year: 'numeric', timeZone: 'UTC' }, localeAtivo(language === 'pt-BR'));
   return txt.charAt(0).toUpperCase() + txt.slice(1); // PT vem em minúscula ("outubro de 2026"); só a 1ª letra sobe, o "de" fica
 }
 

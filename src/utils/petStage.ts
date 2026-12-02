@@ -123,8 +123,10 @@ export function itemCabeNoSlot(item: { slot?: SlotId; slotsPermitidos?: 'chao' }
 }
 
 /** Caixa que a peça usa no espaço: peça de chão livre posta no tapete (caixa deitada) usa a caixa de móvel em pé, centrada no tapete. */
-export function slotParaItem(item: { slotsPermitidos?: 'chao' }, slotId: SlotId): DecorSlot {
+export function slotParaItem(item: { id?: string; slotsPermitidos?: 'chao' }, slotId: SlotId): DecorSlot {
   const s = DECOR_SLOTS[slotId];
+  // Pisca-pisca: cordão largo no alto, atrás do pet (caixa própria; antes cabia na caixa pequena da parede).
+  if (item.id === 'furn-natal-pisca') return { ...s, x: 50, y: 6, w: 128, h: 42 };
   if (item.slotsPermitidos === 'chao' && s.anchor === 'ground-flat') return { ...DECOR_SLOTS['floor-right'], id: slotId, x: s.x };
   return s;
 }

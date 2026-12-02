@@ -25,7 +25,7 @@
   import { carregarIdiomaExtra } from './utils/i18nLoader';
   import { comPrazo, esperar, restaDoMinimo } from './utils/loadingMinimo';
   import { preloadDaTela } from './utils/preloadImage';
-  import { tituloDaTemporada } from './utils/tituloTemporada';
+  import { aberturaDaTemporada } from './utils/aberturaTemporada';
 
   // /embed (demo do portfólio): sem termo, então NADA sai — corta `/api/*` e beacon
   // antes de qualquer provider ou handler de crash (ver `utils/embedMode.ts`). Fora do embed é no-op.
@@ -52,20 +52,21 @@
   // Os catálogos grandes de cosméticos vêm de um chunk lazy (fora da entrada, REGISTRO §498): o 1º render espera a carga, para o
   // `GameStateProvider` ler o save e a Home pintar já com a loja, os cenários e as molduras completos.
   // A splash é tela de loading: fica ao menos o mínimo contado do início da navegação (não soma com carga lenta).
-  // Título da temporada sobre a splash (a mesma posição da intro, `.sm2-intro-temporada`).
-  const titulo = tituloDaTemporada();
-  if (titulo) {
-    const palco = document.createElement('span');
-    palco.className = 'sm2-intro-stage';
-    const arte = document.createElement('span');
-    arte.className = 'sm2-intro-art';
-    const img = Object.assign(document.createElement('img'), { className: 'sm2-intro-temporada', src: titulo.src, alt: titulo.alt });
-    arte.appendChild(img);
-    palco.appendChild(arte);
-    document.getElementById('splash')?.appendChild(palco);
+  // Abertura da temporada (Prelúdio): a arte cobre a splash inteira, a mesma da intro (`.sm2-abertura-arte`).
+  const abertura = aberturaDaTemporada();
+  if (abertura) {
+    const img = Object.assign(document.createElement('img'), { className: 'sm2-abertura-arte', src: abertura.src, alt: '', draggable: false });
+    img.setAttribute('aria-hidden', 'true');
+    document.getElementById('splash')?.appendChild(img);
   }
   // A splash emenda na intro, que é quem mostra o "Toque para continuar": aqui só o mínimo.
-  void Promise.all([carregarCatalogosNovos(), carregarIdiomaExtra(), esperar(restaDoMinimo(0, performance.now()))]).then(() => { createRoot(document.getElementById("root")!).render(
+  // `/desktop-login` (aberta no navegador do sistema pelo app de computador): só a página do login Google, sem o jogo.
+  if (window.location.pathname === '/desktop-login') {
+    void import('./components/DesktopGoogleLogin').then(m => {
+      createRoot(document.getElementById('root')!).render(<m.DesktopGoogleLogin />);
+      document.getElementById('splash')?.remove();
+    });
+  } else void Promise.all([carregarCatalogosNovos(), carregarIdiomaExtra(), esperar(restaDoMinimo(0, performance.now()))]).then(() => { createRoot(document.getElementById("root")!).render(
     <ErrorBoundary>
       <ThemeProvider>
        <UiSkinProvider>

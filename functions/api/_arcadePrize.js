@@ -11,7 +11,8 @@
 //   · trava `arcade-prize:lock:<YYYY-MM>` (running/done) evita trabalho repetido; é best-effort (KV eventual);
 //   · o que NUNCA duplica é o `mid` da carta (`arcade:<mês>:<jogo>`): o correio não aceita o mesmo `mid` duas vezes, nem depois de apagada;
 //   · a carta com anexo pendente NÃO expira nem some sem `force` (regra do correio: prêmio pendente nunca vence calado);
-//   · item ÚNICO: quem já tem o Fliperama (save gravado ou outra carta com o anexo) recebe a carta SEM anexo (só o aplauso), ou com o
+//   · itens ÚNICOS: quem já tem o Fliperama (save gravado ou outra carta com o anexo) recebe o fundo `bg-arcade`; quem tem os dois recebe
+//     a carta SEM anexo (só o aplauso), ou com o
 //     PRÊMIO ALTERNATIVO (`ARCADE_ALT_PRIZE`: 30 de Honra na própria carta, decisão do dono 18/11/2026; configurável);
 //   · simulados nunca recebem (`payablePlacements`); cada decisão grava a auditoria `arcade-prize:<mês>:<jogo>`.
 // ---------------------------------------------------------------------------
@@ -22,6 +23,8 @@ import { adminSaveIdsSeguro } from './_rankAdmin.js';
 import { lerSave, possuidosDoSave } from './_feiraLoja.js';
 
 export const ARCADE_ITEM_ID = 'furn-arcade-cab';
+/** 2º 1º lugar (quem já tem o Fliperama): o fundo de videogame retrô (dono, 01/12/2026). */
+export const ARCADE_BG_ID = 'bg-arcade';
 /** Rankings MENSAIS dos prédios de minigame que premiam o 1º lugar. */
 export const ARCADE_MONTHLY_GAMES = Object.freeze(['match3', 'match3-pvp']);
 /**
@@ -47,15 +50,18 @@ const JOGO_NOME = { match3: ['Elemental Fusion (Aventura)', 'Elemental Fusion (A
 
 /** A carta do Papus com os parabéns. Com `anexo` o Fliperama vai junto; sem ele (já tem) a carta é só o aplauso, ou leva o alternativo. */
 export function cartaDoPremio(pk, game, anexo, alt) {
+  const fundo = anexo === ARCADE_BG_ID;
   const [y, m] = pk.split('-').map(Number);
   const [jp, je] = JOGO_NOME[game] ?? [game, game];
   const mesPt = `${MESES_PT[m - 1]} de ${y}`;
   const mesEn = `${MESES_EN[m - 1]} ${y}`;
   const comAlt = !anexo && !!alt && (alt.bits > 0 || alt.emblems > 0);
-  const fimPt = anexo ? 'Vai anexado a esta carta o Fliperama de Canto: toque em resgatar e ele entra na sua decoração.'
+  const fimPt = fundo ? 'Segunda vitória: vai anexado o fundo Sala de Fliperama. Toque em resgatar e ele entra nos seus fundos.'
+    : anexo ? 'Vai anexado a esta carta o Fliperama de Canto: toque em resgatar e ele entra na sua decoração.'
     : comAlt ? 'Você já tem o Fliperama de Canto, então vai outro presente anexado: toque em resgatar.'
       : 'Você já tem o Fliperama de Canto, então esta carta é só o nosso aplauso.';
-  const fimEn = anexo ? 'The Corner Arcade is attached to this letter: tap claim and it goes to your decor.'
+  const fimEn = fundo ? 'Second win: the Arcade Room background is attached. Tap claim and it goes to your backgrounds.'
+    : anexo ? 'The Corner Arcade is attached to this letter: tap claim and it goes to your decor.'
     : comAlt ? 'You already own the Corner Arcade, so another gift is attached: tap claim.'
       : 'You already own the Corner Arcade, so this letter is just our applause.';
   return {
@@ -63,7 +69,7 @@ export function cartaDoPremio(pk, game, anexo, alt) {
     titlePt: 'Parabéns pelo 1º lugar!', titleEn: 'Congratulations on 1st place!',
     bodyPt: `Você terminou em 1º lugar no ranking de ${mesPt} em ${jp}. ${fimPt}`,
     bodyEn: `You finished 1st in the ${mesEn} ranking of ${je}. ${fimEn}`,
-    ...(anexo ? { item: ARCADE_ITEM_ID } : {}),
+    ...(anexo ? { item: fundo ? ARCADE_BG_ID : ARCADE_ITEM_ID } : {}),
     ...(comAlt ? { bits: alt.bits, emblems: alt.emblems } : {}),
   };
 }
@@ -108,10 +114,12 @@ async function premiar(env, store, pk, game, w, now) {
   const key = auditKey(pk, game);
   if (await store.get(key)) return null; // já decidido (retomada): nunca sobrescreve
   const save = await lerSave(env, w.saveId);
-  const jaTem = possuidosDoSave(save).has(ARCADE_ITEM_ID) || await temItemNaCaixa(store, w.saveId, ARCADE_ITEM_ID);
-  const carta = cartaDoPremio(pk, game, !jaTem, ARCADE_ALT_PRIZE.enabled ? ARCADE_ALT_PRIZE : null);
+  const tem = async (id) => possuidosDoSave(save).has(id) || await temItemNaCaixa(store, w.saveId, id);
+  // Itens únicos, em ordem: Fliperama, depois o fundo; com os dois, o prêmio alternativo.
+  const anexo = !(await tem(ARCADE_ITEM_ID)) ? true : !(await tem(ARCADE_BG_ID)) ? ARCADE_BG_ID : false;
+  const carta = cartaDoPremio(pk, game, anexo, ARCADE_ALT_PRIZE.enabled ? ARCADE_ALT_PRIZE : null);
   const enviada = await enqueueMail(env, store, w.saveId, { ...carta, at: now.getTime() });
-  const status = !enviada ? 'already' : !jaTem ? 'item' : (carta.bits || carta.emblems) ? 'alt' : 'owned';
+  const status = !enviada ? 'already' : anexo ? (anexo === ARCADE_BG_ID ? 'background' : 'item') : (carta.bits || carta.emblems) ? 'alt' : 'owned';
   await store.put(key, JSON.stringify({ month: pk, game, saveId: w.saveId, score: w.score, at: now.getTime(), status, mid: carta.mid }), TTL);
   return { game, saveId: w.saveId, status };
 }

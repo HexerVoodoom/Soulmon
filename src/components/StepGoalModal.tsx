@@ -7,6 +7,7 @@ import type { Language } from '../utils/i18n';
 import { STEP_GOAL_OPTIONS } from '../utils/steps';
 import { sm2Button, sm2Hint, sm2Text } from './form/FormKit';
 import { RitualDialog, ritualTitle } from './ritual/RitualKit';
+import { formatarNumero, localeAtivo } from '../utils/formato';
 
 export function StepGoalModal({ language, currentGoal, onPick, onClose }: { language: Language; currentGoal: number; onPick: (goal: number) => void; onClose: () => void }) {
   const isPt = language === 'pt-BR';
@@ -18,7 +19,7 @@ export function StepGoalModal({ language, currentGoal, onPick, onClose }: { lang
       <div data-step-goal-choice role="group" aria-label={isPt ? 'Meta diária de passos' : 'Daily step goal'} style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
         {STEP_GOAL_OPTIONS.map(g => (
           <button key={g} type="button" data-step-goal={g} aria-pressed={g === currentGoal} onClick={() => onPick(g)} style={{ ...sm2Button(g === currentGoal ? 'primary' : 'outline'), flex: '1 1 40%' }}>
-            {g.toLocaleString(isPt ? 'pt-BR' : 'en-US')}
+            {formatarNumero(g, undefined, localeAtivo(isPt))}
           </button>
         ))}
       </div>

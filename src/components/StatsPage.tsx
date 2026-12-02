@@ -64,6 +64,7 @@ import { Icon } from './ui/Icon';
 /* Combate v3 / PR7: a árvore de talentos (e a arte dela) só carrega quando a Estatística monta. */
 const TalentTreeEntry = lazy(() => import('./TalentTreeEntry'));
 import { InfoTip, InfoTipSection } from './ui/InfoTip';
+import { formatarData, localeAtivo } from '../utils/formato';
 
 interface CompletedTask {
   id: string;
@@ -216,7 +217,7 @@ export function StatsPage({
     if (diffHours < 24) return `${diffHours}${t.evolution.hours_ago}`;
     if (diffDays === 1) return t.evolution.yesterday;
     if (diffDays < 7) return `${diffDays}${t.evolution.days_ago}`;
-    return date.toLocaleDateString(language, { day: '2-digit', month: 'short' });
+    return formatarData(date, { day: '2-digit', month: 'short' }, localeAtivo(language === 'pt-BR'));
   };
 
   // ── Vínculo: a única leitura grande da tela. Derivado, nunca persistido. ──

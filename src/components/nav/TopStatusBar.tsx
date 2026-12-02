@@ -11,6 +11,8 @@ import { useGameStateOptional } from '../../contexts/GameStateContext';
 import { useRiftTalents } from '../../contexts/useTalentBonus';
 import { minigameBitsCap, minigameBitsToday } from '../../utils/currencies';
 import { playerDayKey } from '../../utils/playerDay';
+import { tx } from '../../utils/i18n';
+import { formatarNumero, localeAtivo } from '../../utils/formato';
 
 /**
  * A BARRINHA DO TOPO (24/11/2026, P2 + arte da P6): faixa fina FIXA no topo do Mapa e dos prédios (`AreaSheet`).
@@ -38,7 +40,7 @@ export const TopStatusBarContext = createContext<TopStatusBarData | null>(null);
 /** Valor grande abreviado: `99999` → `99k`, `1234` → `1.2k` (PT: `1,2k`). Abaixo de `de` devolve o número inteiro com milhar. */
 export function abreviar(n: number, language: Language, de = 1000): string {
   const v = Math.max(0, Math.floor(n));
-  if (v < de) return v.toLocaleString(language);
+  if (v < de) return formatarNumero(v, undefined, localeAtivo(language === 'pt-BR'));
   const k = v / 1000;
   const txt = k >= 10 ? String(Math.floor(k)) : (Math.floor(k * 10) / 10).toFixed(1).replace(/\.0$/, '');
   return `${language === 'pt-BR' ? txt.replace('.', ',') : txt}k`;
@@ -109,16 +111,16 @@ export function TopStatusBar({ data, covered = false }: { data?: TopStatusBarDat
       onClick={e => e.stopPropagation()}
     >
       <div className="sm2-topbar__grupo sm2-topbar__grupo--esq">
-        {slot('bits', `${d.bits.toLocaleString(lang)} Bits — ${isPt ? 'como conseguir' : 'how to earn'}`, <BitsIcon size={24} />, abreviar(d.bits, lang, 10000),
-          <>{isPt ? 'Bits: ganhe cumprindo o dia (tarefas e hábitos) e jogando minijogos, a Masmorra e a Arena. Gaste na loja.' : 'Bits: earn them by finishing your day (tasks and habits) and playing minigames, the Dungeon and the Arena. Spend them in the shop.'}{hojeBits()}</>, 'left')}
+        {slot('bits', `${d.bits.toLocaleString(lang)} Bits — ${tx('como conseguir', 'how to earn')}`, <BitsIcon size={24} />, abreviar(d.bits, lang, 10000),
+          <>{tx('Bits: ganhe cumprindo o dia (tarefas e hábitos) e jogando minijogos, a Masmorra e a Arena. Gaste na loja.', 'Bits: earn them by finishing your day (tasks and habits) and playing minigames, the Dungeon and the Arena. Spend them in the shop.')}{hojeBits()}</>, 'left')}
         {slot('energia', isPt ? `Energia: ${d.energy} de ${d.maxEnergy}` : `Energy: ${d.energy} of ${d.maxEnergy}`, <PixelIcon name="energia" size={24} />, formatEnergia(d.energy, d.maxEnergy), tip(), 'left')}
       </div>
       <div className="sm2-topbar__grupo sm2-topbar__grupo--dir">
         {slot('honra', isPt ? `${d.emblems.toLocaleString(lang)} de Honra — como conseguir` : `${d.emblems.toLocaleString(lang)} Honor — how to earn`, <HonorIcon size={24} />, abreviar(d.emblems, lang),
-          isPt ? 'Honra: ganhe em combates do Torneio, no treino e em missões da semana. Gaste na aba Honra das lojinhas.' : 'Honor: earn it in Tournament fights, sparring and weekly missions. Spend it in the Honor tab of the shops.', 'right')}
+          tx('Honra: ganhe em combates do Torneio, no treino e em missões da semana. Gaste na aba Honra das lojinhas.', 'Honor: earn it in Tournament fights, sparring and weekly missions. Spend it in the Honor tab of the shops.'), 'right')}
         {slot('credito', isPt ? `${d.credits.toLocaleString(lang)} Créditos — como conseguir` : `${d.credits.toLocaleString(lang)} Credits — how to get`, <CreditIcon size={24} />, abreviar(d.credits, lang),
-          isDesktopStore() ? (isPt ? 'Créditos: servem para pacotes de Bits e para sortear de novo.' : 'Credits: use them for Bits packs and rerolls.')
-          : isPt ? 'Créditos: só por compra com dinheiro real. Servem para pacotes de Bits e para sortear de novo.' : 'Credits: only by purchase with real money. Use them for Bits packs and rerolls.', 'right')}
+          isDesktopStore() ? tx('Créditos: servem para pacotes de Bits e para sortear de novo.', 'Credits: use them for Bits packs and rerolls.')
+          : tx('Créditos: só por compra com dinheiro real. Servem para pacotes de Bits e para sortear de novo.', 'Credits: only by purchase with real money. Use them for Bits packs and rerolls.'), 'right')}
       </div>
     </div>
   );

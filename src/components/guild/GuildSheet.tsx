@@ -108,6 +108,7 @@ import { emitFeat } from '../../utils/feats';
 import { useRequireAwake } from '../WakeToEnter';
 
 import { sm2Button } from '../form/FormKit';
+import { formatarHora, localeAtivo } from '../../utils/formato';
 interface GuildSheetProps {
   saveId: string;
   language: Language;
@@ -1308,7 +1309,7 @@ function SalaFeira({ guild, tz, t, language, ocupado, reducedMotion, resgate, re
   // O dia fechado (dono, 16/11/2026): desafio cumprido, ou a volta já vista. A fala do NPC mora no "i" (dono, 23/11/2026).
   const desafioAbertoSala = !!feira && feira.resumo.state !== 'rest' && desafioSt === 'open';
   const encerrado = !!missao && voltouHoje && !voltaPendente && (desafioFeito || (!!voltaGuardada && !desafioAbertoSala));
-  const fala = encerrado ? feiraNpcDia(language, voltaGuardada, feira?.resumo, nextPlayerDayStart(new Date(agora), tz).toLocaleTimeString(language === 'pt-BR' ? 'pt-BR' : 'en-US', { hour: '2-digit', minute: '2-digit' })) : null;
+  const fala = encerrado ? feiraNpcDia(language, voltaGuardada, feira?.resumo, formatarHora(nextPlayerDayStart(new Date(agora), tz), undefined, localeAtivo(language === 'pt-BR'))) : null;
 
   if (!raid) {
     // O servidor não mandou a Feira (versão antiga): nada a desenhar, e nada a explicar.
@@ -1365,7 +1366,7 @@ function SalaFeira({ guild, tz, t, language, ocupado, reducedMotion, resgate, re
       {/* UM card, UMA ação (dono, 27/10/2026): a história do que rola na feira, o gesto de mandar, o "fora" e a volta. */}
       {!dissipada && missao && (() => {
         const fora = isMissionAway(missao.state, agora);
-        const hora = missao.state ? new Date(missao.state.returnAt).toLocaleTimeString(language === 'pt-BR' ? 'pt-BR' : 'en-US', { hour: '2-digit', minute: '2-digit' }) : '';
+        const hora = missao.state ? formatarHora(missao.state.returnAt, undefined, localeAtivo(language === 'pt-BR')) : '';
         if (fora) {
           const min = Math.max(1, Math.ceil(msUntilReturn(missao.state, agora) / 60_000));
           return <p className="sm2-stats-t" style={{ margin: 0 }} data-missao-fora>{t('guild.missao.fora', { hora, min })}</p>;
@@ -1469,6 +1470,6 @@ function ProximaAcao({ t, language, tz, agora }: { t: T; language: Language; tz?
   const prox = nextPlayerDayStart(new Date(agora), tz);
   const min = Math.max(1, Math.ceil((prox.getTime() - agora) / 60_000));
   const tempo = min >= 60 ? `${Math.floor(min / 60)}h ${String(min % 60).padStart(2, '0')}min` : `${min} min`;
-  const hora = prox.toLocaleTimeString(language === 'pt-BR' ? 'pt-BR' : 'en-US', { hour: '2-digit', minute: '2-digit' });
+  const hora = formatarHora(prox, undefined, localeAtivo(language === 'pt-BR'));
   return <p className="sm2-lib-s" style={{ margin: 0 }} data-feira-proxima>{t('guild.missao.proxima', { hora, min: tempo })}</p>;
 }

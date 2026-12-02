@@ -2448,6 +2448,10 @@ select:focus-visible {
   background: url('./assets/backgrounds/home-scene-texture.webp') center top / cover no-repeat;
   opacity: .1;
 }
+/* TEMA CLARO (dono, 01/12/2026): a página é lisa e opaca, sem a textura de circuito. */
+[data-theme="light"] :is(.sm2-home-bg, .sm-pet-sticky) { background-color: var(--sm2-home-marfim); }
+[data-theme="light"] .sm2-home-bg::after,
+[data-theme="light"] .sm-pet-sticky::before { content: none; }
 
 /* Altura da JANELA do palco. Não é a altura da composição: a composição
    continua com os 250px do `STAGE_HEIGHT` e é ancorada ao FUNDO da janela, que
@@ -2927,6 +2931,8 @@ span.sm2-potion-icon[data-prato-art] { font-size: 120px; } /* emoji do prato sem
 :root, [data-theme="light"] {
   /* superfícies */
   --sm2-bg: #F1F7F5;
+  /* Fundo da Home no claro: marfim acinzentado liso (dono, 01/12/2026). */
+  --sm2-home-marfim: #EDEBE4;
   --sm2-surface: #FFFFFF;
   --sm2-surface-2: #E9F2EF;
   /* Chaves da jornada do foco (§247): ícone/borda, ≥3:1 sobre bg, surface e surface-2. */
@@ -3008,6 +3014,7 @@ span.sm2-potion-icon[data-prato-art] { font-size: 120px; } /* emoji do prato sem
 /* ── TOKENS — TEMA ESCURO (canônico: o Soulmon é noturno) ────────────────── */
 [data-theme="dark"] {
   --sm2-bg: #08191A;
+  --sm2-home-marfim: #08191A; /* só o claro usa o marfim; no escuro a Home segue no fundo do tema */
   --sm2-surface: #0F2A29;
   --sm2-surface-2: #163735;
   /* Chaves da jornada do foco (§247): ícone/borda, ≥3:1 sobre bg, surface e surface-2. */
@@ -3724,6 +3731,8 @@ span.sm2-potion-icon[data-prato-art] { font-size: 120px; } /* emoji do prato sem
      colado no fim do arquivo faz o teste medir o bloco errado e desarmar em
      silêncio. Há guard travando esta sentinela — não a remova, e não abra
      bloco novo: acrescente a regra AQUI. */
+  .sm-decor-pisca { display: none; } /* Natal: sem alternância, fica a arte parada */
+  .sm-cena-fx { display: none; } /* neve do Natal premium (camada animada de cenário) */
   .sm2-coach__luva { animation: none !important; } /* CoachMark: a luva fica parada sobre o alvo */
   /* "+N EXP": sem deslize — aparece parado no centro, a pausa de 1 s fica. */
   .sm-xp-gain { animation-name: sm-xp-gain-still !important; transform: translateX(-50%) !important; }
@@ -5311,7 +5320,8 @@ details[open] > .sm2-details-summary .sm2-details-chevron { transform: rotate(18
    assado. Ancorado na caixa 9:16 da arte (como o selo): faixa entre as silhuetas e
    os cristais, y 59-69% do quadro. Tokens do visor; a barra enche no tempo da intro
    (`--intro-ms`) e o selo final aparece no fim. */
-.sm2-intro-temporada { position: absolute; left: 50%; top: 7.5%; height: 9.5%; width: auto; max-width: 62%; object-fit: contain; transform: translateX(-50%); }
+/* Abertura da temporada (Prelúdio): arte 9:16 de borda a borda; em tela mais alta (9:20) `cover` corta as laterais, onde não há conteúdo. */
+.sm2-abertura-arte { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; object-fit: cover; object-position: center; pointer-events: none; }
 .sm2-intro-load {
   position: absolute; left: 50%; top: 63%; width: 56%; transform: translate(-50%, -50%);
   display: flex; flex-direction: column; align-items: center; gap: 1.6cqw;
@@ -7706,6 +7716,9 @@ body[data-modal-open] .sm2-area-back:not([aria-modal="true"] .sm2-area-back):not
 .sm2-moldura-ritual--titulo .sm2-moldura-modal__conteudo { padding-top: calc(var(--u) * 15); padding-right: calc(var(--u) * 3); scrollbar-gutter: stable; }
 .sm2-moldura-ritual--titulo [data-ritual-close-start] { position: absolute; z-index: 4; order: 0; top: calc(var(--u) * 7.9 - 22px); left: calc(var(--u) * 7.8 - 22px); margin: 0 !important; }
 .sm2-moldura-ritual--titulo .sm2-moldura-modal__conteudo > *:not([data-ritual-close-start]) { padding-right: calc(var(--u) * 2); }
+/* Luzes alternadas do Natal: dois quadros na mesma caixa, um por vez. */
+.sm-decor-pisca { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; pointer-events: none; animation: sm-decor-pisca-alterna 1.4s steps(1) infinite; }
+@keyframes sm-decor-pisca-alterna { 0% { opacity: 1; } 50%, 100% { opacity: 0; } }
 /* Árvore da evolução: colunas com respiro; em contêiner estreito a fonte, o glow e as legendas encolhem um passo. */
 .sm2-evo-caminhos { container-type: inline-size; column-gap: var(--sm2-space-2); }
 .sm2-evo-caminhos > * { min-inline-size: 0; padding-inline: var(--sm2-space-1); }
@@ -8456,3 +8469,48 @@ html:not([data-ui="minimal"]) .sm2-moldura-modal--correio .sm2-area-back[data-ba
 .sm2-bits-card:disabled { opacity: .6; cursor: default; }
 .sm2-bits-card:focus-visible { outline: 2px solid var(--sm2-ink); outline-offset: 2px; }
 
+
+/* ── i18n PR D: tipografia por idioma (CJK) ─────────────────────────────────
+   Sem fonte baixada: só pilhas do sistema, no FIM de cada pilha existente
+   (Silkscreen/Cinzel/Rubik não têm CJK). Tudo dentro de :lang(...), então
+   PT/EN/es não mudam um byte. Contrato: src/i18nFontes.contract.test.ts */
+:lang(ja) {
+  --sm-font-pixel: 'Silkscreen', ui-monospace, 'Courier New', monospace, "Hiragino Sans", "Yu Gothic UI", "Yu Gothic", "Meiryo", "Noto Sans CJK JP", sans-serif;
+  --sm2-font-pixel: var(--sm-font-pixel);
+  --sm2-font-display: 'Cinzel', Georgia, 'Times New Roman', serif, "Hiragino Sans", "Yu Gothic UI", "Yu Gothic", "Meiryo", "Noto Sans CJK JP", sans-serif;
+  --sm2-font-text: 'Rubik', 'Segoe UI', system-ui, sans-serif, "Hiragino Sans", "Yu Gothic UI", "Yu Gothic", "Meiryo", "Noto Sans CJK JP", sans-serif;
+  --font-sans: ui-sans-serif, system-ui, sans-serif, "Hiragino Sans", "Yu Gothic UI", "Yu Gothic", "Meiryo", "Noto Sans CJK JP", sans-serif;
+  --default-font-family: var(--font-sans);
+}
+:lang(zh-Hans) {
+  --sm-font-pixel: 'Silkscreen', ui-monospace, 'Courier New', monospace, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  --sm2-font-pixel: var(--sm-font-pixel);
+  --sm2-font-display: 'Cinzel', Georgia, 'Times New Roman', serif, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  --sm2-font-text: 'Rubik', 'Segoe UI', system-ui, sans-serif, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  --font-sans: ui-sans-serif, system-ui, sans-serif, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  --default-font-family: var(--font-sans);
+}
+:lang(zh-Hant) {
+  --sm-font-pixel: 'Silkscreen', ui-monospace, 'Courier New', monospace, "PingFang TC", "Microsoft JhengHei", "Noto Sans CJK TC", sans-serif;
+  --sm2-font-pixel: var(--sm-font-pixel);
+  --sm2-font-display: 'Cinzel', Georgia, 'Times New Roman', serif, "PingFang TC", "Microsoft JhengHei", "Noto Sans CJK TC", sans-serif;
+  --sm2-font-text: 'Rubik', 'Segoe UI', system-ui, sans-serif, "PingFang TC", "Microsoft JhengHei", "Noto Sans CJK TC", sans-serif;
+  --font-sans: ui-sans-serif, system-ui, sans-serif, "PingFang TC", "Microsoft JhengHei", "Noto Sans CJK TC", sans-serif;
+  --default-font-family: var(--font-sans);
+}
+:lang(ko) {
+  --sm-font-pixel: 'Silkscreen', ui-monospace, 'Courier New', monospace, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans CJK KR", sans-serif;
+  --sm2-font-pixel: var(--sm-font-pixel);
+  --sm2-font-display: 'Cinzel', Georgia, 'Times New Roman', serif, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans CJK KR", sans-serif;
+  --sm2-font-text: 'Rubik', 'Segoe UI', system-ui, sans-serif, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans CJK KR", sans-serif;
+  --font-sans: ui-sans-serif, system-ui, sans-serif, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans CJK KR", sans-serif;
+  --default-font-family: var(--font-sans);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+:lang(ja), :lang(zh-Hans), :lang(zh-Hant) { line-break: strict; }
+:lang(ja), :lang(zh-Hans), :lang(zh-Hant), :lang(ko) { --sm2-leading-body: 1.55; }
+
+/* Textos mais longos (es/de/fr ~+30–40%): quebra limpa em vez de corte. */
+:lang(es) h1, :lang(es) h2, :lang(es) h3, :lang(de) h1, :lang(de) h2, :lang(de) h3, :lang(fr) h1, :lang(fr) h2, :lang(fr) h3 { text-wrap: balance; }
+:lang(es) p, :lang(de) p, :lang(fr) p { hyphens: auto; }

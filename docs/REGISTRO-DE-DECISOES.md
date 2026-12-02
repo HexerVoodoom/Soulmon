@@ -7362,6 +7362,13 @@ O gauge de evolução passa de 30/45/60 para **55/135/200** (rookie/champion/ult
 
 **§P5-BB-DEMORA, QA (01/12/2026):** "Gerar a aparência de novo" não aparece para a forma `bb` (o servidor sempre recusa); o aviso "está demorando" entra na fila de apresentação (`bbDemora`) e só abre na Home.
 
+## §P3-FLIPERAMA-FUNDO (provisório) — 2º 1º lugar em minigame dá o fundo retrô (01/12/2026, dono)
+
+- Quem lidera um ranking mensal de minigame e já tem o Fliperama de Canto recebe o fundo `bg-arcade` (carta do Papus). Com os dois, volta o prêmio alternativo (30 de Honra).
+- App antigo (sem esta versão) resgata a carta sem creditar o fundo: o envio manual só depois do deploy e com o app atualizado.
+- Falsifica: vencedor com Fliperama recebendo Honra em vez do fundo.
+
+
 ## §P3-NATAL (provisório) — Evento de Natal grátis (01/12/2026, dono)
 
 **Regra.** Janela 15/12/2026 00:00 a 05/01/2027 inclusive (Brasília, relógio do servidor). Fundo `natal-fundo`: 10 dias jogados em dezembro, não seguidos, contados desde 01/12 e concedidos só na janela. Moldura `natal-moldura`: um save recebido de 19/12 00:00 a 25/12 23:59. Presentes de 20 Bits a amigos aceitos na janela: 10 = `furn-natal-caixa`, 25 = `furn-natal-caixas`. Itens permanentes, nunca à venda, invisíveis para quem não ganhou. Convite de amigo fica para outro PR.
@@ -7400,3 +7407,21 @@ O gauge de evolução passa de 30/45/60 para **55/135/200** (rookie/champion/ult
 **§P5-ASSINATURA-4 (dono, modal, 01/12/2026, #1468):** o preço é o da Play, na moeda do país do jogador. Os Termos em inglês deixam de citar US$ (substitui a decisão #25); o português mantém R$ 29,90 como referência. **Falsifica:** exigência de preço publicado em outra moeda.
 
 **§P5-FORMAS-1 (dono, 01/12/2026):** Bebê e Rookie não abrem o modal de formas alternativas, só a imagem grande (exceção mantida: Rookie abaixo da forma atual abre "Degenerar para…", único caminho de volta). Texto único da poção na mochila e no modal das formas. O ✕ dos diálogos com placa vai para a argola esquerda da moldura. O texto diz que a troca livre é entre formas do mesmo nível (dono, modal); nível abaixo pede degenerar. **Falsifica:** o dono querer troca entre níveis sem custo.
+
+**§P5-NATAL-PREMIUM (01/12/2026):** assinatura ativa em um dia de 15/12 a 05/01 (lida do entitlement no servidor; qualquer plano, inclusive comprada antes) dá árvore e pisca-pisca no save; quem os tem leva o fundo com neve com 10 dias jogados em dezembro (carência até 12/01). Permanentes. A neve some com movimento reduzido. **Falsifica:** o dono querer só assinatura NOVA no evento.
+
+**§P5-NATAL-PREMIUM-2 (dono, modal, 01/12/2026):** árvore acesa também no escuro; árvore e pisca com luzes alternando (quadros derivados da arte; movimento reduzido = arte parada); pisca maior e atrás do pet; assinatura anterior ao evento vale; **reembolso remove** os três itens (aviso de estorno ou revogação da Play numa assinatura que existia no evento, sem outra que o cubra). Cancelar ou vencer não tira. Só conta estorno cujo período (fim do período menos a duração do plano) cruza o evento; estorno de outro mês não tira. **Limite:** reembolso parcial conta como estorno. **Falsifica:** jogador que não foi reembolsado perder item.
+
+**§P5-CHROMA-1 (dono, 01/12/2026):** vão enclausurado com a cor do fundo (asa, alça de sino) é fundo; o modo conectado só preserva verde de outro tom, e só quando salva mais que 0,2% do corpo. **Falsifica:** sprite com detalhe legítimo na cor exata do fundo ficar furado.
+
+## §P-PESADELO-ARTE (emenda 01/12/2026, tarde) — duas artes, dois lugares
+
+Depois do #1447 o dono aprovou uma arte NOVA de entrada, `loading-pesadelo.webp` (#1456): o Pesadelo tem de novo tela de loading própria (tela cheia, via `EntradaCombate`). A `popup-pesadelo-v3.webp` fica só nos modais de convite e fim de luta. A frase "a entrada volta ao loading de antes do #1405" acima vale só até o #1456.
+
+## §P-GUERRA-RESULTADO — Resultado da Guerra de Clãs em duas linhas (01/12/2026, #1444, dono)
+
+Frase do resultado (sem o nome do rival na vitória) e "Recompensa: {n} de seiva" na 2ª linha; `n` = `WAR_PTS` × tamanho do esquadrão; marcas dos duelos em linha. Perder nunca rende zero. `WAR_PTS` saiu de `_guerra.js` para `_guerraPts.js` (um `.d.ts` parcial escondia o resto do módulo e quebrava o deploy).
+
+## §P-I18N-CONTRATO — Contrato entre idiomas (01/12/2026, PR E+F do desenho de troca de idioma)
+
+`npm run i18n:validar` (`scripts/i18n-validar.mjs`, sem dependência nova) e `src/i18nValidar.contract.test.ts` barram, para todo `src/locales/*.json`: valor vazio, `##` no valor, placeholders, tags HTML, emoji, espaços das pontas e `\n` diferentes da chave em inglês, e arquivo cujo código não está em `IDIOMAS`. Chave que o código não usa mais só avisa (conversão para `tx()` parcial). Guia de uma página: `docs/manual/13-IDIOMAS.md`. **Alternativa que perdeu:** validar só no teste, sem script (sem a tabela de cobertura para quem adiciona um idioma). **Falsifica:** tradução legítima que precise de placeholder reordenado ou de emoji trocado por convenção local; aí a regra afrouxa só para aquele caso. **Rollback:** reverter o PR.

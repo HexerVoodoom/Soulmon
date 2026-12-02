@@ -9,7 +9,7 @@ import { iniciarTemaNoGesto } from '../utils/tema';
 import { MINIMO_LOADING_MS } from '../utils/loadingMinimo';
 import { Continuar } from './loading/Continuar';
 import { aquecerArtesDoMes } from '../utils/loadingSazonal';
-import { tituloDaTemporada } from '../utils/tituloTemporada';
+import { aberturaDaTemporada } from '../utils/aberturaTemporada';
 
 /**
  * A INTRO é a continuação do boot (canvas Onboarding-funil ONB-03/04,
@@ -40,7 +40,8 @@ export function IntroScreen({ onFinish }: { onFinish: () => void }) {
      play CINZA nativo, a tela mostra o PÔSTER da marca e o convite é nosso. */
   const [blocked, setBlocked] = useState(false);
   const videoRef = useRef<HTMLVideoElement | null>(null);
-  const titulo = tituloDaTemporada();
+  /* Até 31/12/2026 a arte do Prelúdio substitui o vídeo, o texto de carga e o vidro. */
+  const abertura = aberturaDaTemporada();
   const [pronta, setPronta] = useState(false);
   const saidaRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -69,7 +70,7 @@ export function IntroScreen({ onFinish }: { onFinish: () => void }) {
   // Autoplay mudo costuma passar; se não passar, o `play()` rejeita e é aqui que sabemos.
   useEffect(() => {
     const v = videoRef.current;
-    if (!v || typeof v.play !== 'function') return;
+    if (!v || typeof v.play !== 'function') return; // com a abertura da temporada não há vídeo
     const p = v.play();
     if (p && typeof p.catch === 'function') p.catch(() => setBlocked(true));
   }, []);
@@ -88,8 +89,9 @@ export function IntroScreen({ onFinish }: { onFinish: () => void }) {
         pointerEvents: leaving ? 'none' : 'auto',
       }}
     >
-      {!videoFailed && <img className="sm2-fundo-estendido" src={introPoster} alt="" aria-hidden="true" draggable={false} />}
-      {!videoFailed ? (
+      {abertura && <img className="sm2-abertura-arte" data-abertura src={abertura.src} alt={abertura.alt} draggable={false} />}
+      {!abertura && !videoFailed && <img className="sm2-fundo-estendido" src={introPoster} alt="" aria-hidden="true" draggable={false} />}
+      {abertura ? null : !videoFailed ? (
         <video
           ref={videoRef}
           src={introVideo}
@@ -113,12 +115,9 @@ export function IntroScreen({ onFinish }: { onFinish: () => void }) {
           <p className="sm2-splash-wordmark">Soulmon</p>
         </>
       )}
-      {!videoFailed && <IntroLoading isPt={isPt} ms={MINIMO_LOADING_MS} />}
-      {!videoFailed && titulo && (
-        <span className="sm2-intro-stage"><span className="sm2-intro-art"><img className="sm2-intro-temporada" data-temporada src={titulo.src} alt={titulo.alt} draggable={false} /></span></span>
-      )}
-      <span className="sm2-viewport-glass" aria-hidden="true" />
-      {blocked && !videoFailed && <span className="sm2-splash-tap" aria-hidden="true"><span className="sm2-splash-pix">{isPt ? 'Toque para começar' : 'Tap to start'}</span></span>}
+      {!abertura && !videoFailed && <IntroLoading isPt={isPt} ms={MINIMO_LOADING_MS} />}
+      {!abertura && <span className="sm2-viewport-glass" aria-hidden="true" />}
+      {blocked && !abertura && !videoFailed && <span className="sm2-splash-tap" aria-hidden="true"><span className="sm2-splash-pix">{isPt ? 'Toque para começar' : 'Tap to start'}</span></span>}
       {pronta && !leaving && <Continuar language={isPt ? 'pt-BR' : 'en-US'} onContinuar={continuar} />}
     </div>
   );

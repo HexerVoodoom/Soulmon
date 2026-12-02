@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { sm2Button, sm2Hint, sm2Text } from './form/FormKit';
 import type { Language } from '../utils/i18n';
 import { isBillingAvailable, getSubscriptionOffer, purchaseSubscription, useStoreOpen, billingDisabledMessage, type SubscriptionOffer } from '../utils/playBilling';
+import { formatarData, localeAtivo } from '../utils/formato';
 import {
   MEMBER_SKUS, SUBSCRIPTION_SKU, manageSubscriptionUrl, subscriptionDisclosure,
   setSubscriptionFromEntitlement, useSubscriptionStatus,
@@ -50,7 +51,7 @@ export function SubscriptionSection({ language }: { language: Language }) {
     return () => { cancelled = true; };
   }, [available]);
 
-  const date = (ms: number) => new Date(ms).toLocaleDateString(isPt ? 'pt-BR' : 'en-US', { day: 'numeric', month: 'long', year: 'numeric' });
+  const date = (ms: number) => formatarData(ms, { day: 'numeric', month: 'long', year: 'numeric' }, localeAtivo(isPt));
   const aVenda = MEMBER_SKUS.filter(sku => offers?.[sku] && subscriptionDisclosure(language, offers[sku].price, offers[sku].period));
   const sku = (aVenda as readonly string[]).includes(escolhido) ? escolhido : aVenda[0];
   const offer = sku ? offers?.[sku] : undefined;

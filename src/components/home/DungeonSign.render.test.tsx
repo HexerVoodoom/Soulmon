@@ -1,8 +1,11 @@
 // @vitest-environment jsdom
 /** A placa da masmorra (14/10/2026): arte sem deformar (escala inteira), sem ícone de porta, texto curto, caixa fixa, alvo >= 44, aria. */
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render, screen, fireEvent, cleanup } from '@testing-library/react';
+import { render as rtlRender, screen, fireEvent, cleanup } from '@testing-library/react';
+import type { ReactElement } from 'react';
+import { setTxLanguage } from '../../utils/i18n';
 import { readFileSync } from 'node:fs';
+const render = (ui: ReactElement<{ language: 'pt-BR' | 'en-US' }>) => { setTxLanguage(ui.props.language); return rtlRender(ui); };
 import { DungeonSign, SIGN_W, SIGN_H, SIGN_ART_W, SIGN_ART_H, SIGN_SCALE } from './DungeonSign';
 
 describe('DungeonSign', () => {
