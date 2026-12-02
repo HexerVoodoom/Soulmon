@@ -247,7 +247,8 @@ const DIVIDA_ATUAL: Record<string, number> = {
   // (i18n, NavGlyphs, petVoice, potionArt, derivedElements, sonsAssets, frames, overrides/novos/feetTable, npcMissions, 2 tabelas de assets) saíram da
   // entrada para o chunk `dados-entrada` (vite.config.ts, manualChunks; segue modulepreload, sem mudança de comportamento). Linha ABAIXADA, nunca elevada;
   // abaixo do gatilho do §380 (1_150_000) de novo.
-  'index.js': 1_054_151,
+  // 02/12/2026 (corte-dist, build real da main @ 378f72232 + corte-bytes): 1_054_151 -> 1_054_224 (+73 B, skins #1506); abaixo do gatilho §380 (1.150.000) e do valor anterior à regra (1_167_247); teto e folga intactos.
+  'index.js': 1_054_224,
   // 04/10/2026: 153_795 → 164_043 (+10 KB) — keyframes da cena de combate, sheets animados, mascote.
   // 11/10/2026 (onda de lançamento): 164_043 → 172_242 (+8 KB) — CSS das telas novas (Level Up, sessão de foco, premium,
   // música/arena, guilda, refeições). Re-medido em build limpo; débito para a sessão `velocidade-dev`.
