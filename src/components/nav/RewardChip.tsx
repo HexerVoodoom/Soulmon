@@ -28,6 +28,15 @@ export function rewardIcon(kind: RewardKind, materialId?: string, size = 20): Re
   );
 }
 
+/** A PÍLULA da recompensa (dono, 02/12/2026): ícone + valor dentro de uma pílula, em toda missão (diária, semanal, conquista). */
+export function RewardPill({ children }: { children: ReactNode }) {
+  return (
+    <span data-reward-pill style={{ display: 'inline-flex', alignItems: 'center', gap: 6, alignSelf: 'flex-start', minHeight: 28, padding: '2px 12px 2px 8px', boxSizing: 'border-box', borderRadius: 999, border: '1px solid var(--sm2-line)', backgroundColor: 'var(--sm2-surface-2)', fontFamily: 'var(--sm2-font-text)', fontSize: 'var(--sm2-text-sm)', fontWeight: 600, color: 'var(--sm2-ink)', whiteSpace: 'nowrap' }}>
+      {children}
+    </span>
+  );
+}
+
 /** Recompensa em ícone + quantidade (`+1 [ícone] Tinta`); o nome também fica em `aria-label` para leitor de tela. */
 export function RewardChip({ kind, materialId, amount = 1, name, isPt }: { kind: RewardKind; materialId?: string; amount?: number; name: string; isPt: boolean }) {
   return (

@@ -166,10 +166,10 @@ describe('a linha "Take a stroll": aponta, pronta, Claim, resgatada (a experiên
     await waitFor(() => expect(document.querySelector('[data-stroll-line]')).not.toBeNull());
     const li = document.querySelector('[data-stroll-line]')!;
     expect(li.getAttribute('data-status')).toBe('ready');
-    expect(li.querySelector('[data-mission-mark="ready"]')).not.toBeNull();
+    expect(li.querySelector('[data-mission-mark]')).toBeNull(); // dono 02/12/2026: o "?" sai; o botão [✓ Claim] ocupa o lugar do "!"
     const btns = li.querySelectorAll('button');
     expect(btns.length).toBe(1);
-    expect(btns[0].textContent).toBe('Claim');
+    expect(btns[0].textContent).toMatch(/Claim$/);
     fireEvent.click(btns[0]);
     expect(onClaim).toHaveBeenCalledTimes(1);
     rerender(mk(claimStroll(feita, D), onClaim));
@@ -182,7 +182,7 @@ describe('a linha "Take a stroll": aponta, pronta, Claim, resgatada (a experiên
     const { rerender } = render(mk(CROSSINGS_EMPTY, vi.fn(), 'pt-BR'));
     await waitFor(() => expect(document.querySelector('[data-stroll-line]')!.textContent).toContain('Faça um passeio'));
     rerender(mk(feita, vi.fn(), 'pt-BR'));
-    expect(document.querySelector('[data-stroll-line] button')!.textContent).toBe('Resgatar');
+    expect(document.querySelector('[data-stroll-line] button')!.textContent).toMatch(/Resgatar$/);
   });
 });
 

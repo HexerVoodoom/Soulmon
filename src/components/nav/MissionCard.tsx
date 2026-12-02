@@ -5,6 +5,7 @@ import type { GoTarget } from '../../utils/missionTargets';
 import { Icon } from '../ui/Icon';
 import { sm2Button, sm2Hint, sm2Text } from '../form/FormKit';
 import { MissionMark } from '../play/MissionMark';
+import { RewardPill } from './RewardChip';
 import type { MissionGiver } from './npcGiver';
 import { tx } from '../../utils/i18n';
 
@@ -76,17 +77,16 @@ export function MissionCard({ language, attrs, status, title, desc, progress, re
       data-status={status}
       {...attrs}
       style={{
-        display: 'flex', alignItems: 'center', gap: 12, minHeight: 64, padding: '10px 12px', boxSizing: 'border-box',
+        display: 'flex', alignItems: 'flex-start', gap: 12, minHeight: 64, padding: '10px 12px', boxSizing: 'border-box',
         borderRadius: 'var(--sm2-radius-lg)', border: '1px solid var(--sm2-line)', backgroundColor: 'var(--sm2-surface)',
       }}
     >
-      {/* Cartão calmo (missão especial) ainda não feito: SEM coluna de ícone (era um vão vazio de 28 px; QA L05-09). */}
-      {(claimed || !quiet) && (
-        <span aria-hidden={claimed ? undefined : true} style={{ flex: 'none', width: 28, display: 'flex', justifyContent: 'center' }}>
-          {claimed
-            ? <Icon name="check_circle" size={24} fill={1} tone="primary" label={quiet ? (isPt ? 'feita' : 'done') : (isPt ? 'resgatada' : 'claimed')} />
-            : <MissionMark kind="available" tone="gold" size={28} isPt={isPt} />}
-        </span>
+      {/* Retrato de PERFIL do NPC (dono, 02/12/2026: à ESQUERDA; o "!" foi para a direita). Sem NPC, não existe. */}
+      {giver && (
+        <img
+          src={giver.art} alt="" aria-hidden="true" draggable={false} data-mission-giver-art
+          style={{ flex: 'none', width: 64, height: 64, boxSizing: 'border-box', borderRadius: 'var(--sm2-radius-md)', border: '1px solid var(--sm2-line)', objectFit: 'cover', objectPosition: MISSION_PORTRAIT_FOCUS, imageRendering: 'pixelated', backgroundColor: 'var(--sm2-surface-2, transparent)' }}
+        />
       )}
       <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
         {onGo && !claimed ? (
@@ -107,27 +107,22 @@ export function MissionCard({ language, attrs, status, title, desc, progress, re
             </span>
           </>
         )}
-        {reward && (quiet || rewardAlways || status === 'ready') && <p data-mission-reward-text style={{ ...sm2Hint, margin: 0 }}>{reward}</p>}
-        {giver && (
-          <p data-mission-giver style={{ ...sm2Hint, margin: 0 }}>
-            <span>{tx('Com ', 'From ')}{giver.name}</span>
-          </p>
-        )}
+        {reward && (quiet || rewardAlways || status === 'ready') && <p data-mission-reward-text style={{ margin: 0 }}><RewardPill>{reward}</RewardPill></p>}
         {lockNote && !claimed && <p data-mission-lock style={{ ...sm2Hint, margin: 0 }}>{lockNote}</p>}
       </div>
-      <div style={{ flex: 'none', display: 'flex', alignItems: 'center', gap: 8 }}>
-        {status === 'ready' && !quiet && <MissionMark kind="ready" tone="gold" size={24} isPt={isPt} />}
+      {/* Direita (dono, 02/12/2026): pendente = "!"; concluída = o botão [✓ Claim]; resgatada = o check + "Resgatada". */}
+      {/* Cartão calmo ainda não feito: SEM coluna à direita (era um vão vazio; QA L05-09). */}
+      {(claimed || !quiet || status === 'ready' || !!openAction) && <div data-mission-side style={{ flex: 'none', display: 'flex', alignItems: 'flex-start', gap: 8 }}>
+        {status === 'open' && !quiet && <MissionMark kind="available" tone="gold" size={28} isPt={isPt} />}
         {status === 'ready' && action}
         {status === 'open' && openAction}
-        {claimed && <span style={{ fontSize: 'var(--sm2-text-sm)', color: 'var(--sm2-muted)' }}>{quiet ? (tx('Feita', 'Done')) : (tx('Resgatada', 'Claimed'))}</span>}
-      </div>
-      {/* Retrato de PERFIL do NPC (12/11/2026, pedido do dono): quadrado, foco no ROSTO (topo do busto), à direita do cartão. Sem NPC, não existe. */}
-      {giver && (
-        <img
-          src={giver.art} alt="" aria-hidden="true" draggable={false} data-mission-giver-art
-          style={{ flex: 'none', width: 64, height: 64, boxSizing: 'border-box', borderRadius: 'var(--sm2-radius-md)', border: '1px solid var(--sm2-line)', objectFit: 'cover', objectPosition: MISSION_PORTRAIT_FOCUS, imageRendering: 'pixelated', backgroundColor: 'var(--sm2-surface-2, transparent)' }}
-        />
-      )}
+        {claimed && (
+          <>
+            <Icon name="check_circle" size={24} fill={1} tone="primary" label={quiet ? (isPt ? 'feita' : 'done') : (isPt ? 'resgatada' : 'claimed')} />
+            <span style={{ fontSize: 'var(--sm2-text-sm)', color: 'var(--sm2-muted)' }}>{quiet ? (tx('Feita', 'Done')) : (tx('Resgatada', 'Claimed'))}</span>
+          </>
+        )}
+      </div>}
     </li>
   );
 }
@@ -139,5 +134,5 @@ export function MissionCardList({ children, attrs }: { children: ReactNode; attr
 
 /** O botão de Resgatar padrão. */
 export function ClaimButton({ language, attrs, onClick }: { language: Language; attrs?: Record<string, string>; onClick: () => void }) {
-  return <button type="button" style={sm2Button('primary', false, 'sm')} {...attrs} onClick={onClick}>{tx('Resgatar', 'Claim')}</button>;
+  return <button type="button" style={{ ...sm2Button('primary', false, 'sm'), gap: 6, whiteSpace: 'nowrap' }} {...attrs} onClick={onClick}><Icon name="check" size={20} tone="inherit" />{tx('Resgatar', 'Claim')}</button>;
 }

@@ -32,13 +32,13 @@ describe('L05-09 — estados', () => {
 
   it('cartão calmo (missão especial) ainda não feito: sem a coluna de ícone vazia; o normal e o feito mantêm o ícone', () => {
     const calmo = render(<ul><MissionCard language="en-US" attrs={{}} status="open" title="Special" quiet /></ul>);
-    expect(calmo.container.querySelector('li > span')).toBeNull();
+    expect(calmo.container.querySelector('li > [data-mission-side]')).toBeNull(); // dono 02/12/2026: o "!" mora à direita, não numa coluna à esquerda
     calmo.unmount();
     const normal = render(<ul><MissionCard language="en-US" attrs={{}} status="open" title="Normal" /></ul>);
-    expect(normal.container.querySelector('li > span')).toBeTruthy();
+    expect(normal.container.querySelector('li > [data-mission-side] [data-mission-mark]')).toBeTruthy();
     normal.unmount();
     const feito = render(<ul><MissionCard language="en-US" attrs={{}} status="claimed" title="Done" quiet /></ul>);
-    expect(feito.container.querySelector('li > span')).toBeTruthy();
+    expect(feito.container.querySelector('li > [data-mission-side]')).toBeTruthy();
   });
 
   it('o vazio do "View all" diz a causa: busca, dia ou lista vazia (PT e EN)', () => {

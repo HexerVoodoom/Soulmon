@@ -790,6 +790,8 @@ export function WeeklyMissionList({ language, weeklyMissions, onClaimWeekly, nav
             status={claimed ? 'claimed' : done ? 'ready' : 'open'}
             title={isPt ? mission.descPt : mission.descEn}
             progress={{ cur: count, target: mission.target }}
+            reward={<><HonorIcon size={ICON_TAG} /><span className="sm2-num">+{mission.emblems}</span></>}
+            rewardAlways
             onGo={go.onGo}
             lockNote={go.lockNote}
             action={
@@ -799,8 +801,8 @@ export function WeeklyMissionList({ language, weeklyMissions, onClaimWeekly, nav
                 aria-label={isPt ? `Receber ${mission.emblems} de Honra` : `Claim ${mission.emblems} Honor`}
                 style={{ ...sm2Button('primary', false, 'sm'), whiteSpace: 'nowrap', flex: 'none', gap: 4 }}
               >
-                <HonorIcon size={ICON_TAG} />
-                <span className="sm2-num" style={{ ...emblemStyle, color: 'inherit', fontSize: 'var(--sm2-text-md)' }}>+{mission.emblems}</span>
+                <Icon name="check" size={20} tone="inherit" />
+                {isPt ? 'Resgatar' : 'Claim'}
               </button>
             }
           />

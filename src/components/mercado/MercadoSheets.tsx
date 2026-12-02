@@ -4,6 +4,7 @@ import type { BitsExchangeOutcome } from '../../utils/bitsPackCopy';
 import { missionsInQueueOrder } from '../../utils/missionOrder';
 import { useState, type CSSProperties } from 'react';
 import { PixelTabs } from '../pixel/PixelKit';
+import { RewardPill } from '../nav/RewardChip';
 import { Icon } from '../ui/Icon';
 import { CreditIcon } from '../ui/CreditIcon';
 import { HonorIcon } from '../ui/HonorIcon';
@@ -298,7 +299,7 @@ export function ConquistasSheet({ language, missionProgress, claimed, onClaim, n
                 backgroundColor: 'var(--sm2-surface-2)',
               }}
             >
-              <div className="sm2-conq-topo" style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+              <div className="sm2-conq-topo" style={{ display: 'flex', alignItems: 'flex-start', gap: 12 }}>
                 {/* Ícone PELADO (regra do dono), 24 da escala viva. */}
                 <Icon name={m.iconName} size={24} fill={done ? 1 : 0} tone={done ? 'primary' : 'muted'} />
                 {go.onGo && !resgatada ? (
@@ -320,7 +321,7 @@ export function ConquistasSheet({ language, missionProgress, claimed, onClaim, n
                   <Icon name="check_circle" size={24} fill={1} tone="primary" label={isPt ? 'resgatada' : 'claimed'} />
                 ) : done ? (
                   onClaim ? (
-                    <button type="button" data-claim-mission={m.id} style={sm2Button('primary', false, 'sm')} onClick={() => onClaim(m.id)}>{tx('Resgatar', 'Claim')}</button>
+                    <button type="button" data-claim-mission={m.id} style={sm2Button('primary', false, 'sm')} onClick={() => onClaim(m.id)}><Icon name="check" size={20} tone="inherit" />{tx('Resgatar', 'Claim')}</button>
                   ) : (
                     <span data-claim-hint style={{ ...sm2Hint, flex: 'none' }}>{tx('Resgate em Missões (!)', 'Claim in Missions (!)')}</span>
                   )
@@ -349,7 +350,7 @@ export function ConquistasSheet({ language, missionProgress, claimed, onClaim, n
                     <span style={{ ...sm2Hint, letterSpacing: '0.06em', textTransform: 'uppercase', fontWeight: 600 }}>
                       {tx('O que ganha', 'What you get')}
                     </span>
-                    <span style={{ ...sm2Text, fontWeight: 500 }}>{rewardName}</span>
+                    <RewardPill><Icon name="palette" size={20} fill={1} tone="gold" />{rewardName}</RewardPill>
                     {resgatada && !shop && (
                       <span data-mission-buy-hint style={sm2Hint}>{tx('Resgatada — compre na lojinha de Background, no Mercado.', 'Claimed — buy it in the Background stall at the Market.')}</span>
                     )}
