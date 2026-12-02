@@ -5,6 +5,7 @@ import { BitsAmount } from '../ui/BitsAmount';
 import { InfoTip } from '../ui/InfoTip';
 
 import { sm2Button } from '../form/FormKit';
+import { formatarData, localeAtivo } from '../../utils/formato';
 /**
  * Os BUFFS DO CLÃ (10/11/2026; substituem a Loja do clã, aposentada). O tesouro é um número do CLÃ (nunca por pessoa);
  * cada Buff vale para a roda inteira por 7 dias. Quem compra é o anfitrião (`euPosso`); os outros só veem o que está ativo.
@@ -15,7 +16,7 @@ export function GuildBuffs({ casa, language, ocupado, now, onComprar }: {
 }) {
   const { saldo, preco, ativos, euPosso } = casa.buffs;
   const pode = euPosso && saldo !== null && saldo >= preco;
-  const quando = (ms: number) => new Date(ms).toLocaleDateString(language === 'pt-BR' ? 'pt-BR' : 'en-US', { day: 'numeric', month: 'short' });
+  const quando = (ms: number) => formatarData(ms, { day: 'numeric', month: 'short' }, localeAtivo(language === 'pt-BR'));
   return (
     <section className="sm2-guild-sec" aria-label={buffText(language, 'titulo')} data-guild-room="buffs">
       <div className="sm2-guild-secHd">

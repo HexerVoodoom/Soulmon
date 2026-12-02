@@ -53,6 +53,7 @@ import { cadernoFormatoOfCatalogId } from '../data/catalogResources';
 import { habitCountsOn } from '../utils/habitRhythm';
 import { isHiddenByPlan, type DayPlanView } from '../utils/dayPlan';
 import { parseDayValue } from '../utils/taskTriage';
+import { formatarData, localeAtivo } from '../utils/formato';
 
 
 /**
@@ -236,7 +237,7 @@ export function DailyRituals({
   /* View all (A3/A4): TODA tarefa e hábito, para editar. Busca por nome, filtro por tipo, ordem. */
   const quandoDe = (t: Task): string => {
     const d = parseDayValue(t.startDate ?? '') ?? new Date(NaN);
-    return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString(isPt ? 'pt-BR' : 'en-US', { weekday: 'short', day: 'numeric', month: 'short' });
+    return Number.isNaN(d.getTime()) ? '' : formatarData(d, { weekday: 'short', day: 'numeric', month: 'short' }, localeAtivo(isPt));
   };
   const todasLinhas: AllLine[] = [
     ...ativas.map((t): AllLine => ({ key: `t:${t.id}`, kind: 'task', name: t.name, preview: quandoDe(t), days: diasDaTarefa(t, now), foraDeHoje: !taskIsForToday(t, now), onEdit: () => onEditTask(t.id) })),

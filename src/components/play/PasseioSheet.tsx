@@ -15,6 +15,7 @@ import { ModalInfo, InfoTipSection } from '../ui/InfoTip';
 import { MissionMark } from './MissionMark';
 import { AreaGlyph, RegionPostal } from './TravessiaIcon';
 import { useRequireAwake } from '../WakeToEnter';
+import { formatarData, localeAtivo } from '../../utils/formato';
 
 /**
  * 🧭 A FOLHA DO PASSEIO (30/09/2026, decisão do dono — `REGISTRO-DE-DECISOES.md`
@@ -245,7 +246,7 @@ function CardAtivo({ crossings, isPt, language, todayKey, now, justDone, onFiz }
 function diaCurto(day: string, isPt: boolean): string {
   const [y, m, d] = day.split('-').map(Number);
   if (!y || !m || !d) return day;
-  return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString(isPt ? 'pt-BR' : 'en-US', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+  return formatarData(Date.UTC(y, m - 1, d), { day: 'numeric', month: 'short', timeZone: 'UTC' }, localeAtivo(isPt));
 }
 
 /**

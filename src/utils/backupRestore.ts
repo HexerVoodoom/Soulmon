@@ -8,6 +8,7 @@ import { lerNuvem, cloudSave } from './cloudSave';
 import { congelarGravacoes } from './sessionReset';
 import { soulmonDisplayName } from './petName';
 import { STAGE_NAMES } from './oracle/base';
+import { formatarData, localeAtivo } from './formato';
 
 /**
  * L08-04 — "Restaurar backup". Lógica pura da tela de Configurações > Seus dados.
@@ -163,7 +164,7 @@ export function origemDaCopia(c: Pick<CopiaDoAparelho, 'fonte' | 'motivo'>, isPt
 export function dataDaCopia(salvoEm: string, isPt: boolean): string {
   const n = Date.parse(salvoEm);
   if (!Number.isFinite(n)) return '';
-  try { return new Date(n).toLocaleString(isPt ? 'pt-BR' : 'en', { dateStyle: 'medium', timeStyle: 'short' }); } catch { return ''; }
+  try { return formatarData(n, { dateStyle: 'medium', timeStyle: 'short' }, localeAtivo(isPt)); } catch { return ''; }
 }
 
 // ───────────────────────────────────────────── restaurar ──

@@ -29,6 +29,7 @@ import { readJson, writeJson, removeLocal } from './safeStorage';
 import { GROVE_STAGES, type GroveStageId } from './guildRules';
 import { track } from './telemetry';
 import type { GuildView } from './community';
+import { formatarData, localeAtivo } from './formato';
 
 export interface GroveLocal {
   /** Id PÚBLICO da roda (só para detectar troca de roda; nunca sai do aparelho). */
@@ -218,7 +219,7 @@ export function formatDayLabel(day: string, language: string): string {
   const d = parseDayLabel(day);
   if (!d) return '';
   try {
-    return d.toLocaleDateString(language === 'pt-BR' ? 'pt-BR' : 'en-US', { day: 'numeric', month: 'long', year: 'numeric' });
+    return formatarData(d, { day: 'numeric', month: 'long', year: 'numeric' }, localeAtivo(language === 'pt-BR'));
   } catch {
     return '';
   }

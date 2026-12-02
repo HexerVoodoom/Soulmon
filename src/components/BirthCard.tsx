@@ -44,6 +44,7 @@ import { Viewport } from './ui/Viewport';
 import { PLACEHOLDER_ART } from '../utils/placeholderArt';
 import type { Language } from '../utils/i18n';
 import { dayKeyParts } from '../utils/playerDay';
+import { formatarData, localeAtivo } from '../utils/formato';
 
 interface BirthCardProps {
   /** Sprite próprio da forma inicial, quando existe. Sem ele, o cartão mostra
@@ -74,9 +75,9 @@ function dataPorExtenso(bornAt: string, isPt: boolean): string | null {
   if (!m) return null;
   const d = new Date(Date.UTC(m.y, m.m - 1, m.d));
   if (Number.isNaN(d.getTime())) return null;
-  return new Intl.DateTimeFormat(isPt ? 'pt-BR' : 'en-US', {
+  return formatarData(d, {
     day: 'numeric', month: 'long', timeZone: 'UTC',
-  }).format(d);
+  }, localeAtivo(isPt));
 }
 
 /** O vidro 192² = 64 lógicos × 3; o sprite 256² a 128 = 0,5× (P2 a). */
