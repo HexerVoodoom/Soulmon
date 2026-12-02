@@ -69,7 +69,7 @@ import { formatBirthDate, maskBirthDate, parseBirthDate } from '../utils/birthDa
 import {
   isAuthConfigured, getCurrentEmail, entrarComGoogle, type AuthErro,
 } from '../utils/auth';
-import { resolveLanguage, type Language } from '../utils/i18n';
+import { resolveLanguage, setTxLanguage, type Language, tx } from '../utils/i18n';
 import { track, flush as flushTelemetry, onboardingStepCode, TELEMETRY_FUNNEL, TELEMETRY_PURCHASE_REASON, revealDurationBucket, unlockReasonCode } from '../utils/telemetry';
 import { UnlockAccountModal } from './UnlockAccountModal';
 import { RevealContaNaoPaga } from './RevealContaNaoPaga';
@@ -388,7 +388,7 @@ function PrecoSoulLink({ isPt, onComprar, onRecusar }: { isPt: boolean; onCompra
           {isPt ? `Comprar o Soul Link — ${preco}` : `Buy the Soul Link — ${preco}`}
         </button>
         <button type="button" data-inicio-gratis style={{ ...sm2Button('outline'), width: '100%' }} onClick={onRecusar}>
-          {isPt ? 'Agora não' : 'Not now'}
+          {tx('Agora não', 'Not now')}
         </button>
       </div>
     </>
@@ -403,6 +403,7 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
   // o idioma só muda quando a pessoa escolhe no seletor da entrada, e a
   // escolha persiste.
   const [lang, setLang] = useState<Language>(() => resolveLanguage(readLocal(STORAGE_KEYS.LANGUAGE)));
+  setTxLanguage(lang); // tx() segue o idioma do onboarding (o App só sincroniza depois da escolha)
   const isPt = lang === 'pt-BR';
   const escolherIdioma = (l: Language) => {
     setLang(l);
@@ -1466,7 +1467,7 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
     ? (isPt
       ? `Confirme que você tem ${MIN_AGE_YEARS} anos ou mais para continuar.`
       : `Confirm you are ${MIN_AGE_YEARS} or older to continue.`)
-    : (isPt ? 'Marque a caixa dos Termos para continuar.' : 'Check the Terms box to continue.');
+    : tx('Marque a caixa dos Termos para continuar.', 'Check the Terms box to continue.');
 
   /** TERMOS + 18+, um só bloco usado nas DUAS telas que criam conta.
    *
@@ -1481,18 +1482,18 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
           Empilhados, sem separador (X6) — os dois já são lista. */}
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 0, marginBottom: 4 }}>
         <a
-          href={isPt ? '/termos.html#pt' : '/termos.html'}
+          href={tx('/termos.html#pt', '/termos.html')}
           target="_blank" rel="noopener noreferrer"
           style={{ ...sm2Button('ghost', false, 'sm'), padding: '0 8px', textDecoration: 'none' }}
         >
-          {isPt ? 'Ler os Termos de Uso' : 'Read the Terms of Use'}
+          {tx('Ler os Termos de Uso', 'Read the Terms of Use')}
         </a>
         <a
-          href={isPt ? '/privacidade.html#pt' : '/privacidade.html'}
+          href={tx('/privacidade.html#pt', '/privacidade.html')}
           target="_blank" rel="noopener noreferrer"
           style={{ ...sm2Button('ghost', false, 'sm'), padding: '0 8px', textDecoration: 'none' }}
         >
-          {isPt ? 'Ler a Política de Privacidade' : 'Read the Privacy Policy'}
+          {tx('Ler a Política de Privacidade', 'Read the Privacy Policy')}
         </a>
       </div>
       {/* AS DUAS CAIXAS JUNTAS, aceite em cima e idade logo abaixo — pedido
@@ -1502,9 +1503,7 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
           o aceite precisa ser (achado do run 01). São perguntas diferentes;
           ficam vizinhas, não fundidas. */}
       <CheckRow checked={consentChecked} onChange={setConsentChecked}>
-        {isPt
-          ? 'Li e concordo com os Termos de Uso e a Política de Privacidade'
-          : 'I have read and agree to the Terms of Use and the Privacy Policy'}
+        {tx('Li e concordo com os Termos de Uso e a Política de Privacidade', 'I have read and agree to the Terms of Use and the Privacy Policy')}
       </CheckRow>
       {precisaDeclararIdade && (
         <div style={{ marginTop: 10 }}>
@@ -1667,9 +1666,7 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
    *  vem depois do login); esta linha existe para que uma refatoração não reabra o furo em silêncio. */
   const abrirCompra = () => {
     if (authUsavel && !authEmail) {
-      setAvisoCompra(isPt
-        ? 'Entre com seu e-mail antes de comprar — é ele que amarra a compra à sua conta.'
-        : 'Sign in with your email before buying — it is what ties the purchase to your account.');
+      setAvisoCompra(tx('Entre com seu e-mail antes de comprar — é ele que amarra a compra à sua conta.', 'Sign in with your email before buying — it is what ties the purchase to your account.'));
       return;
     }
     setAvisoCompra(null);
@@ -1872,7 +1869,7 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
             aria-valuemax={3}
             aria-valuenow={bloco}
             aria-valuetext={isPt ? `Parte ${bloco} de 3` : `Part ${bloco} of 3`}
-            aria-label={isPt ? 'Progresso do ritual' : 'Ritual progress'}
+            aria-label={tx('Progresso do ritual', 'Ritual progress')}
             className="sm2-ora-dots"
           >
             {[1, 2, 3].map(n => (
@@ -1920,7 +1917,7 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
             {avisoAnunciado && (
               <section aria-labelledby="sm2-conta-excluida-titulo" style={{ margin: '12px 0 0', textAlign: 'center' }} data-account-deleted-notice>
                 <h2 id="sm2-conta-excluida-titulo" style={{ ...sm2Label, margin: 0 }}>
-                  {isPt ? 'Conta excluída' : 'Account deleted'}
+                  {tx('Conta excluída', 'Account deleted')}
                 </h2>
                 <p style={{ ...sm2Text, margin: '4px 0 0' }}>{avisoAnunciado}</p>
               </section>
@@ -1933,7 +1930,7 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
               não mostra botão: sem auth o fluxo segue direto para os termos. */}
           {mostrarAuth && (
           <StepShell
-            title={isPt ? 'Entrar no Soulmon' : 'Sign in to Soulmon'}>
+            title={tx('Entrar no Soulmon', 'Sign in to Soulmon')}>
             {authErro && (
               <p role="alert" style={{ ...alertStyle, marginBottom: 12 }}>
                 {textoErroAuth}
@@ -1947,11 +1944,11 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
                  `<Spinner />` dentro, o nome acessível vira vazio. O
                  `aria-label` fixo mantém o nome, e o `aria-busy` conta a
                  espera. */
-              aria-label={isPt ? 'Entrar com Google' : 'Continue with Google'}
+              aria-label={tx('Entrar com Google', 'Continue with Google')}
               aria-busy={authOcupado}
               disabled={authOcupado}
             >
-              {authOcupado ? <Spinner size={24} /> : (isPt ? 'Entrar com Google' : 'Continue with Google')}
+              {authOcupado ? <Spinner size={24} /> : tx('Entrar com Google', 'Continue with Google')}
             </button>
           </StepShell>
           )}
@@ -1966,14 +1963,12 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
                 data-demo-button
                 style={{ ...sm2Button('outline'), width: '100%' }}
                 onClick={() => { track('gate_login', { outcome: 7 }); setStep(DEMO_LOCAL_PICK); }}
-                aria-label={isPt ? 'DEMO — experimentar sem conta' : 'DEMO — try it without an account'}
+                aria-label={tx('DEMO — experimentar sem conta', 'DEMO — try it without an account')}
               >
                 DEMO
               </button>
               <p style={{ ...sm2Hint, textAlign: 'center', marginTop: 8 }}>
-                {isPt
-                  ? 'Experimente sem conta. Fica salvo só neste aparelho.'
-                  : 'Try it without an account. Saved on this device only.'}
+                {tx('Experimente sem conta. Fica salvo só neste aparelho.', 'Try it without an account. Saved on this device only.')}
               </p>
             </div>
           )}
@@ -1983,7 +1978,7 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
         {/* A3 — TERMOS DEPOIS DO LOGIN: aceite + 18+, e só então o onboarding. */}
         {step === TERMS_STEP && (
           <StepShell
-            title={isPt ? 'Antes de começar' : 'Before we start'}>
+            title={tx('Antes de começar', 'Before we start')}>
             {blocoLegal}
                         <button
               type="button"
@@ -1991,7 +1986,7 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
               onClick={aoAceitarTermos}
               disabled={!podeAutenticar}
             >
-              {isPt ? 'Continuar' : 'Continue'}
+              {tx('Continuar', 'Continue')}
             </button>
             {!podeAutenticar && <p style={{ ...sm2Hint, marginTop: 12, textAlign: 'center' }}>{faltaParaAutenticar}</p>}
           </StepShell>
@@ -2003,7 +1998,7 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
         {step === AMBRA_INTRO && (
           <NpcSequence
             language={lang}
-            label={isPt ? 'Apresentação da Ambra' : 'Ambra introduces herself'}
+            label={tx('Apresentação da Ambra', 'Ambra introduces herself')}
             lines={veladoLigado()
               ? ROTEIRO.c0.map(f => ({ speaker: tVelado(ANCIAO.nome, lang), art: urlDoAsset('velado-anciao') ?? FUNCTION_NPC_ART.oraculo, text: tVelado(f, lang) }) satisfies NpcSequenceLine)
               : [{ speaker: 'Ambra', art: FUNCTION_NPC_ART.onboarding, text: AMBRA_FALAS.intro[isPt ? 'pt' : 'en'] } satisfies NpcSequenceLine]}
@@ -2016,7 +2011,7 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
         {step === AMBRA_DEMO && (
           <NpcSequence
             language={lang}
-            label={isPt ? 'Despedida da Ambra' : 'Ambra says goodbye'}
+            label={tx('Despedida da Ambra', 'Ambra says goodbye')}
             lines={[{ speaker: 'Ambra', art: FUNCTION_NPC_ART.onboarding, text: AMBRA_FALAS.demo[isPt ? 'pt' : 'en'] } satisfies NpcSequenceLine]}
             onFinish={() => { void finish(); }}
           />
@@ -2030,15 +2025,13 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
             <div role="status" aria-live="polite" style={{ paddingTop: 40, textAlign: 'center' }}><Spinner /></div>
           ) : (
             <StepShell
-              title={isDesktopStore() ? (isPt ? 'Seu Soulmon vem do berçário' : 'Your Soulmon comes from the nursery')
-                : isPt ? 'Quer o seu Soul Link?' : 'Do you want your Soul Link?'}
-              hint={isDesktopStore() ? noSalesLine(isPt) : isPt
-                ? 'O Soul Link permite o vínculo perfeito: o seu Soulmon nasce das suas respostas, uma criatura só sua, desenhada para você.'
-                : 'The Soul Link allows the perfect bond: your Soulmon is born from your answers, a creature that is yours alone, drawn for you.'}>
+              title={isDesktopStore() ? tx('Seu Soulmon vem do berçário', 'Your Soulmon comes from the nursery')
+                : tx('Quer o seu Soul Link?', 'Do you want your Soul Link?')}
+              hint={isDesktopStore() ? noSalesLine(isPt) : tx('O Soul Link permite o vínculo perfeito: o seu Soulmon nasce das suas respostas, uma criatura só sua, desenhada para você.', 'The Soul Link allows the perfect bond: your Soulmon is born from your answers, a creature that is yours alone, drawn for you.')}>
               {isDesktopStore() ? (
               <div data-inicio-acesso>
                 <button type="button" data-inicio-gratis style={{ ...sm2Button('primary'), width: '100%' }} onClick={escolherGratis}>
-                  {isPt ? 'Continuar' : 'Continue'}
+                  {tx('Continuar', 'Continue')}
                 </button>
               </div>
               ) : <>
@@ -2048,17 +2041,11 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
                 onError={e => { e.currentTarget.onerror = null; e.currentTarget.src = PLACEHOLDER_ART.dormant; }}
                 style={{ display: 'block', width: 128, height: 128, objectFit: 'contain', margin: '0 auto 12px' }} />
               <p data-inicio-bb-aviso style={{ ...sm2Text, margin: '0 0 12px' }}>
-                {isPt
-                  ? 'Esta é a única oportunidade de ver uma forma bebê exclusiva: ela só é desenhada agora, no nascimento.'
-                  : 'This is the only chance to see an exclusive baby form: it is only drawn now, at birth.'}
+                {tx('Esta é a única oportunidade de ver uma forma bebê exclusiva: ela só é desenhada agora, no nascimento.', 'This is the only chance to see an exclusive baby form: it is only drawn now, at birth.')}
               </p>
               <p data-soul-link-depois style={{ ...sm2Text, margin: '0 0 12px' }}>
-                {vaga ? (isPt
-                  ? 'Sem o Soul Link agora, você começa com um Soulmon do berçário e a sua forma rookie exclusiva é garantida, sem custo. Ela é desenhada para você uma única vez, na evolução; se o desenho não sair na hora, um inicial pronto fica no lugar até ele chegar.'
-                  : "Without the Soul Link now, you start with a Soulmon from the nursery and your exclusive rookie form is guaranteed, at no cost. It is drawn for you only once, when you evolve; if the drawing isn't ready then, a ready-made starter holds its place until it arrives.")
-                  : isPt
-                  ? 'Sem o Soul Link agora, você segue com um Soulmon do berçário e a evolução até a forma rookie não custa nada. Se comprar depois, as próximas formas ainda podem ser só suas.'
-                  : 'Without the Soul Link now, you go on with a Soulmon from the nursery, and evolving to the rookie form costs nothing. If you buy it later, the next forms can still be yours alone.'}
+                {vaga ? tx('Sem o Soul Link agora, você começa com um Soulmon do berçário e a sua forma rookie exclusiva é garantida, sem custo. Ela é desenhada para você uma única vez, na evolução; se o desenho não sair na hora, um inicial pronto fica no lugar até ele chegar.', "Without the Soul Link now, you start with a Soulmon from the nursery and your exclusive rookie form is guaranteed, at no cost. It is drawn for you only once, when you evolve; if the drawing isn't ready then, a ready-made starter holds its place until it arrives.")
+                  : tx('Sem o Soul Link agora, você segue com um Soulmon do berçário e a evolução até a forma rookie não custa nada. Se comprar depois, as próximas formas ainda podem ser só suas.', 'Without the Soul Link now, you go on with a Soulmon from the nursery, and evolving to the rookie form costs nothing. If you buy it later, the next forms can still be yours alone.')}
               </p>
               <PrecoSoulLink isPt={isPt} onComprar={abrirCompra} onRecusar={escolherGratis} />
               </>}
@@ -2079,18 +2066,16 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
         {step === PRONTO_STEP && !mergulhou && <Mergulho language={lang} onFim={() => setMergulhou(true)} />}
         {step === PRONTO_STEP && (
           <StepShell
-            title={isPt ? 'Seu Soulmon estará pronto em breve' : 'Your Soulmon will be ready soon'}
-            hint={isPt
-              ? 'Ele está tomando forma dentro do cristal. Quando ficar pronto, você o ajuda a chocar.'
-              : "It's taking shape inside the crystal. When it's ready, you help it hatch."}>
+            title={tx('Seu Soulmon estará pronto em breve', 'Your Soulmon will be ready soon')}
+            hint={tx('Ele está tomando forma dentro do cristal. Quando ficar pronto, você o ajuda a chocar.', "It's taking shape inside the crystal. When it's ready, you help it hatch.")}>
             <div data-inicio-pronto style={{ display: 'flex', justifyContent: 'center', margin: '8px 0 20px' }}>
               <img src={PLACEHOLDER_ART.forming} alt="" aria-hidden="true" width={128} height={128}
                 style={{ width: 128, height: 128, objectFit: 'contain', imageRendering: 'pixelated' }} />
             </div>
-            {erroLeitura && <p role="alert" style={{ ...alertStyle, marginBottom: 16 }}>{isPt ? 'Não deu para guardar a sua forma exclusiva agora. Toque em Entrar para tentar de novo.' : "We couldn't save your exclusive form just now. Tap Enter to try again."}</p>}
+            {erroLeitura && <p role="alert" style={{ ...alertStyle, marginBottom: 16 }}>{tx('Não deu para guardar a sua forma exclusiva agora. Toque em Entrar para tentar de novo.', "We couldn't save your exclusive form just now. Tap Enter to try again.")}</p>}
             <button type="button" data-inicio-entrar style={{ ...sm2Button('primary', submitting), width: '100%' }}
               onClick={() => { void finish(); }} disabled={submitting} aria-busy={submitting || undefined}>
-              {submitting ? <Spinner /> : (isPt ? 'Entrar' : 'Enter')}
+              {submitting ? <Spinner /> : tx('Entrar', 'Enter')}
             </button>
           </StepShell>
         )}
@@ -2125,7 +2110,7 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
             conta. Sem copy explicativa embaixo (pedido do dono): o título
             pergunta, o campo responde. */}
         {step === NAME_STEP && (
-          <StepShell title={isPt ? 'Como podemos te chamar?' : 'What should we call you?'}>
+          <StepShell title={tx('Como podemos te chamar?', 'What should we call you?')}>
             {/* 14/10/2026 (dono): o NPC de boas-vindas é a Ambra (`onboarding`), não a Iris (Oráculo). */}
             {veladoLigado() ? (
               <div data-anciao-npc style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 12 }}>
@@ -2148,17 +2133,17 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
             </div>
             )}
             <Field id="onb-nick" type="text" value={nickname} autoFocus maxLength={24}
-              aria-label={isPt ? 'Seu nome' : 'Your name'}
+              aria-label={tx('Seu nome', 'Your name')}
               /* A legenda de privacidade ("pode ser inventado") saiu por B1; o
                  exemplo INVENTADO fica no placeholder — é a única pista que
                  sobra de que o nome aparece para outros jogadores e não
                  precisa ser o real (achado da auditoria do diretório). */
-              placeholder={isPt ? 'Ex.: CorvoAzul' : 'E.g.: BlueRaven'}
+              placeholder={tx('Ex.: CorvoAzul', 'E.g.: BlueRaven')}
               onChange={e => setNickname(e.target.value)}
               onKeyDown={e => e.key === 'Enter' && next()} />
             <button type="button" style={{ ...sm2Button('primary', !canAdvance()), width: '100%', marginTop: 20 }}
               onClick={next} aria-disabled={!canAdvance() || undefined}>
-              {isPt ? 'Continuar' : 'Continue'}
+              {tx('Continuar', 'Continue')}
             </button>
           </StepShell>
         )}
@@ -2170,10 +2155,10 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
             (`types/activityCatalog.ts`). */}
         {(step === GOAL_STEP || step === STRUGGLE_STEP || step === STRENGTH_STEP) && (() => {
           const titulo = step === GOAL_STEP
-            ? (isPt ? 'O que você quer melhorar?' : 'What do you want to improve?')
+            ? tx('O que você quer melhorar?', 'What do you want to improve?')
             : step === STRUGGLE_STEP
-              ? (isPt ? 'O que mais te atrapalha hoje?' : 'What gets in your way the most?')
-              : (isPt ? 'O que já é forte em você?' : "What's already a strength?");
+              ? tx('O que mais te atrapalha hoje?', 'What gets in your way the most?')
+              : tx('O que já é forte em você?', "What's already a strength?");
           const opcoes: Array<{ id: string; label: string; on: boolean; toggle: () => void }> =
             step === GOAL_STEP
               ? LIFE_AREAS.map(a => ({ id: a, label: isPt ? LIFE_AREA_LABEL[a].pt : LIFE_AREA_LABEL[a].en, on: areas.includes(a), toggle: () => setAreas(v => toggleUpTo(v, a, 3)) }))
@@ -2181,7 +2166,7 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
                 ? STRUGGLE_IDS.map(id => ({ id, label: isPt ? STRUGGLE_LABEL[id].pt : STRUGGLE_LABEL[id].en, on: struggles.includes(id), toggle: () => setStruggles(v => toggleUpTo(v, id, 3)) }))
                 : STRENGTH_IDS.map(id => ({ id, label: isPt ? STRENGTH_LABEL[id].pt : STRENGTH_LABEL[id].en, on: strengths.includes(id), toggle: () => setStrengths(v => toggleUpTo(v, id, 3)) }));
           return (
-            <StepShell title={titulo} hint={isPt ? 'Escolha de 1 a 3.' : 'Pick 1 to 3.'}>
+            <StepShell title={titulo} hint={tx('Escolha de 1 a 3.', 'Pick 1 to 3.')}>
               <div role="group" aria-label={titulo} className="sm2-onb-chips">
                 {opcoes.map(o => (
                   <Chip key={o.id} selected={o.on} onToggle={o.toggle}>{o.label}</Chip>
@@ -2189,7 +2174,7 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
               </div>
               <button type="button" style={{ ...sm2Button('primary', !canAdvance()), width: '100%', marginTop: 24 }}
                 onClick={next} aria-disabled={!canAdvance() || undefined}>
-                {isPt ? 'Continuar' : 'Continue'}
+                {tx('Continuar', 'Continue')}
               </button>
             </StepShell>
           );
@@ -2197,14 +2182,14 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
 
         {/* SLEEP_STEP — o horário de dormir (25/11/2026). A tela não julga a noite nem sugere duração. */}
         {step === SLEEP_STEP && (
-          <StepShell title={isPt ? 'A que horas seu Soulmon dorme?' : 'When does your Soulmon sleep?'}
-            hint={isPt ? 'Escolha a hora de dormir e a de acordar.' : 'Pick a bedtime and a wake-up time.'}>
+          <StepShell title={tx('A que horas seu Soulmon dorme?', 'When does your Soulmon sleep?')}
+            hint={tx('Escolha a hora de dormir e a de acordar.', 'Pick a bedtime and a wake-up time.')}>
             <div className="sm2-conta-times">
-              <TimeField ariaLabel={isPt ? 'Dorme' : 'Sleeps'} value={sleepStart} onChange={setSleepStart} />
-              <TimeField ariaLabel={isPt ? 'Acorda' : 'Wakes'} value={sleepEnd} onChange={setSleepEnd} />
+              <TimeField ariaLabel={tx('Dorme', 'Sleeps')} value={sleepStart} onChange={setSleepStart} />
+              <TimeField ariaLabel={tx('Acorda', 'Wakes')} value={sleepEnd} onChange={setSleepEnd} />
             </div>
             <button type="button" style={{ ...sm2Button('primary'), width: '100%', marginTop: 24 }} onClick={next}>
-              {isPt ? 'Continuar' : 'Continue'}
+              {tx('Continuar', 'Continue')}
             </button>
           </StepShell>
         )}
@@ -2214,9 +2199,9 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
             desmarcar tira. ≥1 mantido para seguir — sem "pular" (C11 pede o
             mesmo na Home). O recomendador PROPÕE, a pessoa decide. */}
         {step === STARTER_STEP && (
-          <StepShell title={isPt ? 'Adicionar tarefas à lista' : 'Add tasks to list'}
-            hint={isPt ? 'Fique com o que quiser começar.' : 'Keep what you want to start with.'}>
-            <p style={{ ...sm2Hint, margin: '0 0 8px' }}>{isPt ? 'Hábitos para repetir' : 'Habits to repeat'}</p>
+          <StepShell title={tx('Adicionar tarefas à lista', 'Add tasks to list')}
+            hint={tx('Fique com o que quiser começar.', 'Keep what you want to start with.')}>
+            <p style={{ ...sm2Hint, margin: '0 0 8px' }}>{tx('Hábitos para repetir', 'Habits to repeat')}</p>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
               {starterSet.map(item => (
                 <div key={item.id} data-starter-item={item.id}>
@@ -2237,19 +2222,19 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
                 terminar. Já vem preenchida, a pessoa reescreve ou esvazia. */}
             <div data-first-task style={{ marginTop: 16 }}>
               <label htmlFor="sm-first-task" style={{ ...sm2Hint, display: 'block', margin: '0 0 6px' }}>
-                {isPt ? 'Uma tarefa para terminar (opcional)' : 'One task to finish (optional)'}
+                {tx('Uma tarefa para terminar (opcional)', 'One task to finish (optional)')}
               </label>
               <Field id="sm-first-task" type="text" value={firstTaskValue} maxLength={80}
                 onChange={e => setFirstTaskText(e.target.value)}
-                placeholder={isPt ? 'Escreva a sua, ou deixe vazio' : 'Write your own, or leave it empty'} />
+                placeholder={tx('Escreva a sua, ou deixe vazio', 'Write your own, or leave it empty')} />
             </div>
             <button type="button" style={{ ...sm2Button('primary', !canAdvance()), width: '100%', marginTop: 20 }}
               onClick={next} aria-disabled={!canAdvance() || undefined}>
-              {isPt ? 'Continuar' : 'Continue'}
+              {tx('Continuar', 'Continue')}
             </button>
             {!canAdvance() && (
               <p style={{ ...sm2Hint, marginTop: 8, textAlign: 'center' }}>
-                {isPt ? 'Fique com pelo menos uma.' : 'Keep at least one.'}
+                {tx('Fique com pelo menos uma.', 'Keep at least one.')}
               </p>
             )}
           </StepShell>
@@ -2260,21 +2245,19 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
             vale inclusive aqui. */}
         {step === AGE_BLOCK && (
           <StepShell
-            title={isPt ? 'Ainda não dá para continuar' : 'Not quite yet'}
+            title={tx('Ainda não dá para continuar', 'Not quite yet')}
             hint={isPt
               ? `O Soulmon pede ${MIN_AGE_YEARS} anos.`
               : `Soulmon asks for ${MIN_AGE_YEARS}+.`}>
             <p style={{ ...sm2Text, color: 'var(--sm2-muted)', margin: '0 0 20px' }}>
-              {isPt
-                ? 'O Soulmon é para maiores de 18 anos, e você ainda não chegou lá — nada que tenha feito errado. Volte quando fizer 18 anos.'
-                : "Soulmon is for people 18 and older, and you're not there yet — nothing you did wrong. Come back when you turn 18."}
+              {tx('O Soulmon é para maiores de 18 anos, e você ainda não chegou lá — nada que tenha feito errado. Volte quando fizer 18 anos.', "Soulmon is for people 18 and older, and you're not there yet — nothing you did wrong. Come back when you turn 18.")}
             </p>
             <button
               type="button"
               style={{ ...sm2Button('primary'), width: '100%' }}
               onClick={restartFromAgeBlock}
             >
-              {isPt ? 'Voltar ao início' : 'Back to start'}
+              {tx('Voltar ao início', 'Back to start')}
             </button>
           </StepShell>
         )}
@@ -2287,7 +2270,7 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
         {step === DEMO_PICK && (
           <div style={{ paddingTop: 20 }}>
             <h2 className="sm2-title" style={{ ...tituloOnboarding, marginBottom: 12 }}>
-              {isPt ? 'Escolha seu Soulmon guia' : 'Choose your guide Soulmon'}
+              {tx('Escolha seu Soulmon guia', 'Choose your guide Soulmon')}
             </h2>
             {starterGrid(id => { track('demo_pick'); setDemoCharacterId(id); setConfirmaDemo(true); })}
             {/* SÓ este caminho pede confirmação (§81). "Voltar" fecha e deixa a grade como estava. */}
@@ -2296,12 +2279,10 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
               onClose={() => { setConfirmaDemo(false); setDemoCharacterId(null); }}
               onConfirm={confirmarDemo}
               language={lang}
-              title={isPt ? 'Versão demo' : 'Demo version'}
-              message={isPt
-                ? 'Você tem certeza que quer experimentar o jogo na versão demo?'
-                : 'Are you sure you want to try the game in the demo version?'}
-              confirmLabel={isPt ? 'Sim' : 'Yes'}
-              cancelLabel={isPt ? 'Voltar' : 'Back'}
+              title={tx('Versão demo', 'Demo version')}
+              message={tx('Você tem certeza que quer experimentar o jogo na versão demo?', 'Are you sure you want to try the game in the demo version?')}
+              confirmLabel={tx('Sim', 'Yes')}
+              cancelLabel={tx('Voltar', 'Back')}
             />
           </div>
         )}
@@ -2312,7 +2293,7 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
         {step === DEMO_LOCAL_PICK && onStartDemo && (
           <div style={{ paddingTop: 20 }} data-demo-pick>
             <h2 className="sm2-title" style={{ ...tituloOnboarding, marginBottom: 4 }}>
-              {isPt ? 'Escolha seu Soulmon' : 'Choose your Soulmon'}
+              {tx('Escolha seu Soulmon', 'Choose your Soulmon')}
             </h2>
             <p style={{ ...sm2Hint, marginBottom: 12 }}>
               {isPt
@@ -2325,10 +2306,10 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
 
         {/* 1 — Nome */}
         {step === 1 && (
-          <StepShell title={isPt ? 'Qual é o seu nome completo?' : 'What is your full name?'}>
+          <StepShell title={tx('Qual é o seu nome completo?', 'What is your full name?')}>
             <Field type="text" value={fullName} autoFocus
               onChange={e => setFullName(e.target.value)}
-              placeholder={isPt ? 'Ex.: Maria da Silva' : 'E.g.: Jane Doe'}
+              placeholder={tx('Ex.: Maria da Silva', 'E.g.: Jane Doe')}
               onKeyDown={e => e.key === 'Enter' && next()} />
           </StepShell>
         )}
@@ -2337,15 +2318,13 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
         {step === 2 && (
           /* A data serve ao mapa astral e ao bloqueio de 18+ (D-06). O dono tirou a frase da idade desta tela (25/11/2026);
              o 18+ é declarado nos Termos e o bloqueio (`isAgeBlocked`) segue igual. */
-          <StepShell title={isPt ? 'Quando você nasceu?' : 'When were you born?'}
-            hint={isPt
-              ? 'Sua data de nascimento define os elementos do seu mapa astral.'
-              : "Your birth date sets your astral chart's elements."}>
+          <StepShell title={tx('Quando você nasceu?', 'When were you born?')}
+            hint={tx('Sua data de nascimento define os elementos do seu mapa astral.', "Your birth date sets your astral chart's elements.")}>
             {/* QA L05-06/L05-07: data completa que não existe (31/02, ano fora de 1900..hoje) antes só "não avançava", sem dizer
                 por quê. O aviso é âmbar, em texto, e liga ao campo por aria-describedby. */}
             <Field type="text" inputMode="numeric" autoComplete="off"
               value={birthDateText} autoFocus
-              placeholder={isPt ? '__/__/____ (DD/MM/AAAA)' : '__/__/____ (MM/DD/YYYY)'}
+              placeholder={tx('__/__/____ (DD/MM/AAAA)', '__/__/____ (MM/DD/YYYY)')}
               onChange={e => handleBirthDateChange(e.target.value)}
               onKeyDown={e => e.key === 'Enter' && next()}
               warn={dataImpossivel} aria-invalid={dataImpossivel || undefined}
@@ -2353,7 +2332,7 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
               maxLength={10} />
             {dataImpossivel && (
               <FieldWarn id="onb-birth-warn">
-                {isPt ? 'Essa data não existe. Confira o dia, o mês e o ano.' : "That date doesn't exist. Check the day, month and year."}
+                {tx('Essa data não existe. Confira o dia, o mês e o ano.', "That date doesn't exist. Check the day, month and year.")}
               </FieldWarn>
             )}
           </StepShell>
@@ -2361,10 +2340,8 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
 
         {/* 3 — Hora (com saída honesta para quem não sabe) */}
         {step === 3 && (
-          <StepShell title={isPt ? 'A que horas?' : 'At what time?'}
-            hint={isPt
-              ? 'A hora define o Ascendente e as casas do seu mapa.'
-              : 'The hour sets the Ascendant and the houses of your chart.'}>
+          <StepShell title={tx('A que horas?', 'At what time?')}
+            hint={tx('A hora define o Ascendente e as casas do seu mapa.', 'The hour sets the Ascendant and the houses of your chart.')}>
             {/* D-Q3: inerte por FORMA — tracejado `muted` + tinta `muted`,
                 `aria-disabled`, fora do Tab; nunca `opacity .5`. O campo
                 continua no DOM porque é o que mostra o meio-dia assumido. */}
@@ -2372,7 +2349,7 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
               readOnly={timeUnknown}
               aria-disabled={timeUnknown || undefined}
               tabIndex={timeUnknown ? -1 : undefined}
-              aria-label={isPt ? 'Hora de nascimento' : 'Birth time'}
+              aria-label={tx('Hora de nascimento', 'Birth time')}
               style={timeUnknown ? inertFieldStyle : undefined}
               onChange={e => { if (!timeUnknown) setBirthTime(e.target.value); }} />
             {/* Sem hora, o mapa NÃO inventa Ascendente — ele desliga o cálculo
@@ -2380,7 +2357,7 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
                 num dado que desloca o mapa inteiro. */}
             <div style={{ marginTop: 8 }}>
               <CheckRow checked={timeUnknown} onChange={setTimeUnknown}>
-                {isPt ? 'Não sei a hora que nasci' : "I don't know my birth time"}
+                {tx('Não sei a hora que nasci', "I don't know my birth time")}
               </CheckRow>
             </div>
           </StepShell>
@@ -2388,10 +2365,8 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
 
         {/* 4 — Local (cidade da tabela: lat/lon + fuso IANA) */}
         {step === 4 && (
-          <StepShell title={isPt ? 'Onde você nasceu?' : 'Where were you born?'}
-            hint={isPt
-              ? 'O lugar posiciona o céu do seu nascimento — e o fuso certo.'
-              : 'The place positions the sky at your birth — and the right timezone.'}>
+          <StepShell title={tx('Onde você nasceu?', 'Where were you born?')}
+            hint={tx('O lugar posiciona o céu do seu nascimento — e o fuso certo.', 'The place positions the sky at your birth — and the right timezone.')}>
             {/* Os resultados = linhas de 44 num card SIS-03 (W10 — eram 36),
                 separadas por `line`; a classe é a lista inteira. */}
             <CityPicker value={birthCity} onChange={setBirthCity} isPt={isPt}
@@ -2406,7 +2381,7 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
           const q = ORACLE_QUESTIONS[step - QUIZ_START];
           return (
             <StepShell title={L(q.text)}
-              hint={isPt ? 'Escolha a que mais parece com você.' : 'Pick the one that sounds most like you.'}>
+              hint={tx('Escolha a que mais parece com você.', 'Pick the one that sounds most like you.')}>
               <div>
                 {q.options.map(opt => {
                   const selected = answers[q.id] === opt.id;
@@ -2451,20 +2426,18 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
             bifurcação. */}
         {step === REFINE_OFFER && (
           <StepShell
-            title={isPt ? 'Quase lá' : 'Almost there'}
-            hint={isPt ? 'Suas respostas estão guardadas.' : 'Your answers are saved.'}>
+            title={tx('Quase lá', 'Almost there')}
+            hint={tx('Suas respostas estão guardadas.', 'Your answers are saved.')}>
             {/* ONB-29 (D-Q12): o erro de geração é âmbar — a falha não é da
                 pessoa; o botão tenta outra vez. */}
             {generateError && (
               <p role="alert" style={{ ...alertStyle, margin: '0 0 18px' }}>
-                {isPt
-                  ? 'Não foi possível revelar sua criatura agora. Toque para tentar outra vez.'
-                  : "We couldn't reveal your creature just now. Tap to try again."}
+                {tx('Não foi possível revelar sua criatura agora. Toque para tentar outra vez.', "We couldn't reveal your creature just now. Tap to try again.")}
               </p>
             )}
             <button type="button" style={{ ...sm2Button('primary'), width: '100%' }}
               onClick={() => aposPerguntas()}>
-              {isPt ? 'Revelar meu Soulmon' : 'Reveal my Soulmon'}
+              {tx('Revelar meu Soulmon', 'Reveal my Soulmon')}
             </button>
           </StepShell>
         )}
@@ -2527,7 +2500,7 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
               <Icon name="sync" size={24} tone="primary" />
             </span>
             <p style={{ ...sm2Text, margin: 0 }}>
-              {isPt ? 'Revelando a criatura da sua alma…' : 'Revealing your soul\'s creature…'}
+              {tx('Revelando a criatura da sua alma…', 'Revealing your soul\'s creature…')}
             </p>
           </div>
         )}
@@ -2542,10 +2515,10 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
             const opcoes = [original.dominantElement, ...candidatos];
             return (
               <StepShell
-                title={isPt ? 'Escolha outro lado' : 'Pick another side'}
-                hint={isPt ? 'Posso olhar sua alma por outro lado. Qual parece certo?' : 'I can look at your soul from another side. Which one feels right?'}
+                title={tx('Escolha outro lado', 'Pick another side')}
+                hint={tx('Posso olhar sua alma por outro lado. Qual parece certo?', 'I can look at your soul from another side. Which one feels right?')}
               >
-                <div role="group" aria-label={isPt ? 'Escolha outro lado' : 'Pick another side'} aria-busy={regerando || undefined}
+                <div role="group" aria-label={tx('Escolha outro lado', 'Pick another side')} aria-busy={regerando || undefined}
                   style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                   {opcoes.map(e => {
                     const atual = e === result.dominantElement;
@@ -2564,7 +2537,7 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
                         }}
                       >
                         <strong style={{ display: 'block', ...sm2Text, fontWeight: 600 }}>
-                          {nomeEl(e)}{atual ? (isPt ? ' · atual' : ' · current') : ''}
+                          {nomeEl(e)}{atual ? tx(' · atual', ' · current') : ''}
                         </strong>
                         <span style={{ ...sm2Hint, display: 'block', margin: 0 }}>{descricaoCurtaElemento(e, lingua)}</span>
                       </button>
@@ -2600,7 +2573,7 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
                   <>
                     <img src={FUNCTION_NPC_ART.oraculo} alt="" aria-hidden="true" width={96} height={96}
                   style={{ width: 96, height: 96, objectFit: 'contain', flexShrink: 0 }} />
-                <div role="status" aria-live="polite" aria-label={isPt ? 'Iris, a Oráculo, fala' : 'Iris, the Oracle, speaks'} style={{ minWidth: 0 }}>
+                <div role="status" aria-live="polite" aria-label={tx('Iris, a Oráculo, fala', 'Iris, the Oracle, speaks')} style={{ minWidth: 0 }}>
                   <b style={{ display: 'block', marginBottom: 4, fontSize: 12, letterSpacing: '0.06em', color: 'var(--sm2-gold-ink)' }}>Iris</b>
                   <p style={{ ...sm2Text, margin: 0 }}>{falaDaIris(result, lingua)}</p>
                     </div>
@@ -2615,11 +2588,11 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
                 <p style={{ ...sm2Text, margin: 0 }}>{L(result.creature.bio)}</p>
               </div>
               <button type="button" data-gostei style={{ ...sm2Button('primary'), width: '100%' }} onClick={gostei}>
-                {isPt ? 'Gostei' : 'I love it'}
+                {tx('Gostei', 'I love it')}
               </button>
               {candidatos.length >= 1 && (
                 <button type="button" style={{ ...sm2Button('outline'), width: '100%', marginTop: 10 }} onClick={() => setEscolhendo(true)}>
-                  {isPt ? 'Me deixa tentar de novo' : 'Let me try again'}
+                  {tx('Me deixa tentar de novo', 'Let me try again')}
                 </button>
               )}
             </div>
@@ -2630,7 +2603,7 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
         {step === REVEAL && result && (
           <div style={{ textAlign: 'center', paddingTop: 40 }}>
             <p style={{ ...sm2Hint, letterSpacing: '.08em', textTransform: 'uppercase', fontWeight: 500 }}>
-              {isPt ? 'A criatura da sua alma' : 'Your soul\'s creature'}
+              {tx('A criatura da sua alma', 'Your soul\'s creature')}
             </p>
 
             {/* WP1.1 — O CASULO, e depois a criatura — DENTRO do vidro do
@@ -2677,9 +2650,7 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
                    proposta pelo canvas, `RevealSemSprite`): 12 `muted`, sem
                    `role`, sem "retry", sem erro. */
                 <p style={{ ...sm2Hint, margin: '12px 0 0', textAlign: 'center' }}>
-                  {isPt
-                    ? 'O desenho ainda está sendo feito — chega sozinho, mais tarde.'
-                    : 'The drawing is still being made — it arrives on its own, later.'}
+                  {tx('O desenho ainda está sendo feito — chega sozinho, mais tarde.', 'The drawing is still being made — it arrives on its own, later.')}
                 </p>
               )}
             </div>
@@ -2704,7 +2675,7 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
             {!isUpgrade && (
               <div style={{ textAlign: 'left', marginBottom: 20 }}>
                 <label className="sm2-title" style={{ ...tituloOnboarding, display: 'block', marginBottom: 10 }} htmlFor="onb-petname">
-                  {isPt ? 'Dê nome ao seu Soulmon' : 'Name your Soulmon'}
+                  {tx('Dê nome ao seu Soulmon', 'Name your Soulmon')}
                 </label>
                 <Field
                   id="onb-petname"
@@ -2786,7 +2757,7 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
               aria-disabled={!canAdvance() || undefined}
               tabIndex={canAdvance() ? undefined : -1}
             >
-              {isPt ? 'Continuar' : 'Continue'}
+              {tx('Continuar', 'Continue')}
             </button>
           </div>
         )}
