@@ -98,7 +98,7 @@ Regras para a P6:
 - **Carrossel na tela Editar Home** (decisão do dono, 02/12/2026; feito pela P5, `SkinCarousel`), com a loja na aba Skins da Panora. Skin trancada mostra como obter.
 - Pré-visualizar = aplicar SEM gravar, com "Usar"/"Cancelar".
 
-## 10. PRs (pequenos, sem merge sem OK do dono)
+## 10. PRs e divisão de trabalho (02/12/2026)
 
 **Aplicação (P2, feito):** um CSS por skin gerado (`scripts/gerar-skins-home.mjs` → `src/skins/home/<id>.css`), carregado sob demanda (`utils/homeSkinCarga.ts`); o `index.css` lê `--hs-*` com o visual de hoje como padrão; ícone por skin com `--hs-icone-vis` (visível nas skins só-moldura, oculto na Cobre, cujo botão já traz o ícone). Ligar o interruptor `HOME_SKINS_ATIVAS` é da P5.
 
