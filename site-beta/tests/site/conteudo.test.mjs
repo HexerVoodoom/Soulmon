@@ -220,3 +220,16 @@ describe('redirecionamentos', () => {
     for (const r of regras) expect(r).not.toMatch(/\s\/:/);
   });
 });
+
+describe('prêmios do early access', () => {
+  it('PT e EN têm os 4 prêmios do jogo (3, 7, 14, 21 dias), com a arte no site', async () => {
+    const { PRODUCAO } = await import('../../src/i18n/textosB');
+    for (const lang of ['pt', 'en']) {
+      const it = PRODUCAO[lang].ea.itens;
+      expect(it.map((i) => i[0])).toEqual(['fundo', 'moldura', 'widget', 'farol']);
+      expect(it.map((i) => parseInt(i[2], 10))).toEqual([3, 7, 14, 21]);
+      for (const i of it) expect(existsSync(`public${i[4]}`)).toBe(true);
+    }
+    expect(existsSync('public/premios/ea-farol-chama.webp')).toBe(true);
+  });
+});

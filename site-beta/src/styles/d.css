@@ -68,3 +68,29 @@
 .entrar.entrar-play .inscrever-caixa { position: relative; margin-inline: auto; }
 .entrar.entrar-play .entrar-cab .frase { display: block; width: 100%; max-width: none; margin-inline: auto; text-align: center; }
 @media (max-width: 359px) { .vd .vb-cta, .vd .grupo-cta, .fixo .botao.fixo-cta { font-size: .875rem; letter-spacing: 0; gap: 8px; } }
+
+/* Prêmios do early access: cartão-botão e pop-up com a arte grande. */
+.vd-premios .vb-premios-lista { align-items: stretch; }
+.vd-premios .vb-premios-lista > li { display: grid; min-width: 0; }
+.vd-ea { font: inherit; color: inherit; text-align: center; cursor: pointer; width: 100%; min-width: 0; grid-template-columns: minmax(0, 1fr); align-content: start; overflow-wrap: anywhere; }
+.vd-ea:hover { border-color: var(--sb-pri); }
+.vd-ea:focus-visible { outline: 2px solid var(--sb-pri); outline-offset: 2px; }
+.vd-ea-arte { position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 3 / 2; }
+.vd-ea[data-premio='moldura'] .vd-ea-arte img, .vd-ea[data-premio='farol'] .vd-ea-arte img { max-width: 120px; }
+.vd-ea-arte img { max-width: 100%; max-height: 100%; width: auto !important; height: auto !important; aspect-ratio: auto !important; object-fit: contain; }
+.vd-ea[data-premio='farol'] .vb-chama { inset: 0; margin: auto; width: min(100%, 100px); aspect-ratio: 1; }
+.vd-ea-nome { color: var(--sb-tx); font-size: var(--sb-t-corpo, 1rem); }
+.vd-ea-tx { color: var(--sb-tx-2); font-size: var(--sb-t-legal); }
+.ea-modal { margin: auto; width: min(calc(100vw - 32px), 640px); max-height: calc(100dvh - 32px); padding: 48px 24px 24px; background: var(--sb-sup); color: var(--sb-tx); text-align: center; border: 2px solid var(--sb-anel); box-shadow: var(--sb-sombra-2); overflow: auto; }
+.ea-modal[open] { display: grid; justify-items: center; gap: var(--sb-e-2, 8px); animation: abre var(--sb-dur-entrada, .2s) var(--sb-ease, ease-out); }
+.ea-modal::backdrop { background: var(--sb-veu-dialogo, rgba(3, 10, 10, .8)); }
+.ea-modal h2 { font-size: 1.5rem; color: var(--sb-pri); margin: 0; }
+.ea-modal h2:focus { outline: none; } /* alvo de foco só para o leitor de tela; o ✕ e o Esc fecham */
+.ea-modal .vb-premio-marco { margin: 0; padding: 2px var(--sb-e-2); font: var(--sb-peso-forte) var(--sb-t-rotulo)/1.2 var(--sb-fonte-texto); letter-spacing: .04em; color: var(--sb-ouro); border: 1px solid var(--sb-ouro); }
+.ea-tx { margin: 0; max-width: 40ch; color: var(--sb-tx-2); }
+.ea-arte { position: relative; display: grid; place-items: center; width: 100%; }
+.ea-arte img { width: min(100%, calc(var(--ea-w, 640px) * 1.5)); max-height: 60dvh; height: auto; object-fit: contain; }
+.ea-arte[data-forma='fundo'] img, .ea-arte[data-forma='widget'] img { width: min(100%, 560px); }
+.ea-arte .vb-chama { inset: 0; margin: auto; width: min(100%, 252px); aspect-ratio: 1; }
+.ea-arte .vb-chama[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) { .ea-modal[open] { animation: none; } }

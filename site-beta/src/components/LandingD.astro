@@ -47,7 +47,6 @@ const PILARES = x.mundo.pilares.filter(([id]) => id !== 'colecionar');
 const TELAS = ['home', 'combate', 'mapa'];
 const TAREFAS_DEMO = c.tarefas.slice(0, 3);
 const CHECK_SVG = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="m9.5 16.2-4-4 1.6-1.6 2.4 2.4 7.4-7.4 1.6 1.6-9 9Z"/></svg>';
-const premioArte = (id: string) => (temSprite(`/premios/${id}.webp`) ? b(`/premios/${id}.webp`) : null);
 const MAO_SVG = `<svg viewBox="-1 0 22 15" width="66" height="45" shape-rendering="crispEdges"><g fill="#101418"><rect x='8' y='2' width='11' height='5'/><rect x='2' y='3' width='10' height='11'/><rect x='9' y='5' width='5' height='4'/><rect x='9' y='7' width='5' height='4'/><rect x='9' y='9' width='4' height='4'/><rect x='4' y='1' width='6' height='4'/><rect x='-1' y='2' width='5' height='12'/></g><g fill="#fff"><rect x='9' y='3' width='9' height='3'/><rect x='3' y='4' width='8' height='9'/><rect x='10' y='6' width='3' height='2'/><rect x='10' y='8' width='3' height='2'/><rect x='10' y='10' width='2' height='2'/><rect x='5' y='2' width='4' height='2'/><rect x='0' y='3' width='3' height='10'/></g><g fill="#b8c4cc"><rect x='10' y='8' width='3' height='0.6'/><rect x='10' y='10' width='3' height='0.6'/><rect x='2' y='3' width='1' height='10'/><rect x='4' y='12' width='6' height='1'/></g></svg>`;
 const prod = PRODUCAO[lang];
 const CTA_HREF = PLAY_PUBLICA && PLAY_ABERTA ? PLAY_URL : '#entrar';
@@ -311,23 +310,32 @@ const COLETE: Record<string, Record<string, [string, string][]>> = {
       </div>
     </section>
 
-    <!-- 9 · Prêmios do beta (C), seção própria acima de Como entrar -->
+    <!-- 9 · Prêmios do early access (reais, do jogo): tocar abre a arte grande num <dialog> -->
     <section class="calmo vd-premios" id="premios" aria-labelledby="premios-h">
       <div class="vb-premios">
-        <h2 id="premios-h">{x.premios.h2}</h2>
-        <p class="frase">{x.premios.p}</p>
+        <h2 id="premios-h">{prod.ea.h2}</h2>
+        <p class="frase">{prod.ea.p}</p>
         <ul class="vb-premios-lista">
-          {x.premios.itens.map(([id, nome, marco, tx]) => (
-            <li class="vb-card vb-premio" data-premio={id}>
-              {id === 'cristal' ? <span class="vb-cristal-anim" style={`--chama:url(${b('/premios/cristal-chama.webp')})`}><img src={b('/premios/cristal-base.webp')} width="160" height="160" alt="" loading="lazy" decoding="async" /><span class="vb-chama" aria-hidden="true"></span></span> : premioArte(id) ? <img src={premioArte(id)!} width="160" height="160" alt="" loading="lazy" decoding="async" /> : <span class="vb-premio-vazio" aria-hidden="true"></span>}
-              <p class="vb-premio-marco">{marco}</p>
-              <h3>{nome}</h3>
-              <p>{tx}</p>
+          {prod.ea.itens.map(([id, nome, marco, tx, img, w, h]) => (
+            <li>
+              <button type="button" class="vb-card vb-premio vd-ea" data-premio={id} data-ea data-nome={nome} data-marco={marco} data-tx={tx} data-img={b(img)} data-w={w} data-h={h} data-chama={id === 'farol' ? b('/premios/ea-farol-chama.webp') : undefined} aria-haspopup="dialog" aria-label={`${nome}. ${marco}. ${prod.ea.ver}`} data-sa={`d-premio-${id}`}>
+                <span class="vb-premio-marco">{marco}</span>
+                <span class="vd-ea-arte"><img src={b(img)} width={w} height={h} alt="" loading="lazy" decoding="async" />{id === 'farol' && <span class="vb-chama" style={`--chama:url(${b('/premios/ea-farol-chama.webp')})`} aria-hidden="true"></span>}</span>
+                <strong class="vd-ea-nome">{nome}</strong>
+                <span class="vd-ea-tx">{tx}</span>
+              </button>
             </li>
           ))}
         </ul>
       </div>
     </section>
+    <dialog class="ea-modal" data-ea-modal aria-labelledby="ea-h" aria-modal="true">
+      <button type="button" class="em-x" data-ea-fechar aria-label={mo.fechar}><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M5.7 4.3 12 10.6l6.3-6.3 1.4 1.4-6.3 6.3 6.3 6.3-1.4 1.4-6.3-6.3-6.3 6.3-1.4-1.4 6.3-6.3-6.3-6.3 1.4-1.4Z"/></svg></button>
+      <div class="ea-arte" data-ea-arte><img alt="" data-ea-img /><span class="vb-chama" data-ea-chama hidden aria-hidden="true"></span></div>
+      <p class="vb-premio-marco" data-ea-marco></p>
+      <h2 id="ea-h" data-ea-nome tabindex="-1"></h2>
+      <p class="ea-tx" data-ea-tx></p>
+    </dialog>
 
     <!-- 10 · Como entrar (B) -->
     <section class:list={['calmo', 'entrar', { 'entrar-play': PLAY_PUBLICA }]} id="entrar" aria-labelledby="entrar-h">
@@ -432,5 +440,6 @@ const COLETE: Record<string, Record<string, [string, string][]>> = {
   <script src="../scripts/app.ts"></script>
   <script src="../scripts/ramos.ts"></script>
   <script src="../scripts/modal-entrar.ts"></script>
+  <script src="../scripts/premios-ea.ts"></script>
   <script src="../scripts/landing-b.ts"></script>
 </Base>
