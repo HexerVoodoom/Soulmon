@@ -109,6 +109,7 @@ import { addBonusTask, bonusActivityIdsOf, bonusTaskGaugeBonus, isBonusActivity 
 import { weeklyBonusActivityToday, weeklyRetro, needsWeeklyRetro, makeWeeklyBonus, recordWeekStage, evolvedLastWeek, mondayOf } from './utils/weeklyRetro';
 import { glitchtamaDiasRestantes, glitchtamaExpiraEm, glitchtamaBuffAtivo } from './utils/glitchtamaBuff';
 import { type Language, useTranslation, resolveLanguage, setTxLanguage } from './utils/i18n';
+import { TelasPorIdioma, useVersaoIdioma } from './utils/idiomaVivo';
 import { SoulmonWidget, widgetOwnSpriteUrl, widgetPetName, widgetPetLine, widgetGroveStage, widgetNextTask, widgetDayEndsAt, widgetBgId, widgetTaskList, readWidgetEvents, ackWidgetEvents } from './plugins/SoulmonWidgetPlugin';
 import { applyWidgetEvents, sanitizeApplied, sanitizeWidgetEvents, type WidgetDrainResult } from './utils/widgetEvents';
 import { unlockedAchievements, unlockedLevelKeys, achievementLevels, achievementOfKey, achievementPointsTotal, settleAchievements, contarEvolucao, ACHIEVEMENT_LABELS } from './utils/achievements';
@@ -1462,6 +1463,7 @@ export default function App() {
   const [language, setLanguage] = useState<Language>(
     () => resolveLanguage(readLocal(STORAGE_KEYS.LANGUAGE)),
   );
+  useVersaoIdioma(); // troca de idioma extra ao vivo: re-renderiza o App (o texto do próprio corpo) e remonta as telas
   setTxLanguage(language); // no render, para os filhos já lerem o idioma certo em `tx()`
   // `<html lang>` acompanha o idioma do app (QA L09-01): leitor de tela e
   // hifenização escolhem a voz/regra pelo atributo, e o HTML nasce `en`.
@@ -8476,6 +8478,7 @@ export default function App() {
 
 
   return (
+    <TelasPorIdioma>
     <WakeToEnterProvider isSleeping={isSleeping} dayWakePending={dayWakePending} language={language} onWake={wakeForActivity}>
     <div className="fixed inset-0 overflow-hidden flex flex-col sm-app-bg">
         {demo && <div className="sm-demo-seal" aria-hidden="true">DEMO</div>}
@@ -10987,5 +10990,6 @@ export default function App() {
       <AoMontar avisar={setToasterMontado} />
     </div>
     </WakeToEnterProvider>
+    </TelasPorIdioma>
   );
 }
