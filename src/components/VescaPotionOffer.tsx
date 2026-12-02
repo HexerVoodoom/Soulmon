@@ -7,6 +7,7 @@ import { FLASK_GIFT, FLASK_KEY, FLASK_PRICE } from '../utils/potionCosts';
 import { ITEM_ART } from '../utils/itemArt';
 import { lotNpcArt } from '../assets/soulmon/npcs';
 import { PocaoCriada } from './PocaoCriada';
+import { FlaskBuyButton } from './FlaskBuyButton';
 import { areaNpcVoice } from '../utils/areaNpcVoice';
 import type { Language } from '../utils/i18n';
 
@@ -22,10 +23,13 @@ export interface VescaPotionOfferProps {
   elementIds?: readonly string[];
   /** `false` = não deu para fazer (sem saldo): a tela de "criada" não aparece. */
   onMake: (elementId: string) => boolean | void;
+  /** Frascos de Alma no inventário (02/12/2026, dono): mostrados no modal; com 0, destaque e a compra. Ausente = não mostra. */
+  flasks?: number;
+  onBuyFlask?: () => Promise<unknown>;
   onDismiss: () => void;
 }
 
-export function VescaPotionOffer({ language, elementId, elementIds, onMake, onDismiss }: VescaPotionOfferProps) {
+export function VescaPotionOffer({ language, elementId, elementIds, onMake, flasks, onBuyFlask, onDismiss }: VescaPotionOfferProps) {
   const isPt = language === 'pt-BR';
   const [made, setMade] = useState<string | null>(null);
   const [feitas, setFeitas] = useState<readonly string[]>([]);
@@ -68,6 +72,13 @@ export function VescaPotionOffer({ language, elementId, elementIds, onMake, onDi
         {!grupo && (potionArt(elementId) ? <img src={potionArt(elementId)} alt="" aria-hidden="true" width={64} height={64} draggable={false} data-vesca-potion-art /> : <Icon id={elementId} size={32} />)}
         {!grupo && <p style={sm2Text}>{isPt ? `Você já juntou ${limiar} essências de ${el}. Quer que eu faça a poção agora?` : `You have gathered ${limiar} ${el} essences. Shall I brew the potion now?`}</p>}
         {!grupo && <p style={sm2Hint}>{isPt ? `Gasta ${limiar} essências e 1 Frasco de Alma (Laboratório > Criar poção). Se preferir, faça depois.` : `Costs ${limiar} essences and 1 Soul Flask (Laboratory > Create potion). You can also do it later.`}</p>}
+        {flasks !== undefined && (
+          <div data-vesca-flasks={flasks} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, flexWrap: 'wrap', ...sm2Text, ...(flasks === 0 ? { color: 'var(--sm2-danger-ink)', fontWeight: 600 } : null) }}>
+            <img src={ITEM_ART[FLASK_KEY]} alt="" aria-hidden="true" width={28} height={28} draggable={false} />
+            <span>{isPt ? 'Frascos de Alma' : 'Soul Flasks'}: <span className="sm2-num" data-vesca-flask-count>{flasks}</span></span>
+            {flasks === 0 && onBuyFlask && <FlaskBuyButton language={language} onBuy={onBuyFlask} />}
+          </div>
+        )}
       </div>
     </ModalSheet>
   );
