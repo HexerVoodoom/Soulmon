@@ -84,16 +84,17 @@ Regras para a P6:
 - Contraste: `paleta.ink` sobre `surface`/`scrim` ≥ 4,5:1 e `muted` ≥ 4,5:1 (texto pequeno), `accent` ≥ 3:1 como componente; um teste por skin (`homeSkins.contrast.test.ts`) lê `paleta.json` e falha abaixo disso.
 - A skin nunca é o único sinal de estado: botão ligado/desligado, concluído e "dia completo" continuam por texto/ícone, não só por cor da peça.
 - Foco visível e alvo ≥ 44 px vêm do CSS do app, não da peça.
-- **Tema claro/escuro (decisão a confirmar)**: as 10 skins são arte escura. Proposta: Cobre acompanha o tema (hoje: marfim no claro, arte no escuro); **qualquer outra skin vale nos dois temas** e traz a própria paleta de tinta para a Home (`--hs-ink` etc.), então ela mesma garante o contraste; o resto do app segue o tema escolhido. Alternativa: uma segunda `paleta-clara`; não recomendo (dobra a arte).
+- **Tema claro/escuro (decidido pelo dono, 02/12/2026)**: a skin SOBREPÕE o tema; é a mesma nos dois (as regras escuras da Home valem com `[data-home-skin]`) e traz a própria paleta de tinta (`--hs-ink` etc., escopada à Home), então ela garante o contraste. O resto do app segue o tema escolhido.
 - `prefers-reduced-motion`: nenhuma skin tem animação; o fade de entrada some.
 
 ## 9. Seletor e pré-visualização
 
-- Em **Ajustes > Aparência** (junto de tema e idioma): linha "Skin da Home" que abre uma folha com os cards das 10 skins (thumb, nome, selo "Grátis" / "Por dias jogados: faltam N" / "Assinantes"). Skin trancada abre o aviso de como obter (assinante leva à tela Membership).
-- **Pré-visualizar** = aplicar a skin SEM gravar, com barra "Usar" / "Cancelar" por cima; sair sem tocar reverte. Aplicar = grava `homeSkin` no save (e no cache local).
-- Atalho opcional na Home (long-press na moldura) fica para depois.
+- **Carrossel na tela Editar Home** (decisão do dono, 02/12/2026; feito pela P5, `SkinCarousel`), com a loja na aba Skins da Panora. Skin trancada mostra como obter.
+- Pré-visualizar = aplicar SEM gravar, com "Usar"/"Cancelar".
 
 ## 10. PRs (pequenos, sem merge sem OK do dono)
+
+**Aplicação (P2, feito):** um CSS por skin gerado (`scripts/gerar-skins-home.mjs` → `src/skins/home/<id>.css`), carregado sob demanda (`utils/homeSkinCarga.ts`); o `index.css` lê `--hs-*` com o visual de hoje como padrão; ícone por skin com `--hs-icone-vis` (visível nas skins só-moldura, oculto na Cobre, cujo botão já traz o ícone). Ligar o interruptor `HOME_SKINS_ATIVAS` é da P5.
 
 1. `utils/homeSkins.ts` (registro, `parseHomeSkin`, regras de posse), campos `homeSkin`/`ownedHomeSkins` no save + migração, cache local, `data-home-skin`, `carregarHomeSkin` com fallback. Sem UI, sem arte nova.
 2. CSS do app passa a ler `--hs-*` (padrão = valor de hoje); a skin Cobre vira arquivo de skin; teste de paridade: Cobre = Home atual (captura byte a byte).

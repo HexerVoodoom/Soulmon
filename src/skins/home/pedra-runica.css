@@ -1,0 +1,27 @@
+/* GERADO por scripts/gerar-skins-home.mjs: não editar à mão. */
+:root[data-home-skin="pedra-runica"] {
+  --hs-fundo: url('../../assets/skins-home/pedra-runica/fundo.webp');
+  --hs-moldura-topo: url('../../assets/skins-home/pedra-runica/moldura-topo.webp');
+  --hs-moldura-base: url('../../assets/skins-home/pedra-runica/moldura-base.webp');
+  --hs-medalhao: url('../../assets/skins-home/pedra-runica/medalhao.webp');
+  --hs-placa: url('../../assets/skins-home/pedra-runica/placa.webp');
+  --hs-btn-mapa: url('../../assets/skins-home/pedra-runica/btn-mapa.webp');
+  --hs-btn-carta: url('../../assets/skins-home/pedra-runica/btn-carta.webp');
+  --hs-btn-missao: url('../../assets/skins-home/pedra-runica/btn-missao.webp');
+  --hs-btn-missao-vazio: url('../../assets/skins-home/pedra-runica/btn-missao-vazio.webp');
+  --hs-btn-mochila: url('../../assets/skins-home/pedra-runica/btn-mochila.webp');
+  --hs-btn-banho: url('../../assets/skins-home/pedra-runica/btn-banho.webp');
+  --hs-btn-luz: url('../../assets/skins-home/pedra-runica/btn-luz.webp');
+  --hs-btn-cuidado-vazio: url('../../assets/skins-home/pedra-runica/btn-cuidado-vazio.webp');
+  --hs-btn-mais: url('../../assets/skins-home/pedra-runica/btn-mais.webp');
+  --hs-painel-stats: url('../../assets/skins-home/pedra-runica/painel-stats.webp');
+  --hs-cena-moldura: url('../../assets/skins-home/pedra-runica/cena-moldura.webp');
+  --hs-lista-painel: url('../../assets/skins-home/pedra-runica/lista-painel.webp');
+  --hs-aba: url('../../assets/skins-home/pedra-runica/aba.webp');
+  --hs-barra-comando: url('../../assets/skins-home/pedra-runica/barra-comando.webp');
+  --hs-ink: #E4F0EA; --hs-muted: #A9C2B8; --hs-accent: #2DE0D0; --hs-line: #3E5A52; --hs-surface: #10241F; --hs-scrim: #0A1814;
+  --hs-destaque: #2DE0D0;
+  --hs-aba-ink: #F7F7F2;
+  --hs-icone-vis: visible;
+  --hs-mais-cor: var(--hs-accent); /* o "+" é texto: a arte da Cobre já o traz */
+}

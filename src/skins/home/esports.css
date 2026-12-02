@@ -1,0 +1,27 @@
+/* GERADO por scripts/gerar-skins-home.mjs: não editar à mão. */
+:root[data-home-skin="esports"] {
+  --hs-fundo: url('../../assets/skins-home/esports/fundo.webp');
+  --hs-moldura-topo: url('../../assets/skins-home/esports/moldura-topo.webp');
+  --hs-moldura-base: url('../../assets/skins-home/esports/moldura-base.webp');
+  --hs-medalhao: url('../../assets/skins-home/esports/medalhao.webp');
+  --hs-placa: url('../../assets/skins-home/esports/placa.webp');
+  --hs-btn-mapa: url('../../assets/skins-home/esports/btn-mapa.webp');
+  --hs-btn-carta: url('../../assets/skins-home/esports/btn-carta.webp');
+  --hs-btn-missao: url('../../assets/skins-home/esports/btn-missao.webp');
+  --hs-btn-missao-vazio: url('../../assets/skins-home/esports/btn-missao-vazio.webp');
+  --hs-btn-mochila: url('../../assets/skins-home/esports/btn-mochila.webp');
+  --hs-btn-banho: url('../../assets/skins-home/esports/btn-banho.webp');
+  --hs-btn-luz: url('../../assets/skins-home/esports/btn-luz.webp');
+  --hs-btn-cuidado-vazio: url('../../assets/skins-home/esports/btn-cuidado-vazio.webp');
+  --hs-btn-mais: url('../../assets/skins-home/esports/btn-mais.webp');
+  --hs-painel-stats: url('../../assets/skins-home/esports/painel-stats.webp');
+  --hs-cena-moldura: url('../../assets/skins-home/esports/cena-moldura.webp');
+  --hs-lista-painel: url('../../assets/skins-home/esports/lista-painel.webp');
+  --hs-aba: url('../../assets/skins-home/esports/aba.webp');
+  --hs-barra-comando: url('../../assets/skins-home/esports/barra-comando.webp');
+  --hs-ink: #F2F5F8; --hs-muted: #8A94A0; --hs-accent: #FF7A1A; --hs-line: #2A3038; --hs-surface: #0E1116; --hs-scrim: #080A0D;
+  --hs-destaque: #FF7A1A;
+  --hs-aba-ink: #F7F7F2;
+  --hs-icone-vis: visible;
+  --hs-mais-cor: var(--hs-accent); /* o "+" é texto: a arte da Cobre já o traz */
+}

@@ -5,7 +5,8 @@ import sharp from 'sharp';
 import { cenaArteCaixa } from './utils/cenaArte';
 import { GROUND_Y, STAGE_HEIGHT } from './utils/petStage';
 
-const css = readFileSync('src/index.css', 'utf8');
+// As regras escuras da Home valem também com `[data-home-skin]` (skins, dono 02/12/2026): para a régua, as duas formas são a mesma regra.
+const css = readFileSync('src/index.css', 'utf8').split(':is([data-theme="dark"], [data-home-skin])').join('[data-theme="dark"]');
 const app = readFileSync('src/App.tsx', 'utf8');
 const DIR = 'src/assets/backgrounds/';
 const PECAS = ['home-fundo', 'home-moldura-topo', 'home-moldura-base'];

@@ -1,0 +1,27 @@
+/* GERADO por scripts/gerar-skins-home.mjs: não editar à mão. */
+:root[data-home-skin="palacio-celeste"] {
+  --hs-fundo: url('../../assets/skins-home/palacio-celeste/fundo.webp');
+  --hs-moldura-topo: url('../../assets/skins-home/palacio-celeste/moldura-topo.webp');
+  --hs-moldura-base: url('../../assets/skins-home/palacio-celeste/moldura-base.webp');
+  --hs-medalhao: url('../../assets/skins-home/palacio-celeste/medalhao.webp');
+  --hs-placa: url('../../assets/skins-home/palacio-celeste/placa.webp');
+  --hs-btn-mapa: url('../../assets/skins-home/palacio-celeste/btn-mapa.webp');
+  --hs-btn-carta: url('../../assets/skins-home/palacio-celeste/btn-carta.webp');
+  --hs-btn-missao: url('../../assets/skins-home/palacio-celeste/btn-missao.webp');
+  --hs-btn-missao-vazio: url('../../assets/skins-home/palacio-celeste/btn-missao-vazio.webp');
+  --hs-btn-mochila: url('../../assets/skins-home/palacio-celeste/btn-mochila.webp');
+  --hs-btn-banho: url('../../assets/skins-home/palacio-celeste/btn-banho.webp');
+  --hs-btn-luz: url('../../assets/skins-home/palacio-celeste/btn-luz.webp');
+  --hs-btn-cuidado-vazio: url('../../assets/skins-home/palacio-celeste/btn-cuidado-vazio.webp');
+  --hs-btn-mais: url('../../assets/skins-home/palacio-celeste/btn-mais.webp');
+  --hs-painel-stats: url('../../assets/skins-home/palacio-celeste/painel-stats.webp');
+  --hs-cena-moldura: url('../../assets/skins-home/palacio-celeste/cena-moldura.webp');
+  --hs-lista-painel: url('../../assets/skins-home/palacio-celeste/lista-painel.webp');
+  --hs-aba: url('../../assets/skins-home/palacio-celeste/aba.webp');
+  --hs-barra-comando: url('../../assets/skins-home/palacio-celeste/barra-comando.webp');
+  --hs-ink: #2A3552; --hs-muted: #5A6688; --hs-accent: #2BA9B8; --hs-line: #B9C4DA; --hs-surface: #F4F1E8; --hs-scrim: #FBF9F2;
+  --hs-destaque: #2A3552;
+  --hs-aba-ink: #14201E;
+  --hs-icone-vis: visible;
+  --hs-mais-cor: var(--hs-accent); /* o "+" é texto: a arte da Cobre já o traz */
+}
