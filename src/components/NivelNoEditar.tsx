@@ -6,7 +6,7 @@ import { OBS_MAX, atributosDoPasso, contagemAtributos, editarPassoAtual, limiteD
 import type { Language } from '../utils/i18n';
 
 /**
- * O nível na tela Editar (dono, 02/12/2026): abaixo do nome, "Nível N" + o que aumentou (com o "x2" dourado) + a observação, com um
+ * O nível na tela Editar (dono, 02/12/2026): abaixo do nome, "LV2"/"LV3" + o que aumentou (com o "x2" dourado) + a observação, com um
  * botãozinho de editar (muda os itens marcados e a observação do nível atual; não muda o nível). Nível 1 não mostra nada.
  */
 export function NivelNoEditar({ habito, language, onChange }: { habito: ComNivel; language: Language; onChange: (passos: PassoNivel[]) => void }) {
@@ -38,7 +38,7 @@ export function NivelNoEditar({ habito, language, onChange }: { habito: ComNivel
   return (
     <div data-nivel-linha style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
       <div style={{ flex: 1, minWidth: 0 }}>
-        <p style={{ ...sm2Text, margin: 0, fontWeight: 600, color: 'var(--sm2-gold-ink)' }}>{isPt ? `Nível ${n}` : `Level ${n}`}</p>
+        <p style={{ ...sm2Text, margin: 0, fontWeight: 600, color: 'var(--sm2-gold-ink)' }}>{`LV${n}`}</p>
         <div style={{ ...sm2Hint, margin: 0 }}><ItensDoNivel itens={itens} /></div>
         {obsAtual && <p style={{ ...sm2Hint, margin: '4px 0 0', fontStyle: 'italic' }}>{obsAtual}</p>}
       </div>

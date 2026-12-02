@@ -991,7 +991,7 @@ Sobrepõe o `bitsCap` do `ResultExtrasContext` com o teto diário efetivo da Fen
 **Dono de:** a lista de 3 itens do nível (caixa de seleção com limite; limite 1 troca ao marcar outro) e a exibição dos itens com o "x2" dourado. **Chamado por:** `CatalogLevelInviteModal`, `NivelNoEditar`, `DailyRituals` (tooltip).
 
 ### `src/components/NivelNoEditar.tsx`
-**Dono de:** o nível do hábito na tela Editar (02/12/2026): abaixo do nome, "Nível N" + o que aumentou + a observação, com o botãozinho de editar (muda atributo e observação do nível atual). Nível 1 não mostra nada.
+**Dono de:** o nível do hábito na tela Editar (02/12/2026): abaixo do nome, "LV2"/"LV3" + o que aumentou + a observação, com o botãozinho de editar (muda atributo e observação do nível atual). Nível 1 não mostra nada.
 Os itens e o "x2" vêm de `NivelItens.tsx` (`ListaDeItens`, `ItensDoNivel`).
 **Props principais:** `habito` (`ComNivel`), `language`, `onChange(passos)`. **Chamado por:** `EditModal.tsx` (via `edicao.nivel` do `CreateModal`).
 

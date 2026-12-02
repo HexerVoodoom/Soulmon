@@ -248,7 +248,7 @@ export interface RitualRowProps {
    * bronze do checkbox (`--sm2-check-fill`). Nenhum texto explicativo na linha (pedido do dono).
    */
   bonus?: boolean;
-  /** Nível 2 ou 3 do hábito (dono, 02/12/2026): "Nível N" NA FRENTE do nome, dourado (turquesa se a tarefa é bônus); o nível 1 não mostra nada. Tocar abre `nivelInfo`. */
+  /** Nível 2 ou 3 do hábito (dono, 02/12/2026): "LV2"/"LV3" À DIREITA do nome, dourado (turquesa se a tarefa é bônus); o nível 1 não mostra nada. Tocar abre `nivelInfo`. */
   nivel?: 2 | 3;
   nivelInfo?: ReactNode;
   /**
@@ -329,10 +329,10 @@ export function RitualRow({
   ) : corpo);
   const comNivel = nivel && !done ? (
     <span style={{ display: 'flex', alignItems: 'baseline', gap: 6, minWidth: 0 }}>
-      <span data-ritual-nivel={bonus ? 'bonus' : 'ouro'} onClick={e => e.stopPropagation()} style={{ flex: 'none' }}>
-        <InfoTip language={language} label={isPt ? `Nível ${nivel}` : `Level ${nivel}`} style={{ minWidth: 44, minHeight: 24, padding: 0 }} trigger={<span className="sm2-ritual-nivel">{isPt ? `Nível ${nivel}` : `Level ${nivel}`}</span>}>{nivelInfo}</InfoTip>
-      </span>
       {nomeSpan}
+      <span data-ritual-nivel={bonus ? 'bonus' : 'ouro'} onClick={e => e.stopPropagation()} style={{ flex: 'none' }}>
+        <InfoTip language={language} label={isPt ? `Nível ${nivel}` : `Level ${nivel}`} style={{ minWidth: 44, minHeight: 24, padding: 0 }} trigger={<span className="sm2-ritual-nivel">{`LV${nivel}`}</span>}>{nivelInfo}</InfoTip>
+      </span>
     </span>
   ) : nomeSpan;
   return (

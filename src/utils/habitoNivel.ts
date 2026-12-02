@@ -139,6 +139,16 @@ export function atributoAumentado(attr: AtributoNivel, pt: boolean): string {
   return m[attr][pt ? 0 : 1];
 }
 
+/** Uma linha curta sobre o item, abaixo da opção da lista. */
+export function descricaoAtributo(attr: AtributoNivel, pt: boolean): string {
+  const m: Record<AtributoNivel, [string, string]> = {
+    intensidade: ['Mais esforço no mesmo tempo', 'More effort in the same time'],
+    frequencia: ['Mais vezes na semana', 'More times a week'],
+    duracao: ['Mais minutos a cada vez', 'More minutes each time'],
+  };
+  return m[attr][pt ? 0 : 1];
+}
+
 /** "Aumentar a intensidade" / "Increase intensity" (a linha da lista). */
 export function acaoAtributo(attr: AtributoNivel, pt: boolean): string {
   const m: Record<AtributoNivel, [string, string]> = {
@@ -158,5 +168,5 @@ export function textoDoNivel(a: ComNivel, pt: boolean, alvo?: string): { itens: 
   const itens: ItemDoNivel[] = ATRIBUTOS_NIVEL.filter(x => (c[x] ?? 0) > 0).map(x => ({ atributo: x, texto: atributoAumentado(x, pt), x: c[x] ?? 0 }));
   const obs = passoAtual(a)?.obs;
   if (itens.length) return { itens, linha: pt ? 'Esta tarefa está com:' : 'This task has:', obs };
-  return { itens, linha: alvo ? (pt ? `Nível ${n}: ${alvo}.` : `Level ${n}: ${alvo}.`) : (pt ? `Esta tarefa está no nível ${n}.` : `This task is at level ${n}.`), obs };
+  return { itens, linha: alvo ? `LV${n}: ${alvo}.` : (pt ? `Esta tarefa está no nível ${n}.` : `This task is at level ${n}.`), obs };
 }

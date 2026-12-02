@@ -59,7 +59,7 @@ describe('nível do hábito', () => {
     expect(passos[0]).toMatchObject({ nivel: 2, atributos: ['duracao'], obs: 'b' });
   });
   it('tooltip do catálogo (sem itens) usa o texto do nível', () => {
-    expect(textoDoNivel({ level: 2 }, false, '3 good things').linha).toBe('Level 2: 3 good things.');
+    expect(textoDoNivel({ level: 2 }, false, '3 good things').linha).toBe('LV2: 3 good things.');
   });
 });
 

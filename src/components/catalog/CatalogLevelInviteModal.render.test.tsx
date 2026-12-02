@@ -60,12 +60,12 @@ describe('CatalogLevelInviteModal — direction=up (dono, 02/12/2026)', () => {
     expect(onAccept).not.toHaveBeenCalled();
     expect(screen.getByRole('dialog')).toBeTruthy();
     expect(screen.getAllByRole('checkbox')).toHaveLength(3);
-    expect(screen.getByRole('button', { name: 'Subir para o nível 2' }).hasAttribute('disabled')).toBe(true); // sem item marcado
-    fireEvent.click(screen.getByLabelText('Aumentar a intensidade'));
-    fireEvent.click(screen.getByLabelText('Aumentar a duração')); // limite 1: troca
-    expect((screen.getByLabelText('Aumentar a intensidade') as HTMLInputElement).checked).toBe(false);
+    expect(screen.getByRole('button', { name: 'Subir para LV2' }).hasAttribute('disabled')).toBe(true); // sem item marcado
+    fireEvent.click(screen.getByLabelText(/Aumentar a intensidade/));
+    fireEvent.click(screen.getByLabelText(/Aumentar a duração/)); // limite 1: troca
+    expect((screen.getByLabelText(/Aumentar a intensidade/) as HTMLInputElement).checked).toBe(false);
     fireEvent.change(screen.getByLabelText(/Observação/), { target: { value: '15 min' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Subir para o nível 2' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Subir para LV2' }));
     expect(onAccept).toHaveBeenCalledWith({ atributos: ['duracao'], obs: '15 min' });
   });
 
@@ -78,7 +78,7 @@ describe('CatalogLevelInviteModal — direction=up (dono, 02/12/2026)', () => {
     fireEvent.click(screen.getByLabelText(/Aumentar a intensidade/));
     fireEvent.click(screen.getByLabelText(/Aumentar a frequência/));
     expect((screen.getByLabelText(/Aumentar a duração/) as HTMLInputElement).disabled).toBe(true);
-    fireEvent.click(screen.getByRole('button', { name: 'Subir para o nível 3' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Subir para LV3' }));
     expect(onAccept).toHaveBeenCalledWith({ atributos: ['intensidade', 'frequencia'], obs: '' });
   });
 
@@ -93,7 +93,7 @@ describe('CatalogLevelInviteModal — direction=up (dono, 02/12/2026)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Sim' }));
     expect(document.querySelector('[data-nivel-plano]')!.textContent).toContain('3 coisas boas, 3x/semana');
     expect(screen.queryByRole('button', { name: 'Duração' })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Subir para o nível 2' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Subir para LV2' }));
     expect(onAccept).toHaveBeenCalledWith({});
   });
 });
