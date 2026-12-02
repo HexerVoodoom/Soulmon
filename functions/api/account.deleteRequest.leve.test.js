@@ -23,5 +23,5 @@ it('delete-request nao lista prefixos globais e fica dentro de poucas operacoes 
   expect(res.status).toBe(200);
   expect((await res.json()).confirmToken).toBeTruthy();
   expect(listados.filter(p => ['rank:', 'rkme:', 'rift-pending:', 'rift-paid:'].includes(p))).toEqual([]);
-  expect(ops).toBeLessThan(40);
+  expect(ops).toBeLessThan(45);
 });

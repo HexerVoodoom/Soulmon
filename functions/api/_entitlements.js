@@ -443,6 +443,14 @@ export function isMemberActive(ent, now = Date.now()) {
   return subChains(ent).some(s => MEMBER_SKUS.includes(s.product) && Number(s.until) > now);
 }
 
+/** Estados em que a Google VAI cobrar de novo (renovação ligada). CANCELADA com período pago não conta: não renova. */
+const SUB_RENOVA = new Set(['SUBSCRIPTION_STATE_ACTIVE', 'SUBSCRIPTION_STATE_IN_GRACE_PERIOD']);
+
+/** Há um plano `soulmon_member_*` vigente que AINDA RENOVA? É o que impede excluir a conta (a exclusão não cancela na Google). Pura. */
+export function subscriptionRenews(ent, now = Date.now()) {
+  return subChains(ent).some(s => MEMBER_SKUS.includes(s.product) && Number(s.until) > now && SUB_RENOVA.has(s.state));
+}
+
 /** Folga entre o fim de um período e o começo do próximo sem quebrar a sequência (`since`). */
 export const SUB_STREAK_GAP_MS = 3 * 24 * 60 * 60 * 1000;
 const SUB_CHAINS_MAX = 20;
