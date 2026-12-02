@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react';
 import type { Language } from '../utils/i18n';
 import { Icon } from './ui/Icon';
+import { formatarData, localeAtivo } from '../utils/formato';
 import {
   effortOf,
   isHaunted,
@@ -112,7 +113,7 @@ export function TaskMeta({ task, now, language, onPostponeNudge, hideDefaultEffo
           style={sm2Tag}
           title={isPt ? `Prazo: ${due.toLocaleDateString('pt-BR')}` : `Deadline: ${due.toLocaleDateString('en-US')}`}
         >
-          {due.toLocaleDateString(isPt ? 'pt-BR' : 'en-US', { weekday: 'short', month: 'short', day: 'numeric' })}
+          {formatarData(due, { weekday: 'short', month: 'short', day: 'numeric' }, localeAtivo(isPt))}
         </span>
       )}
 

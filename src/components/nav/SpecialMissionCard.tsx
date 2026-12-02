@@ -4,6 +4,7 @@ import { sm2Hint } from '../form/FormKit';
 import { SPECIAL_MISSION_GAUGE_WEIGHT, type SpecialMissionKind, type SpecialMissionState } from '../../utils/specialMissions';
 import { MissionCard, type MissionEntry } from './MissionCard';
 import { tx } from '../../utils/i18n';
+import { formatarNumero, localeAtivo } from '../../utils/formato';
 
 /**
  * MISSÃO ESPECIAL DO DIA (REGISTRO §106) — apresentação pura. Superfície nova nasce MUDA (nenhum som), sem Resgatar (o gauge é
@@ -11,7 +12,7 @@ import { tx } from '../../utils/i18n';
  */
 export function specialMissionCopy(kind: SpecialMissionKind, done: boolean, language: Language, goal: number): { title: string; desc: string } {
   const pt = language === 'pt-BR';
-  const g = goal.toLocaleString(pt ? 'pt-BR' : 'en-US');
+  const g = formatarNumero(goal, undefined, localeAtivo(pt));
   const turn = tx('Conta na virada do dia.', 'It counts at the turn of the day.');
   if (kind === 'steps') {
     return done

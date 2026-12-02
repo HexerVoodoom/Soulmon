@@ -12,6 +12,7 @@ import { useRiftTalents } from '../../contexts/useTalentBonus';
 import { minigameBitsCap, minigameBitsToday } from '../../utils/currencies';
 import { playerDayKey } from '../../utils/playerDay';
 import { tx } from '../../utils/i18n';
+import { formatarNumero, localeAtivo } from '../../utils/formato';
 
 /**
  * A BARRINHA DO TOPO (24/11/2026, P2 + arte da P6): faixa fina FIXA no topo do Mapa e dos prédios (`AreaSheet`).
@@ -39,7 +40,7 @@ export const TopStatusBarContext = createContext<TopStatusBarData | null>(null);
 /** Valor grande abreviado: `99999` → `99k`, `1234` → `1.2k` (PT: `1,2k`). Abaixo de `de` devolve o número inteiro com milhar. */
 export function abreviar(n: number, language: Language, de = 1000): string {
   const v = Math.max(0, Math.floor(n));
-  if (v < de) return v.toLocaleString(language);
+  if (v < de) return formatarNumero(v, undefined, localeAtivo(language === 'pt-BR'));
   const k = v / 1000;
   const txt = k >= 10 ? String(Math.floor(k)) : (Math.floor(k * 10) / 10).toFixed(1).replace(/\.0$/, '');
   return `${language === 'pt-BR' ? txt.replace('.', ',') : txt}k`;

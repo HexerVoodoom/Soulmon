@@ -28,6 +28,7 @@ let extraLookup: Lookup | null = null;
 
 /** O `App` chama no render, antes dos filhos. */
 export function setTxLanguage(language: Language): void { txLanguage = language; }
+export const getTxLanguage = (): Language => txLanguage;
 /** Ativo (só dev/flag), o idioma extra vence PT e EN. `null` desliga. */
 export function setExtraLookup(lookup: Lookup | null): void { extraLookup = lookup; }
 export const txKey = (en: string, ctx?: string): string => (ctx ? `${en}##${ctx}` : en);

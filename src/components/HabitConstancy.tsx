@@ -11,6 +11,7 @@ import {
 } from '../utils/habitRhythm';
 import { Icon } from './ui/Icon';
 import { InfoTip } from './ui/InfoTip';
+import { formatarData, localeAtivo } from '../utils/formato';
 
 /**
  * O INDICADOR DE CONSTÂNCIA DE UM HÁBITO
@@ -147,7 +148,7 @@ export function ConstancyWindow({ rhythm, now, language, hideMetrics = false }: 
   const total = window || CONSTANCY_WINDOW_DAYS;
   const days = windowDays(now);
   const dayLabel = (day: Date, state: DotState) => {
-    const d = day.toLocaleDateString(isPt ? 'pt-BR' : 'en-US', { weekday: 'short', day: 'numeric' });
+    const d = formatarData(day, { weekday: 'short', day: 'numeric' }, localeAtivo(isPt));
     const s =
       state === 'done'
         ? isPt ? 'feito' : 'done'

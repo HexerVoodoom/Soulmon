@@ -19,7 +19,7 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 **Persistência (save, conta, storage)** — [`accountData.ts`](#srcutilsaccountdatats), [`auth.ts`](#srcutilsauthts), [`cloudSave.ts`](#srcutilscloudsavets), [`consent.ts`](#srcutilsconsentts), [`playerDay.ts`](#srcutilsplayerdayts), [`safeStorage.ts`](#srcutilssafestoragets), [`serverConfig.ts`](#srcutilsserverconfigts), [`storageKeys.ts`](#srcutilsstoragekeysts)
 **Push e notificações** — [`notifications.ts`](#srcutilsnotificationsts), [`pushPriming.ts`](#srcutilspushprimingts), [`vapid.ts`](#srcutilsvapidts)
 **Comunidade e chat** — [`chatKeywords.ts`](#srcutilschatkeywordsts), [`chatSafety.ts`](#srcutilschatsafetyts), [`community.ts`](#srcutilscommunityts)
-**Utilidades gerais** — [`aiClient.ts`](#srcutilsaiclientts), [`audioFile.ts`](#srcutilsaudiofilets), [`chatErrorCopy.ts`](#srcutilschaterrorcopyts), [`i18n.ts`](#srcutilsi18nts), [`i18nLoader.ts`](#srcutilsi18nloaderts), [`i18nPseudo.ts`](#srcutilsi18npseudots), [`idiomaVivo.tsx`](#srcutilsidiomavivotsx), [`idiomas.ts`](#srcutilsidiomasts), [`telemetry.ts`](#srcutilstelemetryts), [`tzOffset.ts`](#srcutilstzoffsetts), [`weekdays.ts`](#srcutilsweekdaysts)
+**Utilidades gerais** — [`aiClient.ts`](#srcutilsaiclientts), [`audioFile.ts`](#srcutilsaudiofilets), [`chatErrorCopy.ts`](#srcutilschaterrorcopyts), [`formato.ts`](#srcutilsformatots), [`i18n.ts`](#srcutilsi18nts), [`i18nLoader.ts`](#srcutilsi18nloaderts), [`i18nPseudo.ts`](#srcutilsi18npseudots), [`idiomaVivo.tsx`](#srcutilsidiomavivotsx), [`idiomas.ts`](#srcutilsidiomasts), [`telemetry.ts`](#srcutilstelemetryts), [`tzOffset.ts`](#srcutilstzoffsetts), [`weekdays.ts`](#srcutilsweekdaysts)
 
 ## Módulos (ordem alfabética)
 
@@ -1827,6 +1827,12 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 **Chamado por:** `src/App.tsx` (intersticial `catalogLevelInvite`).
 **Régua:** `src/utils/catalogLevelSignal.test.ts`.
 
+### `src/utils/formato.ts`
+**Dono de:** a formatação por idioma com `Intl` (número, data, hora, lista, plural), com cache de instâncias por locale+opções. `localeAtivo()` = idioma extra ativo (`<html data-locale>`) > `pt-BR` se o app está em PT > `en-US`.
+**Exports:** `localeAtivo(pt?)`, `formatarNumero`, `formatarData`, `formatarHora`, `formatarLista`, `escolherPlural`.
+**Chamado por:** telas e utils que antes usavam `toLocale*`/`Intl` com `'pt-BR' : 'en-US'` (BirthCard, StepsCard, GuildSheet, TopStatusBar, groveLocal, backupRestore e outros).
+**Régua:** `formato.test.ts` (pt-BR, en-US, es-419, ja-JP, zh-Hans, zh-Hant e paridade PT/EN com `toLocale*`).
+
 ### `src/utils/i18n.ts`
 **Dono de:** As traduções PT-BR/EN de toda a UI e o resolvedor de idioma inicial.
 **Exports:**
@@ -1834,7 +1840,7 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 - `function resolveLanguage(stored: string | null): Language` — Idioma inicial: o que o usuário escolheu, senão o do aparelho. Ponto ÚNICO dessa decisão.
 - `Translations` (interface)
 - `translations` — tabela/dado de configuração (ver código; 41+ linhas).
-- `tx(pt, en, ctx?)`, `pick(item, campo)`, `txKey`, `setTxLanguage`, `setExtraLookup` — texto inline com idiomas extras (o inglês é a chave; sem tradução cai no inglês). `pt`/`en` literais.
+- `tx(pt, en, ctx?)`, `pick(item, campo)`, `txKey`, `setTxLanguage`, `getTxLanguage`, `setExtraLookup` — texto inline com idiomas extras (o inglês é a chave; sem tradução cai no inglês). `pt`/`en` literais.
 - `function useTranslation(language: Language)` — As traduções do idioma dado (`translations[language]`).
 - `function getLanguageName(language: Language): string` — Nome do idioma em prosa ('Português'/'English').
 - `function getLanguageFlag(language: Language): string` — Emoji de bandeira do idioma.

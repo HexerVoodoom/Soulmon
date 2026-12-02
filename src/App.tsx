@@ -632,6 +632,7 @@ import type { CreateAction } from './utils/chatActions';
 import { WakeToEnterProvider } from './components/WakeToEnter';
 import { CreateChoicePopup } from './components/CreateChoicePopup';
 import { HabitOverRecommendedPopup } from './components/HabitOverRecommendedPopup';
+import { formatarData, localeAtivo } from './utils/formato';
 const EvoBanner = lazy(() => import('./components/EvoBanner'));
 const getGuildWarReplay = (...a: Parameters<typeof import('./utils/community').getGuildWarReplay>) => import('./utils/community').then(m => m.getGuildWarReplay(...a));
 const fetchEvoFeed = () => import('./utils/community').then(m => m.getEvoFeed());
@@ -3160,9 +3161,9 @@ export default function App() {
       text: language === 'pt-BR' ? text.pt : text.en,
       // A data do marco: marco é permanente, e a data é o que o torna memória
       // em vez de notificação.
-      dateLabel: new Date().toLocaleDateString(language === 'pt-BR' ? 'pt-BR' : 'en-US', {
+      dateLabel: formatarData(new Date(), {
         day: 'numeric', month: 'long', year: 'numeric',
-      }),
+      }, localeAtivo(language === 'pt-BR')),
       reducedMotion: movimentoReduzido,
     });
   }, [gameState, language, falar]);

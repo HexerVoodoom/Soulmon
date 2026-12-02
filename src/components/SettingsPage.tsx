@@ -35,6 +35,7 @@ import { MealRhythmRows } from './MealRhythmRows';
 import { requestOpenFrameShop } from '../utils/frameShopNav';
 import type { MealRhythmSettings } from '../utils/mealRhythm';
 import type { SoulmonVoiceMode } from '../utils/soulmonCharacter';
+import { formatarData, localeAtivo } from '../utils/formato';
 
 
 /**
@@ -298,7 +299,7 @@ export function SettingsPage({
   const saveId = readLocal(STORAGE_KEYS.SAVE_ID);
   const lastSyncRaw = readLocal(STORAGE_KEYS.LAST_CLOUD_SYNC);
   const lastSyncLabel = lastSyncRaw
-    ? new Date(lastSyncRaw).toLocaleString(isPt ? 'pt-BR' : 'en-US', { dateStyle: 'short', timeStyle: 'short' })
+    ? formatarData(new Date(lastSyncRaw), { dateStyle: 'short', timeStyle: 'short' }, localeAtivo(isPt))
     : null;
 
   // Timers dos avisos num ref: copiar 2x não encurta o "copiado", e o "erro" de
