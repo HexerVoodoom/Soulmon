@@ -1,6 +1,6 @@
 # S38b — Dungeon: combate só nos boss + minigame de planejamento (inspirado no "Dolly")
 
-> Status: **PROPOSTA para o dono (02/12/2026), sem código.** Origem: pedido do dono de 26/11 (BACKLOG-PRODUTO S38b).
+> Status: **DECIDIDO pelo dono em modal (02/12/2026)** — ver §3. (a) aprovado; (b) aguarda as regras do Dolly. Origem: pedido do dono de 26/11 (BACKLOG-PRODUTO S38b).
 
 ## 0. Aviso honesto sobre o Dolly
 
@@ -28,7 +28,7 @@ Hoje a descida (`utils/dungeonIdle.ts`) tem 6 lutas por andar a cada 4 s, e o Ri
 - Escopo técnico: componente novo + função pura de simulação (determinística por semente, para teste), sem save novo (melhor pontuação pode reaproveitar o contador de recordes dos jogos). PT+EN.
 - Fora do escopo: ranking, PvP, loja, arte nova de criatura.
 
-## 3. Decisões do dono (modal)
-1. (a) Fazer a versão "só apresentação" da §1? (recomendado: sim)
-2. (b) Seguir com a mecânica própria da §2 sem as regras reais do Dolly, ou o dono descreve as regras? (recomendado: seguir própria; nome provisório)
-3. (b) Teto de recompensa 20 Bits/sessão dentro dos 75/dia da categoria? (recomendado: sim)
+## 3. Decisões do dono (modal, 02/12/2026)
+1. **(a) FAZER**: lutas 1–5 do andar em lote, só a 6ª/mini-boss com combate na tela, linha de progresso, teste de paridade. PR próprio, captura antes do merge, sem auto-merge.
+2. **(b) NÃO construir o Redil ainda**: o dono vai descrever as regras do Dolly; a §2 vira rascunho até elas chegarem.
+3. **Recompensa OK**: 2 Bits por criatura presa, máx. 20 Bits/sessão, dentro dos 75/dia da categoria, só Bits.
