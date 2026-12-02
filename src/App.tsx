@@ -110,6 +110,7 @@ import { weeklyBonusActivityToday, weeklyRetro, needsWeeklyRetro, makeWeeklyBonu
 import { glitchtamaDiasRestantes, glitchtamaExpiraEm, glitchtamaBuffAtivo } from './utils/glitchtamaBuff';
 import { type Language, useTranslation, resolveLanguage, setTxLanguage } from './utils/i18n';
 import { TelasPorIdioma, useVersaoIdioma } from './utils/idiomaVivo';
+import { idiomaEfetivo } from './utils/idiomas';
 import { SoulmonWidget, widgetOwnSpriteUrl, widgetPetName, widgetPetLine, widgetGroveStage, widgetNextTask, widgetDayEndsAt, widgetBgId, widgetTaskList, readWidgetEvents, ackWidgetEvents } from './plugins/SoulmonWidgetPlugin';
 import { applyWidgetEvents, sanitizeApplied, sanitizeWidgetEvents, type WidgetDrainResult } from './utils/widgetEvents';
 import { unlockedAchievements, unlockedLevelKeys, achievementLevels, achievementOfKey, achievementPointsTotal, settleAchievements, contarEvolucao, ACHIEVEMENT_LABELS } from './utils/achievements';
@@ -1461,10 +1462,11 @@ export default function App() {
   );
   // Idioma inicial resolvido em utils/i18n.ts (mesma função usada no
   // onboarding, para as duas telas nunca discordarem).
-  const [language, setLanguage] = useState<Language>(
+  const [languageBase, setLanguage] = useState<Language>(
     () => resolveLanguage(readLocal(STORAGE_KEYS.LANGUAGE)),
   );
   useVersaoIdioma(); // troca de idioma extra ao vivo: re-renderiza o App (o texto do próprio corpo) e remonta as telas
+  const language: Language = idiomaEfetivo(languageBase, document.documentElement.dataset.locale); // extra ativo => EN; a preferência (languageBase/storage) fica intacta
   setTxLanguage(language); // no render, para os filhos já lerem o idioma certo em `tx()`
   // `<html lang>` acompanha o idioma do app (QA L09-01): leitor de tela e
   // hifenização escolhem a voz/regra pelo atributo, e o HTML nasce `en`.
