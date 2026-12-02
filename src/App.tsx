@@ -97,7 +97,7 @@ const NotificationManager = lazy(() => import('./components/NotificationManager'
 import { crossingsTouchMap, missionMark, strollLineState, claimStroll } from './utils/travessiasSave';
 import { clearLegacy, loadLegacyEntries, mergeEntries, type CadernoEntry } from './utils/cadernoSave';
 import { carregarHomeSkin } from './utils/homeSkinCarga';
-import { HOME_SKINS_ATIVAS, applyHomeSkinBuy, applyHomeSkinEquip, homeSkinAplicada, homeSkinBuyRefusal, homeSkinsDoJogador } from './utils/homeSkin';
+import { HOME_SKINS_ATIVAS, HOME_SKIN_PADRAO, applyHomeSkinBuy, applyHomeSkinEquip, homeSkinAplicada, homeSkinBuyRefusal, homeSkinsDoJogador } from './utils/homeSkin';
 import type { HomeSkinsPanel } from './components/mercado/SkinShelf';
 import { sanitizeEquippedFrame } from './utils/frames';
 import { CROSSINGS_EMPTY, HOME_REGION, type CrossingsState } from './types/travessias';
@@ -5588,7 +5588,7 @@ export default function App() {
   const handleHomeSkinEquip = useCallback((id: string | null) => setGameState(prev => applyHomeSkinEquip(prev, id)), [setGameState]);
   const skinDaHome = homeSkinAplicada(gameState);
   const painelSkins: HomeSkinsPanel | undefined = HOME_SKINS_ATIVAS
-    ? { posse: [...homeSkinsDoJogador(gameState)], equipada: skinDaHome?.id ?? null, onBuy: handleHomeSkinBuy, onEquip: handleHomeSkinEquip }
+    ? { posse: [...homeSkinsDoJogador(gameState)], equipada: skinDaHome?.id ?? HOME_SKIN_PADRAO, onBuy: handleHomeSkinBuy, onEquip: handleHomeSkinEquip }
     : undefined;
   useEffect(() => {
     const el = document.documentElement;
