@@ -4,7 +4,10 @@ import {
 } from './form/FormKit';
 import { Icon } from './ui/Icon';
 import { InfoTip } from './ui/InfoTip';
+import { toast } from 'sonner';
 import { Language, useTranslation, getLanguageName } from '../utils/i18n';
+import { trocarIdiomaExtra } from '../utils/i18nLoader';
+import { idiomasDoSeletor, lerIdiomaExtra } from '../utils/idiomas';
 import { readFlag, readFlagOr, readLocal, writeFlag, writeLocal } from '../utils/safeStorage';
 import { isVibrateOn, setVibrateOn } from '../utils/focoTimer';
 import { AccountSection } from './AccountSection';
@@ -269,6 +272,17 @@ export function SettingsPage({
   const [musica, setMusica] = useState(() => musicaPreferida());
   const isPt = language === 'pt-BR';
   const t = useTranslation(language);
+  const idiomasExtras = idiomasDoSeletor();
+  const [idiomaExtra, setIdiomaExtra] = useState(lerIdiomaExtra);
+  const deixarIdiomaExtra = (l: Language) => {
+    setIdiomaExtra(null);
+    void trocarIdiomaExtra(null, undefined, l);
+  };
+  const escolherIdiomaExtra = async (codigo: string) => {
+    const r = await trocarIdiomaExtra(codigo);
+    if (r.ok) setIdiomaExtra(codigo);
+    else toast.error(isPt ? 'Não deu para carregar esse idioma. Seguimos no atual.' : 'Could not load that language. Staying on the current one.');
+  };
 
   const [copied, setCopied] = useState(false);
   const [restoreInput, setRestoreInput] = useState('');
@@ -555,7 +569,10 @@ export function SettingsPage({
           <span className="sm2-conta-rg-lb" id="sm-conta-lang-lb">{t.settings.language}</span>
           <div role="radiogroup" aria-labelledby="sm-conta-lang-lb" className="sm2-conta-rg-seg">
             {(['en-US', 'pt-BR'] as Language[]).map(l => (
-              <Segment key={l} tonal selected={language === l} onSelect={() => onChangeLanguage(l)} label={getLanguageName(l)} />
+              <Segment key={l} tonal selected={language === l && !idiomaExtra} onSelect={() => { if (idiomaExtra) deixarIdiomaExtra(l); onChangeLanguage(l); }} label={getLanguageName(l)} />
+            ))}
+            {idiomasExtras.map(i => (
+              <Segment key={i.codigo} tonal selected={idiomaExtra === i.codigo} onSelect={() => { void escolherIdiomaExtra(i.codigo); }} label={i.nome} />
             ))}
           </div>
         </div>

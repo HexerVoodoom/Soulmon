@@ -7408,3 +7408,11 @@ O gauge de evolução passa de 30/45/60 para **55/135/200** (rookie/champion/ult
 **§P5-NATAL-PREMIUM-2 (dono, modal, 01/12/2026):** árvore acesa também no escuro; árvore e pisca com luzes alternando (quadros derivados da arte; movimento reduzido = arte parada); pisca maior e atrás do pet; assinatura anterior ao evento vale; **reembolso remove** os três itens (aviso de estorno ou revogação da Play numa assinatura que existia no evento, sem outra que o cubra). Cancelar ou vencer não tira. Só conta estorno cujo período (fim do período menos a duração do plano) cruza o evento; estorno de outro mês não tira. **Limite:** reembolso parcial conta como estorno. **Falsifica:** jogador que não foi reembolsado perder item.
 
 **§P5-CHROMA-1 (dono, 01/12/2026):** vão enclausurado com a cor do fundo (asa, alça de sino) é fundo; o modo conectado só preserva verde de outro tom, e só quando salva mais que 0,2% do corpo. **Falsifica:** sprite com detalhe legítimo na cor exata do fundo ficar furado.
+
+## §P-PESADELO-ARTE (emenda 01/12/2026, tarde) — duas artes, dois lugares
+
+Depois do #1447 o dono aprovou uma arte NOVA de entrada, `loading-pesadelo.webp` (#1456): o Pesadelo tem de novo tela de loading própria (tela cheia, via `EntradaCombate`). A `popup-pesadelo-v3.webp` fica só nos modais de convite e fim de luta. A frase "a entrada volta ao loading de antes do #1405" acima vale só até o #1456.
+
+## §P-GUERRA-RESULTADO — Resultado da Guerra de Clãs em duas linhas (01/12/2026, #1444, dono)
+
+Frase do resultado (sem o nome do rival na vitória) e "Recompensa: {n} de seiva" na 2ª linha; `n` = `WAR_PTS` × tamanho do esquadrão; marcas dos duelos em linha. Perder nunca rende zero. `WAR_PTS` saiu de `_guerra.js` para `_guerraPts.js` (um `.d.ts` parcial escondia o resto do módulo e quebrava o deploy).
