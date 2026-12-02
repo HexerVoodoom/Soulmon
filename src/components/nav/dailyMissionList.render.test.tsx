@@ -54,7 +54,7 @@ describe('DailyMissionList na aba Diárias', () => {
     const li = document.querySelector(`[data-daily-mission="${alvo.id}"]`)!;
     expect(li.getAttribute('data-status')).toBe('ready');
     const btn = li.querySelector('button')!;
-    expect(btn.textContent).toBe('Claim');
+    expect(btn.textContent).toMatch(/Claim$/);
     fireEvent.click(btn);
     expect(onClaim).toHaveBeenCalledWith(alvo.id);
     const pago = claimDaily({ dailyMissions: pronta, buildingQuests: undefined }, DAY, 1, alvo.id).state;
@@ -124,7 +124,7 @@ describe('aba Conquistas: resgate explícito, a compra segue no Mercado', () => 
     expect(painel.querySelector('[data-claim-mission]')).toBeNull();
     rerender(mkC([], onClaim));
     const claim = painel.querySelector('[data-claim-mission="mission-mega"]') as HTMLButtonElement;
-    expect(claim.textContent).toBe('Claim');
+    expect(claim.textContent).toMatch(/Claim$/);
     for (const b of painel.querySelectorAll('button')) expect(b.textContent ?? '').not.toMatch(/buy|comprar|equip/i);
     fireEvent.click(claim);
     expect(onClaim).toHaveBeenCalledWith('mission-mega');

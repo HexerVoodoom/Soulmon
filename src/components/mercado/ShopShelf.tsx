@@ -801,8 +801,8 @@ export function WeeklyMissionList({ language, weeklyMissions, onClaimWeekly, nav
                 aria-label={isPt ? `Receber ${mission.emblems} de Honra` : `Claim ${mission.emblems} Honor`}
                 style={{ ...sm2Button('primary', false, 'sm'), whiteSpace: 'nowrap', flex: 'none', gap: 4 }}
               >
-                <HonorIcon size={ICON_TAG} />
-                <span className="sm2-num" style={{ ...emblemStyle, color: 'inherit', fontSize: 'var(--sm2-text-md)' }}>+{mission.emblems}</span>
+                <Icon name="check" size={20} tone="inherit" />
+                {isPt ? 'Resgatar' : 'Claim'}
               </button>
             }
           />

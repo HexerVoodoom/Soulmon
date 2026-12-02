@@ -327,7 +327,7 @@ export function ConquistasSheet({ language, missionProgress, claimed, onClaim, n
                   <Icon name="check_circle" size={24} fill={1} tone="primary" label={isPt ? 'resgatada' : 'claimed'} />
                 ) : done ? (
                   onClaim ? (
-                    <button type="button" data-claim-mission={m.id} style={sm2Button('primary', false, 'sm')} onClick={() => onClaim(m.id)}>{tx('Resgatar', 'Claim')}</button>
+                    <button type="button" data-claim-mission={m.id} style={sm2Button('primary', false, 'sm')} onClick={() => onClaim(m.id)}><Icon name="check" size={20} tone="inherit" />{tx('Resgatar', 'Claim')}</button>
                   ) : (
                     <span data-claim-hint style={{ ...sm2Hint, flex: 'none' }}>{tx('Resgate em Missões (!)', 'Claim in Missions (!)')}</span>
                   )

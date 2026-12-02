@@ -28,7 +28,7 @@ describe('cartões das missões do dia: nome, descrição, recompensa e NPC', ()
     expect(li.querySelector('[data-mission-desc]')!.textContent).toBe(m.descPt);
     expect(li.querySelector('[data-mission-reward-text]')!.textContent).toMatch(/\+1 \S+/);
     const g = giverOf(m.npc, 'pt-BR')!;
-    expect(li.querySelector('[data-mission-giver]')!.textContent).toBe(`Com ${g.name}`);
+    expect(li.querySelector('[data-mission-giver]')).toBeNull(); // dono 02/12/2026: sem o texto "Com <NPC>"
     expect(li.querySelector('[data-mission-giver-art]')!.getAttribute('src')).toBe(g.art);
   });
 
@@ -49,7 +49,7 @@ describe('cartões das missões do dia: nome, descrição, recompensa e NPC', ()
     lista(day, 10, 'en-US');
     const li = document.querySelector(`[data-daily-mission="${m.id}"]`)!;
     expect(li.querySelector('[data-mission-reward-text]')!.textContent).toMatch(/\+1 /);
-    expect(li.querySelector('[data-mission-giver]')!.textContent).toMatch(/^From /);
+    expect(li.querySelector('[data-mission-giver]')).toBeNull();
   });
 
   it('TODA missão do dia mostra recompensa e quem a passa (as diárias comuns usam o anfitrião do prédio delas)', () => {
@@ -60,7 +60,7 @@ describe('cartões das missões do dia: nome, descrição, recompensa e NPC', ()
       expect(cards.length).toBe(dailyMissionsFor(d, 10).length);
       for (const c of cards) {
         expect(c.querySelector('[data-mission-reward-text]'), c.getAttribute('data-daily-mission')!).not.toBeNull();
-        expect(c.querySelector('[data-mission-giver]'), c.getAttribute('data-daily-mission')!).not.toBeNull();
+        expect(c.querySelector('[data-mission-giver-art]'), c.getAttribute('data-daily-mission')!).not.toBeNull();
       }
     }
   });

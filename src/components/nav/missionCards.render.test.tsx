@@ -165,14 +165,16 @@ describe('recompensa: só quando PRONTA (dono, 15/10/2026), exceto na lista do D
     expect(card().querySelector('[data-mission-reward-text]')!.textContent).toMatch(/\+1 \S+/);
   });
 
-  it('semanal: não pronta sem "Honra"; pronta mostra "+N" no Resgatar', async () => {
+  it('semanal: a Honra (+N) fica numa PÍLULA sempre (dono, 02/12/2026); pronta troca o "!" pelo botão [✓ Claim]', async () => {
     const mission = semanal('dungeon-runs');
     const { rerender } = render(mk({ initialTab: 'weekly', weekly: [{ mission, count: 0, done: false, claimed: false }] }));
     await waitFor(() => expect(document.querySelector('[data-weekly-mission="dungeon-runs"]')).not.toBeNull(), T);
     const card = () => document.querySelector('[data-weekly-mission="dungeon-runs"]')!;
-    expect(card().textContent).not.toContain(`+${mission.emblems}`);
+    expect(card().querySelector('[data-reward-pill]')!.textContent).toContain(`+${mission.emblems}`);
+    expect(card().querySelector('[data-mission-mark="available"]')).not.toBeNull();
     rerender(mk({ initialTab: 'weekly', weekly: [{ mission, count: mission.target, done: true, claimed: false }] }));
-    expect(card().textContent).toContain(`+${mission.emblems}`);
+    expect(card().querySelector('[data-mission-mark]')).toBeNull();
+    expect([...card().querySelectorAll('button')].pop()!.textContent).toMatch(/Claim$/);
   });
 
   it('primeira vez: recompensa só quando pronta', async () => {
