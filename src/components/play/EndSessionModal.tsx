@@ -1,6 +1,9 @@
 import { ModalSheet } from '../form/FormKit';
 import type { Language } from '../../utils/i18n';
 
+/** Acima da Jornada e da sala de descanso (z 210): sem isso o Sim/Não abria ATRÁS e a tela parecia travada (bug do dono, 02/12/2026). */
+export const JOURNEY_MODAL_Z = 260;
+
 /**
  * Aviso Sim/Não "Deseja encerrar a sessão?" (15.3, dono, opção A): aparece ao tocar em Encerrar (jornada) ou Concluir a missão (descanso).
  * Sim encerra; Não, o ✕ e o Esc mantêm a sessão como está. Tocar na tarefa da jornada pergunta antes se ela foi concluída (`pergunta="tarefa"`);
@@ -11,7 +14,7 @@ export function EndSessionModal({ language, onYes, onNo, pergunta = 'encerrar' }
   const tarefa = pergunta === 'tarefa';
   const titulo = tarefa ? (isPt ? 'Você concluiu essa tarefa?' : 'Did you finish this task?') : (isPt ? 'Deseja encerrar a sessão?' : 'Do you want to end the session?');
   return (
-    <ModalSheet open placement="center" titulo="inline" sobreTelas title={titulo} onClose={onNo} language={language} maxWidth={328}
+    <ModalSheet open placement="center" titulo="inline" sobreTelas zIndex={JOURNEY_MODAL_Z} title={titulo} onClose={onNo} language={language} maxWidth={328}
       footer={(
         <div className="sm2-encerrar-acoes">
           <button type="button" data-end-session-no className="sm2-kit-btn sm2-kit-btn-md sm2-kit-btn-outline" onClick={onNo}>{isPt ? 'Não' : 'No'}</button>

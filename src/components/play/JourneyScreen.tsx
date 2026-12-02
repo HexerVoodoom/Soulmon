@@ -203,7 +203,7 @@ export function JourneyScreen({ language, active, delta, petSprite, lastItems, t
         </div>
         {confirmEnd && p < 1 && <EndSessionModal language={language} onYes={() => { setConfirmEnd(false); onEnd(); }} onNo={() => setConfirmEnd(false)} />}
         {p < 1 && !paused && active.pauses >= JOURNEY_MAX_PAUSES && <p style={{ ...sm2Hint, margin: 0, textAlign: 'center' }}>{isPt ? 'Daqui até o fim, o Soulmon segue direto.' : 'From here to the end, your Soulmon keeps going.'}</p>}
-        {tetoDia && p < 1 && <p data-journey-cap role="status" style={{ ...sm2Hint, margin: 0, textAlign: 'center' }}>{isPt ? 'Teto do dia atingido: os próximos baús vêm vazios. Os itens voltam amanhã.' : "Daily cap reached: the next chests will be empty. Items are back tomorrow."}</p>}
+        {tetoDia && p < 1 && <p data-journey-cap role="status" style={{ ...sm2Hint, margin: 0, textAlign: 'center' }}>{isPt ? 'Teto do dia atingido: os próximos baús rendem só um mimo. O resto volta amanhã.' : "Daily cap reached: the next chests give just a small treat. The rest is back tomorrow."}</p>}
       </section>
       <FocusTaskDock language={language} tasks={tasks} focusId={focusTaskId} onToggleTask={pedirTarefa} onToggleStep={onToggleStep} top={clockBottom} bottom={dockBottom} />
       {askTask && <EndSessionModal language={language} pergunta="tarefa" onNo={() => setAskTask(null)} onYes={() => { onToggleTask(askTask); setAskTask(null); if (p < 1) setConfirmEnd(true); }} />}

@@ -12,7 +12,7 @@ import { VALID_ID } from './_entitlements.js';
 import { recordMissionEvent } from './_missionEvents.js';
 import { clientKey, takeToken, tooManyRequests } from './_rateLimit.js';
 import {
-  JOURNEY_KEYS, JOURNEY_MAX_PAUSES, JOURNEY_MODES, capLoot, chestLoot, completionLoot, emptyLedger, journeyChests, journeyProgress,
+  JOURNEY_KEYS, JOURNEY_MAX_PAUSES, JOURNEY_MODES, capLoot, chestLoot, completionLoot, emptyLedger, floorLoot, journeyChests, journeyProgress,
 } from './_focusJourney.js';
 
 const headers = { 'Cache-Control': 'no-store' };
@@ -56,14 +56,14 @@ function pagar(fj, razao, now, concluir) {
     if (ch.at > p) continue;
     const id = `${fj.sid}:${ch.k}`;
     const r = capLoot(razao, id, chestLoot(fj.seed, ch, fj.keys, fj.env), essenciaDaJornada(razao, fj.sid));
-    if (r.ledger !== razao) { Object.assign(razao, r.ledger); razao.grants[id] = r.granted; }
+    if (r.ledger !== razao) { Object.assign(razao, r.ledger); razao.grants[id] = r.granted.length ? r.granted : floorLoot(fj.seed, ch.k); }
   }
   const doneId = `${fj.sid}:done`;
   if (concluir && p >= 1 && !razao.claims.includes(doneId)) {
     const nth = razao.done + 1;
     const r = capLoot(razao, doneId, completionLoot(fj.seed, nth, fj.env), essenciaDaJornada(razao, fj.sid));
     Object.assign(razao, r.ledger, { done: nth });
-    razao.grants[doneId] = r.granted;
+    razao.grants[doneId] = r.granted.length ? r.granted : floorLoot(fj.seed, 999);
     concluiu = true;
     if (nth === 1) dungeonKeyDay = fj.day;
   }
