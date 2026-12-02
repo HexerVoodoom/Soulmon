@@ -43,7 +43,7 @@ function Casca({ language, onHeartDrop, onExit, onEarn, onExitToMap }: { languag
       <Sonda />
       <button type="button" data-test-toggle onClick={() => setAberta(v => !v)}>toggle</button>
       {aberta && (
-        <DungeonGame
+        <DungeonGame loteDasComuns={false}
           evolutionStage="rookie" language={language} petElement="fogo"
           onEnter={() => ({ ok: true, level: 1, best: 0 })} onLose={() => {}} onHeartDrop={onHeartDrop}
           onGlitchtama={() => {}} onEnemyDefeated={() => {}} onEarnPoints={onEarn ?? (() => {})} onExit={onExit} onExitToMap={onExitToMap}

@@ -39,7 +39,7 @@ afterEach(() => { cleanup(); vi.useRealTimers(); vi.restoreAllMocks(); });
 
 function montar(extra: { onLose?: () => void; onEnemyDefeated?: () => void; language?: 'pt-BR' | 'en-US' } = {}) {
   return renderWithCss(
-    <DungeonGame
+    <DungeonGame loteDasComuns={false}
       evolutionStage="rookie"
       language={extra.language ?? 'pt-BR'}
       petElement="fogo"

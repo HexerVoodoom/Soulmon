@@ -70,6 +70,7 @@ import { useGroupBattle, type GroupRound, type GroupScene } from './games/useGro
 import { RING_TAG, DODGE_TAG, PERSONAL_TAG } from './games/pveTags';
 import { buildRunScenes, DUNGEON_SCENES, type DungeonScene } from '../utils/dungeonScenes';
 import { elementoDaCamada } from '../utils/dungeonElementos';
+import { resolverLote } from '../utils/dungeonLote';
 import { isMiniBossFight, riftFloorName, riftSetOfLayer } from '../utils/riftSets';
 import { tileElementName } from '../utils/match3Pvp';
 import { DungeonPotionsModal } from './DungeonPotionsModal';
@@ -151,7 +152,7 @@ const PANEL: CSSProperties = {
 };
 
 // ── Game ───────────────────────────────────────────────────────────────────
-export function DungeonGame({ evolutionStage, demoCharacterId, petElement, skills, profissao, profissaoNome, language, onEnter, onLose, onHeartDrop, onGlitchtama, onFloorCleared, onRunEnd, onEnemyDefeated, onEnemySeen, onEarnPoints, onExit, onExitToMap, onOpenRiftMap, autoStart = false, bits = 0, onSpendBits, rankSaveId }: {
+export function DungeonGame({ evolutionStage, demoCharacterId, petElement, skills, profissao, profissaoNome, language, onEnter, onLose, onHeartDrop, onGlitchtama, onFloorCleared, onRunEnd, onEnemyDefeated, onEnemySeen, onEarnPoints, onExit, onExitToMap, onOpenRiftMap, autoStart = false, loteDasComuns = true, bits = 0, onSpendBits, rankSaveId }: {
   evolutionStage: string;
   /** Modo demo (utils/monetization.ts): personagem pré-pronto — sobrepõe o sprite do pet (nunca dos inimigos). */
   demoCharacterId?: string;
@@ -208,6 +209,8 @@ export function DungeonGame({ evolutionStage, demoCharacterId, petElement, skill
   onOpenRiftMap?: () => void;
   /** "Entrar no Rift" (pedido do dono, 16/11/2026): larga a descida sozinha, do ponto onde parou (`riftStartLayer`), sem o lobby nem 2º toque. Só com o piso de HP e a energia em dia; senão fica no lobby, que diz o porquê. */
   autoStart?: boolean;
+  /** S38b(a): as lutas comuns do andar em lote, só a última na tela. Os testes de cena antigos desligam para exercitar a luta inteira. */
+  loteDasComuns?: boolean;
 }) {
   // Música (11/10/2026): na masmorra toca o "Stone Hall Combat" (se o interruptor "Música" está ligado; 19/10/2026). Abrir o jogo é o gesto do jogador.
 
@@ -731,6 +734,31 @@ export function DungeonGame({ evolutionStage, demoCharacterId, petElement, skill
   };
   const avancarRef = useRef(avancar);
   avancarRef.current = avancar;
+
+  /* S38b(a) (dono, 02/12/2026): só a ÚLTIMA luta da escada (a 6ª, e o mini-boss do conjunto) abre o combate na tela. As anteriores
+     entram aqui, em lote, pela MESMA conta da descida fora do app (`resolverLote`); o HUD já mostra "luta N de 6" como linha de progresso. */
+  const loteFeitoRef = useRef('');
+  useEffect(() => {
+    if (!loteDasComuns || phase !== 'fight' || pausado || reviveOffer || enemies.length === 0 || enemyIdx >= enemies.length - 1) return;
+    const chave = `${floor}:${enemyIdx}:${runSeedRef.current}`;
+    if (loteFeitoRef.current === chave) return; // StrictMode/re-render: o lote desta posição corre UMA vez
+    loteFeitoRef.current = chave;
+    const list = enemies;
+    const r = resolverLote(jogadorRef.current, list, enemyIdx, runSeedRef.current, hpCarryRef.current, energyCarryRef.current);
+    for (let k = 0; k < r.wins; k++) {
+      enemyIdxRef.current = enemyIdx + k;
+      hpCarryRef.current = r.hp; energyCarryRef.current = r.en; // o estado final (cada vitória credita pelo `defeatEnemy`)
+      defeatEnemy();
+    }
+    if (r.lost) { aoFimRef.current(r.lost); return; }
+    hpCarryRef.current = r.hp; energyCarryRef.current = r.en;
+    setHpFrac(r.hp); salvarHp(r.hp);
+    enterEnemy(list, list.length - 1);
+    gravarAway(floor, list.length - 1);
+    setPhase('fight');
+    if (r.wins > 0) setRewardMsg(isPt ? `${r.wins} lutas resolvidas em lote` : `${r.wins} fights auto-resolved`);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loteDasComuns, phase, pausado, reviveOffer, enemies, enemyIdx, floor]);
 
   /** Põe a tela na posição de um registro `dungeonAway` (a descida que seguiu sozinha enquanto o jogador estava fora). */
   const posicionar = (a: DungeonAway, hp: number) => {

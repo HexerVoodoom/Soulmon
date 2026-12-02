@@ -15,7 +15,7 @@ function montar(save: Record<string, unknown>, autoStart: boolean) {
   localStorage.setItem(STORAGE_KEYS.GAME_STATE, JSON.stringify({ energyPoints: 12, ...save }));
   return renderWithCss(
     <GameStateProvider>
-      <DungeonGame
+      <DungeonGame loteDasComuns={false}
         evolutionStage="rookie" language="pt-BR" petElement="fogo" autoStart={autoStart}
         onEnter={() => ({ ok: true, level: 1, best: 0 })} onLose={() => {}} onHeartDrop={() => false}
         onGlitchtama={() => {}} onEnemyDefeated={() => {}} onEarnPoints={() => {}} onExit={() => {}}
