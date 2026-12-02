@@ -66,7 +66,8 @@ describe('skins da Home — compra e equipar', () => {
     expect(eq.equippedHomeSkin).toBe('rosa');
     expect(homeSkinAplicada(eq, true)?.id).toBe('rosa');
     expect(applyHomeSkinEquip(eq, null, true).equippedHomeSkin).toBeNull();
-    // save forjado com uma skin que não é do jogador: a Home não a desenha
-    expect(homeSkinAplicada({ ...base, equippedHomeSkin: 'vitral' }, true)).toBeUndefined();
+    // save forjado com uma skin que não é do jogador: a Home cai na Rosa (padrão)
+    expect(homeSkinAplicada({ ...base, equippedHomeSkin: 'vitral' }, true)?.id).toBe('rosa');
+    expect(homeSkinAplicada({ ...base }, true)?.id).toBe('rosa');
   });
 });
