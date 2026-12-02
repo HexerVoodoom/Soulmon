@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Icon } from '../ui/Icon';
 import { BitsAmount } from '../ui/BitsAmount';
 import { sm2Button, sm2Hint, sm2Text } from '../form/FormKit';
-import { HOME_SKINS, type HomeSkin } from '../../utils/homeSkin';
+import { HOME_SKINS_VISIVEIS as HOME_SKINS, type HomeSkin } from '../../utils/homeSkin';
 import { ACHIEVEMENT_LABELS } from '../../utils/achievements';
 import { HOME_SKIN_THUMBS } from '../../utils/homeSkinArt';
 import type { Language } from '../../utils/i18n';

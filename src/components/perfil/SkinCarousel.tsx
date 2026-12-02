@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Icon } from '../ui/Icon';
-import { HOME_SKINS, type HomeSkin } from '../../utils/homeSkin';
+import { HOME_SKINS_VISIVEIS as HOME_SKINS, type HomeSkin } from '../../utils/homeSkin';
 import { HOME_SKIN_THUMBS } from '../../utils/homeSkinArt';
 import type { Language } from '../../utils/i18n';
 

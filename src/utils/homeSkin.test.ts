@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import * as srv from '../../functions/api/_homeSkins.js';
 import {
-  HOME_SKINS, HOME_SKIN_IDS, homeSkinsDoJogador, homeSkinAplicada, homeSkinBuyRefusal, applyHomeSkinBuy, applyHomeSkinEquip,
+  HOME_SKINS, HOME_SKINS_VISIVEIS, HOME_SKIN_IDS, homeSkinsDoJogador, homeSkinAplicada, homeSkinBuyRefusal, applyHomeSkinBuy, applyHomeSkinEquip,
   sanitizeEquippedHomeSkin, sanitizeOwnedHomeSkins,
 } from './homeSkin';
 
@@ -79,11 +79,18 @@ describe('skins da Home — compra e equipar', () => {
 describe('skins da Home — tabela de preços do dono (02/12/2026)', () => {
   it('loja a 3.000 Bits, exceto a Minimal (300); conquistas e grátis como decidido', () => {
     const preco = Object.fromEntries(HOME_SKINS.filter(k => k.origin === 'shop').map(k => [k.id, k.price]));
-    expect(preco).toEqual({ minimal: 300, floresta: 3000, aquario: 3000, 'pixel-retro': 3000, origami: 3000, kawaii: 3000, lofi: 3000, 'pc-bege': 3000, esports: 3000 });
+    expect(preco).toEqual({ minimal: 300, floresta: 3000, aquario: 3000, 'pixel-retro': 3000, kawaii: 3000, lofi: 3000, 'pc-bege': 3000, esports: 3000 });
     const conquista = Object.fromEntries(HOME_SKINS.filter(k => k.origin === 'achievement').map(k => [k.id, k.achievementId]));
     expect(conquista).toEqual({ 'palacio-celeste': 'mega-form', 'handheld-dmg': 'dex-base-all', cobre: 'habit-66', 'pedra-runica': 'dungeon-10', 'cristal-neon': 'tournament-champion' });
     expect(HOME_SKINS.filter(k => k.origin === 'free').map(k => k.id).sort()).toEqual(['egirl', 'rosa', 'win98']);
     expect(HOME_SKINS.find(k => k.id === 'win98')?.freeVia).toBe('perfect-day');
+    // Origami: guardada para evento temático futuro — no catálogo, inativa, sem preço, fora da loja e do carrossel
+    const origami = HOME_SKINS.find(k => k.id === 'origami')!;
+    expect(origami.origin).toBe('event');
+    expect(origami.price).toBeUndefined();
+    expect(HOME_SKINS_VISIVEIS.map(k => k.id)).not.toContain('origami');
+    expect(homeSkinsDoJogador({ ...base, ownedHomeSkins: ['origami'] }).has('origami')).toBe(true); // posse gravada vale (nada a apagar); só não se obtém
+    expect(homeSkinBuyRefusal(base, 'origami', true)).toBe('not-for-sale');
     expect(HOME_SKINS.filter(k => k.origin === 'subscription').map(k => k.id).sort()).toEqual(['noite-estrelada', 'vitral']);
   });
 });

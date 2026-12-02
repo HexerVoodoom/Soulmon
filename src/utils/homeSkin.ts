@@ -17,7 +17,8 @@ export { HOME_SKINS_MAX };
 /** Ids do catálogo, na ordem de exibição (a Rosa primeiro). Derivado: skin nova entra só em `HOME_SKINS`. */
 export const HOME_SKIN_IDS: readonly string[] = [];
 
-export type HomeSkinOrigin = 'free' | 'shop' | 'achievement' | 'subscription';
+/** `event`: RESERVADA para um evento temático futuro (inativa: sem preço, fora da loja e do carrossel, ninguém a tem). */
+export type HomeSkinOrigin = 'free' | 'shop' | 'achievement' | 'subscription' | 'event';
 
 export interface HomeSkin {
   id: string;
@@ -49,7 +50,7 @@ export const HOME_SKINS: readonly HomeSkin[] = [
   { id: 'floresta', namePt: 'Floresta', nameEn: 'Forest', origin: 'shop', price: 3000, accent: '#8BBF4A', bg: '#14261a', arte: false },
   { id: 'aquario', namePt: 'Aquário', nameEn: 'Aquarium', origin: 'shop', price: 3000, accent: '#39D0E6', bg: '#06303c', arte: false },
   { id: 'pixel-retro', namePt: 'Pixel retrô', nameEn: 'Retro pixel', origin: 'shop', price: 3000, accent: '#3FD0E8', bg: '#0c2430', arte: false },
-  { id: 'origami', namePt: 'Origami', nameEn: 'Origami', origin: 'shop', price: 3000, accent: '#E9A0A8', bg: '#173b3c', arte: false },
+  { id: 'origami', namePt: 'Origami', nameEn: 'Origami', origin: 'event', accent: '#E9A0A8', bg: '#173b3c', arte: false },
   { id: 'egirl', namePt: 'E-girl', nameEn: 'E-girl', origin: 'free', accent: '#FF5FB0', bg: '#1A0F1C', arte: false,
     howPt: 'De todo jogador.', howEn: 'Everyone gets it.' },
   { id: 'kawaii', namePt: 'Kawaii', nameEn: 'Kawaii', origin: 'shop', price: 3000, accent: '#FF8FC8', bg: '#26122C', arte: false },
@@ -81,6 +82,9 @@ export function homeSkinComoAbrir(k: HomeSkin, isPt: boolean): string {
 
 HOME_SKINS.forEach(k => (HOME_SKIN_IDS as string[]).push(k.id));
 
+/** As skins que aparecem na loja e no carrossel: tudo menos as reservadas para evento. */
+export const HOME_SKINS_VISIVEIS: readonly HomeSkin[] = HOME_SKINS.filter(k => k.origin !== 'event');
+
 export const homeSkinById = (id: unknown): HomeSkin | undefined => HOME_SKINS.find(s => s.id === id);
 
 /** Só vale o que está no catálogo (o servidor confere só o formato). */
@@ -95,7 +99,7 @@ export interface HomeSkinState {
 }
 type Conquistas = Parameters<typeof unlockedAchievements>[0];
 
-/** Ids que o jogador pode usar agora: as compradas, as grátis (com a conquista, se a skin pede) e as de conquista abertas. */
+/** Ids que o jogador pode usar agora (reservadas para evento nunca entram): as compradas, as grátis (com a conquista, se a skin pede) e as de conquista abertas. */
 export function homeSkinsDoJogador(s: HomeSkinState & Partial<Conquistas>): ReadonlySet<string> {
   const abertas = new Set<string>(unlockedAchievements(s as Conquistas));
   const dono = new Set<string>(sanitizeOwnedHomeSkins(s.ownedHomeSkins));
