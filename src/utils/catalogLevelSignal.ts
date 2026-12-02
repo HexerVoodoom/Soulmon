@@ -27,6 +27,7 @@ import {
 } from './catalogLevel';
 import { catalogIfLoaded } from '../data/catalogoCarga';
 import type { CatalogLevel, CatalogItem } from '../types/activityCatalog';
+import { podeReperguntar } from './habitoNivel';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -124,11 +125,16 @@ export interface CatalogLinkedActivity {
   level?: CatalogLevel;
   catalogLevelSetAt?: string;
   catalogLevelDeclinedAt?: string;
+  /** Hábito criado pela pessoa (sem catálogo): só o convite de SUBIR, medido a partir de `createdAt`. */
+  createdAt?: string;
+  /** dayKey: "Agora não" adia o convite de subir (`utils/habitoNivel.ts`). */
+  nivelAdiadoAte?: string;
 }
 
 export interface CatalogLevelInviteCandidate {
   activity: CatalogLinkedActivity;
-  item: CatalogItem;
+  /** Ausente em hábito criado pela pessoa. */
+  item?: CatalogItem;
   suggestion: 'up' | 'down';
 }
 
@@ -152,12 +158,20 @@ export function pickCatalogLevelInviteCandidate(
   if (lastInviteDayKey === dayKeyOf(now)) return null; // teto de 1/dia, app inteiro
   // O catálogo carrega sob demanda (`loadCatalog`); antes disso não há convite.
   const porId = catalogIfLoaded();
-  if (!porId) return null;
   for (const activity of activities) {
-    if (!activity.catalogId) continue;
+    const rhythm = habitRhythms?.[activity.id] ?? emptyRhythm();
+    if (!activity.catalogId) {
+      // Hábito criado pela pessoa: só "subir"; sem data de nível, vale a criação ou o 1º dia feito (nunca inventa tempo).
+      const desde = activity.catalogLevelSetAt ?? activity.createdAt ?? (rhythm.done.length ? [...rhythm.done].sort()[0] : undefined);
+      const nivel = activity.level ?? 1;
+      if (!podeReperguntar(activity, now)) continue;
+      const s = catalogLevelSignal({ currentLevel: nivel, rhythm, now, levelSetAt: desde });
+      if (s === 'up') return { activity, suggestion: 'up' };
+      continue;
+    }
+    if (!porId) continue;
     const item = porId[activity.catalogId];
     if (!item) continue;
-    const rhythm = habitRhythms?.[activity.id] ?? emptyRhythm();
     const suggestion = catalogLevelSignal({
       currentLevel: activity.level ?? 1,
       optInOnly: item.optInOnly,
@@ -166,6 +180,7 @@ export function pickCatalogLevelInviteCandidate(
       levelSetAt: activity.catalogLevelSetAt,
       lastDownDeclineAt: activity.catalogLevelDeclinedAt,
     });
+    if (suggestion === 'up' && !podeReperguntar(activity, now)) continue; // "Agora não" adiou só o SUBIR
     if (suggestion) return { activity, item, suggestion };
   }
   return null;

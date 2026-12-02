@@ -405,6 +405,7 @@ import { dayPlanView, dayPlanCandidates, dayPlanInvite, needsDayPlan, migrateDay
 import { activitiesFromCatalogChoice, withoutExisting } from './utils/catalogChoice';
 import { loadCatalog } from './data/catalogoCarga';
 import { pickCatalogLevelInviteCandidate, applyLevelChange } from './utils/catalogLevelSignal';
+import { nivelDe, subirNivel, adiarConvite } from './utils/habitoNivel';
 
 import type { Schedule, HabitAnchor, Effort } from './types/taskModel';
 import {
@@ -2406,9 +2407,9 @@ export default function App() {
         // de novo assim que a constância seguir alta); recusar "descer"
         // inicia o cooldown de LEVEL_DOWN_COOLDOWN_DAYS — é o que impede
         // o convite de "você piorou" reaparecer todo dia.
-        activities: isDown
-          ? (prev.activities ?? []).map((a: any) => a.id === alvo.id ? { ...a, catalogLevelDeclinedAt: nowIso } : a)
-          : prev.activities,
+        // "Agora não" no SUBIR (dono, 02/12/2026): reperguntar só daqui a `REPERGUNTAR_DIAS` (10), sem spam.
+        activities: (prev.activities ?? []).map((a: any) => a.id !== alvo.id ? a
+          : isDown ? { ...a, catalogLevelDeclinedAt: nowIso } : { ...a, ...adiarConvite(new Date()) }),
       } as any;
     });
   };
@@ -10065,6 +10066,7 @@ export default function App() {
               setEditingActivity(null);
             }}
             onSave={handleSaveActivity}
+            onNivelChange={editingActivity ? (passos) => setGameState(prev => ({ ...prev, activities: (prev.activities ?? []).map((a: any) => a.id === editingActivity ? { ...a, levelPassos: passos } : a) }) as any) : undefined}
             onConvertToTask={editingActivity ? (data) => {
               // "Uma vez" no editar: nasce a tarefa pelo portão de sempre e a atividade sai.
               const nowIso = new Date().toISOString();
@@ -10881,19 +10883,22 @@ export default function App() {
           <CatalogLevelInviteModal
           isOpen
           direction={catalogLevelInviteCandidate.suggestion === 'up' ? 'up' : 'down'}
-          itemName={language === 'pt-BR' ? catalogLevelInviteCandidate.item.name.pt : catalogLevelInviteCandidate.item.name.en}
+          itemName={catalogLevelInviteCandidate.item ? (language === 'pt-BR' ? catalogLevelInviteCandidate.item.name.pt : catalogLevelInviteCandidate.item.name.en) : String((catalogLevelInviteCandidate.activity as any).name ?? '')}
+          item={catalogLevelInviteCandidate.item}
+          nivelAtual={nivelDe(catalogLevelInviteCandidate.activity)}
           language={language}
-          onAccept={() => setGameState(prev => {
+          onEditar={() => handleEditActivity(catalogLevelInviteCandidate.activity.id)}
+          onAccept={(escolha) => setGameState(prev => {
             const hoje = dayKeyOf(new Date());
-            const nowIso = new Date().toISOString();
+            const agora = new Date();
             const alvo = catalogLevelInviteCandidate.activity;
-            const novoNivel = applyLevelChange((alvo as any).level ?? 1, catalogLevelInviteCandidate.suggestion === 'up' ? 'up' : 'down');
+            const sobe = catalogLevelInviteCandidate.suggestion === 'up';
             return {
               ...prev,
               lastCatalogLevelInviteDayKey: hoje,
-              activities: (prev.activities ?? []).map((a: any) => a.id === alvo.id
-                ? { ...a, level: novoNivel, catalogLevelSetAt: nowIso, catalogLevelDeclinedAt: undefined }
-                : a),
+              activities: (prev.activities ?? []).map((a: any) => a.id !== alvo.id ? a
+                : sobe ? { ...a, ...subirNivel(a, escolha, agora), catalogLevelDeclinedAt: undefined }
+                : { ...a, level: applyLevelChange(a.level ?? 1, 'down'), catalogLevelSetAt: agora.toISOString(), catalogLevelDeclinedAt: undefined }),
             } as any;
           })}
           onDecline={declineCatalogLevelInvite}

@@ -213,8 +213,12 @@ export interface Activity {
    *  antigo hidrata sem este campo e continua funcionando exatamente como
    *  antes — nenhuma migração destrutiva (docs/PLANO-CATALOGO-ATIVIDADES.md §1). */
   catalogId?: string;
-  /** Nível 1–3 do item do catálogo. Só tem sentido junto de `catalogId`. */
+  /** Nível 1–3 do hábito (02/12/2026: vale também para hábito criado pela pessoa; 1 = nada na tela). Ausente = 1. */
   level?: 1 | 2 | 3;
+  /** O que aumentou em cada subida (`utils/habitoNivel.ts`). Ausente = nenhuma. */
+  levelPassos?: import('../utils/habitoNivel').PassoNivel[];
+  /** dayKey: "Agora não" no convite de subir; só reperguntar a partir deste dia (`REPERGUNTAR_DIAS`). */
+  nivelAdiadoAte?: string;
   /** ISO de quando `level` foi definido (onboarding ou aceite de convite).
    *  Ausente = "não observado" — `catalogLevelSignal` nunca assume tempo que
    *  não foi visto, então sem isto o item nunca sugere SUBIR (CAT-7,

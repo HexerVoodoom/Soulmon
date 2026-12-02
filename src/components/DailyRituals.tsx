@@ -54,6 +54,22 @@ import { habitCountsOn } from '../utils/habitRhythm';
 import { isHiddenByPlan, type DayPlanView } from '../utils/dayPlan';
 import { parseDayValue } from '../utils/taskTriage';
 import { formatarData, localeAtivo } from '../utils/formato';
+import { nivelDe, textoDoNivel } from '../utils/habitoNivel';
+import { catalogIfLoaded } from '../data/catalogoCarga';
+
+/** O nível na linha do hábito (dono, 02/12/2026): nível 1 não mostra nada; 2 e 3 levam "Nível N" e o tooltip do que aumentou. */
+function nivelDaLinha(a: Activity, language: Language) {
+  const n = nivelDe(a);
+  if (n === 1) return {};
+  const pt = language === 'pt-BR';
+  const item = a.catalogId ? catalogIfLoaded()?.[a.catalogId] : undefined;
+  const alvo = item && item.levels.length > 1 ? (pt ? item.levels[n - 1].target.pt : item.levels[n - 1].target.en) : undefined;
+  const { linha, obs } = textoDoNivel(a, pt, alvo);
+  return {
+    nivel: n as 2 | 3,
+    nivelInfo: <>{linha}{obs ? <><br /><i>{obs}</i></> : null}</>,
+  };
+}
 
 
 /**
@@ -509,6 +525,7 @@ export function DailyRituals({
         kind="habit"
         name={activity.name}
         bonus={!!bonusActivityIds?.includes(activity.id) || weeklyBonusActivityId === activity.id}
+        {...nivelDaLinha(activity, language)}
         value={etapas.length > 0 ? feitasEtapas : (activity.isComplete ? 1 : 0)}
         max={etapas.length > 0 ? etapas.length : 1}
         done={activity.isComplete}

@@ -5197,6 +5197,9 @@ html:not([data-ui="minimal"]) [data-fechar] > * { opacity: 0; }
   color: var(--sm2-ink);
 }
 .sm2-ritual-haunted .sm2-ritual-name { color: var(--sm2-haunted); }
+/* "Nível 2/3" na frente do nome (dono, 02/12/2026): dourado; turquesa quando a tarefa é bônus (o nome já é dourado). */
+.sm2-ritual-nivel { color: var(--sm2-gold-ink); font-size: var(--sm2-text-sm); font-weight: 600; white-space: nowrap; }
+[data-ritual-nivel="bonus"] .sm2-ritual-nivel { color: var(--sm2-primary-ink); }
 .sm2-ritual-sub {
   display: block;
   overflow: hidden;

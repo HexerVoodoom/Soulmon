@@ -42,6 +42,8 @@ export interface EdicaoDoItem {
   diasEditaveis?: boolean;
   /** Bloco acima do formulário (a ficha do hábito). */
   topo?: ReactNode;
+  /** Abaixo do nome: o nível do hábito (`NivelNoEditar`). */
+  nivel?: ReactNode;
   onDelete?: () => void;
 }
 
@@ -701,6 +703,7 @@ export function CreateModal({ isOpen, initialKind = 'habit', onClose, onSaveTask
           placeholder={categoryExample(category, isPt)}
         />}
       </div>
+      {edicao?.nivel}
 
       {/* O que foi entendido (chips da captura e a dica). O nome vive no próprio campo;
           não há campo Name duplicado (spec 3.1b). */}

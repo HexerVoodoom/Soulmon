@@ -5,6 +5,8 @@
 import { CreateModal } from './CreateModal';
 import { SM2_SHADOW_CARD } from './form/FormKit';
 import { HabitConstancy } from './HabitConstancy';
+import { NivelNoEditar } from './NivelNoEditar';
+import type { PassoNivel } from '../utils/habitoNivel';
 import { activityBucket } from '../utils/atividadesLista';
 import { normalizeSchedule, type HabitAnchor, type Schedule } from '../types/taskModel';
 import type { ItemFormInitialData } from '../hooks/useItemForm';
@@ -37,6 +39,8 @@ interface EditModalProps {
   /** Marcaram "Uma vez": a atividade vira tarefa pontual. Ausente = a opção não aparece. */
   onConvertToTask?: (data: DadosDaTarefa) => void;
   onDelete?: () => void;
+  /** O botãozinho de editar do nível (atributo e observação do nível atual). */
+  onNivelChange?: (passos: PassoNivel[]) => void;
   /** A FICHA do hábito (janela de 7, maturidade, escudos), num card no topo. */
   rhythm?: HabitRhythm;
   now?: Date;
@@ -51,13 +55,15 @@ interface EditModalProps {
     alarm?: { time: string };
     schedule?: Schedule;
     anchor?: HabitAnchor;
+    level?: 1 | 2 | 3;
+    levelPassos?: PassoNivel[];
   };
   language?: Language;
   canEditWeekdays?: boolean; // Se a atividade foi criada quando podia selecionar dias
 }
 
 export function EditModal({
-  isOpen, onClose, onSave, onConvertToTask, onDelete, initialData, language = 'en-US', canEditWeekdays = true,
+  isOpen, onClose, onSave, onConvertToTask, onDelete, onNivelChange, initialData, language = 'en-US', canEditWeekdays = true,
   rhythm, now, hideMetrics = false,
 }: EditModalProps) {
   const isPt = language === 'pt-BR';
@@ -82,6 +88,9 @@ export function EditModal({
         converte: Boolean(onConvertToTask),
         diasEditaveis: canEditWeekdays,
         onDelete,
+        nivel: initialData && onNivelChange && (initialData.level ?? 1) > 1
+          ? <NivelNoEditar key={`${initialData.level}-${initialData.levelPassos?.length ?? 0}`} habito={initialData} language={language} onChange={onNivelChange} />
+          : undefined,
         topo: rhythm && initialData ? (
           <section
             aria-label={isPt ? 'Ficha do hábito' : 'Habit card'}

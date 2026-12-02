@@ -1817,6 +1817,11 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 **Chamado por:** `src/App.tsx` (condição de entrada do intersticial `catalogOnboarding`).
 **Régua:** `src/utils/catalogOnboarding.test.ts`.
 
+### `src/utils/habitoNivel.ts`
+**Dono de:** o NÍVEL do hábito (dono, 02/12/2026): `level` 1–3 da `Activity` (1 = nada na tela), o que aumentou em cada subida (`levelPassos`: intensidade, frequência ou duração + observação opcional de até 200 caracteres; hábito do catálogo usa o texto do nível) e o adiamento do convite (`nivelAdiadoAte`). Funções puras, relógio por parâmetro.
+**Exports:** `nivelDe`, `subirNivel`, `editarPassoAtual`, `passoAtual`, `adiarConvite` / `podeReperguntar` ("Agora não" adia por `REPERGUNTAR_DIAS` = 10; `dayKey` é texto de data, comparado como data), `textoDoNivel` (tooltip), `limpaObs`, rótulos e dicas dos atributos, `NIVEL_MAX`, `OBS_MAX`.
+**Chamado por:** `App.tsx` (aceitar/recusar o convite), `DailyRituals.tsx`, `NivelNoEditar.tsx`, `catalogLevelSignal.ts`. Hábito antigo (sem campos) lê como nível 1; o servidor não valida a forma das atividades. **Régua:** `habitoNivel.test.ts`.
+
 ### `src/utils/catalogLevelSignal.ts`
 **Dono de:** o gatilho REAL do convite de nível (CAT-7, docs/PERGUNTAS-DO-DONO.md) — produz `ratio`/`daysAtLevel`/`lowConstancyDays` a partir do `HabitRhythm` verdadeiro de um hábito de catálogo, para `utils/catalogLevel.ts` decidir o que oferecer.
 **Exports:**
