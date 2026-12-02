@@ -13,27 +13,31 @@ A Home de hoje no tema escuro já é uma skin: a arte `home-*.webp` ligada por r
 ## 2. Registro e identidade (`src/utils/homeSkins.ts`, entra no bundle de entrada: só dados)
 
 ```ts
-type HomeSkinId = 'cobre' | 'vitral' | 'cristal-neon' | 'floresta' | 'pixel-retro' | 'origami' | 'pedra-runica' | 'aquario' | 'noite-estrelada' | 'minimal';
+type HomeSkinId = 'padrao' | 'rosa' | 'win98' | 'cobre' | 'vitral' | 'cristal-neon' | 'floresta' | 'pixel-retro' | 'origami' | 'pedra-runica' | 'aquario' | 'noite-estrelada' | 'minimal';
 interface HomeSkin { id; ordem: number; namePt; nameEn; obtencao: { tipo: 'gratis' } | { tipo: 'dias'; dias: number } | { tipo: 'evento'; evento: string } | { tipo: 'assinante' }; }
 ```
 
-Só metadados (sem URL de imagem) ficam na entrada. A lista de ids é a fonte única; `parseHomeSkin(x)` devolve `'cobre'` para qualquer valor desconhecido (fallback).
+Só metadados (sem URL de imagem) ficam na entrada. A lista de ids é a fonte única; `parseHomeSkin(x)` devolve `'padrao'` para qualquer valor desconhecido (fallback).
 
-## 3. Obtenção (modelo misto, aceito pelo dono)
+## 3. Obtenção (tabela decidida pelo dono, 02/12/2026)
 
-| Skin | Obtenção |
-|---|---|
-| 01 Cobre, 04 Floresta, 10 Minimal | grátis, todas desbloqueadas |
-| 05 Pixel retro, 06 Origami, 07 Pedra rúnica, 08 Aquário | recompensa por dias jogados ou eventos (a definir com o dono: sugestão 7, 14, 30 e 60 dias de uso, e uma ou mais por evento sazonal) |
-| 02 Vitral, 03 Cristal neon, 09 Noite estrelada | exclusivas de assinante (junto da tela Membership, #1468) |
+| Skin | Obtenção | Chave no código |
+|---|---|---|
+| Rosa (clara) | grátis | n/a |
+| Cobre | conquista "Árvore 66 dias" | `habit-66` |
+| Pedra rúnica | conquista "Dez descidas da Fenda" | `dungeon-10` |
+| Cristal neon | conquista "Campeão do torneio" | `tournament-champion` |
+| Win98 | conquista "Primeiro dia completo" | `perfect-day` |
+| Vitral, Noite estrelada | assinatura de 12 meses | `soulmon_member_12m` |
+| Floresta, Pixel retro, Origami, Aquário, Minimal | **sem regra decidida** (ver §11) | n/a |
 
-Posse: `ownedHomeSkins?: string[]` no save (ids; ausente = só as grátis). Assinante: `useSubscriptionStatus()` (`utils/subscription.ts`); as exclusivas valem **enquanto a assinatura estiver ativa**; ao expirar, a skin ativa cai no fallback (Cobre) e a posse permanente das outras fica. Recompensa de dias/eventos entra por `grants` como os demais prêmios (idempotente por id).
+Posse: `ownedHomeSkins?: string[]` no save (ausente = só as grátis). Conquista: ao desbloquear o id (`unlockedAchievements`, `utils/achievements.ts`), a skin entra em `ownedHomeSkins` (idempotente, ids estáveis; vale também retroativo para quem já tem a conquista). Assinatura: `useSubscriptionStatus()` + SKU do plano (`utils/subscription.ts`); as de 12 meses valem **enquanto a assinatura de 12 meses estiver ativa**. Expirou: a skin ativa volta para a skin padrão, ou para a Cobre só se o jogador já a tiver; nada é apagado, e ao reassinar a skin volta a poder ser usada.
 
 ## 4. Persistência e fallback
 
 - Save: `homeSkin?: string` (id ativo), no mesmo lugar de `equippedFrame`. Cache local `soulmon-home-skin` só para aplicar antes do React montar (sem flash), como o `data-ui`.
 - `data-home-skin="<id>"` no `<html>`; ausente ou inválido = Cobre.
-- Fallback em cadeia: skin inválida, não possuída, assinatura expirada ou **chunk que falhou ao carregar** => `cobre`. A Cobre é a skin embutida (sua CSS já está no CSS de entrada), então a Home nunca fica sem arte.
+- Fallback em cadeia: skin inválida, não possuída, assinatura expirada ou **chunk que falhou ao carregar** => skin padrão. O padrão é a skin embutida (a Home atual, já no CSS de entrada; ver §11 pergunta 1), então a Home nunca fica sem arte.
 - Nunca bloquear a Home esperando a skin: a Home pinta com a Cobre/marfim e a skin entra quando o chunk chega (fade de 150 ms; `prefers-reduced-motion`: sem fade).
 
 ## 5. Carregamento sob demanda (JS de entrada §380)
@@ -102,11 +106,13 @@ Regras para a P6:
 4. Uma PR por skin ou duas por vez: instala as peças da P6 + `paleta.json` + teste de contraste + captura 360 px da Home com a skin.
 5. Obtenção: recompensas por dias/eventos e a trava de assinante (depois do #1468).
 
-## 11. Perguntas ao dono (só ele decide)
+## 11. Perguntas abertas
 
-1. Tema claro: confirmar a proposta do §8 (skin nova vale nos dois temas com a própria paleta).
-2. Quantos dias jogados para cada uma das 4 skins de recompensa e quais eventos (§3).
-3. Assinante que expira: a skin exclusiva ativa volta para a Cobre (proposto) ou fica até o fim do dia?
+Decididas (dono, via mestre, 02/12/2026): tema claro conforme §8; obtenção conforme §3; expiração conforme §3.
+
+1. Qual é a skin **padrão** (a que todo jogador tem e o fallback)? Proposta: a Home de hoje fica embutida como "Padrão"; Rosa é a skin grátis nova. A Cobre, agora conquista, seria então uma variante com a mesma arte? Confirmar com o dono: Cobre = a arte da Home atual (e o padrão passa a ser outra) ou o padrão é a Home atual e a Cobre só ganha peças próprias.
+2. Obtenção de Floresta, Pixel retro, Origami, Aquário e Minimal (a tabela não cobre).
+3. Assinatura de 1 e 6 meses não liberam Vitral nem Noite estrelada? (a tabela diz só 12 meses).
 
 ## 12. Refino semana que vem (02/12/2026)
 
