@@ -71,6 +71,7 @@ export function errosDaEntrada(chave, valor) {
   if (marcas(en, EMOJI) !== marcas(valor, EMOJI)) erros.push('emoji diferentes');
   if (pontas(en) !== pontas(valor)) erros.push('espaço inicial/final diferente');
   if (quebras(en) !== quebras(valor)) erros.push('"\\n" diferente');
+  if (valor.includes('\\') && !en.includes('\\')) erros.push('barra invertida sobrando (resto de markdown do ChatGPT)');
   return erros;
 }
 
