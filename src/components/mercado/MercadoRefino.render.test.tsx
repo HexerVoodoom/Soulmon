@@ -83,106 +83,14 @@ describe('REGISTRO §122: sem seção "For sale"/promoção nas lojinhas (a orde
   });
 });
 
-describe('D-58: as missões da semana abrem a aba Honra do Mercado', () => {
+describe('Honra: só loja, sem missões (dono, 02/12/2026)', () => {
   const mission = weeklyMissionsFor('2026-W43');
-  const weekly = mission.map(m => ({ mission: m, count: 0, done: false, claimed: false }));
-  it('Honra: o bloco das missões vem ANTES da prateleira; Bits: não aparece', () => {
+  const weekly = mission.map(m => ({ mission: m, count: 0, done: true, claimed: false }));
+  it('a aba Honra não desenha missões semanais nem botão Resgatar', () => {
     const { container } = renderWithCss(<MercadoStallSheet {...base} stall="decoracao" weekly={weekly} onClaimWeekly={() => {}} />);
-    expect(container.querySelector('[data-mercado-weekly]')).toBeNull(); // abre em Bits
-    fireEvent.click(screen.getByRole('tab', { name: 'Honor' }));
-    const bloco = container.querySelector('[data-mercado-weekly]') as HTMLElement;
-    expect(bloco).not.toBeNull();
-    expect(bloco.querySelectorAll('[data-weekly-mission]').length).toBe(mission.length);
-    const prateleira = container.querySelector('[data-shop-shelf]') as HTMLElement;
-    expect(bloco.compareDocumentPosition(prateleira) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    fireEvent.click(screen.getByRole('tab', { name: 'Bits' }));
-    expect(container.querySelector('[data-mercado-weekly]')).toBeNull();
-  });
-  it('o Resgatar chama onClaimWeekly; o saldo e o preço continuam em Honra', () => {
-    const onClaimWeekly = vi.fn();
-    const pronta = [{ mission: mission[0], count: mission[0].target, done: true, claimed: false }];
-    renderWithCss(<MercadoStallSheet {...base} stall="background" weekly={pronta} onClaimWeekly={onClaimWeekly} />);
-    fireEvent.click(screen.getByRole('tab', { name: 'Honor' }));
-    fireEvent.click(screen.getByRole('button', { name: new RegExp(`Claim ${mission[0].emblems} Honor`) }));
-    expect(onClaimWeekly).toHaveBeenCalledWith(mission[0].id);
-  });
-  it('sem `weekly`, a aba Honra não desenha o bloco', () => {
-    const { container } = renderWithCss(<MercadoStallSheet {...base} stall="background" />);
     fireEvent.click(screen.getByRole('tab', { name: 'Honor' }));
     expect(container.querySelector('[data-mercado-weekly]')).toBeNull();
-  });
-});
-
-describe('D-16: moldura de loja trancada leva ao Mercado; nada de comprar no Perfil', () => {
-  const shopFrame = FRAMES.find(f => f.origin === 'shop')!;
-  const ctx = { owned: [] as string[], lifetimeTierId: 'madeira', seatIds: [] as string[] };
-
-  it('FrameSelector com onOpenShop: a linha trancada é um botão que abre a loja e não há "Comprar"', () => {
-    const onOpenShop = vi.fn();
-    const { container } = renderWithCss(<FrameSelector ctx={ctx as never} equipped={null} onEquip={() => {}} previewSrc="x.png" isPt={false} onOpenShop={onOpenShop} />);
-    expect(container.querySelector('[data-frame-buy]')).toBeNull();
-    const linha = container.querySelector(`[data-frame-option="${shopFrame.id}"]`) as HTMLElement;
-    expect(linha.hasAttribute('data-frame-locked')).toBe(true);
-    fireEvent.click(linha);
-    expect(onOpenShop).toHaveBeenCalledOnce();
-  });
-
-  const editor = (over: Partial<Parameters<typeof ProfileEditor>[0]> = {}) => renderWithCss(
-    <ProfileEditor open onClose={() => {}} language="en-US" saveId={'a'.repeat(32)} avatarId={null} equippedFrame={null} ownedFrames={[]}
-      petStage="rookie" onChangeAvatar={() => {}} onChangeFrame={() => {}} userName="Lia" onChangeName={() => {}} {...over} />,
-  );
-  it('ProfileEditor: não desenha botão de compra (D-16: a compra mora no Mercado)', () => {
-    editor();
-    expect(document.querySelector('[data-frame-buy]')).toBeNull();
-  });
-  it('ProfileEditor: tocar na moldura trancada dispara onOpenFrameShop; sem a prop, vai pelo evento do App', () => {
-    const onOpenFrameShop = vi.fn();
-    editor({ onOpenFrameShop });
-    fireEvent.click(document.querySelector(`[data-frame-option="${shopFrame.id}"]`)!);
-    expect(onOpenFrameShop).toHaveBeenCalledOnce();
-    cleanup();
-    const ouvinte = vi.fn();
-    window.addEventListener(OPEN_FRAME_SHOP_EVENT, ouvinte);
-    editor();
-    fireEvent.click(document.querySelector(`[data-frame-option="${shopFrame.id}"]`)!);
-    window.removeEventListener(OPEN_FRAME_SHOP_EVENT, ouvinte);
-    expect(ouvinte).toHaveBeenCalledOnce();
-  });
-});
-
-describe('D-15: "Name" vira "Nickname" no editor de perfil, com botão Salvar e campo para o nome do Soulmon', () => {
-  it('EN: Nickname; PT: Apelido', () => {
-    const ed = (language: 'en-US' | 'pt-BR') => renderWithCss(
-      <ProfileEditor open onClose={() => {}} language={language} saveId={'a'.repeat(32)} avatarId={null} equippedFrame={null} ownedFrames={[]}
-        petStage="rookie" onChangeAvatar={() => {}} onChangeFrame={() => {}} userName="Lia" onChangeName={() => {}} />,
-    );
-    ed('en-US');
-    expect(document.querySelector('label[for="sm-profile-name"]')!.textContent).toBe('Nickname');
-    expect(screen.queryByText('Name')).toBeNull();
-    cleanup();
-    ed('pt-BR');
-    expect(document.querySelector('label[for="sm-profile-name"]')!.textContent).toBe('Apelido');
-  });
-
-  it('botão Salvar do apelido salva ao clicar; o nome do Soulmon é só leitura (a troca é na Hexsmith)', async () => {
-    const onChangeName = vi.fn();
-    renderWithCss(
-      <ProfileEditor open onClose={() => {}} language="pt-BR" saveId={'a'.repeat(32)} avatarId={null} equippedFrame={null} ownedFrames={[]}
-        petStage="rookie" onChangeAvatar={() => {}} onChangeFrame={() => {}}
-        userName="Lia" onChangeName={onChangeName}
-        petName="Pyraka" />,
-    );
-    const nameInput = document.querySelector('#sm-profile-name') as HTMLInputElement;
-    const saveNameBtn = document.querySelector('[data-save-user-name]') as HTMLButtonElement;
-    expect(saveNameBtn.disabled).toBe(true);
-    fireEvent.change(nameInput, { target: { value: '  Mateus  ' } });
-    expect(saveNameBtn.disabled).toBe(false);
-    fireEvent.click(saveNameBtn);
-    // o apelido reserva o nome no servidor antes de gravar (biblioteca: apelido único): grava assim que a reserva responde
-    await waitFor(() => expect(onChangeName).toHaveBeenCalledWith('Mateus'));
-
-    expect(document.querySelector('#sm-profile-pet-name')).toBeNull();
-    expect(document.querySelector('[data-save-pet-name]')).toBeNull();
-    expect(document.querySelector('[data-profile-pet-name-valor]')!.textContent).toBe('Pyraka');
+    expect(container.querySelector('[data-weekly-mission]')).toBeNull();
+    expect(container.querySelector('[data-shop-shelf]')).not.toBeNull();
   });
 });

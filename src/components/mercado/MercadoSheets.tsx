@@ -114,7 +114,7 @@ export interface MercadoStallProps extends ShopOwnership, ShopActions {
   emblems: number;
   /** D-24: a aba em que a lojinha de Background abre (o Perfil leva a `frames`). Padrão: `backgrounds`. */
   initialKind?: StallKind;
-  /** D-58: as missões da semana (pagas em Honra) moram no TOPO da aba Honra do Mercado. Sem elas, a aba não as desenha. */
+  /** Sem uso na aba Honra desde 02/12/2026 (missões semanais só em Missões); props mantidas p/ compat. */
   weekly?: { mission: WeeklyMission; count: number; done: boolean; claimed: boolean }[];
   onClaimWeekly?: (id: WeeklyMissionId) => void;
   /** Moldura do WIDGET V-Pet (dinheiro real, `utils/widgetFrames.ts`): a 3ª aba da lojinha de Background. Sem isto a aba não existe. */
@@ -129,7 +129,7 @@ export const STALL_KIND_ORDER: readonly StallKind[] = ['backgrounds', 'frames', 
 
 /** Uma lojinha de compra (Itens, Decoração ou Background), com abas por moeda. */
 export function MercadoStallSheet(props: MercadoStallProps) {
-  const { stall, language, points, emblems, initialKind, weekly, onClaimWeekly } = props;
+  const { stall, language, points, emblems, initialKind } = props;
   const isPt = language === 'pt-BR';
   const tabs = STALL_CURRENCIES[stall];
   const [cur, setCur] = useState<'bits' | 'emblems'>(tabs[0] as 'bits' | 'emblems');
@@ -165,13 +165,7 @@ export function MercadoStallSheet(props: MercadoStallProps) {
       </div>
 
 
-      {/* D-58 (19/10/2026): as missões da semana (pagas em Honra) abrem a aba Honra — a torneira ao lado do ralo, e só ali. */}
-      {!showWidget && cur === 'emblems' && weekly && weekly.length > 0 && (
-        <section data-mercado-weekly aria-label={tx('Missões da semana', 'Weekly missions')} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <h3 className="sm2-title" style={{ margin: 0, fontSize: 'var(--sm2-text-md)' }}>{tx('Esta semana', 'This week')}</h3>
-          <WeeklyMissionList language={language} weeklyMissions={weekly} onClaimWeekly={onClaimWeekly} />
-        </section>
-      )}
+      {/* 02/12/2026 (dono): a aba Honra só mostra a loja de Honra — missões semanais ficam em Missões. */}
 
       {showWidget ? (
         <WidgetFramePicker language={language} data={props.widgetFrames!} />
