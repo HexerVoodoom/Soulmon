@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { fetchServerConfig } from './serverConfig';
+import { fetchServerConfig, peekServerConfig } from './serverConfig';
 import { verifyPurchase, type Entitlement } from './entitlements';
 import { readLocal } from './safeStorage';
 import { STORAGE_KEYS } from './storageKeys';
@@ -109,6 +109,17 @@ export function useStoreOpen(): boolean | null {
     if (!getPlugin()) return;
     let vivo = true;
     void isStoreOpen().then(o => { if (vivo) setOpen(o); });
+    return () => { vivo = false; };
+  }, []);
+  return open;
+}
+
+/** A venda da assinatura está aberta (`MEMBERSHIP_SALE_OPEN`)? `null` = ainda consultando; falha de rede = fechada. */
+export function useMembershipSaleOpen(): boolean | null {
+  const [open, setOpen] = useState<boolean | null>(() => peekServerConfig()?.membershipSaleOpen ?? null);
+  useEffect(() => {
+    let vivo = true;
+    void fetchServerConfig().then(c => { if (vivo) setOpen(c.membershipSaleOpen); });
     return () => { vivo = false; };
   }, []);
   return open;

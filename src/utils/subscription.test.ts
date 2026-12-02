@@ -87,3 +87,13 @@ describe('sanitizeEntitlement e a assinatura', () => {
     expect(e.credits).toBe(0);
   });
 });
+
+import { isPlano12Meses } from './subscription';
+describe('isPlano12Meses', () => {
+  it('só o plano de 12 meses vigente', () => {
+    expect(isPlano12Meses({ active: true, sku: 'soulmon_member_12m' })).toBe(true);
+    expect(isPlano12Meses({ active: false, sku: 'soulmon_member_12m' })).toBe(false);
+    expect(isPlano12Meses({ active: true, sku: 'soulmon_member_1m' })).toBe(false);
+    expect(isPlano12Meses({ active: true })).toBe(false);
+  });
+});

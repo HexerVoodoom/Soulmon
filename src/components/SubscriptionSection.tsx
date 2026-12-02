@@ -2,15 +2,15 @@ import { isDesktopStore } from '../utils/desktopStore';
 import { useEffect, useState } from 'react';
 import { sm2Button, sm2Hint, sm2Text } from './form/FormKit';
 import type { Language } from '../utils/i18n';
-import { isBillingAvailable, getSubscriptionOffer, purchaseSubscription, useStoreOpen, billingDisabledMessage, type SubscriptionOffer } from '../utils/playBilling';
+import { isBillingAvailable, getSubscriptionOffer, purchaseSubscription, useStoreOpen, useMembershipSaleOpen, billingDisabledMessage, type SubscriptionOffer } from '../utils/playBilling';
 import { formatarData, localeAtivo } from '../utils/formato';
 import {
-  SUBSCRIPTION_SKU, manageSubscriptionUrl, subscriptionDisclosure,
+  MEMBER_SKUS, SUBSCRIPTION_SKU, manageSubscriptionUrl, subscriptionDisclosure,
   setSubscriptionFromEntitlement, useSubscriptionStatus,
 } from '../utils/subscription';
 
 /**
- * Assinatura (plano mensal), dentro de "Sua conta" (D10). NÃO montada: a compra volta com a tela Membership.
+ * Soulmon Membership, dentro de "Sua conta": três planos (mensal, 6 e 12 meses).
  *
  * O que a tela precisa dizer ANTES da compra (política de assinaturas da Play):
  * o preço (o do ProductDetails, na moeda de quem olha — nunca escrito à mão), de
@@ -19,41 +19,56 @@ import {
  * deixa a pessoa decidir.
  *
  * Sem preço real da Play (web, Play fora, produto ainda não criado) NÃO se oferece
- * a compra. "Gerenciar assinatura" abre a Central de assinaturas da Play no item.
+ * a compra. Quem já é membro não compra outro plano aqui (o app não faz a troca:
+ * um segundo plano cobraria em dobro); troca e cancelamento são na Play.
  */
+const PLANOS: Record<string, { pt: string; en: string }> = {
+  soulmon_member_1m: { pt: '1 mês', en: '1 month' },
+  soulmon_member_6m: { pt: '6 meses', en: '6 months' },
+  soulmon_member_12m: { pt: '12 meses', en: '12 months' },
+};
+
 export function SubscriptionSection({ language }: { language: Language }) {
   const isPt = language === 'pt-BR';
   const status = useSubscriptionStatus();
   const available = isBillingAvailable();
   /** Kill-switch `BILLING_DISABLED`: esconde o "Assinar"; gerenciar continua. */
   const lojaAberta = useStoreOpen();
+  const vendaAberta = useMembershipSaleOpen();
   const lojaFechada = available && lojaAberta === false;
   /** `undefined` = ainda consultando; `null` = a Play não deu preço. */
-  const [offer, setOffer] = useState<SubscriptionOffer | null | undefined>(available ? undefined : null);
+  const [offers, setOffers] = useState<Record<string, SubscriptionOffer> | undefined>(available ? undefined : {});
+  const [escolhido, setEscolhido] = useState(SUBSCRIPTION_SKU);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
 
   useEffect(() => {
     if (!available) return;
     let cancelled = false;
-    getSubscriptionOffer(SUBSCRIPTION_SKU).then(o => { if (!cancelled) setOffer(o); });
+    void Promise.all(MEMBER_SKUS.map(async sku => [sku, await getSubscriptionOffer(sku)] as const)).then(pares => {
+      if (cancelled) return;
+      setOffers(Object.fromEntries(pares.filter((x): x is readonly [typeof x[0], SubscriptionOffer] => !!x[1])));
+    });
     return () => { cancelled = true; };
   }, [available]);
 
   const date = (ms: number) => formatarData(ms, { day: 'numeric', month: 'long', year: 'numeric' }, localeAtivo(isPt));
+  const aVenda = MEMBER_SKUS.filter(sku => offers?.[sku] && subscriptionDisclosure(language, offers[sku].price, offers[sku].period));
+  const sku = (aVenda as readonly string[]).includes(escolhido) ? escolhido : aVenda[0];
+  const offer = sku ? offers?.[sku] : undefined;
   const disclosure = offer ? subscriptionDisclosure(language, offer.price, offer.period) : null;
 
   const subscribe = async () => {
-    if (busy) return;
+    if (busy || !sku) return;
     setBusy(true);
     setMessage('');
-    const r = await purchaseSubscription(SUBSCRIPTION_SKU);
+    const r = await purchaseSubscription(sku);
     setBusy(false);
     if (r.ok) {
       setSubscriptionFromEntitlement(r.ent);
       setMessage(isPt
-        ? 'Assinatura ativa. O conjunto da assinatura está em Cenários e Decoração, na loja.'
-        : 'Subscription active. The subscription set is in Scenery and Decor, in the shop.');
+        ? 'Assinatura ativa. O pacote do mês aparece em Arquivos.'
+        : 'Subscription active. Your monthly pack shows up in Files.');
       return;
     }
     if (r.reason === 'cancelled') return; // fechar a janela da Play não é erro
@@ -75,17 +90,19 @@ export function SubscriptionSection({ language }: { language: Language }) {
   };
 
   if (isDesktopStore()) return null;
+  // Venda fechada: quem nunca assinou não vê nada; quem assina (ou assinou) segue vendo o estado e o "Gerenciar".
+  if (vendaAberta !== true && status.until === 0) return null;
 
   return (
     <div data-subscription-section style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
       <p style={{ ...sm2Text, margin: 0, fontWeight: 500 }}>
-        {isPt ? 'Assinatura de cenários e decoração' : 'Scenery and decor subscription'}
+        Soulmon Membership
       </p>
 
       {status.until > 0 && (
         <p data-subscription-status={status.active ? 'active' : 'ended'} style={{ ...sm2Hint, margin: 0 }}>
           {status.active
-            ? (isPt ? `Assinatura ativa. Período atual até ${date(status.until)}.` : `Subscription active. Current period until ${date(status.until)}.`)
+            ? (isPt ? `Assinatura ativa${status.sku ? ` (${PLANOS[status.sku].pt})` : ''}. Período atual até ${date(status.until)}.` : `Subscription active${status.sku ? ` (${PLANOS[status.sku].en})` : ''}. Current period until ${date(status.until)}.`)
             : (isPt ? `Sua assinatura terminou em ${date(status.until)}. O que você resgatou continua seu.` : `Your subscription ended on ${date(status.until)}. What you claimed is still yours.`)}
         </p>
       )}
@@ -96,11 +113,11 @@ export function SubscriptionSection({ language }: { language: Language }) {
         </p>
       )}
 
-      {available && !status.active && offer === undefined && (
+      {vendaAberta === true && available && !status.active && offers === undefined && (
         <p style={{ ...sm2Hint, margin: 0 }}>{isPt ? 'Consultando o preço na Google Play…' : 'Checking the price on Google Play…'}</p>
       )}
 
-      {available && !status.active && offer !== undefined && !disclosure && (
+      {vendaAberta === true && available && !status.active && offers !== undefined && !disclosure && (
         <p style={{ ...sm2Hint, margin: 0 }}>
           {isPt ? 'A assinatura não está disponível agora. Tente de novo mais tarde.' : 'The subscription is not available right now. Try again later.'}
         </p>
@@ -110,8 +127,17 @@ export function SubscriptionSection({ language }: { language: Language }) {
         <p data-subscription-closed style={{ ...sm2Hint, margin: 0 }}>{billingDisabledMessage(isPt)}</p>
       )}
 
-      {available && !lojaFechada && !status.active && disclosure && (
+      {vendaAberta === true && available && !lojaFechada && !status.active && disclosure && (
         <>
+          <div role="radiogroup" aria-label={isPt ? 'Plano' : 'Plan'} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            {aVenda.map(id => (
+              <button key={id} type="button" role="radio" aria-checked={id === sku} data-subscription-plan={id} onClick={() => setEscolhido(id)} disabled={busy}
+                style={{ ...sm2Button(id === sku ? 'primary' : 'outline'), width: '100%', display: 'flex', justifyContent: 'space-between', gap: 8 }}>
+                <span>{isPt ? PLANOS[id].pt : PLANOS[id].en}</span>
+                <span>{offers![id].price}</span>
+              </button>
+            ))}
+          </div>
           <div data-subscription-disclosure style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
             {disclosure.map(line => <p key={line} style={{ ...sm2Hint, margin: 0 }}>{line}</p>)}
           </div>
@@ -126,7 +152,7 @@ export function SubscriptionSection({ language }: { language: Language }) {
       {(available || status.until > 0) && (
         <a
           data-subscription-manage
-          href={manageSubscriptionUrl()}
+          href={manageSubscriptionUrl(status.sku)}
           target="_blank"
           rel="noopener noreferrer"
           style={{ ...sm2Button('outline'), width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none', boxSizing: 'border-box' }}

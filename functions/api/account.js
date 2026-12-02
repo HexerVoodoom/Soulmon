@@ -113,7 +113,7 @@
 
 import {
   VALID_ID, ENT_PREFIX, ORDER_PREFIX, RETENTION_TTL_SECONDS, readEntitlement,
-  anonimizarClaims, comEntitlementLegivel, EntitlementIlegivelError, comTravaDoEnt, subChains, ENT_LOCK_ESPERA_LONGA_MS } from './_entitlements.js';
+  anonimizarClaims, subscriptionRenews, comEntitlementLegivel, EntitlementIlegivelError, comTravaDoEnt, subChains, ENT_LOCK_ESPERA_LONGA_MS } from './_entitlements.js';
 import { requireVerifiedOwner } from './_auth.js';
 import { surveyKey } from './_survey.js';
 import { kv, kvOrThrow } from './_kv.js';
@@ -362,6 +362,10 @@ const COPY = {
   deleteReady: {
     'pt-BR': 'Está tudo pronto para apagar. Confirme quando quiser. Se você entrar de novo com o mesmo e-mail, a conta recomeça do zero.',
     en: 'Everything is ready to be erased. Confirm whenever you want. If you sign in again with the same email, the account starts over from scratch.',
+  },
+  subscriptionActive: {
+    'pt-BR': 'Sua assinatura Soulmon Membership ainda está ativa. Apagar a conta não a cancela na Google, e ela continuaria cobrando. Cancele primeiro na Google Play (Play Store > seu perfil > Pagamentos e assinaturas > Assinaturas > Soulmon > Cancelar assinatura) e volte aqui: você mantém o acesso até o fim do período já pago. Se já cancelou, abra o app uma vez para ele atualizar e peça de novo.',
+    en: 'Your Soulmon Membership subscription is still active. Deleting the account does not cancel it on Google, and it would keep charging. Cancel it first in Google Play (Play Store > your profile > Payments & subscriptions > Subscriptions > Soulmon > Cancel subscription) and come back: you keep access until the end of the period already paid. If you already cancelled, open the app once so it can update, then ask again.',
   },
   deleteDone: {
     'pt-BR': 'Pronto, apagamos. Obrigado pelo tempo aqui.',
@@ -664,7 +668,16 @@ function plan(c, saveId) {
   };
 }
 
+/** Assinatura que ainda renova: excluir a conta NÃO a cancela na Google e ela seguiria cobrando. Bloqueia com o passo de cancelamento (dono, 02/12/2026). */
+async function recusaSeAssinaturaRenova(env, saveId) {
+  if (!subscriptionRenews(await readEntitlement(env, saveId))) return null;
+  log('account.delete.refused', saveId, { reason: 'subscription-active' });
+  return json({ error: 'subscription-active', aviso: COPY.subscriptionActive }, 409);
+}
+
 async function handleDeleteRequest(env, saveId) {
+  const bloqueio = await recusaSeAssinaturaRenova(env, saveId);
+  if (bloqueio) return bloqueio;
   // Inventario LEVE: pedir o token nao depende da varredura cara (prod: 503 apos ~15 s, 17/11/2026).
   const c = await collect(env, saveId, { leve: true });
   const token = [...crypto.getRandomValues(new Uint8Array(16))]
@@ -695,6 +708,8 @@ function tokenMatches(a, b) {
 
 async function handleDeleteConfirm(env, saveId, body) {
   const store = kvOrThrow(env);
+  const bloqueio = await recusaSeAssinaturaRenova(env, saveId);
+  if (bloqueio) return bloqueio;
 
   let pending = null;
   try { pending = JSON.parse((await store.get(DEL_PREFIX + saveId)) || 'null'); } catch { pending = null; }

@@ -413,8 +413,9 @@ creditaria a compra de outro jogador.
 
 ## 8. Assinatura (Membership) — passo a passo do Console e do Worker
 
-Três produtos, **sem free trial**, sem Créditos nem tier. O pacote mensal de itens ainda não existe no código, e a
-compra está **escondida no app** até a tela Membership: crie os produtos, mas a venda só abre com ela.
+Três produtos, **sem free trial**, sem Créditos nem tier. O pacote mensal (1 Golden Glitchtama, 2 Coraçõezinhos, 2 Faíscas de Alma por 30 dias ativos) e a
+tela em "Sua conta" existem; a VENDA está **fechada por padrão**: a seção só aparece para quem nunca assinou quando a variável `MEMBERSHIP_SALE_OPEN` do Worker vale `true`
+(§8.6). Quem já assina vê o estado e o "Gerenciar assinatura" sempre.
 
 ```
 app → Play (assina) → purchaseToken
@@ -509,6 +510,21 @@ npx wrangler d1 migrations apply soulmon-billing --remote   # aplica 0003_rtdn_m
 Sem o D1 (ou sem a migração) o RTDN continua correto — só reprocessa reentregas (cada
 uma custa uma consulta à Google). A trava de unicidade da assinatura usa a tabela
 `order_claims` que já existe (chave `play:sub:<sha256 da raiz da cadeia>`).
+
+### 8.6 Checklist curtíssima do dono (só o que exige o Console / Cloudflare)
+
+Ordem para quando a Play aprovar. Nada disso precisa de build novo: o plugin nativo já tem `SUBS` (desde antes do `vc21`) e a tela vem pelo Worker.
+
+1. **Produtos** (Monetizar → Assinaturas → Criar): `soulmon_member_1m` (1 mês, R$ 19,90), `soulmon_member_6m` (6 meses, R$ 107,46), `soulmon_member_12m` (12 meses, R$ 191,04). Um plano base cada, renovação automática, **sem ofertas**, carência de 3 dias, reassinatura ligada. **Deixe os três INATIVOS** até o passo 7: com o produto ativo, um app modificado consegue comprar mesmo com a venda fechada (a variável só esconde a tela; o servidor não recusa depois que a Google cobrou).
+2. **Trimestral:** desativar `soulmon_cosmetic_quarterly` (ninguém comprou).
+3. **Conta de serviço:** conferir "Ver informações financeiras" e "Gerenciar pedidos e assinaturas" (§8.2).
+4. **RTDN:** tópico `play-rtdn`, principal `google-play-developer-notifications@system.gserviceaccount.com` como publicador, conta de push, assinatura Push para `https://soulmon.mateus-sprnd.workers.dev/api/rtdn` com o mesmo *audience* (§8.3); variáveis `RTDN_AUDIENCE` e `RTDN_PUSH_SA_EMAIL` (Production e Preview); no Console, informar o tópico e **enviar a notificação de teste** (deve aparecer `rtdn.test`).
+5. **Banco:** `npx wrangler d1 migrations list soulmon-billing --remote` deve mostrar a `0003_rtdn_messages` aplicada.
+6. **Testador:** Testes de licença → adicionar o e-mail do dono; instalar pela faixa de teste que já existe (build com `vc` ≥ 21).
+7. **Abrir a venda (só quando quiser testar):** ative os 3 produtos no Console e, no Cloudflare → Worker `soulmon` → Variáveis → `MEMBERSHIP_SALE_OPEN` = `true` (Production). Para fechar de novo: desative os produtos e apague a variável (ou `false`). Não usar `wrangler versions secret put`.
+8. **Roteiro de teste:** §8.5 (assinar, resgatar pacote, cancelar, expirar, conta B com token da A → 409, estorno).
+
+**O merge do código NÃO precisa esperar os produtos:** com a venda fechada a seção some para quem nunca assinou; nenhuma compra é possível e nada muda para o jogador.
 
 ### 8.5 Testar (licença de teste)
 

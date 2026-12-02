@@ -12,10 +12,11 @@ vi.mock('../utils/playBilling', () => ({
   getSubscriptionOffer: vi.fn(async () => ({ price: 'R$ 9,90', period: 'P3M' })),
   purchaseSubscription: vi.fn(),
   useStoreOpen: vi.fn(() => true),
+  useMembershipSaleOpen: vi.fn(() => true),
   billingDisabledMessage: (isPt: boolean) => (isPt ? 'A lojinha está fechada por um tempinho' : 'The shop is closed for a little while'),
 }));
 
-import { isBillingAvailable, getSubscriptionOffer, purchaseSubscription, useStoreOpen } from '../utils/playBilling';
+import { isBillingAvailable, getSubscriptionOffer, purchaseSubscription, useStoreOpen, useMembershipSaleOpen } from '../utils/playBilling';
 import { SubscriptionSection } from './SubscriptionSection';
 import { MercadoStallSheet } from './mercado/MercadoSheets';
 import { SUBSCRIPTION_ITEMS } from '../utils/shop';
@@ -27,6 +28,7 @@ beforeEach(() => {
   vi.mocked(getSubscriptionOffer).mockResolvedValue({ price: 'R$ 9,90', period: 'P3M' });
   vi.mocked(purchaseSubscription).mockReset();
   vi.mocked(useStoreOpen).mockReturnValue(true);
+  vi.mocked(useMembershipSaleOpen).mockReturnValue(true);
 });
 
 describe('kill-switch BILLING_DISABLED na tela da assinatura', () => {
@@ -108,7 +110,7 @@ describe('Configurações — SubscriptionSection', () => {
     vi.mocked(purchaseSubscription).mockResolvedValue({ ok: true, ent: { tier: 'demo', credits: 0, adsLeft: 3, admin: false, subActive: true, subUntil: Date.now() + 1e9 } });
     renderWithCss(<SubscriptionSection language="pt-BR" />);
     fireEvent.click(await screen.findByRole('button', { name: 'Assinar por R$ 9,90' }));
-    await waitFor(() => expect(screen.getByText(/O conjunto da assinatura está em Cenários e Decoração/)).toBeTruthy());
+    await waitFor(() => expect(screen.getByText(/O pacote do mês aparece em Arquivos/)).toBeTruthy());
     expect(purchaseSubscription).toHaveBeenCalledWith('soulmon_member_1m');
   });
 
@@ -198,5 +200,24 @@ describe('Mercado — a vitrine "Do trimestre"', () => {
     expect(shelf('bg')).toBeTruthy();
     fireEvent.click(screen.getByRole('tab', { name: 'Honra' }));
     expect(shelf('bg')).toBeNull();
+  });
+});
+
+describe('venda fechada (MEMBERSHIP_SALE_OPEN desligada)', () => {
+  it('quem nunca assinou não vê a seção; quem assina continua vendo o estado', async () => {
+    vi.mocked(useMembershipSaleOpen).mockReturnValue(false);
+    const { container, unmount } = renderWithCss(<SubscriptionSection language="pt-BR" />);
+    expect(container.querySelector('[data-subscription-section]')).toBeNull();
+    unmount();
+    setSubscriptionFromEntitlement({ tier: 'demo', credits: 0, adsLeft: 0, subActive: true, subUntil: Date.now() + 86400000, subPlan: '1m' } as never);
+    const r = renderWithCss(<SubscriptionSection language="pt-BR" />);
+    expect(r.container.querySelector('[data-subscription-section]')).not.toBeNull();
+  });
+  it('venda fechada: quem assinou e venceu vê o estado, mas NÃO vê o botão Assinar', async () => {
+    vi.mocked(useMembershipSaleOpen).mockReturnValue(false);
+    setSubscriptionFromEntitlement({ tier: 'demo', credits: 0, adsLeft: 0, subActive: false, subUntil: Date.now() - 86400000, subPlan: '1m' } as never);
+    const { container } = renderWithCss(<SubscriptionSection language="pt-BR" />);
+    expect(container.querySelector('[data-subscription-status="ended"]')).not.toBeNull();
+    expect(screen.queryByRole('button', { name: /Assinar/ })).toBeNull();
   });
 });

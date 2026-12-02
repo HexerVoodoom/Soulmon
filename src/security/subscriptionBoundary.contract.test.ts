@@ -42,7 +42,7 @@ const ALLOWLIST: Record<string, string> = {
   'functions/api/_memberPack.js': 'pacote mensal (decisões M2/M3 do dono): só confere se a assinatura está ativa',
   'functions/api/_natal.js': 'premium do Natal (só cosmético): confere se a assinatura está ativa',
   'functions/api/rtdn.js': 'endpoint RTDN (Pub/Sub): reconsulta e fecha a vitrine',
-  'functions/api/account.js': 'exclusão de conta: anonimiza o claim de cada cadeia de assinatura',
+  'functions/api/account.js': 'exclusão de conta: anonimiza o claim de cada cadeia de assinatura e recusa excluir enquanto ela ainda renova',
   // cliente — vitrine, tela de Configurações e a ponte de compra
   'src/utils/shop.ts': 'catálogo do trimestre + UnlockReq { kind: "subscription" }',
   'src/utils/shopBuy.ts': 'recusa a COMPRA com moeda de item da assinatura',
@@ -226,7 +226,7 @@ describe('documentação e textos jurídicos', () => {
       expect(html, f).not.toMatch(/\[dono decide/);
     }
     const consent = read('src/utils/consent.ts');
-    expect(consent).toMatch(/TERMS_VERSION = '2026-10-26'/);
-    expect(consent).toMatch(/PRIVACY_VERSION = '2026-12-01'/);
+    expect(consent).toMatch(/TERMS_VERSION = '2026-12-02'/);
+    expect(consent).toMatch(/PRIVACY_VERSION = '2026-12-02'/);
   });
 });

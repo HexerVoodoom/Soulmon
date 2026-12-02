@@ -165,6 +165,11 @@ export function AccountDataSection({ language, saveId: saveIdProp, authAvailable
         ? 'Esta função liga junto com o login, porque sem login não temos como saber que é você. Preferimos deixar indisponível a arriscada. Não é nada que você fez.'
         : 'This feature turns on with sign-in, because without it we cannot be sure it is you. We’d rather leave it unavailable than risky. Nothing you did caused this.');
     }
+    if (f.kind === 'assinatura-ativa') {
+      return pick(f.aviso, isPt) ?? (isPt
+        ? 'Sua assinatura ainda está ativa e apagar a conta não a cancela na Google. Cancele na Google Play (Pagamentos e assinaturas) e peça de novo.'
+        : 'Your subscription is still active and deleting the account does not cancel it on Google. Cancel it in Google Play (Payments & subscriptions) and ask again.');
+    }
     if (f.kind === 'expired') {
       return isPt
         ? 'Este pedido venceu (ele vale 15 minutos). Peça de novo e a lista volta igual.'

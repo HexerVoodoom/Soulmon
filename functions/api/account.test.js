@@ -331,3 +331,28 @@ describe('account.js — questionário da Vesca', () => {
     expect(e.DIGIAPP_SAVES.store.get(`ent:${ID}`)).not.toContain('survey');
   });
 });
+
+describe('exclusão com assinatura que ainda renova', () => {
+  const ent = (state, until) => JSON.stringify({ tier: 'demo', credits: 0, sub: { product: 'soulmon_member_1m', state, until }, subs: [{ product: 'soulmon_member_1m', state, until }] });
+  const rodar = async (estado, acao) => {
+    authVerdict.value = OWNER;
+    const { e } = await seededEnv();
+    e.DIGIAPP_SAVES.store.set(`ent:${ID}`, estado);
+    return onRequest({ request: post(`action=${acao}&id=${ID}`, { confirmToken: 'x' }), env: e });
+  };
+  const futuro = Date.now() + 20 * 86400000;
+  it('ATIVA: recusa o pedido e a confirmação (409 subscription-active) e diz como cancelar', async () => {
+    for (const acao of ['delete-request', 'delete-confirm']) {
+      const r = await rodar(ent('SUBSCRIPTION_STATE_ACTIVE', futuro), acao);
+      expect(r.status).toBe(409);
+      const b = await r.json();
+      expect(b.error).toBe('subscription-active');
+      expect(b.aviso['pt-BR']).toMatch(/Cancelar assinatura/);
+    }
+  });
+  it('CANCELADA (período pago, não renova), vencida ou sem assinatura: não bloqueia', async () => {
+    expect((await rodar(ent('SUBSCRIPTION_STATE_CANCELED', futuro), 'delete-request')).status).toBe(200);
+    expect((await rodar(ent('SUBSCRIPTION_STATE_ACTIVE', Date.now() - 1000), 'delete-request')).status).toBe(200);
+  });
+});
+

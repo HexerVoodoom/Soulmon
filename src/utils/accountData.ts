@@ -74,6 +74,8 @@ export type AccountFailure =
   | { kind: 'expired'; aviso?: Bilingual }
   /** 401/403: o servidor não reconheceu o titular. */
   | { kind: 'denied'; aviso?: Bilingual }
+  /** 409 `subscription-active`: a assinatura ainda renova; excluir a conta não a cancela na Google. */
+  | { kind: 'assinatura-ativa'; aviso?: Bilingual }
   /** Rede caída, timeout ou resposta ilegível. */
   | { kind: 'network' }
   /** Qualquer outro status. */
@@ -102,6 +104,7 @@ async function call<T>(url: string, init?: RequestInit): Promise<AccountResult<T
     if (res.status === 503 || body?.error === 'auth-unavailable') {
       return { ok: false, failure: { kind: 'unavailable', aviso: body?.aviso } };
     }
+    if (res.status === 409 && body?.error === 'subscription-active') return { ok: false, failure: { kind: 'assinatura-ativa', aviso: body?.aviso } };
     if (res.status === 409) return { ok: false, failure: { kind: 'expired', aviso: body?.aviso } };
     if (res.status === 401 || res.status === 403) return { ok: false, failure: { kind: 'denied', aviso: body?.aviso } };
     return { ok: false, failure: { kind: 'server', status: res.status } };
