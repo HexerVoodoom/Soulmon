@@ -5323,7 +5323,7 @@ details[open] > .sm2-details-summary .sm2-details-chevron { transform: rotate(18
 /* Abertura da temporada (Prelúdio): arte 9:16 de borda a borda; em tela mais alta (9:20) `cover` corta as laterais, onde não há conteúdo. */
 .sm2-abertura-arte { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; object-fit: cover; object-position: center; pointer-events: none; }
 .sm2-intro-load {
-  position: absolute; left: 50%; top: 63%; width: 56%; transform: translate(-50%, -50%);
+  position: absolute; left: 50%; top: 63%; width: 80%; transform: translate(-50%, -50%); box-sizing: border-box; padding: 2.4cqw 3cqw; border-radius: 2cqw; background: color-mix(in srgb, var(--sm2-viewport-bg) 72%, transparent);
   display: flex; flex-direction: column; align-items: center; gap: 1.6cqw;
   font-family: var(--sm2-font-pixel); text-transform: uppercase; white-space: nowrap;
   font-size: max(var(--sm2-text-sm), 3.2cqw); letter-spacing: .08em; line-height: 1;
@@ -5332,11 +5332,14 @@ details[open] > .sm2-details-summary .sm2-details-chevron { transform: rotate(18
 }
 .sm2-intro-load-label { display: block; }
 .sm2-intro-bar {
-  width: 100%; height: 3cqw; box-sizing: border-box; padding: .5cqw;
-  background: var(--sm2-viewport-bg); border: 1px solid var(--sm2-primary-deep); border-radius: 999px; overflow: hidden;
+  width: 100%; height: 3cqw; box-sizing: border-box;
+  background: color-mix(in srgb, var(--sm2-viewport-bg) 85%, var(--sm2-primary-ink)); overflow: hidden;
+  /* Barra SEGMENTADA (dono, 02/12/2026): a máscara recorta trilho e preenchimento em blocos com vão. */
+  -webkit-mask: repeating-linear-gradient(90deg, #000 0 4%, transparent 4% 5%);
+  mask: repeating-linear-gradient(90deg, #000 0 4%, transparent 4% 5%);
 }
 .sm2-intro-bar-fill {
-  display: block; width: 100%; height: 100%; border-radius: 999px; background: var(--sm2-primary-ink);
+  display: block; width: 100%; height: 100%; background: var(--sm2-primary-ink);
   transform-origin: left center; transform: scaleX(0);
   animation: sm2-intro-fill var(--intro-ms, 4s) linear forwards;
 }

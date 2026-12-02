@@ -176,9 +176,9 @@ describe('IntroScreen — abre direto, sem "Tap to start"', () => {
  * o texto de carregamento é desenhado em DOM, PT e EN.
  */
 describe('IntroScreen — texto de carregamento em DOM (sem texto assado)', () => {
-  it('EN "Loading data..." + "Soul link established"; PT "Carregando dados..." + "Vínculo de alma estabelecido"; decorativo', () => {
+  it('EN "Establishing Soul Link..." + "Soul link established"; PT "Estabelecendo Soul Link..." + "Vínculo de alma estabelecido"; decorativo', () => {
     const { unmount } = render(<IntroScreen onFinish={() => {}} />);
-    expect(screen.getByTestId('intro-loading-label').textContent).toBe('Loading data...');
+    expect(screen.getByTestId('intro-loading-label').textContent).toBe('Establishing Soul Link...');
     expect(screen.getByTestId('intro-loading-done').textContent).toBe('Soul link established');
     const palco = screen.getByTestId('intro-loading-stage');
     expect(palco.getAttribute('aria-hidden')).toBe('true');
@@ -186,7 +186,7 @@ describe('IntroScreen — texto de carregamento em DOM (sem texto assado)', () =
     unmount();
     localStorage.setItem('soulmon-language', 'pt-BR');
     render(<IntroScreen onFinish={() => {}} />);
-    expect(screen.getByTestId('intro-loading-label').textContent).toBe('Carregando dados...');
+    expect(screen.getByTestId('intro-loading-label').textContent).toBe('Estabelecendo Soul Link...');
     expect(screen.getByTestId('intro-loading-done').textContent).toBe('Vínculo de alma estabelecido');
   });
 

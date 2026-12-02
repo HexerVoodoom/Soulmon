@@ -134,7 +134,7 @@ function IntroLoading({ isPt, ms }: { isPt: boolean; ms: number }) {
     <span className="sm2-intro-stage" aria-hidden="true" data-testid="intro-loading-stage">
       <span className="sm2-intro-art">
         <span className="sm2-intro-load" style={{ ['--intro-ms' as string]: `${ms}ms` }}>
-          <span className="sm2-intro-load-label" data-testid="intro-loading-label">{isPt ? 'Carregando dados...' : 'Loading data...'}</span>
+          <span className="sm2-intro-load-label" data-testid="intro-loading-label">{isPt ? 'Estabelecendo Soul Link...' : 'Establishing Soul Link...'}</span>
           <span className="sm2-intro-bar"><span className="sm2-intro-bar-fill" /></span>
           <span className="sm2-intro-load-done" data-testid="intro-loading-done">{isPt ? 'Vínculo de alma estabelecido' : 'Soul link established'}</span>
         </span>
