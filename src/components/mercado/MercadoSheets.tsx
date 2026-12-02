@@ -305,7 +305,7 @@ export function ConquistasSheet({ language, missionProgress, claimed, onClaim, n
                 backgroundColor: 'var(--sm2-surface-2)',
               }}
             >
-              <div className="sm2-conq-topo" style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+              <div className="sm2-conq-topo" style={{ display: 'flex', alignItems: 'flex-start', gap: 12 }}>
                 {/* Ícone PELADO (regra do dono), 24 da escala viva. */}
                 <Icon name={m.iconName} size={24} fill={done ? 1 : 0} tone={done ? 'primary' : 'muted'} />
                 {go.onGo && !resgatada ? (

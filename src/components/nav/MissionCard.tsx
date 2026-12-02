@@ -77,7 +77,7 @@ export function MissionCard({ language, attrs, status, title, desc, progress, re
       data-status={status}
       {...attrs}
       style={{
-        display: 'flex', alignItems: 'center', gap: 12, minHeight: 64, padding: '10px 12px', boxSizing: 'border-box',
+        display: 'flex', alignItems: 'flex-start', gap: 12, minHeight: 64, padding: '10px 12px', boxSizing: 'border-box',
         borderRadius: 'var(--sm2-radius-lg)', border: '1px solid var(--sm2-line)', backgroundColor: 'var(--sm2-surface)',
       }}
     >
@@ -111,7 +111,7 @@ export function MissionCard({ language, attrs, status, title, desc, progress, re
         {lockNote && !claimed && <p data-mission-lock style={{ ...sm2Hint, margin: 0 }}>{lockNote}</p>}
       </div>
       {/* Direita (dono, 02/12/2026): pendente = "!"; concluída = o botão [✓ Claim]; resgatada = o check + "Resgatada". */}
-      <div style={{ flex: 'none', display: 'flex', alignItems: 'center', gap: 8 }}>
+      <div style={{ flex: 'none', display: 'flex', alignItems: 'flex-start', gap: 8 }}>
         {status === 'open' && !quiet && <MissionMark kind="available" tone="gold" size={28} isPt={isPt} />}
         {status === 'ready' && action}
         {status === 'open' && openAction}
