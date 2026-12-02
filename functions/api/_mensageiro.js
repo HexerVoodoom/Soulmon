@@ -21,6 +21,8 @@ const DONE_MAX = 100;
 const TTL_S = 86400 * 400;
 export const MAIL_BITS_MAX = 5000;
 export const MAIL_EMBLEMS_MAX = 500;
+/** Faíscas de Alma (✨) que uma carta pode levar (Natal: convite de amigo). */
+export const MAIL_SPARKS_MAX = 5;
 /** Itens (decoração e o fundo do fliperama) que uma carta pode levar de ANEXO (§482). Lista fechada: dado de fora nunca inventa item. */
 export const MAIL_ITEMS = new Set(['furn-arcade-cab', 'bg-arcade']);
 
@@ -42,6 +44,7 @@ export function sanitizeMail(m) {
     mid, bodyPt, bodyEn,
     titlePt: texto(m.titlePt, 60) || tituloDe(bodyPt), titleEn: texto(m.titleEn, 60) || tituloDe(bodyEn),
     bits: inteiro(m.bits, MAIL_BITS_MAX), emblems: inteiro(m.emblems, MAIL_EMBLEMS_MAX),
+    ...(inteiro(m.sparks, MAIL_SPARKS_MAX) > 0 ? { sparks: inteiro(m.sparks, MAIL_SPARKS_MAX) } : {}),
     ...(MAIL_ITEMS.has(m.item) ? { item: m.item } : {}),
     ...(presente ? { credits: presente.creditos } : {}),
     ...(beta ? { widgetFrame: BETA_WIDGET_FRAME, avatarFrame: BETA_AVATAR_FRAME } : {}),
@@ -68,7 +71,7 @@ const PID_RE = /^[a-zA-Z0-9_-]{8,64}$/;
 const tituloDe = (corpo) => { const f = corpo.split(/(?<=[.!?])\s/)[0] || corpo; return f.length > 60 ? `${f.slice(0, 57)}...` : f; };
 
 /** Tem prêmio e ainda não foi resgatado. */
-export const pendingReward = (m) => (m.bits > 0 || m.emblems > 0 || m.credits > 0 || !!m.item || !!m.avatarFrame) && !m.claimedAt;
+export const pendingReward = (m) => (m.bits > 0 || m.emblems > 0 || m.sparks > 0 || m.credits > 0 || !!m.item || !!m.avatarFrame) && !m.claimedAt;
 
 /** Cosméticos de beta não resgatados e fora do prazo (fim da campanha, 31/01/2027). */
 const betaVencido = (m, now) => {
@@ -312,7 +315,7 @@ export async function claimMail(kv, id, mids, now = Date.now(), db, env) {
   const resgatadas = new Set(candidatas.map(m => m.mid));
   rec.q = rec.q.map(m => {
     if (!resgatadas.has(m.mid)) return m;
-    if (ganhas.has(m.mid)) granted.push({ mid: m.mid, titlePt: m.titlePt, titleEn: m.titleEn, bits: m.bits, emblems: m.emblems, ...(m.credits ? { credits: m.credits } : {}), ...(m.avatarFrame ? { widgetFrame: m.widgetFrame, avatarFrame: m.avatarFrame } : {}), ...(m.item ? { item: m.item } : {}) });
+    if (ganhas.has(m.mid)) granted.push({ mid: m.mid, titlePt: m.titlePt, titleEn: m.titleEn, bits: m.bits, emblems: m.emblems, ...(m.sparks ? { sparks: m.sparks } : {}), ...(m.credits ? { credits: m.credits } : {}), ...(m.avatarFrame ? { widgetFrame: m.widgetFrame, avatarFrame: m.avatarFrame } : {}), ...(m.item ? { item: m.item } : {}) });
     return { ...m, read: true, claimedAt: now };
   });
   try {
