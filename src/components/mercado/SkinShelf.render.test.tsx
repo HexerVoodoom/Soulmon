@@ -26,7 +26,8 @@ describe('Panora: aba Skins', () => {
     const loja = ['floresta', 'aquario', 'pixel-retro', 'egirl', 'kawaii', 'lofi', 'pc-bege', 'esports', 'minimal'];
     for (const id of loja) expect(document.querySelector(`[data-skin-buy="${id}"]`), id).not.toBeNull();
     expect(document.querySelector('[data-skin-item="origami"]')).toBeNull();
-    expect(document.querySelector('[data-skin-use="rosa"]')).not.toBeNull();
+    expect(document.querySelector('[data-skin-use="rosa"]')).not.toBeNull(); // a Rosa é grátis, mas não é a padrão
+    expect(document.querySelector('[data-skin-use="padrao"]')).not.toBeNull();
     expect(document.querySelector('[data-skin-use="egirl"]')).toBeNull();
     expect(within(document.querySelector('[data-skin-buy="egirl"]') as HTMLElement).getByText(/3.?000/)).toBeTruthy();
   });
@@ -41,10 +42,10 @@ describe('Panora: aba Skins', () => {
     renderWithCss(<MercadoStallSheet {...base} points={100} stall="background" initialKind="skins" homeSkins={painel()} />);
     expect(document.querySelector('[data-skin-buy="kawaii"]')).toHaveProperty('disabled', true);
   });
-  it('usar a Rosa chama onEquip', () => {
+  it('usar a Padrão chama onEquip', () => {
     const p = painel({ equipada: 'minimal' });
     renderWithCss(<MercadoStallSheet {...base} stall="background" initialKind="skins" homeSkins={p} />);
-    fireEvent.click(document.querySelector('[data-skin-use="rosa"]')!);
-    expect(p.onEquip).toHaveBeenCalledWith('rosa');
+    fireEvent.click(document.querySelector('[data-skin-use="padrao"]')!);
+    expect(p.onEquip).toHaveBeenCalledWith('padrao');
   });
 });

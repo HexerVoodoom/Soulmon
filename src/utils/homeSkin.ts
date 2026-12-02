@@ -4,15 +4,15 @@
  * As de origem grátis e de conquista são DERIVADAS na leitura (`homeSkinsDoJogador`), como as conquistas: uma fonte só, nada a migrar.
  * Não confundir com a "pele" arte/minimal (`uiSkin.ts`, modo global das molduras) nem com a skin do widget V-Pet (`earlyAccess.ts`).
  *
- * INTERRUPTOR `HOME_SKINS_ATIVAS` LIGADO (02/12/2026, dono: "pode ligar e mergear"): aba Skins na Panora, carrossel em Editar Home e aplicação na Home.
- * Desligado, a aba e o seletor somem e nenhuma skin se aplica.
+ * INTERRUPTOR `HOME_SKINS_ATIVAS` DESLIGADO (02/12/2026, dono: "as skins não estão boas, ocultar todas por enquanto"): sem aba Skins na Panora, sem carrossel
+ * em Editar Home e sem aplicação na Home (a Home fica idêntica à de antes, para todos). Posse, catálogo e arte ficam guardados; religar = `true`.
  * Aplicação hoje: tokens de cor por skin (`index.css`, `[data-home-skin]`). A arte fatiada de cada skin entra depois, pelo campo `arte`.
  */
 import { HOME_SKINS_MAX, clampOwnedHomeSkins, homeSkinIdOrNull } from '../../functions/api/_homeSkins.js';
 import { unlockedAchievements, type AchievementId } from './achievements';
 import { spendBitsPaidFirst, type BitsOrigin } from './bitsOrigin';
 
-export const HOME_SKINS_ATIVAS = true;
+export const HOME_SKINS_ATIVAS = false;
 export { HOME_SKINS_MAX };
 /** Ids do catálogo, na ordem de exibição (a Rosa primeiro). Derivado: skin nova entra só em `HOME_SKINS`. */
 export const HOME_SKIN_IDS: readonly string[] = [];
@@ -42,6 +42,9 @@ export interface HomeSkin {
 }
 
 export const HOME_SKINS: readonly HomeSkin[] = [
+  // PADRÃO (dono, 02/12/2026): a Home de hoje, sem skin (nenhum `data-home-skin`). É o 1º slide e o que todo jogador novo (e quem nunca escolheu) usa.
+  { id: 'padrao', namePt: 'Padrão', nameEn: 'Default', origin: 'free', accent: '#E0904A', bg: '#1b2a2a', arte: false,
+    howPt: 'A Home de sempre.', howEn: 'The usual Home.' },
   { id: 'rosa', namePt: 'Algodão-doce', nameEn: 'Cotton candy', origin: 'free', accent: '#F29BC0', bg: '#2a1a26', arte: false,
     howPt: 'De todo jogador.', howEn: 'Everyone gets it.' },
   { id: 'win98', namePt: 'Janelinha retrô', nameEn: 'Retro window', origin: 'free', freeVia: 'perfect-day', accent: '#2FB5B5', bg: '#0f2a2a', arte: false,
@@ -109,14 +112,15 @@ export function homeSkinsDoJogador(s: HomeSkinState & Partial<Conquistas>): Read
   return dono;
 }
 
-/** Skin de reserva (dono, 02/12/2026): sem escolha, ou com uma que a pessoa não tem (perdeu o plano), a Home usa a Rosa, que é de todos. */
-export const HOME_SKIN_PADRAO = 'rosa';
+/** A skin PADRÃO (dono, 02/12/2026): a Home de hoje, sem skin. Sem escolha, ou com uma que a pessoa não tem (perdeu o plano), a Home volta a ela. */
+export const HOME_SKIN_PADRAO = 'padrao';
 
-/** A skin que a Home desenha: a equipada, se o jogador a tem; senão a Rosa. Desligado o interruptor, nenhuma. */
+/** A skin que a Home DESENHA: a equipada, se o jogador a tem e não é a padrão; senão nenhuma (a Home de sempre). Desligado o interruptor, nenhuma. */
 export function homeSkinAplicada(s: HomeSkinState & Partial<Conquistas>, ativas: boolean = HOME_SKINS_ATIVAS): HomeSkin | undefined {
   if (!ativas) return undefined;
   const id = sanitizeEquippedHomeSkin(s.equippedHomeSkin);
-  return homeSkinById(id && homeSkinsDoJogador(s).has(id) ? id : HOME_SKIN_PADRAO);
+  if (!id || id === HOME_SKIN_PADRAO || !homeSkinsDoJogador(s).has(id)) return undefined;
+  return homeSkinById(id);
 }
 
 export type HomeSkinBuyRefusal = 'not-for-sale' | 'already-owned' | 'no-funds' | 'off';
