@@ -64,6 +64,11 @@ export function setSubscriptionFromEntitlement(ent: Pick<Entitlement, 'subActive
   listeners.forEach(l => l());
 }
 
+/** O plano vigente é o de 12 meses? (Skins Vitral e Noite estrelada; vencido ou sem plano = não, e quem as usava volta ao padrão.) */
+export function isPlano12Meses(status: Pick<SubscriptionStatus, 'active' | 'sku'> = current): boolean {
+  return status.active && status.sku === 'soulmon_member_12m';
+}
+
 /** Logout: o selo de assinatura é da conta que saiu (`utils/sessionReset.ts`). */
 export function clearSubscriptionStatus(): void { _resetSubscriptionStatus(); }
 
