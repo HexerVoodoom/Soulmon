@@ -21,7 +21,8 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { needsBridge, bridgeReply, chatSafetyDecision } from './chatSafety';
+import { needsBridge, bridgeReply, chatSafetyDecision, crisisLineText, idiomaSeguranca } from './chatSafety';
+import { IDIOMAS } from './idiomas';
 
 describe('a ponte NÃO dispara no que é linguagem comum', () => {
   const inocentes = [
@@ -203,4 +204,32 @@ describe('skeptic R2 #10 (22/09/2026): "wake up"/"be here" só com anymore/ever 
       expect(needsBridge(frase)).toBe(true);
     });
   }
+});
+
+import { vi } from 'vitest';
+describe('léxico ES (es-419): vale em qualquer idioma da interface', () => {
+  const crise = ['quiero morir', 'Quiero morirme', 'me quiero matar', 'QUIERO MATARME', 'ya no quiero vivir', 'voy a quitarme la vida',
+    'no aguanto mas esta vida', 'sería mejor si no existiera', 'nadie me extrañaría', 'tengo pensamientos suicidas', 'quiero hacerme daño'];
+  for (const f of crise) it(`ponte para: "${f}"`, () => expect(needsBridge(f)).toBe(true));
+  const hiperbole = ['me muero de risa', 'me muero de hambre', 'me muero de sueño', 'me muero de vergüenza', 'estoy muerto de cansancio',
+    'me muero por verte', 'quiero morir de risa', 'vamos a matar el tiempo', 'me corto el pelo mañana', 'quiero vivir en la playa'];
+  for (const f of hiperbole) it(`silêncio para: "${f}"`, () => expect(needsBridge(f)).toBe(false));
+  it('respostas ES citam só os números conferidos', () => {
+    for (const t of [bridgeReply('es-419'), crisisLineText('es-419')]) {
+      expect(t).toContain('*4141'); expect(t).toContain('024'); expect(t).toContain('113 opción 5'); expect(t).toContain('findahelpline.com');
+      expect(t).not.toMatch(/\b(188|911|988|800|135|141)\b/);
+    }
+  });
+  it('PT e EN inalterados', () => {
+    expect(bridgeReply('pt-BR')).toContain('188');
+    expect(bridgeReply('en-US')).toContain('findahelpline.com');
+    expect(idiomaSeguranca('pt-BR')).toBe('pt-BR');
+    expect(idiomaSeguranca('en-US')).toBe('en-US');
+  });
+  it('dataset.locale es-419 escolhe espanhol; flag de produção segue desligada', () => {
+    vi.stubGlobal('document', { documentElement: { dataset: { locale: 'es-419' } } });
+    expect(idiomaSeguranca('pt-BR')).toBe('es-419');
+    vi.unstubAllGlobals();
+    expect(IDIOMAS.every(i => !i.habilitado)).toBe(true);
+  });
 });
