@@ -54,9 +54,11 @@ import { sanitizeRegenUsed } from './_spriteRegen.js';
 import { frameIdOrNull } from './_frames.js';
 import { BETA_AVATAR_FRAME, BETA_WIDGET_FRAME, garantirVitalicio } from './_betaTester.js';
 import { avatarIdOrNull } from './_avatares.js';
+import { homeSkinIdOrNull, clampOwnedHomeSkins } from './_homeSkins.js';
 import { enforceFundador, grantFundadorOnServer } from './_fundador.js';
 import { enforceEarlyAccess, diaBrasilia } from './_earlyAccess.js';
 import { enforceNatal, natalConcede, assinaturaNoNatal } from './_natal.js';
+import { avaliarConvidado, convidadosDeNatal } from './_natalConvite.js';
 import { presentesDeNatal } from './_amigos.js';
 import { clientKey, takeToken, tooManyRequests } from './_rateLimit.js';
 import { medirOrcamentoDeBits, registrarObservacao, metaDoOrcamentoGravada, metaDoSaldo } from './_bitsOrcamento.js';
@@ -501,6 +503,8 @@ async function onRequestBruto({ request, env }) {
     // Chave do Calabouço (§239): só a forma; como `focusKeyDay` e `rogueDungeon`, nasce de sessão guardada no aparelho, o servidor não a prova.
     if ('dungeonKeyDay' in state && !(typeof state.dungeonKeyDay === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(state.dungeonKeyDay))) delete state.dungeonKeyDay;
     if ('equippedFrame' in state) state.equippedFrame = frameIdOrNull(state.equippedFrame);
+    if ('equippedHomeSkin' in state) state.equippedHomeSkin = homeSkinIdOrNull(state.equippedHomeSkin); // §P5-SKIN-HOME: só a forma (cosmético)
+    if ('ownedHomeSkins' in state) state.ownedHomeSkins = clampOwnedHomeSkins(state.ownedHomeSkins);
     if ('avatarId' in state) state.avatarId = avatarIdOrNull(state.avatarId);
     if ('ownedFrames' in state) state.ownedFrames = clampOwnedFrames(state.ownedFrames);
     if ('widgetFrame' in state && !COUNTER_RING.includes(state.widgetFrame) && !SKINS_DE_WIDGET.includes(state.widgetFrame) && state.widgetFrame !== BETA_WIDGET_FRAME) state.widgetFrame = null;
@@ -721,7 +725,16 @@ async function onRequestBruto({ request, env }) {
           console.warn('save: contador de presentes de Natal indisponivel', { saveIdPrefix: saveId.slice(0, 8), erro: String(err?.message ?? err) });
         }
       }
-      natal = enforceNatal(state, gravado, agora, contados, await assinaturaNoNatal(env, saveId, gravado, state, agora)).info ?? undefined;
+      let convidados = 0;
+      if (natalConcede(diaBrasilia(agora))) {
+        await avaliarConvidado(env, saveId, state, agora); // nunca lança; paga o convidado e conta para quem convidou
+        if (!(gravado?.natalConvidados >= 3)) {
+          try { convidados = await convidadosDeNatal(env, saveId); } catch (err) {
+            console.warn('save: contador de convites de Natal indisponivel', { saveIdPrefix: saveId.slice(0, 8), erro: String(err?.message ?? err) });
+          }
+        }
+      }
+      natal = enforceNatal(state, gravado, agora, contados, await assinaturaNoNatal(env, saveId, gravado, state, agora), convidados).info ?? undefined;
     }
     // Missoes validadas no servidor (12/11/2026, REGISTRO §307, `_missionEvents.js`): semanais journal-days / focus-days / gift-sent e a diaria
     // d-presente so contam o que o servidor confirmou (entrada do Caderno salva, jornada do foco concluida com recibo, presente aceito).

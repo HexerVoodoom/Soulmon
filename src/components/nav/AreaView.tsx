@@ -276,6 +276,8 @@ export interface AreaViewProps {
   actions: ShopActions;
   /** Seletor de moldura do widget V-Pet (aba Widget da lojinha de Background). */
   widgetFrames?: WidgetFramePickerData;
+  /** Skins da Home (Panora, §P5-SKIN-HOME). */
+  homeSkins?: import('../mercado/SkinShelf').HomeSkinsPanel;
   points: number;
   emblems: number;
   credits: number;
@@ -613,6 +615,7 @@ export function AreaView(props: AreaViewProps) {
                 weekly={props.weekly}
                 onClaimWeekly={props.onClaimWeekly}
                 widgetFrames={props.widgetFrames}
+                homeSkins={props.homeSkins}
                 {...ownership}
                 {...actions}
               />

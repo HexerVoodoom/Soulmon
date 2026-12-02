@@ -3,6 +3,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { render, fireEvent, screen, cleanup } from '@testing-library/react';
 import { afterEach } from 'vitest';
 import { EditHomeScreen } from './EditHomeScreen';
+import { HOME_SKINS_VISIVEIS } from '../../utils/homeSkin';
 import { decorOptionsForSlot } from '../../utils/editHome';
 import { PET_BACKGROUNDS } from '../../utils/backgrounds';
 import { ALL_SHOP_ITEMS } from '../../utils/shop';
@@ -129,5 +130,32 @@ describe('Editar Home', () => {
     fireEvent.click(document.querySelector('[data-edit-home-cancel]')!);
     expect(onClose).toHaveBeenCalled();
     expect(onSave).not.toHaveBeenCalled();
+  });
+  it('skin da interface: carrossel só com `homeSkins`; 1º slide é a Rosa; escolhe no rascunho e Salvar entrega o id', () => {
+    setup();
+    expect(document.querySelector('[data-edit-skins]')).toBeNull();
+    cleanup();
+    const { onSave } = setup({ homeSkins: { owned: ['rosa', 'minimal'], equipped: null } });
+    const slides = [...document.querySelectorAll('[data-skin-slide]')].map(e => e.getAttribute('data-skin-slide'));
+    expect(slides[0]).toBe('rosa');
+    expect(slides).toHaveLength(HOME_SKINS_VISIVEIS.length); // o carrossel segue o catálogo visível, não um número fixo
+    expect(slides).not.toContain('origami'); // reservada para evento: fora do carrossel
+    expect(document.querySelector('[data-skin-bloqueada="floresta"]')?.textContent).toBe('lock'); // bloqueada: só imagem e cadeado (a ligatura do ícone), sem texto
+    expect(document.querySelector('[data-skin-nome]')?.textContent).toBe('Algodão-doce'); // só o nome, embaixo
+    expect(document.querySelector('[data-edit-skin-option="floresta"]')).toBeNull(); // bloqueada não se escolhe
+    expect(document.querySelector('[data-skin-em-uso]')).not.toBeNull(); // Rosa é a escolhida
+    fireEvent.click(document.querySelector('[data-edit-skin-option="minimal"]')!);
+    expect(onSave).not.toHaveBeenCalled();
+    fireEvent.click(document.querySelector('[data-edit-home-save]')!);
+    expect(onSave).toHaveBeenCalledWith(expect.anything(), BG, 'minimal');
+  });
+  it('carrossel: setas andam e a Rosa salva como padrão (null)', () => {
+    const { onSave } = setup({ homeSkins: { owned: ['rosa', 'minimal'], equipped: 'minimal' } });
+    expect(document.querySelector('[data-edit-home-save]')).toHaveProperty('disabled', true); // nada mudou
+    fireEvent.click(document.querySelector('[data-skin-seta="prox"]')!);
+    expect(document.querySelector('[data-skin-seta="ant"]')).toHaveProperty('disabled', false);
+    fireEvent.click(document.querySelector('[data-edit-skin-option="rosa"]')!);
+    fireEvent.click(document.querySelector('[data-edit-home-save]')!);
+    expect(onSave).toHaveBeenCalledWith(expect.anything(), BG, null);
   });
 });

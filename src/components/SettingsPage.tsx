@@ -121,7 +121,7 @@ interface SettingsPageProps {
     /** Nome do especial (Editar perfil, só leitura: a troca é na Hexsmith). */
     especial?: { nome: string };
     /** Editar Home: sem isto a linha nao existe. */
-    editHome?: Pick<EditHomeProps, 'ownedFurniture' | 'equippedDecor' | 'equippedBackground' | 'ownedBackgrounds' | 'onSave' | 'onOpenShop'>;
+    editHome?: Pick<EditHomeProps, 'ownedFurniture' | 'equippedDecor' | 'equippedBackground' | 'ownedBackgrounds' | 'homeSkins' | 'onSave' | 'onOpenShop'>;
     /** Moldura do widget V-Pet (`utils/widgetFrames.ts`): sem isto a linha não existe. */
     widgetFrames?: WidgetFramePickerData;
   };
@@ -376,7 +376,7 @@ export function SettingsPage({
             <EditHomeScreen
               language={language}
               {...profile.editHome}
-              onSave={(d, b) => { profile.editHome!.onSave(d, b); setEditHomeOpen(false); }}
+              onSave={(d, b, s) => { profile.editHome!.onSave(d, b, s); setEditHomeOpen(false); }}
               onClose={() => setEditHomeOpen(false)}
             />
           )}

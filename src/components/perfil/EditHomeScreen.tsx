@@ -11,6 +11,8 @@ import { DECOR_ART } from '../../utils/decorArt';
 import {
   decorEqual, decorOptionsForSlot, editableSlots, ownedBackgroundOptions, ownedFittingCount, pickDecor, slotHoldsDrawnItem, type DecorMap,
 } from '../../utils/editHome';
+import { HOME_SKIN_PADRAO } from '../../utils/homeSkin';
+import { SkinCarousel } from './SkinCarousel';
 import type { Language } from '../../utils/i18n';
 
 /**
@@ -30,7 +32,10 @@ export interface EditHomeProps {
   equippedBackground: string | null;
   /** Cenários que a pessoa tem (o equipado entra sempre). */
   ownedBackgrounds?: string[];
-  onSave: (decor: DecorMap, background: string | null) => void;
+  /** Skins da interface (§P5-SKIN-HOME): as que a pessoa tem e a equipada. Ausente = a seção não existe. */
+  homeSkins?: { owned: readonly string[]; equipped: string | null };
+  /** `skin` só vem quando a seção existe. */
+  onSave: (decor: DecorMap, background: string | null, skin?: string | null) => void;
   onClose: () => void;
   /** Estado vazio: leva à loja de Decoração. */
   onOpenShop?: () => void;
@@ -39,12 +44,13 @@ export interface EditHomeProps {
 const DOT = 20;
 const HIT = 44;
 
-export function EditHomeScreen({ language, ownedFurniture, equippedDecor, equippedBackground: rawBackground, ownedBackgrounds = [], onSave, onClose, onOpenShop }: EditHomeProps) {
+export function EditHomeScreen({ language, ownedFurniture, equippedDecor, equippedBackground: rawBackground, ownedBackgrounds = [], homeSkins, onSave, onClose, onOpenShop }: EditHomeProps) {
   const isPt = language === 'pt-BR';
   // Mesma leitura da Home: cenário aposentado não desenha (o save nunca é tocado).
   const savedBackground = visibleBackground(rawBackground);
   const [bgDraft, setBgDraft] = useState<string | null>(savedBackground);
   const [pickingBg, setPickingBg] = useState(false);
+  const [skinDraft, setSkinDraft] = useState<string>(homeSkins?.equipped ?? HOME_SKIN_PADRAO);
   const equippedBackground = bgDraft;
   const dialogRef = useDialogA11y<HTMLDivElement>(true, onClose);
   const [draft, setDraft] = useState<DecorMap>(() => ({ ...equippedDecor }));
@@ -52,7 +58,7 @@ export function EditHomeScreen({ language, ownedFurniture, equippedDecor, equipp
 
   const bg = equippedBackground ? PET_BACKGROUNDS[equippedBackground] : null;
   const slots = editableSlots(equippedBackground);
-  const dirty = !decorEqual(draft, equippedDecor) || bgDraft !== savedBackground;
+  const dirty = !decorEqual(draft, equippedDecor) || bgDraft !== savedBackground || (!!homeSkins && skinDraft !== (homeSkins.equipped ?? HOME_SKIN_PADRAO));
   const bgOptions = ownedBackgroundOptions(ownedBackgrounds, savedBackground);
   const nothingOwned = ownedFittingCount(equippedBackground, ownedFurniture) === 0 && Object.keys(draft).length === 0;
   const slotName = (s: SlotId) => (isPt ? DECOR_SLOTS[s].namePt : DECOR_SLOTS[s].nameEn);
@@ -151,6 +157,8 @@ export function EditHomeScreen({ language, ownedFurniture, equippedDecor, equipp
           })}
         </div>
 
+        {homeSkins && <SkinCarousel language={language} owned={homeSkins.owned} value={skinDraft} onChange={setSkinDraft} />}
+
         {nothingOwned && slots.length > 0 && (
           <div data-edit-home-empty style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', gap: 10, alignItems: 'center', maxWidth: 360 }}>
             <p style={{ ...sm2Text, margin: 0 }}>
@@ -173,7 +181,7 @@ export function EditHomeScreen({ language, ownedFurniture, equippedDecor, equipp
         <button type="button" data-edit-home-cancel onClick={onClose} style={{ ...sm2Button('outline'), flex: 1 }}>
           {isPt ? 'Cancelar' : 'Cancel'}
         </button>
-        <button type="button" data-edit-home-save onClick={() => onSave(draft, bgDraft)} disabled={!dirty} style={{ ...sm2Button('primary', !dirty), flex: 1 }}>
+        <button type="button" data-edit-home-save onClick={() => (homeSkins ? onSave(draft, bgDraft, skinDraft === HOME_SKIN_PADRAO ? null : skinDraft) : onSave(draft, bgDraft))} disabled={!dirty} style={{ ...sm2Button('primary', !dirty), flex: 1 }}>
           {isPt ? 'Salvar' : 'Save'}
         </button>
       </div>

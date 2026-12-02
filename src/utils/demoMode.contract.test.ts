@@ -164,6 +164,7 @@ describe('2. ponto novo sem o predicado reprova', () => {
       'components/play/Match3Escolha.tsx': 'lista de 3 do Elemental Fusion (§488): o PvP só chama `opponents` com `saveId` de CONTA (a demo não tem; sem conta mostra o estado vazio) e a rota exige token',
       'utils/strayPlayerEncounter.ts': 'só LÊ o pool anônimo e público de desgarrados (`action=strays`, sem id nem token); na demo não grava nada na nuvem (o visto vai ao save local)',
       'components/home/StrayRecoveryNotice.tsx': 'só lê o status do PRÓPRIO Soulmon (`strayStatus`, exige token de conta); na demo não monta (`disabled={demo}`)',
+      'components/NatalSheet.tsx': 'convite de amigo do Natal: só monta com `natal` e `saveId` (o App passa `natal={demo ? undefined : gameState}`); a rota exige token de conta',
       'hooks/useMailbox.ts': 'caixa de cartas (§246): na demo o hook nem lê (`demo` é verdadeiro) e o ícone da Home não monta; toda ação exige token de conta',
       'hooks/useGroveWatch.ts': 'só consulta quem já tem memória de roda no aparelho — a demo não tem (Guilda bloqueada)',
     };

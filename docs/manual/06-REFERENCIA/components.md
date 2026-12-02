@@ -2377,6 +2377,20 @@ A TELA do beta fechado, separada do portão para sair do chunk de entrada (`lazy
 **Chamado por:** `src/components/DailyReportModal.tsx` (folha dos corações).
 **Régua:** `src/components/DailyReportModal.secoes.render.test.tsx`.
 
+### `src/components/perfil/SkinCarousel.tsx`
+**Dono de:** o CARROSSEL de skins da tela Editar Home (02/12/2026, `§P5-SKIN-HOME`, pedido do dono): só a imagem de cada skin, na largura do preview do cenário, setas nas laterais e deslizar (scroll-snap), o NOME embaixo e mais nada; 1º slide = a Rosa (padrão). Tocar na imagem escolhe (rascunho; vale no Salvar); a que a pessoa não tem leva cadeado, sem texto. A paleta que sobrepõe o tema claro/escuro é da aplicação (P2).
+**Props principais:** `{ language, owned, value, onChange }`.
+**Exports:** `SkinCarousel(props)`.
+**Chamado por:** `src/components/perfil/EditHomeScreen.tsx`.
+**Régua:** `src/components/perfil/EditHomeScreen.render.test.tsx`.
+
+### `src/components/mercado/SkinShelf.tsx`
+**Dono de:** a prateleira de SKINS DA HOME da Panora (02/12/2026, `§P5-SKIN-HOME`) — a aba "Skins" da lojinha de Background, ao lado de Backgrounds, Frames e Widget. Mostra as 12; compra em Bits em dois toques só as de origem `shop`; as demais dizem como se abrem; "Usar" vale para qualquer uma que o jogador tem. Regra em `utils/homeSkin.ts`.
+**Props principais:** `{ language, balance, panel: HomeSkinsPanel }`.
+**Exports:** `SkinShelf(props)` · tipo `HomeSkinsPanel`.
+**Chamado por:** `src/components/mercado/MercadoSheets.tsx` (`MercadoStallSheet`, stall `background`, só com `homeSkins`).
+**Régua:** `src/utils/homeSkin.test.ts` (regra) e `src/components/mercado/SkinShelf.render.test.tsx` (a aba, a compra e o que fica de fora).
+
 ### `src/components/mercado/FrameShelf.tsx`
 **Dono de:** a prateleira de MOLDURAS de avatar do Mercado (C3, 18/10/2026) — a aba "Molduras" da lojinha da Panora, ao lado de Backgrounds. Lista só as de loja (`origin: 'shop'`, Bits); a aba Honra vem vazia (nenhuma moldura custa Honra). Compra em dois toques (Comprar, Confirmar); a regra é de `utils/frameBuy.ts`.
 **Props principais:** `{ language, currency, balance, owned, onBuy? }`.

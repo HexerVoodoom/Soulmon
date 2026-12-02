@@ -1,0 +1,14 @@
+{
+  "ink": "#E4F0EA",
+  "muted": "#A9C2B8",
+  "accent": "#2DE0D0",
+  "line": "#3E5A52",
+  "surface": "#10241F",
+  "scrim": "#0A1814",
+  "contraste": {
+    "ink/surface": 13.87,
+    "muted/surface": 8.57,
+    "ink/scrim": 15.56,
+    "accent/surface": 9.8
+  }
+}

@@ -4,6 +4,8 @@ export const NATAL_FUNDO_ID = 'natal-fundo';
 export const NATAL_MOLDURA_ID = 'natal-moldura';
 export const NATAL_CAIXA_ID = 'furn-natal-caixa';
 export const NATAL_CAIXAS_ID = 'furn-natal-caixas';
+/** Convite de amigo: 3 convidados válidos (`natalConvite.ts`). */
+export const NATAL_GUIRLANDA_ID = 'furn-natal-guirlanda';
 /** Premium (assinar durante o evento). */
 export const NATAL_ARVORE_ID = 'furn-natal-arvore';
 export const NATAL_PISCA_ID = 'furn-natal-pisca';
@@ -14,6 +16,7 @@ const POSSE = {
   [NATAL_MOLDURA_ID]: 'ownedFrames',
   [NATAL_CAIXA_ID]: 'ownedFurniture',
   [NATAL_CAIXAS_ID]: 'ownedFurniture',
+  [NATAL_GUIRLANDA_ID]: 'ownedFurniture',
   [NATAL_ARVORE_ID]: 'ownedFurniture',
   [NATAL_PISCA_ID]: 'ownedFurniture',
   [NATAL_NEVE_ID]: 'ownedBackgrounds',
@@ -26,6 +29,8 @@ export interface NatalEstado {
   natalPremios?: string[];
   /** Presentes a amigos contados pelo servidor. */
   natalPresentes?: number;
+  /** Convidados válidos contados pelo servidor. */
+  natalConvidados?: number;
   natalAvisados?: string[];
   ownedBackgrounds?: string[];
   ownedFrames?: string[];
@@ -33,11 +38,12 @@ export interface NatalEstado {
   equippedBackground?: string | null;
   equippedDecor?: Partial<Record<string, string>>;
 }
-export interface NatalInfo { dias: string[]; premios: string[]; presentes: number; /** Premium retirado por reembolso. */ estornados?: string[] }
+export interface NatalInfo { dias: string[]; premios: string[]; presentes: number; convidados?: number; /** Premium retirado por reembolso. */ estornados?: string[] }
 
 export const sanitizeNatalDias = (raw: unknown): string[] =>
   Array.isArray(raw) ? [...new Set(raw.filter((d): d is string => typeof d === 'string' && /^2026-12-\d\d$/.test(d)))].sort() : [];
 export const sanitizeNatalIds = (raw: unknown): string[] => (Array.isArray(raw) ? NATAL_PREMIOS.filter(id => raw.includes(id)) : []);
+export const sanitizeNatalConvidados = (raw: unknown): number => (Number.isSafeInteger(raw) && (raw as number) > 0 ? Math.min(raw as number, 99) : 0);
 export const sanitizeNatalPresentes = (raw: unknown): number => (Number.isSafeInteger(raw) && (raw as number) > 0 ? (raw as number) : 0);
 
 /** Garante a posse de todo id em `natalPremios` (ex.: renascimento). Mesmo objeto se nada muda. */
@@ -69,9 +75,10 @@ export function aplicarNatal<S extends NatalEstado>(atual: S, info: NatalInfo): 
   const dias = sanitizeNatalDias([...(estado.natalDias ?? []), ...info.dias]);
   const premios = sanitizeNatalIds([...(estado.natalPremios ?? []), ...info.premios]);
   const presentes = Math.max(estado.natalPresentes ?? 0, info.presentes);
+  const convidados = Math.max(estado.natalConvidados ?? 0, info.convidados ?? 0);
   const mudou = dias.length !== (estado.natalDias?.length ?? 0) || premios.length !== (estado.natalPremios?.length ?? 0)
-    || presentes !== (estado.natalPresentes ?? 0);
-  return curarPosseNatal(mudou ? { ...estado, natalDias: dias, natalPremios: premios, natalPresentes: presentes } : estado);
+    || presentes !== (estado.natalPresentes ?? 0) || convidados !== (estado.natalConvidados ?? 0);
+  return curarPosseNatal(mudou ? { ...estado, natalDias: dias, natalPremios: premios, natalPresentes: presentes, ...(convidados ? { natalConvidados: convidados } : {}) } : estado);
 }
 
 export function natalPendentes(s: Pick<NatalEstado, 'natalPremios' | 'natalAvisados'>): string[] {
@@ -94,8 +101,8 @@ export function assinarNatal(o: Ouvinte): () => void {
 }
 
 export function publicarNatal(saveId: string, corpo: unknown): void {
-  const n = (corpo as { natal?: { dias?: unknown; premios?: unknown; presentes?: unknown; estornados?: unknown } } | null)?.natal;
+  const n = (corpo as { natal?: { dias?: unknown; premios?: unknown; presentes?: unknown; convidados?: unknown; estornados?: unknown } } | null)?.natal;
   if (!n || typeof n !== 'object') return;
-  const info = { dias: sanitizeNatalDias(n.dias), premios: sanitizeNatalIds(n.premios), presentes: sanitizeNatalPresentes(n.presentes), estornados: sanitizeNatalIds(n.estornados) };
+  const info = { dias: sanitizeNatalDias(n.dias), premios: sanitizeNatalIds(n.premios), presentes: sanitizeNatalPresentes(n.presentes), convidados: sanitizeNatalConvidados(n.convidados), estornados: sanitizeNatalIds(n.estornados) };
   ouvintes.forEach(o => o(saveId, info));
 }

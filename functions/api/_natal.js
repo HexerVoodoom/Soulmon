@@ -26,6 +26,8 @@ export const NATAL_MARCOS = [
   { premio: 'natal-moldura', campo: 'ownedFrames', ganhou: (c) => c.hoje >= '2026-12-19' && c.hoje <= '2026-12-25' },
   { premio: 'furn-natal-caixa', campo: 'ownedFurniture', ganhou: (c) => c.presentes >= 10 },
   { premio: 'furn-natal-caixas', campo: 'ownedFurniture', ganhou: (c) => c.presentes >= 25 },
+  // Convite de amigo (§P3-NATAL-CONVITE, `_natalConvite.js`): 3 convidados válidos.
+  { premio: 'furn-natal-guirlanda', campo: 'ownedFurniture', ganhou: (c) => c.convidados >= 3 },
   // PREMIUM (§P5-NATAL-PREMIUM): assinante num dia do evento leva árvore e pisca na hora; quem os tem leva o fundo com neve na meta.
   { premio: 'furn-natal-arvore', campo: 'ownedFurniture', ganhou: (c) => c.membro },
   { premio: 'furn-natal-pisca', campo: 'ownedFurniture', ganhou: (c) => c.membro },
@@ -68,16 +70,17 @@ const inteiro = (v) => (Number.isSafeInteger(v) && v > 0 ? v : 0);
  * Muta o `state` que vai ser gravado. `gravado` = o save no KV (ou undefined); `contados` = presentes no contador do servidor.
  * `info` = o que o POST devolve (`null` fora da janela para quem não ganhou nada).
  */
-export function enforceNatal(state, gravado, agora, contados = 0, { membro = false, estornado = false } = {}) {
+export function enforceNatal(state, gravado, agora, contados = 0, { membro = false, estornado = false } = {}, convidadosContados = 0) {
   const hoje = diaBrasilia(agora);
   const concede = natalConcede(hoje);
   // Antes da janela nada vale como ganho, nem o que já estiver no KV (gravado antes desta regra existir).
   const comecou = hoje >= '2026-12-15';
   const d = [...new Set([...dias(gravado?.natalDias), ...dias(state.eaDias)])].sort();
   const presentes = comecou ? Math.max(inteiro(gravado?.natalPresentes), inteiro(contados)) : 0;
+  const convidados = comecou ? Math.max(inteiro(gravado?.natalConvidados), inteiro(convidadosContados)) : 0;
   const antes = comecou ? ids(gravado?.natalPremios) : [];
   // `membro` vem do entitlement do servidor e só vale dentro da janela (a carência não abre premium novo).
-  const c = { dias: d, hoje, presentes, antes, membro: membro === true && natalAtivo(hoje) };
+  const c = { dias: d, hoje, presentes, convidados, antes, membro: membro === true && natalAtivo(hoje) };
   const premios = NATAL_MARCOS.filter((m) => !(estornado && PREMIUM.includes(m.premio)) && (antes.includes(m.premio) || (concede && m.ganhou(c)))).map((m) => m.premio);
   if (estornado) { // sai também do que estiver equipado
     if (PREMIUM.includes(state.equippedBackground)) state.equippedBackground = null;
@@ -95,7 +98,8 @@ export function enforceNatal(state, gravado, agora, contados = 0, { membro = fal
   if (d.length) state.natalDias = d; else delete state.natalDias;
   if (premios.length) state.natalPremios = premios; else delete state.natalPremios;
   if (presentes) state.natalPresentes = presentes; else delete state.natalPresentes;
+  if (convidados) state.natalConvidados = convidados; else delete state.natalConvidados;
   if (avisados.length) state.natalAvisados = avisados; else delete state.natalAvisados;
-  const info = concede || premios.length || estornado ? { dias: d, premios, presentes, ...(estornado ? { estornados: PREMIUM } : {}) } : null;
+  const info = concede || premios.length || estornado ? { dias: d, premios, presentes, convidados, ...(estornado ? { estornados: PREMIUM } : {}) } : null;
   return { state, info };
 }

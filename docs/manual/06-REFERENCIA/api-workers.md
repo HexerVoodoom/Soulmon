@@ -535,6 +535,11 @@ Cloudflare Workers (`workers/`), deploy **manual** (`cd workers && ../node_modul
 **Exports:** `FRAME_IDS`, `frameIdOrNull`.
 **Régua:** `src/utils/avatar.test.ts` (paridade com `FRAMES`), `functions/api/avatarPerfil.save.test.js`.
 
+### `functions/api/_homeSkins.js`
+**Dono de:** a conferência de FORMA das skins da Home no servidor (`HOME_SKIN_ID_RE`, `homeSkinIdOrNull`, `clampOwnedHomeSkins`, teto `HOME_SKINS_MAX`): `equippedHomeSkin` e `ownedHomeSkins` do save só valem no formato (cosmético, o servidor não concede nem fecha o catálogo; skin nova entra só em `src/utils/homeSkin.ts`).
+**Exports:** `HOME_SKIN_ID_RE` · `HOME_SKINS_MAX` · `homeSkinIdOrNull` · `clampOwnedHomeSkins`.
+**Régua:** `src/utils/homeSkin.test.ts` (todo id do catálogo passa no formato).
+
 ### `functions/api/_evoFeed.js`
 **Dono de:** a faixa de evoluções no servidor (04/11/2026, dono): feed global curto, escrito pela ação `profile` de `community.js` quando o estágio confirmado pelo save passa do pico da conta (`evoPeakRank`, só sobe), com cooldown por conta (`evoFeedAt`) e 1 evento por conta. A leitura (`evoFeed`) refiltra pelo perfil atual: ausente, escondido ou sem PvP não sai; nome e criatura são os atuais. Sem controle/bidi, contato ou palavrão. A exclusão de conta limpa o blob. Interruptor: `EVO_FEED_DISABLED`. A resposta nunca leva saveId nem pid.
 **Exports:** `EVO_FEED_KEY` · `EVO_FEED_MAX` · `EVO_FEED_TTL_MS` · `EVO_FEED_VIEW` · `EVO_FEED_BLOB_TTL_S` · `EVO_FEED_COOLDOWN_MS` · `parseStage` · `isEvolution` · `peakOf` · `decideEvo` · `feedText` · `buildEvent` · `readFeed` · `pushEvent` · `purgeFeedOf` · `liveFeed` · `publicEvent`.
@@ -993,6 +998,10 @@ Forma segura de `areaIntrosSeen` no `save.js`: só os 7 ids de área, sem repeti
 
 **Dono de:** a regra autoritativa do evento de Natal (15/12/2026 a 05/01/2027, Brasília, relógio do servidor): janela, 4 prêmios, descarte de posse forjada no POST do save. Roda depois de `enforceEarlyAccess` (une `eaDias` a `natalDias`). Presentes vêm do contador `natal` em `gsent:<saveId>` (`_amigos.js` › `marcarPresenteDeHoje`/`presentesDeNatal`).
 **Chamado por:** `save.js`, `community.js` (`natalAtivo` na ação `gift`). **Régua:** `functions/api/natal.test.js`.
+
+### `functions/api/_natalConvite.js`
+
+**Convite de amigo do Natal (§P3-NATAL-CONVITE, 02/12/2026).** Dono único do convite: `codigoDe` (8 caracteres sem 0/O/1/I/L, derivado do save), `convitePainel` (meu código e andamento; grava o índice `nconv:code:<código>`), `usarConvite` (o convidado usa o código, 1 vez por conta, só na janela; recusa a si mesmo, ciclo A↔B, simulado, admin, mesmo IP do convidador e convidador com 6 abertos), `avaliarConvidado` (chamada a cada POST de save do convidado: com 3 dias de `eaDias` desde o uso paga a carta de 100 Bits e 2 Faíscas, mid `natal-convite:<hash>`, e conta 1 válido ao convidador; convidado na mesma rede de outro válido não conta), `convidadosDeNatal` (lido no save de quem convida; 3 = `furn-natal-guirlanda` em `_natal.js`) e `apagarConviteDe` (exclusão de conta). Registros por hash do save: `nconv:in:<hash>`, `nconv:out:<hash>` (120 dias). Rotas em `community.js`: `natalConvite` (GET) e `natalConviteUsar` (POST). A carta usa o campo novo `sparks` (até 5) de `_mensageiro.js`. Régua: `natalConvite.test.js`.
 
 ### `functions/api/_survey.js`
 
