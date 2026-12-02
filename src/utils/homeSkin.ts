@@ -18,7 +18,7 @@ export { HOME_SKINS_MAX };
 export const HOME_SKIN_IDS: readonly string[] = [];
 
 /** `event`: RESERVADA para um evento temático futuro (inativa: sem preço, fora da loja e do carrossel, ninguém a tem). */
-export type HomeSkinOrigin = 'free' | 'shop' | 'achievement' | 'subscription' | 'event';
+export type HomeSkinOrigin = 'free' | 'shop' | 'achievement' | 'plano12m' | 'event';
 
 export interface HomeSkin {
   id: string;
@@ -31,7 +31,7 @@ export interface HomeSkin {
   achievementId?: AchievementId;
   /** 'free' com condição (ex.: Win98 abre no primeiro dia completo): a conquista que a abre. */
   freeVia?: AchievementId;
-  /** Assinatura de 12 meses (`subscription`): concedida pelo servidor; ainda sem concessão (pendente). */
+  /** Plano de 12 meses (`plano12m`): concedida pelo servidor; ainda sem concessão (pendente). */
   howPt?: string;
   howEn?: string;
   /** Cores da Home (tokens). */
@@ -61,9 +61,9 @@ export const HOME_SKINS: readonly HomeSkin[] = [
   { id: 'cobre', namePt: 'Cobre', nameEn: 'Copper', origin: 'achievement', achievementId: 'habit-66', accent: '#E0904A', bg: '#1b2a2a', arte: false },
   { id: 'pedra-runica', namePt: 'Pedra rúnica', nameEn: 'Runic stone', origin: 'achievement', achievementId: 'dungeon-10', accent: '#6FD0B8', bg: '#1f2a2c', arte: false },
   { id: 'cristal-neon', namePt: 'Cristal neon', nameEn: 'Neon crystal', origin: 'achievement', achievementId: 'tournament-champion', accent: '#E34FD8', bg: '#0a0b24', arte: false },
-  { id: 'vitral', namePt: 'Vitral', nameEn: 'Stained glass', origin: 'subscription', accent: '#3FB6C8', bg: '#14304a', arte: false,
+  { id: 'vitral', namePt: 'Vitral', nameEn: 'Stained glass', origin: 'plano12m', accent: '#3FB6C8', bg: '#14304a', arte: false,
     howPt: 'Para quem completa 1 ano de assinatura.', howEn: 'For members with a full year of membership.' },
-  { id: 'noite-estrelada', namePt: 'Noite estrelada', nameEn: 'Starry night', origin: 'subscription', accent: '#F2C75C', bg: '#10143a', arte: false,
+  { id: 'noite-estrelada', namePt: 'Noite estrelada', nameEn: 'Starry night', origin: 'plano12m', accent: '#F2C75C', bg: '#10143a', arte: false,
     howPt: 'Para quem completa 1 ano de assinatura.', howEn: 'For members with a full year of membership.' },
 ];
 

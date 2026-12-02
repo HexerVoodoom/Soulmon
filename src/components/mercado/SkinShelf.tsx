@@ -33,7 +33,7 @@ export function SkinShelf({ language, balance, panel }: { language: Language; ba
       const c = ACHIEVEMENT_LABELS[k.achievementId];
       return isPt ? `Conquista: ${c.pt}.` : `Achievement: ${c.en}.`;
     }
-    if (k.origin === 'subscription') return (isPt ? k.howPt : k.howEn) ?? '';
+    if (k.origin === 'plano12m') return (isPt ? k.howPt : k.howEn) ?? '';
     return (isPt ? k.howPt : k.howEn) ?? '';
   };
 

@@ -91,7 +91,7 @@ describe('skins da Home — tabela de preços do dono (02/12/2026)', () => {
     expect(HOME_SKINS_VISIVEIS.map(k => k.id)).not.toContain('origami');
     expect(homeSkinsDoJogador({ ...base, ownedHomeSkins: ['origami'] }).has('origami')).toBe(true); // posse gravada vale (nada a apagar); só não se obtém
     expect(homeSkinBuyRefusal(base, 'origami', true)).toBe('not-for-sale');
-    expect(HOME_SKINS.filter(k => k.origin === 'subscription').map(k => k.id).sort()).toEqual(['noite-estrelada', 'vitral']);
+    expect(HOME_SKINS.filter(k => k.origin === 'plano12m').map(k => k.id).sort()).toEqual(['noite-estrelada', 'vitral']);
   });
 });
 

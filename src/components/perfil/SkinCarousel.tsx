@@ -63,7 +63,7 @@ export function SkinCarousel({ language, owned, value, onChange }: {
           {thumb && <img src={thumb} alt="" draggable={false} loading="lazy" style={{ display: 'block', width: '100%', height: 'auto', filter: minha ? undefined : 'grayscale(.6) brightness(.7)' }} />}
           {!minha && (
             <span aria-hidden="true" style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', color: '#fff' }}>
-              <Icon name="lock" size={48} fill={1} tone="inherit" />
+              <Icon name="lock" size={32} fill={1} tone="inherit" />
             </span>
           )}
         </button>
