@@ -73,6 +73,8 @@ import {
 } from './_amigos.js';
 import { diaBrasilia } from './_earlyAccess.js';
 import { natalAtivo } from './_natal.js';
+import { convitePainel, usarConvite } from './_natalConvite.js';
+import { ipHash } from './_ipHash.js';
 import { duelSide, maxLevelFor, simulateDuel, DUEL_PENDING_MS, DUEL_SAVE_MAX_CHARS } from './_duel.js';
 import { HONRA_PONTOS_VITORIA, HONRA_PONTOS_DEFESA, ganhoDePontos, ganhoPorRank } from './_honra.js';
 import { sanitizarNomeDeGuilda, coopOfKey, renovarCartao } from './_coop.js';
@@ -1716,6 +1718,18 @@ async function handleCommunity(context) {
     return json({ ok: true, ...apagadas });
   }
   // Notícia ou compensação: POST { adminKey, ids[], mail: { mid, bodyPt, bodyEn, titlePt?, titleEn?, bits?, emblems? } }. Mesmo `mid` repetido não paga duas vezes.
+  // Convite de amigo do Natal (§P3-NATAL-CONVITE, `_natalConvite.js`): meu código e andamento; usar o código de outro.
+  if (action === 'natalConvite' && method === 'GET') {
+    const denied = await denyUnlessOwner(id);
+    if (denied) return denied;
+    return json({ ok: true, ...(await convitePainel(env, id, await ipHash(env, request))) });
+  }
+  if (action === 'natalConviteUsar' && method === 'POST') {
+    const denied = await denyUnlessOwner(id);
+    if (denied) return denied;
+    const r = await usarConvite(env, id, body.code, await ipHash(env, request));
+    return r.ok ? json({ ok: true, desde: r.desde }) : json({ error: r.reason }, r.status);
+  }
   if (action === 'mailSend' && method === 'POST') {
     if (!env.SEASON_ADMIN_KEY || !secretEquals(body.adminKey, env.SEASON_ADMIN_KEY)) return json({ error: 'unauthorized' }, 401);
     const ids = body.ids;

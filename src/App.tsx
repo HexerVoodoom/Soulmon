@@ -8810,6 +8810,7 @@ export default function App() {
               onOpenArea={(id: AreaId) => goTo(areaView(id))}
               onSecretoGuilda={() => setGuildaOpen(true)}
               natal={demo ? undefined : gameState}
+              saveId={saveId}
               bondLevel={bondLevelFor(gameState.totalXP ?? 0)}
               bits={gameState.gamePoints ?? 0}
               emblems={gameState.emblems ?? 0}

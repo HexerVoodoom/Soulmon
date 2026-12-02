@@ -57,6 +57,7 @@ import { avatarIdOrNull } from './_avatares.js';
 import { enforceFundador, grantFundadorOnServer } from './_fundador.js';
 import { enforceEarlyAccess, diaBrasilia } from './_earlyAccess.js';
 import { enforceNatal, natalConcede, assinaturaNoNatal } from './_natal.js';
+import { avaliarConvidado, convidadosDeNatal } from './_natalConvite.js';
 import { presentesDeNatal } from './_amigos.js';
 import { clientKey, takeToken, tooManyRequests } from './_rateLimit.js';
 import { medirOrcamentoDeBits, registrarObservacao, metaDoOrcamentoGravada, metaDoSaldo } from './_bitsOrcamento.js';
@@ -721,7 +722,16 @@ async function onRequestBruto({ request, env }) {
           console.warn('save: contador de presentes de Natal indisponivel', { saveIdPrefix: saveId.slice(0, 8), erro: String(err?.message ?? err) });
         }
       }
-      natal = enforceNatal(state, gravado, agora, contados, await assinaturaNoNatal(env, saveId, gravado, state, agora)).info ?? undefined;
+      let convidados = 0;
+      if (natalConcede(diaBrasilia(agora))) {
+        await avaliarConvidado(env, saveId, state, agora); // nunca lança; paga o convidado e conta para quem convidou
+        if (!(gravado?.natalConvidados >= 3)) {
+          try { convidados = await convidadosDeNatal(env, saveId); } catch (err) {
+            console.warn('save: contador de convites de Natal indisponivel', { saveIdPrefix: saveId.slice(0, 8), erro: String(err?.message ?? err) });
+          }
+        }
+      }
+      natal = enforceNatal(state, gravado, agora, contados, await assinaturaNoNatal(env, saveId, gravado, state, agora), convidados).info ?? undefined;
     }
     // Missoes validadas no servidor (12/11/2026, REGISTRO §307, `_missionEvents.js`): semanais journal-days / focus-days / gift-sent e a diaria
     // d-presente so contam o que o servidor confirmou (entrada do Caderno salva, jornada do foco concluida com recibo, presente aceito).

@@ -32,7 +32,7 @@ const NatalSheet = lazy(() => import('../NatalSheet').then(m => ({ default: m.Na
 /** O cristal central pintado no mapa-mundo, em % da imagem. */
 const CRISTAL = [46, 30, 62, 43] as const;
 
-export function MapPage({ language, onOpenArea, onSecretoGuilda, bits, emblems, credits, energy = 0, maxEnergy = 0, bondLevel, natal }: {
+export function MapPage({ language, onOpenArea, onSecretoGuilda, bits, emblems, credits, energy = 0, maxEnergy = 0, bondLevel, natal, saveId }: {
   language: Language;
   /** O Vínculo do usuário: a área só trava se TODOS os prédios dela travam (`areaMinBond`). Sem ele, nada trava. */
   bondLevel?: number;
@@ -47,6 +47,8 @@ export function MapPage({ language, onOpenArea, onSecretoGuilda, bits, emblems, 
   maxEnergy?: number;
   /** O save, para a porta do evento de Natal (§P3-NATAL); ausente (demo) = sem porta. */
   natal?: NatalEstado;
+  /** Para o convite de amigo do Natal (só na janela). */
+  saveId?: string;
 }) {
   const isPt = language === 'pt-BR';
   const [natalAberto, setNatalAberto] = useState(false);
@@ -159,7 +161,7 @@ export function MapPage({ language, onOpenArea, onSecretoGuilda, bits, emblems, 
         </button>
       )}
       {naJanela && natalAberto && (
-        <Suspense fallback={null}><NatalSheet language={language} natal={natal} onClose={() => setNatalAberto(false)} /></Suspense>
+        <Suspense fallback={null}><NatalSheet language={language} natal={natal} saveId={saveId} onClose={() => setNatalAberto(false)} /></Suspense>
       )}
       {lockNote && <LockNotice text={lockNote} onClose={() => setLockNote(null)} closeLabel={tx('Fechar aviso', 'Close notice')} />}
     </section>

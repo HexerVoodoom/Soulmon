@@ -122,6 +122,7 @@ import { writeTombstone, clearTombstone, TOMBSTONE_TTL_SECONDS } from './_accoun
 import { rkKeyFor } from './_rankings.js';
 import { coopLeave, grupoDe, coopOfKey, coopCkKey, coopFioKey, coopMemKey, lerFio, apagarClaims, lerGolpes, semanaDe, semanasDeClaim, coopClaimKey, lerConjunto, coopScenesKey, coopShellKey, coopPartKey, lerDiasCarregados, exportarFeiraDaPessoa } from './_coop.js';
 import { apagarPedido } from './_claDiretorio.js';
+import { apagarConviteDe } from './_natalConvite.js';
 import { nickFoldKeyDaChave } from './_profile.js';
 import { EVO_FEED_KEY, EVO_FEED_BLOB_TTL_S, readFeed, purgeFeedOf } from './_evoFeed.js';
 
@@ -862,6 +863,7 @@ async function handleDeleteConfirm(env, saveId, body) {
   if (c.mail) await tentar(`mail:${saveId}`, () => store.delete(`mail:${saveId}`));
   // §243: convites, presentes do dia, histórico de presentes e marca da migração de amizades (convite alheio que cite esta conta some na leitura: o perfil não existe mais).
   for (const k of [`freq:${saveId}`, `gsent:${saveId}`, `gnote:${saveId}`, `gmir:${saveId}`]) await tentar(k, () => store.delete(k));
+  await tentar('natal-convite', () => apagarConviteDe(env, saveId)); // §P3-NATAL-CONVITE: registros por hash do save
   if (c.pidIndexed) await tentar(`pid:${c.pid}`, () => store.delete(`pid:${c.pid}`));
   if (c.profile) await tentar(`profile:${saveId}`, () => store.delete(`profile:${saveId}`));
 
