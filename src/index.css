@@ -3718,7 +3718,7 @@ span.sm2-potion-icon[data-prato-art] { font-size: 120px; } /* emoji do prato sem
   .sm2-vit-chakra[data-ready="true"] { animation: none; }
   .sm2-evo-run { animation: none; padding-left: 0; }
   .sm2-cristal-chama[data-pulsar] { animation: none; } /* CristalChama */
-  .sm2-intro-bar-fill { animation: none; transform: scaleX(1); } /* intro: barra cheia (REGISTRO §168) */
+  .sm2-intro-bar-fill { animation: none; transform: scaleX(1); clip-path: none; } /* intro: barra cheia (REGISTRO §168) */
   .sm2-intro-load-done { animation: none; opacity: 1; }
   .nm-glitch__img { animation: none; } /* §88: glitch do convite do pesadelo */
   .sm-game-card__btn { transition: none; } .sm-game-card__btn:active { transform: none; } /* GameCard */
@@ -5306,7 +5306,7 @@ details[open] > .sm2-details-summary .sm2-details-chevron { transform: rotate(18
    proporção. Região medida no quadro 720x1280: y 55-82, x 285-435. Sem toque.
    Texto no tratamento do logo (Silkscreen 700 como `.sm-display`): preenchimento
    creme, contorno preto grosso e um segundo contorno cobre por fora. */
-.sm2-intro-stage { position: absolute; inset: 0; container-type: size; pointer-events: none; overflow: hidden; }
+.sm2-intro-stage { position: absolute; inset: 0; z-index: 2; container-type: size; pointer-events: none; overflow: hidden; }
 .sm2-intro-art {
   /* A MESMA geometria do `.sm2-quadro-seguro` (o vídeo): as sobreposições ficam coladas na arte. */
   --qw: min(max(100cqw, calc(100cqh * 9 / 16)), 125cqw, 82.7cqh); --qh: calc(var(--qw) * 16 / 9);
@@ -5323,25 +5323,34 @@ details[open] > .sm2-details-summary .sm2-details-chevron { transform: rotate(18
 /* Abertura da temporada (Prelúdio): arte 9:16 de borda a borda; em tela mais alta (9:20) `cover` corta as laterais, onde não há conteúdo. */
 .sm2-abertura-arte { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; object-fit: cover; object-position: center; pointer-events: none; }
 .sm2-intro-load {
-  position: absolute; left: 50%; top: 63%; width: 56%; transform: translate(-50%, -50%);
+  position: absolute; left: 50%; top: 63%; width: 76%; transform: translate(-50%, -50%);
   display: flex; flex-direction: column; align-items: center; gap: 1.6cqw;
   font-family: var(--sm2-font-pixel); text-transform: uppercase; white-space: nowrap;
-  font-size: max(var(--sm2-text-sm), 3.2cqw); letter-spacing: .08em; line-height: 1;
+  font-size: max(var(--sm2-text-sm), 3.2cqw); letter-spacing: .04em; line-height: 1;
   color: var(--sm2-primary-ink);
   text-shadow: 0 1px 3px var(--sm2-viewport-bg), 0 0 8px var(--sm2-viewport-bg);
 }
-.sm2-intro-load-label { display: block; }
+/* Contraste do texto (dono, 02/12/2026): sombra seca de 1px no X e 1px no Y. */
+.sm2-intro-load-label { display: block; text-shadow: 1px 1px 0 var(--sm2-viewport-bg); }
+/* A barra é uma CAIXA escura com borda fina (como uma barra cheia); a segmentação vive DENTRO dela, no trilho (dono, 02/12/2026). */
 .sm2-intro-bar {
-  width: 100%; height: 3cqw; box-sizing: border-box; padding: .5cqw;
-  background: var(--sm2-viewport-bg); border: 1px solid var(--sm2-primary-deep); border-radius: 999px; overflow: hidden;
+  width: 100%; box-sizing: border-box; padding: .6cqw;
+  background: var(--sm2-viewport-bg); border: 1px solid var(--sm2-primary-deep);
 }
+.sm2-intro-bar-trilho {
+  display: block; height: 2.4cqw; overflow: hidden; position: relative;
+  background: color-mix(in srgb, var(--sm2-viewport-bg) 85%, var(--sm2-primary-ink)); /* o trilho é CONTÍNUO: a segmentação é só do preenchimento */
+}
+/* Preenchimento SEGMENTADO (máscara fixa); o avanço é um recorte que abre da esquerda, para os blocos não esticarem. */
 .sm2-intro-bar-fill {
-  display: block; width: 100%; height: 100%; border-radius: 999px; background: var(--sm2-primary-ink);
-  transform-origin: left center; transform: scaleX(0);
+  display: block; width: 100%; height: 100%; background: var(--sm2-primary-ink);
+  -webkit-mask: repeating-linear-gradient(90deg, #000 0 4%, transparent 4% 5%);
+  mask: repeating-linear-gradient(90deg, #000 0 4%, transparent 4% 5%);
+  clip-path: inset(0 100% 0 0);
   animation: sm2-intro-fill var(--intro-ms, 4s) linear forwards;
 }
 .sm2-intro-load-done { opacity: 0; animation: sm2-intro-done var(--intro-ms, 4s) steps(1, end) forwards; }
-@keyframes sm2-intro-fill { to { transform: scaleX(1); } }
+@keyframes sm2-intro-fill { to { clip-path: inset(0 0 0 0); } }
 @keyframes sm2-intro-done { 0%, 85% { opacity: 0; } 85.01%, 100% { opacity: 1; } }
 
 
