@@ -4056,6 +4056,9 @@ Dono do REGISTRO §209 (31/10/2026): `resetAlignmentPoints` (zera `powerPoints`/
 **Régua:** `src/assets/arteDono20261004.contract.test.ts` (arte 1:1, canvas, abertura vazia), `src/utils/frames.test.ts` (catálogo, cosmética, sanitização, paridade de formato/teto com `functions/api/save.js`), `functions/api/save.frames.test.js`.
 **Save:** `GameState.ownedFrames?: string[]` (`?? []`) e `GameState.equippedFrame?: string | null` (`?? null`) — ver 07-DADOS-E-SAVE.
 
+### `src/utils/homeSkinCarga.ts`
+**Dono de:** a carga SOB DEMANDA do CSS de uma skin da Home (`carregarHomeSkin(id)` → `Promise<boolean>`): `import.meta.glob` preguiçoso de `src/skins/home/<id>.css` (gerado por `scripts/gerar-skins-home.mjs`: só variáveis `--hs-*` das peças e a paleta); só a skin ativa baixa e fica fora do JS de entrada (§380). Falha ou id desconhecido = `false`: o `App.tsx` não liga `data-home-skin` e a Home segue como estava. **Chamado por:** `App.tsx`. **Régua:** `homeSkinCarga.test.ts` (CSS gerado, variáveis, arquivos existentes, ícone embutido só na Cobre).
+
 ### `src/utils/homeSkin.ts`
 **Dono de:** as SKINS DE INTERFACE DA HOME (02/12/2026, REGISTRO `§P5-SKIN-HOME`) — COSMÉTICA pura. Catálogo de 12 (`HOME_SKINS`: origem `free`, `shop` com `price` em Bits, `achievement`, `subscription`), posse DERIVADA na leitura (`homeSkinsDoJogador`: compradas + grátis + conquistas abertas), compra (`applyHomeSkinBuy`) e equipar (`applyHomeSkinEquip`). Interruptor `HOME_SKINS_ATIVAS` DESLIGADO até o OK do dono. Não confundir com a pele arte/minimal (`uiSkin.ts`) nem com a skin do widget V-Pet.
 **Exports:** `HOME_SKINS_ATIVAS` · `HOME_SKINS` · `homeSkinById` · `homeSkinsDoJogador` · `homeSkinAplicada` · `homeSkinBuyRefusal` · `applyHomeSkinBuy` · `applyHomeSkinEquip` · `sanitizeEquippedHomeSkin` · `sanitizeOwnedHomeSkins` · `HOME_SKIN_IDS` · `HOME_SKINS_MAX` · tipos `HomeSkin`, `HomeSkinOrigin`, `HomeSkinState`, `HomeSkinBuyRefusal`.

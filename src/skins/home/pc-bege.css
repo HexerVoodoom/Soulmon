@@ -1,0 +1,24 @@
+/* GERADO por scripts/gerar-skins-home.mjs: não editar à mão. */
+:root[data-home-skin="pc-bege"] {
+  --hs-fundo: url('../../assets/skins-home/pc-bege/fundo.webp');
+  --hs-moldura-topo: url('../../assets/skins-home/pc-bege/moldura-topo.webp');
+  --hs-moldura-base: url('../../assets/skins-home/pc-bege/moldura-base.webp');
+  --hs-medalhao: url('../../assets/skins-home/pc-bege/medalhao.webp');
+  --hs-placa: url('../../assets/skins-home/pc-bege/placa.webp');
+  --hs-btn-mapa: url('../../assets/skins-home/pc-bege/btn-mapa.webp');
+  --hs-btn-carta: url('../../assets/skins-home/pc-bege/btn-carta.webp');
+  --hs-btn-missao: url('../../assets/skins-home/pc-bege/btn-missao.webp');
+  --hs-btn-missao-vazio: url('../../assets/skins-home/pc-bege/btn-missao-vazio.webp');
+  --hs-btn-mochila: url('../../assets/skins-home/pc-bege/btn-mochila.webp');
+  --hs-btn-banho: url('../../assets/skins-home/pc-bege/btn-banho.webp');
+  --hs-btn-luz: url('../../assets/skins-home/pc-bege/btn-luz.webp');
+  --hs-btn-cuidado-vazio: url('../../assets/skins-home/pc-bege/btn-cuidado-vazio.webp');
+  --hs-btn-mais: url('../../assets/skins-home/pc-bege/btn-mais.webp');
+  --hs-painel-stats: url('../../assets/skins-home/pc-bege/painel-stats.webp');
+  --hs-cena-moldura: url('../../assets/skins-home/pc-bege/cena-moldura.webp');
+  --hs-lista-painel: url('../../assets/skins-home/pc-bege/lista-painel.webp');
+  --hs-aba: url('../../assets/skins-home/pc-bege/aba.webp');
+  --hs-barra-comando: url('../../assets/skins-home/pc-bege/barra-comando.webp');
+  --hs-ink: #F4EAD6; --hs-muted: #C8BA9E; --hs-accent: #6BE06B; --hs-line: #6B5A3E; --hs-surface: #1C1A16; --hs-scrim: #12100C;
+  --hs-icone-vis: visible;
+}

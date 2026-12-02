@@ -96,6 +96,7 @@ import { ContentModals } from './components/ContentModals';
 const NotificationManager = lazy(() => import('./components/NotificationManager').then(m => ({ default: m.NotificationManager })));
 import { crossingsTouchMap, missionMark, strollLineState, claimStroll } from './utils/travessiasSave';
 import { clearLegacy, loadLegacyEntries, mergeEntries, type CadernoEntry } from './utils/cadernoSave';
+import { carregarHomeSkin } from './utils/homeSkinCarga';
 import { HOME_SKINS_ATIVAS, applyHomeSkinBuy, applyHomeSkinEquip, homeSkinAplicada, homeSkinBuyRefusal, homeSkinsDoJogador } from './utils/homeSkin';
 import type { HomeSkinsPanel } from './components/mercado/SkinShelf';
 import { sanitizeEquippedFrame } from './utils/frames';
@@ -5591,8 +5592,11 @@ export default function App() {
     : undefined;
   useEffect(() => {
     const el = document.documentElement;
-    if (pane === 'main' && skinDaHome) el.dataset.homeSkin = skinDaHome.id; else delete el.dataset.homeSkin;
-    return () => { delete el.dataset.homeSkin; };
+    let vivo = true;
+    // Só liga `data-home-skin` DEPOIS do CSS da skin chegar (sob demanda); se falhar, a Home segue como estava.
+    if (pane === 'main' && skinDaHome) void carregarHomeSkin(skinDaHome.id).then(ok => { if (vivo && ok) el.dataset.homeSkin = skinDaHome.id; });
+    else delete el.dataset.homeSkin;
+    return () => { vivo = false; delete el.dataset.homeSkin; };
   }, [pane, skinDaHome?.id]);
 
   /** Comprar moldura de LOJA no Perfil/Torneio (B3): o handler único da compra, já equipando. */

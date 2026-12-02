@@ -1,0 +1,24 @@
+/* GERADO por scripts/gerar-skins-home.mjs: não editar à mão. */
+:root[data-home-skin="lofi"] {
+  --hs-fundo: url('../../assets/skins-home/lofi/fundo.webp');
+  --hs-moldura-topo: url('../../assets/skins-home/lofi/moldura-topo.webp');
+  --hs-moldura-base: url('../../assets/skins-home/lofi/moldura-base.webp');
+  --hs-medalhao: url('../../assets/skins-home/lofi/medalhao.webp');
+  --hs-placa: url('../../assets/skins-home/lofi/placa.webp');
+  --hs-btn-mapa: url('../../assets/skins-home/lofi/btn-mapa.webp');
+  --hs-btn-carta: url('../../assets/skins-home/lofi/btn-carta.webp');
+  --hs-btn-missao: url('../../assets/skins-home/lofi/btn-missao.webp');
+  --hs-btn-missao-vazio: url('../../assets/skins-home/lofi/btn-missao-vazio.webp');
+  --hs-btn-mochila: url('../../assets/skins-home/lofi/btn-mochila.webp');
+  --hs-btn-banho: url('../../assets/skins-home/lofi/btn-banho.webp');
+  --hs-btn-luz: url('../../assets/skins-home/lofi/btn-luz.webp');
+  --hs-btn-cuidado-vazio: url('../../assets/skins-home/lofi/btn-cuidado-vazio.webp');
+  --hs-btn-mais: url('../../assets/skins-home/lofi/btn-mais.webp');
+  --hs-painel-stats: url('../../assets/skins-home/lofi/painel-stats.webp');
+  --hs-cena-moldura: url('../../assets/skins-home/lofi/cena-moldura.webp');
+  --hs-lista-painel: url('../../assets/skins-home/lofi/lista-painel.webp');
+  --hs-aba: url('../../assets/skins-home/lofi/aba.webp');
+  --hs-barra-comando: url('../../assets/skins-home/lofi/barra-comando.webp');
+  --hs-ink: #F7E9D2; --hs-muted: #CDB594; --hs-accent: #F2B24B; --hs-line: #6B4A32; --hs-surface: #221810; --hs-scrim: #160F0A;
+  --hs-icone-vis: visible;
+}

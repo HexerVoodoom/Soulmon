@@ -1,0 +1,24 @@
+/* GERADO por scripts/gerar-skins-home.mjs: não editar à mão. */
+:root[data-home-skin="pixel-retro"] {
+  --hs-fundo: url('../../assets/skins-home/pixel/fundo.webp');
+  --hs-moldura-topo: url('../../assets/skins-home/pixel/moldura-topo.webp');
+  --hs-moldura-base: url('../../assets/skins-home/pixel/moldura-base.webp');
+  --hs-medalhao: url('../../assets/skins-home/pixel/medalhao.webp');
+  --hs-placa: url('../../assets/skins-home/pixel/placa.webp');
+  --hs-btn-mapa: url('../../assets/skins-home/pixel/btn-mapa.webp');
+  --hs-btn-carta: url('../../assets/skins-home/pixel/btn-carta.webp');
+  --hs-btn-missao: url('../../assets/skins-home/pixel/btn-missao.webp');
+  --hs-btn-missao-vazio: url('../../assets/skins-home/pixel/btn-missao-vazio.webp');
+  --hs-btn-mochila: url('../../assets/skins-home/pixel/btn-mochila.webp');
+  --hs-btn-banho: url('../../assets/skins-home/pixel/btn-banho.webp');
+  --hs-btn-luz: url('../../assets/skins-home/pixel/btn-luz.webp');
+  --hs-btn-cuidado-vazio: url('../../assets/skins-home/pixel/btn-cuidado-vazio.webp');
+  --hs-btn-mais: url('../../assets/skins-home/pixel/btn-mais.webp');
+  --hs-painel-stats: url('../../assets/skins-home/pixel/painel-stats.webp');
+  --hs-cena-moldura: url('../../assets/skins-home/pixel/cena-moldura.webp');
+  --hs-lista-painel: url('../../assets/skins-home/pixel/lista-painel.webp');
+  --hs-aba: url('../../assets/skins-home/pixel/aba.webp');
+  --hs-barra-comando: url('../../assets/skins-home/pixel/barra-comando.webp');
+  --hs-ink: #E4F6F4; --hs-muted: #9DC8C4; --hs-accent: #FFC94D; --hs-line: #2A6A6A; --hs-surface: #0E2A2E; --hs-scrim: #081C20;
+  --hs-icone-vis: visible;
+}

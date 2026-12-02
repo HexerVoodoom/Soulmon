@@ -1,0 +1,24 @@
+/* GERADO por scripts/gerar-skins-home.mjs: não editar à mão. */
+:root[data-home-skin="cristal-neon"] {
+  --hs-fundo: url('../../assets/skins-home/cristal-neon/fundo.webp');
+  --hs-moldura-topo: url('../../assets/skins-home/cristal-neon/moldura-topo.webp');
+  --hs-moldura-base: url('../../assets/skins-home/cristal-neon/moldura-base.webp');
+  --hs-medalhao: url('../../assets/skins-home/cristal-neon/medalhao.webp');
+  --hs-placa: url('../../assets/skins-home/cristal-neon/placa.webp');
+  --hs-btn-mapa: url('../../assets/skins-home/cristal-neon/btn-mapa.webp');
+  --hs-btn-carta: url('../../assets/skins-home/cristal-neon/btn-carta.webp');
+  --hs-btn-missao: url('../../assets/skins-home/cristal-neon/btn-missao.webp');
+  --hs-btn-missao-vazio: url('../../assets/skins-home/cristal-neon/btn-missao-vazio.webp');
+  --hs-btn-mochila: url('../../assets/skins-home/cristal-neon/btn-mochila.webp');
+  --hs-btn-banho: url('../../assets/skins-home/cristal-neon/btn-banho.webp');
+  --hs-btn-luz: url('../../assets/skins-home/cristal-neon/btn-luz.webp');
+  --hs-btn-cuidado-vazio: url('../../assets/skins-home/cristal-neon/btn-cuidado-vazio.webp');
+  --hs-btn-mais: url('../../assets/skins-home/cristal-neon/btn-mais.webp');
+  --hs-painel-stats: url('../../assets/skins-home/cristal-neon/painel-stats.webp');
+  --hs-cena-moldura: url('../../assets/skins-home/cristal-neon/cena-moldura.webp');
+  --hs-lista-painel: url('../../assets/skins-home/cristal-neon/lista-painel.webp');
+  --hs-aba: url('../../assets/skins-home/cristal-neon/aba.webp');
+  --hs-barra-comando: url('../../assets/skins-home/cristal-neon/barra-comando.webp');
+  --hs-ink: #E8F7F8; --hs-muted: #A5C8CF; --hs-accent: #2DE0F0; --hs-line: #3A4A6B; --hs-surface: #0E1A24; --hs-scrim: #080F16;
+  --hs-icone-vis: visible;
+}

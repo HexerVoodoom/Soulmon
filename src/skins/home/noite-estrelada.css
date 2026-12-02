@@ -1,0 +1,24 @@
+/* GERADO por scripts/gerar-skins-home.mjs: não editar à mão. */
+:root[data-home-skin="noite-estrelada"] {
+  --hs-fundo: url('../../assets/skins-home/noite-estrelada/fundo.webp');
+  --hs-moldura-topo: url('../../assets/skins-home/noite-estrelada/moldura-topo.webp');
+  --hs-moldura-base: url('../../assets/skins-home/noite-estrelada/moldura-base.webp');
+  --hs-medalhao: url('../../assets/skins-home/noite-estrelada/medalhao.webp');
+  --hs-placa: url('../../assets/skins-home/noite-estrelada/placa.webp');
+  --hs-btn-mapa: url('../../assets/skins-home/noite-estrelada/btn-mapa.webp');
+  --hs-btn-carta: url('../../assets/skins-home/noite-estrelada/btn-carta.webp');
+  --hs-btn-missao: url('../../assets/skins-home/noite-estrelada/btn-missao.webp');
+  --hs-btn-missao-vazio: url('../../assets/skins-home/noite-estrelada/btn-missao-vazio.webp');
+  --hs-btn-mochila: url('../../assets/skins-home/noite-estrelada/btn-mochila.webp');
+  --hs-btn-banho: url('../../assets/skins-home/noite-estrelada/btn-banho.webp');
+  --hs-btn-luz: url('../../assets/skins-home/noite-estrelada/btn-luz.webp');
+  --hs-btn-cuidado-vazio: url('../../assets/skins-home/noite-estrelada/btn-cuidado-vazio.webp');
+  --hs-btn-mais: url('../../assets/skins-home/noite-estrelada/btn-mais.webp');
+  --hs-painel-stats: url('../../assets/skins-home/noite-estrelada/painel-stats.webp');
+  --hs-cena-moldura: url('../../assets/skins-home/noite-estrelada/cena-moldura.webp');
+  --hs-lista-painel: url('../../assets/skins-home/noite-estrelada/lista-painel.webp');
+  --hs-aba: url('../../assets/skins-home/noite-estrelada/aba.webp');
+  --hs-barra-comando: url('../../assets/skins-home/noite-estrelada/barra-comando.webp');
+  --hs-ink: #EEF0FA; --hs-muted: #B5B9D6; --hs-accent: #F2C14B; --hs-line: #3E3F6B; --hs-surface: #12163A; --hs-scrim: #0B0E26;
+  --hs-icone-vis: visible;
+}

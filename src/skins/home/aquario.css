@@ -1,0 +1,24 @@
+/* GERADO por scripts/gerar-skins-home.mjs: não editar à mão. */
+:root[data-home-skin="aquario"] {
+  --hs-fundo: url('../../assets/skins-home/aquario/fundo.webp');
+  --hs-moldura-topo: url('../../assets/skins-home/aquario/moldura-topo.webp');
+  --hs-moldura-base: url('../../assets/skins-home/aquario/moldura-base.webp');
+  --hs-medalhao: url('../../assets/skins-home/aquario/medalhao.webp');
+  --hs-placa: url('../../assets/skins-home/aquario/placa.webp');
+  --hs-btn-mapa: url('../../assets/skins-home/aquario/btn-mapa.webp');
+  --hs-btn-carta: url('../../assets/skins-home/aquario/btn-carta.webp');
+  --hs-btn-missao: url('../../assets/skins-home/aquario/btn-missao.webp');
+  --hs-btn-missao-vazio: url('../../assets/skins-home/aquario/btn-missao-vazio.webp');
+  --hs-btn-mochila: url('../../assets/skins-home/aquario/btn-mochila.webp');
+  --hs-btn-banho: url('../../assets/skins-home/aquario/btn-banho.webp');
+  --hs-btn-luz: url('../../assets/skins-home/aquario/btn-luz.webp');
+  --hs-btn-cuidado-vazio: url('../../assets/skins-home/aquario/btn-cuidado-vazio.webp');
+  --hs-btn-mais: url('../../assets/skins-home/aquario/btn-mais.webp');
+  --hs-painel-stats: url('../../assets/skins-home/aquario/painel-stats.webp');
+  --hs-cena-moldura: url('../../assets/skins-home/aquario/cena-moldura.webp');
+  --hs-lista-painel: url('../../assets/skins-home/aquario/lista-painel.webp');
+  --hs-aba: url('../../assets/skins-home/aquario/aba.webp');
+  --hs-barra-comando: url('../../assets/skins-home/aquario/barra-comando.webp');
+  --hs-ink: #E4F4F6; --hs-muted: #9CC3C8; --hs-accent: #3FD9E8; --hs-line: #2A5560; --hs-surface: #0F2B36; --hs-scrim: #08202A;
+  --hs-icone-vis: visible;
+}

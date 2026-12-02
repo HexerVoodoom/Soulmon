@@ -1,0 +1,24 @@
+/* GERADO por scripts/gerar-skins-home.mjs: não editar à mão. */
+:root[data-home-skin="win98"] {
+  --hs-fundo: url('../../assets/skins-home/win98/fundo.webp');
+  --hs-moldura-topo: url('../../assets/skins-home/win98/moldura-topo.webp');
+  --hs-moldura-base: url('../../assets/skins-home/win98/moldura-base.webp');
+  --hs-medalhao: url('../../assets/skins-home/win98/medalhao.webp');
+  --hs-placa: url('../../assets/skins-home/win98/placa.webp');
+  --hs-btn-mapa: url('../../assets/skins-home/win98/btn-mapa.webp');
+  --hs-btn-carta: url('../../assets/skins-home/win98/btn-carta.webp');
+  --hs-btn-missao: url('../../assets/skins-home/win98/btn-missao.webp');
+  --hs-btn-missao-vazio: url('../../assets/skins-home/win98/btn-missao-vazio.webp');
+  --hs-btn-mochila: url('../../assets/skins-home/win98/btn-mochila.webp');
+  --hs-btn-banho: url('../../assets/skins-home/win98/btn-banho.webp');
+  --hs-btn-luz: url('../../assets/skins-home/win98/btn-luz.webp');
+  --hs-btn-cuidado-vazio: url('../../assets/skins-home/win98/btn-cuidado-vazio.webp');
+  --hs-btn-mais: url('../../assets/skins-home/win98/btn-mais.webp');
+  --hs-painel-stats: url('../../assets/skins-home/win98/painel-stats.webp');
+  --hs-cena-moldura: url('../../assets/skins-home/win98/cena-moldura.webp');
+  --hs-lista-painel: url('../../assets/skins-home/win98/lista-painel.webp');
+  --hs-aba: url('../../assets/skins-home/win98/aba.webp');
+  --hs-barra-comando: url('../../assets/skins-home/win98/barra-comando.webp');
+  --hs-ink: #000000; --hs-muted: #404040; --hs-accent: #000080; --hs-line: #808080; --hs-surface: #C0C0C0; --hs-scrim: #C0C0C0;
+  --hs-icone-vis: visible;
+}

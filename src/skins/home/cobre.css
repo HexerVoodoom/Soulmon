@@ -1,0 +1,24 @@
+/* GERADO por scripts/gerar-skins-home.mjs: não editar à mão. */
+:root[data-home-skin="cobre"] {
+  --hs-fundo: url('../../assets/skins-home/cobre/fundo.webp');
+  --hs-moldura-topo: url('../../assets/skins-home/cobre/moldura-topo.webp');
+  --hs-moldura-base: url('../../assets/skins-home/cobre/moldura-base.webp');
+  --hs-medalhao: url('../../assets/skins-home/cobre/medalhao.webp');
+  --hs-placa: url('../../assets/skins-home/cobre/placa.webp');
+  --hs-btn-mapa: url('../../assets/skins-home/cobre/btn-mapa.webp');
+  --hs-btn-carta: url('../../assets/skins-home/cobre/btn-carta.webp');
+  --hs-btn-missao: url('../../assets/skins-home/cobre/btn-missao.webp');
+  --hs-btn-missao-vazio: url('../../assets/skins-home/cobre/btn-missao-vazio.webp');
+  --hs-btn-mochila: url('../../assets/skins-home/cobre/btn-mochila.webp');
+  --hs-btn-banho: url('../../assets/skins-home/cobre/btn-banho.webp');
+  --hs-btn-luz: url('../../assets/skins-home/cobre/btn-luz.webp');
+  --hs-btn-cuidado-vazio: url('../../assets/skins-home/cobre/btn-cuidado-vazio.webp');
+  --hs-btn-mais: url('../../assets/skins-home/cobre/btn-mais.webp');
+  --hs-painel-stats: url('../../assets/skins-home/cobre/painel-stats.webp');
+  --hs-cena-moldura: url('../../assets/skins-home/cobre/cena-moldura.webp');
+  --hs-lista-painel: url('../../assets/skins-home/cobre/lista-painel.webp');
+  --hs-aba: url('../../assets/skins-home/cobre/aba.webp');
+  --hs-barra-comando: url('../../assets/skins-home/cobre/barra-comando.webp');
+  --hs-ink: #F4E6D2; --hs-muted: #C9A98A; --hs-accent: #E0894A; --hs-line: #6B4A32; --hs-surface: #14302E; --hs-scrim: #0C2220;
+  --hs-icone-vis: hidden;
+}
