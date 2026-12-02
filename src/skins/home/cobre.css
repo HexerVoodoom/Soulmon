@@ -21,4 +21,5 @@
   --hs-barra-comando: url('../../assets/skins-home/cobre/barra-comando.webp');
   --hs-ink: #F4E6D2; --hs-muted: #C9A98A; --hs-accent: #E0894A; --hs-line: #6B4A32; --hs-surface: #14302E; --hs-scrim: #0C2220;
   --hs-icone-vis: hidden;
+  --hs-mais-cor: transparent; /* o "+" é texto: a arte da Cobre já o traz */
 }

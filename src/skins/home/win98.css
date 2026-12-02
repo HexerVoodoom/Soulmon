@@ -21,4 +21,5 @@
   --hs-barra-comando: url('../../assets/skins-home/win98/barra-comando.webp');
   --hs-ink: #000000; --hs-muted: #404040; --hs-accent: #000080; --hs-line: #808080; --hs-surface: #C0C0C0; --hs-scrim: #C0C0C0;
   --hs-icone-vis: visible;
+  --hs-mais-cor: var(--hs-accent); /* o "+" é texto: a arte da Cobre já o traz */
 }

@@ -21,4 +21,5 @@
   --hs-barra-comando: url('../../assets/skins-home/palacio-celeste/barra-comando.webp');
   --hs-ink: #2A3552; --hs-muted: #5A6688; --hs-accent: #2BA9B8; --hs-line: #B9C4DA; --hs-surface: #F4F1E8; --hs-scrim: #FBF9F2;
   --hs-icone-vis: visible;
+  --hs-mais-cor: var(--hs-accent); /* o "+" é texto: a arte da Cobre já o traz */
 }

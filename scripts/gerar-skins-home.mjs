@@ -30,6 +30,7 @@ for (const id of ids) {
 ${linhas.join('\n')}
   --hs-ink: ${p.ink}; --hs-muted: ${p.muted}; --hs-accent: ${p.accent}; --hs-line: ${p.line}; --hs-surface: ${p.surface}; --hs-scrim: ${p.scrim};
   --hs-icone-vis: ${COM_ICONE_EMBUTIDO.has(id) ? 'hidden' : 'visible'};
+  --hs-mais-cor: ${COM_ICONE_EMBUTIDO.has(id) ? 'transparent' : 'var(--hs-accent)'}; /* o "+" é texto: a arte da Cobre já o traz */
 }
 `;
   const alvo = join(saida, `${id}.css`);

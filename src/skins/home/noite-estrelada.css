@@ -21,4 +21,5 @@
   --hs-barra-comando: url('../../assets/skins-home/noite-estrelada/barra-comando.webp');
   --hs-ink: #EEF0FA; --hs-muted: #B5B9D6; --hs-accent: #F2C14B; --hs-line: #3E3F6B; --hs-surface: #12163A; --hs-scrim: #0B0E26;
   --hs-icone-vis: visible;
+  --hs-mais-cor: var(--hs-accent); /* o "+" é texto: a arte da Cobre já o traz */
 }

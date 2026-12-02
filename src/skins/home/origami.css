@@ -21,4 +21,5 @@
   --hs-barra-comando: url('../../assets/skins-home/origami/barra-comando.webp');
   --hs-ink: #F4EAD6; --hs-muted: #C9BBA0; --hs-accent: #E8A56A; --hs-line: #4A7A74; --hs-surface: #1B3A38; --hs-scrim: #122826;
   --hs-icone-vis: visible;
+  --hs-mais-cor: var(--hs-accent); /* o "+" é texto: a arte da Cobre já o traz */
 }

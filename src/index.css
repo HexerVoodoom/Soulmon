@@ -8336,6 +8336,7 @@ html:not([data-ui="minimal"]) .sm2-moldura-modal--correio .sm2-area-back[data-ba
 }
 :root[data-home-skin] [data-home-scroll] .sm2-conta-card { background: none; border: 12px solid transparent; border-image: var(--hs-lista-painel, none) 32 fill / 12px stretch; box-shadow: none; }
 :root[data-home-skin] [data-home-scroll] .sm3-secao h3 { display: inline-block; padding: 5px 20px 5px 12px; color: var(--hs-ink); background: var(--hs-aba, none) center / 100% 100% no-repeat; }
+:root[data-home-skin] [data-home-scroll] .sm3-add > span { color: var(--hs-mais-cor, transparent); font-size: 22px; line-height: 28px; text-align: center; }
 :root[data-home-skin] .sm3-stats { color: var(--hs-ink); text-shadow: none; filter: none; }
 :root[data-home-skin] .sm3-dock .sm3-term { border: 0; border-radius: 0; background: var(--hs-barra-comando, none) center / 100% 100% no-repeat; color: var(--hs-accent); }
 /* MODAL DE RESULTADO DE FORJA (23/11/2026): arte + nome + efeito no popup central; largura vem do `ModalSheet` (<= 328px), nada fixo aqui. */
