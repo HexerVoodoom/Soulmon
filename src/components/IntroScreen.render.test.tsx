@@ -200,7 +200,8 @@ describe('IntroScreen — texto de carregamento em DOM (sem texto assado)', () =
     const css = readFileSync(join(__dirname, '../index.css'), 'utf8');
     const ini = css.indexOf('.sm2-intro-load {');
     const bloco = css.slice(ini, css.indexOf('@keyframes sm2-intro-done', ini));
-    expect(bloco).not.toMatch(/#[0-9a-fA-F]{3,8}/);
+    expect(bloco).not.toMatch(/#[0-9a-fA-F]{3,8}/);
+    expect(bloco).toContain('var(--sw, 100cqw) * .65'); // a barra e os dois textos cabem em 65% da largura da TELA (dono, 02/12/2026)
     expect(bloco).toContain('animation: sm2-intro-fill var(--intro-ms');
     const canonico = css.slice(css.lastIndexOf('@media (prefers-reduced-motion: reduce)'));
     expect(canonico).toMatch(/\.sm2-intro-bar-fill \{ animation: none; transform: scaleX\(1\)/);
