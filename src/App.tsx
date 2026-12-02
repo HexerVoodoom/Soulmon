@@ -10888,7 +10888,6 @@ export default function App() {
           nivelAtual={nivelDe(catalogLevelInviteCandidate.activity)}
           anteriores={contagemAtributos(catalogLevelInviteCandidate.activity as any)}
           language={language}
-          onEditar={() => handleEditActivity(catalogLevelInviteCandidate.activity.id)}
           onAccept={(escolha) => setGameState(prev => {
             const hoje = dayKeyOf(new Date());
             const agora = new Date();

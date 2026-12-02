@@ -28,14 +28,12 @@ interface CatalogLevelInviteModalProps {
   language?: 'pt-BR' | 'en-US';
   onAccept: (escolha?: EscolhaNivel) => void;
   onDecline: () => void;
-  /** Hábito criado pela pessoa: depois de confirmar, abre a edição do hábito. */
-  onEditar?: () => void;
 }
 
 const Rodape = ({ children }: { children: ReactNode }) => <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: '100%' }}>{children}</div>;
 
 export function CatalogLevelInviteModal({
-  isOpen, direction, itemName, item, nivelAtual = 1, anteriores = {}, language = 'en-US', onAccept, onDecline, onEditar,
+  isOpen, direction, itemName, item, nivelAtual = 1, anteriores = {}, language = 'en-US', onAccept, onDecline,
 }: CatalogLevelInviteModalProps) {
   const isPt = language === 'pt-BR';
   const [passo, setPasso] = useState<'convite' | 'plano'>('convite');
@@ -94,11 +92,6 @@ export function CatalogLevelInviteModal({
         <button type="button" data-nivel-confirmar disabled={falta} onClick={() => onAccept(escolha)} style={sm2Button('primary', falta)}>
           {isPt ? `Subir para LV${proximo}` : `Go to LV${proximo}`}
         </button>
-        {!lvProximo && onEditar && (
-          <button type="button" data-nivel-editar disabled={falta} onClick={() => { onAccept(escolha); onEditar(); }} style={sm2Button('outline', falta)}>
-            {isPt ? 'Subir e ajustar o hábito' : 'Go up and adjust the habit'}
-          </button>
-        )}
         {agoraNao}
       </Rodape>}>
       <div className="sm2-nova-corpo">

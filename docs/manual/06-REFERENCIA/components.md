@@ -116,8 +116,8 @@ Uma entrada por módulo não-teste de `src/components` (91 módulos, `find src/c
 
 ### `src/components/catalog/CatalogLevelInviteModal.tsx`
 **Dono de:** o convite de subir/descer nível de um item do catálogo (F4, `utils/catalogLevel.ts`). A6 da revisão de psicologia: o convite de descer nunca mostra "descer" nem "Nível 1" (`catalogLevelDownCopy`), botões com peso visual igual.
-**02/12/2026:** agora é um `ModalSheet` (antes `RitualDialog`). SUBIR tem dois passos no MESMO pop-up: "Sim"/"Agora não" e o plano (hábito do catálogo: texto do próximo nível; hábito criado pela pessoa: lista de 3 itens com caixa de seleção (1 para o nível 2, até 2 para o nível 3; item repetido com o "x2" dourado) + observação opcional; "Subir e ajustar o hábito" abre a edição). "Agora não" adia 10 dias (`utils/habitoNivel.ts`).
-**Props principais:** `CatalogLevelInviteModalProps` — `isOpen`, `direction: 'up'|'down'`, `itemName`, `item?`, `nivelAtual?`, `language?`, `onAccept(escolha?)`, `onDecline()`, `onEditar?()`.
+**02/12/2026:** agora é um `ModalSheet` (antes `RitualDialog`). SUBIR tem dois passos no MESMO pop-up: "Sim"/"Agora não" e o plano (hábito do catálogo: texto do próximo nível; hábito criado pela pessoa: lista de 3 itens com caixa de seleção (1 para o nível 2, até 2 para o nível 3; item repetido com o "x2" dourado) + observação opcional). "Agora não" adia 10 dias (`utils/habitoNivel.ts`).
+**Props principais:** `CatalogLevelInviteModalProps` — `isOpen`, `direction: 'up'|'down'`, `itemName`, `item?`, `nivelAtual?`, `language?`, `onAccept(escolha?)`, `onDecline()`.
 **Chamado por:** `src/App.tsx` (intersticial `catalogLevelInvite`, gatilho real via `utils/catalogLevelSignal.ts` → `pickCatalogLevelInviteCandidate` — CAT-7 fechado).
 **Régua:** `src/components/catalog/CatalogLevelInviteModal.render.test.tsx`.
 

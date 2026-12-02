@@ -1,5 +1,5 @@
 import { CheckRow } from './form/FormKit';
-import { ATRIBUTOS_NIVEL, acaoAtributo, descricaoAtributo, limiteDeItens, type AtributoNivel, type ContagemAtributos, type ItemDoNivel } from '../utils/habitoNivel';
+import { ATRIBUTOS_NIVEL, acaoAtributo, limiteDeItens, type AtributoNivel, type ContagemAtributos, type ItemDoNivel } from '../utils/habitoNivel';
 
 /** O "x2" do nível, em dourado (dono, 02/12/2026). */
 export function MultiplicadorX({ x }: { x: number }) {
@@ -41,7 +41,6 @@ export function ListaDeItens({ nivel, marcados, anteriores, isPt, onChange }: {
         return (
           <CheckRow key={a} checked={on} disabled={sem} onChange={v => alterna(a, v)}>
             {acaoAtributo(a, isPt)}<MultiplicadorX x={(anteriores[a] ?? 0) + 1} />
-            <span data-nivel-desc style={{ display: 'block', color: 'var(--sm2-muted)', fontSize: 'var(--sm2-text-sm)' }}>{descricaoAtributo(a, isPt)}</span>
           </CheckRow>
         );
       })}

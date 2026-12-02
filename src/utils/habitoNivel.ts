@@ -139,16 +139,6 @@ export function atributoAumentado(attr: AtributoNivel, pt: boolean): string {
   return m[attr][pt ? 0 : 1];
 }
 
-/** Uma linha curta sobre o item, abaixo da opção da lista. */
-export function descricaoAtributo(attr: AtributoNivel, pt: boolean): string {
-  const m: Record<AtributoNivel, [string, string]> = {
-    intensidade: ['Mais esforço no mesmo tempo', 'More effort in the same time'],
-    frequencia: ['Mais vezes na semana', 'More times a week'],
-    duracao: ['Mais minutos a cada vez', 'More minutes each time'],
-  };
-  return m[attr][pt ? 0 : 1];
-}
-
 /** "Aumentar a intensidade" / "Increase intensity" (a linha da lista). */
 export function acaoAtributo(attr: AtributoNivel, pt: boolean): string {
   const m: Record<AtributoNivel, [string, string]> = {
