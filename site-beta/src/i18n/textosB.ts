@@ -217,6 +217,18 @@ export const PRODUCAO = {
   pt: {
     entrar: { h2: 'Como entrar', frase: 'Instale pela Play Store e comece.', play: 'Baixar na Play Store' },
     breve: { frase: 'O acesso antecipado abre pela Play Store.', play: 'Disponível em breve na Google Play', quando: 'Em breve: o acesso antecipado abre pela Play Store.', steam: 'No Android, o acesso antecipado chega em breve.' },
+    // Prêmios REAIS do early access (jogo: src/utils/earlyAccess.ts + earlyAccessCatalogo.ts; dono, 29/11). Dias ativos = >= 1 tarefa/atividade concluída, 01 a 31/12/2026 (Brasília).
+    ea: {
+      h2: 'Prêmios do acesso antecipado',
+      p: 'Quatro prêmios exclusivos, só visuais, para quem joga em dezembro. Conta cada dia em que você conclui pelo menos 1 tarefa ou atividade, de 1º a 31/12/2026 (horário de Brasília), mesmo que os dias não sejam seguidos. Toque num prêmio para ver a arte grande.',
+      ver: 'Ver em tamanho grande',
+      itens: [
+        ['fundo', 'Fundo Primeira Luz', '3 dias ativos', 'Um fundo exclusivo, ganho por constância no acesso antecipado de dezembro.', '/premios/ea-fundo.webp', 1200, 648],
+        ['moldura', 'Moldura Primeira Luz', '7 dias ativos', 'Uma moldura exclusiva para o seu retrato.', '/premios/ea-moldura.webp', 192, 192],
+        ['widget', 'Skin de widget Primeira Luz', '14 dias ativos', 'Uma skin exclusiva para o widget do seu Soulmon.', '/premios/ea-widget.webp', 576, 384],
+        ['farol', 'Farol Primeira Luz', '21 dias ativos', 'Decoração animada, sempre acesa. Vai em qualquer espaço do chão.', '/premios/ea-farol.webp', 168, 168],
+      ] as [string, string, string, string, string, number, number][],
+    },
     steam: {
       eyebrow: 'PLAY STORE 01/01/2027 · STEAM NO INÍCIO DE 2027', h2: 'Seu Soulmon também no computador.',
       p: 'A versão Steam, para Windows, vai levar o seu Soulmon para a área de trabalho.',
@@ -239,6 +251,17 @@ export const PRODUCAO = {
   en: {
     entrar: { h2: 'How to join', frase: 'Install from the Play Store and start.', play: 'Get it on Google Play' },
     breve: { frase: 'Early access opens through the Play Store.', play: 'Coming soon to Google Play', quando: 'Soon: early access opens through the Play Store.', steam: 'Early access is coming soon on Android.' },
+    ea: {
+      h2: 'Early access rewards',
+      p: 'Four exclusive, cosmetic-only rewards for everyone who plays in December. Every day you complete at least one task or activity counts, from December 1st to 31st, 2026 (Brasília time), even if the days are not in a row. Tap a reward to see the art in large size.',
+      ver: 'View large',
+      itens: [
+        ['fundo', 'First Light Background', '3 active days', 'An exclusive background, earned by consistency in December’s early access.', '/premios/ea-fundo.webp', 1200, 648],
+        ['moldura', 'First Light Frame', '7 active days', 'An exclusive frame for your portrait.', '/premios/ea-moldura.webp', 192, 192],
+        ['widget', 'First Light widget skin', '14 active days', 'An exclusive skin for your Soulmon widget.', '/premios/ea-widget.webp', 576, 384],
+        ['farol', 'First Light Beacon', '21 active days', 'Animated and always lit. Fits any floor spot.', '/premios/ea-farol.webp', 168, 168],
+      ] as [string, string, string, string, string, number, number][],
+    },
     steam: {
       eyebrow: 'PLAY STORE JAN 1ST, 2027 · STEAM IN EARLY 2027', h2: 'Your Soulmon on your computer too.',
       p: 'The Steam version for Windows will bring your Soulmon to your desktop.',

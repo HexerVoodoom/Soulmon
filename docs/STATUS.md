@@ -1,5 +1,9 @@
 # Status do Soulmon — registro vivo
 
+> ## 01/12/2026 — Runbook de produção (`docs/RUNBOOK-PRODUCAO.md`)
+> - **Feito:** deploys (Workers Builds vs dist commitado), segredos por nome, troca da `SEASON_ADMIN_KEY` e o bloqueio de versão de prévia (incidente 00:16–00:45), RTDN pendente, site na raiz, tamanho do JS de entrada (§380) e o passo a passo do dist.
+> - **Em aberto (dono):** produtos de assinatura na Play, Pub/Sub do RTDN, e conferir se as duas `SEASON_ADMIN_KEY` batem (só aparece no fechamento de temporada).
+
 > ## 30/11/2026 — Ultra: dias de Mega desde a primeira; árvore sem aros (`feat/evo-dias-mega`)
 > - **Feito:** pontos do Ultra somam desde a 1ª Mega e entre trocas (`megaPoints`); destravar segue pedindo as 3 Megas; árvore de evolução só com o círculo.
 

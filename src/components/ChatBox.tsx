@@ -1,6 +1,6 @@
 import { aiFetch } from '../utils/aiClient';
 import { HELPLINE_DIRECTORY_URL, helplineDirectoryLabel, helplineNumbers } from '../utils/supportLine';
-import { chatSafetyDecision } from '../utils/chatSafety';
+import { chatSafetyDecision, idiomaSeguranca } from '../utils/chatSafety';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ChatPanel, CHAT_MSGS_VISIVEIS, type ChatModo, type ChatMsg } from './ChatPanel';
@@ -432,7 +432,7 @@ export function ChatBox({
        mensagem pede a ponte, ela **não sai do aparelho**. Nem para a IA, nem
        para telemetria, nem para o save. Quem escreveu aquilo não vira dado.
        A resposta é local, fixa, na voz do pet, sem alarme e sem push. */
-    const safety = chatSafetyDecision(userMessage, language === 'pt-BR' ? 'pt-BR' : 'en-US');
+    const safety = chatSafetyDecision(userMessage, idiomaSeguranca(language));
     if (safety.kind === 'local') {
       anotar('pet', safety.reply);
       onSendMessage(safety.reply);
@@ -872,9 +872,9 @@ export function ChatSupportNote({ isPt }: { isPt: boolean }) {
           rel="noopener noreferrer"
           className="sm2-chat-support-link"
         >
-          {helplineDirectoryLabel(isPt)}
+          {helplineDirectoryLabel(isPt, idiomaSeguranca(isPt ? 'pt-BR' : 'en-US') === 'es-419')}
         </a>
-        {` · ${helplineNumbers(isPt)}`}
+        {` · ${helplineNumbers(isPt, idiomaSeguranca(isPt ? 'pt-BR' : 'en-US') === 'es-419')}`}
       </p>
     </>
   );

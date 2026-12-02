@@ -3,6 +3,8 @@
 Guia do que precisa ser configurado FORA do código para o pagamento funcionar.
 O código já está pronto; falta credencial e configuração de conta.
 
+> **01/12/2026:** estado de produção, segredos por nome e o que falta do RTDN estão em [`RUNBOOK-PRODUCAO.md`](RUNBOOK-PRODUCAO.md) §4.
+
 > ## ✅ ATUALIZADO em 11/10/2026 — o pacote JÁ está registrado no Firebase (C1)
 >
 > `android/app/google-services.json` **já é do projeto `soulmon-app`** com

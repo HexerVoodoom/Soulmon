@@ -3,6 +3,7 @@ import { sm2Hint } from '../form/FormKit';
 import {
   HELPLINE_DIRECTORY_URL, HELPLINE_TEL_BR, helplineDirectoryLabel, helplineNumbers, notProfessionalHelp,
 } from '../../utils/supportLine';
+import { idiomaSeguranca } from '../../utils/chatSafety';
 
 /**
  * O aviso de ajuda do Refúgio — rodapé DISCRETO, sempre visível (parecer do
@@ -12,13 +13,14 @@ import {
  * internacional para quem não está nos países listados.
  */
 export function SupportNote({ isPt, style, ...data }: { isPt: boolean; style?: CSSProperties; [k: `data-${string}`]: boolean | undefined }) {
+  const es = idiomaSeguranca(isPt ? 'pt-BR' : 'en-US') === 'es-419';
   const link = { color: 'inherit', textDecoration: 'underline' } as const;
   return (
     <p {...data} style={{ ...sm2Hint, textAlign: 'center', margin: 0, ...style }}>
-      {notProfessionalHelp(isPt)} {isPt ? 'Em crise' : 'In a crisis'} — {helplineNumbers(isPt)}{' '}
-      {isPt && <><a href={HELPLINE_TEL_BR} style={link}>Preciso de ajuda agora</a>{' · '}</>}
+      {notProfessionalHelp(isPt, es)} {es ? 'En crisis' : isPt ? 'Em crise' : 'In a crisis'} — {helplineNumbers(isPt, es)}{' '}
+      {isPt && !es && <><a href={HELPLINE_TEL_BR} style={link}>Preciso de ajuda agora</a>{' · '}</>}
       <a href={HELPLINE_DIRECTORY_URL} target="_blank" rel="noopener noreferrer" style={link}>
-        {helplineDirectoryLabel(isPt)}
+        {helplineDirectoryLabel(isPt, es)}
       </a>
     </p>
   );

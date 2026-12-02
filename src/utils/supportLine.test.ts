@@ -17,3 +17,12 @@ describe('supportLine — dono único dos números de apoio', () => {
     for (const pt of [true, false]) expect(notProfessionalHelp(pt)).not.toMatch(/trata|cura|treat|cure/i);
   });
 });
+
+describe('supportLine ES', () => {
+  it('só Chile *4141, España 024, Perú 113 opción 5 e findahelpline', () => {
+    const t = helplineNumbers(false, true);
+    expect(t).toContain('*4141'); expect(t).toContain('024'); expect(t).toContain('113 opción 5'); expect(t).toContain('findahelpline.com');
+    expect(t).not.toMatch(/188|988|116 123/);
+    expect(helplineNumbers(true)).toContain('188');
+  });
+});
