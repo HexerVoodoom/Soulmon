@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import * as srv from '../../functions/api/_homeSkins.js';
 import {
-  HOME_SKINS, HOME_SKINS_VISIVEIS, HOME_SKIN_IDS, homeSkinsDoJogador, homeSkinAplicada, homeSkinBuyRefusal, applyHomeSkinBuy, applyHomeSkinEquip,
+  HOME_SKINS, HOME_SKINS_VISIVEIS, HOME_SKIN_IDS, HOME_SKINS_ATIVAS, homeSkinsDoJogador, homeSkinAplicada, homeSkinBuyRefusal, applyHomeSkinBuy, applyHomeSkinEquip,
   sanitizeEquippedHomeSkin, sanitizeOwnedHomeSkins,
 } from './homeSkin';
 
@@ -92,6 +92,24 @@ describe('skins da Home — tabela de preços do dono (02/12/2026)', () => {
     expect(homeSkinsDoJogador({ ...base, ownedHomeSkins: ['origami'] }).has('origami')).toBe(true); // posse gravada vale (nada a apagar); só não se obtém
     expect(homeSkinBuyRefusal(base, 'origami', true)).toBe('not-for-sale');
     expect(HOME_SKINS.filter(k => k.origin === 'plano12m').map(k => k.id).sort()).toEqual(['noite-estrelada', 'vitral']);
+  });
+});
+
+describe('skins da Home — interruptor ligado (padrão do app)', () => {
+  it('HOME_SKINS_ATIVAS vale true: sem escolha a Home usa a Rosa, e a compra/equipar funcionam sem passar o interruptor', () => {
+    expect(HOME_SKINS_ATIVAS).toBe(true);
+    expect(homeSkinAplicada({ ...base })?.id).toBe('rosa');
+    const { state, refused } = applyHomeSkinBuy(base, 'minimal');
+    expect(refused).toBeUndefined();
+    expect(state.gamePoints).toBe(5000 - 300);
+    expect(applyHomeSkinEquip(state, 'minimal').equippedHomeSkin).toBe('minimal');
+    expect(homeSkinAplicada(applyHomeSkinEquip(state, 'minimal'))?.id).toBe('minimal');
+  });
+  it('save antigo (sem os campos): nada quebra e a Home usa a Rosa', () => {
+    expect(homeSkinsDoJogador({}).has('rosa')).toBe(true);
+    expect(homeSkinAplicada({})?.id).toBe('rosa');
+    expect(sanitizeEquippedHomeSkin(undefined)).toBeNull();
+    expect(sanitizeOwnedHomeSkins(undefined)).toEqual([]);
   });
 });
 
