@@ -2377,6 +2377,13 @@ A TELA do beta fechado, separada do portão para sair do chunk de entrada (`lazy
 **Chamado por:** `src/components/DailyReportModal.tsx` (folha dos corações).
 **Régua:** `src/components/DailyReportModal.secoes.render.test.tsx`.
 
+### `src/components/perfil/SkinCarousel.tsx`
+**Dono de:** o CARROSSEL de skins da tela Editar Home (02/12/2026, `§P5-SKIN-HOME`, pedido do dono): um slide por skin, setas nas laterais e deslizar (scroll-snap), 1º slide = a Rosa (padrão). Skin que a pessoa tem leva "Usar" (rascunho; vale no Salvar); a que não tem mostra cadeado e a origem (`homeSkinComoAbrir`). Só mostra: a paleta que sobrepõe o tema claro/escuro é da aplicação (P2).
+**Props principais:** `{ language, owned, value, onChange }`.
+**Exports:** `SkinCarousel(props)`.
+**Chamado por:** `src/components/perfil/EditHomeScreen.tsx`.
+**Régua:** `src/components/perfil/EditHomeScreen.render.test.tsx`.
+
 ### `src/components/mercado/SkinShelf.tsx`
 **Dono de:** a prateleira de SKINS DA HOME da Panora (02/12/2026, `§P5-SKIN-HOME`) — a aba "Skins" da lojinha de Background, ao lado de Backgrounds, Frames e Widget. Mostra as 12; compra em Bits em dois toques só as de origem `shop`; as demais dizem como se abrem; "Usar" vale para qualquer uma que o jogador tem. Regra em `utils/homeSkin.ts`.
 **Props principais:** `{ language, balance, panel: HomeSkinsPanel }`.

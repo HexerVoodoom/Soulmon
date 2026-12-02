@@ -57,6 +57,18 @@ export const HOME_SKINS: readonly HomeSkin[] = [
     howPt: 'Para quem completa 1 ano de assinatura.', howEn: 'For members with a full year of membership.' },
 ];
 
+import { ACHIEVEMENT_LABELS } from './achievements';
+
+/** Como a skin se abre, em palavras (carrossel e loja): origem + preço/conquista/plano. */
+export function homeSkinComoAbrir(k: HomeSkin, isPt: boolean): string {
+  if (k.origin === 'shop') return isPt ? `Loja da Panora · ${k.price} Bits` : `Panora's shop · ${k.price} Bits`;
+  if (k.origin === 'achievement' && k.achievementId) {
+    const c = ACHIEVEMENT_LABELS[k.achievementId];
+    return isPt ? `Conquista: ${c.pt}` : `Achievement: ${c.en}`;
+  }
+  return (isPt ? k.howPt : k.howEn) ?? '';
+}
+
 export const homeSkinById = (id: unknown): HomeSkin | undefined => HOME_SKINS.find(s => s.id === id);
 
 export const sanitizeEquippedHomeSkin = (raw: unknown): string | null => homeSkinIdOrNull(raw);

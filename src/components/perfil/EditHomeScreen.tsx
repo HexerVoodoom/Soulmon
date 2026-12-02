@@ -11,8 +11,8 @@ import { DECOR_ART } from '../../utils/decorArt';
 import {
   decorEqual, decorOptionsForSlot, editableSlots, ownedBackgroundOptions, ownedFittingCount, pickDecor, slotHoldsDrawnItem, type DecorMap,
 } from '../../utils/editHome';
-import { HOME_SKINS } from '../../utils/homeSkin';
-import { HOME_SKIN_THUMBS } from '../../utils/homeSkinArt';
+import { HOME_SKIN_PADRAO } from '../../utils/homeSkin';
+import { SkinCarousel } from './SkinCarousel';
 import type { Language } from '../../utils/i18n';
 
 /**
@@ -50,7 +50,7 @@ export function EditHomeScreen({ language, ownedFurniture, equippedDecor, equipp
   const savedBackground = visibleBackground(rawBackground);
   const [bgDraft, setBgDraft] = useState<string | null>(savedBackground);
   const [pickingBg, setPickingBg] = useState(false);
-  const [skinDraft, setSkinDraft] = useState<string | null>(homeSkins?.equipped ?? null);
+  const [skinDraft, setSkinDraft] = useState<string>(homeSkins?.equipped ?? HOME_SKIN_PADRAO);
   const equippedBackground = bgDraft;
   const dialogRef = useDialogA11y<HTMLDivElement>(true, onClose);
   const [draft, setDraft] = useState<DecorMap>(() => ({ ...equippedDecor }));
@@ -58,7 +58,7 @@ export function EditHomeScreen({ language, ownedFurniture, equippedDecor, equipp
 
   const bg = equippedBackground ? PET_BACKGROUNDS[equippedBackground] : null;
   const slots = editableSlots(equippedBackground);
-  const dirty = !decorEqual(draft, equippedDecor) || bgDraft !== savedBackground || (!!homeSkins && skinDraft !== homeSkins.equipped);
+  const dirty = !decorEqual(draft, equippedDecor) || bgDraft !== savedBackground || (!!homeSkins && skinDraft !== (homeSkins.equipped ?? HOME_SKIN_PADRAO));
   const bgOptions = ownedBackgroundOptions(ownedBackgrounds, savedBackground);
   const nothingOwned = ownedFittingCount(equippedBackground, ownedFurniture) === 0 && Object.keys(draft).length === 0;
   const slotName = (s: SlotId) => (isPt ? DECOR_SLOTS[s].namePt : DECOR_SLOTS[s].nameEn);
@@ -157,32 +157,7 @@ export function EditHomeScreen({ language, ownedFurniture, equippedDecor, equipp
           })}
         </div>
 
-        {homeSkins && (
-          <section data-edit-skins style={{ width: '100%', maxWidth: 440, display: 'flex', flexDirection: 'column', gap: 4, paddingBottom: 12 }}>
-            <h3 style={{ fontFamily: 'var(--sm2-font-display)', fontSize: 'var(--sm2-text-md)', fontWeight: 600, margin: '4px 0 0' }}>
-              {isPt ? 'Skin da interface' : 'Interface skin'}
-            </h3>
-            <p style={{ ...sm2Hint, margin: '0 0 4px' }}>
-              {isPt ? 'Muda o visual da Home. Mais skins na loja da Panora.' : 'Changes the look of the Home. More skins at Panora\'s shop.'}
-            </p>
-            <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
-              <li>
-                <OptionRow dataKey="none" attr="data-edit-skin-option" selected={skinDraft === null} label={isPt ? 'Padrão' : 'Default'}
-                  onClick={() => setSkinDraft(null)}
-                  leading={<span aria-hidden style={{ width: 24, height: 24, borderRadius: '50%', border: '2px dashed var(--sm2-muted)', boxSizing: 'border-box' }} />} />
-              </li>
-              {HOME_SKINS.filter(k => homeSkins.owned.includes(k.id)).map(k => (
-                <li key={k.id}>
-                  <OptionRow dataKey={k.id} attr="data-edit-skin-option" selected={skinDraft === k.id} label={isPt ? k.namePt : k.nameEn}
-                    onClick={() => setSkinDraft(k.id)}
-                    leading={<span aria-hidden style={{ width: 28, height: 40, borderRadius: 5, overflow: 'hidden', boxSizing: 'border-box', border: `2px solid ${k.accent}`, background: `linear-gradient(160deg, ${k.bg}, ${k.accent})` }}>
-                      {HOME_SKIN_THUMBS[k.id] && <img src={HOME_SKIN_THUMBS[k.id]} alt="" draggable={false} style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'top' }} />}
-                    </span>} />
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
+        {homeSkins && <SkinCarousel language={language} owned={homeSkins.owned} value={skinDraft} onChange={setSkinDraft} />}
 
         {nothingOwned && slots.length > 0 && (
           <div data-edit-home-empty style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', gap: 10, alignItems: 'center', maxWidth: 360 }}>
@@ -206,7 +181,7 @@ export function EditHomeScreen({ language, ownedFurniture, equippedDecor, equipp
         <button type="button" data-edit-home-cancel onClick={onClose} style={{ ...sm2Button('outline'), flex: 1 }}>
           {isPt ? 'Cancelar' : 'Cancel'}
         </button>
-        <button type="button" data-edit-home-save onClick={() => (homeSkins ? onSave(draft, bgDraft, skinDraft) : onSave(draft, bgDraft))} disabled={!dirty} style={{ ...sm2Button('primary', !dirty), flex: 1 }}>
+        <button type="button" data-edit-home-save onClick={() => (homeSkins ? onSave(draft, bgDraft, skinDraft === HOME_SKIN_PADRAO ? null : skinDraft) : onSave(draft, bgDraft))} disabled={!dirty} style={{ ...sm2Button('primary', !dirty), flex: 1 }}>
           {isPt ? 'Salvar' : 'Save'}
         </button>
       </div>

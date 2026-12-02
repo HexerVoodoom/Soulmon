@@ -130,17 +130,29 @@ describe('Editar Home', () => {
     expect(onClose).toHaveBeenCalled();
     expect(onSave).not.toHaveBeenCalled();
   });
-  it('skin da interface: seção embaixo só com `homeSkins`; escolhe no rascunho e Salvar entrega o id', () => {
-    const sem = setup();
+  it('skin da interface: carrossel só com `homeSkins`; 1º slide é a Rosa; escolhe no rascunho e Salvar entrega o id', () => {
+    setup();
     expect(document.querySelector('[data-edit-skins]')).toBeNull();
     cleanup();
     const { onSave } = setup({ homeSkins: { owned: ['rosa', 'minimal'], equipped: null } });
-    expect(document.querySelector('[data-edit-skins]')).not.toBeNull();
-    expect(document.querySelector('[data-edit-skin-option="floresta"]')).toBeNull(); // só as que a pessoa tem
-    fireEvent.click(document.querySelector('[data-edit-skin-option="rosa"]')!);
+    const slides = [...document.querySelectorAll('[data-skin-slide]')].map(e => e.getAttribute('data-skin-slide'));
+    expect(slides[0]).toBe('rosa');
+    expect(slides).toHaveLength(12);
+    expect(document.querySelector('[data-skin-bloqueada="floresta"]')?.textContent).toMatch(/900 Bits/); // bloqueada mostra a origem
+    expect(document.querySelector('[data-edit-skin-option="floresta"]')).toBeNull(); // sem botão Usar
+    expect(document.querySelector('[data-skin-em-uso]')).not.toBeNull(); // Rosa é a escolhida
+    fireEvent.click(document.querySelector('[data-edit-skin-option="minimal"]')!);
     expect(onSave).not.toHaveBeenCalled();
     fireEvent.click(document.querySelector('[data-edit-home-save]')!);
-    expect(onSave).toHaveBeenCalledWith(expect.anything(), BG, 'rosa');
-    void sem;
+    expect(onSave).toHaveBeenCalledWith(expect.anything(), BG, 'minimal');
+  });
+  it('carrossel: setas andam e a Rosa salva como padrão (null)', () => {
+    const { onSave } = setup({ homeSkins: { owned: ['rosa', 'minimal'], equipped: 'minimal' } });
+    expect(document.querySelector('[data-edit-home-save]')).toHaveProperty('disabled', true); // nada mudou
+    fireEvent.click(document.querySelector('[data-skin-seta="prox"]')!);
+    expect(document.querySelector('[data-skin-seta="ant"]')).toHaveProperty('disabled', false);
+    fireEvent.click(document.querySelector('[data-edit-skin-option="rosa"]')!);
+    fireEvent.click(document.querySelector('[data-edit-home-save]')!);
+    expect(onSave).toHaveBeenCalledWith(expect.anything(), BG, null);
   });
 });
