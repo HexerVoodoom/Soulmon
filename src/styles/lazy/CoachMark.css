@@ -1,0 +1,20 @@
+/* Regras só de src/components/coach/CoachMark.tsx, movidas de index.css (02/12/2026, REGISTRO §P-CORTE-BYTES). Ordem relativa preservada. */
+.sm2-coach { --sm2-coach-linha: black; position: fixed; inset: 0; z-index: 400; pointer-events: none; }
+.sm2-coach__veu { position: fixed; background: color-mix(in srgb, var(--sm2-coach-linha) 68%, transparent); }
+.sm2-coach[data-bloqueia="true"] .sm2-coach__veu { pointer-events: auto; }
+.sm2-coach[data-bloqueia="false"] .sm2-coach__veu { background: color-mix(in srgb, var(--sm2-coach-linha) 40%, transparent); }
+.sm2-coach .sm2-coach__veu[data-leve] { background: color-mix(in srgb, var(--sm2-coach-linha) 25%, transparent); }
+.sm2-coach__furo { position: fixed; box-sizing: border-box; border: 2px solid var(--sm2-primary-ink); border-radius: var(--sm2-radius-md); }
+.sm2-coach__luva { position: fixed; width: 56px; height: 56px; animation: sm2-coach-aponta 900ms ease-in-out infinite alternate; }
+.sm2-coach__luva[data-direcao="baixo"] { rotate: 180deg; }
+.sm2-coach__luva img { display: block; }
+.sm2-coach__balao { position: fixed; left: var(--sm2-space-3); right: var(--sm2-space-3); max-width: 480px; margin: 0 auto; box-sizing: border-box; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--sm2-space-2) var(--sm2-space-3); padding: var(--sm2-space-3); background: var(--sm2-surface); border: 2px solid var(--sm2-primary-ink); border-radius: var(--sm2-radius-md); color: var(--sm2-ink); font-family: var(--sm2-font-text); pointer-events: auto; }
+.sm2-coach__balao[data-posicao="topo"] { top: calc(env(safe-area-inset-top, 0px) + var(--sm2-space-3)); }
+.sm2-coach__balao[data-posicao="base"] { bottom: calc(env(safe-area-inset-bottom, 0px) + var(--sm2-space-3)); }
+.sm2-coach__npc { width: 64px; height: 64px; object-fit: contain; align-self: start; }
+.sm2-coach__npc[data-sem-alvo] { position: absolute; left: 50%; bottom: 100%; translate: -50% 0; width: min(80vw, 320px, 45vh); height: min(80vw, 320px, 45vh); object-position: bottom; pointer-events: none; }
+.sm2-coach__npc[data-sem-alvo] + .sm2-coach__fala { grid-column: 1 / -1; }
+.sm2-coach__fala p { margin: 0; font-size: var(--sm2-text-md); line-height: 1.45; overflow-wrap: anywhere; }
+.sm2-coach__nome { display: block; margin-bottom: 2px; font-size: var(--sm2-text-xs); color: var(--sm2-primary-ink); }
+.sm2-coach__botoes { grid-column: 1 / -1; display: flex; justify-content: space-between; gap: var(--sm2-space-2); }
+.sm2-coach__botoes > [data-coach-continuar] { margin-left: auto; }

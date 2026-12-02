@@ -1,0 +1,104 @@
+/* Regras só de src/components/ChatBox.tsx, movidas de index.css (02/12/2026, REGISTRO §P-CORTE-BYTES). Ordem relativa preservada. */
+.sm2-chatbar {
+  box-sizing: border-box;
+  padding: 8px;
+  background-color: var(--sm2-surface);
+  border: 1px solid var(--sm2-line);
+  border-radius: var(--sm2-radius-md);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, .14);
+}
+.sm2-chat-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  background-color: var(--sm2-bg);
+  color: var(--sm2-ink);
+  border: 1px solid var(--sm2-muted);
+  border-radius: var(--sm2-radius-sm);
+  font-family: var(--sm2-font-mono);
+  font-size: var(--sm2-text-md);
+  line-height: var(--sm2-leading-body);
+  &::placeholder { color: var(--sm2-muted); }
+  &:focus-visible { outline: 2px solid var(--sm2-primary-ink); outline-offset: 1px; }
+  &:disabled { opacity: .55; }
+}
+.sm2-chat-btn {
+  width: 50px;
+  min-height: 44px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: 0;
+  background-color: transparent;
+  color: var(--sm2-ink);
+  border: none;
+  border-radius: var(--sm2-radius-sm);
+  cursor: pointer;
+  transition: background-color var(--sm2-dur-tap) var(--sm2-ease);
+  &:hover:not(:disabled) { background-color: var(--sm2-primary-soft); }
+  &:focus-visible { outline: 2px solid var(--sm2-primary-ink); outline-offset: -2px; }
+  &:disabled { opacity: .5; cursor: default; }
+}
+.sm2-chat-support {
+  margin: 10px 4px 0;
+  /* Discreto pela COR e pela ausência de caixa — não pelo tamanho: 12px é o
+     piso absoluto do app (`04-IDENTIDADE-VISUAL.md` §4.3), e este é o texto
+     que quem está em crise precisa conseguir ler. Era 11px até o QA de
+     21/09/2026; o guard da escala só olhava `--sm2-text-*`, não literais. */
+  font-size: 12px;
+  line-height: 1.45;
+  max-width: 62ch;
+  color: var(--sm-muted);
+  text-wrap: pretty;
+}
+.sm2-chat-support-link {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  padding: 2px 0;
+}
+.sm3-term {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 48px;
+  padding: 0 2px 0 14px;
+  box-sizing: border-box;
+  /* Borda iluminada nas pontas + gradiente interno (dono, 30/11/2026, §P-HOME-CHAT-STATUS). */
+  --sm3-term-meio: 40%;
+  --sm3-term-glow: color-mix(in srgb, var(--sm2-primary-ink) 35%, transparent);
+  border: 1px solid transparent;
+  background:
+    linear-gradient(180deg, var(--sm2-surface-2), var(--sm2-bg)) padding-box,
+    linear-gradient(110deg, var(--sm2-primary-ink), color-mix(in srgb, var(--sm2-primary-ink) var(--sm3-term-meio), var(--sm2-bg)) 35% 65%, var(--sm2-primary-ink)) border-box;
+  border-radius: 10px;
+  font-family: var(--sm2-font-mono);
+  font-size: var(--sm2-text-md);
+  color: var(--sm2-primary-ink);
+  cursor: text;
+}
+.sm3-term:focus-within { border-color: var(--sm2-primary-ink); }
+[data-theme="dark"] .sm3-term { --sm3-term-meio: 15%; --sm3-term-glow: var(--sm2-primary-ink); }
+.sm3-term-prompt, .sm3-term-cur { text-shadow: 0 0 6px var(--sm3-term-glow), 0 0 12px var(--sm3-term-glow); }
+.sm3-term-prompt { flex: none; }
+.sm3-term-cur { flex: none; margin-left: -4px; animation: sm3-blink 1s step-end infinite; }
+.sm3-term-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  outline: 0;
+  color: var(--sm2-ink);
+  caret-color: var(--sm2-primary-ink);
+  font-family: inherit;
+  /* 16px é o piso anti auto-zoom do iOS (ver `.sm2-chat-input`). */
+  font-size: 16px;
+}
+.sm3-term .sm2-chat-btn { width: 44px; }
+.sm3-chatbar { padding: 0; background: none; border: 0; box-shadow: none; }
+.sm3-term .sm3-term-input:focus,
+.sm3-term .sm3-term-input:focus-visible { outline: 0; box-shadow: none; }

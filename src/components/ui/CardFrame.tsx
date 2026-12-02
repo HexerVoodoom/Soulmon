@@ -1,5 +1,6 @@
 import { forwardRef, type HTMLAttributes, type ReactNode } from 'react';
 import { useMolduraAtiva } from '../../contexts/UiSkinContext';
+import '../../styles/lazy/CardFrame.css';
 
 /**
  * MOLDURA DE CARD (arte aprovada pelo dono, 17/11/2026; `docs/PLANO-MOLDURAS-MODAIS.md`). Mesmo método do `ModalFrame`: FATIAMENTO VERTICAL de

@@ -9,6 +9,7 @@ import { HungerText } from './ItemEffects';
 import { getFileName } from './ItemsWindow';
 import { dishKey } from '../utils/dishItems';
 import type { Language } from '../utils/i18n';
+import '../styles/lazy/PocaoCriada+PratoFeito.css';
 
 /**
  * "Prato feito" (16/11/2026, pedido do dono): o MESMO molde visual de `PocaoCriada` (véu escuro, luz girando, ícone grande, texto e

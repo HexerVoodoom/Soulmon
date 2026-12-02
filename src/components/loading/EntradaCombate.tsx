@@ -15,6 +15,7 @@ import fusionArt from '../../assets/brand/combate/loading-fusion.webp';
 import guerraArt from '../../assets/brand/combate/loading-guerra.webp';
 import bosqueArt from '../../assets/brand/combate/loading-bosque.webp';
 import pesadeloArt from '../../assets/brand/combate/loading-pesadelo.webp';
+import '../../styles/lazy/EntradaCombate.css';
 
 const ARTE = { arena: arenaArt, masmorra: masmorraArt, fenda: fendaArt, barrage: barrageArt, fusion: fusionArt, guerra: guerraArt, bosque: bosqueArt, pesadelo: pesadeloArt };
 

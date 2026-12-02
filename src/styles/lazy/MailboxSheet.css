@@ -1,0 +1,8 @@
+/* Regras só de src/components/MailboxSheet.tsx, movidas de index.css (02/12/2026, REGISTRO §P-CORTE-BYTES). Ordem relativa preservada. */
+.sm2-correio-envelope__lacre { flex: none; width: 12px; height: 12px; border-radius: 50%; }
+.sm2-correio-envelope__titulo { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sm2-correio-envelope__selo { flex: none; display: flex; padding: 3px; background: #fff8e6; border: 2px dotted #8a6a3c; transform: rotate(4deg); }
+.sm2-correio-envelope__selo img { width: 28px; height: 28px; object-fit: contain; image-rendering: pixelated; }
+.sm2-correio-vazio { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 24px 12px; border: 2px dashed rgba(241, 226, 189, .35); border-radius: 8px; color: #f1e2bd; font: 400 var(--sm2-text-sm)/1.4 var(--sm2-font-text); text-align: center; }
+.sm2-correio-vazio p { margin: 0; }
+.sm2-correio-vazio__icone { width: 48px; height: 48px; background: url('../../assets/soulmon/icones-ui/carta-correio.png') center / contain no-repeat; image-rendering: pixelated; }

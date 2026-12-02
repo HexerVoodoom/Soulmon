@@ -31,7 +31,7 @@
 
 <div id="en-doc" lang="en">
 <h1 id="en">Terms of Use — Soulmon</h1>
-<p class="sub">Last updated: October 26, 2026</p>
+<p class="sub">Last updated: December 2, 2026</p>
 
 <p class="lang">
   <a href="#pt">Versão em português abaixo ↓</a> ·
@@ -77,19 +77,12 @@
 <p>Soulmon sells two things for real money:</p>
 <ul>
   <li>
-    <!-- EN shows the price in US dollars (owner decision #25, 2026-09-21).
-       The label lives in FULL_UNLOCK_PRICE_LABEL_USD (src/utils/monetization.ts);
-       src/utils/publishedPrice.test.ts compares this marker with it. The
-       number comes from docs/PLANO-PRODUTO.md Part 3 (the declared BRL/USD
-       pair) — confirm against the Play Console price before the first sale.
-       Do not write a price in this comment: the same test flags loose prices. -->
-    <strong>Full unlock</strong> (one-time payment, <span data-price="full-unlock">US$ 6.99</span>): lets you generate
-    your own creature instead of picking from the demo characters. The dollar
-    amount is the reference price; Google Play charges in your local currency,
-    and the price shown in the app at checkout is the one that applies.
-    <!-- Redação A (decisão provisória do coordenador, QA rodada 1 #15):
-         US$ como referência, moeda local cobra. Critério "feito" em
-         PLAY-LANCAMENTO §D.7: confirmar o USD no console. -->
+    <!-- No fixed value in English: Google Play sets the price per country
+       (owner decision, #1468). src/utils/publishedPrice.test.ts enforces it. -->
+    <strong>Full unlock</strong> (one-time payment): lets you generate
+    your own creature instead of picking from the demo characters. Google Play
+    charges in your local currency, and the price shown in the app at checkout
+    is the one that applies.
   </li>
   <li>
     <strong>Credits</strong>: a paid currency you spend on a New Reading
@@ -111,30 +104,33 @@
   refund undoes the purchase, not the courtesy.
 </p>
 
-<h2>4b. Subscription (quarterly scenery and decor)</h2>
+<h2>4b. Subscription (Soulmon Membership)</h2>
 <p>
-  The <strong>scenery and decor subscription</strong> is optional. Each quarter it
-  opens a new set of <strong>cosmetic</strong> items — backgrounds and decorations
-  for your creature's space — that you can claim for free while the subscription
-  is active. It is decoration only: it gives <strong>no Credits</strong> and changes
-  <strong>nothing about your creature's care, strength or progress</strong>, and it
-  does not replace the full unlock.
+  <strong>Soulmon Membership</strong> is optional, in three plans: 1 month, 6 months or 12 months.
+  For every 30 days of active membership you receive, when you open the app: <strong>1 Golden Glitchtama</strong>
+  (+5% evolution progress for 30 days), <strong>2 Little Hearts</strong> (heal your creature) and
+  <strong>2 Soul Sparks</strong> (restore energy). A period in which you do not open the app does not stack.
+  While active you can also claim the membership <strong>scenery and decor</strong>. Membership therefore gives a
+  small advantage in progress and care. It gives no Credits, has no random items and does not replace the full unlock.
 </p>
 <p>
-  <strong>Price and billing.</strong> Google Play shows the price, in your currency,
-  before you subscribe. It is billed through Google Play <strong>every 3 months</strong>
-  and <strong>renews automatically</strong> until you cancel. There is no free trial.
+  <strong>Price and billing.</strong> Google Play shows the price, in your currency, before you subscribe. It is billed
+  through Google Play every month, every 6 months or every year, according to the plan, and
+  <strong>renews automatically</strong> until you cancel. There is no free trial.
 </p>
 <p>
-  <strong>Canceling.</strong> You can cancel at any time in Google Play
-  (<em>Settings → Manage subscription</em> in the app opens the right page). Canceling
-  takes effect at the next renewal: the period you already paid for continues.
-  Refunds are handled by Google Play under its own rules.
+  <strong>Canceling.</strong> You can cancel or change plans at any time in Google Play
+  (<em>Settings → Manage subscription</em> in the app opens the right page). Canceling takes effect at the next renewal:
+  the period you already paid for continues. Refunds are handled by Google Play under its own rules.
 </p>
 <p>
-  <strong>What stays yours.</strong> Items you claimed stay yours forever, even if
-  you cancel, the subscription expires or it is refunded. Items from a past quarter
-  that you did not claim may no longer be available to claim.
+  <strong>What stays yours.</strong> Items you already received or claimed stay yours, even if you cancel or the
+  subscription expires. <strong>Exception:</strong> if the subscription is refunded, the members-only Christmas 2026 items
+  (tree, string lights and snowy background) are removed; everything else you received stays yours.
+</p>
+<p>
+  <strong>Deleting your account does not cancel the subscription.</strong> Cancel it in Google Play first; while it is set to
+  renew, the app will not delete the account, so you are never charged for something you can no longer use.
 </p>
 
 <h2>5. The New Reading and generating the look again</h2>
@@ -258,7 +254,7 @@
 
 <div id="pt" lang="pt-BR">
 <h1>Termos de Uso — Soulmon</h1>
-<p class="sub">Última atualização: 26 de outubro de 2026</p>
+<p class="sub">Última atualização: 2 de dezembro de 2026</p>
 
 <p class="lang">
   <a href="#en">English version ↑</a> ·
@@ -304,13 +300,14 @@
 <p>O Soulmon vende duas coisas com dinheiro real:</p>
 <ul>
   <li>
-    <!-- O preco vive dentro de data-price="full-unlock" nos DOIS idiomas.
+    <!-- O preco de referencia (R$) vive dentro de data-price="full-unlock", so no PT.
        src/utils/publishedPrice.test.ts compara com FULL_UNLOCK_PRICE_LABEL
        (src/utils/monetization.ts) e reprova se divergirem. Nao escreva preco
        fora do marcador: o mesmo teste reprova preco solto. -->
     <strong>Desbloqueio completo</strong> (pagamento único, <span data-price="full-unlock">R$ 29,90</span>): libera
     gerar sua própria criatura, em vez de escolher entre os personagens de
-    demonstração.
+    demonstração. O valor em reais é uma referência: o que vale é o preço que o
+    Google Play mostra na hora da compra, na sua moeda.
   </li>
   <li>
     <strong>Créditos</strong>: uma moeda paga que você usa na Nova Leitura
@@ -339,31 +336,34 @@
   valendo</strong> — reembolso desfaz a compra, não a cortesia.
 </p>
 
-<h2>4b. Assinatura (cenários e decoração do trimestre)</h2>
+<h2>4b. Assinatura (Soulmon Membership)</h2>
 <p>
-  A <strong>assinatura de cenários e decoração</strong> é opcional. A cada trimestre
-  ela abre um conjunto novo de itens <strong>cosméticos</strong> — cenários e
-  decorações para o espaço da sua criatura — que você resgata de graça enquanto a
-  assinatura estiver ativa. É só enfeite: <strong>não dá Créditos</strong> e não muda
-  <strong>nada do cuidado, da força ou do progresso</strong> da sua criatura, e não
-  substitui o desbloqueio completo.
+  O <strong>Soulmon Membership</strong> é opcional, em três planos: 1 mês, 6 meses ou 12 meses.
+  A cada 30 dias de assinatura ativa você recebe, ao abrir o app: <strong>1 Golden Glitchtama</strong>
+  (+5% de progresso de evolução por 30 dias), <strong>2 Coraçõezinhos</strong> (curam a criatura) e
+  <strong>2 Faíscas de Alma</strong> (recuperam energia). Um período sem abrir o app não acumula.
+  Enquanto ativa, você também resgata os <strong>cenários e a decoração</strong> da assinatura. Portanto a assinatura
+  dá uma pequena vantagem de progresso e de cuidado. Não dá Créditos, não tem item sorteado e não substitui o
+  desbloqueio completo.
 </p>
 <p>
-  <strong>Preço e cobrança.</strong> A Google Play mostra o preço, na sua moeda,
-  antes de você assinar. A cobrança é feita pela Google Play <strong>a cada 3
-  meses</strong> e <strong>renova automaticamente</strong> até você cancelar. Não há
-  teste grátis.
+  <strong>Preço e cobrança.</strong> A Google Play mostra o preço, na sua moeda, antes de você assinar. A cobrança é
+  feita pela Google Play todo mês, a cada 6 meses ou todo ano, conforme o plano, e
+  <strong>renova automaticamente</strong> até você cancelar. Não há teste grátis.
 </p>
 <p>
-  <strong>Cancelamento.</strong> Você pode cancelar quando quiser na Google Play
-  (<em>Configurações → Gerenciar assinatura</em>, no app, abre a página certa).
-  Cancelar vale a partir da próxima renovação: o período que você já pagou continua.
-  Reembolsos são tratados pela Google Play, conforme as regras dela.
+  <strong>Cancelamento.</strong> Você pode cancelar ou trocar de plano quando quiser na Google Play
+  (<em>Configurações → Gerenciar assinatura</em>, no app, abre a página certa). Cancelar vale a partir da próxima
+  renovação: o período que você já pagou continua. Reembolsos são tratados pela Google Play, conforme as regras dela.
 </p>
 <p>
-  <strong>O que continua seu.</strong> Os itens que você resgatou ficam seus para
-  sempre, mesmo se você cancelar, a assinatura vencer ou for reembolsada. Itens de um
-  trimestre passado que você não resgatou podem deixar de estar disponíveis.
+  <strong>O que continua seu.</strong> Os itens que você já recebeu ou resgatou continuam seus, mesmo se você cancelar ou
+  a assinatura vencer. <strong>Exceção:</strong> se a assinatura for reembolsada, os itens de Natal de 2026 exclusivos para assinantes
+  (árvore, pisca-pisca e fundo com neve) são retirados; tudo o mais que você recebeu continua seu.
+</p>
+<p>
+  <strong>Apagar a conta não cancela a assinatura.</strong> Cancele primeiro na Google Play; enquanto ela estiver para renovar,
+  o app não apaga a conta, para você nunca pagar por algo que não pode mais usar.
 </p>
 
 <h2>5. A Nova Leitura e gerar a aparência de novo</h2>

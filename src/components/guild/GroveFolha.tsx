@@ -19,6 +19,7 @@ import type { Language } from '../../utils/i18n';
 import { Icon } from '../ui/Icon';
 import { GroveVisor, type GroveVisorProps } from './GroveVisor';
 import { useClaBuilding } from './claUi';
+import '../../styles/lazy/GroveFolha.css';
 
 export type OnPlantio = (v: Pick<PlantioView, 'planted' | 'mature' | 'stage' | 'season' | 'carriedYear'>) => void;
 

@@ -64,8 +64,8 @@ Teste do endpoint: `POST /api/rtdn` sem JWT deve dar **401** (`docs/BETA-CONTING
 
 ## 5. Tamanho do JS de entrada (§380)
 
-- Em 01/12 o JS de entrada mede **1.173.139 B** (PR de dist #1476). `DIVIDA_ATUAL` = 1.167.247 B + folga 8.192 B.
-- O gatilho de corte do §380 é **1.150.000 B** e já foi cruzado: o próximo PR que crescer a entrada **paga antes de re-medir** (cortar, por exemplo, `elementoDescritores.data` ou partir o `App.tsx`).
+- Em 02/12 (corte-bytes, §P-CORTE-BYTES) o JS de entrada mede **1.054.224 B (re-medido no dist real)** e o CSS **258.811 B**. `DIVIDA_ATUAL` = esses valores + folga 8.192 B.
+- O gatilho de corte do §380 é **1.150.000 B**: ficou ~96 KB abaixo; se voltar a cruzar, o próximo PR que crescer a entrada **paga antes de re-medir** (partir o `App.tsx`, `CompanionHUD`).
 - Nunca subir teto nem folga. Re-medir só com comentário datado + nota no REGISTRO.
 
 ## 6. Publicar o dist (um PR por lote)

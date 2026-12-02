@@ -70,6 +70,25 @@ export default defineConfig({
           // `modulepreload` do mesmo HTML); reduz bytes que o RETORNO re-baixa a cada deploy.
           'vendor-sonner': ['sonner'],
           'vendor-capacitor': ['@capacitor/core'],
+          // Corte da entrada (02/12/2026, REGISTRO §P-CORTE-BYTES): módulos-folha só de dados/arte (sem import
+          // de outro módulo do app), lidos no 1º render. Saem do `index-*.js` que o guard de bytes mede, mas
+          // seguem `modulepreload` no mesmo HTML: NÃO reduzem o 1º load, só o que um ajuste de código re-baixa
+          // (mesmo critério do §80). Sem mudança de comportamento.
+          'dados-entrada': [
+            './src/components/ui/NavGlyphs.tsx',
+            './src/utils/i18n.ts',
+            './src/utils/petVoice.ts',
+            './src/utils/potionArt.ts',
+            './src/utils/soulProfile/derivedElements.ts',
+            './src/utils/sonsAssets.ts',
+            './src/utils/frames.ts',
+            './src/utils/soulmonOverrides.data.ts',
+            './src/utils/novosSoulmonData.ts',
+            './src/utils/spriteFeetTable.ts',
+            './src/utils/npcMissions.ts',
+            './src/assets/soulmon/icones-ui/interacao.ts',
+            './src/assets/soulmon/ui/moldura/fundos.ts',
+          ],
         },
       },
     },

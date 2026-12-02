@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { LuvaApontando } from './LuvaApontando';
 import { sm2Button } from '../form/FormKit';
 import type { Language } from '../../utils/i18n';
+import '../../styles/lazy/CoachMark.css';
 
 /** O alvo: uma ref, um seletor CSS ou uma lista de seletores em ordem de preferência (o 1º que existir). */
 export type CoachAlvo = RefObject<HTMLElement | null> | string | readonly string[];
