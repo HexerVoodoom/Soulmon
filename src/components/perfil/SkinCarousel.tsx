@@ -1,16 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
 import { Icon } from '../ui/Icon';
-import { sm2Button, sm2Hint, sm2Text } from '../form/FormKit';
-import { HOME_SKINS, homeSkinComoAbrir, type HomeSkin } from '../../utils/homeSkin';
+import { HOME_SKINS, type HomeSkin } from '../../utils/homeSkin';
 import { HOME_SKIN_THUMBS } from '../../utils/homeSkinArt';
 import type { Language } from '../../utils/i18n';
 
 const SETA = 44;
 
 /**
- * CARROSSEL DE SKINS da tela Editar Home (§P5-SKIN-HOME, pedido do dono, 02/12/2026): um slide por skin, setas ◀ ▶ nas laterais e deslizar
- * (scroll-snap). O 1º slide é a skin padrão (Rosa). Skin que a pessoa tem: "Usar" (vira rascunho; vale no Salvar da tela). Skin que não tem:
- * cadeado e a origem (loja, conquista, assinatura). A skin vale igual no claro e no escuro (a paleta é dela): o carrossel só mostra.
+ * CARROSSEL DE SKINS da tela Editar Home (§P5-SKIN-HOME, pedido do dono, 02/12/2026): SÓ a imagem de cada skin, na largura do preview do cenário
+ * (a tela rola), setas ◀ ▶ nas laterais e deslizar (scroll-snap); embaixo, centralizado, o NOME da skin e mais nada. O 1º slide é a Rosa (padrão).
+ * Tocar na imagem de uma skin que a pessoa tem a escolhe (rascunho; vale no Salvar; o contorno marca a escolhida). Skin que não tem: cadeado sobre a
+ * imagem, sem texto. A paleta que sobrepõe o tema claro/escuro é da aplicação, não daqui.
  */
 export function SkinCarousel({ language, owned, value, onChange }: {
   language: Language;
@@ -54,39 +54,27 @@ export function SkinCarousel({ language, owned, value, onChange }: {
     const thumb = HOME_SKIN_THUMBS[k.id];
     return (
       <div key={k.id} data-skin-slide={k.id} aria-roledescription="slide" aria-label={nome}
-        style={{ flex: '0 0 100%', scrollSnapAlign: 'center', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, padding: '0 ' + (SETA + 4) + 'px' }}>
-        <span aria-hidden="true" style={{ position: 'relative', width: 118, height: 216, borderRadius: 10, overflow: 'hidden', boxSizing: 'border-box', border: `3px solid ${k.accent}`, background: `linear-gradient(160deg, ${k.bg}, ${k.accent})`, flex: 'none' }}>
-          {thumb && <img src={thumb} alt="" draggable={false} style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'top', filter: minha ? undefined : 'grayscale(.6) brightness(.7)' }} />}
+        style={{ flex: '0 0 100%', scrollSnapAlign: 'center', boxSizing: 'border-box' }}>
+        <button type="button" disabled={!minha} aria-pressed={emUso} aria-label={nome}
+          {...(minha ? { 'data-edit-skin-option': k.id } : { 'data-skin-bloqueada': k.id })}
+          {...(emUso ? { 'data-skin-em-uso': '' } : {})}
+          onClick={() => onChange(k.id)}
+          style={{ position: 'relative', display: 'block', width: '100%', padding: 0, border: `3px solid ${emUso ? k.accent : 'transparent'}`, borderRadius: 'var(--sm2-radius-lg)', overflow: 'hidden', background: k.bg, cursor: minha ? 'pointer' : 'default', boxSizing: 'border-box' }}>
+          {thumb && <img src={thumb} alt="" draggable={false} loading="lazy" style={{ display: 'block', width: '100%', height: 'auto', filter: minha ? undefined : 'grayscale(.6) brightness(.7)' }} />}
           {!minha && (
-            <span style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center' }}>
-              <Icon name="lock" size={36} fill={1} tone="inherit" />
+            <span aria-hidden="true" style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', color: '#fff' }}>
+              <Icon name="lock" size={48} fill={1} tone="inherit" />
             </span>
           )}
-        </span>
-        <span style={{ ...sm2Text, fontWeight: 600 }}>{nome}</span>
-        {minha ? (
-          emUso ? (
-            <span data-skin-em-uso style={{ ...sm2Hint, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-              <Icon name="check_circle" size={20} fill={1} tone="primary" />{isPt ? 'Escolhida' : 'Chosen'}
-            </span>
-          ) : (
-            <button type="button" data-edit-skin-option={k.id} style={{ ...sm2Button('outline', false, 'sm') }} onClick={() => onChange(k.id)}>
-              {isPt ? 'Usar' : 'Use'}
-            </button>
-          )
-        ) : (
-          <span data-skin-bloqueada={k.id} style={{ ...sm2Hint, textAlign: 'center', maxWidth: 200 }}>{homeSkinComoAbrir(k, isPt)}</span>
-        )}
+        </button>
       </div>
     );
   };
 
+  const atual = HOME_SKINS[indice];
   return (
     <section data-edit-skins aria-roledescription="carousel" aria-label={isPt ? 'Skin da interface' : 'Interface skin'}
-      style={{ width: '100%', maxWidth: 440, flex: 'none', display: 'flex', flexDirection: 'column', alignItems: 'stretch', gap: 6, paddingBottom: 8 }}>
-      <h3 style={{ fontFamily: 'var(--sm2-font-display)', fontSize: 'var(--sm2-text-md)', fontWeight: 600, margin: 0, textAlign: 'center' }}>
-        {isPt ? 'Skin da interface' : 'Interface skin'}
-      </h3>
+      style={{ width: '100%', maxWidth: 440, flex: 'none', display: 'flex', flexDirection: 'column', alignItems: 'stretch', gap: 8, paddingBottom: 12 }}>
       <div style={{ position: 'relative' }}>
         <div ref={pista} data-skin-pista onScroll={aoDeslizar}
           style={{ display: 'flex', overflowX: 'auto', scrollSnapType: 'x mandatory', scrollbarWidth: 'none' }}>
@@ -99,13 +87,15 @@ export function SkinCarousel({ language, owned, value, onChange }: {
             <button key={lado} type="button" data-skin-seta={lado} disabled={fora}
               aria-label={lado === 'ant' ? (isPt ? 'Skin anterior' : 'Previous skin') : (isPt ? 'Próxima skin' : 'Next skin')}
               onClick={() => irPara(i)}
-              style={{ position: 'absolute', top: '50%', [lado === 'ant' ? 'left' : 'right']: 0, transform: 'translateY(-50%)', width: SETA, height: SETA, padding: 0, border: 'none', background: 'none', cursor: fora ? 'default' : 'pointer', opacity: fora ? 0.25 : 1, color: 'var(--sm2-ink)', display: 'grid', placeItems: 'center' }}>
-              <Icon name={lado === 'ant' ? 'chevron_left' : 'chevron_right'} size={36} fill={1} tone="inherit" />
+              style={{ position: 'absolute', top: '50%', [lado === 'ant' ? 'left' : 'right']: 6, transform: 'translateY(-50%)', width: SETA, height: SETA, padding: 0, border: 'none', borderRadius: '50%', background: 'rgba(0,0,0,.45)', cursor: fora ? 'default' : 'pointer', opacity: fora ? 0.25 : 1, color: '#fff', display: 'grid', placeItems: 'center' }}>
+              <Icon name={lado === 'ant' ? 'chevron_left' : 'chevron_right'} size={32} fill={1} tone="inherit" />
             </button>
           );
         })}
       </div>
-      <p style={{ ...sm2Hint, margin: 0, textAlign: 'center' }} aria-live="polite">{indice + 1} / {HOME_SKINS.length}</p>
+      <p data-skin-nome aria-live="polite" style={{ margin: 0, textAlign: 'center', fontFamily: 'var(--sm2-font-display)', fontSize: 'var(--sm2-text-md)', fontWeight: 600 }}>
+        {isPt ? atual.namePt : atual.nameEn}
+      </p>
     </section>
   );
 }

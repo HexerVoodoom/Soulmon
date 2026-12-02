@@ -138,8 +138,9 @@ describe('Editar Home', () => {
     const slides = [...document.querySelectorAll('[data-skin-slide]')].map(e => e.getAttribute('data-skin-slide'));
     expect(slides[0]).toBe('rosa');
     expect(slides).toHaveLength(12);
-    expect(document.querySelector('[data-skin-bloqueada="floresta"]')?.textContent).toMatch(/900 Bits/); // bloqueada mostra a origem
-    expect(document.querySelector('[data-edit-skin-option="floresta"]')).toBeNull(); // sem botão Usar
+    expect(document.querySelector('[data-skin-bloqueada="floresta"]')?.textContent).toBe('lock'); // bloqueada: só imagem e cadeado (a ligatura do ícone), sem texto
+    expect(document.querySelector('[data-skin-nome]')?.textContent).toBe('Algodão-doce'); // só o nome, embaixo
+    expect(document.querySelector('[data-edit-skin-option="floresta"]')).toBeNull(); // bloqueada não se escolhe
     expect(document.querySelector('[data-skin-em-uso]')).not.toBeNull(); // Rosa é a escolhida
     fireEvent.click(document.querySelector('[data-edit-skin-option="minimal"]')!);
     expect(onSave).not.toHaveBeenCalled();
