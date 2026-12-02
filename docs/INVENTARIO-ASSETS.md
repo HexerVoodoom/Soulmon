@@ -611,13 +611,17 @@ atal-guardado\`.
 
 - `brand/combate/loading-{fenda,barrage,fusion,guerra,bosque}.webp` (720x1280, texto nos 35% de baixo) (uma por situação, via `loading/EntradaCombate`) e `popup-pesadelo-v3.webp` (alfa 742x915, exibida a 742x1010: moldura do convite e do fim de luta em `NightmareBattle`; não é loading). Aprovadas pelo dono.
 
-## Título da temporada "Monumento" (30/11/2026)
+## Abertura "Prelúdio" (01/12/2026)
 
-`src/assets/brand/temporada/preludio-{pt,en}.webp` (originais em `E:Soulmon-assetsabertura-portaporta-D-dono-pt.png` e `porta-D-en.png`, 941×1672, webp q78 ~155 KB): "Prelúdio"/"Prelude", abertura única (splash + intro, sem vídeo) até 31/12/2026.
+`src/assets/brand/temporada/preludio-{pt,en}.webp` (941×1672, 9:16, webp q78, ~155 KB cada; originais `E:\Soulmon-assets\abertura-porta\porta-D-dono-pt.png` e `porta-D-en.png`): "Prelúdio"/"Prelude", aprovada pelo dono. Arte única (sem vídeo) que substitui a splash e a intro até 31/12/2026 (UTC, `utils/aberturaTemporada.ts`); depois volta a abertura de sempre. Só a URL entra no bundle de entrada. ⚰️ O título "Epílogo"/"Monumento" (`monumento-{pt,en}.webp`, 30/11) saiu do repo.
 
 ## Loading do Pesadelo (01/12/2026)
 
-`src/assets/brand/combate/loading-pesadelo.webp` = `E:\Soulmon-assets\p6-lote11\pesadelo\loading-pesadelo-v3.webp` (aprovada pelo dono): a v1 roxa sobre a v2 azul (ChatGPT), a 30% e deslocada.
+`src/assets/brand/combate/loading-pesadelo.webp` = `E:\Soulmon-assets\p6-lote11\pesadelo\loading-pesadelo-v3.webp` (aprovada pelo dono): a v1 roxa sobre a v2 azul (ChatGPT), a 30% e deslocada. Entra por `loading/EntradaCombate` (`tela="pesadelo"`).
+
+## Telas de loading: onde está cada arte (01/12/2026)
+
+Toda tela de loading usa o `ui/Loader` (texto pixel + barra segmentada) na mesma posição; só o fundo muda. Artes em `src/assets/brand/`: abertura = `temporada/preludio-{pt,en}.webp` (até 31/12) e o vídeo `intro.mp4` + `intro-poster.webp` (fora da temporada); combates = `combate/loading-{arena,masmorra,fenda,barrage,fusion,guerra,bosque,pesadelo}.webp`; dicas do mês = `sazonal/loading-dicas-12.webp` (retirada do repo em 30/11, guardada fora). Fundo claro da Home: sem arte, é a cor `--sm2-home-marfim` (#EDEBE4); a textura `home-scene-texture.webp` só vale no tema escuro.
 
 ## Dano contínuo: sangramento (01/12/2026)
 
