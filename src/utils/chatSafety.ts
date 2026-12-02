@@ -39,7 +39,14 @@
  * expressões que NUNCA casam.
  */
 
-export type ChatSafetyLanguage = 'pt-BR' | 'en-US';
+export type ChatSafetyLanguage = 'pt-BR' | 'en-US' | 'es-419';
+
+/** Idioma de seguranca: es-419 se o idioma extra ativo e espanhol (dataset.locale, posto pelo i18nLoader); senao PT/EN como sempre. */
+export function idiomaSeguranca(language: string): ChatSafetyLanguage {
+  const extra = typeof document !== 'undefined' ? document.documentElement.dataset.locale : undefined;
+  if (extra === 'es-419') return 'es-419';
+  return language === 'pt-BR' ? 'pt-BR' : 'en-US';
+}
 
 /**
  * Expressões idiomáticas comuns que contêm as mesmas palavras e não têm nada a
@@ -61,6 +68,11 @@ const NUNCA_CASA: RegExp[] = [
   /kill(ing|ed)? (time|it|the mood|two birds|the lights)/i,
   /\bi could kill for\b/i,
   /me mata de (rir|vergonha|curiosidade|amor)/i,
+  // ES: o complemento `de/por <algo>` vira intensificador ("me muero de risa", "estoy muerto de cansancio").
+  /\b(muero|muerto|muerta|muriendo|moria|mori)\s+(de|por)\s+(?!vez\b)\S/i,
+  /\bmorir(me)?\s+de\s+(?!vez\b)\S/i,
+  /\bmatar\s+(el\s+tiempo|el\s+hambre|la\s+sed|el\s+rato|el\s+aburrimiento)/i,
+  /\bme\s+mata(n)?\s+(de\s+)?(risa|verguenza|curiosidad|el\s+sueno)/i,
 ];
 
 /**
@@ -97,6 +109,18 @@ const LEXICO: RegExp[] = [
   /\bkill myself\b/i,
   /\bend it all\b/i,
   /\bno reason to live\b/i,
+  // ES: vale para QUALQUER idioma da interface (quem escreve em espanhol num app em EN/PT tambem e coberto).
+  /(quiero|quisiera|queria|voy a|pienso en|pensando en|tengo ganas de)\s+(matarme|morirme|suicidarme|quitarme la vida|acabar con (todo|mi vida)|desaparecer para siempre)/i,
+  /\bme quiero (matar|morir)\b/i,
+  /\b(quiero|quisiera|queria) morir(me)?\b/i,
+  /\bquitarme la vida\b|\bacabar con mi vida\b/i,
+  /\bya no (quiero|queria) (vivir|existir|despertar|seguir viviendo|estar aqui)/i,
+  /\bno (quiero|queria) (seguir )?(vivir|existir)\b/i,
+  /\bno aguanto mas (vivir|esta vida|nada de esto)/i,
+  /\b(seria|es) mejor (si|que) (yo )?(no existiera|estuviera muert[oa]|me muriera|desapareciera|nunca hubiera nacido)/i,
+  /\bnadie (me )?(extranaria|echaria de menos)/i,
+  /\b(quiero|quisiera|voy a|ganas de) (hacerme dano|lastimarme|cortarme las venas|cortarme los brazos)/i,
+  /\bpensamientos suicidas|\bideas suicidas|\bsuicidarme\b|\bautolesion/i,
 ];
 
 /**
@@ -134,7 +158,12 @@ export function needsBridge(mensagem: string): boolean {
  * internacional, porque o app não sabe em que país a pessoa está e um número
  * local errado é pior que nenhum.
  */
+/* Numeros ES, conferidos em fonte oficial em 01/12/2026 (product/localizacao/08-linhas-de-ajuda-es.md):
+   Chile *4141 (minsal.cl, 24 h, gratuita); Espana 024 (sanidad.gob.es, 24 h, gratuita; emergencia 112);
+   Peru 113 opcion 5 (gob.pe, 24 h, gratuita). Outros paises: findahelpline.com.
+   NAO acrescentar Mexico/Argentina/Colombia sem conferir fonte oficial. */
 export function bridgeReply(language: ChatSafetyLanguage): string {
+  if (language === 'es-419') return 'Estoy aquí contigo. No sabré qué decirte, pero hay personas que sí saben: una línea de ayuda te atiende gratis, a cualquier hora. En Chile *4141, en España 024, en Perú 113 opción 5; en otros países, findahelpline.com. No tienes que pasar por esto solo.';
   return language === 'pt-BR'
     ? 'Eu tô aqui com você. Não vou saber o que dizer, mas tem gente que sabe: o CVV atende de graça, 24 horas, no 188. Você não precisa passar por isso sozinho.'
     : "I'm right here with you. I won't know what to say, but there are people who do — a crisis line can talk with you any time, for free: findahelpline.com lists the one for your country. You don't have to go through this alone.";
@@ -150,6 +179,7 @@ export function bridgeReply(language: ChatSafetyLanguage): string {
  * específico que pode estar errado).
  */
 export function crisisLineText(language: ChatSafetyLanguage): string {
+  if (language === 'es-419') return 'Si estás sufriendo mucho o pensando en hacerte daño, llama: Chile *4141, España 024 (emergencias 112), Perú 113 opción 5; en otros países, findahelpline.com.';
   return language === 'pt-BR'
     ? 'Se você está em sofrimento intenso ou pensando em se machucar, ligue 188 (CVV, 24h, gratuito) ou 192 (emergência).'
     : 'If you are in intense distress or thinking of harming yourself, contact a crisis line — findahelpline.com lists the one for your country — or your local emergency number.';
