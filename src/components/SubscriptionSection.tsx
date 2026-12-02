@@ -113,11 +113,11 @@ export function SubscriptionSection({ language }: { language: Language }) {
         </p>
       )}
 
-      {available && !status.active && offers === undefined && (
+      {vendaAberta === true && available && !status.active && offers === undefined && (
         <p style={{ ...sm2Hint, margin: 0 }}>{isPt ? 'Consultando o preço na Google Play…' : 'Checking the price on Google Play…'}</p>
       )}
 
-      {available && !status.active && offers !== undefined && !disclosure && (
+      {vendaAberta === true && available && !status.active && offers !== undefined && !disclosure && (
         <p style={{ ...sm2Hint, margin: 0 }}>
           {isPt ? 'A assinatura não está disponível agora. Tente de novo mais tarde.' : 'The subscription is not available right now. Try again later.'}
         </p>
@@ -127,7 +127,7 @@ export function SubscriptionSection({ language }: { language: Language }) {
         <p data-subscription-closed style={{ ...sm2Hint, margin: 0 }}>{billingDisabledMessage(isPt)}</p>
       )}
 
-      {available && !lojaFechada && !status.active && disclosure && (
+      {vendaAberta === true && available && !lojaFechada && !status.active && disclosure && (
         <>
           <div role="radiogroup" aria-label={isPt ? 'Plano' : 'Plan'} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             {aVenda.map(id => (

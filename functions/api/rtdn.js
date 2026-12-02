@@ -31,6 +31,7 @@ import {
 } from './_entitlements.js';
 import { readTombstone } from './_accountTombstone.js';
 import { kv } from './_kv.js';
+import { isBillingDisabled } from './_killSwitch.js';
 
 const json = (obj, status = 200) => Response.json(obj, { status });
 const log = (event, extra = {}) => console.log(JSON.stringify({ event, ...extra }));
@@ -79,7 +80,8 @@ async function reconcileToken(env, purchaseToken, kind, voided = kind === 'voide
     // Play não estornar em 3 dias. O benefício chega quando o app abrir e
     // reconciliar (queryPurchases → /api/billing).
     const peek = interpretSubscription(got.sub, { saveId: got.sub?.externalAccountIdentifiers?.obfuscatedExternalAccountId });
-    if (peek.ok && peek.entitled) await acknowledgePlaySubscription(env, { purchaseToken, productId: peek.ackProduct, ackPending: peek.ackPending });
+    // Loja fechada (kill-switch): não reconhece, como o /api/billing — a Play estorna o que ninguém reconheceu.
+    if (peek.ok && peek.entitled && !isBillingDisabled(env)) await acknowledgePlaySubscription(env, { purchaseToken, productId: peek.ackProduct, ackPending: peek.ackPending });
     return { status: 200, outcome: 'unclaimed' };
   }
 

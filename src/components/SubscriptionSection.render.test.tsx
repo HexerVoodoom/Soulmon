@@ -213,5 +213,11 @@ describe('venda fechada (MEMBERSHIP_SALE_OPEN desligada)', () => {
     const r = renderWithCss(<SubscriptionSection language="pt-BR" />);
     expect(r.container.querySelector('[data-subscription-section]')).not.toBeNull();
   });
+  it('venda fechada: quem assinou e venceu vê o estado, mas NÃO vê o botão Assinar', async () => {
+    vi.mocked(useMembershipSaleOpen).mockReturnValue(false);
+    setSubscriptionFromEntitlement({ tier: 'demo', credits: 0, adsLeft: 0, subActive: false, subUntil: Date.now() - 86400000, subPlan: '1m' } as never);
+    const { container } = renderWithCss(<SubscriptionSection language="pt-BR" />);
+    expect(container.querySelector('[data-subscription-status="ended"]')).not.toBeNull();
+    expect(screen.queryByRole('button', { name: /Assinar/ })).toBeNull();
+  });
 });
-

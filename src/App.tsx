@@ -5347,11 +5347,11 @@ export default function App() {
   }, [subscription.active, hasCompletedOnboarding, demo]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     // Reabertura do app / reinstalação / aviso perdido: reconcilia com a Play e o servidor (silencioso).
-    if (!saveId) return;
+    if (!saveId || demo) return; // demo não tem conta: o token da Play não sai do aparelho
     let off = false;
     reconcileSubscription(MEMBER_SKUS).then(ent => { if (!off) setSubscriptionFromEntitlement(ent); });
     return () => { off = true; };
-  }, [saveId]);
+  }, [saveId, demo]);
 
   /** Resgate (de graça) de um item da assinatura. Nunca gasta moeda; posse permanente depois (utils/subscriptionShop.ts). */
   const handleClaimSubscription = useCallback((itemId: string): boolean => {
