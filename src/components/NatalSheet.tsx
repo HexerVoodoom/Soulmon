@@ -77,7 +77,7 @@ function ConviteNatal({ saveId }: { saveId: string }) {
       {painel && (
         <p>
           {tx('Seu código', 'Your code')}: <strong data-natal-codigo>{painel.codigo}</strong>
-          {' '}({painel.validos}/{painel.meta}{painel.pendentes ? tx(`, ${painel.pendentes} jogando`, `, ${painel.pendentes} playing`) : ''})
+          {' '}({painel.validos}/{painel.meta}{painel.pendentes ? `, ${painel.pendentes} ${tx('jogando', 'playing')}` : ''})
         </p>
       )}
       <label>

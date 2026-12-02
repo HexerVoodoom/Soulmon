@@ -95,6 +95,8 @@ const ACOES_COM_ATOR = [
   { action: 'mailAck', method: 'POST', body: { id: VITIMA, mids: ['m1'] } },
   { action: 'mailRead', method: 'POST', body: { id: VITIMA, mids: ['m1'] } },
   { action: 'mailClaim', method: 'POST', body: { id: VITIMA, all: true } },
+  { action: 'natalConvite', method: 'GET', params: { id: VITIMA } },
+  { action: 'natalConviteUsar', method: 'POST', body: { id: VITIMA, code: 'ABCDEFGH' } },
   { action: 'mailDelete', method: 'POST', body: { id: VITIMA, mids: ['m1'], force: true } },
   // Cooperativo (Fase 4.3). `coopLeave` entra aqui por ser DESTRUTIVO — sem
   // autorização, uma requisição expulsaria qualquer pessoa do grupo dela.
