@@ -97,21 +97,18 @@ describe('skins da Home — tabela de preços do dono (02/12/2026)', () => {
   });
 });
 
-describe('skins da Home — interruptor ligado (padrão do app)', () => {
-  it('HOME_SKINS_ATIVAS vale true: sem escolha a Home é a de sempre (Padrão), e a compra/equipar funcionam sem passar o interruptor', () => {
-    expect(HOME_SKINS_ATIVAS).toBe(true);
-    expect(homeSkinAplicada({ ...base })).toBeUndefined();
-    const { state, refused } = applyHomeSkinBuy(base, 'minimal');
-    expect(refused).toBeUndefined();
-    expect(state.gamePoints).toBe(5000 - 300);
-    expect(applyHomeSkinEquip(state, 'minimal').equippedHomeSkin).toBe('minimal');
-    expect(homeSkinAplicada(applyHomeSkinEquip(state, 'minimal'))?.id).toBe('minimal');
+describe('skins da Home — interruptor desligado (padrão do app, dono 02/12/2026)', () => {
+  it('HOME_SKINS_ATIVAS vale false: nada se aplica, compra nem equipa, mesmo com skin equipada no save; a posse fica', () => {
+    expect(HOME_SKINS_ATIVAS).toBe(false);
+    const comSkin = { ...base, equippedHomeSkin: 'minimal', ownedHomeSkins: ['minimal'] };
+    expect(homeSkinAplicada(comSkin)).toBeUndefined(); // a Home é a de antes
+    expect(homeSkinBuyRefusal(base, 'minimal')).toBe('off');
+    expect(applyHomeSkinEquip(base, 'rosa')).toBe(base);
+    expect(homeSkinsDoJogador(comSkin).has('minimal')).toBe(true); // posse guardada, nada apagado
   });
-  it('save antigo (sem os campos): nada quebra e a Home é a de sempre', () => {
-    expect(homeSkinsDoJogador({}).has('padrao')).toBe(true);
+  it('save antigo (sem os campos): nada quebra', () => {
     expect(homeSkinAplicada({})).toBeUndefined();
     expect(sanitizeEquippedHomeSkin(undefined)).toBeNull();
     expect(sanitizeOwnedHomeSkins(undefined)).toEqual([]);
   });
 });
-
