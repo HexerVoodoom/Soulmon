@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Icon } from '../ui/Icon';
 import { sm2Button, sm2Hint, sm2Text } from '../form/FormKit';
-import { crisisLineText } from '../../utils/chatSafety';
+import { crisisLineText, idiomaSeguranca } from '../../utils/chatSafety';
 import type { CatalogItem } from '../../types/activityCatalog';
 
 /**
@@ -66,7 +66,7 @@ export function CatalogMindNotice({ item, language = 'en-US', onCancel, onConfir
 
       <div className="sm2-conta-card" style={{ padding: 12 }}>
         <p style={{ ...sm2Text, margin: 0 }}>{disclaimer}</p>
-        <p style={{ ...sm2Text, margin: '8px 0 0' }}>{crisisLineText(language)}</p>
+        <p style={{ ...sm2Text, margin: '8px 0 0' }}>{crisisLineText(idiomaSeguranca(language))}</p>
       </div>
 
       {contraindicacoes.length > 0 && (
