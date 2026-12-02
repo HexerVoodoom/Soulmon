@@ -7,7 +7,7 @@
 // ou pedir login onde ele nem está configurado, ou deixar o campo de e-mail
 // livre depois que o servidor já exige token, entregando um 403 sem explicação.
 
-import { isBillingDisabled, isChatDisabled } from './_killSwitch.js';
+import { isBillingDisabled, isChatDisabled, flagOn } from './_killSwitch.js';
 import { isOnboardingVelado } from './_velado.js';
 
 const CORS = {
@@ -35,6 +35,8 @@ export async function onRequestGet({ env }) {
     chatDisabled: isChatDisabled(env),
     // Onboarding Velado (plano §7): desligado por padrão.
     onboardingVelado: isOnboardingVelado(env),
+    // Venda da assinatura (Membership): FECHADA por padrão. A tela some para quem nunca assinou; quem já assina continua vendo e gerenciando.
+    membershipSaleOpen: flagOn(env?.MEMBERSHIP_SALE_OPEN),
   }, {
     headers: { ...CORS, 'Cache-Control': 'public, max-age=300' },
   });

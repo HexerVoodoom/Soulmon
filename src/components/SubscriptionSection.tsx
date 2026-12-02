@@ -2,7 +2,7 @@ import { isDesktopStore } from '../utils/desktopStore';
 import { useEffect, useState } from 'react';
 import { sm2Button, sm2Hint, sm2Text } from './form/FormKit';
 import type { Language } from '../utils/i18n';
-import { isBillingAvailable, getSubscriptionOffer, purchaseSubscription, useStoreOpen, billingDisabledMessage, type SubscriptionOffer } from '../utils/playBilling';
+import { isBillingAvailable, getSubscriptionOffer, purchaseSubscription, useStoreOpen, useMembershipSaleOpen, billingDisabledMessage, type SubscriptionOffer } from '../utils/playBilling';
 import { formatarData, localeAtivo } from '../utils/formato';
 import {
   MEMBER_SKUS, SUBSCRIPTION_SKU, manageSubscriptionUrl, subscriptionDisclosure,
@@ -34,6 +34,7 @@ export function SubscriptionSection({ language }: { language: Language }) {
   const available = isBillingAvailable();
   /** Kill-switch `BILLING_DISABLED`: esconde o "Assinar"; gerenciar continua. */
   const lojaAberta = useStoreOpen();
+  const vendaAberta = useMembershipSaleOpen();
   const lojaFechada = available && lojaAberta === false;
   /** `undefined` = ainda consultando; `null` = a Play não deu preço. */
   const [offers, setOffers] = useState<Record<string, SubscriptionOffer> | undefined>(available ? undefined : {});
@@ -89,6 +90,8 @@ export function SubscriptionSection({ language }: { language: Language }) {
   };
 
   if (isDesktopStore()) return null;
+  // Venda fechada: quem nunca assinou não vê nada; quem assina (ou assinou) segue vendo o estado e o "Gerenciar".
+  if (vendaAberta !== true && status.until === 0) return null;
 
   return (
     <div data-subscription-section style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>

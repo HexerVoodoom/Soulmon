@@ -35,9 +35,11 @@ export interface ServerConfig {
   chatDisabled: boolean;
   /** Interruptor `ONBOARDING_VELADO` (plano §7): liga a forma BB / o onboarding novo. Desligado por padrão e na falha. */
   onboardingVelado: boolean;
+  /** Variável `MEMBERSHIP_SALE_OPEN` do Worker: abre a VENDA da assinatura. Fechada por padrão e na falha de rede. */
+  membershipSaleOpen: boolean;
 }
 
-const DESLIGADO: ServerConfig = { authRequired: false, transcribeAvailable: false, billingDisabled: false, chatDisabled: false, onboardingVelado: false };
+const DESLIGADO: ServerConfig = { authRequired: false, transcribeAvailable: false, billingDisabled: false, chatDisabled: false, onboardingVelado: false, membershipSaleOpen: false };
 
 /** A promessa em voo, para N chamadas simultâneas virarem UMA requisição. */
 let emVoo: Promise<ServerConfig> | null = null;
@@ -54,6 +56,7 @@ export function fetchServerConfig(): Promise<ServerConfig> {
         billingDisabled: d?.billingDisabled === true,
         chatDisabled: d?.chatDisabled === true,
         onboardingVelado: d?.onboardingVelado === true,
+        membershipSaleOpen: d?.membershipSaleOpen === true,
       }))
       .catch(() => DESLIGADO)
       .then(c => { resolvido = c; setOnboardingVelado(c.onboardingVelado); return c; });
