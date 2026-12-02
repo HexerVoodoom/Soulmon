@@ -1482,14 +1482,14 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
           Empilhados, sem separador (X6) — os dois já são lista. */}
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 0, marginBottom: 4 }}>
         <a
-          href={tx('/termos.html#pt', '/termos.html')}
+          href={isPt ? '/termos.html#pt' : '/termos.html'}
           target="_blank" rel="noopener noreferrer"
           style={{ ...sm2Button('ghost', false, 'sm'), padding: '0 8px', textDecoration: 'none' }}
         >
           {tx('Ler os Termos de Uso', 'Read the Terms of Use')}
         </a>
         <a
-          href={tx('/privacidade.html#pt', '/privacidade.html')}
+          href={isPt ? '/privacidade.html#pt' : '/privacidade.html'}
           target="_blank" rel="noopener noreferrer"
           style={{ ...sm2Button('ghost', false, 'sm'), padding: '0 8px', textDecoration: 'none' }}
         >
