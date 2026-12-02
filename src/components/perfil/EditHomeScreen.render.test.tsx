@@ -130,4 +130,17 @@ describe('Editar Home', () => {
     expect(onClose).toHaveBeenCalled();
     expect(onSave).not.toHaveBeenCalled();
   });
+  it('skin da interface: seção embaixo só com `homeSkins`; escolhe no rascunho e Salvar entrega o id', () => {
+    const sem = setup();
+    expect(document.querySelector('[data-edit-skins]')).toBeNull();
+    cleanup();
+    const { onSave } = setup({ homeSkins: { owned: ['rosa', 'minimal'], equipped: null } });
+    expect(document.querySelector('[data-edit-skins]')).not.toBeNull();
+    expect(document.querySelector('[data-edit-skin-option="floresta"]')).toBeNull(); // só as que a pessoa tem
+    fireEvent.click(document.querySelector('[data-edit-skin-option="rosa"]')!);
+    expect(onSave).not.toHaveBeenCalled();
+    fireEvent.click(document.querySelector('[data-edit-home-save]')!);
+    expect(onSave).toHaveBeenCalledWith(expect.anything(), BG, 'rosa');
+    void sem;
+  });
 });

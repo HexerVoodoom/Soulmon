@@ -4,15 +4,15 @@
  * As de origem grátis e de conquista são DERIVADAS na leitura (`homeSkinsDoJogador`), como as conquistas: uma fonte só, nada a migrar.
  * Não confundir com a "pele" arte/minimal (`uiSkin.ts`, modo global das molduras) nem com a skin do widget V-Pet (`earlyAccess.ts`).
  *
- * ⚠️ INTERRUPTOR `HOME_SKINS_ATIVAS` DESLIGADO: preços e distribuição são PROPOSTA até o OK do dono, e a arte de Rosa e Win98 ainda
- * não chegou. Desligado, a aba não aparece e nenhuma skin se aplica.
+ * INTERRUPTOR `HOME_SKINS_ATIVAS` LIGADO (02/12/2026): o dono aprovou a tabela de preços e origens e o visual. Rosa e Win98 ainda sem arte
+ * (só cor, da P6 depois). Desligado, a aba e o seletor não aparecem e nenhuma skin se aplica.
  * Aplicação hoje: tokens de cor por skin (`index.css`, `[data-home-skin]`). A arte fatiada de cada skin entra depois, pelo campo `arte`.
  */
 import { HOME_SKIN_IDS, HOME_SKINS_MAX, clampOwnedHomeSkins, homeSkinIdOrNull } from '../../functions/api/_homeSkins.js';
 import { unlockedAchievements, type AchievementId } from './achievements';
 import { spendBitsPaidFirst, type BitsOrigin } from './bitsOrigin';
 
-export const HOME_SKINS_ATIVAS = false;
+export const HOME_SKINS_ATIVAS = true;
 export { HOME_SKIN_IDS, HOME_SKINS_MAX };
 
 export type HomeSkinOrigin = 'free' | 'shop' | 'achievement' | 'subscription';

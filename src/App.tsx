@@ -5618,8 +5618,11 @@ export default function App() {
   }, []);
 
   /** Editar Home: grava o rascunho inteiro de uma vez (mesmo campo que a loja usa). */
-  const handleSaveHomeDecor = useCallback((decor: Partial<Record<SlotId, string>>, background: string | null) => {
-    setGameState(prev => ({ ...prev, equippedDecor: { ...decor }, equippedBackground: background }));
+  const handleSaveHomeDecor = useCallback((decor: Partial<Record<SlotId, string>>, background: string | null, skin?: string | null) => {
+    setGameState(prev => {
+      const next = { ...prev, equippedDecor: { ...decor }, equippedBackground: background };
+      return skin === undefined ? next : applyHomeSkinEquip(next, skin);
+    });
   }, []);
 
   // 💎 Créditos (monetização) — TODA operação de saldo passa pelo SERVIDOR
@@ -9831,6 +9834,7 @@ export default function App() {
                   equippedDecor: gameState.equippedDecor ?? EMPTY_DECOR,
                   equippedBackground: gameState.equippedBackground ?? null,
                   ownedBackgrounds: gameState.ownedBackgrounds ?? [],
+                  homeSkins: HOME_SKINS_ATIVAS ? { owned: [...homeSkinsDoJogador(gameState)], equipped: skinDaHome?.id ?? null } : undefined,
                   onSave: handleSaveHomeDecor,
                   onOpenShop: () => { setPendingSheet({ area: 'mercado', lot: 'background' }); goTo(areaView('mercado')); },
                 },
