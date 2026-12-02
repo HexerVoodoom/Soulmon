@@ -92,6 +92,9 @@ import type { DungeonEnemy } from '../utils/dungeon';
 import type { DreamRarity } from '../utils/restWindow';
 import type { Language } from '../utils/i18n';
 import { RewardLine } from './ui/RewardLine';
+import { EntradaCombate } from './loading/EntradaCombate';
+import { AoMontar } from './AoMontar';
+import { nightmareIcon } from '../utils/nightmareElement';
 import { RewardPreview } from './ui/RewardPreview';
 import { bondXP } from '../utils/bond';
 
@@ -293,9 +296,11 @@ export function NightmareBattle({
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rarity, onWin, onLose]);
 
+  /** O loading do Pesadelo (dentro de `EntradaCombate`) cobre a cena depois do "Encarar": o relógio só anda quando ela saiu. */
+  const [entrou, setEntrou] = useState(false);
   const { speed, cycle: cycleSpeed } = useBattleSpeed();
   const battle = useGroupBattle({
-    running: open && phase === 'fight' && !!enemy,
+    running: open && phase === 'fight' && !!enemy && entrou,
     paused: pausado, reduced: reduced.current, runKey: fightKey, seed: seedLuta,
     round: rodadaDoNucleo, scene: cena, onEnd: aoFimDaLuta, torcida: true, speed,
   });
@@ -324,6 +329,7 @@ export function NightmareBattle({
     tallyRef.current = { ...EMPTY_TALLY };
     novaSemente();
     setFightKey(k => k + 1);
+    setEntrou(false);
     setPhase('fight');
   };
 
@@ -351,7 +357,7 @@ export function NightmareBattle({
         {chip(cond.special, isPt ? `Especial ${t.landed}/${t.casts}` : `Special ${t.landed}/${t.casts}`, 'special')}
       </span>
     );
-    return (
+    const luta = (
       <TorcidaLayer
         onTap={battle.cheer}
         active={!pausado && battle.phase === 'idle'}
@@ -410,6 +416,12 @@ export function NightmareBattle({
           <BattleSpeedButton speed={speed} onCycle={cycleSpeed} isPt={isPt} corner />
         </BattleStage>
       </TorcidaLayer>
+    );
+    return (
+      <EntradaCombate tela="pesadelo" language={language} carregar={() => Promise.resolve()}>
+        <AoMontar avisar={setEntrou} />
+        {luta}
+      </EntradaCombate>
     );
   }
 
@@ -485,6 +497,13 @@ export function NightmareBattle({
           <p style={sm2Hint} data-nightmare-end="extinct">{nightmareEndText('extinct', language)}</p>
           <p style={{ ...sm2Text, margin: 0 }}>
             <RewardLine bits={rewards.bits} energy={rewards.energy} hearts={rewards.hearts} language={language} />
+            {(rewards.essence ?? 0) > 0 && (
+              <span data-nightmare-essence style={{ display: 'inline-flex', alignItems: 'center', gap: 4, marginLeft: 8 }}>
+                {nightmareIcon() && <img src={nightmareIcon()} alt="" aria-hidden="true" width={20} height={20} draggable={false} style={{ imageRendering: 'pixelated' }} />}
+                <span className="sm2-num">+{rewards.essence}</span>
+                <span className="sm2-sr-only">{isPt ? 'Essência de Pesadelo' : 'Nightmare Essence'}</span>
+              </span>
+            )}
             {' '}<RewardPreview mode="after" language={language} items={[{ kind: 'xp', amount: bondXP({ kind: 'nightmareCleared' }) }]} />
           </p>
           <button type="button" onClick={onClose} style={btn('primary')}>{goodMorning}</button>

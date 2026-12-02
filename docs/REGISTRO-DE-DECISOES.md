@@ -7428,3 +7428,9 @@ Frase do resultado (sem o nome do rival na vitória) e "Recompensa: {n} de seiva
 - **Antifraude:** 1 uso por conta; nunca o próprio código nem ciclo; IP (hash) do convidado diferente do convidador e de outro convidado válido do mesmo convidador; no máximo 6 abertos por convidador; no máximo 3 usos por rede por dia; sem identificação de rede (sem `IP_HASH_SALT`) o código é recusado; cada convidado válido é um registro próprio (`nconv:ok:`), sem lista compartilhada para corrida sobrescrever; a carta é enfileirada antes da marca; convidador excluído não paga; simulado e admin fora. Prêmio e carta só dentro da janela com carência (até 12/01/2027).
 - **Limites honestos:** os dias vêm do save que o cliente escreve (avanço limitado a 4 dias por sincronização); casa ou escola com a mesma rede perde a contagem; KV sem compare-and-set (a contagem é idempotente por convidado, então corrida só atrasa); conta nova artificial ainda custa 3 dias de jogo por convite (cadeia A→B→C→A não é barrada além do IP); o IP do convidador é o da última vez que abriu o painel.
 - **Falsifica:** convidado real sem a carta depois de 3 dias, ou guirlanda sem 3 convidados válidos.
+
+## §P-PESADELO-LOADING-UMA-VEZ — O loading do Pesadelo roda uma vez, depois do "Encarar" (02/12/2026, dono)
+
+- O convite abre direto, sem loading. O `EntradaCombate tela="pesadelo"` agora mora DENTRO do `NightmareBattle`, só na fase de luta; o relógio da luta (`useGroupBattle`) só anda quando ele sai (`entrou`). A música do Pesadelo já toca no convite e segue. Acabada a luta, volta à Home sem outro loading.
+- Antes ele envolvia o convite inteiro em `App.tsx`: aparecia antes do modal e de novo ao remontar o item da fila.
+- A tela de vitória mostra "+N" com o ícone da Essência de Pesadelo (o prêmio já era concedido por `handleNightmareWin`; só não aparecia).
