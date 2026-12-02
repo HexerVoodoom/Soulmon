@@ -5323,18 +5323,23 @@ details[open] > .sm2-details-summary .sm2-details-chevron { transform: rotate(18
 /* Abertura da temporada (Prelúdio): arte 9:16 de borda a borda; em tela mais alta (9:20) `cover` corta as laterais, onde não há conteúdo. */
 .sm2-abertura-arte { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; object-fit: cover; object-position: center; pointer-events: none; }
 .sm2-intro-load {
-  position: absolute; left: 50%; top: 63%; width: 80%; transform: translate(-50%, -50%); box-sizing: border-box; padding: 2.4cqw 3cqw; border-radius: 2cqw; background: color-mix(in srgb, var(--sm2-viewport-bg) 72%, transparent);
+  position: absolute; left: 50%; top: 63%; width: 56%; transform: translate(-50%, -50%);
   display: flex; flex-direction: column; align-items: center; gap: 1.6cqw;
   font-family: var(--sm2-font-pixel); text-transform: uppercase; white-space: nowrap;
   font-size: max(var(--sm2-text-sm), 3.2cqw); letter-spacing: .08em; line-height: 1;
   color: var(--sm2-primary-ink);
   text-shadow: 0 1px 3px var(--sm2-viewport-bg), 0 0 8px var(--sm2-viewport-bg);
 }
-.sm2-intro-load-label { display: block; }
+/* Contraste do texto (dono, 02/12/2026): sombra seca de 1px no X e 1px no Y. */
+.sm2-intro-load-label { display: block; text-shadow: 1px 1px 0 var(--sm2-viewport-bg); }
+/* A barra é uma CAIXA escura com borda fina (como uma barra cheia); a segmentação vive DENTRO dela, no trilho (dono, 02/12/2026). */
 .sm2-intro-bar {
-  width: 100%; height: 3cqw; box-sizing: border-box;
-  background: color-mix(in srgb, var(--sm2-viewport-bg) 85%, var(--sm2-primary-ink)); overflow: hidden;
-  /* Barra SEGMENTADA (dono, 02/12/2026): a máscara recorta trilho e preenchimento em blocos com vão. */
+  width: 100%; box-sizing: border-box; padding: .6cqw;
+  background: var(--sm2-viewport-bg); border: 1px solid var(--sm2-primary-deep);
+}
+.sm2-intro-bar-trilho {
+  display: block; height: 2.4cqw; overflow: hidden;
+  background: color-mix(in srgb, var(--sm2-viewport-bg) 85%, var(--sm2-primary-ink));
   -webkit-mask: repeating-linear-gradient(90deg, #000 0 4%, transparent 4% 5%);
   mask: repeating-linear-gradient(90deg, #000 0 4%, transparent 4% 5%);
 }
