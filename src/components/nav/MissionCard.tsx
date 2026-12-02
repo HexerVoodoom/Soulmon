@@ -111,7 +111,8 @@ export function MissionCard({ language, attrs, status, title, desc, progress, re
         {lockNote && !claimed && <p data-mission-lock style={{ ...sm2Hint, margin: 0 }}>{lockNote}</p>}
       </div>
       {/* Direita (dono, 02/12/2026): pendente = "!"; concluída = o botão [✓ Claim]; resgatada = o check + "Resgatada". */}
-      <div style={{ flex: 'none', display: 'flex', alignItems: 'flex-start', gap: 8 }}>
+      {/* Cartão calmo ainda não feito: SEM coluna à direita (era um vão vazio; QA L05-09). */}
+      {(claimed || !quiet || status === 'ready' || !!openAction) && <div data-mission-side style={{ flex: 'none', display: 'flex', alignItems: 'flex-start', gap: 8 }}>
         {status === 'open' && !quiet && <MissionMark kind="available" tone="gold" size={28} isPt={isPt} />}
         {status === 'ready' && action}
         {status === 'open' && openAction}
@@ -121,7 +122,7 @@ export function MissionCard({ language, attrs, status, title, desc, progress, re
             <span style={{ fontSize: 'var(--sm2-text-sm)', color: 'var(--sm2-muted)' }}>{quiet ? (tx('Feita', 'Done')) : (tx('Resgatada', 'Claimed'))}</span>
           </>
         )}
-      </div>
+      </div>}
     </li>
   );
 }
