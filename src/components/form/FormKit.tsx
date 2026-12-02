@@ -322,7 +322,7 @@ export function Chip({
  * TABS/nav, não do segmento.
  */
 export function Segment({
-  selected, onSelect, label, hint, ariaLabel, tonal = false,
+  selected, onSelect, label, hint, ariaLabel, tonal = false, onPreview,
 }: {
   selected: boolean;
   onSelect: () => void;
@@ -333,6 +333,8 @@ export function Segment({
    *  + borda `primary-ink` — "onde estou" não é ação, a placa cheia é do
    *  primário. O padrão sólido continua sendo o dos formulários. */
   tonal?: boolean;
+  /** Hover/foco: dica para pré-carregar o que a seleção vai pedir. */
+  onPreview?: () => void;
 }) {
   const onColor = tonal ? 'var(--sm2-primary-ink)' : 'var(--sm2-on-primary)';
   return (
@@ -342,6 +344,8 @@ export function Segment({
       aria-checked={selected}
       aria-label={ariaLabel}
       onClick={onSelect}
+      onPointerEnter={onPreview}
+      onFocus={onPreview}
       className="sm2-form-segment"
       style={{
         flex: 1,
