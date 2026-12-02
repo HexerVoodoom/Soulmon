@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { adiarConvite, editarPassoAtual, limpaObs, nivelDe, podeReperguntar, subirNivel, textoDoNivel, NIVEL_MAX, OBS_MAX, REPERGUNTAR_DIAS } from './habitoNivel';
+import { adiarConvite, contagemAtributos, editarPassoAtual, limiteDeItens, limpaObs, nivelDe, podeReperguntar, subirNivel, textoDoNivel, NIVEL_MAX, OBS_MAX, REPERGUNTAR_DIAS } from './habitoNivel';
 import { pickCatalogLevelInviteCandidate } from './catalogLevelSignal';
 import { dayKeyOf } from './habitRhythm';
 
@@ -10,19 +10,38 @@ describe('nível do hábito', () => {
     expect(nivelDe({})).toBe(1);
     expect(nivelDe({ level: 9 as never })).toBe(1);
   });
-  it('subir guarda o que aumentou e a observação limpa; nunca passa do nível 3', () => {
-    const a = subirNivel({}, { atributo: 'frequencia', obs: `  ${'x'.repeat(OBS_MAX + 50)} ` }, AGORA);
+  it('limite de itens: 1 para ir ao nível 2, 2 para ir ao nível 3', () => {
+    expect(limiteDeItens(2)).toBe(1);
+    expect(limiteDeItens(3)).toBe(2);
+  });
+  it('nível 2 guarda UM item; nível 3 guarda até DOIS; excesso, repetido e inválido saem; nunca passa do nível 3', () => {
+    const a = subirNivel({}, { atributos: ['frequencia', 'duracao'], obs: `  ${'x'.repeat(OBS_MAX + 50)} ` }, AGORA);
     expect(a.level).toBe(2);
-    expect(a.levelPassos[0]).toMatchObject({ nivel: 2, atributo: 'frequencia' });
+    expect(a.levelPassos[0]).toMatchObject({ nivel: 2, atributos: ['frequencia'] });
     expect(a.levelPassos[0].obs).toHaveLength(OBS_MAX);
-    const b = subirNivel({ level: 2, levelPassos: a.levelPassos }, { atributo: 'frequencia' }, AGORA);
+    const b = subirNivel({ level: 2, levelPassos: a.levelPassos }, { atributos: ['frequencia', 'frequencia', 'xx' as never, 'duracao', 'intensidade'] }, AGORA);
     expect(b.level).toBe(3);
-    expect(b.levelPassos.map(p => p.nivel)).toEqual([2, 3]); // pode repetir o mesmo atributo
+    expect(b.levelPassos.map(p => p.nivel)).toEqual([2, 3]);
+    expect(b.levelPassos[1].atributos).toEqual(['frequencia', 'duracao']);
     expect(subirNivel({ level: NIVEL_MAX }, undefined, AGORA).level).toBe(NIVEL_MAX);
   });
-  it('atributo inválido é ignorado; obs vazia some', () => {
-    const a = subirNivel({}, { atributo: 'xx' as never, obs: '   ' }, AGORA);
-    expect(a.levelPassos[0].atributo).toBeUndefined();
+  it('repetir o item do nível 2 no nível 3 vira x2', () => {
+    const a = subirNivel({}, { atributos: ['intensidade'] }, AGORA);
+    const b = subirNivel({ level: 2, levelPassos: a.levelPassos }, { atributos: ['intensidade', 'duracao'] }, AGORA);
+    const c = { level: 3 as const, levelPassos: b.levelPassos };
+    expect(contagemAtributos(c)).toEqual({ intensidade: 2, duracao: 1 });
+    expect(contagemAtributos(c, 3)).toEqual({ intensidade: 1 }); // o que valia ANTES do nível 3 (a lista mostra "x2")
+    const t = textoDoNivel(c, true);
+    expect(t.itens).toEqual([
+      { atributo: 'intensidade', texto: 'intensidade aumentada', x: 2 },
+      { atributo: 'duracao', texto: 'duração aumentada', x: 1 },
+    ]);
+  });
+  it('forma antiga (um só `atributo`) ainda é lida', () => {
+    expect(contagemAtributos({ level: 2, levelPassos: [{ nivel: 2, atributo: 'duracao', em: '' }] })).toEqual({ duracao: 1 });
+  });
+  it('obs vazia some', () => {
+    expect(subirNivel({}, { atributos: ['duracao'], obs: '   ' }, AGORA).levelPassos[0].obs).toBeUndefined();
     expect(limpaObs('  ')).toBeUndefined();
   });
   it('"Agora não" adia por 10 dias e só depois reaparece', () => {
@@ -33,15 +52,13 @@ describe('nível do hábito', () => {
     expect(podeReperguntar({ nivelAdiadoAte }, new Date(2026, 11, 12, 0, 5))).toBe(true);
     expect(podeReperguntar({}, AGORA)).toBe(true);
   });
-  it('editar o passo atual muda atributo e observação sem mudar o nível', () => {
-    const a = subirNivel({}, { atributo: 'intensidade', obs: 'a' }, AGORA);
-    const passos = editarPassoAtual({ level: 2, levelPassos: a.levelPassos }, { atributo: 'duracao', obs: 'b' }, AGORA);
+  it('editar o passo atual muda os itens e a observação sem mudar o nível, respeitando o limite', () => {
+    const a = subirNivel({}, { atributos: ['intensidade'], obs: 'a' }, AGORA);
+    const passos = editarPassoAtual({ level: 2, levelPassos: a.levelPassos }, { atributos: ['duracao', 'frequencia'], obs: 'b' }, AGORA);
     expect(passos).toHaveLength(1);
-    expect(passos[0]).toMatchObject({ nivel: 2, atributo: 'duracao', obs: 'b' });
+    expect(passos[0]).toMatchObject({ nivel: 2, atributos: ['duracao'], obs: 'b' });
   });
-  it('tooltip: atributo aumentado + observação; catálogo sem atributo usa o texto do nível', () => {
-    const p = subirNivel({}, { atributo: 'duracao', obs: 'mais 5 min' }, AGORA);
-    expect(textoDoNivel({ level: 2, levelPassos: p.levelPassos }, true)).toEqual({ linha: 'Esta tarefa está com duração aumentada.', obs: 'mais 5 min' });
+  it('tooltip do catálogo (sem itens) usa o texto do nível', () => {
     expect(textoDoNivel({ level: 2 }, false, '3 good things').linha).toBe('Level 2: 3 good things.');
   });
 });

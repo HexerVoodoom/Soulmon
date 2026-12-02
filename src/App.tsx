@@ -405,7 +405,7 @@ import { dayPlanView, dayPlanCandidates, dayPlanInvite, needsDayPlan, migrateDay
 import { activitiesFromCatalogChoice, withoutExisting } from './utils/catalogChoice';
 import { loadCatalog } from './data/catalogoCarga';
 import { pickCatalogLevelInviteCandidate, applyLevelChange } from './utils/catalogLevelSignal';
-import { nivelDe, subirNivel, adiarConvite } from './utils/habitoNivel';
+import { nivelDe, subirNivel, adiarConvite, contagemAtributos } from './utils/habitoNivel';
 
 import type { Schedule, HabitAnchor, Effort } from './types/taskModel';
 import {
@@ -10886,6 +10886,7 @@ export default function App() {
           itemName={catalogLevelInviteCandidate.item ? (language === 'pt-BR' ? catalogLevelInviteCandidate.item.name.pt : catalogLevelInviteCandidate.item.name.en) : String((catalogLevelInviteCandidate.activity as any).name ?? '')}
           item={catalogLevelInviteCandidate.item}
           nivelAtual={nivelDe(catalogLevelInviteCandidate.activity)}
+          anteriores={contagemAtributos(catalogLevelInviteCandidate.activity as any)}
           language={language}
           onEditar={() => handleEditActivity(catalogLevelInviteCandidate.activity.id)}
           onAccept={(escolha) => setGameState(prev => {

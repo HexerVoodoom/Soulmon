@@ -56,6 +56,7 @@ import { parseDayValue } from '../utils/taskTriage';
 import { formatarData, localeAtivo } from '../utils/formato';
 import { nivelDe, textoDoNivel } from '../utils/habitoNivel';
 import { catalogIfLoaded } from '../data/catalogoCarga';
+import { ItensDoNivel } from './NivelItens';
 
 /** O nível na linha do hábito (dono, 02/12/2026): nível 1 não mostra nada; 2 e 3 levam "Nível N" e o tooltip do que aumentou. */
 function nivelDaLinha(a: Activity, language: Language) {
@@ -64,10 +65,10 @@ function nivelDaLinha(a: Activity, language: Language) {
   const pt = language === 'pt-BR';
   const item = a.catalogId ? catalogIfLoaded()?.[a.catalogId] : undefined;
   const alvo = item && item.levels.length > 1 ? (pt ? item.levels[n - 1].target.pt : item.levels[n - 1].target.en) : undefined;
-  const { linha, obs } = textoDoNivel(a, pt, alvo);
+  const { linha, itens, obs } = textoDoNivel(a, pt, alvo);
   return {
     nivel: n as 2 | 3,
-    nivelInfo: <>{linha}{obs ? <><br /><i>{obs}</i></> : null}</>,
+    nivelInfo: <>{linha}<ItensDoNivel itens={itens} />{obs ? <><br /><i>{obs}</i></> : null}</>,
   };
 }
 

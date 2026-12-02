@@ -1,7 +1,8 @@
 /**
  * NÍVEL DO HÁBITO (dono, 02/12/2026): quando a constância é alta, o app convida a dar mais um passo. O nível vai de 1 a 3
  * (`level` da `Activity`; 1 = nada na tela). Cada subida guarda o QUE aumentou (`levelPassos`): nos hábitos do catálogo o passo é o texto do
- * próprio nível; nos criados pela pessoa ela escolhe intensidade, frequência ou duração (pode repetir) e uma observação opcional.
+ * próprio nível; nos criados pela pessoa ela marca numa lista de 3 (intensidade, frequência, duração): UM item ao ir para o nível 2 e até DOIS
+ * ao ir para o nível 3 (pode repetir o do nível 2: vira "x2"), mais uma observação opcional.
  * "Agora não" adia o convite (`nivelAdiadoAte`, dayKey) por `REPERGUNTAR_DIAS`. Funções PURAS: o relógio entra por parâmetro.
  */
 import { dayKeyOf, dayKeyToDate } from './habitRhythm';
@@ -17,7 +18,9 @@ export const ATRIBUTOS_NIVEL: readonly AtributoNivel[] = ['intensidade', 'freque
 export interface PassoNivel {
   /** O nível ALCANÇADO por este passo (2 ou 3). */
   nivel: 2 | 3;
-  /** Ausente em hábito do catálogo (o passo é o texto do nível). */
+  /** O que aumentou neste passo (1 item no nível 2, até 2 no nível 3). Ausente em hábito do catálogo (o passo é o texto do nível). */
+  atributos?: AtributoNivel[];
+  /** Forma antiga (um só item), lida como `atributos: [atributo]`. */
   atributo?: AtributoNivel;
   obs?: string;
   /** ISO de quando subiu. */
@@ -31,6 +34,8 @@ export interface ComNivel {
   catalogLevelSetAt?: string;
 }
 
+export type ContagemAtributos = Partial<Record<AtributoNivel, number>>;
+
 const DIA_MS = 24 * 60 * 60 * 1000;
 
 /** O nível mostrado (1 quando ausente ou inválido). */
@@ -39,6 +44,33 @@ export function nivelDe(a: Pick<ComNivel, 'level'>): 1 | 2 | 3 {
 }
 
 export const ehAtributo = (x: unknown): x is AtributoNivel => x === 'intensidade' || x === 'frequencia' || x === 'duracao';
+
+/** Quantos itens a pessoa marca ao ALCANÇAR `nivel`: 1 para o nível 2, 2 para o nível 3. */
+export const limiteDeItens = (nivel: 2 | 3): 1 | 2 => (nivel === 2 ? 1 : 2);
+
+/** Os itens do passo (aceita a forma antiga de um só). */
+export function atributosDoPasso(p: Pick<PassoNivel, 'atributos' | 'atributo'> | undefined): AtributoNivel[] {
+  if (!p) return [];
+  const lista = Array.isArray(p.atributos) ? p.atributos : p.atributo ? [p.atributo] : [];
+  return lista.filter(ehAtributo);
+}
+
+/** Itens válidos, sem repetir, no máximo `limiteDeItens(nivel)`. */
+export function limpaAtributos(lista: unknown, nivel: 2 | 3): AtributoNivel[] {
+  const arr = Array.isArray(lista) ? lista : [];
+  return Array.from(new Set(arr.filter(ehAtributo))).slice(0, limiteDeItens(nivel));
+}
+
+/** Quantas vezes cada item foi aumentado nos passos ANTES de `ateNivel` (padrão: todos os que a tarefa já cumpriu). */
+export function contagemAtributos(a: ComNivel, ateNivel: number = NIVEL_MAX + 1): ContagemAtributos {
+  const c: ContagemAtributos = {};
+  const limite = ateNivel > NIVEL_MAX ? nivelDe(a) + 1 : ateNivel; // sem `ateNivel`: todos os passos já cumpridos
+  for (const p of a.levelPassos ?? []) {
+    if (!p || p.nivel >= limite) continue;
+    for (const x of atributosDoPasso(p)) c[x] = (c[x] ?? 0) + 1;
+  }
+  return c;
+}
 
 /** Observação limpa: sem espaços nas pontas, no máximo `OBS_MAX`; vazia vira `undefined`. */
 export function limpaObs(obs: string | undefined): string | undefined {
@@ -64,35 +96,28 @@ export function adiarConvite(now: Date): { nivelAdiadoAte: string } {
   return { nivelAdiadoAte: dayKeyOf(new Date(dayKeyToDate(dayKeyOf(now)).getTime() + REPERGUNTAR_DIAS * DIA_MS + DIA_MS / 2)) };
 }
 
+export interface EscolhaDeNivel { atributos?: AtributoNivel[]; obs?: string }
+
 /** Subir um nível (depois do "Confirmar"). `escolha` só vale em hábito criado pela pessoa. Nunca passa do `NIVEL_MAX`. */
-export function subirNivel(a: ComNivel, escolha: { atributo?: AtributoNivel; obs?: string } | undefined, now: Date): Required<Pick<ComNivel, 'level' | 'levelPassos' | 'catalogLevelSetAt'>> & { nivelAdiadoAte: undefined } {
+export function subirNivel(a: ComNivel, escolha: EscolhaDeNivel | undefined, now: Date): Required<Pick<ComNivel, 'level' | 'levelPassos' | 'catalogLevelSetAt'>> & { nivelAdiadoAte: undefined } {
   const novo = Math.min(NIVEL_MAX, nivelDe(a) + 1) as 1 | 2 | 3;
   const passos = (a.levelPassos ?? []).filter(p => p && (p.nivel === 2 || p.nivel === 3));
   const iso = now.toISOString();
-  const atributo = escolha?.atributo && ehAtributo(escolha.atributo) ? escolha.atributo : undefined;
-  const passo: PassoNivel | null = novo === 1 ? null : { nivel: novo, ...(atributo ? { atributo } : {}), ...(limpaObs(escolha?.obs) ? { obs: limpaObs(escolha?.obs) } : {}), em: iso };
+  const obs = limpaObs(escolha?.obs);
+  const itens = novo === 1 ? [] : limpaAtributos(escolha?.atributos, novo);
+  const passo: PassoNivel | null = novo === 1 ? null : { nivel: novo, ...(itens.length ? { atributos: itens } : {}), ...(obs ? { obs } : {}), em: iso };
   return { level: novo, levelPassos: passo ? [...passos.filter(p => p.nivel !== novo), passo] : passos, catalogLevelSetAt: iso, nivelAdiadoAte: undefined };
 }
 
-/** Edita o atributo/observação do passo do nível atual (botãozinho de editar da tela Editar). */
-export function editarPassoAtual(a: ComNivel, escolha: { atributo?: AtributoNivel; obs?: string }, now: Date): PassoNivel[] {
+/** Edita os itens/observação do passo do nível atual (botãozinho de editar da tela Editar). */
+export function editarPassoAtual(a: ComNivel, escolha: EscolhaDeNivel, now: Date): PassoNivel[] {
   const n = nivelDe(a);
   if (n === 1) return a.levelPassos ?? [];
   const resto = (a.levelPassos ?? []).filter(p => p && p.nivel !== n);
   const atual = passoAtual(a);
-  const atributo = escolha.atributo && ehAtributo(escolha.atributo) ? escolha.atributo : undefined;
+  const itens = limpaAtributos(escolha.atributos, n as 2 | 3);
   const obs = limpaObs(escolha.obs);
-  return [...resto, { nivel: n as 2 | 3, ...(atributo ? { atributo } : {}), ...(obs ? { obs } : {}), em: atual?.em ?? now.toISOString() }];
-}
-
-/** Texto do atributo no tooltip: "intensidade aumentada", "frequência aumentada", "duração aumentada". */
-export function atributoAumentado(attr: AtributoNivel, pt: boolean): string {
-  const m: Record<AtributoNivel, [string, string]> = {
-    intensidade: ['intensidade aumentada', 'intensity increased'],
-    frequencia: ['frequência aumentada', 'frequency increased'],
-    duracao: ['duração aumentada', 'duration increased'],
-  };
-  return m[attr][pt ? 0 : 1];
+  return [...resto, { nivel: n as 2 | 3, ...(itens.length ? { atributos: itens } : {}), ...(obs ? { obs } : {}), em: atual?.em ?? now.toISOString() }];
 }
 
 export function rotuloAtributo(attr: AtributoNivel, pt: boolean): string {
@@ -104,20 +129,34 @@ export function rotuloAtributo(attr: AtributoNivel, pt: boolean): string {
   return m[attr][pt ? 0 : 1];
 }
 
-/** Orientação geral para hábito criado pela pessoa, por atributo (D3). */
-export function dicaAtributo(attr: AtributoNivel, pt: boolean): string {
+/** "intensidade aumentada" / "intensity increased". */
+export function atributoAumentado(attr: AtributoNivel, pt: boolean): string {
   const m: Record<AtributoNivel, [string, string]> = {
-    intensidade: ['Um pouco mais forte: mais carga, mais esforço, mais foco no mesmo tempo.', 'A bit stronger: more load, more effort, more focus in the same time.'],
-    frequencia: ['Mais vezes: um dia a mais na semana, ou mais uma vez por dia.', 'More often: one more day a week, or one more time a day.'],
-    duracao: ['Mais tempo: alguns minutos a mais a cada vez.', 'Longer: a few more minutes each time.'],
+    intensidade: ['intensidade aumentada', 'intensity increased'],
+    frequencia: ['frequência aumentada', 'frequency increased'],
+    duracao: ['duração aumentada', 'duration increased'],
   };
   return m[attr][pt ? 0 : 1];
 }
 
-/** O texto do tooltip do nível (D5): o que aumentou + a observação. Hábito do catálogo sem atributo usa o texto do nível (`alvo`). */
-export function textoDoNivel(a: ComNivel, pt: boolean, alvo?: string): { linha: string; obs?: string } {
-  const p = passoAtual(a);
+/** "Aumentar a intensidade" / "Increase intensity" (a linha da lista). */
+export function acaoAtributo(attr: AtributoNivel, pt: boolean): string {
+  const m: Record<AtributoNivel, [string, string]> = {
+    intensidade: ['Aumentar a intensidade', 'Increase intensity'],
+    frequencia: ['Aumentar a frequência', 'Increase frequency'],
+    duracao: ['Aumentar a duração', 'Increase duration'],
+  };
+  return m[attr][pt ? 0 : 1];
+}
+
+export interface ItemDoNivel { atributo: AtributoNivel; texto: string; /** 2 ou mais: o "x2" dourado. */ x: number }
+
+/** O texto do tooltip do nível (D5): os itens aumentados (com o "x2") + a observação. Hábito do catálogo sem itens usa o texto do nível (`alvo`). */
+export function textoDoNivel(a: ComNivel, pt: boolean, alvo?: string): { itens: ItemDoNivel[]; linha: string; obs?: string } {
   const n = nivelDe(a);
-  if (p?.atributo) return { linha: pt ? `Esta tarefa está com ${atributoAumentado(p.atributo, true)}.` : `This task has ${atributoAumentado(p.atributo, false)}.`, obs: p.obs };
-  return { linha: alvo ? (pt ? `Nível ${n}: ${alvo}.` : `Level ${n}: ${alvo}.`) : (pt ? `Esta tarefa está no nível ${n}.` : `This task is at level ${n}.`), obs: p?.obs };
+  const c = contagemAtributos(a);
+  const itens: ItemDoNivel[] = ATRIBUTOS_NIVEL.filter(x => (c[x] ?? 0) > 0).map(x => ({ atributo: x, texto: atributoAumentado(x, pt), x: c[x] ?? 0 }));
+  const obs = passoAtual(a)?.obs;
+  if (itens.length) return { itens, linha: pt ? 'Esta tarefa está com:' : 'This task has:', obs };
+  return { itens, linha: alvo ? (pt ? `Nível ${n}: ${alvo}.` : `Level ${n}: ${alvo}.`) : (pt ? `Esta tarefa está no nível ${n}.` : `This task is at level ${n}.`), obs };
 }
