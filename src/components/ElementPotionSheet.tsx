@@ -6,7 +6,7 @@ import { essenceName } from '../utils/essences';
 import { ElementBaseSlots, ElementIcon as Icon, elName, emptySlots } from './ElementBaseSlots';
 import { ingredienteRelevante, ordenarPorRelevancia } from '../utils/hexsmith';
 import { FLASK_KEY, FLASK_PRICE } from '../utils/potionCosts';
-import { ConfirmDialog } from './ConfirmDialog';
+import { FlaskBuyButton } from './FlaskBuyButton';
 import { ITEM_ART } from '../utils/itemArt';
 import { elementComposition, isPotionUnlocked, canAffordPotion, hasFlask, potionCost, potionIngredients, potionKey, potionListFor, selectedBases, type PotionRecipe } from '../utils/elementPotion';
 import type { Language } from '../utils/i18n';
@@ -49,8 +49,6 @@ export function ElementPotionSheet({ open, language, essences, inventory, onBuyF
   /** Poção recém-criada (base ou composta) para o modal de resultado: um por confirmação. */
   const [result, setResult] = useState<string | null>(null);
 
-  const [askFlask, setAskFlask] = useState(false);
-  const [buying, setBuying] = useState(false);
   const flasks = inventory?.[FLASK_KEY] ?? 0;
   const [favs, setFavs] = useState<Set<string>>(readPotionFavorites);
   const toggleFav = (id: string) => setFavs(f => { const n = toggleFavorite(f, id); writePotionFavorites(n); return n; });
@@ -78,8 +76,6 @@ export function ElementPotionSheet({ open, language, essences, inventory, onBuyF
     confirmBtn: isPt ? 'Confirmar' : 'Confirm',
     made: isPt ? 'Poção criada! Está em Arquivos.' : 'Potion created! It is in Files.',
     flask: isPt ? 'Frasco de Alma' : 'Soul Flask',
-    buyFlask: isPt ? `Comprar frasco (${FLASK_PRICE} Créditos)` : `Buy flask (${FLASK_PRICE} Credits)`,
-    buyFlaskQ: isPt ? `Comprar 1 Frasco de Alma por ${FLASK_PRICE} Créditos?` : `Buy 1 Soul Flask for ${FLASK_PRICE} Credits?`,
     locked: isPt ? 'Elemento ainda não desbloqueado no Drive' : 'Element not yet unlocked in the Drive',
     lockedHint: isPt ? 'Desbloqueie no Drive' : 'Unlock in the Drive',
     note: isPt ? 'Base: 100 essências da própria. Composta: 1 poção de cada base + 50 essências dela. Toda poção gasta também 1 Frasco de Alma.' : 'Base: 100 of its own essence. Compound: 1 potion of each base + 50 of its essence. Every potion also uses 1 Soul Flask.',
@@ -155,7 +151,7 @@ export function ElementPotionSheet({ open, language, essences, inventory, onBuyF
         <div data-potion-flask style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10, ...sm2Text }}>
           <img src={ITEM_ART[FLASK_KEY]} alt="" aria-hidden="true" width={32} height={32} draggable={false} />
           <span style={{ flex: 1 }}>{t.flask}: <span className="sm2-num" data-flask-count>{flasks}</span></span>
-          {onBuyFlask && <button type="button" data-flask-buy style={{ ...sm2Button('outline', buying, 'sm'), marginLeft: 'auto', maxWidth: '100%', paddingBlock: 8, textAlign: 'center', whiteSpace: 'normal' }} disabled={buying} onClick={() => setAskFlask(true)}>{t.buyFlask}</button>}
+          {onBuyFlask && <span style={{ marginLeft: 'auto' }}><FlaskBuyButton language={language} onBuy={onBuyFlask} /></span>}
         </div>
         {done && <p role="status" style={sm2Text} data-potion-made>{t.made} ({elName(done, isPt)})</p>}
 
@@ -209,8 +205,6 @@ export function ElementPotionSheet({ open, language, essences, inventory, onBuyF
           </div>
         )}
       </div>
-      <ConfirmDialog isOpen={askFlask} language={language} title={t.flask} message={t.buyFlaskQ} onClose={() => setAskFlask(false)}
-        onConfirm={() => { setAskFlask(false); if (buying || !onBuyFlask) return; setBuying(true); void onBuyFlask().finally(() => setBuying(false)); }} />
       {result && (
         <ForgeResultModal language={language} title={t.resultTitle} name={t.potionOf(result)} effect={t.resultEffect}
           art={art(result, true)} closeLabel={t.close} onClose={() => setResult(null)} />
