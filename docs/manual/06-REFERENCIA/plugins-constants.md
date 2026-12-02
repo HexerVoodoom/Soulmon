@@ -9,7 +9,7 @@
 - [src/plugins](#src-plugins) — `SoulmonAlarmPlugin.ts` · `SoulmonWidgetPlugin.ts` · `KeepAwakePlugin.ts`
 - [src/constants](#src-constants) — `labels.ts`
 - [src/translations](#src-translations) — `en.ts` · `pt.ts`
-- [Guards de repositório](#guards-de-repositório) — `i18nSemPtSozinho` · `docsSemMentira` · `docsManual` · `index.css.contract`
+- [Guards de repositório](#guards-de-repositório) — `i18nSemPtSozinho` · `docsSemMentira` · `docsManual` · `index.css.contract` · `i18nFontes`
 - [src/security, src/deploy, src/styles, src/test](#srcsecurity-srcdeploy-srcstyles-srctest) — 0 módulos não-teste; testes documentados como réguas
 
 ---
@@ -80,6 +80,10 @@
 ## Guards de repositório
 
 Testes descritos como réguas de política do repositório, não como testes de um módulo de produção. Um linha cada, o que cada um reprova.
+
+### `src/i18nFontes.contract.test.ts`
+
+PR D da troca de idioma: o bloco final de `src/index.css` põe fontes CJK do sistema (sem baixar nada) no fim das pilhas `--sm-font-pixel`, `--sm2-font-pixel/-display/-text` e `--font-sans` por `:lang(ja|zh-Hans|zh-Hant|ko)`, com `line-break`/`keep-all` e `--sm2-leading-body` maior. O teste lê o CSS: as quatro regras existem, terminam em `sans-serif`, e nenhuma regra fora de `:lang(...)` mexe em pilha ou quebra de linha.
 
 ### `src/i18nSemPtSozinho.contract.test.ts`
 Reprova STRING VISÍVEL nascida só em português — checa BIFURCAÇÃO (`language === 'pt-BR' ? … : …` / `isPt ? … : …`), não tradução: uma frase PT dentro do ramo certo passa, a mesma solta não. Nasceu de três vazamentos reais achados por leitura (aria-labels de checkbox/editar, título do push das 22h).

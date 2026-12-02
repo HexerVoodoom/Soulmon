@@ -107,7 +107,7 @@ function MolduraDoJogo({ game, language, onBack, children }: { game: string; lan
   const entrada = ENTRADA_DO_JOGO[game as keyof typeof ENTRADA_DO_JOGO];
   return entrada
     ? <EntradaCombate {...entrada} language={language} onBack={onBack}>{children}</EntradaCombate>
-    : <Suspense fallback={<ScreenSkeleton language={language} variant="overlay" label={language === 'pt-BR' ? 'Abrindo' : 'Opening'} />}>{children}</Suspense>;
+    : <Suspense fallback={<ScreenSkeleton language={language} variant="overlay" label={tx('Abrindo', 'Opening')} />}>{children}</Suspense>;
 }
 /** `RogueDungeon` vem no próprio chunk: não há o que esperar. */
 const jaCarregado = () => Promise.resolve();
@@ -126,6 +126,7 @@ const RefugioSheet = lazy(() => loadPlaySheets().then(m => ({ default: m.Refugio
 // 🧭 O Passeio (30/09/2026): a folha carrega o catálogo das regiões — por isso lazy.
 const RogueKeyGate = lazy(() => import('../play/RogueKeyGate').then(m => ({ default: m.RogueKeyGate })));
 import type { Ice } from '../../utils/iceScore';
+import { tx } from '../../utils/i18n';
 const FocusBoard = lazy(() => import('../play/FocusBoard').then(m => ({ default: m.FocusBoard })));
 const PasseioSheet = lazy(() => import('../play/PasseioSheet').then(m => ({ default: m.PasseioSheet })));
 const CadernoSheet = lazy(() => import('../play/CadernoSheet').then(m => ({ default: m.CadernoSheet })));
@@ -406,7 +407,7 @@ const LAB_TAB_OF: Partial<Record<LaboratorioLotId, LabTab>> = { evolucao: 'evolu
  *  aberta: nunca um branco sem explicação. */
 function SheetLoading({ language }: { language: Language }) {
   // beta-2 (9.4): o mesmo esqueleto minimalista do app, na variante dentro da folha (antes, um parágrafo próprio).
-  return <ScreenSkeleton language={language} variant="inline" label={language === 'pt-BR' ? 'Abrindo' : 'Opening'} />;
+  return <ScreenSkeleton language={language} variant="inline" label={tx('Abrindo', 'Opening')} />;
 }
 
 export function AreaView(props: AreaViewProps) {
@@ -543,7 +544,7 @@ export function AreaView(props: AreaViewProps) {
     }
     if (area === 'hall' && props.initialSheet === 'guilda' && props.initialSection === 'amigos' && !initialLock && !initialDemoBlocked) onVisitBuilding?.('laboratorio.amigos');
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  const closeLabel = language === 'pt-BR' ? 'Voltar' : 'Back'; // L2: tela cheia nunca diz "Fechar"
+  const closeLabel = tx('Voltar', 'Back'); // L2: tela cheia nunca diz "Fechar"
   /* D-16: capturado na montagem (o `App` limpa o pedido logo depois e a folha do Mercado é `lazy` — ela monta DEPOIS disso).
      Vale só para a primeira abertura: fechar a folha apaga. */
   const [stallKind, setStallKind] = useState(props.initialStallKind);
@@ -785,7 +786,7 @@ export function AreaView(props: AreaViewProps) {
           </Suspense>
         </AreaSheet>
         {riftMapOpen && (
-          <Suspense fallback={<ScreenSkeleton language={language} variant="overlay" label={language === 'pt-BR' ? 'Abrindo' : 'Opening'} />}>
+          <Suspense fallback={<ScreenSkeleton language={language} variant="overlay" label={tx('Abrindo', 'Opening')} />}>
             <RiftMap language={language} save={gsCtx?.gameState ?? {}} sprite={props.guild.mySprite} saveId={props.guild.saveId} onClose={() => { setRiftMapOpen(false); setSheet('fenda'); }}
               onRewind={(i) => gsCtx?.setGameState(prev => rewindToSet(prev, i))}
               onTeleport={(o) => gsCtx?.setGameState(prev => teleportToPortal(prev, o))} />
@@ -914,8 +915,8 @@ export function AreaView(props: AreaViewProps) {
               {/* #187: o Arquivo (a ficha do Soulmon) é uma SEÇÃO do Perfil — o prédio `laboratorio.pet` segue existindo (missão, material), só sem lote no mapa. */}
               {open?.id === 'perfil' && (
                 <SectionTabs
-                  label={language === 'pt-BR' ? 'Seções do Perfil' : 'Profile sections'}
-                  items={[{ key: 'perfil', label: language === 'pt-BR' ? 'Perfil' : 'Profile' }, { key: 'pet', label: language === 'pt-BR' ? 'Arquivo' : 'Archive' }]}
+                  label={tx('Seções do Perfil', 'Profile sections')}
+                  items={[{ key: 'perfil', label: tx('Perfil', 'Profile') }, { key: 'pet', label: tx('Arquivo', 'Archive') }]}
                   active={props.labTab === 'pet' ? 'pet' : 'perfil'}
                   onPick={(k) => { props.onLabTab(k); if (k === 'pet') onVisitBuilding?.('laboratorio.pet'); }}
                 />
@@ -924,10 +925,10 @@ export function AreaView(props: AreaViewProps) {
                 /* O título (placa) já diz "Centro de Evolução": o botão NÃO repete o nome do prédio. Botões COM ARTE do app (`sm2Button` sob `html[data-ui="arte"]`). */
                 <div data-lab-choice className="sm2-lab-choice">
                   <button type="button" style={sm2Button('primary', false, 'lg')} data-lab-choice-evolution onClick={() => setEvoSub('evolution')}>
-                    {language === 'pt-BR' ? 'Ver evolução' : 'View evolution'}
+                    {tx('Ver evolução', 'View evolution')}
                   </button>
                   <button type="button" style={sm2Button('outline', false, 'lg')} data-lab-choice-potion onClick={() => { setEvoSub('potion'); props.onOpenPotion?.(); }}>
-                    {language === 'pt-BR' ? 'Criar poção' : 'Create Potion'}
+                    {tx('Criar poção', 'Create Potion')}
                   </button>
                   <Suspense fallback={null}><VescaSurveyDoor language={language} /></Suspense>
                 </div>
@@ -959,8 +960,8 @@ export function AreaView(props: AreaViewProps) {
             <>
               {/* #187: o Círculo de Amigos é uma SEÇÃO do Salão do Clã — o prédio `laboratorio.amigos` segue existindo (missão, material), só sem lote no mapa. */}
               <SectionTabs
-                label={language === 'pt-BR' ? 'Seções do Salão do Clã' : 'Clan Hall sections'}
-                items={[{ key: 'cla', label: language === 'pt-BR' ? 'Clã' : 'Clan' }, { key: 'amigos', label: language === 'pt-BR' ? 'Amigos' : 'Friends' }]}
+                label={tx('Seções do Salão do Clã', 'Clan Hall sections')}
+                items={[{ key: 'cla', label: tx('Clã', 'Clan') }, { key: 'amigos', label: tx('Amigos', 'Friends') }]}
                 active={guildaSection}
                 onPick={(k) => { setGuildaSection(k); if (k === 'amigos') onVisitBuilding?.('laboratorio.amigos'); }}
               />

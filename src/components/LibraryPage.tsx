@@ -56,6 +56,7 @@ import { PlayerSearchResults } from './PlayerSearch';
 import { PlayerName } from './ui/PlayerName';
 import type { PlayerSearchHit } from '../utils/playerSearch';
 import { useRequireAwake } from './WakeToEnter';
+import { formatarData, localeAtivo } from '../utils/formato';
 
 const FriendTraining = lazy(() => import('./FriendTraining').then(m => ({ default: m.FriendTraining })));
 
@@ -599,7 +600,7 @@ export function LibraryPage({ saveId, friends, canGiftToday = false, onFriendsCh
                 {n.bits > 0
                   ? (isPt ? `${n.name || 'Um amigo'} te deu ${n.bits} Bits` : `${n.name || 'A friend'} gave you ${n.bits} Bits`)
                   : (isPt ? `${n.name || 'Um amigo'} te enviou um presente, mas o teto de ${social.dailyCap ?? 100} Bits do dia já tinha sido atingido (0 Bits)` : `${n.name || 'A friend'} sent you a gift, but the daily ${social.dailyCap ?? 100} Bits cap was already reached (0 Bits)`)}
-                {' · '}{new Date(n.at).toLocaleDateString(isPt ? 'pt-BR' : 'en-US', { day: '2-digit', month: '2-digit' })}
+                {' · '}{formatarData(new Date(n.at), { day: '2-digit', month: '2-digit' }, localeAtivo(isPt))}
               </li>
             ))}
           </ul>

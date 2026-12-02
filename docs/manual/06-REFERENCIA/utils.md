@@ -19,7 +19,7 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 **Persistência (save, conta, storage)** — [`accountData.ts`](#srcutilsaccountdatats), [`auth.ts`](#srcutilsauthts), [`cloudSave.ts`](#srcutilscloudsavets), [`consent.ts`](#srcutilsconsentts), [`playerDay.ts`](#srcutilsplayerdayts), [`safeStorage.ts`](#srcutilssafestoragets), [`serverConfig.ts`](#srcutilsserverconfigts), [`storageKeys.ts`](#srcutilsstoragekeysts)
 **Push e notificações** — [`notifications.ts`](#srcutilsnotificationsts), [`pushPriming.ts`](#srcutilspushprimingts), [`vapid.ts`](#srcutilsvapidts)
 **Comunidade e chat** — [`chatKeywords.ts`](#srcutilschatkeywordsts), [`chatSafety.ts`](#srcutilschatsafetyts), [`community.ts`](#srcutilscommunityts)
-**Utilidades gerais** — [`aiClient.ts`](#srcutilsaiclientts), [`audioFile.ts`](#srcutilsaudiofilets), [`chatErrorCopy.ts`](#srcutilschaterrorcopyts), [`i18n.ts`](#srcutilsi18nts), [`i18nLoader.ts`](#srcutilsi18nloaderts), [`i18nPseudo.ts`](#srcutilsi18npseudots), [`telemetry.ts`](#srcutilstelemetryts), [`tzOffset.ts`](#srcutilstzoffsetts), [`weekdays.ts`](#srcutilsweekdaysts)
+**Utilidades gerais** — [`aiClient.ts`](#srcutilsaiclientts), [`audioFile.ts`](#srcutilsaudiofilets), [`chatErrorCopy.ts`](#srcutilschaterrorcopyts), [`formato.ts`](#srcutilsformatots), [`i18n.ts`](#srcutilsi18nts), [`i18nLoader.ts`](#srcutilsi18nloaderts), [`i18nPseudo.ts`](#srcutilsi18npseudots), [`idiomaVivo.tsx`](#srcutilsidiomavivotsx), [`idiomas.ts`](#srcutilsidiomasts), [`telemetry.ts`](#srcutilstelemetryts), [`tzOffset.ts`](#srcutilstzoffsetts), [`weekdays.ts`](#srcutilsweekdaysts)
 
 ## Módulos (ordem alfabética)
 
@@ -1132,6 +1132,7 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 
 ### `src/utils/combate/elementEffects.ts`
 **Dono de:** a tabela `(família, elemento do especial) -> efeito` (REGISTRO §228). `direct` nunca tem efeito; derivado herda do primeiro componente com par na família.
+**Dano contínuo por elemento (01/12/2026, §P-DOT-4-VISUAIS):** `DOT_POR_ELEMENTO` liga os 20 elementos base aos 4 visuais do `dot` (`queimadura`, `veneno`, `sangramento`, `maldicaoContinua`); só aparência, sem regra nova no núcleo. `EfeitoElemento` ganhou `sangramento` e `maldicaoContinua`. Régua: `dotVisual.test.ts` (os 273).
 **Exports:**
 - `efeitoDoEspecial(family, elemento)`, `efeitoVisivel(family, elemento, mecanicaLigada?)`, `EFEITOS_COM_MECANICA` (const), tipo `EfeitoElemento`.
 - `comEfeitoDoElemento(sp, elemento, pesadelo?, masmorra?)` — §334: com `masmorra` a cura contínua leva `effectTuneMasmorra()` (`dungeonPlayerSide` liga fora do Pesadelo).
@@ -1157,6 +1158,7 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 
 ### `src/utils/combatFx.ts`
 **Dono de:** a ARTE e o RITMO das ações visuais da cena de combate (`games/BattleStage.tsx`, 02/10/2026, rodada 5/I10): qual figura de skill do elemento (`fx-<id>-<estado>`) entra em cada ação e quanto tempo dura. Não decide regra de jogo.
+**Dano contínuo (01/12/2026):** `StatusFxKind` ganhou `sangramento` (glifo e folha do DoT genérico, forma `⸽`, "Bleeding"/"Sangramento"); a maldição de dano contínuo é `maldicao` com `StatusVariant` `continua` (mesma arte e rótulo). `withRealFx` escolhe o selo do DoT pelo efeito do elemento de quem o aplicou; em `useGroupBattle` o DoT que o Soulmon recebe usa o elemento do último inimigo que o lançou.
 **Sincronização 09/11/2026:** `GLIFOS_PENDENTES` — lista dos glifos de status citados (`st-queimadura`, `st-veneno`, `st-silencio`, `st-lentidao` e os 11 elementos de §236: `st-peso`, `st-retardo`, `st-ferrugem`, …) que ainda não têm arte (fila em `docs/ASSETS-A-GERAR.md`; gerar no ChatGPT, não no Higgsfield): o selo mostra forma + texto até a arte chegar.
 **§334 (13/11/2026):** `sceneTimeOf(events, i, leadS)` — o instante de CENA de um evento: o `tick` de DoT entra quando a ação do golpe ou do especial (`cast`) que vem logo depois dele (mesmo instante, o turno de quem carrega o DoT) começa; os outros eventos, no próprio instante. Usado por `DuelScreen` e `BossFightScreen`; o `useGroupBattle` aplica os ticks que abrem o grupo no começo da ação e mantém o número deles junto com o do golpe.
 **Exports:** `fxElementId(id)` (qualquer id → um que tem arte; `planta`→`vida`, `industrial`→`aco`, sem arte → `neutro`) · `fxFrame(elemento, estado)` · `visualElementFor(texto)` (elemento VISUAL determinístico do oponente do duelo — o servidor não publica elemento) · `strikeKindForSchool(escola)` (só `combate_fisico` investe) · `VISUAL_ELEMENTS` (os 17 base), `FX_FALLBACK_ELEMENT` · `STAGE_TIMING`, `impactMs`, `totalMs` (o dano chega no impacto; movimento reduzido = flash) · `DUEL_STEP_MS` (1700, o passo do duelo fantasma; era 900 e depois 1500), `PVE_STEP_MS` (1700, o passo de cada lado no PvE — 04/10/2026), `ARENA_STRIKE_MS` (2400; era 1500), `ARENA_DEFEND_MS` (1400; era 800) · `prefersReducedMotion()` · tipo `StageActionKind`.
@@ -1825,6 +1827,12 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 **Chamado por:** `src/App.tsx` (intersticial `catalogLevelInvite`).
 **Régua:** `src/utils/catalogLevelSignal.test.ts`.
 
+### `src/utils/formato.ts`
+**Dono de:** a formatação por idioma com `Intl` (número, data, hora, lista, plural), com cache de instâncias por locale+opções. `localeAtivo()` = idioma extra ativo (`<html data-locale>`) > `pt-BR` se o app está em PT > `en-US`.
+**Exports:** `localeAtivo(pt?)`, `formatarNumero`, `formatarData`, `formatarHora`, `formatarLista`, `escolherPlural`.
+**Chamado por:** telas e utils que antes usavam `toLocale*`/`Intl` com `'pt-BR' : 'en-US'` (BirthCard, StepsCard, GuildSheet, TopStatusBar, groveLocal, backupRestore e outros).
+**Régua:** `formato.test.ts` (pt-BR, en-US, es-419, ja-JP, zh-Hans, zh-Hant e paridade PT/EN com `toLocale*`).
+
 ### `src/utils/i18n.ts`
 **Dono de:** As traduções PT-BR/EN de toda a UI e o resolvedor de idioma inicial.
 **Exports:**
@@ -1832,7 +1840,7 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 - `function resolveLanguage(stored: string | null): Language` — Idioma inicial: o que o usuário escolheu, senão o do aparelho. Ponto ÚNICO dessa decisão.
 - `Translations` (interface)
 - `translations` — tabela/dado de configuração (ver código; 41+ linhas).
-- `tx(pt, en, ctx?)`, `pick(item, campo)`, `txKey`, `setTxLanguage`, `setExtraLookup` — texto inline com idiomas extras (o inglês é a chave; sem tradução cai no inglês). `pt`/`en` literais.
+- `tx(pt, en, ctx?)`, `pick(item, campo)`, `txKey`, `setTxLanguage`, `getTxLanguage`, `setExtraLookup` — texto inline com idiomas extras (o inglês é a chave; sem tradução cai no inglês). `pt`/`en` literais.
 - `function useTranslation(language: Language)` — As traduções do idioma dado (`translations[language]`).
 - `function getLanguageName(language: Language): string` — Nome do idioma em prosa ('Português'/'English').
 - `function getLanguageFlag(language: Language): string` — Emoji de bandeira do idioma.
@@ -1840,10 +1848,22 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 **Régua:** `i18n.tx.test.ts`, `i18nKeys.contract.test.ts` (chave órfã, literais, cobertura).
 
 ### `src/utils/i18nLoader.ts`
-**Dono de:** a ativação de idioma extra, só em dev ou com `VITE_I18N_PREVIEW=1`, por `?locale=en-XA` ou `?locale=<arquivo>`.
-**Exports:** `carregarIdiomaExtra(search?, liberado?)` — carrega por `import()` o dicionário `src/locales/<idioma>.json` ou o pseudo-idioma.
-**Chamado por:** `src/main.tsx`.
-**Régua:** `i18n.tx.test.ts`.
+**Dono de:** a ativação de idioma extra: o escolhido e habilitado em `idiomas.ts`, ou (só em dev / `VITE_I18N_PREVIEW=1`) `?locale=en-XA` / `?locale=<código>`. Define `<html lang>` e `dataset.locale`.
+**Exports:** `trocarIdiomaExtra(codigo|null, lista?, base?)` — troca ao vivo e atômica (carrega antes, instala de uma vez; falha mantém o anterior e devolve `{ ok: false }`); `carregarIdiomaExtra(search?, liberado?, escolhido?, lista?, aparelho?, jaEscolheuBase?)` — na abertura: preferência > `navigator.languages` mapeado (só habilitados, nunca a quem já escolheu); carrega por `import()` lazy o dicionário `src/locales/<idioma>.json` ou o pseudo-idioma; falha ou valor vazio cai no inglês.
+**Chamado por:** `src/main.tsx`, `components/SettingsPage.tsx`.
+**Régua:** `i18n.tx.test.ts`, `idiomas.test.ts`, `idiomaVivo.render.test.tsx`.
+
+### `src/utils/idiomaVivo.tsx`
+**Dono de:** a versão do idioma extra (`useSyncExternalStore`) e `TelasPorIdioma`, que remonta só as telas a cada troca, abaixo do `GameStateProvider` (save e estado do jogo ficam).
+**Exports:** `avisarTrocaDeIdioma`, `useVersaoIdioma`, `TelasPorIdioma`.
+**Chamado por:** `src/App.tsx`, `utils/i18nLoader.ts`.
+**Régua:** `idiomaVivo.render.test.tsx`.
+
+### `src/utils/idiomas.ts`
+**Dono de:** a lista única dos idiomas além de PT/EN (`es-419`, `ja-JP`, `zh-Hans`, `zh-Hant`, `fr-FR`, `ko-KR`, `de-DE`; todos `habilitado: false` em produção), a escolha gravada (`STORAGE_KEYS.LANGUAGE_EXTRA`) e a sugestão pelo idioma do aparelho (só habilitados; nunca troca sozinha).
+**Exports:** `IDIOMAS`, `idiomasHabilitados`, `idiomasDoSeletor`, `lerIdiomaExtra`, `gravarIdiomaExtra`, `sugerirIdioma`, `mapearAparelho`, `idiomaDoAparelho`.
+**Chamado por:** `utils/i18nLoader.ts`, `components/SettingsPage.tsx`.
+**Régua:** `idiomas.test.ts`, `SettingsPage.idioma.render.test.tsx`.
 
 ### `src/utils/i18nPseudo.ts`
 **Dono de:** o pseudo-idioma de teste (`en-XA`): acentua e alonga ~30%.

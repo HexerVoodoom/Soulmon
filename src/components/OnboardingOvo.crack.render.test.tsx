@@ -3,9 +3,10 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent } from '@testing-library/react';
 import { renderWithCss } from '../test/renderEnv';
 import { OvoCristal, LuzBranca, OVO_TOQUES_PARA_BOTOES, LUZ_COR, nivelDaRachadura } from './OnboardingOvo';
+import { setTxLanguage } from '../utils/i18n';
 import { CRIACAO_ART } from '../utils/criacaoEvolucaoArt';
 
-afterEach(cleanup);
+afterEach(() => { cleanup(); setTxLanguage('en-US'); });
 
 function movimentoReduzido(reduzido: boolean) {
   window.matchMedia = ((q: string) => ({
@@ -14,9 +15,12 @@ function movimentoReduzido(reduzido: boolean) {
   })) as unknown as typeof window.matchMedia;
 }
 
-const montar = (language: 'pt-BR' | 'en-US', comprado = false) => renderWithCss(
-  <OvoCristal language={language} comprado={comprado} ocupado={false} onConhecer={() => {}} onGuia={() => {}} onChocar={() => {}} />,
-);
+const montar = (language: 'pt-BR' | 'en-US', comprado = false) => {
+  setTxLanguage(language); // tx() segue o idioma global (o App faz isso)
+  return renderWithCss(
+    <OvoCristal language={language} comprado={comprado} ocupado={false} onConhecer={() => {}} onGuia={() => {}} onChocar={() => {}} />,
+  );
+};
 const tocar = (c: HTMLElement, n: number) => { for (let i = 0; i < n; i++) fireEvent.click(c.querySelector('[data-ovo-cristal]') as HTMLElement); };
 
 /** Revisão visual 03/11/2026 (dono aprovou P1+P2): cena, rachaduras progressivas, lascas no lugar do "crack", luz turquesa. */

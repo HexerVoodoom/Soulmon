@@ -324,6 +324,6 @@ describe('régua da narrativa — Files/Arquivos e `.exe` (16/11/2026)', () => {
   });
   it('a pasta de itens se chama Arquivos/Files na UI (Mochila.tsx), sem renomear o componente', () => {
     const fonte = readFileSync(join(SRC, 'components', 'home', 'Mochila.tsx'), 'utf8');
-    expect(fonte).toContain("isPt ? 'Arquivos' : 'Files'");
+    expect(fonte).toContain("tx('Arquivos', 'Files')");
   });
 });

@@ -1,5 +1,6 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import type { Language } from '../../utils/i18n';
+import { tx } from '../../utils/i18n';
 
 /**
  * SAIR DA DEMO — botão fixo no canto inferior esquerdo, só na demo local (pedido do dono, 20/10/2026:
@@ -29,13 +30,13 @@ export function DemoExitButton({ language, onLeave }: { language: Language; onLe
     const t = setTimeout(() => setArmed(false), 3000);
     return () => clearTimeout(t);
   }, [armed]);
-  const label = armed ? (isPt ? 'Tocar de novo para sair' : 'Tap again to exit') : (isPt ? 'Sair da demo' : 'Exit demo');
+  const label = armed ? (tx('Tocar de novo para sair', 'Tap again to exit')) : (tx('Sair da demo', 'Exit demo'));
   return (
     <button
       type="button"
       data-demo-exit
       data-armed={armed || undefined}
-      aria-label={armed ? label : (isPt ? 'Sair da demo e voltar ao início' : 'Exit the demo and go back to the start')}
+      aria-label={armed ? label : (tx('Sair da demo e voltar ao início', 'Exit the demo and go back to the start'))}
       onClick={() => (armed ? onLeave() : setArmed(true))}
       style={armed ? { ...btn, borderColor: 'var(--sm2-gold-ink, #e0b25a)', color: 'var(--sm2-gold-ink, #e0b25a)' } : btn}
     >

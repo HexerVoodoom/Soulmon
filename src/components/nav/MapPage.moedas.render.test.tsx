@@ -2,10 +2,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { MapPage } from './MapPage';
+import { setTxLanguage } from '../../utils/i18n';
 
 afterEach(() => { cleanup(); vi.useRealTimers(); });
 
-const mount = () => render(<MapPage language="pt-BR" onOpenArea={() => {}} bits={5} emblems={2} credits={1} />);
+const mount = () => (setTxLanguage('pt-BR'), render(<MapPage language="pt-BR" onOpenArea={() => {}} bits={5} emblems={2} credits={1} />));
 
 describe('MapPage: dica das moedas', () => {
   it('toque na pílula abre a dica certa e novo toque fecha', () => {

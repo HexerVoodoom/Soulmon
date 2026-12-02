@@ -4,7 +4,8 @@
  * pronta ("?") acima da aberta; especial concluída desce, sem rótulo nem linha.
  */
 import { describe, it, expect, afterEach, vi } from 'vitest';
-import { cleanup, render, waitFor } from '@testing-library/react';
+import { cleanup, waitFor } from '@testing-library/react';
+import { render } from '../../test/renderTx';
 import { MissionsSheet } from './MissionsSheet';
 import { CROSSINGS_EMPTY } from '../../types/travessias';
 import { bumpDaily, dailyMissionsFor } from '../../utils/dailyMissions';
