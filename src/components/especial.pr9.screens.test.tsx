@@ -18,6 +18,8 @@ import { DUNGEON_LINE_SPRITES } from '../utils/sprites';
 import { dungeonFoe, type DungeonEnemy } from '../utils/dungeon';
 import { SPECIAL_LABEL, foeSpecialLabel } from '../utils/combatFx';
 import { SUBSTANTIVOS_ESPECIAL } from '../utils/soulProfile/ficha/nomeEspecial';
+// o loading do Pesadelo (testado em NightmareBattle.loadingUmaVez) fica de fora: aqui a luta aparece direto
+vi.mock('./loading/EntradaCombate', () => ({ EntradaCombate: ({ children }: { children: unknown }) => children }));
 
 type Cena = { specialLabel?: string; foe?: string; foeName?: string };
 const cenas: Cena[] = [];

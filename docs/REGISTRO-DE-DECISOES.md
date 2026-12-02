@@ -7436,6 +7436,12 @@ Frase do resultado (sem o nome do rival na vitória) e "Recompensa: {n} de seiva
 - **Limites honestos:** os dias vêm do save que o cliente escreve (avanço limitado a 4 dias por sincronização); casa ou escola com a mesma rede perde a contagem; KV sem compare-and-set (a contagem é idempotente por convidado, então corrida só atrasa); conta nova artificial ainda custa 3 dias de jogo por convite (cadeia A→B→C→A não é barrada além do IP); o IP do convidador é o da última vez que abriu o painel.
 - **Falsifica:** convidado real sem a carta depois de 3 dias, ou guirlanda sem 3 convidados válidos.
 
+## §P-PESADELO-LOADING-UMA-VEZ — O loading do Pesadelo roda uma vez, depois do "Encarar" (02/12/2026, dono)
+
+- O convite abre direto, sem loading. O `EntradaCombate tela="pesadelo"` agora mora DENTRO do `NightmareBattle`, só na fase de luta; o relógio da luta (`useGroupBattle`) só anda quando ele sai (`entrou`). A música do Pesadelo já toca no convite e segue. Acabada a luta, volta à Home sem outro loading.
+- Antes ele envolvia o convite inteiro em `App.tsx`: aparecia antes do modal e de novo ao remontar o item da fila.
+- A tela de vitória mostra "+N" com o ícone da Essência de Pesadelo (o prêmio já era concedido por `handleNightmareWin`; só não aparecia).
+
 **§P5-SKIN-HOME, tabela final do dono (02/12/2026, modal):** skins de LOJA a **3.000 Bits** (Floresta, Aquário, Pixel retrô, Origami, Kawaii, Lo-fi, PC bege, Esports); Minimal segue 300; **E-girl é grátis para todos** (já vem liberada, como a Rosa); Win98 pelo primeiro dia completo; conquistas: Cobre (habit-66), Pedra rúnica (dungeon-10), Cristal neon (tournament-champion), Palácio celeste (mega-form), Portátil clássico (dex-base-all); Vitral e Noite estrelada só no plano de 12 meses. Esports ainda sem imagem (P6 em andamento). Flag `HOME_SKINS_ATIVAS` segue desligada.
 
 **§P5-SKIN-HOME, Origami reservada (02/12/2026, dono):** a skin Origami fica GUARDADA para um evento temático futuro: no catálogo como `origin: 'event'` (inativa, sem preço), fora da loja da Panora e do carrossel; a arte permanece no repositório. **Falsifica:** o dono querer vendê-la ou dá-la por conquista antes do evento.

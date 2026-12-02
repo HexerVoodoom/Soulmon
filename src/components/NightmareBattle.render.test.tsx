@@ -19,6 +19,8 @@ import type { DungeonEnemy } from '../utils/dungeon';
 import { REFERENCE_BUILDS, combatantAt } from '../utils/combate/level';
 import { specialOf } from '../utils/combate/specials';
 import type { FightSide } from '../utils/combate/fight';
+// o loading do Pesadelo (testado em NightmareBattle.loadingUmaVez) fica de fora: aqui a luta aparece direto
+vi.mock('./loading/EntradaCombate', () => ({ EntradaCombate: ({ children }: { children: unknown }) => children }));
 
 const H = vi.hoisted(() => ({
   startEnergy: [] as (number | undefined)[],

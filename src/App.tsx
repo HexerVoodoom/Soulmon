@@ -102,7 +102,6 @@ import { sanitizeEquippedFrame } from './utils/frames';
 import { CROSSINGS_EMPTY, HOME_REGION, type CrossingsState } from './types/travessias';
 import { IntroScreen } from './components/IntroScreen';
 import { LoadingComDicas, SeguraMinimo } from './components/loading/LoadingComDicas';
-import { EntradaCombate } from './components/loading/EntradaCombate';
 import { CATEGORY_ATTRIBUTES, type ActivityCategory, XP_THRESHOLDS } from './types/attributes';
 import { type CareEvent } from './components/CareSystem';
 import { FORM_REQUIREMENTS, getStageLevel, canSelectWeekdays, getMaxEnergyForStage } from './types/progression';
@@ -10784,10 +10783,9 @@ export default function App() {
           acordar do dia, a qualquer hora; espera masmorra/missão e a celebração
           da conclusão (utils/nightmareWake.ts). Perder não custa nada,
           e a tela diz isso. */}
-      {/* A luta entra pela tela de loading própria do Pesadelo; o vigia do slot só começa depois dela.
+      {/* O convite abre direto (sem loading); a tela de loading própria do Pesadelo roda DENTRO do `NightmareBattle`, só depois do "Encarar o pesadelo".
           Falha ou estouro PULA (`skip`), nunca consome: a noite e o Sonho bom voltam na próxima abertura. */}
       {interstitial === 'nightmare' && !goodDreamNow && (
-        <EntradaCombate tela="pesadelo" language={language} carregar={() => import('./components/NightmareBattleHost')}>
         <PresentationSlot id="nightmare" timeoutMs={PRESENTATION_COM_LOADING_TIMEOUT_MS} onFail={() => presentation.skip('nightmare')} fallback={<ScreenSkeleton language={language} variant="overlay" />}>
         <NightmareBattleHost
           open
@@ -10811,7 +10809,6 @@ export default function App() {
           onVanish={vanishNightmare}
         />
         </PresentationSlot>
-        </EntradaCombate>
       )}
       {interstitial === 'nightmare' && goodDreamNow && (
         <PresentationSlot id="nightmare" timeoutMs={PRESENTATION_COM_LOADING_TIMEOUT_MS} onFail={() => presentation.skip('nightmare')} fallback={<LoadingComDicas language={language}><ScreenSkeleton language={language} variant="overlay" /></LoadingComDicas>}>

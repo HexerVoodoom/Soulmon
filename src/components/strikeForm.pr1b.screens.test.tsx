@@ -17,6 +17,8 @@ import { simulatePvp, type DuelSide } from '../utils/combate/duel';
 import { DUNGEON_LINE_SPRITES } from '../utils/sprites';
 import { dungeonFoe, type DungeonEnemy } from '../utils/dungeon';
 import { SPECIAL_LABEL } from '../utils/combatFx';
+// o loading do Pesadelo (testado em NightmareBattle.loadingUmaVez) fica de fora: aqui a luta aparece direto
+vi.mock('./loading/EntradaCombate', () => ({ EntradaCombate: ({ children }: { children: unknown }) => children }));
 
 const regras: Array<{ playerKind(sp: boolean): string }> = [];
 const cenas: Array<{ action: { actor: string; kind: string; strike?: string } | null; specialLabel?: string }> = [];
