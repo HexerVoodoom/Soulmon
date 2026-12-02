@@ -117,6 +117,12 @@ export function completionLoot(seed, nth, env) {
 
 export const emptyLedger = (day) => ({ day, items: 0, ess: 0, done: 0, claims: [] });
 
+/** PISO do baú (dono, 02/12/2026): baú/conclusão NUNCA vem vazio. Passou do teto (ou o foco do dia não paga mais)? Vem 1 comida, FORA dos tetos. Determinístico. */
+export function floorLoot(seed, k) {
+  const n = JOURNEY_FOODS.length;
+  return [{ kind: 'food', id: JOURNEY_FOODS[(((seed ^ Math.imul(k + 7, 0x9e3779b1)) >>> 0) % n)], qty: 1 }];
+}
+
 export function capLoot(ledger, claimId, items, essRun = 0) {
   if (ledger.claims.includes(claimId)) return { granted: [], ledger };
   let it = ledger.items;

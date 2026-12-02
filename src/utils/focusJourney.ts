@@ -173,6 +173,12 @@ export type JourneyGrants = Record<string, JourneyItem[]>;
 /** O teto diário de itens já foi usado? Daí em diante os baús abrem vazios (`capLoot` corta em silêncio): a UI avisa em vez de mostrar baú vazio. */
 export const journeyItemsCapReached = (ledger: Pick<JourneyLedger, 'items'> | null | undefined): boolean => !!ledger && ledger.items >= JOURNEY_ITEMS_DAILY_CAP;
 
+/** PISO do baú (dono, 02/12/2026): baú/conclusão NUNCA vem vazio. Passou do teto (ou o foco do dia não paga mais)? Vem 1 comida, FORA dos tetos. Espelho: `functions/api/_focusJourney.js`. */
+export function floorLoot(seed: number, k: number): JourneyItem[] {
+  const n = JOURNEY_FOODS.length;
+  return [{ kind: 'food', id: JOURNEY_FOODS[(((seed ^ Math.imul(k + 7, 0x9e3779b1)) >>> 0) % n)], qty: 1 }];
+}
+
 /** Aplica os tetos do dia: corta o que passa e devolve o que entrou + o razão novo. Idempotente por `claimId`. */
 export function capLoot(ledger: JourneyLedger, claimId: string, items: readonly JourneyItem[], /** Essência que ESTA jornada já recebeu. */ essRun = 0): { granted: JourneyItem[]; ledger: JourneyLedger } {
   if (ledger.claims.includes(claimId)) return { granted: [], ledger };

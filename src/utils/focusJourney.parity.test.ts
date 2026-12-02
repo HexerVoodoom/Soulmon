@@ -16,6 +16,9 @@ describe('jornada: cliente e servidor pagam igual (§247)', () => {
     expect(S.ESSENCE_BY_ELEMENTS).toEqual(C.ESSENCE_BY_ELEMENTS);
     for (const k of ['JOURNEY_ITEMS_DAILY_CAP', 'JOURNEY_ESSENCES_DAILY_CAP', 'JOURNEY_SESSION_ESSENCES_CAP', 'ESSENCE_SECOND_CHANCE', 'JOURNEY_COMPLETIONS_REWARDED', 'JOURNEY_MAX_PAUSES', 'JOURNEY_MAX_PAUSED_MS', 'SPECIAL_CHANCE'] as const) expect(S[k]).toBe(C[k]);
   });
+  it('piso do baú (02/12/2026): floorLoot igual no servidor e no cliente', () => {
+    for (let seed = 0; seed < 30; seed++) for (const k of [0, 5, 999]) expect(S.floorLoot(seed, k)).toEqual(C.floorLoot(seed, k));
+  });
   it('focos extras (§302): do 5º ao 7º do dia dá UM item simples, sem Bits; do 8º em diante, nada (servidor e cliente)', () => {
     for (const M of [S, C]) for (let seed = 0; seed < 50; seed++) {
       for (const n of [5, 6, 7]) { const l = M.completionLoot(seed, n, 'forest'); expect(l).toHaveLength(1); expect(['material', 'food', 'essence']).toContain(l[0].kind); }

@@ -418,7 +418,7 @@ export function CheckRow({
  * Foco preso, Escape fecha e o foco volta para quem abriu (`useDialogA11y`).
  */
 export function ModalSheet({
-  open, title, onClose, language, children, footer, maxWidth = 480, closeSide = 'start', onBack, info, dismissOnBackdrop, placement = 'bottom', sobreTelas = false, titulo = 'inline', fundo, moldura, titleNode, fundoVazio, npcArt,
+  open, title, onClose, language, children, footer, maxWidth = 480, closeSide = 'start', onBack, info, dismissOnBackdrop, placement = 'bottom', sobreTelas = false, zIndex = 120, titulo = 'inline', fundo, moldura, titleNode, fundoVazio, npcArt,
 }: {
   /** 24/11/2026 (dono): só na folha de BAIXO com moldura. `'dono'` = a moldura final (`.sm2-moldura-modal--dono`, arte `moldura/npc-*`): placa teal, ✕ CENTRADO no medalhão esquerdo, (i) no ornamento direito. O padrão não muda. */
   moldura?: 'dono';
@@ -468,6 +468,8 @@ export function ModalSheet({
    *  — a edição abria escondida e a tela, inerte, parecia travada. Com `sobreTelas` a folha vai para o `<body>` (portal) e registra a
    *  camada do voltar do sistema (o voltar fecha a folha, não a tela de baixo). */
   sobreTelas?: boolean;
+  /** Camada da folha (padrão 120). A Jornada do foco e a sala de descanso são telas cheias em z 210: o aviso que abre sobre elas passa de 210. */
+  zIndex?: number;
   /** MODAL DE NPC (obrigatório quando quem fala é um NPC): folha de BAIXO fora do miolo, NPC acima do painel, sobre o véu, apoiado na borda superior; o painel
    *  ocupa no máximo ~metade da tela (55dvh) e o conteúdo rola dentro. O NPC encolhe em tela baixa, nunca cobre o painel. Régua: `modalDeNpc.contract.test.ts`. */
   npcArt?: string;
@@ -505,7 +507,7 @@ export function ModalSheet({
         comecouNoVeu.current = false;
       }}
       style={{
-        ...(noMiolo ? { position: 'relative' as const, flex: 1, minHeight: 0 } : { position: 'fixed' as const, inset: 0 }), zIndex: 120,
+        ...(noMiolo ? { position: 'relative' as const, flex: 1, minHeight: 0 } : { position: 'fixed' as const, inset: 0 }), zIndex,
         background: noMiolo ? 'transparent' : 'rgba(4, 18, 20, .55)',
         display: 'flex', alignItems: noMiolo ? 'stretch' : centered ? 'center' : 'flex-end', justifyContent: 'center',
         ...(npcArt ? { flexDirection: 'column' as const, alignItems: 'center', justifyContent: 'flex-end', paddingTop: 'env(safe-area-inset-top, 0px)' } : null),
