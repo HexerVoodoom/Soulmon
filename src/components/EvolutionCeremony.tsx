@@ -13,6 +13,7 @@ import { SoulFragmentIcon } from './ui/SoulFragmentIcon';
 import { SCENE_BG } from '../utils/fxPackArt';
 import { EVOLUCAO_ART } from '../utils/criacaoEvolucaoArt';
 import { quadroDaTira } from './OnboardingOvo';
+import { formatarData, localeAtivo } from '../utils/formato';
 
 /**
  * EvolutionCeremony — a TRANSFORMAÇÃO que fecha o cristal da evolução.
@@ -153,7 +154,7 @@ export function EvolutionCeremony({
   const data = useMemo(() => {
     const d = reachedAt ? new Date(reachedAt) : new Date();
     const ok = !Number.isNaN(d.getTime()) ? d : new Date();
-    return new Intl.DateTimeFormat(isPt ? 'pt-BR' : 'en-US', { dateStyle: 'long' }).format(ok);
+    return formatarData(ok, { dateStyle: 'long' }, localeAtivo(isPt));
   }, [reachedAt, isPt]);
 
   const titulo = isPt ? 'Evolução' : 'Evolution';

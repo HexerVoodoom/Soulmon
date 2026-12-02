@@ -14,6 +14,7 @@ import { DEFAULT_STEP_GOAL, STEP_GOAL_OPTIONS, stepsConsentCopy } from '../utils
 import { sm2Button, sm2Hint, sm2Text } from './form/FormKit';
 import { RitualDialog, ritualTitle } from './ritual/RitualKit';
 import { InfoTip } from './ui/InfoTip';
+import { formatarNumero, localeAtivo } from '../utils/formato';
 
 export interface StepsInviteModalProps {
   language: Language;
@@ -29,7 +30,6 @@ const noop = () => {};
 
 export function StepsInviteModal({ language, initialGoal = DEFAULT_STEP_GOAL, onAccept, onDecline }: StepsInviteModalProps) {
   const isPt = language === 'pt-BR';
-  const locale = isPt ? 'pt-BR' : 'en-US';
   const copy = stepsConsentCopy(language);
   const [goal, setGoal] = useState<number>(initialGoal);
   const [busy, setBusy] = useState(false);
@@ -50,7 +50,7 @@ export function StepsInviteModal({ language, initialGoal = DEFAULT_STEP_GOAL, on
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
           {STEP_GOAL_OPTIONS.map(g => (
             <button key={g} type="button" data-step-goal={g} aria-pressed={g === goal} onClick={() => setGoal(g)} style={sm2Button(g === goal ? 'primary' : 'outline', false, 'sm')}>
-              {g.toLocaleString(locale)}
+              {formatarNumero(g, undefined, localeAtivo(isPt))}
             </button>
           ))}
         </div>

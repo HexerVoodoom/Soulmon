@@ -8469,3 +8469,48 @@ html:not([data-ui="minimal"]) .sm2-moldura-modal--correio .sm2-area-back[data-ba
 .sm2-bits-card:disabled { opacity: .6; cursor: default; }
 .sm2-bits-card:focus-visible { outline: 2px solid var(--sm2-ink); outline-offset: 2px; }
 
+
+/* ── i18n PR D: tipografia por idioma (CJK) ─────────────────────────────────
+   Sem fonte baixada: só pilhas do sistema, no FIM de cada pilha existente
+   (Silkscreen/Cinzel/Rubik não têm CJK). Tudo dentro de :lang(...), então
+   PT/EN/es não mudam um byte. Contrato: src/i18nFontes.contract.test.ts */
+:lang(ja) {
+  --sm-font-pixel: 'Silkscreen', ui-monospace, 'Courier New', monospace, "Hiragino Sans", "Yu Gothic UI", "Yu Gothic", "Meiryo", "Noto Sans CJK JP", sans-serif;
+  --sm2-font-pixel: var(--sm-font-pixel);
+  --sm2-font-display: 'Cinzel', Georgia, 'Times New Roman', serif, "Hiragino Sans", "Yu Gothic UI", "Yu Gothic", "Meiryo", "Noto Sans CJK JP", sans-serif;
+  --sm2-font-text: 'Rubik', 'Segoe UI', system-ui, sans-serif, "Hiragino Sans", "Yu Gothic UI", "Yu Gothic", "Meiryo", "Noto Sans CJK JP", sans-serif;
+  --font-sans: ui-sans-serif, system-ui, sans-serif, "Hiragino Sans", "Yu Gothic UI", "Yu Gothic", "Meiryo", "Noto Sans CJK JP", sans-serif;
+  --default-font-family: var(--font-sans);
+}
+:lang(zh-Hans) {
+  --sm-font-pixel: 'Silkscreen', ui-monospace, 'Courier New', monospace, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  --sm2-font-pixel: var(--sm-font-pixel);
+  --sm2-font-display: 'Cinzel', Georgia, 'Times New Roman', serif, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  --sm2-font-text: 'Rubik', 'Segoe UI', system-ui, sans-serif, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  --font-sans: ui-sans-serif, system-ui, sans-serif, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  --default-font-family: var(--font-sans);
+}
+:lang(zh-Hant) {
+  --sm-font-pixel: 'Silkscreen', ui-monospace, 'Courier New', monospace, "PingFang TC", "Microsoft JhengHei", "Noto Sans CJK TC", sans-serif;
+  --sm2-font-pixel: var(--sm-font-pixel);
+  --sm2-font-display: 'Cinzel', Georgia, 'Times New Roman', serif, "PingFang TC", "Microsoft JhengHei", "Noto Sans CJK TC", sans-serif;
+  --sm2-font-text: 'Rubik', 'Segoe UI', system-ui, sans-serif, "PingFang TC", "Microsoft JhengHei", "Noto Sans CJK TC", sans-serif;
+  --font-sans: ui-sans-serif, system-ui, sans-serif, "PingFang TC", "Microsoft JhengHei", "Noto Sans CJK TC", sans-serif;
+  --default-font-family: var(--font-sans);
+}
+:lang(ko) {
+  --sm-font-pixel: 'Silkscreen', ui-monospace, 'Courier New', monospace, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans CJK KR", sans-serif;
+  --sm2-font-pixel: var(--sm-font-pixel);
+  --sm2-font-display: 'Cinzel', Georgia, 'Times New Roman', serif, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans CJK KR", sans-serif;
+  --sm2-font-text: 'Rubik', 'Segoe UI', system-ui, sans-serif, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans CJK KR", sans-serif;
+  --font-sans: ui-sans-serif, system-ui, sans-serif, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans CJK KR", sans-serif;
+  --default-font-family: var(--font-sans);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+:lang(ja), :lang(zh-Hans), :lang(zh-Hant) { line-break: strict; }
+:lang(ja), :lang(zh-Hans), :lang(zh-Hant), :lang(ko) { --sm2-leading-body: 1.55; }
+
+/* Textos mais longos (es/de/fr ~+30–40%): quebra limpa em vez de corte. */
+:lang(es) h1, :lang(es) h2, :lang(es) h3, :lang(de) h1, :lang(de) h2, :lang(de) h3, :lang(fr) h1, :lang(fr) h2, :lang(fr) h3 { text-wrap: balance; }
+:lang(es) p, :lang(de) p, :lang(fr) p { hyphens: auto; }

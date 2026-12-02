@@ -31,6 +31,8 @@ export const STORAGE_KEYS = {
   /** Pele da interface: 'arte' (padrão) | 'minimal'. Ver `utils/uiSkin.ts`. */
   UI_SKIN: 'soulmon-ui-skin',
   LANGUAGE: 'soulmon-language',
+  /** Idioma extra escolhido (código de `utils/idiomas.ts`); vazio = PT/EN de `LANGUAGE`. */
+  LANGUAGE_EXTRA: 'soulmon-language-extra',
   ONBOARDING_COMPLETE: 'soulmon-onboarding-complete',
   USER_NAME: 'soulmon-user-name',
   EGG_TYPE: 'soulmon-egg-type',

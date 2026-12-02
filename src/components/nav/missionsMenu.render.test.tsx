@@ -6,7 +6,8 @@
  * essa estrutura e o rótulo antigo. Agora: as abas navegam e PRESERVAM estado, o ícone é um só e fica sempre (esmaecido sem pendência).
  */
 import { describe, it, expect, afterEach, beforeAll, vi } from 'vitest';
-import { cleanup, fireEvent, render, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, waitFor } from '@testing-library/react';
+import { render } from '../../test/renderTx';
 import { MissionsSheet, type MissionsTab } from './MissionsSheet';
 import { MissionsLink } from './MissionsLink';
 import { CROSSINGS_EMPTY, type CrossingsState } from '../../types/travessias';

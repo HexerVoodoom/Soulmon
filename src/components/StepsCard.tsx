@@ -33,6 +33,7 @@ import type { ReactNode } from 'react';
 import type { Language } from '../utils/i18n';
 import { GroupCard, sm2Button, sm2Hint, sm2Text } from './form/FormKit';
 import { InfoTip } from './ui/InfoTip';
+import { formatarNumero, localeAtivo } from '../utils/formato';
 
 /*
  * CANVAS "CONTA" (20/09/2026, `Passos.dc.html`, CONTA-11/12): o consentimento
@@ -124,7 +125,7 @@ export function StepsCard({
         {/* O dado do dia em mono `tabular-nums` (D-K3): é o número que mais
             muda do cartão — sem largura fixa de dígito ele pula de posição a
             cada leitura do sensor. */}
-        <span className="sm2-conta-bignum">{shown.toLocaleString(locale)}</span>
+        <span className="sm2-conta-bignum">{formatarNumero(shown, undefined, localeAtivo(isPt))}</span>
         <span className="sm2-num" style={sm2Hint}>
           {isPt
             ? `de ${shownGoal.toLocaleString(locale)} passos`
@@ -146,7 +147,7 @@ export function StepsCard({
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
             {STEP_GOAL_OPTIONS.map(g => (
               <button key={g} type="button" data-step-goal={g} aria-pressed={g === goal} onClick={() => onChangeGoal(g)} style={sm2Button(g === goal ? 'primary' : 'outline', false, 'sm')}>
-                {g.toLocaleString(locale)}
+                {formatarNumero(g, undefined, localeAtivo(isPt))}
               </button>
             ))}
           </div>

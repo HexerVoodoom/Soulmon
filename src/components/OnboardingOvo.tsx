@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { usePrefersReducedMotion } from './ui/Viewport';
 import { CRIACAO_ART } from '../utils/criacaoEvolucaoArt';
 import { sm2Button, sm2Hint, sm2Text } from './form/FormKit';
-import type { Language } from '../utils/i18n';
+import { tx, type Language } from '../utils/i18n';
 
 /**
  * A TELA DO OVO-CRISTAL do onboarding (REGISTRO §81, pedido do dono por voz, 15/10/2026).
@@ -87,10 +87,10 @@ export function OvoCristal({ language, comprado, ocupado, onConhecer, onGuia, on
   };
 
   const dica = comprado
-    ? (isPt ? 'Seu Soulmon está pronto para chocar.' : 'Your Soulmon is ready to hatch.')
+    ? tx('Seu Soulmon está pronto para chocar.', 'Your Soulmon is ready to hatch.')
     : acordado
-      ? (isPt ? 'Tem algo vivo aí dentro.' : 'Something is alive in there.')
-      : (isPt ? 'Toque no cristal.' : 'Tap the crystal.');
+      ? tx('Tem algo vivo aí dentro.', 'Something is alive in there.')
+      : tx('Toque no cristal.', 'Tap the crystal.');
 
   // O convite: antes do 1º toque o cristal pulsa devagar (sem movimento reduzido).
   const convite = pulso === 0 && !reduced && !comprado;
@@ -116,7 +116,7 @@ export function OvoCristal({ language, comprado, ocupado, onConhecer, onGuia, on
           data-ovo-toques={toques}
           onClick={tocar}
           disabled={ocupado}
-          aria-label={isPt ? 'Cristal com um ser adormecido. Toque para despertá-lo.' : 'Crystal with a sleeping being inside. Tap to wake it.'}
+          aria-label={tx('Cristal com um ser adormecido. Toque para despertá-lo.', 'Crystal with a sleeping being inside. Tap to wake it.')}
           style={{
             position: 'absolute', left: `${(100 - CRISTAL_W) / 2}%`, width: `${CRISTAL_W}%`, aspectRatio: '1 / 1',
             bottom: `${100 - ALTAR_Y - 2}%`,
@@ -168,13 +168,13 @@ export function OvoCristal({ language, comprado, ocupado, onConhecer, onGuia, on
       {comprado ? (
         <button type="button" data-ovo-chocar style={{ ...sm2Button('primary', ocupado), width: '100%' }}
           onClick={onChocar} disabled={ocupado}>
-          {isPt ? 'Chocar' : 'Hatch'}
+          {tx('Chocar', 'Hatch')}
         </button>
       ) : acordado ? (
         <div data-ovo-botoes className="sm2-sheet-fade" style={{ width: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}>
           {!isDesktopStore() && <button type="button" data-ovo-conhecer style={{ ...sm2Button('primary', ocupado), width: '100%' }}
             onClick={onConhecer} disabled={ocupado}>
-            {isPt ? 'Conhecer o seu Soulmon' : 'Meet your Soulmon'}
+            {tx('Conhecer o seu Soulmon', 'Meet your Soulmon')}
           </button>}
           {/* Steam: sem compra, o guia é o único caminho e vira o primário. */}
           <button type="button" data-ovo-guia data-ovo-link
@@ -183,7 +183,7 @@ export function OvoCristal({ language, comprado, ocupado, onConhecer, onGuia, on
               cursor: ocupado ? 'default' : 'pointer', textDecoration: 'underline', textUnderlineOffset: 3,
             }}
             onClick={onGuia} disabled={ocupado}>
-            {isPt ? 'Me empreste um Soulmon guia' : 'Lend me a guide Soulmon'}
+            {tx('Me empreste um Soulmon guia', 'Lend me a guide Soulmon')}
           </button>
         </div>
       ) : (

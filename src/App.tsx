@@ -109,6 +109,7 @@ import { addBonusTask, bonusActivityIdsOf, bonusTaskGaugeBonus, isBonusActivity 
 import { weeklyBonusActivityToday, weeklyRetro, needsWeeklyRetro, makeWeeklyBonus, recordWeekStage, evolvedLastWeek, mondayOf } from './utils/weeklyRetro';
 import { glitchtamaDiasRestantes, glitchtamaExpiraEm, glitchtamaBuffAtivo } from './utils/glitchtamaBuff';
 import { type Language, useTranslation, resolveLanguage, setTxLanguage } from './utils/i18n';
+import { TelasPorIdioma, useVersaoIdioma } from './utils/idiomaVivo';
 import { SoulmonWidget, widgetOwnSpriteUrl, widgetPetName, widgetPetLine, widgetGroveStage, widgetNextTask, widgetDayEndsAt, widgetBgId, widgetTaskList, readWidgetEvents, ackWidgetEvents } from './plugins/SoulmonWidgetPlugin';
 import { applyWidgetEvents, sanitizeApplied, sanitizeWidgetEvents, type WidgetDrainResult } from './utils/widgetEvents';
 import { unlockedAchievements, unlockedLevelKeys, achievementLevels, achievementOfKey, achievementPointsTotal, settleAchievements, contarEvolucao, ACHIEVEMENT_LABELS } from './utils/achievements';
@@ -631,6 +632,7 @@ import type { CreateAction } from './utils/chatActions';
 import { WakeToEnterProvider } from './components/WakeToEnter';
 import { CreateChoicePopup } from './components/CreateChoicePopup';
 import { HabitOverRecommendedPopup } from './components/HabitOverRecommendedPopup';
+import { formatarData, localeAtivo } from './utils/formato';
 const EvoBanner = lazy(() => import('./components/EvoBanner'));
 const getGuildWarReplay = (...a: Parameters<typeof import('./utils/community').getGuildWarReplay>) => import('./utils/community').then(m => m.getGuildWarReplay(...a));
 const fetchEvoFeed = () => import('./utils/community').then(m => m.getEvoFeed());
@@ -1462,11 +1464,12 @@ export default function App() {
   const [language, setLanguage] = useState<Language>(
     () => resolveLanguage(readLocal(STORAGE_KEYS.LANGUAGE)),
   );
+  useVersaoIdioma(); // troca de idioma extra ao vivo: re-renderiza o App (o texto do próprio corpo) e remonta as telas
   setTxLanguage(language); // no render, para os filhos já lerem o idioma certo em `tx()`
   // `<html lang>` acompanha o idioma do app (QA L09-01): leitor de tela e
   // hifenização escolhem a voz/regra pelo atributo, e o HTML nasce `en`.
   useEffect(() => {
-    document.documentElement.lang = language === 'pt-BR' ? 'pt-BR' : 'en';
+    if (!document.documentElement.dataset.locale) document.documentElement.lang = language === 'pt-BR' ? 'pt-BR' : 'en'; // idioma extra já pôs o seu
   }, [language]);
   // Os hábitos semente da demo acompanham o idioma (QA L05-08): trocar o idioma depois de criar a demo deixava
   // "Drink a glass of water" numa UI em português. Só toca o nome idêntico ao semente do outro idioma.
@@ -3158,9 +3161,9 @@ export default function App() {
       text: language === 'pt-BR' ? text.pt : text.en,
       // A data do marco: marco é permanente, e a data é o que o torna memória
       // em vez de notificação.
-      dateLabel: new Date().toLocaleDateString(language === 'pt-BR' ? 'pt-BR' : 'en-US', {
+      dateLabel: formatarData(new Date(), {
         day: 'numeric', month: 'long', year: 'numeric',
-      }),
+      }, localeAtivo(language === 'pt-BR')),
       reducedMotion: movimentoReduzido,
     });
   }, [gameState, language, falar]);
@@ -8476,6 +8479,7 @@ export default function App() {
 
 
   return (
+    <TelasPorIdioma>
     <WakeToEnterProvider isSleeping={isSleeping} dayWakePending={dayWakePending} language={language} onWake={wakeForActivity}>
     <div className="fixed inset-0 overflow-hidden flex flex-col sm-app-bg">
         {demo && <div className="sm-demo-seal" aria-hidden="true">DEMO</div>}
@@ -10987,5 +10991,6 @@ export default function App() {
       <AoMontar avisar={setToasterMontado} />
     </div>
     </WakeToEnterProvider>
+    </TelasPorIdioma>
   );
 }

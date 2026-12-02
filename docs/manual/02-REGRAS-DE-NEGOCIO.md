@@ -3651,6 +3651,12 @@ intersticiais, sempre DEPOIS do sonho (dois modais empilhados fazem o de cima
 roubar o clique do de baixo). Sem janela de horas desde o §149: o portão é
 `nightmareGateOpen` em `src/utils/nightmareWake.ts`.
 
+**A arte do Pesadelo (01/12/2026, dono; REGISTRO §P-PESADELO-ARTE).** `popup-pesadelo-v3.webp` é a moldura dos DOIS modais do
+Pesadelo: o convite ("Encarar o pesadelo") e o fim de luta (vitória, "Bom dia!"; derrota, "o pesadelo desvaneceu, mas continua à
+espreita"). A cena de cima mostra a criatura da noite no convite e o Soulmon no fim; o texto vive na janela escura de baixo. A
+tela de ENTRADA (loading) tem arte própria e diferente, `loading-pesadelo.webp` (tela cheia, via `EntradaCombate`): são duas
+peças, não troque uma pela outra.
+
 ---
 
 <a id="aventura"></a>
@@ -4870,6 +4876,20 @@ que é convite e não tranca, e uma faixa que mede o jogador contra ele mesmo
 **rodada** (quando há mais gente), a **faixa** (a leitura do jogador contra ele
 mesmo), a **partida** (o que o servidor resolve e cobra) e a **Arena** (um
 minijogo à parte, que só empresta o nome). Cada uma abaixo.
+
+### Emenda 01/12/2026: rankings fechados até 02/12 00:01 (BRT)
+
+Depois do reset geral (§P5-RESET-GERAL), o dono fechou TODOS os rankings até **02/12/2026 00:01 BRT** (`RANKED_REABRE_MS`, `functions/api/_resetGeral.js`; regra única `rankedFechado(agora)`). A season de dezembro (`2026-12`) segue até o último dia do mês; o contador "N dias restantes" só volta na reabertura (30 dias).
+
+- **Servidor:** `duelStart` e `match` do Torneio respondem 403 `ranked closed` (com `reopensAt`); `/api/rankings` POST responde igual e `submitScore` (`_rankings.js`) não grava nada de nenhum jogo, nem de simulado. Leituras (`opponents`, `rank`, `GET rankings`) seguem abertas.
+- **Cliente:** a aba Ranqueada mostra "A Ranqueada volta em 02/12 às 00:01 (horário de Brasília). O Treino segue aberto." no lugar da lista; o `RankingPanel` dos minijogos, da Fusão PvP e do Endless Rift mostra "Ranking fechado: abre em 02/12 às 00:01" e não envia o placar. Jogar continua (a Fusão PvP ainda paga Bits e Honra).
+- **Cartões do Torneio** mostram só a Honra (o XP de Vínculo segue sendo pago, e a tela de resultado o mostra); a recompensa fica sob o nome do oponente (`EscolhaLinha`).
+- **Limites conhecidos:** a profundidade do Rift feita durante a trava fica no save e pode ser enviada depois da reabertura; placares gravados antes da trava permanecem.
+- Testes: `functions/api/rankedTrava.test.js`, `RankingPanel.fechado.render.test.tsx`. Nos testes a trava vem desligada (`VITEST`); `setTravaRanked(true)` a liga.
+
+### Guerra de Clãs: o resultado (01/12/2026, #1444)
+
+A sala da Guerra mostra o resultado em DUAS linhas: a frase ("Seu clã venceu a guerra!", "Empate com {nome}!", "{nome} venceu a guerra!") e "Recompensa: {n} de seiva", com `n` = `WAR_PTS[resultado]` × tamanho do esquadrão (vitória 24, empate 12, derrota 8 por pessoa; perder nunca rende zero). As marcas dos duelos ficam em linha. `WAR_PTS` mora em `functions/api/_guerraPts.js`; `GuildSheet.tsx` guarda o espelho `SEIVA_DA_GUERRA` e o teste da sala confere os dois.
 
 ### A rodada
 
@@ -6422,6 +6442,17 @@ Tudo abaixo é o que o código de `62f204e1b` faz. Decisões: `REGISTRO-DE-DECIS
 
 **⚔️ Combate.** Cada elemento tem efeito real (`elementEffects.ts`, `TABELA` + `TABELA_11`, §228/§236): lentidão (Ar, Gravidade, Tempo, Industrial, Espaço), silêncio (Som, Luz, Eletricidade, Marcial, Arcano), cura contínua (Vida, Planta, Fada, Vigor); queimadura e veneno ficam só visuais; PvP não ganha regra nova. **Turno do afetado (§334, 13/11/2026):** DoT (veneno, queimadura, dano contínuo) e cura contínua tocam no COMEÇO de cada ação de QUEM OS CARREGA (golpe básico OU especial: "Sim, o especial também"), antes de ela sair, por 3 ações dele; DoT primeiro, depois a cura; quem cai no tick não golpeia nem lança. Veneno no PvE retunado para vencer pelo menos tanto quanto o dano direto: `PVE_FAMILY_POWER.arena.dot` = 1,11, `dungeon.dot` = 1,1, `pesadelo.dot` = 1,4 (vetor próprio do Pesadelo); no 1v1 `SPECIAL_POWER.dot` = 1,14. Vale em todos os modos, inclusive no servidor (duelo, Guerra, Feira). O efeito depende do elemento do ESPECIAL. Corte × concussão (`golpeImpacto.ts`, §227) é só visual, por elemento (Ar 75/25 corte, Terra 25/75); o ataque à distância de corte lança a lâmina e cresce com a perspectiva (`projetilEscala.ts`: esfera 1,00→1,10 do usuário ao inimigo; corte à distância 0,05→1,00 nos dois sentidos, `CUT_START` = 0,05). Cura do especial: `PVE_FAMILY_POWER.dungeon.heal` = 0,88. Elemento combinado por estágio (§232/§237): % de 1/2/3/4 componentes Rookie 95/5/0/0 até Ultra 5/10/25/60 (`elementoCombinado.ts`; sorte fixa por Soulmon; renascer dá sorte nova); 59 curados (205–207 promovidos, 262–267 novos); `ELEMENT_DEX_MAX` = 270.
 
+**🩸 Dano contínuo: 4 visuais por elemento (01/12/2026, dono; REGISTRO §P-DOT-4-VISUAIS).** Só aparência: a mecânica do `dot` e as chances não mudam. O elemento do especial escolhe o selo, o glifo e a folha do marcador (`elementEffects.ts` `DOT_POR_ELEMENTO` → `combatFx.ts` `STATUS_FX`):
+
+| Visual (EN / PT) | Elementos base |
+|---|---|
+| Burn / Queimadura | fogo, luz, eletricidade, industrial |
+| Poison / Veneno | planta, vileza, água, terra |
+| Bleeding / Sangramento | marcial, vigor, ar, som, gravidade, vida |
+| Cursed / Maldição | sombra, morte, arcano, tempo, espaço, fada |
+
+Derivados e triplos herdam do 1º componente (exceções antigas `veneno` e `ácido` = veneno). Vale para o Soulmon, para o inimigo (pelo elemento do golpe dele) e para o Duelo. A maldição de dano contínuo é o `maldicao` com a variante `continua` (o contador do DoT); a de defesa segue como antes. O sangramento reusa a arte do DoT genérico (corte vermelho com gota). Golpe sem elemento conhecido mantém o selo genérico "Dano contínuo". Régua: `src/utils/combate/dotVisual.test.ts` (os 273 elementos).
+
 **🔧 Chips e loja.** O Chip Triplo saiu da loja (quem tem segue usando); entram os Chips Redutores (−3, `REDUCE_CHIP_BOOST`, 360 Bits, limite próprio `chipsReduceStage`). Cenários ×2/×3/×5 e decoração 2×/3×/5× (`decorPrices.ts`); item de loja e moldura com `element` só aparecem para aquele elemento. Molduras do widget por elemento base (`widgetFrames.ts`; arquivo ausente = casco padrão). Nome do especial escolhido pelo jogador (20 caracteres, 1 troca por semana, filtro de palavrão no servidor, `_especialNomeRegra.js`).
 
 **🎯 Oficina do Foco e jornada (§238, §247, §255–§256).** Um planejamento só (ambiente escolhido na própria revisão; rascunho `FOCO_PLAN_DRAFT`); toda sessão conclui (sem lista conclui; na pausa fecha o timer). A jornada (`focusJourney.ts`, espelho `_focusJourney.js`) substitui a descida da masmorra no foco: até 3 pausas e 30 min parados, encerrar paga os baús alcançados, baú especial sem a chave dá o comum, card de tarefa sem tarefas dá a chave; tetos de 16 itens, 8 essências e 4 sessões premiadas por dia. O `save.js` só aceita um `dungeonKeyDay` novo com jornada concluída no razão `fjd:` do dia. **A chave do Calabouço vale 48 h (dia do jogador da conquista + o seguinte) e dá 1 uso por dia (§299); expirada, o portão avisa e pede nova sessão.** Chave não conquistada = a própria arte esmaecida (opacidade 0,4); o cenário se escolhe em modal; o card da jornada fica no topo, só relógio, três botões redondos. **Encerrar pede confirmação (15.3):** Encerrar (jornada) e Concluir a missão (descanso) abrem o popup Sim/Não «Deseja encerrar a sessão?» (`EndSessionModal`); Sim encerra, Não/✕/Esc mantêm; marcar a tarefa segue pela lista da sessão. **Essência com combinações (29/11/2026, spec 15.5):** toda essência do Foco parte de um elemento do cenário (uniforme) e sai com 1, 2, 3 ou 4 elementos em 60/25/10/5% (`ESSENCE_SIZE_ODDS`); sem combinação daquele tamanho, desce um. Quantidades e tetos diários não mudaram. **Tetos de essência (29/11/2026, dono):** até 8 por jornada (`JOURNEY_SESSION_ESSENCES_CAP`) e 24 por dia (`JOURNEY_ESSENCES_DAILY_CAP`, era 8); o teto de itens não mudou. Para a jornada render perto do teto, cada baú da trilha dá, além do conteúdo, 1 essência certa e a 2ª em 60% (`ESSENCE_SECOND_CHANCE`); o prêmio de conclusão não ganha extra.
@@ -6569,3 +6600,11 @@ Tudo abaixo é o que o código de `origin/main` faz em 01/12/2026. Decisões: `R
 - **Recorte de sprite.** Vão interno na cor do fundo é fundo; verde próprio do desenho fica (`chromaKeyPngChecked`). Régua: `functions/api/_chroma.checked.test.js`.
 - **Bebê.** Conta completa tem bebê exclusivo; falha ou demora oferece o genérico do pool com 1 Golden Glitchtama de compensação (`aplicarBBGenerico`).
 
+
+## 🆕 Delta de 01/12/2026 (P3): Natal grátis, fundo do Fliperama, questionário da Vesca, Cambista (REGISTRO §P3-*)
+
+- **Evento de Natal grátis (§P3-NATAL, §P3-NATAL-CARENCIA).** Janela 15/12/2026 a 05/01/2027 inclusive, dia de Brasília pelo relógio do SERVIDOR (`functions/api/_natal.js`, espelho `src/utils/natalMissoes.ts`; paridade testada). Quatro prêmios, todos permanentes, nunca à venda e invisíveis a quem não ganhou: `natal-fundo` (fundo; 10 dias jogados em dezembro, não seguidos, contados desde 01/12, `NATAL_META_DIAS`), `natal-moldura` (moldura; basta um save recebido de 19/12 a 25/12), `furn-natal-caixa` (10 presentes) e `furn-natal-caixas` (25 presentes). Presente = 20 Bits dado a amigo aceito, contado 1 por amigo por dia do servidor em `gsent:<saveId>` (simulado não conta). **Carência:** meta de dias ou de presentes cumprida na janela ainda é concedida em saves até 12/01/2027 (`natalConcede`); presentes só contam até 05/01; a moldura segue só pela data; a porta no Mapa fecha em 05/01. Falha da contagem não derruba o presente. Reset geral repõe os prêmios a partir do save gravado. Limites (Bits e horários escritos pelo cliente; KV sem compare-and-set) estão no REGISTRO §P3-NATAL. **Ainda não existe:** o convite de amigo do Natal (PR à parte, decidido pelo dono). Arte: `docs/design/ARTE-NATAL.md`.
+- **Fundo retrô no 2º 1º lugar (§P3-FLIPERAMA-FUNDO).** No fechamento mensal dos rankings de minigame (`_arcadePrize.js`), o vencedor ganha, em ordem: o Fliperama de Canto; se já tem, o fundo `bg-arcade` (Sala de Fliperama); se tem os dois, o alternativo (30 de Honra). Tudo vai por carta do Papus; `bg-arcade` entra em `MAIL_ITEMS` e, no resgate, em `ownedBackgrounds` (`applyMail`). Idempotente por `mid` `arcade:<mês>:<jogo>` e pela auditoria `arcade-prize:<mês>:<jogo>`: mês já fechado não repaga (novembro/2026 fechou antes da regra). Vale a partir do fechamento de dezembro. O `bg-arcade` também é vendido na loja; quem já o comprou conta como "tem".
+- **Questionário da Vesca (§P3-QUESTIONARIO, §P3-QUESTIONARIO-BETA).** Só para beta tester (`verifiedBetaFull`, conferido no servidor): 6 perguntas de marcar (`help`, `liking`, `favorites`, `loss`, `nps` 0 a 10, `blockers`) e texto livre de até 500 caracteres, 1 vez por conta (`ent.survey`). Quem envia escolhe 1 poção de elemento base (sem Frasco nem essências), reentregue até o app confirmar (`survey-ack`, só depois de um save com a poção subir à nuvem). Abre sozinha uma vez pela fila (`vescaSurvey`), depois da abertura e do cristal, na Home e fora do primeiro dia; a porta na Vesca continua. **Ler os resultados (dono):** `GET /api/entitlements?action=survey-export` com `Authorization: Bearer $ENTITLEMENTS_ADMIN_KEY`, 500 respostas por página (repetir com `&cursor=` enquanto vier `cursor`); devolve `count`, `totals` (contagem por pergunta e opção, só da página) e `responses`. Respostas ficam em `survey:<sha256(saveId)>` (sem o id em claro) e expiram em 1 ano (`SURVEY_TTL_SECONDS`); exclusão de conta apaga e a exportação do jogador inclui. Detalhe em [`api-workers.md`](06-REFERENCIA/api-workers.md).
+- **Cambista (#1467).** Os pacotes de Bits viram cartão simples (`.sm2-bits-card`, `ShopShelf.tsx`), sem a moldura de botão deformada; só visual, preço e regra inalterados.
+- **Modal de NPC (§P3-MODAL-NPC).** Modal com NPC mostra o NPC acima e o painel ocupa até ~55% da altura (`ModalSheet` com `npcArt`); régua `modalDeNpc.contract.test.ts`.
