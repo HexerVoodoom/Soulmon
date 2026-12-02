@@ -2389,7 +2389,7 @@ A TELA do beta fechado, separada do portão para sair do chunk de entrada (`lazy
 **Props principais:** `{ language, balance, panel: HomeSkinsPanel }`.
 **Exports:** `SkinShelf(props)` · tipo `HomeSkinsPanel`.
 **Chamado por:** `src/components/mercado/MercadoSheets.tsx` (`MercadoStallSheet`, stall `background`, só com `homeSkins`).
-**Régua:** `src/utils/homeSkin.test.ts` (regra); a tela ainda não tem teste de render.
+**Régua:** `src/utils/homeSkin.test.ts` (regra) e `src/components/mercado/SkinShelf.render.test.tsx` (a aba, a compra e o que fica de fora).
 
 ### `src/components/mercado/FrameShelf.tsx`
 **Dono de:** a prateleira de MOLDURAS de avatar do Mercado (C3, 18/10/2026) — a aba "Molduras" da lojinha da Panora, ao lado de Backgrounds. Lista só as de loja (`origin: 'shop'`, Bits); a aba Honra vem vazia (nenhuma moldura custa Honra). Compra em dois toques (Comprar, Confirmar); a regra é de `utils/frameBuy.ts`.
