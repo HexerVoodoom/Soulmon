@@ -115,7 +115,7 @@ export function IntroScreen({ onFinish }: { onFinish: () => void }) {
           <p className="sm2-splash-wordmark">Soulmon</p>
         </>
       )}
-      {!abertura && !videoFailed && <IntroLoading isPt={isPt} ms={MINIMO_LOADING_MS} />}
+      {!videoFailed && <IntroLoading isPt={isPt} ms={MINIMO_LOADING_MS} />}
       {!abertura && <span className="sm2-viewport-glass" aria-hidden="true" />}
       {blocked && !abertura && !videoFailed && <span className="sm2-splash-tap" aria-hidden="true"><span className="sm2-splash-pix">{isPt ? 'Toque para começar' : 'Tap to start'}</span></span>}
       {pronta && !leaving && <Continuar language={isPt ? 'pt-BR' : 'en-US'} onContinuar={continuar} />}

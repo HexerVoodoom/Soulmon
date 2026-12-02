@@ -5306,7 +5306,7 @@ details[open] > .sm2-details-summary .sm2-details-chevron { transform: rotate(18
    proporção. Região medida no quadro 720x1280: y 55-82, x 285-435. Sem toque.
    Texto no tratamento do logo (Silkscreen 700 como `.sm-display`): preenchimento
    creme, contorno preto grosso e um segundo contorno cobre por fora. */
-.sm2-intro-stage { position: absolute; inset: 0; container-type: size; pointer-events: none; overflow: hidden; }
+.sm2-intro-stage { position: absolute; inset: 0; z-index: 2; container-type: size; pointer-events: none; overflow: hidden; }
 .sm2-intro-art {
   /* A MESMA geometria do `.sm2-quadro-seguro` (o vídeo): as sobreposições ficam coladas na arte. */
   --qw: min(max(100cqw, calc(100cqh * 9 / 16)), 125cqw, 82.7cqh); --qh: calc(var(--qw) * 16 / 9);

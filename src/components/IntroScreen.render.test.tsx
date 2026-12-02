@@ -224,7 +224,7 @@ describe('IntroScreen — abertura da temporada (Prelúdio, até 31/12/2026)', (
     render(<IntroScreen onFinish={() => {}} />);
     expect(document.querySelector('img[data-abertura]')?.getAttribute('src')).toBe('/preludio.webp');
     expect(document.querySelector('video')).toBeNull();
-    expect(screen.queryByTestId('intro-loading-label')).toBeNull();
+    expect(screen.getByTestId('intro-loading-label')).toBeTruthy();
     expect(document.querySelector('.sm2-viewport-glass')).toBeNull();
   });
 
