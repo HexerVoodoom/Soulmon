@@ -8,10 +8,13 @@ import {
 const base: { gamePoints: number; totalPerfectDays: number; ownedHomeSkins?: string[]; equippedHomeSkin?: string | null } = { gamePoints: 5000, totalPerfectDays: 0 };
 
 describe('skins da Home — catálogo e servidor', () => {
-  it('o catálogo do cliente e a lista do servidor têm os mesmos ids', () => {
-    expect([...HOME_SKINS.map(s => s.id)].sort()).toEqual([...srv.HOME_SKIN_IDS].sort());
-    expect(HOME_SKIN_IDS).toEqual(srv.HOME_SKIN_IDS);
-    expect(HOME_SKINS).toHaveLength(12);
+  it('todo id do catálogo passa no formato do servidor, sem repetição (skin nova entra só no cliente)', () => {
+    const ids = HOME_SKINS.map(s => s.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const id of ids) expect(srv.homeSkinIdOrNull(id), id).toBe(id);
+    expect(HOME_SKIN_IDS).toEqual(ids);
+    expect(ids[0]).toBe('rosa'); // a padrão abre o carrossel
+    expect(ids.length).toBeLessThanOrEqual(srv.HOME_SKINS_MAX);
   });
   it('só a origem `shop` tem preço; conquista e assinatura nomeiam a regra', () => {
     for (const s of HOME_SKINS) {
@@ -22,7 +25,7 @@ describe('skins da Home — catálogo e servidor', () => {
   it('sanitiza: lixo vira nada, lista sem repetição', () => {
     expect(sanitizeEquippedHomeSkin('cobre')).toBe('cobre');
     expect(sanitizeEquippedHomeSkin('<x>')).toBeNull();
-    expect(sanitizeOwnedHomeSkins(['floresta', 'floresta', 'x', 3])).toEqual(['floresta']);
+    expect(sanitizeOwnedHomeSkins(['floresta', 'floresta', 'x', 3, 'id-no-formato-mas-fora-do-catalogo'])).toEqual(['floresta']);
     expect(srv.clampOwnedHomeSkins('x')).toEqual([]);
   });
 });

@@ -8,12 +8,14 @@
  * Rosa e Win98 tiverem arte (hoje só cor). Desligado, a aba e o seletor não aparecem e nenhuma skin se aplica.
  * Aplicação hoje: tokens de cor por skin (`index.css`, `[data-home-skin]`). A arte fatiada de cada skin entra depois, pelo campo `arte`.
  */
-import { HOME_SKIN_IDS, HOME_SKINS_MAX, clampOwnedHomeSkins, homeSkinIdOrNull } from '../../functions/api/_homeSkins.js';
+import { HOME_SKINS_MAX, clampOwnedHomeSkins, homeSkinIdOrNull } from '../../functions/api/_homeSkins.js';
 import { unlockedAchievements, type AchievementId } from './achievements';
 import { spendBitsPaidFirst, type BitsOrigin } from './bitsOrigin';
 
 export const HOME_SKINS_ATIVAS = false;
-export { HOME_SKIN_IDS, HOME_SKINS_MAX };
+export { HOME_SKINS_MAX };
+/** Ids do catálogo, na ordem de exibição (a Rosa primeiro). Derivado: skin nova entra só em `HOME_SKINS`. */
+export const HOME_SKIN_IDS: readonly string[] = [];
 
 export type HomeSkinOrigin = 'free' | 'shop' | 'achievement' | 'subscription';
 
@@ -69,10 +71,13 @@ export function homeSkinComoAbrir(k: HomeSkin, isPt: boolean): string {
   return (isPt ? k.howPt : k.howEn) ?? '';
 }
 
+HOME_SKINS.forEach(k => (HOME_SKIN_IDS as string[]).push(k.id));
+
 export const homeSkinById = (id: unknown): HomeSkin | undefined => HOME_SKINS.find(s => s.id === id);
 
-export const sanitizeEquippedHomeSkin = (raw: unknown): string | null => homeSkinIdOrNull(raw);
-export const sanitizeOwnedHomeSkins = (raw: unknown): string[] => clampOwnedHomeSkins(raw);
+/** Só vale o que está no catálogo (o servidor confere só o formato). */
+export const sanitizeEquippedHomeSkin = (raw: unknown): string | null => (homeSkinIdOrNull(raw) && homeSkinById(raw) ? (raw as string) : null);
+export const sanitizeOwnedHomeSkins = (raw: unknown): string[] => clampOwnedHomeSkins(raw).filter(id => !!homeSkinById(id));
 
 export interface HomeSkinState {
   gamePoints?: number;

@@ -3,6 +3,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { render, fireEvent, screen, cleanup } from '@testing-library/react';
 import { afterEach } from 'vitest';
 import { EditHomeScreen } from './EditHomeScreen';
+import { HOME_SKINS } from '../../utils/homeSkin';
 import { decorOptionsForSlot } from '../../utils/editHome';
 import { PET_BACKGROUNDS } from '../../utils/backgrounds';
 import { ALL_SHOP_ITEMS } from '../../utils/shop';
@@ -137,7 +138,7 @@ describe('Editar Home', () => {
     const { onSave } = setup({ homeSkins: { owned: ['rosa', 'minimal'], equipped: null } });
     const slides = [...document.querySelectorAll('[data-skin-slide]')].map(e => e.getAttribute('data-skin-slide'));
     expect(slides[0]).toBe('rosa');
-    expect(slides).toHaveLength(12);
+    expect(slides).toHaveLength(HOME_SKINS.length); // o carrossel segue o catálogo, não um número fixo
     expect(document.querySelector('[data-skin-bloqueada="floresta"]')?.textContent).toBe('lock'); // bloqueada: só imagem e cadeado (a ligatura do ícone), sem texto
     expect(document.querySelector('[data-skin-nome]')?.textContent).toBe('Algodão-doce'); // só o nome, embaixo
     expect(document.querySelector('[data-edit-skin-option="floresta"]')).toBeNull(); // bloqueada não se escolhe

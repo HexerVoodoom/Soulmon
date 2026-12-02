@@ -536,9 +536,9 @@ Cloudflare Workers (`workers/`), deploy **manual** (`cd workers && ../node_modul
 **Régua:** `src/utils/avatar.test.ts` (paridade com `FRAMES`), `functions/api/avatarPerfil.save.test.js`.
 
 ### `functions/api/_homeSkins.js`
-**Dono de:** o espelho, no servidor, dos ids das skins da Home de `src/utils/homeSkin.ts` (`HOME_SKIN_IDS`, `homeSkinIdOrNull`, `clampOwnedHomeSkins`, teto `HOME_SKINS_MAX`): `equippedHomeSkin` e `ownedHomeSkins` do save só valem na forma (cosmético, o servidor não concede).
-**Exports:** `HOME_SKIN_IDS` · `HOME_SKINS_MAX` · `homeSkinIdOrNull` · `clampOwnedHomeSkins`.
-**Régua:** `src/utils/homeSkin.test.ts` (paridade com `HOME_SKINS`).
+**Dono de:** a conferência de FORMA das skins da Home no servidor (`HOME_SKIN_ID_RE`, `homeSkinIdOrNull`, `clampOwnedHomeSkins`, teto `HOME_SKINS_MAX`): `equippedHomeSkin` e `ownedHomeSkins` do save só valem no formato (cosmético, o servidor não concede nem fecha o catálogo; skin nova entra só em `src/utils/homeSkin.ts`).
+**Exports:** `HOME_SKIN_ID_RE` · `HOME_SKINS_MAX` · `homeSkinIdOrNull` · `clampOwnedHomeSkins`.
+**Régua:** `src/utils/homeSkin.test.ts` (todo id do catálogo passa no formato).
 
 ### `functions/api/_evoFeed.js`
 **Dono de:** a faixa de evoluções no servidor (04/11/2026, dono): feed global curto, escrito pela ação `profile` de `community.js` quando o estágio confirmado pelo save passa do pico da conta (`evoPeakRank`, só sobe), com cooldown por conta (`evoFeedAt`) e 1 evento por conta. A leitura (`evoFeed`) refiltra pelo perfil atual: ausente, escondido ou sem PvP não sai; nome e criatura são os atuais. Sem controle/bidi, contato ou palavrão. A exclusão de conta limpa o blob. Interruptor: `EVO_FEED_DISABLED`. A resposta nunca leva saveId nem pid.
