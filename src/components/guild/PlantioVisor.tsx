@@ -44,6 +44,7 @@ import { useClaBuilding, type ClaSalaProps, type ClaT } from './claUi';
 import { useRequireAwake } from '../WakeToEnter';
 
 import { sm2Button } from '../form/FormKit';
+import '../../styles/lazy/PlantioVisor.css';
 /** Os 4 estágios do Visor (rodada 5): semente, broto, planta, planta com o fruto. Mesma caixa, base alinhada. */
 const PLANT_STAGE_SRC = [stage0, stage1, stage2, stage3] as const;
 

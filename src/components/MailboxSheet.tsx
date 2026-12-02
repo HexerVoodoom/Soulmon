@@ -14,6 +14,7 @@ import {
 } from '../utils/mensageiro';
 import type { Language } from '../utils/i18n';
 import type { GuildLetterResult } from '../hooks/useMailbox';
+import '../styles/lazy/MailboxSheet.css';
 
 /**
  * A CAIXA DE CARTAS do Papus (§246), aberta pelo ícone de carta da Home. Folha padrão de NPC (`AreaSheet`): o Papus aparece GRANDE, por cima da folha e por fora, com a fala (pedido do dono, 08/11/2026: "o NPC tem que aparecer grande, em cima, por fora"); as confirmações seguem `ModalSheet`.

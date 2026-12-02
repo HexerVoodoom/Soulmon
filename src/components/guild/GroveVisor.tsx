@@ -18,6 +18,7 @@ import { GroveWalkers } from './GroveWalkers';
 import type { GuildView } from '../../utils/community';
 import type { Language } from '../../utils/i18n';
 import { Icon } from '../ui/Icon';
+import '../../styles/lazy/GroveVisor.css';
 
 /**
  * GEOMETRIA DOS 4 CAMPOS. O campo é a CLAREIRA de terra batida que se vê no panorama v2 (1700×1129): `CLAREIRAS` guarda

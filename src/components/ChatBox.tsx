@@ -17,6 +17,7 @@ import { parseChatActions, isCreateAction, type CreateAction } from '../utils/ch
 import { FEEDBACK_ASK, type BehaviorSummary } from '../utils/chatBehavior';
 import { applySpritePose, getSpritePose } from '../utils/spritePose';
 import { readLocal, writeLocal } from '../utils/safeStorage';
+import '../styles/lazy/ChatBox.css';
 
 interface ChatBoxProps {
   petName: string;

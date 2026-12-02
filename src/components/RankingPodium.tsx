@@ -2,6 +2,7 @@ import type { Language } from '../utils/i18n';
 import type { RankingRow } from '../utils/rankings';
 import { resolvePodiumArt, type PodiumArt, type PodiumPlace } from '../assets/soulmon/ranking';
 import { PlayerName } from './ui/PlayerName';
+import '../styles/lazy/RankingPodium.css';
 
 /** A linha do pódio. `guildName` chega pelo §319 (o clã embaixo do nome); ausente = sem clã. */
 export type PodiumRow = RankingRow & { guildName?: string | null };

@@ -1,0 +1,7 @@
+/* Regras só de src/components/guild/GroveVisor.tsx, movidas de index.css (02/12/2026, REGISTRO §P-CORTE-BYTES). Ordem relativa preservada. */
+.sm2-grove-arvore-5 { filter: drop-shadow(0 0 14px rgba(255,226,140,.75)) drop-shadow(0 6px 8px rgba(0,0,0,.35)); }
+.sm2-grove-slot-nome { position: absolute; top: 100%; margin-top: 6px; display: flex; flex-direction: column; align-items: center; white-space: nowrap; padding: 3px 10px; border-radius: 10px; background: rgba(5,14,12,.62); color: #fff; font-size: var(--sm2-text-sm); line-height: 1.25; }
+.sm2-grove-slot-nome span { opacity: .8; }
+.sm2-grove-seta { position: absolute; top: 50%; transform: translateY(-50%); z-index: 2; min-width: 44px; min-height: 56px; display: inline-flex; align-items: center; justify-content: center; background: none; border: 0; color: #fff; cursor: pointer; filter: drop-shadow(0 1px 5px rgba(0,0,0,.85)); }
+.sm2-grove-seta-e { left: 0; }
+.sm2-grove-seta-d { right: 0; }

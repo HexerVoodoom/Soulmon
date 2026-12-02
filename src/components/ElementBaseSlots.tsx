@@ -5,6 +5,7 @@ import { elementLabel } from '../utils/arena';
 import { elementoNomeDe } from '../utils/soulProfile/ficha/elementoNome';
 import { BASE_ELEMENT_IDS } from '../utils/elementDex';
 import { POTION_MAX_BASES } from '../utils/elementPotion';
+import '../styles/lazy/ElementBaseSlots.css';
 
 /**
  * Filtro de elementos BASE em três espaços lado a lado (dropdown). Dono único da UI do filtro: a Poção de Elemento (Laboratório) e as

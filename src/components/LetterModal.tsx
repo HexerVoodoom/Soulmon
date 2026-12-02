@@ -8,6 +8,7 @@ import { CARTA_ART } from '../assets/soulmon/icones-ui/carta';
 import pergaminhoArt from '../assets/soulmon/icones-ui/interacao/recompensa-pergaminho.png';
 import { hasPendingReward, isFriendInvite, isGuildInvite, isGuildWar, mailBody, mailTitle, rewardText, type MailItem } from '../utils/mensageiro';
 import type { Language } from '../utils/i18n';
+import '../styles/lazy/LetterModal.css';
 
 const CARTA_NPC_ART = { mensageiro: NPC_MENSAGEIRO_ART, hexsmith: npcHexsmith } as const;
 

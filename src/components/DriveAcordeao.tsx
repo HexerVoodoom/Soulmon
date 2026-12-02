@@ -1,6 +1,7 @@
 import { useCallback, useId, useState, type ReactNode } from 'react';
 import { readLocal, writeLocal } from '../utils/safeStorage';
 import { STORAGE_KEYS } from '../utils/storageKeys';
+import '../styles/lazy/DriveAcordeao.css';
 
 /**
  * ACCORDION DO DRIVE (18/11/2026; extraído em 23/11/2026 para o Bestiário E a Dex de Elementos usarem o MESMO componente).

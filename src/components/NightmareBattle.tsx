@@ -97,6 +97,7 @@ import { AoMontar } from './AoMontar';
 import { nightmareIcon } from '../utils/nightmareElement';
 import { RewardPreview } from './ui/RewardPreview';
 import { bondXP } from '../utils/bond';
+import '../styles/lazy/NightmareBattle.css';
 
 export interface NightmareBattleProps {
   open: boolean;

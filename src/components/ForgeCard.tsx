@@ -37,6 +37,7 @@ import { FOCUS_ENVIRONMENTS } from '../utils/focusExpedition';
 import { VitraMap, type VitraChakra } from './forge/VitraMap';
 import { Icon } from './ui/Icon';
 import { forgeReadySlots } from '../utils/lotIndicators';
+import '../styles/lazy/ForgeCard.css';
 
 function useArt(nome: string): string | null {
   const [url, setUrl] = useState<string | null>(null);

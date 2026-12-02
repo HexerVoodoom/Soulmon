@@ -243,7 +243,11 @@ const DIVIDA_ATUAL: Record<string, number> = {
   // 01/12/2026 (dist do lote #1434-#1452, re-medição): 1_140_050 -> 1_167_247 (+26,6 KB), build limpo da main @ 4fe228afc. Crescimento do lote pedido pelo dono:
   // Questionário da Vesca (#1437, #1445), oferta do Soul Link/mergulho (#1422), bebê exclusivo (#1439-#1446), dano contínuo, loading e modais de NPC (#1448-#1451). Teto e folga inalterados.
   // ATENÇÃO: passou o gatilho do §380 (1_150_000): o próximo PR que crescer a entrada PAGA antes de re-medir.
-  'index.js': 1_167_247,
+  // 02/12/2026 (REGISTRO §P-CORTE-BYTES, corte-bytes): 1_191_725 -> 1_054_151 (-137,6 KB), build limpo da main @ 154fda181. PAGO: 13 módulos-folha de dados/arte
+  // (i18n, NavGlyphs, petVoice, potionArt, derivedElements, sonsAssets, frames, overrides/novos/feetTable, npcMissions, 2 tabelas de assets) saíram da
+  // entrada para o chunk `dados-entrada` (vite.config.ts, manualChunks; segue modulepreload, sem mudança de comportamento). Linha ABAIXADA, nunca elevada;
+  // abaixo do gatilho do §380 (1_150_000) de novo.
+  'index.js': 1_054_151,
   // 04/10/2026: 153_795 → 164_043 (+10 KB) — keyframes da cena de combate, sheets animados, mascote.
   // 11/10/2026 (onda de lançamento): 164_043 → 172_242 (+8 KB) — CSS das telas novas (Level Up, sessão de foco, premium,
   // música/arena, guilda, refeições). Re-medido em build limpo; débito para a sessão `velocidade-dev`.
@@ -268,7 +272,9 @@ const DIVIDA_ATUAL: Record<string, number> = {
   // modal do correio com identidade própria (#1360), placa dourada nos CTAs (#1356) e as telas acumuladas desde 24/11. Teto e folga inalterados.
   // 30/11/2026 (dist em lote, re-medição): 251_657 -> 261_426 (+9,5 KB), build limpo da main @ e8525dbf2. Crescimento JUSTIFICADO pelos pedidos do dono:
   // Home nova do mockup (#1369), tela do mês e dicas no loading (#1368/#1372) e prêmios de acesso antecipado (#1364-#1374). Teto e folga inalterados.
-  'index.css': 261_426,
+  // 02/12/2026 (REGISTRO §P-CORTE-BYTES): 276_942 -> 258_811 (-18,1 KB). PAGO: ~260 regras que só componentes lazy usam (ChatBox, RankingPodium, CoachMark, LetterModal,
+  // CardFrame, ElementBaseSlots, Plantio/Grove, Nightmare, Mailbox…) saíram do index.css para `src/styles/lazy/*.css`, importados pelo próprio componente (carregam com o chunk dele). Linha ABAIXADA.
+  'index.css': 258_811,
   // ⚰️ 'intro-parede.mp4' (4,3 MB) saiu em 04/11/2026: a intro virou 9 painéis ilustrados animados em CSS (~2,1 MB em webp).
   // ⚰️ 'bg-forja.webp' saiu em 05/11/2026: o fundo novo da Forja (main) mede 398 KB, dentro do teto.
   // ⚰️ 'evolution-bg.mp4' (3,7 MB) saiu em 31/10/2026: a cerimônia da evolução foi refeita em CSS (o cristal, REGISTRO §208) e o vídeo foi apagado.

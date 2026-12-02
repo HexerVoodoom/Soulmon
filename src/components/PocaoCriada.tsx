@@ -5,6 +5,7 @@ import { CtaButton } from './ui/CtaButton';
 import { potionArt } from '../utils/potionArt';
 import { useBackLayer } from '../utils/backStack';
 import type { Language } from '../utils/i18n';
+import '../styles/lazy/PocaoCriada+PratoFeito.css';
 
 /**
  * "Poção criada" (12/11/2026, pedido do dono): o ícone da poção GRANDE no meio da tela, fundo escurecido, uma LUZ girando atrás
