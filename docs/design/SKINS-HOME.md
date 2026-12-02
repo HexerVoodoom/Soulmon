@@ -99,13 +99,15 @@ Regras para a P6:
 - **Pré-visualizar** = aplicar a skin SEM gravar, com barra "Usar" / "Cancelar" por cima; sair sem tocar reverte. Aplicar = grava `homeSkin` no save (e no cache local).
 - Atalho opcional na Home (long-press na moldura) fica para depois.
 
-## 10. PRs (pequenos, sem merge sem OK do dono)
+## 10. PRs e divisão de trabalho (02/12/2026)
 
-1. `utils/homeSkins.ts` (registro, `parseHomeSkin`, regras de posse), campos `homeSkin`/`ownedHomeSkins` no save + migração, cache local, `data-home-skin`, `carregarHomeSkin` com fallback. Sem UI, sem arte nova.
-2. CSS do app passa a ler `--hs-*` (padrão = valor de hoje); a skin Cobre vira arquivo de skin; teste de paridade: Cobre = Home atual (captura byte a byte).
-3. Seletor nos Ajustes + pré-visualização + selos de obtenção.
-4. Uma PR por skin ou duas por vez: instala as peças da P6 + `paleta.json` + teste de contraste + captura 360 px da Home com a skin.
-5. Obtenção: recompensas por dias/eventos e a trava de assinante (depois do #1468).
+**P5, PR #1494 (já aberta):** campos `ownedHomeSkins`/`equippedHomeSkin` no save (+ clamp no servidor), catálogo de 12 skins (`utils/homeSkin.ts`, ids e tabela aprovada), aba Skins na loja da Panora e o seletor em Editar Home. Conquistas são derivadas na leitura (`unlockedAchievements`), sem gravar. Vitral e Noite estrelada derivam de `isPlano12Meses(status)` (#1468): expirou => padrão, nada apagado. Fallback Rosa. Onde esta spec fala de `homeSkin`/`homeSkins.ts`, vale o que o #1494 nomeou.
+
+**P2 (esta spec), em cima do #1494, só o que falta:**
+1. `data-home-skin` no `<html>` a partir de `equippedHomeSkin` (+ cache local para não piscar) e `carregarHomeSkin(id)` com fallback.
+2. O CSS do app passa a ler `--hs-*` (padrão = valor de hoje); teste de paridade: o visual atual = Home de hoje.
+3. Pré-visualização no seletor (aplicar sem gravar, "Usar"/"Cancelar").
+4. Uma PR por skin ou duas por vez: instala as peças da P6 + `paleta.json` + teste de contraste + captura 360 px.
 
 ## 11. Decisões e perguntas
 
