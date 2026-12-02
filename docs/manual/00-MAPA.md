@@ -101,6 +101,7 @@ Uma linha por assunto: onde ele mora, quem decide no código, e o que trava.
 | Onde está a discussão sobre X | [10-DISCUSSOES-E-DECISOES.md](10-DISCUSSOES-E-DECISOES.md) | §1–§19 | [`REGISTRO-DE-DECISOES.md`](../REGISTRO-DE-DECISOES.md) | `grep -n "^## "` nos caminhos citados |
 | O que uma palavra quer dizer | [11-GLOSSARIO.md](11-GLOSSARIO.md) | A–W + "Nomes que mudaram" | — | `node scripts/docs-inventario.mjs` |
 | Como escrever, verificar e travar documentação | [12-COMO-MANTER.md](12-COMO-MANTER.md) | §1–§10 | [`METODO.md`](../../.claude/skills/squad-docs/METODO.md) | `src/docsManual.contract.test.ts`, `src/docsSemMentira.contract.test.ts` |
+| Idiomas: escolha, `tx()`/`pick()`, dicionários, como adicionar um idioma, troca ao vivo | [13-IDIOMAS.md](13-IDIOMAS.md) | tudo | `src/utils/i18n.ts`, `src/utils/idiomas.ts`, `src/utils/i18nLoader.ts` | `src/i18nValidar.contract.test.ts`, `npm run i18n:validar` |
 
 ---
 
