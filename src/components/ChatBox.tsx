@@ -872,9 +872,9 @@ export function ChatSupportNote({ isPt }: { isPt: boolean }) {
           rel="noopener noreferrer"
           className="sm2-chat-support-link"
         >
-          {helplineDirectoryLabel(isPt, idiomaSeguranca(language) === 'es-419')}
+          {helplineDirectoryLabel(isPt, idiomaSeguranca(isPt ? 'pt-BR' : 'en-US') === 'es-419')}
         </a>
-        {` · ${helplineNumbers(isPt, idiomaSeguranca(language) === 'es-419')}`}
+        {` · ${helplineNumbers(isPt, idiomaSeguranca(isPt ? 'pt-BR' : 'en-US') === 'es-419')}`}
       </p>
     </>
   );
