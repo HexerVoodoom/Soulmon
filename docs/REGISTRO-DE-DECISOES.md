@@ -7416,3 +7416,7 @@ Depois do #1447 o dono aprovou uma arte NOVA de entrada, `loading-pesadelo.webp`
 ## §P-GUERRA-RESULTADO — Resultado da Guerra de Clãs em duas linhas (01/12/2026, #1444, dono)
 
 Frase do resultado (sem o nome do rival na vitória) e "Recompensa: {n} de seiva" na 2ª linha; `n` = `WAR_PTS` × tamanho do esquadrão; marcas dos duelos em linha. Perder nunca rende zero. `WAR_PTS` saiu de `_guerra.js` para `_guerraPts.js` (um `.d.ts` parcial escondia o resto do módulo e quebrava o deploy).
+
+## §P-I18N-CONTRATO — Contrato entre idiomas (01/12/2026, PR E+F do desenho de troca de idioma)
+
+`npm run i18n:validar` (`scripts/i18n-validar.mjs`, sem dependência nova) e `src/i18nValidar.contract.test.ts` barram, para todo `src/locales/*.json`: valor vazio, `##` no valor, placeholders, tags HTML, emoji, espaços das pontas e `\n` diferentes da chave em inglês, e arquivo cujo código não está em `IDIOMAS`. Chave que o código não usa mais só avisa (conversão para `tx()` parcial). Guia de uma página: `docs/manual/13-IDIOMAS.md`. **Alternativa que perdeu:** validar só no teste, sem script (sem a tabela de cobertura para quem adiciona um idioma). **Falsifica:** tradução legítima que precise de placeholder reordenado ou de emoji trocado por convenção local; aí a regra afrouxa só para aquele caso. **Rollback:** reverter o PR.

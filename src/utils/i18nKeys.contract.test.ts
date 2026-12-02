@@ -4,34 +4,13 @@
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
-import { txKey } from './i18n';
+import { coletar } from '../../scripts/i18n-validar.mjs';
 
 const SRC = resolve(__dirname, '..');
 const arquivos = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap(d =>
   d.isDirectory() ? arquivos(join(dir, d.name))
     : /\.tsx?$/.test(d.name) && !/\.(test|d)\.tsx?$/.test(d.name) ? [join(dir, d.name)] : []);
-
-/** `viaTx`: chamadas `tx()`. `catalogo`: textos de `…En` / `en:` (o que `pick` pode consultar; é um teto). */
-function coletar(fonte: string, nome: string) {
-  const viaTx: string[] = [], catalogo: string[] = [], naoLiterais: string[] = [];
-  const arvore = ts.createSourceFile(nome, fonte, ts.ScriptTarget.Latest, true, nome.endsWith('x') ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
-  // Há `tx` locais no repo (ex.: Hexsmith): só conta o importado de `utils/i18n`.
-  const usaTx = arvore.statements.some(s => ts.isImportDeclaration(s) && /\/i18n['"]$/.test(s.moduleSpecifier.getText())
-    && /\btx\b/.test(s.importClause?.getText() ?? ''));
-  const visitar = (n: ts.Node) => {
-    if (usaTx && ts.isCallExpression(n) &&ts.isIdentifier(n.expression) && n.expression.text === 'tx') {
-      const [, en, ctx] = n.arguments;
-      if (en && ts.isStringLiteralLike(en) && (!ctx || ts.isStringLiteralLike(ctx))) viaTx.push(txKey(en.text, (ctx as ts.StringLiteral | undefined)?.text));
-      else naoLiterais.push(`${nome}: ${n.getText()}`);
-    }
-    if (ts.isPropertyAssignment(n) && /(^en|En)$/.test(n.name.getText()) && ts.isStringLiteralLike(n.initializer)) catalogo.push(n.initializer.text);
-    ts.forEachChild(n, visitar);
-  };
-  visitar(arvore);
-  return { viaTx, catalogo, naoLiterais };
-}
 
 const orfas = (dict: Record<string, string>, chaves: Set<string>) => Object.keys(dict).filter(k => !chaves.has(k));
 
