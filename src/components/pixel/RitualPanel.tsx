@@ -35,6 +35,7 @@ import { useLayoutEffect, useRef, type CSSProperties, type ReactNode, type RefOb
 import type { Language } from '../../utils/i18n';
 import { Icon } from '../ui/Icon';
 import { ChevronAcao } from '../ui/ChevronAcao';
+import { InfoTip } from '../ui/InfoTip';
 import { TipoIcon } from '../TipoIcon';
 import { useLongPress } from '../../hooks/useLongPress';
 import { SM2_SHADOW_CARD, sm2Button, sm2Hint } from '../form/FormKit';
@@ -247,6 +248,9 @@ export interface RitualRowProps {
    * bronze do checkbox (`--sm2-check-fill`). Nenhum texto explicativo na linha (pedido do dono).
    */
   bonus?: boolean;
+  /** Nível 2 ou 3 do hábito (dono, 02/12/2026): "LV2"/"LV3" À DIREITA do nome, dourado (turquesa se a tarefa é bônus); o nível 1 não mostra nada. Tocar abre `nivelInfo`. */
+  nivel?: 2 | 3;
+  nivelInfo?: ReactNode;
   /**
    * Linha de HISTÓRICO (concluída hoje, já fora de `tasks`): editar é inerte
    * (`aria-disabled`), o checkbox é cheio e inerte. Ela existe para o
@@ -275,7 +279,7 @@ export interface RitualRowProps {
 }
 
 export function RitualRow({
-  kind, name, subtitle, value, max, done = false, dimmed = false, haunted = false, bonus = false, inert = false,
+  kind, name, subtitle, value, max, done = false, dimmed = false, haunted = false, bonus = false, nivel, nivelInfo, inert = false,
   onToggle, editOnly = false, onEdit, onLongPress, expandable = false, expanded = false, onExpand,
   children, language, toggleLabelPt, toggleLabelEn, flipKey, below, inline, action,
 }: RitualRowProps) {
@@ -323,6 +327,14 @@ export function RitualRow({
       <span data-ritual-inline style={{ flex: 'none', whiteSpace: 'nowrap', fontSize: 'var(--sm2-text-xs)', color: 'var(--sm2-primary-ink)' }}>{inline}</span>
     </span>
   ) : corpo);
+  const comNivel = nivel && !done ? (
+    <span style={{ display: 'flex', alignItems: 'baseline', gap: 6, minWidth: 0 }}>
+      {nomeSpan}
+      <span data-ritual-nivel={bonus ? 'bonus' : 'ouro'} onClick={e => e.stopPropagation()} style={{ flex: 'none' }}>
+        <InfoTip language={language} label={isPt ? `Nível ${nivel}` : `Level ${nivel}`} style={{ minWidth: 44, minHeight: 24, padding: 0 }} trigger={<span className="sm2-ritual-nivel">{`LV${nivel}`}</span>}>{nivelInfo}</InfoTip>
+      </span>
+    </span>
+  ) : nomeSpan;
   return (
     <li
       data-flip-key={flipKey}
@@ -386,7 +398,7 @@ export function RitualRow({
             >
               {nomeSpan}
             </button>
-          ) : linhaDoNome(nomeSpan)}
+          ) : linhaDoNome(comNivel)}
           {subtitle && (
             <span className="sm2-ritual-sub" title={subtitle}>
               {subtitle}
