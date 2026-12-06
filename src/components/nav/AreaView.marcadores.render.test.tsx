@@ -75,3 +75,19 @@ describe('marcadores de missão nos prédios', () => {
     expect((m.parentElement as HTMLElement).style.animation ?? '').toBe('');
   });
 });
+
+describe('S44: pausa do Rift acima do prédio', () => {
+  it('com o HP zerado há pouco o lote Fenda mostra o relógio mm:ss; sem morte, nada', async () => {
+    const { GameStateProvider } = await import('../../contexts/GameStateContext');
+    const salvo = { dungeonHp: { frac: 0, at: Date.now() - 60_000, deadAt: Date.now() - 60_000 } };
+    localStorage.setItem('soulmon_state_v1', JSON.stringify(salvo));
+    const { container, unmount } = renderWithCss(<GameStateProvider><AreaView {...base({ area: 'exploracao' })} /></GameStateProvider>);
+    const t = container.querySelector('[data-lot-timer]');
+    expect(t?.textContent).toMatch(/^(28|29):[0-5][0-9]$/);
+    unmount();
+    localStorage.removeItem('soulmon_state_v1');
+    const r = renderWithCss(<GameStateProvider><AreaView {...base({ area: 'exploracao' })} /></GameStateProvider>);
+    expect(r.container.querySelector('[data-lot-timer]')).toBeNull();
+    r.unmount();
+  });
+});

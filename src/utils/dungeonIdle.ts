@@ -40,10 +40,14 @@ export const DUNGEON_HP_REGEN_FULL_HOURS = 4;
 export const DUNGEON_MIN_HP_TO_ENTER_PCT = 25;
 
 /** O que fica no save: fração do HP máximo (0..1) e o instante (epoch ms) em que ela foi medida. */
-export interface DungeonHpRecord { frac: number; at: number }
+/** Quando o HP chega a zero a descida PARA e abre a pausa de `DUNGEON_DEATH_COOLDOWN_MS`: `deadAt` guarda o instante (S44). */
+export interface DungeonHpRecord { frac: number; at: number; deadAt?: number }
 export interface DungeonHpState { dungeonHp?: DungeonHpRecord }
 
 const FULL_MS = DUNGEON_HP_REGEN_FULL_HOURS * 3_600_000;
+
+/** S44 (dono, 06/12/2026): ao zerar o HP, 30 min de pausa; só depois dela dá para tentar de novo. Nesses 30 min o HP volta a 100% (para a outra descida). */
+export const DUNGEON_DEATH_COOLDOWN_MS = 30 * 60_000;
 
 const clamp01 = (n: number): number => (Number.isFinite(n) ? Math.min(1, Math.max(0, n)) : 0);
 
@@ -52,7 +56,8 @@ export function sanitizeDungeonHp(raw: unknown): DungeonHpRecord | undefined {
   if (!raw || typeof raw !== 'object') return undefined;
   const r = raw as { frac?: unknown; at?: unknown };
   if (typeof r.frac !== 'number' || typeof r.at !== 'number' || !Number.isFinite(r.frac) || !Number.isFinite(r.at)) return undefined;
-  return { frac: clamp01(r.frac), at: Math.max(0, r.at) };
+  const dead = typeof (r as { deadAt?: unknown }).deadAt === 'number' && Number.isFinite((r as { deadAt: number }).deadAt) ? Math.max(0, (r as { deadAt: number }).deadAt) : undefined;
+  return { frac: clamp01(r.frac), at: Math.max(0, r.at), ...(dead !== undefined ? { deadAt: dead } : {}) };
 }
 
 /**
@@ -62,6 +67,7 @@ export function sanitizeDungeonHp(raw: unknown): DungeonHpRecord | undefined {
 export function hpAgora(state: DungeonHpState, now: number): number {
   const rec = state.dungeonHp;
   if (!rec) return 1;
+  if (rec.deadAt !== undefined) return clamp01(Math.max(0, now - rec.deadAt) / DUNGEON_DEATH_COOLDOWN_MS);
   const elapsed = Math.max(0, now - rec.at);
   return clamp01(rec.frac + elapsed / FULL_MS);
 }
@@ -71,13 +77,21 @@ export function gravarHp(frac: number, now: number): DungeonHpRecord {
   return { frac: clamp01(frac), at: now };
 }
 
+/** Onde a descida TERMINA por HP zero: grava a morte (abre a pausa de 30 min, S44). Fração > 0 é HP normal (`gravarHp`). */
+export function gravarHpOuMorte(frac: number, now: number): DungeonHpRecord {
+  return clamp01(frac) <= 0 ? { frac: 0, at: now, deadAt: now } : gravarHp(frac, now);
+}
+
 /** Pode descer? (HP de agora ≥ piso.) */
 export function podeDescer(state: DungeonHpState, now: number): boolean {
+  if (state.dungeonHp?.deadAt !== undefined) return msAteDescer(state, now) === 0;
   return hpAgora(state, now) * 100 >= DUNGEON_MIN_HP_TO_ENTER_PCT - 1e-9;
 }
 
 /** Milissegundos até o HP chegar ao piso (0 se já pode descer). */
 export function msAteDescer(state: DungeonHpState, now: number): number {
+  const dead = state.dungeonHp?.deadAt;
+  if (dead !== undefined) return Math.max(0, dead + DUNGEON_DEATH_COOLDOWN_MS - now);
   const faltam = DUNGEON_MIN_HP_TO_ENTER_PCT / 100 - hpAgora(state, now);
   return faltam <= 1e-9 ? 0 : Math.ceil(faltam * FULL_MS);
 }

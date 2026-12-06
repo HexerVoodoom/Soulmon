@@ -25,7 +25,7 @@
 import type { GameState } from '../contexts/GameStateContext';
 import {
   DUNGEON_AUTO_FIGHT_MS, DUNGEON_AWAY_MAX_MS, DUNGEON_ENERGY_PER_LAYER, DUNGEON_FIGHTS_PER_FLOOR, DUNGEON_MAX_LAYER,
-  effectiveFloor, gravarHp, isMilestoneLayer, layerRefusal, recordLayerCleared, sanitizeDungeonAway, spendLayer,
+  effectiveFloor, gravarHpOuMorte, isMilestoneLayer, layerRefusal, recordLayerCleared, sanitizeDungeonAway, spendLayer,
   type DungeonAway, type DungeonAwayPlayer,
   passPortalLayer,
 } from './dungeonIdle';
@@ -317,7 +317,7 @@ export function applyDungeonAway<T extends GameState>(prev: T, nowMs: number, op
   const emHp = ended === 'retired' ? Math.max(focusOver && away.until !== undefined ? away.until : nowMs, t) : t;
   const proximo: DungeonAway | undefined = ended ? undefined : { ...away, since: t, layer, slot, hp, en, ms };
   // O estoque deixado: o que sobrou fica com a descida que segue; descida que acabou devolve tudo ao inventário.
-  return { next: devolverPocoes({ ...s, dungeonAway: proximo, dungeonPotions: stock, dungeonHp: gravarHp(hp, emHp) }), report };
+  return { next: devolverPocoes({ ...s, dungeonAway: proximo, dungeonPotions: stock, dungeonHp: gravarHpOuMorte(hp, emHp) }), report };
 }
 
 /**
