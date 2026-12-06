@@ -35,16 +35,28 @@ describe('EvolutionCeremony — modo poção', () => {
     const onEvolved = vi.fn();
     const { rerender } = render(<EvolutionCeremony {...props} language="en-US" esperando onEvolved={onEvolved} />);
     avanca(PHASE_AT.racha + 100);
-    rerender(<EvolutionCeremony {...props} language="en-US" esperando={false} toSpriteUrl="x.png" onEvolved={onEvolved} />);
+    rerender(<EvolutionCeremony {...props} language="en-US" esperando={false} toSpriteUrl="x.png" elementoRotulo="Fire" onEvolved={onEvolved} />);
     avanca(TOTAL_MS + 2000);
     expect(onEvolved).toHaveBeenCalledTimes(1);
     expect(document.querySelector('[data-cer-card]')?.textContent).toContain('NEW FORM');
+    expect(document.querySelector('[data-cer-elemento]')?.textContent).toBe('Element Fire');
     expect(document.querySelector('[data-cer-points-reset]')).toBeNull();
   });
   it('arte já pronta: cena completa sem espera extra', () => {
     const onEvolved = vi.fn();
     render(<EvolutionCeremony {...props} language="pt-BR" esperando={false} toSpriteUrl="x.png" onEvolved={onEvolved} />);
     avanca(TOTAL_MS + 100);
+    expect(onEvolved).toHaveBeenCalledTimes(1);
+  });
+  it('voltar ao app durante a espera (aba oculta e visível): segue esperando e, com a arte pronta, revela (dono 06/12)', () => {
+    const onEvolved = vi.fn();
+    const { rerender } = render(<EvolutionCeremony {...props} language="pt-BR" esperando onEvolved={onEvolved} />);
+    avanca(PHASE_AT.racha + 100);
+    document.dispatchEvent(new Event('visibilitychange'));
+    avanca(60_000);
+    expect(onEvolved).not.toHaveBeenCalled();
+    rerender(<EvolutionCeremony {...props} language="pt-BR" esperando={false} toSpriteUrl="x.png" onEvolved={onEvolved} />);
+    avanca(TOTAL_MS + 2000);
     expect(onEvolved).toHaveBeenCalledTimes(1);
   });
 });

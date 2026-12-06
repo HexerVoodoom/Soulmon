@@ -515,7 +515,8 @@ import { CtaButton } from './components/ui/CtaButton';
 const ElementPotionSheet = lazy(() => import('./components/ElementPotionSheet').then(m => ({ default: m.ElementPotionSheet })));
 import { FLASK_KEY, FLASK_GIFT, FLASK_GIFT_GRANT, applyFlaskGift } from './utils/potionCosts';
 import { applyMemberPack, memberPackGrant } from './utils/memberPack';
-import { planPotionForm, applyPotionForm, potionRefusalText, potionDrawFailText, potionConfirmText } from './utils/potionForm';
+import { planPotionForm, applyPotionForm, potionRefusalText, potionDrawFailText, potionConfirmText, potionConfirmTitle } from './utils/potionForm';
+import { elementLabel } from './utils/elementLabels';
 import { limparPocaoAoEvoluir, craftPotion, canAffordPotion, isPotionUnlocked, essenceThresholdCrossings, limiarDaPocao, POTION_ELEMENT_IDS, VESCA_OFFER_ELEMENT_IDS, readVescaOffered, writeVescaOffered, POTION_COSTS } from './utils/elementPotion';
 // Oferta da Vesca: só monta com 100 essências; a copy dos prédios (→ areaNpcVoice → guildCopy) fica fora da entrada.
 const VescaPotionOffer = lazy(() => import('./components/VescaPotionOffer').then(m => ({ default: m.VescaPotionOffer })));
@@ -10381,7 +10382,7 @@ export default function App() {
       <ConfirmDialog
         isOpen={!!pocaoPedida}
         language={language}
-        title={tx('Dar a poção?', 'Give the potion?')}
+        title={potionConfirmTitle(language === 'pt-BR', elementLabel(pocaoPedida?.replace(/^potion:/, '') ?? '', language === 'pt-BR'))}
         message={potionConfirmText(language === 'pt-BR')}
         confirmLabel={tx('Dar a poção', 'Give potion')}
         onClose={() => setPocaoPedida(null)}
@@ -10398,7 +10399,8 @@ export default function App() {
             fromSpriteUrl={pocaoCena.fromUrl}
             toSpriteUrl={pocaoCena.toUrl}
             esperando={pocaoCena.esperando}
-            onCancelar={() => { pocaoCanceladaRef.current = true; fecharCena(); }}
+            elementoRotulo={elementLabel(pocaoCena.element, language === 'pt-BR')}
+            onCancelar={() => { pocaoCanceladaRef.current = true; fecharCena(); setBackpackSignal(1); /* a poção volta à mochila (dono 06/12/2026) */ }}
             onEvolved={concluirPocao}
             onClose={fecharCena}
           />

@@ -20,3 +20,11 @@ Pedido do dono: ao dar a poção ao Soulmon, só muda a **apresentação**. A me
 
 ## Revisão do crítico (02/12/2026, 0 fatais)
 Aplicado: "Cancelar" durante a espera (desiste sem gastar a poção; a arte já paga vai ao acervo); guarda contra toque duplo; tremor do cristal só 3 s na espera (WCAG 2.2.2); texto de espera também em reduced-motion; toast próprio quando o estado muda no meio ("a forma nova ficou guardada"). Pendente/decisão do autor: texto do pop-up mais curto e com o nome do elemento, cartão final dizendo o elemento, copy de falha sem "arte", cancelar devolver a mochila, retorno ao app durante a espera.
+
+
+## Decisões do dono (06/12/2026) sobre a copy e o fluxo
+1. Pop-up: título nomeia o elemento ("Dar a poção de Fogo?" / "Give the Fire potion?") e texto curto.
+2. Cartão final com a linha "Elemento Fogo" / "Element Fire" (`data-cer-elemento`).
+3. Falha sem a palavra "arte": "A nova forma não ficou pronta desta vez. A poção continua com você."
+4. Cancelar na espera: nada é consumido e a mochila reabre (a poção volta ao alcance).
+5. Sair e voltar ao app na espera: a cena retoma (pronta = mostra a revelação; senão segue esperando até 7 min).

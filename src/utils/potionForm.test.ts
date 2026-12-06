@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { applyPotionForm, planPotionForm, potionConfirmText, type PotionFormState } from './potionForm';
+import { applyPotionForm, planPotionForm, potionConfirmText, potionConfirmTitle, potionDrawFailText, type PotionFormState } from './potionForm';
 import { aoDescerDeForma } from './formaSnapshot';
 import { applyFlaskGift } from './potionCosts';
 import { emptySpriteLibrary } from './spriteLibrary';
@@ -103,7 +103,21 @@ describe('dar a poção: cena de cristal (só apresentação)', () => {
     expect(s.foodInventory[K]).toBe(1);
   });
   it('o texto do pop-up avisa o cristal, o progresso mantido e que só gasta ao confirmar (PT e EN)', () => {
-    expect(potionConfirmText(true)).toMatch(/vira cristal.*mesmo progresso.*só é gasta se você confirmar/);
-    expect(potionConfirmText(false)).toMatch(/turns back into a crystal.*Same stage and progress.*only spent if you confirm/);
+    expect(potionConfirmText(true)).toMatch(/vira cristal.*Mesmo estágio e progresso.*só é gasta se você confirmar/);
+    expect(potionConfirmText(false)).toMatch(/turns into a crystal.*Same stage and progress.*only spent if you confirm/);
+  });
+});
+
+describe('copy da poção (dono 06/12/2026)', () => {
+  it('o título nomeia o elemento, PT e EN', () => {
+    expect(potionConfirmTitle(true, 'Fogo')).toBe('Dar a poção de Fogo?');
+    expect(potionConfirmTitle(false, 'Fire')).toBe('Give the Fire potion?');
+  });
+  it('o texto de falha não diz "arte" e a poção continua com você', () => {
+    for (const r of ['error', 'qualquer-coisa', 'timeout']) {
+      expect(potionDrawFailText(r, true)).not.toMatch(/arte/i);
+      expect(potionDrawFailText(r, true)).toContain('A poção continua com você.');
+    }
+    expect(potionDrawFailText('error', true)).toContain('A nova forma não ficou pronta desta vez.');
   });
 });

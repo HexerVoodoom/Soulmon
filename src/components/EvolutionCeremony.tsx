@@ -68,6 +68,8 @@ interface EvolutionCeremonyProps {
   esperando?: boolean;
   /** Só no modo poção, durante a espera: desiste sem gastar a poção (a saída que a espera longa precisa). */
   onCancelar?: () => void;
+  /** Nome do elemento já traduzido (modo poção): vira a linha "Elemento Fogo" do cartão final. */
+  elementoRotulo?: string;
   /** Chamado quando a forma nova aparece (commit da evolução no estado). */
   onEvolved: () => void;
   /** Fecha a tela (depois do resultado). */
@@ -123,7 +125,7 @@ const CSS = [
 ].join('\n');
 
 export function EvolutionCeremony({
-  fromStage, toStage, toName, language, demoCharacterId, fromSpriteUrl, toSpriteUrl, reachedAt, fragmentsSpent, esperando, onCancelar, onEvolved, onClose,
+  fromStage, toStage, toName, language, demoCharacterId, fromSpriteUrl, toSpriteUrl, reachedAt, fragmentsSpent, esperando, onCancelar, elementoRotulo, onEvolved, onClose,
 }: EvolutionCeremonyProps) {
   const isPt = language === 'pt-BR';
   const reduced = usePrefersReducedMotion();
@@ -334,6 +336,7 @@ export function EvolutionCeremony({
               fontFamily: 'var(--sm2-font-display)', fontSize: 'var(--sm2-text-xl)', fontWeight: 600,
               lineHeight: 'var(--sm2-leading-title)', color: 'var(--sm2-ink)', margin: 0, padding: '0 18%',
             }}>{toName}</h1>
+            {pocao && elementoRotulo && <p data-cer-elemento style={{ ...ritualLabel, letterSpacing: '.06em', margin: 0 }}>{tx('Elemento', 'Element')} {elementoRotulo}</p>}
           </div>
         ) : (
           <>

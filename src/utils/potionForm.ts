@@ -11,7 +11,6 @@ import type { ElementoJornada } from './elementoJornada';
 import { trocarFormaCompleta, type FormaState } from './formaSnapshot';
 import { referenciaDaPocao } from './referenciaVisual';
 import { emptySpriteLibrary, isAccountCapped, isFormCapped, recordSprite, type SpriteEntry, type SpriteLibrary } from './spriteLibrary';
-import { tx } from './i18n';
 
 export type PotionFormRefusal = 'no-stock' | 'no-stage' | 'crystal' | 'no-own-art' | 'same-form' | 'capped';
 
@@ -85,10 +84,15 @@ export function applyPotionForm<T extends PotionFormState>(prev: T, formKey: str
 }
 
 /** Texto do pop-up de confirmação: avisa a cena (cristal → evolução) e que nada é perdido; cancelar não gasta a poção. */
+/** Título do pop-up (dono 06/12/2026): nomeia o elemento. */
+export function potionConfirmTitle(isPt: boolean, elemento: string): string {
+  return isPt ? `Dar a poção de ${elemento}?` : `Give the ${elemento} potion?`;
+}
+
 export function potionConfirmText(isPt: boolean): string {
   return isPt
-    ? 'Seu Soulmon vira cristal e evolui de novo, até a forma alternativa deste elemento. Mesmo estágio e mesmo progresso; as formas que você já criou ficam. A poção só é gasta se você confirmar.'
-    : 'Your Soulmon turns back into a crystal and evolves again, into the alternative form of this element. Same stage and progress; forms you already made stay. The potion is only spent if you confirm.';
+    ? 'Seu Soulmon vira cristal e evolui para esta forma. Mesmo estágio e progresso. A poção só é gasta se você confirmar.'
+    : 'Your Soulmon turns into a crystal and evolves into this form. Same stage and progress. The potion is only spent if you confirm.';
 }
 
 export function potionRefusalText(r: PotionFormRefusal, isPt: boolean): string {
@@ -115,6 +119,6 @@ export function potionDrawFailText(reason: string, isPt: boolean): string {
     timeout: ['Está demorando mais que o normal. Tente voltar em breve.', "It's taking longer than usual. Try coming back soon."],
     busy: ['Outro desenho está em andamento. Tente em instantes.', 'Another drawing is in progress. Try again shortly.'],
   };
-  const m = t[reason]?.[isPt ? 0 : 1] ?? tx('A arte não saiu desta vez.', 'The art did not come out this time.');
-  return `${m} ${tx('A poção continua com você.', 'The potion is still yours.')}`;
+  const m = t[reason]?.[isPt ? 0 : 1] ?? (isPt ? 'A nova forma não ficou pronta desta vez.' : "The new form wasn't ready this time.");
+  return `${m} ${isPt ? 'A poção continua com você.' : 'The potion is still yours.'}`;
 }
