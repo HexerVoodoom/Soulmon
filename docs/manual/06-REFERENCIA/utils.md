@@ -1846,6 +1846,7 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 - `Translations` (interface)
 - `translations` — tabela/dado de configuração (ver código; 41+ linhas).
 - `tx(pt, en, ctx?)`, `pick(item, campo)`, `txKey`, `setTxLanguage`, `getTxLanguage`, `setExtraLookup` — texto inline com idiomas extras (o inglês é a chave; sem tradução cai no inglês). `pt`/`en` literais.
+- `txPlural(n, pt:{one,other}, en:{one,other}, ctx?)`, `FormasPlural` (type) — plural por `Intl.PluralRules`; chaves `<en.other>[##ctx]##plural:<categoria>` nos dicionários (ver `docs/manual/13-IDIOMAS.md`).
 - `function useTranslation(language: Language)` — As traduções do idioma dado (`translations[language]`).
 - `function getLanguageName(language: Language): string` — Nome do idioma em prosa ('Português'/'English').
 - `function getLanguageFlag(language: Language): string` — Emoji de bandeira do idioma.

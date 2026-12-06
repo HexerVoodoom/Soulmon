@@ -9039,7 +9039,7 @@ export default function App() {
                     /* Começa UMA rodada: gasta 1 ticket (porta única `startFunRound`, reconfere sobre o `prev`). */
                     onStartRound: () => {
                       const now = Date.now();
-                      if (funTicketStatus(gameState, now).count < 1) return false;
+                      if (!funTicketStatus(gameState, now).canPlay) return false;
                       setGameState(prev => startFunRound(prev, now));
                       return true;
                     },

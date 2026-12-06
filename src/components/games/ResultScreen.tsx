@@ -33,6 +33,8 @@ import type { DailyEvent } from '../../utils/dailyMissions';
 import { essenceIconSrc, essenceName } from '../../utils/resultEssences';
 import { useResultExtras } from './ResultExtrasContext';
 import { TicketCost, useFunTicketCost } from '../play/TicketFan';
+import { EnergyCost } from '../ui/EnergyCost';
+import { FUN_ROUND_ENERGY_COST } from '../../utils/funTickets';
 import { noteMinigameOutcome } from '../../utils/usageTime';
 import { tx } from '../../utils/i18n';
 
@@ -519,7 +521,7 @@ export function ResultScreen(p: ResultScreenProps) {
               ? <img src={p.playAgainArt} alt="" aria-hidden="true" width={28} height={28} style={{ width: 28, height: 28, objectFit: 'contain', flexShrink: 0 }} />
               : <Icon name={p.playAgainIcon ?? 'replay'} size={24} tone="inherit" />}
             {p.playAgainLabel ?? tx('Jogar de novo', 'Play again')}
-            {ticketCost && <TicketCost />}
+            {ticketCost === 'energy' ? <EnergyCost amount={FUN_ROUND_ENERGY_COST} /> : ticketCost && <TicketCost />}
           </button>
         )}
         {p.onHome && (
