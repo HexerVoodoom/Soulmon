@@ -1,5 +1,6 @@
 import { lazy, Suspense } from 'react';
 import type { Language } from '../../utils/i18n';
+import { tx } from '../../utils/i18n';
 
 /** O avatar (moldura + miniatura) mora em chunk próprio: o botão é só a casca no bundle de entrada (orçamento de bytes). */
 const UserAvatar = lazy(() => import('../ui/UserAvatar').then(m => ({ default: m.UserAvatar })));
@@ -14,8 +15,8 @@ const UserAvatar = lazy(() => import('../ui/UserAvatar').then(m => ({ default: m
 export function ProfileAvatarButton({ avatarId, frameId, seed, level, language, onClick }: {
   level?: number; avatarId?: string | null; frameId?: string | null; seed?: string | null; language: Language; onClick: () => void;
 }) {
-  const base = language === 'pt-BR' ? 'Configurações e perfil' : 'Settings and profile';
-  const label = level != null ? `${base}, ${language === 'pt-BR' ? 'nível' : 'level'} ${level}` : base;
+  const base = tx('Configurações e perfil', 'Settings and profile');
+  const label = level != null ? `${base}, ${tx('nível', 'level')} ${level}` : base;
   return (
     <button
       type="button"
@@ -45,7 +46,7 @@ export function ProfileAvatarButton({ avatarId, frameId, seed, level, language, 
             background: 'transparent', color: 'var(--sm2-primary-ink)',
             textShadow: '1px 0 0 var(--sm2-surface), -1px 0 0 var(--sm2-surface), 0 1px 0 var(--sm2-surface), 0 -1px 0 var(--sm2-surface)',
           }}
-        >{language === 'pt-BR' ? 'Nv' : 'Lv'} {level}</span>
+        >{tx('Nv', 'Lv')} {level}</span>
       )}
     </button>
   );
