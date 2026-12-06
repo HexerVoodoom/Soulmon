@@ -12,6 +12,7 @@ import { Icon } from '../ui/Icon';
 import { lotIconArt, lotIconName } from '../../utils/lotIcons';
 import { LockBadge, LockNotice, lockLabel } from '../ui/LockBadge';
 import { tx } from '../../utils/i18n';
+import clockIcon from '../../assets/soulmon/icons/icon-clock.png';
 
 /**
  * O MOLDE DE UMA ÁREA (minimal-ui F4) — reusado pelas 6 áreas do Mapa.
@@ -81,7 +82,10 @@ const LOT_HALO: ReadonlySet<string> = new Set(['forja:caderno']);
 /** A contagem acima do prédio: pílula escura com o tempo (sem cor de alerta). */
 function LotTimer({ text }: { text: string }) {
   return (
-    <span data-lot-timer className="sm2-num" style={{ padding: '2px 8px', borderRadius: 999, background: 'color-mix(in srgb, #06171A 85%, transparent)', border: '1px solid rgba(200, 150, 80, .75)', color: '#E9F5F2', fontSize: 'var(--sm2-text-xs)', fontWeight: 800, whiteSpace: 'nowrap' }}>{text}</span>
+    <span data-lot-timer className="sm2-num" style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '2px 8px 2px 5px', borderRadius: 999, background: 'color-mix(in srgb, #06171A 85%, transparent)', border: '1px solid rgba(200, 150, 80, .75)', color: '#E9F5F2', fontSize: 'var(--sm2-text-xs)', fontWeight: 800, whiteSpace: 'nowrap' }}>
+      <img src={clockIcon} alt="" aria-hidden="true" draggable={false} data-lot-timer-icon style={{ height: 15, width: 'auto', display: 'block' }} />
+      {text}
+    </span>
   );
 }
 
