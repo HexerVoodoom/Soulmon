@@ -2,8 +2,8 @@
  * CALABOUÇO ROGUELIKE (beta3 M7, 25/10/2026) — lógica PURA (sem React/storage; `day` por parâmetro).
  *
  * Incursão do dia: 3 andares × 5 desafios = 15 tentativas (§457; eram 3×8 = 24). A cada passo o jogador escolhe 1 de 3 caminhos sorteados
- * (semente = dia + passo, então recarregar não rerrola) entre combate / quebra-cabeça / minigame / ferramenta de
- * Exploração; combate é OBRIGATÓRIO no 3º passo e no último do andar. Vencido o desafio, escolhe 1 de 3 bônus
+ * (semente = dia + passo, então recarregar não rerrola) entre quebra-cabeça / minigame / ferramenta de
+ * Exploração; o combate só existe no CHEFE: o último (5º) passo de cada andar (S38b, 06/12/2026), 1 caminho só. Vencido o desafio, escolhe 1 de 3 bônus
  * (valem só na incursão). Perder um combate encerra o dia; errar um desafio que não é combate gasta o passo e segue.
  * Reset diário = o dia do jogador: outro dia = incursão nova, sem bônus.
  * Score do ranking = valor dos desafios vencidos (`rogueWinValue`) + `ROGUE_FLOOR_BONUS` por andar concluído (máx. `ROGUE_MAX_SCORE`).
