@@ -7482,3 +7482,11 @@ Frase do resultado (sem o nome do rival na vitória) e "Recompensa: {n} de seiva
 
 ## §P5-CONQUISTA-NOITES (06/12/2026, S45)
 - Substituta de `dreams` (cortada): `rest-nights` 30/100/300, Bits ×1/×2/×3, cosmético no nível 3 noutro PR. Contador vitalício `rest.nightsTotal` (`restWindow.ts`): +1 por manhã dormida DENTRO da janela, idempotente pelo dayKey da manhã; `nights` poda em 30, o contador não. Save antigo sem o campo: piso = noites `onTime` do histórico (`nightsTotalOf`); `hydrateRest` preserva o campo. O servidor não valida `rest` (sem paridade). Tempo real precisa de playtest (alvo ~1 ano diário).
+
+
+**§P5-CONQUISTAS-DRIVE-CREDITOS (06/12/2026, dono):** conquistas do Drive em 4 degraus (simples 20, duplos 190, triplos 44, todos 273) e recompensa de "diamantes" = **Créditos**, concedidos SÓ no servidor (`claim-conquista`, `functions/api/_conquistaCreditos.js`): lê o save gravado, idempotente por chave, registro próprio `ent.conquistas` (fora de `orderDetails`: reembolso/Play não a enxergam), teto vitalício 25 Créditos por esta porta (10 + 15; nível 3 e 4 = cosmético). As 15 conquistas atuais seguem pagando Bits. **Risco aceito e declarado:** o save é do cliente (forjável); o teto pequeno é o que limita o dano, e a economia máxima é de 25 Créditos (≈ R$ 1,65 no pacote padrão de 150 = R$ 9,90) por conta só no Drive. **Falsifica:** aparecer conta com `ent.conquistas` cheio e dex impossível (forja em massa): aí a porta fecha ou passa a exigir prova do servidor (Torneio/Fenda).
+
+## §P5-CONQUISTA-COSMETICOS (06/12/2026, S45 PR3a)
+- 5 decorações de nível 3 (arte aprovada pelo dono): vitrine (Drive completo, degrau 4) no `trophy`, portal (`rift-depth`) no `wall`, tapete (`rift-kills`) no `rug`, lâmpada (`rest-nights`) no `floor-left`, pedestal (`forms`) no `floor-right`. Entram em `ownedFurniture` por `conquistaCosmeticos.ts` (derivado, idempotente, retroativo); itens em `CONCESSOES_ITEMS`, nunca à venda (`isConquistaReward`); equipáveis na folha "da sua roda".
+- Caixas próprias por peça (`CAIXA_CONQUISTA` em `petStage.ts`) porque as proporções da arte diferem das do espaço (vitrine 0,58, lâmpada 0,42, tapete 5,4:1, portal 1,15).
+- Fica para o PR3b: 2 fundos (Feira, Oficina) e moldura de widget "quebra-cabeça" (aprovados, mecanismos próprios), e a skin Placar (depois).
