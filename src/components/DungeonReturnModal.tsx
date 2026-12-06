@@ -5,14 +5,15 @@ import { useRewardReveal } from '../hooks/useRewardReveal';
 import { rewardItemLabel, useRewardItemIcon } from '../utils/rewardIcons';
 import type { Language } from '../utils/i18n';
 import type { DungeonReturnSummary } from '../utils/dungeonReturnSummary';
+import { tx } from '../utils/i18n';
 
 /** O motivo da volta, por `ended` (`AwayEnd` de `utils/dungeonAway.ts`): cada fim tem a sua frase, nunca "a energia acabou" para tudo. */
 export function dungeonReturnReason(ended: string | null, isPt: boolean): string {
   switch (ended) {
-    case 'hp': return isPt ? 'O fôlego dele acabou.' : 'He ran out of breath.';
-    case 'retired': return isPt ? 'O foco terminou e ele voltou para casa.' : 'Your focus ended and he came home.';
-    case 'deep': return isPt ? 'Ele chegou ao fundo da Fenda.' : 'He reached the bottom of the Rift.';
-    default: return isPt ? 'A energia da descida acabou.' : 'The descent ran out of energy.';
+    case 'hp': return tx('O fôlego dele acabou.', 'He ran out of breath.');
+    case 'retired': return tx('O foco terminou e ele voltou para casa.', 'Your focus ended and he came home.');
+    case 'deep': return tx('Ele chegou ao fundo da Fenda.', 'He reached the bottom of the Rift.');
+    default: return tx('A energia da descida acabou.', 'The descent ran out of energy.');
   }
 }
 
@@ -49,9 +50,9 @@ export function DungeonReturnModal({ summary, language, onClose }: { summary: Du
       titulo="inline"
       onClose={onClose}
       language={language}
-      title={isPt ? 'De volta da Fenda' : 'Back from the Rift'}
+      title={tx('De volta da Fenda', 'Back from the Rift')}
       maxWidth={380}
-      footer={<button type="button" onClick={onClose} style={{ ...sm2Button('primary'), width: '100%' }} data-dungeon-return-ok>{isPt ? 'Ótimo' : 'Great'}</button>}
+      footer={<button type="button" onClick={onClose} style={{ ...sm2Button('primary'), width: '100%' }} data-dungeon-return-ok>{tx('Ótimo', 'Great')}</button>}
     >
       <div data-dungeon-return-modal onClick={reveal.skip}>
         <p style={{ ...sm2Text, margin: '0 0 8px' }}>{motivo}</p>
@@ -59,7 +60,7 @@ export function DungeonReturnModal({ summary, language, onClose }: { summary: Du
           <li>{camadas}</li>
           {summary.hearts > 0 && <ReturnItem kind="heart" qty={summary.hearts} label={rewardItemLabel('heart', isPt)} on={reveal.isShown('hearts')} still={still} attr="data-dungeon-return-hearts" />}
           {summary.glitchtama > 0 && <ReturnItem kind="glitchtama" qty={summary.glitchtama} label={isPt ? (summary.glitchtama === 1 ? 'item de marco' : 'itens de marco') : (summary.glitchtama === 1 ? 'milestone item' : 'milestone items')} on={reveal.isShown('glitchtama')} still={still} attr="data-dungeon-return-glitchtama" />}
-          {summary.fragments > 0 && <ReturnItem kind="fragments" qty={summary.fragments} label={isPt ? 'fragmentos' : 'fragments'} on={reveal.isShown('fragments')} still={still} attr="data-dungeon-return-fragments" />}
+          {summary.fragments > 0 && <ReturnItem kind="fragments" qty={summary.fragments} label={tx('fragmentos', 'fragments')} on={reveal.isShown('fragments')} still={still} attr="data-dungeon-return-fragments" />}
           <li style={{ listStyle: 'none', marginLeft: -18 }}>
             <RewardPop on={reveal.isShown('bits')} still={still}>
               <BitsAmount value={summary.bits} size={14} roll={{ run: reveal.isRolling('bits'), still: still || reveal.isLanded('bits') }} />

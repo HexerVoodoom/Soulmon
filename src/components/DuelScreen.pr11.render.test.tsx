@@ -4,7 +4,8 @@
  * servidor: o círculo de cast só existe com o especial; o status (família não-direta) é a dobra dos eventos já chegados.
  */
 import { describe, it, expect, vi, afterEach, beforeAll } from 'vitest';
-import { render, screen, act, fireEvent, cleanup } from '@testing-library/react';
+import { screen, act, fireEvent, cleanup } from '@testing-library/react';
+import { render } from '../test/renderTx';
 import { DuelScreen, cheerQuality } from './DuelScreen';
 import { simulatePvp, DUEL_CHEER_BUCKETS, type DuelSide } from '../utils/combate/duel';
 import { PVP_HP_SCALE } from '../utils/combate/fight';

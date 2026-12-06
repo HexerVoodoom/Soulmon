@@ -8,6 +8,7 @@ import { FeedbackLink } from './FeedbackLink';
 import { reportCrash } from '../utils/crashReport';
 import { detalhesDoErro, limparSwERecarregar } from '../utils/erroDetalhes';
 import { recargaPorChunkFaltante } from '../utils/recargaPorChunk';
+import { tx, setTxLanguage } from '../utils/i18n';
 
 interface Props { children: ReactNode; }
 interface State { hasError: boolean; error: Error | null; recarregando?: boolean; }
@@ -36,6 +37,7 @@ export class ErrorBoundary extends Component<Props, State> {
       // A tela de erro é a única superfície que pode aparecer antes de o app
       // montar, então lê o idioma direto do localStorage.
       const isPt = (readLocal(STORAGE_KEYS.LANGUAGE) ?? 'pt-BR') === 'pt-BR';
+      setTxLanguage(isPt ? 'pt-BR' : 'en-US');
       // O `saveId` também vem direto do storage, pelo mesmo motivo. Vai só um
       // trecho no e-mail (`FeedbackLink.tsx`).
       const saveId = readLocal(STORAGE_KEYS.SAVE_ID);
@@ -56,17 +58,17 @@ export class ErrorBoundary extends Component<Props, State> {
             <img src={ravenMascot} alt="" width={72} height={72} style={{ objectFit: 'contain', display: 'block' }} />
           </Viewport>
           <h1 style={{ margin: 0, fontFamily: 'var(--sm2-font-display)', fontSize: 'var(--sm2-text-lg)', fontWeight: 600, lineHeight: 1.2, color: 'var(--sm2-ink)' }}>
-            {isPt ? 'Algo deu errado' : 'Something went wrong'}
+            {tx('Algo deu errado', 'Something went wrong')}
           </h1>
           <p style={{ margin: 0, fontFamily: 'var(--sm2-font-text)', fontSize: 'var(--sm2-text-sm)', lineHeight: 'var(--sm2-leading-body)', color: 'var(--sm2-muted)', maxWidth: 320 }}>
-            {isPt ? 'O Soulmon encontrou um erro inesperado.' : 'Soulmon hit an unexpected error.'}
+            {tx('O Soulmon encontrou um erro inesperado.', 'Soulmon hit an unexpected error.')}
           </p>
           <button
             type="button"
             onClick={() => { void limparSwERecarregar(); }}
             style={{ ...sm2Button('primary'), marginTop: 12, minWidth: 160 }}
           >
-            {isPt ? 'Recarregar' : 'Reload'}
+            {tx('Recarregar', 'Reload')}
           </button>
           {/* O canal de feedback ONDE o erro acontece (QA geral 21/09/2026,
               item 4): um link de texto abaixo do único botão, para que a
@@ -79,7 +81,7 @@ export class ErrorBoundary extends Component<Props, State> {
           />
           {detalhes && (
             <p data-testid="erro-detalhes" style={{ margin: 0, maxWidth: 320, fontFamily: 'var(--sm2-font-mono)', fontSize: 'var(--sm2-text-xs)', color: 'var(--sm2-muted)', wordBreak: 'break-word' }}>
-              {isPt ? 'Detalhes' : 'Details'}: {detalhes}
+              {tx('Detalhes', 'Details')}: {detalhes}
             </p>
           )}
           {import.meta.env.DEV && this.state.error && (

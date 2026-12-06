@@ -4,7 +4,8 @@
  * nenhuma peça da moldura (sem arte, sem borda). O ✕ / voltar continua com alvo >= 44 px (a classe do botão carrega o tamanho).
  */
 import { describe, it, expect, afterEach, beforeEach } from 'vitest';
-import { render, cleanup } from '@testing-library/react';
+import { cleanup } from '@testing-library/react';
+import { render } from '../../test/renderTx';
 import type { ReactNode } from 'react';
 import { installDomGlobals } from '../../test/renderEnv';
 import { AreaSheet } from '../nav/AreaSheet';

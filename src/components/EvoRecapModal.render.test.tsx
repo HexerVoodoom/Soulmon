@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, afterEach, vi } from 'vitest';
-import { render, screen, cleanup, act, fireEvent } from '@testing-library/react';
+import { screen, cleanup, act, fireEvent } from '@testing-library/react';
+import { render } from '../test/renderTx';
 import { EvoRecapModal } from './EvoRecapModal';
 import { buildEvoRecap } from '../utils/evoRecap';
 

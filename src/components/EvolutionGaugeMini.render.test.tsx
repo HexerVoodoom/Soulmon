@@ -3,7 +3,8 @@
  * 🧬 O gauge compacto da Home (11/10/2026): descreve, nunca cobra; PT e EN.
  */
 import { describe, it, expect, afterEach } from 'vitest';
-import { render, screen, cleanup } from '@testing-library/react';
+import { screen, cleanup } from '@testing-library/react';
+import { render } from '../test/renderTx';
 afterEach(() => cleanup());
 import { EvolutionGaugeMini } from './EvolutionGaugeMini';
 import { FORM_REQUIREMENTS } from '../types/progression';

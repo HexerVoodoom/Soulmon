@@ -9,6 +9,7 @@ import lanterna1 from '../assets/soulmon/evo/lanterna-1.png';
 import lanterna2 from '../assets/soulmon/evo/lanterna-2.png';
 import lanterna3 from '../assets/soulmon/evo/lanterna-3.png';
 import lanternaAnim from '../assets/soulmon/evo/lanterna-anim.webp';
+import { tx } from '../utils/i18n';
 
 /** O ícone da evolução É A LANTERNA do corvo (30/10/2026, dono): a chama cresce com a barra até o Soulmon evoluir.
  *  No recap a lanterna é ANIMADA (`lanterna-anim.webp`, 16 quadros); os 3 estágios estáticos ficam para movimento reduzido. */
@@ -32,15 +33,15 @@ export function EvoRecapModal({ recap, language, onClose }: { recap: EvoRecap; l
   }, []);
   const shown = filled ? recap.afterPct : recap.beforePct;
   const headline = recap.full
-    ? (isPt ? 'Barra cheia!' : 'Bar full!')
-    : (isPt ? 'Sua evolução avançou' : 'Your evolution moved forward');
+    ? tx('Barra cheia!', 'Bar full!')
+    : tx('Sua evolução avançou', 'Your evolution moved forward');
   const tail = recap.full
-    ? (isPt ? 'Ela evolui na próxima virada do dia.' : 'It evolves at the next turn of the day.')
+    ? tx('Ela evolui na próxima virada do dia.', 'It evolves at the next turn of the day.')
     : (isPt ? `Faltam ${recap.left} para evoluir.` : `${recap.left} to go until evolution.`);
   const cell = { display: 'grid', gap: 2, textAlign: 'center' as const };
   const big = { fontFamily: 'var(--sm2-font-display)', fontWeight: 600, fontSize: 'var(--sm2-text-md)', color: 'var(--sm2-ink)', margin: 0 };
   return (
-    <RitualDialog label={headline} onClose={onClose} maxWidth={320} closeLabel={isPt ? 'Fechar' : 'Close'} theme="light">
+    <RitualDialog label={headline} onClose={onClose} maxWidth={320} closeLabel={tx('Fechar', 'Close')} theme="light">
       <p style={{ ...sm2Hint, margin: '0 36px', textAlign: 'center', color: 'var(--sm2-ink)', fontWeight: 500 }}>{headline}</p>
       {/* A lanterna do corvo: a chama de dentro acompanha a barra (pequena, média, grande). */}
       <div style={{ display: 'flex', justifyContent: 'center' }}>
@@ -66,11 +67,11 @@ export function EvoRecapModal({ recap, language, onClose }: { recap: EvoRecap; l
       </EvoBar>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
         <div style={cell}>
-          <p style={ritualLabel}>{isPt ? 'Ontem' : 'Yesterday'}</p>
+          <p style={ritualLabel}>{tx('Ontem', 'Yesterday')}</p>
           <p style={big} data-evo-recap-before>{recap.beforePct}%</p>
         </div>
         <div style={cell}>
-          <p style={ritualLabel}>{isPt ? 'Agora' : 'Now'}</p>
+          <p style={ritualLabel}>{tx('Agora', 'Now')}</p>
           <p style={{ ...big, color: 'var(--sm2-primary-ink)' }} data-evo-recap-after>{recap.afterPct}%</p>
         </div>
       </div>
@@ -80,7 +81,7 @@ export function EvoRecapModal({ recap, language, onClose }: { recap: EvoRecap; l
       <p style={{ ...sm2Hint, textAlign: 'center' }} data-evo-recap-left>{tail}</p>
       <div style={{ paddingTop: 4 }}>
         <CtaButton onClick={onClose}>
-          {isPt ? 'Seguir' : 'Continue'}
+          {tx('Seguir', 'Continue')}
         </CtaButton>
       </div>
     </RitualDialog>

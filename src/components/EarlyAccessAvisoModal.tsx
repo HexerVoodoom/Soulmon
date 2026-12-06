@@ -14,6 +14,7 @@ import pisca from '../assets/decor-fx/furn-natal-pisca-aceso.png';
 import natalNeve from '../assets/backgrounds/natal-fundo-neve.webp';
 import natalMoldura from '../assets/soulmon/molduras/natal-moldura.png';
 import { NATAL_ARVORE, NATAL_NEVE, NATAL_PISCA, NATAL_CAIXA, NATAL_CAIXAS, NATAL_GUIRLANDA, NATAL_FUNDO, NATAL_MOLDURA } from '../utils/natalCatalogo';
+import { tx } from '../utils/i18n';
 
 /**
  * AVISO DOS PRÊMIOS DO EARLY ACCESS (29/11/2026). Mesmo padrão do Conjunto Fundador: um popup por prêmio, arte + nome + frase,
@@ -44,16 +45,16 @@ export function EarlyAccessAvisoModal({ language, premio, onClose, onEquip }: {
   const nome = (pt ? p?.pt : p?.en) ?? premio;
   const dias = EA_MARCOS.find(m => m.premio === premio)?.dias ?? 0;
   const frase = natal
-    ? (pt ? 'Evento de Natal: é seu para sempre.' : 'Christmas event: it is yours to keep.')
+    ? tx('Evento de Natal: é seu para sempre.', 'Christmas event: it is yours to keep.')
     : pt ? `Acesso antecipado: ${dias} dias ativos em dezembro.` : `Early access: ${dias} active days in December.`;
   const fundoLargo = premio === EA_FUNDO_ID || premio === NATAL_FUNDO.id || premio === NATAL_NEVE.id;
   const largo = fundoLargo || premio === EA_WIDGET_ID;
-  const titulo = natal ? (pt ? 'Prêmio de Natal' : 'Christmas reward') : pt ? 'Prêmio do acesso antecipado' : 'Early access reward';
+  const titulo = natal ? tx('Prêmio de Natal', 'Christmas reward') : tx('Prêmio do acesso antecipado', 'Early access reward');
   return (
     <ModalSheet open placement="center" titulo="inline" title={titulo} onClose={onClose} language={language} maxWidth={328}
       footer={EQUIPAVEIS.includes(premio) ? (
         <div className="sm2-forja-resultado-acoes">
-          <button type="button" data-ea-equip className="sm2-kit-btn sm2-kit-btn-md sm2-kit-btn-primary" onClick={() => onEquip(premio)}>{pt ? 'Equipar' : 'Equip'}</button>
+          <button type="button" data-ea-equip className="sm2-kit-btn sm2-kit-btn-md sm2-kit-btn-primary" onClick={() => onEquip(premio)}>{tx('Equipar', 'Equip')}</button>
         </div>
       ) : undefined}>
       <div data-ea-aviso={premio} className="sm2-forja-resultado" role="status">

@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 /** QA-12: renomear um hábito sem poder editar os dias não pode zerar a agenda dele. */
 import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
-import { render, cleanup, fireEvent } from '@testing-library/react';
+import { cleanup, fireEvent } from '@testing-library/react';
+import { render } from '../test/renderTx';
 import { EditModal } from './EditModal';
 
 beforeEach(() => {

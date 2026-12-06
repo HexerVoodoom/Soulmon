@@ -8,7 +8,8 @@
  * `enabled` sem `Notification` (APK e web sem suporte) e não pode lançar.
  */
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render, cleanup } from '@testing-library/react';
+import { cleanup } from '@testing-library/react';
+import { render } from '../test/renderTx';
 import React from 'react';
 
 vi.mock('@capacitor/core', () => ({
