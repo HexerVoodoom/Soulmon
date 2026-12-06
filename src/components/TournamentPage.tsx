@@ -121,6 +121,7 @@ import { bondXP, bondLevelFor, meetsPvpBond, meetsRankedBond, xpToRankedBond, xp
 import tournamentFinal from '../assets/soulmon/bg/tournament-final.png';
 import { coliseuSceneFor } from '../utils/coliseuScenes';
 import { SCENE_BG } from '../utils/fxPackArt';
+import { tx } from '../utils/i18n';
 
 interface TournamentPageProps {
   saveId: string;
@@ -384,7 +385,7 @@ export function TournamentPage({ ocultoDaLista = false, saveId, petStage, petLin
                       </MiniGlass>
                     </AvatarFrame>
                     <span style={{ ...sm2Text, flex: 1, minWidth: 0, fontWeight: isMe ? 500 : 400, color: isMe ? 'var(--sm2-primary-ink)' : 'var(--sm2-ink)' }}>
-                      <PlayerName name={r.name} suffix={isMe ? (isPt ? ' (você)' : ' (you)') : ''} guildName={r.guildName} isPt={isPt} />
+                      <PlayerName name={r.name} suffix={isMe ? tx(' (você)', ' (you)') : ''} guildName={r.guildName} isPt={isPt} />
                     </span>
                     <span className="sm2-num" style={{ ...sm2Hint, flexShrink: 0, color: isMe ? 'var(--sm2-primary-ink)' : 'var(--sm2-muted)' }}>{r.points} pts</span>
                   </div>
@@ -523,7 +524,7 @@ export function TournamentPage({ ocultoDaLista = false, saveId, petStage, petLin
       setMatchesLeft(typeof r.matchesLeft === 'number' ? r.matchesLeft : matchesLeft);
       setDuel({ opp, seed: r.seed, me: r.me, oppSide: comCriaturaDoOponente(r.opp, opp.id, opp.element) });
     } catch (err) {
-      setFightError(textoDoErro(err, isPt ? 'A partida não aconteceu. Tente de novo.' : "The match didn't happen. Try again."));
+      setFightError(textoDoErro(err, tx('A partida não aconteceu. Tente de novo.', "The match didn't happen. Try again.")));
     } finally {
       setFighting(null);
     }
@@ -536,8 +537,8 @@ export function TournamentPage({ ocultoDaLista = false, saveId, petStage, petLin
 
   const textoDoErro = (err: unknown, padrao: string): string => {
     const m = err instanceof Error ? err.message : '';
-    if (m === 'opponent unavailable') return isPt ? 'Esse oponente saiu do Torneio. A partida foi cancelada e não gastou a sua cota.' : 'That opponent left the Tournament. The match was cancelled and cost you nothing.';
-    if (m === 'duel open') return isPt ? 'Há um duelo aberto. Termine esse ou espere ele fechar sozinho, em alguns minutos.' : 'A duel is still open. Finish it or wait a few minutes for it to close by itself.';
+    if (m === 'opponent unavailable') return tx('Esse oponente saiu do Torneio. A partida foi cancelada e não gastou a sua cota.', 'That opponent left the Tournament. The match was cancelled and cost you nothing.');
+    if (m === 'duel open') return tx('Há um duelo aberto. Termine esse ou espere ele fechar sozinho, em alguns minutos.', 'A duel is still open. Finish it or wait a few minutes for it to close by itself.');
     return m || padrao;
   };
 
@@ -571,7 +572,7 @@ export function TournamentPage({ ocultoDaLista = false, saveId, petStage, petLin
     } catch (err) {
       setResult(null);
       if (typeof seed === 'number' && !forfeit && isFalhaDeRede(err)) setMatchRetry({ opp, taps, seed });
-      setFightError(textoDoErro(err, isPt ? 'A partida não aconteceu. Tente de novo.' : "The match didn't happen. Try again."));
+      setFightError(textoDoErro(err, tx('A partida não aconteceu. Tente de novo.', "The match didn't happen. Try again.")));
     } finally {
       setFighting(null);
       setDuel(null);
@@ -596,11 +597,11 @@ export function TournamentPage({ ocultoDaLista = false, saveId, petStage, petLin
     setSparFighting(opp.id);
     setSparError(null);
     try {
-      if (tickets && tickets.left <= 0) { setSparError(isPt ? 'As partidas de hoje acabaram. Amanhã tem um ticket novo.' : "Today's matches are used up. A new ticket comes tomorrow."); return; }
+      if (tickets && tickets.left <= 0) { setSparError(tx('As partidas de hoje acabaram. Amanhã tem um ticket novo.', "Today's matches are used up. A new ticket comes tomorrow.")); return; }
       const r = await startSpar(saveId, opp.id, playerDayTz);
       setSparDuel({ opp, seed: r.seed, me: r.me, oppSide: comCriaturaDoOponente(r.opp, opp.id, opp.element) });
     } catch (err) {
-      setSparError(textoDoErro(err, isPt ? 'O treino não aconteceu. Tente de novo.' : "The sparring match didn't happen. Try again."));
+      setSparError(textoDoErro(err, tx('O treino não aconteceu. Tente de novo.', "The sparring match didn't happen. Try again.")));
     } finally {
       setSparFighting(null);
     }
@@ -612,19 +613,19 @@ export function TournamentPage({ ocultoDaLista = false, saveId, petStage, petLin
     setSparError(null);
     try {
       // Duas fases: o servidor RESERVA (sem conceder), o app debita e só então CONFIRMA; recusa local = nada concedido, nada cobrado.
-      if (spendableBitsProp < TREINO_EXTRA_TICKET_BITS) { setSparError(isPt ? 'Bits insuficientes para o ticket.' : 'Not enough Bits for the ticket.'); return; }
+      if (spendableBitsProp < TREINO_EXTRA_TICKET_BITS) { setSparError(tx('Bits insuficientes para o ticket.', 'Not enough Bits for the ticket.')); return; }
       await buySparTicket(saveId, playerDayTz, 'reserve');
-      if (!onChargeTreinoTicket()) { setSparError(isPt ? 'Bits insuficientes para o ticket.' : 'Not enough Bits for the ticket.'); return; }
+      if (!onChargeTreinoTicket()) { setSparError(tx('Bits insuficientes para o ticket.', 'Not enough Bits for the ticket.')); return; }
       try {
         const r = await confirmSparTicketComRetry(saveId, playerDayTz);
         const tk = sanitizeTreinoTickets(r.tickets);
         if (tk) setTickets(tk);
       } catch {
         loadSpar(); // a confirmação pode ter chegado e só a resposta se perdeu: relê o contador do servidor
-        setSparError(isPt ? 'Cobrado, mas o ticket não confirmou. Toque em atualizar a lista.' : "Charged, but the ticket didn't confirm. Refresh the list.");
+        setSparError(tx('Cobrado, mas o ticket não confirmou. Toque em atualizar a lista.', "Charged, but the ticket didn't confirm. Refresh the list."));
       }
     } catch {
-      setSparError(isPt ? 'Não deu para comprar o ticket agora. Nada foi cobrado.' : "Couldn't buy the ticket right now. Nothing was charged.");
+      setSparError(tx('Não deu para comprar o ticket agora. Nada foi cobrado.', "Couldn't buy the ticket right now. Nothing was charged."));
     } finally {
       setBuyingTicket(false);
     }
@@ -647,7 +648,7 @@ export function TournamentPage({ ocultoDaLista = false, saveId, petStage, petLin
     } catch (err) {
       setSparResult(null);
       if (typeof seed === 'number' && !forfeit && isFalhaDeRede(err)) setSparRetry({ opp, taps, seed });
-      setSparError(textoDoErro(err, isPt ? 'O treino não aconteceu. Tente de novo.' : "The sparring match didn't happen. Try again."));
+      setSparError(textoDoErro(err, tx('O treino não aconteceu. Tente de novo.', "The sparring match didn't happen. Try again.")));
     } finally {
       setSparFighting(null);
       setSparDuel(null);
@@ -664,9 +665,9 @@ export function TournamentPage({ ocultoDaLista = false, saveId, petStage, petLin
         if (rankFailed) { setRank(null); setRankFailed(false); } else setTiersOpen(true);
       }}
       aria-label={rankFailed
-        ? (isPt ? 'Faixa: não deu para carregar — tentar de novo' : "Tier: couldn't load — try again")
-        : `${isPt ? 'Faixa' : 'Tier'}: ${isPt ? standing!.tier.namePt : standing!.tier.nameEn}`}
-      title={isPt ? 'Faixa' : 'Tier'}
+        ? tx('Faixa: não deu para carregar — tentar de novo', "Tier: couldn't load — try again")
+        : `${tx('Faixa', 'Tier')}: ${isPt ? standing!.tier.namePt : standing!.tier.nameEn}`}
+      title={tx('Faixa', 'Tier')}
       style={{
         width: 48, height: 48, flexShrink: 0, padding: 0, cursor: 'pointer',
         display: 'flex', alignItems: 'center', justifyContent: 'center',
@@ -683,26 +684,20 @@ export function TournamentPage({ ocultoDaLista = false, saveId, petStage, petLin
   /** O "i" ÚNICO da página (R8, 04/10/2026): UM só, no canto superior direito, explicando TUDO — no lugar dos cinco
    *  que havia (requisito, treino, lista pública, faixa…). Os textos antigos viraram seções dele. */
   const infoTip = (
-    <InfoTip language={lang} label={isPt ? 'Sobre o Torneio' : 'About the Tournament'} align="right">
+    <InfoTip language={lang} label={tx('Sobre o Torneio', 'About the Tournament')} align="right">
       <span data-torneio-info>
-        <InfoTipSection title={isPt ? 'Torneio e Arena' : 'Tournament and Arena'}>
-          {isPt
-            ? 'O Torneio é RANQUEADO: o servidor sorteia os oponentes perto da sua faixa. Para escolher quem enfrentar, entre na Arena livre.'
-            : 'The Tournament is RANKED: the server draws opponents near your tier. To pick who you fight, enter the Open Arena.'}
+        <InfoTipSection title={tx('Torneio e Arena', 'Tournament and Arena')}>
+          {tx('O Torneio é RANQUEADO: o servidor sorteia os oponentes perto da sua faixa. Para escolher quem enfrentar, entre na Arena livre.', 'The Tournament is RANKED: the server draws opponents near your tier. To pick who you fight, enter the Open Arena.')}
         </InfoTipSection>
-        <InfoTipSection title={isPt ? 'Faixas' : 'Tiers'}>
+        <InfoTipSection title={tx('Faixas', 'Tiers')}>
           <span style={{ display: 'block' }}>
-            {isPt
-              ? 'A faixa vem dos seus pontos e só sobe: Madeira, Bronze (100), Prata (300), Ouro (700), Platina (1100), Diamante (1500).'
-              : 'Your tier comes from your points and only climbs: Wood, Bronze (100), Silver (300), Gold (700), Platinum (1100), Diamond (1500).'}
+            {tx('A faixa vem dos seus pontos e só sobe: Madeira, Bronze (100), Prata (300), Ouro (700), Platina (1100), Diamante (1500).', 'Your tier comes from your points and only climbs: Wood, Bronze (100), Silver (300), Gold (700), Platinum (1100), Diamond (1500).')}
           </span>
           <span style={{ display: 'block', marginTop: 6 }}>
-            {isPt
-              ? 'Mestre (top 100) e Grão-Mestre (top 20) são lugares da season; sair do top devolve a faixa dos seus pontos.'
-              : 'Master (top 100) and Grandmaster (top 20) are season seats; dropping out of the top returns you to the tier your points give.'}
+            {tx('Mestre (top 100) e Grão-Mestre (top 20) são lugares da season; sair do top devolve a faixa dos seus pontos.', 'Master (top 100) and Grandmaster (top 20) are season seats; dropping out of the top returns you to the tier your points give.')}
           </span>
         </InfoTipSection>
-        <InfoTipSection title={isPt ? 'Desafiar' : 'Challenge'}>
+        <InfoTipSection title={tx('Desafiar', 'Challenge')}>
           {!rankedAberto
             ? (
               <span data-torneio-social>
@@ -714,10 +709,8 @@ export function TournamentPage({ ocultoDaLista = false, saveId, petStage, petLin
             : (
               <span data-torneio-aviso-publico>
                 {ocultoDaLista
-                  ? (isPt ? 'Você está oculto da lista pública.' : "You're hidden from the public list.")
-                  : (isPt
-                    ? 'Seu apelido e seu Soulmon aparecem numa lista pública de jogadores do Torneio.'
-                    : 'Your nickname and your Soulmon show up on a public list of Tournament players.')}
+                  ? tx('Você está oculto da lista pública.', "You're hidden from the public list.")
+                  : tx('Seu apelido e seu Soulmon aparecem numa lista pública de jogadores do Torneio.', 'Your nickname and your Soulmon show up on a public list of Tournament players.')}
                 {' '}
                 {isPt
                   ? 'Há um limite de partidas por dia; perder também rende Honra. Vencer quem está acima de você no ranking rende mais pontos; vencer quem está bem abaixo, ou o mesmo oponente de novo, rende menos. ' + 'Sem oponentes, três NPCs treinam com você, sem gastar partida.'
@@ -726,31 +719,23 @@ export function TournamentPage({ ocultoDaLista = false, saveId, petStage, petLin
             )}
         </InfoTipSection>
         <span data-torcida-legenda style={{ display: 'block' }}>
-          <InfoTipSection title={isPt ? 'Luta e treino' : 'Fighting and training'}>
-            {isPt
-              ? 'Os Soulmons lutam sozinhos. Toque na tela (ou no mascote) para torcer: a barra de cheer enche e dá energia ao seu Soulmon, que solta o especial.'
-              : 'The Soulmons fight on their own. Tap the screen (or the mascot) to cheer: the cheer bar fills and feeds your Soulmon energy, then it unleashes its special.'}
+          <InfoTipSection title={tx('Luta e treino', 'Fighting and training')}>
+            {tx('Os Soulmons lutam sozinhos. Toque na tela (ou no mascote) para torcer: a barra de cheer enche e dá energia ao seu Soulmon, que solta o especial.', 'The Soulmons fight on their own. Tap the screen (or the mascot) to cheer: the cheer bar fills and feeds your Soulmon energy, then it unleashes its special.')}
           </InfoTipSection>
         </span>
-        <InfoTipSection title={isPt ? 'Treino' : 'Sparring'}>
+        <InfoTipSection title={tx('Treino', 'Sparring')}>
           {isPt
             ? `A aba Treino é amistosa: você enfrenta jogadores de Vínculo parecido, sem mexer na posição nem gastar partida. Todo dia você ganha 1 ticket grátis: ${TREINO_TICKET_MATCHES} partidas com Honra (vencer rende de 1 a ${SPAR_HONOR_MAX}, até ${SPAR_HONOR_DAILY_CAP} de Honra por dia). Para jogar mais, o ticket extra custa ${TREINO_EXTRA_TICKET_BITS} Bits e dá +${TREINO_TICKET_MATCHES} partidas sem Honra (até ${TREINO_EXTRA_TICKETS_MAX} por dia). Dá para sortear outros oponentes quantas vezes quiser.`
             : `The Sparring tab is friendly: you face players of a similar Bond, without touching your rank or using a match. Every day you get 1 free ticket: ${TREINO_TICKET_MATCHES} matches with Honor (a win earns 1 to ${SPAR_HONOR_MAX}, up to ${SPAR_HONOR_DAILY_CAP} Honor a day). To play more, an extra ticket costs ${TREINO_EXTRA_TICKET_BITS} Bits and gives +${TREINO_TICKET_MATCHES} matches without Honor (up to ${TREINO_EXTRA_TICKETS_MAX} a day). You can draw new opponents as often as you like.`}
         </InfoTipSection>
-        <InfoTipSection title={isPt ? 'Missões' : 'Missions'}>
-          {isPt
-            ? 'Três missões por semana, pagas em Honra. Contam partidas e jogo, nunca quantidade de tarefas.'
-            : 'Three missions a week, paid in Honor. They count matches and play, never the number of tasks.'}
+        <InfoTipSection title={tx('Missões', 'Missions')}>
+          {tx('Três missões por semana, pagas em Honra. Contam partidas e jogo, nunca quantidade de tarefas.', 'Three missions a week, paid in Honor. They count matches and play, never the number of tasks.')}
         </InfoTipSection>
-        <InfoTipSection title={isPt ? 'Honra' : 'Honor'}>
-          {isPt
-            ? 'A Honra só vem do Torneio e só compra cosmético, no Mercado (aba Honra) — nenhuma vantagem de luta.'
-            : 'Honor only comes from the Tournament and only buys cosmetics, at the Market (Honor tab) — no fighting advantage.'}
+        <InfoTipSection title={tx('Honra', 'Honor')}>
+          {tx('A Honra só vem do Torneio e só compra cosmético, no Mercado (aba Honra) — nenhuma vantagem de luta.', 'Honor only comes from the Tournament and only buys cosmetics, at the Market (Honor tab) — no fighting advantage.')}
         </InfoTipSection>
-        <InfoTipSection title={isPt ? 'Molduras' : 'Frames'} last>
-          {isPt
-            ? 'Na folha das faixas você escolhe a moldura do seu avatar: as do ranking, as da loja, as de conquistas e eventos. É só enfeite, sem vantagem.'
-            : 'In the tiers sheet you pick your avatar frame: ranking frames, shop frames, achievement and event frames. Decoration only, no advantage.'}
+        <InfoTipSection title={tx('Molduras', 'Frames')} last>
+          {tx('Na folha das faixas você escolhe a moldura do seu avatar: as do ranking, as da loja, as de conquistas e eventos. É só enfeite, sem vantagem.', 'In the tiers sheet you pick your avatar frame: ranking frames, shop frames, achievement and event frames. Decoration only, no advantage.')}
         </InfoTipSection>
       </span>
     </InfoTip>
@@ -770,8 +755,8 @@ export function TournamentPage({ ocultoDaLista = false, saveId, petStage, petLin
         oppStage={training.stray ? undefined : petStage}
         petStage={petStage}
         skills={skills}
-        petName={isPt ? 'Você' : 'You'}
-        oppName={training.stray ? wildFoeLabel(training.stray.stage, isPt) : training.npc ? (isPt ? training.npc.namePt : training.npc.nameEn) : (isPt ? 'Sombra de treino' : 'Training shadow')}
+        petName={tx('Você', 'You')}
+        oppName={training.stray ? wildFoeLabel(training.stray.stage, isPt) : training.npc ? (isPt ? training.npc.namePt : training.npc.nameEn) : tx('Sombra de treino', 'Training shadow')}
         isPt={isPt}
         onDone={taps => {
           const w = simulatePvp({ me: training.me, opp: training.opp, seed: training.seed, taps }).winner;
@@ -802,7 +787,7 @@ export function TournamentPage({ ocultoDaLista = false, saveId, petStage, petLin
         // O elemento do rival vem do SAVE dele (o servidor calcula `fx.elBasica` com `petElementDeSave`), não do perfil público,
         // que só se atualiza quando ele abre o app (dono, 30/10/2026: amigo apareceu com elemento diferente do próprio Soulmon).
         oppElement={duel.oppSide.fx?.elBasica ?? opponentElementFor(duel.opp)}
-        petName={isPt ? 'Você' : 'You'}
+        petName={tx('Você', 'You')}
         oppName={duel.opp.petName || duel.opp.name}
         oppEspecialNome={duel.opp.especialNome}
         isPt={isPt}
@@ -826,7 +811,7 @@ export function TournamentPage({ ocultoDaLista = false, saveId, petStage, petLin
         petStage={petStage}
         skills={skills}
         oppElement={sparDuel.oppSide.fx?.elBasica ?? opponentElementFor(sparDuel.opp)}
-        petName={isPt ? 'Você' : 'You'}
+        petName={tx('Você', 'You')}
         oppName={sparDuel.opp.petName || sparDuel.opp.name}
         oppEspecialNome={sparDuel.opp.especialNome}
         isPt={isPt}
@@ -854,11 +839,11 @@ export function TournamentPage({ ocultoDaLista = false, saveId, petStage, petLin
         </p>
         {/* 18/11/2026 (dono): o tempo da temporada mora NESTA linha (Rank · faltam N dias · Honra), para ganhar espaço no topo. */}
         <span data-torneio-temporada style={{ ...sm2Hint, flex: 1, minWidth: 0, margin: 0, textAlign: 'right' }}>{fechado
-          ? (isPt ? 'Temporada começa 02/12' : 'Season starts Dec 2')
-          : <>{isPt ? 'Temporada' : 'Season'}: {seasonDaysLabel(new Date(), isPt ? 'pt-BR' : 'en-US')}</>}</span>
+          ? tx('Temporada começa 02/12', 'Season starts Dec 2')
+          : <>{tx('Temporada', 'Season')}: {seasonDaysLabel(new Date(), isPt ? 'pt-BR' : 'en-US')}</>}</span>
         <span
-          title={isPt ? 'Honra — só compra os prêmios do Torneio' : 'Honor — only buys Tournament rewards'}
-          aria-label={`${isPt ? 'Honra' : 'Honor'}: ${emblems}`}
+          title={tx('Honra — só compra os prêmios do Torneio', 'Honor — only buys Tournament rewards')}
+          aria-label={`${tx('Honra', 'Honor')}: ${emblems}`}
           style={{ display: 'flex', alignItems: 'center', gap: 4, flexShrink: 0, minHeight: 28 }}
         >
           <HonorIcon size={20} />
@@ -868,20 +853,20 @@ export function TournamentPage({ ocultoDaLista = false, saveId, petStage, petLin
 
       {/* VER RANKING (18/11/2026, dono): no lugar das pílulas "Temporada atual" e "Última temporada"; elas moram DENTRO do modal. */}
       <BotaoEspecial variant="ranking" data-torneio-ver-ranking aria-haspopup="dialog" onClick={() => setHistOpen(true)}>
-        {isPt ? 'Ver ranking' : 'See ranking'}
+        {tx('Ver ranking', 'See ranking')}
       </BotaoEspecial>
 
-      <RankingModal open={histOpen} title={isPt ? 'Ranking' : 'Leaderboard'} onClose={() => setHistOpen(false)} language={lang}>
+      <RankingModal open={histOpen} title={tx('Ranking', 'Leaderboard')} onClose={() => setHistOpen(false)} language={lang}>
         <div data-torneio-historico style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           <div data-torneio-pilulas style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'stretch' }}>
             <div data-torneio-posicao-atual style={{ ...sm2Tag, minHeight: 44, padding: '0 12px', flexWrap: 'wrap', justifyContent: 'center', color: 'var(--sm2-ink)' }}>
               <Icon name="emoji_events" size={20} tone="muted" />
-              <span>{isPt ? 'Temporada atual' : 'Current season'}</span>
+              <span>{tx('Temporada atual', 'Current season')}</span>
               <span className="sm2-num" style={{ fontWeight: 600 }}>{myPlace !== null ? placeLabel(myPlace, lang) : '—'}</span>
             </div>
             <div data-torneio-ultima-temporada style={{ ...sm2Tag, marginLeft: 'auto', minHeight: 44, padding: '0 12px', flexWrap: 'wrap', justifyContent: 'center', color: 'var(--sm2-ink)' }}>
               <Icon name="emoji_events" size={20} tone={histView.lastPlace !== null && histView.lastPlace <= 3 ? 'gold' : 'muted'} fill={histView.lastPlace !== null && histView.lastPlace <= 3 ? 1 : 0} />
-              <span>{isPt ? 'Última temporada' : 'Last season'}</span>
+              <span>{tx('Última temporada', 'Last season')}</span>
               <span className="sm2-num" style={{ fontWeight: 600 }}>{histView.lastPlace !== null ? placeLabel(histView.lastPlace, lang) : '—'}</span>
             </div>
           </div>
@@ -889,7 +874,7 @@ export function TournamentPage({ ocultoDaLista = false, saveId, petStage, petLin
             <div data-torneio-melhor style={{ ...cardStyle, display: 'flex', alignItems: 'center', gap: 12, padding: 12 }}>
               <Icon name="emoji_events" size={32} tone="gold" fill={1} />
               <div style={{ flex: 1, minWidth: 0 }}>
-                <p style={{ ...sm2Hint, margin: 0 }}>{isPt ? 'Melhor colocação (últimos 120 dias)' : 'Best placement (last 120 days)'}</p>
+                <p style={{ ...sm2Hint, margin: 0 }}>{tx('Melhor colocação (últimos 120 dias)', 'Best placement (last 120 days)')}</p>
                 <p style={{ ...sm2Text, margin: 0, fontWeight: 600 }}>
                   <span className="sm2-num">{placeLabel(histView.best.place, lang)}</span> · {seasonMonthLabel(histView.best.season, lang)}
                 </p>
@@ -898,7 +883,7 @@ export function TournamentPage({ ocultoDaLista = false, saveId, petStage, petLin
           )}
           {histView.seasons.length === 0 ? (
             <p data-torneio-historico-vazio style={{ ...sm2Hint, margin: 0, textAlign: 'center', padding: '12px 0' }}>
-              {isPt ? 'Nenhuma temporada encerrada ainda. Quando o mês virar, sua colocação aparece aqui.' : 'No finished seasons yet. When the month turns, your placement shows up here.'}
+              {tx('Nenhuma temporada encerrada ainda. Quando o mês virar, sua colocação aparece aqui.', 'No finished seasons yet. When the month turns, your placement shows up here.')}
             </p>
           ) : (
             <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -914,7 +899,7 @@ export function TournamentPage({ ocultoDaLista = false, saveId, petStage, petLin
           {rank && rank.length > 0 && (
             <>
               <p style={{ ...sm2Hint, margin: 0, fontWeight: 500, letterSpacing: '.06em', textTransform: 'uppercase' }}>
-                {isPt ? 'Ranking da season · pontos da temporada' : 'Season ranking · season points'}
+                {tx('Ranking da season · pontos da temporada', 'Season ranking · season points')}
               </p>
               {renderRankCard(rankRows)}
             </>
@@ -952,17 +937,15 @@ export function TournamentPage({ ocultoDaLista = false, saveId, petStage, petLin
       {/* D-58 (19/10/2026): o botão "Train" saiu — o Torneio é só de lutas. O treino contra os desafiantes NPC (`startTraining(npc)`)
           continua na lista vazia de oponentes. */}
       {pvpAberto && (
-        <div role="radiogroup" data-torneio-abas aria-label={isPt ? 'Modo do Torneio' : 'Tournament mode'} style={{ display: 'flex', gap: 8 }}>
-          <BotaoEspecial variant="pvp" role="radio" aria-checked={tab === 'ranked'} data-especial-state={tab === 'ranked' ? 'pressed' : undefined} onClick={() => setTab('ranked')} style={{ flex: 1, minWidth: 0 }}>{isPt ? 'Ranqueada' : 'Ranked'}</BotaoEspecial>
-          <BotaoEspecial variant="pve" role="radio" aria-checked={tab === 'sparring'} data-especial-state={tab === 'sparring' ? 'pressed' : undefined} onClick={() => setTab('sparring')} style={{ flex: 1, minWidth: 0 }}>{isPt ? 'Treino' : 'Sparring'}</BotaoEspecial>
+        <div role="radiogroup" data-torneio-abas aria-label={tx('Modo do Torneio', 'Tournament mode')} style={{ display: 'flex', gap: 8 }}>
+          <BotaoEspecial variant="pvp" role="radio" aria-checked={tab === 'ranked'} data-especial-state={tab === 'ranked' ? 'pressed' : undefined} onClick={() => setTab('ranked')} style={{ flex: 1, minWidth: 0 }}>{tx('Ranqueada', 'Ranked')}</BotaoEspecial>
+          <BotaoEspecial variant="pve" role="radio" aria-checked={tab === 'sparring'} data-especial-state={tab === 'sparring' ? 'pressed' : undefined} onClick={() => setTab('sparring')} style={{ flex: 1, minWidth: 0 }}>{tx('Treino', 'Sparring')}</BotaoEspecial>
         </div>
       )}
 
       {pvpAberto && tab === 'ranked' && fechado && (
         <p data-torneio-fechado role="status" style={{ ...cardStyle, ...sm2Text, margin: 0, padding: 14 }}>
-          {isPt
-            ? 'A Ranqueada volta em 02/12 às 00:01 (horário de Brasília). O Treino segue aberto.'
-            : 'Ranked returns Dec 2 at 00:01 (Brasília time). Sparring stays open.'}
+          {tx('A Ranqueada volta em 02/12 às 00:01 (horário de Brasília). O Treino segue aberto.', 'Ranked returns Dec 2 at 00:01 (Brasília time). Sparring stays open.')}
         </p>
       )}
 
@@ -971,7 +954,7 @@ export function TournamentPage({ ocultoDaLista = false, saveId, petStage, petLin
           <div style={{ display: 'flex', alignItems: 'center', gap: 4, margin: '-8px 0' }}>
             <p className="sm2-num" style={{ ...sm2Hint, flex: 1, minWidth: 0 }}>
               {matchesLeft === null
-                ? (isPt ? 'Partidas de hoje: não deu para consultar' : "Today's matches: couldn't check")
+                ? tx('Partidas de hoje: não deu para consultar', "Today's matches: couldn't check")
                 : (isPt
                   ? `${matchesLeft} ${matchesLeft === 1 ? 'partida restante' : 'partidas restantes'} hoje`
                   : `${matchesLeft} ${matchesLeft === 1 ? 'match' : 'matches'} left today`)}
@@ -985,7 +968,7 @@ export function TournamentPage({ ocultoDaLista = false, saveId, petStage, petLin
           )}
           {matchRetry && (
             <button type="button" onClick={() => { void resolveMatch(matchRetry.opp, matchRetry.taps, false, matchRetry.seed); }} style={{ ...sm2Button('outline'), width: '100%', maxWidth: 200 }}>
-              {isPt ? 'Tentar de novo' : 'Try again'}
+              {tx('Tentar de novo', 'Try again')}
             </button>
           )}
 
@@ -993,7 +976,7 @@ export function TournamentPage({ ocultoDaLista = false, saveId, petStage, petLin
           {opponents === null && (
             <p role="status" style={{ ...sm2Hint, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, padding: '24px 0' }}>
               <Icon name="sync" size={24} tone="primary" className="animate-spin" />
-              {isPt ? 'Procurando oponentes…' : 'Looking for opponents…'}
+              {tx('Procurando oponentes…', 'Looking for opponents…')}
             </p>
           )}
 
@@ -1012,7 +995,7 @@ export function TournamentPage({ ocultoDaLista = false, saveId, petStage, petLin
                   {isPt ? n.namePt : n.nameEn}
                 </p>
                 <p className="sm2-num" style={{ ...sm2Hint, marginTop: 2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                  {isPt ? 'Treino' : 'Training'} · {getStageLevel(petStage)}
+                  {tx('Treino', 'Training')} · {getStageLevel(petStage)}
                 </p>
               </div>
               <button
@@ -1021,7 +1004,7 @@ export function TournamentPage({ ocultoDaLista = false, saveId, petStage, petLin
                 aria-label={isPt ? `Desafiar ${n.namePt} (treino, sem prêmio)` : `Fight — challenge ${n.nameEn} (training, no reward)`}
                 style={{ ...sm2Button('primary', false, 'sm', { wide: true }), flexShrink: 0, minWidth: 96 }}
               >
-                {isPt ? 'Desafiar' : 'Fight'}
+                {tx('Desafiar', 'Fight')}
               </button>
             </div>
           ))}
@@ -1035,10 +1018,10 @@ export function TournamentPage({ ocultoDaLista = false, saveId, petStage, petLin
               </RetratoRedondo>
               <div style={{ flex: 1, minWidth: 0 }}>
                 <p style={{ ...sm2Text, margin: 0, fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{wildFoeLabel(stray.stage, isPt)}</p>
-                <p className="sm2-num" style={{ ...sm2Hint, marginTop: 2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{isPt ? 'Treino' : 'Training'} · {getStageLevel(petStage)}</p>
+                <p className="sm2-num" style={{ ...sm2Hint, marginTop: 2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{tx('Treino', 'Training')} · {getStageLevel(petStage)}</p>
               </div>
-              <button type="button" onClick={() => { requireAwake('arena.torneio', () => startTraining(undefined, stray)); }} aria-label={isPt ? 'Desafiar o Soulmon desgarrado (treino, sem prêmio)' : 'Fight — challenge the Stray Soulmon (training, no reward)'} style={{ ...sm2Button('primary', false, 'sm', { wide: true }), flexShrink: 0, minWidth: 96 }}>
-                {isPt ? 'Desafiar' : 'Fight'}
+              <button type="button" onClick={() => { requireAwake('arena.torneio', () => startTraining(undefined, stray)); }} aria-label={tx('Desafiar o Soulmon desgarrado (treino, sem prêmio)', 'Fight — challenge the Stray Soulmon (training, no reward)')} style={{ ...sm2Button('primary', false, 'sm', { wide: true }), flexShrink: 0, minWidth: 96 }}>
+                {tx('Desafiar', 'Fight')}
               </button>
             </div>
           )}
@@ -1048,13 +1031,13 @@ export function TournamentPage({ ocultoDaLista = false, saveId, petStage, petLin
             <div role="status" style={{ ...cardStyle, display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: 8, padding: 12 }}>
               <Icon name="cloud_off" size={48} tone="muted" />
               <p style={{ ...sm2Text, margin: 0 }}>
-                {isPt ? 'Não deu para carregar os oponentes.' : "Couldn't load the opponents."}
+                {tx('Não deu para carregar os oponentes.', "Couldn't load the opponents.")}
               </p>
               <p style={sm2Hint}>
-                {isPt ? 'Pode ser a sua conexão.' : 'It may be your connection.'}
+                {tx('Pode ser a sua conexão.', 'It may be your connection.')}
               </p>
               <button type="button" onClick={() => loadOpponents()} style={{ ...sm2Button('outline'), width: '100%', maxWidth: 200 }}>
-                {isPt ? 'Tentar de novo' : 'Try again'}
+                {tx('Tentar de novo', 'Try again')}
               </button>
             </div>
           )}
@@ -1074,9 +1057,9 @@ export function TournamentPage({ ocultoDaLista = false, saveId, petStage, petLin
                 disabled={blocked || fighting !== null}
                 busy={fighting === o.id}
                 onAction={() => { requireAwake('arena.torneio', () => { void fight(o); }); }}
-                actionLabel={isPt ? 'Desafiar' : 'Fight'}
+                actionLabel={tx('Desafiar', 'Fight')}
                 actionAriaLabel={blocked
-                  ? (isPt ? 'Desafiar — sem partidas restantes hoje' : 'Fight — no matches left today')
+                  ? tx('Desafiar — sem partidas restantes hoje', 'Fight — no matches left today')
                   : (isPt ? `Desafiar ${o.name}` : `Fight — challenge ${o.name}`)}
               />
             );
@@ -1089,7 +1072,7 @@ export function TournamentPage({ ocultoDaLista = false, saveId, petStage, petLin
               disabled={rerolling || fighting !== null}
               spinning={rerolling}
               onClick={rerollOpponents}
-              label={isPt ? 'Sortear outros 3 oponentes' : 'Draw 3 new opponents'}
+              label={tx('Sortear outros 3 oponentes', 'Draw 3 new opponents')}
             />
           )}
         </div>
@@ -1107,7 +1090,7 @@ export function TournamentPage({ ocultoDaLista = false, saveId, petStage, petLin
           {tickets && (
             <div data-treino-tickets style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
               <p data-treino-contador className="sm2-num" style={{ ...sm2Text, margin: 0, fontWeight: 500 }}>
-                {isPt ? 'Partidas com Honra hoje' : 'Matches with Honor today'}: {Math.min(TREINO_TICKET_MATCHES, tickets.played)}/{TREINO_TICKET_MATCHES}
+                {tx('Partidas com Honra hoje', 'Matches with Honor today')}: {Math.min(TREINO_TICKET_MATCHES, tickets.played)}/{TREINO_TICKET_MATCHES}
               </p>
               {tickets.honorLeft === 0 && tickets.left > 0 && (
                 <p data-treino-extras style={{ ...sm2Hint, margin: 0 }}>
@@ -1118,8 +1101,8 @@ export function TournamentPage({ ocultoDaLista = false, saveId, petStage, petLin
                 <div data-treino-oferta style={{ ...cardStyle, display: 'flex', flexDirection: 'column', gap: 8, padding: 12 }}>
                   <p style={{ ...sm2Text, margin: 0 }}>
                     {tickets.canBuy
-                      ? (isPt ? 'As partidas de hoje acabaram. Se quiser jogar mais, dá para pegar um ticket extra.' : "Today's matches are done. If you want to play more, you can get an extra ticket.")
-                      : (isPt ? 'Você usou todos os tickets de hoje. Amanhã tem um novo, grátis.' : "You used all of today's tickets. A new free one comes tomorrow.")}
+                      ? tx('As partidas de hoje acabaram. Se quiser jogar mais, dá para pegar um ticket extra.', "Today's matches are done. If you want to play more, you can get an extra ticket.")
+                      : tx('Você usou todos os tickets de hoje. Amanhã tem um novo, grátis.', "You used all of today's tickets. A new free one comes tomorrow.")}
                   </p>
                   {tickets.canBuy && (
                     <>
@@ -1143,28 +1126,28 @@ export function TournamentPage({ ocultoDaLista = false, saveId, petStage, petLin
           )}
           {sparRetry && (
             <button type="button" onClick={() => { void resolveSpar(sparRetry.opp, sparRetry.taps, false, sparRetry.seed); }} style={{ ...sm2Button('outline'), width: '100%', maxWidth: 200 }}>
-              {isPt ? 'Tentar de novo' : 'Try again'}
+              {tx('Tentar de novo', 'Try again')}
             </button>
           )}
           {sparOpps === null && (
             <p role="status" style={{ ...sm2Hint, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, padding: '24px 0' }}>
               <Icon name="sync" size={24} tone="primary" className="animate-spin" />
-              {isPt ? 'Procurando parceiros de treino…' : 'Looking for sparring partners…'}
+              {tx('Procurando parceiros de treino…', 'Looking for sparring partners…')}
             </p>
           )}
           {sparFailed && (
             <div role="status" style={{ ...cardStyle, display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: 8, padding: 12 }}>
               <Icon name="cloud_off" size={24} tone="muted" />
-              <p style={{ ...sm2Text, margin: 0 }}>{isPt ? 'Não deu para carregar o treino.' : "Couldn't load sparring."}</p>
-              <p style={sm2Hint}>{isPt ? 'Pode ser a sua conexão.' : 'It may be your connection.'}</p>
+              <p style={{ ...sm2Text, margin: 0 }}>{tx('Não deu para carregar o treino.', "Couldn't load sparring.")}</p>
+              <p style={sm2Hint}>{tx('Pode ser a sua conexão.', 'It may be your connection.')}</p>
               <button type="button" onClick={() => { setSparOpps(null); loadSpar(); }} style={{ ...sm2Button('outline'), width: '100%', maxWidth: 200 }}>
-                {isPt ? 'Tentar de novo' : 'Try again'}
+                {tx('Tentar de novo', 'Try again')}
               </button>
             </div>
           )}
           {sparOpps?.length === 0 && !sparFailed && (
             <p data-treino-vazio style={{ ...sm2Hint, textAlign: 'center', padding: '12px 0' }}>
-              {isPt ? 'Ninguém para treinar agora. Tente de novo daqui a pouco.' : 'No one to practise with right now. Try again in a little while.'}
+              {tx('Ninguém para treinar agora. Tente de novo daqui a pouco.', 'No one to practise with right now. Try again in a little while.')}
             </p>
           )}
           {sparOpps?.map(o => {
@@ -1180,7 +1163,7 @@ export function TournamentPage({ ocultoDaLista = false, saveId, petStage, petLin
                 disabled={locked}
                 busy={sparFighting === o.id}
                 onAction={() => { requireAwake('arena.torneio', () => { void fightSpar(o); }); }}
-                actionLabel={isPt ? 'Treinar' : 'Spar'}
+                actionLabel={tx('Treinar', 'Spar')}
                 actionAriaLabel={isPt ? `Treinar com ${o.name}` : `Spar with ${o.name}`}
               />
             );
@@ -1191,7 +1174,7 @@ export function TournamentPage({ ocultoDaLista = false, saveId, petStage, petLin
               buttonProps={{ 'data-treino-refresh': true }}
               disabled={sparFighting !== null}
               onClick={() => { setSparOpps(null); loadSpar(); }}
-              label={isPt ? 'Sortear outros 5 oponentes' : 'Draw 5 new opponents'}
+              label={tx('Sortear outros 5 oponentes', 'Draw 5 new opponents')}
             />
           )}
         </div>
@@ -1202,12 +1185,12 @@ export function TournamentPage({ ocultoDaLista = false, saveId, petStage, petLin
           progresso de antes (a faixa vem ANTES do ranking, só sobe); só mudou
           de lugar. Voltar = seta no topo ESQUERDO (padrão B6/I3). */}
       {tiersOpen && (
-        <TorneioPanel label={isPt ? 'Faixas do Torneio' : 'Tournament tiers'} title={isPt ? 'Faixas' : 'Tiers'} backLabel={isPt ? 'Voltar' : 'Back'} onClose={() => setTiersOpen(false)}>
+        <TorneioPanel label={tx('Faixas do Torneio', 'Tournament tiers')} title={tx('Faixas', 'Tiers')} backLabel={tx('Voltar', 'Back')} onClose={() => setTiersOpen(false)}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           {rank === null && (
             <p role="status" style={{ ...sm2Hint, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, padding: '24px 0' }}>
               <Icon name="sync" size={24} tone="primary" className="animate-spin" />
-              {isPt ? 'Carregando o ranking…' : 'Loading the ranking…'}
+              {tx('Carregando o ranking…', 'Loading the ranking…')}
             </p>
           )}
 
@@ -1215,14 +1198,14 @@ export function TournamentPage({ ocultoDaLista = false, saveId, petStage, petLin
             <div role="status" style={{ ...cardStyle, display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: 8, padding: 12 }}>
               <Icon name="cloud_off" size={48} tone="muted" />
               <p style={{ ...sm2Text, margin: 0 }}>
-                {isPt ? 'Não deu para carregar o ranking.' : "Couldn't load the ranking."}
+                {tx('Não deu para carregar o ranking.', "Couldn't load the ranking.")}
               </p>
               <button
                 type="button"
                 onClick={() => { setRank(null); setRankFailed(false); }}
                 style={{ ...sm2Button('outline'), width: '100%', maxWidth: 200 }}
               >
-                {isPt ? 'Tentar de novo' : 'Try again'}
+                {tx('Tentar de novo', 'Try again')}
               </button>
             </div>
           )}
@@ -1233,7 +1216,7 @@ export function TournamentPage({ ocultoDaLista = false, saveId, petStage, petLin
               o que ele acumula e nunca desce porque outra pessoa jogou mais. */}
           {standing && !rankFailed && (
             <div style={{ ...cardStyle, padding: 12, display: 'flex', flexDirection: 'column', gap: 8 }}>
-              <p style={sm2Hint}>{isPt ? 'Sua faixa' : 'Your tier'}</p>
+              <p style={sm2Hint}>{tx('Sua faixa', 'Your tier')}</p>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                 <TierMark id={standing.tier.id} size={32} state="current" place={standing.place} />
                 {/* O nome da faixa em Cinzel 16 (canvas): a Silkscreen é a voz
@@ -1245,7 +1228,7 @@ export function TournamentPage({ ocultoDaLista = false, saveId, petStage, petLin
 
               {/* As faixas em fila (R8: seis de pontos + os dois lugares de topo; mock aprovado): as já passadas em
                   ouro, a atual em ciano, as próximas em `muted`. Só sobe. */}
-              <ol aria-label={isPt ? 'Faixas do Torneio' : 'Tournament tiers'} style={{ display: 'flex', justifyContent: 'space-between', gap: 4, listStyle: 'none', margin: 0, padding: 0 }}>
+              <ol aria-label={tx('Faixas do Torneio', 'Tournament tiers')} style={{ display: 'flex', justifyContent: 'space-between', gap: 4, listStyle: 'none', margin: 0, padding: 0 }}>
                 {TOURNAMENT_LADDER.map((t, mine) => {
                   const idx = TOURNAMENT_LADDER.findIndex(x => x.id === standing.tier.id);
                   const on = mine === idx;
@@ -1268,7 +1251,7 @@ export function TournamentPage({ ocultoDaLista = false, saveId, petStage, petLin
               </ol>
 
               {/* Progresso DENTRO da faixa, em `gold-fill` — só sobe. */}
-              <PixelMeter ratio={standing.progress} tone="gold" height={12} label={isPt ? 'Progresso na faixa' : 'Tier progress'} />
+              <PixelMeter ratio={standing.progress} tone="gold" height={12} label={tx('Progresso na faixa', 'Tier progress')} />
 
               <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
                 <p className="sm2-num" style={{ ...sm2Hint, flex: 1, minWidth: 0, margin: 0 }}>
@@ -1278,7 +1261,7 @@ export function TournamentPage({ ocultoDaLista = false, saveId, petStage, petLin
                         : `${faixaPontosTexto(standing, myLifetime, false)} (tier points; only wins add)`)
                     : standing.seat
                       ? (isPt ? `Lugar da season: #${standing.place}` : `Season seat: #${standing.place}`)
-                      : (isPt ? 'Top 100 da season = Mestre · top 20 = Grão-Mestre' : 'Season top 100 = Master · top 20 = Grandmaster')}
+                      : tx('Top 100 da season = Mestre · top 20 = Grão-Mestre', 'Season top 100 = Master · top 20 = Grandmaster')}
                 </p>
               </div>
             </div>
@@ -1288,18 +1271,18 @@ export function TournamentPage({ ocultoDaLista = false, saveId, petStage, petLin
           {onEquipFrame && !rankFailed && (
             <button type="button" data-frame-open onClick={() => setFramesOpen(true)} style={{ ...sm2Button('outline'), width: '100%' }}>
               <Icon name="palette" size={20} />
-              {isPt ? 'Moldura' : 'Frame'}
+              {tx('Moldura', 'Frame')}
             </button>
           )}
 
           {rank && rank.length > 0 && (
             <p style={{ ...sm2Hint, marginTop: 4, fontWeight: 500, letterSpacing: '.06em', textTransform: 'uppercase' }}>
-              {isPt ? 'Ranking da season · pontos da temporada' : 'Season ranking · season points'}
+              {tx('Ranking da season · pontos da temporada', 'Season ranking · season points')}
             </p>
           )}
           {rank && rank.length === 0 && !rankFailed && (
             <p style={{ ...sm2Hint, textAlign: 'center', padding: '24px 0' }}>
-              {isPt ? 'A season ainda não tem placar. Jogue a primeira partida.' : 'The season has no scores yet. Play the first match.'}
+              {tx('A season ainda não tem placar. Jogue a primeira partida.', 'The season has no scores yet. Play the first match.')}
             </p>
           )}
 
@@ -1313,7 +1296,7 @@ export function TournamentPage({ ocultoDaLista = false, saveId, petStage, petLin
 
           {rank && myIndex >= 0 && rank.length > visibleRank.length && (
             <BotaoEspecial variant="ranking" data-torneio-ranking-inteiro onClick={() => setHistOpen(true)}>
-              {isPt ? 'Ver a season inteira' : 'See the whole season'}
+              {tx('Ver a season inteira', 'See the whole season')}
             </BotaoEspecial>
           )}
         </div>
@@ -1321,7 +1304,7 @@ export function TournamentPage({ ocultoDaLista = false, saveId, petStage, petLin
       )}
 
       {framesOpen && onEquipFrame && (
-        <TorneioPanel label={isPt ? 'Moldura do avatar' : 'Avatar frame'} title={isPt ? 'Moldura' : 'Frame'} backLabel={isPt ? 'Voltar' : 'Back'} onClose={() => setFramesOpen(false)}>
+        <TorneioPanel label={tx('Moldura do avatar', 'Avatar frame')} title={tx('Moldura', 'Frame')} backLabel={tx('Voltar', 'Back')} onClose={() => setFramesOpen(false)}>
           <FrameSelector
             ctx={frameCtx}
             equipped={myFrame.id}
@@ -1337,11 +1320,11 @@ export function TournamentPage({ ocultoDaLista = false, saveId, petStage, petLin
 
       {trainingOutcome !== null && (
         <RitualDialog
-          label={isPt ? 'Treino' : 'Training'}
+          label={tx('Treino', 'Training')}
           onClose={() => setTrainingOutcome(null)}
           zIndex={400}
           maxWidth={320}
-          cristal={{ title: <span data-treino-resultado>{trainingOutcome === 'win' ? (isPt ? 'Treino vencido' : 'Training won') : trainingOutcome === 'draw' ? (isPt ? 'Treino empatado' : 'Training drawn') : (isPt ? 'Treino perdido' : 'Training lost')}</span> }}
+          cristal={{ title: <span data-treino-resultado>{trainingOutcome === 'win' ? tx('Treino vencido', 'Training won') : trainingOutcome === 'draw' ? tx('Treino empatado', 'Training drawn') : tx('Treino perdido', 'Training lost')}</span> }}
           style={{ alignItems: 'center', textAlign: 'center', gap: 10 }}
         >
           {trainingEssence && trainingOutcome === 'win' ? (
@@ -1351,20 +1334,20 @@ export function TournamentPage({ ocultoDaLista = false, saveId, petStage, petLin
               <span className="sm2-num" style={{ fontWeight: 600 }}>×{trainingEssence.qty}</span>
             </div>
           ) : null}
-          <p style={sm2Hint}>{trainingEssence && trainingOutcome === 'win' ? (isPt ? 'Sem Bits e sem custo.' : 'No Bits, no cost.') : (isPt ? 'Sem prêmio e sem custo.' : 'No reward, no cost.')}</p>
+          <p style={sm2Hint}>{trainingEssence && trainingOutcome === 'win' ? tx('Sem Bits e sem custo.', 'No Bits, no cost.') : tx('Sem prêmio e sem custo.', 'No reward, no cost.')}</p>
           <button type="button" onClick={() => setTrainingOutcome(null)} style={{ ...sm2Button('primary'), width: '100%', maxWidth: 260 }}>
-            {isPt ? 'Continuar' : 'Continue'}
+            {tx('Continuar', 'Continue')}
           </button>
         </RitualDialog>
       )}
 
       {sparResult && (
         <RitualDialog
-          label={isPt ? 'Treino' : 'Sparring'}
+          label={tx('Treino', 'Sparring')}
           onClose={() => { setSparResult(null); loadSpar(); }}
           zIndex={400}
           maxWidth={320}
-          cristal={{ title: <span data-treino-resultado>{sparResult.draw ? (isPt ? 'Treino empatado' : 'Sparring drawn') : sparResult.won ? (isPt ? 'Treino vencido' : 'Sparring won') : (isPt ? 'Treino encerrado' : 'Sparring over')}</span> }}
+          cristal={{ title: <span data-treino-resultado>{sparResult.draw ? tx('Treino empatado', 'Sparring drawn') : sparResult.won ? tx('Treino vencido', 'Sparring won') : tx('Treino encerrado', 'Sparring over')}</span> }}
           style={{ alignItems: 'center', textAlign: 'center', gap: 10 }}
         >
           <p style={sm2Hint}>
@@ -1373,12 +1356,12 @@ export function TournamentPage({ ocultoDaLista = false, saveId, petStage, petLin
           {sparResult.honor > 0 ? (
             <p data-treino-honra className="sm2-num" style={{ ...emblemNum, margin: 0 }}>{isPt ? `Honra +${sparResult.honor}` : `Honor +${sparResult.honor}`}</p>
           ) : sparResult.won && sparResult.honorCapped ? (
-            <p data-treino-honra-teto style={sm2Hint}>{isPt ? 'A Honra do treino de hoje já está completa. Volte amanhã.' : "Today's sparring Honor is complete. Come back tomorrow."}</p>
+            <p data-treino-honra-teto style={sm2Hint}>{tx('A Honra do treino de hoje já está completa. Volte amanhã.', "Today's sparring Honor is complete. Come back tomorrow.")}</p>
           ) : (
-            <p style={sm2Hint}>{isPt ? 'Nada se perde. Treina de novo.' : 'Nothing is lost. Spar again.'}</p>
+            <p style={sm2Hint}>{tx('Nada se perde. Treina de novo.', 'Nothing is lost. Spar again.')}</p>
           )}
           <button type="button" onClick={() => { setSparResult(null); loadSpar(); }} style={{ ...sm2Button('primary'), width: '100%', maxWidth: 260 }}>
-            {isPt ? 'Continuar' : 'Continue'}
+            {tx('Continuar', 'Continue')}
           </button>
         </RitualDialog>
       )}
@@ -1410,7 +1393,7 @@ function ResultDialog({ result, isPt, petStage, petLine, onClose }: { result: Ma
   const petScale = usePetScale(petStage, petSpriteSrc);
   /* Vitória que rendeu 0 (ou menos que o cheio) de ponto de faixa: diz o porquê (só leitura; a regra é do servidor). */
   const motivo = result.won && !draw ? motivoSemPontosTexto(result.gainReason, result.gain ?? 0, isPt) : null;
-  const title = draw ? (isPt ? 'Empate' : 'Draw') : result.won ? (isPt ? 'Vitória' : 'Victory') : (isPt ? 'Derrota' : 'Defeat');
+  const title = draw ? tx('Empate', 'Draw') : result.won ? tx('Vitória', 'Victory') : tx('Derrota', 'Defeat');
   return (
     <ResultScreen
       playAgainIcon={lotIconName('arena', 'torneio')} playAgainArt={lotIconArt('arena', 'torneio')} dailyEvent="torneio"
@@ -1418,16 +1401,16 @@ function ResultDialog({ result, isPt, petStage, petLine, onClose }: { result: Ma
       mode="dialog"
       bannerSet="epic"
       outcome={draw ? 'calm' : result.won ? 'win' : 'tired'}
-      gameName={isPt ? 'Torneio' : 'Tournament'}
+      gameName={tx('Torneio', 'Tournament')}
       title={title}
       line={draw
-        ? (isPt ? 'Os dois caíram juntos. A partida conta, sem pontos para ninguém.' : 'You both went down together. The match counts, with no points for anyone.')
+        ? tx('Os dois caíram juntos. A partida conta, sem pontos para ninguém.', 'You both went down together. The match counts, with no points for anyone.')
         : `${isPt ? `Contra ${result.opponent.name}` : `Against ${result.opponent.name}`}${motivo ? ` · ${motivo}` : ''}`}
       lineAttrs={draw ? { 'data-empate': true } : undefined}
-      hero={draw ? undefined : { label: isPt ? 'Placar da partida' : 'Match score', value: `${result.myScore} × ${result.oppScore}` }}
+      hero={draw ? undefined : { label: tx('Placar da partida', 'Match score'), value: `${result.myScore} × ${result.oppScore}` }}
       strip={draw ? undefined : [
-        { key: 'pts', label: isPt ? 'Pontos da temporada' : 'Season points', value: `${result.points} pts` },
-        ...(typeof result.gain === 'number' && result.won ? [{ key: 'tier', label: isPt ? 'Pontos da faixa' : 'Tier points', value: `+${result.gain}` }] : []),
+        { key: 'pts', label: tx('Pontos da temporada', 'Season points'), value: `${result.points} pts` },
+        ...(typeof result.gain === 'number' && result.won ? [{ key: 'tier', label: tx('Pontos da faixa', 'Tier points'), value: `+${result.gain}` }] : []),
       ]}
       ledger={draw ? [] : [
         { key: 'honor', kind: 'honor', value: result.won ? EMBLEMS_PER_WIN : EMBLEMS_PER_LOSS },
@@ -1435,7 +1418,7 @@ function ResultDialog({ result, isPt, petStage, petLine, onClose }: { result: Ma
       ]}
       petSrc={petSpriteSrc}
       opponentSrc={opponentSprite({ ...result.opponent, id: result.opponent.name })}
-      playAgainLabel={isPt ? 'Continuar' : 'Continue'}
+      playAgainLabel={tx('Continuar', 'Continue')}
       onPlayAgain={onClose}
       onDismiss={onClose}
     />
