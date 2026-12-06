@@ -296,7 +296,7 @@ export function SalaoSheet({ language, onStart: abrir, bitsToday, funStatus, onB
   return (
     <div data-salao style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sm2-space-4, 16px)' }}>
       {funStatus && !energyMode && <TicketPanel language={language} status={funStatus} onBuy={onBuyTickets} />}
-      {energyMode && semEnergia && (
+      {energyMode && semEnergia && !canPlayNow && (
         <p data-salao-no-energy style={{ ...sm2Hint, margin: 0, textAlign: 'center' }}>
           {isPt ? 'Sem energia para jogar agora. A energia volta com o tempo; que tal uma tarefa, o Ateliê da Mente ou o Refúgio?' : 'No energy to play right now. Energy comes back over time; how about a task, the Mind Atelier or the Refuge?'}
         </p>
