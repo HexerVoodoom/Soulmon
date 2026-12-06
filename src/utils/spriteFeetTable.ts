@@ -119,6 +119,7 @@ export const SPRITE_FEET_TABLE: Readonly<Record<string, number>> = {
   'dream-quilt-fort': 823,
   'dream-rainy-window': 979,
   'dream-sea-glass': 875,
+  'dream-silver-tree-blood-lake': 1000,
   'dream-snow-hollow': 771,
   'dream-snowglobe': 1000,
   'dream-storm-lantern': 1000,
