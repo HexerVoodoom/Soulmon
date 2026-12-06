@@ -10381,6 +10381,7 @@ export default function App() {
 
       <ConfirmDialog
         isOpen={!!pocaoPedida}
+        centered
         language={language}
         title={potionConfirmTitle(language === 'pt-BR', elementLabel(pocaoPedida?.replace(/^potion:/, '') ?? '', language === 'pt-BR'))}
         message={potionConfirmText(language === 'pt-BR')}
