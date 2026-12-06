@@ -170,6 +170,7 @@ import { applyRub, applyFeed, rubDecision } from './utils/careUpdaters';
 import { avisarGanhoDoItem } from './components/avisarGanhoDoItem';
 import { applySpecialItem, specialRefusal, chipsUsedThisStage, CHIPS_PER_STAGE, reduceChipsUsedThisStage, REDUCE_CHIPS_PER_STAGE } from './utils/specialItemUse';
 import { playerDayKey, playerDayIso, dayKeyToIso } from './utils/playerDay';
+import { WEEKEND_DAYS, WEEKEND_INVITE_GRANT, shouldShowWeekendInvite } from './utils/weekendInvite';
 import { REVIEW_EMPTY } from './utils/mente/revisao';
 import { shouldInviteRefuge, markRefugeShown, dismissRefugeInvite, acceptRefugeInvite } from './utils/refugio/convite';
 import { MEAL_KIND_CODE, MEAL_KEYS, markMealDone, openInvite, pickMicroAction, skipMeal } from './utils/mealRhythm';
@@ -618,6 +619,7 @@ const MorningCheckIn = lazy(() => import('./components/MorningCheckIn').then(m =
 const TriagePile = lazy(() => import('./components/TriagePile').then(m => ({ default: m.TriagePile })));
 const MorningDream = lazy(() => import('./components/MorningDream').then(m => ({ default: m.MorningDream })));
 // O convite curto da contagem de passos (REGISTRO §283): intersticial `stepsInvite`, só no app Android com contador.
+const WeekendInviteModal = lazy(() => import('./components/WeekendInviteModal').then(m => ({ default: m.WeekendInviteModal })));
 const StepsInviteModal = lazy(() => import('./components/StepsInviteModal').then(m => ({ default: m.StepsInviteModal })));
 const DayGoalsModal = lazy(() => import('./components/DayGoalsModal').then(m => ({ default: m.DayGoalsModal })));
 const CatalogOnboardingFlow = lazy(() => import('./components/catalog/CatalogOnboardingFlow').then(m => ({ default: m.CatalogOnboardingFlow })));
@@ -2610,6 +2612,12 @@ export default function App() {
     && !gameState.grants?.[SURVEY_AUTO_GRANT] && !gameState.grants?.[SURVEY_GRANT]);
   const [surveyAutoOpen, setSurveyAutoOpen] = useState(false);
   const closeSurveyAuto = useCallback(() => setSurveyAutoOpen(false), []);
+  /* O CONVITE DO FIM DE SEMANA (06/12/2026, `utils/weekendInvite.ts`): no 1º sábado, UMA vez. O estado abre ao ficar elegível; o 'visto' (`grants`) é gravado ao MOSTRAR. */
+  const [weekendOpen, setWeekendOpen] = useState(false);
+  const [weekendPreset, setWeekendPreset] = useState(false);
+  const weekendEligible = shouldShowWeekendInvite({ active: hasCompletedOnboarding && hasCompletedTutorial, demo, todayIso: playerDayIso(new Date(), gameState.playerDayTz), grants: gameState.grants })
+    && currentView === 'home' && !showIntro;
+  useEffect(() => { if (weekendEligible) setWeekendOpen(true); }, [weekendEligible]);
   /* A intro do prédio na 1ª visita (29/11/2026, `utils/areaIntro.ts`). */
   const areaIntroPendente = pendingAreaIntro(currentView, gameState.areaIntrosSeen);
   const presentation = usePresentationQueue({
@@ -2647,6 +2655,7 @@ export default function App() {
       catalogLevelInvite: Boolean(catalogLevelInviteCandidate),
       // O convite curto dos passos (§283): só com contador no aparelho, depois do onboarding, e só quem ainda não respondeu.
       stepsInvite: shouldShowStepsInvite({ available: stepsAvailable, consent: gameState.stepsConsent, onboarded: hasCompletedOnboarding }),
+      weekendInvite: weekendOpen,
     }),
     // ao MOSTRAR: grava o "visto" (a fila chama uma vez por entrada na tela)
     onShow: id => {
@@ -2671,6 +2680,8 @@ export default function App() {
         // "visto" ao MOSTRAR (`areaIntrosSeen`)
         setAreaIntroShown(areaIntroPendente);
         setGameState(prev => markAreaIntroSeen(prev, areaIntroPendente));
+      } else if (id === 'weekendInvite') {
+        setGameState(prev => ({ ...prev, grants: { ...(prev.grants ?? {}), [WEEKEND_INVITE_GRANT]: true as const } }));
       } else if (id === 'vescaSurvey') {
         // "visto" ao MOSTRAR: fechar não perde a pesquisa (a porta na Vesca continua)
         setSurveyAutoOpen(true);
@@ -2745,6 +2756,7 @@ export default function App() {
         case 'dream': setMorningDream(null); break;
         case 'nightmare': closeNightmare(); break;
         case 'catalogLevelInvite': declineCatalogLevelInvite(); break;
+        case 'weekendInvite': setWeekendOpen(false); break; // voltar do Android = "Agora não"
         case 'stepsInvite': break; // as duas saídas são os botões: voltar do Android não decide por ninguém
         default: break; // catalogOnboarding: sem "pular" por decisão do dono (C11); o erro de render cai no `fail`
       }
@@ -9787,7 +9799,9 @@ export default function App() {
                     dayPlan={{
                       view: dayPlanViewNow,
                       invite: dayPlanInvite(gameState.dayPlan, dayPlanToday, dayPlanActive) && (dayPlanCandidatesNow.length > 0 || dayGoalsSuggestions.length > 0),
-                      onInvite: () => setDayGoalsOpen(true),
+                      /* 1ª abertura do dia: o botão vira "Começar o dia" e acorda o Soulmon (o MESMO gesto do deck) antes de abrir o modal. */
+                      startDay: dayWakePending,
+                      onInvite: () => { if (dayWakePendingRef.current) handleSleep(); setDayGoalsOpen(true); },
                     }}
                   />
                   </div>
@@ -10296,7 +10310,8 @@ export default function App() {
         <Suspense fallback={<ScreenSkeleton language={language} variant="overlay" />}><CreateModal
           isOpen={createModalOpen}
           initialKind={createInitialKind}
-          onClose={() => setCreateModalOpen(false)}
+          presetWeekDays={weekendPreset ? WEEKEND_DAYS : undefined}
+          onClose={() => { setCreateModalOpen(false); setWeekendPreset(false); }}
           evolutionStage={gameState.evolutionStage}
           activitiesCount={contaCotaDeHabitos(gameState.activities)}
           activitiesCap={hardHabitCap}
@@ -10777,6 +10792,17 @@ export default function App() {
             initialGoal={sanitizeStepGoal(gameState.stepGoal)}
             onAccept={handleStepsInviteAccept}
             onDecline={handleStepsInviteDecline}
+          />
+        </PresentationSlot>
+      )}
+
+      {/* O CONVITE DO FIM DE SEMANA: sim abre o criar-tarefa com sábado e domingo marcados; "Agora não" fecha sem custo. */}
+      {interstitial === 'weekendInvite' && (
+        <PresentationSlot id="weekendInvite" onFail={() => presentation.fail('weekendInvite')} fallback={<ScreenSkeleton language={language} variant="overlay" />}>
+          <WeekendInviteModal
+            language={language}
+            onAccept={() => { setWeekendOpen(false); setWeekendPreset(true); setCreateInitialKind('task'); setCreateModalOpen(true); }}
+            onDecline={() => setWeekendOpen(false)}
           />
         </PresentationSlot>
       )}

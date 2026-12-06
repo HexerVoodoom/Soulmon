@@ -1,0 +1,32 @@
+/**
+ * O CONVITE DO FIM DE SEMANA (`utils/weekendInvite.ts`): intersticial `weekendInvite` da fila central. Pop-up no centro, duas saídas
+ * do MESMO tamanho lado a lado ("Agora não" sem culpa); sem X e sem Esc: as saídas SÃO os botões (voltar do Android não decide por ninguém).
+ */
+import type { Language } from '../utils/i18n';
+import { weekendInviteCopy } from '../utils/weekendInvite';
+import { sm2Button, sm2Hint, sm2Text } from './form/FormKit';
+import { RitualDialog } from './ritual/RitualKit';
+
+export interface WeekendInviteModalProps {
+  language: Language;
+  onAccept: () => void;
+  onDecline: () => void;
+}
+
+const noop = () => {};
+
+export function WeekendInviteModal({ language, onAccept, onDecline }: WeekendInviteModalProps) {
+  const copy = weekendInviteCopy(language === 'pt-BR');
+  return (
+    <RitualDialog label={copy.title} onClose={noop} maxWidth={360} cristal={{ title: copy.title }}>
+      <p data-weekend-invite-question="" style={{ ...sm2Text, margin: 0 }}>{copy.question}</p>
+      <p style={{ ...sm2Hint, margin: 0 }}>{copy.hint}</p>
+      <div className="sm2-conta-two">
+        <button type="button" data-weekend-invite="decline" onClick={onDecline} style={sm2Button('outline')}>{copy.later}</button>
+        <button type="button" data-weekend-invite="accept" onClick={onAccept} style={sm2Button('primary')}>{copy.yes}</button>
+      </div>
+    </RitualDialog>
+  );
+}
+
+export default WeekendInviteModal;

@@ -64,6 +64,8 @@ interface CreateModalProps {
   /** Tipo escolhido no atalho “+”; não muda com o modal aberto. */
   edicao?: EdicaoDoItem;
   initialKind?: 'task' | 'habit';
+  /** Criação: dias do "Quando" já marcados (o convite do fim de semana passa sábado e domingo). */
+  presetWeekDays?: readonly number[];
   onClose: () => void;
   onSaveTask: (data: {
     name: string;
@@ -451,7 +453,7 @@ export function EffortFields({
   );
 }
 
-export function CreateModal({ isOpen, initialKind = 'habit', onClose, onSaveTask, onSaveActivity, language = 'en-US', evolutionStage = 'rookie', activitiesCount = 0, activitiesCap = 2, capIsDemoBoundary = false, onUnlock, edicao }: CreateModalProps) {
+export function CreateModal({ isOpen, initialKind = 'habit', presetWeekDays, onClose, onSaveTask, onSaveActivity, language = 'en-US', evolutionStage = 'rookie', activitiesCount = 0, activitiesCap = 2, capIsDemoBoundary = false, onUnlock, edicao }: CreateModalProps) {
   const isPt = language === 'pt-BR';
   const t = useTranslation(language);
 
@@ -499,6 +501,9 @@ export function CreateModal({ isOpen, initialKind = 'habit', onClose, onSaveTask
   } = useItemForm({ isOpen, initialData: edicao?.campos });
 
   const sched = useHabitSchedule({ isOpen, initial: edicao?.agenda });
+  // Convite do fim de semana: na CRIAÇÃO os dias já vêm marcados (depois do reset do hook, que roda antes na ordem dos efeitos).
+  useEffect(() => { if (isOpen && !edicao && presetWeekDays) sched.setWeekDays([...presetWeekDays]); // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen]);
 
   // Nudge de tarefa mínima (utils/taskSuggestions.ts): o gargalo do modelo de
   // Fogg é Habilidade, não Motivação.
