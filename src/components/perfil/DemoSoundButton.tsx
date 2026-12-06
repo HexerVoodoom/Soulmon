@@ -1,5 +1,6 @@
 import { Icon } from '../ui/Icon';
 import type { Language } from '../../utils/i18n';
+import { tx } from '../../utils/i18n';
 
 /**
  * DEMO (portfólio, 15/10/2026): no lugar do avatar/perfil da Home, um botão de SOM que liga/desliga TODO o áudio pelo mudo
@@ -7,7 +8,7 @@ import type { Language } from '../../utils/i18n';
  */
 export function DemoSoundButton({ muted, language, onToggle }: { muted: boolean; language: Language; onToggle: () => void }) {
   const pt = language === 'pt-BR';
-  const label = muted ? (pt ? 'Ligar o som' : 'Turn sound on') : (pt ? 'Desligar o som' : 'Turn sound off');
+  const label = muted ? tx('Ligar o som', 'Turn sound on') : tx('Desligar o som', 'Turn sound off');
   return (
     <button
       type="button"

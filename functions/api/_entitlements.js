@@ -1212,3 +1212,34 @@ async function creditarPremio(env, saveId, amount, markKey, since, tomb) {
   await writeEntitlement(env, saveId, ent);
   return { ent, granted: true };
 }
+
+/** Teto de entradas do registro de conquistas no `ent` (uma por chave; há menos chaves que isto). */
+const CONQUISTAS_MAX = 64;
+
+/**
+ * CRÉDITOS POR CONQUISTA (06/12/2026). Mesmo desenho de `grantRankPrize`: um único ler-modificar-gravar sob a trava do `ent`, com a
+ * marca de pago DENTRO do `ent` (`ent.conquistas`, `{ k, n, at }`), de modo que repetir devolve `duplicate` sem creditar. O que difere:
+ * (1) o registro é próprio, separado de compra (`orderDetails`/`consumedOrders`), então reembolso e Play Billing nunca o tocam; (2) o
+ * total vitalício concedido por esta porta nunca passa de `teto` (defesa em profundidade contra tabela errada ou save forjado).
+ * Conta apagada não recebe.
+ * @returns {Promise<{ ent: any|null, granted: boolean, duplicate?: boolean, refused?: 'deleted'|'invalid'|'cap' }>}
+ */
+export async function grantConquista(env, saveId, amount, key, teto) {
+  if (!Number.isInteger(amount) || amount <= 0 || typeof key !== 'string' || !/^[a-z0-9-]{1,32}$/.test(key) || !Number.isInteger(teto) || teto <= 0) {
+    return { ent: null, granted: false, refused: 'invalid' };
+  }
+  const tomb = await readTombstone(env, saveId).catch(() => null);
+  return comTravaDoEnt(env, saveId, async () => {
+    const ent = await readEntitlement(env, saveId);
+    if (tomb || Number(ent.accountDeletedAt) > 0) return { ent: null, granted: false, refused: 'deleted' };
+    const reg = Array.isArray(ent.conquistas) ? ent.conquistas : [];
+    if (reg.some(r => r?.k === key)) return { ent, granted: false, duplicate: true };
+    const total = reg.reduce((n, r) => n + (Number(r?.n) || 0), 0);
+    // Nunca descartar entradas: apagar a mais antiga reabriria a duplicata e baixaria o total. Registro cheio = recusa.
+    if (total + amount > teto || reg.length >= CONQUISTAS_MAX) return { ent, granted: false, refused: 'cap' };
+    ent.credits += amount;
+    ent.conquistas = [...reg, { k: key, n: amount, at: Date.now() }];
+    await writeEntitlement(env, saveId, ent);
+    return { ent, granted: true };
+  }, { esperaMs: ENT_LOCK_ESPERA_LONGA_MS });
+}

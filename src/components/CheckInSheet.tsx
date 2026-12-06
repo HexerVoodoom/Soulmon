@@ -1,6 +1,7 @@
 import type { Language } from '../utils/i18n';
 import { ModalSheet, sm2Button, sm2Text } from './form/FormKit';
 import type { CheckInSlot, CheckInWindow } from '../utils/checkIns';
+import { tx } from '../utils/i18n';
 
 /**
  * A FOLHA DOS CHECK-INS (beta-2 4.1). Bottom sheet padrão (`ModalSheet`): as três janelas do dia, o horário de cada uma e o estado
@@ -29,7 +30,7 @@ export function CheckInSheet({ open, language, windows, onClaim, onClose }: {
 }) {
   const isPt = language === 'pt-BR';
   return (
-    <ModalSheet open={open} moldura="dono" fundoVazio title={isPt ? 'Check-ins do dia' : 'Daily check-ins'} onClose={onClose} language={language}>
+    <ModalSheet open={open} moldura="dono" fundoVazio title={tx('Check-ins do dia', 'Daily check-ins')} onClose={onClose} language={language}>
       <div className="sm2-nova-corpo">
       <ul data-checkin-sheet style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
         {windows.map(w => (
@@ -51,7 +52,7 @@ export function CheckInSheet({ open, language, windows, onClaim, onClose }: {
             </div>
             {w.status === 'open' ? (
               <button type="button" data-checkin={w.slot} style={{ ...sm2Button('primary'), flexShrink: 0 }} onClick={onClaim}>
-                {isPt ? 'Fazer' : 'Check in'}
+                {tx('Fazer', 'Check in')}
               </button>
             ) : (
               <span data-checkin-state style={{ ...sm2Text, flexShrink: 0 }}>{isPt ? STATE[w.status].pt : STATE[w.status].en}</span>

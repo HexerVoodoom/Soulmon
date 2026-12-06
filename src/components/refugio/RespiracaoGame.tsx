@@ -11,6 +11,7 @@ import { getSpriteForStage } from '../../utils/sprites';
 import { petScaleStyle } from '../../utils/spriteScale';
 import { entrarNaSuperficie } from '../../utils/musica';
 import { CenaSubaquatica, BolhaGuia } from './CenaSubaquatica';
+import { tx } from '../../utils/i18n';
 import {
   BREATH_PATTERNS, BREATH_DURATIONS_MIN, phaseAt, fillLevel, sessionMs, type BreathPhase,
 } from '../../utils/refugio/respiracao';
@@ -39,9 +40,9 @@ const PATTERN_LABEL: Record<string, { pt: string; en: string; hintPt: string; hi
 };
 
 function phaseWord(phase: BreathPhase, isPt: boolean): string {
-  if (phase === 'inhale') return isPt ? 'Inspire' : 'Breathe in';
-  if (phase === 'exhale') return isPt ? 'Expire' : 'Breathe out';
-  return isPt ? 'Segure' : 'Hold';
+  if (phase === 'inhale') return tx('Inspire', 'Breathe in');
+  if (phase === 'exhale') return tx('Expire', 'Breathe out');
+  return tx('Segure', 'Hold');
 }
 
 /** O aviso de ajuda — mesma peça do Refúgio (`SupportNote`, dono dos números: `utils/supportLine.ts`). */
@@ -98,8 +99,8 @@ export function RespiracaoGame({ language, evolutionStage, demoCharacterId, onEx
   const level = fillLevel(phase, progress);
   const sprite = getSpriteForStage(evolutionStage, demoCharacterId);
   const petBodyScale = PET_SCALE_MINIGAME;
-  const title = isPt ? 'Respirar com o pet' : 'Breathe with your pet';
-  const closeLabel = isPt ? 'Sair' : 'Exit';
+  const title = tx('Respirar com o pet', 'Breathe with your pet');
+  const closeLabel = tx('Sair', 'Exit');
 
   const chip = (on: boolean): CSSProperties => ({
     display: 'inline-flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
@@ -117,8 +118,8 @@ export function RespiracaoGame({ language, evolutionStage, demoCharacterId, onEx
         <GameHeader
           title={title}
           language={language}
-          infoLabel={isPt ? 'Como respirar com o Soulmon' : 'How to breathe with your Soulmon'}
-          info={isPt ? 'Siga a bolha. Não precisa tocar em nada.' : 'Follow the bubble. No need to touch anything.'}
+          infoLabel={tx('Como respirar com o Soulmon', 'How to breathe with your Soulmon')}
+          info={tx('Siga a bolha. Não precisa tocar em nada.', 'Follow the bubble. No need to touch anything.')}
           closeLabel={closeLabel}
           onClose={onExit}
         />
@@ -126,8 +127,8 @@ export function RespiracaoGame({ language, evolutionStage, demoCharacterId, onEx
         <GameVisor height={72} scene={REFUGIO_SCENE_SUAVE}>
           <VisorSprite src={sprite} data-visor-pet style={{ left: 'calc(50% - 64px)', top: 8, ...petScaleStyle(petBodyScale, 'center') }} />
         </GameVisor>
-        <div role="group" aria-label={isPt ? 'Ritmo' : 'Rhythm'} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-          <p style={{ ...sm2Text, margin: 0, fontWeight: 500 }}>{isPt ? 'Ritmo' : 'Rhythm'}</p>
+        <div role="group" aria-label={tx('Ritmo', 'Rhythm')} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+          <p style={{ ...sm2Text, margin: 0, fontWeight: 500 }}>{tx('Ritmo', 'Rhythm')}</p>
           <div style={{ display: 'flex', gap: 8 }}>
             {BREATH_PATTERNS.map(p => {
               const l = PATTERN_LABEL[p.id] ?? { pt: p.id, en: p.id, hintPt: '', hintEn: '' };
@@ -140,8 +141,8 @@ export function RespiracaoGame({ language, evolutionStage, demoCharacterId, onEx
             })}
           </div>
         </div>
-        <div role="group" aria-label={isPt ? 'Duração' : 'Duration'} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-          <p style={{ ...sm2Text, margin: 0, fontWeight: 500 }}>{isPt ? 'Duração' : 'Duration'}</p>
+        <div role="group" aria-label={tx('Duração', 'Duration')} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+          <p style={{ ...sm2Text, margin: 0, fontWeight: 500 }}>{tx('Duração', 'Duration')}</p>
           <div style={{ display: 'flex', gap: 8 }}>
             {BREATH_DURATIONS_MIN.map(m => (
               <button key={m} type="button" data-respiracao-min={m} aria-pressed={m === minutes} onClick={() => setMinutes(m)} style={chip(m === minutes)}>
@@ -151,7 +152,7 @@ export function RespiracaoGame({ language, evolutionStage, demoCharacterId, onEx
           </div>
         </div>
         <button type="button" data-respiracao-start onClick={start} style={sm2Button('primary')}>
-          {isPt ? 'Começar' : 'Start'}
+          {tx('Começar', 'Start')}
         </button>
         <CrisisNote isPt={isPt} />
       </GameRoot>
@@ -166,14 +167,14 @@ export function RespiracaoGame({ language, evolutionStage, demoCharacterId, onEx
           <VisorSprite src={sprite} data-visor-pet style={{ left: 'calc(50% - 64px)', top: 8, ...petScaleStyle(petBodyScale, 'center') }} />
         </GameVisor>
         <p role="status" data-respiracao-done style={phaseTitle}>
-          {isPt ? 'Tudo bem. Volte quando precisar.' : 'All good. Come back whenever you need.'}
+          {tx('Tudo bem. Volte quando precisar.', 'All good. Come back whenever you need.')}
         </p>
         <div style={{ display: 'flex', gap: 8 }}>
           <button type="button" onClick={onExit} style={{ ...sm2Button('outline'), flex: 1, minWidth: 0 }}>
-            {isPt ? 'Sair' : 'Exit'}
+            {tx('Sair', 'Exit')}
           </button>
           <button type="button" onClick={() => setScreen('setup')} style={{ ...sm2Button('primary'), flex: 1, minWidth: 0 }}>
-            {isPt ? 'De novo' : 'Again'}
+            {tx('De novo', 'Again')}
           </button>
         </div>
         <CrisisNote isPt={isPt} />
@@ -244,12 +245,12 @@ export function RespiracaoGame({ language, evolutionStage, demoCharacterId, onEx
           }}
         />
         <span style={{ position: 'relative', zIndex: 1 }}>
-          {isPt ? 'Segure enquanto respira (opcional)' : 'Hold while you breathe (optional)'}
+          {tx('Segure enquanto respira (opcional)', 'Hold while you breathe (optional)')}
         </span>
       </button>
-      <p style={{ ...phaseLine, ...tinta }}>{isPt ? 'Se preferir, só olhe a bolha.' : 'Or just watch the bubble.'}</p>
+      <p style={{ ...phaseLine, ...tinta }}>{tx('Se preferir, só olhe a bolha.', 'Or just watch the bubble.')}</p>
       <button type="button" data-respiracao-stop onClick={finish} style={{ ...sm2Button('quiet'), ...tinta }}>
-        {isPt ? 'Terminar' : 'Finish'}
+        {tx('Terminar', 'Finish')}
       </button>
       <CrisisNote isPt={isPt} style={tinta} />
       <TempoRestante ms={total - elapsed} isPt={isPt} />

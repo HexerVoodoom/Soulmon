@@ -1,6 +1,7 @@
 import { bondProgress, BOND_MAX_LEVEL } from '../../utils/bond';
 import { EvoBar } from '../evolution/EvoBar';
 import type { Language } from '../../utils/i18n';
+import { tx } from '../../utils/i18n';
 
 /**
  * Barra de XP do Vínculo (o level do usuário): progresso dentro do nível atual até o próximo.
@@ -13,7 +14,7 @@ export function BondXpBar({ totalXP, language }: { totalXP: number; language: La
   const max = p.level >= BOND_MAX_LEVEL;
   const pct = max ? 100 : Math.round(p.ratio * 100);
   const label = isPt ? `Experiência do nível ${p.level}` : `Level ${p.level} experience`;
-  const valueText = max ? (isPt ? 'Nível máximo' : 'Max level') : `${p.into} / ${p.need} XP`;
+  const valueText = max ? tx('Nível máximo', 'Max level') : `${p.into} / ${p.need} XP`;
   return (
     <div data-bond-xp style={{ display: 'flex', flexDirection: 'column', gap: 6, padding: '4px 0 8px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 'var(--sm2-text-sm)', color: 'var(--sm2-ink)' }}>

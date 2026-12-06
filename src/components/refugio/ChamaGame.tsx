@@ -12,6 +12,7 @@ import FOLHA_CHAMA from '../../assets/soulmon/chama-alma/chama-v4-folha.webp';
 import { readLocal, writeLocal } from '../../utils/safeStorage';
 import { STORAGE_KEYS } from '../../utils/storageKeys';
 import { tocarSinoChama } from '../../utils/refugio/sinoChama';
+import { tx } from '../../utils/i18n';
 import {
   CHAMA_DURACOES_MIN, CHAMA_DURACAO_PADRAO, CHAMA_BITS, faseEm, sessaoMs, chamaVisivel, premioDevido, diaLocal, textoFase,
 } from '../../utils/refugio/chama';
@@ -181,8 +182,8 @@ export function ChamaGame({ language, evolutionStage, demoCharacterId, onExit, o
   };
 
   const sprite = getSpriteForStage(evolutionStage, demoCharacterId);
-  const title = isPt ? 'Chama' : 'Flame';
-  const closeLabel = isPt ? 'Sair' : 'Exit';
+  const title = tx('Chama', 'Flame');
+  const closeLabel = tx('Sair', 'Exit');
   const tinta: CSSProperties = { color: '#dff7f3' };
   const chip = (on: boolean): CSSProperties => ({
     flex: 1, minWidth: 0, minHeight: 44, borderRadius: 12, cursor: 'pointer',
@@ -197,15 +198,13 @@ export function ChamaGame({ language, evolutionStage, demoCharacterId, onExit, o
         <FundoBosque />
         <div style={{ position: 'relative', zIndex: 1, display: 'flex', flexDirection: 'column', gap: 16, flex: 1, justifyContent: 'center', ...tinta }}>
           <p data-chama-aviso role="note" style={{ margin: 0, fontSize: 'var(--sm2-text-lg)', lineHeight: 1.45, textAlign: 'center' }}>
-            {isPt
-              ? 'Pisque à vontade. Se tiver sensibilidade à luz, epilepsia ou problema nos olhos, use o modo olhos fechados.'
-              : 'Blink freely. If you have light sensitivity, epilepsy or an eye condition, use eyes-closed mode.'}
+            {tx('Pisque à vontade. Se tiver sensibilidade à luz, epilepsia ou problema nos olhos, use o modo olhos fechados.', 'Blink freely. If you have light sensitivity, epilepsy or an eye condition, use eyes-closed mode.')}
           </p>
           <button type="button" data-chama-aviso-ok onClick={() => { writeLocal(STORAGE_KEYS.CHAMA_AVISO, '1', { silent: true }); setTela('setup'); }} style={sm2Button('primary')}>
-            {isPt ? 'Entendi' : 'Got it'}
+            {tx('Entendi', 'Got it')}
           </button>
           <button type="button" data-chama-aviso-fechados onClick={() => { writeLocal(STORAGE_KEYS.CHAMA_AVISO, '1', { silent: true }); setOlhosFechados(true); setTela('setup'); }} style={{ ...sm2Button('outline'), color: '#dff7f3' }}>
-            {isPt ? 'Usar olhos fechados' : 'Use eyes-closed mode'}
+            {tx('Usar olhos fechados', 'Use eyes-closed mode')}
           </button>
         </div>
       </GameRoot>
@@ -219,26 +218,24 @@ export function ChamaGame({ language, evolutionStage, demoCharacterId, onExit, o
         <FundoBosque />
         <div style={{ position: 'relative', zIndex: 1, display: 'flex', flexDirection: 'column', gap: 14, flex: 1, ...tinta }}>
           <GameHeader title={title} closeLabel={closeLabel} onClose={onExit} language={language}
-            infoLabel={isPt ? 'Como funciona a Chama' : 'How Flame works'}
-            info={isPt
-              ? 'Olhe a chama por um minuto, feche os olhos e guarde a imagem por dentro. Repete algumas vezes e termina com as mãos nos olhos. Um sino suave avisa cada troca.'
-              : 'Gaze at the flame for a minute, close your eyes and hold the image inside. It repeats a few times and ends with your palms over your eyes. A soft bell marks each change.'} />
+            infoLabel={tx('Como funciona a Chama', 'How Flame works')}
+            info={tx('Olhe a chama por um minuto, feche os olhos e guarde a imagem por dentro. Repete algumas vezes e termina com as mãos nos olhos. Um sino suave avisa cada troca.', 'Gaze at the flame for a minute, close your eyes and hold the image inside. It repeats a few times and ends with your palms over your eyes. A soft bell marks each change.')} />
           <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             <ChamaViva reduced={reduced} visivel={!olhosFechados} />
           </div>
-          <div role="group" aria-label={isPt ? 'Duração' : 'Duration'} style={{ display: 'flex', gap: 8 }}>
+          <div role="group" aria-label={tx('Duração', 'Duration')} style={{ display: 'flex', gap: 8 }}>
             {CHAMA_DURACOES_MIN.map(m => (
               <button key={m} type="button" data-chama-min={m} aria-pressed={m === minutos} onClick={() => setMinutos(m)} style={chip(m === minutos)}>{m} min</button>
             ))}
           </div>
           <button type="button" data-chama-olhos-fechados aria-pressed={olhosFechados} onClick={() => setOlhosFechados(v => !v)} style={{ ...chip(olhosFechados), flex: 'none' }}>
-            {isPt ? 'Modo olhos fechados' : 'Eyes-closed mode'}
+            {tx('Modo olhos fechados', 'Eyes-closed mode')}
           </button>
-          <button type="button" data-chama-start onClick={comecar} style={sm2Button('primary')}>{isPt ? 'Começar' : 'Start'}</button>
+          <button type="button" data-chama-start onClick={comecar} style={sm2Button('primary')}>{tx('Começar', 'Start')}</button>
           <p style={{ ...sm2Hint, ...tinta, textAlign: 'center', margin: 0 }}>
-            {isPt ? 'Concluir a primeira sessão do dia rende ' : 'Finishing your first session of the day gives '}
+            {tx('Concluir a primeira sessão do dia rende ', 'Finishing your first session of the day gives ')}
             <BitsAmount value={CHAMA_BITS} size={12} />
-            {isPt ? '. Sair antes não tira nada.' : '. Leaving early costs nothing.'}
+            {tx('. Sair antes não tira nada.', '. Leaving early costs nothing.')}
           </p>
         </div>
       </GameRoot>
@@ -253,7 +250,7 @@ export function ChamaGame({ language, evolutionStage, demoCharacterId, onExit, o
         <div style={{ position: 'relative', zIndex: 1, display: 'flex', flexDirection: 'column', gap: 14, flex: 1, justifyContent: 'center', alignItems: 'center', textAlign: 'center', ...tinta }}>
           <VisorSprite src={sprite} size={64} idle={false} data-visor-pet style={{ position: 'relative', left: 'auto', top: 'auto', opacity: 0.9 }} />
           <p role="status" data-chama-done style={{ margin: 0, fontSize: 'var(--sm2-text-lg)' }}>
-            {concluiu ? textoFase('fim', isPt, olhosFechados) : (isPt ? 'Tudo bem. A chama espera por você.' : 'All good. The flame will wait for you.')}
+            {concluiu ? textoFase('fim', isPt, olhosFechados) : tx('Tudo bem. A chama espera por você.', 'All good. The flame will wait for you.')}
           </p>
           {voltas > 0 && (
             <p data-chama-voltas style={{ margin: 0 }}>
@@ -263,7 +260,7 @@ export function ChamaGame({ language, evolutionStage, demoCharacterId, onExit, o
           {pago > 0 && <p data-chama-bits style={{ margin: 0 }}><BitsAmount value={pago} sign="+" /></p>}
           <div style={{ display: 'flex', gap: 8, width: '100%' }}>
             <button type="button" onClick={onExit} style={{ ...sm2Button('outline'), flex: 1, minWidth: 0, color: '#dff7f3' }}>{closeLabel}</button>
-            <button type="button" onClick={() => setTela('setup')} style={{ ...sm2Button('primary'), flex: 1, minWidth: 0 }}>{isPt ? 'De novo' : 'Again'}</button>
+            <button type="button" onClick={() => setTela('setup')} style={{ ...sm2Button('primary'), flex: 1, minWidth: 0 }}>{tx('De novo', 'Again')}</button>
           </div>
         </div>
       </GameRoot>
@@ -286,9 +283,9 @@ export function ChamaGame({ language, evolutionStage, demoCharacterId, onExit, o
       </div>
       <div style={{ position: 'absolute', left: 16, right: 16, bottom: 'calc(env(safe-area-inset-bottom, 0px) + 40px)', zIndex: 2, display: 'flex', flexDirection: 'column', gap: 6, opacity: uiVisivel ? 1 : 0, transition: 'opacity 1s ease', pointerEvents: uiVisivel ? 'auto' : 'none' }}>
         <p style={{ ...sm2Hint, ...tinta, margin: 0, textAlign: 'center', opacity: 0.7 }}>
-          {isPt ? 'Se a mente fugir, toque 2× na tela e volte.' : 'If your mind wanders, double-tap and come back.'}
+          {tx('Se a mente fugir, toque 2× na tela e volte.', 'If your mind wanders, double-tap and come back.')}
         </p>
-        <button type="button" data-chama-sair onClick={sairNoMeio} style={{ ...sm2Button('quiet'), color: '#dff7f3' }}>{isPt ? 'Terminar' : 'Finish'}</button>
+        <button type="button" data-chama-sair onClick={sairNoMeio} style={{ ...sm2Button('quiet'), color: '#dff7f3' }}>{tx('Terminar', 'Finish')}</button>
       </div>
       {/* Fica visível a sessão inteira (os controles somem em 3 s); não intercepta o toque duplo. */}
       <TempoRestante ms={sessaoMs(minutos) - decorrido} isPt={isPt} style={{ ...tinta, position: 'absolute', left: 0, right: 0, bottom: 'calc(env(safe-area-inset-bottom, 0px) + 12px)', zIndex: 2, pointerEvents: 'none', opacity: escuro ? 0.35 : 0.6 }} />

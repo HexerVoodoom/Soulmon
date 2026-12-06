@@ -5,6 +5,7 @@
  * RESUMO das recompensas, grava o recorde no save e nunca toca nos corações.
  */
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
+import { setTxLanguage } from '../utils/i18n';
 import { screen, fireEvent, act, cleanup } from '@testing-library/react';
 import { renderWithCss } from '../test/renderEnv';
 import { DungeonGame } from './DungeonGame';
@@ -34,6 +35,7 @@ const salvo = () => JSON.parse(localStorage.getItem(STORAGE_KEYS.GAME_STATE) ?? 
 
 function montar(save: Record<string, unknown>, language: 'en-US' | 'pt-BR' = 'en-US') {
   localStorage.setItem(STORAGE_KEYS.GAME_STATE, JSON.stringify(save));
+  setTxLanguage(language === 'pt-BR' ? 'pt-BR' : 'en-US');
   return renderWithCss(
     <GameStateProvider>
       <DungeonGame

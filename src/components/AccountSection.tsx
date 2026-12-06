@@ -9,6 +9,7 @@ import type { Language } from '../utils/i18n';
 import { fetchEntitlement, type Entitlement } from '../utils/entitlements';
 import { isBillingAvailable, restorePurchases } from '../utils/playBilling';
 import { isAuthConfigured, getCurrentEmail, entrarComGoogle } from '../utils/auth';
+import { tx } from '../utils/i18n';
 import {
   sincronizarAntesDeSair, encerrarSessao, baixarBackupLocal, guardarCopiaDeSeguranca,
 } from '../utils/sessionReset';
@@ -72,9 +73,7 @@ export function AccountSection({ language, onEntitlementChange, onSignedIn }: Ac
 
   const handleRestore = async () => {
     if (!isBillingAvailable()) {
-      flash(isPt
-        ? 'Restauração disponível no app Android (Google Play).'
-        : 'Restore is available in the Android app (Google Play).');
+      flash(tx('Restauração disponível no app Android (Google Play).', 'Restore is available in the Android app (Google Play).'));
       return;
     }
     setRestoring(true);
@@ -83,20 +82,16 @@ export function AccountSection({ language, onEntitlementChange, onSignedIn }: Ac
     if (result.ok) {
       setEnt(result.ent);
       onEntitlementChange?.(result.ent);
-      flash(isPt ? 'Compras restauradas!' : 'Purchases restored!', true);
+      flash(tx('Compras restauradas!', 'Purchases restored!'), true);
       return;
     }
     if (result.reason === 'order-in-use') {
       // Uma compra pertence a uma conta Soulmon só. Sem explicar isso, o
       // usuário legítimo que trocou de e-mail acharia que perdeu o que pagou.
-      flash(isPt
-        ? 'Esta compra já está vinculada a outra conta Soulmon. Entre com o e-mail usado na compra, ou fale com o suporte.'
-        : 'This purchase is already linked to another Soulmon account. Sign in with the email used at purchase, or contact support.');
+      flash(tx('Esta compra já está vinculada a outra conta Soulmon. Entre com o e-mail usado na compra, ou fale com o suporte.', 'This purchase is already linked to another Soulmon account. Sign in with the email used at purchase, or contact support.'));
       return;
     }
-    flash(isPt
-      ? 'Nenhuma compra encontrada nesta conta Google.'
-      : 'No purchases found on this Google account.');
+    flash(tx('Nenhuma compra encontrada nesta conta Google.', 'No purchases found on this Google account.'));
   };
 
   /* Sair da conta (`utils/sessionReset.ts`): primeiro tenta mandar o que ainda não
@@ -127,8 +122,8 @@ export function AccountSection({ language, onEntitlementChange, onSignedIn }: Ac
   const handleExportBackup = () => {
     const ok = baixarBackupLocal();
     flash(ok
-      ? (isPt ? 'Backup baixado. Guarde o arquivo em um lugar seguro.' : 'Backup downloaded. Keep the file somewhere safe.')
-      : (isPt ? 'Não deu para baixar o backup aqui.' : "Couldn't download the backup here."), ok);
+      ? tx('Backup baixado. Guarde o arquivo em um lugar seguro.', 'Backup downloaded. Keep the file somewhere safe.')
+      : tx('Não deu para baixar o backup aqui.', "Couldn't download the backup here."), ok);
   };
 
   const handleGoogle = async () => {
@@ -138,10 +133,10 @@ export function AccountSection({ language, onEntitlementChange, onSignedIn }: Ac
     if (r.ok && r.email) {
       setAuthEmail(r.email);
       try { await onSignedIn(r.email); } catch {
-        flash(isPt ? 'Entrou, mas não deu para sincronizar agora.' : 'Signed in, but syncing failed for now.');
+        flash(tx('Entrou, mas não deu para sincronizar agora.', 'Signed in, but syncing failed for now.'));
       }
     } else if (!r.ok) {
-      flash(isPt ? 'Não deu para entrar agora.' : 'Could not sign in right now.');
+      flash(tx('Não deu para entrar agora.', 'Could not sign in right now.'));
     }
     setSigningIn(false);
   };
@@ -162,13 +157,13 @@ export function AccountSection({ language, onEntitlementChange, onSignedIn }: Ac
       {isFull && (
         <span className="sm2-kit-tag sm2-kit-tag-on" data-full-badge style={{ alignSelf: 'flex-start' }}>
           <Icon name="check_circle" size={20} fill={1} tone="inherit" />
-          {isPt ? 'Conta Full' : 'Full account'}
+          {tx('Conta Full', 'Full account')}
         </span>
       )}
       <div className="sm2-conta-kv">
-        <span>{isPt ? 'Créditos' : 'Credits'}</span>
+        <span>{tx('Créditos', 'Credits')}</span>
         <span className="sm2-conta-kv-v sm2-conta-mono">
-          <CreditIcon size={20} label={isPt ? 'Créditos' : 'Credits'} />
+          <CreditIcon size={20} label={tx('Créditos', 'Credits')} />
           {ent?.credits ?? 0}
         </span>
       </div>
@@ -188,8 +183,8 @@ export function AccountSection({ language, onEntitlementChange, onSignedIn }: Ac
           style={{ ...sm2Button('primary', signingIn), width: '100%' }}
         >
           {signingIn
-            ? (isPt ? 'Entrando…' : 'Signing in…')
-            : (isPt ? 'Entrar com Google' : 'Sign in with Google')}
+            ? tx('Entrando…', 'Signing in…')
+            : tx('Entrar com Google', 'Sign in with Google')}
         </button>
       )}
 
@@ -200,22 +195,20 @@ export function AccountSection({ language, onEntitlementChange, onSignedIn }: Ac
       {!isDesktopStore() && <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
         <button type="button" onClick={handleRestore} disabled={restoring} style={{ ...sm2Button('outline', restoring), flex: 1, minWidth: 0 }}>
           {restoring
-            ? (isPt ? 'Restaurando…' : 'Restoring…')
-            : (isPt ? 'Restaurar compras' : 'Restore purchases')}
+            ? tx('Restaurando…', 'Restoring…')
+            : tx('Restaurar compras', 'Restore purchases')}
         </button>
-        <InfoTip language={language} label={isPt ? 'O que "Restaurar compras" faz' : 'What "Restore purchases" does'} align="right">
-          {isPt
-            ? 'Só restaura o que esta conta já comprou (o desbloqueio, a assinatura). Não cobra nada e não devolve Créditos ou itens já gastos.'
-            : 'Only restores what this account already bought (the unlock, the subscription). Nothing is charged and spent Credits or items are not returned.'}
+        <InfoTip language={language} label={tx('O que "Restaurar compras" faz', 'What "Restore purchases" does')} align="right">
+          {tx('Só restaura o que esta conta já comprou (o desbloqueio, a assinatura). Não cobra nada e não devolve Créditos ou itens já gastos.', 'Only restores what this account already bought (the unlock, the subscription). Nothing is charged and spent Credits or items are not returned.')}
         </InfoTip>
       </div>}
       {isAuthConfigured() && authEmail && saida !== 'falhou' && (
         <button type="button" onClick={handleSignOut} disabled={saida !== 'idle'} style={{ ...sm2Button('quiet', saida !== 'idle'), width: '100%' }}>
           {saida === 'sincronizando'
-            ? (isPt ? 'Salvando na nuvem…' : 'Saving to the cloud…')
+            ? tx('Salvando na nuvem…', 'Saving to the cloud…')
             : saida === 'saindo'
-              ? (isPt ? 'Saindo…' : 'Signing out…')
-              : (isPt ? 'Sair da conta' : 'Sign out')}
+              ? tx('Saindo…', 'Signing out…')
+              : tx('Sair da conta', 'Sign out')}
         </button>
       )}
       {saida === 'falhou' && (
@@ -226,10 +219,10 @@ export function AccountSection({ language, onEntitlementChange, onSignedIn }: Ac
               : `${saidaOffline ? "Looks like the connection isn't cooperating right now. " : ''}Your latest progress hasn't reached the cloud yet. If you sign out, what's only on this device will be erased.`}
           </AlertLine>
           <button type="button" onClick={handleExportBackup} data-signout-export style={{ ...sm2Button('primary'), width: '100%' }}>
-            {isPt ? 'Exportar backup' : 'Export backup'}
+            {tx('Exportar backup', 'Export backup')}
           </button>
           <button type="button" onClick={handleSignOut} style={{ ...sm2Button('outline'), width: '100%' }}>
-            {isPt ? 'Tentar enviar de novo' : 'Try sending again'}
+            {tx('Tentar enviar de novo', 'Try sending again')}
           </button>
           <button
             type="button"
@@ -237,10 +230,10 @@ export function AccountSection({ language, onEntitlementChange, onSignedIn }: Ac
             onClick={() => { void sairDeVez(true); }}
             style={{ ...sm2Button('quiet'), width: '100%' }}
           >
-            {isPt ? 'Sair e apagar daqui' : 'Sign out and erase here'}
+            {tx('Sair e apagar daqui', 'Sign out and erase here')}
           </button>
           <button type="button" onClick={() => setSaida('idle')} style={{ ...sm2Button('quiet'), width: '100%' }}>
-            {isPt ? 'Ficar na conta' : 'Stay signed in'}
+            {tx('Ficar na conta', 'Stay signed in')}
           </button>
         </div>
       )}

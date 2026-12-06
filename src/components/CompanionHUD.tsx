@@ -44,7 +44,7 @@ import { CareSystem, CareEvent } from './CareSystem';
 // o terminal do rodapé (aparece um instante depois do palco) e a Mochila só abre
 // por gesto — montada na primeira abertura, ver `mochilaMontada`.
 const ChatBox = lazy(() => import('./ChatBox').then(m => ({ default: m.ChatBox })));
-import { Language } from '../utils/i18n';
+import { Language, tx } from '../utils/i18n';
 import { playShower, playVisorTune, playPresence } from '../utils/sounds';
 import { getStageLevel } from '../types/progression';
 import { STORAGE_KEYS } from '../utils/storageKeys';
@@ -775,9 +775,7 @@ export const CompanionHUD = memo(function CompanionHUD({
     const isPt = language === 'pt-BR';
     const t = setTimeout(() => {
       speak(
-        isPt
-          ? 'Estou machucado... faz carinho em mim! Segura e esfrega aqui que eu saro!'
-          : "I'm hurt... pet me! Press and rub on me to heal me!",
+        tx('Estou machucado... faz carinho em mim! Segura e esfrega aqui que eu saro!', "I'm hurt... pet me! Press and rub on me to heal me!"),
         8000,
       );
     }, 1500);
@@ -1135,9 +1133,7 @@ export const CompanionHUD = memo(function CompanionHUD({
   const handleDeckPlay = () => {
     if (!play || !play.available || play.playedToday) return;
     if (!play.canPlay) {
-      speak(language === 'pt-BR'
-        ? 'Brincar pede 1 de energia — dá pra deixar pra depois de uma comidinha.'
-        : 'Playing takes 1 energy — it can wait until after a snack.', 3500, true);
+      speak(tx('Brincar pede 1 de energia — dá pra deixar pra depois de uma comidinha.', 'Playing takes 1 energy — it can wait until after a snack.'), 3500, true);
       return;
     }
     play.onPlay();
@@ -1414,7 +1410,7 @@ export const CompanionHUD = memo(function CompanionHUD({
           width={tela.w}
           height={tela.h}
           scale={VIEW_SCALE}
-          label={language === 'pt-BR' ? 'Seu Soulmon' : 'Your Soulmon'}
+          label={tx('Seu Soulmon', 'Your Soulmon')}
           screenClassName={cenario ? undefined : SKY_CLASS[periodo]}
           // Cenário PINTADO não é desenhado aqui: a arte tem a linha do chão
           // numa % da PRÓPRIA altura, e a tela do visor não tem a altura da
@@ -1490,7 +1486,7 @@ export const CompanionHUD = memo(function CompanionHUD({
                   é a do visor e o véu é o próprio fundo do visor pulsando. */}
               <div className="absolute inset-0 animate-pulse" style={{ background: 'var(--sm2-viewport-bg)', opacity: .7 }} />
               <span className="relative font-bold drop-shadow-lg text-center" style={{ fontFamily: 'monospace', fontSize: '1rem', color: 'var(--sm2-viewport-ink)', textShadow: '0 0 12px var(--sm2-viewport-ink)' }}>
-                {language === 'pt-BR' ? '✨ EVOLUÇÃO! ✨' : '✨ EVOLVE! ✨'}
+                {tx('✨ EVOLUÇÃO! ✨', '✨ EVOLVE! ✨')}
               </span>
             </div>
           )}
@@ -1705,13 +1701,13 @@ export const CompanionHUD = memo(function CompanionHUD({
               {emCristal && (
                 <span data-pet-cristal={emCristal} role="status" style={{ position: 'absolute', left: '50%', bottom: -8, transform: `translateX(-50%) ${getHorizontalFlip()}`, whiteSpace: 'nowrap', padding: '2px 10px', borderRadius: 999, background: 'rgba(7,20,20,.78)', border: '1px solid var(--sm2-line, #2b4a47)', color: 'var(--sm2-ink, #e8f3f1)', fontFamily: 'var(--sm2-font-text)', fontSize: 'var(--sm2-text-xs, 11px)', fontWeight: 600, pointerEvents: 'none', zIndex: 2 }}>
                   {emCristal === 'falhou'
-                    ? (language === 'pt-BR' ? 'A forma nova não veio desta vez' : "The new form didn't come this time")
-                    : (language === 'pt-BR' ? 'Seu Soulmon está no cristal, evoluindo…' : 'Your Soulmon is in the crystal, evolving…')}
+                    ? tx('A forma nova não veio desta vez', "The new form didn't come this time")
+                    : tx('Seu Soulmon está no cristal, evoluindo…', 'Your Soulmon is in the crystal, evolving…')}
                 </span>
               )}
               {chocando && !emCristal && (
                 <span data-pet-chocando role="status" style={{ position: 'absolute', left: '50%', bottom: -8, transform: `translateX(-50%) ${getHorizontalFlip()}`, whiteSpace: 'nowrap', padding: '2px 10px', borderRadius: 999, background: 'rgba(7,20,20,.78)', border: '1px solid var(--sm2-line, #2b4a47)', color: 'var(--sm2-ink, #e8f3f1)', fontFamily: 'var(--sm2-font-text)', fontSize: 'var(--sm2-text-xs, 11px)', fontWeight: 600, pointerEvents: 'none', zIndex: 2 }}>
-                  {language === 'pt-BR' ? 'Seu Soulmon está chocando…' : 'Your Soulmon is hatching…'}
+                  {tx('Seu Soulmon está chocando…', 'Your Soulmon is hatching…')}
                 </span>
               )}
               {/* 🧭 PASSEANDO — beta-2 (3.2): a mochila NÃO desenha mais ao pé do pet. Ela
@@ -1722,7 +1718,7 @@ export const CompanionHUD = memo(function CompanionHUD({
                 <span
                   role="img"
                   data-pet-missao
-                  aria-label={language === 'pt-BR' ? 'Seu Soulmon saiu para investigar' : 'Your Soulmon went to investigate'}
+                  aria-label={tx('Seu Soulmon saiu para investigar', 'Your Soulmon went to investigate')}
                   style={{ position: 'absolute', left: '50%', bottom: PET_GROUND_KEEP + PET_LIFT + Math.round(PET_RENDER * 0.1), transform: 'translateX(-50%)', lineHeight: 0, pointerEvents: 'none', zIndex: 1 }}
                 >
                   <Icon name="search" size={32} tone="muted" />
@@ -2025,9 +2021,7 @@ export const CompanionHUD = memo(function CompanionHUD({
           ref={rubBtnRef}
           className={`sm2-rub${healthPoints < maxHealthPoints ? ' sm2-rub-heal' : ''}`}
           data-pet-target
-          aria-label={language === 'pt-BR'
-            ? 'Fazer carinho no Soulmon (segure para curar)'
-            : 'Pet your Soulmon (hold to heal)'}
+          aria-label={tx('Fazer carinho no Soulmon (segure para curar)', 'Pet your Soulmon (hold to heal)')}
           /* BRINCAR virou gesto sobre o pet (minimal-ui F2: "brincar e carinho
              seguem no gesto sobre o pet"): toque DUPLO no pet, ou a tecla P com
              o foco nele. A regra é a mesma de antes (`handleDeckPlay` →
@@ -2056,12 +2050,12 @@ export const CompanionHUD = memo(function CompanionHUD({
         />
         {passeio.fora && (
           <p role="status" data-pet-passeando style={{ position: 'absolute', left: '50%', bottom: PET_BOTTOM_IN_STAGE + RING_PX, transform: 'translateX(-50%)', whiteSpace: 'nowrap', margin: 0, padding: '4px 12px', borderRadius: 999, background: 'var(--sm2-surface)', color: 'var(--sm2-ink)', fontFamily: 'var(--sm2-font-text)', fontSize: 'var(--sm2-text-sm)' }}>
-            {language === 'pt-BR' ? 'Seu Soulmon está passeando' : 'Your Soulmon is out for a walk'}
+            {tx('Seu Soulmon está passeando', 'Your Soulmon is out for a walk')}
           </p>
         )}
         {podePassear && !passeio.fora && (
           <button type="button" data-pet-passear onClick={() => sairRef.current()} style={{ ...sm2Button('outline'), position: 'absolute', right: 8, bottom: PET_BOTTOM_IN_STAGE + RING_PX, zIndex: 3 }}>
-            {language === 'pt-BR' ? 'Passear' : 'Go for a walk'}
+            {tx('Passear', 'Go for a walk')}
           </button>
         )}
 
@@ -2105,11 +2099,11 @@ export const CompanionHUD = memo(function CompanionHUD({
           <div data-cristal-falhou style={{ position: 'absolute', zIndex: 30, left: '50%', top: BUBBLE_GAP, transform: 'translateX(-50%)', display: 'flex', gap: 8 }}>
             {onCristalRetry && (
               <button type="button" onClick={onCristalRetry} style={{ ...sm2Button('primary', false, 'sm'), whiteSpace: 'nowrap' }}>
-                {language === 'pt-BR' ? 'Tentar de novo' : 'Try again'}
+                {tx('Tentar de novo', 'Try again')}
               </button>
             )}
             <button type="button" onClick={onCristalSeguir} style={{ ...sm2Button('outline', false, 'sm'), whiteSpace: 'nowrap', background: 'var(--sm2-surface)' }}>
-              {language === 'pt-BR' ? 'Evoluir assim' : 'Evolve anyway'}
+              {tx('Evoluir assim', 'Evolve anyway')}
             </button>
           </div>
         )}
@@ -2234,7 +2228,7 @@ export const CompanionHUD = memo(function CompanionHUD({
         <div
           className="sm3-cuidar"
           role="group"
-          aria-label={language === 'pt-BR' ? 'Cuidar do pet' : 'Care for your pet'}
+          aria-label={tx('Cuidar do pet', 'Care for your pet')}
         >
           <button
             type="button"
@@ -2260,7 +2254,7 @@ export const CompanionHUD = memo(function CompanionHUD({
             data-on={isSleeping || undefined}
             onClick={onSleep}
             aria-pressed={isSleeping}
-            aria-label={language === 'pt-BR' ? 'Dormir' : 'Sleep'}
+            aria-label={tx('Dormir', 'Sleep')}
           >
             {/* Dormindo, o botão vira "Acordar": o sol da rodada 3 (30/09/2026)
                 substituiu o glifo `wb_sunny` que esperava a arte. */}
@@ -2293,7 +2287,7 @@ export const CompanionHUD = memo(function CompanionHUD({
                 Aparece só se o jogador ligou (padrão desligado). */}
             {redeemedMark && (
               <p className="sm2-home-petsub" style={{ color: 'var(--sm2-gold-ink)' }}>
-                {language === 'pt-BR' ? '✦ Voltou inteiro' : '✦ Came back whole'}
+                {tx('✦ Voltou inteiro', '✦ Came back whole')}
               </p>
             )}
           </div>

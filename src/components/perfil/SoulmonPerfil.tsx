@@ -19,6 +19,7 @@ import type { CarePattern } from '../../utils/carePattern';
 import iconGear from '../../assets/soulmon/icons/icon-gear.png';
 import iconSpellbook from '../../assets/soulmon/icons/icon-spellbook.png';
 import iconBond from '../../assets/soulmon/icons/icon-heart-handshake.png';
+import { tx } from '../../utils/i18n';
 
 /**
  * O PERFIL DO SOULMON (beta-2, 11) — a folha do prédio `laboratorio.perfil`. Duas cartas curtas, só valores qualitativos (sem
@@ -74,44 +75,44 @@ export function SoulmonPerfil({ language, input, especialNome, carePattern, defe
   const doSoulmon = [p.elementoId, p.especial?.elementoId].filter((x): x is string => !!x);
   /** O ícone do elemento da criatura abre a MESMA ficha do Drive (spec 24.6). */
   const botao = (id: string, src: string | undefined) => (
-    <button type="button" data-perfil-element-open={id} aria-haspopup="dialog" aria-label={`${isPt ? 'Ver o elemento' : 'See element'}: ${dexElementName(id, isPt)}`} onClick={() => setElemento(id)}
+    <button type="button" data-perfil-element-open={id} aria-haspopup="dialog" aria-label={`${tx('Ver o elemento', 'See element')}: ${dexElementName(id, isPt)}`} onClick={() => setElemento(id)}
       style={{ width: 44, height: 44, padding: 0, background: 'none', border: 0, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{art(src)}</button>
   );
 
   return (
     <div data-perfil style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sm2-space-3, 12px)' }}>
-      {petSprite && <img data-perfil-hero src={petSprite} alt={petName || (isPt ? 'Seu Soulmon' : 'Your Soulmon')}
+      {petSprite && <img data-perfil-hero src={petSprite} alt={petName || tx('Seu Soulmon', 'Your Soulmon')}
         style={{ display: 'block', width: '100%', height: 'auto', aspectRatio: '1 / 1', objectFit: 'contain', imageRendering: 'pixelated', flexShrink: 0 }} />}
       <ul style={sheetCardList}>
         <li style={sheetCard} data-perfil-card="quem">
-          <p style={sheetCardTitle}>{isPt ? 'Quem ele é' : 'Who they are'}</p>
+          <p style={sheetCardTitle}>{tx('Quem ele é', 'Who they are')}</p>
           {p.personalidade && (
-            <Row id="personalidade" icon={art(PASSIVE_ICON_ART[p.personalidade.id] ?? iconBond)} label={isPt ? 'Personalidade' : 'Personality'} hint={isPt ? p.personalidade.descPt : p.personalidade.descEn}>
+            <Row id="personalidade" icon={art(PASSIVE_ICON_ART[p.personalidade.id] ?? iconBond)} label={tx('Personalidade', 'Personality')} hint={isPt ? p.personalidade.descPt : p.personalidade.descEn}>
               {isPt ? p.personalidade.namePt : p.personalidade.nameEn}
             </Row>
           )}
           {carePattern && (
-            <Row id="ritmo" icon={<Icon name={PATTERN_ICON[carePattern.id] ?? 'auto_awesome'} size={24} tone="primary" />} label={isPt ? 'Ritmo' : 'Rhythm'} hint={isPt ? carePattern.descPt : carePattern.descEn}>
+            <Row id="ritmo" icon={<Icon name={PATTERN_ICON[carePattern.id] ?? 'auto_awesome'} size={24} tone="primary" />} label={tx('Ritmo', 'Rhythm')} hint={isPt ? carePattern.descPt : carePattern.descEn}>
               {isPt ? carePattern.namePt : carePattern.nameEn}
             </Row>
           )}
-          <Row id="atributo" icon={art(ATTR_ART[p.atributo])} label={isPt ? 'Atributo principal' : 'Main attribute'} hint={L(PERFIL_IMPACTO.atributo[p.atributo])}>
+          <Row id="atributo" icon={art(ATTR_ART[p.atributo])} label={tx('Atributo principal', 'Main attribute')} hint={L(PERFIL_IMPACTO.atributo[p.atributo])}>
             {L(PERFIL_ATRIBUTO[p.atributo])}
           </Row>
-          <Row id="equipamento" icon={art(iconGear)} label={isPt ? 'Equipamento do Soulsmith' : 'Soulsmith equipment'} hint={L(PERFIL_IMPACTO.equipamento)}>
+          <Row id="equipamento" icon={art(iconGear)} label={tx('Equipamento do Soulsmith', 'Soulsmith equipment')} hint={L(PERFIL_IMPACTO.equipamento)}>
             {p.equipamentoNivel !== null
               ? <span className="sm2-num">{isPt ? `Nv ${p.equipamentoNivel}` : `Lv ${p.equipamentoNivel}`}</span>
-              : <span style={{ color: 'var(--sm2-muted)' }}>{isPt ? 'Nenhuma peça' : 'No pieces'}</span>}
+              : <span style={{ color: 'var(--sm2-muted)' }}>{tx('Nenhuma peça', 'No pieces')}</span>}
           </Row>
         </li>
         <li style={sheetCard} data-perfil-card="luta">
-          <p style={sheetCardTitle}>{isPt ? 'Como luta' : 'How they fight'}</p>
-          <Row id="elemento" icon={botao(p.elementoId, elementoArte)} label={isPt ? 'Ataque básico' : 'Basic attack'}>
+          <p style={sheetCardTitle}>{tx('Como luta', 'How they fight')}</p>
+          <Row id="elemento" icon={botao(p.elementoId, elementoArte)} label={tx('Ataque básico', 'Basic attack')}>
             {p.basicoNome ? L(p.basicoNome) : L(PERFIL_FORMA[p.forma])}
             <span style={{ color: 'var(--sm2-muted)' }}> · {L(elementoNomeDe(p.elementoId))}{p.basicoNome ? ` · ${L(PERFIL_FORMA[p.forma])}` : ''}</span>
           </Row>
           {p.especial && (
-            <Row id="especial" icon={p.especial.elementoId && elementoEspArte ? botao(p.especial.elementoId, elementoEspArte) : art(elementoEspArte ?? iconSpellbook)} label={isPt ? 'Especial' : 'Special'}>
+            <Row id="especial" icon={p.especial.elementoId && elementoEspArte ? botao(p.especial.elementoId, elementoEspArte) : art(elementoEspArte ?? iconSpellbook)} label={tx('Especial', 'Special')}>
               {L(p.especial.nome)}
               <span style={{ color: 'var(--sm2-muted)' }}> · {L(elementoNomeDe(p.especial.elementoId))} · {L(PERFIL_EFEITO[p.especial.familia])}</span>
             </Row>

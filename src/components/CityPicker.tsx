@@ -22,6 +22,7 @@ import { useMemo, useState } from 'react';
 import { cityLabel, searchCities, type City } from '../utils/soulProfile/cities';
 import { Field, choiceStyle, sm2Hint } from './form/FormKit';
 import { InfoTip } from './ui/InfoTip';
+import { tx } from '../utils/i18n';
 
 interface CityPickerProps {
   value: City | null;
@@ -55,8 +56,8 @@ export function CityPicker({ value, onChange, isPt, inputStyle, optionStyle = ch
         value={query}
         autoFocus
         autoComplete="off"
-        placeholder={isPt ? 'Ex.: São Paulo' : 'E.g.: London'}
-        aria-label={isPt ? 'Cidade de nascimento' : 'Birth city'}
+        placeholder={tx('Ex.: São Paulo', 'E.g.: London')}
+        aria-label={tx('Cidade de nascimento', 'Birth city')}
         onChange={e => {
           setQuery(e.target.value);
           setTouched(true);
@@ -68,9 +69,7 @@ export function CityPicker({ value, onChange, isPt, inputStyle, optionStyle = ch
         <div style={{ marginTop: 10 }}>
           {matches.length === 0 ? (
             <p style={{ ...sm2Hint, margin: '4px 2px' }}>
-              {isPt
-                ? 'Nenhuma cidade com esse nome na lista. Escolha a cidade grande mais próxima — o mapa só precisa da região e do fuso.'
-                : "No city by that name in the list. Pick the nearest large city — the chart only needs the region and the timezone."}
+              {tx('Nenhuma cidade com esse nome na lista. Escolha a cidade grande mais próxima — o mapa só precisa da região e do fuso.', "No city by that name in the list. Pick the nearest large city — the chart only needs the region and the timezone.")}
             </p>
           ) : (
             matches.map(city => (
@@ -94,13 +93,11 @@ export function CityPicker({ value, onChange, isPt, inputStyle, optionStyle = ch
       {value && (
         <div style={{ display: 'flex', alignItems: 'center', gap: 4, margin: '6px 2px 0' }}>
           <p style={{ ...sm2Hint, margin: 0 }}>
-            {isPt ? 'Fuso horário: ' : 'Timezone: '}
+            {tx('Fuso horário: ', 'Timezone: ')}
             <strong className="sm2-num" style={{ color: 'var(--sm2-ink)', fontWeight: 500 }}>{value.timeZone}</strong>
           </p>
-          <InfoTip language={isPt ? 'pt-BR' : 'en-US'} label={isPt ? 'Sobre o fuso horário' : 'About the timezone'} align="left" style={{ minHeight: 24 }}>
-            {isPt
-              ? 'É o fuso que faz o horário de verão da sua data de nascimento ser respeitado.'
-              : 'This is what makes the daylight saving rules of your birth date apply.'}
+          <InfoTip language={isPt ? 'pt-BR' : 'en-US'} label={tx('Sobre o fuso horário', 'About the timezone')} align="left" style={{ minHeight: 24 }}>
+            {tx('É o fuso que faz o horário de verão da sua data de nascimento ser respeitado.', 'This is what makes the daylight saving rules of your birth date apply.')}
           </InfoTip>
         </div>
       )}

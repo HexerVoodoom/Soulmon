@@ -4,7 +4,8 @@
  * sem nome cai no padrão, e a tela de escolha avisa de forma inválida e de troca travada.
  */
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render, cleanup, fireEvent, screen } from '@testing-library/react';
+import { cleanup, fireEvent, screen } from '@testing-library/react';
+import { render } from '../test/renderTx';
 import type { StageSkills } from '../utils/soulProfile/ficha/skills';
 import { DuelScreen } from './DuelScreen';
 import { duelSide } from '../../functions/api/_duel.js';

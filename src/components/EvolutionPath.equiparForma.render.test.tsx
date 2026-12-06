@@ -5,7 +5,8 @@
  * com um Soulmon de base Sombra, poção Fada aplicada e duas formas no Ultimate.
  */
 import { useState } from 'react';
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, afterEach, beforeEach } from 'vitest';
+import { setTxLanguage } from '../utils/i18n';
 import { screen, fireEvent, within } from '@testing-library/react';
 import { renderWithCss } from '../test/renderEnv';
 import { EvolutionPath } from './EvolutionPath';
@@ -52,6 +53,9 @@ function Harness({ inicial }: { inicial: Estado }) {
     />
   );
 }
+
+beforeEach(() => setTxLanguage('pt-BR'));
+afterEach(() => setTxLanguage('en-US'));
 
 describe('modal de formas: clicar na ORIGINAL equipa a original', () => {
   for (const [rotulo, sprites] of [

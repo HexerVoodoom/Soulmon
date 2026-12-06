@@ -1012,3 +1012,9 @@ Forma segura de `areaIntrosSeen` no `save.js`: só os 7 ids de área, sem repeti
 ```bash
 curl -H "Authorization: Bearer $ENTITLEMENTS_ADMIN_KEY" "https://soulmon.mateus-sprnd.workers.dev/api/entitlements?action=survey-export"
 ```
+
+### `functions/api/_conquistaCreditos.js` (06/12/2026, S45)
+CRÉDITOS POR CONQUISTA, a única porta que concede Créditos de graça por jogar. `claimConquistaCreditos(env, saveId, key)` lê o `defeatedElements` do SAVE GRAVADO (nunca o corpo do pedido), confere o degrau do Drive aberto (`driveDegrausAbertos`) e chama `grantConquista` (em `_entitlements.js`: sob a trava do `ent`, idempotente por chave em `ent.conquistas = [{k,n,at}]`, teto vitalício `CONQUISTA_CREDITOS_TETO` = 25, conta apagada não recebe, fora de `orderDetails`, então reembolso e Play Billing nunca a enxergam). Tabela: `drive-1` (20 simples) = 10, `drive-2` (190 duplos) = 15; `drive-3` e `drive-4` pagam cosmético (outro PR). Rota: `POST /api/entitlements?action=claim-conquista {id, key}` (admin recusado). Teste: `conquistaCreditos.test.js`.
+
+### `functions/api/_driveElements.js` (06/12/2026, S45)
+Ids dos elementos do Drive por degrau (`DRIVE_BASE` 20, `DRIVE_DUPLOS` 190, `DRIVE_TRIPLOS` 44, `DRIVE_QUADRUPLOS` 19), espelho gerado de `elementDex.ts`/`elementosCurados.ts`; paridade em `driveElements.parity.test.js`.
