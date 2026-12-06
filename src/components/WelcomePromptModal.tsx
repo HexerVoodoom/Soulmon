@@ -6,6 +6,7 @@ import type { Language } from '../utils/i18n';
 import { STORAGE_KEYS } from '../utils/storageKeys';
 import { readFlag, writeFlag, writeLocal } from '../utils/safeStorage';
 import { checkNotificationPermission } from '../utils/notifications';
+import { tx } from '../utils/i18n';
 
 interface BeforeInstallPromptEvent extends Event {
   prompt(): Promise<void>;
@@ -133,11 +134,9 @@ export function WelcomePromptModal({
   const content = step === 'install'
     ? {
         icon: 'download',
-        title: isPt ? 'Instalar o Soulmon?' : 'Install Soulmon?',
-        desc: isPt
-          ? 'Acesso rápido pela tela inicial e funcionamento offline.'
-          : 'Quick access from your home screen, and it works offline.',
-        primary: isPt ? 'Instalar' : 'Install',
+        title: tx('Instalar o Soulmon?', 'Install Soulmon?'),
+        desc: tx('Acesso rápido pela tela inicial e funcionamento offline.', 'Quick access from your home screen, and it works offline.'),
+        primary: tx('Instalar', 'Install'),
         onPrimary: handleInstall,
         onSecondary: handleDismissInstall,
       }
@@ -146,11 +145,9 @@ export function WelcomePromptModal({
         // fonte (inventário em `src/styles/tokens.md`), e nome fora dele
         // renderiza um `<span>` vazio, sem erro nenhum. Lembrete é hora.
         icon: 'schedule',
-        title: isPt ? 'Ativar notificações?' : 'Enable notifications?',
-        desc: isPt
-          ? 'Lembretes das suas tarefas e recados do seu Soulmon.'
-          : 'Reminders for your tasks and messages from your Soulmon.',
-        primary: isPt ? 'Ativar' : 'Enable',
+        title: tx('Ativar notificações?', 'Enable notifications?'),
+        desc: tx('Lembretes das suas tarefas e recados do seu Soulmon.', 'Reminders for your tasks and messages from your Soulmon.'),
+        primary: tx('Ativar', 'Enable'),
         onPrimary: handleEnableNotif,
         onSecondary: handleDismissNotif,
       };
@@ -171,7 +168,7 @@ export function WelcomePromptModal({
           </button>
           {/* D-R7: a recusa em `outline`, nunca `quiet` — peso de botão. */}
           <button type="button" onClick={content.onSecondary} style={{ ...sm2Button('outline'), width: '100%' }}>
-            {isPt ? 'Agora não' : 'Not now'}
+            {tx('Agora não', 'Not now')}
           </button>
         </div>
       }
