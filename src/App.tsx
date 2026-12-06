@@ -407,6 +407,7 @@ import { equilibrarSemana, valeEquilibrar } from './utils/weekBalance';
 import { needsCatalogOnboarding, markCatalogOnboardingSeen, onboardingProfileFrom } from './utils/catalogOnboarding';
 import { dayPlanView, dayPlanCandidates, dayPlanInvite, needsDayPlan, migrateDayPlan, showDayPlan, confirmDayPlan, isHiddenByPlan, uncommittedCandidates, addToDayPlan, bornTodayIds } from './utils/dayPlan';
 import { activitiesFromCatalogChoice, withoutExisting } from './utils/catalogChoice';
+import { AGENDA_HABIT_CATALOG_ID, EMPTY_AGENDA, agendaSeedAction, type AgendaState } from './utils/agendaSave';
 import { loadCatalog } from './data/catalogoCarga';
 import { pickCatalogLevelInviteCandidate, applyLevelChange } from './utils/catalogLevelSignal';
 import { nivelDe, subirNivel, adiarConvite, contagemAtributos } from './utils/habitoNivel';
@@ -619,6 +620,7 @@ const TriagePile = lazy(() => import('./components/TriagePile').then(m => ({ def
 const MorningDream = lazy(() => import('./components/MorningDream').then(m => ({ default: m.MorningDream })));
 // O convite curto da contagem de passos (REGISTRO §283): intersticial `stepsInvite`, só no app Android com contador.
 const StepsInviteModal = lazy(() => import('./components/StepsInviteModal').then(m => ({ default: m.StepsInviteModal })));
+const AgendaSheet = lazy(() => import('./components/AgendaSheet').then(m => ({ default: m.AgendaSheet })));
 const DayGoalsModal = lazy(() => import('./components/DayGoalsModal').then(m => ({ default: m.DayGoalsModal })));
 const CatalogOnboardingFlow = lazy(() => import('./components/catalog/CatalogOnboardingFlow').then(m => ({ default: m.CatalogOnboardingFlow })));
 const CatalogBrowserModal = lazy(() => import('./components/catalog/CatalogBrowserModal').then(m => ({ default: m.CatalogBrowserModal })));
@@ -7213,6 +7215,30 @@ export default function App() {
   useEffect(() => {
     if (cadernoGuardado > 0) autoCheckRef.current('caderno');
   }, [cadernoGuardado]);
+  /* ── PLANEJAR O DIA (06/12/2026, `utils/agendaSave.ts`): a grade do dia e o hábito que a abre ─────────────────────────────────────
+     As atividades da grade são separadas de hábitos/tarefas (sem check, sem pontos). O hábito "Planejar o dia" abre a grade e conta como
+     feito 1×/dia quando a pessoa confirma ("Plano ok") ou ajusta algo: o gatilho `agenda` do check automático (mesmo pagamento do toque
+     manual, sem bônus). Adoção padrão UMA vez por conta (`agendaSeeded`): removido, nunca volta; aviso único, remoção em 1 toque. */
+  const [agendaOpen, setAgendaOpen] = useState(false);
+  const handleAgenda = useCallback((f: (a: AgendaState) => AgendaState) => {
+    setGameState(prev => ({ ...prev, agenda: f(prev.agenda ?? EMPTY_AGENDA) }));
+  }, [setGameState]);
+  const confirmarAgenda = useCallback(() => { autoCheckRef.current('agenda'); }, []);
+  const agendaSeedAcao = agendaSeedAction({ agendaSeeded: gameState.agendaSeeded, activities: gameState.activities as ReadonlyArray<{ catalogId?: string | null }> });
+  useEffect(() => {
+    if (demo || !dayPlanActive || agendaSeedAcao === 'none') return;
+    if (agendaSeedAcao === 'mark') { setGameState(prev => (prev.agendaSeeded ? prev : { ...prev, agendaSeeded: true })); return; }
+    let vivo = true;
+    void import('./data/activityCatalog').then(m => {
+      const item = m.ACTIVITY_CATALOG_BY_ID[AGENDA_HABIT_CATALOG_ID];
+      if (!vivo || !item) return;
+      // `confirmed`: adoção padrão não abre a pergunta de "acima do recomendado"; o teto de cota segue valendo (portão).
+      const entrou = commitHabitCreate(activitiesFromCatalogChoice([item], language === 'pt-BR'), TELEMETRY_CREATE_PATH.create_modal, { confirmed: true });
+      setGameState(prev => ({ ...prev, agendaSeeded: true }));
+      if (entrou > 0) toast(tx('Adicionamos "Planejar o dia" aos seus hábitos. Você pode remover quando quiser.', 'We added "Plan the day" to your habits. You can remove it whenever you like.'), { id: 'agenda-seeded' });
+    });
+    return () => { vivo = false; };
+  }, [demo, dayPlanActive, agendaSeedAcao, commitHabitCreate, language, setGameState]);
   // Passos: a cada leitura (polling de 5 min) ou mudança de meta/permissão/lista, o gatilho reavalia. Abaixo da meta não faz nada (A4).
   useEffect(() => {
     autoCheckRef.current('steps');
@@ -9772,6 +9798,7 @@ export default function App() {
                     /* beta12 §J: recurso na linha do hábito linkado (passos de hoje / "Ir ao Caderno"). */
                     stepsInfo={progressoDePassos({ steps: gameState.steps, stepGoal: gameState.stepGoal, consent: gameState.stepsConsent, now: agora })}
                     onGoToBuilding={(b: string, f?: string) => handleMaterialGoTo(b as BuildingId, f)}
+                    onOpenAgenda={() => setAgendaOpen(true)}
                     onUpdateStep={handleUpdateStep}
                     onRestoreTask={handleRestoreTask}
                     onCreate={handleAddNewActivity}
@@ -10881,6 +10908,12 @@ export default function App() {
           }}
         />
         </PresentationSlot>
+      )}
+      {agendaOpen && (
+        <Suspense fallback={null}>
+          <AgendaSheet language={language} todayIso={playerDayIso(new Date(), gameState.playerDayTz)} agenda={gameState.agenda ?? EMPTY_AGENDA}
+            onChange={handleAgenda} onConfirm={confirmarAgenda} onClose={() => setAgendaOpen(false)} />
+        </Suspense>
       )}
       {/* REAFIRMAR O DIA — o modal centralizado de caixas (desmarcadas) com o que já está cadastrado; só o marcado vai para o Hoje (REGISTRO §66). */}
       {interstitial === 'dayGoals' && (
