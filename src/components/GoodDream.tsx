@@ -15,6 +15,7 @@ import { NIGHTMARE_SCENE } from '../utils/dungeonScenes';
 import { getSpriteForStage } from '../utils/sprites';
 import { petScaleStyle } from '../utils/spriteScale';
 import type { Language } from '../utils/i18n';
+import { tx } from '../utils/i18n';
 /* Rodada 4 (N2): o porte reduzido por estágio vale só na Home e nos combates; no minigame o bicho tem o tamanho cheio. */
 const PET_SCALE_MINIGAME = 1;
 
@@ -34,7 +35,7 @@ export function GoodDream({ open, honor, petStage, demoCharacterId, language, on
   const petScale = PET_SCALE_MINIGAME;
   if (!open) return null;
   const isPt = language === 'pt-BR';
-  const title = isPt ? 'Um sonho bom' : 'A good dream';
+  const title = tx('Um sonho bom', 'A good dream');
   const btn: CSSProperties = { ...sm2Button('primary'), width: '100%', maxWidth: 260, alignSelf: 'center' };
   return (
     <RitualDialog
@@ -42,7 +43,7 @@ export function GoodDream({ open, honor, petStage, demoCharacterId, language, on
       onClose={onClaim}
       zIndex={210}
       maxWidth={340}
-      closeLabel={isPt ? 'Fechar' : 'Close'}
+      closeLabel={tx('Fechar', 'Close')}
       style={{ alignItems: 'center', textAlign: 'center', gap: 10, paddingTop: 44 }}
     >
       <GameVisor width={DIALOG_VISOR_W} height={72} scene={NIGHTMARE_SCENE.bg}>
@@ -52,15 +53,13 @@ export function GoodDream({ open, honor, petStage, demoCharacterId, language, on
       </GameVisor>
       <p style={phaseTitle} data-good-dream>{title}</p>
       <p style={{ ...sm2Text, margin: 0 }}>
-        {isPt
-          ? 'Seis noites seguidas de pesadelo, e você e seu Soulmon ficaram firmes. Hoje a noite é só de sonho bom: respire, você merece o descanso.'
-          : 'Six nights of nightmares, and you and your Soulmon stood firm. Tonight is only good dreams: breathe, you deserve the rest.'}
+        {tx('Seis noites seguidas de pesadelo, e você e seu Soulmon ficaram firmes. Hoje a noite é só de sonho bom: respire, você merece o descanso.', 'Six nights of nightmares, and you and your Soulmon stood firm. Tonight is only good dreams: breathe, you deserve the rest.')}
       </p>
       <p className="sm2-num" style={{ ...sm2Text, margin: 0 }} data-good-dream-honor>
         {isPt ? `+${honor} de Honra` : `+${honor} Honor`}
       </p>
-      <p style={sm2Hint}>{isPt ? 'Um presente, sem pressa. Amanhã a gente segue junto.' : 'A gift, no rush. Tomorrow we keep going together.'}</p>
-      <button type="button" onClick={onClaim} style={btn}>{isPt ? 'Que bom!' : 'How lovely!'}</button>
+      <p style={sm2Hint}>{tx('Um presente, sem pressa. Amanhã a gente segue junto.', 'A gift, no rush. Tomorrow we keep going together.')}</p>
+      <button type="button" onClick={onClaim} style={btn}>{tx('Que bom!', 'How lovely!')}</button>
     </RitualDialog>
   );
 }

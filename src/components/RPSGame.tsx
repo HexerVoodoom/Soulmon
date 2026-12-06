@@ -38,6 +38,7 @@ import handRock from '../assets/soulmon/icons/games/hand-rock.png';
 import handPaper from '../assets/soulmon/icons/games/hand-paper.png';
 import handScissors from '../assets/soulmon/icons/games/hand-scissors.png';
 import { emitFeat } from '../utils/feats';
+import { tx } from '../utils/i18n';
 
 /* As tres PECAS do jogo. Eram emoji do SISTEMA (✊ ✋ ✌️) — os controles
    primarios do minijogo desenhados por outra pessoa, com outra grade e outra
@@ -113,15 +114,15 @@ export function RPSGame({ evolutionStage, demoCharacterId, language, onEarnPoint
       if (pet === hand) {
         // C-2 (run `som-01`): empate e nao-evento — nada mudou de estado, e a UI
         // ja escreve "Empate!". Som para nada acontecer e ruido.
-        setRoundMsg(isPt ? 'Empate!' : 'Draw!');
+        setRoundMsg(tx('Empate!', 'Draw!'));
       } else {
         const playerWon = (hand === 0 && pet === 2) || (hand === 1 && pet === 0) || (hand === 2 && pet === 1);
         if (playerWon) {
           pw += 1; setPlayerWins(pw);
-          setRoundMsg(isPt ? 'Você venceu a rodada!' : 'You won the round!');
+          setRoundMsg(tx('Você venceu a rodada!', 'You won the round!'));
         } else {
           ew += 1; setPetWins(ew);
-          setRoundMsg(isPt ? 'Seu Soulmon venceu a rodada!' : 'Your Soulmon won the round!');
+          setRoundMsg(tx('Seu Soulmon venceu a rodada!', 'Your Soulmon won the round!'));
         }
         try { navigator.vibrate?.(15); } catch { /* noop */ }
       }
@@ -188,8 +189,8 @@ export function RPSGame({ evolutionStage, demoCharacterId, language, onEarnPoint
   return (
     <GameRoot full style={{ background: `linear-gradient(to top, rgba(3, 38, 44, .92) 0%, rgba(4, 52, 58, .55) 30%, transparent 58%), url(${SCENE_BG.duelo}) center/cover var(--sm2-bg)` }}>
       <GameHeader
-        title={isPt ? 'Pedra · Papel · Tesoura' : 'Rock · Paper · Scissors'}
-        closeLabel={isPt ? 'Sair' : 'Exit'}
+        title={tx('Pedra · Papel · Tesoura', 'Rock · Paper · Scissors')}
+        closeLabel={tx('Sair', 'Exit')}
         onClose={onExit}
         activity={!!level && !matchOver}
         exitConfirm={!matchOver && playerWins + petWins > 0 ? gameExitConfirm(isPt, 'da partida') : undefined}
@@ -198,7 +199,7 @@ export function RPSGame({ evolutionStage, demoCharacterId, language, onEarnPoint
       {!level ? (
         <>
         <div style={{ display: 'flex', justifyContent: 'center' }}><RewardPreview mode="before" language={isPt ? 'pt-BR' : 'en-US'} items={[{ kind: 'bits', amount: MATCH_POINTS }]} /></div>
-        <div role="group" aria-label={isPt ? 'Dificuldade' : 'Difficulty'} style={{ display: 'flex', gap: 8, marginTop: 'auto', marginBottom: 'auto' }}>
+        <div role="group" aria-label={tx('Dificuldade', 'Difficulty')} style={{ display: 'flex', gap: 8, marginTop: 'auto', marginBottom: 'auto' }}>
           <button type="button" data-rps-start={1} onClick={() => { if (onReplayRound && !onReplayRound()) return; setLevel(1); }} style={{ ...sm2Button('outline', false, 'lg'), flex: 1, minWidth: 0, minHeight: 64, padding: '0 8px' }}>
             {difficultyLabel(1, isPt)}
           </button>
@@ -214,7 +215,7 @@ export function RPSGame({ evolutionStage, demoCharacterId, language, onEarnPoint
             {petSprite && <img src={petSprite} alt="" width={96} height={96} style={{ display: 'block', objectFit: 'contain' }} data-rps-pet />}
             {level === 2 && inventoryRow(petInv, 'Soulmon')}
             <p className="sm2-num" style={phaseTitle}>
-              {isPt ? 'Você' : 'You'} {playerWins} × {petWins} Soulmon
+              {tx('Você', 'You')} {playerWins} × {petWins} Soulmon
             </p>
           </div>
 
@@ -243,11 +244,11 @@ export function RPSGame({ evolutionStage, demoCharacterId, language, onEarnPoint
           {/* O resultado da rodada / da partida — `role=status`. */}
           <p role="status" style={{ ...sm2Text, margin: 0, textAlign: 'center', minHeight: 20 }}>
             {matchOver === 'won'
-              ? <>{isPt ? 'Você venceu!' : 'You won!'} <BitsAmount value={bitsForLevel(MATCH_POINTS, level)} sign="+" /></>
+              ? <>{tx('Você venceu!', 'You won!')} <BitsAmount value={bitsForLevel(MATCH_POINTS, level)} sign="+" /></>
               : matchOver === 'lost'
-                ? (isPt ? 'Seu Soulmon venceu a partida!' : 'Your Soulmon won the match!')
+                ? tx('Seu Soulmon venceu a partida!', 'Your Soulmon won the match!')
                 : matchOver === 'draw'
-                  ? (isPt ? 'Partida empatada!' : 'Match drawn!')
+                  ? tx('Partida empatada!', 'Match drawn!')
                   : roundMsg}
           </p>
 
@@ -255,7 +256,7 @@ export function RPSGame({ evolutionStage, demoCharacterId, language, onEarnPoint
           <div style={{ marginTop: 'auto', display: 'flex', flexDirection: 'column', gap: 8 }}>
             {matchOver ? null : (
               <>
-                {level === 2 && inventoryRow(youInv, isPt ? 'Você' : 'You')}
+                {level === 2 && inventoryRow(youInv, tx('Você', 'You'))}
                 <div style={{ display: 'flex', gap: 16, justifyContent: 'center' }}>
                   {HANDS.map((h, i) => {
                     const off = thinking || (level === 2 && youInv[i] <= 0);
@@ -278,21 +279,21 @@ export function RPSGame({ evolutionStage, demoCharacterId, language, onEarnPoint
           playAgainIcon={lotIconName('jogos', 'salao')} playAgainArt={lotIconArt('jogos', 'salao')} dailyEvent="ppt"
           language={language}
           outcome={matchOver === 'won' ? 'win' : matchOver === 'draw' ? 'calm' : 'tired'}
-          gameName={isPt ? 'Pedra, Papel, Tesoura' : 'Rock Paper Scissors'}
-          title={matchOver === 'won' ? (isPt ? 'Você venceu' : 'You won') : matchOver === 'draw' ? (isPt ? 'Empate' : 'Draw') : (isPt ? 'Partida encerrada' : 'Match over')}
+          gameName={tx('Pedra, Papel, Tesoura', 'Rock Paper Scissors')}
+          title={matchOver === 'won' ? tx('Você venceu', 'You won') : matchOver === 'draw' ? tx('Empate', 'Draw') : tx('Partida encerrada', 'Match over')}
           line={matchOver === 'won'
-            ? (isPt ? 'Uma boa partida contra o seu Soulmon.' : 'A good match against your Soulmon.')
+            ? tx('Uma boa partida contra o seu Soulmon.', 'A good match against your Soulmon.')
             : matchOver === 'draw'
-              ? (isPt ? 'Ninguém cedeu. Vocês estão no mesmo passo.' : 'Neither gave way. You are in step.')
-              : (isPt ? 'Seu Soulmon levou esta. Nada foi cobrado.' : 'Your Soulmon took this one. Nothing was charged.')}
-          hero={{ label: isPt ? 'Você × Soulmon' : 'You × Soulmon', value: `${playerWins} × ${petWins}` }}
+              ? tx('Ninguém cedeu. Vocês estão no mesmo passo.', 'Neither gave way. You are in step.')
+              : tx('Seu Soulmon levou esta. Nada foi cobrado.', 'Your Soulmon took this one. Nothing was charged.')}
+          hero={{ label: tx('Você × Soulmon', 'You × Soulmon'), value: `${playerWins} × ${petWins}` }}
           ledger={[{ key: 'bits', kind: 'bits', value: matchOver === 'won' ? earned : 0 }]}
-          emptyLedgerLine={isPt ? 'Rodada leve, sem Bits desta vez.' : 'A light round, no Bits this time.'}
+          emptyLedgerLine={tx('Rodada leve, sem Bits desta vez.', 'A light round, no Bits this time.')}
           petSrc={petSprite}
           scene={`url(${rpsScene}) center/cover`}
-          playAgainLabel={isPt ? 'Revanche' : 'Rematch'}
+          playAgainLabel={tx('Revanche', 'Rematch')}
           onPlayAgain={restart}
-          homeLabel={isPt ? 'Sair' : 'Exit'}
+          homeLabel={tx('Sair', 'Exit')}
           onHome={onExit}
           below={<RankingPanel game="ppt" saveId={rankSaveId} language={language} score={matchOver === 'lost' ? null : playerWins * 10 + (matchOver === 'won' ? 10 : 0)} /> /* derrota não pontua (QA beta3 R4): só mostra o ranking */}
         />

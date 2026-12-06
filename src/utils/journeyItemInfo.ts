@@ -2,12 +2,13 @@ import type { JourneyItem } from './focusJourney';
 import { MATERIALS } from './buildingQuestsCopy';
 import { essenceName } from './essences';
 import { materialIconSrc } from './materialIcons';
+import { tx } from './i18n';
 
 export interface JourneyItemInfo { name: string; /** Emoji/glifo de reserva. */ glyph: string; /** Imagem, quando existe. */ src?: string; qty: number }
 
 /** Nome, ícone e quantidade de um item achado na jornada (bolsa, tooltip e animação). */
 export function journeyItemInfo(it: JourneyItem, isPt: boolean): JourneyItemInfo {
-  if (it.kind === 'food') return { name: isPt ? 'Comida' : 'Food', glyph: it.id, qty: it.qty };
+  if (it.kind === 'food') return { name: tx('Comida', 'Food'), glyph: it.id, qty: it.qty };
   if (it.kind === 'essence') return { name: essenceName(it.id, isPt), glyph: '💠', qty: it.qty };
   const m = MATERIALS.find(x => x.id === it.id);
   return { name: m ? (isPt ? m.namePt : m.nameEn) : it.id, glyph: m?.icon ?? '❔', src: materialIconSrc(it.id), qty: it.qty };

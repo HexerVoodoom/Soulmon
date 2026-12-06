@@ -4,6 +4,7 @@ import { Icon } from './ui/Icon';
 import { ItensDoNivel, ListaDeItens } from './NivelItens';
 import { OBS_MAX, atributosDoPasso, contagemAtributos, editarPassoAtual, limiteDeItens, nivelDe, passoAtual, textoDoNivel, type AtributoNivel, type ComNivel, type PassoNivel } from '../utils/habitoNivel';
 import type { Language } from '../utils/i18n';
+import { tx } from '../utils/i18n';
 
 /**
  * O nível na tela Editar (dono, 02/12/2026): abaixo do nome, "LV2"/"LV3" + o que aumentou (com o "x2" dourado) + a observação, com um
@@ -23,14 +24,14 @@ export function NivelNoEditar({ habito, language, onChange }: { habito: ComNivel
 
   if (editando) {
     return (
-      <section data-nivel-edicao aria-label={isPt ? 'Editar o nível' : 'Edit the level'} style={{ display: 'grid', gap: 8 }}>
-        <p style={{ ...sm2Hint, margin: 0 }}>{limiteDeItens(n as 2 | 3) === 1 ? (isPt ? 'Escolha 1' : 'Pick 1') : (isPt ? 'Escolha até 2' : 'Pick up to 2')}</p>
+      <section data-nivel-edicao aria-label={tx('Editar o nível', 'Edit the level')} style={{ display: 'grid', gap: 8 }}>
+        <p style={{ ...sm2Hint, margin: 0 }}>{limiteDeItens(n as 2 | 3) === 1 ? tx('Escolha 1', 'Pick 1') : tx('Escolha até 2', 'Pick up to 2')}</p>
         <ListaDeItens nivel={n as 2 | 3} marcados={marcados} anteriores={contagemAtributos(habito, n)} isPt={isPt} onChange={setMarcados} />
-        <label style={sm2Label} htmlFor="sm-nivel-edit-obs">{isPt ? 'Observação (opcional)' : 'Note (optional)'}</label>
+        <label style={sm2Label} htmlFor="sm-nivel-edit-obs">{tx('Observação (opcional)', 'Note (optional)')}</label>
         <Field id="sm-nivel-edit-obs" type="text" autoComplete="off" maxLength={OBS_MAX} value={obs} onChange={e => setObs(e.target.value)} />
         <div style={{ display: 'flex', gap: 8 }}>
-          <button type="button" data-nivel-salvar onClick={salvar} style={{ ...sm2Button('primary'), flex: 1 }}>{isPt ? 'Salvar' : 'Save'}</button>
-          <button type="button" onClick={() => setEditando(false)} style={{ ...sm2Button('outline'), flex: 1 }}>{isPt ? 'Cancelar' : 'Cancel'}</button>
+          <button type="button" data-nivel-salvar onClick={salvar} style={{ ...sm2Button('primary'), flex: 1 }}>{tx('Salvar', 'Save')}</button>
+          <button type="button" onClick={() => setEditando(false)} style={{ ...sm2Button('outline'), flex: 1 }}>{tx('Cancelar', 'Cancel')}</button>
         </div>
       </section>
     );
@@ -42,7 +43,7 @@ export function NivelNoEditar({ habito, language, onChange }: { habito: ComNivel
         <div style={{ ...sm2Hint, margin: 0 }}><ItensDoNivel itens={itens} /></div>
         {obsAtual && <p style={{ ...sm2Hint, margin: '4px 0 0', fontStyle: 'italic' }}>{obsAtual}</p>}
       </div>
-      <button type="button" data-nivel-editar onClick={abrir} aria-label={isPt ? 'Editar o nível' : 'Edit the level'}
+      <button type="button" data-nivel-editar onClick={abrir} aria-label={tx('Editar o nível', 'Edit the level')}
         style={{ border: 0, background: 'none', minWidth: 44, minHeight: 44, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', color: 'var(--sm2-primary-ink)', cursor: 'pointer' }}>
         <Icon name="edit" size={20} tone="inherit" />
       </button>

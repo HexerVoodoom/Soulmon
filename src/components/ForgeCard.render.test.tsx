@@ -4,7 +4,8 @@
  * motivos de recusa em texto, peça comprada antes (nível equivalente), equipar/tirar, sem Provider, EN e save hostil.
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, act, fireEvent, cleanup } from '@testing-library/react';
+import { screen, act, fireEvent, cleanup } from '@testing-library/react';
+import { render } from '../test/renderTx';
 import { readFileSync } from 'node:fs';
 import { installDomGlobals } from '../test/renderEnv';
 import { GameStateProvider, useGameState } from '../contexts/GameStateContext';

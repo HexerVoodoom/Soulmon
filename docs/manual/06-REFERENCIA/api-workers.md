@@ -893,6 +893,12 @@ Espelho no servidor da regra que paga a jornada do foco. Decisão: REGISTRO §24
 
 Tabela gerada do catálogo: por elemento base, as essências de 2, 3 e 4 elementos que o baú do Foco pode dar (`_focusJourney.pickEssence`). **Régua:** `src/utils/focusEssencia.test.ts`.
 
+### `functions/api/_genFail.js`
+Allowlist (`sanitizeGenFail`), chave KV (`genFailKey`), união de registros e regra de alerta do protocolo de falha de geração; par de `gen-fail.js`. Funções puras, sem KV.
+
+### `functions/api/gen-fail.js`
+Protocolo interno de falha de geração (06/12/2026, `docs/design/PROTOCOLO-FALHA-GERACAO.md`). `POST /api/gen-fail { id, forma, estagio, tipo, falhas, versaoApp, plataforma }` (dono do save, `authorizeSaveAccess`) grava `genfail:<id>:<forma>` (TTL 30 dias, 1 escrita/9 min/conta, allowlist em `_genFail.js`); `{ id, forma, ok: true }` apaga. `GET` (`ADMIN_EMAILS`) lista as contas esperando, mais antigas primeiro, para a página `/gm/falhas` (`functions/gm/falhas.js`). Alerta `alertAdmin` com 3+ falhas, 1 h esperando ou 3+ contas com o mesmo tipo. **Chamado por:** `src/utils/genFailReport.ts` (cristal, `App.tsx`). **Régua:** `gen-fail.test.js`, `genFailReport.test.ts`.
+
 ### `functions/api/focus-journey.js`
 
 Rota da jornada do foco: começar, pausar, retomar, receber e encerrar, com o relógio do servidor e o razão do dia por recibo; a 1ª conclusão do dia devolve a chave da masmorra e grava o dia no razão da semanal `focus-days` (`_missionEvents.js`, §309). Decisão: REGISTRO §247. **Régua:** `functions/api/focus-journey.test.js`.
@@ -1012,3 +1018,9 @@ Forma segura de `areaIntrosSeen` no `save.js`: só os 7 ids de área, sem repeti
 ```bash
 curl -H "Authorization: Bearer $ENTITLEMENTS_ADMIN_KEY" "https://soulmon.mateus-sprnd.workers.dev/api/entitlements?action=survey-export"
 ```
+
+### `functions/api/_conquistaCreditos.js` (06/12/2026, S45)
+CRÉDITOS POR CONQUISTA, a única porta que concede Créditos de graça por jogar. `claimConquistaCreditos(env, saveId, key)` lê o `defeatedElements` do SAVE GRAVADO (nunca o corpo do pedido), confere o degrau do Drive aberto (`driveDegrausAbertos`) e chama `grantConquista` (em `_entitlements.js`: sob a trava do `ent`, idempotente por chave em `ent.conquistas = [{k,n,at}]`, teto vitalício `CONQUISTA_CREDITOS_TETO` = 25, conta apagada não recebe, fora de `orderDetails`, então reembolso e Play Billing nunca a enxergam). Tabela: `drive-1` (20 simples) = 10, `drive-2` (190 duplos) = 15; `drive-3` e `drive-4` pagam cosmético (outro PR). Rota: `POST /api/entitlements?action=claim-conquista {id, key}` (admin recusado). Teste: `conquistaCreditos.test.js`.
+
+### `functions/api/_driveElements.js` (06/12/2026, S45)
+Ids dos elementos do Drive por degrau (`DRIVE_BASE` 20, `DRIVE_DUPLOS` 190, `DRIVE_TRIPLOS` 44, `DRIVE_QUADRUPLOS` 19), espelho gerado de `elementDex.ts`/`elementosCurados.ts`; paridade em `driveElements.parity.test.js`.

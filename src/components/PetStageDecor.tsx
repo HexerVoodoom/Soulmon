@@ -11,6 +11,7 @@ import { DECOR_LUZ, decorLuzAcesa } from '../utils/decorLuz';
 import iconTrophyGold from '../assets/icons/icon-trophy-gold.png';
 import iconTrophySilver from '../assets/icons/icon-trophy-silver.png';
 import iconTrophyBronze from '../assets/icons/icon-trophy-bronze.png';
+import { tx } from '../utils/i18n';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // A decoração do palco (utils/petStage.ts) desenhada dentro da área do pet.
@@ -244,8 +245,8 @@ export function PetStageToques({ equippedDecor, equippedBackground, language, on
 }) {
   const isPt = language === 'pt-BR';
   const botoes = itensDoPalco(equippedDecor, equippedBackground).flatMap(({ slotId, item, slot }) => {
-    if (item.id === 'furn-arcade-cab' && onOpenArcade) return [{ slotId, slot, attr: 'data-decor-arcade', label: isPt ? 'Abrir minigames' : 'Open minigames', onClick: onOpenArcade }];
-    if (item.id === 'furn-el-sombra' && onOpenProfile) return [{ slotId, slot, attr: 'data-decor-espelho', label: isPt ? 'Abrir perfil' : 'Open profile', onClick: onOpenProfile }];
+    if (item.id === 'furn-arcade-cab' && onOpenArcade) return [{ slotId, slot, attr: 'data-decor-arcade', label: tx('Abrir minigames', 'Open minigames'), onClick: onOpenArcade }];
+    if (item.id === 'furn-el-sombra' && onOpenProfile) return [{ slotId, slot, attr: 'data-decor-espelho', label: tx('Abrir perfil', 'Open profile'), onClick: onOpenProfile }];
     return [];
   });
   if (!botoes.length) return null;

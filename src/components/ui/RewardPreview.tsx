@@ -5,6 +5,7 @@ import { RewardIcon } from './RewardPop';
 import { ENERGY_ICON, rewardItemLabel, useRewardItemIcon, type RewardItemKind } from '../../utils/rewardIcons';
 import { emblemStyle } from '../../utils/currencies';
 import type { Language } from '../../utils/i18n';
+import { tx } from '../../utils/i18n';
 
 /**
  * `RewardPreview` — a linha ÚNICA de recompensas, ANTES e DEPOIS de uma ação (pedido do dono, 29/10/2026).
@@ -33,7 +34,7 @@ export function RewardPreview({ items, mode, language, size = 20 }: {
   items: readonly PreviewItem[]; mode: 'before' | 'after'; language: Language; size?: number;
 }) {
   const isPt = language === 'pt-BR';
-  const upTo = isPt ? 'até' : 'up to';
+  const upTo = tx('até', 'up to');
   const part = { display: 'inline-flex', alignItems: 'center', gap: 4, whiteSpace: 'nowrap' } as const;
   // Texto do número: depois = valor exato (some se 0); antes = exato, "até máx" ou vazio.
   const label = (it: PreviewItem): { text: string; sr: string } | null => {
@@ -43,14 +44,14 @@ export function RewardPreview({ items, mode, language, size = 20 }: {
     }
     if (it.amount !== undefined) return it.amount > 0 ? { text: `+${it.amount}`, sr: `+${it.amount}` } : null;
     if (it.max !== undefined) return it.max > 0 ? { text: `${upTo} ${it.max}`, sr: `${upTo} ${it.max}` } : null;
-    return { text: '', sr: isPt ? 'valor variável' : 'varies' };
+    return { text: '', sr: tx('valor variável', 'varies') };
   };
   const name = (it: PreviewItem): string => {
     switch (it.kind) {
       case 'bits': return 'Bits';
       case 'xp': return 'XP';
-      case 'honor': return isPt ? 'Honra' : 'Honor';
-      case 'energy': return isPt ? 'energia' : 'energy';
+      case 'honor': return tx('Honra', 'Honor');
+      case 'energy': return tx('energia', 'energy');
       case 'item': return rewardItemLabel(it.item, isPt);
       case 'custom': return it.label;
     }
@@ -84,7 +85,7 @@ export function RewardPreview({ items, mode, language, size = 20 }: {
   }).filter(Boolean);
   if (!nodes.length) return null;
   return (
-    <span data-reward-preview-row={mode} role="group" aria-label={mode === 'before' ? (isPt ? 'Você pode ganhar' : 'You can earn') : (isPt ? 'Você ganhou' : 'You earned')}
+    <span data-reward-preview-row={mode} role="group" aria-label={mode === 'before' ? tx('Você pode ganhar', 'You can earn') : tx('Você ganhou', 'You earned')}
       style={{ display: 'inline-flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', justifyContent: 'center' }}>
       {nodes}
     </span>

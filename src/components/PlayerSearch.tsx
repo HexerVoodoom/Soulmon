@@ -24,6 +24,7 @@ import { Icon } from './ui/Icon';
 import { RetratoRedondo } from './ui/RetratoRedondo';
 import { PlayerName } from './ui/PlayerName';
 import type { Language } from '../utils/i18n';
+import { tx } from '../utils/i18n';
 
 const ERRO: Record<PlayerSearchErrorKind, { pt: string; en: string; retry: boolean }> = {
   offline: { pt: 'Sem conexão. Confira a internet e tente de novo.', en: 'No connection. Check your internet and try again.', retry: true },
@@ -101,9 +102,9 @@ export function PlayerSearchResults({ statusId, query, state, retry, language, r
   if (state.status === 'short') {
     status = query.trim()
       ? (isPt ? `Digite pelo menos ${PLAYER_SEARCH_MIN} letras.` : `Type at least ${PLAYER_SEARCH_MIN} letters.`)
-      : quiet ? null : (isPt ? 'Digite o começo do nome da pessoa.' : "Type the start of the person's name.");
+      : quiet ? null : tx('Digite o começo do nome da pessoa.', "Type the start of the person's name.");
   } else if (state.status === 'loading') {
-    status = isPt ? 'Procurando…' : 'Searching…';
+    status = tx('Procurando…', 'Searching…');
   } else if (state.status === 'error') {
     const e = ERRO[state.errorKind];
     status = (
@@ -111,13 +112,13 @@ export function PlayerSearchResults({ statusId, query, state, retry, language, r
         <span>{isPt ? e.pt : e.en}</span>
         {e.retry && (
           <button type="button" data-player-search-retry onClick={retry} style={{ ...sm2Button('outline', false, 'sm'), marginLeft: 8 }}>
-            {isPt ? 'Tentar de novo' : 'Try again'}
+            {tx('Tentar de novo', 'Try again')}
           </button>
         )}
       </>
     );
   } else if (hits.length === 0) {
-    status = isPt ? 'Ninguém com um nome que comece assim.' : 'No one with a name that starts like that.';
+    status = tx('Ninguém com um nome que comece assim.', 'No one with a name that starts like that.');
   } else {
     status = isPt
       ? `${hits.length} ${hits.length === 1 ? 'pessoa encontrada' : 'pessoas encontradas'}`
@@ -138,7 +139,7 @@ export function PlayerSearchResults({ statusId, query, state, retry, language, r
         {status}
       </p>
       {hits.length > 0 && (
-        <ul data-player-search-results aria-label={isPt ? 'Sugestões' : 'Suggestions'} style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 'var(--sm2-space-2)' }}>
+        <ul data-player-search-results aria-label={tx('Sugestões', 'Suggestions')} style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 'var(--sm2-space-2)' }}>
           {hits.map(h => {
             const icon = opponentIcon(h, 64);
             return (

@@ -4,6 +4,7 @@ import type { Language } from '../utils/i18n';
 import { gaugeView } from '../utils/evolutionGauge';
 import { fragmentBarLabel, fragmentTodayHint } from '../utils/soulFragment';
 import { SoulFragmentIcon } from './ui/SoulFragmentIcon';
+import { tx } from '../utils/i18n';
 
 /**
  * 🧬 O GAUGE DE EVOLUÇÃO, compacto, na Home (decisão do dono, 11/10/2026).
@@ -53,7 +54,7 @@ export function EvolutionGaugeMini({
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><SoulFragmentIcon size={14} />{emphasizeSoulFragment(rotulo)}</span>
         <span data-evo-gauge-mini-count>
           {`${Math.min(v.points, v.goal)}/${v.goal}`}
-          {v.today > 0 && !v.full ? ` · +${v.today} ${isPt ? 'hoje' : 'today'}` : ''}
+          {v.today > 0 && !v.full ? ` · +${v.today} ${tx('hoje', 'today')}` : ''}
         </span>
       </div>
       <div

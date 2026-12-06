@@ -3,6 +3,7 @@ import { GROUND_Y } from '../utils/petStage';
 import { ANIM_ART } from '../utils/animArt';
 import { SpriteAnim } from './pixel/SpriteAnim';
 import foodSprite from 'figma:asset/90d2794255a0abd49ab9e2ca8c9f1c54b45d7cd0.png';
+import { tx } from '../utils/i18n';
 
 /* O cocô SAIU do `figma:asset/9087…` (156×145, herança do DigiApp) em
    16/09/2026 — canvas Home, achado 4 / PetDeckEstados: o adereço é o FX
@@ -51,7 +52,7 @@ export function CareSystem({ careEvent, onCareEventComplete, language = 'en-US',
         className="absolute z-10"
         data-care-poop
         role="img"
-        aria-label={isPt ? 'Cocô para limpar — dê um banho' : 'Poop to clean — use the shower'}
+        aria-label={tx('Cocô para limpar — dê um banho', 'Poop to clean — use the shower')}
         style={{ left, top: footY - Math.round(ART_BASE * k), width: size, height: size, pointerEvents: 'none' }}
       >
         <SpriteAnim
@@ -78,10 +79,10 @@ export function CareSystem({ careEvent, onCareEventComplete, language = 'en-US',
     >
       <img
         src={foodSprite}
-        alt={isPt ? 'Comida' : 'Food'}
+        alt={tx('Comida', 'Food')}
         onClick={onCareEventComplete}
         className="w-12 h-12 object-contain transition-transform cursor-pointer hover:scale-110 active:scale-95"
-        title={isPt ? 'Alimentar' : 'Feed'}
+        title={tx('Alimentar', 'Feed')}
         style={{ imageRendering: 'pixelated' }}
       />
     </div>

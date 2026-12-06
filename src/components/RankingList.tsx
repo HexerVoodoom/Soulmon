@@ -2,6 +2,7 @@ import type { Language } from '../utils/i18n';
 import type { RankingRow } from '../utils/rankings';
 import { PlayerName } from './ui/PlayerName';
 import { RankingPodium } from './RankingPodium';
+import { tx } from '../utils/i18n';
 
 /** Quantas posições o ranking mostra (igual ao `TOP_MAX` do servidor). */
 export const RANKING_LIST_SIZE = 50;
@@ -24,12 +25,12 @@ export function RankingList({ rows, meRank, meScore, language, format = String, 
   const isPt = language === 'pt-BR';
   const shown = rows.slice(0, size);
   if (shown.length === 0) {
-    return <p data-ranking-empty style={{ margin: 0, textAlign: 'center', color: 'var(--sm2-muted)' }}>{isPt ? 'Ninguém pontuou ainda.' : 'No scores yet.'}</p>;
+    return <p data-ranking-empty style={{ margin: 0, textAlign: 'center', color: 'var(--sm2-muted)' }}>{tx('Ninguém pontuou ainda.', 'No scores yet.')}</p>;
   }
   const podium = shown.slice(0, 3);
   const rest = shown.slice(3);
   const pinned = !shown.some(r => r.me) && meScore !== null && meScore !== undefined;
-  const youLabel = isPt ? 'Você' : 'You';
+  const youLabel = tx('Você', 'You');
   const youTag = ` (${youLabel.toLowerCase()})`;
   const prize = (r: RankingRow) => (r.prizePlace ? ` · ${isPt ? `prêmio ${r.prizePlace}º` : `prize #${r.prizePlace}`}` : '');
 

@@ -57,6 +57,7 @@ export interface RogueFightProps {
 import { useGameStateOptional } from '../contexts/GameStateContext';
 import { HEART_ITEM_EMOJI } from '../utils/shop';
 import { canOfferRevive, consumeOne, heartsOwned, reviveSeed, reviveStart } from '../utils/dungeonRevive';
+import { tx } from '../utils/i18n';
 
 export function RogueFight({ language, run, step, combatant, skills, petElement, evolutionStage = 'rookie', demoCharacterId, floor, onResult, onEnemySeen }: RogueFightProps) {
   const isPt = language === 'pt-BR';
@@ -123,7 +124,7 @@ export function RogueFight({ language, run, step, combatant, skills, petElement,
     playerImpact: sp => (sp ? ident.especial : ident.basico).impacto || meleeImpactOf({ element: sp ? ident.especial.elemento : ident.basico.elemento, key: chaveDaIdentidade(ident) }),
     foeImpact: (_f, sp) => meleeImpactOf({ element: foeEl, key: foeEl, name: enemy.name, forma: foeStrikeForm(foeEl, sp ? 'especial' : 'basica', seenKey), ...(sp ? {} : { formKey: seenKey }) }),
     foeKind: (_f, sp) => foeStrikeForm(foeEl, sp ? 'especial' : 'basica', seenKey),
-    labels: { blocked: isPt ? 'Defendeu!' : 'Defended!', ring: RING_TAG[lang], dodge: DODGE_TAG[lang] },
+    labels: { blocked: tx('Defendeu!', 'Defended!'), ring: RING_TAG[lang], dodge: DODGE_TAG[lang] },
     personalTag: PERSONAL_TAG[lang][family],
     playerSpecialEscola: ident.especial.escola,
     playerSpecialElemento: ident.especial.elemento,
@@ -157,7 +158,7 @@ export function RogueFight({ language, run, step, combatant, skills, petElement,
         isPt={isPt}
         scene={bg}
         me={{
-          key: 'me', sprite: petSprite, scale: petScale, stageIcon: evolutionStage, name: isPt ? 'Você' : 'You', hp: Math.round(Math.max(0, meHp) * hpMax), maxHp: hpMax,
+          key: 'me', sprite: petSprite, scale: petScale, stageIcon: evolutionStage, name: tx('Você', 'You'), hp: Math.round(Math.max(0, meHp) * hpMax), maxHp: hpMax,
           element: petEl, energy: (pronto ? battle.petEnergy : 0) / ENERGY_TRIGGER, status: pronto ? battle.status.me : undefined,
         }}
         foes={[{
@@ -174,27 +175,27 @@ export function RogueFight({ language, run, step, combatant, skills, petElement,
         dodge={pronto ? battle.dodge : null}
         onDodge={battle.swipe}
         petDodge={pronto ? battle.petDodge : null}
-        mechLabels={{ strike: isPt ? 'Golpear' : 'Strike', dodgeLeft: isPt ? 'Esquivar para a esquerda' : 'Dodge left', dodgeRight: isPt ? 'Esquivar para a direita' : 'Dodge right' }}
+        mechLabels={{ strike: tx('Golpear', 'Strike'), dodgeLeft: tx('Esquivar para a esquerda', 'Dodge left'), dodgeRight: tx('Esquivar para a direita', 'Dodge right') }}
         title={isPt ? `Andar ${floor} · luta` : `Floor ${floor} · fight`}
         fast={speed > 1}
-        closeLabel={isPt ? 'Sair da luta (conta como derrota)' : 'Leave the fight (counts as a defeat)'}
+        closeLabel={tx('Sair da luta (conta como derrota)', 'Leave the fight (counts as a defeat)')}
         onClose={() => report(false)}
         exitConfirm={end ? undefined : {
-          title: isPt ? 'Sair da luta? Ela conta como derrota e o dia no Calabouço acaba.' : 'Leave the fight? It counts as a defeat and ends your dungeon day.',
-          stay: isPt ? 'Continuar lutando' : 'Keep fighting',
-          leave: isPt ? 'Sair' : 'Leave',
+          title: tx('Sair da luta? Ela conta como derrota e o dia no Calabouço acaba.', 'Leave the fight? It counts as a defeat and ends your dungeon day.'),
+          stay: tx('Continuar lutando', 'Keep fighting'),
+          leave: tx('Sair', 'Leave'),
         }}
         onPauseChange={setPaused}
       >
         {oferta && (
           <div role="dialog" aria-modal="true" data-revive-offer style={{ position: 'absolute', inset: 0, zIndex: 60, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(0,0,0,.6)', padding: 16 }}>
             <div style={{ background: 'var(--sm2-surface, #14221f)', color: 'var(--sm2-ink, #fff)', borderRadius: 12, padding: 16, maxWidth: 320, width: '100%', display: 'flex', flexDirection: 'column', gap: 12 }}>
-              <p style={{ margin: 0, fontWeight: 700 }}>{isPt ? 'Seu Soulmon caiu' : 'Your Soulmon went down'}</p>
-              <p style={{ margin: 0 }}>{isPt ? 'Usar um Coraçãozinho para ele voltar com metade da vida e seguir a luta?' : 'Use a Little heart to bring him back with half his HP and keep fighting?'}</p>
+              <p style={{ margin: 0, fontWeight: 700 }}>{tx('Seu Soulmon caiu', 'Your Soulmon went down')}</p>
+              <p style={{ margin: 0 }}>{tx('Usar um Coraçãozinho para ele voltar com metade da vida e seguir a luta?', 'Use a Little heart to bring him back with half his HP and keep fighting?')}</p>
               <p style={{ margin: 0 }} data-revive-count>{isPt ? `Você tem: ${heartsOwned(inv)}` : `You have: ${heartsOwned(inv)}`}</p>
               <div style={{ display: 'flex', gap: 8 }}>
-                <button type="button" data-revive-decline onClick={() => setDeclined(true)} style={{ ...sm2Button('outline'), flex: 1, minHeight: 44 }}>{isPt ? 'Não usar' : 'Not now'}</button>
-                <button type="button" data-revive-confirm onClick={aceitar} style={{ ...sm2Button('primary'), flex: 1, minHeight: 44 }}>{isPt ? 'Usar Coraçãozinho' : 'Use Little heart'}</button>
+                <button type="button" data-revive-decline onClick={() => setDeclined(true)} style={{ ...sm2Button('outline'), flex: 1, minHeight: 44 }}>{tx('Não usar', 'Not now')}</button>
+                <button type="button" data-revive-confirm onClick={aceitar} style={{ ...sm2Button('primary'), flex: 1, minHeight: 44 }}>{tx('Usar Coraçãozinho', 'Use Little heart')}</button>
               </div>
             </div>
           </div>
@@ -208,9 +209,9 @@ export function RogueFight({ language, run, step, combatant, skills, petElement,
             <p style={{ margin: 0, fontSize: 'var(--sm2-text-md, 16px)', fontWeight: 700 }}>
               {won ? (isPt ? `Você venceu ${wildFoeLabel(enemy.stage, true)}!` : `You defeated ${wildFoeLabel(enemy.stage, false)}!`) : (isPt ? `${wildFoeLabel(enemy.stage, true)} venceu.` : `${wildFoeLabel(enemy.stage, false)} won.`)}
             </p>
-            {!won && <p style={{ margin: 0, fontSize: 'var(--sm2-text-sm, 14px)' }}>{isPt ? 'O dia no Calabouço acaba — volte amanhã.' : 'Your dungeon day ends — come back tomorrow.'}</p>}
+            {!won && <p style={{ margin: 0, fontSize: 'var(--sm2-text-sm, 14px)' }}>{tx('O dia no Calabouço acaba — volte amanhã.', 'Your dungeon day ends — come back tomorrow.')}</p>}
             <button type="button" data-rogue-fight-continue onClick={() => report(won, end.hpLeft)} style={{ ...sm2Button('primary'), minHeight: 44 }}>
-              {isPt ? 'Continuar' : 'Continue'}
+              {tx('Continuar', 'Continue')}
             </button>
           </div>
         )}

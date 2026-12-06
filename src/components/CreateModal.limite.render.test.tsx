@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 /** §385: com o botão em "Limit reached / Limite atingido", a explicação aparece como TEXTO visível abaixo dele (antes só no `title`). */
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render, screen, cleanup } from '@testing-library/react';
+import { screen, cleanup } from '@testing-library/react';
+import { render } from '../test/renderTx';
 import { CreateModal } from './CreateModal';
 
 afterEach(cleanup);

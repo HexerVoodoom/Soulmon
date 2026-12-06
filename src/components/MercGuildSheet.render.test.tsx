@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 /** A folha do líder (dono, 05/11/2026): primeiro o que é a missão; pegar a missão ou decidir depois; uma por dia, de um dos três. */
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { cleanup, fireEvent, render } from '@testing-library/react';
+import { cleanup, fireEvent } from '@testing-library/react';
+import { render } from '../test/renderTx';
 import { MercGuildSheet } from './MercGuildSheet';
 import { sortearMerc } from '../utils/mercMission';
 

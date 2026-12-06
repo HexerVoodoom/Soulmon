@@ -8,6 +8,7 @@ import { renderWithCss } from '../../test/renderEnv';
 import { Mochila } from './Mochila';
 import { avisarGanhoDoItem } from '../avisarGanhoDoItem';
 import type { ItemState } from '../../utils/itemEffects';
+import { setTxLanguage } from '../../utils/i18n';
 import { HUNGER_MAX } from '../../utils/hunger';
 
 vi.mock('sonner', () => ({ toast: vi.fn() }));
@@ -52,6 +53,7 @@ describe('card de usar', () => {
 
 describe('aviso depois de usar', () => {
   it('mostra o que entrou de verdade', () => {
+    setTxLanguage('pt-BR'); // tx() lê o idioma na hora de montar a descrição
     avisarGanhoDoItem(save(80), '🍎', Date.now(), 'pt-BR');
     const [titulo, opts] = vi.mocked(toast).mock.calls[0] as unknown as [string, { description: React.ReactElement }];
     expect(titulo).toBe('Maçã');
@@ -59,5 +61,6 @@ describe('aviso depois de usar', () => {
     expect(container.textContent).toContain('Harmonia +2');
     expect(container.textContent).toContain(' +0,6 (encheu)');
     expect(container.querySelector('img[data-hunger-icon]')!.getAttribute('alt')).toBe('Fome');
+    setTxLanguage('en-US');
   });
 });

@@ -5,7 +5,8 @@
  * Lutar avança para o jogo com a escolha.
  */
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
-import { render, fireEvent, cleanup, act } from '@testing-library/react';
+import { fireEvent, cleanup, act } from '@testing-library/react';
+import { render } from '../../test/renderTx';
 
 const getOpponents = vi.fn();
 vi.mock('../../utils/community', async () => {

@@ -19,6 +19,7 @@ import type { PetPushState } from '../utils/petPushEvents';
 import { daysTogether } from '../utils/anniversary';
 import { playerDayKey } from '../utils/playerDay';
 import { EVENT_PUSH_TAGS } from '../../functions/api/_pushCopy.js';
+import { tx } from '../utils/i18n';
 import {
   checkAndShowNotifications, showNotification, subscribeToPush, syncActivityAlarms, syncTaskAlarms,
   unsubscribeFromPush, registerForPushNotifications, unregisterFromPushNotifications,
@@ -222,7 +223,7 @@ export function NotificationManager({
           toast(title, {
             description: body,
             ...(dest && dest !== 'home'
-              ? { action: { label: language === 'pt-BR' ? 'Ver' : 'Open', onClick: () => emitNotificationDestination(dest) } }
+              ? { action: { label: tx('Ver', 'Open'), onClick: () => emitNotificationDestination(dest) } }
               : {}),
           });
         }, saveId, mealsPayload, sleepPayload, skipPayload, poopPayload);

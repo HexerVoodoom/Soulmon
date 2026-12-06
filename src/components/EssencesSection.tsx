@@ -4,6 +4,7 @@ import { nightmareIcon } from '../utils/nightmareElement';
 import { essenceName } from '../utils/essences';
 import { ElementBaseSlots, emptySlots } from './ElementBaseSlots';
 import { elementMatchesBases } from '../utils/elementPotion';
+import { tx } from '../utils/i18n';
 
 /**
  * ESSÊNCIAS (Laboratório > Arquivo, logo abaixo da coleção de Sonhos; 28/10/2026, REGISTRO §183). Só as com quantidade > 0.
@@ -19,13 +20,13 @@ export function EssencesSection({ essences, language = 'en-US' }: { essences: Re
   if (all.length === 0) return null;
   const list = all.filter(([id]) => elementMatchesBases(id, bases));
   return (
-    <section data-essences aria-label={isPt ? 'Essências' : 'Essences'}>
-      <p className="sm2-lib-s" style={{ margin: '0 0 8px' }}>{isPt ? 'Essências' : 'Essences'}</p>
+    <section data-essences aria-label={tx('Essências', 'Essences')}>
+      <p className="sm2-lib-s" style={{ margin: '0 0 8px' }}>{tx('Essências', 'Essences')}</p>
       <div style={{ margin: '0 0 12px' }} data-base-filter>
         <ElementBaseSlots slots={bases} isPt={isPt} onChange={(i, v) => { setBases(s => s.map((x, j) => (j === i ? v : x))); setOpenId(null); }} />
       </div>
       {list.length === 0 && (
-        <p className="sm2-lib-s" data-filter-empty style={{ margin: 0 }}>{isPt ? 'Nenhuma essência com essas bases.' : 'No essence with these bases.'}</p>
+        <p className="sm2-lib-s" data-filter-empty style={{ margin: 0 }}>{tx('Nenhuma essência com essas bases.', 'No essence with these bases.')}</p>
       )}
       <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexWrap: 'wrap', gap: 12 }}>
         {list.map(([id, n]) => {
@@ -46,7 +47,7 @@ export function EssencesSection({ essences, language = 'en-US' }: { essences: Re
       {openId && (
         <p role="status" data-essence-tip className="sm2-lib-s" style={{ margin: '8px 0 0', color: 'var(--sm2-ink)' }}>
           {essenceName(openId, isPt)}
-          {openId === 'pesadelo' && <span data-essence-sem-uso>{isPt ? ' · ainda sem uso, só guardar.' : ' · no use yet, just keep it.'}</span>}
+          {openId === 'pesadelo' && <span data-essence-sem-uso>{tx(' · ainda sem uso, só guardar.', ' · no use yet, just keep it.')}</span>}
         </p>
       )}
     </section>

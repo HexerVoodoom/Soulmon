@@ -5,7 +5,8 @@
  * (cena + recompensas na hora); sem ele, só grava o "Fiz".
  */
 import { describe, it, expect, afterEach, vi } from 'vitest';
-import { cleanup, fireEvent, render } from '@testing-library/react';
+import { cleanup, fireEvent } from '@testing-library/react';
+import { render } from '../../test/renderTx';
 import { PasseioSheet } from './PasseioSheet';
 import { CROSSINGS_EMPTY, type CrossingsState } from '../../types/travessias';
 import { dailyOffer, markDone, pickMission } from '../../utils/travessias';

@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react';
+import { tx } from '../../utils/i18n';
 
 /**
  * O NOME DE OUTRO JOGADOR, com o nome do CLÃ embaixo (13/11/2026, pedido do dono, REGISTRO §321).
@@ -47,7 +48,7 @@ export function PlayerName({ name, guildName, suffix, nameStyle, guildStyle, ali
             ...guildStyle,
           }}
         >
-          <span className="sm2-sr-only">{isPt ? 'Clã ' : 'Clan '}</span>
+          <span className="sm2-sr-only">{tx('Clã ', 'Clan ')}</span>
           {guilda}
         </span>
       )}

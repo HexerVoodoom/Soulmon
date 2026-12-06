@@ -5,6 +5,7 @@ import {
   type MealKey, type MealRhythmSettings,
 } from '../utils/mealRhythm';
 import { MEAL_RANGE_MIN, MEAL_STEP_MIN, formatHHMM } from '../../functions/api/_mealRhythm.js';
+import { tx } from '../utils/i18n';
 
 /**
  * As linhas do RITMO DAS REFEIÇÕES nas Configurações (grupo "O que o Soulmon te
@@ -43,24 +44,24 @@ export function MealRhythmRows({ language, settings, notificationsEnabled, onCha
       <SwitchRow
         checked={on}
         onToggle={() => onChange({ ...s, inApp: !on, push: !on })}
-        label={isPt ? 'Check-ins das refeições' : 'Meal check-ins'}
+        label={tx('Check-ins das refeições', 'Meal check-ins')}
         hint={isPt
           ? (pushWaits ? 'Convite no app. Para receber também por notificação, ligue as notificações.' : 'Café, almoço e jantar: convite no app e notificação.')
           : (pushWaits ? 'In-app invite. To get it as a notification too, turn notifications on.' : 'Breakfast, lunch and dinner: in-app invite and notification.')}
         language={language}
-        infoLabel={isPt ? 'Sobre os check-ins das refeições' : 'About meal check-ins'}
+        infoLabel={tx('Sobre os check-ins das refeições', 'About meal check-ins')}
         info={isPt
           ? 'Depois do café, do almoço e do jantar, o Soulmon pede algo pequeno: carinho, banho ou comida. Até 3 por dia, fora da janela de descanso. Pular não custa nada. ' + 'Com a notificação ligada, fuso e horários vão ao servidor só para isso; ao desligar, deixam de ir.'
           : 'After each meal, Soulmon asks for one small thing: a pat, a rinse or a snack. Up to 3 a day, outside your rest window. Skipping costs nothing. ' + 'With notifications on, your time zone and times go to the server for this only; turn it off and they stop.'}
       />
       {on && (
-        <div role="group" aria-label={isPt ? 'Horários das refeições' : 'Meal times'} style={{ display: 'flex', flexDirection: 'column', gap: 8, padding: '4px 0' }}>
+        <div role="group" aria-label={tx('Horários das refeições', 'Meal times')} style={{ display: 'flex', flexDirection: 'column', gap: 8, padding: '4px 0' }}>
           {MEAL_KEYS.map(meal => (
             <label key={meal} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, minHeight: 44 }}>
               <span style={sm2Hint}>{isPt ? LABEL[meal].pt : LABEL[meal].en}</span>
               <select
                 value={times[meal]}
-                aria-label={`${isPt ? LABEL[meal].pt : LABEL[meal].en} — ${isPt ? 'horário' : 'time'}`}
+                aria-label={`${isPt ? LABEL[meal].pt : LABEL[meal].en} — ${tx('horário', 'time')}`}
                 onChange={e => onChange({ ...s, times: normalizeMealTimes({ ...times, [meal]: e.target.value }) })}
                 style={{ minHeight: 44, minWidth: 96, fontFamily: 'var(--sm2-font-num, monospace)', fontSize: 16, padding: '0 10px', borderRadius: 10, border: '1px solid var(--sm2-line)', background: 'var(--sm2-surface)', color: 'var(--sm2-ink)' }}
               >

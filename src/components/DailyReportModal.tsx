@@ -21,6 +21,7 @@ import { StrollFind } from './play/StrollFind';
 import { StrollScene } from './StrollScene';
 import { strollDiscoveryOf } from '../utils/strollDiscovery';
 import { rosterSpriteOf } from '../utils/novosSoulmon';
+import { tx } from '../utils/i18n';
 
 interface DailyReportModalProps {
   report: NonNullable<GameState['lastDayReport']>;
@@ -193,8 +194,8 @@ export function DailyReportModal({ report, adventure, adventureIsNew = false, st
   // atribui causa — nem acusa ("porque você não fez") nem absolve ("não é
   // culpa sua"): as duas reprovam (§17 #3). O número segue nas linhas de fato.
   const heartsValue = report.heartsLost <= 0
-    ? (isPt ? 'inteiros!' : 'all there!')
-    : (isPt ? 'O padrão afrouxou um pouco.' : 'The pattern loosened a little.');
+    ? tx('inteiros!', 'all there!')
+    : tx('O padrão afrouxou um pouco.', 'The pattern loosened a little.');
   // 4.2 (beta-2): o resumo NÃO mostra mais o caminho da evolução (nem "Caminho da evolução", nem "Caminho
   // guardado" da acolhida). O gauge segue no save e na tela de evolução; aqui ele era ruído.
   const rows: Row[] = [];
@@ -204,12 +205,12 @@ export function DailyReportModal({ report, adventure, adventureIsNew = false, st
     // 4" numa manhã perdoada não explica nada.
     if (report.done > 0) {
       rows.push({
-        label: isPt ? 'Tarefas de ontem' : 'Yesterday Tasks',
+        label: tx('Tarefas de ontem', 'Yesterday Tasks'),
         value: isPt ? `${report.done} de ${report.total}` : `${report.done} of ${report.total}`,
         tone: report.wasPerfect ? 'hi' : undefined,
       });
     } else if (report.heartsLost > 0) {
-      rows.push({ label: isPt ? 'Tarefas de ontem' : 'Yesterday Tasks', value: isPt ? 'sem registro' : 'not logged', tone: 'soft' });
+      rows.push({ label: tx('Tarefas de ontem', 'Yesterday Tasks'), value: tx('sem registro', 'not logged'), tone: 'soft' });
     }
   }
 
@@ -227,14 +228,14 @@ export function DailyReportModal({ report, adventure, adventureIsNew = false, st
      RECOLHE, nunca "volta"/"regride" (§17 #11). O ramo `welcome` continua com
      a família do `welcomeBack.ts`, por decisão 3 do dono (faixas mantidas). */
   const headline = welcome
-    ? (isPt ? 'Que saudade!' : 'I missed you!')
+    ? tx('Que saudade!', 'I missed you!')
     : report.degenerated
-      ? (isPt ? 'Ele recolheu para uma forma que se sustenta com menos.' : 'The pattern drew back into a form that holds with less.')
+      ? tx('Ele recolheu para uma forma que se sustenta com menos.', 'The pattern drew back into a form that holds with less.')
       : report.wasPerfect
-        ? (isPt ? 'Um trecho fechou.' : 'A stretch closed.')
+        ? tx('Um trecho fechou.', 'A stretch closed.')
         : report.heartsLost > 0
-          ? (isPt ? 'Um dia mais devagar.' : 'A slower day.')
-          : (isPt ? 'Dia novo.' : 'New day.');
+          ? tx('Um dia mais devagar.', 'A slower day.')
+          : tx('Dia novo.', 'New day.');
 
   // Frases de rodapé. Nenhuma delas cobra — a mais "dura" apenas conta o que
   // aconteceu. S1: o N de dias fora NÃO aparece (a acolhida é a linha do pet,
@@ -250,9 +251,7 @@ export function DailyReportModal({ report, adventure, adventureIsNew = false, st
   // perdão é dívida com outro nome (§10). "Recarrega na segunda" é permitido
   // por ser fato que só sobe (§17 #6).
   if (!welcome && report.restDayUsed) {
-    heartNotes.push(isPt
-      ? 'A maré absorveu ontem. Nada foi cobrado. Ela recarrega na segunda.'
-      : 'The tide absorbed yesterday. Nothing was charged. It comes back on Monday.');
+    heartNotes.push(tx('A maré absorveu ontem. Nada foi cobrado. Ela recarrega na segunda.', 'The tide absorbed yesterday. Nothing was charged. It comes back on Monday.'));
   }
   // D-27: meta não cumprida e o coração não caiu (ou caiu menos) — diz QUAL perdão agiu. Sem vermelho.
   if (!welcome && report.done < report.required) {
@@ -262,37 +261,27 @@ export function DailyReportModal({ report, adventure, adventureIsNew = false, st
   // Copy §2.5: nunca "recuperamos seu progresso perdido" — sugere perda, e L4
   // diz que não houve.
   if (!welcome && report.weeklyRelief) {
-    heartNotes.push(isPt
-      ? 'A maré devolveu um pouco. Semana nova.'
-      : 'The tide gave a little back. New week.');
+    heartNotes.push(tx('A maré devolveu um pouco. Semana nova.', 'The tide gave a little back. New week.'));
   }
   // Copy §3.4, linha de apoio: sem ela a manchete da queda de forma lê como
   // punição. Fato verdadeiro no código — `unlockedEvolutions`, `perfectDays` e
   // o registro não são tocados (L4).
   if (!welcome && report.degenerated) {
-    heartNotes.push(isPt
-      ? 'Nada do que foi descoberto saiu. O caminho de volta é o mesmo caminho.'
-      : 'Nothing found is gone. The way back is the same way.');
+    heartNotes.push(tx('Nada do que foi descoberto saiu. O caminho de volta é o mesmo caminho.', 'Nothing found is gone. The way back is the same way.'));
   }
   // Copy §2.3, linha de apoio do dia completo: o exemplo literal ✅ da §13.
   // Nomeia o ato e o efeito na Malha (L12); o mérito fica de fora.
   if (!welcome && report.wasPerfect) {
-    taskNotes.push(isPt ? 'A fagulha firmou.' : 'The ember steadied.');
+    taskNotes.push(tx('A fagulha firmou.', 'The ember steadied.'));
   }
   // Dia completo = TAREFAS cumpridas (`completeDayReached`); a energia/comida não entra. A dica antiga "encher a energia fecha o dia
   // completo" era resíduo de antes de 11/10/2026 e dizia o contrário da regra: removida (pedido do dono, 14/10/2026).
   // A fome (REGISTRO §45): conta o fato, em voz de produto, e aponta o que ajuda — sem culpa.
   if (!welcome && (report.hungerHeartsLost ?? 0) > 0) {
-    heartNotes.push(isPt
-      ? 'Ele ficou muito tempo com fome e perdeu meio coração. Comer ajuda a recuperar.'
-      : 'It went hungry for a long while and lost half a heart. Eating helps it recover.');
+    heartNotes.push(tx('Ele ficou muito tempo com fome e perdeu meio coração. Comer ajuda a recuperar.', 'It went hungry for a long while and lost half a heart. Eating helps it recover.'));
   }
   if (report.heartsRecovered) {
-    heartNotes.push(isPt
-      // A segunda oração corrigia o comportamento logo depois de perdoar — o
-      // perdão com ressalva é o que ensina a pessoa a não pedir de novo.
-      ? 'Corações devolvidos. Ficou tudo certo.'
-      : 'Hearts restored. All good.');
+    heartNotes.push(tx('Corações devolvidos. Ficou tudo certo.', 'Hearts restored. All good.'));
   }
   const goalNote = soulGoal && (report.wasPerfect || welcome) ? soulGoal : null;
 
@@ -320,13 +309,13 @@ export function DailyReportModal({ report, adventure, adventureIsNew = false, st
   const step = steps[Math.min(stepIdx, steps.length - 1)];
   const isLast = stepIdx >= steps.length - 1;
   const goNext = () => (isLast ? onClose() : setStepIdx(i => i + 1));
-  const nextLabel = isLast ? (isPt ? 'Começar o dia' : 'Start the day') : (isPt ? 'Continuar' : 'Continue');
+  const nextLabel = isLast ? tx('Começar o dia', 'Start the day') : tx('Continuar', 'Continue');
   const nextButton = (
     <button type="button" data-report-next={isLast ? 'start' : 'next'} onClick={goNext} style={{ ...sm2Button('primary'), width: '100%' }}>
       {nextLabel}
     </button>
   );
-  const closeLabel = isPt ? 'Fechar' : 'Close';
+  const closeLabel = tx('Fechar', 'Close');
   // Os modais do começo do dia são CENTRALIZADOS (`placement="center"`), não folha de baixo.
   const wrapSheet = (key: string, title: string, children: ReactNode) => (
     <ModalSheet key={key} open title={title} onClose={onClose} language={language} maxWidth={420} footer={nextButton} placement="center">
@@ -359,14 +348,14 @@ export function DailyReportModal({ report, adventure, adventureIsNew = false, st
           ))}
           {goalNote && (
             <p style={{ ...hint, paddingTop: 4 }}>
-              {isPt ? 'Lembra por que você começou: “' : 'Remember why you started: “'}
+              {tx('Lembra por que você começou: “', 'Remember why you started: “')}
               <i>{goalNote}</i>
               ”.
             </p>
           )}
         </div>
         {/* Os corações moram no MESMO modal (14/10/2026): uma seção logo abaixo das tarefas de ontem. */}
-        <section data-report-section="hearts" aria-label={isPt ? 'Corações' : 'Hearts'} style={{ display: 'flex', flexDirection: 'column', gap: 12, borderTop: '1px solid var(--sm2-line)', paddingTop: 12 }}>
+        <section data-report-section="hearts" aria-label={tx('Corações', 'Hearts')} style={{ display: 'flex', flexDirection: 'column', gap: 12, borderTop: '1px solid var(--sm2-line)', paddingTop: 12 }}>
         <DayHearts strip={strip} play={playBreak} onPlayed={onHeartsAnimSeen} isPt={isPt} />
         <p data-hearts-line style={{ ...sm2Text, margin: 0, textAlign: 'center' }}>{heartsValue}</p>
         {heartNotes.map((n, i) => (
@@ -375,12 +364,10 @@ export function DailyReportModal({ report, adventure, adventureIsNew = false, st
         {canRecover && (
           <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
             <button type="button" onClick={onRecoverHearts} style={{ ...sm2Button('outline'), flex: 1, minWidth: 0 }}>
-              {isPt ? 'Eu fiz, esqueci de marcar' : 'I did it, forgot to log'}
+              {tx('Eu fiz, esqueci de marcar', 'I did it, forgot to log')}
             </button>
-            <InfoTip language={language} label={isPt ? 'O que este botão faz' : 'What this button does'} align="right">
-              {isPt
-                ? 'Devolve os corações. O dia completo não volta — esse já passou.'
-                : 'Gives the hearts back. The complete day doesn’t return — that one’s gone.'}
+            <InfoTip language={language} label={tx('O que este botão faz', 'What this button does')} align="right">
+              {tx('Devolve os corações. O dia completo não volta — esse já passou.', 'Gives the hearts back. The complete day doesn’t return — that one’s gone.')}
             </InfoTip>
           </div>
         )}
@@ -389,8 +376,8 @@ export function DailyReportModal({ report, adventure, adventureIsNew = false, st
         {/* O humor: opcional, e não vale ponto (D-R6: sem rótulo de prêmio; 5 alvos 44 iguais com o emoji de `mood.ts`). */}
         {onPickMood && (
         <div data-report-section="mood" style={{ display: 'flex', flexDirection: 'column', gap: 8, borderTop: '1px solid var(--sm2-line)', paddingTop: 12 }}>
-          <p style={{ ...sm2Text, margin: 0, textAlign: 'center', fontWeight: 500 }}>{isPt ? 'E você, como está hoje?' : 'And how are you today?'}</p>
-          <div role="group" aria-label={isPt ? 'Humor' : 'Mood'} style={{ display: 'flex', gap: 8 }}>
+          <p style={{ ...sm2Text, margin: 0, textAlign: 'center', fontWeight: 500 }}>{tx('E você, como está hoje?', 'And how are you today?')}</p>
+          <div role="group" aria-label={tx('Humor', 'Mood')} style={{ display: 'flex', gap: 8 }}>
             {MOOD_OPTIONS.map(m => {
               const active = moodToday === m.value;
               return (
@@ -471,7 +458,7 @@ export function DailyReportModal({ report, adventure, adventureIsNew = false, st
           areaId="exploracao"
           lotId="passeio"
           language={language}
-          title={isPt ? 'Passeio' : 'Stroll'}
+          title={tx('Passeio', 'Stroll')}
           closeLabel={closeLabel}
           closeInSheet
           open
@@ -489,7 +476,7 @@ export function DailyReportModal({ report, adventure, adventureIsNew = false, st
 
   /* HOJE — o convite e as memórias (o humor subiu para o resumo de ontem, §111). Ainda cabe no relatório que a pessoa já ia ver:
      não gera push, badge nem lembrete. */
-  return wrapSheet('today', isPt ? 'Hoje' : 'Today', (
+  return wrapSheet('today', tx('Hoje', 'Today'), (
     <>
       {/* WP4.8 — MEMÓRIAS. O app contava o dia e a semana e nunca contou a HISTÓRIA. */}
       {memories && <MemoriesCard {...memories} language={language} />}
@@ -499,12 +486,12 @@ export function DailyReportModal({ report, adventure, adventureIsNew = false, st
           padrão positivo do dossiê — Garmin): × 44 no próprio card, `outline` de duas linhas com largura
           PARCIAL (260), container irmão, removível de vez. Sem cadeado: é convite, não recusa. */}
       {showOffer && onOpenOffer && (
-        <div aria-label={isPt ? 'Convite' : 'Invitation'} style={{ ...card, position: 'relative', padding: 12 }}>
+        <div aria-label={tx('Convite', 'Invitation')} style={{ ...card, position: 'relative', padding: 12 }}>
           {onDismissOffer && (
             <button
               type="button"
               onClick={onDismissOffer}
-              aria-label={isPt ? 'Não mostrar de novo' : 'Do not show again'}
+              aria-label={tx('Não mostrar de novo', 'Do not show again')}
               style={{
                 position: 'absolute', top: 0, right: 0, width: 44, height: 44,
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
@@ -515,9 +502,7 @@ export function DailyReportModal({ report, adventure, adventureIsNew = false, st
             </button>
           )}
           <p style={{ ...hint, margin: '0 36px 8px 0' }}>
-            {isPt
-              ? 'Foi um dia inteiro do jeito que você quis. Seu Soulmon sentiu.'
-              : 'That was a whole day the way you wanted it. Your Soulmon felt it.'}
+            {tx('Foi um dia inteiro do jeito que você quis. Seu Soulmon sentiu.', 'That was a whole day the way you wanted it. Your Soulmon felt it.')}
           </p>
           <div style={{ maxWidth: 260 }}>
             <UnlockNudge language={language} reason="report" onOpen={onOpenOffer} />

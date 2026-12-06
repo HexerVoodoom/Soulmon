@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, afterEach, vi } from 'vitest';
-import { cleanup, render } from '@testing-library/react';
+import { cleanup } from '@testing-library/react';
+import { render } from '../../test/renderTx';
 import { FlyingItem, FocusBag } from './FocusBag';
 
 afterEach(() => { cleanup(); vi.restoreAllMocks(); delete (Element.prototype as { animate?: unknown }).animate; });

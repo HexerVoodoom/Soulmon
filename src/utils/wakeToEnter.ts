@@ -106,6 +106,8 @@ export interface WakePromptCopy {
   question: string;
   /** O que acordar muda, dito com verdade. Só no sono REAL (acordar do início de dia não muda nada). `null` = nada a dizer. */
   effect: string | null;
+  /** Regra dita com clareza: dormindo, o Soulmon não faz atividades (S43). */
+  note: string;
   wake: string;
   later: string;
 }
@@ -120,6 +122,7 @@ export function wakePromptCopy(isPt: boolean, realSleep: boolean): WakePromptCop
     ? {
       title: 'Dormindo',
       question: 'Seu Soulmon está dormindo. Quer acordá-lo?',
+      note: 'Ele só faz atividades acordado.',
       effect: realSleep ? 'Dormindo, a energia recarrega mais rápido e a borra não aparece. Acordado, tudo volta ao ritmo de sempre.' : null,
       wake: 'Acordar',
       later: 'Agora não',
@@ -127,6 +130,7 @@ export function wakePromptCopy(isPt: boolean, realSleep: boolean): WakePromptCop
     : {
       title: 'Sleeping',
       question: 'Your Soulmon is sleeping. Want to wake it up?',
+      note: 'It can’t do activities until it wakes up.',
       effect: realSleep ? 'While asleep, energy recharges faster and no mess shows up. Awake, everything goes back to its usual pace.' : null,
       wake: 'Wake up',
       later: 'Not now',

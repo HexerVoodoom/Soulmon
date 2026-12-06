@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import { readFileSync } from 'node:fs';
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render, fireEvent, cleanup } from '@testing-library/react';
+import { fireEvent, cleanup } from '@testing-library/react';
+import { render } from '../test/renderTx';
 import { installDomGlobals } from '../test/renderEnv';
 import { EarlyAccessAvisoModal } from './EarlyAccessAvisoModal';
 import { EA_PREMIOS } from '../utils/earlyAccess';

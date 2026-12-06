@@ -98,6 +98,7 @@ import { nightmareIcon } from '../utils/nightmareElement';
 import { RewardPreview } from './ui/RewardPreview';
 import { bondXP } from '../utils/bond';
 import '../styles/lazy/NightmareBattle.css';
+import { tx } from '../utils/i18n';
 
 export interface NightmareBattleProps {
   open: boolean;
@@ -274,7 +275,7 @@ export function NightmareBattle({
       playerImpact: sp => (sp ? ident.especial : ident.basico).impacto || meleeImpactOf({ element: sp ? ident.especial.elemento : ident.basico.elemento, key: chaveDaIdentidade(ident) }),
       foeImpact: () => pesadeloGolpe(idxRef.current).impacto,
       foeKind: () => pesadeloGolpe(idxRef.current).forma,
-      labels: { blocked: isPt ? 'Defendeu!' : 'Defended!', ring: RING_TAG[lang], dodge: DODGE_TAG[lang] },
+      labels: { blocked: tx('Defendeu!', 'Defended!'), ring: RING_TAG[lang], dodge: DODGE_TAG[lang] },
       personalTag: PERSONAL_TAG[lang][p.family],
       playerSpecialEscola: ident.especial.escola,
       playerSpecialElemento: ident.especial.elemento,
@@ -334,7 +335,7 @@ export function NightmareBattle({
     setPhase('fight');
   };
 
-  const goodMorning = isPt ? 'Bom dia!' : 'Good morning!';
+  const goodMorning = tx('Bom dia!', 'Good morning!');
 
   /* A LUTA: a tela cheia (a mesma cena do Duelo e da Masmorra). */
   if (phase === 'fight' && enemy) {
@@ -353,8 +354,8 @@ export function NightmareBattle({
     );
     const objectives = (
       <span style={{ display: 'inline-flex', gap: 10 }} role="status">
-        {abertura && chip(true, isPt ? 'Torça já!' : 'Cheer now!', 'opening')}
-        {chip(cond.cheer, isPt ? 'Torcida' : 'Cheer', 'cheer')}
+        {abertura && chip(true, tx('Torça já!', 'Cheer now!'), 'opening')}
+        {chip(cond.cheer, tx('Torcida', 'Cheer'), 'cheer')}
         {chip(cond.special, isPt ? `Especial ${t.landed}/${t.casts}` : `Special ${t.landed}/${t.casts}`, 'special')}
       </span>
     );
@@ -376,14 +377,14 @@ export function NightmareBattle({
           isPt={isPt}
           scene={sceneBg}
           me={{
-            key: 'me', sprite: petSprite, scale: petScale, stageIcon: petStage, name: isPt ? 'Seu Soulmon' : 'Your Soulmon', hp: Math.round(Math.max(0, meHpFrac) * hpMax), maxHp: hpMax,
+            key: 'me', sprite: petSprite, scale: petScale, stageIcon: petStage, name: tx('Seu Soulmon', 'Your Soulmon'), hp: Math.round(Math.max(0, meHpFrac) * hpMax), maxHp: hpMax,
             element: petEl, energy: (pronto ? battle.petEnergy : energyCarryRef.current) / ENERGY_TRIGGER,
             status: pronto ? battle.status.me : undefined,
             // o trecho da barra de especial que a torcida em andamento já encheu (só UI; o núcleo soma na descarga)
             cheerPending: pronto ? (battle.meter / CHEER_TAPS_FULL) * (CHEER.energyPerDischarge / ENERGY_TRIGGER) : 0,
           }}
           foes={[{
-            key: idx, sprite: enemy.sprite, stage: enemy.stage, name: isPt ? 'Pesadelo' : 'Nightmare', hp: Math.round(Math.max(0, foeHpFrac) * foeMax), maxHp: foeMax,
+            key: idx, sprite: enemy.sprite, stage: enemy.stage, name: tx('Pesadelo', 'Nightmare'), hp: Math.round(Math.max(0, foeHpFrac) * foeMax), maxHp: foeMax,
             element: enemyEl, down: foeHpFrac <= 1e-9,
             // só quem tem especial (o slot mega) mostra a barra de energia
             energy: enemy.foe.special && pronto ? (battle.foeEnergy[0] ?? 0) / ENERGY_TRIGGER : undefined,
@@ -399,18 +400,18 @@ export function NightmareBattle({
           petDodge={pronto ? battle.petDodge : null}
           fast={speed > 1}
           mechLabels={{
-            strike: isPt ? 'Golpear' : 'Strike',
-            dodgeLeft: isPt ? 'Esquivar para a esquerda' : 'Dodge left',
-            dodgeRight: isPt ? 'Esquivar para a direita' : 'Dodge right',
+            strike: tx('Golpear', 'Strike'),
+            dodgeLeft: tx('Esquivar para a esquerda', 'Dodge left'),
+            dodgeRight: tx('Esquivar para a direita', 'Dodge right'),
           }}
           title={title}
           badge={objectives}
-          closeLabel={isPt ? 'Sair do pesadelo' : 'Leave the nightmare'}
+          closeLabel={tx('Sair do pesadelo', 'Leave the nightmare')}
           onClose={onClose}
           exitConfirm={{
-            title: isPt ? 'Deixar o pesadelo? Nada se perde — ele só passa.' : 'Leave the nightmare? Nothing is lost — it just passes.',
-            stay: isPt ? 'Continuar' : 'Keep going',
-            leave: isPt ? 'Sair' : 'Leave',
+            title: tx('Deixar o pesadelo? Nada se perde — ele só passa.', 'Leave the nightmare? Nothing is lost — it just passes.'),
+            stay: tx('Continuar', 'Keep going'),
+            leave: tx('Sair', 'Leave'),
           }}
           onPauseChange={setPausado}
         >
@@ -441,7 +442,7 @@ export function NightmareBattle({
       onClose={onClose}
       zIndex={210}
       maxWidth={360}
-      closeLabel={isPt ? 'Fechar' : 'Close'}
+      closeLabel={tx('Fechar', 'Close')}
       closeSide="end"
       theme="dark"
       semMoldura
@@ -471,16 +472,14 @@ export function NightmareBattle({
           {wave.length > 0 ? (
             <>
               <button type="button" onClick={start} style={btn('primary')}>
-                {isPt ? 'Encarar o pesadelo' : 'Face the nightmare'}
+                {tx('Encarar o pesadelo', 'Face the nightmare')}
               </button>
             </>
           ) : (
             <>
               {/* Estado VAZIO: noite sem registro. Nada foi perdido. */}
               <p style={{ ...sm2Text, margin: 0 }}>
-                {isPt
-                  ? 'A noite passou tranquila — nada apareceu para enfrentar. Está tudo certo.'
-                  : 'The night went by quietly — nothing showed up to face. All is well.'}
+                {tx('A noite passou tranquila — nada apareceu para enfrentar. Está tudo certo.', 'The night went by quietly — nothing showed up to face. All is well.')}
               </p>
               <button type="button" onClick={onClose} style={btn('primary')}>{goodMorning}</button>
             </>
@@ -494,7 +493,7 @@ export function NightmareBattle({
         <div aria-live="polite" style={{ display: 'contents' }}>
           {petNaCena(<><VisorFx icon="✨" style={{ right: 8, top: 8 }} data-visor-fx="sparkle" /><VisorSparks /></>)}
           <div className="sm2-pesadelo-texto">
-          <p style={phaseTitle}>{isPt ? 'Seu Soulmon cuidou da sua noite!' : 'Your Soulmon looked after your night!'}</p>
+          <p style={phaseTitle}>{tx('Seu Soulmon cuidou da sua noite!', 'Your Soulmon looked after your night!')}</p>
           <p style={sm2Hint} data-nightmare-end="extinct">{nightmareEndText('extinct', language)}</p>
           <p style={{ ...sm2Text, margin: 0 }}>
             <RewardLine bits={rewards.bits} energy={rewards.energy} hearts={rewards.hearts} language={language} />
@@ -502,7 +501,7 @@ export function NightmareBattle({
               <span data-nightmare-essence style={{ display: 'inline-flex', alignItems: 'center', gap: 4, marginLeft: 8 }}>
                 {nightmareIcon() && <img src={nightmareIcon()} alt="" aria-hidden="true" width={20} height={20} draggable={false} style={{ imageRendering: 'pixelated' }} />}
                 <span className="sm2-num">+{rewards.essence}</span>
-                <span className="sm2-sr-only">{isPt ? 'Essência de Pesadelo' : 'Nightmare Essence'}</span>
+                <span className="sm2-sr-only">{tx('Essência de Pesadelo', 'Nightmare Essence')}</span>
               </span>
             )}
             {' '}<RewardPreview mode="after" language={language} items={[{ kind: 'xp', amount: bondXP({ kind: 'nightmareCleared' }) }]} />

@@ -57,6 +57,7 @@ import { formatarData, localeAtivo } from '../utils/formato';
 import { nivelDe, textoDoNivel } from '../utils/habitoNivel';
 import { catalogIfLoaded } from '../data/catalogoCarga';
 import { ItensDoNivel } from './NivelItens';
+import { tx } from '../utils/i18n';
 
 /** O nível na linha do hábito (dono, 02/12/2026): nível 1 não mostra nada; 2 e 3 levam "Nível N" e o tooltip do que aumentou. */
 function nivelDaLinha(a: Activity, language: Language) {
@@ -96,19 +97,19 @@ export function frequencyLabel(
     const base = isPt ? `A cada ${s.n} dia${s.n > 1 ? 's' : ''}` : `Every ${s.n} day${s.n > 1 ? 's' : ''}`;
     // O sufixo importa: é a diferença entre acumular atrasadas e não acumular.
     return s.from === 'completion'
-      ? `${base} ${isPt ? '(após concluir)' : '(after completion)'}`
+      ? `${base} ${tx('(após concluir)', '(after completion)')}`
       : base;
   }
   const dias = s.days;
-  if (dias.length === 7) return isPt ? 'Todo dia' : 'Every day';
-  if (dias.length === 5 && [1, 2, 3, 4, 5].every(d => dias.includes(d))) return isPt ? 'Dias úteis' : 'Weekdays';
-  if (dias.length === 0) return isPt ? 'Avulsa' : 'One-off';
+  if (dias.length === 7) return tx('Todo dia', 'Every day');
+  if (dias.length === 5 && [1, 2, 3, 4, 5].every(d => dias.includes(d))) return tx('Dias úteis', 'Weekdays');
+  if (dias.length === 0) return tx('Avulsa', 'One-off');
   return dias.map(d => diasCurtos[d]).join(' · ');
 }
 
 /** "3 steps" antes do primeiro passo; "1/3 steps" depois (A7). */
 export function stepsLabel(done: number, total: number, isPt: boolean): string {
-  const word = isPt ? 'etapas' : 'steps';
+  const word = tx('etapas', 'steps');
   return done >= 1 ? `${done}/${total} ${word}` : `${total} ${word}`;
 }
 
@@ -271,8 +272,8 @@ export function DailyRituals({
   const gavetaRotulo = isPt
     ? `Guardadas (${guardadas.length})`
     : `Put aside (${guardadas.length})`;
-  const tTasks = isPt ? 'Tarefas' : 'Tasks';
-  const tHabits = isPt ? 'Hábitos' : 'Habits';
+  const tTasks = tx('Tarefas', 'Tasks');
+  const tHabits = tx('Hábitos', 'Habits');
 
   const secao = (titulo: string, key: string) => (
     <li key={`sec-${key}`} className="sm3-secao" data-ritual-section={key}><h3>{titulo}</h3></li>
@@ -281,7 +282,7 @@ export function DailyRituals({
   const verTudo = (
     <div className="sm3-ver-tudo">
       <button type="button" data-view-all={onOpenSettings ? undefined : true} data-settings-shortcut={onOpenSettings ? true : undefined} onClick={onOpenSettings ?? abrirTudo}>
-        {onOpenSettings ? (isPt ? 'Configurações' : 'Settings') : (isPt ? 'Editar' : 'Edit')}
+        {onOpenSettings ? tx('Configurações', 'Settings') : tx('Editar', 'Edit')}
         <Icon name={onOpenSettings ? 'settings' : 'arrow_forward'} size={20} />
       </button>
     </div>
@@ -402,7 +403,7 @@ export function DailyRituals({
             onClick={dayPlan.onInvite}
             style={{ ...sm2Button('outline'), width: '100%', margin: '4px 0 8px' }}
           >
-            {isPt ? 'Montar o meu dia' : 'Plan my day'}
+            {tx('Montar o meu dia', 'Plan my day')}
           </button>
         ) : undefined}
       >
@@ -449,8 +450,8 @@ export function DailyRituals({
               {busca.trim()
                 ? (isPt ? `Nada encontrado para “${busca.trim()}”.` : `Nothing found for “${busca.trim()}”.`)
                 : dia !== null
-                  ? (isPt ? 'Nada neste dia.' : 'Nothing on this day.')
-                  : (isPt ? 'Nenhuma tarefa ainda. Crie uma com o botão +.' : 'No tasks yet. Create one with the + button.')}
+                  ? tx('Nada neste dia.', 'Nothing on this day.')
+                  : tx('Nenhuma tarefa ainda. Crie uma com o botão +.', 'No tasks yet. Create one with the + button.')}
             </p>
           )}
         </AllActivitiesScreen>,
@@ -481,17 +482,17 @@ export function DailyRituals({
                 <span style={{ flex: 1, minWidth: 0, fontSize: 'var(--sm2-text-sm)', lineHeight: 'var(--sm2-leading-body)', color: 'var(--sm2-ink)' }}>{t.name}</span>
                 <span style={{ fontSize: 'var(--sm2-text-xs)', lineHeight: 'var(--sm2-leading-body)', color: 'var(--sm2-muted)' }}>
                   {t.status === 'dropped'
-                    ? (isPt ? 'deixada pra lá' : 'let go')
+                    ? tx('deixada pra lá', 'let go')
                     : t.wakeOn
                       ? (isPt ? `volta em ${t.wakeOn.split('-').reverse().join('/')}` : `back on ${t.wakeOn}`)
-                      : (isPt ? 'algum dia' : 'someday')}
+                      : tx('algum dia', 'someday')}
                 </span>
                 <button
                   type="button"
                   style={{ ...sm2Button('ghost', false, 'sm'), padding: '0 12px' }}
                   onClick={() => onRestoreTask(t.id)}
                 >
-                  {isPt ? 'Retomar' : 'Bring back'}
+                  {tx('Retomar', 'Bring back')}
                 </button>
               </li>
             ))}
@@ -599,18 +600,18 @@ function AllFilters({ language, busca, onBusca, dia, onDia }: {
         data-all-search
         value={busca}
         onChange={e => onBusca(e.target.value)}
-        placeholder={isPt ? 'Buscar por nome' : 'Search by name'}
-        aria-label={isPt ? 'Buscar por nome' : 'Search by name'}
+        placeholder={tx('Buscar por nome', 'Search by name')}
+        aria-label={tx('Buscar por nome', 'Search by name')}
         style={{ minHeight: 44, boxSizing: 'border-box', padding: '0 12px', borderRadius: 10, border: '1px solid var(--sm2-line)', background: 'var(--sm2-surface)', color: 'var(--sm2-ink)', fontFamily: 'var(--sm2-font-text)', fontSize: 'var(--sm2-text-md)' }}
       />
       <div data-all-day-filter style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-        <button type="button" data-all-day="all" aria-pressed={dia === null} onClick={() => onDia(null)} style={{ ...sm2Button(dia === null ? 'primary' : 'outline', false, 'sm'), padding: '0 12px', alignSelf: 'flex-start' }}>{isPt ? 'Todos' : 'All'}</button>
+        <button type="button" data-all-day="all" aria-pressed={dia === null} onClick={() => onDia(null)} style={{ ...sm2Button(dia === null ? 'primary' : 'outline', false, 'sm'), padding: '0 12px', alignSelf: 'flex-start' }}>{tx('Todos', 'All')}</button>
         <DaySquares
           mode="single-filter"
           language={language}
           days={dia === null ? [] : [dia]}
           onToggle={d => onDia(dia === d ? null : d)}
-          groupLabel={isPt ? 'Filtrar por dia da semana' : 'Filter by day of the week'}
+          groupLabel={tx('Filtrar por dia da semana', 'Filter by day of the week')}
         />
       </div>
     </div>
@@ -647,7 +648,7 @@ function AllActivitiesScreen({
       className="sm3-tudo"
       role="dialog"
       aria-modal="true"
-      aria-label={isPt ? 'Todas as atividades' : 'All activities'}
+      aria-label={tx('Todas as atividades', 'All activities')}
       data-all-activities
       data-closing={closing || undefined}
       onPointerDown={swipeStart}
@@ -656,7 +657,7 @@ function AllActivitiesScreen({
       <header className="sm3-tudo-head">
         <BackArrow onClick={onClose} language={language === 'pt-BR' ? 'pt-BR' : 'en-US'} style={{ margin: 0 }} />
         <button type="button" className="sm3-tudo-hoje" data-view-today onClick={onClose}>
-          {isPt ? 'Ver hoje' : 'View today'}
+          {tx('Ver hoje', 'View today')}
         </button>
       </header>
       <div className="sm3-tudo-corpo">{children}</div>

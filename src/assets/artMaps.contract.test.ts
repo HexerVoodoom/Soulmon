@@ -24,7 +24,7 @@ import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { ACHIEVEMENT_IDS } from '../utils/achievements';
+import { ACHIEVEMENT_IDS, EMBLEMAS_SEM_ARTE } from '../utils/achievements';
 import { emblemArt, EMBLEM_COUNT } from '../utils/emblemArt';
 import { DUNGEON_LINE_NAMES } from '../utils/sprites';
 import { lineIcon, LINE_ICON_COUNT } from '../utils/lineIcons';
@@ -53,13 +53,13 @@ const ls = (dir: string, re = /\.png$/) =>
 
 describe('emblemas — ACHIEVEMENT_IDS ↔ assets/soulmon/emblems', () => {
   it('(a) toda conquista tem emblema', () => {
-    const sem = ACHIEVEMENT_IDS.filter(id => !emblemArt(id));
+    const sem = ACHIEVEMENT_IDS.filter(id => !emblemArt(id) && !EMBLEMAS_SEM_ARTE.includes(id));
     expect(sem, `conquistas sem emblema: ${sem.join(', ')}`).toEqual([]);
   });
   it('(b) nenhum emblema órfão na pasta', () => {
     const orfaos = ls('soulmon/emblems').filter(f => !(ACHIEVEMENT_IDS as readonly string[]).includes(f));
     expect(orfaos, `emblemas sem conquista: ${orfaos.join(', ')}`).toEqual([]);
-    expect(EMBLEM_COUNT).toBe(ACHIEVEMENT_IDS.length);
+    expect(EMBLEM_COUNT).toBe(ACHIEVEMENT_IDS.length - EMBLEMAS_SEM_ARTE.length);
   });
 });
 

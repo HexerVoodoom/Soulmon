@@ -14,6 +14,7 @@ import { usePrefersReducedMotion } from '../ui/Viewport';
 import { getSpriteForStage } from '../../utils/sprites';
 import { petScaleStyle } from '../../utils/spriteScale';
 import { ATELIE_SCENE_SUAVE, MINI_FX } from '../../utils/visorScenes';
+import { tx } from '../../utils/i18n';
 import {
   checkTap, ecoBits, growSequence, playbackIntervalMs, startSequence,
   ECO_MAX_BITS, ECO_START_LENGTH, type Stone,
@@ -145,15 +146,15 @@ export function EcoGame({ language, evolutionStage, demoCharacterId, onEarnPoint
 
   const pet = getSpriteForStage(evolutionStage, demoCharacterId);
   const petScale = PET_SCALE_MINIGAME;
-  const title = isPt ? 'Eco do Pet' : 'Pet Echo';
+  const title = tx('Eco do Pet', 'Pet Echo');
   const sub = reverse
-    ? (isPt ? 'Repita as pedras de trás para frente.' : 'Repeat the stones backwards.')
-    : (isPt ? 'Repita as pedras na ordem em que o pet cantar.' : 'Repeat the stones in the order your pet sings them.');
+    ? tx('Repita as pedras de trás para frente.', 'Repeat the stones backwards.')
+    : tx('Repita as pedras na ordem em que o pet cantar.', 'Repeat the stones in the order your pet sings them.');
 
   const status = phase === 'intro'
-    ? (isPt ? 'Quando quiser' : 'Whenever you like')
+    ? tx('Quando quiser', 'Whenever you like')
     : phase === 'show'
-      ? (isPt ? 'Observe o eco…' : 'Watch the echo…')
+      ? tx('Observe o eco…', 'Watch the echo…')
       : phase === 'input'
         ? (isPt ? `Sua vez · ${input.length}/${seq.length}` : `Your turn · ${input.length}/${seq.length}`)
         : (isPt ? `Maior eco: ${longest}` : `Longest echo: ${longest}`);
@@ -175,7 +176,7 @@ export function EcoGame({ language, evolutionStage, demoCharacterId, onEarnPoint
       <GameHeader
         title={title}
         language={language}
-        infoLabel={isPt ? 'Como se joga' : 'How to play'}
+        infoLabel={tx('Como se joga', 'How to play')}
         info={(
           <>
             <span style={{ display: 'block' }}>{sub}</span>
@@ -188,14 +189,14 @@ export function EcoGame({ language, evolutionStage, demoCharacterId, onEarnPoint
             <MindTutorialLink language={language} onClick={tut.show} />
           </>
         )}
-        closeLabel={isPt ? 'Sair' : 'Exit'}
+        closeLabel={tx('Sair', 'Exit')}
         onClose={onExit}
         exitConfirm={phase === 'show' || phase === 'input' ? gameExitConfirm(isPt, 'do jogo') : undefined}
       />
       <GameStory id="eco" language={language} />
 
       {/* O VISOR: o pet no meio e a pedra que ele está cantando ao lado. */}
-      <GameVisor height={80} scene={ATELIE_SCENE_SUAVE} label={isPt ? 'O pet canta as pedras' : 'Your pet sings the stones'}>
+      <GameVisor height={80} scene={ATELIE_SCENE_SUAVE} label={tx('O pet canta as pedras', 'Your pet sings the stones')}>
         <VisorSprite
           src={pet}
           data-visor-pet
@@ -219,8 +220,8 @@ export function EcoGame({ language, evolutionStage, demoCharacterId, onEarnPoint
       {phase === 'done' && (
         <p style={phaseLine} data-eco-done>
           {earned > 0
-            ? <>{isPt ? 'Seu pet comemora o eco.' : 'Your pet celebrates the echo.'} <BitsAmount value={earned} sign="+" /></>
-            : (isPt ? 'Seu pet comemora o eco. Bora mais uma?' : 'Your pet celebrates the echo. Another go?')}
+            ? <>{tx('Seu pet comemora o eco.', 'Your pet celebrates the echo.')} <BitsAmount value={earned} sign="+" /></>
+            : tx('Seu pet comemora o eco. Bora mais uma?', 'Your pet celebrates the echo. Another go?')}
         </p>
       )}
 
@@ -273,10 +274,10 @@ export function EcoGame({ language, evolutionStage, demoCharacterId, onEarnPoint
       {phase === 'intro' && (
         <>
           <button type="button" aria-pressed={reverse} onClick={() => setReverse(r => !r)} style={toggle} data-eco-reverse>
-            {isPt ? 'Eco reverso' : 'Reverse echo'}{reverse ? (isPt ? ' · ligado' : ' · on') : ''}
+            {tx('Eco reverso', 'Reverse echo')}{reverse ? tx(' · ligado', ' · on') : ''}
           </button>
           <CtaButton onClick={start} data-eco-start>
-            {isPt ? 'Começar' : 'Start'}
+            {tx('Começar', 'Start')}
           </CtaButton>
         </>
       )}
@@ -287,16 +288,16 @@ export function EcoGame({ language, evolutionStage, demoCharacterId, onEarnPoint
           language={language}
           outcome="win"
           gameName={title}
-          title={isPt ? 'Eco concluído' : 'Echo complete'}
-          line={isPt ? 'Seu pet comemora o eco.' : 'Your pet celebrates the echo.'}
-          hero={{ label: isPt ? 'Sequência mais longa' : 'Longest sequence', value: longest }}
+          title={tx('Eco concluído', 'Echo complete')}
+          line={tx('Seu pet comemora o eco.', 'Your pet celebrates the echo.')}
+          hero={{ label: tx('Sequência mais longa', 'Longest sequence'), value: longest }}
           ledger={[{ key: 'bits', kind: 'bits', value: earned }]}
-          emptyLedgerLine={isPt ? 'Rodada leve, sem Bits desta vez.' : 'A light round, no Bits this time.'}
+          emptyLedgerLine={tx('Rodada leve, sem Bits desta vez.', 'A light round, no Bits this time.')}
           petSrc={getSpriteForStage(evolutionStage, demoCharacterId)}
-          playAgainLabel={isPt ? 'Jogar de novo' : 'Play again'}
+          playAgainLabel={tx('Jogar de novo', 'Play again')}
           againAttrs={{ 'data-eco-again': true }}
           onPlayAgain={start}
-          homeLabel={isPt ? 'Sair' : 'Exit'}
+          homeLabel={tx('Sair', 'Exit')}
           onHome={onExit}
           below={<RankingPanel key={longest} game="eco" saveId={rankSaveId} language={language} score={longest} />}
         />
@@ -304,7 +305,7 @@ export function EcoGame({ language, evolutionStage, demoCharacterId, onEarnPoint
 
       {phase === 'input' && reverse && (
         <p style={{ ...sm2Text, margin: 0, textAlign: 'center' }}>
-          {isPt ? 'De trás para frente.' : 'Backwards.'}
+          {tx('De trás para frente.', 'Backwards.')}
         </p>
       )}
     </GameRoot>

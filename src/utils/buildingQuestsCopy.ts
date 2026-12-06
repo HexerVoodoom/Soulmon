@@ -5,6 +5,7 @@ import { hashString } from './oracle/base';
 
 import { MATERIAL_BUILDING, type MaterialId } from './buildingQuests';
 import type { BuildingId } from './gates';
+import { tx } from './i18n';
 
 export interface MaterialDef {
   id: MaterialId;
@@ -40,7 +41,7 @@ const FLAVOR: Record<string, readonly [string, string][]> = {
 
 /** O texto do dia deste prédio — determinístico por `day` + id (nunca muda a cada abertura). */
 export function questText(day: string, id: BuildingId, isPt: boolean): string {
-  if (id === 'forja.caderno') return isPt ? 'Faça um registro no journaling' : 'Write an entry in your journal';
+  if (id === 'forja.caderno') return tx('Faça um registro no journaling', 'Write an entry in your journal');
   const pool = FLAVOR[id] ?? FLAVOR.default;
   const pair = pool[hashString(`building-quest:${day}:${id}`) % pool.length];
   return isPt ? pair[1] : pair[0];

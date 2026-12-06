@@ -4,7 +4,8 @@
  * movimento reduzido = estado final, selo de recorde, escadas (≤10 + "×N"), poção de cura com a arte e o nome do item.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, fireEvent, render } from '@testing-library/react';
+import { act, cleanup, fireEvent } from '@testing-library/react';
+import { render } from '../../test/renderTx';
 import { ResultScreen, type ResultScreenProps } from './ResultScreen';
 import { RECORD_SEAL_ICON, STAIRS_ICON, rewardItemIconSync, rewardItemLabel } from '../../utils/rewardIcons';
 import { POP_STAGGER_MS } from '../../utils/rewardReveal';

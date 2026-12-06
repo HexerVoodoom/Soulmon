@@ -6,11 +6,12 @@ import { CtaButton } from './ui/CtaButton';
 import { useBackLayer } from '../utils/backStack';
 import { ELEMENTO_NOVO_COPY as C, ELEMENTO_NEUTRO_ID, componentesDoElemento, paginaDeTotal, passoDoToque, todasVistas } from '../utils/elementoNovoModal';
 import type { Language } from '../utils/i18n';
+import { tx } from '../utils/i18n';
 
 /** "Água", "Água e Terra", "Água, Terra e Fogo": a lista dita em voz alta pelo nome acessível da carta. */
 const listar = (nomes: string[], isPt: boolean): string => {
   if (nomes.length <= 1) return nomes.join('');
-  const e = isPt ? ' e ' : ' and ';
+  const e = tx(' e ', ' and ');
   return `${nomes.slice(0, -1).join(', ')}${e}${nomes[nomes.length - 1]}`;
 };
 

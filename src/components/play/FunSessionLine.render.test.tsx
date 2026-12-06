@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, afterEach } from 'vitest';
-import { cleanup, render } from '@testing-library/react';
+import { cleanup } from '@testing-library/react';
+import { render } from '../../test/renderTx';
 import { SalaoSheet } from './PlaySheets';
 import { TicketFan, TicketCost } from './TicketFan';
 import type { FunTicketStatus } from '../../utils/funTickets';

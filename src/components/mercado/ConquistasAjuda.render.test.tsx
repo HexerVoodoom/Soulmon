@@ -3,7 +3,8 @@
  * 29/11/2026 (dono): cada conquista ganha um "?" em círculo no canto; tocar abre "como conseguir" (PT/EN), Esc fecha, alvo ≥ 44.
  */
 import { afterEach, describe, expect, it } from 'vitest';
-import { cleanup, fireEvent, render } from '@testing-library/react';
+import { cleanup, fireEvent } from '@testing-library/react';
+import { render } from '../../test/renderTx';
 import { ConquistasSheet } from './MercadoSheets';
 import { ModalInfoSlotProvider } from '../ui/InfoTip';
 import { MISSIONS, MISSION_CATEGORIES } from '../../utils/missions';

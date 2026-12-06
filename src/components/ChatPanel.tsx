@@ -3,6 +3,7 @@ import { Icon } from './ui/Icon';
 import { useBackLayer } from '../utils/backStack';
 import './ChatPanel.css';
 import { RetratoRedondo } from './ui/RetratoRedondo';
+import { tx } from '../utils/i18n';
 
 /**
  * Beta12 / C1 + C2 — o PAINEL do chat com o Soulmon.
@@ -95,7 +96,7 @@ export function ChatPanel({ modo, msgs, petName, spriteSrc, frameId, isPt, carre
     ? { top: Math.round(area.topo), bottom: area.baixo }
     : { bottom: area.baixo, height: Math.round(area.altura * 0.5) };
 
-  const rotuloFechar = isPt ? 'Fechar conversa' : 'Close chat';
+  const rotuloFechar = tx('Fechar conversa', 'Close chat');
 
   return (
     <section
@@ -124,8 +125,8 @@ export function ChatPanel({ modo, msgs, petName, spriteSrc, frameId, isPt, carre
             type="button"
             className="sm3-chatpanel-btn"
             onClick={onRestaurar}
-            aria-label={isPt ? 'Voltar para meia tela' : 'Back to half screen'}
-            title={isPt ? 'Voltar para meia tela' : 'Back to half screen'}
+            aria-label={tx('Voltar para meia tela', 'Back to half screen')}
+            title={tx('Voltar para meia tela', 'Back to half screen')}
             data-chat-restaurar
           >
             <Icon name="expand_more" size={24} tone="muted" />
@@ -135,8 +136,8 @@ export function ChatPanel({ modo, msgs, petName, spriteSrc, frameId, isPt, carre
             type="button"
             className="sm3-chatpanel-btn"
             onClick={onMaximizar}
-            aria-label={isPt ? 'Abrir em tela cheia' : 'Open full screen'}
-            title={isPt ? 'Abrir em tela cheia' : 'Open full screen'}
+            aria-label={tx('Abrir em tela cheia', 'Open full screen')}
+            title={tx('Abrir em tela cheia', 'Open full screen')}
             data-chat-maximizar
           >
             <Icon name="expand_less" size={24} tone="muted" />
@@ -151,7 +152,7 @@ export function ChatPanel({ modo, msgs, petName, spriteSrc, frameId, isPt, carre
         role="log"
         aria-live="polite"
         aria-relevant="additions"
-        aria-label={isPt ? 'Mensagens da conversa' : 'Conversation messages'}
+        aria-label={tx('Mensagens da conversa', 'Conversation messages')}
         data-chat-log
       >
         {msgs.length === 0 && (

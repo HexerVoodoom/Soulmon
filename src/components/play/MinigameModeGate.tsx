@@ -10,6 +10,7 @@ import type { Language } from '../../utils/i18n';
 import type { RankedGame, RankingPeriod } from '../../utils/rankings';
 import { TicketFan } from './TicketFan';
 import { BotaoEspecial } from '../ui/BotaoEspecial';
+import { tx } from '../../utils/i18n';
 
 /**
  * A pergunta do Pipo antes de cada minijogo (pedido do dono, 30/10/2026): o NPC do Salão
@@ -43,11 +44,11 @@ export function MinigameModeGate<C = unknown>({ language, gameName, rankings, sa
   const voice = lotNpcVoice('jogos', 'salao', language);
   const two = withDifficulty || pveVsPvp;
   const line = withDifficulty
-    ? (isPt ? 'Você quer jogar no modo Comum ou no modo Avançado?' : 'Common or Advanced mode?')
+    ? tx('Você quer jogar no modo Comum ou no modo Avançado?', 'Common or Advanced mode?')
     : pveVsPvp
-      ? (isPt ? 'Você quer uma Aventura contra a fenda ou um PvP contra outro jogador?' : 'An Adventure against the rift, or a PvP against another player?')
-      : (isPt ? 'Pronto para jogar?' : 'Ready to play?');
-  const labelOf = (lvl: 1 | 2) => (pveVsPvp ? (lvl === 1 ? (isPt ? 'Aventura' : 'Adventure') : 'PvP') : difficultyLabel(lvl, isPt));
+      ? tx('Você quer uma Aventura contra a fenda ou um PvP contra outro jogador?', 'An Adventure against the rift, or a PvP against another player?')
+      : tx('Pronto para jogar?', 'Ready to play?');
+  const labelOf = (lvl: 1 | 2) => (pveVsPvp ? (lvl === 1 ? tx('Aventura', 'Adventure') : 'PvP') : difficultyLabel(lvl, isPt));
   const [tab, setTab] = useState(0);
   const [rankOpen, setRankOpen] = useState(false);
   const [sel, setSel] = useState<1 | 2>(1);
@@ -59,19 +60,19 @@ export function MinigameModeGate<C = unknown>({ language, gameName, rankings, sa
     <AreaSheet
       fundoVazio
       areaId="jogos" lotId="salao" language={language} title={gameName}
-      closeLabel={isPt ? 'Voltar' : 'Back'} open onClose={onBack}
+      closeLabel={tx('Voltar', 'Back')} open onClose={onBack}
       npcArt={lotNpcArt('jogos', 'salao')} npcVoice={{ name: voice.name, line }}
       npcOverlay={tickets !== undefined ? <TicketFan count={tickets} language={language} /> : undefined}
     >
       <div data-minigame-gate style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
         <BotaoEspecial variant="ranking" data-gate-ranking-open onClick={() => setRankOpen(true)}>
-          {isPt ? 'Ver ranking' : 'See ranking'}
+          {tx('Ver ranking', 'See ranking')}
         </BotaoEspecial>
-        <RankingModal open={rankOpen} onClose={() => setRankOpen(false)} language={language} title={isPt ? 'Ranking' : 'Leaderboard'}>
+        <RankingModal open={rankOpen} onClose={() => setRankOpen(false)} language={language} title={tx('Ranking', 'Leaderboard')}>
           {/* 18/11/2026 (dono): sem moldura interna ("borda dentro de borda"); a moldura é a do modal. */}
           <div data-minigame-gate-ranking style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             {rankings.length > 1 && !porModo && (
-              <div role="tablist" aria-label={isPt ? 'Tabelas de ranking' : 'Ranking boards'} style={{ display: 'flex', gap: 6 }}>
+              <div role="tablist" aria-label={tx('Tabelas de ranking', 'Ranking boards')} style={{ display: 'flex', gap: 6 }}>
                 {rankings.map((r, i) => (
                   <button
                     key={r.game} type="button" role="tab" aria-selected={i === tab} data-gate-rank-tab={r.game}
@@ -91,7 +92,7 @@ export function MinigameModeGate<C = unknown>({ language, gameName, rankings, sa
           </div>
         </RankingModal>
         {two ? (
-          <div role={seletor ? 'radiogroup' : 'group'} aria-label={pveVsPvp ? (isPt ? 'Modo' : 'Mode') : (isPt ? 'Dificuldade' : 'Difficulty')} style={{ display: 'flex', gap: 8 }}>
+          <div role={seletor ? 'radiogroup' : 'group'} aria-label={pveVsPvp ? tx('Modo', 'Mode') : tx('Dificuldade', 'Difficulty')} style={{ display: 'flex', gap: 8 }}>
             {seletor ? (
               <>
                 <BotaoEspecial variant="pve" role="radio" aria-checked={sel === 1} data-especial-state={sel === 1 ? 'pressed' : undefined} data-gate-pick="1" onClick={() => setSel(1)} style={{ flex: 1, minWidth: 0 }}>{labelOf(1)}</BotaoEspecial>
@@ -115,7 +116,7 @@ export function MinigameModeGate<C = unknown>({ language, gameName, rankings, sa
           </div>
         ) : (
           <button type="button" data-gate-play onClick={() => onPick()} style={{ ...sm2Button('primary', false, 'lg'), minHeight: 64 }}>
-            {isPt ? 'Jogar' : 'Play'}
+            {tx('Jogar', 'Play')}
           </button>
         )}
         {seletor && (

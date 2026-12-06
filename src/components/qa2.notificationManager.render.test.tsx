@@ -6,7 +6,8 @@
  *  · a janela configurada depois do mount não calava o aviso das 20h.
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, act } from '@testing-library/react';
+import { act } from '@testing-library/react';
+import { render } from '../test/renderTx';
 
 const showNotification = vi.fn();
 vi.mock('../utils/notifications', () => ({

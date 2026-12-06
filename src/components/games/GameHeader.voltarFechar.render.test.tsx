@@ -4,10 +4,13 @@
  * ✕/"Fechar", nunca à direita), em qualquer estado (ocioso ou atividade); o título
  * vai para a DIREITA; sair que PERDE progresso pede confirmação e pausa a partida.
  */
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { screen, fireEvent } from '@testing-library/react';
 import { renderWithCss } from '../../test/renderEnv';
 import { GameHeader, gameExitConfirm } from './GameKit';
+import { setTxLanguage } from '../../utils/i18n';
+// idioma padrão destes testes é PT; tx() lê o idioma global
+afterEach(() => setTxLanguage('en-US'));
 
 describe('GameHeader — voltar (círculo à esquerda)', () => {
   it('ocioso: círculo à ESQUERDA, antes do título, e sai direto', () => {
@@ -36,6 +39,7 @@ describe('GameHeader — voltar (círculo à esquerda)', () => {
   });
 
   it('exitConfirm: o voltar abre o diálogo e pausa; "Continuar" retoma; "Sair" encerra', () => {
+    setTxLanguage('pt-BR');
     const onClose = vi.fn();
     const onPauseChange = vi.fn();
     const { container } = renderWithCss(

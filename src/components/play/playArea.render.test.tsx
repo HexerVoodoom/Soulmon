@@ -289,9 +289,9 @@ describe('Exploração — Zeph e a Masmorra', () => {
     expect(folha.textContent).toContain('1240');
     expect(folha.textContent).toContain('a cada 100 pts');
     fireEvent.click(start);
-    fireEvent.click(await achar(container, '[data-gate-pick="2"]'));
+    fireEvent.click(await achar(container, '[data-gate-play]'));
     await achar(container, '[data-jogo="dino"]');
-    expect(recebidas.dino.initialLevel).toBe(2);
+    expect(recebidas.dino.initialLevel).toBe(1);
     expect(recebidas.dino.onScore).toBe(p.onDinoScore);
     // 14/10/2026: o Dino embrulha o funil para também avisar a missão do dia (REGISTRO §52) — o Bit continua passando intacto.
     (recebidas.dino.onEarnPoints as (pts: number) => void)(7);

@@ -768,6 +768,10 @@ Uma entrada por módulo não-teste de `src/components` (91 módulos, `find src/c
 **Estado/efeitos relevantes:** `useState` da caixa de aceite; o botão só liga com a caixa marcada; links de Termos/Privacidade abrem em aba nova. Quem grava `buildConsentRecord()` é o `src/App.tsx`, aqui só se desenha.
 **Chamado por:** `src/App.tsx` quando o save não tem consentimento da versão atual (`exigeTermo` de `utils/embedGates.ts` = `!isConsentCurrent`), MENOS no `/embed` (13/11/2026, REGISTRO §360: a demo do portfólio não mostra termo e não envia nada).
 
+### `src/components/FlaskBuyButton.tsx`
+
+Comprar Frasco de Alma (02/12/2026, dono): botão só com o ícone do frasco, `x60` (`FLASK_PRICE`) e o diamante dos Créditos (`CreditIcon`), sem texto visível; o rótulo longo PT/EN vai em `aria-label`/`title`. O toque abre a mesma confirmação de antes (`ConfirmDialog`) e chama `onBuy` (o `handleBuyFlask` do App: o servidor cobra). Usado em `ElementPotionSheet` (Centro de Evolução) e em `VescaPotionOffer` (props novas `flasks` e `onBuyFlask`: o modal mostra o ícone do frasco e a quantidade; com 0, texto em `--sm2-danger-ink` e o botão de compra).
+
 ### `src/components/ForgeResultModal.tsx`
 **Dono de:** modal de resultado de forja (23/11/2026): popup central do `ModalSheet` (`placement="center"`, `titulo="inline"`, ✕ redondo à direita, `maxWidth` 328) com arte + nome + efeito do que acabou de ser criado.
 **Props principais:** `ForgeResultModalProps` — `language`, `title`, `name`, `effect?`, `art`, `closeLabel`, `onClose`, `primary?` (`{ label, onClick }`, ex.: "Equipar agora").
@@ -2868,3 +2872,9 @@ Tela de entrada dos combates (Arena, Calabouço, Fenda Sem Fim, Soul Barrage, Fu
 ### `src/components/NatalSheet.tsx`
 **Dono de:** a tela do evento de Natal (período, 4 metas, progresso, ganho). Só leitura; chunk lazy aberto pela porta no Mapa (`nav/MapPage.tsx`), visível só na janela.
 **Chamado por:** `nav/MapPage.tsx`. **Régua:** `src/components/NatalSheet.render.test.tsx`.
+
+### `src/components/SleepBusyPrompt.tsx` (06/12/2026, S43)
+**Dono de:** o modal "Seu Soulmon está em atividade" com [Dormir quando concluir a atividade] / [Agora não] (`ModalSheet` centralizado, botões `sm2-kit-btn`). A regra e o texto moram em `utils/sleepBusy.ts`.
+**Exports:** `SleepBusyPrompt`.
+**Usado por:** `App.tsx` (aberto pelo `handleSleep` quando o Soulmon está numa atividade).
+**Régua:** `src/utils/sleepBusy.test.tsx`.

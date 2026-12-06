@@ -209,3 +209,17 @@ describe('conta não paga (402 `paid-tier-required`, QA 21/10/2026)', () => {
     expect(r.aborted).toBe(true);
   });
 });
+
+describe('semRetentativa (cristal: a espera de 10 min é do hook, persistida)', () => {
+  it('erro retentável falha na hora, sem dormir 60 s/10 min dentro do lote', async () => {
+    const h = harness(async () => { throw new SpriteGenError('error', 500, 'x'); });
+    const r = await runSpriteBatch(['mega-power'], { ...h.deps, semRetentativa: true });
+    expect(h.waits).toEqual([]);
+    expect(r.failed).toEqual([{ formId: 'mega-power', kind: 'error' }]);
+  });
+  it('sem a flag o comportamento antigo segue: dorme e retenta', async () => {
+    const h = harness(async () => { throw new SpriteGenError('error', 500, 'x'); });
+    await runSpriteBatch(['mega-power'], h.deps);
+    expect(h.waits.length).toBeGreaterThan(0);
+  });
+});

@@ -1,7 +1,8 @@
 /** @vitest-environment jsdom */
 // REGISTRO §153: a cerimônia diz, uma vez, que os Fragmentos de Alma foram USADOS — sem número que desce.
 import { describe, it, expect, afterEach, vi, beforeEach } from 'vitest';
-import { render, screen, cleanup } from '@testing-library/react';
+import { screen, cleanup } from '@testing-library/react';
+import { render } from '../test/renderTx';
 import { EvolutionCeremony } from './EvolutionCeremony';
 
 /** 13/11/2026: o termo "fragmento de alma" sai destacado (`SoulFragmentTerm`), então a frase se divide em nós: casa pelo texto inteiro. */

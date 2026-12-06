@@ -7,6 +7,7 @@
  */
 import { BITS_PACKS, bitsPackDiscountPct, type BitsPack } from './currencies';
 import { CREDIT_PACKS } from './monetization';
+import { tx } from './i18n';
 
 /** "R$ 19,90" → 19.9 (rótulo que não é R$ = NaN, e a estimativa some). */
 function brl(label: string): number {
@@ -38,7 +39,7 @@ export function bitsPackName(pack: Pick<BitsPack, 'id'>, isPt: boolean): string 
   const i = BITS_PACKS.findIndex(p => p.id === pack.id);
   const pt = ['Bolsinha', 'Bolsa', 'Baú'];
   const en = ['Pouch', 'Purse', 'Chest'];
-  return (isPt ? pt : en)[i] ?? (isPt ? 'Pacote' : 'Pack');
+  return (isPt ? pt : en)[i] ?? tx('Pacote', 'Pack');
 }
 
 // ── A tela dos pacotes (§386, decisões do dono 14/11/2026) ──────────────────────────────────────────────────────────────────
@@ -50,7 +51,7 @@ export type BitsExchangeOutcome = { ok: true; bits: number } | { ok: false; reas
 
 /** Por que o pacote está desabilitado, dito DENTRO da célula. `null` = disponível. */
 export function bitsPackBlockedLabel(pack: Pick<BitsPack, 'bits' | 'credits'>, credits: number, leftToday: number, isPt: boolean): string | null {
-  if (pack.bits > leftToday) return isPt ? 'Volta amanhã' : 'Back tomorrow';
+  if (pack.bits > leftToday) return tx('Volta amanhã', 'Back tomorrow');
   const falta = pack.credits - Math.max(0, Math.floor(credits));
   if (falta > 0) return isPt ? `Faltam ${falta}` : `Need ${falta}`; // uma linha só no cartão de 1/3 de largura (dono, 25/11/2026); a moeda é a do preço logo acima
   return null;
@@ -62,13 +63,13 @@ const RECUSA_DEFINITIVA = new Set(['daily-cap', 'insufficient', 'unknown-pack', 
 /** A ÚNICA mensagem de uma troca que não entregou Bits. */
 export function bitsExchangeFailText(reason: string, isPt: boolean): string {
   if (!RECUSA_DEFINITIVA.has(reason)) {
-    return isPt ? 'Não deu para confirmar. Toque no MESMO pacote: não cobra duas vezes.' : "Couldn't confirm. Tap the SAME pack again: it never charges twice.";
+    return tx('Não deu para confirmar. Toque no MESMO pacote: não cobra duas vezes.', "Couldn't confirm. Tap the SAME pack again: it never charges twice.");
   }
   if (reason === 'daily-cap') {
-    return isPt ? 'O limite de hoje foi atingido; seus Créditos não foram gastos. Volta amanhã.' : "Today's limit is reached; your Credits were not spent. Back tomorrow.";
+    return tx('O limite de hoje foi atingido; seus Créditos não foram gastos. Volta amanhã.', "Today's limit is reached; your Credits were not spent. Back tomorrow.");
   }
   if (reason === 'insufficient') {
-    return isPt ? 'Créditos insuficientes; seus Créditos não foram gastos.' : 'Not enough Credits; your Credits were not spent.';
+    return tx('Créditos insuficientes; seus Créditos não foram gastos.', 'Not enough Credits; your Credits were not spent.');
   }
-  return isPt ? 'A troca não foi feita; seus Créditos não foram gastos.' : 'The swap did not go through; your Credits were not spent.';
+  return tx('A troca não foi feita; seus Créditos não foram gastos.', 'The swap did not go through; your Credits were not spent.');
 }

@@ -15,6 +15,7 @@ import { sm2Button, sm2Hint, sm2Text } from './form/FormKit';
 import { RitualDialog, ritualTitle } from './ritual/RitualKit';
 import { InfoTip } from './ui/InfoTip';
 import { formatarNumero, localeAtivo } from '../utils/formato';
+import { tx } from '../utils/i18n';
 
 export interface StepsInviteModalProps {
   language: Language;
@@ -38,15 +39,15 @@ export function StepsInviteModal({ language, initialGoal = DEFAULT_STEP_GOAL, on
     <RitualDialog label={copy.title} onClose={noop} maxWidth={360}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 4, margin: 0 }}>
         <p style={{ ...ritualTitle, margin: 0, flex: 1, minWidth: 0 }}>{copy.title}</p>
-        <InfoTip language={language} label={isPt ? 'Como os passos contam' : 'How steps count'} align="right">
+        <InfoTip language={language} label={tx('Como os passos contam', 'How steps count')} align="right">
           {copy.why}
         </InfoTip>
       </div>
 
       <p data-steps-invite-what="" style={{ ...sm2Text, margin: 0 }}>{copy.what}</p>
 
-      <div data-step-goal-choice="" role="group" aria-label={isPt ? 'Meta diária de passos' : 'Daily step goal'} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-        <span style={sm2Hint}>{isPt ? 'Meta diária de passos' : 'Daily step goal'}</span>
+      <div data-step-goal-choice="" role="group" aria-label={tx('Meta diária de passos', 'Daily step goal')} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+        <span style={sm2Hint}>{tx('Meta diária de passos', 'Daily step goal')}</span>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
           {STEP_GOAL_OPTIONS.map(g => (
             <button key={g} type="button" data-step-goal={g} aria-pressed={g === goal} onClick={() => setGoal(g)} style={sm2Button(g === goal ? 'primary' : 'outline', false, 'sm')}>

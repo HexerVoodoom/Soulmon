@@ -77,6 +77,7 @@ import cadeadoFechado from '../assets/soulmon/evo/cadeado-B-fechado.png';
 import { InfoTip, ModalInfo } from './ui/InfoTip';
 import { playVisorTune } from '../utils/sounds';
 import { sm2Button, sm2Hint, sm2Text, SM2_SHADOW_CARD } from './form/FormKit';
+import { tx } from '../utils/i18n';
 
 type Attr = 'power' | 'harmony' | 'benevolence';
 // ALIGN_TO_ATTR mudou para types/attributes.ts quando o EvoTrail da Home
@@ -542,24 +543,20 @@ export function EvolutionPath({
   const ratioComHoje = gaugeGoal > 0
     ? Math.min(1, (evolutionPoints + todayGauge) / gaugeGoal)
     : 1;
-  const textoSegurada = isPt
-    ? 'Evolução segurada. O caminho continua somando, mas a evolução está segurada. Segurar a forma não protege os corações.'
-    : 'Evolution on hold. The path keeps adding up, but evolution is on hold. Holding the form doesn’t shield the hearts.';
+  const textoSegurada = tx('Evolução segurada. O caminho continua somando, mas a evolução está segurada. Segurar a forma não protege os corações.', 'Evolution on hold. The path keeps adding up, but evolution is on hold. Holding the form doesn’t shield the hearts.');
   const fraseProgresso = prontoParaEvoluir && incubating
     /* INCUBAÇÃO (D-G8c). Vem ANTES do cadeado porque é o estado mais recente:
        a barra encheu agora e a forma está sendo feita. As três metades que o
        parecer R-N exige estão aqui — leva um tempo · volta quando quiser ·
        nada se perde —, e sem número nem unidade de tempo (R-I). */
     /* 💎 31/10/2026: "incubando" agora é o CRISTAL — o jogador tocou Evoluir e a forma nova está sendo desenhada. */
-    ? (isPt
-        ? 'Seu Soulmon está no cristal, evoluindo. A forma nova está tomando corpo — volte quando quiser, ela espera por você.'
-        : 'Your Soulmon is in the crystal, evolving. The new form is taking shape — come back whenever you like, it waits for you.')
+    ? tx('Seu Soulmon está no cristal, evoluindo. A forma nova está tomando corpo — volte quando quiser, ela espera por você.', 'Your Soulmon is in the crystal, evolving. The new form is taking shape — come back whenever you like, it waits for you.')
     : prontoParaEvoluir
     ? (evolutionLocked
         /* Copy §3.3 (21/09/2026): a linha canônica da §5.7, verbatim. O "mas
            você segurou" que estava aqui punha a pessoa como causa de um MAS —
            o começo do caminho "você travou a evolução dele" (§13 ❌). */
-        ? (isPt ? 'Ele espera. Esperar não tira nada dele.' : 'He waits. Waiting takes nothing from him.')
+        ? tx('Ele espera. Esperar não tira nada dele.', 'He waits. Waiting takes nothing from him.')
         /* ⚠️ Dizia "Pronto para evoluir na virada do dia" — FALSO desde que
            `MANUAL_EVOLUTION = true` (`types/progression.ts`): a virada NUNCA
            evolui sozinha, e o ramo que fazia isso em `utils/dailyReset.ts` está
@@ -568,7 +565,7 @@ export function EvolutionPath({
            Copy §3.1: "O padrão está pronto. Ele espera você encostar." — o
            padrão espera, não expira (nunca "não perca"). A 2ª oração continua
            ensinando o gesto: `evolucaoManual.contract.test.ts` exige. */
-        : (isPt ? 'O padrão está pronto. Ele espera você encostar. Toque no seu Soulmon para evoluir.' : 'The pattern is ready. It waits for you to touch it. Tap your Soulmon to evolve.'))
+        : tx('O padrão está pronto. Ele espera você encostar. Toque no seu Soulmon para evoluir.', 'The pattern is ready. It waits for you to touch it. Tap your Soulmon to evolve.'))
     : '';
 
   /* O TOQUE no visor (V2): com a barra cheia e o cadeado aberto, evolui; nos
@@ -579,25 +576,25 @@ export function EvolutionPath({
   // `handleEvolve` vai recusar em silêncio.
   const evoluiNoToque = prontoParaEvoluir && !incubating && !evolutionLocked && Boolean(onEvolveRequest);
   const acaoDoVisor = evoluiNoToque ? onEvolveRequest : onToggleEvolutionLock;
-  const nomeAtual = formaAtual?.name ?? (isPt ? 'Seu Soulmon' : 'Your Soulmon');
-  const rotuloDoVisor = `${nomeAtual}, ${isPt ? 'forma atual' : 'current form'}. ${
+  const nomeAtual = formaAtual?.name ?? tx('Seu Soulmon', 'Your Soulmon');
+  const rotuloDoVisor = `${nomeAtual}, ${tx('forma atual', 'current form')}. ${
     prontoParaEvoluir && incubating
-      ? (isPt ? 'A próxima forma está tomando corpo' : 'The next form is taking shape')
+      ? tx('A próxima forma está tomando corpo', 'The next form is taking shape')
       : evoluiNoToque
-      ? (isPt ? 'Pronto — toque para evoluir' : 'Ready — tap to evolve')
+      ? tx('Pronto — toque para evoluir', 'Ready — tap to evolve')
       : !onToggleEvolutionLock
         ? ''
         : evolutionLocked
-          ? (isPt ? 'Evolução segurada, toque para liberar' : 'Evolution on hold, tap to release')
-          : (isPt ? 'Evolução liberada, toque para segurar' : 'Evolution unlocked, tap to hold')
+          ? tx('Evolução segurada, toque para liberar', 'Evolution on hold, tap to release')
+          : tx('Evolução liberada, toque para segurar', 'Evolution unlocked, tap to hold')
   }`.trim().replace(/\.$/, '');
   /* Copy §3.2/§3.3: o gesto tem nome próprio — "Encostar" é dizer "pode ir"
      (§5.7); "Segurar"/"Soltar" são o par do cadeado. Nunca "travar"/"lock" em
      texto de jogador: trancar implica custo, e §5.7 proíbe dizer que mudar de
      forma custa alguma coisa. */
   const tituloDoVisor = evoluiNoToque
-    ? (isPt ? 'Encostar' : 'Touch it')
-    : evolutionLocked ? (isPt ? 'Soltar' : 'Release') : (isPt ? 'Segurar' : 'Hold');
+    ? tx('Encostar', 'Touch it')
+    : evolutionLocked ? tx('Soltar', 'Release') : tx('Segurar', 'Hold');
   /* Rodada 7 (I4/I5): os pontos viram NÚMERO dentro das pílulas dos ramos; o
      que lidera (sozinho, com pontos) ganha brilho na cor dele. Empate = ninguém
      brilha — destacar um seria mentir sobre uma disputa aberta. */
@@ -821,15 +818,15 @@ export function EvolutionPath({
     // Situação em PALAVRAS: a cor e a posição do nó não podem ser o único
     // portador da informação (WCAG 1.4.1).
     const situacao = isCurrent
-      ? (isPt ? 'forma atual' : 'current form')
-      : isReached ? (isPt ? 'já alcançada' : 'already reached')
-      : isForecast ? (isPt ? 'próxima prevista, ainda bloqueada' : 'next forecast, still locked')
-      : (isPt ? 'bloqueada' : 'locked');
-    const nome = hidden ? (isPt ? 'Evolução oculta' : 'Hidden evolution') : evolution.name;
+      ? tx('forma atual', 'current form')
+      : isReached ? tx('já alcançada', 'already reached')
+      : isForecast ? tx('próxima prevista, ainda bloqueada', 'next forecast, still locked')
+      : tx('bloqueada', 'locked');
+    const nome = hidden ? tx('Evolução oculta', 'Hidden evolution') : evolution.name;
     // V2: o rótulo diz o que o TOQUE faz — e só quando há toque.
     const nodeLabel = hidden && isAdmin
-      ? `${nome} — ${situacao}. ${isPt ? 'Revelar (spoiler)' : 'Reveal (spoiler)'}`
-      : `${nome} — ${situacao}${modoDoToque ? `. ${modoDoToque === 'degenerar' ? (isPt ? 'Degenerar para…' : 'Degenerate to…') : evolution.stage === 'rookie' ? (isPt ? 'Ver imagem' : 'See picture') : isPt ? 'Ver opções da forma' : 'See form options'}` : ''}`;
+      ? `${nome} — ${situacao}. ${tx('Revelar (spoiler)', 'Reveal (spoiler)')}`
+      : `${nome} — ${situacao}${modoDoToque ? `. ${modoDoToque === 'degenerar' ? tx('Degenerar para…', 'Degenerate to…') : evolution.stage === 'rookie' ? tx('Ver imagem', 'See picture') : tx('Ver opções da forma', 'See form options')}` : ''}`;
 
     /* A arte dentro do vidro do nó (256² a 64):
        · oculto: só a SILHUETA, e só de uma arte que É a forma que vem — o
@@ -892,7 +889,7 @@ export function EvolutionPath({
             ringColor={isUltra ? ULTRA_COLOR : ramoAttr ? ATTR_COLOR[ramoAttr] : undefined}
             glowColor={(isCurrent || isForecast) && ramoAttr ? GLOW_COLOR[ramoAttr] : undefined}
             label={nodeLabel}
-            title={hidden && isAdmin ? (isPt ? 'Revelar (spoiler)' : 'Reveal (spoiler)') : nome}
+            title={hidden && isAdmin ? tx('Revelar (spoiler)', 'Reveal (spoiler)') : nome}
             onClick={hidden && isAdmin ? () => setConfirmReveal(evolution) : abrir}
           />
           {hidden && (
@@ -905,19 +902,19 @@ export function EvolutionPath({
           <span data-testid={`sm-nome-no-${stageId}`} title={hidden ? undefined : evolution.name} style={{ minInlineSize: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: '0 1 auto' }}>{hidden ? '???' : evolution.name}</span>
         </p>
         <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap', justifyContent: 'center' }}>
-          {isCurrent && tag(isPt ? 'ATUAL' : 'CURRENT', 'current')}
+          {isCurrent && tag(tx('ATUAL', 'CURRENT'), 'current')}
           {/* X3: o cadeado do jogador é "ON HOLD", nunca "LOCKED" — a coleção trancada é outra coisa (BLOQUEADA). */}
-          {isCurrent && evolutionLocked && tag(isPt ? 'SEGURADA' : 'ON HOLD')}
-          {isUltraMode && tag(isPt ? 'ZÊNITE' : 'ZENITH', 'gold')}
+          {isCurrent && evolutionLocked && tag(tx('SEGURADA', 'ON HOLD'))}
+          {isUltraMode && tag(tx('ZÊNITE', 'ZENITH'), 'gold')}
         </div>
         {/* A espiada NÃO persiste (só a sessão), e o card diz isso. */}
         {isRevealed && !isReached && (
-          <p style={sm2Hint}>{isPt ? 'revelada só nesta sessão' : 'revealed this session only'}</p>
+          <p style={sm2Hint}>{tx('revelada só nesta sessão', 'revealed this session only')}</p>
         )}
         {/* O estado da ARTE desta forma (§2.2). */}
         {linhaDeEstado(stageId, estado, hidden)}
         {isUltraMode && (
-          <InfoTip language={language} label={isPt ? 'Como chegar à forma Ultra' : 'How to reach the Ultra form'} align="left" style={{ minHeight: 24, justifyContent: 'flex-start' }}>
+          <InfoTip language={language} label={tx('Como chegar à forma Ultra', 'How to reach the Ultra form')} align="left" style={{ minHeight: 24, justifyContent: 'flex-start' }}>
             {isPt
               ? `Junte ${ULTRA_PATIENCE_POINTS} passos como Mega (qualquer uma, a contagem soma) e libere as ${ULTRA_MEGA_IDS.length} Megas.`
               : `Gather ${ULTRA_PATIENCE_POINTS} steps as a Mega (any of them, they add up) and unlock all ${ULTRA_MEGA_IDS.length} Megas.`}
@@ -930,7 +927,7 @@ export function EvolutionPath({
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 24, paddingBottom: 24 }}>
       {zoom && (
-        <RitualDialog label={zoom.nome} title={zoom.nome} onClose={() => setZoom(null)} zIndex={130} closeLabel={isPt ? 'Fechar' : 'Close'} closeOnBackdrop>
+        <RitualDialog label={zoom.nome} title={zoom.nome} onClose={() => setZoom(null)} zIndex={130} closeLabel={tx('Fechar', 'Close')} closeOnBackdrop>
           <img data-testid="sm-forma-zoom" src={zoom.sprite} alt={zoom.nome} style={{ width: '100%', maxHeight: '55vh', objectFit: 'contain', imageRendering: 'pixelated' }} />
         </RitualDialog>
       )}
@@ -974,11 +971,11 @@ export function EvolutionPath({
           a ação é do jogador, pedida duas vezes; o app nunca cobra. */}
       {confirmDegenerate?.lateral && (
         <RitualDialog
-          label={isPt ? 'Trocar forma' : 'Switch form'}
+          label={tx('Trocar forma', 'Switch form')}
           onClose={() => setConfirmDegenerate(null)}
           zIndex={120}
         >
-          <p style={{ ...sm2Text, fontWeight: 500, margin: 0 }}>{isPt ? 'Trocar forma' : 'Switch form'}</p>
+          <p style={{ ...sm2Text, fontWeight: 500, margin: 0 }}>{tx('Trocar forma', 'Switch form')}</p>
           <p style={{ ...sm2Text, margin: 0 }}>
             {isPt
               ? `Trocar para ${confirmDegenerate.name}? Sem custo: você pode voltar quando quiser.`
@@ -986,10 +983,10 @@ export function EvolutionPath({
           </p>
           <div style={{ display: 'flex', gap: 8 }}>
             <button type="button" onClick={() => setConfirmDegenerate(null)} style={{ ...sm2Button('outline'), flex: 1, minWidth: 0, padding: '0 12px' }}>
-              {isPt ? 'Cancelar' : 'Cancel'}
+              {tx('Cancelar', 'Cancel')}
             </button>
             <button type="button" onClick={handleDegenerateConfirm} style={{ ...sm2Button('outline'), flex: 1, minWidth: 0, padding: '0 12px' }}>
-              {isPt ? 'Trocar' : 'Switch'}
+              {tx('Trocar', 'Switch')}
             </button>
           </div>
         </RitualDialog>
@@ -997,15 +994,15 @@ export function EvolutionPath({
       {confirmDegenerate && !confirmDegenerate.lateral && (
         <RitualDialog
           label={confirmDegenerate.isSecondConfirm
-            ? (isPt ? 'Aviso final' : 'Final warning')
-            : (isPt ? 'Confirmar degeneração' : 'Confirm degeneration')}
+            ? tx('Aviso final', 'Final warning')
+            : tx('Confirmar degeneração', 'Confirm degeneration')}
           onClose={() => setConfirmDegenerate(null)}
           zIndex={120}
         >
           <p style={{ ...sm2Text, fontWeight: 500, margin: 0 }}>
             {confirmDegenerate.isSecondConfirm
-              ? (isPt ? 'Aviso final' : 'Final warning')
-              : (isPt ? 'Confirmar degeneração' : 'Confirm degeneration')}
+              ? tx('Aviso final', 'Final warning')
+              : tx('Confirmar degeneração', 'Confirm degeneration')}
           </p>
           <p style={{ ...sm2Text, margin: 0 }}>
             {confirmDegenerate.isSecondConfirm
@@ -1018,12 +1015,12 @@ export function EvolutionPath({
           </p>
           <div style={{ display: 'flex', gap: 8 }}>
             <button type="button" onClick={() => setConfirmDegenerate(null)} style={{ ...sm2Button('outline'), flex: 1, minWidth: 0, padding: '0 12px' }}>
-              {isPt ? 'Cancelar' : 'Cancel'}
+              {tx('Cancelar', 'Cancel')}
             </button>
             <button type="button" onClick={handleDegenerateConfirm} style={{ ...sm2Button('outline'), flex: 1, minWidth: 0, padding: '0 12px' }}>
               {confirmDegenerate.isSecondConfirm
-                ? (isPt ? 'Sim, degenerar' : 'Yes, degenerate')
-                : (isPt ? 'Confirmar' : 'Confirm')}
+                ? tx('Sim, degenerar', 'Yes, degenerate')
+                : tx('Confirmar', 'Confirm')}
             </button>
           </div>
         </RitualDialog>
@@ -1033,22 +1030,20 @@ export function EvolutionPath({
           perde nada. */}
       {isAdmin && confirmReveal && (
         <RitualDialog
-          label={isPt ? 'Revelar essa evolução?' : 'Reveal this evolution?'}
+          label={tx('Revelar essa evolução?', 'Reveal this evolution?')}
           onClose={() => setConfirmReveal(null)}
           zIndex={120}
         >
-          <p style={{ ...sm2Text, fontWeight: 500, margin: 0 }}>{isPt ? 'Revelar essa evolução?' : 'Reveal this evolution?'}</p>
+          <p style={{ ...sm2Text, fontWeight: 500, margin: 0 }}>{tx('Revelar essa evolução?', 'Reveal this evolution?')}</p>
           <p style={{ ...sm2Text, margin: 0 }}>
-            {isPt
-              ? 'Evolução futura ainda não desbloqueada — espiar é spoiler. Ela aparece só nesta sessão e se esconde ao sair da tela.'
-              : "A future evolution you haven't unlocked yet — peeking is a spoiler. It shows this session only and hides again when you leave the screen."}
+            {tx('Evolução futura ainda não desbloqueada — espiar é spoiler. Ela aparece só nesta sessão e se esconde ao sair da tela.', "A future evolution you haven't unlocked yet — peeking is a spoiler. It shows this session only and hides again when you leave the screen.")}
           </p>
           <div style={{ display: 'flex', gap: 8 }}>
             <button type="button" onClick={() => setConfirmReveal(null)} style={{ ...sm2Button('outline'), flex: 1, minWidth: 0, padding: '0 12px' }}>
-              {isPt ? 'Cancelar' : 'Cancel'}
+              {tx('Cancelar', 'Cancel')}
             </button>
             <button type="button" onClick={handleRevealConfirm} style={{ ...sm2Button('primary'), flex: 1, minWidth: 0, padding: '0 12px' }}>
-              {isPt ? 'Sim, revelar' : 'Yes, reveal'}
+              {tx('Sim, revelar', 'Yes, reveal')}
             </button>
           </div>
         </RitualDialog>
@@ -1145,11 +1140,11 @@ export function EvolutionPath({
             textAlign: 'center',
           }}
         >
-          {formaAtual?.name ?? (isPt ? 'Seu Soulmon' : 'Your Soulmon')}
+          {formaAtual?.name ?? tx('Seu Soulmon', 'Your Soulmon')}
         </h2>
           {/* "ON HOLD" ao lado do nome (mesma linha, junto do cadeado) — antes era uma placa por cima do sprite. */}
           {evolutionLocked && (
-            <span aria-hidden="true" data-onhold-plate className="sm2-evo-segurada">{isPt ? 'SEGURADA' : 'ON HOLD'}</span>
+            <span aria-hidden="true" data-onhold-plate className="sm2-evo-segurada">{tx('SEGURADA', 'ON HOLD')}</span>
           )}
           {!naoEvolui && onToggleEvolutionLock && (
             <button
@@ -1158,15 +1153,15 @@ export function EvolutionPath({
               className="sm2-evo-lock"
               onClick={onToggleEvolutionLock}
               aria-pressed={evolutionLocked}
-              aria-label={isPt ? 'Segurar evolução' : 'Evolution hold'}
-              title={evolutionLocked ? textoSegurada : (isPt ? 'Segurar evolução' : 'Evolution hold')}
+              aria-label={tx('Segurar evolução', 'Evolution hold')}
+              title={evolutionLocked ? textoSegurada : tx('Segurar evolução', 'Evolution hold')}
             >
               <img src={evolutionLocked ? cadeadoFechado : cadeadoAberto} alt="" aria-hidden="true" data-lock-art={evolutionLocked ? 'fechado' : 'aberto'} width={28} height={28} className="sm2-evo-lock-img" />
             </button>
           )}
         </div>
         {(formaAtual || ehBB) && (
-          <p data-evo-stage-name style={{ ...sm2Hint, margin: 0, textAlign: 'center' }}>{formaAtual ? L(formaAtual.stageName) : (isPt ? 'Bebê' : 'Baby')}</p>
+          <p data-evo-stage-name style={{ ...sm2Hint, margin: 0, textAlign: 'center' }}>{formaAtual ? L(formaAtual.stageName) : tx('Bebê', 'Baby')}</p>
         )}
         <p role="status" style={soParaLeitor} data-evo-lock-status>{evolutionLocked ? textoSegurada : ''}</p>
 
@@ -1196,9 +1191,7 @@ export function EvolutionPath({
                 : `To open the Ultra, unlock all ${ULTRA_MEGA_IDS.length} Megas. ${megasFeitas} of ${ULTRA_MEGA_IDS.length} unlocked.`}
             </p>
             <p style={{ ...sm2Hint, margin: 0 }}>
-              {isPt
-                ? 'Os dias com qualquer Mega já contam: troque entre elas sem recomeçar.'
-                : 'Days with any Mega already count: switch between them without starting over.'}
+              {tx('Os dias com qualquer Mega já contam: troque entre elas sem recomeçar.', 'Days with any Mega already count: switch between them without starting over.')}
             </p>
           </div>
         )}
@@ -1273,7 +1266,7 @@ export function EvolutionPath({
             />
           )}
           {gaugeGoal > 0 && (
-            <ModalInfo label={isPt ? 'Sobre os Fragmentos de Alma' : 'About Soul Fragments'} language={isPt ? 'pt-BR' : 'en-US'}>
+            <ModalInfo label={tx('Sobre os Fragmentos de Alma', 'About Soul Fragments')} language={isPt ? 'pt-BR' : 'en-US'}>
               <span data-evo-gauge-unlock>{emphasizeSoulFragment(fragmentHowText(language))}</span>
             </ModalInfo>
           )}
@@ -1382,20 +1375,14 @@ export function EvolutionPath({
 
       {/* ─────────── Para onde ele está indo (D-E11) ─────────── */}
       {naoEvolui ? (
-        <section style={{ display: 'flex', flexDirection: 'column', gap: 8 }} aria-label={isPt ? 'Seu Soulmon' : 'Your Soulmon'} data-evo-heading data-testid="sm-nao-evolui">
-          <p style={sectionLabel}>{isPt ? 'Seu Soulmon' : 'Your Soulmon'}</p>
+        <section style={{ display: 'flex', flexDirection: 'column', gap: 8 }} aria-label={tx('Seu Soulmon', 'Your Soulmon')} data-evo-heading data-testid="sm-nao-evolui">
+          <p style={sectionLabel}>{tx('Seu Soulmon', 'Your Soulmon')}</p>
           <p style={{ ...sm2Text, margin: 0 }}>
             {evolucaoPaga
-              ? isDesktopStore() ? noSalesLine(isPt) : (isPt
-                ? 'Para evoluir daqui em diante, assine: o seu Soulmon próprio nasce das suas respostas.'
-                : 'To evolve from here on, subscribe: your own Soulmon is born from your answers.')
+              ? isDesktopStore() ? noSalesLine(isPt) : tx('Para evoluir daqui em diante, assine: o seu Soulmon próprio nasce das suas respostas.', 'To evolve from here on, subscribe: your own Soulmon is born from your answers.')
               : revelacaoPendente
-                ? (isPt
-                  ? 'Este é um personagem inicial. Revele o seu Soulmon próprio para evoluir.'
-                  : 'This is a starter character. Reveal your own Soulmon to evolve.')
-              : isPt
-                ? 'Este Soulmon fica como é. Não há outras formas a esperar — é só cuidar dele.'
-                : 'This Soulmon stays as it is. There are no other forms to wait for — just look after them.'}
+                ? tx('Este é um personagem inicial. Revele o seu Soulmon próprio para evoluir.', 'This is a starter character. Reveal your own Soulmon to evolve.')
+              : tx('Este Soulmon fica como é. Não há outras formas a esperar — é só cuidar dele.', 'This Soulmon stays as it is. There are no other forms to wait for — just look after them.')}
           </p>
         </section>
       ) : null}
@@ -1403,7 +1390,7 @@ export function EvolutionPath({
       {/* ─────────── A árvore ─────────── */}
       <section>
         <p style={{ ...sectionLabel, marginBottom: 10 }}>
-          {naoEvolui ? (isPt ? 'Forma' : 'Form') : (isPt ? 'Linhas de evolução' : 'Evolution branches')}
+          {naoEvolui ? tx('Forma', 'Form') : tx('Linhas de evolução', 'Evolution branches')}
         </p>
 
         {/* UM anúncio por LOTE, no container (§6) — nunca um por card, senão um
@@ -1432,27 +1419,25 @@ export function EvolutionPath({
                 inventário renderiza VAZIO e não dá erro (tokens.md §5). */}
             <Icon name="pets" size={48} tone="muted" />
             <p style={{ ...sm2Text, fontWeight: 500, marginTop: 8 }}>
-              {isPt ? 'Sua árvore ainda não foi revelada' : 'Your tree hasn’t been revealed yet'}
+              {tx('Sua árvore ainda não foi revelada', 'Your tree hasn’t been revealed yet')}
             </p>
             <p style={{ ...sm2Hint, marginTop: 6 }}>
-              {isPt
-                ? 'Cuide do seu Soulmon e conclua as tarefas do dia — as próximas formas aparecem aqui conforme seu Soulmon evolui.'
-                : 'Care for your Soulmon and finish today’s tasks — the next forms show up here as it evolves.'}
+              {tx('Cuide do seu Soulmon e conclua as tarefas do dia — as próximas formas aparecem aqui conforme seu Soulmon evolui.', 'Care for your Soulmon and finish today’s tasks — the next forms show up here as it evolves.')}
             </p>
           </div>
         ) : (
           /* A ÁRVORE (09/11/2026, dono): referência do site do beta. Rookie no topo; abaixo, os TRÊS caminhos lado a lado (Poder, Harmonia,
              Benevolência), cada um com o rótulo (ícone + nome) no INÍCIO dele e uma corrente vertical de nós; os três convergem no Ultra. */
-          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'stretch' }} role="group" aria-label={isPt ? 'Árvore de evolução' : 'Evolution tree'} data-testid="sm-arvore">
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'stretch' }} role="group" aria-label={tx('Árvore de evolução', 'Evolution tree')} data-testid="sm-arvore">
             {rookie && !temNoBB && <div style={{ display: 'flex', justifyContent: 'center' }}>{renderEvolutionCard(rookie)}</div>}
             {rookie && temNoBB && (
               <div className="sm2-evo-topo" data-testid="sm-topo-bb">
                 <div className="sm2-evo-bb" data-testid="sm-no-bb">
-                  <button type="button" className="sm2-visor sm2-evo-bb__vidro" style={{ padding: 0, cursor: 'pointer' }} aria-haspopup="dialog" aria-label={ehBB ? (isPt ? 'Bebê, forma atual' : 'Baby, current form') : (isPt ? 'Bebê, primeira forma' : 'Baby, first form')}
-                    onClick={() => setZoom({ nome: isPt ? 'Bebê' : 'Baby', sprite: (ehBB ? spriteAtual : arteBB) ?? PLACEHOLDER_ART.dormant })}>
+                  <button type="button" className="sm2-visor sm2-evo-bb__vidro" style={{ padding: 0, cursor: 'pointer' }} aria-haspopup="dialog" aria-label={ehBB ? tx('Bebê, forma atual', 'Baby, current form') : tx('Bebê, primeira forma', 'Baby, first form')}
+                    onClick={() => setZoom({ nome: tx('Bebê', 'Baby'), sprite: (ehBB ? spriteAtual : arteBB) ?? PLACEHOLDER_ART.dormant })}>
                     <img src={ehBB ? spriteAtual : arteBB ?? PLACEHOLDER_ART.dormant} alt="" aria-hidden="true" className="sm2-evo-bb__sprite" />
                   </button>
-                  <span className="sm2-evo-bb__nome" aria-hidden="true">{isPt ? 'Bebê' : 'Baby'}</span>
+                  <span className="sm2-evo-bb__nome" aria-hidden="true">{tx('Bebê', 'Baby')}</span>
                 </div>
                 {renderEvolutionCard(rookie)}
               </div>

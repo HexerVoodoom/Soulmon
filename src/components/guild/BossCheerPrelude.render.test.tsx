@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 /** Torcida no Chefe da Feira: os toques viram baldes de tempo, vão na requisição do ataque; sem toque = o ataque de sempre. */
 import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
-import { render, cleanup, fireEvent, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, waitFor } from '@testing-library/react';
+import { render } from '../../test/renderTx';
 import { BossCheerPrelude, addBossTap, BOSS_CHEER_BUCKETS } from './BossCheerPrelude';
 import { FeiraEventoSheet, type FeiraApi } from './FeiraEventoSheet';
 import type { FeiraAttack, FeiraEvento } from '../../utils/feira';

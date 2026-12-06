@@ -1,6 +1,7 @@
 import { useId, useState } from 'react';
 import { sm2Button } from './form/FormKit';
 import type { Language } from '../utils/i18n';
+import { tx } from '../utils/i18n';
 
 /**
  * REACEITE DOS TERMOS (QA-13, decisão do dono de 28/10/2026 — REGISTRO §185).
@@ -22,7 +23,7 @@ export function ConsentGate({ language, onAccept }: { language: Language; onAcce
   const titleId = useId();
   const boxId = useId();
   const link = { ...sm2Button('outline', false, 'sm'), textDecoration: 'none' } as const;
-  const novaAba = isPt ? '(abre em nova aba)' : '(opens in a new tab)';
+  const novaAba = tx('(abre em nova aba)', '(opens in a new tab)');
   return (
     <div
       role="dialog" aria-modal="true" aria-labelledby={titleId} data-consent-gate
@@ -33,27 +34,25 @@ export function ConsentGate({ language, onAccept }: { language: Language; onAcce
     >
       <div className="sm2-notice" style={{ maxWidth: 420, width: '100%', display: 'flex', flexDirection: 'column', gap: 12 }}>
         <p className="sm2-notice-title" id={titleId}>
-          {isPt ? 'Os Termos e a Política de Privacidade foram atualizados' : 'The Terms and the Privacy Policy were updated'}
+          {tx('Os Termos e a Política de Privacidade foram atualizados', 'The Terms and the Privacy Policy were updated')}
         </p>
         <p className="sm2-notice-body">
-          {isPt
-            ? 'Para continuar, leia e aceite as versões atuais. Seus dados e seu Soulmon continuam intactos.'
-            : 'To continue, please read and accept the current versions. Your data and your Soulmon stay intact.'}
+          {tx('Para continuar, leia e aceite as versões atuais. Seus dados e seu Soulmon continuam intactos.', 'To continue, please read and accept the current versions. Your data and your Soulmon stay intact.')}
         </p>
         <div className="sm2-notice-actions">
           <a href={HREF.terms[lang]} target="_blank" rel="noopener noreferrer" style={link}
-            aria-label={`${isPt ? 'Ler os Termos' : 'Read the Terms'} ${novaAba}`}>{isPt ? 'Ler os Termos' : 'Read the Terms'}</a>
+            aria-label={`${tx('Ler os Termos', 'Read the Terms')} ${novaAba}`}>{tx('Ler os Termos', 'Read the Terms')}</a>
           <a href={HREF.privacy[lang]} target="_blank" rel="noopener noreferrer" style={link}
-            aria-label={`${isPt ? 'Ler a Política' : 'Read the Policy'} ${novaAba}`}>{isPt ? 'Ler a Política' : 'Read the Policy'}</a>
+            aria-label={`${tx('Ler a Política', 'Read the Policy')} ${novaAba}`}>{tx('Ler a Política', 'Read the Policy')}</a>
         </div>
         <label htmlFor={boxId} style={{ display: 'flex', gap: 8, alignItems: 'flex-start', minHeight: 44 }}>
           <input id={boxId} type="checkbox" checked={checked} onChange={e => setChecked(e.target.checked)} style={{ width: 24, height: 24, flex: 'none' }} />
           <span className="sm2-notice-body">
-            {isPt ? 'Li e aceito os Termos de Uso e a Política de Privacidade.' : 'I have read and accept the Terms of Use and the Privacy Policy.'}
+            {tx('Li e aceito os Termos de Uso e a Política de Privacidade.', 'I have read and accept the Terms of Use and the Privacy Policy.')}
           </span>
         </label>
         <button type="button" disabled={!checked} onClick={onAccept} style={sm2Button('primary', !checked)}>
-          {isPt ? 'Aceitar e continuar' : 'Accept and continue'}
+          {tx('Aceitar e continuar', 'Accept and continue')}
         </button>
       </div>
     </div>

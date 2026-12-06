@@ -4,7 +4,8 @@
  * Esc, foco preso) com cara de papel/envelope/selo. Empilha sobre a caixa sem deixar `inert` preso (classe de bug do #1337).
  */
 import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
-import { render, cleanup, fireEvent, waitFor, act } from '@testing-library/react';
+import { cleanup, fireEvent, waitFor, act } from '@testing-library/react';
+import { render } from '../test/renderTx';
 import { MailboxSheet } from './MailboxSheet';
 import { closeTopBackLayer, hasBackLayer } from '../utils/backStack';
 import { NPC_MENSAGEIRO_ART } from '../assets/soulmon/npcs';

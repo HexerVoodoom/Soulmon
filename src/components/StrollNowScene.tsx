@@ -2,6 +2,7 @@ import { StrollScene } from './StrollScene';
 import { rosterSpriteOf } from '../utils/novosSoulmon';
 import type { StrollNowScene as Scene } from '../utils/strollNow';
 import type { Language } from '../utils/i18n';
+import { tx } from '../utils/i18n';
 
 /**
  * A cena do Passeio que roda NA HORA do "Concluir" (REGISTRO §413): a mesma `StrollScene` do resumo da noite, alimentada por
@@ -21,7 +22,7 @@ export function StrollNowScene({ scene, playerSprite, language, onClose }: { sce
       discovery={e ? { key: e.key, name: e.name, element: e.element, sprite: rosterSpriteOf(e) } : null}
       onDiscover={() => {}}
       onFinish={onClose}
-      finishLabel={language === 'pt-BR' ? 'Voltar para casa' : 'Back home'}
+      finishLabel={tx('Voltar para casa', 'Back home')}
       onGoHome={onClose}
       language={language}
     />

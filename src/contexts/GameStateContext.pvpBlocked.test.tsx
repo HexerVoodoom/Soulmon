@@ -31,7 +31,8 @@
  * caso que a nota R-1 do provider proíbe.
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, act } from '@testing-library/react';
+import { screen, act } from '@testing-library/react';
+import { render } from '../test/renderTx';
 import { installDomGlobals } from '../test/renderEnv';
 import { GameStateProvider, useGameState } from './GameStateContext';
 import { STORAGE_KEYS } from '../utils/storageKeys';

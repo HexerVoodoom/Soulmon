@@ -16,6 +16,7 @@ import { BotaoEspecial } from '../ui/BotaoEspecial';
 import { DUEL_INVITE_ENERGY_COST, podeComprarConvites } from '../../utils/duelInvites';
 import { bitsCategoryCap, minigameBitsCategoryToday } from '../../utils/currencies';
 import { playerDayKey } from '../../utils/playerDay';
+import { tx } from '../../utils/i18n';
 
 /**
  * DUELO (minimal-ui F5, Arena) — a porta de entrada da `ArenaGame`, a luta de
@@ -88,17 +89,17 @@ function EscolhaDeAdversarios({ isPt, onStart, startBlocked, arena }: { isPt: bo
     return (
       <div data-arena-escolha-erro role="alert" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
         <p style={{ ...sm2Hint, margin: 0 }}>
-          {isPt ? 'Não deu para carregar os adversários agora.' : "Couldn't load the opponents right now."}
+          {tx('Não deu para carregar os adversários agora.', "Couldn't load the opponents right now.")}
         </p>
         <button type="button" data-arena-escolha-retry onClick={() => setTentativa(t => t + 1)} style={{ ...sm2Button('outline'), width: '100%' }}>
-          {isPt ? 'Tentar de novo' : 'Try again'}
+          {tx('Tentar de novo', 'Try again')}
         </button>
       </div>
     );
   }
   if (!pool) {
     return (
-      <div data-arena-escolha-carregando aria-busy="true" aria-label={isPt ? 'Carregando os adversários' : 'Loading the opponents'} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+      <div data-arena-escolha-carregando aria-busy="true" aria-label={tx('Carregando os adversários', 'Loading the opponents')} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
         {Array.from({ length: ARENA_CHOICES }, (_, i) => (
           <span key={i} aria-hidden="true" data-arena-card-placeholder style={{ ...escolhaCardStyle, display: 'block', minHeight: 80, opacity: 0.5 }} />
         ))}
@@ -106,7 +107,7 @@ function EscolhaDeAdversarios({ isPt, onStart, startBlocked, arena }: { isPt: bo
     );
   }
   return (
-    <div data-arena-escolha role="list" aria-label={isPt ? 'Escolha seus adversários' : 'Choose your opponents'} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+    <div data-arena-escolha role="list" aria-label={tx('Escolha seus adversários', 'Choose your opponents')} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
       {/* Banner ÚNICO acima da lista (mesma imagem de cena do lobby do Torneio). */}
       {ARENA_BANNER_ATIVO && <div aria-hidden="true" data-arena-banner style={{ height: 112, borderRadius: 12, border: '1px solid var(--sm2-line)', background: `url(${SCENE_BG.duelo}) center 30%/cover var(--sm2-surface-2)`, imageRendering: 'pixelated' }} />}
       {seeds.map((seed, i) => {
@@ -123,7 +124,7 @@ function EscolhaDeAdversarios({ isPt, onStart, startBlocked, arena }: { isPt: bo
             sub={els.length > 1 ? <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>{els.slice(1, 3).map(e => icone(e, 20))}</span> : undefined}
             disabled={startBlocked}
             onAction={() => onStart(seed)}
-            actionLabel={isPt ? 'Lutar' : 'Fight'}
+            actionLabel={tx('Lutar', 'Fight')}
             actionAriaLabel={isPt ? `Lutar contra o desafio ${i + 1}: ${label}` : `Fight — challenge ${i + 1}: ${label}`}
             actionProps={{ 'data-arena-card-fight': i }}
           />
@@ -139,7 +140,7 @@ function EscolhaDeAdversarios({ isPt, onStart, startBlocked, arena }: { isPt: bo
           <span data-arena-reroll-label>
             {free > 0
               ? (isPt ? `Sortear de novo · ${free} grátis` : `Draw again · ${free} free left`)
-              : (<>{isPt ? 'Sortear de novo · ' : 'Draw again · '}<BitsAmount value={cost} size={14} /></>)}
+              : (<>{tx('Sortear de novo · ', 'Draw again · ')}<BitsAmount value={cost} size={14} /></>)}
           </span>
         )}
       />
@@ -158,7 +159,7 @@ function ComprarConvites({ isPt, inv }: { isPt: boolean; inv: NonNullable<ArenaR
   return (
     <div data-duelo-convites style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
       <BotaoEspecial data-duelo-comprar onClick={() => setRecusou(!inv.onExchange())}>
-        {isPt ? 'Comprar convites' : 'Buy invites'}
+        {tx('Comprar convites', 'Buy invites')}
         <EnergyCost amount={DUEL_INVITE_ENERGY_COST} />
       </BotaoEspecial>
       <p data-duelo-convites-count className="sm2-num" style={{ ...sm2Hint, margin: 0, textAlign: 'center' }}>
@@ -168,7 +169,7 @@ function ComprarConvites({ isPt, inv }: { isPt: boolean; inv: NonNullable<ArenaR
       </p>
       {(recusou || inv.count < 1) && !inv.canExchange && (
         <p style={{ ...sm2Hint, margin: 0, textAlign: 'center' }}>
-          {isPt ? 'Sem energia agora. Ela volta com o tempo.' : 'No energy right now. It comes back with time.'}
+          {tx('Sem energia agora. Ela volta com o tempo.', 'No energy right now. It comes back with time.')}
         </p>
       )}
     </div>
@@ -197,25 +198,19 @@ export function DueloSheet({ language, onStart, arena }: {
       {/* 11.3 (beta-2): elemento e golpes saíram da Arena livre e moram no PERFIL do Soulmon (Laboratório) — fonte única em `utils/soulmonPerfil.ts`. */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
         <span data-arena-fase className="sm2-num" style={{ ...sm2Hint, flex: 1 }}>
-          {isPt ? 'Fase' : 'Level'} {sanitizeArenaLadder(arena.ladder) + 1}
+          {tx('Fase', 'Level')} {sanitizeArenaLadder(arena.ladder) + 1}
         </span>
-        <ModalInfo language={language} label={isPt ? 'Como funciona a Arena' : 'How the Arena works'} align="right">
+        <ModalInfo language={language} label={tx('Como funciona a Arena', 'How the Arena works')} align="right">
           <span data-duelo-ajuda>
             <span style={{ display: 'block' }}>
-              {isPt
-                ? 'Elemento e golpes do seu Soulmon: veja no Perfil, no Laboratório.'
-                : "Your Soulmon's element and strikes: see them in the Profile, in the Laboratory."}
+              {tx('Elemento e golpes do seu Soulmon: veja no Perfil, no Laboratório.', "Your Soulmon's element and strikes: see them in the Profile, in the Laboratory.")}
             </span>
             <span data-duelo-como-lutar style={{ display: 'block', marginTop: 6 }}>
               <span style={{ display: 'block' }}>
-                {isPt
-                  ? 'Na luta, seu Soulmon ataca e se defende sozinho. Toque na tela (ou no mascote) para torcer.'
-                  : 'In the fight, your Soulmon attacks and defends on its own. Tap the screen (or the mascot) to cheer.'}
+                {tx('Na luta, seu Soulmon ataca e se defende sozinho. Toque na tela (ou no mascote) para torcer.', 'In the fight, your Soulmon attacks and defends on its own. Tap the screen (or the mascot) to cheer.')}
               </span>
               <span style={{ display: 'block' }}>
-                {isPt
-                  ? 'No especial, toque no anel na hora certa; para esquivar do inimigo, deslize para o lado.'
-                  : 'On its special, tap the ring at the right moment; to dodge the enemy’s, swipe sideways.'}
+                {tx('No especial, toque no anel na hora certa; para esquivar do inimigo, deslize para o lado.', 'On its special, tap the ring at the right moment; to dodge the enemy’s, swipe sideways.')}
               </span>
             </span>
             <span data-duelo-ajuda-rodadas style={{ display: 'block', marginTop: 6 }}>
@@ -229,14 +224,10 @@ export function DueloSheet({ language, onStart, arena }: {
                 : `Arena: ${ARENA_ROUNDS} PvE rounds; you CHOOSE opponents of similar power (1 of ${ARENA_CHOICES} challenges). Wins earn Bits; losses cost nothing. Draw again: ${ARENA_REROLL_FREE_PER_HOUR} free an hour, then Bits.`}
             </span>
             <span data-duelo-ajuda-fase style={{ display: 'block', marginTop: 6 }}>
-              {isPt
-                ? 'Cada vitória sobe uma Fase e endurece mais uma rodada. Os inimigos chegam ao estágio do seu Soulmon. Perder mantém a Fase; ela volta a 1 todo mês.'
-                : "Each win raises the Level and toughens one more round. Foes reach your Soulmon's stage. A loss keeps the Level; it returns to 1 every month."}
+              {tx('Cada vitória sobe uma Fase e endurece mais uma rodada. Os inimigos chegam ao estágio do seu Soulmon. Perder mantém a Fase; ela volta a 1 todo mês.', "Each win raises the Level and toughens one more round. Foes reach your Soulmon's stage. A loss keeps the Level; it returns to 1 every month.")}
             </span>
             <span style={{ display: 'block', marginTop: 6 }}>
-              {isPt
-                ? 'O Torneio é o modo ranqueado: o servidor sorteia os oponentes pela sua faixa.'
-                : 'The Tournament is the ranked mode: the server draws opponents by your tier.'}
+              {tx('O Torneio é o modo ranqueado: o servidor sorteia os oponentes pela sua faixa.', 'The Tournament is the ranked mode: the server draws opponents by your tier.')}
             </span>
           </span>
         </ModalInfo>

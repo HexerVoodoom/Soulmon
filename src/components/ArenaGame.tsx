@@ -108,6 +108,7 @@ import type { StageSkills } from '../utils/soulProfile/ficha/skills';
 import { fichaStageOf } from '../utils/soulProfile/ficha/stageSkillsFor';
 import type { FichaStage } from '../utils/soulProfile/ficha/types';
 import type { Language } from '../utils/i18n';
+import { tx } from '../utils/i18n';
 
 type Fase =
   | 'carregando' | 'sem-motor' | 'intro'
@@ -340,7 +341,7 @@ export function ArenaGame({
       playerImpact: sp => (sp ? ident.especial : ident.basico).impacto || meleeImpactOf({ element: sp ? ident.especial.elemento : ident.basico.elemento, key: chaveDaIdentidade(ident) }),
       foeImpact: (foe: number, sp: boolean) => { const e = inimigosRef.current[foe]; const el = e?.element ?? e?.elements[0]; const fk = e ? arenaFoeFormKey(e) : undefined; return meleeImpactOf({ element: el, key: e?.nameEn ?? String(foe), name: e ? `${e.namePt} ${e.nameEn}` : null, forma: foeStrikeForm(el, sp ? 'especial' : 'basica', fk), ...(sp ? {} : { formKey: fk }) }); },
       foeKind: (foe: number, sp: boolean) => { const e = inimigosRef.current[foe]; return foeStrikeForm(e?.element ?? e?.elements[0], sp ? 'especial' : 'basica', e ? arenaFoeFormKey(e) : undefined); },
-      labels: { blocked: isPt ? 'Defendeu!' : 'Blocked!', ring: RING_TAG[lang], dodge: DODGE_TAG[lang] },
+      labels: { blocked: tx('Defendeu!', 'Blocked!'), ring: RING_TAG[lang], dodge: DODGE_TAG[lang] },
       personalTag: PERSONAL_TAG[lang][p.family],
       playerSpecialEscola: ident.especial.escola,
       playerSpecialElemento: ident.especial.elemento,
@@ -418,7 +419,7 @@ export function ArenaGame({
   // §213: desgarrado de JOGADOR por cima de um inimigo da rodada (só arte/rótulo). Raro, determinístico por run+rodada+posição.
   const wildPlayers = useStrayPlayerEncounters(inimigos.map((_, i) => `arena|${runSeedRef.current}|${rodadaRef.current}|${i}`));
   const nomeDe = (e: ArenaEnemy, i?: number) => (i !== undefined && wildPlayers[i] ? wildFoeLabel('rookie', isPt) : isPt ? e.namePt : e.nameEn);
-  const sair = isPt ? 'Sair' : 'Leave';
+  const sair = tx('Sair', 'Leave');
   const petSprite = getSpriteForStage(evolutionStage, demoCharacterId, 256);
   const petScale = usePetScale(evolutionStage, petSprite);
 
@@ -452,7 +453,7 @@ export function ArenaGame({
           foeSpecialLabel={(f, i) => foeSpecialLabel(isPt, f.element, f.name, familiaDoNomeInimigo(foesLado[i ?? 0]?.special))}
           isPt={isPt}
           me={{
-            key: 'me', sprite: petSprite, scale: petScale, stageIcon: evolutionStage, name: isPt ? 'Você' : 'You', hp: Math.round(Math.max(0, hpFrac) * hpMax), maxHp: hpMax,
+            key: 'me', sprite: petSprite, scale: petScale, stageIcon: evolutionStage, name: tx('Você', 'You'), hp: Math.round(Math.max(0, hpFrac) * hpMax), maxHp: hpMax,
             // o que se VÊ = a identidade (par incluso), SEMPRE — com ou sem ficha (o fallback é o elemento do oráculo, `petElement`). Antes, sem ficha
             // no estágio, caía em `atributos.principal` (o `vigor` padrão: o "marronzinho"). A vantagem segue em `elements` (base).
             element: fxElementId(ident.basico.elemento),
@@ -484,16 +485,16 @@ export function ArenaGame({
           petDodge={pronto ? batalha.petDodge : null}
           fast={speed > 1}
           mechLabels={{
-            strike: isPt ? 'Golpear' : 'Strike',
-            dodgeLeft: isPt ? 'Esquivar para a esquerda' : 'Dodge left',
-            dodgeRight: isPt ? 'Esquivar para a direita' : 'Dodge right',
+            strike: tx('Golpear', 'Strike'),
+            dodgeLeft: tx('Esquivar para a esquerda', 'Dodge left'),
+            dodgeRight: tx('Esquivar para a direita', 'Dodge right'),
           }}
-          title={`${isPt ? 'Arena' : 'Arena'} · ${rodada}/${ARENA_ROUNDS}`}
+          title={`${tx('Arena', 'Arena')} · ${rodada}/${ARENA_ROUNDS}`}
           closeLabel={sair}
           onClose={onExit}
           exitConfirm={{
-            title: isPt ? 'Sair da Arena? Esta corrida se perde.' : 'Leave the Arena? This run will be lost.',
-            stay: isPt ? 'Continuar' : 'Keep going',
+            title: tx('Sair da Arena? Esta corrida se perde.', 'Leave the Arena? This run will be lost.'),
+            stay: tx('Continuar', 'Keep going'),
             leave: sair,
           }}
           onPauseChange={setPausado}
@@ -511,11 +512,11 @@ export function ArenaGame({
   }
 
   return (
-    <GameRoot moldura={{ tela: 'arena-livre', title: isPt ? 'Arena livre' : 'Free Arena' }}>
+    <GameRoot moldura={{ tela: 'arena-livre', title: tx('Arena livre', 'Free Arena') }}>
       <TorcidaLayer onTap={batalha.cheer} active={false} isPt={isPt} style={{ flex: '1 0 auto' }}>
       <GameHeader
         run={false}
-        title={isPt ? 'Arena' : 'Arena'}
+        title={tx('Arena', 'Arena')}
         closeLabel={sair}
         onClose={onExit}
         onPauseChange={setPausado}
@@ -529,7 +530,7 @@ export function ArenaGame({
           </GameVisor>
           <p style={{ ...phaseLine, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, padding: '16px 0' }}>
             <Icon name="sync" size={24} tone="primary" className="animate-spin" />
-            {isPt ? 'Chamando os desafiantes…' : 'Calling the challengers…'}
+            {tx('Chamando os desafiantes…', 'Calling the challengers…')}
           </p>
         </>
       )}
@@ -549,9 +550,7 @@ export function ArenaGame({
         >
           <Icon name="cloud_off" size={48} tone="muted" />
           <p style={{ ...sm2Text, margin: 0 }}>
-            {isPt
-              ? 'Não consegui carregar os desafiantes agora. Isso costuma ser conexão — tente de novo daqui a pouco.'
-              : "I could not load the challengers right now. This is usually the connection — try again in a bit."}
+            {tx('Não consegui carregar os desafiantes agora. Isso costuma ser conexão — tente de novo daqui a pouco.', "I could not load the challengers right now. This is usually the connection — try again in a bit.")}
           </p>
         </div>
       )}
@@ -572,23 +571,23 @@ export function ArenaGame({
           outcome={fase === 'venceu' ? 'win' : fase === 'empatou' ? 'calm' : 'tired'}
           gameName="Arena"
           title={fase === 'venceu'
-            ? (isPt ? 'Arena vencida' : 'Arena cleared')
+            ? tx('Arena vencida', 'Arena cleared')
             : fase === 'empatou'
-              ? (isPt ? 'Empate' : 'Draw')
-              : (isPt ? 'Arena encerrada' : 'Arena over')}
+              ? tx('Empate', 'Draw')
+              : tx('Arena encerrada', 'Arena over')}
           line={fase === 'venceu'
             ? (isPt ? `As ${ARENA_ROUNDS} rodadas, na sequência.` : `All ${ARENA_ROUNDS} rounds, back to back.`)
             : fase === 'empatou'
-              ? (isPt ? 'Vocês caíram juntos. Não custou nenhum coração, só a run.' : 'You both held your ground. It cost no hearts, only the run.')
-              : (isPt ? 'Não custou nenhum coração, só a run. Ele está recuperando o fôlego.' : 'It cost no hearts, only the run. He is catching his breath.')}
-          hero={{ label: isPt ? 'Rodadas vencidas' : 'Rounds cleared', value: fase === 'venceu' ? ARENA_ROUNDS : Math.max(0, rodada - 1) }}
-          ledger={[{ key: 'bits', kind: 'bits', value: fase === 'venceu' ? bitsGanhos : 0 }, ...essenceLedgerRows(essenciasRun), ...(fase === 'venceu' && dobradoRun.length > 0 ? [{ key: 'arena-last-double', kind: 'text' as const, label: isPt ? 'Último adversário: drop em dobro ×2' : 'Last opponent: double drop ×2' }] : [])]}
-          emptyLedgerLine={isPt ? 'Rodada leve, sem Bits desta vez.' : 'A light round, no Bits this time.'}
+              ? tx('Vocês caíram juntos. Não custou nenhum coração, só a run.', 'You both held your ground. It cost no hearts, only the run.')
+              : tx('Não custou nenhum coração, só a run. Ele está recuperando o fôlego.', 'It cost no hearts, only the run. He is catching his breath.')}
+          hero={{ label: tx('Rodadas vencidas', 'Rounds cleared'), value: fase === 'venceu' ? ARENA_ROUNDS : Math.max(0, rodada - 1) }}
+          ledger={[{ key: 'bits', kind: 'bits', value: fase === 'venceu' ? bitsGanhos : 0 }, ...essenceLedgerRows(essenciasRun), ...(fase === 'venceu' && dobradoRun.length > 0 ? [{ key: 'arena-last-double', kind: 'text' as const, label: tx('Último adversário: drop em dobro ×2', 'Last opponent: double drop ×2') }] : [])]}
+          emptyLedgerLine={tx('Rodada leve, sem Bits desta vez.', 'A light round, no Bits this time.')}
           petSrc={petSprite}
           opponentSrc={sprites[sprites.length - 1]}
           scene={cenaDaRun.bg}
           /* Vitória não pode soar como derrota (dono, 04/11/2026): venceu = "Lutar de novo"; derrota/empate = "Tentar de novo". */
-          playAgainLabel={fase === 'venceu' ? (isPt ? 'Lutar de novo' : 'Battle again') : (isPt ? 'Tentar de novo' : 'Try again')}
+          playAgainLabel={fase === 'venceu' ? tx('Lutar de novo', 'Battle again') : tx('Tentar de novo', 'Try again')}
           onPlayAgain={comecar}
           homeLabel={sair}
           onHome={onExit}

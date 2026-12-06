@@ -4,6 +4,7 @@ import type { Language } from '../utils/i18n';
 import { MERC_NOME, MERC_RETRATO, MERC_TIPO, pontosMerc, sortearMerc, tarefaDaMissao, type MercMissionState, type MercOrdem } from '../utils/mercMission';
 import { ATTR_LABEL } from '../types/attributes';
 import { arteOnboarding } from './onboarding/sequencia/assets';
+import { tx } from '../utils/i18n';
 
 interface Props {
   ordem: MercOrdem;
@@ -53,7 +54,7 @@ export function MercGuildSheet({ ordem, onClose, language = 'pt-BR', hoje, dayKe
       language={language}
       onClose={onClose}
       title={t({ pt: lider.ordemPt, en: lider.ordemEn })}
-      closeLabel={isPt ? 'Fechar' : 'Close'}
+      closeLabel={tx('Fechar', 'Close')}
       npcArt={arteOnboarding(MERC_RETRATO[ordem])}
       npcVoice={{ name: t(lider), line: fala }}
       npcFrame={ordem === 'rompente' ? THASSIA_FRAME : undefined}
@@ -72,10 +73,10 @@ export function MercGuildSheet({ ordem, onClose, language = 'pt-BR', hoje, dayKe
         {!bb && !hoje && item && (
           <>
             <button type="button" data-merc-aceito onClick={() => onAccept(ordem)} style={{ ...sm2Button('primary'), width: '100%' }}>
-              {isPt ? 'Pegar missão' : 'Take the mission'}
+              {tx('Pegar missão', 'Take the mission')}
             </button>
             <button type="button" data-merc-pensar onClick={onThink} style={{ ...sm2Button('outline'), width: '100%' }}>
-              {isPt ? 'Decidir depois' : 'Decide later'}
+              {tx('Decidir depois', 'Decide later')}
             </button>
           </>
         )}
@@ -83,17 +84,17 @@ export function MercGuildSheet({ ordem, onClose, language = 'pt-BR', hoje, dayKe
         {!bb && minha && !minha.done && (
           <>
             <button type="button" data-merc-resp="sim" onClick={onConfirm} style={{ ...sm2Button('primary'), width: '100%' }}>
-              {isPt ? 'Sim, fiz' : 'Yes, I did'}
+              {tx('Sim, fiz', 'Yes, I did')}
             </button>
             <button type="button" data-merc-resp="nao" onClick={onClose} style={{ ...sm2Button('outline'), width: '100%' }}>
-              {isPt ? 'Ainda não' : 'Not yet'}
+              {tx('Ainda não', 'Not yet')}
             </button>
           </>
         )}
 
         {!bb && outra && (
           <p data-merc-uma-por-dia style={{ ...sm2Text, margin: 0 }}>
-            {isPt ? 'Só dá para pegar uma missão por dia, de um dos três.' : 'You can take only one mission a day, from one of the three.'}
+            {tx('Só dá para pegar uma missão por dia, de um dos três.', 'You can take only one mission a day, from one of the three.')}
           </p>
         )}
       </div>

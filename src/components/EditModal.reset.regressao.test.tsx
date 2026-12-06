@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 /** QA-20: objeto novo do MESMO hábito (virada do dia, nuvem) não apaga o que se digitava. */
 import { describe, it, expect, afterEach, beforeEach } from 'vitest';
-import { render, cleanup, fireEvent } from '@testing-library/react';
+import { cleanup, fireEvent } from '@testing-library/react';
+import { render } from '../test/renderTx';
 import { EditModal } from './EditModal';
 
 beforeEach(() => {

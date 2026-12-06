@@ -107,3 +107,17 @@ Regras para a P6:
 1. Tema claro: confirmar a proposta do §8 (skin nova vale nos dois temas com a própria paleta).
 2. Quantos dias jogados para cada uma das 4 skins de recompensa e quais eventos (§3).
 3. Assinante que expira: a skin exclusiva ativa volta para a Cobre (proposto) ou fica até o fim do dia?
+
+## 12. Refino semana que vem (02/12/2026)
+
+**Estado:** as skins estão aplicadas no app (`#1504`, `#1507`) mas OCULTAS por decisão do dono (`HOME_SKINS_ATIVAS = false`, P5): nada muda para o jogador até o refino.
+
+**Verificação "Home sem skin = antes" (feita em 02/12/2026):** build completo do app com o `index.css` atual contra build com o `index.css` de antes das skins, mesmo save semeado, sem `data-home-skin`, em claro e escuro, Edge headless a 360×800. Faixas da lista, botões de cuidado, stats, dock e fundo: 0 pixel diferente; só variam avatar e pet/Z, que são aleatórios a cada execução (~3%). Refazer após qualquer mudança no `index.css` da Home. Método: `npx vite build` (sem servidor) + Edge servindo o `dist` por CDP; flag forçada só local.
+
+**Achados nas skins pagas a refinar (capturas em `E:\Soulmon-assets\capturas-p2\skin-vivo-*.png`; conferido ao vivo em Cobre, Rosa, Vitral, Floresta, Cristal neon e PC bege, não nas outras 13):**
+1. Floresta e Cobre: os stats e os botões de cuidado encostam na borda inferior da moldura da cena (`cena-moldura`).
+2. Floresta: o ">_" da barra de comando fica apagado entre as vinhas.
+3. Floresta e Vitral: enfeites laterais do fundo sobrepõem a borda direita da lista.
+4. Rosa: corte seco entre o cabeçalho rosa e a cena escura.
+
+**Limites conhecidos:** o painel da lista só vale em `.sm2-ritual-list` / `.sm2-conta-card`; a aba pinta com tinta derivada da luminância da arte (`--hs-aba-ink`); o "+" é texto por cima do botão (`--hs-mais-cor`, oculto só na Cobre); posições vêm do app, a skin só pinta (ver §1). Conferir as 13 skins ainda não vistas no app vivo antes de ligar.

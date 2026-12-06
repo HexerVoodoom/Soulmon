@@ -17,6 +17,7 @@
 import type { LText } from '../utils/oracle';
 import type { Answer, Item, LikertValue } from '../utils/soulProfile/personality/types';
 import { choiceStyle } from './form/FormKit';
+import { tx } from '../utils/i18n';
 
 const LIKERT_LABELS: Record<'likert' | 'frequency', LText[]> = {
   likert: [
@@ -46,15 +47,15 @@ export function itemPrompt(item: Item): LText {
 export function itemHint(item: Item, _index: number, _total: number, isPt: boolean): string {
   // Sem "Pergunta N de M" (11/10/2026): o progresso são os 3 pontos do onboarding.
   if (item.kind === 'forced-choice') {
-    return isPt ? 'Escolha a que mais parece com você' : 'Pick the one that sounds more like you';
+    return tx('Escolha a que mais parece com você', 'Pick the one that sounds more like you');
   }
   if (item.kind === 'scenario') {
-    return isPt ? 'O que você faria?' : 'What would you do?';
+    return tx('O que você faria?', 'What would you do?');
   }
   if (item.kind === 'frequency') {
-    return isPt ? 'Com que frequência?' : 'How often?';
+    return tx('Com que frequência?', 'How often?');
   }
-  return isPt ? 'O quanto isso combina com você?' : 'How much does this match you?';
+  return tx('O quanto isso combina com você?', 'How much does this match you?');
 }
 
 interface SoulTestItemProps {

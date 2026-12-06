@@ -9,6 +9,7 @@ import { ElementBaseSlots, emptySlots } from './ElementBaseSlots';
 import { compositionHasBases, selectedBases } from '../utils/elementPotion';
 import { ElementModal, dexElementName } from './ElementModal';
 import { ELEMENTO_CATEGORIAS, ELEMENTO_CATEGORIA_ROTULO, elementoCategoria } from '../utils/elementoCategoria';
+import { tx } from '../utils/i18n';
 
 /**
  * DEX DE ELEMENTOS (aba "Elemento" da Biblioteca, 27/10/2026): os 20 base + 190 derivados + 59 curados (205–207, 212–267) + neutro (01/11/2026). Trancado = "?" SEM nome e SEM ícone (nem
@@ -36,16 +37,16 @@ export function ElementDex({ defeated, language = 'en-US', isNew }: { defeated: 
   const navIds = ELEMENTO_CATEGORIAS.filter(c => !fechados.includes('dex-' + c)).flatMap(c => shown.filter(id => elementoCategoria(id) === c && unlocked.has(id)));
   const count = LIBRARY_ELEMENT_IDS.filter(id => unlocked.has(id)).length;
   return (
-    <section data-element-dex aria-label={isPt ? 'Elementos' : 'Elements'}>
+    <section data-element-dex aria-label={tx('Elementos', 'Elements')}>
       <p className="sm2-lib-s" style={{ margin: '0 0 8px' }}>
         <span className="sm2-num" data-element-count>{count} / {LIBRARY_ELEMENT_IDS.length}</span>
       </p>
       <div style={{ margin: '0 0 12px' }} data-base-filter>
         <ElementBaseSlots slots={bases} isPt={isPt} onChange={(i, v) => setBases(s => s.map((x, j) => (j === i ? v : x)))} />
       </div>
-      <div style={{ margin: '0 0 12px' }} data-element-only-new><CheckRow checked={soNovos} onChange={setSoNovos}>{isPt ? 'Só novos' : 'Only new'}</CheckRow></div>
+      <div style={{ margin: '0 0 12px' }} data-element-only-new><CheckRow checked={soNovos} onChange={setSoNovos}>{tx('Só novos', 'Only new')}</CheckRow></div>
       {filtering && shown.length === 0 && (
-        <p className="sm2-lib-s" data-filter-empty style={{ textAlign: 'center', padding: '16px 0', margin: 0 }}>{baseFiltering ? (isPt ? 'Nenhum elemento com essas bases.' : 'No element with these bases.') : (isPt ? 'Nenhum elemento com esse filtro.' : 'No element matches this filter.')}</p>
+        <p className="sm2-lib-s" data-filter-empty style={{ textAlign: 'center', padding: '16px 0', margin: 0 }}>{baseFiltering ? tx('Nenhum elemento com essas bases.', 'No element with these bases.') : tx('Nenhum elemento com esse filtro.', 'No element matches this filter.')}</p>
       )}
       {ELEMENTO_CATEGORIAS.map(c => {
         const todos = LIBRARY_ELEMENT_IDS.filter(id => elementoCategoria(id) === c);
@@ -59,7 +60,7 @@ export function ElementDex({ defeated, language = 'en-US', isNew }: { defeated: 
               if (!unlocked.has(id)) {
                 // Trancado: nenhum id, nome ou ícone na célula (nem no aria).
                 return (
-                  <li key={i} data-element-cell="locked" aria-label={isPt ? 'Elemento ainda trancado' : 'Element still locked'}
+                  <li key={i} data-element-cell="locked" aria-label={tx('Elemento ainda trancado', 'Element still locked')}
                     style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 2, minHeight: 64 }}>
                     <span aria-hidden="true" className="sm2-lib-h2 sm-dex-lock">?</span>
                   </li>

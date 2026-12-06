@@ -4,7 +4,8 @@
  * têm UMA fonte (`nightmaresFor`, via `buildNightmareWave`); nunca aparecem juntos, em nenhuma ordem de chegada da noite.
  */
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
-import { render, screen, cleanup, act } from '@testing-library/react';
+import { screen, cleanup, act } from '@testing-library/react';
+import { render } from '../test/renderTx';
 import { NightmareBattleHost } from './NightmareBattleHost';
 import { createRestState, recordNight } from '../utils/restWindow';
 import { nightmaresFor, nightmareDayKey, nightmareNightSignature, hasPendingNightmare, createNightmareState } from '../utils/nightmares';

@@ -1,7 +1,8 @@
 /** @vitest-environment jsdom */
 /** §204: a luta do Bosque monta na BattleStage com os 3 inimigos e sair conta como derrota (sem custo). */
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render } from '@testing-library/react';
+import { cleanup } from '@testing-library/react';
+import { render } from '../../test/renderTx';
 import { combatantAt, REFERENCE_BUILDS } from '../../utils/combate/level';
 
 const seen: { props: Record<string, any> | null } = { props: null };

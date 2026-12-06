@@ -14,6 +14,7 @@ import { RIFT_SET_COUNT, riftFloorName, riftSetName, riftSetOfLayer } from '../.
 import { nodeLabel, riftMapCopy } from '../../utils/riftMapCopy';
 import type { Language } from '../../utils/i18n';
 import riftPortalArt from '../../assets/soulmon/rift/rift-portal.png';
+import { tx } from '../../utils/i18n';
 
 /**
  * O MAPA DE ANDARES DO RIFT (REGISTRO §462): um nó por conjunto (2 andares), caminho tracejado sinuoso, scroll vertical VIRTUALIZADO
@@ -217,8 +218,8 @@ export function RiftMap({ language, save, sprite, saveId, onRewind, onTeleport, 
       {/* 24/11/2026 (dono): o "Ver ranking" mora FIXO no rodapé do mapa (saiu do topo da folha do Rift). */}
       {saveId && (
         <footer data-rift-map-footer style={{ flexShrink: 0, padding: '10px 16px calc(10px + env(safe-area-inset-bottom, 0px))', background: 'rgba(8,18,20,.92)', borderTop: '1px solid rgba(80,200,190,.25)' }}>
-          <BotaoEspecial variant="ranking" data-rift-map-ranking aria-haspopup="dialog" onClick={() => setRankOpen(true)}>{isPt ? 'Ver ranking' : 'See ranking'}</BotaoEspecial>
-          <RankingModal open={rankOpen} onClose={() => setRankOpen(false)} language={language} title={isPt ? 'Ranking' : 'Leaderboard'} sobreTelas>
+          <BotaoEspecial variant="ranking" data-rift-map-ranking aria-haspopup="dialog" onClick={() => setRankOpen(true)}>{tx('Ver ranking', 'See ranking')}</BotaoEspecial>
+          <RankingModal open={rankOpen} onClose={() => setRankOpen(false)} language={language} title={tx('Ranking', 'Leaderboard')} sobreTelas>
             <div data-rift-map-ranking-panel>
               <RankingPanel inline game={RIFT_GAME_ID} period="monthly" saveId={saveId} language={language} />
             </div>

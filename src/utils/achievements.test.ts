@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { ACHIEVEMENT_IDS, ACHIEVEMENT_POINTS, ACHIEVEMENT_BITS, achievementPointsTotal, settleAchievements, sanitizeConquistasPagas, unlockedAchievements, gatilhoAntigoTasks100,
-  achievementLevels, achievementTargetAt, unlockedLevelKeys, contarEvolucao } from './achievements';
+  achievementLevels, achievementTargetAt, unlockedLevelKeys, contarEvolucao, EMBLEMAS_SEM_ARTE, NIVEL_METAS } from './achievements';
 import { applyElementsDefeated } from './elementDex';
 import { BASE_ELEMENT_IDS, DERIVED_ELEMENT_IDS } from './elementDex';
 import { EMBLEM_COUNT, emblemArt } from './emblemArt';
@@ -42,8 +42,8 @@ describe('conquistas (emblemas de arte)', () => {
     expect(unlockedAchievements({ ...vazio, conquistasHerdadas: ['dias-completos-30'] })).toEqual(['dias-completos-30']);
   });
   it('todas as conquistas têm arte instalada', () => {
-    expect(EMBLEM_COUNT).toBe(ACHIEVEMENT_IDS.length);
-    for (const id of ACHIEVEMENT_IDS) expect(typeof emblemArt(id)).toBe('string');
+    expect(EMBLEM_COUNT).toBe(ACHIEVEMENT_IDS.length - EMBLEMAS_SEM_ARTE.length);
+    for (const id of ACHIEVEMENT_IDS) if (!EMBLEMAS_SEM_ARTE.includes(id)) expect(typeof emblemArt(id)).toBe('string');
   });
 });
 
@@ -106,7 +106,7 @@ describe('conquistas em 3 níveis (30/11/2026)', () => {
     let s: Parameters<typeof achievementLevels>[0] = { ...vazio, conquistaBase: base, unlockedEvolutions: ['rookie', 'mega-power'] };
     for (const st of ['rookie', 'champion-power', 'mega-power', 'mega-power']) s = contarEvolucao(s, st);
     expect(achievementLevels(s)['first-evolution']).toBe(2);
-    expect(achievementLevels(s)['mega-form']).toBe(1);
+    expect(achievementLevels(s)['mega-form']).toBe(2); // 2 megas, metas 1/2/3
   });
   it('dex: vencer de novo conta depois do reset, sem mexer no dex e sem repetir', () => {
     const a = { conquistaBase: base, defeatedElements: [BASE_ELEMENT_IDS[0]] };
@@ -125,5 +125,31 @@ describe('conquistas em 3 níveis (30/11/2026)', () => {
     const p = settleAchievements(['habit-7@2'], []);
     expect(p.bits).toBe(2 * ACHIEVEMENT_BITS['habit-7']);
     expect(settleAchievements(['habit-7@2'], p.next).bits).toBe(0);
+  });
+});
+
+describe('conquistas novas (S45) e metas por tabela', () => {
+  it('mega-form 1/2/3 e as novas usam NIVEL_METAS (não 1/3/6)', () => {
+    expect([1, 2, 3].map(n => achievementTargetAt('mega-form', n as 1 | 2 | 3))).toEqual([1, 2, 3]);
+    expect([1, 2, 3].map(n => achievementTargetAt('rift-depth', n as 1 | 2 | 3))).toEqual([100, 400, 999]);
+    expect([1, 2, 3].map(n => achievementTargetAt('tournament-champion', n as 1 | 2 | 3))).toEqual([1, 4, 12]);
+    expect([1, 2, 3].map(n => achievementTargetAt('perfect-day', n as 1 | 2 | 3))).toEqual([1, 3, 6]);
+    for (const [id, m] of Object.entries(NIVEL_METAS)) expect(m![0] < m![1] && m![1] < m![2], id).toBe(true);
+  });
+  it('lê os contadores certos e sobe de nível', () => {
+    const s = { ...vazio, dungeonDepthRecord: 100, dungeonKills: 6000, trophies: [{ season: 'a', place: 1 }, { season: 'b', place: 2 }],
+      feats: { zipSolved: 100, patchesSolved: 40, seloSolved: 10, fairBuys: 29, clanShopBuys: 20, focusPrepared: 30 },
+      unlockedEvolutions: ['rookie', 'a', 'b', 'c'] } as Parameters<typeof achievementLevels>[0];
+    const n = achievementLevels(s);
+    expect(n['rift-depth']).toBe(1);
+    expect(n['rift-kills']).toBe(2);
+    expect(n.puzzles).toBe(1);
+    expect(n['fair-regular']).toBe(0);
+    expect(n['clan-shop']).toBe(2);
+    expect(n['focus-prep']).toBe(1);
+    expect(n.forms).toBe(1);
+  });
+  it('as sem arte ainda são só as novas', () => {
+    expect(EMBLEMAS_SEM_ARTE.every(id => !emblemArt(id))).toBe(true);
   });
 });

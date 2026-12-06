@@ -6178,6 +6178,7 @@ button.sm3-hunger[data-hunger-tier="starving"], span[data-hunger-tier="starving"
   filter: drop-shadow(0 6px 6px rgba(0, 0, 0, .5));
 }
 .sm3-fantasma img { image-rendering: pixelated; }
+.sm3-fantasma[data-disquete] { width: 72px; height: auto; }
 /* O terminal já é a caixa: a barra em volta dele perde a placa do `.sm2-chatbar`. */
 .sm3-mochila-painel { min-height: 120px; }
 
@@ -8068,6 +8069,7 @@ html:not([data-ui="minimal"]) .sm2-moldura-modal--correio .sm2-area-back[data-ba
 :root[data-home-skin] .sm3-cena::before { content: none; }
 :root[data-home-skin] .sm3-cena .sm3-cena-viewport { clip-path: none; }
 :root[data-home-skin] .sm3-cena::after {
+  content: ""; position: absolute; pointer-events: none; /* no escuro o pseudo-elemento do claro não existe: a skin o cria nos dois temas */
   inset: 0 4px; z-index: 11; border: 14px solid transparent; border-radius: 0; box-shadow: none;
   border-image: var(--hs-cena-moldura, none) 48 / 14px stretch;
 }

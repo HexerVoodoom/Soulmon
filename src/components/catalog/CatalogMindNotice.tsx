@@ -3,6 +3,7 @@ import { Icon } from '../ui/Icon';
 import { sm2Button, sm2Hint, sm2Text } from '../form/FormKit';
 import { crisisLineText, idiomaSeguranca } from '../../utils/chatSafety';
 import type { CatalogItem } from '../../types/activityCatalog';
+import { tx } from '../../utils/i18n';
 
 /**
  * A1 da revisão de psicologia (`docs/reviews/2026-09-28-catalogo-psicologia.md`):
@@ -28,15 +29,13 @@ export function CatalogMindNotice({ item, language = 'en-US', onCancel, onConfir
   const isPt = language === 'pt-BR';
   const [understood, setUnderstood] = useState(false);
 
-  const disclaimer = isPt
-    ? 'Isto é uma prática de autocuidado, não tratamento. Não substitui psicólogo ou psiquiatra.'
-    : 'This is a self-care practice, not treatment. It does not replace a psychologist or psychiatrist.';
+  const disclaimer = tx('Isto é uma prática de autocuidado, não tratamento. Não substitui psicólogo ou psiquiatra.', 'This is a self-care practice, not treatment. It does not replace a psychologist or psychiatrist.');
 
   const contraindicacoes = item.contraindications ?? [];
 
   return (
     /* Dentro do `ModalSheet` (`showBack={false}`) NÃO é um 2º modal: um `aria-modal` aqui dentro desabilitava o voltar do medalhão (`useBackDimmed`). */
-    <div {...(showBack ? { role: 'dialog', 'aria-modal': true, 'aria-label': isPt ? 'Aviso importante' : 'Important notice' } : null)}
+    <div {...(showBack ? { role: 'dialog', 'aria-modal': true, 'aria-label': tx('Aviso importante', 'Important notice') } : null)}
       style={{ display: 'flex', flexDirection: 'column', gap: 12, padding: 4 }}>
       {/* Back padronizado (navegação do dono, 01/10/2026): a volta ao
           catálogo é a seta no canto superior ESQUERDO, acima do título — o
@@ -45,8 +44,8 @@ export function CatalogMindNotice({ item, language = 'en-US', onCancel, onConfir
       <button
         type="button"
         onClick={onCancel}
-        aria-label={isPt ? 'Voltar ao catálogo' : 'Back to the catalog'}
-        title={isPt ? 'Voltar' : 'Back'}
+        aria-label={tx('Voltar ao catálogo', 'Back to the catalog')}
+        title={tx('Voltar', 'Back')}
         data-flow-back
         style={{
           alignSelf: 'flex-start', width: 44, height: 44, margin: '-8px 0 -8px -10px',
@@ -60,7 +59,7 @@ export function CatalogMindNotice({ item, language = 'en-US', onCancel, onConfir
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
         <Icon name="psychology" size={24} fill={1} tone="primary" />
         <h3 style={{ ...sm2Text, fontWeight: 600, margin: 0 }}>
-          {isPt ? 'Antes de adicionar' : 'Before you add this'}
+          {tx('Antes de adicionar', 'Before you add this')}
         </h3>
       </div>
 
@@ -72,7 +71,7 @@ export function CatalogMindNotice({ item, language = 'en-US', onCancel, onConfir
       {contraindicacoes.length > 0 && (
         <div>
           <p style={{ ...sm2Hint, margin: '0 0 4px', fontWeight: 600 }}>
-            {isPt ? 'Quando NÃO usar' : 'When NOT to use this'}
+            {tx('Quando NÃO usar', 'When NOT to use this')}
           </p>
           <ul style={{ ...sm2Hint, margin: 0, paddingLeft: 18 }}>
             {contraindicacoes.map((c, i) => <li key={i}>{c}</li>)}
@@ -88,7 +87,7 @@ export function CatalogMindNotice({ item, language = 'en-US', onCancel, onConfir
           style={{ marginTop: 2 }}
         />
         <span style={sm2Text}>
-          {isPt ? 'Entendi — quero adicionar mesmo assim.' : 'I understand — I still want to add this.'}
+          {tx('Entendi — quero adicionar mesmo assim.', 'I understand — I still want to add this.')}
         </span>
       </label>
 
@@ -99,7 +98,7 @@ export function CatalogMindNotice({ item, language = 'en-US', onCancel, onConfir
           onClick={onConfirm}
           style={{ ...sm2Button('primary', !understood), width: '100%' }}
         >
-          {isPt ? 'Adicionar' : 'Add'}
+          {tx('Adicionar', 'Add')}
         </button>
       </div>
     </div>

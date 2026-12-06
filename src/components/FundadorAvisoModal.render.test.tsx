@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 /** Aviso do Conjunto Fundador (23/11/2026, PR 2/2): render (4 de uma vez; marco único), equipar e idempotência do estado `fundadorAvisados`. */
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render, fireEvent, cleanup } from '@testing-library/react';
+import { fireEvent, cleanup } from '@testing-library/react';
+import { render } from '../test/renderTx';
 import { installDomGlobals } from '../test/renderEnv';
 import { FundadorAvisoModal } from './FundadorAvisoModal';
 import { FUNDADOR_PREMIOS, concederFundador, fundadorPendentes, marcarFundadorAvisados, registrarDiaComTarefa, sanitizeFundadorAvisados } from '../utils/fundador';

@@ -3,6 +3,7 @@ import { Icon } from '../ui/Icon';
 import { HOME_SKINS_VISIVEIS as HOME_SKINS, type HomeSkin } from '../../utils/homeSkin';
 import { HOME_SKIN_THUMBS } from '../../utils/homeSkinArt';
 import type { Language } from '../../utils/i18n';
+import { tx } from '../../utils/i18n';
 
 const SETA = 44;
 
@@ -73,7 +74,7 @@ export function SkinCarousel({ language, owned, value, onChange }: {
 
   const atual = HOME_SKINS[indice];
   return (
-    <section data-edit-skins aria-roledescription="carousel" aria-label={isPt ? 'Skin da interface' : 'Interface skin'}
+    <section data-edit-skins aria-roledescription="carousel" aria-label={tx('Skin da interface', 'Interface skin')}
       style={{ width: '100%', maxWidth: 440, flex: 'none', display: 'flex', flexDirection: 'column', alignItems: 'stretch', gap: 8, paddingBottom: 12 }}>
       <div style={{ position: 'relative' }}>
         <div ref={pista} data-skin-pista onScroll={aoDeslizar}
@@ -85,7 +86,7 @@ export function SkinCarousel({ language, owned, value, onChange }: {
           const fora = i < 0 || i >= HOME_SKINS.length;
           return (
             <button key={lado} type="button" data-skin-seta={lado} disabled={fora}
-              aria-label={lado === 'ant' ? (isPt ? 'Skin anterior' : 'Previous skin') : (isPt ? 'Próxima skin' : 'Next skin')}
+              aria-label={lado === 'ant' ? tx('Skin anterior', 'Previous skin') : tx('Próxima skin', 'Next skin')}
               onClick={() => irPara(i)}
               style={{ position: 'absolute', top: '50%', [lado === 'ant' ? 'left' : 'right']: 6, transform: 'translateY(-50%)', width: SETA, height: SETA, padding: 0, border: 'none', borderRadius: '50%', background: 'rgba(0,0,0,.45)', cursor: fora ? 'default' : 'pointer', opacity: fora ? 0.25 : 1, color: '#fff', display: 'grid', placeItems: 'center' }}>
               <Icon name={lado === 'ant' ? 'chevron_left' : 'chevron_right'} size={32} fill={1} tone="inherit" />

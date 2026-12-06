@@ -9,6 +9,7 @@ import type { MindGameId, MindGameTutorials } from '../../utils/mente/mindTutori
 import type { BitsCategory } from '../../utils/currencies';
 import type { Language } from '../../utils/i18n';
 import { AreaScene, type AreaLot } from './AreaScene';
+import { msAteDescer } from '../../utils/dungeonIdle';
 import { DungeonKeyBadge } from './DungeonKeyBadge';
 import { requestGoToBuilding } from '../../utils/blockedAction';
 import { useGameStateOptional } from '../../contexts/GameStateContext';
@@ -223,7 +224,7 @@ export interface PlayHandlers {
  * (a Corrida com obstáculos, o Pedra·Papel·Tesoura e a Chuva de Almas têm); os demais mostram um único "Jogar". Sem ranking/Refúgio/Fenda: sem a pergunta.
  */
 const MINIGAME_GATE: Partial<Record<PlayGame, { name: { pt: string; en: string }; rankings: GateRanking[]; difficulty?: boolean; pveVsPvp?: boolean }>> = {
-  dino: { name: { pt: 'Corrida com obstáculos', en: 'Obstacle Run' }, difficulty: true, rankings: [{ game: 'dino-1', label: 'Comum' }, { game: 'dino-2', label: 'Avançado' }] },
+  dino: { name: { pt: 'Corrida com obstáculos', en: 'Obstacle Run' }, rankings: [{ game: 'dino-1' }] },
   ppt: { name: { pt: 'Pedra · Papel · Tesoura', en: 'Rock · Paper · Scissors' }, difficulty: true, rankings: [{ game: 'ppt' }] },
   barrage: { name: { pt: 'Chuva de Almas', en: 'Soul Barrage' }, difficulty: true, rankings: [{ game: 'soul-barrage', label: 'Comum' }, { game: 'soul-barrage-2', label: 'Avançado' }] },
   match3: { name: { pt: 'Fusão Elemental', en: 'Elemental Fusion' }, pveVsPvp: true, rankings: [{ game: 'match3', label: { pt: 'Aventura', en: 'Adventure' }, period: 'monthly' }, { game: 'match3-pvp', label: { pt: 'PvP', en: 'PvP' }, period: 'monthly' }] },
@@ -452,6 +453,17 @@ export function AreaView(props: AreaViewProps) {
   /* O aviso de prédio trancado NÃO some sozinho (dono, 16/11/2026): só pelo X da faixa. */
   const gsCtx = useGameStateOptional();
   const gsForIndicators = gsCtx?.gameState;
+  // S44: pausa de 30 min do Rift depois de zerar o HP; o relógio só corre enquanto ela existe, e a conta é sempre `msAteDescer` (timestamp do save).
+  const riftDeadAt = gsForIndicators?.dungeonHp?.deadAt;
+  const [pausaAgora, setPausaAgora] = useState(() => Date.now());
+  useEffect(() => {
+    if (riftDeadAt === undefined || msAteDescer({ dungeonHp: gsForIndicators?.dungeonHp }, Date.now()) === 0) return;
+    setPausaAgora(Date.now());
+    const id = setInterval(() => setPausaAgora(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, [riftDeadAt]); // eslint-disable-line react-hooks/exhaustive-deps
+  const riftMs = riftDeadAt === undefined ? 0 : msAteDescer({ dungeonHp: gsForIndicators?.dungeonHp }, pausaAgora);
+  const riftPausa = riftMs > 0 ? `${String(Math.floor(riftMs / 60_000)).padStart(2, '0')}:${String(Math.floor((riftMs % 60_000) / 1000)).padStart(2, '0')}` : undefined;
   /** O mapa de andares do Rift em tela cheia (REGISTRO §462). */
   const [riftMapOpen, setRiftMapOpen] = useState(false);
   /** Centro de Evolução: o prédio abre num menu de 2 botões; cada um abre INLINE na mesma folha. */
@@ -472,7 +484,7 @@ export function AreaView(props: AreaViewProps) {
       const abrir = l.onOpen;
       l = { ...l, onOpen: () => { wakeGate.require(dormindo, abrir); } };
     }
-    if (!g) return { ...l, mark: props.buildingMarks?.[`${area}.${l.id}` as BuildingId] ?? undefined, coin: (props.buildingCoins?.[`${area}.${l.id}` as BuildingId]?.length ?? 0) > 0, indicator: lotFlags[`${area}.${l.id}`] };
+    if (!g) return { ...l, timer: l.id === 'fenda' ? riftPausa : undefined, mark: props.buildingMarks?.[`${area}.${l.id}` as BuildingId] ?? undefined, coin: (props.buildingCoins?.[`${area}.${l.id}` as BuildingId]?.length ?? 0) > 0, indicator: lotFlags[`${area}.${l.id}`] };
     return { ...l, mark: undefined, locked: { minBond: g.minBond }, onOpen: () => setLockNote(buildingLockLine(g.minBond, language)) };
   });
   const [duelOpen, setDuelOpen] = useState(false);
@@ -488,6 +500,7 @@ export function AreaView(props: AreaViewProps) {
   /* 🎟️ A rodada do Salão é cobrada quando o jogo COMEÇA de fato (depois da pergunta do NPC, se houver): voltar da pergunta
      não gasta rodada. Uma cobrança por abertura (`funChargedRef`); recusa (sem energia) fecha o jogo. */
   const funApi = props.play?.funSession; // `play` é opcional na prática: áreas sem jogos montam sem ele
+  const funNow = funApi?.status(Date.now()); // UMA leitura por render (antes eram 3)
   const funChargedRef = useRef<string | null>(null);
   /* Sem energia: fecha o jogo e devolve à folha do Salão, com o aviso em destaque. */
   const [funRefused, setFunRefused] = useState(false);
@@ -812,7 +825,7 @@ export function AreaView(props: AreaViewProps) {
               gameName={MINIGAME_GATE[game]!.name[language === 'pt-BR' ? 'pt' : 'en']}
               rankings={MINIGAME_GATE[game]!.rankings}
               saveId={props.guild.saveId}
-              tickets={isFunGame(game) ? funApi?.status(Date.now()).count : undefined}
+              tickets={isFunGame(game) && !funNow?.energyMode ? funNow?.count : undefined}
               withDifficulty={!!MINIGAME_GATE[game]!.difficulty}
               pveVsPvp={!!MINIGAME_GATE[game]!.pveVsPvp}
               renderChoices={game === 'match3'
@@ -824,7 +837,7 @@ export function AreaView(props: AreaViewProps) {
           </div>
         )}
         {game && (!MINIGAME_GATE[game] || modeChosen?.game === game) && (
-          <FunTicketCostContext.Provider value={!!funApi && isFunGame(game)}>
+          <FunTicketCostContext.Provider value={!!funApi && isFunGame(game) ? (funNow?.energyMode ? 'energy' : true) : false}>
           <div style={{ position: 'absolute', inset: 0, zIndex: 6000 }}>
           <MolduraDoJogo key={game} game={game} language={language} onBack={exitGame}>
             {game === 'masmorra' && renderMasmorra()}
@@ -833,7 +846,7 @@ export function AreaView(props: AreaViewProps) {
                 evolutionStage={props.evolutionStage}
                 demoCharacterId={props.demoCharacterId}
                 language={language}
-                initialLevel={modeChosen?.level}
+                initialLevel={1}
                 onEarnPoints={(pts) => { const creditado = props.onEarnPoints(pts); props.onDailyEvent?.('dino'); return creditado; }}
                 onScore={play.onDinoScore}
                 onReplayRound={replayRound}

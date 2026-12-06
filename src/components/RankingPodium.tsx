@@ -3,6 +3,7 @@ import type { RankingRow } from '../utils/rankings';
 import { resolvePodiumArt, type PodiumArt, type PodiumPlace } from '../assets/soulmon/ranking';
 import { PlayerName } from './ui/PlayerName';
 import '../styles/lazy/RankingPodium.css';
+import { tx } from '../utils/i18n';
 
 /** A linha do pódio. `guildName` chega pelo §319 (o clã embaixo do nome); ausente = sem clã. */
 export type PodiumRow = RankingRow & { guildName?: string | null };
@@ -31,14 +32,14 @@ export function RankingPodium({ rows, language, format = String, art = resolvePo
   art?: (place: PodiumPlace) => PodiumArt;
 }) {
   const isPt = language === 'pt-BR';
-  const youTag = ` (${isPt ? 'você' : 'you'})`;
+  const youTag = ` (${tx('você', 'you')})`;
   const posLabel = (n: number) => (isPt ? `${n}º lugar` : `Rank ${n}`);
   const prize = (r: PodiumRow) => (r.prizePlace ? (isPt ? `prêmio ${r.prizePlace}º` : `prize #${r.prizePlace}`) : null);
   const byPlace = new Map<PodiumPlace, PodiumRow>();
   for (const r of rows.slice(0, 3)) byPlace.set(Math.min(3, Math.max(1, r.rank)) as PodiumPlace, r);
 
   return (
-    <ol data-ranking-podium className="sm-rank-podium" aria-label={isPt ? 'Pódio' : 'Podium'}>
+    <ol data-ranking-podium className="sm-rank-podium" aria-label={tx('Pódio', 'Podium')}>
       {PLACES.map(place => {
         const r = byPlace.get(place);
         const a = art(place);

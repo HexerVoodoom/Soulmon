@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
-import { render, screen, fireEvent, act, cleanup } from '@testing-library/react';
+import { screen, fireEvent, act, cleanup } from '@testing-library/react';
+import { render } from '../test/renderTx';
 import { installDomGlobals } from '../test/renderEnv';
 import { VescaPotionOffer } from './VescaPotionOffer';
 
@@ -51,5 +52,22 @@ describe('VescaPotionOffer: poção criada', () => {
     expect(later.compareDocumentPosition(make) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(make.parentElement!.hasAttribute('data-cta-stack')).toBe(false);
     expect((make.parentElement as HTMLElement).style.display).toBe('flex');
+  });
+});
+
+describe('VescaPotionOffer: frascos de Alma', () => {
+  it('mostra quantos frascos há; com 0 destaca e oferece a compra (só ícone, x60 e diamante)', () => {
+    const { rerender } = render(<VescaPotionOffer language="pt-BR" elementId="fogo" flasks={2} onBuyFlask={async () => {}} onMake={() => true} onDismiss={() => {}} />);
+    expect(document.querySelector('[data-vesca-flask-count]')!.textContent).toBe('2');
+    expect(document.querySelector('[data-flask-buy]')).toBeNull();
+    rerender(<VescaPotionOffer language="en-US" elementId="fogo" flasks={0} onBuyFlask={async () => {}} onMake={() => true} onDismiss={() => {}} />);
+    const compra = document.querySelector('[data-flask-buy]')!;
+    expect(compra.textContent).toBe('x60');
+    expect(compra.querySelector('[data-credit-icon]')).not.toBeNull();
+    expect(compra.getAttribute('aria-label')).toBe('Buy flask (60 Credits)');
+  });
+  it('sem a prop `flasks` o modal é o de antes', () => {
+    render(<VescaPotionOffer language="pt-BR" elementId="fogo" onMake={() => true} onDismiss={() => {}} />);
+    expect(document.querySelector('[data-vesca-flasks]')).toBeNull();
   });
 });

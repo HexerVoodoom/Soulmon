@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, afterEach, vi } from 'vitest';
-import { cleanup, fireEvent, render } from '@testing-library/react';
+import { cleanup, fireEvent } from '@testing-library/react';
+import { render } from '../../test/renderTx';
 import { OficinaPrioridades, type PrioTask } from './OficinaPrioridades';
 
 afterEach(cleanup);

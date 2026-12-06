@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import type { Language } from '../../utils/i18n';
 import { sm2Button, sm2Text } from '../form/FormKit';
+import { tx } from '../../utils/i18n';
 
 /**
  * O CARTÃO DO CONVITE AO REFÚGIO — entra no slot de avisos da Home (fila
@@ -30,18 +31,16 @@ export function RefugeInviteCard({ language, onShown, onAccept, onDismiss }: {
         border: '1px solid var(--sm2-line)', backgroundColor: 'var(--sm2-surface)',
       }}
     >
-      <p style={{ ...sm2Text, margin: '0 0 4px', fontWeight: 600 }}>{isPt ? 'Um respiro?' : 'A breather?'}</p>
+      <p style={{ ...sm2Text, margin: '0 0 4px', fontWeight: 600 }}>{tx('Um respiro?', 'A breather?')}</p>
       <p style={{ ...sm2Text, margin: '0 0 10px' }}>
-        {isPt
-          ? 'Vou passar uns minutos no Refúgio, só respirando. Vem comigo.'
-          : "I'm spending a few minutes in the Refuge, just breathing. Come with me."}
+        {tx('Vou passar uns minutos no Refúgio, só respirando. Vem comigo.', "I'm spending a few minutes in the Refuge, just breathing. Come with me.")}
       </p>
       <div style={{ display: 'flex', gap: 8 }}>
         <button type="button" data-refugio-convite-dispensar style={{ ...sm2Button('outline'), flex: 1 }} onClick={onDismiss}>
-          {isPt ? 'Hoje não' : 'Not today'}
+          {tx('Hoje não', 'Not today')}
         </button>
         <button type="button" data-refugio-convite-aceitar style={{ ...sm2Button('primary'), flex: 1 }} onClick={onAccept}>
-          {isPt ? 'Respirar com o Soulmon' : 'Breathe with Soulmon'}
+          {tx('Respirar com o Soulmon', 'Breathe with Soulmon')}
         </button>
       </div>
     </section>

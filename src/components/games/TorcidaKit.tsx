@@ -37,6 +37,7 @@ import { PixelIcon } from '../ui/PixelIcon';
 import cargaVazio from '../../assets/icons/especial-carga-0-vazio.png';
 import cargaMeio from '../../assets/icons/especial-carga-1-meio.png';
 import cargaCheio from '../../assets/icons/especial-carga-2-cheio.png';
+import { tx } from '../../utils/i18n';
 
 /** Estado do cristal de carga pela fração da barra: vazio (0), meio (0 < r < 1), cheio (1 = especial pronto). */
 export function especialCargaArt(ratio: number): string {
@@ -205,13 +206,13 @@ export function TorcidaLayer({ onTap, active = true, isPt, children, style, masc
           <div style={{ position: 'relative' }}>
           {shout > 0 && (
             <span key={`b${shout}`} aria-hidden="true" data-cheer-bubble className="sm-cheer-bubble">
-              {isPt ? 'VAI!' : 'CHEER!'}
+              {tx('VAI!', 'CHEER!')}
             </span>
           )}
           <button
             type="button"
             onClick={() => { if (active) { onTap(); shoutNow(); } }}
-            aria-label={isPt ? 'Torcer pelo seu Soulmon' : 'Cheer for your Soulmon'}
+            aria-label={tx('Torcer pelo seu Soulmon', 'Cheer for your Soulmon')}
             data-torcida-button
             style={{ pointerEvents: 'auto', background: 'none', border: 'none', padding: 0, minWidth: 44, minHeight: 44, cursor: 'pointer', display: 'block' }}
           >
@@ -258,13 +259,13 @@ export function TorcidaGauge({ taps, onCheer, isPt, disabled = false, full = CHE
   bare?: boolean;
 }) {
   const ratio = full > 0 ? Math.min(1, Math.max(0, taps) / full) : cheerRatio(taps);
-  const label = isPt ? 'Torcida' : 'Cheer';
+  const label = tx('Torcida', 'Cheer');
   return (
     <div data-torcida-gauge data-torcida-ratio={ratio.toFixed(2)} style={{ display: 'flex', alignItems: 'center', gap: bare ? 2 : 10, flex: 'none' }}>
       <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
         {!bare && (
           <p style={{ ...sm2Hint, margin: 0 }} aria-live="polite">
-            {isPt ? 'Toque em qualquer lugar para torcer' : 'Tap anywhere to cheer'}
+            {tx('Toque em qualquer lugar para torcer', 'Tap anywhere to cheer')}
           </p>
         )}
         <PixelMeter ratio={ratio} tone="gold" height={bare ? 12 : 10} label={label} />
@@ -280,11 +281,11 @@ export function TorcidaGauge({ taps, onCheer, isPt, disabled = false, full = CHE
           type="button"
           disabled={disabled}
           onClick={onCheer}
-          aria-label={isPt ? 'Torcer pelo seu Soulmon' : 'Cheer for your Soulmon'}
+          aria-label={tx('Torcer pelo seu Soulmon', 'Cheer for your Soulmon')}
           data-torcida-button
           style={{ ...sm2Button('outline', disabled), minWidth: 88, minHeight: 44 }}
         >
-          {isPt ? 'Torcer!' : 'Cheer!'}
+          {tx('Torcer!', 'Cheer!')}
         </button>
       )}
     </div>

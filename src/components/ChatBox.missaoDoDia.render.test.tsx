@@ -4,7 +4,8 @@
  * sem olhar o conteúdo; sem rede e mensagem vazia NÃO contam; o toque na missão pede foco no campo (`focusRequest`).
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, fireEvent, act, cleanup } from '@testing-library/react';
+import { screen, fireEvent, act, cleanup } from '@testing-library/react';
+import { render } from '../test/renderTx';
 
 const aiFetch = vi.fn();
 vi.mock('../utils/aiClient', () => ({ aiFetch: (...a: unknown[]) => aiFetch(...a) }));

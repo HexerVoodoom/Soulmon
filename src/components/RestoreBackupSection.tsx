@@ -1,6 +1,7 @@
 import { useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { sm2Button, sm2Hint, sm2Text } from './form/FormKit';
 import type { Language } from '../utils/i18n';
+import { tx } from '../utils/i18n';
 import {
   listarCopiasDoAparelho, lerArquivoDeBackup, restaurarCopia,
   resumoDaCopia, origemDaCopia, dataDaCopia,
@@ -54,9 +55,7 @@ export function RestoreBackupSection({ language, reload }: RestoreBackupSectionP
     try { texto = await file.text(); } catch { /* arquivo ilegível cai no erro abaixo */ }
     const r = lerArquivoDeBackup(texto);
     if (!r.ok) {
-      setErro(isPt
-        ? 'Não reconhecemos este arquivo. Use o arquivo que o Soulmon baixou em “Baixar meus dados” ou no backup. Nada foi alterado.'
-        : 'We did not recognize this file. Use the file Soulmon downloaded from “Download my data” or from a backup. Nothing changed.');
+      setErro(tx('Não reconhecemos este arquivo. Use o arquivo que o Soulmon baixou em “Baixar meus dados” ou no backup. Nada foi alterado.', 'We did not recognize this file. Use the file Soulmon downloaded from “Download my data” or from a backup. Nothing changed.'));
       return;
     }
     setEscolhida(r.copia);
@@ -65,27 +64,19 @@ export function RestoreBackupSection({ language, reload }: RestoreBackupSectionP
 
   const mensagemDeFalha = (r: ResultadoRestauracao): string => {
     if (r === 'sem-rede') {
-      return isPt ? 'Conecte-se à internet para restaurar esta cópia.' : 'Connect to the internet to restore this copy.';
+      return tx('Conecte-se à internet para restaurar esta cópia.', 'Connect to the internet to restore this copy.');
     }
     if (r === 'excluida') {
-      return isPt
-        ? 'A conta deste aparelho foi excluída, então esta cópia não pode ser restaurada aqui. Nada foi alterado.'
-        : 'The account on this device was deleted, so this copy cannot be restored here. Nothing changed.';
+      return tx('A conta deste aparelho foi excluída, então esta cópia não pode ser restaurada aqui. Nada foi alterado.', 'The account on this device was deleted, so this copy cannot be restored here. Nothing changed.');
     }
     if (r === 'storage') {
       // O app congelou as gravações antes de gravar: só reabrindo.
-      return isPt
-        ? 'Sem espaço no aparelho. Libere espaço e abra o app de novo.'
-        : 'Your device is out of space. Free up space and reopen the app.';
+      return tx('Sem espaço no aparelho. Libere espaço e abra o app de novo.', 'Your device is out of space. Free up space and reopen the app.');
     }
     if (r === 'sem-copia') {
-      return isPt
-        ? 'Não há espaço neste aparelho para guardar o que você tem agora. Nada foi alterado. Libere espaço e tente de novo.'
-        : 'There is no room on this device to keep what you have now. Nothing changed. Free up space and try again.';
+      return tx('Não há espaço neste aparelho para guardar o que você tem agora. Nada foi alterado. Libere espaço e tente de novo.', 'There is no room on this device to keep what you have now. Nothing changed. Free up space and try again.');
     }
-    return isPt
-      ? 'Não conseguimos usar esta cópia. Nada foi alterado.'
-      : 'We could not use this copy. Nothing changed.';
+    return tx('Não conseguimos usar esta cópia. Nada foi alterado.', 'We could not use this copy. Nothing changed.');
   };
 
   const confirmar = async () => {
@@ -104,18 +95,18 @@ export function RestoreBackupSection({ language, reload }: RestoreBackupSectionP
     <div style={stackStyle}>
       {phase === 'closed' && (
         <button type="button" onClick={abrir} style={{ ...sm2Button('outline'), width: '100%' }}>
-          {isPt ? 'Restaurar backup' : 'Restore a backup'}
+          {tx('Restaurar backup', 'Restore a backup')}
         </button>
       )}
 
       {phase !== 'closed' && (
         <Panel>
-          <p style={{ ...sm2Text, fontWeight: 500 }}>{isPt ? 'Restaurar backup' : 'Restore a backup'}</p>
+          <p style={{ ...sm2Text, fontWeight: 500 }}>{tx('Restaurar backup', 'Restore a backup')}</p>
 
           {(phase === 'open' || (phase === 'working' && !escolhida)) && (
             <>
               {copias.length === 0 ? (
-                <p style={sm2Hint}>{isPt ? 'Ainda não há cópias neste aparelho.' : 'No copies on this device yet.'}</p>
+                <p style={sm2Hint}>{tx('Ainda não há cópias neste aparelho.', 'No copies on this device yet.')}</p>
               ) : (
                 <ul style={{ ...stackStyle, listStyle: 'none', margin: 0, padding: 0 }}>
                   {copias.map(c => {
@@ -127,10 +118,10 @@ export function RestoreBackupSection({ language, reload }: RestoreBackupSectionP
                         <button
                           type="button"
                           onClick={() => { setEscolhida(c); setErro(null); setPhase('confirm'); }}
-                          aria-label={`${isPt ? 'Escolher esta cópia' : 'Choose this copy'}: ${resumoDaCopia(c.state, isPt)}${data ? `, ${data}` : ''}`}
+                          aria-label={`${tx('Escolher esta cópia', 'Choose this copy')}: ${resumoDaCopia(c.state, isPt)}${data ? `, ${data}` : ''}`}
                           style={{ ...sm2Button('outline'), width: '100%' }}
                         >
-                          {isPt ? 'Escolher' : 'Choose'}
+                          {tx('Escolher', 'Choose')}
                         </button>
                       </li>
                     );
@@ -143,15 +134,15 @@ export function RestoreBackupSection({ language, reload }: RestoreBackupSectionP
                 accept="application/json,.json"
                 hidden
                 data-testid="restore-file-input"
-                aria-label={isPt ? 'Arquivo de backup' : 'Backup file'}
+                aria-label={tx('Arquivo de backup', 'Backup file')}
                 onChange={e => { void aoEscolherArquivo(e.target.files?.[0]); e.target.value = ''; }}
               />
               <div style={{ display: 'flex', flexDirection: 'column', gap: 4, marginTop: 4 }}>
                 <button type="button" onClick={() => fileRef.current?.click()} style={{ ...sm2Button('outline'), width: '100%' }}>
-                  {isPt ? 'Importar arquivo' : 'Import file'}
+                  {tx('Importar arquivo', 'Import file')}
                 </button>
                 <button type="button" onClick={fechar} style={{ ...sm2Button('quiet'), width: '100%' }}>
-                  {isPt ? 'Fechar' : 'Close'}
+                  {tx('Fechar', 'Close')}
                 </button>
               </div>
             </>
@@ -163,10 +154,8 @@ export function RestoreBackupSection({ language, reload }: RestoreBackupSectionP
               <p style={sm2Hint}>
                 {[dataDaCopia(escolhida.salvoEm, isPt), origemDaCopia(escolhida, isPt)].filter(Boolean).join(' · ')}
               </p>
-              <p role="alertdialog" aria-label={isPt ? 'Confirmar restauração' : 'Confirm restore'} style={sm2Text}>
-                {isPt
-                  ? 'Restaurar esta cópia? O que você tem agora fica guardado antes como cópia, e dá para voltar aqui.'
-                  : 'Restore this copy? What you have now is saved as a copy first, and you can bring it back here.'}
+              <p role="alertdialog" aria-label={tx('Confirmar restauração', 'Confirm restore')} style={sm2Text}>
+                {tx('Restaurar esta cópia? O que você tem agora fica guardado antes como cópia, e dá para voltar aqui.', 'Restore this copy? What you have now is saved as a copy first, and you can bring it back here.')}
               </p>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 4, marginTop: 4 }}>
                 <button
@@ -176,7 +165,7 @@ export function RestoreBackupSection({ language, reload }: RestoreBackupSectionP
                   autoFocus
                   style={{ ...sm2Button('outline', phase === 'working'), width: '100%' }}
                 >
-                  {phase === 'working' ? (isPt ? 'Restaurando…' : 'Restoring…') : (isPt ? 'Restaurar' : 'Restore')}
+                  {phase === 'working' ? tx('Restaurando…', 'Restoring…') : tx('Restaurar', 'Restore')}
                 </button>
                 <button
                   type="button"
@@ -184,7 +173,7 @@ export function RestoreBackupSection({ language, reload }: RestoreBackupSectionP
                   disabled={phase === 'working'}
                   style={{ ...sm2Button('quiet'), width: '100%' }}
                 >
-                  {isPt ? 'Cancelar' : 'Cancel'}
+                  {tx('Cancelar', 'Cancel')}
                 </button>
               </div>
             </>

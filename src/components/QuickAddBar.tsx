@@ -29,6 +29,7 @@ import { InfoTip } from './ui/InfoTip';
 import { Field, sm2Text } from './form/FormKit';
 import { sm2Tag } from './TaskMeta';
 import type { Language } from '../utils/i18n';
+import { tx } from '../utils/i18n';
 
 interface QuickAddBarProps {
   language: Language;
@@ -92,17 +93,15 @@ export function QuickAddBar({ language, onCommit }: QuickAddBarProps) {
             value={texto}
             onChange={e => { setTexto(e.target.value); setRecusado(false); }}
             onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); gravar(); } }}
-            placeholder={isPt ? 'Anotar numa linha…' : 'Capture in one line…'}
-            aria-label={isPt
-              ? 'Anotar uma tarefa ou hábito numa linha'
-              : 'Capture a task or habit in one line'}
+            placeholder={tx('Anotar numa linha…', 'Capture in one line…')}
+            aria-label={tx('Anotar uma tarefa ou hábito numa linha', 'Capture a task or habit in one line')}
           />
         </div>
         <button
           type="button"
           onClick={gravar}
           disabled={!podeGravar}
-          aria-label={isPt ? 'Adicionar' : 'Add'}
+          aria-label={tx('Adicionar', 'Add')}
           /* ÍCONE PELADO (regra do dono; canvas Home, achado 12): `add` 24 em
              ciano, alvo 48, sem caixa — era uma placa `primary-fill` em volta
              do glifo. Inativo = `muted`, nunca opacidade. */
@@ -134,9 +133,7 @@ export function QuickAddBar({ language, onCommit }: QuickAddBarProps) {
           vermelho é a cor da cobrança e não entra aqui. */}
       {recusado && (
         <p role="alert" style={{ ...sm2Text, marginTop: 8 }}>
-          {isPt
-            ? 'Não coube agora — você chegou ao limite de itens.'
-            : "That didn't fit — you've reached your item limit."}
+          {tx('Não coube agora — você chegou ao limite de itens.', "That didn't fit — you've reached your item limit.")}
         </p>
       )}
 
@@ -147,7 +144,7 @@ export function QuickAddBar({ language, onCommit }: QuickAddBarProps) {
           divergiriam em silêncio na primeira mudança do parser.
           I13 (02/10/2026): o disclosure "Atalhos ▾" virou o `InfoTip` padrão. */}
       <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-        <InfoTip language={language} label={isPt ? 'Atalhos' : 'Shortcuts'} align="right">
+        <InfoTip language={language} label={tx('Atalhos', 'Shortcuts')} align="right">
           {quickAddHint(isPt ? 'pt-BR' : 'en')}
         </InfoTip>
       </div>

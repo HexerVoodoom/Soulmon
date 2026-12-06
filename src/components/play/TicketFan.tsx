@@ -5,6 +5,7 @@ import { EnergyCost } from '../ui/EnergyCost';
 import { BotaoEspecial } from '../ui/BotaoEspecial';
 import { sm2Hint } from '../form/FormKit';
 import ticketImg from '../../assets/soulmon/hud/ticket-minigame.png';
+import { tx } from '../../utils/i18n';
 
 /**
  * 🎫 Tickets dos minijogos (09/11/2026; regra: `utils/funTickets.ts`).
@@ -33,8 +34,9 @@ export function TicketCost({ amount = 1, size = 30 }: { amount?: number; size?: 
 }
 
 /** Há ticket a gastar na rodada que começa? Provido pelo AreaView em volta dos jogos do Salão; `ResultScreen` lê para o "x1". */
-export const FunTicketCostContext = createContext(false);
-export const useFunTicketCost = (): boolean => useContext(FunTicketCostContext);
+/** `false` = sem custo; `true` = 1 ticket; `'energy'` = 1 energia (tickets ocultos, S46). */
+export const FunTicketCostContext = createContext<boolean | 'energy'>(false);
+export const useFunTicketCost = (): boolean | 'energy' => useContext(FunTicketCostContext);
 
 /**
  * Os tickets em posse, FORA do modal, por cima da cena, na frente do NPC (pedido do dono, 09/11/2026): um leque quase em PÉ, aberto a
@@ -121,7 +123,7 @@ export function TicketPanel({ language, status, onBuy }: { language: Language; s
     ? null // a linha "1 energia = 3 tickets" saiu a pedido do dono (18/11/2026): o botão já mostra o custo
     : st.buyRefusal === 'has-tickets'
       ? null // a dica "você ainda tem tickets de sobra" saiu a pedido do dono (18/11/2026)
-      : (isPt ? 'Sem energia para comprar tickets agora. A energia volta com o tempo; que tal uma tarefa, o Ateliê da Mente ou o Refúgio?' : 'No energy to buy tickets right now. Energy comes back over time; how about a task, the Mind Atelier or the Refuge?');
+      : tx('Sem energia para comprar tickets agora. A energia volta com o tempo; que tal uma tarefa, o Ateliê da Mente ou o Refúgio?', 'No energy to buy tickets right now. Energy comes back over time; how about a task, the Mind Atelier or the Refuge?');
   return (
     <section data-fun-tickets={st.count} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}>
       <p className="sm2-num" data-fun-tickets-count style={{ margin: 0, fontWeight: 600 }}>

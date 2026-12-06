@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
-import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, waitFor } from '@testing-library/react';
+import { render } from '../../test/renderTx';
 import { FocusBoard } from './FocusBoard';
 import { STORAGE_KEYS } from '../../utils/storageKeys';
 

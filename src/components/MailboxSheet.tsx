@@ -15,6 +15,7 @@ import {
 import type { Language } from '../utils/i18n';
 import type { GuildLetterResult } from '../hooks/useMailbox';
 import '../styles/lazy/MailboxSheet.css';
+import { tx } from '../utils/i18n';
 
 /**
  * A CAIXA DE CARTAS do Papus (§246), aberta pelo ícone de carta da Home. Folha padrão de NPC (`AreaSheet`): o Papus aparece GRANDE, por cima da folha e por fora, com a fala (pedido do dono, 08/11/2026: "o NPC tem que aparecer grande, em cima, por fora"); as confirmações seguem `ModalSheet`.
@@ -48,7 +49,7 @@ export function MailboxSheet({ open, language, mail, onClose, onOpenLetter, onCl
   const [confirmar, setConfirmar] = useState<MailItem | null>(null);
   const [resumo, setResumo] = useState<MailGrant[] | null>(null);
 
-  const falhou = () => toast(isPt ? 'Sem conexão. Nada foi alterado.' : 'No connection. Nothing was changed.');
+  const falhou = () => toast(tx('Sem conexão. Nada foi alterado.', 'No connection. Nothing was changed.'));
   const rodar = async (fn: () => Promise<void>) => {
     if (ocupado) return;
     setOcupado(true);
@@ -72,29 +73,29 @@ export function MailboxSheet({ open, language, mail, onClose, onOpenLetter, onCl
     const g = await onClaim(m.mid);
     toast(g.length
       ? (isPt ? `Resgatado: ${rewardText(sumGrants(g), true)}.` : `Claimed: ${rewardText(sumGrants(g), false)}.`)
-      : (isPt ? 'Essa carta já foi resgatada.' : 'This letter was already claimed.'));
+      : tx('Essa carta já foi resgatada.', 'This letter was already claimed.'));
   });
   const responder = (m: MailItem, decline: boolean) => rodar(async () => {
     const r = await onAnswerInvite!(m, decline);
     if (aberta === m.mid) setAberta(null);
-    toast(r === 'accepted' ? (isPt ? 'Agora vocês são amigos.' : 'You are now friends.')
-      : r === 'declined' ? (isPt ? 'Convite recusado.' : 'Invite declined.')
-      : (isPt ? 'Esse convite não existe mais.' : 'That invite is gone.'));
+    toast(r === 'accepted' ? tx('Agora vocês são amigos.', 'You are now friends.')
+      : r === 'declined' ? tx('Convite recusado.', 'Invite declined.')
+      : tx('Esse convite não existe mais.', 'That invite is gone.'));
   });
   const entrarNoCla = (m: MailItem) => rodar(async () => {
     const r = await onJoinGuild!(m);
     if (r !== 'full' && r !== 'error' && r !== 'locked' && aberta === m.mid) setAberta(null);
-    toast(r === 'joined' ? (isPt ? 'Bem-vindo ao clã! Ele está no Salão.' : 'Welcome to the clan! It is in the Clan Hall.')
-      : r === 'alreadyIn' ? (isPt ? 'Você já está num clã.' : 'You are already in a clan.')
-      : r === 'full' ? (isPt ? 'Esse clã está cheio agora.' : 'That clan is full right now.')
-      : r === 'gone' ? (isPt ? 'Esse convite não existe mais.' : 'That invite is gone.')
-      : r === 'locked' ? (isPt ? 'Ainda não dá para entrar num clã por aqui.' : 'You cannot join a clan from here yet.')
-      : (isPt ? 'Não deu certo agora. Tente de novo mais tarde.' : 'That did not work right now. Try again later.'));
+    toast(r === 'joined' ? tx('Bem-vindo ao clã! Ele está no Salão.', 'Welcome to the clan! It is in the Clan Hall.')
+      : r === 'alreadyIn' ? tx('Você já está num clã.', 'You are already in a clan.')
+      : r === 'full' ? tx('Esse clã está cheio agora.', 'That clan is full right now.')
+      : r === 'gone' ? tx('Esse convite não existe mais.', 'That invite is gone.')
+      : r === 'locked' ? tx('Ainda não dá para entrar num clã por aqui.', 'You cannot join a clan from here yet.')
+      : tx('Não deu certo agora. Tente de novo mais tarde.', 'That did not work right now. Try again later.'));
   });
   const recusarCla = (m: MailItem) => rodar(async () => {
     await onDelete(m.mid, false);
     if (aberta === m.mid) setAberta(null);
-    toast(isPt ? 'Convite recusado.' : 'Invite declined.');
+    toast(tx('Convite recusado.', 'Invite declined.'));
   });
   const deletar = (m: MailItem) => rodar(async () => {
     if (hasPendingReward(m)) { setConfirmar(m); return; }
@@ -108,13 +109,13 @@ export function MailboxSheet({ open, language, mail, onClose, onOpenLetter, onCl
   });
   const resgatarTudo = () => rodar(async () => {
     const g = await onClaimAll();
-    if (g.length) setResumo(g); else toast(isPt ? 'Não há nada a resgatar.' : 'Nothing to claim.');
+    if (g.length) setResumo(g); else toast(tx('Não há nada a resgatar.', 'Nothing to claim.'));
   });
   const excluirLidas = () => rodar(async () => {
     const n = await onDeleteRead();
     toast(n > 0
       ? (isPt ? `${n} ${n === 1 ? 'carta apagada' : 'cartas apagadas'}.` : `${n} ${n === 1 ? 'letter' : 'letters'} deleted.`)
-      : (isPt ? 'Nenhuma carta lida para apagar.' : 'No read letters to delete.'));
+      : tx('Nenhuma carta lida para apagar.', 'No read letters to delete.'));
   });
 
   const temItem = mail.some(hasPendingReward);
@@ -130,19 +131,19 @@ export function MailboxSheet({ open, language, mail, onClose, onOpenLetter, onCl
       <AreaSheet
         moldura="correio"
         open={open}
-        title={isPt ? 'Caixa de cartas' : 'Mailbox'}
-        closeLabel={isPt ? 'Fechar' : 'Close'}
+        title={tx('Caixa de cartas', 'Mailbox')}
+        closeLabel={tx('Fechar', 'Close')}
         onClose={onClose}
         language={language}
         npcArt={NPC_MENSAGEIRO_ART}
-        npcVoice={{ name: 'Papus', line: isPt ? 'As cartas dos últimos dias. As sem item somem em 3 dias.' : 'The last few days of letters. Ones without an item vanish in 3 days.' }}
+        npcVoice={{ name: 'Papus', line: tx('As cartas dos últimos dias. As sem item somem em 3 dias.', 'The last few days of letters. Ones without an item vanish in 3 days.') }}
         footer={(
           <div data-mail-footer data-correio-acoes>
             <BotaoEspecial data-mail-claim-all disabled={!temItem || ocupado} onClick={() => void resgatarTudo()}>
-              {isPt ? 'Resgatar tudo' : 'Claim all'}
+              {tx('Resgatar tudo', 'Claim all')}
             </BotaoEspecial>
             <CtaTextButton data-mail-delete-read surface="escuro" width="full" disabled={!temLida || ocupado} onClick={() => void excluirLidas()}>
-              {isPt ? 'Excluir todas lidas' : 'Delete all read'}
+              {tx('Excluir todas lidas', 'Delete all read')}
             </CtaTextButton>
           </div>
         )}
@@ -151,7 +152,7 @@ export function MailboxSheet({ open, language, mail, onClose, onOpenLetter, onCl
           {mail.length === 0 && (
             <div className="sm2-correio-vazio">
               <span className="sm2-correio-vazio__icone" aria-hidden="true" />
-              <p data-mail-empty>{isPt ? 'Nenhuma carta por enquanto.' : 'No letters for now.'}</p>
+              <p data-mail-empty>{tx('Nenhuma carta por enquanto.', 'No letters for now.')}</p>
             </div>
           )}
 
@@ -163,7 +164,7 @@ export function MailboxSheet({ open, language, mail, onClose, onOpenLetter, onCl
                 <button type="button" className="sm2-correio-envelope" data-nova={nova ? '' : undefined} aria-haspopup="dialog" onClick={() => abrirCarta(m)}>
                   <span data-mail-new={nova ? 'true' : 'false'} className="sm2-correio-envelope__lacre" aria-hidden="true" />
                   <span className="sm2-correio-envelope__titulo">
-                    {mailTitle(m, isPt)}{nova ? <span style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)' }}>{isPt ? ' (nova)' : ' (new)'}</span> : null}
+                    {mailTitle(m, isPt)}{nova ? <span style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)' }}>{tx(' (nova)', ' (new)')}</span> : null}
                   </span>
                   {item && <Icon name="volunteer_activism" size={20} tone="inherit" />}
                   <span className="sm2-correio-envelope__selo" aria-hidden="true">
@@ -196,13 +197,13 @@ export function MailboxSheet({ open, language, mail, onClose, onOpenLetter, onCl
 
       {/* Confirmação: carta com item NÃO resgatado. Escolha padrão = não apagar (o fundo não fecha). */}
       <ModalSheet open={confirmar !== null} placement="center" dismissOnBackdrop={false}
-        title={isPt ? 'Apagar sem resgatar?' : 'Delete without claiming?'} onClose={() => setConfirmar(null)} language={language}
+        title={tx('Apagar sem resgatar?', 'Delete without claiming?')} onClose={() => setConfirmar(null)} language={language}
         footer={confirmar && (
           <div data-mail-confirm style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             <button type="button" disabled={ocupado} onClick={() => { const m = confirmar; setConfirmar(null); void resgatar(m); }}
-              style={{ ...sm2Button('primary', ocupado, 'sm', { wide: true }), width: '100%' }}>{isPt ? 'Resgatar' : 'Claim'}</button>
+              style={{ ...sm2Button('primary', ocupado, 'sm', { wide: true }), width: '100%' }}>{tx('Resgatar', 'Claim')}</button>
             <button type="button" data-mail-delete-anyway disabled={ocupado} onClick={() => void deletarMesmoAssim(confirmar)}
-              style={{ ...sm2Button('quiet', ocupado, 'sm', { wide: true }), width: '100%', color: 'var(--sm2-danger-ink)' }}>{isPt ? 'Apagar mesmo assim' : 'Delete anyway'}</button>
+              style={{ ...sm2Button('quiet', ocupado, 'sm', { wide: true }), width: '100%', color: 'var(--sm2-danger-ink)' }}>{tx('Apagar mesmo assim', 'Delete anyway')}</button>
           </div>
         )}>
         {confirmar && (
@@ -215,14 +216,14 @@ export function MailboxSheet({ open, language, mail, onClose, onOpenLetter, onCl
       </ModalSheet>
 
       {/* O pop-up do "Resgatar tudo": tudo o que saiu, e o total. */}
-      <ModalSheet open={resumo !== null} placement="center" title={isPt ? 'Resgatado!' : 'Claimed!'} onClose={() => setResumo(null)} language={language}
+      <ModalSheet open={resumo !== null} placement="center" title={tx('Resgatado!', 'Claimed!')} onClose={() => setResumo(null)} language={language}
         footer={<button type="button" data-mail-summary-ok onClick={() => setResumo(null)} style={{ ...sm2Button('primary', false, 'sm', { wide: true }), width: '100%' }}>Ok</button>}>
         {resumo && (
           <div data-mail-summary style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             <ul style={{ ...sm2Text, margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 6 }}>
               {resumo.map(g => (
                 <li key={g.mid} style={{ display: 'flex', justifyContent: 'space-between', gap: 12 }}>
-                  <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{(isPt ? g.titlePt : g.titleEn) || (isPt ? 'Carta' : 'Letter')}</span>
+                  <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{(isPt ? g.titlePt : g.titleEn) || tx('Carta', 'Letter')}</span>
                   <span style={{ flex: 'none' }}>{rewardText(g, isPt)}</span>
                 </li>
               ))}

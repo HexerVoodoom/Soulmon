@@ -1,5 +1,5 @@
 import { ModalSheet, sm2Button, sm2Text } from './form/FormKit';
-import { resolveLanguage, type Language } from '../utils/i18n';
+import { resolveLanguage, type Language, tx } from '../utils/i18n';
 import { readLocal } from '../utils/safeStorage';
 import { STORAGE_KEYS } from '../utils/storageKeys';
 
@@ -44,10 +44,10 @@ export function ConfirmDialog({
            (canvas Conta `RefazerRitual`): cancelar é saída, nunca `quiet`. */
         <div className="sm2-conta-two">
           <button type="button" onClick={onClose} style={sm2Button('outline')}>
-            {cancelLabel ?? (isPt ? 'Cancelar' : 'Cancel')}
+            {cancelLabel ?? tx('Cancelar', 'Cancel')}
           </button>
           <button type="button" onClick={onConfirm} style={confirmStyle}>
-            {confirmLabel ?? (isPt ? 'Confirmar' : 'Confirm')}
+            {confirmLabel ?? tx('Confirmar', 'Confirm')}
           </button>
         </div>
       }

@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi } from 'vitest';
-import { render, fireEvent, screen, cleanup } from '@testing-library/react';
+import { fireEvent, screen, cleanup } from '@testing-library/react';
+import { render } from '../../test/renderTx';
 import { afterEach } from 'vitest';
 import { EditHomeScreen } from './EditHomeScreen';
 import { HOME_SKINS_VISIVEIS } from '../../utils/homeSkin';

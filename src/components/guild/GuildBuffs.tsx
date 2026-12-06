@@ -6,6 +6,7 @@ import { InfoTip } from '../ui/InfoTip';
 
 import { sm2Button } from '../form/FormKit';
 import { formatarData, localeAtivo } from '../../utils/formato';
+import { tx } from '../../utils/i18n';
 /**
  * Os BUFFS DO CLÃ (10/11/2026; substituem a Loja do clã, aposentada). O tesouro é um número do CLÃ (nunca por pessoa);
  * cada Buff vale para a roda inteira por 7 dias. Quem compra é o anfitrião (`euPosso`); os outros só veem o que está ativo.
@@ -22,7 +23,7 @@ export function GuildBuffs({ casa, language, ocupado, now, onComprar }: {
       <div className="sm2-guild-secHd">
         <h3 className="sm2-stats-lab">{buffText(language, 'titulo')}</h3>
         {/* O texto explicativo sai da tela e vai para o "i". */}
-        <InfoTip language={language} label={language === 'pt-BR' ? 'Como os Buffs funcionam' : 'How Buffs work'} style={{ minHeight: 28 }}>{buffText(language, 'linha', { dias: BUFF_DIAS })}</InfoTip>
+        <InfoTip language={language} label={tx('Como os Buffs funcionam', 'How Buffs work')} style={{ minHeight: 28 }}>{buffText(language, 'linha', { dias: BUFF_DIAS })}</InfoTip>
       </div>
       {saldo !== null && (
         <p className="sm2-lib-s" style={{ margin: 0, display: 'flex', gap: 6, alignItems: 'center' }} data-buffs-saldo>

@@ -4,6 +4,7 @@
  * sem contagem que apressa (`copy.semFomo`), sem palavra de sorte.
  */
 import type { EquipSlot, EquipAttr, EquipRefusal } from './equipment';
+import { tx } from './i18n';
 
 export interface EquipCopy { readonly pt: string; readonly en: string }
 
@@ -30,12 +31,10 @@ export function itemName(slot: EquipSlot, tier: 1 | 2 | 3, isPt: boolean): strin
 /** O motivo da recusa, neutro (sem culpa, sem pressa). */
 export function refusalText(r: EquipRefusal, isPt: boolean): string {
   switch (r) {
-    case 'no-funds': return isPt ? 'Ainda faltam Bits. Eles chegam jogando.' : 'Not enough Bits yet. They come from playing.';
-    case 'no-fragments': return isPt ? 'Ainda faltam fragmentos. Eles vêm das descidas completas da Fenda.' : 'Not enough fragments yet. They come from completed Endless Rift runs.';
-    case 'backpack-full': return isPt
-      ? 'Os Arquivos estão cheios. Equipar uma peça no lugar de outra não ocupa espaço novo; o talento Bolsa com alça abre mais lugar.'
-      : 'Files are full. Equipping a piece in place of another takes no new room; the Strapped pouch talent opens more.';
-    case 'already-owned': return isPt ? 'Você já tem este.' : 'You already have this one.';
-    default: return isPt ? 'Este item não está à venda.' : 'This item is not for sale.';
+    case 'no-funds': return tx('Ainda faltam Bits. Eles chegam jogando.', 'Not enough Bits yet. They come from playing.');
+    case 'no-fragments': return tx('Ainda faltam fragmentos. Eles vêm das descidas completas da Fenda.', 'Not enough fragments yet. They come from completed Endless Rift runs.');
+    case 'backpack-full': return tx('Os Arquivos estão cheios. Equipar uma peça no lugar de outra não ocupa espaço novo; o talento Bolsa com alça abre mais lugar.', 'Files are full. Equipping a piece in place of another takes no new room; the Strapped pouch talent opens more.');
+    case 'already-owned': return tx('Você já tem este.', 'You already have this one.');
+    default: return tx('Este item não está à venda.', 'This item is not for sale.');
   }
 }

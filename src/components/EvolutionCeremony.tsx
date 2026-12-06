@@ -14,6 +14,7 @@ import { SCENE_BG } from '../utils/fxPackArt';
 import { EVOLUCAO_ART } from '../utils/criacaoEvolucaoArt';
 import { quadroDaTira } from './OnboardingOvo';
 import { formatarData, localeAtivo } from '../utils/formato';
+import { tx } from '../utils/i18n';
 
 /**
  * EvolutionCeremony — a TRANSFORMAÇÃO que fecha o cristal da evolução.
@@ -157,7 +158,7 @@ export function EvolutionCeremony({
     return formatarData(ok, { dateStyle: 'long' }, localeAtivo(isPt));
   }, [reachedAt, isPt]);
 
-  const titulo = isPt ? 'Evolução' : 'Evolution';
+  const titulo = tx('Evolução', 'Evolution');
   const cristalVisivel = phase === 'despede' || phase === 'carrega' || phase === 'racha';
   const tira = phase === 'racha' ? EVOLUCAO_ART.cracks : EVOLUCAO_ART.build;
   const temFragmentos = fragmentsSpent !== undefined && fragmentsSpent > 0;
@@ -285,7 +286,7 @@ export function EvolutionCeremony({
           }}>
             <img data-cer-card-from src={fromSprite} alt="" style={{ ...pixel, left: '19.76%', top: '18.2%', width: '10%', height: 'auto', transform: 'translate(-50%,-50%)' }} />
             <img data-cer-card-to src={toSprite} alt="" style={{ ...pixel, left: '80.16%', top: '18.2%', width: '10%', height: 'auto', transform: 'translate(-50%,-50%)' }} />
-            <p style={{ ...ritualLabel, letterSpacing: '.1em', margin: 0 }}>{isPt ? 'EVOLUIU PARA' : 'EVOLVED INTO'}</p>
+            <p style={{ ...ritualLabel, letterSpacing: '.1em', margin: 0 }}>{tx('EVOLUIU PARA', 'EVOLVED INTO')}</p>
             <h1 style={{
               fontFamily: 'var(--sm2-font-display)', fontSize: 'var(--sm2-text-xl)', fontWeight: 600,
               lineHeight: 'var(--sm2-leading-title)', color: 'var(--sm2-ink)', margin: 0, padding: '0 18%',
@@ -293,12 +294,12 @@ export function EvolutionCeremony({
           </div>
         ) : (
           <>
-            <p style={{ ...ritualLabel, letterSpacing: '.1em', margin: 0 }}>{isPt ? 'EVOLUINDO' : 'EVOLVING'}</p>
+            <p style={{ ...ritualLabel, letterSpacing: '.1em', margin: 0 }}>{tx('EVOLUINDO', 'EVOLVING')}</p>
             {/* Sem "…" (revisão 03/11/2026): uma frase calma enquanto o cristal trabalha. */}
             <h1 style={{
               fontFamily: 'var(--sm2-font-display)', fontSize: 'var(--sm2-text-lg, 18px)', fontWeight: 600,
               lineHeight: 'var(--sm2-leading-title)', color: 'var(--sm2-muted)', margin: 0,
-            }}>{isPt ? 'Algo está mudando' : 'Something is changing'}</h1>
+            }}>{tx('Algo está mudando', 'Something is changing')}</h1>
           </>
         )}
         {/* Data e fragmentos numa linha só (REGISTRO §153: os Fragmentos de Alma são USADOS aqui, ditos uma vez). */}
@@ -322,7 +323,7 @@ export function EvolutionCeremony({
         {done ? (
           <CtaButton width="auto" data-cer-close onClick={onClose} style={{ minWidth: 260, marginTop: 6 }}>
             {/* Copy §3.2: a mesma saída relacional do `MilestoneCeremony`. */}
-            {isPt ? 'Seguimos juntos' : 'We keep going together'}
+            {tx('Seguimos juntos', 'We keep going together')}
           </CtaButton>
         ) : (
           <span aria-busy="true" style={{ display: 'block', minHeight: 48, marginTop: 6 }} />

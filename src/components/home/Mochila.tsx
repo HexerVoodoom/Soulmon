@@ -151,7 +151,7 @@ export function Mochila({
   const emoldurado = useMolduraAtiva() && MOLDURA_MODAL;
   const [aba, setAba] = useState<MochilaAbaVista>('comida');
   const [selecionado, setSelecionado] = useState<string | null>(null);
-  const [fantasma, setFantasma] = useState<{ emoji: string; x: number; y: number; icone?: ReactNode } | null>(null);
+  const [fantasma, setFantasma] = useState<{ emoji: string; x: number; y: number; icone?: ReactNode; disquete?: boolean } | null>(null);
   const arrastoRef = useRef<Arrasto | null>(null);
   /** O `click` que o navegador dispara depois de um arrasto NÃO é um toque. */
   const engolirCliqueRef = useRef(false);
@@ -276,7 +276,7 @@ export function Mochila({
         a.ativo = true;
       }
       if (ev.cancelable) ev.preventDefault();
-      setFantasma({ emoji: a.emoji, x, y, icone: inerte?.icone });
+      setFantasma({ emoji: a.emoji, x, y, icone: inerte?.icone, disquete: !a.inerte && ehDisquete(a.emoji) });
       if (a.inerte) return;
       const alvo = petTargetRef.current?.getBoundingClientRect();
       const sobre = !!alvo && pontoSobre(x, y, alvo);
@@ -578,10 +578,18 @@ export function Mochila({
       {fantasma && (
         <span
           className="sm3-fantasma"
+          data-disquete={fantasma.disquete || undefined}
           aria-hidden="true"
           style={{ left: fantasma.x, top: fantasma.y }}
         >
-          {fantasma.icone ?? (ITEM_ART[fantasma.emoji] && <img src={ITEM_ART[fantasma.emoji]} alt="" width={52} height={52} draggable={false} />)}
+          {/* Comida arrasta o DISQUETE inteiro (slot + arte), igual ao item da lista; o resto leva só a arte. */}
+          {fantasma.disquete ? (
+            <span className="sm3-item-slot" data-disquete>
+              <span className="sm3-item-arte" data-premium={isPremiumKey(fantasma.emoji) || undefined} data-reduce={isReduceChipKey(fantasma.emoji) || undefined}>
+                {ITEM_ART[fantasma.emoji] ? <img src={ITEM_ART[fantasma.emoji]} alt="" width={32} height={32} draggable={false} /> : dishIdOfKey(fantasma.emoji) ? dishById(dishIdOfKey(fantasma.emoji) ?? '')?.icon : null}
+              </span>
+            </span>
+          ) : (fantasma.icone ?? (ITEM_ART[fantasma.emoji] && <img src={ITEM_ART[fantasma.emoji]} alt="" width={52} height={52} draggable={false} />))}
         </span>
       )}
     </div>

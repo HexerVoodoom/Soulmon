@@ -6,7 +6,8 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { render, act, fireEvent, cleanup } from '@testing-library/react';
+import { act, fireEvent, cleanup } from '@testing-library/react';
+import { render } from '../test/renderTx';
 import { installDomGlobals } from '../test/renderEnv';
 import { GameStateProvider, useGameState } from '../contexts/GameStateContext';
 import { STORAGE_KEYS } from '../utils/storageKeys';

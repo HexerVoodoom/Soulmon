@@ -5,6 +5,7 @@ import { sm2Button, sm2Hint, sm2Text, Chip, CheckRow, ModalSheet } from '../form
 import { recommendStarterSet } from '../../utils/recommend';
 import { activitiesFromCatalogChoice, withoutExisting } from '../../utils/catalogChoice';
 import { ACTIVITY_CATALOG } from '../../data/activityCatalog';
+import { tx } from '../../utils/i18n';
 import {
   LIFE_AREA_LABEL, LIFE_AREAS,
   STRUGGLE_LABEL, type StruggleId,
@@ -66,18 +67,18 @@ export function CatalogOnboardingFlow({ language = 'en-US', onComplete, existing
 
   /* C9: "o que você quer melhorar" → "Definir metas" / "Set goals". */
   const titles: Record<Step, string> = {
-    areas: isPt ? 'Definir metas' : 'Set goals',
-    struggles: isPt ? 'O que mais te trava?' : "What's holding you back most?",
-    strengths: isPt ? 'O que já é forte em você?' : "What's already a strength?",
-    starter: isPt ? 'Adicionar tarefas à lista' : 'Add tasks to list',
+    areas: tx('Definir metas', 'Set goals'),
+    struggles: tx('O que mais te trava?', "What's holding you back most?"),
+    strengths: tx('O que já é forte em você?', "What's already a strength?"),
+    starter: tx('Adicionar tarefas à lista', 'Add tasks to list'),
   };
   /* C10: mínimo 1 em cada escolha (áreas, travas, forças); C11: no ponto de
      partida, ao menos 1 meta assumida antes de avançar. */
   const subtitles: Record<Step, string> = {
-    areas: isPt ? 'Escolha de 1 a 3.' : 'Pick 1 to 3.',
-    struggles: isPt ? 'Escolha de 1 a 3.' : 'Pick 1 to 3.',
-    strengths: isPt ? 'Escolha de 1 a 3.' : 'Pick 1 to 3.',
-    starter: isPt ? 'Marque o que você quer fazer.' : 'Check what you want to do.',
+    areas: tx('Escolha de 1 a 3.', 'Pick 1 to 3.'),
+    struggles: tx('Escolha de 1 a 3.', 'Pick 1 to 3.'),
+    strengths: tx('Escolha de 1 a 3.', 'Pick 1 to 3.'),
+    starter: tx('Marque o que você quer fazer.', 'Check what you want to do.'),
   };
 
   const canAdvance =
@@ -111,7 +112,7 @@ export function CatalogOnboardingFlow({ language = 'en-US', onComplete, existing
       aria-disabled={!canAdvance || undefined}
       style={{ ...sm2Button('primary', !canAdvance), width: '100%' }}
     >
-      {isPt ? 'Continuar' : 'Continue'}
+      {tx('Continuar', 'Continue')}
     </button>
   ) : (
     <button
@@ -120,7 +121,7 @@ export function CatalogOnboardingFlow({ language = 'en-US', onComplete, existing
       aria-disabled={!canAdvance || undefined}
       style={{ ...sm2Button('primary', !canAdvance), width: '100%' }}
     >
-      {isPt ? 'Confirmar' : 'Confirm'}
+      {tx('Confirmar', 'Confirm')}
     </button>
   );
 
@@ -142,9 +143,7 @@ export function CatalogOnboardingFlow({ language = 'en-US', onComplete, existing
         /* C9: em uma linha, o benefício de engajar — descreve o mecanismo,
            sem veredito sobre a pessoa (bíblia §17). */
         <p style={{ ...sm2Text, margin: 0 }} data-goal-why>
-          {isPt
-            ? 'O que você definir vira sua lista do dia — cada uma concluída alimenta seu Soulmon.'
-            : 'What you set becomes your daily list — each one you finish feeds your Soulmon.'}
+          {tx('O que você definir vira sua lista do dia — cada uma concluída alimenta seu Soulmon.', 'What you set becomes your daily list — each one you finish feeds your Soulmon.')}
         </p>
       )}
       <p style={sm2Hint}>{subtitles[step]}</p>
@@ -205,7 +204,7 @@ export function CatalogOnboardingFlow({ language = 'en-US', onComplete, existing
             );
           })}
           {starterSet.length === 0 && (
-            <p style={sm2Text}>{isPt ? 'Sem sugestões — você pode ir direto ao catálogo depois.' : 'No suggestions — you can browse the catalog later.'}</p>
+            <p style={sm2Text}>{tx('Sem sugestões — você pode ir direto ao catálogo depois.', 'No suggestions — you can browse the catalog later.')}</p>
           )}
         </div>
       )}

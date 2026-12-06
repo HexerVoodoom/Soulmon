@@ -14,6 +14,7 @@ import { usePrefersReducedMotion } from '../ui/Viewport';
 import { getSpriteForStage } from '../../utils/sprites';
 import { petScaleStyle } from '../../utils/spriteScale';
 import { ATELIE_SCENE_SUAVE, MINI_FX } from '../../utils/visorScenes';
+import { tx } from '../../utils/i18n';
 import {
   areAdjacent, canStep, validateZip, zipBits, zipForLevel, ZIP_MAX_BITS, type ZipPuzzle,
 } from '../../utils/mente/zip';
@@ -126,7 +127,7 @@ export function ZipGame({ language, evolutionStage, demoCharacterId, onEarnPoint
     const n = numberAt.get(c);
     const pos = isPt ? `Linha ${Math.floor(c / size) + 1}, coluna ${(c % size) + 1}` : `Row ${Math.floor(c / size) + 1}, column ${(c % size) + 1}`;
     const num = n != null ? (isPt ? `, número ${n}` : `, number ${n}`) : '';
-    const st = head === c ? (isPt ? ', ponta do caminho' : ', path end') : order.has(c) ? (isPt ? ', no caminho' : ', on the path') : (isPt ? ', livre' : ', empty');
+    const st = head === c ? tx(', ponta do caminho', ', path end') : order.has(c) ? tx(', no caminho', ', on the path') : tx(', livre', ', empty');
     return pos + num + st;
   };
 
@@ -144,7 +145,7 @@ export function ZipGame({ language, evolutionStage, demoCharacterId, onEarnPoint
   const undo = () => { setPath(p => p.slice(0, -1)); };
 
   const head = path.length > 0 ? path[path.length - 1] : null;
-  const title = isPt ? 'Trilha do Pet' : 'Pet Trail';
+  const title = tx('Trilha do Pet', 'Pet Trail');
   const status = solved
     ? (isPt ? `Trilha completa · nível ${level}` : `Trail complete · level ${level}`)
     : (isPt ? `Nível ${level} · ${path.length}/${size * size}` : `Level ${level} · ${path.length}/${size * size}`);
@@ -166,16 +167,14 @@ export function ZipGame({ language, evolutionStage, demoCharacterId, onEarnPoint
       <GameHeader
         title={title}
         language={language}
-        infoLabel={isPt ? 'Como se joga' : 'How to play'}
+        infoLabel={tx('Como se joga', 'How to play')}
         info={(
           <>
             <span style={{ display: 'block' }}>
-              {isPt
-                ? 'Trace UM caminho que passe pelos números em ordem, do 1 ao último, e preencha todas as casas, sem cruzar.'
-                : 'Trace ONE path through the numbers in order, from 1 to the last, filling every cell without crossing.'}
+              {tx('Trace UM caminho que passe pelos números em ordem, do 1 ao último, e preencha todas as casas, sem cruzar.', 'Trace ONE path through the numbers in order, from 1 to the last, filling every cell without crossing.')}
             </span>
             <span style={{ display: 'block', marginTop: 6 }}>
-              {isPt ? 'Arraste, toque numa casa vizinha ou use as setas do teclado. Tocar numa casa do caminho volta até ela.' : 'Drag, tap a neighbouring cell or use the arrow keys. Tapping a cell on the path steps back to it.'}
+              {tx('Arraste, toque numa casa vizinha ou use as setas do teclado. Tocar numa casa do caminho volta até ela.', 'Drag, tap a neighbouring cell or use the arrow keys. Tapping a cell on the path steps back to it.')}
             </span>
             <span style={{ display: 'block', marginTop: 6 }}>
               {isPt ? `Cada trilha resolvida paga Bits pelo tamanho, até ${ZIP_MAX_BITS}.` : `Each solved trail pays Bits by size, up to ${ZIP_MAX_BITS}.`}
@@ -186,12 +185,12 @@ export function ZipGame({ language, evolutionStage, demoCharacterId, onEarnPoint
             <MindTutorialLink language={language} onClick={tut.show} />
           </>
         )}
-        closeLabel={isPt ? 'Sair' : 'Exit'}
+        closeLabel={tx('Sair', 'Exit')}
         onClose={onExit}
         exitConfirm={started && !solved ? gameExitConfirm(isPt, 'do jogo') : undefined}
       />
 
-      <GameVisor height={80} scene={ATELIE_SCENE_SUAVE} label={isPt ? 'O pet segue a trilha' : 'Your pet follows the trail'}>
+      <GameVisor height={80} scene={ATELIE_SCENE_SUAVE} label={tx('O pet segue a trilha', 'Your pet follows the trail')}>
         <VisorSprite
           src={pet}
           data-visor-pet
@@ -204,7 +203,7 @@ export function ZipGame({ language, evolutionStage, demoCharacterId, onEarnPoint
       <p role="status" className="sm2-num" style={phaseTitle} data-zip-status>{status}</p>
       {solved && (
         <p style={phaseLine} data-zip-done>
-          {isPt ? 'Seu pet percorreu a trilha inteira.' : 'Your pet walked the whole trail.'} <BitsAmount value={earned} sign="+" />
+          {tx('Seu pet percorreu a trilha inteira.', 'Your pet walked the whole trail.')} <BitsAmount value={earned} sign="+" />
         </p>
       )}
 
@@ -247,18 +246,18 @@ export function ZipGame({ language, evolutionStage, demoCharacterId, onEarnPoint
           language={language}
           outcome="win"
           gameName={title}
-          title={isPt ? 'Trilha completa' : 'Trail complete'}
-          line={isPt ? 'Seu pet percorreu a trilha inteira.' : 'Your pet walked the whole trail.'}
+          title={tx('Trilha completa', 'Trail complete')}
+          line={tx('Seu pet percorreu a trilha inteira.', 'Your pet walked the whole trail.')}
           hero={solveMs > 0
-            ? { label: isPt ? 'Tempo' : 'Time', value: formatResultTime(solveMs) }
-            : { label: isPt ? 'Nível' : 'Level', value: level }}
-          strip={[{ key: 'level', label: isPt ? 'Nível' : 'Level', value: level }, { key: 'size', label: isPt ? 'Grade' : 'Grid', value: `${size}×${size}` }]}
+            ? { label: tx('Tempo', 'Time'), value: formatResultTime(solveMs) }
+            : { label: tx('Nível', 'Level'), value: level }}
+          strip={[{ key: 'level', label: tx('Nível', 'Level'), value: level }, { key: 'size', label: tx('Grade', 'Grid'), value: `${size}×${size}` }]}
           ledger={[{ key: 'bits', kind: 'bits', value: earned }]}
           petSrc={pet}
-          playAgainLabel={isPt ? 'Próxima trilha' : 'Next trail'}
+          playAgainLabel={tx('Próxima trilha', 'Next trail')}
           againAttrs={{ 'data-zip-next': true }}
           onPlayAgain={next}
-          homeLabel={isPt ? 'Sair' : 'Exit'}
+          homeLabel={tx('Sair', 'Exit')}
           onHome={onExit}
           below={rankSaveId && size === TIME_RANK_SIZE && solveMs > 0
             ? <RankingPanel key={`${level}-${solveMs}`} game="zip" saveId={rankSaveId} language={language} score={solveMs} />
@@ -270,19 +269,19 @@ export function ZipGame({ language, evolutionStage, demoCharacterId, onEarnPoint
         {solved ? (
           <>
             <button type="button" onClick={onExit} style={{ ...sm2Button('outline'), flex: 1, minWidth: 0, padding: '0 8px' }}>
-              {isPt ? 'Sair' : 'Exit'}
+              {tx('Sair', 'Exit')}
             </button>
             <button type="button" onClick={next} style={{ ...sm2Button('primary'), flex: 1, minWidth: 0, padding: '0 8px' }} data-zip-next>
-              {isPt ? 'Próxima trilha' : 'Next trail'}
+              {tx('Próxima trilha', 'Next trail')}
             </button>
           </>
         ) : (
           <>
             <button type="button" onClick={undo} disabled={path.length === 0} style={{ ...sm2Button('outline'), flex: 1, minWidth: 0, padding: '0 8px' }} data-zip-undo>
-              {isPt ? 'Voltar um passo' : 'Step back'}
+              {tx('Voltar um passo', 'Step back')}
             </button>
             <button type="button" onClick={restart} disabled={path.length === 0} style={{ ...sm2Button('outline'), flex: 1, minWidth: 0, padding: '0 8px' }} data-zip-restart>
-              {isPt ? 'Recomeçar' : 'Restart'}
+              {tx('Recomeçar', 'Restart')}
             </button>
           </>
         )}

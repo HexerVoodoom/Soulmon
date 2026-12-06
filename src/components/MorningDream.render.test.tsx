@@ -5,7 +5,8 @@
  * SEMPRE; sem gêmeo, não há botão nem linha de decoração.
  */
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { screen, fireEvent } from '@testing-library/react';
+import { render } from '../test/renderTx';
 import { MorningDream } from './MorningDream';
 import { DREAM_CATALOG } from '../utils/restWindow';
 

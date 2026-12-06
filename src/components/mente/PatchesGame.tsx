@@ -14,6 +14,7 @@ import { usePrefersReducedMotion } from '../ui/Viewport';
 import { getSpriteForStage } from '../../utils/sprites';
 import { petScaleStyle } from '../../utils/spriteScale';
 import { ATELIE_SCENE_SUAVE, MINI_FX } from '../../utils/visorScenes';
+import { tx } from '../../utils/i18n';
 import {
   PATCHES_MAX_BITS, patchesBits, patchesForLevel, placeRect, rectBetween, rectHas, validatePatches,
   type PatchesPuzzle, type Rect,
@@ -166,7 +167,7 @@ export function PatchesGame({ language, evolutionStage, demoCharacterId, onEarnP
     const cl = clueAt.get(c);
     const pos = isPt ? `Linha ${Math.floor(c / size) + 1}, coluna ${(c % size) + 1}` : `Row ${Math.floor(c / size) + 1}, column ${(c % size) + 1}`;
     const clue = cl ? (isPt ? `, pista ${cl.area}` : `, clue ${cl.area}`) + (cl.shape !== 'any' ? `, ${shapeWord(cl.shape)}` : '') : '';
-    const st = rects.some(rc => rectHas(rc, c, size)) ? (isPt ? ', coberta' : ', covered') : (isPt ? ', livre' : ', empty');
+    const st = rects.some(rc => rectHas(rc, c, size)) ? tx(', coberta', ', covered') : tx(', livre', ', empty');
     return pos + clue + st;
   };
 
@@ -181,7 +182,7 @@ export function PatchesGame({ language, evolutionStage, demoCharacterId, onEarnP
     setEarned(0);
   };
 
-  const title = isPt ? 'Colcha' : 'Patchwork';
+  const title = tx('Colcha', 'Patchwork');
   const status = solved
     ? (isPt ? `Colcha pronta · nível ${level}` : `Patchwork done · level ${level}`)
     : (isPt ? `Nível ${level} · ${rects.length}/${puzzle.clues.length} retalhos` : `Level ${level} · ${rects.length}/${puzzle.clues.length} patches`);
@@ -203,7 +204,7 @@ export function PatchesGame({ language, evolutionStage, demoCharacterId, onEarnP
     };
   };
 
-  const shapeWord = (s: 'square' | 'tall' | 'wide') => s === 'square' ? (isPt ? 'quadrado' : 'square') : s === 'tall' ? (isPt ? 'alto' : 'tall') : (isPt ? 'largo' : 'wide');
+  const shapeWord = (s: 'square' | 'tall' | 'wide') => s === 'square' ? tx('quadrado', 'square') : s === 'tall' ? tx('alto', 'tall') : tx('largo', 'wide');
 
   if (tut.open) return <MindTutorialScreen game="patches" title={title} language={language} evolutionStage={evolutionStage} demoCharacterId={demoCharacterId} onExit={onExit} onDone={tut.hide} />;
 
@@ -212,19 +213,17 @@ export function PatchesGame({ language, evolutionStage, demoCharacterId, onEarnP
       <GameHeader
         title={title}
         language={language}
-        infoLabel={isPt ? 'Como se joga' : 'How to play'}
+        infoLabel={tx('Como se joga', 'How to play')}
         info={(
           <>
             <span style={{ display: 'block' }}>
-              {isPt
-                ? 'Divida a grade inteira em retângulos. Cada retângulo tem exatamente UM número, e o número é a área dele.'
-                : 'Split the whole grid into rectangles. Each rectangle holds exactly ONE number, and the number is its area.'}
+              {tx('Divida a grade inteira em retângulos. Cada retângulo tem exatamente UM número, e o número é a área dele.', 'Split the whole grid into rectangles. Each rectangle holds exactly ONE number, and the number is its area.')}
             </span>
             <span style={{ display: 'block', marginTop: 6 }}>
-              {isPt ? 'A pedra ao lado do número dá a forma: triângulo = alto, losango = largo, quadrada = quadrado.' : 'The stone beside a number hints the shape: triangle = tall, diamond = wide, square = square.'}
+              {tx('A pedra ao lado do número dá a forma: triângulo = alto, losango = largo, quadrada = quadrado.', 'The stone beside a number hints the shape: triangle = tall, diamond = wide, square = square.')}
             </span>
             <span style={{ display: 'block', marginTop: 6 }}>
-              {isPt ? 'Arraste para desenhar; tocar num retalho o desfaz. No teclado: setas movem o cursor, Espaço marca o início e o fim do retângulo, Backspace desfaz.' : 'Drag to draw; tapping a patch undoes it. On the keyboard: arrows move the cursor, Space marks a rectangle\'s start and end, Backspace undoes.'}
+              {tx('Arraste para desenhar; tocar num retalho o desfaz. No teclado: setas movem o cursor, Espaço marca o início e o fim do retângulo, Backspace desfaz.', 'Drag to draw; tapping a patch undoes it. On the keyboard: arrows move the cursor, Space marks a rectangle\'s start and end, Backspace undoes.')}
             </span>
             <span style={{ display: 'block', marginTop: 6 }}>
               {isPt ? `Cada colcha pronta paga Bits pelo tamanho, até ${PATCHES_MAX_BITS}.` : `Each finished patchwork pays Bits by size, up to ${PATCHES_MAX_BITS}.`}
@@ -235,12 +234,12 @@ export function PatchesGame({ language, evolutionStage, demoCharacterId, onEarnP
             <MindTutorialLink language={language} onClick={tut.show} />
           </>
         )}
-        closeLabel={isPt ? 'Sair' : 'Exit'}
+        closeLabel={tx('Sair', 'Exit')}
         onClose={onExit}
         exitConfirm={started && !solved ? gameExitConfirm(isPt, 'do jogo') : undefined}
       />
 
-      <GameVisor height={80} scene={ATELIE_SCENE_SUAVE} label={isPt ? 'O pet cose a colcha' : 'Your pet stitches the patchwork'}>
+      <GameVisor height={80} scene={ATELIE_SCENE_SUAVE} label={tx('O pet cose a colcha', 'Your pet stitches the patchwork')}>
         <VisorSprite
           src={pet}
           data-visor-pet
@@ -253,7 +252,7 @@ export function PatchesGame({ language, evolutionStage, demoCharacterId, onEarnP
       <p role="status" className="sm2-num" style={phaseTitle} data-patches-status>{status}</p>
       {solved && (
         <p style={phaseLine} data-patches-done>
-          {isPt ? 'Seu pet admira a colcha.' : 'Your pet admires the patchwork.'} <BitsAmount value={earned} sign="+" />
+          {tx('Seu pet admira a colcha.', 'Your pet admires the patchwork.')} <BitsAmount value={earned} sign="+" />
         </p>
       )}
 
@@ -300,18 +299,18 @@ export function PatchesGame({ language, evolutionStage, demoCharacterId, onEarnP
           language={language}
           outcome="win"
           gameName={title}
-          title={isPt ? 'Colcha pronta' : 'Patchwork done'}
-          line={isPt ? 'Seu pet admira a colcha.' : 'Your pet admires the patchwork.'}
+          title={tx('Colcha pronta', 'Patchwork done')}
+          line={tx('Seu pet admira a colcha.', 'Your pet admires the patchwork.')}
           hero={solveMs > 0
-            ? { label: isPt ? 'Tempo' : 'Time', value: formatResultTime(solveMs) }
-            : { label: isPt ? 'Nível' : 'Level', value: level }}
-          strip={[{ key: 'level', label: isPt ? 'Nível' : 'Level', value: level }, { key: 'size', label: isPt ? 'Grade' : 'Grid', value: `${size}×${size}` }]}
+            ? { label: tx('Tempo', 'Time'), value: formatResultTime(solveMs) }
+            : { label: tx('Nível', 'Level'), value: level }}
+          strip={[{ key: 'level', label: tx('Nível', 'Level'), value: level }, { key: 'size', label: tx('Grade', 'Grid'), value: `${size}×${size}` }]}
           ledger={[{ key: 'bits', kind: 'bits', value: earned }]}
           petSrc={pet}
-          playAgainLabel={isPt ? 'Próxima colcha' : 'Next patchwork'}
+          playAgainLabel={tx('Próxima colcha', 'Next patchwork')}
           againAttrs={{ 'data-patches-next': true }}
           onPlayAgain={next}
-          homeLabel={isPt ? 'Sair' : 'Exit'}
+          homeLabel={tx('Sair', 'Exit')}
           onHome={onExit}
           below={rankSaveId && size === TIME_RANK_SIZE && solveMs > 0
             ? <RankingPanel key={`${level}-${solveMs}`} game="patches" saveId={rankSaveId} language={language} score={solveMs} />
@@ -323,15 +322,15 @@ export function PatchesGame({ language, evolutionStage, demoCharacterId, onEarnP
         {solved ? (
           <>
             <button type="button" onClick={onExit} style={{ ...sm2Button('outline'), flex: 1, minWidth: 0, padding: '0 8px' }}>
-              {isPt ? 'Sair' : 'Exit'}
+              {tx('Sair', 'Exit')}
             </button>
             <button type="button" onClick={next} style={{ ...sm2Button('primary'), flex: 1, minWidth: 0, padding: '0 8px' }} data-patches-next>
-              {isPt ? 'Próxima colcha' : 'Next patchwork'}
+              {tx('Próxima colcha', 'Next patchwork')}
             </button>
           </>
         ) : (
           <button type="button" onClick={() => setRects([])} disabled={rects.length === 0} style={{ ...sm2Button('outline'), flex: 1 }} data-patches-clear>
-            {isPt ? 'Limpar tudo' : 'Clear all'}
+            {tx('Limpar tudo', 'Clear all')}
           </button>
         )}
       </div>}

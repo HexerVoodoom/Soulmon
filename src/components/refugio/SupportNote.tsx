@@ -4,6 +4,9 @@ import {
   HELPLINE_DIRECTORY_URL, HELPLINE_TEL_BR, helplineDirectoryLabel, helplineNumbers, notProfessionalHelp,
 } from '../../utils/supportLine';
 import { idiomaSeguranca } from '../../utils/chatSafety';
+import { tx } from '../../utils/i18n';
+
+const EM_CRISE: Partial<Record<string, string>> = { 'es-419': 'En crisis', 'ja-JP': '危機のとき', 'zh-Hans': '遇到危机时', 'zh-Hant': '遇到危機時', ru: 'В кризисе' };
 
 /**
  * O aviso de ajuda do Refúgio — rodapé DISCRETO, sempre visível (parecer do
@@ -13,14 +16,14 @@ import { idiomaSeguranca } from '../../utils/chatSafety';
  * internacional para quem não está nos países listados.
  */
 export function SupportNote({ isPt, style, ...data }: { isPt: boolean; style?: CSSProperties; [k: `data-${string}`]: boolean | undefined }) {
-  const es = idiomaSeguranca(isPt ? 'pt-BR' : 'en-US') === 'es-419';
+  const seg = idiomaSeguranca(isPt ? 'pt-BR' : 'en-US');
   const link = { color: 'inherit', textDecoration: 'underline' } as const;
   return (
     <p {...data} style={{ ...sm2Hint, textAlign: 'center', margin: 0, ...style }}>
-      {notProfessionalHelp(isPt, es)} {es ? 'En crisis' : isPt ? 'Em crise' : 'In a crisis'} — {helplineNumbers(isPt, es)}{' '}
-      {isPt && !es && <><a href={HELPLINE_TEL_BR} style={link}>Preciso de ajuda agora</a>{' · '}</>}
+      {notProfessionalHelp(isPt, seg)} {EM_CRISE[seg] ?? tx('Em crise', 'In a crisis')} — {helplineNumbers(isPt, seg)}{' '}
+      {seg === 'pt-BR' && <><a href={HELPLINE_TEL_BR} style={link}>Preciso de ajuda agora</a>{' · '}</>}
       <a href={HELPLINE_DIRECTORY_URL} target="_blank" rel="noopener noreferrer" style={link}>
-        {helplineDirectoryLabel(isPt, es)}
+        {helplineDirectoryLabel(isPt, seg)}
       </a>
     </p>
   );

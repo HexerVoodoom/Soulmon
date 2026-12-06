@@ -33,7 +33,10 @@ import type { DailyEvent } from '../../utils/dailyMissions';
 import { essenceIconSrc, essenceName } from '../../utils/resultEssences';
 import { useResultExtras } from './ResultExtrasContext';
 import { TicketCost, useFunTicketCost } from '../play/TicketFan';
+import { EnergyCost } from '../ui/EnergyCost';
+import { FUN_ROUND_ENERGY_COST } from '../../utils/funTickets';
 import { noteMinigameOutcome } from '../../utils/usageTime';
+import { tx } from '../../utils/i18n';
 
 /** Desfecho visual: `record` = pico, `win` = alegria, `calm` = fim neutro, `tired` = sem vitória (acolhedor, nunca luto). */
 export type ResultOutcome = 'win' | 'record' | 'calm' | 'tired';
@@ -255,12 +258,12 @@ export function ResultScreen(p: ResultScreenProps) {
 
   const extras = useResultExtras();
   // Teto diário gasto: o livro vem vazio porque o funil creditou 0, e "rodada leve" soaria como culpa do jogador. Texto neutro.
-  const emptyLedgerLine = p.emptyLedgerLine && extras && extras.bitsToday >= extras.bitsCap ? (isPt ? 'Sem Bits desta vez.' : 'No Bits this time.') : p.emptyLedgerLine;
+  const emptyLedgerLine = p.emptyLedgerLine && extras && extras.bitsToday >= extras.bitsCap ? tx('Sem Bits desta vez.', 'No Bits this time.') : p.emptyLedgerLine;
   const ledger = (p.ledger ?? []).filter(r => !((r.kind === 'bits' || r.kind === 'honor' || r.kind === 'xp') && r.value <= 0) && !(r.kind === 'essence' && !(r.qty >= 1)));
   const strip = (p.strip ?? []).filter(c => !(record && c.hideOnRecord));
   const stats = p.stats ?? [];
   const honorName = CURRENCIES.emblems.name[isPt ? 'pt' : 'en'];
-  const recordText = record ? (p.recordNote ?? (isPt ? 'Novo recorde!' : 'New record!')) : '';
+  const recordText = record ? (p.recordNote ?? tx('Novo recorde!', 'New record!')) : '';
 
   // Escadas (um ícone por unidade do herói), em quantidade limitada; o resto vira "×N".
   const unitTotal = p.hero?.unit ? Math.max(0, Math.floor(p.hero.unit.count ?? (typeof p.hero.value === 'number' ? p.hero.value : 0))) : 0;
@@ -448,7 +451,7 @@ export function ResultScreen(p: ResultScreenProps) {
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }} data-result-loot>
                   {(record || p.outcome === 'win') && <div style={{ flex: 'none', width: 104, height: 104, marginLeft: -4 }}>{ledgerShown && <SpriteFx sheet="bau" size={104} ms={900} still="last" data-result-chest-fx />}</div>}
                   <div style={{ flex: 1, minWidth: 0 }}>
-                  <div className={`sm-result-in${ledgerShown ? ' sm-result-in--on' : ''}`} style={{ ...sm2Hint, fontWeight: 500, marginBottom: 4 }}>{p.ledgerLabel ?? (isPt ? 'Ganhou' : 'Earned')}</div>
+                  <div className={`sm-result-in${ledgerShown ? ' sm-result-in--on' : ''}`} style={{ ...sm2Hint, fontWeight: 500, marginBottom: 4 }}>{p.ledgerLabel ?? tx('Ganhou', 'Earned')}</div>
                   {ledger.map(r => {
                     const key = `row-${r.key}`;
                     const shown = reveal.isShown(key);
@@ -487,7 +490,7 @@ export function ResultScreen(p: ResultScreenProps) {
                 <div data-result-mission style={{ display: 'flex', alignItems: 'center', gap: 8, justifyContent: 'space-between' }}>
                   <span style={{ ...sm2Hint, textAlign: 'left', minWidth: 0 }}>{mission.label}</span>
                   <span className="sm2-num" style={{ ...sm2Hint, flex: 'none', color: mission.status === 'available' ? 'var(--sm2-ink)' : 'var(--sm2-accent, var(--sm2-ink))' }}>
-                    {mission.status === 'claimed' ? (isPt ? 'Resgatada' : 'Claimed') : mission.status === 'ready' ? (isPt ? 'Pronta' : 'Ready') : `${mission.count}/${mission.target}`}
+                    {mission.status === 'claimed' ? tx('Resgatada', 'Claimed') : mission.status === 'ready' ? tx('Pronta', 'Ready') : `${mission.count}/${mission.target}`}
                   </span>
                 </div>
               )}
@@ -495,7 +498,7 @@ export function ResultScreen(p: ResultScreenProps) {
                 <div data-result-bitscap style={{ marginTop: 16, display: 'flex', flexDirection: 'column', gap: 4 }}>
                   {/* Teto diário de Bits (pedido do dono 04/11): cor e ícone dos Bits, texto visível, longe do baú. */}
                   <span style={{ ...sm2Hint, display: 'inline-flex', alignItems: 'center', gap: 6, textAlign: 'left' }} data-result-bitscap-label>
-                    {isPt ? 'Você já ganhou o máximo de hoje:' : "You've earned today's max:"}
+                    {tx('Você já ganhou o máximo de hoje:', "You've earned today's max:")}
                     <BitsAmount value={extras.bitsCap} size={14} />
                   </span>
                   <PixelMeter ratio={1} tone="cyan" height={8} label={isPt ? `Bits de hoje: ${extras.bitsToday} de ${extras.bitsCap} (máximo)` : `Today's Bits: ${extras.bitsToday} of ${extras.bitsCap} (max)`} />
@@ -517,8 +520,8 @@ export function ResultScreen(p: ResultScreenProps) {
             {p.playAgainArt
               ? <img src={p.playAgainArt} alt="" aria-hidden="true" width={28} height={28} style={{ width: 28, height: 28, objectFit: 'contain', flexShrink: 0 }} />
               : <Icon name={p.playAgainIcon ?? 'replay'} size={24} tone="inherit" />}
-            {p.playAgainLabel ?? (isPt ? 'Jogar de novo' : 'Play again')}
-            {ticketCost && <TicketCost />}
+            {p.playAgainLabel ?? tx('Jogar de novo', 'Play again')}
+            {ticketCost === 'energy' ? <EnergyCost amount={FUN_ROUND_ENERGY_COST} /> : ticketCost && <TicketCost />}
           </button>
         )}
         {p.onHome && (

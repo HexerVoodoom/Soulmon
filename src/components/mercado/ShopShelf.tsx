@@ -374,7 +374,7 @@ export function ShopShelf({
         tabIndex={unlocked ? undefined : -1}
         aria-label={unlocked
           ? `${name} — ${owned ? status : `${item.price} ${isEmblem ? (tx('Honra', 'Honor')) : 'Bits'}`}`
-          : `${name} — ${isPt ? 'bloqueado' : 'locked'}: ${lockLine(item)}`}
+          : `${name} — ${tx('bloqueado', 'locked')}: ${lockLine(item)}`}
         style={{
           display: 'flex', alignItems: 'center', gap: 10, width: '100%',
           minHeight: 64, padding: '8px 12px', textAlign: 'left', boxSizing: 'border-box',
@@ -407,7 +407,7 @@ export function ShopShelf({
           <span aria-hidden="true" style={{ ...shopTagStyle, color: 'var(--sm2-muted)' }}>
             {/* 04/10/2026 (decisão do dono): o cadeado é a arte de status (`ui-status`). */}
             <PixelIcon src={STATUS_ICON_ART.cadeado} size={ICON_TAG} />
-            {isPt ? 'bloqueado' : 'locked'}
+            {tx('bloqueado', 'locked')}
           </span>
         ) : owned ? (
           !equipped && (
@@ -802,7 +802,7 @@ export function WeeklyMissionList({ language, weeklyMissions, onClaimWeekly, nav
                 style={{ ...sm2Button('primary', false, 'sm'), whiteSpace: 'nowrap', flex: 'none', gap: 4 }}
               >
                 <Icon name="check" size={20} tone="inherit" />
-                {isPt ? 'Resgatar' : 'Claim'}
+                {tx('Resgatar', 'Claim')}
               </button>
             }
           />

@@ -49,6 +49,7 @@ import { avancar as avancarPortao, bloqueiaAplicar, bloqueiaComecar, fechar as f
 import { hpExibidoPvp, type FightEvent } from '../utils/combate/fight';
 import { CHEER, ENERGY_TRIGGER } from '../utils/combate/specials';
 import { DUEL_CHEER_BUCKETS, simulatePvp, type DuelResult, type DuelSide } from '../utils/combate/duel';
+import { tx } from '../utils/i18n';
 
 // ── Torcida por TIMING (DESATIVADA, guardada para reaproveitar) ───────────────
 /** Duração do anel da torcida; o encontro com o alvo é em `CHEER_TARGET`. */
@@ -351,21 +352,21 @@ export function DuelScreen({
         specialLabel={par?.especial ? specialLabel(isPt, par.especial) : (me.fx?.lex ? foeSpecialLabel(isPt, meEl, 'me', me.fx.familia, me.fx.lex, me.fx.efeito) : specialLabel(isPt))}
         foeSpecialLabel={(f) => oppEspecialNome?.trim() || foeSpecialLabel(isPt, f.element, f.name, opp.fx?.familia, opp.fx?.lex, opp.fx?.efeito)}
         isPt={isPt}
-        me={{ key: 'me', sprite: petSprite, scale: petScale, stageIcon: petStage, name: petName || (isPt ? 'Você' : 'You'), hp: Math.round(hpFrac.me * maxMe), maxHp: maxMe, element: meEl, down: fimDaLuta && hpFrac.me <= 0, energy: energia.me / ENERGY_TRIGGER, status: status.me, cheerPending: (barra / CHEER.tapsFull) * (CHEER.pvpEnergyPerDischarge / ENERGY_TRIGGER) }}
+        me={{ key: 'me', sprite: petSprite, scale: petScale, stageIcon: petStage, name: petName || tx('Você', 'You'), hp: Math.round(hpFrac.me * maxMe), maxHp: maxMe, element: meEl, down: fimDaLuta && hpFrac.me <= 0, energy: energia.me / ENERGY_TRIGGER, status: status.me, cheerPending: (barra / CHEER.tapsFull) * (CHEER.pvpEnergyPerDischarge / ENERGY_TRIGGER) }}
         foes={[{ key: 'opp', sprite: oppSprite, stage: oppStage, name: oppName, hp: Math.round(hpFrac.opp * maxOpp), maxHp: maxOpp, element: oppEl, down: fimDaLuta && hpFrac.opp <= 0, energy: energia.opp / ENERGY_TRIGGER, status: status.opp }]}
         action={acao}
         hit={golpes}
         summon={summonsDoGrupo(companheiroTurnos, me.companheiro, [opp.companheiro])}
-        title={isPt ? 'Duelo' : 'Duel'}
-        closeLabel={isPt ? 'Sair do duelo' : 'Leave the duel'}
+        title={tx('Duelo', 'Duel')}
+        closeLabel={tx('Sair do duelo', 'Leave the duel')}
         onClose={() => { if (phase !== 'done') onClose(); }}
         exitConfirm={fimDaLuta ? undefined : {
-          title: isPt ? 'Sair do duelo? Conta como derrota.' : 'Leave the duel? It counts as a loss.',
-          stay: isPt ? 'Continuar' : 'Keep going',
-          leave: isPt ? 'Sair' : 'Leave',
+          title: tx('Sair do duelo? Conta como derrota.', 'Leave the duel? It counts as a loss.'),
+          stay: tx('Continuar', 'Keep going'),
+          leave: tx('Sair', 'Leave'),
         }}
         onPauseChange={setPausado}
-        status={fimDaLuta ? (isPt ? 'Conferindo o resultado…' : 'Checking the result…') : undefined}
+        status={fimDaLuta ? tx('Conferindo o resultado…', 'Checking the result…') : undefined}
       />
       {/* Título do fim da luta (P1/P2/P3, 02/11/2026): lettering na arte; a palavra oficial do resultado segue sendo a do servidor (`status`). */}
       {fimDaLuta && (

@@ -5,8 +5,11 @@
  * outras no modal, "Recuar" no lugar de "Deixar pra lá", feedback do "Fiz"
  * com a recompensa real, e "Fiz" uma vez por dia.
  */
-import { describe, it, expect, afterEach } from 'vitest';
-import { cleanup, fireEvent, render } from '@testing-library/react';
+import { describe, it, expect, afterEach, beforeEach } from 'vitest';
+import { cleanup, fireEvent } from '@testing-library/react';
+import { render } from '../../test/renderTx';
+import { setTxLanguage } from '../../utils/i18n';
+beforeEach(() => setTxLanguage('pt-BR'));
 import { createElement, useState } from 'react';
 import { PasseioSheet } from './PasseioSheet';
 import { CROSSINGS_EMPTY, HOME_REGION, type CrossingsState } from '../../types/travessias';

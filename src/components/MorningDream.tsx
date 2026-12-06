@@ -24,6 +24,7 @@ import { Icon } from './ui/Icon';
 import { sm2Button, sm2Hint } from './form/FormKit';
 import { DREAM_ART } from '../utils/dreamArt';
 import { RitualDialog, ritualLabel } from './ritual/RitualKit';
+import { tx } from '../utils/i18n';
 
 export interface MorningDreamProps {
   open: boolean;
@@ -42,9 +43,9 @@ export interface MorningDreamProps {
 }
 
 function rarityLabel(rarity: DreamRarity, isPt: boolean): string {
-  if (rarity === 'legendary') return isPt ? 'Lendário' : 'Legendary';
-  if (rarity === 'rare') return isPt ? 'Raro' : 'Rare';
-  return isPt ? 'Comum' : 'Common';
+  if (rarity === 'legendary') return tx('Lendário', 'Legendary');
+  if (rarity === 'rare') return tx('Raro', 'Rare');
+  return tx('Comum', 'Common');
 }
 
 export function MorningDream({ open, dream, isNew, language, onClose, decor, onEquip }: MorningDreamProps) {
@@ -58,18 +59,16 @@ export function MorningDream({ open, dream, isNew, language, onClose, decor, onE
      tem de estar escrito, não subentendido. */
   const headline = dream
     ? (isNew
-      ? (isPt ? 'Bom dia! Você ganhou uma cena de sonho' : 'Good morning! You got a new dream scene')
-      : (isPt ? 'Bom dia! Seu Soulmon sonhou de novo com' : 'Good morning! Your Soulmon dreamed again of'))
-    : (isPt ? 'Bom dia!' : 'Good morning!');
+      ? tx('Bom dia! Você ganhou uma cena de sonho', 'Good morning! You got a new dream scene')
+      : tx('Bom dia! Seu Soulmon sonhou de novo com', 'Good morning! Your Soulmon dreamed again of'))
+    : tx('Bom dia!', 'Good morning!');
 
   // A linha do que o pet sonhou. Descritiva e curta — nunca avaliativa.
   const line = dream && label
     ? (isPt
       ? `Seu Soulmon passou a noite ${label.charAt(0).toLowerCase()}${label.slice(1)}.`
       : `Your Soulmon spent the night ${label.charAt(0).toLowerCase()}${label.slice(1)}.`)
-    : (isPt
-      ? 'Seu Soulmon acordou primeiro e ficou esperando você. Hoje não veio nenhuma cena da noite — e está tudo bem.'
-      : 'Your Soulmon woke up first and waited for you. No scene came back from the night today — and that’s okay.');
+    : tx('Seu Soulmon acordou primeiro e ficou esperando você. Hoje não veio nenhuma cena da noite — e está tudo bem.', 'Your Soulmon woke up first and waited for you. No scene came back from the night today — and that’s okay.');
 
   const art = dream ? DREAM_ART[dream.id] : undefined;
   const centered = { ...sm2Hint, textAlign: 'center' as const };
@@ -80,7 +79,7 @@ export function MorningDream({ open, dream, isNew, language, onClose, decor, onE
        que não é focável, e só recebia a tecla pelo `autoFocus` do botão. */
     /* F2: cartão CLARO mesmo com o app no escuro (`theme="light"` redefine os
        tokens no próprio cartão) — prêmio de manhã não é tela de visor. */
-    <RitualDialog label={headline} onClose={onClose} maxWidth={320} closeLabel={isPt ? 'Fechar' : 'Close'} theme="light">
+    <RitualDialog label={headline} onClose={onClose} maxWidth={320} closeLabel={tx('Fechar', 'Close')} theme="light">
       <p style={{ ...centered, margin: '0 36px', color: 'var(--sm2-ink)', fontWeight: 500 }}>{headline}</p>
 
       {/* A cena do sonho (utils/dreamArt.ts), DIRETO no cartão — o vidro com
@@ -106,7 +105,7 @@ export function MorningDream({ open, dream, isNew, language, onClose, decor, onE
           {/* Raridade sem cor por tier e sem duração (2e): é rótulo, não nota. */}
           <p style={{ ...ritualLabel, textAlign: 'center' }}>
             {rarityLabel(dream.rarity, isPt)}
-            {isNew && <b style={{ color: 'var(--sm2-gold-ink)', fontWeight: 600 }}>{isPt ? ' · Novo!' : ' · New!'}</b>}
+            {isNew && <b style={{ color: 'var(--sm2-gold-ink)', fontWeight: 600 }}>{tx(' · Novo!', ' · New!')}</b>}
           </p>
         </>
       )}
@@ -115,7 +114,7 @@ export function MorningDream({ open, dream, isNew, language, onClose, decor, onE
 
       {dream && isNew && (
         <p style={centered}>
-          {isPt ? 'Ela já está guardada na sua coleção de sonhos.' : 'It is already saved in your dream collection.'}
+          {tx('Ela já está guardada na sua coleção de sonhos.', 'It is already saved in your dream collection.')}
         </p>
       )}
 
@@ -134,11 +133,11 @@ export function MorningDream({ open, dream, isNew, language, onClose, decor, onE
       <div style={{ paddingTop: 4, display: 'flex', gap: 8 }}>
         {onEquip && (
           <button type="button" onClick={onEquip} data-dream-equip style={{ ...sm2Button('outline'), flex: 1, minWidth: 0 }}>
-            {isPt ? 'Equipar' : 'Equip'}
+            {tx('Equipar', 'Equip')}
           </button>
         )}
         <button type="button" onClick={onClose} style={{ ...sm2Button('primary'), flex: 1, minWidth: 0 }}>
-          {isPt ? 'Bom dia!' : 'Good morning!'}
+          {tx('Bom dia!', 'Good morning!')}
         </button>
       </div>
     </RitualDialog>

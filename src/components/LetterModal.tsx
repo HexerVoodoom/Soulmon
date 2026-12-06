@@ -9,6 +9,7 @@ import pergaminhoArt from '../assets/soulmon/icones-ui/interacao/recompensa-perg
 import { hasPendingReward, isFriendInvite, isGuildInvite, isGuildWar, mailBody, mailTitle, rewardText, type MailItem } from '../utils/mensageiro';
 import type { Language } from '../utils/i18n';
 import '../styles/lazy/LetterModal.css';
+import { tx } from '../utils/i18n';
 
 const CARTA_NPC_ART = { mensageiro: NPC_MENSAGEIRO_ART, hexsmith: npcHexsmith } as const;
 
@@ -48,30 +49,30 @@ export function LetterModal({ letter: m, language, busy, onClose, onClaim, onDel
       <AreaSheet
         moldura="correio"
         open
-        title={isPt ? 'Carta' : 'Letter'}
-        closeLabel={isPt ? 'Fechar carta' : 'Close letter'}
+        title={tx('Carta', 'Letter')}
+        closeLabel={tx('Fechar carta', 'Close letter')}
         onClose={onClose}
         language={language}
         npcArt={NPC_MENSAGEIRO_ART}
-        npcVoice={{ name: 'Papus', line: isPt ? 'Entregue em mãos. Pode abrir.' : 'Hand delivered. Go ahead, open it.' }}
+        npcVoice={{ name: 'Papus', line: tx('Entregue em mãos. Pode abrir.', 'Hand delivered. Go ahead, open it.') }}
         footer={(
           <div data-correio-acoes>
             {amigo && (
               <div data-mail-invite data-correio-acoes>
-                {principal('data-mail-invite-accept', isPt ? 'Aceitar' : 'Accept', () => onAnswerInvite!(false))}
-                {outra('data-mail-invite-decline', isPt ? 'Recusar' : 'Decline', () => onAnswerInvite!(true))}
+                {principal('data-mail-invite-accept', tx('Aceitar', 'Accept'), () => onAnswerInvite!(false))}
+                {outra('data-mail-invite-decline', tx('Recusar', 'Decline'), () => onAnswerInvite!(true))}
               </div>
             )}
             {cla && (
               <div data-mail-guild-invite data-correio-acoes>
-                {principal('data-mail-guild-join', isPt ? 'Entrar no clã' : 'Join clan', onJoinGuild!)}
-                {outra('data-mail-guild-decline', isPt ? 'Recusar' : 'Decline', onDeclineGuild)}
+                {principal('data-mail-guild-join', tx('Entrar no clã', 'Join clan'), onJoinGuild!)}
+                {outra('data-mail-guild-decline', tx('Recusar', 'Decline'), onDeclineGuild)}
               </div>
             )}
-            {isGuildWar(m) && onWatchWar && principal('data-mail-war-watch', isPt ? 'Assistir batalha' : 'Watch Battle', onWatchWar)}
-            {hasPendingReward(m) && principal('data-mail-claim', isPt ? 'Resgatar' : 'Claim', onClaim)}
+            {isGuildWar(m) && onWatchWar && principal('data-mail-war-watch', tx('Assistir batalha', 'Watch Battle'), onWatchWar)}
+            {hasPendingReward(m) && principal('data-mail-claim', tx('Resgatar', 'Claim'), onClaim)}
             {/* §389: enquanto o convite mostra "Recusar", o "Deletar" some (recusar já tira a carta da caixa). */}
-            {!amigo && !cla && outra('data-mail-delete', isPt ? 'Deletar' : 'Delete', onDelete)}
+            {!amigo && !cla && outra('data-mail-delete', tx('Deletar', 'Delete'), onDelete)}
           </div>
         )}
       >
@@ -91,7 +92,7 @@ export function LetterModal({ letter: m, language, busy, onClose, onClaim, onDel
             <div className="sm2-carta__premio">
               <img src={pergaminhoArt} alt="" aria-hidden="true" width={48} height={48} draggable={false} />
               <p data-mail-reward>
-                {m.claimedAt ? (isPt ? 'Resgatado: ' : 'Claimed: ') : (isPt ? 'Na bolsa: ' : 'In the bag: ')}<strong>{premio}</strong>
+                {m.claimedAt ? tx('Resgatado: ', 'Claimed: ') : tx('Na bolsa: ', 'In the bag: ')}<strong>{premio}</strong>
               </p>
             </div>
           )}

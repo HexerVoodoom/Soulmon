@@ -46,6 +46,7 @@ const EXTENSOES = ['.ts', '.tsx'];
 const NEUTROS: Record<string, string> = {
   ABCD2345: 'exemplo do formato do código de convite do grupo — são letras e números, iguais nos dois idiomas.',
   Soulmon: 'a MARCA — o `aria-label` do slot da chama no portão (canvas Onboarding-funil, D-O4). O nome do app é o mesmo nos dois idiomas.',
+  'Elemental Fusion': 'o NOME do jogo — igual nos dois idiomas (título do GameHeader do Match3).',
 };
 
 /** Posições em que um literal chega aos olhos (ou ao leitor de tela). */
@@ -64,7 +65,7 @@ const ALVOS: Array<{ rx: RegExp; onde: string }> = [
 const NAO_E_FRASE = /^[a-z0-9_.\-/#]+$|^https?:|^[A-Z_]+$|^\d/;
 
 /** A linha (ou a vizinha) escolhe por idioma? */
-const ESCOLHE_IDIOMA = /\bisPt\b|\blanguage\s*===|\bpt-BR\b|\bt\(/;
+const ESCOLHE_IDIOMA = /\bisPt\b|\blanguage\s*===|\bpt-BR\b|\bt\(|\btx\(/;
 
 function arquivos(dir: string, saida: string[] = []): string[] {
   let entradas: string[];

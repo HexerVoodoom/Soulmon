@@ -28,6 +28,7 @@ import { BossSplash } from './games/BossSplash';
 import { barrageSpecialMonster } from '../utils/bossSplash';
 import { entrarNaSuperficie } from '../utils/musica';
 import { advancedFactorLabel, bitsForLevel, difficultyLabel } from '../utils/minigameDifficulty';
+import { tx } from '../utils/i18n';
 
 /**
  * Soul Barrage (EN) / Chuva de Almas (PT) — bullet hell vertical do Salão de Jogos (BETA3 M9).
@@ -249,7 +250,7 @@ export function SoulBarrage({ evolutionStage, demoCharacterId, petElement, playe
         btn.style.setProperty('--charge', pct + '%');
         btn.dataset.ready = s.charge >= SPECIAL_COST ? 'true' : 'false';
       }
-      const nextHud = `${isPt ? 'Fase' : 'Phase'} ${s.phase} · ${s.score}`;
+      const nextHud = `${tx('Fase', 'Phase')} ${s.phase} · ${s.score}`;
       const livesNow = Math.max(0, s.lives);
       if (heartsRef.current && heartsRef.current.dataset.lives !== String(livesNow)) {
         heartsRef.current.dataset.lives = String(livesNow);
@@ -259,7 +260,7 @@ export function SoulBarrage({ evolutionStage, demoCharacterId, petElement, playe
         hudText = nextHud;
         hudRef.current.textContent = nextHud;
         const hearts = hudRef.current.parentElement;
-        if (hearts) hearts.setAttribute('aria-label', `${isPt ? 'Fase' : 'Phase'} ${s.phase}, ${s.score} ${isPt ? 'pontos' : 'points'}, ${Math.max(0, s.lives)} ${isPt ? 'vidas' : 'lives'}`);
+        if (hearts) hearts.setAttribute('aria-label', `${tx('Fase', 'Phase')} ${s.phase}, ${s.score} ${tx('pontos', 'points')}, ${Math.max(0, s.lives)} ${tx('vidas', 'lives')}`);
       }
 
       const ch = challengeRef.current;
@@ -313,16 +314,16 @@ export function SoulBarrage({ evolutionStage, demoCharacterId, petElement, playe
     // Tela cheia (04/11/2026, dono): o fundo da área do jogo cobre a tela toda; o campo não fica mais numa "janela" com outro fundo atrás.
     <GameRoot style={{ paddingTop: 'calc(env(safe-area-inset-top, 0px) + 10px)', background: `linear-gradient(rgba(5,18,24,.35), rgba(5,18,24,.35)), url(${SCENE_BG.barrage}) center/cover #0b1220` }}>
       <GameHeader
-        title={isPt ? 'Chuva de Almas' : 'Soul Barrage'}
-        sub={<span className="sm2-num">{isPt ? 'Recorde' : 'Best'} {best}</span>}
+        title={tx('Chuva de Almas', 'Soul Barrage')}
+        sub={<span className="sm2-num">{tx('Recorde', 'Best')} {best}</span>}
         language={language}
-        infoLabel={isPt ? 'Como se joga' : 'How to play'}
+        infoLabel={tx('Como se joga', 'How to play')}
         info={isPt
           ? (level === 2 ? `Arraste o dedo para mover o Soulmon em qualquer direção: ele atira sozinho. Desviar e abater enche o botão Especial (o efeito é o do especial dele). Bits ${advancedFactorLabel(true)}. ` : '') + `Arraste, use as setas (ou A/D) ou os botões: o seu Soulmon atira sozinho. Desvie dos tiros e barre os inimigos (3 vidas; 1 s invulnerável ao perder uma). ${BARRAGE_POINTS_PER_BIT} pontos = 1 Bit`
           : (level === 2 ? `Drag a finger to move the Soulmon in any direction: it fires on its own. Defeating foes fills the Special button (its effect matches the Soulmon's special). Bits ${advancedFactorLabel(false)}. ` : '') + `Drag, use the arrow keys (or A/D) or the buttons: your Soulmon fires on its own. Dodge shots and stop the enemies (3 lives; 1 s invulnerable after losing one). ${BARRAGE_POINTS_PER_BIT} points = 1 Bit`}
-        closeLabel={isPt ? 'Sair' : 'Exit'}
+        closeLabel={tx('Sair', 'Exit')}
         onClose={onExit}
-        exitConfirm={phase === 'playing' || (phase === 'ready' && challenge) ? gameExitConfirm(isPt, isPt ? 'da partida' : 'this run') : undefined}
+        exitConfirm={phase === 'playing' || (phase === 'ready' && challenge) ? gameExitConfirm(isPt, tx('da partida', 'this run')) : undefined}
         onPauseChange={setPaused}
       />
       <div data-barrage-area style={{ position: 'relative', flex: '1 1 0', minHeight: 240, display: 'flex', justifyContent: 'center', overflow: 'hidden', touchAction: 'none' }}
@@ -336,16 +337,16 @@ export function SoulBarrage({ evolutionStage, demoCharacterId, petElement, playe
           width={FIELD_W}
           height={FIELD_H}
           role="application"
-          aria-label={level === 2 ? (isPt ? 'Campo da Chuva de Almas. Arraste para mover em qualquer direção.' : 'Soul Barrage field. Drag to move in any direction.') : (isPt ? 'Campo da Chuva de Almas. Use as setas para mover.' : 'Soul Barrage field. Use the arrow keys to move.')}
+          aria-label={level === 2 ? tx('Campo da Chuva de Almas. Arraste para mover em qualquer direção.', 'Soul Barrage field. Drag to move in any direction.') : tx('Campo da Chuva de Almas. Use as setas para mover.', 'Soul Barrage field. Use the arrow keys to move.')}
           style={{ display: 'block', height: '100%', maxWidth: '100%', aspectRatio: `${FIELD_W} / ${FIELD_H}`, touchAction: 'none', imageRendering: 'pixelated', background: 'transparent' }}
         />
         <span
           aria-live="off"
           role="img"
-          aria-label={isPt ? 'Fase 1, 0 pontos, 3 vidas' : 'Phase 1, 0 points, 3 lives'}
+          aria-label={tx('Fase 1, 0 pontos, 3 vidas', 'Phase 1, 0 points, 3 lives')}
           style={{ position: 'absolute', left: 8, top: 8, padding: '2px 6px', fontFamily: 'var(--sm2-font-pixel)', fontSize: 'var(--sm2-text-sm)', color: 'var(--sm2-viewport-ink)', backgroundColor: 'color-mix(in srgb, var(--sm2-viewport-bg) 78%, transparent)', borderRadius: 'var(--sm2-radius-sm)' }}
         >
-          <span ref={hudRef}>{isPt ? 'Fase' : 'Phase'} 1 · 0</span>
+          <span ref={hudRef}>{tx('Fase', 'Phase')} 1 · 0</span>
           <span ref={heartsRef} data-lives="3" aria-hidden="true" style={{ display: 'inline-flex', gap: 2, marginLeft: 6, verticalAlign: 'middle' }}>
             {[0, 1, 2].map(i => <img key={i} src={heartFull} alt="" width={14} height={11} style={{ display: 'block' }} />)}
           </span>
@@ -358,11 +359,11 @@ export function SoulBarrage({ evolutionStage, demoCharacterId, petElement, playe
             data-ready="false"
             onPointerDown={e => { e.preventDefault(); e.stopPropagation(); fireSpecial(); }}
             onPointerUp={e => e.stopPropagation()}
-            aria-label={isPt ? 'Especial' : 'Special'}
+            aria-label={tx('Especial', 'Special')}
             style={{ ...sm2Button('primary'), position: 'absolute', right: 10, bottom: 10, minWidth: 96, minHeight: 48, touchAction: 'none', overflow: 'hidden', background: `linear-gradient(to right, var(--sm2-accent, #3fd0c9) var(--charge, 0%), color-mix(in srgb, var(--sm2-viewport-bg) 80%, transparent) var(--charge, 0%))${BARRAGE_ART.specialBar ? `, url(${BARRAGE_ART.specialBar}) center/100% 100% no-repeat` : ''}`, color: 'var(--sm2-viewport-ink)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', lineHeight: 1.1 }}
           >
-            <span>{isPt ? 'Especial' : 'Special'}</span>
-            <span data-barrage-doubletap style={{ fontSize: 'var(--sm2-text-xs, 11px)', opacity: 0.85 }}>{isPt ? 'Toque duplo' : 'Double tap'}</span>
+            <span>{tx('Especial', 'Special')}</span>
+            <span data-barrage-doubletap style={{ fontSize: 'var(--sm2-text-xs, 11px)', opacity: 0.85 }}>{tx('Toque duplo', 'Double tap')}</span>
           </button>
         )}
       </div>
@@ -376,7 +377,7 @@ export function SoulBarrage({ evolutionStage, demoCharacterId, petElement, playe
                 key={side}
                 type="button"
                 data-barrage-btn={side}
-                aria-label={side === 'left' ? (isPt ? 'Mover para a esquerda' : 'Move left') : (isPt ? 'Mover para a direita' : 'Move right')}
+                aria-label={side === 'left' ? tx('Mover para a esquerda', 'Move left') : tx('Mover para a direita', 'Move right')}
                 onPointerDown={e => { try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* noop */ } press(true); }}
                 onPointerUp={() => press(false)}
                 onPointerCancel={() => press(false)}
@@ -394,18 +395,18 @@ export function SoulBarrage({ evolutionStage, demoCharacterId, petElement, playe
           monster={specialMonster.name}
           art={specialMonster.art}
           portrait={specialMonster.portrait}
-          kicker={isPt ? 'Boss especial' : 'Special Boss'}
-          title={isPt ? 'Um Boss especial chegou!' : 'A Special Boss has arrived!'}
-          intro={isPt ? 'Muita vida, mais tiros e ele se move de um lado a outro. Aguente firme.' : 'Lots of health, more shots, and it sweeps from side to side. Hold on.'}
-          okLabel={isPt ? 'Vamos lá' : "Let's go"}
-          tapHint={isPt ? 'Toque em qualquer lugar para continuar' : 'Tap anywhere to continue'}
+          kicker={tx('Boss especial', 'Special Boss')}
+          title={tx('Um Boss especial chegou!', 'A Special Boss has arrived!')}
+          intro={tx('Muita vida, mais tiros e ele se move de um lado a outro. Aguente firme.', 'Lots of health, more shots, and it sweeps from side to side. Hold on.')}
+          okLabel={tx('Vamos lá', "Let's go")}
+          tapHint={tx('Toque em qualquer lugar para continuar', 'Tap anywhere to continue')}
           onDone={() => setSplash(false)}
         />
       )}
       {phase === 'ready' && (<>
         <div style={{ display: 'flex', justifyContent: 'center' }}><RewardPreview mode="before" language={isPt ? 'pt-BR' : 'en-US'} items={[{ kind: 'bits' }]} /></div>
         <button type="button" data-barrage-start onClick={start} style={{ ...sm2Button('primary'), width: '100%', maxWidth: 240, alignSelf: 'center' }}>
-          {isPt ? 'Começar' : 'Start'}
+          {tx('Começar', 'Start')}
         </button>
       </>)}
       {phase === 'over' && (
@@ -414,20 +415,20 @@ export function SoulBarrage({ evolutionStage, demoCharacterId, petElement, playe
           language={language}
           outcome={prevBest > 0 && finalScore > prevBest ? 'record' : 'calm'}
           bannerKind={prevBest > 0 && finalScore > prevBest ? undefined : 'complete'}
-          gameName={isPt ? 'Chuva de Almas' : 'Soul Barrage'}
-          title={isPt ? 'Chuva encerrada' : 'Barrage over'}
+          gameName={tx('Chuva de Almas', 'Soul Barrage')}
+          title={tx('Chuva encerrada', 'Barrage over')}
           line={prevBest > 0 && finalScore > prevBest
-            ? (isPt ? 'Nunca passou tanta chuva por ele. Ele está orgulhoso.' : 'Never has this much rain passed him by. He is proud.')
-            : (isPt ? 'Ele está pronto quando você estiver.' : 'He is ready when you are.')}
-          hero={{ label: isPt ? 'Pontos' : 'Score', value: finalScore }}
+            ? tx('Nunca passou tanta chuva por ele. Ele está orgulhoso.', 'Never has this much rain passed him by. He is proud.')
+            : tx('Ele está pronto quando você estiver.', 'He is ready when you are.')}
+          hero={{ label: tx('Pontos', 'Score'), value: finalScore }}
           recordNote={isPt ? `Novo recorde, antes ${prevBest}` : `New best, was ${prevBest}`}
-          strip={[...(level === 2 ? [{ key: 'level', label: isPt ? 'Dificuldade' : 'Difficulty', value: difficultyLabel(2, isPt) }] : []), ...(prevBest > 0 ? [{ key: 'best', label: isPt ? 'Recorde' : 'Best', value: best, hideOnRecord: true }] : [])]}
+          strip={[...(level === 2 ? [{ key: 'level', label: tx('Dificuldade', 'Difficulty'), value: difficultyLabel(2, isPt) }] : []), ...(prevBest > 0 ? [{ key: 'best', label: tx('Recorde', 'Best'), value: best, hideOnRecord: true }] : [])]}
           ledger={[{ key: 'bits', kind: 'bits', value: earned }]}
-          emptyLedgerLine={isPt ? 'Rodada leve, sem Bits desta vez.' : 'A light round, no Bits this time.'}
+          emptyLedgerLine={tx('Rodada leve, sem Bits desta vez.', 'A light round, no Bits this time.')}
           petSrc={getSpriteForStage(evolutionStage, demoCharacterId, 256)}
-          playAgainLabel={isPt ? 'Jogar de novo' : 'Play again'}
+          playAgainLabel={tx('Jogar de novo', 'Play again')}
           onPlayAgain={() => { if (onReplayRound && !onReplayRound()) return; start(); }}
-          homeLabel={isPt ? 'Sair' : 'Exit'}
+          homeLabel={tx('Sair', 'Exit')}
           onHome={onExit}
           below={<RankingPanel key={finalScore} game={level === 2 ? 'soul-barrage-2' : 'soul-barrage'} saveId={rankSaveId} language={language} score={finalScore} />}
         />

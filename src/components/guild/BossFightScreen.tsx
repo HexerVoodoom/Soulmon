@@ -24,6 +24,7 @@ import { FEIRA_SCENE } from '../../utils/dungeonScenes';
 import { ENERGY_TRIGGER } from '../../utils/combate/specials';
 import { BOSS_ROSTER, bossArt, bossText } from '../../data/bossRoster';
 import type { Language } from '../../utils/i18n';
+import { tx } from '../../utils/i18n';
 
 export interface BossFightMe {
   sprite: string;
@@ -205,7 +206,7 @@ export function BossFightScreen(p: BossFightScreenProps) {
     const defeated = p.poolPctAfter <= 0;
     const ledger: ResultLedgerRow[] = [];
     if (p.rewards?.sap && p.rewards.sap > 0) {
-      ledger.push({ key: 'sap', kind: 'node', label: isPt ? 'Seiva da Casa' : 'House sap', node: <span className="sm2-num" data-result-sap style={{ fontWeight: 600 }}>+{p.rewards.sap}</span> });
+      ledger.push({ key: 'sap', kind: 'node', label: tx('Seiva da Casa', 'House sap'), node: <span className="sm2-num" data-result-sap style={{ fontWeight: 600 }}>+{p.rewards.sap}</span> });
     }
     if (p.rewards?.emblems && p.rewards.emblems > 0) ledger.push({ key: 'emblems', kind: 'honor', value: p.rewards.emblems });
     return (
@@ -216,13 +217,13 @@ export function BossFightScreen(p: BossFightScreenProps) {
         outcome={defeated ? 'win' : 'calm'}
         bannerKind={defeated ? undefined : 'fled'} // selo FLED (arte do P6, só EN; o chefe escapou: no lugar do DRAW genérico)
         gameName={text.name}
-        title={defeated ? (isPt ? 'O caminho abriu' : 'The way is open') : (isPt ? `${text.name} fugiu por ora` : `${text.name} fled, for now`)}
+        title={defeated ? tx('O caminho abriu', 'The way is open') : (isPt ? `${text.name} fugiu por ora` : `${text.name} fled, for now`)}
         line={isPt ? `Você causou ${p.myDamage} de dano.` : `You dealt ${p.myDamage} damage.`}
-        pool={{ label: isPt ? 'Força do chefe' : 'Boss strength', before: p.poolPctBefore, after: p.poolPctAfter }}
+        pool={{ label: tx('Força do chefe', 'Boss strength'), before: p.poolPctBefore, after: p.poolPctAfter }}
         petSrc={p.me.sprite}
         opponentSrc={art || undefined}
         ledger={ledger}
-        homeLabel={isPt ? 'Continuar' : 'Continue'}
+        homeLabel={tx('Continuar', 'Continue')}
         onHome={p.onDone}
         testId="boss-result"
       />
@@ -239,8 +240,8 @@ export function BossFightScreen(p: BossFightScreenProps) {
         foes={[foe]}
         action={action}
         hit={hits}
-        title={isPt ? 'Chefe da Feira' : 'Fair boss'}
-        closeLabel={isPt ? 'Pular para o resultado' : 'Skip to the result'}
+        title={tx('Chefe da Feira', 'Fair boss')}
+        closeLabel={tx('Pular para o resultado', 'Skip to the result')}
         onClose={() => setPhase('result')}
         fast={reduced.current}
         isPt={isPt}

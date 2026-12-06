@@ -7,6 +7,7 @@ import { BitsReveal } from '../ui/BitsReveal';
 import { Icon } from '../ui/Icon';
 import { usePrefersReducedMotion } from '../ui/Viewport';
 import { DUNGEON_LINE_SPRITES } from '../../utils/sprites';
+import { tx } from '../../utils/i18n';
 import {
   TROCA_DECK_SIZE, TROCA_SESSION_MS, applySort, buildDeck, initialTrocaState, trocaBits,
   type TrocaCard, type TrocaRule, type TrocaSide, type TrocaState,
@@ -154,9 +155,9 @@ export function TrocaGame({ language, onEarnPoints, onExit }: EarningGameProps) 
     setLeftMs(TROCA_SESSION_MS); setEarned(0); setOver(false);
   };
 
-  const ruleName = (r: TrocaRule) => r === 'forma' ? (isPt ? 'forma' : 'form') : (isPt ? 'lugar' : 'place');
-  const formaTxt = (c: TrocaCard) => c.forma === 'young' ? (isPt ? 'jovem' : 'young') : (isPt ? 'crescida' : 'grown');
-  const lugarTxt = (c: TrocaCard) => c.lugar === 'sky' ? (isPt ? 'no céu' : 'in the sky') : (isPt ? 'na gruta' : 'in the cave');
+  const ruleName = (r: TrocaRule) => r === 'forma' ? tx('forma', 'form') : tx('lugar', 'place');
+  const formaTxt = (c: TrocaCard) => c.forma === 'young' ? tx('jovem', 'young') : tx('crescida', 'grown');
+  const lugarTxt = (c: TrocaCard) => c.lugar === 'sky' ? tx('no céu', 'in the sky') : tx('na gruta', 'in the cave');
 
   // Pista da regra: texto + ícone pelado; na troca, contorno (e escala sem
   // movimento reduzido) por PULSE_MS.
@@ -173,8 +174,8 @@ export function TrocaGame({ language, onEarnPoints, onExit }: EarningGameProps) 
 
   // Destino: as duas dimensões cruzadas; a que a regra usa fica em destaque.
   const destino = (side: TrocaSide) => {
-    const forma = side === 'left' ? (isPt ? 'Jovem' : 'Young') : (isPt ? 'Crescida' : 'Grown');
-    const lugar = side === 'left' ? (isPt ? 'Céu' : 'Sky') : (isPt ? 'Gruta' : 'Cave');
+    const forma = side === 'left' ? tx('Jovem', 'Young') : tx('Crescida', 'Grown');
+    const lugar = side === 'left' ? tx('Céu', 'Sky') : tx('Gruta', 'Cave');
     const on: CSSProperties = { fontWeight: 600, color: 'inherit' };
     const off: CSSProperties = { fontWeight: 400, opacity: 0.72 };
     return (
@@ -203,16 +204,16 @@ export function TrocaGame({ language, onEarnPoints, onExit }: EarningGameProps) 
   return (
     <GameRoot>
       <GameHeader
-        title={isPt ? 'Troca de Regra' : 'Rule Switch'}
+        title={tx('Troca de Regra', 'Rule Switch')}
         language={language}
-        infoLabel={isPt ? 'Como se joga' : 'How to play'}
+        infoLabel={tx('Como se joga', 'How to play')}
         info={(
           <>
-            <span style={{ display: 'block' }}>{isPt ? 'Separe cada criatura pela regra de cima.' : 'Sort each creature by the rule on top.'}</span>
-            <span style={{ display: 'block', marginTop: 6 }}>{isPt ? 'Toque num lado ou arraste a carta.' : 'Tap a side or swipe the card.'}</span>
+            <span style={{ display: 'block' }}>{tx('Separe cada criatura pela regra de cima.', 'Sort each creature by the rule on top.')}</span>
+            <span style={{ display: 'block', marginTop: 6 }}>{tx('Toque num lado ou arraste a carta.', 'Tap a side or swipe the card.')}</span>
           </>
         )}
-        closeLabel={isPt ? 'Sair' : 'Exit'}
+        closeLabel={tx('Sair', 'Exit')}
         onClose={onExit}
         exitConfirm={over ? undefined : gameExitConfirm(isPt, 'da rodada')}
         onPauseChange={onPauseChange}
@@ -221,7 +222,7 @@ export function TrocaGame({ language, onEarnPoints, onExit }: EarningGameProps) 
 
       {over ? (
         <>
-          <GameVisor height={80} scene={SKY_BG} label={isPt ? 'Fim da rodada' : 'Round over'}>
+          <GameVisor height={80} scene={SKY_BG} label={tx('Fim da rodada', 'Round over')}>
             <VisorSprite
               src={DUNGEON_LINE_SPRITES[card.line].mega}
               size={128}
@@ -233,14 +234,14 @@ export function TrocaGame({ language, onEarnPoints, onExit }: EarningGameProps) 
             {isPt ? `Você separou ${game.correct}` : `You sorted ${game.correct}`}
           </p>
           <p style={phaseLine}>
-            {earned > 0 ? <BitsReveal value={earned} /> : (isPt ? 'Rodada leve, sem Bits desta vez.' : 'A light round, no Bits this time.')}
+            {earned > 0 ? <BitsReveal value={earned} /> : tx('Rodada leve, sem Bits desta vez.', 'A light round, no Bits this time.')}
           </p>
           <div style={{ display: 'flex', gap: 8 }}>
             <button type="button" onClick={onExit} style={{ ...sm2Button('outline'), flex: 1, minWidth: 0, padding: '0 8px' }}>
-              {isPt ? 'Sair' : 'Exit'}
+              {tx('Sair', 'Exit')}
             </button>
             <button type="button" onClick={restart} style={{ ...sm2Button('primary'), flex: 1, minWidth: 0, padding: '0 8px' }}>
-              {isPt ? 'De novo' : 'Again'}
+              {tx('De novo', 'Again')}
             </button>
           </div>
         </>
@@ -248,12 +249,12 @@ export function TrocaGame({ language, onEarnPoints, onExit }: EarningGameProps) 
         <>
           <p style={cue} data-troca-rule={game.rule} data-troca-pulse={pulse ? '1' : '0'} aria-live="polite">
             <Icon name={game.rule === 'forma' ? 'auto_awesome' : 'wb_sunny'} size={20} tone="primary" />
-            {isPt ? 'Regra: ' : 'Rule: '}{ruleName(game.rule)}
+            {tx('Regra: ', 'Rule: ')}{ruleName(game.rule)}
           </p>
 
           <div style={{ display: 'flex', gap: 8, justifyContent: 'center' }}>
-            <StatTag label={isPt ? 'Tempo' : 'Time'} value={`${secs} s`} />
-            <StatTag label={isPt ? 'Separadas' : 'Sorted'} value={game.correct} />
+            <StatTag label={tx('Tempo', 'Time')} value={`${secs} s`} />
+            <StatTag label={tx('Separadas', 'Sorted')} value={game.correct} />
           </div>
 
           <div

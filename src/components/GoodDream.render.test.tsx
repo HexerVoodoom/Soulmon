@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 /** O SONHO BOM (15/10/2026): modal curto, voz que encoraja, PT/EN, e a fiação do App paga a Honra UMA vez. */
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render, screen, fireEvent, cleanup } from '@testing-library/react';
+import { screen, fireEvent, cleanup } from '@testing-library/react';
+import { render } from '../test/renderTx';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { GoodDream } from './GoodDream';

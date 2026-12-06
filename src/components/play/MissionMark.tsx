@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react';
 import { PixelIcon } from '../ui/PixelIcon';
 import { QUEST_ART, QUEST_EXCLAMACAO_ART } from '../../assets/soulmon/icones-ui';
 import { questMarkLabel, type QuestTone } from '../../utils/questMarks';
+import { tx } from '../../utils/i18n';
 
 /** `ready` = "?" (pronta), `available` = "!", `progress` = "?" dentro da folha do Passeio. */
 type Kind = 'available' | 'progress' | 'ready';
@@ -41,7 +42,7 @@ export function MissionMark({ kind, size = 24, isPt, style, tone = 'gold' }: {
   kind: Kind; size?: number; isPt: boolean; style?: CSSProperties; tone?: QuestTone;
 }) {
   const label = kind === 'progress'
-    ? (isPt ? 'Missão em andamento' : 'Mission in progress')
+    ? tx('Missão em andamento', 'Mission in progress')
     : questMarkLabel(kind, isPt) ?? '';
   return (
     <span

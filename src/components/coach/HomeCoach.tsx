@@ -3,6 +3,7 @@ import { CoachMark, type CoachMarkProps } from './CoachMark';
 import { FUNCTION_NPC_ART } from '../../assets/soulmon/npcs';
 import type { HomeCoachState, HomeCoachStep } from '../../utils/homeCoach';
 import type { Language } from '../../utils/i18n';
+import { tx } from '../../utils/i18n';
 
 type Passo = Pick<CoachMarkProps, 'alvo' | 'bloqueia' | 'esperaMs' | 'noTopo'> & { pt: string; en: string };
 
@@ -78,7 +79,7 @@ export function HomeCoach({ state, language, meetTaskId, semComida, onPular, onA
       language={language}
       avancou={state.feito}
       continuar={semComidaFirme ? true : undefined}
-      rotuloContinuar={state.step === 'welcome' ? (isPt ? 'Até breve' : 'See you soon') : undefined}
+      rotuloContinuar={state.step === 'welcome' ? tx('Até breve', 'See you soon') : undefined}
       onPular={onPular}
       onAvancar={() => onAvancar(state.step)}
     />

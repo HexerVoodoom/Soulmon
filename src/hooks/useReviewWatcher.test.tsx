@@ -1,7 +1,9 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
-import { render, screen, cleanup } from '@testing-library/react';
+import { screen, cleanup } from '@testing-library/react';
+import { render } from '../test/renderTx';
+import { setTxLanguage } from '../utils/i18n';
 import { useReviewWatcher } from './useReviewWatcher';
 import { ReviewSoulmonRow, ReviewResultModal, reviewResultMessage } from '../components/ReviewSoulmonRow';
 
@@ -201,8 +203,10 @@ describe('ReviewSoulmonRow', () => {
     expect(document.querySelector('[data-review-motivo="recorte"]')?.textContent).toBe('Cutout has flaws');
   });
   it('mensagens de conclusao PT/EN', () => {
+    setTxLanguage('pt-BR');
     expect(reviewResultMessage('pt-BR', [{ status: 'consertado' }])).toBe('Revisão concluída — seu Soulmon foi atualizado.');
     expect(reviewResultMessage('pt-BR', [{ status: 'sem-problema' }])).toContain('está tudo certo');
+    setTxLanguage('en-US');
     expect(reviewResultMessage('en-US', [{ status: 'consertado' }])).toContain('was updated');
     render(<ReviewResultModal language="pt-BR" message="oi" onClose={() => {}} />);
   });

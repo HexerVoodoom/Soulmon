@@ -1846,6 +1846,7 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 - `Translations` (interface)
 - `translations` — tabela/dado de configuração (ver código; 41+ linhas).
 - `tx(pt, en, ctx?)`, `pick(item, campo)`, `txKey`, `setTxLanguage`, `getTxLanguage`, `setExtraLookup` — texto inline com idiomas extras (o inglês é a chave; sem tradução cai no inglês). `pt`/`en` literais.
+- `txPlural(n, pt:{one,other}, en:{one,other}, ctx?)`, `FormasPlural` (type) — plural por `Intl.PluralRules`; chaves `<en.other>[##ctx]##plural:<categoria>` nos dicionários (ver `docs/manual/13-IDIOMAS.md`).
 - `function useTranslation(language: Language)` — As traduções do idioma dado (`translations[language]`).
 - `function getLanguageName(language: Language): string` — Nome do idioma em prosa ('Português'/'English').
 - `function getLanguageFlag(language: Language): string` — Emoji de bandeira do idioma.
@@ -5213,3 +5214,12 @@ Perguntas e textos da pesquisa da Vesca (`surveyQuestions`, ids em paridade com 
 ### `src/utils/memberPack.ts`
 
 Entrega no save do pacote mensal da assinatura (`applyMemberPack`, uma vez por número de pacote).
+
+### `src/utils/driveConquista.ts`
+Conquistas do Drive em 4 degraus (S45, 06/12/2026): `DRIVE_DEGRAUS` (simples 20, duplos 190, triplos 44, todos 273), `driveDegrausAbertos(defeatedElements)` e `driveChavesPagaveis` (os que pagam Créditos: `drive-1` = 10, `drive-2` = 15). Só deriva; quem decide e paga é o servidor (`functions/api/_conquistaCreditos.js`). Cliente: `claimConquistaCreditos` em `utils/entitlements.ts`, chamado por um efeito do `App.tsx`.
+
+### `src/utils/sleepBusy.ts` (06/12/2026, S43)
+**Dono de:** SONO × ATIVIDADE, o sentido inverso do `wakeToEnter.ts`: `soulmonBusyKind` (descida idle `dungeonAway` ou missão da Feira `guildMission` = Soulmon fora), `scheduledSleepDue` (o sono agendado só deita quando a atividade acaba) e `sleepBusyCopy` (PT/EN). Atalho declarado no cabeçalho: o agendamento vive em memória e acaba com a atividade por qualquer motivo; passeio e foco não entram.
+**Chamado por:** `src/App.tsx` (`handleSleep` pergunta quando ocupado, o sono automático da janela não deita durante a atividade e fica agendado, e um intervalo de 15 s deita ao concluir) e `src/components/SleepBusyPrompt.tsx`.
+**Régua:** `src/utils/sleepBusy.test.tsx`.
+**Regra de negócio:** decisão do dono de 06/12/2026 (S43), junto do `REGISTRO-DE-DECISOES.md` §329.

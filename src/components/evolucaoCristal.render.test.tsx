@@ -2,7 +2,8 @@
 // REGISTRO §208 (31/10/2026): a evolução pelo CRISTAL — cerimônia sem vídeo/sunburst e a fiação do fluxo.
 // Revisão visual 03/11/2026 (dono aprovou P1+P2): 6 tempos ancorados no altar do B-bg2, cartão antes→depois.
 import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
-import { render, cleanup, act } from '@testing-library/react';
+import { cleanup, act } from '@testing-library/react';
+import { render } from '../test/renderTx';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { EvolutionCeremony, PHASE_AT, TOTAL_MS, RESPIRO_MS, SURGE_MS, FORMA_W } from './EvolutionCeremony';

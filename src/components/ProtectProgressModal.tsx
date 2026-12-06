@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Icon } from './ui/Icon';
 import { Field, ModalSheet, sm2Button, sm2Hint, sm2Text } from './form/FormKit';
 import type { Language } from '../utils/i18n';
+import { tx } from '../utils/i18n';
 
 // Pedido de e-mail DEPOIS do onboarding.
 //
@@ -31,11 +32,11 @@ export function ProtectProgressModal({ language, reason, onDismiss, onConfirm }:
   const valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
 
   const motivo = reason === 'evolution'
-    ? (isPt ? 'Seu Soulmon evoluiu!' : 'Your Soulmon evolved!')
+    ? tx('Seu Soulmon evoluiu!', 'Your Soulmon evolved!')
     /* R7 / S4 — "You're on a good streak!" foi VETADO (guarda 5a): não existe
        streak (o gate é `completedTasks.length ≥ 5`), e é o vocabulário que o
        produto trocou por constância — numa tela que pede dado pessoal. */
-    : (isPt ? 'Vocês dois já têm história.' : 'You two have a history now.');
+    : tx('Vocês dois já têm história.', 'You two have a history now.');
 
   const submit = async () => {
     if (!valid || saving) return;
@@ -45,7 +46,7 @@ export function ProtectProgressModal({ language, reason, onDismiss, onConfirm }:
       await onConfirm(email.trim().toLowerCase());
     } catch {
       setSaving(false);
-      setError(isPt ? 'Não deu para salvar agora. Tente de novo.' : "Couldn't save right now. Try again.");
+      setError(tx('Não deu para salvar agora. Tente de novo.', "Couldn't save right now. Try again."));
     }
   };
 
@@ -68,26 +69,24 @@ export function ProtectProgressModal({ language, reason, onDismiss, onConfirm }:
           >
             {saving && <Icon name="sync" size={20} className="animate-spin" />}
             {saving
-              ? (isPt ? 'Salvando…' : 'Saving…')
-              : (isPt ? 'Salvar meu progresso' : 'Save my progress')}
+              ? tx('Salvando…', 'Saving…')
+              : tx('Salvar meu progresso', 'Save my progress')}
           </button>
           {/* D-R7: a saída é `outline`, nunca `quiet` — recusa com peso de botão. */}
           <button type="button" onClick={onDismiss} style={{ ...sm2Button('outline'), width: '100%' }}>
-            {isPt ? 'Agora não' : 'Not now'}
+            {tx('Agora não', 'Not now')}
           </button>
         </div>
       }
     >
       <div className="sm2-nova-corpo">
       <p style={{ ...sm2Text, margin: 0 }}>
-        {isPt
-          ? 'Seu progresso está só neste aparelho. Deixe um e-mail para não perder o seu Soulmon se trocar de celular.'
-          : 'Your progress lives only on this device. Leave an email so you don’t lose your Soulmon if you switch phones.'}
+        {tx('Seu progresso está só neste aparelho. Deixe um e-mail para não perder o seu Soulmon se trocar de celular.', 'Your progress lives only on this device. Leave an email so you don’t lose your Soulmon if you switch phones.')}
       </p>
 
       <div>
         <label htmlFor="protect-email" style={{ ...sm2Hint, display: 'block', marginBottom: 6, fontWeight: 500 }}>
-          {isPt ? 'Seu e-mail' : 'Your email'}
+          {tx('Seu e-mail', 'Your email')}
         </label>
         <Field
           id="protect-email"
@@ -96,7 +95,7 @@ export function ProtectProgressModal({ language, reason, onDismiss, onConfirm }:
           value={email}
           onChange={e => { setEmail(e.target.value); setError(null); }}
           onKeyDown={e => { if (e.key === 'Enter') void submit(); }}
-          placeholder={isPt ? 'voce@exemplo.com' : 'you@example.com'}
+          placeholder={tx('voce@exemplo.com', 'you@example.com')}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? 'protect-email-error' : undefined}
           // 16px evita o zoom automático do Safari em iOS ao focar o campo.

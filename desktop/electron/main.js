@@ -402,7 +402,10 @@ const loginGoogle = criarLoginGoogle({
   http: require('node:http'),
   randomBytes: require('node:crypto').randomBytes,
   timingSafeEqual: require('node:crypto').timingSafeEqual,
-  abrir: (url) => shell.openExternal(url),
+  abrir: (url) => shell.openExternal(url).then(
+    () => console.error('[google-login] openExternal ok'),
+    (e) => { console.error('[google-login] openExternal falhou:', e?.message); throw e; },
+  ),
   appUrl: FULL_APP_URL,
 });
 ipcMain.handle('google-sign-in', async (event) => {

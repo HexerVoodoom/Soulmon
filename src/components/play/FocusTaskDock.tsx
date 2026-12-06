@@ -14,6 +14,7 @@ import { Icon } from '../ui/Icon';
 import { sm2Hint } from '../form/FormKit';
 import { useBackLayer } from '../../utils/backStack';
 import type { Language } from '../../utils/i18n';
+import { tx } from '../../utils/i18n';
 
 export const JOURNEY_CARD_WIDTH = 'min(320px, calc(100% - 24px))';
 export const JOURNEY_GLASS: CSSProperties = {
@@ -58,7 +59,7 @@ export function FocusTaskDock({ language, tasks, focusId, onToggleTask, onToggle
     setOverflows(el.scrollHeight > el.clientHeight + 1);
   }, [t?.id, stepsKey, open, expanded, t?.completed]);
   const showHandle = overflows || expanded;
-  const label = expanded ? (isPt ? 'Minimizar a tarefa' : 'Minimize the task') : (isPt ? 'Aumentar a tarefa' : 'Enlarge the task');
+  const label = expanded ? tx('Minimizar a tarefa', 'Minimize the task') : tx('Aumentar a tarefa', 'Enlarge the task');
   const maxFull = `calc(100dvh - ${top + GAP_TOP}px - ${bottom})`;
   const maxH = expanded ? maxFull : `min(25dvh, ${maxFull})`;
 
@@ -72,7 +73,7 @@ export function FocusTaskDock({ language, tasks, focusId, onToggleTask, onToggle
   const onClick = () => { if (suppress.current) { suppress.current = false; return; } setExpanded(v => !v); };
 
   return (
-    <section data-focus-dock data-expanded={expanded} aria-label={isPt ? 'Tarefa da sessão' : 'Session task'}
+    <section data-focus-dock data-expanded={expanded} aria-label={tx('Tarefa da sessão', 'Session task')}
       style={{ ...JOURNEY_GLASS, position: 'absolute', zIndex: 2, left: '50%', transform: 'translateX(-50%)', width: JOURNEY_CARD_WIDTH, bottom, height: expanded ? maxFull : 'auto', maxHeight: maxH, display: 'flex', flexDirection: 'column', overflow: 'hidden', transition: reduced() ? 'none' : 'max-height 200ms ease, height 200ms ease' }}>
       {showHandle && <button type="button" data-focus-dock-handle aria-expanded={expanded} aria-label={label} onClick={onClick}
         onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}
@@ -82,7 +83,7 @@ export function FocusTaskDock({ language, tasks, focusId, onToggleTask, onToggle
       </button>}
       <div ref={scroll} data-focus-dock-scroll style={{ flex: '1 1 auto', minHeight: 0, overflowY: 'auto', overscrollBehavior: 'contain' }}>
         {!t
-          ? <p data-focus-dock-empty style={{ ...sm2Hint, margin: 0, padding: '12px 14px' }}>{isPt ? 'Sem tarefa nesta sessão.' : 'No task in this session.'}</p>
+          ? <p data-focus-dock-empty style={{ ...sm2Hint, margin: 0, padding: '12px 14px' }}>{tx('Sem tarefa nesta sessão.', 'No task in this session.')}</p>
           : <ul className="sm2-ritual-list" style={{ padding: '4px 8px 8px' }}>
             <RitualRow kind={isHabit ? 'habit' : 'task'} name={t.name} value={t.completed ? (etapas.length || 1) : feitas} max={Math.max(1, etapas.length || 1)}
               done={t.completed} onToggle={() => { if (!t.completed) onToggleTask(t.id); }} language={language}

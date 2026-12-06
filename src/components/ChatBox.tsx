@@ -10,7 +10,7 @@ import { fetchServerConfig, peekServerConfig } from '../utils/serverConfig';
 import { Icon } from './ui/Icon';
 import { toast } from 'sonner';
 import { type AISettings } from './AISettingsModal';
-import { type Language } from '../utils/i18n';
+import { type Language, tx } from '../utils/i18n';
 import { detectMessageCategory } from '../utils/chatKeywords';
 import { ChatActionCard } from './ChatActionCard';
 import { parseChatActions, isCreateAction, type CreateAction } from '../utils/chatActions';
@@ -368,8 +368,8 @@ export function ChatBox({
         const patch = a.type === 'flip_soulmon' ? { flipX: !antes.flipX } : { altitude: a.type === 'fly' ? 'air' as const : 'ground' as const };
         applySpritePose(patch);
         poseAtual = { ...antes, ...patch };
-        toast(isPt ? 'Pronto.' : 'Done.', {
-          action: { label: isPt ? 'Desfazer' : 'Undo', onClick: () => { applySpritePose(antes); } },
+        toast(tx('Pronto.', 'Done.'), {
+          action: { label: tx('Desfazer', 'Undo'), onClick: () => { applySpritePose(antes); } },
         });
       }
 
@@ -394,11 +394,9 @@ export function ChatBox({
     const r = await onChatCreate?.(acao);
     if (r === 'ok') {
       setPending(prev => prev.slice(1));
-      toast.success(isPt ? 'Criado.' : 'Created.');
+      toast.success(tx('Criado.', 'Created.'));
     } else if (r !== 'declined') {
-      toast.warning(isPt
-        ? 'Não coube no seu plano agora. Dá para trocar por algo que já existe.'
-        : "That doesn't fit your plan right now. You can swap it for something you already have.");
+      toast.warning(tx('Não coube no seu plano agora. Dá para trocar por algo que já existe.', "That doesn't fit your plan right now. You can swap it for something you already have."));
     }
   };
 
@@ -447,7 +445,13 @@ export function ChatBox({
       
       if (useAI) {
         // Try AI response first
-        response = await getAIResponse(userMessage);
+        // Rede de segurança: o aborto de 25 s só cobre o fetch; token do Firebase (`authStateReady`/`getIdToken`)
+        // ou `getBehavior` pendurados deixavam o "..." e o campo travados para sempre.
+        let alarme: ReturnType<typeof setTimeout> | undefined;
+        response = await Promise.race([
+          getAIResponse(userMessage),
+          new Promise<string>(resolve => { alarme = setTimeout(() => resolve(copiaErro(CHAT_ERR.serverError, isPt)), 35000); }),
+        ]).finally(() => clearTimeout(alarme));
       } else {
         // Use keyword-based response
         await new Promise(resolve => setTimeout(resolve, 500 + Math.random() * 1000));
@@ -469,7 +473,7 @@ export function ChatBox({
       }
       if (import.meta.env.DEV) console.error('Error sending message:', error);
       onUserMessage?.();
-      const oops = language === 'pt-BR' ? 'Ops... deu algo errado aqui!' : 'Oops... something went wrong!';
+      const oops = tx('Ops... deu algo errado aqui!', 'Oops... something went wrong!');
       anotar('pet', oops);
       onSendMessage(oops);
     } finally {
@@ -494,9 +498,7 @@ export function ChatBox({
        gravação inteira que morreria no envio. `fetchServerConfig` já é uma
        requisição por sessão, então isto não custa nada depois da primeira. */
     if (!isRecording && !(await garantirConfig())) {
-      toast.error(isPt
-        ? 'O recado falado não está disponível agora. Dá para escrever aqui do mesmo jeito.'
-        : 'Spoken messages are not available right now. You can still type here.');
+      toast.error(tx('O recado falado não está disponível agora. Dá para escrever aqui do mesmo jeito.', 'Spoken messages are not available right now. You can still type here.'));
       return;
     }
     if (isRecording) {
@@ -630,9 +632,7 @@ export function ChatBox({
       if (transcribedText.trim()) {
         setInputValue(transcribedText);
       } else {
-        const naoEntendi = isPt
-          ? 'Não consegui entender o áudio 🤔'
-          : 'Could not understand the audio 🤔';
+        const naoEntendi = tx('Não consegui entender o áudio 🤔', 'Could not understand the audio 🤔');
         anotar('pet', naoEntendi);
         onSendMessage(naoEntendi);
       }
@@ -657,12 +657,12 @@ export function ChatBox({
      "Enviar mensagem", que é o que o leitor de tela anunciava enquanto a
      resposta não chegava. */
   const actionLabel = isLoading
-    ? (isPt ? 'Enviando mensagem…' : 'Sending message…')
+    ? tx('Enviando mensagem…', 'Sending message…')
     : hasText || !micDisponivel
-      ? (isPt ? 'Enviar mensagem' : 'Send message')
+      ? tx('Enviar mensagem', 'Send message')
       : isRecording
-        ? (isPt ? 'Parar gravação' : 'Stop recording')
-        : (isPt ? 'Gravar mensagem' : 'Record message');
+        ? tx('Parar gravação', 'Stop recording')
+        : tx('Gravar mensagem', 'Record message');
 
   const barra = (
     /* MIGRADO para `--sm2-*` (`.sm2-chatbar` / `.sm2-chat-input` /
@@ -712,7 +712,7 @@ export function ChatBox({
           readOnly={isInputReadOnly}
           /* NOME ACESSÍVEL. O `>_` é desenho, não rótulo — um leitor de tela
              o anunciaria como "maior que sublinhado". */
-          aria-label={language === 'pt-BR' ? 'Falar com seu Soulmon' : 'Talk to your Soulmon'}
+          aria-label={tx('Falar com seu Soulmon', 'Talk to your Soulmon')}
           /* NÃO usar `disabled` durante o envio: um controle focado que fica
              `disabled` joga o foco no `<body>` (medido). `aria-busy` anuncia o
              estado e o `handleSendMessage` já ignora envio repetido. */
@@ -845,9 +845,7 @@ export function ChatSupportNote({ isPt }: { isPt: boolean }) {
           momento em que o parecer quer o caminho na tela. Decisão de desenho
           registrada para o dono (PERGUNTAS-DO-DONO). */}
       <p className="sm2-chat-support">
-        {isPt
-          ? 'Num momento difícil, procure ajuda de verdade: serviço de saúde, linha de apoio ou alguém de confiança. O Soulmon não substitui isso.'
-          : "In a hard moment, reach out for real help: a health service, a support line or someone you trust. Soulmon is no substitute."}
+        {tx('Num momento difícil, procure ajuda de verdade: serviço de saúde, linha de apoio ou alguém de confiança. O Soulmon não substitui isso.', "In a hard moment, reach out for real help: a health service, a support line or someone you trust. Soulmon is no substitute.")}
         {' '}
         {/* O CAMINHO — decisão do dono, 21/09/2026.
             Sem ele, a cláusula SAFETY de `functions/api/chat.js` manda procurar
@@ -873,9 +871,9 @@ export function ChatSupportNote({ isPt }: { isPt: boolean }) {
           rel="noopener noreferrer"
           className="sm2-chat-support-link"
         >
-          {helplineDirectoryLabel(isPt, idiomaSeguranca(isPt ? 'pt-BR' : 'en-US') === 'es-419')}
+          {helplineDirectoryLabel(isPt, idiomaSeguranca(isPt ? 'pt-BR' : 'en-US'))}
         </a>
-        {` · ${helplineNumbers(isPt, idiomaSeguranca(isPt ? 'pt-BR' : 'en-US') === 'es-419')}`}
+        {` · ${helplineNumbers(isPt, idiomaSeguranca(isPt ? 'pt-BR' : 'en-US'))}`}
       </p>
     </>
   );

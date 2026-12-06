@@ -4,7 +4,8 @@
  * evolução), P8 (onde o cocô cai), P11 (vocabulário do Perfil).
  */
 import { describe, it, expect, afterEach, vi } from 'vitest';
-import { render, cleanup } from '@testing-library/react';
+import { cleanup } from '@testing-library/react';
+import { render } from '../test/renderTx';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { renderWithCss } from '../test/renderEnv';
@@ -58,7 +59,7 @@ describe('P8 — o cocô ao lado do Soulmon, no chão e menor que ele', () => {
 describe('P11 — vocabulário do Soulsmith', () => {
   it('o Perfil diz "Soulsmith equipment" (EN) e "Equipamento do Soulsmith" (PT) — o termo do Mercado, sem "gear"', () => {
     const fonte = src('./perfil/SoulmonPerfil.tsx');
-    expect(fonte).toContain("'Equipamento do Soulsmith' : 'Soulsmith equipment'");
+    expect(fonte).toContain("tx('Equipamento do Soulsmith', 'Soulsmith equipment')");
     expect(fonte).not.toMatch(/Soulsmith gear/i);
   });
 });

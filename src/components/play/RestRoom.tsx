@@ -18,6 +18,7 @@ import { journeyItemInfo } from '../../utils/journeyItemInfo';
 import { JOURNEY_CARD_WIDTH, JOURNEY_GLASS } from './FocusTaskDock';
 import { CHEST_OPEN_SHEET, OASIS_ART, OASIS_TONE } from './journeyArt';
 import { ItemIcon } from './FocusBag';
+import { tx } from '../../utils/i18n';
 
 const reduced = (): boolean => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } };
 
@@ -70,7 +71,7 @@ export function RestRoom({ language, rest, petSprite, cycles, now, onNext, onFin
   /* Fundo sólido na cor do céu do oásis (a mesma em que o mapa se dissolveu): só a camada de arte aparece devagar. */
   const box: CSSProperties = { position: 'fixed', inset: 0, zIndex: 210, background: tone.sky, overflow: 'hidden', color: '#e9f5f2' };
   return createPortal(
-    <div role="dialog" aria-modal="true" aria-label={isPt ? 'Sala de descanso' : 'Rest room'} data-rest-room data-rest-over={over} data-rest-faded={fadedIn} style={box}>
+    <div role="dialog" aria-modal="true" aria-label={tx('Sala de descanso', 'Rest room')} data-rest-room data-rest-over={over} data-rest-faded={fadedIn} style={box}>
       <div ref={bg} data-rest-bg style={{ position: 'absolute', inset: 0 }}>
         {art
           ? <img data-rest-art={rest.env} src={art} alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />
@@ -78,7 +79,7 @@ export function RestRoom({ language, rest, petSprite, cycles, now, onNext, onFin
       </div>
 
       <section data-rest-card style={{ ...JOURNEY_GLASS, position: 'absolute', top: 'calc(10px + env(safe-area-inset-top, 0px))', left: '50%', transform: 'translateX(-50%)', width: JOURNEY_CARD_WIDTH, zIndex: 2, padding: '8px 12px 10px', display: 'grid', justifyItems: 'center', gap: 4 }}>
-        <span style={{ ...sm2Hint, margin: 0 }}>{over ? (isPt ? 'Descanso concluído' : 'Break is over') : (isPt ? 'Descanso' : 'Rest')}</span>
+        <span style={{ ...sm2Hint, margin: 0 }}>{over ? tx('Descanso concluído', 'Break is over') : tx('Descanso', 'Rest')}</span>
         <span data-rest-clock role="timer" aria-label={isPt ? (over ? 'Descanso concluído' : 'Tempo de descanso restante') : (over ? 'Break is over' : 'Rest time left')} className="sm2-num" style={{ fontFamily: 'var(--sm2-font-display)', fontWeight: 700, fontSize: 'calc(var(--sm2-text-2xl) * 1.6)', lineHeight: 1.1 }}>{formatClock(left)}</span>
         <span data-rest-cycles style={{ ...sm2Hint, margin: 0 }}>{isPt ? `${cycles} ${cycles === 1 ? 'foco concluído' : 'focos concluídos'}` : `${cycles} ${cycles === 1 ? 'focus done' : 'focuses done'}`}</span>
       </section>
@@ -88,25 +89,25 @@ export function RestRoom({ language, rest, petSprite, cycles, now, onNext, onFin
       </div>
 
       <div data-rest-bottom style={{ position: 'absolute', left: 0, right: 0, bottom: 0, zIndex: 2, padding: '0 12px calc(16px + env(safe-area-inset-bottom, 0px))', display: 'grid', justifyItems: 'center', gap: 10 }}>
-        <section data-rest-chest aria-label={isPt ? 'Baú aberto' : 'Chest opened'} style={{ ...JOURNEY_GLASS, width: JOURNEY_CARD_WIDTH, padding: '8px 12px', display: 'flex', alignItems: 'center', gap: 10 }}>
+        <section data-rest-chest aria-label={tx('Baú aberto', 'Chest opened')} style={{ ...JOURNEY_GLASS, width: JOURNEY_CARD_WIDTH, padding: '8px 12px', display: 'flex', alignItems: 'center', gap: 10 }}>
           <svg aria-hidden="true" width={44} height={58} viewBox="576 0 192 256" preserveAspectRatio="xMidYMid meet" style={{ flex: '0 0 auto' }}>
             <image href={CHEST_OPEN_SHEET} width={768} height={256} />
           </svg>
           <div style={{ display: 'grid', gap: 4, minWidth: 0 }}>
-            <span style={{ ...sm2Text, fontWeight: 600 }}>{isPt ? 'Baú aberto' : 'Chest opened'}</span>
+            <span style={{ ...sm2Text, fontWeight: 600 }}>{tx('Baú aberto', 'Chest opened')}</span>
             {rest.items.length > 0 && <ul data-rest-items style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexWrap: 'wrap', gap: 8 }}>
               {rest.items.map(it => <li key={`${it.kind}:${it.id}`} style={{ display: 'flex', alignItems: 'center', gap: 4 }}><ItemIcon item={it} isPt={isPt} size={22} /><span style={sm2Text}>{journeyItemInfo(it, isPt).name} ×{it.qty}</span></li>)}
             </ul>}
-            {rest.key && <span data-rest-key role="status" style={{ ...sm2Text, margin: 0 }}>{isPt ? 'A chave do Calabouço é sua hoje.' : 'The Dungeon key is yours today.'}</span>}
-            {rest.items.length === 0 && !rest.key && <span style={{ ...sm2Hint, margin: 0 }}>{isPt ? 'Dessa vez o baú veio vazio.' : 'This time the chest was empty.'}</span>}
+            {rest.key && <span data-rest-key role="status" style={{ ...sm2Text, margin: 0 }}>{tx('A chave do Calabouço é sua hoje.', 'The Dungeon key is yours today.')}</span>}
+            {rest.items.length === 0 && !rest.key && <span style={{ ...sm2Hint, margin: 0 }}>{tx('Dessa vez o baú veio vazio.', 'This time the chest was empty.')}</span>}
           </div>
         </section>
         {error && <p role="status" data-rest-error style={{ ...sm2Hint, margin: 0, color: '#e9f5f2', textAlign: 'center' }}>{error}</p>}
         {/* CTA em coluna (§316b) + secundárias SÓ TEXTO (§316c, 13/11/2026, dono): Seguir em cima; Concluir a missão e Sair embaixo, sem fundo e sem borda. */}
         <div data-cta-stack style={{ display: 'grid', gap: 4, width: JOURNEY_CARD_WIDTH }}>
-          <CtaButton data-rest-next onClick={onNext} disabled={!!busy}>{isPt ? 'Seguir' : 'Keep going'}</CtaButton>
-          <CtaTextButton data-rest-finish surface="escuro" onClick={() => setConfirmFinish(true)} disabled={busy} aria-haspopup="dialog">{isPt ? 'Concluir a missão' : 'Finish the mission'}</CtaTextButton>
-          <CtaTextButton data-rest-close surface="escuro" onClick={onClose} aria-label={isPt ? 'Sair para a Oficina (o descanso continua)' : 'Leave to the Workshop (the break goes on)'}>{isPt ? 'Sair (o descanso continua)' : 'Leave (the break goes on)'}</CtaTextButton>
+          <CtaButton data-rest-next onClick={onNext} disabled={!!busy}>{tx('Seguir', 'Keep going')}</CtaButton>
+          <CtaTextButton data-rest-finish surface="escuro" onClick={() => setConfirmFinish(true)} disabled={busy} aria-haspopup="dialog">{tx('Concluir a missão', 'Finish the mission')}</CtaTextButton>
+          <CtaTextButton data-rest-close surface="escuro" onClick={onClose} aria-label={tx('Sair para a Oficina (o descanso continua)', 'Leave to the Workshop (the break goes on)')}>{tx('Sair (o descanso continua)', 'Leave (the break goes on)')}</CtaTextButton>
         </div>
       </div>
       {confirmFinish && <EndSessionModal language={language} onYes={() => { setConfirmFinish(false); onFinish(); }} onNo={() => setConfirmFinish(false)} />}
