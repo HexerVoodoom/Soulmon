@@ -18,7 +18,7 @@ import type { Combatant } from './combate/curve';
 
 export * from './rogueDungeonSave';
 import { hpAgora, msAteDescer } from './dungeonIdle';
-import { ROGUE_FOE_RAMP, ROGUE_FLOORS, ROGUE_PER_FLOOR, ROGUE_MAX_STEPS, ROGUE_COMBAT_EVERY, ROGUE_FLOOR_BONUS, ROGUE_MAX_SCORE, ROGUE_LATE_FROM, ROGUE_LEGACY_STEPS, PATH_KINDS, BONUS_KINDS, emptyRun, type PathKind, type BonusKind, type RogueRun } from './rogueDungeonSave';
+import { ROGUE_FOE_RAMP, ROGUE_FLOORS, ROGUE_PER_FLOOR, ROGUE_MAX_STEPS, ROGUE_FLOOR_BONUS, ROGUE_MAX_SCORE, ROGUE_LATE_FROM, ROGUE_LEGACY_STEPS, PATH_KINDS, BONUS_KINDS, emptyRun, type PathKind, type BonusKind, type RogueRun } from './rogueDungeonSave';
 
 /** A incursão de HOJE: a guardada se for do mesmo dia, senão uma nova (sem bônus). */
 export const runForDay = (saved: RogueRun | undefined, day: string): RogueRun => (saved && saved.day === day ? saved : emptyRun(day));
@@ -26,8 +26,8 @@ export const runForDay = (saved: RogueRun | undefined, day: string): RogueRun =>
 export const isFinished = (r: RogueRun): boolean => r.over || r.step >= ROGUE_MAX_STEPS;
 export const floorOf = (step: number): number => Math.min(ROGUE_FLOORS, Math.floor(step / ROGUE_PER_FLOOR) + 1);
 export const stepInFloor = (step: number): number => step % ROGUE_PER_FLOOR;
-/** Combate obrigatório: 3º desafio do andar e o último (5º). */
-export const isForcedCombat = (step: number): boolean => { const k = stepInFloor(step); return (k + 1) % ROGUE_COMBAT_EVERY === 0 || k === ROGUE_PER_FLOOR - 1; };
+/** S38b (dono, 06/12/2026): combate SÓ no chefe — o último desafio (5º) de cada andar. Nos passos 1–4 não há combate. */
+export const isForcedCombat = (step: number): boolean => stepInFloor(step) === ROGUE_PER_FLOOR - 1;
 
 /** Andares concluídos = andares inteiros já passados (o passo conta, ganhando ou errando). */
 export const floorsCleared = (r: RogueRun): number => Math.floor(r.step / ROGUE_PER_FLOOR);
@@ -46,10 +46,10 @@ function shuffled<T>(arr: readonly T[], rng: () => number): T[] {
   return a;
 }
 
-/** Os caminhos do passo: combate forçado = 1 caminho; senão 3 distintos dos 4. Determinístico por (dia, passo). */
+/** Os caminhos do passo: chefe (combate) = 1 caminho; senão os 3 sem combate (puzzle/minigame/explore). Determinístico por (dia, passo). */
 export function pathsFor(day: string, step: number): PathKind[] {
   if (isForcedCombat(step)) return ['combat'];
-  return shuffled(PATH_KINDS, mulberry32(seedOf(day, step, 'paths'))).slice(0, 3);
+  return shuffled(PATH_KINDS.filter(k => k !== 'combat'), mulberry32(seedOf(day, step, 'paths'))).slice(0, 3);
 }
 
 /** Os 3 bônus oferecidos depois de um desafio (ordem sorteada). */

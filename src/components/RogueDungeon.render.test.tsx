@@ -38,7 +38,7 @@ describe('RogueDungeon', () => {
   it('caminho de desafio monta um jogo REAL em modo desafio; sair = derrota que volta ao mapa', async () => {
     const onChange = vi.fn();
     const { container } = render(<RogueDungeon language="en-US" todayKey={D} onChange={onChange} combatant={combatant} />);
-    fireEvent.click(container.querySelector('[data-rogue-path="puzzle"], [data-rogue-path="minigame"], [data-rogue-path="explore"]') as HTMLElement);
+    fireEvent.click(container.querySelector('[data-rogue-path="explore"]') as HTMLElement);
     await waitFor(() => expect(container.querySelector('[data-rogue-game]')).not.toBeNull());
     const exit = await waitFor(() => {
       const b = container.querySelector('[data-game-close-start], [data-game-close-end]') as HTMLElement | null;
@@ -63,8 +63,8 @@ describe('RogueDungeon', () => {
     fireEvent.click(win);
     expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ step: step + 1, won: 1, bonusPending: true }));
   });
-  it('combate obrigatório no 3º passo, em PT', () => {
-    const saved: RogueRun = { ...emptyRun(D), step: 2 };
+  it('chefe (combate) no 5º passo do andar, em PT', () => {
+    const saved: RogueRun = { ...emptyRun(D), step: 4 };
     const { container } = render(<RogueDungeon language="pt-BR" todayKey={D} saved={saved} onChange={() => {}} combatant={combatant} />);
     const paths = container.querySelectorAll('[data-rogue-path]');
     expect(paths).toHaveLength(1);
@@ -84,7 +84,7 @@ describe('RogueDungeon', () => {
   });
   it('N7: escolher o combate abre a LUTA VISÍVEL (BattleStage) e não resolve o passo na hora', async () => {
     const onChange = vi.fn();
-    const saved: RogueRun = { ...emptyRun(D), step: 2 };
+    const saved: RogueRun = { ...emptyRun(D), step: 4 };
     const { container } = render(<RogueDungeon language="en-US" todayKey={D} saved={saved} onChange={onChange} combatant={combatant} />);
     fireEvent.click(container.querySelector('[data-rogue-path="combat"]') as HTMLElement);
     await waitFor(() => expect(container.querySelector('[data-rogue-fight]')).not.toBeNull(), { timeout: 40000 });
