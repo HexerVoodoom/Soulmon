@@ -69,3 +69,22 @@ describe('App — fiação do sonho em tela cheia', () => {
     expect(app).toMatch(/!goodDreamNow && !dreamSceneNow && \(/);
   });
 });
+
+describe('DreamScene — orientação', () => {
+  const set = (w: number, h: number) => { Object.defineProperty(window, 'innerWidth', { value: w, configurable: true }); Object.defineProperty(window, 'innerHeight', { value: h, configurable: true }); };
+  it('tela deitada ocupa a altura; retrato vira faixa deitada na largura, centrada', () => {
+    set(800, 360);
+    render(<DreamScene dream={null} honor={3} seed={0} language="en-US" onClaim={() => {}} />);
+    let root = document.querySelector<HTMLElement>('[data-dream-scene]')!;
+    expect(root.dataset.orientation).toBe('landscape');
+    expect(root.querySelector<HTMLElement>('[data-scene-track]')!.style.height).toBe('360px');
+    cleanup();
+    set(360, 800);
+    render(<DreamScene dream={null} honor={3} seed={0} language="en-US" onClaim={() => {}} />);
+    root = document.querySelector<HTMLElement>('[data-dream-scene]')!;
+    expect(root.dataset.orientation).toBe('portrait');
+    const t = root.querySelector<HTMLElement>('[data-scene-track]')!;
+    expect(t.style.height).toBe('180px');
+    expect(t.style.top).toBe('310px');
+  });
+});
