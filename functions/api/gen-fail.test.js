@@ -1,4 +1,11 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
+
+const alertAdmin = vi.fn(async () => 'log');
+const auth = { ok: true }; const admin = { admin: true };
+vi.mock('./_adminAlert.js', () => ({ alertAdmin: (...a) => alertAdmin(...a) }));
+vi.mock('./_auth.js', () => ({ requireVerifiedOwner: async () => (auth.ok ? { ok: true, email: 'x' } : { ok: false, status: 503, reason: 'auth-unavailable' }) }));
+vi.mock('./_admin.js', () => ({ verifiedAdmin: async () => admin }));
+
 import { onRequest } from './gen-fail.js';
 import { sanitizeGenFail, mergeGenFail, deveAlertarConta, genFailKey, TIPOS, ALERT_WAIT_MS } from './_genFail.js';
 import { resetRateLimits } from './_rateLimit.js';
@@ -18,7 +25,7 @@ const relato = (over = {}) => ({ id: ID, forma: 'mega-power@fire', estagio: 'meg
 const post = (body, ip = '1.1.1.1') => new Request('https://s/api/gen-fail', { method: 'POST', body: JSON.stringify(body), headers: { 'CF-Connecting-IP': ip } });
 const rodar = (req, kvStore) => onRequest({ request: req, env: { SOULMON_SAVES: kvStore } });
 
-beforeEach(() => resetRateLimits());
+beforeEach(() => { resetRateLimits(); alertAdmin.mockClear(); auth.ok = true; admin.admin = true; });
 
 describe('sanitizeGenFail (paridade com o cliente: allowlist)', () => {
   it('aceita um relato válido e só devolve os campos conhecidos', () => {
@@ -83,6 +90,7 @@ describe('POST /api/gen-fail', () => {
   it('sem KV responde 503 e método estranho 405; GET sem admin é 403', async () => {
     expect((await rodar(post(relato()), undefined)).status).toBe(503);
     expect((await onRequest({ request: new Request('https://s/api/gen-fail', { method: 'PUT' }), env: {} })).status).toBe(405);
+    admin.admin = false;
     expect((await onRequest({ request: new Request('https://s/api/gen-fail'), env: { SOULMON_SAVES: fakeKV() } })).status).toBe(403);
   });
   it('relato de OUTRA conta não toca o registro da primeira', async () => {
@@ -90,5 +98,41 @@ describe('POST /api/gen-fail', () => {
     await rodar(post(relato()), kvs);
     await rodar(post(relato({ id: 'zzzzzzzz9999' }), '2.2.2.2'), kvs);
     expect(kvs.store.size).toBe(4); // 2 registros + 2 chaves de rate
+  });
+});
+
+describe('auth (fail-closed) e alerta', () => {
+  it('sem prova de dono (ex.: sem FIREBASE_PROJECT_ID) nada é gravado', async () => {
+    auth.ok = false;
+    const kvs = fakeKV();
+    const r = await rodar(post(relato()), kvs);
+    expect(r.status).toBe(503);
+    expect(kvs.store.size).toBe(0);
+  });
+  it('alerta de conta com 3+ falhas; com 2 falhas recentes não alerta', async () => {
+    await rodar(post(relato({ falhas: 2 })), fakeKV());
+    expect(alertAdmin).not.toHaveBeenCalled();
+    await rodar(post(relato({ falhas: 3 }), '3.3.3.3'), fakeKV());
+    expect(alertAdmin).toHaveBeenCalledWith(expect.anything(), 'genfail-abcdef01', expect.stringContaining('3 falhas'));
+  });
+  it('provedor fora: 3 contas ativas com o mesmo tipo alertam; registro velho (>24 h) não conta', async () => {
+    const kvs = fakeKV();
+    const agora = Date.now();
+    const velho = JSON.stringify({ forma: 'ultra', tipo: 'error', falhas: 2, primeiraEm: agora - 5 * 86_400_000, ultimaEm: agora - 5 * 86_400_000 });
+    kvs.store.set('genfail:velha0000001:ultra', velho);
+    kvs.store.set('genfail:velha0000002:ultra', velho);
+    await rodar(post(relato({ id: 'nova00000001' }), '4.4.4.4'), kvs);
+    expect(alertAdmin.mock.calls.some(c => String(c[1]).startsWith('genfail-provedor'))).toBe(false);
+    for (const [i, ip] of [['nova00000002', '5.5.5.5'], ['nova00000003', '6.6.6.6']]) await rodar(post(relato({ id: i }), ip), kvs);
+    expect(alertAdmin.mock.calls.some(c => c[1] === 'genfail-provedor-error')).toBe(true);
+  });
+  it('GET admin lista mais antigo primeiro, só com prefixo da conta', async () => {
+    const kvs = fakeKV();
+    await rodar(post(relato()), kvs);
+    const r = await onRequest({ request: new Request('https://s/api/gen-fail', { headers: { 'CF-Connecting-IP': '9.9.9.9' } }), env: { SOULMON_SAVES: kvs } });
+    const j = await r.json();
+    expect(j.itens).toHaveLength(1);
+    expect(j.itens[0].conta).toBe(ID.slice(0, 8));
+    expect(JSON.stringify(j)).not.toContain(ID);
   });
 });
