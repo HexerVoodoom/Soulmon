@@ -110,7 +110,7 @@ import { gaugeFull, pontosAoMudarDeEstagio, gaugeContribution, gaugeGoalFor } fr
 import { addBonusTask, bonusActivityIdsOf, bonusTaskGaugeBonus, isBonusActivity } from './utils/bonusTask';
 import { weeklyBonusActivityToday, weeklyRetro, needsWeeklyRetro, makeWeeklyBonus, recordWeekStage, evolvedLastWeek, mondayOf } from './utils/weeklyRetro';
 import { glitchtamaDiasRestantes, glitchtamaExpiraEm, glitchtamaBuffAtivo } from './utils/glitchtamaBuff';
-import { type Language, useTranslation, resolveLanguage, setTxLanguage } from './utils/i18n';
+import { type Language, useTranslation, resolveLanguage, setTxLanguage, tx } from './utils/i18n';
 import { TelasPorIdioma, useVersaoIdioma } from './utils/idiomaVivo';
 import { idiomaEfetivo } from './utils/idiomas';
 import { SoulmonWidget, widgetOwnSpriteUrl, widgetPetName, widgetPetLine, widgetGroveStage, widgetNextTask, widgetDayEndsAt, widgetBgId, widgetTaskList, readWidgetEvents, ackWidgetEvents } from './plugins/SoulmonWidgetPlugin';
@@ -1289,7 +1289,7 @@ export default function App() {
         ? stagesComElemento(gs.soulmonStages, gs.elementoJornada, { [fichaStageOf(p.formId)]: p.element }, gs.soulmonMeta?.dominantElement)?.find(st => creatureFormId(st) === p.formId)
         : undefined;
       if (!stage) { toast(potionDrawFailText('error', isPt)); return; }
-      const aviso = toast.loading(isPt ? 'Desenhando a forma nova…' : 'Drawing the new form…');
+      const aviso = toast.loading(tx('Desenhando a forma nova…', 'Drawing the new form…'));
       const r = await spriteGen.potion(p.formKey, stage, p.referencia);
       toast.dismiss(aviso);
       if ('reason' in r) { toast(potionDrawFailText(r.reason, isPt)); return; }
@@ -1303,7 +1303,7 @@ export default function App() {
     }
     setGameState(prev => applyPotionForm(prev, p.formKey, p.element, entry) ?? prev);
     playEvolve();
-    toast(isPt ? 'Forma nova equipada.' : 'New form equipped.');
+    toast(tx('Forma nova equipada.', 'New form equipped.'));
   };
   const handleTuneVisor = useCallback((formId: string) => spriteGen.tune(chaveDe(formId)), [spriteGen, chaveDe]);
   /* O botao "Tentar de novo" do card de falha de credencial. Nasceu INERTE no
@@ -1545,7 +1545,7 @@ export default function App() {
         return { ...a, weekDays: dias, schedule: { kind: 'weekdays' as const, days: dias } };
       }),
     }));
-    toast.success(language === 'pt-BR' ? 'Semana espalhada 🌿' : 'Week spread out 🌿');
+    toast.success(tx('Semana espalhada 🌿', 'Week spread out 🌿'));
   }, [setGameState, language]);
 
   // Segundo onboarding: tutorial do jogo (estilo RPG) + criação obrigatória
@@ -1640,7 +1640,7 @@ export default function App() {
       const total = gifts.reduce((sum, g) => sum + g.bits, 0);
       setGameState(prev => noteFreeBits({ ...prev, gamePoints: (prev.gamePoints ?? 0) + total }, total, playerDayKey(new Date(), prev.playerDayTz)));
       toast.success(
-        <>{language === 'pt-BR' ? 'Você recebeu ' : 'You received '}<BitsAmount value={total} size={14} />{language === 'pt-BR' ? ' de amigos!' : ' from friends!'}</>,
+        <>{tx('Você recebeu ', 'You received ')}<BitsAmount value={total} size={14} />{tx(' de amigos!', ' from friends!')}</>,
       );
       confirmar();
     }).catch(() => {});
@@ -1940,9 +1940,7 @@ export default function App() {
     // QA1: dúvida (rede/5xx/401) não é "conta nova" — o `cloudSave` abaixo é um
     // `put` cego e apagaria o save do outro aparelho. Nada é alterado.
     if (consulta.estado === 'incerta') {
-      toast.error(language === 'pt-BR'
-        ? 'Não consegui falar com a nuvem agora, então não mexi em nada. Tente de novo em instantes.'
-        : "Couldn't reach the cloud right now, so nothing was changed. Try again in a moment.");
+      toast.error(tx('Não consegui falar com a nuvem agora, então não mexi em nada. Tente de novo em instantes.', "Couldn't reach the cloud right now, so nothing was changed. Try again in a moment."));
       return;
     }
     if (consulta.estado === 'existente') {
@@ -1950,9 +1948,7 @@ export default function App() {
       // storage cheio, trocar o id sem o dado faria o próximo cloud save subir
       // o estado local antigo por cima do save do outro aparelho.
       if (adoptCloudSave(newSaveId, consulta.state, email) !== 'ok') {
-        toast.error(language === 'pt-BR'
-          ? 'Não consegui carregar o progresso deste e-mail neste aparelho. Nada foi alterado.'
-          : "Couldn't load this email's progress on this device. Nothing was changed.");
+        toast.error(tx('Não consegui carregar o progresso deste e-mail neste aparelho. Nada foi alterado.', "Couldn't load this email's progress on this device. Nothing was changed."));
         return;
       }
       writeLocal(STORAGE_KEYS.PROTECT_PROMPT_AT, String(Date.now()));
@@ -1965,7 +1961,7 @@ export default function App() {
     await cloudSave(newSaveId, gameState);
     setSaveId(newSaveId);
     setProtectPrompt(null);
-    toast(language === 'pt-BR' ? 'Progresso salvo na nuvem!' : 'Progress saved to the cloud!');
+    toast(tx('Progresso salvo na nuvem!', 'Progress saved to the cloud!'));
   }, [gameState, language]);
 
   /** Molduras do widget V-Pet COMPRADAS (espelho do servidor, fora do save) + as da evolução = a posse efetiva. */
@@ -3610,9 +3606,7 @@ export default function App() {
         }
         // O mesmo caminho de fala do resto do app — o pet reage, não um banner.
         setMessageTrigger(prev => prev + 1);
-        toast(language === 'pt-BR'
-          ? '👻 Você enfrentou uma tarefa assombrada! Seu Soulmon comemorou (e ganhou comida extra).'
-          : '👻 You faced a haunted task! Your Soulmon cheered (and got extra food).');
+        toast(tx('👻 Você enfrentou uma tarefa assombrada! Seu Soulmon comemorou (e ganhou comida extra).', '👻 You faced a haunted task! Your Soulmon cheered (and got extra food).'));
       }
 
       // Check if this is the first task ever completed and show popup
@@ -3661,9 +3655,7 @@ export default function App() {
           // Tag de rodapé (ganho + Desfazer) quando a conclusão é PAGA — foto tirada no clique.
           ofereceDesfazer(antesDaTarefa, task.name, true);
           if (ganhouPremium) {
-            toast(language === 'pt-BR'
-              ? '⭐ Todas as etapas feitas! Você ganhou uma comida premium.'
-              : '⭐ Every step done! You earned a premium food.');
+            toast(tx('⭐ Todas as etapas feitas! Você ganhou uma comida premium.', '⭐ Every step done! You earned a premium food.'));
           }
           // A assombrada tem fala PRÓPRIA, e é de alívio. Concluir a que
           // estava te olhando não pode soar igual a concluir qualquer uma —
@@ -3832,9 +3824,7 @@ export default function App() {
       ? (paid.length === 1 ? `✅ "${paid[0].name}" (marcada no widget) foi concluída.` : `✅ ${paid.length} itens marcados no widget foram concluídos.`)
       : (paid.length === 1 ? `✅ "${paid[0].name}" (checked on the widget) is done.` : `✅ ${paid.length} items checked on the widget are done.`));
     if (paid.some(p => p.premium)) {
-      toast(language === 'pt-BR'
-        ? '⭐ Todas as etapas feitas! Você ganhou uma comida premium.'
-        : '⭐ Every step done! You earned a premium food.');
+      toast(tx('⭐ Todas as etapas feitas! Você ganhou uma comida premium.', '⭐ Every step done! You earned a premium food.'));
     }
     // Hábito: os mesmos efeitos do toque na Home — marco 7/21/66 (lido do estado de ANTES, como lá) e o selo dos passos.
     for (const p of paid) {
@@ -3948,9 +3938,7 @@ export default function App() {
       ...prev,
       tasks: prev.tasks.map(t => (t.id === taskId ? drop(t, now) : t)),
     }));
-    toast(language === 'pt-BR'
-      ? 'Guardada. Dá pra trazer de volta.'
-      : 'Tucked away. You can bring it back.');
+    toast(tx('Guardada. Dá pra trazer de volta.', 'Tucked away. You can bring it back.'));
   }, [setGameState, language]);
 
   /**
@@ -4007,7 +3995,7 @@ export default function App() {
     setGameState(prev => uncompleteTask(prev, ref.id, ref.completedAt, new Date()));
     setHoldDone(null);
     setDoneTag(null);
-    toast(language === 'pt-BR' ? 'Tarefa desmarcada. A recompensa foi devolvida.' : 'Task unchecked. The reward was returned.');
+    toast(tx('Tarefa desmarcada. A recompensa foi devolvida.', 'Task unchecked. The reward was returned.'));
   }, [setGameState, language]);
 
   /**
@@ -4151,7 +4139,7 @@ export default function App() {
         const { layers, bits } = r.report;
         const temResumo = layers > 0 || bits > 0;
         toast(<>
-          {language === 'pt-BR' ? 'De volta da Fenda' : "Back from the Rift"}
+          {tx('De volta da Fenda', "Back from the Rift")}
           {temResumo && <>{`: ${layers} ${language === 'pt-BR' ? (layers === 1 ? 'camada' : 'camadas') : (layers === 1 ? 'layer' : 'layers')}, `}<BitsAmount value={bits} size={14} /></>}.
         </>);
       }
@@ -4341,7 +4329,7 @@ export default function App() {
     // Neither counts against the 5-feeds-per-hour food limit.
     const special = SPECIAL_ITEMS[foodEmoji];
     if (special?.kind === 'flask') {
-      toast(language === 'pt-BR' ? 'O Frasco de Alma é gasto ao criar uma poção no Laboratório.' : 'The Soul Flask is used when you create a potion in the Laboratory.');
+      toast(tx('O Frasco de Alma é gasto ao criar uma poção no Laboratório.', 'The Soul Flask is used when you create a potion in the Laboratory.'));
       return;
     }
     if (special?.kind === 'potion') { pedirPocaoRef.current(foodEmoji); return; }
@@ -4358,9 +4346,7 @@ export default function App() {
       const refused = specialRefusal(gameState, foodEmoji, agora);
       if (refused === 'no-stock') return;
       if (refused === 'daily-cap' && special.kind === 'premium') {
-        toast(language === 'pt-BR'
-          ? '⭐ Uma comida premium por dia. Ela te espera amanhã.'
-          : "⭐ One premium food a day. It'll wait for you tomorrow.");
+        toast(tx('⭐ Uma comida premium por dia. Ela te espera amanhã.', "⭐ One premium food a day. It'll wait for you tomorrow."));
         return;
       }
       if (refused === 'weekly-cap') {
@@ -4386,7 +4372,7 @@ export default function App() {
         return;
       }
       if (refused === 'nothing-to-reduce') {
-        toast(language === 'pt-BR' ? 'Esse tipo já está em 0. O chip te espera.' : "That type is already at 0. The chip will wait.");
+        toast(tx('Esse tipo já está em 0. O chip te espera.', "That type is already at 0. The chip will wait."));
         return;
       }
       if (refused === 'stage-cap') {
@@ -4397,11 +4383,11 @@ export default function App() {
         return;
       }
       if (refused === 'already-full' && special.kind === 'spark') {
-        toast(language === 'pt-BR' ? '✨ A energia já está cheia. A Faísca te espera.' : '✨ Energy is already full. The Spark will wait.');
+        toast(tx('✨ A energia já está cheia. A Faísca te espera.', '✨ Energy is already full. The Spark will wait.'));
         return;
       }
       if (refused === 'already-full' && special.kind === 'premium') {
-        toast(language === 'pt-BR' ? '⭐ A fome está quase cheia. A comida premium te espera.' : '⭐ Hunger is almost full. The premium food will wait.');
+        toast(tx('⭐ A fome está quase cheia. A comida premium te espera.', '⭐ Hunger is almost full. The premium food will wait.'));
         return;
       }
       if (refused === 'already-full') {
@@ -4420,9 +4406,7 @@ export default function App() {
       else playFeed();
 
       // 🔄 Zerador: não dá para desfazer — confirmação simples antes (`utils/betaResetGrant.ts`).
-      if (special.kind === 'reset' && !window.confirm(language === 'pt-BR'
-        ? 'Zerar Benevolência, Harmonia e Poder? Isso não pode ser desfeito.'
-        : 'Reset Benevolence, Harmony and Power to zero? This cannot be undone.')) return;
+      if (special.kind === 'reset' && !window.confirm(tx('Zerar Benevolência, Harmonia e Poder? Isso não pode ser desfeito.', 'Reset Benevolence, Harmony and Power to zero? This cannot be undone.'))) return;
       // O aviso do que ENTROU é medido sobre o save de antes, pela mesma regra do updater.
       const avisarGanho = (extra?: string) => avisarGanhoDoItem(gameState, foodEmoji, agora.getTime(), language, extra);
       setGameState(prev => applySpecialItem(prev, foodEmoji, agora).state);
@@ -4442,10 +4426,10 @@ export default function App() {
       }
       if (special.kind !== 'chip') avisarGanho();
       if (special.kind === 'glitchtama') {
-        toast(language === 'pt-BR' ? '🌀 Glitchtama! +10% de progressão de evolução por 7 dias' : '🌀 Glitchtama! +10% evolution progress for 7 days');
+        toast(tx('🌀 Glitchtama! +10% de progressão de evolução por 7 dias', '🌀 Glitchtama! +10% evolution progress for 7 days'));
       }
       if (special.kind === 'golden-glitchtama') {
-        toast(language === 'pt-BR' ? '🌟 Golden Glitchtama! +5% de progressão de evolução por 30 dias' : '🌟 Golden Glitchtama! +5% evolution progress for 30 days');
+        toast(tx('🌟 Golden Glitchtama! +5% de progressão de evolução por 30 dias', '🌟 Golden Glitchtama! +5% evolution progress for 30 days'));
       }
       return;
     }
@@ -4550,9 +4534,7 @@ export default function App() {
   useEffect(() => {
     const atual = gameState.hungerPenalty?.unreported ?? 0;
     if (atual > fomeAvisadaRef.current) {
-      toast(language === 'pt-BR'
-        ? 'Seu Soulmon ficou muito tempo com fome e perdeu meio coração. Uma comidinha e ele se recupera.'
-        : 'Your Soulmon went hungry for a long while and lost half a heart. A little snack and it bounces back.');
+      toast(tx('Seu Soulmon ficou muito tempo com fome e perdeu meio coração. Uma comidinha e ele se recupera.', 'Your Soulmon went hungry for a long while and lost half a heart. A little snack and it bounces back.'));
     }
     fomeAvisadaRef.current = atual;
   }, [gameState.hungerPenalty?.unreported, language]);
@@ -5067,7 +5049,7 @@ export default function App() {
     if (!(gameStateRef.current.missionsClaimed ?? []).includes(id)) {
       const cur = gameStateRef.current;
       const { paid } = claimMission(cur, playerDayKey(new Date(), cur.playerDayTz), id);
-      anunciarMaterial(language === 'pt-BR' ? 'Conquista resgatada: já dá para comprar o item no Mercado.' : 'Achievement claimed: you can now buy the item at the Market.', paid, 1);
+      anunciarMaterial(tx('Conquista resgatada: já dá para comprar o item no Mercado.', 'Achievement claimed: you can now buy the item at the Market.'), paid, 1);
     }
     setGameState(prev => {
       if ((prev.missionsClaimed ?? []).includes(id)) return prev;
@@ -5100,7 +5082,7 @@ export default function App() {
       const sufixo = nivel ? (language === 'pt-BR' ? ` (nível ${nivel})` : ` (level ${nivel})`) : '';
       const nome = r.newly.length === 1 ? (language === 'pt-BR' ? rotulo.pt : rotulo.en) + sufixo : String(r.newly.length);
       mostrarGanho(language === 'pt-BR' ? `Conquista: ${nome}` : `Achievement: ${nome}`, [
-        { kind: 'custom', emoji: '🏆', label: language === 'pt-BR' ? 'Pontos de Conquista' : 'Achievement Points', amount: pts },
+        { kind: 'custom', emoji: '🏆', label: tx('Pontos de Conquista', 'Achievement Points'), amount: pts },
         { kind: 'bits', amount: r.bits },
       ]);
     }
@@ -5164,7 +5146,7 @@ export default function App() {
     if (mult > 1) {
       // Fora do updater (footgun 6): no StrictMode ele roda 2×.
       playBuffSpentRef.current = true;
-      toast(<>{language === 'pt-BR' ? '🎈 A brincadeira rendeu: ' : '🎈 Playtime paid off: '}<BitsAmount value={total - pts} sign="+" size={14} />{language === 'pt-BR' ? ' extras!' : ' bonus!'}</>);
+      toast(<>{tx('🎈 A brincadeira rendeu: ', '🎈 Playtime paid off: ')}<BitsAmount value={total - pts} sign="+" size={14} />{tx(' extras!', ' bonus!')}</>);
     }
     // O bônus da brincadeira aparece no toast; a tela de resultado mostra a base, limitada ao que entrou.
     return Math.min(pts, creditado);
@@ -5253,7 +5235,7 @@ export default function App() {
       if (!achados.length) return;
       for (const a of achados) creditarBitsDePacote(a.bits, a.ent, a.confirmar);
       const total = achados.reduce((n, a) => n + a.bits, 0);
-      toast(<>{language === 'pt-BR' ? 'Compra recuperada: ' : 'Purchase recovered: '}<BitsAmount value={total} sign="+" size={14} /></>);
+      toast(<>{tx('Compra recuperada: ', 'Purchase recovered: ')}<BitsAmount value={total} sign="+" size={14} /></>);
     });
   }, [saveId, creditarBitsDePacote, language]);
   // Muda com a conta (e com o idioma do aviso): repetir é seguro, `recoverPendingBitsBuys` só reenvia o que segue pendente.
@@ -5280,8 +5262,8 @@ export default function App() {
     const r = await buyEssence(element, qty);
     if (!r.ok) {
       toast(r.reason === 'insufficient'
-        ? (language === 'pt-BR' ? 'Créditos insuficientes.' : 'Not enough credits.')
-        : (language === 'pt-BR' ? 'A compra não foi concluída. Tente de novo.' : 'The purchase did not go through. Try again.'));
+        ? tx('Créditos insuficientes.', 'Not enough credits.')
+        : tx('A compra não foi concluída. Tente de novo.', 'The purchase did not go through. Try again.'));
       return false;
     }
     setGameState(prev => ({ ...applyEssences(prev, [{ id: r.element, qty: r.qty }]), ...(r.ent ? { credits: r.ent.credits, accountTier: r.ent.tier } : {}) }));
@@ -5297,8 +5279,8 @@ export default function App() {
     const r = await buyFlask().finally(() => { comprandoFrascoRef.current = false; });
     if (!r.ok) {
       toast(r.reason === 'insufficient'
-        ? (language === 'pt-BR' ? 'Créditos insuficientes.' : 'Not enough credits.')
-        : (language === 'pt-BR' ? 'A compra não foi concluída. Tente de novo.' : 'The purchase did not go through. Try again.'));
+        ? tx('Créditos insuficientes.', 'Not enough credits.')
+        : tx('A compra não foi concluída. Tente de novo.', 'The purchase did not go through. Try again.'));
       return;
     }
     setGameState(prev => ({
@@ -5347,7 +5329,7 @@ export default function App() {
     void claimMemberPack().then(r => {
       if (!r.ok || gameStateRef.current.grants?.[memberPackGrant(r.n)]) return;
       setGameState(prev => applyMemberPack(prev, r.n));
-      toast(language === 'pt-BR' ? '🌟 Pacote do mês da assinatura entregue em Arquivos.' : '🌟 Your monthly membership pack is in Files.');
+      toast(tx('🌟 Pacote do mês da assinatura entregue em Arquivos.', '🌟 Your monthly membership pack is in Files.'));
     });
   }, [subscription.active, hasCompletedOnboarding, demo]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
@@ -5547,7 +5529,7 @@ export default function App() {
           toast(feiraText(language, 'achado.toast', { n: volta.achado.bits }));
         }
         // Servidor antigo (sem encontro): nunca volta sem dizer nada.
-        else toast(language === 'pt-BR' ? 'Seu Soulmon voltou da investigação. Nada novo hoje; amanhã a roda tem mais.' : 'Your Soulmon is back from investigating. Nothing new today; the circle has more tomorrow.');
+        else toast(tx('Seu Soulmon voltou da investigação. Nada novo hoje; amanhã a roda tem mais.', 'Your Soulmon is back from investigating. Nothing new today; the circle has more tomorrow.'));
         if (alive) encerrar();
       } catch (e) {
         const kind = (e as { kind?: string } | null)?.kind;
@@ -5555,7 +5537,7 @@ export default function App() {
         if (kind === 'unavailable' || kind === 'server' || kind === 'rateLimit') timer = setTimeout(() => { busy = false; void tentar(); }, 60_000);
         else {
           // Encerrou sem registrar (limite do dia em outro aparelho, roda desfeita...): avisa em vez de só devolver o botão "Mandar investigar".
-          toast(language === 'pt-BR' ? 'Seu Soulmon voltou. Hoje a roda já tinha recebido a volta (ou mudou); veja a sala do Mercador.' : 'Your Soulmon is back. The circle had already received today’s return (or changed); check the Merchant room.');
+          toast(tx('Seu Soulmon voltou. Hoje a roda já tinha recebido a volta (ou mudou); veja a sala do Mercador.', 'Your Soulmon is back. The circle had already received today’s return (or changed); check the Merchant room.'));
           encerrar();
         }
       } finally { busy = false; }
@@ -5608,7 +5590,7 @@ export default function App() {
     writeLocal(STORAGE_KEYS.USER_NAME, limpo);
     setUserName(limpo);
     setGameState(prev => ({ ...prev }));
-    toast.success(language === 'pt-BR' ? 'Apelido salvo!' : 'Nickname saved!');
+    toast.success(tx('Apelido salvo!', 'Nickname saved!'));
   }, [setGameState, language]);
 
   // 11/11/2026: o nome do Soulmon e o do especial só se trocam na Hexsmith (`HexRenameModal`, servidor debita Bits).
@@ -6976,9 +6958,7 @@ export default function App() {
   const handleFreshStart = useCallback(() => {
     setGameState(prev => applyFreshStart(prev, new Date()));
     setFreshStartDismissed(true);
-    toast(language === 'pt-BR'
-      ? 'Recomeço aceito. Nada do seu progresso foi tocado.'
-      : 'Fresh start taken. None of your progress was touched.');
+    toast(tx('Recomeço aceito. Nada do seu progresso foi tocado.', 'Fresh start taken. None of your progress was touched.'));
   }, [language, setGameState]);
 
   /* 🔥 Retrospectiva de segunda (utils/weeklyRetro.ts): guarda a forma do início de cada semana. */
@@ -7151,9 +7131,7 @@ export default function App() {
       }));
       dispararFeedAnim(food.emoji);
     }
-    toast(language === 'pt-BR'
-      ? `🥾 Verificado pelos seus passos hoje — +1 comida de bônus.`
-      : `🥾 Verified by today's steps — +1 bonus food.`);
+    toast(tx(`🥾 Verificado pelos seus passos hoje — +1 comida de bônus.`, `🥾 Verified by today's steps — +1 bonus food.`));
   }, [stepsToday, language, setGameState]);
 
   /* ── TAREFAS LINKADAS A RECURSOS (beta12 §J, `utils/tarefaLink.ts`) ───────────────────────────────────────────────────────────────
@@ -7447,10 +7425,10 @@ export default function App() {
     const patch = buildDemoPatch(characterId, { isPt, dayKey: playerDayKey(now, gameState.playerDayTz), now });
     if (!patch) return;
     writeLocal(STORAGE_KEYS.EGG_TYPE, characterId);
-    writeLocal(STORAGE_KEYS.USER_NAME, isPt ? 'Visitante' : 'Guest');
+    writeLocal(STORAGE_KEYS.USER_NAME, tx('Visitante', 'Guest'));
     writeFlag(STORAGE_KEYS.TUTORIAL_COMPLETE, true, { silent: true });
     writeFlag(STORAGE_KEYS.ONBOARDING_COMPLETE, true);
-    setUserName(isPt ? 'Visitante' : 'Guest');
+    setUserName(tx('Visitante', 'Guest'));
     setGameState(prev => ({
       ...prev,
       ...patch,
@@ -7836,7 +7814,7 @@ export default function App() {
     {
       const cur = gameStateRef.current; const dia = playerDayKey(new Date(), cur.playerDayTz);
       const r = claimDaily(cur, dia, bondLevelFor(cur.totalXP ?? 0), id);
-      if (r.paid) anunciarMaterial(language === 'pt-BR' ? 'Missão resgatada' : 'Mission claimed', r.paid, (r.state.buildingQuests?.materials[r.paid] ?? 0) - (cur.buildingQuests?.materials?.[r.paid] ?? 0));
+      if (r.paid) anunciarMaterial(tx('Missão resgatada', 'Mission claimed'), r.paid, (r.state.buildingQuests?.materials[r.paid] ?? 0) - (cur.buildingQuests?.materials?.[r.paid] ?? 0));
     }
     setGameState(prev => {
       const r = claimDaily(prev, playerDayKey(new Date(), prev.playerDayTz), bondLevelFor(prev.totalXP ?? 0), id);
@@ -7850,7 +7828,7 @@ export default function App() {
     {
       const cur = gameStateRef.current; const dia = playerDayKey(new Date(), cur.playerDayTz);
       const r = claimFirst(cur, dia, bondLevelFor(cur.totalXP ?? 0), id);
-      if (r.paid) anunciarMaterial(language === 'pt-BR' ? 'Primeira vez resgatada' : 'First time claimed', r.paid, (r.state.buildingQuests?.materials[r.paid] ?? 0) - (cur.buildingQuests?.materials?.[r.paid] ?? 0));
+      if (r.paid) anunciarMaterial(tx('Primeira vez resgatada', 'First time claimed'), r.paid, (r.state.buildingQuests?.materials[r.paid] ?? 0) - (cur.buildingQuests?.materials?.[r.paid] ?? 0));
     }
     setGameState(prev => claimFirst(prev, playerDayKey(new Date(), prev.playerDayTz), bondLevelFor(prev.totalXP ?? 0), id).state);
   }, []);
@@ -7870,7 +7848,7 @@ export default function App() {
     {
       const cur = gameStateRef.current;
       const r = claimBuildingQuest(cur.buildingQuests, playerDayKey(new Date(), cur.playerDayTz), id, bondLevelFor(cur.totalXP ?? 0));
-      if (r.paid) anunciarMaterial(language === 'pt-BR' ? 'Missão resgatada' : 'Mission claimed', r.paid, (r.state?.materials[r.paid] ?? 0) - (cur.buildingQuests?.materials?.[r.paid] ?? 0));
+      if (r.paid) anunciarMaterial(tx('Missão resgatada', 'Mission claimed'), r.paid, (r.state?.materials[r.paid] ?? 0) - (cur.buildingQuests?.materials?.[r.paid] ?? 0));
     }
     setGameState(prev => {
       const { state, paid } = claimBuildingQuest(prev.buildingQuests, playerDayKey(new Date(), prev.playerDayTz), id, bondLevelFor(prev.totalXP ?? 0));
@@ -7888,7 +7866,7 @@ export default function App() {
       const missao = semana ? weeklyMissionsFor(semana).find(m => m.id === id) : undefined;
       if (semana && missao) {
         const { emblems } = claimWeekly(forWeek(cur.weeklyMissions, semana), missao);
-        if (emblems > 0) mostrarGanho(language === 'pt-BR' ? 'Missão da semana resgatada' : 'Weekly mission claimed', [{ kind: 'honor', amount: emblems }]);
+        if (emblems > 0) mostrarGanho(tx('Missão da semana resgatada', 'Weekly mission claimed'), [{ kind: 'honor', amount: emblems }]);
       }
     }
     setGameState(prev => {
@@ -7970,7 +7948,7 @@ export default function App() {
           duration: 8000,
           ...(platform === 'native' ? {
             action: {
-              label: language === 'pt-BR' ? 'Abrir ajustes' : 'Open settings',
+              label: tx('Abrir ajustes', 'Open settings'),
               onClick: () => { void openSystemNotificationSettings(); },
             },
           } : {}),
@@ -8308,9 +8286,7 @@ export default function App() {
               style={{ marginTop: 16, padding: 12, borderRadius: 'var(--sm2-radius-md)', border: '1px solid var(--sm2-line)', backgroundColor: 'var(--sm2-surface)', display: 'flex', flexDirection: 'column', gap: 8 }}
             >
               <p style={{ ...sm2Text, margin: 0 }}>
-                {language === 'pt-BR'
-                  ? 'Sua criatura chegou ao topo. Você pode devolvê-la ao ovo e escolher quem ela renasce.'
-                  : 'Your creature reached the top. You can return them to the egg and choose who they are reborn as.'}
+                {tx('Sua criatura chegou ao topo. Você pode devolvê-la ao ovo e escolher quem ela renasce.', 'Your creature reached the top. You can return them to the egg and choose who they are reborn as.')}
               </p>
               {/* "Rebirth" primário com `egg` 24 pelado (canvas EVO-16). */}
               <button
@@ -8319,7 +8295,7 @@ export default function App() {
                 style={{ ...sm2Button('primary'), width: '100%' }}
               >
                 <Icon name="egg" size={24} tone="inherit" />
-                {language === 'pt-BR' ? 'Renascimento' : 'Rebirth'}
+                {tx('Renascimento', 'Rebirth')}
               </button>
             </div>
           )}
@@ -8355,9 +8331,7 @@ export default function App() {
               "not-ultra sem convite"). Só fora do demo, que tem o convite dele. */}
           {labTab === 'evolution' && rebirthRefusal(gameState) === 'not-ultra' && !gameState.demoCharacterId && (
             <p style={{ ...sm2Hint, marginTop: 16, textAlign: 'center' }} data-rebirth-block>
-              {language === 'pt-BR'
-                ? 'O padrão ainda não chegou ao limite do que esta forma ocupa.'
-                : "The pattern hasn't yet reached the edge of what this form can hold."}
+              {tx('O padrão ainda não chegou ao limite do que esta forma ocupa.', "The pattern hasn't yet reached the edge of what this form can hold.")}
             </p>
           )}
           {/* Combate v3 / PR7: Renascimento = conta paga + Vínculo. Paga e no ápice, mas com o Vínculo ainda
@@ -8547,7 +8521,7 @@ export default function App() {
             verdade — sem isso o `href="#…"` move a âncora do documento mas o
             Tab seguinte volta para a nav, que é o defeito clássico. */}
         <a href="#conteudo" className="sm-skip-link">
-          {language === 'pt-BR' ? 'Pular para o conteúdo' : 'Skip to content'}
+          {tx('Pular para o conteúdo', 'Skip to content')}
         </a>
         {/* Aqui morava um `<PixelFrame />` — a borda de cobre fina em volta da
             TELA INTEIRA (`.sm-screen-frame`). Saiu em 27/08/2026 e não deve
@@ -9525,14 +9499,14 @@ export default function App() {
                         style={{ ...sm2Button('outline'), flex: 1 }}
                         onClick={dispensarPriming}
                       >
-                        {language === 'pt-BR' ? 'Agora não' : 'Not now'}
+                        {tx('Agora não', 'Not now')}
                       </button>
                       <button
                         type="button"
                         style={{ ...sm2Button('primary'), flex: 1 }}
                         onClick={() => { dispensarPriming(); void handleToggleNotifications(); }}
                       >
-                        {language === 'pt-BR' ? 'Pode sim' : 'Yes, please'}
+                        {tx('Pode sim', 'Yes, please')}
                       </button>
                     </div>
                   </section>
@@ -9717,7 +9691,7 @@ export default function App() {
                           está no subset (nome fora do inventário renderiza
                           VAZIO, sem erro — `src/styles/tokens.md`). */}
                       <Icon name="calendar_month" size={24} />
-                      {language === 'pt-BR' ? 'Equilibrar minha semana' : 'Balance my week'}
+                      {tx('Equilibrar minha semana', 'Balance my week')}
                     </button>
                   )}
                   <DailyRituals
@@ -9937,7 +9911,7 @@ export default function App() {
         <CornerLink
           icon="mapa"
           side="right"
-          label={language === 'pt-BR' ? 'Mapa' : 'Map'}
+          label={tx('Mapa', 'Map')}
           onClick={() => goTo('map')}
         />
       )}
@@ -9945,8 +9919,8 @@ export default function App() {
       {currentView === 'home' && mostraCarta && (
         <MailLink
           unread={mailbox.unread}
-          label={language === 'pt-BR' ? 'Caixa de cartas' : 'Mailbox'}
-          unreadLabel={language === 'pt-BR' ? 'carta nova' : 'new letter'}
+          label={tx('Caixa de cartas', 'Mailbox')}
+          unreadLabel={tx('carta nova', 'new letter')}
           onClick={openMailbox}
         />
       )}
@@ -9956,7 +9930,7 @@ export default function App() {
           mark={marcasDeMissao.corner}
           tone="gold"
           markLabel={questMarkLabel(marcasDeMissao.corner, language === 'pt-BR')}
-          label={language === 'pt-BR' ? 'Missões' : 'Missions'}
+          label={tx('Missões', 'Missions')}
           onClick={abrirMissoes}
         />
       )}
@@ -9974,14 +9948,14 @@ export default function App() {
           onDeleteRead={mailbox.removeRead}
           onAnswerInvite={mailbox.answerInvite}
           onJoinGuild={mailbox.joinGuildFromLetter}
-          onWatchWar={() => { void getGuildWarReplay(saveId).then(r => { if (r) setWarReplay(r); else toast(language === 'pt-BR' ? 'O replay não está mais disponível.' : 'The replay is no longer available.'); }).catch(() => toast(language === 'pt-BR' ? 'Sem conexão.' : 'No connection.')); }}
+          onWatchWar={() => { void getGuildWarReplay(saveId).then(r => { if (r) setWarReplay(r); else toast(tx('O replay não está mais disponível.', 'The replay is no longer available.')); }).catch(() => toast(tx('Sem conexão.', 'No connection.'))); }}
         />
       )}
       {currentView === 'home' && (
         <AvisosLink
           count={avisosDoDia.lista.length}
           row={2}
-          label={language === 'pt-BR' ? 'Avisos' : 'Notices'}
+          label={tx('Avisos', 'Notices')}
           countLabel={language === 'pt-BR'
             ? `${avisosDoDia.lista.length} ${avisosDoDia.lista.length === 1 ? 'aviso' : 'avisos'}`
             : `${avisosDoDia.lista.length} ${avisosDoDia.lista.length === 1 ? 'notice' : 'notices'}`}
@@ -10045,7 +10019,7 @@ export default function App() {
         <CornerLink
           icon="home"
           side={guildaOpen ? 'right' : 'left'}
-          label={language === 'pt-BR' ? 'Início' : 'Home'}
+          label={tx('Início', 'Home')}
           onClick={() => { setGuildaOpen(false); goBack(); }}
         />
       )}
@@ -10057,7 +10031,7 @@ export default function App() {
           tone="gold"
           row={0}
           markLabel={questMarkLabel(marcasDeMissao.corner, language === 'pt-BR')}
-          label={language === 'pt-BR' ? 'Missões' : 'Missions'}
+          label={tx('Missões', 'Missions')}
           onClick={abrirMissoes}
         />
       )}
@@ -10070,7 +10044,7 @@ export default function App() {
         <Suspense fallback={null}>
           <VescaPotionOffer language={language} elementId={vescaAtual} elementIds={vescaQueue} key={vescaAtual}
             flasks={gameState.foodInventory[FLASK_KEY] ?? 0} onBuyFlask={handleBuyFlask}
-            onMake={(id) => { if (!canAffordPotion(gameState.essences, id, gameState.foodInventory)) { if (!gameState.foodInventory[FLASK_KEY]) toast(language === 'pt-BR' ? 'Falta 1 Frasco de Alma (Laboratório > Criar poção).' : 'You need 1 Soul Flask (Laboratory > Create potion).'); return false; } setGameState(prev => craftPotion(prev, id)); return true; }}
+            onMake={(id) => { if (!canAffordPotion(gameState.essences, id, gameState.foodInventory)) { if (!gameState.foodInventory[FLASK_KEY]) toast(tx('Falta 1 Frasco de Alma (Laboratório > Criar poção).', 'You need 1 Soul Flask (Laboratory > Create potion).')); return false; } setGameState(prev => craftPotion(prev, id)); return true; }}
             onDismiss={() => { writeVescaOffered(new Set([...readVescaOffered(), ...vescaQueueRef.current])); setVescaQueue([]); }} />
         </Suspense>
       )}
@@ -10194,7 +10168,7 @@ export default function App() {
                 <button type="button" data-hold-action="uncheck" disabled={!!bloqueio} aria-disabled={!!bloqueio}
                   style={{ ...sm2Button('outline'), width: '100%', ...(bloqueio ? { color: 'var(--sm2-muted)', cursor: 'default' } : {}) }}
                   onClick={() => { if (!bloqueio && holdDone.completedAt) handleUncompleteTask({ id: holdDone.id, completedAt: holdDone.completedAt }); }}>
-                  {isPt ? 'Desmarcar' : 'Uncheck'}
+                  {tx('Desmarcar', 'Uncheck')}
                 </button>
                 {bloqueio && <p data-hold-why style={dica}>{uncompleteBlockText(bloqueio, isPt)}</p>}
               </div>
@@ -10202,9 +10176,9 @@ export default function App() {
                 <button type="button" data-hold-action="edit" disabled={!alvo} aria-disabled={!alvo}
                   style={{ ...sm2Button('outline'), width: '100%', ...(!alvo ? { color: 'var(--sm2-muted)', cursor: 'default' } : {}) }}
                   onClick={() => { if (alvo) { setHoldDone(null); handleEditTask(alvo); } }}>
-                  {isPt ? 'Editar' : 'Edit'}
+                  {tx('Editar', 'Edit')}
                 </button>
-                {!alvo && <p data-hold-why style={dica}>{isPt ? 'Não se repete: desmarque para editar.' : 'It doesn’t repeat: uncheck it to edit.'}</p>}
+                {!alvo && <p data-hold-why style={dica}>{tx('Não se repete: desmarque para editar.', 'It doesn’t repeat: uncheck it to edit.')}</p>}
               </div>
             </div>
           </ModalSheet>
@@ -10335,10 +10309,8 @@ export default function App() {
       <ConfirmDialog
         isOpen={!!pocaoPedida}
         language={language}
-        title={language === 'pt-BR' ? 'Usar a poção?' : 'Use the potion?'}
-        message={language === 'pt-BR'
-          ? 'Seu Soulmon ganha agora uma forma alternativa deste estágio, com o elemento da poção. O progresso não muda; degenerar volta à forma original.'
-          : "Your Soulmon gets an alternative form of this stage right now, with the potion's element. Progress stays; degenerating returns to the original form."}
+        title={tx('Usar a poção?', 'Use the potion?')}
+        message={tx('Seu Soulmon ganha agora uma forma alternativa deste estágio, com o elemento da poção. O progresso não muda; degenerar volta à forma original.', "Your Soulmon gets an alternative form of this stage right now, with the potion's element. Progress stays; degenerating returns to the original form.")}
         onClose={() => setPocaoPedida(null)}
         onConfirm={() => { if (pocaoPedida) void usarPocao(pocaoPedida); }}
       />
@@ -10350,12 +10322,10 @@ export default function App() {
            "egg choice" (estágio que não existe mais) e o código só limpa nome e
            linha de sprite — o save de jogo continua inteiro. Os três agora
            dizem a mesma coisa, e ela é verdade. */
-        title={language === 'pt-BR' ? 'Refazer o ritual' : 'Redo the ritual'}
-        message={language === 'pt-BR'
-          ? 'Você vai responder o ritual de novo e escolher seu nome outra vez. Seu Soulmon, suas atividades, seus Bits e todo o progresso continuam como estão.'
-          : 'You will go through the ritual again and pick your name once more. Your Soulmon, activities, Bits and all progress stay exactly as they are.'}
-        confirmLabel={language === 'pt-BR' ? 'Refazer' : 'Redo'}
-        cancelLabel={language === 'pt-BR' ? 'Cancelar' : 'Cancel'}
+        title={tx('Refazer o ritual', 'Redo the ritual')}
+        message={tx('Você vai responder o ritual de novo e escolher seu nome outra vez. Seu Soulmon, suas atividades, seus Bits e todo o progresso continuam como estão.', 'You will go through the ritual again and pick your name once more. Your Soulmon, activities, Bits and all progress stay exactly as they are.')}
+        confirmLabel={tx('Refazer', 'Redo')}
+        cancelLabel={tx('Cancelar', 'Cancel')}
       />
 
       <ContentModals
@@ -10377,7 +10347,7 @@ export default function App() {
         </Suspense>
       )}
 
-      {evolutionCeremony && freeRookie === 'loading' && <p data-free-rookie-loading role="status" style={{ position: 'fixed', bottom: 12, left: 0, right: 0, textAlign: 'center', zIndex: 1000, pointerEvents: 'none', fontSize: 12, opacity: 0.8 }}>{language === 'pt-BR' ? 'Desenhando sua nova forma…' : 'Drawing your new form…'}</p>}
+      {evolutionCeremony && freeRookie === 'loading' && <p data-free-rookie-loading role="status" style={{ position: 'fixed', bottom: 12, left: 0, right: 0, textAlign: 'center', zIndex: 1000, pointerEvents: 'none', fontSize: 12, opacity: 0.8 }}>{tx('Desenhando sua nova forma…', 'Drawing your new form…')}</p>}
       {evolutionCeremony && (
         <Suspense fallback={<ScreenSkeleton language={language} variant="overlay" />}>
           <EvolutionCeremony
