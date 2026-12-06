@@ -11,8 +11,6 @@ import { rosterSpriteOf } from '../../utils/novosSoulmon';
 import { canBlock, isBorder, playTurn, redilBits, redilForLevel, REDIL_BITS_PER_CAPTURE, REDIL_MAX_BITS, type RedilBoard, type RedilCell, type RedilStatus } from '../../utils/mente/redil';
 import grama from '../../assets/redil/tile-grama.webp';
 import agua from '../../assets/redil/tile-agua.webp';
-import tronco from '../../assets/redil/tile-tronco.webp';
-import pedra from '../../assets/redil/tile-pedra.webp';
 import cerca from '../../assets/redil/tile-cerca.webp';
 import saida from '../../assets/redil/tile-saida.webp';
 import bloqueio from '../../assets/redil/bloqueio.webp';
@@ -23,7 +21,7 @@ import fundo from '../../assets/redil/fundo.webp';
  * Uma sessão = capturas em sequência (cada uma abre um campo mais difícil); a sessão acaba quando um selvagem escapa.
  * Os Bits (2 por captura, máx. 20) são pagos UMA vez, no fim. Nasce MUDO (R-NOVA). Perder só encerra a sessão.
  */
-const TILE: Record<RedilCell, string> = { grass: grama, water: agua, tree: tronco, rock: pedra, fence: cerca };
+const TILE: Record<RedilCell, string> = { grass: grama, water: agua, tree: cerca, rock: cerca, fence: cerca };
 const NAME: Record<RedilCell, [string, string]> = {
   grass: ['livre', 'open'], water: ['água', 'water'], tree: ['tronco', 'trunk'], rock: ['pedra', 'rock'], fence: ['cerca', 'fence'],
 };
