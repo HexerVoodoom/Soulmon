@@ -11,6 +11,9 @@ Ordem em `carregarIdiomaExtra` (`src/utils/i18nLoader.ts`): **preferência salva
 ## tx() e pick()
 `tx(pt, en, ctx?)` (`src/utils/i18n.ts`) devolve PT ou EN; com um idioma extra ativo consulta o dicionário pela chave `en` (ou `en##ctx` quando o mesmo inglês tem dois sentidos) e cai no inglês se faltar: nunca chave crua. `pick(item, campo)` faz o mesmo para catálogos (`namePt`/`nameEn` ou `{ pt, en }`). Os textos têm de ser **literais** (o validador coleta as chaves lendo o código). Interpolação: `{n}` nos dois textos e `.replace` no resultado.
 
+## Plural
+`txPlural(n, { one, other }, { one, other }, ctx?)` (`src/utils/i18n.ts`): os quatro textos literais, `{n}` dentro do texto. Sem idioma extra usa `Intl.PluralRules` de pt-BR/en-US (igual a `n === 1` para inteiros; em pt-BR o 0 é `one`, "0 dia"). Com idioma extra a categoria vem do `Intl.PluralRules` do idioma e a chave do dicionário é `<en.other>[##ctx]##plural:<categoria>` (`zero`, `one`, `two`, `few`, `many`, `other`), com os mesmos placeholders da base. Ordem de busca: a categoria, `##plural:other`, a chave normal de `tx` (`en.one`/`en.other`) e o inglês; `{n}` vira o número formatado. Exemplo (`ru.json`, base `{n} days`): `"{n} days##plural:one": "{n} день"`, `"{n} days##plural:few": "{n} дня"`, `"{n} days##plural:many": "{n} дней"`. O validador aceita essas chaves e não as acusa como sem uso. Nenhum texto existente usa `txPlural` ainda.
+
 ## Onde ficam os dicionários
 `src/locales/<código>.json`, um objeto `{ "inglês[##ctx]": "tradução" }`. Cada idioma é um chunk lazy (`import.meta.glob`): só o ativo é baixado, a entrada do app não cresce. A pré-carga ocorre ao abrir o seletor; o chunk entra no cache do service worker ao ser pedido e `locales/` fica fora do `prefetch-index.json`.
 

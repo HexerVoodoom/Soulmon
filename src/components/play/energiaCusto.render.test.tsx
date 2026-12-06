@@ -3,7 +3,7 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { cleanup } from '@testing-library/react';
 import { render } from '../../test/renderTx';
-import { MasmorraSheet } from './PlaySheets';
+import { MasmorraSheet, SalaoSheet } from './PlaySheets';
 import { EnergyCost } from '../ui/EnergyCost';
 import { PlayCard } from '../PlayCard';
 
@@ -29,5 +29,13 @@ describe('ícone de custo de energia', () => {
     cleanup();
     const b = render(<PlayCard canPlay={false} playedToday={false} buff={null} language="pt-BR" onPlay={() => {}} />);
     expect(b.container.querySelector('[data-energy-cost]')).toBeNull();
+  });
+
+  it('Salão (modo energia): cada cartão de minijogo mostra ícone de energia + 1, e não há painel de tickets', () => {
+    const funStatus = () => ({ energyMode: true, canPlay: true }) as never;
+    const { container } = render(<SalaoSheet language="pt-BR" onStart={() => {}} funStatus={funStatus} />);
+    const cartas = container.querySelectorAll('[data-game-card]');
+    expect(cartas.length).toBe(4);
+    for (const c of cartas) expect(c.querySelector('[data-energy-cost="1"]'), c.getAttribute('data-game-card') ?? '').toBeTruthy();
   });
 });

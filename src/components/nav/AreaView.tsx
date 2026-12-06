@@ -823,7 +823,7 @@ export function AreaView(props: AreaViewProps) {
               gameName={MINIGAME_GATE[game]!.name[language === 'pt-BR' ? 'pt' : 'en']}
               rankings={MINIGAME_GATE[game]!.rankings}
               saveId={props.guild.saveId}
-              tickets={isFunGame(game) ? funApi?.status(Date.now()).count : undefined}
+              tickets={isFunGame(game) && !funApi?.status(Date.now()).energyMode ? funApi?.status(Date.now()).count : undefined}
               withDifficulty={!!MINIGAME_GATE[game]!.difficulty}
               pveVsPvp={!!MINIGAME_GATE[game]!.pveVsPvp}
               renderChoices={game === 'match3'
@@ -835,7 +835,7 @@ export function AreaView(props: AreaViewProps) {
           </div>
         )}
         {game && (!MINIGAME_GATE[game] || modeChosen?.game === game) && (
-          <FunTicketCostContext.Provider value={!!funApi && isFunGame(game)}>
+          <FunTicketCostContext.Provider value={!!funApi && isFunGame(game) ? (funApi.status(Date.now()).energyMode ? 'energy' : true) : false}>
           <div style={{ position: 'absolute', inset: 0, zIndex: 6000 }}>
           <MolduraDoJogo key={game} game={game} language={language} onBack={exitGame}>
             {game === 'masmorra' && renderMasmorra()}
