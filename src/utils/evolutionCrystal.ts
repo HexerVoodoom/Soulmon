@@ -46,6 +46,12 @@ export type CrystalPhase = 'gerando' | 'falhou' | 'pronto';
 
 /** Sem arte nova depois disto, o cristal oferece seguir com a arte de reserva (nunca prende). */
 export const CRYSTAL_STUCK_MS = 10 * 60 * 1000;
+/**
+ * Depois disto o cristal SEGUE SOZINHO com a arte de reserva (a forma normal/placeholder do estágio): nunca prende, nem com a geração
+ * pendurada, nem num save que já travou antes desta correção (02/12/2026, dono: Mega travada no cristal na Steam). A arte que chegar depois
+ * entra pela recuperação da forma atual (`currentFormRecovery`).
+ */
+export const CRYSTAL_AUTO_SKIP_MS = 20 * 60 * 1000;
 
 /** Os prédios fechados enquanto ele está no cristal (`area.lote`). */
 export const CRYSTAL_BLOCKED_LOTS: readonly string[] = [
@@ -107,12 +113,15 @@ export function crystalPhase(i: CrystalPhaseInput): CrystalPhase {
   const { crystal, library } = i;
   if (i.skipped || !i.canGenerate) return 'pronto';
   if (hasSprite(library, crystal.to)) return 'pronto';
+  // O relógio do cristal vale MESMO com a geração "em andamento": um pedido pendurado (sem resposta) não pode segurar o Soulmon para sempre.
+  const t = Date.parse(crystal.since);
+  const decorrido = Number.isFinite(t) ? i.now - t : 0;
+  if (decorrido >= CRYSTAL_AUTO_SKIP_MS) return 'pronto';
   // Teto (da conta ou da forma): não vai chegar arte nova — a reserva é o piso, nunca erro.
   if (isAccountCapped(library) || isFormCapped(library, crystal.to)) return 'pronto';
+  if (decorrido >= CRYSTAL_STUCK_MS) return 'falhou';
   if (i.generating.includes(crystal.to)) return 'gerando';
   if (library.failures[crystal.to]) return 'falhou';
-  const t = Date.parse(crystal.since);
-  if (Number.isFinite(t) && i.now - t >= CRYSTAL_STUCK_MS) return 'falhou';
   return 'gerando';
 }
 

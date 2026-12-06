@@ -210,6 +210,9 @@ export interface RequestSpriteOptions {
   signal?: AbortSignal;
 }
 
+/** Sem resposta do servidor depois disto o pedido é abortado (antes ficava pendurado para sempre e prendia o cristal da evolução). */
+export const SPRITE_REQUEST_TIMEOUT_MS = 150_000;
+
 /** Chama o backend e devolve a imagem crua (URL/data URL) gerada pela IA. */
 export async function requestSprite(
   prompt: string,
@@ -219,14 +222,17 @@ export async function requestSprite(
   // aiFetch acrescenta o saveId e o token — o servidor recusa sem eles
   // (_aiGuard.js). Esta é a rota que custa dinheiro de verdade.
   let res: Response;
+  const timeout = AbortSignal.timeout?.(SPRITE_REQUEST_TIMEOUT_MS);
+  const sinal = signal && timeout && AbortSignal.any ? AbortSignal.any([signal, timeout]) : (signal ?? timeout);
   try {
     // `undefined` some no JSON: só vai o que foi pedido. Chaves literais (não spread) para a lista de `ia.camposEnviados.contract.test.ts` ser verificável.
     res = await aiFetch(
       '/api/generate-sprite',
       { prompt, referenceImageUrls, promptFallback, formId, regenerate: regenerate ? true : undefined, regenPaid: regenPaid ? true : undefined, opId: regenPaid?.opId, pocao: pocao ? true : undefined },
-      { signal },
+      { signal: sinal },
     );
   } catch (err) {
+    if (timeout?.aborted) console.warn('[sprite] sem resposta em', SPRITE_REQUEST_TIMEOUT_MS / 1000, 's', formId);
     // Rede caiu antes de chegar ao servidor: nada foi cobrado, nada consome
     // teto (`custo-geracao-sprite.md` §6, "offline não consome nada").
     throw new SpriteGenError('error', 0, err instanceof Error ? err.message : 'network error');

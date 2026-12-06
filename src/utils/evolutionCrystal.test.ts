@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   activeCrystal, crystalBlocksLot, crystalPhase, crystalRefusalText, sanitizeCrystal, startCrystal,
-  CRYSTAL_BLOCKED_LOTS, CRYSTAL_STUCK_MS,
+  CRYSTAL_AUTO_SKIP_MS, CRYSTAL_BLOCKED_LOTS, CRYSTAL_STUCK_MS,
 } from './evolutionCrystal';
 import { emptySpriteLibrary, recordFailure, recordSprite } from './spriteLibrary';
 import { spriteBatch } from './spriteTrigger';
@@ -73,6 +73,18 @@ describe('cristal — fase (gerando · falhou · pronto)', () => {
   });
   it('nada chegou depois de muito tempo: falhou (a saída aparece)', () => {
     expect(crystalPhase({ ...base, now: NOW.getTime() + CRYSTAL_STUCK_MS })).toBe('falhou');
+  });
+  it('geração PENDURADA não segura o cristal: o teto vale mesmo com a forma em "gerando"', () => {
+    const g = { ...base, generating: ['champion-power'] };
+    expect(crystalPhase({ ...g, now: NOW.getTime() + CRYSTAL_STUCK_MS - 1 })).toBe('gerando');
+    expect(crystalPhase({ ...g, now: NOW.getTime() + CRYSTAL_STUCK_MS })).toBe('falhou');
+  });
+  it('NUNCA prende: passado o teto final segue sozinho com a arte de reserva (inclusive save que já travou)', () => {
+    const tarde = NOW.getTime() + CRYSTAL_AUTO_SKIP_MS;
+    expect(crystalPhase({ ...base, now: tarde })).toBe('pronto');
+    expect(crystalPhase({ ...base, generating: ['champion-power'], now: tarde })).toBe('pronto');
+    expect(crystalPhase({ ...base, library: recordFailure(emptySpriteLibrary(), 'champion-power', 'error'), now: tarde })).toBe('pronto');
+    expect(crystalPhase({ ...base, now: tarde - 1 })).toBe('falhou');
   });
 });
 
