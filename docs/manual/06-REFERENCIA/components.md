@@ -30,6 +30,13 @@ Uma entrada por módulo não-teste de `src/components` (91 módulos, `find src/c
 **Dono de:** o item "Reportar bug" de Configurações › Ajuda (29/11/2026): besouro + `FeedbackModal` com Bug marcado, envio por `/api/feedback`.
 **Exports:** `BugReportRow(props)`.
 
+### `src/components/DesktopSoundModal.tsx`
+**Dono de:** modal de som da versão desktop (Steam): dois controles de volume independentes, efeitos e música (06/12/2026, pedido do dono).
+**Props principais:** nenhuma — abre sozinho pelo evento `open-sound` da ponte `soulmonDesktopSound` (botão de nota da moldura, `desktop/electron/frame.html`); fora do Electron nunca monta.
+**Exports:** `DesktopSoundModal()`.
+**Estado/efeitos relevantes:** `useState` (`open`, `sfx`, `musica`); `useEffect` assina a ponte; grava por `definirVolumeEfeitos`/`definirVolumeMusica` (`utils/audioBus.ts`, chaves `SOUND_SFX_VOLUME`/`SOUND_MUSIC_VOLUME`).
+**Chamado por:** `src/main.tsx` (ao lado do `<App />`).
+
 ### `src/components/AISettingsModal.tsx`
 **Dono de:** modal de personalidade do companheiro — tom, intensidade de emoji, estilo de motivação e "mais opções" (instruções livres + temperatura) atrás de `Disclosure`.
 **Props principais:** `AISettingsModalProps` — `isOpen`, `onClose`, `currentSettings: AISettings`, `onSave(settings)`, `language?` (se ausente, lê `resolveLanguage`/`STORAGE_KEYS` via `readLocal`).

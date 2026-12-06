@@ -44,7 +44,8 @@ const petFx = pet.querySelector<HTMLDivElement>('#pet-fx')!;
 // ------------------------------------------------------------- caminhada
 // 64 = 384 ÷ 6: escala inteira (P2 (a)); a mesma criatura do widget (X2).
 // Espelha `PET_SIZE` de desktop/electron/main.js — a faixa tem 72 de altura.
-const PET_SIZE = 64;
+const BASE_PET = 64;
+let PET_SIZE = BASE_PET; // cresce com o estágio (modo app: look.info.scale)
 const SPEED = 28; // px/s
 let x = Math.random() * Math.max(1, window.innerWidth - PET_SIZE);
 let dir: -1 | 1 = Math.random() < 0.5 ? -1 : 1;
@@ -54,9 +55,12 @@ let lastTs = performance.now();
 
 /** Modo app (Steam): o clique abre o balão de volta para casa, e a arte vem do app. */
 let appMode = false;
-let look: { sprite: string; facesLeft: boolean } | null = null;
+let look: NonNullable<Awaited<ReturnType<NonNullable<typeof window.soulmonDesktop>['petInfo']>>['look']> | null = null;
 
 function applyPetVisual() {
+  PET_SIZE = Math.round(BASE_PET * (look?.info?.scale ?? 1));
+  stage.style.setProperty('--pet', `${PET_SIZE}px`);
+  renderCard();
   petImg.src = look?.sprite ?? petSprite(state.stage, state.demoCharacterId);
   petImg.alt = state.stageName;
   pet.classList.toggle('sleeping', state.sleeping);
@@ -157,6 +161,7 @@ function burst(emoji: string, count = 3) {
 pet.addEventListener('click', () => {
   if (!appMode) { window.soulmonDesktop?.openMenu(x + PET_SIZE / 2); return; }
   bubble.classList.remove('open');
+  renderCard();
   choices.classList.toggle('open');
   positionChoices();
 });
@@ -165,9 +170,36 @@ const choices = document.createElement('div');
 choices.id = 'choices';
 choices.dataset.hit = '1';
 stage.appendChild(choices);
+const card = document.createElement('div');
+card.className = 'card';
+choices.appendChild(card);
+function renderCard() {
+  const i = look?.info;
+  if (!i) { card.replaceChildren(); return; }
+  const stat = (label: string, now: number, max: number) => {
+    const row = document.createElement('div');
+    row.className = 'stat';
+    const bar = document.createElement('div');
+    bar.className = 'bar';
+    const fill = document.createElement('i');
+    fill.style.width = `${max > 0 ? Math.round((Math.min(now, max) / max) * 100) : 0}%`;
+    bar.appendChild(fill);
+    row.append(label, bar);
+    row.title = `${now}/${max}`;
+    return row;
+  };
+  const title = document.createElement('strong');
+  title.textContent = i.name;
+  const sub = document.createElement('span');
+  sub.className = 'stage';
+  sub.textContent = i.stageName;
+  card.replaceChildren(title, sub,
+    stat(t('Humor', 'Mood'), i.hearts, i.maxHearts),
+    stat(t('Energia', 'Energy'), i.energy, i.maxEnergy));
+}
 for (const [pt, en, run] of [
-  ['Enviar para casa', 'Send home', () => window.soulmonDesktop?.sendPetHome()],
-  ['Abrir app', 'Open app', () => { choices.classList.remove('open'); window.soulmonDesktop?.openFullApp(); }],
+  ['Voltar para casa', 'Back home', () => window.soulmonDesktop?.sendPetHome()],
+  ['Fechar', 'Close', () => choices.classList.remove('open')],
 ] as const) {
   const button = document.createElement('button');
   button.type = 'button';

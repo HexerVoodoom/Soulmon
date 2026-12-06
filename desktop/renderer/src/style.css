@@ -24,15 +24,15 @@ html, body, #stage {
   position: absolute;
   bottom: 0;
   left: 0;
-  width: 64px;
-  height: 64px;
+  width: var(--pet, 64px);
+  height: var(--pet, 64px);
   cursor: pointer;
   will-change: transform;
 }
 
 #pet-img {
-  width: 64px;
-  height: 64px;
+  width: var(--pet, 64px);
+  height: var(--pet, 64px);
   image-rendering: pixelated;
   pointer-events: none;
 }
@@ -62,7 +62,7 @@ html, body, #stage {
 #pet-zzz {
   display: none;
   position: absolute;
-  left: 56px;
+  left: calc(var(--pet, 64px) - 8px);
   top: 0;
   width: 64px;
   height: 64px;
@@ -105,7 +105,7 @@ html, body, #stage {
    ela, à esquerda ou à direita conforme o lado em que o balão couber. */
 #bubble {
   position: absolute;
-  top: 8px;
+  bottom: calc(var(--pet, 64px) - 40px);
   max-width: 240px;
   padding: 6px 12px;
   background: var(--sm2-surface);
@@ -121,7 +121,7 @@ html, body, #stage {
 #bubble::before {
   content: '';
   position: absolute;
-  top: 14px;
+  bottom: 8px;
   width: 0;
   height: 0;
   border-top: 8px solid transparent;
@@ -133,8 +133,22 @@ html, body, #stage {
 #bubble.side-left::before { right: -8px; border-left: 8px solid var(--sm2-surface); }
 
 /* ------------------------------------------- balão do Soulmon na tela (modo app) */
-#choices { position: absolute; top: 4px; display: none; flex-direction: column; gap: 4px; }
+#choices { position: absolute; bottom: 8px; display: none; flex-direction: column; gap: 6px; width: 168px; }
 #choices.open { display: flex; }
+#choices .card {
+  display: flex; flex-direction: column; gap: 6px;
+  padding: 10px 12px;
+  border-radius: var(--sm2-radius-md);
+  background: var(--sm2-surface);
+  color: var(--sm2-ink);
+  font-size: var(--sm2-text-sm);
+  box-shadow: 0 1px 2px rgba(4, 18, 20, .10), 0 4px 12px rgba(4, 18, 20, .10);
+}
+#choices .card:empty { display: none; }
+#choices .stage { opacity: .7; }
+#choices .stat { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+#choices .bar { flex: 1; max-width: 80px; height: 6px; border-radius: 3px; background: rgba(4, 18, 20, .15); overflow: hidden; }
+#choices .bar i { display: block; height: 100%; background: var(--sm2-ink); }
 #choices button {
   height: 30px;
   padding: 0 12px;
