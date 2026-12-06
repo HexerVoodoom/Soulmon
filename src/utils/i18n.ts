@@ -1,5 +1,7 @@
 // Internationalization (i18n) structure for Soulmon
 
+import { formatarNumero, localeAtivo } from './formato';
+
 export type Language = 'en-US' | 'pt-BR';
 
 /**
@@ -37,6 +39,29 @@ export const txKey = (en: string, ctx?: string): string => (ctx ? `${en}##${ctx}
 export function tx(pt: string, en: string, ctx?: string): string {
   if (extraLookup) return extraLookup(txKey(en, ctx), en) || en;
   return txLanguage === 'pt-BR' ? pt : en;
+}
+
+export type FormasPlural = { one: string; other: string };
+const baseRules = { 'pt-BR': new Intl.PluralRules('pt-BR'), 'en-US': new Intl.PluralRules('en-US') };
+
+/**
+ * Plural por idioma. Os quatro textos e `ctx` têm de ser literais (o guard coleta a chave `en.other[##ctx]`); `{n}` no texto.
+ * Sem idioma extra: forma por `Intl.PluralRules` de pt-BR/en-US, literal sem substituir `{n}` (como `tx`). Igual a `n === 1 ? one : other`
+ * para n inteiro, salvo pt-BR, onde 0 é `one` ("0 dia"), regra do idioma.
+ * Idioma extra: categoria do `Intl.PluralRules(localeAtivo())`; procura `<en.other>[##ctx]##plural:<categoria>`, depois `##plural:other`,
+ * depois a chave normal de `tx` (en.one se a categoria é `one`, senão en.other) e por fim o inglês. `{n}` vira `n` formatado.
+ */
+export function txPlural(n: number, pt: FormasPlural, en: FormasPlural, ctx?: string): string {
+  if (!extraLookup) return txLanguage === 'pt-BR'
+    ? (baseRules['pt-BR'].select(n) === 'one' ? pt.one : pt.other)
+    : (baseRules['en-US'].select(n) === 'one' ? en.one : en.other);
+  const base = txKey(en.other, ctx);
+  const cat = new Intl.PluralRules(localeAtivo()).select(n);
+  const forma = cat === 'one' ? en.one : en.other;
+  const texto = extraLookup(`${base}##plural:${cat}`, en.other) || extraLookup(`${base}##plural:other`, en.other)
+    || extraLookup(txKey(forma, ctx), forma)
+    || (baseRules['en-US'].select(n) === 'one' ? en.one : en.other);
+  return texto.replace(/\{n\}/g, formatarNumero(n));
 }
 
 /** Campo de catálogo nas duas formas do repo: `namePt`/`nameEn` ou `name: { pt, en }`. */
