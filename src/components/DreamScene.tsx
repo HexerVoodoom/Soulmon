@@ -3,6 +3,7 @@ import { sm2Button, sm2Hint, sm2Text } from './form/FormKit';
 import { ScenePet } from './StrollScene';
 import { prefersReducedMotion } from '../utils/combatFx';
 import { entrarNaSuperficie } from '../utils/musica';
+import { DREAM_ART } from '../utils/dreamArt';
 import { SCENE_FOUND_X, SCENE_GROUND_Y, SCENE_PLAYER_X, SCENE_RATIO, panOffsetPx, dreamSceneArt } from '../utils/dreamScene';
 import type { Dream } from '../utils/restWindow';
 import type { Language } from '../utils/i18n';
@@ -69,7 +70,7 @@ export function DreamScene({ petSprite, dream, honor, seed, onClaim, language }:
   const gapPct = ((petSize + itemSize) / 2 / trackW) * 100 + 1;
   const offset = panOffsetPx(moved ? SCENE_FOUND_X - gapPct / 2 : SCENE_PLAYER_X, trackW, vp.w);
   const petX = moved ? SCENE_FOUND_X - gapPct : SCENE_PLAYER_X;
-  const art = dreamSceneArt(seed);
+  const art = dreamSceneArt(seed, dream?.id);
   const title = isPt ? 'Sonho' : 'Dream';
   const label = dream ? (isPt ? dream.labelPt : dream.labelEn) : (isPt ? 'um sonho bom' : 'a good dream');
   const tr = reduced ? 'none' : `${WALK_MS}ms cubic-bezier(.45,.05,.25,1)`;
@@ -88,7 +89,11 @@ export function DreamScene({ petSprite, dream, honor, seed, onClaim, language }:
         <div data-dream-item aria-label={label} style={{
           position: 'absolute', left: `${SCENE_FOUND_X}%`, top: groundPx - itemSize - Math.round(petSize * 0.03), width: itemSize, height: itemSize, transform: 'translateX(-50%)',
           fontSize: Math.round(itemSize * 0.8), lineHeight: `${itemSize}px`, textAlign: 'center', filter: 'drop-shadow(0 0 14px rgba(255,255,255,.7))', pointerEvents: 'none',
-        }}>{dream?.emoji ?? '✨'}</div>
+        }}>
+          {dream && DREAM_ART[dream.id]
+            ? <img data-dream-item-art src={DREAM_ART[dream.id]} alt="" draggable={false} style={{ width: '100%', height: '100%', objectFit: 'contain', imageRendering: 'pixelated' }} />
+            : (dream?.emoji ?? '✨')}
+        </div>
       </div>
 
       {phase === 'walk' && (

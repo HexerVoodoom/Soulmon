@@ -5222,6 +5222,6 @@ Entrega no save do pacote mensal da assinatura (`applyMemberPack`, uma vez por n
 **Regra de negócio:** decisão do dono de 06/12/2026 (S48); spec `docs/design/SONHOS-TELA-CHEIA.md`.
 
 ### `src/utils/dreamScene.ts` (06/12/2026, S47)
-**Dono de:** a arte e o item da cena do sonho: `dreamSceneArt(seed)` (as cenas da P6 em `src/assets/dream/cena-sonho-*.webp`, mesma geometria 2:1 do `strollScene.ts`), `dreamOfNight(rest, dia)` (o sonho coletado naquela noite, de `dreamDates`) e `dreamSceneSeed`.
+**Dono de:** a arte da cena do sonho: `dreamSceneArt(seed, idDoSonho)` (o `cena-<id do sonho>.webp` do próprio sonho em `src/assets/dream/` quando instalado; senão uma `cena-sonho-*` genérica pela semente; mesma geometria 2:1 do `strollScene.ts`), `dreamOfNight(rest, dia)` (o sonho coletado naquela noite, de `dreamDates`) e `dreamSceneSeed`. O ITEM achado é a arte do card do sonho (`DREAM_ART`, `dreamArt.ts`), com o emoji só de reserva.
 **Chamado por:** `src/App.tsx` e `src/components/DreamScene.tsx`.
 **Régua:** `src/components/DreamScene.render.test.tsx`.

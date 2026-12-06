@@ -8,11 +8,17 @@ import { hashDayKey } from './nightmares';
 
 export { SCENE_RATIO, SCENE_GROUND_Y, SCENE_PLAYER_X, SCENE_FOUND_X, panOffsetPx } from './strollScene';
 
-const ART = import.meta.glob('../assets/dream/cena-sonho-*.webp', { eager: true, import: 'default' }) as Record<string, string>;
+const ART = import.meta.glob('../assets/dream/cena-*.webp', { eager: true, import: 'default' }) as Record<string, string>;
+const byName = (name: string) => Object.entries(ART).find(([k]) => k.endsWith(`/${name}.webp`))?.[1];
 
-/** O panorama da noite: uma das cenas instaladas, escolhida pela semente (a mesma noite mostra sempre a mesma). */
-export function dreamSceneArt(seed: number): string | undefined {
-  const urls = Object.keys(ART).sort().map((k) => ART[k]);
+/**
+ * O panorama da noite: o do PRÓPRIO sonho (`cena-<id do sonho>.webp`, lista em `docs/design/SONHOS-CENARIOS.md`) quando já foi instalado;
+ * senão uma das cenas genéricas `cena-sonho-*` pela semente (a mesma noite mostra sempre a mesma).
+ */
+export function dreamSceneArt(seed: number, dreamId?: string | null): string | undefined {
+  const own = dreamId ? byName(`cena-${dreamId}`) : undefined;
+  if (own) return own;
+  const urls = Object.keys(ART).filter((k) => /\/cena-sonho-[^/]*\.webp$/.test(k)).sort().map((k) => ART[k]);
   return urls.length ? urls[(seed >>> 0) % urls.length] : undefined;
 }
 

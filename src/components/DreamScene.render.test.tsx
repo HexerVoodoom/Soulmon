@@ -88,3 +88,15 @@ describe('DreamScene — orientação', () => {
     expect(t.style.top).toBe('310px');
   });
 });
+
+describe('DreamScene — item e cenário por sonho', () => {
+  it('o item é a ARTE DO CARD do sonho (não o emoji)', () => {
+    vi.useFakeTimers();
+    montar('en-US');
+    expect(document.querySelector('[data-dream-item-art]')).not.toBeNull();
+  });
+  it('cenário próprio do sonho se existir; sem ele, cai nas genéricas pela semente', () => {
+    expect(dreamSceneArt(3, 'dream-sem-arte-ainda')).toBe(dreamSceneArt(3));
+    expect(dreamSceneArt(3, null)).toBe(dreamSceneArt(3));
+  });
+});
