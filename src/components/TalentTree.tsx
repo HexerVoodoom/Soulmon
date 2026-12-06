@@ -26,6 +26,7 @@ import { BitsAmount } from './ui/BitsAmount';
 import { loadTalentArt } from '../utils/talentArt';
 import { spendBits, equipAttrBonus, equipScalar } from '../utils/equipment';
 import { TALENT_COPY, talentEffectLine } from '../utils/talentCopy';
+import { tx } from '../utils/i18n';
 
 const PATHS: readonly { id: TalentPath; art: string; root: string; pt: string; en: string; hintPt: string; hintEn: string }[] = [
   { id: 'pvp', art: 'talent-path-pvp', root: 'talent-root-pvp', pt: 'Duelo', en: 'Duel', hintPt: 'Vale só nos Duelos e no Torneio.', hintEn: 'Counts only in Duels and the Tournament.' },
@@ -145,7 +146,7 @@ export default function TalentTree({ language = 'pt-BR', bare = false }: { langu
       return re.ok ? spendBits({ ...prev, talentPicks: [] }, re.cost) : prev;
     });
     setConfirmando(false);
-    setAviso(isPt ? 'Árvore refeita. Os pontos voltaram todos.' : 'Tree rebuilt. All points are back.');
+    setAviso(tx('Árvore refeita. Os pontos voltaram todos.', 'Tree rebuilt. All points are back.'));
   };
 
   const umPorVez = canRespecOne(picks);
@@ -156,27 +157,27 @@ export default function TalentTree({ language = 'pt-BR', bare = false }: { langu
     if (!r.ok) {
       setAviso(r.reason === 'no-bits'
         ? (isPt ? `Tirar um ponto custa ${r.cost} Bits. Você pode voltar quando tiver juntado.` : `Taking back one point costs ${r.cost} Bits. Come back whenever you have them.`)
-        : r.reason === 'needed' ? (isPt ? 'Outro nó depende deste grau.' : 'Another node depends on this rank.') : null);
+        : r.reason === 'needed' ? tx('Outro nó depende deste grau.', 'Another node depends on this rank.') : null);
       return;
     }
     setGameState((prev) => {
       const re = applyRespecOne({ talentPicks: sanitizeTalentPicks(prev.talentPicks, bondLevelFor(prev.totalXP ?? 0)), gamePoints: prev.gamePoints ?? 0 }, id);
       return re.ok ? spendBits({ ...prev, talentPicks: re.state.talentPicks }, re.cost) : prev;
     });
-    setAviso(isPt ? 'Um ponto voltou para você.' : 'One point is back with you.');
+    setAviso(tx('Um ponto voltou para você.', 'One point is back with you.'));
   };
 
   const estado = picks.length === 0
-    ? (isPt ? 'Árvore vazia. Cada Vínculo traz um ponto.' : 'Empty tree. Each Bond brings one point.')
+    ? tx('Árvore vazia. Cada Vínculo traz um ponto.', 'Empty tree. Each Bond brings one point.')
     : livres === 0
-      ? (isPt ? 'Todos os pontos estão gastos.' : 'All points are spent.')
+      ? tx('Todos os pontos estão gastos.', 'All points are spent.')
       : (isPt ? `${livres} ${livres === 1 ? 'ponto' : 'pontos'} para gastar.` : `${livres} ${livres === 1 ? 'point' : 'points'} to spend.`);
 
   /**
    * "O QUE A SUA ÁRVORE DÁ AGORA" (11/10/2026): o bônus que de fato vale em cada lugar, JÁ somado ao equipamento e cortado no teto
    * único de 5% — os mesmos canais que o Duelo (`usePvpTalents`) e a Masmorra (`useDungeonBonus`) usam. Só leitura: nenhuma regra nasce aqui.
    */
-  const pctTxt = (f: number) => `${(f * 100).toFixed(1).replace(/\.0$/, '').replace('.', isPt ? ',' : '.')}%`;
+  const pctTxt = (f: number) => `${(f * 100).toFixed(1).replace(/\.0$/, '').replace('.', tx(',', '.'))}%`;
   const eq = gameState.equipment;
   const fg = gameState.forge;
   const duelo = combinedAttrBonus({ talent: talentAttrBonus(picks, bond), equipment: equipAttrBonus(eq, fg) });
@@ -189,7 +190,7 @@ export default function TalentTree({ language = 'pt-BR', bare = false }: { langu
   const largada = talentStartEnergy(picks, bond), torcida = talentCheerScale(picks, bond) - 1, brasa = talentDotResist(picks, bond);
   const cura = talentHealBoost(picks, bond), bitsFenda = talentRiftBitsCap(picks, bond), escudo = talentStartShield(picks, bond);
   const AGORA: Array<{ id: TalentPath; label: string; linhas: string[] }> = [
-    { id: 'pvp', label: isPt ? 'Duelo e Torneio' : 'Duel & Tournament', linhas: [
+    { id: 'pvp', label: tx('Duelo e Torneio', 'Duel & Tournament'), linhas: [
       canais(duelo),
       extras([
         largada > 0 ? (isPt ? `largada +${largada} de energia` : `+${largada} starting energy`) : null,
@@ -197,8 +198,8 @@ export default function TalentTree({ language = 'pt-BR', bare = false }: { langu
         brasa > 0 ? (isPt ? `${pctTxt(brasa)} menos dano contínuo` : `${pctTxt(brasa)} less over-time damage`) : null,
       ]),
     ] },
-    { id: 'pve', label: isPt ? 'Fenda' : 'Rift', linhas: [
-      (isPt ? 'Fenda: ' : 'Endless Rift: ') + canais(masmorra),
+    { id: 'pve', label: tx('Fenda', 'Rift'), linhas: [
+      tx('Fenda: ', 'Endless Rift: ') + canais(masmorra),
       (isPt ? `Arena +${pctTxt(arena)} · Pesadelo +${pctTxt(pesadelo)} (um bônus só)` : `Arena +${pctTxt(arena)} · Nightmare +${pctTxt(pesadelo)} (one bonus)`),
       extras([
         cura > 0 ? (isPt ? `cura +${pctTxt(cura)} do HP` : `heal +${pctTxt(cura)} of HP`) : null,
@@ -222,10 +223,10 @@ export default function TalentTree({ language = 'pt-BR', bare = false }: { langu
   const faltaTxt = (n: TalentNode): string | null => {
     const m = missingPrereqs(n, graus);
     const partes: string[] = [];
-    if (m.all.length) partes.push(m.all.map(reqTxt).join(isPt ? ' e ' : ' and '));
-    if (m.any.length) partes.push((isPt ? 'um destes: ' : 'one of: ') + m.any.map(reqTxt).join(isPt ? ' ou ' : ' or '));
+    if (m.all.length) partes.push(m.all.map(reqTxt).join(tx(' e ', ' and ')));
+    if (m.any.length) partes.push(tx('um destes: ', 'one of: ') + m.any.map(reqTxt).join(tx(' ou ', ' or ')));
     if (!partes.length) return null;
-    return (isPt ? 'Para abrir, falta ' : 'To open it you still need ') + partes.join(isPt ? ', além de ' : ', plus ') + '.';
+    return tx('Para abrir, falta ', 'To open it you still need ') + partes.join(tx(', além de ', ', plus ')) + '.';
   };
   const STATE_LABEL: Record<NodeState, [string, string]> = {
     bought: ['comprado', 'bought'], available: ['disponível', 'available'], locked: ['trancado', 'locked'], soon: ['em breve', 'coming soon'],
@@ -281,17 +282,15 @@ export default function TalentTree({ language = 'pt-BR', bare = false }: { langu
   const boughtOf = (id: string) => id === HUB || (graus.get(id) ?? 0) > 0;
 
   return (
-    <section className={bare ? undefined : 'sm2-stats-card'} aria-label={bare ? (isPt ? 'Árvore de talentos' : 'Talent tree') : undefined} aria-labelledby={bare ? undefined : 'sm2-talent-title'} data-talent-tree data-talent-bare={bare ? '' : undefined}
+    <section className={bare ? undefined : 'sm2-stats-card'} aria-label={bare ? tx('Árvore de talentos', 'Talent tree') : undefined} aria-labelledby={bare ? undefined : 'sm2-talent-title'} data-talent-tree data-talent-bare={bare ? '' : undefined}
       style={bare ? { display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0 } : undefined}>
       {!bare && <>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
         <Art nome="talent-point-chip" size={24} />
-        <p id="sm2-talent-title" className="sm2-stats-lab" style={{ margin: 0, flex: 1 }}>{isPt ? 'Talentos do Vínculo' : 'Bond talents'}</p>
+        <p id="sm2-talent-title" className="sm2-stats-lab" style={{ margin: 0, flex: 1 }}>{tx('Talentos do Vínculo', 'Bond talents')}</p>
         {/* F5 (beta-2): a regra dos 5% mora atrás do "i" (uma vez só) — antes aparecia em dois parágrafos soltos. */}
-        <InfoTip language={isPt ? 'pt-BR' : 'en-US'} label={isPt ? 'Como funcionam os talentos' : 'How talents work'} align="right" style={{ minHeight: 24 }}>
-          {isPt
-            ? 'Os pontos não dão para tudo: escolha o caminho. Talento, equipamento e Comércio juntos param em 5% de bônus de combate. Nada se compra com dinheiro.'
-            : 'Points never cover everything, so pick a path. Talent, equipment and Trade together cap at 5% combat bonus. None of it can be bought with real money.'}
+        <InfoTip language={isPt ? 'pt-BR' : 'en-US'} label={tx('Como funcionam os talentos', 'How talents work')} align="right" style={{ minHeight: 24 }}>
+          {tx('Os pontos não dão para tudo: escolha o caminho. Talento, equipamento e Comércio juntos param em 5% de bônus de combate. Nada se compra com dinheiro.', 'Points never cover everything, so pick a path. Talent, equipment and Trade together cap at 5% combat bonus. None of it can be bought with real money.')}
         </InfoTip>
       </div>
       {/* O nível do Vínculo já é a leitura do cartão de cima — aqui só o que é DESTA árvore (pontos gastos / livres). */}
@@ -300,7 +299,7 @@ export default function TalentTree({ language = 'pt-BR', bare = false }: { langu
         {estado}
       </p>
 
-      <ul data-talent-now aria-label={isPt ? 'O que a sua árvore dá agora' : 'What your tree gives now'} style={{ listStyle: 'none', margin: '8px 0 0', padding: 0, display: 'grid', gap: 6 }}>
+      <ul data-talent-now aria-label={tx('O que a sua árvore dá agora', 'What your tree gives now')} style={{ listStyle: 'none', margin: '8px 0 0', padding: 0, display: 'grid', gap: 6 }}>
         {AGORA.map((a) => {
           const p = PATHS.find((x) => x.id === a.id)!;
           return (
@@ -322,7 +321,7 @@ export default function TalentTree({ language = 'pt-BR', bare = false }: { langu
         ? { overflow: 'auto', touchAction: 'none', overscrollBehavior: 'contain', userSelect: 'none', WebkitUserSelect: 'none', flex: 1, minHeight: 0, borderTop: '1px solid var(--sm2-line)', borderBottom: '1px solid var(--sm2-line)' }
         : { overflow: 'auto', maxHeight: '62vh', marginTop: 8, borderRadius: 12, border: '1px solid var(--sm2-outline-variant, rgba(128,128,128,.3))' }}>
         <div style={{ width: BOARD.width, height: BOARD.height, position: 'relative' }}>
-          <div ref={boardRef} role="group" aria-label={isPt ? 'Árvore de talentos' : 'Talent tree'}
+          <div ref={boardRef} role="group" aria-label={tx('Árvore de talentos', 'Talent tree')}
             style={{ position: 'absolute', left: 0, top: 0, width: BOARD.width, height: BOARD.height }}>
             <svg width={BOARD.width} height={BOARD.height} aria-hidden="true" style={{ position: 'absolute', left: 0, top: 0, pointerEvents: 'none' }}>
               {LAYOUT_EDGES.map((e) => {
@@ -403,16 +402,16 @@ export default function TalentTree({ language = 'pt-BR', bare = false }: { langu
             disabled={picks.length === 0}
             onClick={() => { setAviso(null); setConfirmando(true); }}>
             <Art nome="talent-respec" size={20} />
-            {isPt ? 'Refazer a árvore' : 'Rebuild the tree'} <BitsAmount value={custo} size={16} style={{ color: 'inherit' }} />
+            {tx('Refazer a árvore', 'Rebuild the tree')} <BitsAmount value={custo} size={16} style={{ color: 'inherit' }} />
           </button>
         ) : (
-          <div role="group" aria-label={isPt ? 'Confirmar' : 'Confirm'} style={{ display: 'grid', gap: 8 }}>
+          <div role="group" aria-label={tx('Confirmar', 'Confirm')} style={{ display: 'grid', gap: 8 }}>
             <p className="sm2-stats-s" style={{ margin: 0 }}>
               {isPt ? `Refazer custa ${custo} Bits e devolve todos os pontos.` : `Rebuilding costs ${custo} Bits and gives every point back.`}
             </p>
             <div style={{ display: 'flex', gap: 8 }}>
-              <button type="button" style={sm2Button('quiet', false, 'sm')} onClick={() => setConfirmando(false)}>{isPt ? 'Agora não' : 'Not now'}</button>
-              <button type="button" style={sm2Button('primary', false, 'sm')} onClick={refazer}>{isPt ? 'Refazer' : 'Rebuild'}</button>
+              <button type="button" style={sm2Button('quiet', false, 'sm')} onClick={() => setConfirmando(false)}>{tx('Agora não', 'Not now')}</button>
+              <button type="button" style={sm2Button('primary', false, 'sm')} onClick={refazer}>{tx('Refazer', 'Rebuild')}</button>
             </div>
           </div>
         )}
@@ -462,33 +461,33 @@ function TalentModal(p: ModalProps) {
         {p.falta && <p className="sm2-stats-s" data-talent-missing role="status" style={{ margin: 0 }}>{p.falta}</p>}
         {p.pickable && (
           <div data-talent-assign style={{ display: 'grid', gap: 6 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 12, justifyContent: 'center' }} role="group" aria-label={isPt ? 'Pontos a atribuir' : 'Points to assign'}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12, justifyContent: 'center' }} role="group" aria-label={tx('Pontos a atribuir', 'Points to assign')}>
               <button type="button" style={sm2Button('outline', p.qtd <= 0, 'sm')} data-talent-step="down" disabled={p.qtd <= 0}
-                onClick={() => p.setQtd(Math.max(0, p.qtd - 1))} aria-label={isPt ? 'Menos um ponto' : 'One point less'}>−</button>
+                onClick={() => p.setQtd(Math.max(0, p.qtd - 1))} aria-label={tx('Menos um ponto', 'One point less')}>−</button>
               <span className="sm2-num" data-talent-qty aria-live="polite" style={{ minWidth: 28, textAlign: 'center', fontSize: 20 }}>{p.qtd}</span>
               <button type="button" style={sm2Button('outline', p.qtd >= p.espaco, 'sm')} data-talent-step="up" disabled={p.qtd >= p.espaco}
-                onClick={() => p.setQtd(Math.min(p.espaco, p.qtd + 1))} aria-label={isPt ? 'Mais um ponto' : 'One point more'}>+</button>
+                onClick={() => p.setQtd(Math.min(p.espaco, p.qtd + 1))} aria-label={tx('Mais um ponto', 'One point more')}>+</button>
             </div>
             <p className="sm2-stats-s sm2-num" data-talent-preview style={{ margin: 0, textAlign: 'center' }}>
               {isPt ? `Grau ${p.rank}/${p.maxRank} → ${novo}/${p.maxRank} · Pontos livres ${p.livres} → ${p.livres - p.qtd}` : `Rank ${p.rank}/${p.maxRank} → ${novo}/${p.maxRank} · Free points ${p.livres} → ${p.livres - p.qtd}`}
             </p>
-            {p.semPonto && <p className="sm2-stats-s" style={{ margin: 0 }}>{isPt ? 'Sem pontos livres agora. Cada Vínculo traz um novo.' : 'No free points right now. Each Bond brings a new one.'}</p>}
-            {p.rank >= p.maxRank && <p className="sm2-stats-s" style={{ margin: 0 }}>{isPt ? 'Este nó já está no grau máximo.' : 'This node is at its top rank.'}</p>}
+            {p.semPonto && <p className="sm2-stats-s" style={{ margin: 0 }}>{tx('Sem pontos livres agora. Cada Vínculo traz um novo.', 'No free points right now. Each Bond brings a new one.')}</p>}
+            {p.rank >= p.maxRank && <p className="sm2-stats-s" style={{ margin: 0 }}>{tx('Este nó já está no grau máximo.', 'This node is at its top rank.')}</p>}
           </div>
         )}
         {p.takeBack && (
           <div style={{ display: 'grid', gap: 4 }}>
             <button type="button" style={sm2Button('ghost', !p.takeBack.can, 'sm')} data-talent-respec-one={p.id} disabled={!p.takeBack.can} onClick={p.takeBack.run}
               aria-label={isPt ? `Tirar um ponto de ${p.name} (${p.takeBack.cost} Bits)` : `Take one point back from ${p.name} (${p.takeBack.cost} Bits)`}>
-              {isPt ? 'Tirar um ponto' : 'Take one point back'} <BitsAmount value={p.takeBack.cost} size={16} style={{ color: 'inherit' }} />
+              {tx('Tirar um ponto', 'Take one point back')} <BitsAmount value={p.takeBack.cost} size={16} style={{ color: 'inherit' }} />
             </button>
-            {!p.takeBack.can && <p className="sm2-stats-s" style={{ margin: 0 }}>{isPt ? 'Outro nó depende deste grau. Tire primeiro o que ele abriu.' : 'Another node depends on this rank. Take back what it opened first.'}</p>}
+            {!p.takeBack.can && <p className="sm2-stats-s" style={{ margin: 0 }}>{tx('Outro nó depende deste grau. Tire primeiro o que ele abriu.', 'Another node depends on this rank. Take back what it opened first.')}</p>}
           </div>
         )}
         {/* §316c (13/11/2026, dono): modal branco e pequeno NÃO usa o CTA do site (pesado demais) — o par padrão do app, em linha. */}
         <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
-          <button type="button" style={sm2Button('quiet', false, 'sm')} data-talent-cancel onClick={p.onCancel}>{isPt ? 'Cancelar' : 'Cancel'}</button>
-          <button type="button" style={sm2Button('primary', !p.pickable || p.qtd <= 0, 'sm')} data-talent-confirm disabled={!p.pickable || p.qtd <= 0} onClick={p.onConfirm}>{isPt ? 'Confirmar' : 'Confirm'}</button>
+          <button type="button" style={sm2Button('quiet', false, 'sm')} data-talent-cancel onClick={p.onCancel}>{tx('Cancelar', 'Cancel')}</button>
+          <button type="button" style={sm2Button('primary', !p.pickable || p.qtd <= 0, 'sm')} data-talent-confirm disabled={!p.pickable || p.qtd <= 0} onClick={p.onConfirm}>{tx('Confirmar', 'Confirm')}</button>
         </div>
       </div>
     </div>

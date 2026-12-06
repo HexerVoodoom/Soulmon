@@ -13,6 +13,7 @@ import { Icon } from './ui/Icon';
 import { CtaButton } from './ui/CtaButton';
 import { LotIndicator } from './nav/LotIndicator';
 import { ScreenSkeleton } from './ui/ScreenSkeleton';
+import { tx } from '../utils/i18n';
 
 const TalentTreeCard = lazy(() => import('./TalentTreeCard'));
 
@@ -31,7 +32,7 @@ export default function TalentTreeEntry({ language = 'pt-BR' }: { language?: str
   if (!ctx) return null; // sem save (demo, testes): não há o que gastar
   const isPt = language === 'pt-BR';
   const free = talentPointsFree(ctx.gameState);
-  const title = isPt ? 'Talentos do Vínculo' : 'Bond talents';
+  const title = tx('Talentos do Vínculo', 'Bond talents');
 
   return (
     <section className="sm2-stats-card" aria-labelledby="sm2-talent-entry" data-talent-entry>
@@ -42,17 +43,17 @@ export default function TalentTreeEntry({ language = 'pt-BR' }: { language?: str
       <p className="sm2-stats-s" data-talent-free aria-live="polite">
         {free > 0
           ? (isPt ? `${free} ${free === 1 ? 'ponto disponível' : 'pontos disponíveis'}` : `${free} ${free === 1 ? 'point' : 'points'} available`)
-          : (isPt ? 'Nenhum ponto livre agora.' : 'No free points right now.')}
+          : tx('Nenhum ponto livre agora.', 'No free points right now.')}
       </p>
       <CtaButton ref={opener} data-talent-open aria-haspopup="dialog" onClick={() => setOpen(true)}>
-        {isPt ? 'Árvore de talentos' : 'Talent tree'}
+        {tx('Árvore de talentos', 'Talent tree')}
       </CtaButton>
       {open && createPortal(
         <div role="dialog" aria-modal="true" aria-label={title} data-talent-fullscreen
           style={{ position: 'fixed', inset: 0, zIndex: 7000, display: 'flex', flexDirection: 'column', background: 'var(--sm2-bg)', color: 'var(--sm2-ink)', overscrollBehavior: 'contain' }}>
           <div style={{ display: 'flex', justifyContent: 'flex-start', padding: 'calc(env(safe-area-inset-top, 0px) + 8px) calc(env(safe-area-inset-right, 0px) + 12px) 8px calc(env(safe-area-inset-left, 0px) + 12px)', flex: 'none' }}>
             <button type="button" data-talent-close className="sm2-ora-back" onClick={close}
-              aria-label={isPt ? 'Fechar' : 'Close'} autoFocus>
+              aria-label={tx('Fechar', 'Close')} autoFocus>
               <Icon name="close" size={24} tone="inherit" />
             </button>
           </div>

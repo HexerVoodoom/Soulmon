@@ -34,6 +34,7 @@ import type { Language } from '../utils/i18n';
 import { GroupCard, sm2Button, sm2Hint, sm2Text } from './form/FormKit';
 import { InfoTip } from './ui/InfoTip';
 import { formatarNumero, localeAtivo } from '../utils/formato';
+import { tx } from '../utils/i18n';
 
 /*
  * CANVAS "CONTA" (20/09/2026, `Passos.dc.html`, CONTA-11/12): o consentimento
@@ -120,7 +121,7 @@ export function StepsCard({
   const locale = isPt ? 'pt-BR' : 'en-US';
 
   return (
-    <Card embedded={embedded} title={isPt ? 'Passos de hoje' : "Today's steps"}>
+    <Card embedded={embedded} title={tx('Passos de hoje', "Today's steps")}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
         {/* O dado do dia em mono `tabular-nums` (D-K3): é o número que mais
             muda do cartão — sem largura fixa de dígito ele pula de posição a
@@ -136,14 +137,14 @@ export function StepsCard({
       <div
         className="sm2-kit-meter"
         role="img"
-        aria-label={isPt ? 'Progresso de passos do dia' : "Today's step progress"}
+        aria-label={tx('Progresso de passos do dia', "Today's step progress")}
       >
         <div className="sm2-kit-meter-fill" style={{ width: `${Math.round(Math.max(0, Math.min(1, ratio)) * 100)}%` }} />
       </div>
 
       {onChangeGoal && (
-        <div data-step-goal-choice="" role="group" aria-label={isPt ? 'Meta diária de passos' : 'Daily step goal'} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-          <span style={sm2Hint}>{isPt ? 'Meta diária de passos' : 'Daily step goal'}</span>
+        <div data-step-goal-choice="" role="group" aria-label={tx('Meta diária de passos', 'Daily step goal')} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+          <span style={sm2Hint}>{tx('Meta diária de passos', 'Daily step goal')}</span>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
             {STEP_GOAL_OPTIONS.map(g => (
               <button key={g} type="button" data-step-goal={g} aria-pressed={g === goal} onClick={() => onChangeGoal(g)} style={sm2Button(g === goal ? 'primary' : 'outline', false, 'sm')}>
@@ -164,10 +165,8 @@ export function StepsCard({
       {/* A REGRA DE PRODUTO (I13: atrás do "?"; o consentimento dos passos
           continua inteiro em `stepsConsentCopy`). */}
       <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-        <InfoTip language={language} label={isPt ? 'Como os passos contam' : 'How steps count'} align="right" style={{ minHeight: 24 }}>
-          {isPt
-            ? 'Passos não valem ponto sozinhos: confirmam um hábito de saúde que você já marcou e movem uma missão opcional que vale como um hábito.'
-            : 'Steps never score on their own: they confirm a health habit you marked and power an optional daily special that counts as one habit toward evolution.'}
+        <InfoTip language={language} label={tx('Como os passos contam', 'How steps count')} align="right" style={{ minHeight: 24 }}>
+          {tx('Passos não valem ponto sozinhos: confirmam um hábito de saúde que você já marcou e movem uma missão opcional que vale como um hábito.', 'Steps never score on their own: they confirm a health habit you marked and power an optional daily special that counts as one habit toward evolution.')}
         </InfoTip>
       </div>
     </Card>
