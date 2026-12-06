@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { ENERGY_ICON } from '../../utils/rewardIcons';
 import { EnergyCost } from '../ui/EnergyCost';
+import { FUN_TICKETS_ATIVAS, FUN_ROUND_ENERGY_COST } from '../../utils/funTickets';
 import { BitsIcon } from '../ui/BitsIcon';
 import type { FunTicketStatus } from '../../utils/funTickets';
 import { TicketPanel } from './TicketFan';
@@ -218,6 +219,12 @@ function Badge({ children, style }: { children: ReactNode; style?: CSSProperties
   return <span className="sm2-num" style={{ whiteSpace: 'nowrap', ...style }}>{children}</span>;
 }
 
+/** Custo da rodada no modo energia (dono 06/12/2026): ícone + "1" no cartão; com tickets ligados o painel já informa e some. */
+function CustoRodada() {
+  if (FUN_TICKETS_ATIVAS) return null;
+  return <Badge><EnergyCost amount={FUN_ROUND_ENERGY_COST} size={14} style={{ marginInlineStart: 0 }} /></Badge>;
+}
+
 /** Ganho de cada jogo do Salão, no pergaminho da carta (só constantes dos donos; nada inventado). */
 const ganho = (language: Language) => {
   const isPt = language === 'pt-BR';
@@ -236,6 +243,7 @@ function DinoBadges({ language }: { language: Language }) {
   return (
     <>
       {best > 0 && <Badge>{tx('seu recorde', 'your best')} {best}</Badge>}
+      <CustoRodada />
     </>
   );
 }
@@ -247,6 +255,7 @@ function Match3Badges({ language }: { language: Language }) {
   return (
     <>
       {best > 0 && <Badge>{tx('seu recorde', 'your best')} {best}</Badge>}
+      <CustoRodada />
     </>
   );
 }
@@ -338,12 +347,14 @@ export function SalaoSheet({ language, onStart: abrir, bitsToday, funStatus, onB
           title={tx('Pedra, papel e tesoura', 'Rock, paper, scissors')}
           reward={ganho(language).ppt}
           onPress={() => onStart('ppt')}
+          badges={<CustoRodada />}
         />
         <GameCard
           id="barrage" icon={iconCorrida} dataAttrs={{ 'data-barrage-open': 'true' }}
           title={tx('Chuva de Almas', 'Soul Barrage')}
           reward={ganho(language).barrage}
           onPress={() => onStart('barrage')}
+          badges={<CustoRodada />}
         />
       </GameCardGrid>
     </div>
