@@ -68,7 +68,7 @@ export function RedilGame({ language, demoCharacterId, onEarnPoints, onExit }: E
   const cw = Math.max(MIN_CW, Math.floor(Math.min((Math.min(vp.W, 420) - 32 - 2 * PAD) / (0.75 * w + 0.25), (vp.H - HUD_H - 2 * PAD) / (0.64 * (h - 0.5) + 0.9375))));
   const tf = Math.round(cw * 0.64);
   const ich = Math.round(cw * 0.9375);
-  const wildSize = Math.round(cw * 2.1);
+  const wildSize = Math.round(cw * 3.1); // o sprite tem margem transparente: ~1,3× o hexágono visível
   const bw = Math.round(cw * (0.75 * (w - 1) + 1));
   const bh = tf * (h - 1) + Math.round(tf / 2) + ich;
   const pos = (i: number) => { const c = i % w; return { left: Math.round(c * 0.75 * cw), top: Math.floor(i / w) * tf + (c % 2 ? Math.round(tf / 2) : 0) }; };
@@ -206,7 +206,9 @@ export function RedilGame({ language, demoCharacterId, onEarnPoints, onExit }: E
             </>
           ) : (
             <p style={{ ...phaseLine, margin: 0, flex: 1, textAlign: 'center', fontSize: 16, fontWeight: 600, color: '#E6FFF8', textShadow: '0 1px 3px #000' }}>
-              {isPt ? 'Bloqueios' : 'Blocks'}: {board.blocks.length}
+              {!started
+                ? (isPt ? 'Bloqueie casas até ele não alcançar a borda dourada.' : 'Block cells so it cannot reach the gold edge.')
+                : <>{isPt ? 'Bloqueios' : 'Blocks'}: {board.blocks.length}</>}
             </p>
           )}
         </div>
