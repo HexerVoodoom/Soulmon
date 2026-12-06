@@ -3,7 +3,14 @@
 Pedido do dono (06/12/2026): cada sonho do Dex tem o SEU cenário. Fonte dos dados: `DREAM_CATALOG` em `src/utils/restWindow.ts` (30 sonhos: 8 comuns, 6 raros, 4 lendários, 12 sazonais). Cada sonho tem só TÍTULO (PT/EN), emoji, raridade e uma arte de card em `src/assets/soulmon/dreams/<id>.png`; **não há texto de história no código**, então a "história" abaixo é uma cena de uma linha, a validar com o dono.
 
 ## Formato (igual ao das cenas A/B já entregues)
-Panorama 1774x887 (2:1), webp opaco, chão em ~80% da altura, duas vagas vazias em 25% (Soulmon) e 75% (item), sem personagens e sem objetos no chão nas vagas, estilo de sonho calmo, pixel suave. Identidade Soulmon só como acento mínimo (REGRA-IDENTIDADE): sem cano de cobre, circuito ou folha turquesa, a menos que o tema peça. Nome do arquivo: `cena-<id do sonho>.webp`, instalado em `src/assets/dream/`.
+Panorama em PAISAGEM, 1774x887 (2:1) ou mais largo, webp opaco, chão em ~80% da altura, duas vagas vazias em 25% (Soulmon) e 75% (item), sem personagens e sem objetos no chão nas vagas, estilo de sonho calmo, pixel suave. Identidade Soulmon só como acento mínimo (REGRA-IDENTIDADE): sem cano de cobre, circuito ou folha turquesa, a menos que o tema peça. Nome do arquivo: `cena-<id do sonho>.webp`, instalado em `src/assets/dream/`.
+
+## Orientação: PAISAGEM (dono, 06/12/2026)
+A cena do sonho é em PAISAGEM e o Soulmon se desloca na horizontal. Arte: panorama largo deitado (2:1 ou mais largo; 16:9 serve), chão em ~80% da altura, vagas em 25% e 75%.
+- **Tela deitada (largura > altura, ex. 800x360, web/desktop/tablet):** o panorama ocupa a ALTURA toda e desliza na horizontal se for mais largo que a tela. É o visual pleno.
+- **Celular em retrato (o app é travado em retrato no Android):** o panorama cabe na LARGURA como uma faixa deitada no meio da tela, com barras escuras em cima e embaixo; o Soulmon anda dentro da faixa, sem deslize de câmera. Funciona sem APK novo, mas a faixa é pequena (~360x180).
+- **Paisagem de verdade no celular** exige liberar a rotação só nesta cena (plugin de orientação do Capacitor), e isso muda `android/`: precisa de AAB novo e de feature detect para o APK antigo. NÃO feito; decisão do dono: manter a faixa em retrato ou pedir o AAB.
+- Capturas: `E:Soulmon-assetscapturas-p2sonho-*-paisagem.png` (800x360) e `sonho-*-retrato.png` (360x800).
 
 ## Proposta técnica
 Campo `scene` por sonho NÃO entra no `DREAM_CATALOG` (módulo puro e sem bundler, ver cabeçalho de `utils/dreamArt.ts`). Segue o molde do `dreamArt.ts`: `utils/dreamScene.ts` acha `src/assets/dream/cena-<id>.webp` pelo id do sonho da noite; sem o arquivo, cai nas cenas A/B atuais por semente. Assim as 30 cenas entram uma a uma, sem quebrar nada. O ITEM passa a ser a arte do card do sonho (`dreamArt.ts`) no lugar do emoji, que fica de reserva.

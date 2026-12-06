@@ -57,12 +57,18 @@ export function DreamScene({ petSprite, dream, honor, seed, onClaim, language }:
     return () => clearTimeout(t);
   }, [phase, reduced]);
 
-  const trackH = vp.h;
+  // PAISAGEM (dono, 06/12/2026): em tela deitada o panorama ocupa a altura e desliza na horizontal; em retrato (o app é travado nele) ele
+  // cabe na LARGURA, como uma faixa deitada no meio da tela, e o Soulmon anda dentro dela, sem deslize de câmera.
+  const portrait = vp.h > vp.w;
+  const trackH = portrait ? Math.round(vp.w / SCENE_RATIO) : vp.h;
+  const trackTop = portrait ? Math.round((vp.h - trackH) / 2) : 0;
   const trackW = Math.max(vp.w, Math.round(trackH * SCENE_RATIO));
-  const petSize = Math.min(260, Math.max(120, Math.round(trackH * 0.28)));
+  const petSize = Math.min(260, Math.max(72, Math.round(trackH * 0.28)));
   const itemSize = Math.round(petSize * 0.5);
-  const offset = panOffsetPx(moved ? SCENE_FOUND_X - 4 : SCENE_PLAYER_X, trackW, vp.w);
-  const petX = moved ? SCENE_FOUND_X - 8 : SCENE_PLAYER_X; // para um passo antes do item
+  // O Soulmon para a um passo do item (distância em px, para não sobrepor em nenhuma largura); a câmera centra os dois.
+  const gapPct = ((petSize + itemSize) / 2 / trackW) * 100 + 1;
+  const offset = panOffsetPx(moved ? SCENE_FOUND_X - gapPct / 2 : SCENE_PLAYER_X, trackW, vp.w);
+  const petX = moved ? SCENE_FOUND_X - gapPct : SCENE_PLAYER_X;
   const art = dreamSceneArt(seed);
   const title = isPt ? 'Sonho' : 'Dream';
   const label = dream ? (isPt ? dream.labelPt : dream.labelEn) : (isPt ? 'um sonho bom' : 'a good dream');
@@ -70,10 +76,10 @@ export function DreamScene({ petSprite, dream, honor, seed, onClaim, language }:
   const groundPx = Math.round((SCENE_GROUND_Y / 100) * trackH);
 
   return (
-    <div data-dream-scene data-phase={phase} data-scene-art={art ? 'painted' : 'fallback'} role="dialog" aria-modal="true" aria-label={title}
+    <div data-dream-scene data-phase={phase} data-scene-art={art ? 'painted' : 'fallback'} data-orientation={portrait ? 'portrait' : 'landscape'} role="dialog" aria-modal="true" aria-label={title}
       style={{ position: 'fixed', inset: 0, zIndex: 210, overflow: 'hidden', backgroundColor: '#0b1620' }}>
       <div data-scene-track style={{
-        position: 'absolute', top: 0, left: 0, width: trackW, height: trackH, transform: `translateX(${offset}px)`, transition: reduced ? 'none' : `transform ${tr}`,
+        position: 'absolute', top: trackTop, left: 0, width: trackW, height: trackH, transform: `translateX(${offset}px)`, transition: reduced ? 'none' : `transform ${tr}`,
         ...(art ? { background: `#0b1620 url(${art}) center / cover no-repeat` } : null),
       }}>
         <div style={{ position: 'absolute', left: `${petX}%`, top: 0, width: 0, height: 0, transition: reduced ? 'none' : `left ${tr}` }}>
