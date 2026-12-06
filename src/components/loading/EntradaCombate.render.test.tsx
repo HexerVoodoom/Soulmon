@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, act, cleanup } from '@testing-library/react';
+import { screen, act, cleanup } from '@testing-library/react';
+import { render } from '../../test/renderTx';
 import { lazy, useEffect, type ReactElement } from 'react';
 import { EntradaCombate } from './EntradaCombate';
 import { MINIMO_LOADING_MS, TETO_LOADING_MS } from '../../utils/loadingMinimo';
