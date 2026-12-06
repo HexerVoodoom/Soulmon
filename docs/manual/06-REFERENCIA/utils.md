@@ -5218,3 +5218,9 @@ Conquistas do Drive em 4 degraus (S45, 06/12/2026): `DRIVE_DEGRAUS` (simples 20,
 **Chamado por:** `src/App.tsx` (`handleSleep` pergunta quando ocupado, o sono automático da janela não deita durante a atividade e fica agendado, e um intervalo de 15 s deita ao concluir) e `src/components/SleepBusyPrompt.tsx`.
 **Régua:** `src/utils/sleepBusy.test.tsx`.
 **Regra de negócio:** decisão do dono de 06/12/2026 (S43), junto do `REGISTRO-DE-DECISOES.md` §329.
+
+### `src/utils/sleepOutcome.ts` (06/12/2026, S48)
+**Dono de:** a escolha SONHO ou PESADELO ao acordar, PURA e por semente: `dreamChance(fração)` = `clamp(0,5 + DREAM_K·(f − 0,5), DREAM_MIN, DREAM_MAX)` (k 0,8; limites 0,15 e 0,85), `goalFraction(feito, meta)` (sem meta = 0,5), `outcomeSeed(dia, saveId)`, `sleepOutcome(semente, fração)`, `recordOutcome`/`recordedOutcome` (UMA decisão por noite em `NightmareState.outcomes`, idempotente, sem reroll).
+**Chamado por:** `src/App.tsx` (portão do começo do dia: 'nightmare' abre o `NightmareBattle`; 'dream' abre o sonho da noite, que paga `GOOD_DREAM_HONOR` uma vez). Substitui o ciclo "1 sonho bom a cada 6 pesadelos"; um `goodDream` pendente de save antigo ainda é colhido uma vez. Espelho do campo no servidor: `functions/api/_nightmares.js`, paridade em `functions/api/save.nightmares.test.js`.
+**Régua:** `src/utils/sleepOutcome.test.ts`.
+**Regra de negócio:** decisão do dono de 06/12/2026 (S48); spec `docs/design/SONHOS-TELA-CHEIA.md`.

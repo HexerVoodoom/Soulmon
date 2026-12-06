@@ -37,9 +37,10 @@ describe('App — fiação do sonho bom', () => {
   const app = readFileSync(resolve(__dirname, '../App.tsx'), 'utf8').replace(/\r\n/g, '\n');
   it('a Honra (emblems) e o reinício do ciclo saem do MESMO updater, via claimGoodDream (idempotente)', () => {
     const m = /const claimGoodDreamNow = useCallback\(([\s\S]*?)\n  \}, \[setGameState\]\);/.exec(app)?.[1] ?? '';
-    expect(m).toMatch(/claimGoodDream\(prev\.nightmares/);
+    expect(m).toMatch(/claimGoodDream\(nm\)/); // S48: o sonho da noite paga pelo mesmo updater (markFought + GOOD_DREAM_HONOR)
     expect(m).toMatch(/emblems: \(prev\.emblems \?\? 0\) \+ r\.honor/);
-    expect(m).toMatch(/r\.honor <= 0\) return prev/);
+    expect(m).toMatch(/if \(r\.honor > 0\) return/);
+    expect(m).toMatch(/GOOD_DREAM_HONOR/); // sonho da noite (S48)
   });
   it('o sonho bom ocupa o slot do pesadelo, sob o mesmo portão, e antes de qualquer luta nova', () => {
     expect(app).toMatch(/if \(hasPendingGoodDream\(gameState\.nightmares\)\) \{\s*setGoodDreamNow\(true\);/);

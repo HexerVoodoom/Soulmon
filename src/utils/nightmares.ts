@@ -191,6 +191,8 @@ export interface NightmareState {
   goodDream?: boolean;
   /** Quantos sonhos bons já foram colhidos (0..`MAX_GOOD_DREAMS`). */
   goodDreams?: number;
+  /** S48 (06/12/2026): o resultado do sorteio sonho/pesadelo de cada noite, `<dayKey>|dream` ou `<dayKey>|nightmare`, gravado UMA vez (`utils/sleepOutcome.ts`). Teto `MAX_OUTCOMES`. */
+  outcomes?: string[];
 }
 
 export function createNightmareState(): NightmareState {
@@ -451,6 +453,8 @@ export function sanitizeNightmareState(raw: unknown): NightmareState {
   if (r.goodDream === true) out.goodDream = true;
   const n = typeof r.goodDreams === 'number' && Number.isFinite(r.goodDreams) ? Math.min(MAX_GOOD_DREAMS, Math.max(0, Math.floor(r.goodDreams))) : 0;
   if (n > 0) out.goodDreams = n;
+  const outs = strs(r.outcomes, 14).filter((x) => /|(dream|nightmare)$/.test(x));
+  if (outs.length) out.outcomes = outs;
   return out;
 }
 
