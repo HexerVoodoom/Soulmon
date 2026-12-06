@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 /** Torneio (11/11/2026; 18/11/2026): "Temporada atual" e "Última temporada" são pílulas SEPARADAS (a atual à esquerda), agora DENTRO do modal "Ver ranking"; o tempo da temporada fica na linha do Rank. */
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render, cleanup, waitFor, fireEvent } from '@testing-library/react';
+import { cleanup, waitFor, fireEvent } from '@testing-library/react';
+import { render } from '../test/renderTx';
 import { xpForLevel, BOND_RANKED_MIN_LEVEL } from '../utils/bond';
 
 vi.mock('../utils/community', async importOriginal => {

@@ -4,7 +4,8 @@
  * partida nem ganho), o "i" ÚNICO e o seletor de molduras (cosmético).
  */
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render, screen, fireEvent, cleanup, waitFor } from '@testing-library/react';
+import { screen, fireEvent, cleanup, waitFor } from '@testing-library/react';
+import { render } from '../test/renderTx';
 import { TournamentPage } from './TournamentPage';
 import { xpForLevel, BOND_RANKED_MIN_LEVEL } from '../utils/bond';
 import { TOURNAMENT_NPCS, TOURNAMENT_NPC_ART, tournamentNpcSprite } from '../utils/tournamentNpcs';

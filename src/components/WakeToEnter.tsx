@@ -59,6 +59,7 @@ export function WakeToEnterPrompt({ open, language, realSleep, onWake, onLater }
       )}>
       <div data-wake-to-enter={realSleep ? 'sono' : 'dia'} style={{ display: 'grid', gap: 8 }}>
         <p className="sm2-stats-s" style={{ margin: 0 }} data-wake-question>{c.question}</p>
+        <p className="sm2-stats-s" style={{ margin: 0 }} data-wake-note>{c.note}</p>
         {c.effect && <p className="sm2-stats-s" style={{ margin: 0, color: 'var(--sm2-muted)' }} data-wake-effect>{c.effect}</p>}
       </div>
     </ModalSheet>

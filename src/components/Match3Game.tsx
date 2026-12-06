@@ -52,6 +52,7 @@ import { BossSplash } from './games/BossSplash';
 import { BOSS_SHARD_ART } from '../utils/itemArt';
 import { fusionBossMonster, bossBattleTitleArt, resultOpponentSrc } from '../utils/bossSplash';
 import { entrarNaSuperficie } from '../utils/musica';
+import { tx } from '../utils/i18n';
 /* Rodada 4 (N2): o porte reduzido por estágio vale só na Home e nos combates; no minigame o bicho tem o tamanho cheio. */
 const PET_SCALE_MINIGAME = 1;
 
@@ -344,7 +345,7 @@ function Match3Round({ pvp: pvpProp, adventureElement, onReplayRound, language, 
     const novos = c.log.slice(from);
     const golpes = novos.filter(e => e.by === 'player').map(e => `${elementName(e.element, isPt)} ${e.dmg}`);
     const resp = novos.filter(e => e.by === 'enemy');
-    const a = golpes.length > 0 ? (isPt ? `Seu golpe: ${golpes.join(' · ')}.` : `Your strike: ${golpes.join(' · ')}.`) : (isPt ? 'Sem golpe desta vez.' : 'No strike this time.');
+    const a = golpes.length > 0 ? (isPt ? `Seu golpe: ${golpes.join(' · ')}.` : `Your strike: ${golpes.join(' · ')}.`) : tx('Sem golpe desta vez.', 'No strike this time.');
     const b = resp.length > 0 ? (isPt ? ` Resposta: ${resp.reduce((t, e) => t + e.dmg, 0)}.` : ` Reply: ${resp.reduce((t, e) => t + e.dmg, 0)}.`) : '';
     return a + b;
   }, [isPt]);
@@ -418,14 +419,14 @@ function Match3Round({ pvp: pvpProp, adventureElement, onReplayRound, language, 
 
   const enemyNameAt = useCallback((c: M3Combat, idx: number = c.active): string => {
     if (bossRef.current) return 'Boss';
-    if (pvpRef.current) return isPt ? 'Oponente' : 'Opponent'; // nome de pessoa real nunca aparece
+    if (pvpRef.current) return tx('Oponente', 'Opponent'); // nome de pessoa real nunca aparece
     const e = c.enemies[idx];
     const r = rosterOf(e);
     if (r) return wildFoeLabel(e?.roster, isPt);
     return wildFoeLabel(ENEMY_STAGES[idx], isPt); // sem roster (linhas próprias): o slot dá a força
   }, [isPt]);
 
-  const playerLabel = petName?.trim() || (isPt ? 'Seu Soulmon' : 'Your Soulmon');
+  const playerLabel = petName?.trim() || tx('Seu Soulmon', 'Your Soulmon');
 
   const showTurnBanner = useCallback((name: string, by: 'player' | 'enemy') => {
     if (reducedRef.current) return;
@@ -705,8 +706,8 @@ function Match3Round({ pvp: pvpProp, adventureElement, onReplayRound, language, 
 
   const cellLabel = (t: Tile, r: number, c: number) => {
     const nome = { pt: tileElementName(elements[t.k], true), en: tileElementName(elements[t.k], false) };
-    const extra = t.stone ? (isPt ? ', petrificada' : ', petrified') : t.wild ? (isPt ? ', quartzo coringa' : ', wildcard quartz') : '';
-    const esp = extra + (t.sp === 'both' ? (isPt ? ', limpa a linha e a coluna' : ', clears the row and the column') : t.sp === 'row' ? (isPt ? ', limpa a linha' : ', clears the row') : t.sp === 'col' ? (isPt ? ', limpa a coluna' : ', clears the column') : '');
+    const extra = t.stone ? tx(', petrificada', ', petrified') : t.wild ? tx(', quartzo coringa', ', wildcard quartz') : '';
+    const esp = extra + (t.sp === 'both' ? tx(', limpa a linha e a coluna', ', clears the row and the column') : t.sp === 'row' ? tx(', limpa a linha', ', clears the row') : t.sp === 'col' ? tx(', limpa a coluna', ', clears the column') : '');
     return isPt ? `${nome.pt}${esp}, linha ${r + 1}, coluna ${c + 1}` : `${nome.en}${esp}, row ${r + 1}, column ${c + 1}`;
   };
 
@@ -738,7 +739,7 @@ function Match3Round({ pvp: pvpProp, adventureElement, onReplayRound, language, 
   const boardNode = over ? null : (
   <div
     role="grid"
-    aria-label={isPt ? 'Tabuleiro do Elemental Fusion' : 'Elemental Fusion board'}
+    aria-label={tx('Tabuleiro do Elemental Fusion', 'Elemental Fusion board')}
     data-m3-elements={!boss && !challenge ? elements.join(',') : undefined}
     aria-rowcount={M3_ROWS}
     aria-colcount={M3_COLS}
@@ -812,18 +813,18 @@ function Match3Round({ pvp: pvpProp, adventureElement, onReplayRound, language, 
         <img src={playerSprite} alt="" aria-hidden="true" draggable={false} width={playerPx} height={playerPx} style={{ width: playerPx, height: playerPx, imageRendering: 'pixelated', objectFit: 'contain', ...petScaleStyle(petScale) }} />
       </div>
       {boardNode}
-      <div role="group" aria-label={boss ? 'Boss' : pvp ? (isPt ? 'Oponente' : 'Opponent') : (isPt ? 'Time da fenda' : 'Rift team')} data-m3-enemies data-m3-pos="bottom-right" style={{ display: 'flex', flexDirection: 'row-reverse', gap: 6, minWidth: 0, justifyContent: 'flex-start', alignItems: 'flex-end', alignSelf: 'stretch' }}>
+      <div role="group" aria-label={boss ? 'Boss' : pvp ? tx('Oponente', 'Opponent') : tx('Time da fenda', 'Rift team')} data-m3-enemies data-m3-pos="bottom-right" style={{ display: 'flex', flexDirection: 'row-reverse', gap: 6, minWidth: 0, justifyContent: 'flex-start', alignItems: 'flex-end', alignSelf: 'stretch' }}>
         {combat.enemies.map((e, i) => {
           const line = e.line && e.line in OWN_LINE_SPRITES ? e.line : LINES[i];
           const ros = rosterOf(e);
           // PVP: arte do adversário (jogador real ou NPC) e o rótulo genérico — o nome do roster/da pessoa nunca aparece
           const wp = wildPlayers[i];
           const src = boss ? (bossMonster?.art || ros?.src || '') : pvp ? (pvp.sprite ?? '') : (wp?.spriteUrl ?? ros?.src ?? OWN_LINE_SPRITES[line as keyof typeof OWN_LINE_SPRITES][ENEMY_STAGES[i]]);
-          const enemyName = boss ? 'Boss' : pvp ? `${isPt ? 'Jogador' : 'Player'} ${isPt ? 'nv' : 'Lv'} ${pvp.level}` : wp ? wildFoeLabel('rookie', isPt) : wildFoeLabel(ros ? e.roster : ENEMY_STAGES[i], isPt);
+          const enemyName = boss ? 'Boss' : pvp ? `${tx('Jogador', 'Player')} ${tx('nv', 'Lv')} ${pvp.level}` : wp ? wildFoeLabel('rookie', isPt) : wildFoeLabel(ros ? e.roster : ENEMY_STAGES[i], isPt);
           const isActive = combat.outcome === 'playing' && combat.active === i;
           const down = e.hp <= 0;
           const icon = elementIcon(e.element);
-          const nome = `${enemyName},${elementName(e.element, isPt)}${isActive ? (isPt ? ', ativo' : ', active') : ''}${down ? (isPt ? ', recuou' : ', stepped back') : ''}`;
+          const nome = `${enemyName},${elementName(e.element, isPt)}${isActive ? tx(', ativo', ', active') : ''}${down ? tx(', recuou', ', stepped back') : ''}`;
           const preAuraSrc = enemyAura && enemyAura.activeIndex === i ? fxFrame(enemyAura.element, 'aura') : undefined;
           const preAuraPx = Math.round(enemyPx * AURA_SCALE);
           const podeMirar = !pvp && combat.enemies.length > 1 && combat.outcome === 'playing' && !down;
@@ -900,20 +901,20 @@ function Match3Round({ pvp: pvpProp, adventureElement, onReplayRound, language, 
   return (
     <GameRoot full style={{ background: `linear-gradient(to top, rgba(3, 38, 44, .92) 0%, rgba(4, 52, 58, .6) 28%, transparent 55%), url(${SCENE_BG.fusion}) center/cover var(--sm2-bg)` }}>
       <GameHeader
-        title={isPt ? 'Elemental Fusion' : 'Elemental Fusion'}
+        title={tx('Elemental Fusion', 'Elemental Fusion')}
         language={language}
-        infoLabel={isPt ? 'Como se joga' : 'How to play'}
+        infoLabel={tx('Como se joga', 'How to play')}
         info={(
           <>
-            <span style={{ display: 'block' }}>{isPt ? 'Troque duas peças vizinhas para formar linhas de 3 ou mais iguais. Cada linha é um golpe do elemento da peça no inimigo da vez; o excesso de um golpe se perde.' : 'Swap two neighbouring tiles to line up 3 or more alike. Each line is a strike of the tile’s element on the current enemy; a strike’s excess is lost.'}</span>
-            <span style={{ display: 'block', marginTop: 6 }}>{isPt ? 'Depois de cada troca, o inimigo da vez também troca duas peças, e os combos dele tiram vida do seu Soulmon. A rodada acaba quando todos os inimigos recuam ou sua vida zera. Perder não custa nada.' : 'After every swap the current enemy swaps two tiles too, and its combos take health from your Soulmon. The round ends when all enemies step back or your health hits zero. Losing costs nothing.'}</span>
-            <span style={{ display: 'block', marginTop: 6 }}>{isPt ? 'Uma linha de 4 deixa uma peça com setas (limpa a linha ou coluna inteira) e dá uma jogada extra. Vale para o inimigo também; no máximo 3 seguidas.' : 'A line of 4 leaves a tile with arrows (it clears its whole row or column) and gives an extra move. The enemy gets it too; at most 3 in a row.'}</span>
-            <span style={{ display: 'block', marginTop: 6 }}>{isPt ? 'Toque numa peça e depois numa vizinha, ou arraste. Teclado: setas e Enter. A dica mostra a melhor troca: 3 por rodada, mais com Bits.' : 'Tap a tile, then a neighbour, or swipe. Keyboard: arrows and Enter. The hint shows the best swap: 3 per round, more with Bits.'}</span>
+            <span style={{ display: 'block' }}>{tx('Troque duas peças vizinhas para formar linhas de 3 ou mais iguais. Cada linha é um golpe do elemento da peça no inimigo da vez; o excesso de um golpe se perde.', 'Swap two neighbouring tiles to line up 3 or more alike. Each line is a strike of the tile’s element on the current enemy; a strike’s excess is lost.')}</span>
+            <span style={{ display: 'block', marginTop: 6 }}>{tx('Depois de cada troca, o inimigo da vez também troca duas peças, e os combos dele tiram vida do seu Soulmon. A rodada acaba quando todos os inimigos recuam ou sua vida zera. Perder não custa nada.', 'After every swap the current enemy swaps two tiles too, and its combos take health from your Soulmon. The round ends when all enemies step back or your health hits zero. Losing costs nothing.')}</span>
+            <span style={{ display: 'block', marginTop: 6 }}>{tx('Uma linha de 4 deixa uma peça com setas (limpa a linha ou coluna inteira) e dá uma jogada extra. Vale para o inimigo também; no máximo 3 seguidas.', 'A line of 4 leaves a tile with arrows (it clears its whole row or column) and gives an extra move. The enemy gets it too; at most 3 in a row.')}</span>
+            <span style={{ display: 'block', marginTop: 6 }}>{tx('Toque numa peça e depois numa vizinha, ou arraste. Teclado: setas e Enter. A dica mostra a melhor troca: 3 por rodada, mais com Bits.', 'Tap a tile, then a neighbour, or swipe. Keyboard: arrows and Enter. The hint shows the best swap: 3 per round, more with Bits.')}</span>
             {pvp && <span style={{ display: 'block', marginTop: 6 }} data-m3-pvp-help>{isPt ? `PVP, 1 contra 1: outro jogador de poder parecido com o seu, os 6 elementos básicos e a mesma vida para os dois. Vitória rende ${pvpRewards(true).bits} Bits e ${pvpRewards(true).honor} de Honra; derrota rende ${pvpRewards(false).honor} de Honra. Tem ranking do mês.` : `PVP, 1 vs 1: another player of similar power, the 6 basic elements and the same health for both. A win earns ${pvpRewards(true).bits} Bits and ${pvpRewards(true).honor} Honor; a loss earns ${pvpRewards(false).honor} Honor. It has a monthly ranking.`}</span>}
             <span style={{ display: 'block', marginTop: 6 }}>{isPt ? `O placar é o dano causado menos o recebido, mais ${M3C_DEFEAT_BONUS} por inimigo que recuou. Cada ${M3_POINTS_PER_BIT} pontos viram 1 Bit.` : `The score is damage dealt minus damage taken, plus ${M3C_DEFEAT_BONUS} per enemy that stepped back. Every ${M3_POINTS_PER_BIT} points becomes 1 Bit.`}</span>
           </>
         )}
-        closeLabel={isPt ? 'Sair' : 'Exit'}
+        closeLabel={tx('Sair', 'Exit')}
         onClose={onExit}
         exitConfirm={over ? undefined : gameExitConfirm(isPt, 'da rodada')}
       />
@@ -922,22 +923,22 @@ function Match3Round({ pvp: pvpProp, adventureElement, onReplayRound, language, 
       <div ref={fieldRef} data-m3-field style={{ position: 'relative', display: 'flex', flexDirection: 'column', gap: 8, flex: '1 0 auto', minHeight: 0 }}>
         <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 12 }}>
           {hintNode}
-          <StatTag label={isPt ? 'Turno' : 'Turn'} value={<span data-m3-turn={combat.turns}>{combat.turns}</span>} />
+          <StatTag label={tx('Turno', 'Turn')} value={<span data-m3-turn={combat.turns}>{combat.turns}</span>} />
           {extraFlash > 0 && (
-            <span key={extraFlash} data-m3-extra={extraFlash} role="img" aria-label={isPt ? 'Rodada extra' : 'Extra turn'} style={{ display: 'inline-flex', marginLeft: 8, animation: reduced ? undefined : 'sm-m3-extra 900ms ease-out both' }}>
+            <span key={extraFlash} data-m3-extra={extraFlash} role="img" aria-label={tx('Rodada extra', 'Extra turn')} style={{ display: 'inline-flex', marginLeft: 8, animation: reduced ? undefined : 'sm-m3-extra 900ms ease-out both' }}>
               <Icon name="replay" size={24} tone="gold" />
             </span>
           )}
         </div>
         {/* D-77: nada mais de texto na tela de jogo — placar e Bits só para leitor de tela (visualmente ocultos). */}
         <span className="sm2-sr-only" data-m3-sr>
-          {isPt ? 'Placar' : 'Score'} <span data-m3-score={score}>{score}</span> · Bits <span data-m3-bits={bitsNow}>{bitsNow}</span>
+          {tx('Placar', 'Score')} <span data-m3-score={score}>{score}</span> · Bits <span data-m3-bits={bitsNow}>{bitsNow}</span>
         </span>
         {boss && !over && (
-          <div data-m3-boss-bar role="group" aria-label={isPt ? 'Boss' : 'Boss'} style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', gap: 6 }}>
+          <div data-m3-boss-bar role="group" aria-label={tx('Boss', 'Boss')} style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', gap: 6 }}>
             <span data-m3-boss-tag style={{ ...BOSS_CHIP, minHeight: 24, padding: '0 8px', fontWeight: 700, color: 'var(--sm2-danger-ink)', borderColor: 'var(--sm2-danger-ink)' }}>Boss</span>
             <button type="button" data-m3-boss-rules-btn aria-haspopup="dialog" aria-expanded={rulesOpen} onClick={() => setRulesOpen(true)} style={{ ...BOSS_CHIP, cursor: 'pointer' }}>
-              <span>{isPt ? 'Regras' : 'Rules'}</span>
+              <span>{tx('Regras', 'Rules')}</span>
               <Icon name="help" size={20} tone="ink" />
             </button>
             {boss.rules.includes('elemental-tide') && (() => {
@@ -945,7 +946,7 @@ function Match3Round({ pvp: pvpProp, adventureElement, onReplayRound, language, 
               const ic = elementIcon(el);
               return (
                 <span data-m3-tide={el} style={BOSS_CHIP}>
-                  {isPt ? 'Maré' : 'Tide'}
+                  {tx('Maré', 'Tide')}
                   {ic && <img src={ic} alt="" aria-hidden="true" draggable={false} width={20} height={20} style={{ imageRendering: 'pixelated' }} />}
                   <span>{elementName(el, isPt)} ×2</span>
                 </span>
@@ -994,50 +995,50 @@ function Match3Round({ pvp: pvpProp, adventureElement, onReplayRound, language, 
           playAgainIcon={lotIconName('jogos', 'salao')} playAgainArt={lotIconArt('jogos', 'salao')} dailyEvent="match3"
           language={language}
           outcome={newBest && !pvp && !boss ? 'record' : win ? 'win' : 'tired'}
-          gameName={isPt ? 'Combina 3' : 'Match 3'}
-          title={boss ? (win ? (isPt ? 'Boss vencido' : 'Boss defeated') : (isPt ? 'O Boss resistiu' : 'The Boss held on')) : win ? (isPt ? 'Rodada vencida' : 'Round cleared') : (isPt ? 'Fim da rodada' : 'Round over')}
+          gameName={tx('Combina 3', 'Match 3')}
+          title={boss ? (win ? tx('Boss vencido', 'Boss defeated') : tx('O Boss resistiu', 'The Boss held on')) : win ? tx('Rodada vencida', 'Round cleared') : tx('Fim da rodada', 'Round over')}
           line={boss
             ? (win
-              ? (isPt ? 'O Boss recuou. Você ganhou 1 Fragmento de Boss.' : 'The Boss stepped back. You earned 1 Boss Shard.')
-              : (isPt ? 'O Boss segurou esta luta. Nada foi cobrado.' : 'The Boss held this fight. Nothing was charged.'))
+              ? tx('O Boss recuou. Você ganhou 1 Fragmento de Boss.', 'The Boss stepped back. You earned 1 Boss Shard.')
+              : tx('O Boss segurou esta luta. Nada foi cobrado.', 'The Boss held this fight. Nothing was charged.'))
             : pvp
             ? (win
-              ? (isPt ? 'Seu oponente recuou. Boa luta.' : 'Your opponent stepped back. Good fight.')
-              : (isPt ? 'Seu oponente segurou esta luta. Nada foi cobrado.' : 'Your opponent held this fight. Nothing was charged.'))
+              ? tx('Seu oponente recuou. Boa luta.', 'Your opponent stepped back. Good fight.')
+              : tx('Seu oponente segurou esta luta. Nada foi cobrado.', 'Your opponent held this fight. Nothing was charged.'))
             : win
-              ? (isPt ? 'O time da fenda recuou. A passagem está livre.' : 'The rift team stepped back. The way is clear.')
-              : (isPt ? 'O time da fenda segurou a passagem desta vez. Nada foi cobrado.' : 'The rift team held the way this time. Nothing was charged.')}
+              ? tx('O time da fenda recuou. A passagem está livre.', 'The rift team stepped back. The way is clear.')
+              : tx('O time da fenda segurou a passagem desta vez. Nada foi cobrado.', 'The rift team held the way this time. Nothing was charged.')}
           lineAttrs={{ 'data-m3-outcome-line': true }}
           rootAttrs={{ 'data-m3-end': true, 'data-m3-outcome': combat.outcome }}
           againAttrs={{ 'data-m3-again': true }}
-          hero={{ label: isPt ? 'Pontos' : 'Score', value: score }}
-          recordNote={isPt ? 'Novo recorde' : 'New best'}
-          strip={pvp || boss || !hadBest ? undefined : [{ key: 'best', label: isPt ? 'Seu recorde' : 'Your best', value: best, hideOnRecord: true }]}
+          hero={{ label: tx('Pontos', 'Score'), value: score }}
+          recordNote={tx('Novo recorde', 'New best')}
+          strip={pvp || boss || !hadBest ? undefined : [{ key: 'best', label: tx('Seu recorde', 'Your best'), value: best, hideOnRecord: true }]}
           ledger={boss
-            ? [...(win ? [{ key: 'boss-shard', kind: 'item' as const, label: isPt ? 'Fragmento de Boss' : 'Boss Shard', amount: 1, icon: BOSS_SHARD_ART }] : []), ...essenceLedgerRows(essenciasRodada)]
+            ? [...(win ? [{ key: 'boss-shard', kind: 'item' as const, label: tx('Fragmento de Boss', 'Boss Shard'), amount: 1, icon: BOSS_SHARD_ART }] : []), ...essenceLedgerRows(essenciasRodada)]
             : [{ key: 'bits', kind: 'bits' as const, value: earned }, ...(pvp && honorEarned > 0 ? [{ key: 'honor', kind: 'honor' as const, value: honorEarned }] : []), ...essenceLedgerRows(essenciasRodada)]}
-          emptyLedgerLine={boss ? (isPt ? 'Sem Fragmento de Boss desta vez.' : 'No Boss Shard this time.') : (isPt ? 'Rodada leve, sem Bits desta vez.' : 'A light round, no Bits this time.')}
+          emptyLedgerLine={boss ? tx('Sem Fragmento de Boss desta vez.', 'No Boss Shard this time.') : tx('Rodada leve, sem Bits desta vez.', 'A light round, no Bits this time.')}
           petSrc={playerSprite}
           opponentSrc={resultOpponentSrc({ boss: bossMonster, pvp, stray: wildPlayers[0]?.spriteUrl, roster: rosterOf(combat.enemies[0])?.src })}
-          playAgainLabel={isPt ? 'De novo' : 'Again'}
+          playAgainLabel={tx('De novo', 'Again')}
           onPlayAgain={() => { if (onReplayRound && !onReplayRound()) return; restart(); }}
-          homeLabel={isPt ? 'Sair' : 'Exit'}
+          homeLabel={tx('Sair', 'Exit')}
           onHome={onExit}
           below={boss
-            ? <p data-m3-boss-no-rank style={{ ...sm2Hint, textAlign: 'center', margin: 0 }}>{isPt ? 'Partida de Boss não conta para o ranking nem para os Bits.' : 'Boss matches do not count for the ranking or Bits.'}</p>
+            ? <p data-m3-boss-no-rank style={{ ...sm2Hint, textAlign: 'center', margin: 0 }}>{tx('Partida de Boss não conta para o ranking nem para os Bits.', 'Boss matches do not count for the ranking or Bits.')}</p>
             : <RankingPanel game={pvp ? 'match3-pvp' : 'match3'} period="monthly" saveId={rankSaveId} language={language} score={score} />}
         />
       ) : (
         <>
           <p className="sm2-sr-only" data-m3-next>
             {bitsNow >= M3_MAX_BITS
-              ? (isPt ? 'Você chegou ao máximo de Bits desta rodada.' : 'You reached the Bits maximum for this round.')
+              ? tx('Você chegou ao máximo de Bits desta rodada.', 'You reached the Bits maximum for this round.')
               : (isPt ? `Próximo Bit com ${nextBitAt} pontos.` : `Next Bit at ${nextBitAt} points.`)}
           </p>
         </>
       )}
       {boss && (
-        <ModalSheet open={rulesOpen && !over && !bossIntro} title={isPt ? 'Regras do Boss' : 'Boss rules'} onClose={() => setRulesOpen(false)} language={language} placement="center" titulo="inline">
+        <ModalSheet open={rulesOpen && !over && !bossIntro} title={tx('Regras do Boss', 'Boss rules')} onClose={() => setRulesOpen(false)} language={language} placement="center" titulo="inline">
           <ol data-m3-boss-rules-modal style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 8 }}>
             {boss.rules.map(id => {
               const l = isPt ? bossRuleInfo(id).pt : bossRuleInfo(id).en;
@@ -1057,12 +1058,12 @@ function Match3Round({ pvp: pvpProp, adventureElement, onReplayRound, language, 
           art={bossMonster.art}
           portrait={bossMonster.portrait}
           kicker="Boss"
-          title={isPt ? 'Batalha de Boss' : 'Boss Battle'}
+          title={tx('Batalha de Boss', 'Boss Battle')}
           titleArt={bossBattleTitleArt(isPt)}
-          intro={isPt ? 'Esta luta tem 3 regras especiais. Não vale ranking nem Bits; vencer dá 1 Fragmento de Boss.' : 'This fight has 3 special rules. No ranking or Bits; winning gives 1 Boss Shard.'}
+          intro={tx('Esta luta tem 3 regras especiais. Não vale ranking nem Bits; vencer dá 1 Fragmento de Boss.', 'This fight has 3 special rules. No ranking or Bits; winning gives 1 Boss Shard.')}
           cards={boss.rules.map(id => ({ id, ...(isPt ? bossRuleInfo(id).pt : bossRuleInfo(id).en) }))}
           okLabel="OK"
-          tapHint={isPt ? 'Toque em qualquer lugar para começar' : 'Tap anywhere to start'}
+          tapHint={tx('Toque em qualquer lugar para começar', 'Tap anywhere to start')}
           onDone={() => { setBossIntro(false); setClock(BOSS_CLOCK_MS); }}
         />
       )}
@@ -1310,12 +1311,12 @@ export function Match3Game(props: Match3Props) {
   if (mode === 'pvp') return <Match3PvpEntry {...props} onBack={() => (initialMode ? onExit() : setMode('pick'))} />;
   return (
     <GameRoot full>
-      <GameHeader title="Elemental Fusion" language={language} closeLabel={isPt ? 'Sair' : 'Exit'} onClose={onExit} />
-      <div role="group" aria-label={isPt ? 'Escolha o modo' : 'Choose a mode'} data-m3-modes style={{ display: 'flex', flexDirection: 'column', gap: 12, flex: 'none' }}>
-        <BotaoEspecial variant="pve" onClick={() => setMode('adventure')} data-m3-mode="adventure">{isPt ? 'Aventura' : 'Adventure'}</BotaoEspecial>
-        <span style={phaseLine}>{isPt ? 'Enfrente o time da fenda (4 Soulmon) com elementos misturados.' : 'Face the rift team (4 Soulmon) with mixed elements.'}</span>
+      <GameHeader title="Elemental Fusion" language={language} closeLabel={tx('Sair', 'Exit')} onClose={onExit} />
+      <div role="group" aria-label={tx('Escolha o modo', 'Choose a mode')} data-m3-modes style={{ display: 'flex', flexDirection: 'column', gap: 12, flex: 'none' }}>
+        <BotaoEspecial variant="pve" onClick={() => setMode('adventure')} data-m3-mode="adventure">{tx('Aventura', 'Adventure')}</BotaoEspecial>
+        <span style={phaseLine}>{tx('Enfrente o time da fenda (4 Soulmon) com elementos misturados.', 'Face the rift team (4 Soulmon) with mixed elements.')}</span>
         <BotaoEspecial variant="pvp" onClick={() => setMode('pvp')} data-m3-mode="pvp">PVP</BotaoEspecial>
-        <span style={phaseLine}>{isPt ? '1 contra 1 com outro jogador, poder parecido, 6 elementos básicos.' : '1 vs 1 against another player, similar power, 6 basic elements.'}</span>
+        <span style={phaseLine}>{tx('1 contra 1 com outro jogador, poder parecido, 6 elementos básicos.', '1 vs 1 against another player, similar power, 6 basic elements.')}</span>
       </div>
     </GameRoot>
   );
@@ -1360,8 +1361,8 @@ function Match3PvpEntry(props: Match3Props & { onBack: () => void }) {
   if (foe) return <Match3Round key={sd} {...props} seed={sd} bossAllowed pvp={foe} onNewOpponent={again} />;
   return (
     <GameRoot full>
-      <GameHeader title="Elemental Fusion" language={language} closeLabel={isPt ? 'Sair' : 'Exit'} onClose={onExit} onBack={onBack} backLabel={isPt ? 'Voltar' : 'Back'} />
-      <p role="status" data-m3-pvp-searching style={phaseLine}>{isPt ? 'Procurando um oponente…' : 'Finding an opponent…'}</p>
+      <GameHeader title="Elemental Fusion" language={language} closeLabel={tx('Sair', 'Exit')} onClose={onExit} onBack={onBack} backLabel={tx('Voltar', 'Back')} />
+      <p role="status" data-m3-pvp-searching style={phaseLine}>{tx('Procurando um oponente…', 'Finding an opponent…')}</p>
     </GameRoot>
   );
 }
@@ -1388,7 +1389,7 @@ function Match3ChoiceEntry(props: Match3Props & { initialChoice: M3Choice }) {
   }
   return (
     <GameRoot full>
-      <GameHeader title="Elemental Fusion" language={language} closeLabel={isPt ? 'Sair' : 'Exit'} onClose={onExit} />
+      <GameHeader title="Elemental Fusion" language={language} closeLabel={tx('Sair', 'Exit')} onClose={onExit} />
       <Match3Escolha language={language} mode={mode} saveId={rankSaveId} playerLevel={playerLevel} onFight={c => { setChoice(c); setRun(r => r + 1); }} />
     </GameRoot>
   );
