@@ -7,6 +7,7 @@ import {
   WIDGET_FRAME_LCD, widgetFramePreview, widgetFrameProductId, widgetFrameRows, widgetFrameUnlockHint, type WidgetFramePickerData,
 } from '../utils/widgetFrames';
 import type { Language } from '../utils/i18n';
+import { tx } from '../utils/i18n';
 
 /**
  * SELETOR DE MOLDURA DO WIDGET V-PET (dono, 04/11/2026). Mesma peça em dois lugares: aba "Widget" da lojinha de Background
@@ -44,10 +45,10 @@ export function WidgetFramePicker({ language, data }: { language: Language; data
     const r = await data.onBuy(id);
     setBusy(null);
     if (r.ok) { setNotice({ id, msg: isPt ? `Moldura de ${name} comprada.` : `${name} frame purchased.` }); return; }
-    const msg = r.reason === 'cancelled' ? (isPt ? 'Compra cancelada. Nada foi cobrado.' : 'Purchase cancelled. Nothing was charged.')
+    const msg = r.reason === 'cancelled' ? tx('Compra cancelada. Nada foi cobrado.', 'Purchase cancelled. Nothing was charged.')
       : r.reason === 'billing-disabled' ? billingDisabledMessage(isPt)
         : r.reason === 'demo' ? ''
-          : (isPt ? 'Não deu para concluir a compra agora.' : "Couldn't complete the purchase right now.");
+          : tx('Não deu para concluir a compra agora.', "Couldn't complete the purchase right now.");
     if (msg) setNotice({ id, msg });
   };
 
@@ -71,7 +72,7 @@ export function WidgetFramePicker({ language, data }: { language: Language; data
   };
   const inUse = (
     <span data-widget-frame-inuse style={{ ...sm2Hint, flex: 'none', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-      <Icon name="check_circle" size={20} fill={1} tone="primary" />{isPt ? 'Em uso' : 'In use'}
+      <Icon name="check_circle" size={20} fill={1} tone="primary" />{tx('Em uso', 'In use')}
     </span>
   );
 
@@ -79,20 +80,16 @@ export function WidgetFramePicker({ language, data }: { language: Language; data
     <div data-widget-frame-picker style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
       <p style={{ ...sm2Hint, margin: 0 }}>
         {isDesktopStore()
-          ? (isPt
-            ? 'O casco do widget V-Pet. Cada elemento tem o seu: ele vem sozinho quando o Soulmon evolui para esse elemento.'
-            : 'The V-Pet widget casing. Each element has its own: it comes free when your Soulmon evolves into that element.')
-          : isPt
-          ? 'O casco do widget V-Pet. Cada elemento tem o seu: ele vem sozinho quando o Soulmon evolui para esse elemento, ou dá para comprar antes.'
-          : 'The V-Pet widget casing. Each element has its own: it comes free when your Soulmon evolves into that element, or you can buy it early.'}
+          ? tx('O casco do widget V-Pet. Cada elemento tem o seu: ele vem sozinho quando o Soulmon evolui para esse elemento.', 'The V-Pet widget casing. Each element has its own: it comes free when your Soulmon evolves into that element.')
+          : tx('O casco do widget V-Pet. Cada elemento tem o seu: ele vem sozinho quando o Soulmon evolui para esse elemento, ou dá para comprar antes.', 'The V-Pet widget casing. Each element has its own: it comes free when your Soulmon evolves into that element, or you can buy it early.')}
       </p>
 
       <div data-widget-frame-item="default" style={rowBox}>
         {preview(null)}
-        <span style={{ ...sm2Text, flex: 1, minWidth: 0, fontWeight: 500 }}>{isPt ? 'Padrão' : 'Default'}</span>
+        <span style={{ ...sm2Text, flex: 1, minWidth: 0, fontWeight: 500 }}>{tx('Padrão', 'Default')}</span>
         {data.selected === '' ? inUse : (
           <button type="button" data-widget-frame-use="default" style={{ ...sm2Button('outline', false, 'sm'), flex: 'none' }} onClick={() => data.onSelect(null)}>
-            {isPt ? 'Usar' : 'Use'}
+            {tx('Usar', 'Use')}
           </button>
         )}
       </div>
@@ -111,25 +108,25 @@ export function WidgetFramePicker({ language, data }: { language: Language; data
             {r.status === 'selected' && inUse}
             {r.status === 'owned' && (
               <button type="button" data-widget-frame-use={r.id} style={{ ...sm2Button('outline', false, 'sm'), flex: 'none' }} onClick={() => data.onSelect(r.id)}>
-                {isPt ? 'Usar' : 'Use'}
+                {tx('Usar', 'Use')}
               </button>
             )}
             {r.status === 'locked' && !isDesktopStore() && (
               busy === r.id ? (
-                <span role="status" style={{ ...sm2Hint, flex: 'none' }}>{isPt ? 'Comprando…' : 'Buying…'}</span>
+                <span role="status" style={{ ...sm2Hint, flex: 'none' }}>{tx('Comprando…', 'Buying…')}</span>
               ) : confirming === r.id ? (
                 <button type="button" data-widget-frame-confirm={r.id} style={{ ...sm2Button('primary', false, 'sm'), flex: 'none' }} onClick={() => { void buy(r.id, r.element); }}>
-                  {isPt ? 'Confirmar' : 'Confirm'} · {price}
+                  {tx('Confirmar', 'Confirm')} · {price}
                 </button>
               ) : canBuy ? (
                 <button type="button" data-widget-frame-buy={r.id} style={{ ...sm2Button('primary', false, 'sm'), flex: 'none' }}
                   aria-label={isPt ? `Comprar moldura de ${r.element} por ${price}` : `Buy ${r.element} frame for ${price}`}
                   onClick={() => { setNotice(null); setConfirming(r.id); }}>
-                  {isPt ? 'Comprar' : 'Buy'} · {price}
+                  {tx('Comprar', 'Buy')} · {price}
                 </button>
               ) : (
                 <button type="button" data-widget-frame-unavailable={r.id} disabled style={{ ...sm2Button('primary', true, 'sm'), flex: 'none' }}>
-                  {isPt ? 'Indisponível' : 'Unavailable'}
+                  {tx('Indisponível', 'Unavailable')}
                 </button>
               )
             )}

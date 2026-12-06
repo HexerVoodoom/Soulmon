@@ -6,6 +6,7 @@ import { sm2Button, sm2Text } from './form/FormKit';
 import { NpcSpeech } from './nav/NpcSpeech';
 import { tourGuideName, TOUR_STEPS, tourText } from '../utils/welcomeTour';
 import type { Language } from '../utils/i18n';
+import { tx } from '../utils/i18n';
 
 /**
  * O TOUR DE BOAS-VINDAS DO CORVO (07/10/2026, pedido do dono).
@@ -45,10 +46,10 @@ export function WelcomeTour({ language, onDone }: { language: Language; onDone: 
       <div data-welcome-tour data-step={step.id} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
           <p style={ritualLabel} data-wt-progress>
-            {step.part === 1 ? (isPt ? 'O básico' : 'The basics') : (isPt ? 'O mapa' : 'The map')} · {i + 1} / {TOUR_STEPS.length}
+            {step.part === 1 ? tx('O básico', 'The basics') : tx('O mapa', 'The map')} · {i + 1} / {TOUR_STEPS.length}
           </p>
           <button type="button" onClick={skip} data-wt-skip style={sm2Button('quiet', false, 'sm')}>
-            {isPt ? 'Pular' : 'Skip'}
+            {tx('Pular', 'Skip')}
           </button>
         </div>
 
@@ -89,11 +90,11 @@ export function WelcomeTour({ language, onDone }: { language: Language; onDone: 
         <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 4 }}>
           {i > 0 && (
             <button type="button" onClick={back} data-wt-back style={sm2Button('ghost', false, 'sm')}>
-              {isPt ? 'Voltar' : 'Back'}
+              {tx('Voltar', 'Back')}
             </button>
           )}
           <button type="button" onClick={next} data-wt-next style={{ ...sm2Button('primary'), flex: 1 }}>
-            {i === last ? (isPt ? 'Vamos lá' : "Let's go") : (isPt ? 'Próximo' : 'Next')}
+            {i === last ? tx('Vamos lá', "Let's go") : tx('Próximo', 'Next')}
           </button>
         </div>
       </div>
