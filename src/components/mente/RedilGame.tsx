@@ -29,7 +29,7 @@ const TILE: Record<RedilCell, string> = { grass: grama, water: agua, tree: tronc
 const NAME: Record<RedilCell, [string, string]> = {
   grass: ['livre', 'open'], water: ['água', 'water'], tree: ['tronco', 'trunk'], rock: ['pedra', 'rock'], fence: ['cerca', 'fence'],
 };
-const MAX_W = 340;
+const MAX_W = 352;
 /** Contraste da leitura: livre claro, obstáculo escuro e dessaturado, água azulada e viva. */
 const TILE_FILTER: Record<RedilCell, string> = {
   grass: 'brightness(1.25) saturate(1.1)', water: 'saturate(1.5) brightness(1.1) hue-rotate(-8deg)',

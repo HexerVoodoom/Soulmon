@@ -89,8 +89,8 @@ export function playTurn(b: RedilBoard, cell: number, rng: Rng): { board: RedilB
 export const REDIL_FIXED_START = 30;
 export const REDIL_FIXED_FLOOR = 12;
 /** Malha vertical (mais linhas que colunas) para aproveitar a tela 9:16; configurável. */
-export const REDIL_COLS = 7;
-export const REDIL_ROWS = 11;
+export const REDIL_COLS = 8;
+export const REDIL_ROWS = 19;
 
 export function redilForLevel(level: number, rng: Rng, w = REDIL_COLS, h = REDIL_ROWS): RedilBoard {
   const scale = (w * h) / 63; // obstáculos calibrados em 9x7
