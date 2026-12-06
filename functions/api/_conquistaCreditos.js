@@ -8,7 +8,7 @@
 import { kvOrThrow } from './_kv.js';
 import { sanitizeDefeatedElements } from './_elementDex.js';
 import { DRIVE_BASE, DRIVE_DUPLOS, DRIVE_TRIPLOS, DRIVE_QUADRUPLOS } from './_driveElements.js';
-import { grantConquista } from './_entitlements.js';
+import { grantConquista, readEntitlement } from './_entitlements.js';
 
 /** Degraus do Drive (S45): 1 simples, 2 duplos, 3 triplos, 4 todos. Só 1 e 2 pagam Créditos (3 e 4 pagam cosmético, noutro PR). */
 export const DRIVE_DEGRAUS = [
@@ -33,6 +33,7 @@ export function driveDegrausAbertos(defeated) {
 
 async function lerDefeated(env, saveId) {
   const raw = await kvOrThrow(env).get(saveId);
+  if (typeof raw === 'string' && raw.length > SAVE_MAX_CHARS) console.warn('conquista.save-too-big', { saveIdPrefix: String(saveId).slice(0, 8), chars: raw.length });
   if (typeof raw !== 'string' || raw.length > SAVE_MAX_CHARS) return undefined;
   try { return JSON.parse(raw)?.defeatedElements; } catch { return undefined; }
 }
@@ -44,6 +45,9 @@ async function lerDefeated(env, saveId) {
 export async function claimConquistaCreditos(env, saveId, key) {
   if (typeof key !== 'string' || !Object.hasOwn(CONQUISTA_CREDITOS, key)) return { ok: false, reason: 'unknown-key', status: 400 };
   const grau = DRIVE_DEGRAUS.find(g => g.key === key);
+  // Já pago? Responde pelo `ent` (barato) sem ler o save inteiro.
+  const pago = (await readEntitlement(env, saveId)).conquistas;
+  if (Array.isArray(pago) && pago.some(r => r?.k === key)) return { ok: true, granted: false, duplicate: true, amount: 0, ent: await readEntitlement(env, saveId) };
   const abertos = driveDegrausAbertos(await lerDefeated(env, saveId));
   if (!grau || !abertos.includes(grau.n)) return { ok: false, reason: 'not-unlocked', status: 409 };
   const amount = CONQUISTA_CREDITOS[key];

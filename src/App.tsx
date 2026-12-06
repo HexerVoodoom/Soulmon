@@ -5349,11 +5349,12 @@ export default function App() {
     let off = false;
     const timers: ReturnType<typeof setTimeout>[] = [];
     const pedir = (key: string) => {
-      if ((driveTentativasRef.current[key] ?? 0) >= 3) return;
+      if (driveTentativasRef.current[key] === -1 || (driveTentativasRef.current[key] ?? 0) >= 3) return;
       driveTentativasRef.current[key] = (driveTentativasRef.current[key] ?? 0) + 1;
       void claimConquistaCreditos(key).then(r => {
         if (off) return;
         if (!r.ok) { if (r.reason === 'not-unlocked') timers.push(setTimeout(() => pedir(key), 45_000)); return; }
+        driveTentativasRef.current[key] = -1; // pago (ou já pago): não pede de novo nesta sessão
         if (r.ent) setGameState(prev => ({ ...prev, credits: r.ent!.credits, accountTier: r.ent!.tier }));
         if (r.granted) toast(language === 'pt-BR' ? `Conquista do Drive: +${r.amount} Créditos.` : `Drive achievement: +${r.amount} Credits.`);
       });

@@ -1235,9 +1235,10 @@ export async function grantConquista(env, saveId, amount, key, teto) {
     const reg = Array.isArray(ent.conquistas) ? ent.conquistas : [];
     if (reg.some(r => r?.k === key)) return { ent, granted: false, duplicate: true };
     const total = reg.reduce((n, r) => n + (Number(r?.n) || 0), 0);
-    if (total + amount > teto) return { ent, granted: false, refused: 'cap' };
+    // Nunca descartar entradas: apagar a mais antiga reabriria a duplicata e baixaria o total. Registro cheio = recusa.
+    if (total + amount > teto || reg.length >= CONQUISTAS_MAX) return { ent, granted: false, refused: 'cap' };
     ent.credits += amount;
-    ent.conquistas = [...reg, { k: key, n: amount, at: Date.now() }].slice(-CONQUISTAS_MAX);
+    ent.conquistas = [...reg, { k: key, n: amount, at: Date.now() }];
     await writeEntitlement(env, saveId, ent);
     return { ent, granted: true };
   }, { esperaMs: ENT_LOCK_ESPERA_LONGA_MS });

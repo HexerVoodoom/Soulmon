@@ -97,3 +97,20 @@ describe('Créditos por conquista (Drive)', () => {
     }
   });
 });
+
+describe('endurecimento da revisão de segurança', () => {
+  it('chave já paga responde duplicata sem ler o save', async () => {
+    const env = envCom(DRIVE_BASE, { tier: 'demo', credits: 10, conquistas: [{ k: 'drive-1', n: 10, at: 1 }] });
+    const lidos = [];
+    const get = env.SOULMON_SAVES.get;
+    env.SOULMON_SAVES.get = async k => { lidos.push(k); return get(k); };
+    expect(await claimConquistaCreditos(env, SAVE, 'drive-1')).toMatchObject({ ok: true, granted: false, duplicate: true });
+    expect(lidos).not.toContain(SAVE);
+  });
+  it('registro cheio recusa em vez de descartar a entrada mais antiga', async () => {
+    const reg = Array.from({ length: 64 }, (_, i) => ({ k: `k${i}`, n: 0, at: i }));
+    const env = envCom(DRIVE_BASE, { tier: 'demo', credits: 0, conquistas: reg });
+    expect(await grantConquista(env, SAVE, 1, 'novo', 25)).toMatchObject({ granted: false, refused: 'cap' });
+    expect((await readEntitlement(env, SAVE)).conquistas).toHaveLength(64);
+  });
+});
