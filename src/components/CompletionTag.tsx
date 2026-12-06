@@ -15,6 +15,7 @@ import { RewardPreview, type PreviewItem } from './ui/RewardPreview';
 import { SoulFragmentTerm } from './ui/SoulFragmentTerm';
 import { soulFragmentWord } from '../utils/soulFragment';
 import type { Language } from '../utils/i18n';
+import { tx } from '../utils/i18n';
 
 export function CompletionTag({ language, name, items, fragments = 0, onUndo }: {
   language: Language; name: string; items: readonly PreviewItem[];
@@ -38,7 +39,7 @@ export function CompletionTag({ language, name, items, fragments = 0, onUndo }: 
       <Icon name="check_circle" size={20} fill={1} tone="primary" />
       <span style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
         <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: '100%' }}>
-          {name} · {isPt ? 'feito' : 'done'}
+          {name} · {tx('feito', 'done')}
         </span>
         <RewardPreview items={items} mode="after" language={language} size={14} />
         {fragments > 0 && (
@@ -57,7 +58,7 @@ export function CompletionTag({ language, name, items, fragments = 0, onUndo }: 
           color: 'var(--sm2-primary-ink)', fontSize: 'var(--sm2-text-sm)', fontWeight: 700, cursor: 'pointer',
         }}
       >
-        {isPt ? 'Desfazer' : 'Undo'}
+        {tx('Desfazer', 'Undo')}
       </button>
     </div>
   );

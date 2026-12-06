@@ -11,6 +11,7 @@ import {
 import { fetchEntitlement } from '../utils/entitlements';
 import { isBillingAvailable, useStoreOpen, billingDisabledMessage } from '../utils/playBilling';
 import type { Language } from '../utils/i18n';
+import { tx } from '../utils/i18n';
 
 /**
  * CRÉDITOS — a moeda de DINHEIRO REAL, e a única das três que vive no
@@ -158,13 +159,13 @@ export function CreditsModal({
       open
       moldura="dono"
       fundoVazio
-      title={isPt ? 'Créditos' : 'Credits'}
+      title={tx('Créditos', 'Credits')}
       onClose={onClose}
       language={language}
       footer={
         /* O saldo: `diamond` 20 FILL `credit-ink` + o número em mono `ink`. */
         <div className="sm2-conta-bal">
-          <CreditIcon size={20} label={isPt ? 'Créditos' : 'Credits'} />
+          <CreditIcon size={20} label={tx('Créditos', 'Credits')} />
           <b>{credits}</b>
         </div>
       }
@@ -186,10 +187,10 @@ export function CreditsModal({
           ? ''
           : lojaFechada ? billingDisabledMessage(isPt)
           : lojaAberta === null && isBillingAvailable() ? ''
-          : (isPt ? 'Compras só no app Android (Google Play).' : 'Purchases are only available in the Android app (Google Play).'))}
+          : tx('Compras só no app Android (Google Play).', 'Purchases are only available in the Android app (Google Play).'))}
       </p>
 
-      {!semVendas && sectionTitle(isPt ? 'Ganhar' : 'Earn')}
+      {!semVendas && sectionTitle(tx('Ganhar', 'Earn'))}
 
       {/* Duas travas, e a de cá é a que vale hoje: `ADS_ENABLED` é o
           desligamento local (D-13); `adsEnabled` continua sendo a palavra do
@@ -199,13 +200,13 @@ export function CreditsModal({
           disabled={busy === 'ad' || adsLeft === 0}
           onClick={() => run('ad', onWatchAd,
             isPt ? `+${AD_REWARD_CREDITS} créditos.` : `+${AD_REWARD_CREDITS} credits.`,
-            isPt ? 'Limite diário de anúncios atingido.' : 'Daily ad limit reached.')
+            tx('Limite diário de anúncios atingido.', 'Daily ad limit reached.'))
             .then(ok => { if (ok) setAdsLeft(n => Math.max(0, n - 1)); })}
           title={isPt ? `Assistir anúncio (+${AD_REWARD_CREDITS})` : `Watch ad (+${AD_REWARD_CREDITS})`}
           hint={busy === 'ad'
-            ? (isPt ? 'Carregando anúncio…' : 'Loading ad…')
+            ? tx('Carregando anúncio…', 'Loading ad…')
             : adsLeft === 0
-              ? (isPt ? 'Limite de hoje atingido — volte amanhã.' : 'Today\'s limit reached — come back tomorrow.')
+              ? tx('Limite de hoje atingido — volte amanhã.', 'Today\'s limit reached — come back tomorrow.')
               : (isPt ? `${adsLeft} de ${AD_DAILY_CAP} restantes hoje` : `${adsLeft} of ${AD_DAILY_CAP} left today`)}
         />
       )}
@@ -218,17 +219,17 @@ export function CreditsModal({
           disabled={busy !== null || !billingAvailable}
           onClick={() => run(pack.id, () => onBuyPack(pack),
             isPt ? `+${pack.credits} créditos.` : `+${pack.credits} credits.`,
-            isPt ? 'Compra não concluída.' : 'Purchase not completed.')}
-          title={`${pack.credits} ${isPt ? 'Créditos' : 'Credits'}`}
+            tx('Compra não concluída.', 'Purchase not completed.'))}
+          title={`${pack.credits} ${tx('Créditos', 'Credits')}`}
           /* O preço do PACOTE também vem da loja quando ela responde. Era
              `pack.priceLabel` cru — a constante em real, para o planeta
              inteiro. O WP5.8 consertou isso para o desbloqueio completo e
              esqueceu os pacotes, na mesma tela, um andar abaixo. */
-          hint={busy === pack.id ? (isPt ? 'Processando…' : 'Processing…') : (precosDosPacotes[pack.id] ?? pack.priceLabel)}
+          hint={busy === pack.id ? tx('Processando…', 'Processing…') : (precosDosPacotes[pack.id] ?? pack.priceLabel)}
         />
       ))}
 
-      {(!semVendas || (accountTier === 'paid' && canReroll)) && sectionTitle(isPt ? 'Gastar' : 'Spend')}
+      {(!semVendas || (accountTier === 'paid' && canReroll)) && sectionTitle(tx('Gastar', 'Spend'))}
 
       {/* ⚰️ D7+D15: aqui havia "Curar 1 coração agora — 10 créditos". Saiu, e
           com ela o único uso de Créditos que não era cosmético nem identidade.
@@ -242,7 +243,7 @@ export function CreditsModal({
         <Row
           disabled={busy !== null}
           onClick={onReroll}
-          title={isPt ? 'Nova Leitura' : 'New Reading'}
+          title={tx('Nova Leitura', 'New Reading')}
           /* A declaração de EQUIVALÊNCIA MECÂNICA (D-05) fica aqui, onde o
              dinheiro é pedido — ela sobreviveu à remoção do sorteio porque não
              é sobre sorteio: é sobre dinheiro nunca comprar poder. Mesmas

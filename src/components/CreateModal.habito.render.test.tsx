@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render, screen, cleanup, fireEvent } from '@testing-library/react';
+import { screen, cleanup, fireEvent } from '@testing-library/react';
+import { render } from '../test/renderTx';
 import { CreateModal } from './CreateModal';
 import { activitiesFromCatalogChoice } from '../utils/catalogChoice';
 import { migrateCatalogHabitDaily } from '../utils/catalogHabitMigrate';

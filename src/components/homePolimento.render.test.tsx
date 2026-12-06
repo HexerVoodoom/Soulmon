@@ -4,7 +4,8 @@
  * sugestão "Pagar contas" removida, Hábito = todo dia / Tarefa = pontual ou dias específicos.
  */
 import { describe, it, expect, afterEach, vi } from 'vitest';
-import { render, screen, cleanup, fireEvent } from '@testing-library/react';
+import { screen, cleanup, fireEvent } from '@testing-library/react';
+import { render } from '../test/renderTx';
 import { readFileSync, existsSync } from 'node:fs';
 import { CornerLink } from './nav/CornerLink';
 import { MissionsLink } from './nav/MissionsLink';
