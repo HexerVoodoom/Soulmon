@@ -27,7 +27,7 @@ import { playDefeat, playVictory } from '../utils/sounds';
 import { clearBonus } from '../utils/dungeon';
 import {
   DUNGEON_AUTO_FIGHT_MS, DUNGEON_MILESTONE_FLOOR, DUNGEON_MIN_HP_TO_ENTER_PCT, DUNGEON_HP_REGEN_FULL_HOURS,
-  hpAgora, gravarHp, podeDescer, msAteDescer, formatarEspera,
+  hpAgora, gravarHpOuMorte, podeDescer, msAteDescer, formatarEspera,
   DUNGEON_ENERGY_PER_LAYER, DUNGEON_FIGHTS_PER_FLOOR, DUNGEON_MAX_LAYER, layersToday, isMilestoneLayer,
   layersAffordable, spendLayer, layerRefusal, recordLayerCleared, sanitizeDepthRecord,
   DUNGEON_AWAY_MAX_HOURS, type DungeonAway, type DungeonAwayPlayer,
@@ -462,7 +462,7 @@ export function DungeonGame({ evolutionStage, demoCharacterId, petElement, skill
 
   /** Grava o HP da descida no save (fração do máximo + instante). Só o cliente: não compra vantagem. */
   const salvarHp = (frac: number) => {
-    ctx?.setGameState(prev => ({ ...prev, dungeonHp: gravarHp(frac, Date.now()) }));
+    ctx?.setGameState(prev => ({ ...prev, dungeonHp: gravarHpOuMorte(frac, Date.now()) }));
   };
   /** O instantâneo do jogador que vai junto da descida: a conta de quem ficou fora (`utils/dungeonAway.ts`) não depende de hook nem de tela. */
   const instantaneoDoJogador = (): DungeonAwayPlayer => {
@@ -753,7 +753,7 @@ export function DungeonGame({ evolutionStage, demoCharacterId, petElement, skill
   /** O Soulmon sai da masmorra de vez (o botão "Retirar da masmorra"): o que rendeu até aqui já foi creditado; ele volta para casa. */
   const retirar = () => {
     recordDungeonScore(runScoreRef.current);
-    ctx?.setGameState(prev => devolverPocoes({ ...prev, dungeonAway: undefined, dungeonHp: gravarHp(hpCarryRef.current, Date.now()) }));
+    ctx?.setGameState(prev => devolverPocoes({ ...prev, dungeonAway: undefined, dungeonHp: gravarHpOuMorte(hpCarryRef.current, Date.now()) }));
     onExit();
   };
   // 🏠 AO ENTRAR: se a descida seguiu sozinha enquanto o jogador estava fora, acerta a conta (UMA vez) e mostra o que rendeu.

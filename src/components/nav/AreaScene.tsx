@@ -51,6 +51,8 @@ export interface AreaLot {
   coin?: boolean;
   /** Há algo a GASTAR no prédio (aprimorar no Soulsmith, pontos de talento no Santuário) — `utils/lotIndicators.ts`; mesma camada das marcas. */
   indicator?: LotIndicatorId;
+  /** Contagem curta acima do prédio (ex.: "29:41", a pausa do Rift depois de zerar o HP, S44). Só visual. */
+  timer?: string;
   /** Prédio trancado pelo Vínculo (`BUILDING_GATES`): arte cinza, cadeado e o Vínculo pedido. O toque ainda chega em `onOpen` (que mostra o aviso). */
   locked?: { minBond: number };
 }
@@ -75,6 +77,13 @@ export function lotZIndex(top: string | number | undefined): number {
 /** Lotes cuja arte é teal sobre o fundo teal e some no cenário: ganham um HALO claro (pedido do dono, 11/10/2026, "o prédio do jornal
  *  não tá legal" / "muito misturado com o background"). É filtro — nenhuma arte nova. Chave `área:lote`. */
 const LOT_HALO: ReadonlySet<string> = new Set(['forja:caderno']);
+
+/** A contagem acima do prédio: pílula escura com o tempo (sem cor de alerta). */
+function LotTimer({ text }: { text: string }) {
+  return (
+    <span data-lot-timer className="sm2-num" style={{ padding: '2px 8px', borderRadius: 999, background: 'color-mix(in srgb, #06171A 85%, transparent)', border: '1px solid rgba(200, 150, 80, .75)', color: '#E9F5F2', fontSize: 'var(--sm2-text-xs)', fontWeight: 800, whiteSpace: 'nowrap' }}>{text}</span>
+  );
+}
 
 export function AreaScene({ areaId, language, lots, background, notice, onNoticeClose, palco, children }: {
   areaId: AreaId;
@@ -239,7 +248,7 @@ export function AreaScene({ areaId, language, lots, background, notice, onNotice
             {lots.map(lot => {
               const b = lotPintado(areaId, lot.id);
               if (!b) return null;
-              const sinal = !lot.locked && (lot.mark || lot.coin || lot.indicator);
+              const sinal = !lot.locked && (lot.mark || lot.coin || lot.indicator || lot.timer);
               return (
                 <button
                   key={lot.id}
@@ -264,6 +273,7 @@ export function AreaScene({ areaId, language, lots, background, notice, onNotice
                       {lot.mark && <MissionMark kind={lot.mark} isPt={isPt} size={LOT_MARK_SIZE} />}
                       {lot.coin && <LotCoin isPt={isPt} />}
                       {lot.indicator && <LotIndicator kind={lot.indicator} isPt={isPt} />}
+                      {lot.timer && <LotTimer text={lot.timer} />}
                     </span>
                   )}
                   <span
@@ -294,9 +304,9 @@ export function AreaScene({ areaId, language, lots, background, notice, onNotice
           (dentro do lote o vizinho de cima, de z maior, tapava a marca). A camada é um contêiner de tamanho = a cena (cqw/cqh); cada fileira
           repete a conta de `lotMarkRects` em CSS: base `LOT_MARK_GAP` px acima do TOPO DESENHADO da arte, centrada na arte, nunca acima do
           piso `LOT_MARK_MIN_TOP`; "!" e moeda lado a lado. Não intercepta toque (o sinal é só visual, H11). Z 100: empata com o lote mais alto e ganha pela ordem no DOM, e os jogos (z 100, depois no DOM) a cobrem. */}
-      {lots.some(l => (l.mark || l.coin || l.indicator) && !l.locked && !lotPintado(areaId, l.id)) && (
+      {lots.some(l => (l.mark || l.coin || l.indicator || l.timer) && !l.locked && !lotPintado(areaId, l.id)) && (
         <div data-lot-marks-layer aria-hidden={lots.some(l => l.mark && !l.locked) ? undefined : true} style={{ position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: 100, containerType: 'size' }}>
-          {lots.filter(l => (l.mark || l.coin || l.indicator) && !l.locked && !lotPintado(areaId, l.id)).map(l => {
+          {lots.filter(l => (l.mark || l.coin || l.indicator || l.timer) && !l.locked && !lotPintado(areaId, l.id)).map(l => {
             const b = lotArtBounds(areaId, l.id) ?? [0, 0, 1, 1];
             const w = parseFloat(l.width ?? LOT_WIDTH_DEFAULT);
             const bw = `max(${w}cqw, 120px)`;
@@ -316,6 +326,7 @@ export function AreaScene({ areaId, language, lots, background, notice, onNotice
                 {l.mark && <MissionMark kind={l.mark} isPt={isPt} size={LOT_MARK_SIZE} />}
                 {l.coin && <LotCoin isPt={isPt} />}
                 {l.indicator && <LotIndicator kind={l.indicator} isPt={isPt} />}
+                {l.timer && <LotTimer text={l.timer} />}
               </span>
             );
           })}

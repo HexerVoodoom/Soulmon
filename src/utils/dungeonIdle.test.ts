@@ -6,7 +6,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import {
   DUNGEON_AUTO_FIGHT_MS, DUNGEON_FIGHTS_PER_FLOOR, DUNGEON_HP_REGEN_FULL_HOURS, DUNGEON_MIN_HP_TO_ENTER_PCT, DUNGEON_MILESTONE_FLOOR,
-  hpAgora, gravarHp, podeDescer, msAteDescer, posicaoDaLuta, formatarEspera, sanitizeDungeonHp,
+  hpAgora, gravarHp, gravarHpOuMorte, podeDescer, msAteDescer, posicaoDaLuta, formatarEspera, sanitizeDungeonHp,
 } from './dungeonIdle';
 import { simulateDungeonRunV3 } from './dungeonFight';
 import { buildDungeonWave, LADDER_TIERS } from './dungeon';
@@ -128,5 +128,29 @@ describe('simulação: a descida TERMINA em tempo razoável e o que paga fica so
     let st: Parameters<typeof creditMinigameBits>[0] = { gamePoints: 0 } as never;
     for (let i = 0; i < 200; i++) st = creditMinigameBits(st, 40, '2026-10-08') as never;
     expect((st as { gamePoints: number }).gamePoints).toBeLessThanOrEqual(MINIGAME_BITS_PER_DAY);
+  });
+});
+
+describe('S44 — HP zero: pausa de 30 min, HP volta a 100% e só então dá para tentar de novo', () => {
+  const t0 = 1_000_000;
+  const dead = { dungeonHp: gravarHpOuMorte(0, t0) };
+  it('zerar o HP grava deadAt; HP parcial não', () => {
+    expect(dead.dungeonHp.deadAt).toBe(t0);
+    expect(gravarHpOuMorte(0.4, t0).deadAt).toBeUndefined();
+    expect(gravarHp(0, t0).deadAt).toBeUndefined();
+  });
+  it('durante os 30 min: não pode descer, falta o resto do tempo e o HP sobe linear até 100%', () => {
+    expect(podeDescer(dead, t0 + 10 * 60_000)).toBe(false);
+    expect(msAteDescer(dead, t0 + 10 * 60_000)).toBe(20 * 60_000);
+    expect(hpAgora(dead, t0 + 15 * 60_000)).toBeCloseTo(0.5);
+  });
+  it('ao zerar o timer pode descer, com HP 100%; relógio que volta não adianta', () => {
+    expect(podeDescer(dead, t0 + 30 * 60_000)).toBe(true);
+    expect(hpAgora(dead, t0 + 31 * 60_000)).toBe(1);
+    expect(msAteDescer(dead, t0 - 5_000)).toBe(30 * 60_000 + 5_000);
+  });
+  it('sanitiza deadAt e ignora lixo', () => {
+    expect(sanitizeDungeonHp({ frac: 0, at: 5, deadAt: 5 })).toEqual({ frac: 0, at: 5, deadAt: 5 });
+    expect(sanitizeDungeonHp({ frac: 0, at: 5, deadAt: 'x' })).toEqual({ frac: 0, at: 5 });
   });
 });
