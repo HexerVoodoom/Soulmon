@@ -5220,3 +5220,8 @@ Entrega no save do pacote mensal da assinatura (`applyMemberPack`, uma vez por n
 **Chamado por:** `src/App.tsx` (portão do começo do dia: 'nightmare' abre o `NightmareBattle`; 'dream' abre o sonho da noite, que paga `GOOD_DREAM_HONOR` uma vez). Substitui o ciclo "1 sonho bom a cada 6 pesadelos"; um `goodDream` pendente de save antigo ainda é colhido uma vez. Espelho do campo no servidor: `functions/api/_nightmares.js`, paridade em `functions/api/save.nightmares.test.js`.
 **Régua:** `src/utils/sleepOutcome.test.ts`.
 **Regra de negócio:** decisão do dono de 06/12/2026 (S48); spec `docs/design/SONHOS-TELA-CHEIA.md`.
+
+### `src/utils/dreamScene.ts` (06/12/2026, S47)
+**Dono de:** a arte e o item da cena do sonho: `dreamSceneArt(seed)` (as cenas da P6 em `src/assets/dream/cena-sonho-*.webp`, mesma geometria 2:1 do `strollScene.ts`), `dreamOfNight(rest, dia)` (o sonho coletado naquela noite, de `dreamDates`) e `dreamSceneSeed`.
+**Chamado por:** `src/App.tsx` e `src/components/DreamScene.tsx`.
+**Régua:** `src/components/DreamScene.render.test.tsx`.

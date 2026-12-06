@@ -8303,3 +8303,6 @@ html:not([data-ui="minimal"]) .sm2-moldura-modal--correio .sm2-area-back[data-ba
 /* Textos mais longos (es/de/fr ~+30–40%): quebra limpa em vez de corte. */
 :lang(es) h1, :lang(es) h2, :lang(es) h3, :lang(de) h1, :lang(de) h2, :lang(de) h3, :lang(fr) h1, :lang(fr) h2, :lang(fr) h3 { text-wrap: balance; }
 :lang(es) p, :lang(de) p, :lang(fr) p { hyphens: auto; }
+
+@keyframes dream-flash { 0% { opacity: 0 } 45% { opacity: 1 } 100% { opacity: 1 } }
+@keyframes dream-unflash { 0% { opacity: 1 } 100% { opacity: 0 } }
