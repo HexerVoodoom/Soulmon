@@ -1,4 +1,4 @@
-// Arte pixel das 30 cenas do Dex de Sonhos (geradas via Gemini; ver
+// Arte pixel das 31 cenas do Dex de Sonhos (geradas via Gemini; ver
 // `docs/BACKLOG-ARTE-GERAR.md`). Fronteira de troca, no mesmo molde de
 // `utils/decorArt.ts`: quem desenha o dex importa daqui e nao conhece PNG
 // nenhum.
@@ -31,6 +31,7 @@ import dreamQuietLibrary from '../assets/soulmon/dreams/dream-quiet-library.png'
 import dreamQuiltFort from '../assets/soulmon/dreams/dream-quilt-fort.png';
 import dreamRainyWindow from '../assets/soulmon/dreams/dream-rainy-window.png';
 import dreamSeaGlass from '../assets/soulmon/dreams/dream-sea-glass.png';
+import dreamSilverTree from '../assets/soulmon/dreams/dream-silver-tree-blood-lake.png';
 import dreamSnowHollow from '../assets/soulmon/dreams/dream-snow-hollow.png';
 import dreamSnowglobe from '../assets/soulmon/dreams/dream-snowglobe.png';
 import dreamStormLantern from '../assets/soulmon/dreams/dream-storm-lantern.png';
@@ -64,6 +65,7 @@ export const DREAM_ART: Record<string, string> = {
   'dream-quilt-fort': dreamQuiltFort,
   'dream-rainy-window': dreamRainyWindow,
   'dream-sea-glass': dreamSeaGlass,
+  'dream-silver-tree-blood-lake': dreamSilverTree,
   'dream-snow-hollow': dreamSnowHollow,
   'dream-snowglobe': dreamSnowglobe,
   'dream-storm-lantern': dreamStormLantern,

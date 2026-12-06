@@ -418,6 +418,7 @@ export const DREAM_CATALOG: readonly Dream[] = [
   { id: 'dream-between-stars', emoji: '✨', labelEn: 'Drifting between stars', labelPt: 'Boiando entre estrelas', rarity: 'legendary' },
   { id: 'dream-aurora', emoji: '🌌', labelEn: 'Under the aurora', labelPt: 'Sob a aurora', rarity: 'legendary' },
   { id: 'dream-whale-sky', emoji: '🐋', labelEn: 'Riding a sky whale', labelPt: 'Montado numa baleia do céu', rarity: 'legendary' },
+  { id: 'dream-silver-tree-blood-lake', emoji: '🌳', labelEn: 'Beneath the silver tree', labelPt: 'Sob a árvore de prata', rarity: 'legendary' },
 
   // -------------------------------------------------------------------------
   // SONHOS SAZONAIS (`utils/seasons.ts`) — três por estação, um de cada
