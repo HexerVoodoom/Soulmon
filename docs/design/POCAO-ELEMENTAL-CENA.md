@@ -1,0 +1,19 @@
+# Poção elemental: confirmação e cena de cristal (02/12/2026)
+
+Pedido do dono: ao dar a poção ao Soulmon, só muda a **apresentação**. A mecânica é a de 30/11 (`src/utils/potionForm.ts`): cosmético, mesmo estágio e progresso, forma alternativa do elemento da poção, formas já criadas ficam, cancelar não consome.
+
+## Fluxo
+1. Toque na poção na mochila: o modal de itens fecha (`closeBackpackSignal`) e abre o pop-up de confirmação (`ConfirmDialog`, `ModalSheet` moldura "dono", centrado).
+2. Pop-up: "Dar a poção ao Soulmon?". Texto (`potionConfirmText`): ele vira cristal e evolui de novo até a forma deste elemento; mesmo estágio e progresso; formas já criadas ficam; a poção só é gasta se confirmar. Botões: Cancelar / Dar a poção. Sem culpa, sem custo em Bits (a poção já está no inventário).
+3. Confirmar abre a **mesma cerimônia da evolução** (`EvolutionCeremony`, modo poção = prop `esperando` definida): despede, cristal carrega, racha, estilhaça, revela a forma nova, cartão "NOVA FORMA".
+4. O aviso "Desenhando a forma nova…" some: a cena cobre a geração.
+
+## Quando a arte demora (`spriteGen.potion`)
+- Arte já no acervo: cena completa (~6 s) sem espera.
+- Arte nova: despede, carrega e racha seguem normais (2,6 s); depois o cristal **fica trincando em laço** (tremor, quadro de rachaduras) com o texto "Dando forma ao novo elemento" até a arte chegar. Se a arte chegou antes, a rachadura cumpre o tempo mínimo (1,2 s) e segue. Não há limite próprio de espera: vale o do gerador.
+- Falha do gerador (limite, orçamento, rede): a cena fecha, aparece o toast de falha e **nada é consumido**.
+- O commit (`applyPotionForm`: consome 1 poção e equipa) acontece no começo da revelação, reconferido sobre o estado atual; se o estado mudou, a arte vai ao acervo e a poção fica.
+- `prefers-reduced-motion`: sem animação; mostra a forma nova quando a arte existe.
+
+## Arquivos
+`EvolutionCeremony.tsx` (modo poção), `App.tsx` (`pedirPocaoRef`, `usarPocao`, `concluirPocao`, render da cena), `potionForm.ts` (`potionConfirmText`), testes `potionForm.test.ts` e `EvolutionCeremony.pocao.render.test.tsx`.

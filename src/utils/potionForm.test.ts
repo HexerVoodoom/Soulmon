@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { applyPotionForm, planPotionForm, type PotionFormState } from './potionForm';
+import { applyPotionForm, planPotionForm, potionConfirmText, type PotionFormState } from './potionForm';
 import { aoDescerDeForma } from './formaSnapshot';
 import { applyFlaskGift } from './potionCosts';
 import { emptySpriteLibrary } from './spriteLibrary';
@@ -79,5 +79,31 @@ describe('usar a poção', () => {
     const a = applyFlaskGift({ foodInventory: {} as Record<string, number> }, true);
     expect(a.foodInventory.soulflask).toBe(3);
     expect(applyFlaskGift(a, true)).toBe(a);
+  });
+});
+
+describe('dar a poção: cena de cristal (só apresentação)', () => {
+  it('cancelar não toca em nada: o plano não consome e o estado segue igual', () => {
+    const s = estado();
+    const antes = JSON.stringify(s);
+    expect(planPotionForm(s, K, true)).toMatchObject({ formKey: 'champion-power@fogo' });
+    expect(JSON.stringify(s)).toBe(antes);
+    expect(s.foodInventory[K]).toBe(1);
+  });
+  it('confirmar com a arte: consome exatamente 1, mesmo estágio, forma do elemento equipada', () => {
+    const s = estado({ foodInventory: { [K]: 2 } });
+    const r = applyPotionForm(s, 'champion-power@fogo', 'fogo', arte('champion-power@fogo'))!;
+    expect(r.foodInventory[K]).toBe(1);
+    expect(r.evolutionStage).toBe('champion-power');
+    expect(r.formaAltEquipada).toEqual({ 'champion-power': 'fogo' });
+  });
+  it('a arte falhou (cena fecha sem arte): nada é consumido', () => {
+    const s = estado();
+    expect(applyPotionForm(s, 'champion-power@fogo', 'fogo')).toBeNull();
+    expect(s.foodInventory[K]).toBe(1);
+  });
+  it('o texto do pop-up avisa o cristal, o progresso mantido e que só gasta ao confirmar (PT e EN)', () => {
+    expect(potionConfirmText(true)).toMatch(/vira cristal.*mesmo progresso.*só é gasta se você confirmar/);
+    expect(potionConfirmText(false)).toMatch(/turns back into a crystal.*Same stage and progress.*only spent if you confirm/);
   });
 });

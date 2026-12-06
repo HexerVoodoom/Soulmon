@@ -60,6 +60,12 @@ interface EvolutionCeremonyProps {
   reachedAt?: string;
   /** Fragmentos de Alma que esta evolução USA (o custo do estágio). Dito uma vez, ao terminar; ausente = não mostra a linha. */
   fragmentsSpent?: number;
+  /**
+   * POÇÃO ELEMENTAL (dono 02/12/2026): a mesma cena apresenta a forma alternativa. Definido (true/false) = modo poção: o cristal
+   * trinca em laço enquanto `esperando` (arte ainda sendo desenhada) e só estilhaça quando a arte chega; o cartão final diz "nova forma".
+   * Ausente = evolução normal, cronograma fixo.
+   */
+  esperando?: boolean;
   /** Chamado quando a forma nova aparece (commit da evolução no estado). */
   onEvolved: () => void;
   /** Fecha a tela (depois do resultado). */
@@ -113,10 +119,12 @@ const CSS = [
 ].join('\n');
 
 export function EvolutionCeremony({
-  fromStage, toStage, toName, language, demoCharacterId, fromSpriteUrl, toSpriteUrl, reachedAt, fragmentsSpent, onEvolved, onClose,
+  fromStage, toStage, toName, language, demoCharacterId, fromSpriteUrl, toSpriteUrl, reachedAt, fragmentsSpent, esperando, onEvolved, onClose,
 }: EvolutionCeremonyProps) {
   const isPt = language === 'pt-BR';
   const reduced = usePrefersReducedMotion();
+  const pocao = esperando !== undefined;
+  const rachaDesde = useRef(0);
   const [phase, setPhase] = useState<CeremonyPhase>(reduced ? 'revela' : 'despede');
   const [done, setDone] = useState(false);
   const evolvedRef = useRef(false);
@@ -135,6 +143,15 @@ export function EvolutionCeremony({
       evolvedRef.current = true;
       onEvolved();
     };
+    if (pocao) {
+      // Poção: só despede/carrega/racha são fixos; o resto espera a arte (efeito abaixo).
+      if (reduced) return;
+      const t = [
+        window.setTimeout(() => setPhase('carrega'), PHASE_AT.carrega),
+        window.setTimeout(() => { rachaDesde.current = Date.now(); setPhase('racha'); }, PHASE_AT.racha),
+      ];
+      return () => t.forEach(clearTimeout);
+    }
     if (reduced) {
       setPhase('revela');
       setDone(true);
@@ -152,6 +169,27 @@ export function EvolutionCeremony({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reduced]);
 
+  // Modo poção: com a arte pronta a cena segue (racha cumpre o tempo mínimo → estilhaça → revela e commita → respiro → fim).
+  useEffect(() => {
+    if (!pocao || esperando) return;
+    const commit = () => { if (!evolvedRef.current) { evolvedRef.current = true; onEvolved(); } };
+    if (reduced) { setPhase('revela'); setDone(true); commit(); return; }
+    if (phase === 'racha') {
+      const resta = Math.max(0, rachaDesde.current + (PHASE_AT.estilhaca - PHASE_AT.racha) - Date.now());
+      const t = window.setTimeout(() => setPhase('estilhaca'), resta);
+      return () => clearTimeout(t);
+    }
+    if (phase === 'estilhaca') {
+      const t = window.setTimeout(() => { setPhase('revela'); commit(); }, PHASE_AT.revela - PHASE_AT.estilhaca);
+      return () => clearTimeout(t);
+    }
+    if (phase === 'revela') {
+      const t = window.setTimeout(() => setDone(true), SURGE_MS + RESPIRO_MS);
+      return () => clearTimeout(t);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pocao, esperando, phase, reduced]);
+
   const data = useMemo(() => {
     const d = reachedAt ? new Date(reachedAt) : new Date();
     const ok = !Number.isNaN(d.getTime()) ? d : new Date();
@@ -159,7 +197,7 @@ export function EvolutionCeremony({
   }, [reachedAt, isPt]);
 
   const titulo = tx('Evolução', 'Evolution');
-  const cristalVisivel = phase === 'despede' || phase === 'carrega' || phase === 'racha';
+  const cristalVisivel = phase === 'despede' || phase === 'carrega' || phase === 'racha' || (pocao && !!esperando);
   const tira = phase === 'racha' ? EVOLUCAO_ART.cracks : EVOLUCAO_ART.build;
   const temFragmentos = fragmentsSpent !== undefined && fragmentsSpent > 0;
 
@@ -236,7 +274,7 @@ export function EvolutionCeremony({
               ))}
             </>
           )}
-          {phase === 'revela' && (
+          {phase === 'revela' && !(pocao && esperando) && (
             <>
               <img data-cer-pedestal src={EVOLUCAO_ART.pedestal} alt="" style={{
                 ...pixel, left: '50%', top: `${ALTAR_Y}%`, width: '62%', height: 'auto', transform: 'translate(-50%,-50%)',
@@ -286,7 +324,7 @@ export function EvolutionCeremony({
           }}>
             <img data-cer-card-from src={fromSprite} alt="" style={{ ...pixel, left: '19.76%', top: '18.2%', width: '10%', height: 'auto', transform: 'translate(-50%,-50%)' }} />
             <img data-cer-card-to src={toSprite} alt="" style={{ ...pixel, left: '80.16%', top: '18.2%', width: '10%', height: 'auto', transform: 'translate(-50%,-50%)' }} />
-            <p style={{ ...ritualLabel, letterSpacing: '.1em', margin: 0 }}>{tx('EVOLUIU PARA', 'EVOLVED INTO')}</p>
+            <p style={{ ...ritualLabel, letterSpacing: '.1em', margin: 0 }}>{pocao ? tx('NOVA FORMA', 'NEW FORM') : tx('EVOLUIU PARA', 'EVOLVED INTO')}</p>
             <h1 style={{
               fontFamily: 'var(--sm2-font-display)', fontSize: 'var(--sm2-text-xl)', fontWeight: 600,
               lineHeight: 'var(--sm2-leading-title)', color: 'var(--sm2-ink)', margin: 0, padding: '0 18%',
@@ -299,7 +337,9 @@ export function EvolutionCeremony({
             <h1 style={{
               fontFamily: 'var(--sm2-font-display)', fontSize: 'var(--sm2-text-lg, 18px)', fontWeight: 600,
               lineHeight: 'var(--sm2-leading-title)', color: 'var(--sm2-muted)', margin: 0,
-            }}>{tx('Algo está mudando', 'Something is changing')}</h1>
+            }}>{pocao && esperando && phase === 'racha'
+              ? tx('Dando forma ao novo elemento', 'Shaping the new element')
+              : tx('Algo está mudando', 'Something is changing')}</h1>
           </>
         )}
         {/* Data e fragmentos numa linha só (REGISTRO §153: os Fragmentos de Alma são USADOS aqui, ditos uma vez). */}
@@ -316,7 +356,7 @@ export function EvolutionCeremony({
           </p>
         )}
         {/* §209 (31/10/2026, dono): a evolução zera os 3 pontos — aviso pequeno, não compete com o clima. */}
-        {done && (
+        {done && !pocao && (
           <p data-cer-points-reset style={{ ...sm2Hint, margin: 0, fontSize: 'var(--text-xs)', opacity: 0.75 }}>{pointsResetLine(language)}</p>
         )}
         {/* A saída é do jogador — a cerimônia espera o gesto (RIT-20). */}

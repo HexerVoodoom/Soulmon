@@ -84,6 +84,13 @@ export function applyPotionForm<T extends PotionFormState>(prev: T, formKey: str
   return { ...trocado, potionElement: element };
 }
 
+/** Texto do pop-up de confirmação: avisa a cena (cristal → evolução) e que nada é perdido; cancelar não gasta a poção. */
+export function potionConfirmText(isPt: boolean): string {
+  return isPt
+    ? 'Seu Soulmon vira cristal e evolui de novo, até a forma alternativa deste elemento. Mesmo estágio e mesmo progresso; as formas que você já criou ficam. A poção só é gasta se você confirmar.'
+    : 'Your Soulmon turns back into a crystal and evolves again, into the alternative form of this element. Same stage and progress; forms you already made stay. The potion is only spent if you confirm.';
+}
+
 export function potionRefusalText(r: PotionFormRefusal, isPt: boolean): string {
   const t: Record<PotionFormRefusal, [string, string]> = {
     'no-stock': ['Você não tem essa poção.', "You don't have that potion."],
