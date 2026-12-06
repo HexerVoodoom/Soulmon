@@ -10,6 +10,7 @@ import { getSpriteForStage } from '../../utils/sprites';
 import { petScaleStyle } from '../../utils/spriteScale';
 import { entrarNaSuperficie } from '../../utils/musica';
 import { REFUGIO_BUBBLES_TO_COMPLETE } from '../../utils/refugio/energia';
+import { tx } from '../../utils/i18n';
 import {
   bolhasBits, bubbleProgress, hasEscaped, initialStaircase, recordOutcome, spawnBubble, timeLeftMs,
   BOLHAS_CALMA_INTERVAL_MS, BOLHAS_MAX_BITS, BOLHAS_POINTS_PER_BIT,
@@ -180,10 +181,10 @@ export function BolhasGame({ language, evolutionStage, demoCharacterId, onExit, 
   const petScale = PET_SCALE_MINIGAME;
   const secondsLeft = phase === 'play' && !calma ? Math.ceil(timeLeftMs(startedAt.current, now) / 1000) : 60;
 
-  const title = calma ? (isPt ? 'Bolhas calmas' : 'Calm bubbles') : (isPt ? 'Bolhas do Sonho' : 'Dream Bubbles');
+  const title = calma ? tx('Bolhas calmas', 'Calm bubbles') : tx('Bolhas do Sonho', 'Dream Bubbles');
   const sub = calma
-    ? (isPt ? 'Sem pressa. Estoure quando quiser.' : 'No rush. Pop whenever you like.')
-    : (isPt ? 'Estoure os sonhos claros, deixe passar os fiapos escuros.' : 'Pop the bright dreams, let the dark wisps drift by.');
+    ? tx('Sem pressa. Estoure quando quiser.', 'No rush. Pop whenever you like.')
+    : tx('Estoure os sonhos claros, deixe passar os fiapos escuros.', 'Pop the bright dreams, let the dark wisps drift by.');
   /* I13: a regra do pagamento (só no jogo que paga) entra no mesmo "?". */
   const rule = calma ? null : (isPt
     ? `60 segundos. 1 Bit a cada ${BOLHAS_POINTS_PER_BIT} sonhos, até ${BOLHAS_MAX_BITS}.`
@@ -202,9 +203,9 @@ export function BolhasGame({ language, evolutionStage, demoCharacterId, onExit, 
       <GameHeader
         title={title}
         language={language}
-        infoLabel={isPt ? 'Como se joga' : 'How to play'}
+        infoLabel={tx('Como se joga', 'How to play')}
         info={<><span style={{ display: 'block' }}>{sub}</span>{rule && <span style={{ display: 'block', marginTop: 6 }}>{rule}</span>}</>}
-        closeLabel={isPt ? 'Sair' : 'Exit'}
+        closeLabel={tx('Sair', 'Exit')}
         onClose={onExit}
         activity={phase === 'play'}
         exitConfirm={phase === 'play' && !calma ? gameExitConfirm(isPt, 'da rodada') : undefined}
@@ -221,7 +222,7 @@ export function BolhasGame({ language, evolutionStage, demoCharacterId, onExit, 
         </div>
       )}
 
-      <GameVisor height={120} scene={REFUGIO_SCENE_SUAVE} label={isPt ? 'Bolhas subindo' : 'Rising bubbles'}>
+      <GameVisor height={120} scene={REFUGIO_SCENE_SUAVE} label={tx('Bolhas subindo', 'Rising bubbles')}>
         <VisorSprite src={pet} size={64} data-visor-pet idle={!blowing && !reduced} hop={calma ? 0 : score} style={petStyle} />
         {phase === 'play' && bubbles.current.map(b => {
           const p = posOf(b, now);
@@ -232,7 +233,7 @@ export function BolhasGame({ language, evolutionStage, demoCharacterId, onExit, 
               key={b.id}
               type="button"
               data-bolha={b.kind}
-              aria-label={dream ? (isPt ? 'Sonho' : 'Dream') : (isPt ? 'Fiapo escuro' : 'Dark wisp')}
+              aria-label={dream ? tx('Sonho', 'Dream') : tx('Fiapo escuro', 'Dark wisp')}
               onClick={() => pop(b.id)}
               style={{
                 position: 'absolute', left: p.x + sway, top: p.y, width: BUBBLE, height: BUBBLE,
@@ -263,7 +264,7 @@ export function BolhasGame({ language, evolutionStage, demoCharacterId, onExit, 
       {phase === 'intro' && (
         <>
           <button type="button" onClick={begin} style={sm2Button('primary')} data-bolhas-start>
-            {isPt ? 'Começar' : 'Start'}
+            {tx('Começar', 'Start')}
           </button>
         </>
       )}
@@ -275,15 +276,15 @@ export function BolhasGame({ language, evolutionStage, demoCharacterId, onExit, 
           </p>
           <p style={phaseLine}>
             {earned > 0
-              ? <>{isPt ? 'Seu pet guarda os sonhos.' : 'Your pet keeps the dreams.'} <BitsAmount value={earned} sign="+" /></>
-              : (isPt ? 'Seu pet guarda os sonhos.' : 'Your pet keeps the dreams.')}
+              ? <>{tx('Seu pet guarda os sonhos.', 'Your pet keeps the dreams.')} <BitsAmount value={earned} sign="+" /></>
+              : tx('Seu pet guarda os sonhos.', 'Your pet keeps the dreams.')}
           </p>
           <div style={{ display: 'flex', gap: 8 }}>
             <button type="button" onClick={onExit} style={{ ...sm2Button('outline'), flex: 1, minWidth: 0, padding: '0 8px' }}>
-              {isPt ? 'Sair' : 'Exit'}
+              {tx('Sair', 'Exit')}
             </button>
             <button type="button" onClick={begin} style={{ ...sm2Button('primary'), flex: 1, minWidth: 0, padding: '0 8px' }} data-bolhas-again>
-              {isPt ? 'Jogar de novo' : 'Play again'}
+              {tx('Jogar de novo', 'Play again')}
             </button>
           </div>
         </>
@@ -291,7 +292,7 @@ export function BolhasGame({ language, evolutionStage, demoCharacterId, onExit, 
 
       {calma && (
         <button type="button" onClick={onExit} style={{ ...sm2Button('outline'), alignSelf: 'center' }} data-bolhas-exit>
-          {isPt ? 'Sair' : 'Exit'}
+          {tx('Sair', 'Exit')}
         </button>
       )}
     </GameRoot>

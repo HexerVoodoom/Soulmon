@@ -7,6 +7,7 @@ import { BitsReveal } from '../ui/BitsReveal';
 import { ATELIE_SCENE_SUAVE } from '../../utils/visorScenes';
 import { getSpriteForStage } from '../../utils/sprites';
 import { petScaleStyle } from '../../utils/spriteScale';
+import { tx } from '../../utils/i18n';
 import {
   REVIEW_MAX_CARDS, REVIEW_TEXT_MAX, addCard, editCard, removeCard, dueCards, answerCard,
   completeSession, type ReviewCard, type ReviewState,
@@ -71,9 +72,7 @@ export function RevisaoGame({
   const due = dueCards(review, todayKey);
   const sprite = getSpriteForStage(evolutionStage, demoCharacterId);
   const petScale = PET_SCALE_MINIGAME;
-  const explain = isPt
-    ? 'Revisar no intervalo certo ajuda a lembrar: o que você lembra volta mais tarde, o que não lembra volta amanhã.'
-    : 'Reviewing at the right interval helps you remember: what you remember comes back later, what you don’t comes back tomorrow.';
+  const explain = tx('Revisar no intervalo certo ajuda a lembrar: o que você lembra volta mais tarde, o que não lembra volta amanhã.', 'Reviewing at the right interval helps you remember: what you remember comes back later, what you don’t comes back tomorrow.');
 
   const openForm = (card?: ReviewCard) => {
     setEditingId(card?.id ?? null);
@@ -121,8 +120,8 @@ export function RevisaoGame({
     setRevealed(false);
   };
 
-  const title = isPt ? 'Revisão da Malha' : 'Mesh Review';
-  const closeLabel = isPt ? 'Sair' : 'Exit';
+  const title = tx('Revisão da Malha', 'Mesh Review');
+  const closeLabel = tx('Sair', 'Exit');
 
   const petVisor = (
     <GameVisor height={72} scene={ATELIE_SCENE_SUAVE}>
@@ -137,7 +136,7 @@ export function RevisaoGame({
         <GameHeader
           title={title}
           language={language}
-          infoLabel={isPt ? 'Como funciona a Revisão' : 'How Review works'}
+          infoLabel={tx('Como funciona a Revisão', 'How Review works')}
           info={explain}
           closeLabel={closeLabel}
           onClose={onExit}
@@ -146,7 +145,7 @@ export function RevisaoGame({
         {petVisor}
         <p role="status" data-revisao-due style={phaseTitle}>
           {due.length === 0
-            ? (isPt ? 'Nada para revisar hoje — volte amanhã, ou adicione cartões.' : 'Nothing to review today — come back tomorrow, or add cards.')
+            ? tx('Nada para revisar hoje — volte amanhã, ou adicione cartões.', 'Nothing to review today — come back tomorrow, or add cards.')
             : isPt
               ? `${due.length} ${due.length === 1 ? 'cartão' : 'cartões'} para hoje`
               : `${due.length} ${due.length === 1 ? 'card' : 'cards'} for today`}
@@ -154,11 +153,11 @@ export function RevisaoGame({
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           {due.length > 0 && (
             <button type="button" data-revisao-start onClick={start} style={sm2Button('primary')}>
-              {isPt ? 'Começar' : 'Start'}
+              {tx('Começar', 'Start')}
             </button>
           )}
           <button type="button" data-revisao-cards onClick={() => setScreen('list')} style={sm2Button('outline')}>
-            {isPt ? 'Meus cartões' : 'My cards'}
+            {tx('Meus cartões', 'My cards')}
           </button>
         </div>
       </GameRoot>
@@ -171,21 +170,21 @@ export function RevisaoGame({
     return (
       <GameRoot>
         <GameHeader
-          title={isPt ? 'Meus cartões' : 'My cards'}
+          title={tx('Meus cartões', 'My cards')}
           sub={isPt ? `${review.cards.length} de até ${REVIEW_MAX_CARDS}` : `${review.cards.length} of up to ${REVIEW_MAX_CARDS}`}
           closeLabel={closeLabel}
           onClose={onExit}
           onBack={() => setScreen('home')}
-          backLabel={isPt ? 'Voltar à Revisão' : 'Back to Review'}
+          backLabel={tx('Voltar à Revisão', 'Back to Review')}
         />
         {/* I3 (01/10/2026): o "Voltar" saiu daqui — é a seta acima do título. */}
         <button type="button" data-revisao-new disabled={full} onClick={() => openForm()} style={{ ...sm2Button('primary', full), width: '100%' }}>
-          {isPt ? 'Novo cartão' : 'New card'}
+          {tx('Novo cartão', 'New card')}
         </button>
-        {full && <p style={sm2Hint}>{isPt ? 'A pasta está cheia. Apague um cartão para abrir espaço.' : 'Your deck is full. Delete a card to make room.'}</p>}
+        {full && <p style={sm2Hint}>{tx('A pasta está cheia. Apague um cartão para abrir espaço.', 'Your deck is full. Delete a card to make room.')}</p>}
         {review.cards.length === 0 ? (
           <p style={phaseLine}>
-            {isPt ? 'Nenhum cartão ainda. Escreva uma pergunta e a resposta — o que você quiser lembrar.' : 'No cards yet. Write a question and its answer — anything you want to remember.'}
+            {tx('Nenhum cartão ainda. Escreva uma pergunta e a resposta — o que você quiser lembrar.', 'No cards yet. Write a question and its answer — anything you want to remember.')}
           </p>
         ) : (
           <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -195,26 +194,26 @@ export function RevisaoGame({
                 <p style={{ ...userText, color: 'var(--sm2-muted)' }}>{c.back}</p>
                 {confirmDelete === c.id ? (
                   <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
-                    <span style={{ ...sm2Text, flex: '1 1 100%' }}>{isPt ? 'Apagar este cartão?' : 'Delete this card?'}</span>
+                    <span style={{ ...sm2Text, flex: '1 1 100%' }}>{tx('Apagar este cartão?', 'Delete this card?')}</span>
                     <button
                       type="button"
                       data-revisao-delete-confirm
                       onClick={() => { onReviewChange(removeCard(review, c.id)); setConfirmDelete(null); }}
                       style={{ ...sm2Button('outline', false, 'sm', { wide: true }), flex: 1 }}
                     >
-                      {isPt ? 'Apagar' : 'Delete'}
+                      {tx('Apagar', 'Delete')}
                     </button>
                     <button type="button" onClick={() => setConfirmDelete(null)} style={{ ...sm2Button('quiet', false, 'sm', { wide: true }), flex: 1 }}>
-                      {isPt ? 'Cancelar' : 'Cancel'}
+                      {tx('Cancelar', 'Cancel')}
                     </button>
                   </div>
                 ) : (
                   <div style={{ display: 'flex', gap: 8 }}>
                     <button type="button" onClick={() => openForm(c)} style={sm2Button('ghost', false, 'sm')}>
-                      {isPt ? 'Editar' : 'Edit'}
+                      {tx('Editar', 'Edit')}
                     </button>
                     <button type="button" data-revisao-delete onClick={() => setConfirmDelete(c.id)} style={sm2Button('quiet', false, 'sm')}>
-                      {isPt ? 'Apagar' : 'Delete'}
+                      {tx('Apagar', 'Delete')}
                     </button>
                   </div>
                 )}
@@ -232,7 +231,7 @@ export function RevisaoGame({
     return (
       <GameRoot>
         <GameHeader
-          title={editingId ? (isPt ? 'Editar cartão' : 'Edit card') : (isPt ? 'Novo cartão' : 'New card')}
+          title={editingId ? tx('Editar cartão', 'Edit card') : tx('Novo cartão', 'New card')}
           closeLabel={closeLabel}
           onClose={onExit}
         />
@@ -241,21 +240,21 @@ export function RevisaoGame({
           style={{ display: 'flex', flexDirection: 'column', gap: 12 }}
         >
           <div>
-            <label htmlFor={frontId} style={sm2Label}>{isPt ? 'Pergunta (frente)' : 'Question (front)'}</label>
+            <label htmlFor={frontId} style={sm2Label}>{tx('Pergunta (frente)', 'Question (front)')}</label>
             <textarea id={frontId} data-revisao-front value={front} maxLength={REVIEW_TEXT_MAX} onChange={e => setFront(e.target.value)} style={areaStyle} />
             <p style={{ ...sm2Hint, textAlign: 'right' }} className="sm2-num">{front.length}/{REVIEW_TEXT_MAX}</p>
           </div>
           <div>
-            <label htmlFor={backId} style={sm2Label}>{isPt ? 'Resposta (verso)' : 'Answer (back)'}</label>
+            <label htmlFor={backId} style={sm2Label}>{tx('Resposta (verso)', 'Answer (back)')}</label>
             <textarea id={backId} data-revisao-back value={back} maxLength={REVIEW_TEXT_MAX} onChange={e => setBack(e.target.value)} style={areaStyle} />
             <p style={{ ...sm2Hint, textAlign: 'right' }} className="sm2-num">{back.length}/{REVIEW_TEXT_MAX}</p>
           </div>
           <div style={{ display: 'flex', gap: 8 }}>
             <button type="button" onClick={() => setScreen('list')} style={{ ...sm2Button('outline'), flex: 1, minWidth: 0 }}>
-              {isPt ? 'Cancelar' : 'Cancel'}
+              {tx('Cancelar', 'Cancel')}
             </button>
             <button type="submit" data-revisao-save disabled={!ok} style={{ ...sm2Button('primary', !ok), flex: 1, minWidth: 0 }}>
-              {isPt ? 'Salvar' : 'Save'}
+              {tx('Salvar', 'Save')}
             </button>
           </div>
         </form>
@@ -280,11 +279,11 @@ export function RevisaoGame({
         {petVisor}
         {card && (
           <div style={panel} aria-live="polite">
-            <p style={sm2Hint}>{isPt ? 'Seu Soulmon pergunta:' : 'Your Soulmon asks:'}</p>
+            <p style={sm2Hint}>{tx('Seu Soulmon pergunta:', 'Your Soulmon asks:')}</p>
             <p data-revisao-q style={{ ...userText, fontSize: 'var(--sm2-text-md)', fontWeight: 500 }}>{card.front}</p>
             {revealed && (
               <>
-                <p style={sm2Hint}>{isPt ? 'Resposta:' : 'Answer:'}</p>
+                <p style={sm2Hint}>{tx('Resposta:', 'Answer:')}</p>
                 <p data-revisao-a style={userText}>{card.back}</p>
               </>
             )}
@@ -292,16 +291,16 @@ export function RevisaoGame({
         )}
         {!revealed ? (
           <button type="button" data-revisao-reveal onClick={() => setRevealed(true)} style={sm2Button('primary')}>
-            {isPt ? 'Mostrar resposta' : 'Show answer'}
+            {tx('Mostrar resposta', 'Show answer')}
           </button>
         ) : (
           // Mesma tinta nos dois: "ainda não" é informação, não erro.
           <div style={{ display: 'flex', gap: 8 }}>
             <button type="button" data-revisao-yes onClick={() => answer(true)} style={{ ...sm2Button('outline'), flex: 1, minWidth: 0, padding: '0 8px' }}>
-              {isPt ? 'Lembrei' : 'I remembered'}
+              {tx('Lembrei', 'I remembered')}
             </button>
             <button type="button" data-revisao-no onClick={() => answer(false)} style={{ ...sm2Button('outline'), flex: 1, minWidth: 0, padding: '0 8px' }}>
-              {isPt ? 'Ainda não' : 'Not yet'}
+              {tx('Ainda não', 'Not yet')}
             </button>
           </div>
         )}
@@ -317,19 +316,19 @@ export function RevisaoGame({
         closeLabel={closeLabel}
         onClose={onExit}
         onBack={() => setScreen('home')}
-        backLabel={isPt ? 'Voltar à Revisão' : 'Back to Review'}
+        backLabel={tx('Voltar à Revisão', 'Back to Review')}
         language={language}
-        infoLabel={isPt ? 'Como funciona a Revisão' : 'How Review works'}
-        info={isPt ? 'O que você lembrou volta mais tarde; o resto volta amanhã.' : 'What you remembered comes back later; the rest comes back tomorrow.'}
+        infoLabel={tx('Como funciona a Revisão', 'How Review works')}
+        info={tx('O que você lembrou volta mais tarde; o resto volta amanhã.', 'What you remembered comes back later; the rest comes back tomorrow.')}
       />
       {petVisor}
       <div role="status" data-revisao-done style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-        <p style={phaseTitle}>{isPt ? 'Revisão feita.' : 'Review done.'}</p>
+        <p style={phaseTitle}>{tx('Revisão feita.', 'Review done.')}</p>
         {earned > 0 && <p style={phaseLine}><BitsReveal value={earned} /></p>}
       </div>
       {/* I3 (01/10/2026): o "Voltar" de baixo virou a seta acima do título. */}
       <button type="button" onClick={onExit} style={{ ...sm2Button('primary'), width: '100%' }}>
-        {isPt ? 'Sair' : 'Exit'}
+        {tx('Sair', 'Exit')}
       </button>
     </GameRoot>
   );
