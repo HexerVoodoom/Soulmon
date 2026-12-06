@@ -5208,3 +5208,6 @@ Perguntas e textos da pesquisa da Vesca (`surveyQuestions`, ids em paridade com 
 ### `src/utils/memberPack.ts`
 
 Entrega no save do pacote mensal da assinatura (`applyMemberPack`, uma vez por número de pacote).
+
+### `src/utils/driveConquista.ts`
+Conquistas do Drive em 4 degraus (S45, 06/12/2026): `DRIVE_DEGRAUS` (simples 20, duplos 190, triplos 44, todos 273), `driveDegrausAbertos(defeatedElements)` e `driveChavesPagaveis` (os que pagam Créditos: `drive-1` = 10, `drive-2` = 15). Só deriva; quem decide e paga é o servidor (`functions/api/_conquistaCreditos.js`). Cliente: `claimConquistaCreditos` em `utils/entitlements.ts`, chamado por um efeito do `App.tsx`.
