@@ -133,7 +133,7 @@ function criarLoginGoogle(dep) {
         porta = servidor.address().port;
         timer = agendar(() => terminar({ error: 'timeout' }), prazo);
         try {
-          abrir(`${base}/desktop-login?port=${porta}&state=${state}`);
+          Promise.resolve(abrir(`${base}/desktop-login?port=${porta}&state=${state}`)).catch(() => terminar({ error: 'navegador' }));
         } catch {
           terminar({ error: 'navegador' });
         }
