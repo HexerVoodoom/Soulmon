@@ -63,3 +63,14 @@ describe('save.js — pesadelos (ciclo do sonho bom)', () => {
     expect(JSON.parse(e.store.get(ID)).nightmares).toBeUndefined();
   });
 });
+
+describe('outcomes: só "<dia>|dream" e "<dia>|nightmare" passam (cliente e servidor)', () => {
+  const raw = { outcomes: ['d1|dream', 'd2|nightmare', 'd3|x', 'dream', 'nightmare', 'd4|dreamy', ''] };
+  const bons = ['d1|dream', 'd2|nightmare'];
+  it('o servidor rejeita "d3|x", sem barra e sufixo torto', () => {
+    expect(sanitizeNightmares(raw).outcomes).toEqual(bons);
+  });
+  it('o cliente rejeita o mesmo', () => {
+    expect(sanitizeNightmareState(raw).outcomes).toEqual(bons);
+  });
+});
