@@ -5,7 +5,8 @@
  * media o deslize contra um ponto velho e disparava uma esquiva que o dedo nunca fez.
  */
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render, fireEvent, cleanup } from '@testing-library/react';
+import { fireEvent, cleanup } from '@testing-library/react';
+import { render } from '../../test/renderTx';
 import { TorcidaLayer } from './TorcidaKit';
 
 afterEach(cleanup);

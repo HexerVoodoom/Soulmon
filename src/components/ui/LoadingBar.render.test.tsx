@@ -4,7 +4,8 @@
  * some ao terminar, a11y e sem componentes paralelos.
  */
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
-import { render, screen, cleanup, act } from '@testing-library/react';
+import { screen, cleanup, act } from '@testing-library/react';
+import { render } from '../../test/renderTx';
 import { installDomGlobals } from '../../test/renderEnv';
 import { LoadingBar, SIMULATED_CEILING, simulatedStep, steppedStep } from './LoadingBar';
 

@@ -1,6 +1,8 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, act, cleanup, fireEvent } from '@testing-library/react';
+import { screen, act, cleanup, fireEvent } from '@testing-library/react';
+import { render } from '../../test/renderTx';
+import { setTxLanguage } from '../../utils/i18n';
 import { lazy, Suspense, type ReactElement } from 'react';
 import { LoadingComDicas, SeguraMinimo, LIMIAR_DICAS_MS, resetarLoadingComDicas } from './LoadingComDicas';
 import { MINIMO_LOADING_MS } from '../../utils/loadingMinimo';
@@ -77,6 +79,7 @@ describe('LoadingComDicas — só em carregamento longo', () => {
 describe('mínimo de 2 s na tela (dono, 30/11/2026)', () => {
   const passaAsync = (ms: number) => act(async () => { await vi.advanceTimersByTimeAsync(ms); });
   const montar = (chegaEm: number) => {
+    setTxLanguage('pt-BR'); // o idioma está no fallback, fora do alcance do render
     const Conteudo = lazy(() => new Promise<{ default: () => ReactElement }>(r => setTimeout(() => r({ default: () => <p>pronto</p> }), chegaEm)));
     render(<Suspense fallback={<LoadingComDicas language="pt-BR" />}><Conteudo /><SeguraMinimo /></Suspense>);
   };

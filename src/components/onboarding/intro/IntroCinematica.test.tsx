@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
-import { render, screen, fireEvent, cleanup, act } from '@testing-library/react';
+import { screen, fireEvent, cleanup, act } from '@testing-library/react';
+import { render } from '../../../test/renderTx';
 import { IntroCinematica, deveTocarIntro, introVista } from './IntroCinematica';
 import { PLANOS_INTRO } from './copy';
 import { SLOTS_REAIS } from '../sequencia/slotsReais';

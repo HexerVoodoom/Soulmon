@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, fireEvent, render } from '@testing-library/react';
+import { act, cleanup, fireEvent } from '@testing-library/react';
+import { render } from '../../test/renderTx';
 import { ResultExtrasContext } from './ResultExtrasContext';
 import { ResultScreen, RESULT_FINAL_STEP, formatResultTime, type ResultScreenProps } from './ResultScreen';
 

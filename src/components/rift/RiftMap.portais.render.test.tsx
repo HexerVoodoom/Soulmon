@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 // Portais e indicador do mapa do Rift (REGISTRO §471).
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, fireEvent, render } from '@testing-library/react';
+import { act, cleanup, fireEvent } from '@testing-library/react';
+import { render } from '../../test/renderTx';
 import { RiftMap } from './RiftMap';
 import { riftScrollTopFor, type RiftMapSave } from '../../utils/riftMap';
 

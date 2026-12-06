@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect } from 'vitest';
-import { render, within } from '@testing-library/react';
+import { within } from '@testing-library/react';
+import { render } from '../../test/renderTx';
 import { FormasAlternativasSheet } from './FormasAlternativasSheet';
 
 describe('FormasAlternativasSheet: nome da variante', () => {

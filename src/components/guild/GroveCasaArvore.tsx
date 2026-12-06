@@ -10,6 +10,7 @@ import type { Language } from '../../utils/i18n';
 import { InfoTip } from '../ui/InfoTip';
 import { EvoBar } from '../evolution/EvoBar';
 import { sm2Hint } from '../form/FormKit';
+import { tx } from '../../utils/i18n';
 
 export function GroveCasaArvore({ language, casa }: { language: Language; casa: NonNullable<GuildView['casa']> }) {
   const t = (k: GuildKey, v?: Record<string, string | number>) => guildText(language, k, v);
@@ -30,7 +31,7 @@ export function GroveCasaArvore({ language, casa }: { language: Language; casa: 
         </>
       )}
       {proximo && <p className="sm2-grove-line" style={{ margin: 0 }} data-grove-casa-perto>{t('guild.casa.perto', { estagio: proximo })}</p>}
-      <InfoTip language={language} label={isPt ? 'Como a árvore cresce' : 'How the tree grows'} style={{ minHeight: 28 }}>{t('guild.casa.regra')}</InfoTip>
+      <InfoTip language={language} label={tx('Como a árvore cresce', 'How the tree grows')} style={{ minHeight: 28 }}>{t('guild.casa.regra')}</InfoTip>
     </section>
   );
 }

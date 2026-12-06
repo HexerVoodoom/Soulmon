@@ -21,6 +21,7 @@ import { InfoTip } from '../ui/InfoTip';
 import { decorName, rewardText, useClaBuilding, type ClaSalaProps } from './claUi';
 
 import { sm2Button } from '../form/FormKit';
+import { tx } from '../../utils/i18n';
 export const PRACA_VISOR_HEIGHT = 150;
 const W = 320;
 const H = PRACA_VISOR_HEIGHT;
@@ -127,7 +128,7 @@ export function SalaPraca({ saveId, language, t, guild, tz, reducedMotion, onRew
           <PracaVisor stage={guild.bosque.stage} slots={view.slots} hasGift={view.gifts.length > 0} reducedMotion={reducedMotion} label={t('guild.praca.aria')} />
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4 }}>
             <h3 className="sm2-grove-stage" style={{ margin: 0 }}>{t('guild.praca.titulo')}</h3>
-            <InfoTip language={language} label={language === 'pt-BR' ? 'Como funciona a praça' : 'How the square works'} align="right" style={{ marginRight: -8 }}>{t('guild.praca.regra')}</InfoTip>
+            <InfoTip language={language} label={tx('Como funciona a praça', 'How the square works')} align="right" style={{ marginRight: -8 }}>{t('guild.praca.regra')}</InfoTip>
           </div>
           {erro && <p role="alert" className="sm2-lib-alert" data-praca-erro>{t('guild.cla.erro')}</p>}
 

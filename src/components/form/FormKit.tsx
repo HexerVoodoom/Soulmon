@@ -7,7 +7,7 @@ import { ModalFrame } from '../ui/ModalFrame';
 import { useMolduraAtiva } from '../../contexts/UiSkinContext';
 import { SheetFrame, MOLDURA_HOME_DIALOGOS, MOLDURA_HOME_FOLHAS } from '../ui/SheetFrame';
 import { InfoTip, ModalInfo, ModalInfoSlotProvider, useModalInfoSlot } from '../ui/InfoTip';
-import { resolveLanguage, type Language } from '../../utils/i18n';
+import { resolveLanguage, type Language, tx } from '../../utils/i18n';
 import { useDialogA11y } from '../../hooks/useDialogA11y';
 import { useModalArea } from '../ui/ModalFrame';
 import { readLocal } from '../../utils/safeStorage';
@@ -564,7 +564,7 @@ export function ModalSheet({
             {onBack ? <BackArrow icon="arrow_back" onClick={onBack} language={language} style={{ margin: '0 0 0 -10px' }} /> : null}
             <h2 id={tituloId} className="sm2-popup-titulo" data-popup-titulo>{titleNode ?? title}</h2>
             {closeSide !== 'none' && !onBack && (
-              <button type="button" className="sm2-popup-fechar" onClick={onClose} aria-label={isPt ? 'Fechar' : 'Close'}>
+              <button type="button" className="sm2-popup-fechar" onClick={onClose} aria-label={tx('Fechar', 'Close')}>
                 <Icon name="close" size={24} tone="inherit" />
               </button>
             )}
@@ -587,7 +587,7 @@ export function ModalSheet({
               type="button"
               data-fechar
               onClick={onClose}
-              aria-label={isPt ? 'Fechar' : 'Close'}
+              aria-label={tx('Fechar', 'Close')}
               style={{
                 width: 44, height: 44, display: 'flex', alignItems: 'center', justifyContent: 'center',
                 background: 'none', border: 'none', cursor: 'pointer',
@@ -795,7 +795,7 @@ export function ActionRow({
   // visualmente escondido (mesmo padrão do banner de Termos, A3 de 21/09).
   const externo = !!href && !href.startsWith('mailto:');
   const pt = (language ?? resolveLanguage(readLocal(STORAGE_KEYS.LANGUAGE))) === 'pt-BR';
-  const novaAba = pt ? '(abre em nova aba)' : '(opens in a new tab)';
+  const novaAba = tx('(abre em nova aba)', '(opens in a new tab)');
   const inner = (
     <>
       {icon}

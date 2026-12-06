@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffe
 import { createPortal } from 'react-dom';
 import { Icon } from './Icon';
 import { useBackLayer } from '../../utils/backStack';
+import { tx } from '../../utils/i18n';
 
 /** Garante área de toque ≥ 44 sem mudar o espaço que o "i" ocupa no layout (padding + margem negativa iguais). */
 export function alvo44(style: CSSProperties | undefined): CSSProperties {
@@ -242,7 +243,7 @@ export function ModalInfoSlotProvider({ slot, bare, inherit = false, children }:
   const first = list[0];
   const isPt = first?.language === 'pt-BR';
   const trigger = effSlot && first && covered === 0 ? createPortal(
-    <InfoTipBase bare={effBare} language={first.language} align="right" label={list.length === 1 ? first.label : (isPt ? 'Informações' : 'Info')}>
+    <InfoTipBase bare={effBare} language={first.language} align="right" label={list.length === 1 ? first.label : tx('Informações', 'Info')}>
       {list.length === 1 ? first.node : list.map((e, i) => <InfoTipSection key={i} title={e.label} last={i === list.length - 1}>{e.node}</InfoTipSection>)}
     </InfoTipBase>,
     effSlot,

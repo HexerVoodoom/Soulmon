@@ -16,6 +16,7 @@ import { ALT_ORIGINAL, formaTemAlternativas, ocultasDaForma, TEXTO_POCAO, type F
 import { ALL_ELEMENT_IDS } from '../../utils/elementDex';
 import { CURATED_ELEMENT_IDS } from '../../utils/elementosCurados';
 import { elementoNomeDe } from '../../utils/soulProfile/ficha/elementoNome';
+import { tx } from '../../utils/i18n';
 
 export interface FormaAltItem {
   elemento: string;
@@ -45,13 +46,13 @@ export function FormasAlternativasSheet({ isPt, formId, nomeDaForma, nomeDoEstag
   const ocultas = ocultasDaForma(formasAlt, formId, new Set([...ALL_ELEMENT_IDS, ...CURATED_ELEMENT_IDS]).size);
   const equipadaEf = equipada ?? itens[0]?.elemento;
   const [elemento, setElemento] = useState<string | null>(null);
-  const nomeEl = (el: string) => (el === ALT_ORIGINAL || el === '__atual' ? (isPt ? 'Original' : 'Original') : (isPt ? elementoNomeDe(el).pt : elementoNomeDe(el).en));
-  const fraseModo = modo === 'degenerar' ? (isPt ? 'Degenerar para…' : 'Degenerate to…') : (isPt ? 'Formas alternativas' : 'Alternate forms');
+  const nomeEl = (el: string) => (el === ALT_ORIGINAL || el === '__atual' ? tx('Original', 'Original') : (isPt ? elementoNomeDe(el).pt : elementoNomeDe(el).en));
+  const fraseModo = modo === 'degenerar' ? tx('Degenerar para…', 'Degenerate to…') : tx('Formas alternativas', 'Alternate forms');
   const titulo = nomeDoEstagio || fraseModo;
   /* A ficha do elemento, a mesma do Drive (spec 24.6), TOMA o lugar do diálogo: empilhar as duas camadas abria a ficha atrás na pele com moldura. Destrancados aqui = os das formas vividas. */
   if (elemento) return <ElementModal sobreTelas id={elemento} unlocked={new Set(itens.map(i => i.elemento))} isPt={isPt} onClose={() => setElemento(null)} />;
   return (
-    <RitualDialog label={titulo} title={titulo} onClose={onClose} zIndex={130} maxWidth={360} closeLabel={isPt ? 'Fechar' : 'Close'} closeOnBackdrop>
+    <RitualDialog label={titulo} title={titulo} onClose={onClose} zIndex={130} maxWidth={360} closeLabel={tx('Fechar', 'Close')} closeOnBackdrop>
       <div data-testid="sm-formas-alt" style={{ display: 'flex', flexDirection: 'column', gap: 12, maxHeight: '70vh', overflowY: 'auto', overflowX: 'hidden', paddingInline: 4 }}>
         <div>
           {/* O estágio mora na PLACA (title); aqui só o subtítulo, sem repetir o título. */}
@@ -71,23 +72,23 @@ export function FormasAlternativasSheet({ isPt, formId, nomeDaForma, nomeDoEstag
                   {it.elemento === ALT_ORIGINAL || it.elemento === '__atual' ? nomeDaForma : `${nomeDaForma} ${nomeEl(it.elemento)}`}
                 </p>
                 <p style={{ ...sm2Hint, margin: 0, display: 'flex', alignItems: 'center', gap: 4 }} data-testid="sm-forma-alt-elemento">
-                  {it.elemento !== ALT_ORIGINAL && it.elemento !== '__atual' && <button type="button" data-forma-alt-element-open={it.elemento} aria-haspopup="dialog" aria-label={`${isPt ? 'Ver o elemento' : 'See element'}: ${nomeEl(it.elemento)}`} onClick={() => setElemento(it.elemento)}
+                  {it.elemento !== ALT_ORIGINAL && it.elemento !== '__atual' && <button type="button" data-forma-alt-element-open={it.elemento} aria-haspopup="dialog" aria-label={`${tx('Ver o elemento', 'See element')}: ${nomeEl(it.elemento)}`} onClick={() => setElemento(it.elemento)}
                     style={{ width: 44, height: 44, flex: 'none', padding: 0, background: 'none', border: 0, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><ElementIcon id={it.elemento} size={24} /></button>}
                   <span>{nomeEl(it.elemento)}</span>
                 </p>
-                {!it.sprite && <p style={{ ...sm2Hint, margin: 0 }}>{isPt ? 'sendo desenhada…' : 'being drawn…'}</p>}
+                {!it.sprite && <p style={{ ...sm2Hint, margin: 0 }}>{tx('sendo desenhada…', 'being drawn…')}</p>}
               </div>
               {modo === 'ver' ? null : eq
-                ? <span style={{ ...sm2Hint, color: 'var(--sm2-primary-ink)', fontWeight: 600 }}>{isPt ? 'EQUIPADA' : 'EQUIPPED'}</span>
+                ? <span style={{ ...sm2Hint, color: 'var(--sm2-primary-ink)', fontWeight: 600 }}>{tx('EQUIPADA', 'EQUIPPED')}</span>
                 : modo === 'degenerar'
-                  ? <button type="button" onClick={() => onEquip(it.elemento)} style={{ ...sm2Button('outline', false, 'sm'), padding: '0 var(--sm2-space-3)', whiteSpace: 'nowrap', flex: 'none' }}>{isPt ? 'Degenerar' : 'Degenerate'}</button>
-                  : <button type="button" onClick={() => onEquip(it.elemento)} style={{ ...sm2Button('outline', false, 'sm'), padding: '0 var(--sm2-space-3)', whiteSpace: 'nowrap', flex: 'none' }}>{ehAtual ? (isPt ? 'Equipar' : 'Equip') : (isPt ? 'Trocar forma' : 'Switch form')}</button>}
+                  ? <button type="button" onClick={() => onEquip(it.elemento)} style={{ ...sm2Button('outline', false, 'sm'), padding: '0 var(--sm2-space-3)', whiteSpace: 'nowrap', flex: 'none' }}>{tx('Degenerar', 'Degenerate')}</button>
+                  : <button type="button" onClick={() => onEquip(it.elemento)} style={{ ...sm2Button('outline', false, 'sm'), padding: '0 var(--sm2-space-3)', whiteSpace: 'nowrap', flex: 'none' }}>{ehAtual ? tx('Equipar', 'Equip') : tx('Trocar forma', 'Switch form')}</button>}
             </div>
           );
         })}
         {Array.from({ length: ocultas }, (_, i) => (
           <div key={`oculta-${i}`} style={{ display: 'flex', gap: 12, alignItems: 'center' }} data-testid="sm-forma-alt-oculta">
-            <SoulNode slot={slotDaForma(formId)} visual="locked" label={isPt ? 'Forma oculta' : 'Hidden form'} title={isPt ? 'Forma oculta' : 'Hidden form'} />
+            <SoulNode slot={slotDaForma(formId)} visual="locked" label={tx('Forma oculta', 'Hidden form')} title={tx('Forma oculta', 'Hidden form')} />
             <p style={{ ...sm2Text, margin: 0, color: 'var(--sm2-muted)' }}>???</p>
           </div>
         ))}

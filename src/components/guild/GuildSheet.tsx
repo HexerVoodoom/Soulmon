@@ -109,6 +109,7 @@ import { useRequireAwake } from '../WakeToEnter';
 
 import { sm2Button } from '../form/FormKit';
 import { formatarHora, localeAtivo } from '../../utils/formato';
+import { tx } from '../../utils/i18n';
 interface GuildSheetProps {
   saveId: string;
   language: Language;
@@ -931,10 +932,10 @@ export function GuildSheet({ saveId, language, metaDoDiaCumprida, fioGoal, pende
           onConfirm={() => setSairEtapa(2)}
           language={language}
           destructive
-          title={language === 'pt-BR' ? 'Sair do clã?' : 'Leave the clan?'}
+          title={tx('Sair do clã?', 'Leave the clan?')}
           message={language === 'pt-BR' ? `Você vai deixar ${g.name}.` : `You are about to leave ${g.name}.`}
-          cancelLabel={language === 'pt-BR' ? 'Ficar' : 'Stay'}
-          confirmLabel={language === 'pt-BR' ? 'Sair' : 'Leave'}
+          cancelLabel={tx('Ficar', 'Stay')}
+          confirmLabel={tx('Sair', 'Leave')}
         />
         <ConfirmDialog
           isOpen={sairEtapa === 2}
@@ -950,16 +951,12 @@ export function GuildSheet({ saveId, language, metaDoDiaCumprida, fioGoal, pende
           }}
           language={language}
           destructive
-          title={language === 'pt-BR' ? 'Tem certeza mesmo?' : 'Are you really sure?'}
+          title={tx('Tem certeza mesmo?', 'Are you really sure?')}
           message={g.size <= 1
-            ? (language === 'pt-BR'
-              ? 'Você é o ÚNICO membro. Ao sair, o clã é apagado para sempre, com tudo o que foi doado a ele. Não dá para desfazer nem voltar.'
-              : 'You are the ONLY member. Leaving deletes the clan forever, with everything donated to it. This cannot be undone.')
-            : (language === 'pt-BR'
-              ? 'Para voltar, vai precisar do código do clã de novo.'
-              : 'To come back you will need the clan code again.')}
-          cancelLabel={language === 'pt-BR' ? 'Ficar' : 'Stay'}
-          confirmLabel={g.size <= 1 ? (language === 'pt-BR' ? 'Apagar e sair' : 'Delete and leave') : (language === 'pt-BR' ? 'Sair do clã' : 'Leave clan')}
+            ? tx('Você é o ÚNICO membro. Ao sair, o clã é apagado para sempre, com tudo o que foi doado a ele. Não dá para desfazer nem voltar.', 'You are the ONLY member. Leaving deletes the clan forever, with everything donated to it. This cannot be undone.')
+            : tx('Para voltar, vai precisar do código do clã de novo.', 'To come back you will need the clan code again.')}
+          cancelLabel={tx('Ficar', 'Stay')}
+          confirmLabel={g.size <= 1 ? tx('Apagar e sair', 'Delete and leave') : tx('Sair do clã', 'Leave clan')}
         />
       </>
     );
@@ -1027,7 +1024,7 @@ function SalaGuerra({ guild, t, language, war, hoje, ocupado, mySprite, reducedM
       <GuerraVisor guild={guild} mySprite={mySprite} enemyCount={enemyCount} reducedMotion={reducedMotion} label={t('guild.aria.guerra')} />
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4 }}>
         <h3 className="sm2-grove-stage" style={{ margin: 0 }}>{t('guild.guerra.titulo')}</h3>
-        <InfoTip language={language} label={isPt ? 'Como funciona a guerra' : 'How the war works'} align="right" style={{ marginRight: -8 }}>{t('guild.guerra.regra')}</InfoTip>
+        <InfoTip language={language} label={tx('Como funciona a guerra', 'How the war works')} align="right" style={{ marginRight: -8 }}>{t('guild.guerra.regra')}</InfoTip>
       </div>
       {war.last && (
         <>
@@ -1043,7 +1040,7 @@ function SalaGuerra({ guild, t, language, war, hoje, ocupado, mySprite, reducedM
           </p>
           <button type="button" data-guerra-assistir disabled={ocupado} onClick={onAssistir} style={{ ...sm2Button('outline', ocupado, 'sm', { wide: true }), width: '100%' }}>
             <Icon name="swords" size={20} />
-            {isPt ? 'Assistir combate' : 'Watch Battle'}
+            {tx('Assistir combate', 'Watch Battle')}
           </button>
         </>
       )}
@@ -1330,7 +1327,7 @@ function SalaFeira({ guild, tz, t, language, ocupado, reducedMotion, resgate, re
           Honra) saiu da sala e mora atrás do "?" ao lado do nome do fenômeno. */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4 }}>
         <h3 className="sm2-grove-stage" data-feira-fenomeno style={{ margin: 0 }}>{nome}</h3>
-        <InfoTip language={language} label={missao ? (language === 'pt-BR' ? 'Como funciona a missão' : 'How the mission works') : (language === 'pt-BR' ? 'Como funciona a Feira' : 'How the Fair works')} align="right" style={{ marginRight: -8 }}>
+        <InfoTip language={language} label={missao ? tx('Como funciona a missão', 'How the mission works') : tx('Como funciona a Feira', 'How the Fair works')} align="right" style={{ marginRight: -8 }}>
           {missao && <span data-missao-regra style={{ display: 'block' }}>{t('guild.missao.regra')}</span>}
           <span data-feira-legenda style={{ display: 'block', marginTop: missao ? 6 : 0 }}>{t('guild.feira.legenda')}</span>
           {!missao && <span data-feira-como style={{ display: 'block', marginTop: 6 }}>{t('guild.feira.como')}</span>}

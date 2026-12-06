@@ -1,6 +1,7 @@
 /** @vitest-environment jsdom */
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render, fireEvent, cleanup } from '@testing-library/react';
+import { fireEvent, cleanup } from '@testing-library/react';
+import { render } from '../../test/renderTx';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { GroveVisor, SLOTS_X, ESCALA_CENA, CLAREIRAS, CENA_W, CENA_H, SPRITES, OCUPACAO_COMPLETA, CRIATURA_Y, chaoY, kSprite, alturaCaixa } from './GroveVisor';

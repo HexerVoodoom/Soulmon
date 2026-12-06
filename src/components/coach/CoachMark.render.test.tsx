@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { act, cleanup, fireEvent, render } from '@testing-library/react';
+import { act, cleanup, fireEvent } from '@testing-library/react';
+import { render } from '../../test/renderTx';
 import { CoachMark, type CoachMarkProps } from './CoachMark';
 import { HomeCoach } from './HomeCoach';
 import { HOME_COACH_STEPS } from '../../utils/homeCoach';

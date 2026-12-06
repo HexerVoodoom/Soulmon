@@ -15,6 +15,7 @@ import { CHEER } from '../../utils/combate/specials';
 import { BOSS_ROSTER, bossArt, bossText } from '../../data/bossRoster';
 import type { BossFightMe } from './BossFightScreen';
 import type { Language } from '../../utils/i18n';
+import { tx } from '../../utils/i18n';
 
 /** A janela do golpe, em s (o mesmo `FIGHT_SECONDS` do servidor): fora dela os toques não valem. */
 export const BOSS_CHEER_SECONDS = 30;
@@ -60,17 +61,17 @@ export function BossCheerPrelude({ language, bossId, level, poolPct, me, busy, o
       <div data-boss-cheer style={{ display: 'contents' }} />
       <BattleStage
         me={meF} foes={[foe]} action={null} hit={[]}
-        title={isPt ? 'Chefe da Feira' : 'Fair boss'}
-        closeLabel={isPt ? 'Ir sem torcer' : 'Go without cheering'}
+        title={tx('Chefe da Feira', 'Fair boss')}
+        closeLabel={tx('Ir sem torcer', 'Go without cheering')}
         onClose={go}
         isPt={isPt}
         boss={{ poolPct, name: text.name, levelLabel: isPt ? `Nv ${level}` : `Lv ${level}` }}
       >
         <p data-boss-cheer-hint style={{ position: 'absolute', left: 16, right: 16, bottom: 72, margin: 0, textAlign: 'center', color: 'var(--sm2-viewport-ink)', textShadow: '0 1px 2px rgba(0,0,0,.9)', pointerEvents: 'none' }}>
-          {isPt ? 'Toque na tela para torcer pelo seu Soulmon!' : 'Tap the screen to cheer your Soulmon on!'}
+          {tx('Toque na tela para torcer pelo seu Soulmon!', 'Tap the screen to cheer your Soulmon on!')}
         </p>
         <button type="button" data-boss-cheer-go disabled={busy} onClick={go} style={{ ...sm2Button('primary', !!busy), position: 'absolute', left: 16, right: 16, bottom: 16, zIndex: 6, pointerEvents: 'auto', minHeight: 44 }}>
-          {isPt ? 'Ir!' : 'Go!'}
+          {tx('Ir!', 'Go!')}
         </button>
       </BattleStage>
     </TorcidaLayer>
