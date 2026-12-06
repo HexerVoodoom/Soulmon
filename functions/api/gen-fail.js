@@ -68,7 +68,7 @@ async function onPost({ request, env }) {
   if (!auth.ok) return json({ error: auth.reason || 'forbidden' }, auth.status || 403);
   const store = kv(env);
   if (!store) return json({ error: 'Unavailable' }, 503);
-  const key = genFailKey(id, relato.forma);
+  const key = genFailKey(id, String(relato.forma));
 
   if (relato.ok) {
     await store.delete(key);

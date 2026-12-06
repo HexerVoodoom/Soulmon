@@ -25,8 +25,13 @@ export function corpoDoRelato(formId: string, tipo: string, falhas: number): Rec
   return { forma: formId, estagio, tipo, falhas, versaoApp: versaoApp(), plataforma: plataforma() };
 }
 
-const enviar = (corpo: Record<string, unknown>) =>
-  aiFetch('/api/gen-fail', corpo, { signal: AbortSignal.timeout?.(15_000) }).then(() => undefined, () => undefined);
+// Chaves literais (não spread) para `ia.camposEnviados.contract.test.ts` poder verificar a lista; `undefined` some no JSON.
+const enviar = (c: Record<string, unknown>) =>
+  aiFetch(
+    '/api/gen-fail',
+    { forma: c.forma, estagio: c.estagio, tipo: c.tipo, falhas: c.falhas, versaoApp: c.versaoApp, plataforma: c.plataforma, ok: c.ok },
+    { signal: AbortSignal.timeout?.(15_000) },
+  ).then(() => undefined, () => undefined);
 
 /** A forma-destino do cristal está demorando (2ª falha em diante). */
 export function relatarFalhaGeracao(formId: string, tipo: string, falhas: number): Promise<void> {
