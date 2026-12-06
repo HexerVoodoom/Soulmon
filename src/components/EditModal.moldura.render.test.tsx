@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/** Editar hábito e Editar tarefa: MESMA moldura dono + fundo vazio da Nova tarefa/Novo hábito. */
+/** Editar hábito e Editar tarefa: o MESMO pop-up CENTRAL (título inline, fundo vazio) da Nova tarefa/Novo hábito (SPEC-v4, 06/12/2026). */
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { cleanup } from '@testing-library/react';
 import { EditModal } from './EditModal';
@@ -14,12 +14,12 @@ const tar = { id: 't1', name: 'Pagar conta', category: 'Health', emoji: '💪', 
 function confere(titulo: string) {
   const m = document.querySelector("[data-moldura-modal]") as HTMLElement;
   expect(m).toBeTruthy();
-  expect(m.className).toContain('sm2-moldura-modal--dono');
-  expect(m.className).toContain('sm2-moldura-modal--vazio');
+  expect(m.className).toContain('sm2-moldura-modal--titulo-inline');
+  expect(m.className).toContain('sm2-moldura-modal--cristal');
   expect(m.className).not.toContain('sm2-moldura-modal--pedra');
   expect(m.getAttribute('data-moldura-fundo')).toBe('vazio');
-  expect(m.querySelector('.sm2-moldura-modal__titulo')?.textContent).toBe(titulo);
-  expect(m.querySelector('.sm2-moldura-dono__fechar')).toBeTruthy();
+  expect(m.querySelector('[data-popup-titulo]')?.textContent).toBe(titulo);
+  expect(m.querySelector('.sm2-popup-fechar')).toBeTruthy();
   expect(m.querySelector('.sm2-nova-corpo')).toBeTruthy();
 }
 

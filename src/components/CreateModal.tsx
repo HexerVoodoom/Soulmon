@@ -13,10 +13,11 @@ import { Language, useTranslation, tx } from '../utils/i18n';
 import { WEEKDAY_INDEXES, weekdayFull, weekdayShort } from '../utils/weekdays';
 import { ROUTINE_PRESETS, presetDeRotina, type RoutinePreset } from '../types/taskModel';
 import {
-  CheckRow, Chip, Field, ModalSheet, Segment, sm2Button, sm2Hint, sm2Label,
+  CheckRow, Chip, Field, ModalSheet, Segment, sm2Button, sm2Hint, sm2Label, sm2Text,
 } from './form/FormKit';
 import { DaySquares, type WeekDay } from './DaySquares';
 import { TipoIcon } from './TipoIcon';
+import { CaixaAbertaContext, type CaixaAberta } from './caixaAberta';
 import {
   useItemForm, useHabitSchedule, anchorSentence, todayIso, chaveDoItem,
   type Step, type ScheduleKind, type ItemFormInitialData,
@@ -624,6 +625,14 @@ export function CreateModal({ isOpen, initialKind = 'habit', onClose, onSaveTask
     openSteps: tx('Adicionar passos', 'Add steps'),
   };
 
+  // Editar: UMA caixa aberta por vez (o passo do nível ou o "Excluir?"); a que abre fecha a outra (SPEC-v4, Wireframe C).
+  const [caixa, setCaixa] = useState<CaixaAberta>(null);
+  const passoAberto = caixa === 'passo';
+  const motivoRef = useRef<HTMLParagraphElement>(null);
+  const excluirRef = useRef<HTMLParagraphElement>(null);
+  useEffect(() => { if (caixa === 'excluir') excluirRef.current?.focus(); }, [caixa]);
+  const salvarBloqueado = !name.trim() || quandoInvalido || isBlocked;
+
   const footer = (
     <>
       {/* O botão desabilitado explica o limite, mas não oferece a saída —
@@ -638,10 +647,11 @@ export function CreateModal({ isOpen, initialKind = 'habit', onClose, onSaveTask
         {/* Save com 1.4 do Cancel (canvas): o primário é o único e é o maior. */}
         <button
           type="button"
-          onClick={handleSave}
-          disabled={!name.trim() || quandoInvalido || isBlocked}
-          style={{ ...sm2Button('primary', !name.trim() || quandoInvalido || isBlocked), flex: 1.4 }}
-          aria-describedby={isAtCap ? 'sm-create-cap-hint' : undefined}
+          onClick={passoAberto ? () => motivoRef.current?.focus() : handleSave}
+          disabled={salvarBloqueado}
+          aria-disabled={passoAberto || undefined}
+          style={{ ...sm2Button('primary', salvarBloqueado || passoAberto), flex: 1.4 }}
+          aria-describedby={passoAberto ? 'sm-create-passo-motivo' : isAtCap ? 'sm-create-cap-hint' : undefined}
         >
           {isAtCap ? txt.limitReached : txt.save}
         </button>
@@ -652,6 +662,11 @@ export function CreateModal({ isOpen, initialKind = 'habit', onClose, onSaveTask
           style={{ ...sm2Button('quiet'), width: '100%', marginTop: 8, color: 'var(--sm2-danger-ink)' }}>
           {tx('Excluir', 'Delete')}
         </button>
+      )}
+      {passoAberto && (
+        <p id="sm-create-passo-motivo" ref={motivoRef} tabIndex={-1} data-create-passo-motivo style={{ ...sm2Hint, margin: '8px 0 0', outline: 'none' }}>
+          {tx('Salve ou cancele o passo para continuar.', 'Save or cancel the step to continue.')}
+        </p>
       )}
       {isAtCap && (
         <p id="sm-create-cap-hint" data-create-cap-hint style={{ ...sm2Hint, margin: '8px 0 0' }}>
@@ -665,17 +680,20 @@ export function CreateModal({ isOpen, initialKind = 'habit', onClose, onSaveTask
     <ModalSheet
       open={isOpen}
       dismissOnBackdrop={false} /* formulário com texto digitado */
-      moldura="dono"
+      placement="center" /* pop-up central (SPEC-v4 §2, dono 06/12/2026) */
+      titulo="inline"
+      maxWidth={420}
       fundoVazio
       sobreTelas={Boolean(edicao)} /* a edição abre também de dentro do `View all` */
       title={edicao
         ? (isPt ? (kind === 'task' ? 'Editar tarefa' : 'Editar hábito') : (kind === 'task' ? 'Edit task' : 'Edit habit'))
         : (isPt ? (kind === 'task' ? 'Nova tarefa' : 'Novo hábito') : (kind === 'task' ? 'New task' : 'New habit'))}
-      onClose={() => { if (catApi.current.open) catApi.current.close(); else onClose(); }}
+      onClose={() => { if (caixa) setCaixa(null); else if (catApi.current.open) catApi.current.close(); else onClose(); }}
       language={language}
       footer={footer}
     >
       {/* Um filho só: o respiro do topo/rodapé e o gap entre seções são tokens do CSS (`.sm2-nova-corpo`). */}
+      <CaixaAbertaContext.Provider value={{ aberta: caixa, abrir: setCaixa }}>
       <div className="sm2-nova-corpo" data-edit-corpo={edicao?.onDelete ? 'excluir' : undefined}>
       {edicao?.topo}
       {/* 1. CAPTURA RÁPIDA — o caminho primário. Na edição o mesmo campo é só o nome (o parser não reescreve o que já existe). */}
@@ -804,7 +822,26 @@ export function CreateModal({ isOpen, initialKind = 'habit', onClose, onSaveTask
           </div>
         )}
       </div>
+      {edicao?.onDelete && (caixa === 'excluir' ? (
+        <section data-excluir-caixa aria-label={isPt ? 'Excluir' : 'Delete'} style={{ display: 'grid', gap: 10, padding: '12px 0 4px' }}>
+          <p ref={excluirRef} tabIndex={-1} style={{ ...sm2Text, margin: 0, fontWeight: 600, outline: 'none' }}>
+            {kind === 'task'
+              ? (isPt ? 'Excluir esta tarefa? Ela some.' : 'Delete this task? It is removed.')
+              : (isPt ? 'Excluir este hábito? O histórico dele some.' : 'Delete this habit? Its history is removed.')}
+          </p>
+          <div style={{ display: 'flex', gap: 12 }}>
+            <button type="button" data-excluir-confirmar onClick={edicao.onDelete} style={{ ...sm2Button('outline'), flex: 1, minHeight: 44, color: 'var(--sm2-danger-ink)' }}>{isPt ? 'Excluir' : 'Delete'}</button>
+            <button type="button" data-excluir-manter onClick={() => setCaixa(null)} style={{ ...sm2Button('outline'), flex: 1, minHeight: 44 }}>{isPt ? 'Manter' : 'Keep'}</button>
+          </div>
+        </section>
+      ) : (
+        <button type="button" data-excluir-link onClick={() => setCaixa('excluir')}
+          style={{ ...sm2Button('quiet'), width: '100%', minHeight: 44, color: 'var(--sm2-danger-ink)' }}>
+          {kind === 'task' ? (isPt ? 'Excluir tarefa' : 'Delete task') : (isPt ? 'Excluir hábito' : 'Delete habit')}
+        </button>
+      ))}
       </div>
+      </CaixaAbertaContext.Provider>
     </ModalSheet>
   );
 }

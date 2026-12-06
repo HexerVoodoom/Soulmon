@@ -1006,6 +1006,11 @@ Sobrepõe o `bitsCap` do `ResultExtrasContext` com o teto diário efetivo da Fen
 Os itens e o "x2" vêm de `NivelItens.tsx` (`ListaDeItens`, `ItensDoNivel`).
 **Props principais:** `habito` (`ComNivel`), `language`, `onChange(passos)`. **Chamado por:** `EditModal.tsx` (via `edicao.nivel` do `CreateModal`).
 
+### `src/components/caixaAberta.ts`
+**Dono de:** (06/12/2026, SPEC-v4 PR1) qual caixa está aberta no Editar — só UMA por vez (passo do nível OU "Excluir?"): `CaixaAbertaContext`/`useCaixaAberta`, `aberta: 'passo'|'excluir'|null`. **Chamado por:** `CreateModal.tsx` (provê), `NivelNoEditar.tsx` (consome). Sem estado de save.
+
+**06/12/2026 (SPEC-v4 PR1):** só UMA caixa aberta por vez no Editar (passo do nível OU "Excluir?"), via `caixaAberta.ts` (`CaixaAbertaContext`/`useCaixaAberta`: `aberta: 'passo'|'excluir'|null`). Foco vai ao título da caixa; Salvar do rodapé fica `aria-disabled` com motivo enquanto o passo está aberto.
+
 ### `src/components/EditModal.tsx`
 **29/11/2026:** invólucro do `CreateModal` em modo edição ("Editar hábito" para a de todo dia, "Editar tarefa" para dias específicos; ficha no topo; "Uma vez" converte em pontual). Régua: `EditModal.formularioDoCriar.render.test.tsx`.
 **Sync 16/11/2026 (`b0c1e59c..6b7773143`):** `CATEGORIES` vem de `ACTIVITY_CATEGORIES` (lista única de 10 categorias).
