@@ -4,7 +4,7 @@ Pedido do dono: ao dar a poção ao Soulmon, só muda a **apresentação**. A me
 
 ## Fluxo
 1. Toque na poção na mochila: o modal de itens fecha (`closeBackpackSignal`) e abre o pop-up de confirmação (`ConfirmDialog`, `ModalSheet` moldura "dono", centrado).
-2. Pop-up: "Dar a poção ao Soulmon?". Texto (`potionConfirmText`): ele vira cristal e evolui de novo até a forma deste elemento; mesmo estágio e progresso; formas já criadas ficam; a poção só é gasta se confirmar. Botões: Cancelar / Dar a poção. Sem culpa, sem custo em Bits (a poção já está no inventário).
+2. Pop-up: "Dar a poção?". Texto (`potionConfirmText`): ele vira cristal e evolui de novo até a forma deste elemento; mesmo estágio e progresso; formas já criadas ficam; a poção só é gasta se confirmar. Botões: Cancelar / Dar a poção. Sem culpa, sem custo em Bits (a poção já está no inventário).
 3. Confirmar abre a **mesma cerimônia da evolução** (`EvolutionCeremony`, modo poção = prop `esperando` definida): despede, cristal carrega, racha, estilhaça, revela a forma nova, cartão "NOVA FORMA".
 4. O aviso "Desenhando a forma nova…" some: a cena cobre a geração.
 

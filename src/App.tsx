@@ -10375,7 +10375,7 @@ export default function App() {
       <ConfirmDialog
         isOpen={!!pocaoPedida}
         language={language}
-        title={tx('Dar a poção ao Soulmon?', 'Give the potion to your Soulmon?')}
+        title={tx('Dar a poção?', 'Give the potion?')}
         message={potionConfirmText(language === 'pt-BR')}
         confirmLabel={tx('Dar a poção', 'Give potion')}
         onClose={() => setPocaoPedida(null)}
