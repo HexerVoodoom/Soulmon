@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
-import { render, screen, cleanup } from '@testing-library/react';
+import { screen, cleanup } from '@testing-library/react';
+import { render } from '../test/renderTx';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { RankingPanel } from './RankingPanel';
 import { setTravaRanked } from '../../functions/api/_resetGeral.js';

@@ -10,6 +10,7 @@ import { getFileName } from './ItemsWindow';
 import { dishKey } from '../utils/dishItems';
 import type { Language } from '../utils/i18n';
 import '../styles/lazy/PocaoCriada+PratoFeito.css';
+import { tx } from '../utils/i18n';
 
 /**
  * "Prato feito" (16/11/2026, pedido do dono): o MESMO molde visual de `PocaoCriada` (véu escuro, luz girando, ícone grande, texto e
@@ -27,7 +28,7 @@ export function PratoFeito({ language, dishId, made, inFolder, onClose, variant 
   const name = getFileName(dishKey(d.id), language);
   const art = dishArt(d.id);
   const times = made > 1 ? ` ×${made}` : '';
-  const texto = `${variant === 'bought' ? (isPt ? 'Comprado!' : 'Bought!') : (isPt ? 'Feito!' : 'Done!')} ${name}${times}`;
+  const texto = `${variant === 'bought' ? tx('Comprado!', 'Bought!') : tx('Feito!', 'Done!')} ${name}${times}`;
   const guardado = isPt ? `Guardado em Arquivos · você tem ${inFolder}` : `Saved in Files · you have ${inFolder}`;
   const node = (
     <div role="dialog" aria-modal="true" aria-label={texto} data-prato-feito className="sm2-potion-made"
@@ -40,7 +41,7 @@ export function PratoFeito({ language, dishId, made, inFolder, onClose, variant 
       </div>
       <p role="status" data-prato-texto className="sm2-potion-text">{texto}</p>
       <p data-prato-guardado className="sm2-potion-text" style={{ fontSize: 'var(--sm2-text-md, 16px)', fontWeight: 400, opacity: 0.9 }}>{guardado}</p>
-      <p data-prato-efeito className="sm2-potion-text" style={{ fontSize: 'var(--sm2-text-sm, 14px)', fontWeight: 400, opacity: 0.75 }}>{isPt ? 'Ao usar: ' : 'When used: '}<HungerText text={dishGivesText(d.id, isPt)} isPt={isPt} /></p>
+      <p data-prato-efeito className="sm2-potion-text" style={{ fontSize: 'var(--sm2-text-sm, 14px)', fontWeight: 400, opacity: 0.75 }}>{tx('Ao usar: ', 'When used: ')}<HungerText text={dishGivesText(d.id, isPt)} isPt={isPt} /></p>
       <CtaButton ref={ok} width="auto" data-prato-ok onClick={onClose}>OK</CtaButton>
     </div>
   );

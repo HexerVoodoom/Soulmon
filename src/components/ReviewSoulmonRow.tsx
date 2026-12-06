@@ -3,6 +3,7 @@ import { ActionRow, ModalSheet, sm2Button, sm2Text } from './form/FormKit';
 import type { Language } from '../utils/i18n';
 import type { ReviewMotivo, ReviewReport } from '../utils/reviewSoulmon';
 import type { ReviewRequestError } from '../hooks/useReviewWatcher';
+import { tx } from '../utils/i18n';
 
 /**
  * "Pedir revisao do meu Soulmon" (Ajuda): o jogador acha que o desenho do Soulmon esta com problema (recorte ruim, estilo destoante).
@@ -12,28 +13,28 @@ import type { ReviewRequestError } from '../hooks/useReviewWatcher';
 export function reviewCopy(language: Language) {
   const pt = language === 'pt-BR';
   return {
-    label: pt ? 'Pedir revisão do meu Soulmon' : 'Request a review of my Soulmon',
-    hint: pt ? 'Se o desenho tiver um problema, nos avise. Vamos verificar para você.' : "If the drawing has a problem, let us know. We'll check it for you.",
-    inReview: pt ? 'Seu Soulmon está em revisão' : 'Your Soulmon is under review',
-    sentToTeam: pt ? 'Em análise: nossa equipe vai olhar o seu Soulmon' : 'Under review: our team will look at your Soulmon',
-    motivoTitle: pt ? 'O que há de errado com o desenho?' : 'What is wrong with the drawing?',
-    motivoEstilo: pt ? 'Estilo inconsistente' : 'Inconsistent style',
-    motivoRecorte: pt ? 'Recorte com falhas' : 'Cutout has flaws',
-    cancel: pt ? 'Cancelar' : 'Cancel',
-    sending: pt ? 'Enviando…' : 'Sending…',
-    noSprite: pt ? 'Seu Soulmon ainda não tem um desenho próprio para revisar.' : 'Your Soulmon has no drawing of its own to review yet.',
+    label: tx('Pedir revisão do meu Soulmon', 'Request a review of my Soulmon'),
+    hint: tx('Se o desenho tiver um problema, nos avise. Vamos verificar para você.', "If the drawing has a problem, let us know. We'll check it for you."),
+    inReview: tx('Seu Soulmon está em revisão', 'Your Soulmon is under review'),
+    sentToTeam: tx('Em análise: nossa equipe vai olhar o seu Soulmon', 'Under review: our team will look at your Soulmon'),
+    motivoTitle: tx('O que há de errado com o desenho?', 'What is wrong with the drawing?'),
+    motivoEstilo: tx('Estilo inconsistente', 'Inconsistent style'),
+    motivoRecorte: tx('Recorte com falhas', 'Cutout has flaws'),
+    cancel: tx('Cancelar', 'Cancel'),
+    sending: tx('Enviando…', 'Sending…'),
+    noSprite: tx('Seu Soulmon ainda não tem um desenho próprio para revisar.', 'Your Soulmon has no drawing of its own to review yet.'),
     error: (e: Exclude<ReviewRequestError, null>) => ({
-      network: pt ? 'Sem conexão. Tente de novo.' : 'No connection. Try again.',
-      cooldown: pt ? 'Você já pediu revisão deste Soulmon hoje. Tente amanhã.' : 'You already requested a review of this Soulmon today. Try again tomorrow.',
-      limit: pt ? 'Você já fez 3 pedidos para este Soulmon hoje. Tente amanhã.' : 'You already made 3 requests for this Soulmon today. Try again tomorrow.',
-      server: pt ? 'Não deu para enviar agora. Tente de novo.' : 'Could not send right now. Try again.',
-      'no-sprite': pt ? 'Seu Soulmon ainda não tem um desenho próprio para revisar.' : 'Your Soulmon has no drawing of its own to review yet.',
+      network: tx('Sem conexão. Tente de novo.', 'No connection. Try again.'),
+      cooldown: tx('Você já pediu revisão deste Soulmon hoje. Tente amanhã.', 'You already requested a review of this Soulmon today. Try again tomorrow.'),
+      limit: tx('Você já fez 3 pedidos para este Soulmon hoje. Tente amanhã.', 'You already made 3 requests for this Soulmon today. Try again tomorrow.'),
+      server: tx('Não deu para enviar agora. Tente de novo.', 'Could not send right now. Try again.'),
+      'no-sprite': tx('Seu Soulmon ainda não tem um desenho próprio para revisar.', 'Your Soulmon has no drawing of its own to review yet.'),
     }[e]),
-    doneTitle: pt ? 'Revisão concluída' : 'Review finished',
-    fixed: pt ? 'Revisão concluída — seu Soulmon foi atualizado.' : 'Review finished — your Soulmon was updated.',
-    allGood: pt ? 'Revisamos e está tudo certo com o desenho do seu Soulmon.' : 'We reviewed it and your Soulmon\'s drawing looks right.',
-    notFixed: pt ? 'Revisamos, mas ainda não conseguimos consertar o desenho. Vamos olhar com carinho; você pode pedir de novo amanhã.' : 'We reviewed it but could not fix the drawing yet. We will take a closer look; you can ask again tomorrow.',
-    ok: pt ? 'Ok' : 'OK',
+    doneTitle: tx('Revisão concluída', 'Review finished'),
+    fixed: tx('Revisão concluída — seu Soulmon foi atualizado.', 'Review finished — your Soulmon was updated.'),
+    allGood: tx('Revisamos e está tudo certo com o desenho do seu Soulmon.', 'We reviewed it and your Soulmon\'s drawing looks right.'),
+    notFixed: tx('Revisamos, mas ainda não conseguimos consertar o desenho. Vamos olhar com carinho; você pode pedir de novo amanhã.', 'We reviewed it but could not fix the drawing yet. We will take a closer look; you can ask again tomorrow.'),
+    ok: tx('Ok', 'OK'),
   };
 }
 

@@ -1,5 +1,6 @@
 import { isDesktopStore, noSalesLine } from '../utils/desktopStore';
 import { sm2Button, sm2Hint } from './form/FormKit';
+import { tx } from '../utils/i18n';
 
 /**
  * O aviso do REVEAL quando a geração do desenho foi RECUSADA por conta não paga (402 `paid-tier-required`).
@@ -13,13 +14,11 @@ export function RevealContaNaoPaga({ isPt, onDesbloquear }: { isPt: boolean; onD
     <div data-reveal-conta-nao-paga style={{ margin: '12px 0 0', textAlign: 'center' }}>
       <p role="status" style={{ ...sm2Hint, margin: 0 }}>
         {isDesktopStore()
-          ? `${isPt ? 'A arte de reserva fica com você.' : 'The stand-in art stays with you.'} ${noSalesLine(isPt)}`
-          : isPt
-          ? 'Desenhar o seu próprio Soulmon pede a conta completa. Enquanto isso, a arte de reserva fica com você.'
-          : 'Drawing your own Soulmon needs the full account. Until then, the stand-in art stays with you.'}
+          ? `${tx('A arte de reserva fica com você.', 'The stand-in art stays with you.')} ${noSalesLine(isPt)}`
+          : tx('Desenhar o seu próprio Soulmon pede a conta completa. Enquanto isso, a arte de reserva fica com você.', 'Drawing your own Soulmon needs the full account. Until then, the stand-in art stays with you.')}
       </p>
       {!isDesktopStore() && <button type="button" data-reveal-desbloquear onClick={onDesbloquear} style={{ ...sm2Button('outline'), marginTop: 10 }}>
-        {isPt ? 'Desbloquear a conta' : 'Unlock the account'}
+        {tx('Desbloquear a conta', 'Unlock the account')}
       </button>}
     </div>
   );
