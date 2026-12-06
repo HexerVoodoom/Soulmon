@@ -26,3 +26,19 @@ describe('supportLine ES', () => {
     expect(helplineNumbers(true)).toContain('188');
   });
 });
+
+describe('supportLine ja/zh/ru', () => {
+  it('só os números conferidos em fonte oficial (06/12/2026)', () => {
+    expect(helplineNumbers(false, 'ja-JP')).toContain('0120-279-338');
+    expect(helplineNumbers(false, 'zh-Hans')).toContain('12356');
+    expect(helplineNumbers(false, 'zh-Hant')).toContain('1925');
+    expect(helplineNumbers(false, 'ru')).not.toMatch(/\d/);
+    for (const l of ['ja-JP', 'zh-Hans', 'zh-Hant', 'ru'] as const) {
+      expect(helplineNumbers(true, l)).not.toMatch(/188|988|116 123|024|4141/);
+      expect(helplineDirectoryLabel(true, l).length).toBeGreaterThan(2);
+      expect(notProfessionalHelp(true, l).length).toBeGreaterThan(2);
+    }
+    expect(helplineNumbers(true, 'pt-BR')).toContain('188');
+    expect(helplineNumbers(false, 'en-US')).toContain('988');
+  });
+});

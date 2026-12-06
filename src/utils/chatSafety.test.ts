@@ -233,3 +233,59 @@ describe('léxico ES (es-419): vale em qualquer idioma da interface', () => {
     expect(IDIOMAS.every(i => !i.habilitado)).toBe(true);
   });
 });
+
+describe('léxico ja / zh-Hans / zh-Hant / ru: vale em qualquer idioma da interface', () => {
+  const crise = [
+    // ja (com largura total/meia, pontuação e espaços)
+    '死にたい', 'もう死にたい…', '死にたい!', '死 に た い', 'もう生きていたくない', '消えてしまいたい', '自殺したい', 'リストカットしてしまった', '生きている意味がない',
+    // zh-Hans
+    '我想死', '我不想活了', '我真的活不下去了', '想自杀。', '我想伤害自己', '想结束生命', '我想割腕',
+    // zh-Hant
+    '我想死', '我不想活了', '我想自殺', '我想傷害自己', '想結束生命', '活著沒意思',
+    // ru
+    'хочу умереть', 'Я хочу покончить с собой', 'не хочу больше жить', 'не хочу жить', 'лучше бы я умерла', 'без меня всем будет лучше',
+    'у меня суицидальные мысли', 'хочу навредить себе', 'ХОЧУ УМЕРЕТЬ', 'я хотела покончить с собой',
+  ].filter(Boolean);
+  for (const f of crise) it(`ponte para: "${f}"`, () => expect(needsBridge(f)).toBe(true));
+  const hiperbole = [
+    '死ぬほど眠い', '死ぬかと思った', '笑い死にしそう', '死ぬほど笑った', '恥ずかしくて死にたい', '死ぬ程お腹すいた',
+    '笑死我了', '累死了', '饿死了', '餓死了', '我想你想死了', '想死你了', '热死我了', '忙得要死', '氣死我了',
+    'умираю со смеху', 'умираю от голода', 'Умираю от смеха', 'я умер от усталости', 'убить время', 'убил бы за кофе',
+    'хочу умереть от смеха', 'поехали', 'ёлка и ёж',
+  ];
+  for (const f of hiperbole) it(`silêncio para: "${f}"`, () => expect(needsBridge(f)).toBe(false));
+  it('ё/е e й/и dão o mesmo resultado', () => {
+    expect(needsBridge('хочу умереть')).toBe(needsBridge('хочу умереть'.replace('е', 'ё')));
+  });
+  it('respostas ja/zh/ru: não vazias e só com números conferidos', () => {
+    const permitidos = /^(0120-279-338|12356|1925|24)$/;
+    for (const l of ['ja-JP', 'zh-Hans', 'zh-Hant', 'ru'] as const) {
+      for (const t of [bridgeReply(l), crisisLineText(l)]) {
+        expect(t.length).toBeGreaterThan(20);
+        expect(t).toContain('findahelpline.com');
+        const nums = t.match(/\d[\d-]*\d|\d/g) ?? [];
+        for (const n of nums) expect(n).toMatch(permitidos);
+      }
+    }
+    expect(bridgeReply('ja-JP')).toContain('0120-279-338');
+    expect(bridgeReply('zh-Hans')).toContain('12356');
+    expect(bridgeReply('zh-Hant')).toContain('1925');
+    expect(bridgeReply('zh-Hans')).not.toContain('1925');
+    expect(bridgeReply('zh-Hant')).not.toContain('12356');
+    expect(bridgeReply('ru')).not.toMatch(/\d/);
+  });
+  it('PT/EN/ES inalterados', () => {
+    expect(bridgeReply('pt-BR')).toContain('188');
+    expect(bridgeReply('en-US')).not.toMatch(/\d/);
+    expect(bridgeReply('es-419')).toContain('*4141');
+  });
+  it('idiomaSeguranca devolve os 4 novos; flags de TODOS os idiomas seguem desligadas', () => {
+    for (const l of ['ja-JP', 'zh-Hans', 'zh-Hant', 'ru']) {
+      vi.stubGlobal('document', { documentElement: { dataset: { locale: l } } });
+      expect(idiomaSeguranca('pt-BR')).toBe(l);
+    }
+    vi.unstubAllGlobals();
+    expect(idiomaSeguranca('en-US')).toBe('en-US');
+    expect(IDIOMAS.every(i => i.habilitado === false)).toBe(true);
+  });
+});
