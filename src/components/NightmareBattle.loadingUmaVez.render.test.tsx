@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
-import { render, screen, act, fireEvent, cleanup } from '@testing-library/react';
+import { screen, act, fireEvent, cleanup } from '@testing-library/react';
+import { render } from '../test/renderTx';
 import { NightmareBattle } from './NightmareBattle';
 import { DUNGEON_LINE_SPRITES } from '../utils/sprites';
 import { REFERENCE_BUILDS, combatantAt } from '../utils/combate/level';

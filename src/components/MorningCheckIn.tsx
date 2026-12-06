@@ -9,6 +9,7 @@ import { bondXP } from '../utils/bond';
 import { sm2Button, sm2Hint, sm2Text } from './form/FormKit';
 import { TIER_FILL } from './HabitConstancy';
 import { RitualDialog, ritualLabel, ritualTitle } from './ritual/RitualKit';
+import { tx } from '../utils/i18n';
 
 /**
  * O CHECK-IN MATINAL (≤20 SEGUNDOS)
@@ -182,7 +183,7 @@ export function MorningCheckIn({ open, plan, language, onConfirm, onSkip, onTiny
 
   return (
     <RitualDialog
-      label={isPt ? 'Check-in da manhã' : 'Morning check-in'}
+      label={tx('Check-in da manhã', 'Morning check-in')}
       onClose={onSkip}
       maxWidth={380}
       /* O ponto de entrada do foco é o CARTÃO (efeito de layout, antes da
@@ -193,16 +194,14 @@ export function MorningCheckIn({ open, plan, language, onConfirm, onSkip, onTiny
       focusContainer
     >
       <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-        <p style={ritualTitle}>{isPt ? 'Bom dia!' : 'Good morning!'}</p>
+        <p style={ritualTitle}>{tx('Bom dia!', 'Good morning!')}</p>
         {/* C7 (navegação do dono, 01/10/2026): saiu a descrição pequena
             ("Twenty seconds and we're off"). C9: no lugar, UMA linha dizendo o
             benefício de engajar — voz de produto, sem veredito sobre a pessoa.
             Planejar poucos itens antes é o que alivia a largada (intenções de
             implementação, Gollwitzer; Masicampo & Baumeister). */}
         <p style={hint} data-checkin-why>
-          {isPt
-            ? 'Escolher o foco antes deixa mais fácil começar.'
-            : 'Picking your focus ahead makes it easier to start.'}
+          {tx('Escolher o foco antes deixa mais fácil começar.', 'Picking your focus ahead makes it easier to start.')}
         </p>
       </div>
 
@@ -211,14 +210,14 @@ export function MorningCheckIn({ open, plan, language, onConfirm, onSkip, onTiny
       {carryOver.length > 0 && (
         <section style={section}>
           <p style={ritualLabel}>
-            {isPt ? 'Ficou de ontem — sem cobrança' : 'Left from yesterday — no blame'}
+            {tx('Ficou de ontem — sem cobrança', 'Left from yesterday — no blame')}
           </p>
           {carryOver.map(t => (
             <p key={t.id} style={{ ...body, margin: 0, padding: '2px 0' }}>
-              {t.name || (isPt ? 'Tarefa sem nome' : 'Untitled task')}
+              {t.name || tx('Tarefa sem nome', 'Untitled task')}
               {(t.postponedCount ?? 0) >= 1 && (
                 <span style={{ ...hint, marginLeft: 6 }}>
-                  {isPt ? '· adiada ' : '· postponed '}
+                  {tx('· adiada ', '· postponed ')}
                   <span className="sm2-num">{t.postponedCount}</span>
                   {isPt
                     ? (t.postponedCount === 1 ? ' vez' : ' vezes')
@@ -232,10 +231,10 @@ export function MorningCheckIn({ open, plan, language, onConfirm, onSkip, onTiny
 
       {/* (b) HÁBITOS DE HOJE — etiquetas 32 com o glifo de maturidade. */}
       <section style={section}>
-        <p style={ritualLabel}>{isPt ? 'Hábitos de hoje' : 'Today’s habits'}</p>
+        <p style={ritualLabel}>{tx('Hábitos de hoje', 'Today’s habits')}</p>
         {habits.length === 0 ? (
           <p style={hint}>
-            {isPt ? 'Nenhum hábito devido hoje. Dia leve.' : 'No habits due today. Light day.'}
+            {tx('Nenhum hábito devido hoje. Dia leve.', 'No habits due today. Light day.')}
           </p>
         ) : (
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
@@ -256,7 +255,7 @@ export function MorningCheckIn({ open, plan, language, onConfirm, onSkip, onTiny
                 {/* `eco` = maturidade (D-A2): o MESMO glifo da lista se
                     preenchendo. 20 e não 18: `inline` é o degrau da escala. */}
                 <Icon name="eco" size={20} fill={TIER_FILL[habitTiers?.[h.id] ?? 'seed'] ?? 0} tone="primary" />
-                {h.name || (isPt ? 'Hábito' : 'Habit')}
+                {h.name || tx('Hábito', 'Habit')}
                 {/* A12 (QA rodada 2): a âncora ("depois do café") vivia num
                     `title`, que só existe no hover — no celular e no leitor
                     de tela, nunca. Vira texto 12 `muted` ao lado do nome. */}
@@ -295,7 +294,7 @@ export function MorningCheckIn({ open, plan, language, onConfirm, onSkip, onTiny
                 LOCAL (nada vai para a IA) e não repete o que falhou. */}
             {introStruggle && <p style={hint}>{introStruggle}</p>}
             {ofertaReduzida.map(h => {
-              const name = h.name || (isPt ? 'Esse hábito' : 'This habit');
+              const name = h.name || tx('Esse hábito', 'This habit');
               if (accepted.includes(h.id)) {
                 /* R6 — "aceitei": chip tonal selecionado, inerte, sem alpha. */
                 return (
@@ -331,7 +330,7 @@ export function MorningCheckIn({ open, plan, language, onConfirm, onSkip, onTiny
               );
             })}
             <p style={hint}>
-              {isPt ? 'Aceitar vira a tarefa bônus de hoje: marque quando fizer.' : 'Saying yes makes it today’s bonus task: check it when you do it.'}
+              {tx('Aceitar vira a tarefa bônus de hoje: marque quando fizer.', 'Saying yes makes it today’s bonus task: check it when you do it.')}
             </p>
           </div>
         )}
@@ -344,9 +343,7 @@ export function MorningCheckIn({ open, plan, language, onConfirm, onSkip, onTiny
         </p>
         {candidates.length === 0 ? (
           <p style={hint}>
-            {isPt
-              ? 'Nenhuma tarefa esperando. Hoje é só cuidar dos hábitos.'
-              : 'No tasks waiting. Today is habits only.'}
+            {tx('Nenhuma tarefa esperando. Hoje é só cuidar dos hábitos.', 'No tasks waiting. Today is habits only.')}
           </p>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -354,7 +351,7 @@ export function MorningCheckIn({ open, plan, language, onConfirm, onSkip, onTiny
               const active = selected.includes(t.id);
               const full = !active && selected.length >= MAX_DAILY_FOCUS;
               const effort = taskEffort(t);
-              const name = t.name || (isPt ? 'Tarefa sem nome' : 'Untitled task');
+              const name = t.name || tx('Tarefa sem nome', 'Untitled task');
               // O esforço é a PALAVRA na tela e no rótulo — quem não vê a
               // tela escolhe foco sabendo o peso. `full` (limite de 3) é
               // `aria-disabled`, não `disabled`: o botão continua focável,
@@ -409,12 +406,12 @@ export function MorningCheckIn({ open, plan, language, onConfirm, onSkip, onTiny
             o mesmo zero pela porta de trás). "· chosen focus: 0" também some. */}
         {load > 0 && (
           <p style={hint}>
-            {isPt ? 'Carga planejada: ' : 'Planned load: '}
+            {tx('Carga planejada: ', 'Planned load: ')}
             <span className="sm2-num" style={{ color: 'var(--sm2-ink)', fontWeight: 500 }}>{load}</span>
             {' '}{points(load)}
             {focusEffort > 0 && (
               <>
-                {isPt ? ' · foco escolhido: ' : ' · chosen focus: '}
+                {tx(' · foco escolhido: ', ' · chosen focus: ')}
                 <span className="sm2-num" style={{ color: 'var(--sm2-ink)', fontWeight: 500 }}>{focusEffort}</span>
               </>
             )}
@@ -437,9 +434,7 @@ export function MorningCheckIn({ open, plan, language, onConfirm, onSkip, onTiny
         >
           <Icon name="info" size={20} tone="gold" style={{ flexShrink: 0, marginTop: 1 }} />
           <span>
-            {isPt
-              ? 'Isso é bastante pra um dia só — quer deixar uma pra amanhã? (Tudo bem se não.)'
-              : 'That’s a lot for one day — want to leave one for tomorrow? (It’s fine either way.)'}
+            {tx('Isso é bastante pra um dia só — quer deixar uma pra amanhã? (Tudo bem se não.)', 'That’s a lot for one day — want to leave one for tomorrow? (It’s fine either way.)')}
           </span>
         </p>
       )}
@@ -456,11 +451,11 @@ export function MorningCheckIn({ open, plan, language, onConfirm, onSkip, onTiny
         <button type="button" onClick={() => onConfirm(selected)} style={{ ...sm2Button('primary'), width: '100%' }}>
           {plan.plannedEffort > 0
             /* C9 (01/10/2026): "Commit" → "Definir"/"Set", a palavra do dono. */
-            ? (isPt ? 'Definir' : 'Set')
-            : (isPt ? 'Começar o dia' : 'Start the day')}
+            ? tx('Definir', 'Set')
+            : tx('Começar o dia', 'Start the day')}
         </button>
         <button type="button" onClick={onSkip} style={{ ...sm2Button('outline'), width: '100%' }}>
-          {isPt ? 'Hoje não, obrigado' : 'Not today, thanks'}
+          {tx('Hoje não, obrigado', 'Not today, thanks')}
         </button>
       </div>
     </RitualDialog>

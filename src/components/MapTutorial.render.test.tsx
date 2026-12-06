@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 /** O tutorial do mapa na `NpcSequence`: uma fala de abertura (corvo) + uma por área (NPC da área), PT-BR/EN, Pular. */
 import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
-import { render, cleanup, fireEvent } from '@testing-library/react';
+import { cleanup, fireEvent } from '@testing-library/react';
+import { render } from '../test/renderTx';
 import { MapTutorial } from './MapTutorial';
 import { MAP_TOUR_STEPS } from '../utils/welcomeTour';
 

@@ -5,7 +5,8 @@
  * (z 200, fixed) mas não recebe toque: nada responde, só o voltar.
  */
 import { afterEach, describe, expect, it } from 'vitest';
-import { act, cleanup, fireEvent, render } from '@testing-library/react';
+import { act, cleanup, fireEvent } from '@testing-library/react';
+import { render } from '../test/renderTx';
 import { useState } from 'react';
 import { AreaIntro } from '../components/AreaIntro';
 import { AreaSheet } from '../components/nav/AreaSheet';

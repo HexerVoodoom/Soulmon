@@ -6,6 +6,7 @@ import type { Task } from '../contexts/GameStateContext';
 import { ModalSheet, sm2Button, sm2Hint, sm2Text } from './form/FormKit';
 import { suggestTasks, type SuggestedTask } from '../utils/taskSuggestions';
 import { effortOf } from '../utils/taskTriage';
+import { tx } from '../utils/i18n';
 
 // O sheet das três saídas da tarefa adiada (encolher, soltar, decompor com IA). Saiu do `App.tsx` para um chunk lazy
 // (orçamento de bytes, REGISTRO §499): só monta quando há uma tarefa adiada aberta.
@@ -99,7 +100,7 @@ export function PostponeNudgeSheet({
       fundoVazio
       onClose={onClose}
       language={language}
-      title={isPt ? 'Essa aí tá difícil?' : 'Is this one stuck?'}
+      title={tx('Essa aí tá difícil?', 'Is this one stuck?')}
       maxWidth={480}
     >
       <div className="sm2-nova-corpo">
@@ -122,39 +123,35 @@ export function PostponeNudgeSheet({
         >
           <span style={optTitle} id={ids.decT}>
             <Icon name="psychology" size={24} />
-            {isPt ? 'Decompor' : 'Break it down'}
+            {tx('Decompor', 'Break it down')}
           </span>
           <span style={optHint()} id={ids.decH}>
-            {isPt
-              ? 'O pet pensa em primeiros passos pequenos e você escolhe quais viram tarefa. O nome da tarefa vai para o provedor de IA.'
-              : 'Your pet thinks up small first steps and you pick which become tasks. The task name goes to the AI provider.'}
+            {tx('O pet pensa em primeiros passos pequenos e você escolhe quais viram tarefa. O nome da tarefa vai para o provedor de IA.', 'Your pet thinks up small first steps and you pick which become tasks. The task name goes to the AI provider.')}
           </span>
         </button>
 
         {/* Estados da chamada — todos anunciados, nenhum silencioso. */}
         <div aria-live="polite" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           {state.kind === 'loading' && (
-            <span style={sm2Hint}>{isPt ? 'Pensando em passos…' : 'Thinking of steps…'}</span>
+            <span style={sm2Hint}>{tx('Pensando em passos…', 'Thinking of steps…')}</span>
           )}
 
           {state.kind === 'error' && (
             <span style={sm2Hint}>
-              {isPt ? 'Não deu pra pensar agora (sem conexão?).' : 'Could not think right now (offline?).'}
+              {tx('Não deu pra pensar agora (sem conexão?).', 'Could not think right now (offline?).')}
             </span>
           )}
 
           {state.kind === 'empty' && (
             <span style={sm2Hint}>
-              {isPt
-                ? 'Não achei um passo bom pra essa. Encolher costuma resolver igual — ou deixe pra lá sem culpa.'
-                : 'I could not find a good step for this one. Shrinking usually works just as well — or let it go, guilt-free.'}
+              {tx('Não achei um passo bom pra essa. Encolher costuma resolver igual — ou deixe pra lá sem culpa.', 'I could not find a good step for this one. Shrinking usually works just as well — or let it go, guilt-free.')}
             </span>
           )}
 
           {state.kind === 'ready' && (
             <>
               <span style={sm2Hint}>
-                {isPt ? 'Toque nos passos que você quer:' : 'Tap the steps you want:'}
+                {tx('Toque nos passos que você quer:', 'Tap the steps you want:')}
               </span>
               {/* Passos sugeridos = linhas de 44 com checkbox 24 (canvas):
                   `role="checkbox"`, a linha inteira é o alvo. */}
@@ -218,16 +215,14 @@ export function PostponeNudgeSheet({
       >
         <span style={optTitle} id={ids.encT}>
           <Icon name="do_not_disturb_on" size={24} />
-          {isPt ? 'Encolher' : 'Shrink it'}
+          {tx('Encolher', 'Shrink it')}
         </span>
         <span className="sm2-num" style={optHint(!canShrink)} id={ids.encH}>
           {canShrink
             ? (isPt
               ? `esforço ${effort} → ${effort - 1} · zera o contador`
               : `effort ${effort} → ${effort - 1} · resets the counter`)
-            : (isPt
-              ? 'Já é do tamanho mínimo — não dá pra encolher mais.'
-              : 'Already at the smallest size — nothing left to shrink.')}
+            : tx('Já é do tamanho mínimo — não dá pra encolher mais.', 'Already at the smallest size — nothing left to shrink.')}
         </span>
       </button>
 
@@ -241,12 +236,10 @@ export function PostponeNudgeSheet({
       >
         <span style={optTitle} id={ids.dxT}>
           <Icon name="archive" size={24} />
-          {isPt ? 'Deixar pra lá' : 'Let it go'}
+          {tx('Deixar pra lá', 'Let it go')}
         </span>
         <span style={optHint()} id={ids.dxH}>
-          {isPt
-            ? 'Sai da lista sem ser concluída e sem ser apagada. Fica guardada, e dá pra trazer de volta quando quiser.'
-            : 'Leaves the list without being completed and without being deleted. It stays tucked away, and you can bring it back any time.'}
+          {tx('Sai da lista sem ser concluída e sem ser apagada. Fica guardada, e dá pra trazer de volta quando quiser.', 'Leaves the list without being completed and without being deleted. It stays tucked away, and you can bring it back any time.')}
         </span>
       </button>
       </div>

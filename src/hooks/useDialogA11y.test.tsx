@@ -27,7 +27,8 @@
  * onde a versão ingênua erra.
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, cleanup, fireEvent, act } from '@testing-library/react';
+import { cleanup, fireEvent, act } from '@testing-library/react';
+import { render } from '../test/renderTx';
 import { useState } from 'react';
 import { useDialogA11y } from './useDialogA11y';
 

@@ -20,6 +20,7 @@
 import { sm2Hint, sm2Text } from './form/FormKit';
 import { SpriteGlass } from './ritual/RitualKit';
 import type { Language } from '../utils/i18n';
+import { tx } from '../utils/i18n';
 
 interface MemoriesCardProps {
   /** 30 ou 90. */
@@ -41,7 +42,7 @@ export function MemoriesCard({
 
   return (
     <section
-      aria-label={isPt ? 'Memórias' : 'Memories'}
+      aria-label={tx('Memórias', 'Memories')}
       style={{
         padding: 12,
         borderRadius: 'var(--sm2-radius-md)',
@@ -75,7 +76,7 @@ export function MemoriesCard({
 
       {formNames.length > 0 && (
         <p style={sm2Hint}>
-          {isPt ? 'Formas vividas: ' : 'Forms lived: '}
+          {tx('Formas vividas: ', 'Forms lived: ')}
           {formNames.join(' · ')}
         </p>
       )}

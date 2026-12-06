@@ -53,6 +53,7 @@ import { TIER_FILL } from './HabitConstancy';
 import { emblemFor } from '../utils/emblemArt';
 import { RitualDialog, RitualGlass } from './ritual/RitualKit';
 import type { Language } from '../utils/i18n';
+import { tx } from '../utils/i18n';
 
 interface MilestoneCeremonyProps {
   /** O tier alcançado (`habitTier`): `sprout` · `sapling` · `tree`. */
@@ -129,7 +130,7 @@ export function MilestoneCeremony({
           comum nos onze apps: o marco não é um aviso que se dispensa, é uma
           coisa que os dois fizeram. */}
       <button type="button" onClick={onDone} style={{ ...sm2Button('primary', false, 'lg'), width: '100%', marginTop: 4 }}>
-        {isPt ? 'Seguimos juntos' : 'We keep going together'}
+        {tx('Seguimos juntos', 'We keep going together')}
       </button>
     </RitualDialog>
   );

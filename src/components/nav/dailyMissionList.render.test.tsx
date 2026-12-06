@@ -3,7 +3,9 @@
  * As missões diárias dos outros recursos na folha de Missões (14/10/2026, REGISTRO §52) e o fim do ícone de "login diário" na Home.
  */
 import { describe, it, expect, afterEach, beforeAll, vi } from 'vitest';
-import { cleanup, fireEvent, render, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, waitFor } from '@testing-library/react';
+import { render } from '../../test/renderTx';
+import { setTxLanguage } from '../../utils/i18n';
 import { MissionsSheet } from './MissionsSheet';
 import { AvisosLink } from './AvisosLink';
 import { NoticeToast, noticeToastText, parseNoticeSeen, pickNoticeKey, recordNoticeShown } from '../NoticeToast';
@@ -179,6 +181,7 @@ describe('NoticeToast', () => {
     expect(b.textContent).toBe(noticeToastText('recomeco', 'pt-BR'));
     expect(b.getAttribute('role')).toBe('status');
     expect(b.getAttribute('aria-modal')).toBeNull();
+    setTxLanguage('en-US');
     rerender(<NoticeToast noticeKey="recomeco" language="en-US" onOpen={onOpen} onDone={onDone} />);
     expect(container.textContent).toContain('fresh');
     fireEvent.click(b);
