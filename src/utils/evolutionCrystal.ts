@@ -38,14 +38,40 @@ export interface EvolutionCrystal {
    * recém-chegada entrava no acervo, e o lote da forma partia uma 2ª vez (REGISTRO §404). Ausente = cristal anterior a esta correção: recalcula.
    */
   key?: string;
+  /** Falhas SEGUIDAS da geração da forma-destino (zera ao dar certo: o cristal some na evolução). Ausente = 0 (save antigo). */
+  fails?: number;
+  /** Epoch ms da próxima tentativa permitida; no passado/ausente = pode tentar já. Persistido: sobrevive a fechar o app. */
+  next?: number;
 }
 
 const KEY_RE = /^(?:ultra|(?:champion|ultimate|mega)-(?:power|harmony|benevolence))(?:@[a-z_]{2,24})?$/;
 
 export type CrystalPhase = 'gerando' | 'falhou' | 'pronto';
 
-/** Sem arte nova depois disto, o cristal oferece seguir com a arte de reserva (nunca prende). */
-export const CRYSTAL_STUCK_MS = 10 * 60 * 1000;
+/**
+ * GERAÇÃO DA FORMA NOVA SEM ARTE DE RESERVA (dono, 02/12/2026, Mega travada na Steam): cada tentativa vale `CRYSTAL_ATTEMPT_TIMEOUT_MS`;
+ * estourou = falha e tenta de novo na hora; a 2ª falha SEGUIDA avisa o usuário (sem culpa) e abre o protocolo interno; dali em diante
+ * repete a cada `CRYSTAL_RETRY_EVERY_MS` até dar certo. Persistido no cristal (`fails`/`next`): sobrevive a fechar o app, e um save já
+ * preso retoma a geração real ao abrir (sem `fails`, vale 0 = tenta já). O usuário não paga nada nesse meio tempo.
+ */
+export const CRYSTAL_ATTEMPT_TIMEOUT_MS = 7 * 60 * 1000;
+export const CRYSTAL_RETRY_EVERY_MS = 10 * 60 * 1000;
+export const CRYSTAL_WARN_AFTER_FAILS = 2;
+
+export interface CrystalFailure { crystal: EvolutionCrystal; /** acabou de cruzar o limite: avisar o usuário e abrir o protocolo (uma vez) */ avisar: boolean }
+
+/** Registra uma falha da geração (`kind` = `SpriteFailKind`). Falhas 1..N-1: tenta de novo na hora; da N em diante: a cada 10 min. */
+export function registrarFalhaCristal(c: EvolutionCrystal, now: number): CrystalFailure {
+  const fails = (c.fails ?? 0) + 1;
+  const next = fails >= CRYSTAL_WARN_AFTER_FAILS ? now + CRYSTAL_RETRY_EVERY_MS : now;
+  return { crystal: { ...c, fails, next }, avisar: fails === CRYSTAL_WARN_AFTER_FAILS };
+}
+
+/** Já pode gerar agora? Sem `next` (cristal novo/save antigo) = sim. */
+export const cristalPodeTentar = (c: Pick<EvolutionCrystal, 'next'>, now: number): boolean => !(c.next && now < c.next);
+
+/** Falha de rede que nem chegou ao servidor (`offline`) não é "demora": não conta para o aviso nem para a espera de 10 min. */
+export const contaComoFalhaDoCristal = (kind: string): boolean => kind !== 'offline';
 
 /** Os prédios fechados enquanto ele está no cristal (`area.lote`). */
 export const CRYSTAL_BLOCKED_LOTS: readonly string[] = [
@@ -78,7 +104,9 @@ export function sanitizeCrystal(raw: unknown): EvolutionCrystal | undefined {
   if (!r.from || !r.to || r.from === r.to) return undefined;
   const branch = typeof r.branch === 'string' && BRANCHES.includes(r.branch) ? (r.branch as Branch) : 'harmony';
   const key = typeof r.key === 'string' && KEY_RE.test(r.key) && r.key.split('@')[0] === r.to ? r.key : undefined;
-  return { v: 1, from: r.from, to: r.to, branch, since: r.since, ...(key ? { key } : {}) };
+  const fails = typeof r.fails === 'number' && Number.isFinite(r.fails) && r.fails > 0 ? Math.min(Math.floor(r.fails), 1000) : 0;
+  const next = typeof r.next === 'number' && Number.isFinite(r.next) && r.next > 0 ? Math.floor(r.next) : 0;
+  return { v: 1, from: r.from, to: r.to, branch, since: r.since, ...(key ? { key } : {}), ...(fails ? { fails } : {}), ...(next ? { next } : {}) };
 }
 
 /** O cristal que VALE agora: só se ele partiu do estágio atual. */
@@ -109,11 +137,10 @@ export function crystalPhase(i: CrystalPhaseInput): CrystalPhase {
   if (hasSprite(library, crystal.to)) return 'pronto';
   // Teto (da conta ou da forma): não vai chegar arte nova — a reserva é o piso, nunca erro.
   if (isAccountCapped(library) || isFormCapped(library, crystal.to)) return 'pronto';
+  // Sem relógio de "preso" e sem seguir com reserva: quem decide é a contagem de falhas seguidas (`registrarFalhaCristal`); a geração real
+  // continua sendo tentada a cada 10 min (`cristalPodeTentar`) até chegar. `falhou` = "está demorando" (aviso sem culpa).
   if (i.generating.includes(crystal.to)) return 'gerando';
-  if (library.failures[crystal.to]) return 'falhou';
-  const t = Date.parse(crystal.since);
-  if (Number.isFinite(t) && i.now - t >= CRYSTAL_STUCK_MS) return 'falhou';
-  return 'gerando';
+  return (crystal.fails ?? 0) >= CRYSTAL_WARN_AFTER_FAILS ? 'falhou' : 'gerando';
 }
 
 /**
