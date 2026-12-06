@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 /** Retratos redondos (29/11/2026): todo avatar com moldura é recortado em círculo, com medalhão grosso. */
 import { describe, it, expect, afterEach } from 'vitest';
-import { render, cleanup } from '@testing-library/react';
+import { cleanup } from '@testing-library/react';
+import { render } from '../../test/renderTx';
 import { installDomGlobals } from '../../test/renderEnv';
 import { RetratoRedondo } from './RetratoRedondo';
 import { AvatarFrame } from './AvatarFrame';

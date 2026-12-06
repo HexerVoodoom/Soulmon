@@ -45,6 +45,7 @@ import { PLACEHOLDER_ART } from '../utils/placeholderArt';
 import type { Language } from '../utils/i18n';
 import { dayKeyParts } from '../utils/playerDay';
 import { formatarData, localeAtivo } from '../utils/formato';
+import { tx } from '../utils/i18n';
 
 interface BirthCardProps {
   /** Sprite próprio da forma inicial, quando existe. Sem ele, o cartão mostra
@@ -136,13 +137,13 @@ export function BirthCard({ spriteUrl, name, epithet, soulGoal, bornAt, language
 
   return (
     <section
-      aria-label={isPt ? 'Cartão de nascimento' : 'Birth card'}
+      aria-label={tx('Cartão de nascimento', 'Birth card')}
       className="sm2-stats-card sm2-stats-birth"
     >
       {esperando ? (
         <span role="status" aria-live="polite" style={{ display: 'inline-flex' }}>
           {vidro}
-          <span className="sm2-ora-vh">{isPt ? 'A criatura está tomando forma' : 'The creature is taking shape'}</span>
+          <span className="sm2-ora-vh">{tx('A criatura está tomando forma', 'The creature is taking shape')}</span>
         </span>
       ) : vidro}
 
@@ -150,7 +151,7 @@ export function BirthCard({ spriteUrl, name, epithet, soulGoal, bornAt, language
           e no reveal demo a linha não existe — "Born" sem data não diz nada. */}
       {bornAt && (
         <p className="sm2-stats-lab">
-          {isPt ? 'Nasceu' : 'Born'}
+          {tx('Nasceu', 'Born')}
           {data ? ` · ${data}` : ''}
         </p>
       )}

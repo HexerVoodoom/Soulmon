@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { sm2Button } from './form/FormKit';
 import { describeAction, renameAction, type CreateAction } from '../utils/chatActions';
+import { tx } from '../utils/i18n';
 
 /**
  * O CARTÃO DE CONFIRMAÇÃO das ações propostas pelo chat.
@@ -35,7 +36,7 @@ export function ChatActionCard({
   return (
     <div
       role="group"
-      aria-label={isPt ? 'Confirmar criação' : 'Confirm creation'}
+      aria-label={tx('Confirmar criação', 'Confirm creation')}
       data-chat-action-card
       className="sm2-chat-action-card"
       style={{
@@ -47,7 +48,7 @@ export function ChatActionCard({
     >
       {editing ? (
         <input
-          aria-label={isPt ? 'Nome' : 'Name'}
+          aria-label={tx('Nome', 'Name')}
           value={draft}
           maxLength={60}
           onChange={e => setDraft(e.target.value)}
@@ -60,19 +61,19 @@ export function ChatActionCard({
       )}
       <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', flexWrap: 'wrap' }}>
         <button type="button" onClick={onDismiss} style={sm2Button('quiet', false, 'sm')}>
-          {isPt ? 'Agora não' : 'Not now'}
+          {tx('Agora não', 'Not now')}
         </button>
         {editing ? (
           <button type="button" onClick={applyEdit} style={sm2Button('outline', false, 'sm')}>
-            {isPt ? 'Salvar nome' : 'Save name'}
+            {tx('Salvar nome', 'Save name')}
           </button>
         ) : (
           <button type="button" onClick={() => { setDraft(nameNow); setEditing(true); }} style={sm2Button('outline', false, 'sm')}>
-            {isPt ? 'Editar' : 'Edit'}
+            {tx('Editar', 'Edit')}
           </button>
         )}
         <button type="button" onClick={() => onConfirm(current)} disabled={editing} style={sm2Button('primary', editing, 'sm')}>
-          {isPt ? 'Criar' : 'Create'}
+          {tx('Criar', 'Create')}
         </button>
       </div>
     </div>

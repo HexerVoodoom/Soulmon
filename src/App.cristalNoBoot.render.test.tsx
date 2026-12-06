@@ -2,7 +2,8 @@
 // BUG (dono, item 17, 25/11/2026), reproduzido com o app inteiro: abrir com o Soulmon no cristal, antes de o chunk lazy das
 // pistas de elemento chegar, NÃO pode concluir a evolução (a forma nova ainda não tem arte: ele "virava o cristal").
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render, cleanup, act, waitFor } from '@testing-library/react';
+import { cleanup, act, waitFor } from '@testing-library/react';
+import { render } from './test/renderTx';
 import App from './App';
 import { GameStateProvider } from './contexts/GameStateContext';
 import { ThemeProvider } from './contexts/ThemeContext';
