@@ -27,12 +27,13 @@ export const REDIL_BITS_PER_CAPTURE = 2;
 export const REDIL_MAX_BITS = 20;
 export const redilBits = (captures: number): number => Math.max(0, Math.min(REDIL_MAX_BITS, Math.floor(captures) * REDIL_BITS_PER_CAPTURE));
 
+/** Malha hexagonal "odd-q" (topo plano, colunas ímpares descidas meio passo): casa com a arte isométrica dos tiles. */
 export function neighbors(w: number, h: number, i: number): number[] {
   const r = Math.floor(i / w);
   const c = i % w;
-  const d = r % 2 === 0
-    ? [[-1, 0], [1, 0], [-1, -1], [0, -1], [-1, 1], [0, 1]]
-    : [[-1, 0], [1, 0], [0, -1], [1, -1], [0, 1], [1, 1]];
+  const d = c % 2 === 0
+    ? [[1, -1], [1, 0], [0, -1], [0, 1], [-1, -1], [-1, 0]]
+    : [[1, 0], [1, 1], [0, -1], [0, 1], [-1, 0], [-1, 1]];
   const out: number[] = [];
   for (const [dc, dr] of d) {
     const cc = c + dc;
@@ -90,7 +91,7 @@ export const REDIL_FIXED_START = 30;
 export const REDIL_FIXED_FLOOR = 12;
 /** Malha vertical (mais linhas que colunas) para aproveitar a tela 9:16; configurável. */
 export const REDIL_COLS = 8;
-export const REDIL_ROWS = 19;
+export const REDIL_ROWS = 17;
 
 export function redilForLevel(level: number, rng: Rng, w = REDIL_COLS, h = REDIL_ROWS): RedilBoard {
   const scale = (w * h) / 63; // obstáculos calibrados em 9x7

@@ -29,7 +29,8 @@ const TILE: Record<RedilCell, string> = { grass: grama, water: agua, tree: tronc
 const NAME: Record<RedilCell, [string, string]> = {
   grass: ['livre', 'open'], water: ['água', 'water'], tree: ['tronco', 'trunk'], rock: ['pedra', 'rock'], fence: ['cerca', 'fence'],
 };
-const MAX_W = 352;
+const MAX_W = 300; // largura útil da malha (o painel tem padding interno de 14px em volta)
+const PAD = 14;
 /** Contraste da leitura: livre claro, obstáculo escuro e dessaturado, água azulada e viva. */
 const TILE_FILTER: Record<RedilCell, string> = {
   grass: 'brightness(1.25) saturate(1.1)', water: 'saturate(1.5) brightness(1.1) hue-rotate(-8deg)',
@@ -55,12 +56,15 @@ export function RedilGame({ language, demoCharacterId, onEarnPoints, onExit }: E
   }, [stage, level, demoCharacterId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const { w, h } = board;
-  const cw = Math.floor(MAX_W / (w + 0.5));
-  const ch = Math.round(cw * 0.94);
-  const step = Math.round(ch * 0.74);
-  const bw = Math.round(cw * (w + 0.5));
-  const bh = step * (h - 1) + ch;
-  const pos = (i: number) => ({ left: (i % w) * cw + (Math.floor(i / w) % 2 ? cw / 2 : 0), top: Math.floor(i / w) * step });
+  // Tile isométrico 128×120: a face de cima é um hexágono de topo plano (largura cw, altura tf) e a parede cai por baixo.
+  const cw = Math.floor(MAX_W / (0.75 * w + 0.25));
+  const tf = Math.round(cw * 0.64);
+  const ich = Math.round(cw * 0.9375);
+  const wildSize = Math.round(cw * 1.7);
+  const bw = Math.round(cw * (0.75 * (w - 1) + 1));
+  const bh = tf * (h - 1) + Math.round(tf / 2) + ich;
+  const pos = (i: number) => { const c = i % w; return { left: Math.round(c * 0.75 * cw), top: Math.floor(i / w) * tf + (c % 2 ? Math.round(tf / 2) : 0) }; };
+  const order = useMemo(() => Array.from({ length: w * h }, (_, i) => i).sort((a, b2) => (pos(a).top - pos(b2).top) || (a - b2)), [w, h]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const over = status === 'escaped';
   // A sessão fecha quando o selvagem escapa: paga uma vez (trava em `paid`, à prova de StrictMode).
@@ -127,23 +131,26 @@ export function RedilGame({ language, demoCharacterId, onEarnPoints, onExit }: E
       )}
 
       <div data-redil-board role="group" aria-label={isPt ? 'Campo hexagonal. Toque numa casa livre para bloquear.' : 'Hex field. Tap an open cell to block it.'}
-        style={{ position: 'relative', width: bw, height: bh, alignSelf: 'center', flex: 'none', backgroundImage: `url(${fundo})`, backgroundSize: 'cover', borderRadius: 8 }}>
-        {board.cells.map((k, i) => {
+        style={{ alignSelf: 'center', flex: 'none', padding: PAD, boxSizing: 'content-box', width: bw, height: bh, position: 'relative', backgroundImage: `url(${fundo})`, backgroundSize: 'cover', backgroundPosition: 'center', borderRadius: 12, border: '1px solid rgba(200,150,80,.45)', boxShadow: 'inset 0 0 18px rgba(0,0,0,.45)' }}>
+        <div style={{ position: 'relative', width: bw, height: bh }}>
+        {order.map(i => {
+          const k = board.cells[i];
           const p = pos(i);
           const open = status === 'playing' && canBlock(board, i);
           const exit = k === 'grass' && isBorder(w, h, i) && i !== board.wild && !board.blocks.includes(i);
           return (
             <button key={i} type="button" data-redil-cell={i} data-redil-open={open ? '' : undefined} aria-label={label(i)} disabled={!open} onClick={() => press(i)}
-              style={{ position: 'absolute', left: p.left, top: p.top, width: cw, height: ch, padding: 0, border: 0, background: 'none', cursor: open ? 'pointer' : 'default', touchAction: 'manipulation' }}>
-              <img src={exit ? saida : TILE[k]} alt="" aria-hidden="true" draggable={false} style={{ width: '100%', height: '100%', display: 'block', objectFit: 'contain', filter: TILE_FILTER[exit ? 'grass' : k] }} />
-              <svg viewBox="0 0 100 100" aria-hidden="true" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none' }}>
-                <polygon points="50,2 98,26 98,74 50,98 2,74 2,26" fill="none" stroke={open ? 'rgba(233,245,242,.95)' : exit ? 'rgba(255,214,120,.95)' : 'rgba(233,245,242,.4)'} strokeWidth={open || exit ? 3 : 2} strokeLinejoin="round" />
+              style={{ position: 'absolute', left: p.left, top: p.top, width: cw, height: tf, padding: 0, border: 0, background: 'none', cursor: open ? 'pointer' : 'default', touchAction: 'manipulation', overflow: 'visible', clipPath: 'none' }}>
+              <img src={exit ? saida : TILE[k]} alt="" aria-hidden="true" draggable={false} style={{ position: 'absolute', left: 0, top: -Math.round(ich * 0.04), width: cw, height: ich, display: 'block', pointerEvents: 'none', filter: TILE_FILTER[exit ? 'grass' : k] }} />
+              <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none' }}>
+                <polygon points="0,50 25,0 75,0 100,50 75,100 25,100" fill="none" stroke={open ? 'rgba(233,245,242,.95)' : exit ? 'rgba(255,214,120,.95)' : 'rgba(233,245,242,.35)'} strokeWidth={open || exit ? 3 : 2} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
               </svg>
-              {board.blocks.includes(i) && <img src={bloqueio} alt="" aria-hidden="true" draggable={false} style={{ position: 'absolute', inset: '2% 8% 8%', width: '84%', height: '90%', objectFit: 'contain' }} />}
-              {i === board.wild && <img src={wild.sprite} alt="" aria-hidden="true" draggable={false} style={{ position: 'absolute', left: '-10%', top: '-30%', width: '120%', height: '120%', objectFit: 'contain', pointerEvents: 'none' }} />}
+              {board.blocks.includes(i) && <img src={bloqueio} alt="" aria-hidden="true" draggable={false} style={{ position: 'absolute', left: '8%', top: '-30%', width: '84%', height: 'auto', pointerEvents: 'none' }} />}
+              {i === board.wild && <img src={wild.sprite} alt="" aria-hidden="true" draggable={false} style={{ position: 'absolute', left: Math.round((cw - wildSize) / 2), top: Math.round(tf * 0.9 - wildSize), width: wildSize, height: wildSize, objectFit: 'contain', pointerEvents: 'none', filter: 'drop-shadow(0 3px 2px rgba(0,0,0,.55))' }} />}
             </button>
           );
         })}
+        </div>
       </div>
 
       {over && (
