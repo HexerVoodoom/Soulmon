@@ -8,8 +8,10 @@ import { ResultScreen } from '../games/ResultScreen';
 import { lotIconArt, lotIconName } from '../../utils/lotIcons';
 import { usePrefersReducedMotion } from '../ui/Viewport';
 import { getDungeonEnemySprite } from '../../utils/sprites';
+import { pickEnemy, type EnemyStage } from '../../utils/enemyRoster';
+import { rosterSpriteOf } from '../../utils/novosSoulmon';
 import { ATELIE_SCENE_SUAVE } from '../../utils/visorScenes';
-import { canBlock, playTurn, redilBits, redilForLevel, REDIL_BITS_PER_CAPTURE, REDIL_MAX_BITS, type RedilBoard, type RedilCell, type RedilStatus } from '../../utils/mente/redil';
+import { canBlock, isBorder, playTurn, redilBits, redilForLevel, REDIL_BITS_PER_CAPTURE, REDIL_MAX_BITS, type RedilBoard, type RedilCell, type RedilStatus } from '../../utils/mente/redil';
 import grama from '../../assets/redil/tile-grama.webp';
 import agua from '../../assets/redil/tile-agua.webp';
 import tronco from '../../assets/redil/tile-tronco.webp';
@@ -29,6 +31,11 @@ const NAME: Record<RedilCell, [string, string]> = {
   grass: ['livre', 'open'], water: ['água', 'water'], tree: ['tronco', 'trunk'], rock: ['pedra', 'rock'], fence: ['cerca', 'fence'],
 };
 const MAX_W = 340;
+/** Contraste da leitura: livre claro, obstáculo escuro e dessaturado, água azulada e viva. */
+const TILE_FILTER: Record<RedilCell, string> = {
+  grass: 'brightness(1.25) saturate(1.1)', water: 'saturate(1.5) brightness(1.1) hue-rotate(-8deg)',
+  tree: 'brightness(.6) saturate(.8)', rock: 'brightness(.55) grayscale(.5)', fence: 'brightness(.6) saturate(.8)',
+};
 
 export function RedilGame({ language, demoCharacterId, onEarnPoints, onExit }: EarningGameProps) {
   const isPt = language === 'pt-BR';
@@ -40,8 +47,13 @@ export function RedilGame({ language, demoCharacterId, onEarnPoints, onExit }: E
   const [started, setStarted] = useState(false);
   const [earned, setEarned] = useState(0);
   const paid = useRef(false);
-  const tier = level <= 2 ? 'rookie' : level <= 5 ? 'champion' : 'ultimate';
-  const wild = useMemo(() => getDungeonEnemySprite(tier, demoCharacterId), [tier, level, demoCharacterId]); // eslint-disable-line react-hooks/exhaustive-deps
+  const stage: EnemyStage = level <= 2 ? 'rookie' : level <= 5 ? 'champion' : level <= 8 ? 'ultimate' : 'mega';
+  // O selvagem sai do MESMO roster dos inimigos da Arena e do Rift (`pickEnemy` + `rosterSpriteOf`), nunca do pet do jogador.
+  const wild = useMemo(() => {
+    const e = pickEnemy(99, Math.random, { stage });
+    const sprite = rosterSpriteOf(e);
+    return sprite ? { sprite, name: e.name } : getDungeonEnemySprite(stage, demoCharacterId);
+  }, [stage, level, demoCharacterId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const { w, h } = board;
   const cw = Math.floor(MAX_W / (w + 0.5));
@@ -124,17 +136,19 @@ export function RedilGame({ language, demoCharacterId, onEarnPoints, onExit }: E
         {board.cells.map((k, i) => {
           const p = pos(i);
           const open = status === 'playing' && canBlock(board, i);
+          const exit = k === 'grass' && isBorder(w, h, i) && i !== board.wild && !board.blocks.includes(i);
           return (
             <button key={i} type="button" data-redil-cell={i} data-redil-open={open ? '' : undefined} aria-label={label(i)} disabled={!open} onClick={() => press(i)}
               style={{ position: 'absolute', left: p.left, top: p.top, width: cw, height: ch, padding: 0, border: 0, background: 'none', cursor: open ? 'pointer' : 'default', touchAction: 'manipulation' }}>
-              <img src={TILE[k]} alt="" aria-hidden="true" draggable={false} style={{ width: '100%', height: '100%', display: 'block', objectFit: 'contain' }} />
+              <img src={exit ? saida : TILE[k]} alt="" aria-hidden="true" draggable={false} style={{ width: '100%', height: '100%', display: 'block', objectFit: 'contain', filter: TILE_FILTER[exit ? 'grass' : k] }} />
+              <svg viewBox="0 0 100 100" aria-hidden="true" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none' }}>
+                <polygon points="50,2 98,26 98,74 50,98 2,74 2,26" fill="none" stroke={open ? 'rgba(233,245,242,.95)' : exit ? 'rgba(255,214,120,.95)' : 'rgba(233,245,242,.4)'} strokeWidth={open || exit ? 3 : 2} strokeLinejoin="round" />
+              </svg>
               {board.blocks.includes(i) && <img src={bloqueio} alt="" aria-hidden="true" draggable={false} style={{ position: 'absolute', inset: '2% 8% 8%', width: '84%', height: '90%', objectFit: 'contain' }} />}
               {i === board.wild && <img src={wild.sprite} alt="" aria-hidden="true" draggable={false} style={{ position: 'absolute', left: '-10%', top: '-30%', width: '120%', height: '120%', objectFit: 'contain', pointerEvents: 'none' }} />}
             </button>
           );
         })}
-        {/* a borda é o caminho de fuga: um fio de saída nas casas de borda livres */}
-        <img src={saida} alt="" aria-hidden="true" style={{ display: 'none' }} />
       </div>
 
       {over && (
