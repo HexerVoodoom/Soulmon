@@ -72,7 +72,7 @@ import { CATEGORY_ICONS } from './types/category-icons';
 import { ConfirmDialog } from './components/ConfirmDialog';
 import { Toaster } from './components/ui/sonner';
 import { GamePopups } from './components/GamePopups';
-import { useSpriteGeneration, libraryOf } from './hooks/useSpriteGeneration';
+import { useSpriteGeneration, libraryOf, POCAO_TIMEOUT_MS } from './hooks/useSpriteGeneration';
 import { emptyIncubation, incubationFor, incubationReady } from './utils/spriteTrigger';
 import { activeCrystal, registrarFalhaCristal, crystalPhase, crystalSpriteKey, precisaRookieGratis, semArteNovaDoCristal, startCrystalFrozen, type CrystalPhase } from './utils/evolutionCrystal';
 import { baseFormOfKey, chaveDaFormaEquipada, elementoDaForma, equiparFormaAlt, mapaDeSpritesProprios, registrarFormaAoEvoluir, spriteVisorOf } from './utils/formasAlternativas';
@@ -515,7 +515,7 @@ import { CtaButton } from './components/ui/CtaButton';
 const ElementPotionSheet = lazy(() => import('./components/ElementPotionSheet').then(m => ({ default: m.ElementPotionSheet })));
 import { FLASK_KEY, FLASK_GIFT, FLASK_GIFT_GRANT, applyFlaskGift } from './utils/potionCosts';
 import { applyMemberPack, memberPackGrant } from './utils/memberPack';
-import { planPotionForm, applyPotionForm, potionRefusalText, potionDrawFailText, potionConfirmText, potionConfirmTitle } from './utils/potionForm';
+import { planPotionForm, applyPotionForm, potionRefusalText, potionDrawFailText, potionConfirmText, potionConfirmTitle, pedirPocaoComRetomada } from './utils/potionForm';
 import { elementLabel } from './utils/elementLabels';
 import { limparPocaoAoEvoluir, craftPotion, canAffordPotion, isPotionUnlocked, essenceThresholdCrossings, limiarDaPocao, POTION_ELEMENT_IDS, VESCA_OFFER_ELEMENT_IDS, readVescaOffered, writeVescaOffered, POTION_COSTS } from './utils/elementPotion';
 // Oferta da Vesca: só monta com 100 essências; a copy dos prédios (→ areaNpcVoice → guildCopy) fica fora da entrada.
@@ -1302,7 +1302,8 @@ export default function App() {
   const [pocaoCena, setPocaoCena] = useState<PocaoCena | null>(null);
   const pocaoCenaRef = useRef<PocaoCena | null>(null);
   const pocaoEntryRef = useRef<Parameters<typeof applyPotionForm>[3]>(undefined);
-  const pocaoCanceladaRef = useRef(false);
+  /* Uma ficha por tentativa: cancelar (ou nova tentativa) a invalida e o resultado atrasado de uma tentativa velha NÃO mexe na cena nova nem consome a poção. */
+  const pocaoTentativaRef = useRef(0);
   const abrirCena = (c: PocaoCena) => { pocaoCenaRef.current = c; setPocaoCena(c); };
   const fecharCena = () => { pocaoCenaRef.current = null; setPocaoCena(null); };
   const concluirPocao = () => {
@@ -1321,7 +1322,8 @@ export default function App() {
   const usarPocao = async (key: string) => {
     setPocaoPedida(null);
     if (pocaoCenaRef.current) return; // toque duplo / já há uma cena em curso
-    pocaoCanceladaRef.current = false;
+    const minha = ++pocaoTentativaRef.current;
+    const atual = () => pocaoTentativaRef.current === minha;
     const isPt = language === 'pt-BR';
     const p = planPotionForm(gameStateRef.current, key, temArtePropria);
     if ('refused' in p) { toast(potionRefusalText(p.refused, isPt)); return; }
@@ -1334,10 +1336,17 @@ export default function App() {
       : undefined;
     if (!stage) { toast(potionDrawFailText('error', isPt)); return; }
     abrirCena({ ...base, esperando: true });
-    const r = await spriteGen.potion(p.formKey, stage, p.referencia);
+    const r = await pedirPocaoComRetomada(() => spriteGen.potion(p.formKey, stage, p.referencia), {
+      agora: Date.now, limiteMs: POCAO_TIMEOUT_MS, atual,
+      // App suspenso/rede caída: espera voltar a ficar visível e dá um respiro antes de pedir de novo.
+      esperar: async () => {
+        while (document.visibilityState === 'hidden') await new Promise<void>(res => { const f = () => { document.removeEventListener('visibilitychange', f); res(); }; document.addEventListener('visibilitychange', f); });
+        await new Promise(res => setTimeout(res, 3000));
+      },
+    });
+    // Desistiu (ou começou outra tentativa) durante a espera: a arte já paga vai ao acervo e a poção fica; falha velha é ignorada.
+    if (!atual()) { if (!('reason' in r)) { const e = r.entry; updateSpriteLibrary(prev => recordSprite(prev, e, { adopt: 'now' })); } return; }
     if ('reason' in r) { if (pocaoCenaRef.current) { fecharCena(); toast(potionDrawFailText(r.reason, isPt)); } return; }
-    // Desistiu durante a espera: a arte (já paga) vai ao acervo e a poção fica.
-    if (pocaoCanceladaRef.current) { const e = r.entry; updateSpriteLibrary(prev => recordSprite(prev, e, { adopt: 'now' })); return; }
     pocaoEntryRef.current = r.entry;
     const pronto = { ...base, toUrl: r.entry.url, esperando: false };
     pocaoCenaRef.current = pronto;
@@ -10400,7 +10409,7 @@ export default function App() {
         title={potionConfirmTitle(language === 'pt-BR', elementLabel(pocaoPedida?.replace(/^potion:/, '') ?? '', language === 'pt-BR'))}
         message={potionConfirmText(language === 'pt-BR')}
         confirmLabel={tx('Dar a poção', 'Give potion')}
-        onClose={() => setPocaoPedida(null)}
+        onClose={() => { setPocaoPedida(null); setBackpackSignal(1); /* cancelar volta à mochila, como o Cancelar da espera */ }}
         onConfirm={() => { if (pocaoPedida) void usarPocao(pocaoPedida); }}
       />
       {pocaoCena && (
@@ -10415,7 +10424,7 @@ export default function App() {
             toSpriteUrl={pocaoCena.toUrl}
             esperando={pocaoCena.esperando}
             elementoRotulo={elementLabel(pocaoCena.element, language === 'pt-BR')}
-            onCancelar={() => { pocaoCanceladaRef.current = true; fecharCena(); setBackpackSignal(1); /* a poção volta à mochila (dono 06/12/2026) */ }}
+            onCancelar={() => { pocaoTentativaRef.current++; fecharCena(); setBackpackSignal(1); /* a poção volta à mochila (dono 06/12/2026) */ }}
             onEvolved={concluirPocao}
             onClose={fecharCena}
           />

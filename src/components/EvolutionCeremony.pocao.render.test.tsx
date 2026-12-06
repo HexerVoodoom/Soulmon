@@ -48,7 +48,7 @@ describe('EvolutionCeremony — modo poção', () => {
     avanca(TOTAL_MS + 100);
     expect(onEvolved).toHaveBeenCalledTimes(1);
   });
-  it('voltar ao app durante a espera (aba oculta e visível): segue esperando e, com a arte pronta, revela (dono 06/12)', () => {
+  it('aba oculta/visível durante a espera não commita nem fecha a cena; com a arte pronta revela (a retomada do PEDIDO é de `pedirPocaoComRetomada`, testada em potionForm.test.ts)', () => {
     const onEvolved = vi.fn();
     const { rerender } = render(<EvolutionCeremony {...props} language="pt-BR" esperando onEvolved={onEvolved} />);
     avanca(PHASE_AT.racha + 100);

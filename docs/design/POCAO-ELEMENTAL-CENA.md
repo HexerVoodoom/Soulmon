@@ -27,4 +27,4 @@ Aplicado: "Cancelar" durante a espera (desiste sem gastar a poção; a arte já 
 2. Cartão final com a linha "Elemento Fogo" / "Element Fire" (`data-cer-elemento`).
 3. Falha sem a palavra "arte": "A nova forma não ficou pronta desta vez. A poção continua com você."
 4. Cancelar na espera: nada é consumido e a mochila reabre (a poção volta ao alcance).
-5. Sair e voltar ao app na espera: a cena retoma (pronta = mostra a revelação; senão segue esperando até 7 min).
+5. Sair e voltar ao app na espera: a cena fica; se a suspensão/rede derrubar o pedido (erro transitório), o app espera voltar a ficar visível e pede de novo (até 3 vezes, dentro dos 7 min; `pedirPocaoComRetomada`). Se o app for MORTO pelo sistema, a cena se perde e a poção continua com você. Cada tentativa tem uma ficha: cancelar ou reabrir invalida a velha (resultado atrasado só guarda a arte no acervo).

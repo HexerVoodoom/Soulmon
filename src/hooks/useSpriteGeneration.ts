@@ -23,7 +23,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { creatureFormId } from '../utils/oracle/base';
 import type { CreatureStage } from '../utils/oracle';
-import { requestSprite, SpriteGenError } from '../utils/spriteGen';
+import { requestSprite, SpriteGenError, sinalComTeto } from '../utils/spriteGen';
 import { runSpriteBatch } from '../utils/spriteRunner';
 import { contaComoFalhaDoCristal, cristalPodeTentar } from '../utils/evolutionCrystal';
 import {
@@ -298,19 +298,20 @@ export function useSpriteGeneration(args: UseSpriteGenerationArgs): SpriteGenera
 
   const potion = useCallback(async (formKey: string, stage: CreatureStage, referencia?: string) => {
     if (running.current) return { reason: 'busy' };
-    const limite = AbortSignal.timeout?.(POCAO_TIMEOUT_MS);
+    const limite = sinalComTeto(POCAO_TIMEOUT_MS);
     running.current = true;
     setGenerating([formKey]);
     try {
       const { image, provider } = await requestSprite(stage.imagePrompt, {
-        promptFallback: stage.imagePromptFallback, formId: formKey, referenceImageUrls: referencia ? [referencia] : undefined, pocao: true, signal: limite,
+        promptFallback: stage.imagePromptFallback, formId: formKey, referenceImageUrls: referencia ? [referencia] : undefined, pocao: true, signal: limite.signal,
       });
       return { entry: { url: image, formId: formKey, provider, at: Date.now() } };
     } catch (err) {
-      const reason = limite?.aborted ? 'timeout' : err instanceof SpriteGenError ? err.reason : 'error';
+      const reason = limite.estourou() ? 'timeout' : err instanceof SpriteGenError ? err.reason : 'error';
       if (reason === 'form-cap' || reason === 'lifetime-cap') updateLibrary(prev => recordFailure(prev, formKey, reason));
       return { reason };
     } finally {
+      limite.limpar();
       running.current = false;
       setGenerating([]);
       setReavaliar(n => n + 1);
