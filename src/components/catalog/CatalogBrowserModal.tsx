@@ -95,7 +95,7 @@ export function CatalogBrowserModal({ isOpen, onClose, language = 'en-US', onAdd
   };
 
   return (
-    <ModalSheet open={isOpen} onClose={onClose} onBack={pendingMindItem ? () => setPendingMindItem(null) : undefined} moldura="dono" fundoVazio language={language} title={isPt ? 'Catálogo de atividades' : 'Activity catalog'}>
+    <ModalSheet open={isOpen} onClose={onClose} onBack={pendingMindItem ? () => setPendingMindItem(null) : undefined} placement="center" titulo="inline" maxWidth={420} fundoVazio language={language} title={isPt ? 'Catálogo de atividades' : 'Activity catalog'}>
       <div className="sm2-nova-corpo">
       {pendingMindItem ? (
         <CatalogMindNotice
