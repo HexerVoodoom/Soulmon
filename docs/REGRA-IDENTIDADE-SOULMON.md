@@ -20,6 +20,7 @@
 | UI: molduras, botões, HUD, painéis, janelas | **USAR** | bloco completo, em pouca quantidade e sempre por cabo |
 | Prédios, NPCs, mapas, hub (Vitra, Jornada, Passeio) | **USAR** | bloco completo; cada região é um ecossistema, o core fica |
 | Site e marketing (loja, feature graphic, capas) | **USAR** | bloco completo |
+| **Cenário de SONHO** (fundo da tela de sonho, só sonhos) | **USAR, identidade forte** | ajuste do dono 06/12/2026: cobre, cristais com chama, malha digital e ilhas flutuantes bem visíveis, paleta PRÓPRIA por sonho (a cor do tema manda) unida só por um filtro turquesa leve, cena clara; 1 a 3 elementos ABSURDOS por cena, sem repetir entre cenas; sem engrenagem, sem criatura, sem texto. Bloco em `E:/Soulmon-assets/sonho/DIRECAO-DE-ARTE-SONHOS.md` (fora do repo) |
 | Cenário de combate (fundo da luta) | **ACENTO SUTIL** | 1 a 2 cristais turquesa discretos; nunca em toda cena; sem cano/folha/circuito empilhados |
 | Itens, poções, chips, ícones de atributo (`icones-ui/stat-*`) | **ACENTO SUTIL** | no máximo UM motivo discreto (ex.: uma gema, um fio de cobre); nunca entupir. Referência do aceitável: os chips atuais e os `stat-ataque/defesa/velocidade` |
 | Criaturas / sprites (rookie ao ápice, inclusive paralelas) | **NÃO USAR** | vale o elemento e a espécie; sem cano, circuito, folha ou cristal turquesa, salvo se o elemento/espécie pedir |
@@ -56,6 +57,8 @@ No gears.
 No copper pipes, no circuit lines, no leaves, no turquoise crystals unless the element itself calls for it.
 The element and the species rule the look. No gears.
 ```
+
+**Exceção só para sonhos:** a linha "Cenário de SONHO" vale APENAS para os cenários de sonho (decisão do dono, 06/12/2026, após reprovar as versões sutis). Cenário de combate, itens, criaturas e FX seguem como na tabela.
 
 ## Exemplos do que está ERRADO
 
