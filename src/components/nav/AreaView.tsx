@@ -9,6 +9,7 @@ import type { MindGameId, MindGameTutorials } from '../../utils/mente/mindTutori
 import type { BitsCategory } from '../../utils/currencies';
 import type { Language } from '../../utils/i18n';
 import { AreaScene, type AreaLot } from './AreaScene';
+import { msAteDescer } from '../../utils/dungeonIdle';
 import { DungeonKeyBadge } from './DungeonKeyBadge';
 import { requestGoToBuilding } from '../../utils/blockedAction';
 import { useGameStateOptional } from '../../contexts/GameStateContext';
@@ -451,6 +452,17 @@ export function AreaView(props: AreaViewProps) {
   /* O aviso de prédio trancado NÃO some sozinho (dono, 16/11/2026): só pelo X da faixa. */
   const gsCtx = useGameStateOptional();
   const gsForIndicators = gsCtx?.gameState;
+  // S44: pausa de 30 min do Rift depois de zerar o HP; o relógio só corre enquanto ela existe, e a conta é sempre `msAteDescer` (timestamp do save).
+  const riftDeadAt = gsForIndicators?.dungeonHp?.deadAt;
+  const [pausaAgora, setPausaAgora] = useState(() => Date.now());
+  useEffect(() => {
+    if (riftDeadAt === undefined || msAteDescer({ dungeonHp: gsForIndicators?.dungeonHp }, Date.now()) === 0) return;
+    setPausaAgora(Date.now());
+    const id = setInterval(() => setPausaAgora(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, [riftDeadAt]); // eslint-disable-line react-hooks/exhaustive-deps
+  const riftMs = riftDeadAt === undefined ? 0 : msAteDescer({ dungeonHp: gsForIndicators?.dungeonHp }, pausaAgora);
+  const riftPausa = riftMs > 0 ? `${String(Math.floor(riftMs / 60_000)).padStart(2, '0')}:${String(Math.floor((riftMs % 60_000) / 1000)).padStart(2, '0')}` : undefined;
   /** O mapa de andares do Rift em tela cheia (REGISTRO §462). */
   const [riftMapOpen, setRiftMapOpen] = useState(false);
   /** Centro de Evolução: o prédio abre num menu de 2 botões; cada um abre INLINE na mesma folha. */
@@ -471,7 +483,7 @@ export function AreaView(props: AreaViewProps) {
       const abrir = l.onOpen;
       l = { ...l, onOpen: () => { wakeGate.require(dormindo, abrir); } };
     }
-    if (!g) return { ...l, mark: props.buildingMarks?.[`${area}.${l.id}` as BuildingId] ?? undefined, coin: (props.buildingCoins?.[`${area}.${l.id}` as BuildingId]?.length ?? 0) > 0, indicator: lotFlags[`${area}.${l.id}`] };
+    if (!g) return { ...l, timer: l.id === 'fenda' ? riftPausa : undefined, mark: props.buildingMarks?.[`${area}.${l.id}` as BuildingId] ?? undefined, coin: (props.buildingCoins?.[`${area}.${l.id}` as BuildingId]?.length ?? 0) > 0, indicator: lotFlags[`${area}.${l.id}`] };
     return { ...l, mark: undefined, locked: { minBond: g.minBond }, onOpen: () => setLockNote(buildingLockLine(g.minBond, language)) };
   });
   const [duelOpen, setDuelOpen] = useState(false);
