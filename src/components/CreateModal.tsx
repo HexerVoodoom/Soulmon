@@ -66,6 +66,8 @@ interface CreateModalProps {
   initialKind?: 'task' | 'habit';
   /** Criação: dias do "Quando" já marcados (o convite do fim de semana passa sábado e domingo). */
   presetWeekDays?: readonly number[];
+  /** Título já preenchido na criação (chip de sugestão do convite do fim de semana). */
+  presetName?: string;
   onClose: () => void;
   onSaveTask: (data: {
     name: string;
@@ -453,7 +455,7 @@ export function EffortFields({
   );
 }
 
-export function CreateModal({ isOpen, initialKind = 'habit', presetWeekDays, onClose, onSaveTask, onSaveActivity, language = 'en-US', evolutionStage = 'rookie', activitiesCount = 0, activitiesCap = 2, capIsDemoBoundary = false, onUnlock, edicao }: CreateModalProps) {
+export function CreateModal({ isOpen, initialKind = 'habit', presetWeekDays, presetName, onClose, onSaveTask, onSaveActivity, language = 'en-US', evolutionStage = 'rookie', activitiesCount = 0, activitiesCap = 2, capIsDemoBoundary = false, onUnlock, edicao }: CreateModalProps) {
   const isPt = language === 'pt-BR';
   const t = useTranslation(language);
 
@@ -504,6 +506,8 @@ export function CreateModal({ isOpen, initialKind = 'habit', presetWeekDays, onC
   // Convite do fim de semana: na CRIAÇÃO os dias já vêm marcados (depois do reset do hook, que roda antes na ordem dos efeitos).
   useEffect(() => { if (isOpen && !edicao && presetWeekDays) sched.setWeekDays([...presetWeekDays]); // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen]);
+  useEffect(() => { if (isOpen && !edicao && presetName) { setName(presetName); setQuickText(presetName); appliedQuick.current = presetName; } // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen, presetName]);
 
   // Nudge de tarefa mínima (utils/taskSuggestions.ts): o gargalo do modelo de
   // Fogg é Habilidade, não Motivação.

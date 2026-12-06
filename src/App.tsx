@@ -2615,6 +2615,9 @@ export default function App() {
   /* O CONVITE DO FIM DE SEMANA (06/12/2026, `utils/weekendInvite.ts`): no 1º sábado, UMA vez. O estado abre ao ficar elegível; o 'visto' (`grants`) é gravado ao MOSTRAR. */
   const [weekendOpen, setWeekendOpen] = useState(false);
   const [weekendPreset, setWeekendPreset] = useState(false);
+  const [weekendName, setWeekendName] = useState<string | undefined>();
+  const [weekendMore, setWeekendMore] = useState(false);
+  const weekendSavedRef = useRef(false);
   const weekendEligible = shouldShowWeekendInvite({ active: hasCompletedOnboarding && hasCompletedTutorial, demo, todayIso: playerDayIso(new Date(), gameState.playerDayTz), grants: gameState.grants })
     && currentView === 'home' && !showIntro;
   useEffect(() => { if (weekendEligible) setWeekendOpen(true); }, [weekendEligible]);
@@ -10311,7 +10314,12 @@ export default function App() {
           isOpen={createModalOpen}
           initialKind={createInitialKind}
           presetWeekDays={weekendPreset ? WEEKEND_DAYS : undefined}
-          onClose={() => { setCreateModalOpen(false); setWeekendPreset(false); }}
+          presetName={weekendPreset ? weekendName : undefined}
+          onClose={() => {
+            const outra = weekendSavedRef.current; weekendSavedRef.current = false;
+            setCreateModalOpen(false); setWeekendPreset(false); setWeekendName(undefined);
+            if (outra) setWeekendMore(true); // salvou uma do convite: pergunta "Criar outra?"
+          }}
           evolutionStage={gameState.evolutionStage}
           activitiesCount={contaCotaDeHabitos(gameState.activities)}
           activitiesCap={hardHabitCap}
@@ -10321,6 +10329,7 @@ export default function App() {
           capIsDemoBoundary={gameState.accountTier === 'demo' && !demo}
           onUnlock={() => { setCreateModalOpen(false); setUnlockReason('task-limit'); }}
           onSaveTask={(data) => {
+            if (weekendPreset) weekendSavedRef.current = true;
             // Esforço, "quando" e idade vêm do modal e são gravados — sem eles
             // a tarefa nasce sem peso (meta do dia contaria item, não esforço)
             // e sem idade (nunca envelheceria, nunca assombraria).
@@ -10343,6 +10352,7 @@ export default function App() {
             commitTaskCreate(newTask, TELEMETRY_CREATE_PATH.create_modal, 'fim');
           }}
           onSaveActivity={(data) => {
+            if (weekendPreset) weekendSavedRef.current = true;
             const newActivity: Activity = {
               id: `activity-${Date.now()}`,
               name: data.name,
@@ -10801,10 +10811,21 @@ export default function App() {
         <PresentationSlot id="weekendInvite" onFail={() => presentation.fail('weekendInvite')} fallback={<ScreenSkeleton language={language} variant="overlay" />}>
           <WeekendInviteModal
             language={language}
-            onAccept={() => { setWeekendOpen(false); setWeekendPreset(true); setCreateInitialKind('task'); setCreateModalOpen(true); }}
+            onAccept={(titulo) => { setWeekendOpen(false); setWeekendName(titulo); setWeekendPreset(true); setCreateInitialKind('task'); setCreateModalOpen(true); }}
             onDecline={() => setWeekendOpen(false)}
           />
         </PresentationSlot>
+      )}
+
+      {weekendMore && !createModalOpen && (
+        <Suspense fallback={null}>
+          <WeekendInviteModal
+            mode="more"
+            language={language}
+            onAccept={(titulo) => { setWeekendMore(false); setWeekendName(titulo); setWeekendPreset(true); setCreateInitialKind('task'); setCreateModalOpen(true); }}
+            onDecline={() => setWeekendMore(false)}
+          />
+        </Suspense>
       )}
 
       {/* O SONHO DA MANHÃ — recompensa, nunca veredito. Só de manhã. */}

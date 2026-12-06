@@ -47,3 +47,26 @@ describe('CreateModal com presetWeekDays', () => {
     expect(document.querySelectorAll('[data-quando] [aria-pressed="true"]')).toHaveLength(0);
   });
 });
+
+describe('sugestões e "Criar outra?"', () => {
+  it('chips (8) preenchem o título entregue ao aceitar; sem chip, entrega undefined', () => {
+    const onAccept = vi.fn();
+    render(<WeekendInviteModal language="pt-BR" onAccept={onAccept} onDecline={vi.fn()} />);
+    expect(document.querySelectorAll('[data-weekend-chips] button')).toHaveLength(8);
+    fireEvent.click(screen.getByRole('button', { name: 'Ligar para a família' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Criar tarefas' }));
+    expect(onAccept).toHaveBeenCalledWith('Ligar para a família');
+  });
+  it('modo "more": "Criar outra?" e "Terminar"; EN idem', () => {
+    const { unmount } = render(<WeekendInviteModal mode="more" language="pt-BR" onAccept={vi.fn()} onDecline={vi.fn()} />);
+    expect(screen.getByRole('button', { name: 'Criar outra' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Terminar' })).toBeTruthy();
+    unmount();
+    render(<WeekendInviteModal mode="more" language="en-US" onAccept={vi.fn()} onDecline={vi.fn()} />);
+    expect(screen.getByRole('button', { name: 'Create another' })).toBeTruthy();
+  });
+  it('CreateModal com presetName abre com o título preenchido', () => {
+    render(<CreateModal isOpen initialKind="task" presetWeekDays={WEEKEND_DAYS} presetName="Ver o pôr do sol" onClose={vi.fn()} onSaveTask={vi.fn()} onSaveActivity={vi.fn()} language="pt-BR" />);
+    expect((document.getElementById('sm-quick-add') as HTMLInputElement).value).toBe('Ver o pôr do sol');
+  });
+});

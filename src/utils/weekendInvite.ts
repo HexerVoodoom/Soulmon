@@ -46,3 +46,22 @@ export function weekendInviteCopy(isPt: boolean) {
       later: 'Not now',
     };
 }
+
+/** Sugestões de bem-estar, lazer e socialização (pedido do dono, 06/12/2026): o chip só PREENCHE o título; a pessoa pode escrever a própria. */
+export const WEEKEND_SUGGESTIONS: ReadonlyArray<{ en: string; pt: string }> = [
+  { en: 'Take a walk outside', pt: 'Passear ao ar livre' },
+  { en: 'Meet up with a friend', pt: 'Encontrar um amigo' },
+  { en: 'Call someone you miss', pt: 'Ligar para alguém querido' },
+  { en: 'Call your family', pt: 'Ligar para a família' },
+  { en: 'Enjoy a screen-free rest', pt: 'Descansar sem tela' },
+  { en: 'Cook something tasty', pt: 'Cozinhar algo gostoso' },
+  { en: 'Spend time on a hobby', pt: 'Dedicar tempo a um hobby' },
+  { en: 'Watch the sunset', pt: 'Ver o pôr do sol' },
+];
+
+/** Depois de salvar uma tarefa do convite: "Criar outra?" com sábado e domingo já marcados. */
+export function weekendMoreCopy(isPt: boolean) {
+  return isPt
+    ? { title: 'Criar outra?', question: 'Quer criar mais uma tarefa para o fim de semana?', hint: 'Escolha uma ideia ou escreva a sua.', yes: 'Criar outra', later: 'Terminar' }
+    : { title: 'Another one?', question: 'Want to create another weekend task?', hint: 'Pick an idea or write your own.', yes: 'Create another', later: 'Done' };
+}

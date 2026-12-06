@@ -4319,7 +4319,7 @@ Dono do REGISTRO §209 (31/10/2026): `resetAlignmentPoints` (zera `powerPoints`/
 
 ### `src/utils/weekendInvite.ts`
 **Dono de:** QUANDO e com que texto aparece o convite do fim de semana (06/12/2026): sábado do DIA DO JOGADOR, onboarding feito, fora da demo, uma vez na vida (`grants['weekend-invite']`, gravado ao MOSTRAR).
-**Exports:** `WEEKEND_INVITE_GRANT`, `WEEKEND_DAYS`, `isSaturdayIso`, `shouldShowWeekendInvite`, `weekendInviteCopy`.
+**Exports:** `WEEKEND_INVITE_GRANT`, `WEEKEND_DAYS`, `isSaturdayIso`, `shouldShowWeekendInvite`, `weekendInviteCopy`. · `WEEKEND_SUGGESTIONS` (8 chips PT/EN) · `weekendMoreCopy` ("Criar outra?")
 **Chamado por:** `src/App.tsx`, `WeekendInviteModal.tsx`
 **Régua:** `src/components/weekendInvite.render.test.tsx`.
 
