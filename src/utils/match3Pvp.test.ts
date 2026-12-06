@@ -132,7 +132,7 @@ describe('PVP — o combate 1 contra 1', () => {
     expect(M3C_PVP_ENEMY_HP).toBe(M3C_PLAYER_HP);
   });
 
-  it('Aventura, boss e desafio NÃO levam o bônus de HP', () => {
+  it('Aventura e desafio usam o HP do PVE (`M3C_PVE_PLAYER_HP`), não o bônus do PVP', () => {
     expect(newCombat(mulberry32(1), []).player.hp).toBe(M3C_PVE_PLAYER_HP);
     expect(newCombat(mulberry32(1), [], undefined, undefined, undefined, { elements: els }).player.max).toBe(M3C_PVE_PLAYER_HP);
   });

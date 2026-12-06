@@ -27,7 +27,7 @@ export type M3Element = string;
 
 /** HP do Soulmon do jogador. */
 export const M3C_PLAYER_HP = 520;
-/** PVE mais curto (dono, 06/12/2026: "a partida demorou demais"): HP dos inimigos × este fator. Par com `M3C_PVE_PLAYER_HP_BONUS`: a Aventura típica cai de ~24 para ~14 jogadas e a taxa de vitória (~53%, calibrada no S41) fica igual por simulação. Declarada ANTES dos HPs que a usam. */
+/** PVE mais curto (dono, 06/12/2026: "a partida demorou demais"): HP dos inimigos × este fator. Par com `M3C_PVE_PLAYER_HP_FACTOR`: a Aventura típica cai de ~24 para ~14 jogadas e a taxa de vitória (~53%, calibrada no S41) fica igual por simulação. Declarada ANTES dos HPs que a usam. */
 export const M3C_PVE_ENEMY_HP_FACTOR = 0.5;
 /** HP de cada um dos três inimigos (1→3) do modo desafio do Calabouço (que segue com o time de 3). O último é o mais duro. */
 export const M3C_ENEMY_HP: readonly [number, number, number] = [290, 350, 410].map(h => Math.round(h * M3C_PVE_ENEMY_HP_FACTOR)) as [number, number, number];
@@ -154,9 +154,9 @@ export const M3C_PVP_ENEMY_DMG_FACTOR = 1;
 /** PVP: bônus de HP do JOGADOR (fração do HP base; REGISTRO §488, testers: "o PvP do Match 3 ficou muito difícil"). O adversário segue com `M3C_PVP_ENEMY_HP`. Só o PVP; Aventura, boss e desafio ficam com `M3C_PLAYER_HP`. */
 export const M3C_PVP_PLAYER_HP_BONUS = 1.6;
 
-/** PVE (Aventura/desafio; S41, dono 06/12/2026: "está difícil demais"): bônus de HP do jogador. Só HP do jogador — o HP dos inimigos, e por isso o teto de Bits (`M3C_MAX_BITS`), não mexe. O boss recebe o HP por parâmetro e não muda. */
-export const M3C_PVE_PLAYER_HP_BONUS = -0.31; // era +0,25 (S41); com o HP inimigo a ×0,5 isto devolve a mesma taxa de vitória (358 de HP)
-export const M3C_PVE_PLAYER_HP: number = Math.round(M3C_PLAYER_HP * (1 + M3C_PVE_PLAYER_HP_BONUS));
+/** PVE (Aventura/desafio; S41, dono 06/12/2026: "está difícil demais"): bônus de HP do jogador. (S41; revisto no S41b: o HP dos inimigos agora também muda, via `M3C_PVE_ENEMY_HP_FACTOR`, e por isso `M3C_MAX_BITS` e o placar perfeito caem; `M3_POINTS_PER_BIT` compensa o Bits/min.) O boss recebe o HP por parâmetro e não muda. */
+export const M3C_PVE_PLAYER_HP_FACTOR = 0.69; // fração do HP base (era +25% no S41); com o HP inimigo a ×0,5 devolve a mesma taxa de vitória (359 de HP)
+export const M3C_PVE_PLAYER_HP: number = Math.round(M3C_PLAYER_HP * M3C_PVE_PLAYER_HP_FACTOR);
 /** HP inicial (e máximo) do jogador no PVP: base + bônus. */
 export const M3C_PVP_PLAYER_HP: number = Math.round(M3C_PLAYER_HP * (1 + M3C_PVP_PLAYER_HP_BONUS));
 

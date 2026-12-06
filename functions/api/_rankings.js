@@ -68,7 +68,8 @@ export const TIER_CUTS = Object.freeze({
   'dino-1': [0, 300, 800, 1500, 2500, 4000],
   'dino-2': [0, 300, 800, 1500, 2500, 4000],
   ppt: [0, 10, 20, 30, 40, 50],
-  match3: [0, 300, 800, 1500, 2500, 4000],
+  // S41b (06/12/2026): o PVE do Elemental Fusion ficou ~40% mais curto (HP inimigo ×0,5): o placar perfeito caiu de 1920 para 1160 (×0,6); os cortes foram na mesma escala. VIRADA: o ranking mensal de dezembro mistura placares da escala antiga (maiores) e da nova até 31/12; a faixa só vale por mês, então o efeito some em janeiro.
+  match3: [0, 180, 480, 900, 1500, 2400],
   // PVP (HP simétrico): o placar máximo é o HP do jogador + o bônus de 1 inimigo (620), então os cortes são bem menores que os da Aventura. PROPOSTOS, o dono calibra.
   'match3-pvp': [0, 100, 200, 300, 450, 600],
   eco: [0, 4, 6, 8, 10, 13],
@@ -100,7 +101,7 @@ export const MAX_SCORE_BY_GAME = Object.freeze({
  * até a virada do mês. A escala é LINEAR a partir do máximo bruto de `scoresDoDia` (`_simulados.js`), então a ordem e a
  * forma da distribuição entre os simulados não mudam. Jogador real nunca é escalado.
  */
-export const RANK_FAKE_TETO = Object.freeze({ match3: 1100, 'match3-pvp': 400 });
+export const RANK_FAKE_TETO = Object.freeze({ match3: 660, 'match3-pvp': 400 }); // match3: era 1100, ×0,6 com a escala nova do PVE (S41b)
 /** Máximo bruto de `scoresDoDia` em múltiplos do corte mais alto: 0,04 + 0,96 × 1 × 1,10. */
 export const FAKE_BRUTO_MAX_FATOR = 0.04 + 0.96 * 1.10;
 /** Placar de EXIBIÇÃO de um simulado: escala linear para ficar sempre < `RANK_FAKE_TETO[game]` (sem teto = igual). */
