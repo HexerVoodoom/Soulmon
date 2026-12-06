@@ -38,6 +38,7 @@ import { bondCapSource } from './bond';
 import { playerDayKey, type PlayerDayAnchor } from './playerDay';
 import type { WeeklyMissionProgress } from './weeklyMissions';
 import type { PremiumRecord } from './premiumFood';
+import { tx } from './i18n';
 
 /** O que uma conclusão rendeu — gravado na entrada do histórico. */
 export interface TaskCompletionReceipt {
@@ -164,10 +165,10 @@ export function uncompleteTask<T extends UncompleteState>(state: T, id: string, 
 /** Texto curto do bloqueio, para a opção desabilitada. */
 export function uncompleteBlockText(b: UncompleteBlock, isPt: boolean): string {
   switch (b) {
-    case 'used': return isPt ? 'A comida que ela rendeu já foi usada.' : 'The food it earned was already used.';
-    case 'claimed': return isPt ? 'A missão que ela completou já foi resgatada.' : 'The mission it completed was already claimed.';
-    case 'old': return isPt ? 'Só dá para desmarcar no mesmo dia.' : 'You can only undo it on the same day.';
-    case 'legacy': return isPt ? 'Concluída antes desta versão: não dá para desfazer.' : 'Completed before this version: it can’t be undone.';
-    default: return isPt ? 'Ainda salvando a conclusão. Tente em instantes.' : 'Still saving the completion. Try again in a moment.';
+    case 'used': return tx('A comida que ela rendeu já foi usada.', 'The food it earned was already used.');
+    case 'claimed': return tx('A missão que ela completou já foi resgatada.', 'The mission it completed was already claimed.');
+    case 'old': return tx('Só dá para desmarcar no mesmo dia.', 'You can only undo it on the same day.');
+    case 'legacy': return tx('Concluída antes desta versão: não dá para desfazer.', 'Completed before this version: it can’t be undone.');
+    default: return tx('Ainda salvando a conclusão. Tente em instantes.', 'Still saving the completion. Try again in a moment.');
   }
 }
