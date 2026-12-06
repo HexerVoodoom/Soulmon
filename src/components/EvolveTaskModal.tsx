@@ -3,6 +3,7 @@ import { emphasizeSoulFragment } from './ui/SoulFragmentTerm';
 import { InfoTip } from './ui/InfoTip';
 import { RitualDialog, ritualTitle } from './ritual/RitualKit';
 import { sm2Button, sm2Text } from './form/FormKit';
+import { tx } from '../utils/i18n';
 
 /**
  * EVOLUÇÃO! — o aviso do requisito novo, depois da cerimônia.
@@ -51,7 +52,7 @@ export function EvolveTaskModal({
   const hasEnough = registeredTasks >= requiredTasks;
   const missing = Math.max(0, requiredTasks - registeredTasks);
 
-  const title = isPt ? 'Evolução!' : 'Evolution!';
+  const title = tx('Evolução!', 'Evolution!');
 
   const intro = isPt
     ? `Seu parceiro evoluiu para ${stageName}!`
@@ -79,17 +80,17 @@ export function EvolveTaskModal({
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4 }}>
         <p style={{ ...sm2Text, margin: 0 }}>{intro}</p>
         {/* K6 (04/10/2026): a regra do dia completo mora atrás do "?". */}
-        <InfoTip language={language} label={isPt ? 'Como garantir os Fragmentos de Alma do dia' : 'How to secure the day’s Soul Fragments'} style={{ minHeight: 28 }}>{emphasizeSoulFragment(goal)}</InfoTip>
+        <InfoTip language={language} label={tx('Como garantir os Fragmentos de Alma do dia', 'How to secure the day’s Soul Fragments')} style={{ minHeight: 28 }}>{emphasizeSoulFragment(goal)}</InfoTip>
       </div>
       <p style={{ ...sm2Text, margin: 0 }}>{emphasizeSoulFragment(hasEnough ? statusOk : statusMissing)}</p>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: '100%' }}>
         {!hasEnough && (
           <button type="button" onClick={onCreateTask} style={{ ...sm2Button('primary'), width: '100%' }}>
-            {isPt ? 'Criar nova tarefa' : 'Create new task'}
+            {tx('Criar nova tarefa', 'Create new task')}
           </button>
         )}
         <button type="button" onClick={onClose} style={{ ...sm2Button(hasEnough ? 'primary' : 'outline'), width: '100%' }}>
-          {isPt ? 'Entendi' : 'Got it'}
+          {tx('Entendi', 'Got it')}
         </button>
       </div>
     </RitualDialog>

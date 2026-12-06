@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 /** Plaquinha do Rift: a ação principal é IR até a Fenda; trazê-lo de volta segue possível, como ação secundária com confirmação. */
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render, fireEvent, cleanup } from '@testing-library/react';
+import { fireEvent, cleanup } from '@testing-library/react';
+import { render } from '../test/renderTx';
 import { DungeonBusyModal } from './DungeonBusyModal';
 
 const q = (s: string) => document.querySelector(s) as HTMLElement | null;

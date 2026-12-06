@@ -1,6 +1,7 @@
 import { ModalSheet, Segment, sm2Button, sm2Hint, sm2Label, sm2Text } from './form/FormKit';
 import { FEEDBACK_MAX, FEEDBACK_TYPES, type FeedbackType } from '../utils/feedbackClient';
 import type { Language } from '../utils/i18n';
+import { tx } from '../utils/i18n';
 
 /**
  * MODAL DE FEEDBACK (dono, 04/11/2026): a pessoa marca Feedback, Sugestão ou Bug,
@@ -13,27 +14,25 @@ export type FeedbackStatus = 'idle' | 'sending' | 'sent' | 'error-network' | 'er
 export function feedbackCopy(language: Language) {
   const pt = language === 'pt-BR';
   return {
-    title: pt ? 'Falar com o Soulmon' : 'Talk to Soulmon',
+    title: tx('Falar com o Soulmon', 'Talk to Soulmon'),
     types: {
       feedback: 'Feedback',
-      suggestion: pt ? 'Sugestão' : 'Suggestion',
+      suggestion: tx('Sugestão', 'Suggestion'),
       bug: 'Bug',
     } as Record<FeedbackType, string>,
-    typeGroup: pt ? 'Tipo da mensagem' : 'Message type',
-    label: pt ? 'Sua mensagem' : 'Your message',
-    placeholder: pt ? 'Conte o que aconteceu ou o que você pensa…' : 'Tell us what happened or what you think…',
-    send: pt ? 'Enviar' : 'Send',
-    sending: pt ? 'Enviando…' : 'Sending…',
-    retry: pt ? 'Tentar de novo' : 'Try again',
-    close: pt ? 'Fechar' : 'Close',
-    privacy: pt
-      ? 'Não guardamos nada da sua conta junto com a mensagem. Não escreva dados pessoais.'
-      : 'We do not store anything from your account with the message. Do not write personal data.',
-    sentTitle: pt ? 'Mensagem enviada' : 'Message sent',
-    sentBody: pt ? 'Obrigado! Quem faz o Soulmon vai ler.' : 'Thank you! The people who make Soulmon will read it.',
-    errNetwork: pt ? 'Sem conexão. Seu texto continua aqui; tente de novo.' : 'No connection. Your text is still here; try again.',
-    errServer: pt ? 'Não deu para enviar agora. Seu texto continua aqui; tente de novo.' : 'Could not send right now. Your text is still here; try again.',
-    errRate: pt ? 'Muitas mensagens seguidas. Seu texto continua aqui; tente daqui a pouco.' : 'Too many messages in a row. Your text is still here; try again in a moment.',
+    typeGroup: tx('Tipo da mensagem', 'Message type'),
+    label: tx('Sua mensagem', 'Your message'),
+    placeholder: tx('Conte o que aconteceu ou o que você pensa…', 'Tell us what happened or what you think…'),
+    send: tx('Enviar', 'Send'),
+    sending: tx('Enviando…', 'Sending…'),
+    retry: tx('Tentar de novo', 'Try again'),
+    close: tx('Fechar', 'Close'),
+    privacy: tx('Não guardamos nada da sua conta junto com a mensagem. Não escreva dados pessoais.', 'We do not store anything from your account with the message. Do not write personal data.'),
+    sentTitle: tx('Mensagem enviada', 'Message sent'),
+    sentBody: tx('Obrigado! Quem faz o Soulmon vai ler.', 'Thank you! The people who make Soulmon will read it.'),
+    errNetwork: tx('Sem conexão. Seu texto continua aqui; tente de novo.', 'No connection. Your text is still here; try again.'),
+    errServer: tx('Não deu para enviar agora. Seu texto continua aqui; tente de novo.', 'Could not send right now. Your text is still here; try again.'),
+    errRate: tx('Muitas mensagens seguidas. Seu texto continua aqui; tente daqui a pouco.', 'Too many messages in a row. Your text is still here; try again in a moment.'),
   };
 }
 

@@ -6,6 +6,7 @@ import { elementoNomeDe } from '../utils/soulProfile/ficha/elementoNome';
 import { BASE_ELEMENT_IDS } from '../utils/elementDex';
 import { POTION_MAX_BASES } from '../utils/elementPotion';
 import '../styles/lazy/ElementBaseSlots.css';
+import { tx } from '../utils/i18n';
 
 /**
  * Filtro de elementos BASE em três espaços lado a lado (dropdown). Dono único da UI do filtro: a Poção de Elemento (Laboratório) e as
@@ -29,9 +30,9 @@ export interface ElementBaseSlotsProps {
 
 export function ElementBaseSlots({ slots, isPt, onChange }: ElementBaseSlotsProps) {
   const [menu, setMenu] = useState<number | null>(null);
-  const placeholder = isPt ? 'Escolher' : 'Select';
-  const placeholderLong = isPt ? 'Escolha um elemento' : 'Select an element';
-  const clear = isPt ? 'Limpar' : 'Clear';
+  const placeholder = tx('Escolher', 'Select');
+  const placeholderLong = tx('Escolha um elemento', 'Select an element');
+  const clear = tx('Limpar', 'Clear');
   const set = (i: number, id: string | null) => { onChange(i, id); setMenu(null); };
   return (
     <div style={{ position: 'relative' }}>

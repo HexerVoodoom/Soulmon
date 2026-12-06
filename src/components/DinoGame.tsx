@@ -47,6 +47,7 @@ import dinoPlatMedia from '../assets/soulmon/dino/dino-plat-media.png';
 import groundStrip from '../assets/soulmon/dino/dino-ground-strip.png';
 import parallaxFar from '../assets/soulmon/dino/dino-parallax-far.png';
 import { emitFeat } from '../utils/feats';
+import { tx } from '../utils/i18n';
 /* Rodada 4 (N2): o porte reduzido por estágio vale só na Home e nos combates; no minigame o bicho tem o tamanho cheio. */
 const PET_SCALE_MINIGAME = 1;
 
@@ -636,14 +637,12 @@ export function DinoGame({ evolutionStage, demoCharacterId, language, onEarnPoin
   return (
     <GameRoot style={{ paddingTop: 'calc(env(safe-area-inset-top, 0px) + 10px)' }}>
       <GameHeader
-        title={isPt ? 'Corrida com obstáculos' : 'Obstacle Run'}
-        sub={<span className="sm2-num">{isPt ? 'Recorde' : 'Best'} {best}</span>}
+        title={tx('Corrida com obstáculos', 'Obstacle Run')}
+        sub={<span className="sm2-num">{tx('Recorde', 'Best')} {best}</span>}
         language={language}
-        infoLabel={isPt ? 'Como se joga' : 'How to play'}
-        info={isPt
-          ? 'Pule os inimigos! Eles ficam mais fortes com o tempo. 100 de score = 1 Bit (2 no Avançado). Avançado: Dash (Shift/X) cria um campo de força que destrói obstáculos; pegue o cristal para +1 carga'
-          : 'Jump the enemies! They get scarier over time. 100 score = 1 Bit (2 in Advanced). Advanced: Dash (Shift/X) raises a force field that smashes obstacles; grab the crystal for +1 charge'}
-        closeLabel={isPt ? 'Sair' : 'Exit'}
+        infoLabel={tx('Como se joga', 'How to play')}
+        info={tx('Pule os inimigos! Eles ficam mais fortes com o tempo. 100 de score = 1 Bit (2 no Avançado). Avançado: Dash (Shift/X) cria um campo de força que destrói obstáculos; pegue o cristal para +1 carga', 'Jump the enemies! They get scarier over time. 100 score = 1 Bit (2 in Advanced). Advanced: Dash (Shift/X) raises a force field that smashes obstacles; grab the crystal for +1 charge')}
+        closeLabel={tx('Sair', 'Exit')}
         onClose={onExit}
         exitConfirm={phase === 'playing' ? gameExitConfirm(isPt, 'da corrida') : undefined}
         onPauseChange={setPaused}
@@ -696,7 +695,7 @@ export function DinoGame({ evolutionStage, demoCharacterId, language, onEarnPoin
       {phase === 'ready' && (
         <button type="button" data-dino-start={1} onClick={() => start(1)}
           style={{ ...sm2Button('primary', false, 'lg'), width: '100%', minHeight: 64 }}>
-          {isPt ? 'Correr' : 'Run'}
+          {tx('Correr', 'Run')}
         </button>
       )}
       {phase === 'over' && (
@@ -704,24 +703,24 @@ export function DinoGame({ evolutionStage, demoCharacterId, language, onEarnPoin
           playAgainIcon={lotIconName('jogos', 'salao')} playAgainArt={lotIconArt('jogos', 'salao')} dailyEvent="dino"
           language={language}
           outcome={prevBest > 0 && finalScore > prevBest ? 'record' : 'calm'}
-          gameName={isPt ? 'Corrida com obstáculos' : 'Obstacle Run'}
-          title={isPt ? 'Corrida encerrada' : 'Run over'}
+          gameName={tx('Corrida com obstáculos', 'Obstacle Run')}
+          title={tx('Corrida encerrada', 'Run over')}
           line={prevBest > 0 && finalScore > prevBest
-            ? (isPt ? 'Um novo ponto mais longe. Ele está orgulhoso.' : 'A new farthest point. He is proud.')
-            : (isPt ? 'Ele está pronto quando você estiver.' : 'He is ready when you are.')}
-          hero={{ label: isPt ? 'Pontos' : 'Score', value: finalScore }}
+            ? tx('Um novo ponto mais longe. Ele está orgulhoso.', 'A new farthest point. He is proud.')
+            : tx('Ele está pronto quando você estiver.', 'He is ready when you are.')}
+          hero={{ label: tx('Pontos', 'Score'), value: finalScore }}
           recordNote={isPt ? `Novo recorde, antes ${prevBest}` : `New best, was ${prevBest}`}
           strip={[
             // Primeira partida (sem recorde anterior): a célula repetiria o próprio placar.
-            ...(prevBest > 0 ? [{ key: 'best', label: isPt ? 'Recorde' : 'Best', value: best, hideOnRecord: true }] : []),
+            ...(prevBest > 0 ? [{ key: 'best', label: tx('Recorde', 'Best'), value: best, hideOnRecord: true }] : []),
           ]}
           ledger={[{ key: 'bits', kind: 'bits', value: earned }]}
-          emptyLedgerLine={isPt ? 'Rodada leve, sem Bits desta vez.' : 'A light round, no Bits this time.'}
+          emptyLedgerLine={tx('Rodada leve, sem Bits desta vez.', 'A light round, no Bits this time.')}
           petSrc={getSpriteForStage(evolutionStage, demoCharacterId, 256)}
           scene={DINO_SCENE.bg}
-          playAgainLabel={isPt ? 'Correr de novo' : 'Run again'}
+          playAgainLabel={tx('Correr de novo', 'Run again')}
           onPlayAgain={() => { if (onReplayRound && !onReplayRound()) return; start(1, true); }}
-          homeLabel={isPt ? 'Sair' : 'Exit'}
+          homeLabel={tx('Sair', 'Exit')}
           onHome={onExit}
           below={<RankingPanel key={finalScore} game="dino-1" saveId={rankSaveId} language={language} score={finalScore} />}
         />
@@ -736,10 +735,10 @@ export function DinoGame({ evolutionStage, demoCharacterId, language, onEarnPoin
         type="button"
         onPointerDown={jump}
         disabled={phase !== 'playing'}
-        aria-label={isPt ? 'Pular' : 'Jump'}
+        aria-label={tx('Pular', 'Jump')}
         style={{ ...sm2Button('primary', phase !== 'playing', 'lg'), minHeight: 64, flex: 1, touchAction: 'manipulation', userSelect: 'none' }}
       >
-        {isPt ? 'Pular' : 'Jump'}
+        {tx('Pular', 'Jump')}
       </button>
         {g.current.level === 2 && (
           <button

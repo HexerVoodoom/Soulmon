@@ -6,6 +6,7 @@ import iconSpd from '../assets/soulmon/icones-ui/stat-velocidade.png';
 import { formatDelta, type EvoStatId, type EvoStatsDelta } from '../utils/evolutionStatsDelta';
 import { soulLevelLabel } from '../utils/soulXP';
 import type { Language } from '../utils/i18n';
+import { tx } from '../utils/i18n';
 
 /**
  * O MODALZINHO DEPOIS DA EVOLUÇÃO (05/11/2026, pedido do dono): quanto subiu cada atributo do Soulmon, "antes → depois (+N)".
@@ -22,7 +23,7 @@ const STATS: Record<EvoStatId, { art: string; pt: string; en: string }> = {
 
 export function EvolutionStatsModal({ delta, stageName, language, onClose }: { delta: EvoStatsDelta; stageName: string; language: Language; onClose: () => void }) {
   const isPt = language === 'pt-BR';
-  const title = isPt ? 'Seus atributos' : 'Your stats';
+  const title = tx('Seus atributos', 'Your stats');
   return (
     <ModalSheet
       open
@@ -31,7 +32,7 @@ export function EvolutionStatsModal({ delta, stageName, language, onClose }: { d
       language={language}
       title={title}
       maxWidth={340}
-      footer={<button type="button" onClick={onClose} style={{ ...sm2Button('primary'), width: '100%' }} data-evo-stats-ok>{isPt ? 'Ótimo' : 'Great'}</button>}
+      footer={<button type="button" onClick={onClose} style={{ ...sm2Button('primary'), width: '100%' }} data-evo-stats-ok>{tx('Ótimo', 'Great')}</button>}
     >
       <div data-evo-stats-modal>
         <p style={{ ...sm2Text, margin: '0 0 8px' }}>
@@ -54,7 +55,7 @@ export function EvolutionStatsModal({ delta, stageName, language, onClose }: { d
                 <span className="sm2-num" style={{ ...sm2Text, margin: 0, fontWeight: 500 }}>
                   <span style={{ color: 'var(--sm2-muted)', fontWeight: 400 }}>{r.before}</span>
                   <span aria-hidden="true">{' \u2192 '}</span>
-                  <span className="sm2-sr-only">{isPt ? ' para ' : ' to '}</span>
+                  <span className="sm2-sr-only">{tx(' para ', ' to ')}</span>
                   {r.after}
                   {' '}
                   <span style={{ color: subiu ? 'var(--sm2-primary-ink)' : 'var(--sm2-muted)', fontWeight: subiu ? 500 : 400 }}>({formatDelta(r.delta)})</span>

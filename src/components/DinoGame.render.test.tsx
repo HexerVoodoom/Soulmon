@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { screen } from '@testing-library/react';
+import { render } from '../test/renderTx';
 import { DinoGame } from './DinoGame';
 
 describe('DinoGame (rodada 4, N3)', () => {

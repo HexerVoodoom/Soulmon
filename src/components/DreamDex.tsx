@@ -55,6 +55,7 @@ import { SM2_SHADOW_CARD, sm2Hint, sm2Text } from './form/FormKit';
 import { DREAM_ART } from '../utils/dreamArt';
 import { collectedAt } from '../utils/collectionDates';
 import { dayKeyLabel } from '../utils/dayKeyLabel';
+import { tx } from '../utils/i18n';
 
 export interface DreamDexProps {
   rest: RestState;
@@ -104,9 +105,9 @@ const cellText: CSSProperties = {
 };
 
 function rarityTitle(rarity: DreamRarity, isPt: boolean): string {
-  if (rarity === 'legendary') return isPt ? 'Lendários' : 'Legendary';
-  if (rarity === 'rare') return isPt ? 'Raros' : 'Rare';
-  return isPt ? 'Comuns' : 'Common';
+  if (rarity === 'legendary') return tx('Lendários', 'Legendary');
+  if (rarity === 'rare') return tx('Raros', 'Rare');
+  return tx('Comuns', 'Common');
 }
 
 /** "#NN" — índice GLOBAL no catálogo, 1–30, sempre com dois dígitos. */
@@ -116,7 +117,7 @@ function catalogNumber(dream: Dream): string {
 
 function DreamCell({ dream, owned, date, isPt }: { dream: Dream; owned: boolean; date: string | null; isPt: boolean }) {
   const label = isPt ? dream.labelPt : dream.labelEn;
-  const hiddenLabel = isPt ? 'Sonho ainda não descoberto' : 'Dream not discovered yet';
+  const hiddenLabel = tx('Sonho ainda não descoberto', 'Dream not discovered yet');
   const art = DREAM_ART[dream.id];
   return (
     <li
@@ -187,12 +188,12 @@ export function DreamDex({ rest, language }: DreamDexProps) {
 
   const ratio = total > 0 ? collected / total : 0;
   const counter = isPt ? `${collected} de ${total}` : `${collected} of ${total}`;
-  const discovered = isPt ? 'sonhos descobertos' : 'dreams discovered';
+  const discovered = tx('sonhos descobertos', 'dreams discovered');
 
   return (
     <section style={card} aria-labelledby="sm2-dex-title">
       <h2 id="sm2-dex-title" style={{ ...sectionTitle, marginBottom: 14 }}>
-        {isPt ? 'Coleção de sonhos' : 'Dream collection'}
+        {tx('Coleção de sonhos', 'Dream collection')}
       </h2>
 
       <div style={{ marginBottom: 14 }}>
@@ -220,7 +221,7 @@ export function DreamDex({ rest, language }: DreamDexProps) {
               aria-valuenow={collected}
               aria-valuemin={0}
               aria-valuemax={total}
-              aria-label={isPt ? 'Completude da coleção de sonhos' : 'Dream collection completeness'}
+              aria-label={tx('Completude da coleção de sonhos', 'Dream collection completeness')}
               style={{
                 height: 12,
                 borderRadius: 'var(--sm2-radius-sm)',
@@ -245,12 +246,8 @@ export function DreamDex({ rest, language }: DreamDexProps) {
         {(vazio || collected === total) && (
           <p style={{ ...sm2Hint, margin: '8px 0 0' }}>
             {vazio
-              ? (isPt
-                ? 'Toda manhã depois de uma noite na sua janela, seu Soulmon volta com uma cena. A primeira está a caminho.'
-                : 'Every morning after a night inside your window, your Soulmon comes back with a scene. The first one is on its way.')
-              : (isPt
-                ? 'Coleção completa. Seu Soulmon já sonhou com tudo que existe — e continua sonhando.'
-                : 'Collection complete. Your Soulmon has dreamed everything there is — and keeps dreaming.')}
+              ? tx('Toda manhã depois de uma noite na sua janela, seu Soulmon volta com uma cena. A primeira está a caminho.', 'Every morning after a night inside your window, your Soulmon comes back with a scene. The first one is on its way.')
+              : tx('Coleção completa. Seu Soulmon já sonhou com tudo que existe — e continua sonhando.', 'Collection complete. Your Soulmon has dreamed everything there is — and keeps dreaming.')}
           </p>
         )}
       </div>
@@ -311,12 +308,10 @@ export function DreamDex({ rest, language }: DreamDexProps) {
       })}
 
       <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-        <InfoTip language={language} label={isPt ? 'Sobre a coleção' : 'About the collection'} align="right" style={{ minHeight: 24 }}>
+        <InfoTip language={language} label={tx('Sobre a coleção', 'About the collection')} align="right" style={{ minHeight: 24 }}>
           {!vazio && collected !== total && (
             <span style={{ display: 'block', marginBottom: 6 }}>
-              {isPt
-                ? 'As silhuetas são cenas que seu Soulmon ainda não sonhou. Elas esperam o tempo que precisarem.'
-                : 'The silhouettes are scenes your Soulmon hasn’t dreamed yet. They wait as long as they need to.'}
+              {tx('As silhuetas são cenas que seu Soulmon ainda não sonhou. Elas esperam o tempo que precisarem.', 'The silhouettes are scenes your Soulmon hasn’t dreamed yet. They wait as long as they need to.')}
             </span>
           )}
           {isPt

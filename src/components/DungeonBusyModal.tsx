@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ModalSheet, sm2Button, sm2Text } from './form/FormKit';
 import type { Language } from '../utils/i18n';
+import { tx } from '../utils/i18n';
 
 /**
  * "ELE ESTÁ NA MASMORRA" — o aviso de OCUPADO (pedido do dono, 11/10/2026, REGISTRO §36).
@@ -17,26 +18,22 @@ export type OcupadoAcao = 'evolucao' | 'renascer' | 'missao' | 'passeio' | 'duel
 /** O que o jogador queria fazer, no infinitivo, PT/EN. */
 export function ocupadoVerbo(acao: OcupadoAcao, isPt: boolean): string {
   switch (acao) {
-    case 'evolucao': return isPt ? 'evoluir' : 'evolve';
-    case 'renascer': return isPt ? 'renascer' : 'be reborn';
-    case 'missao': return isPt ? 'mandá-lo numa missão' : 'send him on a mission';
-    case 'passeio': return isPt ? 'levá-lo para passear' : 'take him for a stroll';
-    case 'duelo': return isPt ? 'duelar' : 'duel';
-    case 'torneio': return isPt ? 'disputar o torneio' : 'enter the tournament';
-    case 'masmorra-em-missao': return isPt ? 'descer à Fenda' : 'go down the Rift';
+    case 'evolucao': return tx('evoluir', 'evolve');
+    case 'renascer': return tx('renascer', 'be reborn');
+    case 'missao': return tx('mandá-lo numa missão', 'send him on a mission');
+    case 'passeio': return tx('levá-lo para passear', 'take him for a stroll');
+    case 'duelo': return tx('duelar', 'duel');
+    case 'torneio': return tx('disputar o torneio', 'enter the tournament');
+    case 'masmorra-em-missao': return tx('descer à Fenda', 'go down the Rift');
   }
 }
 
 export function ocupadoMensagem(acao: OcupadoAcao | null, isPt: boolean): string {
   if (acao === 'masmorra-em-missao') {
-    return isPt
-      ? 'Ele está numa missão do clã. Quando voltar, ele pode descer à Fenda.'
-      : 'He is out on a clan mission. When he is back, he can go down the Rift.';
+    return tx('Ele está numa missão do clã. Quando voltar, ele pode descer à Fenda.', 'He is out on a clan mission. When he is back, he can go down the Rift.');
   }
   if (!acao) {
-    return isPt
-      ? 'Ele está na Fenda, descendo sozinho. O que ele render fica esperando você.'
-      : 'He is in the Rift, going down on his own. Whatever he earns waits for you.';
+    return tx('Ele está na Fenda, descendo sozinho. O que ele render fica esperando você.', 'He is in the Rift, going down on his own. Whatever he earns waits for you.');
   }
   const verbo = ocupadoVerbo(acao, isPt);
   return isPt
@@ -67,36 +64,36 @@ export function DungeonBusyModal({ open, acao, language, onRetire, onGo, onClose
       open={open}
       onClose={confirmando ? () => setConfirmando(false) : onClose}
       language={language}
-      title={emMissao ? (isPt ? 'Ele está em missão' : 'He is on a mission') : (isPt ? 'Ele está na Fenda' : 'He is in the Rift')}
+      title={emMissao ? tx('Ele está em missão', 'He is on a mission') : tx('Ele está na Fenda', 'He is in the Rift')}
       placement="center" titulo="inline"
       maxWidth={420}
       footer={
         irLa && !confirmando ? (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: '100%' }}>
-            <button type="button" onClick={onGo} style={{ ...sm2Button('primary'), width: '100%' }} data-dungeon-busy-go>{isPt ? 'Ir à Fenda' : 'Go to the Rift'}</button>
-            <button type="button" onClick={() => setConfirmando(true)} style={{ ...sm2Button('outline'), width: '100%', minHeight: 44, fontSize: 'var(--sm2-text-xs, 12px)' }} data-dungeon-busy-bring>{isPt ? 'Trazer de volta' : 'Bring him back'}</button>
+            <button type="button" onClick={onGo} style={{ ...sm2Button('primary'), width: '100%' }} data-dungeon-busy-go>{tx('Ir à Fenda', 'Go to the Rift')}</button>
+            <button type="button" onClick={() => setConfirmando(true)} style={{ ...sm2Button('outline'), width: '100%', minHeight: 44, fontSize: 'var(--sm2-text-xs, 12px)' }} data-dungeon-busy-bring>{tx('Trazer de volta', 'Bring him back')}</button>
           </div>
         ) : irLa ? (
           <div className="sm2-conta-two">
-            <button type="button" onClick={() => setConfirmando(false)} style={sm2Button('outline')} data-dungeon-busy-keep>{isPt ? 'Deixar lá' : 'Leave him there'}</button>
-            <button type="button" onClick={onRetire} disabled={busy} style={sm2Button('primary', busy)} data-dungeon-busy-retire>{isPt ? 'Trazer de volta' : 'Bring him back'}</button>
+            <button type="button" onClick={() => setConfirmando(false)} style={sm2Button('outline')} data-dungeon-busy-keep>{tx('Deixar lá', 'Leave him there')}</button>
+            <button type="button" onClick={onRetire} disabled={busy} style={sm2Button('primary', busy)} data-dungeon-busy-retire>{tx('Trazer de volta', 'Bring him back')}</button>
           </div>
         ) : emMissao ? (
-          <button type="button" onClick={onClose} style={{ ...sm2Button('primary'), width: '100%' }} data-dungeon-busy-ok>{isPt ? 'Entendi' : 'Got it'}</button>
+          <button type="button" onClick={onClose} style={{ ...sm2Button('primary'), width: '100%' }} data-dungeon-busy-ok>{tx('Entendi', 'Got it')}</button>
         ) : (
           <div className="sm2-conta-two">
             <button type="button" onClick={onClose} style={sm2Button('outline')} data-dungeon-busy-keep>
-              {isPt ? 'Deixar lá' : 'Leave him there'}
+              {tx('Deixar lá', 'Leave him there')}
             </button>
             <button type="button" onClick={onRetire} disabled={busy} style={sm2Button('primary', busy)} data-dungeon-busy-retire>
-              {isPt ? 'Retirar da Fenda' : 'Take him out of the Rift'}
+              {tx('Retirar da Fenda', 'Take him out of the Rift')}
             </button>
           </div>
         )
       }
     >
       <p style={{ ...sm2Text, margin: 0 }} data-dungeon-busy-msg>{irLa && confirmando
-        ? (isPt ? 'Trazê-lo de volta encerra a descida agora. O que ele já rendeu fica com você.' : 'Bringing him back ends the descent now. What he already earned is yours.')
+        ? tx('Trazê-lo de volta encerra a descida agora. O que ele já rendeu fica com você.', 'Bringing him back ends the descent now. What he already earned is yours.')
         : ocupadoMensagem(acao, isPt)}</p>
     </ModalSheet>
   );

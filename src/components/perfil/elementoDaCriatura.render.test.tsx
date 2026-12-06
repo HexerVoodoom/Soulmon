@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 /** Spec 24.4 e 24.6: "elemento base" na ficha e o ícone da criatura abrindo a mesma ficha do Drive. */
 import { describe, it, expect, afterEach } from 'vitest';
-import { cleanup, fireEvent, render } from '@testing-library/react';
+import { cleanup, fireEvent } from '@testing-library/react';
+import { render } from '../../test/renderTx';
 import { ElementModal } from '../ElementModal';
 import { FormasAlternativasSheet } from '../evolution/FormasAlternativasSheet';
 import { SoulmonPerfil } from './SoulmonPerfil';
