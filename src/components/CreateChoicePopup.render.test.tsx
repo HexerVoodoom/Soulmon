@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render, fireEvent, cleanup } from '@testing-library/react';
+import { fireEvent, cleanup } from '@testing-library/react';
+import { render } from '../test/renderTx';
 import { installDomGlobals, renderWithCss } from '../test/renderEnv';
 import { CreateChoicePopup } from './CreateChoicePopup';
 import { CategoryChips } from './CreateModal';

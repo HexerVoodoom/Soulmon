@@ -6,6 +6,7 @@ import { isSafeSpriteSrc } from '../../utils/spriteLibrary';
 import { SPRITE_REGEN_COST_CREDITS } from '../../utils/spriteRegen';
 import type { RegenAparencia as RegenState, RegenNotice } from '../../hooks/useRegenAparencia';
 import type { Language } from '../../utils/i18n';
+import { tx } from '../../utils/i18n';
 
 /**
  * "GERAR DE NOVO" A APARÊNCIA (Laboratório › Centro de Evolução; nasceu no Perfil na rodada 5, Lane B, e mudou para cá em 27/10/2026, pedido do dono; REGISTRO §34b).
@@ -62,15 +63,13 @@ function noticeText(n: RegenNotice, isPt: boolean): string {
     case 'month-used': return L(T.monthUsed);
     case 'busy': return L(T.busy);
     case 'no-credits': return isPt ? `Faltam Créditos: são ${SPRITE_REGEN_COST_CREDITS} para gerar de novo.` : `You need ${SPRITE_REGEN_COST_CREDITS} Credits to draw again.`;
-    case 'not-paid': return isPt ? 'Gerar de novo faz parte da conta completa.' : 'Drawing again is part of the full account.';
-    case 'no-first': return isPt ? 'O primeiro desenho desta forma vem antes: ele é gratuito e acontece sozinho.' : 'The first drawing of this form comes first: it is free and happens on its own.';
-    case 'unavailable': return isPt ? 'Gerar de novo está descansando por agora. Nada foi cobrado.' : 'Drawing again is resting for now. Nothing was charged.';
+    case 'not-paid': return tx('Gerar de novo faz parte da conta completa.', 'Drawing again is part of the full account.');
+    case 'no-first': return tx('O primeiro desenho desta forma vem antes: ele é gratuito e acontece sozinho.', 'The first drawing of this form comes first: it is free and happens on its own.');
+    case 'unavailable': return tx('Gerar de novo está descansando por agora. Nada foi cobrado.', 'Drawing again is resting for now. Nothing was charged.');
     case 'failed':
     case 'offline':
       if (n.refunded === true) return isPt ? `O desenho não saiu desta vez. Seus ${SPRITE_REGEN_COST_CREDITS} Créditos estão de volta.` : `The drawing didn't come out this time. Your ${SPRITE_REGEN_COST_CREDITS} Credits are back.`;
-      return isPt
-        ? 'O desenho não saiu desta vez. Se algo foi cobrado, volta sozinho: confira o saldo de Créditos em instantes.'
-        : "The drawing didn't come out this time. If anything was charged it comes back on its own: check your Credits balance in a moment.";
+      return tx('O desenho não saiu desta vez. Se algo foi cobrado, volta sozinho: confira o saldo de Créditos em instantes.', "The drawing didn't come out this time. If anything was charged it comes back on its own: check your Credits balance in a moment.");
   }
 }
 
@@ -134,7 +133,7 @@ export function RegenAparencia({ language, state, currentUrl, newUrl }: RegenApa
           style={{ ...sm2Button(av === 'no-credits' ? 'outline' : 'primary', travado), width: '100%' }}
           onClick={state.ask}
         >
-          {av === 'no-credits' ? L(T.ctaNoCredits) : `${L(T.cta)} · ${SPRITE_REGEN_COST_CREDITS} ${isPt ? 'Créditos' : 'Credits'}`}
+          {av === 'no-credits' ? L(T.ctaNoCredits) : `${L(T.cta)} · ${SPRITE_REGEN_COST_CREDITS} ${tx('Créditos', 'Credits')}`}
         </button>
       )}
     </div>

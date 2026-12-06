@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render, cleanup, fireEvent, screen } from '@testing-library/react';
+import { cleanup, fireEvent, screen } from '@testing-library/react';
+import { render } from '../test/renderTx';
 import { installDomGlobals } from '../test/renderEnv';
 import { NatalSheet } from './NatalSheet';
 import { EarlyAccessAvisoModal } from './EarlyAccessAvisoModal';

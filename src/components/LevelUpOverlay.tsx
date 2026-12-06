@@ -33,6 +33,7 @@ import { barramentoAtual } from '../utils/audioBus';
 import { playLevelUp } from '../utils/sounds';
 import { bitsStyle } from '../utils/currencies';
 import type { Language } from '../utils/i18n';
+import { tx } from '../utils/i18n';
 
 /** Escurecimento do fundo: mais denso que o scrim dos rituais (.55) — aqui o mundo some. */
 const LEVELUP_SCRIM = 'rgba(2, 10, 12, .88)';
@@ -175,7 +176,7 @@ export function LevelUpOverlay({ event, language, spriteUrl, onDone }: Props) {
                 className={reduced ? undefined : 'sm-lvup-banner'}
                 style={{ ...pixel, margin: 0, fontSize: 28, letterSpacing: '0.14em', color: GOLD, textShadow: '0 2px 0 #3a2410' }}
               >
-                {isPt ? 'VÍNCULO UP' : 'BOND UP'}
+                {tx('VÍNCULO UP', 'BOND UP')}
               </p>
             )}
           </div>
@@ -225,7 +226,7 @@ export function LevelUpOverlay({ event, language, spriteUrl, onDone }: Props) {
           {gains.gates.length > 0 && (
             <div data-lvup-open style={{ display: 'grid', gap: 4 }}>
               <p data-lvup-open-label style={{ margin: 0, ...pixel, fontSize: 14, letterSpacing: '0.14em', color: GOLD, textTransform: 'uppercase' }}>
-                {isPt ? 'Agora aberto' : 'Now Open'}
+                {tx('Agora aberto', 'Now Open')}
               </p>
               <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 4 }}>
                 {gains.gates.map((g) => (
@@ -269,7 +270,7 @@ export function LevelUpOverlay({ event, language, spriteUrl, onDone }: Props) {
           className={reduced ? undefined : 'sm-lvup-hint'}
           style={{ flex: 'none', background: 'none', border: 0, font: 'inherit', boxSizing: 'border-box', padding: '10px 16px', cursor: 'pointer', color: HINT_INK, fontSize: 13, fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase' }}
         >
-          {isPt ? 'Toque para continuar' : 'Tap to continue'}
+          {tx('Toque para continuar', 'Tap to continue')}
         </button>
       </div>
     </div>

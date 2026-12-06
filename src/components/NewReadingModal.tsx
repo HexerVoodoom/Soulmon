@@ -25,6 +25,7 @@ import { ORACLE_QUESTIONS } from '../utils/oracle';
 import { answersChanged } from '../utils/newReading';
 import { REROLL_COST_CREDITS } from '../utils/monetization';
 import type { Language } from '../utils/i18n';
+import { tx } from '../utils/i18n';
 
 interface NewReadingModalProps {
   language: Language;
@@ -51,9 +52,7 @@ export function NewReadingModal({ language, answers, credits, onConfirm, onClose
     const ok = await onConfirm(rascunho);
     setOcupado(false);
     if (!ok) {
-      setErro(isPt
-        ? 'Não foi possível fazer a leitura agora. Nada foi cobrado.'
-        : "Couldn't do the reading right now. Nothing was charged.");
+      setErro(tx('Não foi possível fazer a leitura agora. Nada foi cobrado.', "Couldn't do the reading right now. Nothing was charged."));
     }
   };
 
@@ -64,7 +63,7 @@ export function NewReadingModal({ language, answers, credits, onConfirm, onClose
       fundoVazio
       onClose={onClose}
       language={language}
-      title={isPt ? 'Nova Leitura' : 'New Reading'}
+      title={tx('Nova Leitura', 'New Reading')}
       maxWidth={520}
       footer={
         <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
@@ -79,11 +78,11 @@ export function NewReadingModal({ language, answers, credits, onConfirm, onClose
             style={{ ...sm2Button('primary', !mudou || !podePagar || ocupado), width: '100%' }}
           >
             {ocupado
-              ? <><Icon name="sync" size={20} tone="inherit" className="sm2-kit-spin" />{isPt ? 'Lendo…' : 'Reading…'}</>
+              ? <><Icon name="sync" size={20} tone="inherit" className="sm2-kit-spin" />{tx('Lendo…', 'Reading…')}</>
               : (isPt ? `Ler de novo — ${REROLL_COST_CREDITS} créditos` : `Read again — ${REROLL_COST_CREDITS} credits`)}
           </button>
           <button type="button" onClick={onClose} style={{ ...sm2Button('outline'), width: '100%' }}>
-            {isPt ? 'Agora não' : 'Not now'}
+            {tx('Agora não', 'Not now')}
           </button>
         </div>
       }
@@ -91,9 +90,7 @@ export function NewReadingModal({ language, answers, credits, onConfirm, onClose
       <div className="sm2-nova-corpo">
       {/* A REGRA, antes de qualquer pergunta e antes de qualquer preço. */}
       <p style={{ ...sm2Text, margin: 0 }}>
-        {isPt
-          ? 'A leitura sai das suas respostas, não de um sorteio. Mesma resposta, mesma criatura — mudar uma resposta é o que muda quem ela vai ser.'
-          : 'The reading comes from your answers, not from a roll. Same answers, same creature — changing an answer is what changes who they become.'}
+        {tx('A leitura sai das suas respostas, não de um sorteio. Mesma resposta, mesma criatura — mudar uma resposta é o que muda quem ela vai ser.', 'The reading comes from your answers, not from a roll. Same answers, same creature — changing an answer is what changes who they become.')}
       </p>
 
       {ORACLE_QUESTIONS.map(q => (
@@ -120,23 +117,19 @@ export function NewReadingModal({ language, answers, credits, onConfirm, onClose
 
       {!mudou && (
         <p style={sm2Hint}>
-          {isPt
-            ? 'Nada mudou ainda — e sem mudança a criatura seria a mesma, então não há o que cobrar.'
-            : 'Nothing changed yet — with the same answers the creature would be the same, so there is nothing to charge for.'}
+          {tx('Nada mudou ainda — e sem mudança a criatura seria a mesma, então não há o que cobrar.', 'Nothing changed yet — with the same answers the creature would be the same, so there is nothing to charge for.')}
         </p>
       )}
       {mudou && !podePagar && (
         <p style={sm2Hint}>
-          {isPt ? 'Créditos insuficientes.' : 'Not enough credits.'}
+          {tx('Créditos insuficientes.', 'Not enough credits.')}
         </p>
       )}
       {/* A falha = `role=alert` em âmbar (D-K7): filete 3px + `gold-ink`. */}
       {erro && <AlertLine>{erro}</AlertLine>}
 
       <p style={sm2Hint}>
-        {isPt
-          ? 'A criatura recomeça em Rookie. Atividades, tarefas, hábitos e Bits continuam exatamente como estão.'
-          : 'The creature restarts at Rookie. Activities, tasks, habits and Bits stay exactly as they are.'}
+        {tx('A criatura recomeça em Rookie. Atividades, tarefas, hábitos e Bits continuam exatamente como estão.', 'The creature restarts at Rookie. Activities, tasks, habits and Bits stay exactly as they are.')}
       </p>
       </div>
     </ModalSheet>

@@ -25,6 +25,7 @@ import { getSpriteForStage } from '../utils/sprites';
 import { opponentSprite, type OpponentArtSource } from '../utils/opponentArt';
 import { opponentElementFor } from '../utils/combatFx';
 import { SCENE_BG } from '../utils/fxPackArt';
+import { tx } from '../utils/i18n';
 
 /** O pedaço PÚBLICO de um amigo que o treino usa (o que `action=player` já devolve a qualquer um). */
 export interface TrainingFriend extends OpponentArtSource {
@@ -77,21 +78,21 @@ export function FriendTraining({ friend, friendSide, trainer, isPt, onClose }: {
 
   if (outcome) {
     const text = outcome === 'win'
-      ? (isPt ? 'Você levou a melhor no treino.' : 'You got the better of the training.')
+      ? tx('Você levou a melhor no treino.', 'You got the better of the training.')
       : outcome === 'loss'
-        ? (isPt ? 'Dessa vez o treino foi do seu amigo.' : 'This time the training went to your friend.')
-        : (isPt ? 'O treino terminou empatado.' : 'The training ended in a draw.');
+        ? tx('Dessa vez o treino foi do seu amigo.', 'This time the training went to your friend.')
+        : tx('O treino terminou empatado.', 'The training ended in a draw.');
     return (
-      <RitualDialog onClose={onClose} labelledBy="sm2-treino-title" closeLabel={isPt ? 'Fechar' : 'Close'} maxWidth={320} closeOnBackdrop>
+      <RitualDialog onClose={onClose} labelledBy="sm2-treino-title" closeLabel={tx('Fechar', 'Close')} maxWidth={320} closeOnBackdrop>
         <h2 id="sm2-treino-title" className="sm2-lib-h2" style={{ minHeight: 44, display: 'flex', alignItems: 'center', paddingRight: 48 }}>
           {isPt ? `Treino com ${nome}` : `Training with ${nome}`}
         </h2>
         <p className="sm2-lib-s" data-treino-resultado={outcome} style={{ margin: '0 0 8px' }}>{text}</p>
         {/* A regra dita em voz alta: treino não vale nada, e é de propósito. */}
         <p className="sm2-lib-s" data-treino-sem-premio style={{ margin: '0 0 12px' }}>
-          {isPt ? 'Sem prêmio e sem custo: não conta para nada.' : 'No prize and no cost: it counts for nothing.'}
+          {tx('Sem prêmio e sem custo: não conta para nada.', 'No prize and no cost: it counts for nothing.')}
         </p>
-        <button type="button" onClick={onClose} style={{ ...sm2Button('outline', false, 'sm', { wide: true }), width: '100%' }}>{isPt ? 'Fechar' : 'Close'}</button>
+        <button type="button" onClick={onClose} style={{ ...sm2Button('outline', false, 'sm', { wide: true }), width: '100%' }}>{tx('Fechar', 'Close')}</button>
       </RitualDialog>
     );
   }
@@ -109,7 +110,7 @@ export function FriendTraining({ friend, friendSide, trainer, isPt, onClose }: {
       petElement={trainer.petElement}
       petStage={trainer.petStage}
       skills={trainer.skills}
-      petName={isPt ? 'Você' : 'You'}
+      petName={tx('Você', 'You')}
       oppName={nome}
       isPt={isPt}
       onDone={taps => {

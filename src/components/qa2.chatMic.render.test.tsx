@@ -8,7 +8,8 @@
  * (até 30 s com o microfone "em uso" depois de parar).
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, fireEvent, act, cleanup } from '@testing-library/react';
+import { screen, fireEvent, act, cleanup } from '@testing-library/react';
+import { render } from '../test/renderTx';
 
 vi.mock('../utils/serverConfig', () => ({
   fetchServerConfig: () => Promise.resolve({ authRequired: false, transcribeAvailable: true }),

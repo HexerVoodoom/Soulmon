@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 /** 24/11/2026 (opção A): o pagante não vê "Limite atingido" nem UnlockNudge no CreateModal; o demo continua igual a antes. */
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render, cleanup } from '@testing-library/react';
+import { cleanup } from '@testing-library/react';
+import { render } from '../test/renderTx';
 import { readFileSync } from 'node:fs';
 import { CreateModal } from './CreateModal';
 

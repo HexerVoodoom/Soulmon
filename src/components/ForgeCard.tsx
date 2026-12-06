@@ -38,6 +38,7 @@ import { VitraMap, type VitraChakra } from './forge/VitraMap';
 import { Icon } from './ui/Icon';
 import { forgeReadySlots } from '../utils/lotIndicators';
 import '../styles/lazy/ForgeCard.css';
+import { tx } from '../utils/i18n';
 
 function useArt(nome: string): string | null {
   const [url, setUrl] = useState<string | null>(null);
@@ -60,7 +61,7 @@ const bonusTexto = (b: { atk: number; def: number; spd: number }, nomeAttr: (a: 
   const t = (['atk', 'def', 'spd'] as const).filter((a) => b[a] > 0).map((a) => `+${pct(b[a], isPt)} ${nomeAttr(a).replace(/^./, (c) => c.toUpperCase())}`).join(' · ');
   return t || '—';
 };
-const pct = (f: number, isPt: boolean) => `${(f * 100).toFixed(1).replace(/\.0$/, '').replace('.', isPt ? ',' : '.')}%`;
+const pct = (f: number, isPt: boolean) => `${(f * 100).toFixed(1).replace(/\.0$/, '').replace('.', tx(',', '.'))}%`;
 const matOf = (id: string) => MATERIALS.find((m) => m.id === id)!;
 
 /** O movimento reduzido liga o modo sem faíscas nem varredura; o selo textual fica (reduzir movimento nunca corta a pausa). */
@@ -196,7 +197,7 @@ export default function ForgeCard({ language = 'pt-BR', view: viewMode = 'list',
         )}
         {festa && (
           <span role="status" className="sm-forge-seal sm2-num" data-forge-seal style={{ fontWeight: 500, color: 'var(--sm2-primary-ink)' }}>
-            ✦ {isPt ? 'Aprimorado!' : 'Upgraded!'} <span key={festa.key} className="sm-forge-pulse" data-forge-level-pulse>{isPt ? `Nv ${festa.to}` : `Lv ${festa.to}`}</span>
+            ✦ {tx('Aprimorado!', 'Upgraded!')} <span key={festa.key} className="sm-forge-pulse" data-forge-level-pulse>{isPt ? `Nv ${festa.to}` : `Lv ${festa.to}`}</span>
           </span>
         )}
         <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
@@ -215,7 +216,7 @@ export default function ForgeCard({ language = 'pt-BR', view: viewMode = 'list',
               <button type="button" style={sm2Button('outline', !!recusa, 'sm')} disabled={!!recusa} data-forge-upgrade-btn={piece.id}
                 onClick={() => abrir({ mode: 'upgrade', id: piece.id })}
                 aria-label={isPt ? `Upgrade de ${nome} para o nível ${to}, ${upgradeBitsCost(level)} Bits` : `Upgrade ${nome} to level ${to}, ${upgradeBitsCost(level)} Bits`}>
-                {isPt ? 'Aprimorar' : 'Upgrade'} · <BitsAmount value={upgradeBitsCost(level)} size={16} style={{ color: 'inherit' }} />
+                {tx('Aprimorar', 'Upgrade')} · <BitsAmount value={upgradeBitsCost(level)} size={16} style={{ color: 'inherit' }} />
               </button>
               <span className="sm2-stats-s" style={{ display: 'grid', gap: 2, justifyItems: 'end' }}>
                 {custos.map(({ m, n, have }) => (
@@ -236,7 +237,7 @@ export default function ForgeCard({ language = 'pt-BR', view: viewMode = 'list',
             <button type="button" style={sm2Button('quiet', false, 'sm')} data-forge-reforge={piece.id}
               onClick={() => { setAviso(null); setDialog({ mode: 'reforge', id: piece.id }); }}
               aria-label={isPt ? `Reforjar ${nome}` : `Reforge ${nome}`}>
-              {isPt ? 'Reforjar' : 'Reforge'}
+              {tx('Reforjar', 'Reforge')}
             </button>
           </div>
         )}
@@ -256,9 +257,9 @@ export default function ForgeCard({ language = 'pt-BR', view: viewMode = 'list',
           <div className="sm2-stats-card" style={{ width: '100%', maxWidth: 420, maxHeight: '88vh', overflowY: 'auto', margin: 0, padding: 16, display: 'grid', gap: 10 }}>
             <h3 id="sm2-forge-dlg" style={{ margin: 0, fontWeight: 500 }}>{isPt ? `Reforjar ${nome}` : `Reforge ${nome}`}</h3>
             <p className="sm2-stats-s sm2-num" style={{ margin: 0 }} data-forge-bonus-total>
-              {isPt ? 'Esta peça dá agora: ' : 'This piece gives now: '}<b style={{ fontWeight: 600 }}>{bonusTexto(pieceBonus(piece.id, lvNow, esc), attrName, isPt)}</b>
+              {tx('Esta peça dá agora: ', 'This piece gives now: ')}<b style={{ fontWeight: 600 }}>{bonusTexto(pieceBonus(piece.id, lvNow, esc), attrName, isPt)}</b>
             </p>
-            <p className="sm2-stats-s" style={{ margin: 0 }}>{isPt ? 'Escolha o nível cuja escolha você quer refazer.' : 'Pick the level whose choice you want to redo.'}</p>
+            <p className="sm2-stats-s" style={{ margin: 0 }}>{tx('Escolha o nível cuja escolha você quer refazer.', 'Pick the level whose choice you want to redo.')}</p>
             <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 6 }}>
               {esc.map((c, i) => {
                 const lv = i + 2;
@@ -269,14 +270,14 @@ export default function ForgeCard({ language = 'pt-BR', view: viewMode = 'list',
                     <button type="button" style={sm2Button('outline', false, 'sm')} data-forge-redo={`${piece.id}:${lv}`}
                       onClick={() => abrir({ mode: 'redo', id: piece.id, level: lv })}
                       aria-label={isPt ? `Refazer a escolha do nível ${lv} de ${nome}` : `Redo the level ${lv} choice of ${nome}`}>
-                      {isPt ? 'Refazer' : 'Redo'}
+                      {tx('Refazer', 'Redo')}
                     </button>
                   </li>
                 );
               })}
             </ul>
             <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-              <button type="button" style={sm2Button('quiet', false, 'sm')} data-forge-cancel onClick={() => setDialog(null)}>{isPt ? 'Fechar' : 'Close'}</button>
+              <button type="button" style={sm2Button('quiet', false, 'sm')} data-forge-cancel onClick={() => setDialog(null)}>{tx('Fechar', 'Close')}</button>
             </div>
           </div>
         </ForgeDialogShell>
@@ -300,9 +301,9 @@ export default function ForgeCard({ language = 'pt-BR', view: viewMode = 'list',
               : (isPt ? `Refazer a escolha do nível ${alvo}` : `Redo the level ${alvo} choice`)}
           </h3>
           <p className="sm2-stats-s" style={{ margin: 0 }}>
-            {isPt ? 'Escolha o que este nível dá. As duas opções valem o mesmo.' : 'Pick what this level gives. Both options are worth the same.'}
+            {tx('Escolha o que este nível dá. As duas opções valem o mesmo.', 'Pick what this level gives. Both options are worth the same.')}
           </p>
-          <div role="radiogroup" aria-label={isPt ? 'O que este nível dá' : 'What this level gives'} style={{ display: 'grid', gap: 8 }}>
+          <div role="radiogroup" aria-label={tx('O que este nível dá', 'What this level gives')} style={{ display: 'grid', gap: 8 }}>
             {opcoes.map(({ c, attr }) => {
               const fx = ATTR_EFFECT[attr];
               return (
@@ -313,7 +314,7 @@ export default function ForgeCard({ language = 'pt-BR', view: viewMode = 'list',
                     <b style={{ fontWeight: 600 }}>{isPt ? fx.shortPt : fx.shortEn} · +{pct(LEVEL_PCT[alvo - 1], isPt)}</b>
                     <span className="sm2-stats-s" style={{ display: 'block' }}>
                       {isPt ? fx.effectPt : fx.effectEn}
-                      {atual === c ? (isPt ? ' Escolha atual.' : ' Current choice.') : ''}
+                      {atual === c ? tx(' Escolha atual.', ' Current choice.') : ''}
                     </span>
                   </span>
                 </label>
@@ -321,7 +322,7 @@ export default function ForgeCard({ language = 'pt-BR', view: viewMode = 'list',
             })}
           </div>
           <p className="sm2-stats-s sm2-num" style={{ margin: 0 }} data-forge-bonus-total>
-            {isPt ? 'Esta peça dá agora: ' : 'This piece gives now: '}<b style={{ fontWeight: 600 }}>{bonusTexto(bonusAntes, attrName, isPt)}</b>
+            {tx('Esta peça dá agora: ', 'This piece gives now: ')}<b style={{ fontWeight: 600 }}>{bonusTexto(bonusAntes, attrName, isPt)}</b>
           </p>
           <p className="sm2-stats-s" style={{ margin: 0 }}>
             {isPt ? `Em luta, talento e equipamento juntos param em ${Math.round(COMBAT_BONUS_CAP * 100)}%.` : `In a fight, talent and equipment together stop at ${Math.round(COMBAT_BONUS_CAP * 100)}%.`}
@@ -343,10 +344,10 @@ export default function ForgeCard({ language = 'pt-BR', view: viewMode = 'list',
             </p>
           )}
           <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', flexWrap: 'wrap' }}>
-            <button type="button" style={sm2Button('quiet', false, 'sm')} data-forge-cancel onClick={() => setDialog(null)}>{isPt ? 'Cancelar' : 'Cancel'}</button>
+            <button type="button" style={sm2Button('quiet', false, 'sm')} data-forge-cancel onClick={() => setDialog(null)}>{tx('Cancelar', 'Cancel')}</button>
             {dialog.mode === 'upgrade' ? (
               <button type="button" style={sm2Button('primary', !!refUp, 'sm')} data-forge-confirm disabled={!!refUp} onClick={() => confirmar()}
-                aria-label={isPt ? `Confirmar · ${upgradeBitsCost(alvo - 1)} Bits` : `Confirm · ${upgradeBitsCost(alvo - 1)} Bits`}>{isPt ? 'Confirmar' : 'Confirm'} · <BitsAmount value={upgradeBitsCost(alvo - 1)} size={16} style={{ color: 'inherit' }} /></button>
+                aria-label={isPt ? `Confirmar · ${upgradeBitsCost(alvo - 1)} Bits` : `Confirm · ${upgradeBitsCost(alvo - 1)} Bits`}>{tx('Confirmar', 'Confirm')} · <BitsAmount value={upgradeBitsCost(alvo - 1)} size={16} style={{ color: 'inherit' }} /></button>
             ) : (
               <>
                 <button type="button" style={sm2Button('outline', !!refFrag, 'sm')} data-forge-confirm-fragments disabled={!!refFrag} onClick={() => confirmar('fragments')}
@@ -354,7 +355,7 @@ export default function ForgeCard({ language = 'pt-BR', view: viewMode = 'list',
                   <Art nome="fragmento" size={16} /> {REDO_FRAGMENTS}
                 </button>
                 <button type="button" style={sm2Button('primary', !!refBits, 'sm')} data-forge-confirm disabled={!!refBits} aria-label={isPt ? `Confirmar · ${precoBits} Bits` : `Confirm · ${precoBits} Bits`} onClick={() => confirmar('bits')}>
-                  {isPt ? 'Confirmar' : 'Confirm'} · <BitsAmount value={precoBits} size={16} style={{ color: 'inherit' }} />
+                  {tx('Confirmar', 'Confirm')} · <BitsAmount value={precoBits} size={16} style={{ color: 'inherit' }} />
                 </button>
               </>
             )}
@@ -375,16 +376,16 @@ export default function ForgeCard({ language = 'pt-BR', view: viewMode = 'list',
     const opcoes: { c: ForgeChoice; attr: 'atk' | 'def' | 'spd' }[] = [{ c: 'a', attr: PRIMARY_ATTR[piece.slot] }, { c: 'b', attr: ALT_ATTR[piece.slot] }];
     return (
       <div role="dialog" aria-label={nome} className="sm2-vit-card" data-forge-pop={piece.id}>
-        <p className="sm2-vit-card-title"><b>{nome}</b><span className="sm2-num">{possui ? (isPt ? `Nv ${level}` : `Lv ${level}`) : (isPt ? 'Ainda não forjado' : 'Not forged yet')}</span></p>
+        <p className="sm2-vit-card-title"><b>{nome}</b><span className="sm2-num">{possui ? (isPt ? `Nv ${level}` : `Lv ${level}`) : tx('Ainda não forjado', 'Not forged yet')}</span></p>
         {possui && (
           <p className="sm2-stats-s sm2-num" style={{ margin: 0 }} data-forge-pop-bonus>
-            {isPt ? 'Esta peça dá agora: ' : 'This piece gives now: '}<b style={{ fontWeight: 600 }}>{bonusTexto(pieceBonus(piece.id, level, pieceChoices(piece.id, level, gameState.forge)), attrName, isPt)}</b>
+            {tx('Esta peça dá agora: ', 'This piece gives now: ')}<b style={{ fontWeight: 600 }}>{bonusTexto(pieceBonus(piece.id, level, pieceChoices(piece.id, level, gameState.forge)), attrName, isPt)}</b>
           </p>
         )}
-        {max && <p className="sm2-stats-s" data-forge-max>{isPt ? 'No nível máximo.' : 'At the top level.'}</p>}
+        {max && <p className="sm2-stats-s" data-forge-max>{tx('No nível máximo.', 'At the top level.')}</p>}
         {possui && !max && (
           <>
-            <div role="radiogroup" aria-label={isPt ? 'O que este nível dá' : 'What this level gives'} className="sm2-vit-opts">
+            <div role="radiogroup" aria-label={tx('O que este nível dá', 'What this level gives')} className="sm2-vit-opts">
               {opcoes.map(({ c, attr }) => {
                 const fx = ATTR_EFFECT[attr];
                 return (
@@ -422,7 +423,7 @@ export default function ForgeCard({ language = 'pt-BR', view: viewMode = 'list',
             <button type="button" style={sm2Button('primary', !!recusa, 'sm')} data-forge-upgrade-btn={piece.id} disabled={!!recusa}
               onClick={() => runUpgrade(piece.id, popChoice)}
               aria-label={isPt ? `Aprimorar ${nome} para o nível ${to}, ${upgradeBitsCost(level)} Bits` : `Upgrade ${nome} to level ${to}, ${upgradeBitsCost(level)} Bits`}>
-              {isPt ? 'Aprimorar' : 'Upgrade'} · <BitsAmount value={upgradeBitsCost(level)} size={16} style={{ color: 'inherit' }} />
+              {tx('Aprimorar', 'Upgrade')} · <BitsAmount value={upgradeBitsCost(level)} size={16} style={{ color: 'inherit' }} />
             </button>
           </>
         )}
@@ -430,7 +431,7 @@ export default function ForgeCard({ language = 'pt-BR', view: viewMode = 'list',
           <button type="button" style={sm2Button('quiet', false, 'sm')} data-forge-reforge={piece.id}
             onClick={() => { setAviso(null); setPop(null); setDialog({ mode: 'reforge', id: piece.id }); }}
             aria-label={isPt ? `Reforjar ${nome}` : `Reforge ${nome}`}>
-            {isPt ? 'Reforjar' : 'Reforge'}
+            {tx('Reforjar', 'Reforge')}
           </button>
         )}
       </div>
@@ -448,7 +449,7 @@ export default function ForgeCard({ language = 'pt-BR', view: viewMode = 'list',
       const reduzido = festa ? prefersReducedMotion() : false;
       return {
         slot, pieceId: piece.id, owned: level > 0, ready: readyNow.has(slot), open: pop === piece.id,
-        label: `${nome}${level > 0 ? ` · ${isPt ? 'Nv' : 'Lv'} ${level}` : ''}${readyNow.has(slot) ? (isPt ? ' · pode aprimorar' : ' · can upgrade') : ''}`,
+        label: `${nome}${level > 0 ? ` · ${tx('Nv', 'Lv')} ${level}` : ''}${readyNow.has(slot) ? tx(' · pode aprimorar', ' · can upgrade') : ''}`,
         face: (
           <>
             <Art nome={forgeArtName(piece.id, level)} size={44} />
@@ -461,7 +462,7 @@ export default function ForgeCard({ language = 'pt-BR', view: viewMode = 'list',
     });
     return (
       <section aria-labelledby="sm2-equip-title" data-equipment-card data-forge-card data-forge-view="map">
-        <VitraMap inline={inline} chakras={chakras} label={isPt ? 'Equipamentos do Soulsmith' : 'Soulsmith equipment'} onBackdrop={() => setPop(null)}>
+        <VitraMap inline={inline} chakras={chakras} label={tx('Equipamentos do Soulsmith', 'Soulsmith equipment')} onBackdrop={() => setPop(null)}>
           {!inline && <TelaMoldura tela="soulsmith-mapa" title="Soulsmith" />}
           <div className="sm2-vit-bar" data-vitra-bar hidden={inline || undefined}>
             {onBack && <BackCircleButton onClick={onBack} language={isPt ? 'pt-BR' : 'en-US'} overScene data-vitra-back />}
@@ -471,7 +472,7 @@ export default function ForgeCard({ language = 'pt-BR', view: viewMode = 'list',
             <div className="sm2-vit-foot" data-vitra-foot>
               {celebra && (
                 <span role="status" className="sm-forge-seal sm2-num" data-forge-seal data-motion={prefersReducedMotion() ? 'reduced' : 'full'} style={{ display: 'block', fontWeight: 500, color: 'var(--sm2-primary-ink)' }}>
-                  <Icon name="auto_awesome" size={20} tone="primary" /> {isPt ? 'Aprimorado!' : 'Upgraded!'} <span key={celebra.key} className="sm-forge-pulse" data-forge-level-pulse>{isPt ? `Nv ${celebra.to}` : `Lv ${celebra.to}`}</span>
+                  <Icon name="auto_awesome" size={20} tone="primary" /> {tx('Aprimorado!', 'Upgraded!')} <span key={celebra.key} className="sm-forge-pulse" data-forge-level-pulse>{isPt ? `Nv ${celebra.to}` : `Lv ${celebra.to}`}</span>
                 </span>
               )}
               {aviso && <p className="sm2-stats-s" role="status" data-equip-aviso>{aviso}</p>}

@@ -1,5 +1,6 @@
 import type { CatalogItem } from '../types/activityCatalog';
 import { DAILY_SCHEDULE } from './catalogHabitMigrate';
+import { tx } from './i18n';
 
 /** Id novo de atividade criada a partir do catálogo. */
 function genId(): string {
@@ -53,7 +54,7 @@ export function catalogHabitCapNotice(
     ? `Limite atingido: você já tem ${count} de ${cap} hábitos de todo dia. Para adicionar outro, remova um hábito ou crie uma tarefa em dias específicos (tarefas não têm limite).`
     : `Limit reached: you already have ${count} of ${cap} every-day habits. To add another, remove a habit or create a task on specific days (tasks are unlimited).`;
   if (!isDemoBoundary) return base;
-  return base + (isPt ? ' Evoluir com seu próprio Soulmon aumenta esse teto.' : ' Evolving your own Soulmon raises this ceiling.');
+  return base + tx(' Evoluir com seu próprio Soulmon aumenta esse teto.', ' Evolving your own Soulmon raises this ceiling.');
 }
 
 /**

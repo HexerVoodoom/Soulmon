@@ -14,6 +14,7 @@
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render as rtlRender, screen, cleanup, fireEvent, waitFor } from '@testing-library/react';
+import { setTxLanguage } from '../utils/i18n';
 import { TournamentPage } from './TournamentPage';
 import { xpForLevel, BOND_RANKED_MIN_LEVEL } from '../utils/bond';
 
@@ -22,6 +23,7 @@ const abrirInfo = () => fireEvent.click(screen.getByRole('button', { name: /Sobr
 
 /** D-58: o Torneio não tem mais abas — abre direto em Desafiar, onde moram o requisito e o aviso. */
 function render(ui: Parameters<typeof rtlRender>[0]) {
+  setTxLanguage(((ui as { props: { language?: string } }).props.language) === 'pt-BR' ? 'pt-BR' : 'en-US');
   const r = rtlRender(ui);
   return r;
 }
@@ -43,6 +45,7 @@ beforeEach(() => {
 const buscouOponentes = () => vi.mocked(fetch).mock.calls.some(c => /opponents/.test(String(c[0])));
 
 afterEach(async () => {
+  setTxLanguage('en-US');
   cleanup();
   // `call()` (community.ts) espera `authHeaders()` ANTES do fetch: a chamada de um teste anterior
   // ainda em voo bateria no fetch do teste SEGUINTE e fingiria uma busca de oponentes. Drena aqui.

@@ -7,6 +7,7 @@ import { Icon } from './ui/Icon';
 import { CristalChama } from './ui/CristalChama';
 import { ModalInfo } from './ui/InfoTip';
 import { useMolduraAtiva } from '../contexts/UiSkinContext';
+import { tx } from '../utils/i18n';
 
 /**
  * MODAL DO RANKING (18/11/2026, pedido do dono; REGISTRO §485): a moldura própria do ranking (`assets/soulmon/ui/ranking/`: ouro envelhecido,
@@ -46,11 +47,11 @@ export function RankingModal({ open, onClose, language, title, info, sobreTelas 
         className="sm3-ranking sm2-moldura-modal--ranking sm2-sheet-rise"
         data-ranking-modal=""
         fillOpacity={0}
-        info={info ? { label: isPt ? 'Sobre o ranking' : 'About the ranking', content: info, language } : undefined}
+        info={info ? { label: tx('Sobre o ranking', 'About the ranking'), content: info, language } : undefined}
       >
         {/* O CRISTAL-CHAMA no crescente de louro do topo (decorativo), como nos outros modais. */}
         <CristalChama tamanho={13} topo={-1.8} pulsar />
-        <button type="button" className="sm3-ranking-fechar" onClick={onClose} aria-label={isPt ? 'Fechar' : 'Close'}>
+        <button type="button" className="sm3-ranking-fechar" onClick={onClose} aria-label={tx('Fechar', 'Close')}>
           <Icon name="close" size={20} tone="inherit" />
         </button>
         <div className="sm3-ranking-corpo" data-ranking-corpo="">{children}</div>
@@ -67,11 +68,11 @@ export function RankingModal({ open, onClose, language, title, info, sobreTelas 
           data-ranking-modal=""
         >
           <div className="sm3-ranking-lisa__cabeca">
-            <button type="button" className="sm3-ranking-lisa__fechar" data-ranking-fechar="" onClick={onClose} aria-label={isPt ? 'Fechar' : 'Close'}>
+            <button type="button" className="sm3-ranking-lisa__fechar" data-ranking-fechar="" onClick={onClose} aria-label={tx('Fechar', 'Close')}>
               <Icon name="close" size={24} tone="inherit" />
             </button>
             <h2 className="sm2-title sm3-ranking-lisa__titulo">{title}</h2>
-            {info ? <ModalInfo language={language} label={isPt ? 'Sobre o ranking' : 'About the ranking'}>{info}</ModalInfo> : <span className="sm3-ranking-lisa__info-vazio" aria-hidden="true" />}
+            {info ? <ModalInfo language={language} label={tx('Sobre o ranking', 'About the ranking')}>{info}</ModalInfo> : <span className="sm3-ranking-lisa__info-vazio" aria-hidden="true" />}
           </div>
           <div className="sm3-ranking-lisa__corpo" data-ranking-corpo="">{children}</div>
         </div>

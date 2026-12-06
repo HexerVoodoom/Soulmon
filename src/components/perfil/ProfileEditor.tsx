@@ -13,6 +13,7 @@ import { resolveAvatarId } from '../../utils/avatar';
 import { requestOpenFrameShop } from '../../utils/frameShopNav';
 import { AVATAR_CATALOG, AVATAR_GROUPS, avatarAlt } from '../../utils/avatarCopy';
 import type { Language } from '../../utils/i18n';
+import { tx } from '../../utils/i18n';
 
 /** Contexto de moldura (rank vivo do servidor), o mesmo cálculo do Torneio. Sem rede, só posse/faixa mais baixa. */
 function useFrameContext(saveId: string, owned: string[]): FrameContext {
@@ -75,7 +76,7 @@ export function ProfileEditor({ open, onClose, language, saveId, email, avatarId
       await reserveNickname(saveId, nameTrim);
     } catch (e) {
       if (e instanceof Error && e.message === 'name taken') {
-        setNameError(isPt ? 'Esse nome já está em uso. Escolha outro.' : 'That name is already taken. Pick another.');
+        setNameError(tx('Esse nome já está em uso. Escolha outro.', 'That name is already taken. Pick another.'));
         setNameSaved(false);
         return;
       }
@@ -96,14 +97,14 @@ export function ProfileEditor({ open, onClose, language, saveId, email, avatarId
   const groups = ['all', ...Array.from(new Set(AVATAR_CATALOG.filter(e => e.g !== 'founder' || !!fundadorPremios?.includes(e.id)).map(e => e.g)))];
   const sec = { margin: '16px 0 8px', fontSize: 'var(--sm2-text-sm)', fontWeight: 600, color: 'var(--sm2-ink)' } as const;
   return (
-    <ModalSheet open={open} moldura="dono" fundoVazio onClose={onClose} language={language} title={isPt ? 'Editar perfil' : 'Edit profile'}>
+    <ModalSheet open={open} moldura="dono" fundoVazio onClose={onClose} language={language} title={tx('Editar perfil', 'Edit profile')}>
       <div className="sm2-nova-corpo" data-profile-editor style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
         <div style={{ display: 'flex', justifyContent: 'center', padding: 16 }}>
-          <UserAvatar avatarId={avatarId} frameId={frame.id} seed={saveId} size={72} alt={isPt ? 'Sua foto de perfil' : 'Your profile picture'} />
+          <UserAvatar avatarId={avatarId} frameId={frame.id} seed={saveId} size={72} alt={tx('Sua foto de perfil', 'Your profile picture')} />
         </div>
         {onChangeName && (
           <>
-            <label style={sm2Text} htmlFor="sm-profile-name">{isPt ? 'Apelido' : 'Nickname'}</label>
+            <label style={sm2Text} htmlFor="sm-profile-name">{tx('Apelido', 'Nickname')}</label>
             <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginTop: 4 }}>
               <Field id="sm-profile-name" type="text" value={nameDraft} maxLength={24} autoComplete="nickname"
                 style={{ flex: 1 }}
@@ -117,34 +118,34 @@ export function ProfileEditor({ open, onClose, language, saveId, email, avatarId
                 style={sm2Button('primary', !nameCanSave, 'sm')}
                 onClick={() => { void commitName(); }}
               >
-                {nameSaved && !nameCanSave ? (isPt ? 'Salvo' : 'Saved') : (isPt ? 'Salvar' : 'Save')}
+                {nameSaved && !nameCanSave ? tx('Salvo', 'Saved') : tx('Salvar', 'Save')}
               </button>
             </div>
             {nameError && <p id="sm-profile-name-err" role="alert" style={sm2Hint}>{nameError}</p>}
-            <p style={sm2Hint}>{isPt ? 'É o nome que outros jogadores veem. Mínimo de 2 letras.' : 'The name other players see. At least 2 letters.'}</p>
+            <p style={sm2Hint}>{tx('É o nome que outros jogadores veem. Mínimo de 2 letras.', 'The name other players see. At least 2 letters.')}</p>
           </>
         )}
         {petName && (
           <div data-profile-pet-name style={{ marginTop: 12 }}>
-            <span style={sm2Text}>{isPt ? 'Nome do Soulmon' : 'Soulmon name'}</span>
+            <span style={sm2Text}>{tx('Nome do Soulmon', 'Soulmon name')}</span>
             <p style={{ ...sm2Text, margin: '4px 0 0', fontWeight: 600 }} data-profile-pet-name-valor>{petName}</p>
-            <p style={sm2Hint}>{isPt ? 'Troque na Hexsmith.' : 'Change it at the Hexsmith.'}</p>
+            <p style={sm2Hint}>{tx('Troque na Hexsmith.', 'Change it at the Hexsmith.')}</p>
           </div>
         )}
         {especialNome !== undefined && <EspecialNomeLeitura language={language} nome={especialNome} />}
-        <label style={{ ...sm2Text, display: 'block', marginTop: 12 }} htmlFor="sm-profile-email">{isPt ? 'E-mail' : 'Email'}</label>
-        <Field id="sm-profile-email" data-profile-email type="email" value={email ?? ''} disabled readOnly tabIndex={-1} aria-disabled="true" style={{ background: 'var(--sm2-surface-2)', color: 'var(--sm2-muted)', cursor: 'not-allowed' }} placeholder={isPt ? 'em breve' : 'coming soon'} />
-        <p style={sm2Hint}>{isPt ? 'Trocar o e-mail: em breve.' : 'Changing your email: coming soon.'}</p>
+        <label style={{ ...sm2Text, display: 'block', marginTop: 12 }} htmlFor="sm-profile-email">{tx('E-mail', 'Email')}</label>
+        <Field id="sm-profile-email" data-profile-email type="email" value={email ?? ''} disabled readOnly tabIndex={-1} aria-disabled="true" style={{ background: 'var(--sm2-surface-2)', color: 'var(--sm2-muted)', cursor: 'not-allowed' }} placeholder={tx('em breve', 'coming soon')} />
+        <p style={sm2Hint}>{tx('Trocar o e-mail: em breve.', 'Changing your email: coming soon.')}</p>
 
-        <h3 style={sec}>{isPt ? 'Moldura' : 'Frame'}</h3>
+        <h3 style={sec}>{tx('Moldura', 'Frame')}</h3>
         <FrameSelector ctx={ctx} equipped={frame.id} onEquip={onChangeFrame} previewSrc={lineIconForStage(petStage, 32) ?? getSpriteForStage(petStage)} isPt={isPt} petElement={petElement} onOpenShop={onOpenFrameShop ?? requestOpenFrameShop} />
 
-        <h3 style={sec}>{isPt ? 'Foto' : 'Picture'}</h3>
-        <Field type="search" value={q} onChange={e => setQ(e.target.value)} aria-label={isPt ? 'Buscar foto' : 'Search pictures'} placeholder={isPt ? 'Buscar' : 'Search'} />
-        <div role="radiogroup" aria-label={isPt ? 'Domínio' : 'Domain'} style={{ display: 'flex', gap: 6, overflowX: 'auto', padding: '8px 0' }}>
+        <h3 style={sec}>{tx('Foto', 'Picture')}</h3>
+        <Field type="search" value={q} onChange={e => setQ(e.target.value)} aria-label={tx('Buscar foto', 'Search pictures')} placeholder={tx('Buscar', 'Search')} />
+        <div role="radiogroup" aria-label={tx('Domínio', 'Domain')} style={{ display: 'flex', gap: 6, overflowX: 'auto', padding: '8px 0' }}>
           {groups.map(g => (
             <Segment key={g} tonal selected={group === g} onSelect={() => setGroup(g)}
-              label={g === 'all' ? (isPt ? 'Todos' : 'All') : (isPt ? AVATAR_GROUPS[g]?.pt : AVATAR_GROUPS[g]?.en) ?? g} />
+              label={g === 'all' ? tx('Todos', 'All') : (isPt ? AVATAR_GROUPS[g]?.pt : AVATAR_GROUPS[g]?.en) ?? g} />
           ))}
         </div>
         <ul data-avatar-grid style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gridTemplateColumns: 'repeat(auto-fill, 64px)', justifyContent: 'space-between', gap: 8 }}>
@@ -162,7 +163,7 @@ export function ProfileEditor({ open, onClose, language, saveId, email, avatarId
             );
           })}
         </ul>
-        {shown.length === 0 && <p style={sm2Hint}>{isPt ? 'Nada encontrado.' : 'Nothing found.'}</p>}
+        {shown.length === 0 && <p style={sm2Hint}>{tx('Nada encontrado.', 'Nothing found.')}</p>}
       </div>
     </ModalSheet>
   );

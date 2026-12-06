@@ -5,10 +5,11 @@
 import { AttributePointsRow } from './ui/AttributePointsRow';
 import { effectLines, HUNGER_TOKEN, type ItemEffect } from '../utils/itemEffects';
 import { fomeCheio } from '../assets/soulmon/icones-ui';
+import { tx } from '../utils/i18n';
 
 /** Texto com o ícone da fome no lugar de `HUNGER_TOKEN`; o leitor de tela ouve o nome. */
 export function HungerText({ text, isPt }: { text: string; isPt: boolean }) {
-  const nome = isPt ? 'Fome' : 'Hunger';
+  const nome = tx('Fome', 'Hunger');
   return <>{text.split(HUNGER_TOKEN).flatMap((parte, i) => i === 0 ? [parte] : [
     <img key={i} data-hunger-icon src={fomeCheio} alt={nome} aria-label={nome} width={16} height={16} draggable={false}
       style={{ display: 'inline', imageRendering: 'pixelated', verticalAlign: 'text-bottom' }} />,

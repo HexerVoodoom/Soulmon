@@ -264,6 +264,8 @@ import { applyGuildDonation } from './utils/claDoacao';
 import { chargeTreinoTicket, TREINO_EXTRA_TICKET_BITS } from './utils/treinoTickets';
 import { applyGuildSlot } from './utils/guildHouse';
 import { startGuildMission, isMissionAway, msUntilReturn } from './utils/guildMission';
+import { soulmonBusyKind, scheduledSleepDue, type BusyKind } from './utils/sleepBusy';
+import { SleepBusyPrompt } from './components/SleepBusyPrompt';
 import { recordFeiraDesafio, feiraDesafioStatus, readFeiraDesafio } from './utils/feiraDesafio';
 import { recordFeiraVolta, markFeiraVoltaSeen, readFeiraVolta, feiraVoltaPendente } from './utils/feiraVolta';
 import { scheduleFeiraVolta, cancelFeiraVolta } from './utils/feiraNotificacao';
@@ -320,7 +322,7 @@ import { AoMontar } from './components/AoMontar';
 import type { BitsExchangeOutcome } from './utils/bitsPackCopy';
 import { ArcadeModal } from './components/play/ArcadeModal';
 import type { SalaoGame } from './components/play/PlaySheets';
-import { fetchEntitlement, spendCredits, buyEssence, buyFlask, claimFlaskGift, claimMemberPack, buyRecovery, buyBitsPack, recoverPendingBitsBuys, claimAdReward, resetSpriteLifetimeAfterRebirth, type Entitlement } from './utils/entitlements';
+import { fetchEntitlement, spendCredits, buyEssence, buyFlask, claimFlaskGift, claimMemberPack, claimConquistaCreditos, buyRecovery, buyBitsPack, recoverPendingBitsBuys, claimAdReward, resetSpriteLifetimeAfterRebirth, type Entitlement } from './utils/entitlements';
 import { purchase, reconcileSubscription, reconcilePurchases } from './utils/playBilling';
 import {
   effectiveOwnedFrames, grantFrameOnEvolution, resolveWidgetFrame, setPaidWidgetFramesFromEntitlement, usePaidWidgetFrames,
@@ -630,6 +632,7 @@ const CreateModal = lazy(() => import('./components/CreateModal').then(m => ({ d
 // justamente não ter espera nenhuma entre lembrar e anotar.
 import type { QuickAddResult } from './utils/quickAdd';
 import { installUsageTime, setActive as setUsageActive } from './utils/usageTime';
+import { driveChavesPagaveis } from './utils/driveConquista';
 import { funTicketStatus, buyFunTickets, ticketBuyRefusal, startFunRound } from './utils/funTickets';
 import { duelInviteCount, duelInviteExchangeRefusal, duelInvitesPerEnergy, exchangeDuelInvites, spendDuelInvite, DUEL_INVITE_MAX } from './utils/duelInvites';
 import type { CreateAction } from './utils/chatActions';
@@ -4589,6 +4592,13 @@ export default function App() {
     return () => clearInterval(id);
   }, [isSleeping, setGameState, gameState.poopEventsShown, gameState.poopEventsCompleted, language]);
 
+  /* S43: o Soulmon fora numa atividade não dorme: o botão pergunta e pode AGENDAR o sono para o fim dela (`utils/sleepBusy.ts`). */
+  const busySignalsRef = useRef({ dungeonAway: gameState.dungeonAway, guildMission: gameState.guildMission ?? null });
+  busySignalsRef.current = { dungeonAway: gameState.dungeonAway, guildMission: gameState.guildMission ?? null };
+  const busyRef = useRef<BusyKind | null>(null);
+  busyRef.current = soulmonBusyKind(busySignalsRef.current, Date.now());
+  const sleepAfterBusyRef = useRef(false);
+  const [sleepBusyAsk, setSleepBusyAsk] = useState<BusyKind | null>(null);
   const handleSleep = useCallback(() => {
     /* O GESTO DE ACORDAR do início de dia (D-66, REGISTRO §110): o MESMO botão do deck, 1 toque, mudo. Com o Soulmon dormindo "para
        acordar" ele só marca o dia — NÃO deita o pet (o sono real não muda). Se o pet também dorme de verdade (a janela de descanso),
@@ -4598,6 +4608,8 @@ export default function App() {
       markDayAwake();
       if (!isSleeping) { falar('wake'); return; }
     }
+    if (!isSleeping && busyRef.current) { setSleepBusyAsk(busyRef.current); return; }
+    sleepAfterBusyRef.current = false;
     setIsSleeping(prev => {
       const next = !prev;
       writeFlag(STORAGE_KEYS.IS_SLEEPING, next, { silent: true });
@@ -4618,6 +4630,21 @@ export default function App() {
     // E0: a trilha NÃO é pausada aqui — é no `useEffect([isSleeping])` logo
     // abaixo, que cobre o gesto manual E o sono automático com um caminho só.
   }, [isSleeping, falar, markDayAwake]);
+  /* O sono agendado deita quando a atividade acaba; dormir por outro caminho (ou acordar) derruba o agendamento. */
+  useEffect(() => { if (isSleeping) sleepAfterBusyRef.current = false; }, [isSleeping]);
+  useEffect(() => {
+    const id = setInterval(() => {
+      if (!sleepAfterBusyRef.current) return;
+      if (!scheduledSleepDue(true, soulmonBusyKind(busySignalsRef.current, Date.now()))) return;
+      sleepAfterBusyRef.current = false;
+      setIsSleeping(prev => {
+        if (prev) return prev;
+        writeFlag(STORAGE_KEYS.IS_SLEEPING, true, { silent: true });
+        return true;
+      });
+    }, 15000);
+    return () => clearInterval(id);
+  }, []);
   /** 💤 O "Acordar" da pergunta das atividades (§329, `components/WakeToEnter.tsx`): o MESMO gesto do deck, só com o Soulmon dormindo
    *  (sono real ou à espera do "Acordar" do dia) — nunca deita um Soulmon acordado. */
   const wakeForActivity = useCallback(() => {
@@ -5320,6 +5347,29 @@ export default function App() {
     });
     return { ok: true };
   }, [gameState, setGameState, refuseDemo]);
+
+  /* CRÉDITOS DO DRIVE (S45): degrau aberto no dex pede o pagamento ao servidor (ele lê o save gravado e decide; repetir é seguro).
+     `not-unlocked` = o save ainda não chegou à nuvem: tenta de novo adiante, no máximo 3 vezes por chave e por sessão. */
+  const driveTentativasRef = useRef<Record<string, number>>({});
+  const driveChaves = driveChavesPagaveis(gameState.defeatedElements).join(',');
+  useEffect(() => {
+    if (!driveChaves || demo || !hasCompletedOnboarding) return;
+    let off = false;
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    const pedir = (key: string) => {
+      if (driveTentativasRef.current[key] === -1 || (driveTentativasRef.current[key] ?? 0) >= 3) return;
+      driveTentativasRef.current[key] = (driveTentativasRef.current[key] ?? 0) + 1;
+      void claimConquistaCreditos(key).then(r => {
+        if (off) return;
+        if (!r.ok) { if (r.reason === 'not-unlocked') timers.push(setTimeout(() => pedir(key), 45_000)); return; }
+        driveTentativasRef.current[key] = -1; // pago (ou já pago): não pede de novo nesta sessão
+        if (r.ent) setGameState(prev => ({ ...prev, credits: r.ent!.credits, accountTier: r.ent!.tier }));
+        if (r.granted) toast(language === 'pt-BR' ? `Conquista do Drive: +${r.amount} Créditos.` : `Drive achievement: +${r.amount} Credits.`);
+      });
+    };
+    for (const key of driveChaves.split(',')) pedir(key);
+    return () => { off = true; timers.forEach(clearTimeout); };
+  }, [driveChaves, demo, hasCompletedOnboarding]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Assinatura cosmética (D10): a vigência fica numa store fora do GameState e SÓ abre a vitrine da assinatura.
   const subscription = useSubscriptionStatus();
@@ -7246,6 +7296,8 @@ export default function App() {
       // inside the window (app opened after bedtime → pet goes to sleep).
       const shouldAct = prev === null ? inWindow : prev !== inWindow;
       if (!shouldAct) return;
+      // S43: com o Soulmon numa atividade o sono automático não deita; fica agendado para o fim dela.
+      if (inWindow && busyRef.current) { sleepAfterBusyRef.current = true; return; }
       setIsSleeping(sleeping => {
         if (inWindow === sleeping) return sleeping;
         if (inWindow) autoSleepFlagRef.current = true;
@@ -10998,6 +11050,11 @@ export default function App() {
       {/* Depois do Toaster: o efeito deste roda com ele já inscrito. */}
       <AoMontar avisar={setToasterMontado} />
     </div>
+      {sleepBusyAsk && (
+        <SleepBusyPrompt open language={language} kind={sleepBusyAsk}
+          onSchedule={() => { sleepAfterBusyRef.current = true; setSleepBusyAsk(null); }}
+          onLater={() => setSleepBusyAsk(null)} />
+      )}
     </WakeToEnterProvider>
     </TelasPorIdioma>
   );

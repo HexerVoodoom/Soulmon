@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { screen, fireEvent } from '@testing-library/react';
+import { render } from '../test/renderTx';
 import { RPSGame } from './RPSGame';
 
 const base = { evolutionStage: 'rookie', onEarnPoints: () => {}, onExit: () => {} };

@@ -45,7 +45,7 @@ describe('grade de emblemas (I12)', () => {
     expect(ACHIEVEMENT_IDS).toHaveLength(ACHIEVEMENT_IDS.length);
     montar(['perfect-day', 'habit-7', 'dungeon-10']);
     const linha = document.querySelector('[data-achievements-count]')!;
-    expect(linha.textContent).toBe('Achievements · 3 of 15');
+    expect(linha.textContent).toBe(`Achievements · 3 of ${ACHIEVEMENT_IDS.length}`);
     expect(linha.textContent).not.toMatch(/left|remaining|faltam/i);
   });
 
@@ -102,13 +102,13 @@ describe('grade de emblemas (I12)', () => {
     montar([]);
     expect(document.querySelectorAll('[data-emblem-cell]')).toHaveLength(ACHIEVEMENT_IDS.length);
     expect(document.querySelectorAll('img[data-emblem]')).toHaveLength(0);
-    expect(document.querySelector('[data-achievements-count]')!.textContent).toBe('Achievements · 0 of 15');
+    expect(document.querySelector('[data-achievements-count]')!.textContent).toBe(`Achievements · 0 of ${ACHIEVEMENT_IDS.length}`);
   });
 
   it('PT-BR: "Conquistas · N de 9" na linha e no nome acessível da seção', () => {
     montar(['perfect-day'], 'pt-BR');
-    expect(document.querySelector('[data-achievements-count]')!.textContent).toBe('Conquistas · 1 de 15');
-    expect(screen.getByLabelText('Conquistas · 1 de 15')).toBeTruthy();
+    expect(document.querySelector('[data-achievements-count]')!.textContent).toBe(`Conquistas · 1 de ${ACHIEVEMENT_IDS.length}`);
+    expect(screen.getByLabelText(`Conquistas · 1 de ${ACHIEVEMENT_IDS.length}`)).toBeTruthy();
   });
 
   it('todo ACHIEVEMENT_ID tem texto de "como ganhar" nos dois idiomas', () => {

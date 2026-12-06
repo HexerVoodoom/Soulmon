@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 /** Spec §12: a carta "Batalha encontrada" aparece na caixa e leva ao combate. */
 import { describe, it, expect, afterEach, vi } from 'vitest';
-import { render, cleanup, fireEvent } from '@testing-library/react';
+import { cleanup, fireEvent } from '@testing-library/react';
+import { render } from '../test/renderTx';
 import { MailboxSheet } from './MailboxSheet';
 import type { MailItem } from '../utils/mensageiro';
 

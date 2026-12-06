@@ -4,7 +4,8 @@
  * (por regra do elemento dele) — e nunca o genérico "SPECIAL!/ESPECIAL!" quando há nome.
  */
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render, cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
+import { render } from '../test/renderTx';
 import type { ComponentProps } from 'react';
 import type { StageSkills } from '../utils/soulProfile/ficha/skills';
 import { ArenaGame } from './ArenaGame';

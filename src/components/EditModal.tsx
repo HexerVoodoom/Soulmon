@@ -12,6 +12,7 @@ import { normalizeSchedule, type HabitAnchor, type Schedule } from '../types/tas
 import type { ItemFormInitialData } from '../hooks/useItemForm';
 import type { HabitRhythm } from '../utils/habitRhythm';
 import type { Language } from '../utils/i18n';
+import { tx } from '../utils/i18n';
 
 interface Step {
   id: string;
@@ -93,7 +94,7 @@ export function EditModal({
           : undefined,
         topo: rhythm && initialData ? (
           <section
-            aria-label={isPt ? 'Ficha do hábito' : 'Habit card'}
+            aria-label={tx('Ficha do hábito', 'Habit card')}
             style={{
               backgroundColor: 'var(--sm2-surface)', border: '1px solid var(--sm2-line)',
               borderRadius: 'var(--sm2-radius-md)', padding: 12, boxShadow: SM2_SHADOW_CARD,

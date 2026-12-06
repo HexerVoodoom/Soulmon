@@ -4,7 +4,8 @@
  * servidor; a torcida é por BALDE de 3 s; ao fim os toques de cada balde vão para o `match`.
  */
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render, screen, act, fireEvent, cleanup } from '@testing-library/react';
+import { screen, act, fireEvent, cleanup } from '@testing-library/react';
+import { render } from '../test/renderTx';
 import { DuelScreen, cheerQuality } from './DuelScreen';
 import { specialLeadMs, specialTailMs, impactMs } from '../utils/combatFx';
 import { simulatePvp, DUEL_CHEER_BUCKETS, type DuelSide } from '../utils/combate/duel';

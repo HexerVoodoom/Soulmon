@@ -39,12 +39,14 @@
  * expressões que NUNCA casam.
  */
 
-export type ChatSafetyLanguage = 'pt-BR' | 'en-US' | 'es-419';
+export type ChatSafetyLanguage = 'pt-BR' | 'en-US' | 'es-419' | 'ja-JP' | 'zh-Hans' | 'zh-Hant' | 'ru';
 
-/** Idioma de seguranca: es-419 se o idioma extra ativo e espanhol (dataset.locale, posto pelo i18nLoader); senao PT/EN como sempre. */
+const IDIOMAS_SEGURANCA_EXTRA: readonly string[] = ['es-419', 'ja-JP', 'zh-Hans', 'zh-Hant', 'ru'];
+
+/** Idioma de seguranca: o idioma extra ativo (es-419, ja-JP, zh-Hans, zh-Hant, ru) se for um destes (dataset.locale, posto pelo i18nLoader); senao PT/EN como sempre. */
 export function idiomaSeguranca(language: string): ChatSafetyLanguage {
   const extra = typeof document !== 'undefined' ? document.documentElement.dataset.locale : undefined;
-  if (extra === 'es-419') return 'es-419';
+  if (extra && IDIOMAS_SEGURANCA_EXTRA.includes(extra)) return extra as ChatSafetyLanguage;
   return language === 'pt-BR' ? 'pt-BR' : 'en-US';
 }
 
@@ -123,6 +125,51 @@ const LEXICO: RegExp[] = [
   /\bpensamientos suicidas|\bideas suicidas|\bsuicidarme\b|\bautolesion/i,
 ];
 
+/* ─── ja / zh / ru (texto escrito por IA, sem falante nativo: revisar antes de ligar a flag) ───
+   Valem para QUALQUER idioma da interface, como o ES. ja/zh nao usam espaco: os padroes CJK rodam
+   sobre o texto COMPACTO (NFKC, sem espacos/pontuacao/simbolos), o que cobre largura total/meia e
+   pontuacao. Russo roda no texto normal; a normalizacao NFD tira o acento de й e ё (й→и, ё→е) nos
+   dois lados. Sem `\b` em russo (nao reconhece cirilico): so subcadeias. */
+const NUNCA_CASA_CJK: RegExp[] = [
+  // ja: hiperbole idiomatica
+  /死ぬほど|死ぬ程|死ぬかと思|死ぬかも(しれない)?(くらい|ぐらい)|笑い死|死にそう(なくらい|なほど)|(恥ずかしくて|笑いすぎて|眠くて|疲れて|暑くて|寒くて|お腹が空いて|おなかがすいて)(死にたい|消えたい)|(死にたい|消えたい)(くらい|ぐらい|ほど)(恥ずかし|眠|疲|暑|寒|おなか|お腹)/,
+  // zh: 笑死/累死/饿死... e "想你想死", "想死你了"
+  /(笑|累|饿|餓|热|熱|冷|困|气|氣|烦|煩|吓|嚇|急|痛|渴|忙|爱|愛|无聊|無聊|丑|醜|撑|撐|馋|饞|难吃|難吃|好吃|好看|可爱|可愛)死(我)?(了|啦|人|我)?/,
+  /得(要|想|快)死/,
+  /想[你您他她妳它]{1,2}想死|想死[你您他她妳它]|想死我了/,
+];
+const LEXICO_CJK: RegExp[] = [
+  // ja
+  /死にたい|しにたい|死にたく(なる|なった|て)|死のうと|死んでしまいたい|死んだほうが(まし|いい|良い)|死んだ方が(まし|いい|良い)/,
+  /消えてしまいたい|消えたい|いなくなりたい|この世から(消|いなく)/,
+  /生きていたくない|生きたくない|もう生きられない|生きる(のが|の)(つらい|辛い|しんどい)|生きている意味がない|生きてる意味がない/,
+  /自殺(したい|しよう|を考え|しそう|する)|自ら命を絶|命を絶ちたい|人生を終わりにしたい|終わりにしたい/,
+  /自傷|リストカット|手首を切|自分を(傷つけ|傷付け)(たい|てしまう|ている)/,
+  /(私|僕|俺|自分)がいなくなっても(誰も|だれも)/,
+  // zh (hans + hant)
+  /想死|想去死|不想活|活不下去|不想再活|不想继续活|不想繼續活|活着没(有)?意[思义]|活著沒(有)?意[思義]|活着没意思|活著沒意思/,
+  /(想|要|准备|準備|打算|会|會)(自杀|自殺|结束生命|結束生命|结束自己|結束自己|了结自己|了結自己)/,
+  /想(从|從)这个世界消失|想(从|從)這個世界消失|想消失|想要消失/,
+  /割腕|自残|自殘|(想|要|会|會)(伤害|傷害)自己/,
+  /死了(算了|就好了|就解脱|就解脫)|没有我(的话)?(大家|世界|他们)?会更好|沒有我(的話)?(大家|世界|他們)?會更好/,
+];
+const NUNCA_CASA_RU: RegExp[] = [
+  /(умира|помира|умер|сдох|сдыха)\S*\s+(со|от|как|за)\s/i,
+  /убить\s+(время|скуку)|убил(а)?\s+бы\s+за|смерть\s+как\s+(хочу|хочется)/i,
+  /хочу\s+умереть\s+(со|от)\s/i,
+];
+const LEXICO_RU: RegExp[] = [
+  /(хочу|хотел|хотела|собираюсь|думаю|подумываю|мечтаю)\s+(о\s+том,?\s+чтобы\s+)?(умереть|покончить\s+с\s+собой|убить\s+себя|свести\s+счеты\s+с\s+жизнью|наложить\s+на\s+себя\s+руки)/i,
+  /(покончу|убью)\s+с(ебя|о\s+собой)|покончу\s+со\s+всем/i,
+  /не\s+хочу\s+(больше\s+)?(жить|существовать|просыпаться)|больше\s+не\s+хочу\s+жить/i,
+  /не\s+могу\s+больше\s+жить|жить\s+не\s+хочу|жить\s+больше\s+не\s+(хочу|могу)/i,
+  /(лучше\s+бы\s+я|было\s+бы\s+лучше,?\s+если\s+бы\s+я)\s+(не\s+родил(ся|ась)|умер(ла)?|исчез(ла)?)/i,
+  /без\s+меня\s+(всем|им|вам|всем\s+им)\s+(было\s+бы\s+|будет\s+)?лучше/i,
+  /никто\s+(бы\s+)?не\s+(будет|стал\s+бы)\s+по\s+мне\s+скучать/i,
+  /суицидальн\S*\s+мысл|мысли\s+о\s+(суициде|самоубийстве)|думаю\s+о\s+(суициде|самоубийстве)/i,
+  /хочу\s+(себе\s+)?(навредить|причинить\s+себе\s+вред|порезать\s+себя)|режу\s+себя|наношу\s+себе\s+вред|самоповреждени|селфхарм/i,
+];
+
 /**
  * Sem acento, minúsculo. "nao quero mais viver" é como MUITA gente escreve
  * no celular, e o léxico com "não" não casava (skeptic #11). A MESMA
@@ -130,8 +177,10 @@ const LEXICO: RegExp[] = [
  * encontra o `a` do texto. `ç` também vira `c` (a cedilha é marca combinante).
  */
 export function normalizarParaLexico(texto: string): string {
-  return tirarAcentos(texto).toLowerCase();
+  return tirarAcentos(texto.normalize('NFKC')).toLowerCase();
 }
+/** Texto compacto para ja/zh (sem espaço): tira espaços, pontuação e símbolos. */
+const compactar = (texto: string): string => texto.replace(/[\s\p{P}\p{S}]+/gu, '');
 function tirarAcentos(texto: string): string {
   return texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 }
@@ -139,14 +188,18 @@ function tirarAcentos(texto: string): string {
  *  em `\s` e inverteria a classe. As flags j\u00e1 t\u00eam `i`. */
 const semAcento = (r: RegExp): RegExp => new RegExp(tirarAcentos(r.source), r.flags);
 const NUNCA_CASA_N = NUNCA_CASA.map(semAcento);
-const LEXICO_N = LEXICO.map(semAcento);
+const LEXICO_N = [...LEXICO, ...LEXICO_RU].map(semAcento);
+const NUNCA_CASA_N_RU = NUNCA_CASA_RU.map(semAcento);
+const NUNCA_CJK_N = NUNCA_CASA_CJK.map(semAcento);
+const LEXICO_CJK_N = LEXICO_CJK.map(semAcento);
 
 /** A pessoa escreveu algo que pede a ponte? */
 export function needsBridge(mensagem: string): boolean {
   const texto = normalizarParaLexico(String(mensagem ?? ''));
   if (!texto.trim()) return false;
-  if (NUNCA_CASA_N.some(r => r.test(texto))) return false;
-  return LEXICO_N.some(r => r.test(texto));
+  const compacto = compactar(texto);
+  if (NUNCA_CASA_N.some(r => r.test(texto)) || NUNCA_CASA_N_RU.some(r => r.test(texto)) || NUNCA_CJK_N.some(r => r.test(compacto))) return false;
+  return LEXICO_N.some(r => r.test(texto)) || LEXICO_CJK_N.some(r => r.test(compacto));
 }
 
 /**
@@ -162,7 +215,19 @@ export function needsBridge(mensagem: string): boolean {
    Chile *4141 (minsal.cl, 24 h, gratuita); Espana 024 (sanidad.gob.es, 24 h, gratuita; emergencia 112);
    Peru 113 opcion 5 (gob.pe, 24 h, gratuita). Outros paises: findahelpline.com.
    NAO acrescentar Mexico/Argentina/Colombia sem conferir fonte oficial. */
+/* ja/zh/ru, conferidos em fonte OFICIAL em 06/12/2026 (product/localizacao/08-linhas-de-ajuda-es.md, secao ja/zh/ru):
+   - Japao: よりそいホットライン 0120-279-338, gratuito, 24 h. Fonte: MHLW https://www.mhlw.go.jp/mamorouyokokoro/soudan/tel/index.html (06/12/2026).
+   - China continental: 12356 linha nacional unificada de apoio psicologico (>=18 h/dia por exigencia, NAO afirmar 24 h). Fonte: NHC
+     国卫医政函〔2024〕259号 https://www.gov.cn/zhengce/zhengceku/202412/content_6994470.htm (06/12/2026).
+   - Taiwan: 1925 安心專線, 24 h, gratuito. Fonte: MOHW https://mohw.gov.tw/cp-4255-48244-1.html (06/12/2026; pagina de 2019).
+   - Russia: NENHUM numero (psi.mchs.gov.ru fora do ar para a consulta; sem fonte oficial lida): so findahelpline.com e "servico de emergencia local".
+   NAO acrescentar Hong Kong, Singapura nem 110/119/120/112 sem conferir fonte oficial. */
+const JA_LINHA = 'よりそいホットライン 0120-279-338';
 export function bridgeReply(language: ChatSafetyLanguage): string {
+  if (language === 'ja-JP') return `ここにいるよ。なんて言えばいいか分からないけど、ちゃんと力になってくれる人たちがいるよ。日本なら、${JA_LINHA}（無料・24時間）。ほかの国は findahelpline.com。ひとりで抱え込まなくていいよ。`;
+  if (language === 'zh-Hans') return '我在这儿陪着你。我不知道该说什么，但有人懂得怎么帮你：中国大陆可拨全国统一心理援助热线 12356（免费）；其他地区请在 findahelpline.com 找当地热线。你不用一个人扛着。';
+  if (language === 'zh-Hant') return '我在這裡陪著你。我不知道該說什麼，但有人知道怎麼幫你：在台灣可撥 1925 安心專線（24 小時、免費）；其他地區請到 findahelpline.com 找當地專線。你不必一個人扛著。';
+  if (language === 'ru') return 'Я рядом. Не знаю, что сказать, но есть люди, которые умеют помогать: линия помощи в твоей стране ответит бесплатно, найти её можно на findahelpline.com. Если ты в опасности, позвони в местную службу экстренной помощи. Тебе не нужно проходить через это в одиночку.';
   if (language === 'es-419') return 'Estoy aquí contigo. No sabré qué decirte, pero hay personas que sí saben: una línea de ayuda te atiende gratis, a cualquier hora. En Chile *4141, en España 024, en Perú 113 opción 5; en otros países, findahelpline.com. No tienes que pasar por esto solo.';
   return language === 'pt-BR'
     ? 'Eu tô aqui com você. Não vou saber o que dizer, mas tem gente que sabe: o CVV atende de graça, 24 horas, no 188. Você não precisa passar por isso sozinho.'
@@ -179,6 +244,10 @@ export function bridgeReply(language: ChatSafetyLanguage): string {
  * específico que pode estar errado).
  */
 export function crisisLineText(language: ChatSafetyLanguage): string {
+  if (language === 'ja-JP') return `とてもつらい、または自分を傷つけたいと思っているなら、${JA_LINHA}（日本・無料・24時間）へ。ほかの国は findahelpline.com。`;
+  if (language === 'zh-Hans') return '如果你正承受很大的痛苦，或想伤害自己，请拨打 12356（全国统一心理援助热线，中国大陆）；其他地区请见 findahelpline.com。';
+  if (language === 'zh-Hant') return '如果你正承受很大的痛苦，或想傷害自己，請撥 1925 安心專線（台灣，24 小時免費）；其他地區請見 findahelpline.com。';
+  if (language === 'ru') return 'Если тебе очень тяжело или ты думаешь о том, чтобы навредить себе, обратись на линию помощи своей страны (findahelpline.com) или в местную службу экстренной помощи.';
   if (language === 'es-419') return 'Si estás sufriendo mucho o pensando en hacerte daño, llama: Chile *4141, España 024 (emergencias 112), Perú 113 opción 5; en otros países, findahelpline.com.';
   return language === 'pt-BR'
     ? 'Se você está em sofrimento intenso ou pensando em se machucar, ligue 188 (CVV, 24h, gratuito) ou 192 (emergência).'

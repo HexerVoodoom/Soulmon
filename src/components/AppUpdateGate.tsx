@@ -5,6 +5,7 @@ import { ModalSheet, sm2Button, sm2Text } from './form/FormKit';
 import type { Language } from '../utils/i18n';
 import { SoulmonReview } from '../plugins/SoulmonReviewPlugin';
 import { decideUpdate, parseAppConfig, parseInstalledBuild, type UpdateDecision } from '../utils/appUpdate';
+import { tx } from '../utils/i18n';
 
 /**
  * Modal de atualização do app nativo. Só no Capacitor (web/desktop nunca mostram). Lê o versionCode instalado
@@ -41,19 +42,19 @@ export function AppUpdateGate({ language }: { language: Language }) {
       closeSide={block ? 'none' : 'start'}
       dismissOnBackdrop={!block}
       language={language}
-      title={isPt ? 'Nova versão disponível' : 'New version available'}
+      title={tx('Nova versão disponível', 'New version available')}
       maxWidth={340}
       footer={
         <div style={{ display: 'flex', gap: 8, width: '100%' }}>
-          {!block && <button type="button" onClick={() => setDecision('none')} style={{ ...sm2Button('outline'), flex: 1 }} data-app-update-later>{isPt ? 'Depois' : 'Later'}</button>}
-          <button type="button" onClick={atualizar} style={{ ...sm2Button('primary'), flex: 1 }} data-app-update-ok>{isPt ? 'Atualizar' : 'Update'}</button>
+          {!block && <button type="button" onClick={() => setDecision('none')} style={{ ...sm2Button('outline'), flex: 1 }} data-app-update-later>{tx('Depois', 'Later')}</button>}
+          <button type="button" onClick={atualizar} style={{ ...sm2Button('primary'), flex: 1 }} data-app-update-ok>{tx('Atualizar', 'Update')}</button>
         </div>
       }
     >
       <p style={{ ...sm2Text, margin: 0 }} data-app-update>
         {block
-          ? (isPt ? 'Há uma nova versão do Soulmon com melhorias. Atualize para continuar.' : 'A new version of Soulmon is out with improvements. Update to keep going.')
-          : (isPt ? 'Há uma nova versão do Soulmon com melhorias.' : 'A new version of Soulmon is out with improvements.')}
+          ? tx('Há uma nova versão do Soulmon com melhorias. Atualize para continuar.', 'A new version of Soulmon is out with improvements. Update to keep going.')
+          : tx('Há uma nova versão do Soulmon com melhorias.', 'A new version of Soulmon is out with improvements.')}
       </p>
     </ModalSheet>
   );

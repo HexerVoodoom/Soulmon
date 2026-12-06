@@ -5,7 +5,8 @@
  * mexer o dedo (rolar) cancela o segurar.
  */
 import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
-import { screen, fireEvent, cleanup, act, render } from '@testing-library/react';
+import { screen, fireEvent, cleanup, act } from '@testing-library/react';
+import { render } from '../test/renderTx';
 import { DailyRituals } from './DailyRituals';
 import { LONG_PRESS_MS } from '../hooks/useLongPress';
 import type { CompletedTask, Task } from '../contexts/GameStateContext';

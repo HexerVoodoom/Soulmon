@@ -33,6 +33,7 @@ import { track, TELEMETRY_UNLOCK_REASON, unlockReasonCode } from '../utils/telem
 /** `reveal-demo` = o convite do REVEAL DEMO (13.19), a casa da 13.1. */
 export type { UnlockReason } from './unlockReason';
 import type { UnlockReason } from './unlockReason';
+import { tx } from '../utils/i18n';
 
 interface UnlockAccountModalProps {
   language: Language;
@@ -73,9 +74,7 @@ export function UnlockAccountModal({ language, reason, onUnlocked, onClose }: Un
   // visualização duas vezes — e um denominador inflado mente para baixo em
   // todas as taxas de conversão. Ver o efeito de `unlockReason` em `App.tsx`.
 
-  const unavailable = isPt
-    ? 'A compra acontece pela Google Play, dentro do app Android. No navegador não dá para cobrar.'
-    : 'Purchases go through Google Play, inside the Android app. The browser cannot charge you.';
+  const unavailable = tx('A compra acontece pela Google Play, dentro do app Android. No navegador não dá para cobrar.', 'Purchases go through Google Play, inside the Android app. The browser cannot charge you.');
 
   const handleDismiss = () => {
     // Tradução com dono único (`unlockReasonCode`): o ternário de duas pernas
@@ -101,7 +100,7 @@ export function UnlockAccountModal({ language, reason, onUnlocked, onClose }: Un
     setLoading(null);
     if (result.ok) { onUnlocked(result.ent); return; }
     setMessage(result.reason === 'billing-disabled' ? billingDisabledMessage(isPt) : result.reason === 'cancelled'
-      ? (isPt ? 'Compra cancelada.' : 'Purchase cancelled.')
+      ? tx('Compra cancelada.', 'Purchase cancelled.')
       : (isPt
         ? `Não foi possível concluir a compra agora. Tente de novo em instantes.${motivoCurto(result.reason)}`
         : `Couldn't complete the purchase right now. Please try again shortly.${motivoCurto(result.reason)}`));
@@ -117,22 +116,18 @@ export function UnlockAccountModal({ language, reason, onUnlocked, onClose }: Un
     setLoading(null);
     if (result.ok && result.ent.tier === 'paid') { onUnlocked(result.ent); return; }
     setMessage(result.ok
-      ? (isPt
-        ? 'Restauramos suas compras, mas o desbloqueio completo não está nesta conta Google.'
-        : 'Purchases restored, but the full unlock is not on this Google account.')
+      ? tx('Restauramos suas compras, mas o desbloqueio completo não está nesta conta Google.', 'Purchases restored, but the full unlock is not on this Google account.')
       : result.reason === 'nothing-to-restore'
-        ? (isPt ? 'Nenhuma compra encontrada nesta conta Google.' : 'No purchase found on this Google account.')
+        ? tx('Nenhuma compra encontrada nesta conta Google.', 'No purchase found on this Google account.')
       : result.reason === 'order-in-use'
-        ? (isPt
-          ? 'Essa compra já está vinculada a outra conta Soulmon. Entre com o e-mail que você usou na compra.'
-          : 'That purchase is already tied to another Soulmon account. Sign in with the email you bought it with.')
-        : (isPt ? 'Não foi possível restaurar agora.' : 'Could not restore right now.'));
+        ? tx('Essa compra já está vinculada a outra conta Soulmon. Entre com o e-mail que você usou na compra.', 'That purchase is already tied to another Soulmon account. Sign in with the email you bought it with.')
+        : tx('Não foi possível restaurar agora.', 'Could not restore right now.'));
   };
 
   if (isDesktopStore()) {
     return (
       <ModalSheet open moldura="dono" fundoVazio onClose={onClose} language={language} title="Soulmon" maxWidth={440}
-        footer={<button type="button" onClick={handleDismiss} style={{ ...sm2Button('primary'), width: '100%' }}>{isPt ? 'Fechar' : 'Close'}</button>}
+        footer={<button type="button" onClick={handleDismiss} style={{ ...sm2Button('primary'), width: '100%' }}>{tx('Fechar', 'Close')}</button>}
       >
         <p data-no-sales style={{ ...sm2Text, margin: 0 }}>{noSalesLine(isPt)}</p>
       </ModalSheet>
@@ -147,7 +142,7 @@ export function UnlockAccountModal({ language, reason, onUnlocked, onClose }: Un
       dismissOnBackdrop={false} /* formulário de conta com texto digitado */
       onClose={onClose}
       language={language}
-      title={isPt ? 'Seu Soulmon cresce porque você cresce' : 'Your Soulmon grows because you do'}
+      title={tx('Seu Soulmon cresce porque você cresce', 'Your Soulmon grows because you do')}
       maxWidth={440}
       footer={
         <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
@@ -160,7 +155,7 @@ export function UnlockAccountModal({ language, reason, onUnlocked, onClose }: Un
             style={{ ...sm2Button('primary', loading !== null), width: '100%' }}
           >
             {loading === 'buy'
-              ? <><Icon name="sync" size={20} tone="inherit" className="sm2-kit-spin" />{isPt ? 'Comprando…' : 'Purchasing…'}</>
+              ? <><Icon name="sync" size={20} tone="inherit" className="sm2-kit-spin" />{tx('Comprando…', 'Purchasing…')}</>
               : (isPt ? `Desbloquear — ${precoLabel}` : `Unlock — ${precoLabel}`)}
           </button>}
           {/* WP5.5 — "Agora não" com a MESMA largura do primário, logo abaixo
@@ -175,7 +170,7 @@ export function UnlockAccountModal({ language, reason, onUnlocked, onClose }: Un
             disabled={loading !== null}
             style={{ ...sm2Button('outline', loading !== null), width: '100%' }}
           >
-            {isPt ? 'Agora não' : 'Not now'}
+            {tx('Agora não', 'Not now')}
           </button>
           <button
             type="button"
@@ -185,8 +180,8 @@ export function UnlockAccountModal({ language, reason, onUnlocked, onClose }: Un
             style={{ ...sm2Button('quiet', loading !== null), width: '100%' }}
           >
             {loading === 'restore'
-              ? <><Icon name="sync" size={20} tone="inherit" className="sm2-kit-spin" />{isPt ? 'Restaurando…' : 'Restoring…'}</>
-              : (isPt ? 'Já comprei — restaurar' : 'Already bought — restore')}
+              ? <><Icon name="sync" size={20} tone="inherit" className="sm2-kit-spin" />{tx('Restaurando…', 'Restoring…')}</>
+              : tx('Já comprei — restaurar', 'Already bought — restore')}
           </button>
         </div>
       }
@@ -194,52 +189,38 @@ export function UnlockAccountModal({ language, reason, onUnlocked, onClose }: Un
       <div className="sm2-nova-corpo">
       <p style={{ ...sm2Text, margin: 0 }}>
         {reason === 'ovo'
-          ? (isPt
-            // §81: o cristal do onboarding guarda a criatura que as respostas acabaram de desenhar.
-            ? 'O cristal guarda um Soulmon feito de quem você é: o ritual nasce das suas respostas, e só você terá esta criatura.'
-            : 'The crystal holds a Soulmon made from who you are: the ritual is born from your answers, and only you will have this creature.')
+          ? tx('O cristal guarda um Soulmon feito de quem você é: o ritual nasce das suas respostas, e só você terá esta criatura.', 'The crystal holds a Soulmon made from who you are: the ritual is born from your answers, and only you will have this creature.')
           : reason === 'evolve-free'
-          ? (isPt
-            ? 'O modo grátis vai do ovo até o Rookie. Evoluir adiante é parte do Soulmon completo.'
-            : 'Free mode goes from the egg to Rookie. Evolving further is part of the full Soulmon.')
+          ? tx('O modo grátis vai do ovo até o Rookie. Evoluir adiante é parte do Soulmon completo.', 'Free mode goes from the egg to Rookie. Evolving further is part of the full Soulmon.')
           : reason === 'task-limit'
           ? (isPt
             ? `No modo grátis cabem ${DEMO_ACTIVITY_TOTAL_CAP} hábitos ativos (os diários; tarefas agendadas não contam) — a rotina inteira do Rookie. `
               + 'Quem evolui com o próprio Soulmon vai além desse teto.'
             : `The free mode holds ${DEMO_ACTIVITY_TOTAL_CAP} active daily habits (scheduled tasks do not count) — the whole Rookie routine. `
               + 'Evolving your own Soulmon is what takes you past that ceiling.')
-          : (isPt
-            // WP5.9 (decisão D12): a copy dizia que os três caminhos "levam ao
-            // mesmo lugar", como se fosse equivalência. `getDemoCreatureStages`
-            // monta três galhos com o MESMO nome e a MESMA descrição: a forma
-            // existe, a diferença não. Dizer isso é mais honesto que prometer
-            // paridade — e não é castigo, é a descrição do que a demonstração é.
-            ? 'Árvore de um personagem de demonstração: os três caminhos terminam na mesma criatura. A do oráculo nasce de você, e cada galho leva a uma forma diferente.'
-            : "A demo character's tree: the three paths end at the same creature. An oracle creature is born from you, and each branch leads to a different form.")}
+          : tx('Árvore de um personagem de demonstração: os três caminhos terminam na mesma criatura. A do oráculo nasce de você, e cada galho leva a uma forma diferente.', "A demo character's tree: the three paths end at the same creature. An oracle creature is born from you, and each branch leads to a different form.")}
       </p>
 
       <div className="sm2-conta-perks">
         <Perk
-          title={isPt ? 'Sua criatura, só sua' : 'Your creature, yours alone'}
-          desc={isPt ? 'O ritual do oráculo gera um Soulmon a partir de quem você é' : 'The oracle ritual generates a Soulmon from who you are'} />
+          title={tx('Sua criatura, só sua', 'Your creature, yours alone')}
+          desc={tx('O ritual do oráculo gera um Soulmon a partir de quem você é', 'The oracle ritual generates a Soulmon from who you are')} />
         {/* `park` (uma árvore) e não `account_tree`: a fonte é subsetada por
             `icon_names` e este nome NÃO está no inventário — o ícone saía
             vazio. Ver `src/styles/iconInventory.contract.test.ts`. */}
         <Perk
-          title={isPt ? 'A árvore inteira' : 'The whole tree'}
-          desc={isPt ? 'Cada galho leva a uma forma diferente, decidida por como você cuida' : 'Each branch leads to a different form, decided by how you care'} />
+          title={tx('A árvore inteira', 'The whole tree')}
+          desc={tx('Cada galho leva a uma forma diferente, decidida por como você cuida', 'Each branch leads to a different form, decided by how you care')} />
         {/* C-S1: o terceiro perk era "Reroll liberado (custa Créditos)" —
             vender gasto FUTURO dentro da própria oferta. Trocado pelo modelo
             do Finch: o que se compra é a continuidade do app, dita sem drama. */}
         <Perk
-          title={isPt ? 'Ajuda o Soulmon a existir' : 'Keeps Soulmon alive'}
-          desc={isPt ? 'Uma pessoa faz este app; a compra é o que paga as contas dele' : 'One person makes this app; the purchase is what pays its bills'} />
+          title={tx('Ajuda o Soulmon a existir', 'Keeps Soulmon alive')}
+          desc={tx('Uma pessoa faz este app; a compra é o que paga as contas dele', 'One person makes this app; the purchase is what pays its bills')} />
       </div>
 
       <p style={sm2Hint}>
-        {isPt
-          ? 'Compra única — seu progresso atual continua exatamente como está.'
-          : 'One-time purchase — your current progress stays exactly as it is.'}
+        {tx('Compra única — seu progresso atual continua exatamente como está.', 'One-time purchase — your current progress stays exactly as it is.')}
       </p>
 
       {/* A frase que fecha a oferta, e que só pôde ser escrita HOJE.
@@ -250,9 +231,7 @@ export function UnlockAccountModal({ language, reason, onUnlocked, onClose }: Un
           (D7+D15), e a frase virou verdade verificável. Se alguém reintroduzir
           qualquer venda que toque HP, é esta linha que passa a mentir. */}
       <p style={{ ...sm2Text, margin: 0, fontWeight: 500 }}>
-        {isPt
-          ? 'Pagar nunca deixa sua criatura mais forte. Não tem como.'
-          : "Paying never makes your creature stronger. It can't."}
+        {tx('Pagar nunca deixa sua criatura mais forte. Não tem como.', "Paying never makes your creature stronger. It can't.")}
       </p>
 
       {/* A recusa/cancelamento da compra: `role=alert` em ÂMBAR (D-K7 —

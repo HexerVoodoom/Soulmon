@@ -5,7 +5,8 @@
  * voava abria um segundo duelo — o servidor fecha o primeiro como DERROTA e gasta 2 partidas.
  */
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render, screen, cleanup, fireEvent, waitFor } from '@testing-library/react';
+import { screen, cleanup, fireEvent, waitFor } from '@testing-library/react';
+import { render } from '../test/renderTx';
 import { TournamentPage } from './TournamentPage';
 import { xpForLevel, BOND_RANKED_MIN_LEVEL } from '../utils/bond';
 

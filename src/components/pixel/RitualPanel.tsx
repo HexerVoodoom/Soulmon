@@ -39,6 +39,7 @@ import { InfoTip } from '../ui/InfoTip';
 import { TipoIcon } from '../TipoIcon';
 import { useLongPress } from '../../hooks/useLongPress';
 import { SM2_SHADOW_CARD, sm2Button, sm2Hint } from '../form/FormKit';
+import { tx } from '../../utils/i18n';
 
 /** A superfície do painel — a mesma do resto do sistema (FormKit). */
 const painel: CSSProperties = {
@@ -382,7 +383,7 @@ export function RitualRow({
               className="sm2-ritual-edit"
               data-ritual-edit
               onClick={(e) => { e.stopPropagation(); onEdit?.(); }}
-              aria-label={`${isPt ? 'Editar' : 'Edit'}: ${name}`}
+              aria-label={`${tx('Editar', 'Edit')}: ${name}`}
               style={{ cursor: 'pointer' }}
             >
               {nomeSpan}
@@ -498,7 +499,7 @@ export function RitualPanel({
         <div className="sm3-hoje-head">
           <h2 id="sm2-ritual-title" className="sm3-hoje-titulo">
             {/* `Today` com acabamento cromado discreto (beta-2, 2.4). */}
-            <span className="sm3-cromo" data-today-title>{isPt ? 'Hoje' : 'Today'}</span>
+            <span className="sm3-cromo" data-today-title>{tx('Hoje', 'Today')}</span>
             {/* Piso de dígitos E5: o contador só existe com feitos ≥ 1 OU com
                 meta definida (o dono quer ver `Missão 0/4`: quanto falta). Indicador ÚNICO (REGISTRO §60):
                 com meta definida mostra `Missão N/G` (G = a META, não o
@@ -514,12 +515,12 @@ export function RitualPanel({
                   : (isPt ? `${done} de ${total} concluídos` : `${done} of ${total} done`)}
               >
                 {goal !== undefined && goal > 0
-                  ? <><span aria-hidden="true">{isPt ? 'Missão' : 'Mission'}</span>{' '}<span aria-hidden="true">{done}/{goal}</span></>
+                  ? <><span aria-hidden="true">{tx('Missão', 'Mission')}</span>{' '}<span aria-hidden="true">{done}/{goal}</span></>
                   : `${done}/${total}`}
               </b>
             )}
             {dayComplete && (
-              <span className="sm3-selo" data-dia-completo>{isPt ? 'Dia completo' : 'Day complete'}</span>
+              <span className="sm3-selo" data-dia-completo>{tx('Dia completo', 'Day complete')}</span>
             )}
           </h2>
           <button
@@ -552,7 +553,7 @@ export function RitualPanel({
       </section>
     );
   }
-  const titulo = isPt ? 'Rituais diários' : 'Daily rituals';
+  const titulo = tx('Rituais diários', 'Daily rituals');
   const completo = total > 0 && done >= total;
   return (
     <section style={painel} aria-labelledby="sm2-ritual-title">

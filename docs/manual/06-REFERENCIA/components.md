@@ -2869,3 +2869,9 @@ Tela de entrada dos combates (Arena, Calabouço, Fenda Sem Fim, Soul Barrage, Fu
 ### `src/components/NatalSheet.tsx`
 **Dono de:** a tela do evento de Natal (período, 4 metas, progresso, ganho). Só leitura; chunk lazy aberto pela porta no Mapa (`nav/MapPage.tsx`), visível só na janela.
 **Chamado por:** `nav/MapPage.tsx`. **Régua:** `src/components/NatalSheet.render.test.tsx`.
+
+### `src/components/SleepBusyPrompt.tsx` (06/12/2026, S43)
+**Dono de:** o modal "Seu Soulmon está em atividade" com [Dormir quando concluir a atividade] / [Agora não] (`ModalSheet` centralizado, botões `sm2-kit-btn`). A regra e o texto moram em `utils/sleepBusy.ts`.
+**Exports:** `SleepBusyPrompt`.
+**Usado por:** `App.tsx` (aberto pelo `handleSleep` quando o Soulmon está numa atividade).
+**Régua:** `src/utils/sleepBusy.test.tsx`.

@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 /** REGISTRO §413: o modalzinho da meta de passos ao adotar o hábito de caminhar — 3 mil, 5 mil, 7 mil ou 10 mil. */
 import { describe, it, expect, afterEach, vi } from 'vitest';
-import { cleanup, fireEvent, render } from '@testing-library/react';
+import { cleanup, fireEvent } from '@testing-library/react';
+import { render } from '../test/renderTx';
 import { StepGoalModal } from './StepGoalModal';
 
 afterEach(cleanup);

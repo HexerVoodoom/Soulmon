@@ -7,7 +7,8 @@
  * sprite (`petElement`/`soulmonMeta.dominantElement` = ORACULO), a ficha decide só forma/escola. Save realista: ficha que comprou o par `vapor` (dominante) e o oráculo diz `fogo` (base).
  */
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render, act, cleanup, fireEvent } from '@testing-library/react';
+import { act, cleanup, fireEvent } from '@testing-library/react';
+import { render } from '../test/renderTx';
 import { buildStageSkills, type StageSkills } from '../utils/soulProfile/ficha/skills';
 import { SCHOOL_STRIKE_FORM } from '../utils/soulProfile/ficha/strikeForm';
 import type { Ficha } from '../utils/soulProfile/ficha/types';

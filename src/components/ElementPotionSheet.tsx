@@ -14,6 +14,7 @@ import { Icon as UiIcon } from './ui/Icon';
 import { ELEMENTO_NEUTRO_ID } from '../utils/elementoNeutro';
 import { favoritesFirst, readPotionFavorites, toggleFavorite, writePotionFavorites } from '../utils/potionFavorites';
 import { NEUTRO_POTION_COSTS, neutroProgresso } from '../utils/neutroPotion';
+import { tx } from '../utils/i18n';
 
 /**
  * POÇÃO DE ELEMENTO (Laboratório > Vesca, 30/10/2026; lista completa 12/11/2026). Mostra TODAS as poções, cada uma com o ícone e, por
@@ -67,24 +68,24 @@ export function ElementPotionSheet({ open, language, essences, inventory, onBuyF
   const costRows = sel && !ehNeutro ? potionCost(sel) : [];
   const potionRows = sel ? potionIngredients(sel) : [];
   const t = {
-    title: isPt ? 'Criar poção' : 'Create potion',
-    back: isPt ? 'Voltar' : 'Back',
-    none: isPt ? 'Nenhuma poção com esse filtro.' : 'No potion matches this filter.',
-    create: isPt ? 'Criar' : 'Create',
-    more: isPt ? 'Mostrar mais' : 'Show more',
-    confirmQ: isPt ? 'Gastar estas essências?' : 'Spend these essences?',
-    confirmBtn: isPt ? 'Confirmar' : 'Confirm',
-    made: isPt ? 'Poção criada! Está em Arquivos.' : 'Potion created! It is in Files.',
-    flask: isPt ? 'Frasco de Alma' : 'Soul Flask',
-    locked: isPt ? 'Elemento ainda não desbloqueado no Drive' : 'Element not yet unlocked in the Drive',
-    lockedHint: isPt ? 'Desbloqueie no Drive' : 'Unlock in the Drive',
-    note: isPt ? 'Base: 100 essências da própria. Composta: 1 poção de cada base + 50 essências dela. Toda poção gasta também 1 Frasco de Alma.' : 'Base: 100 of its own essence. Compound: 1 potion of each base + 50 of its essence. Every potion also uses 1 Soul Flask.',
-    resultTitle: isPt ? 'Poção criada' : 'Potion created',
-    resultEffect: isPt ? 'Use a poção em Arquivos: o Soulmon ganha na hora uma forma alternativa com este elemento.' : 'Use the potion in Files: your Soulmon gets an alternative form with this element right away.',
-    close: isPt ? 'Fechar' : 'Close',
+    title: tx('Criar poção', 'Create potion'),
+    back: tx('Voltar', 'Back'),
+    none: tx('Nenhuma poção com esse filtro.', 'No potion matches this filter.'),
+    create: tx('Criar', 'Create'),
+    more: tx('Mostrar mais', 'Show more'),
+    confirmQ: tx('Gastar estas essências?', 'Spend these essences?'),
+    confirmBtn: tx('Confirmar', 'Confirm'),
+    made: tx('Poção criada! Está em Arquivos.', 'Potion created! It is in Files.'),
+    flask: tx('Frasco de Alma', 'Soul Flask'),
+    locked: tx('Elemento ainda não desbloqueado no Drive', 'Element not yet unlocked in the Drive'),
+    lockedHint: tx('Desbloqueie no Drive', 'Unlock in the Drive'),
+    note: tx('Base: 100 essências da própria. Composta: 1 poção de cada base + 50 essências dela. Toda poção gasta também 1 Frasco de Alma.', 'Base: 100 of its own essence. Compound: 1 potion of each base + 50 of its essence. Every potion also uses 1 Soul Flask.'),
+    resultTitle: tx('Poção criada', 'Potion created'),
+    resultEffect: tx('Use a poção em Arquivos: o Soulmon ganha na hora uma forma alternativa com este elemento.', 'Use the potion in Files: your Soulmon gets an alternative form with this element right away.'),
+    close: tx('Fechar', 'Close'),
     favOn: (n: string) => (isPt ? `Tirar ${n} dos favoritos` : `Remove ${n} from favorites`),
     favOff: (n: string) => (isPt ? `Favoritar ${n}` : `Favorite ${n}`),
-    potionOf: (id: string) => (isPt ? 'Poção de ' : '') + elName(id, isPt) + (isPt ? '' : ' potion'),
+    potionOf: (id: string) => tx('Poção de ', '') + elName(id, isPt) + tx('', ' potion'),
   };
   const art = (id: string, big: boolean) => (potionArt(id)
     ? <img src={potionArt(id)} alt="" aria-hidden="true" width={big ? 40 : 24} height={big ? 40 : 24} draggable={false} data-potion-art={id} style={{ width: big ? 40 : 24, height: big ? 40 : 24, objectFit: 'contain' }} />

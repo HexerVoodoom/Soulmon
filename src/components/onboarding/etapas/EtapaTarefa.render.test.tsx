@@ -1,11 +1,16 @@
 // @vitest-environment jsdom
-import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render, screen, fireEvent, cleanup } from '@testing-library/react';
+import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
+import { screen, fireEvent, cleanup } from '@testing-library/react';
+import { render } from '../../../test/renderTx';
 
 vi.mock('../../GameTutorialFlow', () => ({
   GameTutorialFlow: (p: { onComplete: (i: unknown) => void }) => <button onClick={() => p.onComplete({ name: 'Beber água', category: 'health', emoji: 'a', kind: 'task' })}>criar</button>,
 }));
 import { EtapaTarefa } from './EtapaTarefa';
+import { setTxLanguage } from '../../../utils/i18n';
+// idioma padrão destes testes é PT; tx() lê o idioma global
+beforeEach(() => setTxLanguage('pt-BR'));
+afterEach(() => setTxLanguage('en-US'));
 
 afterEach(cleanup);
 const tasks = [{ id: 't1', name: 'Arrumar a mesa', completed: false }];

@@ -3,7 +3,8 @@
  * Beta12 / C1 + C2 — painel do chat: meia tela, tela cheia, mensagens da sessão.
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, fireEvent, act, cleanup, within } from '@testing-library/react';
+import { screen, fireEvent, act, cleanup, within } from '@testing-library/react';
+import { render } from '../test/renderTx';
 
 const toastMock = vi.hoisted(() => ({ error: vi.fn(), info: vi.fn(), warning: vi.fn(), success: vi.fn() }));
 vi.mock('sonner', () => ({ toast: toastMock }));

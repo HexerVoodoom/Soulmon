@@ -8,6 +8,7 @@ import {
   type RankedGame, type RankingBoard, type RankingPeriod,
 } from '../utils/rankings';
 import { rankedFechado } from '../../functions/api/_resetGeral.js';
+import { tx } from '../utils/i18n';
 
 /**
  * Ranking de um jogo. A FAIXA vem antes da lista (a posição absoluta é leitura de comparação;
@@ -41,8 +42,8 @@ export function RankingPanel({ game, saveId, language, score = null, period = 'w
   if (fechado) {
     return (
       <p data-ranking-fechado role="status" style={{ margin: 0, textAlign: 'center', color: 'var(--sm2-muted)' }}>
-        {isPt ? 'Ranking fechado: abre em 02/12 às 00:01 (horário de Brasília).' : 'Ranking closed: it opens Dec 2 at 00:01 (Brasília time).'}
-        {!inline && score !== null && (isPt ? ' Esta partida não conta.' : ' This match does not count.')}
+        {tx('Ranking fechado: abre em 02/12 às 00:01 (horário de Brasília).', 'Ranking closed: it opens Dec 2 at 00:01 (Brasília time).')}
+        {!inline && score !== null && tx(' Esta partida não conta.', ' This match does not count.')}
       </p>
     );
   }
@@ -50,8 +51,8 @@ export function RankingPanel({ game, saveId, language, score = null, period = 'w
   if (!board) {
     if (!inline) return null;
     return failed
-      ? <p data-ranking-offline style={{ margin: 0, textAlign: 'center', color: 'var(--sm2-muted)' }}>{isPt ? 'Sem conexão: o ranking volta quando a rede voltar.' : 'Offline: the ranking returns when the network does.'}</p>
-      : <p data-ranking-loading role="status" style={{ margin: 0, textAlign: 'center', color: 'var(--sm2-muted)' }}>{isPt ? 'Carregando o ranking…' : 'Loading the ranking…'}</p>;
+      ? <p data-ranking-offline style={{ margin: 0, textAlign: 'center', color: 'var(--sm2-muted)' }}>{tx('Sem conexão: o ranking volta quando a rede voltar.', 'Offline: the ranking returns when the network does.')}</p>
+      : <p data-ranking-loading role="status" style={{ margin: 0, textAlign: 'center', color: 'var(--sm2-muted)' }}>{tx('Carregando o ranking…', 'Loading the ranking…')}</p>;
   }
   const timed = isTimeRanked(game);
   const fmt = (n: number) => (timed ? formatRankTime(n) : String(n));
@@ -66,11 +67,11 @@ export function RankingPanel({ game, saveId, language, score = null, period = 'w
         <RankingList rows={board.top} meRank={board.me?.rank ?? null} meScore={board.me?.score ?? null} language={language} format={fmt} />
       ) : (<>
       <BotaoEspecial variant="ranking" onClick={() => setOpen(o => !o)} aria-expanded={open}>
-        {open ? (isPt ? 'Esconder ranking' : 'Hide ranking') : (isPt ? (period === 'monthly' ? 'Ver ranking do mês' : 'Ver ranking da semana') : (period === 'monthly' ? 'See monthly ranking' : 'See weekly ranking'))}
+        {open ? tx('Esconder ranking', 'Hide ranking') : (isPt ? (period === 'monthly' ? 'Ver ranking do mês' : 'Ver ranking da semana') : (period === 'monthly' ? 'See monthly ranking' : 'See weekly ranking'))}
       </BotaoEspecial>
       <RankingModal
         open={open} onClose={() => setOpen(false)} language={language}
-        title={period === 'monthly' ? (isPt ? 'Ranking do mês' : 'Monthly ranking') : (isPt ? 'Ranking da semana' : 'Weekly ranking')}
+        title={period === 'monthly' ? tx('Ranking do mês', 'Monthly ranking') : tx('Ranking da semana', 'Weekly ranking')}
       >
         <RankingList rows={board.top} meRank={board.me?.rank ?? null} meScore={board.me?.score ?? null} language={language} format={fmt} />
       </RankingModal>

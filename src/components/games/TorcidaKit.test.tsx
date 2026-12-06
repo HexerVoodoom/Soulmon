@@ -3,7 +3,8 @@
  * O MASCOTE DA TORCIDA (estilo Digimon 1, 04/10/2026) e o gesto de deslizar (a esquiva do PvE).
  */
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render, screen, fireEvent, cleanup, act } from '@testing-library/react';
+import { screen, fireEvent, cleanup, act } from '@testing-library/react';
+import { render } from '../../test/renderTx';
 import { TorcidaLayer, TorcidaGauge, CheerMascot, SWIPE_MIN_PX } from './TorcidaKit';
 import { CHEER_TAPS_FULL } from '../../utils/energia';
 

@@ -29,6 +29,7 @@ import floorDoor from '../assets/soulmon/icones-ui/masmorra-porta.png';
 import floorStairs from '../assets/soulmon/icones-ui/masmorra-escada.png';
 import { TelaMoldura } from './ui/TelaMoldura';
 import floorChest from '../assets/soulmon/icones-ui/masmorra-bau-fechado.png';
+import { tx } from '../utils/i18n';
 import {
   ROGUE_FLOORS, ROGUE_MAX_STEPS, ROGUE_PER_FLOOR, VIGOR_STEP, applyBonus, hpOf, bonusChoices, rogueRestMs, settleRest, cancelChallenge, challengeFor, consumePending, floorOf, isFinished, markPaid, pathsFor,
   resolveStep, startChallenge, rogueBits, rogueScore, runForDay, stepInFloor,
@@ -100,8 +101,8 @@ class ChallengeBoundary extends Component<{ isPt: boolean; onBack: () => void; c
     const { isPt, onBack } = this.props;
     return (
       <div data-rogue-challenge-error role="alert" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-        <p style={text}>{isPt ? 'Não deu para abrir este desafio (talvez sem conexão). O passo não foi gasto.' : "This challenge couldn't open (maybe you're offline). The step wasn't spent."}</p>
-        <button type="button" data-rogue-challenge-back onClick={onBack} style={btn}>{isPt ? 'Voltar' : 'Back'}</button>
+        <p style={text}>{tx('Não deu para abrir este desafio (talvez sem conexão). O passo não foi gasto.', "This challenge couldn't open (maybe you're offline). The step wasn't spent.")}</p>
+        <button type="button" data-rogue-challenge-back onClick={onBack} style={btn}>{tx('Voltar', 'Back')}</button>
       </div>
     );
   }
@@ -185,7 +186,7 @@ export function RogueDungeon({ language, todayKey, saved, onChange, combatant, s
   // Voltou com um desafio em curso (saiu/desmontou/fechou o app sem terminar): o passo é CONSUMIDO — sem re-tentar de graça nem espiar.
   useEffect(() => {
     if (!run.pending) return;
-    setNote(isPt ? 'Você saiu do desafio — o passo se foi, mas a incursão segue.' : 'You left the challenge — that step is spent, but the run goes on.');
+    setNote(tx('Você saiu do desafio — o passo se foi, mas a incursão segue.', 'You left the challenge — that step is spent, but the run goes on.'));
     onChange(consumePending(run));
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -217,7 +218,7 @@ export function RogueDungeon({ language, todayKey, saved, onChange, combatant, s
   const gameResult = (won: boolean) => {
     if (!ch || settled.current) return;
     settled.current = true;
-    finish(ch.kind, won, won ? (isPt ? 'Desafio vencido!' : 'Challenge won!') : (isPt ? 'Desafio perdido — o passo se foi, mas a incursão segue.' : 'Challenge lost — that step is spent, but the run goes on.'));
+    finish(ch.kind, won, won ? tx('Desafio vencido!', 'Challenge won!') : tx('Desafio perdido — o passo se foi, mas a incursão segue.', 'Challenge lost — that step is spent, but the run goes on.'));
   };
   const challengeProp: GameChallenge | undefined = ch ? { goal: ch.goal, onResult: gameResult } : undefined;
   const gameProps = { language, evolutionStage, demoCharacterId, onEarnPoints: () => {}, onExit: () => gameResult(false), challenge: challengeProp } as const;
@@ -246,7 +247,7 @@ export function RogueDungeon({ language, todayKey, saved, onChange, combatant, s
 
   return (
     <div data-rogue-dungeon style={{ position: 'absolute', inset: 0, isolation: 'isolate', overflow: 'hidden', background: scene.bg, color: 'var(--sm2-viewport-ink)' }}>
-      <TelaMoldura tela="calabouco" title={isPt ? 'Calabouço' : 'Dungeon'} />
+      <TelaMoldura tela="calabouco" title={tx('Calabouço', 'Dungeon')} />
       {/* véu para o texto e a trilha lerem sobre qualquer cenário */}
       <div aria-hidden style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to bottom, rgba(6,18,22,.62), rgba(6,18,22,.38) 40%, rgba(6,18,22,.72))' }} />
 
@@ -255,7 +256,7 @@ export function RogueDungeon({ language, todayKey, saved, onChange, combatant, s
           <BackCircleButton data-rogue-close="" onClick={onClose} language={isPt ? 'pt-BR' : 'en-US'} overScene />
         )}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0, paddingTop: 4, flex: 1, alignItems: 'flex-end', textAlign: 'right' }}>
-          <h2 style={{ ...hudText, fontFamily: 'var(--sm2-font-display)', fontSize: 'var(--sm2-text-lg, 20px)', fontWeight: 700 }}>{isPt ? 'Calabouço' : 'Dungeon'}</h2>
+          <h2 style={{ ...hudText, fontFamily: 'var(--sm2-font-display)', fontSize: 'var(--sm2-text-lg, 20px)', fontWeight: 700 }}>{tx('Calabouço', 'Dungeon')}</h2>
           <p data-rogue-progress style={hudText}>
             {isPt
               ? `Andar ${floor}/${ROGUE_FLOORS} · desafio ${Math.min(stepInFloor(run.step) + 1, ROGUE_PER_FLOOR)}/${ROGUE_PER_FLOOR} · vencidos ${run.won} · pontos ${rogueScore(run)}`
@@ -264,9 +265,9 @@ export function RogueDungeon({ language, todayKey, saved, onChange, combatant, s
           {(run.power > 0 || run.vigor > 0 || run.shield > 0) && (
             <p data-rogue-bonuses style={hudText}>
               <span style={{ display: 'inline-flex', gap: 12, alignItems: 'center' }}>
-                <span style={{ display: 'inline-flex', gap: 4, alignItems: 'center' }}><BonusIcon kind="power" size={20} label={isPt ? 'ataque' : 'attack'} />{run.power}</span>
-                <span style={{ display: 'inline-flex', gap: 4, alignItems: 'center' }}><BonusIcon kind="vigor" size={20} label={isPt ? 'vida' : 'health'} />{run.vigor}</span>
-                <span style={{ display: 'inline-flex', gap: 4, alignItems: 'center' }}><BonusIcon kind="heal" size={20} label={isPt ? 'escudo' : 'shield'} />{run.shield}</span>
+                <span style={{ display: 'inline-flex', gap: 4, alignItems: 'center' }}><BonusIcon kind="power" size={20} label={tx('ataque', 'attack')} />{run.power}</span>
+                <span style={{ display: 'inline-flex', gap: 4, alignItems: 'center' }}><BonusIcon kind="vigor" size={20} label={tx('vida', 'health')} />{run.vigor}</span>
+                <span style={{ display: 'inline-flex', gap: 4, alignItems: 'center' }}><BonusIcon kind="heal" size={20} label={tx('escudo', 'shield')} />{run.shield}</span>
               </span>
             </p>
           )}
@@ -295,9 +296,9 @@ export function RogueDungeon({ language, todayKey, saved, onChange, combatant, s
               {state === 'current' && <img data-rogue-pet src={petSprite} alt="" draggable={false} style={{ width: 56, height: 56, objectFit: 'contain', imageRendering: 'pixelated', marginBottom: -6, filter: 'drop-shadow(0 2px 3px rgba(0,0,0,.7))' }} />}
               <span data-rogue-floor-art style={{ position: 'relative', width: 56, height: 56, display: 'block', filter: state === 'current' ? 'drop-shadow(0 0 8px var(--sm2-primary-fill))' : 'drop-shadow(0 2px 3px rgba(0,0,0,.7))' }}>
                 <img src={FLOOR_ICON_ART[n]} alt="" draggable={false} style={{ width: 56, height: 56, objectFit: 'contain', imageRendering: 'pixelated', opacity: state === 'locked' ? 0.45 : 1, filter: state === 'locked' ? 'grayscale(1)' : 'none' }} />
-                {state === 'locked' && <span style={{ position: 'absolute', right: -6, bottom: -4, color: 'var(--sm2-viewport-ink)', display: 'flex' }}><Icon name="lock" size={24} tone="inherit" label={isPt ? 'andar trancado' : 'floor locked'} /></span>}
-                {state === 'done' && <span style={{ position: 'absolute', right: -6, bottom: -4, color: 'var(--sm2-gold-fill)', display: 'flex' }}><Icon name="check_circle" size={24} tone="inherit" label={isPt ? 'andar concluído' : 'floor cleared'} /></span>}
-                {state === 'current' && <span style={{ position: 'absolute', right: -6, bottom: -4, color: 'var(--sm2-primary-fill)', display: 'flex' }}><Icon name="flag" size={24} tone="inherit" label={isPt ? 'andar atual' : 'current floor'} /></span>}
+                {state === 'locked' && <span style={{ position: 'absolute', right: -6, bottom: -4, color: 'var(--sm2-viewport-ink)', display: 'flex' }}><Icon name="lock" size={24} tone="inherit" label={tx('andar trancado', 'floor locked')} /></span>}
+                {state === 'done' && <span style={{ position: 'absolute', right: -6, bottom: -4, color: 'var(--sm2-gold-fill)', display: 'flex' }}><Icon name="check_circle" size={24} tone="inherit" label={tx('andar concluído', 'floor cleared')} /></span>}
+                {state === 'current' && <span style={{ position: 'absolute', right: -6, bottom: -4, color: 'var(--sm2-primary-fill)', display: 'flex' }}><Icon name="flag" size={24} tone="inherit" label={tx('andar atual', 'current floor')} /></span>}
               </span>
               <span style={{ ...hudText, fontWeight: 700, textAlign: 'center' }}>{isPt ? `Andar ${n}` : `Floor ${n}`}</span>
               <span style={{ ...hudText, fontSize: 'var(--sm2-text-xs, 12px)', textAlign: 'center', opacity: state === 'locked' ? 0.75 : 1 }}>{isPt ? sc.namePt : sc.nameEn}</span>
@@ -317,7 +318,7 @@ export function RogueDungeon({ language, todayKey, saved, onChange, combatant, s
           {note && <p data-rogue-note style={{ ...hudText, fontWeight: 700, textAlign: 'center' }}>{note}</p>}
           {run.bonusPending ? (
             <div data-rogue-bonus-pick style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10, width: '100%' }}>
-              <p style={{ ...hudText, textAlign: 'center', fontWeight: 700 }}>{isPt ? 'Escolha 1 bônus (vale só nesta incursão):' : 'Pick 1 bonus (this run only):'}</p>
+              <p style={{ ...hudText, textAlign: 'center', fontWeight: 700 }}>{tx('Escolha 1 bônus (vale só nesta incursão):', 'Pick 1 bonus (this run only):')}</p>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, justifyContent: 'center', width: '100%' }}>
                 {bonuses.map(b => (
                   <button key={b} type="button" data-rogue-card data-rogue-bonus={b} style={cardStyle} onClick={() => { setNote(null); onChange(applyBonus(run, b)); }}>
@@ -332,8 +333,8 @@ export function RogueDungeon({ language, todayKey, saved, onChange, combatant, s
             <div data-rogue-paths style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10, width: '100%' }}>
               <p style={{ ...hudText, textAlign: 'center', fontWeight: 700 }}>
                 {paths.length === 1
-                  ? (isPt ? 'Um combate bloqueia o caminho.' : 'A combat blocks the way.')
-                  : (isPt ? 'Escolha seu caminho:' : 'Choose your path:')}
+                  ? tx('Um combate bloqueia o caminho.', 'A combat blocks the way.')
+                  : tx('Escolha seu caminho:', 'Choose your path:')}
               </p>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, justifyContent: 'center', width: '100%' }}>
                 {paths.map(p => (
@@ -355,26 +356,26 @@ export function RogueDungeon({ language, todayKey, saved, onChange, combatant, s
           playAgainIcon={lotIconName('exploracao', 'fenda')} playAgainArt={lotIconArt('exploracao', 'fenda')} dailyEvent="calabouco"
           language={language}
           outcome={run.over ? 'tired' : 'win'}
-          gameName={isPt ? 'Incursão do dia' : "Today's run"}
-          title={run.over ? (isPt ? 'Incursão encerrada' : 'Run over') : (isPt ? 'Incursão concluída' : 'Run cleared')}
+          gameName={tx('Incursão do dia', "Today's run")}
+          title={run.over ? tx('Incursão encerrada', 'Run over') : tx('Incursão concluída', 'Run cleared')}
           line={run.over
-            ? (isPt ? 'A incursão de hoje terminou. Ela recomeça amanhã, sem os bônus.' : "Today's run is over. It starts again tomorrow, without the bonuses.")
-            : (isPt ? 'Você concluiu os 3 andares de hoje! Volte amanhã.' : 'You cleared all 3 floors today! Come back tomorrow.')}
+            ? tx('A incursão de hoje terminou. Ela recomeça amanhã, sem os bônus.', "Today's run is over. It starts again tomorrow, without the bonuses.")
+            : tx('Você concluiu os 3 andares de hoje! Volte amanhã.', 'You cleared all 3 floors today! Come back tomorrow.')}
           rootAttrs={{ 'data-rogue-over': true }}
-          hero={{ label: isPt ? 'Pontos' : 'Score', value: rogueScore(run) }}
-          strip={[{ key: 'won', label: isPt ? 'Desafios vencidos' : 'Challenges won', value: run.won }]}
+          hero={{ label: tx('Pontos', 'Score'), value: rogueScore(run) }}
+          strip={[{ key: 'won', label: tx('Desafios vencidos', 'Challenges won'), value: run.won }]}
           ledger={[{ key: 'bits', kind: 'bits', value: run.won > 0 ? (bitsPagos ?? rogueBits(run)) : 0 }]}
-          emptyLedgerLine={isPt ? 'Rodada leve, sem Bits desta vez.' : 'A light round, no Bits this time.'}
+          emptyLedgerLine={tx('Rodada leve, sem Bits desta vez.', 'A light round, no Bits this time.')}
           notes={note ? <p data-rogue-note style={text}>{note}</p> : undefined}
           petSrc={petSprite}
-          homeLabel={isPt ? 'Fechar' : 'Close'}
+          homeLabel={tx('Fechar', 'Close')}
           onHome={onClose}
           below={<RankingPanel game="rogue-dungeon" saveId={saveId} language={language} score={rogueScore(run)} period="weekly" />}
         />
       )}
 
       {fighting && !finished && (
-        <Suspense fallback={<LoadingComDicas language={language}><p style={{ ...hudText, position: 'absolute', left: 0, right: 0, bottom: 24, textAlign: 'center', zIndex: 4 }}>{isPt ? 'Carregando a luta…' : 'Loading the fight…'}</p></LoadingComDicas>}>
+        <Suspense fallback={<LoadingComDicas language={language}><p style={{ ...hudText, position: 'absolute', left: 0, right: 0, bottom: 24, textAlign: 'center', zIndex: 4 }}>{tx('Carregando a luta…', 'Loading the fight…')}</p></LoadingComDicas>}>
           <ChallengeBoundary isPt={isPt} onBack={() => setFighting(false)}>
             <RogueFight language={language} run={run} step={run.step} combatant={combatant} skills={skills} petElement={petElement} evolutionStage={evolutionStage} demoCharacterId={demoCharacterId} floor={floor} onResult={fightResult} onEnemySeen={onEnemySeen} />
           </ChallengeBoundary>
@@ -388,8 +389,8 @@ export function RogueDungeon({ language, todayKey, saved, onChange, combatant, s
           <div style={{ position: 'relative', flex: 1, minHeight: 0 }}>
             <ChallengeBoundary isPt={isPt} onBack={() => { setChallenge(null); onChange(cancelChallenge(run)); }}>
               <Suspense fallback={ch.game === 'barrage' || ch.game === 'match3'
-                ? <LoadingComDicas language={language}><p style={text}>{isPt ? 'Carregando…' : 'Loading…'}</p></LoadingComDicas>
-                : <p style={text}>{isPt ? 'Carregando…' : 'Loading…'}</p>}>
+                ? <LoadingComDicas language={language}><p style={text}>{tx('Carregando…', 'Loading…')}</p></LoadingComDicas>
+                : <p style={text}>{tx('Carregando…', 'Loading…')}</p>}>
                 {renderGame(ch.game)}
                 <SeguraMinimo />
               </Suspense>

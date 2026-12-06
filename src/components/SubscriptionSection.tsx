@@ -4,6 +4,7 @@ import { sm2Button, sm2Hint, sm2Text } from './form/FormKit';
 import type { Language } from '../utils/i18n';
 import { isBillingAvailable, getSubscriptionOffer, purchaseSubscription, useStoreOpen, useMembershipSaleOpen, billingDisabledMessage, type SubscriptionOffer } from '../utils/playBilling';
 import { formatarData, localeAtivo } from '../utils/formato';
+import { tx } from '../utils/i18n';
 import {
   MEMBER_SKUS, SUBSCRIPTION_SKU, manageSubscriptionUrl, subscriptionDisclosure,
   setSubscriptionFromEntitlement, useSubscriptionStatus,
@@ -66,26 +67,18 @@ export function SubscriptionSection({ language }: { language: Language }) {
     setBusy(false);
     if (r.ok) {
       setSubscriptionFromEntitlement(r.ent);
-      setMessage(isPt
-        ? 'Assinatura ativa. O pacote do mês aparece em Arquivos.'
-        : 'Subscription active. Your monthly pack shows up in Files.');
+      setMessage(tx('Assinatura ativa. O pacote do mês aparece em Arquivos.', 'Subscription active. Your monthly pack shows up in Files.'));
       return;
     }
     if (r.reason === 'cancelled') return; // fechar a janela da Play não é erro
     if (r.reason === 'pending') {
-      setMessage(isPt
-        ? 'Pagamento em análise na Google Play. Quando confirmar, a assinatura abre sozinha.'
-        : 'Payment is being reviewed by Google Play. Once confirmed, the subscription opens by itself.');
+      setMessage(tx('Pagamento em análise na Google Play. Quando confirmar, a assinatura abre sozinha.', 'Payment is being reviewed by Google Play. Once confirmed, the subscription opens by itself.'));
     } else if (r.reason === 'order-in-use') {
-      setMessage(isPt
-        ? 'Esta assinatura já está ligada a outra conta Soulmon. Entre com o e-mail usado na compra.'
-        : 'This subscription is already linked to another Soulmon account. Sign in with the email used at purchase.');
+      setMessage(tx('Esta assinatura já está ligada a outra conta Soulmon. Entre com o e-mail usado na compra.', 'This subscription is already linked to another Soulmon account. Sign in with the email used at purchase.'));
     } else if (r.reason === 'no-base-offer' || r.reason === 'offer-not-allowed') {
-      setMessage(isPt ? 'Essa assinatura não está disponível agora.' : 'This subscription is not available right now.');
+      setMessage(tx('Essa assinatura não está disponível agora.', 'This subscription is not available right now.'));
     } else {
-      setMessage(isPt
-        ? 'Não deu para concluir agora. Se a cobrança saiu, a assinatura aparece sozinha quando o app abrir de novo.'
-        : 'Could not finish right now. If you were charged, the subscription shows up by itself next time the app opens.');
+      setMessage(tx('Não deu para concluir agora. Se a cobrança saiu, a assinatura aparece sozinha quando o app abrir de novo.', 'Could not finish right now. If you were charged, the subscription shows up by itself next time the app opens.'));
     }
   };
 
@@ -109,17 +102,17 @@ export function SubscriptionSection({ language }: { language: Language }) {
 
       {!available && (
         <p style={{ ...sm2Hint, margin: 0 }}>
-          {isPt ? 'A assinatura fica disponível no app Android (Google Play).' : 'The subscription is available in the Android app (Google Play).'}
+          {tx('A assinatura fica disponível no app Android (Google Play).', 'The subscription is available in the Android app (Google Play).')}
         </p>
       )}
 
       {vendaAberta === true && available && !status.active && offers === undefined && (
-        <p style={{ ...sm2Hint, margin: 0 }}>{isPt ? 'Consultando o preço na Google Play…' : 'Checking the price on Google Play…'}</p>
+        <p style={{ ...sm2Hint, margin: 0 }}>{tx('Consultando o preço na Google Play…', 'Checking the price on Google Play…')}</p>
       )}
 
       {vendaAberta === true && available && !status.active && offers !== undefined && !disclosure && (
         <p style={{ ...sm2Hint, margin: 0 }}>
-          {isPt ? 'A assinatura não está disponível agora. Tente de novo mais tarde.' : 'The subscription is not available right now. Try again later.'}
+          {tx('A assinatura não está disponível agora. Tente de novo mais tarde.', 'The subscription is not available right now. Try again later.')}
         </p>
       )}
 
@@ -129,7 +122,7 @@ export function SubscriptionSection({ language }: { language: Language }) {
 
       {vendaAberta === true && available && !lojaFechada && !status.active && disclosure && (
         <>
-          <div role="radiogroup" aria-label={isPt ? 'Plano' : 'Plan'} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <div role="radiogroup" aria-label={tx('Plano', 'Plan')} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             {aVenda.map(id => (
               <button key={id} type="button" role="radio" aria-checked={id === sku} data-subscription-plan={id} onClick={() => setEscolhido(id)} disabled={busy}
                 style={{ ...sm2Button(id === sku ? 'primary' : 'outline'), width: '100%', display: 'flex', justifyContent: 'space-between', gap: 8 }}>
@@ -143,7 +136,7 @@ export function SubscriptionSection({ language }: { language: Language }) {
           </div>
           <button type="button" data-subscription-subscribe onClick={subscribe} disabled={busy} style={{ ...sm2Button('primary', busy), width: '100%' }}>
             {busy
-              ? (isPt ? 'Abrindo a Google Play…' : 'Opening Google Play…')
+              ? tx('Abrindo a Google Play…', 'Opening Google Play…')
               : (isPt ? `Assinar por ${offer!.price}` : `Subscribe for ${offer!.price}`)}
           </button>
         </>
@@ -157,7 +150,7 @@ export function SubscriptionSection({ language }: { language: Language }) {
           rel="noopener noreferrer"
           style={{ ...sm2Button('outline'), width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none', boxSizing: 'border-box' }}
         >
-          {isPt ? 'Gerenciar assinatura' : 'Manage subscription'}
+          {tx('Gerenciar assinatura', 'Manage subscription')}
         </a>
       )}
 

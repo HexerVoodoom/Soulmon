@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, afterEach } from 'vitest';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, screen } from '@testing-library/react';
+import { render } from '../../test/renderTx';
 import { ModalFrame } from './ModalFrame';
 import { ModalSheet } from '../form/FormKit';
 

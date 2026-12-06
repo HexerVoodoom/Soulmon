@@ -10,6 +10,10 @@ import { PlayerName } from './ui/PlayerName';
 import { PlayerSearch } from './PlayerSearch';
 import { GuildInviteSheet } from './guild/GuildInviteSheet';
 import { foldPlayerName, type PlayerSearchHit } from '../utils/playerSearch';
+import { setTxLanguage } from '../utils/i18n';
+// idioma padrão destes testes é PT; tx() lê o idioma global
+beforeEach(() => setTxLanguage('pt-BR'));
+afterEach(() => setTxLanguage('en-US'));
 
 const GENTE: PlayerSearchHit[] = [
   { id: 'pid0000000001', name: 'João', guildName: 'Os Lumes', stage: 'rookie' },

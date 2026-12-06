@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import type { Language } from '../../../utils/i18n';
 import { isMuted } from '../../../utils/sounds';
 import { LUZ_COR } from '../../OnboardingOvo';
+import { tx } from '../../../utils/i18n';
 
 /** PONTO ÚNICO do arquivo (origem: `E:\Soulmon-assets\onboarding-mergulho\`; recodificado a 540x960 para caber em 800 KB). */
 export const MERGULHO_ARQUIVO = {
@@ -55,7 +56,7 @@ export function Mergulho({ language, onFim }: { language: Language; onFim: () =>
 
   return (
     <div data-mergulho={fase} role="dialog" aria-modal="true"
-      aria-label={language === 'pt-BR' ? 'Mergulho no universo do seu Soulmon' : "Diving into your Soulmon's universe"}
+      aria-label={tx('Mergulho no universo do seu Soulmon', "Diving into your Soulmon's universe")}
       style={{ position: 'fixed', inset: 0, zIndex: 2000, overflow: 'hidden', background: fase === 'desce' ? 'transparent' : '#02090b' }}>
       <style>{'@keyframes sm-mergulho-sobe{from{opacity:0}to{opacity:1}}@keyframes sm-mergulho-desce{from{opacity:1}to{opacity:0}}'}</style>
       {fase !== 'desce' && !reduzido && (
@@ -72,7 +73,7 @@ export function Mergulho({ language, onFim }: { language: Language; onFim: () =>
       )}
       {fase === 'video' && (
         <button type="button" data-mergulho-pular autoFocus onClick={flash} style={pular}>
-          {language === 'pt-BR' ? 'Pular' : 'Skip'}
+          {tx('Pular', 'Skip')}
         </button>
       )}
     </div>

@@ -8,7 +8,8 @@
  *     React) até a `TorcidaLayer` e contava como toque de torcida só por LER a dica.
  */
 import { describe, it, expect, afterEach, vi } from 'vitest';
-import { render, screen, fireEvent, cleanup } from '@testing-library/react';
+import { screen, fireEvent, cleanup } from '@testing-library/react';
+import { render } from '../../test/renderTx';
 import { InfoTip } from './InfoTip';
 import { TorcidaLayer } from '../games/TorcidaKit';
 

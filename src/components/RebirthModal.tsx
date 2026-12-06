@@ -35,6 +35,7 @@ import {
 import type { RebirthChoices } from '../utils/rebirth';
 import type { EscolaId } from '../utils/soulProfile/ficha/types';
 import type { Language } from '../utils/i18n';
+import { tx } from '../utils/i18n';
 
 interface RebirthModalProps {
   language: Language;
@@ -113,9 +114,7 @@ export function RebirthModal({ language, onConfirm, onClose }: RebirthModalProps
     setOcupado(false);
     if (!ok) {
       setConfirmando(false);
-      setErro(isPt
-        ? 'Não foi possível renascer agora. Nada mudou.'
-        : "Couldn't be reborn right now. Nothing changed.");
+      setErro(tx('Não foi possível renascer agora. Nada mudou.', "Couldn't be reborn right now. Nothing changed."));
     }
   };
 
@@ -128,26 +127,20 @@ export function RebirthModal({ language, onConfirm, onClose }: RebirthModalProps
       dismissOnBackdrop={false} /* confirmação destrutiva: só fecha pelo botão */
       onClose={onClose}
       language={language}
-      title={isPt ? 'Renascimento' : 'Rebirth'}
+      title={tx('Renascimento', 'Rebirth')}
       onBack={confirmando ? () => setConfirmando(false) : undefined}
       info={{
-        label: isPt ? 'Sobre o Renascimento' : 'About Rebirth',
+        label: tx('Sobre o Renascimento', 'About Rebirth'),
         content: (
           <>
-            <InfoTipSection title={isPt ? 'O que se mantém' : 'What stays'}>
-              {isPt
-                ? 'Nada mais se perde: Bits, Honra, Créditos, decoração, cenários, sonhos, hábitos, tarefas, dias completos e formas já vistas ficam como estão.'
-                : 'Nothing else is lost: Bits, Honor, Credits, decorations, scenes, dreams, habits, tasks, complete days and unlocked forms all stay as they are.'}
+            <InfoTipSection title={tx('O que se mantém', 'What stays')}>
+              {tx('Nada mais se perde: Bits, Honra, Créditos, decoração, cenários, sonhos, hábitos, tarefas, dias completos e formas já vistas ficam como estão.', 'Nothing else is lost: Bits, Honor, Credits, decorations, scenes, dreams, habits, tasks, complete days and unlocked forms all stay as they are.')}
             </InfoTipSection>
-            <InfoTipSection title={isPt ? 'Que criatura ela vai ser?' : 'What creature will they be?'}>
-              {isPt
-                ? 'Campo livre — é isto que o desenho da criatura vai seguir.'
-                : 'Free text — this is what the creature’s art will follow.'}
+            <InfoTipSection title={tx('Que criatura ela vai ser?', 'What creature will they be?')}>
+              {tx('Campo livre — é isto que o desenho da criatura vai seguir.', 'Free text — this is what the creature’s art will follow.')}
             </InfoTipSection>
-            <InfoTipSection title={isPt ? 'Escola e elemento' : 'School and element'} last>
-              {isPt
-                ? 'A escola e o elemento escolhidos ganham o maior peso na ficha da nova criatura.'
-                : 'The chosen school and element get the heaviest weight in the new creature’s sheet.'}
+            <InfoTipSection title={tx('Escola e elemento', 'School and element')} last>
+              {tx('A escola e o elemento escolhidos ganham o maior peso na ficha da nova criatura.', 'The chosen school and element get the heaviest weight in the new creature’s sheet.')}
             </InfoTipSection>
           </>
         ),
@@ -163,10 +156,10 @@ export function RebirthModal({ language, onConfirm, onClose }: RebirthModalProps
             style={{ ...sm2Button('primary', !podeSeguir), width: '100%' }}
           >
             {ocupado
-              ? (isPt ? 'Renascendo…' : 'Being reborn…')
+              ? tx('Renascendo…', 'Being reborn…')
               : confirmando
-                ? (isPt ? 'Tenho certeza — renascer' : "I'm sure — be reborn")
-                : (isPt ? 'Renascer' : 'Be reborn')}
+                ? tx('Tenho certeza — renascer', "I'm sure — be reborn")
+                : tx('Renascer', 'Be reborn')}
           </button>
         </div>
       }
@@ -183,45 +176,41 @@ export function RebirthModal({ language, onConfirm, onClose }: RebirthModalProps
         style={{ display: 'block', alignSelf: 'center', margin: '0 auto', imageRendering: 'pixelated' }}
       />
       <p style={{ ...sm2Text, margin: 0 }}>
-        {isPt
-          ? 'Sua criatura chegou ao topo. O Renascimento a devolve a um ovo (Rookie, atributos zerados) e ela renasce mais funda.'
-          : 'Your creature reached the top. Rebirth returns them to an egg (Rookie, attributes reset) and they are born deeper.'}
+        {tx('Sua criatura chegou ao topo. O Renascimento a devolve a um ovo (Rookie, atributos zerados) e ela renasce mais funda.', 'Your creature reached the top. Rebirth returns them to an egg (Rookie, attributes reset) and they are born deeper.')}
       </p>
 
       {/* K6 (04/10/2026): o aviso de irreversibilidade FICA (honestidade); o "o que se mantém" mora no "?". */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
         <p style={{ ...sm2Hint, fontWeight: 500, flex: 1, minWidth: 0 }}>
-          {isPt
-            ? 'Acontece UMA vez por criatura, e não tem como desfazer.'
-            : 'It happens ONCE per creature, and there is no undo.'}
+          {tx('Acontece UMA vez por criatura, e não tem como desfazer.', 'It happens ONCE per creature, and there is no undo.')}
         </p>
       </div>
 
       <div>
         <label style={sm2Label} htmlFor="rebirth-criatura">
-          {isPt ? 'Que criatura ela vai ser?' : 'What creature will they be?'}
+          {tx('Que criatura ela vai ser?', 'What creature will they be?')}
         </label>
         <Field
           id="rebirth-criatura"
           value={criatura}
           maxLength={REBIRTH_CRIATURA_MAX}
-          placeholder={isPt ? 'ex.: uma raposa de vidro' : 'e.g. a glass fox'}
+          placeholder={tx('ex.: uma raposa de vidro', 'e.g. a glass fox')}
           onChange={e => setCriatura(e.target.value)}
         />
       </div>
 
       <div style={{ display: 'flex', gap: 8 }}>
-        <Combo id="rebirth-escola" label={isPt ? 'Escola' : 'School'} value={escola} onChange={v => setEscola(v as EscolaId)}>
+        <Combo id="rebirth-escola" label={tx('Escola', 'School')} value={escola} onChange={v => setEscola(v as EscolaId)}>
           {escolas.map(o => <option key={o.id} value={o.id}>{o.nome}</option>)}
         </Combo>
-        <Combo id="rebirth-elemento" label={isPt ? 'Elemento' : 'Element'} value={elemento} onChange={setElemento}>
-          <optgroup label={isPt ? 'Elementos' : 'Elements'}>
+        <Combo id="rebirth-elemento" label={tx('Elemento', 'Element')} value={elemento} onChange={setElemento}>
+          <optgroup label={tx('Elementos', 'Elements')}>
             {base.map(o => <option key={o.id} value={o.id}>{o.nome}</option>)}
           </optgroup>
           {/* 2º nível: as combinações. Ficam num grupo à parte porque são
               outra coisa — um par é o encontro de dois elementos, e misturar
               as duas listas esconderia isso. */}
-          <optgroup label={isPt ? 'Combinações' : 'Combinations'}>
+          <optgroup label={tx('Combinações', 'Combinations')}>
             {pares.map(o => <option key={o.id} value={o.id}>{o.nome}</option>)}
           </optgroup>
         </Combo>

@@ -13,6 +13,7 @@ import { elementMatchups } from '../utils/elementDexMatchups';
 import { textoDoElementoBase } from '../utils/elementoTextos.data';
 import { useBackLayer } from '../utils/backStack';
 import { useMolduraAtiva } from '../contexts/UiSkinContext';
+import { tx } from '../utils/i18n';
 
 /**
  * MODAL DO ELEMENTO (P5/24.5 e 24.6): a ficha de um elemento destrancado, extraída do `ElementDex` para ser a MESMA em todo lugar
@@ -39,7 +40,7 @@ function ElementRef({ id, open, isPt, onOpen }: { id: string; open: boolean; isP
           ? <button type="button" data-dex-ref-open={id} onClick={() => onOpen(id)} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, minHeight: 32, padding: 0, background: 'none', border: 0, cursor: 'pointer', color: 'inherit' }}>{inner}</button>
           : inner;
       })() : (
-        <span className="sm2-lib-s sm-dex-lock sm-dex-lock--sm" aria-label={isPt ? 'Elemento ainda trancado' : 'Element still locked'}>?</span>
+        <span className="sm2-lib-s sm-dex-lock sm-dex-lock--sm" aria-label={tx('Elemento ainda trancado', 'Element still locked')}>?</span>
       )}
     </li>
   );
@@ -78,14 +79,14 @@ export function ElementModal({ id, unlocked, isPt, onClose, navIds, onNavigate, 
       <div key={openId} className="sm2-drive-nav-conteudo" data-anim={dir ? '' : undefined} data-dir={dir ?? undefined} {...(pos >= 0 ? swipe : null)} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }} data-element-detail={openId}>
         {elementIcon(openId) && <img src={elementIcon(openId)} alt="" aria-hidden="true" width={96} height={96} draggable={false} style={{ width: 96, height: 96, imageRendering: 'pixelated' }} />}
         <div style={{ alignSelf: 'stretch', display: 'flex', flexDirection: 'column', gap: 12 }}>
-          {BASE_SET.has(openId) && <p className="sm2-lib-s" data-element-base style={{ margin: 0, alignSelf: 'center', color: 'var(--sm2-muted)' }}>{isPt ? 'Elemento base' : 'Base element'}</p>}
+          {BASE_SET.has(openId) && <p className="sm2-lib-s" data-element-base style={{ margin: 0, alignSelf: 'center', color: 'var(--sm2-muted)' }}>{tx('Elemento base', 'Base element')}</p>}
           {texto && <p className="sm2-lib-s" data-element-text style={{ margin: 0 }}>{texto}</p>}
-          {comps && <RefList title={isPt ? 'Composição' : 'Composition'} ids={comps} unlocked={unlocked} isPt={isPt} onOpen={next => setStack(s => [...s, next])} />}
-          <RefList title={isPt ? 'Forte contra' : 'Strong against'} ids={m.strong} unlocked={unlocked} isPt={isPt} />
-          <RefList title={isPt ? 'Fraco contra' : 'Weak against'} ids={m.weak} unlocked={unlocked} isPt={isPt} />
+          {comps && <RefList title={tx('Composição', 'Composition')} ids={comps} unlocked={unlocked} isPt={isPt} onOpen={next => setStack(s => [...s, next])} />}
+          <RefList title={tx('Forte contra', 'Strong against')} ids={m.strong} unlocked={unlocked} isPt={isPt} />
+          <RefList title={tx('Fraco contra', 'Weak against')} ids={m.weak} unlocked={unlocked} isPt={isPt} />
           {canBack && (
             <button type="button" data-element-back onClick={back} style={{ ...sm2Button('outline', false, 'md'), alignSelf: 'flex-start', minHeight: 44 }}>
-              {isPt ? 'Voltar' : 'Back'}
+              {tx('Voltar', 'Back')}
             </button>
           )}
         </div>

@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 /** Drive em accordion (18/11/2026): níveis recolhíveis com memória e categoria Boss sempre por último. */
 import { describe, it, expect, beforeEach } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { screen, fireEvent } from '@testing-library/react';
+import { render } from '../test/renderTx';
 import { BestiaryCollection } from './BestiaryCollection';
 import { ENEMY_ROSTER } from '../utils/enemyRoster';
 import { BOSS_ROSTER } from '../data/bossRoster';

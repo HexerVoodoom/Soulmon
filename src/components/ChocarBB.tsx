@@ -6,6 +6,7 @@ import { NpcSequence, type NpcSequenceLine } from './NpcSequence';
 import { sizeNotice } from '../utils/spriteScale';
 import { sm2Button, sm2Hint } from './form/FormKit';
 import type { Language } from '../utils/i18n';
+import { tx } from '../utils/i18n';
 
 /**
  * O CHOCAR DO BB em tela cheia (Início BB, dono 17/11/2026; `utils/inicioBB.ts`).
@@ -60,19 +61,19 @@ export function ChocarBB({ language, spriteUrl, nome, falas, sizeSeed, onDone }:
   const linhas: NpcSequenceLine[] = [...(aviso ? [aviso] : []), ...(falas.length ? falas : [isPt ? `Oi, eu sou ${nome}.` : `Hi, I'm ${nome}.`])]
     .map(text => ({ speaker: nome, art: spriteUrl, text }));
   const dica = rachou
-    ? (isPt ? 'O cristal está rachando…' : 'The crystal is cracking…')
+    ? tx('O cristal está rachando…', 'The crystal is cracking…')
     : toques === 0
-      ? (isPt ? 'Seu Soulmon quer sair. Toque no cristal.' : 'Your Soulmon wants out. Tap the crystal.')
-      : (isPt ? 'Continue tocando.' : 'Keep tapping.');
+      ? tx('Seu Soulmon quer sair. Toque no cristal.', 'Your Soulmon wants out. Tap the crystal.')
+      : tx('Continue tocando.', 'Keep tapping.');
 
   return (
-    <div data-chocar-bb role="dialog" aria-modal="true" aria-label={isPt ? 'Chocar o seu Soulmon' : 'Hatch your Soulmon'}
+    <div data-chocar-bb role="dialog" aria-modal="true" aria-label={tx('Chocar o seu Soulmon', 'Hatch your Soulmon')}
       style={{ position: 'fixed', inset: 0, zIndex: 300, background: 'var(--sm2-viewport-bg, #071414)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '16px', overflow: 'hidden' }}>
       <style>{OVO_CSS}</style>
       {!revelado && (
         <div style={{ width: '100%', maxWidth: 380, display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center' }}>
           {!rachou && (
-            <p className="sm2-title sm2-chocar-chamada" data-chocar-chamada>{isPt ? 'TOQUE PARA CHOCAR' : 'TAP TO HATCH'}</p>
+            <p className="sm2-title sm2-chocar-chamada" data-chocar-chamada>{tx('TOQUE PARA CHOCAR', 'TAP TO HATCH')}</p>
           )}
           <div data-chocar-cena style={{
             position: 'relative', width: '100%', aspectRatio: '720 / 1040', maxHeight: '70vh', overflow: 'hidden', borderRadius: 12,
@@ -80,7 +81,7 @@ export function ChocarBB({ language, spriteUrl, nome, falas, sizeSeed, onDone }:
             imageRendering: 'pixelated',
           }}>
             <button type="button" data-chocar-cristal data-chocar-toques={toques} onClick={tocar} disabled={rachou}
-              aria-label={isPt ? 'Cristal com o seu Soulmon dentro. Toque para chocar.' : 'Crystal with your Soulmon inside. Tap to hatch.'}
+              aria-label={tx('Cristal com o seu Soulmon dentro. Toque para chocar.', 'Crystal with your Soulmon inside. Tap to hatch.')}
               style={{
                 position: 'absolute', left: '10%', width: '80%', aspectRatio: '1 / 1', bottom: '34%',
                 padding: 0, margin: 0, background: 'none', border: 'none', cursor: rachou ? 'default' : 'pointer',
@@ -114,12 +115,12 @@ export function ChocarBB({ language, spriteUrl, nome, falas, sizeSeed, onDone }:
         <div data-chocar-espera style={{ textAlign: 'center' }}>
           <p role="status" aria-live="polite" style={{ ...sm2Hint, color: 'var(--sm2-viewport-ink)' }}>
             {arte === 'carregando'
-              ? (isPt ? 'Quase lá…' : 'Almost there…')
-              : (isPt ? 'O desenho não carregou agora. Ele aparece na Home.' : "The drawing didn't load just now. It shows up on Home.")}
+              ? tx('Quase lá…', 'Almost there…')
+              : tx('O desenho não carregou agora. Ele aparece na Home.', "The drawing didn't load just now. It shows up on Home.")}
           </p>
           {arte === 'falhou' && (
             <button type="button" data-chocar-seguir style={{ ...sm2Button('primary'), marginTop: 12 }} onClick={onDone}>
-              {isPt ? 'Continuar' : 'Continue'}
+              {tx('Continuar', 'Continue')}
             </button>
           )}
         </div>

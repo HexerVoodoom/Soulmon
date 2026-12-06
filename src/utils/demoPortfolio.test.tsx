@@ -1,6 +1,8 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { screen, fireEvent } from '@testing-library/react';
+import { render } from '../test/renderTx';
+import { setTxLanguage } from './i18n';
 import { readyFor, INERT_READY, pickPresentation, PRESENTATION_IDLE } from './presentationQueue';
 import { keepDemoVitalsFull } from './demoStart';
 import { HUNGER_MAX } from './hunger';
@@ -29,6 +31,7 @@ describe('demo portfólio', () => {
     expect(b.style.width).toBe('44px');
     fireEvent.click(b);
     expect(onToggle).toHaveBeenCalledOnce();
+    setTxLanguage('pt-BR');
     rerender(<DemoSoundButton muted language="pt-BR" onToggle={onToggle} />);
     expect(screen.getByRole('button', { name: 'Ligar o som' })).toBeTruthy();
   });

@@ -4,7 +4,8 @@
  * Só AGREGADO: a barra é a do pool do clã e a única cifra é o dano do próprio jogador.
  */
 import { describe, it, expect, afterEach, vi } from 'vitest';
-import { render, screen, cleanup, act } from '@testing-library/react';
+import { screen, cleanup, act } from '@testing-library/react';
+import { render } from '../../test/renderTx';
 import { BossFightScreen } from './BossFightScreen';
 import type { FightEvent } from '../../utils/combate/fight';
 

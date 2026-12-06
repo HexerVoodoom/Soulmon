@@ -38,6 +38,7 @@ import type { Language } from '../utils/i18n';
 import { EnergyCost } from './ui/EnergyCost';
 import { PixelButton, PixelPanel, PixelTag } from './pixel/PixelKit';
 import { InfoTip } from './ui/InfoTip';
+import { tx } from '../utils/i18n';
 
 export interface PlayCardProps {
   /** `canPlay(state, todayKey)`. `false` NÃO é erro e não vira aviso. */
@@ -104,7 +105,7 @@ export function PlayCard({
       <span style={mutedLine}>
         {/* `min` é número que ANDA (cai a cada minuto): sem tabular-nums a
             linha inteira treme a cada tick. */}
-        {isPt ? 'no próximo minijogo · ' : 'on your next minigame · '}
+        {tx('no próximo minijogo · ', 'on your next minigame · ')}
         <span className="sm2-num">{minutesLeft(buff, now)}</span>
         {isPt
           ? ` min · ${ATTRIBUTE_LABEL[buff.attribute].pt}`
@@ -116,7 +117,7 @@ export function PlayCard({
   // ── Já brincou hoje: carinho, e ponto final ────────────────────────────
   if (playedToday) {
     return (
-      <PixelPanel title={isPt ? 'BRINCAR' : 'PLAY'}>
+      <PixelPanel title={tx('BRINCAR', 'PLAY')}>
         {buffBlock}
         {/* Duas frases viraram uma. "Já brincamos hoje!" + "Seu Soulmon ficou
             feliz da vida. Amanhã tem mais, se você quiser." diziam a mesma
@@ -124,9 +125,7 @@ export function PlayCard({
             você quiser") é a única que carrega a regra — que brincar é oferta,
             nunca compromisso — então é ela que fica. */}
         <p style={bodyLine}>
-          {isPt
-            ? 'Já brincamos hoje! Amanhã tem mais, se você quiser.'
-            : 'We already played today! There will be more tomorrow, if you feel like it.'}
+          {tx('Já brincamos hoje! Amanhã tem mais, se você quiser.', 'We already played today! There will be more tomorrow, if you feel like it.')}
         </p>
       </PixelPanel>
     );
@@ -134,16 +133,16 @@ export function PlayCard({
 
   // ── A oferta ───────────────────────────────────────────────────────────
   return (
-    <PixelPanel title={isPt ? 'BRINCAR' : 'PLAY'}>
+    <PixelPanel title={tx('BRINCAR', 'PLAY')}>
       {buffBlock}
 
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 6 }}>
         <p style={{ ...bodyLine, margin: 0 }}>
-          {isPt ? 'Vamos brincar um pouquinho?' : 'Want to play for a bit?'}
+          {tx('Vamos brincar um pouquinho?', 'Want to play for a bit?')}
         </p>
         {/* I13 (02/10/2026): custo e prêmio continuam a UM toque, antes do clique. */}
         {canPlay && (
-          <InfoTip language={language} label={isPt ? 'Custo e prêmio de brincar' : 'Cost and reward of playing'} align="right" style={{ minHeight: 28 }}>
+          <InfoTip language={language} label={tx('Custo e prêmio de brincar', 'Cost and reward of playing')} align="right" style={{ minHeight: 28 }}>
             {isPt
               ? `Custa ${PLAY_ENERGY_COST} de energia e dá +${bonusPct}% de Bits no próximo minijogo, mais um ponto de atributo.`
               : `Costs ${PLAY_ENERGY_COST} energy and grants +${bonusPct}% Bits on your next minigame, plus one attribute point.`}
@@ -163,7 +162,7 @@ export function PlayCard({
       <div aria-live="polite">
         {canPlay ? (
           <PixelButton size="lg" variant="primary" onClick={onPlay}>
-            {isPt ? 'Brincar' : 'Play'}
+            {tx('Brincar', 'Play')}
             <EnergyCost amount={PLAY_ENERGY_COST} />
           </PixelButton>
         ) : (

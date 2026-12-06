@@ -59,7 +59,7 @@ describe('canal PROATIVO — o relatório diário', () => {
 
   it('tem o `×` — o único padrão positivo que o dossiê achou', () => {
     expect(report).toMatch(/onDismissOffer/);
-    expect(report).toMatch(/aria-label=\{isPt \? 'Não mostrar de novo'/);
+    expect(report).toMatch(/aria-label=\{tx\('Não mostrar de novo'/);
   });
 
   it('o botão é de largura PARCIAL, contra os CTAs de largura total', () => {

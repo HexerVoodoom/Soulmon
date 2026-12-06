@@ -9,7 +9,8 @@
  * a esquiva viram multiplicador) e as descargas de cheer que o núcleo recolheu.
  */
 import { describe, it, expect, vi, afterEach, beforeEach, beforeAll } from 'vitest';
-import { render, screen, act, fireEvent, cleanup } from '@testing-library/react';
+import { screen, act, fireEvent, cleanup } from '@testing-library/react';
+import { render } from '../test/renderTx';
 import { NightmareBattle } from './NightmareBattle';
 import { DUNGEON_LINE_SPRITES } from '../utils/sprites';
 import { RING_MULT } from '../utils/energia';

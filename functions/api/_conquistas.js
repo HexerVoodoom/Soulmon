@@ -7,6 +7,7 @@ import { sanitizeDefeatedElements } from './_elementDex.js';
 export const ACHIEVEMENT_IDS = [
   'perfect-day', 'habit-7', 'habit-21', 'habit-66', 'first-evolution', 'mega-form', 'dungeon-10', 'tournament-champion', 'dias-completos-30',
   'dex-base-all', 'dex-fused-25', 'dex-fused-50', 'dex-fused-100', 'dex-fused-all', 'dex-all',
+  'rift-depth', 'rift-kills', 'forms', 'puzzles', 'fair-regular', 'clan-shop', 'focus-prep',
 ];
 
 /** @param {unknown} raw */

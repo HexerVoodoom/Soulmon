@@ -25,6 +25,7 @@
  *    `LEVEL_DOWN_COOLDOWN_DAYS` (14) antes de oferecer de novo.
  */
 import type { CatalogLevel } from '../types/activityCatalog';
+import { tx } from './i18n';
 
 /** Constância mínima, medida na janela de `LEVEL_UP_WINDOW_DAYS`, para
  *  sugerir subir de nível. */
@@ -131,9 +132,9 @@ export function applyLevelChange(
 export function catalogLevelDownCopy(language: 'pt-BR' | 'en-US' = 'en-US') {
   const isPt = language === 'pt-BR';
   return {
-    title: isPt ? 'Quer deixar este mais leve por um tempo?' : 'Want to make this lighter for a while?',
-    body: isPt ? 'Dá pra voltar quando quiser.' : 'You can switch back anytime.',
-    confirmLabel: isPt ? 'Deixar mais leve' : 'Make it lighter',
-    declineLabel: isPt ? 'Manter como está' : 'Keep it as is',
+    title: tx('Quer deixar este mais leve por um tempo?', 'Want to make this lighter for a while?'),
+    body: tx('Dá pra voltar quando quiser.', 'You can switch back anytime.'),
+    confirmLabel: tx('Deixar mais leve', 'Make it lighter'),
+    declineLabel: tx('Manter como está', 'Keep it as is'),
   };
 }

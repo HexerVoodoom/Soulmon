@@ -12,6 +12,7 @@ import {
 import { Icon } from './ui/Icon';
 import { InfoTip } from './ui/InfoTip';
 import { formatarData, localeAtivo } from '../utils/formato';
+import { tx } from '../utils/i18n';
 
 /**
  * O INDICADOR DE CONSTÂNCIA DE UM HÁBITO
@@ -151,24 +152,22 @@ export function ConstancyWindow({ rhythm, now, language, hideMetrics = false }: 
     const d = formatarData(day, { weekday: 'short', day: 'numeric' }, localeAtivo(isPt));
     const s =
       state === 'done'
-        ? isPt ? 'feito' : 'done'
+        ? tx('feito', 'done')
         : state === 'shielded'
-          ? isPt ? 'protegido por escudo' : 'protected by a shield'
+          ? tx('protegido por escudo', 'protected by a shield')
           : state === 'missed'
-            ? isPt ? 'falta' : 'missed'
-            : isPt ? 'não devido' : 'not due';
+            ? tx('falta', 'missed')
+            : tx('não devido', 'not due');
     return `${d}: ${s}`;
   };
   const headlineTitle = semJanela
-    ? (isPt
-      ? 'Sem dias devidos na janela — começa hoje. Ninguém começa em 0%.'
-      : 'No due days in this window — it starts today. Nobody starts at 0%.')
+    ? tx('Sem dias devidos na janela — começa hoje. Ninguém começa em 0%.', 'No due days in this window — it starts today. Nobody starts at 0%.')
     : undefined;
   /* O rótulo da janela: o número vai AQUI (leitura sonora), não na tela. */
   const windowLabel = semJanela
-    ? (isPt ? 'Janela de constância: nenhum dia devido ainda' : 'Constancy window: no due days yet')
+    ? tx('Janela de constância: nenhum dia devido ainda', 'Constancy window: no due days yet')
     : hideMetrics
-      ? (isPt ? 'Janela de constância' : 'Constancy window')
+      ? tx('Janela de constância', 'Constancy window')
       : isPt
         ? `Janela de constância: ${done} das últimas ${total}`
         : `Constancy window: ${done} of the last ${total}`;
@@ -206,24 +205,22 @@ export function HabitConstancy({ rhythm, schedule: _schedule, now, language, com
   // consolo.
   const headline = semJanela
     ? (rhythm.totalDone === 0
-      ? (isPt ? 'hábito novo' : 'new habit')
-      : (isPt ? 'sem dias devidos' : 'no due days'))
+      ? tx('hábito novo', 'new habit')
+      : tx('sem dias devidos', 'no due days'))
     : isPt ? `${done} das últimas ${total}` : `${done} of the last ${total}`;
   const headlineTitle = semJanela
-    ? (isPt
-      ? 'Sem dias devidos na janela — começa hoje. Ninguém começa em 0%.'
-      : 'No due days in this window — it starts today. Nobody starts at 0%.')
+    ? tx('Sem dias devidos na janela — começa hoje. Ninguém começa em 0%.', 'No due days in this window — it starts today. Nobody starts at 0%.')
     : undefined;
 
   const tierWord = isPt ? TIER_NAME[tier].pt : TIER_NAME[tier].en;
   const maturityLabel = isPt ? `Maturidade: ${tierWord}` : `Maturity: ${tierWord}`;
   const auraLabel = hideMetrics
-    ? (isPt ? 'Ritmo firme' : 'Steady rhythm')
+    ? tx('Ritmo firme', 'Steady rhythm')
     : (isPt ? `Ritmo firme nos últimos ${STEADY_WINDOW_DAYS} dias` : `Steady rhythm over the last ${STEADY_WINDOW_DAYS} days`);
   const glyphLabel = aura ? `${maturityLabel} · ${auraLabel}` : maturityLabel;
   const glyphTitle = hideMetrics
     ? glyphLabel
-    : `${maturityLabel} (${rhythm.totalDone} ${isPt ? 'dias' : 'days'})${aura ? ` · ${auraLabel}` : ''}`;
+    : `${maturityLabel} (${rhythm.totalDone} ${tx('dias', 'days')})${aura ? ` · ${auraLabel}` : ''}`;
 
   const janela = <ConstancyWindow rhythm={rhythm} now={now} language={language} hideMetrics={hideMetrics} />;
 
@@ -243,7 +240,7 @@ export function HabitConstancy({ rhythm, schedule: _schedule, now, language, com
   }
 
   const shieldsLabel = hideMetrics
-    ? (isPt ? 'Escudos de descanso disponíveis' : 'Rest shields available')
+    ? tx('Escudos de descanso disponíveis', 'Rest shields available')
     : isPt
       ? `${shields} escudo${shields === 1 ? '' : 's'} de descanso disponíve${shields === 1 ? 'l' : 'is'}`
       : `${shields} rest shield${shields === 1 ? '' : 's'} available`;
@@ -281,12 +278,12 @@ export function HabitConstancy({ rhythm, schedule: _schedule, now, language, com
           casas; consumidos sozinhos num dia perdido — o usuário nunca precisa
           lembrar de ativar. */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-        <span>{isPt ? 'Escudos de descanso' : 'Rest shields'}</span>
+        <span>{tx('Escudos de descanso', 'Rest shields')}</span>
         <span
           role="img"
           aria-label={shieldsLabel}
           title={hideMetrics
-            ? (isPt ? 'Escudos de descanso. Usados sozinhos num dia perdido.' : 'Rest shields. Spent automatically on a missed day.')
+            ? tx('Escudos de descanso. Usados sozinhos num dia perdido.', 'Rest shields. Spent automatically on a missed day.')
             : shieldsLabel}
           style={{ display: 'inline-flex', alignItems: 'center', gap: 4, height: 12 }}
         >
@@ -297,16 +294,12 @@ export function HabitConstancy({ rhythm, schedule: _schedule, now, language, com
         {/* I13 (02/10/2026): as duas frases de regra moram atrás do "?". A tese
             do produto ("nada zera") continua escrita aqui — só na ficha; na
             lista ela apareceria embaixo de CADA hábito. */}
-        <InfoTip language={language} label={isPt ? 'Como funcionam os escudos' : 'How shields work'} align="right" style={{ minHeight: 24 }}>
+        <InfoTip language={language} label={tx('Como funcionam os escudos', 'How shields work')} align="right" style={{ minHeight: 24 }}>
           <span style={{ display: 'block' }}>
-            {isPt
-              ? 'Chegam com semanas firmes e entram sozinhos quando um dia escapa.'
-              : 'They arrive with steady weeks and step in on their own when a day slips.'}
+            {tx('Chegam com semanas firmes e entram sozinhos quando um dia escapa.', 'They arrive with steady weeks and step in on their own when a day slips.')}
           </span>
           <span style={{ display: 'block', marginTop: 6 }}>
-            {isPt
-              ? 'Nada zera aqui: um dia perdido custa um pontinho, não a sua história.'
-              : 'Nothing resets here: one missed day costs a dot, not your history.'}
+            {tx('Nada zera aqui: um dia perdido custa um pontinho, não a sua história.', 'Nothing resets here: one missed day costs a dot, not your history.')}
           </span>
         </InfoTip>
       </div>

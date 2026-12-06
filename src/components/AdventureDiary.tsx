@@ -44,6 +44,7 @@ import { sm2Hint, sm2Text, SM2_SHADOW_CARD } from './form/FormKit';
 import { MiniGlass } from './ui/MiniGlass';
 import { dayKeyLabel } from '../utils/dayKeyLabel';
 import type { Language } from '../utils/i18n';
+import { tx } from '../utils/i18n';
 
 /**
  * RODADA 7 (I7, 04/10/2026): o diário abre em TELA CHEIA — o cenário do jogador
@@ -95,7 +96,7 @@ export function AdventureDiary({ entries, language, spriteUrl, sceneId }: Advent
               color: 'var(--sm2-ink)', margin: 0, flex: 1, minWidth: 0,
             }}
           >
-            {isPt ? 'Diário de aventuras' : 'Adventure diary'}
+            {tx('Diário de aventuras', 'Adventure diary')}
           </h2>
           {total > 0 && <span className="sm2-num" style={sm2Hint}>{total}</span>}
           <Icon name="chevron_right" size={24} tone="muted" />
@@ -125,7 +126,7 @@ function DiaryScreen({ entries, language, spriteUrl, sceneId, onClose }: Adventu
       ref={dialogRef}
       role="dialog"
       aria-modal="true"
-      aria-label={isPt ? 'Diário de aventuras' : 'Adventure diary'}
+      aria-label={tx('Diário de aventuras', 'Adventure diary')}
       data-adventure-screen
       className="sm2-sheet-fade"
       style={{
@@ -138,11 +139,9 @@ function DiaryScreen({ entries, language, spriteUrl, sceneId, onClose }: Adventu
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 12px 0 12px', flexShrink: 0 }}>
         <BackArrow onClick={onClose} language={language} style={{ margin: 0 }} />
         <span style={{ flex: 1 }} />
-        <InfoTip language={language} label={isPt ? 'Sobre o diário de aventuras' : 'About the adventure diary'} align="right">
-          <InfoTipSection title={isPt ? 'O diário' : 'The diary'} last>
-            {isPt
-              ? 'O que ele trouxe de cada dia lá fora.'
-              : 'What it brought back from each day out there.'}
+        <InfoTip language={language} label={tx('Sobre o diário de aventuras', 'About the adventure diary')} align="right">
+          <InfoTipSection title={tx('O diário', 'The diary')} last>
+            {tx('O que ele trouxe de cada dia lá fora.', 'What it brought back from each day out there.')}
           </InfoTipSection>
         </InfoTip>
       </div>
@@ -172,14 +171,12 @@ function DiaryScreen({ entries, language, spriteUrl, sceneId, onClose }: Adventu
             color: 'var(--sm2-ink)', margin: '0 0 10px',
           }}
         >
-          {isPt ? 'Diário de aventuras' : 'Adventure diary'}
+          {tx('Diário de aventuras', 'Adventure diary')}
         </h2>
       {linhas.length === 0 ? (
         // O vazio é uma promessa, não uma falta: nada de "0 de 24".
         <p style={sm2Hint}>
-          {isPt
-            ? 'Ainda não há nada aqui. Ele conta o que viu no relatório do fim do dia.'
-            : "Nothing here yet. It tells you what it saw in the end-of-day report."}
+          {tx('Ainda não há nada aqui. Ele conta o que viu no relatório do fim do dia.', "Nothing here yet. It tells you what it saw in the end-of-day report.")}
         </p>
       ) : (
         <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 14 }}>

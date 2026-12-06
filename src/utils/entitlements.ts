@@ -215,6 +215,24 @@ export async function claimFlaskGift(): Promise<{ ok: true; qty: number } | { ok
   return postDeFrasco('claim-flask-gift', 'flask-gift');
 }
 
+/**
+ * CRÉDITOS POR CONQUISTA (Drive, `claim-conquista`): pede ao SERVIDOR a conquista `key`. Ele lê o save gravado, decide se abriu, o
+ * valor e a duplicata (repetir é seguro). `granted` = acabou de pagar; `ent` traz o saldo novo.
+ */
+export async function claimConquistaCreditos(key: string): Promise<{ ok: true; granted: boolean; amount: number; ent?: Entitlement } | { ok: false; reason: string }> {
+  const id = currentSaveId();
+  if (!id) return { ok: false, reason: 'no-save' };
+  try {
+    const res = await fetch('/api/entitlements?action=claim-conquista', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', ...(await authHeaders()) }, body: JSON.stringify({ id, key }),
+    });
+    const data = await res.json().catch(() => null);
+    if (!res.ok || data?.ok !== true) return { ok: false, reason: typeof data?.reason === 'string' ? data.reason : 'error' };
+    const ent = entDaResposta(data);
+    return { ok: true, granted: data.granted === true, amount: Number(data.amount) || 0, ...(ent ? { ent } : {}) };
+  } catch { return { ok: false, reason: 'network' }; }
+}
+
 /** Pacote mensal da assinatura: o servidor diz o número do pacote do período (repetir é seguro). */
 export async function claimMemberPack(): Promise<{ ok: true; n: number } | { ok: false; reason: string }> {
   const id = currentSaveId();

@@ -4,7 +4,8 @@
  * principais são a placa dourada (`.sm2-especial`) e os outros modais de NPC continuam na moldura padrão.
  */
 import { describe, it, expect, afterEach, beforeEach } from 'vitest';
-import { render, cleanup, fireEvent } from '@testing-library/react';
+import { cleanup, fireEvent } from '@testing-library/react';
+import { render } from '../test/renderTx';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { MailboxSheet } from './MailboxSheet';

@@ -3,6 +3,7 @@ import { toast } from 'sonner';
 import type { Language } from '../utils/i18n';
 import { pixelizeBuffer } from '../utils/pixelizer';
 import { InfoTip } from './ui/InfoTip';
+import { tx } from '../utils/i18n';
 
 interface PixelizerCardProps {
   language?: Language;
@@ -44,7 +45,7 @@ export function PixelizerCard({ language = 'en-US' }: PixelizerCardProps) {
     img.onload = () => setSource(img);
     img.onerror = () => {
       URL.revokeObjectURL(url);
-      toast.error(isPt ? 'Não consegui ler essa imagem' : 'Could not read that image');
+      toast.error(tx('Não consegui ler essa imagem', 'Could not read that image'));
     };
     img.src = url;
   }, [isPt]);
@@ -57,7 +58,7 @@ export function PixelizerCard({ language = 'en-US' }: PixelizerCardProps) {
       if (file) {
         e.preventDefault();
         loadImageFile(file);
-        toast.success(isPt ? 'Imagem colada!' : 'Image pasted!');
+        toast.success(tx('Imagem colada!', 'Image pasted!'));
       }
     };
     document.addEventListener('paste', onPaste);
@@ -113,18 +114,16 @@ export function PixelizerCard({ language = 'en-US' }: PixelizerCardProps) {
   return (
     <div className={cardCls} style={mono}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 4 }} className="mb-1">
-        <h3 className={titleCls} style={titleStyle}>🕹️ {isPt ? 'Pixelador v-pet' : 'V-pet Pixelizer'}</h3>
+        <h3 className={titleCls} style={titleStyle}>🕹️ {tx('Pixelador v-pet', 'V-pet Pixelizer')}</h3>
         {/* K6 (04/10/2026): o como-usar mora atrás do "?". */}
-        <InfoTip language={language} label={isPt ? 'Como usar o Pixelador' : 'How to use the Pixelizer'} align="left" style={{ minHeight: 24 }}>
-          {isPt
-            ? 'Cole (Ctrl+V) ou envie a imagem gerada pela IA — o app converte em sprite 16x16 de verdade, com paleta limitada e fundo transparente.'
-            : 'Paste (Ctrl+V) or upload the AI-generated image — the app converts it into a REAL 16x16 sprite with a limited palette and transparent background.'}
+        <InfoTip language={language} label={tx('Como usar o Pixelador', 'How to use the Pixelizer')} align="left" style={{ minHeight: 24 }}>
+          {tx('Cole (Ctrl+V) ou envie a imagem gerada pela IA — o app converte em sprite 16x16 de verdade, com paleta limitada e fundo transparente.', 'Paste (Ctrl+V) or upload the AI-generated image — the app converts it into a REAL 16x16 sprite with a limited palette and transparent background.')}
         </InfoTip>
       </div>
 
       <div className="flex flex-wrap items-center gap-2 mb-2 text-xs">
         <button onClick={() => fileInputRef.current?.click()} className={btnCls} style={{ ...mono, ...btnStyle }}>
-          📁 {isPt ? 'Enviar imagem' : 'Upload image'}
+          📁 {tx('Enviar imagem', 'Upload image')}
         </button>
         <input
           ref={fileInputRef}
@@ -137,18 +136,18 @@ export function PixelizerCard({ language = 'en-US' }: PixelizerCardProps) {
           {[16, 24, 32, 48].map(g => <option key={g} value={g}>{g}×{g}</option>)}
         </select>
         <select className={selectCls} style={{ ...mono, ...selectStyle }} value={colors} onChange={e => setColors(Number(e.target.value))}>
-          {[2, 4, 6, 8].map(c => <option key={c} value={c}>{c} {isPt ? 'cores' : 'colors'}</option>)}
+          {[2, 4, 6, 8].map(c => <option key={c} value={c}>{c} {tx('cores', 'colors')}</option>)}
         </select>
         <label className={`flex items-center gap-1 ${mutedCls}`} style={{ ...mono, ...mutedStyle }}>
           <input type="checkbox" checked={transparentBg} onChange={e => setTransparentBg(e.target.checked)} />
-          {isPt ? 'fundo transparente' : 'transparent bg'}
+          {tx('fundo transparente', 'transparent bg')}
         </label>
       </div>
 
       {source ? (
         <div className="flex items-end gap-3 flex-wrap">
           <div>
-            <p className={`text-[10px] mb-1 ${mutedCls}`} style={mutedStyle}>{isPt ? 'Original' : 'Original'}</p>
+            <p className={`text-[10px] mb-1 ${mutedCls}`} style={mutedStyle}>{tx('Original', 'Original')}</p>
             <img
               src={source.src}
               alt=""
@@ -177,13 +176,13 @@ export function PixelizerCard({ language = 'en-US' }: PixelizerCardProps) {
               className={btnCls}
               style={{ ...mono, ...btnStyle, textDecoration: 'none' }}
             >
-              ⬇️ {isPt ? 'Baixar PNG' : 'Download PNG'}
+              ⬇️ {tx('Baixar PNG', 'Download PNG')}
             </a>
           )}
         </div>
       ) : (
         <p className={`text-[10px] ${mutedCls}`} style={mutedStyle}>
-          {isPt ? 'Nenhuma imagem ainda — gere no Nanobanana, copie e cole aqui.' : 'No image yet — generate it, copy and paste it here.'}
+          {tx('Nenhuma imagem ainda — gere no Nanobanana, copie e cole aqui.', 'No image yet — generate it, copy and paste it here.')}
         </p>
       )}
     </div>

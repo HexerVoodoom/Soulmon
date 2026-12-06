@@ -1,6 +1,6 @@
 import { useState, useEffect, type ReactNode } from 'react';
 import { ModalSheet, Chip, Disclosure, SwitchRow, ActionRow, sm2Button, sm2Hint, sm2Text } from './form/FormKit';
-import { resolveLanguage, type Language } from '../utils/i18n';
+import { resolveLanguage, type Language, tx } from '../utils/i18n';
 import { readLocal } from '../utils/safeStorage';
 import { STORAGE_KEYS } from '../utils/storageKeys';
 
@@ -111,26 +111,26 @@ export function AISettingsModal({
       fundoVazio
       onClose={onClose}
       language={language}
-      title={isPt ? 'Personalidade' : 'Personality'}
+      title={tx('Personalidade', 'Personality')}
       footer={
         /* "Default" `quiet` + "Save" `primary`, lado a lado, MESMA largura
            (canvas Conta, Personalidade). */
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <button type="button" onClick={() => setS(defaultSettings)} style={{ ...sm2Button('quiet'), flex: 1 }}>
-            {isPt ? 'Padrão' : 'Default'}
+            {tx('Padrão', 'Default')}
           </button>
           <button
             type="button"
             onClick={() => { onSave(s); onClose(); }}
             style={{ ...sm2Button('primary'), flex: 1 }}
           >
-            {isPt ? 'Salvar' : 'Save'}
+            {tx('Salvar', 'Save')}
           </button>
         </div>
       }
     >
       <div className="sm2-nova-corpo">
-      <ChipGroup label={isPt ? 'Como seu Soulmon fala' : 'How it talks'}>
+      <ChipGroup label={tx('Como seu Soulmon fala', 'How it talks')}>
         {tones.map(o => (
           <Chip key={o.v} selected={s.tone === o.v} onToggle={() => setS({ ...s, tone: o.v })}>
             {isPt ? o.pt : o.en}
@@ -138,7 +138,7 @@ export function AISettingsModal({
         ))}
       </ChipGroup>
 
-      <ChipGroup label={isPt ? 'Emojis' : 'Emojis'}>
+      <ChipGroup label={tx('Emojis', 'Emojis')}>
         {emojis.map(o => (
           <Chip key={o.v} selected={s.emojiIntensity === o.v} onToggle={() => setS({ ...s, emojiIntensity: o.v })}>
             {isPt ? o.pt : o.en}
@@ -146,7 +146,7 @@ export function AISettingsModal({
         ))}
       </ChipGroup>
 
-      <ChipGroup label={isPt ? 'Como seu Soulmon te incentiva' : 'How it encourages you'}>
+      <ChipGroup label={tx('Como seu Soulmon te incentiva', 'How it encourages you')}>
         {motivations.map(o => (
           <Chip key={o.v} selected={s.motivationStyle === o.v} onToggle={() => setS({ ...s, motivationStyle: o.v })}>
             {isPt ? o.pt : o.en}
@@ -154,8 +154,8 @@ export function AISettingsModal({
         ))}
       </ChipGroup>
 
-      <Disclosure label={isPt ? 'Mais opções' : 'More options'}>
-        <ChipGroup label={isPt ? 'Criatividade' : 'Creativity'}>
+      <Disclosure label={tx('Mais opções', 'More options')}>
+        <ChipGroup label={tx('Criatividade', 'Creativity')}>
           {creativity.map(o => (
             <Chip key={o.v} selected={picked === o.v} onToggle={() => setS({ ...s, temperature: o.v })}>
               {isPt ? o.pt : o.en}
@@ -166,15 +166,13 @@ export function AISettingsModal({
         <SwitchRow
           checked={!!s.proactiveFeedback}
           onToggle={() => setS({ ...s, proactiveFeedback: !s.proactiveFeedback })}
-          label={isPt ? 'Comentário do dia' : 'Daily comment'}
-          hint={isPt
-            ? 'Uma vez por dia, ao abrir o chat, seu Soulmon comenta seus últimos dias. Envia só números agregados (nada do que você escreveu).'
-            : 'Once a day, when you open the chat, your Soulmon comments on your last days. Sends only aggregate numbers (nothing you wrote).'}
+          label={tx('Comentário do dia', 'Daily comment')}
+          hint={tx('Uma vez por dia, ao abrir o chat, seu Soulmon comenta seus últimos dias. Envia só números agregados (nada do que você escreveu).', 'Once a day, when you open the chat, your Soulmon comments on your last days. Sends only aggregate numbers (nothing you wrote).')}
         />
 
         <div>
           <label htmlFor="ai-custom" style={{ ...sm2Hint, display: 'block', marginBottom: 8 }}>
-            {isPt ? 'Instruções suas' : 'Your instructions'}
+            {tx('Instruções suas', 'Your instructions')}
           </label>
           <textarea
             id="ai-custom"
@@ -184,7 +182,7 @@ export function AISettingsModal({
             rows={3}
             autoComplete="off"
             spellCheck={false}
-            placeholder={isPt ? 'ex.: me chame de parceiro' : 'e.g. always call me partner'}
+            placeholder={tx('ex.: me chame de parceiro', 'e.g. always call me partner')}
             style={{
               width: '100%', boxSizing: 'border-box', resize: 'none', outline: 'none',
               padding: '10px 12px', borderRadius: 10,
@@ -204,9 +202,7 @@ export function AISettingsModal({
       </Disclosure>
 
       <p style={{ ...sm2Text, color: 'var(--sm2-muted)', fontSize: 'var(--sm2-text-xs)' }}>
-        {isPt
-          ? 'Vale para o chat e para as falas do seu Soulmon.'
-          : 'Applies to chat and to your Soulmon’s lines.'}
+        {tx('Vale para o chat e para as falas do seu Soulmon.', 'Applies to chat and to your Soulmon’s lines.')}
       </p>
       </div>
     </ModalSheet>

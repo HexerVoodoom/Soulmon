@@ -5,7 +5,7 @@ import {
 import { Icon } from './ui/Icon';
 import { InfoTip } from './ui/InfoTip';
 import { toast } from 'sonner';
-import { Language, useTranslation, getLanguageName } from '../utils/i18n';
+import { Language, useTranslation, getLanguageName, tx } from '../utils/i18n';
 import { trocarIdiomaExtra, precarregarIdioma } from '../utils/i18nLoader';
 import { idiomasDoSeletor, lerIdiomaExtra } from '../utils/idiomas';
 import { readFlag, readFlagOr, readLocal, writeFlag, writeLocal } from '../utils/safeStorage';
@@ -181,12 +181,10 @@ function FocoVibrateRow({ language }: { language: Language }) {
     <SwitchRow
       checked={on}
       onToggle={() => { const n = !on; setOn(n); setVibrateOn(n); }}
-      label={isPt ? 'Vibrar quando o foco acabar' : 'Vibrate when Focus ends'}
+      label={tx('Vibrar quando o foco acabar', 'Vibrate when Focus ends')}
       language={language}
-      infoLabel={isPt ? 'Sobre a vibração do foco' : 'About the focus vibration'}
-      info={isPt
-        ? 'Uma vibração curta quando o tempo do timer da Oficina do Foco acaba, se o seu aparelho vibra. Vale só neste aparelho.'
-        : 'A short buzz when the Focus Workshop timer ends, if your device can vibrate. Applies to this device only.'}
+      infoLabel={tx('Sobre a vibração do foco', 'About the focus vibration')}
+      info={tx('Uma vibração curta quando o tempo do timer da Oficina do Foco acaba, se o seu aparelho vibra. Vale só neste aparelho.', 'A short buzz when the Focus Workshop timer ends, if your device can vibrate. Applies to this device only.')}
     />
   );
 }
@@ -215,16 +213,14 @@ function TelemetrySection({ language }: { language: Language }) {
         }}
         label={copy.toggleLabel}
         language={language}
-        infoLabel={isPt ? 'Sobre as métricas de uso' : 'About usage metrics'}
-        info={isPt
-          ? 'Contadores de uso do app. Nunca o que você escreveu.'
-          : 'Counters about app usage. Never what you wrote.'}
+        infoLabel={tx('Sobre as métricas de uso', 'About usage metrics')}
+        info={tx('Contadores de uso do app. Nunca o que você escreveu.', 'Counters about app usage. Never what you wrote.')}
       />
       <Disclosure label={copy.title}>
         <div>
-          <p style={{ ...sm2Text, fontWeight: 500 }}>{isPt ? 'O que é enviado' : 'What is sent'}</p>
+          <p style={{ ...sm2Text, fontWeight: 500 }}>{tx('O que é enviado', 'What is sent')}</p>
           {list(copy.sent)}
-          <p style={{ ...sm2Text, fontWeight: 500, marginTop: 12 }}>{isPt ? 'O que nunca é enviado' : 'What is never sent'}</p>
+          <p style={{ ...sm2Text, fontWeight: 500, marginTop: 12 }}>{tx('O que nunca é enviado', 'What is never sent')}</p>
           {list(copy.never)}
           <p style={{ ...sm2Hint, marginTop: 12 }}>{copy.footnote}</p>
         </div>
@@ -283,7 +279,7 @@ export function SettingsPage({
   const escolherIdiomaExtra = async (codigo: string) => {
     const r = await trocarIdiomaExtra(codigo);
     if (r.ok) setIdiomaExtra(codigo);
-    else toast.error(isPt ? 'Não deu para carregar esse idioma. Seguimos no atual.' : 'Could not load that language. Staying on the current one.');
+    else toast.error(tx('Não deu para carregar esse idioma. Seguimos no atual.', 'Could not load that language. Staying on the current one.'));
   };
 
   const [copied, setCopied] = useState(false);
@@ -340,11 +336,11 @@ export function SettingsPage({
 
       {/* ── PERFIL — foto e moldura (a foto do canto da Home). ───────────── */}
       {profile && (
-        <GroupCard title={isPt ? 'Perfil' : 'Profile'}>
+        <GroupCard title={tx('Perfil', 'Profile')}>
           {/* Soulmon PRÓPRIO (nunca oponente): piso por estágio, como no ProfileEditor. */}
           <div data-profile-cards style={{ display: 'flex', gap: 8, alignItems: 'stretch', width: '100%' }}>
             {([
-              { key: 'profile', attr: { 'data-edit-profile': true }, label: isPt ? 'Perfil' : 'Profile', on: () => setProfileOpen(true),
+              { key: 'profile', attr: { 'data-edit-profile': true }, label: tx('Perfil', 'Profile'), on: () => setProfileOpen(true),
                 img: <UserAvatar avatarId={profile.avatarId} frameId={profile.equippedFrame} seed={profile.saveId} size={56} /> },
               ...(profile.editHome ? [{ key: 'home', attr: { 'data-edit-home-open': true }, label: 'Home', on: () => setEditHomeOpen(true),
                 img: <img src={petImg} alt="" width={56} height={56} style={{ objectFit: 'contain', imageRendering: 'pixelated' }} /> }] : []),
@@ -366,7 +362,7 @@ export function SettingsPage({
             ))}
           </div>
           {profile.widgetFrames && (
-            <ModalSheet open={widgetFramesOpen} moldura="dono" fundoVazio title={isPt ? 'Moldura do widget' : 'Widget frame'} onClose={() => setWidgetFramesOpen(false)} language={language}>
+            <ModalSheet open={widgetFramesOpen} moldura="dono" fundoVazio title={tx('Moldura do widget', 'Widget frame')} onClose={() => setWidgetFramesOpen(false)} language={language}>
               <div className="sm2-nova-corpo">
                 <WidgetFramePicker language={language} data={{ petSrc: petImg, ...profile.widgetFrames }} />
               </div>
@@ -410,17 +406,15 @@ export function SettingsPage({
       {demo && (
         <Group title="Demo">
           <p data-demo-settings style={{ ...sm2Text, margin: 0 }}>
-            {isPt
-              ? 'Você está na demo: Vínculo nível 5, salva só neste aparelho. Sem XP, sem compras e sem PvP.'
-              : 'You are in the demo: Bond level 5, saved on this device only. No XP, no purchases and no PvP.'}
+            {tx('Você está na demo: Vínculo nível 5, salva só neste aparelho. Sem XP, sem compras e sem PvP.', 'You are in the demo: Bond level 5, saved on this device only. No XP, no purchases and no PvP.')}
           </p>
-          <ActionRow label={isPt ? 'Sair da demo' : 'Leave the demo'} onClick={demo.onLeave} />
+          <ActionRow label={tx('Sair da demo', 'Leave the demo')} onClick={demo.onLeave} />
         </Group>
       )}
       {!demo && (
       <>
       {/* ── SUA CONTA — a única ação dominante da página mora aqui ────────── */}
-      <Group title={isPt ? 'Sua conta' : 'Your account'}>
+      <Group title={tx('Sua conta', 'Your account')}>
         {/* G4 (01/10/2026): o campo de e-mail + "Entrar" saiu — o login é o
             Google do portão. Quem está sem sessão ganha o botão do Google
             DENTRO da `AccountSection`, que é quem sabe se há sessão. */}
@@ -431,17 +425,17 @@ export function SettingsPage({
         {/* AGRUPAR E ESCONDER (régua nº 3): o código de recuperação é a saída
             de emergência de quem não usa e-mail. Antes ocupava um terço da
             rolagem da tela inteira. */}
-        <Disclosure label={isPt ? 'Recuperar com um código' : 'Recover with a code'}>
+        <Disclosure label={tx('Recuperar com um código', 'Recover with a code')}>
           {saveId && (
             <div>
               {/* O código em mono sobre `surface-2` + "Copy"/"Copied" num alvo
                   44 com `check` FILL `primary-ink` (achado 5: era 32). */}
               <div className="sm2-conta-code">
-                <span style={sm2Hint}>{isPt ? 'Seu código' : 'Your code'}</span>
+                <span style={sm2Hint}>{tx('Seu código', 'Your code')}</span>
                 <span className="sm2-conta-cd" title={saveId}>{saveId}</span>
                 <button type="button" onClick={handleCopy} className="sm2-conta-copy" aria-live="polite">
                   {copied && <Icon name="check" size={24} fill={1} tone="inherit" />}
-                  {copied ? (isPt ? 'Copiado' : 'Copied') : (isPt ? 'Copiar' : 'Copy')}
+                  {copied ? tx('Copiado', 'Copied') : tx('Copiar', 'Copy')}
                 </button>
               </div>
               {lastSyncLabel && (
@@ -456,8 +450,8 @@ export function SettingsPage({
               type="text"
               value={restoreInput}
               onChange={e => setRestoreInput(e.target.value)}
-              placeholder={isPt ? 'cole um código aqui' : 'paste a code here'}
-              aria-label={isPt ? 'Código de recuperação' : 'Recovery code'}
+              placeholder={tx('cole um código aqui', 'paste a code here')}
+              aria-label={tx('Código de recuperação', 'Recovery code')}
             />
             <button
               type="button"
@@ -466,13 +460,13 @@ export function SettingsPage({
               style={{ ...sm2Button('outline', !restoreInput.trim() || restoreStatus === 'loading'), marginTop: 8, width: '100%' }}
             >
               {restoreStatus === 'loading'
-                ? (isPt ? 'Restaurando…' : 'Restoring…')
+                ? tx('Restaurando…', 'Restoring…')
                 : restoreStatus === 'ok'
-                  ? (isPt ? 'Pronto' : 'Done')
-                  : (isPt ? 'Restaurar' : 'Restore')}
+                  ? tx('Pronto', 'Done')
+                  : tx('Restaurar', 'Restore')}
             </button>
             <p aria-live="polite" className="sm2-conta-live">
-              {restoreStatus === 'err' && (isPt ? 'Código não encontrado.' : 'Code not found.')}
+              {restoreStatus === 'err' && tx('Código não encontrado.', 'Code not found.')}
             </p>
           </div>
         </Disclosure>
@@ -481,26 +475,20 @@ export function SettingsPage({
              não numa revelação: exportar e apagar são o direito de entrar e sair. */}
         <div data-your-data style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <Sub>{isPt ? 'Seus dados' : 'Your data'}</Sub>
+          <Sub>{tx('Seus dados', 'Your data')}</Sub>
           {/* G5 → I13 (02/10/2026): o "?" próprio virou o `InfoTip` padrão; as
               explicações dos botões e da lista pública moram TODAS atrás dele. */}
-          <InfoTip language={language} label={isPt ? 'O que estes botões fazem' : 'What these buttons do'} align="right" style={{ alignSelf: 'center' }}>
+          <InfoTip language={language} label={tx('O que estes botões fazem', 'What these buttons do')} align="right" style={{ alignSelf: 'center' }}>
             <span data-data-help-panel style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
               <span data-data-help-text="export">
-                {isPt
-                  ? 'Baixar meus dados: um arquivo com tudo o que o Soulmon guarda sobre você nos servidores dele.'
-                  : 'Download my data: a file with everything Soulmon keeps about you on its servers.'}
+                {tx('Baixar meus dados: um arquivo com tudo o que o Soulmon guarda sobre você nos servidores dele.', 'Download my data: a file with everything Soulmon keeps about you on its servers.')}
               </span>
               <span data-data-help-text="delete">
-                {isPt
-                  ? 'Apagar minha conta: primeiro a gente mostra exatamente o que some; você confirma depois.'
-                  : 'Delete my account: first we show exactly what goes; you confirm after that.'}
+                {tx('Apagar minha conta: primeiro a gente mostra exatamente o que some; você confirma depois.', 'Delete my account: first we show exactly what goes; you confirm after that.')}
               </span>
               {onToggleShowInPublicList && (
                 <span data-data-help-text="public-list">
-                  {isPt
-                    ? 'Seu apelido e seu Soulmon aparecem para outros jogadores do Torneio e na faixa de evoluções. Desligado, você some da lista na hora, sai da faixa e continua podendo jogar.'
-                    : 'Your nickname and Soulmon show to other Tournament players and on the evolution banner. Off, you leave the list right away, leave the banner and can still play.'}
+                  {tx('Seu apelido e seu Soulmon aparecem para outros jogadores do Torneio e na faixa de evoluções. Desligado, você some da lista na hora, sai da faixa e continua podendo jogar.', 'Your nickname and Soulmon show to other Tournament players and on the evolution banner. Off, you leave the list right away, leave the banner and can still play.')}
                 </span>
               )}
             </span>
@@ -511,18 +499,16 @@ export function SettingsPage({
         <SwitchRow
           checked={useAI}
           onToggle={onToggleAI}
-          label={isPt ? 'Enviar a conversa ao provedor de IA' : 'Send chat to AI provider'}
+          label={tx('Enviar a conversa ao provedor de IA', 'Send chat to AI provider')}
           language={language}
-          infoLabel={isPt ? 'Sobre o envio da conversa à IA' : 'About sending chat to AI'}
-          info={isPt
-            ? 'Ligado, o que você escreve no chat vai ao provedor de IA para o Soulmon responder. Desligado, nada é enviado e ele responde por palavras-chave.'
-            : 'On, what you type in the chat goes to the AI provider so Soulmon can reply. Off, nothing is sent and it answers from keywords.'}
+          infoLabel={tx('Sobre o envio da conversa à IA', 'About sending chat to AI')}
+          info={tx('Ligado, o que você escreve no chat vai ao provedor de IA para o Soulmon responder. Desligado, nada é enviado e ele responde por palavras-chave.', 'On, what you type in the chat goes to the AI provider so Soulmon can reply. Off, nothing is sent and it answers from keywords.')}
         />
         {onToggleShowInPublicList && (
           <SwitchRow
             checked={showInPublicList}
             onToggle={onToggleShowInPublicList}
-            label={isPt ? 'Aparecer na lista pública do Torneio e na faixa de evoluções' : 'Show me on the public Tournament list and the evolution banner'}
+            label={tx('Aparecer na lista pública do Torneio e na faixa de evoluções', 'Show me on the public Tournament list and the evolution banner')}
           />
         )}
         </div>
@@ -536,17 +522,17 @@ export function SettingsPage({
 
       {/* ── SOULMON — aparência, som e o que ele te manda, num cartão só (dono, 30/11/2026). ── */}
       <Group title="Soulmon">
-        <Sub>{isPt ? 'Aparência' : 'Appearance'}</Sub>
+        <Sub>{tx('Aparência', 'Appearance')}</Sub>
         {/* Segmentos TONAIS (D-K2): o ativo em `primary-soft` + `primary-ink` +
             borda; nunca placa cheia — "onde estou" não é ação. O rótulo 12
             `muted` à esquerda é o nome do radiogroup, visível. */}
         <div className="sm2-conta-rg">
-          <span className="sm2-conta-rg-lb" id="sm-conta-theme-lb">{isPt ? 'Tema' : 'Theme'}</span>
+          <span className="sm2-conta-rg-lb" id="sm-conta-theme-lb">{tx('Tema', 'Theme')}</span>
           <div role="radiogroup" aria-labelledby="sm-conta-theme-lb" className="sm2-conta-rg-seg">
             {([
-              { k: 'light' as const, l: isPt ? 'Claro' : 'Light' },
-              { k: 'dark' as const, l: isPt ? 'Escuro' : 'Dark' },
-              { k: 'system' as const, l: isPt ? 'Sistema' : 'System' },
+              { k: 'light' as const, l: tx('Claro', 'Light') },
+              { k: 'dark' as const, l: tx('Escuro', 'Dark') },
+              { k: 'system' as const, l: tx('Sistema', 'System') },
             ]).map(o => (
               <Segment key={o.k} tonal selected={themeMode === o.k} onSelect={() => setThemeMode(o.k)} label={o.l} />
             ))}
@@ -583,16 +569,14 @@ export function SettingsPage({
             (§129) que vale para todas as faixas; nasce LIGADA e este toque É o gesto que a liga. */}
         {onToggleSound && (
           <>
-          <Sub>{isPt ? 'Som' : 'Sound'}</Sub>
+          <Sub>{tx('Som', 'Sound')}</Sub>
           <SwitchRow
             checked={!soundMuted}
             onToggle={onToggleSound}
-            label={isPt ? 'Sons' : 'Sound effects'}
+            label={tx('Sons', 'Sound effects')}
             language={language}
-            infoLabel={isPt ? 'Sobre os sons' : 'About sound effects'}
-            info={isPt
-              ? 'Confirmam o que você fez. Nunca tocam sozinhos.'
-              : 'They confirm what you did. Never play on their own.'}
+            infoLabel={tx('Sobre os sons', 'About sound effects')}
+            info={tx('Confirmam o que você fez. Nunca tocam sozinhos.', 'They confirm what you did. Never play on their own.')}
           />
           <SwitchRow
             checked={musica}
@@ -601,23 +585,23 @@ export function SettingsPage({
               if (musica) desligarMusica(); else ligarMusica();
               setMusica(!musica);
             }}
-            label={isPt ? 'Música' : 'Music'}
+            label={tx('Música', 'Music')}
             language={language}
-            infoLabel={isPt ? 'Sobre a música' : 'About the music'}
+            infoLabel={tx('Sobre a música', 'About the music')}
             info={soundMuted
-              ? (isPt ? 'Com os sons desligados, a música fica em silêncio.' : 'With sound off, the music stays silent.')
-              : (isPt ? 'Vale para o tema da Home, a música de combate (Fenda, Arena, Duelo, Torneio) e a do Pesadelo. Começa no primeiro toque e para quando o app sai de vista.' : 'Covers the Home theme, the combat music (Dungeon, Arena, Duel, Tournament) and the Nightmare. Starts on your first tap and stops when the app is out of view.')}
+              ? tx('Com os sons desligados, a música fica em silêncio.', 'With sound off, the music stays silent.')
+              : tx('Vale para o tema da Home, a música de combate (Fenda, Arena, Duelo, Torneio) e a do Pesadelo. Começa no primeiro toque e para quando o app sai de vista.', 'Covers the Home theme, the combat music (Dungeon, Arena, Duel, Tournament) and the Nightmare. Starts on your first tap and stops when the app is out of view.')}
           />
           </>
         )}
 
-        <Sub>{isPt ? 'Notificações' : 'Notifications'}</Sub>
+        <Sub>{tx('Notificações', 'Notifications')}</Sub>
         <SwitchRow
           checked={notificationsEnabled}
           onToggle={onToggleNotifications}
           label={t.settings.notifications}
           language={language}
-          infoLabel={isPt ? 'Sobre as notificações' : 'About notifications'}
+          infoLabel={tx('Sobre as notificações', 'About notifications')}
           info={t.settings.notificationsDescription}
         />
         {onChangeMealRhythm && (
@@ -634,16 +618,14 @@ export function SettingsPage({
             ninguém. Nada aqui é marca de QUEDA, e desligar não apaga nada do save. */}
         {redeemed && onToggleShowRedeemed && (
           <>
-          <Sub>{isPt ? 'Sua história' : 'Your story'}</Sub>
+          <Sub>{tx('Sua história', 'Your story')}</Sub>
           <SwitchRow
             checked={showRedeemed}
             onToggle={onToggleShowRedeemed}
-            label={isPt ? 'Mostrar a marca da volta' : 'Show the comeback mark'}
+            label={tx('Mostrar a marca da volta', 'Show the comeback mark')}
             language={language}
-            infoLabel={isPt ? 'Sobre a marca da volta' : 'About the comeback mark'}
-            info={isPt
-              ? 'Seu Soulmon já se recuperou por inteiro. Mostrar isso é escolha sua.'
-              : 'Your Soulmon has fully recovered before. Showing it is up to you.'}
+            infoLabel={tx('Sobre a marca da volta', 'About the comeback mark')}
+            info={tx('Seu Soulmon já se recuperou por inteiro. Mostrar isso é escolha sua.', 'Your Soulmon has fully recovered before. Showing it is up to you.')}
           />
           </>
         )}
@@ -651,10 +633,10 @@ export function SettingsPage({
 
       {/* ── AJUDA, com o SOBRE dentro (dono, 30/11/2026). ───────────────── */}
       <div data-coach="help" style={{ display: 'contents' }}>
-      <Group title={isPt ? 'Ajuda' : 'Help'} onOpenChange={o => { if (o) onHelpOpen?.(); }}>
+      <Group title={tx('Ajuda', 'Help')} onOpenChange={o => { if (o) onHelpOpen?.(); }}>
         <ActionRow label={t.settings.openGuide} onClick={onOpenGuide} />
         <ActionRow label={t.settings.openGlossary} onClick={onOpenGlossary} />
-        {SHOWS_STUDY_CARDS && onOpenStudyCards && <ActionRow label={isPt ? 'Meus cartões de estudo' : 'My study cards'} onClick={onOpenStudyCards} />}
+        {SHOWS_STUDY_CARDS && onOpenStudyCards && <ActionRow label={tx('Meus cartões de estudo', 'My study cards')} onClick={onOpenStudyCards} />}
         {/* O canal de feedback fica em Ajuda: é onde a pessoa procura quando algo
             não funciona (design-critic B3, 21/09/2026; `FeedbackLink.tsx`). */}
         <FeedbackRow language={language} saveId={saveId} />
@@ -666,28 +648,20 @@ export function SettingsPage({
             (L10): enquanto este texto não existia, a ficção era a única
             descrição disponível do que acontece com a pessoa. Sóbrio, sem
             metáfora, sem "a Malha" — fora do visor, nada de kit pixel. */}
-        <Disclosure label={isPt ? 'Sobre' : 'About'}>
+        <Disclosure label={tx('Sobre', 'About')}>
         <p style={sm2Text}>
-          {isPt
-            ? 'O Soulmon é um app de hábitos com um bichinho virtual. Ele não avalia, não diagnostica, não trata e não substitui acompanhamento de saúde.'
-            : 'Soulmon is a habit app with a virtual pet. It does not assess, diagnose or treat anything, and it is not a substitute for health care.'}
+          {tx('O Soulmon é um app de hábitos com um bichinho virtual. Ele não avalia, não diagnostica, não trata e não substitui acompanhamento de saúde.', 'Soulmon is a habit app with a virtual pet. It does not assess, diagnose or treat anything, and it is not a substitute for health care.')}
         </p>
         <p style={sm2Text}>
-          {isPt
-            ? 'O questionário de personalidade não é um teste validado, e o mapa astral não prevê nada: os dois servem para gerar sua criatura.'
-            : 'The personality questionnaire is not a validated test, and the birth chart predicts nothing: both exist to generate your creature.'}
+          {tx('O questionário de personalidade não é um teste validado, e o mapa astral não prevê nada: os dois servem para gerar sua criatura.', 'The personality questionnaire is not a validated test, and the birth chart predicts nothing: both exist to generate your creature.')}
         </p>
         <p style={sm2Text}>
-          {isPt
-            ? 'O Soulmon não sabe nada sobre a sua vida além do que você escreveu nele.'
-            : 'Soulmon knows nothing about your life beyond what you typed into it.'}
+          {tx('O Soulmon não sabe nada sobre a sua vida além do que você escreveu nele.', 'Soulmon knows nothing about your life beyond what you typed into it.')}
         </p>
         {/* §16.3 da bíblia é um dos três limites, não uma nota de rodapé:
             mesmo peso tipográfico dos outros dois (design-critic C2). */}
         <p style={sm2Text}>
-          {isPt
-            ? 'Nada do que aparece aqui é uma afirmação sobre a sua saúde, a sua mente ou o seu futuro.'
-            : 'Nothing shown here is a statement about your health, your mind or your future.'}
+          {tx('Nada do que aparece aqui é uma afirmação sobre a sua saúde, a sua mente ou o seu futuro.', 'Nothing shown here is a statement about your health, your mind or your future.')}
         </p>
         {/* IA DECLARADA (decisão #22 do QA geral, 21/09/2026): a imagem da
             criatura e as falas do chat são geradas por modelo, e a pessoa tem
@@ -696,36 +670,34 @@ export function SettingsPage({
             funciona. Os nomes dos provedores ficam aqui porque a ficha da loja
             e a política já os dizem — divergir seria pior que repetir. */}
         <p style={sm2Text}>
-          {isPt
-            ? 'A imagem da criatura, as falas do chat e alguns sons são gerados por IA (Higgsfield e Gemini na imagem, Groq no chat), sem revisão humana. O chat não é serviço de emergência.'
-            : 'The creature’s image, the chat lines and some sounds are AI-generated (Higgsfield and Gemini for the image, Groq for the chat), with no human review. The chat is not an emergency service.'}
+          {tx('A imagem da criatura, as falas do chat e alguns sons são gerados por IA (Higgsfield e Gemini na imagem, Groq no chat), sem revisão humana. O chat não é serviço de emergência.', 'The creature’s image, the chat lines and some sounds are AI-generated (Higgsfield and Gemini for the image, Groq for the chat), with no human review. The chat is not an emergency service.')}
         </p>
         <ActionRow
-          label={isPt ? 'O que o chat recebe' : 'What the chat receives'}
-          hint={isPt ? 'Na política de privacidade.' : 'In the privacy policy.'}
+          label={tx('O que o chat recebe', 'What the chat receives')}
+          hint={tx('Na política de privacidade.', 'In the privacy policy.')}
           href={isPt ? '/privacidade.html#chat-contexto' : '/privacidade.html#chat-context'}
           language={language}
         />
-        {onReplayWelcomeTour && <ActionRow label={isPt ? 'Rever o tutorial' : 'Replay tutorial'} onClick={onReplayWelcomeTour} />}
-        {onOpenCredits && <ActionRow label={isPt ? 'Créditos' : 'Credits'} onClick={onOpenCredits} />}
-        {onReplayIntro && <ActionRow label={isPt ? 'Ver abertura' : 'Watch the opening'} onClick={onReplayIntro} />}
-        {MENU_SHOWS_RITUAL_TOOLS && onOpenOracle && <ActionRow label={isPt ? 'Oráculo' : 'Oracle'} onClick={onOpenOracle} />}
-        {MENU_SHOWS_RITUAL_TOOLS && onResetOnboarding && <ActionRow label={isPt ? 'Refazer o ritual' : 'Redo the ritual'} onClick={onResetOnboarding} />}
+        {onReplayWelcomeTour && <ActionRow label={tx('Rever o tutorial', 'Replay tutorial')} onClick={onReplayWelcomeTour} />}
+        {onOpenCredits && <ActionRow label={tx('Créditos', 'Credits')} onClick={onOpenCredits} />}
+        {onReplayIntro && <ActionRow label={tx('Ver abertura', 'Watch the opening')} onClick={onReplayIntro} />}
+        {MENU_SHOWS_RITUAL_TOOLS && onOpenOracle && <ActionRow label={tx('Oráculo', 'Oracle')} onClick={onOpenOracle} />}
+        {MENU_SHOWS_RITUAL_TOOLS && onResetOnboarding && <ActionRow label={tx('Refazer o ritual', 'Redo the ritual')} onClick={onResetOnboarding} />}
         {/* A4/A5 (QA rodada 2): os Termos não tinham link dentro do app, e a
             Política abria sempre a versão PT. Em EN os dois apontam para a
             âncora `#en` (mesma tabela do `TermsUpdateBanner`). */}
         <ActionRow
-          label={isPt ? 'Termos de Uso' : 'Terms of Use'}
+          label={tx('Termos de Uso', 'Terms of Use')}
           href={isPt ? '/termos.html#pt' : '/termos.html'}
           language={language}
         />
         <ActionRow
-          label={isPt ? 'Política de privacidade' : 'Privacy policy'}
+          label={tx('Política de privacidade', 'Privacy policy')}
           href={isPt ? '/privacidade.html#pt' : '/privacidade.html'}
           language={language}
         />
         <ActionRow
-          label={isPt ? 'Sobre e licenças' : 'About and licenses'}
+          label={tx('Sobre e licenças', 'About and licenses')}
           href={isPt ? '/licencas.html#pt' : '/licencas.html'}
           language={language}
         />
@@ -736,14 +708,14 @@ export function SettingsPage({
 
       {/* ── SEU RITMO — encosta na Janela de Descanso, que o App desenha logo
              abaixo desta página. Os dois falam da mesma coisa. ───────────── */}
-      <Group title={isPt ? 'Seu ritmo' : 'Your rhythm'}>
+      <Group title={tx('Seu ritmo', 'Your rhythm')}>
         {/* D-25/D-26 (18/10/2026): o sono automático não tem mais interruptor — só os horários. */}
         {/* As horas em `.inp` 44 com `schedule` 20 + mono `tabular-nums`
              (D-K3). O nome do campo vai no `aria-label`, como no canvas. */}
         <div className="sm2-conta-times">
           {([
-            { label: isPt ? 'Dorme' : 'Sleeps', value: autoSleepStart, set: setAutoSleepStart, key: STORAGE_KEYS.AUTO_SLEEP_START },
-            { label: isPt ? 'Acorda' : 'Wakes', value: autoSleepEnd, set: setAutoSleepEnd, key: STORAGE_KEYS.AUTO_SLEEP_END },
+            { label: tx('Dorme', 'Sleeps'), value: autoSleepStart, set: setAutoSleepStart, key: STORAGE_KEYS.AUTO_SLEEP_START },
+            { label: tx('Acorda', 'Wakes'), value: autoSleepEnd, set: setAutoSleepEnd, key: STORAGE_KEYS.AUTO_SLEEP_END },
           ] as const).map(f => (
             <TimeField
               key={f.key}
@@ -763,12 +735,10 @@ export function SettingsPage({
             // O NotificationManager relê a flag e reenvia a inscrição de push.
             try { window.dispatchEvent(new Event(SLEEP_REMINDER_EVENT)); } catch { /* sem window */ }
           }}
-          label={isPt ? 'Lembrete de deitar' : 'Bedtime reminder'}
+          label={tx('Lembrete de deitar', 'Bedtime reminder')}
           language={language}
-          infoLabel={isPt ? 'Sobre o lembrete de deitar' : 'About the bedtime reminder'}
-          info={isPt
-            ? 'Um aviso 30 minutos antes da hora de dormir. Sem o lembrete, a noite pode não ser registrada e o pesadelo do dia não aparece.'
-            : 'A nudge 30 minutes before bedtime. Without the reminder, the night may not be recorded and the day\'s nightmare will not show up.'}
+          infoLabel={tx('Sobre o lembrete de deitar', 'About the bedtime reminder')}
+          info={tx('Um aviso 30 minutos antes da hora de dormir. Sem o lembrete, a noite pode não ser registrada e o pesadelo do dia não aparece.', 'A nudge 30 minutes before bedtime. Without the reminder, the night may not be recorded and the day\'s nightmare will not show up.')}
         />
         {steps}
       </Group>

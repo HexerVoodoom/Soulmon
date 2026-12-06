@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import type { Language } from '../utils/i18n';
 import { ModalSheet, sm2Button, sm2Hint, sm2Label, sm2Text } from './form/FormKit';
 import { weekdayShort, weekdayFull, WEEKDAY_INDEXES } from '../utils/weekdays';
+import { tx } from '../utils/i18n';
 import {
   equilibrarSemana, type AtividadeSemanal, type PropostaDeEquilibrio,
 } from '../utils/weekBalance';
@@ -116,26 +117,18 @@ export function BalanceWeekModal({
   );
 
   const t = {
-    titulo: isPt ? 'Equilibrar minha semana' : 'Balance my week',
+    titulo: tx('Equilibrar minha semana', 'Balance my week'),
     // Tom de companheiro, nunca de auditor. Ela não fez nada errado.
-    intro: isPt
-      ? 'Quer que eu espalhe isso pela semana? Assim sobram dias mais leves.'
-      : 'Want me to spread this across the week? That leaves lighter days.',
-    antes: isPt ? 'Como está hoje' : 'How it is today',
-    depois: isPt ? 'Como ficaria' : 'How it would look',
-    oQueMuda: isPt ? 'O que muda' : 'What changes',
+    intro: tx('Quer que eu espalhe isso pela semana? Assim sobram dias mais leves.', 'Want me to spread this across the week? That leaves lighter days.'),
+    antes: tx('Como está hoje', 'How it is today'),
+    depois: tx('Como ficaria', 'How it would look'),
+    oQueMuda: tx('O que muda', 'What changes'),
     // A frase que impede o mal-entendido mais provável.
-    mesmaFrequencia: isPt
-      ? 'Cada hábito continua acontecendo o mesmo número de vezes por semana — muda só em quais dias.'
-      : 'Each habit still happens the same number of times per week — only which days change.',
-    naoCabe: isPt
-      ? 'Mesmo espalhando, alguns dias seguem cheios: há mais coisas do que cabe numa semana equilibrada. Ainda ajuda, mas não resolve sozinho.'
-      : "Even spread out, some days stay full: there's more here than fits in a balanced week. It still helps, but it won't solve it alone.",
-    aplicar: isPt ? 'Pode espalhar' : 'Go ahead',
-    agoraNao: isPt ? 'Agora não' : 'Not now',
-    semMudanca: isPt
-      ? 'Sua semana já está equilibrada — não há nada que eu melhore aqui.'
-      : "Your week is already balanced — there's nothing for me to improve here.",
+    mesmaFrequencia: tx('Cada hábito continua acontecendo o mesmo número de vezes por semana — muda só em quais dias.', 'Each habit still happens the same number of times per week — only which days change.'),
+    naoCabe: tx('Mesmo espalhando, alguns dias seguem cheios: há mais coisas do que cabe numa semana equilibrada. Ainda ajuda, mas não resolve sozinho.', "Even spread out, some days stay full: there's more here than fits in a balanced week. It still helps, but it won't solve it alone."),
+    aplicar: tx('Pode espalhar', 'Go ahead'),
+    agoraNao: tx('Agora não', 'Not now'),
+    semMudanca: tx('Sua semana já está equilibrada — não há nada que eu melhore aqui.', "Your week is already balanced — there's nothing for me to improve here."),
   };
 
   const semMudanca = proposta.mudancas.length === 0;
@@ -149,7 +142,7 @@ export function BalanceWeekModal({
         <>
           <p style={{ ...sm2Hint, fontSize: 'var(--sm2-text-sm)', margin: 0 }}>{t.semMudanca}</p>
           <button type="button" style={{ ...sm2Button('outline', false, 'sm'), alignSelf: 'flex-start' }} onClick={onClose}>
-            {isPt ? 'Entendi' : 'Got it'}
+            {tx('Entendi', 'Got it')}
           </button>
         </>
       ) : (

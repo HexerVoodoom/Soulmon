@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { PixelIcon } from '../ui/PixelIcon';
 import { ModalSheet, sm2Button, sm2Hint } from '../form/FormKit';
 import type { Language } from '../../utils/i18n';
+import { tx } from '../../utils/i18n';
 
 /**
  * Modal entre rodadas da Arena (04/11/2026, dono): o MODAL PADRÃO do app (`ModalSheet` centralizado),
@@ -29,7 +30,7 @@ export function ArenaCuraModal({ language, antes, depois, pontos, rodada, totalR
   useEffect(() => { const t = setTimeout(() => setCheio(true), 300); return () => clearTimeout(t); }, []);
   const hp = cheio ? depois : antes;
   const fill = (k: number) => Math.max(0, Math.min(1, hp * HEARTS - k));
-  const label = isPt ? 'Pronto pro combate' : 'Ready to fight';
+  const label = tx('Pronto pro combate', 'Ready to fight');
   /* Segue sozinho em 3 s se ninguém tocar (dono, 04/11/2026). */
   const [resta, setResta] = useState(AUTO_S);
   const nextRef = useRef(onNext);

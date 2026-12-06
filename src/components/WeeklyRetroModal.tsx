@@ -26,6 +26,7 @@ import { SoulFlameAnim } from './ui/SoulFlameAnim';
 import selo from '../assets/soulmon/chama-alma/selo-bonus.webp';
 import { usePrefersReducedMotion } from './ui/Viewport';
 import { useDialogA11y } from '../hooks/useDialogA11y';
+import { tx } from '../utils/i18n';
 
 export interface WeeklyRetroModalProps {
   language: Language;
@@ -210,28 +211,28 @@ function WeeklyRetroDialog({ language, retro, spriteNow, spritePrev, petName, on
 
   const evo = step === 'evo' && spritePrev && (
     <div className="rt-evo" onClick={evoPhase === 'before' ? tapEvo : undefined} role="presentation">
-      <p className="rt-kicker">{isPt ? 'Retrospectiva da semana' : 'Week in review'}</p>
+      <p className="rt-kicker">{tx('Retrospectiva da semana', 'Week in review')}</p>
       <div className="rt-evo-stage">
-        <div className="rt-bubble">{isPt ? 'Essa semana eu evoluí!' : 'I evolved this week!'}</div>
+        <div className="rt-bubble">{tx('Essa semana eu evoluí!', 'I evolved this week!')}</div>
         <div style={{ position: 'relative', display: 'flex', justifyContent: 'center' }}>
           <div className="rt-flash" data-on={flash} aria-hidden="true" />
-          <img className="rt-pet" src={evoPhase === 'before' ? spritePrev : spriteNow} alt={petName ?? (isPt ? 'Seu Soulmon' : 'Your Soulmon')} />
+          <img className="rt-pet" src={evoPhase === 'before' ? spritePrev : spriteNow} alt={petName ?? tx('Seu Soulmon', 'Your Soulmon')} />
         </div>
       </div>
       {evoPhase === 'before' ? (
         <button type="button" className="rt-ghost" onClick={tapEvo}>
-          {isPt ? 'Toque para ver' : 'Tap to see'}
+          {tx('Toque para ver', 'Tap to see')}
         </button>
       ) : (
         <CtaButton width="auto" onClick={() => setStep('main')} autoFocus>
-          {isPt ? 'Continuar' : 'Continue'}
+          {tx('Continuar', 'Continue')}
         </CtaButton>
       )}
     </div>
   );
 
   const body = (
-    <div ref={dialogRef} className="rt-root" role="dialog" aria-modal="true" data-dialog-top data-retro-dialog aria-label={isPt ? 'Retrospectiva da semana' : 'Week in review'}>
+    <div ref={dialogRef} className="rt-root" role="dialog" aria-modal="true" data-dialog-top data-retro-dialog aria-label={tx('Retrospectiva da semana', 'Week in review')}>
       <style>{CSS}</style>
       {evo}
       {step === 'main' && (
@@ -244,9 +245,9 @@ function WeeklyRetroDialog({ language, retro, spriteNow, spritePrev, petName, on
             <SoulFlameAnim className="rt-flame" height={FLAME_H} cycleSeconds={1.6} />
           </div>
           <div className="rt-hero rt-in" style={d(0.2)} data-retro-hero data-retro-quality={quality}>
-            <img className="rt-pet" src={spriteNow} alt={petName ?? (isPt ? 'Seu Soulmon' : 'Your Soulmon')} />
+            <img className="rt-pet" src={spriteNow} alt={petName ?? tx('Seu Soulmon', 'Your Soulmon')} />
             <div className="rt-hero-text">
-              <p className="rt-kicker">{isPt ? 'Retrospectiva da semana' : 'Week in review'}</p>
+              <p className="rt-kicker">{tx('Retrospectiva da semana', 'Week in review')}</p>
               <h2 className="rt-title">{title}</h2>
               <p className="rt-sub">{subtitle}</p>
             </div>
@@ -302,7 +303,7 @@ function WeeklyRetroDialog({ language, retro, spriteNow, spritePrev, petName, on
             <div className="rt-bonus rt-in" style={d(1.05)} data-weekly-bonus>
               <div className="rt-bonus-head">
                 <span className="rt-seal" data-bonus-seal aria-hidden="true" style={{ backgroundImage: `url(${selo})`, backgroundSize: 'contain', backgroundRepeat: 'no-repeat' }} />
-                <span className="rt-badge"><Icon name="bolt" size={20} fill={1} tone="inherit" />{isPt ? 'Bônus da semana' : 'Week bonus'}</span>
+                <span className="rt-badge"><Icon name="bolt" size={20} fill={1} tone="inherit" />{tx('Bônus da semana', 'Week bonus')}</span>
               </div>
               <p>
                 {isPt
@@ -313,7 +314,7 @@ function WeeklyRetroDialog({ language, retro, spriteNow, spritePrev, petName, on
           )}
 
           <p className="rt-close rt-in" style={d(1.2)}>
-            {isPt ? 'Nova semana, a chama já está acesa.' : 'New week, the flame is already lit.'}
+            {tx('Nova semana, a chama já está acesa.', 'New week, the flame is already lit.')}
           </p>
         </div>
         </div>
@@ -321,7 +322,7 @@ function WeeklyRetroDialog({ language, retro, spriteNow, spritePrev, petName, on
         <div className="rt-dock" data-retro-dock>
           <div className="rt-dock-in">
             <CtaButton ref={ctaRef} fillMs={RETRO_FILL_MS} onFillComplete={onClose}>
-              {isPt ? 'Vamos começar a semana' : "Let's start the week"}
+              {tx('Vamos começar a semana', "Let's start the week")}
             </CtaButton>
           </div>
         </div>

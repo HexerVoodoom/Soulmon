@@ -4,7 +4,8 @@
  * toda missão com lugar LEVA até ele (prédio fechado mostra o requisito em vez de navegar) e o "This week" não tem "!" na frente.
  */
 import { describe, it, expect, afterEach, beforeAll, vi } from 'vitest';
-import { cleanup, fireEvent, render, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, waitFor } from '@testing-library/react';
+import { render } from '../../test/renderTx';
 import { MissionsSheet } from './MissionsSheet';
 import { MissionsLink } from './MissionsLink';
 import { CROSSINGS_EMPTY } from '../../types/travessias';
