@@ -264,6 +264,8 @@ import { applyGuildDonation } from './utils/claDoacao';
 import { chargeTreinoTicket, TREINO_EXTRA_TICKET_BITS } from './utils/treinoTickets';
 import { applyGuildSlot } from './utils/guildHouse';
 import { startGuildMission, isMissionAway, msUntilReturn } from './utils/guildMission';
+import { soulmonBusyKind, scheduledSleepDue, type BusyKind } from './utils/sleepBusy';
+import { SleepBusyPrompt } from './components/SleepBusyPrompt';
 import { recordFeiraDesafio, feiraDesafioStatus, readFeiraDesafio } from './utils/feiraDesafio';
 import { recordFeiraVolta, markFeiraVoltaSeen, readFeiraVolta, feiraVoltaPendente } from './utils/feiraVolta';
 import { scheduleFeiraVolta, cancelFeiraVolta } from './utils/feiraNotificacao';
@@ -4589,6 +4591,13 @@ export default function App() {
     return () => clearInterval(id);
   }, [isSleeping, setGameState, gameState.poopEventsShown, gameState.poopEventsCompleted, language]);
 
+  /* S43: o Soulmon fora numa atividade não dorme: o botão pergunta e pode AGENDAR o sono para o fim dela (`utils/sleepBusy.ts`). */
+  const busySignalsRef = useRef({ dungeonAway: gameState.dungeonAway, guildMission: gameState.guildMission ?? null });
+  busySignalsRef.current = { dungeonAway: gameState.dungeonAway, guildMission: gameState.guildMission ?? null };
+  const busyRef = useRef<BusyKind | null>(null);
+  busyRef.current = soulmonBusyKind(busySignalsRef.current, Date.now());
+  const sleepAfterBusyRef = useRef(false);
+  const [sleepBusyAsk, setSleepBusyAsk] = useState<BusyKind | null>(null);
   const handleSleep = useCallback(() => {
     /* O GESTO DE ACORDAR do início de dia (D-66, REGISTRO §110): o MESMO botão do deck, 1 toque, mudo. Com o Soulmon dormindo "para
        acordar" ele só marca o dia — NÃO deita o pet (o sono real não muda). Se o pet também dorme de verdade (a janela de descanso),
@@ -4598,6 +4607,8 @@ export default function App() {
       markDayAwake();
       if (!isSleeping) { falar('wake'); return; }
     }
+    if (!isSleeping && busyRef.current) { setSleepBusyAsk(busyRef.current); return; }
+    sleepAfterBusyRef.current = false;
     setIsSleeping(prev => {
       const next = !prev;
       writeFlag(STORAGE_KEYS.IS_SLEEPING, next, { silent: true });
@@ -4618,6 +4629,21 @@ export default function App() {
     // E0: a trilha NÃO é pausada aqui — é no `useEffect([isSleeping])` logo
     // abaixo, que cobre o gesto manual E o sono automático com um caminho só.
   }, [isSleeping, falar, markDayAwake]);
+  /* O sono agendado deita quando a atividade acaba; dormir por outro caminho (ou acordar) derruba o agendamento. */
+  useEffect(() => { if (isSleeping) sleepAfterBusyRef.current = false; }, [isSleeping]);
+  useEffect(() => {
+    const id = setInterval(() => {
+      if (!sleepAfterBusyRef.current) return;
+      if (!scheduledSleepDue(true, soulmonBusyKind(busySignalsRef.current, Date.now()))) return;
+      sleepAfterBusyRef.current = false;
+      setIsSleeping(prev => {
+        if (prev) return prev;
+        writeFlag(STORAGE_KEYS.IS_SLEEPING, true, { silent: true });
+        return true;
+      });
+    }, 15000);
+    return () => clearInterval(id);
+  }, []);
   /** 💤 O "Acordar" da pergunta das atividades (§329, `components/WakeToEnter.tsx`): o MESMO gesto do deck, só com o Soulmon dormindo
    *  (sono real ou à espera do "Acordar" do dia) — nunca deita um Soulmon acordado. */
   const wakeForActivity = useCallback(() => {
@@ -7246,6 +7272,8 @@ export default function App() {
       // inside the window (app opened after bedtime → pet goes to sleep).
       const shouldAct = prev === null ? inWindow : prev !== inWindow;
       if (!shouldAct) return;
+      // S43: com o Soulmon numa atividade o sono automático não deita; fica agendado para o fim dela.
+      if (inWindow && busyRef.current) { sleepAfterBusyRef.current = true; return; }
       setIsSleeping(sleeping => {
         if (inWindow === sleeping) return sleeping;
         if (inWindow) autoSleepFlagRef.current = true;
@@ -10998,6 +11026,11 @@ export default function App() {
       {/* Depois do Toaster: o efeito deste roda com ele já inscrito. */}
       <AoMontar avisar={setToasterMontado} />
     </div>
+      {sleepBusyAsk && (
+        <SleepBusyPrompt open language={language} kind={sleepBusyAsk}
+          onSchedule={() => { sleepAfterBusyRef.current = true; setSleepBusyAsk(null); }}
+          onLater={() => setSleepBusyAsk(null)} />
+      )}
     </WakeToEnterProvider>
     </TelasPorIdioma>
   );
