@@ -13,7 +13,7 @@ new Function('module', 'exports', fonte)(modulo, modulo.exports);
 const PORTA = 51777;
 const JWT = 'aaaaaaaaaa.bbbbbbbbbb.cccccccccc';
 
-function criarCenario(opcoes: { abrir?: () => void; timeoutMs?: number } = {}) {
+function criarCenario(opcoes: { abrir?: () => unknown; timeoutMs?: number } = {}) {
   let handler: Handler = () => {};
   const fechados: number[] = [];
   const servidor = {
@@ -28,7 +28,7 @@ function criarCenario(opcoes: { abrir?: () => void; timeoutMs?: number } = {}) {
     http: { createServer: (h: Handler) => { handler = h; return servidor; } },
     randomBytes: () => ({ toString: () => '0123456789abcdef0123456789abcdef' }),
     timingSafeEqual: (a: Uint8Array, b: Uint8Array) => a.length === b.length && a.every((x, i) => x === b[i]),
-    abrir: (u: string) => { abertas.push(u); opcoes.abrir?.(); },
+    abrir: (u: string) => { abertas.push(u); return opcoes.abrir?.(); },
     appUrl: 'https://app.exemplo.com/',
     agendar: (fn: () => void) => { timers.push(fn); return timers.length; },
     cancelar: () => {},
@@ -117,6 +117,11 @@ describe('login Google do desktop', () => {
 
   it('navegador que não abre: devolve erro "navegador"', async () => {
     const c = criarCenario({ abrir: () => { throw new Error('sem navegador'); } });
+    expect(await c.login.iniciar()).toEqual({ error: 'navegador' });
+  });
+
+  it('promessa de abrir rejeitada (openExternal falhou): devolve erro "navegador" sem esperar o prazo', async () => {
+    const c = criarCenario({ abrir: () => Promise.reject(new Error('sem navegador')) });
     expect(await c.login.iniciar()).toEqual({ error: 'navegador' });
   });
 
