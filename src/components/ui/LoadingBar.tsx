@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import type { Language } from '../../utils/i18n';
+import { tx } from '../../utils/i18n';
 
 /**
  * `LoadingBar` — O indicador de carregamento do app (decisão do dono, 14/10/2026, REGISTRO §50).
@@ -86,7 +87,7 @@ export function LoadingBar({ progress, done = false, onExited, language = 'en-US
   const raw = done ? 1 : determinate ? progress! : sim;
   const value = Math.max(0, Math.min(1, Number.isFinite(raw) ? raw : 0));
   const pct = Math.round(value * 100);
-  const label = rotulo ?? (language === 'pt-BR' ? 'Carregando' : 'Loading');
+  const label = rotulo ?? tx('Carregando', 'Loading');
 
   return (
     <div

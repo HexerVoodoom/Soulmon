@@ -1,6 +1,7 @@
 import { Icon } from './Icon';
 import { BitsAmount } from './BitsAmount';
 import type { Language } from '../../utils/i18n';
+import { tx } from '../../utils/i18n';
 
 /**
  * `RewardLine` — recompensa em ÍCONES, não em texto (D-71, 19/10/2026): `+4 [Bits] +1 [energia]
@@ -20,14 +21,14 @@ export function RewardLine({ bits = 0, energy = 0, hearts = 0, language, size = 
         <span data-reward="energy" style={part}>
           <Icon name="bolt" size={20} fill={1} tone="gold" />
           <span>+{energy}</span>
-          <span className="sm2-sr-only">{isPt ? 'energia' : 'energy'}</span>
+          <span className="sm2-sr-only">{tx('energia', 'energy')}</span>
         </span>
       )}
       {hearts > 0 && (
         <span data-reward="hearts" style={part}>
           <Icon name="favorite" size={20} fill={1} tone="danger" />
           <span>+{hearts}</span>
-          <span className="sm2-sr-only">{isPt ? 'coração' : 'heart'}</span>
+          <span className="sm2-sr-only">{tx('coração', 'heart')}</span>
         </span>
       )}
     </span>

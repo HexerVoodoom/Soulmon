@@ -4,6 +4,7 @@ import { LuvaApontando } from './LuvaApontando';
 import { sm2Button } from '../form/FormKit';
 import type { Language } from '../../utils/i18n';
 import '../../styles/lazy/CoachMark.css';
+import { tx } from '../../utils/i18n';
 
 /** O alvo: uma ref, um seletor CSS ou uma lista de seletores em ordem de preferência (o 1º que existir). */
 export type CoachAlvo = RefObject<HTMLElement | null> | string | readonly string[];
@@ -174,7 +175,7 @@ export function CoachMark({
         </div>
         <div className="sm2-coach__botoes">
           <button type="button" data-coach-pular onClick={onPular} style={sm2Button('quiet', false, 'sm')}>
-            {isPt ? 'Pular' : 'Skip'}
+            {tx('Pular', 'Skip')}
           </button>
           {mostraAcao && (
             <button
@@ -184,7 +185,7 @@ export function CoachMark({
               onClick={() => (ultima ? avancar() : setI(n => n + 1))}
               style={sm2Button('primary', false, 'sm')}
             >
-              {ultima ? (rotuloContinuar ?? (isPt ? 'Continuar' : 'Continue')) : (isPt ? 'Próximo' : 'Next')}
+              {ultima ? (rotuloContinuar ?? tx('Continuar', 'Continue')) : tx('Próximo', 'Next')}
             </button>
           )}
         </div>

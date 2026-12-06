@@ -45,6 +45,7 @@ import { useRequireAwake } from '../WakeToEnter';
 
 import { sm2Button } from '../form/FormKit';
 import '../../styles/lazy/PlantioVisor.css';
+import { tx } from '../../utils/i18n';
 /** Os 4 estágios do Visor (rodada 5): semente, broto, planta, planta com o fruto. Mesma caixa, base alinhada. */
 const PLANT_STAGE_SRC = [stage0, stage1, stage2, stage3] as const;
 
@@ -218,9 +219,9 @@ export function SalaPlantio({ saveId, language, t, tz, reducedMotion, onReward, 
             <h3 className="sm2-grove-stage" style={{ margin: 0 }} data-plantio-especie>{especie}</h3>
             {unico ? (
               // D-106: o "i" mora na linha do título do modal (canto direito), não no corpo.
-              <ModalInfo language={language} label={language === 'pt-BR' ? 'Como o bosque cresce' : 'How the grove grows'}>{t('guild.plantio.regra')}</ModalInfo>
+              <ModalInfo language={language} label={tx('Como o bosque cresce', 'How the grove grows')}>{t('guild.plantio.regra')}</ModalInfo>
             ) : (
-              <InfoTip language={language} label={language === 'pt-BR' ? 'Como funciona o plantio' : 'How the garden works'} align="right" style={{ marginRight: -8 }}>{t('guild.plantio.regra')}</InfoTip>
+              <InfoTip language={language} label={tx('Como funciona o plantio', 'How the garden works')} align="right" style={{ marginRight: -8 }}>{t('guild.plantio.regra')}</InfoTip>
             )}
           </div>
           {!unico && <p className="sm2-grove-line" style={{ margin: 0 }} data-plantio-estacao>{t(`guild.plantio.estacao.${v.season}` as GuildKey)}</p>}

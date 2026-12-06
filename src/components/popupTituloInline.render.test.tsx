@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, afterEach } from 'vitest';
-import { render, screen, cleanup } from '@testing-library/react';
+import { screen, cleanup } from '@testing-library/react';
+import { render } from '../test/renderTx';
 import { ModalSheet } from './form/FormKit';
 
 /** Popup central: o PADRÃO é o título em TEXTO na mesma linha do ✕ (glifo à direita), sem placa de bronze (dono, 24/11/2026). `titulo="placa"` segue existindo. */

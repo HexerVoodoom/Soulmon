@@ -1,6 +1,7 @@
 /** @vitest-environment jsdom */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, fireEvent, waitFor, cleanup } from '@testing-library/react';
+import { fireEvent, waitFor, cleanup } from '@testing-library/react';
+import { render } from '../../test/renderTx';
 import { GuildSheet } from './GuildSheet';
 
 // A vitória da defesa é decisão do cliente: aqui ela é determinística (o combate em si tem teste próprio).

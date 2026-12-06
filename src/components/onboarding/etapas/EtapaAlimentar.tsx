@@ -4,6 +4,7 @@ import { FeedBubble } from '../../home/FeedBubble';
 import { PixelIcon } from '../../ui/PixelIcon';
 import { pastaGlifo, pastaAbertaGlifo } from '../../../assets/soulmon/icones-ui';
 import type { EtapaProps } from './tipos';
+import { tx } from '../../../utils/i18n';
 
 interface Props extends EtapaProps {
   /** Estoque real de comida; sem ele, uma maçã de cortesia para a lição. */
@@ -42,10 +43,10 @@ export function EtapaAlimentar({ onDone, language = 'pt-BR', foodInventory, onFe
   };
 
   const fala = fase === 'pasta'
-    ? (isPt ? 'Sua força vem de duas coisas: tarefa e alimento. Abra a pasta Arquivos.' : 'Your strength comes from two things: tasks and food. Open the Files folder.')
+    ? tx('Sua força vem de duas coisas: tarefa e alimento. Abra a pasta Arquivos.', 'Your strength comes from two things: tasks and food. Open the Files folder.')
     : fase === 'arrastar'
       ? (isPt ? `Arraste um alimento até ${nome}.` : `Drag a food onto ${nome}.`)
-      : (isPt ? 'Isso. Agora sim.' : 'There. Now we are talking.');
+      : tx('Isso. Agora sim.', 'There. Now we are talking.');
 
   return (
     <div data-etapa="alimentar" data-fase={fase} style={{ position: 'relative', height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'space-between', padding: 16 }}>
@@ -70,7 +71,7 @@ export function EtapaAlimentar({ onDone, language = 'pt-BR', foodInventory, onFe
         )}
         <button type="button" data-cuidado="mochila" onClick={abrir} disabled={fase === 'comendo'}
           aria-haspopup="dialog" aria-expanded={mochilaAberta}
-          aria-label={isPt ? 'Arquivos' : 'Files'}
+          aria-label={tx('Arquivos', 'Files')}
           style={{ minWidth: 56, minHeight: 56, borderRadius: 12 }}>
           <PixelIcon src={mochilaAberta ? pastaAbertaGlifo : pastaGlifo} size={24} />
         </button>

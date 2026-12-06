@@ -36,6 +36,7 @@ import type { Language } from '../../utils/i18n';
 import { TelaMoldura, MOLDURA_TELAS } from '../ui/TelaMoldura';
 import { useMolduraAtiva } from '../../contexts/UiSkinContext';
 import type { TelaMoldura as TelaMolduraId } from '../../assets/soulmon/ui/moldura/fundos';
+import { tx } from '../../utils/i18n';
 
 /** Largura LÓGICA do visor de jogo (×2 = 348, o vidro do canvas). */
 export const GAME_VISOR_W = 174;
@@ -195,8 +196,8 @@ export function gameExitConfirm(isPt: boolean, what?: string): { title: string; 
   const en = what ? (EXIT_WHAT_EN[what] ?? what) : '';
   return {
     title: isPt ? `Sair${what ? ` ${what}` : ''}? O progresso desta partida se perde.` : `Leave${en ? ` ${en}` : ''}? This game's progress will be lost.`,
-    stay: isPt ? 'Continuar' : 'Keep going',
-    leave: isPt ? 'Sair' : 'Leave',
+    stay: tx('Continuar', 'Keep going'),
+    leave: tx('Sair', 'Leave'),
   };
 }
 

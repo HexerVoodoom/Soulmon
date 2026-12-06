@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react';
 import { Icon } from './Icon';
 import { NavGlyph } from './NavGlyphs';
 import { BackCircleButton } from './BackCircleButton';
+import { tx } from '../../utils/i18n';
 
 /**
  * `BackArrow` — o "voltar" PADRÃO do app (checklist do dono 01/10/2026, B6/I3):
@@ -42,7 +43,7 @@ export function BackArrow({
      (`BackCircleButton`). O `icon="close"` sobrou só para diálogos pequenos
      (RitualKit/ferramenta de dev) e segue pelado. */
   if (minimal) {
-    const nome = label ?? (isPt ? 'Voltar' : 'Back');
+    const nome = label ?? tx('Voltar', 'Back');
     return (
       <div data-back-arrow style={{ display: 'flex', justifyContent: 'flex-start', margin: '0 0 4px -10px', ...style }}>
         <button type="button" className="sm2-onb-voltar" onClick={onClick} aria-label={nome} title={nome}>
@@ -64,7 +65,7 @@ export function BackArrow({
         type="button"
         className="sm2-ora-back"
         onClick={onClick}
-        aria-label={label ?? (isPt ? 'Fechar' : 'Close')}
+        aria-label={label ?? tx('Fechar', 'Close')}
       >
         <Icon name={icon} size={24} tone="inherit" />
       </button>

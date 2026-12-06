@@ -12,6 +12,7 @@ import { ACTIVITY_CATALOG } from '../../data/activityCatalog';
 import { LIFE_AREA_LABEL, LIFE_AREAS, type CatalogItem, type LifeArea } from '../../types/activityCatalog';
 import { catalogHabitCapNotice } from '../../utils/catalogChoice';
 import { UnlockNudge } from '../UnlockNudge';
+import { tx } from '../../utils/i18n';
 
 /**
  * F4 do `docs/PLANO-CATALOGO-ATIVIDADES.md` — o `CreateModal` "vira
@@ -95,7 +96,7 @@ export function CatalogBrowserModal({ isOpen, onClose, language = 'en-US', onAdd
   };
 
   return (
-    <ModalSheet open={isOpen} onClose={onClose} onBack={pendingMindItem ? () => setPendingMindItem(null) : undefined} moldura="dono" fundoVazio language={language} title={isPt ? 'Catálogo de atividades' : 'Activity catalog'}>
+    <ModalSheet open={isOpen} onClose={onClose} onBack={pendingMindItem ? () => setPendingMindItem(null) : undefined} moldura="dono" fundoVazio language={language} title={tx('Catálogo de atividades', 'Activity catalog')}>
       <div className="sm2-nova-corpo">
       {pendingMindItem ? (
         <CatalogMindNotice
@@ -114,16 +115,16 @@ export function CatalogBrowserModal({ isOpen, onClose, language = 'en-US', onAdd
               <div style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 4 }}>
                 <Field
                   autoFocus
-                  placeholder={isPt ? 'Buscar…' : 'Search…'}
+                  placeholder={tx('Buscar…', 'Search…')}
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  aria-label={isPt ? 'Buscar no catálogo' : 'Search the catalog'}
+                  aria-label={tx('Buscar no catálogo', 'Search the catalog')}
                   style={{ flex: 1, minWidth: 0 }}
                 />
                 <button
                   type="button"
                   onClick={() => { setQuery(''); setBuscaAberta(false); }}
-                  aria-label={isPt ? 'Fechar busca' : 'Close search'}
+                  aria-label={tx('Fechar busca', 'Close search')}
                   style={lupa}
                 >
                   <Icon name="close" size={24} />
@@ -133,11 +134,11 @@ export function CatalogBrowserModal({ isOpen, onClose, language = 'en-US', onAdd
               <>
                 <div
                   role="radiogroup"
-                  aria-label={isPt ? 'Área' : 'Area'}
+                  aria-label={tx('Área', 'Area')}
                   className="sm2-scroll-x-quiet sm2-catalogo-areas"
                   style={{ flex: 1, minWidth: 0, display: 'flex', gap: 6, overflowX: 'auto' }}
                 >
-                  <Segment selected={area === 'todas'} onSelect={() => setArea('todas')} label={isPt ? 'Todas' : 'All'} />
+                  <Segment selected={area === 'todas'} onSelect={() => setArea('todas')} label={tx('Todas', 'All')} />
                   {LIFE_AREAS.map((a) => (
                     <Segment
                       key={a}
@@ -151,7 +152,7 @@ export function CatalogBrowserModal({ isOpen, onClose, language = 'en-US', onAdd
                 <button
                   type="button"
                   onClick={() => setBuscaAberta(true)}
-                  aria-label={isPt ? 'Buscar no catálogo' : 'Search the catalog'}
+                  aria-label={tx('Buscar no catálogo', 'Search the catalog')}
                   aria-expanded={false}
                   data-catalog-search
                   style={lupa}
@@ -197,20 +198,20 @@ export function CatalogBrowserModal({ isOpen, onClose, language = 'en-US', onAdd
                   </span>
                   {/* Alvo de toque ≥ 44 (QA R7): o `sm` do kit já dá 44 de altura. */}
                   <button type="button" disabled={jaTem.has(item.id) || !!avisoTeto} onClick={() => requestAdd(item)} style={{ ...sm2Button('primary', jaTem.has(item.id) || !!avisoTeto, 'sm'), padding: '0 12px' }}>
-                    {jaTem.has(item.id) ? (isPt ? 'Adicionado' : 'Added') : avisoTeto ? (isPt ? 'Limite' : 'Limit') : (isPt ? 'Adicionar' : 'Add')}
+                    {jaTem.has(item.id) ? tx('Adicionado', 'Added') : avisoTeto ? tx('Limite', 'Limit') : tx('Adicionar', 'Add')}
                   </button>
                 </div>
                 <p style={{ ...sm2Hint, margin: '4px 0 0' }}>{isPt ? item.why.pt : item.why.en}</p>
               </div>
             ))}
             {items.length === 0 && (
-              <p style={sm2Text}>{isPt ? 'Nada encontrado.' : 'Nothing found.'}</p>
+              <p style={sm2Text}>{tx('Nada encontrado.', 'Nothing found.')}</p>
             )}
           </div>
 
           <button type="button" onClick={onCreateFromScratch} style={{ ...sm2Button('outline'), width: '100%' }}>
             <Icon name="add" size={20} fill={0} tone="inherit" />
-            {isPt ? 'Criar o meu próprio hábito' : 'Create my own habit'}
+            {tx('Criar o meu próprio hábito', 'Create my own habit')}
           </button>
         </div>
       )}

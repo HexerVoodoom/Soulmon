@@ -27,6 +27,7 @@
  * quebra o build.
  */
 import type { CSSProperties } from 'react';
+import { tx } from '../../utils/i18n';
 
 const artMods =import.meta.glob('../../assets/icons/evoluir-btn.png', {
   eager: true,
@@ -60,7 +61,7 @@ export function EvolveButton({
   /** Posição (quem monta decide onde ele mora). */
   style?: CSSProperties;
 }) {
-  const label = language === 'pt-BR' ? 'Evoluir' : 'Evolve';
+  const label = tx('Evoluir', 'Evolve');
   return (
     <button
       type="button"

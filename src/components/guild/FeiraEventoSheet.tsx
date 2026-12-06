@@ -30,6 +30,7 @@ import { creditFeiraOnce, type FeiraCredit } from '../../utils/feiraCredit';
 import { markFeiraDesafioDone } from '../../utils/feiraDesafio';
 import type { PlayerDayAnchor } from '../../utils/playerDay';
 import type { Language } from '../../utils/i18n';
+import { tx } from '../../utils/i18n';
 
 export interface FeiraApi {
   get: (id: string, tz?: PlayerDayAnchor) => Promise<FeiraEvento | null>;
@@ -271,7 +272,7 @@ export function FeiraEventoSheet({ language, saveId, tz, evento: eventoIn, me, o
             {/* A imagem do inimigo no lugar do HP (dono, 23/11/2026); a barra segue no DOM só como dado (data-feira-pool), sem desenhar HP. */}
             <div data-feira-pool={Math.round(evento.bossHpPct)} role="img" aria-label={t('boss.pool')} style={{ position: 'relative', display: 'flex', justifyContent: 'center', alignItems: 'flex-start', gap: 4 }}>
               {entry && <img src={bossArt(evento.bossId) ?? ''} alt="" width={144} height={144} style={{ imageRendering: 'pixelated', display: 'block' }} data-feira-chefe-arte />}
-              <InfoTip language={language} label={isPt ? 'Como funciona o chefe' : 'How the boss works'} align="right">
+              <InfoTip language={language} label={tx('Como funciona o chefe', 'How the boss works')} align="right">
                 <span style={{ display: 'block' }} data-feira-linha>{t('boss.line', { name: bossName })}</span>
                 <span style={{ display: 'block', marginTop: 6 }}>{t('boss.level', { level: evento.level })}</span>
                 <span style={{ display: 'block', marginTop: 6 }}>{evento.canAttack ? t('boss.shared') : t('boss.today')}</span>

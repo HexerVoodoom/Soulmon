@@ -8,6 +8,7 @@ import { PixelIcon } from './PixelIcon';
 import { BitsAmount } from './BitsAmount';
 import { STATUS_ICON_ART } from '../../assets/soulmon/icones-ui/interacao';
 import { sm2Button, sm2Hint, sm2Text } from '../form/FormKit';
+import { tx } from '../../utils/i18n';
 
 /**
  * MOLDURAS DE AVATAR (R8, 04/10/2026) — o desenho e o seletor. O catálogo e as regras moram em
@@ -98,10 +99,10 @@ export function AvatarFrame({ frame, children, style, size = 32, plaque }: {
 
 /** O que a linha mostra sobre COMO se consegue a moldura (quando está trancada). */
 function howText(f: FrameDef, isPt: boolean): ReactNode {
-  if (f.origin === 'basic') return isPt ? 'De todos' : 'For everyone';
-  if (f.origin === 'rank') return isPt ? 'Pela faixa do Torneio' : 'From your Tournament tier';
+  if (f.origin === 'basic') return tx('De todos', 'For everyone');
+  if (f.origin === 'rank') return tx('Pela faixa do Torneio', 'From your Tournament tier');
   // D-62/D-80: o valor em Bits é SEMPRE o `BitsAmount` (moeda + número; "Bits" só para leitor de tela).
-  if (f.origin === 'shop') return <>{isPt ? 'Loja' : 'Shop'} · <BitsAmount value={f.price ?? 0} size={12} /></>;
+  if (f.origin === 'shop') return <>{tx('Loja', 'Shop')} · <BitsAmount value={f.price ?? 0} size={12} /></>;
   return (isPt ? f.howPt : f.howEn) ?? '';
 }
 

@@ -5,6 +5,7 @@ import { arenaLots, laboratorioLots, hallLots, sectionBuildingLabel } from '../.
 import { LISTED_QUEST_BUILDINGS, questStatus, type BuildingQuestState } from '../../utils/buildingQuests';
 import { questText } from '../../utils/buildingQuestsCopy';
 import { ClaimButton, MissionCard, type MissionEntry } from './MissionCard';
+import { tx } from '../../utils/i18n';
 
 export interface BuildingQuestsProps {
   state: BuildingQuestState | undefined;
@@ -51,7 +52,7 @@ export function buildingQuestEntries({ language, state, day, bondLevel, onClaim,
           attrs={{ 'data-building-quest': id, 'data-status': st }}
           status={status}
           title={questText(day, id, isPt)}
-          reward={isPt ? '+1 material' : '+1 material'}
+          reward={tx('+1 material', '+1 material')}
           /* Toda missão com lugar próprio NAVEGA até ele (dono, 11/10/2026) — mesmo desenho do Passeio. */
           onGo={onGo ? () => onGo(id) : undefined}
           goAttr="data-building-go"

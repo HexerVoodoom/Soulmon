@@ -37,6 +37,7 @@ import type { ReactNode } from 'react';
  */
 import { Icon } from '../ui/Icon';
 import type { Language } from '../../utils/i18n';
+import { tx } from '../../utils/i18n';
 
 interface HomeHudProps {
   language?: Language;
@@ -133,10 +134,10 @@ export function HomeHud({ language = 'en-US', focusSealed = false, leading, trai
           {focusSealed && (
             <span
               className="sm2-hud-seal"
-              title={language === 'pt-BR' ? 'Foco do dia completo' : "Today's focus complete"}
+              title={tx('Foco do dia completo', "Today's focus complete")}
             >
               <Icon name="check_circle" size={20} fill={1} tone="primary" />
-              <span>{language === 'pt-BR' ? 'foco do dia' : 'focus done'}</span>
+              <span>{tx('foco do dia', 'focus done')}</span>
             </span>
           )}
         </div>

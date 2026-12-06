@@ -4,7 +4,8 @@
  * de cada jogo com uma instância de teste (o servidor entrega, o cliente desenha, ESPERA o piso e envia a solução).
  */
 import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
-import { render, screen, cleanup, fireEvent, waitFor, act } from '@testing-library/react';
+import { screen, cleanup, fireEvent, waitFor, act } from '@testing-library/react';
+import { render } from '../../test/renderTx';
 import { FeiraEventoSheet, type FeiraApi } from './FeiraEventoSheet';
 import { GuildError } from '../../utils/community';
 import { FEIRA_TRAIL_MIN_MS, type FeiraAttack, type FeiraClaim, type FeiraEvento, type FeiraTrail } from '../../utils/feira';

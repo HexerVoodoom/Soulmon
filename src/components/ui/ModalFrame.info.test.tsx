@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, afterEach, beforeEach } from 'vitest';
-import { render, screen, cleanup, fireEvent } from '@testing-library/react';
+import { screen, cleanup, fireEvent } from '@testing-library/react';
+import { render } from '../../test/renderTx';
 import { installDomGlobals } from '../../test/renderEnv';
 import { ModalFrame } from './ModalFrame';
 import { InfoTip, ModalInfo } from './InfoTip';

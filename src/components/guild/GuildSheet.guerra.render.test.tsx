@@ -1,7 +1,8 @@
 /** @vitest-environment jsdom */
 /** D-73: o lote "guerra" da Arena abre a GUERRA direto (sala própria), sem "Go to the Clan Hall". */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, fireEvent, waitFor, cleanup } from '@testing-library/react';
+import { screen, fireEvent, waitFor, cleanup } from '@testing-library/react';
+import { render } from '../../test/renderTx';
 import { GuildSheet } from './GuildSheet';
 import { duelSide } from '../../../functions/api/_duel.js';
 

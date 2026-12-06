@@ -54,6 +54,7 @@ const CSS_INTRO = `
 
 export { introVista, marcarIntroVista, deveTocarIntro } from './introGate';
 import { marcarIntroVista } from './introGate';
+import { tx } from '../../../utils/i18n';
 
 interface Props { language: Language; onDone: () => void; paineis?: readonly (string | undefined)[] }
 
@@ -150,13 +151,13 @@ export function IntroCinematica({ language, onDone, paineis = PAINEIS }: Props) 
       </p>}
       {globalLigado && (
         <button type="button" data-testid="intro-som" aria-pressed={som} onClick={alternarSom}
-          aria-label={som ? (isPt ? 'Desligar o som' : 'Turn sound off') : (isPt ? 'Ligar o som' : 'Turn sound on')}
+          aria-label={som ? tx('Desligar o som', 'Turn sound off') : tx('Ligar o som', 'Turn sound on')}
           style={{ position: 'absolute', top: 16, left: 16, background: 'transparent', color: '#fff', border: '1px solid #fff8', borderRadius: 8, padding: '8px 12px', cursor: 'pointer', opacity: 0.85, font: '18px/1 system-ui, sans-serif' }}>
           {som ? '🔊' : '🔇'}
         </button>
       )}
       <button type="button" data-testid="intro-pular" className="sm2-visor sm2-pular" onClick={fim}>
-        {isPt ? 'Pular' : 'Skip'}
+        {tx('Pular', 'Skip')}
       </button>
     </div>
   );

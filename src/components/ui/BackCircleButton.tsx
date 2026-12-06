@@ -2,6 +2,7 @@ import { useRef, type CSSProperties } from 'react';
 import { useBackDimmed } from '../../utils/modalDepth';
 import { NavGlyph } from './NavGlyphs';
 import { PixelIcon } from './PixelIcon';
+import { tx } from '../../utils/i18n';
 
 /**
  * `BackCircleButton` — o VOLTAR PADRÃO de toda tela cheia (rodada 6, L2):
@@ -25,7 +26,7 @@ export function BackCircleButton({ onClick, label, language, overScene = false, 
   icon?: 'arrow_back' | 'map';
   style?: CSSProperties;
 } & Record<`data-${string}`, string | boolean | undefined>) {
-  const name = label ?? (language === 'pt-BR' ? 'Voltar' : 'Back');
+  const name = label ?? tx('Voltar', 'Back');
   const ref = useRef<HTMLButtonElement>(null);
   const dimmed = useBackDimmed(ref);
   return (

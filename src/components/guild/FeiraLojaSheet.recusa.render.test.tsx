@@ -4,7 +4,8 @@
  * ia recusar (material no teto; prato sem saldo), a folha NÃO chama o servidor — a oferta continua. §373: o Bit de Crédito paga o prato.
  */
 import { describe, it, expect, afterEach, vi } from 'vitest';
-import { render, screen, cleanup, fireEvent, waitFor } from '@testing-library/react';
+import { screen, cleanup, fireEvent, waitFor } from '@testing-library/react';
+import { render } from '../../test/renderTx';
 import { FeiraLojaSheet } from './FeiraLojaSheet';
 import { MATERIAL_CAP } from '../../utils/buildingQuests';
 import type { FeiraLoja } from '../../utils/feiraLoja';
