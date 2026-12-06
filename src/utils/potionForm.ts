@@ -112,6 +112,7 @@ export function potionDrawFailText(reason: string, isPt: boolean): string {
     budget: ['O ateliê está descansando. Tente mais tarde.', 'The studio is resting. Try later.'],
     pending: ['O desenho ainda está sendo feito. Use a poção de novo em alguns minutos.', 'The drawing is still in progress. Use the potion again in a few minutes.'],
     'paid-required': ['Desenhar uma forma nova pede a conta completa.', 'Drawing a new form needs the full account.'],
+    timeout: ['Está demorando mais que o normal. Tente voltar em breve.', "It's taking longer than usual. Try coming back soon."],
     busy: ['Outro desenho está em andamento. Tente em instantes.', 'Another drawing is in progress. Try again shortly.'],
   };
   const m = t[reason]?.[isPt ? 0 : 1] ?? tx('A arte não saiu desta vez.', 'The art did not come out this time.');

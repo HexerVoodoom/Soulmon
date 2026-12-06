@@ -101,7 +101,7 @@ export interface SpriteGenerationStatus {
 }
 
 /** Teto da espera da cena da poção: passado isto a cena fecha com o aviso sem culpa e a poção fica (o cristal da evolução nunca pode ficar pendurado). */
-export const POCAO_TIMEOUT_MS = 90_000;
+export const POCAO_TIMEOUT_MS = 7 * 60_000;
 
 export function useSpriteGeneration(args: UseSpriteGenerationArgs): SpriteGenerationStatus {
   const { trigger, library, updateLibrary, stages, dayKey, busy, enabled, newborn } = args;
@@ -285,15 +285,16 @@ export function useSpriteGeneration(args: UseSpriteGenerationArgs): SpriteGenera
 
   const potion = useCallback(async (formKey: string, stage: CreatureStage, referencia?: string) => {
     if (running.current) return { reason: 'busy' };
+    const limite = AbortSignal.timeout?.(POCAO_TIMEOUT_MS);
     running.current = true;
     setGenerating([formKey]);
     try {
       const { image, provider } = await requestSprite(stage.imagePrompt, {
-        promptFallback: stage.imagePromptFallback, formId: formKey, referenceImageUrls: referencia ? [referencia] : undefined, pocao: true, signal: AbortSignal.timeout?.(POCAO_TIMEOUT_MS),
+        promptFallback: stage.imagePromptFallback, formId: formKey, referenceImageUrls: referencia ? [referencia] : undefined, pocao: true, signal: limite,
       });
       return { entry: { url: image, formId: formKey, provider, at: Date.now() } };
     } catch (err) {
-      const reason = err instanceof SpriteGenError ? err.reason : 'error';
+      const reason = limite?.aborted ? 'timeout' : err instanceof SpriteGenError ? err.reason : 'error';
       if (reason === 'form-cap' || reason === 'lifetime-cap') updateLibrary(prev => recordFailure(prev, formKey, reason));
       return { reason };
     } finally {
