@@ -3,6 +3,7 @@ import type { Language } from '../utils/i18n';
 import { Icon } from './ui/Icon';
 import { ModalSheet, SM2_SHADOW_CARD, sm2Button, sm2Hint } from './form/FormKit';
 import { PixelSegmentedBar } from './pixel/PixelKit';
+import { tx } from '../utils/i18n';
 import {
   effortOf,
   daysStale,
@@ -143,7 +144,7 @@ export function TriagePile({ open, tasks, language, onResolve, onClose, petSprit
     : `${doneCount} of ${total} decided`;
 
   return (
-    <ModalSheet open moldura="dono" fundoVazio title={isPt ? 'Arrumar a pilha' : 'Tidy the pile'} onClose={onClose} language={language}>
+    <ModalSheet open moldura="dono" fundoVazio title={tx('Arrumar a pilha', 'Tidy the pile')} onClose={onClose} language={language}>
       <div className="sm2-nova-corpo">
       {/* Progresso — barra que só enche. Nada aqui mede o tamanho da culpa. */}
       {total > 0 && (
@@ -158,9 +159,9 @@ export function TriagePile({ open, tasks, language, onResolve, onClose, petSprit
           />
           <span style={sm2Hint}>
             <span className="sm2-num">{doneCount}</span>
-            {isPt ? ' de ' : ' of '}
+            {tx(' de ', ' of ')}
             <span className="sm2-num">{total}</span>
-            {isPt ? ' decididas' : ' decided'}
+            {tx(' decididas', ' decided')}
           </span>
         </div>
       )}
@@ -220,18 +221,16 @@ function TriageCard({
   return (
     <div style={card}>
       {/* A carta. Sem vermelho, sem exclamação, sem "atrasada!". */}
-      <p style={h3}>{task.name || (isPt ? 'Tarefa sem nome' : 'Untitled task')}</p>
+      <p style={h3}>{task.name || tx('Tarefa sem nome', 'Untitled task')}</p>
       <p className="sm2-num" style={sm2Hint}>{facts.join(' · ')}</p>
 
       <p style={{ margin: 0, fontFamily: 'var(--sm2-font-text)', fontSize: 'var(--sm2-text-sm)', lineHeight: 'var(--sm2-leading-body)', color: 'var(--sm2-muted)' }}>
-        {isPt
-          ? 'Onde ela vive agora? Qualquer resposta serve — inclusive nenhuma.'
-          : 'Where does it live now? Any answer works — including none.'}
+        {tx('Onde ela vive agora? Qualquer resposta serve — inclusive nenhuma.', 'Where does it live now? Any answer works — including none.')}
       </p>
 
       {/* Quatro ações do MESMO tamanho, todas `outline` (D-A5). Deixar pra lá
           não é castigo. */}
-      <div role="group" aria-label={isPt ? 'Decidir' : 'Decide'} style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 8 }}>
+      <div role="group" aria-label={tx('Decidir', 'Decide')} style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 8 }}>
         {ACTIONS.map(a => (
           <button
             key={a.action}
@@ -276,14 +275,12 @@ function TriageDone({ isPt, decided, petSprite }: { isPt: boolean; decided: numb
       </span>
       <p style={h3}>
         {nothingToDo
-          ? isPt ? 'A pilha já estava arrumada' : 'The pile was already tidy'
-          : isPt ? 'Pilha arrumada!' : 'Pile tidied!'}
+          ? tx('A pilha já estava arrumada', 'The pile was already tidy')
+          : tx('Pilha arrumada!', 'Pile tidied!')}
       </p>
       <p style={sm2Hint}>
         {nothingToDo
-          ? isPt
-            ? 'Nada parado por aqui hoje. Seu Soulmon aproveitou pra cochilar.'
-            : 'Nothing stuck here today. Your Soulmon took a nap instead.'
+          ? tx('Nada parado por aqui hoje. Seu Soulmon aproveitou pra cochilar.', 'Nothing stuck here today. Your Soulmon took a nap instead.')
           : isPt
             ? `Você decidiu ${decided} ${decided === 1 ? 'coisa' : 'coisas'}. Decidir o que NÃO fazer também é planejar — e é isso que alivia a cabeça.`
             : `You decided on ${decided} ${decided === 1 ? 'item' : 'items'}. Deciding what NOT to do is planning too — and that's what lightens the load.`}

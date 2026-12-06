@@ -7,6 +7,7 @@ import { SCENE_FOUND_X, SCENE_GROUND_Y, SCENE_PLAYER_X, SCENE_RATIO, panOffsetPx
 import { dexElementName } from './ElementDex';
 import type { AdventureFind } from '../utils/adventure';
 import type { Language } from '../utils/i18n';
+import { tx } from '../utils/i18n';
 
 /**
  * A CENA DO PASSEIO em tela cheia (pedido do dono, 05/11/2026). Substitui a folha "Da aventura de ontem" quando houve Passeio:
@@ -108,7 +109,7 @@ export function StrollScene({ regionId, bgId, playerSprite, adventure, adventure
     if (discovery && !discovered.current) { discovered.current = true; onDiscover(discovery.key); }
     setPhase('pan-back');
   };
-  const title = isPt ? 'Passeio' : 'Stroll';
+  const title = tx('Passeio', 'Stroll');
 
   return (
     <div data-stroll-scene data-phase={phase} data-region={regionId} data-scene-art={art ? 'painted' : 'fallback'}
@@ -122,7 +123,7 @@ export function StrollScene({ regionId, bgId, playerSprite, adventure, adventure
             <div style={{ position: 'absolute', left: '50%', top: 0, width: '50%', height: '100%', background: `${fallback} center bottom / cover no-repeat`, transform: 'scaleX(-1)' }} />
           </>
         )}
-        <ScenePet src={playerSprite} xPct={SCENE_PLAYER_X} size={petSize} trackH={trackH} label={isPt ? 'Seu Soulmon' : 'Your Soulmon'} data-scene-pet="player" />
+        <ScenePet src={playerSprite} xPct={SCENE_PLAYER_X} size={petSize} trackH={trackH} label={tx('Seu Soulmon', 'Your Soulmon')} data-scene-pet="player" />
         {discovery && <ScenePet src={discovery.sprite} xPct={SCENE_FOUND_X} size={petSize} trackH={trackH} label={discovery.name} data-scene-pet="found" />}
       </div>
 
@@ -137,16 +138,16 @@ export function StrollScene({ regionId, bgId, playerSprite, adventure, adventure
 
       {phase === 'notice' && (
         <div data-scene-card="notice" role="status" style={topCard}>
-          <p style={{ ...sm2Text, margin: 0, fontWeight: 600 }}>{isPt ? 'Espera… tem alguma coisa ali.' : 'Wait… there is something over there.'}</p>
+          <p style={{ ...sm2Text, margin: 0, fontWeight: 600 }}>{tx('Espera… tem alguma coisa ali.', 'Wait… there is something over there.')}</p>
         </div>
       )}
 
       {phase === 'found' && discovery && (
         <div data-scene-card="found" role="status" style={topCard}>
-          <p style={{ ...sm2Hint, margin: 0 }}>{isPt ? 'Um novo Soulmon foi descoberto!' : 'A new Soulmon was discovered!'}</p>
+          <p style={{ ...sm2Hint, margin: 0 }}>{tx('Um novo Soulmon foi descoberto!', 'A new Soulmon was discovered!')}</p>
           <p data-scene-found-name style={{ ...sm2Text, margin: 0, fontWeight: 600 }}>{discovery.name}</p>
           <p style={{ ...sm2Hint, margin: 0 }}>
-            {dexElementName(discovery.element, isPt) ?? discovery.element}{' · '}{isPt ? 'Entrou no Drive.' : 'Added to the Drive.'}
+            {dexElementName(discovery.element, isPt) ?? discovery.element}{' · '}{tx('Entrou no Drive.', 'Added to the Drive.')}
           </p>
         </div>
       )}
@@ -155,19 +156,19 @@ export function StrollScene({ regionId, bgId, playerSprite, adventure, adventure
         <div data-scene-dock style={dock}>
           {phase === 'intro' && (
             <button type="button" data-scene-next="intro" autoFocus onClick={goOnFromIntro} style={{ ...sm2Button('primary'), width: '100%' }}>
-              {discovery ? (isPt ? 'Continuar' : 'Continue') : finishLabel}
+              {discovery ? tx('Continuar', 'Continue') : finishLabel}
             </button>
           )}
           {phase === 'notice' && (
             <button type="button" data-scene-next="notice" autoFocus onClick={() => setPhase('pan-out')} style={{ ...sm2Button('primary'), width: '100%' }}>
-              {isPt ? 'Olhar' : 'Look'}
+              {tx('Olhar', 'Look')}
             </button>
           )}
           {phase === 'found' && discovery && (
             <button type="button" data-scene-next="found" autoFocus onClick={confirmDiscovery} style={{ ...sm2Button('primary'), width: '100%' }}>OK</button>
           )}
           {phase === 'back' && (
-            <button type="button" data-scene-next="back" autoFocus onClick={onGoHome ?? onFinish} style={{ ...sm2Button('primary'), width: '100%' }}>{isPt ? 'Voltar para casa' : 'Back home'}</button>
+            <button type="button" data-scene-next="back" autoFocus onClick={onGoHome ?? onFinish} style={{ ...sm2Button('primary'), width: '100%' }}>{tx('Voltar para casa', 'Back home')}</button>
           )}
         </div>
       )}

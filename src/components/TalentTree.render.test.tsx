@@ -4,7 +4,8 @@
  * sem Provider (nada), arte ausente (fallback de texto) e save hostil (o vetor inválido nunca aparece).
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, act, fireEvent, cleanup } from '@testing-library/react';
+import { screen, act, fireEvent, cleanup } from '@testing-library/react';
+import { render } from '../test/renderTx';
 import { installDomGlobals } from '../test/renderEnv';
 import { GameStateProvider, useGameState } from '../contexts/GameStateContext';
 import { STORAGE_KEYS } from '../utils/storageKeys';

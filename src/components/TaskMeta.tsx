@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react';
 import type { Language } from '../utils/i18n';
 import { Icon } from './ui/Icon';
 import { formatarData, localeAtivo } from '../utils/formato';
+import { tx } from '../utils/i18n';
 import {
   effortOf,
   isHaunted,
@@ -152,9 +153,7 @@ export function TaskMeta({ task, now, language, onPostponeNudge, hideDefaultEffo
           }}
           title={
             nudge
-              ? isPt
-                ? 'Quer decompor, encolher ou deixar pra lá?'
-                : 'Want to split it, shrink it, or let it go?'
+              ? tx('Quer decompor, encolher ou deixar pra lá?', 'Want to split it, shrink it, or let it go?')
               : undefined
           }
         >
@@ -183,16 +182,14 @@ export function TaskMeta({ task, now, language, onPostponeNudge, hideDefaultEffo
           style={{ ...sm2Tag, color: 'var(--sm2-gold-ink)' }}
           title={
             overdue
-              ? isPt
-                ? 'Venceu e continua aqui. Concluir dá bônus de alívio.'
-                : 'Past due and still here. Finishing it gives a relief bonus.'
+              ? tx('Venceu e continua aqui. Concluir dá bônus de alívio.', 'Past due and still here. Finishing it gives a relief bonus.')
               : isPt
                 ? `Parada há ${stale} dias. Concluir dá bônus de alívio.`
                 : `Idle for ${stale} days. Finishing it gives a relief bonus.`
           }
         >
           <Icon name="visibility" size={20} fill={1} tone="gold" />
-          {isPt ? 'assombrada · +alívio' : 'haunted · +relief'}
+          {tx('assombrada · +alívio', 'haunted · +relief')}
         </span>
       )}
     </div>

@@ -47,7 +47,7 @@
  */
 import { lazy, Suspense, useMemo, type ReactNode } from 'react';
 import { ActivityCategory } from '../types/attributes';
-import { useTranslation, Language } from '../utils/i18n';
+import { useTranslation, Language, tx } from '../utils/i18n';
 import { getPassive } from '../utils/passives';
 import { PixelIcon } from './ui/PixelIcon';
 import { categoryIconArt } from '../assets/soulmon/icons/categories';
@@ -265,24 +265,20 @@ export function StatsPage({
       {/* ─────────────── A leitura dominante: o Vínculo ─────────────── */}
       <section className="sm2-stats-card" style={{ gap: 4 }} aria-labelledby="sm2-bond-title">
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-          <p className="sm2-stats-lab">{isPt ? 'Vínculo' : 'Bond'}</p>
+          <p className="sm2-stats-lab">{tx('Vínculo', 'Bond')}</p>
           {/* I13 (02/10/2026): a frase de regra do vínculo mora atrás do "?". */}
-          <InfoTip language={language} label={isPt ? 'Como funcionam as estatísticas' : 'How the stats work'} align="right" style={{ minHeight: 24 }}>
-            <InfoTipSection title={isPt ? 'Vínculo' : 'Bond'}>
-              {isPt
-                ? 'Ele só sobe. Cuidar de você é o que aproxima vocês dois — nada aqui desce, nunca.'
-                : 'It only goes up. Caring for yourself is what brings you two closer — nothing here ever drops.'}
+          <InfoTip language={language} label={tx('Como funcionam as estatísticas', 'How the stats work')} align="right" style={{ minHeight: 24 }}>
+            <InfoTipSection title={tx('Vínculo', 'Bond')}>
+              {tx('Ele só sobe. Cuidar de você é o que aproxima vocês dois — nada aqui desce, nunca.', 'It only goes up. Caring for yourself is what brings you two closer — nothing here ever drops.')}
             </InfoTipSection>
-            <InfoTipSection title={isPt ? 'Estação' : 'Season'} last>
-              {isPt
-                ? 'Um caminho basta — nunca os três.'
-                : 'One path is enough — never all three.'}
+            <InfoTipSection title={tx('Estação', 'Season')} last>
+              {tx('Um caminho basta — nunca os três.', 'One path is enough — never all three.')}
             </InfoTipSection>
           </InfoTip>
         </div>
         {/* A PALAVRA vem primeiro (Cinzel 24); o número é a legenda dela. */}
         <h2 id="sm2-bond-title" className="sm2-stats-word">
-          {title ?? (isPt ? 'Recém-chegados' : 'Just met')}
+          {title ?? tx('Recém-chegados', 'Just met')}
         </h2>
         {!hideMetrics && (
           <p className="sm2-stats-s sm2-num">
@@ -299,7 +295,7 @@ export function StatsPage({
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={pct}
-            aria-label={isPt ? 'Progresso até o próximo nível de vínculo' : 'Progress to the next bond level'}
+            aria-label={tx('Progresso até o próximo nível de vínculo', 'Progress to the next bond level')}
             className="sm2-kit-meter"
             style={{ marginTop: 8 }}
           >
@@ -321,7 +317,7 @@ export function StatsPage({
       {/* ─────────────── Quem ele é ─────────────── */}
       {passive && (
         <section className="sm2-stats-card">
-          <CardHead icon="psychology">{isPt ? 'Quem é o seu Soulmon' : 'Who they are'}</CardHead>
+          <CardHead icon="psychology">{tx('Quem é o seu Soulmon', 'Who they are')}</CardHead>
           {passive && traitRow(
             PASSIVE_ICON[passive.id] ?? 'auto_awesome',
             isPt ? passive.namePt : passive.nameEn,
@@ -333,7 +329,7 @@ export function StatsPage({
 
       {/* ─────────────── A jornada: UM cartão contínuo ─────────────── */}
       <section className="sm2-stats-card">
-        <CardHead icon="auto_awesome">{isPt ? 'A jornada' : 'The journey'}</CardHead>
+        <CardHead icon="auto_awesome">{tx('A jornada', 'The journey')}</CardHead>
 
         {/* O ÚNICO contador que governa alguma coisa: dias completos alimentam
             a evolução (`perfectDays`). Por isso ele é número, e sozinho —
@@ -341,7 +337,7 @@ export function StatsPage({
         {!hideMetrics && (
           <div className="sm2-stats-count">
             <span className="sm2-stats-word sm2-num">{streakDays}</span>
-            <span className="sm2-stats-s">{isPt ? 'dias completos até aqui' : 'complete days so far'}</span>
+            <span className="sm2-stats-s">{tx('dias completos até aqui', 'complete days so far')}</span>
           </div>
         )}
 
@@ -380,13 +376,13 @@ export function StatsPage({
 
         {!hideMetrics && feitos.length > 0 && (
           <p className="sm2-stats-s sm2-num">
-            {isPt ? 'Vocês também ' : 'You two also '}{feitos.join(', ')}.
+            {tx('Vocês também ', 'You two also ')}{feitos.join(', ')}.
           </p>
         )}
 
         {journey?.soulGoal && (
           <p className="sm2-stats-s" style={{ fontStyle: 'italic' }}>
-            {isPt ? 'Começou por: ' : 'Started for: '}“{journey.soulGoal}”
+            {tx('Começou por: ', 'Started for: ')}“{journey.soulGoal}”
           </p>
         )}
       </section>
@@ -408,7 +404,7 @@ export function StatsPage({
         const temMedalha = status.earned || (status.season && (season.state?.earnedMedals?.length ?? 0) > 0);
         return (
           <section className="sm2-stats-card">
-            <CardHead icon="calendar_month">{isPt ? 'A estação' : 'The season'}</CardHead>
+            <CardHead icon="calendar_month">{tx('A estação', 'The season')}</CardHead>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
               <p className="sm2-stats-t">{seasonLabel(win, isPt ? 'pt-BR' : 'en-US')}</p>
             </div>
@@ -428,9 +424,9 @@ export function StatsPage({
               <p className="sm2-stats-t sm2-stats-medals sm2-num">
                 <Icon name="military_tech" size={20} fill={1} tone="gold" />
                 <span>
-                  {isPt ? 'Medalhas guardadas: ' : 'Medals kept: '}
+                  {tx('Medalhas guardadas: ', 'Medals kept: ')}
                   {medalhas}
-                  {isPt ? ' — para sempre.' : ' — forever.'}
+                  {tx(' — para sempre.', ' — forever.')}
                 </span>
               </p>
             )}
@@ -440,12 +436,10 @@ export function StatsPage({
 
       {/* ─────────────── O que você mais repete ─────────────── */}
       <section className="sm2-stats-card">
-        <CardHead icon="event_repeat">{isPt ? 'O que você mais repete' : 'What you repeat most'}</CardHead>
+        <CardHead icon="event_repeat">{tx('O que você mais repete', 'What you repeat most')}</CardHead>
         {topRepeated.length === 0 ? (
           <p className="sm2-stats-s">
-            {isPt
-              ? 'Nada concluído ainda. A primeira vez já aparece aqui.'
-              : 'Nothing finished yet. The very first one shows up here.'}
+            {tx('Nada concluído ainda. A primeira vez já aparece aqui.', 'Nothing finished yet. The very first one shows up here.')}
           </p>
         ) : (
           <ul className="sm2-stats-lst">
@@ -469,10 +463,10 @@ export function StatsPage({
 
       {/* ─────────────── Últimas conclusões ─────────────── */}
       <section className="sm2-stats-card">
-        <CardHead icon="task_alt">{isPt ? 'Últimas conclusões' : 'Latest completions'}</CardHead>
+        <CardHead icon="task_alt">{tx('Últimas conclusões', 'Latest completions')}</CardHead>
         {recent.length === 0 ? (
           <p className="sm2-stats-s">
-            {isPt ? 'O histórico começa na sua próxima conclusão.' : 'History starts at your next completion.'}
+            {tx('O histórico começa na sua próxima conclusão.', 'History starts at your next completion.')}
           </p>
         ) : (
           <ul className="sm2-stats-lst">
