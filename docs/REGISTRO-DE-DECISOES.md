@@ -7479,3 +7479,6 @@ Frase do resultado (sem o nome do rival na vitória) e "Recompensa: {n} de seiva
 - **Tempo real PRECISA DE PLAYTEST**: alvo = nível 3 de todas em ~1 ano jogando todo dia; as estimativas são de modelo (21 energia/dia), não medidas. `rift-depth` e o Drive completo dependem da parede da Fenda.
 - `dreams` (cortada pelo dono) e `rank-climb` ficam fora. Contadores novos são vitalícios (não zeram no reset geral, exceto o recorde de andar, que o reset já zera).
 - Sem emblema de arte ainda (`EMBLEMAS_SEM_ARTE`): a grade cai no rótulo.
+
+## §P5-CONQUISTA-NOITES (06/12/2026, S45)
+- Substituta de `dreams` (cortada): `rest-nights` 30/100/300, Bits ×1/×2/×3, cosmético no nível 3 noutro PR. Contador vitalício `rest.nightsTotal` (`restWindow.ts`): +1 por manhã dormida DENTRO da janela, idempotente pelo dayKey da manhã; `nights` poda em 30, o contador não. Save antigo sem o campo: piso = noites `onTime` do histórico (`nightsTotalOf`); `hydrateRest` preserva o campo. O servidor não valida `rest` (sem paridade). Tempo real precisa de playtest (alvo ~1 ano diário).

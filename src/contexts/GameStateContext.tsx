@@ -1291,6 +1291,8 @@ export function hydrateRest(v: unknown, anchor?: PlayerDayAnchor): RestState {
     windowConfirmed: raw.windowConfirmed === true,
     // D-37: dia do último bônus de energia da manhã (teto 1x/dia, no save).
     ...(typeof raw.nightBonusDay === 'string' && raw.nightBonusDay ? { nightBonusDay: raw.nightBonusDay } : {}),
+    // S45: contador vitalício de noites na janela; lixo/ausente = sem campo (cai no piso de `nightsTotalOf`).
+    ...(typeof raw.nightsTotal === 'number' && Number.isFinite(raw.nightsTotal) && raw.nightsTotal > 0 ? { nightsTotal: Math.min(100000, Math.floor(raw.nightsTotal)) } : {}),
     // A âncora do load VENCE a que veio no save do `rest`: a do `GameState` é a
     // resolvida (e é ela que persiste), e ter duas discordando dentro do mesmo
     // save seria pior que não ter nenhuma.
