@@ -6,6 +6,9 @@ import { onRequestPost } from './review-soulmon.js';
 import { STATUS, REVIEW_LIMITS, readReport } from './_spriteReview.js';
 import { teamEmail, TEAM_PREFIX } from './_reviewTeam.js';
 import { reviewCopy } from '../../src/components/ReviewSoulmonRow';
+import { setTxLanguage } from '../../src/utils/i18n';
+// tx() lê o idioma global: acompanha o idioma pedido a cada chamada
+const copy = (l) => { setTxLanguage(l === 'pt-BR' ? 'pt-BR' : 'en-US'); return reviewCopy(l); };
 
 const SAVE = 'abcdefgh12345678abcdefgh';
 const FORM = 'ultimate-power@sabbat';
@@ -152,12 +155,12 @@ describe('escalada para a equipe', () => {
 
 describe('textos da UI (sem prometer correcao automatica)', () => {
   it('a linha do Help pede aviso e promete so verificar, em PT e EN', () => {
-    expect(reviewCopy('pt-BR').hint).toBe('Se o desenho tiver um problema, nos avise. Vamos verificar para você.');
-    expect(reviewCopy('en').hint).toBe("If the drawing has a problem, let us know. We'll check it for you.");
-    for (const l of ['pt-BR', 'en']) expect(reviewCopy(l).hint).not.toMatch(/automatic|sozinhos|automaticamente/i);
+    expect(copy('pt-BR').hint).toBe('Se o desenho tiver um problema, nos avise. Vamos verificar para você.');
+    expect(copy('en').hint).toBe("If the drawing has a problem, let us know. We'll check it for you.");
+    for (const l of ['pt-BR', 'en']) expect(copy(l).hint).not.toMatch(/automatic|sozinhos|automaticamente/i);
   });
   it('estado de equipe: "em analise" em PT e EN', () => {
-    expect(reviewCopy('pt-BR').sentToTeam).toBe('Em análise: nossa equipe vai olhar o seu Soulmon');
-    expect(reviewCopy('en').sentToTeam).toBe('Under review: our team will look at your Soulmon');
+    expect(copy('pt-BR').sentToTeam).toBe('Em análise: nossa equipe vai olhar o seu Soulmon');
+    expect(copy('en').sentToTeam).toBe('Under review: our team will look at your Soulmon');
   });
 });

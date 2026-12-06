@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect } from 'vitest';
-import { render } from '@testing-library/react';
+import { render } from '../test/renderTx';
 import { RankingList } from './RankingList';
 
 const mk = (n: number, meAt = -1) => Array.from({ length: n }, (_, i) => ({ rank: i + 1, name: `P${i + 1}`, score: 1000 - i, me: i + 1 === meAt }));

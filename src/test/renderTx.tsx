@@ -10,5 +10,12 @@ const achar = (n: ReactNode, d = 0): string | undefined => {
   if (p.language === undefined && typeof p.isPt === 'boolean') return p.isPt ? 'pt-BR' : 'en-US';
   return p.language ?? (Array.isArray(p.children) ? p.children : [p.children]).map(c => achar(c, d + 1)).find(Boolean);
 };
-export const render: typeof rtlRender = ((ui: ReactElement, o?: object) => { const l = achar(ui); if (l) setTxLanguage(l === 'pt-BR' ? 'pt-BR' : 'en-US'); return rtlRender(ui, o); }) as typeof rtlRender;
+const sync = (ui: ReactNode) => { const l = achar(ui); if (l) setTxLanguage(l === 'pt-BR' ? 'pt-BR' : 'en-US'); };
+export const render: typeof rtlRender = ((ui: ReactElement, o?: object) => {
+  sync(ui);
+  const r = rtlRender(ui, o);
+  const re = r.rerender;
+  r.rerender = (next: ReactNode) => { sync(next); re(next); };
+  return r;
+}) as typeof rtlRender;
 afterEach(() => setTxLanguage('en-US'));

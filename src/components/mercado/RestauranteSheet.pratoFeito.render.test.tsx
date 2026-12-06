@@ -4,7 +4,8 @@
  * igual ao da poção criada; dois pratos seguidos agrupam em UM modal; usar da pastinha respeita a regra única (`specialItemUse`).
  */
 import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
-import { render, cleanup, fireEvent, screen, act } from '@testing-library/react';
+import { cleanup, fireEvent, screen, act } from '@testing-library/react';
+import { render } from '../../test/renderTx';
 
 import { installDomGlobals } from '../../test/renderEnv';
 import type { CookState } from '../../utils/restaurant';
