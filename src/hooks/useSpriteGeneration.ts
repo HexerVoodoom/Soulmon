@@ -82,6 +82,8 @@ export interface UseSpriteGenerationArgs {
    * e devolve QUANDO a próxima tentativa é permitida (epoch ms); o hook reavalia nesse momento.
    */
   onCrystalFailure?: (formId: string, kind: string) => number;
+  /** A forma-destino do cristal chegou (apaga o relato de falha do protocolo interno). */
+  onCrystalSuccess?: (formId: string) => void;
   /** Epoch ms antes do qual a forma do cristal NÃO deve ser pedida de novo (persistido no cristal). */
   crystalRetryAt?: number;
 }
@@ -210,6 +212,7 @@ export function useSpriteGeneration(args: UseSpriteGenerationArgs): SpriteGenera
           // arte chega — antes só zerava no fim do lote inteiro e o nó ficava
           // "carregando" com o sprite já pronto.
           setGenerating(prev => prev.filter(id => id !== formId));
+          if (cristalDe && formId === cristalDe) argsRef.current.onCrystalSuccess?.(formId);
           // A troca do rosto da forma ATUAL é sempre do jogador (§2.3.1) —
           // exceto no nascimento, onde ainda não há história a proteger.
           const éAtual = formId === argsRef.current.trigger.evolutionStage;
