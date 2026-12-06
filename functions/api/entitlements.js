@@ -64,6 +64,7 @@
 import {
   VALID_ID, publicView, spendCredits, grantAdReward, auditRefunds,
   grantCourtesy, COURTESY_PROVIDER, resetSpriteLifetimeOnRebirth, readEntitlement, comEntitlementLegivel } from './_entitlements.js';
+import { claimConquistaCreditos } from './_conquistaCreditos.js';
 import { garantirVitalicio } from './_betaTester.js';
 import { authorizeSaveAccess, authStatus } from './_auth.js';
 import { isPlayPurchaseVoided, isSteamPurchaseVoided, isSteamOwnershipVoided } from './_billing.js';
@@ -344,6 +345,16 @@ async function onRequestPostBruto({ request, env }) {
     }
     log('flask-buy', saveId, { price: FLASK_PRICE, admin });
     return json({ ok: true, qty: 1, price: FLASK_PRICE, ...view(ent) });
+  }
+
+  if (action === 'claim-conquista') {
+    // CRÉDITOS POR CONQUISTA (`_conquistaCreditos.js`): o corpo só diz QUAL conquista; abrir, valor, idempotência e teto são do servidor.
+    // O admin não recebe (conta de teste do dono não infla o extrato).
+    if (admin) return json({ ok: false, reason: 'admin' }, 403);
+    const r = await claimConquistaCreditos(env, saveId, body?.key);
+    if (!r.ok) { log('conquista-credits.refused', saveId, { reason: r.reason }); return json({ ok: false, reason: r.reason }, r.status); }
+    if (r.granted) log('conquista-credits', saveId, { key: body.key, amount: r.amount });
+    return json({ ok: true, granted: r.granted, amount: r.amount, ...(r.duplicate ? { duplicate: true } : {}), ...view(r.ent) });
   }
 
   if (action === 'buy-recovery') {
