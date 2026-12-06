@@ -5,7 +5,8 @@
  * BASE (Sombra); a Sabá é Sabá; Harmonia é Fada. Teste de TELA: clica "Trocar forma"/"Equipar" no modal e confere o elemento exibido.
  */
 import { useState } from 'react';
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, afterEach, beforeEach } from 'vitest';
+import { setTxLanguage } from '../utils/i18n';
 import { screen, fireEvent, within } from '@testing-library/react';
 import { renderWithCss } from '../test/renderEnv';
 import { EvolutionPath } from './EvolutionPath';
@@ -60,6 +61,9 @@ function Harness() {
   );
 }
 const el = () => petElementOf(atual as never);
+
+beforeEach(() => setTxLanguage('pt-BR'));
+afterEach(() => setTxLanguage('en-US'));
 
 describe('save real do dono: original = Sombra, Sabá = Sabá, Harmonia = Fada', () => {
   it('Trocar forma original → Equipar Sabá → Equipar original, conferindo o elemento a cada passo', () => {

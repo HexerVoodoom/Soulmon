@@ -57,6 +57,7 @@ import { PlayerName } from './ui/PlayerName';
 import type { PlayerSearchHit } from '../utils/playerSearch';
 import { useRequireAwake } from './WakeToEnter';
 import { formatarData, localeAtivo } from '../utils/formato';
+import { tx } from '../utils/i18n';
 
 const FriendTraining = lazy(() => import('./FriendTraining').then(m => ({ default: m.FriendTraining })));
 
@@ -120,7 +121,7 @@ const MAX_FRIENDS = 20;
  */
 const amigoNaoResolvido = (id: string, isPt: boolean): LibraryEntry => ({
   id,
-  name: isPt ? 'Amigo (não carregou)' : "Friend (didn't load)",
+  name: tx('Amigo (não carregou)', "Friend (didn't load)"),
   petName: '', stage: 'rookie', unlockedStages: [],
   pvpEnabled: false, daysPlaying: 0,
   unresolved: true,
@@ -359,7 +360,7 @@ export function LibraryPage({ saveId, friends, canGiftToday = false, onFriendsCh
       });
       setAddMsg(decline ? null : (isPt ? `${inv.name} agora é seu amigo.` : `${inv.name} is now your friend.`));
     } catch {
-      setActionError(isPt ? 'Não deu para responder ao convite agora. Tente de novo.' : "Couldn't answer that invite right now. Try again.");
+      setActionError(tx('Não deu para responder ao convite agora. Tente de novo.', "Couldn't answer that invite right now. Try again."));
     } finally {
       setBusyId(null);
     }
@@ -376,7 +377,7 @@ export function LibraryPage({ saveId, friends, canGiftToday = false, onFriendsCh
     } catch (err) {
       const isFriend = friends.includes(p.id);
       setActionError(isFriend
-        ? (isPt ? 'Não deu para mudar a amizade agora. Tente de novo.' : "Couldn't change that friendship right now. Try again.")
+        ? tx('Não deu para mudar a amizade agora. Tente de novo.', "Couldn't change that friendship right now. Try again.")
         : mensagemFalhaConvite(err, isPt));
     } finally {
       setBusyId(null);
@@ -395,12 +396,12 @@ export function LibraryPage({ saveId, friends, canGiftToday = false, onFriendsCh
       setSocial(prev => (prev ? { ...prev, sentToday: [...prev.sentToday, friendId] } : prev));
       // A tela diz o valor REAL: o teto de 100 Bits/dia de quem recebe pode cortar o presente.
       setAddMsg(valeu >= 20
-        ? (isPt ? '20 Bits enviados!' : 'Sent 20 Bits!')
+        ? tx('20 Bits enviados!', 'Sent 20 Bits!')
         : valeu > 0
           ? (isPt ? `Presente enviado: ${valeu} de 20 Bits valeram (teto de 100 por dia).` : `Gift sent: ${valeu} of 20 Bits counted (100 a day cap).`)
-          : (isPt ? 'Presente enviado, mas essa pessoa já atingiu o teto de 100 Bits de hoje: 0 Bits valeram.' : 'Gift sent, but this person already hit today’s 100 Bits cap: 0 Bits counted.'));
+          : tx('Presente enviado, mas essa pessoa já atingiu o teto de 100 Bits de hoje: 0 Bits valeram.', 'Gift sent, but this person already hit today’s 100 Bits cap: 0 Bits counted.'));
     } catch {
-      setActionError(isPt ? 'O presente não chegou. Tente de novo daqui a pouco.' : "The gift didn't go through. Try again in a bit.");
+      setActionError(tx('O presente não chegou. Tente de novo daqui a pouco.', "The gift didn't go through. Try again in a bit."));
     } finally {
       setBusyId(null);
     }
@@ -440,8 +441,8 @@ export function LibraryPage({ saveId, friends, canGiftToday = false, onFriendsCh
       const todos = (r.players ?? []).filter(p => p.id !== saveId);
       const exatos = todos.filter(p => p.name.toLowerCase() === q);
       const cand = exatos.length > 0 ? exatos : todos.filter(p => p.name.toLowerCase().includes(q));
-      if (cand.length === 0) { setAddMsg(isPt ? 'Não achei ninguém com esse nome.' : "I couldn't find anyone with that name."); return; }
-      if (cand.length > 1) { setAddMsg(isPt ? 'Há mais de uma pessoa assim. Digite o nome completo.' : 'More than one person matches. Type the full name.'); return; }
+      if (cand.length === 0) { setAddMsg(tx('Não achei ninguém com esse nome.', "I couldn't find anyone with that name.")); return; }
+      if (cand.length > 1) { setAddMsg(tx('Há mais de uma pessoa assim. Digite o nome completo.', 'More than one person matches. Type the full name.')); return; }
       const alvo = cand[0];
       if (friends.includes(alvo.id)) { setAddMsg(isPt ? `${alvo.name} já é seu amigo.` : `${alvo.name} is already your friend.`); return; }
       if (social?.outgoing.includes(alvo.id)) { setAddMsg(isPt ? `Você já convidou ${alvo.name}.` : `You already invited ${alvo.name}.`); return; }
@@ -476,7 +477,7 @@ export function LibraryPage({ saveId, friends, canGiftToday = false, onFriendsCh
         setAddMsg(isPt ? `Convite enviado para ${h.name}.` : `Invite sent to ${h.name}.`);
       }
     } catch {
-      setActionError(isPt ? 'Não deu para adicionar agora. Tente de novo.' : "Couldn't add that friend right now. Try again.");
+      setActionError(tx('Não deu para adicionar agora. Tente de novo.', "Couldn't add that friend right now. Try again."));
     } finally {
       setBusyId(null);
     }
@@ -498,11 +499,11 @@ export function LibraryPage({ saveId, friends, canGiftToday = false, onFriendsCh
         onClick={() => void convidarSugestao(h)}
         style={sm2Button(ativo ? 'primary' : 'outline', !ativo, 'sm')}
       >
-        {amigo ? (isPt ? 'Já é amigo' : 'Already a friend')
-          : pendente ? (isPt ? 'Convite enviado' : 'Invite sent')
-            : enviando ? (isPt ? 'Enviando…' : 'Sending…')
+        {amigo ? tx('Já é amigo', 'Already a friend')
+          : pendente ? tx('Convite enviado', 'Invite sent')
+            : enviando ? tx('Enviando…', 'Sending…')
               : cheio ? (isPt ? `Limite de ${MAX_FRIENDS}` : `Limit of ${MAX_FRIENDS}`)
-                : (isPt ? 'Convidar' : 'Invite')}
+                : tx('Convidar', 'Invite')}
       </button>
     );
   };
@@ -514,15 +515,15 @@ export function LibraryPage({ saveId, friends, canGiftToday = false, onFriendsCh
   const carregando = list === null;
 
   const LIB_TABS = [
-    { key: 'found' as const, label: isPt ? 'Outros jogadores' : 'Other players' },
-    { key: 'wild' as const, label: isPt ? 'Selvagens' : 'Wild' },
-    { key: 'element' as const, label: isPt ? 'Elemento' : 'Element' },
+    { key: 'found' as const, label: tx('Outros jogadores', 'Other players') },
+    { key: 'wild' as const, label: tx('Selvagens', 'Wild') },
+    { key: 'element' as const, label: tx('Elemento', 'Element') },
   ];
 
   const TABS = [
-    { key: 'directory' as const, icon: 'person', label: isPt ? 'Todos' : 'All' },
+    { key: 'directory' as const, icon: 'person', label: tx('Todos', 'All') },
     { key: 'friends' as const, icon: 'volunteer_activism', label: isPt ? `Amigos ${friends.length}/${MAX_FRIENDS}` : `Friends ${friends.length}/${MAX_FRIENDS}` },
-    { key: 'coop' as const, icon: 'flag', label: isPt ? 'Grupo' : 'Group' },
+    { key: 'coop' as const, icon: 'flag', label: tx('Grupo', 'Group') },
   ];
 
   return (
@@ -532,14 +533,14 @@ export function LibraryPage({ saveId, friends, canGiftToday = false, onFriendsCh
         {!embedded && (
           <h1 className="sm2-lib-h2">
             <Icon name="groups" size={24} tone="muted" />
-            {isPt ? 'Drive' : 'Drive'}
+            {tx('Drive', 'Drive')}
           </h1>
         )}
         {/* K6 (04/10/2026): a legenda da Biblioteca mora atrás do "?". */}
-        <InfoTip language={language} label={isPt ? 'Sobre o Drive' : 'About the Drive'} align="left" style={{ minHeight: 24, justifyContent: 'flex-start' }}>
+        <InfoTip language={language} label={tx('Sobre o Drive', 'About the Drive')} align="left" style={{ minHeight: 24, justifyContent: 'flex-start' }}>
           {seenOnly
-            ? (isPt ? 'Os Soulmons que já cruzaram o seu caminho.' : 'The Soulmons that have crossed your path.')
-            : (isPt ? 'Veja outros jogadores e seus Soulmon.' : 'See other players and their Soulmon.')}
+            ? tx('Os Soulmons que já cruzaram o seu caminho.', 'The Soulmons that have crossed your path.')
+            : tx('Veja outros jogadores e seus Soulmon.', 'See other players and their Soulmon.')}
         </InfoTip>
       </div>
 
@@ -556,14 +557,14 @@ export function LibraryPage({ saveId, friends, canGiftToday = false, onFriendsCh
             <Field
               value={addName}
               onChange={e => { setAddName(e.target.value); setAddMsg(null); }}
-              placeholder={isPt ? 'Nome do amigo…' : "Friend's name…"}
-              aria-label={isPt ? 'Nome da pessoa para convidar' : 'Name of the person to invite'}
+              placeholder={tx('Nome do amigo…', "Friend's name…")}
+              aria-label={tx('Nome da pessoa para convidar', 'Name of the person to invite')}
               maxLength={40}
               style={{ paddingLeft: 44 }}
             />
           </div>
           <button type="submit" disabled={addBusy || !addName.trim()} style={{ ...sm2Button('primary', addBusy || !addName.trim(), 'sm'), flexShrink: 0 }}>
-            {isPt ? 'Convidar' : 'Invite'}
+            {tx('Convidar', 'Invite')}
           </button>
         </form>
       )}
@@ -576,15 +577,15 @@ export function LibraryPage({ saveId, friends, canGiftToday = false, onFriendsCh
 
       {/* ── Convites recebidos (§242): a amizade só nasce quando a pessoa aceita ── */}
       {tab === 'friends' && social && social.incoming.length > 0 && (
-        <section data-friend-invites aria-label={isPt ? 'Convites de amizade' : 'Friend invites'} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <h3 className="sm2-lib-s" style={{ margin: 0, fontWeight: 600 }}>{isPt ? 'Convites' : 'Invites'}</h3>
+        <section data-friend-invites aria-label={tx('Convites de amizade', 'Friend invites')} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <h3 className="sm2-lib-s" style={{ margin: 0, fontWeight: 600 }}>{tx('Convites', 'Invites')}</h3>
           {social.incoming.map(inv => (
             <div key={inv.id} data-friend-invite={inv.id} style={{ display: 'flex', alignItems: 'center', gap: 8, minHeight: 44 }}>
               <span className="sm2-lib-s" style={{ flex: 1, minWidth: 0, color: 'var(--sm2-ink)' }}><PlayerName name={inv.name} guildName={inv.guildName} isPt={isPt} /></span>
               <button type="button" disabled={busyId === inv.id || friends.length >= MAX_FRIENDS} onClick={() => answerInvite(inv, false)} style={sm2Button('primary', busyId === inv.id || friends.length >= MAX_FRIENDS, 'sm')}>
-                {friends.length >= MAX_FRIENDS ? (isPt ? `Limite de ${MAX_FRIENDS}` : `Limit of ${MAX_FRIENDS}`) : (isPt ? 'Aceitar' : 'Accept')}
+                {friends.length >= MAX_FRIENDS ? (isPt ? `Limite de ${MAX_FRIENDS}` : `Limit of ${MAX_FRIENDS}`) : tx('Aceitar', 'Accept')}
               </button>
-              <button type="button" disabled={busyId === inv.id} onClick={() => answerInvite(inv, true)} style={sm2Button('outline', busyId === inv.id, 'sm')}>{isPt ? 'Recusar' : 'Decline'}</button>
+              <button type="button" disabled={busyId === inv.id} onClick={() => answerInvite(inv, true)} style={sm2Button('outline', busyId === inv.id, 'sm')}>{tx('Recusar', 'Decline')}</button>
             </div>
           ))}
         </section>
@@ -592,8 +593,8 @@ export function LibraryPage({ saveId, friends, canGiftToday = false, onFriendsCh
 
       {/* ── Presentes recebidos: a notícia e o histórico de quem deu (§242) ── */}
       {tab === 'friends' && social && social.notes.length > 0 && (
-        <section data-friend-gifts aria-label={isPt ? 'Presentes recebidos' : 'Gifts received'} style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-          <h3 className="sm2-lib-s" style={{ margin: 0, fontWeight: 600 }}>{isPt ? 'Presentes' : 'Gifts'}</h3>
+        <section data-friend-gifts aria-label={tx('Presentes recebidos', 'Gifts received')} style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+          <h3 className="sm2-lib-s" style={{ margin: 0, fontWeight: 600 }}>{tx('Presentes', 'Gifts')}</h3>
           <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
             {social.notes.slice(0, 10).map(n => (
               <li key={n.at + ':' + n.name} data-gift-note={n.unseen ? 'new' : 'seen'} className="sm2-lib-s" style={{ color: n.unseen ? 'var(--sm2-primary-ink)' : undefined, fontWeight: n.unseen ? 600 : undefined }}>
@@ -615,8 +616,8 @@ export function LibraryPage({ saveId, friends, canGiftToday = false, onFriendsCh
         <Field
           value={search}
           onChange={e => setSearch(e.target.value)}
-          placeholder={seenOnly ? (isPt ? 'Buscar Soulmon por nome…' : 'Search Soulmon by name…') : (isPt ? 'Buscar por nome…' : 'Search by name…')}
-          aria-label={seenOnly ? (isPt ? 'Buscar Soulmon por nome' : 'Search Soulmon by name') : (isPt ? 'Buscar jogador por nome' : 'Search player by name')}
+          placeholder={seenOnly ? tx('Buscar Soulmon por nome…', 'Search Soulmon by name…') : tx('Buscar por nome…', 'Search by name…')}
+          aria-label={seenOnly ? tx('Buscar Soulmon por nome', 'Search Soulmon by name') : tx('Buscar jogador por nome', 'Search player by name')}
           style={{ paddingLeft: 44 }}
         />
       </div>
@@ -625,7 +626,7 @@ export function LibraryPage({ saveId, friends, canGiftToday = false, onFriendsCh
       {/* Abas SIS-04 (D-S3): a ativa em `primary-ink` + sublinhado 3px + glifo
           FILL 1; "onde estou" nunca é placa cheia. */}
       {hallTabs && (
-      <div role="tablist" aria-label={isPt ? 'Seções do Drive' : 'Drive sections'} className="sm2-kit-tabs" data-library-tabs>
+      <div role="tablist" aria-label={tx('Seções do Drive', 'Drive sections')} className="sm2-kit-tabs" data-library-tabs>
         {LIB_TABS.map(item => {
           const active = libTab === item.key;
           return (
@@ -658,7 +659,7 @@ export function LibraryPage({ saveId, friends, canGiftToday = false, onFriendsCh
       )}
 
       {!view && (
-      <div role="tablist" aria-label={isPt ? 'Filtro de jogadores' : 'Player filter'} className="sm2-kit-tabs">
+      <div role="tablist" aria-label={tx('Filtro de jogadores', 'Player filter')} className="sm2-kit-tabs">
         {TABS.map(item => {
           const active = tab === item.key;
           return (
@@ -710,7 +711,7 @@ export function LibraryPage({ saveId, friends, canGiftToday = false, onFriendsCh
       {carregando && tab !== 'coop' && !outroPainel && (
         <p className="sm2-lib-busy">
           <Icon name="sync" size={24} tone="muted" className="animate-spin" />
-          {isPt ? 'Procurando jogadores…' : 'Looking for players…'}
+          {tx('Procurando jogadores…', 'Looking for players…')}
         </p>
       )}
 
@@ -720,15 +721,15 @@ export function LibraryPage({ saveId, friends, canGiftToday = false, onFriendsCh
         <div className="sm2-lib-cstate">
           <Icon name="cloud_off" size={48} tone="muted" />
           <p className="sm2-stats-t">
-            {isPt ? 'Não deu para falar com o servidor.' : "Couldn't reach the server."}
+            {tx('Não deu para falar com o servidor.', "Couldn't reach the server.")}
           </p>
           <p className="sm2-lib-s" style={{ margin: 0 }}>
-            {isPt ? 'Pode ser a sua conexão. Tente de novo em instantes.' : 'It may be your connection. Try again in a moment.'}
+            {tx('Pode ser a sua conexão. Tente de novo em instantes.', 'It may be your connection. Try again in a moment.')}
           </p>
           {/* Saída com fronteira (`outline`), nunca `ghost` (D-S10). */}
           <button type="button" onClick={() => setReloadKey(k => k + 1)} style={{ ...sm2Button('outline', false, 'sm', { wide: true }), marginTop: 6, width: '100%', maxWidth: 200 }}>
             <Icon name="refresh" size={20} />
-            {isPt ? 'Tentar de novo' : 'Try again'}
+            {tx('Tentar de novo', 'Try again')}
           </button>
         </div>
       )}
@@ -743,14 +744,14 @@ export function LibraryPage({ saveId, friends, canGiftToday = false, onFriendsCh
       {list && list.length === 0 && tab !== 'coop' && !outroPainel && !(loadError && tab === 'directory') && (
         <p className="sm2-lib-s" style={{ textAlign: 'center', padding: '24px 0', margin: 0 }}>
           {tab === 'friends'
-            ? (isPt ? 'Você ainda não tem amigos. Convide alguém pelo nome acima.' : 'You have no friends yet. Invite someone by name above.')
+            ? tx('Você ainda não tem amigos. Convide alguém pelo nome acima.', 'You have no friends yet. Invite someone by name above.')
             : onlySeen
               ? (filteringPets
-                ? (isPt ? 'Nenhum Soulmon com essas bases.' : 'No Soulmon with these bases.')
+                ? tx('Nenhum Soulmon com essas bases.', 'No Soulmon with these bases.')
                 : searchLower
-                ? (isPt ? 'Nenhum Soulmon com esse nome.' : 'No Soulmon has that name.')
-                : (isPt ? 'Os Soulmons que você abrir ficam guardados nesta lista. Para achar alguém novo, busque pelo nome.' : 'The Soulmons you open stay on this list. To find someone new, search by name.'))
-              : (isPt ? 'Nenhum jogador com esse nome.' : 'No player by that name.')}
+                ? tx('Nenhum Soulmon com esse nome.', 'No Soulmon has that name.')
+                : tx('Os Soulmons que você abrir ficam guardados nesta lista. Para achar alguém novo, busque pelo nome.', 'The Soulmons you open stay on this list. To find someone new, search by name.'))
+              : tx('Nenhum jogador com esse nome.', 'No player by that name.')}
         </p>
       )}
 
@@ -784,7 +785,7 @@ export function LibraryPage({ saveId, friends, canGiftToday = false, onFriendsCh
         const nome = selectedPet.petName || selectedPet.name;
         return (
           <ModalSheet open placement="center" title={nome} onClose={() => setSelectedPet(null)} language={isPt ? 'pt-BR' : 'en-US'} maxWidth={320}>
-            <ul data-pet-forms aria-label={isPt ? 'Formas que você já viu' : 'Forms you have seen'} style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <ul data-pet-forms aria-label={tx('Formas que você já viu', 'Forms you have seen')} style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 12 }}>
               {formas.map(f => {
                 const atualAqui = isCurrentForm(f, atual);
                 const src = opponentSprite({ ...selectedPet, stage: f.stage, spriteUrl: f.spriteUrl });
@@ -800,14 +801,14 @@ export function LibraryPage({ saveId, friends, canGiftToday = false, onFriendsCh
                           {dexElementName(f.element, isPt)}
                         </span>
                       )}
-                      {atualAqui && <span className="sm2-lib-s" data-pet-form-now style={{ color: 'var(--sm2-primary-ink)', fontWeight: 600 }}>{isPt ? 'Forma atual' : 'Current form'}</span>}
+                      {atualAqui && <span className="sm2-lib-s" data-pet-form-now style={{ color: 'var(--sm2-primary-ink)', fontWeight: 600 }}>{tx('Forma atual', 'Current form')}</span>}
                     </div>
                   </li>
                 );
               })}
             </ul>
             <p className="sm2-lib-s" style={{ margin: '12px 0 0' }}>
-              {isPt ? 'Dono' : 'Owner'}: {selectedPet.isNpc ? (isPt ? 'demonstração' : 'demo') : selectedPet.name}
+              {tx('Dono', 'Owner')}: {selectedPet.isNpc ? tx('demonstração', 'demo') : selectedPet.name}
             </p>
           </ModalSheet>
         );
@@ -848,14 +849,14 @@ export function LibraryPage({ saveId, friends, canGiftToday = false, onFriendsCh
                     {/* §321: o clã embaixo do nome do JOGADOR (no Hall a linha é o nome da criatura, e o clã fica no perfil). */}
                     <PlayerName
                       name={nomeDe(p)}
-                      suffix={isNpc ? <span className="s" style={{ marginLeft: 6 }}>{isPt ? '· demonstração' : '· demo'}</span> : null}
+                      suffix={isNpc ? <span className="s" style={{ marginLeft: 6 }}>{tx('· demonstração', '· demo')}</span> : null}
                       guildName={!seenOnly && !isNpc && !p.unresolved ? p.guildName : null}
                       isPt={isPt}
                     />
                   </span>
                   <span className="s sm2-num">
                     {p.unresolved
-                      ? (isPt ? 'Não deu para carregar o perfil agora.' : "Couldn't load this profile right now.")
+                      ? tx('Não deu para carregar o perfil agora.', "Couldn't load this profile right now.")
                       // WP4.11 / proibição #21: o `rank` saiu. Número que sobe
                       // e desce conforme o outro joga é métrica de desempenho
                       // alheio, e um diretório de amigos é o pior lugar para ela.
@@ -886,10 +887,10 @@ export function LibraryPage({ saveId, friends, canGiftToday = false, onFriendsCh
                   busy={busyId === p.id}
                   disabled={!canGiftToday}
                   label={!canGiftToday
-                    ? (isPt ? 'Termine as tarefas de hoje para presentear' : "Finish today's tasks to send a gift")
+                    ? tx('Termine as tarefas de hoje para presentear', "Finish today's tasks to send a gift")
                     : (isPt ? `Enviar 20 Bits para ${p.name}` : `Send 20 Bits to ${p.name}`)}
                   onClick={() => gift(p.id)}
-                  onInert={() => setAddMsg(isPt ? 'Para presentear, termine as tarefas de hoje (a mesma meta que libera o Bosque).' : "To send a gift, finish today's tasks (the same goal that unlocks the Grove).")}
+                  onInert={() => setAddMsg(tx('Para presentear, termine as tarefas de hoje (a mesma meta que libera o Bosque).', "To send a gift, finish today's tasks (the same goal that unlocks the Grove)."))}
                 />
               )}
               {/* Remover só existe no modo "Remover amigos", com dupla confirmação. */}
@@ -934,23 +935,23 @@ export function LibraryPage({ saveId, friends, canGiftToday = false, onFriendsCh
             className="sm2-lib-s"
             style={{ background: 'none', border: 0, cursor: 'pointer', minHeight: 44, padding: '0 4px', textDecoration: 'underline' }}
           >
-            {removeMode ? (isPt ? 'Concluir' : 'Done') : (isPt ? 'Remover amigos' : 'Remove friends')}
+            {removeMode ? tx('Concluir', 'Done') : tx('Remover amigos', 'Remove friends')}
           </button>
         </div>
       )}
 
       {confirmRemove && (
-        <RitualDialog onClose={() => setConfirmRemove(null)} labelledBy="sm2-rm-title" closeLabel={isPt ? 'Fechar' : 'Close'} maxWidth={320} closeOnBackdrop>
+        <RitualDialog onClose={() => setConfirmRemove(null)} labelledBy="sm2-rm-title" closeLabel={tx('Fechar', 'Close')} maxWidth={320} closeOnBackdrop>
           <h2 id="sm2-rm-title" className="sm2-lib-h2" style={{ minHeight: 44, display: 'flex', alignItems: 'center', paddingRight: 48 }}>
-            {confirmRemove.step === 1 ? (isPt ? `Remover ${confirmRemove.p.name}?` : `Remove ${confirmRemove.p.name}?`) : (isPt ? 'Tem certeza?' : 'Are you sure?')}
+            {confirmRemove.step === 1 ? (isPt ? `Remover ${confirmRemove.p.name}?` : `Remove ${confirmRemove.p.name}?`) : tx('Tem certeza?', 'Are you sure?')}
           </h2>
           <p className="sm2-lib-s" data-remove-step={confirmRemove.step} style={{ margin: '0 0 12px' }}>
             {confirmRemove.step === 1
-              ? (isPt ? 'A amizade acaba para vocês dois.' : 'The friendship ends for both of you.')
-              : (isPt ? 'Para voltar, vocês precisam de um novo convite.' : 'To be friends again you need a new invite.')}
+              ? tx('A amizade acaba para vocês dois.', 'The friendship ends for both of you.')
+              : tx('Para voltar, vocês precisam de um novo convite.', 'To be friends again you need a new invite.')}
           </p>
           <div style={{ display: 'flex', gap: 8 }}>
-            <button type="button" onClick={() => setConfirmRemove(null)} style={{ ...sm2Button('outline', false, 'sm', { wide: true }), flex: 1 }}>{isPt ? 'Cancelar' : 'Cancel'}</button>
+            <button type="button" onClick={() => setConfirmRemove(null)} style={{ ...sm2Button('outline', false, 'sm', { wide: true }), flex: 1 }}>{tx('Cancelar', 'Cancel')}</button>
             <button
               type="button"
               data-remove-confirm
@@ -962,7 +963,7 @@ export function LibraryPage({ saveId, friends, canGiftToday = false, onFriendsCh
               }}
               style={{ ...sm2Button('primary', false, 'sm', { wide: true }), flex: 1 }}
             >
-              {confirmRemove.step === 1 ? (isPt ? 'Continuar' : 'Continue') : (isPt ? 'Remover' : 'Remove')}
+              {confirmRemove.step === 1 ? tx('Continuar', 'Continue') : tx('Remover', 'Remove')}
             </button>
           </div>
         </RitualDialog>
