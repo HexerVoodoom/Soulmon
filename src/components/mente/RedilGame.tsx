@@ -27,7 +27,7 @@ const TILE: Record<RedilCell, string> = { grass: grama, water: agua, tree: tronc
 const NAME: Record<RedilCell, [string, string]> = {
   grass: ['livre', 'open'], water: ['água', 'water'], tree: ['tronco', 'trunk'], rock: ['pedra', 'rock'], fence: ['cerca', 'fence'],
 };
-const PAD = 12; // respiro interno do painel em volta da malha
+const PAD = 6; // respiro interno do painel em volta da malha
 const HUD_H = 200; // cabeçalho + status + rodapé (medido em 360x800)
 const MIN_CW = 38; // alvo de toque mínimo; em tela baixa o tabuleiro rola
 const useViewport = () => {
@@ -50,6 +50,7 @@ export function RedilGame({ language, demoCharacterId, onEarnPoints, onExit }: E
   const [started, setStarted] = useState(false);
   const [earned, setEarned] = useState(0);
   const paid = useRef(false);
+  const [round, setRound] = useState(0); // remonta o selvagem ao trocar de campo: sem pulo entre tabuleiros
   const stage: EnemyStage = level <= 2 ? 'rookie' : level <= 5 ? 'champion' : level <= 8 ? 'ultimate' : 'mega';
   // O selvagem sai do MESMO roster dos inimigos da Arena e do Rift (`pickEnemy` + `rosterSpriteOf`), nunca do pet do jogador.
   const wild = useMemo(() => {
@@ -62,10 +63,10 @@ export function RedilGame({ language, demoCharacterId, onEarnPoints, onExit }: E
   // Tile isométrico 128×120: a face de cima é um hexágono de topo plano (largura cw, altura tf) e a parede cai por baixo.
   const vp = useViewport();
   // cabe na largura E na altura úteis (320x568 inclusive); abaixo do mínimo a malha rola dentro do painel
-  const cw = Math.max(MIN_CW, Math.floor(Math.min((Math.min(vp.W, 420) - 32 - 2 * PAD) / (0.75 * w + 0.25), (vp.H - HUD_H - 2 * PAD) / (0.64 * (h - 0.5) + 0.9375))));
+  const cw = Math.max(MIN_CW, Math.floor(Math.min((Math.min(vp.W, 420) - 16 - 2 * PAD) / (0.75 * w + 0.25), (vp.H - HUD_H - 2 * PAD) / (0.64 * (h - 0.5) + 0.9375))));
   const tf = Math.round(cw * 0.64);
   const ich = Math.round(cw * 0.9375);
-  const wildSize = Math.round(cw * 3.1); // o sprite tem margem transparente: ~1,3× o hexágono visível
+  const wildSize = Math.round(cw * 3.0); // o sprite tem margem transparente; centrado no hexágono
   const bw = Math.round(cw * (0.75 * (w - 1) + 1));
   const bh = tf * (h - 1) + Math.round(tf / 2) + ich;
   const pos = (i: number) => { const c = i % w; return { left: Math.round(c * 0.75 * cw), top: Math.floor(i / w) * tf + (c % 2 ? Math.round(tf / 2) : 0) }; };
@@ -88,8 +89,8 @@ export function RedilGame({ language, demoCharacterId, onEarnPoints, onExit }: E
     setBoard(r.board);
     setStatus(r.status);
   };
-  const next = () => { const l = level + 1; setLevel(l); setCaptures(c => c + 1); setBoard(redilForLevel(l, Math.random)); setStatus('playing'); };
-  const again = () => { paid.current = false; setLevel(1); setCaptures(0); setEarned(0); setBoard(redilForLevel(1, Math.random)); setStatus('playing'); setStarted(false); };
+  const next = () => { const l = level + 1; setLevel(l); setCaptures(c => c + 1); setBoard(redilForLevel(l, Math.random)); setStatus('playing'); setRound(r => r + 1); };
+  const again = () => { paid.current = false; setLevel(1); setCaptures(0); setEarned(0); setBoard(redilForLevel(1, Math.random)); setStatus('playing'); setStarted(false); setRound(r => r + 1); };
 
   const title = isPt ? 'Redil' : 'Pen';
   const label = (i: number): string => {
@@ -153,7 +154,7 @@ export function RedilGame({ language, demoCharacterId, onEarnPoints, onExit }: E
           return (
             <button key={i} type="button" data-redil-cell={i} data-redil-open={open ? '' : undefined} aria-label={label(i)} disabled={!open} onClick={() => press(i)}
               style={{ position: 'absolute', left: p.left, top: p.top, width: cw, height: tf, padding: 0, border: 0, background: 'none', cursor: open ? 'pointer' : 'default', touchAction: 'manipulation', overflow: 'visible', clipPath: 'none' }}>
-              <div style={{ position: 'absolute', inset: 0, transform: 'scale(.92)', transformOrigin: '50% 45%', pointerEvents: 'none' }}>
+              <div style={{ position: 'absolute', inset: 0, transform: 'scale(.97)', transformOrigin: '50% 45%', pointerEvents: 'none' }}>
                 <img src={board.blocks.includes(i) ? bloqueio : exit ? saida : TILE[k]} alt="" aria-hidden="true" draggable={false} style={{ position: 'absolute', left: 0, top: -Math.round(ich * 0.04), width: cw, height: 'auto', aspectRatio: '128 / 122', display: 'block', filter: board.blocks.includes(i) ? BLOCKED_FILTER : TILE_FILTER[exit ? 'grass' : k] }} />
                 {(open || exit) && (
                   <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}>
@@ -161,10 +162,15 @@ export function RedilGame({ language, demoCharacterId, onEarnPoints, onExit }: E
                   </svg>
                 )}
               </div>
-              {i === board.wild && <img src={wild.sprite} alt="" aria-hidden="true" draggable={false} style={{ position: 'absolute', left: Math.round((cw - wildSize) / 2), top: Math.round(tf * 0.9 - wildSize), width: wildSize, height: wildSize, objectFit: 'contain', pointerEvents: 'none', filter: 'drop-shadow(0 0 3px #000) drop-shadow(0 3px 2px rgba(0,0,0,.6))' }} />}
             </button>
           );
         })}
+        {/* O selvagem é UM elemento solto: desliza de casa em casa (pulo em arco curto) e quica parado (idle). Movimento reduzido: sem pulo e sem quique. */}
+        <div key={round} aria-hidden="true" style={{ position: 'absolute', left: pos(board.wild).left, top: pos(board.wild).top, width: cw, height: tf, zIndex: 5, pointerEvents: 'none', transition: reduced ? 'none' : 'left 260ms ease-in-out, top 260ms ease-in-out' }}>
+          <div key={board.wild} style={{ position: 'absolute', inset: 0, animation: reduced || !started ? 'none' : `redil-hop 260ms ease-in-out` }}>
+            <img src={wild.sprite} alt="" draggable={false} style={{ position: 'absolute', left: Math.round((cw - wildSize) / 2), top: Math.round(tf / 2 - wildSize / 2), width: wildSize, height: wildSize, objectFit: 'contain', filter: 'drop-shadow(0 0 3px #000) drop-shadow(0 3px 2px rgba(0,0,0,.6))', animation: reduced ? 'none' : 'redil-bounce 1.1s ease-in-out infinite' }} />
+          </div>
+        </div>
         </div>
       </div>
       </div>
