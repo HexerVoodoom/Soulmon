@@ -3,6 +3,7 @@ import { ActionRow } from './form/FormKit';
 import type { FeedbackStatus } from './FeedbackModal';
 import { sendFeedback, type FeedbackType } from '../utils/feedbackClient';
 import type { Language } from '../utils/i18n';
+import { tx } from '../utils/i18n';
 
 // O modal só existe depois do primeiro toque: fica fora do chunk de Configurações.
 const FeedbackModal = lazy(() => import('./FeedbackModal').then(m => ({ default: m.FeedbackModal })));
@@ -42,8 +43,8 @@ export function BugReportRow({ language }: { language: Language }) {
     <>
       <ActionRow
         icon={besouro}
-        label={isPt ? 'Reportar bug' : 'Report a bug'}
-        hint={isPt ? 'Escreva o que aconteceu e envie por aqui, sem dados da sua conta.' : 'Write what happened and send it from here, with no account data.'}
+        label={tx('Reportar bug', 'Report a bug')}
+        hint={tx('Escreva o que aconteceu e envie por aqui, sem dados da sua conta.', 'Write what happened and send it from here, with no account data.')}
         onClick={() => { setJaAbriu(true); setOpen(true); }}
         opensDialog="bug-report"
       />

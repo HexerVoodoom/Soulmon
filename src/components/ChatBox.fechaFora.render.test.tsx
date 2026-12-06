@@ -4,7 +4,8 @@
  * e com Esc; tocar/digitar dentro dele não fecha. Sem backdrop e sem inertizar irmãos: o resto da tela segue interativo.
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, fireEvent, act, cleanup } from '@testing-library/react';
+import { screen, fireEvent, act, cleanup } from '@testing-library/react';
+import { render } from '../test/renderTx';
 
 vi.mock('sonner', () => ({ toast: { error: vi.fn(), info: vi.fn(), warning: vi.fn(), success: vi.fn() } }));
 vi.mock('../utils/aiClient', () => ({ aiFetch: vi.fn() }));

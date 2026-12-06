@@ -6,7 +6,8 @@
  * PR3b: a ARENA roda nesse relógio; PR4: a Masmorra e o Pesadelo também (a mesma pergunta, a mesma resposta).
  */
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render, act, cleanup, fireEvent, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen } from '@testing-library/react';
+import { render } from '../test/renderTx';
 import type { StageSkills } from '../utils/soulProfile/ficha/skills';
 import { ArenaGame } from './ArenaGame';
 import { DungeonGame } from './DungeonGame';
