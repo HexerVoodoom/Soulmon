@@ -3,6 +3,7 @@ import { TypewriterText } from './ui/TypewriterText';
 import { useDialogA11y } from '../hooks/useDialogA11y';
 import { useBackLayer } from '../utils/backStack';
 import type { Language } from '../utils/i18n';
+import { tx } from '../utils/i18n';
 
 /** Uma fala: quem fala, a arte do NPC (a que já existe em `assets/soulmon/npcs`) e o texto. */
 export interface NpcSequenceLine {
@@ -94,7 +95,7 @@ export function NpcSequence({ lines, language, onFinish, label, action, closeOnT
         type="button"
         data-npc-advance
         onClick={advance}
-        aria-label={i >= last ? (closeOnTap ? (isPt ? 'Fechar' : 'Close') : (isPt ? 'Fim da fala' : 'End of line')) : (isPt ? 'Avançar' : 'Next')}
+        aria-label={i >= last ? (closeOnTap ? tx('Fechar', 'Close') : tx('Fim da fala', 'End of line')) : tx('Avançar', 'Next')}
         style={{
           position: 'absolute', inset: 0, width: '100%', height: '100%', padding: 0, margin: 0,
           background: 'none', border: 'none', cursor: 'pointer',
@@ -160,7 +161,7 @@ export function NpcSequence({ lines, language, onFinish, label, action, closeOnT
         type="button"
         data-npc-skip
         onClick={skip}
-        aria-label={closeOnTap ? undefined : (isPt ? 'Fechar' : 'Close')}
+        aria-label={closeOnTap ? undefined : tx('Fechar', 'Close')}
         style={{
           position: 'absolute', zIndex: 2,
           top: 'calc(env(safe-area-inset-top, 0px) + 6px)', left: 'calc(env(safe-area-inset-left, 0px) + 6px)',
@@ -170,7 +171,7 @@ export function NpcSequence({ lines, language, onFinish, label, action, closeOnT
           color: 'rgba(233,245,242,.72)', font: '500 13px/1 var(--sm2-font-text)', letterSpacing: '0.04em',
         }}
       >
-        {closeOnTap ? (isPt ? 'Pular' : 'Skip') : <span aria-hidden="true" style={{ fontSize: 'var(--sm2-text-lg)' }}>×</span>}
+        {closeOnTap ? tx('Pular', 'Skip') : <span aria-hidden="true" style={{ fontSize: 'var(--sm2-text-lg)' }}>×</span>}
       </button>
     </div>
   );

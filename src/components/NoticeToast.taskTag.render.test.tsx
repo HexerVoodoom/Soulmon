@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 /** beta12 §J, A7: a tag "Tarefa" do check automático — borda arredondada, checkbox marcado, 8 s, anunciada ao leitor de tela, sem bloquear toque. */
 import { describe, it, expect, afterEach, vi } from 'vitest';
-import { act, cleanup, render } from '@testing-library/react';
+import { act, cleanup } from '@testing-library/react';
+import { render } from '../test/renderTx';
 import { TaskAutoTag, NOTICE_TOAST_MS } from './NoticeToast';
 
 afterEach(() => { cleanup(); vi.useRealTimers(); });

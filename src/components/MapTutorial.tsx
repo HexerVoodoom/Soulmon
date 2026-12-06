@@ -6,6 +6,7 @@ import { areaNpcVoice } from '../utils/areaNpcVoice';
 import { MAP_TOUR_STEPS, tourGuideName, tourText } from '../utils/welcomeTour';
 import type { AreaId } from '../navigation';
 import type { Language } from '../utils/i18n';
+import { tx } from '../utils/i18n';
 
 /**
  * O TUTORIAL DO MAPA (14/10/2026, pedido do dono por voz): "quando a pessoa entrar no mapa pela primeira vez é que carrega o
@@ -27,7 +28,7 @@ export function MapTutorial({ language, onFinish }: { language: Language; onFini
     return { speaker: areaNpcVoice(area, language).name, art: AREA_NPC_ART[area], text: `${speech}\n${rows}` };
   }), [language]);
 
-  return <NpcSequence lines={lines} language={language} onFinish={onFinish} label={language === 'pt-BR' ? 'Tutorial do mapa' : 'Map tutorial'} />;
+  return <NpcSequence lines={lines} language={language} onFinish={onFinish} label={tx('Tutorial do mapa', 'Map tutorial')} />;
 }
 
 export default MapTutorial;

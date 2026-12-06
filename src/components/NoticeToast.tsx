@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import type { Language } from '../utils/i18n';
 import { checkBoxStyle, CheckMark } from './pixel/RitualPanel';
 import { autoTagText, autoTagAria } from '../utils/tarefaLink';
+import { tx } from '../utils/i18n';
 
 /** Quanto o balão fica na tela sozinho. */
 export const NOTICE_TOAST_MS = 8000;
@@ -40,9 +41,9 @@ export function recordNoticeShown(rawDia: string | null | undefined, rawSempre: 
 export function noticeToastText(key: NoticeToastKey, language: Language): string {
   const isPt = language === 'pt-BR';
   switch (key) {
-    case 'termos': return isPt ? 'Os Termos foram atualizados. Toque para ler o aviso.' : 'The Terms were updated. Tap to read the notice.';
-    case 'triagem': return isPt ? 'Há tarefas esperando uma olhada. Toque para ver.' : 'Some tasks are waiting for a look. Tap to see.';
-    case 'recomeco': return isPt ? 'Vamos recomeçar com calma? Toque para ver.' : 'Shall we start fresh, gently? Tap to see.';
+    case 'termos': return tx('Os Termos foram atualizados. Toque para ler o aviso.', 'The Terms were updated. Tap to read the notice.');
+    case 'triagem': return tx('Há tarefas esperando uma olhada. Toque para ver.', 'Some tasks are waiting for a look. Tap to see.');
+    case 'recomeco': return tx('Vamos recomeçar com calma? Toque para ver.', 'Shall we start fresh, gently? Tap to see.');
   }
 }
 
@@ -141,7 +142,7 @@ export function TaskCreatedToast({ language, onDone }: { language: Language; onD
         font: '500 14px/1.35 var(--sm2-font-text)',
       }}
     >
-      {language === 'pt-BR' ? 'Tarefa criada' : 'Task created'}
+      {tx('Tarefa criada', 'Task created')}
     </div>
   );
 }

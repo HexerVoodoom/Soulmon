@@ -28,6 +28,7 @@ import { Viewport } from './ui/Viewport';
 import { ModalSheet } from './form/FormKit';
 import type { DirectoryPlayer } from '../utils/community';
 import type { Language } from '../utils/i18n';
+import { tx } from '../utils/i18n';
 
 // Rótulo e ícone vêm de `types/attributes.ts`. Este arquivo mantinha uma
 // SEGUNDA cópia do mapa de rótulos, idêntica à de `EvolutionPath` — e enquanto
@@ -94,7 +95,7 @@ export function PlayerDetailModal({ player, language, onClose }: PlayerDetailMod
           )}
           {player.isNpc && (
             <p className="sm2-lib-s" style={{ margin: 0 }}>
-              {isPt ? 'Personagem de demonstração' : 'Demo character'}
+              {tx('Personagem de demonstração', 'Demo character')}
             </p>
           )}
           {/* `tasksDone` saiu daqui há tempos (score de vida real). Em
@@ -124,7 +125,7 @@ export function PlayerDetailModal({ player, language, onClose }: PlayerDetailMod
           O galho vai em `ink` (D-S8): identidade, não semáforo. */}
       <div className="sm2-lib-path">
         <p className="sm2-stats-lab">
-          {isPt ? 'Caminho do pet' : "Pet's path"}
+          {tx('Caminho do pet', "Pet's path")}
         </p>
 
         {branch && Glyph && (

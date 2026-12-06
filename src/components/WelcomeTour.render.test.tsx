@@ -6,7 +6,8 @@
  * `filaDeAvisos.contract.test.ts` e foi conferida no navegador.
  */
 import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
-import { render, cleanup, fireEvent, screen } from '@testing-library/react';
+import { cleanup, fireEvent, screen } from '@testing-library/react';
+import { render } from '../test/renderTx';
 import { readFileSync } from 'node:fs';
 import { WelcomeTour } from './WelcomeTour';
 import {

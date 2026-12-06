@@ -1,5 +1,6 @@
 import { CheckRow } from './form/FormKit';
 import { ATRIBUTOS_NIVEL, acaoAtributo, limiteDeItens, type AtributoNivel, type ContagemAtributos, type ItemDoNivel } from '../utils/habitoNivel';
+import { tx } from '../utils/i18n';
 
 /** O "x2" do nível, em dourado (dono, 02/12/2026). */
 export function MultiplicadorX({ x }: { x: number }) {
@@ -34,7 +35,7 @@ export function ListaDeItens({ nivel, marcados, anteriores, isPt, onChange }: {
     if (marcados.length < limite) onChange([...marcados, a]);
   };
   return (
-    <div role="group" data-nivel-lista aria-label={isPt ? 'O que aumentar' : 'What to raise'}>
+    <div role="group" data-nivel-lista aria-label={tx('O que aumentar', 'What to raise')}>
       {ATRIBUTOS_NIVEL.map(a => {
         const on = marcados.includes(a);
         const sem = !on && limite > 1 && marcados.length >= limite; // chegou ao limite: os outros ficam inertes

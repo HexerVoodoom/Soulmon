@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, afterEach } from 'vitest';
-import { render, cleanup } from '@testing-library/react';
+import { cleanup } from '@testing-library/react';
+import { render } from '../../test/renderTx';
 import { RewardPreview } from './RewardPreview';
 import { MenteSheet } from '../play/PlaySheets';
 import { XP_DUNGEON_FLOOR, XP_DUNGEON_RUN, bondXP } from '../../utils/bond';

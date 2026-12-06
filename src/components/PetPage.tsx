@@ -48,6 +48,7 @@ import { PixelIcon } from './ui/PixelIcon';
 import { STATUS_ICON_ART } from '../assets/soulmon/icones-ui/interacao';
 import { InfoTip, InfoTipSection } from './ui/InfoTip';
 import { sm2Hint, sm2Text, SM2_SHADOW_CARD } from './form/FormKit';
+import { tx } from '../utils/i18n';
 
 interface PetPageProps {
   stages: CreatureStage[];
@@ -175,8 +176,8 @@ const EMBLEM_COLS = 3;
 function SkillRow({ skill, isPt }: { skill: StageSkill; isPt: boolean }) {
   const nome = isPt ? skill.nome.pt : skill.nome.en;
   const especial = skill.tipo !== 'basica';
-  const tipo = especial ? (isPt ? 'Especial' : 'Special') : (isPt ? 'Básica' : 'Basic');
-  const custo = skill.custo === 'baixo' ? (isPt ? 'custo baixo' : 'low cost') : (isPt ? 'custo alto' : 'high cost');
+  const tipo = especial ? tx('Especial', 'Special') : tx('Básica', 'Basic');
+  const custo = skill.custo === 'baixo' ? tx('custo baixo', 'low cost') : tx('custo alto', 'high cost');
   return (
     <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
       {/* 04/10/2026 (decisão do dono): a skill básica usa o raio de status em pixel (`ui-status`). */}
@@ -223,7 +224,7 @@ export function PetPage({
       else if (nivel > 0) partes.push(isPt ? `Próximo alvo: ${meta} ${achievementUnit(id).pt}.` : `Next goal: ${meta} ${achievementUnit(id).en}.`);
     }
     // A decoração do nível 3 ainda não tem arte: só se promete onde o nível 3 existe.
-    if (achievementTargetAt(id, 3) !== null) partes.push(isPt ? 'Decoração exclusiva no nível 3: recompensa em breve.' : 'Exclusive decoration at level 3: reward coming soon.');
+    if (achievementTargetAt(id, 3) !== null) partes.push(tx('Decoração exclusiva no nível 3: recompensa em breve.', 'Exclusive decoration at level 3: reward coming soon.'));
     return partes.join(' ');
   };
   const rotuloConquistas = isPt
@@ -325,7 +326,7 @@ export function PetPage({
   const heroSrc = atual ? getSpriteForStage(creatureFormId(atual), demoCharacterId) : undefined;
   const heroScale = usePetScaleStyle(currentStageId, heroSrc);
 
-  const nome = petName ?? (isPt ? 'Seu Soulmon' : 'Your Soulmon');
+  const nome = petName ?? tx('Seu Soulmon', 'Your Soulmon');
   const classeAtual = atual ? classTitles?.[getStageLevel(creatureFormId(atual)) as FichaStage] : undefined;
   /** A aura 96² (R2-3) quando existe; senão a 128² com o corte declarado. */
   const aura = auraForElement(dominantElement, 96);
@@ -337,9 +338,9 @@ export function PetPage({
 
       {/* R8-i (04/10/2026): UM "i" por tela, no canto superior direito — habilidades e conquistas. */}
       <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: -24 }}>
-        <InfoTip language={language} label={isPt ? 'Como funciona esta tela' : 'How this screen works'} align="right" style={{ minHeight: 24 }}>
+        <InfoTip language={language} label={tx('Como funciona esta tela', 'How this screen works')} align="right" style={{ minHeight: 24 }}>
           {skillsAtuais && (
-            <InfoTipSection title={isPt ? 'Habilidades' : 'Skills'}>
+            <InfoTipSection title={tx('Habilidades', 'Skills')}>
               {[skillsAtuais.basica, skillsAtuais.especial].map((sk, i) => (
                 <span key={i} style={{ display: 'block', marginBottom: i === 0 ? 4 : 0 }}>
                   <em>{isPt ? sk.nome.pt : sk.nome.en}:</em> {isPt ? sk.descricao.pt : sk.descricao.en}
@@ -347,10 +348,8 @@ export function PetPage({
               ))}
             </InfoTipSection>
           )}
-          <InfoTipSection title={isPt ? 'Conquistas' : 'Achievements'} last>
-            {isPt
-              ? 'Toque num emblema para ver como ganhá-lo. Os apagados ainda não foram abertos — não há pressa e nada se perde.'
-              : 'Tap an emblem to see how to earn it. The dimmed ones are not open yet — take your time, and nothing is ever lost.'}
+          <InfoTipSection title={tx('Conquistas', 'Achievements')} last>
+            {tx('Toque num emblema para ver como ganhá-lo. Os apagados ainda não foram abertos — não há pressa e nada se perde.', 'Tap an emblem to see how to earn it. The dimmed ones are not open yet — take your time, and nothing is ever lost.')}
           </InfoTipSection>
         </InfoTip>
       </div>
@@ -387,7 +386,7 @@ export function PetPage({
               <p data-achievement-points style={{ ...sm2Hint, display: 'inline-flex', alignItems: 'center', gap: 6, margin: 0 }}>
                 <img src={ACHIEVEMENT_POINTS_ICON} alt="" aria-hidden="true" width={20} height={20} style={{ imageRendering: 'pixelated' }} />
                 <span className="sm2-num">{achievementPoints}</span>
-                <span>{isPt ? 'Pontos de Conquista' : 'Achievement Points'}</span>
+                <span>{tx('Pontos de Conquista', 'Achievement Points')}</span>
               </p>
             )}
             <ul
@@ -409,7 +408,7 @@ export function PetPage({
                       data-emblem-cell={id}
                       data-locked={aberto ? undefined : 'true'}
                       aria-pressed={sel}
-                      aria-label={`${nomeCompleto} — ${aberto ? (isPt ? 'aberta' : 'open') : (isPt ? 'ainda fechada' : 'not open yet')}`}
+                      aria-label={`${nomeCompleto} — ${aberto ? tx('aberta', 'open') : tx('ainda fechada', 'not open yet')}`}
                       onClick={() => setEmblemaSel(sel ? null : id)}
                       style={{
                         flex: 1, minWidth: 0, minHeight: 48, padding: '8px 4px', boxSizing: 'border-box',
@@ -444,7 +443,7 @@ export function PetPage({
                         {curto}
                       </span>
                       {(achievementLevels?.[id] ?? 0) > 0 && (
-                        <span data-emblem-level className="sm2-num" style={sm2Hint}>{`${isPt ? 'Nível' : 'Level'} ${achievementLevels![id]}`}</span>
+                        <span data-emblem-level className="sm2-num" style={sm2Hint}>{`${tx('Nível', 'Level')} ${achievementLevels![id]}`}</span>
                       )}
                     </button>
                   </li>
@@ -476,15 +475,13 @@ export function PetPage({
               heading nenhum, e é justamente o estado em que a pessoa mais
               precisa saber onde está. */}
           <H style={{ ...h1Style, fontSize: 'var(--sm2-text-lg)', marginTop: 8 }}>
-            {isPt ? 'Seu Soulmon' : 'Your Soulmon'}
+            {tx('Seu Soulmon', 'Your Soulmon')}
           </H>
           <p style={{ ...sm2Text, marginTop: 8 }}>
-            {isPt ? 'Nenhuma forma revelada ainda.' : 'No form revealed yet.'}
+            {tx('Nenhuma forma revelada ainda.', 'No form revealed yet.')}
           </p>
           <p style={{ ...sm2Hint, marginTop: 4 }}>
-            {isPt
-              ? 'Cuide do seu Soulmon: a primeira forma aparece aqui assim que seu Soulmon evoluir.'
-              : 'Care for your Soulmon: the first form shows up here as soon as it evolves.'}
+            {tx('Cuide do seu Soulmon: a primeira forma aparece aqui assim que seu Soulmon evoluir.', 'Care for your Soulmon: the first form shows up here as soon as it evolves.')}
           </p>
         </section>
       )}
@@ -493,7 +490,7 @@ export function PetPage({
       {skillsAtuais && (
         <section style={card}>
           <h2 style={{ ...h2Style, marginBottom: 14 }}>
-            {isPt ? 'O que seu Soulmon sabe fazer' : 'What they can do'}
+            {tx('O que seu Soulmon sabe fazer', 'What they can do')}
           </h2>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
             <SkillRow skill={skillsAtuais.basica} isPt={isPt} />
@@ -513,13 +510,11 @@ export function PetPage({
       {companheiro && (
         <section style={card} data-companheiro={companheiro.id}>
           <h2 style={{ ...h2Style, marginBottom: 8 }}>
-            {isPt ? 'Quem anda junto' : 'Who walks alongside'}
+            {tx('Quem anda junto', 'Who walks alongside')}
           </h2>
           <p style={{ ...sm2Text, fontWeight: 500, margin: 0 }}>{L(companheiro.nome)}</p>
           <p style={{ ...sm2Hint, marginTop: 4 }}>
-            {isPt
-              ? 'Assentou perto do seu Soulmon e ficou. Não foi escolhido — veio por afinidade.'
-              : 'It settled near your Soulmon and stayed. Not chosen — it came by affinity.'}
+            {tx('Assentou perto do seu Soulmon e ficou. Não foi escolhido — veio por afinidade.', 'It settled near your Soulmon and stayed. Not chosen — it came by affinity.')}
           </p>
         </section>
       )}
