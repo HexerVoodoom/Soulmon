@@ -195,8 +195,15 @@ export function renderWithCss(ui: ReactElement) {
   installDomGlobals();
   installAppCss();
   // Faz o papel do App: o idioma de tx() segue o language/isPt do elemento montado.
-  const { language: l0, isPt, data } = (ui.props ?? {}) as { language?: string; isPt?: boolean; data?: { language?: string } };
-  const language = l0 ?? data?.language;
+  type P = { language?: string; isPt?: boolean; data?: { language?: string }; children?: unknown };
+  const achar = (n: unknown, d = 0): { language?: string; isPt?: boolean } | undefined => {
+    const p = (n as { props?: P } | null)?.props;
+    if (!p || d > 4) return undefined;
+    const language = p.language ?? p.data?.language;
+    if (language !== undefined || p.isPt !== undefined) return { language, isPt: p.isPt };
+    return (Array.isArray(p.children) ? p.children : [p.children]).map(c => achar(c, d + 1)).find(Boolean);
+  };
+  const { language, isPt } = achar(ui) ?? {};
   if (language !== undefined || isPt !== undefined) setTxLanguage(language === 'pt-BR' || isPt === true ? 'pt-BR' : 'en-US');
   return rtlRender(ui);
 }

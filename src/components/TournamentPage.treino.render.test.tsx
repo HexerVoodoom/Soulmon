@@ -5,7 +5,8 @@
  * sem número de ranking nem cota, e o "Refresh" é ilimitado (cada toque pede uma lista nova).
  */
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render, screen, cleanup, fireEvent, waitFor } from '@testing-library/react';
+import { screen, cleanup, fireEvent, waitFor } from '@testing-library/react';
+import { render } from '../test/renderTx';
 import { xpForLevel, BOND_RANKED_MIN_LEVEL } from '../utils/bond';
 
 const opp = (n: number) => ({ id: `p${n}`, name: `Amigo${n}`, petName: `Bicho${n}`, stage: 'rookie', duel: { level: 4 } });

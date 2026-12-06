@@ -6,7 +6,8 @@
  * fiação (`duelStart` → luta → `match` → resultado), não a animação (`DuelScreen.render.test.tsx`).
  */
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render, screen, fireEvent, cleanup, waitFor } from '@testing-library/react';
+import { screen, fireEvent, cleanup, waitFor } from '@testing-library/react';
+import { render } from '../test/renderTx';
 
 vi.mock('./DuelScreen', () => ({
   DuelScreen: (p: { me: unknown; opp: unknown; seed: number; onDone: (t: number[]) => void }) => (

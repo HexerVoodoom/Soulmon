@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from 'vitest';
-import { cleanup, render } from '@testing-library/react';
+import { cleanup } from '@testing-library/react';
+import { render } from '../../test/renderTx';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { ResultScreen, type ResultScreenProps } from './ResultScreen';
