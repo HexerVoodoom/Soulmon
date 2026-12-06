@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 /** M13: ao escolher a categoria, os 3 valores vêm da regra real (CATEGORY_ATTRIBUTES). */
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen, fireEvent, cleanup } from '@testing-library/react';
+import { screen, fireEvent, cleanup } from '@testing-library/react';
+import { render } from '../test/renderTx';
 import { CategoryChips, StrengthensLine } from './CreateModal';
 import { CATEGORY_ATTRIBUTES, ATTR_LABEL, type ActivityCategory, type BranchType } from '../types/attributes';
 import { categoryLabel } from '../types/category-icons';

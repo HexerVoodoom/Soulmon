@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 /** Arte dos botões sm2: a arte dos botões vale no app inteiro sob `html:not([data-ui="minimal"])` (CSS) e o `sm2Button` marca variante e altura no style. */
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render, screen, cleanup, fireEvent } from '@testing-library/react';
+import { screen, cleanup, fireEvent } from '@testing-library/react';
+import { render } from '../test/renderTx';
 import { CreateModal } from './CreateModal';
 import { sm2Button } from './form/FormKit';
 

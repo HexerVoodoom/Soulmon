@@ -14,7 +14,8 @@
  * quem passa o handler (`src/App.tsx`, `handlePostponeNudge`).
  */
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render, screen, fireEvent, cleanup } from '@testing-library/react';
+import { screen, fireEvent, cleanup } from '@testing-library/react';
+import { render } from '../test/renderTx';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { TaskMeta } from './TaskMeta';

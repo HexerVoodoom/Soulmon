@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi } from 'vitest';
-import { screen, fireEvent, render } from '@testing-library/react';
+import { screen, fireEvent } from '@testing-library/react';
+import { render } from '../test/renderTx';
 import { renderWithCss } from '../test/renderEnv';
 import { BonusTaskIntroModal } from './BonusTaskIntroModal';
 import { setTxLanguage } from '../utils/i18n';

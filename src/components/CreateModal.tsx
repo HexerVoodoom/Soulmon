@@ -9,7 +9,7 @@ import {
   ActivityCategory,
 } from '../types/attributes';
 import { CATEGORY_ICONS, CATEGORY_ICON_NAME, categoryLabel } from '../types/category-icons';
-import { Language, useTranslation } from '../utils/i18n';
+import { Language, useTranslation, tx } from '../utils/i18n';
 import { WEEKDAY_INDEXES, weekdayFull, weekdayShort } from '../utils/weekdays';
 import { ROUTINE_PRESETS, presetDeRotina, type RoutinePreset } from '../types/taskModel';
 import {
@@ -128,7 +128,7 @@ function HintTip({ language, label, children }: { language: Language; label: str
 /** "Quando": título com "Marcar todos" à direita e os 7 quadrados (spec 3.5). O mesmo na criação e na edição. */
 function QuandoDias({ sched, language, disabled = false }: { sched: HabitScheduleState; language: Language; disabled?: boolean }) {
   const isPt = language === 'pt-BR';
-  const titulo = isPt ? 'Quando' : 'When';
+  const titulo = tx('Quando', 'When');
   return (
     <>
       <div data-quando-titulo>
@@ -138,7 +138,7 @@ function QuandoDias({ sched, language, disabled = false }: { sched: HabitSchedul
           disabled={disabled}
           onChange={(v) => sched.setWeekDays(v ? [0, 1, 2, 3, 4, 5, 6] : [])}
         >
-          {isPt ? 'Marcar todos' : 'Mark all'}
+          {tx('Marcar todos', 'Mark all')}
         </CheckRow>
       </div>
       <DaySquares
@@ -156,18 +156,14 @@ function QuandoDias({ sched, language, disabled = false }: { sched: HabitSchedul
 export function HabitScheduleFields({ sched, language }: { sched: HabitScheduleState; language: Language }) {
   const isPt = language === 'pt-BR';
   const t = {
-    repeat: isPt ? 'Repetição' : 'Repeat',
-    weekdays: isPt ? 'Dias da semana' : 'Weekdays',
-    timesPerWeek: isPt ? 'N× por semana' : 'N× per week',
-    everyNDays: isPt ? 'A cada N dias' : 'Every N days',
-    timesHelp: isPt
-      ? 'Você escolhe os dias na hora — um dia ruim é uma remarcação, não uma falha.'
-      : 'You pick the days as you go — a bad day is a reschedule, not a failure.',
-    fromCompletion: isPt ? 'Contar de quando eu concluir' : 'Count from when I complete it',
-    fromCompletionOn: isPt ? 'Nunca acumula atrasadas.' : 'It never piles up overdue copies.',
-    fromCompletionOff: isPt
-      ? 'Se você pular uma, a próxima já nasce atrasada.'
-      : 'If you skip one, the next is already late.',
+    repeat: tx('Repetição', 'Repeat'),
+    weekdays: tx('Dias da semana', 'Weekdays'),
+    timesPerWeek: tx('N× por semana', 'N× per week'),
+    everyNDays: tx('A cada N dias', 'Every N days'),
+    timesHelp: tx('Você escolhe os dias na hora — um dia ruim é uma remarcação, não uma falha.', 'You pick the days as you go — a bad day is a reschedule, not a failure.'),
+    fromCompletion: tx('Contar de quando eu concluir', 'Count from when I complete it'),
+    fromCompletionOn: tx('Nunca acumula atrasadas.', 'It never piles up overdue copies.'),
+    fromCompletionOff: tx('Se você pular uma, a próxima já nasce atrasada.', 'If you skip one, the next is already late.'),
   };
   const modes: Array<[ScheduleKind, string]> = [
     ['weekdays', t.weekdays],
@@ -191,24 +187,24 @@ export function HabitScheduleFields({ sched, language }: { sched: HabitScheduleS
 
       {sched.kind === 'timesPerWeek' && (
         <div>
-          <div role="radiogroup" aria-label={isPt ? 'Vezes por semana' : 'Times per week'} style={{ display: 'flex', gap: 6 }}>
+          <div role="radiogroup" aria-label={tx('Vezes por semana', 'Times per week')} style={{ display: 'flex', gap: 6 }}>
             {[1, 2, 3, 4, 5, 6, 7].map(n => (
               <Segment
                 key={n}
                 selected={sched.timesPerWeek === n}
                 onSelect={() => sched.setTimesPerWeek(n)}
-                ariaLabel={`${n}× ${isPt ? 'por semana' : 'per week'}`}
+                ariaLabel={`${n}× ${tx('por semana', 'per week')}`}
                 label={<span className="sm2-num">{n}×</span>}
               />
             ))}
           </div>
-          <HintTip language={language} label={isPt ? 'Sobre os dias da semana' : 'About the weekly days'}>{t.timesHelp}</HintTip>
+          <HintTip language={language} label={tx('Sobre os dias da semana', 'About the weekly days')}>{t.timesHelp}</HintTip>
         </div>
       )}
 
       {sched.kind === 'everyNDays' && (
         <div>
-          <label style={sm2Label} htmlFor="sm-every-n">{isPt ? 'Intervalo (dias)' : 'Interval (days)'}</label>
+          <label style={sm2Label} htmlFor="sm-every-n">{tx('Intervalo (dias)', 'Interval (days)')}</label>
           <Field
             id="sm-every-n"
             type="number"
@@ -226,7 +222,7 @@ export function HabitScheduleFields({ sched, language }: { sched: HabitScheduleS
               {t.fromCompletion}
             </CheckRow>
           </div>
-          <HintTip language={language} label={isPt ? 'Sobre contar da conclusão' : 'About counting from completion'}>
+          <HintTip language={language} label={tx('Sobre contar da conclusão', 'About counting from completion')}>
             {sched.fromCompletion ? t.fromCompletionOn : t.fromCompletionOff}
           </HintTip>
         </div>
@@ -238,9 +234,9 @@ export function HabitScheduleFields({ sched, language }: { sched: HabitScheduleS
 /** Os dois campos curtos da âncora + a frase montada. Opcional, e a UI diz. */
 export function HabitAnchorFields({ sched, language }: { sched: HabitScheduleState; language: Language }) {
   const isPt = language === 'pt-BR';
-  const label = isPt ? 'Âncora (opcional)' : 'Anchor (optional)';
-  const afterPh = isPt ? 'Depois do café da manhã' : 'After breakfast';
-  const wherePh = isPt ? 'Na mesa da cozinha' : 'At the kitchen table';
+  const label = tx('Âncora (opcional)', 'Anchor (optional)');
+  const afterPh = tx('Depois do café da manhã', 'After breakfast');
+  const wherePh = tx('Na mesa da cozinha', 'At the kitchen table');
   const sentence = anchorSentence({ after: sched.anchorAfter, where: sched.anchorWhere }, language);
   return (
     <div>
@@ -278,7 +274,7 @@ function CategorySelect({ category, setCategory, isPt, apiRef }: { category: Act
   const triggerRef = useRef<HTMLButtonElement>(null);
   const uid = useId();
   const listId = `${uid}-lista`;
-  const label = isPt ? 'Categoria' : 'Category';
+  const label = tx('Categoria', 'Category');
   useEffect(() => {
     if (!open) return undefined;
     const fora = (e: PointerEvent) => { if (rootRef.current && !rootRef.current.contains(e.target as Node)) setOpen(false); };
@@ -356,8 +352,8 @@ export function CategoryChips({
   if (dropdown) return <CategorySelect category={category} setCategory={setCategory} isPt={isPt} apiRef={apiRef} />;
   return (
     <div className="sm2-nova-cat">
-      <label style={{ ...sm2Label, marginBottom: 0 }}>{isPt ? 'Categoria' : 'Category'}</label>
-      <div role="group" aria-label={isPt ? 'Categoria' : 'Category'} style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+      <label style={{ ...sm2Label, marginBottom: 0 }}>{tx('Categoria', 'Category')}</label>
+      <div role="group" aria-label={tx('Categoria', 'Category')} style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
         {CATEGORIES.map(cat => (
           <Chip key={cat} selected={category === cat} onToggle={() => setCategory(cat)} style={{ padding: '0 12px' }}>
             {categoryIconArt(cat)
@@ -395,10 +391,10 @@ export function StepsFields({
   return (
     <div>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
-        <label style={{ ...sm2Label, marginBottom: 0 }}>{isPt ? 'Passos (opcional)' : 'Steps (optional)'}</label>
+        <label style={{ ...sm2Label, marginBottom: 0 }}>{tx('Passos (opcional)', 'Steps (optional)')}</label>
         {/* `ghost sm` 44 (canvas): ação leve em ciano, sem borda. */}
         <button type="button" onClick={onAdd} style={{ ...sm2Button('ghost', false, 'sm'), padding: '0 8px' }}>
-          <Icon name="add" size={20} />{isPt ? 'Adicionar' : 'Add'}
+          <Icon name="add" size={20} />{tx('Adicionar', 'Add')}
         </button>
       </div>
       {steps.length > 0 && (
@@ -407,8 +403,8 @@ export function StepsFields({
             <div key={step.id} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <span className="sm2-num" style={{ ...sm2Hint, margin: 0, flexShrink: 0 }}>{index + 1}.</span>
               <Field type="text" value={step.label} onChange={(e) => onLabel(step.id, e.target.value)}
-                aria-label={`${isPt ? 'Passo' : 'Step'} ${index + 1}`}
-                placeholder={`${isPt ? 'Passo' : 'Step'} ${index + 1}`} />
+                aria-label={`${tx('Passo', 'Step')} ${index + 1}`}
+                placeholder={`${tx('Passo', 'Step')} ${index + 1}`} />
               {/* "Remove step N": alvo 44 (achado 7), ✕ 24 simples na cor de perigo (dono, 24/11/2026), sem fundo e sem arte. */}
               <button type="button" onClick={() => onDelete(step.id)}
                 aria-label={isPt ? `Remover passo ${index + 1}` : `Remove step ${index + 1}`}
@@ -431,11 +427,11 @@ export function EffortFields({
   setEffort: (e: Effort) => void;
   isPt: boolean;
 }) {
-  const label = isPt ? 'Esforço' : 'Effort';
+  const label = tx('Esforço', 'Effort');
   const opts: Array<[Effort, string, string]> = [
-    [1, isPt ? 'Rápida' : 'Quick', isPt ? 'minutos' : 'minutes'],
-    [2, isPt ? 'Média' : 'Medium', isPt ? 'uma sentada' : 'one sitting'],
-    [3, isPt ? 'Projeto' : 'Project', isPt ? 'vários dias' : 'several days'],
+    [1, tx('Rápida', 'Quick'), tx('minutos', 'minutes')],
+    [2, tx('Média', 'Medium'), tx('uma sentada', 'one sitting')],
+    [3, tx('Projeto', 'Project'), tx('vários dias', 'several days')],
   ];
   return (
     <div>
@@ -603,18 +599,18 @@ export function CreateModal({ isOpen, initialKind = 'habit', onClose, onSaveTask
   // Habit e Task: tudo visível (sem 'Mais opções'), um só campo de nome (a captura).
 
   const txt = {
-    oneTime: isPt ? 'Uma vez' : 'One-time',
-    quandoHint: isPt ? 'Marque ao menos um dia ou "Uma vez".' : 'Pick at least one day or "One-time".',
-    onDays: isPt ? 'Dias específicos' : 'Specific days',
-    frequency: isPt ? 'Quando' : 'When',
-    when: isPt ? 'Quando pretendo fazer' : 'When I plan to do it',
-    whenHint: isPt ? 'Só o "quando" traz a tarefa para o Hoje.' : 'Only the "when" brings the task into Today.',
-    deadline: isPt ? 'Prazo' : 'Deadline',
-    alarm: isPt ? 'Alarme' : 'Alarm',
-    before: isPt ? 'antes' : 'before',
-    cancel: isPt ? 'Cancelar' : 'Cancel',
-    save: isPt ? 'Salvar' : 'Save',
-    limitReached: isPt ? 'Limite atingido' : 'Limit reached',
+    oneTime: tx('Uma vez', 'One-time'),
+    quandoHint: tx('Marque ao menos um dia ou "Uma vez".', 'Pick at least one day or "One-time".'),
+    onDays: tx('Dias específicos', 'Specific days'),
+    frequency: tx('Quando', 'When'),
+    when: tx('Quando pretendo fazer', 'When I plan to do it'),
+    whenHint: tx('Só o "quando" traz a tarefa para o Hoje.', 'Only the "when" brings the task into Today.'),
+    deadline: tx('Prazo', 'Deadline'),
+    alarm: tx('Alarme', 'Alarm'),
+    before: tx('antes', 'before'),
+    cancel: tx('Cancelar', 'Cancel'),
+    save: tx('Salvar', 'Save'),
+    limitReached: tx('Limite atingido', 'Limit reached'),
     demoCapHint: isPt
       ? `Modo grátis: até ${activitiesCap} hábitos ativos. Tarefas (pontuais ou em dias específicos) continuam sem limite; `
         + 'evoluir com seu próprio Soulmon é o que aumenta esse teto.'
@@ -624,10 +620,8 @@ export function CreateModal({ isOpen, initialKind = 'habit', onClose, onSaveTask
     stageCapHint: isPt
       ? `Neste estágio, até ${activitiesCap} hábitos diários ativos. Tarefas (pontuais ou em dias específicos) continuam sem limite.`
       : `At this stage, up to ${activitiesCap} active daily habits. Tasks (one-off or on specific days) stay unlimited.`,
-    projectSteps: isPt
-      ? 'Projeto é grande demais para uma linha só. Que tal quebrar em passos?'
-      : 'A project is too big for a single line. How about breaking it into steps?',
-    openSteps: isPt ? 'Adicionar passos' : 'Add steps',
+    projectSteps: tx('Projeto é grande demais para uma linha só. Que tal quebrar em passos?', 'A project is too big for a single line. How about breaking it into steps?'),
+    openSteps: tx('Adicionar passos', 'Add steps'),
   };
 
   const footer = (
@@ -656,7 +650,7 @@ export function CreateModal({ isOpen, initialKind = 'habit', onClose, onSaveTask
       {edicao?.onDelete && (
         <button type="button" onClick={edicao.onDelete}
           style={{ ...sm2Button('quiet'), width: '100%', marginTop: 8, color: 'var(--sm2-danger-ink)' }}>
-          {isPt ? 'Excluir' : 'Delete'}
+          {tx('Excluir', 'Delete')}
         </button>
       )}
       {isAtCap && (
@@ -688,13 +682,13 @@ export function CreateModal({ isOpen, initialKind = 'habit', onClose, onSaveTask
       <div className="sm2-nova-nome">
         <TipoIcon kind={kind} />
         {edicao ? (
-          <Field id="sm-edit-name" type="text" autoComplete="off" aria-label={isPt ? 'Nome' : 'Name'} value={name} maxLength={60}
+          <Field id="sm-edit-name" type="text" autoComplete="off" aria-label={tx('Nome', 'Name')} value={name} maxLength={60}
             onChange={(e) => setName(e.target.value)} placeholder={categoryExample(category, isPt)} />
         ) : <Field
           id="sm-quick-add"
           type="text"
           autoComplete="off"
-          aria-label={isPt ? 'Captura rápida' : 'Quick add'}
+          aria-label={tx('Captura rápida', 'Quick add')}
           value={quickText}
           maxLength={60}
           onChange={(e) => onQuickChange(e.target.value)}
@@ -769,16 +763,16 @@ export function CreateModal({ isOpen, initialKind = 'habit', onClose, onSaveTask
                     <Field type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)}
                       aria-label={txt.when} />
                   )}
-                  <HintTip language={language} label={isPt ? 'Sobre o "quando"' : 'About the "when"'}>{txt.whenHint}</HintTip>
+                  <HintTip language={language} label={tx('Sobre o "quando"', 'About the "when"')}>{txt.whenHint}</HintTip>
                 </div>
 
                 <div>
                   <CheckRow checked={hasDeadline} onChange={setHasDeadline}>{txt.deadline}</CheckRow>
                   {hasDeadline && (
                     <div style={{ display: 'flex', gap: 10 }}>
-                      <Field type="date" value={deadlineDate} aria-label={isPt ? 'Data do prazo' : 'Deadline date'}
+                      <Field type="date" value={deadlineDate} aria-label={tx('Data do prazo', 'Deadline date')}
                         onChange={(e) => setDeadlineDate(e.target.value)} />
-                      <Field type="time" value={deadlineTime} aria-label={isPt ? 'Hora do prazo' : 'Deadline time'}
+                      <Field type="time" value={deadlineTime} aria-label={tx('Hora do prazo', 'Deadline time')}
                         onChange={(e) => setDeadlineTime(e.target.value)} />
                     </div>
                   )}
@@ -791,7 +785,7 @@ export function CreateModal({ isOpen, initialKind = 'habit', onClose, onSaveTask
 
             <div>
               <label style={sm2Label} htmlFor="sm-create-alarm">
-                {isSingleExecution ? txt.alarm : kind === 'habit' ? txt.frequency : isPt ? 'Horário (opcional)' : 'Time (optional)'}
+                {isSingleExecution ? txt.alarm : kind === 'habit' ? txt.frequency : tx('Horário (opcional)', 'Time (optional)')}
               </label>
               {isSingleExecution && hasDeadline && (
                 <div role="radiogroup" aria-label={txt.alarm} style={{ display: 'flex', gap: 8, marginBottom: 8 }}>
