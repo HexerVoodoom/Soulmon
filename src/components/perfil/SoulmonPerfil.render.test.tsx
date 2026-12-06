@@ -4,7 +4,8 @@
  * ícones próprios (imagens) em todas as linhas e alvos de leitura >= 44.
  */
 import { describe, it, expect, afterEach } from 'vitest';
-import { render, cleanup } from '@testing-library/react';
+import { cleanup } from '@testing-library/react';
+import { render } from '../../test/renderTx';
 import { installDomGlobals } from '../../test/renderEnv';
 import { SoulmonPerfil } from './SoulmonPerfil';
 import { petElementOf } from '../../utils/starterElements';

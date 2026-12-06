@@ -14,6 +14,7 @@ import {
 import { HOME_SKIN_PADRAO } from '../../utils/homeSkin';
 import { SkinCarousel } from './SkinCarousel';
 import type { Language } from '../../utils/i18n';
+import { tx } from '../../utils/i18n';
 
 /**
  * EDITAR HOME (dono, 04/11/2026). Tela cheia, aberta pelo grupo Perfil das Configurações: o retângulo da Home com o
@@ -63,7 +64,7 @@ export function EditHomeScreen({ language, ownedFurniture, equippedDecor, equipp
   const nothingOwned = ownedFittingCount(equippedBackground, ownedFurniture) === 0 && Object.keys(draft).length === 0;
   const slotName = (s: SlotId) => (isPt ? DECOR_SLOTS[s].namePt : DECOR_SLOTS[s].nameEn);
   const options = picking ? decorOptionsForSlot(picking, equippedBackground, ownedFurniture) : [];
-  const title = isPt ? 'Editar Home' : 'Edit Home';
+  const title = tx('Editar Home', 'Edit Home');
 
   return createPortal(
     <div
@@ -86,8 +87,8 @@ export function EditHomeScreen({ language, ownedFurniture, equippedDecor, equipp
       <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: '16px 16px 0', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }}>
         <p style={{ ...sm2Hint, margin: 0, textAlign: 'center', maxWidth: 420 }}>
           {slots.length > 0
-            ? (isPt ? 'Toque num ponto para pôr uma peça, ou numa peça para trocá-la.' : 'Tap a dot to place an item, or an item to swap it.')
-            : (isPt ? 'Este cenário não aceita decoração. Toque no quadrado do canto para escolher outro.' : "This scene doesn't take decoration. Tap the square in the corner to pick another.")}
+            ? tx('Toque num ponto para pôr uma peça, ou numa peça para trocá-la.', 'Tap a dot to place an item, or an item to swap it.')
+            : tx('Este cenário não aceita decoração. Toque no quadrado do canto para escolher outro.', "This scene doesn't take decoration. Tap the square in the corner to pick another.")}
         </p>
 
         {/* O retângulo da Home: mesma altura do palco real, mesma ancoragem dos espaços. */}
@@ -107,7 +108,7 @@ export function EditHomeScreen({ language, ownedFurniture, equippedDecor, equipp
           <button
             type="button"
             data-edit-bg-open
-            aria-label={isPt ? 'Trocar cenário' : 'Change scene'}
+            aria-label={tx('Trocar cenário', 'Change scene')}
             onClick={() => setPickingBg(true)}
             style={{
               position: 'absolute', left: 8, top: 8, zIndex: 4, width: HIT, height: HIT, padding: 0, cursor: 'pointer',
@@ -134,7 +135,7 @@ export function EditHomeScreen({ language, ownedFurniture, equippedDecor, equipp
                 type="button"
                 data-edit-slot={slotId}
                 data-filled={filled ? 'true' : 'false'}
-                aria-label={`${slotName(slotId)}${filled ? '' : (isPt ? ' (vazio)' : ' (empty)')}`}
+                aria-label={`${slotName(slotId)}${filled ? '' : tx(' (vazio)', ' (empty)')}`}
                 onClick={() => setPicking(slotId)}
                 style={filled ? {
                   ...box, zIndex: 2, background: 'none', border: 'none', padding: 0, cursor: 'pointer',
@@ -162,11 +163,11 @@ export function EditHomeScreen({ language, ownedFurniture, equippedDecor, equipp
         {nothingOwned && slots.length > 0 && (
           <div data-edit-home-empty style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', gap: 10, alignItems: 'center', maxWidth: 360 }}>
             <p style={{ ...sm2Text, margin: 0 }}>
-              {isPt ? 'Você ainda não tem decoração que combine com este cenário.' : "You don't own any decoration that fits this scene yet."}
+              {tx('Você ainda não tem decoração que combine com este cenário.', "You don't own any decoration that fits this scene yet.")}
             </p>
             {onOpenShop && (
               <button type="button" data-edit-home-shop onClick={onOpenShop} style={sm2Button('outline')}>
-                {isPt ? 'Ver a loja de Decoração' : 'Visit the Decoration shop'}
+                {tx('Ver a loja de Decoração', 'Visit the Decoration shop')}
               </button>
             )}
           </div>
@@ -179,14 +180,14 @@ export function EditHomeScreen({ language, ownedFurniture, equippedDecor, equipp
         maxWidth: 440, width: '100%', boxSizing: 'border-box', alignSelf: 'center',
       }}>
         <button type="button" data-edit-home-cancel onClick={onClose} style={{ ...sm2Button('outline'), flex: 1 }}>
-          {isPt ? 'Cancelar' : 'Cancel'}
+          {tx('Cancelar', 'Cancel')}
         </button>
         <button type="button" data-edit-home-save onClick={() => (homeSkins ? onSave(draft, bgDraft, skinDraft === HOME_SKIN_PADRAO ? null : skinDraft) : onSave(draft, bgDraft))} disabled={!dirty} style={{ ...sm2Button('primary', !dirty), flex: 1 }}>
-          {isPt ? 'Salvar' : 'Save'}
+          {tx('Salvar', 'Save')}
         </button>
       </div>
 
-      <ModalSheet open={pickingBg} moldura="dono" fundoVazio title={isPt ? 'Cenário' : 'Scene'} onClose={() => setPickingBg(false)} language={language} sobreTelas>
+      <ModalSheet open={pickingBg} moldura="dono" fundoVazio title={tx('Cenário', 'Scene')} onClose={() => setPickingBg(false)} language={language} sobreTelas>
         <div className="sm2-nova-corpo">
         <ul data-edit-bg-options style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
           {bgOptions.map(id => {
@@ -219,7 +220,7 @@ export function EditHomeScreen({ language, ownedFurniture, equippedDecor, equipp
               <OptionRow
                 dataKey="empty"
                 selected={!draft[picking]}
-                label={isPt ? 'Vazio' : 'Empty'}
+                label={tx('Vazio', 'Empty')}
                 onClick={() => { setDraft(d => pickDecor(d, picking, null)); setPicking(null); }}
                 leading={<span aria-hidden style={{ width: 24, height: 24, borderRadius: '50%', border: '2px dashed var(--sm2-muted)', boxSizing: 'border-box' }} />}
               />
@@ -240,11 +241,11 @@ export function EditHomeScreen({ language, ownedFurniture, equippedDecor, equipp
             {options.length === 0 && (
               <li>
                 <p style={{ ...sm2Hint, margin: '8px 0 0' }}>
-                  {isPt ? 'Você não tem peça para este espaço neste cenário.' : "You don't own an item for this spot in this scene."}
+                  {tx('Você não tem peça para este espaço neste cenário.', "You don't own an item for this spot in this scene.")}
                 </p>
                 {onOpenShop && (
                   <button type="button" onClick={onOpenShop} style={{ ...sm2Button('ghost'), marginTop: 4 }}>
-                    {isPt ? 'Ver a loja' : 'Visit the shop'}
+                    {tx('Ver a loja', 'Visit the shop')}
                   </button>
                 )}
               </li>
