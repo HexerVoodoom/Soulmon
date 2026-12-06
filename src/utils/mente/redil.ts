@@ -88,10 +88,13 @@ export function playTurn(b: RedilBoard, cell: number, rng: Rng): { board: RedilB
 /** Tabuleiro do nível: 9×7 com obstáculos fixos (inclusive na borda, onde fecham saídas); a cada nível entram menos, até o piso. Sempre começa com caminho até a borda. */
 export const REDIL_FIXED_START = 30;
 export const REDIL_FIXED_FLOOR = 12;
-export function redilForLevel(level: number, rng: Rng): RedilBoard {
-  const w = 9;
-  const h = 7;
-  const fixed = Math.max(REDIL_FIXED_FLOOR, REDIL_FIXED_START - 2 * (level - 1));
+/** Malha vertical (mais linhas que colunas) para aproveitar a tela 9:16; configurável. */
+export const REDIL_COLS = 7;
+export const REDIL_ROWS = 11;
+
+export function redilForLevel(level: number, rng: Rng, w = REDIL_COLS, h = REDIL_ROWS): RedilBoard {
+  const scale = (w * h) / 63; // obstáculos calibrados em 9x7
+  const fixed = Math.round(Math.max(REDIL_FIXED_FLOOR, REDIL_FIXED_START - 2 * (level - 1)) * scale);
   const center = Math.floor(h / 2) * w + Math.floor(w / 2);
   const keep = new Set([center, ...neighbors(w, h, center)]);
   for (let attempt = 0; attempt < 50; attempt++) {
@@ -100,7 +103,7 @@ export function redilForLevel(level: number, rng: Rng): RedilBoard {
     for (let k = free.length - 1; k > 0; k--) { const j = Math.floor(rng() * (k + 1)); [free[k], free[j]] = [free[j], free[k]]; }
     const kinds: RedilCell[] = ['tree', 'rock', 'fence'];
     free.slice(0, fixed).forEach((i, n) => { cells[i] = kinds[n % 3]; });
-    free.slice(fixed, fixed + 3).forEach(i => { cells[i] = 'water'; });
+    free.slice(fixed, fixed + Math.round(3 * scale)).forEach(i => { cells[i] = 'water'; });
     const b: RedilBoard = { w, h, cells, blocks: [], wild: center };
     if (wildStep(b, () => 0) !== null) return b;
   }

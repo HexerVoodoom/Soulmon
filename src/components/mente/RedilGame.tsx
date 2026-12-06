@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { EarningGameProps } from './types';
 import { sm2Button } from '../form/FormKit';
 import { sceneBackground } from '../../utils/fxPackArt';
-import { GameRoot, GameHeader, GameVisor, VisorSprite, phaseTitle, phaseLine, gameExitConfirm } from '../games/GameKit';
+import { GameRoot, GameHeader, phaseTitle, phaseLine, gameExitConfirm } from '../games/GameKit';
 import { BitsAmount } from '../ui/BitsAmount';
 import { ResultScreen } from '../games/ResultScreen';
 import { lotIconArt, lotIconName } from '../../utils/lotIcons';
@@ -10,7 +10,6 @@ import { usePrefersReducedMotion } from '../ui/Viewport';
 import { getDungeonEnemySprite } from '../../utils/sprites';
 import { pickEnemy, type EnemyStage } from '../../utils/enemyRoster';
 import { rosterSpriteOf } from '../../utils/novosSoulmon';
-import { ATELIE_SCENE_SUAVE } from '../../utils/visorScenes';
 import { canBlock, isBorder, playTurn, redilBits, redilForLevel, REDIL_BITS_PER_CAPTURE, REDIL_MAX_BITS, type RedilBoard, type RedilCell, type RedilStatus } from '../../utils/mente/redil';
 import grama from '../../assets/redil/tile-grama.webp';
 import agua from '../../assets/redil/tile-agua.webp';
@@ -117,10 +116,6 @@ export function RedilGame({ language, demoCharacterId, onEarnPoints, onExit }: E
         onClose={onExit}
         exitConfirm={started && !over ? gameExitConfirm(isPt, 'do jogo') : undefined}
       />
-
-      <GameVisor height={80} scene={ATELIE_SCENE_SUAVE} label={isPt ? 'Um Soulmon selvagem no campo' : 'A wild Soulmon in the field'}>
-        <VisorSprite src={wild.sprite} data-visor-pet idle={!reduced} hop={board.blocks.length} style={{ left: 110, top: 18 }} />
-      </GameVisor>
 
       <p role="status" className="sm2-num" style={phaseTitle} data-redil-status>
         {status === 'captured'
