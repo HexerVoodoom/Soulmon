@@ -12,6 +12,14 @@
  */
 import { setEnergy, settleEnergy, type HungerState } from './hunger';
 
+/**
+ * S46 (dono, 06/12/2026): cada rodada de minijogo gasta 1 ENERGIA direto e o sistema de tickets fica OCULTO (não apagado).
+ * `false` = modo energia; `true` = volta o ticket inteiro (compra, leque, painel). Tickets já comprados valem até vencer e são gastos ANTES da energia.
+ */
+export const FUN_TICKETS_ATIVAS = false;
+/** Custo em energia de UMA rodada no modo energia. */
+export const FUN_ROUND_ENERGY_COST = 1;
+
 export const FUN_TICKET_COST = 1;
 export const FUN_TICKET_BATCH = 3;
 /** Quanto UMA partida gasta (`startFunRound`): 1 ticket, em todo jogo e dificuldade. É o número do "x1" no botão e no modal de compra. */
@@ -78,12 +86,18 @@ export interface FunTicketStatus {
   msLeft: number;
   canBuy: boolean;
   buyRefusal?: TicketBuyRefusal;
-  /** Dá para começar uma rodada agora (tem ticket). */
+  /** Dá para começar uma rodada agora (tem ticket; no modo energia, ticket vivo OU 1 de energia). */
   canPlay: boolean;
+  /** Modo energia (tickets ocultos): a UI não mostra painel, leque nem compra; a rodada custa `FUN_ROUND_ENERGY_COST`. */
+  energyMode?: boolean;
 }
 
-export function funTicketStatus(state: FunTicketState, nowMs: number): FunTicketStatus {
+const hasRoundEnergy = (state: HungerState, nowMs: number): boolean =>
+  Math.floor(Number(settleEnergy(state, nowMs).energyPoints) || 0) >= FUN_ROUND_ENERGY_COST;
+
+export function funTicketStatus(state: FunTicketState, nowMs: number, ativas: boolean = FUN_TICKETS_ATIVAS): FunTicketStatus {
   const count = ticketCount(state, nowMs);
+  if (!ativas) return { count, msLeft: 0, canBuy: false, canPlay: count > 0 || hasRoundEnergy(state, nowMs), energyMode: true };
   const buyRefusal = ticketBuyRefusal(state, nowMs);
   return { count, msLeft: nextExpiryMs(state, nowMs), canBuy: !buyRefusal, buyRefusal, canPlay: count > 0 };
 }
@@ -97,10 +111,14 @@ export function buyFunTickets<T extends FunTicketState>(prev: T, nowMs: number):
 }
 
 /** Começa UMA rodada: gasta 1 ticket do lote que vence primeiro. Sem ticket = mesma referência. */
-export function startFunRound<T extends FunTicketState>(prev: T, nowMs: number): T {
+export function startFunRound<T extends FunTicketState>(prev: T, nowMs: number, ativas: boolean = FUN_TICKETS_ATIVAS): T {
   const vivos = liveBatches(prev, nowMs);
   const i = vivos.findIndex(x => x.left >= FUN_TICKET_PER_ROUND);
-  if (i < 0) return prev;
+  if (i < 0) {
+    // Modo energia: sem ticket vivo, a rodada paga 1 energia (reconferida sobre o `prev` já regenerado). Sem energia = mesma referência.
+    if (ativas || !hasRoundEnergy(prev, nowMs)) return prev;
+    return setEnergy(prev, nowMs, (cur) => cur - FUN_ROUND_ENERGY_COST);
+  }
   // Lote zerado fica com `left: 0` (tombstone): a nuvem só aceita o gasto do último ticket se o zero for gravado.
   const batches = vivos.map((x, j) => (j === i ? { at: x.at, left: x.left - FUN_TICKET_PER_ROUND } : x));
   return { ...prev, funTickets: { batches } };
