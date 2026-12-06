@@ -271,7 +271,14 @@ export function SalaoSheet({ language, onStart: abrir, bitsToday, funStatus, onB
      pedido abre assim que o ticket aparece no estado (`pendente`). Recusar não gasta nada. */
   const [buyOpen, setBuyOpen] = useState(!!refused);
   const [pendente, setPendente] = useState<SalaoGame | null>(null);
-  const onStart = (g: SalaoGame) => { if (funStatus && !funStatus(Date.now()).canPlay) { setPendente(g); setBuyOpen(true); return; } abrir(g); };
+  /* S46: modo energia (tickets ocultos). Sem painel nem compra; sem energia, só a frase calma. */
+  const energyMode = !!funStatus && !!funStatus(Date.now()).energyMode;
+  const [semEnergia, setSemEnergia] = useState(!!refused);
+  const onStart = (g: SalaoGame) => {
+    if (funStatus && !funStatus(Date.now()).canPlay) { if (energyMode) { setSemEnergia(true); return; } setPendente(g); setBuyOpen(true); return; }
+    setSemEnergia(false);
+    abrir(g);
+  };
   const canPlayNow = !!funStatus && funStatus(Date.now()).canPlay;
   useEffect(() => { if (pendente && canPlayNow) { const g = pendente; setPendente(null); abrir(g); } }, [pendente, canPlayNow, abrir]);
   const recusarCompra = () => { setBuyOpen(false); setPendente(null); };
@@ -279,8 +286,13 @@ export function SalaoSheet({ language, onStart: abrir, bitsToday, funStatus, onB
   const isPt = language === 'pt-BR';
   return (
     <div data-salao style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sm2-space-4, 16px)' }}>
-      {funStatus && <TicketPanel language={language} status={funStatus} onBuy={onBuyTickets} />}
-      {funStatus && <TicketBuyModal open={buyOpen} language={language} status={funStatus} onBuy={comprar} onClose={recusarCompra} onBought={() => setBuyOpen(false)} />}
+      {funStatus && !energyMode && <TicketPanel language={language} status={funStatus} onBuy={onBuyTickets} />}
+      {energyMode && semEnergia && (
+        <p data-salao-no-energy style={{ ...sm2Hint, margin: 0, textAlign: 'center' }}>
+          {isPt ? 'Sem energia para jogar agora. A energia volta com o tempo; que tal uma tarefa, o Ateliê da Mente ou o Refúgio?' : 'No energy to play right now. Energy comes back over time; how about a task, the Mind Atelier or the Refuge?'}
+        </p>
+      )}
+      {funStatus && !energyMode && <TicketBuyModal open={buyOpen} language={language} status={funStatus} onBuy={comprar} onClose={recusarCompra} onBought={() => setBuyOpen(false)} />}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
         <BitsHoje language={language} earned={bitsToday} category="minigames" hideTotal />
         <ModalInfo language={language} label={tx('Como funciona o Salão', 'How the Hall works')} align="right">
