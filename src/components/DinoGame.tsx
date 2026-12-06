@@ -43,7 +43,7 @@ import dashGem4 from '../assets/soulmon/dino/dash-gem-4.png';
 import dashPickup from '../assets/soulmon/dino/dash-pickup.png';
 import dashPickupSpent from '../assets/soulmon/dino/dash-pickup-spent.png';
 import dashSpark from '../assets/soulmon/dino/dash-spark.png';
-import dashPlatMedia from '../assets/soulmon/dino/dash-plat-media.png';
+import dinoPlatMedia from '../assets/soulmon/dino/dino-plat-media.png';
 import groundStrip from '../assets/soulmon/dino/dino-ground-strip.png';
 import parallaxFar from '../assets/soulmon/dino/dino-parallax-far.png';
 import { emitFeat } from '../utils/feats';
@@ -160,9 +160,8 @@ type Pickup = { x: number; h: number; v: number };
 type Spent = { x: number; h: number; t: number };
 const GEM_SRCS = [dashGem1, dashGem2, dashGem3, dashGem4];
 const SPENT_TIME = 0.35;
-// Plataforma R4: a arte 192² mede 1..192 × 42..149 (alfa binário); desenhada a PLAT_W de largura (escala
-// PLAT_W/192), só a laje (linhas 42..86) — os pendentes passariam do chão. A face de cima fica em `PLAT_H`.
-const PLAT_SRC_Y = 42, PLAT_SRC_H = 44, PLAT_TUFT = 8;
+// Plataforma (arte aprovada do dono, S45): desenhada a PLAT_W de largura (escala PLAT_W/PLAT_SRC_W), só a laje — os pendentes passariam do chão. A face de cima fica em `PLAT_H`.
+const PLAT_SRC_Y = 0, PLAT_SRC_H = 108, PLAT_SRC_W = 408, PLAT_TUFT = 8; // dino-plat-media 408×212: só laje+faixa de cobre (linhas 0..108); cristais pendentes ficam de fora
 /** Mantém só os itens que passam em `keep`, SEM criar array novo (o loop de 60 fps não gera lixo para o GC). */
 function keepIf<T>(list: T[], keep: (x: T) => boolean): void {
   let w = 0;
@@ -256,7 +255,7 @@ export function DinoGame({ evolutionStage, demoCharacterId, language, onEarnPoin
   }, [petElement]);
   useEffect(() => {
     const mk = (src: string) => { const i = new Image(); i.src = src; return i; };
-    dashArtRef.current = { gems: GEM_SRCS.map(mk), spent: mk(dashPickupSpent), spark: mk(dashSpark), plat: mk(dashPlatMedia) };
+    dashArtRef.current = { gems: GEM_SRCS.map(mk), spent: mk(dashPickupSpent), spark: mk(dashSpark), plat: mk(dinoPlatMedia) };
   }, []);
   const parallaxImgRef = useRef<HTMLImageElement | null>(null);
   const stageRef = useRef<HTMLDivElement>(null);
@@ -533,10 +532,10 @@ export function DinoGame({ evolutionStage, demoCharacterId, language, onEarnPoin
         for (const p of s.plats) {
           const y = GROUND - PLAT_H - PLAT_THICK;
           if (art?.plat.complete && art.plat.naturalWidth) {
-            // laje R4 (linhas PLAT_SRC_Y..+PLAT_SRC_H da arte 192²) esticada à largura de colisão; os tufos de musgo
+            // laje (linhas PLAT_SRC_Y..+PLAT_SRC_H da arte) esticada à largura de colisão; os tufos de musgo
             // sobem PLAT_TUFT acima da face onde o pet pisa
-            const k = PLAT_W / 192;
-            ctx.drawImage(art.plat, 0, PLAT_SRC_Y, 192, PLAT_SRC_H, Math.round(p.x), GROUND - PLAT_H - PLAT_TUFT, PLAT_W, Math.round(PLAT_SRC_H * k));
+            const k = PLAT_W / PLAT_SRC_W;
+            ctx.drawImage(art.plat, 0, PLAT_SRC_Y, PLAT_SRC_W, PLAT_SRC_H, Math.round(p.x), GROUND - PLAT_H - PLAT_TUFT, PLAT_W, Math.round(PLAT_SRC_H * k));
           } else {
             ctx.fillStyle = dustColors[2]; ctx.fillRect(Math.round(p.x), y, PLAT_W, PLAT_THICK);
             ctx.fillStyle = dustColors[1]; ctx.fillRect(Math.round(p.x), y, PLAT_W, 3);
