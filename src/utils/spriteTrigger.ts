@@ -129,7 +129,7 @@ export function spriteBatch(input: SpriteTriggerInput): SpriteBatch | null {
 
 /**
  * RECUPERAÇÃO da forma atual (05/11/2026, achado do dono: "evoluiu para a mesma forma"). Quando o cristal fecha sem a arte
- * nova (fase `falhou` + "seguir", timeout de `CRYSTAL_STUCK_MS`), a evolução commita e a barra zera — e daí em diante
+ * nova (fase `falhou` + "seguir", falha seguida), a evolução commita e a barra zera — e daí em diante
  * nenhuma ocasião pedia a forma atual de novo: o visor ficava PARA SEMPRE no sprite da forma anterior
  * (`getSpriteForStage` → `Object.values(ownSprites)[0]`). Aqui a forma atual sem sprite volta a ser pedida; o teto da
  * forma (409) e da conta (402) continuam sendo a porta que fecha, e uma falha comum espera

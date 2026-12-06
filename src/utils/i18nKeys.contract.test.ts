@@ -5,7 +5,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { coletar } from '../../scripts/i18n-validar.mjs';
+import { coletar, errosDaEntrada, validarDicionario } from '../../scripts/i18n-validar.mjs';
 
 const SRC = resolve(__dirname, '..');
 const arquivos = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap(d =>
@@ -25,6 +25,17 @@ describe('i18n: chaves de dicionário', () => {
     expect(r.catalogo).toEqual(['Apple', 'Grape']);
     expect(r.naoLiterais).toHaveLength(1);
     expect(orfas({ Save: 'g', Gone: 'g' }, new Set(r.viaTx))).toEqual(['Gone']);
+  });
+
+  it('o coletor lê txPlural (base = en.other[##ctx]) e acusa não-literal', () => {
+    const r = coletar(`import { txPlural } from './i18n'; txPlural(n, { one: 'a', other: 'b' }, { one: '{n} day', other: '{n} days' }); txPlural(n, { one: 'a', other: 'b' }, { one: 'x', other: 'y' }, 'c'); txPlural(n, p, e);`, 'a.ts');
+    expect(r.plural).toEqual(['{n} days', 'y##c']);
+    expect(r.naoLiterais).toHaveLength(1);
+    expect(errosDaEntrada('{n} days##plural:few', '{n} dias')).toEqual([]);
+    const chv = { viaTx: new Set<string>(), plural: new Set(['{n} days']), todas: new Set<string>() };
+    expect(validarDicionario('{"{n} days##plural:one":"{n} день","Gone##plural:one":"x"}', 'ru', { chaves: chv }).avisos).toHaveLength(1);
+    expect(errosDaEntrada('{n} days##plural:muitos', '{n} dias')).toHaveLength(1);
+    expect(errosDaEntrada('{n} days##plural:few', 'dias')).toHaveLength(1);
   });
 
   it('todo tx() usa literais', () => {

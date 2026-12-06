@@ -1701,7 +1701,7 @@ export const CompanionHUD = memo(function CompanionHUD({
               {emCristal && (
                 <span data-pet-cristal={emCristal} role="status" style={{ position: 'absolute', left: '50%', bottom: -8, transform: `translateX(-50%) ${getHorizontalFlip()}`, whiteSpace: 'nowrap', padding: '2px 10px', borderRadius: 999, background: 'rgba(7,20,20,.78)', border: '1px solid var(--sm2-line, #2b4a47)', color: 'var(--sm2-ink, #e8f3f1)', fontFamily: 'var(--sm2-font-text)', fontSize: 'var(--sm2-text-xs, 11px)', fontWeight: 600, pointerEvents: 'none', zIndex: 2 }}>
                   {emCristal === 'falhou'
-                    ? tx('A forma nova não veio desta vez', "The new form didn't come this time")
+                    ? tx('Está demorando mais que o normal', "It's taking longer than usual")
                     : tx('Seu Soulmon está no cristal, evoluindo…', 'Your Soulmon is in the crystal, evolving…')}
                 </span>
               )}
