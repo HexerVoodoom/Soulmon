@@ -6,7 +6,8 @@
  * que conta mesmo se a sessão continuar. O piso do baú tem o teste do servidor (`functions/api/focus-journey.piso.test.js`).
  */
 import { describe, it, expect, afterEach, vi } from 'vitest';
-import { cleanup, fireEvent, render } from '@testing-library/react';
+import { cleanup, fireEvent } from '@testing-library/react';
+import { render } from '../../test/renderTx';
 import { JourneyScreen } from './JourneyScreen';
 import { JOURNEY_MODAL_Z } from './EndSessionModal';
 import type { ActiveJourney } from '../../utils/focusJourneyApi';

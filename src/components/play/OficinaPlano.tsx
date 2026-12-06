@@ -21,6 +21,7 @@ import {
 import { formatClock, type FocoModeId } from '../../utils/focoTimer';
 import { readJson, removeLocal, writeJson } from '../../utils/safeStorage';
 import { STORAGE_KEYS } from '../../utils/storageKeys';
+import { tx } from '../../utils/i18n';
 import {
   DUMP_MINUTE_OPTIONS, MAX_POOL, MAX_TWO_MIN, STEP_ORDER, buildPlan, canSave, dumpRemaining, lengthLabel,
   missingToSave, nextStep, normalizeSession, toDraft, prevStep, setFrog, startDump, stepNumber, toggleTwoMin,
@@ -123,30 +124,30 @@ export function OficinaPlano({ language, tasks, initial, keepDraft = false, onSa
     if (why === 'name') rootRef.current?.querySelector('input')?.focus();
   };
   const habitChip = (t: PlanTask) => (t.kind === 'habit' ? <TagChips tags={['habit']} isPt={isPt} /> : null);
-  const emptyPrio = <p style={{ ...sm2Hint, margin: 0 }}>{isPt ? 'Você não tem tarefas abertas hoje. Pode pular esta etapa.' : 'You have no open tasks today. You can skip this step.'}</p>;
-  const empty = <p style={{ ...sm2Hint, margin: 0 }}>{isPt ? 'Você não tem tarefas nem hábitos abertos hoje. Pode pular esta etapa.' : 'You have no open tasks or habits today. You can skip this step.'}</p>;
+  const emptyPrio = <p style={{ ...sm2Hint, margin: 0 }}>{tx('Você não tem tarefas abertas hoje. Pode pular esta etapa.', 'You have no open tasks today. You can skip this step.')}</p>;
+  const empty = <p style={{ ...sm2Hint, margin: 0 }}>{tx('Você não tem tarefas nem hábitos abertos hoje. Pode pular esta etapa.', 'You have no open tasks or habits today. You can skip this step.')}</p>;
 
   const environmentPicker = <fieldset data-oficina-environment style={{ display: 'grid', gap: 8, margin: 0, padding: 0, border: 0 }}>
-            <legend style={{ ...sm2Text, marginBottom: 4 }}>{isPt ? 'Para onde enviar o Soulmon?' : 'Where should Soulmon go?'}</legend>
-            <div role="radiogroup" aria-label={isPt ? 'Ambiente da expedição' : 'Expedition environment'} style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 8 }}>
+            <legend style={{ ...sm2Text, marginBottom: 4 }}>{tx('Para onde enviar o Soulmon?', 'Where should Soulmon go?')}</legend>
+            <div role="radiogroup" aria-label={tx('Ambiente da expedição', 'Expedition environment')} style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 8 }}>
               {FOCUS_ENVIRONMENTS.map(env => <button key={env.id} type="button" role="radio" aria-checked={draft.environment === env.id} data-focus-environment={env.id} onClick={() => set('environment', env.id)} style={{ ...sm2Button(draft.environment === env.id ? 'primary' : 'outline'), display: 'flex', alignItems: 'center', justifyContent: 'flex-start', gap: 8 }}>
                 <Icon name={env.icon} size={20} tone="inherit" />{isPt ? env.pt : env.en}
               </button>)}
             </div>
-            <p style={{ ...sm2Hint, margin: 0 }}>{isPt ? 'Cada ambiente tem quatro materiais possíveis. Uma comida aleatória também participa do sorteio.' : 'Each environment has four possible materials. A random food also joins the pool.'}</p>
+            <p style={{ ...sm2Hint, margin: 0 }}>{tx('Cada ambiente tem quatro materiais possíveis. Uma comida aleatória também participa do sorteio.', 'Each environment has four possible materials. A random food also joins the pool.')}</p>
           </fieldset>;
 
   return (
     <section ref={rootRef} data-oficina-plano style={{ ...sheetCard, alignItems: 'stretch', gap: 12 }}>
       {!only && <><header style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-        <p style={{ ...sectionHead, flex: 1 }}>{isPt ? 'Planejar sessão' : 'Plan session'}</p>
-        <button type="button" data-oficina-cancel-session onClick={() => { clearDraft(); onCancel(); }} style={softLink}>{isPt ? 'Cancelar' : 'Cancel'}</button>
+        <p style={{ ...sectionHead, flex: 1 }}>{tx('Planejar sessão', 'Plan session')}</p>
+        <button type="button" data-oficina-cancel-session onClick={() => { clearDraft(); onCancel(); }} style={softLink}>{tx('Cancelar', 'Cancel')}</button>
       </header>
-      <label style={{ ...sm2Text, display: 'grid', gap: 4 }}>{isPt ? 'Nome da sessão' : 'Session name'}
-        <Field value={draft.name} onChange={e => set('name', e.target.value)} placeholder={isPt ? 'Ex.: fechar apresentação' : 'e.g. finish presentation'} maxLength={60} />
+      <label style={{ ...sm2Text, display: 'grid', gap: 4 }}>{tx('Nome da sessão', 'Session name')}
+        <Field value={draft.name} onChange={e => set('name', e.target.value)} placeholder={tx('Ex.: fechar apresentação', 'e.g. finish presentation')} maxLength={60} />
       </label>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-        <div role="progressbar" aria-label={isPt ? 'Progresso do planejamento' : 'Planning progress'} aria-valuemin={1} aria-valuemax={STEP_ORDER.length} aria-valuenow={stepNumber(step)} style={{ flex: 1, height: 4, borderRadius: 4, background: 'var(--sm2-border)', overflow: 'hidden' }}>
+        <div role="progressbar" aria-label={tx('Progresso do planejamento', 'Planning progress')} aria-valuemin={1} aria-valuemax={STEP_ORDER.length} aria-valuenow={stepNumber(step)} style={{ flex: 1, height: 4, borderRadius: 4, background: 'var(--sm2-border)', overflow: 'hidden' }}>
           <span className="sm-oficina-bar" style={{ display: 'block', width: `${(stepNumber(step) / STEP_ORDER.length) * 100}%`, height: '100%', background: 'var(--sm2-primary)' }} />
         </div>
         <span style={{ ...sm2Hint, margin: 0, whiteSpace: 'nowrap' }}>{isPt ? `Etapa ${stepNumber(step)} de ${STEP_ORDER.length}` : `Step ${stepNumber(step)} of ${STEP_ORDER.length}`}</span>
@@ -162,54 +163,54 @@ export function OficinaPlano({ language, tasks, initial, keepDraft = false, onSa
         </header>
 
         {step === 'preparar' && <div data-oficina-preparo style={{ display: 'grid', gap: 2 }}>
-          <p style={{ ...sm2Hint, margin: '0 0 4px' }}>{isPt ? 'Pequenas necessidades que podem interromper o foco. Marque só o que fizer sentido.' : 'Small needs that can interrupt focus. Check only what makes sense.'}</p>
+          <p style={{ ...sm2Hint, margin: '0 0 4px' }}>{tx('Pequenas necessidades que podem interromper o foco. Marque só o que fizer sentido.', 'Small needs that can interrupt focus. Check only what makes sense.')}</p>
           {PREP.map(item => <CheckRow key={item.id} checked={!!draft.prepChecked[item.id]} onChange={v => set('prepChecked', { ...draft.prepChecked, [item.id]: v })}>{isPt ? item.pt : item.en}</CheckRow>)}
         </div>}
 
         {step === 'ritmo' && <div style={{ display: 'grid', gap: 8 }}>
-          <div role="radiogroup" aria-label={isPt ? 'Ritmo da sessão' : 'Session rhythm'} style={{ display: 'flex', gap: 8 }}>
+          <div role="radiogroup" aria-label={tx('Ritmo da sessão', 'Session rhythm')} style={{ display: 'flex', gap: 8 }}>
             {(['p25', 'p50'] as FocoModeId[]).map(m => <Segment key={m} selected={draft.mode === m} onSelect={() => set('mode', m)} label={lengthLabel(m).replace('/', ' / ')} />)}
           </div>
           {environmentPicker}
         </div>}
 
-        {step === 'dois-minutos' && (pool.length === 0 ? empty : <div data-oficina-two-min role="group" aria-label={isPt ? 'Tarefas de dois minutos' : 'Two-minute tasks'} style={{ display: 'grid', gap: 6 }}>
+        {step === 'dois-minutos' && (pool.length === 0 ? empty : <div data-oficina-two-min role="group" aria-label={tx('Tarefas de dois minutos', 'Two-minute tasks')} style={{ display: 'grid', gap: 6 }}>
           <p style={{ ...sm2Hint, margin: 0 }} role="status">{isPt ? `${draft.twoMin.length} de ${MAX_TWO_MIN} escolhidas` : `${draft.twoMin.length} of ${MAX_TWO_MIN} chosen`}</p>
           {pool.map(t => <PickRow key={t.id} role="checkbox" data-oficina-pick={t.id} checked={draft.twoMin.includes(t.id)} onClick={() => setDraft(d => toggleTwoMin(d, t.id))} habit={habitChip(t)}>{t.name}</PickRow>)}
         </div>)}
 
         {step === 'eisenhower' && (prioPool.length === 0 ? emptyPrio : <OficinaPrioridades language={language} tasks={prioPool} onSetIce={onSetIce} onComplete={onCompleteTask} />)}
 
-        {step === 'sapo' && (pool.length === 0 ? empty : <div data-oficina-frog role="radiogroup" aria-label={isPt ? 'A tarefa mais difícil' : 'The hardest task'} style={{ display: 'grid', gap: 6 }}>
+        {step === 'sapo' && (pool.length === 0 ? empty : <div data-oficina-frog role="radiogroup" aria-label={tx('A tarefa mais difícil', 'The hardest task')} style={{ display: 'grid', gap: 6 }}>
           {pool.map(t => <PickRow key={t.id} role="radio" data-oficina-pick={t.id} checked={draft.frog === t.id} onClick={() => setDraft(d => setFrog(d, t.id))} habit={habitChip(t)}>{t.name}</PickRow>)}
         </div>)}
 
         {step === 'se-entao' && <div data-oficina-if-then style={{ display: 'grid', gap: 8 }}>
-          <label style={{ ...sm2Text, display: 'grid', gap: 4 }}>{isPt ? 'Se…' : 'If…'}<Field value={draft.ifThen.cue} onChange={e => set('ifThen', { ...draft.ifThen, cue: e.target.value })} maxLength={200} placeholder={isPt ? 'Ex.: se eu concluir a tarefa…' : 'e.g. If I finish the task…'} /></label>
-          <label style={{ ...sm2Text, display: 'grid', gap: 4 }}>{isPt ? 'Então…' : 'Then…'}<Field value={draft.ifThen.action} onChange={e => set('ifThen', { ...draft.ifThen, action: e.target.value })} maxLength={200} placeholder={isPt ? '…posso jogar videogame' : '…I can play video games'} /></label>
-          <p style={sectionHead}>{isPt ? 'Sugestões' : 'Suggestions'}</p>
+          <label style={{ ...sm2Text, display: 'grid', gap: 4 }}>{tx('Se…', 'If…')}<Field value={draft.ifThen.cue} onChange={e => set('ifThen', { ...draft.ifThen, cue: e.target.value })} maxLength={200} placeholder={tx('Ex.: se eu concluir a tarefa…', 'e.g. If I finish the task…')} /></label>
+          <label style={{ ...sm2Text, display: 'grid', gap: 4 }}>{tx('Então…', 'Then…')}<Field value={draft.ifThen.action} onChange={e => set('ifThen', { ...draft.ifThen, action: e.target.value })} maxLength={200} placeholder={tx('…posso jogar videogame', '…I can play video games')} /></label>
+          <p style={sectionHead}>{tx('Sugestões', 'Suggestions')}</p>
           {SUGGESTIONS.map((s, i) => <button key={i} type="button" data-oficina-suggestion={i} onClick={() => set('ifThen', { cue: isPt ? s.cue.pt : s.cue.en, action: isPt ? s.action.pt : s.action.en })} style={{ ...sm2Button('outline'), textAlign: 'left', justifyContent: 'flex-start' }}>{isPt ? `${s.cue.pt}, ${s.action.pt}` : `${s.cue.en}, ${s.action.en}`}</button>)}
         </div>}
 
         {step === 'esvaziar' && <div data-oficina-brain-dump style={{ display: 'grid', gap: 8 }}>
-          <p style={{ ...sm2Hint, margin: 0 }}>{isPt ? 'Escreva tudo o que estiver na cabeça, sem ordem e sem julgar. Quando o tempo acabar, a cabeça fica mais leve para focar.' : 'Write down everything on your mind, in any order, no judging. When the time is up, your head is lighter for focus.'}</p>
-          <div role="radiogroup" aria-label={isPt ? 'Tempo para descarregar' : 'Brain dump time'} style={{ display: 'flex', gap: 8 }}>
+          <p style={{ ...sm2Hint, margin: 0 }}>{tx('Escreva tudo o que estiver na cabeça, sem ordem e sem julgar. Quando o tempo acabar, a cabeça fica mais leve para focar.', 'Write down everything on your mind, in any order, no judging. When the time is up, your head is lighter for focus.')}</p>
+          <div role="radiogroup" aria-label={tx('Tempo para descarregar', 'Brain dump time')} style={{ display: 'flex', gap: 8 }}>
             {DUMP_MINUTE_OPTIONS.map(m => <Segment key={m} selected={draft.dumpMinutes === m} onSelect={() => { set('dumpMinutes', m); setDumpEnd(null); }} label={`${m} min`} />)}
           </div>
           <button type="button" data-oficina-dump-start style={sm2Button(dumpEnd === null ? 'primary' : 'outline')} onClick={() => { const t = Date.now(); setNow(t); setDumpEnd(startDump(t, draft.dumpMinutes)); }}>
-            {dumpEnd === null ? (isPt ? `Começar ${draft.dumpMinutes} minutos` : `Start ${draft.dumpMinutes} minutes`) : `${isPt ? 'Reiniciar' : 'Restart'} · ${formatClock(left)}`}
+            {dumpEnd === null ? (isPt ? `Começar ${draft.dumpMinutes} minutos` : `Start ${draft.dumpMinutes} minutes`) : `${tx('Reiniciar', 'Restart')} · ${formatClock(left)}`}
           </button>
-          {dumpDone && <p role="status" data-oficina-dump-fim style={{ ...sm2Text, margin: 0 }}>{isPt ? 'Tempo! Feche a última ideia e siga. O que você escreveu fica guardado na sessão.' : "Time's up! Wrap up your last thought and move on. What you wrote stays with the session."}</p>}
-          <label style={{ ...sm2Text, display: 'grid', gap: 4 }}>{isPt ? 'O que está na sua cabeça' : "What's on your mind"}
-            <textarea data-oficina-dump value={draft.dump} onChange={e => set('dump', e.target.value)} rows={5} maxLength={2000} placeholder={isPt ? 'Ex.: responder o Lucas, comprar ração, aquela ideia do projeto…' : 'e.g. reply to Lucas, buy pet food, that project idea…'} style={{ ...sm2Text, boxSizing: 'border-box', width: '100%', color: 'var(--sm2-ink)', background: 'var(--sm2-surface)', border: '1px solid var(--sm2-border)', borderRadius: 8, padding: 10 }} />
-            <span style={{ ...sm2Hint, margin: 0 }}>{isPt ? 'Fica só nesta sessão, neste aparelho.' : 'Stays in this session, on this device.'}</span>
+          {dumpDone && <p role="status" data-oficina-dump-fim style={{ ...sm2Text, margin: 0 }}>{tx('Tempo! Feche a última ideia e siga. O que você escreveu fica guardado na sessão.', "Time's up! Wrap up your last thought and move on. What you wrote stays with the session.")}</p>}
+          <label style={{ ...sm2Text, display: 'grid', gap: 4 }}>{tx('O que está na sua cabeça', "What's on your mind")}
+            <textarea data-oficina-dump value={draft.dump} onChange={e => set('dump', e.target.value)} rows={5} maxLength={2000} placeholder={tx('Ex.: responder o Lucas, comprar ração, aquela ideia do projeto…', 'e.g. reply to Lucas, buy pet food, that project idea…')} style={{ ...sm2Text, boxSizing: 'border-box', width: '100%', color: 'var(--sm2-ink)', background: 'var(--sm2-surface)', border: '1px solid var(--sm2-border)', borderRadius: 8, padding: 10 }} />
+            <span style={{ ...sm2Hint, margin: 0 }}>{tx('Fica só nesta sessão, neste aparelho.', 'Stays in this session, on this device.')}</span>
           </label>
         </div>}
 
         {step === 'revisar' && <div data-oficina-review style={{ display: 'grid', gap: 10 }}>
           {!isFocusEnvironmentId(draft.environment) && environmentPicker}
-          <p style={{ ...sm2Hint, margin: 0 }}>{`${draft.name.trim() || (isPt ? 'Sua sessão' : 'Your session')} · ${draft.mode === 'p25' ? 'Pomodoro 25/5' : (isPt ? 'Blocos 50/10' : 'Focus blocks 50/10')}`}</p>
-          {plan.length === 0 ? <p data-oficina-review-tasks style={{ ...sm2Hint, margin: 0 }}>{isPt ? 'Nenhuma tarefa na lista. Dá para salvar assim e focar sem lista.' : 'No tasks on the list. You can still save and focus without one.'}</p>
+          <p style={{ ...sm2Hint, margin: 0 }}>{`${draft.name.trim() || tx('Sua sessão', 'Your session')} · ${draft.mode === 'p25' ? 'Pomodoro 25/5' : tx('Blocos 50/10', 'Focus blocks 50/10')}`}</p>
+          {plan.length === 0 ? <p data-oficina-review-tasks style={{ ...sm2Hint, margin: 0 }}>{tx('Nenhuma tarefa na lista. Dá para salvar assim e focar sem lista.', 'No tasks on the list. You can still save and focus without one.')}</p>
             : <ol data-oficina-review-tasks style={{ ...sheetCardList, margin: 0, paddingInlineStart: 22 }}>{plan.map(p => <li key={p.id} data-oficina-review-item={p.id} style={{ ...sm2Text, display: 'grid', gap: 4 }}><strong style={{ overflowWrap: 'anywhere' }}>{p.name}</strong><span style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}><TagChips tags={p.tags} isPt={isPt} />{p.score !== undefined && <span data-oficina-review-score style={{ ...sm2Hint, margin: 0 }}>{formatIceScore(p.score, isPt)}</span>}</span></li>)}</ol>}
           {(draft.ifThen.cue || draft.ifThen.action) && <p style={{ ...sm2Hint, margin: 0 }} data-oficina-review-ifthen><Icon name="flag" size={20} tone="primary" /> {draft.ifThen.cue} → {draft.ifThen.action}</p>}
           {draft.dump.trim() && <p style={{ ...sm2Hint, margin: 0, overflowWrap: 'anywhere' }} data-oficina-review-dump><Icon name="psychology" size={20} tone="primary" /> {draft.dump}</p>}
@@ -219,20 +220,20 @@ export function OficinaPlano({ language, tasks, initial, keepDraft = false, onSa
       </div>
 
       {missing && <p role="alert" data-oficina-save-missing style={{ ...sm2Text, margin: 0, color: 'var(--sm2-gold-ink, var(--sm2-ink))' }}>{missing === 'name'
-        ? (isPt ? 'Dê um nome à sessão, no topo. Depois toque em Salvar sessão de novo.' : 'Just add a session name at the top, then tap Save session again.')
-        : (isPt ? 'Escolha aqui para onde o Soulmon vai e toque em Salvar sessão.' : 'Choose where Soulmon goes right here, then tap Save session.')}</p>}
-      {only && keyMissing && <p role="alert" data-oficina-key-missing style={{ ...sm2Text, margin: 0 }}>{isPt ? 'Faça a técnica acima e toque de novo.' : 'Do the technique above, then tap again.'}</p>}
+        ? tx('Dê um nome à sessão, no topo. Depois toque em Salvar sessão de novo.', 'Just add a session name at the top, then tap Save session again.')
+        : tx('Escolha aqui para onde o Soulmon vai e toque em Salvar sessão.', 'Choose where Soulmon goes right here, then tap Save session.')}</p>}
+      {only && keyMissing && <p role="alert" data-oficina-key-missing style={{ ...sm2Text, margin: 0 }}>{tx('Faça a técnica acima e toque de novo.', 'Do the technique above, then tap again.')}</p>}
       {only ? <footer style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-        <button type="button" data-oficina-cancel-key onClick={onCancel} style={softLink}>{isPt ? 'Cancelar' : 'Cancel'}</button>
-        {(step === 'eisenhower' ? prioPool.length === 0 : pool.length === 0 && ['dois-minutos', 'sapo'].includes(step)) && <button type="button" data-oficina-no-tasks onClick={() => setKeyMissing(!only.onKey(draft, { noTasks: true, dumpDone, classified }))} style={softLink}>{isPt ? 'Não tenho tarefas agora' : 'No tasks right now'}</button>}
-        <button type="button" data-oficina-take-key onClick={() => setKeyMissing(!only.onKey(draft, { noTasks: false, dumpDone, classified }))} style={{ ...sm2Button('primary'), marginLeft: 'auto' }}>{isPt ? 'Pegar a chave' : 'Take the key'}</button>
+        <button type="button" data-oficina-cancel-key onClick={onCancel} style={softLink}>{tx('Cancelar', 'Cancel')}</button>
+        {(step === 'eisenhower' ? prioPool.length === 0 : pool.length === 0 && ['dois-minutos', 'sapo'].includes(step)) && <button type="button" data-oficina-no-tasks onClick={() => setKeyMissing(!only.onKey(draft, { noTasks: true, dumpDone, classified }))} style={softLink}>{tx('Não tenho tarefas agora', 'No tasks right now')}</button>}
+        <button type="button" data-oficina-take-key onClick={() => setKeyMissing(!only.onKey(draft, { noTasks: false, dumpDone, classified }))} style={{ ...sm2Button('primary'), marginLeft: 'auto' }}>{tx('Pegar a chave', 'Take the key')}</button>
       </footer> : <footer style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-        {step !== 'preparar' && <button type="button" data-oficina-back onClick={() => setStep(prevStep(step))} style={softLink}>{isPt ? 'Voltar' : 'Back'}</button>}
+        {step !== 'preparar' && <button type="button" data-oficina-back onClick={() => setStep(prevStep(step))} style={softLink}>{tx('Voltar', 'Back')}</button>}
         {step !== 'revisar' && <>
-          <button type="button" data-oficina-skip onClick={() => setStep(nextStep(step))} style={softLink}>{isPt ? 'Pular' : 'Skip'}</button>
-          <button type="button" data-oficina-next onClick={() => setStep(nextStep(step))} style={{ ...sm2Button('primary'), marginLeft: 'auto' }}>{isPt ? 'Próxima etapa' : 'Next step'}</button>
+          <button type="button" data-oficina-skip onClick={() => setStep(nextStep(step))} style={softLink}>{tx('Pular', 'Skip')}</button>
+          <button type="button" data-oficina-next onClick={() => setStep(nextStep(step))} style={{ ...sm2Button('primary'), marginLeft: 'auto' }}>{tx('Próxima etapa', 'Next step')}</button>
         </>}
-        {step === 'revisar' && <button type="button" data-oficina-save-session onClick={trySave} style={{ ...sm2Button('primary'), marginLeft: 'auto' }}>{isPt ? 'Salvar sessão' : 'Save session'}</button>}
+        {step === 'revisar' && <button type="button" data-oficina-save-session onClick={trySave} style={{ ...sm2Button('primary'), marginLeft: 'auto' }}>{tx('Salvar sessão', 'Save session')}</button>}
       </footer>}
     </section>
   );

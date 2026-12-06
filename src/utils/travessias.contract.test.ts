@@ -22,7 +22,8 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { cleanup, fireEvent, render } from '@testing-library/react';
+import { cleanup, fireEvent } from '@testing-library/react';
+import { render } from '../test/renderTx';
 import { createElement } from 'react';
 import { REGIONS } from '../data/travessiasCatalog';
 import { ADVENTURE_CATALOG } from './adventure';

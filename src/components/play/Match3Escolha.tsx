@@ -16,6 +16,7 @@ import {
   type M3Choice, type M3OpponentLike, type M3PvpChoice,
 } from '../../utils/match3Escolha';
 import type { Language } from '../../utils/i18n';
+import { tx } from '../../utils/i18n';
 
 /**
  * ELEMENTAL FUSION — a LISTA DE 3 embaixo dos botões de modo (pedido do dono, 18/11/2026, REGISTRO §488). Mesma tabelinha do Torneio
@@ -62,7 +63,7 @@ export function Match3Escolha({ language, mode, saveId, playerLevel = 1, onFight
   const loading = pvp && !bossFirst && !!saveId && opps === null;
   const canRedraw = redraws < M3_REDRAWS_PER_VISIT && !loading && !failed;
   const redraw = () => { if (!canRedraw) return; setRedraws(n => n + 1); setScreenSeed(freshSeed()); };
-  const fightLabel = isPt ? 'Jogar' : 'Play';
+  const fightLabel = tx('Jogar', 'Play');
 
   const glass = (src: string | undefined, px: number) => (
     <MiniGlass size={64}>
@@ -79,7 +80,7 @@ export function Match3Escolha({ language, mode, saveId, playerLevel = 1, onFight
           rowProps={{ 'data-m3-escolha-opcao': i, 'data-m3-escolha-elemento': c.element, role: 'listitem' }}
           lead={glass(elementIcon(c.element), 48)}
           title={nome}
-          sub={isPt ? 'Time de 4 da fenda' : 'Rift team of 4'}
+          sub={tx('Time de 4 da fenda', 'Rift team of 4')}
           reward={<RewardPreview mode="before" language={lang} size={14} items={[{ kind: 'bits', max: M3_MAX_BITS }]} />}
           onAction={() => onFight(c)}
           actionLabel={fightLabel}
@@ -97,10 +98,10 @@ export function Match3Escolha({ language, mode, saveId, playerLevel = 1, onFight
       rowProps={{ 'data-m3-escolha-opcao': i, 'data-m3-escolha-boss': true, role: 'listitem' }}
       lead={glass(BOSS_SHARD_ART, 48)}
       title={<span data-m3-escolha-boss-tag>Boss</span>}
-      sub={isPt ? 'Vencer rende 1 Fragmento de Boss' : 'A win gives 1 Boss Shard'}
+      sub={tx('Vencer rende 1 Fragmento de Boss', 'A win gives 1 Boss Shard')}
       onAction={() => onFight(c)}
       actionLabel={fightLabel}
-      actionAriaLabel={isPt ? 'Jogar contra o Boss' : 'Play — the Boss'}
+      actionAriaLabel={tx('Jogar contra o Boss', 'Play — the Boss')}
       actionProps={{ 'data-m3-escolha-lutar': i }}
     />
   );
@@ -131,28 +132,28 @@ export function Match3Escolha({ language, mode, saveId, playerLevel = 1, onFight
       {loading && (
         <p role="status" data-m3-escolha-carregando style={{ ...sm2Hint, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, padding: '24px 0', margin: 0 }}>
           <Icon name="sync" size={24} tone="primary" className="animate-spin" />
-          {isPt ? 'Procurando jogadores…' : 'Looking for players…'}
+          {tx('Procurando jogadores…', 'Looking for players…')}
         </p>
       )}
       {failed && (
         <div role="status" data-m3-escolha-erro style={{ ...escolhaCardStyle, display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: 8, padding: 12 }}>
           <Icon name="cloud_off" size={24} tone="muted" />
-          <p style={{ ...sm2Text, margin: 0 }}>{isPt ? 'Não deu para carregar os jogadores.' : "Couldn't load the players."}</p>
-          <p style={{ ...sm2Hint, margin: 0 }}>{isPt ? 'Pode ser a sua conexão.' : 'It may be your connection.'}</p>
+          <p style={{ ...sm2Text, margin: 0 }}>{tx('Não deu para carregar os jogadores.', "Couldn't load the players.")}</p>
+          <p style={{ ...sm2Hint, margin: 0 }}>{tx('Pode ser a sua conexão.', 'It may be your connection.')}</p>
           <button type="button" data-m3-escolha-retry onClick={() => setAttempt(n => n + 1)} style={{ ...sm2Button('outline'), width: '100%', maxWidth: 200 }}>
-            {isPt ? 'Tentar de novo' : 'Try again'}
+            {tx('Tentar de novo', 'Try again')}
           </button>
         </div>
       )}
       {pvp && !loading && !failed && choices.length === 0 && (
         <p data-m3-escolha-vazio style={{ ...sm2Hint, textAlign: 'center', padding: '12px 0', margin: 0 }}>
           {saveId
-            ? (isPt ? 'Nenhum jogador para enfrentar agora. Tente de novo daqui a pouco.' : 'No players to face right now. Try again in a little while.')
-            : (isPt ? 'O PvP precisa de uma conta conectada.' : 'PvP needs a signed-in account.')}
+            ? tx('Nenhum jogador para enfrentar agora. Tente de novo daqui a pouco.', 'No players to face right now. Try again in a little while.')
+            : tx('O PvP precisa de uma conta conectada.', 'PvP needs a signed-in account.')}
         </p>
       )}
       {choices.length > 0 && (
-        <div role="list" aria-label={pvp ? (isPt ? 'Escolha um jogador' : 'Choose a player') : (isPt ? 'Escolha um elemento' : 'Choose an element')} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+        <div role="list" aria-label={pvp ? tx('Escolha um jogador', 'Choose a player') : tx('Escolha um elemento', 'Choose an element')} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
           {choices.map(linha)}
         </div>
       )}

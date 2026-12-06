@@ -5,6 +5,7 @@ import { Icon } from '../ui/Icon';
 import { SupportNote } from '../refugio/SupportNote';
 import { sheetCard, sheetCardList } from '../nav/sheetKit';
 import type { Language } from '../../utils/i18n';
+import { tx } from '../../utils/i18n';
 import {
   CADERNO_CARDS, MAX_CHARS, addEntry, formatoDoDia, removeEntry, sinaisDeSofrimento,
   type CadernoEntry, type CadernoFormato,
@@ -94,22 +95,18 @@ export function CadernoSheet({ language, todayKey, entries, onChange, formatoIni
   return (
     <div data-caderno style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-        <p style={{ ...sectionHead, flex: 1 }}>{isPt ? 'Escrever hoje' : 'Write today'}</p>
-        <ModalInfo language={language} align="right" label={isPt ? 'Onde fica o que você escreve' : 'Where your writing lives'}>
+        <p style={{ ...sectionHead, flex: 1 }}>{tx('Escrever hoje', 'Write today')}</p>
+        <ModalInfo language={language} align="right" label={tx('Onde fica o que você escreve', 'Where your writing lives')}>
           <span style={{ display: 'block' }}>
-            {isPt
-              ? 'Fica só no seu save, na nuvem: nenhuma IA lê, o chat não vê. Apague uma entrada ou tudo quando quiser.'
-              : 'It stays in your save, in the cloud: no AI reads it, the chat cannot see it. Delete one entry or everything any time.'}
+            {tx('Fica só no seu save, na nuvem: nenhuma IA lê, o chat não vê. Apague uma entrada ou tudo quando quiser.', 'It stays in your save, in the cloud: no AI reads it, the chat cannot see it. Delete one entry or everything any time.')}
           </span>
           <span style={{ display: 'block', marginTop: 6 }}>
-            {isPt
-              ? 'Nada aqui conta nem pontua. Se escrever sobre algo difícil remexer coisas, pare quando quiser; isto não substitui ajuda profissional.'
-              : 'Nothing here counts or scores. If writing about something hard stirs things up, stop any time; this does not replace professional help.'}
+            {tx('Nada aqui conta nem pontua. Se escrever sobre algo difícil remexer coisas, pare quando quiser; isto não substitui ajuda profissional.', 'Nothing here counts or scores. If writing about something hard stirs things up, stop any time; this does not replace professional help.')}
           </span>
         </ModalInfo>
       </div>
 
-      <div role="radiogroup" aria-label={isPt ? 'Formato' : 'Format'} style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+      <div role="radiogroup" aria-label={tx('Formato', 'Format')} style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
         {CADERNO_CARDS.map(f => (
           <Segment key={f} selected={formato === f} onSelect={() => { setFormato(f); mudou(); }} label={isPt ? FORMATO[f].pt : FORMATO[f].en} />
         ))}
@@ -128,7 +125,7 @@ export function CadernoSheet({ language, todayKey, entries, onChange, formatoIni
             <Field
               key={i} id={`caderno-campo-${i}`} value={v} maxLength={300} autoComplete="off"
               placeholder={`${i + 1}.`}
-              aria-label={`${isPt ? 'Coisa boa' : 'Good thing'} ${i + 1}`}
+              aria-label={`${tx('Coisa boa', 'Good thing')} ${i + 1}`}
               onChange={e => { const n = [...linhas]; n[i] = e.target.value; setLinhas(n); mudou(); }}
             />
           ))
@@ -150,15 +147,15 @@ export function CadernoSheet({ language, todayKey, entries, onChange, formatoIni
             </>
           )}
         <button type="button" data-caderno-guardar disabled={!rascunho.trim()} onClick={guardar} style={sm2Button('primary', !rascunho.trim())}>
-          {isPt ? 'Guardar' : 'Save'}
+          {tx('Guardar', 'Save')}
         </button>
-        {aviso === 'ok' && <p role="status" data-caderno-ok style={{ ...sm2Hint, margin: 0 }}>{isPt ? 'Guardado no seu save.' : 'Saved to your save.'}</p>}
+        {aviso === 'ok' && <p role="status" data-caderno-ok style={{ ...sm2Hint, margin: 0 }}>{tx('Guardado no seu save.', 'Saved to your save.')}</p>}
       </div>
 
       {mostraApoio && (
         <div data-caderno-apoio style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           <p style={{ ...sm2Text, margin: 0 }}>
-            {isPt ? 'Parece um dia pesado. Você não precisa passar por isso sozinho.' : 'This sounds like a heavy day. You do not have to go through it alone.'}
+            {tx('Parece um dia pesado. Você não precisa passar por isso sozinho.', 'This sounds like a heavy day. You do not have to go through it alone.')}
           </p>
           <SupportNote isPt={isPt} />
         </div>
@@ -167,11 +164,11 @@ export function CadernoSheet({ language, todayKey, entries, onChange, formatoIni
       {entries.length > 0 && (
         <>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <p style={{ ...sectionHead, flex: 1 }}>{isPt ? 'Suas anotações' : 'Your notes'}</p>
+            <p style={{ ...sectionHead, flex: 1 }}>{tx('Suas anotações', 'Your notes')}</p>
             {new Set(entries.map(e => e.day)).size > 1 && <label style={{ ...sm2Hint, display: 'flex', alignItems: 'center', gap: 6 }}>
-              <span>{isPt ? 'Dia' : 'Day'}</span>
-              <select aria-label={isPt ? 'Filtrar por dia' : 'Filter by day'} value={diaFiltro} onChange={e => { setDiaFiltro(e.target.value); setMostrarTodas(true); }} style={{ minHeight: 40, maxWidth: 180, color: 'var(--sm2-ink)', background: 'var(--sm2-surface)', border: '1px solid var(--sm2-border)', borderRadius: 8, padding: '0 8px' }}>
-                <option value="all">{isPt ? 'Todos os dias' : 'All days'}</option>
+              <span>{tx('Dia', 'Day')}</span>
+              <select aria-label={tx('Filtrar por dia', 'Filter by day')} value={diaFiltro} onChange={e => { setDiaFiltro(e.target.value); setMostrarTodas(true); }} style={{ minHeight: 40, maxWidth: 180, color: 'var(--sm2-ink)', background: 'var(--sm2-surface)', border: '1px solid var(--sm2-border)', borderRadius: 8, padding: '0 8px' }}>
+                <option value="all">{tx('Todos os dias', 'All days')}</option>
                 {[...new Set(entries.map(e => e.day))].sort((a, b) => b.localeCompare(a)).map(d => <option key={d} value={d}>{d}</option>)}
               </select>
             </label>}
@@ -191,7 +188,7 @@ export function CadernoSheet({ language, todayKey, entries, onChange, formatoIni
                 </span>
                 <button
                   type="button" data-caderno-apagar={e.id} onClick={() => apagar(e.id)}
-                  aria-label={isPt ? 'Apagar esta anotação' : 'Delete this note'} title={isPt ? 'Apagar esta anotação' : 'Delete this note'}
+                  aria-label={tx('Apagar esta anotação', 'Delete this note')} title={tx('Apagar esta anotação', 'Delete this note')}
                   style={{ width: 44, height: 44, flex: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0, background: 'transparent', border: 'none', cursor: 'pointer', color: 'var(--sm2-muted)' }}
                 >
                   <Icon name="delete" size={20} tone="inherit" />
@@ -200,16 +197,16 @@ export function CadernoSheet({ language, todayKey, entries, onChange, formatoIni
             ))}
           </ul>
           {filtradas.length > 3 && <button type="button" data-caderno-ver-todas onClick={() => setMostrarTodas(v => !v)} style={sm2Button('quiet')}>
-            {mostrarTodas ? (isPt ? 'Mostrar menos' : 'Show fewer') : (isPt ? 'Ver todas' : 'View all')}
+            {mostrarTodas ? tx('Mostrar menos', 'Show fewer') : tx('Ver todas', 'View all')}
           </button>}
             </>;
           })()}
           {!confirmaApagar
-            ? <button type="button" data-caderno-apagar-tudo onClick={() => setConfirmaApagar(true)} style={sm2Button('quiet')}>{isPt ? 'Apagar tudo' : 'Delete everything'}</button>
+            ? <button type="button" data-caderno-apagar-tudo onClick={() => setConfirmaApagar(true)} style={sm2Button('quiet')}>{tx('Apagar tudo', 'Delete everything')}</button>
             : (
               <div style={{ display: 'flex', gap: 8 }}>
-                <button type="button" data-caderno-apagar-confirma onClick={apagarTudo} style={{ ...sm2Button('outline'), flex: 1 }}>{isPt ? 'Apagar tudo mesmo' : 'Delete everything for real'}</button>
-                <button type="button" onClick={() => setConfirmaApagar(false)} style={{ ...sm2Button('ghost'), flex: 1 }}>{isPt ? 'Voltar' : 'Back'}</button>
+                <button type="button" data-caderno-apagar-confirma onClick={apagarTudo} style={{ ...sm2Button('outline'), flex: 1 }}>{tx('Apagar tudo mesmo', 'Delete everything for real')}</button>
+                <button type="button" onClick={() => setConfirmaApagar(false)} style={{ ...sm2Button('ghost'), flex: 1 }}>{tx('Voltar', 'Back')}</button>
               </div>
             )}
         </>

@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 /** P2/BL3: 5º campo "O que importa hoje", escrita livre em botão largo e prefixo fixo da gratidão. */
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render, screen, fireEvent, cleanup } from '@testing-library/react';
+import { screen, fireEvent, cleanup } from '@testing-library/react';
+import { render } from '../../test/renderTx';
 import { CadernoSheet } from './CadernoSheet';
 import { addEntry, normalizeEntries, CADERNO_CARDS, type CadernoEntry } from '../../utils/cadernoLocal';
 

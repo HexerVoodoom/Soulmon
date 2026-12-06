@@ -6,6 +6,7 @@ import { ModalSheet, sm2Button, sm2Hint, sm2Text } from '../form/FormKit';
 import { BotaoEspecial } from '../ui/BotaoEspecial';
 import { EnergyCost } from '../ui/EnergyCost';
 import { TicketArt, TicketCost } from './TicketFan';
+import { tx } from '../../utils/i18n';
 
 /**
  * 🎫 "Sem ticket, quer comprar?" (pedido do dono, 15/11/2026). Abre quando o jogador toca em jogar um minijogo do Salão (ou tenta jogar de novo)
@@ -57,16 +58,16 @@ export function TicketBuyModal({ open, language, status, onBuy, onClose, onBough
   useEffect(() => { if (!open) setAnchor(null); }, [open]);
   const st = status(Date.now());
   const noEnergy = st.buyRefusal === 'no-energy';
-  const title = isPt ? 'Sem tickets por agora' : 'Out of tickets';
+  const title = tx('Sem tickets por agora', 'Out of tickets');
   const body = noEnergy
-    ? (isPt ? 'Sem energia para comprar tickets agora. A energia volta com o tempo; que tal uma tarefa, o Ateliê da Mente ou o Refúgio?' : 'No energy to buy tickets right now. Energy comes back over time; how about a task, the Mind Atelier or the Refuge?')
-    : (isPt ? 'Quer pegar um lote para jogar?' : 'Want to pick up a batch to play?');
+    ? tx('Sem energia para comprar tickets agora. A energia volta com o tempo; que tal uma tarefa, o Ateliê da Mente ou o Refúgio?', 'No energy to buy tickets right now. Energy comes back over time; how about a task, the Mind Atelier or the Refuge?')
+    : tx('Quer pegar um lote para jogar?', 'Want to pick up a batch to play?');
   return (
     <ModalSheet open={open} title={title} onClose={onClose} language={language} placement="center" sobreTelas maxWidth={360}>
       <div ref={setAnchor} data-ticket-buy-modal style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, textAlign: 'center' }}>
         <p style={{ ...sm2Text, margin: 0 }}>{body}</p>
         <p data-ticket-round-cost style={{ ...sm2Hint, margin: 0, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-          <span>{isPt ? 'Cada partida gasta' : 'Each round spends'}</span>
+          <span>{tx('Cada partida gasta', 'Each round spends')}</span>
           <TicketCost amount={FUN_TICKET_PER_ROUND} size={22} />
           <span className="sm2-sr-only" style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)' }}>{FUN_TICKET_PER_ROUND} ticket</span>
         </p>
@@ -75,7 +76,7 @@ export function TicketBuyModal({ open, language, status, onBuy, onClose, onBough
           <EnergyCost amount={FUN_TICKET_COST} />
         </BotaoEspecial>
         <button type="button" data-ticket-buy-decline onClick={onClose} style={{ ...sm2Button('outline'), minHeight: 44, width: '100%' }}>
-          {isPt ? 'Agora não' : 'Not now'}
+          {tx('Agora não', 'Not now')}
         </button>
       </div>
       <FloatingTicket anchor={anchor} />

@@ -3,7 +3,8 @@
  * O Fliperama de Canto abre SÓ o modal de minigames sobre a Home (REGISTRO §486): o corpo do Salão (cartas dos jogos), sem o NPC Pipo e sem mapa.
  */
 import { describe, it, expect, vi } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, screen } from '@testing-library/react';
+import { render } from '../../test/renderTx';
 import { ArcadeModal } from './ArcadeModal';
 import { CompanionHUD } from '../CompanionHUD';
 import { PET_BACKGROUNDS } from '../../utils/backgrounds';

@@ -4,6 +4,7 @@ import { RitualGlass } from '../ritual/RitualKit';
 import { ADVENTURE_ART } from '../../utils/adventureArt';
 import type { AdventureFind } from '../../utils/adventure';
 import type { Language } from '../../utils/i18n';
+import { tx } from '../../utils/i18n';
 
 /**
  * O QUE O SOULMON ENCONTROU NO PASSEIO (15/10/2026, pedido do dono; REGISTRO §66). Peça única, usada nos DOIS lugares onde o
@@ -38,11 +39,11 @@ export function StrollFind({ adventure, isNew = false, stroll = null, language }
         /* O VÍNCULO: a missão que a pessoa escolheu ontem justifica o destino (que fica em destaque). */
         <div data-stroll-link style={{ ...card, display: 'flex', flexDirection: 'column', gap: 6, padding: 12 }}>
           <div style={{ display: 'flex', gap: 8, alignItems: 'baseline' }}>
-            <span style={{ ...hint, flex: 'none', minWidth: 72 }}>{isPt ? 'Missão' : 'Mission'}</span>
+            <span style={{ ...hint, flex: 'none', minWidth: 72 }}>{tx('Missão', 'Mission')}</span>
             <span data-stroll-mission style={{ ...sm2Text, fontWeight: 500 }}>{stroll.missionTitle}</span>
           </div>
           <div style={{ display: 'flex', gap: 8, alignItems: 'baseline' }}>
-            <span style={{ ...hint, flex: 'none', minWidth: 72 }}>{isPt ? 'Destino' : 'Destination'}</span>
+            <span style={{ ...hint, flex: 'none', minWidth: 72 }}>{tx('Destino', 'Destination')}</span>
             <span data-stroll-destination style={{ ...sm2Text, fontWeight: 600, color: 'var(--sm2-gold-ink)' }}>{stroll.destination}</span>
           </div>
         </div>
@@ -67,7 +68,7 @@ export function StrollFind({ adventure, isNew = false, stroll = null, language }
                 fontSize: 'var(--sm2-text-xs)', fontWeight: 600, letterSpacing: '.06em', textTransform: 'uppercase',
               }}
             >
-              {isPt ? 'Novo' : 'New'}
+              {tx('Novo', 'New')}
             </span>
           )}
           <p style={{ ...sm2Text, margin: 0, fontWeight: 500 }}>{isPt ? adventure.titlePt : adventure.titleEn}</p>

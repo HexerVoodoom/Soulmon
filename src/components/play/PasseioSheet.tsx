@@ -16,6 +16,7 @@ import { MissionMark } from './MissionMark';
 import { AreaGlyph, RegionPostal } from './TravessiaIcon';
 import { useRequireAwake } from '../WakeToEnter';
 import { formatarData, localeAtivo } from '../../utils/formato';
+import { tx } from '../../utils/i18n';
 
 /**
  * 🧭 A FOLHA DO PASSEIO (30/09/2026, decisão do dono — `REGISTRO-DE-DECISOES.md`
@@ -81,7 +82,7 @@ const fallbackDayKey = (): string => {
 function Destino({ nome, isPt }: { nome: string; isPt: boolean }) {
   return (
     <span data-passeio-destino-nome style={{ display: 'inline-flex', alignItems: 'baseline', gap: 6, minWidth: 0 }}>
-      <span style={note}>{isPt ? 'Destino' : 'Destination'}</span>
+      <span style={note}>{tx('Destino', 'Destination')}</span>
       <span style={{ ...sm2Text, fontWeight: 600, color: 'var(--sm2-gold-ink)', minWidth: 0 }}>{nome}</span>
     </span>
   );
@@ -93,7 +94,7 @@ function Proposta({ c, isPt }: { c: CrossingChallenge; isPt: boolean }) {
     <>
       <p style={{ ...sm2Text, margin: 0 }}>{isPt ? c.textPt : c.textEn}</p>
       <p style={{ ...note }}>
-        {isPt ? 'Ou, pequena: ' : 'Or, small: '}{isPt ? c.smallPt : c.smallEn}
+        {tx('Ou, pequena: ', 'Or, small: ')}{isPt ? c.smallPt : c.smallEn}
       </p>
     </>
   );
@@ -115,7 +116,7 @@ function MissoesDoDia({ ofertas, isPt, language, aberto, setAberto, onPick }: {
     <div data-travessias-missoes style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
         <MissionMark kind="available" isPt={isPt} />
-        <p style={{ ...sectionHead, flex: 1 }}>{isPt ? 'Missões de hoje' : 'Missions of the day'}</p>
+        <p style={{ ...sectionHead, flex: 1 }}>{tx('Missões de hoje', 'Missions of the day')}</p>
       </div>
       <ul style={sheetCardList} data-travessia-oferta>
         {ofertas.map(({ region, challenge: c }) => {
@@ -155,7 +156,7 @@ function MissoesDoDia({ ofertas, isPt, language, aberto, setAberto, onPick }: {
                     onClick={() => onPick(region.id, c.id)}
                     style={{ ...sm2Button('primary'), width: '100%' }}
                   >
-                    {isPt ? 'Escolher esta' : 'Choose this one'}
+                    {tx('Escolher esta', 'Choose this one')}
                   </button>
                 </div>
               )}
@@ -222,7 +223,7 @@ function CardAtivo({ crossings, isPt, language, todayKey, now, justDone, onFiz }
         ) : (
           <span data-travessia-tempo style={{ color: 'var(--sm2-muted)' }}>
             {horas === null
-              ? (isPt ? 'Ainda não marcada.' : 'Not marked yet.')
+              ? tx('Ainda não marcada.', 'Not marked yet.')
               : (isPt ? `Vale por mais ${horas} h.` : `${horas} h to go.`)}
           </span>
         )}
@@ -236,7 +237,7 @@ function CardAtivo({ crossings, isPt, language, todayKey, now, justDone, onFiz }
         onClick={onFiz}
         style={{ ...sm2Button('primary', feito), width: '100%' }}
       >
-        {feito ? (isPt ? 'Feito hoje' : 'Done today') : (isPt ? 'Concluir' : 'Done')}
+        {feito ? tx('Feito hoje', 'Done today') : tx('Concluir', 'Done')}
       </button>
     </div>
   );
@@ -271,7 +272,7 @@ function Registro({ log, isPt }: { log: CrossingsState['log']; isPt: boolean }) 
           background: 'transparent', border: 'none', cursor: 'pointer', textAlign: 'left',
         }}
       >
-        <span style={{ ...sectionHead, flex: 1 }}>{isPt ? 'Registro' : 'Logbook'}</span>
+        <span style={{ ...sectionHead, flex: 1 }}>{tx('Registro', 'Logbook')}</span>
         <Icon name={aberto ? 'expand_less' : 'expand_more'} size={24} tone="muted" />
       </button>
       {aberto && (
@@ -339,29 +340,21 @@ export function PasseioSheet({ language, crossings, onChange, todayKey, seed = '
   return (
     <div data-passeio style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
       {/* UM só "i" por folha (I2): `ModalInfo` o leva à linha do título da moldura. */}
-      <ModalInfo language={language} align="right" label={isPt ? 'Sobre o Passeio' : 'About the Stroll'}>
-          <InfoTipSection title={isPt ? 'O passeio' : 'The stroll'}>
-            {isPt
-              ? 'Ele sai para passear todo dia e volta com o que viu no relatório do fim do dia. Uma missão escolhida decide o destino da noite.'
-              : 'It heads out every day and tells you what it saw in the end-of-day report. A chosen mission sets the night’s destination.'}
+      <ModalInfo language={language} align="right" label={tx('Sobre o Passeio', 'About the Stroll')}>
+          <InfoTipSection title={tx('O passeio', 'The stroll')}>
+            {tx('Ele sai para passear todo dia e volta com o que viu no relatório do fim do dia. Uma missão escolhida decide o destino da noite.', 'It heads out every day and tells you what it saw in the end-of-day report. A chosen mission sets the night’s destination.')}
           </InfoTipSection>
-          <InfoTipSection title={isPt ? 'Missões do dia' : 'Daily missions'}>
-            {isPt
-              ? 'Todo dia saem três missões: escolha uma, ou nenhuma. Escolhida, dura 24 horas e, se não der, se vai sem custo.'
-              : 'Three missions come up every day: pick one, or none. Once picked, it lasts 24 hours and, if it does not work out, goes away at no cost.'}
+          <InfoTipSection title={tx('Missões do dia', 'Daily missions')}>
+            {tx('Todo dia saem três missões: escolha uma, ou nenhuma. Escolhida, dura 24 horas e, se não der, se vai sem custo.', 'Three missions come up every day: pick one, or none. Once picked, it lasts 24 hours and, if it does not work out, goes away at no cost.')}
           </InfoTipSection>
-          <InfoTipSection title={isPt ? 'Travessia' : 'Crossing'}>
-            {isPt
-              ? 'Algo que você faz na sua vida, fora do app; vale a versão plena ou a pequena.'
-              : 'Something you do in your own life, outside the app; the full or the small version counts.'}
+          <InfoTipSection title={tx('Travessia', 'Crossing')}>
+            {tx('Algo que você faz na sua vida, fora do app; vale a versão plena ou a pequena.', 'Something you do in your own life, outside the app; the full or the small version counts.')}
           </InfoTipSection>
-          <InfoTipSection title={isPt ? 'Marcos de Aventura' : 'Adventure Milestones'} last>
-            {isPt
-              ? 'Cada missão feita soma um Marco, no máximo um por dia. Com 5, 10 e 20 o Soulmon volta com um postal. Não muda o jogo, nunca diminui, sem prazo.'
-              : 'Each mission done adds one Milestone, at most one a day. At 5, 10 and 20 the Soulmon brings back a postcard. It changes nothing, never goes down, no deadline.'}
+          <InfoTipSection title={tx('Marcos de Aventura', 'Adventure Milestones')} last>
+            {tx('Cada missão feita soma um Marco, no máximo um por dia. Com 5, 10 e 20 o Soulmon volta com um postal. Não muda o jogo, nunca diminui, sem prazo.', 'Each mission done adds one Milestone, at most one a day. At 5, 10 and 20 the Soulmon brings back a postcard. It changes nothing, never goes down, no deadline.')}
           </InfoTipSection>
       </ModalInfo>
-      <section data-travessias aria-label={isPt ? 'Missões' : 'Missions'} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+      <section data-travessias aria-label={tx('Missões', 'Missions')} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
         {ativa ? (
           <CardAtivo
             crossings={crossings}
@@ -380,7 +373,7 @@ export function PasseioSheet({ language, crossings, onChange, todayKey, seed = '
         ) : feitoHoje ? (
           <div data-travessia-vazia style={{ ...sheetCard, alignItems: 'stretch' }}>
             <p style={{ ...sm2Text, margin: 0 }}>
-              {isPt ? 'A missão de hoje já foi registrada. Amanhã saem três novas.' : 'Today’s mission is already noted. Three new ones come up tomorrow.'}
+              {tx('A missão de hoje já foi registrada. Amanhã saem três novas.', 'Today’s mission is already noted. Three new ones come up tomorrow.')}
             </p>
           </div>
         ) : (
@@ -408,8 +401,8 @@ export function PasseioSheet({ language, crossings, onChange, todayKey, seed = '
                 <p style={{ ...sm2Text, margin: 0 }}>
                   <b style={{ fontWeight: 600 }}>{nomeDe(r)}</b>
                   {i === 0
-                    ? (isPt ? ' — abre na próxima noite.' : ' — opens tomorrow night.')
-                    : (isPt ? ' — abre num passeio seguinte.' : ' — opens on a later stroll.')}
+                    ? tx(' — abre na próxima noite.', ' — opens tomorrow night.')
+                    : tx(' — abre num passeio seguinte.', ' — opens on a later stroll.')}
                 </p>
               </li>
             ))}
@@ -419,9 +412,7 @@ export function PasseioSheet({ language, crossings, onChange, todayKey, seed = '
         <Registro log={crossings.log} isPt={isPt} />
 
         <p data-travessias-seguranca style={{ ...note, fontSize: 'var(--sm2-text-xs)', padding: '0 12px' }}>
-          {isPt
-            ? 'Escolha só o que for seguro e confortável para você hoje. Toda missão tem uma versão para fazer em casa.'
-            : 'Pick only what feels safe and comfortable for you today. Every mission has a version you can do at home.'}
+          {tx('Escolha só o que for seguro e confortável para você hoje. Toda missão tem uma versão para fazer em casa.', 'Pick only what feels safe and comfortable for you today. Every mission has a version you can do at home.')}
         </p>
       </section>
     </div>

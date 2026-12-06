@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 /** O leque de CONVITES de Duelo é o mesmo `TicketFan` dos tickets (16/11/2026): uma peça por convite, teto 7, arte em pé; o leque de ticket segue igual. */
 import { afterEach, describe, expect, it } from 'vitest';
-import { cleanup, render } from '@testing-library/react';
+import { cleanup } from '@testing-library/react';
+import { render } from '../../test/renderTx';
 import { TicketFan } from './TicketFan';
 import { conviteDueloFan } from '../arena/conviteDueloArt';
 

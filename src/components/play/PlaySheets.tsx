@@ -110,7 +110,7 @@ export function BitsHoje({ language, earned, extraCap = 0, category, hideTotal }
       )}
       {catN !== undefined && (
         <span data-bits-categoria className="sm2-num" style={{ display: 'block' }}>
-          {isPt ? 'Hoje: ' : 'Today: '}{catN}{' '}<BitsIcon size={14} label="Bits" />{isPt ? ` de ${catCap}` : ` of ${catCap}`}
+          {tx('Hoje: ', 'Today: ')}{catN}{' '}<BitsIcon size={14} label="Bits" />{isPt ? ` de ${catCap}` : ` of ${catCap}`}
         </span>
       )}
     </p>
@@ -162,11 +162,11 @@ export function MasmorraSheet({ language, onStart, onMap, bitsToday }: { languag
         <b data-masmorra-drops-title style={{ display: 'block', fontSize: 'var(--sm2-text-xs)', fontWeight: 600, marginBottom: 4 }}>Drop rate</b>
         <ul data-masmorra-drops style={{ margin: 0, paddingLeft: 18, listStyle: 'disc' }}>
           <DropItem
-            label={isPt ? 'Bits por inimigo + bônus de andar' : 'Bits per enemy + floor bonus'}
+            label={tx('Bits por inimigo + bônus de andar', 'Bits per enemy + floor bonus')}
             value={`${clearBonus(1)}→${clearBonus(DUNGEON_MILESTONE_FLOOR)}`}
           />
           <DropItem
-            label={isPt ? 'Coraçãozinho (raro)' : 'Little heart (rare)'}
+            label={tx('Coraçãozinho (raro)', 'Little heart (rare)')}
             value={`${Math.round(HEART_DROP_CHANCE * 100)}%`}
           />
           <DropItem
@@ -174,7 +174,7 @@ export function MasmorraSheet({ language, onStart, onMap, bitsToday }: { languag
             value="1%"
           />
           <DropItem
-            label={isPt ? 'Fragmentos do Soulsmith nos marcos de profundidade (5, 10, 25, 50…)' : 'Soulsmith fragments at depth milestones (5, 10, 25, 50…)'}
+            label={tx('Fragmentos do Soulsmith nos marcos de profundidade (5, 10, 25, 50…)', 'Soulsmith fragments at depth milestones (5, 10, 25, 50…)')}
             value="5→100"
           />
         </ul>
@@ -183,23 +183,23 @@ export function MasmorraSheet({ language, onStart, onMap, bitsToday }: { languag
       <div data-masmorra-current-layer style={{ ...box, flex: 'none', borderColor: 'var(--sm2-primary)', alignItems: 'center', textAlign: 'center', padding: 'min(14px, 1.2dvh) 12px' }}>
         <img data-rift-layer-art src={riftCamadaArt} alt="" aria-hidden="true" draggable={false} style={{ height: 'min(64px, 7dvh)', width: 'auto' }} />
         <span className="sm2-num" style={{ ...boxValue, fontSize: 'var(--sm2-text-xl, 28px)', color: 'var(--sm2-primary-ink)' }}>{isRiftPortalLayer(currentLayer) ? `Portal ${currentLayer}` : isPt ? `Camada ${currentLayer}` : `Layer ${currentLayer}`}</span>
-        <p style={boxLabel}>{isPt ? 'camada atual' : 'current layer'}</p>
+        <p style={boxLabel}>{tx('camada atual', 'current layer')}</p>
       </div>
       {/* 24/11/2026 (dono): "Entrar no Rift" é a ação principal, logo abaixo da camada atual. */}
       <BotaoEspecial variant="rift" data-masmorra-start onClick={onStart}>
-        {isPt ? 'Entrar no Rift' : 'Enter the Rift'}
+        {tx('Entrar no Rift', 'Enter the Rift')}
         <EnergyCost amount={DUNGEON_ENERGY_PER_LAYER} />
       </BotaoEspecial>
       {/* BASE da folha, ancorada no rodapé e longe do resto (zona de toque segura): recordes, as 2 linhas de Bits (teto da atividade e total) e, por último, o "Ver o mapa". */}
       <div data-masmorra-base style={{ marginTop: 'auto', paddingTop: 'min(32px, 3.5dvh)', display: 'flex', flexDirection: 'column', gap: 'min(12px, 1.1dvh)' }}>
         {(deepest > 0 || best > 0) && (
           <div style={{ display: 'flex', gap: 8 }}>
-            {deepest > 0 && <StatBox value={isPt ? `Camada ${deepest}` : `Layer ${deepest}`} label={isPt ? 'a mais funda até hoje' : 'deepest so far'} />}
-            {best > 0 && <StatBox value={best} label={isPt ? 'seu melhor placar' : 'your best score'} />}
+            {deepest > 0 && <StatBox value={isPt ? `Camada ${deepest}` : `Layer ${deepest}`} label={tx('a mais funda até hoje', 'deepest so far')} />}
+            {best > 0 && <StatBox value={best} label={tx('seu melhor placar', 'your best score')} />}
           </div>
         )}
         <RiftBitsHoje language={language} earned={bitsToday} extraCap={rift.riftBitsCap} />
-        {onMap && <BotaoEspecial variant="rift-sec" data-masmorra-map onClick={onMap}>{isPt ? 'Ver o mapa' : 'See the map'}</BotaoEspecial>}
+        {onMap && <BotaoEspecial variant="rift-sec" data-masmorra-map onClick={onMap}>{tx('Ver o mapa', 'See the map')}</BotaoEspecial>}
       </div>
     </div>
   );
@@ -211,6 +211,7 @@ const DINO_POINTS_PER_BIT = 100;
 import riftCamadaArt from '../../assets/soulmon/rift/rift-camada.png';
 import { isRiftPortalLayer } from '../../utils/riftMap';
 import { BARRAGE_POINTS_PER_BIT } from '../../utils/soulBarrage';
+import { tx } from '../../utils/i18n';
 
 /** Um selo pequeno sob a carta (recorde, Bits, ticket): texto neutro, sem cor de alerta. */
 function Badge({ children, style }: { children: ReactNode; style?: CSSProperties }) {
@@ -222,8 +223,8 @@ const ganho = (language: Language) => {
   const isPt = language === 'pt-BR';
   return {
     dino: <><BitsAmount value={1} size={14} /> {isPt ? `a cada ${DINO_POINTS_PER_BIT} pts` : `per ${DINO_POINTS_PER_BIT} pts`}</>,
-    ppt: <><BitsAmount value={MATCH_POINTS} size={14} /> {isPt ? 'por vitória' : 'per win'}</>,
-    match3: <><RewardPreview mode="before" language={language} items={[{ kind: 'bits', max: M3C_MAX_BITS }]} size={14} /> {isPt ? 'por rodada' : 'per round'}</>,
+    ppt: <><BitsAmount value={MATCH_POINTS} size={14} /> {tx('por vitória', 'per win')}</>,
+    match3: <><RewardPreview mode="before" language={language} items={[{ kind: 'bits', max: M3C_MAX_BITS }]} size={14} /> {tx('por rodada', 'per round')}</>,
     barrage: <><BitsAmount value={1} size={14} /> {isPt ? `a cada ${BARRAGE_POINTS_PER_BIT} pts` : `per ${BARRAGE_POINTS_PER_BIT} pts`}</>,
   };
 };
@@ -234,7 +235,7 @@ function DinoBadges({ language }: { language: Language }) {
   const [best] = useState(() => readNumber(STORAGE_KEYS.DINO_BEST, 0));
   return (
     <>
-      {best > 0 && <Badge>{isPt ? 'seu recorde' : 'your best'} {best}</Badge>}
+      {best > 0 && <Badge>{tx('seu recorde', 'your best')} {best}</Badge>}
     </>
   );
 }
@@ -245,7 +246,7 @@ function Match3Badges({ language }: { language: Language }) {
   const [best] = useState(() => readNumber(STORAGE_KEYS.MATCH3_BEST, 0));
   return (
     <>
-      {best > 0 && <Badge>{isPt ? 'seu recorde' : 'your best'} {best}</Badge>}
+      {best > 0 && <Badge>{tx('seu recorde', 'your best')} {best}</Badge>}
     </>
   );
 }
@@ -282,23 +283,23 @@ export function SalaoSheet({ language, onStart: abrir, bitsToday, funStatus, onB
       {funStatus && <TicketBuyModal open={buyOpen} language={language} status={funStatus} onBuy={comprar} onClose={recusarCompra} onBought={() => setBuyOpen(false)} />}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
         <BitsHoje language={language} earned={bitsToday} category="minigames" hideTotal />
-        <ModalInfo language={language} label={isPt ? 'Como funciona o Salão' : 'How the Hall works'} align="right">
-          <InfoTipSection title={isPt ? 'Elemental Fusion' : 'Elemental Fusion'}>
+        <ModalInfo language={language} label={tx('Como funciona o Salão', 'How the Hall works')} align="right">
+          <InfoTipSection title={tx('Elemental Fusion', 'Elemental Fusion')}>
             {isPt
               ? `Alinhe 3 ou mais peças: cada linha golpeia o time da fenda · a rodada acaba quando um lado recua · ${M3_POINTS_PER_BIT} pontos = 1 Bit, até ${M3C_MAX_BITS}`
               : `Line up 3+ tiles: each line strikes the rift team · the round ends when one side steps back · ${M3_POINTS_PER_BIT} points = 1 Bit, up to ${M3C_MAX_BITS}`}
           </InfoTipSection>
-          <InfoTipSection title={isPt ? 'Corrida com obstáculos' : 'Obstacle Run'}>
+          <InfoTipSection title={tx('Corrida com obstáculos', 'Obstacle Run')}>
             {isPt
               ? `Pule os obstáculos · cada ${DINO_POINTS_PER_BIT} pontos vira 1 Bit`
               : `Jump the obstacles · every ${DINO_POINTS_PER_BIT} points becomes 1 Bit`}
           </InfoTipSection>
-          <InfoTipSection title={isPt ? 'Pedra, papel e tesoura' : 'Rock, paper, scissors'}>
+          <InfoTipSection title={tx('Pedra, papel e tesoura', 'Rock, paper, scissors')}>
             {isPt
               ? `Contra o seu Soulmon — quem vencer ${WINS_NEEDED} rodadas leva a partida`
               : `Against your Soulmon — first to ${WINS_NEEDED} rounds takes the match`}
           </InfoTipSection>
-          <InfoTipSection title={isPt ? 'Chuva de Almas' : 'Soul Barrage'} last>
+          <InfoTipSection title={tx('Chuva de Almas', 'Soul Barrage')} last>
             {isPt
               ? `Arraste (ou use as setas) para desviar dos tiros: o seu Soulmon atira sozinho · cada ${BARRAGE_POINTS_PER_BIT} pontos vira 1 Bit`
               : `Drag (or use the arrow keys) to dodge the shots: your Soulmon fires on its own · every ${BARRAGE_POINTS_PER_BIT} points becomes 1 Bit`}
@@ -308,27 +309,27 @@ export function SalaoSheet({ language, onStart: abrir, bitsToday, funStatus, onB
       <GameCardGrid>
         <GameCard
           id="match3" icon={iconCombina} dataAttrs={{ 'data-match3-start': 'true' }}
-          title={isPt ? 'Elemental Fusion' : 'Elemental Fusion'}
+          title={tx('Elemental Fusion', 'Elemental Fusion')}
           reward={ganho(language).match3}
           onPress={() => onStart('match3')}
           badges={<Match3Badges language={language} />}
         />
         <GameCard
           id="dino" icon={iconCorrida} dataAttrs={{ 'data-dino-start': 'true' }}
-          title={isPt ? 'Corrida com obstáculos' : 'Obstacle Run'}
+          title={tx('Corrida com obstáculos', 'Obstacle Run')}
           reward={ganho(language).dino}
           onPress={() => onStart('dino')}
           badges={<DinoBadges language={language} />}
         />
         <GameCard
           id="ppt" icon={iconPpt} dataAttrs={{ 'data-ppt-start': 'true' }}
-          title={isPt ? 'Pedra, papel e tesoura' : 'Rock, paper, scissors'}
+          title={tx('Pedra, papel e tesoura', 'Rock, paper, scissors')}
           reward={ganho(language).ppt}
           onPress={() => onStart('ppt')}
         />
         <GameCard
           id="barrage" icon={iconCorrida} dataAttrs={{ 'data-barrage-open': 'true' }}
-          title={isPt ? 'Chuva de Almas' : 'Soul Barrage'}
+          title={tx('Chuva de Almas', 'Soul Barrage')}
           reward={ganho(language).barrage}
           onPress={() => onStart('barrage')}
         />
@@ -349,23 +350,23 @@ export function MenteSheet({ language, onStart, bitsToday }: {
   const rows: { id: MenteGame; title: string; asks: string; detail: string; max: number }[] = [
     {
       id: 'eco',
-      title: isPt ? 'Eco do Pet' : "Pet's Echo",
-      asks: isPt ? 'Pede: lembrar uma sequência' : 'Asks: remember a sequence',
-      detail: isPt ? 'Repita a sequência que o seu Soulmon mostra. Ela cresce a cada acerto.' : 'Repeat the sequence your Soulmon shows. It grows with every match.',
+      title: tx('Eco do Pet', "Pet's Echo"),
+      asks: tx('Pede: lembrar uma sequência', 'Asks: remember a sequence'),
+      detail: tx('Repita a sequência que o seu Soulmon mostra. Ela cresce a cada acerto.', 'Repeat the sequence your Soulmon shows. It grows with every match.'),
       max: ECO_MAX_BITS,
     },
     {
       id: 'zip',
-      title: isPt ? 'Trilha do Pet' : 'Pet Trail',
-      asks: isPt ? 'Pede: planejar um caminho' : 'Asks: plan a route',
-      detail: isPt ? 'Trace um caminho só pelos números, em ordem, passando por todas as casas.' : 'Trace one path through the numbers, in order, covering every cell.',
+      title: tx('Trilha do Pet', 'Pet Trail'),
+      asks: tx('Pede: planejar um caminho', 'Asks: plan a route'),
+      detail: tx('Trace um caminho só pelos números, em ordem, passando por todas as casas.', 'Trace one path through the numbers, in order, covering every cell.'),
       max: ZIP_MAX_BITS,
     },
     {
       id: 'selo',
-      title: isPt ? 'Selo Faltante' : 'Missing Seal',
-      asks: isPt ? 'Pede: achar o padrão' : 'Asks: find the pattern',
-      detail: isPt ? 'Descubra o padrão da grade de selos e escolha o que falta. Exercita raciocínio.' : 'Find the pattern in the grid of seals and pick the missing one. It exercises reasoning.',
+      title: tx('Selo Faltante', 'Missing Seal'),
+      asks: tx('Pede: achar o padrão', 'Asks: find the pattern'),
+      detail: tx('Descubra o padrão da grade de selos e escolha o que falta. Exercita raciocínio.', 'Find the pattern in the grid of seals and pick the missing one. It exercises reasoning.'),
       max: SELO_MAX_BITS,
     },
   ];
@@ -373,11 +374,9 @@ export function MenteSheet({ language, onStart, bitsToday }: {
     <div data-mente style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
         <BitsHoje language={language} earned={bitsToday} category="minigames" hideTotal />
-        <ModalInfo language={language} label={isPt ? 'Como funciona o Ateliê' : 'How the Atelier works'} align="right">
-          <InfoTipSection title={isPt ? 'O Ateliê' : 'The Atelier'}>
-            {isPt
-              ? 'Cada jogo pede uma coisa diferente. Perder só encerra a rodada.'
-              : 'Each game asks for something different. Losing only ends the round.'}
+        <ModalInfo language={language} label={tx('Como funciona o Ateliê', 'How the Atelier works')} align="right">
+          <InfoTipSection title={tx('O Ateliê', 'The Atelier')}>
+            {tx('Cada jogo pede uma coisa diferente. Perder só encerra a rodada.', 'Each game asks for something different. Losing only ends the round.')}
           </InfoTipSection>
           {rows.map((r, i) => (
             <InfoTipSection key={r.id} title={r.title} last={i === rows.length - 1}>{r.detail}</InfoTipSection>
@@ -402,39 +401,37 @@ export function RefugioSheet({ language, onStart }: { language: Language; onStar
   const isPt = language === 'pt-BR';
   return (
     <div data-refugio style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-        <ModalInfo language={language} label={isPt ? 'Sobre o Refúgio' : 'About the Refuge'} align="right">
-          <InfoTipSection title={isPt ? 'O Refúgio' : 'The Refuge'}>
-            {isPt
-              ? 'Um canto para quando o dia pesar. Aqui nada pontua e nada é medido. O primeiro respiro do dia devolve um pouco de energia ao seu Soulmon.'
-              : 'A corner for when the day feels heavy. Nothing here scores or measures anything. The first calm moment of the day gives your Soulmon some energy back.'}
+        <ModalInfo language={language} label={tx('Sobre o Refúgio', 'About the Refuge')} align="right">
+          <InfoTipSection title={tx('O Refúgio', 'The Refuge')}>
+            {tx('Um canto para quando o dia pesar. Aqui nada pontua e nada é medido. O primeiro respiro do dia devolve um pouco de energia ao seu Soulmon.', 'A corner for when the day feels heavy. Nothing here scores or measures anything. The first calm moment of the day gives your Soulmon some energy back.')}
           </InfoTipSection>
-          <InfoTipSection title={isPt ? 'Respirar com o Soulmon' : 'Breathe with your Soulmon'}>
-            {isPt ? 'Siga uma bolha que enche e esvazia devagar. Seu Soulmon respira junto.' : 'Follow a bubble that slowly fills and empties. Your Soulmon breathes along.'}
+          <InfoTipSection title={tx('Respirar com o Soulmon', 'Breathe with your Soulmon')}>
+            {tx('Siga uma bolha que enche e esvazia devagar. Seu Soulmon respira junto.', 'Follow a bubble that slowly fills and empties. Your Soulmon breathes along.')}
           </InfoTipSection>
-          <InfoTipSection title={isPt ? 'Bolhas calmas' : 'Calm bubbles'}>
-            {isPt ? 'Só estourar bolhas, no seu ritmo.' : 'Just pop bubbles, at your own pace.'}
+          <InfoTipSection title={tx('Bolhas calmas', 'Calm bubbles')}>
+            {tx('Só estourar bolhas, no seu ritmo.', 'Just pop bubbles, at your own pace.')}
           </InfoTipSection>
-          <InfoTipSection title={isPt ? 'Chama' : 'Flame'} last>
-            {isPt ? 'Olhe uma chama, feche os olhos e guarde a imagem. Um sino suave guia as trocas.' : 'Gaze at a flame, close your eyes and hold the image. A soft bell guides each change.'}
+          <InfoTipSection title={tx('Chama', 'Flame')} last>
+            {tx('Olhe uma chama, feche os olhos e guarde a imagem. Um sino suave guia as trocas.', 'Gaze at a flame, close your eyes and hold the image. A soft bell guides each change.')}
           </InfoTipSection>
         </ModalInfo>
       <GameCardGrid>
         <GameCard
           id="respiracao" dataAttrs={{ 'data-refugio-start': 'respiracao' }}
-          title={isPt ? 'Respirar com o Soulmon' : 'Breathe with your Soulmon'}
-          description={isPt ? '1 a 3 minutos' : '1 to 3 minutes'}
+          title={tx('Respirar com o Soulmon', 'Breathe with your Soulmon')}
+          description={tx('1 a 3 minutos', '1 to 3 minutes')}
           onPress={() => onStart('respiracao')}
         />
         <GameCard
           id="bolhas-calmas" dataAttrs={{ 'data-refugio-start': 'bolhas-calmas' }}
-          title={isPt ? 'Bolhas calmas' : 'Calm bubbles'}
-          description={isPt ? 'Sem tempo, sem placar' : 'No timer, no score'}
+          title={tx('Bolhas calmas', 'Calm bubbles')}
+          description={tx('Sem tempo, sem placar', 'No timer, no score')}
           onPress={() => onStart('bolhas-calmas')}
         />
         <GameCard
           id="chama" dataAttrs={{ 'data-refugio-start': 'chama' }}
-          title={isPt ? 'Chama' : 'Flame'}
-          description={isPt ? '3, 5 ou 10 minutos' : '3, 5 or 10 minutes'}
+          title={tx('Chama', 'Flame')}
+          description={tx('3, 5 ou 10 minutos', '3, 5 or 10 minutes')}
           onPress={() => onStart('chama')}
         />
       </GameCardGrid>
