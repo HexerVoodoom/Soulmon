@@ -9,6 +9,7 @@ import { ModalSheet, sm2Button, sm2Hint, sm2Text } from '../form/FormKit';
 import { checkBoxStyle } from '../pixel/RitualPanel';
 import type { Language } from '../../utils/i18n';
 import { ICE_FIELDS, ICE_MAX, ICE_MIN, formatIceScore, iceScore, sanitizeIce, sortByIce, type Ice, type IceField } from '../../utils/iceScore';
+import { tx } from '../../utils/i18n';
 
 export interface PrioTask { id: string; name: string; completed: boolean; kind?: 'habit'; ice?: Ice }
 
@@ -39,12 +40,12 @@ export function OficinaPrioridades({ language, tasks, onSetIce, onComplete }: {
         const ice = sanitizeIce(t.ice);
         const score = ice ? formatIceScore(iceScore(ice), isPt) : null;
         return <li key={t.id} data-oficina-prio-row={t.id} data-classified={!!ice} style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-          <button type="button" role="checkbox" aria-checked={false} aria-label={`${isPt ? 'Concluir' : 'Complete'} ${t.name}`} data-oficina-prio-done={t.id} onClick={() => onComplete?.(t.id)}
+          <button type="button" role="checkbox" aria-checked={false} aria-label={`${tx('Concluir', 'Complete')} ${t.name}`} data-oficina-prio-done={t.id} onClick={() => onComplete?.(t.id)}
             style={{ ...sm2Button('quiet'), minWidth: 44, minHeight: 44, padding: 0, justifyContent: 'center' }}>
             <span aria-hidden="true" style={checkBoxStyle({ checked: false })}></span>
           </button>
           <button type="button" data-oficina-prio-open={t.id} onClick={() => setEditId(t.id)}
-            aria-label={`${t.name}. ${ice ? `${isPt ? 'Pontuação' : 'Score'} ${score}` : (isPt ? 'Não classificada' : 'Not rated')}`}
+            aria-label={`${t.name}. ${ice ? `${tx('Pontuação', 'Score')} ${score}` : tx('Não classificada', 'Not rated')}`}
             style={{ ...sm2Button('outline'), flex: 1, minWidth: 0, minHeight: 48, display: 'grid', gap: 4, justifyContent: 'stretch', textAlign: 'left', padding: '6px 10px' }}>
             <span style={{ ...sm2Text, overflowWrap: 'anywhere', display: 'flex', alignItems: 'baseline', gap: 8 }}>
               <span style={{ flex: 1, minWidth: 0 }}>{t.name}</span>
@@ -52,7 +53,7 @@ export function OficinaPrioridades({ language, tasks, onSetIce, onComplete }: {
             </span>
             <span style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
               {ice ? ICE_FIELDS.map(f => <span key={f} data-oficina-prio-chip={f} style={{ ...sm2Hint, margin: 0, border: '1px solid var(--sm2-border)', borderRadius: 999, padding: '0 8px', whiteSpace: 'nowrap' }}>{(isPt ? ICE_COPY[f].pt : ICE_COPY[f].en).slice(0, 3)} {ice[f]}</span>)
-                : <span data-oficina-prio-classify style={{ ...sm2Hint, margin: 0, border: '1px solid var(--sm2-primary)', color: 'var(--sm2-primary)', borderRadius: 999, padding: '0 10px' }}>{isPt ? 'Classificar' : 'Rate'}</span>}
+                : <span data-oficina-prio-classify style={{ ...sm2Hint, margin: 0, border: '1px solid var(--sm2-primary)', color: 'var(--sm2-primary)', borderRadius: 999, padding: '0 10px' }}>{tx('Classificar', 'Rate')}</span>}
             </span>
           </button>
         </li>;
@@ -70,10 +71,10 @@ export function IceSheet({ language, name, initial, onClose, onSave }: {
   const isPt = language === 'pt-BR';
   const [ice, setIce] = useState<Ice>(initial ?? START);
   const score = formatIceScore(iceScore(ice), isPt);
-  return <ModalSheet open moldura="dono" fundoVazio title={isPt ? 'Prioridades' : 'Priorities'} onClose={onClose} language={language}
+  return <ModalSheet open moldura="dono" fundoVazio title={tx('Prioridades', 'Priorities')} onClose={onClose} language={language}
     footer={<div className="sm2-hex-footer" style={{ display: 'grid', gap: 8 }}>
-      <button type="button" data-ice-save onClick={() => onSave(ice)} style={{ ...sm2Button('primary'), minHeight: 48 }}>{isPt ? 'Salvar' : 'Save'}</button>
-      {initial && <button type="button" data-ice-clear onClick={() => onSave(null)} style={{ ...sm2Button('quiet'), minHeight: 44 }}>{isPt ? 'Tirar a classificação' : 'Clear rating'}</button>}
+      <button type="button" data-ice-save onClick={() => onSave(ice)} style={{ ...sm2Button('primary'), minHeight: 48 }}>{tx('Salvar', 'Save')}</button>
+      {initial && <button type="button" data-ice-clear onClick={() => onSave(null)} style={{ ...sm2Button('quiet'), minHeight: 44 }}>{tx('Tirar a classificação', 'Clear rating')}</button>}
     </div>}>
     <div data-ice-sheet className="sm2-nova-corpo" style={{ display: 'grid', gap: 14 }}>
       <p style={{ ...sm2Text, margin: 0, overflowWrap: 'anywhere', fontWeight: 600 }}>{name}</p>
@@ -88,8 +89,8 @@ export function IceSheet({ language, name, initial, onClose, onSave }: {
           <span style={{ ...sm2Hint, margin: 0, display: 'flex', justifyContent: 'space-between' }}><span>{isPt ? c.lowPt : c.lowEn}</span><span>{isPt ? c.highPt : c.highEn}</span></span>
         </div>;
       })}
-      <p role="status" aria-live="polite" data-ice-score style={{ ...sm2Text, margin: 0 }}>{isPt ? 'Pontuação' : 'Score'}: <strong className="sm2-num">{score}</strong>
-        <span style={{ ...sm2Hint, display: 'block', margin: 0 }}>{isPt ? '(Recompensa × Urgência) ÷ (Esforço × Tempo). Quanto maior, mais alto na lista.' : '(Reward × Urgency) ÷ (Effort × Time). The higher, the higher on the list.'}</span></p>
+      <p role="status" aria-live="polite" data-ice-score style={{ ...sm2Text, margin: 0 }}>{tx('Pontuação', 'Score')}: <strong className="sm2-num">{score}</strong>
+        <span style={{ ...sm2Hint, display: 'block', margin: 0 }}>{tx('(Recompensa × Urgência) ÷ (Esforço × Tempo). Quanto maior, mais alto na lista.', '(Reward × Urgency) ÷ (Effort × Time). The higher, the higher on the list.')}</span></p>
     </div>
   </ModalSheet>;
 }

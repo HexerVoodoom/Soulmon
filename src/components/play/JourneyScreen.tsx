@@ -21,6 +21,7 @@ import { JOURNEY_BLOCK_H, JOURNEY_TOP_PAD, JOURNEY_VIEW_BLOCKS, journeyCamera } 
 import { MATERIALS } from '../../utils/buildingQuestsCopy';
 import { essenceName } from '../../utils/essences';
 import { JOURNEY_ART, KEY_ART, CHEST_ART, CHEST_OPEN_SHEET, CHEST_GLOW_SHEET, OASIS_TONE } from './journeyArt';
+import { tx } from '../../utils/i18n';
 
 export const KEY_COLOR: Record<JourneyKeyId, string> = {
   bancada: 'var(--sm2-key-bancada)', relampago: 'var(--sm2-key-relampago)', quadrantes: 'var(--sm2-key-quadrantes)',
@@ -141,7 +142,7 @@ export function JourneyScreen({ language, active, delta, petSprite, lastItems, t
 
   const box: CSSProperties = { position: 'fixed', inset: 0, zIndex: 210, background: tone[0], overflow: 'hidden' };
   return createPortal(
-    <div ref={boxRef} role="dialog" aria-modal="true" aria-label={isPt ? 'Jornada do foco' : 'Focus journey'} data-journey style={box}>
+    <div ref={boxRef} role="dialog" aria-modal="true" aria-label={tx('Jornada do foco', 'Focus journey')} data-journey style={box}>
       <svg data-journey-scene viewBox={`0 ${cam.vbTop} 100 ${VIEW_BLOCKS * H}`} preserveAspectRatio="xMidYMid slice" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', opacity: paused ? 0.6 : 1 }}>
         <defs><linearGradient id="jt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={tone[1]} /><stop offset="1" stopColor={tone[0]} /></linearGradient></defs>
         {Array.from({ length: blocks }, (_, b) => art
@@ -181,33 +182,33 @@ export function JourneyScreen({ language, active, delta, petSprite, lastItems, t
       <FocusBag ref={bagRef} language={language} items={collected} pending={inFlight} />
       {flights.map(f => <FlyingItem key={f.id} item={f.item} isPt={isPt} from={f.from} to={f.to} onDone={() => setFlights(x => x.filter(y => y.id !== f.id))} />)}
 
-      {active.keys.length > 0 && <span data-journey-keys aria-label={isPt ? 'Chaves desta jornada' : 'Keys for this journey'} style={{ position: 'absolute', zIndex: 2, right: 16, bottom: 'calc(16px + env(safe-area-inset-bottom, 0px))', height: BAG_SIZE, display: 'flex', alignItems: 'center', gap: 6 }}>
+      {active.keys.length > 0 && <span data-journey-keys aria-label={tx('Chaves desta jornada', 'Keys for this journey')} style={{ position: 'absolute', zIndex: 2, right: 16, bottom: 'calc(16px + env(safe-area-inset-bottom, 0px))', height: BAG_SIZE, display: 'flex', alignItems: 'center', gap: 6 }}>
         {active.keys.map(k => <KeyGlyph key={k} k={k} size={20} />)}
       </span>}
       <section ref={clockRef} data-journey-modal style={{ ...JOURNEY_GLASS, position: 'absolute', top: 'calc(10px + env(safe-area-inset-top, 0px))', left: '50%', transform: 'translateX(-50%)', width: JOURNEY_CARD_WIDTH, zIndex: 2, padding: '8px 12px 10px', display: 'grid', justifyItems: 'center', gap: 6 }}>
         <span data-journey-clock role="timer" aria-label={isPt ? (p >= 1 ? 'Chegou' : paused ? 'Tempo restante, em pausa' : 'Tempo restante') : (p >= 1 ? 'Arrived' : paused ? 'Time left, paused' : 'Time left')} className="sm2-num" style={{ fontFamily: 'var(--sm2-font-display)', fontWeight: 700, fontSize: 'calc(var(--sm2-text-2xl) * 1.6)', lineHeight: 1.1, opacity: paused ? 0.7 : 1 }}>{formatClock(left)}</span>
         <div data-journey-actions style={{ display: 'flex', gap: 36, alignItems: 'center', justifyContent: 'center' }}>
-          <button type="button" data-journey-close onClick={onClose} aria-label={isPt ? 'Sair para a Oficina (a jornada continua)' : 'Leave to the Workshop (the journey goes on)'} style={ROUND}>
+          <button type="button" data-journey-close onClick={onClose} aria-label={tx('Sair para a Oficina (a jornada continua)', 'Leave to the Workshop (the journey goes on)')} style={ROUND}>
             <svg {...SVG}><path d="M10 4H6.5A2.5 2.5 0 0 0 4 6.5v11A2.5 2.5 0 0 0 6.5 20H10" /><path d="M9.5 12H20" /><path d="m16.5 8.5 3.5 3.5-3.5 3.5" /></svg>
           </button>
           {p < 1 && (paused
-            ? <button type="button" data-journey-resume onClick={onResume} aria-label={isPt ? 'Continuar' : 'Resume'} style={ROUND}>
+            ? <button type="button" data-journey-resume onClick={onResume} aria-label={tx('Continuar', 'Resume')} style={ROUND}>
               <svg {...SVG}><circle cx="12" cy="12" r="9" /><path d="M10 8.6v6.8l5.6-3.4z" fill="currentColor" /></svg>
             </button>
-            : <button type="button" data-journey-pause onClick={onPause} disabled={active.pauses >= JOURNEY_MAX_PAUSES} aria-label={isPt ? 'Pausar' : 'Pause'} style={{ ...ROUND, opacity: active.pauses >= JOURNEY_MAX_PAUSES ? 0.4 : 1 }}>
+            : <button type="button" data-journey-pause onClick={onPause} disabled={active.pauses >= JOURNEY_MAX_PAUSES} aria-label={tx('Pausar', 'Pause')} style={{ ...ROUND, opacity: active.pauses >= JOURNEY_MAX_PAUSES ? 0.4 : 1 }}>
               <svg {...SVG}><circle cx="12" cy="12" r="9" /><path d="M10 9v6M14 9v6" /></svg>
             </button>)}
-          {p < 1 && <button type="button" data-journey-end onClick={() => setConfirmEnd(true)} aria-label={isPt ? 'Encerrar' : 'End'} aria-haspopup="dialog" style={ROUND}>
+          {p < 1 && <button type="button" data-journey-end onClick={() => setConfirmEnd(true)} aria-label={tx('Encerrar', 'End')} aria-haspopup="dialog" style={ROUND}>
             <svg {...SVG}><circle cx="12" cy="12" r="9" /><rect x="9" y="9" width="6" height="6" rx="0.8" fill="currentColor" /></svg>
           </button>}
         </div>
         {confirmEnd && p < 1 && <EndSessionModal language={language} onYes={() => { setConfirmEnd(false); onEnd(); }} onNo={() => setConfirmEnd(false)} />}
-        {p < 1 && !paused && active.pauses >= JOURNEY_MAX_PAUSES && <p style={{ ...sm2Hint, margin: 0, textAlign: 'center' }}>{isPt ? 'Daqui até o fim, o Soulmon segue direto.' : 'From here to the end, your Soulmon keeps going.'}</p>}
-        {tetoDia && p < 1 && <p data-journey-cap role="status" style={{ ...sm2Hint, margin: 0, textAlign: 'center' }}>{isPt ? 'Teto do dia atingido: os próximos baús rendem só um mimo. O resto volta amanhã.' : "Daily cap reached: the next chests give just a small treat. The rest is back tomorrow."}</p>}
+        {p < 1 && !paused && active.pauses >= JOURNEY_MAX_PAUSES && <p style={{ ...sm2Hint, margin: 0, textAlign: 'center' }}>{tx('Daqui até o fim, o Soulmon segue direto.', 'From here to the end, your Soulmon keeps going.')}</p>}
+        {tetoDia && p < 1 && <p data-journey-cap role="status" style={{ ...sm2Hint, margin: 0, textAlign: 'center' }}>{tx('Teto do dia atingido: os próximos baús rendem só um mimo. O resto volta amanhã.', "Daily cap reached: the next chests give just a small treat. The rest is back tomorrow.")}</p>}
       </section>
       <FocusTaskDock language={language} tasks={tasks} focusId={focusTaskId} onToggleTask={pedirTarefa} onToggleStep={onToggleStep} top={clockBottom} bottom={dockBottom} />
       {askTask && <EndSessionModal language={language} pergunta="tarefa" onNo={() => setAskTask(null)} onYes={() => { onToggleTask(askTask); setAskTask(null); if (p < 1) setConfirmEnd(true); }} />}
-      {!awake && p < 1 && !paused && <p role="status" data-journey-awake-hint style={{ ...sm2Hint, position: 'absolute', zIndex: 1, top: `calc(${clockBottom}px + 4px)`, left: 16, right: 16, margin: 0, textAlign: 'center', color: '#e9f5f2' }}>{isPt ? 'Este aparelho não segura a tela acesa: mantenha-a ligada.' : "This device can't keep the screen on: keep it awake yourself."}</p>}
+      {!awake && p < 1 && !paused && <p role="status" data-journey-awake-hint style={{ ...sm2Hint, position: 'absolute', zIndex: 1, top: `calc(${clockBottom}px + 4px)`, left: 16, right: 16, margin: 0, textAlign: 'center', color: '#e9f5f2' }}>{tx('Este aparelho não segura a tela acesa: mantenha-a ligada.', "This device can't keep the screen on: keep it awake yourself.")}</p>}
     </div>,
     document.body,
   );

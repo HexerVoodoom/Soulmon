@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 /** Tudo que gasta energia mostra o ícone da energia no botão/cartão (dono, 04/11/2026). */
 import { describe, it, expect, afterEach } from 'vitest';
-import { cleanup, render } from '@testing-library/react';
+import { cleanup } from '@testing-library/react';
+import { render } from '../../test/renderTx';
 import { MasmorraSheet } from './PlaySheets';
 import { EnergyCost } from '../ui/EnergyCost';
 import { PlayCard } from '../PlayCard';

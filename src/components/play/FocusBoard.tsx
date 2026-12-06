@@ -30,6 +30,7 @@ import { FocusSummary, type FocusSummaryData } from './FocusSummary';
 import { collectGrants, journeyItemsOf, loadFocusSession, saveFocusSession, type FocusSessionState } from '../../utils/focusSession';
 import { JourneyScreen, KEY_COLOR, KeyGlyph } from './JourneyScreen';
 import { useRequireAwake } from '../WakeToEnter';
+import { tx } from '../../utils/i18n';
 
 type BoardTask = { id: string; name: string; completed: boolean; kind?: 'habit'; ice?: Ice; steps?: Array<{ id: string; label: string; completed: boolean }> };
 const CARD: Record<JourneyKeyId, { pt: string; en: string; keyPt: string; keyEn: string }> = {
@@ -161,9 +162,9 @@ export function FocusBoard({ language, todayKey, saveId, tasks = [], petSprite, 
         setRestState(null);
         setShowJourney(false);
         setDoneNote(action === 'end'
-          ? (isPt ? 'Jornada encerrada. O que o Soulmon achou pelo caminho já é seu.' : 'Journey ended. What your Soulmon found on the way is yours.')
-          : r.dungeonKeyDay ? (isPt ? 'Jornada concluída. A chave do Calabouço é sua. Válida por 48 h · 1 uso por dia.' : 'Journey complete. The Dungeon key is yours. Valid for 48 h · 1 use per day.')
-            : (isPt ? 'Jornada concluída.' : 'Journey complete.'));
+          ? tx('Jornada encerrada. O que o Soulmon achou pelo caminho já é seu.', 'Journey ended. What your Soulmon found on the way is yours.')
+          : r.dungeonKeyDay ? tx('Jornada concluída. A chave do Calabouço é sua. Válida por 48 h · 1 uso por dia.', 'Journey complete. The Dungeon key is yours. Valid for 48 h · 1 use per day.')
+            : tx('Jornada concluída.', 'Journey complete.'));
       }
     }).catch(() => setOnline(false));
   };
@@ -188,8 +189,8 @@ export function FocusBoard({ language, todayKey, saveId, tasks = [], petSprite, 
     if (!saveId || busy || !rest) return;
     setBusy(true); setRestNote(null);
     journeyStart(saveId, { mode: rest.mode, env: rest.env, keys: [], day: todayKey })
-      .then(r => { setOnline(true); absorb(r); if (r.active) { setRestState(null); setShowJourney(true); } else setRestNote(isPt ? 'Não deu para seguir agora.' : "Couldn't keep going right now."); })
-      .catch(() => { setOnline(false); setRestNote(isPt ? 'Precisa de conexão para seguir.' : 'Needs a connection to keep going.'); })
+      .then(r => { setOnline(true); absorb(r); if (r.active) { setRestState(null); setShowJourney(true); } else setRestNote(tx('Não deu para seguir agora.', "Couldn't keep going right now.")); })
+      .catch(() => { setOnline(false); setRestNote(tx('Precisa de conexão para seguir.', 'Needs a connection to keep going.')); })
       .finally(() => setBusy(false));
   };
   /** «Concluir a missão»: encerra a sessão inteira, com o resumo. O que foi achado já é do jogador. */
@@ -228,29 +229,29 @@ export function FocusBoard({ language, todayKey, saveId, tasks = [], petSprite, 
   return (
     <div data-focus-board style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
       <article data-focus-session style={{ ...sheetCard, alignItems: 'stretch', gap: 10 }}>
-        <h3 style={{ ...sheetCardTitle, margin: 0 }}>{isPt ? 'Sessão de foco' : 'Focus session'}</h3>
+        <h3 style={{ ...sheetCardTitle, margin: 0 }}>{tx('Sessão de foco', 'Focus session')}</h3>
         {rest && !active ? <>
-          <p className="sm2-num" data-focus-rest-line style={{ ...sm2Text, margin: 0 }}>{isPt ? 'O Soulmon está descansando' : 'Your Soulmon is resting'} · {formatClock(restLeftMs(rest, nowMs))}</p>
-          {session && <p data-focus-session-task style={{ ...sm2Hint, margin: 0 }}>{isPt ? 'Tarefa: ' : 'Task: '}{session.taskName}</p>}
-          <button type="button" data-focus-return-rest onClick={() => setShowJourney(true)} style={{ ...sm2Button('primary'), minHeight: 48 }}>{isPt ? 'Voltar ao descanso' : 'Back to the break'}</button>
+          <p className="sm2-num" data-focus-rest-line style={{ ...sm2Text, margin: 0 }}>{tx('O Soulmon está descansando', 'Your Soulmon is resting')} · {formatClock(restLeftMs(rest, nowMs))}</p>
+          {session && <p data-focus-session-task style={{ ...sm2Hint, margin: 0 }}>{tx('Tarefa: ', 'Task: ')}{session.taskName}</p>}
+          <button type="button" data-focus-return-rest onClick={() => setShowJourney(true)} style={{ ...sm2Button('primary'), minHeight: 48 }}>{tx('Voltar ao descanso', 'Back to the break')}</button>
         </> : active ? <>
-          <p className="sm2-num" style={{ ...sm2Text, margin: 0 }}>{isPt ? 'O Soulmon está em jornada' : 'Your Soulmon is on a journey'} · {formatClock(left)}</p>
-          {session && <p data-focus-session-task style={{ ...sm2Hint, margin: 0 }}>{isPt ? 'Tarefa: ' : 'Task: '}{session.taskName}</p>}
-          <button type="button" data-focus-return onClick={() => setShowJourney(true)} style={{ ...sm2Button('primary'), minHeight: 48 }}>{isPt ? 'Voltar à jornada' : 'Back to the journey'}</button>
+          <p className="sm2-num" style={{ ...sm2Text, margin: 0 }}>{tx('O Soulmon está em jornada', 'Your Soulmon is on a journey')} · {formatClock(left)}</p>
+          {session && <p data-focus-session-task style={{ ...sm2Hint, margin: 0 }}>{tx('Tarefa: ', 'Task: ')}{session.taskName}</p>}
+          <button type="button" data-focus-return onClick={() => setShowJourney(true)} style={{ ...sm2Button('primary'), minHeight: 48 }}>{tx('Voltar à jornada', 'Back to the journey')}</button>
         </> : <>
-          <div role="radiogroup" aria-label={isPt ? 'Ritmo' : 'Rhythm'} style={{ display: 'flex', gap: 8 }}>
+          <div role="radiogroup" aria-label={tx('Ritmo', 'Rhythm')} style={{ display: 'flex', gap: 8 }}>
             {(['p25', 'p50'] as JourneyMode[]).map(m => <button key={m} type="button" role="radio" aria-checked={prefs.mode === m} data-focus-mode={m} onClick={() => setPref({ mode: m })} style={{ ...sm2Button(prefs.mode === m ? 'primary' : 'outline'), flex: 1, minHeight: 44 }}>{m === 'p25' ? '25 / 5' : '50 / 10'}</button>)}
           </div>
-          <button type="button" data-focus-env-open aria-haspopup="dialog" aria-label={`${isPt ? 'Cenário da jornada' : 'Journey scene'}: ${isPt ? env.pt : env.en}`} onClick={() => setEnvOpen(true)} style={{ ...sm2Button('outline'), minHeight: 48, justifyContent: 'flex-start', gap: 8 }}>
+          <button type="button" data-focus-env-open aria-haspopup="dialog" aria-label={`${tx('Cenário da jornada', 'Journey scene')}: ${isPt ? env.pt : env.en}`} onClick={() => setEnvOpen(true)} style={{ ...sm2Button('outline'), minHeight: 48, justifyContent: 'flex-start', gap: 8 }}>
             <Icon name={env.icon} size={20} tone="primary" />
             <span data-focus-env={env.id} style={{ ...sm2Text, flex: 1, textAlign: 'left' }}>{isPt ? env.pt : env.en}</span>
             <Icon name="chevron_right" size={24} tone="inherit" />
           </button>
-          {keys.length > 0 && <div aria-label={isPt ? 'Chaves desta sessão' : 'Keys for this session'} style={{ display: 'flex', gap: 6 }}>
+          {keys.length > 0 && <div aria-label={tx('Chaves desta sessão', 'Keys for this session')} style={{ display: 'flex', gap: 6 }}>
             {keys.map(k => <KeyGlyph key={k} k={k} size={24} />)}
           </div>}
-          {online === false && <p role="status" data-focus-offline style={{ ...sm2Hint, margin: 0 }}>{isPt ? 'Precisa de conexão para começar.' : 'Needs a connection to start.'}</p>}
-          <CtaButton data-focus-start disabled={online === false || busy || !saveId} onClick={start}>{isPt ? 'Começar jornada' : 'Start journey'}</CtaButton>
+          {online === false && <p role="status" data-focus-offline style={{ ...sm2Hint, margin: 0 }}>{tx('Precisa de conexão para começar.', 'Needs a connection to start.')}</p>}
+          <CtaButton data-focus-start disabled={online === false || busy || !saveId} onClick={start}>{tx('Começar jornada', 'Start journey')}</CtaButton>
         </>}
         {doneNote && <p role="status" data-focus-done style={{ ...sm2Text, margin: 0 }}>{doneNote}</p>}
       </article>
@@ -261,11 +262,11 @@ export function FocusBoard({ language, todayKey, saveId, tasks = [], petSprite, 
           return <button key={k} type="button" data-focus-card={k} data-has-key={got} onClick={() => setOpenCard(k)} style={{ ...sheetCard, minHeight: 88, alignItems: 'flex-start', justifyContent: 'space-between', gap: 6, cursor: 'pointer', textAlign: 'left', border: got ? `2px solid ${KEY_COLOR[k]}` : undefined }}>
             <KeyGlyph k={k} size={24} muted={!got} label={isPt ? `${CARD[k].keyPt} — bloqueada` : `${CARD[k].keyEn} — locked`} />
             <span style={{ ...sm2Text, fontWeight: 600 }}>{isPt ? CARD[k].pt : CARD[k].en}</span>
-            <span style={{ ...sm2Hint, margin: 0 }}>{got ? (isPt ? 'Refazer' : 'Redo') : (isPt ? 'Fazer' : 'Do it')}</span>
+            <span style={{ ...sm2Hint, margin: 0 }}>{got ? tx('Refazer', 'Redo') : tx('Fazer', 'Do it')}</span>
           </button>;
         })}
       </div>
-      {active && <p style={{ ...sm2Hint, margin: 0 }}>{isPt ? 'Cards feitos agora valem para a próxima jornada.' : 'Cards done now count for the next journey.'}</p>}
+      {active && <p style={{ ...sm2Hint, margin: 0 }}>{tx('Cards feitos agora valem para a próxima jornada.', 'Cards done now count for the next journey.')}</p>}
 
       {plan.length > 0 && <section data-focus-list style={{ ...sheetCard, alignItems: 'stretch', gap: 6 }}>
         <button type="button" aria-expanded={listOpen} onClick={() => setListOpen(v => !v)} style={{ ...sm2Button('quiet'), justifyContent: 'space-between', minHeight: 44 }}>{isPt ? `Lista da sessão (${plan.length})` : `Session list (${plan.length})`}<Icon name={listOpen ? 'expand_less' : 'expand_more'} size={20} tone="inherit" /></button>
@@ -293,21 +294,21 @@ function EnvModal({ isPt, current, onPick, onClose, locked = [] }: { isPt: boole
   useBackLayer(true, onClose);
   return createPortal(
     <div data-focus-env-backdrop onClick={onClose} style={{ position: 'fixed', inset: 0, zIndex: 60, background: 'rgba(0,0,0,.5)', display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }}>
-      <div role="dialog" aria-modal="true" aria-label={isPt ? 'Escolher o cenário' : 'Choose the scene'} data-focus-env-modal onClick={e => e.stopPropagation()} style={{ width: '100%', maxWidth: 480, background: 'var(--sm2-surface)', color: 'var(--sm2-ink)', borderRadius: '14px 14px 0 0', padding: 16, paddingBottom: 'calc(16px + env(safe-area-inset-bottom, 0px))', display: 'grid', gap: 8 }}>
-        <h3 style={{ ...sheetCardTitle, margin: 0 }}>{isPt ? 'Para onde o Soulmon vai?' : 'Where will Soulmon go?'}</h3>
-        <div role="radiogroup" aria-label={isPt ? 'Cenários' : 'Scenes'} style={{ display: 'grid', gap: 6 }}>
+      <div role="dialog" aria-modal="true" aria-label={tx('Escolher o cenário', 'Choose the scene')} data-focus-env-modal onClick={e => e.stopPropagation()} style={{ width: '100%', maxWidth: 480, background: 'var(--sm2-surface)', color: 'var(--sm2-ink)', borderRadius: '14px 14px 0 0', padding: 16, paddingBottom: 'calc(16px + env(safe-area-inset-bottom, 0px))', display: 'grid', gap: 8 }}>
+        <h3 style={{ ...sheetCardTitle, margin: 0 }}>{tx('Para onde o Soulmon vai?', 'Where will Soulmon go?')}</h3>
+        <div role="radiogroup" aria-label={tx('Cenários', 'Scenes')} style={{ display: 'grid', gap: 6 }}>
           {FOCUS_ENVIRONMENTS.map(e => {
             const isLocked = locked.includes(e.id);
             return <button key={e.id} type="button" role="radio" aria-checked={current === e.id} disabled={isLocked} data-focus-env-option={e.id} onClick={() => onPick(e.id)} style={{ ...sm2Button(current === e.id ? 'primary' : 'outline', isLocked), minHeight: 48, justifyContent: 'flex-start', gap: 8 }}>
               <Icon name={e.icon} size={20} tone="inherit" /><span style={{ flex: 1, textAlign: 'left' }}>{isPt ? e.pt : e.en}</span>
-              <span data-focus-env-elements={e.id} aria-label={`${isPt ? 'Essências' : 'Essences'}: ${ENV_ELEMENTS[e.id].map(x => elName(x, isPt)).join(', ')}`} role="img" style={{ display: 'inline-flex', gap: 4, flexWrap: 'wrap', justifyContent: 'flex-end', maxWidth: '45%' }}>
+              <span data-focus-env-elements={e.id} aria-label={`${tx('Essências', 'Essences')}: ${ENV_ELEMENTS[e.id].map(x => elName(x, isPt)).join(', ')}`} role="img" style={{ display: 'inline-flex', gap: 4, flexWrap: 'wrap', justifyContent: 'flex-end', maxWidth: '45%' }}>
                 {ENV_ELEMENTS[e.id].map(x => <ElementIcon key={x} id={x} size={20} />)}
               </span>
               {current === e.id && <Icon name="check" size={20} tone="inherit" />}
             </button>;
           })}
         </div>
-        <button type="button" data-focus-env-close onClick={onClose} style={{ ...sm2Button('quiet'), minHeight: 44 }}>{isPt ? 'Fechar' : 'Close'}</button>
+        <button type="button" data-focus-env-close onClick={onClose} style={{ ...sm2Button('quiet'), minHeight: 44 }}>{tx('Fechar', 'Close')}</button>
       </div>
     </div>,
     document.body,

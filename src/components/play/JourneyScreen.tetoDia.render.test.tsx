@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 /** Teto diário da Jornada (22/11/2026): atingido o teto de itens, a tela avisa em vez de deixar o jogador abrir baú vazio sem explicação. Números intactos. */
 import { describe, it, expect, afterEach } from 'vitest';
-import { cleanup, render } from '@testing-library/react';
+import { cleanup } from '@testing-library/react';
+import { render } from '../../test/renderTx';
 import { JourneyScreen } from './JourneyScreen';
 import { JOURNEY_ITEMS_DAILY_CAP, emptyLedger, journeyItemsCapReached } from '../../utils/focusJourney';
 import type { ActiveJourney } from '../../utils/focusJourneyApi';

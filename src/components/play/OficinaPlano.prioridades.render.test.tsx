@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 /** Passo Prioridades da Oficina (22/11/2026): o aviso de vazio é DELE (hábito não é tarefa, então não cita hábitos) e só aparece sem tarefa aberta. */
 import { describe, it, expect, afterEach, vi } from 'vitest';
-import { cleanup, render } from '@testing-library/react';
+import { cleanup } from '@testing-library/react';
+import { render } from '../../test/renderTx';
 import { OficinaPlano } from './OficinaPlano';
 import { emptyDraft, type PlanTask } from '../../utils/focoSessao';
 

@@ -10,6 +10,7 @@ import type { Language } from '../../utils/i18n';
 import type { JourneyItem } from '../../utils/focusJourney';
 import { journeyItemInfo, totalQty } from '../../utils/journeyItemInfo';
 import { CHEST_ART } from './journeyArt';
+import { tx } from '../../utils/i18n';
 
 export const BAG_SIZE = 44;
 
@@ -36,10 +37,10 @@ export const FocusBag = forwardRef<HTMLButtonElement, { language: Language; item
     const label = isPt ? `Baú da sessão: ${count} ${count === 1 ? 'item' : 'itens'}` : `Session chest: ${count} ${count === 1 ? 'item' : 'items'}`;
     return (
       <span ref={box} data-journey-bag-box style={{ position: 'absolute', zIndex: 3, left: 16, bottom: 'calc(16px + env(safe-area-inset-bottom, 0px))', width: BAG_SIZE, height: BAG_SIZE }}>
-        {open && <div role="dialog" aria-label={isPt ? 'Itens coletados na sessão' : 'Items collected this session'} data-journey-bag-tip
+        {open && <div role="dialog" aria-label={tx('Itens coletados na sessão', 'Items collected this session')} data-journey-bag-tip
           style={{ position: 'absolute', left: 0, bottom: BAG_SIZE + 8, width: 'min(260px, calc(100vw - 32px))', maxHeight: '40dvh', overflowY: 'auto', padding: '10px 12px', borderRadius: 12, background: 'color-mix(in srgb, var(--sm2-surface) 94%, transparent)', color: 'var(--sm2-ink)', boxShadow: '0 6px 18px rgba(0,0,0,.4)' }}>
           {items.length === 0
-            ? <p data-journey-bag-empty style={{ ...sm2Hint, margin: 0 }}>{isPt ? 'Nada coletado ainda.' : 'Nothing collected yet.'}</p>
+            ? <p data-journey-bag-empty style={{ ...sm2Hint, margin: 0 }}>{tx('Nada coletado ainda.', 'Nothing collected yet.')}</p>
             : <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 6 }}>
               {items.map(it => {
                 const info = journeyItemInfo(it, isPt);

@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render, cleanup } from '@testing-library/react';
+import { cleanup } from '@testing-library/react';
+import { render } from '../../test/renderTx';
 
 vi.mock('../../contexts/GameStateContext', async (orig) => ({
   ...(await orig<typeof import('../../contexts/GameStateContext')>()),

@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi } from 'vitest';
-import { render, fireEvent } from '@testing-library/react';
+import { fireEvent } from '@testing-library/react';
+import { render } from '../../test/renderTx';
 import { readFileSync } from 'node:fs';
 import { MenteSheet, RefugioSheet, SalaoSheet } from './PlaySheets';
 import { GameCard, GameCardGrid, CARD_IDS, cardArt } from './GameCard';

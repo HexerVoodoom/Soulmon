@@ -4,6 +4,7 @@ import { ModalSheet } from '../form/FormKit';
 import { loadPlaySheets } from '../nav/playPrefetch';
 import type { SalaoGame } from './PlaySheets';
 import type { FunTicketStatus } from '../../utils/funTickets';
+import { tx } from '../../utils/i18n';
 
 const SalaoSheet = lazy(() => loadPlaySheets().then(m => ({ default: m.SalaoSheet })));
 
@@ -19,7 +20,7 @@ export function ArcadeModal({ open, onClose, language, bitsToday, funStatus, onB
   if (!open) return null;
   const isPt = language === 'pt-BR';
   return (
-    <ModalSheet open onClose={onClose} language={language} placement="center" title={isPt ? 'Minigames' : 'Minigames'} maxWidth={480}>
+    <ModalSheet open onClose={onClose} language={language} placement="center" title={tx('Minigames', 'Minigames')} maxWidth={480}>
       <div data-arcade-modal>
         <Suspense fallback={null}>
           <SalaoSheet language={language} bitsToday={bitsToday} funStatus={funStatus} onBuyTickets={onBuyTickets} onStart={onStart} />
