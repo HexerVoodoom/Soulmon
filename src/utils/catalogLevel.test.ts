@@ -6,8 +6,7 @@ import {
   LEVEL_UP_CONSTANCY_RATIO,
   LEVEL_UP_WINDOW_DAYS,
   LEVEL_MIN_DAYS,
-  LEVEL_DOWN_CONSTANCY_RATIO,
-  LEVEL_DOWN_WINDOW_DAYS,
+  LEVEL_DOWN_MISSED_DAYS,
   LEVEL_DOWN_COOLDOWN_DAYS,
 } from './catalogLevel';
 
@@ -28,7 +27,7 @@ describe('suggestLevelChange', () => {
   });
 
   it('sugere descer com constância baixa sustentada por dias CONSECUTIVOS', () => {
-    const r = suggestLevelChange({ currentLevel: 2, ratio: LEVEL_DOWN_CONSTANCY_RATIO - 0.01, daysAtLevel: 30, lowConstancyDays: LEVEL_DOWN_WINDOW_DAYS });
+    const r = suggestLevelChange({ currentLevel: 2, ratio: 0.2, daysAtLevel: 30, lowConstancyDays: LEVEL_DOWN_MISSED_DAYS });
     expect(r).toBe('down');
   });
 
@@ -37,8 +36,8 @@ describe('suggestLevelChange', () => {
     expect(r).toBeNull();
   });
 
-  it('nada quando os dois critérios estão indefinidos (meio do caminho)', () => {
-    const r = suggestLevelChange({ currentLevel: 2, ratio: 0.6, daysAtLevel: 25, lowConstancyDays: 3 });
+  it('nada quando os dois critérios estão indefinidos (meio do caminho): 2 dias abaixo da meta não oferecem', () => {
+    const r = suggestLevelChange({ currentLevel: 2, ratio: 0.6, daysAtLevel: 25, lowConstancyDays: LEVEL_DOWN_MISSED_DAYS - 1 });
     expect(r).toBeNull();
   });
 
@@ -54,7 +53,7 @@ describe('suggestLevelChange', () => {
   it('item optInOnly ainda pode descer normalmente', () => {
     const r = suggestLevelChange({
       currentLevel: 2, optInOnly: true,
-      ratio: LEVEL_DOWN_CONSTANCY_RATIO - 0.01, daysAtLevel: 30, lowConstancyDays: LEVEL_DOWN_WINDOW_DAYS,
+      ratio: 0.2, daysAtLevel: 30, lowConstancyDays: LEVEL_DOWN_MISSED_DAYS,
     });
     expect(r).toBe('down');
   });
