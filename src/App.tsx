@@ -95,6 +95,7 @@ import { ContentModals } from './components/ContentModals';
 // Sem UI (só agenda lembretes/push): chunk lazy, fora do caminho do boot (REGISTRO §499).
 const NotificationManager = lazy(() => import('./components/NotificationManager').then(m => ({ default: m.NotificationManager })));
 import { crossingsTouchMap, missionMark, strollLineState, claimStroll } from './utils/travessiasSave';
+import { strollHomeTask, isStrollTaskId } from './utils/strollHomeTask';
 import { clearLegacy, loadLegacyEntries, mergeEntries, type CadernoEntry } from './utils/cadernoSave';
 import { carregarHomeSkin } from './utils/homeSkinCarga';
 import { HOME_SKINS_ATIVAS, HOME_SKIN_PADRAO, applyHomeSkinBuy, applyHomeSkinEquip, homeSkinAplicada, homeSkinBuyRefusal, homeSkinsDoJogador } from './utils/homeSkin';
@@ -3582,6 +3583,7 @@ export default function App() {
   const adiarConclusaoDeTarefa = useDeferredFlush(3000);
   // Handle toggling task completion
   const handleToggleTask = (taskId: string) => {
+    if (isStrollTaskId(taskId)) { concluirPasseio(); return; } // tarefa derivada do Stroll: conclui pelo MESMO caminho do NPC
     const task = gameState.tasks.find(t => t.id === taskId);
     if (!task || task.completed) return; // completed tasks cannot be unchecked
 
@@ -4002,6 +4004,7 @@ export default function App() {
   }, [setGameState, language]);
 
   const handleEditTask = useCallback((taskId: string) => {
+    if (isStrollTaskId(taskId)) return; // a tarefa do Stroll não se edita nem se exclui: só se conclui
     setEditingTask(taskId);
     setTaskEditModalOpen(true);
   }, []);
@@ -7862,6 +7865,20 @@ export default function App() {
   /** O cartão do primeiro dia ainda está de pé? (uma missão: menu de Missões, nunca a lista de tarefas) */
   /* A linha "Take a stroll" do menu: "!" até o Passeio ser concluído NO NPC, "?" (Resgatar) depois, nada quando resgatada. */
   const diaDoPasseio = playerDayIso(new Date(), gameState.playerDayTz);
+  /* A tarefa do Stroll na lista da Home (derivada, nunca no save). O título das travessias carrega sob demanda (fora do chunk de entrada). */
+  const [tituloPasseio, setTituloPasseio] = useState<((id: string, pt: boolean) => string | null) | null>(null);
+  useEffect(() => {
+    if (!crossings.active || tituloPasseio) return;
+    void import('./utils/travessiaTitles').then(m => setTituloPasseio(() => m.travessiaTitle));
+  }, [crossings.active, tituloPasseio]);
+  const homeTasks = useMemo(() => {
+    const isPt = language === 'pt-BR';
+    const t = strollHomeTask({
+      crossings, todayKey: diaDoPasseio, now: new Date(), isPt,
+      title: crossings.active && tituloPasseio ? tituloPasseio(crossings.active.challenge, isPt) : null,
+    });
+    return t && !primeiroDiaAtivo ? [...gameState.tasks, t] : gameState.tasks;
+  }, [crossings, diaDoPasseio, language, tituloPasseio, primeiroDiaAtivo, gameState.tasks]);
   const marcasDeMissao = useMemo(() => questMarks({
     firstDay: primeiroDiaAtivo,
     passeio: primeiroDiaAtivo ? null : missionMark(crossings, playerDayIso(new Date(), gameState.playerDayTz), Date.now()), // 17/11/2026 (dono): sem Stroll puxado no 1º dia
@@ -9764,7 +9781,7 @@ export default function App() {
                   <DailyRituals
                     bonusActivityIds={bonusActivityIdsOf(gameState.bonusTask, new Date().toDateString())}
                     weeklyBonusActivityId={weeklyBonusActivityToday(gameState.weeklyBonus, new Date().toDateString())}
-                    tasks={gameState.tasks}
+                    tasks={homeTasks}
                     activities={gameState.activities}
                     completedTasks={gameState.completedTasks}
                     habitRhythms={gameState.habitRhythms}
@@ -9780,7 +9797,7 @@ export default function App() {
                     onToggleTask={handleToggleTask}
                     onToggleTaskStep={handleToggleTaskStep}
                     onEditTask={handleEditTask}
-                    onHoldDoneTask={setHoldDone}
+                    onHoldDoneTask={(r) => { if (!isStrollTaskId(r.id)) setHoldDone(r); }}
                     onPostponeNudge={handlePostponeNudge}
                     onEditActivity={handleEditActivity}
                     onToggleActivity={(id: string) => handleToggleActivityCompletion(id)}
