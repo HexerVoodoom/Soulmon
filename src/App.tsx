@@ -1232,7 +1232,7 @@ export default function App() {
   const cristalNaTela = currentView === 'home' || (areaOf(currentView) === 'laboratorio' && labTab === 'evolution');
   useEffect(() => {
     if (!cristal || cristalFase !== 'pronto' || evolutionCeremony || !cristalNaTela) return;
-    if (cristalKey && !spriteAcervo.sprites[cristalKey]) console.warn('[cristal] seguindo com a arte de reserva (sem arte nova de', cristalKey + ')');
+    if (cristalKey && !spriteAcervo.sprites[cristalKey]) { console.warn('[cristal] seguindo com a arte de reserva (sem arte nova de', cristalKey + ')'); toast(tx('Sua nova forma está pronta. O desenho final chega depois.', 'Your new form is ready. The final drawing will arrive later.')); }
     setEvolutionCeremony({ from: cristal.from, to: cristal.to, spent: gaugeGoalFor(cristal.from, gameState.unlockedEvolutions) });
   }, [cristal, cristalFase, evolutionCeremony, cristalNaTela, gameState.unlockedEvolutions]);
   const handleCristalRetry = useCallback(() => { if (cristal) spriteGen.retry(cristalKey ?? cristal.to); }, [cristal, cristalKey, spriteGen]);

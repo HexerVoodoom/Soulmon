@@ -208,6 +208,8 @@ export interface RequestSpriteOptions {
   /** Forma pedida pelo uso de uma poção: o servidor não devolve a arte-base recente no lugar da alternativa. */
   pocao?: boolean;
   signal?: AbortSignal;
+  /** Teto de espera do pedido (padrão `SPRITE_REQUEST_TIMEOUT_MS`). A cena da poção usa um menor. */
+  timeoutMs?: number;
 }
 
 /** Sem resposta do servidor depois disto o pedido é abortado (antes ficava pendurado para sempre e prendia o cristal da evolução). */
@@ -218,11 +220,11 @@ export async function requestSprite(
   prompt: string,
   options: RequestSpriteOptions = {},
 ): Promise<{ image: string; provider?: string; cached?: boolean; credits?: number }> {
-  const { referenceImageUrls, promptFallback, formId, regenerate, regenPaid, pocao, signal } = options;
+  const { referenceImageUrls, promptFallback, formId, regenerate, regenPaid, pocao, signal, timeoutMs = SPRITE_REQUEST_TIMEOUT_MS } = options;
   // aiFetch acrescenta o saveId e o token — o servidor recusa sem eles
   // (_aiGuard.js). Esta é a rota que custa dinheiro de verdade.
   let res: Response;
-  const timeout = AbortSignal.timeout?.(SPRITE_REQUEST_TIMEOUT_MS);
+  const timeout = AbortSignal.timeout?.(timeoutMs);
   const sinal = signal && timeout && AbortSignal.any ? AbortSignal.any([signal, timeout]) : (signal ?? timeout);
   try {
     // `undefined` some no JSON: só vai o que foi pedido. Chaves literais (não spread) para a lista de `ia.camposEnviados.contract.test.ts` ser verificável.
@@ -232,7 +234,7 @@ export async function requestSprite(
       { signal: sinal },
     );
   } catch (err) {
-    if (timeout?.aborted) console.warn('[sprite] sem resposta em', SPRITE_REQUEST_TIMEOUT_MS / 1000, 's', formId);
+    if (timeout?.aborted) console.warn('[sprite] sem resposta em', timeoutMs / 1000, 's', formId);
     // Rede caiu antes de chegar ao servidor: nada foi cobrado, nada consome
     // teto (`custo-geracao-sprite.md` §6, "offline não consome nada").
     throw new SpriteGenError('error', 0, err instanceof Error ? err.message : 'network error');
