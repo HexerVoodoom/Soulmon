@@ -9,6 +9,7 @@ export const IDIOMAS: IdiomaExtra[] = [
   { codigo: 'ja-JP', nome: '日本語', habilitado: false, htmlLang: 'ja-JP' },
   { codigo: 'zh-Hans', nome: '简体中文', habilitado: false, htmlLang: 'zh-Hans' },
   { codigo: 'zh-Hant', nome: '繁體中文', habilitado: false, htmlLang: 'zh-Hant' },
+  { codigo: 'ru', nome: 'Русский', habilitado: false, htmlLang: 'ru' },
   { codigo: 'fr-FR', nome: 'Français', habilitado: false, htmlLang: 'fr-FR' },
   { codigo: 'ko-KR', nome: '한국어', habilitado: false, htmlLang: 'ko-KR' },
   { codigo: 'de-DE', nome: 'Deutsch', habilitado: false, htmlLang: 'de-DE' },
@@ -49,6 +50,7 @@ export function mapearAparelho(lang: string): string | null {
   if (base === 'ko') return 'ko-KR';
   if (base === 'de') return 'de-DE';
   if (base === 'fr') return 'fr-FR';
+  if (base === 'ru') return 'ru';
   if (base === 'zh') {
     if (/-(tw|hk|mo|hant)(-|$)/.test(l)) return 'zh-Hant';
     if (/-(cn|sg|hans)(-|$)/.test(l)) return 'zh-Hans';
