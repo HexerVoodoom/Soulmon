@@ -4,6 +4,7 @@ import { catalogLevelDownCopy } from '../../utils/catalogLevel';
 import { OBS_MAX, limiteDeItens, type AtributoNivel, type ContagemAtributos } from '../../utils/habitoNivel';
 import { ListaDeItens } from '../NivelItens';
 import type { CatalogItem } from '../../types/activityCatalog';
+import { tx } from '../../utils/i18n';
 
 /**
  * O convite de nível de um hábito (F4 do catálogo + dono, 02/12/2026). No padrão dos modais do app: `ModalSheet` com a moldura do dono
@@ -64,19 +65,19 @@ export function CatalogLevelInviteModal({
   const lvAtual = comNiveis?.levels[nivelAtual - 1];
   const lvProximo = comNiveis?.levels[proximo - 1];
   const t = (x: { pt: string; en: string } | undefined) => (x ? (isPt ? x.pt : x.en) : '');
-  const agoraNao = <button type="button" data-nivel-agora-nao onClick={onDecline} style={sm2Button('outline')}>{isPt ? 'Agora não' : 'Not now'}</button>;
+  const agoraNao = <button type="button" data-nivel-agora-nao onClick={onDecline} style={sm2Button('outline')}>{tx('Agora não', 'Not now')}</button>;
 
   if (passo === 'convite') {
     return (
-      <ModalSheet {...folha} title={isPt ? 'Pronto para o próximo passo?' : 'Ready for the next step?'}
+      <ModalSheet {...folha} title={tx('Pronto para o próximo passo?', 'Ready for the next step?')}
         footer={<Rodape>
-          <button type="button" data-nivel-sim onClick={() => setPasso('plano')} style={sm2Button('primary')}>{isPt ? 'Sim' : 'Yes'}</button>
+          <button type="button" data-nivel-sim onClick={() => setPasso('plano')} style={sm2Button('primary')}>{tx('Sim', 'Yes')}</button>
           {agoraNao}
         </Rodape>}>
         <div className="sm2-nova-corpo">
           <p style={{ ...sm2Text, margin: 0, fontWeight: 600 }}>{itemName}</p>
           <p style={{ ...sm2Hint, margin: 0 }}>
-            {isPt ? 'Sua constância está ótima. Quer dar mais um passo?' : 'Your consistency has been great. Want to take one more step?'}
+            {tx('Sua constância está ótima. Quer dar mais um passo?', 'Your consistency has been great. Want to take one more step?')}
           </p>
         </div>
       </ModalSheet>
@@ -98,18 +99,18 @@ export function CatalogLevelInviteModal({
         <p style={{ ...sm2Text, margin: 0, fontWeight: 600 }}>{itemName}</p>
         {lvProximo ? (
           <>
-            {lvAtual && <p style={{ ...sm2Hint, margin: 0 }}>{isPt ? 'Hoje: ' : 'Today: '}{t(lvAtual.target)}</p>}
-            <p data-nivel-plano style={{ ...sm2Text, margin: 0 }}>{isPt ? 'Próximo passo: ' : 'Next step: '}<b>{t(lvProximo.target)}</b></p>
+            {lvAtual && <p style={{ ...sm2Hint, margin: 0 }}>{tx('Hoje: ', 'Today: ')}{t(lvAtual.target)}</p>}
+            <p data-nivel-plano style={{ ...sm2Text, margin: 0 }}>{tx('Próximo passo: ', 'Next step: ')}<b>{t(lvProximo.target)}</b></p>
           </>
         ) : (
           <>
             <p data-nivel-limite style={{ ...sm2Hint, margin: 0 }}>
-              {limite === 1 ? (isPt ? 'Escolha 1' : 'Pick 1') : (isPt ? 'Escolha até 2' : 'Pick up to 2')}
+              {limite === 1 ? tx('Escolha 1', 'Pick 1') : tx('Escolha até 2', 'Pick up to 2')}
             </p>
             <ListaDeItens nivel={proximo} marcados={marcados} anteriores={anteriores} isPt={isPt} onChange={setMarcados} />
-            <label style={sm2Label} htmlFor="sm-nivel-obs">{isPt ? 'Observação (opcional)' : 'Note (optional)'}</label>
+            <label style={sm2Label} htmlFor="sm-nivel-obs">{tx('Observação (opcional)', 'Note (optional)')}</label>
             <Field id="sm-nivel-obs" type="text" autoComplete="off" maxLength={OBS_MAX} value={obs} onChange={e => setObs(e.target.value)}
-              placeholder={isPt ? 'Ex.: 15 min em vez de 10' : 'E.g. 15 min instead of 10'} />
+              placeholder={tx('Ex.: 15 min em vez de 10', 'E.g. 15 min instead of 10')} />
           </>
         )}
       </div>

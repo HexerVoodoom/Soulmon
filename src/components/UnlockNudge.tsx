@@ -6,6 +6,7 @@ import { useUnlockPriceLabel } from '../utils/priceLabel';
 import { DEMO_ACTIVITY_TOTAL_CAP } from '../utils/monetization';
 import type { Language } from '../utils/i18n';
 import type { UnlockReason } from './unlockReason';
+import { tx } from '../utils/i18n';
 
 /**
  * Convite discreto — uma linha clicável, sem badge piscando nem contagem
@@ -57,29 +58,27 @@ export function UnlockNudge({ language, reason, variant = 'buy', onOpen, trailin
   const isGoldInvite = isEvo || reason === 'shop' || isRevealDemo;
 
   const head = variant === 'reveal'
-    ? (isPt ? 'Falta revelar a sua criatura' : 'Your creature is still unrevealed')
+    ? tx('Falta revelar a sua criatura', 'Your creature is still unrevealed')
     : reason === 'evolve-free'
-      ? (isPt ? 'Seu Soulmon quer crescer' : 'Your Soulmon wants to grow')
+      ? tx('Seu Soulmon quer crescer', 'Your Soulmon wants to grow')
       : reason === 'task-limit'
       /* Achado 11 do canvas Atividades: "sem limite" foi VETADO pelo guarda —
          o pago também tem teto (`activityCapFor`). O teto CRESCE com a
          evolução; é isso que se promete. */
-      ? (isPt ? 'Quer um teto que cresce com você?' : 'Want a ceiling that grows with you?')
+      ? tx('Quer um teto que cresce com você?', 'Want a ceiling that grows with you?')
       : reason === 'report' || isRevealDemo
         // Fala do resultado que a pessoa acabou de ter, não do que falta a ela.
-        ? (isPt ? 'Quer uma criatura que seja só sua?' : 'Want a creature that is only yours?')
+        ? tx('Quer uma criatura que seja só sua?', 'Want a creature that is only yours?')
         : reason === 'shop'
           /* O canal PASSIVO (WP5.1): a pessoa veio à Loja por conta própria,
              então o convite não precisa convencer de nada — só estar ali. Sem
              urgência, sem "última chance": este card não tem prazo, e dizer
              isso é o que o separa de uma faixa promocional. */
-          ? (isPt ? 'A criatura própria fica por aqui' : 'The custom creature lives here')
-          : (isPt ? 'Quer a SUA árvore de evoluções?' : 'Want YOUR own evolution tree?');
+          ? tx('A criatura própria fica por aqui', 'The custom creature lives here')
+          : tx('Quer a SUA árvore de evoluções?', 'Want YOUR own evolution tree?');
 
   const sub = variant === 'reveal'
-    ? (isPt
-      ? 'Você já desbloqueou o completo — responda o ritual quando quiser.'
-      : 'You already unlocked the full game — answer the ritual whenever you like.')
+    ? tx('Você já desbloqueou o completo — responda o ritual quando quiser.', 'You already unlocked the full game — answer the ritual whenever you like.')
     : reason === 'evolve-free'
       ? (isPt
         ? `Evoluir além do Rookie faz parte do Soulmon completo (${precoLabel}) — seu progresso continua.`

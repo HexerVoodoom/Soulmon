@@ -1,6 +1,7 @@
 /** @vitest-environment jsdom */
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render, fireEvent, waitFor, cleanup } from '@testing-library/react';
+import { fireEvent, waitFor, cleanup } from '@testing-library/react';
+import { render } from '../../test/renderTx';
 import { GuildSheet } from './GuildSheet';
 
 /** PROCURAR CLÃ (REGISTRO §203): a lista de clãs com vaga, o pedido pendente e a fila do anfitrião. */

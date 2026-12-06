@@ -6,7 +6,8 @@
  * Montado como em produção: `AreaSheet moldura="aco"` (✕ do principal) com a `HexsmithSheet` dentro, em 360/375/412 px.
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, act, fireEvent, cleanup } from '@testing-library/react';
+import { act, fireEvent, cleanup } from '@testing-library/react';
+import { render } from '../../test/renderTx';
 import { installDomGlobals } from '../../test/renderEnv';
 import { GameStateProvider } from '../../contexts/GameStateContext';
 import { STORAGE_KEYS } from '../../utils/storageKeys';

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { SEGUNDOS_PARA_CONTINUAR } from '../../utils/loadingMinimo';
 import type { Language } from '../../utils/i18n';
+import { tx } from '../../utils/i18n';
 
 /**
  * A tela de loading PRONTA: botão "Toque para continuar" embaixo e a contagem 5→1 no canto superior direito; no zero
@@ -21,7 +22,7 @@ export function Continuar({ language, onContinuar }: { language: Language; onCon
     <>
       {resta > 0 && <span className="sm2-contagem" data-conta aria-hidden="true">{resta}</span>}
       <button type="button" className="sm2-continuar" data-continuar onClick={e => { e.stopPropagation(); continuar(); }}>
-        {language === 'pt-BR' ? 'Toque para continuar' : 'Tap to continue'}
+        {tx('Toque para continuar', 'Tap to continue')}
       </button>
     </>
   );

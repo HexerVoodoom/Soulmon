@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 /** Vínculo: a árvore deixou de ser inline — cartão com pontos livres + botão que abre a árvore em TELA CHEIA. */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, act, fireEvent, cleanup, waitFor } from '@testing-library/react';
+import { act, fireEvent, cleanup, waitFor } from '@testing-library/react';
+import { render } from '../test/renderTx';
 import { installDomGlobals } from '../test/renderEnv';
 import { GameStateProvider } from '../contexts/GameStateContext';
 import { STORAGE_KEYS } from '../utils/storageKeys';

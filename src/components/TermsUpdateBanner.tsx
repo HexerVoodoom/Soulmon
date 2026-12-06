@@ -2,6 +2,7 @@ import { useId } from 'react';
 import { sm2Button } from './form/FormKit';
 import type { Language } from '../utils/i18n';
 import type { DocMudado } from '../utils/termsNotice';
+import { tx } from '../utils/i18n';
 
 /**
  * BANNER "OS TERMOS MUDARAM" (decisão #24 do QA geral, 21/09/2026).
@@ -35,21 +36,19 @@ export function TermsUpdateBanner({ language, changed = 'both', onOk }: { langua
   const isPt = language === 'pt-BR';
   const lang: 'pt-BR' | 'en-US' = isPt ? 'pt-BR' : 'en-US';
   const link = { ...sm2Button('outline', false, 'sm'), textDecoration: 'none' } as const;
-  const novaAba = isPt ? '(abre em nova aba)' : '(opens in a new tab)';
+  const novaAba = tx('(abre em nova aba)', '(opens in a new tab)');
   const titleId = useId();
   const showTerms = changed !== 'privacy';
   const showPrivacy = changed !== 'terms';
-  const lerTermos = isPt ? 'Ler os Termos' : 'Read the Terms';
-  const lerPolitica = isPt ? 'Ler a Política' : 'Read the Policy';
+  const lerTermos = tx('Ler os Termos', 'Read the Terms');
+  const lerPolitica = tx('Ler a Política', 'Read the Policy');
   return (
     <div className="sm2-notice" role="region" aria-labelledby={titleId}>
       <p className="sm2-notice-title" id={titleId}>
         {isPt ? TITULO[changed].pt : TITULO[changed].en}
       </p>
       <p className="sm2-notice-body">
-        {isPt
-          ? 'Você continua jogando normalmente. Se quiser ler o que mudou, está aqui.'
-          : 'You keep playing as usual. If you want to read what changed, it is here.'}
+        {tx('Você continua jogando normalmente. Se quiser ler o que mudou, está aqui.', 'You keep playing as usual. If you want to read what changed, it is here.')}
       </p>
       <div className="sm2-notice-actions">
         {showTerms && (
@@ -63,7 +62,7 @@ export function TermsUpdateBanner({ language, changed = 'both', onOk }: { langua
           </a>
         )}
         <button type="button" onClick={onOk} style={sm2Button('quiet', false, 'sm')}>
-          {isPt ? 'Entendi' : 'Got it'}
+          {tx('Entendi', 'Got it')}
         </button>
       </div>
     </div>

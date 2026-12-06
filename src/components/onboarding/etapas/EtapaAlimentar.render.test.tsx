@@ -1,8 +1,13 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
-import { render, screen, fireEvent, act, cleanup } from '@testing-library/react';
+import { screen, fireEvent, act, cleanup } from '@testing-library/react';
+import { render } from '../../../test/renderTx';
 import { EtapaAlimentar } from './EtapaAlimentar';
 import { EAT_STAGE_MS } from '../../home/FeedBubble';
+import { setTxLanguage } from '../../../utils/i18n';
+// idioma padrão destes testes é PT; tx() lê o idioma global
+beforeEach(() => setTxLanguage('pt-BR'));
+afterEach(() => setTxLanguage('en-US'));
 
 beforeEach(() => { vi.useFakeTimers(); });
 afterEach(() => { cleanup(); vi.useRealTimers(); });

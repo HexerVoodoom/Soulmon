@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, afterEach, vi } from 'vitest';
-import { render, screen, fireEvent, cleanup } from '@testing-library/react';
+import { screen, fireEvent, cleanup } from '@testing-library/react';
+import { render } from '../../test/renderTx';
 import { BossSplash } from './BossSplash';
 import { Match3Game } from '../Match3Game';
 import { SoulBarrage } from '../SoulBarrage';

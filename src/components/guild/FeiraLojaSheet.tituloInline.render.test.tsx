@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, afterEach } from 'vitest';
-import { render, cleanup } from '@testing-library/react';
+import { cleanup } from '@testing-library/react';
+import { render } from '../../test/renderTx';
 import { FeiraLojaSheet } from './FeiraLojaSheet';
 import type { FeiraLoja } from '../../utils/feiraLoja';
 

@@ -32,6 +32,7 @@ import { ESTACOES_BOSQUE, type EstacaoBosque } from '../../utils/bosqueArvores';
 import { useGameStateOptional } from '../../contexts/GameStateContext';
 import { companheiroDoEstado } from '../../utils/companheiroInvocado';
 import { summonsDoGrupo } from '../games/SummonLayer';
+import { tx } from '../../utils/i18n';
 
 /**
  * O fundo da luta: o PANORAMA do Plantio (dono, 01/11/2026), o mesmo cenário do `PlantioVisor`/`GroveVisor`/`GroveCena` onde
@@ -95,7 +96,7 @@ export function GroveRaidFight({ isPt, seed, combatant, skills, petElement, evol
     playerImpact: sp => (sp ? ident.especial : ident.basico).impacto || meleeImpactOf({ element: sp ? ident.especial.elemento : ident.basico.elemento, key: chaveDaIdentidade(ident) }),
     foeImpact: (f, sp) => meleeImpactOf({ element: foeEl[f] ?? foeEl[0], key: `${f}|${foeEl[f] ?? foeEl[0]}`, forma: foeStrikeForm(foeEl[f] ?? foeEl[0], sp ? 'especial' : 'basica') }),
     foeKind: (f, sp) => foeStrikeForm(foeEl[f] ?? foeEl[0], sp ? 'especial' : 'basica'),
-    labels: { blocked: isPt ? 'Defendeu!' : 'Defended!', ring: RING_TAG[lang], dodge: DODGE_TAG[lang] },
+    labels: { blocked: tx('Defendeu!', 'Defended!'), ring: RING_TAG[lang], dodge: DODGE_TAG[lang] },
     personalTag: PERSONAL_TAG[lang][family],
     playerSpecialEscola: ident.especial.escola,
     playerSpecialElemento: ident.especial.elemento,
@@ -116,7 +117,7 @@ export function GroveRaidFight({ isPt, seed, combatant, skills, petElement, evol
         isPt={isPt}
         scene={GROVE_RAID_SCENE}
         me={{
-          key: 'me', sprite: petSprite, scale: petScale, stageIcon: evolutionStage, name: isPt ? 'Você' : 'You', hp: Math.round(Math.max(0, pronto ? battle.hp : 1) * hpMax), maxHp: hpMax,
+          key: 'me', sprite: petSprite, scale: petScale, stageIcon: evolutionStage, name: tx('Você', 'You'), hp: Math.round(Math.max(0, pronto ? battle.hp : 1) * hpMax), maxHp: hpMax,
           element: fxElementId(ident.basico.elemento), energy: (pronto ? battle.petEnergy : 0) / ENERGY_TRIGGER, status: pronto ? battle.status.me : undefined,
         }}
         foes={lineup.map((e, i) => {
@@ -140,14 +141,14 @@ export function GroveRaidFight({ isPt, seed, combatant, skills, petElement, evol
         onDodge={battle.swipe}
         petDodge={pronto ? battle.petDodge : null}
         fast={speed > 1}
-        mechLabels={{ strike: isPt ? 'Golpear' : 'Strike', dodgeLeft: isPt ? 'Esquivar para a esquerda' : 'Dodge left', dodgeRight: isPt ? 'Esquivar para a direita' : 'Dodge right' }}
-        title={isPt ? 'Bosque · ataque' : 'Grove · raid'}
-        closeLabel={isPt ? 'Sair da luta (não custa nada)' : 'Leave the fight (costs nothing)'}
+        mechLabels={{ strike: tx('Golpear', 'Strike'), dodgeLeft: tx('Esquivar para a esquerda', 'Dodge left'), dodgeRight: tx('Esquivar para a direita', 'Dodge right') }}
+        title={tx('Bosque · ataque', 'Grove · raid')}
+        closeLabel={tx('Sair da luta (não custa nada)', 'Leave the fight (costs nothing)')}
         onClose={() => report(false)}
         exitConfirm={end ? undefined : {
-          title: isPt ? 'Sair da luta? A planta não fica protegida hoje, mas você pode tentar de novo.' : "Leave the fight? The plant won't be protected yet, but you can try again.",
-          stay: isPt ? 'Continuar lutando' : 'Keep fighting',
-          leave: isPt ? 'Sair' : 'Leave',
+          title: tx('Sair da luta? A planta não fica protegida hoje, mas você pode tentar de novo.', "Leave the fight? The plant won't be protected yet, but you can try again."),
+          stay: tx('Continuar lutando', 'Keep fighting'),
+          leave: tx('Sair', 'Leave'),
         }}
         onPauseChange={setPaused}
       >
@@ -163,9 +164,9 @@ export function GroveRaidFight({ isPt, seed, combatant, skills, petElement, evol
         {end && (
           <div role="status" data-grove-raid-end={won ? 'won' : 'lost'} style={{ position: 'absolute', left: 16, right: 16, bottom: 24, zIndex: 6, pointerEvents: 'auto', display: 'flex', flexDirection: 'column', gap: 8, padding: 12, borderRadius: 'var(--sm2-radius-md, 8px)', background: 'var(--sm2-viewport-bg)', border: '1px solid var(--sm2-viewport-ring)', color: 'var(--sm2-viewport-ink)', fontFamily: 'var(--sm2-font-text)', textAlign: 'center' }}>
             <p style={{ margin: 0, fontSize: 'var(--sm2-text-md, 16px)', fontWeight: 700 }}>
-              {won ? (isPt ? 'As pragas recuaram. A planta está protegida hoje.' : 'The pests fell back. The plant is safe today.') : (isPt ? 'As pragas resistiram. Nada se perdeu: tente de novo.' : 'The pests held on. Nothing was lost: try again.')}
+              {won ? tx('As pragas recuaram. A planta está protegida hoje.', 'The pests fell back. The plant is safe today.') : tx('As pragas resistiram. Nada se perdeu: tente de novo.', 'The pests held on. Nothing was lost: try again.')}
             </p>
-            <button type="button" data-grove-raid-continue onClick={() => report(won)} style={{ ...sm2Button('primary'), minHeight: 44 }}>{isPt ? 'Continuar' : 'Continue'}</button>
+            <button type="button" data-grove-raid-continue onClick={() => report(won)} style={{ ...sm2Button('primary'), minHeight: 44 }}>{tx('Continuar', 'Continue')}</button>
           </div>
         )}
       </BattleStage>

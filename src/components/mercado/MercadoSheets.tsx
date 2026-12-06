@@ -318,7 +318,7 @@ export function ConquistasSheet({ language, missionProgress, claimed, onClaim, n
                   )}
                 </InfoTip>
                 {resgatada ? (
-                  <Icon name="check_circle" size={24} fill={1} tone="primary" label={isPt ? 'resgatada' : 'claimed'} />
+                  <Icon name="check_circle" size={24} fill={1} tone="primary" label={tx('resgatada', 'claimed')} />
                 ) : done ? (
                   onClaim ? (
                     <button type="button" data-claim-mission={m.id} style={sm2Button('primary', false, 'sm')} onClick={() => onClaim(m.id)}><Icon name="check" size={20} tone="inherit" />{tx('Resgatar', 'Claim')}</button>
@@ -361,9 +361,9 @@ export function ConquistasSheet({ language, missionProgress, claimed, onClaim, n
                   </span>
                   {/* C2: bloqueado = cadeado; liberado = Comprar + preço (ou "Seu" se já comprou). */}
                   {!resgatada ? (
-                    <span data-mission-locked aria-label={isPt ? 'bloqueado' : 'locked'} style={{ ...sm2Hint, flex: 'none', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                    <span data-mission-locked aria-label={tx('bloqueado', 'locked')} style={{ ...sm2Hint, flex: 'none', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
                       <PixelIcon src={STATUS_ICON_ART.cadeado} size={20} />
-                      {isPt ? 'bloqueado' : 'locked'}
+                      {tx('bloqueado', 'locked')}
                     </span>
                   ) : shop && reward ? (
                     shop.ownedBackgrounds.includes(reward.id) ? (
@@ -561,7 +561,7 @@ export function CambistaSheet({ language, credits, onExchangeCredits, onRecoverP
                       <span className="sm2-num" data-essence-price>{essenceUnitPrice(id)}</span>
                     </button>
                   ) : (
-                    <span style={{ ...sm2Hint, flexShrink: 0 }}>{known ? (isPt ? `${essenceUnitPrice(id)} Créd.` : `${essenceUnitPrice(id)} Cr.`) : (isPt ? 'trancado' : 'locked')}</span>
+                    <span style={{ ...sm2Hint, flexShrink: 0 }}>{known ? (isPt ? `${essenceUnitPrice(id)} Créd.` : `${essenceUnitPrice(id)} Cr.`) : tx('trancado', 'locked')}</span>
                   )}
                 </li>
               );

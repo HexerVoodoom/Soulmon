@@ -118,7 +118,7 @@ export function MissionCard({ language, attrs, status, title, desc, progress, re
         {status === 'open' && openAction}
         {claimed && (
           <>
-            <Icon name="check_circle" size={24} fill={1} tone="primary" label={quiet ? (isPt ? 'feita' : 'done') : (isPt ? 'resgatada' : 'claimed')} />
+            <Icon name="check_circle" size={24} fill={1} tone="primary" label={quiet ? tx('feita', 'done') : tx('resgatada', 'claimed')} />
             <span style={{ fontSize: 'var(--sm2-text-sm)', color: 'var(--sm2-muted)' }}>{quiet ? (tx('Feita', 'Done')) : (tx('Resgatada', 'Claimed'))}</span>
           </>
         )}

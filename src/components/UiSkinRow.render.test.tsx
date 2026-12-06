@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { render, screen, fireEvent, cleanup } from '@testing-library/react';
+import { screen, fireEvent, cleanup } from '@testing-library/react';
+import { render } from '../test/renderTx';
 import { UiSkinRow } from './UiSkinRow';
 import { UiSkinProvider } from '../contexts/UiSkinContext';
 import { STORAGE_KEYS } from '../utils/storageKeys';

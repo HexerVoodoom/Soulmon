@@ -8,7 +8,8 @@
  *    modal (registrado antes, mesmo nó) rodava primeiro e fechava o modal junto.
  */
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render, screen, fireEvent, cleanup } from '@testing-library/react';
+import { screen, fireEvent, cleanup } from '@testing-library/react';
+import { render } from '../test/renderTx';
 import { ModalSheet } from '../components/form/FormKit';
 import { InfoTip } from '../components/ui/InfoTip';
 

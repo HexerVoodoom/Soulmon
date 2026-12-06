@@ -160,7 +160,7 @@ export function SubscriptionShelf({ language, kind, ownership, actions }: {
         return (
           <div
             key={item.id} data-subscription-item={item.id} data-state="locked" role="group"
-            aria-label={`${name} — ${isPt ? 'bloqueado' : 'locked'}: ${why}`}
+            aria-label={`${name} — ${tx('bloqueado', 'locked')}: ${why}`}
             style={{ ...row, border: '1px dashed var(--sm2-muted)', backgroundColor: 'transparent' }}
           >
             {art(item, false, true)}
@@ -170,7 +170,7 @@ export function SubscriptionShelf({ language, kind, ownership, actions }: {
             </span>
             <span aria-hidden="true" style={{ ...shopTagStyle, color: 'var(--sm2-muted)' }}>
               <PixelIcon src={STATUS_ICON_ART.cadeado} size={20} />
-              {isPt ? 'bloqueado' : 'locked'}
+              {tx('bloqueado', 'locked')}
             </span>
           </div>
         );
