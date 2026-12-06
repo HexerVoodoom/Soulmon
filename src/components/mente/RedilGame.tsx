@@ -29,7 +29,7 @@ const NAME: Record<RedilCell, [string, string]> = {
 };
 const PAD = 12; // respiro interno do painel em volta da malha
 const HUD_H = 200; // cabeçalho + status + rodapé (medido em 360x800)
-const MIN_CW = 28;
+const MIN_CW = 38; // alvo de toque mínimo; em tela baixa o tabuleiro rola
 const useViewport = () => {
   const get = () => ({ W: typeof window === 'undefined' ? 360 : window.innerWidth, H: typeof window === 'undefined' ? 800 : window.innerHeight });
   const [vp, setVp] = useState(get);
@@ -164,7 +164,7 @@ export function RedilGame({ language, demoCharacterId, onEarnPoints, onExit }: E
                   </svg>
                 )}
               </div>
-              {board.blocks.includes(i) && <img src={bloqueio} alt="" aria-hidden="true" draggable={false} style={{ position: 'absolute', left: '-4%', top: '-62%', width: '108%', height: 'auto', pointerEvents: 'none', filter: 'drop-shadow(0 2px 2px rgba(0,0,0,.7))' }} />}
+              {board.blocks.includes(i) && <img src={bloqueio} alt="" aria-hidden="true" draggable={false} style={{ position: 'absolute', left: '-4%', top: '-62%', width: '108%', height: 'auto', pointerEvents: 'none', filter: 'brightness(1.6) contrast(1.1) drop-shadow(0 0 2px #000) drop-shadow(0 2px 2px rgba(0,0,0,.7))' }} />}
               {i === board.wild && <img src={wild.sprite} alt="" aria-hidden="true" draggable={false} style={{ position: 'absolute', left: Math.round((cw - wildSize) / 2), top: Math.round(tf * 0.9 - wildSize), width: wildSize, height: wildSize, objectFit: 'contain', pointerEvents: 'none', filter: 'drop-shadow(0 0 3px #000) drop-shadow(0 3px 2px rgba(0,0,0,.6))' }} />}
             </button>
           );
