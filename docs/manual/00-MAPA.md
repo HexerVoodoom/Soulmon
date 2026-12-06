@@ -778,3 +778,5 @@ Para uma rodada completa da squad de documentação (medir → redigir → verif
 | [site-beta/PLANO.md](../site-beta/PLANO.md) | site beta (landing do Soulmon): Plano do site do beta do Soulmon (v2, 05/11/2026) | registro | não |
 | [site-beta/POLITICA-PRIVACIDADE.md](../site-beta/POLITICA-PRIVACIDADE.md) | site beta (landing do Soulmon): Política de privacidade do cadastro do beta (texto legível) | registro | não |
 | [site-beta/PROMPT-CRISTAL.md](../site-beta/PROMPT-CRISTAL.md) | site beta (landing do Soulmon): Prompt: cristal da alma com chama (site do beta) | registro | não |
+
+- Handoffs de sessão (briefing de sessão nova): [handoff/P3-mercado.md](../handoff/P3-mercado.md), P3 Mercado/minijogos (06/12/2026), vivo.
