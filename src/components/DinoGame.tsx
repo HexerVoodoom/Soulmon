@@ -47,7 +47,6 @@ import dashPlatMedia from '../assets/soulmon/dino/dash-plat-media.png';
 import groundStrip from '../assets/soulmon/dino/dino-ground-strip.png';
 import parallaxFar from '../assets/soulmon/dino/dino-parallax-far.png';
 import { emitFeat } from '../utils/feats';
-import { difficultyLabel } from '../utils/minigameDifficulty';
 /* Rodada 4 (N2): o porte reduzido por estágio vale só na Home e nos combates; no minigame o bicho tem o tamanho cheio. */
 const PET_SCALE_MINIGAME = 1;
 
@@ -142,6 +141,14 @@ export const RUN_SPEED_START = 260;
 export const RUN_SPEED_ACCEL = 24;
 export const RUN_SPEED_CAP = 1300;
 export const runSpeedAt = (t: number) => Math.min(RUN_SPEED_CAP, RUN_SPEED_START + t * RUN_SPEED_ACCEL);
+/** S42 (dono, 06/12/2026): a revanche recomeça a 20% da velocidade FINAL da corrida anterior e sobe até a velocidade normal em ~10 s. Sair do jogo zera (o valor vive só na tela montada). */
+export const REMATCH_START_FRACTION = 0.2;
+export const REMATCH_RAMP_S = 10;
+export const rematchSpeedAt = (t: number, finalSpeed: number): number => {
+  const from = REMATCH_START_FRACTION * finalSpeed;
+  const k = Math.min(1, Math.max(0, t / REMATCH_RAMP_S));
+  return from + (runSpeedAt(t) - from) * k;
+};
 // Nível 2: dash, cargas, coletável e plataformas suspensas.
 export const DASH_START_CHARGES = 5;
 const DASH_TIME = 0.2, DASH_MULT = 3, DASH_PUSH = 40;
@@ -163,8 +170,8 @@ function keepIf<T>(list: T[], keep: (x: T) => boolean): void {
   list.length = w;
 }
 
-function newRun(level: 1 | 2) {
-  return { h: 0, vy: 0, obstacles: [] as { x: number; size: number; tier: number; v: number }[], speed: RUN_SPEED_START, t: 0, spawnIn: 1.1, score: 0, gx: 0, px: 0, dust: [] as Dust[], sinceLand: 9, dustIn: 0, wasAir: false,
+function newRun(level: 1 | 2, rampFrom?: number) {
+  return { rampFrom, h: 0, vy: 0, obstacles: [] as { x: number; size: number; tier: number; v: number }[], speed: RUN_SPEED_START, t: 0, spawnIn: 1.1, score: 0, gx: 0, px: 0, dust: [] as Dust[], sinceLand: 9, dustIn: 0, wasAir: false,
     level, charges: DASH_START_CHARGES, dashT: 0, plats: [] as Plat[], pickups: [] as Pickup[], spent: [] as Spent[], platIn: 3, pickIn: PICKUP_EVERY, floor: 0 };
 }
 
@@ -297,7 +304,6 @@ export function DinoGame({ evolutionStage, demoCharacterId, language, onEarnPoin
   // Physics/game state lives in a ref — the loop never re-renders React.
   const g = useRef(newRun(1));
   /** Nível da partida que ACABOU (o ranking é por nível; a tela de fim só oferece Easy/Normal). */
-  const [playedLevel, setPlayedLevel] = useState<1 | 2>(1);
   const chargesElRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
@@ -373,8 +379,10 @@ export function DinoGame({ evolutionStage, demoCharacterId, language, onEarnPoin
     try { navigator.vibrate?.(8); } catch { /* noop */ }
   }, []);
 
-  const start = (lv: 1 | 2) => {
-    g.current = newRun(lv);
+  /** Velocidade em que a última corrida terminou (só a revanche lê; some ao sair). */
+  const finalSpeed = useRef(0);
+  const start = (lv: 1 | 2, rematch = false) => {
+    g.current = newRun(lv, rematch && finalSpeed.current > 0 ? finalSpeed.current : undefined);
     setEarned(0);
     setPhase('playing');
   };
@@ -416,7 +424,7 @@ export function DinoGame({ evolutionStage, demoCharacterId, language, onEarnPoin
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
       s.t += dt;
-      s.speed = runSpeedAt(s.t);
+      s.speed = s.rampFrom === undefined ? runSpeedAt(s.t) : rematchSpeedAt(s.t, s.rampFrom);
       s.score += dt * 10;
 
       // Jump physics
@@ -592,10 +600,10 @@ export function DinoGame({ evolutionStage, demoCharacterId, language, onEarnPoin
 
       // Game over
       const score = Math.floor(s.score);
+      finalSpeed.current = s.speed;
       const pts = bitsForLevel(Math.floor(score / 100), s.level);
       setFinalScore(score);
       setPrevBest(readNumber(STORAGE_KEYS.DINO_BEST, 0));
-      setPlayedLevel(s.level === 2 ? 2 : 1);
       // O que a tela mostra é o que entrou: o funil devolve o creditado (teto diário), não o pedido.
       setEarned(pts > 0 ? (onEarnPoints(pts) ?? pts) : 0);
       // C-6 (run `som-01`): `pts === 0` significa score ABAIXO de 100 — ou seja,
@@ -687,14 +695,10 @@ export function DinoGame({ evolutionStage, demoCharacterId, language, onEarnPoin
 
 
       {phase === 'ready' && (
-        <div role="group" aria-label={isPt ? 'Dificuldade' : 'Difficulty'} style={{ display: 'flex', gap: 8, justifyContent: 'center' }}>
-          {([1, 2] as const).map(n => (
-            <button key={n} type="button" data-dino-start={n} onClick={() => start(n)}
-              style={{ ...sm2Button(n === 2 ? 'primary' : 'outline', false, 'lg'), flex: 1, maxWidth: 160, minHeight: 64 }}>
-              {difficultyLabel(n, isPt)}
-            </button>
-          ))}
-        </div>
+        <button type="button" data-dino-start={1} onClick={() => start(1)}
+          style={{ ...sm2Button('primary', false, 'lg'), width: '100%', minHeight: 64 }}>
+          {isPt ? 'Correr' : 'Run'}
+        </button>
       )}
       {phase === 'over' && (
         <ResultScreen
@@ -709,7 +713,6 @@ export function DinoGame({ evolutionStage, demoCharacterId, language, onEarnPoin
           hero={{ label: isPt ? 'Pontos' : 'Score', value: finalScore }}
           recordNote={isPt ? `Novo recorde, antes ${prevBest}` : `New best, was ${prevBest}`}
           strip={[
-            { key: 'level', label: isPt ? 'Dificuldade' : 'Difficulty', value: difficultyLabel(playedLevel, isPt) },
             // Primeira partida (sem recorde anterior): a célula repetiria o próprio placar.
             ...(prevBest > 0 ? [{ key: 'best', label: isPt ? 'Recorde' : 'Best', value: best, hideOnRecord: true }] : []),
           ]}
@@ -718,10 +721,10 @@ export function DinoGame({ evolutionStage, demoCharacterId, language, onEarnPoin
           petSrc={getSpriteForStage(evolutionStage, demoCharacterId, 256)}
           scene={DINO_SCENE.bg}
           playAgainLabel={isPt ? 'Correr de novo' : 'Run again'}
-          onPlayAgain={() => { if (onReplayRound && !onReplayRound()) return; start(playedLevel); }}
+          onPlayAgain={() => { if (onReplayRound && !onReplayRound()) return; start(1, true); }}
           homeLabel={isPt ? 'Sair' : 'Exit'}
           onHome={onExit}
-          below={<RankingPanel key={`${playedLevel}-${finalScore}`} game={playedLevel === 2 ? 'dino-2' : 'dino-1'} saveId={rankSaveId} language={language} score={finalScore} />}
+          below={<RankingPanel key={finalScore} game="dino-1" saveId={rankSaveId} language={language} score={finalScore} />}
         />
       )}
 
