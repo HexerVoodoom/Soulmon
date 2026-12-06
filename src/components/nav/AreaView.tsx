@@ -62,7 +62,7 @@ import { FunTicketCostContext, TicketFan } from '../play/TicketFan';
 import { conviteDueloFan } from '../arena/conviteDueloArt';
 import { setActive, trackMinigame } from '../../utils/usageTime';
 import {
-  usePlayPrefetch, loadPlaySheets, loadDungeonGame, loadDinoGame, loadRPSGame, loadMatch3Game, loadEcoGame, loadBolhasGame, loadZipGame, loadSeloGame,
+  usePlayPrefetch, loadPlaySheets, loadDungeonGame, loadDinoGame, loadRPSGame, loadMatch3Game, loadEcoGame, loadBolhasGame, loadZipGame, loadRedilGame, loadSeloGame,
   loadRespiracaoGame,
   loadChamaGame,
 } from './playPrefetch';
@@ -138,6 +138,7 @@ const RPSGame = lazy(() => loadRPSGame().then(m => ({ default: m.RPSGame })));
 const EcoGame = lazy(() => loadEcoGame().then(m => ({ default: m.EcoGame })));
 const BolhasGame = lazy(() => loadBolhasGame().then(m => ({ default: m.BolhasGame })));
 const ZipGame = lazy(() => loadZipGame().then(m => ({ default: m.ZipGame })));
+const RedilGame = lazy(() => loadRedilGame().then(m => ({ default: m.RedilGame })));
 const SeloGame = lazy(() => loadSeloGame().then(m => ({ default: m.SeloGame })));
 const RespiracaoGame = lazy(() => loadRespiracaoGame().then(m => ({ default: m.RespiracaoGame })));
 const ChamaGame = lazy(() => loadChamaGame().then(m => ({ default: m.ChamaGame })));
@@ -874,6 +875,8 @@ export function AreaView(props: AreaViewProps) {
             {/* Ateliê da Mente — pagam Bits pelo MESMO funil (teto diário). */}
             {game === 'eco' && <EcoGame {...base} tutorial={mindTut('eco')} rankSaveId={props.guild.saveId} onEarnPoints={(pts) => { const creditado = props.onEarnPoints(pts); props.onDailyEvent?.('eco'); return creditado; }} />}
             {game === 'zip' && <ZipGame {...base} tutorial={mindTut('zip')} rankSaveId={props.guild.saveId} onEarnPoints={(pts) => { const creditado = props.onEarnPoints(pts); props.onDailyEvent?.('zip'); emitFeat('zipSolved'); return creditado; }} />}
+            {/* Redil: Bits pagos uma vez no fim da sessão (2 por captura, máx. 20); sem ranking nem missão do dia. */}
+            {game === 'redil' && <RedilGame {...base} onEarnPoints={(pts) => props.onEarnPoints(pts)} />}
             {/* Selo Faltante (04/11/2026, substitui a Colcha): sem ranking; a rodada fechada conta a missão do dia e o feito, mesmo com 0 Bits. */}
             {game === 'selo' && <SeloGame {...base} tutorial={mindTut('selo')} onEarnPoints={(pts) => { const creditado = pts > 0 ? props.onEarnPoints(pts) : 0; props.onDailyEvent?.('selo'); emitFeat('seloSolved'); return creditado; }} />}
             {/* Refúgio — NÃO recebem `onEarnPoints`: não pagam Bits nem pontuam. Concluir devolve a energia do dia (`onComplete`, 1×/dia). */}

@@ -24,6 +24,7 @@ import type { Language } from '../../utils/i18n';
 import { RewardPreview } from '../ui/RewardPreview';
 import { ECO_MAX_BITS } from '../../utils/mente/eco';
 import { ZIP_MAX_BITS } from '../../utils/mente/zip';
+import { REDIL_MAX_BITS } from '../../utils/mente/redil';
 import { SELO_MAX_BITS } from '../../utils/mente/selo';
 import { SupportNote } from '../refugio/SupportNote';
 import { GameCard, GameCardGrid } from './GameCard';
@@ -261,7 +262,7 @@ function Match3Badges({ language }: { language: Language }) {
 // ════════════════════════════════════════════════════════════════════════════
 
 export type SalaoGame = 'dino' | 'ppt' | 'match3' | 'barrage';
-export type MenteGame = 'eco' | 'zip' | 'selo';
+export type MenteGame = 'eco' | 'zip' | 'selo' | 'redil';
 export type RefugioGame = 'respiracao' | 'bolhas-calmas' | 'chama';
 
 /** Salão de Jogos — jogos livres, em CARTAS ilustradas (`GameCard`, como o Refúgio; pedido do dono, 17/11/2026 — em 04/11 ele tinha pedido a lista de volta). */
@@ -367,6 +368,13 @@ export function MenteSheet({ language, onStart, bitsToday }: {
       asks: isPt ? 'Pede: achar o padrão' : 'Asks: find the pattern',
       detail: isPt ? 'Descubra o padrão da grade de selos e escolha o que falta. Exercita raciocínio.' : 'Find the pattern in the grid of seals and pick the missing one. It exercises reasoning.',
       max: SELO_MAX_BITS,
+    },
+    {
+      id: 'redil',
+      title: isPt ? 'Redil' : 'Pen',
+      asks: isPt ? 'Pede: antecipar o próximo passo' : 'Asks: plan ahead',
+      detail: isPt ? 'Um Soulmon selvagem corre para a borda do campo. Bloqueie uma casa por turno até cercá-lo.' : 'A wild Soulmon runs for the edge of the field. Block one cell per turn until it is penned.',
+      max: REDIL_MAX_BITS,
     },
   ];
   return (

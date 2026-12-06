@@ -45,7 +45,7 @@ describe('telas ligadas', () => {
   it('Ateliê da Mente mostra o máximo de Bits de cada jogo pela mesma constante que paga', () => {
     const { container } = render(<MenteSheet language="en-US" onStart={() => {}} />);
     const rows = container.querySelectorAll('[data-reward-preview="bits"]');
-    expect(rows.length).toBe(3);
+    expect(rows.length).toBe(4);
     expect(rows[0].textContent).toContain(String(ECO_MAX_BITS));
     expect(rows[0].textContent).toContain('up to');
   });
