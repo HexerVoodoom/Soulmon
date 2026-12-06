@@ -30,6 +30,8 @@ export interface SpriteRunnerDeps {
   onFailure: (formId: string, kind: SpriteFailKind) => void;
   sleep?: (ms: number) => Promise<void>;
   /** Cancelamento cooperativo (troca de tela, app em background). */
+  /** Forma do cristal da evolução: UMA tentativa por chamada (as retentativas e o aviso são do cristal, `evolutionCrystal.ts`), exceto 202. */
+  semRetentativa?: boolean;
   isCancelled?: () => boolean;
 }
 
@@ -114,7 +116,7 @@ export async function runSpriteBatch(
         const pending = err instanceof SpriteGenError && err.reason === 'pending';
         const retryable = pending || (err instanceof SpriteGenError ? err.retryable : true);
 
-        if (retryable && attempt < orcamentoDeRetentativa(err) && !deps.isCancelled?.()) {
+        if (retryable && attempt < (deps.semRetentativa && !pending ? 0 : orcamentoDeRetentativa(err)) && !deps.isCancelled?.()) {
           // 202 não é erro e não conta tentativa: outro aparelho está gerando a
           // MESMA forma, e o servidor pediu para repergunta (`retryAfter`).
           const wait = pending && err instanceof SpriteGenError && err.retryAfter

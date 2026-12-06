@@ -25,6 +25,7 @@ import { creatureFormId } from '../utils/oracle/base';
 import type { CreatureStage } from '../utils/oracle';
 import { requestSprite, SpriteGenError } from '../utils/spriteGen';
 import { runSpriteBatch } from '../utils/spriteRunner';
+import { contaComoFalhaDoCristal, cristalPodeTentar } from '../utils/evolutionCrystal';
 import {
   autoTuneDue, canManualRetry, displaySprite, recordFailure, recordSprite, tuneVisor,
   emptySpriteLibrary, type SpriteEntry, type SpriteLibrary,
@@ -76,6 +77,13 @@ export interface UseSpriteGenerationArgs {
   enabled: boolean;
   /** Ocasião A: o reveal do Oráculo acabou de fechar. */
   newborn?: boolean;
+  /**
+   * Cristal da evolução: a geração da forma-destino falhou (uma tentativa). O App registra a falha no cristal (contagem, aviso, protocolo)
+   * e devolve QUANDO a próxima tentativa é permitida (epoch ms); o hook reavalia nesse momento.
+   */
+  onCrystalFailure?: (formId: string, kind: string) => number;
+  /** Epoch ms antes do qual a forma do cristal NÃO deve ser pedida de novo (persistido no cristal). */
+  crystalRetryAt?: number;
 }
 
 export interface SpriteGenerationStatus {
@@ -101,7 +109,7 @@ export interface SpriteGenerationStatus {
 }
 
 export function useSpriteGeneration(args: UseSpriteGenerationArgs): SpriteGenerationStatus {
-  const { trigger, library, updateLibrary, stages, dayKey, busy, enabled, newborn } = args;
+  const { trigger, library, updateLibrary, stages, dayKey, busy, enabled, newborn, crystalRetryAt } = args;
   const [generating, setGenerating] = useState<string[]>([]);
   const [tunedAnnouncement, setTunedAnnouncement] = useState(false);
   /** Um lote por vez: a trava é um ref, não estado (não pode re-renderizar). */
@@ -169,7 +177,10 @@ export function useSpriteGeneration(args: UseSpriteGenerationArgs): SpriteGenera
       running.current = true;
       setGenerating([...alvos]);
 
+      const cristalDe = a.trigger.crystalFormId ?? null;
+      let proximaCristal: number | null = null;
       void runSpriteBatch(alvos, {
+        semRetentativa: !!cristalDe && alvos.includes(cristalDe),
         generate: async formId => {
           const st0 = promptDe(formId);
           if (!st0) throw new Error(`forma sem prompt: ${formId}`);
@@ -208,6 +219,7 @@ export function useSpriteGeneration(args: UseSpriteGenerationArgs): SpriteGenera
         onFailure: (formId, kind) => {
           setGenerating(prev => prev.filter(id => id !== formId));
           argsRef.current.updateLibrary(prev => recordFailure(prev, formId, kind, { manual: opts.manual }));
+          if (cristalDe && formId === cristalDe && contaComoFalhaDoCristal(kind)) proximaCristal = argsRef.current.onCrystalFailure?.(formId, kind) ?? null;
         },
         isCancelled: () => !opts.regenerate && argsRef.current.busy,
       }).then(res => res.failed.length > 0, () => true).then(falhou => {
@@ -219,10 +231,11 @@ export function useSpriteGeneration(args: UseSpriteGenerationArgs): SpriteGenera
         if (reavaliarTimer.current !== null) window.clearTimeout(reavaliarTimer.current);
         reavaliarTimer.current = null;
         if (!falhou) { setReavaliar(n => n + 1); return; }
+        const espera = proximaCristal !== null ? Math.max(0, proximaCristal - Date.now()) : SPRITE_REEVALUATE_AFTER_FAILURE_MS;
         reavaliarTimer.current = window.setTimeout(() => {
           reavaliarTimer.current = null;
           setReavaliar(n => n + 1);
-        }, SPRITE_REEVALUATE_AFTER_FAILURE_MS);
+        }, espera);
       });
     },
     [],
@@ -320,6 +333,13 @@ export function useSpriteGeneration(args: UseSpriteGenerationArgs): SpriteGenera
     return whenIdle(() => {
       const a = argsRef.current;
       if (running.current || a.busy || !a.enabled) return;
+      // Cristal em espera (falhas seguidas): reagenda para o momento permitido em vez de insistir (10 min entre tentativas, persistido).
+      const quando = a.crystalRetryAt;
+      if (a.trigger.crystalFormId && !cristalPodeTentar({ next: quando }, Date.now())) {
+        if (reavaliarTimer.current !== null) window.clearTimeout(reavaliarTimer.current);
+        reavaliarTimer.current = window.setTimeout(() => { reavaliarTimer.current = null; setReavaliar(n => n + 1); }, (quando ?? 0) - Date.now());
+        return;
+      }
       const input: SpriteTriggerInput = { ...a.trigger, library: a.library };
       // No cristal (31/10/2026) o lote é o da forma-destino, mesmo com o acervo ainda vazio.
       const batch = a.trigger.crystalFormId ? spriteBatch(input) : a.newborn ? birthBatch(input) : spriteBatch(input);
@@ -332,7 +352,7 @@ export function useSpriteGeneration(args: UseSpriteGenerationArgs): SpriteGenera
     // reconciliação roda de novo e pega o PRÓXIMO lote devendo — que é como
     // "duas vésperas acumuladas viram dois lotes em sequência".
     // `reavaliar` entra pelo mesmo motivo: o FIM do lote não muda mais nada.
-  }, [enabled, busy, stages, library, trigger.evolutionStage, trigger.evolutionPoints, trigger.crystalFormId, trigger.currentKey, newborn, executarLote, reavaliar]);
+  }, [enabled, busy, stages, library, trigger.evolutionStage, trigger.evolutionPoints, trigger.crystalFormId, trigger.currentKey, newborn, executarLote, reavaliar, crystalRetryAt]);
 
   return { generating, tunedAnnouncement, clearAnnouncement, tune, retry, force, potion };
 }
