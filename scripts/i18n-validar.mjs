@@ -2,7 +2,7 @@
 /**
  * Valida os dicionários `src/locales/*.json` (chave = texto em inglês, `##contexto` opcional).
  * Falha: JSON inválido, valor vazio, placeholder `{x}` / tag HTML / emoji / espaço nas pontas / `\n` diferentes da chave,
- * `##` no valor, arquivo cujo código não está em `src/utils/idiomas.ts`. Chave que o código não usa mais: só AVISO
+ * `##` no valor, arquivo cujo código não está em `src/utils/idiomas.ts`. Chave `<base>##plural:<categoria>` (de `txPlural`): categoria válida e mesmos placeholders da base. Chave que o código não usa mais: só AVISO
  * (a conversão para `tx()` está parcial). Uso: `npm run i18n:validar`. O teste `i18nValidar.contract.test.ts` reusa estas funções.
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
@@ -23,29 +23,40 @@ const arquivosTs = dir => readdirSync(dir, { withFileTypes: true }).flatMap(d =>
 
 /** `viaTx`: chamadas `tx()` importadas de `utils/i18n`. `catalogo`: textos de `…En` / `en:` (o que `pick` consulta). */
 export function coletar(fonte, nome) {
-  const viaTx = [], catalogo = [], naoLiterais = [];
+  const viaTx = [], catalogo = [], naoLiterais = [], plural = [];
   const arvore = ts.createSourceFile(nome, fonte, ts.ScriptTarget.Latest, true, nome.endsWith('x') ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
   // Há `tx` locais no repo: só conta o importado de `utils/i18n`.
   const usaTx = arvore.statements.some(s => ts.isImportDeclaration(s) && /\/i18n['"]$/.test(s.moduleSpecifier.getText())
     && /\btx\b/.test(s.importClause?.getText() ?? ''));
+  const usaPlural = arvore.statements.some(s => ts.isImportDeclaration(s) && /\/i18n['"]$/.test(s.moduleSpecifier.getText())
+    && /\btxPlural\b/.test(s.importClause?.getText() ?? ''));
+  const forma = (o, k) => ts.isObjectLiteralExpression(o) && o.properties.find(p => ts.isPropertyAssignment(p) && p.name.getText() === k)?.initializer;
+  const lit = x => x && ts.isStringLiteralLike(x);
   const visitar = n => {
     if (usaTx && ts.isCallExpression(n) && ts.isIdentifier(n.expression) && n.expression.text === 'tx') {
       const [, en, ctx] = n.arguments;
       if (en && ts.isStringLiteralLike(en) && (!ctx || ts.isStringLiteralLike(ctx))) viaTx.push(txKey(en.text, ctx?.text));
       else naoLiterais.push(`${nome}: ${n.getText()}`);
     }
+    if (usaPlural && ts.isCallExpression(n) && ts.isIdentifier(n.expression) && n.expression.text === 'txPlural') {
+      const [, pt, en, ctx] = n.arguments;
+      const ok = pt && en && ['one', 'other'].every(k => lit(forma(pt, k)) && lit(forma(en, k))) && (!ctx || lit(ctx));
+      if (ok) plural.push(txKey(forma(en, 'other').text, ctx?.text));
+      else naoLiterais.push(`${nome}: ${n.getText()}`);
+    }
     if (ts.isPropertyAssignment(n) && /(^en|En)$/.test(n.name.getText()) && ts.isStringLiteralLike(n.initializer)) catalogo.push(n.initializer.text);
     ts.forEachChild(n, visitar);
   };
   visitar(arvore);
-  return { viaTx, catalogo, naoLiterais };
+  return { viaTx, catalogo, naoLiterais, plural };
 }
 
 /** Chaves do código inteiro (`src/`). */
 export function chavesDoCodigo() {
   const tudo = arquivosTs(SRC).map(f => coletar(readFileSync(f, 'utf8'), f));
   const viaTx = new Set(tudo.flatMap(r => r.viaTx));
-  return { viaTx, todas: new Set([...viaTx, ...tudo.flatMap(r => r.catalogo)]), naoLiterais: tudo.flatMap(r => r.naoLiterais) };
+  const plural = new Set(tudo.flatMap(r => r.plural));
+  return { viaTx, plural, todas: new Set([...viaTx, ...tudo.flatMap(r => r.catalogo)]), naoLiterais: tudo.flatMap(r => r.naoLiterais) };
 }
 
 /** Códigos registrados em `IDIOMAS` (`src/utils/idiomas.ts`), lidos do texto: o arquivo é TS. */
@@ -59,12 +70,18 @@ const EMOJI = /\p{Extended_Pictographic}/gu;
 const pontas = s => [s.match(/^\s*/)[0], s.match(/\s*$/)[0]].join(SEP);
 const quebras = s => (s.match(/\n/g) ?? []).length;
 
+export const CATEGORIAS_PLURAL = ['zero', 'one', 'two', 'few', 'many', 'other'];
+/** `<base>##plural:<categoria>` -> { base, categoria }; `null` se a chave não é de plural. */
+export const separarPlural = chave => chave.match(/^(.*)##plural:([^#]*)$/s)?.slice(1) ?? null;
+
 /** Erros de uma entrada (`chave` em inglês [+ `##ctx`], `valor` traduzido). */
 export function errosDaEntrada(chave, valor) {
   if (typeof valor !== 'string') return ['valor não é texto'];
   if (!valor.trim()) return ['valor vazio'];
   const en = chave.split('##')[0];
   const erros = [];
+  const pl = separarPlural(chave);
+  if (pl && !CATEGORIAS_PLURAL.includes(pl[1])) erros.push(`categoria de plural "${pl[1]}" inválida (${CATEGORIAS_PLURAL.join('/')})`);
   if (valor.includes('##')) erros.push('valor contém "##"');
   if (marcas(en, PLACEHOLDER) !== marcas(valor, PLACEHOLDER)) erros.push(`placeholders diferentes (chave: ${marcas(en, PLACEHOLDER).split(SEP).join(' ') || '-'})`);
   if (marcas(en, TAG) !== marcas(valor, TAG)) erros.push('tags HTML diferentes');
@@ -84,7 +101,7 @@ export function validarDicionario(texto, codigo, { codigos, chaves } = {}) {
   if (codigos && !codigos.includes(codigo)) erros.push(`código "${codigo}" não está em IDIOMAS (src/utils/idiomas.ts)`);
   for (const [k, v] of Object.entries(dict)) {
     for (const e of errosDaEntrada(k, v)) erros.push(`${JSON.stringify(k)}: ${e}`);
-    if (chaves && !chaves.todas.has(k)) avisos.push(`${JSON.stringify(k)}: chave sem uso no código`);
+    if (chaves && !chaves.todas.has(k) && !chaves.plural?.has(separarPlural(k)?.[0])) avisos.push(`${JSON.stringify(k)}: chave sem uso no código`);
   }
   const cobertas = chaves ? [...chaves.viaTx].filter(k => dict[k]).length : 0;
   return { erros, avisos, total: Object.keys(dict).length, cobertas };
