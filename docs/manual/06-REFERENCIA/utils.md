@@ -5208,3 +5208,9 @@ Perguntas e textos da pesquisa da Vesca (`surveyQuestions`, ids em paridade com 
 ### `src/utils/memberPack.ts`
 
 Entrega no save do pacote mensal da assinatura (`applyMemberPack`, uma vez por número de pacote).
+
+### `src/utils/sleepBusy.ts` (06/12/2026, S43)
+**Dono de:** SONO × ATIVIDADE, o sentido inverso do `wakeToEnter.ts`: `soulmonBusyKind` (descida idle `dungeonAway` ou missão da Feira `guildMission` = Soulmon fora), `scheduledSleepDue` (o sono agendado só deita quando a atividade acaba) e `sleepBusyCopy` (PT/EN). Atalho declarado no cabeçalho: o agendamento vive em memória e acaba com a atividade por qualquer motivo; passeio e foco não entram.
+**Chamado por:** `src/App.tsx` (`handleSleep` pergunta quando ocupado, o sono automático da janela não deita durante a atividade e fica agendado, e um intervalo de 15 s deita ao concluir) e `src/components/SleepBusyPrompt.tsx`.
+**Régua:** `src/utils/sleepBusy.test.tsx`.
+**Regra de negócio:** decisão do dono de 06/12/2026 (S43), junto do `REGISTRO-DE-DECISOES.md` §329.
