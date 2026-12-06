@@ -1464,9 +1464,7 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
   /** O que ainda falta para deixar uma conta nascer. Sem isto o botão só fica
    *  apagado e o toque não faz nada — a pessoa não tem como saber o motivo. */
   const faltaParaAutenticar = !maiorIdadeChecked
-    ? (isPt
-      ? `Confirme que você tem ${MIN_AGE_YEARS} anos ou mais para continuar.`
-      : `Confirm you are ${MIN_AGE_YEARS} or older to continue.`)
+    ? tx('Confirme que você tem {n} anos ou mais para continuar.', 'Confirm you are {n} or older to continue.').replace('{n}', String(MIN_AGE_YEARS))
     : tx('Marque a caixa dos Termos para continuar.', 'Check the Terms box to continue.');
 
   /** TERMOS + 18+, um só bloco usado nas DUAS telas que criam conta.
@@ -1508,9 +1506,7 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
       {precisaDeclararIdade && (
         <div style={{ marginTop: 10 }}>
           <CheckRow checked={maiorIdadeChecked} onChange={setMaiorIdadeChecked}>
-            {isPt
-              ? `Tenho ${MIN_AGE_YEARS} anos ou mais`
-              : `I am ${MIN_AGE_YEARS} or older`}
+            {tx('Tenho {n} anos ou mais', 'I am {n} or older').replace('{n}', String(MIN_AGE_YEARS))}
           </CheckRow>
         </div>
       )}
