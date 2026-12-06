@@ -140,7 +140,7 @@ export function newCombat(rng: Rng, lines: readonly string[] = [], exclude?: str
     const pedido = adventure ? ['rookie', 'champion', 'champion', 'ultimate'] as const : ['rookie', 'champion', 'ultimate'] as const;
     enemies.forEach((e, i) => { const r = pickEnemy(level, rng, { stage: pedido[i], used, tabela: true, ...(adventure?.element ? { element: adventure.element } : {}) }); used.add(r.id); e.roster = r.key; e.element = rosterEntryElement(r); });
   }
-  return { player: { hp: M3C_PLAYER_HP, max: M3C_PLAYER_HP }, enemies, ...(adventure ? { elements: [...adventure.elements] } : {}), ...(playerElement ? { playerElement } : {}), active: 0, log: [], dealt: 0, taken: 0, defeated: 0, turns: 0, outcome: 'playing' };
+  return { player: { hp: M3C_PVE_PLAYER_HP, max: M3C_PVE_PLAYER_HP }, enemies, ...(adventure ? { elements: [...adventure.elements] } : {}), ...(playerElement ? { playerElement } : {}), active: 0, log: [], dealt: 0, taken: 0, defeated: 0, turns: 0, outcome: 'playing' };
 }
 
 /** PVP (REGISTRO §473, dono 17/11/2026): o HP do único inimigo é o MESMO do jogador (duelo simétrico; era a soma do time do Normal). */
@@ -150,7 +150,11 @@ export const M3C_PVP_ENEMY_HP: number = M3C_PLAYER_HP;
 export const M3C_PVP_ENEMY_DMG_FACTOR = 1;
 
 /** PVP: bônus de HP do JOGADOR (fração do HP base; REGISTRO §488, testers: "o PvP do Match 3 ficou muito difícil"). O adversário segue com `M3C_PVP_ENEMY_HP`. Só o PVP; Aventura, boss e desafio ficam com `M3C_PLAYER_HP`. */
-export const M3C_PVP_PLAYER_HP_BONUS = 1.2;
+export const M3C_PVP_PLAYER_HP_BONUS = 1.6;
+
+/** PVE (Aventura/desafio; S41, dono 06/12/2026: "está difícil demais"): bônus de HP do jogador. Só HP do jogador — o HP dos inimigos, e por isso o teto de Bits (`M3C_MAX_BITS`), não mexe. O boss recebe o HP por parâmetro e não muda. */
+export const M3C_PVE_PLAYER_HP_BONUS = 0.25;
+export const M3C_PVE_PLAYER_HP: number = Math.round(M3C_PLAYER_HP * (1 + M3C_PVE_PLAYER_HP_BONUS));
 /** HP inicial (e máximo) do jogador no PVP: base + bônus. */
 export const M3C_PVP_PLAYER_HP: number = Math.round(M3C_PLAYER_HP * (1 + M3C_PVP_PLAYER_HP_BONUS));
 

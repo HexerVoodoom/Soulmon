@@ -10,7 +10,7 @@ import {
   type Board, type Step,
 } from './match3';
 import {
-  M3C_DEFEAT_BONUS, M3C_DMG_PER_TILE, M3C_ENEMY_HP, M3C_MAX_TURNS, M3C_PLAYER_HP,
+  M3C_DEFEAT_BONUS, M3C_DMG_PER_TILE, M3C_ENEMY_HP, M3C_MAX_TURNS, M3C_PLAYER_HP, M3C_PVE_PLAYER_HP,
   M3_HINTS_PER_GAME, M3_HINT_PRICE_BITS, hintAction, M3C_ENEMY_DMG_FACTOR, M3C_MAX_STREAK, m3BoardAdvantage, m3ElementMult, applyEnemySteps, applyPlayerSteps, chooseMove, combatScore, enemyPhase, grantsExtraTurn, newCombat, playTurn, type M3Combat,
 } from './match3Combat';
 import { mulberry32 } from './combate/rng';
@@ -94,8 +94,8 @@ describe('D-06/D-83: turnos alternados — o inimigo da frente MEXE as peças de
     expect(ex.enemyMoves.length).toBeGreaterThanOrEqual(1);
     expect(ex.state.log[0].by).toBe('player');
     expect(ex.state.log.slice(1).every(e => e.by === 'enemy' && e.target === 'player')).toBe(true);
-    expect(ex.state.player.hp).toBeLessThan(M3C_PLAYER_HP);
-    expect(ex.state.taken).toBe(M3C_PLAYER_HP - ex.state.player.hp);
+    expect(ex.state.player.hp).toBeLessThan(M3C_PVE_PLAYER_HP);
+    expect(ex.state.taken).toBe(M3C_PVE_PLAYER_HP - ex.state.player.hp);
     expect(ex.state.turns).toBe(1);
   });
   it('troca válida que NÃO pontua também gasta o turno: o inimigo joga', () => {
