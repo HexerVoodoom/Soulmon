@@ -213,7 +213,7 @@ export interface RequestSpriteOptions {
 }
 
 /** Sem resposta do servidor depois disto o pedido é abortado (antes ficava pendurado para sempre e prendia o cristal da evolução). */
-export const SPRITE_REQUEST_TIMEOUT_MS = 150_000;
+export const SPRITE_REQUEST_TIMEOUT_MS = 7 * 60_000;
 
 /** Chama o backend e devolve a imagem crua (URL/data URL) gerada pela IA. */
 export async function requestSprite(

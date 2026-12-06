@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   activeCrystal, crystalBlocksLot, crystalPhase, crystalRefusalText, sanitizeCrystal, startCrystal,
-  CRYSTAL_AUTO_SKIP_MS, CRYSTAL_BLOCKED_LOTS, CRYSTAL_STUCK_MS,
+  CRYSTAL_ATTEMPT_TIMEOUT_MS, CRYSTAL_BLOCKED_LOTS, CRYSTAL_RETRY_EVERY_MS, cristalPodeTentar, registrarFalhaCristal,
 } from './evolutionCrystal';
 import { emptySpriteLibrary, recordFailure, recordSprite } from './spriteLibrary';
 import { spriteBatch } from './spriteTrigger';
@@ -62,29 +62,61 @@ describe('cristal — fase (gerando · falhou · pronto)', () => {
   it('quem não gera arte própria (demo, sem árvore) evolui direto com a reserva', () => {
     expect(crystalPhase({ ...base, canGenerate: false })).toBe('pronto');
   });
-  it('falha: oferece tentar de novo / seguir, nunca prende', () => {
-    const lib = recordFailure(emptySpriteLibrary(), 'champion-power', 'error');
-    expect(crystalPhase({ ...base, library: lib })).toBe('falhou');
-    expect(crystalPhase({ ...base, library: lib, skipped: true })).toBe('pronto');
+  it('falha da geração não vira "preso": 2 falhas seguidas = aviso, e "seguir" explícito do jogador continua valendo', () => {
+    expect(crystalPhase({ ...base, crystal: { ...c, fails: 2 } })).toBe('falhou');
+    expect(crystalPhase({ ...base, crystal: { ...c, fails: 2 }, skipped: true })).toBe('pronto');
   });
   it('teto da forma ou da conta: segue com a reserva', () => {
     expect(crystalPhase({ ...base, library: recordFailure(emptySpriteLibrary(), 'champion-power', 'form-cap') })).toBe('pronto');
     expect(crystalPhase({ ...base, library: recordFailure(emptySpriteLibrary(), 'outra', 'lifetime-cap') })).toBe('pronto');
   });
-  it('nada chegou depois de muito tempo: falhou (a saída aparece)', () => {
-    expect(crystalPhase({ ...base, now: NOW.getTime() + CRYSTAL_STUCK_MS })).toBe('falhou');
+  it('SEM arte de reserva e sem relógio de "preso": muito tempo sem falha registrada continua gerando', () => {
+    expect(crystalPhase({ ...base, now: NOW.getTime() + 24 * 60 * 60 * 1000 })).toBe('gerando');
+    expect(crystalPhase({ ...base, generating: ['champion-power'], now: NOW.getTime() + 24 * 60 * 60 * 1000 })).toBe('gerando');
   });
-  it('geração PENDURADA não segura o cristal: o teto vale mesmo com a forma em "gerando"', () => {
-    const g = { ...base, generating: ['champion-power'] };
-    expect(crystalPhase({ ...g, now: NOW.getTime() + CRYSTAL_STUCK_MS - 1 })).toBe('gerando');
-    expect(crystalPhase({ ...g, now: NOW.getTime() + CRYSTAL_STUCK_MS })).toBe('falhou');
+  it('2 falhas seguidas: "falhou" (= está demorando, aviso sem culpa); com tentativa em curso volta a gerando', () => {
+    const f2 = { ...c, fails: 2 };
+    expect(crystalPhase({ ...base, crystal: { ...c, fails: 1 } })).toBe('gerando');
+    expect(crystalPhase({ ...base, crystal: f2 })).toBe('falhou');
+    expect(crystalPhase({ ...base, crystal: f2, generating: ['champion-power'] })).toBe('gerando');
   });
-  it('NUNCA prende: passado o teto final segue sozinho com a arte de reserva (inclusive save que já travou)', () => {
-    const tarde = NOW.getTime() + CRYSTAL_AUTO_SKIP_MS;
-    expect(crystalPhase({ ...base, now: tarde })).toBe('pronto');
-    expect(crystalPhase({ ...base, generating: ['champion-power'], now: tarde })).toBe('pronto');
-    expect(crystalPhase({ ...base, library: recordFailure(emptySpriteLibrary(), 'champion-power', 'error'), now: tarde })).toBe('pronto');
-    expect(crystalPhase({ ...base, now: tarde - 1 })).toBe('falhou');
+});
+
+describe('cristal — máquina de tentativas (7 min, 2 falhas, aviso, a cada 10 min, sucesso)', () => {
+  it('tentativa → timeout 7 min → retry na hora → 2ª falha: aviso+protocolo → espera 10 min → retry → sucesso', () => {
+    let cr = c; const t0 = NOW.getTime();
+    expect(cristalPodeTentar(cr, t0)).toBe(true); // 1ª tentativa
+    // estoura o timeout de 7 min da tentativa
+    const t1 = t0 + CRYSTAL_ATTEMPT_TIMEOUT_MS;
+    const f1 = registrarFalhaCristal(cr, t1); cr = f1.crystal;
+    expect(f1.avisar).toBe(false);
+    expect(cristalPodeTentar(cr, t1)).toBe(true); // tenta de novo na hora
+    expect(crystalPhase({ crystal: cr, library: emptySpriteLibrary(), canGenerate: true, generating: [], now: t1 })).toBe('gerando');
+    // 2ª tentativa também estoura
+    const t2 = t1 + CRYSTAL_ATTEMPT_TIMEOUT_MS;
+    const f2 = registrarFalhaCristal(cr, t2); cr = f2.crystal;
+    expect(f2.avisar).toBe(true); // aviso + protocolo UMA vez
+    expect(cr.fails).toBe(2);
+    expect(crystalPhase({ crystal: cr, library: emptySpriteLibrary(), canGenerate: true, generating: [], now: t2 })).toBe('falhou');
+    // espera 10 min; antes disso não insiste
+    expect(cristalPodeTentar(cr, t2 + CRYSTAL_RETRY_EVERY_MS - 1)).toBe(false);
+    expect(cristalPodeTentar(cr, t2 + CRYSTAL_RETRY_EVERY_MS)).toBe(true);
+    // 3ª falha: não avisa de novo, segue de 10 em 10 min
+    const f3 = registrarFalhaCristal(cr, t2 + CRYSTAL_RETRY_EVERY_MS); cr = f3.crystal;
+    expect(f3.avisar).toBe(false);
+    expect(cr.next).toBe(t2 + 2 * CRYSTAL_RETRY_EVERY_MS);
+    // sucesso: a arte chega → pronto
+    const lib = recordSprite(emptySpriteLibrary(), { url: 'https://example.com/a.png', formId: 'champion-power', at: 1 }, { adopt: 'now' });
+    expect(crystalPhase({ crystal: cr, library: lib, canGenerate: true, generating: [], now: t2 + 3 * CRYSTAL_RETRY_EVERY_MS })).toBe('pronto');
+  });
+  it('save preso (cristal antigo sem fails/next) retoma a geração real ao abrir; fails/next sobrevivem ao save', () => {
+    const velho = sanitizeCrystal({ from: 'ultimate-power', to: 'mega-power', since: '2026-12-01T00:00:00.000Z', branch: 'power' })!;
+    expect(cristalPodeTentar(velho, NOW.getTime())).toBe(true);
+    expect(crystalPhase({ crystal: velho, library: emptySpriteLibrary(), canGenerate: true, generating: [], now: NOW.getTime() })).toBe('gerando');
+    const salvo = sanitizeCrystal(JSON.parse(JSON.stringify({ ...velho, fails: 3, next: 123456789 })))!;
+    expect(salvo.fails).toBe(3);
+    expect(salvo.next).toBe(123456789);
+    expect(sanitizeCrystal({ ...velho, fails: -5, next: 'x' })).not.toHaveProperty('fails');
   });
 });
 

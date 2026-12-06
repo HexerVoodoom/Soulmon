@@ -74,7 +74,7 @@ import { Toaster } from './components/ui/sonner';
 import { GamePopups } from './components/GamePopups';
 import { useSpriteGeneration, libraryOf } from './hooks/useSpriteGeneration';
 import { emptyIncubation, incubationFor, incubationReady } from './utils/spriteTrigger';
-import { activeCrystal, crystalPhase, crystalSpriteKey, precisaRookieGratis, semArteNovaDoCristal, startCrystalFrozen, type CrystalPhase } from './utils/evolutionCrystal';
+import { activeCrystal, registrarFalhaCristal, crystalPhase, crystalSpriteKey, precisaRookieGratis, semArteNovaDoCristal, startCrystalFrozen, type CrystalPhase } from './utils/evolutionCrystal';
 import { baseFormOfKey, chaveDaFormaEquipada, elementoDaForma, equiparFormaAlt, mapaDeSpritesProprios, registrarFormaAoEvoluir, spriteVisorOf } from './utils/formasAlternativas';
 import { equiparFormaAltEstado, trocarFormaEstado } from './utils/formaEquip';
 import { spriteText } from './utils/spriteCopy';
@@ -1148,7 +1148,21 @@ export default function App() {
   const spriteGenOn = temArtePropria && descritoresCarregados(); // só gera com as pistas de elemento já carregadas (chunk lazy)
   /** De onde a forma equipada veio: a arte da forma anterior é a referência de todo redesenho dela. */
   const linhagemDoSprite = { branch: gameState.currentBranch, unlocked: gameState.unlockedEvolutions, formasAlt: gameState.formasAlt, formaAltEquipada: gameState.formaAltEquipada };
+  /* CRISTAL SEM ARTE DE RESERVA (dono 02/12/2026, `utils/evolutionCrystal.ts`): falha da geração da forma-destino = conta no cristal (persistido);
+     a 2ª seguida avisa sem culpa e deixa o rastro do protocolo; depois repete a cada 10 min até dar certo. Devolve a próxima tentativa (epoch ms). */
+  const falhaDoCristal = (formId: string, kind: string): number => {
+    const agora = Date.now();
+    const c = activeCrystal(gameStateRef.current);
+    if (!c) return agora;
+    const r = registrarFalhaCristal(c, agora);
+    setGameState(prev => { const pc = activeCrystal(prev); return pc ? { ...prev, evolutionCrystal: registrarFalhaCristal(pc, agora).crystal } : prev; });
+    console.warn('[cristal] geração falhou', { forma: formId, tipo: kind, falhas: r.crystal.fails, proxima: new Date(r.crystal.next ?? agora).toISOString() });
+    if (r.avisar) toast(tx('Está demorando mais que o normal. Tente voltar em breve.', "It's taking longer than usual. Try coming back soon."));
+    return r.crystal.next ?? agora;
+  };
   const spriteGen = useSpriteGeneration({
+    onCrystalFailure: falhaDoCristal,
+    crystalRetryAt: gameState.evolutionCrystal?.next,
     trigger: {
       evolutionStage: gameState.evolutionStage,
       currentBranch: gameState.currentBranch,
@@ -1232,7 +1246,6 @@ export default function App() {
   const cristalNaTela = currentView === 'home' || (areaOf(currentView) === 'laboratorio' && labTab === 'evolution');
   useEffect(() => {
     if (!cristal || cristalFase !== 'pronto' || evolutionCeremony || !cristalNaTela) return;
-    if (cristalKey && !spriteAcervo.sprites[cristalKey]) { console.warn('[cristal] seguindo com a arte de reserva (sem arte nova de', cristalKey + ')'); toast(tx('Sua nova forma está pronta. O desenho final chega depois.', 'Your new form is ready. The final drawing will arrive later.')); }
     setEvolutionCeremony({ from: cristal.from, to: cristal.to, spent: gaugeGoalFor(cristal.from, gameState.unlockedEvolutions) });
   }, [cristal, cristalFase, evolutionCeremony, cristalNaTela, gameState.unlockedEvolutions]);
   const handleCristalRetry = useCallback(() => { if (cristal) spriteGen.retry(cristalKey ?? cristal.to); }, [cristal, cristalKey, spriteGen]);
