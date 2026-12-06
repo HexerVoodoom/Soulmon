@@ -14,12 +14,9 @@
  *    atual há pelo menos `LEVEL_MIN_DAYS` (21) dias — Lally 2010: mediana de
  *    66 dias até a automaticidade, então não acelerar demais. **Nunca** para
  *    item `optInOnly` (mais frequência não é progresso em TCC de autoajuda).
- *  - Descer: oferta gentil (nunca punição, nunca "descer"/"Nível 1" na tela —
- *    ver `catalogLevelDownCopy`) depois de `LEVEL_DOWN_WINDOW_DAYS` (14) dias
- *    CONSECUTIVOS com a constância de 7 dias abaixo de
- *    `LEVEL_DOWN_CONSTANCY_RATIO` (0.4). Dias perdoados (ausência, escudo,
- *    folga semanal) NÃO contam para esse contador — é obrigação de quem
- *    chama excluí-los antes de somar `lowConstancyDays`.
+ *  - Descer (SPEC-v5 §3, 06/12/2026): oferta gentil (nunca punição, nunca "descer"/"Nível 1" na tela — ver `catalogLevelDownCopy`)
+ *    depois de `LEVEL_DOWN_MISSED_DAYS` (3) dias DEVIDOS seguidos sem cumprir. Dias perdoados (ausência, escudo, dia ileso) NÃO contam —
+ *    é obrigação de quem chama excluí-los antes de somar `lowConstancyDays`. Até o PR3b (valor feito no check) "cumprir" = marcar.
  *  - Nunca as duas ao mesmo tempo, e nunca fora do intervalo [1,3].
  *  - Depois de uma recusa da oferta de descer, cooldown de
  *    `LEVEL_DOWN_COOLDOWN_DAYS` (14) antes de oferecer de novo.
@@ -45,19 +42,11 @@ export const LEVEL_UP_WINDOW_DAYS = 21;
  *  acelerar a automaticidade além do que a pesquisa sustenta. */
 export const LEVEL_MIN_DAYS = 21;
 
-/** Constância (na janela de 7 dias — `CONSTANCY_WINDOW_DAYS`) abaixo da qual,
- *  sustentada por `LEVEL_DOWN_WINDOW_DAYS` dias CONSECUTIVOS, oferece-se
- *  (gentilmente) deixar o item mais leve. */
-export const LEVEL_DOWN_CONSTANCY_RATIO = 0.4;
-
 /**
- * Dias CONSECUTIVOS de baixa constância (ratio de 7 dias < 0.4) antes da
- * oferta. "Consecutivos" desfaz a ambiguidade que a revisão de psicologia
- * apontou: não é "em algum ponto dentro da janela", é uma sequência sem
- * interrupção — e dias perdoados (ausência ≥2 dias, dia protegido por
- * escudo, folga semanal) não entram nessa sequência.
+ * Dias DEVIDOS seguidos sem cumprir (de ontem para trás) antes da oferta de voltar ao passo anterior. Era "14 dias com constância de 7 dias < 0,4"
+ * (SPEC-v4); a v5 troca por 3 dias abaixo da meta do nível. Ausência sem registro, dia protegido por escudo e dia ileso não entram na conta.
  */
-export const LEVEL_DOWN_WINDOW_DAYS = 14;
+export const LEVEL_DOWN_MISSED_DAYS = 3;
 
 /** Depois de uma recusa da oferta de "deixar mais leve", não oferecer de
  *  novo por este tanto de dias. A recusa não gera nada — nem registro
@@ -76,9 +65,7 @@ export interface LevelProgressInput {
   ratio: number;
   /** Dias desde que o item está no `currentLevel`. */
   daysAtLevel: number;
-  /** Dias CONSECUTIVOS em que a constância de 7 dias ficou abaixo de
-   *  `LEVEL_DOWN_CONSTANCY_RATIO` — sem contar dias perdoados (ausência,
-   *  escudo, folga semanal). Usado só para decidir DESCER. */
+  /** Dias DEVIDOS seguidos sem cumprir (`diasSeguidosAbaixoDaMeta`) — sem contar dias perdoados. Usado só para decidir DESCER. */
   lowConstancyDays: number;
   /** Dias desde a última vez que a pessoa RECUSOU a oferta de descer, ou
    *  `undefined`/`Infinity` se nunca recusou. Enquanto `< LEVEL_DOWN_COOLDOWN_DAYS`,
@@ -91,7 +78,7 @@ export interface LevelProgressInput {
  * nenhuma oferta agora.
  */
 export function suggestLevelChange(input: LevelProgressInput): LevelSuggestion {
-  const { currentLevel, optInOnly, ratio, daysAtLevel, lowConstancyDays, daysSinceLastDownDecline } = input;
+  const { currentLevel, optInOnly, ratio, daysAtLevel, lowConstancyDays, daysSinceLastDownDecline } = input; // `ratio` só decide SUBIR
 
   if (
     !optInOnly &&
@@ -104,8 +91,7 @@ export function suggestLevelChange(input: LevelProgressInput): LevelSuggestion {
   const emCooldown = daysSinceLastDownDecline !== undefined && daysSinceLastDownDecline < LEVEL_DOWN_COOLDOWN_DAYS;
   if (
     currentLevel > 1 &&
-    ratio < LEVEL_DOWN_CONSTANCY_RATIO &&
-    lowConstancyDays >= LEVEL_DOWN_WINDOW_DAYS &&
+    lowConstancyDays >= LEVEL_DOWN_MISSED_DAYS &&
     !emCooldown
   ) {
     return 'down';
@@ -131,9 +117,10 @@ export function applyLevelChange(
 export function catalogLevelDownCopy(language: 'pt-BR' | 'en-US' = 'en-US') {
   const isPt = language === 'pt-BR';
   return {
-    title: isPt ? 'Quer deixar este mais leve por um tempo?' : 'Want to make this lighter for a while?',
-    body: isPt ? 'Dá pra voltar quando quiser.' : 'You can switch back anytime.',
+    title: isPt ? 'Quer um passo mais leve?' : 'Want a lighter step?',
+    body: isPt ? 'Dá para deixar este hábito mais leve por um tempo. O que você escreveu fica guardado.' : 'You can make this habit lighter for a while. What you wrote stays saved.',
     confirmLabel: isPt ? 'Deixar mais leve' : 'Make it lighter',
     declineLabel: isPt ? 'Manter como está' : 'Keep it as is',
+    toast: isPt ? 'Passo ajustado.' : 'Step adjusted.',
   };
 }

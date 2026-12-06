@@ -1805,9 +1805,9 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 ### `src/utils/catalogLevel.ts`
 **Dono de:** A sugestão (nunca aplicação automática) de subir/descer nível de um item do catálogo (docs/PLANO-CATALOGO-ATIVIDADES.md §4).
 **Exports:**
-- `suggestLevelChange(input)` — `'up' | 'down' | null`. Sobe com constância ≥80% e ≥21 dias no nível atual; desce (oferta gentil) com constância <40% sustentada por ≥14 dias. Nunca sai de [1,3]. **Sem gate por estágio do pet** — decisão do dono, 28/09/2026.
+- `suggestLevelChange(input)` — `'up' | 'down' | null`. Sobe com constância ≥80% e ≥21 dias no nível atual; desce (oferta gentil) após `LEVEL_DOWN_MISSED_DAYS` (3) dias seguidos abaixo da meta (SPEC-v5 §3; a razão só decide o SUBIR). Nunca sai de [1,3]. **Sem gate por estágio do pet** — decisão do dono, 28/09/2026.
 - `applyLevelChange(currentLevel, direction)` — Aplica a mudança já aceita pelo jogador; clampa em [1,3].
-- `LEVEL_UP_CONSTANCY_RATIO`, `LEVEL_MIN_DAYS`, `LEVEL_DOWN_CONSTANCY_RATIO`, `LEVEL_DOWN_WINDOW_DAYS`.
+- `LEVEL_UP_CONSTANCY_RATIO`, `LEVEL_MIN_DAYS`, `LEVEL_DOWN_MISSED_DAYS`, `catalogLevelDownCopy` (textos `leve.*` + `toast`).
 **Chamado por:** (pendente de ligação em `EvolveTaskModal` — F4 do plano); hoje só `src/utils/catalogLevel.test.ts`.
 **Régua:** `src/utils/catalogLevel.test.ts`.
 
@@ -1825,7 +1825,7 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 ### `src/utils/catalogLevelSignal.ts`
 **Dono de:** o gatilho REAL do convite de nível (CAT-7, docs/PERGUNTAS-DO-DONO.md) — produz `ratio`/`daysAtLevel`/`lowConstancyDays` a partir do `HabitRhythm` verdadeiro de um hábito de catálogo, para `utils/catalogLevel.ts` decidir o que oferecer.
 **Exports:**
-- `lowConstancyStreak(rhythm, now, limiar, windowDays?)` — dias CONSECUTIVOS com a constância de 7 dias abaixo do limiar, SEM contar dias perdoados (escudo ou ausência sem registro); um dia `done` interrompe a sequência.
+- `diasSeguidosAbaixoDaMeta(rhythm, now)` — dias devidos SEGUIDOS (de ontem para trás) `missed`; escudo e dia sem registro não contam nem quebram; um dia `done` interrompe. Teto de busca 60.
 - `catalogLevelSignal(input)` — chama `suggestLevelChange` duas vezes (uma por janela: 21 dias para subir, 7 para descer) e devolve a sugestão real. `daysAtLevel` é 0 quando `levelSetAt` está ausente — nunca assume tempo não observado.
 - `pickCatalogLevelInviteCandidate(activities, habitRhythms, now, lastInviteDayKey)` — a varredura completa: primeira atividade de catálogo (na ORDEM do array) com sugestão pendente, respeitando o teto de 1 convite/dia. `null` se o teto já foi atingido.
 - `applyLevelChange`, `LEVEL_DOWN_COOLDOWN_DAYS` — reexportados de `catalogLevel.ts` para quem só precisa deste módulo.

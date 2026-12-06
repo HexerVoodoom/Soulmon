@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useId, useState, type ReactNode } from 'react';
 import { ModalSheet, Field, sm2Button, sm2Hint, sm2Label, sm2Text } from '../form/FormKit';
 import { catalogLevelDownCopy } from '../../utils/catalogLevel';
 import { OBS_MAX, limiteDeItens, type AtributoNivel, type ContagemAtributos } from '../../utils/habitoNivel';
@@ -6,12 +6,14 @@ import { ListaDeItens } from '../NivelItens';
 import type { CatalogItem } from '../../types/activityCatalog';
 
 /**
- * O convite de nível de um hábito (F4 do catálogo + dono, 02/12/2026). No padrão dos modais do app: `ModalSheet` com a moldura do dono
- * (`moldura="dono" fundoVazio`), corpo em `.sm2-nova-corpo` e os botões no RODAPÉ em coluna (gap 8; principal em cima), como `BBDemorando`.
- * SUBIR tem dois passos NO MESMO pop-up (não fecha): 1) o convite; 2) o plano. Hábito do catálogo: o texto do próximo nível já está pronto
- * (`levels[n].target`). Hábito criado pela pessoa: uma LISTA de 3 itens (um por linha, com descrição curta e caixa de seleção) com limite:
- * UM item para o LV2, até DOIS para o LV3 (item já aumentado volta com o "x2" dourado), mais observação opcional. "Agora não" adia
- * (o App grava `nivelAdiadoAte`). DESCER (A6): nunca mostra "descer" nem "Nível 1", e os dois botões têm o mesmo peso.
+ * O convite de nível de um hábito (F4 do catálogo + dono, 02/12/2026; SPEC-v4/v5 de `docs/design/habitos/`, PR2). Pop-up CENTRAL (`placement="center"`,
+ * título inline, sem moldura "dono", sem fechar no fundo), botões no RODAPÉ em coluna (principal em cima).
+ * SUBIR — hábito do CATÁLOGO: UM toque (Wireframe B1): título, nome, "Hoje LVn …" e "Novo LVm …", [Subir para LVm] / [Agora não].
+ * Hábito CRIADO pela pessoa (B2): passo 1 = o mesmo convite sem alvo; passo 2 = "Escolha {n} coisa(s) para manter" (lista de 3 com limite
+ * 1 no LV2 e até 2 no LV3, x2 dourado) + observação opcional; o primário fica `aria-disabled` até marcar, com o motivo ligado por `aria-describedby`.
+ * ✕/Esc = "Agora não" em qualquer passo (adia; o App grava `nivelAdiadoAte`). O convite nunca mostra valor de recompensa (igual em todo nível).
+ * Foco inicial no TÍTULO (Enter acidental não aceita); a cada passo o corpo remonta (`key`) e o foco volta ao título.
+ * DESCER (A6, textos `leve.*` da COPY-v2): nunca mostra "descer", "Nível 1", nem número de dias; os dois botões têm o mesmo peso.
  */
 export interface EscolhaNivel { atributos?: AtributoNivel[]; obs?: string }
 
@@ -32,6 +34,17 @@ interface CatalogLevelInviteModalProps {
 
 const Rodape = ({ children }: { children: ReactNode }) => <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: '100%' }}>{children}</div>;
 
+/** Foco no título do pop-up (`tabIndex=-1`): a cada abertura e a cada passo. Roda DEPOIS do foco inicial do diálogo (efeito do pai vem depois do filho). */
+function useFocoNoTitulo(chave: string, ativo: boolean) {
+  useEffect(() => {
+    if (!ativo) return;
+    const h = document.querySelector<HTMLElement>('[data-popup-titulo]');
+    if (!h) return;
+    h.tabIndex = -1;
+    h.focus();
+  }, [chave, ativo]);
+}
+
 export function CatalogLevelInviteModal({
   isOpen, direction, itemName, item, nivelAtual = 1, anteriores = {}, language = 'en-US', onAccept, onDecline,
 }: CatalogLevelInviteModalProps) {
@@ -39,17 +52,19 @@ export function CatalogLevelInviteModal({
   const [passo, setPasso] = useState<'convite' | 'plano'>('convite');
   const [marcados, setMarcados] = useState<AtributoNivel[]>([]);
   const [obs, setObs] = useState('');
+  const motivoId = useId();
   useEffect(() => { if (isOpen) { setPasso('convite'); setObs(''); setMarcados([]); } }, [isOpen, itemName]);
+  useFocoNoTitulo(`${direction}-${passo}`, isOpen);
   if (!isOpen) return null;
-  const folha = { open: true, moldura: 'dono' as const, fundoVazio: true, onClose: onDecline, language, maxWidth: 420, dismissOnBackdrop: false };
+  const folha = { open: true, placement: 'center' as const, titulo: 'inline' as const, fundoVazio: true, onClose: onDecline, language, maxWidth: 420, dismissOnBackdrop: false };
 
   if (direction === 'down') {
     const copy = catalogLevelDownCopy(language);
     return (
       <ModalSheet {...folha} title={copy.title}
         footer={<Rodape>
-          <button type="button" onClick={() => onAccept()} style={sm2Button('outline')}>{copy.confirmLabel}</button>
-          <button type="button" onClick={onDecline} style={sm2Button('outline')}>{copy.declineLabel}</button>
+          <button type="button" data-nivel-leve-aceitar onClick={() => onAccept()} style={sm2Button('outline')}>{copy.confirmLabel}</button>
+          <button type="button" data-nivel-leve-manter onClick={onDecline} style={sm2Button('outline')}>{copy.declineLabel}</button>
         </Rodape>}>
         <div className="sm2-nova-corpo">
           <p style={{ ...sm2Text, margin: 0, fontWeight: 600 }}>{itemName}</p>
@@ -65,53 +80,54 @@ export function CatalogLevelInviteModal({
   const lvProximo = comNiveis?.levels[proximo - 1];
   const t = (x: { pt: string; en: string } | undefined) => (x ? (isPt ? x.pt : x.en) : '');
   const agoraNao = <button type="button" data-nivel-agora-nao onClick={onDecline} style={sm2Button('outline')}>{isPt ? 'Agora não' : 'Not now'}</button>;
+  const subirPara = isPt ? `Subir para LV${proximo}` : `Move up to LV${proximo}`;
+  const lvTag = (n: number) => <span aria-label={isPt ? `Nível ${n}` : `Level ${n}`} style={{ fontWeight: 700 }}>LV{n}</span>;
 
   if (passo === 'convite') {
+    // Catálogo: o 1 toque aceita direto; criado pela pessoa: segue para escolher o que manter.
+    const aoSubir = lvProximo ? () => onAccept({}) : () => setPasso('plano');
     return (
       <ModalSheet {...folha} title={isPt ? 'Pronto para o próximo passo?' : 'Ready for the next step?'}
         footer={<Rodape>
-          <button type="button" data-nivel-sim onClick={() => setPasso('plano')} style={sm2Button('primary')}>{isPt ? 'Sim' : 'Yes'}</button>
+          <button type="button" data-nivel-sim onClick={aoSubir} style={sm2Button('primary')}>{subirPara}</button>
           {agoraNao}
         </Rodape>}>
-        <div className="sm2-nova-corpo">
+        <div className="sm2-nova-corpo" key="convite">
           <p style={{ ...sm2Text, margin: 0, fontWeight: 600 }}>{itemName}</p>
           <p style={{ ...sm2Hint, margin: 0 }}>
-            {isPt ? 'Sua constância está ótima. Quer dar mais um passo?' : 'Your consistency has been great. Want to take one more step?'}
+            {isPt ? 'Você tem vindo com constância. Quer um passo a mais?' : 'You have been showing up. Want one more step?'}
           </p>
+          {lvProximo && (
+            <>
+              {lvAtual && <p data-nivel-hoje style={{ ...sm2Hint, margin: 0 }}>{isPt ? 'Hoje' : 'Today'} {lvTag(nivelAtual)} {t(lvAtual.target)}</p>}
+              <p data-nivel-plano style={{ ...sm2Text, margin: 0 }}>{isPt ? 'Novo' : 'New'} {lvTag(proximo)} <b>{t(lvProximo.target)}</b></p>
+            </>
+          )}
         </div>
       </ModalSheet>
     );
   }
 
-  const escolha: EscolhaNivel = lvProximo ? {} : { atributos: marcados, obs };
-  const falta = !lvProximo && marcados.length === 0; // hábito criado: marcar ao menos 1
   const limite = limiteDeItens(proximo);
+  const falta = marcados.length === 0; // hábito criado: marcar ao menos 1
+  const escolha: EscolhaNivel = { atributos: marcados, obs };
+  const instrucao = isPt ? `Escolha ${limite} coisa${limite > 1 ? 's' : ''} para manter` : `Pick ${limite} thing${limite > 1 ? 's' : ''} to keep`;
   return (
     <ModalSheet {...folha} title={`LV${proximo}`}
       footer={<Rodape>
-        <button type="button" data-nivel-confirmar disabled={falta} onClick={() => onAccept(escolha)} style={sm2Button('primary', falta)}>
-          {isPt ? `Subir para LV${proximo}` : `Go to LV${proximo}`}
+        <button type="button" data-nivel-confirmar aria-disabled={falta || undefined} aria-describedby={falta ? motivoId : undefined}
+          onClick={() => { if (falta) { document.getElementById(motivoId)?.focus(); return; } onAccept(escolha); }} style={sm2Button('primary', falta)}>
+          {subirPara}
         </button>
         {agoraNao}
       </Rodape>}>
-      <div className="sm2-nova-corpo">
+      <div className="sm2-nova-corpo" key="plano">
         <p style={{ ...sm2Text, margin: 0, fontWeight: 600 }}>{itemName}</p>
-        {lvProximo ? (
-          <>
-            {lvAtual && <p style={{ ...sm2Hint, margin: 0 }}>{isPt ? 'Hoje: ' : 'Today: '}{t(lvAtual.target)}</p>}
-            <p data-nivel-plano style={{ ...sm2Text, margin: 0 }}>{isPt ? 'Próximo passo: ' : 'Next step: '}<b>{t(lvProximo.target)}</b></p>
-          </>
-        ) : (
-          <>
-            <p data-nivel-limite style={{ ...sm2Hint, margin: 0 }}>
-              {limite === 1 ? (isPt ? 'Escolha 1' : 'Pick 1') : (isPt ? 'Escolha até 2' : 'Pick up to 2')}
-            </p>
-            <ListaDeItens nivel={proximo} marcados={marcados} anteriores={anteriores} isPt={isPt} onChange={setMarcados} />
-            <label style={sm2Label} htmlFor="sm-nivel-obs">{isPt ? 'Observação (opcional)' : 'Note (optional)'}</label>
-            <Field id="sm-nivel-obs" type="text" autoComplete="off" maxLength={OBS_MAX} value={obs} onChange={e => setObs(e.target.value)}
-              placeholder={isPt ? 'Ex.: 15 min em vez de 10' : 'E.g. 15 min instead of 10'} />
-          </>
-        )}
+        <p id={motivoId} tabIndex={-1} data-nivel-limite style={{ ...sm2Hint, margin: 0 }}>{instrucao}</p>
+        <ListaDeItens nivel={proximo} marcados={marcados} anteriores={anteriores} isPt={isPt} onChange={setMarcados} />
+        <label style={sm2Label} htmlFor="sm-nivel-obs">{isPt ? 'Observação (opcional)' : 'Note (optional)'}</label>
+        <Field id="sm-nivel-obs" type="text" autoComplete="off" maxLength={OBS_MAX} value={obs} onChange={e => setObs(e.target.value)}
+          placeholder={isPt ? 'Ex.: 15 min em vez de 10' : 'E.g. 15 min instead of 10'} />
       </div>
     </ModalSheet>
   );
