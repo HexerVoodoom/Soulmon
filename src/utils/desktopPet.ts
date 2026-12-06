@@ -5,7 +5,7 @@
  * e só existe dentro do Electron: no navegador e no Android nada aparece.
  */
 import { useEffect, useState } from 'react';
-import { scaleStageOf, PROFILE_FACTOR, type ScaleStage, type SizeProfile } from './spriteScale';
+import { scaleStageOf, sizeProfileFor, getPetSizeSeed, PROFILE_FACTOR, type ScaleStage, type SizeProfile } from './spriteScale';
 
 /** Dados do Soulmon que o overlay precisa (tamanho e cartão ao clicar). Casca antiga ignora o 3º argumento. */
 export interface DesktopPetInfo {
@@ -36,6 +36,11 @@ export const DESKTOP_STAGE_SCALE: Readonly<Record<ScaleStage, number>> = {
 
 /** Mini (`tiny`) e Huge mudam o tamanho; `small` segue o fator do app. */
 const DESKTOP_PROFILE_FACTOR: Readonly<Record<SizeProfile, number>> = { ...PROFILE_FACTOR, tiny: 0.7, huge: 1.4 };
+
+/** Escala do pet atual: o porte (Mini/Huge) vem da semente do save, como no app. */
+export function desktopPetScaleAtual(stage: string | undefined | null): number {
+  return desktopPetScale(stage, sizeProfileFor(getPetSizeSeed()));
+}
 
 export function desktopPetScale(stage: string | undefined | null, profile: SizeProfile = 'standard'): number {
   return DESKTOP_STAGE_SCALE[scaleStageOf(stage)] * DESKTOP_PROFILE_FACTOR[profile];

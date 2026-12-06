@@ -7,7 +7,7 @@ import type { EnergyStatus } from '../utils/hunger';
 import { sanitizeSpritePose, mirrorSprite, AIR_LIFT_PX, type SpritePose } from '../utils/spritePose';
 import { getSpriteForStage, demoTintFilter, artFacesLeft, type StarterId } from '../utils/sprites';
 import { usePetScale, useGroundDrop } from '../hooks/usePetScale';
-import { petScaleStyle, visibleFillOf, sizeProfileFor, getPetSizeSeed } from '../utils/spriteScale';
+import { petScaleStyle, visibleFillOf } from '../utils/spriteScale';
 import { PLACEHOLDER_ART } from '../utils/placeholderArt';
 import { petVoiceLine, type PetVoiceKind } from '../utils/petVoice';
 import { welcomeBackLine } from '../utils/welcomeBack';
@@ -26,7 +26,7 @@ import { SpriteAnim } from './pixel/SpriteAnim';
 import { FeedBubble } from './home/FeedBubble';
 import { EvolveButton, EVOLVE_BTN_H } from './pixel/EvolveButton';
 import { sm2Button } from './form/FormKit';
-import { useDesktopPet, soltouFora, desktopPetScale } from '../utils/desktopPet';
+import { useDesktopPet, soltouFora, desktopPetScaleAtual } from '../utils/desktopPet';
 import { type SlotId, PET_TOP_OFFSET, PET_LIFT, PET_BOX, PET_RENDER, STAGE_HEIGHT, GROUND_Y } from '../utils/petStage';
 import { cenaArteCaixa } from '../utils/cenaArte';
 import { PetStageDecor, PetStageToques, PetStageBrilhos } from './PetStageDecor';
@@ -1080,7 +1080,7 @@ export const CompanionHUD = memo(function CompanionHUD({
   sairRef.current = () => {
     if (!podePassear || !sprite) return;
     passeio.passear(sprite, arteOlhaEsquerda, {
-      scale: desktopPetScale(evolutionStage, sizeProfileFor(getPetSizeSeed())),
+      scale: desktopPetScaleAtual(evolutionStage),
       name: petDisplayName || currentStage,
       stageName: currentStage,
       hearts: healthPoints, maxHearts: maxHealthPoints,
