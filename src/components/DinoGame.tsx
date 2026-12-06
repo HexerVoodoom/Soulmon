@@ -44,6 +44,7 @@ import dashPickup from '../assets/soulmon/dino/dash-pickup.png';
 import dashPickupSpent from '../assets/soulmon/dino/dash-pickup-spent.png';
 import dashSpark from '../assets/soulmon/dino/dash-spark.png';
 import dinoPlatMedia from '../assets/soulmon/dino/dino-plat-media.png';
+import dinoFundoRupestre from '../assets/soulmon/dino/dino-fundo-rupestre.png';
 import groundStrip from '../assets/soulmon/dino/dino-ground-strip.png';
 import parallaxFar from '../assets/soulmon/dino/dino-parallax-far.png';
 import { emitFeat } from '../utils/feats';
@@ -125,6 +126,13 @@ const GROUND_H = 48;
 const GROUND_W = 384;
 const PARALLAX_H = 128;
 const PARALLAX_W = 512;
+const BG_SPEED = 0.1;           // fundo rupestre (S45): camada mais lenta que o parallax; arte 684×567, repete em X
+const BG_W = 684, BG_H = 567;
+function drawBgLayer(ctx: CanvasRenderingContext2D, bg: HTMLImageElement | null, w: number, h: number, off: number) {
+  if (!bg?.complete || !bg.naturalWidth) return;
+  const bw = Math.round(BG_W * h / BG_H), st = -((off % bw) + bw) % bw;
+  for (let x = st; x < w; x += bw) ctx.drawImage(bg, x, 0, bw + 1, h);
+}
 const PARALLAX_SPEED = 0.25;    // fração da velocidade do chão
 // TELA CHEIA (rodada 7 · J3, 04/10/2026): o campo ocupa tudo entre o cabeçalho e o "Pular" —
 // sangra até as bordas, sem o anel do visor. O tamanho mínimo é o vidro de antes (348×192);
@@ -171,7 +179,7 @@ function keepIf<T>(list: T[], keep: (x: T) => boolean): void {
 }
 
 function newRun(level: 1 | 2, rampFrom?: number) {
-  return { rampFrom, h: 0, vy: 0, obstacles: [] as { x: number; size: number; tier: number; v: number }[], speed: RUN_SPEED_START, t: 0, spawnIn: 1.1, score: 0, gx: 0, px: 0, dust: [] as Dust[], sinceLand: 9, dustIn: 0, wasAir: false,
+  return { rampFrom, h: 0, vy: 0, obstacles: [] as { x: number; size: number; tier: number; v: number }[], speed: RUN_SPEED_START, t: 0, spawnIn: 1.1, score: 0, gx: 0, px: 0, bx: 0, dust: [] as Dust[], sinceLand: 9, dustIn: 0, wasAir: false,
     level, charges: DASH_START_CHARGES, dashT: 0, plats: [] as Plat[], pickups: [] as Pickup[], spent: [] as Spent[], platIn: 3, pickIn: PICKUP_EVERY, floor: 0 };
 }
 
@@ -259,6 +267,7 @@ export function DinoGame({ evolutionStage, demoCharacterId, language, onEarnPoin
     dashArtRef.current = { gems: GEM_SRCS.map(mk), spent: mk(dashPickupSpent), spark: mk(dashSpark), plat: mk(dinoPlatMedia) };
   }, []);
   const parallaxImgRef = useRef<HTMLImageElement | null>(null);
+  const bgImgRef = useRef<HTMLImageElement | null>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   /** Tamanho do campo em px de CSS (= px do canvas, escala 1× nítida). */
   const [stage, setStage] = useState({ w: VISOR_W, h: STAGE_MIN_H });
@@ -319,6 +328,7 @@ export function DinoGame({ evolutionStage, demoCharacterId, language, onEarnPoin
     }));
     const ground = new Image(); ground.src = groundStrip; groundImgRef.current = ground;
     const far = new Image(); far.src = parallaxFar; parallaxImgRef.current = far;
+    const bg = new Image(); bg.src = dinoFundoRupestre; bgImgRef.current = bg;
     // O quadro parado do vidro antes de começar: chão, parallax e o pet na
     // linha dos pés — a criatura pequena esperando, não um vidro vazio.
     // Parado (antes de começar / depois de perder) o pet respira — a curva da Home
@@ -334,6 +344,7 @@ export function DinoGame({ evolutionStage, demoCharacterId, language, onEarnPoin
       ctx.imageSmoothingEnabled = false;
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       const strip = (img: HTMLImageElement, off: number, y: number, w: number, h: number) => { const st = -((off % w) + w) % w; for (let x = st; x < canvas.width; x += w) ctx.drawImage(img, x, y, w, h); };
+      drawBgLayer(ctx, bg, canvas.width, canvas.height, s.bx);
       if (far.complete && far.naturalWidth) strip(far, s.px, groundYRef.current - PARALLAX_H, PARALLAX_W, PARALLAX_H);
       for (const o of s.obstacles) {
         const img = tierImgsRef.current[o.tier]?.[o.v];
@@ -499,6 +510,7 @@ export function DinoGame({ evolutionStage, demoCharacterId, language, onEarnPoin
       keepIf(s.obstacles, o => o.x + o.size > -10);
       s.gx += mv * dt;
       s.px += mv * dt * PARALLAX_SPEED;
+      s.bx += mv * dt * BG_SPEED;
 
       // Collision (AABB with generous padding — sprites have transparent margins)
       const dTop = GROUND - DINO_S - s.h + 10;
@@ -521,6 +533,7 @@ export function DinoGame({ evolutionStage, demoCharacterId, language, onEarnPoin
 
       // Draw — fundo distante, obstáculos, chão, pet (ordem de profundidade)
       ctx.clearRect(0, 0, canvas.width, canvas.height);
+      drawBgLayer(ctx, bgImgRef.current, canvas.width, canvas.height, s.bx);
       const far = parallaxImgRef.current;
       if (far?.complete) drawStrip(far, s.px, GROUND - PARALLAX_H, PARALLAX_W, PARALLAX_H);
       for (const o of s.obstacles) {
