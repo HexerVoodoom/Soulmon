@@ -27,6 +27,7 @@ describe('Ir ao Caderno abre no formato do hábito', () => {
     expect(cadernoFormatoOfCatalogId('mente-gratidao')).toBe('gratidao');
     expect(cadernoFormatoOfCatalogId('criatividade-escrita-livre')).toBe('livre');
     expect(cadernoFormatoOfCatalogId('proposito-refletir-valores')).toBe('importa');
+    expect(cadernoFormatoOfCatalogId('proposito-planejar-dia')).toBe('plano');
     expect(cadernoFormatoOfCatalogId('corpo-caminhar')).toBeUndefined();
     expect(cadernoFormatoOfCatalogId(undefined)).toBeUndefined();
   });
@@ -38,6 +39,12 @@ describe('Ir ao Caderno abre no formato do hábito', () => {
       expect(radio.getAttribute('aria-checked')).toBe('true');
     });
   }
+
+  it('initialSection "plano" abre 3 campos de prioridade (o quê, quando, onde)', async () => {
+    renderWithCss(<AreaView {...base({ initialSheet: 'caderno', initialSection: 'plano' })} />);
+    await waitFor(() => screen.getByText('Até 3 prioridades: o quê, quando e onde'));
+    expect(screen.getAllByRole('textbox', { name: /^Prioridade \d$/ })).toHaveLength(3);
+  });
 
   it('abrir o Caderno sem formato do link mantém o sugerido do dia (nada selecionado à força)', async () => {
     renderWithCss(<AreaView {...base({ initialSheet: 'caderno' })} />);
