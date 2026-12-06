@@ -1,3 +1,5 @@
+
+import { tx } from '../i18n';
 /**
  * CHAMA (trataka) — o relógio da sessão e a regra do prêmio
  * (`docs/pesquisa/2026-11-04-jogo-cognitivo-e-chama.md`, Parte B).
@@ -89,13 +91,13 @@ export function diaLocal(agora: number): string {
 /** Texto das fases (PT/EN), do desenho da pesquisa. */
 export function textoFase(fase: ChamaFase | 'fim', isPt: boolean, olhosFechados: boolean): string {
   switch (fase) {
-    case 'chegada': return isPt ? 'Apoie o celular na altura dos olhos. Ombros soltos. Respire devagar.' : 'Rest the phone at eye level. Loosen your shoulders. Breathe slowly.';
+    case 'chegada': return tx('Apoie o celular na altura dos olhos. Ombros soltos. Respire devagar.', 'Rest the phone at eye level. Loosen your shoulders. Breathe slowly.');
     case 'olhar': return olhosFechados
-      ? (isPt ? 'De olhos fechados, imagine uma chama pequena e quente à sua frente.' : 'With your eyes closed, picture a small warm flame in front of you.')
-      : (isPt ? 'Olhe para a chama. Pisque quando precisar, sem esforço.' : 'Gaze at the flame. Blink whenever you need — no strain.');
-    case 'fechar': return isPt ? 'Feche os olhos. Guarde a chama por dentro, entre as sobrancelhas.' : 'Close your eyes. Hold the flame inside, between your brows.';
-    case 'repouso': return isPt ? 'Esfregue as mãos e cubra os olhos. Descanse.' : 'Rub your palms and cover your eyes. Rest.';
-    case 'fecho': return isPt ? 'Abra os olhos devagar. Pronto.' : 'Open your eyes slowly. Done.';
-    default: return isPt ? 'A chama do seu Soulmon ficou um pouco mais quente.' : "Your Soulmon's flame grew a little warmer.";
+      ? tx('De olhos fechados, imagine uma chama pequena e quente à sua frente.', 'With your eyes closed, picture a small warm flame in front of you.')
+      : tx('Olhe para a chama. Pisque quando precisar, sem esforço.', 'Gaze at the flame. Blink whenever you need — no strain.');
+    case 'fechar': return tx('Feche os olhos. Guarde a chama por dentro, entre as sobrancelhas.', 'Close your eyes. Hold the flame inside, between your brows.');
+    case 'repouso': return tx('Esfregue as mãos e cubra os olhos. Descanse.', 'Rub your palms and cover your eyes. Rest.');
+    case 'fecho': return tx('Abra os olhos devagar. Pronto.', 'Open your eyes slowly. Done.');
+    default: return tx('A chama do seu Soulmon ficou um pouco mais quente.', "Your Soulmon's flame grew a little warmer.");
   }
 }

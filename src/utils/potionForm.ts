@@ -11,6 +11,7 @@ import type { ElementoJornada } from './elementoJornada';
 import { trocarFormaCompleta, type FormaState } from './formaSnapshot';
 import { referenciaDaPocao } from './referenciaVisual';
 import { emptySpriteLibrary, isAccountCapped, isFormCapped, recordSprite, type SpriteEntry, type SpriteLibrary } from './spriteLibrary';
+import { tx } from './i18n';
 
 export type PotionFormRefusal = 'no-stock' | 'no-stage' | 'crystal' | 'no-own-art' | 'same-form' | 'capped';
 
@@ -106,6 +107,6 @@ export function potionDrawFailText(reason: string, isPt: boolean): string {
     'paid-required': ['Desenhar uma forma nova pede a conta completa.', 'Drawing a new form needs the full account.'],
     busy: ['Outro desenho está em andamento. Tente em instantes.', 'Another drawing is in progress. Try again shortly.'],
   };
-  const m = t[reason]?.[isPt ? 0 : 1] ?? (isPt ? 'A arte não saiu desta vez.' : 'The art did not come out this time.');
-  return `${m} ${isPt ? 'A poção continua com você.' : 'The potion is still yours.'}`;
+  const m = t[reason]?.[isPt ? 0 : 1] ?? tx('A arte não saiu desta vez.', 'The art did not come out this time.');
+  return `${m} ${tx('A poção continua com você.', 'The potion is still yours.')}`;
 }
