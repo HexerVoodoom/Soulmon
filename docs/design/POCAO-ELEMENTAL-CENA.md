@@ -10,7 +10,7 @@ Pedido do dono: ao dar a poção ao Soulmon, só muda a **apresentação**. A me
 
 ## Quando a arte demora (`spriteGen.potion`)
 - Arte já no acervo: cena completa (~6 s) sem espera.
-- Arte nova: despede, carrega e racha seguem normais (2,6 s); depois o cristal **fica trincando em laço** (tremor, quadro de rachaduras) com o texto "Dando forma ao novo elemento" até a arte chegar. Se a arte chegou antes, a rachadura cumpre o tempo mínimo (1,2 s) e segue. Não há limite próprio de espera: vale o do gerador.
+- Arte nova: despede, carrega e racha seguem normais (2,6 s); depois o cristal **fica trincando em laço** (tremor, quadro de rachaduras) com o texto "Dando forma ao novo elemento" até a arte chegar. Se a arte chegou antes, a rachadura cumpre o tempo mínimo (1,2 s) e segue. O limite é de 90 s (`POCAO_TIMEOUT_MS`): estourou, a cena fecha com "A arte não saiu desta vez. A poção continua com você." e nada é consumido.
 - Falha do gerador (limite, orçamento, rede): a cena fecha, aparece o toast de falha e **nada é consumido**.
 - O commit (`applyPotionForm`: consome 1 poção e equipa) acontece no começo da revelação, reconferido sobre o estado atual; se o estado mudou, a arte vai ao acervo e a poção fica.
 - `prefers-reduced-motion`: sem animação; mostra a forma nova quando a arte existe.

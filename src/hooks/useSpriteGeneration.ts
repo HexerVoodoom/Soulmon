@@ -100,6 +100,9 @@ export interface SpriteGenerationStatus {
   potion: (formKey: string, stage: CreatureStage, referencia?: string) => Promise<{ entry: SpriteEntry } | { reason: string }>;
 }
 
+/** Teto da espera da cena da poção: passado isto a cena fecha com o aviso sem culpa e a poção fica (o cristal da evolução nunca pode ficar pendurado). */
+export const POCAO_TIMEOUT_MS = 90_000;
+
 export function useSpriteGeneration(args: UseSpriteGenerationArgs): SpriteGenerationStatus {
   const { trigger, library, updateLibrary, stages, dayKey, busy, enabled, newborn } = args;
   const [generating, setGenerating] = useState<string[]>([]);
@@ -286,7 +289,7 @@ export function useSpriteGeneration(args: UseSpriteGenerationArgs): SpriteGenera
     setGenerating([formKey]);
     try {
       const { image, provider } = await requestSprite(stage.imagePrompt, {
-        promptFallback: stage.imagePromptFallback, formId: formKey, referenceImageUrls: referencia ? [referencia] : undefined, pocao: true,
+        promptFallback: stage.imagePromptFallback, formId: formKey, referenceImageUrls: referencia ? [referencia] : undefined, pocao: true, signal: AbortSignal.timeout?.(POCAO_TIMEOUT_MS),
       });
       return { entry: { url: image, formId: formKey, provider, at: Date.now() } };
     } catch (err) {
