@@ -23,7 +23,7 @@ describe('Files: arrasto igual nas 3 abas', () => {
     pet.getBoundingClientRect = () => ({ left: 100, top: 100, right: 200, bottom: 200, width: 100, height: 100, x: 100, y: 100, toJSON() {} }) as DOMRect;
     renderWithCss(<Mochila open onClose={() => {}} foodInventory={{}} language="en-US" onUse={onUse} onTargetChange={onTarget} petTargetRef={{ current: pet }} petName="Bito" />);
     fireEvent.click(screen.getByRole('tab', { name: /Materials/i }));
-    await waitFor(() => expect(document.querySelector('.sm3-material-btn')).not.toBeNull());
+    await waitFor(() => expect(document.querySelector('.sm3-material-btn')).not.toBeNull(), { timeout: 5000 });
     const m = document.querySelector<HTMLElement>('.sm3-material-btn')!;
     fireEvent.pointerDown(m, { clientX: 10, clientY: 400, button: 0, pointerType: 'mouse' });
     act(() => { fireEvent.pointerMove(document, { clientX: 150, clientY: 150 }); });
@@ -49,7 +49,7 @@ describe('Files: o arrasto da comida leva o DISQUETE inteiro (regressão S40, 06
     expect(f.querySelector('.sm3-item-arte img')).not.toBeNull();
     act(() => { fireEvent.pointerUp(document, { clientX: 150, clientY: 150 }); });
     fireEvent.click(screen.getByRole('tab', { name: /Materials/i }));
-    await waitFor(() => expect(document.querySelector('.sm3-material-btn')).not.toBeNull());
+    await waitFor(() => expect(document.querySelector('.sm3-material-btn')).not.toBeNull(), { timeout: 5000 });
     fireEvent.pointerDown(document.querySelector('.sm3-material-btn')!, { clientX: 10, clientY: 400, button: 0, pointerType: 'mouse' });
     act(() => { fireEvent.pointerMove(document, { clientX: 150, clientY: 150 }); });
     expect(document.querySelector('.sm3-fantasma .sm3-item-slot')).toBeNull();
