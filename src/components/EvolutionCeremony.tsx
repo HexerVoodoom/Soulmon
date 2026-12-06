@@ -4,7 +4,7 @@ import { getSpriteForStage } from '../utils/sprites';
 import { useDialogA11y } from '../hooks/useDialogA11y';
 import { usePrefersReducedMotion } from './ui/Viewport';
 import { ritualLabel } from './ritual/RitualKit';
-import { sm2Hint } from './form/FormKit';
+import { sm2Hint, sm2Button } from './form/FormKit';
 import { CtaButton } from './ui/CtaButton';
 import { fragmentsGatherLine, fragmentsSpentLine } from '../utils/soulFragment';
 import { pointsResetLine } from '../utils/betaResetGrant';
@@ -66,6 +66,8 @@ interface EvolutionCeremonyProps {
    * Ausente = evolução normal, cronograma fixo.
    */
   esperando?: boolean;
+  /** Só no modo poção, durante a espera: desiste sem gastar a poção (a saída que a espera longa precisa). */
+  onCancelar?: () => void;
   /** Chamado quando a forma nova aparece (commit da evolução no estado). */
   onEvolved: () => void;
   /** Fecha a tela (depois do resultado). */
@@ -106,6 +108,8 @@ const CSS = [
   '@keyframes sm2-cer-fade { from { opacity: 0 } to { opacity: 1 } }',
   '[data-cer-crystal][data-phase="carrega"] { animation: sm2-cer-treme .3s steps(2) infinite; }',
   '[data-cer-crystal][data-phase="racha"] { animation: sm2-cer-treme .1s steps(2) infinite; }',
+  // Espera longa da poção: treme só 3 s e fica quieto (WCAG 2.2.2); a evolução normal não muda.
+  '[data-cer-pocao] [data-cer-crystal][data-phase="racha"] { animation-iteration-count: 30; }',
   `[data-cer-crystal-art][data-tira="build"] { animation: sm2-cer-tira 1.3s steps(${EVOLUCAO_ART.build.frames - 1}) forwards; }`,
   `[data-cer-crystal-art][data-tira="cracks"] { animation: sm2-cer-tira 1.1s steps(${EVOLUCAO_ART.cracks.frames - 1}) forwards; }`,
   '[data-cer-from-sprite] { animation: sm2-cer-despede 1.2s ease-in forwards; }',
@@ -119,7 +123,7 @@ const CSS = [
 ].join('\n');
 
 export function EvolutionCeremony({
-  fromStage, toStage, toName, language, demoCharacterId, fromSpriteUrl, toSpriteUrl, reachedAt, fragmentsSpent, esperando, onEvolved, onClose,
+  fromStage, toStage, toName, language, demoCharacterId, fromSpriteUrl, toSpriteUrl, reachedAt, fragmentsSpent, esperando, onCancelar, onEvolved, onClose,
 }: EvolutionCeremonyProps) {
   const isPt = language === 'pt-BR';
   const reduced = usePrefersReducedMotion();
@@ -209,6 +213,7 @@ export function EvolutionCeremony({
       aria-label={titulo}
       tabIndex={-1}
       data-evolution-ceremony
+      {...(pocao ? { 'data-cer-pocao': '' } : {})}
       data-cer-phase={phase}
       data-cer-from={fromSprite}
       style={{
@@ -337,7 +342,7 @@ export function EvolutionCeremony({
             <h1 style={{
               fontFamily: 'var(--sm2-font-display)', fontSize: 'var(--sm2-text-lg, 18px)', fontWeight: 600,
               lineHeight: 'var(--sm2-leading-title)', color: 'var(--sm2-muted)', margin: 0,
-            }}>{pocao && esperando && phase === 'racha'
+            }}>{pocao && esperando && (phase === 'racha' || reduced)
               ? tx('Dando forma ao novo elemento', 'Shaping the new element')
               : tx('Algo está mudando', 'Something is changing')}</h1>
           </>
@@ -366,7 +371,9 @@ export function EvolutionCeremony({
             {tx('Seguimos juntos', 'We keep going together')}
           </CtaButton>
         ) : (
-          <span aria-busy="true" style={{ display: 'block', minHeight: 48, marginTop: 6 }} />
+          pocao && esperando && onCancelar
+            ? <button type="button" data-cer-cancelar style={{ ...sm2Button('outline'), minWidth: 200, marginTop: 6 }} onClick={onCancelar}>{tx('Cancelar', 'Cancel')}</button>
+            : <span aria-busy="true" style={{ display: 'block', minHeight: 48, marginTop: 6 }} />
         )}
       </div>
     </div>

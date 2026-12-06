@@ -17,3 +17,6 @@ Pedido do dono: ao dar a poção ao Soulmon, só muda a **apresentação**. A me
 
 ## Arquivos
 `EvolutionCeremony.tsx` (modo poção), `App.tsx` (`pedirPocaoRef`, `usarPocao`, `concluirPocao`, render da cena), `potionForm.ts` (`potionConfirmText`), testes `potionForm.test.ts` e `EvolutionCeremony.pocao.render.test.tsx`.
+
+## Revisão do crítico (02/12/2026, 0 fatais)
+Aplicado: "Cancelar" durante a espera (desiste sem gastar a poção; a arte já paga vai ao acervo); guarda contra toque duplo; tremor do cristal só 3 s na espera (WCAG 2.2.2); texto de espera também em reduced-motion; toast próprio quando o estado muda no meio ("a forma nova ficou guardada"). Pendente/decisão do autor: texto do pop-up mais curto e com o nome do elemento, cartão final dizendo o elemento, copy de falha sem "arte", cancelar devolver a mochila, retorno ao app durante a espera.

@@ -16,6 +16,13 @@ const avanca = (ms: number) => { for (let t = 0; t < ms; t += 100) act(() => { v
 const fase = () => document.querySelector('[data-evolution-ceremony]')?.getAttribute('data-cer-phase');
 
 describe('EvolutionCeremony — modo poção', () => {
+  it('durante a espera há "Cancelar" que desiste sem commitar', () => {
+    const onEvolved = vi.fn(); const onCancelar = vi.fn();
+    render(<EvolutionCeremony {...props} language="pt-BR" esperando onCancelar={onCancelar} onEvolved={onEvolved} />);
+    act(() => { (document.querySelector('[data-cer-cancelar]') as HTMLElement).click(); });
+    expect(onCancelar).toHaveBeenCalledTimes(1);
+    expect(onEvolved).not.toHaveBeenCalled();
+  });
   it('arte demorando: o cristal fica trincando, diz que dá forma ao elemento e NÃO commita', () => {
     const onEvolved = vi.fn();
     render(<EvolutionCeremony {...props} language="pt-BR" esperando onEvolved={onEvolved} />);

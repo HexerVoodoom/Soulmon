@@ -1287,15 +1287,17 @@ export default function App() {
   const [pocaoCena, setPocaoCena] = useState<PocaoCena | null>(null);
   const pocaoCenaRef = useRef<PocaoCena | null>(null);
   const pocaoEntryRef = useRef<Parameters<typeof applyPotionForm>[3]>(undefined);
+  const pocaoCanceladaRef = useRef(false);
   const abrirCena = (c: PocaoCena) => { pocaoCenaRef.current = c; setPocaoCena(c); };
+  const fecharCena = () => { pocaoCenaRef.current = null; setPocaoCena(null); };
   const concluirPocao = () => {
     const c = pocaoCenaRef.current;
     const entry = pocaoEntryRef.current;
     if (!c) return;
     if (!applyPotionForm(gameStateRef.current, c.formKey, c.element, entry)) {
       if (entry) { updateSpriteLibrary(prev => recordSprite(prev, entry, { adopt: 'now' })); }
-      toast(potionDrawFailText('error', language === 'pt-BR'));
-      setPocaoCena(null);
+      toast(tx('O estado do Soulmon mudou. A forma nova ficou guardada e a poção continua com você.', 'Your Soulmon changed meanwhile. The new form is saved and the potion is still yours.'));
+      fecharCena();
       return;
     }
     setGameState(prev => applyPotionForm(prev, c.formKey, c.element, entry) ?? prev);
@@ -1303,6 +1305,8 @@ export default function App() {
   };
   const usarPocao = async (key: string) => {
     setPocaoPedida(null);
+    if (pocaoCenaRef.current) return; // toque duplo / já há uma cena em curso
+    pocaoCanceladaRef.current = false;
     const isPt = language === 'pt-BR';
     const p = planPotionForm(gameStateRef.current, key, temArtePropria);
     if ('refused' in p) { toast(potionRefusalText(p.refused, isPt)); return; }
@@ -1316,7 +1320,9 @@ export default function App() {
     if (!stage) { toast(potionDrawFailText('error', isPt)); return; }
     abrirCena({ ...base, esperando: true });
     const r = await spriteGen.potion(p.formKey, stage, p.referencia);
-    if ('reason' in r) { setPocaoCena(null); toast(potionDrawFailText(r.reason, isPt)); return; }
+    if ('reason' in r) { if (pocaoCenaRef.current) { fecharCena(); toast(potionDrawFailText(r.reason, isPt)); } return; }
+    // Desistiu durante a espera: a arte (já paga) vai ao acervo e a poção fica.
+    if (pocaoCanceladaRef.current) { const e = r.entry; updateSpriteLibrary(prev => recordSprite(prev, e, { adopt: 'now' })); return; }
     pocaoEntryRef.current = r.entry;
     const pronto = { ...base, toUrl: r.entry.url, esperando: false };
     pocaoCenaRef.current = pronto;
@@ -10392,8 +10398,9 @@ export default function App() {
             fromSpriteUrl={pocaoCena.fromUrl}
             toSpriteUrl={pocaoCena.toUrl}
             esperando={pocaoCena.esperando}
+            onCancelar={() => { pocaoCanceladaRef.current = true; fecharCena(); }}
             onEvolved={concluirPocao}
-            onClose={() => setPocaoCena(null)}
+            onClose={fecharCena}
           />
         </Suspense>
       )}
