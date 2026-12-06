@@ -1,7 +1,7 @@
 import { InfoTip, InfoTipSection } from './ui/InfoTip';
 import { useState, useEffect } from 'react';
 import { toast } from 'sonner';
-import type { Language } from '../utils/i18n';
+import { tx, type Language } from '../utils/i18n';
 import { STORAGE_KEYS } from '../utils/storageKeys';
 import { readLocal, writeJson } from '../utils/safeStorage';
 import { PixelizerCard } from './PixelizerCard';
@@ -177,7 +177,7 @@ export function OraclePage({ language = 'en-US', initialDebugMode = false }: Ora
 
   const handleReveal = async () => {
     if (!canReveal || !birthCity) {
-      toast.error(isPt ? 'Preencha todos os campos!' : 'Fill in all fields!');
+      toast.error(tx('Preencha todos os campos!', 'Fill in all fields!'));
       return;
     }
     setRevealing(true);
@@ -193,7 +193,7 @@ export function OraclePage({ language = 'en-US', initialDebugMode = false }: Ora
       }, answers);
     } catch {
       setRevealing(false);
-      toast.error(isPt ? 'Não consegui calcular seu mapa agora.' : "Couldn't compute your chart right now.");
+      toast.error(tx('Não consegui calcular seu mapa agora.', "Couldn't compute your chart right now."));
       return;
     }
     setSoulProfile(soul);
@@ -229,7 +229,7 @@ export function OraclePage({ language = 'en-US', initialDebugMode = false }: Ora
       await navigator.clipboard.writeText(text);
       toast.success(okMsg);
     } catch {
-      toast.error(isPt ? 'Não consegui copiar' : 'Could not copy');
+      toast.error(tx('Não consegui copiar', 'Could not copy'));
     }
   };
 
@@ -239,9 +239,9 @@ export function OraclePage({ language = 'en-US', initialDebugMode = false }: Ora
     const all = creature.creature.stages
       // Os dois prompts: o principal (com referências) e o de reserva, para
       // quem for gerar à mão ter o mesmo fallback que o servidor usa.
-      .map(s => `## ${s.name} (${L(s.stageName)})\n${s.imagePrompt}\n\n### ${isPt ? 'Sem referências (reserva)' : 'No references (fallback)'}\n${s.imagePromptFallback}`)
+      .map(s => `## ${s.name} (${L(s.stageName)})\n${s.imagePrompt}\n\n### ${tx('Sem referências (reserva)', 'No references (fallback)')}\n${s.imagePromptFallback}`)
       .join('\n\n');
-    copyText(`${header}\n${all}`, isPt ? 'Todos os prompts copiados!' : 'All prompts copied!');
+    copyText(`${header}\n${all}`, tx('Todos os prompts copiados!', 'All prompts copied!'));
   };
 
   // --- Geração automática das imagens (via IA + Pixelador) ---
@@ -264,9 +264,7 @@ export function OraclePage({ language = 'en-US', initialDebugMode = false }: Ora
       // chamada, não por um limite que ainda assim bateria na API.
       copyAllPrompts();
       toast.success(
-        isPt
-          ? 'Modo debug: nenhuma imagem foi gerada (custo R$0) — prompts copiados.'
-          : 'Debug mode: no image was generated ($0 cost) — prompts copied.',
+        tx('Modo debug: nenhuma imagem foi gerada (custo R$0) — prompts copiados.', 'Debug mode: no image was generated ($0 cost) — prompts copied.'),
       );
       return;
     }
@@ -291,13 +289,13 @@ export function OraclePage({ language = 'en-US', initialDebugMode = false }: Ora
       const first = errors[0]?.message || '';
       toast.error(
         /not configured|503/.test(first)
-          ? (isPt ? 'Geração de imagem ainda não configurada no servidor.' : 'Image generation not configured on the server yet.')
-          : (isPt ? 'Falha ao gerar imagens.' : 'Failed to generate images.'),
+          ? tx('Geração de imagem ainda não configurada no servidor.', 'Image generation not configured on the server yet.')
+          : tx('Falha ao gerar imagens.', 'Failed to generate images.'),
       );
     } else if (errors.length > 0) {
       toast.warning(isPt ? `${errors.length} imagem(ns) falharam.` : `${errors.length} image(s) failed.`);
     } else {
-      toast.success(isPt ? 'Imagens geradas!' : 'Images generated!');
+      toast.success(tx('Imagens geradas!', 'Images generated!'));
     }
   };
 
@@ -321,30 +319,24 @@ export function OraclePage({ language = 'en-US', initialDebugMode = false }: Ora
   const maxAlignScore = profile ? Math.max(...ALIGNMENT_ORDER.map(a => profile.alignmentScores[a]), 1) : 1;
   const maxRealmScore = profile ? Math.max(...REALM_ORDER.map(r => profile.realmScores[r]), 1) : 1;
 
-  const adjustLabel = isPt ? 'Ajustar:' : 'Adjust:';
+  const adjustLabel = tx('Ajustar:', 'Adjust:');
 
   return (
     <div className="space-y-4" style={mono}>
       {/* Cabeçalho — fica direto sobre o fundo escuro da página, fora dos cards brancos,
           então usa as vars do tema escuro em vez de titleCls/mutedCls (que assumem card branco) */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-        <h2 className="text-lg" style={{ color: 'var(--sm-ink)' }}>🔮 {isPt ? 'Oráculo de Criaturas' : 'Creature Oracle'}</h2>
+        <h2 className="text-lg" style={{ color: 'var(--sm-ink)' }}>🔮 {tx('Oráculo de Criaturas', 'Creature Oracle')}</h2>
         {/* K6 (04/10/2026): o passo a passo mora atrás do "?". */}
-        <InfoTip language={language} label={isPt ? 'Como usar o Oráculo' : 'How to use the Oracle'} align="left" style={{ minHeight: 24, color: 'var(--sm-muted)' }}>
-          <InfoTipSection title={isPt ? 'Passo a passo' : 'Step by step'}>
-            {isPt
-              ? '1) Revele a leitura → 2) ajuste o que quiser → 3) gere a criatura e os prompts.'
-              : '1) Reveal the reading → 2) adjust anything → 3) generate the creature and prompts.'}
+        <InfoTip language={language} label={tx('Como usar o Oráculo', 'How to use the Oracle')} align="left" style={{ minHeight: 24, color: 'var(--sm-muted)' }}>
+          <InfoTipSection title={tx('Passo a passo', 'Step by step')}>
+            {tx('1) Revele a leitura → 2) ajuste o que quiser → 3) gere a criatura e os prompts.', '1) Reveal the reading → 2) adjust anything → 3) generate the creature and prompts.')}
           </InfoTipSection>
-          <InfoTipSection title={isPt ? 'Campo em branco' : 'Leaving it empty'}>
-            {isPt
-              ? 'Deixe em branco para 100% leitura (nome, nascimento e respostas).'
-              : 'Leave empty for 100% reading (name, birth and answers).'}
+          <InfoTipSection title={tx('Campo em branco', 'Leaving it empty')}>
+            {tx('Deixe em branco para 100% leitura (nome, nascimento e respostas).', 'Leave empty for 100% reading (name, birth and answers).')}
           </InfoTipSection>
-          <InfoTipSection title={isPt ? 'Prompts de imagem' : 'Image prompts'} last>
-            {isPt
-              ? 'Os prompts de imagem só aparecem depois de gerar. Ajustou algum valor? Ele será respeitado.'
-              : 'Image prompts only appear after generating. Adjusted a value? It will be respected.'}
+          <InfoTipSection title={tx('Prompts de imagem', 'Image prompts')} last>
+            {tx('Os prompts de imagem só aparecem depois de gerar. Ajustou algum valor? Ele será respeitado.', 'Image prompts only appear after generating. Adjusted a value? It will be respected.')}
           </InfoTipSection>
         </InfoTip>
       </div>
@@ -354,13 +346,13 @@ export function OraclePage({ language = 'en-US', initialDebugMode = false }: Ora
         <div className="space-y-2">
           <div>
             <label className={`block text-xs mb-1 ${mutedCls}`}>
-              {isPt ? 'Nome completo' : 'Full name'}
+              {tx('Nome completo', 'Full name')}
             </label>
             <input
               type="text"
               value={fullName}
               onChange={e => setFullName(e.target.value)}
-              placeholder={isPt ? 'Ex.: Maria da Silva' : 'E.g.: Jane Doe'}
+              placeholder={tx('Ex.: Maria da Silva', 'E.g.: Jane Doe')}
               className={inputCls}
               style={mono}
             />
@@ -371,13 +363,13 @@ export function OraclePage({ language = 'en-US', initialDebugMode = false }: Ora
           <div className="flex gap-2">
             <div className="flex-1" style={{ minWidth: 0 }}>
               <label className={`block text-xs mb-1 ${mutedCls}`}>
-                {isPt ? 'Data de nascimento' : 'Birth date'}
+                {tx('Data de nascimento', 'Birth date')}
               </label>
               <input type="date" value={birthDate} onChange={e => setBirthDate(e.target.value)} className={inputCls} style={mono} />
             </div>
             <div className="flex-1" style={{ minWidth: 0 }}>
               <label className={`block text-xs mb-1 ${mutedCls}`}>
-                {isPt ? 'Horário' : 'Birth time'}
+                {tx('Horário', 'Birth time')}
               </label>
               <input type="time" value={birthTime} disabled={timeUnknown}
                 onChange={e => { setBirthTime(e.target.value); setSoulProfile(undefined); }}
@@ -387,13 +379,11 @@ export function OraclePage({ language = 'en-US', initialDebugMode = false }: Ora
           <label className={`flex items-center gap-2 text-xs ${mutedCls}`}>
             <input type="checkbox" checked={timeUnknown}
               onChange={e => { setTimeUnknown(e.target.checked); setSoulProfile(undefined); }} />
-            {isPt
-              ? 'Não sei a hora — o mapa fica sem Ascendente e sem casas'
-              : "I don't know the time — the chart goes without Ascendant and houses"}
+            {tx('Não sei a hora — o mapa fica sem Ascendente e sem casas', "I don't know the time — the chart goes without Ascendant and houses")}
           </label>
           <div>
             <label className={`block text-xs mb-1 ${mutedCls}`}>
-              {isPt ? 'Cidade de nascimento' : 'Birth city'}
+              {tx('Cidade de nascimento', 'Birth city')}
             </label>
             {/* Cidade da tabela, não texto livre: o mapa precisa de lat/lon e do
                 fuso IANA (que carrega o horário de verão histórico). */}
@@ -417,7 +407,7 @@ export function OraclePage({ language = 'en-US', initialDebugMode = false }: Ora
           {/* Teste de personalidade — 20 itens (obrigatório: é a base da leitura) */}
           <div className="pt-2">
             <p className={`text-xs mb-2 ${titleCls}`}>
-              🧠 {isPt ? 'Teste de personalidade' : 'Personality test'}
+              🧠 {tx('Teste de personalidade', 'Personality test')}
               <span className={mutedCls}>
                 {' '}— {isPt
                   ? `${Object.keys(answers).length}/${SOUL_TEST_ITEMS.length} respondidos · Big Five + Honestidade-Humildade`
@@ -457,16 +447,14 @@ export function OraclePage({ language = 'en-US', initialDebugMode = false }: Ora
           {/* Preferências diretas (opcionais — 25% de peso) */}
           <div className="pt-2">
             <p className={`text-xs mb-1 ${titleCls}`}>
-              ⭐ {isPt ? 'Preferências diretas' : 'Direct preferences'}
-              <span className={mutedCls}> — {isPt ? 'opcional, 25% de peso' : 'optional, 25% weight'}</span>
+              ⭐ {tx('Preferências diretas', 'Direct preferences')}
+              <span className={mutedCls}> — {tx('opcional, 25% de peso', 'optional, 25% weight')}</span>
               {/* Sem esta nota o bloco mente por omissão: o título continua no
                   plural e sobrou UM controle, então quem abrir a página vai
                   procurar elemento/bioma achando que sumiram por bug. */}
               {!DIRECT_CONTROLS_ENABLED && (
                 <span className={`block ${mutedCls}`}>
-                  {isPt
-                    ? 'Elemento, bioma e descrição livre estão desligados — a criatura vem da leitura.'
-                    : 'Element, biome and free description are off — the creature comes from the reading.'}
+                  {tx('Elemento, bioma e descrição livre estão desligados — a criatura vem da leitura.', 'Element, biome and free description are off — the creature comes from the reading.')}
                 </span>
               )}
             </p>
@@ -477,7 +465,7 @@ export function OraclePage({ language = 'en-US', initialDebugMode = false }: Ora
                 value={prefs.element ?? ''}
                 onChange={e => { setPrefs(p => ({ ...p, element: (e.target.value || undefined) as ElementId | undefined })); setCreature(null); }}
               >
-                <option value="">{isPt ? '✨ Elemento: astros decidem' : '✨ Element: let the stars decide'}</option>
+                <option value="">{tx('✨ Elemento: astros decidem', '✨ Element: let the stars decide')}</option>
                 {ELEMENT_ORDER.map(el => (
                   <option key={el} value={el}>{ELEMENT_INFO[el].emoji} {L(ELEMENT_INFO[el].name)}</option>
                 ))}
@@ -488,7 +476,7 @@ export function OraclePage({ language = 'en-US', initialDebugMode = false }: Ora
                 value={prefs.alignment ?? ''}
                 onChange={e => { setPrefs(p => ({ ...p, alignment: (e.target.value || undefined) as AlignmentId | undefined })); setCreature(null); }}
               >
-                <option value="">{isPt ? '✨ Tipo: astros decidem' : '✨ Type: let the stars decide'}</option>
+                <option value="">{tx('✨ Tipo: astros decidem', '✨ Type: let the stars decide')}</option>
                 {ALIGNMENT_ORDER.map(al => (
                   <option key={al} value={al}>{ALIGNMENT_INFO[al].emoji} {L(ALIGNMENT_INFO[al].name)} ({L(ALIGNMENT_INFO[al].attribute)})</option>
                 ))}
@@ -499,7 +487,7 @@ export function OraclePage({ language = 'en-US', initialDebugMode = false }: Ora
                 value={prefs.realm ?? ''}
                 onChange={e => { setPrefs(p => ({ ...p, realm: (e.target.value || undefined) as RealmId | undefined })); setCreature(null); }}
               >
-                <option value="">{isPt ? '✨ Reino: astros decidem' : '✨ Realm: let the stars decide'}</option>
+                <option value="">{tx('✨ Reino: astros decidem', '✨ Realm: let the stars decide')}</option>
                 {REALM_ORDER.map(realm => (
                   <option key={realm} value={realm}>{REALM_INFO[realm].emoji} {L(REALM_INFO[realm].name)}</option>
                 ))}
@@ -510,15 +498,13 @@ export function OraclePage({ language = 'en-US', initialDebugMode = false }: Ora
           {/* Descrição livre do pet (opcional — 50% de peso) */}
           {DIRECT_CONTROLS_ENABLED && <div className="pt-2">
             <p className={`text-xs mb-1 ${titleCls}`}>
-              💭 {isPt ? 'Como você imagina seu pet?' : 'How do you imagine your pet?'}
-              <span className={mutedCls}> — {isPt ? 'opcional, 50% de peso' : 'optional, 50% weight'}</span>
+              💭 {tx('Como você imagina seu pet?', 'How do you imagine your pet?')}
+              <span className={mutedCls}> — {tx('opcional, 50% de peso', 'optional, 50% weight')}</span>
             </p>
             <textarea
               value={petDescription}
               onChange={e => { setPetDescription(e.target.value); setCreature(null); }}
-              placeholder={isPt
-                ? 'Ex.: um lobo de gelo protetor, calmo, com olhos azuis...'
-                : 'E.g.: a protective ice wolf, calm, with blue eyes...'}
+              placeholder={tx('Ex.: um lobo de gelo protetor, calmo, com olhos azuis...', 'E.g.: a protective ice wolf, calm, with blue eyes...')}
               maxLength={300}
               rows={2}
               className={inputCls}
@@ -533,12 +519,12 @@ export function OraclePage({ language = 'en-US', initialDebugMode = false }: Ora
               style={{ ...sm2Button('primary', !canReveal), opacity: canReveal ? 1 : 0.5 }}
               disabled={!canReveal}
             >
-              {profile ? (isPt ? '🔮 Refazer leitura' : '🔮 Redo reading') : (isPt ? '✨ Revelar leitura' : '✨ Reveal reading')}
+              {profile ? tx('🔮 Refazer leitura', '🔮 Redo reading') : tx('✨ Revelar leitura', '✨ Reveal reading')}
             </button>
           </div>
           {!canReveal && (
             <p className={`text-[10px] ${mutedCls}`}>
-              {isPt ? 'Preencha os dados e responda todas as perguntas.' : 'Fill in your data and answer all questions.'}
+              {tx('Preencha os dados e responda todas as perguntas.', 'Fill in your data and answer all questions.')}
             </p>
           )}
         </div>
@@ -551,7 +537,7 @@ export function OraclePage({ language = 'en-US', initialDebugMode = false }: Ora
               depois, declaradas como o que são: geradores simbólicos. */}
           {soulProfile && (
             <div className={cardCls}>
-              <h3 className={`mb-2 ${titleCls}`}>🧠 {isPt ? 'Perfil psicométrico' : 'Psychometric profile'}</h3>
+              <h3 className={`mb-2 ${titleCls}`}>🧠 {tx('Perfil psicométrico', 'Psychometric profile')}</h3>
               <div className="space-y-1.5">
                 {TRAIT_DIMENSIONS.map(dim => {
                   const trait = soulProfile.psychometric.traits[dim];
@@ -572,7 +558,7 @@ export function OraclePage({ language = 'en-US', initialDebugMode = false }: Ora
                 })}
               </div>
               <p className={`text-xs mt-2 ${titleCls}`}>
-                {isPt ? 'Tipo junguiano' : 'Jungian type'}: <strong>{soulProfile.psychometric.jung.code}</strong>
+                {tx('Tipo junguiano', 'Jungian type')}: <strong>{soulProfile.psychometric.jung.code}</strong>
                 <span className={mutedCls}>
                   {' '}({JUNG_AXES.map(a => `${L(jungAxisLabels[a].name)} ${soulProfile.psychometric.jung.axes[a].pole}`).join(' · ')})
                 </span>
@@ -587,22 +573,20 @@ export function OraclePage({ language = 'en-US', initialDebugMode = false }: Ora
                 </div>
               )}
               <p className="text-[10px] mt-2" style={{ color: 'var(--sm2-muted)' }}>
-                {isPt
-                  ? '* Teste psicométrico NÃO validado: os itens nunca passaram por análise fatorial nem normatização. Não serve para uso clínico nem para decidir sobre ninguém.'
-                  : '* Psychometric-style test, NOT validated: the items never went through factor analysis or norming. Not for clinical use or decisions about anyone.'}
+                {tx('* Teste psicométrico NÃO validado: os itens nunca passaram por análise fatorial nem normatização. Não serve para uso clínico nem para decidir sobre ninguém.', '* Psychometric-style test, NOT validated: the items never went through factor analysis or norming. Not for clinical use or decisions about anyone.')}
               </p>
             </div>
           )}
 
           {/* Numerologia */}
           <div className={cardCls}>
-            <h3 className={`mb-2 ${titleCls}`}>🔢 {isPt ? 'Numerologia do nome' : 'Name numerology'}</h3>
+            <h3 className={`mb-2 ${titleCls}`}>🔢 {tx('Numerologia do nome', 'Name numerology')}</h3>
             <div className="space-y-1.5 text-xs">
               {([
-                ['lifePath', isPt ? 'Caminho de vida' : 'Life path', profile.numerology.lifePath],
-                ['expression', isPt ? 'Expressão' : 'Expression', profile.numerology.expression],
-                ['soulUrge', isPt ? 'Motivação (vogais)' : 'Soul urge (vowels)', profile.numerology.soulUrge],
-                ['personality', isPt ? 'Impressão (consoantes)' : 'Personality (consonants)', profile.numerology.personality],
+                ['lifePath', tx('Caminho de vida', 'Life path'), profile.numerology.lifePath],
+                ['expression', tx('Expressão', 'Expression'), profile.numerology.expression],
+                ['soulUrge', tx('Motivação (vogais)', 'Soul urge (vowels)'), profile.numerology.soulUrge],
+                ['personality', tx('Impressão (consoantes)', 'Personality (consonants)'), profile.numerology.personality],
               ] as const).map(([key, label, num]) => (
                 <div key={key}>
                   <span className={titleCls}>{label}: <strong>{num}</strong></span>
@@ -614,24 +598,24 @@ export function OraclePage({ language = 'en-US', initialDebugMode = false }: Ora
 
           {/* Astrologia */}
           <div className={cardCls}>
-            <h3 className={`mb-2 ${titleCls}`}>🌌 {isPt ? 'Céu de nascimento' : 'Birth sky'}</h3>
+            <h3 className={`mb-2 ${titleCls}`}>🌌 {tx('Céu de nascimento', 'Birth sky')}</h3>
             <div className="space-y-1.5 text-xs">
               <div className={titleCls}>
-                ☀️ {isPt ? 'Sol em' : 'Sun in'} <strong>{L(profile.western.sun.name)}</strong>
+                ☀️ {tx('Sol em', 'Sun in')} <strong>{L(profile.western.sun.name)}</strong>
                 <span className={mutedCls}> — {L(profile.western.sun.traits[0])}</span>
               </div>
               <div className={titleCls}>
                 🌅 {soulProfile?.astrology.bigThree.ascendant
-                  ? (isPt ? 'Ascendente em' : 'Ascendant in')
-                  : (isPt ? 'Ascendente (aprox.) em' : 'Ascendant (approx.) in')} <strong>{L(profile.western.ascendant.name)}</strong>
+                  ? tx('Ascendente em', 'Ascendant in')
+                  : tx('Ascendente (aprox.) em', 'Ascendant (approx.) in')} <strong>{L(profile.western.ascendant.name)}</strong>
                 <span className={mutedCls}> — {L(profile.western.ascendant.traits[0])}</span>
               </div>
               <div className={titleCls}>
-                🐉 {isPt ? 'Chinês' : 'Chinese'}: <strong>{L(profile.chinese.animal)}</strong> {isPt ? 'de' : 'of'} {L(profile.chinese.element)} ({profile.chinese.yinYang})
+                🐉 {tx('Chinês', 'Chinese')}: <strong>{L(profile.chinese.animal)}</strong> {tx('de', 'of')} {L(profile.chinese.element)} ({profile.chinese.yinYang})
                 <span className={mutedCls}> — {L(profile.chinese.traits[0])}</span>
               </div>
               <div className={titleCls}>
-                🕉️ {isPt ? 'Védico' : 'Vedic'}: <strong>{profile.vedic.rashi}</strong> ({L(profile.vedic.equivalent)})
+                🕉️ {tx('Védico', 'Vedic')}: <strong>{profile.vedic.rashi}</strong> ({L(profile.vedic.equivalent)})
                 <span className={mutedCls}> — {L(profile.vedic.traits[0])}</span>
               </div>
               {soulProfile ? (
@@ -642,27 +626,23 @@ export function OraclePage({ language = 'en-US', initialDebugMode = false }: Ora
                   {/* A Lua é o terceiro do "big three" e só o mapa real tem —
                       Sol e Ascendente já aparecem acima. */}
                   <div className={titleCls}>
-                    🌙 {isPt ? 'Lua em' : 'Moon in'} <strong>{signLabel(soulProfile.astrology.bigThree.moon, isPt)}</strong>
+                    🌙 {tx('Lua em', 'Moon in')} <strong>{signLabel(soulProfile.astrology.bigThree.moon, isPt)}</strong>
                   </div>
                   <div className={mutedCls}>
-                    {isPt ? 'Casas' : 'Houses'}: {soulProfile.astrology.houseSystem === 'placidus' ? 'Placidus' : (isPt ? 'Signos Inteiros' : 'Whole Sign')}
-                    {' · '}{soulProfile.astrology.aspects.length} {isPt ? 'aspectos' : 'aspects'}
+                    {tx('Casas', 'Houses')}: {soulProfile.astrology.houseSystem === 'placidus' ? 'Placidus' : tx('Signos Inteiros', 'Whole Sign')}
+                    {' · '}{soulProfile.astrology.aspects.length} {tx('aspectos', 'aspects')}
                     {' · '}{soulProfile.onboarding.timeZone}
                   </div>
                   {soulProfile.astrology.warnings.map((w, i) => (
                     <p key={i} className="text-[10px]" style={{ color: 'var(--sm2-gold-ink)' }}>⚠️ {L(w)}</p>
                   ))}
                   <p className={`text-[10px] ${mutedCls}`}>
-                    {isPt
-                      ? '* Posições geocêntricas reais (VSOP87/ELP) na eclíptica da data. O cálculo é verificável; a leitura astrológica não tem validade preditiva demonstrada.'
-                      : '* Real geocentric positions (VSOP87/ELP) on the ecliptic of date. The math is verifiable; the astrological reading has no demonstrated predictive validity.'}
+                    {tx('* Posições geocêntricas reais (VSOP87/ELP) na eclíptica da data. O cálculo é verificável; a leitura astrológica não tem validade preditiva demonstrada.', '* Real geocentric positions (VSOP87/ELP) on the ecliptic of date. The math is verifiable; the astrological reading has no demonstrated predictive validity.')}
                   </p>
                 </>
               ) : (
                 <p className={`text-[10px] ${mutedCls}`}>
-                  {isPt
-                    ? '* Ascendente estimado pela hora (método solar simplificado), não substitui um mapa astral completo.'
-                    : '* Ascendant estimated from birth time (simplified solar method), not a full birth chart.'}
+                  {tx('* Ascendente estimado pela hora (método solar simplificado), não substitui um mapa astral completo.', '* Ascendant estimated from birth time (simplified solar method), not a full birth chart.')}
                 </p>
               )}
             </div>
@@ -670,7 +650,7 @@ export function OraclePage({ language = 'en-US', initialDebugMode = false }: Ora
 
           {/* Elementos */}
           <div className={cardCls}>
-            <h3 className={`mb-2 ${titleCls}`}>🧪 {isPt ? 'Elementos' : 'Elements'}</h3>
+            <h3 className={`mb-2 ${titleCls}`}>🧪 {tx('Elementos', 'Elements')}</h3>
             <div className="space-y-1">
               {[...ELEMENT_ORDER]
                 .sort((a, b) => profile.elementScores[b] - profile.elementScores[a])
@@ -717,7 +697,7 @@ export function OraclePage({ language = 'en-US', initialDebugMode = false }: Ora
                 value={overrides.secondaryElement ?? ''}
                 onChange={e => setOverride('secondaryElement', (e.target.value || null) as ElementId | null)}
               >
-                <option value="">{isPt ? '— único (sem 2º) —' : '— single (no 2nd) —'}</option>
+                <option value="">{tx('— único (sem 2º) —', '— single (no 2nd) —')}</option>
                 {ELEMENT_ORDER.filter(el => el !== overrides.dominantElement).map(el => (
                   <option key={el} value={el}>{ELEMENT_INFO[el].emoji} {L(ELEMENT_INFO[el].name)}</option>
                 ))}
@@ -729,7 +709,7 @@ export function OraclePage({ language = 'en-US', initialDebugMode = false }: Ora
                   {ELEMENT_INFO[overrides.dominantElement].emoji} <strong>{L(ELEMENT_INFO[overrides.dominantElement].name)}</strong>
                   {overrides.secondaryElement
                     ? <> + {ELEMENT_INFO[overrides.secondaryElement].emoji} {L(ELEMENT_INFO[overrides.secondaryElement].name)}</>
-                    : <span className={mutedCls}> ({isPt ? 'elemento único' : 'single element'})</span>}
+                    : <span className={mutedCls}> ({tx('elemento único', 'single element')})</span>}
                 </>
               )}
             </p>
@@ -740,7 +720,7 @@ export function OraclePage({ language = 'en-US', initialDebugMode = false }: Ora
 
           {/* Funções */}
           <div className={cardCls}>
-            <h3 className={`mb-2 ${titleCls}`}>🎯 {isPt ? 'Função' : 'Role'}</h3>
+            <h3 className={`mb-2 ${titleCls}`}>🎯 {tx('Função', 'Role')}</h3>
             <div className="space-y-1">
               {[...ROLE_ORDER]
                 .sort((a, b) => profile.roleScores[b] - profile.roleScores[a])
@@ -788,7 +768,7 @@ export function OraclePage({ language = 'en-US', initialDebugMode = false }: Ora
 
           {/* Alinhamento */}
           <div className={cardCls}>
-            <h3 className={`mb-2 ${titleCls}`}>⚖️ {isPt ? 'Alinhamento' : 'Alignment'}</h3>
+            <h3 className={`mb-2 ${titleCls}`}>⚖️ {tx('Alinhamento', 'Alignment')}</h3>
             <div className="space-y-1">
               {[...ALIGNMENT_ORDER]
                 .sort((a, b) => profile.alignmentScores[b] - profile.alignmentScores[a])
@@ -837,7 +817,7 @@ export function OraclePage({ language = 'en-US', initialDebugMode = false }: Ora
                   {ALIGNMENT_INFO[overrides.dominantAlignment].emoji}{' '}
                   <strong>{L(ALIGNMENT_INFO[overrides.dominantAlignment].name)}</strong>
                   {' ≈ '}
-                  {isPt ? 'atributo' : 'attribute'}{' '}
+                  {tx('atributo', 'attribute')}{' '}
                   <strong>{L(ALIGNMENT_INFO[overrides.dominantAlignment].attribute)}</strong>{' '}
                   {ATTRIBUTE_EMOJI[overrides.dominantAlignment]}
                 </p>
@@ -848,7 +828,7 @@ export function OraclePage({ language = 'en-US', initialDebugMode = false }: Ora
 
           {/* Reino */}
           <div className={cardCls}>
-            <h3 className={`mb-2 ${titleCls}`}>🗺️ {isPt ? 'Reino de origem' : 'Home realm'}</h3>
+            <h3 className={`mb-2 ${titleCls}`}>🗺️ {tx('Reino de origem', 'Home realm')}</h3>
             <div className="space-y-1">
               {[...REALM_ORDER]
                 .sort((a, b) => profile.realmScores[b] - profile.realmScores[a])
@@ -902,8 +882,8 @@ export function OraclePage({ language = 'en-US', initialDebugMode = false }: Ora
             style={sm2Button('primary')}
           >
             {creature
-              ? (isPt ? '🎲 Gerar outra variação' : '🎲 Generate another variation')
-              : (isPt ? '👾 Gerar criatura e prompts' : '👾 Generate creature and prompts')}
+              ? tx('🎲 Gerar outra variação', '🎲 Generate another variation')
+              : tx('👾 Gerar criatura e prompts', '👾 Generate creature and prompts')}
           </button>
         </>
       )}
@@ -912,7 +892,7 @@ export function OraclePage({ language = 'en-US', initialDebugMode = false }: Ora
         <>
           {/* Personalidade + Arquétipo */}
           <div className={cardCls}>
-            <h3 className={`mb-2 ${titleCls}`}>🧬 {isPt ? 'Arquétipo' : 'Archetype'}</h3>
+            <h3 className={`mb-2 ${titleCls}`}>🧬 {tx('Arquétipo', 'Archetype')}</h3>
             <p className={`text-sm mb-2 ${titleCls}`} style={{ fontWeight: 700 }}>
               “{L(creature.archetype.phrase)}”
             </p>
@@ -926,16 +906,14 @@ export function OraclePage({ language = 'en-US', initialDebugMode = false }: Ora
               <div className="flex items-center gap-1.5 flex-wrap">
                 <label
                   className={`text-[10px] flex items-center gap-1 ${mutedCls}`}
-                  title={isPt
-                    ? 'Com o modo debug ligado, "Gerar imagens" nunca chama a API paga — só copia os prompts.'
-                    : 'With debug mode on, "Generate images" never calls the paid API — it just copies the prompts.'}
+                  title={tx('Com o modo debug ligado, "Gerar imagens" nunca chama a API paga — só copia os prompts.', 'With debug mode on, "Generate images" never calls the paid API — it just copies the prompts.')}
                 >
                   <input
                     type="checkbox"
                     checked={debugMode}
                     onChange={e => setDebugMode(e.target.checked)}
                   />
-                  🐛 {isPt ? 'Modo debug (custo R$0)' : 'Debug mode ($0 cost)'}
+                  🐛 {tx('Modo debug (custo R$0)', 'Debug mode ($0 cost)')}
                 </label>
                 <button
                   onClick={handleGenerateImages}
@@ -945,11 +923,11 @@ export function OraclePage({ language = 'en-US', initialDebugMode = false }: Ora
                   {genBusy
                     ? `⏳ ${genProgress.done}/${genProgress.total}`
                     : debugMode
-                      ? `📋 ${isPt ? 'Gerar (debug)' : 'Generate (debug)'}`
-                      : `🎨 ${isPt ? 'Gerar imagens' : 'Generate images'}`}
+                      ? `📋 ${tx('Gerar (debug)', 'Generate (debug)')}`
+                      : `🎨 ${tx('Gerar imagens', 'Generate images')}`}
                 </button>
                 <button onClick={copyAllPrompts} style={sm2Button('outline', false, 'sm')}>
-                  📋 {isPt ? 'Prompts' : 'Prompts'}
+                  📋 {tx('Prompts', 'Prompts')}
                 </button>
               </div>
             </div>
@@ -958,10 +936,10 @@ export function OraclePage({ language = 'en-US', initialDebugMode = false }: Ora
               const f = creature.creature.family;
               return (
                 <p className={`text-xs mb-1 ${titleCls}`}>
-                  🧬 {isPt ? 'Família' : 'Family'}: <strong>{L(f.primary.family)}</strong> ({L(f.primary.subfamily)})
+                  🧬 {tx('Família', 'Family')}: <strong>{L(f.primary.family)}</strong> ({L(f.primary.subfamily)})
                   {!f.mono && (
                     f.secondary.isObject
-                      ? <> + 🗡️ {isPt ? 'objeto' : 'object'} <strong>{L(f.secondary.subfamily)}</strong></>
+                      ? <> + 🗡️ {tx('objeto', 'object')} <strong>{L(f.secondary.subfamily)}</strong></>
                       : <> + <strong>{L(f.secondary.family)}</strong> ({L(f.secondary.subfamily)})</>
                   )}
                 </p>
@@ -971,7 +949,7 @@ export function OraclePage({ language = 'en-US', initialDebugMode = false }: Ora
               “{L(creature.creature.bio)}”
             </p>
             <p className={`text-[10px] mb-3 ${mutedCls}`}>
-              {isPt ? 'Semente' : 'Seed'}: {creature.seed}
+              {tx('Semente', 'Seed')}: {creature.seed}
             </p>
 
             <div className="space-y-3">
@@ -1000,7 +978,7 @@ export function OraclePage({ language = 'en-US', initialDebugMode = false }: Ora
                       </span>
                     </span>
                     <button
-                      onClick={() => copyText(stage.imagePrompt, isPt ? 'Prompt copiado!' : 'Prompt copied!')}
+                      onClick={() => copyText(stage.imagePrompt, tx('Prompt copiado!', 'Prompt copied!'))}
                       style={{ ...sm2Button('outline', false, 'sm'), flexShrink: 0 }}
                     >
                       📋 Prompt
@@ -1009,7 +987,7 @@ export function OraclePage({ language = 'en-US', initialDebugMode = false }: Ora
                   <p className={`text-xs mt-1 ${mutedCls}`}>{L(stage.description)}</p>
                   <details className="mt-1">
                     <summary className={`text-[10px] cursor-pointer ${mutedCls}`}>
-                      {isPt ? 'Ver prompt de imagem (EN)' : 'View image prompt (EN)'}
+                      {tx('Ver prompt de imagem (EN)', 'View image prompt (EN)')}
                     </summary>
                     <p
                       className={`text-[10px] mt-1 ${mutedCls}`}

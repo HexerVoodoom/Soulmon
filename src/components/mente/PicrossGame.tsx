@@ -8,6 +8,7 @@ import { Icon } from '../ui/Icon';
 import { readJson, readLocal, writeJson, writeLocal } from '../../utils/safeStorage';
 import { STORAGE_KEYS } from '../../utils/storageKeys';
 import { PICROSS_PATTERNS, type PicrossPattern } from '../../utils/mente/picrossPatterns';
+import { tx } from '../../utils/i18n';
 import {
   CROSSED, EMPTY, FILLED, cluesOf, dailyPattern, emptyBoard, lineClue, matchesClues,
   parsePattern, picrossBits, type CellMark,
@@ -214,8 +215,8 @@ export function PicrossGame({ language, onEarnPoints, onExit, todayKey }: Earnin
   };
 
   const stateWord = (v: CellMark) => v === FILLED
-    ? (isPt ? 'pintada' : 'filled')
-    : v === CROSSED ? (isPt ? 'marcada com X' : 'marked X') : (isPt ? 'vazia' : 'empty');
+    ? tx('pintada', 'filled')
+    : v === CROSSED ? tx('marcada com X', 'marked X') : tx('vazia', 'empty');
 
   const lineDone = (line: CellMark[], clue: number[]) => {
     const got = lineClue(line.map(v => v === FILLED));
@@ -286,8 +287,8 @@ export function PicrossGame({ language, onEarnPoints, onExit, todayKey }: Earnin
               {list.map((p, i) => {
                 const seen = done.has(p.id);
                 const label = p.id === daily.id
-                  ? (isPt ? 'Do dia' : "Today's")
-                  : seen ? nameOf(p) : `${isPt ? 'Desenho' : 'Picture'} ${i + 1}`;
+                  ? tx('Do dia', "Today's")
+                  : seen ? nameOf(p) : `${tx('Desenho', 'Picture')} ${i + 1}`;
                 return (
                   <button
                     key={p.id}
@@ -312,27 +313,25 @@ export function PicrossGame({ language, onEarnPoints, onExit, todayKey }: Earnin
   return (
     <GameRoot>
       <GameHeader
-        title={isPt ? 'Nonograma da Malha' : 'Mesh Nonogram'}
+        title={tx('Nonograma da Malha', 'Mesh Nonogram')}
         sub={isDaily
           ? (isPt ? `Desenho do dia · ${n}×${n}` : `Today's picture · ${n}×${n}`)
           : (isPt ? `Outro desenho · ${n}×${n}` : `Another picture · ${n}×${n}`)}
-        closeLabel={isPt ? 'Sair' : 'Exit'}
+        closeLabel={tx('Sair', 'Exit')}
         onClose={onExit}
         activity={!solved && !picking}
         exitConfirm={!solved && !picking && history.length > 0 ? gameExitConfirm(isPt, 'do desenho') : undefined}
         onBack={picking ? () => setPicking(false) : undefined}
-        backLabel={isPt ? 'Voltar ao desenho' : 'Back to the picture'}
+        backLabel={tx('Voltar ao desenho', 'Back to the picture')}
         language={language}
-        infoLabel={isPt ? 'Como se joga' : 'How to play'}
+        infoLabel={tx('Como se joga', 'How to play')}
         info={(
           <>
             <span style={{ display: 'block' }}>
-              {isPt
-                ? 'Os números dizem os blocos pintados de cada linha e coluna, em ordem.'
-                : 'The numbers give the filled runs of each row and column, in order.'}
+              {tx('Os números dizem os blocos pintados de cada linha e coluna, em ordem.', 'The numbers give the filled runs of each row and column, in order.')}
             </span>
             <span style={{ display: 'block', marginTop: 6 }}>
-              {isPt ? 'Toque longo numa casa também marca X.' : 'A long press on a square also marks X.'}
+              {tx('Toque longo numa casa também marca X.', 'A long press on a square also marks X.')}
             </span>
           </>
         )}
@@ -353,10 +352,10 @@ export function PicrossGame({ language, onEarnPoints, onExit, todayKey }: Earnin
           <p style={phaseLine}><BitsReveal value={earned} /></p>
           <div style={{ display: 'flex', gap: 8 }}>
             <button type="button" onClick={onExit} style={{ ...sm2Button('outline'), flex: 1, minWidth: 0, padding: '0 8px' }}>
-              {isPt ? 'Sair' : 'Exit'}
+              {tx('Sair', 'Exit')}
             </button>
             <button type="button" onClick={() => setPicking(true)} style={{ ...sm2Button('primary'), flex: 1, minWidth: 0, padding: '0 8px' }}>
-              {isPt ? 'Outros' : 'More'}
+              {tx('Outros', 'More')}
             </button>
           </div>
         </>
@@ -364,8 +363,8 @@ export function PicrossGame({ language, onEarnPoints, onExit, todayKey }: Earnin
         <>
 
           <div style={{ display: 'flex', gap: 8 }}>
-            {modeBtn('fill', isPt ? 'Pintar' : 'Fill')}
-            {modeBtn('cross', isPt ? 'Marcar X' : 'Mark X')}
+            {modeBtn('fill', tx('Pintar', 'Fill'))}
+            {modeBtn('cross', tx('Marcar X', 'Mark X'))}
           </div>
 
           {/* A grade com as pistas: coluna de pistas à esquerda, linha em cima. */}
@@ -438,13 +437,13 @@ export function PicrossGame({ language, onEarnPoints, onExit, todayKey }: Earnin
               data-picross-undo
               style={{ ...sm2Button('outline', history.length === 0), flex: 1, minWidth: 0, padding: '0 8px' }}
             >
-              {isPt ? 'Desfazer' : 'Undo'}
+              {tx('Desfazer', 'Undo')}
             </button>
             <button type="button" onClick={clear} style={{ ...sm2Button('outline'), flex: 1, minWidth: 0, padding: '0 8px' }}>
-              {isPt ? 'Limpar' : 'Clear'}
+              {tx('Limpar', 'Clear')}
             </button>
             <button type="button" onClick={() => setPicking(true)} style={{ ...sm2Button('ghost'), flex: 1, minWidth: 0, padding: '0 8px' }}>
-              {isPt ? 'Outros' : 'More'}
+              {tx('Outros', 'More')}
             </button>
           </div>
         </>

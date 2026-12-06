@@ -14,6 +14,7 @@ import {
   SELO_MAX_BITS, SELO_ROUND, seloBits, seloForLevel, seloStep, type SeloPuzzle,
 } from '../../utils/mente/selo';
 import { SeloSeal, seloLabel } from './SeloSeal';
+import { tx } from '../../utils/i18n';
 
 /**
  * SELO FALTANTE (id `selo`) — matriz 3×3 de selos arcanos; falta o de baixo à direita; escolha entre 6.
@@ -43,7 +44,7 @@ export function SeloGame({ language, evolutionStage, demoCharacterId, onEarnPoin
   const [earned, setEarned] = useState(0);
   const paid = useRef(false);
 
-  const title = isPt ? 'Selo Faltante' : 'Missing Seal';
+  const title = tx('Selo Faltante', 'Missing Seal');
 
   const start = () => {
     paid.current = false;
@@ -90,7 +91,7 @@ export function SeloGame({ language, evolutionStage, demoCharacterId, onEarnPoin
   const cellSize = 84;
   const optSize = 72;
   const status = phase === 'intro'
-    ? (isPt ? 'Quando quiser' : 'Whenever you like')
+    ? tx('Quando quiser', 'Whenever you like')
     : phase === 'done'
       ? (isPt ? `${correct} de ${SELO_ROUND} selos` : `${correct} of ${SELO_ROUND} seals`)
       : (isPt ? `Selo ${idx + 1} de ${SELO_ROUND}` : `Seal ${idx + 1} of ${SELO_ROUND}`);
@@ -100,13 +101,11 @@ export function SeloGame({ language, evolutionStage, demoCharacterId, onEarnPoin
       <GameHeader
         title={title}
         language={language}
-        infoLabel={isPt ? 'Como se joga' : 'How to play'}
+        infoLabel={tx('Como se joga', 'How to play')}
         info={(
           <>
             <span style={{ display: 'block' }}>
-              {isPt
-                ? 'Cada linha segue um padrão (forma, pontos, gema, preenchimento, marcas). Descubra qual selo completa a grade.'
-                : 'Each row follows a pattern (shape, dots, gem, fill, marks). Find the seal that completes the grid.'}
+              {tx('Cada linha segue um padrão (forma, pontos, gema, preenchimento, marcas). Descubra qual selo completa a grade.', 'Each row follows a pattern (shape, dots, gem, fill, marks). Find the seal that completes the grid.')}
             </span>
             <span style={{ display: 'block', marginTop: 6 }}>
               {isPt ? `${SELO_ROUND} selos por rodada. Exercita raciocínio; fica mais difícil quando você acerta em sequência.` : `${SELO_ROUND} seals per round. It exercises reasoning; it gets harder as you get a streak.`}
@@ -117,7 +116,7 @@ export function SeloGame({ language, evolutionStage, demoCharacterId, onEarnPoin
             <MindTutorialLink language={language} onClick={tut.show} />
           </>
         )}
-        closeLabel={isPt ? 'Sair' : 'Exit'}
+        closeLabel={tx('Sair', 'Exit')}
         onClose={onExit}
         exitConfirm={phase === 'play' || phase === 'reveal' ? gameExitConfirm(isPt, 'do jogo') : undefined}
       />
@@ -129,7 +128,7 @@ export function SeloGame({ language, evolutionStage, demoCharacterId, onEarnPoin
           <div data-selo-grid style={{ display: 'grid', gridTemplateColumns: `repeat(3, ${cellSize}px)`, gap: 6, alignSelf: 'center' }}>
             {puzzle.grid.map((p, i) => (
               <div key={i} data-selo-cell={i} role="img"
-                aria-label={i === 8 ? (isPt ? 'Selo faltante' : 'Missing seal') : seloLabel(p, isPt)}
+                aria-label={i === 8 ? tx('Selo faltante', 'Missing seal') : seloLabel(p, isPt)}
                 style={{
                   width: cellSize, height: cellSize, display: 'flex', alignItems: 'center', justifyContent: 'center',
                   borderRadius: 'var(--sm2-radius-md)', backgroundColor: 'var(--sm2-surface-2)',
@@ -147,7 +146,7 @@ export function SeloGame({ language, evolutionStage, demoCharacterId, onEarnPoin
               const isPicked = picked === i;
               return (
                 <button key={i} type="button" data-selo-option={i} disabled={phase !== 'play'}
-                  aria-label={`${isPt ? 'Opção' : 'Option'} ${i + 1}: ${seloLabel(o, isPt)}`}
+                  aria-label={`${tx('Opção', 'Option')} ${i + 1}: ${seloLabel(o, isPt)}`}
                   onClick={() => pick(i)}
                   style={{
                     width: optSize + 8, height: optSize + 8, minHeight: 44, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center',
@@ -165,11 +164,11 @@ export function SeloGame({ language, evolutionStage, demoCharacterId, onEarnPoin
             <>
               <p style={linhaNaCena} data-selo-feedback={picked === puzzle.answer ? 'ok' : 'miss'}>
                 {picked === puzzle.answer
-                  ? (isPt ? 'Esse completa o padrão.' : 'That one completes the pattern.')
-                  : (isPt ? 'O selo destacado era o que completava. Bora o próximo.' : 'The highlighted seal was the one. On to the next.')}
+                  ? tx('Esse completa o padrão.', 'That one completes the pattern.')
+                  : tx('O selo destacado era o que completava. Bora o próximo.', 'The highlighted seal was the one. On to the next.')}
               </p>
               <button type="button" onClick={next} style={sm2Button('primary')} data-selo-next>
-                {idx + 1 >= SELO_ROUND ? (isPt ? 'Ver resultado' : 'See result') : (isPt ? 'Próximo' : 'Next')}
+                {idx + 1 >= SELO_ROUND ? tx('Ver resultado', 'See result') : tx('Próximo', 'Next')}
               </button>
             </>
           )}
@@ -179,10 +178,10 @@ export function SeloGame({ language, evolutionStage, demoCharacterId, onEarnPoin
       {phase === 'intro' && (
         <>
           <p style={linhaNaCena}>
-            {isPt ? 'Descubra o padrão da grade e escolha o selo que falta.' : 'Find the pattern in the grid and pick the missing seal.'}
+            {tx('Descubra o padrão da grade e escolha o selo que falta.', 'Find the pattern in the grid and pick the missing seal.')}
           </p>
           <CtaButton onClick={start} data-selo-start>
-            {isPt ? 'Começar' : 'Start'}
+            {tx('Começar', 'Start')}
           </CtaButton>
         </>
       )}
@@ -190,23 +189,23 @@ export function SeloGame({ language, evolutionStage, demoCharacterId, onEarnPoin
       {phase === 'done' && (
         <>
           <p style={linhaNaCena} data-selo-done>
-            {earned > 0 ? <>{isPt ? 'Rodada fechada.' : 'Round complete.'} <BitsAmount value={earned} sign="+" /></> : (isPt ? 'Rodada fechada. Bora mais uma?' : 'Round complete. Another go?')}
+            {earned > 0 ? <>{tx('Rodada fechada.', 'Round complete.')} <BitsAmount value={earned} sign="+" /></> : tx('Rodada fechada. Bora mais uma?', 'Round complete. Another go?')}
           </p>
           <ResultScreen
             playAgainIcon={lotIconName('jogos', 'mente')} playAgainArt={lotIconArt('jogos', 'mente')} dailyEvent="selo"
             language={language}
             outcome="win"
             gameName={title}
-            title={isPt ? 'Rodada concluída' : 'Round complete'}
-            line={isPt ? 'Seu pet guarda os selos.' : 'Your pet keeps the seals.'}
-            hero={{ label: isPt ? 'Selos completos' : 'Seals completed', value: correct }}
+            title={tx('Rodada concluída', 'Round complete')}
+            line={tx('Seu pet guarda os selos.', 'Your pet keeps the seals.')}
+            hero={{ label: tx('Selos completos', 'Seals completed'), value: correct }}
             ledger={[{ key: 'bits', kind: 'bits', value: earned }]}
-            emptyLedgerLine={isPt ? 'Rodada leve, sem Bits desta vez.' : 'A light round, no Bits this time.'}
+            emptyLedgerLine={tx('Rodada leve, sem Bits desta vez.', 'A light round, no Bits this time.')}
             petSrc={getSpriteForStage(evolutionStage, demoCharacterId)}
-            playAgainLabel={isPt ? 'Jogar de novo' : 'Play again'}
+            playAgainLabel={tx('Jogar de novo', 'Play again')}
             againAttrs={{ 'data-selo-again': true }}
             onPlayAgain={start}
-            homeLabel={isPt ? 'Sair' : 'Exit'}
+            homeLabel={tx('Sair', 'Exit')}
             onHome={onExit}
           />
         </>

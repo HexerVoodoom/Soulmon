@@ -8,6 +8,7 @@ import { GameRoot, GameHeader } from '../games/GameKit';
 import type { MindTutorialGame } from '../../utils/mente/mindTutorials';
 import { SeloSeal } from './SeloSeal';
 import type { SeloPanel } from '../../utils/mente/selo';
+import { tx } from '../../utils/i18n';
 
 /**
  * TUTORIAL DA 1ª ABERTURA dos jogos do Ateliê da Mente (26/10/2026): 4 passos, cada um uma frase + uma mini-demonstração
@@ -130,7 +131,7 @@ export function MindTutorial({ game, language, evolutionStage, demoCharacterId, 
   // Movimento reduzido: quadro fixo (o 3º) de cada demonstração.
   const frame = reduced ? 2 : t;
   return (
-    <section data-mind-tutorial={game} aria-label={isPt ? 'Como se joga' : 'How to play'} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16, padding: '8px 0' }}>
+    <section data-mind-tutorial={game} aria-label={tx('Como se joga', 'How to play')} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16, padding: '8px 0' }}>
       <div role="progressbar" aria-valuemin={1} aria-valuemax={steps.length} aria-valuenow={step + 1} style={{ display: 'flex', gap: 8 }}>
         {steps.map((_, i) => <span key={i} style={{ width: 8, height: 8, borderRadius: '50%', boxSizing: 'border-box', backgroundColor: i === step ? 'var(--sm2-primary-fill)' : 'transparent', border: i === step ? 'none' : '2px solid var(--sm2-muted)' }} />)}
       </div>
@@ -139,9 +140,9 @@ export function MindTutorial({ game, language, evolutionStage, demoCharacterId, 
       </div>
       <p data-mind-tutorial-text style={{ ...sm2Text, margin: 0, textAlign: 'center', maxWidth: 320 }}>{isPt ? s.pt : s.en}</p>
       <div style={{ display: 'flex', gap: 8, width: '100%', maxWidth: 348 }}>
-        {!last && <button type="button" data-mind-tutorial-skip onClick={onDone} style={{ ...sm2Button('outline'), flex: 1, minWidth: 0, padding: '0 8px' }}>{isPt ? 'Pular' : 'Skip'}</button>}
+        {!last && <button type="button" data-mind-tutorial-skip onClick={onDone} style={{ ...sm2Button('outline'), flex: 1, minWidth: 0, padding: '0 8px' }}>{tx('Pular', 'Skip')}</button>}
         <button type="button" data-mind-tutorial-next onClick={() => (last ? onDone() : setStep(step + 1))} style={{ ...sm2Button('primary'), flex: 1, minWidth: 0, padding: '0 8px' }}>
-          {last ? (isPt ? 'Entendi, jogar' : 'Got it, play') : (isPt ? 'Próximo' : 'Next')}
+          {last ? tx('Entendi, jogar', 'Got it, play') : tx('Próximo', 'Next')}
         </button>
       </div>
     </section>
@@ -172,7 +173,7 @@ export function MindTutorialScreen({ game, title, language, evolutionStage, demo
   const isPt = language === 'pt-BR';
   return (
     <GameRoot>
-      <GameHeader title={title} closeLabel={isPt ? 'Sair' : 'Exit'} onClose={onExit} />
+      <GameHeader title={title} closeLabel={tx('Sair', 'Exit')} onClose={onExit} />
       <MindTutorial game={game} language={language} evolutionStage={evolutionStage} demoCharacterId={demoCharacterId} onDone={onDone} />
     </GameRoot>
   );
@@ -183,7 +184,7 @@ export function MindTutorialLink({ language, onClick }: { language: Language; on
   const isPt = language === 'pt-BR';
   return (
     <button type="button" data-mind-tutorial-open onClick={onClick} style={{ ...sm2Button('outline'), marginTop: 8, minHeight: 44, padding: '0 12px' }}>
-      {isPt ? 'Ver o tutorial' : 'Watch the tutorial'}
+      {tx('Ver o tutorial', 'Watch the tutorial')}
     </button>
   );
 }

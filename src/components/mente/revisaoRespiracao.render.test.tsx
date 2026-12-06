@@ -9,10 +9,17 @@ import { act, fireEvent } from '@testing-library/react';
 import { useState } from 'react';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { renderWithCss } from '../../test/renderEnv';
+import { renderWithCss as renderCss } from '../../test/renderEnv';
+import { setTxLanguage } from '../../utils/i18n';
 import { RevisaoGame } from './RevisaoGame';
 import { RespiracaoGame } from '../refugio/RespiracaoGame';
 import { REVIEW_EMPTY, REVIEW_SESSION_BITS, addCard, type ReviewState } from '../../utils/mente/revisao';
+
+// Harness guarda o idioma em `lang`; o tx() precisa dele antes de montar.
+const renderWithCss: typeof renderCss = (ui) => {
+  setTxLanguage((ui.props as { lang?: 'pt-BR' | 'en-US' }).lang ?? 'pt-BR');
+  return renderCss(ui);
+};
 
 const HOJE = '2026-09-30';
 
