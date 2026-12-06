@@ -56,7 +56,7 @@ const topCard: CSSProperties = {
 };
 
 /** Um Soulmon pisando na linha de chão do panorama: o pé VISÍVEL cai na linha (`useGroundDrop`), com a sombra de contato. */
-function ScenePet({ src, xPct, size, trackH, label, 'data-scene-pet': tag }: { src?: string | null; xPct: number; size: number; trackH: number; label: string; 'data-scene-pet': string }) {
+export function ScenePet({ src, xPct, size, trackH, label, 'data-scene-pet': tag }: { src?: string | null; xPct: number; size: number; trackH: number; label: string; 'data-scene-pet': string }) {
   const drop = useGroundDrop(src ?? undefined, 1, size);
   if (!src) return null;
   const groundPx = Math.round((SCENE_GROUND_Y / 100) * trackH);

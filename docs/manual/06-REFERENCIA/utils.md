@@ -5255,3 +5255,8 @@ Cosméticos do nível 3 das conquistas (S45, 06/12/2026): `CONQUISTA_DECOR` liga
 **Dados:** `DayPlan.frogId?`/`cricketId?` em `utils/dayPlan.ts` (clamp: o id precisa estar em `picked`; 1 de cada; espelho em `functions/api/_dayPlan.js`, régua de paridade em `dayPlan.parity.test.js`). `focusBoard.ts` ganhou `keyReceiptId`/`keysCreditedOn` (a Oficina lê o mesmo recibo e não dá a chave de novo no dia).
 **Régua:** `src/utils/dayPlan.marks.test.ts`.
 **Regra de negócio:** `docs/specs/SPEC-SAPO-GRILO-COMPROMETER.md` (decisões do dono, 06/12/2026).
+
+### `src/utils/dreamScene.ts` (06/12/2026, S47)
+**Dono de:** a arte e o item da cena do sonho: `dreamSceneArt(seed)` (as cenas da P6 em `src/assets/dream/cena-sonho-*.webp`, mesma geometria 2:1 do `strollScene.ts`), `dreamOfNight(rest, dia)` (o sonho coletado naquela noite, de `dreamDates`) e `dreamSceneSeed`.
+**Chamado por:** `src/App.tsx` e `src/components/DreamScene.tsx`.
+**Régua:** `src/components/DreamScene.render.test.tsx`.
