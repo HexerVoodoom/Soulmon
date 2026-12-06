@@ -64,6 +64,7 @@ export const SPRITE_FEET_TABLE: Readonly<Record<string, number>> = {
   'dash-plat-curta': 979,
   'dash-plat-longa': 797,
   'dash-spark': 979,
+  'dino-fundo-rupestre': 1000,
   'dino-ground-strip': 1000,
   'dino-obstacle-1': 992,
   'dino-obstacle-1b': 992,
