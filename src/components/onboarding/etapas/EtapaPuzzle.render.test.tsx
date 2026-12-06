@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render, screen, act, cleanup } from '@testing-library/react';
+import { screen, act, cleanup } from '@testing-library/react';
+import { render } from '../../../test/renderTx';
 
 let move: ((i: { scored: boolean; score: number }) => void) | undefined;
 vi.mock('../../Match3Game', () => ({ Match3Game: (p: { onMove: typeof move }) => { move = p.onMove; return <div data-fake-m3 />; } }));

@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render, screen, fireEvent, cleanup } from '@testing-library/react';
+import { screen, fireEvent, cleanup } from '@testing-library/react';
+import { render } from '../../../test/renderTx';
 
 vi.mock('../../GameTutorialFlow', () => ({
   GameTutorialFlow: (p: { onComplete: (i: unknown) => void }) => <button onClick={() => p.onComplete({ name: 'Beber água', category: 'health', emoji: 'a', kind: 'task' })}>criar</button>,

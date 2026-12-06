@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 /** O Soulsmith em MAPA de chakras (04/11/2026): 3 chakras, balão com as duas opções, brilho quando dá para aprimorar, upgrade pelo balão, EN e Esc. */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, act, fireEvent, cleanup } from '@testing-library/react';
+import { screen, act, fireEvent, cleanup } from '@testing-library/react';
+import { render } from '../test/renderTx';
 import { installDomGlobals } from '../test/renderEnv';
 import { GameStateProvider, useGameState } from '../contexts/GameStateContext';
 import { STORAGE_KEYS } from '../utils/storageKeys';

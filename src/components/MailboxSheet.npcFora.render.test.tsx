@@ -4,7 +4,8 @@
  * A caixa de cartas usa o MESMO molde dos prédios (`AreaSheet`): o Papus na zona de cima, FORA da folha; nada de miniatura dentro do conteúdo.
  */
 import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
-import { render, cleanup } from '@testing-library/react';
+import { cleanup } from '@testing-library/react';
+import { render } from '../test/renderTx';
 import { MailboxSheet } from './MailboxSheet';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';

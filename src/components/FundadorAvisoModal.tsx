@@ -5,6 +5,7 @@ import fundo from '../assets/backgrounds/founder-fundo.webp';
 import moldura from '../assets/soulmon/molduras/founder-moldura.png';
 import retrato from '../assets/avatares/founder-retrato.webp';
 import cristal from '../assets/decor/furn-cristal-fundador.png';
+import { tx } from '../utils/i18n';
 
 /**
  * AVISO DO CONJUNTO FUNDADOR (decisão do dono 24/11/2026: UM MODAL PARA CADA PRÊMIO). Popup central (título inline, ✕ à direita) de UM prêmio:
@@ -42,10 +43,10 @@ export function FundadorAvisoModal({ language, premio, onClose, onEquip }: Funda
   const frase = pt ? `Ganho por constância: ${dias} ${dias === 1 ? 'dia' : 'dias'}.` : `Earned by consistency: ${dias} ${dias === 1 ? 'day' : 'days'}.`;
   const fundo = premio === FUNDADOR_FUNDO_ID;
   return (
-    <ModalSheet open placement="center" titulo="inline" title={pt ? 'Prêmio de Fundador' : 'Founder reward'} onClose={onClose} language={language} maxWidth={328}
+    <ModalSheet open placement="center" titulo="inline" title={tx('Prêmio de Fundador', 'Founder reward')} onClose={onClose} language={language} maxWidth={328}
       footer={equipavel ? (
         <div className="sm2-forja-resultado-acoes">
-          <button type="button" data-fundador-equip className="sm2-kit-btn sm2-kit-btn-md sm2-kit-btn-primary" onClick={() => onEquip(premio)}>{pt ? 'Equipar' : 'Equip'}</button>
+          <button type="button" data-fundador-equip className="sm2-kit-btn sm2-kit-btn-md sm2-kit-btn-primary" onClick={() => onEquip(premio)}>{tx('Equipar', 'Equip')}</button>
         </div>
       ) : undefined}>
       <div data-fundador-aviso={premio} className="sm2-forja-resultado" role="status">

@@ -22,6 +22,7 @@ import { Icon } from './ui/Icon';
 import { InfoTip } from './ui/InfoTip';
 import { FIRST_DAY_GESTURES, type FirstDayGesture, type FirstDayProgress } from '../utils/firstDay';
 import type { Language } from '../utils/i18n';
+import { tx } from '../utils/i18n';
 
 interface FirstDayCardProps {
   progress: FirstDayProgress;
@@ -48,7 +49,7 @@ export function FirstDayCard({ progress, language }: FirstDayCardProps) {
 
   return (
     <section
-      aria-label={isPt ? 'Primeiro dia' : 'First day'}
+      aria-label={tx('Primeiro dia', 'First day')}
       style={{
         padding: 14,
         borderRadius: 12,
@@ -59,13 +60,11 @@ export function FirstDayCard({ progress, language }: FirstDayCardProps) {
     >
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, margin: '0 0 6px' }}>
         <p style={{ ...sm2Text, margin: 0, fontWeight: 600 }}>
-          {isPt ? 'Vocês acabaram de se conhecer' : 'You two just met'}
+          {tx('Vocês acabaram de se conhecer', 'You two just met')}
         </p>
         {/* I13 (02/10/2026): a legenda mora atrás do "?". */}
-        <InfoTip language={language} label={isPt ? 'Sobre este cartão' : 'About this card'} align="right" style={{ minHeight: 24 }}>
-          {isPt
-            ? 'Três coisas que ele adora. Some sozinho no fim do dia.'
-            : 'Three things they love. It goes away on its own by the end of the day.'}
+        <InfoTip language={language} label={tx('Sobre este cartão', 'About this card')} align="right" style={{ minHeight: 24 }}>
+          {tx('Três coisas que ele adora. Some sozinho no fim do dia.', 'Three things they love. It goes away on its own by the end of the day.')}
         </InfoTip>
       </div>
 
@@ -80,8 +79,8 @@ export function FirstDayCard({ progress, language }: FirstDayCardProps) {
                 size={20}
                 tone={feito ? 'primary' : undefined}
                 label={feito
-                  ? (isPt ? 'feito' : 'done')
-                  : (isPt ? 'ainda não' : 'not yet')}
+                  ? tx('feito', 'done')
+                  : tx('ainda não', 'not yet')}
               />
               <span>
                 <span style={{
@@ -105,7 +104,7 @@ export function FirstDayCard({ progress, language }: FirstDayCardProps) {
 
       {feitos > 0 && feitos < FIRST_DAY_GESTURES.length && (
         <p style={{ ...sm2Hint, margin: '10px 0 0' }}>
-          {isPt ? 'Ele já sentiu.' : 'They already felt it.'}
+          {tx('Ele já sentiu.', 'They already felt it.')}
         </p>
       )}
     </section>

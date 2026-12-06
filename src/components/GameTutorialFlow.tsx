@@ -10,6 +10,7 @@ import { orderCategoriesForGoal } from '../utils/goalToCategory';
 import { CATEGORY_ICONS, categoryLabel } from '../types/category-icons';
 import { demoTintFilter } from '../utils/sprites';
 import { suggestTasksResult, type SuggestedTask } from '../utils/taskSuggestions';
+import { tx } from '../utils/i18n';
 
 // ---------------------------------------------------------------------------
 // GameTutorialFlow — três blocos curtos: (1) nascimento, (2) objetivo e áreas,
@@ -239,7 +240,7 @@ export function GameTutorialFlow({
     ? (demoTint !== undefined
       ? (isPt ? `${petName}, na tonalidade ${demoTint + 1}` : `${petName}, in tint ${demoTint + 1}`)
       : (isPt ? `${petName}, seu Soulmon` : `${petName}, your Soulmon`))
-    : (isPt ? 'Seu Soulmon' : 'Your Soulmon');
+    : tx('Seu Soulmon', 'Your Soulmon');
 
   /** Card de sugestão SIS-03 (44): estado pelo glifo, seleção por `primary-soft` + anel. */
   const sugestao = (key: string, texto: string, isSel: boolean, ariaLabel?: string) => {
@@ -323,7 +324,7 @@ export function GameTutorialFlow({
                 disabled={loading}
                 onClick={async () => { await handleGenerate(); setStep(PICK_STEP); }}
               >
-                {isPt ? 'Começar' : "Let's start"}
+                {tx('Começar', "Let's start")}
               </button>
             </div>
           </>
@@ -335,8 +336,8 @@ export function GameTutorialFlow({
               <BackArrow onClick={() => setStep(0)} language={isPt ? 'pt-BR' : 'en-US'} />
             <h2 className="sm2-title" style={sm2TitleStyle}>
               {step === GOAL_STEP
-                ? (isPt ? 'Qual é o seu objetivo?' : "What's your goal?")
-                : (isPt ? 'Escolha sua primeira atividade' : 'Choose your first activity')}
+                ? tx('Qual é o seu objetivo?', "What's your goal?")
+                : tx('Escolha sua primeira atividade', 'Choose your first activity')}
             </h2>
 
             {step === GOAL_STEP && <textarea
@@ -344,8 +345,8 @@ export function GameTutorialFlow({
               onChange={e => setGoalText(e.target.value)}
               onFocus={() => setAreaFoco(true)}
               onBlur={() => setAreaFoco(false)}
-              aria-label={isPt ? 'Qual é o seu objetivo?' : "What's your goal?"}
-              placeholder={isPt ? 'Ex.: Quero ficar mais em forma e menos ansioso' : 'E.g.: I want to get fitter and less anxious'}
+              aria-label={tx('Qual é o seu objetivo?', "What's your goal?")}
+              placeholder={tx('Ex.: Quero ficar mais em forma e menos ansioso', 'E.g.: I want to get fitter and less anxious')}
               rows={3}
               maxLength={300}
               className="sm2-form-field"
@@ -363,7 +364,7 @@ export function GameTutorialFlow({
             />}
 
             {step === GOAL_STEP && <div>
-              <span style={sm2Label} id="tut-areas-label">{isPt ? 'Áreas da vida (opcional)' : 'Life areas (optional)'}</span>
+              <span style={sm2Label} id="tut-areas-label">{tx('Áreas da vida (opcional)', 'Life areas (optional)')}</span>
               <div role="group" aria-labelledby="tut-areas-label" style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
                 {categoriasOrdenadas.map(cat => (
                   <Chip
@@ -386,11 +387,11 @@ export function GameTutorialFlow({
               onClick={handleGenerate}
               disabled={loading || (!goalText.trim() && selectedCats.size === 0)}
               aria-busy={loading}
-              aria-label={isPt ? 'Sugerir tarefas com IA' : 'Suggest tasks with AI'}
+              aria-label={tx('Sugerir tarefas com IA', 'Suggest tasks with AI')}
             >
               {loading
                 ? <span data-sm-spin="" aria-hidden="true" style={{ display: 'inline-flex', animation: 'tutspin 1.1s linear infinite' }}><Icon name="sync" size={24} /></span>
-                : (isPt ? 'Sugerir tarefas com IA' : 'Suggest tasks with AI')}
+                : tx('Sugerir tarefas com IA', 'Suggest tasks with AI')}
             </button>}
             {/* O aviso da IA (O6 + compliance #2, 21/09/2026): o campo nasce
                 pré-preenchido com o `soulGoal` do onboarding — que a política
@@ -402,7 +403,7 @@ export function GameTutorialFlow({
                 Fica enquanto o botão puder ser tocado. */}
             {step === GOAL_STEP && (goalText.trim() || selectedCats.size > 0) && !loading && (
               <p style={{ ...sm2Hint, textAlign: 'center' }} data-ai-hint>
-                {isPt ? 'Este texto vai para o provedor de IA se você pedir sugestões.' : 'This text goes to the AI provider if you ask for suggestions.'}
+                {tx('Este texto vai para o provedor de IA se você pedir sugestões.', 'This text goes to the AI provider if you ask for suggestions.')}
               </p>
             )}
 
@@ -412,15 +413,13 @@ export function GameTutorialFlow({
                 {falhaIa && (
                   <p role="status" style={{ ...sm2Hint, textAlign: 'center', margin: '8px 0' }} data-ai-failure={falhaIa}>
                     {falhaIa === 'offline'
-                      ? (isPt ? 'Sem conexão agora — estas são sugestões locais. Com rede, toque de novo para pedir à IA.' : 'No connection right now — these are local suggestions. Once online, tap again to ask the AI.')
-                      : (isPt ? 'A IA não respondeu agora — estas são sugestões locais. Pode tentar de novo.' : 'The AI did not answer right now — these are local suggestions. You can try again.')}
+                      ? tx('Sem conexão agora — estas são sugestões locais. Com rede, toque de novo para pedir à IA.', 'No connection right now — these are local suggestions. Once online, tap again to ask the AI.')
+                      : tx('A IA não respondeu agora — estas são sugestões locais. Pode tentar de novo.', 'The AI did not answer right now — these are local suggestions. You can try again.')}
                   </p>
                 )}
                 {suggestions.length === 0 ? (
                   <p style={{ ...sm2Hint, textAlign: 'center', margin: '8px 0' }}>
-                    {isPt
-                      ? 'Não veio sugestão da IA agora — sem problema, use seu objetivo acima ou digite de novo.'
-                      : 'No AI suggestions came back — no worries, use your goal above or try again.'}
+                    {tx('Não veio sugestão da IA agora — sem problema, use seu objetivo acima ou digite de novo.', 'No AI suggestions came back — no worries, use your goal above or try again.')}
                   </p>
                 ) : suggestions.map(s => sugestao(s.name, s.name, selected === s.name, `${s.name} · ${categoryLabel(s.category, isPt)}`))}
               </div>
@@ -428,21 +427,21 @@ export function GameTutorialFlow({
 
             {step === GOAL_STEP ? (
               <button type="button" style={{ ...sm2Button('primary', !searched || loading || !selected), width: '100%' }} disabled={!searched || loading || !selected} onClick={() => setStep(PICK_STEP)}>
-                {isPt ? 'Escolher uma sugestão' : 'Choose a suggestion'}
+                {tx('Escolher uma sugestão', 'Choose a suggestion')}
               </button>
             ) : (
               <>
-                <h2 className="sm2-title" style={sm2TitleStyle}>{isPt ? 'Como você quer acompanhar?' : 'How would you like to track it?'}</h2>
+                <h2 className="sm2-title" style={sm2TitleStyle}>{tx('Como você quer acompanhar?', 'How would you like to track it?')}</h2>
                 <p data-selected-activity style={{ ...sm2Text, margin: 0, textAlign: 'center' }}>{selected}</p>
-                <p style={{ ...sm2Text, margin: 0 }}>{isPt ? 'Tarefa é feita uma vez. Hábito volta nos dias escolhidos.' : 'A task is done once. A habit repeats on chosen days.'}</p>
-                <div role="group" aria-label={isPt ? 'Tipo de atividade' : 'Activity type'} style={{ display: 'flex', gap: 8 }}>
-                  <button type="button" aria-pressed={kind === 'task'} onClick={() => setKind('task')} style={{ ...sm2Button(kind === 'task' ? 'primary' : 'outline'), flex: 1 }}>{isPt ? 'Tarefa única' : 'One-time task'}</button>
-                  <button type="button" aria-pressed={kind === 'habit'} onClick={() => setKind('habit')} style={{ ...sm2Button(kind === 'habit' ? 'primary' : 'outline'), flex: 1 }}>{isPt ? 'Hábito recorrente' : 'Recurring habit'}</button>
+                <p style={{ ...sm2Text, margin: 0 }}>{tx('Tarefa é feita uma vez. Hábito volta nos dias escolhidos.', 'A task is done once. A habit repeats on chosen days.')}</p>
+                <div role="group" aria-label={tx('Tipo de atividade', 'Activity type')} style={{ display: 'flex', gap: 8 }}>
+                  <button type="button" aria-pressed={kind === 'task'} onClick={() => setKind('task')} style={{ ...sm2Button(kind === 'task' ? 'primary' : 'outline'), flex: 1 }}>{tx('Tarefa única', 'One-time task')}</button>
+                  <button type="button" aria-pressed={kind === 'habit'} onClick={() => setKind('habit')} style={{ ...sm2Button(kind === 'habit' ? 'primary' : 'outline'), flex: 1 }}>{tx('Hábito recorrente', 'Recurring habit')}</button>
                 </div>
-                {kind === 'habit' && remaining === 0 && <p role="status" style={sm2Hint}>{isPt ? 'O limite de hábitos deste estágio foi atingido; escolha tarefa única.' : 'This stage’s habit limit is reached; choose a one-time task.'}</p>}
+                {kind === 'habit' && remaining === 0 && <p role="status" style={sm2Hint}>{tx('O limite de hábitos deste estágio foi atingido; escolha tarefa única.', 'This stage’s habit limit is reached; choose a one-time task.')}</p>}
                 <div style={{ flex: 1 }} />
                 <button type="button" style={{ ...sm2Button('primary', !canFinish), width: '100%' }} disabled={!canFinish} onClick={handleFinish}>
-                  {isPt ? 'Começar' : 'Start'}
+                  {tx('Começar', 'Start')}
                 </button>
               </>
             )}
