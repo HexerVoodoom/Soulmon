@@ -88,6 +88,7 @@ import type { LText } from '../utils/oracle';
 import type { Language } from '../utils/i18n';
 import { wildFoeLabel } from '../utils/wildFoeLabel';
 import { useStrayPlayerEncounters } from '../utils/strayPlayerEncounter';
+import { tx } from '../utils/i18n';
 
 /**
  * Dungeon minigame — an AUTOMATIC, endless descent, in the full-screen `BattleStage`.
@@ -632,7 +633,7 @@ export function DungeonGame({ evolutionStage, demoCharacterId, petElement, skill
       playerImpact: sp => (sp ? ident.especial : ident.basico).impacto || meleeImpactOf({ element: sp ? ident.especial.elemento : ident.basico.elemento, key: chaveDaIdentidade(ident) }),
       foeImpact: (_f, sp) => meleeImpactOf({ element: foeEl, key: e?.name ?? foeEl, name: e?.name, forma: foeStrikeForm(foeEl, sp ? 'especial' : 'basica', e?.stage), ...(sp ? {} : { formKey: e?.stage }) }),
       foeKind: (_f, sp) => foeStrikeForm(foeEl, sp ? 'especial' : 'basica', e?.stage),
-      labels: { blocked: isPt ? 'Defendeu!' : 'Defended!', ring: RING_TAG[lang], dodge: DODGE_TAG[lang] },
+      labels: { blocked: tx('Defendeu!', 'Defended!'), ring: RING_TAG[lang], dodge: DODGE_TAG[lang] },
       personalTag: PERSONAL_TAG[lang][p.family],
       playerSpecialEscola: ident.especial.escola,
       playerSpecialElemento: ident.especial.elemento,
@@ -829,7 +830,7 @@ export function DungeonGame({ evolutionStage, demoCharacterId, petElement, skill
     autoStartedRef.current = true;
     startRunRef.current();
   }, [autoStart, phase, espera, temEnergia, temDescidaAndando]);
-  const exitLabel = isPt ? 'Sair' : 'Exit';
+  const exitLabel = tx('Sair', 'Exit');
   const scoreLine = isPt ? `Placar: ${runScore} · Recorde: ${best}` : `Score: ${runScore} · Best: ${best}`;
   /** O indicador único do HUD: "Camada 3 · luta 2 de 6 · Fogo 2" / "Layer 3 · fight 2 of 6 · Fire 2" (o andar do conjunto leva o sufixo 1 ou 2, pedido do dono 16/11/2026). Na última luta do conjunto (REGISTRO §445) acrescenta o rótulo calmo "mini-boss". */
   const conjuntoNome = riftFloorName(tileElementName(riftSetOfLayer(floor).element, isPt), riftSetOfLayer(floor).part);
@@ -866,7 +867,7 @@ export function DungeonGame({ evolutionStage, demoCharacterId, petElement, skill
           isPt={isPt}
           scene={scene.bg}
           me={{
-            key: 'me', sprite: petSprite, scale: petScale, stageIcon: evolutionStage, name: isPt ? 'Você' : 'You', hp: Math.round(Math.max(0, meHpFrac) * hpMax), maxHp: hpMax,
+            key: 'me', sprite: petSprite, scale: petScale, stageIcon: evolutionStage, name: tx('Você', 'You'), hp: Math.round(Math.max(0, meHpFrac) * hpMax), maxHp: hpMax,
             element: petEl, energy: (pronto ? battle.petEnergy : energyCarryRef.current) / ENERGY_TRIGGER,
             status: pronto ? battle.status.me : undefined,
             cheerPending: pronto ? (battle.meter / CHEER_TAPS_FULL) * (CHEER.energyPerDischarge / ENERGY_TRIGGER) : 0,
@@ -887,16 +888,16 @@ export function DungeonGame({ evolutionStage, demoCharacterId, petElement, skill
           onDodge={battle.swipe}
           petDodge={pronto ? battle.petDodge : null}
           mechLabels={{
-            strike: isPt ? 'Golpear' : 'Strike',
-            dodgeLeft: isPt ? 'Esquivar para a esquerda' : 'Dodge left',
-            dodgeRight: isPt ? 'Esquivar para a direita' : 'Dodge right',
+            strike: tx('Golpear', 'Strike'),
+            dodgeLeft: tx('Esquivar para a esquerda', 'Dodge left'),
+            dodgeRight: tx('Esquivar para a direita', 'Dodge right'),
           }}
           /* UM indicador só (pedido do dono, 11/10/2026, REGISTRO §36): "Camada N · luta k de 6". O "6" NÃO é o número de camadas (elas vão
              até a 999, sem fim de andares): é a escada de criaturas da camada (`LADDER_TIERS`, baby-i → mega). Copy §4: "camada/layer" é o
              termo canônico (§12). */
           title={hudLabel}
           fast={speed > 1}
-          closeLabel={isPt ? 'Ir ao mapa (ele continua descendo sozinho)' : 'Go to the map (he keeps going down on his own)'}
+          closeLabel={tx('Ir ao mapa (ele continua descendo sozinho)', 'Go to the map (he keeps going down on his own)')}
           closeIcon="map"
           onClose={exitToMap}
           onPauseChange={setPausado}
@@ -910,7 +911,7 @@ export function DungeonGame({ evolutionStage, demoCharacterId, petElement, skill
           )}
           {phase === 'away' && awayReport && (
             <div role="status" style={PANEL} data-dungeon-away-report>
-              <p style={phaseTitle}>{isPt ? 'Enquanto você esteve fora, a descida seguiu.' : 'While you were away, the descent went on.'}</p>
+              <p style={phaseTitle}>{tx('Enquanto você esteve fora, a descida seguiu.', 'While you were away, the descent went on.')}</p>
               <DungeonSummary isPt={isPt} resumo={resumo} capBits={capBits} />
               <p className="sm2-num" style={phaseLine}>
                 {isPt ? `Agora ele está na camada ${floor}.` : `He is on layer ${floor} now.`}
@@ -922,10 +923,10 @@ export function DungeonGame({ evolutionStage, demoCharacterId, petElement, skill
               )}
               <div style={{ display: 'flex', gap: 8 }}>
                 <button type="button" onClick={verDescida} data-dungeon-away-continue style={{ ...sm2Button('primary'), flex: 1, minWidth: 0, padding: '0 8px' }}>
-                  {isPt ? 'Ver a descida' : 'Watch the descent'}
+                  {tx('Ver a descida', 'Watch the descent')}
                 </button>
                 <button type="button" onClick={retirar} data-dungeon-retire style={{ ...sm2Button('outline'), flex: 1, minWidth: 0, padding: '0 8px' }}>
-                  {isPt ? 'Retirar da Fenda' : 'Take him out of the Rift'}
+                  {tx('Retirar da Fenda', 'Take him out of the Rift')}
                 </button>
               </div>
             </div>
@@ -955,7 +956,7 @@ export function DungeonGame({ evolutionStage, demoCharacterId, petElement, skill
               <p style={phaseTitle}>{isPt ? `Camada ${floor} limpa.` : `Layer ${floor} cleared.`}</p>
               {/* Copy §4: dá sentido ao escalonamento de tier (`LADDER_TIERS`)
                   sem falar em dificuldade como mérito. */}
-              <p style={phaseLine}>{isPt ? 'A próxima camada é mais antiga. A fauna também.' : 'The next layer is older. So is what lives in it.'}</p>
+              <p style={phaseLine}>{tx('A próxima camada é mais antiga. A fauna também.', 'The next layer is older. So is what lives in it.')}</p>
               <p className="sm2-num" style={phaseLine}>{scoreLine}</p>
               {/* A cura é FATO em `muted`, não prêmio (D-J8). */}
               <p style={phaseLine}>{rewardMsg}{rewardMsg ? ' · ' : ''}<BitsAmount value={clearBonus(floor)} sign="+" /></p>
@@ -965,11 +966,9 @@ export function DungeonGame({ evolutionStage, demoCharacterId, petElement, skill
                 <div data-dungeon-milestone>
                   <p style={phaseLine}>{isPt ? `Marco: a camada ${DUNGEON_MILESTONE_FLOOR} ficou para trás. Da fenda ele trouxe algo raro.` : `Milestone: layer ${DUNGEON_MILESTONE_FLOOR} is behind you. From the rift he brought something rare.`}</p>
                   <p style={phaseLine}>
-                    {isPt
-                      ? 'Um Glitchtama, com um dia inteiro preso dentro. Usar dá àquele dia o fechamento que ele não teve. Cai raramente, no máximo um por semana. (Arquivos)'
-                      : 'A Glitchtama, with a whole day caught inside. Using it gives that day the closing it never had. It drops rarely, at most one a week. (Files)'}
+                    {tx('Um Glitchtama, com um dia inteiro preso dentro. Usar dá àquele dia o fechamento que ele não teve. Cai raramente, no máximo um por semana. (Arquivos)', 'A Glitchtama, with a whole day caught inside. Using it gives that day the closing it never had. It drops rarely, at most one a week. (Files)')}
                   </p>
-                  <p style={phaseLine}>{isPt ? 'A próxima descida ficou mais difícil.' : 'The next descent got harder.'}</p>
+                  <p style={phaseLine}>{tx('A próxima descida ficou mais difícil.', 'The next descent got harder.')}</p>
                 </div>
               )}
             </div>
@@ -983,33 +982,33 @@ export function DungeonGame({ evolutionStage, demoCharacterId, petElement, skill
               playAgainIcon={lotIconName('exploracao', 'dungeon')} playAgainArt={lotIconArt('exploracao', 'dungeon')} dailyEvent="masmorra"
               language={language}
               outcome={resumo.recordTo > resumo.recordFrom ? 'record' : endReason === 'hp' ? 'tired' : 'calm'}
-              gameName={isPt ? 'Fenda Sem Fim' : 'Endless Rift'}
-              title={isPt ? 'Descida encerrada' : 'Descent over'}
+              gameName={tx('Fenda Sem Fim', 'Endless Rift')}
+              title={tx('Descida encerrada', 'Descent over')}
               rootAttrs={{ 'data-dungeon-ended': endReason }}
               // Herói = camadas limpas NESTA descida, com UMA escada por camada estourando (até 10; acima disso 10 + "×N").
-              hero={{ label: isPt ? 'Camadas limpas' : 'Layers cleared', value: resumo.layers, big: true, unit: { icon: STAIRS_ICON, count: resumo.layers } }}
+              hero={{ label: tx('Camadas limpas', 'Layers cleared'), value: resumo.layers, big: true, unit: { icon: STAIRS_ICON, count: resumo.layers } }}
               // "Mais fundo até hoje" aparece UMA vez, em destaque, logo abaixo do herói (saiu da lista de estatísticas).
-              deepest={{ label: isPt ? 'Mais fundo até hoje' : 'Deepest so far', value: isPt ? `camada ${resumo.recordTo}` : `layer ${resumo.recordTo}` }}
-              recordNote={isPt ? 'Novo recorde!' : 'New record!'}
+              deepest={{ label: tx('Mais fundo até hoje', 'Deepest so far'), value: isPt ? `camada ${resumo.recordTo}` : `layer ${resumo.recordTo}` }}
+              recordNote={tx('Novo recorde!', 'New record!')}
               stats={[
-                { key: 'enemies', label: isPt ? 'Criaturas que pararam de insistir' : 'Creatures that stopped holding', value: resumo.enemies },
-                ...(resumo.energy > 0 ? [{ key: 'energy', label: isPt ? 'Energia usada' : 'Energy used', value: resumo.energy, icon: ENERGY_ICON }] : []),
+                { key: 'enemies', label: tx('Criaturas que pararam de insistir', 'Creatures that stopped holding'), value: resumo.enemies },
+                ...(resumo.energy > 0 ? [{ key: 'energy', label: tx('Energia usada', 'Energy used'), value: resumo.energy, icon: ENERGY_ICON }] : []),
               ]}
               strip={[
-                { key: 'score', label: isPt ? 'Placar' : 'Score', value: runScore },
+                { key: 'score', label: tx('Placar', 'Score'), value: runScore },
                 // Primeira descida (sem recorde anterior): a célula repetiria o próprio placar.
-                ...(resumo.recordFrom > 0 ? [{ key: 'best', label: isPt ? 'Recorde' : 'Best', value: best, hideOnRecord: true }] : []),
+                ...(resumo.recordFrom > 0 ? [{ key: 'best', label: tx('Recorde', 'Best'), value: best, hideOnRecord: true }] : []),
               ]}
               ledger={[
                 { key: 'bits', kind: 'bits', value: resumo.bits },
                 { key: 'xp', kind: 'xp' as const, value: resumo.layers * XP_DUNGEON_FLOOR },
                 // O "coração da mochila" é o ITEM de recuperar vida (a poção em forma de coração), com a arte do item.
                 ...(resumo.hearts > 0 ? [{ key: 'hearts', kind: 'item' as const, itemKind: 'heart' as const, label: rewardItemLabel('heart', isPt), amount: resumo.hearts }] : []),
-                ...(resumo.glitchtama > 0 ? [{ key: 'glitchtama', kind: 'item' as const, itemKind: 'glitchtama' as const, label: isPt ? 'Glitchtama (Arquivos)' : 'Glitchtama (Files)', amount: resumo.glitchtama }] : []),
+                ...(resumo.glitchtama > 0 ? [{ key: 'glitchtama', kind: 'item' as const, itemKind: 'glitchtama' as const, label: tx('Glitchtama (Arquivos)', 'Glitchtama (Files)'), amount: resumo.glitchtama }] : []),
                 ...(resumo.fragments > 0 ? [{ key: 'fragments', kind: 'item' as const, itemKind: 'fragments' as const, label: rewardItemLabel('fragments', isPt), amount: resumo.fragments }] : []),
                 ...essenceLedgerRows(resumo.essences),
               ]}
-              emptyLedgerLine={isPt ? 'Rodada leve, sem Bits desta vez.' : 'A light round, no Bits this time.'}
+              emptyLedgerLine={tx('Rodada leve, sem Bits desta vez.', 'A light round, no Bits this time.')}
               petSrc={petSprite}
               opponentSrc={wildPlayer?.spriteUrl ?? enemy?.sprite}
               scene={scene.bg}
@@ -1017,9 +1016,7 @@ export function DungeonGame({ evolutionStage, demoCharacterId, petElement, skill
                 <>
                   {endReason === 'energy' && (
                     <p style={phaseLine} data-dungeon-no-energy>
-                      {isPt
-                        ? 'Volte mais tarde: a energia volta com o tempo, e mais depressa quando ele está bem alimentado.'
-                        : 'Come back later: energy returns with time, and faster when he is well fed.'}
+                      {tx('Volte mais tarde: a energia volta com o tempo, e mais depressa quando ele está bem alimentado.', 'Come back later: energy returns with time, and faster when he is well fed.')}
                     </p>
                   )}
                   {endReason === 'deep' && (
@@ -1031,7 +1028,7 @@ export function DungeonGame({ evolutionStage, demoCharacterId, petElement, skill
                   )}
                   {awayReport && (
                     <p style={phaseLine} data-dungeon-away-note>
-                      {isPt ? 'Isto aconteceu enquanto você esteve fora; ele já voltou para casa.' : 'This happened while you were away; he is back home now.'}
+                      {tx('Isto aconteceu enquanto você esteve fora; ele já voltou para casa.', 'This happened while you were away; he is back home now.')}
                     </p>
                   )}
                   {espera > 0 && (
@@ -1041,7 +1038,7 @@ export function DungeonGame({ evolutionStage, demoCharacterId, petElement, skill
                   )}
                 </>
               )}
-              playAgainLabel={isPt ? 'Descer de novo' : 'Go down again'}
+              playAgainLabel={tx('Descer de novo', 'Go down again')}
               onPlayAgain={espera === 0 && temEnergia ? startRun : undefined}
               homeLabel={exitLabel}
               onHome={onExit}
@@ -1056,14 +1053,14 @@ export function DungeonGame({ evolutionStage, demoCharacterId, petElement, skill
         {reviveOffer && (
           <div role="dialog" aria-modal="true" data-revive-offer style={{ position: 'absolute', inset: 0, zIndex: 60, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(0,0,0,.6)', padding: 16 }}>
             <div style={{ background: 'var(--sm2-surface, #14221f)', color: 'var(--sm2-ink, #fff)', borderRadius: 12, padding: 16, maxWidth: 320, width: '100%', display: 'flex', flexDirection: 'column', gap: 12 }}>
-              <p style={{ margin: 0, fontWeight: 700 }}>{isPt ? 'Seu Soulmon caiu' : 'Your Soulmon went down'}</p>
+              <p style={{ margin: 0, fontWeight: 700 }}>{tx('Seu Soulmon caiu', 'Your Soulmon went down')}</p>
               <p style={{ margin: 0 }}>
-                {isPt ? 'Usar um Coraçãozinho para ele voltar com metade da vida e seguir a luta?' : 'Use a Little heart to bring him back with half his HP and keep fighting?'}
+                {tx('Usar um Coraçãozinho para ele voltar com metade da vida e seguir a luta?', 'Use a Little heart to bring him back with half his HP and keep fighting?')}
               </p>
               <p style={{ margin: 0 }} data-revive-count>{isPt ? `Você tem: ${heartsOwned(gs?.foodInventory)}` : `You have: ${heartsOwned(gs?.foodInventory)}`}</p>
               <div style={{ display: 'flex', gap: 8 }}>
-                <button type="button" data-revive-decline onClick={recusarRevive} style={{ ...sm2Button('outline'), flex: 1, minHeight: 44 }}>{isPt ? 'Não usar' : 'Not now'}</button>
-                <button type="button" data-revive-confirm onClick={aceitarRevive} style={{ ...sm2Button('primary'), flex: 1, minHeight: 44 }}>{isPt ? 'Usar Coraçãozinho' : 'Use Little heart'}</button>
+                <button type="button" data-revive-decline onClick={recusarRevive} style={{ ...sm2Button('outline'), flex: 1, minHeight: 44 }}>{tx('Não usar', 'Not now')}</button>
+                <button type="button" data-revive-confirm onClick={aceitarRevive} style={{ ...sm2Button('primary'), flex: 1, minHeight: 44 }}>{tx('Usar Coraçãozinho', 'Use Little heart')}</button>
               </div>
             </div>
           </div>
@@ -1073,7 +1070,7 @@ export function DungeonGame({ evolutionStage, demoCharacterId, petElement, skill
   }
 
   return (
-    <GameRoot moldura={{ tela: 'fenda', title: isPt ? 'Fenda' : 'Rift' }}>
+    <GameRoot moldura={{ tela: 'fenda', title: tx('Fenda', 'Rift') }}>
       {portalToast && (
         <div role="status" data-rift-portal-toast onClick={() => setPortalToast(false)} style={{
           position: 'fixed', zIndex: 150, left: '50%', transform: 'translateX(-50%)', bottom: 'var(--sm-toast-bottom)', maxWidth: 'min(92vw, 420px)', minHeight: 44,
@@ -1083,8 +1080,8 @@ export function DungeonGame({ evolutionStage, demoCharacterId, petElement, skill
       )}
       <GameHeader
         run={false}
-        title={isPt ? 'Fenda Sem Fim' : 'Endless Rift'}
-        sub={isPt ? 'Descida automática' : 'Automatic descent'}
+        title={tx('Fenda Sem Fim', 'Endless Rift')}
+        sub={tx('Descida automática', 'Automatic descent')}
         closeLabel={exitLabel}
         onClose={exitRun}
       />
@@ -1101,12 +1098,12 @@ export function DungeonGame({ evolutionStage, demoCharacterId, petElement, skill
 
       {/* Lobby */}
       <div style={{ display: 'flex', gap: 8, justifyContent: 'center', flexWrap: 'wrap' }}>
-        <StatTag label={isPt ? 'Mais fundo' : 'Deepest'} value={recorde} />
-        <StatTag label={isPt ? 'Neste mês' : 'This month'} value={riftBest} />
-        <StatTag label={isPt ? 'Energia' : 'Energy'} value={gs ? `${energia}/${energiaMax}` : '—'} />
+        <StatTag label={tx('Mais fundo', 'Deepest')} value={recorde} />
+        <StatTag label={tx('Neste mês', 'This month')} value={riftBest} />
+        <StatTag label={tx('Energia', 'Energy')} value={gs ? `${energia}/${energiaMax}` : '—'} />
         {/* E1 (02/10/2026): o texto longo do lobby mora atrás do "?" — toque lê.
             I13: agora é o `InfoTip` padrão (antes era um "?" próprio). */}
-        <InfoTip language={language} label={isPt ? 'Como funciona a descida' : 'How the descent works'} align="right">
+        <InfoTip language={language} label={tx('Como funciona a descida', 'How the descent works')} align="right">
           <span data-dungeon-help-panel style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                 <span>
                   {isPt
@@ -1119,19 +1116,13 @@ export function DungeonGame({ evolutionStage, demoCharacterId, petElement, skill
                     : `HP comes back over time and you need ${DUNGEON_MIN_HP_TO_ENTER_PCT}% to go down. Losing never costs your hearts.`}
                 </span>
                 <span>
-                  {isPt
-                    ? 'Aqui o assentamento falhou e as camadas se empilharam. Ninguém mora numa fenda.'
-                    : 'Here the settling failed and the layers piled up. Nobody lives in a rift.'}
+                  {tx('Aqui o assentamento falhou e as camadas se empilharam. Ninguém mora numa fenda.', 'Here the settling failed and the layers piled up. Nobody lives in a rift.')}
                 </span>
                 <span>
-                  {isPt
-                    ? 'Seu Soulmon luta e solta o especial sozinho (a energia passa de um inimigo para o outro). O botão do canto acelera a cena (1× ou 3×).'
-                    : 'Your Soulmon fights and unleashes its special by itself (energy carries over between enemies). The corner button speeds up the scene (1× or 3×).'}
+                  {tx('Seu Soulmon luta e solta o especial sozinho (a energia passa de um inimigo para o outro). O botão do canto acelera a cena (1× ou 3×).', 'Your Soulmon fights and unleashes its special by itself (energy carries over between enemies). The corner button speeds up the scene (1× or 3×).')}
                 </span>
                 <span>
-                  {isPt
-                    ? 'Pode sair da tela: a descida segue. Para chamá-lo de volta, use "Retirar da Fenda".'
-                    : 'You can leave the screen: the descent goes on. To call him back, use "Take him out of the Rift".'}
+                  {tx('Pode sair da tela: a descida segue. Para chamá-lo de volta, use "Retirar da Fenda".', 'You can leave the screen: the descent goes on. To call him back, use "Take him out of the Rift".')}
                 </span>
           </span>
         </InfoTip>
@@ -1164,7 +1155,7 @@ export function DungeonGame({ evolutionStage, demoCharacterId, petElement, skill
         )}
         <button type="button" onClick={startRun} disabled={espera > 0 || !temEnergia} style={{ ...sm2Button('primary', espera > 0 || !temEnergia), width: '100%', maxWidth: 320 }}>
           {/* Copy §4: fenda se DESCE; não se "entra" nem se "inicia run". */}
-          {isPt ? 'Descer' : 'Go down'}
+          {tx('Descer', 'Go down')}
           <EnergyCost amount={DUNGEON_ENERGY_PER_LAYER} />
         </button>
         {/* Abaixo do piso: recuperação, não punição — sem culpa, sem coração, sem Bits. Verbo RECUPERAR (a bíblia veta "descansar" sobre a criatura). */}
@@ -1176,9 +1167,7 @@ export function DungeonGame({ evolutionStage, demoCharacterId, petElement, skill
         {/* Sem energia: um convite, nunca cobrança. A energia volta com o tempo e a fome decide a velocidade (comida enche a fome). */}
         {!temEnergia && (
           <p style={phaseLine} role="status" data-dungeon-no-energy>
-            {isPt
-              ? 'Sem energia por agora. Ela volta com o tempo, mais depressa com ele bem alimentado: conclua algo do seu dia, dê a comida a ele e volte.'
-              : 'No energy for now. It returns with time, faster when he is well fed: finish something from your day, feed him, and come back.'}
+            {tx('Sem energia por agora. Ela volta com o tempo, mais depressa com ele bem alimentado: conclua algo do seu dia, dê a comida a ele e volte.', 'No energy for now. It returns with time, faster when he is well fed: finish something from your day, feed him, and come back.')}
           </p>
         )}
       </div>
@@ -1197,16 +1186,16 @@ function DungeonSummary({ isPt, resumo, capBits, statsOnly = false }: {
     { k: 'layers', n: isPt ? `Camadas limpas: ${resumo.layers}` : `Layers cleared: ${resumo.layers}` },
     { k: 'enemies', n: isPt ? `Criaturas que pararam de insistir: ${resumo.enemies}` : `Creatures that stopped holding: ${resumo.enemies}` },
     // D-62/D-80: o valor em Bits é o `BitsAmount` (moeda + número); o rótulo "Bits" fica só para leitor de tela.
-    { k: 'bits', n: <><BitsAmount value={resumo.bits} />{capBits ? (isPt ? ' (o teto diário de Bits já foi atingido)' : ' (the daily Bits cap was already reached)') : ''}</> },
+    { k: 'bits', n: <><BitsAmount value={resumo.bits} />{capBits ? tx(' (o teto diário de Bits já foi atingido)', ' (the daily Bits cap was already reached)') : ''}</> },
   ].filter(l => !statsOnly || l.k !== 'bits');
   const add = (k: string, n: string) => linhas.push({ k, n });
-  if (!statsOnly && resumo.hearts > 0) linhas.push({ k: 'hearts', n: <><RewardLine hearts={resumo.hearts} language={isPt ? 'pt-BR' : 'en-US'} size={16} />{isPt ? ' (Arquivos)' : ' (Files)'}</> });
+  if (!statsOnly && resumo.hearts > 0) linhas.push({ k: 'hearts', n: <><RewardLine hearts={resumo.hearts} language={isPt ? 'pt-BR' : 'en-US'} size={16} />{tx(' (Arquivos)', ' (Files)')}</> });
   if (!statsOnly && resumo.glitchtama > 0) add('glitchtama', isPt ? `Glitchtama: +${resumo.glitchtama} (Arquivos)` : `Glitchtama: +${resumo.glitchtama} (Files)`);
   if (!statsOnly && resumo.fragments > 0) add('fragments', isPt ? `Fragmentos do Soulsmith: +${resumo.fragments}` : `Soulsmith fragments: +${resumo.fragments}`);
   if (resumo.recordTo > resumo.recordFrom) add('record', isPt ? `Mais fundo até hoje: camada ${resumo.recordTo}` : `Deepest so far: layer ${resumo.recordTo}`);
   if (resumo.energy > 0) add('energy', isPt ? `Energia usada: ${resumo.energy}` : `Energy used: ${resumo.energy}`);
   return (
-    <ul data-dungeon-summary aria-label={isPt ? 'Resumo da descida' : 'Descent summary'} style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
+    <ul data-dungeon-summary aria-label={tx('Resumo da descida', 'Descent summary')} style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
       {linhas.map(l => <li key={l.k} className="sm2-num" style={phaseLine}>{l.n}</li>)}
     </ul>
   );

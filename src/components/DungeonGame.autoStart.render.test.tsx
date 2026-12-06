@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 /** "Entrar no Rift" (16/11/2026, pedido do dono): com `autoStart` a descida larga sozinha do ponto onde parou, sem o lobby nem 2º toque. */
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
+import { setTxLanguage } from '../utils/i18n';
 import { screen, act, cleanup } from '@testing-library/react';
 import { renderWithCss } from '../test/renderEnv';
 import { DungeonGame } from './DungeonGame';
@@ -13,6 +14,7 @@ afterEach(() => { cleanup(); vi.restoreAllMocks(); localStorage.clear(); });
 
 function montar(save: Record<string, unknown>, autoStart: boolean) {
   localStorage.setItem(STORAGE_KEYS.GAME_STATE, JSON.stringify({ energyPoints: 12, ...save }));
+  setTxLanguage('pt-BR');
   return renderWithCss(
     <GameStateProvider>
       <DungeonGame

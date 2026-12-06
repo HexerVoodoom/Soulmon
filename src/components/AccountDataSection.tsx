@@ -8,6 +8,7 @@ import { isAuthConfigured } from '../utils/auth';
 import { readLocal } from '../utils/safeStorage';
 import { STORAGE_KEYS } from '../utils/storageKeys';
 import { encerrarSessao } from '../utils/sessionReset';
+import { tx } from '../utils/i18n';
 import {
   requestExport, requestDelete, confirmDelete, downloadExport,
   type AccountFailure, type Bilingual, type DeletePlan, type DeleteRequest, type NotIncludedItem,
@@ -71,7 +72,7 @@ function NotIncluded({ items, isPt }: { items: NotIncludedItem[]; isPt: boolean 
   return (
     <div style={stackStyle}>
       <p style={{ ...sm2Text, fontWeight: 500 }}>
-        {isPt ? 'O que NÃO está aqui' : 'What is NOT here'}
+        {tx('O que NÃO está aqui', 'What is NOT here')}
       </p>
       <ul style={{ ...stackStyle, listStyle: 'none', margin: 0, padding: 0 }}>
         {items.map(item => (
@@ -89,20 +90,18 @@ function inventoryBlocks(isPt: boolean): Array<{ key: keyof DeletePlan; title: s
   return [
     {
       key: 'apaga',
-      title: isPt ? 'Some para sempre' : 'Gone for good',
-      hint: isPt ? 'Seu bichinho, seu progresso e seu perfil público.' : 'Your buddy, your progress and your public profile.',
+      title: tx('Some para sempre', 'Gone for good'),
+      hint: tx('Seu bichinho, seu progresso e seu perfil público.', 'Your buddy, your progress and your public profile.'),
     },
     {
       key: 'minimiza',
-      title: isPt ? 'Fica só o essencial' : 'Only the essentials stay',
-      hint: isPt ? 'Sai o uso (IA, anúncios); ficam os campos da compra.' : 'Usage (AI, ads) goes; the purchase fields stay.',
+      title: tx('Fica só o essencial', 'Only the essentials stay'),
+      hint: tx('Sai o uso (IA, anúncios); ficam os campos da compra.', 'Usage (AI, ads) goes; the purchase fields stay.'),
     },
     {
       key: 'sobrevive',
-      title: isPt ? 'Continua existindo' : 'Stays around',
-      hint: isPt
-        ? 'O vínculo do seu comprovante de compra: impede que um recibo vire várias contas e deixa você restaurar a compra com o mesmo e-mail.'
-        : 'The link to your purchase receipt: it stops one receipt from becoming several accounts and lets you restore the purchase with the same email.',
+      title: tx('Continua existindo', 'Stays around'),
+      hint: tx('O vínculo do seu comprovante de compra: impede que um recibo vire várias contas e deixa você restaurar a compra com o mesmo e-mail.', 'The link to your purchase receipt: it stops one receipt from becoming several accounts and lets you restore the purchase with the same email.'),
     },
   ];
 }
@@ -122,7 +121,7 @@ function Inventory({ plan, isPt }: { plan: DeletePlan; isPt: boolean }) {
               {plan[b.key].map(line => <li key={line}>{line}</li>)}
             </ul>
           ) : (
-            <p style={{ ...sm2Hint, marginTop: 4 }}>{isPt ? '— nada aqui' : '— nothing here'}</p>
+            <p style={{ ...sm2Hint, marginTop: 4 }}>{tx('— nada aqui', '— nothing here')}</p>
           )}
         </div>
       ))}
@@ -161,29 +160,19 @@ export function AccountDataSection({ language, saveId: saveIdProp, authAvailable
   const failText = (f: AccountFailure | null): string | null => {
     if (!f) return null;
     if (f.kind === 'unavailable') {
-      return pick(f.aviso, isPt) ?? (isPt
-        ? 'Esta função liga junto com o login, porque sem login não temos como saber que é você. Preferimos deixar indisponível a arriscada. Não é nada que você fez.'
-        : 'This feature turns on with sign-in, because without it we cannot be sure it is you. We’d rather leave it unavailable than risky. Nothing you did caused this.');
+      return pick(f.aviso, isPt) ?? tx('Esta função liga junto com o login, porque sem login não temos como saber que é você. Preferimos deixar indisponível a arriscada. Não é nada que você fez.', 'This feature turns on with sign-in, because without it we cannot be sure it is you. We’d rather leave it unavailable than risky. Nothing you did caused this.');
     }
     if (f.kind === 'assinatura-ativa') {
-      return pick(f.aviso, isPt) ?? (isPt
-        ? 'Sua assinatura ainda está ativa e apagar a conta não a cancela na Google. Cancele na Google Play (Pagamentos e assinaturas) e peça de novo.'
-        : 'Your subscription is still active and deleting the account does not cancel it on Google. Cancel it in Google Play (Payments & subscriptions) and ask again.');
+      return pick(f.aviso, isPt) ?? tx('Sua assinatura ainda está ativa e apagar a conta não a cancela na Google. Cancele na Google Play (Pagamentos e assinaturas) e peça de novo.', 'Your subscription is still active and deleting the account does not cancel it on Google. Cancel it in Google Play (Payments & subscriptions) and ask again.');
     }
     if (f.kind === 'expired') {
-      return isPt
-        ? 'Este pedido venceu (ele vale 15 minutos). Peça de novo e a lista volta igual.'
-        : 'This request has expired (it lasts 15 minutes). Ask again and the list comes back the same.';
+      return tx('Este pedido venceu (ele vale 15 minutos). Peça de novo e a lista volta igual.', 'This request has expired (it lasts 15 minutes). Ask again and the list comes back the same.');
     }
     if (f.kind === 'denied') {
-      return isPt
-        ? 'Entre com o e-mail desta conta para continuar.'
-        : 'Sign in with this account’s email to continue.';
+      return tx('Entre com o e-mail desta conta para continuar.', 'Sign in with this account’s email to continue.');
     }
     if (f.kind === 'network') {
-      return isPt
-        ? 'Não conseguimos falar com o servidor. Nada foi alterado — dá para tentar de novo quando a conexão voltar.'
-        : 'We could not reach the server. Nothing changed — you can try again when the connection is back.';
+      return tx('Não conseguimos falar com o servidor. Nada foi alterado — dá para tentar de novo quando a conexão voltar.', 'We could not reach the server. Nothing changed — you can try again when the connection is back.');
     }
     return isPt
       ? `O servidor respondeu ${f.status}. Nada foi alterado.`
@@ -204,7 +193,7 @@ export function AccountDataSection({ language, saveId: saveIdProp, authAvailable
     const delivered = downloadExport(res.value);
     setExportNote(delivered
       ? pick(res.value.aviso, isPt)
-      : (isPt ? 'Seus dados vieram, mas este aparelho não conseguiu salvar o arquivo.' : 'Your data arrived, but this device could not save the file.'));
+      : tx('Seus dados vieram, mas este aparelho não conseguiu salvar o arquivo.', 'Your data arrived, but this device could not save the file.'));
     setExportPhase('done');
   };
 
@@ -271,7 +260,7 @@ export function AccountDataSection({ language, saveId: saveIdProp, authAvailable
     <div style={stackStyle}>
       {temDica && (
         <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: -8 }}>
-          <InfoTip language={language} label={isPt ? 'Sobre seus dados' : 'About your data'} align="right" style={{ minHeight: 24 }}>
+          <InfoTip language={language} label={tx('Sobre seus dados', 'About your data')} align="right" style={{ minHeight: 24 }}>
             {planoAberto && inventoryBlocks(isPt).map((b, i, arr) => (
               <InfoTipSection key={b.key} title={b.title} last={!itensFora?.length && i === arr.length - 1}>{b.hint}</InfoTipSection>
             ))}
@@ -285,16 +274,14 @@ export function AccountDataSection({ language, saveId: saveIdProp, authAvailable
       {localUnavailable && (
         <Panel>
           <p style={{ ...sm2Text, fontWeight: 500 }}>
-            {isPt ? 'Ainda não disponível' : 'Not available yet'}
+            {tx('Ainda não disponível', 'Not available yet')}
           </p>
           <p id="sm-account-unavailable" style={sm2Hint}>{failText(localUnavailable)}</p>
         </Panel>
       )}
       {!localUnavailable && !saveId && (
         <p style={sm2Hint}>
-          {isPt
-            ? 'Entre com seu e-mail acima para ver e apagar o que o servidor guarda.'
-            : 'Sign in with your email above to see and erase what the server keeps.'}
+          {tx('Entre com seu e-mail acima para ver e apagar o que o servidor guarda.', 'Sign in with your email above to see and erase what the server keeps.')}
         </p>
       )}
 
@@ -310,8 +297,8 @@ export function AccountDataSection({ language, saveId: saveIdProp, authAvailable
             inerte = `muted`, por tinta, nunca alfa. */}
         <Icon name="download" size={20} tone={blocked || busy ? 'muted' : 'primary'} />
         {exportPhase === 'loading'
-          ? (isPt ? 'Preparando…' : 'Preparing…')
-          : (isPt ? 'Baixar meus dados' : 'Download my data')}
+          ? tx('Preparando…', 'Preparing…')
+          : tx('Baixar meus dados', 'Download my data')}
       </button>
 
       {/* ── APAGAR ──────────────────────────────────────────────────────── */}
@@ -324,8 +311,8 @@ export function AccountDataSection({ language, saveId: saveIdProp, authAvailable
           style={{ ...sm2Button('outline', blocked || busy), width: '100%' }}
         >
           {deletePhase === 'loading'
-            ? (isPt ? 'Montando a lista…' : 'Building the list…')
-            : (isPt ? 'Apagar minha conta' : 'Delete my account')}
+            ? tx('Montando a lista…', 'Building the list…')
+            : tx('Apagar minha conta', 'Delete my account')}
         </button>
       )}
 
@@ -347,8 +334,8 @@ export function AccountDataSection({ language, saveId: saveIdProp, authAvailable
               style={{ ...sm2Button('outline', deletePhase === 'deleting'), width: '100%' }}
             >
               {deletePhase === 'deleting'
-                ? (isPt ? 'Apagando…' : 'Erasing…')
-                : (isPt ? 'Apagar agora' : 'Erase now')}
+                ? tx('Apagando…', 'Erasing…')
+                : tx('Apagar agora', 'Erase now')}
             </button>
             {/* Voltar existe, e é QUIETO. Destacar o "cancelar" numa saída é a
                 definição de dark pattern — quem chegou até aqui decidiu. */}
@@ -358,7 +345,7 @@ export function AccountDataSection({ language, saveId: saveIdProp, authAvailable
               disabled={deletePhase === 'deleting'}
               style={{ ...sm2Button('quiet'), width: '100%' }}
             >
-              {isPt ? 'Voltar' : 'Go back'}
+              {tx('Voltar', 'Go back')}
             </button>
           </div>
         </Panel>
@@ -374,7 +361,7 @@ export function AccountDataSection({ language, saveId: saveIdProp, authAvailable
         {farewell && <p style={{ ...sm2Text, fontWeight: 500 }}>{farewell}</p>}
         {deletePhase === 'done' && (
           <button type="button" data-farewell-restart onClick={() => { try { globalThis.location?.reload(); } catch { /* sem window */ } }} style={{ ...sm2Button('outline'), width: '100%' }}>
-            {isPt ? 'Voltar ao início' : 'Back to start'}
+            {tx('Voltar ao início', 'Back to start')}
           </button>
         )}
         {(exportPhase === 'done' || deletePhase === 'done') && notIncluded && (
