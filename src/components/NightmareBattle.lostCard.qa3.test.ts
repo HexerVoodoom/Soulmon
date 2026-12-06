@@ -19,7 +19,7 @@ describe('App › Pesadelo', () => {
     const day = /const markNightmareDay = useCallback\(([\s\S]*?)\n  \}, \[setGameState\]\);/.exec(app)?.[1] ?? '';
     expect(day).toMatch(/markFought\(/);
     expect(day).not.toMatch(/setNightmareOpen\(false\)/);
-    expect(app).toMatch(/const markNightmareFought = useCallback\(\(\) => markNightmareDay\(true\)/);
+    expect(app).toMatch(/const markNightmareFought = useCallback\(\(\) => markNightmareDay\(false\)/); // S48: o ciclo de 6 acabou
     expect(app).toMatch(/const closeNightmare = useCallback\(\(\) => \{[\s\S]*?markNightmareDay\(false\);[^\n]*\n\s*setNightmareOpen\(false\);/);
   });
 });
