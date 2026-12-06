@@ -4,8 +4,6 @@ import { sm2Button } from '../form/FormKit';
 import { sceneBackground } from '../../utils/fxPackArt';
 import { GameRoot, GameHeader, phaseTitle, phaseLine, gameExitConfirm } from '../games/GameKit';
 import { BitsAmount } from '../ui/BitsAmount';
-import { ResultScreen } from '../games/ResultScreen';
-import { lotIconArt, lotIconName } from '../../utils/lotIcons';
 import { usePrefersReducedMotion } from '../ui/Viewport';
 import { getDungeonEnemySprite } from '../../utils/sprites';
 import { pickEnemy, type EnemyStage } from '../../utils/enemyRoster';
@@ -40,9 +38,10 @@ const useViewport = () => {
 };
 /** Contraste da leitura: livre claro, obstáculo escuro e dessaturado, água azulada e viva. */
 const TILE_FILTER: Record<RedilCell, string> = {
-  grass: 'brightness(1.25) saturate(1.1)', water: 'saturate(1.5) brightness(1.1) hue-rotate(-8deg)',
-  tree: 'brightness(.6) saturate(.8)', rock: 'brightness(.55) grayscale(.5)', fence: 'brightness(.6) saturate(.8)',
+  grass: 'brightness(1.3) saturate(1.15)', water: 'saturate(1.6) brightness(1.15) hue-rotate(-8deg)',
+  tree: 'brightness(.5) saturate(.6)', rock: 'brightness(.45) grayscale(.55)', fence: 'brightness(.5) saturate(.6)',
 };
+const BLOCKED_FILTER = 'brightness(.55) saturate(.6)';
 
 export function RedilGame({ language, demoCharacterId, onEarnPoints, onExit }: EarningGameProps) {
   const isPt = language === 'pt-BR';
@@ -130,11 +129,17 @@ export function RedilGame({ language, demoCharacterId, onEarnPoints, onExit }: E
         exitConfirm={started && !over ? gameExitConfirm(isPt, 'do jogo') : undefined}
       />
 
-      <p role="status" className="sm2-num" style={{ ...phaseTitle, fontSize: 16, fontWeight: 600, color: '#E6FFF8' }} data-redil-status>
+      <div role="status" className="sm2-num" data-redil-status style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 14, fontSize: 16, fontWeight: 600, color: '#E6FFF8', textShadow: '0 1px 3px #000, 0 0 6px rgba(0,0,0,.8)' }}>
         {status === 'captured'
-          ? (isPt ? `${wild.name} ficou no redil` : `${wild.name} is penned`)
-          : (isPt ? `Campo ${level} · capturas ${captures}` : `Field ${level} · captures ${captures}`)}
-      </p>
+          ? <span>{isPt ? `${wild.name} ficou no redil` : `${wild.name} is penned`}</span>
+          : (
+            <>
+              <span>{isPt ? `Campo ${level}` : `Field ${level}`}</span>
+              <span>{isPt ? 'Capturas' : 'Captures'} {captures}</span>
+              <BitsAmount value={redilBits(captures)} sign="+" />
+            </>
+          )}
+      </div>
       {status === 'captured' && (
         <p style={phaseLine} data-redil-done>{isPt ? 'Sem caminho até a borda.' : 'No way out to the edge.'}</p>
       )}
@@ -151,12 +156,16 @@ export function RedilGame({ language, demoCharacterId, onEarnPoints, onExit }: E
           return (
             <button key={i} type="button" data-redil-cell={i} data-redil-open={open ? '' : undefined} aria-label={label(i)} disabled={!open} onClick={() => press(i)}
               style={{ position: 'absolute', left: p.left, top: p.top, width: cw, height: tf, padding: 0, border: 0, background: 'none', cursor: open ? 'pointer' : 'default', touchAction: 'manipulation', overflow: 'visible', clipPath: 'none' }}>
-              <img src={exit ? saida : TILE[k]} alt="" aria-hidden="true" draggable={false} style={{ position: 'absolute', left: 0, top: -Math.round(ich * 0.04), width: cw, height: 'auto', aspectRatio: '128 / 122', display: 'block', pointerEvents: 'none', filter: TILE_FILTER[exit ? 'grass' : k] }} />
-              <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none' }}>
-                <polygon points="0,50 25,0 75,0 100,50 75,100 25,100" fill="none" stroke={open ? 'rgba(233,245,242,.95)' : exit ? 'rgba(255,214,120,.95)' : 'rgba(233,245,242,.35)'} strokeWidth={open || exit ? 3 : 2} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
-              </svg>
-              {board.blocks.includes(i) && <img src={bloqueio} alt="" aria-hidden="true" draggable={false} style={{ position: 'absolute', left: '8%', top: '-30%', width: '84%', height: 'auto', pointerEvents: 'none' }} />}
-              {i === board.wild && <img src={wild.sprite} alt="" aria-hidden="true" draggable={false} style={{ position: 'absolute', left: Math.round((cw - wildSize) / 2), top: Math.round(tf * 0.9 - wildSize), width: wildSize, height: wildSize, objectFit: 'contain', pointerEvents: 'none', filter: 'drop-shadow(0 3px 2px rgba(0,0,0,.55))' }} />}
+              <div style={{ position: 'absolute', inset: 0, transform: 'scale(.92)', transformOrigin: '50% 45%', pointerEvents: 'none' }}>
+                <img src={exit ? saida : TILE[k]} alt="" aria-hidden="true" draggable={false} style={{ position: 'absolute', left: 0, top: -Math.round(ich * 0.04), width: cw, height: 'auto', aspectRatio: '128 / 122', display: 'block', filter: board.blocks.includes(i) ? BLOCKED_FILTER : TILE_FILTER[exit ? 'grass' : k] }} />
+                {(open || exit) && (
+                  <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}>
+                    <polygon points="0,50 25,0 75,0 100,50 75,100 25,100" fill="none" stroke={exit ? 'rgba(255,205,90,1)' : 'rgba(233,245,242,.85)'} strokeWidth={exit ? 3 : 1.5} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+                  </svg>
+                )}
+              </div>
+              {board.blocks.includes(i) && <img src={bloqueio} alt="" aria-hidden="true" draggable={false} style={{ position: 'absolute', left: '-4%', top: '-62%', width: '108%', height: 'auto', pointerEvents: 'none', filter: 'drop-shadow(0 2px 2px rgba(0,0,0,.7))' }} />}
+              {i === board.wild && <img src={wild.sprite} alt="" aria-hidden="true" draggable={false} style={{ position: 'absolute', left: Math.round((cw - wildSize) / 2), top: Math.round(tf * 0.9 - wildSize), width: wildSize, height: wildSize, objectFit: 'contain', pointerEvents: 'none', filter: 'drop-shadow(0 0 3px #000) drop-shadow(0 3px 2px rgba(0,0,0,.6))' }} />}
             </button>
           );
         })}
@@ -165,24 +174,27 @@ export function RedilGame({ language, demoCharacterId, onEarnPoints, onExit }: E
       </div>
 
       {over && (
-        <ResultScreen
-          playAgainIcon={lotIconName('jogos', 'mente')} playAgainArt={lotIconArt('jogos', 'mente')}
-          language={language}
-          outcome={captures > 0 ? 'win' : 'calm'}
-          bannerKind="complete"
-          gameName={title}
-          title={isPt ? 'O selvagem foi embora' : 'The wild one got away'}
-          line={isPt ? 'Cada campo ensina o próximo.' : 'Every field teaches the next.'}
-          hero={{ label: isPt ? 'Capturas' : 'Captures', value: captures }}
-          strip={[{ key: 'level', label: isPt ? 'Campo' : 'Field', value: level }]}
-          ledger={[{ key: 'bits', kind: 'bits', value: earned }]}
-          petSrc={wild.sprite}
-          playAgainLabel={isPt ? 'Jogar de novo' : 'Play again'}
-          againAttrs={{ 'data-redil-again': true }}
-          onPlayAgain={again}
-          homeLabel={isPt ? 'Sair' : 'Exit'}
-          onHome={onExit}
-        />
+        <div data-redil-end style={{ position: 'fixed', inset: 0, zIndex: 20, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'space-between', padding: '24px 16px max(16px, env(safe-area-inset-bottom))', background: 'rgba(6,23,26,.96)', boxSizing: 'border-box' }}>
+          <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 14, width: '100%', maxWidth: 320 }}>
+            <h2 style={{ margin: 0, fontSize: 22, fontWeight: 700, color: '#E6FFF8', textAlign: 'center' }}>{isPt ? 'O selvagem foi embora' : 'The wild one got away'}</h2>
+            <img src={wild.sprite} alt="" aria-hidden="true" draggable={false} style={{ width: 'min(60%, 180px)', height: 'auto', aspectRatio: '1 / 1', objectFit: 'contain', imageRendering: 'pixelated' }} />
+            <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 8, fontSize: 16, color: '#E6FFF8' }}>
+              {[
+                [isPt ? 'Capturas' : 'Captures', <span key="c" className="sm2-num">{captures}</span>],
+                [isPt ? 'Campo' : 'Field', <span key="f" className="sm2-num">{level}</span>],
+                [isPt ? 'Bloqueios' : 'Blocks', <span key="b" className="sm2-num">{board.blocks.length}</span>],
+                [isPt ? 'Recompensa' : 'Reward', <BitsAmount key="r" value={earned} sign="+" />],
+              ].map(([l, v], n) => (
+                <div key={n} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '6px 4px', borderBottom: '1px solid rgba(200,150,80,.3)' }}><span>{l}</span>{v}</div>
+              ))}
+            </div>
+            <p style={{ ...phaseLine, margin: 0, color: '#E6FFF8', opacity: .8 }}>{isPt ? 'Cada campo ensina o próximo.' : 'Every field teaches the next.'}</p>
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: '100%', maxWidth: 320 }}>
+            <button type="button" onClick={again} data-redil-again style={{ ...sm2Button('primary'), width: '100%' }}>{isPt ? 'Jogar de novo' : 'Play again'}</button>
+            <button type="button" onClick={onExit} style={{ ...sm2Button('outline'), width: '100%' }}>{isPt ? 'Sair' : 'Exit'}</button>
+          </div>
+        </div>
       )}
 
       {!over && (
@@ -193,8 +205,8 @@ export function RedilGame({ language, demoCharacterId, onEarnPoints, onExit }: E
               <button type="button" onClick={next} style={{ ...sm2Button('primary'), flex: 1, minWidth: 0, padding: '0 8px' }} data-redil-next>{isPt ? 'Próximo campo' : 'Next field'}</button>
             </>
           ) : (
-            <p style={{ ...phaseLine, margin: 0, flex: 1, textAlign: 'center', fontSize: 14, color: '#E6FFF8' }}>
-              {isPt ? 'Bloqueios usados' : 'Blocks used'}: {board.blocks.length} · <BitsAmount value={redilBits(captures)} sign="+" />
+            <p style={{ ...phaseLine, margin: 0, flex: 1, textAlign: 'center', fontSize: 16, fontWeight: 600, color: '#E6FFF8', textShadow: '0 1px 3px #000' }}>
+              {isPt ? 'Bloqueios' : 'Blocks'}: {board.blocks.length}
             </p>
           )}
         </div>
