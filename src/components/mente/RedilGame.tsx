@@ -37,11 +37,8 @@ const useViewport = () => {
   return vp;
 };
 /** Contraste da leitura: livre claro, obstáculo escuro e dessaturado, água azulada e viva. */
-const TILE_FILTER: Record<RedilCell, string> = {
-  grass: 'brightness(1.3) saturate(1.15)', water: 'saturate(1.6) brightness(1.15) hue-rotate(-8deg)',
-  tree: 'brightness(.5) saturate(.6)', rock: 'brightness(.45) grayscale(.55)', fence: 'brightness(.5) saturate(.6)',
-};
-const BLOCKED_FILTER = 'brightness(.55) saturate(.6)';
+const TILE_FILTER: Record<RedilCell, string> = { grass: 'none', water: 'none', tree: 'none', rock: 'none', fence: 'none' }; // arte v2: o valor vem da própria arte
+const BLOCKED_FILTER = 'none';
 
 export function RedilGame({ language, demoCharacterId, onEarnPoints, onExit }: EarningGameProps) {
   const isPt = language === 'pt-BR';
@@ -157,14 +154,13 @@ export function RedilGame({ language, demoCharacterId, onEarnPoints, onExit }: E
             <button key={i} type="button" data-redil-cell={i} data-redil-open={open ? '' : undefined} aria-label={label(i)} disabled={!open} onClick={() => press(i)}
               style={{ position: 'absolute', left: p.left, top: p.top, width: cw, height: tf, padding: 0, border: 0, background: 'none', cursor: open ? 'pointer' : 'default', touchAction: 'manipulation', overflow: 'visible', clipPath: 'none' }}>
               <div style={{ position: 'absolute', inset: 0, transform: 'scale(.92)', transformOrigin: '50% 45%', pointerEvents: 'none' }}>
-                <img src={exit ? saida : TILE[k]} alt="" aria-hidden="true" draggable={false} style={{ position: 'absolute', left: 0, top: -Math.round(ich * 0.04), width: cw, height: 'auto', aspectRatio: '128 / 122', display: 'block', filter: board.blocks.includes(i) ? BLOCKED_FILTER : TILE_FILTER[exit ? 'grass' : k] }} />
+                <img src={board.blocks.includes(i) ? bloqueio : exit ? saida : TILE[k]} alt="" aria-hidden="true" draggable={false} style={{ position: 'absolute', left: 0, top: -Math.round(ich * 0.04), width: cw, height: 'auto', aspectRatio: '128 / 122', display: 'block', filter: board.blocks.includes(i) ? BLOCKED_FILTER : TILE_FILTER[exit ? 'grass' : k] }} />
                 {(open || exit) && (
                   <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}>
                     <polygon points="0,50 25,0 75,0 100,50 75,100 25,100" fill="none" stroke={exit ? 'rgba(255,205,90,1)' : 'rgba(233,245,242,.85)'} strokeWidth={exit ? 3 : 1.5} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
                   </svg>
                 )}
               </div>
-              {board.blocks.includes(i) && <img src={bloqueio} alt="" aria-hidden="true" draggable={false} style={{ position: 'absolute', left: '-4%', top: '-62%', width: '108%', height: 'auto', pointerEvents: 'none', filter: 'brightness(1.6) contrast(1.1) drop-shadow(0 0 2px #000) drop-shadow(0 2px 2px rgba(0,0,0,.7))' }} />}
               {i === board.wild && <img src={wild.sprite} alt="" aria-hidden="true" draggable={false} style={{ position: 'absolute', left: Math.round((cw - wildSize) / 2), top: Math.round(tf * 0.9 - wildSize), width: wildSize, height: wildSize, objectFit: 'contain', pointerEvents: 'none', filter: 'drop-shadow(0 0 3px #000) drop-shadow(0 3px 2px rgba(0,0,0,.6))' }} />}
             </button>
           );
