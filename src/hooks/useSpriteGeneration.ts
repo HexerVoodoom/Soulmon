@@ -25,6 +25,7 @@ import { creatureFormId } from '../utils/oracle/base';
 import type { CreatureStage } from '../utils/oracle';
 import { requestSprite, SpriteGenError } from '../utils/spriteGen';
 import { runSpriteBatch } from '../utils/spriteRunner';
+import { contaComoFalhaDoCristal, cristalPodeTentar } from '../utils/evolutionCrystal';
 import {
   autoTuneDue, canManualRetry, displaySprite, recordFailure, recordSprite, tuneVisor,
   emptySpriteLibrary, type SpriteEntry, type SpriteLibrary,
@@ -218,7 +219,7 @@ export function useSpriteGeneration(args: UseSpriteGenerationArgs): SpriteGenera
         onFailure: (formId, kind) => {
           setGenerating(prev => prev.filter(id => id !== formId));
           argsRef.current.updateLibrary(prev => recordFailure(prev, formId, kind, { manual: opts.manual }));
-          if (cristalDe && formId === cristalDe) proximaCristal = argsRef.current.onCrystalFailure?.(formId, kind) ?? null;
+          if (cristalDe && formId === cristalDe && contaComoFalhaDoCristal(kind)) proximaCristal = argsRef.current.onCrystalFailure?.(formId, kind) ?? null;
         },
         isCancelled: () => !opts.regenerate && argsRef.current.busy,
       }).then(res => res.failed.length > 0, () => true).then(falhou => {
@@ -334,9 +335,9 @@ export function useSpriteGeneration(args: UseSpriteGenerationArgs): SpriteGenera
       if (running.current || a.busy || !a.enabled) return;
       // Cristal em espera (falhas seguidas): reagenda para o momento permitido em vez de insistir (10 min entre tentativas, persistido).
       const quando = a.crystalRetryAt;
-      if (a.trigger.crystalFormId && quando && Date.now() < quando) {
+      if (a.trigger.crystalFormId && !cristalPodeTentar({ next: quando }, Date.now())) {
         if (reavaliarTimer.current !== null) window.clearTimeout(reavaliarTimer.current);
-        reavaliarTimer.current = window.setTimeout(() => { reavaliarTimer.current = null; setReavaliar(n => n + 1); }, quando - Date.now());
+        reavaliarTimer.current = window.setTimeout(() => { reavaliarTimer.current = null; setReavaliar(n => n + 1); }, (quando ?? 0) - Date.now());
         return;
       }
       const input: SpriteTriggerInput = { ...a.trigger, library: a.library };

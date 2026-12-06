@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   activeCrystal, crystalBlocksLot, crystalPhase, crystalRefusalText, sanitizeCrystal, startCrystal,
-  CRYSTAL_ATTEMPT_TIMEOUT_MS, CRYSTAL_BLOCKED_LOTS, CRYSTAL_RETRY_EVERY_MS, cristalPodeTentar, registrarFalhaCristal,
+  CRYSTAL_ATTEMPT_TIMEOUT_MS, CRYSTAL_BLOCKED_LOTS, CRYSTAL_RETRY_EVERY_MS, contaComoFalhaDoCristal, cristalPodeTentar, registrarFalhaCristal,
 } from './evolutionCrystal';
 import { emptySpriteLibrary, recordFailure, recordSprite } from './spriteLibrary';
 import { spriteBatch } from './spriteTrigger';
@@ -141,5 +141,17 @@ describe('chave congelada do cristal (REGISTRO §404)', () => {
     expect(sanitizeCrystal({ ...c, key: 'champion-harmony' })?.key).toBeUndefined();
     expect(sanitizeCrystal({ ...c, key: 'x@../../y' })?.key).toBeUndefined();
     expect(sanitizeCrystal({ ...c, key: undefined })?.key).toBeUndefined();
+  });
+});
+
+describe('contaComoFalhaDoCristal / cristalPodeTentar', () => {
+  it('offline (nem chegou ao servidor) não conta; o resto conta', () => {
+    expect(contaComoFalhaDoCristal('offline')).toBe(false);
+    for (const k of ['error', 'budget', 'daily-limit', 'auth']) expect(contaComoFalhaDoCristal(k)).toBe(true);
+  });
+  it('sem next pode; com next no futuro não; depois dele pode', () => {
+    expect(cristalPodeTentar({}, 1000)).toBe(true);
+    expect(cristalPodeTentar({ next: 2000 }, 1000)).toBe(false);
+    expect(cristalPodeTentar({ next: 2000 }, 2000)).toBe(true);
   });
 });

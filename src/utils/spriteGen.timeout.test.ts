@@ -9,11 +9,11 @@ vi.mock('./aiClient', () => ({
 import { requestSprite, SpriteGenError } from './spriteGen';
 
 describe('requestSprite — pedido pendurado', () => {
-  it('aborta no teto e vira falha "offline" (status 0), sem ficar pendurado', async () => {
+  it('aborta no teto e vira falha de DEMORA (408, conta no cristal), sem ficar pendurado', async () => {
     const t0 = Date.now();
     const err = await requestSprite('p', { formId: 'mega-power', timeoutMs: 30 }).catch(e => e);
     expect(err).toBeInstanceOf(SpriteGenError);
-    expect(err.status).toBe(0);
+    expect(err.status).toBe(408);
     expect(Date.now() - t0).toBeLessThan(2000);
   });
   it('o sinal do chamador também aborta', async () => {

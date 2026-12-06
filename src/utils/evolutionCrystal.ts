@@ -68,7 +68,10 @@ export function registrarFalhaCristal(c: EvolutionCrystal, now: number): Crystal
 }
 
 /** Já pode gerar agora? Sem `next` (cristal novo/save antigo) = sim. */
-export const cristalPodeTentar = (c: EvolutionCrystal, now: number): boolean => !(c.next && now < c.next);
+export const cristalPodeTentar = (c: Pick<EvolutionCrystal, 'next'>, now: number): boolean => !(c.next && now < c.next);
+
+/** Falha de rede que nem chegou ao servidor (`offline`) não é "demora": não conta para o aviso nem para a espera de 10 min. */
+export const contaComoFalhaDoCristal = (kind: string): boolean => kind !== 'offline';
 
 /** Os prédios fechados enquanto ele está no cristal (`area.lote`). */
 export const CRYSTAL_BLOCKED_LOTS: readonly string[] = [
