@@ -1,6 +1,7 @@
 import { Icon } from './ui/Icon';
 import { sm2Button, sm2Text } from './form/FormKit';
 import { RitualDialog, SpriteGlass } from './ritual/RitualKit';
+import { tx } from '../utils/i18n';
 
 interface FirstTaskCompletedPopupProps {
   isOpen: boolean;
@@ -40,13 +41,13 @@ export function FirstTaskCompletedPopup({
 
   return (
     <RitualDialog
-      label={isPt ? 'Primeira tarefa feita!' : 'First task done!'}
+      label={tx('Primeira tarefa feita!', 'First task done!')}
       onClose={onClose}
       zIndex={300}
       maxWidth={340}
-      closeLabel={isPt ? 'Fechar' : 'Close'}
+      closeLabel={tx('Fechar', 'Close')}
       closeLast
-      cristal={{ title: isPt ? 'Primeira tarefa feita!' : 'First task done!' }}
+      cristal={{ title: tx('Primeira tarefa feita!', 'First task done!') }}
       style={{ textAlign: 'center', alignItems: 'center' }}
     >
       <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 12 }}>
@@ -55,13 +56,11 @@ export function FirstTaskCompletedPopup({
         <Icon name="eco" size={32} fill={0} tone="primary" />
       </div>
       <p style={{ ...sm2Text, margin: 0 }}>
-        {isPt
-          ? 'Seu Soulmon cresceu um pouquinho agora. Uma coisa de cada vez, no seu ritmo.'
-          : 'It grew a little just now. One thing at a time, at your pace.'}
+        {tx('Seu Soulmon cresceu um pouquinho agora. Uma coisa de cada vez, no seu ritmo.', 'It grew a little just now. One thing at a time, at your pace.')}
       </p>
       {/* `autoFocus`: o foco entra no diálogo ao abrir (antes ficava no BODY até o 1º Tab; QA L05-09). */}
       <button type="button" autoFocus onClick={onClose} style={{ ...sm2Button('primary', false, 'lg'), width: '100%' }}>
-        {isPt ? 'Entendi' : 'Got it'}
+        {tx('Entendi', 'Got it')}
       </button>
     </RitualDialog>
   );

@@ -4,7 +4,8 @@
  * respondido (abrir a carta já a marca como lida); e o cartão de convite esconde "Deletar" enquanto houver "Recusar".
  */
 import { describe, it, expect, afterEach, beforeEach } from 'vitest';
-import { render, cleanup, fireEvent } from '@testing-library/react';
+import { cleanup, fireEvent } from '@testing-library/react';
+import { render } from '../test/renderTx';
 import { MailboxSheet } from './MailboxSheet';
 import { deletableRead, type MailItem } from '../utils/mensageiro';
 

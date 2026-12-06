@@ -65,7 +65,7 @@ const ALVOS: Array<{ rx: RegExp; onde: string }> = [
 const NAO_E_FRASE = /^[a-z0-9_.\-/#]+$|^https?:|^[A-Z_]+$|^\d/;
 
 /** A linha (ou a vizinha) escolhe por idioma? */
-const ESCOLHE_IDIOMA = /\bisPt\b|\blanguage\s*===|\bpt-BR\b|\bt\(/;
+const ESCOLHE_IDIOMA = /\bisPt\b|\blanguage\s*===|\bpt-BR\b|\bt\(|\btx\(/;
 
 function arquivos(dir: string, saida: string[] = []): string[] {
   let entradas: string[];

@@ -2,7 +2,7 @@ import { isDesktopStore } from '../utils/desktopStore';
 import { ModalSheet, sm2Hint } from './form/FormKit';
 import { emphasizeSoulFragment } from './ui/SoulFragmentTerm';
 import { FOOD_LIMIT_PER_HOUR } from '../utils/careRules';
-import { Language } from '../utils/i18n';
+import { Language, tx } from '../utils/i18n';
 import {
   HABIT_MILESTONES,
   CONSTANCY_WINDOW_DAYS,
@@ -287,7 +287,7 @@ export function HelpModal({ isOpen, onClose, language }: HelpModalProps) {
       fundoVazio
       onClose={onClose}
       language={language}
-      title={isPt ? 'Glossário' : 'Glossary'}
+      title={tx('Glossário', 'Glossary')}
       maxWidth={520}
     >
       <div className="sm2-nova-corpo">
@@ -296,9 +296,7 @@ export function HelpModal({ isOpen, onClose, language }: HelpModalProps) {
           akasha") que a mera ADJACÊNCIA entre ficha da criatura e respostas
           da pessoa ensina (§6 da bíblia). */}
       <p style={sm2Hint}>
-        {isPt
-          ? 'O que cada palavra da tela quer dizer. O Soulmon tem um universo próprio: estes são os nomes dele, e nenhum deles descreve você.'
-          : 'What each word on screen means. Soulmon has a world of its own: these are its names, and none of them describe you.'}
+        {tx('O que cada palavra da tela quer dizer. O Soulmon tem um universo próprio: estes são os nomes dele, e nenhum deles descreve você.', 'What each word on screen means. Soulmon has a world of its own: these are its names, and none of them describe you.')}
       </p>
 
       {/* Canvas Conta (`GuiaGlossario.dc.html`, CONTA-16): `dl` com `dt`

@@ -5,7 +5,8 @@
  * aparelho é provada por captura; aqui ficam as peças que a sustentam.
  */
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render, cleanup, fireEvent, act } from '@testing-library/react';
+import { cleanup, fireEvent, act } from '@testing-library/react';
+import { render } from '../../test/renderTx';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { LoadingComDicas, LIMIAR_DICAS_MS, resetarLoadingComDicas } from './LoadingComDicas';

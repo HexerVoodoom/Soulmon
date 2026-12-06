@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 /** §288: convite de amizade com Aceitar/Recusar, e carta global com o mini-tutorial do widget (2 quadros, com fallback em código). */
 import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
-import { render, cleanup, fireEvent, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, waitFor } from '@testing-library/react';
+import { render } from '../test/renderTx';
 import { MailboxSheet } from './MailboxSheet';
 import type { MailItem } from '../utils/mensageiro';
 

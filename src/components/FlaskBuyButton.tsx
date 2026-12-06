@@ -5,6 +5,7 @@ import { CreditIcon } from './ui/CreditIcon';
 import { ITEM_ART } from '../utils/itemArt';
 import { FLASK_KEY, FLASK_PRICE } from '../utils/potionCosts';
 import type { Language } from '../utils/i18n';
+import { tx } from '../utils/i18n';
 
 /**
  * Comprar Frasco de Alma (dono, 02/12/2026): só o ícone do frasco, "x60" e o diamante dos Créditos, sem texto. O toque abre a MESMA
@@ -23,7 +24,7 @@ export function FlaskBuyButton({ language, onBuy }: { language: Language; onBuy:
         <span className="sm2-num">x{FLASK_PRICE}</span>
         <CreditIcon size={20} />
       </button>
-      <ConfirmDialog isOpen={ask} language={language} title={isPt ? 'Frasco de Alma' : 'Soul Flask'}
+      <ConfirmDialog isOpen={ask} language={language} title={tx('Frasco de Alma', 'Soul Flask')}
         message={isPt ? `Comprar 1 Frasco de Alma por ${FLASK_PRICE} Créditos?` : `Buy 1 Soul Flask for ${FLASK_PRICE} Credits?`}
         onClose={() => setAsk(false)}
         onConfirm={() => { setAsk(false); if (buying) return; setBuying(true); void onBuy().finally(() => setBuying(false)); }} />
