@@ -2,7 +2,7 @@
 
 **Objetivo da área:** a Home como lista do dia. Hábitos e tarefas com nível de catálogo, o Passeio (Stroll) como tarefa da Home, as sugestões de fim de semana e o sono com o sonho da noite.
 
-## Estado (tudo na main, nenhum PR aberto)
+## Estado (na main; #1606 com auto-merge)
 | PR | O que entrou |
 |---|---|
 | #1573 | hábitos PR1 (pop-ups centrais, Excluir com confirmação), Começar o dia, Stroll como tarefa one-shot na Home |
@@ -12,12 +12,17 @@
 | #1582 | S48: resultado do sono |
 | #1585 | DreamScene: sonho em tela cheia (S47), com × e Escape, no mesmo slot `nightmare` do Pesadelo |
 | #1586 | docs `SKINS-HOME.md`: obtenção decidida e expiração |
+| #1596 | hábitos PR3: `levels[n].meta`, linha "LV2 · 5.000 passos", `stepGoal` só sobe |
+| #1599 | PR6 servidor do dia atípico: `_diaAtipico.js`, `clampDiaAtipico` no `save.js`, paridade com `src/utils/diaAtipico.ts`. NO AR em 07/12 (`diaAtipico` no bundle de produção) |
+| #1602 | PR3b valor feito: `HabitRhythm.valores`, `ValorFeitoModal` (fila `valorFeito`), `clampHabitValores` + paridade, `diasSeguidosAbaixoDaMeta(meta)` |
+| #1606 | PR5 dia atípico no cliente: `DiaAtipicoModal` (fila `diaAtipico`), proteção na virada (ileso e `poupou` sem gastar escudo, `protectDaySemGastar`), `pts` no medidor sob o teto, lembrete de dormir web trocado pela pergunta (silencioso, `diaAtipicoCopy`), usos em Configurações |
 
-## Pendências reais (nada iniciado)
-- **PR3, meta por nível:** `levels[n].meta` no catálogo estático (tabela da `docs/design/habitos/SPEC-v5` §2), linha "LV2 · 5.000 passos" e a proposta de `stepGoal`.
-- **PR3b, valor feito no check:** `HabitRhythm.valores`, `ValorFeitoModal`, clamp no servidor com teste de paridade. Coordenar com o auto-check de `tarefaLink.ts` (`steps.today`).
-- **PR6, servidor (dia atípico):** `_diaAtipico.js`, `clampDiaAtipico`, teste de paridade e checagem de delta em evolutionPoints/foodInventory. **Tem que estar em produção antes do PR5.**
-- **PR5, cliente:** depende do PR6 no ar.
+## Pendências reais
+- **PR5b, comida neutra do dia atípico:** item novo sem categoria e sem atributo (SPEC-v5 §4.3) = arte (fila `docs/ASSETS-A-GERAR.md`), nome, inventário e chave aceita pelo servidor. Não iniciado.
+- **Push do dia atípico no worker/alarme nativo:** hoje só o poll web troca o lembrete pela pergunta; o worker não sabe o que foi marcado e é deploy manual.
+- **Delta de crédito:** o servidor não limita `evolutionPoints`/`foodInventory` em nenhum caminho (pendência de economia, corpo do #1599).
+- **Dia atípico depois da meia-noite:** o pop-up só abre do lembrete de dormir até 23:59 (dia LOCAL, `localIsoDay`, a mesma chave da virada). Quem abre de madrugada não vê; decisão de engenharia, rever com o dono se fizer falta.
+- `proposito-refletir-valores` e `criatividade-escrita-livre`: `target` ainda fala frequência/minutos -> alinhar no PR4. Desmarcar com valor 0 não existe. `hydrateRhythm` descarta `lastShieldAt` (pré-existente).
 - **PR4, jornal LV3:** BLOQUEADO pela compliance (CVV 188). Só com o OK do dono e o parecer.
 - **Sugestões de fim de semana:** o dono ainda não aprovou as 8 sugestões, nem o mapeamento de categoria por chip, nem o toast "Agora você está no LV{n}." (que está fora do COPY-v2).
 - **"Criar outra?":** depois de salvar, o convite de fim de semana reabre em `mode="more"` com o mesmo id `weekendInvite` (`docs/FILA-DE-MODAIS.md`). Falta validar o fluxo no aparelho e a copy com o dono.
@@ -27,6 +32,7 @@
 - Textos: só `tx('pt','en')` com literais (contrato `i18nKeys`). Campo de catálogo PT/EN usa `pick(item, 'campo')`. Nos testes, `setTxLanguage(language)` antes de renderizar.
 - CSS só em `src/index.css`, e tamanho de fonte nunca inline (`ds.regua`).
 - Tarefa derivada do Stroll: id com prefixo `stroll:`. Concluir passa por `concluirPasseio`, nunca por `setHoldDone`.
+- Dia atípico: "ileso" NÃO zera perda de corações (linha vermelha #17 da virada: nenhum perdão novo sem a decisão D4); só protege os hábitos.
 - Convite de nível: no máximo 1 por dia, com janela de 21 dias para subir e de 7 dias para descer. Dia perdoado (escudo ou ausência) não conta.
 - Sem force-push: cada rebase vira uma branch nova e um PR novo. Conflito no REGISTRO: manter as duas entradas. Ao editar arquivo por script no Windows, manter LF (CRLF quebra contratos que leem a fonte).
 
