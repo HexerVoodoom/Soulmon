@@ -303,6 +303,8 @@ import { uncompleteTask, uncompleteBlock, uncompleteBlockText } from './utils/ta
 import { markTaskChecked, grantReliefFood, countHauntedMission, settleTaskCompletion } from './utils/taskCompletionPay';
 import { applyHabitCompletion, withHabitCompletion, ACTIVITY_LOG_CAP, valorDoCheck } from './utils/habitCompletionPay';
 import { ValorFeitoModal } from './components/ValorFeitoModal';
+import { DiaAtipicoModal } from './components/DiaAtipicoModal';
+import { deveOferecerDiaAtipico, registrarDiaAtipico, usosNaSemana, DIA_ATIPICO_POR_SEMANA } from './utils/diaAtipico';
 import type { MetaNivel } from './types/activityCatalog';
 import { registrarDiaComTarefa, concederTodosFundador, fundadorPendentes, marcarFundadorAvisados } from './utils/fundador';
 import { aplicarEarlyAccess, assinarEarlyAccess, earlyAccessPendentes, marcarEarlyAccessAvisados } from './utils/earlyAccess';
@@ -2694,6 +2696,19 @@ export default function App() {
   const weekendEligible = shouldShowWeekendInvite({ active: hasCompletedOnboarding && hasCompletedTutorial, demo, todayIso: playerDayIso(new Date(), gameState.playerDayTz), grants: gameState.grants })
     && currentView === 'home' && !showIntro;
   useEffect(() => { if (weekendEligible) setWeekendOpen(true); }, [weekendEligible]);
+  /* Dia atípico (SPEC-v5 §4.2): no lembrete de dormir, sem nada marcado e com uso na semana. "Agora não" adia nesta abertura sem gastar uso. */
+  const [atipicoAberto, setAtipicoAberto] = useState(false);
+  const [atipicoAdiado, setAtipicoAdiado] = useState(false);
+  const agoraAtipico = new Date();
+  // Dia LOCAL do aparelho (sem âncora): a mesma chave que a virada lê em `dailyReset.ts`.
+  const diaAtipicoHoje = playerDayIso(agoraAtipico, undefined);
+  const nadaMarcadoHoje = !gameState.activities.some(a => a.completedToday || a.steps?.some(st => st.completed)) && !gameState.tasks.some(t => t.completed);
+  const atipicoElegivel = !demo && !atipicoAdiado && currentView === 'home' && !showIntro && deveOferecerDiaAtipico({
+    lista: gameState.diaAtipico ?? [], day: diaAtipicoHoje, nadaMarcado: nadaMarcadoHoje,
+    inicioJanela: gameState.rest?.window?.start ?? null, minutosAgora: agoraAtipico.getHours() * 60 + agoraAtipico.getMinutes(),
+  });
+  useEffect(() => { if (atipicoElegivel) setAtipicoAberto(true); }, [atipicoElegivel]);
+  const fecharAtipico = () => { setAtipicoAberto(false); setAtipicoAdiado(true); };
   /* A intro do prédio na 1ª visita (29/11/2026, `utils/areaIntro.ts`). */
   const areaIntroPendente = pendingAreaIntro(currentView, gameState.areaIntrosSeen);
   const presentation = usePresentationQueue({
@@ -2705,6 +2720,7 @@ export default function App() {
       homeCoach: coach !== null || coachElegivel, // pronto no MESMO render: um popup (ex.: Fundador) não entra na frente
       triage: Boolean(triageTasks),
       valorFeito: valorFeito !== null,
+      diaAtipico: atipicoAberto,
       dungeonReturn: dungeonReturnSummary !== null,
       feiraEvento: feiraEvento !== null || feiraLoja !== null,
       levelUp: levelUpOpen,
@@ -2811,6 +2827,7 @@ export default function App() {
         case 'homeCoach': encerrarCoach(); break;
         case 'triage': setTriageTasks(null); break;
         case 'valorFeito': setValorFeito(null); break;
+        case 'diaAtipico': fecharAtipico(); break;
         case 'dungeonReturn': setDungeonReturnSummary(null); break;
         case 'feiraEvento': setFeiraEvento(null); setFeiraLoja(null); break;
         case 'levelUp': setLevelUpShown(null); break;
@@ -9986,6 +10003,7 @@ export default function App() {
             <Suspense fallback={<ScreenSkeleton language={language} />}><SettingsPage
               /* PASSOS dentro de "Seu ritmo" (dono, 30/11/2026): preferência de privacidade (ligar/desligar um sensor).
                  Some sem sensor; quem disse "agora não" continua vendo o cartão aqui. */
+              diaAtipicoRestam={Math.max(0, DIA_ATIPICO_POR_SEMANA - usosNaSemana(gameState.diaAtipico ?? [], diaAtipicoHoje))}
               steps={shouldShowStepsSettingsEntry(stepsAvailable) ? (
                 <div ref={mostrarCartaoDePassos} data-steps-settings="">
                   <Suspense fallback={null}><StepsCard
@@ -10710,6 +10728,7 @@ export default function App() {
           healthPoints={gameState.healthPoints}
           maxHealthPoints={gameState.maxHealthPoints}
           completedSteps={dailyDone}
+          diaAtipicoDisponivel={nadaMarcadoHoje && !(gameState.diaAtipico ?? []).some(e => e.day === diaAtipicoHoje) && usosNaSemana(gameState.diaAtipico ?? [], diaAtipicoHoje) < DIA_ATIPICO_POR_SEMANA}
           /* A meta é min(cadastradas, requisito do estágio) — a MESMA de
              computeDailyReset, e por isso vem de `dailyGoalFor` em vez de uma
              cópia da fórmula. Passar o requisito puro fazia as notificações
@@ -10947,6 +10966,18 @@ export default function App() {
       )}
 
       {/* "Quanto você fez?" (SPEC-v5 §3b): só pelo "Ajustar" do toast do check. */}
+      {interstitial === 'diaAtipico' && atipicoAberto && (
+        <PresentationSlot id="diaAtipico" onFail={() => presentation.fail('diaAtipico')} fallback={<ScreenSkeleton language={language} variant="overlay" />}>
+          <DiaAtipicoModal language={language} onClose={fecharAtipico}
+            onAnswer={(sim, esc) => {
+              // `poupou` depende de haver ALGUM escudo agora; calculado fora do setState para a frase da resposta.
+              const temEscudo = Object.values(gameState.habitRhythms ?? {}).some(r => (r?.shields ?? 0) > 0);
+              const nova = registrarDiaAtipico(gameState.diaAtipico ?? [], { day: diaAtipicoHoje, sim, esc, temEscudo }, Date.now());
+              setGameState(prev => ({ ...prev, diaAtipico: registrarDiaAtipico(prev.diaAtipico ?? [], { day: diaAtipicoHoje, sim, esc, temEscudo }, Date.now()) }));
+              return { poupou: nova.some(e => e.day === diaAtipicoHoje && e.poupou === true) };
+            }} />
+        </PresentationSlot>
+      )}
       {interstitial === 'valorFeito' && valorFeito && (
         <PresentationSlot id="valorFeito" onFail={() => presentation.fail('valorFeito')} fallback={<ScreenSkeleton language={language} variant="overlay" />}>
           <ValorFeitoModal language={language} valor={valorFeito.valor} meta={valorFeito.meta}

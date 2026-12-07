@@ -63,6 +63,18 @@ export function sleepReminderCopy(petName, language) {
   };
 }
 
+/** Dia atípico (SPEC-v5 §4.1/§8): o MESMO lembrete de dormir, trocado por esta pergunta quando nada foi marcado no dia e resta uso
+ *  na semana. Quem chama manda SILENCIOSO (sem som nem vibração); não é horário novo nem segundo push. */
+export function diaAtipicoCopy(petName, language) {
+  const pt = language === 'pt-BR';
+  const name = petName || 'Soulmon';
+  return {
+    title: name,
+    body: pt ? 'Seu soulmon vai dormir. Hoje foi um dia fora do comum?' : 'Your soulmon is going to sleep. Was today out of the ordinary?',
+    tag: 'pet-sleep-reminder',
+  };
+}
+
 /**
  * Texto da notificação para uma hora BRT.
  *

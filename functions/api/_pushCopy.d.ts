@@ -22,6 +22,9 @@ export declare function sleepReminderCopy(
   language: string,
 ): PushCopy;
 
+/** Dia atípico: o lembrete de dormir trocado pela pergunta (SPEC-v5 §8). */
+export declare function diaAtipicoCopy(petName: string, language: string): PushCopy;
+
 export declare function pushCopy(
   brtHour: number,
   petName: string,

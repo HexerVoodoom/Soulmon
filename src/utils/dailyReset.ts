@@ -17,10 +17,13 @@ import {
   habitCountsForHeartsOn,
   completeHabit,
   applyMissedDay,
+  protectDaySemGastar,
   earnShield,
   type HabitRhythm,
 } from './habitRhythm';
 import { wakeDueTasks } from './taskTriage';
+import { protecaoDoDia, type DiaAtipico } from './diaAtipico';
+import { playerDayIso } from './playerDay';
 import { ensureSeasonProgress, applySeasonMedal } from './seasons';
 import { awardBondXP, bondLevelFor } from './bond';
 import { sanitizeTalentPicks } from './talents';
@@ -913,6 +916,9 @@ function computeDailyResetCore<T extends Record<string, any>>(prev: T, opts: Dai
     : ontem;
   const yesterdayString = diaJulgado.toDateString();
   const yesterdayWeekDay = diaJulgado.getDay();
+  /* Dia atípico (SPEC-v5 §4.3): o peso da resposta (Sim 2, Não 1) entra no medidor como uma tarefa, sob o mesmo teto diário. */
+  const diaAtipicoIso = playerDayIso(diaJulgado, undefined); // sem âncora = campos LOCAIS, a mesma chave do App
+  const ptsDiaAtipico = (prev.diaAtipico as DiaAtipico[] | undefined)?.find(e => e.day === diaAtipicoIso)?.pts ?? 0;
 
   const currentLevel = getStageLevel(prev.evolutionStage);
   const requirements = FORM_REQUIREMENTS[currentLevel];
@@ -1036,7 +1042,7 @@ function computeDailyResetCore<T extends Record<string, any>>(prev: T, opts: Dai
 
   let newHP = prev.healthPoints;
   let newPerfectDays = prev.perfectDays;
-  let newEvolutionPoints = creditGauge(prev.evolutionPoints ?? 0, dailyDone, prev.evolutionStage) + specialBonus + (gaugeGain - gaugeGainBase);
+  let newEvolutionPoints = creditGauge(prev.evolutionPoints ?? 0, dailyDone + ptsDiaAtipico, prev.evolutionStage) + specialBonus + (gaugeGain - gaugeGainBase);
   // Dias de Mega guardados enquanto o pet está abaixo da Mega (ver `pontosAoMudarDeEstagio`).
   let newMegaPoints: number = prev.megaPoints ?? 0;
   let newEvolutionStage = prev.evolutionStage;
@@ -1256,6 +1262,7 @@ function computeDailyResetCore<T extends Record<string, any>>(prev: T, opts: Dai
      em silêncio, de propósito, e ninguém nunca soube com que frequência ele
      salvou alguém. */
   let shieldsSpent = 0;
+  const protecao = protecaoDoDia(prev.diaAtipico, diaAtipicoIso);
   if (!wasAway) {
     // V2 da revisão de psicologia: item `optInOnly` NUNCA acumula histórico
     // de constância — sem histórico não há `needsIntervention` ("never miss
@@ -1274,7 +1281,10 @@ function computeDailyResetCore<T extends Record<string, any>>(prev: T, opts: Dai
 
       const next = isComplete
         ? completeHabit(current, yesterdayString)
-        : applyMissedDay(current, yesterdayString);
+        // Dia atípico (SPEC-v5 §4.3): "ileso" protege todo hábito; "poupou" só quem tem escudo; os dois sem gastar.
+        : protecao === 'ileso' || (protecao === 'poupou' && current.shields > 0)
+          ? protectDaySemGastar(current, yesterdayString)
+          : applyMissedDay(current, yesterdayString);
       // A conta é ANTES do `earnShield`: ganhar um escudo no mesmo dia em que
       // gastou outro não pode esconder o gasto.
       if (next.shields < current.shields) shieldsSpent += current.shields - next.shields;
