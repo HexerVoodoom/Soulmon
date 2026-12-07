@@ -2,6 +2,14 @@ import { ALL_SHOP_ITEMS } from '../utils/shop';
 import { PET_BACKGROUNDS } from '../utils/backgrounds';
 import { DECOR_SLOTS, SLOT_ORDER, decorFitsSetting, decorRenderBox, slotBoxStyle, type SlotId } from '../utils/petStage';
 import { DECOR_ART } from '../utils/decorArt';
+<<<<<<< feat/cristal-componente
+=======
+import { ArcadeTela } from './ArcadeTela';
+import campfireApagada from '../assets/decor/furn-campfire-apagada.png';
+import campfireFogo from '../assets/decor/furn-campfire-fogo.png';
+import { useWindChime } from '../hooks/useWindChime';
+import { DECOR_LUZ, decorLuzAcesa } from '../utils/decorLuz';
+>>>>>>> local
 import iconTrophyGold from '../assets/icons/icon-trophy-gold.png';
 import iconTrophySilver from '../assets/icons/icon-trophy-silver.png';
 import iconTrophyBronze from '../assets/icons/icon-trophy-bronze.png';
@@ -55,7 +63,14 @@ export function PetStageDecor({ equippedDecor, equippedBackground, trophies, lan
         const slot = DECOR_SLOTS[slotId];
         const box = slotBoxStyle(slot);
         const label = isPt ? item.namePt : item.nameEn;
+<<<<<<< feat/cristal-componente
         const art = DECOR_ART[item.id];
+=======
+        const art = item.id === 'furn-campfire' ? campfireApagada : DECOR_ART[item.id]; // a Fogueira do palco é a arte SEM fogo; o fogo é o sprite pixelfx desenhado por cima (§480)
+        const luz = DECOR_LUZ[item.id];
+        const acesa = luz ? decorLuzAcesa(luz, isSleeping) : false;
+        const artFiltro = luz && !acesa ? 'brightness(.5) saturate(.55) drop-shadow(0 1px 2px rgba(0,0,0,0.35))' : 'drop-shadow(0 1px 2px rgba(0,0,0,0.35))';
+>>>>>>> local
 
         // Tapete: caixa larga e baixa, arte já desenhada em perspectiva rasa
         // (foreshortening) exatamente para esse formato — ver utils/decorArt.ts.
@@ -90,6 +105,23 @@ export function PetStageDecor({ equippedDecor, equippedBackground, trophies, lan
                 background: 'rgba(0,0,0,0.28)', filter: 'blur(2px)',
               }} />
             )}
+<<<<<<< feat/cristal-componente
+=======
+            {item.id === 'furn-campfire' && (
+              <span className="sm-decor-quadro" aria-hidden="true">
+                <span className="sm-decor-quadro-i">
+                  <span className="sm-decor-fogo" data-on={acesa || undefined}><img src={campfireFogo} alt="" /></span>
+                  <span className="sm-decor-brasa" data-on={!acesa || undefined} />
+                </span>
+              </span>
+            )}
+            {luz && (
+              <span
+                className="sm-decor-luz-halo" data-decor-luz={luz.modo} data-tom={luz.tom} data-on={acesa || undefined}
+                style={{ left: `${luz.x}%`, top: `${luz.y}%`, width: `${luz.d}%` }}
+              />
+            )}
+>>>>>>> local
             {art ? (
               <img
                 src={art} alt=""
@@ -107,6 +139,25 @@ export function PetStageDecor({ equippedDecor, equippedBackground, trophies, lan
               </span>
             )}
 
+<<<<<<< feat/cristal-componente
+=======
+            {item.id === 'furn-arcade-cab' && (
+              <span className="sm-decor-quadro" aria-hidden="true"><span className="sm-decor-quadro-i"><ArcadeTela dormindo={isSleeping} /></span></span>
+            )}
+            {item.id === 'furn-hourglass' && (
+              <span className="sm-decor-areia" data-decor-areia>
+                <i /><i /><i />
+              </span>
+            )}
+            {item.id === 'furn-arcade-cab' && onOpenArcade && (
+              <button
+                type="button" data-decor-arcade onClick={onOpenArcade}
+                aria-label={isPt ? 'Abrir minigames' : 'Open minigames'}
+                style={{ position: 'absolute', left: '50%', bottom: 0, transform: 'translateX(-50%)', minWidth: 44, minHeight: 44, width: '100%', height: '100%', background: 'transparent', border: 0, padding: 0, cursor: 'pointer', pointerEvents: 'auto', touchAction: 'manipulation' }}
+              />
+            )}
+
+>>>>>>> local
             {/* A vitrine exibe as conquistas REAIS: até 3 medalhas de season
                 sobre o móvel. Sem troféus ganhos, só o móvel — a vitrine vazia
                 é a verdade, não uma falha. */}
