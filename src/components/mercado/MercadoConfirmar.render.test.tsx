@@ -86,12 +86,12 @@ describe('D1 — confirmar a compra', () => {
   it('o pacote de Bits também confirma antes de gastar, e manda só o id do pacote', () => {
     const onExchangeCredits = vi.fn(async () => true);
     renderWithCss(<CambistaSheet language="en-US" credits={500} onExchangeCredits={onExchangeCredits} />);
-    expect(screen.getByRole('button', { name: 'Chest: 1000 Bits for 800 Credits, ~20% off' }).hasAttribute('disabled')).toBe(true); // 500 < 800
-    fireEvent.click(screen.getByRole('button', { name: 'Purse: 500 Bits for 460 Credits, ~8% off' }));
+    expect(screen.getByRole('button', { name: 'Chest: 1000 Bits for 800 Diamonds, ~20% off' }).hasAttribute('disabled')).toBe(true); // 500 < 800
+    fireEvent.click(screen.getByRole('button', { name: 'Purse: 500 Bits for 460 Diamonds, ~8% off' }));
     const dlg = screen.getByRole('dialog', { name: 'Confirm purchase' });
     expect(onExchangeCredits).not.toHaveBeenCalled();
-    expect(dlg.querySelector('[data-purchase-question]')!.textContent).toBe('Swap 460 Credits for 500 Bits?');
-    expect(dlg.querySelector('[data-purchase-after]')!.textContent).toBe('40 Credits');
+    expect(dlg.querySelector('[data-purchase-question]')!.textContent).toBe('Swap 460 Diamonds for 500 Bits?');
+    expect(dlg.querySelector('[data-purchase-after]')!.textContent).toBe('40 Diamonds');
     fireEvent.click(within(dlg).getByRole('button', { name: 'Confirm' }));
     expect(onExchangeCredits).toHaveBeenCalledWith('bits-500');
   });

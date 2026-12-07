@@ -186,6 +186,7 @@ describe('Início BB — o fim do onboarding', () => {
     await ateAOferta(onComplete);
     fireEvent.click(btn(/^Buy the Soul Link/));
     await act(async () => { fireEvent.click(btn(/^Unlock/)); });
+    fireEvent.click(document.querySelector('[data-compra-concluida]')!); // D-31: o toque no pop-up segue o fluxo
     vi.useRealTimers(); // a leitura do oráculo é real (import + cálculo): espera de verdade
     expect(await screen.findByText('Your Soulmon will be ready soon', {}, { timeout: 45_000 })).toBeTruthy();
     expect(screen.queryByText(/Name your Soulmon/)).toBeNull();

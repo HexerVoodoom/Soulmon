@@ -58,7 +58,7 @@ describe('loja fechada (BILLING_DISABLED)', () => {
   it('loja aberta: fluxo normal', async () => {
     const p = plugin();
     vi.mocked(verifyPurchase).mockResolvedValue({ ok: true, ent });
-    expect(await purchase('soulmon.unlock.full')).toEqual({ ok: true, ent });
+    expect(await purchase('soulmon.unlock.full')).toEqual({ ok: true, ent, orderKey: expect.any(String) });
     expect(p.purchase).toHaveBeenCalledTimes(1);
   });
 

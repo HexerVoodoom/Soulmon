@@ -58,7 +58,7 @@ describe('A4 · CreditExchange', () => {
     renderWithCss(<CreditExchange language="pt-BR" credits={5000} onExchangeCredits={async () => ({ ok: false, reason: 'daily-cap', leftToday: 0 })} say={say} />);
     await comprar('bits-200');
     expect(say).toHaveBeenCalledTimes(1);
-    expect(String(say.mock.calls[0][2])).toMatch(/Créditos não foram gastos/);
+    expect(String(say.mock.calls[0][2])).toMatch(/Diamantes não foram gastos/);
   });
 
   it('(b) recusa já tratada por quem chama (false, ex.: demo): nenhuma mensagem a mais', async () => {
@@ -71,11 +71,11 @@ describe('A4 · CreditExchange', () => {
   it('(c) faltando saldo, o atalho "Get Credits" abre a compra de Créditos; com saldo para tudo, ele não aparece', () => {
     const onGetCredits = vi.fn();
     const { unmount } = renderWithCss(<CreditExchange language="en-US" credits={100} onExchangeCredits={async () => true} onGetCredits={onGetCredits} say={vi.fn()} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Get Credits' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Get Diamonds' }));
     expect(onGetCredits).toHaveBeenCalledTimes(1);
     unmount();
     renderWithCss(<CreditExchange language="pt-BR" credits={5000} onExchangeCredits={async () => true} onGetCredits={onGetCredits} say={vi.fn()} />);
-    expect(screen.queryByRole('button', { name: 'Comprar Créditos' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Comprar Diamantes' })).toBeNull();
   });
 
   it('(d) estimativa em reais só em PT; EN sem estimativa (sem preço de Crédito em USD no código)', () => {

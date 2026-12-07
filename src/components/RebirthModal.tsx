@@ -134,7 +134,7 @@ export function RebirthModal({ language, onConfirm, onClose }: RebirthModalProps
         content: (
           <>
             <InfoTipSection title={tx('O que se mantém', 'What stays')}>
-              {tx('Nada mais se perde: Bits, Honra, Créditos, decoração, cenários, sonhos, hábitos, tarefas, dias completos e formas já vistas ficam como estão.', 'Nothing else is lost: Bits, Honor, Credits, decorations, scenes, dreams, habits, tasks, complete days and unlocked forms all stay as they are.')}
+              {tx('Nada mais se perde: Bits, Honra, Diamantes, decoração, cenários, sonhos, hábitos, tarefas, dias completos e formas já vistas ficam como estão.', 'Nothing else is lost: Bits, Honor, Diamonds, decorations, scenes, dreams, habits, tasks, complete days and unlocked forms all stay as they are.')}
             </InfoTipSection>
             <InfoTipSection title={tx('Que criatura ela vai ser?', 'What creature will they be?')}>
               {tx('Campo livre — é isto que o desenho da criatura vai seguir.', 'Free text — this is what the creature’s art will follow.')}

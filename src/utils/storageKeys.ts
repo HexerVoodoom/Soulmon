@@ -21,6 +21,9 @@ export const STORAGE_KEYS = {
   PREFETCH_MODO: 'soulmon-prefetch-modo',
   /** Pedido de avaliação na Play (aparelho): `{accepted?:true,lastAskedAt?:ms}`. Ver `utils/playReview.ts`. */
   PLAY_REVIEW: 'soulmon-play-review',
+  /** D-17 (aparelho): compras de Créditos confirmadas cujo pop-up ainda não levou OK `{[chave]: créditos}`; cartas locais do aviso. Ver `utils/avisoCompra.ts`. */
+  COMPRA_SEM_OK: 'soulmon-compra-sem-ok',
+  CARTAS_LOCAIS: 'soulmon-cartas-locais',
   GAME_STATE: 'soulmon_state_v1',
   /** WP0.10 — dia do último dia ruim, para fechar `after_bad_day` NO APARELHO.
    *  Esta chave nunca é enviada: o que sai é uma FAIXA de distância, e é por

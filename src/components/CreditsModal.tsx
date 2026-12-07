@@ -12,6 +12,8 @@ import { fetchEntitlement } from '../utils/entitlements';
 import { isBillingAvailable, useStoreOpen, billingDisabledMessage } from '../utils/playBilling';
 import type { Language } from '../utils/i18n';
 import { tx } from '../utils/i18n';
+import { CompraConcluida } from './CompraConcluida';
+import { compraVista } from '../utils/avisoCompra';
 
 /**
  * CRÉDITOS — a moeda de DINHEIRO REAL, e a única das três que vive no
@@ -45,7 +47,8 @@ interface CreditsModalProps {
   /** Tem um perfil de oráculo salvo (utils/oracle.ts) — só contas 'paid' têm. */
   canReroll: boolean;
   onWatchAd: () => Promise<boolean>;
-  onBuyPack: (pack: CreditPack) => Promise<boolean>;
+  /** Chave da compra confirmada pelo servidor, ou `false`. */
+  onBuyPack: (pack: CreditPack) => Promise<string | false>;
   /** Abre a Nova Leitura (WP5.7). Não cobra nada — é navegação. */
   onReroll: () => void;
   onClose: () => void;
@@ -63,6 +66,8 @@ export function CreditsModal({
   const [busy, setBusy] = useState<string | null>(null);
   const [message, setMessage] = useState<{ text: string; ok: boolean } | null>(null);
   const [confirmingReroll, setConfirmingReroll] = useState(false);
+  /** D-17: só existe depois de o servidor confirmar o crédito. */
+  const [comprado, setComprado] = useState<{ chave: string; n: number } | null>(null);
 
   // Quantos anúncios ainda cabem hoje — vem do SERVIDOR (o cap que vale é o
   // dele). Enquanto não chega, assume o cheio só pra não piscar desabilitado.
@@ -159,13 +164,13 @@ export function CreditsModal({
       open
       moldura="dono"
       fundoVazio
-      title={tx('Créditos', 'Credits')}
+      title={tx('Diamantes', 'Diamonds')}
       onClose={onClose}
       language={language}
       footer={
         /* O saldo: `diamond` 20 FILL `credit-ink` + o número em mono `ink`. */
         <div className="sm2-conta-bal">
-          <CreditIcon size={20} label={tx('Créditos', 'Credits')} />
+          <CreditIcon size={20} label={tx('Diamantes', 'Diamonds')} />
           <b>{credits}</b>
         </div>
       }
@@ -199,7 +204,7 @@ export function CreditsModal({
         <Row
           disabled={busy === 'ad' || adsLeft === 0}
           onClick={() => run('ad', onWatchAd,
-            isPt ? `+${AD_REWARD_CREDITS} créditos.` : `+${AD_REWARD_CREDITS} credits.`,
+            isPt ? `+${AD_REWARD_CREDITS} diamantes.` : `+${AD_REWARD_CREDITS} diamonds.`,
             tx('Limite diário de anúncios atingido.', 'Daily ad limit reached.'))
             .then(ok => { if (ok) setAdsLeft(n => Math.max(0, n - 1)); })}
           title={isPt ? `Assistir anúncio (+${AD_REWARD_CREDITS})` : `Watch ad (+${AD_REWARD_CREDITS})`}
@@ -217,10 +222,14 @@ export function CreditsModal({
           credit
           hintMono
           disabled={busy !== null || !billingAvailable}
-          onClick={() => run(pack.id, () => onBuyPack(pack),
-            isPt ? `+${pack.credits} créditos.` : `+${pack.credits} credits.`,
+          onClick={() => run(pack.id, async () => {
+            const chave = await onBuyPack(pack);
+            if (chave) setComprado({ chave, n: pack.credits });
+            return !!chave;
+          },
+            isPt ? `+${pack.credits} diamantes.` : `+${pack.credits} diamonds.`,
             tx('Compra não concluída.', 'Purchase not completed.'))}
-          title={`${pack.credits} ${tx('Créditos', 'Credits')}`}
+          title={`${pack.credits} ${tx('Diamantes', 'Diamonds')}`}
           /* O preço do PACOTE também vem da loja quando ela responde. Era
              `pack.priceLabel` cru — a constante em real, para o planeta
              inteiro. O WP5.8 consertou isso para o desbloqueio completo e
@@ -249,8 +258,8 @@ export function CreditsModal({
              é sobre sorteio: é sobre dinheiro nunca comprar poder. Mesmas
              respostas, mesma criatura, e todo pet ajuda igual. */
           hint={isPt
-            ? `${REROLL_COST_CREDITS} créditos — responda de novo as 6 perguntas. Mesmas respostas, mesma criatura. Todo pet é mecanicamente igual: muda quem ela é, nunca o quanto ajuda.`
-            : `${REROLL_COST_CREDITS} credits — answer the 6 questions again. Same answers, same creature. Every pet is mechanically equal: it changes who it is, never how much it helps.`}
+            ? `${REROLL_COST_CREDITS} diamantes — responda de novo as 6 perguntas. Mesmas respostas, mesma criatura. Todo pet é mecanicamente igual: muda quem ela é, nunca o quanto ajuda.`
+            : `${REROLL_COST_CREDITS} diamonds — answer the 6 questions again. Same answers, same creature. Every pet is mechanically equal: it changes who it is, never how much it helps.`}
         />
       )}
 
@@ -268,6 +277,7 @@ export function CreditsModal({
         </p>
       )}
       </div>
+      {comprado && <CompraConcluida kind="credits" amount={comprado.n} onClose={() => { compraVista(comprado.chave); setComprado(null); }} />}
     </ModalSheet>
   );
 }

@@ -14,7 +14,7 @@ describe('TopStatusBar: botão Comprar créditos no popover do diamante', () => 
     const { container } = render(<TopStatusBar data={{ ...dados, onBuyCredits }} />);
     abrir(container);
     const btn = document.querySelector('[data-topbar-comprar-creditos]') as HTMLButtonElement;
-    expect(btn.textContent).toBe('Buy credits');
+    expect(btn.textContent).toBe('Buy diamonds');
     fireEvent.click(btn);
     expect(onBuyCredits).toHaveBeenCalledTimes(1);
   });

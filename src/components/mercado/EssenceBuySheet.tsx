@@ -31,14 +31,14 @@ export function EssenceBuySheet({ id, language, credits, owned, busy, onCancel, 
   const n = max === 0 ? 0 : Math.min(Math.max(1, qty), max);
   const total = id && n > 0 ? essencePackPrice(id, n) : 0;
   const name = id ? essenceName(id, isPt) : '';
-  const credit = (v: number) => (isPt ? (v === 1 ? 'Crédito' : 'Créditos') : (v === 1 ? 'Credit' : 'Credits'));
+  const credit = (v: number) => (isPt ? (v === 1 ? 'Diamante' : 'Diamantes') : (v === 1 ? 'Diamond' : 'Diamonds'));
   const set = (v: number) => { setQty(Math.min(Math.max(1, Math.floor(v) || 1), Math.max(1, max))); setDraft(null); };
   const step: CSSProperties = { ...sm2Button('outline'), minWidth: 48, width: 48, padding: 0, flexShrink: 0 };
   const row: CSSProperties = { ...sm2Text, margin: 0, display: 'flex', justifyContent: 'space-between', gap: 12 };
   const blocked = max === 0;
   const reasonText = reason === 'cap'
     ? (tx('Estoque cheio', 'Stock full'))
-    : (tx('Créditos insuficientes', 'Not enough Credits'));
+    : (tx('Diamantes insuficientes', 'Not enough Diamonds'));
   return (
     <ModalSheet open={!!id} moldura="dono" fundoVazio title={tx('Confirmar compra', 'Confirm purchase')} onClose={onCancel} language={language} maxWidth={420}>
       {id && (
