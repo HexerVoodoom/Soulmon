@@ -125,7 +125,7 @@ export function RedilGame({ language, demoCharacterId, onEarnPoints, onExit }: E
         exitConfirm={started && !over ? gameExitConfirm(isPt, 'do jogo') : undefined}
       />
 
-      <div role="status" className="sm2-num" data-redil-status style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 14, fontSize: 16, fontWeight: 600, color: '#E6FFF8', textShadow: '0 1px 3px #000, 0 0 6px rgba(0,0,0,.8)' }}>
+      <div role="status" className="sm2-num" data-redil-status style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 14, fontSize: 'var(--sm2-text-md)', fontWeight: 600, color: '#E6FFF8', textShadow: '0 1px 3px #000, 0 0 6px rgba(0,0,0,.8)' }}>
         {status === 'captured'
           ? <span>{isPt ? `${wild.name} ficou no redil` : `${wild.name} is penned`}</span>
           : (
@@ -176,9 +176,9 @@ export function RedilGame({ language, demoCharacterId, onEarnPoints, onExit }: E
       {over && (
         <div data-redil-end style={{ position: 'fixed', inset: 0, zIndex: 20, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'space-between', padding: '24px 16px max(16px, env(safe-area-inset-bottom))', background: 'rgba(6,23,26,.96)', boxSizing: 'border-box' }}>
           <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 14, width: '100%', maxWidth: 320 }}>
-            <h2 style={{ margin: 0, fontSize: 22, fontWeight: 700, color: '#E6FFF8', textAlign: 'center' }}>{isPt ? 'O selvagem foi embora' : 'The wild one got away'}</h2>
+            <h2 style={{ margin: 0, fontSize: 'var(--sm2-text-xl)', fontWeight: 700, color: '#E6FFF8', textAlign: 'center' }}>{isPt ? 'O selvagem foi embora' : 'The wild one got away'}</h2>
             <img src={wild.sprite} alt="" aria-hidden="true" draggable={false} style={{ width: 'min(60%, 180px)', height: 'auto', aspectRatio: '1 / 1', objectFit: 'contain', imageRendering: 'pixelated' }} />
-            <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 8, fontSize: 16, color: '#E6FFF8' }}>
+            <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 8, fontSize: 'var(--sm2-text-md)', color: '#E6FFF8' }}>
               {[
                 [isPt ? 'Capturas' : 'Captures', <span key="c" className="sm2-num">{total}</span>],
                 [isPt ? 'Campo' : 'Field', <span key="f" className="sm2-num">{level}</span>],
@@ -204,7 +204,7 @@ export function RedilGame({ language, demoCharacterId, onEarnPoints, onExit }: E
               <button type="button" onClick={next} style={{ ...sm2Button('primary'), flex: 1, minWidth: 0, padding: '0 8px' }} data-redil-next>{isPt ? 'Próximo campo' : 'Next field'}</button>
             </>
           ) : (
-            <p style={{ ...phaseLine, margin: 0, flex: 1, textAlign: 'center', fontSize: 16, fontWeight: 600, color: '#E6FFF8', textShadow: '0 1px 3px #000' }}>
+            <p style={{ ...phaseLine, margin: 0, flex: 1, textAlign: 'center', fontSize: 'var(--sm2-text-md)', fontWeight: 600, color: '#E6FFF8', textShadow: '0 1px 3px #000' }}>
               {!started
                 ? (isPt ? 'Bloqueie casas até ele não alcançar a borda dourada.' : 'Block cells so it cannot reach the gold edge.')
                 : <>{isPt ? 'Bloqueios' : 'Blocks'}: {board.blocks.length}</>}
