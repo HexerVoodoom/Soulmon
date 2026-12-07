@@ -4,10 +4,12 @@ import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, screen, fireEvent, cleanup } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
 import { EditModal } from './EditModal';
+import { setTxLanguage } from '../utils/i18n';
 
 afterEach(cleanup);
 const hab = { id: 'h1', name: 'Gratidão', category: 'Mind', emoji: '📓', level: 2, levelPassos: [{ n: 2, atributos: ['a'], obs: '' }] } as never;
 const abrir = (language: 'pt-BR' | 'en-US', onDelete = vi.fn()) => {
+  setTxLanguage(language);
   render(<EditModal isOpen onClose={() => {}} onSave={() => {}} onDelete={onDelete} onNivelChange={() => {}} initialData={hab} language={language} />);
   return onDelete;
 };
