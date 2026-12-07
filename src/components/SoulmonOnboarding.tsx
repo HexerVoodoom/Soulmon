@@ -1593,7 +1593,7 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
         }
       }
       let receptaculo: { elemento: string } | undefined;
-      if (!temVaga) {
+      if (!temVaga && receptaculoAceito.current) {
         // Leitura falhou: o elemento do inicial, o mesmo que o BB do pool usaria antes do D-27.
         const elemento = await lerOraculo(dadosDaLeitura(testAnswers)).then(x => x.r.dominantElement, () => elementoDoInicial(demoCharacterId));
         receptaculo = { elemento };
@@ -1698,6 +1698,8 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
 
   /** Recusou o Soul Link sem vaga do brinde (D-27): o Mysterious Summon explica o receptáculo antes de seguir. */
   const [receptaculoAberto, setReceptaculoAberto] = useState(false);
+  /** Passou pelo diálogo: só então o save sai receptáculo (a demo do guia e o desktop não). */
+  const receptaculoAceito = useRef(false);
   const recusarSoulLink = () => { if (vaga) escolherGratis(); else { setCompraAberta(false); setReceptaculoAberto(true); } };
 
   /** A demo CONFIRMADA ("Sim"): a Ambra fala de novo e, ao fim dela, o app entra na demo (`finish`). */
@@ -2068,8 +2070,8 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
                     tx('Não tem problema, vamos te dar um summon selvagem que funcionará como receptáculo até que você opte por usar o equipamento.', "No problem, we'll give you a wild summon that will act as a vessel until you choose to use the equipment."),
                     tx('Esse summon selvagem será do mesmo elemento que o Oráculo previu para você. Quando você quiser usar o Soul Link, o seu summon verdadeiro nascerá com o progresso salvo.', 'This wild summon will be of the same element the Oracle foresaw for you. Whenever you want to use the Soul Link, your true summon will be born with your progress saved.'),
                   ].map(text => ({ speaker: tx('Summon misterioso', 'Mysterious Summon'), art: LOT_NPC_ART['laboratorio:perfil'], text }) satisfies NpcSequenceLine)}
-                  action={<button type="button" data-receptaculo-ok style={{ ...sm2Button('primary'), width: '100%' }} onClick={() => { setReceptaculoAberto(false); escolherGratis(); }}>OK</button>}
-                  onFinish={() => { setReceptaculoAberto(false); escolherGratis(); }}
+                  action={<button type="button" data-receptaculo-ok style={{ ...sm2Button('primary'), width: '100%' }} onClick={() => { receptaculoAceito.current = true; setReceptaculoAberto(false); escolherGratis(); }}>OK</button>}
+                  onFinish={() => { receptaculoAceito.current = true; setReceptaculoAberto(false); escolherGratis(); }}
                 />
               )}
               {avisoCompra && <p role="alert" style={{ ...alertStyle, marginTop: 16 }}>{avisoCompra}</p>}
