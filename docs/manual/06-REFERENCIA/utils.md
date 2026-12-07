@@ -5260,3 +5260,11 @@ Cosméticos do nível 3 das conquistas (S45, 06/12/2026): `CONQUISTA_DECOR` liga
 **Dono de:** a arte da cena do sonho: `dreamSceneArt(seed, idDoSonho)` (o `cena-<id do sonho>.webp` do próprio sonho em `src/assets/dream/` quando instalado; senão uma `cena-sonho-*` genérica pela semente; mesma geometria 2:1 do `strollScene.ts`), `dreamOfNight(rest, dia)` (o sonho coletado naquela noite, de `dreamDates`) e `dreamSceneSeed`. O ITEM achado é a arte do card do sonho (`DREAM_ART`, `dreamArt.ts`), com o emoji só de reserva.
 **Chamado por:** `src/App.tsx` e `src/components/DreamScene.tsx`.
 **Régua:** `src/components/DreamScene.render.test.tsx`.
+
+### `src/utils/diaAtipico.ts`
+**Dono de:** a lista `diaAtipico` do save (SPEC-v5 §4, dia atípico) e a forma que ela pode ter; contadores (2 por semana seg–dom, 1 `poupou` por mês civil) são DERIVADOS da lista, nunca guardados. Espelho no servidor: `functions/api/_diaAtipico.js` (paridade travada em `diaAtipico.parity.test.js`).
+**Exports:**
+- `DiaAtipico` — `{ day, sim, esc: 0|1|2, poupou?, pts: 1|2 }`.
+- `DIA_ATIPICO_MAX = 16`, `DIA_ATIPICO_POR_SEMANA = 2`.
+- `semanaDe(day)` — segunda-feira da semana do dia.
+- `sanitizeDiaAtipico(raw, nowMs)` — só a forma (dia real e não futuro, sem repetir, limites por semana/mês, `pts` coerente com `sim`, as últimas 16); nunca lança. Usado pelo `hydrateSave`.
