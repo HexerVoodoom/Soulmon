@@ -1805,9 +1805,9 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 ### `src/utils/catalogLevel.ts`
 **Dono de:** A sugestão (nunca aplicação automática) de subir/descer nível de um item do catálogo (docs/PLANO-CATALOGO-ATIVIDADES.md §4).
 **Exports:**
-- `suggestLevelChange(input)` — `'up' | 'down' | null`. Sobe com constância ≥80% e ≥21 dias no nível atual; desce (oferta gentil) com constância <40% sustentada por ≥14 dias. Nunca sai de [1,3]. **Sem gate por estágio do pet** — decisão do dono, 28/09/2026.
+- `suggestLevelChange(input)` — `'up' | 'down' | null`. Sobe com constância ≥80% e ≥21 dias no nível atual; desce (oferta gentil) após `LEVEL_DOWN_MISSED_DAYS` (3) dias seguidos abaixo da meta (SPEC-v5 §3; a razão só decide o SUBIR). Nunca sai de [1,3]. **Sem gate por estágio do pet** — decisão do dono, 28/09/2026.
 - `applyLevelChange(currentLevel, direction)` — Aplica a mudança já aceita pelo jogador; clampa em [1,3].
-- `LEVEL_UP_CONSTANCY_RATIO`, `LEVEL_MIN_DAYS`, `LEVEL_DOWN_CONSTANCY_RATIO`, `LEVEL_DOWN_WINDOW_DAYS`.
+- `LEVEL_UP_CONSTANCY_RATIO`, `LEVEL_MIN_DAYS`, `LEVEL_DOWN_MISSED_DAYS`, `catalogLevelDownCopy` (textos `leve.*` + `toast`).
 **Chamado por:** (pendente de ligação em `EvolveTaskModal` — F4 do plano); hoje só `src/utils/catalogLevel.test.ts`.
 **Régua:** `src/utils/catalogLevel.test.ts`.
 
@@ -1825,7 +1825,7 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 ### `src/utils/catalogLevelSignal.ts`
 **Dono de:** o gatilho REAL do convite de nível (CAT-7, docs/PERGUNTAS-DO-DONO.md) — produz `ratio`/`daysAtLevel`/`lowConstancyDays` a partir do `HabitRhythm` verdadeiro de um hábito de catálogo, para `utils/catalogLevel.ts` decidir o que oferecer.
 **Exports:**
-- `lowConstancyStreak(rhythm, now, limiar, windowDays?)` — dias CONSECUTIVOS com a constância de 7 dias abaixo do limiar, SEM contar dias perdoados (escudo ou ausência sem registro); um dia `done` interrompe a sequência.
+- `diasSeguidosAbaixoDaMeta(rhythm, now)` — dias devidos SEGUIDOS (de ontem para trás) `missed`; escudo e dia sem registro não contam nem quebram; um dia `done` interrompe. Teto de busca 60.
 - `catalogLevelSignal(input)` — chama `suggestLevelChange` duas vezes (uma por janela: 21 dias para subir, 7 para descer) e devolve a sugestão real. `daysAtLevel` é 0 quando `levelSetAt` está ausente — nunca assume tempo não observado.
 - `pickCatalogLevelInviteCandidate(activities, habitRhythms, now, lastInviteDayKey)` — a varredura completa: primeira atividade de catálogo (na ORDEM do array) com sugestão pendente, respeitando o teto de 1 convite/dia. `null` se o teto já foi atingido.
 - `applyLevelChange`, `LEVEL_DOWN_COOLDOWN_DAYS` — reexportados de `catalogLevel.ts` para quem só precisa deste módulo.
@@ -4706,6 +4706,11 @@ O CORPO da reconciliação, fora do chunk de entrada (orçamento de bytes): `rec
 **Exports:** `ZIP_MAX_BITS = 10`, `ZIP_MIN_SIZE = 4`, `ZIP_MAX_SIZE = 8`, `ZipPuzzle`, `zipSizeForLevel`, `zipBits`, `zipForLevel`, `validateZip`, `canStep`, `areAdjacent`.
 **Chamado por:** `src/components/mente/ZipGame.tsx`
 
+### `src/utils/mente/redil.ts`
+**Dono de:** a regra pura do Redil (id `redil`, EN "Pen"; Dolly do BrainGymmer reescrito com Soulmon selvagem, `docs/SPEC-S38B-DUNGEON-BOSS-E-MINIGAME-REDE.md`): campo hexagonal odd-r de 6 vizinhos, 1 bloqueio por turno, o selvagem anda 1 casa por BFS até a borda (empate sorteado), água atravessável e não bloqueável, obstáculos fixos, captura por isolamento, escape ao pisar na borda; tudo por `rng`.
+**Exports:** `REDIL_BITS_PER_CAPTURE = 2`, `REDIL_MAX_BITS = 20`, `redilBits`, `neighbors`, `isBorder`, `wildStep`, `canBlock`, `playTurn`, `redilForLevel`, `RedilBoard`, `RedilCell`, `RedilStatus`.
+**Chamado por:** `src/components/mente/RedilGame.tsx`, `src/components/play/PlaySheets.tsx`
+
 ### `src/utils/rankings.ts`
 **Dono de:** o cliente do ranking genérico (M8): `submitScore(game, saveId, score)` e `fetchRanking(game, saveId)`, mesmo contrato para todo jogo; espelho do servidor `functions/api/rankings.js`.
 **Exports:** `RankedGame` (dino, ppt, match3, eco, endless-rift, rogue-dungeon, soul-barrage), `RankingPeriod`, `RankingTierId`, `RankingRow`, `RankingMe`, `RankingBoard`, `SubmitResult`, `RANKING_TIER_NAMES`, `submitScore`, `fetchRanking`.
@@ -5230,3 +5235,14 @@ Conquistas do Drive em 4 degraus (S45, 06/12/2026): `DRIVE_DEGRAUS` (simples 20,
 **Chamado por:** `src/App.tsx` (`handleSleep` pergunta quando ocupado, o sono automático da janela não deita durante a atividade e fica agendado, e um intervalo de 15 s deita ao concluir) e `src/components/SleepBusyPrompt.tsx`.
 **Régua:** `src/utils/sleepBusy.test.tsx`.
 **Regra de negócio:** decisão do dono de 06/12/2026 (S43), junto do `REGISTRO-DE-DECISOES.md` §329.
+
+### `src/utils/agendaSave.ts` (06/12/2026, Planejar o dia F1)
+
+**Dono de:** o dado puro da grade do dia (`GameState.agenda`): tipos, normalize tolerante, recorrência por dias da semana, skips e o cálculo das atividades de hoje. Sem feito/não feito. Dado sensível (contrato no padrão do Caderno).
+
+### `src/utils/dayMarks.ts` (06/12/2026, Sapo e Grilo no "Comprometer-se com o dia")
+
+**Dono de:** a regra pura do sapo (Eat the Frog, Chave do Brejo `brejo`) e do grilo (2 minutos, Chave Relâmpago `relampago`): `MarkKind`, `MARK_KEY`, `COACH_SAPO_GRILO` (flag em `grants` do tutorial), `markId`/`withMark`, `newMarkKeys` (quais chaves o compromisso AINDA não pagou hoje) e `markKeyGrants` (recibos `key:<id>` para `applyJourneyGrants`).
+**Dados:** `DayPlan.frogId?`/`cricketId?` em `utils/dayPlan.ts` (clamp: o id precisa estar em `picked`; 1 de cada; espelho em `functions/api/_dayPlan.js`, régua de paridade em `dayPlan.parity.test.js`). `focusBoard.ts` ganhou `keyReceiptId`/`keysCreditedOn` (a Oficina lê o mesmo recibo e não dá a chave de novo no dia).
+**Régua:** `src/utils/dayPlan.marks.test.ts`.
+**Regra de negócio:** `docs/specs/SPEC-SAPO-GRILO-COMPROMETER.md` (decisões do dono, 06/12/2026).

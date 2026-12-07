@@ -27,6 +27,9 @@ export interface DayPlan {
   offered: string[];
   picked: string[];
   confirmed: boolean;
+  /** SAPO e GRILO (06/12/2026): 1 de cada por dia, em item já marcado. Valem só no dia do plano. */
+  frogId?: string;
+  cricketId?: string;
 }
 
 /** Teto de ids por lista (anti-save-forjado). O servidor (`functions/api/_dayPlan.js`) espelha. */
@@ -46,7 +49,13 @@ export function sanitizeDayPlan(raw: unknown): DayPlan | undefined {
   if (typeof r.day !== 'string' || !DAY_RE.test(r.day)) return undefined;
   const offered = cleanIds(r.offered);
   const picked = cleanIds(r.picked).filter(id => offered.includes(id));
-  return { day: r.day, offered, picked, confirmed: r.confirmed === true };
+  return withMarks({ day: r.day, offered, picked, confirmed: r.confirmed === true }, r.frogId, r.cricketId);
+}
+
+/** Clamp dos marcadores (espelho: `functions/api/_dayPlan.js`): o id precisa estar em `picked`; sapo e grilo podem cair no mesmo item. */
+function withMarks(plan: DayPlan, frog: unknown, cricket: unknown): DayPlan {
+  const ok = (v: unknown): v is string => typeof v === 'string' && ID_RE.test(v) && plan.picked.includes(v);
+  return { ...plan, ...(ok(frog) ? { frogId: frog } : {}), ...(ok(cricket) ? { cricketId: cricket } : {}) };
 }
 
 /** O que a Home precisa para filtrar a lista. */
@@ -187,14 +196,23 @@ export function showDayPlan(
   // §371: quem nasceu hoje e entra AGORA no instantâneo já vem marcado (a pessoa acabou de criá-lo; desmarcar segue possível).
   const novos = bornToday ? offered.filter(id => !before.has(id) && bornToday.has(id)) : [];
   const picked = [...new Set([...(same?.picked ?? []), ...novos])];
-  return { day: todayIso, offered, picked, confirmed: same?.confirmed ?? false };
+  return withMarks({ day: todayIso, offered, picked, confirmed: same?.confirmed ?? false }, same?.frogId, same?.cricketId);
 }
 
 /** A confirmação: grava o que foi marcado (só entre os oferecidos). */
-export function confirmDayPlan(prev: DayPlan | undefined, todayIso: string, picked: readonly string[]): DayPlan {
+export function confirmDayPlan(prev: DayPlan | undefined, todayIso: string, picked: readonly string[], marks?: DayMarks): DayPlan {
   const base = prev && prev.day === todayIso ? prev : { day: todayIso, offered: [] as string[], picked: [] as string[], confirmed: false };
   const offered = [...new Set([...base.offered, ...picked])].slice(0, DAY_PLAN_MAX_IDS);
-  return { day: todayIso, offered, picked: [...new Set(picked)].filter(id => offered.includes(id)), confirmed: true };
+  const keep = marks ?? (prev && prev.day === todayIso ? prev : {});
+  return withMarks({ day: todayIso, offered, picked: [...new Set(picked)].filter(id => offered.includes(id)), confirmed: true }, keep.frogId, keep.cricketId);
+}
+
+/** Os marcadores do dia (sapo = a mais difícil; grilo = leva 2 minutos). */
+export interface DayMarks { frogId?: string; cricketId?: string }
+
+/** Marcadores valendo HOJE (plano de outro dia não herda nada). */
+export function marksOfToday(plan: DayPlan | undefined, todayIso: string): DayMarks {
+  return plan && plan.day === todayIso ? { frogId: plan.frogId, cricketId: plan.cricketId } : {};
 }
 
 /** Ids já comprometidos HOJE (plano do dia de hoje, marcados). Plano de outro dia = ninguém comprometido. */
