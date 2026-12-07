@@ -219,13 +219,14 @@ describe('community › evoFeed', () => {
     it('palavrão com bidi no apelido e na criatura não entra', async () => {
       const env = mundo();
       await post(env, ALICE, { name: 'Filho da puta', petName: 'Caralho\u202Egnp', pvpEnabled: true, stage: 'champion-power' });
-      expect(await feed(env)).toEqual([]);
-      expect(blob(env)).toEqual([]);
+      // D-13: o apelido com palavrão nem é gravado (nameRejected); nada ofensivo chega ao feed.
+      expect(JSON.stringify([await feed(env), blob(env)])).not.toMatch(/puta|caralho/i);
     });
-    it('o apelido nas outras listas não muda: a régua de palavrão é só do feed', async () => {
+    it('D-13: apelido com palavrão é recusado no servidor e não vai ao perfil', async () => {
       const env = mundo();
-      await post(env, ALICE, { name: 'Filho da puta', petName: 'Sombra', pvpEnabled: true, stage: 'champion-power' });
-      expect(perfilDe(env, ALICE).name).toBe('Filho da puta');
+      const r = await post(env, ALICE, { name: 'Filho da puta', petName: 'Sombra', pvpEnabled: true, stage: 'champion-power' });
+      expect((await r.json()).nameRejected).toBe(true);
+      expect(perfilDe(env, ALICE).name).not.toMatch(/puta/i);
     });
     it('desligar o PvP tira do feed e do blob', async () => {
       const env = mundo();
@@ -257,7 +258,7 @@ describe('community › evoFeed', () => {
       env.DIGIAPP_SAVES.store.delete(`profile:${BRUNO}`);
       expect((await feed(env)).map(e => e.name)).toEqual(['Novo']);
       await post(env, ALICE, { name: 'Caralho', petName: 'Outra', pvpEnabled: true, stage: 'champion-power' });
-      expect(await feed(env)).toEqual([]);
+      expect((await feed(env)).map(e => e.name)).toEqual(['Novo']); // D-13: o apelido com palavrão é recusado, fica o anterior
     });
     it('o blob vai ao KV com expirationTtl', async () => {
       const env = mundo();
