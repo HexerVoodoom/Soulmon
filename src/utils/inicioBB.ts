@@ -61,6 +61,11 @@ export function elementoDoInicial(id: StarterId): string {
   return STARTER_ELEMENT[id];
 }
 
+/** O elemento do BB grátis: o do Oráculo no receptáculo (D-27), senão o do inicial, senão o dominante do save. */
+export function elementoDoBB(s: { receptaculo?: { elemento: string }; demoCharacterId?: unknown; soulmonMeta?: { dominantElement?: string } }): string | undefined {
+  return s.receptaculo?.elemento ?? (isStarterId(s.demoCharacterId) ? STARTER_ELEMENT[s.demoCharacterId] : s.soulmonMeta?.dominantElement);
+}
+
 export interface BBNascimento {
   /** Entrou pagando (compra confirmada pelo servidor ou BETA_EMAILS): pede o BB exclusivo. */
   pago: boolean;

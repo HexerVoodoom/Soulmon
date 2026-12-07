@@ -41,6 +41,15 @@ vi.mock('../utils/freeRookie', async (importOriginal) => {
 
 const btn = (nome: string | RegExp) => screen.getByRole('button', { name: nome }) as HTMLButtonElement;
 
+/** D-27: sem vaga, o "Not now" abre o Mysterious Summon (2 falas); o OK segue. */
+function passarReceptaculo() {
+  expect(screen.getByRole('dialog', { name: 'Mysterious Summon' })).toBeTruthy();
+  expect(screen.getAllByText(/we'll give you a wild summon that will act as a vessel/).length).toBeGreaterThan(0);
+  fireEvent.click(btn('Next'));
+  expect(screen.getAllByText(/same element the Oracle foresaw for you/).length).toBeGreaterThan(0);
+  fireEvent.click(btn('OK'));
+}
+
 function passarTermos(pt = false) {
   fireEvent.click(screen.getByText(pt
     ? 'Li e concordo com os Termos de Uso e a Política de Privacidade'
@@ -98,6 +107,7 @@ describe('Início BB — o fim do onboarding', () => {
     await ateAOferta();
     expect(document.querySelector('[data-mergulho]')).toBeNull();
     fireEvent.click(btn('Not now'));
+    passarReceptaculo();
     expect(document.querySelector('[data-inicio-pronto]')).toBeTruthy(); // montada por baixo
     const v = document.querySelector('[data-mergulho] video') as HTMLVideoElement;
     expect(v.getAttribute('poster')).toBe(MERGULHO_ARQUIVO.poster);
@@ -115,6 +125,8 @@ describe('Início BB — o fim do onboarding', () => {
       .mockImplementationOnce(() => Promise.reject(new Error('autoplay'))).mockImplementation(() => Promise.resolve());
     await ateAOferta();
     await act(async () => { fireEvent.click(btn('Not now')); });
+    passarReceptaculo();
+    await act(async () => {});
     expect((document.querySelector('[data-mergulho] video') as HTMLVideoElement).muted).toBe(true);
     expect(play).toHaveBeenCalledTimes(2);
     expect(document.querySelector('[data-mergulho="video"]')).toBeTruthy();
@@ -124,6 +136,7 @@ describe('Início BB — o fim do onboarding', () => {
   it.each(['erro do arquivo', 'parado'])('vídeo com %s: segue sem travar', async caso => {
     await ateAOferta();
     fireEvent.click(btn('Not now'));
+    passarReceptaculo();
     if (caso === 'parado') await act(async () => { await vi.advanceTimersByTimeAsync(MERGULHO_ESPERA_MS); });
     else fireEvent.error(document.querySelector('[data-mergulho] video')!);
     await act(async () => { await vi.advanceTimersByTimeAsync(FLASH_SOBE_MS); });
@@ -136,6 +149,7 @@ describe('Início BB — o fim do onboarding', () => {
     else window.matchMedia = ((q: string) => ({ matches: q.includes('reduced-motion'), media: q, onchange: null, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, dispatchEvent: () => false })) as unknown as typeof window.matchMedia;
     await ateAOferta();
     fireEvent.click(btn('Not now'));
+    passarReceptaculo();
     expect(document.querySelector('[data-mergulho="sobe"]')).toBeTruthy();
     if (caso === 'movimento reduzido') expect(document.querySelector('[data-mergulho] video')).toBeNull();
     vi.restoreAllMocks();
@@ -149,19 +163,22 @@ describe('Início BB — o fim do onboarding', () => {
     expect(screen.getByText('Do you want your Soul Link?')).toBeTruthy();
   });
 
-  it('recusou: "ready soon" e, ao entrar, o jogo abre no grátis com um inicial (o BB vem do pool depois)', async () => {
+  it('recusou sem vaga: o Mysterious Summon explica o receptáculo, "ready soon" e entra no grátis marcado com o elemento do Oráculo', async () => {
     const onComplete = vi.fn();
     await ateAOferta(onComplete);
     fireEvent.click(btn('Not now'));
+    passarReceptaculo();
     expect(screen.getByText('Your Soulmon will be ready soon')).toBeTruthy();
     expect(screen.getByText("It's taking shape inside the crystal. When it's ready, you help it hatch.")).toBeTruthy();
     expect(onComplete).not.toHaveBeenCalled(); // o jogo NÃO abre antes do "Enter"
-    await act(async () => { fireEvent.click(btn('Enter')); });
-    expect(onComplete).toHaveBeenCalledTimes(1);
-    const d = onComplete.mock.calls[0][0] as OnboardingCompleteData;
+    vi.useRealTimers(); // a leitura do oráculo (elemento do receptáculo) é real
+    fireEvent.click(btn('Enter'));
+    await vi.waitFor(() => expect(onComplete).toHaveBeenCalledTimes(1), { timeout: 45_000 });
+    const d = onComplete.mock.calls[0][0] as Extract<OnboardingCompleteData, { mode: 'demo' }>;
     expect(d.mode).toBe('demo');
-    expect(STARTER_IDS).toContain((d as { demoCharacterId: string }).demoCharacterId);
-  });
+    expect(STARTER_IDS).toContain(d.demoCharacterId);
+    expect(d.receptaculo?.elemento).toMatch(/^[a-z_]+$/);
+  }, 60_000);
 
   it('comprou: sem pergunta, a leitura roda e vai ao "ready soon" (nunca reveal/batismo); entra como oracle com o prompt do BB', async () => {
     compra.purchase.mockResolvedValue({ ok: true, ent: { tier: 'paid' } });
@@ -210,11 +227,13 @@ describe('Início BB — vaga do rookie exclusivo', () => {
     const texto = document.querySelector('[data-soul-link-depois]')!.textContent!;
     expect(texto.includes('exclusive rookie form is guaranteed')).toBe(vaga);
     fireEvent.click(btn('Not now'));
+    if (!vaga) passarReceptaculo();
     vi.useRealTimers(); // a leitura do oráculo é real
     fireEvent.click(btn('Enter'));
     await vi.waitFor(() => expect(onComplete).toHaveBeenCalled(), { timeout: 45_000 });
     const d = onComplete.mock.calls[0][0] as Extract<OnboardingCompleteData, { mode: 'demo' }>;
     expect(!!d.rookieExclusivo?.imagePrompt).toBe(vaga);
+    expect(!!d.receptaculo).toBe(!vaga); // quem tem o brinde não é receptáculo
   }, 60_000);
 
   it('reserva em voo: "Agora não" e "Entrar" não perdem a vaga confirmada depois', async () => {
@@ -223,6 +242,7 @@ describe('Início BB — vaga do rookie exclusivo', () => {
     const onComplete = vi.fn();
     await ateAOfertaLogado(onComplete);
     fireEvent.click(btn('Not now'));
+    passarReceptaculo(); // a vaga ainda não chegou: a fala sai, mas o save fica com o brinde
     vi.useRealTimers();
     fireEvent.click(btn('Enter'));
     await act(async () => { responder(true); });
