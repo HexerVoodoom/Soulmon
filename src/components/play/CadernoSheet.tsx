@@ -44,6 +44,12 @@ const GUIA_IMPORTA = {
 /** Prefixo fixo da gratidão: não editável, em turquesa; vai junto no texto guardado. */
 const PREFIXO_GRATIDAO = { pt: 'Eu sou grato por', en: 'I am grateful for' };
 
+/** Texto-guia de cada campo da escrita livre por nível (SPEC-v4 §6); valores usam o `GUIA_IMPORTA`. */
+const GUIA_LIVRE = {
+  pt: ['Escreva sem parar, sem corrigir…', 'Uma ideia que quero guardar…', 'Um próximo passo para ela…'],
+  en: ['Write without stopping or fixing…', 'One idea I want to keep…', 'A next step for it…'],
+};
+
 const fallbackDay = (): string => {
   const d = new Date();
   const p = (n: number) => String(n).padStart(2, '0');
@@ -57,9 +63,11 @@ const areaStyle: CSSProperties = {
   fontFamily: 'var(--sm2-font-text)', fontSize: 'var(--sm2-text-md)', lineHeight: 'var(--sm2-leading-body)',
 };
 
-export function CadernoSheet({ language, todayKey, entries, onChange, formatoInicial }: {
+export function CadernoSheet({ language, todayKey, entries, onChange, formatoInicial, campos }: {
   /** O formato com que a folha abre (o link do hábito: gratidão, escrita livre); sem ele vale o sugerido do dia. */
   formatoInicial?: CadernoFormato;
+  /** Nível do hábito de jornal que abriu a folha (LV1/2/3 = 1/2/3 campos, todos obrigatórios para guardar; SPEC-v5 §1). */
+  campos?: number;
   language: Language; todayKey?: string;
   entries: CadernoEntry[];
   onChange: (f: (c: CadernoEntry[]) => CadernoEntry[]) => void;
@@ -69,6 +77,7 @@ export function CadernoSheet({ language, todayKey, entries, onChange, formatoIni
   const [formato, setFormato] = useState<CadernoFormato>(() => formatoInicial ?? formatoDoDia(day));
   const [linhas, setLinhas] = useState(['', '', '']);
   const [texto, setTexto] = useState('');
+  const [porCampo, setPorCampo] = useState(['', '', '']);
   const [aviso, setAviso] = useState<'ok' | null>(null);
   const [confirmaApagar, setConfirmaApagar] = useState(false);
   const [sinalSalvo, setSinalSalvo] = useState(false);
@@ -77,7 +86,13 @@ export function CadernoSheet({ language, todayKey, entries, onChange, formatoIni
 
   const prefixo = isPt ? PREFIXO_GRATIDAO.pt : PREFIXO_GRATIDAO.en;
   const listas = formato === 'tres-coisas' || formato === 'plano';
-  const rascunho = listas
+  const nCampos = campos && formato === formatoInicial && (formato === 'gratidao' || formato === 'importa' || formato === 'livre')
+    ? Math.min(3, Math.max(1, Math.round(campos))) : 0;
+  const preenchidos = porCampo.slice(0, nCampos).map(v => v.trim());
+  const completo = preenchidos.every(Boolean);
+  const rascunho = nCampos
+    ? (completo ? preenchidos.map(v => formato === 'gratidao' ? `${prefixo} ${v}` : v).join('\n') : '')
+    : listas
     ? linhas.filter(l => l.trim()).join('\n')
     : formato === 'gratidao' ? (texto.trim() ? `${prefixo} ${texto.trim()}` : '') : texto;
   const sofrimento = useMemo(() => sinaisDeSofrimento(rascunho), [rascunho]);
@@ -89,7 +104,7 @@ export function CadernoSheet({ language, todayKey, entries, onChange, formatoIni
     const at = Date.now(), texto0 = rascunho;
     onChange(c => addEntry(c, day, formato, texto0, at));
     setSinalSalvo(sofrimento);
-    setLinhas(['', '', '']); setTexto(''); setAviso('ok');
+    setLinhas(['', '', '']); setTexto(''); setPorCampo(['', '', '']); setAviso('ok');
   };
   const apagar = (id: string) => onChange(c => removeEntry(c, id));
   const apagarTudo = () => { onChange(() => []); setConfirmaApagar(false); setAviso(null); };
@@ -126,7 +141,24 @@ export function CadernoSheet({ language, todayKey, entries, onChange, formatoIni
         <label htmlFor="caderno-campo-0" style={{ ...sm2Text, fontWeight: 600 }}>
           {isPt ? FORMATO[formato].askPt : FORMATO[formato].askEn}
         </label>
-        {listas
+        {nCampos > 0
+          ? porCampo.slice(0, nCampos).map((v, i) => {
+            const guia = formato === 'importa' ? (isPt ? GUIA_IMPORTA.pt : GUIA_IMPORTA.en)[i]
+              : formato === 'livre' ? (isPt ? GUIA_LIVRE.pt : GUIA_LIVRE.en)[i] : undefined;
+            return (
+              <div key={i} data-caderno-campo style={{ ...areaStyle, minHeight: 0, display: 'flex', gap: 'var(--sm2-space-2)', alignItems: 'flex-start' }}>
+                {formato === 'gratidao' && <span aria-hidden style={{ ...sm2Text, fontWeight: 600, color: 'var(--sm2-primary-ink)', flex: 'none' }}>{prefixo}</span>}
+                <textarea
+                  id={`caderno-campo-${i}`} data-caderno-texto value={v} placeholder={guia} rows={3}
+                  aria-label={`${guia ?? prefixo}, ${tx('campo', 'field')} ${i + 1}`}
+                  maxLength={Math.floor(MAX_CHARS / nCampos) - (formato === 'gratidao' ? prefixo.length + 1 : 0)}
+                  onChange={e => { const n = [...porCampo]; n[i] = e.target.value; setPorCampo(n); mudou(); }}
+                  style={{ ...areaStyle, minHeight: 72, padding: 0, border: 'none', flex: 1 }}
+                />
+              </div>
+            );
+          })
+          : listas
           ? linhas.map((v, i) => (
             <Field
               key={i} id={`caderno-campo-${i}`} value={v} maxLength={300} autoComplete="off"
@@ -152,9 +184,24 @@ export function CadernoSheet({ language, todayKey, entries, onChange, formatoIni
             />
             </>
           )}
-        <button type="button" data-caderno-guardar disabled={!rascunho.trim()} onClick={guardar} style={sm2Button('primary', !rascunho.trim())}>
-          {tx('Guardar', 'Save')}
-        </button>
+        {nCampos > 0
+          ? (
+            <>
+              <button type="button" data-caderno-guardar aria-disabled={!completo} aria-describedby="caderno-motivo" onClick={guardar} style={sm2Button('primary', !completo)}>
+                {tx('Guardar', 'Save')}
+              </button>
+              <p id="caderno-motivo" style={{ ...sm2Hint, margin: 0 }}>
+                {completo ? '' : nCampos === 1 ? tx('Preencha o campo para guardar.', 'Fill in the field to save.')
+                  : nCampos === 2 ? tx('Preencha os 2 campos para guardar.', 'Fill in both fields to save.')
+                  : tx('Preencha os 3 campos para guardar.', 'Fill in all 3 fields to save.')}
+              </p>
+            </>
+          )
+          : (
+            <button type="button" data-caderno-guardar disabled={!rascunho.trim()} onClick={guardar} style={sm2Button('primary', !rascunho.trim())}>
+              {tx('Guardar', 'Save')}
+            </button>
+          )}
         {aviso === 'ok' && <p role="status" data-caderno-ok style={{ ...sm2Hint, margin: 0 }}>{tx('Guardado no seu save.', 'Saved to your save.')}</p>}
       </div>
 
