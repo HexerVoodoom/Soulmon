@@ -1956,6 +1956,7 @@ export default function App() {
   const topBarData = useMemo<TopStatusBarData>(() => ({
     language, energy: topBarEnergy, maxEnergy: topBarMaxEnergy,
     bits: gameState.gamePoints ?? 0, emblems: gameState.emblems ?? 0, credits: gameState.credits ?? 0,
+    onBuyCredits: () => setCreditsOpen(true),
   }), [language, topBarEnergy, topBarMaxEnergy, gameState.gamePoints, gameState.emblems, gameState.credits]);
   /** A `AreaView` informa se há ATIVIDADE rodando (jogo/duelo/Torneio); `undefined` = não sabemos (portão da carta "Elemento novo" cai no palpite da área inteira). */
   const [areaAtividade, setAreaAtividade] = useState<boolean | undefined>(undefined);
@@ -9019,6 +9020,7 @@ export default function App() {
               credits={gameState.credits ?? 0}
               energy={topBarData.energy}
               maxEnergy={topBarData.maxEnergy}
+              onBuyCredits={topBarData.onBuyCredits}
             />
             </Suspense>
           )}
