@@ -838,7 +838,7 @@ export async function reconcileSaveId(
   // D-23 (07/12/2026): TROCA DE CONTA (A → B). O local é de A: nunca sobe para B nem se mistura com B — nem pelo
   // "migrar" (B vazia) nem pela guarda de regressão (B sem progresso). O local de A vai para o anel; B vem da nuvem,
   // ou começa do zero (estado da conta limpo, como no logout). Sem cópia no anel, nada é trocado.
-  const emailAnterior = readLocal(STORAGE_KEYS.USER_EMAIL);
+  const emailAnterior = readLocal(STORAGE_KEYS.USER_EMAIL)?.trim().toLowerCase();
   if (emailAnterior && emailAnterior !== norm) {
     if (saveTemProgresso(estadoLocal)
       && !empurrarNoAnel({ saveId: anterior, salvoEm: new Date().toISOString(), motivo: 'troca-de-conta', state: estadoLocal })) {

@@ -2303,12 +2303,14 @@ export function GameStateProvider({ children }: { children: ReactNode }) {
       if (!vivo) return;
       off = subscribeAuthState(() => { void (async () => {
         const email = (await getCurrentEmail())?.trim().toLowerCase();
-        const anterior = readLocal(STORAGE_KEYS.USER_EMAIL);
+        const anterior = readLocal(STORAGE_KEYS.USER_EMAIL)?.trim().toLowerCase();
         if (!email || !anterior || email === anterior) return;
         reconciliando.current = true;
-        const { reconcileSaveId } = await import('../utils/cloudSave');
-        const r = await reconcileSaveId(email, estadoRef.current);
-        if (r.estado === 'adotado') window.location.reload();
+        try {
+          const { reconcileSaveId } = await import('../utils/cloudSave');
+          if ((await reconcileSaveId(email, estadoRef.current)).estado === 'adotado') { window.location.reload(); return; }
+        } catch { /* nada foi trocado */ }
+        reconciliando.current = false; // sem troca: o servidor recusa (403) o id antigo; a próxima abertura tenta de novo
       })(); });
     });
     return () => { vivo = false; off(); };
