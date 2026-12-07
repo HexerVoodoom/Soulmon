@@ -153,3 +153,11 @@ describe('conquistas novas (S45) e metas por tabela', () => {
     expect(EMBLEMAS_SEM_ARTE.every(id => !emblemArt(id))).toBe(true);
   });
 });
+
+describe('rest-nights (S45)', () => {
+  it('lê o contador vitalício e sobe 30/100/300', () => {
+    const rest = { window: { start: '23:00', end: '07:00' }, nights: [], dreams: [], nightsTotal: 100 };
+    const n = achievementLevels({ ...vazio, rest } as Parameters<typeof achievementLevels>[0]);
+    expect(n['rest-nights']).toBe(2);
+  });
+});

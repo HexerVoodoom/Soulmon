@@ -4,7 +4,7 @@ import { MiniGlass } from '../ui/MiniGlass';
 import { sm2Button, sm2Text } from '../form/FormKit';
 import { PET_BACKGROUNDS, isGuildSceneRetired } from '../../utils/backgrounds';
 import { DECOR_ART } from '../../utils/decorArt';
-import { ALL_SHOP_ITEMS, isGuildReward } from '../../utils/shop';
+import { ALL_SHOP_ITEMS, isConquistaReward, isGuildReward } from '../../utils/shop';
 import { GROVE_STAGES, type GroveStageId } from '../../utils/guildRules';
 import { groveStageName } from '../../utils/guildCopy';
 import type { Language } from '../../utils/i18n';
@@ -55,7 +55,7 @@ export function GuildOwnedShelf({ language, kind, ownership, actions }: {
         .map(st => ({ id: STAGE_PREFIX + st, name: groveStageName(language, st as GroveStageId), slot: null as null })))
     : ownership.ownedFurniture
         .map(id => ALL_SHOP_ITEMS.find(i => i.id === id))
-        .filter((i): i is NonNullable<typeof i> => !!i && isGuildReward(i) && !!i.slot)
+        .filter((i): i is NonNullable<typeof i> => !!i && (isGuildReward(i) || isConquistaReward(i)) && !!i.slot)
         .map(i => ({ id: i.id, name: isPt ? i.namePt : i.nameEn, slot: i.slot! }));
   if (items.length === 0) return null;
 

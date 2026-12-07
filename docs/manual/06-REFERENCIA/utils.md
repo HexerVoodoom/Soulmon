@@ -5236,6 +5236,10 @@ Conquistas do Drive em 4 degraus (S45, 06/12/2026): `DRIVE_DEGRAUS` (simples 20,
 **Régua:** `src/utils/sleepBusy.test.tsx`.
 **Regra de negócio:** decisão do dono de 06/12/2026 (S43), junto do `REGISTRO-DE-DECISOES.md` §329.
 
+### `src/utils/conquistaCosmeticos.ts`
+Cosméticos do nível 3 das conquistas (S45, 06/12/2026): `CONQUISTA_DECOR` liga cada decoração (`conq-vitrine`, `conq-portal`, `conq-tapete`, `conq-lampada`, `conq-pedestal`) a uma conquista; `conquistaDecorPendente` e `conceder` (idempotente) põem o item em `ownedFurniture` quando o nível 3 (ou o degrau 4 do Drive) é alcançado. Itens em `shop.ts` (`CONCESSOES_ITEMS`), nunca à venda (`isConquistaReward`).
+**Chamado por:** `src/App.tsx` (efeito de decoração pendente). **Régua:** `src/utils/conquistaCosmeticos.test.ts`.
+
 ### `src/utils/agendaSave.ts` (06/12/2026, Planejar o dia F1)
 
 **Dono de:** o dado puro da grade do dia (`GameState.agenda`): tipos, normalize tolerante, recorrência por dias da semana, skips e o cálculo das atividades de hoje. Sem feito/não feito. Dado sensível (contrato no padrão do Caderno).

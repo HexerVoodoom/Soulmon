@@ -643,6 +643,7 @@ const CreateModal = lazy(() => import('./components/CreateModal').then(m => ({ d
 import type { QuickAddResult } from './utils/quickAdd';
 import { installUsageTime, setActive as setUsageActive } from './utils/usageTime';
 import { driveChavesPagaveis } from './utils/driveConquista';
+import { conquistaDecorPendente, conceder } from './utils/conquistaCosmeticos';
 import { funTicketStatus, buyFunTickets, ticketBuyRefusal, startFunRound } from './utils/funTickets';
 import { duelInviteCount, duelInviteExchangeRefusal, duelInvitesPerEnergy, exchangeDuelInvites, spendDuelInvite, DUEL_INVITE_MAX } from './utils/duelInvites';
 import type { CreateAction } from './utils/chatActions';
@@ -5154,6 +5155,13 @@ export default function App() {
       return countWeeklyMission(resgatou, 'claim-achievement', new Date()); // semanal da Medra (22/11/2026)
     });
   }, [missionProgress, setGameState, language, anunciarMaterial]);
+  /* COSMÉTICOS DE NÍVEL 3 (S45): a decoração da conquista entra em `ownedFurniture` (idempotente; quem já estava no nível recebe agora). */
+  const decorPendente = conquistaDecorPendente(gameState).join(',');
+  useEffect(() => {
+    if (!decorPendente) return;
+    setGameState(prev => conceder(prev));
+    toast(language === 'pt-BR' ? 'Nova decoração de conquista! Veja em "da sua roda".' : 'New achievement decoration! See "yours".');
+  }, [decorPendente]); // eslint-disable-line react-hooks/exhaustive-deps
   /* CONQUISTAS (30/10/2026): o prêmio em Bits sai UMA vez por conquista (`conquistasPagas`); save sem o campo é semeado com as já abertas
      (sem Bits retroativos). Os Pontos de Conquista são derivados — aqui só se MOSTRA o ganho. */
   const conquistasChave = [...unlockedAchievements(gameState), ...unlockedLevelKeys(gameState)].join(',');
