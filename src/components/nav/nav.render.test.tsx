@@ -86,7 +86,7 @@ describe('MapPage', () => {
     expect(nomes).toHaveLength(4);
     expect(nomes[0]).toContain('Bits');
     expect(nomes[2]).toContain('Honor');
-    expect(nomes[3]).toContain('Credits');
+    expect(nomes[3]).toContain('Diamonds');
   });
 
   it('fundo isométrico real (imagem de cena, não placeholder de ícone)', () => {

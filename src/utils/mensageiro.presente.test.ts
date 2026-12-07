@@ -7,8 +7,8 @@ describe('carta-presente no cliente', () => {
   it('tem item a resgatar até o servidor marcar, e diz quanto nos dois idiomas', () => {
     expect(hasPendingReward(carta)).toBe(true);
     expect(hasPendingReward({ ...carta, claimedAt: 1 })).toBe(false);
-    expect(rewardText(carta, true)).toBe('50 Créditos');
-    expect(rewardText(sumGrants([carta]), false)).toBe('50 Credits');
+    expect(rewardText(carta, true)).toBe('50 Diamantes');
+    expect(rewardText(sumGrants([carta]), false)).toBe('50 Diamonds');
   });
   it('o save nunca soma Créditos: o saldo é só do servidor', () => {
     const depois = applyGrants<{ credits: number; mailClaimed?: string[] }>({ credits: 7 }, [carta]);

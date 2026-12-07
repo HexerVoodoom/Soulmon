@@ -120,7 +120,7 @@ export function TopStatusBar({ data, covered = false }: { data?: TopStatusBarDat
       <div className="sm2-topbar__grupo sm2-topbar__grupo--dir">
         {slot('honra', isPt ? `${d.emblems.toLocaleString(lang)} de Honra — como conseguir` : `${d.emblems.toLocaleString(lang)} Honor — how to earn`, <HonorIcon size={24} />, abreviar(d.emblems, lang),
           tx('Honra: ganhe em combates do Torneio, no treino e em missões da semana. Gaste na aba Honra das lojinhas.', 'Honor: earn it in Tournament fights, sparring and weekly missions. Spend it in the Honor tab of the shops.'), 'right')}
-        {slot('credito', isPt ? `${d.credits.toLocaleString(lang)} Diamantes — como conseguir` : `${d.credits.toLocaleString(lang)} Diamonds — how to get`, <CreditIcon size={24} />, abreviar(d.diamonds, lang),
+        {slot('credito', isPt ? `${d.credits.toLocaleString(lang)} Diamantes — como conseguir` : `${d.credits.toLocaleString(lang)} Diamonds — how to get`, <CreditIcon size={24} />, abreviar(d.credits, lang),
           isDesktopStore() ? tx('Diamantes: servem para pacotes de Bits e para sortear de novo.', 'Diamonds: use them for Bits packs and rerolls.')
           : <>
             {tx('Diamantes: só por compra com dinheiro real. Servem para pacotes de Bits e para sortear de novo.', 'Diamonds: only by purchase with real money. Use them for Bits packs and rerolls.')}

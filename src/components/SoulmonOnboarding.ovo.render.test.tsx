@@ -307,6 +307,7 @@ describe('§81 — o ovo-cristal', () => {
       tocarOvo();
       fireEvent.click(btn('Meet your Soulmon'));
       await act(async () => { fireEvent.click(btn(/^Unlock/)); });
+      fireEvent.click(document.querySelector('[data-compra-concluida]')!); // D-31: o toque no pop-up segue o fluxo
     }
 
     it('os dois botões SOMEM, aparece o CTA único "Chocar", e não se volta atrás do que foi pago', async () => {

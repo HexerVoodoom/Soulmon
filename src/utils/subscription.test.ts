@@ -22,7 +22,7 @@ describe('divulgação pré-compra', () => {
     expect(t).toMatch(/renova sozinha a cada 3 meses/);
     expect(t).toMatch(/cancelar/i);
     expect(t).toContain('Gerenciar assinatura');
-    expect(t).toMatch(/não dá Créditos/);
+    expect(t).toMatch(/não dá Diamantes/);
     expect(t).toMatch(/fica seu para sempre/);
   });
 
@@ -32,7 +32,7 @@ describe('divulgação pré-compra', () => {
     expect(t).toMatch(/renews automatically every 3 months/);
     expect(t).toMatch(/cancel/i);
     expect(t).toContain('Manage subscription');
-    expect(t).toMatch(/no Credits/);
+    expect(t).toMatch(/no Diamonds/);
   });
 
   it('o preço é o que a Play deu, não um número escrito à mão', () => {

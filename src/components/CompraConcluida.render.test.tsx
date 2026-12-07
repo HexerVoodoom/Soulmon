@@ -54,12 +54,12 @@ describe('CompraConcluida (D-17 / D-31)', () => {
     const onBuyPack = vi.fn(() => new Promise<string | false>(r => { confirmar = r; }));
     render(<CreditsModal language="pt-BR" credits={0} accountTier="paid" canReroll={false}
       onWatchAd={async () => false} onBuyPack={onBuyPack} onReroll={() => {}} onClose={() => {}} />);
-    fireEvent.click(screen.getAllByText(/^\d+ Créditos$/)[0].closest('button')!);
+    fireEvent.click(screen.getAllByText(/^\d+ Diamantes$/)[0].closest('button')!);
     expect(onBuyPack).toHaveBeenCalledTimes(1);
     expect(document.querySelector('[data-compra-concluida]')).toBeNull();
     await act(async () => { confirmar(false); });
     expect(document.querySelector('[data-compra-concluida]')).toBeNull();
-    fireEvent.click(screen.getAllByText(/^\d+ Créditos$/)[0].closest('button')!);
+    fireEvent.click(screen.getAllByText(/^\d+ Diamantes$/)[0].closest('button')!);
     await act(async () => { confirmar('tok1'); });
     await waitFor(() => expect(document.querySelector('[data-compra-concluida="credits"]')).not.toBeNull());
   });

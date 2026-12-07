@@ -51,6 +51,8 @@ const GAME_STATE = 'soulmon_state_v1';
  * aqui no mesmo PR (e daí em diante também não pode sumir).
  */
 const NOVAS_DESDE_20_10_2026: readonly string[] = [
+  'soulmon-compra-sem-ok', // 07/12/2026: D-17, compra de Diamantes sem OK no pop-up (vira carta no boot)
+  'soulmon-cartas-locais', // 07/12/2026: D-17, cartas locais do aviso de compra
   'soulmon-sound-sfx-volume', // 06/12/2026: volume mestre dos efeitos (modal de som do desktop)
   'soulmon-sound-music-volume', // 06/12/2026: volume mestre da música (modal de som do desktop)
   'soulmon-language-extra', // 01/12/2026: idioma extra escolhido (i18n; nenhum habilitado ainda)

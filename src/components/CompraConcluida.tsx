@@ -10,7 +10,7 @@ import '../styles/lazy/PocaoCriada+PratoFeito.css';
 /**
  * "Compra concluída" (D-17 créditos / D-31 item desbloqueado, 07/12/2026): o MESMO molde de `PocaoCriada` (véu escuro, luz girando,
  * ícone grande, texto, OK; classes `sm2-potion-*`). Só é montado DEPOIS de o servidor confirmar a
- * compra (`purchase()` devolve `ok` com o entitlement). Fecha com um toque em qualquer ponto, Esc ou voltar.
+ * compra (a Play devolve `ok` com o entitlement). Fecha com um toque em qualquer ponto, Esc ou voltar.
  */
 export function CompraConcluida({ kind, amount, onClose }: { kind: 'credits' | 'unlock'; /** Diamantes comprados (kind="credits"). */ amount?: number; onClose: () => void }) {
   const ok = useRef<HTMLButtonElement>(null);

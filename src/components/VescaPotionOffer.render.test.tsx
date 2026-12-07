@@ -64,7 +64,7 @@ describe('VescaPotionOffer: frascos de Alma', () => {
     const compra = document.querySelector('[data-flask-buy]')!;
     expect(compra.textContent).toBe('x60');
     expect(compra.querySelector('[data-credit-icon]')).not.toBeNull();
-    expect(compra.getAttribute('aria-label')).toBe('Buy flask (60 Credits)');
+    expect(compra.getAttribute('aria-label')).toBe('Buy flask (60 Diamonds)');
   });
   it('sem a prop `flasks` o modal é o de antes', () => {
     render(<VescaPotionOffer language="pt-BR" elementId="fogo" onMake={() => true} onDismiss={() => {}} />);

@@ -62,6 +62,7 @@ async function ateOReveal(onComplete: (d: OnboardingCompleteData) => void) {
   tocarOvo();
   fireEvent.click(btn('Meet your Soulmon'));
   await act(async () => { fireEvent.click(btn(/^Unlock/)); });
+  fireEvent.click(document.querySelector('[data-compra-concluida]')!); // D-31: o toque no pop-up segue o fluxo
   fireEvent.click(btn('Hatch'));
   await act(async () => { await vi.advanceTimersByTimeAsync(LUZ_EXPANDE_MS + LUZ_SOME_MS); });
   // a geração real do Oráculo corre em promessas/imports dinâmicos: avança o relógio até o reveal aparecer
