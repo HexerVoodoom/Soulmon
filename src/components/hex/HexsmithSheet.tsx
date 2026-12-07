@@ -72,6 +72,8 @@ const CORE = { x: 49.8, y: 53.5 };
 const RENAME_PORTS: Readonly<Record<HexRenameKind, { x: number; y: number }>> = { pet: { x: 73.5, y: 11.5 }, especial: { x: 91, y: 11.5 } };
 
 /** Degraus de `tokens.md` §6.1: `nav` 32 no mapa (o encaixe é um destino), `action` 24 nas linhas e no botão, `inline` 20 no saldo. */
+/** Coroas de arte CLARA: o miolo da porta usa o teal profundo (contraste ≥ 3:1; §467). */
+const HEX_CROWN_DEEP: ReadonlySet<string> = new Set(['heal', 'hot', 'spdBuff']);
 const ICON_MAP = 32;
 const ICON_ROW = 24;
 const ICON_INLINE = 20;
@@ -174,7 +176,7 @@ export default function HexsmithSheet({ language = 'pt-BR', sprite: spriteProp, 
           const slotName = tx(HEX_SLOT_COPY[s].name, isPt);
           const valueName = it ? hexValueName(s, it.value, isPt) : undefined;
           return (
-            <button key={s} type="button" data-hex-slot={s} data-hex-filled={!!id} className="sm2-hex-slot"
+            <button key={s} type="button" data-hex-slot={s} data-hex-filled={!!id} data-hex-fill={s === 'coroa' && it ? (HEX_CROWN_DEEP.has(it.value) ? 'deep' : 'light') : undefined} className="sm2-hex-slot"
               aria-label={`${portName}: ${valueName ?? tx(HEX_UI.empty, isPt)}`} aria-haspopup="dialog"
               onClick={() => { setAviso(null); setOpen(s); }}
               style={{ left: `${L.x}%`, top: `${L.y}%` }}>

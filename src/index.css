@@ -5187,6 +5187,11 @@ span.sm2-potion-icon[data-prato-art] { font-size: 120px; } /* emoji do prato sem
   --sm2-wood: #7a4c24;
   --sm2-wood-edge: #4a2c12;
   --sm2-wood-ink: #f8ecd2;
+  /* PORTA PREENCHIDA da Hexsmith (18/11, §467): miolo do hexágono do slot com Coroa encaixada. Objeto da arte (como a madeira) — mesmo valor nos
+     dois temas. `fill` = turquesa claro; `fill-deep` = o teal do miolo do lápis, para as Coroas claras (heal, hot, spdBuff); `glow` = o neon do aro do lápis. */
+  --sm2-hex-fill: #6FE0D0;
+  --sm2-hex-fill-deep: #033836;
+  --sm2-hex-glow: #19F0DA;
   /* METAIS DO PÓDIO (§326): prata e bronze do pódio do ranking. Objeto físico como a madeira — mesmo valor nos dois temas.
      Antes a prata era `muted` (lia como desabilitado) e o bronze era `wood` (a faixa Madeira). O ouro é o `gold-fill` do tema. */
   --sm2-silver-fill: #A9B8BC;
@@ -5256,6 +5261,11 @@ span.sm2-potion-icon[data-prato-art] { font-size: 120px; } /* emoji do prato sem
   --sm2-wood: #7a4c24;
   --sm2-wood-edge: #4a2c12;
   --sm2-wood-ink: #f8ecd2;
+  /* PORTA PREENCHIDA da Hexsmith (18/11, §467): miolo do hexágono do slot com Coroa encaixada. Objeto da arte (como a madeira) — mesmo valor nos
+     dois temas. `fill` = turquesa claro; `fill-deep` = o teal do miolo do lápis, para as Coroas claras (heal, hot, spdBuff); `glow` = o neon do aro do lápis. */
+  --sm2-hex-fill: #6FE0D0;
+  --sm2-hex-fill-deep: #033836;
+  --sm2-hex-glow: #19F0DA;
   /* METAIS DO PÓDIO (§326): prata e bronze do pódio do ranking. Objeto físico como a madeira — mesmo valor nos dois temas.
      Antes a prata era `muted` (lia como desabilitado) e o bronze era `wood` (a faixa Madeira). O ouro é o `gold-fill` do tema. */
   --sm2-silver-fill: #A9B8BC;
@@ -9307,15 +9317,20 @@ body:has([data-area-sheet-backdrop], [aria-modal="true"]) .sm-demo-seal { opacit
    escolhido = `primary-soft` + fronteira e tinta `primary-ink` + negrito;
    não dá para forjar = tinta `muted` (escolhido mantém fundo/fronteira). */
 .sm2-hex { display: grid; gap: var(--sm2-space-4); width: 100%; max-width: 420px; margin: 0 auto; box-sizing: border-box; }
-.sm2-hex-map { position: relative; width: 100%; max-width: 360px; aspect-ratio: 1 / 1; margin: 0 auto; }
+.sm2-hex-map { position: relative; container-type: inline-size; width: 100%; max-width: 360px; aspect-ratio: 1 / 1; margin: 0 auto; }
 .sm2-hex-map-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
 .sm2-hex-sprite { position: absolute; width: 22%; height: 22%; transform: translate(-50%, -50%); object-fit: contain; image-rendering: pixelated; }
 .sm2-hex-art { display: block; flex: none; object-fit: contain; &[data-empty="true"] { filter: grayscale(1); opacity: .55; } }
-/* 17/11/2026 (dono): Coroa ENCAIXADA ganha placa atrás da arte (a do dano contínuo é quase preta e sumia no fundo escuro do slot, ≈1,2:1).
-   Duas placas fixas, iguais nos temas claro e escuro: clara (#EAF6F3) para as artes escuras, escura (#08191A) para as três claras
-   (heal, hot, spdBuff). Contraste da mediana da arte contra a placa ≥ 3:1 em todas as Coroas (medido). Porta vazia segue sem placa. */
-.sm2-hex-art[data-hex-crown] { border-radius: var(--sm2-radius-md); background-color: #EAF6F3; box-shadow: 0 0 0 1px var(--sm2-primary-ink); }
-.sm2-hex-art[data-hex-crown="heal"], .sm2-hex-art[data-hex-crown="hot"], .sm2-hex-art[data-hex-crown="spdBuff"] { background-color: #08191A; }
+/* 18/11/2026 (dono, §467 revisão): a placa clara saiu. A Coroa ENCAIXADA preenche TODO o hexágono da porta (a abertura do `mapa-portas.png`:
+   89×91 de 640, medida pelo alfa) com turquesa claro + inner glow do aro do lápis (miolo → neon na borda). Arte clara (heal, hot, spdBuff) usa o
+   teal profundo do lápis. Sem placa separada nem anel; porta vazia e sem Coroa não mudam. Tamanho em `cqw` do mapa (`.sm2-hex-map` é container). */
+.sm2-hex-slot[data-hex-fill]::before {
+  content: ""; position: absolute; left: 50%; top: 50%; z-index: -1; pointer-events: none;
+  width: 13.9cqw; height: 14.2cqw; transform: translate(-50%, -50%);
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  background: radial-gradient(closest-side, var(--sm2-hex-fill) 0 52%, var(--sm2-hex-glow) 100%);
+}
+.sm2-hex-slot[data-hex-fill="deep"]::before { background: radial-gradient(closest-side, var(--sm2-hex-fill-deep) 0 52%, var(--sm2-hex-glow) 100%); }
 .sm2-hex-slot {
   position: absolute; transform: translate(-50%, -50%);
   display: grid; place-items: center;

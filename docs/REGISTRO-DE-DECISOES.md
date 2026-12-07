@@ -6373,6 +6373,7 @@ Decisão (cinco pedidos literais do dono, um commit por item):
 **Decisão do dono:** sem arte nova; resolver por CSS mudando o fundo do slot ocupado, para todas as Coroas. Porta vazia fica como está.
 **Feito:** `.sm2-hex-art[data-hex-crown]` ganha placa (clara `#EAF6F3`; escura `#08191A` só para heal/hot/spdBuff, as artes claras) e anel `primary-ink`; igual nos dois temas. Contraste da mediana da arte contra a placa 5,0 a 16,9:1 (antes: dot 1,2:1 no escuro; heal 1,9:1 no claro). `HEX_CROWN_FAMILY_DESC` cobre as 10 famílias (as 7 de sempre ganharam texto PT/EN, sem número nem vantagem); teste varre `HEX_CROWN_VALUES`.
 **Alternativa que perdeu:** halo luminoso só no dot (contorno em `primary-ink`, ~11:1 contra o fundo) — resolvia uma Coroa; a placa resolve todas.
+**Revisão 18/11 (dono: "o branco atrás da coroa ficou horrível"):** a placa clara + anel saiu. A Coroa encaixada agora PREENCHE todo o hexágono da porta (abertura do `mapa-portas.png`, 89×91 de 640, `clip-path` hexagonal em `cqw` do mapa) com turquesa claro (`--sm2-hex-fill` `#6FE0D0`) e inner glow do aro do lápis (`--sm2-hex-glow` `#19F0DA`, gradiente miolo → borda); as artes claras (heal, hot, spdBuff) usam o teal profundo do miolo do lápis (`--sm2-hex-fill-deep` `#033836`). Tokens iguais nos dois temas; porta vazia e sem Coroa não mudam. Contraste da mediana da arte contra o miolo: 3,6 a 11,8:1 nas 13 Coroas.
 
 ## §468 — Vesca só oferece poção de elemento base; Centro de Evolução sem filtros de status; Maslin sem evocação (17/11/2026, dono)
 

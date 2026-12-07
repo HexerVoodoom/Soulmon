@@ -254,3 +254,16 @@ describe('a moldura chanfrada FECHA na quina', () => {
     expect(ofensores, `use background-color:\n${ofensores.join('\n')}`).toEqual([]);
   });
 });
+
+describe('Hexsmith: a Coroa encaixada PREENCHE o hexágono da porta (§467, 18/11)', () => {
+  it('miolo turquesa com inner glow por token, em hexágono (clip-path), sem placa clara nem anel', () => {
+    const base = cssRaw.match(/\.sm2-hex-slot\[data-hex-fill\]::before\s*\{[^}]*\}/)?.[0] ?? '';
+    expect(base).toMatch(/clip-path:\s*polygon\(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%\)/);
+    expect(base).toMatch(/radial-gradient\(closest-side,\s*var\(--sm2-hex-fill\)[^)]*var\(--sm2-hex-glow\)/);
+    expect(cssRaw).toMatch(/\.sm2-hex-slot\[data-hex-fill="deep"\]::before\s*\{[^}]*--sm2-hex-fill-deep/);
+    expect(cssRaw).not.toMatch(/\.sm2-hex-art\[data-hex-crown\]/);
+    expect(cssRaw).not.toMatch(/#EAF6F3/i);
+    // os 3 tokens existem nos dois temas
+    for (const t of ['--sm2-hex-fill:', '--sm2-hex-fill-deep:', '--sm2-hex-glow:']) expect(cssRaw.split(t).length - 1).toBe(2);
+  });
+});

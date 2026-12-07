@@ -173,6 +173,17 @@ describe('HexsmithSheet', () => {
     const img = q('[data-hex-slot="coroa"]').querySelector('img')!;
     expect(img.getAttribute('data-hex-crown')).toBe('dot');
     expect(img.getAttribute('src')).toMatch(/coroa-dot/);
+    // preenchimento do hexágono (§467): arte escura = miolo claro; as claras (heal/hot/spdBuff) = miolo profundo; sem Coroa = nada
+    expect(q('[data-hex-slot="coroa"]').getAttribute('data-hex-fill')).toBe('light');
+    expect(q('[data-hex-slot="amuleto"]').hasAttribute('data-hex-fill')).toBe(false);
+    cleanup();
+    for (const v of ['heal', 'hot', 'spdBuff']) {
+      abrir({ hexsmith: { owned: [`coroa:${v}`], equipped: { coroa: `coroa:${v}` } } });
+      expect(q('[data-hex-slot="coroa"]').getAttribute('data-hex-fill')).toBe('deep');
+      cleanup();
+    }
+    abrir({ hexsmith: { owned: [], equipped: {} } });
+    expect(q('[data-hex-slot="coroa"]').hasAttribute('data-hex-fill')).toBe(false);
   });
 
   it('catálogo de elemento: 210 itens, quem pode pagar vem primeiro, filtro por bases e uma rolagem só', () => {

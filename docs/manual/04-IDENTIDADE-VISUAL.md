@@ -1857,5 +1857,5 @@ Escopo: `src/index.css`, `utils/petStage.ts`, `utils/backgrounds.ts`, `utils/dun
 
 ## Delta de 17/11/2026 (`6b7773143..65ba36dc7`, REGISTRO §467, §470)
 
-- **Placa atrás da Coroa encaixada (§467).** `.sm2-hex-art[data-hex-crown]` ganha `border-radius: var(--sm2-radius-md)`, fundo claro `#EAF6F3` e anel `0 0 0 1px var(--sm2-primary-ink)`; as artes claras (`heal`, `hot`, `spdBuff`) usam placa escura `#08191A`. Iguais nos temas claro e escuro; porta vazia segue sem placa. Contraste medido da mediana da arte contra a placa: 5,0 a 16,9:1 (antes: dot 1,2:1 no escuro, heal 1,9:1 no claro).
+- **Preenchimento do hexágono da Coroa encaixada (§467, revisão 18/11).** `.sm2-hex-slot[data-hex-fill]::before` cobre TODO o hexágono da porta (`clip-path` hexagonal, `13.9cqw × 14.2cqw` do `.sm2-hex-map`) com `radial-gradient` de `--sm2-hex-fill` (turquesa claro) para `--sm2-hex-glow` (inner glow do aro do lápis); as artes claras (`heal`, `hot`, `spdBuff`; `data-hex-fill="deep"`) usam `--sm2-hex-fill-deep`. Sem placa nem anel; tokens iguais nos dois temas; porta vazia segue sem preenchimento. Contraste da mediana da arte contra o miolo: 3,6 a 11,8:1.
 - **Mapa do Rift (§470).** Película PRETA (`rgba(0,0,0,0.96)`) com gradiente de 110 px na fronteira, estática; nós bloqueados com borda `#7a828b` e rótulo `#d5dade` sobre o preto, alcançados com `#4fd8c8`.
