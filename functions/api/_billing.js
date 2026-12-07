@@ -134,7 +134,7 @@ export function _resetPlayTokenCache() {
  * Pergunta à Google se a compra existe, está paga e é do nosso pacote.
  *
  * @returns {Promise<{ ok: true, orderId: string, product: object }
- *                 | { ok: false, reason: string, status?: number }>}
+ *                 | { ok: false, reason: string, status?: number, sa?: string }>}
  */
 export async function verifyPlayPurchase(env, { productId, purchaseToken, saveId }) {
   const rawAccount = env.GOOGLE_PLAY_SERVICE_ACCOUNT;
