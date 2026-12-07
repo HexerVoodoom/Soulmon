@@ -412,6 +412,7 @@ import { dayPlanView, dayPlanCandidates, dayPlanInvite, needsDayPlan, migrateDay
 import { activitiesFromCatalogChoice, withoutExisting } from './utils/catalogChoice';
 import { loadCatalog } from './data/catalogoCarga';
 import { pickCatalogLevelInviteCandidate, applyLevelChange } from './utils/catalogLevelSignal';
+import { catalogLevelDownCopy } from './utils/catalogLevel';
 import { nivelDe, subirNivel, adiarConvite, contagemAtributos } from './utils/habitoNivel';
 
 import type { Schedule, HabitAnchor, Effort } from './types/taskModel';
@@ -11060,7 +11061,12 @@ export default function App() {
           nivelAtual={nivelDe(catalogLevelInviteCandidate.activity)}
           anteriores={contagemAtributos(catalogLevelInviteCandidate.activity as any)}
           language={language}
-          onAccept={(escolha) => setGameState(prev => {
+          onAccept={(escolha) => {
+            // Efeito fora do updater (footgun 6): o aviso confirma o passo, sem número de recompensa.
+            toast(catalogLevelInviteCandidate.suggestion === 'up'
+              ? (language === 'pt-BR' ? `Agora você está no LV${Math.min(3, nivelDe(catalogLevelInviteCandidate.activity) + 1)}.` : `You are now on LV${Math.min(3, nivelDe(catalogLevelInviteCandidate.activity) + 1)}.`)
+              : catalogLevelDownCopy(language).toast);
+            setGameState(prev => {
             const hoje = dayKeyOf(new Date());
             const agora = new Date();
             const alvo = catalogLevelInviteCandidate.activity;
@@ -11072,7 +11078,8 @@ export default function App() {
                 : sobe ? { ...a, ...subirNivel(a, escolha, agora), catalogLevelDeclinedAt: undefined }
                 : { ...a, level: applyLevelChange(a.level ?? 1, 'down'), catalogLevelSetAt: agora.toISOString(), catalogLevelDeclinedAt: undefined }),
             } as any;
-          })}
+          });
+          }}
           onDecline={declineCatalogLevelInvite}
         />
         </PresentationSlot>
