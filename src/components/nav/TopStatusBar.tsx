@@ -125,7 +125,7 @@ export function TopStatusBar({ data, covered = false }: { data?: TopStatusBarDat
           : <>
             {tx('Créditos: só por compra com dinheiro real. Servem para pacotes de Bits e para sortear de novo.', 'Credits: only by purchase with real money. Use them for Bits packs and rerolls.')}
             {d.onBuyCredits && (
-              <button type="button" data-topbar-comprar-creditos className="sm2-kit-btn sm2-kit-btn-md sm2-kit-btn-primary" style={{ display: 'block', marginTop: 8 }} onClick={d.onBuyCredits}>
+              <button type="button" data-topbar-comprar-creditos className="sm2-kit-btn sm2-kit-btn-md sm2-kit-btn-primary sm2-topbar__comprar" onClick={d.onBuyCredits}>
                 {tx('Comprar créditos', 'Buy credits')}
               </button>
             )}

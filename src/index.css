@@ -7790,6 +7790,7 @@ html:not([data-ui="minimal"]) .sm2-moldura-card__base { bottom: 0; height: calc(
   color: var(--sm2-viewport-ink);
 }
 .sm2-topbar__in > img { flex: 0 0 auto; margin-left: calc(var(--sm2-topbar-icone-x) - var(--sm2-topbar-cap)); }
+.sm2-topbar__comprar { display: block; margin-top: 8px; }
 .sm2-topbar__val {
   min-width: 0;
   margin-right: calc(var(--sm2-topbar-icone-x) * -1);
