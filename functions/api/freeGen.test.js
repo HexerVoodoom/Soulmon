@@ -68,10 +68,18 @@ describe('POST /api/free-rookie', () => {
 describe('vaga do rookie grátis', () => {
   /** SQLite não roda no teste: o dublê cumpre o contrato das consultas de `_freeSlot.js`. */
   const banco = () => {
-    const db = d1(); const base = db.prepare; db.donos = []; const dono = new Map();
+    const db = d1(); const base = db.prepare; db.donos = []; db.claimed = new Map(); const dono = new Map();
     db.prepare = sql => ({ bind: (...a) => ({
       first: async () => (db.rows.has(a[0]) ? { save_id: 'x' } : null),
       run: async () => {
+        if (sql.includes('pendentes')) {
+          // reserva: gerados/em geração + reservas recentes ainda sem freegen < limite
+          if (db.rows.has(a[0])) throw new Error('UNIQUE constraint failed');
+          const vivas = [...db.rows].filter(([k, exp]) => k >= 'freegen:' && k < 'freegen;' && dono.get(k) === a[3] && (exp == null || exp > a[4])).length;
+          const pend = [...db.rows.keys()].filter(k => k.startsWith('freeslot:') && db.claimed.get(k) > a[5] && !(db.rows.has(`freegen:${k.slice(9)}`) && (db.rows.get(`freegen:${k.slice(9)}`) == null || db.rows.get(`freegen:${k.slice(9)}`) > a[6]))).length;
+          if (vivas + pend >= a[7]) return { meta: { changes: 0 } };
+          db.rows.set(a[0], null); db.claimed.set(a[0], a[2]); dono.set(a[0], a[1]); db.donos.push(a[1]); return { meta: { changes: 1 } };
+        }
         if (sql.includes('SELECT COUNT')) {
           // conta só `freegen:*` da vaga (save_id), permanente ou com lease vigente
           if (db.rows.has(a[0])) throw new Error('UNIQUE constraint failed');
@@ -87,11 +95,26 @@ describe('vaga do rookie grátis', () => {
   };
   const env = () => ({ SOULMON_SAVES: kv(), DB: banco(), FREE_ROOKIE_SECRET: 's', FREE_ROOKIE_SLOTS: '2' });
   const req = new Request('https://x');
+  /** Envelhece a reserva além das 24 h: deixa de segurar sobra. */
+  const vencer = async (e, email) => e.DB.claimed.set(`freeslot:${await vagaDe(e, email)}`, Date.now() - 25 * 3600_000);
 
-  it('o limite conta rookies GERADOS: reserva sem geração não gasta; o N+1º não gera, em paralelo', async () => {
+  it('promessa só com sobra: reserva pendente recente segura a vaga; vencida não', async () => {
+    const e = env();
+    expect(await reservarVaga(e, req, 'a@gmail.com', 'a')).toBe(true);
+    expect(await reservarVaga(e, req, 'b@gmail.com', 'b')).toBe(true);
+    expect(await reservarVaga(e, req, 'c@gmail.com', 'c')).toBe(false); // 2 promessas abertas = sem sobra
+    expect((await freeRookie(e, 'a', ok, await vagaDe(e, 'a@gmail.com'))).image).toBeTruthy();
+    expect(await reservarVaga(e, req, 'c@gmail.com', 'c')).toBe(false); // a gerou (não conta em dobro), b pendente
+    await vencer(e, 'b@gmail.com');
+    expect(await reservarVaga(e, req, 'c@gmail.com', 'c')).toBe(true);
+    // lease de geração vencido (worker caiu) não esconde a reserva pendente
+    e.DB.rows.set(`freegen:${await vagaDe(e, 'c@gmail.com')}`, Date.now() - 1);
+    expect(await reservarVaga(e, req, 'd@gmail.com', 'd')).toBe(false);
+  });
+  it('o limite conta rookies GERADOS: o N+1º não gera, em paralelo', async () => {
     const e = env();
     const nomes = ['a', 'b', 'c', 'd'];
-    expect(await Promise.all(nomes.map(n => reservarVaga(e, req, `${n}@gmail.com`, n)))).toEqual([true, true, true, true]);
+    for (const x of nomes) { expect(await reservarVaga(e, req, `${x}@gmail.com`, x)).toBe(true); await vencer(e, `${x}@gmail.com`); }
     let n = 0;
     const gen = async () => { n++; await new Promise(r => setTimeout(r, 5)); return ok(); };
     const rs = await Promise.all(nomes.map(async x => freeRookie(e, x, gen, await vagaDe(e, `${x}@gmail.com`))));
@@ -104,7 +127,7 @@ describe('vaga do rookie grátis', () => {
   });
   it('geração que falha devolve a vaga ao brinde', async () => {
     const e = { ...env(), FREE_ROOKIE_SLOTS: '1' };
-    for (const x of ['a', 'b']) await reservarVaga(e, req, `${x}@gmail.com`, x);
+    for (const x of ['a', 'b']) { await reservarVaga(e, req, `${x}@gmail.com`, x); await vencer(e, `${x}@gmail.com`); }
     expect(await freeRookie(e, 'a', async () => null, await vagaDe(e, 'a@gmail.com'))).toEqual({ image: null, fallback: true });
     expect((await freeRookie(e, 'b', ok, await vagaDe(e, 'b@gmail.com'))).image).toBeTruthy();
     expect(await freeRookie(e, 'a', ok, await vagaDe(e, 'a@gmail.com'))).toEqual({ image: null, fallback: true });

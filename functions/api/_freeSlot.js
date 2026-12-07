@@ -50,6 +50,12 @@ export async function emailHmac(env, email) {
 
 const existe = async (env, orderId) => !!(await env.DB.prepare('SELECT save_id FROM order_claims WHERE order_id = ?').bind(orderId).first());
 
+/** Quanto uma reserva sem geração segura vaga para os outros (depois disso só a geração disputa o teto). */
+const PROMESSA_MS = 24 * 3600_000;
+
+/** Rookies gerados com vaga + em geração (lease vigente); binds: SEM_CONTA, agora. */
+const GERADOS = "(SELECT COUNT(*) FROM order_claims WHERE order_id >= 'freegen:' AND order_id < 'freegen;' AND save_id = ? AND (expires_at IS NULL OR expires_at > ?))";
+
 /** Teto do brinde (secret `FREE_ROOKIE_SLOTS`); 0 = desligado. */
 export const limiteDeVagas = env => { const n = Math.floor(Number(env?.FREE_ROOKIE_SLOTS)); return n > 0 ? n : 0; };
 
@@ -61,7 +67,7 @@ export const limiteDeVagas = env => { const n = Math.floor(Number(env?.FREE_ROOK
 export async function inserirSeHaVaga(env, orderId, expiresAt, limite) {
   const agora = Date.now();
   const r = await env.DB.prepare(
-    "INSERT INTO order_claims (order_id, save_id, claimed_at, expires_at) SELECT ?, ?, ?, ? WHERE (SELECT COUNT(*) FROM order_claims WHERE order_id >= 'freegen:' AND order_id < 'freegen;' AND save_id = ? AND (expires_at IS NULL OR expires_at > ?)) < ?",
+    `INSERT INTO order_claims (order_id, save_id, claimed_at, expires_at) SELECT ?, ?, ?, ? WHERE ${GERADOS} < ?`,
   ).bind(orderId, SEM_CONTA, agora, expiresAt, SEM_CONTA, agora, limite).run();
   return (r?.meta?.changes ?? 0) === 1;
 }
@@ -89,7 +95,13 @@ export async function reservarVaga(env, request, email, saveId, provider) {
   if (!limite) return false;
   if (!(await takeIpQuota(env, request, 'freeSlot')).ok) return false;
   try {
-    return await inserirSeHaVaga(env, SLOT + h, null, limite);
+    // Promete só com sobra (dono, 07/12/2026, opção b): gerados/em geração + reservas pendentes recentes < limite.
+    // Uma instrução só (o D1 serializa escritas). Pendente = `freeslot:<h>` sem `freegen:<h>` há menos de 24 h.
+    const agora = Date.now();
+    const r = await env.DB.prepare(
+      `INSERT INTO order_claims (order_id, save_id, claimed_at, expires_at) SELECT ?, ?, ?, NULL WHERE ${GERADOS} + (SELECT COUNT(*) FROM order_claims AS pendentes WHERE order_id >= 'freeslot:' AND order_id < 'freeslot;' AND claimed_at > ? AND NOT EXISTS (SELECT 1 FROM order_claims g WHERE g.order_id = 'freegen:' || substr(pendentes.order_id, 10) AND (g.expires_at IS NULL OR g.expires_at > ?))) < ?`,
+    ).bind(SLOT + h, SEM_CONTA, agora, SEM_CONTA, agora, agora - PROMESSA_MS, agora, limite).run();
+    return (r?.meta?.changes ?? 0) === 1;
   } catch (err) {
     if (!ehViolacaoDeChave(err)) throw err;
     return true; // duas chamadas do mesmo e-mail: a outra criou
