@@ -43,6 +43,10 @@ const CAMPOS_DECLARADOS: Record<string, Record<string, string[][]>> = {
     // (Decompor). Declarado na tela em cada chamador (ver CHAMADORES_SUGGEST).
     'src/utils/taskSuggestions.ts': [['goalText', 'categories', 'language']],
   },
+  // Protocolo interno de falha de geração (06/12/2026): só metadado de uma forma que demora, NENHUM texto da pessoa; o servidor tem allowlist própria (`_genFail.js`).
+  '/api/gen-fail': {
+    'src/utils/genFailReport.ts': [['forma', 'estagio', 'tipo', 'falhas', 'versaoApp', 'plataforma', 'ok']],
+  },
   '/api/generate-sprite': {
     'src/utils/spriteGen.ts': [['prompt', 'referenceImageUrls', 'promptFallback', 'formId', 'regenerate', 'regenPaid', 'opId', 'pocao']],
   },

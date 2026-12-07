@@ -1,5 +1,5 @@
-import { describe, it, expect } from 'vitest';
-import { applyPotionForm, planPotionForm, type PotionFormState } from './potionForm';
+import { describe, it, expect, vi } from 'vitest';
+import { applyPotionForm, planPotionForm, potionConfirmText, potionConfirmTitle, potionDrawFailText, pedirPocaoComRetomada, POCAO_TENTATIVAS_MAX, type PotionFormState } from './potionForm';
 import { aoDescerDeForma } from './formaSnapshot';
 import { applyFlaskGift } from './potionCosts';
 import { emptySpriteLibrary } from './spriteLibrary';
@@ -79,5 +79,81 @@ describe('usar a poção', () => {
     const a = applyFlaskGift({ foodInventory: {} as Record<string, number> }, true);
     expect(a.foodInventory.soulflask).toBe(3);
     expect(applyFlaskGift(a, true)).toBe(a);
+  });
+});
+
+describe('dar a poção: cena de cristal (só apresentação)', () => {
+  it('cancelar não toca em nada: o plano não consome e o estado segue igual', () => {
+    const s = estado();
+    const antes = JSON.stringify(s);
+    expect(planPotionForm(s, K, true)).toMatchObject({ formKey: 'champion-power@fogo' });
+    expect(JSON.stringify(s)).toBe(antes);
+    expect(s.foodInventory[K]).toBe(1);
+  });
+  it('confirmar com a arte: consome exatamente 1, mesmo estágio, forma do elemento equipada', () => {
+    const s = estado({ foodInventory: { [K]: 2 } });
+    const r = applyPotionForm(s, 'champion-power@fogo', 'fogo', arte('champion-power@fogo'))!;
+    expect(r.foodInventory[K]).toBe(1);
+    expect(r.evolutionStage).toBe('champion-power');
+    expect(r.formaAltEquipada).toEqual({ 'champion-power': 'fogo' });
+  });
+  it('a arte falhou (cena fecha sem arte): nada é consumido', () => {
+    const s = estado();
+    expect(applyPotionForm(s, 'champion-power@fogo', 'fogo')).toBeNull();
+    expect(s.foodInventory[K]).toBe(1);
+  });
+  it('o texto do pop-up avisa o cristal, o progresso mantido e que só gasta ao confirmar (PT e EN)', () => {
+    expect(potionConfirmText(true)).toMatch(/vira cristal.*Mesmo estágio e progresso.*só é gasta se você confirmar/);
+    expect(potionConfirmText(false)).toMatch(/turns into a crystal.*Same stage and progress.*only spent if you confirm/);
+  });
+});
+
+describe('copy da poção (dono 06/12/2026)', () => {
+  it('o título nomeia o elemento, PT e EN', () => {
+    expect(potionConfirmTitle(true, 'Fogo')).toBe('Dar a poção de Fogo?');
+    expect(potionConfirmTitle(false, 'Fire')).toBe('Give the Fire potion?');
+  });
+  it('o texto de falha não diz "arte" e a poção continua com você', () => {
+    for (const r of ['error', 'qualquer-coisa', 'timeout']) {
+      expect(potionDrawFailText(r, true)).not.toMatch(/arte/i);
+      expect(potionDrawFailText(r, true)).toContain('A poção continua com você.');
+    }
+    expect(potionDrawFailText('error', true)).toContain('A nova forma não ficou pronta desta vez.');
+  });
+});
+
+describe('retomada do pedido da poção (app suspenso / rede)', () => {
+  const o = (over: Partial<Parameters<typeof pedirPocaoComRetomada>[1]> = {}) => ({ agora: () => 0, limiteMs: 420_000, atual: () => true, esperar: async () => {}, ...over });
+  it('erro transitório: espera o app voltar e pede de novo até dar certo', async () => {
+    const run = vi.fn().mockResolvedValueOnce({ reason: 'error' }).mockResolvedValueOnce({ entry: { url: 'x' } });
+    const esperar = vi.fn(async () => {});
+    expect(await pedirPocaoComRetomada(run, o({ esperar }))).toEqual({ entry: { url: 'x' } });
+    expect(run).toHaveBeenCalledTimes(2);
+    expect(esperar).toHaveBeenCalledTimes(1);
+  });
+  it('para no máximo POCAO_TENTATIVAS_MAX e devolve a falha', async () => {
+    const run = vi.fn(async () => ({ reason: 'error' }));
+    expect(await pedirPocaoComRetomada(run, o())).toEqual({ reason: 'error' });
+    expect(run).toHaveBeenCalledTimes(POCAO_TENTATIVAS_MAX);
+  });
+  it('não repete o que não passa sozinho (limite, conta, timeout, busy)', async () => {
+    for (const reason of ['daily-limit', 'form-cap', 'timeout', 'busy', 'paid-required']) {
+      const run = vi.fn(async () => ({ reason }));
+      await pedirPocaoComRetomada(run, o());
+      expect(run, reason).toHaveBeenCalledTimes(1);
+    }
+  });
+  it('tentativa cancelada ou fora do limite de tempo não repete', async () => {
+    const a = vi.fn(async () => ({ reason: 'error' }));
+    await pedirPocaoComRetomada(a, o({ atual: () => false }));
+    expect(a).toHaveBeenCalledTimes(1);
+    let t = 0; const b = vi.fn(async () => { t += 300_000; return { reason: 'error' }; });
+    await pedirPocaoComRetomada(b, o({ agora: () => t }));
+    expect(b).toHaveBeenCalledTimes(2);
+  });
+  it('cancelar durante a espera impede o pedido seguinte', async () => {
+    let vivo = true; const run = vi.fn(async () => ({ reason: 'error' }));
+    await pedirPocaoComRetomada(run, o({ atual: () => vivo, esperar: async () => { vivo = false; } }));
+    expect(run).toHaveBeenCalledTimes(1);
   });
 });

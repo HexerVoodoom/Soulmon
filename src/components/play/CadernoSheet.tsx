@@ -31,6 +31,7 @@ const FORMATO: Record<CadernoFormato, { pt: string; en: string; askPt: string; a
   gratidao: { pt: 'Gratidão', en: 'Gratitude', askPt: 'Algo pelo que você é grato hoje', askEn: 'Something you are grateful for today' },
   aprendi: { pt: 'O que aprendi', en: 'What I learned', askPt: 'Algo que você aprendeu hoje', askEn: 'Something you learned today' },
   importa: { pt: 'O que importa hoje', en: 'What matters today', askPt: 'O que importa hoje?', askEn: 'What matters today?' },
+  plano: { pt: 'Planejar o dia', en: 'Plan the day', askPt: 'Até 3 prioridades: o quê, quando e onde', askEn: 'Up to 3 priorities: what, when and where' },
   livre: { pt: 'Escrita livre', en: 'Free writing', askPt: 'Escreva à vontade, uns 3 minutos', askEn: 'Write freely, about 3 minutes' },
 };
 
@@ -75,7 +76,8 @@ export function CadernoSheet({ language, todayKey, entries, onChange, formatoIni
   const [diaFiltro, setDiaFiltro] = useState('all');
 
   const prefixo = isPt ? PREFIXO_GRATIDAO.pt : PREFIXO_GRATIDAO.en;
-  const rascunho = formato === 'tres-coisas'
+  const listas = formato === 'tres-coisas' || formato === 'plano';
+  const rascunho = listas
     ? linhas.filter(l => l.trim()).join('\n')
     : formato === 'gratidao' ? (texto.trim() ? `${prefixo} ${texto.trim()}` : '') : texto;
   const sofrimento = useMemo(() => sinaisDeSofrimento(rascunho), [rascunho]);
@@ -120,12 +122,12 @@ export function CadernoSheet({ language, todayKey, entries, onChange, formatoIni
         <label htmlFor="caderno-campo-0" style={{ ...sm2Text, fontWeight: 600 }}>
           {isPt ? FORMATO[formato].askPt : FORMATO[formato].askEn}
         </label>
-        {formato === 'tres-coisas'
+        {listas
           ? linhas.map((v, i) => (
             <Field
               key={i} id={`caderno-campo-${i}`} value={v} maxLength={300} autoComplete="off"
-              placeholder={`${i + 1}.`}
-              aria-label={`${tx('Coisa boa', 'Good thing')} ${i + 1}`}
+              placeholder={formato === 'plano' ? `${i + 1}. ${tx('ex.: treinar às 7h na academia', 'e.g. work out at 7am at the gym')}` : `${i + 1}.`}
+              aria-label={`${formato === 'plano' ? tx('Prioridade', 'Priority') : tx('Coisa boa', 'Good thing')} ${i + 1}`}
               onChange={e => { const n = [...linhas]; n[i] = e.target.value; setLinhas(n); mudou(); }}
             />
           ))

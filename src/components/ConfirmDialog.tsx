@@ -26,11 +26,13 @@ interface ConfirmDialogProps {
    * (X4, decisão do lead).
    */
   destructive?: boolean;
+  /** Pop-up CENTRALIZADO na tela (dono 06/12/2026, poção), em vez do sheet que sobe de baixo. */
+  centered?: boolean;
 }
 
 export function ConfirmDialog({
   isOpen, onClose, onConfirm, title, message, confirmLabel, cancelLabel,
-  language, destructive = false,
+  language, destructive = false, centered = false,
 }: ConfirmDialogProps) {
   const lang = language ?? resolveLanguage(readLocal(STORAGE_KEYS.LANGUAGE));
   const isPt = lang === 'pt-BR';
@@ -38,7 +40,7 @@ export function ConfirmDialog({
   const confirmStyle = sm2Button(destructive ? 'outline' : 'primary');
 
   return (
-    <ModalSheet open={isOpen} moldura="dono" fundoVazio onClose={onClose} language={lang} title={title} maxWidth={420} dismissOnBackdrop={!destructive}
+    <ModalSheet open={isOpen} moldura="dono" fundoVazio {...(centered ? { placement: 'center' as const, titulo: 'inline' as const } : {})} onClose={onClose} language={lang} title={title} maxWidth={420} dismissOnBackdrop={!destructive}
       footer={
         /* "Cancel" `outline` + "Redo" `primary`, lado a lado, MESMA largura
            (canvas Conta `RefazerRitual`): cancelar é saída, nunca `quiet`. */
