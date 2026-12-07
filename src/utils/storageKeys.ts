@@ -144,6 +144,10 @@ export const STORAGE_KEYS = {
   SOUND_MUSIC_OFF: 'soulmon-sound-music-off',
   /** Marca da migração §129 (`'1'` = já rodou; as três chaves legadas foram removidas). */
   SOUND_MUSIC_VERSION: 'soulmon-sound-music-version',
+  /** Volume mestre dos EFEITOS e da MÚSICA (0..1, ausente = 1). Só o modal de som da versão desktop grava (06/12/2026).
+   *  Dono: `audioBus.volumeEfeitos()` / `volumeMusica()`. */
+  SOUND_SFX_VOLUME: 'soulmon-sound-sfx-volume',
+  SOUND_MUSIC_VOLUME: 'soulmon-sound-music-volume',
   FCM_TOKEN: 'soulmon-fcm-token',
   LAST_CLOUD_SYNC: 'soulmon-last-cloud-sync',
   /** '1' = há mudança do jogo que a nuvem ainda não confirmou. Escrita a cada mutação, apagada quando o

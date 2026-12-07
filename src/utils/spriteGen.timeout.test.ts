@@ -22,4 +22,13 @@ describe('requestSprite — pedido pendurado', () => {
     c.abort();
     expect(await p).toBeInstanceOf(SpriteGenError);
   });
+  it('sem AbortSignal.timeout/any (WebView antigo) o teto continua valendo', async () => {
+    const t = AbortSignal.timeout; const a = (AbortSignal as { any?: unknown }).any;
+    (AbortSignal as { timeout?: unknown }).timeout = undefined; (AbortSignal as { any?: unknown }).any = undefined;
+    try {
+      const err = await requestSprite('p', { formId: 'mega-power', timeoutMs: 30 }).catch(e => e);
+      expect(err).toBeInstanceOf(SpriteGenError);
+      expect(err.status).toBe(408);
+    } finally { (AbortSignal as { timeout?: unknown }).timeout = t; (AbortSignal as { any?: unknown }).any = a; }
+  });
 });

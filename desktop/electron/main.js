@@ -35,7 +35,8 @@ const APP_MODE = isAppMode(pkgEmpacotado, process.env);
 // chão e o balão AO LADO dela, não em cima (canvas Fora do app, D-F7/D-F8;
 // era 180 com o pet a 96, que não é divisor inteiro de 384). O menu é uma
 // janela própria (ver createMenuWindow), não precisa caber aqui.
-const STRIP_HEIGHT = 72;
+// No modo app o pet chega a 192 (Ultra 3x, Huge 4.2x) e o cartão do pet precisa caber na faixa.
+const STRIP_HEIGHT = APP_MODE ? 360 : 72;
 const PET_SIZE = 64; // mesma constante do renderer (main.ts)
 // URL do app web completo — o worker próprio do Soulmon (a mesma das três
 // fontes: capacitor.config.json, desktop/renderer/src/config.ts e aqui; régua
@@ -395,7 +396,16 @@ ipcMain.on('pet-set-out', (event, payload) => {
   if (!APP_MODE || !isTrustedAuthSender(event.senderFrame?.url, APP_ORIGIN)) return;
   const sprite = String(payload?.sprite ?? '');
   if (!/^(https:|data:image\/)/.test(sprite) && !sprite.startsWith(`${APP_ORIGIN}/`)) return;
-  setPetOut({ sprite, facesLeft: payload.facesLeft === true });
+  const i = payload?.info ?? {};
+  const num = (v, min, max) => (Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : 0);
+  const txt = (v) => String(v ?? '').slice(0, 40);
+  const info = {
+    scale: num(i.scale, 0.5, 4.5) || 1,
+    name: txt(i.name), stageName: txt(i.stageName),
+    hearts: num(i.hearts, 0, 99), maxHearts: num(i.maxHearts, 0, 99),
+    energy: num(i.energy, 0, 999), maxEnergy: num(i.maxEnergy, 0, 999),
+  };
+  setPetOut({ sprite, facesLeft: payload.facesLeft === true, info });
 });
 // Login com Google no navegador do sistema (o Google recusa janela embutida; ver googleLogin.js).
 const loginGoogle = criarLoginGoogle({
@@ -417,6 +427,10 @@ ipcMain.handle('google-sign-in', async (event) => {
 ipcMain.on('pet-home',() => { if (APP_MODE) { setPetOut(null); openFullApp(); } });
 ipcMain.handle('pet-is-out', () => !!petOut);
 ipcMain.handle('pet-info', () => ({ appMode: APP_MODE, look: petOut }));
+// Botão de som da moldura: o modal vive no app web (volumes ficam no localStorage dele).
+ipcMain.on('open-sound', () => {
+  if (APP_MODE) appView?.webContents.send('open-sound');
+});
 ipcMain.on('window-control', (event, action) => {
   const win = BrowserWindow.fromWebContents(event.sender);
   if (action === 'minimize') win?.minimize();

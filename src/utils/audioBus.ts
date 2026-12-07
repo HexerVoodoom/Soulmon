@@ -246,7 +246,35 @@ export function definirVolume(cat: CategoriaSom, v: number): void {
 }
 
 function ganhoLinearDe(cat: CategoriaSom): number {
-  return db2lin(GANHO_DE_CATEGORIA_DB) * volumeDe(cat);
+  return db2lin(GANHO_DE_CATEGORIA_DB) * volumeDe(cat) * volumeEfeitos();
+}
+
+const lerMestre = (chave: string) => {
+  const v = Number(readLocal(chave));
+  return readLocal(chave) === null ? 1 : naFaixa(v);
+};
+
+/** Volume mestre dos efeitos (todas as categorias), 0..1. Sem chave = 1. */
+export function volumeEfeitos(): number {
+  return lerMestre(STORAGE_KEYS.SOUND_SFX_VOLUME);
+}
+
+export function definirVolumeEfeitos(v: number): void {
+  writeLocal(STORAGE_KEYS.SOUND_SFX_VOLUME, String(naFaixa(v)), { silent: true });
+  if (barramento) for (const c of ORDEM_DA_ESCADA) barramento.busCategoria[c].gain.value = ganhoLinearDe(c);
+}
+
+/** Volume mestre da música (tema + combate), 0..1. Sem chave = 1. O liga/desliga continua em `musicaLigada`. */
+export function volumeMusica(): number {
+  return lerMestre(STORAGE_KEYS.SOUND_MUSIC_VOLUME);
+}
+
+export function definirVolumeMusica(v: number): void {
+  writeLocal(STORAGE_KEYS.SOUND_MUSIC_VOLUME, String(naFaixa(v)), { silent: true });
+  if (barramento) {
+    barramento.busTrilha.gain.value = musicaLigada() ? volumeMusica() : 0;
+    barramento.busTema.gain.value = volumeMusica();
+  }
 }
 
 /**
@@ -261,7 +289,7 @@ export function musicaLigada(): boolean {
 
 export function definirMusicaLigada(on: boolean): void {
   writeFlag(STORAGE_KEYS.SOUND_MUSIC_OFF, !on, { silent: true });
-  if (barramento) barramento.busTrilha.gain.value = on ? 1 : 0;
+  if (barramento) barramento.busTrilha.gain.value = on ? volumeMusica() : 0;
 }
 
 /**
@@ -357,14 +385,14 @@ function montar(ctx: AudioContext): Barramento {
   busSfx.connect(duckGeral);
 
   const busTrilha = ctx.createGain();
-  busTrilha.gain.value = trilhaLigada() ? 1 : 0;
+  busTrilha.gain.value = trilhaLigada() ? volumeMusica() : 0;
   busTrilha.connect(duckGeral);
 
   // Música-tema: bus PRÓPRIO, em 0 dB, no mesmo degrau da trilha (abaixo dos SFX,
   // sob o D-1). O arquivo já sai mestrado no alvo da trilha (`loudness.ts`), então
   // nenhum ganho de nível entra aqui; ligar/desligar é do `utils/tema.ts`.
   const busTema = ctx.createGain();
-  busTema.gain.value = 1;
+  busTema.gain.value = volumeMusica();
   busTema.connect(duckGeral);
 
   const duckArcade = ctx.createGain();

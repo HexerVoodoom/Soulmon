@@ -45,9 +45,18 @@ const DEFAULT_TOKEN_TTL_MS = 60 * 60 * 1000;
 
 // Soulmon andando na tela (src/utils/desktopPet.ts). No overlay antigo o
 // processo principal ignora o pedido.
+// Botão de som da moldura (frame.html) → abre o modal de volumes dentro do app.
+contextBridge.exposeInMainWorld('soulmonDesktopSound', {
+  onOpen(cb) {
+    const ouvir = () => cb();
+    ipcRenderer.on('open-sound', ouvir);
+    return () => ipcRenderer.removeListener('open-sound', ouvir);
+  },
+});
+
 contextBridge.exposeInMainWorld('soulmonDesktopPet', {
   isOut: () => ipcRenderer.invoke('pet-is-out'),
-  walk: (sprite, facesLeft) => ipcRenderer.send('pet-set-out', { sprite, facesLeft }),
+  walk: (sprite, facesLeft, info) => ipcRenderer.send('pet-set-out', { sprite, facesLeft, info }),
   onChange(cb) {
     const ouvir = (_e, out) => cb(out);
     ipcRenderer.on('pet-out-changed', ouvir);
