@@ -110,7 +110,7 @@ export function formatarEspera(ms: number, pt: boolean): string {
 //     dificuldade sobe como sempre subiu, e a parede medida (andar efetivo ~5–6) cai `comfortLayers(L)` camadas
 //     mais fundo. Quem fez tarefas e hábitos com constância tem Lv mais alto (dias completos + estágio), e por
 //     isso desce mais. NÃO há teto de profundidade por Lv nem por Vínculo (16/11/2026): quem limita a descida é só a energia (sem
-//     limite por dia, REGISTRO §451); a profundidade só escala a dificuldade.
+//     limite por dia, REGISTRO §453); a profundidade só escala a dificuldade.
 //  3. O RECORDE (`dungeonDepthRecord` no save) é o ponto de retorno: cada descida começa no último múltiplo de
 //     `DUNGEON_RETURN_EVERY` (2) camadas já limpo (`startLayerFor`). Bater um marco de profundidade pela 1ª vez
 //     (`DUNGEON_DEPTH_MARKS`) rende fragmentos do Soulsmith — material, nunca Bits e nunca equipamento sorteado.
@@ -170,7 +170,7 @@ export function layersAffordable(energy: unknown): number {
 // (`spendLayerEnergy` SAIU em 13/10/2026: gastava `energyPoints` à mão, sem acertar a regeneração. A porta única é `spendLayer`, abaixo.)
 
 // ─────────────────────────────────────────────────────────────────────────────
-// 🚧 CUSTO DE ENERGIA POR CAMADA (beta-2 item 6.1 — REGISTRO §40; o limite diário do §441 foi revogado no §451).
+// 🚧 CUSTO DE ENERGIA POR CAMADA (beta-2 item 6.1 — REGISTRO §40; o limite diário do §441 foi revogado no §453).
 //
 // A porta ÚNICA para começar uma camada é `spendLayer`: ela é PURA, roda dentro do updater do `setGameState` (a tela) e dentro da
 // conta de quem ficou fora (`dungeonAway.ts`), e reconfere a condição sobre o `prev` — energia (já com a regeneração acertada
@@ -182,7 +182,7 @@ export function layersAffordable(energy: unknown): number {
 //  · Faltar energia NUNCA custa coração nem Bits: o botão não acende e a frase é calma. O que já foi limpo fica.
 // ─────────────────────────────────────────────────────────────────────────────
 
-// 16/11/2026 (REGISTRO §441) o dono pôs um LIMITE DIÁRIO de 30 lutas (5 andares) na descida; no MESMO dia (REGISTRO §451) ele o REVOGOU:
+// 16/11/2026 (REGISTRO §441) o dono pôs um LIMITE DIÁRIO de 30 lutas (5 andares) na descida; no MESMO dia (REGISTRO §453) ele o REVOGOU:
 // o Rift é o SUMIDOURO DE ENERGIA do jogo, então fica INFINITO (sem teto de profundidade e sem teto por dia) e a energia é o freio.
 // `DUNGEON_DAILY_FIGHTS`, `DUNGEON_DAILY_LAYERS`, `layersLeftToday` e a recusa 'daily-limit' saíram; `dungeonDaily` ficou (compat).
 

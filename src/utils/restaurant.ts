@@ -52,7 +52,7 @@ export interface Dish {
   effect: DishEffect;
 }
 
-/** 16/11/2026 (REGISTRO §451): o Rift é o sumidouro de energia, então o que ENCHE energia custa mais — pratos de energia ×1,5 (arredondado; a escada +2 < +3 se mantém). Espelho: `functions/api/_feiraLoja.js`. */
+/** 16/11/2026 (REGISTRO §453): o Rift é o sumidouro de energia, então o que ENCHE energia custa mais — pratos de energia ×1,5 (arredondado; a escada +2 < +3 se mantém). Espelho: `functions/api/_feiraLoja.js`. */
 export const ENERGY_DISH_PRICE_MULT = 1.5;
 const energyDishPrice = (base: number): number => Math.round(base * ENERGY_DISH_PRICE_MULT);
 

@@ -45,7 +45,7 @@ describe('Restaurante — cozinhar', () => {
     const s = applyCook(full(), 'cha-de-orvalho', MON).state;
     expect(s.foodInventory['☕']).toBe(8);
     expect(s.essences!.agua).toBe(7);
-    expect(s.gamePoints).toBe(500 - 23); // Chá de Orvalho: 15 × 1,5 = 23 Bits (§451)
+    expect(s.gamePoints).toBe(500 - 23); // Chá de Orvalho: 15 × 1,5 = 23 Bits (§453)
     expect(hungerAt(s.hunger, MON)).toBe(HUNGER_MAX);
     expect(s.energyPoints).toBe(2);
   });

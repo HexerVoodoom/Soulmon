@@ -164,7 +164,7 @@ export const HONRA_EM_BITS = 10;
 /** Materiais do jogo (espelho de `MATERIAL_IDS`, `src/utils/buildingQuests.ts`). */
 export const FEIRA_LOJA_MATERIAIS = Object.freeze(['spark', 'moss', 'prism', 'pebble', 'ore', 'ink', 'gear', 'fang', 'laurel', 'ribbon', 'essence', 'down', 'cipher', 'page', 'keepsake', 'crest']);
 
-/** Pratos (espelho de `DISHES`, `src/utils/restaurant.ts`): [id, Bits do Restaurante, efeito de combate?]. Vendidos PRONTOS, sem ingrediente. Os de ENERGIA (chá, pão, ensopado) custam ×1,5 desde 16/11/2026 (§451). */
+/** Pratos (espelho de `DISHES`, `src/utils/restaurant.ts`): [id, Bits do Restaurante, efeito de combate?]. Vendidos PRONTOS, sem ingrediente. Os de ENERGIA (chá, pão, ensopado) custam ×1,5 desde 16/11/2026 (§453). */
 export const FEIRA_LOJA_PRATOS = Object.freeze([
   ['salada-viva', 20, false], ['cha-de-orvalho', 23, false], ['tigela-do-bosque', 30, false], ['espetinho-de-vinha', 30, true],
   ['sopa-de-raiz', 30, true], ['mordida-da-flor', 35, true], ['pao-de-faisca', 23, false], ['ensopado-do-caldeirao', 60, false],

@@ -87,7 +87,7 @@ describe('Masmorra — energia por camada', () => {
   }, 60_000);
 });
 
-describe('Masmorra — SEM limite diário (REGISTRO §451): só a energia freia', () => {
+describe('Masmorra — SEM limite diário (REGISTRO §453): só a energia freia', () => {
   const hoje = () => dungeonDayOf({}, Date.now());
 
   it('com o antigo teto de 5 andares já batido hoje o botão ACENDE (há energia) e não há frase de "descansa até amanhã"', () => {

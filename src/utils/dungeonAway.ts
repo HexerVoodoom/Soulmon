@@ -215,7 +215,7 @@ export function applyDungeonAway<T extends GameState>(prev: T, nowMs: number, op
       if (t + DUNGEON_AUTO_FIGHT_MS > limit) break;
       const next = layer + 1;
       if (next > DUNGEON_MAX_LAYER) { ended = 'deep'; break; } // sem teto por Lv/Vínculo (16/11/2026): só o fim da escada (999)
-      // A MESMA porta da tela (`spendLayer`): energia com a regeneração acertada até o instante DA LINHA DO TEMPO da descida (`t`). Sem limite por dia (§451): só a energia freia.
+      // A MESMA porta da tela (`spendLayer`): energia com a regeneração acertada até o instante DA LINHA DO TEMPO da descida (`t`). Sem limite por dia (§453): só a energia freia.
       t += DUNGEON_AUTO_FIGHT_MS;
       const refusal = layerRefusal(s, t);
       if (refusal) { ended = 'energy'; t -= DUNGEON_AUTO_FIGHT_MS; break; }

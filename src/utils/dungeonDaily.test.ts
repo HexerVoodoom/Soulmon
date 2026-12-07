@@ -21,7 +21,7 @@ const T0 = Date.UTC(2026, 9, 13, 15, 0, 0); // 12:00 em Brasília
 const DIA = 24 * HORA;
 const estado = (over: Partial<LayerState> = {}): LayerState => ({ energyPoints: 12, evolutionStage: 'mega', energyClock: { at: T0, carry: 0 }, ...over });
 
-describe('spendLayer — a porta única da camada: SÓ a energia freia (sem limite por dia, REGISTRO §451)', () => {
+describe('spendLayer — a porta única da camada: SÓ a energia freia (sem limite por dia, REGISTRO §453)', () => {
   it('gasta a energia da camada e conta UMA camada do dia (estatística)', () => {
     const s = spendLayer(estado(), T0);
     expect(s.energyPoints).toBe(12 - DUNGEON_ENERGY_PER_LAYER);
