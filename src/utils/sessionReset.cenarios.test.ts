@@ -104,14 +104,16 @@ describe('A → B → A no mesmo aparelho', () => {
     expect(nuvem.get(idB)).toEqual(estadoB); // e a de B também
   });
 
-  it('CONTROLE (comportamento antigo, só signOut): B herdava o save de A e a nuvem de B nascia com o progresso de A', async () => {
+  it('CONTROLE (só signOut, estado local intacto): desde o D-23 B NÃO herda o save de A nem a nuvem de B nasce com ele', async () => {
     const idA = await entrarComoA();
     const idB = await emailToSaveId(B);
     await sincronizarAntesDeSair();
     // "Sair" de antes: só `signOut`, estado local intacto. B entra:
     const r = await reconcileSaveId(B, JSON.parse(readLocal(STORAGE_KEYS.GAME_STATE)!));
-    expect(r.estado).toBe('migrado');
-    expect(nuvem.get(idB)).toEqual(estadoA); // o vazamento que o dono relatou
+    expect(r.estado).toBe('adotado');
+    expect(nuvem.get(idB)).not.toEqual(estadoA); // o vazamento que o dono relatou não volta
+    expect(readLocal(STORAGE_KEYS.SAVE_ID)).toBe(idB);
+    expect(JSON.parse(readLocal(STORAGE_KEYS.BACKUP_RING)!).copias.at(-1).state).toEqual(estadoA); // A recuperável
     expect(idA).not.toBe(idB);
   });
 
