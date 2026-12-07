@@ -43,7 +43,7 @@ export function pendentesViramCartas(agora = Date.now()): void {
 /** As cartas locais no formato da caixa; o texto sai do `tx` na hora (PT/EN e locales extras). Só aviso: sem anexo. */
 export const cartasLocais = (): MailItem[] => salvas().map(({ mid, at, n, read }) => {
   const title = tx('Diamantes resgatados', 'Diamonds claimed');
-  const body = tx('Sua compra de {n} créditos foi resgatada automaticamente. Os diamantes já estão na sua conta.', 'Your purchase of {n} credits was claimed automatically. The diamonds are already in your account.').replace('{n}', String(n));
+  const body = tx('Sua compra de {n} diamantes foi resgatada automaticamente. Os diamantes já estão na sua conta.', 'Your purchase of {n} diamonds was claimed automatically. The diamonds are already in your account.').replace('{n}', String(n));
   return { mid, at, read, bits: 0, emblems: 0, npc: 'mensageiro', titlePt: title, titleEn: title, bodyPt: body, bodyEn: body };
 });
 

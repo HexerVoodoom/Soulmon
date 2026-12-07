@@ -6,6 +6,7 @@ import { setTxLanguage } from '../utils/i18n';
 import { installDomGlobals } from '../test/renderEnv';
 import { CompraConcluida } from './CompraConcluida';
 import { CreditsModal } from './CreditsModal';
+import { UnlockAccountModal } from './UnlockAccountModal';
 import { compraVista, cartasLocais, pendentesViramCartas, registrarCompra } from '../utils/avisoCompra';
 
 beforeEach(() => { installDomGlobals(); localStorage.clear(); });
@@ -15,6 +16,7 @@ vi.mock('../utils/playBilling', async (orig) => ({
   ...(await orig<typeof import('../utils/playBilling')>()),
   isBillingAvailable: () => true,
   useStoreOpen: () => true,
+  purchase: vi.fn(async () => ({ ok: true, ent: { tier: 'paid', credits: 0 }, orderKey: 'u1' })),
 }));
 vi.mock('../utils/entitlements', async (orig) => ({
   ...(await orig<typeof import('../utils/entitlements')>()),
@@ -22,16 +24,16 @@ vi.mock('../utils/entitlements', async (orig) => ({
 }));
 
 describe('CompraConcluida (D-17 / D-31)', () => {
-  it('créditos: luz, confete, quantidade e "Parabéns…"; um toque em qualquer ponto fecha', () => {
+  it('créditos: luz (sem confete), quantidade e "Parabéns…"; um toque em qualquer ponto fecha', () => {
     const onClose = vi.fn();
     setTxLanguage('pt-BR');
     render(<CompraConcluida kind="credits" amount={60} onClose={onClose} />);
     const tela = document.querySelector('[data-compra-concluida="credits"]')!;
     expect(tela.getAttribute('aria-modal')).toBe('true');
     expect(tela.querySelector('[data-potion-rays]')).not.toBeNull();
-    expect(tela.querySelectorAll('[data-confete] i').length).toBeGreaterThan(0);
+    expect(tela.querySelector('[data-confete]')).toBeNull();
     expect(tela.querySelector('[data-credit-icon]')).not.toBeNull();
-    expect(screen.getByText('+60 créditos')).toBeTruthy();
+    expect(screen.getByText('+60 diamantes')).toBeTruthy();
     expect(screen.getByText('Parabéns, sua compra foi concluída com sucesso')).toBeTruthy();
     fireEvent.click(tela);
     expect(onClose).toHaveBeenCalledTimes(1);
@@ -60,6 +62,28 @@ describe('CompraConcluida (D-17 / D-31)', () => {
     fireEvent.click(screen.getAllByText(/^\d+ Créditos$/)[0].closest('button')!);
     await act(async () => { confirmar('tok1'); });
     await waitFor(() => expect(document.querySelector('[data-compra-concluida="credits"]')).not.toBeNull());
+  });
+});
+
+describe('D-31: desbloqueio confirmado', () => {
+  it('sync na confirmação; o pop-up é só visual; cerimônias só no toque; app fechado com o pop-up aberto já sincronizou', async () => {
+    const onConfirmed = vi.fn();
+    const onUnlocked = vi.fn();
+    const { unmount } = render(<UnlockAccountModal language="pt-BR" reason="task-limit" onConfirmed={onConfirmed} onUnlocked={onUnlocked} onClose={() => {}} />);
+    await act(async () => { fireEvent.click(screen.getByText(/^Desbloquear/).closest('button')!); });
+    await waitFor(() => expect(document.querySelector('[data-compra-concluida="unlock"]')).not.toBeNull());
+    expect(onConfirmed).toHaveBeenCalledWith({ tier: 'paid', credits: 0 });
+    expect(onUnlocked).not.toHaveBeenCalled();
+    unmount(); // o app fechou com o pop-up aberto
+    expect(onConfirmed).toHaveBeenCalledTimes(1);
+    expect(onUnlocked).not.toHaveBeenCalled();
+  });
+  it('o toque no pop-up solta as cerimônias', async () => {
+    const onUnlocked = vi.fn();
+    render(<UnlockAccountModal language="pt-BR" reason="task-limit" onConfirmed={() => {}} onUnlocked={onUnlocked} onClose={() => {}} />);
+    await act(async () => { fireEvent.click(screen.getByText(/^Desbloquear/).closest('button')!); });
+    fireEvent.click(await waitFor(() => document.querySelector('[data-compra-concluida="unlock"]')!));
+    expect(onUnlocked).toHaveBeenCalledTimes(1);
   });
 });
 

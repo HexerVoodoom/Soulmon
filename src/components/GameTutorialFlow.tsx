@@ -75,9 +75,9 @@ const PAGES: TutorialPage[] = [
  * constante no mesmo PR.
  */
 export const SHOP_AND_CURRENCY_PRIMER = {
-  titlePt: 'Loja, minijogos & créditos', titleEn: 'Shop, minigames & credits',
-  bodyPt: 'Jogue os minijogos na aba Atividades pra ganhar Bits e gastar na loja (itens, cenários, mobílias). Créditos são uma moeda especial pra ajudas extras.',
-  bodyEn: 'Play the minigames in the Activities tab to earn Bits and spend them in the shop (items, backdrops, furniture). Credits are a special currency for extra help.',
+  titlePt: 'Loja, minijogos & diamantes', titleEn: 'Shop, minigames & diamonds',
+  bodyPt: 'Jogue os minijogos na aba Atividades pra ganhar Bits e gastar na loja (itens, cenários, mobílias). Diamantes são uma moeda especial pra ajudas extras.',
+  bodyEn: 'Play the minigames in the Activities tab to earn Bits and spend them in the shop (items, backdrops, furniture). Diamonds are a special currency for extra help.',
 } as const;
 
 const CATEGORIES: ActivityCategory[] = [...ACTIVITY_CATEGORIES];

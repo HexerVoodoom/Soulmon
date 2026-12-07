@@ -39,7 +39,10 @@ import { CompraConcluida } from './CompraConcluida';
 interface UnlockAccountModalProps {
   language: Language;
   reason: UnlockReason;
-  /** Chamado só depois de o SERVIDOR confirmar a compra. */
+  /** D-31: o SERVIDOR confirmou a compra. Aqui vai o que não pode esperar o toque (sync do entitlement, telemetria): se o app
+   *  fechar com o pop-up aberto, isto já rodou. */
+  onConfirmed?: (ent: Entitlement) => void;
+  /** Depois do toque no pop-up "Parabéns, você desbloqueou o item": as cerimônias de quem chamou. */
   onUnlocked: (ent: Entitlement) => void;
   onClose: () => void;
 }
@@ -59,13 +62,13 @@ function Perk({ title, desc }: { title: string; desc: string }) {
   );
 }
 
-export function UnlockAccountModal({ language, reason, onUnlocked, onClose }: UnlockAccountModalProps) {
+export function UnlockAccountModal({ language, reason, onConfirmed, onUnlocked, onClose }: UnlockAccountModalProps) {
   // WP5.8 — o preço que o Play vai cobrar NESTE aparelho; fora do Android
   // nativo cai na constante publicada (`utils/priceLabel.ts`).
   const isPt = language === 'pt-BR';
   const precoLabel = useUnlockPriceLabel(isPt);
   const [loading, setLoading] = useState<'buy' | 'restore' | null>(null);
-  /** D-31: compra confirmada pelo servidor; o "desbloqueou o item" vem antes do fluxo de quem chamou (que segue no toque). */
+  /** D-31: compra confirmada pelo servidor; o pop-up é só visual e as cerimônias de quem chamou seguem no toque. */
   const [desbloqueado, setDesbloqueado] = useState<Entitlement | null>(null);
   const [message, setMessage] = useState<string | null>(null);
 
@@ -101,7 +104,7 @@ export function UnlockAccountModal({ language, reason, onUnlocked, onClose }: Un
     setMessage(null);
     const result = await purchase(FULL_UNLOCK_SKU);
     setLoading(null);
-    if (result.ok) { setDesbloqueado(result.ent); return; }
+    if (result.ok) { onConfirmed?.(result.ent); setDesbloqueado(result.ent); return; }
     setMessage(result.reason === 'billing-disabled' ? billingDisabledMessage(isPt) : result.reason === 'cancelled'
       ? tx('Compra cancelada.', 'Purchase cancelled.')
       : (isPt

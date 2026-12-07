@@ -14,15 +14,3 @@
 }
 .sm2-potion-icon { position: relative; width: 160px; height: 160px; object-fit: contain; image-rendering: pixelated; filter: drop-shadow(0 0 18px rgba(255, 236, 170, .55)); display: grid; place-items: center; }
 span.sm2-potion-icon[data-prato-art] { font-size: 120px; }
-/* D-17/D-31: confete saindo de trás do ícone (cores neutras, sem identidade Soulmon). Parado com reduced-motion. */
-.sm2-confete { position: absolute; inset: 0; pointer-events: none; }
-.sm2-confete i {
-  position: absolute; left: 50%; top: 50%; width: 8px; height: 14px; margin: -7px 0 0 -4px; border-radius: 2px; opacity: 0;
-  animation: sm2-confete 1.6s cubic-bezier(.2,.7,.3,1) var(--d) infinite;
-}
-@keyframes sm2-confete {
-  0% { opacity: 1; transform: rotate(var(--a)) translateY(0) rotate(0deg); }
-  75% { opacity: 1; }
-  100% { opacity: 0; transform: rotate(var(--a)) translateY(-125px) rotate(540deg); }
-}
-@media (prefers-reduced-motion: reduce) { .sm2-confete { display: none; } }

@@ -5416,7 +5416,7 @@ export default function App() {
     const r = await buyEssence(element, qty);
     if (!r.ok) {
       toast(r.reason === 'insufficient'
-        ? tx('Créditos insuficientes.', 'Not enough credits.')
+        ? tx('Diamantes insuficientes.', 'Not enough diamonds.')
         : tx('A compra não foi concluída. Tente de novo.', 'The purchase did not go through. Try again.'));
       return false;
     }
@@ -5433,7 +5433,7 @@ export default function App() {
     const r = await buyFlask().finally(() => { comprandoFrascoRef.current = false; });
     if (!r.ok) {
       toast(r.reason === 'insufficient'
-        ? tx('Créditos insuficientes.', 'Not enough credits.')
+        ? tx('Diamantes insuficientes.', 'Not enough diamonds.')
         : tx('A compra não foi concluída. Tente de novo.', 'The purchase did not go through. Try again.'));
       return;
     }
@@ -5491,7 +5491,7 @@ export default function App() {
         if (!r.ok) { if (r.reason === 'not-unlocked') timers.push(setTimeout(() => pedir(key), 45_000)); return; }
         driveTentativasRef.current[key] = -1; // pago (ou já pago): não pede de novo nesta sessão
         if (r.ent) setGameState(prev => ({ ...prev, credits: r.ent!.credits, accountTier: r.ent!.tier }));
-        if (r.granted) toast(language === 'pt-BR' ? `Conquista do Drive: +${r.amount} Créditos.` : `Drive achievement: +${r.amount} Credits.`);
+        if (r.granted) toast(language === 'pt-BR' ? `Conquista do Drive: +${r.amount} Diamantes.` : `Drive achievement: +${r.amount} Diamonds.`);
       });
     };
     for (const key of driveChaves.split(',')) pedir(key);
@@ -6056,7 +6056,7 @@ export default function App() {
 
   // Desbloqueio completo comprado NO MEIO do jogo (UnlockAccountModal.tsx).
   // O servidor já confirmou a compra quando isto roda.
-  const handleAccountUnlocked = useCallback((ent: Entitlement) => {
+  const handleAccountConfirmed = useCallback((ent: Entitlement) => {
     // `purchase` no ponto em que o SERVIDOR já confirmou — não no clique, que
     // contaria intenção como receita. `flushTelemetry` porque a compra costuma
     // ser seguida de saída do app, e 5s de debounce perderia o evento mais caro
@@ -6067,12 +6067,15 @@ export default function App() {
     track('purchase', { reason: unlockReasonCode(unlockReason ?? 'task-limit') });
     flushTelemetry();
     syncEntitlement(ent);
+  }, [syncEntitlement]);
+  // Depois do toque no "Parabéns, você desbloqueou o item" (D-31): as cerimônias.
+  const handleAccountUnlocked = useCallback(() => {
     setUnlockReason(null);
     // A compra promete "uma criatura gerada só pra você" — o ritual do oráculo
     // é o que entrega isso. Sem este passo o jogador pagaria e continuaria com
     // o personagem de demonstração.
     setUpgradeRitual(true);
-  }, [syncEntitlement]);
+  }, []);
 
   // Fim do ritual pós-compra: troca SÓ a criatura. Estágio, atividades,
   // tarefas, Bits e histórico continuam de pé — mandar quem acabou de pagar de
@@ -8795,6 +8798,7 @@ export default function App() {
           <UnlockAccountModal
             language={language}
             reason={unlockReason}
+            onConfirmed={handleAccountConfirmed}
             onUnlocked={handleAccountUnlocked}
             onClose={() => setUnlockReason(null)}
           />

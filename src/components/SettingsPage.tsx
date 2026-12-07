@@ -683,7 +683,7 @@ export function SettingsPage({
           language={language}
         />
         {onReplayWelcomeTour && <ActionRow label={tx('Rever o tutorial', 'Replay tutorial')} onClick={onReplayWelcomeTour} />}
-        {onOpenCredits && <ActionRow label={tx('Créditos', 'Credits')} onClick={onOpenCredits} />}
+        {onOpenCredits && <ActionRow label={tx('Diamantes', 'Diamonds')} onClick={onOpenCredits} />}
         {onReplayIntro && <ActionRow label={tx('Ver abertura', 'Watch the opening')} onClick={onReplayIntro} />}
         {MENU_SHOWS_RITUAL_TOOLS && onOpenOracle && <ActionRow label={tx('Oráculo', 'Oracle')} onClick={onOpenOracle} />}
         {MENU_SHOWS_RITUAL_TOOLS && onResetOnboarding && <ActionRow label={tx('Refazer o ritual', 'Redo the ritual')} onClick={onResetOnboarding} />}

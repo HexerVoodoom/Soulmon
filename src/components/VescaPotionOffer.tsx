@@ -102,7 +102,7 @@ export function VescaFlaskIntro({ language, status, onClose }: { language: Langu
       <div data-vesca-intro={status} className="sm2-nova-corpo" style={{ display: 'grid', gap: 10, justifyItems: 'center', textAlign: 'center' }}>
         <p style={sm2Text}>{tx('Cada poção pede essências do elemento e 1 Frasco de Alma.', 'Each potion takes essences of its element and 1 Soul Flask.')}</p>
         <p style={sm2Text}>{tx('Ao usar a poção, uma forma nova do estágio atual é desenhada na hora.', 'When you use the potion, a new form of the current stage is drawn right away.')}</p>
-        <p style={sm2Hint}>{isPt ? `Cada frasco novo custa ${FLASK_PRICE} Créditos.` : `Each new flask costs ${FLASK_PRICE} Credits.`}</p>
+        <p style={sm2Hint}>{isPt ? `Cada frasco novo custa ${FLASK_PRICE} Diamantes.` : `Each new flask costs ${FLASK_PRICE} Diamonds.`}</p>
         <p role="status" style={sm2Text}>{presente[status]}</p>
         <img src={ITEM_ART[FLASK_KEY]} alt="" aria-hidden="true" width={96} height={96} draggable={false} data-vesca-intro-flask style={{ objectFit: 'contain' }} />
       </div>

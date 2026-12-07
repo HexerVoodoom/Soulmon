@@ -162,8 +162,8 @@ const TERMS: Term[] = [
   },
   {
     icon: '🧪', en: 'Element potion', pt: 'Poção de elemento',
-    descEn: 'Element potion: at the Evolution Center, spend essences and 1 Soul Flask (60 Credits; Vesca gives 3 once) to brew a potion. Use it from Files and confirm: your Soulmon gets, right away, an alternative form of its current stage with that element, and progress stays (BB and Rookie cannot). The potion is only spent if the art comes out; degenerating returns to the original form.',
-    descPt: 'Poção de elemento: no Centro de Evolução, gaste essências e 1 Frasco de Alma (60 Créditos; a Vesca dá 3 uma única vez) para preparar uma poção. Use pela pasta de itens e confirme: o Soulmon ganha na hora uma forma alternativa do estágio atual com esse elemento, e o progresso não muda (BB e Rookie não aceitam). A poção só é gasta se a arte sair; degenerar volta à forma original.',
+    descEn: 'Element potion: at the Evolution Center, spend essences and 1 Soul Flask (60 Diamonds; Vesca gives 3 once) to brew a potion. Use it from Files and confirm: your Soulmon gets, right away, an alternative form of its current stage with that element, and progress stays (BB and Rookie cannot). The potion is only spent if the art comes out; degenerating returns to the original form.',
+    descPt: 'Poção de elemento: no Centro de Evolução, gaste essências e 1 Frasco de Alma (60 Diamantes; a Vesca dá 3 uma única vez) para preparar uma poção. Use pela pasta de itens e confirme: o Soulmon ganha na hora uma forma alternativa do estágio atual com esse elemento, e o progresso não muda (BB e Rookie não aceitam). A poção só é gasta se a arte sair; degenerar volta à forma original.',
   },
   {
     icon: '🌀', en: 'Glitchtama', pt: 'Glitchtama',
@@ -242,10 +242,10 @@ const TERMS: Term[] = [
     descPt: `Uma cena colecionável do seu Soulmon, uma por noite dentro da janela. São ${DREAM_COUNT} para descobrir.`,
   },
   {
-    icon: '💠', en: 'Bits vs. 🎖️ Honor vs. 💎 Credits', pt: 'Bits vs. 🎖️ Honra vs. 💎 Créditos',
+    icon: '💠', en: 'Bits vs. 🎖️ Honor vs. 💎 Diamonds', pt: 'Bits vs. 🎖️ Honra vs. 💎 Diamantes',
     // Getters: a ponte do desktop é lida na hora de pintar; na Steam a frase da compra sai.
-    get descEn() { return `Bits come from minigames and buy the shop. Honor comes from the Tournament (ranked and sparring) and buys cosmetics only.${isDesktopStore() ? '' : ' Credits are bought with real money.'}`; },
-    get descPt() { return `Bits vêm dos minijogos e compram a loja. Honra vem do Torneio (ranqueada e treino) e compra só cosméticos.${isDesktopStore() ? '' : ' Créditos são comprados com dinheiro real.'}`; },
+    get descEn() { return `Bits come from minigames and buy the shop. Honor comes from the Tournament (ranked and sparring) and buys cosmetics only.${isDesktopStore() ? '' : ' Diamonds are bought with real money.'}`; },
+    get descPt() { return `Bits vêm dos minijogos e compram a loja. Honra vem do Torneio (ranqueada e treino) e compra só cosméticos.${isDesktopStore() ? '' : ' Diamantes são comprados com dinheiro real.'}`; },
   },
   {
     // DEMO LOCAL (`utils/demoMode.ts`): o nível vem da CONSTANTE.

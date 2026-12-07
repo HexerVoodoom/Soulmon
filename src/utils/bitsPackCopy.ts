@@ -66,10 +66,10 @@ export function bitsExchangeFailText(reason: string, isPt: boolean): string {
     return tx('Não deu para confirmar. Toque no MESMO pacote: não cobra duas vezes.', "Couldn't confirm. Tap the SAME pack again: it never charges twice.");
   }
   if (reason === 'daily-cap') {
-    return tx('O limite de hoje foi atingido; seus Créditos não foram gastos. Volta amanhã.', "Today's limit is reached; your Credits were not spent. Back tomorrow.");
+    return tx('O limite de hoje foi atingido; seus Diamantes não foram gastos. Volta amanhã.', "Today's limit is reached; your Diamonds were not spent. Back tomorrow.");
   }
   if (reason === 'insufficient') {
-    return tx('Créditos insuficientes; seus Créditos não foram gastos.', 'Not enough Credits; your Credits were not spent.');
+    return tx('Diamantes insuficientes; seus Diamantes não foram gastos.', 'Not enough Diamonds; your Diamonds were not spent.');
   }
-  return tx('A troca não foi feita; seus Créditos não foram gastos.', 'The swap did not go through; your Credits were not spent.');
+  return tx('A troca não foi feita; seus Diamantes não foram gastos.', 'The swap did not go through; your Diamonds were not spent.');
 }

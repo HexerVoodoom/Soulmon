@@ -2758,7 +2758,7 @@ Modal "Avaliar / Agora nao" mostrado depois da evolucao (App.tsx).
 
 ### `src/components/CompraConcluida.tsx`
 
-**`CompraConcluida` (07/12/2026, D-17/D-31):** `{ kind: 'credits' | 'unlock', amount?, onClose }` — o molde de `PocaoCriada` (classes `sm2-potion-*`) + confete `.sm2-confete` atrás do ícone (cores neutras; some com reduced-motion). `credits`: ícone de Créditos, `data-compra-qtd` "+N créditos" e "Parabéns, sua compra foi concluída com sucesso"; `unlock`: sigilo `soullink` e "Parabéns, você desbloqueou o item". Montado só depois de `purchase()` voltar `ok` (`CreditsModal`, `UnlockAccountModal`); toque em qualquer ponto, Esc ou voltar fecham.
+**`CompraConcluida` (07/12/2026, D-17/D-31):** `{ kind: 'credits' | 'unlock', amount?, onClose }` — o molde de `PocaoCriada` (classes `sm2-potion-*`). `credits`: ícone da moeda, `data-compra-qtd` "+N diamantes" e "Parabéns, sua compra foi concluída com sucesso"; `unlock`: sigilo `soullink` e "Parabéns, você desbloqueou o item". Montado só depois de `purchase()` voltar `ok` (`CreditsModal`, `UnlockAccountModal`); toque em qualquer ponto, Esc ou voltar fecham.
 
 ### `src/components/ElementosNovosModal.tsx`
 

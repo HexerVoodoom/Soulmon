@@ -164,13 +164,13 @@ export function CreditsModal({
       open
       moldura="dono"
       fundoVazio
-      title={tx('Créditos', 'Credits')}
+      title={tx('Diamantes', 'Diamonds')}
       onClose={onClose}
       language={language}
       footer={
         /* O saldo: `diamond` 20 FILL `credit-ink` + o número em mono `ink`. */
         <div className="sm2-conta-bal">
-          <CreditIcon size={20} label={tx('Créditos', 'Credits')} />
+          <CreditIcon size={20} label={tx('Diamantes', 'Diamonds')} />
           <b>{credits}</b>
         </div>
       }
@@ -204,7 +204,7 @@ export function CreditsModal({
         <Row
           disabled={busy === 'ad' || adsLeft === 0}
           onClick={() => run('ad', onWatchAd,
-            isPt ? `+${AD_REWARD_CREDITS} créditos.` : `+${AD_REWARD_CREDITS} credits.`,
+            isPt ? `+${AD_REWARD_CREDITS} diamantes.` : `+${AD_REWARD_CREDITS} diamonds.`,
             tx('Limite diário de anúncios atingido.', 'Daily ad limit reached.'))
             .then(ok => { if (ok) setAdsLeft(n => Math.max(0, n - 1)); })}
           title={isPt ? `Assistir anúncio (+${AD_REWARD_CREDITS})` : `Watch ad (+${AD_REWARD_CREDITS})`}
@@ -227,9 +227,9 @@ export function CreditsModal({
             if (chave) setComprado({ chave, n: pack.credits });
             return !!chave;
           },
-            isPt ? `+${pack.credits} créditos.` : `+${pack.credits} credits.`,
+            isPt ? `+${pack.credits} diamantes.` : `+${pack.credits} diamonds.`,
             tx('Compra não concluída.', 'Purchase not completed.'))}
-          title={`${pack.credits} ${tx('Créditos', 'Credits')}`}
+          title={`${pack.credits} ${tx('Diamantes', 'Diamonds')}`}
           /* O preço do PACOTE também vem da loja quando ela responde. Era
              `pack.priceLabel` cru — a constante em real, para o planeta
              inteiro. O WP5.8 consertou isso para o desbloqueio completo e
@@ -258,8 +258,8 @@ export function CreditsModal({
              é sobre sorteio: é sobre dinheiro nunca comprar poder. Mesmas
              respostas, mesma criatura, e todo pet ajuda igual. */
           hint={isPt
-            ? `${REROLL_COST_CREDITS} créditos — responda de novo as 6 perguntas. Mesmas respostas, mesma criatura. Todo pet é mecanicamente igual: muda quem ela é, nunca o quanto ajuda.`
-            : `${REROLL_COST_CREDITS} credits — answer the 6 questions again. Same answers, same creature. Every pet is mechanically equal: it changes who it is, never how much it helps.`}
+            ? `${REROLL_COST_CREDITS} diamantes — responda de novo as 6 perguntas. Mesmas respostas, mesma criatura. Todo pet é mecanicamente igual: muda quem ela é, nunca o quanto ajuda.`
+            : `${REROLL_COST_CREDITS} diamonds — answer the 6 questions again. Same answers, same creature. Every pet is mechanically equal: it changes who it is, never how much it helps.`}
         />
       )}
 

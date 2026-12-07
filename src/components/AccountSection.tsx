@@ -161,9 +161,9 @@ export function AccountSection({ language, onEntitlementChange, onSignedIn }: Ac
         </span>
       )}
       <div className="sm2-conta-kv">
-        <span>{tx('Créditos', 'Credits')}</span>
+        <span>{tx('Diamantes', 'Diamonds')}</span>
         <span className="sm2-conta-kv-v sm2-conta-mono">
-          <CreditIcon size={20} label={tx('Créditos', 'Credits')} />
+          <CreditIcon size={20} label={tx('Diamantes', 'Diamonds')} />
           {ent?.credits ?? 0}
         </span>
       </div>
@@ -199,7 +199,7 @@ export function AccountSection({ language, onEntitlementChange, onSignedIn }: Ac
             : tx('Restaurar compras', 'Restore purchases')}
         </button>
         <InfoTip language={language} label={tx('O que "Restaurar compras" faz', 'What "Restore purchases" does')} align="right">
-          {tx('Só restaura o que esta conta já comprou (o desbloqueio, a assinatura). Não cobra nada e não devolve Créditos ou itens já gastos.', 'Only restores what this account already bought (the unlock, the subscription). Nothing is charged and spent Credits or items are not returned.')}
+          {tx('Só restaura o que esta conta já comprou (o desbloqueio, a assinatura). Não cobra nada e não devolve Diamantes ou itens já gastos.', 'Only restores what this account already bought (the unlock, the subscription). Nothing is charged and spent Diamonds or items are not returned.')}
         </InfoTip>
       </div>}
       {isAuthConfigured() && authEmail && saida !== 'falhou' && (

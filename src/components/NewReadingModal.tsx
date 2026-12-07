@@ -79,7 +79,7 @@ export function NewReadingModal({ language, answers, credits, onConfirm, onClose
           >
             {ocupado
               ? <><Icon name="sync" size={20} tone="inherit" className="sm2-kit-spin" />{tx('Lendo…', 'Reading…')}</>
-              : (isPt ? `Ler de novo — ${REROLL_COST_CREDITS} créditos` : `Read again — ${REROLL_COST_CREDITS} credits`)}
+              : (isPt ? `Ler de novo — ${REROLL_COST_CREDITS} diamantes` : `Read again — ${REROLL_COST_CREDITS} diamonds`)}
           </button>
           <button type="button" onClick={onClose} style={{ ...sm2Button('outline'), width: '100%' }}>
             {tx('Agora não', 'Not now')}
@@ -122,7 +122,7 @@ export function NewReadingModal({ language, answers, credits, onConfirm, onClose
       )}
       {mudou && !podePagar && (
         <p style={sm2Hint}>
-          {tx('Créditos insuficientes.', 'Not enough credits.')}
+          {tx('Diamantes insuficientes.', 'Not enough diamonds.')}
         </p>
       )}
       {/* A falha = `role=alert` em âmbar (D-K7): filete 3px + `gold-ink`. */}
