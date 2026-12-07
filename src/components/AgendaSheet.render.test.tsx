@@ -50,13 +50,24 @@ describe('grade do dia', () => {
     expect(document.querySelector('[data-agenda-bloco]')).not.toBeNull();
   });
 
-  it('fim antes do início bloqueia o salvar (com aviso), sem travar o resto', () => {
+  it('fim igual ao início bloqueia o salvar (com aviso), sem travar o resto', () => {
     renderWithCss(<Harness inicial={{ items: [], skips: [] }} />);
     fireEvent.click(document.querySelector('[data-agenda-hora="9"]')!);
     fireEvent.change(body().getByLabelText('O que fazer'), { target: { value: 'X' } });
-    fireEvent.change(body().getByLabelText('Fim'), { target: { value: '08:00' } });
+    fireEvent.change(body().getByLabelText('Fim'), { target: { value: '09:00' } });
     expect((document.querySelector('[data-agenda-salvar]') as HTMLButtonElement).disabled).toBe(true);
-    expect(body().getByRole('alert').textContent).toMatch(/depois do início/);
+    expect(body().getByRole('alert').textContent).toMatch(/diferente do início/);
+  });
+
+  it('fim antes do início cruza a meia-noite: nota na tela e salva em 2 atividades', () => {
+    let ultimo: AgendaState = { items: [], skips: [] };
+    renderWithCss(<Harness inicial={{ items: [], skips: [] }} onState={a => { ultimo = a; }} />);
+    fireEvent.click(document.querySelector('[data-agenda-hora="23"]')!);
+    fireEvent.change(body().getByLabelText('O que fazer'), { target: { value: 'Sono' } });
+    fireEvent.change(body().getByLabelText('Fim'), { target: { value: '07:00' } });
+    expect(document.querySelector('[data-agenda-cruza]')).not.toBeNull();
+    fireEvent.click(document.querySelector('[data-agenda-salvar]')!);
+    expect(ultimo.items.map(i => [i.start, i.end]).sort()).toEqual([[0, 420], [1380, 1439]]);
   });
 
   it('blocos no mesmo horário aparecem lado a lado, sem bloqueio', () => {

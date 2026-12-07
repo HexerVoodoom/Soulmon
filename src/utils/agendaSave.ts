@@ -11,11 +11,16 @@
  * Não confundir com `GameState.dayPlan` ("Reafirmar o dia", `dayPlan.ts`): outra coisa.
  */
 import { LIFE_AREAS, type ActivityCategory } from '../types/categories';
+import { formatHHMM, parseHHMM } from '../../functions/api/_mealRhythm.js';
 
 export const AGENDA_MAX_ITEMS = 100;
 export const AGENDA_MAX_SKIPS = 200;
 export const AGENDA_MAX_NAME = 80;
 export const DAY_END = 1440;
+/** Geometria da grade (a tela e `agendaLanes` concordam nela): 1 h = `AGENDA_ROW_H` px; bloco nunca menor que `AGENDA_MIN_BLOCK_PX`. */
+export const AGENDA_ROW_H = 48;
+export const AGENDA_MIN_BLOCK_PX = 44;
+const MIN_BLOCK_MIN = Math.ceil((AGENDA_MIN_BLOCK_PX * 60) / AGENDA_ROW_H);
 
 /** `once` = vale só em `day`; lista = dias da semana (0 = domingo). */
 export type AgendaRepeat = 'once' | number[];
@@ -85,7 +90,8 @@ export function agendaDoDia(agenda: AgendaState | undefined, day: string): Agend
     .sort((a, b) => a.start - b.start || a.end - b.end || a.id.localeCompare(b.id));
 }
 
-/** Coluna de cada bloco: blocos que se sobrepõem ficam lado a lado (sem bloqueio). `lanes` = nº de colunas do grupo. */
+/** Coluna de cada bloco: blocos que se sobrepõem ficam lado a lado (sem bloqueio). `lanes` = nº de colunas do grupo.
+ *  A sobreposição é a VISUAL: o fim efetivo é o maior entre o fim e início + altura mínima do bloco. */
 export function agendaLanes(items: readonly AgendaItem[]): Map<string, { lane: number; lanes: number }> {
   const out = new Map<string, { lane: number; lanes: number }>();
   const sorted = [...items].sort((a, b) => a.start - b.start || a.end - b.end);
@@ -93,7 +99,8 @@ export function agendaLanes(items: readonly AgendaItem[]): Map<string, { lane: n
   let fimGrupo = 0;
   const fecha = () => { const n = Math.max(0, ...grupo.map(g => g.lane + 1)); for (const g of grupo) out.set(g.id, { lane: g.lane, lanes: n }); grupo = []; };
   const fimDaColuna: number[] = [];
-  for (const it of sorted) {
+  for (const raw of sorted) {
+    const it = { ...raw, end: Math.max(raw.end, raw.start + MIN_BLOCK_MIN) };
     if (grupo.length && it.start >= fimGrupo) { fecha(); fimDaColuna.length = 0; fimGrupo = 0; }
     let lane = fimDaColuna.findIndex(f => f <= it.start);
     if (lane < 0) lane = fimDaColuna.length;
@@ -119,15 +126,38 @@ export const removeItem = (agenda: AgendaState, id: string): AgendaState =>
 
 export const newAgendaId = (now: number, n: number): string => `${now.toString(36)}-${(n % 1000).toString(36)}`;
 
-export const minToHHMM = (m: number): string => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
-export const hhmmToMin = (s: string): number | null => {
-  const m = /^(\d{1,2}):(\d{2})$/.exec(s);
-  return m ? Number(m[1]) * 60 + Number(m[2]) : null;
-};
+/** Salvar com fim antes do início = bloco que cruza a meia-noite: vira 2 (início–23:59 e 00:00–fim, a 2ª no dia seguinte).
+ *  Fim 00:00 = "até o fim do dia" (1440), sem divisão. `once`: `day` é o dia da 1ª parte. */
+export function splitCrossMidnight(item: AgendaItem): AgendaItem[] {
+  if (item.end === 0) return [{ ...item, end: DAY_END }];
+  if (item.end >= item.start) return [item];
+  const repeat = item.repeat === 'once' ? 'once' : [...new Set(item.repeat.map(d => (d + 1) % 7))].sort((a, b) => a - b);
+  const [y, m, d] = (item.day ?? '').split('-').map(Number);
+  const seguinte = item.repeat === 'once' && item.day ? formatDay(new Date(y, m - 1, d + 1)) : undefined;
+  return [
+    { ...item, end: DAY_END - 1 },
+    { ...item, id: `${item.id}-b`.slice(0, 40), start: 0, repeat, ...(seguinte ? { day: seguinte } : {}) },
+  ];
+}
+const formatDay = (dt: Date): string => `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
 
 /** Marca de "já semeei o hábito" (nunca re-adiciona, nem se removido): devolve se precisa inserir o hábito agora. */
 export const AGENDA_HABIT_CATALOG_ID = 'proposito-planejar-dia';
 export function agendaSeedAction(state: { agendaSeeded?: boolean; activities: ReadonlyArray<{ catalogId?: string | null }> }): 'none' | 'mark' | 'add' {
   if (state.agendaSeeded) return 'none';
   return state.activities.some(a => a.catalogId === AGENDA_HABIT_CATALOG_ID) ? 'mark' : 'add';
+}
+
+/** O efeito de adoção do hábito, testável: carrega o catálogo (falha = não marca nada, tenta de novo depois), tenta inserir e SEMPRE
+ *  marca depois (cota cheia inclusive), para não insistir. Devolve quantos entraram (o chamador avisa). */
+export async function adotarHabitoAgenda<T>(d: {
+  carregar: () => Promise<Record<string, T | undefined>>; commit: (item: T) => number; marcar: () => void; vivo: () => boolean;
+}): Promise<number> {
+  let catalogo: Record<string, T | undefined>;
+  try { catalogo = await d.carregar(); } catch { return 0; }
+  const item = catalogo[AGENDA_HABIT_CATALOG_ID];
+  if (!d.vivo() || !item) return 0;
+  const entrou = d.commit(item);
+  d.marcar();
+  return entrou;
 }

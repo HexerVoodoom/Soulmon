@@ -410,7 +410,7 @@ import { equilibrarSemana, valeEquilibrar } from './utils/weekBalance';
 import { needsCatalogOnboarding, markCatalogOnboardingSeen, onboardingProfileFrom } from './utils/catalogOnboarding';
 import { dayPlanView, dayPlanCandidates, dayPlanInvite, needsDayPlan, migrateDayPlan, showDayPlan, confirmDayPlan, isHiddenByPlan, uncommittedCandidates, addToDayPlan, bornTodayIds } from './utils/dayPlan';
 import { activitiesFromCatalogChoice, withoutExisting } from './utils/catalogChoice';
-import { AGENDA_HABIT_CATALOG_ID, EMPTY_AGENDA, agendaSeedAction, type AgendaState } from './utils/agendaSave';
+import { AGENDA_HABIT_CATALOG_ID, EMPTY_AGENDA, adotarHabitoAgenda, agendaSeedAction, type AgendaState } from './utils/agendaSave';
 import { loadCatalog } from './data/catalogoCarga';
 import { pickCatalogLevelInviteCandidate, applyLevelChange } from './utils/catalogLevelSignal';
 import { catalogLevelDownCopy } from './utils/catalogLevel';
@@ -2247,7 +2247,7 @@ export default function App() {
    * (o chat). Uma pergunta por tentativa, nunca por hábito do lote.
    */
   const [habitOverAsk, setHabitOverAsk] = useState<{ novos: Activity[]; createPath: number; recommended: number; onSettled?: (n: number) => void } | null>(null);
-  const commitHabitCreate = useCallback((novos: Activity[], createPath: number, opts?: { confirmed?: boolean; onSettled?: (n: number) => void }): number => {
+  const commitHabitCreate = useCallback((novos: Activity[], createPath: number, opts?: { confirmed?: boolean; semEvento?: boolean; onSettled?: (n: number) => void }): number => {
     if (!opts?.confirmed) {
       const acima = habitOverRecommended(
         { activities: gameState.activities, maxActivityCap: gameState.maxActivityCap },
@@ -2271,7 +2271,7 @@ export default function App() {
       // denominador. Só o demo conta — o pagante que bate no teto do estágio
       // dele não está encontrando uma fronteira de monetização, e somar os dois
       // daria a média de duas populações que nunca se encontram.
-      if (tierForRules === 'demo') track('demo_cap_hit', { path: createPath });
+      if (tierForRules === 'demo' && !opts?.semEvento) track('demo_cap_hit', { path: createPath });
       opts?.onSettled?.(0);
       return 0;
     }
@@ -2286,7 +2286,7 @@ export default function App() {
         ...fitHabitCreates(prev, cabem, tierForRules).map(a => (a.createdAt ? a : { ...a, createdAt: nascidoEm })),
       ],
     }));
-    for (let i = 0; i < cabem.length; i++) {
+    for (let i = 0; i < (opts?.semEvento ? 0 : cabem.length); i++) {
       // Um evento por atividade: o tutorial é o único caminho que cria várias de
       // uma vez, e contar o LOTE como 1 faria a soma dos caminhos nunca fechar.
       track('activity_create', {
@@ -7295,12 +7295,14 @@ export default function App() {
     if (demo || !dayPlanActive || agendaSeedAcao === 'none') return;
     if (agendaSeedAcao === 'mark') { setGameState(prev => (prev.agendaSeeded ? prev : { ...prev, agendaSeeded: true })); return; }
     let vivo = true;
-    void import('./data/activityCatalog').then(m => {
-      const item = m.ACTIVITY_CATALOG_BY_ID[AGENDA_HABIT_CATALOG_ID];
-      if (!vivo || !item) return;
+    // `semEvento`: adoção automática não é criação do usuário, então não emite `activity_create`.
+    void adotarHabitoAgenda({
+      carregar: () => import('./data/activityCatalog').then(m => m.ACTIVITY_CATALOG_BY_ID),
       // `confirmed`: adoção padrão não abre a pergunta de "acima do recomendado"; o teto de cota segue valendo (portão).
-      const entrou = commitHabitCreate(activitiesFromCatalogChoice([item], language === 'pt-BR'), TELEMETRY_CREATE_PATH.create_modal, { confirmed: true });
-      setGameState(prev => ({ ...prev, agendaSeeded: true }));
+      commit: item => commitHabitCreate(activitiesFromCatalogChoice([item], language === 'pt-BR'), TELEMETRY_CREATE_PATH.create_modal, { confirmed: true, semEvento: true }),
+      marcar: () => setGameState(prev => ({ ...prev, agendaSeeded: true })),
+      vivo: () => vivo,
+    }).then(entrou => {
       if (entrou > 0) toast(tx('Adicionamos "Planejar o dia" aos seus hábitos. Você pode remover quando quiser.', 'We added "Plan the day" to your habits. You can remove it whenever you like.'), { id: 'agenda-seeded' });
     });
     return () => { vivo = false; };
