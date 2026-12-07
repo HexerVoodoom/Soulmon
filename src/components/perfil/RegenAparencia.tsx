@@ -32,16 +32,16 @@ const T = {
     pt: 'Um novo desenho desta forma, a partir do mesmo prompt. É um novo sorteio: o resultado não tem garantia de ser melhor, nem parecido.',
   },
   rules: {
-    en: `${SPRITE_REGEN_COST_CREDITS} Credits, charged up front and returned automatically if the drawing doesn't come out. One per form each month.`,
-    pt: `${SPRITE_REGEN_COST_CREDITS} Créditos, cobrados antes e devolvidos sozinhos se o desenho não sair. Um por forma a cada mês.`,
+    en: `${SPRITE_REGEN_COST_CREDITS} Diamonds, charged up front and returned automatically if the drawing doesn't come out. One per form each month.`,
+    pt: `${SPRITE_REGEN_COST_CREDITS} Diamantes, cobrados antes e devolvidos sozinhos se o desenho não sair. Um por forma a cada mês.`,
   },
   cta: { en: 'Generate again', pt: 'Gerar de novo' },
-  ctaNoCredits: { en: 'Get Credits', pt: 'Ver os Créditos' },
+  ctaNoCredits: { en: 'Get Diamonds', pt: 'Ver os Diamantes' },
   confirmAsk: {
-    en: `Draw again for ${SPRITE_REGEN_COST_CREDITS} Credits? You will see the new one next to the current one and choose.`,
-    pt: `Gerar de novo por ${SPRITE_REGEN_COST_CREDITS} Créditos? A nova aparece ao lado da atual e você escolhe.`,
+    en: `Draw again for ${SPRITE_REGEN_COST_CREDITS} Diamonds? You will see the new one next to the current one and choose.`,
+    pt: `Gerar de novo por ${SPRITE_REGEN_COST_CREDITS} Diamantes? A nova aparece ao lado da atual e você escolhe.`,
   },
-  confirmYes: { en: `Draw again (${SPRITE_REGEN_COST_CREDITS} Credits)`, pt: `Gerar (${SPRITE_REGEN_COST_CREDITS} Créditos)` },
+  confirmYes: { en: `Draw again (${SPRITE_REGEN_COST_CREDITS} Diamonds)`, pt: `Gerar (${SPRITE_REGEN_COST_CREDITS} Diamantes)` },
   confirmNo: { en: 'Not now', pt: 'Agora não' },
   working: { en: 'Drawing… this can take a minute.', pt: 'Desenhando… pode levar um minuto.' },
   monthUsed: { en: 'This form already had its new draw this month. It opens again next month.', pt: 'Esta forma já teve o novo desenho deste mês. Ela abre de novo no mês que vem.' },
@@ -62,14 +62,14 @@ function noticeText(n: RegenNotice, isPt: boolean): string {
   switch (n.why) {
     case 'month-used': return L(T.monthUsed);
     case 'busy': return L(T.busy);
-    case 'no-credits': return isPt ? `Faltam Créditos: são ${SPRITE_REGEN_COST_CREDITS} para gerar de novo.` : `You need ${SPRITE_REGEN_COST_CREDITS} Credits to draw again.`;
+    case 'no-credits': return isPt ? `Faltam Diamantes: são ${SPRITE_REGEN_COST_CREDITS} para gerar de novo.` : `You need ${SPRITE_REGEN_COST_CREDITS} Diamonds to draw again.`;
     case 'not-paid': return tx('Gerar de novo faz parte da conta completa.', 'Drawing again is part of the full account.');
     case 'no-first': return tx('O primeiro desenho desta forma vem antes: ele é gratuito e acontece sozinho.', 'The first drawing of this form comes first: it is free and happens on its own.');
     case 'unavailable': return tx('Gerar de novo está descansando por agora. Nada foi cobrado.', 'Drawing again is resting for now. Nothing was charged.');
     case 'failed':
     case 'offline':
-      if (n.refunded === true) return isPt ? `O desenho não saiu desta vez. Seus ${SPRITE_REGEN_COST_CREDITS} Créditos estão de volta.` : `The drawing didn't come out this time. Your ${SPRITE_REGEN_COST_CREDITS} Credits are back.`;
-      return tx('O desenho não saiu desta vez. Se algo foi cobrado, volta sozinho: confira o saldo de Créditos em instantes.', "The drawing didn't come out this time. If anything was charged it comes back on its own: check your Credits balance in a moment.");
+      if (n.refunded === true) return isPt ? `O desenho não saiu desta vez. Seus ${SPRITE_REGEN_COST_CREDITS} Diamantes estão de volta.` : `The drawing didn't come out this time. Your ${SPRITE_REGEN_COST_CREDITS} Diamonds are back.`;
+      return tx('O desenho não saiu desta vez. Se algo foi cobrado, volta sozinho: confira o saldo de Diamantes em instantes.', "The drawing didn't come out this time. If anything was charged it comes back on its own: check your Diamonds balance in a moment.");
   }
 }
 
@@ -133,7 +133,7 @@ export function RegenAparencia({ language, state, currentUrl, newUrl }: RegenApa
           style={{ ...sm2Button(av === 'no-credits' ? 'outline' : 'primary', travado), width: '100%' }}
           onClick={state.ask}
         >
-          {av === 'no-credits' ? L(T.ctaNoCredits) : `${L(T.cta)} · ${SPRITE_REGEN_COST_CREDITS} ${tx('Créditos', 'Credits')}`}
+          {av === 'no-credits' ? L(T.ctaNoCredits) : `${L(T.cta)} · ${SPRITE_REGEN_COST_CREDITS} ${tx('Diamantes', 'Diamonds')}`}
         </button>
       )}
     </div>

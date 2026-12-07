@@ -148,8 +148,8 @@ export const LOT_NPC_VOICE: Record<string, AreaNpcVoice> = {
   // 💱 Cambista (30/10/2026, dono): troca de Créditos por Bits e, em breve, essências. Fala descreve o ofício; sem preço, sem pressa, sem cobrança.
   'mercado:cambista': {
     namePt: 'Farthing, o cambista', nameEn: 'Farthing, the exchanger', // criatura verde de tentáculos com balança e bolsas de moedas (#389)
-    linePt: 'Minha balança pesa toda moeda igual. Os Créditos entram, os Bits saem, e a taxa é a mesma pra todo mundo.',
-    lineEn: 'My scale weighs every coin the same. Credits go in, Bits come out, and the rate is the same for everyone.',
+    linePt: 'Minha balança pesa toda moeda igual. Os Diamantes entram, os Bits saem, e a taxa é a mesma pra todo mundo.',
+    lineEn: 'My scale weighs every coin the same. Diamonds go in, Bits come out, and the rate is the same for everyone.',
   },
   // 🍲 Restaurante (05/11/2026, dono): abriu. A voz do LOTE é a da Snapjaw; o chef do dia (e a fala dele) vem de `restaurantCopy.ts`.
   'mercado:restaurante': {

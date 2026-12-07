@@ -178,7 +178,7 @@ describe('moeda certa por aba', () => {
   it('Itens tem só Bits (a troca de Créditos mudou para o Cambista, 30/10/2026); nunca Emblemas nem Créditos', () => {
     abrir({ stall: 'itens' });
     expect(screen.queryByRole('tab', { name: 'Honor' })).toBeNull();
-    expect(screen.queryByRole('tab', { name: 'Credits' })).toBeNull();
+    expect(screen.queryByRole('tab', { name: 'Diamonds' })).toBeNull();
     expect(document.querySelector('[data-credit-exchange]')).toBeNull();
   });
 });
@@ -196,9 +196,9 @@ describe('Cambista (30/10/2026): abas Bits, Essências e Outros', () => {
     expect(screen.getByRole('tab', { name: 'Bits' }).getAttribute('aria-selected')).toBe('true');
     expect(container.querySelector('[data-credit-icon]')).not.toBeNull();
     // §373: três pacotes lado a lado, preço em Créditos e desconto derivado; com 3 Créditos nenhum cabe
-    expect(screen.getByRole('button', { name: 'Pouch: 200 Bits for 200 Credits' }).hasAttribute('disabled')).toBe(true);
-    expect(screen.getByRole('button', { name: 'Purse: 500 Bits for 460 Credits, ~8% off' }).hasAttribute('disabled')).toBe(true);
-    expect(screen.getByRole('button', { name: 'Chest: 1000 Bits for 800 Credits, ~20% off' }).hasAttribute('disabled')).toBe(true);
+    expect(screen.getByRole('button', { name: 'Pouch: 200 Bits for 200 Diamonds' }).hasAttribute('disabled')).toBe(true);
+    expect(screen.getByRole('button', { name: 'Purse: 500 Bits for 460 Diamonds, ~8% off' }).hasAttribute('disabled')).toBe(true);
+    expect(screen.getByRole('button', { name: 'Chest: 1000 Bits for 800 Diamonds, ~20% off' }).hasAttribute('disabled')).toBe(true);
     expect(container.querySelector('[data-exchange-room]')!.textContent).toBe('Up to 1000 Bits a day in packs. 1000 Bits still fit today.');
     expect(container.querySelector('[data-shop-item]')).toBeNull();
   });
@@ -251,19 +251,19 @@ describe('Cambista (30/10/2026): abas Bits, Essências e Outros', () => {
     expect(qty.getAttribute('role')).toBe('spinbutton');
     expect(qty.value).toBe('1');
     expect((q(dlg, '[data-essence-minus]') as HTMLButtonElement).disabled).toBe(true);
-    expect(q(dlg, '[data-purchase-ok]').textContent).toBe('Buy 1 · 8 Credits');
+    expect(q(dlg, '[data-purchase-ok]').textContent).toBe('Buy 1 · 8 Diamonds');
     for (let i = 0; i < 4; i++) fireEvent.click(q(dlg, '[data-essence-plus]'));
     expect(qty.value).toBe('5');
-    expect(q(dlg, '[data-essence-total]').textContent).toBe('38 Credits');
-    expect(q(dlg, '[data-purchase-ok]').textContent).toBe('Buy 5 · 38 Credits');
+    expect(q(dlg, '[data-essence-total]').textContent).toBe('38 Diamonds');
+    expect(q(dlg, '[data-purchase-ok]').textContent).toBe('Buy 5 · 38 Diamonds');
     fireEvent.click(q(dlg, '[data-essence-minus]'));
     expect(qty.getAttribute('aria-valuenow')).toBe('4');
-    expect(q(dlg, '[data-essence-total]').textContent).toBe('32 Credits');
+    expect(q(dlg, '[data-essence-total]').textContent).toBe('32 Diamonds');
     fireEvent.change(qty, { target: { value: '12' } });
     expect(qty.getAttribute('aria-valuenow')).toBe('12');
-    expect(q(dlg, '[data-essence-total]').textContent).toBe('92 Credits');
+    expect(q(dlg, '[data-essence-total]').textContent).toBe('92 Diamonds');
     fireEvent.change(qty, { target: { value: '1000' } });
-    expect(qty.getAttribute('aria-valuenow')).toBe('13'); // 100 Créditos pagam 13 (2×38 + 3×8)
+    expect(qty.getAttribute('aria-valuenow')).toBe('13'); // 100 Diamantes pagam 13 (2×38 + 3×8)
   });
 
   it('Essências: digitar N grande vale até o que o saldo paga, sem limite por compra', () => {
@@ -272,7 +272,7 @@ describe('Cambista (30/10/2026): abas Bits, Essências e Outros', () => {
     const qty = q(dlg, '[data-essence-qty]') as HTMLInputElement;
     fireEvent.change(qty, { target: { value: '1000' } });
     expect(qty.getAttribute('aria-valuenow')).toBe('1000');
-    expect(q(dlg, '[data-essence-total]').textContent).toBe('7600 Credits');
+    expect(q(dlg, '[data-essence-total]').textContent).toBe('7600 Diamonds');
   });
 
   it('Essências: o máximo respeita o saldo e o teto de estoque; + desabilita no limite', () => {
@@ -291,7 +291,7 @@ describe('Cambista (30/10/2026): abas Bits, Essências e Outros', () => {
     const [fogo] = BASE_ELEMENT_IDS;
     const a = abrirModal(fogo, { credits: 0 });
     expect((q(a.dlg, '[data-purchase-ok]') as HTMLButtonElement).disabled).toBe(true);
-    expect(q(a.dlg, '[data-essence-blocked]').textContent).toBe('Not enough Credits');
+    expect(q(a.dlg, '[data-essence-blocked]').textContent).toBe('Not enough Diamonds');
     a.unmount();
     const b = abrirModal(fogo, { credits: 50, essences: { [fogo]: ESSENCE_MAX_PER_ELEMENT } });
     expect((q(b.dlg, '[data-purchase-ok]') as HTMLButtonElement).disabled).toBe(true);
@@ -414,7 +414,7 @@ describe('Conquistas — filtro por categoria, sem coluna de zeros (WP4.12)', ()
       expect(cats.size).toBe(1);
     }
     // Nenhuma moeda nesta folha: Conquistas não vende.
-    expect(container.textContent).not.toMatch(/Bits|Honra|Créditos/);
+    expect(container.textContent).not.toMatch(/Bits|Honra|Diamantes/);
   });
 
   it('sem progresso nenhum, nenhum "0/" aparece — e a condição em palavras sim', () => {

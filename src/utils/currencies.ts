@@ -42,7 +42,7 @@ export const CURRENCIES: Record<CurrencyId, CurrencyMeta> = {
   },
   credits: {
     id: 'credits', field: 'credits',
-    name: { pt: 'Créditos', en: 'Credits' },
+    name: { pt: 'Diamantes', en: 'Diamonds' },
     origin: { pt: 'Comprados na loja do app', en: 'Bought in the app store' },
   },
 };

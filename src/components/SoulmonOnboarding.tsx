@@ -1654,10 +1654,13 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
    * Os dois botões SOMEM e fica o "Chocar" (`comprado`); o ritual pago (dados de nascimento → geração → reveal →
    * nome) só começa no "Chocar", quando a luz cobre a tela.
    */
-  const aoComprar = () => {
-    // Só depois de a compra voltar OK — clique não é receita. WP0.9: `onboarding` é o caminho que não passa por convite.
+  /** Só depois de a compra voltar OK — clique não é receita. WP0.9: `onboarding` é o caminho que não passa por convite. */
+  const aoConfirmarCompra = () => {
     track('purchase', { reason: TELEMETRY_PURCHASE_REASON.onboarding });
     flushTelemetry();
+  };
+  /** Depois do toque no pop-up do item desbloqueado (D-31). */
+  const aoComprar = () => {
     setFlow('oracle');
     setComprado(true);
     setCompraAberta(false);
@@ -2079,6 +2082,7 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
                 <UnlockAccountModal
                   language={lang}
                   reason="ovo"
+                  onConfirmed={aoConfirmarCompra}
                   onUnlocked={aoComprar}
                   onClose={() => setCompraAberta(false)}
                 />
@@ -2122,6 +2126,7 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
               <UnlockAccountModal
                 language={lang}
                 reason="ovo"
+                onConfirmed={aoConfirmarCompra}
                 onUnlocked={aoComprar}
                 /* o "Agora não" do próprio modal já emite `unlock_dismiss` com este motivo (uma vez) */
                 onClose={() => setCompraAberta(false)}

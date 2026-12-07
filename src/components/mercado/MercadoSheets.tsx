@@ -64,7 +64,7 @@ const stickyHead: CSSProperties = {
 
 function currencyLabel(c: CurrencyId, isPt: boolean): string {
   if (c === 'emblems') return tx('Honra', 'Honor');
-  if (c === 'credits') return tx('Créditos', 'Credits');
+  if (c === 'credits') return tx('Diamantes', 'Diamonds');
   return 'Bits';
 }
 
@@ -104,7 +104,7 @@ export function CurrencyPills({ tabs, value, onChange, isPt }: {
 /** Linha de apoio da região viva quando nada aconteceu ainda. */
 function idleLine(c: CurrencyId, isPt: boolean): string {
   if (c === 'emblems') return tx('Honra só vem do Torneio — e só compra cosmético.', 'Honor only comes from the Tournament — and only buys cosmetics.');
-  if (c === 'credits') return tx('Créditos viram Bits aqui. O contrário não existe.', "Credits turn into Bits here. There's no way back.");
+  if (c === 'credits') return tx('Diamantes viram Bits aqui. O contrário não existe.', "Diamonds turn into Bits here. There's no way back.");
   return tx('Ganhe Bits nos minijogos.', 'Earn Bits in the minigames.');
 }
 
@@ -476,7 +476,7 @@ export function CambistaSheet({ language, credits, onExchangeCredits, onRecoverP
         : r.reason === 'weekly-cap'
           ? (tx('Limite semanal atingido: volta na próxima semana.', 'Weekly limit reached: back next week.'))
           : r.reason === 'insufficient'
-            ? (tx('Créditos insuficientes.', 'Not enough Credits.'))
+            ? (tx('Diamantes insuficientes.', 'Not enough Diamonds.'))
             : r.reason === 'full'
               ? (tx('Já está cheio.', 'Already full.'))
               : (tx('A troca não foi concluída. Tente de novo.', 'The trade did not go through. Try again.')));
@@ -532,7 +532,7 @@ export function CambistaSheet({ language, credits, onExchangeCredits, onRecoverP
         <section data-cambista-essences aria-label={tx('Essências', 'Essences')} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <p style={{ ...sm2Hint, margin: 0, flex: 1, minWidth: 0 }}>
-              {tx('Essências por Créditos: 1 por elemento base, 2 por par, 3 por tripla. Pacote de 5 sai com 10% de desconto.', 'Essences for Credits: 1 per base element, 2 per pair, 3 per triple. A pack of 5 is 10% off.')}
+              {tx('Essências por Diamantes: 1 por elemento base, 2 por par, 3 por tripla. Pacote de 5 sai com 10% de desconto.', 'Essences for Diamonds: 1 per base element, 2 per pair, 3 per triple. A pack of 5 is 10% off.')}
             </p>
             <CurrencyBalance currency="credits" value={credits} language={language} />
           </div>
@@ -552,7 +552,7 @@ export function CambistaSheet({ language, credits, onExchangeCredits, onRecoverP
                       type="button"
                       data-essence-buy
                       disabled={buyingEss}
-                      aria-label={isPt ? `Comprar ${name}, ${essenceUnitPrice(id)} ${essenceUnitPrice(id) === 1 ? 'Crédito' : 'Créditos'} cada` : `Buy ${name}, ${essenceUnitPrice(id)} ${essenceUnitPrice(id) === 1 ? 'Credit' : 'Credits'} each`}
+                      aria-label={isPt ? `Comprar ${name}, ${essenceUnitPrice(id)} ${essenceUnitPrice(id) === 1 ? 'Diamante' : 'Diamantes'} cada` : `Buy ${name}, ${essenceUnitPrice(id)} ${essenceUnitPrice(id) === 1 ? 'Diamond' : 'Diamonds'} each`}
                       onClick={() => setPendingEss(id)}
                       style={{ ...sm2Button('outline', buyingEss), flexShrink: 0, padding: '4px 10px', gap: 4 }}
                     >
@@ -593,10 +593,10 @@ export function CambistaSheet({ language, credits, onExchangeCredits, onRecoverP
                 <span style={{ flex: 1, minWidth: 0 }}>
                   <span style={{ ...sm2Text, display: 'block', fontWeight: 600 }}>{nome}</span>
                   <span style={{ ...sm2Hint, display: 'block' }}>{efeito}{' · '}{isPt ? `até ${item.weeklyCap} por semana` : `up to ${item.weeklyCap} per week`}</span>
-                  {bloqueio && recoveryState && <span data-recovery-why style={{ ...sm2Hint, display: 'block' }}>{bloqueio === 'full' ? (tx('Já está cheio', 'Already full')) : (tx('Créditos insuficientes', 'Not enough Credits'))}</span>}
+                  {bloqueio && recoveryState && <span data-recovery-why style={{ ...sm2Hint, display: 'block' }}>{bloqueio === 'full' ? (tx('Já está cheio', 'Already full')) : (tx('Diamantes insuficientes', 'Not enough Diamonds'))}</span>}
                 </span>
                 <button type="button" data-recovery-buy={kind} disabled={off} aria-disabled={off ? true : undefined} onClick={() => void doRecovery(kind)} style={{ ...sm2Button('primary', off), flexShrink: 0 }}>
-                  <span className="sm2-num">{item.credits}</span>{' '}{tx('Créd.', 'Credits')}
+                  <span className="sm2-num">{item.credits}</span>{' '}{tx('Diam.', 'Diamonds')}
                 </button>
               </div>
             );

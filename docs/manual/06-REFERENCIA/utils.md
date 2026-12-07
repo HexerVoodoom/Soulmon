@@ -28,6 +28,10 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 **Chamado por:** `components/PetPage.tsx` (linha do total).
 **Régua:** `src/utils/achievements.test.ts`.
 
+### `src/utils/avisoCompra.ts`
+
+**D-17 (07/12/2026):** compra de Créditos confirmada pelo servidor fica pendente (`registrarCompra(chave, n)`, `STORAGE_KEYS.COMPRA_SEM_OK`) até o OK do pop-up (`compraVista`). No boot, `pendentesViramCartas` transforma cada pendente em UMA carta local (`mid` `compra:<chave>`, idempotente; `STORAGE_KEYS.CARTAS_LOCAIS`) que `useMailbox` mistura à caixa; `cartasLocais`, `marcarCartaLocalLida`, `apagarCartaLocal`, `isCartaLocal`. Só aviso: sem anexo. Carta do aparelho, não do servidor.
+
 ### `src/utils/accountData.ts`
 **Dono de:** Cliente das rotas de CONTA (`functions/api/account.js`): exportação e exclusão dos dados que o servidor guarda — só transporta, o contrato é do servidor.
 **Exports:**

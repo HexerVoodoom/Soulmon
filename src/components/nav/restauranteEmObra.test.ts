@@ -36,7 +36,7 @@ describe('Restaurante (aberto em 05/11/2026; era vitrine em obra desde 14/10/202
     expect(MERCADO_LOT_ART.cambista).toBeTruthy();
     expect(lotNpcArt('mercado', 'cambista')).toBeTruthy();
     expect(lotNpcVoice('mercado', 'cambista', 'pt-BR').name).toContain('Farthing');
-    expect(lotNpcVoice('mercado', 'cambista', 'en-US').line).toMatch(/Credits/);
+    expect(lotNpcVoice('mercado', 'cambista', 'en-US').line).toMatch(/Diamonds/);
     expect(Object.keys(BUILDING_GATES)).not.toContain('mercado.cambista');
   });
 });

@@ -15,7 +15,7 @@ export function FlaskBuyButton({ language, onBuy }: { language: Language; onBuy:
   const isPt = language === 'pt-BR';
   const [ask, setAsk] = useState(false);
   const [buying, setBuying] = useState(false);
-  const rotulo = isPt ? `Comprar frasco (${FLASK_PRICE} Créditos)` : `Buy flask (${FLASK_PRICE} Credits)`;
+  const rotulo = isPt ? `Comprar frasco (${FLASK_PRICE} Diamantes)` : `Buy flask (${FLASK_PRICE} Diamonds)`;
   return (
     <>
       <button type="button" data-flask-buy aria-label={rotulo} title={rotulo} disabled={buying} onClick={() => setAsk(true)}
@@ -25,7 +25,7 @@ export function FlaskBuyButton({ language, onBuy }: { language: Language; onBuy:
         <CreditIcon size={20} />
       </button>
       <ConfirmDialog isOpen={ask} language={language} title={tx('Frasco de Alma', 'Soul Flask')}
-        message={isPt ? `Comprar 1 Frasco de Alma por ${FLASK_PRICE} Créditos?` : `Buy 1 Soul Flask for ${FLASK_PRICE} Credits?`}
+        message={isPt ? `Comprar 1 Frasco de Alma por ${FLASK_PRICE} Diamantes?` : `Buy 1 Soul Flask for ${FLASK_PRICE} Diamonds?`}
         onClose={() => setAsk(false)}
         onConfirm={() => { setAsk(false); if (buying) return; setBuying(true); void onBuy().finally(() => setBuying(false)); }} />
     </>

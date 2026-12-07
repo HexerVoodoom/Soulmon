@@ -123,7 +123,7 @@ export function CurrencyBalance({ currency, value, language }: { currency: Curre
       <p data-balance="credits" style={{ ...sm2Text, margin: 0, display: 'flex', alignItems: 'center', gap: 4 }}>
         <CreditIcon size={ICON_INLINE} style={{ flexShrink: 0 }} />
         <span className="sm2-num">{value}</span>
-        <span style={{ ...unitStyle, marginLeft: 2 }}>{tx('Créditos', 'Credits')}</span>
+        <span style={{ ...unitStyle, marginLeft: 2 }}>{tx('Diamantes', 'Diamonds')}</span>
       </p>
     );
   }
@@ -513,7 +513,7 @@ export function DecorRuleLine({ language }: { language: Language }) {
 /** Nome da moeda, para a linha de saldo da confirmação. */
 function unitName(currency: CurrencyId, isPt: boolean): string {
   if (currency === 'emblems') return tx('Honra', 'Honor');
-  if (currency === 'credits') return tx('Créditos', 'Credits');
+  if (currency === 'credits') return tx('Diamantes', 'Diamonds');
   return 'Bits';
 }
 
@@ -620,8 +620,8 @@ export function HowToEarnSheet({ item, currency, language, onClose }: {
         {
           key: 'creditos', icon: 'diamond',
           text: isPt
-            ? `Créditos viram Bits no Cambista: pacotes de ${BITS_PACKS.map(p => p.bits).join(', ')} Bits, até ${BITS_PACK_DAILY_CAP} Bits por dia.`
-            : `Credits turn into Bits at the Exchanger: packs of ${BITS_PACKS.map(p => p.bits).join(', ')} Bits, up to ${BITS_PACK_DAILY_CAP} Bits a day.`,
+            ? `Diamantes viram Bits no Cambista: pacotes de ${BITS_PACKS.map(p => p.bits).join(', ')} Bits, até ${BITS_PACK_DAILY_CAP} Bits por dia.`
+            : `Diamonds turn into Bits at the Exchanger: packs of ${BITS_PACKS.map(p => p.bits).join(', ')} Bits, up to ${BITS_PACK_DAILY_CAP} Bits a day.`,
         },
       ];
   return (
@@ -708,8 +708,8 @@ export function CreditExchange({ language, credits, onExchangeCredits, onRecover
               aria-busy={busy || undefined}
               aria-describedby={why ? `bits-pack-why-${pack.id}` : undefined}
               aria-label={isPt
-                ? `${bitsPackName(pack, true)}: ${pack.bits} Bits por ${pack.credits} Créditos${off ? `, ${off}` : ''}`
-                : `${bitsPackName(pack, false)}: ${pack.bits} Bits for ${pack.credits} Credits${off ? `, ${off}` : ''}`}
+                ? `${bitsPackName(pack, true)}: ${pack.bits} Bits por ${pack.credits} Diamantes${off ? `, ${off}` : ''}`
+                : `${bitsPackName(pack, false)}: ${pack.bits} Bits for ${pack.credits} Diamonds${off ? `, ${off}` : ''}`}
               onClick={() => setPending(pack)}
               className="sm2-bits-card"
             >
@@ -733,7 +733,7 @@ export function CreditExchange({ language, credits, onExchangeCredits, onRecover
       {faltaSaldo && onGetCredits && !isDesktopStore() && (
         <button type="button" data-get-credits onClick={onGetCredits} style={{ ...sm2Button('outline', false, 'sm'), alignSelf: 'flex-start', gap: 6 }}>
           <CreditIcon size={ICON_INLINE} style={{ flexShrink: 0 }} />
-          {tx('Comprar Créditos', 'Get Credits')}
+          {tx('Comprar Diamantes', 'Get Diamonds')}
         </button>
       )}
       <p data-exchange-room style={{ ...sm2Hint, margin: 0 }}>
@@ -747,7 +747,7 @@ export function CreditExchange({ language, credits, onExchangeCredits, onRecover
         question={pending
           ? <>
               {tx('Trocar ', 'Swap ')}<span className="sm2-num">{pending.credits}</span>
-              {tx(' Créditos por ', ' Credits for ')}<span className="sm2-num">{pending.bits}</span> Bits?
+              {tx(' Diamantes por ', ' Diamonds for ')}<span className="sm2-num">{pending.bits}</span> Bits?
             </>
           : null}
         balance={credits}

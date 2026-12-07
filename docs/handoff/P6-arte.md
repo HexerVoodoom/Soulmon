@@ -16,7 +16,7 @@ Briefing para uma sessão nova que continue a arte gerada no ChatGPT.
 - Fundo de side-scroller. Chão plano e horizontal entre 74% e 88% da altura. Vagas livres em 25% e 75% da largura. Topo 25% calmo. Absurdos entre 28% e 55% da altura.
 - Cada cena tem paleta própria, sob uma névoa turquesa leve. Cristais turquesa com chama (2 ou 3), cano de cobre com pátina, malha de circuito só no chão, 1 ou 2 ilhas flutuantes.
 - Prompt-base com lista de proibidos explícita: `E:\Soulmon-assets\sonho\v5\gen.mjs` e `prompt5-*.txt`. O bloco antigo listava escada, porta e relógio como exemplos e causou as violações. Não reusar o bloco v4.
-- Proibidos: engrenagem, steampunk, vapor, escada, degrau, porta, relógio, ampulheta, lua gigante, ovo, balão, espelho, olho, peixe, baleia, livro voando, xícara, flamingo, pato de borracha, texto, UI, criatura viva, boneco, referência a Dalí.
+- Proibidos: engrenagem, steampunk, vapor, escada, degrau, porta, relógio, ampulheta, lua gigante, ovo, balão, espelho, olho, livro voando, xícara, flamingo, pato de borracha, texto, UI, criatura viva, boneco, referência a Dalí.
 
 ## Matriz anti-repetição
 - Fonte: `E:\Soulmon-assets\sonho\AUDITORIA-ABSURDOS-E-LISTA-23.md` e `PLANO-CENARIOS-31.md`. Antes de gerar, busque no texto dos prompts se o absurdo já foi usado.
@@ -29,8 +29,8 @@ Briefing para uma sessão nova que continue a arte gerada no ChatGPT.
 - Identidade Soulmon nas cenas só como acento. Nunca em criaturas, efeitos ou ícones de elemento.
 
 ## O que falta
-- 7 sonhos sem cena: dew-sprout, paper-kite, mossy-stone, quilt-fort, firefly-jar (sazonais) e planetarium, snowglobe. As âncoras e os absurdos sugeridos estão na tabela B da auditoria. Gerar mantendo a matriz.
-- whale-sky ainda é a v3, que tem baleia no céu (proibido). Refazer com a âncora da lista B: mar de nuvens com sanfona e torres de dente-de-leão.
+- Todos os sonhos têm cena (dew-sprout, paper-kite e planetarium no #1600; mossy-stone, quilt-fort, firefly-jar e snowglobe no v7, 07/12).
+- whale-sky fica na v3, com baleia (dono, 07/12: baleia e peixe saíram dos proibidos). Lanterna é tolerada fora da lantern-river quando é o tema da cena (ex.: firefly-jar).
 - O critic deixou itens fixáveis: topo de comet-tail, treetop-nest e window-sun pouco calmo; ponte de corda repetida em 3 cenas; paper-umbrella e storm-lantern com o absurdo fraco.
 - Cards de verdade, desenhados com alfa, se o dono quiser trocar o recorte da cena.
 - Ordem do plano: comuns, depois lendários, raros e sazonais.

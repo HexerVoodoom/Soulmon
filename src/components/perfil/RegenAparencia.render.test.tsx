@@ -28,7 +28,7 @@ describe('RegenAparencia', () => {
     const t = container.textContent ?? '';
     expect(t).toMatch(/fresh draw/i);
     expect(t).toMatch(/not guaranteed/i);
-    expect(t).toMatch(/50 Credits/);
+    expect(t).toMatch(/50 Diamonds/);
     expect(t).toMatch(/charged up front/i);
     expect(t).toMatch(/returned automatically/i);
     expect(t).toMatch(/One per form each month/i);
@@ -38,7 +38,7 @@ describe('RegenAparencia', () => {
     const { container } = render(<RegenAparencia language="pt-BR" state={base()} />);
     const t = container.textContent ?? '';
     expect(t).toMatch(/novo sorteio/i);
-    expect(t).toMatch(/50 Créditos/);
+    expect(t).toMatch(/50 Diamantes/);
     expect(t).toMatch(/cobrados antes/i);
     expect(t).toMatch(/devolvidos sozinhos/i);
     expect(t).toMatch(/Um por forma a cada mês/i);
@@ -63,7 +63,7 @@ describe('RegenAparencia', () => {
     const s = base({ availability: 'no-credits' });
     const { container } = render(<RegenAparencia language="en-US" state={s} />);
     const b = container.querySelector('[data-regen-ask]') as HTMLButtonElement;
-    expect(b.textContent).toMatch(/Get Credits/);
+    expect(b.textContent).toMatch(/Get Diamonds/);
     fireEvent.click(b);
     expect(s.ask).toHaveBeenCalled();
   });
@@ -78,7 +78,7 @@ describe('RegenAparencia', () => {
 
   it('falha: a frase só diz "de volta" quando o saldo do servidor mostra isso', () => {
     const { container, rerender } = render(<RegenAparencia language="en-US" state={base({ notice: { why: 'failed', refunded: true } })} />);
-    expect(container.querySelector('[data-regen-notice]')!.textContent).toMatch(/50 Credits are back/);
+    expect(container.querySelector('[data-regen-notice]')!.textContent).toMatch(/50 Diamonds are back/);
     rerender(<RegenAparencia language="en-US" state={base({ notice: { why: 'failed', refunded: null } })} />);
     const t = container.querySelector('[data-regen-notice]')!.textContent ?? '';
     expect(t).not.toMatch(/are back/);

@@ -67,11 +67,11 @@ describe('TopStatusBar: ordem, abreviação e rótulos', () => {
   it('aria-label por slot (PT e EN) e toque >= 44 de altura', () => {
     const pt = renderWithCss(<TopStatusBar data={dados} />);
     const nomes = Array.from(pt.container.querySelectorAll('[data-info-tip]')).map(b => b.getAttribute('aria-label'));
-    expect(nomes).toEqual(['5.000 Bits — como conseguir', 'Energia: 6 de 6', '1.234 de Honra — como conseguir', '99.999 Créditos — como conseguir']);
+    expect(nomes).toEqual(['5.000 Bits — como conseguir', 'Energia: 6 de 6', '1.234 de Honra — como conseguir', '99.999 Diamantes — como conseguir']);
     cleanup();
     const en = renderWithCss(<TopStatusBar data={{ ...dados, language: 'en-US' }} />);
     const names = Array.from(en.container.querySelectorAll('[data-info-tip]')).map(b => b.getAttribute('aria-label'));
-    expect(names).toEqual(['5,000 Bits — how to earn', 'Energy: 6 of 6', '1,234 Honor — how to earn', '99,999 Credits — how to get']);
+    expect(names).toEqual(['5,000 Bits — how to earn', 'Energy: 6 of 6', '1,234 Honor — how to earn', '99,999 Diamonds — how to get']);
     for (const b of Array.from(en.container.querySelectorAll('[data-info-tip]')) as HTMLElement[]) {
       expect(Number.parseFloat(b.style.minHeight)).toBeGreaterThanOrEqual(44);
     }
@@ -91,7 +91,7 @@ describe('TopStatusBar: ordem, abreviação e rótulos', () => {
     const dica = (pref: string) => { fireEvent.click(container.querySelector(`[data-info-tip][aria-label^="${pref}"]`)!); const t = document.querySelector('[role="note"]')!.textContent ?? ''; fireEvent.pointerDown(document.body); return t; };
     expect(dica('5.000 Bits')).toMatch(/minijogos/);
     expect(dica('1.234 de Honra')).toMatch(/Torneio/);
-    expect(dica('99.999 Créditos')).toMatch(/dinheiro real/);
+    expect(dica('99.999 Diamantes')).toMatch(/dinheiro real/);
   });
 
   it('sem prop e sem contexto não renderiza nada', () => {

@@ -4,6 +4,7 @@ import {
   applyGrants, deletableRead, hasNewMail, hasPendingReward, isFriendInvite, isGuildInvite, markClaimed, sortMail, unclaimedInSave,
   type MailGrant, type MailItem, type MailState,
 } from '../utils/mensageiro';
+import { apagarCartaLocal, cartasLocais, isCartaLocal, marcarCartaLocalLida, pendentesViramCartas } from '../utils/avisoCompra';
 
 const api = () => import('../utils/community');
 
@@ -22,6 +23,8 @@ export function useMailbox<S extends MailState & { friends?: string[]; playerDay
   setState: Dispatch<SetStateAction<S>>;
 }) {
   const [mail, setMail] = useState<MailItem[]>([]);
+  // D-17: compra de Créditos sem OK no pop-up vira carta local no boot (só aviso; `utils/avisoCompra.ts`).
+  const [locais, setLocais] = useState<MailItem[]>(() => { pendentesViramCartas(); return cartasLocais(); });
   const stateOf = useRef(getState);
   stateOf.current = getState;
 
@@ -49,6 +52,7 @@ export function useMailbox<S extends MailState & { friends?: string[]; playerDay
 
   /** Abrir uma carta a marca como lida (otimista; o servidor confirma). */
   const openLetter = useCallback((mid: string) => {
+    if (isCartaLocal(mid)) { marcarCartaLocalLida(mid); setLocais(cartasLocais()); return; }
     const m = mail.find(x => x.mid === mid);
     if (!m || m.read === true || m.claimedAt) return;
     setMail(l => l.map(x => (x.mid === mid ? { ...x, read: true } : x)));
@@ -88,6 +92,7 @@ export function useMailbox<S extends MailState & { friends?: string[]; playerDay
 
   /** Apaga uma carta. `blocked` = o servidor recusou por haver item pendente (peça confirmação e repita com `force`). */
   const remove = useCallback(async (mid: string, force = false): Promise<'removed' | 'blocked'> => {
+    if (isCartaLocal(mid)) { apagarCartaLocal(mid); setLocais(cartasLocais()); return 'removed'; }
     // Entregue pelo servidor mas ainda fora do save: credita antes de a carta sumir.
     const m = mail.find(x => x.mid === mid);
     if (m?.claimedAt && !(stateOf.current().mailClaimed ?? []).includes(mid)) credit([m]);
@@ -147,18 +152,22 @@ export function useMailbox<S extends MailState & { friends?: string[]; playerDay
 
   /** "Excluir todas lidas": só as lidas SEM item pendente. */
   const removeRead = useCallback(async (): Promise<number> => {
+    const lidas = locais.filter(m => m.read);
+    lidas.forEach(m => apagarCartaLocal(m.mid));
+    if (lidas.length) setLocais(cartasLocais());
     const r = await (await api()).deleteMail(saveId, 'read');
     await refresh();
-    return r.removed;
-  }, [saveId, refresh]);
+    return r.removed + lidas.length;
+  }, [saveId, refresh, locais]);
 
+  const todas = locais.length ? sortMail([...mail, ...locais]) : mail;
   return {
-    mail,
-    unread: hasNewMail(mail),
+    mail: todas,
+    unread: hasNewMail(todas),
     /** Há algo que "Resgatar tudo" faria. */
     canClaimAll: mail.some(hasPendingReward),
     /** Há algo que "Excluir todas lidas" apagaria. */
-    canDeleteRead: deletableRead(mail).length > 0,
+    canDeleteRead: deletableRead(todas).length > 0,
     refresh, openLetter, claim, claimAll, remove, removeRead, answerInvite, joinGuildFromLetter,
   };
 }
