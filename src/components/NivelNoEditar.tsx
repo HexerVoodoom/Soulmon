@@ -3,9 +3,10 @@ import { useCaixaAberta } from './caixaAberta';
 import { Field, sm2Button, sm2Hint, sm2Label, sm2Text } from './form/FormKit';
 import { Icon } from './ui/Icon';
 import { ItensDoNivel, ListaDeItens } from './NivelItens';
-import { OBS_MAX, atributosDoPasso, contagemAtributos, editarPassoAtual, limiteDeItens, nivelDe, passoAtual, textoDoNivel, type AtributoNivel, type ComNivel, type PassoNivel } from '../utils/habitoNivel';
+import { OBS_MAX, atributosDoPasso, contagemAtributos, editarPassoAtual, limiteDeItens, nivelDe, passoAtual, textoDoNivel, textoMetaNivel, type AtributoNivel, type ComNivel, type PassoNivel } from '../utils/habitoNivel';
 import type { Language } from '../utils/i18n';
 import { tx } from '../utils/i18n';
+import { catalogIfLoaded } from '../data/catalogoCarga';
 
 /**
  * O nível na tela Editar (dono, 02/12/2026): abaixo do nome, "LV2"/"LV3" + o que aumentou (com o "x2" dourado) + a observação, com um
@@ -47,7 +48,7 @@ export function NivelNoEditar({ habito, language, onChange }: { habito: ComNivel
       <div style={{ flex: 1, minWidth: 0 }}>
         <p style={{ ...sm2Text, margin: 0, fontWeight: 600 }}>
           <span style={{ ...sm2Hint, fontWeight: 400 }}>{isPt ? 'Passo atual' : 'Current step'}</span>{' '}
-          <span aria-label={isPt ? `Nível ${n}` : `Level ${n}`} style={{ color: 'var(--sm2-gold-ink)' }}>{`LV${n}`}</span>
+          <span aria-label={isPt ? `Nível ${n}` : `Level ${n}`} style={{ color: 'var(--sm2-gold-ink)' }}>{textoMetaNivel(n, habito.catalogId ? catalogIfLoaded()?.[habito.catalogId]?.levels[n - 1]?.meta : undefined, isPt)}</span>
         </p>
         <div style={{ ...sm2Hint, margin: 0 }}><ItensDoNivel itens={itens} /></div>
         {obsAtual && <p style={{ ...sm2Hint, margin: '4px 0 0', fontStyle: 'italic' }}>{obsAtual}</p>}
