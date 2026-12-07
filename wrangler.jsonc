@@ -1,6 +1,7 @@
 {
   "name": "soulmon",
   "compatibility_date": "2026-07-16",
+  "observability": { "enabled": true },
   "main": "./dist/_worker.js/index.js",
   "assets": {
     "directory": "./dist",

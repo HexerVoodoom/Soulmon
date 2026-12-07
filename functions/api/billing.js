@@ -142,6 +142,8 @@ async function onRequestPostBruto({ request, env }) {
   }
 
   if (!result.ok) {
+    // Sem isto a recusa só chegava ao app e a 1ª compra real (07/12) ficou sem diagnóstico.
+    console.log(JSON.stringify({ event: 'billing.refused', provider, saveIdPrefix: String(saveId).slice(0, 8), reason: result.reason, status: result.status }));
     return json(
       { ok: false, reason: result.reason, status: result.status },
       STATUS_BY_REASON[result.reason] ?? 402,
