@@ -32,7 +32,7 @@ const NatalSheet = lazy(() => import('../NatalSheet').then(m => ({ default: m.Na
 /** O cristal central pintado no mapa-mundo, em % da imagem. */
 const CRISTAL = [46, 30, 62, 43] as const;
 
-export function MapPage({ language, onOpenArea, onSecretoGuilda, bits, emblems, credits, energy = 0, maxEnergy = 0, bondLevel, natal, saveId }: {
+export function MapPage({ language, onOpenArea, onSecretoGuilda, bits, emblems, credits, energy = 0, maxEnergy = 0, onBuyCredits, bondLevel, natal, saveId }: {
   language: Language;
   /** O Vínculo do usuário: a área só trava se TODOS os prédios dela travam (`areaMinBond`). Sem ele, nada trava. */
   bondLevel?: number;
@@ -45,6 +45,8 @@ export function MapPage({ language, onOpenArea, onSecretoGuilda, bits, emblems, 
   /** Energia de agora (+ teto) para a barrinha do topo. */
   energy?: number;
   maxEnergy?: number;
+  /** Abre a loja de Créditos pelo popover do diamante da barrinha. */
+  onBuyCredits?: () => void;
   /** O save, para a porta do evento de Natal (§P3-NATAL); ausente (demo) = sem porta. */
   natal?: NatalEstado;
   /** Para o convite de amigo do Natal (só na janela). */
@@ -85,7 +87,7 @@ export function MapPage({ language, onOpenArea, onSecretoGuilda, bits, emblems, 
       />
 
       {/* A BARRINHA DO TOPO (P2, 24/11/2026): Corações | Energia à esquerda; Créditos | Honra | Bits à direita, cada valor na bordinha de bronze (`TopStatusBar`). Ocupou o lugar das 3 pílulas do canto inferior direito (⚰️, #1216). */}
-      <TopStatusBar data={{ language, credits, emblems, bits, energy, maxEnergy }} />
+      <TopStatusBar data={{ language, credits, emblems, bits, energy, maxEnergy, onBuyCredits }} />
 
       {/* Os distritos vêm pintados no fundo (05/11/2026): cada botão é só o alvo de toque e o rótulo, no palco da imagem. */}
       {/* O espaço livre: do fim da barrinha (`--sm2-topbar-push`) à base da tela (safe-area inferior); a imagem entra inteira (contain) e centrada ali. */}
