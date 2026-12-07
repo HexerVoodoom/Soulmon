@@ -1765,7 +1765,7 @@ o `CLAUDE.md` já registra que ele **não** está em `utils/dungeon.ts`).
 
 - **Chega por**: a fila (`dayGoals`, depois do resumo do dia e da escolha de metas, antes do check-in) · **Aparece quando**:
   `dayGoalsOpen && dayPlanCandidatesNow.length > 0`, aberto por um efeito de 1×/dia (`dayGoalsPromptedRef`) quando o `dayPlan` do
-  save é de OUTRO dia, depois de o resumo do dia ter sido visto, ou pelo convite discreto "Montar o meu dia" da lista de Hoje.
+  save é de OUTRO dia, depois de o resumo do dia ter sido visto, ou pelo convite discreto "Comprometer-se com o dia" da lista de Hoje.
 - **O que se vê/faz**: modal centralizado com caixas de marcar (hábitos e tarefas que JÁ existem e caem hoje), **desmarcadas**; a
   pessoa marca e confirma. Só o marcado aparece no Hoje; o resto não aparece e a virada não o julga (sem falta na constância).
   Atividade de dias específicos que não cai hoje não é oferecida. A meta do dia e o `Missão N/G` seguem a regra de sempre.
