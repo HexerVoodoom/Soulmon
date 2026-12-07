@@ -5218,3 +5218,7 @@ Conquistas do Drive em 4 degraus (S45, 06/12/2026): `DRIVE_DEGRAUS` (simples 20,
 **Chamado por:** `src/App.tsx` (`handleSleep` pergunta quando ocupado, o sono automático da janela não deita durante a atividade e fica agendado, e um intervalo de 15 s deita ao concluir) e `src/components/SleepBusyPrompt.tsx`.
 **Régua:** `src/utils/sleepBusy.test.tsx`.
 **Regra de negócio:** decisão do dono de 06/12/2026 (S43), junto do `REGISTRO-DE-DECISOES.md` §329.
+
+### `src/utils/agendaSave.ts` (06/12/2026, Planejar o dia F1)
+
+**Dono de:** o dado puro da grade do dia (`GameState.agenda`): tipos, normalize tolerante, recorrência por dias da semana, skips e o cálculo das atividades de hoje. Sem feito/não feito. Dado sensível (contrato no padrão do Caderno).

@@ -85,7 +85,7 @@ export function AgendaSheet({ language, todayIso, agenda, onChange, onConfirm, o
           {!draft.isNew && !apagando && <button type="button" data-agenda-apagar onClick={() => (recorrente ? setApagando(true) : apagar('sempre'))} style={{ ...sm2Button('quiet'), width: '100%' }}>{tx('Apagar', 'Delete')}</button>}
           {apagando && (
             <div role="group" aria-label={tx('Apagar atividade que se repete', 'Delete a repeating activity')} style={{ display: 'grid', gap: 8 }}>
-              <button type="button" data-agenda-apagar-hoje onClick={() => apagar('hoje')} style={{ ...sm2Button('outline'), width: '100%' }}>{tx('Só hoje', 'Only today')}</button>
+              <button type="button" data-agenda-apagar-hoje onClick={() => apagar('hoje')} style={{ ...sm2Button('outline'), width: '100%' }}>{tx('Este dia', 'This day')}</button>
               <button type="button" data-agenda-apagar-sempre onClick={() => apagar('sempre')} style={{ ...sm2Button('danger'), width: '100%' }}>{tx('Sempre', 'Always')}</button>
             </div>
           )}
@@ -108,7 +108,7 @@ export function AgendaSheet({ language, todayIso, agenda, onChange, onConfirm, o
           </div>
           {erro && <AlertLine>{erro}</AlertLine>}
           <div role="radiogroup" aria-label={tx('Repetição', 'Repeat')} style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-            <Segment selected={!draft.weekly} onSelect={() => setDraft({ ...draft, weekly: false })} label={tx('Só hoje', 'Only today')} />
+            <Segment selected={!draft.weekly} onSelect={() => setDraft({ ...draft, weekly: false })} label={tx('Uma vez', 'Once')} />
             <Segment selected={draft.weekly} onSelect={() => setDraft({ ...draft, weekly: true })} label={tx('Dias da semana', 'Weekdays')} />
           </div>
           {draft.weekly && (
@@ -128,7 +128,7 @@ export function AgendaSheet({ language, todayIso, agenda, onChange, onConfirm, o
           <div style={{ position: 'relative' }}>
             {HOURS.map(h => (
               <button key={h} type="button" data-agenda-hora={h} onClick={() => setDraft(novo(h))}
-                aria-label={tx(`Adicionar atividade das ${minToHHMM(h * 60)} às ${minToHHMM((h + 1) * 60)}`, `Add activity from ${minToHHMM(h * 60)} to ${minToHHMM((h + 1) * 60)}`)}
+                aria-label={`${tx('Adicionar atividade', 'Add activity')} ${minToHHMM(h * 60)}–${minToHHMM((h + 1) * 60)}`}
                 style={{ display: 'flex', alignItems: 'flex-start', width: '100%', height: ROW_H, boxSizing: 'border-box', padding: '4px 0 0', background: 'none', border: 0, borderTop: '1px solid var(--sm2-line)', cursor: 'pointer', ...sm2Hint }}>
                 <span style={{ width: LABEL_W, textAlign: 'left', fontVariantNumeric: 'tabular-nums' }}>{minToHHMM(h * 60)}</span>
               </button>

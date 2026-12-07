@@ -58,7 +58,7 @@ describe('grade do dia', () => {
     expect(a.style.left).not.toBe(b.style.left);
   });
 
-  it('apagar recorrente: "Só hoje" pula a ocorrência; "Sempre" apaga', () => {
+  it('apagar recorrente: "Este dia" pula a ocorrência; "Sempre" apaga', () => {
     let ultimo: AgendaState = { items: [], skips: [] };
     const ag = normalizeAgenda({ items: [item({})] });
     const { unmount } = renderWithCss(<Harness inicial={ag} onState={a => { ultimo = a; }} />);

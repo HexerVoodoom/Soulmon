@@ -30,3 +30,4 @@ F0 dados existentes + consulta das hipóteses → F1 grade + recorrência (G) �
 - PR #1563 (3 prioridades no Caderno): mantido junto com a grade.
 - F1 liberada.
 - Esclarecimento (06/12/2026): atividades da grade são separadas de hábitos e tasks. Hábitos/tasks são o que o jogador desenvolve e pontuam; a grade é só "o que fazer em cada horário" (ex.: arrumar a casa, ir pra escola), sem check, sem ponto, sem vínculo com task. Cai o contador "task feita dentro de uma faixa".
+- Após a F1 (06/12/2026): contadores de uso ficam para a F2, com métrica agregada nova e revisada. Conta existente com cota de hábitos cheia: não insistir; o hábito fica marcado como oferecido e pode ser adotado pelo catálogo.
