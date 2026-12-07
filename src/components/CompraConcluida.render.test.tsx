@@ -8,7 +8,7 @@ import { SOUL_LINK_ARTE } from './SoulLinkCard';
 import { CompraConcluida } from './CompraConcluida';
 import { CreditsModal } from './CreditsModal';
 import { UnlockAccountModal } from './UnlockAccountModal';
-import { compraVista, cartasLocais, pendentesViramCartas, registrarCompra } from '../utils/avisoCompra';
+import { compraVista, cartasLocais, pendentesViramCartas, registrarCompra, ritualPendente, ritualIniciado, haRitualPendente } from '../utils/avisoCompra';
 
 beforeEach(() => { installDomGlobals(); localStorage.clear(); });
 afterEach(() => cleanup());
@@ -128,5 +128,20 @@ describe('aviso por carta quando o pop-up não leva OK', () => {
     registrarCompra('tok3', 60);
     pendentesViramCartas();
     expect(cartasLocais()).toHaveLength(1);
+  });
+});
+
+describe('D-31: ritual retomado quando o app fechou com o pop-up aberto', () => {
+  /** O boot do App: `useState(haRitualPendente)` e, ao abrir o ritual, `ritualIniciado`. */
+  const boot = () => { const roda = haRitualPendente(); if (roda) ritualIniciado(); return roda; };
+  it('fechou → reabre → roda 1x; reabre de novo → 0', () => {
+    ritualPendente();
+    expect(boot()).toBe(true);
+    expect(boot()).toBe(false);
+  });
+  it('tocou no pop-up (o ritual abriu na hora) → a próxima abertura não repete', () => {
+    ritualPendente();
+    ritualIniciado();
+    expect(boot()).toBe(false);
   });
 });

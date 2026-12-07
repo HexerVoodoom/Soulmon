@@ -26,6 +26,8 @@ export const STORAGE_KEYS = {
   CATALOGO_REMOTO_MOLDURAS: 'soulmon-catalogo-remoto-molduras',
   /** D-17 (aparelho): compras de Créditos confirmadas cujo pop-up ainda não levou OK `{[chave]: créditos}`; cartas locais do aviso. Ver `utils/avisoCompra.ts`. */
   COMPRA_SEM_OK: 'soulmon-compra-sem-ok',
+  /** D-31 (aparelho): Soul Link confirmado e o pop-up fechou sem toque; o ritual do oráculo roda 1x na próxima abertura. Ver `utils/avisoCompra.ts`. */
+  RITUAL_PENDENTE: 'soulmon-ritual-pendente',
   CARTAS_LOCAIS: 'soulmon-cartas-locais',
   GAME_STATE: 'soulmon_state_v1',
   /** WP0.10 — dia do último dia ruim, para fechar `after_bad_day` NO APARELHO.

@@ -1,4 +1,4 @@
-import { readJson, writeLocal } from './safeStorage';
+import { readJson, readLocal, removeLocal, writeLocal } from './safeStorage';
 import { STORAGE_KEYS } from './storageKeys';
 import { tx } from './i18n';
 import type { MailItem } from './mensageiro';
@@ -50,3 +50,8 @@ export const cartasLocais = (): MailItem[] => salvas().map(({ mid, at, n, read }
 export const marcarCartaLocalLida = (mid: string) => gravarCartas(salvas().map(c => (c.mid === mid ? { ...c, read: true } : c)));
 export const apagarCartaLocal = (mid: string) => gravarCartas(salvas().filter(c => c.mid !== mid));
 
+/** D-31: desbloqueio confirmado; o ritual fica pendente até ele abrir (`ritualIniciado`). */
+export const ritualPendente = () => writeLocal(STORAGE_KEYS.RITUAL_PENDENTE, '1');
+export const ritualIniciado = () => removeLocal(STORAGE_KEYS.RITUAL_PENDENTE);
+/** Boot: o app fechou com o pop-up aberto. Quem abre o ritual chama `ritualIniciado` (roda uma vez só). */
+export const haRitualPendente = () => readLocal(STORAGE_KEYS.RITUAL_PENDENTE) === '1';

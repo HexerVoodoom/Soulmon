@@ -53,6 +53,7 @@ const GAME_STATE = 'soulmon_state_v1';
 const NOVAS_DESDE_20_10_2026: readonly string[] = [
   'soulmon-catalogo-remoto', // 07/12/2026: D-48, último manifesto válido do catálogo remoto (skins/cenários)
   'soulmon-catalogo-remoto-molduras', // 07/12/2026: D-48, idem das molduras grátis do widget
+  'soulmon-ritual-pendente', // 07/12/2026: D-31, ritual do oráculo a retomar quando o app fechou com o pop-up do Soul Link aberto
   'soulmon-compra-sem-ok', // 07/12/2026: D-17, compra de Diamantes sem OK no pop-up (vira carta no boot)
   'soulmon-cartas-locais', // 07/12/2026: D-17, cartas locais do aviso de compra
   'soulmon-sound-sfx-volume', // 06/12/2026: volume mestre dos efeitos (modal de som do desktop)
