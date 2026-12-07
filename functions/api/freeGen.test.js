@@ -68,16 +68,18 @@ describe('POST /api/free-rookie', () => {
 describe('vaga do rookie grátis', () => {
   /** SQLite não roda no teste: o dublê cumpre o contrato das consultas de `_freeSlot.js`. */
   const banco = () => {
-    const db = d1(); const base = db.prepare; db.donos = [];
+    const db = d1(); const base = db.prepare; db.donos = []; const dono = new Map();
     db.prepare = sql => ({ bind: (...a) => ({
       first: async () => (db.rows.has(a[0]) ? { save_id: 'x' } : null),
       run: async () => {
         if (sql.includes('SELECT COUNT')) {
+          // conta só `freegen:*` da vaga (save_id), permanente ou com lease vigente
           if (db.rows.has(a[0])) throw new Error('UNIQUE constraint failed');
-          if ([...db.rows.keys()].filter(k => k >= a[3] && k < a[4]).length >= a[5]) return { meta: { changes: 0 } };
-          db.rows.set(a[0], null); db.donos.push(a[1]); return { meta: { changes: 1 } };
+          const vivas = [...db.rows].filter(([k, exp]) => k >= 'freegen:' && k < 'freegen;' && dono.get(k) === a[4] && (exp == null || exp > a[5]));
+          if (vivas.length >= a[6]) return { meta: { changes: 0 } };
+          db.rows.set(a[0], a[3]); dono.set(a[0], a[1]); db.donos.push(a[1]); return { meta: { changes: 1 } };
         }
-        if (sql.startsWith('INSERT')) db.donos.push(a[1]);
+        if (sql.startsWith('INSERT')) { dono.set(a[0], a[1]); db.donos.push(a[1]); }
         return base(sql).bind(...a).run();
       },
     }) });
@@ -86,14 +88,26 @@ describe('vaga do rookie grátis', () => {
   const env = () => ({ SOULMON_SAVES: kv(), DB: banco(), FREE_ROOKIE_SECRET: 's', FREE_ROOKIE_SLOTS: '2' });
   const req = new Request('https://x');
 
-  it('limite respeitado em paralelo; idempotente para quem já tem', async () => {
+  it('o limite conta rookies GERADOS: reserva sem geração não gasta; o N+1º não gera, em paralelo', async () => {
     const e = env();
-    const rs = await Promise.all(['a', 'b', 'c', 'd'].map(n => reservarVaga(e, req, `${n}@gmail.com`, n)));
-    expect(rs.filter(Boolean)).toHaveLength(2);
-    // quem vence a corrida varia: repete com um dos vencedores
-    const venceu = ['a', 'b', 'c', 'd'][rs.findIndex(Boolean)];
-    expect(await reservarVaga(e, req, `${venceu}@gmail.com`, venceu)).toBe(true);
+    const nomes = ['a', 'b', 'c', 'd'];
+    expect(await Promise.all(nomes.map(n => reservarVaga(e, req, `${n}@gmail.com`, n)))).toEqual([true, true, true, true]);
+    let n = 0;
+    const gen = async () => { n++; await new Promise(r => setTimeout(r, 5)); return ok(); };
+    const rs = await Promise.all(nomes.map(async x => freeRookie(e, x, gen, await vagaDe(e, `${x}@gmail.com`))));
+    expect(n).toBe(2);
+    expect(rs.filter(r => r.image)).toHaveLength(2);
+    // quem recebeu não perde; esgotado, ninguém novo reserva
+    const venceu = nomes[rs.findIndex(r => r.image)];
+    expect((await freeRookie(e, venceu, gen, await vagaDe(e, `${venceu}@gmail.com`))).cached).toBe(true);
     expect(await reservarVaga(e, req, 'z@gmail.com', 'z')).toBe(false);
+  });
+  it('geração que falha devolve a vaga ao brinde', async () => {
+    const e = { ...env(), FREE_ROOKIE_SLOTS: '1' };
+    for (const x of ['a', 'b']) await reservarVaga(e, req, `${x}@gmail.com`, x);
+    expect(await freeRookie(e, 'a', async () => null, await vagaDe(e, 'a@gmail.com'))).toEqual({ image: null, fallback: true });
+    expect((await freeRookie(e, 'b', ok, await vagaDe(e, 'b@gmail.com'))).image).toBeTruthy();
+    expect(await freeRookie(e, 'a', ok, await vagaDe(e, 'a@gmail.com'))).toEqual({ image: null, fallback: true });
   });
   it('vaga nova: só login Google ou provedor conhecido; domínio próprio não gasta', async () => {
     for (const m of ['a@gmail.com', 'a@googlemail.com', 'A@Hotmail.com', 'a@uol.com.br', 'a@icloud.com']) expect(podeGanharVaga(m, 'password')).toBe(true);

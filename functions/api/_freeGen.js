@@ -13,7 +13,7 @@
  */
 import { ehViolacaoDeChave } from './_entitlements.js';
 import { kvOrThrow } from './_kv.js';
-import { SEM_CONTA } from './_freeSlot.js';
+import { SEM_CONTA, inserirSeHaVaga, limiteDeVagas } from './_freeSlot.js';
 
 export const FREEGEN_PREFIX = 'freeGen:';
 export const freeGenKey = saveId => `${FREEGEN_PREFIX}${saveId}`;
@@ -32,8 +32,12 @@ async function reservar(env, chave, dono) {
   const agora = Date.now();
   await env.DB.prepare('DELETE FROM order_claims WHERE order_id = ? AND expires_at IS NOT NULL AND expires_at <= ?').bind(row, agora).run();
   try {
-    await env.DB.prepare('INSERT INTO order_claims (order_id, save_id, claimed_at, expires_at) VALUES (?, ?, ?, ?)')
-      .bind(row, dono, agora, agora + FREEGEN_LEASE_MS).run();
+    if (dono !== SEM_CONTA) {
+      await env.DB.prepare('INSERT INTO order_claims (order_id, save_id, claimed_at, expires_at) VALUES (?, ?, ?, ?)')
+        .bind(row, dono, agora, agora + FREEGEN_LEASE_MS).run();
+    } else if (!(await inserirSeHaVaga(env, row, agora + FREEGEN_LEASE_MS, limiteDeVagas(env)))) {
+      return null; // brinde esgotado: os N primeiros rookies já foram gerados (ou estão sendo)
+    }
   } catch (err) {
     if (!ehViolacaoDeChave(err)) throw err;
     return null;

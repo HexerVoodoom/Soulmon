@@ -1,7 +1,7 @@
 /**
  * VAGA do rookie exclusivo grátis (dono, 30/11/2026; REGISTRO §P-ONB-SOUL-LINK).
  *
- * Limitada, 1x por e-mail, mesmo com a conta excluída. O limite vem SÓ do secret `FREE_ROOKIE_SLOTS` (nunca no
+ * Limitada aos N primeiros rookies GERADOS (dono, 07/12/2026; antes contava a reserva), 1x por e-mail, mesmo com a conta excluída. O limite vem SÓ do secret `FREE_ROOKIE_SLOTS` (nunca no
  * repositório nem na resposta ao cliente). Guardado: o HMAC (secret `FREE_ROOKIE_SECRET`) do e-mail normalizado,
  * em `order_claims`; nunca o e-mail nem o saveId, e a exclusão de conta não alcança essas linhas.
  * Vaga NOVA só com login Google ou provedor conhecido (`podeGanharVaga`); quem já tem a sua não perde.
@@ -50,6 +50,22 @@ export async function emailHmac(env, email) {
 
 const existe = async (env, orderId) => !!(await env.DB.prepare('SELECT save_id FROM order_claims WHERE order_id = ?').bind(orderId).first());
 
+/** Teto do brinde (secret `FREE_ROOKIE_SLOTS`); 0 = desligado. */
+export const limiteDeVagas = env => { const n = Math.floor(Number(env?.FREE_ROOKIE_SLOTS)); return n > 0 ? n : 0; };
+
+/**
+ * Insere `orderId` só enquanto os rookies GERADOS com vaga, mais os em geração agora (lease vigente), ficam abaixo
+ * do `limite` (dono, 07/12/2026). Uma instrução só: o D1 serializa escritas, então não estoura. Lança na chave
+ * repetida; `false` = esgotou.
+ */
+export async function inserirSeHaVaga(env, orderId, expiresAt, limite) {
+  const agora = Date.now();
+  const r = await env.DB.prepare(
+    "INSERT INTO order_claims (order_id, save_id, claimed_at, expires_at) SELECT ?, ?, ?, ? WHERE (SELECT COUNT(*) FROM order_claims WHERE order_id >= 'freegen:' AND order_id < 'freegen;' AND save_id = ? AND (expires_at IS NULL OR expires_at > ?)) < ?",
+  ).bind(orderId, SEM_CONTA, agora, expiresAt, SEM_CONTA, agora, limite).run();
+  return (r?.meta?.changes ?? 0) === 1;
+}
+
 /** O hash de quem TEM vaga; `null` para os demais. */
 export async function vagaDe(env, email) {
   const h = await emailHmac(env, email);
@@ -69,15 +85,11 @@ export async function reservarVaga(env, request, email, saveId, provider) {
   if (await existe(env, freeTryRow(h, FREEGEN_MAX_TENTATIVAS))) return false;
   if (await existe(env, SLOT + h)) return true;
   if (!podeGanharVaga(email, provider)) return false; // antes da cota de IP: não gasta nada
-  const limite = Math.floor(Number(env.FREE_ROOKIE_SLOTS));
-  if (!(limite > 0)) return false;
+  const limite = limiteDeVagas(env);
+  if (!limite) return false;
   if (!(await takeIpQuota(env, request, 'freeSlot')).ok) return false;
   try {
-    // Uma instrução só: contagem e inserção não se separam (o D1 serializa escritas), então não estoura o limite.
-    const r = await env.DB.prepare(
-      'INSERT INTO order_claims (order_id, save_id, claimed_at, expires_at) SELECT ?, ?, ?, NULL WHERE (SELECT COUNT(*) FROM order_claims WHERE order_id >= ? AND order_id < ?) < ?',
-    ).bind(SLOT + h, SEM_CONTA, Date.now(), SLOT, 'freeslot;', limite).run();
-    return (r?.meta?.changes ?? 0) === 1;
+    return await inserirSeHaVaga(env, SLOT + h, null, limite);
   } catch (err) {
     if (!ehViolacaoDeChave(err)) throw err;
     return true; // duas chamadas do mesmo e-mail: a outra criou
