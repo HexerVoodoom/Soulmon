@@ -21,8 +21,8 @@
 - **PR5b, comida neutra do dia atípico (BACKLOG, 07/12):** item novo sem categoria e sem atributo (SPEC-v5 §4.3) = arte (fila `docs/ASSETS-A-GERAR.md`), nome, inventário e chave aceita pelo servidor. Não iniciado.
 - **Push do dia atípico no worker/alarme nativo:** hoje só o poll web troca o lembrete pela pergunta; o worker não sabe o que foi marcado e é deploy manual.
 - **Delta de crédito:** o servidor não limita `evolutionPoints`/`foodInventory` em nenhum caminho (pendência de economia, corpo do #1599).
-- `proposito-refletir-valores` e `criatividade-escrita-livre`: `target` ainda fala frequência/minutos -> alinhar no PR4. Desmarcar com valor 0 não existe. `hydrateRhythm` descarta `lastShieldAt` (pré-existente).
-- **PR4, jornal LV3:** BLOQUEADO pela compliance (CVV 188). Só com o OK do dono e o parecer.
+- Desmarcar com valor 0 não existe. `hydrateRhythm` descarta `lastShieldAt` (pré-existente).
+- **PR4, jornal LV3:** FEITO sem o CVV 188 (dono, 07/12: "se não tiver o CVV 188, vai sem mesmo"; REGISTRO §HAB-PR4-JORNAL). Pendente: guardar os N campos gravar `HabitRhythm.valores` (jornal ainda "marcar cumpre").
 - **Sugestões de fim de semana:** o dono ainda não aprovou as 8 sugestões, nem o mapeamento de categoria por chip, nem o toast "Agora você está no LV{n}." (que está fora do COPY-v2).
 - **"Criar outra?":** depois de salvar, o convite de fim de semana reabre em `mode="more"` com o mesmo id `weekendInvite` (`docs/FILA-DE-MODAIS.md`). Falta validar o fluxo no aparelho e a copy com o dono.
 

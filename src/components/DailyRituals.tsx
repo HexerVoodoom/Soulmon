@@ -61,6 +61,12 @@ import { catalogIfLoaded } from '../data/catalogoCarga';
 import { ItensDoNivel } from './NivelItens';
 import { tx } from '../utils/i18n';
 
+/** Seção do link "Ir ao Caderno": `formato:nível` (LV = nº de campos do jornal, SPEC-v5 §1; sem nível = LV1). */
+const cadernoSecao = (a: Activity) => {
+  const f = cadernoFormatoOfCatalogId(a.catalogId);
+  return f && f !== 'plano' ? `${f}:${nivelDe(a)}` : f;
+};
+
 /** O nível na linha do hábito (dono, 02/12/2026): nível 1 não mostra nada; 2 e 3 levam "Nível N" e o tooltip do que aumentou. */
 function nivelDaLinha(a: Activity, language: Language) {
   const n = nivelDe(a);
@@ -531,7 +537,7 @@ export function DailyRituals({
     const acao = abreAgenda
       ? { label: irLa, kind: recurso, onClick: onOpenAgenda }
       : recurso !== 'steps' && predio && irLa && onGoToBuilding
-      ? { label: irLa, kind: recurso, onClick: () => onGoToBuilding(predio, predio === 'forja.caderno' ? cadernoFormatoOfCatalogId(activity.catalogId) : undefined) }
+      ? { label: irLa, kind: recurso, onClick: () => onGoToBuilding(predio, predio === 'forja.caderno' ? cadernoSecao(activity) : undefined) }
       : undefined;
     return (
       <RitualRow
