@@ -4,15 +4,15 @@
  * As de origem grátis e de conquista são DERIVADAS na leitura (`homeSkinsDoJogador`), como as conquistas: uma fonte só, nada a migrar.
  * Não confundir com a "pele" arte/minimal (`uiSkin.ts`, modo global das molduras) nem com a skin do widget V-Pet (`earlyAccess.ts`).
  *
- * INTERRUPTOR `HOME_SKINS_ATIVAS` DESLIGADO (02/12/2026, dono: "as skins não estão boas, ocultar todas por enquanto"): sem aba Skins na Panora, sem carrossel
- * em Editar Home e sem aplicação na Home (a Home fica idêntica à de antes, para todos). Posse, catálogo e arte ficam guardados; religar = `true`.
+ * INTERRUPTOR `HOME_SKINS_ATIVAS` religado (D-73, 07/12/2026) só com `HOME_SKINS_LIBERADAS` (Padrão e Rosa); as demais seguem ocultas
+ * ("as skins não estão boas", dono 02/12): fora do carrossel, da Panora e da Home. Posse, catálogo e arte ficam guardados; liberar = pôr o id na lista.
  * Aplicação hoje: tokens de cor por skin (`index.css`, `[data-home-skin]`). A arte fatiada de cada skin entra depois, pelo campo `arte`.
  */
 import { HOME_SKINS_MAX, clampOwnedHomeSkins, homeSkinIdOrNull } from '../../functions/api/_homeSkins.js';
 import { unlockedAchievements, type AchievementId } from './achievements';
 import { spendBitsPaidFirst, type BitsOrigin } from './bitsOrigin';
 
-export const HOME_SKINS_ATIVAS = false;
+export const HOME_SKINS_ATIVAS = true;
 export { HOME_SKINS_MAX };
 /** Ids do catálogo, na ordem de exibição (a Rosa primeiro). Derivado: skin nova entra só em `HOME_SKINS`. */
 export const HOME_SKIN_IDS: readonly string[] = [];
@@ -84,8 +84,10 @@ export function homeSkinComoAbrir(k: HomeSkin, isPt: boolean): string {
 
 HOME_SKINS.forEach(k => (HOME_SKIN_IDS as string[]).push(k.id));
 
-/** As skins que aparecem na loja e no carrossel: tudo menos as reservadas para evento. */
-export const HOME_SKINS_VISIVEIS: readonly HomeSkin[] = HOME_SKINS.filter(k => k.origin !== 'event');
+/** As skins com arte aprovada (D-73): só estas aparecem e se aplicam. */
+export const HOME_SKINS_LIBERADAS: ReadonlySet<string> = new Set(['padrao', 'rosa']);
+/** As skins que aparecem na loja e no carrossel: as liberadas, menos as reservadas para evento. */
+export const HOME_SKINS_VISIVEIS: readonly HomeSkin[] = HOME_SKINS.filter(k => k.origin !== 'event' && HOME_SKINS_LIBERADAS.has(k.id));
 
 export const homeSkinById = (id: unknown): HomeSkin | undefined => HOME_SKINS.find(s => s.id === id);
 
@@ -119,7 +121,7 @@ export const HOME_SKIN_PADRAO = 'padrao';
 export function homeSkinAplicada(s: HomeSkinState & Partial<Conquistas>, ativas: boolean = HOME_SKINS_ATIVAS): HomeSkin | undefined {
   if (!ativas) return undefined;
   const id = sanitizeEquippedHomeSkin(s.equippedHomeSkin);
-  if (!id || id === HOME_SKIN_PADRAO || !homeSkinsDoJogador(s).has(id)) return undefined;
+  if (!id || id === HOME_SKIN_PADRAO || !HOME_SKINS_LIBERADAS.has(id) || !homeSkinsDoJogador(s).has(id)) return undefined;
   return homeSkinById(id);
 }
 

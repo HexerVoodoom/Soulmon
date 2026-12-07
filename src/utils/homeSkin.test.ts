@@ -97,14 +97,22 @@ describe('skins da Home — tabela de preços do dono (02/12/2026)', () => {
   });
 });
 
-describe('skins da Home — interruptor desligado (padrão do app, dono 02/12/2026)', () => {
-  it('HOME_SKINS_ATIVAS vale false: nada se aplica, compra nem equipa, mesmo com skin equipada no save; a posse fica', () => {
-    expect(HOME_SKINS_ATIVAS).toBe(false);
+describe('skins da Home — religadas só com Padrão e Rosa (D-73, 07/12/2026)', () => {
+  it('só Padrão e Rosa aparecem; outra skin no save não se aplica, e a posse fica', () => {
+    expect(HOME_SKINS_ATIVAS).toBe(true);
+    expect(HOME_SKINS_VISIVEIS.map(k => k.id)).toEqual(['padrao', 'rosa']);
     const comSkin = { ...base, equippedHomeSkin: 'minimal', ownedHomeSkins: ['minimal'] };
-    expect(homeSkinAplicada(comSkin)).toBeUndefined(); // a Home é a de antes
-    expect(homeSkinBuyRefusal(base, 'minimal')).toBe('off');
-    expect(applyHomeSkinEquip(base, 'rosa')).toBe(base);
+    expect(homeSkinAplicada(comSkin)).toBeUndefined(); // a Home é a Padrão
     expect(homeSkinsDoJogador(comSkin).has('minimal')).toBe(true); // posse guardada, nada apagado
+  });
+  it('troca Padrão → Rosa → Padrão e a escolha sobrevive ao save (JSON)', () => {
+    const salvaECarrega = <T,>(s: T): T => JSON.parse(JSON.stringify(s));
+    const rosa = salvaECarrega(applyHomeSkinEquip(base, 'rosa'));
+    expect(rosa.equippedHomeSkin).toBe('rosa');
+    expect(homeSkinAplicada(rosa)?.id).toBe('rosa');
+    const padrao = salvaECarrega(applyHomeSkinEquip(rosa, null));
+    expect(padrao.equippedHomeSkin).toBeNull();
+    expect(homeSkinAplicada(padrao)).toBeUndefined();
   });
   it('save antigo (sem os campos): nada quebra', () => {
     expect(homeSkinAplicada({})).toBeUndefined();

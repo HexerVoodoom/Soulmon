@@ -2462,6 +2462,7 @@ select:focus-visible {
 :root[data-home-skin="noite-estrelada"] { --sm2-viewport-accent: #F2C75C; --sm2-home-skin-bg: #10143a; }
 :root[data-home-skin="minimal"] { --sm2-viewport-accent: #3FD6C6; --sm2-home-skin-bg: #0b1514; }
 :root[data-home-skin] .sm2-home-bg { background-color: var(--sm2-home-skin-bg); }
+:root[data-home-skin] { --sm2-check-fill: var(--hs-accent, var(--sm2-gold-fill)); } /* checkbox da Home na tinta da skin (D-73) */
 :root[data-home-skin] .sm2-home-bg::after { opacity: 0; }
 /* TEMA CLARO (dono, 01/12/2026): a página é lisa e opaca, sem a textura de circuito. */
 [data-theme="light"] :is(.sm2-home-bg, .sm-pet-sticky) { background-color: var(--sm2-home-marfim); }
