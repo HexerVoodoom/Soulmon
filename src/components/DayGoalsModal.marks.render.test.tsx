@@ -20,6 +20,7 @@ const mount = (over: Record<string, unknown> = {}) => {
   renderWithCss(<DayGoalsModal candidates={CANDS} language="pt-BR" onConfirm={onConfirm} onClose={vi.fn()} fuse={fuse()} {...over} />);
   return onConfirm;
 };
+const sq = (k: string) => document.querySelector(`[data-mark-square="${k}"]`) as HTMLElement;
 const marcar = (n: string) => fireEvent.click(screen.getByRole('checkbox', { name: n }));
 const ok = () => fireEvent.click(document.querySelector('[data-day-goals-confirm]')!);
 
@@ -27,8 +28,8 @@ describe('bandeja', () => {
   it('aparece no Hoje (fuse) e NÃO no mode add nem sem fuse', () => {
     mount();
     expect(document.querySelector('[data-day-marks-tray]')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Sapo: escolher tarefa' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Grilo: escolher tarefa' })).toBeTruthy();
+    expect(sq('frog')).toBeTruthy();
+    expect(sq('cricket')).toBeTruthy();
     cleanup(); mount({ mode: 'add' });
     expect(document.querySelector('[data-day-marks-tray]')).toBeNull();
     cleanup(); mount({ fuse: undefined });
@@ -38,7 +39,7 @@ describe('bandeja', () => {
   it('tocar-e-tocar: pega o sapo, aplica na tarefa marcada, confirma com o id; agendada não é alvo', () => {
     const onConfirm = mount();
     marcar('Pagar conta'); marcar('Reunião');
-    fireEvent.click(screen.getByRole('button', { name: 'Sapo: escolher tarefa' }));
+    fireEvent.click(sq('frog'));
     expect(document.querySelector('[data-mark-apply="frog"][aria-label="Marcar como sapo: Reunião"]')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Marcar como sapo: Pagar conta' }));
     expect(document.querySelector('[data-mark-on="frog"]')).toBeTruthy();
@@ -50,12 +51,12 @@ describe('bandeja', () => {
   it('mover: aplicar em outro item troca; tocar no ícone remove; o grilo vale em hábito', () => {
     const onConfirm = mount({ fuse: fuse({ taskIds: new Set(['t1']) }) });
     marcar('Pagar conta'); marcar('Beber água');
-    fireEvent.click(screen.getByRole('button', { name: 'Sapo: escolher tarefa' }));
+    fireEvent.click(sq('frog'));
     fireEvent.click(screen.getByRole('button', { name: 'Marcar como sapo: Pagar conta' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Sapo: escolher tarefa' }));
+    fireEvent.click(sq('frog'));
     fireEvent.click(screen.getByRole('button', { name: 'Marcar como sapo: Beber água' }));
     expect(document.querySelectorAll('[data-mark-on="frog"]')).toHaveLength(1);
-    fireEvent.click(screen.getByRole('button', { name: 'Grilo: escolher tarefa' }));
+    fireEvent.click(sq('cricket'));
     fireEvent.click(screen.getByRole('button', { name: 'Marcar como grilo: Beber água' }));
     fireEvent.click(document.querySelector('[data-mark-on="frog"]')!);
     ok();
@@ -65,7 +66,7 @@ describe('bandeja', () => {
   it('desmarcar o item tira o ícone dele', () => {
     const onConfirm = mount();
     marcar('Pagar conta');
-    fireEvent.click(screen.getByRole('button', { name: 'Grilo: escolher tarefa' }));
+    fireEvent.click(sq('cricket'));
     fireEvent.click(screen.getByRole('button', { name: 'Marcar como grilo: Pagar conta' }));
     marcar('Pagar conta');
     ok();
@@ -77,7 +78,7 @@ describe('bandeja', () => {
     marcar('Pagar conta');
     const linha = document.querySelector('[data-day-goal="t1"]') as HTMLElement;
     (document as unknown as { elementFromPoint: () => Element }).elementFromPoint = () => linha;
-    const sapo = screen.getByRole('button', { name: 'Sapo: escolher tarefa' });
+    const sapo = sq('frog');
     fireEvent.pointerDown(sapo, { clientX: 5, clientY: 5, pointerType: 'mouse', button: 0 });
     fireEvent(window, new MouseEvent('pointermove', { clientX: 40, clientY: 40 }));
     expect(document.querySelector('[data-mark-ghost]')).toBeTruthy();
@@ -99,7 +100,7 @@ describe('bandeja', () => {
     mount();
     marcar('Pagar conta');
     (document as unknown as { elementFromPoint: () => Element }).elementFromPoint = () => document.querySelector('[data-day-goal="t1"]')!;
-    fireEvent.pointerDown(screen.getByRole('button', { name: 'Sapo: escolher tarefa' }), { clientX: 5, clientY: 5, pointerType: 'touch', button: 0 });
+    fireEvent.pointerDown(sq('frog'), { clientX: 5, clientY: 5, pointerType: 'touch', button: 0 });
     fireEvent(window, new MouseEvent('pointermove', { clientX: 60, clientY: 60 }));
     fireEvent(window, new MouseEvent('pointerup', { clientX: 60, clientY: 60 }));
     expect(document.querySelector('[data-mark-on="frog"]')).toBeNull();
@@ -118,12 +119,19 @@ describe('tutorial do gesto', () => {
     mount({ fuse: fuse({ coach: { seen: true, onSeen } }) });
     expect(document.querySelector('[data-gesture-coach]')).toBeNull();
   });
-  it('o 1º gesto real também encerra; sem tarefa/hábito elegível não há bandeja nem tutorial; mode add nunca', () => {
+  it('só um soltar VÁLIDO encerra (tocar no quadrado ou aplicar em item desmarcado não); aplicar em item marcado encerra', () => {
     const onSeen = vi.fn();
     mount({ fuse: fuse({ coach: { seen: false, onSeen } }) });
-    fireEvent.click(screen.getByRole('button', { name: 'Sapo: escolher tarefa' }));
+    fireEvent.click(sq('frog'));
+    expect(onSeen).not.toHaveBeenCalled();
+    marcar('Pagar conta');
+    fireEvent.click(screen.getByRole('button', { name: 'Marcar como sapo: Pagar conta' }));
     expect(onSeen).toHaveBeenCalledTimes(1);
     expect(document.querySelector('[data-gesture-coach]')).toBeNull();
+  });
+  it('sem tarefa/hábito elegível não há bandeja nem tutorial; mode add nunca', () => {
+    const onSeen = vi.fn();
+    mount({ fuse: fuse({ coach: { seen: false, onSeen } }) });
     cleanup();
     mount({ candidates: [CANDS[1]], fuse: fuse({ taskIds: new Set(), coach: { seen: false, onSeen } }) });
     expect(document.querySelector('[data-day-marks-tray]')).toBeNull();

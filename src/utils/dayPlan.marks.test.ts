@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { sanitizeDayPlan, confirmDayPlan, showDayPlan, addToDayPlan, marksOfToday } from './dayPlan';
 import { newMarkKeys, markKeyGrants } from './dayMarks';
-import { applyJourneyGrants, keysCreditedOn } from './focusBoard';
+import { applyJourneyGrants, keysCreditedOn, keyReceiptId } from './focusBoard';
 
 const D = '2026-12-06';
 const plan = { day: D, offered: ['a', 'b'], picked: ['a', 'b'], confirmed: true };
@@ -43,5 +43,13 @@ describe('chaves do compromisso: crédito único por dia', () => {
   it('só o sapo salvo primeiro; o grilo depois paga só o que falta', () => {
     const s1 = applyJourneyGrants(base, D, markKeyGrants(newMarkKeys({ frogId: 'a' }, undefined, D)));
     expect(newMarkKeys({ frogId: 'a', cricketId: 'b' }, s1.journeyCredited, D)).toEqual(['relampago']);
+  });
+});
+
+describe('recibo do dia nos dois caminhos', () => {
+  it('Oficina primeiro (recibo gravado ao ganhar) → compromisso não paga a mesma chave de novo', () => {
+    const base = { foodInventory: {} as Record<string, number>, journeyCredited: undefined as undefined | { day: string; ids: string[] } };
+    const aposOficina = applyJourneyGrants(base, D, { [keyReceiptId('brejo')]: [] });
+    expect(newMarkKeys({ frogId: 'a', cricketId: 'b' }, aposOficina.journeyCredited, D)).toEqual(['relampago']);
   });
 });

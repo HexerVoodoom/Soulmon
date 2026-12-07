@@ -14,7 +14,7 @@ import type { Language } from '../../utils/i18n';
 import { FOCUS_ENVIRONMENTS, isFocusEnvironmentId, type FocusEnvironmentId } from '../../utils/focusExpedition';
 import { ElementIcon, elName } from '../ElementBaseSlots';
 import { ENV_ELEMENTS, JOURNEY_KEYS, JOURNEY_MODES, KEY_OF_STEP, focusElapsed, focusEndAt, journeyItemsCapReached, type JourneyGrants, type JourneyItem, type JourneyKeyId, type JourneyMode } from '../../utils/focusJourney';
-import { keyEarned, loadBoardKeys, saveBoardKeys } from '../../utils/focusBoard';
+import { keyEarned, keyReceiptId, loadBoardKeys, saveBoardKeys } from '../../utils/focusBoard';
 import { journeyAction, journeyStart, journeyState, type ActiveJourney, type JourneyResponse } from '../../utils/focusJourneyApi';
 import type { Ice } from '../../utils/iceScore';
 import { buildPlan, emptyDraft, normalizeSession, toDraft, type SessionDraft } from '../../utils/focoSessao';
@@ -181,7 +181,7 @@ export function FocusBoard({ language, todayKey, saveId, tasks = [], petSprite, 
     setBusy(true); setDoneNote(null);
     const fresh: FocusSessionState = { taskId: task.id, taskName: task.name, collected: [], cycles: 0 };
     setSession(fresh); saveFocusSession(fresh);
-    journeyStart(saveId, { mode: prefs.mode, env: prefs.env, keys, day: todayKey })
+    journeyStart(saveId, { mode: prefs.mode, env: prefs.env, keys: [...new Set([...keys, ...creditedKeys])], day: todayKey })
       .then(r => { setOnline(true); absorb(r); if (r.active) { setPickOpen(false); setShowJourney(true); } else { setSession(null); saveFocusSession(null); } })
       .catch(() => { setOnline(false); setSession(null); saveFocusSession(null); setPickOpen(false); })
       .finally(() => setBusy(false));
@@ -221,6 +221,8 @@ export function FocusBoard({ language, todayKey, saveId, tasks = [], petSprite, 
           setDraft(d); saveDraft(d);
           if (!keyEarned(k, d, info)) return false;
           const n = keys.includes(k) || creditedKeys.includes(k) ? keys : [...keys, k];
+          // O recibo do dia nasce nos DOIS caminhos (Oficina e compromisso): quem vier depois não paga a mesma chave de novo.
+          if (!creditedKeys.includes(k)) onGrants(todayKey, { [keyReceiptId(k)]: [] });
           setKeys(n); saveBoardKeys(n); setOpenCard(null);
           return true;
         },

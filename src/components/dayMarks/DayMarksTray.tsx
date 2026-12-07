@@ -73,7 +73,7 @@ export const DayMarksTray = forwardRef<HTMLButtonElement, TrayProps>(function Da
                 data-mark-square={k}
                 data-applied={applied ? 'true' : undefined}
                 aria-pressed={held === k}
-                aria-label={markText(k, 'chosen')}
+                aria-label={markText(k, held === k ? 'held' : applied ? 'applied' : 'chosen')}
                 onPointerDown={e => onPointerDown(k, e)}
                 onClick={() => { if (!suppressClick.current) onHold(k); }}
                 style={{

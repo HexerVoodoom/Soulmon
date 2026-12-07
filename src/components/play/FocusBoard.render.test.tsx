@@ -373,3 +373,22 @@ describe('chave dada pelo compromisso do dia (sapo/grilo)', () => {
     expect(JSON.parse(localStorage.getItem(STORAGE_KEYS.FOCO_JOURNEY_KEYS) ?? '[]')).not.toContain('brejo');
   });
 });
+
+describe('recibo da chave nos dois caminhos', () => {
+  it('ganhar a chave na Oficina grava o recibo do dia', () => {
+    const onGrants = vi.fn();
+    const { container } = render(<FocusBoard language="pt-BR" todayKey={DIA} saveId={ID} onGrants={onGrants} />);
+    fireEvent.click(q(container, '[data-focus-card="elo"]')!);
+    const [cue, actn] = container.querySelectorAll('[data-oficina-if-then] input');
+    fireEvent.change(cue, { target: { value: 'Se eu sentar' } });
+    fireEvent.change(actn, { target: { value: 'abro a lista' } });
+    fireEvent.click(q(container, '[data-oficina-take-key]')!);
+    expect(onGrants).toHaveBeenCalledWith(DIA, { 'key:elo': [] });
+  });
+  it('a jornada começa com a chave paga pelo compromisso, mesmo sem ela no aparelho', async () => {
+    const { container } = render(<FocusBoard language="pt-BR" todayKey={DIA} saveId={ID} tasks={TASKS} onGrants={() => {}} creditedKeys={['brejo']} />);
+    await startWithTask(container);
+    const call = (fetch as unknown as ReturnType<typeof vi.fn>).mock.calls.map(c => JSON.parse(String((c[1] as RequestInit)?.body ?? 'null'))).find(b => b?.action === 'start');
+    expect(call.keys).toEqual(['brejo']);
+  });
+});

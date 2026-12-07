@@ -77,14 +77,17 @@ export function DayGoalsModal({ candidates, language, initiallyPicked = [], init
   const markable = (c: DayPlanCandidate) => picked.has(c.id) && eligible(c);
   const firstEligible = candidates.find(eligible);
   /** Desmarcar o item tira o ícone dele. */
-  const liveMarks: DayMarks = Object.fromEntries(MARK_KINDS.flatMap(k => { const id = markId(marks, k); return id && candidates.some(c => c.id === id && markable(c)) ? [[k === 'frog' ? 'frogId' : 'cricketId', id]] : []; }));
+  const liveMarks = MARK_KINDS.reduce<DayMarks>((m, k) => { const id = markId(marks, k); return id && candidates.some(c => c.id === id && markable(c)) ? withMark(m, k, id) : m; }, {});
+  const coachTarget = candidates.find(markable) ?? firstEligible;
   const coachActive = withMarks && !!fuse?.coach && !fuse.coach.seen && !coachOver && !!firstEligible;
   const endCoach = () => { if (!coachActive) return; setCoachOver(true); fuse?.coach?.onSeen(); };
   const place = (k: MarkKind, id: string | null) => {
-    endCoach(); setHeld(null);
+    setHeld(null);
     if (id === null) return setMarks(m => withMark(m, k, undefined));
     const c = candidates.find(x => x.id === id);
-    if (c && markable(c)) setMarks(m => withMark(m, k, id));
+    if (!c || !markable(c)) return;
+    endCoach(); // só um soltar VÁLIDO encerra o tutorial
+    setMarks(m => withMark(m, k, id));
   };
   const { drag, begin, suppressClick } = useMarkDrag(place);
   const confirm = async () => {
@@ -101,7 +104,7 @@ export function DayGoalsModal({ candidates, language, initiallyPicked = [], init
   const buffed = candidates.filter(c => buffedIds.has(c.id));
 
   const row = (c: DayPlanCandidate) => (
-      <div key={c.id} ref={firstEligible?.id === c.id ? firstRowRef : undefined} className="sm2-conta-card" data-day-goal={c.id} data-mark-over={drag?.overId === c.id ? 'true' : undefined}
+      <div key={c.id} ref={coachTarget?.id === c.id ? firstRowRef : undefined} className="sm2-conta-card" data-day-goal={c.id} data-mark-over={drag?.overId === c.id ? 'true' : undefined}
         style={{ padding: '2px 12px', display: 'flex', alignItems: 'center', gap: 6, outline: drag?.overId === c.id || (held && markable(c)) ? '2px solid var(--sm2-primary)' : undefined }}>
         <div style={{ flex: 1, minWidth: 0 }}>
         <CheckRow checked={picked.has(c.id)} onChange={on => toggle(c.id, on)}>
@@ -112,10 +115,10 @@ export function DayGoalsModal({ candidates, language, initiallyPicked = [], init
         </CheckRow>
         </div>
         {withMarks && MARK_KINDS.map(k => {
-          if (liveMarks[k === 'frog' ? 'frogId' : 'cricketId'] === c.id) {
+          if (markId(liveMarks, k) === c.id) {
             return (
               <button key={k} type="button" data-mark-on={k} aria-label={`${markText(k, 'aria')}. ${tx('Tocar remove', 'Tap to remove')}`} onPointerDown={e => begin(k, e)}
-                onClick={() => { if (!suppressClick.current) place(k, null); }} style={{ background: 'none', border: 0, padding: 0, minWidth: 28, minHeight: 44, display: 'grid', placeItems: 'center', touchAction: 'none' }}>
+                onClick={() => { if (!suppressClick.current) place(k, null); }} style={{ background: 'none', border: 0, padding: 0, minWidth: 44, minHeight: 44, display: 'grid', placeItems: 'center', touchAction: 'none' }}>
                 <MarkIcon kind={k} size={20} />
               </button>
             );
@@ -170,7 +173,7 @@ export function DayGoalsModal({ candidates, language, initiallyPicked = [], init
       </p>
       {withMarks && !!firstEligible && (
         <DayMarksTray ref={frogRef} marks={liveMarks} held={held} suppressClick={suppressClick}
-          onHold={k => { endCoach(); setHeld(h => (h === k ? null : k)); }} onPointerDown={begin} />
+          onHold={k => { setHeld(h => (h === k ? null : k)); }} onPointerDown={begin} />
       )}
       {group('habits', tx('Hábitos', 'Habits'), habits)}
       {group('tasks', tx('Tarefas', 'Tasks'), tasks)}
@@ -203,7 +206,7 @@ export function DayGoalsModal({ candidates, language, initiallyPicked = [], init
         {isPt ? `${count} marcadas` : `${count} checked`}
       </p>
       <DragGhost drag={drag} />
-      {coachActive && <GestureCoach from={frogRef} to={firstRowRef} gesture="drag" onDone={endCoach} text={tx('Arraste o sapo para a tarefa mais difícil do dia', "Drag the frog onto today's hardest task")} />}
+      {coachActive && <GestureCoach key={coachTarget?.id} from={frogRef} to={firstRowRef} gesture="drag" onDone={endCoach} text={tx('Arraste o sapo para a tarefa mais difícil do dia', "Drag the frog onto today's hardest task")} />}
     </ModalSheet>
   );
 }
