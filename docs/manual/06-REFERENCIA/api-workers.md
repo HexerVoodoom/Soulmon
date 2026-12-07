@@ -1028,3 +1028,6 @@ Ids dos elementos do Drive por degrau (`DRIVE_BASE` 20, `DRIVE_DUPLOS` 190, `DRI
 ### `functions/api/_agenda.js` (06/12/2026, Planejar o dia F1)
 
 **Dono de:** a higienização no servidor de `GameState.agenda`, espelho de `src/utils/agendaSave.ts` (teste de paridade).
+
+### `functions/api/_diaAtipico.js`
+**Dono de:** o espelho no servidor de `src/utils/diaAtipico.ts` (SPEC-v5 §4.4). `save.js` passa `state.diaAtipico` por `clampDiaAtipico(raw, nowMs)`: só a forma e os limites; nunca recusa o save. Exports: `DIA_ATIPICO_MAX`, `DIA_ATIPICO_POR_SEMANA`, `semanaDe`, `clampDiaAtipico`.
