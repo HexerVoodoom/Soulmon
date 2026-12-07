@@ -6,7 +6,7 @@ import { entrarNaSuperficie } from '../utils/musica';
 import { DREAM_ART } from '../utils/dreamArt';
 import { SCENE_FOUND_X, SCENE_GROUND_Y, SCENE_PLAYER_X, SCENE_RATIO, panOffsetPx, dreamSceneArt } from '../utils/dreamScene';
 import type { Dream } from '../utils/restWindow';
-import { tx, type Language } from '../utils/i18n';
+import { tx, pick, type Language } from '../utils/i18n';
 
 /**
  * O SONHO em TELA CHEIA (S47, spec `docs/design/SONHOS-TELA-CHEIA.md`): o Soulmon anda na horizontal (o cenário desliza como no Passeio),
@@ -77,7 +77,7 @@ export function DreamScene({ petSprite, dream, honor, seed, onClaim }: DreamScen
   const petX = moved ? SCENE_FOUND_X - gapPct : SCENE_PLAYER_X;
   const art = dreamSceneArt(seed, dream?.id);
   const title = tx('Sonho', 'Dream');
-  const label = dream ? (tx(dream.labelPt, dream.labelEn)) : (tx('um sonho bom', 'a good dream'));
+  const label = dream ? pick(dream, 'label') : (tx('um sonho bom', 'a good dream'));
   const tr = reduced ? 'none' : `${WALK_MS}ms cubic-bezier(.45,.05,.25,1)`;
   const groundPx = Math.round((SCENE_GROUND_Y / 100) * trackH);
 
@@ -93,7 +93,7 @@ export function DreamScene({ petSprite, dream, honor, seed, onClaim }: DreamScen
         </div>
         <div data-dream-item aria-label={label} style={{
           position: 'absolute', left: `${SCENE_FOUND_X}%`, top: groundPx - itemSize - Math.round(petSize * 0.03), width: itemSize, height: itemSize, transform: 'translateX(-50%)',
-          fontSize: Math.round(itemSize * 0.8), lineHeight: `${itemSize}px`, textAlign: 'center', filter: 'drop-shadow(0 0 14px rgba(255,255,255,.7))', pointerEvents: 'none',
+          ['--dream-item-px' as string]: `${itemSize}px`, lineHeight: `${itemSize}px`, textAlign: 'center', filter: 'drop-shadow(0 0 14px rgba(255,255,255,.7))', pointerEvents: 'none',
         }}>
           {dream && DREAM_ART[dream.id]
             ? <img data-dream-item-art src={DREAM_ART[dream.id]} alt="" draggable={false} style={{ width: '100%', height: '100%', objectFit: 'contain', imageRendering: 'pixelated' }} />
@@ -102,7 +102,7 @@ export function DreamScene({ petSprite, dream, honor, seed, onClaim }: DreamScen
       </div>
 
       <button type="button" data-scene-close aria-label={tx('Fechar', 'Close')} onClick={onClaim}
-        style={{ position: 'absolute', top: 'calc(env(safe-area-inset-top, 0px) + 10px)', right: 10, zIndex: 7, width: 44, height: 44, border: 0, borderRadius: 22, background: 'rgba(0,0,0,.45)', color: '#fff', fontSize: 22, lineHeight: '44px', cursor: 'pointer' }}>×</button>
+        style={{ position: 'absolute', top: 'calc(env(safe-area-inset-top, 0px) + 10px)', right: 10, zIndex: 7, width: 44, height: 44, border: 0, borderRadius: 22, background: 'rgba(0,0,0,.45)', color: '#fff', lineHeight: '44px', cursor: 'pointer' }}>×</button>
       {phase === 'walk' && (
         <div data-scene-card="walk" role="status" style={card}><p style={{ ...sm2Text, margin: 0, fontWeight: 600 }}>{tx('Você está sonhando…', 'You are dreaming…')}</p></div>
       )}
@@ -124,7 +124,7 @@ export function DreamScene({ petSprite, dream, honor, seed, onClaim }: DreamScen
         <>
           <div data-scene-card="woke" role="status" style={card}>
             <p style={{ ...sm2Text, margin: 0, fontWeight: 600 }}>{tx('Bom dia!', 'Good morning!')}</p>
-            <p data-dream-honor className="sm2-num" style={{ ...sm2Text, margin: 0 }}>{tx(`+${honor} de Honra`, `+${honor} Honor`)}</p>
+            <p data-dream-honor className="sm2-num" style={{ ...sm2Text, margin: 0 }}>{`+${honor} ${tx('de Honra', 'Honor')}`}</p>
             <p style={{ ...sm2Hint, margin: 0 }}>{tx('Um presente, sem pressa. Amanhã a gente segue junto.', 'A gift, no rush. Tomorrow we keep going together.')}</p>
           </div>
           <div data-scene-dock style={dock}>

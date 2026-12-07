@@ -67,8 +67,8 @@ describe('App — fiação do sonho em tela cheia', () => {
   const app = readFileSync(resolve(__dirname, '../App.tsx'), 'utf8').replace(/\r\n/g, '\n');
   it("o sorteio 'dream' abre o DreamScene; o GoodDream fica só para o sonho bom legado", () => {
     expect(app).toMatch(/decidido === 'dream'\) \{ setDreamSceneNow\(true\)/);
-    expect(app).toMatch(/dreamSceneNow && !goodDreamNow && \(\s*<PresentationSlot[\s\S]*?<DreamScene/);
-    expect(app).toMatch(/!goodDreamNow && !dreamSceneNow && \(/);
+    // um só slot 'nightmare': com o sorteio 'dream' vira DreamScene, senão o Pesadelo
+    expect(app).toMatch(/!goodDreamNow && \(\s*<PresentationSlot id="nightmare"[\s\S]*?\{dreamSceneNow \? \([\s\S]*?<DreamScene[\s\S]*?\) : \([\s\S]*?<NightmareBattleHost/);
   });
 });
 

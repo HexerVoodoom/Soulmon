@@ -11000,8 +11000,22 @@ export default function App() {
           e a tela diz isso. */}
       {/* O convite abre direto (sem loading); a tela de loading própria do Pesadelo roda DENTRO do `NightmareBattle`, só depois do "Encarar o pesadelo".
           Falha ou estouro PULA (`skip`), nunca consome: a noite e o Sonho bom voltam na próxima abertura. */}
-      {interstitial === 'nightmare' && !goodDreamNow && !dreamSceneNow && (
+      {/* Sonho em tela cheia (S47) e Pesadelo dividem o mesmo slot: um contrato, um skip. */}
+      {interstitial === 'nightmare' && !goodDreamNow && (
         <PresentationSlot id="nightmare" timeoutMs={PRESENTATION_COM_LOADING_TIMEOUT_MS} onFail={() => presentation.skip('nightmare')} fallback={<ScreenSkeleton language={language} variant="overlay" />}>
+        {dreamSceneNow ? (
+          <>
+          <DreamScene
+            petSprite={getSpriteForStage(gameState.evolutionStage, petLine, 256)}
+            dream={dreamOfNight(gameState.rest, nightmareKey)}
+            honor={GOOD_DREAM_HONOR}
+            seed={dreamSceneSeed(nightmareKey)}
+            language={language}
+            onClaim={claimGoodDreamNow}
+          />
+          <SeguraMinimo />
+          </>
+        ) : (
         <NightmareBattleHost
           open
           rest={gameState.rest}
@@ -11023,19 +11037,7 @@ export default function App() {
           onClose={closeNightmare}
           onVanish={vanishNightmare}
         />
-        </PresentationSlot>
-      )}
-      {interstitial === 'nightmare' && dreamSceneNow && !goodDreamNow && (
-        <PresentationSlot id="nightmare" timeoutMs={PRESENTATION_COM_LOADING_TIMEOUT_MS} onFail={() => presentation.skip('nightmare')} fallback={<LoadingComDicas language={language}><ScreenSkeleton language={language} variant="overlay" /></LoadingComDicas>}>
-          <DreamScene
-            petSprite={getSpriteForStage(gameState.evolutionStage, petLine, 256)}
-            dream={dreamOfNight(gameState.rest, nightmareKey)}
-            honor={GOOD_DREAM_HONOR}
-            seed={dreamSceneSeed(nightmareKey)}
-            language={language}
-            onClaim={claimGoodDreamNow}
-          />
-          <SeguraMinimo />
+        )}
         </PresentationSlot>
       )}
       {interstitial === 'nightmare' && goodDreamNow && (
