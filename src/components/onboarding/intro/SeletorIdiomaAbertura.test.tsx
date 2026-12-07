@@ -18,6 +18,14 @@ describe('seletor de idioma antes do opening', () => {
     expect(onEscolher).toHaveBeenCalledWith('en-US');
   });
 
+  it('idioma extra ligado aparece e devolve base en-US + código do extra', () => {
+    const onEscolher = vi.fn();
+    render(<SeletorIdiomaAbertura onEscolher={onEscolher} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Español' }));
+    expect(onEscolher).toHaveBeenCalledWith('en-US', 'es-419');
+    expect(screen.getByRole('button', { name: '日本語' }).getAttribute('lang')).toBe('ja-JP');
+  });
+
   // Bug 13/11/2026: o toque em English não dava resposta visual e a tela só trocava depois de vários toques.
   it('um clique em English basta: o handler dispara uma vez, no primeiro clique', () => {
     const onEscolher = vi.fn();

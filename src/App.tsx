@@ -115,6 +115,7 @@ import { addBonusTask, bonusActivityIdsOf, bonusTaskGaugeBonus, isBonusActivity 
 import { weeklyBonusActivityToday, weeklyRetro, needsWeeklyRetro, makeWeeklyBonus, recordWeekStage, evolvedLastWeek, mondayOf } from './utils/weeklyRetro';
 import { glitchtamaDiasRestantes, glitchtamaExpiraEm, glitchtamaBuffAtivo } from './utils/glitchtamaBuff';
 import { type Language, useTranslation, resolveLanguage, setTxLanguage, tx } from './utils/i18n';
+import { trocarIdiomaExtra } from './utils/i18nLoader';
 import { TelasPorIdioma, useVersaoIdioma } from './utils/idiomaVivo';
 import { idiomaEfetivo } from './utils/idiomas';
 import { SoulmonWidget, widgetOwnSpriteUrl, widgetPetName, widgetPetLine, widgetGroveStage, widgetNextTask, widgetDayEndsAt, widgetBgId, widgetTaskList, readWidgetEvents, ackWidgetEvents } from './plugins/SoulmonWidgetPlugin';
@@ -8182,7 +8183,7 @@ export default function App() {
   if (!hasCompletedOnboarding && introCinePendente) {
     // Ordem do dono: idioma (só se ainda não escolheu) -> opening no idioma escolhido -> resto.
     if (!isEmbedMode() && !idiomaEscolhido) {
-      return <Suspense fallback={null}><SeletorIdiomaAbertura onEscolher={l => { writeLocal(STORAGE_KEYS.LANGUAGE, l, { silent: true }); setLanguage(l); setIdiomaEscolhido(true); }} /></Suspense>;
+      return <Suspense fallback={null}><SeletorIdiomaAbertura onEscolher={(l, extra) => { writeLocal(STORAGE_KEYS.LANGUAGE, l, { silent: true }); setLanguage(l); if (extra) void trocarIdiomaExtra(extra); setIdiomaEscolhido(true); }} /></Suspense>;
     }
     return <Suspense fallback={null}><IntroCinematica language={language} onDone={() => setIntroCinePendente(false)} /></Suspense>;
   }
