@@ -181,11 +181,11 @@ export function useSpriteGeneration(args: UseSpriteGenerationArgs): SpriteGenera
       let proximaCristal: number | null = null;
       // Falha do cristal que não chega ao onFailure (forma sem prompt, 202 esgotado) também conta: senão fica "gerando" para sempre.
       const contarFalhaCristal = (kind: string) => { proximaCristal = argsRef.current.onCrystalFailure?.(cristalDe!, kind) ?? null; };
+      if (cristalDe && formIds.includes(cristalDe) && !promptDe(cristalDe)) contarFalhaCristal('sem-prompt');
       if (alvos.length === 0) {
-        if (cristalDe && formIds.includes(cristalDe)) {
-          contarFalhaCristal('sem-prompt');
+        if (proximaCristal !== null) {
           if (reavaliarTimer.current !== null) window.clearTimeout(reavaliarTimer.current);
-          reavaliarTimer.current = window.setTimeout(() => { reavaliarTimer.current = null; setReavaliar(n => n + 1); }, Math.max(0, (proximaCristal ?? Date.now()) - Date.now()));
+          reavaliarTimer.current = window.setTimeout(() => { reavaliarTimer.current = null; setReavaliar(n => n + 1); }, Math.max(0, proximaCristal - Date.now()));
         }
         return;
       }
