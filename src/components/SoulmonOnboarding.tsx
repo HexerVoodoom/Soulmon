@@ -21,6 +21,7 @@ import {
   type LifeArea, type StruggleId, type StrengthId,
 } from '../types/activityCatalog';
 import { PLACEHOLDER_ART } from '../utils/placeholderArt';
+import { SOUL_LINK_ARTE } from './SoulLinkCard';
 import { CRIACAO_ART } from '../utils/criacaoEvolucaoArt';
 import { ONBOARDING_VELADO as VELADO_BUILD } from './onboarding/sequencia/flag';
 import { isInicioBB, isOnboardingVelado } from '../utils/bbStage';
@@ -374,8 +375,7 @@ export function gateLoginOutcome(erro?: AuthErro): number {
 
 interface SavedProfile extends OracleInput { seed: number }
 
-/** PONTO ÚNICO da arte do artefato (origem: `E:\Soulmon-assets\soul-link\soul-link.png`). Sem o arquivo, cai no cristal apagado. */
-export const SOUL_LINK_ARTE = '/img/soul-link.png';
+export { SOUL_LINK_ARTE };
 
 /** Preço visível, termos e os dois botões da oferta. Componente à parte: o preço da loja é um hook. */
 function PrecoSoulLink({ isPt, onComprar, onRecusar }: { isPt: boolean; onComprar: () => void; onRecusar: () => void }) {
@@ -384,8 +384,8 @@ function PrecoSoulLink({ isPt, onComprar, onRecusar }: { isPt: boolean; onCompra
     <>
       <p data-soul-link-termos style={{ ...sm2Hint, margin: '0 0 16px' }}>
         {isPt
-          ? `O Soul Link é o desbloqueio completo do Soulmon: ${preco}, compra única. Pagar nunca deixa sua criatura mais forte.`
-          : `The Soul Link is the Soulmon full unlock: ${preco}, one-time purchase. Paying never makes your creature stronger.`}
+          ? `O Soul Link é o desbloqueio completo do Soulmon: ${preco}, compra única.`
+          : `The Soul Link is the Soulmon full unlock: ${preco}, one-time purchase.`}
       </p>
       <div data-inicio-acesso style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
         <button type="button" data-inicio-assinar style={{ ...sm2Button('primary'), width: '100%' }} onClick={onComprar}>

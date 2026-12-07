@@ -8129,6 +8129,7 @@ html:not([data-ui="minimal"]) .sm2-moldura-modal--correio .sm2-area-back[data-ba
 /* Centro de Evolução (P5): menu de 2 botões dentro da folha do prédio; nome da forma com o cadeado à direita; o desfazer do traço centrado sob a árvore. */
 .sm2-lab-choice { display: grid; gap: var(--sm2-space-2); padding-block: var(--sm2-space-2); }
 .sm2-lab-choice > button { inline-size: 100%; }
+.sm2-soul-link-card { display: grid; gap: var(--sm2-space-2); padding: var(--sm2-space-3); margin-block-end: var(--sm2-space-3); border: 1px solid var(--sm2-primary-ink); border-radius: var(--sm2-radius-lg); }
 .sm2-evo-namerow { flex-wrap: wrap; gap: var(--sm2-space-2); position: relative; inline-size: 100%; display: flex; align-items: center; justify-content: center; padding-inline: 48px; box-sizing: border-box; }
 .sm2-evo-lock { position: absolute; inset-inline-end: 0; inset-block-start: 50%; transform: translateY(-50%); min-inline-size: 44px; min-block-size: 44px; display: inline-flex; align-items: center; justify-content: center; padding: 0; border: 0; background: none; box-shadow: none; color: var(--sm2-ink-muted, var(--sm2-ink)); cursor: pointer; }
 .sm2-evo-lock[aria-pressed="true"] { color: var(--sm2-primary-ink); }
