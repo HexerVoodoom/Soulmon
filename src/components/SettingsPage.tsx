@@ -94,6 +94,8 @@ interface SettingsPageProps {
   onChangeVoiceMode?: (next: SoulmonVoiceMode) => void;
   /** O cartão de passos (o App monta): mora dentro de "Seu ritmo". */
   steps?: ReactNode;
+  /** Dia atípico (SPEC-v5 §5): usos que restam nesta semana (0..2). Ausente = linha escondida. */
+  diaAtipicoRestam?: number;
   onRestoreFromCloud: (saveId: string) => Promise<boolean>;
   /** Amarra o save ao e-mail VERIFICADO pelo Google (G4: o campo de e-mail
    *  livre saiu; quem chama é o botão "Entrar com Google" da `AccountSection`). */
@@ -249,6 +251,7 @@ export function SettingsPage({
   voiceMode = 'complementar',
   onChangeVoiceMode,
   steps,
+  diaAtipicoRestam,
   redeemed = false,
   showRedeemed = false,
   onToggleShowRedeemed,
@@ -740,6 +743,13 @@ export function SettingsPage({
           infoLabel={tx('Sobre o lembrete de deitar', 'About the bedtime reminder')}
           info={tx('Um aviso 30 minutos antes da hora de dormir. Sem o lembrete, a noite pode não ser registrada e o pesadelo do dia não aparece.', 'A nudge 30 minutes before bedtime. Without the reminder, the night may not be recorded and the day\'s nightmare will not show up.')}
         />
+        {diaAtipicoRestam !== undefined && (
+          <p data-dia-atipico-usos style={{ ...sm2Hint, margin: '8px 0 0' }}>
+            {diaAtipicoRestam === 0
+              ? tx('Você já usou os 2 desta semana.', "You've used both for this week.")
+              : tx(`Dia atípico: ${diaAtipicoRestam} de 2 nesta semana.`, `Unusual day: ${diaAtipicoRestam} of 2 left this week.`)}
+          </p>
+        )}
         {steps}
       </Group>
 

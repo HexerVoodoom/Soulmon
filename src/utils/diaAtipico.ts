@@ -40,3 +40,40 @@ export function sanitizeDiaAtipico(raw: unknown, nowMs: number): DiaAtipico[] {
   }
   return out.slice(-DIA_ATIPICO_MAX);
 }
+
+/** dayKey do app (`toDateString`, ex. "Mon Dec 07 2026") -> YYYY-MM-DD pelos campos LOCAIS (mesma leitura do `new Date(key)` da virada). */
+export function isoDeDayKey(key: string): string {
+  const d = new Date(key);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
+/** Usos da semana (seg-dom) do dia. */
+export const usosNaSemana = (lista: readonly DiaAtipico[], day: string) => lista.filter(e => semanaDe(e.day) === semanaDe(day)).length;
+
+/** O pop-up abre? Só no dia sem nada marcado, sem resposta ainda, com uso na semana, a partir do lembrete de dormir
+ *  (30 min antes da janela) ou com o Soulmon já dormindo. Janela que começa de madrugada (lembrete antes do meio-dia) só vale dormindo. */
+export function deveOferecerDiaAtipico(p: {
+  lista: readonly DiaAtipico[]; day: string; nadaMarcado: boolean; dormindo: boolean; inicioJanela: string | null; minutosAgora: number;
+}): boolean {
+  if (!p.nadaMarcado || p.lista.some(e => e.day === p.day) || usosNaSemana(p.lista, p.day) >= DIA_ATIPICO_POR_SEMANA) return false;
+  if (p.dormindo) return true;
+  const m = /^(\d{2}):(\d{2})$/.exec(p.inicioJanela ?? '');
+  if (!m) return false;
+  const lembrete = Number(m[1]) * 60 + Number(m[2]) - 30;
+  return lembrete >= 12 * 60 && p.minutosAgora >= lembrete;
+}
+
+/** Grava a resposta (o uso conta aqui). `poupou` = "Mais ou menos" com algum escudo e o mês livre. Já respondido ou sem uso: devolve a lista igual. */
+export function registrarDiaAtipico(lista: readonly DiaAtipico[], r: { day: string; sim: boolean; esc: 0 | 1 | 2; temEscudo: boolean }, nowMs: number): DiaAtipico[] {
+  if (lista.some(e => e.day === r.day) || usosNaSemana(lista, r.day) >= DIA_ATIPICO_POR_SEMANA) return [...lista];
+  const poupou = r.esc === 1 && r.temEscudo && !lista.some(e => e.poupou && e.day.slice(0, 7) === r.day.slice(0, 7));
+  return sanitizeDiaAtipico([...lista, { day: r.day, sim: r.sim, esc: r.esc, ...(poupou ? { poupou: true } : {}), pts: r.sim ? 2 : 1 }], nowMs);
+}
+
+/** O que a virada faz com o dia: 'ileso' (Muito satisfeito) protege todo hábito devido sem gastar escudo; 'poupou' protege sem gastar
+ *  só quem TEM escudo; null = consequência normal. */
+export function protecaoDoDia(lista: readonly DiaAtipico[] | undefined, day: string): 'ileso' | 'poupou' | null {
+  const e = (lista ?? []).find(x => x.day === day);
+  return !e ? null : e.esc === 2 ? 'ileso' : e.poupou ? 'poupou' : null;
+}

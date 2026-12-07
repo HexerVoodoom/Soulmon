@@ -621,6 +621,12 @@ export function applyMissedDay(rhythm: HabitRhythm, dayKey: string): HabitRhythm
   return { ...rhythm, missed: capped([...rhythm.missed, dayKey]) };
 }
 
+/** Dia atípico (SPEC-v5 §4.3, `utils/diaAtipico.ts`): o dia entra em `shielded` SEM gastar escudo. Mesma idempotência de `applyMissedDay`. */
+export function protectDaySemGastar(rhythm: HabitRhythm, dayKey: string): HabitRhythm {
+  if (rhythm.done.includes(dayKey) || rhythm.missed.includes(dayKey) || rhythm.shielded.includes(dayKey)) return rhythm;
+  return { ...rhythm, shielded: capped([...rhythm.shielded, dayKey]) };
+}
+
 /**
  * Faltas seguidas até agora.
  *

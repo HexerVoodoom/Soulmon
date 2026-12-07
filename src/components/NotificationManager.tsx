@@ -6,7 +6,7 @@ import { emitNotificationDestination, sanitizeDestination } from '../utils/notif
 // WP3.4 — dono único do texto e do horário das notificações agendadas. Este
 // import é a fronteira que faltava: as três árvores (cliente, worker, cron)
 // passam a ler a MESMA função. Ver o cabeçalho de `_pushCopy.js`.
-import { pushCopy, sleepReminderCopy, eveningCopy, mealInviteCopy, mealPushKind } from '../../functions/api/_pushCopy.js';
+import { pushCopy, sleepReminderCopy, diaAtipicoCopy, eveningCopy, mealInviteCopy, mealPushKind } from '../../functions/api/_pushCopy.js';
 import { SLEEP_REMINDER_EVENT, serverSleep, sleepReminderAt } from '../utils/restWindow';
 import { readFlagOr, readJson, writeJson } from '../utils/safeStorage';
 import { STORAGE_KEYS } from '../utils/storageKeys';
@@ -68,6 +68,8 @@ interface NotificationManagerProps {
   maxHealthPoints: number;
   completedSteps: number;
   totalRequired: number;
+  /** Dia atípico (SPEC-v5 §4.1): ainda sem resposta hoje e com uso na semana. Ausente = false (lembrete de sempre). */
+  diaAtipicoDisponivel?: boolean;
 }
 
 export function NotificationManager({
@@ -87,6 +89,7 @@ export function NotificationManager({
   maxHealthPoints,
   completedSteps,
   totalRequired,
+  diaAtipicoDisponivel = false,
 }: NotificationManagerProps) {
   const lastEveningWarnDate = useRef<string>('');
   const lastNudge10Date = useRef<string>('');
@@ -425,9 +428,11 @@ export function NotificationManager({
         // em vez da de amanhã, que `sleepReminderAt` devolve assim que o alvo passa.
         const alvo = sleepReminderAt(janela, new Date(now.getTime() - 60_000));
         if (alvo && Math.abs(alvo.getTime() - now.getTime()) <= 60_000) {
-          const c = sleepReminderCopy(petName, ispt ? 'pt-BR' : 'en-US');
+          // Dia atípico (SPEC-v5 §4.1): nada marcado e uso na semana = a pergunta no lugar do lembrete, silenciosa.
+          const atipico = completedSteps === 0 && diaAtipicoDisponivel;
+          const c = (atipico ? diaAtipicoCopy : sleepReminderCopy)(petName, ispt ? 'pt-BR' : 'en-US');
           lastSleepReminderDate.current = today;
-          showNotification(c.title, { body: c.body, tag: c.tag });
+          showNotification(c.title, { body: c.body, tag: c.tag, ...(atipico ? { silent: true } : {}) });
         }
       }
       // Allow a 1-minute grace window so we don't miss if the interval fires at :01
@@ -475,7 +480,7 @@ export function NotificationManager({
     checkPetNotifications();
     const interval = setInterval(checkPetNotifications, 60000);
     return () => clearInterval(interval);
-  }, [enabled, petName, language, completedSteps, totalRequired, mealsKey, skipKey, mealRhythm?.times, restWindow?.start, restWindow?.end]);
+  }, [enabled, petName, language, completedSteps, totalRequired, diaAtipicoDisponivel, mealsKey, skipKey, mealRhythm?.times, restWindow?.start, restWindow?.end]);
 
   return null;
 }

@@ -5268,3 +5268,8 @@ Cosméticos do nível 3 das conquistas (S45, 06/12/2026): `CONQUISTA_DECOR` liga
 - `DIA_ATIPICO_MAX = 16`, `DIA_ATIPICO_POR_SEMANA = 2`.
 - `semanaDe(day)` — segunda-feira da semana do dia.
 - `sanitizeDiaAtipico(raw, nowMs)` — só a forma (dia real e não futuro, sem repetir, limites por semana/mês, `pts` coerente com `sim`, as últimas 16); nunca lança. Usado pelo `hydrateSave`.
+- `isoDeDayKey(key)` — dayKey do app (`toDateString`) → `YYYY-MM-DD` pelos campos locais (a ponte entre a virada e a lista).
+- `usosNaSemana(lista, day)` — usos da semana seg–dom do dia.
+- `deveOferecerDiaAtipico({ lista, day, nadaMarcado, dormindo, inicioJanela, minutosAgora })` — o pop-up abre (PR5): nada marcado, sem resposta no dia, uso na semana, a partir do lembrete de dormir (30 min antes da janela) ou dormindo.
+- `registrarDiaAtipico(lista, { day, sim, esc, temEscudo }, nowMs)` — grava a resposta (o uso conta aqui); `poupou` = "mais ou menos" com algum escudo e o mês livre.
+- `protecaoDoDia(lista, day)` — `'ileso'` | `'poupou'` | `null`; lido pela virada (`dailyReset.ts`), que protege o dia via `protectDaySemGastar` (`habitRhythm.ts`) e soma o `pts` do dia ao peso do medidor (`creditGauge`, mesmo teto diário).
