@@ -27,6 +27,30 @@ describe('Redil — regras puras', () => {
     }
     expect(status).toBe('escaped');
   });
+  it('cada passo do selvagem reduz em exatamente 1 a distância até a borda mais próxima', () => {
+    const dist = (b: RedilBoard, from: number): number => {
+      const seen = new Set([from]);
+      let fr = [from];
+      for (let d = 0; fr.length; d++) {
+        if (fr.some(i => isBorder(b.w, b.h, i))) return d;
+        const nx: number[] = [];
+        for (const i of fr) for (const n of neighbors(b.w, b.h, i)) if (!seen.has(n)) { seen.add(n); nx.push(n); }
+        fr = nx;
+      }
+      return Infinity;
+    };
+    let b = vazio(9, 9);
+    const rng = mulberry32(7);
+    let d = dist(b, b.wild);
+    expect(d).toBe(4);
+    while (d > 0) {
+      const s = wildStep(b, rng)!;
+      expect(neighbors(b.w, b.h, b.wild)).toContain(s);
+      expect(dist(b, s)).toBe(d - 1);
+      b = { ...b, wild: s };
+      d -= 1;
+    }
+  });
   it('vitória por isolamento: sem caminho até a borda = preso', () => {
     const b = vazio(5, 5);
     // cerca o selvagem (centro 12) com blocos em todos os vizinhos menos um e fecha o último

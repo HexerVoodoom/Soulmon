@@ -4,7 +4,7 @@
  * mais curto até a borda (empate sorteado). Ele escapou ao pisar na borda; foi preso quando não há mais caminho até a borda.
  * Tudo aqui é PURO e determinístico pela semente (`rng`); a tela só desenha.
  *
- * Grade "odd-r" (linhas ímpares deslocadas à direita), índice = linha * w + coluna. É a mesma malha hexagonal de 6 vizinhos das coordenadas
+ * Grade "odd-q" (topo plano, colunas ímpares descidas meio passo), índice = linha * w + coluna. É a mesma malha hexagonal de 6 vizinhos das coordenadas
  * axiais; o deslocamento só poupa a conversão. Água: o selvagem atravessa, o jogador não bloqueia. Tronco/pedra/cerca: fixos, já bloqueiam.
  */
 export type Rng = () => number;
@@ -86,7 +86,7 @@ export function playTurn(b: RedilBoard, cell: number, rng: Rng): { board: RedilB
   return { board, status: isBorder(b.w, b.h, step) ? 'escaped' : 'playing', valid: true };
 }
 
-/** Tabuleiro do nível: 9×7 com obstáculos fixos (inclusive na borda, onde fecham saídas); a cada nível entram menos, até o piso. Sempre começa com caminho até a borda. */
+/** Tabuleiro do nível: `REDIL_COLS`×`REDIL_ROWS` (8×17) com obstáculos fixos (inclusive na borda, onde fecham saídas); a cada nível entram menos, até o piso. Sempre começa com caminho até a borda. */
 export const REDIL_FIXED_START = 30;
 export const REDIL_FIXED_FLOOR = 12;
 /** Malha vertical (mais linhas que colunas) para aproveitar a tela 9:16; configurável. */
@@ -108,5 +108,6 @@ export function redilForLevel(level: number, rng: Rng, w = REDIL_COLS, h = REDIL
     const b: RedilBoard = { w, h, cells, blocks: [], wild: center };
     if (wildStep(b, () => 0) !== null) return b;
   }
+  console.warn('redilForLevel: 50 tentativas sem tabuleiro com saída; devolvendo campo vazio');
   return { w, h, cells: Array(w * h).fill('grass'), blocks: [], wild: center };
 }

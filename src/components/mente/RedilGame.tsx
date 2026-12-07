@@ -8,7 +8,7 @@ import { usePrefersReducedMotion } from '../ui/Viewport';
 import { getDungeonEnemySprite } from '../../utils/sprites';
 import { pickEnemy, type EnemyStage } from '../../utils/enemyRoster';
 import { rosterSpriteOf } from '../../utils/novosSoulmon';
-import { canBlock, isBorder, playTurn, redilBits, redilForLevel, REDIL_BITS_PER_CAPTURE, REDIL_MAX_BITS, type RedilBoard, type RedilCell, type RedilStatus } from '../../utils/mente/redil';
+import { canBlock, FIXED, isBorder, playTurn, redilBits, redilForLevel, REDIL_BITS_PER_CAPTURE, REDIL_MAX_BITS, type RedilBoard, type RedilCell, type RedilStatus } from '../../utils/mente/redil';
 import grama from '../../assets/redil/tile-grama.webp';
 import agua from '../../assets/redil/tile-agua.webp';
 import cerca from '../../assets/redil/tile-cerca.webp';
@@ -34,9 +34,6 @@ const useViewport = () => {
   useEffect(() => { const f = () => setVp(get()); window.addEventListener('resize', f); return () => window.removeEventListener('resize', f); }, []);
   return vp;
 };
-/** Contraste da leitura: livre claro, obstáculo escuro e dessaturado, água azulada e viva. */
-const TILE_FILTER: Record<RedilCell, string> = { grass: 'none', water: 'none', tree: 'none', rock: 'none', fence: 'none' }; // arte v2: o valor vem da própria arte
-const BLOCKED_FILTER = 'none';
 
 export function RedilGame({ language, demoCharacterId, onEarnPoints, onExit }: EarningGameProps) {
   const isPt = language === 'pt-BR';
@@ -71,14 +68,17 @@ export function RedilGame({ language, demoCharacterId, onEarnPoints, onExit }: E
   const order = useMemo(() => Array.from({ length: w * h }, (_, i) => i).sort((a, b2) => (pos(a).top - pos(b2).top) || (a - b2)), [w, h]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const over = status === 'escaped';
-  // A sessão fecha quando o selvagem escapa: paga uma vez (trava em `paid`, à prova de StrictMode).
-  useEffect(() => {
-    if (!over || paid.current) return;
+  // Captura em curso (campo fechado, "Próximo campo" ainda não tocado) já conta: sair agora não pode perdê-la.
+  const total = captures + (status === 'captured' ? 1 : 0);
+  // Paga UMA vez (trava em `paid`, à prova de StrictMode): ao escapar ou ao sair com capturas.
+  const settle = () => {
+    if (paid.current) return;
     paid.current = true;
-    const bits = redilBits(captures);
-    setEarned(bits);
+    const bits = redilBits(total);
     if (bits > 0) setEarned(onEarnPoints(bits) ?? bits);
-  }, [over, captures, onEarnPoints]);
+  };
+  useEffect(() => { if (over) settle(); }, [over]); // eslint-disable-line react-hooks/exhaustive-deps
+  const leave = () => { settle(); onExit(); };
 
   const press = (i: number) => {
     if (status !== 'playing' || !canBlock(board, i)) return;
@@ -121,7 +121,7 @@ export function RedilGame({ language, demoCharacterId, onEarnPoints, onExit }: E
           </>
         )}
         closeLabel={isPt ? 'Sair' : 'Exit'}
-        onClose={onExit}
+        onClose={leave}
         exitConfirm={started && !over ? gameExitConfirm(isPt, 'do jogo') : undefined}
       />
 
@@ -131,8 +131,8 @@ export function RedilGame({ language, demoCharacterId, onEarnPoints, onExit }: E
           : (
             <>
               <span>{isPt ? `Campo ${level}` : `Field ${level}`}</span>
-              <span>{isPt ? 'Capturas' : 'Captures'} {captures}</span>
-              <BitsAmount value={redilBits(captures)} sign="+" />
+              <span>{isPt ? 'Capturas' : 'Captures'} {total}</span>
+              <BitsAmount value={redilBits(total)} sign="+" />
             </>
           )}
       </div>
@@ -148,12 +148,12 @@ export function RedilGame({ language, demoCharacterId, onEarnPoints, onExit }: E
           const k = board.cells[i];
           const p = pos(i);
           const open = status === 'playing' && canBlock(board, i);
-          const exit = k === 'grass' && isBorder(w, h, i) && i !== board.wild && !board.blocks.includes(i);
+          const exit = isBorder(w, h, i) && !FIXED.includes(k) && i !== board.wild && !board.blocks.includes(i); // saída = borda passável (grama ou água)
           return (
             <button key={i} type="button" data-redil-cell={i} data-redil-open={open ? '' : undefined} aria-label={label(i)} disabled={!open} onClick={() => press(i)}
               style={{ position: 'absolute', left: p.left, top: p.top, width: cw, height: tf, padding: 0, border: 0, background: 'none', cursor: open ? 'pointer' : 'default', touchAction: 'manipulation', overflow: 'visible', clipPath: 'none' }}>
               <div style={{ position: 'absolute', inset: 0, transform: 'scale(.97)', transformOrigin: '50% 45%', pointerEvents: 'none' }}>
-                <img src={board.blocks.includes(i) ? bloqueio : exit ? saida : TILE[k]} alt="" aria-hidden="true" draggable={false} style={{ position: 'absolute', left: 0, top: -Math.round(ich * 0.04), width: cw, height: 'auto', aspectRatio: '128 / 122', display: 'block', filter: board.blocks.includes(i) ? BLOCKED_FILTER : TILE_FILTER[exit ? 'grass' : k] }} />
+                <img src={board.blocks.includes(i) ? bloqueio : exit && k === 'grass' ? saida : TILE[k]} alt="" aria-hidden="true" draggable={false} style={{ position: 'absolute', left: 0, top: -Math.round(ich * 0.04), width: cw, height: 'auto', aspectRatio: '128 / 122', display: 'block' }} />
                 {(open || exit) && (
                   <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}>
                     <polygon points="0,50 25,0 75,0 100,50 75,100 25,100" fill="none" stroke={exit ? 'rgba(255,205,90,1)' : 'rgba(233,245,242,.85)'} strokeWidth={exit ? 3 : 1.5} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
@@ -180,7 +180,7 @@ export function RedilGame({ language, demoCharacterId, onEarnPoints, onExit }: E
             <img src={wild.sprite} alt="" aria-hidden="true" draggable={false} style={{ width: 'min(60%, 180px)', height: 'auto', aspectRatio: '1 / 1', objectFit: 'contain', imageRendering: 'pixelated' }} />
             <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 8, fontSize: 16, color: '#E6FFF8' }}>
               {[
-                [isPt ? 'Capturas' : 'Captures', <span key="c" className="sm2-num">{captures}</span>],
+                [isPt ? 'Capturas' : 'Captures', <span key="c" className="sm2-num">{total}</span>],
                 [isPt ? 'Campo' : 'Field', <span key="f" className="sm2-num">{level}</span>],
                 [isPt ? 'Bloqueios' : 'Blocks', <span key="b" className="sm2-num">{board.blocks.length}</span>],
                 [isPt ? 'Recompensa' : 'Reward', <BitsAmount key="r" value={earned} sign="+" />],
@@ -188,11 +188,10 @@ export function RedilGame({ language, demoCharacterId, onEarnPoints, onExit }: E
                 <div key={n} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '6px 4px', borderBottom: '1px solid rgba(200,150,80,.3)' }}><span>{l}</span>{v}</div>
               ))}
             </div>
-            <p style={{ ...phaseLine, margin: 0, color: '#E6FFF8', opacity: .8 }}>{isPt ? 'Cada campo ensina o próximo.' : 'Every field teaches the next.'}</p>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: '100%', maxWidth: 320 }}>
             <button type="button" onClick={again} data-redil-again style={{ ...sm2Button('primary'), width: '100%' }}>{isPt ? 'Jogar de novo' : 'Play again'}</button>
-            <button type="button" onClick={onExit} style={{ ...sm2Button('outline'), width: '100%' }}>{isPt ? 'Sair' : 'Exit'}</button>
+            <button type="button" onClick={leave} style={{ ...sm2Button('outline'), width: '100%' }}>{isPt ? 'Sair' : 'Exit'}</button>
           </div>
         </div>
       )}
@@ -201,7 +200,7 @@ export function RedilGame({ language, demoCharacterId, onEarnPoints, onExit }: E
         <div style={{ display: 'flex', gap: 8 }}>
           {status === 'captured' ? (
             <>
-              <button type="button" onClick={onExit} style={{ ...sm2Button('outline'), flex: 1, minWidth: 0, padding: '0 8px' }}>{isPt ? 'Sair' : 'Exit'}</button>
+              <button type="button" onClick={leave} style={{ ...sm2Button('outline'), flex: 1, minWidth: 0, padding: '0 8px' }}>{isPt ? 'Sair' : 'Exit'}</button>
               <button type="button" onClick={next} style={{ ...sm2Button('primary'), flex: 1, minWidth: 0, padding: '0 8px' }} data-redil-next>{isPt ? 'Próximo campo' : 'Next field'}</button>
             </>
           ) : (
