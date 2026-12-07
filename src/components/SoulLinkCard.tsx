@@ -32,7 +32,9 @@ export function SoulLinkCard({ isPt, onUnlocked, onFallback }: { isPt: boolean; 
     if (result.ok) { onUnlocked(result.ent); return; }
     if (result.reason === 'cancelled') return;
     setMessage(result.reason === 'billing-disabled' ? billingDisabledMessage(isPt)
-      : tx('Não foi possível concluir a compra agora. Tente de novo em instantes.', "Couldn't complete the purchase right now. Please try again shortly."));
+      : tx('Não foi possível concluir a compra agora. Tente de novo em instantes.', "Couldn't complete the purchase right now. Please try again shortly.")
+        // O código da Play (`billing-error-5`…) vai no fim: é o que o suporte precisa (mesma regra do UnlockAccountModal).
+        + (result.reason && /^[a-z0-9-]{3,40}$/.test(result.reason) ? ` (${result.reason})` : ''));
   };
 
   return (

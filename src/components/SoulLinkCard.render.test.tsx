@@ -42,7 +42,7 @@ describe('SoulLinkCard (D-30)', () => {
     expect(m.container.querySelector('[role="alert"]')).toBeNull();
     loja.purchase.mockResolvedValue({ ok: false, reason: 'billing-error-5' });
     await act(async () => { fireEvent.click(m.comprar()); });
-    expect(m.container.querySelector('[role="alert"]')).toBeTruthy();
+    expect(m.container.querySelector('[role="alert"]')?.textContent).toContain('(billing-error-5)');
     expect(m.onUnlocked).not.toHaveBeenCalled();
   });
 
