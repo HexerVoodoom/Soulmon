@@ -41,6 +41,7 @@ export const PRESENTATION_IDLE = 'welcome' as const;
  *  1. `welcomeTour` — a boas-vindas do primeiro uso (nada mais faz sentido antes dela);
  *  1b. `homeCoach` — o mini-tutorial da Home com a Ambra (`utils/homeCoach.ts`), só no dia do onboarding; segura a fila até acabar;
  *  2. `triage` — a única aberta por TOQUE do usuário: ele acabou de pedir;
+ *  2a. `valorFeito` — "Quanto você fez?" (SPEC-v5 §3b): também só por toque (o "Ajustar" do toast do check);
  *  2b. `feiraEvento` — o chefe/desafio/dia calmo da Feira que a VOLTA da Missão encontra (aviso de gesto, fora do teto; 28/10/2026, `docs/PLANO-FEIRA-CHEFE.md`);
  *  2d. `evoStats` — o modalzinho "quanto subiu cada atributo" depois da cerimônia de evolução (05/11/2026): aviso de gesto, fora do teto, antes de `evolveTask`;
  *  2e. `elementoNovo` — o modalzinho transparente "Elemento novo" (15/11/2026, dono; sem brilho; vários liberados = UM modal em carrossel): aviso de gesto, fora do teto, logo depois de `evoStats`;
@@ -65,7 +66,6 @@ export const PRESENTATION_IDLE = 'welcome' as const;
  * 13c. `weekendInvite` — o convite do 1º sábado (`utils/weekendInvite.ts`, 06/12/2026): UMA vez na vida; mesma classe do `stepsInvite` (depois do início de dia, sem gastar o teto; só o Soulmon dormindo o segura);
  * 14. `unlockToast` — balãozinho NÃO bloqueante "<Prédio> desbloqueado no <local>" (nunca sticky: qualquer modal pronto o substitui);
  * 14b. `noticeToast` — balãozinho NÃO bloqueante de um aviso acionável (refeição, Refúgio, termos, triagem, recomeço), 1× por dia cada, o mais leve de todos;
- * (2a) `valorFeito` — "Quanto você fez?" (SPEC-v5 §3b): como a triagem, só por toque (o "Ajustar" do toast do check).
  * 15. `welcome` — ocioso (o pedido de instalar/notificar decide sozinho se tem algo a dizer; não aparece no início de dia).
  */
 export const PRESENTATION_ORDER = [

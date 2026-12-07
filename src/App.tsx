@@ -303,6 +303,7 @@ import { uncompleteTask, uncompleteBlock, uncompleteBlockText } from './utils/ta
 import { markTaskChecked, grantReliefFood, countHauntedMission, settleTaskCompletion } from './utils/taskCompletionPay';
 import { applyHabitCompletion, withHabitCompletion, ACTIVITY_LOG_CAP, valorDoCheck } from './utils/habitCompletionPay';
 import { ValorFeitoModal } from './components/ValorFeitoModal';
+import type { MetaNivel } from './types/activityCatalog';
 import { registrarDiaComTarefa, concederTodosFundador, fundadorPendentes, marcarFundadorAvisados } from './utils/fundador';
 import { aplicarEarlyAccess, assinarEarlyAccess, earlyAccessPendentes, marcarEarlyAccessAvisados } from './utils/earlyAccess';
 import { aplicarNatal, assinarNatal, marcarNatalAvisados, natalPendentes } from './utils/natal';
@@ -1457,7 +1458,7 @@ export default function App() {
   // decisão, e recalcular ao vivo faria o contador "3 de 8" mentir.
   const [triageTasks, setTriageTasks] = useState<Task[] | null>(null);
   // SPEC-v5 §3b: o "Ajustar" do toast do check abre o valor feito do dia.
-  const [valorFeito, setValorFeito] = useState<{ id: string; dia: string; valor: number; meta: number; unidade: string; semLeitura: boolean } | null>(null);
+  const [valorFeito, setValorFeito] = useState<{ id: string; dia: string; valor: number; meta: MetaNivel } | null>(null);
   // O sonho da manhã. NUNCA aparece à noite (ver o efeito lá embaixo).
   const [morningDream, setMorningDream] = useState<{ dream: Dream | null; isNew: boolean } | null>(null);
   // Recomeço de segunda/dia 1: cartão discreto, dispensável nesta sessão sem
@@ -3434,10 +3435,8 @@ export default function App() {
       const meta = activity.catalogId ? catalogIfLoaded()?.[activity.catalogId]?.levels[(activity.level ?? 1) - 1]?.meta : undefined;
       if (valor !== undefined && meta) {
         const pt = language === 'pt-BR';
-        const unidade = textoMetaNivel(1, { ...meta, valor: 0 }, pt).replace(/^LV1 · 0 ?/, '');
-        const semLeitura = meta.tipo === 'passos' && valor === meta.valor;
         toast(`${textoMetaNivel(activity.level ?? 1, { ...meta, valor }, pt)} ${pt ? 'registrados' : 'logged'}`, {
-          action: { label: tx('Ajustar', 'Adjust'), onClick: () => setValorFeito({ id: activityId, dia: today, valor, meta: meta.valor, unidade, semLeitura }) },
+          action: { label: tx('Ajustar', 'Adjust'), onClick: () => setValorFeito({ id: activityId, dia: today, valor, meta }) },
         });
       }
     }
@@ -10945,11 +10944,10 @@ export default function App() {
         </PresentationSlot>
       )}
 
-      {/* ARRUMAR A PILHA — fila de cartas com quatro saídas grandes. Topo da
-          fila de intersticiais: é a única aberta por toque do usuário. */}
+      {/* "Quanto você fez?" (SPEC-v5 §3b): só pelo "Ajustar" do toast do check. */}
       {interstitial === 'valorFeito' && valorFeito && (
         <PresentationSlot id="valorFeito" onFail={() => presentation.fail('valorFeito')} fallback={<ScreenSkeleton language={language} variant="overlay" />}>
-          <ValorFeitoModal language={language} valor={valorFeito.valor} meta={valorFeito.meta} unidade={valorFeito.unidade} semLeitura={valorFeito.semLeitura}
+          <ValorFeitoModal language={language} valor={valorFeito.valor} meta={valorFeito.meta}
             onClose={() => setValorFeito(null)}
             onSave={(v) => {
               const { id, dia } = valorFeito;
@@ -10962,6 +10960,8 @@ export default function App() {
             }} />
         </PresentationSlot>
       )}
+      {/* ARRUMAR A PILHA — fila de cartas com quatro saídas grandes. Topo da
+          fila de intersticiais: é a única aberta por toque do usuário. */}
       {interstitial === 'triage' && triageTasks && (
         <PresentationSlot id="triage" onFail={() => presentation.fail('triage')} fallback={<ScreenSkeleton language={language} variant="overlay" />}>
           <TriagePile
