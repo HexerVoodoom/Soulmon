@@ -23,15 +23,15 @@ beforeEach(() => {
 });
 
 describe('Configurações › idioma', () => {
-  it('nenhum extra habilitado: só PT e EN, como hoje', () => {
+  it('extras ligados: PT, EN e os 5 idiomas', () => {
     montar();
-    expect(opcoes()).toHaveLength(2);
-    expect(screen.queryByText('Español')).toBeNull();
-  });
-  it('extra habilitado (preview ?locale=): aparece depois de PT/EN', () => {
-    window.history.replaceState({}, '', '/?locale=es-419');
-    montar();
-    expect(opcoes()).toHaveLength(3);
+    expect(opcoes()).toHaveLength(7);
     expect(screen.getByText('Español')).toBeTruthy();
+  });
+  it('extra desligado (preview ?locale=): aparece depois dos ligados', () => {
+    window.history.replaceState({}, '', '/?locale=fr-FR');
+    montar();
+    expect(opcoes()).toHaveLength(8);
+    expect(screen.getByText('Français')).toBeTruthy();
   });
 });

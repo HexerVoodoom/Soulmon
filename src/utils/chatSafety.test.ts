@@ -226,11 +226,11 @@ describe('léxico ES (es-419): vale em qualquer idioma da interface', () => {
     expect(idiomaSeguranca('pt-BR')).toBe('pt-BR');
     expect(idiomaSeguranca('en-US')).toBe('en-US');
   });
-  it('dataset.locale es-419 escolhe espanhol; flag de produção segue desligada', () => {
+  it('dataset.locale es-419 escolhe espanhol; flags ligadas só nos 5 idiomas revisados', () => {
     vi.stubGlobal('document', { documentElement: { dataset: { locale: 'es-419' } } });
     expect(idiomaSeguranca('pt-BR')).toBe('es-419');
     vi.unstubAllGlobals();
-    expect(IDIOMAS.every(i => !i.habilitado)).toBe(true);
+    expect(IDIOMAS.filter(i => i.habilitado).map(i => i.codigo)).toEqual(['es-419', 'ja-JP', 'zh-Hans', 'zh-Hant', 'ru']);
   });
 });
 
@@ -279,13 +279,13 @@ describe('léxico ja / zh-Hans / zh-Hant / ru: vale em qualquer idioma da interf
     expect(bridgeReply('en-US')).not.toMatch(/\d/);
     expect(bridgeReply('es-419')).toContain('*4141');
   });
-  it('idiomaSeguranca devolve os 4 novos; flags de TODOS os idiomas seguem desligadas', () => {
+  it('idiomaSeguranca devolve os 4 novos; só os 5 idiomas com dicionário ligados', () => {
     for (const l of ['ja-JP', 'zh-Hans', 'zh-Hant', 'ru']) {
       vi.stubGlobal('document', { documentElement: { dataset: { locale: l } } });
       expect(idiomaSeguranca('pt-BR')).toBe(l);
     }
     vi.unstubAllGlobals();
     expect(idiomaSeguranca('en-US')).toBe('en-US');
-    expect(IDIOMAS.every(i => i.habilitado === false)).toBe(true);
+    expect(IDIOMAS.filter(i => i.habilitado).map(i => i.codigo)).toEqual(['es-419', 'ja-JP', 'zh-Hans', 'zh-Hant', 'ru']);
   });
 });
