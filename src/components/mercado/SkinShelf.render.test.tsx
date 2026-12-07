@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/** Skins da Home na Panora (§P5-SKIN-HOME): a aba só existe com o painel; loja a 3.000 Bits, compra em dois toques, usar; Origami fora; E-girl é de loja. */
+/** Skins da Home na Panora (§P5-SKIN-HOME): a aba só existe com o painel; hoje só Padrão e Rosa (D-73), de uso. A compra é coberta em `homeSkin.test.ts`. */
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { screen, fireEvent, cleanup, within } from '@testing-library/react';
 import { renderWithCss } from '../../test/renderEnv';
@@ -21,29 +21,15 @@ describe('Panora: aba Skins', () => {
     renderWithCss(<MercadoStallSheet {...base} stall="background" />);
     expect(screen.queryByRole('tab', { name: 'Skins' })).toBeNull();
   });
-  it('com `homeSkins`: lista as de loja a 3.000, a Minimal a 300; E-girl é de loja; Origami não aparece; só a Rosa é de todos', () => {
+  it('com `homeSkins` (D-73): só Padrão e Rosa, as duas de uso; nada à venda', () => {
     renderWithCss(<MercadoStallSheet {...base} stall="background" initialKind="skins" homeSkins={painel()} />);
-    const loja = ['floresta', 'aquario', 'pixel-retro', 'egirl', 'kawaii', 'lofi', 'pc-bege', 'esports', 'minimal'];
-    for (const id of loja) expect(document.querySelector(`[data-skin-buy="${id}"]`), id).not.toBeNull();
-    expect(document.querySelector('[data-skin-item="origami"]')).toBeNull();
-    expect(document.querySelector('[data-skin-use="rosa"]')).not.toBeNull(); // a Rosa é grátis, mas não é a padrão
+    expect([...document.querySelectorAll('[data-skin-item]')].map(e => e.getAttribute('data-skin-item'))).toEqual(['padrao', 'rosa']);
+    expect(document.querySelector('[data-skin-use="rosa"]')).not.toBeNull();
     expect(document.querySelector('[data-skin-use="padrao"]')).not.toBeNull();
-    expect(document.querySelector('[data-skin-use="egirl"]')).toBeNull();
-    expect(within(document.querySelector('[data-skin-buy="egirl"]') as HTMLElement).getByText(/3.?000/)).toBeTruthy();
-  });
-  it('comprar: dois toques (Comprar, Confirmar) chamam onBuy; sem saldo o botão fica desabilitado', () => {
-    const p = painel();
-    renderWithCss(<MercadoStallSheet {...base} stall="background" initialKind="skins" homeSkins={p} />);
-    fireEvent.click(document.querySelector('[data-skin-buy="kawaii"]')!);
-    expect(p.onBuy).not.toHaveBeenCalled();
-    fireEvent.click(document.querySelector('[data-skin-confirm="kawaii"]')!);
-    expect(p.onBuy).toHaveBeenCalledWith('kawaii');
-    cleanup();
-    renderWithCss(<MercadoStallSheet {...base} points={100} stall="background" initialKind="skins" homeSkins={painel()} />);
-    expect(document.querySelector('[data-skin-buy="kawaii"]')).toHaveProperty('disabled', true);
+    expect(document.querySelector('[data-skin-buy]')).toBeNull();
   });
   it('usar a Padrão chama onEquip', () => {
-    const p = painel({ equipada: 'minimal' });
+    const p = painel({ equipada: 'rosa' });
     renderWithCss(<MercadoStallSheet {...base} stall="background" initialKind="skins" homeSkins={p} />);
     fireEvent.click(document.querySelector('[data-skin-use="padrao"]')!);
     expect(p.onEquip).toHaveBeenCalledWith('padrao');

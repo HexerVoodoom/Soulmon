@@ -4,15 +4,15 @@
  * As de origem grátis e de conquista são DERIVADAS na leitura (`homeSkinsDoJogador`), como as conquistas: uma fonte só, nada a migrar.
  * Não confundir com a "pele" arte/minimal (`uiSkin.ts`, modo global das molduras) nem com a skin do widget V-Pet (`earlyAccess.ts`).
  *
- * INTERRUPTOR `HOME_SKINS_ATIVAS` DESLIGADO (02/12/2026, dono: "as skins não estão boas, ocultar todas por enquanto"): sem aba Skins na Panora, sem carrossel
- * em Editar Home e sem aplicação na Home (a Home fica idêntica à de antes, para todos). Posse, catálogo e arte ficam guardados; religar = `true`.
+ * INTERRUPTOR `HOME_SKINS_ATIVAS` religado (D-73, 07/12/2026) só com `HOME_SKINS_LIBERADAS` (Padrão e Rosa); as demais seguem ocultas
+ * ("as skins não estão boas", dono 02/12): fora do carrossel, da Panora e da Home. Posse, catálogo e arte ficam guardados; liberar = pôr o id na lista.
  * Aplicação hoje: tokens de cor por skin (`index.css`, `[data-home-skin]`). A arte fatiada de cada skin entra depois, pelo campo `arte`.
  */
 import { HOME_SKINS_MAX, clampOwnedHomeSkins, homeSkinIdOrNull } from '../../functions/api/_homeSkins.js';
 import { unlockedAchievements, type AchievementId } from './achievements';
 import { spendBitsPaidFirst, type BitsOrigin } from './bitsOrigin';
 
-export const HOME_SKINS_ATIVAS = false;
+export const HOME_SKINS_ATIVAS = true;
 export { HOME_SKINS_MAX };
 /** Ids do catálogo, na ordem de exibição (a Rosa primeiro). Derivado: skin nova entra só em `HOME_SKINS`. */
 export const HOME_SKIN_IDS: readonly string[] = [];
@@ -84,8 +84,10 @@ export function homeSkinComoAbrir(k: HomeSkin, isPt: boolean): string {
 
 HOME_SKINS.forEach(k => (HOME_SKIN_IDS as string[]).push(k.id));
 
-/** As skins que aparecem na loja e no carrossel: tudo menos as reservadas para evento. */
-export const HOME_SKINS_VISIVEIS: readonly HomeSkin[] = HOME_SKINS.filter(k => k.origin !== 'event');
+/** As skins com arte aprovada (D-73): só estas aparecem e se aplicam. */
+export const HOME_SKINS_LIBERADAS: ReadonlySet<string> = new Set(['padrao', 'rosa']);
+/** As skins que aparecem na loja e no carrossel: as liberadas, menos as reservadas para evento. */
+export const HOME_SKINS_VISIVEIS: readonly HomeSkin[] = HOME_SKINS.filter(k => k.origin !== 'event' && HOME_SKINS_LIBERADAS.has(k.id));
 
 export const homeSkinById = (id: unknown): HomeSkin | undefined => HOME_SKINS.find(s => s.id === id);
 
@@ -119,24 +121,24 @@ export const HOME_SKIN_PADRAO = 'padrao';
 export function homeSkinAplicada(s: HomeSkinState & Partial<Conquistas>, ativas: boolean = HOME_SKINS_ATIVAS): HomeSkin | undefined {
   if (!ativas) return undefined;
   const id = sanitizeEquippedHomeSkin(s.equippedHomeSkin);
-  if (!id || id === HOME_SKIN_PADRAO || !homeSkinsDoJogador(s).has(id)) return undefined;
+  if (!id || id === HOME_SKIN_PADRAO || !HOME_SKINS_LIBERADAS.has(id) || !homeSkinsDoJogador(s).has(id)) return undefined;
   return homeSkinById(id);
 }
 
 export type HomeSkinBuyRefusal = 'not-for-sale' | 'already-owned' | 'no-funds' | 'off';
 
-export function homeSkinBuyRefusal(s: HomeSkinState & Partial<Conquistas>, id: string, ativas: boolean = HOME_SKINS_ATIVAS): HomeSkinBuyRefusal | undefined {
+export function homeSkinBuyRefusal(s: HomeSkinState & Partial<Conquistas>, id: string, ativas: boolean = HOME_SKINS_ATIVAS, liberadas: ReadonlySet<string> = HOME_SKINS_LIBERADAS): HomeSkinBuyRefusal | undefined {
   if (!ativas) return 'off';
   const k = homeSkinById(id);
-  if (!k || k.origin !== 'shop' || typeof k.price !== 'number') return 'not-for-sale';
+  if (!k || !liberadas.has(id) || k.origin !== 'shop' || typeof k.price !== 'number') return 'not-for-sale';
   if (homeSkinsDoJogador(s).has(id)) return 'already-owned';
   if ((s.gamePoints ?? 0) < k.price) return 'no-funds';
   return undefined;
 }
 
 /** Compra na Panora (Bits). Reconfere a recusa sobre o `prev`: dois toques no mesmo lote não cobram duas vezes. */
-export function applyHomeSkinBuy<T extends HomeSkinState & Partial<Conquistas>>(prev: T, id: string, ativas: boolean = HOME_SKINS_ATIVAS): { state: T; refused?: HomeSkinBuyRefusal } {
-  const refused = homeSkinBuyRefusal(prev, id, ativas);
+export function applyHomeSkinBuy<T extends HomeSkinState & Partial<Conquistas>>(prev: T, id: string, ativas: boolean = HOME_SKINS_ATIVAS, liberadas: ReadonlySet<string> = HOME_SKINS_LIBERADAS): { state: T; refused?: HomeSkinBuyRefusal } {
+  const refused = homeSkinBuyRefusal(prev, id, ativas, liberadas);
   if (refused) return { state: prev, refused };
   const price = homeSkinById(id)!.price!;
   const next: T = spendBitsPaidFirst({ ...prev, gamePoints: (prev.gamePoints ?? 0) - price }, price);
@@ -147,7 +149,7 @@ export function applyHomeSkinBuy<T extends HomeSkinState & Partial<Conquistas>>(
 /** Equipa (ou tira, com `null`) uma skin que o jogador tem. */
 export function applyHomeSkinEquip<T extends HomeSkinState & Partial<Conquistas>>(prev: T, id: string | null, ativas: boolean = HOME_SKINS_ATIVAS): T {
   if (!ativas) return prev;
-  if (id !== null && !homeSkinsDoJogador(prev).has(id)) return prev;
+  if (id !== null && (!HOME_SKINS_LIBERADAS.has(id) || !homeSkinsDoJogador(prev).has(id))) return prev;
   const novo = id === null ? null : sanitizeEquippedHomeSkin(id);
   return (prev.equippedHomeSkin ?? null) === novo ? prev : { ...prev, equippedHomeSkin: novo };
 }
