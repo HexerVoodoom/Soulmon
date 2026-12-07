@@ -22,6 +22,7 @@ span.sm2-potion-icon[data-prato-art] { font-size: 120px; }
 }
 @keyframes sm2-confete {
   0% { opacity: 1; transform: rotate(var(--a)) translateY(0) rotate(0deg); }
-  100% { opacity: 0; transform: rotate(var(--a)) translateY(-130px) rotate(540deg); }
+  75% { opacity: 1; }
+  100% { opacity: 0; transform: rotate(var(--a)) translateY(-125px) rotate(540deg); }
 }
 @media (prefers-reduced-motion: reduce) { .sm2-confete { display: none; } }
