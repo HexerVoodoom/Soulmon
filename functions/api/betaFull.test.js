@@ -1,6 +1,6 @@
 // BETA-FULL (`_betaFull.js`): e-mail da allowlist = plano pago, derivado do token.
 import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest';
-import { verifiedBetaFull, betaFullPublicView } from './_betaFull.js';
+import { verifiedBetaFull, betaFullPublicView, BETA_MEMBER_UNTIL } from './_betaFull.js';
 import { emailToSaveId } from './_auth.js';
 import { onRequestGet, onRequestPost } from './entitlements.js';
 import { onRequest as saveRoute } from './save.js';
@@ -95,6 +95,10 @@ describe('save GET e rebirth-reset', () => {
 it('betaFullPublicView preserva provider real e creditos', () => {
   expect(betaFullPublicView({ tier: 'demo', credits: 3, adsLeft: 1 })).toMatchObject({ tier: 'paid', credits: 3, provider: 'beta', betaFull: true });
   expect(betaFullPublicView({ tier: 'paid', credits: 3, provider: 'play' }).provider).toBe('play');
+});
+
+it('betaFullPublicView da assinatura vitalicia (membro ate 2100)', () => {
+  expect(betaFullPublicView({ tier: 'demo', credits: 0 })).toMatchObject({ subActive: true, memberActive: true, subUntil: BETA_MEMBER_UNTIL });
 });
 
 it('nenhum log da sessao contem e-mail', async () => {

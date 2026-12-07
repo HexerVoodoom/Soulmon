@@ -5,10 +5,14 @@ import type { Language } from '../utils/i18n';
 import { isBillingAvailable, getSubscriptionOffer, purchaseSubscription, useStoreOpen, useMembershipSaleOpen, billingDisabledMessage, type SubscriptionOffer } from '../utils/playBilling';
 import { formatarData, localeAtivo } from '../utils/formato';
 import { tx } from '../utils/i18n';
+
 import {
   MEMBER_SKUS, SUBSCRIPTION_SKU, manageSubscriptionUrl, subscriptionDisclosure,
   setSubscriptionFromEntitlement, useSubscriptionStatus,
 } from '../utils/subscription';
+
+/** Mesmo marco do servidor (`functions/api/_betaFull.js` › BETA_MEMBER_UNTIL): período até 2100 = vitalícia de beta tester. */
+const BETA_MEMBER_UNTIL = Date.UTC(2100, 0, 1);
 
 /**
  * Soulmon Membership, dentro de "Sua conta": três planos (mensal, 6 e 12 meses).
@@ -94,7 +98,9 @@ export function SubscriptionSection({ language }: { language: Language }) {
 
       {status.until > 0 && (
         <p data-subscription-status={status.active ? 'active' : 'ended'} style={{ ...sm2Hint, margin: 0 }}>
-          {status.active
+          {status.active && status.until >= BETA_MEMBER_UNTIL
+            ? (isPt ? 'Assinatura vitalícia de beta tester. Obrigado por testar o Soulmon!' : 'Lifetime membership for beta testers. Thanks for testing Soulmon!')
+            : status.active
             ? (isPt ? `Assinatura ativa${status.sku ? ` (${PLANOS[status.sku].pt})` : ''}. Período atual até ${date(status.until)}.` : `Subscription active${status.sku ? ` (${PLANOS[status.sku].en})` : ''}. Current period until ${date(status.until)}.`)
             : (isPt ? `Sua assinatura terminou em ${date(status.until)}. O que você resgatou continua seu.` : `Your subscription ended on ${date(status.until)}. What you claimed is still yours.`)}
         </p>
