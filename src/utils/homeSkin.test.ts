@@ -53,16 +53,17 @@ describe('skins da Home — compra e equipar', () => {
     expect(applyHomeSkinEquip({ ...base, equippedHomeSkin: null }, 'rosa', false).equippedHomeSkin).toBeNull();
     expect(homeSkinAplicada({ ...base, equippedHomeSkin: 'rosa' }, false)).toBeUndefined();
   });
+  const todas = new Set(HOME_SKINS.map(k => k.id)); // regra de compra com o catálogo todo liberado
   it('ligada: compra cobra uma vez, e a segunda recusa', () => {
-    const { state, refused } = applyHomeSkinBuy(base, 'floresta', true);
+    const { state, refused } = applyHomeSkinBuy(base, 'floresta', true, todas);
     expect(refused).toBeUndefined();
     expect(state.gamePoints).toBe(5000 - 3000);
     expect(state.ownedHomeSkins).toEqual(['floresta']);
-    expect(applyHomeSkinBuy(state, 'floresta', true).refused).toBe('already-owned');
-    expect(applyHomeSkinBuy(state, 'floresta', true).state).toBe(state);
+    expect(applyHomeSkinBuy(state, 'floresta', true, todas).refused).toBe('already-owned');
+    expect(applyHomeSkinBuy(state, 'floresta', true, todas).state).toBe(state);
   });
   it('recusa: sem saldo, e o que não está à venda (conquista, assinatura, grátis)', () => {
-    expect(homeSkinBuyRefusal({ ...base, gamePoints: 100 }, 'floresta', true)).toBe('no-funds');
+    expect(homeSkinBuyRefusal({ ...base, gamePoints: 100 }, 'floresta', true, todas)).toBe('no-funds');
     for (const id of ['cobre', 'vitral', 'rosa', 'palacio-celeste', 'nao-existe']) expect(homeSkinBuyRefusal(base, id, true), id).toBe('not-for-sale');
   });
   it('equipar exige ter; aplicar vale só para a equipada que o jogador tem', () => {
@@ -104,6 +105,8 @@ describe('skins da Home — religadas só com Padrão e Rosa (D-73, 07/12/2026)'
     const comSkin = { ...base, equippedHomeSkin: 'minimal', ownedHomeSkins: ['minimal'] };
     expect(homeSkinAplicada(comSkin)).toBeUndefined(); // a Home é a Padrão
     expect(homeSkinsDoJogador(comSkin).has('minimal')).toBe(true); // posse guardada, nada apagado
+    expect(homeSkinBuyRefusal(base, 'floresta')).toBe('not-for-sale'); // oculta não se compra
+    expect(applyHomeSkinEquip(comSkin, 'minimal')).toBe(comSkin); // nem se equipa
   });
   it('troca Padrão → Rosa → Padrão e a escolha sobrevive ao save (JSON)', () => {
     const salvaECarrega = <T,>(s: T): T => JSON.parse(JSON.stringify(s));

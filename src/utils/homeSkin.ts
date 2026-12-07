@@ -127,18 +127,18 @@ export function homeSkinAplicada(s: HomeSkinState & Partial<Conquistas>, ativas:
 
 export type HomeSkinBuyRefusal = 'not-for-sale' | 'already-owned' | 'no-funds' | 'off';
 
-export function homeSkinBuyRefusal(s: HomeSkinState & Partial<Conquistas>, id: string, ativas: boolean = HOME_SKINS_ATIVAS): HomeSkinBuyRefusal | undefined {
+export function homeSkinBuyRefusal(s: HomeSkinState & Partial<Conquistas>, id: string, ativas: boolean = HOME_SKINS_ATIVAS, liberadas: ReadonlySet<string> = HOME_SKINS_LIBERADAS): HomeSkinBuyRefusal | undefined {
   if (!ativas) return 'off';
   const k = homeSkinById(id);
-  if (!k || k.origin !== 'shop' || typeof k.price !== 'number') return 'not-for-sale';
+  if (!k || !liberadas.has(id) || k.origin !== 'shop' || typeof k.price !== 'number') return 'not-for-sale';
   if (homeSkinsDoJogador(s).has(id)) return 'already-owned';
   if ((s.gamePoints ?? 0) < k.price) return 'no-funds';
   return undefined;
 }
 
 /** Compra na Panora (Bits). Reconfere a recusa sobre o `prev`: dois toques no mesmo lote não cobram duas vezes. */
-export function applyHomeSkinBuy<T extends HomeSkinState & Partial<Conquistas>>(prev: T, id: string, ativas: boolean = HOME_SKINS_ATIVAS): { state: T; refused?: HomeSkinBuyRefusal } {
-  const refused = homeSkinBuyRefusal(prev, id, ativas);
+export function applyHomeSkinBuy<T extends HomeSkinState & Partial<Conquistas>>(prev: T, id: string, ativas: boolean = HOME_SKINS_ATIVAS, liberadas: ReadonlySet<string> = HOME_SKINS_LIBERADAS): { state: T; refused?: HomeSkinBuyRefusal } {
+  const refused = homeSkinBuyRefusal(prev, id, ativas, liberadas);
   if (refused) return { state: prev, refused };
   const price = homeSkinById(id)!.price!;
   const next: T = spendBitsPaidFirst({ ...prev, gamePoints: (prev.gamePoints ?? 0) - price }, price);
@@ -149,7 +149,7 @@ export function applyHomeSkinBuy<T extends HomeSkinState & Partial<Conquistas>>(
 /** Equipa (ou tira, com `null`) uma skin que o jogador tem. */
 export function applyHomeSkinEquip<T extends HomeSkinState & Partial<Conquistas>>(prev: T, id: string | null, ativas: boolean = HOME_SKINS_ATIVAS): T {
   if (!ativas) return prev;
-  if (id !== null && !homeSkinsDoJogador(prev).has(id)) return prev;
+  if (id !== null && (!HOME_SKINS_LIBERADAS.has(id) || !homeSkinsDoJogador(prev).has(id))) return prev;
   const novo = id === null ? null : sanitizeEquippedHomeSkin(id);
   return (prev.equippedHomeSkin ?? null) === novo ? prev : { ...prev, equippedHomeSkin: novo };
 }
