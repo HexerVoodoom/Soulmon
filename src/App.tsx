@@ -119,7 +119,7 @@ import { trocarIdiomaExtra } from './utils/i18nLoader';
 import { TelasPorIdioma, useVersaoIdioma } from './utils/idiomaVivo';
 import { idiomaEfetivo } from './utils/idiomas';
 import { SoulmonWidget, widgetOwnSpriteUrl, widgetPetName, widgetPetLine, widgetGroveStage, widgetNextTask, widgetDayEndsAt, widgetBgId, widgetTaskList, readWidgetEvents, ackWidgetEvents } from './plugins/SoulmonWidgetPlugin';
-import { applyWidgetEvents, localIsoDay, sanitizeApplied, sanitizeWidgetEvents, type WidgetDrainResult } from './utils/widgetEvents';
+import { applyWidgetEvents, sanitizeApplied, sanitizeWidgetEvents, type WidgetDrainResult } from './utils/widgetEvents';
 import { unlockedAchievements, unlockedLevelKeys, achievementLevels, achievementOfKey, achievementPointsTotal, settleAchievements, contarEvolucao, ACHIEVEMENT_LABELS } from './utils/achievements';
 import { goldenDiasRestantes, goldenBuffAtivo, goldenExpiraEm } from './utils/goldenGlitchtama';
 import { useGameState, getMaxHPForStage, type GameState, type Activity, type Task, type Step } from './contexts/GameStateContext';
@@ -2700,8 +2700,8 @@ export default function App() {
   const [atipicoAberto, setAtipicoAberto] = useState(false);
   const [atipicoAdiado, setAtipicoAdiado] = useState(false);
   const agoraAtipico = new Date();
-  // Dia LOCAL do aparelho: a mesma chave que a virada lê (`localIsoDay(diaJulgado)` em `dailyReset.ts`).
-  const diaAtipicoHoje = localIsoDay(agoraAtipico);
+  // Dia LOCAL do aparelho (sem âncora): a mesma chave que a virada lê em `dailyReset.ts`.
+  const diaAtipicoHoje = playerDayIso(agoraAtipico, undefined);
   const nadaMarcadoHoje = !gameState.activities.some(a => a.completedToday || a.steps?.some(st => st.completed)) && !gameState.tasks.some(t => t.completed);
   const atipicoElegivel = !demo && !atipicoAdiado && currentView === 'home' && !showIntro && deveOferecerDiaAtipico({
     lista: gameState.diaAtipico ?? [], day: diaAtipicoHoje, nadaMarcado: nadaMarcadoHoje,

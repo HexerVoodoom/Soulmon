@@ -747,8 +747,8 @@ export function SettingsPage({
         {diaAtipicoRestam !== undefined && (
           <p data-dia-atipico-usos style={{ ...sm2Hint, margin: '8px 0 0' }}>
             {diaAtipicoRestam === 0
-              ? tx(`Você já usou os ${DIA_ATIPICO_POR_SEMANA} desta semana.`, `You've used all ${DIA_ATIPICO_POR_SEMANA} for this week.`)
-              : tx(`Dia atípico: ${diaAtipicoRestam} de ${DIA_ATIPICO_POR_SEMANA} nesta semana.`, `Unusual day: ${diaAtipicoRestam} of ${DIA_ATIPICO_POR_SEMANA} left this week.`)}
+              ? tx('Você já usou os {max} desta semana.', "You've used all {max} for this week.").replace('{max}', String(DIA_ATIPICO_POR_SEMANA))
+              : tx('Dia atípico: {n} de {max} nesta semana.', 'Unusual day: {n} of {max} left this week.').replace('{n}', String(diaAtipicoRestam)).replace('{max}', String(DIA_ATIPICO_POR_SEMANA))}
           </p>
         )}
         {steps}

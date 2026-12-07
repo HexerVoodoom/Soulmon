@@ -23,7 +23,7 @@ import {
 } from './habitRhythm';
 import { wakeDueTasks } from './taskTriage';
 import { protecaoDoDia, type DiaAtipico } from './diaAtipico';
-import { localIsoDay } from './widgetEvents';
+import { playerDayIso } from './playerDay';
 import { ensureSeasonProgress, applySeasonMedal } from './seasons';
 import { awardBondXP, bondLevelFor } from './bond';
 import { sanitizeTalentPicks } from './talents';
@@ -917,7 +917,7 @@ function computeDailyResetCore<T extends Record<string, any>>(prev: T, opts: Dai
   const yesterdayString = diaJulgado.toDateString();
   const yesterdayWeekDay = diaJulgado.getDay();
   /* Dia atípico (SPEC-v5 §4.3): o peso da resposta (Sim 2, Não 1) entra no medidor como uma tarefa, sob o mesmo teto diário. */
-  const diaAtipicoIso = localIsoDay(diaJulgado);
+  const diaAtipicoIso = playerDayIso(diaJulgado, undefined); // sem âncora = campos LOCAIS, a mesma chave do App
   const ptsDiaAtipico = (prev.diaAtipico as DiaAtipico[] | undefined)?.find(e => e.day === diaAtipicoIso)?.pts ?? 0;
 
   const currentLevel = getStageLevel(prev.evolutionStage);

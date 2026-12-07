@@ -21,7 +21,7 @@
 - **PR5b, comida neutra do dia atípico:** item novo sem categoria e sem atributo (SPEC-v5 §4.3) = arte (fila `docs/ASSETS-A-GERAR.md`), nome, inventário e chave aceita pelo servidor. Não iniciado.
 - **Push do dia atípico no worker/alarme nativo:** hoje só o poll web troca o lembrete pela pergunta; o worker não sabe o que foi marcado e é deploy manual.
 - **Delta de crédito:** o servidor não limita `evolutionPoints`/`foodInventory` em nenhum caminho (pendência de economia, corpo do #1599).
-- **Dia atípico depois da meia-noite:** o pop-up só abre do lembrete de dormir até 23:59 (dia LOCAL, `localIsoDay`, a mesma chave da virada). Quem abre de madrugada não vê; decisão de engenharia, rever com o dono se fizer falta.
+- **Dia atípico depois da meia-noite:** o pop-up só abre do lembrete de dormir até 23:59 (dia LOCAL, `playerDayIso(d, undefined)`, a mesma chave da virada). Quem abre de madrugada não vê; decisão de engenharia, rever com o dono se fizer falta.
 - `proposito-refletir-valores` e `criatividade-escrita-livre`: `target` ainda fala frequência/minutos -> alinhar no PR4. Desmarcar com valor 0 não existe. `hydrateRhythm` descarta `lastShieldAt` (pré-existente).
 - **PR4, jornal LV3:** BLOQUEADO pela compliance (CVV 188). Só com o OK do dono e o parecer.
 - **Sugestões de fim de semana:** o dono ainda não aprovou as 8 sugestões, nem o mapeamento de categoria por chip, nem o toast "Agora você está no LV{n}." (que está fora do COPY-v2).
