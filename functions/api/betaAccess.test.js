@@ -37,9 +37,9 @@ describe('allowlist BETA_EMAILS', () => {
     expect(betaAllows(env, 'b.eto@empresa.com')).toBe(false);
     expect(betaAllows(env, 'beto+x@empresa.com')).toBe(false);
   });
-  it('flag off e lista vazia: aberto; flag off e lista: só IA; flag on: tudo', () => {
+  it('flag off: aberto (com ou sem lista); flag on: tudo', () => {
     expect(betaRuleApplies({}, 'ai')).toBe(false);
-    expect(betaRuleApplies({ BETA_EMAILS: 'a@b.c' }, 'ai')).toBe(true);
+    expect(betaRuleApplies({ BETA_EMAILS: 'a@b.c' }, 'ai')).toBe(false); // lançamento público: lista não fecha a IA
     expect(betaRuleApplies({ BETA_EMAILS: 'a@b.c' }, 'core')).toBe(false);
     expect(betaRuleApplies({ BETA_CLOSED: 'true' }, 'core')).toBe(true);
   });
@@ -48,9 +48,14 @@ describe('allowlist BETA_EMAILS', () => {
     expect(betaGate({ OPEN_TEST_OFF: '1', BETA_CLOSED: '1' }, { ok: true, email: 'a@b.c' }, 'core')).not.toBeNull();
     expect(betaGate({ OPEN_TEST_OFF: '1', BETA_CLOSED: '1', BETA_EMAILS: 'a@b.c' }, { ok: true, email: 'A@B.C' }, 'core')).toBeNull();
   });
-  it('Q8: e-mail fora da lista → 403 beta-closed no portão de IA (antes de qualquer cota)', async () => {
+  it('lançamento público: sem BETA_CLOSED, e-mail fora da lista usa a IA', async () => {
+    const r = await guardAiRequest(reqIp('1.1.1.1'), { OPEN_TEST_OFF: '1', DIGIAPP_SAVES: kvFalso(), BETA_EMAILS: 'convidada@x.com' }, 'chat', 'abcdefgh12345678', 1, null, { ok: true, email: 'publico@x.com' });
+    expect(r.ok).toBe(true);
+  });
+
+  it('Q8: BETA_CLOSED + e-mail fora da lista → 403 beta-closed no portão de IA (antes de qualquer cota)', async () => {
     const kv = kvFalso();
-    const env = { OPEN_TEST_OFF: '1', DIGIAPP_SAVES: kv, BETA_EMAILS: 'convidada@x.com' };
+    const env = { OPEN_TEST_OFF: '1', BETA_CLOSED: '1', DIGIAPP_SAVES: kv, BETA_EMAILS: 'convidada@x.com' };
     const preAuth = { ok: true, email: 'intrusa@x.com' };
     const r = await guardAiRequest(reqIp('1.1.1.1'), env, 'chat', 'abcdefgh12345678', 1, null, preAuth);
     expect(r).toMatchObject({ ok: false, status: 403, reason: 'beta-closed' });

@@ -691,7 +691,7 @@ Espelho servidor de `src/types/categories.ts`: `CATEGORIES`, `LEGACY_CATEGORY_MA
 **Régua:** `functions/api/killSwitch.test.js`, `functions/api/config.test.js`. **Operação:** [`docs/BETA-CONTINGENCIA.md`](../../BETA-CONTINGENCIA.md) §0.
 
 ### `functions/api/_betaAccess.js` (release/beta-1, 11/10/2026)
-**Dono de:** o acesso do beta fechado — `parseBetaEmails`, `betaRuleApplies`, `betaAllows`, `betaGate`, `BETA_CLOSED_MESSAGE`. `BETA_EMAILS` (secret, e-mails normalizados) e `BETA_CLOSED` (flag). Flag ligada: fora da lista não acessa save, IA nem compra (403 `beta-closed`); flag desligada: só IA exige a lista (se houver). Fail-closed sem e-mail verificado.
+**Dono de:** o acesso do beta fechado — `parseBetaEmails`, `betaRuleApplies`, `betaAllows`, `betaGate`, `BETA_CLOSED_MESSAGE`. `BETA_EMAILS` (secret, e-mails normalizados) e `BETA_CLOSED` (flag). Flag ligada: fora da lista não acessa save, IA nem compra (403 `beta-closed`); flag desligada: aberto a todos, IA inclusive (lançamento público 07/12/2026; a lista vale só p/ beta-full). Fail-closed sem e-mail verificado.
 **Chamado por:** `_auth.js` › `authorizeSaveAccess` (TODA rota por saveId, gate S1), `_aiGuard.js` (IA), `save.js`, `billing.js`, `subscribe.js`/`fcm-subscribe.js` (`isBetaClosed`). Comparação por `canonBetaEmail` (Gmail sem ponto/+tag). **Régua:** `functions/api/betaAccess.test.js`, `functions/api/betaClosed.routes.test.js`.
 
 ### `functions/api/_chroma.js` e `functions/api/_png.js` (14/10/2026, §48)
@@ -1031,3 +1031,6 @@ Ids dos elementos do Drive por degrau (`DRIVE_BASE` 20, `DRIVE_DUPLOS` 190, `DRI
 
 ### `functions/api/_habitValores.js`
 **Dono de:** o espelho no servidor de `sanitizeValores` (`src/utils/habitRhythm.ts`, SPEC-v5 §3b). `save.js` passa `habitRhythms` por `clampHabitValores(rhythms, nowMs)`: só `valores` de cada ritmo na forma (chave `toDateString` real e não futura, inteiro 0..`VALOR_MAX`, as últimas `VALORES_MAX`); nunca recusa o save. Paridade em `habitValores.parity.test.js`.
+
+### `functions/api/_diaAtipico.js`
+**Dono de:** o espelho no servidor de `src/utils/diaAtipico.ts` (SPEC-v5 §4.4). `save.js` passa `state.diaAtipico` por `clampDiaAtipico(raw, nowMs)`: só a forma e os limites; nunca recusa o save. Exports: `DIA_ATIPICO_MAX`, `DIA_ATIPICO_POR_SEMANA`, `semanaDe`, `clampDiaAtipico`.

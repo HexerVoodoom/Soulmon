@@ -1958,10 +1958,18 @@ export default function App() {
   /** A barrinha do topo (Mapa e prédios): os mesmos corações e energia do HUD do companheiro (`healthPoints`, `settleEnergy`) e as 3 moedas. */
   const topBarEnergy = settleEnergy(gameState, tickTime(gameState, Date.now())).energyPoints ?? 0;
   const topBarMaxEnergy = maxEnergyOf(gameState);
+  /** Abre o modal de Créditos (linha do menu da nav). Identidade estável em
+   *  vez de lambda inline na prop — mesma disciplina do CompanionHUD. */
+  const openCredits = useCallback(() => {
+    if (demo) { refuseDemo(); return; }
+    setCreditsOpen(true);
+  }, [demo, refuseDemo]);
+
   const topBarData = useMemo<TopStatusBarData>(() => ({
     language, energy: topBarEnergy, maxEnergy: topBarMaxEnergy,
     bits: gameState.gamePoints ?? 0, emblems: gameState.emblems ?? 0, credits: gameState.credits ?? 0,
-  }), [language, topBarEnergy, topBarMaxEnergy, gameState.gamePoints, gameState.emblems, gameState.credits]);
+    onBuyCredits: openCredits,
+  }), [language, topBarEnergy, topBarMaxEnergy, gameState.gamePoints, gameState.emblems, gameState.credits, openCredits]);
   /** A `AreaView` informa se há ATIVIDADE rodando (jogo/duelo/Torneio); `undefined` = não sabemos (portão da carta "Elemento novo" cai no palpite da área inteira). */
   const [areaAtividade, setAreaAtividade] = useState<boolean | undefined>(undefined);
   // J1 (rodada 7): o chunk das áreas (e a folha de jogar) sobe em tempo ocioso — o toque não espera a rede.
@@ -3473,13 +3481,6 @@ export default function App() {
 
   const toggleHabitRef = useRef(handleToggleActivityCompletion);
   toggleHabitRef.current = handleToggleActivityCompletion;
-
-  /** Abre o modal de Créditos (linha do menu da nav). Identidade estável em
-   *  vez de lambda inline na prop — mesma disciplina do CompanionHUD. */
-  const openCredits = useCallback(() => {
-    if (demo) { refuseDemo(); return; }
-    setCreditsOpen(true);
-  }, [demo, refuseDemo]);
 
   const handleEditActivity = useCallback((activityId: string) => {
     setEditingActivity(activityId);
@@ -9035,6 +9036,7 @@ export default function App() {
               credits={gameState.credits ?? 0}
               energy={topBarData.energy}
               maxEnergy={topBarData.maxEnergy}
+              onBuyCredits={topBarData.onBuyCredits}
             />
             </Suspense>
           )}
