@@ -2262,5 +2262,7 @@
  "Slow##survey": "動作が遅い",
  "Not enough to do": "やることが少ない",
  "Too demanding": "負担が大きい",
- "Price##survey": "価格"
+ "Price##survey": "価格",
+ "I am {n} or older": "{n}歳以上です",
+ "Confirm you are {n} or older to continue.": "続けるには、{n}歳以上であることを確認してください。"
 }
