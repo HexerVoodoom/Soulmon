@@ -2,7 +2,7 @@
  * SIMULAÇÃO DE TAXA DE VITÓRIA POR MODO (dono, 28/10/2026: "as batalhas estão fáceis, principalmente as SEGUIDAS").
  *
  * Mede, com as MESMAS funções que o jogo joga (`playSequence`/`simulateDungeonRunV3` e `simulateRogueCombat`), a taxa de vitória das
- * lutas seguidas: Masmorra/Fenda (andar a andar, cura do ofício entre andares) e Calabouço (24 passos, vida contínua). Determinística
+ * lutas seguidas: Masmorra/Fenda (andar a andar, cura do ofício entre andares) e Calabouço (15 passos: 12 sem combate + 3 chefes, vida contínua). Determinística
  * (semente = índice da corrida; `Math.random` proibido). Amostra: 15 níveis da régua × 4 builds × 7 famílias × 2 jogadores
  * (sem bônus e "equipado", bônus no teto de 5%). Imprime a tabela; as faixas travam a calibração (meta do dono: ~60-70% nas
  * sequências típicas, sem tornar o início impossível). Recalibrar = mudar `DUNGEON_FLOOR_GROWTH`/`DUNGEON_CURA_ANDAR`/`ROGUE_FOE_GROWTH`, nunca a faixa.
@@ -16,7 +16,7 @@ import { SPECIAL_FAMILIES, type SpecialFamily } from './combate/specials';
 import { COMBAT_BONUS_CAP } from './combate/bonus';
 import { mulberry32 } from './combate/rng';
 import {
-  BONUS_KINDS, ROGUE_MAX_STEPS, ROGUE_PER_FLOOR, applyBonus, emptyRun, isForcedCombat, pathsFor, resolveStep, simulateRogueCombat, floorOf,
+  BONUS_KINDS, ROGUE_MAX_STEPS, ROGUE_PER_FLOOR, applyBonus, emptyRun, pathsFor, resolveStep, simulateRogueCombat, floorOf,
 } from './rogueDungeon';
 import type { RogueRun } from './rogueDungeon';
 
@@ -54,7 +54,7 @@ export function medirMasmorra(n = RUNS) {
 }
 
 // ── Calabouço ───────────────────────────────────────────────────────────────
-/** Política do jogador: caminho escolhido ao acaso entre os oferecidos; fora de combate acerta `pNaoCombate`; bônus ao acaso. */
+/** Política do jogador: caminho escolhido ao acaso entre os oferecidos; fora de combate acerta `pNaoCombate` (SUPOSIÇÃO não medida: 12 dos 15 passos são puzzle/minigame/mente; errar passo sem combate só gasta o passo, então a faixa de incursões completas depende só dos 3 chefes); bônus ao acaso. */
 export function medirCalabouco(n = RUNS, pNaoCombate = 0.75) {
   let completos = 0;
   const andarFim = [0, 0, 0, 0]; // quantos terminaram o andar 1..3
@@ -70,7 +70,6 @@ export function medirCalabouco(n = RUNS, pNaoCombate = 0.75) {
       let victory: boolean; let hpLeft: number | undefined;
       if (kind === 'combat') { const r = simulateRogueCombat(run, run.step, combatant); victory = r.won; hpLeft = r.hpLeft; }
       else victory = rng() < pNaoCombate;
-      void isForcedCombat;
       run = resolveStep(run, kind, victory, hpLeft);
       if (run.hpAt !== undefined) run = { ...run, step: run.step + 1, over: true }; // §239: mede a incursão sem nenhuma derrota (a derrota agora espera e continua)
       if (run.bonusPending) run = applyBonus(run, BONUS_KINDS[Math.floor(rng() * BONUS_KINDS.length)]);
