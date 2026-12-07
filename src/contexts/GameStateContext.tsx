@@ -2293,6 +2293,27 @@ export function GameStateProvider({ children }: { children: ReactNode }) {
   const montado = useRef(true);
   useEffect(() => { montado.current = true; return () => { montado.current = false; }; }, []);
 
+  // D-23: troca de conta (A → B) sem recarregar. Antes o autosave seguia com o `saveId` de A até a próxima abertura
+  // (403 em save/entitlements/billing). Agora reconcilia na hora: suspende o POST, `reconcileSaveId` troca a identidade
+  // sem subir o estado de A, e o reload traz o estado da conta B.
+  useEffect(() => {
+    let off = () => {};
+    let vivo = true;
+    void import('../utils/auth').then(({ subscribeAuthState, getCurrentEmail }) => {
+      if (!vivo) return;
+      off = subscribeAuthState(() => { void (async () => {
+        const email = (await getCurrentEmail())?.trim().toLowerCase();
+        const anterior = readLocal(STORAGE_KEYS.USER_EMAIL);
+        if (!email || !anterior || email === anterior) return;
+        reconciliando.current = true;
+        const { reconcileSaveId } = await import('../utils/cloudSave');
+        const r = await reconcileSaveId(email, estadoRef.current);
+        if (r.estado === 'adotado') window.location.reload();
+      })(); });
+    });
+    return () => { vivo = false; off(); };
+  }, []);
+
   // Migração "hábito do catálogo = todo dia" (§295): precisa do catálogo, que mora fora do chunk de entrada (`catalogoCarga.ts`).
   // Roda quando o índice chega (e a cada save carregado que traga hábito do catálogo); idempotente: sem mudança devolve o MESMO estado.
   const temCatalogId = (gameState.activities ?? []).some((a: { catalogId?: unknown }) => !!a.catalogId);

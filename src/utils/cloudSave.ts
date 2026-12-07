@@ -23,6 +23,7 @@ import { resolveLanguage } from './i18n';
 import { lerRevisao, gravarRevisao, esquecerRevisao } from './saveRevision';
 import { publicarEarlyAccess } from './earlyAccess';
 import { publicarNatal } from './natal';
+import { limparEstadoLocalDaConta } from './sessionReset';
 
 export { lerRevisao, gravarRevisao, esquecerRevisao };
 
@@ -833,6 +834,28 @@ export async function reconcileSaveId(
   }
 
   const anterior = atual ?? '';
+
+  // D-23 (07/12/2026): TROCA DE CONTA (A → B). O local é de A: nunca sobe para B nem se mistura com B — nem pelo
+  // "migrar" (B vazia) nem pela guarda de regressão (B sem progresso). O local de A vai para o anel; B vem da nuvem,
+  // ou começa do zero (estado da conta limpo, como no logout). Sem cópia no anel, nada é trocado.
+  const emailAnterior = readLocal(STORAGE_KEYS.USER_EMAIL);
+  if (emailAnterior && emailAnterior !== norm) {
+    if (saveTemProgresso(estadoLocal)
+      && !empurrarNoAnel({ saveId: anterior, salvoEm: new Date().toISOString(), motivo: 'troca-de-conta', state: estadoLocal })) {
+      return { estado: 'storage', saveId: derivado };
+    }
+    if (naNuvem.estado === 'encontrado') {
+      if (adoptCloudSave(derivado, naNuvem.state, norm, { semCopia: true, revision: naNuvem.revision }) !== 'ok') {
+        return { estado: 'storage', saveId: derivado };
+      }
+    } else {
+      limparEstadoLocalDaConta();
+      if (!writeLocal(STORAGE_KEYS.SAVE_ID, derivado)) return { estado: 'storage', saveId: derivado };
+      writeLocal(STORAGE_KEYS.USER_EMAIL, norm);
+    }
+    writeLocal(RECONCILE_KEYS.PREVIOUS_SAVE_ID, anterior, { silent: true });
+    return { estado: 'adotado', saveId: derivado, anterior };
+  }
 
   // GUARDA DE REGRESSÃO (incidente 17/11/2026): a chave derivada tem um save SEM progresso e o local TEM → o LOCAL vence
   // (identidade reapontada, sobe com a revisão da nuvem como base). Adotar o vazio apagava o progresso real. A cópia do
