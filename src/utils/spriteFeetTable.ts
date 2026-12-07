@@ -126,7 +126,7 @@ export const SPRITE_FEET_TABLE: Readonly<Record<string, number>> = {
   'dream-tide-pool': 990,
   'dream-treetop-nest': 990,
   'dream-warm-blanket': 990,
-  'dream-whale-sky': 990,
+  'dream-whale-sky': 833,
   'dream-window-sun': 990,
   'duelo-oponente-1': 953,
   'duelo-oponente-2': 969,
