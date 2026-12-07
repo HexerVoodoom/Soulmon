@@ -84,6 +84,7 @@ import {
 } from '../utils/playerDay';
 import type { Schedule, HabitAnchor, Effort, TaskStatus } from '../types/taskModel';
 import type { HabitRhythm } from '../utils/habitRhythm';
+import { sanitizeDiaAtipico, type DiaAtipico } from '../utils/diaAtipico';
 import type { RestState } from '../utils/restWindow';
 import { createRestState, MAX_NIGHTS } from '../utils/restWindow';
 import type { NightmareState } from '../utils/nightmares';
@@ -1016,6 +1017,8 @@ export interface GameState {
    * contador que zera para persistir.
    */
   nightmares?: NightmareState;
+  /** Dia atípico (SPEC-v5 §4.4, `utils/diaAtipico.ts`): uma entrada por uso; contadores derivados. Ausente = []. O cliente grava a partir do PR5. */
+  diaAtipico?: DiaAtipico[];
   /**
    * Brincar (utils/petNeeds.ts): a data da última brincadeira e o buff de Bits
    * do próximo minijogo. NUNCA pode ser lido por dia perfeito, HP ou evolução —
@@ -1867,6 +1870,7 @@ function hydrateSave(rawState: Partial<GameState>): GameState {
         crossings: normalizeCrossings(loadedState.crossings),
         // Caderno: lixo é descartado, teto de 120 × 2000 (`normalizeEntries`); nunca derruba o load.
         caderno: normalizeEntries(loadedState.caderno),
+        diaAtipico: sanitizeDiaAtipico(loadedState.diaAtipico, Date.now()),
         agenda: normalizeAgenda(loadedState.agenda),
         agendaSeeded: loadedState.agendaSeeded === true ? true : undefined,
         // Molduras: lixo é descartado (`utils/frames.ts`), nunca derruba o load; save antigo entra vazio / sem moldura.
