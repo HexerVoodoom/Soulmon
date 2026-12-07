@@ -42,6 +42,9 @@ for (const id of ids) {
   // Destaque do texto pequeno (ex.: "MISSÃO 0/4"): o acento, se lê (>= 4,5:1) sobre o fundo da skin; senão a tinta.
   const destaque = contraste(p.accent, p.scrim) >= 4.5 && contraste(p.accent, p.surface) >= 4.5 ? p.accent : p.ink;
   const abaInk = await tintaDaAba(dir, p);
+  // Layout próprio da skin (D-73b), escrito à mão em scripts/skins-home-layout/<id>.css e anexado ao CSS gerado.
+  const arqLayout = join(raiz, 'scripts/skins-home-layout', `${id}.css`);
+  const layout = existsSync(arqLayout) ? readFileSync(arqLayout, 'utf8') : '';
   const linhas = Object.entries(PECAS).map(([v, arq]) => `  --hs-${v}: url('../../assets/skins-home/${pasta}/${arq}.webp');`);
   const css = `/* GERADO por scripts/gerar-skins-home.mjs: não editar à mão. */
 :root[data-home-skin="${id}"] {
@@ -52,7 +55,7 @@ ${linhas.join('\n')}
   --hs-icone-vis: ${COM_ICONE_EMBUTIDO.has(id) ? 'hidden' : 'visible'};
   --hs-mais-cor: ${COM_ICONE_EMBUTIDO.has(id) ? 'transparent' : 'var(--hs-accent)'}; /* o "+" é texto: a arte da Cobre já o traz */
 }
-` + (existsSync(join('scripts/skins-home-layout', `${id}.css`)) ? readFileSync(join('scripts/skins-home-layout', `${id}.css`), 'utf8') : ''); // layout próprio da skin (D-73b): à mão em scripts/skins-home-layout/<id>.css
+` + layout;
   const alvo = join(saida, `${id}.css`);
   if (!existsSync(alvo) || readFileSync(alvo, 'utf8') !== css) writeFileSync(alvo, css);
 }
