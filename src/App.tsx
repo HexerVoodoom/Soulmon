@@ -11170,8 +11170,11 @@ export default function App() {
             const agora = new Date();
             const alvo = catalogLevelInviteCandidate.activity;
             const sobe = catalogLevelInviteCandidate.suggestion === 'up';
+            // A meta de passos do nível novo PROPÕE o stepGoal (aceitar o convite é o aceite); nunca baixa uma meta maior da pessoa (SPEC-v5 §2).
+            const metaNova = sobe ? catalogLevelInviteCandidate.item?.levels[Math.min(3, nivelDe(alvo) + 1) - 1]?.meta : undefined;
             return {
               ...prev,
+              ...(metaNova?.tipo === 'passos' && metaNova.valor > sanitizeStepGoal(prev.stepGoal) ? { stepGoal: sanitizeStepGoal(metaNova.valor) } : {}),
               lastCatalogLevelInviteDayKey: hoje,
               activities: (prev.activities ?? []).map((a: any) => a.id !== alvo.id ? a
                 : sobe ? { ...a, ...subirNivel(a, escolha, agora), catalogLevelDeclinedAt: undefined }

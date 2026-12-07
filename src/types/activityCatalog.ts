@@ -96,7 +96,16 @@ export interface CatalogLevelSpec {
   label: { pt: string; en: string };
   target: { pt: string; en: string };
   effort: Effort;
+  /** Meta do nível (SPEC-v5 §2): só onde o nível sobe um número; sem ela o nível muda só a frequência (`defaultSchedule`). */
+  meta?: MetaNivel;
   defaultSchedule: Schedule;
+}
+
+/** passos = contador; min = duração; qtd = quantidade (com `unidade`); campos = campos do jornal. */
+export interface MetaNivel {
+  tipo: 'passos' | 'min' | 'qtd' | 'campos';
+  valor: number;
+  unidade?: { pt: string; en: string };
 }
 
 export interface CatalogItem {

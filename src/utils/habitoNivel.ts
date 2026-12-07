@@ -6,6 +6,7 @@
  * "Agora não" adia o convite (`nivelAdiadoAte`, dayKey) por `REPERGUNTAR_DIAS`. Funções PURAS: o relógio entra por parâmetro.
  */
 import { dayKeyOf, dayKeyToDate } from './habitRhythm';
+import type { MetaNivel } from '../types/activityCatalog';
 
 export const NIVEL_MAX = 3;
 /** Depois de "Agora não", só reperguntar passado este tanto de dias (dono, 02/12/2026). */
@@ -32,6 +33,7 @@ export interface ComNivel {
   levelPassos?: PassoNivel[];
   nivelAdiadoAte?: string;
   catalogLevelSetAt?: string;
+  catalogId?: string;
 }
 
 export type ContagemAtributos = Partial<Record<AtributoNivel, number>>;
@@ -159,4 +161,12 @@ export function textoDoNivel(a: ComNivel, pt: boolean, alvo?: string): { itens: 
   const obs = passoAtual(a)?.obs;
   if (itens.length) return { itens, linha: pt ? 'Esta tarefa está com:' : 'This task has:', obs };
   return { itens, linha: alvo ? `LV${n}: ${alvo}.` : (pt ? `Esta tarefa está no nível ${n}.` : `This task is at level ${n}.`), obs };
+}
+
+/** "LV2 · 5.000 passos" (SPEC-v5 §2/§8 `nivel.meta`); sem meta, só "LV2". */
+export function textoMetaNivel(n: number, meta: MetaNivel | undefined, pt: boolean): string {
+  if (!meta) return `LV${n}`;
+  const un = meta.tipo === 'passos' ? (pt ? 'passos' : 'steps') : meta.tipo === 'min' ? 'min'
+    : meta.tipo === 'campos' ? (pt ? 'campos' : 'fields') : meta.unidade ? (pt ? meta.unidade.pt : meta.unidade.en) : '';
+  return `LV${n} · ${meta.valor.toLocaleString(pt ? 'pt-BR' : 'en-US')}${un ? ` ${un}` : ''}`;
 }

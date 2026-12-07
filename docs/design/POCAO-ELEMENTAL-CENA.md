@@ -28,3 +28,6 @@ Aplicado: "Cancelar" durante a espera (desiste sem gastar a poção; a arte já 
 3. Falha sem a palavra "arte": "A nova forma não ficou pronta desta vez. A poção continua com você."
 4. Cancelar na espera: nada é consumido e a mochila reabre (a poção volta ao alcance).
 5. Sair e voltar ao app na espera: a cena fica; se a suspensão/rede derrubar o pedido (erro transitório), o app espera voltar a ficar visível e pede de novo (até 3 vezes, dentro dos 7 min; `pedirPocaoComRetomada`). Se o app for MORTO pelo sistema, a cena se perde e a poção continua com você. Cada tentativa tem uma ficha: cancelar ou reabrir invalida a velha (resultado atrasado só guarda a arte no acervo).
+
+## D-11 (07/12/2026): régua do pop-up central
+`ConfirmDialog.pocao.render.test.tsx` trava `data-placement="center"`, o título com o elemento e Cancelar sem consumo. Captura 360x800: `docs/capturas/d11-pocao-confirm-central-360.jpg`.
