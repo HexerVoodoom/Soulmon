@@ -9,8 +9,8 @@
 //   · `BETA_CLOSED`  (var/secret, `1`/`true`/…) — beta FECHADO: quem não está na
 //     lista loga, mas NÃO acessa save, IA nem compra (403 `beta-closed`); o app
 //     mostra a tela "beta fechado" com a identidade do Soulmon.
-//   · Flag desligada: só as rotas de IA exigem a lista (quando ela existe). Sem
-//     lista e sem flag: aberto (comportamento anterior).
+//   · Flag desligada: aberto para todos, IA inclusive (lançamento público na Play,
+//     07/12/2026). A lista segue valendo só para o beta-full (`_betaFull.js`).
 //
 // FAIL-CLOSED: com a regra ligada e sem e-mail verificado (login desligado,
 // token inválido), recusa — não dá para provar que a pessoa está na lista.
@@ -69,9 +69,9 @@ export const isBetaClosed = env => flagOn(env?.BETA_CLOSED);
  * A regra vale para esta rota?
  * @param {'ai'|'core'} tipo  `ai` = chat/sprite/transcrição/sugestões; `core` = save/compra/resto.
  */
+// eslint-disable-next-line no-unused-vars -- `tipo` mantido na assinatura dos chamadores
 export function betaRuleApplies(env, tipo) {
-  if (isBetaClosed(env)) return true;
-  return tipo === 'ai' && parseBetaEmails(env?.BETA_EMAILS).length > 0;
+  return isBetaClosed(env);
 }
 
 /** O e-mail (já verificado pelo token) está na lista? */
