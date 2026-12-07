@@ -50,8 +50,8 @@ export const cartasLocais = (): MailItem[] => salvas().map(({ mid, at, n, read }
 export const marcarCartaLocalLida = (mid: string) => gravarCartas(salvas().map(c => (c.mid === mid ? { ...c, read: true } : c)));
 export const apagarCartaLocal = (mid: string) => gravarCartas(salvas().filter(c => c.mid !== mid));
 
-/** D-31: desbloqueio confirmado; o ritual fica pendente até ele abrir (`ritualIniciado`). */
+/** D-31: desbloqueio confirmado; o ritual fica pendente até ele TERMINAR (`ritualConcluido`). */
 export const ritualPendente = () => writeFlag(STORAGE_KEYS.RITUAL_PENDENTE, true);
-export const ritualIniciado = () => writeFlag(STORAGE_KEYS.RITUAL_PENDENTE, false);
-/** Boot: o app fechou com o pop-up aberto. Quem abre o ritual chama `ritualIniciado` (roda uma vez só). */
+export const ritualConcluido = () => writeFlag(STORAGE_KEYS.RITUAL_PENDENTE, false);
+/** Boot: ritual não terminou (app fechou no meio ou o jogador cancelou) → roda de novo. */
 export const haRitualPendente = () => readFlag(STORAGE_KEYS.RITUAL_PENDENTE);
