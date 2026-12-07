@@ -2127,6 +2127,12 @@ Cadeado dos prédios trancados por Vínculo (Tarefa A, 07/10/2026): `LockGlyph` 
 **Chamado por:** `src/App.tsx` (lazy, estado `strollNow`).
 **Régua:** a conta é testada em `src/utils/strollNow.test.ts`; a cena em `src/components/StrollScene.render.test.tsx`.
 
+### `src/components/WeekendInviteModal.tsx`
+**Dono de:** o pop-up do 1º sábado (06/12/2026), intersticial `weekendInvite`: "Hoje é fim de semana. Quer criar tarefas para os fins de semana?", "Criar tarefas" / "Agora não" do mesmo tamanho, sem X.
+**Exports:** `WeekendInviteModal`, `WeekendInviteModalProps`.
+**Chamado por:** `src/App.tsx` (aceitar abre o `CreateModal` com `presetWeekDays`).
+**Régua:** `src/components/weekendInvite.render.test.tsx`.
+
 ### `src/components/StepsInviteModal.tsx`
 **Dono de:** o convite curto da contagem de passos (REGISTRO §283), intersticial `stepsInvite` da fila central: pergunta sim/não do MESMO peso, meta escolhível, sem X.
 **Exports:** `StepsInviteModal`, `StepsInviteModalProps`.
