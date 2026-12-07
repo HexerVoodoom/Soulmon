@@ -18,10 +18,9 @@
 | #1606 | PR5 dia atípico no cliente: `DiaAtipicoModal` (fila `diaAtipico`), proteção na virada (ileso e `poupou` sem gastar escudo, `protectDaySemGastar`), `pts` no medidor sob o teto, lembrete de dormir web trocado pela pergunta (silencioso, `diaAtipicoCopy`), usos em Configurações |
 
 ## Pendências reais
-- **PR5b, comida neutra do dia atípico:** item novo sem categoria e sem atributo (SPEC-v5 §4.3) = arte (fila `docs/ASSETS-A-GERAR.md`), nome, inventário e chave aceita pelo servidor. Não iniciado.
+- **PR5b, comida neutra do dia atípico (BACKLOG, 07/12):** item novo sem categoria e sem atributo (SPEC-v5 §4.3) = arte (fila `docs/ASSETS-A-GERAR.md`), nome, inventário e chave aceita pelo servidor. Não iniciado.
 - **Push do dia atípico no worker/alarme nativo:** hoje só o poll web troca o lembrete pela pergunta; o worker não sabe o que foi marcado e é deploy manual.
 - **Delta de crédito:** o servidor não limita `evolutionPoints`/`foodInventory` em nenhum caminho (pendência de economia, corpo do #1599).
-- **Dia atípico depois da meia-noite:** o pop-up só abre do lembrete de dormir até 23:59 (dia LOCAL, `playerDayIso(d, undefined)`, a mesma chave da virada). Quem abre de madrugada não vê; decisão de engenharia, rever com o dono se fizer falta.
 - `proposito-refletir-valores` e `criatividade-escrita-livre`: `target` ainda fala frequência/minutos -> alinhar no PR4. Desmarcar com valor 0 não existe. `hydrateRhythm` descarta `lastShieldAt` (pré-existente).
 - **PR4, jornal LV3:** BLOQUEADO pela compliance (CVV 188). Só com o OK do dono e o parecer.
 - **Sugestões de fim de semana:** o dono ainda não aprovou as 8 sugestões, nem o mapeamento de categoria por chip, nem o toast "Agora você está no LV{n}." (que está fora do COPY-v2).
@@ -32,6 +31,7 @@
 - Textos: só `tx('pt','en')` com literais (contrato `i18nKeys`). Campo de catálogo PT/EN usa `pick(item, 'campo')`. Nos testes, `setTxLanguage(language)` antes de renderizar.
 - CSS só em `src/index.css`, e tamanho de fonte nunca inline (`ds.regua`).
 - Tarefa derivada do Stroll: id com prefixo `stroll:`. Concluir passa por `concluirPasseio`, nunca por `setHoldDone`.
+- Dia atípico: o pop-up abre SÓ do lembrete de dormir até 23:59 (dia LOCAL, `playerDayIso(d, undefined)`, a mesma chave da virada); de madrugada ou na manhã seguinte não abre. Decisão do DONO, 07/12/2026.
 - Dia atípico: "ileso" NÃO zera perda de corações (linha vermelha #17 da virada: nenhum perdão novo sem a decisão D4); só protege os hábitos.
 - Convite de nível: no máximo 1 por dia, com janela de 21 dias para subir e de 7 dias para descer. Dia perdoado (escudo ou ausência) não conta.
 - Sem force-push: cada rebase vira uma branch nova e um PR novo. Conflito no REGISTRO: manter as duas entradas. Ao editar arquivo por script no Windows, manter LF (CRLF quebra contratos que leem a fonte).
