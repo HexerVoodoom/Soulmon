@@ -9,10 +9,11 @@
  * na nuvem do próprio titular. NUNCA entram em payload de IA/chat, telemetria, métricas, perfil
  * público ou guilda — há contrato (`cadernoSensivel.contract.test.ts`).
  */
-export type CadernoFormato = 'tres-coisas' | 'gratidao' | 'aprendi' | 'importa' | 'livre';
+export type CadernoFormato = 'tres-coisas' | 'gratidao' | 'aprendi' | 'importa' | 'livre' | 'plano';
 /** Os 4 cards da grade (`importa` entrou em 23/11/2026, aditivo: save antigo segue valendo); a escrita livre fica fora, num botão largo. */
 export const CADERNO_CARDS: readonly CadernoFormato[] = ['tres-coisas', 'gratidao', 'aprendi', 'importa'];
-export const CADERNO_FORMATOS: readonly CadernoFormato[] = [...CADERNO_CARDS, 'livre'];
+/** `plano` (06/12/2026) fica fora da grade: só abre pelo hábito "Planejar o dia". */
+export const CADERNO_FORMATOS: readonly CadernoFormato[] = [...CADERNO_CARDS, 'livre', 'plano'];
 
 /** Teto de texto por entrada e de entradas guardadas — só higiene de storage. */
 export const MAX_CHARS = 2000;
