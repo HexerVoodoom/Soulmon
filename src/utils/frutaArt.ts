@@ -6,4 +6,4 @@ import cerejeira from '../assets/soulmon/plantio/fruit-cerejeira.png';
 import cacto from '../assets/soulmon/plantio/fruit-cacto.png';
 import type { PlantSpecies } from './plantSpecies';
 
-export const FRUTA_DA_ESPECIE: Record<PlantSpecies, string> = { abobora, pinheiro, cerejeira, cacto };
+export const FRUIT_ART: Record<PlantSpecies, string> = { abobora, pinheiro, cerejeira, cacto };

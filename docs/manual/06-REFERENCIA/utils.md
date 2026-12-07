@@ -4646,8 +4646,9 @@ O CORPO da reconciliação, fora do chunk de entrada (orçamento de bytes): `rec
 **Chamado por:** `src/components/guild/GroveFolha.tsx`, `src/components/guild/PlantioVisor.tsx`, `src/utils/claApi.ts`, `src/utils/claCredit.ts`, `src/contexts/GameStateContext.tsx`, `src/App.tsx`. **Régua:** `src/utils/bosqueArvores.test.ts`, `src/utils/claCredit.test.ts`.
 
 ### `src/utils/frutaArt.ts` (07/12/2026, D-53)
-**Dono de:** `FRUTA_DA_ESPECIE` — a arte do fruto de cada espécie do Plantio (`plantio/fruit-<especie>.png`). Fora do `plantSpecies.ts` para não levar PNG ao chunk de entrada.
+**Dono de:** `FRUIT_ART` — a arte do fruto de cada espécie do Plantio (`plantio/fruit-<especie>.png`). Fora do `plantSpecies.ts` para não levar PNG ao chunk de entrada.
 **Chamado por:** ainda ninguém; o modal de plantio da Lila (D-53) vai consumir.
+**Régua:** `src/utils/frutaArt.test.ts`.
 
 ### `src/utils/focusKey.ts` · `src/utils/focusDescent.ts` (beta3 F1)
 **Dono de:** a chave do foco e a descida em background. `src/utils/focusKey.ts` — `hasFocusKey`/`grantFocusKey` sobre `focusKeyDay` do save (dia do jogador, leitura tolerante); concluir o "Prepare to Focus" (etapa 1 da Oficina do Foco; o antigo prédio `exploracao.preparar` migra para `forja.oficina` (ex-`exploracao.oficina`, #187), N8) dá a chave que libera a etapa 2. `src/utils/focusDescent.ts` — `startFocusDescent`/`focusDescentRefusal`: com o timer de foco rodando, só ABRE o `dungeonAway`; a conta e o retorno são os de sempre.
