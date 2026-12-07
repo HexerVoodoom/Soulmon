@@ -95,6 +95,31 @@ export interface HabitRhythm {
    * (o que não cobra nada de ninguém; só a SEGUNDA passa a esperar 7 dias).
    */
   lastShieldAt?: string;
+  /** SPEC-v5 §3b: valor feito por dia (dayKey -> inteiro 0..VALOR_MAX), até VALORES_MAX dias. Ausente = {}; `done` sem valor = meta
+   *  atingida. Só alimenta a OFERTA de voltar de nível, nunca pontos (autodeclarado). Espelho: `functions/api/_habitValores.js`. */
+  valores?: Record<string, number>;
+}
+
+export const VALORES_MAX = 60;
+export const VALOR_MAX = 99999;
+
+/** Só a forma: dayKey real e não futuro (1 dia de folga), inteiro 0..VALOR_MAX, os VALORES_MAX dias mais recentes. Nunca lança. */
+export function sanitizeValores(raw: unknown, nowMs: number): Record<string, number> {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+  const ok: Array<[string, number, number]> = [];
+  for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
+    const t = Date.parse(k);
+    if (!/^[A-Z][a-z]{2} [A-Z][a-z]{2} \d{2} \d{4}$/.test(k) || Number.isNaN(t) || new Date(t).toDateString() !== k || t > nowMs + 86400000) continue;
+    if (typeof v !== 'number' || !Number.isFinite(v)) continue;
+    ok.push([k, Math.min(VALOR_MAX, Math.max(0, Math.floor(v))), t]);
+  }
+  ok.sort((a, b) => a[2] - b[2]);
+  return Object.fromEntries(ok.slice(-VALORES_MAX).map(([k, v]) => [k, v]));
+}
+
+/** Grava o valor feito no dia (pura). */
+export function registrarValor(rhythm: HabitRhythm, dayKey: string, valor: number, nowMs: number): HabitRhythm {
+  return { ...rhythm, valores: sanitizeValores({ ...rhythm.valores, [dayKey]: valor }, nowMs) };
 }
 
 /** Teto de dayKeys guardados por lista. Ver comentário de `HabitRhythm`. */

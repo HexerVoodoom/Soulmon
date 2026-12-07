@@ -2922,3 +2922,6 @@ Tela de entrada dos combates (Arena, Calabouço, Fenda Sem Fim, Soul Barrage, Fu
 **Exports:** `DreamScene`.
 **Usado por:** `App.tsx` (slot `nightmare` quando o sorteio S48 dá 'dream'; o `GoodDream` fica para o sonho bom legado).
 **Régua:** `src/components/DreamScene.render.test.tsx`.
+
+### `src/components/ValorFeitoModal.tsx`
+**Dono de:** o modal "quanto você fez?" do hábito com meta em número (SPEC-v5 §3b, PR3b), na fila `valorFeito` da `presentationQueue`. Grava o valor do dia em `HabitRhythm.valores` (`src/utils/habitRhythm.ts`); valor abaixo da meta conta para `diasSeguidosAbaixoDaMeta`. Registrado em `docs/FILA-DE-MODAIS.md`.

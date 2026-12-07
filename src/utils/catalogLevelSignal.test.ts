@@ -157,3 +157,27 @@ describe('pickCatalogLevelInviteCandidate', () => {
     expect(pickCatalogLevelInviteCandidate(activities, {}, HOJE, undefined)).toBeNull();
   });
 });
+
+describe('diasSeguidosAbaixoDaMeta com meta (SPEC-v5 §3b, PR3b)', () => {
+  const k = (n: number) => dayKeyOf(dia(n));
+  const feito = (r: HabitRhythm, n: number, v?: number) => {
+    const c = completeHabit(r, k(n));
+    return v === undefined ? c : { ...c, valores: { ...c.valores, [k(n)]: v } };
+  };
+  it('marcado com valor < meta conta como abaixo; 3 oferece', () => {
+    const r = feito(feito(feito(emptyRhythm(), 1, 5), 2, 5), 3, 9);
+    expect(diasSeguidosAbaixoDaMeta(r, HOJE, 10)).toBe(3);
+    expect(diasSeguidosAbaixoDaMeta(r, HOJE)).toBe(0); // sem meta: marcar cumpre
+    expect(catalogLevelSignal({ currentLevel: 3, rhythm: r, now: HOJE, levelSetAt: dia(60).toISOString(), meta: 10 })).toBe('down');
+  });
+  it('valor >= meta no meio zera; done legado sem valor = meta atingida', () => {
+    expect(diasSeguidosAbaixoDaMeta(feito(feito(emptyRhythm(), 1, 5), 2, 10), HOJE, 10)).toBe(1);
+    expect(diasSeguidosAbaixoDaMeta(feito(feito(emptyRhythm(), 1, 5), 2), HOJE, 10)).toBe(1);
+  });
+  it('escudo e ausência seguem perdoados', () => {
+    let r = feito(emptyRhythm(), 1, 2);
+    r = { ...r, shielded: [...r.shielded, k(2)] };
+    r = feito(r, 4, 2);
+    expect(diasSeguidosAbaixoDaMeta(r, HOJE, 10)).toBe(2);
+  });
+});

@@ -35,14 +35,19 @@ const DAY_MS = 24 * 60 * 60 * 1000;
  * Dias DEVIDOS seguidos (de ontem para trás) em que a pessoa NÃO cumpriu — dia `missed` (SPEC-v5 §3). Perdoados, que não contam nem quebram:
  *  - dia protegido por escudo (`shielded`) — contá-lo contra a pessoa anularia a proteção;
  *  - dia sem registro (nem `done`, nem `missed`, nem `shielded`): ausência (o app não sabe se foi um dia ruim ou só não abriu).
- * Um dia `done` interrompe a sequência. "Cumprir" = marcar até o PR3b (valor feito no check); depois, atingir a meta do nível.
+ * "Cumprir" = atingir a `meta` do nível (PR3b): dia `done` com valor registrado < meta conta como abaixo; `done` sem valor (legado)
+ * ou com valor >= meta interrompe. Sem `meta` (hábito só de frequência), marcar cumpre.
  * Teto de 60 dias de busca — nenhum contador deste app cresce sem limite.
  */
-export function diasSeguidosAbaixoDaMeta(rhythm: HabitRhythm, now: Date): number {
+export function diasSeguidosAbaixoDaMeta(rhythm: HabitRhythm, now: Date, meta?: number): number {
   let streak = 0;
   for (let i = 1; i <= 60; i++) {
     const key = dayKeyOf(new Date(now.getTime() - i * DAY_MS));
-    if (rhythm.done.includes(key)) break;
+    if (rhythm.done.includes(key)) {
+      const v = rhythm.valores?.[key];
+      if (meta !== undefined && v !== undefined && v < meta) { streak++; continue; }
+      break;
+    }
     if (rhythm.shielded.includes(key) || !rhythm.missed.includes(key)) continue;
     streak++;
   }
@@ -62,6 +67,8 @@ export interface CatalogLevelSignalInput {
   /** ISO da última vez que a pessoa RECUSOU a oferta de "deixar mais leve"
    *  para este item, ou `undefined` se nunca recusou. */
   lastDownDeclineAt?: string;
+  /** Meta numérica do nível atual (`levels[n].meta.valor`); ausente = marcar cumpre. */
+  meta?: number;
 }
 
 /** `daysAtLevel` a partir de uma data ISO — 0 se ausente (nunca dispara
@@ -82,7 +89,7 @@ function daysSince(iso: string | undefined, now: Date): number {
  * permitida, mesma regra do A6).
  */
 export function catalogLevelSignal(input: CatalogLevelSignalInput): LevelSuggestion {
-  const { currentLevel, optInOnly, rhythm, now, levelSetAt, lastDownDeclineAt } = input;
+  const { currentLevel, optInOnly, rhythm, now, levelSetAt, lastDownDeclineAt, meta } = input;
 
   const ratioUp = constancy(rhythm, now, LEVEL_UP_WINDOW_DAYS).ratio;
   const daysAtLevel = daysSince(levelSetAt, now);
@@ -92,7 +99,7 @@ export function catalogLevelSignal(input: CatalogLevelSignalInput): LevelSuggest
   if (subir === 'up') return 'up';
 
   const ratioDown = constancy(rhythm, now, CONSTANCY_WINDOW_DAYS).ratio;
-  const lowConstancyDays = diasSeguidosAbaixoDaMeta(rhythm, now);
+  const lowConstancyDays = diasSeguidosAbaixoDaMeta(rhythm, now, meta);
   const daysSinceLastDownDecline = lastDownDeclineAt === undefined ? undefined : daysSince(lastDownDeclineAt, now);
   const descer = suggestLevelChange({
     currentLevel, optInOnly, ratio: ratioDown, daysAtLevel, lowConstancyDays, daysSinceLastDownDecline,
@@ -163,11 +170,19 @@ export function pickCatalogLevelInviteCandidate(
       now,
       levelSetAt: activity.catalogLevelSetAt,
       lastDownDeclineAt: activity.catalogLevelDeclinedAt,
+      // Jornal ('campos') depende do Caderno guardar os N campos (PR4, bloqueado): até lá, marcar cumpre.
+      meta: metaNumerica(item, activity.level ?? 1),
     });
     if (suggestion === 'up' && !podeReperguntar(activity, now)) continue; // "Agora não" adiou só o SUBIR
     if (suggestion) return { activity, item, suggestion };
   }
   return null;
+}
+
+/** A meta que o valor feito no check mede (min, qtd, passos); `campos` e sem meta = undefined. */
+export function metaNumerica(item: CatalogItem | undefined, nivel: number): number | undefined {
+  const m = item?.levels[nivel - 1]?.meta;
+  return m && m.tipo !== 'campos' ? m.valor : undefined;
 }
 
 export { applyLevelChange, LEVEL_DOWN_COOLDOWN_DAYS };

@@ -16,7 +16,9 @@
 import type { GameState } from '../contexts/GameStateContext';
 import { CATEGORY_ATTRIBUTES, type ActivityCategory } from '../types/attributes';
 import { HABIT_WEIGHT } from '../types/taskModel';
-import { completeHabit, emptyRhythm, attributeMultiplier, milestoneReached, habitTier } from './habitRhythm';
+import { completeHabit, emptyRhythm, attributeMultiplier, milestoneReached, habitTier, registrarValor, dayKeyToDate } from './habitRhythm';
+import { catalogIfLoaded } from '../data/catalogoCarga';
+import { passosDeHoje } from './tarefaLink';
 import { awardBondXP } from './bond';
 import { playerDayKey } from './playerDay';
 import { registrarDiaComTarefa } from './fundador';
@@ -27,6 +29,21 @@ import { FOOD_BY_CATEGORY } from '../constants/labels';
 export const ACTIVITY_LOG_CAP = 90;
 
 const EMPTY_RHYTHM = emptyRhythm();
+
+/**
+ * O valor feito que o check grava (SPEC-v5 §3b): a meta do nível (min, qtd) ou, em passos com permissão e leitura, o contador de hoje
+ * (vale também para o auto-check de `tarefaLink`). Jornal (`campos`) e hábito sem meta: nada. "Ajustar" corrige depois (`ValorFeitoModal`).
+ */
+export function valorDoCheck(prev: GameState, activityId: string, todayKey: string): number | undefined {
+  const a = prev.activities.find(x => x.id === activityId);
+  const meta = a?.catalogId ? catalogIfLoaded()?.[a.catalogId]?.levels[(a.level ?? 1) - 1]?.meta : undefined;
+  if (!meta || meta.tipo === 'campos') return undefined;
+  if (meta.tipo === 'passos' && prev.stepsConsent === 'granted') {
+    const p = passosDeHoje(prev.steps, dayKeyToDate(todayKey));
+    if (p > 0) return p;
+  }
+  return meta.valor;
+}
 
 /**
  * Registra a conclusão de um hábito NO MESMO DIA em que ela acontece.
@@ -51,8 +68,10 @@ export function withHabitCompletion(
   bondDayKey: string,
 ): GameState {
   const before = prev.habitRhythms?.[activityId] ?? EMPTY_RHYTHM;
-  const after = completeHabit(before, todayKey);
-  if (after === before) return prev; // já marcado hoje — nada a fazer
+  const feito = completeHabit(before, todayKey);
+  if (feito === before) return prev; // já marcado hoje — nada a fazer
+  const valor = valorDoCheck(prev, activityId, todayKey);
+  const after = valor === undefined ? feito : registrarValor(feito, todayKey, valor, dayKeyToDate(todayKey).getTime());
 
   const extra = attributeMultiplier(after.totalDone) - 1;
   const base = CATEGORY_ATTRIBUTES[category] ?? { power: 0, harmony: 0, benevolence: 0 };

@@ -41,6 +41,7 @@ export const PRESENTATION_IDLE = 'welcome' as const;
  *  1. `welcomeTour` — a boas-vindas do primeiro uso (nada mais faz sentido antes dela);
  *  1b. `homeCoach` — o mini-tutorial da Home com a Ambra (`utils/homeCoach.ts`), só no dia do onboarding; segura a fila até acabar;
  *  2. `triage` — a única aberta por TOQUE do usuário: ele acabou de pedir;
+ *  2a. `valorFeito` — "Quanto você fez?" (SPEC-v5 §3b): também só por toque (o "Ajustar" do toast do check);
  *  2b. `feiraEvento` — o chefe/desafio/dia calmo da Feira que a VOLTA da Missão encontra (aviso de gesto, fora do teto; 28/10/2026, `docs/PLANO-FEIRA-CHEFE.md`);
  *  2d. `evoStats` — o modalzinho "quanto subiu cada atributo" depois da cerimônia de evolução (05/11/2026): aviso de gesto, fora do teto, antes de `evolveTask`;
  *  2e. `elementoNovo` — o modalzinho transparente "Elemento novo" (15/11/2026, dono; sem brilho; vários liberados = UM modal em carrossel): aviso de gesto, fora do teto, logo depois de `evoStats`;
@@ -71,6 +72,7 @@ export const PRESENTATION_ORDER = [
   'welcomeTour',
   'homeCoach',
   'triage',
+  'valorFeito',
   'dungeonReturn',
   'feiraEvento',
   'evoStats',
