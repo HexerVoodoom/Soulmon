@@ -81,7 +81,8 @@ describe('poção de elemento', () => {
     const s1 = craftPotion(s0, 'vapor');
     expect(s1.essences).toEqual({ vapor: 30 });
     expect(s1.essenceSpent).toEqual({ vapor: 50 });
-    expect(s1.foodInventory).toEqual({ [potionKey(a)]: 1, [potionKey('vapor')]: 1 }); // o frasco foi junto
+    expect(s1.foodInventory).toEqual({ [potionKey(a)]: 1, [potionKey('vapor')]: 1, soulflask: 1 }); // composta NÃO gasta frasco (06/12)
+    expect(canAffordPotion({ vapor: 80 }, 'vapor', { [potionKey(a)]: 1, [potionKey(b)]: 1 })).toBe(true); // nem exige
     expect(craftPotion(s1, 'vapor')).toBe(s1); // segundo toque: sem saldo de essência nem de poção
   });
   it('spendEssences é tudo-ou-nada', () => {

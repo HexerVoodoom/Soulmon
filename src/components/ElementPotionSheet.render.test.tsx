@@ -38,15 +38,12 @@ describe('ElementPotionSheet: lista completa', () => {
     expect(document.querySelector('[data-filter]')).toBeNull();
     expect(document.querySelector('[data-neutro-potion]')).toBeNull();
   });
-  it('17/11: a poção do Neutro é uma linha comum, a ÚLTIMA da lista, igual às outras', () => {
-    render(<ElementPotionSheet {...base} essences={{ agua: 100 }} inventory={{ soulflask: 1 }} unlocked={['agua', 'neutro']} onCraft={() => {}} />);
-    for (let i = 0; i < 20 && document.querySelector('[data-potion-more]'); i++) fireEvent.click(document.querySelector('[data-potion-more]')!);
-    const itens = [...document.querySelectorAll('[data-potion-options] > li')];
-    expect(itens.length).toBeGreaterThan(2);
-    const ultimo = itens[itens.length - 1];
-    expect(ultimo.getAttribute('data-potion-item')).toBe('neutro');
-    expect(ultimo.className).toBe(itens[0].className);
-    expect(itens.filter(i => i.querySelector('[data-ing-neutro-essence]'))).toEqual([ultimo]);
+  it('06/12: o Neutro fica na seção Especial, NO TOPO, e não pede frasco', () => {
+    render(<ElementPotionSheet {...base} essences={{ agua: 100 }} inventory={{}} unlocked={['agua', 'neutro']} onCraft={() => {}} />);
+    const secoes = [...document.querySelectorAll('[data-acc-section]')].map(e => e.getAttribute('data-acc-section'));
+    expect(secoes[0]).toBe('pocao-special');
+    expect(document.querySelector('[data-acc-section="pocao-special"] [data-potion-item="neutro"]')).not.toBeNull();
+    expect(document.querySelector('[data-acc-section="pocao-base"] [data-potion-item="agua"]')).not.toBeNull();
   });
   it('composta: lista a poção de cada base e as essências dela', () => {
     const l = potionListFor({ terra: 100, agua: 100, pantano: 50 }, { 'potion:terra': 1, 'potion:agua': 1, soulflask: 1 }, [], ['pantano']).filter(r => r.potions.length > 0);
