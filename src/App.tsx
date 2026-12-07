@@ -521,7 +521,7 @@ import { FLASK_KEY, FLASK_GIFT, FLASK_GIFT_GRANT, applyFlaskGift } from './utils
 import { applyMemberPack, memberPackGrant } from './utils/memberPack';
 import { planPotionForm, applyPotionForm, potionRefusalText, potionDrawFailText, potionConfirmText, potionConfirmTitle, pedirPocaoComRetomada } from './utils/potionForm';
 import { elementLabel } from './utils/elementLabels';
-import { limparPocaoAoEvoluir, craftPotion, canAffordPotion, isPotionUnlocked, essenceThresholdCrossings, limiarDaPocao, POTION_ELEMENT_IDS, VESCA_OFFER_ELEMENT_IDS, readVescaOffered, writeVescaOffered, POTION_COSTS } from './utils/elementPotion';
+import { limparPocaoAoEvoluir, craftPotion, canAffordPotion, needsFlask, isPotionUnlocked, essenceThresholdCrossings, limiarDaPocao, POTION_ELEMENT_IDS, VESCA_OFFER_ELEMENT_IDS, readVescaOffered, writeVescaOffered, POTION_COSTS } from './utils/elementPotion';
 // Oferta da Vesca: só monta com 100 essências; a copy dos prédios (→ areaNpcVoice → guildCopy) fica fora da entrada.
 const VescaPotionOffer = lazy(() => import('./components/VescaPotionOffer').then(m => ({ default: m.VescaPotionOffer })));
 const VescaFlaskIntro = lazy(() => import('./components/VescaPotionOffer').then(m => ({ default: m.VescaFlaskIntro })));
@@ -10179,7 +10179,7 @@ export default function App() {
         <Suspense fallback={null}>
           <VescaPotionOffer language={language} elementId={vescaAtual} elementIds={vescaQueue} key={vescaAtual}
             flasks={gameState.foodInventory[FLASK_KEY] ?? 0} onBuyFlask={handleBuyFlask}
-            onMake={(id) => { if (!canAffordPotion(gameState.essences, id, gameState.foodInventory)) { if (!gameState.foodInventory[FLASK_KEY]) toast(tx('Falta 1 Frasco de Alma (Laboratório > Criar poção).', 'You need 1 Soul Flask (Laboratory > Create potion).')); return false; } setGameState(prev => craftPotion(prev, id)); return true; }}
+            onMake={(id) => { if (!canAffordPotion(gameState.essences, id, gameState.foodInventory)) { if (needsFlask(id) && !gameState.foodInventory[FLASK_KEY]) toast(tx('Falta 1 Frasco de Alma (Laboratório > Criar poção).', 'You need 1 Soul Flask (Laboratory > Create potion).')); return false; } setGameState(prev => craftPotion(prev, id)); return true; }}
             onDismiss={() => { writeVescaOffered(new Set([...readVescaOffered(), ...vescaQueueRef.current])); setVescaQueue([]); }} />
         </Suspense>
       )}
