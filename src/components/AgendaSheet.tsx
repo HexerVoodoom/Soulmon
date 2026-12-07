@@ -4,7 +4,7 @@ import type { Language } from '../utils/i18n';
 import { tx } from '../utils/i18n';
 import { LIFE_AREAS, LIFE_AREA_LABEL, type ActivityCategory } from '../types/categories';
 import {
-  AGENDA_MAX_NAME, agendaDoDia, agendaLanes, hhmmToMin, minToHHMM, newAgendaId, removeItem, skipOn, upsertItem, weekdayOfDay,
+  AGENDA_MAX_ITEMS, AGENDA_MAX_NAME, agendaDoDia, agendaLanes, hhmmToMin, minToHHMM, newAgendaId, removeItem, skipOn, upsertItem, weekdayOfDay,
   type AgendaItem, type AgendaState,
 } from '../utils/agendaSave';
 
@@ -48,7 +48,9 @@ export function AgendaSheet({ language, todayIso, agenda, onChange, onConfirm, o
   const novo = (h: number): Draft => ({ id: newAgendaId(Date.now(), agenda.items.length), isNew: true, name: '', category: 'proposito', start: h * 60, end: h === 23 ? 1439 : (h + 1) * 60, weekly: false, days: [dow] });
   const editar = (i: AgendaItem): Draft => ({ id: i.id, isNew: false, name: i.name, category: i.category, start: i.start, end: i.end, weekly: i.repeat !== 'once', days: i.repeat === 'once' ? [dow] : i.repeat });
   const recorrente = !!draft && !draft.isNew && agenda.items.find(i => i.id === draft.id)?.repeat !== 'once';
-  const erro = draft && draft.end <= draft.start ? tx('O fim precisa ser depois do início.', 'The end must be after the start.') : null;
+  const cheia = !!draft && draft.isNew && agenda.items.length >= AGENDA_MAX_ITEMS;
+  const erro = draft && draft.end <= draft.start ? tx('O fim precisa ser depois do início.', 'The end must be after the start.')
+    : cheia ? tx('A agenda está cheia. Apague uma atividade para criar outra.', 'Your plan is full. Delete an activity to add another.') : null;
   const podeSalvar = !!draft && draft.name.trim().length > 0 && !erro && (!draft.weekly || draft.days.length > 0);
 
   const salvar = () => {
@@ -139,7 +141,7 @@ export function AgendaSheet({ language, todayIso, agenda, onChange, onConfirm, o
                 <button key={i.id} type="button" data-agenda-bloco={i.id} onClick={() => setDraft(editar(i))}
                   aria-label={`${i.name}, ${faixa(i.start, i.end)}, ${cat(i.category)}`}
                   style={{
-                    ...bloco, top: (i.start / 60) * ROW_H, height: Math.max(24, ((i.end - i.start) / 60) * ROW_H - 2),
+                    ...bloco, top: (i.start / 60) * ROW_H, height: Math.max(44, ((i.end - i.start) / 60) * ROW_H - 2),
                     left: `calc(${LABEL_W}px + (100% - ${LABEL_W}px) * ${l.lane} / ${l.lanes})`, width: `calc((100% - ${LABEL_W}px) / ${l.lanes} - 2px)`,
                   }}>
                   <strong style={{ fontWeight: 600 }}>{i.name}</strong>

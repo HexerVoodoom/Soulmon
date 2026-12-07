@@ -24,6 +24,16 @@ beforeEach(() => setTxLanguage('pt-BR'));
 afterEach(cleanup);
 
 describe('grade do dia', () => {
+  it('agenda cheia (100): nova atividade não salva e avisa, em vez de sumir calada', () => {
+    const cheia = { items: Array.from({ length: 100 }, (_, n) => item({ id: `x${n}`, repeat: [3] })), skips: [] };
+    const onConfirm = vi.fn();
+    renderWithCss(<Harness inicial={cheia} onConfirm={onConfirm} />);
+    fireEvent.click(document.querySelector('[data-agenda-hora="7"]')!);
+    fireEvent.change(body().getByLabelText('O que fazer'), { target: { value: 'Mais uma' } });
+    expect((document.querySelector('[data-agenda-salvar]') as HTMLButtonElement).disabled).toBe(true);
+    expect(body().getByText(/A agenda está cheia/)).toBeTruthy();
+    expect(onConfirm).not.toHaveBeenCalled();
+  });
   it('tocar na faixa 7h–8h abre a criação com a faixa preenchida e editável; salvar cria só-hoje e conta o hábito', () => {
     const onConfirm = vi.fn();
     let ultimo: AgendaState = { items: [], skips: [] };
