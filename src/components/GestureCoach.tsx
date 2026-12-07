@@ -4,6 +4,7 @@ import { Icon } from './ui/Icon';
 import { usePrefersReducedMotion } from './ui/Viewport';
 import { sm2Button } from './form/FormKit';
 import { tx } from '../utils/i18n';
+import maoArt from '../assets/day-marks/mao.png';
 
 interface Props {
   from: RefObject<HTMLElement | null>;
@@ -20,7 +21,7 @@ const box = (el: HTMLElement | null): Box | null => { const r = el?.getBoundingC
 
 /**
  * Tutorial de gesto reutilizável: véu a 60% com "buracos" sobre a origem e o destino (o véu não bloqueia toques, então os dois
- * seguem clicáveis), mão em loop de 1,6s e "Pular". Com movimento reduzido: seta estática. A mão é PROVISÓRIA (glifo) até a arte da P6.
+ * seguem clicáveis), mão em loop de 1,6s e "Pular". Com movimento reduzido: seta estática.
  */
 export function GestureCoach({ from, to, gesture, onDone, text }: Props) {
   const reduced = usePrefersReducedMotion();
@@ -47,7 +48,7 @@ export function GestureCoach({ from, to, gesture, onDone, text }: Props) {
       ) : (
         <>
           <style>{`@keyframes sm-coach-hand{0%{transform:translate(0,0) scale(1);opacity:0}15%{opacity:1}25%{transform:translate(0,0) scale(.85)}75%{transform:translate(var(--dx),var(--dy)) scale(.85);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(1);opacity:0}}`}</style>
-          <span data-gesture-coach-hand aria-hidden="true" style={{ position: 'absolute', left: ax - 16, top: ay - 16, color: 'white', animation: 'sm-coach-hand 1.6s ease-in-out infinite', ['--dx' as string]: `${dx}px`, ['--dy' as string]: `${dy}px` }}><Icon name="touch_app" size={32} tone="inherit" /></span>
+          <span data-gesture-coach-hand aria-hidden="true" style={{ position: 'absolute', left: ax - 16, top: ay - 16, animation: 'sm-coach-hand 1.6s ease-in-out infinite', ['--dx' as string]: `${dx}px`, ['--dy' as string]: `${dy}px` }}><img src={maoArt} alt="" width={32} height={32} draggable={false} style={{ display: 'block', imageRendering: 'pixelated' }} /></span>
         </>
       )}
       <div style={{ position: 'absolute', left: 16, right: 16, bottom: 24, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, pointerEvents: 'auto' }}>

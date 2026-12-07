@@ -1,12 +1,10 @@
-import { KEY_ART } from '../play/journeyArt';
+import sapoArt from '../../assets/day-marks/sapo.png';
+import griloArt from '../../assets/day-marks/grilo.png';
 import { tx } from '../../utils/i18n';
 import type { MarkKind } from '../../utils/dayMarks';
 
-/**
- * ARTE PROVISÓRIA do sapo e do grilo: usa a arte da chave de cada um (Brejo / Relâmpago) até a P6 entregar os ícones
- * (docs/specs/SPEC-SAPO-GRILO-COMPROMETER.md › Pedido de arte). Trocar SÓ este mapa quando os assets existirem.
- */
-const MARK_ART: Record<MarkKind, string | undefined> = { frog: KEY_ART.brejo, cricket: KEY_ART.relampago };
+/** Ícones do sapo e do grilo (P6, 64px com alfa; o navegador reduz a 56/16 com pixelated). */
+const MARK_ART: Record<MarkKind, string | undefined> = { frog: sapoArt, cricket: griloArt };
 
 /** Textos por marcador (as chamadas `tx` precisam de literais para o contrato de i18n enxergar). */
 export function markText(k: MarkKind, w: 'tray' | 'aria' | 'apply' | 'chosen' | 'held' | 'applied' | 'key'): string {
