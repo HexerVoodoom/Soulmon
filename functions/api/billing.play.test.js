@@ -367,7 +367,18 @@ describe('Play — falha da loja nunca vira concessão', () => {
     const body = await res.json();
     expect(body.reason).toBe('invalid-purchase');
     expect(body.status).toBe(404);
+    expect(body.sa).toBeUndefined(); // o e-mail da conta de serviço só vai ao log, nunca ao app
     expect(ent(e)).toBeNull();
+  });
+
+  it('recusa da Play loga billing.refused com o client_email da conta de serviço, sem a chave', async () => {
+    useStore(playStub({ httpStatus: 401 }));
+    const spy = vi.spyOn(console, 'log').mockImplementation(() => {});
+    await buy(env());
+    const linha = spy.mock.calls.map(c => String(c[0])).find(l => l.includes('billing.refused'));
+    spy.mockRestore();
+    expect(JSON.parse(linha)).toMatchObject({ reason: 'invalid-purchase', status: 401, sa: 'soulmon-billing@exemplo.iam.gserviceaccount.com' });
+    expect(linha).not.toContain('PRIVATE KEY');
   });
 
   it('500 da Google também recusa, e repassa o 500 no campo status', async () => {
@@ -380,7 +391,7 @@ describe('Play — falha da loja nunca vira concessão', () => {
     const r = await verifyPlayPurchase(env(), {
       productId: 'soulmon.credits.60', purchaseToken: TOKEN, saveId: ID,
     });
-    expect(r).toEqual({ ok: false, reason: 'invalid-purchase', status: 500 });
+    expect(r).toEqual({ ok: false, reason: 'invalid-purchase', status: 500, sa: 'soulmon-billing@exemplo.iam.gserviceaccount.com' });
   });
 
   it('resposta MALFORMADA (não é JSON) → verification-failed, 502', async () => {

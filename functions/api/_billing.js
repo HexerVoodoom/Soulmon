@@ -160,7 +160,8 @@ export async function verifyPlayPurchase(env, { productId, purchaseToken, saveId
     const res = await fetch(endpoint, { headers: { Authorization: `Bearer ${token}` } });
     if (!res.ok) {
       // 404 = token inexistente/inválido para este produto — compra forjada.
-      return { ok: false, reason: 'invalid-purchase', status: res.status };
+      // `sa`: qual conta de serviço a Play recusou (401/403 = conta sem acesso). Só o e-mail, nunca a chave.
+      return { ok: false, reason: 'invalid-purchase', status: res.status, sa: serviceAccount.client_email };
     }
     purchase = await res.json();
   } catch (err) {
