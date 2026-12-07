@@ -15,6 +15,7 @@
 import { VALID_ID } from './_entitlements.js';
 import { kvOrThrow } from './_kv.js';
 import { minimizeForAi, redactionCount } from './_redact.js';
+import { temPalavrao } from './_especialNomeRegra.js';
 import { lerCasa, recolherCasaDetalhe } from './_casa.js';
 import { artLineOrNull, spriteUrlOrNull, spriteFromSaveState } from './_artLine.js';
 import { DUEL_SAVE_MAX_CHARS } from './_duel.js';
@@ -142,6 +143,7 @@ export function sanitizarNomeDeGuilda(raw) {
   if ((limpo.match(/\p{Nd}/gu) ?? []).length > MAX_DIGITOS_NO_NOME) return null;
   const { redactions } = minimizeForAi(limpo, 200);
   if (redactionCount(redactions) > 0) return null;
+  if (temPalavrao(limpo)) return null;
   // Corta por PONTO DE CÓDIGO, nunca por unidade UTF-16: `slice` podia deixar
   // metade de um par substituto (emoji) solta no fim do nome.
   const nome = Array.from(limpo).slice(0, NOME_MAX).join('').trim();
