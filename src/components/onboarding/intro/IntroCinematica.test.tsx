@@ -14,6 +14,7 @@ afterEach(() => { cleanup(); vi.useRealTimers(); localStorage.clear(); });
 vi.mock('../../../utils/musica', () => ({ entrarNaSuperficie: vi.fn(() => vi.fn()) }));
 import * as musica from '../../../utils/musica';
 import { definirMusicaLigada } from '../../../utils/audioBus';
+import { setExtraLookup } from '../../../utils/i18n';
 
 describe('trilha da intro (nasce ligada por decisão do dono)', () => {
   it('nasce ligada: pede a superfície ao montar; o botão desliga e religa e a saída limpa', () => {
@@ -127,5 +128,18 @@ describe('opening para todos (01/12/2026): uma vez por conta ou aparelho', () =>
     fireEvent.click(screen.getByRole('button', { name: 'Pular' }));
     expect(onDone).toHaveBeenCalledTimes(1);
     expect(deveTocarAberturaGeral(true, [])).toBe(false);
+  });
+});
+
+describe('legenda da abertura no idioma extra (D-05)', () => {
+  const dicts = import.meta.glob('../../../locales/*.json', { eager: true, import: 'default' }) as Record<string, Record<string, string>>;
+  afterEach(() => setExtraLookup(null));
+  it.each(Object.entries(dicts))('%s: os 9 planos traduzidos e a legenda não fica em inglês', (_, d) => {
+    for (const p of PLANOS_INTRO) expect(d[p.en], p.en).toBeTruthy();
+    setExtraLookup(k => d[k]);
+    render(<IntroCinematica language="en-US" onDone={() => {}} />);
+    const leg = screen.getByTestId('intro-legenda').textContent;
+    expect(leg).toBe(d[PLANOS_INTRO[0].en]);
+    expect(leg).not.toBe(PLANOS_INTRO[0].en);
   });
 });

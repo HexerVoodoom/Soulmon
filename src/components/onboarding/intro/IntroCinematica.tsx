@@ -54,12 +54,11 @@ const CSS_INTRO = `
 
 export { introVista, marcarIntroVista, deveTocarIntro } from './introGate';
 import { marcarIntroVista } from './introGate';
-import { tx } from '../../../utils/i18n';
+import { pick, tx } from '../../../utils/i18n';
 
 interface Props { language: Language; onDone: () => void; paineis?: readonly (string | undefined)[] }
 
-export function IntroCinematica({ language, onDone, paineis = PAINEIS }: Props) {
-  const isPt = language === 'pt-BR';
+export function IntroCinematica({ onDone, paineis = PAINEIS }: Props) {
   const [i, setI] = useState(0);
   /** Trilha 'A Parede': NASCE LIGADA (decisão do dono, 02/11/2026; exceção à S2, como o tema). O navegador só libera o áudio no 1º gesto; o botão desliga/religa. Respeita o interruptor global de música. */
   const globalLigado = musicaLigada();
@@ -147,7 +146,7 @@ export function IntroCinematica({ language, onDone, paineis = PAINEIS }: Props) 
         style={{ position: 'absolute', inset: 0, margin: 0, padding: '0 28px', display: 'flex', alignItems: 'flex-end', justifyContent: 'center', paddingBottom: '13vh', boxSizing: 'border-box', textAlign: 'center', pointerEvents: 'none',
           fontFamily: "var(--sm2-font-display, 'Cinzel'), Georgia, serif", fontWeight: 700, fontSize: 24, lineHeight: 1.45, textTransform: 'uppercase', letterSpacing: '.1em', textWrap: 'balance',
           animation: `intro-leg-in .5s steps(6, end) ${SINTONIA}s both, intro-leg-rgb 2.6s steps(1, end) ${SINTONIA}s infinite, intro-leg-out .3s ease-in ${Math.max(0, plano.s - 0.3)}s forwards` }}>
-        {isPt ? plano.pt : plano.en}
+        {pick({ legenda: plano }, 'legenda')}
       </p>}
       {globalLigado && (
         <button type="button" data-testid="intro-som" aria-pressed={som} onClick={alternarSom}
