@@ -15,9 +15,9 @@ describe('skin Rosa: layout da referência', () => {
       expect(existsSync(`src/assets/skins-home/rosa/${f}.webp`), f).toBe(true);
     }
   });
-  it('não baixa alvo de toque: cuidados e "+" seguem com 44 px', () => {
+  it('não baixa alvo de toque: cuidados com 44 px, linha da lista com 44 px', () => {
     expect(rosa).toMatch(/\.sm3-cuidar \.sm3-cuidado \{ width: 44px; height: 44px;/);
-    expect(rosa).not.toMatch(/\.sm3-add \{[^}]*(width|height): (?:[0-3]?\d|4[0-3])px/);
+    expect(rosa).toMatch(/\.sm2-ritual-row \{ min-height: 44px; \}/);
   });
   it('toda regra vale só com a Rosa ativa (a Padrão fica idêntica)', () => {
     for (const r of regras) expect(r.startsWith(':root[data-home-skin="rosa"]') || r.startsWith('/*'), r.slice(0, 80)).toBe(true);
