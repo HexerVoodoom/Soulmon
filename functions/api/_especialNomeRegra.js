@@ -3,7 +3,7 @@
  * (`community.js`) e a tela do Laboratório usam a MESMA função. O servidor ainda passa o texto pela régua de contato
  * do apelido (`sanitizarNomeDeGuilda`, `_coop.js`) — este módulo não a importa para não arrastar o `_coop` ao bundle.
  *
- * Forma: até 20 caracteres, só letras, números e espaço. Filtro de palavrão PT + EN: conservador, por palavra inteira
+ * Forma: até 20 caracteres, só letras, números e espaço. Filtro de palavrão PT + EN + ES (+ raízes ru/zh/ja; D-13 também o aplica a apelido e nome de clã via `sanitizarNomeDeGuilda`): conservador, por palavra inteira
  * (sem "Scunthorpe" em "Classic") e, para as raízes inequívocas e longas, também no texto colado (burla com espaço).
  * Normaliza maiúsculas, acento, "leet", homóglifos (cirílico/grego/largura total), letras repetidas ("fuuuck") e letras
  * separadas ("f u c k"). Recusa também CONTATO (URL, e-mail, telefone, @usuário) e mistura de alfabetos na mesma palavra.
@@ -45,11 +45,20 @@ const PALAVRAS = [
   'fuck', 'fucker', 'fucking', 'shit', 'bitch', 'cunt', 'dick', 'cock', 'pussy', 'asshole', 'ass', 'whore', 'slut', 'bastard', 'nazi',
   'rape', 'rapist', 'cum', 'sex', 'porn', 'anal', 'tits', 'boobs', 'retard', 'fag', 'dyke', 'tranny', 'chink', 'spic', 'kike', 'coon', 'paki',
   'nigger', 'nigga', 'hitler', 'molester', 'pedo',
+  // ES (D-13)
+  'mierda', 'pendejo', 'pendeja', 'cabron', 'culero', 'joto', 'maricon', 'chingar', 'verga', 'zorra', 'gilipollas',
 ];
 /** Raízes longas e sem uso legítimo: valem também dentro do texto sem espaços. */
 const RAIZES = [
   'caralho', 'buceta', 'boceta', 'xoxota', 'xereca', 'punheta', 'arrombad', 'vagabund', 'viado', 'merda', 'pedofil', 'estupr', 'cuzao',
   'fuck', 'shit', 'bitch', 'cunt', 'nigger', 'nigga', 'faggot', 'whore', 'pussy', 'asshole', 'hitler', 'motherfuck', 'cocksuck',
+  'fvck', 'filhodaputa', 'putamadre', 'hijodeputa', 'pendejo', 'chingad', 'gilipolla',
+];
+/** ru / zh / ja (D-13): a dobra latina não os enxerga; valem como trecho do texto em minúsculas, sem espaço. */
+const RAIZES_OUTROS_ALFABETOS = [
+  'сука', 'бляд', 'блят', 'хуй', 'хуё', 'пизд', 'ебат', 'ебан', 'пидор', 'мудак',
+  '傻逼', '傻屄', '肏', '操你', '幹你', '干你', '他妈的', '他媽的', '草泥马', '婊子', '屌',
+  'クソ', '糞', 'ちんこ', 'チンコ', 'まんこ', 'マンコ', '死ね', 'きちがい', 'キチガイ',
 ];
 const SET_PALAVRAS = new Set(PALAVRAS.map((w) => colapsa(w)));
 const LISTA_RAIZES = RAIZES.map((w) => colapsa(w));
@@ -67,11 +76,14 @@ function tokens(n, colapsar = true) {
   return colapsar ? out.map(colapsa) : out;
 }
 
-/** `true` se o texto carrega palavrão PT/EN. */
+/** `true` se o texto carrega palavrão (PT/EN/ES por palavra e raiz; ru/zh/ja por raiz). */
 export function temPalavrao(texto) {
+  const cru = String(texto ?? '').normalize('NFKC').toLowerCase().replace(/[\s\p{P}\p{S}\p{Cf}\p{Cc}]/gu, '');
+  if (RAIZES_OUTROS_ALFABETOS.some((r) => cru.includes(r))) return true;
   return dobras(texto).some((n) => {
     if (tokens(n).some((t) => SET_PALAVRAS.has(t))) return true;
-    const colado = colapsa(n.replace(/[^a-z]/g, ''));
+    // Palavras legítimas que contêm uma raiz colada (D-13): saem antes da busca.
+    const colado = colapsa(n.replace(/[^a-z]/g, '')).replace(/shitake|scunthorp/g, '');
     return LISTA_RAIZES.some((r) => colado.includes(r));
   });
 }

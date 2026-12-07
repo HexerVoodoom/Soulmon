@@ -326,6 +326,7 @@ type BBPoolMod = { sortearBB: typeof import('./data/bbPool').sortearBB; BB_POOL_
 const carregarBBPool = (): Promise<BBPoolMod> => Promise.all([import('./data/bbPool'), import('./data/bbPoolArt')]).then(([a, b]) => ({ sortearBB: a.sortearBB, BB_POOL_ART: b.BB_POOL_ART }));
 import { gerarBBExclusivo, gerarBBPeloPipeline } from './utils/bbNascimento';
 import { pedirFreeRookie, sanitizeRookieExclusivo, semRookieGratis } from './utils/freeRookie';
+import { rookieDoReceptaculo } from './data/rookiesSelvagens';
 import { apagarRookiePendente, lerRookiePendente, rookieDaLeitura } from './utils/rookiePendente';
 import { useBBExclusivo } from './hooks/useBBExclusivo';
 import { useVescaSurveyAuto } from './hooks/useVescaSurveyAuto';
@@ -379,7 +380,7 @@ import { deveTocarAberturaGeral, ABERTURA_GERAL_KEY } from './components/onboard
 const SeletorIdiomaAbertura = lazy(() => import('./components/onboarding/intro/SeletorIdiomaAbertura').then(m => ({ default: m.SeletorIdiomaAbertura })));
 const IntroCinematica = lazy(() => import('./components/onboarding/intro/IntroCinematica').then(m => ({ default: m.IntroCinematica })));
 import { initialStageForNewSave, isBBStage } from './utils/bbStage';
-import { aguardandoChocar, aplicarBBGenerico, elementoDoInicial, evolucaoPaga, gravarBBNascimento, inicialNaoEvolui, lerBBNascimento, limparBBNascimento, prontoParaChocar, veteranoPrecisaChocar, revelacaoPendente, type BBNascimento } from './utils/inicioBB';
+import { aguardandoChocar, aplicarBBGenerico, elementoDoBB, evolucaoPaga, gravarBBNascimento, inicialNaoEvolui, lerBBNascimento, limparBBNascimento, prontoParaChocar, veteranoPrecisaChocar, revelacaoPendente, type BBNascimento } from './utils/inicioBB';
 import { grantsDeQuemNasce } from '../functions/api/_resetGeral.js';
 import { soulmonIntroLines } from './utils/soulmonIntro';
 const BBDemorando = lazy(() => import('./components/BBDemorando').then(m => ({ default: m.BBDemorando })));
@@ -1252,6 +1253,13 @@ export default function App() {
       setFreeRookie('done');
     });
   }, [esperaRookie, promptRookie, freeRookie, gameState.playerDayTz, setGameState]);
+  // Receptáculo (D-27): no rookie, o BB vira o Rookie selvagem do elemento do Oráculo; sem arte, fica o inicial.
+  const rookieSelvagem = rookieDoReceptaculo(gameState);
+  useEffect(() => {
+    if (!rookieSelvagem) return;
+    const dayKey = playerDayKey(new Date(), gameState.playerDayTz);
+    updateSpriteLibrary(prev => recordSprite(prev, { url: rookieSelvagem, formId: 'rookie', at: Date.now() }, { adopt: 'now', dayKey }));
+  }, [rookieSelvagem]); // eslint-disable-line react-hooks/exhaustive-deps
   const cristalFase: CrystalPhase | null = !cristal ? null
     : freeRookie === 'loading' || (esperaRookie && freeRookie === 'idle') ? 'gerando'
     : crystalPhase({
@@ -1928,7 +1936,7 @@ export default function App() {
       updateSpriteLibrary(prev => recordSprite(prev, { url, formId: 'bb', at: Date.now() }, { adopt: 'now', dayKey }));
     },
     doPool: async () => {
-      const elemento = isStarterId(gameState.demoCharacterId) ? elementoDoInicial(gameState.demoCharacterId) : gameState.soulmonMeta?.dominantElement;
+      const elemento = elementoDoBB(gameState);
       if (!bbPoolRef.current) bbPoolRef.current = await carregarBBPool().catch(() => null);
       return obterBBDoSorteio({ elemento })?.url ?? null;
     },
@@ -1940,7 +1948,7 @@ export default function App() {
     || (isStarterId(gameState.demoCharacterId) ? STARTER_NAMES[gameState.demoCharacterId] : '') || 'Soulmon';
   const falasDoBB = useMemo(() => (chocarAberto ? soulmonIntroLines({
     name: nomeDoBB,
-    element: (isStarterId(gameState.demoCharacterId) ? elementoDoInicial(gameState.demoCharacterId) : gameState.soulmonMeta?.dominantElement) ?? '',
+    element: elementoDoBB(gameState) ?? '',
     alignment: gameState.soulmonMeta?.dominantAlignment ?? 'harmonia',
     petPassive: gameState.petPassive,
     categories: [...gameState.activities.map(a => a.category), ...(gameState.tasks ?? []).map(t => t.category)],
@@ -7812,6 +7820,7 @@ export default function App() {
         // grátis — o upgrade não pergunta de novo (`utils/soulTestAnswers.ts`).
         soulTestAnswers: sanitizeSoulTestAnswers(data.soulTestAnswers) ?? prev.soulTestAnswers,
         rookieExclusivo: sanitizeRookieExclusivo(data.rookieExclusivo),
+        receptaculo: data.receptaculo,
         ...catalogSeen,
         ...restDoOnboarding(prev),
         // Prova do consentimento (timestamp + versão dos documentos). Vem do

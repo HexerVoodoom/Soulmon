@@ -46,6 +46,13 @@ describe('Ir ao Caderno abre no formato do hábito', () => {
     expect(screen.getAllByRole('textbox', { name: /^Prioridade \d$/ })).toHaveLength(3);
   });
 
+  it('initialSection "gratidao:2" (hábito LV2) abre 2 campos obrigatórios', async () => {
+    renderWithCss(<AreaView {...base({ initialSheet: 'caderno', initialSection: 'gratidao:2' })} />);
+    await waitFor(() => screen.getByRole('textbox', { name: 'Eu sou grato por, campo 2' }));
+    expect(screen.getByRole('radio', { name: 'Gratidão' }).getAttribute('aria-checked')).toBe('true');
+    expect(screen.getByText('Preencha os 2 campos para guardar.')).toBeTruthy();
+  });
+
   it('abrir o Caderno sem formato do link mantém o sugerido do dia (nada selecionado à força)', async () => {
     renderWithCss(<AreaView {...base({ initialSheet: 'caderno' })} />);
     await waitFor(() => expect(screen.getAllByRole('radio').length).toBeGreaterThan(0));

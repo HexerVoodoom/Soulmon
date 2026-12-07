@@ -46,7 +46,7 @@ for (const tema of ['light', 'dark'] as const) {
       expect(btn.style.minWidth).toBe('44px');
       expect(btn.style.color).toBe('var(--sm2-primary-ink)');
       fireEvent.click(btn);
-      expect(ir).toHaveBeenCalledWith('forja.caderno', 'gratidao');
+      expect(ir).toHaveBeenCalledWith('forja.caderno', 'gratidao:1');
       expect(marcar).not.toHaveBeenCalled();
     });
 
@@ -81,7 +81,7 @@ describe('§382: tocar no NOME da linha ligada a prédio abre o prédio; só o c
     expect(nome.getAttribute('aria-label')).toBe('Gratidão: Ir ao Caderno');
     expect(nome.textContent).toBe('Gratidão');
     fireEvent.click(nome);
-    expect(ir).toHaveBeenCalledWith('forja.caderno', 'gratidao');
+    expect(ir).toHaveBeenCalledWith('forja.caderno', 'gratidao:1');
     fireEvent.click(container.querySelector('[data-ritual-tap]') as HTMLElement);
     expect(ir).toHaveBeenCalledTimes(2);
     expect(marcar).not.toHaveBeenCalled();
@@ -130,10 +130,10 @@ describe('a ação é UMA seta turquesa no FIM da linha (14/11/2026, §365; reve
 });
 
 describe('Ir ao Caderno leva o formato do hábito (23/11/2026)', () => {
-  it('escrita livre abre em escrita livre; gratidão, em gratidão', () => {
+  it('escrita livre abre em escrita livre, com o nível (sem nível = LV1)', () => {
     const ir = vi.fn();
     const { container } = mount([mk('l', 'Escrita livre', 'criatividade-escrita-livre')], { onGoToBuilding: ir });
     fireEvent.click(container.querySelector('button[data-ritual-action]') as HTMLButtonElement);
-    expect(ir).toHaveBeenCalledWith('forja.caderno', 'livre');
+    expect(ir).toHaveBeenCalledWith('forja.caderno', 'livre:1');
   });
 });
