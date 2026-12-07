@@ -19,11 +19,12 @@ function incursao(passos: number, p: number, rng: () => number): { won: number; 
 }
 
 describe('estrutura nova', () => {
-  it('3 andares × 5 = 15 passos; combate forçado no 3º e no 5º; 3 opções nos passos livres', () => {
+  it('3 andares × 5 = 15 passos; combate SÓ no 5º (chefe do andar); 3 opções sem combate nos passos livres', () => {
     expect([ROGUE_FLOORS, ROGUE_PER_FLOOR, ROGUE_MAX_STEPS]).toEqual([3, 5, 15]);
     const livres = Array.from({ length: ROGUE_MAX_STEPS }, (_, s) => pathsFor('2026-11-16', s)).filter(p => p.length === 3);
-    expect(livres).toHaveLength(9);
-    for (let s = 0; s < ROGUE_MAX_STEPS; s++) expect(pathsFor('2026-11-16', s)).toHaveLength(s % ROGUE_PER_FLOOR === 2 || s % ROGUE_PER_FLOOR === 4 ? 1 : 3);
+    expect(livres).toHaveLength(12);
+    for (const p of livres) expect(p).not.toContain('combat');
+    for (let s = 0; s < ROGUE_MAX_STEPS; s++) expect(pathsFor('2026-11-16', s)).toHaveLength(s % ROGUE_PER_FLOOR === 4 ? 1 : 3);
   });
   it('15 vitórias fecham a incursão e pagam/pontuam o mesmo que 24 antes (24 Bits, score 33)', () => {
     let r = emptyRun('2026-11-16');
