@@ -269,6 +269,7 @@ import { applyGuildDonation } from './utils/claDoacao';
 import { chargeTreinoTicket, TREINO_EXTRA_TICKET_BITS } from './utils/treinoTickets';
 import { applyGuildSlot } from './utils/guildHouse';
 import { startGuildMission, isMissionAway, msUntilReturn } from './utils/guildMission';
+import { recordedOutcome, recordOutcome, sleepOutcome, outcomeSeed, goalFraction } from './utils/sleepOutcome';
 import { soulmonBusyKind, scheduledSleepDue, type BusyKind } from './utils/sleepBusy';
 import { SleepBusyPrompt } from './components/SleepBusyPrompt';
 import { recordFeiraDesafio, feiraDesafioStatus, readFeiraDesafio } from './utils/feiraDesafio';
@@ -6992,6 +6993,22 @@ export default function App() {
     const rest = gameState.rest;
     if (!rest) return;
     if (!hasPendingNightmare(gameState.nightmares ?? EMPTY_NIGHTMARES, rest, now)) return;
+    /* S48: SONHO ou PESADELO por semente (`utils/sleepOutcome.ts`), decidido UMA vez por noite e gravado. Sem decisão ainda: grava e o efeito
+       roda de novo (a mudança de `nightmares` é dep). 'dream' abre o sonho da noite (paga a Honra e fecha a noite sem pesadelo). */
+    const noite = nightmareDayKey(now, rest.playerDayTz);
+    const decidido = recordedOutcome(gameState.nightmares, noite);
+    if (!decidido) {
+      setGameState(prev => {
+        const nm = prev.nightmares ?? EMPTY_NIGHTMARES;
+        const k = nightmareDayKey(new Date(), prev.rest?.playerDayTz);
+        if (recordedOutcome(nm, k)) return prev;
+        const r = prev.lastDayReport;
+        const f = r ? goalFraction(r.done, r.required) : 0.5;
+        return { ...prev, nightmares: recordOutcome(nm, k, sleepOutcome(outcomeSeed(k, saveId), f)) };
+      });
+      return;
+    }
+    if (decidido === 'dream') { setGoodDreamNow(true); setNightmareOpen(true); return; }
     setNightmareOpen(true);
   }, [gameState.rest, gameState.nightmares, isSleeping, nightmareOpen, dayWakePending, naMasmorra, guildMission, currentView, completionWokeAt, nightmareTick]);
 
@@ -7032,16 +7049,20 @@ export default function App() {
     }));
   }, [setGameState]);
   /** Lutou (vitória, derrota ou desvanecer): a noite entra na conta dos 6 dias do sonho bom. */
-  const markNightmareFought = useCallback(() => markNightmareDay(true), [markNightmareDay]);
+  /* S48: o ciclo "1 sonho bom a cada 6 pesadelos" acabou (o sorteio por semente o substitui); lutar não conta mais dia de ciclo. */
+  const markNightmareFought = useCallback(() => markNightmareDay(false), [markNightmareDay]);
   /**
    * Colhe o SONHO BOM: paga a Honra (`emblems`, a moeda do Torneio) e reinicia o ciclo NO MESMO updater
    * (`claimGoodDream`, idempotente: sem sonho pendente devolve o mesmo estado, então StrictMode/2x clique não paga duas vezes).
    */
   const claimGoodDreamNow = useCallback(() => {
     setGameState(prev => {
-      const r = claimGoodDream(prev.nightmares ?? EMPTY_NIGHTMARES);
-      if (r.honor <= 0) return prev;
-      return { ...prev, nightmares: r.state, emblems: (prev.emblems ?? 0) + r.honor };
+      const nm = prev.nightmares ?? EMPTY_NIGHTMARES;
+      const r = claimGoodDream(nm); // legado: ciclo já fechado em saves antigos (drena uma vez)
+      if (r.honor > 0) return { ...prev, nightmares: r.state, emblems: (prev.emblems ?? 0) + r.honor };
+      const k = nightmareDayKey(new Date(), prev.rest?.playerDayTz);
+      if (recordedOutcome(nm, k) !== 'dream' || nm.fought.includes(k)) return prev; // sonho da noite: paga uma vez (a noite fica lutada)
+      return { ...prev, nightmares: markFought(nm, k, false), emblems: (prev.emblems ?? 0) + GOOD_DREAM_HONOR };
     });
     setGoodDreamNow(false);
     setNightmareOpen(false);
@@ -11003,7 +11024,7 @@ export default function App() {
         <PresentationSlot id="nightmare" timeoutMs={PRESENTATION_COM_LOADING_TIMEOUT_MS} onFail={() => presentation.skip('nightmare')} fallback={<LoadingComDicas language={language}><ScreenSkeleton language={language} variant="overlay" /></LoadingComDicas>}>
           <GoodDream
             open
-            honor={gameState.nightmares?.goodDream ? GOOD_DREAM_HONOR : 0}
+            honor={GOOD_DREAM_HONOR}
             petStage={gameState.evolutionStage}
             demoCharacterId={petLine}
             language={language}

@@ -27,6 +27,7 @@ const CORPUS = [
   { lurkDays: ['1', '2', '3', '4', '5', '6', '7', 9] }, { lurkDays: 'nope' },
   { goodDream: true }, { goodDream: 'sim' }, { goodDream: 1 },
   { goodDreams: 12.7 }, { goodDreams: -4 }, { goodDreams: 1e9 }, { goodDreams: NaN }, { goodDreams: '3' },
+  { outcomes: ['d1|dream', 'd2|nightmare', 'd3|x', 7, 'd1|dream'] }, { outcomes: 'nope' }, { outcomes: Array.from({ length: 30 }, (_, i) => `d${i}|dream`) },
   { fought: Array.from({ length: 40 }, (_, i) => `d${i}`), lurkDays: ['a', 'b'], goodDream: true, goodDreams: 2 },
 ];
 
@@ -60,5 +61,16 @@ describe('save.js — pesadelos (ciclo do sonho bom)', () => {
       env: e,
     });
     expect(JSON.parse(e.store.get(ID)).nightmares).toBeUndefined();
+  });
+});
+
+describe('outcomes: só "<dia>|dream" e "<dia>|nightmare" passam (cliente e servidor)', () => {
+  const raw = { outcomes: ['d1|dream', 'd2|nightmare', 'd3|x', 'dream', 'nightmare', 'd4|dreamy', ''] };
+  const bons = ['d1|dream', 'd2|nightmare'];
+  it('o servidor rejeita "d3|x", sem barra e sufixo torto', () => {
+    expect(sanitizeNightmares(raw).outcomes).toEqual(bons);
+  });
+  it('o cliente rejeita o mesmo', () => {
+    expect(sanitizeNightmareState(raw).outcomes).toEqual(bons);
   });
 });
