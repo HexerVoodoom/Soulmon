@@ -68,7 +68,7 @@ interface NotificationManagerProps {
   maxHealthPoints: number;
   completedSteps: number;
   totalRequired: number;
-  /** Dia atípico (SPEC-v5 §4.1): ainda sem resposta hoje e com uso na semana. Ausente = false (lembrete de sempre). */
+  /** Dia atípico (SPEC-v5 §4.1): nada marcado hoje, sem resposta e com uso na semana. Ausente = false (lembrete de sempre). */
   diaAtipicoDisponivel?: boolean;
 }
 
@@ -429,7 +429,7 @@ export function NotificationManager({
         const alvo = sleepReminderAt(janela, new Date(now.getTime() - 60_000));
         if (alvo && Math.abs(alvo.getTime() - now.getTime()) <= 60_000) {
           // Dia atípico (SPEC-v5 §4.1): nada marcado e uso na semana = a pergunta no lugar do lembrete, silenciosa.
-          const atipico = completedSteps === 0 && diaAtipicoDisponivel;
+          const atipico = diaAtipicoDisponivel;
           const c = (atipico ? diaAtipicoCopy : sleepReminderCopy)(petName, ispt ? 'pt-BR' : 'en-US');
           lastSleepReminderDate.current = today;
           showNotification(c.title, { body: c.body, tag: c.tag, ...(atipico ? { silent: true } : {}) });

@@ -1,10 +1,10 @@
 import { describe, it, expect } from 'vitest';
-import { deveOferecerDiaAtipico, registrarDiaAtipico, protecaoDoDia, isoDeDayKey, usosNaSemana, type DiaAtipico } from './diaAtipico';
+import { deveOferecerDiaAtipico, registrarDiaAtipico, protecaoDoDia, usosNaSemana, type DiaAtipico } from './diaAtipico';
 import { computeDailyReset, restWeekKeyFor } from './dailyReset';
 import { emptyRhythm } from './habitRhythm';
 
 const NOW = Date.parse('2026-12-10T23:00:00Z');
-const base = { lista: [] as DiaAtipico[], day: '2026-12-09', nadaMarcado: true, dormindo: false, inicioJanela: '23:00', minutosAgora: 22 * 60 + 40 };
+const base = { lista: [] as DiaAtipico[], day: '2026-12-09', nadaMarcado: true, inicioJanela: '23:00', minutosAgora: 22 * 60 + 40 };
 
 describe('dia atípico: quando o pop-up abre (SPEC-v5 §4.2)', () => {
   it('a partir do lembrete (30 min antes da janela), sem nada marcado', () => {
@@ -17,8 +17,8 @@ describe('dia atípico: quando o pop-up abre (SPEC-v5 §4.2)', () => {
     const dois: DiaAtipico[] = [{ day: '2026-12-07', sim: true, esc: 0, pts: 2 }, { day: '2026-12-08', sim: false, esc: 0, pts: 1 }];
     expect(deveOferecerDiaAtipico({ ...base, lista: dois })).toBe(false);
   });
-  it('dormindo abre a qualquer hora; janela de madrugada só dormindo', () => {
-    expect(deveOferecerDiaAtipico({ ...base, dormindo: true, minutosAgora: 60 })).toBe(true);
+  it('depois da meia-noite e janela de madrugada não oferecem', () => {
+    expect(deveOferecerDiaAtipico({ ...base, minutosAgora: 60 })).toBe(false);
     expect(deveOferecerDiaAtipico({ ...base, inicioJanela: '01:00', minutosAgora: 23 * 60 })).toBe(false);
     expect(deveOferecerDiaAtipico({ ...base, inicioJanela: null })).toBe(false);
   });
@@ -47,7 +47,6 @@ describe('dia atípico: registrar a resposta', () => {
     expect(protecaoDoDia([{ day: '2026-12-09', sim: true, esc: 1, poupou: true, pts: 2 }], '2026-12-09')).toBe('poupou');
     expect(protecaoDoDia([{ day: '2026-12-09', sim: true, esc: 0, pts: 2 }], '2026-12-09')).toBeNull();
     expect(protecaoDoDia(undefined, '2026-12-09')).toBeNull();
-    expect(isoDeDayKey(new Date('2026-08-04T12:00:00').toDateString())).toBe('2026-08-04');
   });
 });
 

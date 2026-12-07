@@ -41,23 +41,16 @@ export function sanitizeDiaAtipico(raw: unknown, nowMs: number): DiaAtipico[] {
   return out.slice(-DIA_ATIPICO_MAX);
 }
 
-/** dayKey do app (`toDateString`, ex. "Mon Dec 07 2026") -> YYYY-MM-DD pelos campos LOCAIS (mesma leitura do `new Date(key)` da virada). */
-export function isoDeDayKey(key: string): string {
-  const d = new Date(key);
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-}
 
 /** Usos da semana (seg-dom) do dia. */
 export const usosNaSemana = (lista: readonly DiaAtipico[], day: string) => lista.filter(e => semanaDe(e.day) === semanaDe(day)).length;
 
-/** O pop-up abre? Só no dia sem nada marcado, sem resposta ainda, com uso na semana, a partir do lembrete de dormir
- *  (30 min antes da janela) ou com o Soulmon já dormindo. Janela que começa de madrugada (lembrete antes do meio-dia) só vale dormindo. */
+/** O pop-up abre? Só no dia sem nada marcado, sem resposta ainda, com uso na semana, a partir do lembrete de dormir (30 min antes
+ *  da janela) e antes da meia-noite: depois dela o dia julgado já é outro. Janela que começa de madrugada não oferece. */
 export function deveOferecerDiaAtipico(p: {
-  lista: readonly DiaAtipico[]; day: string; nadaMarcado: boolean; dormindo: boolean; inicioJanela: string | null; minutosAgora: number;
+  lista: readonly DiaAtipico[]; day: string; nadaMarcado: boolean; inicioJanela: string | null; minutosAgora: number;
 }): boolean {
   if (!p.nadaMarcado || p.lista.some(e => e.day === p.day) || usosNaSemana(p.lista, p.day) >= DIA_ATIPICO_POR_SEMANA) return false;
-  if (p.dormindo) return true;
   const m = /^(\d{2}):(\d{2})$/.exec(p.inicioJanela ?? '');
   if (!m) return false;
   const lembrete = Number(m[1]) * 60 + Number(m[2]) - 30;

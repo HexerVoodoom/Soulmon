@@ -1,3 +1,4 @@
+import { DIA_ATIPICO_POR_SEMANA } from '../utils/diaAtipico';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   ActionRow, ModalSheet, Disclosure, Field, GroupCard, Segment, SwitchRow, TimeField, sm2Button, sm2Hint, sm2Text,
@@ -746,8 +747,8 @@ export function SettingsPage({
         {diaAtipicoRestam !== undefined && (
           <p data-dia-atipico-usos style={{ ...sm2Hint, margin: '8px 0 0' }}>
             {diaAtipicoRestam === 0
-              ? tx('Você já usou os 2 desta semana.', "You've used both for this week.")
-              : tx(`Dia atípico: ${diaAtipicoRestam} de 2 nesta semana.`, `Unusual day: ${diaAtipicoRestam} of 2 left this week.`)}
+              ? tx(`Você já usou os ${DIA_ATIPICO_POR_SEMANA} desta semana.`, `You've used all ${DIA_ATIPICO_POR_SEMANA} for this week.`)
+              : tx(`Dia atípico: ${diaAtipicoRestam} de ${DIA_ATIPICO_POR_SEMANA} nesta semana.`, `Unusual day: ${diaAtipicoRestam} of ${DIA_ATIPICO_POR_SEMANA} left this week.`)}
           </p>
         )}
         {steps}

@@ -119,7 +119,7 @@ import { trocarIdiomaExtra } from './utils/i18nLoader';
 import { TelasPorIdioma, useVersaoIdioma } from './utils/idiomaVivo';
 import { idiomaEfetivo } from './utils/idiomas';
 import { SoulmonWidget, widgetOwnSpriteUrl, widgetPetName, widgetPetLine, widgetGroveStage, widgetNextTask, widgetDayEndsAt, widgetBgId, widgetTaskList, readWidgetEvents, ackWidgetEvents } from './plugins/SoulmonWidgetPlugin';
-import { applyWidgetEvents, sanitizeApplied, sanitizeWidgetEvents, type WidgetDrainResult } from './utils/widgetEvents';
+import { applyWidgetEvents, localIsoDay, sanitizeApplied, sanitizeWidgetEvents, type WidgetDrainResult } from './utils/widgetEvents';
 import { unlockedAchievements, unlockedLevelKeys, achievementLevels, achievementOfKey, achievementPointsTotal, settleAchievements, contarEvolucao, ACHIEVEMENT_LABELS } from './utils/achievements';
 import { goldenDiasRestantes, goldenBuffAtivo, goldenExpiraEm } from './utils/goldenGlitchtama';
 import { useGameState, getMaxHPForStage, type GameState, type Activity, type Task, type Step } from './contexts/GameStateContext';
@@ -304,7 +304,7 @@ import { markTaskChecked, grantReliefFood, countHauntedMission, settleTaskComple
 import { applyHabitCompletion, withHabitCompletion, ACTIVITY_LOG_CAP, valorDoCheck } from './utils/habitCompletionPay';
 import { ValorFeitoModal } from './components/ValorFeitoModal';
 import { DiaAtipicoModal } from './components/DiaAtipicoModal';
-import { deveOferecerDiaAtipico, registrarDiaAtipico, isoDeDayKey, usosNaSemana, DIA_ATIPICO_POR_SEMANA } from './utils/diaAtipico';
+import { deveOferecerDiaAtipico, registrarDiaAtipico, usosNaSemana, DIA_ATIPICO_POR_SEMANA } from './utils/diaAtipico';
 import type { MetaNivel } from './types/activityCatalog';
 import { registrarDiaComTarefa, concederTodosFundador, fundadorPendentes, marcarFundadorAvisados } from './utils/fundador';
 import { aplicarEarlyAccess, assinarEarlyAccess, earlyAccessPendentes, marcarEarlyAccessAvisados } from './utils/earlyAccess';
@@ -2700,9 +2700,11 @@ export default function App() {
   const [atipicoAberto, setAtipicoAberto] = useState(false);
   const [atipicoAdiado, setAtipicoAdiado] = useState(false);
   const agoraAtipico = new Date();
-  const diaAtipicoHoje = isoDeDayKey(playerDayKey(agoraAtipico, gameState.playerDayTz));
+  // Dia LOCAL do aparelho: a mesma chave que a virada lê (`localIsoDay(diaJulgado)` em `dailyReset.ts`).
+  const diaAtipicoHoje = localIsoDay(agoraAtipico);
+  const nadaMarcadoHoje = !gameState.activities.some(a => a.completedToday || a.steps?.some(st => st.completed)) && !gameState.tasks.some(t => t.completed);
   const atipicoElegivel = !demo && !atipicoAdiado && currentView === 'home' && !showIntro && deveOferecerDiaAtipico({
-    lista: gameState.diaAtipico ?? [], day: diaAtipicoHoje, nadaMarcado: !gameState.activities.some(a => a.completedToday || a.steps?.some(st => st.completed)) && !gameState.tasks.some(t => t.completed), dormindo: isSleeping,
+    lista: gameState.diaAtipico ?? [], day: diaAtipicoHoje, nadaMarcado: nadaMarcadoHoje,
     inicioJanela: gameState.rest?.window?.start ?? null, minutosAgora: agoraAtipico.getHours() * 60 + agoraAtipico.getMinutes(),
   });
   useEffect(() => { if (atipicoElegivel) setAtipicoAberto(true); }, [atipicoElegivel]);
@@ -10726,7 +10728,7 @@ export default function App() {
           healthPoints={gameState.healthPoints}
           maxHealthPoints={gameState.maxHealthPoints}
           completedSteps={dailyDone}
-          diaAtipicoDisponivel={!(gameState.diaAtipico ?? []).some(e => e.day === diaAtipicoHoje) && usosNaSemana(gameState.diaAtipico ?? [], diaAtipicoHoje) < DIA_ATIPICO_POR_SEMANA}
+          diaAtipicoDisponivel={nadaMarcadoHoje && !(gameState.diaAtipico ?? []).some(e => e.day === diaAtipicoHoje) && usosNaSemana(gameState.diaAtipico ?? [], diaAtipicoHoje) < DIA_ATIPICO_POR_SEMANA}
           /* A meta é min(cadastradas, requisito do estágio) — a MESMA de
              computeDailyReset, e por isso vem de `dailyGoalFor` em vez de uma
              cópia da fórmula. Passar o requisito puro fazia as notificações
