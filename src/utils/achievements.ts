@@ -14,6 +14,7 @@
 // `conquistasHerdadas: ['dias-completos-30']` UMA vez (só quando o campo não
 // existe e o gatilho antigo estava batido) e este módulo lê o campo abaixo.
 import type { GameState } from '../contexts/GameStateContext';
+import { nightsTotalOf } from './restWindow';
 import { BASE_ELEMENT_IDS, DERIVED_ELEMENT_IDS, dexUnlockedSet } from './elementDex';
 export { sanitizeConquistasNiveisPagas, sanitizeConquistaBase, sanitizeConquistaContagem } from '../../functions/api/_conquistas.js';
 
@@ -52,6 +53,7 @@ export const ACHIEVEMENT_IDS = [
   'fair-regular',
   'clan-shop',
   'focus-prep',
+  'rest-nights',
 ] as const;
 export type AchievementId = typeof ACHIEVEMENT_IDS[number];
 
@@ -78,6 +80,7 @@ export const ACHIEVEMENT_LABELS: Record<AchievementId, { pt: string; en: string 
   'fair-regular': { pt: 'Freguês da Feira', en: 'Fair regular' },
   'clan-shop': { pt: 'Do clã', en: 'Of the clan' },
   'focus-prep': { pt: 'Preparo de foco', en: 'Focus prep' },
+  'rest-nights': { pt: 'Noites de descanso', en: 'Rest nights' },
 };
 
 /**
@@ -108,10 +111,11 @@ export const ACHIEVEMENT_HOW: Record<AchievementId, { pt: string; en: string }> 
   'fair-regular': { pt: 'Compre na Feira.', en: 'Shop at the Fair.' },
   'clan-shop': { pt: 'Use as compras do clã.', en: 'Use the clan shop.' },
   'focus-prep': { pt: 'Prepare suas sessões de foco.', en: 'Prepare your focus sessions.' },
+  'rest-nights': { pt: 'Durma dentro do seu horário de descanso, noite após noite — não precisam ser seguidas.', en: 'Sleep within your rest window, night after night — they need not be consecutive.' },
 };
 
 /** Conquistas novas ainda SEM emblema de arte (a arte vem do P6, aprovada pelo dono). A UI cai no rótulo; ao entrar a arte, tire o id daqui. */
-export const EMBLEMAS_SEM_ARTE: readonly AchievementId[] = ['rift-depth', 'rift-kills', 'forms', 'puzzles', 'fair-regular', 'clan-shop', 'focus-prep'];
+export const EMBLEMAS_SEM_ARTE: readonly AchievementId[] = ['rift-depth', 'rift-kills', 'forms', 'puzzles', 'fair-regular', 'clan-shop', 'focus-prep', 'rest-nights'];
 
 /** Nome CURTO para a legenda do emblema: o que vem antes do " — " do rótulo. */
 export const achievementShortName = (id: AchievementId, isPt: boolean): string =>
@@ -120,7 +124,7 @@ export const achievementShortName = (id: AchievementId, isPt: boolean): string =
 type Slice = Pick<GameState,
   'totalPerfectDays' | 'perfectDays' | 'habitRhythms' | 'unlockedEvolutions'
   | 'evolutionStage' | 'dungeonRunsCompleted' | 'trophies' | 'conquistasHerdadas' | 'defeatedElements'
-  | 'conquistaBase' | 'conquistaContagem' | 'dungeonDepthRecord' | 'dungeonKills' | 'feats'>;
+  | 'conquistaBase' | 'conquistaContagem' | 'dungeonDepthRecord' | 'dungeonKills' | 'feats' | 'rest'>;
 
 /** CONQUISTAS EM 3 NÍVEIS (30/11/2026, dono): meta, 3x e 6x. */
 export const NIVEL_MULTIPLOS = [1, 3, 6] as const;
@@ -131,7 +135,7 @@ export const ACHIEVEMENT_GOAL: Record<AchievementId, number> = {
   'perfect-day': 1, 'habit-7': 7, 'habit-21': 21, 'habit-66': 66, 'first-evolution': 1, 'mega-form': 1, 'dungeon-10': 10,
   'tournament-champion': 1, 'dias-completos-30': DIAS_COMPLETOS_PARA_CONQUISTA, 'dex-base-all': BASE_ELEMENT_IDS.length,
   'dex-fused-25': 25, 'dex-fused-50': 50, 'dex-fused-100': 100, 'dex-fused-all': DERIVED_ELEMENT_IDS.length, 'dex-all': TOTAL_ELEMENTOS,
-  'rift-depth': 100, 'rift-kills': 1500, 'forms': 3, 'puzzles': 150, 'fair-regular': 30, 'clan-shop': 4, 'focus-prep': 30,
+  'rift-depth': 100, 'rift-kills': 1500, 'forms': 3, 'puzzles': 150, 'fair-regular': 30, 'clan-shop': 4, 'focus-prep': 30, 'rest-nights': 30,
 };
 
 /**
@@ -144,7 +148,7 @@ export const NIVEL_METAS: Partial<Record<AchievementId, readonly [number, number
   'rift-depth': [100, 400, 999], 'rift-kills': [1500, 6000, 20000], 'forms': [3, 6, 11],
   // Campeão do torneio vai de 1/3/6 a 1/4/12 (≤52 torneios/ano; é habilidade, não tempo). Quem já pagou o nível 2 mantém.
   'tournament-champion': [1, 4, 12],
-  'puzzles': [150, 800, 3000], 'fair-regular': [30, 120, 400], 'clan-shop': [4, 20, 50], 'focus-prep': [30, 120, 365],
+  'puzzles': [150, 800, 3000], 'fair-regular': [30, 120, 400], 'clan-shop': [4, 20, 50], 'focus-prep': [30, 120, 365], 'rest-nights': [30, 100, 300],
 };
 
 /** O máximo que o contador alcança; só o dex é finito. */
@@ -187,7 +191,7 @@ function contadores(s: Slice): Record<AchievementId, number> {
     // Formas distintas (as de nascença não contam); mesma fonte que `first-evolution`, mas por forma única e não por evolução.
     'forms': novas.length,
     'puzzles': (s.feats?.zipSolved ?? 0) + (s.feats?.patchesSolved ?? 0) + (s.feats?.seloSolved ?? 0),
-    'fair-regular': s.feats?.fairBuys ?? 0, 'clan-shop': s.feats?.clanShopBuys ?? 0, 'focus-prep': s.feats?.focusPrepared ?? 0,
+    'fair-regular': s.feats?.fairBuys ?? 0, 'clan-shop': s.feats?.clanShopBuys ?? 0, 'focus-prep': s.feats?.focusPrepared ?? 0, 'rest-nights': nightsTotalOf(s.rest),
   };
 }
 
@@ -232,6 +236,7 @@ export function achievementUnit(id: AchievementId): { pt: string; en: string } {
   if (id === 'puzzles') return { pt: 'quebra-cabeças', en: 'puzzles' };
   if (id === 'fair-regular' || id === 'clan-shop') return { pt: 'compras', en: 'purchases' };
   if (id === 'focus-prep') return { pt: 'preparos', en: 'preps' };
+  if (id === 'rest-nights') return { pt: 'noites', en: 'nights' };
   return { pt: 'vezes', en: 'times' };
 }
 
@@ -243,7 +248,7 @@ export const ACHIEVEMENT_POINTS: Record<AchievementId, number> = {
   'perfect-day': 5, 'habit-7': 5, 'first-evolution': 10, 'habit-21': 10, 'dungeon-10': 15,
   'habit-66': 25, 'mega-form': 25, 'dias-completos-30': 25, 'tournament-champion': 30,
   'dex-base-all': 20, 'dex-fused-25': 15, 'dex-fused-50': 25, 'dex-fused-100': 40, 'dex-fused-all': 80, 'dex-all': 100,
-  'rift-depth': 30, 'rift-kills': 25, 'forms': 20, 'puzzles': 20, 'fair-regular': 15, 'clan-shop': 15, 'focus-prep': 15,
+  'rift-depth': 30, 'rift-kills': 25, 'forms': 20, 'puzzles': 20, 'fair-regular': 15, 'clan-shop': 15, 'focus-prep': 15, 'rest-nights': 15,
 };
 
 /** Bits pagos UMA vez ao abrir a conquista (pequeno, por dificuldade). */
@@ -251,7 +256,7 @@ export const ACHIEVEMENT_BITS: Record<AchievementId, number> = {
   'perfect-day': 10, 'habit-7': 10, 'first-evolution': 10, 'habit-21': 20, 'dungeon-10': 20,
   'habit-66': 30, 'mega-form': 30, 'dias-completos-30': 30, 'tournament-champion': 50,
   'dex-base-all': 30, 'dex-fused-25': 20, 'dex-fused-50': 30, 'dex-fused-100': 50, 'dex-fused-all': 100, 'dex-all': 150,
-  'rift-depth': 40, 'rift-kills': 30, 'forms': 30, 'puzzles': 25, 'fair-regular': 20, 'clan-shop': 20, 'focus-prep': 20,
+  'rift-depth': 40, 'rift-kills': 30, 'forms': 30, 'puzzles': 25, 'fair-regular': 20, 'clan-shop': 20, 'focus-prep': 20, 'rest-nights': 20,
 };
 
 /** O nível 2 paga 2x e o 3 paga 3x os Bits do nível 1 (dono, 30/11/2026). */

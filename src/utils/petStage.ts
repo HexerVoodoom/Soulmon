@@ -122,11 +122,18 @@ export function itemCabeNoSlot(item: { slot?: SlotId; slotsPermitidos?: 'chao' }
   return item.slot === slot;
 }
 
+const CAIXA_CONQUISTA: Record<string, { w: number; h: number }> = {
+  'conq-vitrine': { w: 38, h: 66 }, 'conq-lampada': { w: 30, h: 70 }, 'conq-tapete': { w: 104, h: 19 }, 'conq-portal': { w: 54, h: 47 },
+};
+
 /** Caixa que a peça usa no espaço: peça de chão livre posta no tapete (caixa deitada) usa a caixa de móvel em pé, centrada no tapete. */
 export function slotParaItem(item: { id?: string; slotsPermitidos?: 'chao' }, slotId: SlotId): DecorSlot {
   const s = DECOR_SLOTS[slotId];
   // Pisca-pisca: cordão largo no alto, atrás do pet (caixa própria; antes cabia na caixa pequena da parede).
   if (item.id === 'furn-natal-pisca') return { ...s, x: 50, y: 6, w: 128, h: 42 };
+  // S45: peças de conquista com proporção própria (a caixa do espaço é 0,92 / 6,5:1 / 1,4:1; a arte é mais fina ou mais larga).
+  const caixa = CAIXA_CONQUISTA[item.id ?? ''];
+  if (caixa) return { ...s, ...caixa };
   if (item.slotsPermitidos === 'chao' && s.anchor === 'ground-flat') return { ...DECOR_SLOTS['floor-right'], id: slotId, x: s.x };
   return s;
 }

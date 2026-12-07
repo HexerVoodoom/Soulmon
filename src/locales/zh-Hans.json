@@ -2262,5 +2262,7 @@
  "Slow##survey": "速度慢",
  "Not enough to do": "可做的事情太少",
  "Too demanding": "要求太高",
- "Price##survey": "价格"
+ "Price##survey": "价格",
+ "I am {n} or older": "我已年满 {n} 岁或以上",
+ "Confirm you are {n} or older to continue.": "请确认你已年满 {n} 岁或以上，才能继续。"
 }

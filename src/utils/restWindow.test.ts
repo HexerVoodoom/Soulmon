@@ -4,6 +4,7 @@ import {
   crossesMidnight,
   isWithinWindow,
   recordNight,
+  nightsTotalOf,
   restConstancy,
   dreamRarity,
   rollDream,
@@ -400,5 +401,26 @@ describe('WP4.10 — o sonho guarda a data da PRIMEIRA coleta', () => {
     const depois = collectDream(createRestState(), primeiro);
     expect(depois.dreams).toContain(primeiro);
     expect(depois.dreamDates?.[primeiro]).toBeUndefined();
+  });
+});
+
+describe('nightsTotal (S45, noites de descanso)', () => {
+  it('conta 1x por manhã, só dentro da janela, e passa de 30 sem podar o contador', () => {
+    let s = createRestState(NIGHT);
+    s = recordNight(s, at(2026, 8, 19, 23, 10));
+    s = recordNight(s, at(2026, 8, 19, 23, 40)); // mesma manhã: não conta de novo
+    expect(s.nightsTotal).toBe(1);
+    s = recordNight(s, at(2026, 8, 20, 14, 0)); // fora da janela: não conta
+    expect(s.nightsTotal).toBe(1);
+    for (let d = 1; d <= 40; d++) s = recordNight(s, at(2026, 9, d, 23, 10));
+    expect(s.nights.length).toBeLessThanOrEqual(MAX_NIGHTS);
+    expect(s.nightsTotal).toBeGreaterThan(30);
+  });
+  it('save antigo sem o campo: piso = noites na janela do histórico', () => {
+    const base = createRestState(NIGHT);
+    const velho = { ...base, nights: [{ date: 'a', onTime: true }, { date: 'b', onTime: false }, { date: 'c', onTime: true }] };
+    expect(nightsTotalOf(velho)).toBe(2);
+    expect(nightsTotalOf(undefined)).toBe(0);
+    expect(nightsTotalOf({ ...velho, nightsTotal: 57 })).toBe(57);
   });
 });

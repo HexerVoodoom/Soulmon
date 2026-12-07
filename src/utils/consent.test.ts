@@ -154,8 +154,7 @@ describe('gate de idade — a declaração por CAIXA (07/09/2026)', () => {
   // declaração específica — que é o que o aceite precisa ser (run 01).
   it('a caixa de maioridade e a de Termos são separadas, nos dois idiomas', () => {
     const onboarding = ler('src/components/SoulmonOnboarding.tsx');
-    expect(onboarding).toContain('Tenho ${MIN_AGE_YEARS} anos ou mais');
-    expect(onboarding).toContain('I am ${MIN_AGE_YEARS} or older');
+    expect(onboarding).toContain("tx('Tenho {n} anos ou mais', 'I am {n} or older').replace('{n}', String(MIN_AGE_YEARS))");
     expect(onboarding).toContain('Li e concordo com os Termos de Uso e a Política de Privacidade');
     expect(onboarding).toContain('I have read and agree to the Terms of Use and the Privacy Policy');
     // As duas travam o mesmo portão, e as duas precisam estar marcadas.

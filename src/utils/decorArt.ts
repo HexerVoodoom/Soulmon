@@ -41,9 +41,16 @@ import furnClock from '../assets/decor/furn-clock.png';
 // Concha da Maré (`trophy-concha-mare`, conquista da Guilda) — arte real da rodada 3
 // (30/09/2026, 92×100), no lugar do placeholder em SVG que vivia aqui.
 import trophyConchaMare from '../assets/decor/trophy-concha-mare.png';
+// S45: decorações de nível 3 das conquistas (arte aprovada pelo dono, 06/12/2026).
+import conqVitrine from '../assets/decor/conq-vitrine.png';
+import conqPortal from '../assets/decor/conq-portal.png';
+import conqLampada from '../assets/decor/conq-lampada.png';
+import conqTapete from '../assets/decor/conq-tapete.png';
+import conqPedestal from '../assets/decor/conq-pedestal.png';
 
 /** Chave = id do item em utils/shop.ts (kind: 'furniture'). */
 export const DECOR_ART: Record<string, string> = {
+  'conq-vitrine': conqVitrine, 'conq-portal': conqPortal, 'conq-lampada': conqLampada, 'conq-tapete': conqTapete, 'conq-pedestal': conqPedestal,
   'furn-sofa': furnSofa,
   'furn-chair': furnChair,
   'furn-books': furnBooks,

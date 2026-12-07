@@ -736,7 +736,21 @@ export const isSubscriptionReward = (item: Pick<ShopItem, 'id'>): boolean => SUB
  * `TOURNAMENT_ITEMS`, sem preço e travado por uma `unlock` que não existe (como a Concha da Maré). Só entra aqui para o palco resolver o id.
  * A entrega por progressão ainda não existe (aguarda o dono); posse = `ownedFurniture`, sem campo novo no save.
  */
-export const CONCESSOES_ITEMS: ShopItem[] = [];
+export const CONCESSOES_ITEMS: ShopItem[] = [
+  // S45: cosméticos do NÍVEL 3 das conquistas (`conquistaCosmeticos.ts` entrega em `ownedFurniture`). Nunca à venda.
+  ...([
+    ['conq-vitrine', 'trophy', '🔮', 'Vitrine do Drive', 'Drive showcase', 'Um cristal liso no suporte de cobre: o Drive inteiro encontrado.', 'A smooth crystal on a copper stand: the whole Drive found.'],
+    ['conq-portal', 'wall', '🌀', 'Portal da Fenda', 'Rift portal', 'Um arco rachado: você chegou ao fundo da Fenda.', 'A cracked arch: you reached the bottom of the Rift.'],
+    ['conq-tapete', 'rug', '🟫', 'Tapete do Caçador', "Hunter's rug", 'Para quem derrubou 20.000 inimigos da Fenda.', 'For whoever defeated 20,000 Rift enemies.'],
+    ['conq-lampada', 'floor-left', '🏮', 'Lâmpada das Noites', 'Night lamp', 'Acesa por 300 noites de descanso.', 'Lit by 300 nights of rest.'],
+    ['conq-pedestal', 'floor-right', '🗿', 'Pedestal das Formas', 'Forms pedestal', 'Todas as formas do seu Soulmon, em um só lugar.', 'Every form of your Soulmon in one place.'],
+  ] as const).map(([id, slot, icon, namePt, nameEn, descPt, descEn]): ShopItem => ({
+    id, kind: 'furniture', icon, slot, fits: 'any', namePt, nameEn, descPt, descEn, price: 0,
+    unlock: { kind: 'mission', missionId: 'conquista-nivel-3' },
+  })),
+];
+/** Cosmético de conquista (nível 3)? Nunca comprável, venha de onde vier. */
+export const isConquistaReward = (item: Pick<ShopItem, 'id'>): boolean => item.id.startsWith('conq-') && CONCESSOES_ITEMS.some(c => c.id === item.id);
 
 export const ALL_SHOP_ITEMS: ShopItem[] = [...SHOP_ITEMS, ...TOURNAMENT_ITEMS, ...GUILD_ITEMS, ...RANK_ITEMS, ...SUBSCRIPTION_ITEMS, ...CONCESSOES_ITEMS];
 

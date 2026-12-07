@@ -351,8 +351,8 @@ describe('portão de identidade', () => {
     // A caixa de maioridade interpola `MIN_AGE_YEARS` em vez de fixar "18":
     // o numero mora em `utils/consent.ts` e nao pode ser copiado para a tela,
     // senao os dois divergem no dia em que a idade minima mudar.
-    expect(fonte).toContain('Tenho ${MIN_AGE_YEARS} anos ou mais');
-    expect(fonte).toContain('I am ${MIN_AGE_YEARS} or older');
+    // (agora via tx(): o numero entra por {n} e vem de MIN_AGE_YEARS, nao do dicionario)
+    expect(fonte).toContain("tx('Tenho {n} anos ou mais', 'I am {n} or older').replace('{n}', String(MIN_AGE_YEARS))");
   });
 });
 

@@ -132,6 +132,17 @@ export interface RestState {
    * 1×/dia no SAVE (não no aparelho: PWA + APK pagariam duas vezes).
    */
   nightBonusDay?: string;
+  /**
+   * S45: noites DORMIDAS NA JANELA, vitalício (a régua de `rest-nights`; `nights` poda em 30). Ausente em save antigo = as noites
+   * `onTime` ainda presentes em `nights` (`nightsTotalOf`). Só cresce, 1x por manhã (idempotente pelo dayKey da manhã).
+   */
+  nightsTotal?: number;
+}
+
+/** Noites na janela, vitalício; sem o campo (save antigo), as `onTime` que ainda estão no histórico. */
+export function nightsTotalOf(rest: Pick<RestState, 'nights' | 'nightsTotal'> | undefined): number {
+  if (!rest) return 0;
+  return Number.isFinite(rest.nightsTotal) ? Math.max(0, Math.floor(rest.nightsTotal!)) : rest.nights.filter(n => n.onTime).length;
 }
 
 export const MAX_NIGHTS = 30;
@@ -305,12 +316,15 @@ export function recordNight(state: RestState, sleptAt: Date, wokeAt?: Date): Res
     onTime: isWithinWindow(state.window, sleptAt),
   };
 
+  // Conta só a transição "essa manhã ainda não valia" → "vale" (nunca duas vezes pela mesma manhã).
+  const antes = state.nights.find((n) => n.date === key);
+  const nightsTotal = nightsTotalOf(state) + (night.onTime && !antes?.onTime ? 1 : 0);
   const others = state.nights.filter((n) => n.date !== key);
   const nights = [...others, night].sort(
     (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime(),
   );
 
-  return { ...state, nights: nights.slice(-MAX_NIGHTS) };
+  return { ...state, nights: nights.slice(-MAX_NIGHTS), nightsTotal };
 }
 
 // ---------------------------------------------------------------------------
@@ -418,6 +432,7 @@ export const DREAM_CATALOG: readonly Dream[] = [
   { id: 'dream-between-stars', emoji: '✨', labelEn: 'Drifting between stars', labelPt: 'Boiando entre estrelas', rarity: 'legendary' },
   { id: 'dream-aurora', emoji: '🌌', labelEn: 'Under the aurora', labelPt: 'Sob a aurora', rarity: 'legendary' },
   { id: 'dream-whale-sky', emoji: '🐋', labelEn: 'Riding a sky whale', labelPt: 'Montado numa baleia do céu', rarity: 'legendary' },
+  { id: 'dream-silver-tree-blood-lake', emoji: '🌳', labelEn: 'Beneath the silver tree', labelPt: 'Sob a árvore de prata', rarity: 'legendary' },
 
   // -------------------------------------------------------------------------
   // SONHOS SAZONAIS (`utils/seasons.ts`) — três por estação, um de cada
