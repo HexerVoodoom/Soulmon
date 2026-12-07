@@ -1,7 +1,8 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
+import { formatHHMM, parseHHMM } from '../../functions/api/_mealRhythm.js';
 import {
-  normalizeAgenda, agendaDoDia, agendaLanes, upsertItem, skipOn, removeItem, agendaSeedAction, weekdayOfDay,
-  minToHHMM, hhmmToMin, type AgendaItem, type AgendaState,
+  normalizeAgenda, agendaDoDia, agendaLanes, upsertItem, skipOn, removeItem, agendaSeedAction, adotarHabitoAgenda, weekdayOfDay,
+  splitCrossMidnight, type AgendaItem, type AgendaState,
 } from './agendaSave';
 
 const mk = (o: Partial<AgendaItem> = {}): AgendaItem => ({ id: 'a1', name: 'Escola', category: 'aprendizado', start: 420, end: 720, repeat: [1, 2, 3, 4, 5], ...o });
@@ -70,6 +71,61 @@ describe('hábito adotado uma vez só', () => {
   });
 });
 
-describe('horas', () => {
-  it('ida e volta', () => { expect(minToHHMM(425)).toBe('07:05'); expect(hhmmToMin('07:05')).toBe(425); expect(hhmmToMin('x')).toBeNull(); });
+describe('horas (mealRhythm)', () => {
+  it('ida e volta; 99:99 e lixo não passam', () => {
+    expect(formatHHMM(425)).toBe('07:05'); expect(parseHHMM('07:05')).toBe(425);
+    expect(parseHHMM('99:99')).toBeNaN(); expect(parseHHMM('x')).toBeNaN();
+  });
+});
+
+describe('altura visual: bloco curto não esconde o vizinho', () => {
+  it('07:00–07:15 e 07:30–08:00 (44 px ≈ 55 min) ficam em colunas', () => {
+    const l = agendaLanes([mk({ id: 'p', start: 420, end: 435 }), mk({ id: 'q', start: 450, end: 480 })]);
+    expect(l.get('p')).toEqual({ lane: 0, lanes: 2 });
+    expect(l.get('q')).toEqual({ lane: 1, lanes: 2 });
+  });
+  it('longe o bastante, segue 1 coluna', () => {
+    const l = agendaLanes([mk({ id: 'p', start: 420, end: 435 }), mk({ id: 'q', start: 480, end: 520 })]);
+    expect(l.get('q')).toEqual({ lane: 0, lanes: 1 });
+  });
+});
+
+describe('cruza a meia-noite', () => {
+  it('semanal: 23:00–07:00 vira 23:00–23:59 + 00:00–07:00 no dia seguinte', () => {
+    const r = splitCrossMidnight(mk({ id: 'sono', start: 1380, end: 420, repeat: [0, 6] }));
+    expect(r.map(i => [i.id, i.start, i.end, i.repeat])).toEqual([['sono', 1380, 1439, [0, 6]], ['sono-b', 0, 420, [0, 1]]]);
+  });
+  it('uma vez: a 2ª parte cai no dia seguinte (vira o mês)', () => {
+    const r = splitCrossMidnight(mk({ id: 's', start: 1380, end: 420, repeat: 'once', day: '2026-12-31' }));
+    expect(r[1]).toMatchObject({ start: 0, end: 420, day: '2027-01-01' });
+  });
+  it('fim 00:00 = até o fim do dia; fim >= início não divide', () => {
+    expect(splitCrossMidnight(mk({ start: 1380, end: 0 }))).toEqual([mk({ start: 1380, end: 1440 })]);
+    expect(splitCrossMidnight(mk())).toHaveLength(1);
+  });
+});
+
+describe('adoção do hábito (efeito do App)', () => {
+  const item = { id: 'proposito-planejar-dia' };
+  const mkDeps = (o: object = {}) => ({ carregar: vi.fn().mockResolvedValue({ 'proposito-planejar-dia': item }), commit: vi.fn().mockReturnValue(1), marcar: vi.fn(), vivo: () => true, ...o });
+  it('adiciona e marca', async () => {
+    const d = mkDeps(); await adotarHabitoAgenda(d);
+    expect(d.commit).toHaveBeenCalledWith(item); expect(d.marcar).toHaveBeenCalledTimes(1);
+  });
+  it('cota cheia (0 entrou) marca mesmo assim, para não insistir', async () => {
+    const d = mkDeps({ commit: vi.fn().mockReturnValue(0) }); await adotarHabitoAgenda(d);
+    expect(d.marcar).toHaveBeenCalledTimes(1);
+  });
+  it('falha do import não derruba nem marca', async () => {
+    const d = mkDeps({ carregar: vi.fn().mockRejectedValue(new Error('chunk')) });
+    await expect(adotarHabitoAgenda(d)).resolves.toBe(0);
+    expect(d.commit).not.toHaveBeenCalled(); expect(d.marcar).not.toHaveBeenCalled();
+  });
+  it('desmontado antes de carregar: nada acontece', async () => {
+    const d = mkDeps({ vivo: () => false }); await adotarHabitoAgenda(d);
+    expect(d.commit).not.toHaveBeenCalled(); expect(d.marcar).not.toHaveBeenCalled();
+  });
+  it('depois de marcado, ou removido pelo usuário, a decisão é "none": não volta', () => {
+    expect(agendaSeedAction({ agendaSeeded: true, activities: [] })).toBe('none');
+  });
 });

@@ -4,9 +4,10 @@ import type { Language } from '../utils/i18n';
 import { tx } from '../utils/i18n';
 import { LIFE_AREAS, LIFE_AREA_LABEL, type ActivityCategory } from '../types/categories';
 import {
-  AGENDA_MAX_ITEMS, AGENDA_MAX_NAME, agendaDoDia, agendaLanes, hhmmToMin, minToHHMM, newAgendaId, removeItem, skipOn, upsertItem, weekdayOfDay,
+  AGENDA_MAX_ITEMS, AGENDA_MAX_NAME, agendaDoDia, AGENDA_MIN_BLOCK_PX, AGENDA_ROW_H, agendaLanes, newAgendaId, removeItem, skipOn, splitCrossMidnight, upsertItem, weekdayOfDay,
   type AgendaItem, type AgendaState,
 } from '../utils/agendaSave';
+import { formatHHMM, parseHHMM } from '../../functions/api/_mealRhythm.js';
 
 /**
  * A GRADE DO DIA (06/12/2026, `docs/discovery/planejar-dia/`): faixas de 1 h; tocar numa faixa abre a criação já com ela preenchida.
@@ -16,7 +17,7 @@ import {
  * pontua: `onConfirm` é chamado em "Plano ok" e em qualquer ajuste (criar/editar/apagar); o pai o marca no máximo 1×/dia.
  * Sensível (como o Caderno): o nome da atividade nunca sai daqui para IA/telemetria. Apresentacional: quem grava é o pai.
  */
-const ROW_H = 48;
+const ROW_H = AGENDA_ROW_H;
 const LABEL_W = 52;
 const WEEK = [
   { d: 0, pt: 'Dom', en: 'Sun' }, { d: 1, pt: 'Seg', en: 'Mon' }, { d: 2, pt: 'Ter', en: 'Tue' }, { d: 3, pt: 'Qua', en: 'Wed' },
@@ -43,20 +44,21 @@ export function AgendaSheet({ language, todayIso, agenda, onChange, onConfirm, o
   const lanes = useMemo(() => agendaLanes(hoje), [hoje]);
   const dow = weekdayOfDay(todayIso);
   const cat = (c: ActivityCategory) => (isPt ? LIFE_AREA_LABEL[c].pt : LIFE_AREA_LABEL[c].en);
-  const faixa = (a: number, b: number) => `${minToHHMM(a)}–${minToHHMM(b)}`;
+  const faixa = (a: number, b: number) => `${formatHHMM(a)}–${formatHHMM(b)}`;
 
   const novo = (h: number): Draft => ({ id: newAgendaId(Date.now(), agenda.items.length), isNew: true, name: '', category: 'proposito', start: h * 60, end: h === 23 ? 1439 : (h + 1) * 60, weekly: false, days: [dow] });
   const editar = (i: AgendaItem): Draft => ({ id: i.id, isNew: false, name: i.name, category: i.category, start: i.start, end: i.end, weekly: i.repeat !== 'once', days: i.repeat === 'once' ? [dow] : i.repeat });
   const recorrente = !!draft && !draft.isNew && agenda.items.find(i => i.id === draft.id)?.repeat !== 'once';
-  const cheia = !!draft && draft.isNew && agenda.items.length >= AGENDA_MAX_ITEMS;
-  const erro = draft && draft.end <= draft.start ? tx('O fim precisa ser depois do início.', 'The end must be after the start.')
+  const cruza = !!draft && draft.end > 0 && draft.end < draft.start;
+  const cheia = !!draft && draft.isNew && agenda.items.length >= AGENDA_MAX_ITEMS - (cruza ? 1 : 0);
+  const erro = draft && draft.end === draft.start ? tx('O fim precisa ser diferente do início.', 'The end must differ from the start.')
     : cheia ? tx('A agenda está cheia. Apague uma atividade para criar outra.', 'Your plan is full. Delete an activity to add another.') : null;
   const podeSalvar = !!draft && draft.name.trim().length > 0 && !erro && (!draft.weekly || draft.days.length > 0);
 
   const salvar = () => {
     if (!draft || !podeSalvar) return;
     const item: AgendaItem = { id: draft.id, name: draft.name.trim(), category: draft.category, start: draft.start, end: draft.end, repeat: draft.weekly ? draft.days : 'once', ...(draft.weekly ? {} : { day: todayIso }) };
-    onChange(a => upsertItem(a, item));
+    onChange(a => splitCrossMidnight(item).reduce(upsertItem, a));
     setDraft(null);
     onConfirm();
   };
@@ -105,10 +107,11 @@ export function AgendaSheet({ language, todayIso, agenda, onChange, onConfirm, o
             {LIFE_AREAS.map(c => <Chip key={c} selected={draft.category === c} onToggle={() => setDraft({ ...draft, category: c })}>{cat(c)}</Chip>)}
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-            <TimeField value={minToHHMM(draft.start)} ariaLabel={tx('Início', 'Start')} onChange={v => { const m = hhmmToMin(v); if (m !== null) setDraft({ ...draft, start: m }); }} />
-            <TimeField value={minToHHMM(draft.end)} ariaLabel={tx('Fim', 'End')} onChange={v => { const m = hhmmToMin(v); if (m !== null) setDraft({ ...draft, end: m }); }} />
+            <TimeField value={formatHHMM(draft.start)} ariaLabel={tx('Início', 'Start')} onChange={v => { const m = parseHHMM(v); if (!Number.isNaN(m)) setDraft({ ...draft, start: m }); }} />
+            <TimeField value={formatHHMM(draft.end)} ariaLabel={tx('Fim', 'End')} onChange={v => { const m = parseHHMM(v); if (!Number.isNaN(m)) setDraft({ ...draft, end: m }); }} />
           </div>
           {erro && <AlertLine>{erro}</AlertLine>}
+          {cruza && !erro && <p data-agenda-cruza style={{ ...sm2Hint, margin: 0 }}>{tx('Passa da meia-noite: vamos dividir em duas atividades, até 23:59 e a partir de 00:00 no dia seguinte.', 'Crosses midnight: we will split it in two, up to 23:59 and from 00:00 the next day.')}</p>}
           <div role="radiogroup" aria-label={tx('Repetição', 'Repeat')} style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
             <Segment selected={!draft.weekly} onSelect={() => setDraft({ ...draft, weekly: false })} label={tx('Uma vez', 'Once')} />
             <Segment selected={draft.weekly} onSelect={() => setDraft({ ...draft, weekly: true })} label={tx('Dias da semana', 'Weekdays')} />
@@ -130,9 +133,9 @@ export function AgendaSheet({ language, todayIso, agenda, onChange, onConfirm, o
           <div style={{ position: 'relative' }}>
             {HOURS.map(h => (
               <button key={h} type="button" data-agenda-hora={h} onClick={() => setDraft(novo(h))}
-                aria-label={`${tx('Adicionar atividade', 'Add activity')} ${minToHHMM(h * 60)}–${minToHHMM((h + 1) * 60)}`}
+                aria-label={`${tx('Adicionar atividade', 'Add activity')} ${formatHHMM(h * 60)}–${formatHHMM((h + 1) * 60)}`}
                 style={{ display: 'flex', alignItems: 'flex-start', width: '100%', height: ROW_H, boxSizing: 'border-box', padding: '4px 0 0', background: 'none', border: 0, borderTop: '1px solid var(--sm2-line)', cursor: 'pointer', ...sm2Hint }}>
-                <span style={{ width: LABEL_W, textAlign: 'left', fontVariantNumeric: 'tabular-nums' }}>{minToHHMM(h * 60)}</span>
+                <span style={{ width: LABEL_W, textAlign: 'left', fontVariantNumeric: 'tabular-nums' }}>{formatHHMM(h * 60)}</span>
               </button>
             ))}
             {hoje.map(i => {
@@ -141,7 +144,7 @@ export function AgendaSheet({ language, todayIso, agenda, onChange, onConfirm, o
                 <button key={i.id} type="button" data-agenda-bloco={i.id} onClick={() => setDraft(editar(i))}
                   aria-label={`${i.name}, ${faixa(i.start, i.end)}, ${cat(i.category)}`}
                   style={{
-                    ...bloco, top: (i.start / 60) * ROW_H, height: Math.max(44, ((i.end - i.start) / 60) * ROW_H - 2),
+                    ...bloco, top: (i.start / 60) * ROW_H, height: Math.max(AGENDA_MIN_BLOCK_PX, ((i.end - i.start) / 60) * ROW_H - 2),
                     left: `calc(${LABEL_W}px + (100% - ${LABEL_W}px) * ${l.lane} / ${l.lanes})`, width: `calc((100% - ${LABEL_W}px) / ${l.lanes} - 2px)`,
                   }}>
                   <strong style={{ fontWeight: 600 }}>{i.name}</strong>

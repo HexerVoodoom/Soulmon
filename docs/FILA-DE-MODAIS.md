@@ -94,6 +94,7 @@ Dependências por ordem: a escolha de metas espera o resumo do dia; o "Hoje" (`d
 | `EvolutionCeremony` (z 500) | `setEvolutionCeremony` (gesto de evoluir) | acompanha o gesto do usuário; nada mais está aberto quando ele evolui |
 | `MilestoneCeremony` (z 300, marco de hábito) | conclusão de um hábito | idem; "comemorar depois não é comemorar" |
 | `ProtectProgressModal` | `protectPrompt` | já espera a fila esvaziar (`interstitial === 'welcome'`), reativo |
+| `AgendaSheet` ("Planejar o dia", grade do dia) | toque do usuário (hábito "Planejar o dia") | nasceu de um gesto; o toque não passa por baixo de um modal aberto. Sem "visto", sem prioridade |
 | `UnlockAccountModal`, `RebirthModal`, `PostponeNudgeSheet`, `CheckInSheet`, `MissionsSheet`, `AvisosSheet`, `DungeonBusyModal` | toque do usuário | nasceram de um gesto; o usuário não consegue tocar sob um modal aberto |
 | Drops da masmorra, cartão "enquanto você esteve fora" (`dungeonAway`) | dentro da tela da Masmorra | vivem NA tela dela (`DungeonGame`), nunca por cima da Home |
 | `XpGainDisplay`, `Toaster`, `Celebration` (dia completo) | evento | não são diálogos: não pegam foco nem bloqueiam |
