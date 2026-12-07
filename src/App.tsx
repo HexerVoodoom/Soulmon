@@ -309,7 +309,7 @@ import { aplicarEarlyAccess, assinarEarlyAccess, earlyAccessPendentes, marcarEar
 import { aplicarNatal, assinarNatal, marcarNatalAvisados, natalPendentes } from './utils/natal';
 import { useDeferredFlush } from './hooks/useDeferredFlush';
 import { adminFromEntitlement, setAdminFlag, useAdmin } from './utils/adminFlag';
-import { isCorvo, shouldAutoAdoptCorvo, spriteLineOf } from './utils/corvoPet';
+import { corvoSpriteFor, isCorvo, shouldAutoAdoptCorvo, spriteLineOf } from './utils/corvoPet';
 // G1: `corvoAdocao` (nomes, CORVO_STAGES, adoptCorvo) e `gmTools` só são lidos por admin, no clique —
 // import dinâmico, fora do chunk de entrada.
 const gmTools = () => import('./utils/gmTools');
@@ -1276,7 +1276,7 @@ export default function App() {
   /* INÍCIO BB (`utils/inicioBB.ts`): o Soulmon fica NO CRISTAL até a pessoa chocá-lo; a arte do BB não aparece antes do chocar. */
   const [bbNasc, setBbNasc] = useState<BBNascimento | null>(() => lerBBNascimento());
   const bbNoCristal = aguardandoChocar(bbNasc, gameState.evolutionStage);
-  const spriteBB = spriteAcervo.sprites.bb?.url;
+  const spriteBB = petIsCorvo ? corvoSpriteFor('rookie') : spriteAcervo.sprites.bb?.url; // o acervo do corvo é sempre vazio e a linha não tem arte de BB
   const petChocando = bbNoCristal || ((!gameState.demoCharacterId || gameState.accountTier === 'paid') && !petIsCorvo && (gameState.soulmonStages?.length ?? 0) > 0
     && isNewbornLibrary(spriteAcervo) && !isAccountCapped(spriteAcervo) && !isFormCapped(spriteAcervo, gameState.evolutionStage));
   // Criatura do oráculo (nunca o inicial de fogo de reserva, mesmo se a geração falhar/estiver no teto).

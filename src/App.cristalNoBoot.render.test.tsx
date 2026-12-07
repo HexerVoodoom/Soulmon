@@ -95,4 +95,11 @@ describe('opening para todos: fechado, o cristal segue na MESMA sessão', () => 
     await pularAbertura();
     await waitFor(() => { continuar(); expect(document.querySelector('[data-chocar-bb]')).toBeTruthy(); }, { timeout: 10_000 });
   }, 40_000);
+  // BUG 07/12: o corvo (pet do dono) voltou ao BB pelo reset geral e ficava preso no cristal; a arte do BB vem da linha do corvo.
+  it('o ChocarBB do corvo abre (arte = rookie do corvo)', async () => {
+    localStorage.setItem(STORAGE_KEYS.BB_NASCIMENTO, JSON.stringify({ pago: false }));
+    await abrir({ ...saveNoCristal(false), coachSeen: [], evolutionStage: 'bb', evolutionCrystal: undefined, demoCharacterId: undefined, soulmonMeta: { seed: 7, creature: 'corvo' } });
+    await pularAbertura();
+    await waitFor(() => { continuar(); expect(document.querySelector('[data-chocar-bb]')).toBeTruthy(); }, { timeout: 10_000 });
+  }, 40_000);
 });
