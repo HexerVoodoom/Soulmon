@@ -2664,7 +2664,7 @@ export default function App() {
   const [weekendOpen, setWeekendOpen] = useState(false);
   const [weekendPreset, setWeekendPreset] = useState(false);
   const [weekendName, setWeekendName] = useState<string | undefined>();
-  const [weekendMore, setWeekendMore] = useState(false);
+  const [weekendMore, setWeekendMore] = useState(false); // true = o convite reaberto ('Criar outra?'), pela MESMA vaga da fila
   const weekendSavedRef = useRef(false);
   const weekendEligible = shouldShowWeekendInvite({ active: hasCompletedOnboarding && hasCompletedTutorial, demo, todayIso: playerDayIso(new Date(), gameState.playerDayTz), grants: gameState.grants })
     && currentView === 'home' && !showIntro;
@@ -2807,7 +2807,7 @@ export default function App() {
         case 'dream': setMorningDream(null); break;
         case 'nightmare': closeNightmare(); break;
         case 'catalogLevelInvite': declineCatalogLevelInvite(); break;
-        case 'weekendInvite': setWeekendOpen(false); break; // voltar do Android = "Agora não"
+        case 'weekendInvite': setWeekendOpen(false); setWeekendMore(false); break; // voltar do Android = "Agora não"
         case 'stepsInvite': break; // as duas saídas são os botões: voltar do Android não decide por ninguém
         default: break; // catalogOnboarding: sem "pular" por decisão do dono (C11); o erro de render cai no `fail`
       }
@@ -7916,7 +7916,7 @@ export default function App() {
   const [tituloPasseio, setTituloPasseio] = useState<((id: string, pt: boolean) => string | null) | null>(null);
   useEffect(() => {
     if (!crossings.active || tituloPasseio) return;
-    void import('./utils/travessiaTitles').then(m => setTituloPasseio(() => m.travessiaTitle));
+    void import('./utils/travessiaTitles').then(m => setTituloPasseio(() => m.travessiaTitle)).catch(() => { /* sem título o passeio segue só com o rótulo */ });
   }, [crossings.active, tituloPasseio]);
   const homeTasks = useMemo(() => {
     const isPt = language === 'pt-BR';
@@ -7925,6 +7925,7 @@ export default function App() {
       title: crossings.active && tituloPasseio ? tituloPasseio(crossings.active.challenge, isPt) : null,
     });
     return t && !primeiroDiaAtivo ? [...gameState.tasks, t] : gameState.tasks;
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- `now` só serve ao createdAt sintético; muda com o dia/estado
   }, [crossings, diaDoPasseio, language, tituloPasseio, primeiroDiaAtivo, gameState.tasks]);
   const marcasDeMissao = useMemo(() => questMarks({
     firstDay: primeiroDiaAtivo,
@@ -10382,7 +10383,7 @@ export default function App() {
           onClose={() => {
             const outra = weekendSavedRef.current; weekendSavedRef.current = false;
             setCreateModalOpen(false); setWeekendPreset(false); setWeekendName(undefined);
-            if (outra) setWeekendMore(true); // salvou uma do convite: pergunta "Criar outra?"
+            if (outra) { setWeekendMore(true); setWeekendOpen(true); } // salvou uma do convite: pergunta "Criar outra?" pela fila central
           }}
           evolutionStage={gameState.evolutionStage}
           activitiesCount={contaCotaDeHabitos(gameState.activities)}
@@ -10391,9 +10392,8 @@ export default function App() {
              quando o teto que morde e o do modo gratis. Um pagante no teto do
              estagio dele nao esta encontrando uma fronteira de monetizacao. */
           capIsDemoBoundary={gameState.accountTier === 'demo' && !demo}
-          onUnlock={() => { setCreateModalOpen(false); setUnlockReason('task-limit'); }}
+          onUnlock={() => { weekendSavedRef.current = false; setCreateModalOpen(false); setWeekendPreset(false); setWeekendName(undefined); setUnlockReason('task-limit'); }}
           onSaveTask={(data) => {
-            if (weekendPreset) weekendSavedRef.current = true;
             // Esforço, "quando" e idade vêm do modal e são gravados — sem eles
             // a tarefa nasce sem peso (meta do dia contaria item, não esforço)
             // e sem idade (nunca envelheceria, nunca assombraria).
@@ -10413,10 +10413,9 @@ export default function App() {
               createdAt: data.createdAt ?? new Date().toISOString(),
               lastTouchedAt: data.lastTouchedAt ?? new Date().toISOString(),
             };
-            commitTaskCreate(newTask, TELEMETRY_CREATE_PATH.create_modal, 'fim');
+            if (commitTaskCreate(newTask, TELEMETRY_CREATE_PATH.create_modal, 'fim') && weekendPreset) weekendSavedRef.current = true;
           }}
           onSaveActivity={(data) => {
-            if (weekendPreset) weekendSavedRef.current = true;
             const newActivity: Activity = {
               id: `activity-${Date.now()}`,
               name: data.name,
@@ -10431,7 +10430,7 @@ export default function App() {
               schedule: data.schedule,
               anchor: data.anchor,
             };
-            commitHabitCreate([newActivity], TELEMETRY_CREATE_PATH.create_modal);
+            if (commitHabitCreate([newActivity], TELEMETRY_CREATE_PATH.create_modal) > 0 && weekendPreset) weekendSavedRef.current = true;
           }}
           language={language}
         /></Suspense>
@@ -10894,22 +10893,12 @@ export default function App() {
       {interstitial === 'weekendInvite' && (
         <PresentationSlot id="weekendInvite" onFail={() => presentation.fail('weekendInvite')} fallback={<ScreenSkeleton language={language} variant="overlay" />}>
           <WeekendInviteModal
+            mode={weekendMore ? 'more' : undefined}
             language={language}
-            onAccept={(titulo) => { setWeekendOpen(false); setWeekendName(titulo); setWeekendPreset(true); setCreateInitialKind('task'); setCreateModalOpen(true); }}
-            onDecline={() => setWeekendOpen(false)}
+            onAccept={(titulo) => { setWeekendOpen(false); setWeekendMore(false); setWeekendName(titulo); setWeekendPreset(true); setCreateInitialKind('task'); setCreateModalOpen(true); }}
+            onDecline={() => { setWeekendOpen(false); setWeekendMore(false); }}
           />
         </PresentationSlot>
-      )}
-
-      {weekendMore && !createModalOpen && (
-        <Suspense fallback={null}>
-          <WeekendInviteModal
-            mode="more"
-            language={language}
-            onAccept={(titulo) => { setWeekendMore(false); setWeekendName(titulo); setWeekendPreset(true); setCreateInitialKind('task'); setCreateModalOpen(true); }}
-            onDecline={() => setWeekendMore(false)}
-          />
-        </Suspense>
       )}
 
       {/* O SONHO DA MANHÃ — recompensa, nunca veredito. Só de manhã. */}
