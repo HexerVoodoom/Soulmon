@@ -34,7 +34,7 @@ export const NATAL_MARCOS = [
   { premio: 'natal-fundo-neve', campo: 'ownedBackgrounds', ganhou: (c) => (c.membro || c.antes.includes('furn-natal-arvore')) && fundoNatalLiberado(c.dias) },
 ];
 /** Assinatura vista pelo Natal premium (cosmético): `membro` concede, `estornado` retira. */
-export async function assinaturaNoNatal(env, saveId, gravado, state, agora) {
+export async function assinaturaNoNatal(env, saveId, gravado, state, agora, betaFull = false) {
   const nada = { membro: false, estornado: false };
   const hoje = diaBrasilia(agora);
   if (hoje < '2026-12-15') return nada;
@@ -46,7 +46,8 @@ export async function assinaturaNoNatal(env, saveId, gravado, state, agora) {
   try {
     const ent = await readEntitlement(env, saveId);
     const estornado = natalEstornado(ent);
-    return { membro: !estornado && isMemberActive(ent, agora), estornado };
+    // Beta tester (`_betaFull.js`) é membro vitalício: não depende de assinatura no `ent`.
+    return { membro: betaFull || (!estornado && isMemberActive(ent, agora)), estornado };
   } catch (err) {
     console.warn('natal: entitlement indisponivel', { saveIdPrefix: saveId.slice(0, 8), erro: String(err?.message ?? err) });
     return nada; // na dúvida, nem concede nem tira

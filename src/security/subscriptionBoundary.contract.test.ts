@@ -42,6 +42,7 @@ const ALLOWLIST: Record<string, string> = {
   'functions/api/_memberPack.js': 'pacote mensal (decisões M2/M3 do dono): só confere se a assinatura está ativa',
   'functions/api/_natal.js': 'premium do Natal (só cosmético): confere se a assinatura está ativa',
   'functions/api/rtdn.js': 'endpoint RTDN (Pub/Sub): reconsulta e fecha a vitrine',
+  'functions/api/_betaFull.js': 'beta-full vitalício (dono, 07/12): a visão pública marca membro ativo, derivada na leitura e nunca gravada',
   'functions/api/account.js': 'exclusão de conta: anonimiza o claim de cada cadeia de assinatura e recusa excluir enquanto ela ainda renova',
   // cliente — vitrine, tela de Configurações e a ponte de compra
   'src/utils/shop.ts': 'catálogo do trimestre + UnlockReq { kind: "subscription" }',

@@ -744,7 +744,7 @@ async function onRequestBruto({ request, env }) {
           }
         }
       }
-      natal = enforceNatal(state, gravado, agora, contados, await assinaturaNoNatal(env, saveId, gravado, state, agora), convidados).info ?? undefined;
+      natal = enforceNatal(state, gravado, agora, contados, await assinaturaNoNatal(env, saveId, gravado, state, agora, (await verifiedBetaFull(env, request, saveId)).betaFull), convidados).info ?? undefined;
     }
     // Missoes validadas no servidor (12/11/2026, REGISTRO §307, `_missionEvents.js`): semanais journal-days / focus-days / gift-sent e a diaria
     // d-presente so contam o que o servidor confirmou (entrada do Caderno salva, jornada do foco concluida com recibo, presente aceito).

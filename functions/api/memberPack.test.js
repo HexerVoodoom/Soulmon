@@ -22,6 +22,8 @@ describe('pacote mensal da assinatura', () => {
   it('só membro; um por 30 dias; repetir devolve o mesmo número', async () => {
     const t = Date.now();
     expect(await claimMemberPack(env(), ID, t)).toEqual({ ok: false, reason: 'not-member' });
+    // Beta tester: membro vitalício sem assinatura no `ent` (dono, 07/12/2026).
+    expect(await claimMemberPack(env(), ID, t, true)).toMatchObject({ ok: true, n: 1, replay: false });
     const e = env(membro(t));
     expect(await claimMemberPack(e, ID, t)).toMatchObject({ ok: true, n: 1, replay: false });
     expect(await claimMemberPack(e, ID, t + 29 * DAY)).toMatchObject({ n: 1, replay: true });

@@ -38,9 +38,15 @@ export async function verifiedBetaFull(env, request, saveId) {
   }
 }
 
-/** Visão pública do beta-full: tier efetivo `paid`; créditos (saldo real) intactos. Não toca no `ent`. */
+/** Assinatura vitalícia do beta-full (dono, 07/12/2026): fim do período bem depois de qualquer plano real. */
+export const BETA_MEMBER_UNTIL = Date.UTC(2100, 0, 1);
+
+/** Visão pública do beta-full: tier efetivo `paid` e membro vitalício; créditos (saldo real) intactos. Não toca no `ent`. */
 export function betaFullPublicView(view) {
-  return { ...view, tier: 'paid', provider: view.provider ?? 'beta', betaFull: true };
+  return {
+    ...view, tier: 'paid', provider: view.provider ?? 'beta', betaFull: true,
+    subActive: true, memberActive: true, subUntil: Math.max(Number(view.subUntil) || 0, BETA_MEMBER_UNTIL),
+  };
 }
 
 export function logBetaFull(route) {

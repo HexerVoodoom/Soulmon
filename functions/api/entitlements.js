@@ -321,7 +321,7 @@ async function onRequestPostBruto({ request, env }) {
 
   if (action === 'claim-member-pack') {
     // PACOTE MENSAL DA ASSINATURA (`_memberPack.js`): direito, período e número são do servidor; o corpo não manda nada.
-    const r = await claimMemberPack(env, saveId);
+    const r = await claimMemberPack(env, saveId, Date.now(), betaFull);
     if (r.ok && !r.replay) log('member-pack', saveId, { n: r.n });
     return json(r, r.ok ? 200 : 403);
   }
