@@ -52,7 +52,7 @@ ${linhas.join('\n')}
   --hs-icone-vis: ${COM_ICONE_EMBUTIDO.has(id) ? 'hidden' : 'visible'};
   --hs-mais-cor: ${COM_ICONE_EMBUTIDO.has(id) ? 'transparent' : 'var(--hs-accent)'}; /* o "+" é texto: a arte da Cobre já o traz */
 }
-`;
+` + (existsSync(join('scripts/skins-home-layout', `${id}.css`)) ? readFileSync(join('scripts/skins-home-layout', `${id}.css`), 'utf8') : ''); // layout próprio da skin (D-73b): à mão em scripts/skins-home-layout/<id>.css
   const alvo = join(saida, `${id}.css`);
   if (!existsSync(alvo) || readFileSync(alvo, 'utf8') !== css) writeFileSync(alvo, css);
 }

@@ -6,7 +6,7 @@
 
 ## 1. Conceito
 
-Uma **skin da Home** é um conjunto de peças PINTADAS (fundo da página, moldura de topo e de base, medalhão, placa do nome, botões, painéis, barra de comando) mais uma paleta de tinta. A skin **só pinta**: a geometria, os botões, as funções e a ordem dos elementos são do app e NUNCA mudam de lugar. Trocar de skin não pode mover um botão, mudar um alvo de toque (mínimo 44 px) nem esconder uma função.
+Uma **skin da Home** é um conjunto de peças PINTADAS (fundo da página, moldura de topo e de base, medalhão, placa do nome, botões, painéis, barra de comando) mais uma paleta de tinta. A skin **pode reposicionar elementos** (decisão do dono, 07/12/2026, D-73b; REGISTRO §D73-SKIN-LAYOUT): mover medidores, trocar a arte da cena, mudar a forma de faixas e abas. Continua proibido esconder uma função, mudar a ordem lógica de leitura ou baixar um alvo de toque abaixo de 44 px. O layout de uma skin mora em `scripts/skins-home-layout/<id>.css`, que o gerador anexa ao CSS da skin, com toda regra sob `:root[data-home-skin="<id>"]`: a Padrão nunca muda.
 
 A Home de hoje no tema escuro já é uma skin: a arte `home-*.webp` ligada por regras `[data-theme="dark"]` em `src/index.css`. Ela vira a skin **01 Cobre** (sem mudar um pixel). O tema claro continua marfim liso (`--sm2-home-marfim`) enquanto a skin ativa for a Cobre.
 

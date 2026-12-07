@@ -25,3 +25,13 @@
   --hs-icone-vis: visible;
   --hs-mais-cor: var(--hs-accent); /* o "+" é texto: a arte da Cobre já o traz */
 }
+/* ROSA (D-73b, dono 07/12/2026: a skin PODE reposicionar): medidores e cuidados SAEM da cena para uma faixa logo abaixo, a cena é a
+   cerejeira (sobrepõe o cenário do jogador só com a Rosa), a missão do dia vira pílula e as abas ganham laço/coração da referência. */
+:root[data-home-skin="rosa"] .sm3-home-sticky { padding-bottom: 54px; }
+:root[data-home-skin="rosa"] .sm3-home-sticky .sm3-cena { overflow: visible; }
+:root[data-home-skin="rosa"] .sm3-home-sticky :is(.sm3-stats, .sm3-cuidar) { bottom: -48px; }
+:root[data-home-skin="rosa"] [data-cena-arte] { background-image: url('../../assets/backgrounds/bg-cerejeira-bosque-de-cerejeiras.webp') !important; }
+:root[data-home-skin="rosa"] [data-home-scroll] { margin-top: -26px; }
+:root[data-home-skin="rosa"] [data-home-scroll] .sm3-hoje-head { margin: 0 12px; padding: 0 6px 0 16px; border: 2px solid var(--hs-line); border-radius: 999px; background: var(--hs-surface); }
+:root[data-home-skin="rosa"] [data-home-scroll] .sm3-secao h3::before { content: ""; display: inline-block; vertical-align: middle; width: 30px; height: 26px; margin: -6px 6px -6px -14px; background: url('../../assets/skins-home/rosa/laco.webp') center / contain no-repeat; }
+:root[data-home-skin="rosa"] [data-home-scroll] .sm3-secao[data-ritual-section="habits"] h3::before { background-image: url('../../assets/skins-home/rosa/coracao.webp'); }
