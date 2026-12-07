@@ -1,4 +1,4 @@
-import { readLocal, writeLocal } from './safeStorage';
+import { readJson, writeLocal } from './safeStorage';
 import { STORAGE_KEYS } from './storageKeys';
 import { tx } from './i18n';
 import type { MailItem } from './mensageiro';
@@ -9,10 +9,9 @@ import type { MailItem } from './mensageiro';
  * os diamantes foram resgatados. Chave = id da compra: uma carta por compra, nenhuma se houve OK. Só aviso (sem anexo, nada a resgatar).
  * shortcut: carta local do aparelho, não do servidor; se o dono quiser a carta em todos os aparelhos, mover para `_mensageiro.js`.
  */
-const ler = <T,>(k: string, vazio: T): T => { try { return (JSON.parse(readLocal(k) ?? '') as T) ?? vazio; } catch { return vazio; } };
-const pendentes = () => ler<Record<string, number>>(STORAGE_KEYS.COMPRA_SEM_OK, {});
+const pendentes = () => readJson<Record<string, number>>(STORAGE_KEYS.COMPRA_SEM_OK, {});
 type CartaCompra = { mid: string; at: number; n: number; read?: boolean };
-const salvas = () => ler<CartaCompra[]>(STORAGE_KEYS.CARTAS_LOCAIS, []);
+const salvas = () => readJson<CartaCompra[]>(STORAGE_KEYS.CARTAS_LOCAIS, []);
 const gravarCartas = (l: CartaCompra[]) => writeLocal(STORAGE_KEYS.CARTAS_LOCAIS, JSON.stringify(l));
 export const isCartaLocal = (mid: string) => mid.startsWith('compra:');
 
