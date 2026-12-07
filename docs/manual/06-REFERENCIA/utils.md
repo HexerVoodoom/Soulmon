@@ -4706,6 +4706,11 @@ O CORPO da reconciliação, fora do chunk de entrada (orçamento de bytes): `rec
 **Exports:** `ZIP_MAX_BITS = 10`, `ZIP_MIN_SIZE = 4`, `ZIP_MAX_SIZE = 8`, `ZipPuzzle`, `zipSizeForLevel`, `zipBits`, `zipForLevel`, `validateZip`, `canStep`, `areAdjacent`.
 **Chamado por:** `src/components/mente/ZipGame.tsx`
 
+### `src/utils/mente/redil.ts`
+**Dono de:** a regra pura do Redil (id `redil`, EN "Pen"; Dolly do BrainGymmer reescrito com Soulmon selvagem, `docs/SPEC-S38B-DUNGEON-BOSS-E-MINIGAME-REDE.md`): campo hexagonal odd-r de 6 vizinhos, 1 bloqueio por turno, o selvagem anda 1 casa por BFS até a borda (empate sorteado), água atravessável e não bloqueável, obstáculos fixos, captura por isolamento, escape ao pisar na borda; tudo por `rng`.
+**Exports:** `REDIL_BITS_PER_CAPTURE = 2`, `REDIL_MAX_BITS = 20`, `redilBits`, `neighbors`, `isBorder`, `wildStep`, `canBlock`, `playTurn`, `redilForLevel`, `RedilBoard`, `RedilCell`, `RedilStatus`.
+**Chamado por:** `src/components/mente/RedilGame.tsx`, `src/components/play/PlaySheets.tsx`
+
 ### `src/utils/rankings.ts`
 **Dono de:** o cliente do ranking genérico (M8): `submitScore(game, saveId, score)` e `fetchRanking(game, saveId)`, mesmo contrato para todo jogo; espelho do servidor `functions/api/rankings.js`.
 **Exports:** `RankedGame` (dino, ppt, match3, eco, endless-rift, rogue-dungeon, soul-barrage), `RankingPeriod`, `RankingTierId`, `RankingRow`, `RankingMe`, `RankingBoard`, `SubmitResult`, `RANKING_TIER_NAMES`, `submitScore`, `fetchRanking`.

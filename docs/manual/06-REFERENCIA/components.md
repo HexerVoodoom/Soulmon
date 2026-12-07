@@ -2505,6 +2505,9 @@ A TELA do beta fechado, separada do portão para sair do chunk de entrada (`lazy
 **Sync 16/11/2026 (`b0c1e59c..6b7773143`):** "jogar de novo" com a arte do prédio.
 **Dono de:** a tela da Trilha do Pet (minigame da Oficina da Mente, id `zip`); só aplica a regra de `utils/mente/zip.ts`. **Exports:** `ZipGame`.
 
+### `src/components/mente/RedilGame.tsx`
+**Dono de:** a tela do Redil (minigame do Ateliê da Mente, id `redil`, carregado sob demanda); só aplica a regra de `utils/mente/redil.ts`. Bits pagos uma vez no fim da sessão pelo funil do App. Nasce mudo. **Exports:** `RedilGame`.
+
 ### `src/components/play/RogueDungeonPlaceholder.tsx`
 **Dono de:** o ponto de encaixe "em breve" do Calabouço (M3), que a lane M7 troca pelo `RogueDungeon` real. **Exports:** `RogueDungeonPlaceholder({ language })`.
 

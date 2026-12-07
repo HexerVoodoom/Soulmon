@@ -8303,3 +8303,7 @@ html:not([data-ui="minimal"]) .sm2-moldura-modal--correio .sm2-area-back[data-ba
 /* Textos mais longos (es/de/fr ~+30–40%): quebra limpa em vez de corte. */
 :lang(es) h1, :lang(es) h2, :lang(es) h3, :lang(de) h1, :lang(de) h2, :lang(de) h3, :lang(fr) h1, :lang(fr) h2, :lang(fr) h3 { text-wrap: balance; }
 :lang(es) p, :lang(de) p, :lang(fr) p { hyphens: auto; }
+
+/* Redil: pulo de casa em casa (arco curto) e quique parado do selvagem. Sem movimento reduzido: o componente nem aplica. */
+@keyframes redil-hop { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-22%); } }
+@keyframes redil-bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4%); } }

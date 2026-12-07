@@ -105,7 +105,7 @@ describe('prédios: todo card mostra a recompensa real no pergaminho', () => {
   it.each(['pt-BR', 'en-US'] as const)('Mente (%s): "até N Bits" de cada jogo, descrição só acessível', (lang) => {
     const { container } = render(<MenteSheet language={lang} onStart={() => {}} />);
     const cards = [...container.querySelectorAll('[data-game-card]')];
-    expect(cards.length).toBe(3);
+    expect(cards.length).toBe(4);
     for (const c of cards) {
       const g = c.querySelector('[data-moldura-desc] [data-game-card-ganho]')!;
       expect(g.textContent).toMatch(/\d/);
