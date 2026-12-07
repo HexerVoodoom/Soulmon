@@ -5,7 +5,6 @@ import type { Language } from '../utils/i18n';
 import { isBillingAvailable, getSubscriptionOffer, purchaseSubscription, useStoreOpen, useMembershipSaleOpen, billingDisabledMessage, type SubscriptionOffer } from '../utils/playBilling';
 import { formatarData, localeAtivo } from '../utils/formato';
 import { tx } from '../utils/i18n';
-
 import {
   MEMBER_SKUS, SUBSCRIPTION_SKU, manageSubscriptionUrl, subscriptionDisclosure,
   setSubscriptionFromEntitlement, useSubscriptionStatus,
