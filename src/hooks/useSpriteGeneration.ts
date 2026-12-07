@@ -177,13 +177,23 @@ export function useSpriteGeneration(args: UseSpriteGenerationArgs): SpriteGenera
         return { ...st, imagePrompt: st.imagePrompt + frase, imagePromptFallback: st.imagePromptFallback + frase };
       };
       const alvos = formIds.filter(id => promptDe(id));
-      if (alvos.length === 0) return;
+      const cristalDe = a.trigger.crystalFormId ?? null;
+      let proximaCristal: number | null = null;
+      // Falha do cristal que não chega ao onFailure (forma sem prompt, 202 esgotado) também conta: senão fica "gerando" para sempre.
+      const contarFalhaCristal = (kind: string) => { proximaCristal = argsRef.current.onCrystalFailure?.(cristalDe!, kind) ?? null; };
+      if (alvos.length === 0) {
+        if (cristalDe && formIds.includes(cristalDe)) {
+          contarFalhaCristal('sem-prompt');
+          if (reavaliarTimer.current !== null) window.clearTimeout(reavaliarTimer.current);
+          reavaliarTimer.current = window.setTimeout(() => { reavaliarTimer.current = null; setReavaliar(n => n + 1); }, Math.max(0, (proximaCristal ?? Date.now()) - Date.now()));
+        }
+        return;
+      }
 
       running.current = true;
       setGenerating([...alvos]);
 
-      const cristalDe = a.trigger.crystalFormId ?? null;
-      let proximaCristal: number | null = null;
+      let cristalContou = false;
       void runSpriteBatch(alvos, {
         semRetentativa: !!cristalDe && alvos.includes(cristalDe),
         generate: async formId => {
@@ -225,10 +235,15 @@ export function useSpriteGeneration(args: UseSpriteGenerationArgs): SpriteGenera
         onFailure: (formId, kind) => {
           setGenerating(prev => prev.filter(id => id !== formId));
           argsRef.current.updateLibrary(prev => recordFailure(prev, formId, kind, { manual: opts.manual }));
-          if (cristalDe && formId === cristalDe && contaComoFalhaDoCristal(kind)) proximaCristal = argsRef.current.onCrystalFailure?.(formId, kind) ?? null;
+          if (cristalDe && formId === cristalDe) cristalContou = true;
+          if (cristalDe && formId === cristalDe && contaComoFalhaDoCristal(kind)) contarFalhaCristal(kind);
         },
         isCancelled: () => !opts.regenerate && argsRef.current.busy,
-      }).then(res => res.failed.length > 0, () => true).then(falhou => {
+      }).then(res => {
+        // Cristal falhou sem passar pelo onFailure = 202 esgotado (o runner não marca): conta aqui.
+        if (cristalDe && !cristalContou && res.failed.some(f => f.formId === cristalDe)) contarFalhaCristal('pending');
+        return res.failed.length > 0;
+      }, () => true).then(falhou => {
         running.current = false;
         setGenerating([]);
         // Lote limpo: reavalia na hora (o próximo lote devendo parte em
