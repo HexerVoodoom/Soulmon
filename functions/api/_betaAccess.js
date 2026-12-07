@@ -67,9 +67,8 @@ export const isBetaClosed = env => flagOn(env?.BETA_CLOSED);
 
 /**
  * A regra vale para esta rota?
- * @param {'ai'|'core'} tipo  `ai` = chat/sprite/transcrição/sugestões; `core` = save/compra/resto.
+ * @param {'ai'|'core'} tipo  ignorado desde 07/12/2026 (lançamento público): só `BETA_CLOSED` decide.
  */
-// eslint-disable-next-line no-unused-vars -- `tipo` mantido na assinatura dos chamadores
 export function betaRuleApplies(env, tipo) {
   return isBetaClosed(env);
 }

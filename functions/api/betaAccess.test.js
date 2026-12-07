@@ -37,7 +37,7 @@ describe('allowlist BETA_EMAILS', () => {
     expect(betaAllows(env, 'b.eto@empresa.com')).toBe(false);
     expect(betaAllows(env, 'beto+x@empresa.com')).toBe(false);
   });
-  it('flag off e lista vazia: aberto; flag off e lista: só IA; flag on: tudo', () => {
+  it('flag off: aberto (com ou sem lista); flag on: tudo', () => {
     expect(betaRuleApplies({}, 'ai')).toBe(false);
     expect(betaRuleApplies({ BETA_EMAILS: 'a@b.c' }, 'ai')).toBe(false); // lançamento público: lista não fecha a IA
     expect(betaRuleApplies({ BETA_EMAILS: 'a@b.c' }, 'core')).toBe(false);
