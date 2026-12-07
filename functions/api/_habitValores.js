@@ -4,6 +4,7 @@ export const VALOR_MAX = 99999;
 
 export function sanitizeValores(raw, nowMs) {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+  /** @type {[string, number, number][]} */
   const ok = [];
   for (const [k, v] of Object.entries(raw)) {
     const t = Date.parse(k);

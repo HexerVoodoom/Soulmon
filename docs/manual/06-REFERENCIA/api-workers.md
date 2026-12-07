@@ -1028,3 +1028,6 @@ Ids dos elementos do Drive por degrau (`DRIVE_BASE` 20, `DRIVE_DUPLOS` 190, `DRI
 ### `functions/api/_agenda.js` (06/12/2026, Planejar o dia F1)
 
 **Dono de:** a higienização no servidor de `GameState.agenda`, espelho de `src/utils/agendaSave.ts` (teste de paridade).
+
+### `functions/api/_habitValores.js`
+**Dono de:** o espelho no servidor de `sanitizeValores` (`src/utils/habitRhythm.ts`, SPEC-v5 §3b). `save.js` passa `habitRhythms` por `clampHabitValores(rhythms, nowMs)`: só `valores` de cada ritmo na forma (chave `toDateString` real e não futura, inteiro 0..`VALOR_MAX`, as últimas `VALORES_MAX`); nunca recusa o save. Paridade em `habitValores.parity.test.js`.
