@@ -12,7 +12,7 @@ export async function carregar(saida) {
     stdin: {
       contents: `export { generateOracleWithFamilies } from './src/utils/oracle/motor';
 export * as familias from './src/utils/oracle/familias';
-export { stagesComElemento, escolherChroma, semChromaSeguro } from './src/utils/elementoCombinado';
+export { stagesComElemento, escolherChroma, semChromaSeguro, aplicarChroma } from './src/utils/elementoCombinado';
 export { essenceComposition } from './src/utils/elementDex';
 export { ELEMENTOS_CURADOS } from './src/utils/elementosCurados';
 export { DERIVED_ELEMENT_PAIRS } from './src/utils/soulProfile/derivedElements';
