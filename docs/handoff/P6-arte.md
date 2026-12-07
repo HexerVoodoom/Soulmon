@@ -29,7 +29,7 @@ Briefing para uma sessão nova que continue a arte gerada no ChatGPT.
 - Identidade Soulmon nas cenas só como acento. Nunca em criaturas, efeitos ou ícones de elemento.
 
 ## O que falta
-- 7 sonhos sem cena: dew-sprout, paper-kite, mossy-stone, quilt-fort, firefly-jar (sazonais) e planetarium, snowglobe. As âncoras e os absurdos sugeridos estão na tabela B da auditoria. Gerar mantendo a matriz.
+- Todos os sonhos têm cena (dew-sprout, paper-kite e planetarium no #1600; mossy-stone, quilt-fort, firefly-jar e snowglobe no v7, 07/12).
 - whale-sky fica na v3, com baleia (dono, 07/12: baleia e peixe saíram dos proibidos). Lanterna é tolerada fora da lantern-river quando é o tema da cena (ex.: firefly-jar).
 - O critic deixou itens fixáveis: topo de comet-tail, treetop-nest e window-sun pouco calmo; ponte de corda repetida em 3 cenas; paper-umbrella e storm-lantern com o absurdo fraco.
 - Cards de verdade, desenhados com alfa, se o dono quiser trocar o recorte da cena.
