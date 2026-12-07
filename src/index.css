@@ -8307,3 +8307,6 @@ html:not([data-ui="minimal"]) .sm2-moldura-modal--correio .sm2-area-back[data-ba
 /* Redil: pulo de casa em casa (arco curto) e quique parado do selvagem. Sem movimento reduzido: o componente nem aplica. */
 @keyframes redil-hop { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-22%); } }
 @keyframes redil-bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4%); } }
+[data-dream-item] { font-size: calc(var(--dream-item-px) * .8); }
+@keyframes dream-flash { 0% { opacity: 0 } 45% { opacity: 1 } 100% { opacity: 1 } }
+@keyframes dream-unflash { 0% { opacity: 1 } 100% { opacity: 0 } }

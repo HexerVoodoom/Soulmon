@@ -60,7 +60,7 @@ describe('fiação no App', () => {
   const app = readFileSync('src/App.tsx', 'utf8');
   it('o portão decide por sleepOutcome e o ciclo de 6 pesadelos não conta mais', () => {
     expect(app).toMatch(/sleepOutcome\(outcomeSeed\(k, saveId\), f\)/);
-    expect(app).toMatch(/if \(decidido === 'dream'\) \{ setGoodDreamNow\(true\)/);
+    expect(app).toMatch(/if \(decidido === 'dream'\) \{ setDreamSceneNow\(true\)/);
     expect(app).toMatch(/markNightmareFought = useCallback\(\(\) => markNightmareDay\(false\)/);
   });
 });

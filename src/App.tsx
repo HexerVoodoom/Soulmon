@@ -269,6 +269,7 @@ import { applyGuildDonation } from './utils/claDoacao';
 import { chargeTreinoTicket, TREINO_EXTRA_TICKET_BITS } from './utils/treinoTickets';
 import { applyGuildSlot } from './utils/guildHouse';
 import { startGuildMission, isMissionAway, msUntilReturn } from './utils/guildMission';
+import { dreamOfNight, dreamSceneSeed } from './utils/dreamScene';
 import { recordedOutcome, recordOutcome, sleepOutcome, outcomeSeed, goalFraction } from './utils/sleepOutcome';
 import { soulmonBusyKind, scheduledSleepDue, type BusyKind } from './utils/sleepBusy';
 import { SleepBusyPrompt } from './components/SleepBusyPrompt';
@@ -604,6 +605,7 @@ const UnlockToast = lazy(() => import('./components/UnlockToast').then(m => ({ d
 const RebirthModal = lazy(() => import('./components/RebirthModal').then(m => ({ default: m.RebirthModal })));
 // Pesadelo da manhã: leva junto BattleStage/PveMechanics/useGroupBattle/combatFx/attackFxArt (~100 KB) — só na luta.
 const NightmareBattleHost = lazy(() => import('./components/NightmareBattleHost').then(m => ({ default: m.NightmareBattleHost })));
+const DreamScene = lazy(() => import('./components/DreamScene').then(m => ({ default: m.DreamScene })));
 const GoodDream = lazy(() => import('./components/GoodDream').then(m => ({ default: m.GoodDream })));
 // Modais/interstícios que só montam sob condição (rodada 6, perf): saem do chunk de entrada.
 const ElementosNovosModal = lazy(() => import('./components/ElementosNovosModal').then(m => ({ default: m.ElementosNovosModal })));
@@ -1475,6 +1477,8 @@ export default function App() {
   const [nightmareOpen, setNightmareOpen] = useState(false);
   /** O slot do pesadelo mostra o SONHO BOM (a cada 6 dias de pesadelo), não a luta. */
   const [goodDreamNow, setGoodDreamNow] = useState(false);
+  /** S47: o sonho da noite (sorteio S48 = 'dream') abre em TELA CHEIA; o sonho bom legado (ciclo de 6) segue no modal `GoodDream`. */
+  const [dreamSceneNow, setDreamSceneNow] = useState(false);
   // Passos: `null` = ainda não perguntei ao aparelho. Na PWA vira `false` e
   // nada de passos aparece em lugar nenhum (a camada já degrada sozinha).
   const [stepsAvailable, setStepsAvailable] = useState<boolean | null>(null);
@@ -7008,7 +7012,7 @@ export default function App() {
       });
       return;
     }
-    if (decidido === 'dream') { setGoodDreamNow(true); setNightmareOpen(true); return; }
+    if (decidido === 'dream') { setDreamSceneNow(true); setNightmareOpen(true); return; }
     setNightmareOpen(true);
   }, [gameState.rest, gameState.nightmares, isSleeping, nightmareOpen, dayWakePending, naMasmorra, guildMission, currentView, completionWokeAt, nightmareTick]);
 
@@ -7065,15 +7069,16 @@ export default function App() {
       return { ...prev, nightmares: markFought(nm, k, false), emblems: (prev.emblems ?? 0) + GOOD_DREAM_HONOR };
     });
     setGoodDreamNow(false);
+    setDreamSceneNow(false);
     setNightmareOpen(false);
   }, [setGameState]);
   /** A oferta sumiu com o convite aberto (virou o dia, noite desfeita): fecha SEM gravar a noite como lutada. */
   const vanishNightmare = useCallback(() => setNightmareOpen(false), []);
   const closeNightmare = useCallback(() => {
-    if (goodDreamNow) { claimGoodDreamNow(); return; }
+    if (goodDreamNow || dreamSceneNow) { claimGoodDreamNow(); return; }
     markNightmareDay(false); // fechar pelo × sem lutar NÃO conta para os 6 dias do sonho bom (dono, 15/10/2026)
     setNightmareOpen(false);
-  }, [markNightmareDay, goodDreamNow, claimGoodDreamNow]);
+  }, [markNightmareDay, goodDreamNow, dreamSceneNow, claimGoodDreamNow]);
 
   /**
    * Vitória: energia (teto do estágio), meio coração no máximo (teto de
@@ -10995,8 +11000,22 @@ export default function App() {
           e a tela diz isso. */}
       {/* O convite abre direto (sem loading); a tela de loading própria do Pesadelo roda DENTRO do `NightmareBattle`, só depois do "Encarar o pesadelo".
           Falha ou estouro PULA (`skip`), nunca consome: a noite e o Sonho bom voltam na próxima abertura. */}
+      {/* Sonho em tela cheia (S47) e Pesadelo dividem o mesmo slot: um contrato, um skip. */}
       {interstitial === 'nightmare' && !goodDreamNow && (
         <PresentationSlot id="nightmare" timeoutMs={PRESENTATION_COM_LOADING_TIMEOUT_MS} onFail={() => presentation.skip('nightmare')} fallback={<ScreenSkeleton language={language} variant="overlay" />}>
+        {dreamSceneNow ? (
+          <>
+          <DreamScene
+            petSprite={getSpriteForStage(gameState.evolutionStage, petLine, 256)}
+            dream={dreamOfNight(gameState.rest, nightmareKey)}
+            honor={GOOD_DREAM_HONOR}
+            seed={dreamSceneSeed(nightmareKey)}
+            language={language}
+            onClaim={claimGoodDreamNow}
+          />
+          <SeguraMinimo />
+          </>
+        ) : (
         <NightmareBattleHost
           open
           rest={gameState.rest}
@@ -11018,6 +11037,7 @@ export default function App() {
           onClose={closeNightmare}
           onVanish={vanishNightmare}
         />
+        )}
         </PresentationSlot>
       )}
       {interstitial === 'nightmare' && goodDreamNow && (

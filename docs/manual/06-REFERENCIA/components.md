@@ -2917,3 +2917,8 @@ Tela de entrada dos combates (Arena, Calabouço, Fenda Sem Fim, Soul Barrage, Fu
 **Dono de:** o tutorial de gesto reutilizável: véu a 60% com buracos sobre a origem (`from`) e o destino (`to`), mão em loop de 1,6s (glifo provisório), "Pular" e seta estática com `prefers-reduced-motion`. Não persiste: quem o usa grava a flag (aqui, `grants['coach-sapo-grilo']` via `fuse.coach` do `DayGoalsModal`).
 **Props:** `from`, `to`, `gesture: 'drag' | 'tap'`, `onDone`, `text`.
 **Chamado por:** `src/components/DayGoalsModal.tsx`.
+### `src/components/DreamScene.tsx` (06/12/2026, S47)
+**Dono de:** o SONHO em tela cheia (lazy): o Soulmon anda na horizontal (o cenário desliza como no Passeio), acha o item (o sonho da noite na coleção do Laboratório > Perfil > Arquivo), flash branco, acorda e paga a Honra pelo botão final (`onClaim`, uma vez). Música de dormir (`entrarNaSuperficie('dormir')`), muda de efeitos (R-NOVA); movimento reduzido = corte seco, sem flash.
+**Exports:** `DreamScene`.
+**Usado por:** `App.tsx` (slot `nightmare` quando o sorteio S48 dá 'dream'; o `GoodDream` fica para o sonho bom legado).
+**Régua:** `src/components/DreamScene.render.test.tsx`.
