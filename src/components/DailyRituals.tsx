@@ -152,7 +152,7 @@ export interface DailyRitualsProps {
   /** Beta-2 (2.4): a meta do dia (`dailyGoalFor`), só para EXIBIR no cabeçalho. */
   goal?: number;
   /** Reafirmar o dia (REGISTRO §66): o que a pessoa não marcou para hoje não aparece (o concluído sempre aparece). `onInvite` define o convite discreto. */
-  dayPlan?: { view: DayPlanView; invite?: boolean; onInvite?: () => void };
+  dayPlan?: { view: DayPlanView; invite?: boolean; onInvite?: () => void; /** 1ª abertura do dia: o rótulo é "Começar o dia". */ startDay?: boolean };
   /** G2 (beta3): na Home o botão do fim da lista vira atalho para as Configurações (a tela `View all` segue pelo gesto). */
   onOpenSettings?: () => void;
   /** beta12 §J: passos de hoje e a meta (das Configurações) para a linha do hábito de caminhar; `null`/ausente = sem permissão ou sem sensor (a linha não mostra nada). */
@@ -405,7 +405,7 @@ export function DailyRituals({
             onClick={dayPlan.onInvite}
             style={{ ...sm2Button('outline'), width: '100%', margin: '4px 0 8px' }}
           >
-            {tx('Montar o meu dia', 'Plan my day')}
+            {dayPlan.startDay ? tx('Começar o dia', 'Start the day') : tx('Montar o meu dia', 'Plan my day')}
           </button>
         ) : undefined}
       >

@@ -32,35 +32,19 @@ import { podeReperguntar } from './habitoNivel';
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 /**
- * Dias CONSECUTIVOS (contando de ontem para trás) em que a constância de
- * `CONSTANCY_WINDOW_DAYS` (7) esteve abaixo de `limiar`, SEM contar dias
- * perdoados:
- *  - dia protegido por escudo (`shielded`) — a proteção existe para isso,
- *    contá-lo contra a pessoa anularia o escudo;
- *  - dia sem registro nenhum (nem `done`, nem `missed`, nem `shielded`) —
- *    ausência: o app não sabe se a pessoa teve um dia ruim ou só não abriu o
- *    app, e não é dado ruim para chutar (mesmo princípio de `restConstancy`).
- * Um dia `done` interrompe a sequência (as coisas melhoraram); um dia
- * `missed` com constância baixa naquele momento CONTA e continua a
- * sequência. Teto de 60 dias de busca — nenhum contador deste app cresce
- * sem limite.
+ * Dias DEVIDOS seguidos (de ontem para trás) em que a pessoa NÃO cumpriu — dia `missed` (SPEC-v5 §3). Perdoados, que não contam nem quebram:
+ *  - dia protegido por escudo (`shielded`) — contá-lo contra a pessoa anularia a proteção;
+ *  - dia sem registro (nem `done`, nem `missed`, nem `shielded`): ausência (o app não sabe se foi um dia ruim ou só não abriu).
+ * Um dia `done` interrompe a sequência. "Cumprir" = marcar até o PR3b (valor feito no check); depois, atingir a meta do nível.
+ * Teto de 60 dias de busca — nenhum contador deste app cresce sem limite.
  */
-export function lowConstancyStreak(
-  rhythm: HabitRhythm,
-  now: Date,
-  limiar: number,
-  windowDays: number = CONSTANCY_WINDOW_DAYS,
-): number {
+export function diasSeguidosAbaixoDaMeta(rhythm: HabitRhythm, now: Date): number {
   let streak = 0;
   for (let i = 1; i <= 60; i++) {
-    const dia = new Date(now.getTime() - i * DAY_MS);
-    const key = dayKeyOf(dia);
-    if (rhythm.done.includes(key)) break; // melhorou — a sequência acaba
-    const perdoado = rhythm.shielded.includes(key) || !rhythm.missed.includes(key);
-    if (perdoado) continue; // ausência ou escudo: pula, não conta, não quebra
-    const { ratio } = constancy(rhythm, dia, windowDays);
-    if (ratio < limiar) streak++;
-    else break;
+    const key = dayKeyOf(new Date(now.getTime() - i * DAY_MS));
+    if (rhythm.done.includes(key)) break;
+    if (rhythm.shielded.includes(key) || !rhythm.missed.includes(key)) continue;
+    streak++;
   }
   return streak;
 }
@@ -108,7 +92,7 @@ export function catalogLevelSignal(input: CatalogLevelSignalInput): LevelSuggest
   if (subir === 'up') return 'up';
 
   const ratioDown = constancy(rhythm, now, CONSTANCY_WINDOW_DAYS).ratio;
-  const lowConstancyDays = lowConstancyStreak(rhythm, now, 0.4, CONSTANCY_WINDOW_DAYS);
+  const lowConstancyDays = diasSeguidosAbaixoDaMeta(rhythm, now);
   const daysSinceLastDownDecline = lastDownDeclineAt === undefined ? undefined : daysSince(lastDownDeclineAt, now);
   const descer = suggestLevelChange({
     currentLevel, optInOnly, ratio: ratioDown, daysAtLevel, lowConstancyDays, daysSinceLastDownDecline,

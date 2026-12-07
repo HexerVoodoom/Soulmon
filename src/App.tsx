@@ -96,6 +96,7 @@ import { ContentModals } from './components/ContentModals';
 // Sem UI (só agenda lembretes/push): chunk lazy, fora do caminho do boot (REGISTRO §499).
 const NotificationManager = lazy(() => import('./components/NotificationManager').then(m => ({ default: m.NotificationManager })));
 import { crossingsTouchMap, missionMark, strollLineState, claimStroll } from './utils/travessiasSave';
+import { strollHomeTask, isStrollTaskId } from './utils/strollHomeTask';
 import { clearLegacy, loadLegacyEntries, mergeEntries, type CadernoEntry } from './utils/cadernoSave';
 import { carregarHomeSkin } from './utils/homeSkinCarga';
 import { HOME_SKINS_ATIVAS, HOME_SKIN_PADRAO, applyHomeSkinBuy, applyHomeSkinEquip, homeSkinAplicada, homeSkinBuyRefusal, homeSkinsDoJogador } from './utils/homeSkin';
@@ -171,6 +172,7 @@ import { applyRub, applyFeed, rubDecision } from './utils/careUpdaters';
 import { avisarGanhoDoItem } from './components/avisarGanhoDoItem';
 import { applySpecialItem, specialRefusal, chipsUsedThisStage, CHIPS_PER_STAGE, reduceChipsUsedThisStage, REDUCE_CHIPS_PER_STAGE } from './utils/specialItemUse';
 import { playerDayKey, playerDayIso, dayKeyToIso } from './utils/playerDay';
+import { WEEKEND_DAYS, WEEKEND_INVITE_GRANT, shouldShowWeekendInvite } from './utils/weekendInvite';
 import { REVIEW_EMPTY } from './utils/mente/revisao';
 import { shouldInviteRefuge, markRefugeShown, dismissRefugeInvite, acceptRefugeInvite } from './utils/refugio/convite';
 import { MEAL_KIND_CODE, MEAL_KEYS, markMealDone, openInvite, pickMicroAction, skipMeal } from './utils/mealRhythm';
@@ -411,6 +413,7 @@ import { activitiesFromCatalogChoice, withoutExisting } from './utils/catalogCho
 import { AGENDA_HABIT_CATALOG_ID, EMPTY_AGENDA, agendaSeedAction, type AgendaState } from './utils/agendaSave';
 import { loadCatalog } from './data/catalogoCarga';
 import { pickCatalogLevelInviteCandidate, applyLevelChange } from './utils/catalogLevelSignal';
+import { catalogLevelDownCopy } from './utils/catalogLevel';
 import { nivelDe, subirNivel, adiarConvite, contagemAtributos } from './utils/habitoNivel';
 
 import type { Schedule, HabitAnchor, Effort } from './types/taskModel';
@@ -621,6 +624,7 @@ const MorningCheckIn = lazy(() => import('./components/MorningCheckIn').then(m =
 const TriagePile = lazy(() => import('./components/TriagePile').then(m => ({ default: m.TriagePile })));
 const MorningDream = lazy(() => import('./components/MorningDream').then(m => ({ default: m.MorningDream })));
 // O convite curto da contagem de passos (REGISTRO §283): intersticial `stepsInvite`, só no app Android com contador.
+const WeekendInviteModal = lazy(() => import('./components/WeekendInviteModal').then(m => ({ default: m.WeekendInviteModal })));
 const StepsInviteModal = lazy(() => import('./components/StepsInviteModal').then(m => ({ default: m.StepsInviteModal })));
 const AgendaSheet = lazy(() => import('./components/AgendaSheet').then(m => ({ default: m.AgendaSheet })));
 const DayGoalsModal = lazy(() => import('./components/DayGoalsModal').then(m => ({ default: m.DayGoalsModal })));
@@ -2659,6 +2663,15 @@ export default function App() {
     && !gameState.grants?.[SURVEY_AUTO_GRANT] && !gameState.grants?.[SURVEY_GRANT]);
   const [surveyAutoOpen, setSurveyAutoOpen] = useState(false);
   const closeSurveyAuto = useCallback(() => setSurveyAutoOpen(false), []);
+  /* O CONVITE DO FIM DE SEMANA (06/12/2026, `utils/weekendInvite.ts`): no 1º sábado, UMA vez. O estado abre ao ficar elegível; o 'visto' (`grants`) é gravado ao MOSTRAR. */
+  const [weekendOpen, setWeekendOpen] = useState(false);
+  const [weekendPreset, setWeekendPreset] = useState(false);
+  const [weekendName, setWeekendName] = useState<string | undefined>();
+  const [weekendMore, setWeekendMore] = useState(false); // true = o convite reaberto ('Criar outra?'), pela MESMA vaga da fila
+  const weekendSavedRef = useRef(false);
+  const weekendEligible = shouldShowWeekendInvite({ active: hasCompletedOnboarding && hasCompletedTutorial, demo, todayIso: playerDayIso(new Date(), gameState.playerDayTz), grants: gameState.grants })
+    && currentView === 'home' && !showIntro;
+  useEffect(() => { if (weekendEligible) setWeekendOpen(true); }, [weekendEligible]);
   /* A intro do prédio na 1ª visita (29/11/2026, `utils/areaIntro.ts`). */
   const areaIntroPendente = pendingAreaIntro(currentView, gameState.areaIntrosSeen);
   const presentation = usePresentationQueue({
@@ -2696,6 +2709,7 @@ export default function App() {
       catalogLevelInvite: Boolean(catalogLevelInviteCandidate),
       // O convite curto dos passos (§283): só com contador no aparelho, depois do onboarding, e só quem ainda não respondeu.
       stepsInvite: shouldShowStepsInvite({ available: stepsAvailable, consent: gameState.stepsConsent, onboarded: hasCompletedOnboarding }),
+      weekendInvite: weekendOpen,
     }),
     // ao MOSTRAR: grava o "visto" (a fila chama uma vez por entrada na tela)
     onShow: id => {
@@ -2720,6 +2734,8 @@ export default function App() {
         // "visto" ao MOSTRAR (`areaIntrosSeen`)
         setAreaIntroShown(areaIntroPendente);
         setGameState(prev => markAreaIntroSeen(prev, areaIntroPendente));
+      } else if (id === 'weekendInvite') {
+        setGameState(prev => ({ ...prev, grants: { ...(prev.grants ?? {}), [WEEKEND_INVITE_GRANT]: true as const } }));
       } else if (id === 'vescaSurvey') {
         // "visto" ao MOSTRAR: fechar não perde a pesquisa (a porta na Vesca continua)
         setSurveyAutoOpen(true);
@@ -2794,6 +2810,7 @@ export default function App() {
         case 'dream': setMorningDream(null); break;
         case 'nightmare': closeNightmare(); break;
         case 'catalogLevelInvite': declineCatalogLevelInvite(); break;
+        case 'weekendInvite': setWeekendOpen(false); setWeekendMore(false); break; // voltar do Android = "Agora não"
         case 'stepsInvite': break; // as duas saídas são os botões: voltar do Android não decide por ninguém
         default: break; // catalogOnboarding: sem "pular" por decisão do dono (C11); o erro de render cai no `fail`
       }
@@ -3616,6 +3633,7 @@ export default function App() {
   const adiarConclusaoDeTarefa = useDeferredFlush(3000);
   // Handle toggling task completion
   const handleToggleTask = (taskId: string) => {
+    if (isStrollTaskId(taskId)) { concluirPasseio(); return; } // tarefa derivada do Stroll: conclui pelo MESMO caminho do NPC
     const task = gameState.tasks.find(t => t.id === taskId);
     if (!task || task.completed) return; // completed tasks cannot be unchecked
 
@@ -4036,6 +4054,7 @@ export default function App() {
   }, [setGameState, language]);
 
   const handleEditTask = useCallback((taskId: string) => {
+    if (isStrollTaskId(taskId)) return; // a tarefa do Stroll não se edita nem se exclui: só se conclui
     setEditingTask(taskId);
     setTaskEditModalOpen(true);
   }, []);
@@ -7920,6 +7939,21 @@ export default function App() {
   /** O cartão do primeiro dia ainda está de pé? (uma missão: menu de Missões, nunca a lista de tarefas) */
   /* A linha "Take a stroll" do menu: "!" até o Passeio ser concluído NO NPC, "?" (Resgatar) depois, nada quando resgatada. */
   const diaDoPasseio = playerDayIso(new Date(), gameState.playerDayTz);
+  /* A tarefa do Stroll na lista da Home (derivada, nunca no save). O título das travessias carrega sob demanda (fora do chunk de entrada). */
+  const [tituloPasseio, setTituloPasseio] = useState<((id: string, pt: boolean) => string | null) | null>(null);
+  useEffect(() => {
+    if (!crossings.active || tituloPasseio) return;
+    void import('./utils/travessiaTitles').then(m => setTituloPasseio(() => m.travessiaTitle)).catch(() => { /* sem título o passeio segue só com o rótulo */ });
+  }, [crossings.active, tituloPasseio]);
+  const homeTasks = useMemo(() => {
+    const isPt = language === 'pt-BR';
+    const t = strollHomeTask({
+      crossings, todayKey: diaDoPasseio, now: new Date(), isPt,
+      title: crossings.active && tituloPasseio ? tituloPasseio(crossings.active.challenge, isPt) : null,
+    });
+    return t && !primeiroDiaAtivo ? [...gameState.tasks, t] : gameState.tasks;
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- `now` só serve ao createdAt sintético; muda com o dia/estado
+  }, [crossings, diaDoPasseio, language, tituloPasseio, primeiroDiaAtivo, gameState.tasks]);
   const marcasDeMissao = useMemo(() => questMarks({
     firstDay: primeiroDiaAtivo,
     passeio: primeiroDiaAtivo ? null : missionMark(crossings, playerDayIso(new Date(), gameState.playerDayTz), Date.now()), // 17/11/2026 (dono): sem Stroll puxado no 1º dia
@@ -9822,7 +9856,7 @@ export default function App() {
                   <DailyRituals
                     bonusActivityIds={bonusActivityIdsOf(gameState.bonusTask, new Date().toDateString())}
                     weeklyBonusActivityId={weeklyBonusActivityToday(gameState.weeklyBonus, new Date().toDateString())}
-                    tasks={gameState.tasks}
+                    tasks={homeTasks}
                     activities={gameState.activities}
                     completedTasks={gameState.completedTasks}
                     habitRhythms={gameState.habitRhythms}
@@ -9838,7 +9872,7 @@ export default function App() {
                     onToggleTask={handleToggleTask}
                     onToggleTaskStep={handleToggleTaskStep}
                     onEditTask={handleEditTask}
-                    onHoldDoneTask={setHoldDone}
+                    onHoldDoneTask={(r) => { if (!isStrollTaskId(r.id)) setHoldDone(r); }}
                     onPostponeNudge={handlePostponeNudge}
                     onEditActivity={handleEditActivity}
                     onToggleActivity={(id: string) => handleToggleActivityCompletion(id)}
@@ -9861,7 +9895,9 @@ export default function App() {
                     dayPlan={{
                       view: dayPlanViewNow,
                       invite: dayPlanInvite(gameState.dayPlan, dayPlanToday, dayPlanActive) && (dayPlanCandidatesNow.length > 0 || dayGoalsSuggestions.length > 0),
-                      onInvite: () => setDayGoalsOpen(true),
+                      /* 1ª abertura do dia: o botão vira "Começar o dia" e acorda o Soulmon (o MESMO gesto do deck) antes de abrir o modal. */
+                      startDay: dayWakePending,
+                      onInvite: () => { if (dayWakePendingRef.current) handleSleep(); setDayGoalsOpen(true); },
                     }}
                   />
                   </div>
@@ -10370,7 +10406,13 @@ export default function App() {
         <Suspense fallback={<ScreenSkeleton language={language} variant="overlay" />}><CreateModal
           isOpen={createModalOpen}
           initialKind={createInitialKind}
-          onClose={() => setCreateModalOpen(false)}
+          presetWeekDays={weekendPreset ? WEEKEND_DAYS : undefined}
+          presetName={weekendPreset ? weekendName : undefined}
+          onClose={() => {
+            const outra = weekendSavedRef.current; weekendSavedRef.current = false;
+            setCreateModalOpen(false); setWeekendPreset(false); setWeekendName(undefined);
+            if (outra) { setWeekendMore(true); setWeekendOpen(true); } // salvou uma do convite: pergunta "Criar outra?" pela fila central
+          }}
           evolutionStage={gameState.evolutionStage}
           activitiesCount={contaCotaDeHabitos(gameState.activities)}
           activitiesCap={hardHabitCap}
@@ -10378,7 +10420,7 @@ export default function App() {
              quando o teto que morde e o do modo gratis. Um pagante no teto do
              estagio dele nao esta encontrando uma fronteira de monetizacao. */
           capIsDemoBoundary={gameState.accountTier === 'demo' && !demo}
-          onUnlock={() => { setCreateModalOpen(false); setUnlockReason('task-limit'); }}
+          onUnlock={() => { weekendSavedRef.current = false; setCreateModalOpen(false); setWeekendPreset(false); setWeekendName(undefined); setUnlockReason('task-limit'); }}
           onSaveTask={(data) => {
             // Esforço, "quando" e idade vêm do modal e são gravados — sem eles
             // a tarefa nasce sem peso (meta do dia contaria item, não esforço)
@@ -10399,7 +10441,7 @@ export default function App() {
               createdAt: data.createdAt ?? new Date().toISOString(),
               lastTouchedAt: data.lastTouchedAt ?? new Date().toISOString(),
             };
-            commitTaskCreate(newTask, TELEMETRY_CREATE_PATH.create_modal, 'fim');
+            if (commitTaskCreate(newTask, TELEMETRY_CREATE_PATH.create_modal, 'fim') && weekendPreset) weekendSavedRef.current = true;
           }}
           onSaveActivity={(data) => {
             const newActivity: Activity = {
@@ -10416,7 +10458,7 @@ export default function App() {
               schedule: data.schedule,
               anchor: data.anchor,
             };
-            commitHabitCreate([newActivity], TELEMETRY_CREATE_PATH.create_modal);
+            if (commitHabitCreate([newActivity], TELEMETRY_CREATE_PATH.create_modal) > 0 && weekendPreset) weekendSavedRef.current = true;
           }}
           language={language}
         /></Suspense>
@@ -10875,6 +10917,18 @@ export default function App() {
         </PresentationSlot>
       )}
 
+      {/* O CONVITE DO FIM DE SEMANA: sim abre o criar-tarefa com sábado e domingo marcados; "Agora não" fecha sem custo. */}
+      {interstitial === 'weekendInvite' && (
+        <PresentationSlot id="weekendInvite" onFail={() => presentation.fail('weekendInvite')} fallback={<ScreenSkeleton language={language} variant="overlay" />}>
+          <WeekendInviteModal
+            mode={weekendMore ? 'more' : undefined}
+            language={language}
+            onAccept={(titulo) => { setWeekendOpen(false); setWeekendMore(false); setWeekendName(titulo); setWeekendPreset(true); setCreateInitialKind('task'); setCreateModalOpen(true); }}
+            onDecline={() => { setWeekendOpen(false); setWeekendMore(false); }}
+          />
+        </PresentationSlot>
+      )}
+
       {/* O SONHO DA MANHÃ — recompensa, nunca veredito. Só de manhã. */}
       {interstitial === 'dream' && morningDream && (
         <PresentationSlot id="dream" onFail={() => presentation.fail('dream')} fallback={<ScreenSkeleton language={language} variant="overlay" />}>
@@ -11040,7 +11094,12 @@ export default function App() {
           nivelAtual={nivelDe(catalogLevelInviteCandidate.activity)}
           anteriores={contagemAtributos(catalogLevelInviteCandidate.activity as any)}
           language={language}
-          onAccept={(escolha) => setGameState(prev => {
+          onAccept={(escolha) => {
+            // Efeito fora do updater (footgun 6): o aviso confirma o passo, sem número de recompensa.
+            toast(catalogLevelInviteCandidate.suggestion === 'up'
+              ? (language === 'pt-BR' ? `Agora você está no LV${Math.min(3, nivelDe(catalogLevelInviteCandidate.activity) + 1)}.` : `You are now on LV${Math.min(3, nivelDe(catalogLevelInviteCandidate.activity) + 1)}.`)
+              : catalogLevelDownCopy(language).toast);
+            setGameState(prev => {
             const hoje = dayKeyOf(new Date());
             const agora = new Date();
             const alvo = catalogLevelInviteCandidate.activity;
@@ -11052,7 +11111,8 @@ export default function App() {
                 : sobe ? { ...a, ...subirNivel(a, escolha, agora), catalogLevelDeclinedAt: undefined }
                 : { ...a, level: applyLevelChange(a.level ?? 1, 'down'), catalogLevelSetAt: agora.toISOString(), catalogLevelDeclinedAt: undefined }),
             } as any;
-          })}
+          });
+          }}
           onDecline={declineCatalogLevelInvite}
         />
         </PresentationSlot>

@@ -79,13 +79,13 @@ describe('CreateModal: drop-down de categoria, moldura dono e ✕ de passo', () 
     fireEvent.pointerDown(document.body);
     expect(document.querySelector('[role="listbox"]')).toBeNull();
   });
-  it('o selecionado usa o preenchimento sólido (classe da lista); a folha usa a moldura dono', () => {
+  it('o selecionado usa o preenchimento sólido (classe da lista); o pop-up é central (título inline)', () => {
     mk();
     fireEvent.click(screen.getByRole('combobox', { name: 'Category' }));
     const sel = document.querySelector('[role="option"][aria-selected="true"]')!;
     expect(sel.className).toContain('sm2-cat-select__op');
-    expect(document.querySelector('.sm2-moldura-modal--dono')).not.toBeNull();
-    expect(document.querySelector('.sm2-moldura-dono__fechar')).not.toBeNull();
+    expect(document.querySelector('.sm2-moldura-modal--titulo-inline')).not.toBeNull();
+    expect(document.querySelector('.sm2-popup-fechar')).not.toBeNull();
   });
   it('✕ de remover passo: glifo simples na cor de perigo, 44x44, sem imagem de arte', () => {
     mk();

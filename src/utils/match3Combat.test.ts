@@ -267,7 +267,7 @@ describe('D-07: placar, fim e recompensa derivam do combate', () => {
     const tip = med(Array.from({ length: 11 }, (_, i) => partida(i + 1, true).turns));
     const exp = med(Array.from({ length: 11 }, (_, i) => partida(i + 1, false).turns));
     expect(exp).toBeLessThan(tip);
-    expect(exp).toBeGreaterThanOrEqual(3);
+    expect(exp).toBeGreaterThanOrEqual(3); // piso de sanidade (não calibração): são 4 inimigos; o critério real é `exp < tip` acima
   });
 });
 

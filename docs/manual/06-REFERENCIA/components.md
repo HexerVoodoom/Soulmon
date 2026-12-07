@@ -1006,6 +1006,11 @@ Sobrepõe o `bitsCap` do `ResultExtrasContext` com o teto diário efetivo da Fen
 Os itens e o "x2" vêm de `NivelItens.tsx` (`ListaDeItens`, `ItensDoNivel`).
 **Props principais:** `habito` (`ComNivel`), `language`, `onChange(passos)`. **Chamado por:** `EditModal.tsx` (via `edicao.nivel` do `CreateModal`).
 
+### `src/components/caixaAberta.ts`
+**Dono de:** (06/12/2026, SPEC-v4 PR1) qual caixa está aberta no Editar — só UMA por vez (passo do nível OU "Excluir?"): `CaixaAbertaContext`/`useCaixaAberta`, `aberta: 'passo'|'excluir'|null`. **Chamado por:** `CreateModal.tsx` (provê), `NivelNoEditar.tsx` (consome). Sem estado de save.
+
+**06/12/2026 (SPEC-v4 PR1):** só UMA caixa aberta por vez no Editar (passo do nível OU "Excluir?"), via `caixaAberta.ts` (`CaixaAbertaContext`/`useCaixaAberta`: `aberta: 'passo'|'excluir'|null`). Foco vai ao título da caixa; Salvar do rodapé fica `aria-disabled` com motivo enquanto o passo está aberto.
+
 ### `src/components/EditModal.tsx`
 **29/11/2026:** invólucro do `CreateModal` em modo edição ("Editar hábito" para a de todo dia, "Editar tarefa" para dias específicos; ficha no topo; "Uma vez" converte em pontual). Régua: `EditModal.formularioDoCriar.render.test.tsx`.
 **Sync 16/11/2026 (`b0c1e59c..6b7773143`):** `CATEGORIES` vem de `ACTIVITY_CATEGORIES` (lista única de 10 categorias).
@@ -2122,6 +2127,12 @@ Cadeado dos prédios trancados por Vínculo (Tarefa A, 07/10/2026): `LockGlyph` 
 **Chamado por:** `src/App.tsx` (lazy, estado `strollNow`).
 **Régua:** a conta é testada em `src/utils/strollNow.test.ts`; a cena em `src/components/StrollScene.render.test.tsx`.
 
+### `src/components/WeekendInviteModal.tsx`
+**Dono de:** o pop-up do 1º sábado (06/12/2026), intersticial `weekendInvite`: "Hoje é fim de semana. Quer criar tarefas para os fins de semana?", "Criar tarefas" / "Agora não" do mesmo tamanho, sem X.
+**Exports:** `WeekendInviteModal`, `WeekendInviteModalProps`.
+**Chamado por:** `src/App.tsx` (aceitar abre o `CreateModal` com `presetWeekDays`).
+**Régua:** `src/components/weekendInvite.render.test.tsx`.
+
 ### `src/components/StepsInviteModal.tsx`
 **Dono de:** o convite curto da contagem de passos (REGISTRO §283), intersticial `stepsInvite` da fila central: pergunta sim/não do MESMO peso, meta escolhível, sem X.
 **Exports:** `StepsInviteModal`, `StepsInviteModalProps`.
@@ -2493,6 +2504,9 @@ A TELA do beta fechado, separada do portão para sair do chunk de entrada (`lazy
 ### `src/components/mente/ZipGame.tsx`
 **Sync 16/11/2026 (`b0c1e59c..6b7773143`):** "jogar de novo" com a arte do prédio.
 **Dono de:** a tela da Trilha do Pet (minigame da Oficina da Mente, id `zip`); só aplica a regra de `utils/mente/zip.ts`. **Exports:** `ZipGame`.
+
+### `src/components/mente/RedilGame.tsx`
+**Dono de:** a tela do Redil (minigame do Ateliê da Mente, id `redil`, carregado sob demanda); só aplica a regra de `utils/mente/redil.ts`. Bits pagos uma vez no fim da sessão pelo funil do App. Nasce mudo. **Exports:** `RedilGame`.
 
 ### `src/components/play/RogueDungeonPlaceholder.tsx`
 **Dono de:** o ponto de encaixe "em breve" do Calabouço (M3), que a lane M7 troca pelo `RogueDungeon` real. **Exports:** `RogueDungeonPlaceholder({ language })`.

@@ -18,7 +18,7 @@ export const CARD_IDS = [
   // Salão de Jogos (diversão)
   'dino', 'ppt', 'match3', 'barrage',
   // Ateliê da Mente (Selo Faltante substitui a Colcha/Patchwork)
-  'eco', 'zip', 'selo',
+  'eco', 'zip', 'selo', 'redil',
   // Refúgio (respiração/meditação)
   'respiracao', 'bolhas-calmas', 'chama',
 ] as const;
