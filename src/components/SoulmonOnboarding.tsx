@@ -70,6 +70,8 @@ import {
   isAuthConfigured, getCurrentEmail, entrarComGoogle, type AuthErro,
 } from '../utils/auth';
 import { resolveLanguage, setTxLanguage, type Language, tx } from '../utils/i18n';
+import { trocarIdiomaExtra } from '../utils/i18nLoader';
+import { idiomasDoSeletor } from '../utils/idiomas';
 import { track, flush as flushTelemetry, onboardingStepCode, TELEMETRY_FUNNEL, TELEMETRY_PURCHASE_REASON, revealDurationBucket, unlockReasonCode } from '../utils/telemetry';
 import { UnlockAccountModal } from './UnlockAccountModal';
 import { RevealContaNaoPaga } from './RevealContaNaoPaga';
@@ -1802,11 +1804,11 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
           <p style={{ ...sm2Hint, textAlign: 'center', marginBottom: 6 }}>
             You can change it later in Settings.
           </p>
-          {(['en-US', 'pt-BR'] as const).map(l => (
-            <button key={l} type="button" lang={l === 'pt-BR' ? 'pt' : 'en'}
+          {([['en-US', 'English', 'en'], ['pt-BR', 'Português', 'pt'], ...idiomasDoSeletor().map(i => [i.codigo, i.nome, i.htmlLang])] as const).map(([cod, nome, lang]) => (
+            <button key={cod} type="button" lang={lang}
               style={{ ...sm2Button('primary'), width: '100%' }}
-              onClick={() => escolherInicial(l)}>
-              {l === 'pt-BR' ? 'Português' : 'English'}
+              onClick={() => { if (cod === 'pt-BR' || cod === 'en-US') escolherInicial(cod); else { escolherInicial('en-US'); void trocarIdiomaExtra(cod); } }}>
+              {nome}
             </button>
           ))}
         </div>
