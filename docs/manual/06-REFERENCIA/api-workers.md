@@ -1024,3 +1024,7 @@ CRÉDITOS POR CONQUISTA, a única porta que concede Créditos de graça por joga
 
 ### `functions/api/_driveElements.js` (06/12/2026, S45)
 Ids dos elementos do Drive por degrau (`DRIVE_BASE` 20, `DRIVE_DUPLOS` 190, `DRIVE_TRIPLOS` 44, `DRIVE_QUADRUPLOS` 19), espelho gerado de `elementDex.ts`/`elementosCurados.ts`; paridade em `driveElements.parity.test.js`.
+
+### `functions/api/_agenda.js` (06/12/2026, Planejar o dia F1)
+
+**Dono de:** a higienização no servidor de `GameState.agenda`, espelho de `src/utils/agendaSave.ts` (teste de paridade).

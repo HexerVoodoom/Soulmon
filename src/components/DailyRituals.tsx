@@ -159,6 +159,8 @@ export interface DailyRitualsProps {
   stepsInfo?: { hoje: number; meta: number } | null;
   /** beta12 §J: o "Ir lá" do hábito linkado a um prédio (`forja.caderno`, `forja.oficina`). */
   onGoToBuilding?: (building: string, formato?: string) => void;
+  /** Planejar o dia (06/12/2026): o hábito ligado à grade do dia a abre (em vez de ir a um prédio). */
+  onOpenAgenda?: () => void;
   /** ⭐ Id da atividade que é a tarefa bônus de HOJE (`utils/bonusTask.ts`): título em bronze, nada mais muda. */
   bonusActivityIds?: readonly string[];
   /** 🔥 Id do hábito com o BÔNUS DE RETORNO da semana (`utils/weeklyRetro.ts`): o mesmo selo (título em bronze) da tarefa bônus. */
@@ -173,7 +175,7 @@ export function DailyRituals({
   tasks, activities, completedTasks, habitRhythms, playerDayTz, language, now,
   expanded, onExpand, onToggleTask, onToggleTaskStep, onEditTask, onHoldDoneTask, onPostponeNudge,
   onEditActivity, onToggleActivity, onUpdateStep, onRestoreTask, onCreate, ctaLabel, emptyMessage,
-  variant = 'panel', dayComplete = false, goal, dayPlan, onOpenSettings, stepsInfo, onGoToBuilding, bonusActivityIds, weeklyBonusActivityId,
+  variant = 'panel', dayComplete = false, goal, dayPlan, onOpenSettings, stepsInfo, onGoToBuilding, onOpenAgenda, bonusActivityIds, weeklyBonusActivityId,
 }: DailyRitualsProps) {
   const isPt = language === 'pt-BR';
   /* Beta-2 (2.1/2.3): a Home mostra SÓ o que é de hoje, em `Tasks` e `Habits`.
@@ -515,7 +517,10 @@ export function DailyRituals({
     const contador = recurso === 'steps' && stepsInfo
       ? <span data-habit-link="steps">{passosLinha(stepsInfo.hoje, stepsInfo.meta, language)}</span>
       : undefined;
-    const acao = recurso !== 'steps' && predio && irLa && onGoToBuilding
+    const abreAgenda = recurso === 'agenda' && irLa && onOpenAgenda;
+    const acao = abreAgenda
+      ? { label: irLa, kind: recurso, onClick: onOpenAgenda }
+      : recurso !== 'steps' && predio && irLa && onGoToBuilding
       ? { label: irLa, kind: recurso, onClick: () => onGoToBuilding(predio, predio === 'forja.caderno' ? cadernoFormatoOfCatalogId(activity.catalogId) : undefined) }
       : undefined;
     return (

@@ -27,7 +27,7 @@ describe('Ir ao Caderno abre no formato do hábito', () => {
     expect(cadernoFormatoOfCatalogId('mente-gratidao')).toBe('gratidao');
     expect(cadernoFormatoOfCatalogId('criatividade-escrita-livre')).toBe('livre');
     expect(cadernoFormatoOfCatalogId('proposito-refletir-valores')).toBe('importa');
-    expect(cadernoFormatoOfCatalogId('proposito-planejar-dia')).toBe('plano');
+    expect(cadernoFormatoOfCatalogId('proposito-planejar-dia')).toBeUndefined(); // o hábito agora abre a grade do dia; o formato `plano` segue no Caderno
     expect(cadernoFormatoOfCatalogId('corpo-caminhar')).toBeUndefined();
     expect(cadernoFormatoOfCatalogId(undefined)).toBeUndefined();
   });

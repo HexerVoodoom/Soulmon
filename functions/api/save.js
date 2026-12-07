@@ -40,6 +40,7 @@ import { sanitizeConquistasPagas, sanitizeConquistasNiveisPagas, sanitizeConquis
 import { sanitizeMercMission } from './_mercMission.js';
 import { sanitizeBossShards } from './_bossShards.js';
 import { sanitizeDayPlan } from './_dayPlan.js';
+import { normalizeAgenda } from './_agenda.js';
 import { sanitizeCoachSeen } from './_coachSeen.js';
 import { sanitizeAreaIntrosSeen } from './_areaIntros.js';
 import { sanitizeNightmares } from './_nightmares.js';
@@ -485,6 +486,9 @@ async function onRequestBruto({ request, env }) {
     // formato do cliente (`utils/cadernoSave.ts`: 120 x 2000 caracteres) e descarta o resto — nunca o
     // lê, interpreta ou envia a IA/métricas. 120 x 2000 (menos de ~1 MB em UTF-8) cabe nos 5 MB.
     if ('caderno' in state) state.caderno = clampCaderno(state.caderno);
+    // Agenda do dia (06/12/2026): dado sensível como o Caderno. Só a forma (`_agenda.js`, espelho de `utils/agendaSave.ts`); nunca lida nem enviada a IA/métricas.
+    if ('agenda' in state) state.agenda = normalizeAgenda(state.agenda);
+    if ('agendaSeeded' in state && state.agendaSeeded !== true) delete state.agendaSeeded;
     // Recibos da jornada do foco já creditados (§247): só a forma. Quem paga é `/api/focus-journey` (razão `fjd:`).
     if ('journeyCredited' in state) {
       const j = state.journeyCredited;

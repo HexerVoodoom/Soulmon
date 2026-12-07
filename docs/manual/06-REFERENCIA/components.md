@@ -2896,3 +2896,7 @@ Tela de entrada dos combates (Arena, Calabouço, Fenda Sem Fim, Soul Barrage, Fu
 **Exports:** `SleepBusyPrompt`.
 **Usado por:** `App.tsx` (aberto pelo `handleSleep` quando o Soulmon está numa atividade).
 **Régua:** `src/utils/sleepBusy.test.tsx`.
+
+### `src/components/AgendaSheet.tsx` (06/12/2026, Planejar o dia F1)
+
+**Dono de:** a folha da grade do dia: tocar na faixa cria atividade com a faixa preenchida, sobreposição lado a lado, editar e apagar (este dia = skip, sempre).

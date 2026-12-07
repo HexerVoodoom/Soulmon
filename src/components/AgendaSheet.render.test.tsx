@@ -1,0 +1,121 @@
+// @vitest-environment jsdom
+/** Planejar o dia (06/12/2026): a grade do dia. Tocar na faixa pré-preenche a criação; sobreposição lado a lado; apagar recorrente; "Plano ok". */
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { useState } from 'react';
+import { fireEvent, within, cleanup } from '@testing-library/react';
+import { render as renderWithCss } from '../test/renderTx';
+import { setTxLanguage } from '../utils/i18n';
+import { AgendaSheet } from './AgendaSheet';
+import { DailyRituals } from './DailyRituals';
+import { agendaDoDia, normalizeAgenda, type AgendaState, type AgendaItem } from '../utils/agendaSave';
+import { atividadesParaAutoCheck } from '../utils/tarefaLink';
+import type { Activity } from '../contexts/GameStateContext';
+
+const SEG = '2026-12-07'; // segunda
+const item = (o: Partial<AgendaItem>): AgendaItem => ({ id: 'a1', name: 'Escola', category: 'aprendizado', start: 420, end: 540, repeat: [1], ...o });
+
+function Harness({ inicial, onConfirm = () => {}, onState }: { inicial: AgendaState; onConfirm?: () => void; onState?: (a: AgendaState) => void }) {
+  const [ag, setAg] = useState(inicial);
+  return <AgendaSheet language="pt-BR" todayIso={SEG} agenda={ag} onConfirm={onConfirm} onClose={() => {}}
+    onChange={f => setAg(prev => { const n = f(prev); onState?.(n); return n; })} />;
+}
+const body = () => within(document.body);
+beforeEach(() => setTxLanguage('pt-BR'));
+afterEach(cleanup);
+
+describe('grade do dia', () => {
+  it('agenda cheia (100): nova atividade não salva e avisa, em vez de sumir calada', () => {
+    const cheia = { items: Array.from({ length: 100 }, (_, n) => item({ id: `x${n}`, repeat: [3] })), skips: [] };
+    const onConfirm = vi.fn();
+    renderWithCss(<Harness inicial={cheia} onConfirm={onConfirm} />);
+    fireEvent.click(document.querySelector('[data-agenda-hora="7"]')!);
+    fireEvent.change(body().getByLabelText('O que fazer'), { target: { value: 'Mais uma' } });
+    expect((document.querySelector('[data-agenda-salvar]') as HTMLButtonElement).disabled).toBe(true);
+    expect(body().getByText(/A agenda está cheia/)).toBeTruthy();
+    expect(onConfirm).not.toHaveBeenCalled();
+  });
+  it('tocar na faixa 7h–8h abre a criação com a faixa preenchida e editável; salvar cria só-hoje e conta o hábito', () => {
+    const onConfirm = vi.fn();
+    let ultimo: AgendaState = { items: [], skips: [] };
+    renderWithCss(<Harness inicial={{ items: [], skips: [] }} onConfirm={onConfirm} onState={a => { ultimo = a; }} />);
+    fireEvent.click(document.querySelector('[data-agenda-hora="7"]')!);
+    expect((body().getByLabelText('Início') as HTMLInputElement).value).toBe('07:00');
+    expect((body().getByLabelText('Fim') as HTMLInputElement).value).toBe('08:00');
+    fireEvent.change(body().getByLabelText('O que fazer'), { target: { value: 'Ir pra escola' } });
+    fireEvent.change(body().getByLabelText('Fim'), { target: { value: '09:30' } });
+    fireEvent.click(document.querySelector('[data-agenda-salvar]')!);
+    expect(ultimo.items).toHaveLength(1);
+    expect(ultimo.items[0]).toMatchObject({ name: 'Ir pra escola', start: 420, end: 570, repeat: 'once', day: SEG });
+    expect(onConfirm).toHaveBeenCalledTimes(1);
+    expect(document.querySelector('[data-agenda-bloco]')).not.toBeNull();
+  });
+
+  it('fim antes do início bloqueia o salvar (com aviso), sem travar o resto', () => {
+    renderWithCss(<Harness inicial={{ items: [], skips: [] }} />);
+    fireEvent.click(document.querySelector('[data-agenda-hora="9"]')!);
+    fireEvent.change(body().getByLabelText('O que fazer'), { target: { value: 'X' } });
+    fireEvent.change(body().getByLabelText('Fim'), { target: { value: '08:00' } });
+    expect((document.querySelector('[data-agenda-salvar]') as HTMLButtonElement).disabled).toBe(true);
+    expect(body().getByRole('alert').textContent).toMatch(/depois do início/);
+  });
+
+  it('blocos no mesmo horário aparecem lado a lado, sem bloqueio', () => {
+    const ag = normalizeAgenda({ items: [item({ id: 'x', name: 'Aula' }), item({ id: 'y', name: 'Estágio', start: 480, end: 600 })] });
+    renderWithCss(<Harness inicial={ag} />);
+    const [a, b] = ['x', 'y'].map(id => document.querySelector(`[data-agenda-bloco="${id}"]`) as HTMLElement);
+    expect(a.style.width).toBe(b.style.width);
+    expect(a.style.width).toContain('0.5'); // metade da largura cada
+    expect(a.style.left).not.toBe(b.style.left);
+  });
+
+  it('apagar recorrente: "Este dia" pula a ocorrência; "Sempre" apaga', () => {
+    let ultimo: AgendaState = { items: [], skips: [] };
+    const ag = normalizeAgenda({ items: [item({})] });
+    const { unmount } = renderWithCss(<Harness inicial={ag} onState={a => { ultimo = a; }} />);
+    fireEvent.click(document.querySelector('[data-agenda-bloco="a1"]')!);
+    fireEvent.click(document.querySelector('[data-agenda-apagar]')!);
+    fireEvent.click(document.querySelector('[data-agenda-apagar-hoje]')!);
+    expect(ultimo.items).toHaveLength(1);
+    expect(agendaDoDia(ultimo, SEG)).toEqual([]);
+    expect(agendaDoDia(ultimo, '2026-12-14')).toHaveLength(1);
+    unmount();
+    renderWithCss(<Harness inicial={ag} onState={a => { ultimo = a; }} />);
+    fireEvent.click(document.querySelector('[data-agenda-bloco="a1"]')!);
+    fireEvent.click(document.querySelector('[data-agenda-apagar]')!);
+    fireEvent.click(document.querySelector('[data-agenda-apagar-sempre]')!);
+    expect(ultimo.items).toEqual([]);
+  });
+
+  it('"Plano ok" confirma sem exigir nada; sem nenhum "feito" na tela', () => {
+    const onConfirm = vi.fn();
+    renderWithCss(<Harness inicial={normalizeAgenda({ items: [item({})] })} onConfirm={onConfirm} />);
+    expect(document.querySelector('input[type="checkbox"]')).toBeNull();
+    fireEvent.click(document.querySelector('[data-agenda-ok]')!);
+    expect(onConfirm).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('o hábito "Planejar o dia" abre a grade e é o único que pontua', () => {
+  const hab = { id: 'p', name: 'Planejar o dia', category: 'proposito', emoji: 'x', steps: [], weekDays: [0, 1, 2, 3, 4, 5, 6], schedule: { kind: 'weekdays', days: [0, 1, 2, 3, 4, 5, 6] }, catalogId: 'proposito-planejar-dia' } as unknown as Activity;
+  it('a seta da linha chama onOpenAgenda (não o Caderno) sem marcar a linha', () => {
+    const abrir = vi.fn(); const ir = vi.fn(); const marcar = vi.fn();
+    const { container } = renderWithCss(
+      <DailyRituals tasks={[]} activities={[hab]} completedTasks={[]} language="pt-BR" now={new Date('2026-12-07T12:00:00')} expanded={{}} onExpand={() => {}}
+        onToggleTask={() => {}} onEditTask={() => {}} onPostponeNudge={() => {}} onEditActivity={() => {}} onToggleActivity={marcar} onUpdateStep={() => {}}
+        onRestoreTask={() => {}} onCreate={() => {}} ctaLabel="Add" emptyMessage="vazio" variant="home" onGoToBuilding={ir} onOpenAgenda={abrir} />,
+    );
+    const btn = container.querySelector('button[data-ritual-action]') as HTMLButtonElement;
+    expect(btn.getAttribute('aria-label')).toBe('Abrir o plano do dia');
+    fireEvent.click(btn);
+    expect(abrir).toHaveBeenCalledTimes(1);
+    expect(ir).not.toHaveBeenCalled();
+    expect(marcar).not.toHaveBeenCalled();
+  });
+  it('o gatilho `agenda` marca só o hábito adotado, 1×/dia (chave de hoje já registrada = nada)', () => {
+    const now = new Date('2026-12-07T12:00:00');
+    const base = { activities: [hab as never], now };
+    expect(atividadesParaAutoCheck('agenda', base)).toEqual(['p']);
+    expect(atividadesParaAutoCheck('agenda', { ...base, tarefaAuto: ['2026-12-07|p'] })).toEqual([]);
+    expect(atividadesParaAutoCheck('caderno', base)).toEqual([]);
+  });
+});
