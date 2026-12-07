@@ -4318,6 +4318,18 @@ Dono do REGISTRO §209 (31/10/2026): `resetAlignmentPoints` (zera `powerPoints`/
 **Régua:** `src/utils/notificationDefault.test.ts`.
 **Regra de negócio:** escolha gravada manda; sem escolha, ligado só com permissão já concedida — nunca pede permissão na abertura.
 
+### `src/utils/strollHomeTask.ts`
+
+**Exports:** `STROLL_TASK_PREFIX`, `isStrollTaskId`, `StrollHomeTaskInput`, `strollHomeTask` (tarefa derivada do Stroll na lista da Home)
+
+**Régua:** `src/utils/strollHomeTask.test.ts`, `src/components/DailyRituals.stroll.render.test.tsx`.
+
+### `src/utils/weekendInvite.ts`
+**Dono de:** QUANDO e com que texto aparece o convite do fim de semana (06/12/2026): sábado do DIA DO JOGADOR, onboarding feito, fora da demo, uma vez na vida (`grants['weekend-invite']`, gravado ao MOSTRAR).
+**Exports:** `WEEKEND_INVITE_GRANT`, `WEEKEND_DAYS`, `isSaturdayIso`, `shouldShowWeekendInvite`, `weekendInviteCopy`. · `WEEKEND_SUGGESTIONS` (8 chips PT/EN) · `weekendMoreCopy` ("Criar outra?")
+**Chamado por:** `src/App.tsx`, `WeekendInviteModal.tsx`
+**Régua:** `src/components/weekendInvite.render.test.tsx`.
+
 ### `src/utils/stepsInvite.ts`
 **Dono de:** QUANDO aparece o convite curto dos passos (REGISTRO §283): só com contador no aparelho, `stepsConsent` ausente e onboarding concluído.
 **Exports:** `shouldShowStepsInvite({ available, consent, onboarded })`, `shouldShowStepsSettingsEntry(available)` (o cartão de Configurações segue visível com contador no aparelho, inclusive para quem recusou o convite: é a porta para mudar de ideia, o convite não volta).

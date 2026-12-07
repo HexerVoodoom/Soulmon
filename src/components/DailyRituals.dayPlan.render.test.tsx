@@ -67,3 +67,14 @@ describe('Hoje com o dia reafirmado', () => {
     expect(screen.getByText('Beber água')).toBeTruthy();
   });
 });
+
+describe('1ª abertura do dia', () => {
+  it('startDay: o convite diz "Começar o dia" e continua chamando onInvite', () => {
+    const onInvite = vi.fn();
+    const view = dayPlanView({ day: '2026-10-12', offered: [], picked: [], confirmed: true }, ISO, true);
+    mount({ view, invite: true, onInvite, startDay: true });
+    expect(screen.queryByRole('button', { name: 'Montar o meu dia' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Começar o dia' }));
+    expect(onInvite).toHaveBeenCalledTimes(1);
+  });
+});
