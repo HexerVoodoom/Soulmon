@@ -2756,6 +2756,10 @@ Modal "Avaliar / Agora nao" mostrado depois da evolucao (App.tsx).
 
 **`PocaoCriada` (12/11/2026, §306):** `{ language, elementId, onClose }` — tela cheia (portal, `aria-modal`, voltar/Esc fecham) com `.sm2-potion-made`, `.sm2-potion-rays` (luz girando), `.sm2-potion-icon`, texto `data-pocao-texto` e `data-vesca-ok`. `VescaPotionOffer.onMake` agora pode devolver `false` (sem saldo: não mostra "criada").
 
+### `src/components/CompraConcluida.tsx`
+
+**`CompraConcluida` (07/12/2026, D-17/D-31):** `{ kind: 'credits' | 'unlock', amount?, onClose }` — o molde de `PocaoCriada` (classes `sm2-potion-*`) + confete `.sm2-confete` atrás do ícone (cores neutras; some com reduced-motion). `credits`: ícone de Créditos, `data-compra-qtd` "+N créditos" e "Parabéns, sua compra foi concluída com sucesso"; `unlock`: sigilo `soullink` e "Parabéns, você desbloqueou o item". Montado só depois de `purchase()` voltar `ok` (`CreditsModal`, `UnlockAccountModal`); toque em qualquer ponto, Esc ou voltar fecham.
+
 ### `src/components/ElementosNovosModal.tsx`
 
 **`ElementosNovosModal` (15/11/2026, §396 e §401):** `{ language, elementIds, onClose }` — a CARTA de "Elemento novo": carta preta 5:7 (`ui/carta-elemento.webp`, igual para todos), ícone grande, nome na fonte de título e, nos compostos, fileira de componentes (`componentesDoElemento`). Vários ids = carrossel (setas 44 px, deslize, pontinhos, "1 de N"); o OK fica `disabled` até todas as cartas serem a página atual; o X no topo (`BackArrow close`), Esc e o voltar fecham. Sem frase de poção. O App grava o "visto" do lote AO MOSTRAR.

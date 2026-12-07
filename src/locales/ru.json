@@ -2277,5 +2277,10 @@
  "Buy credits": "Купить кредиты",
  "Mysterious Summon": "Таинственный призыв",
  "No problem, we'll give you a wild summon that will act as a vessel until you choose to use the equipment.": "Ничего страшного, мы дадим тебе дикий призыв, который будет вместилищем, пока ты не решишь использовать снаряжение.",
- "This wild summon will be of the same element the Oracle foresaw for you. Whenever you want to use the Soul Link, your true summon will be born with your progress saved.": "Этот дикий призыв будет той же стихии, что предсказал тебе Оракул. Когда захочешь использовать Soul Link, твой настоящий призыв родится с сохранённым прогрессом."
+ "This wild summon will be of the same element the Oracle foresaw for you. Whenever you want to use the Soul Link, your true summon will be born with your progress saved.": "Этот дикий призыв будет той же стихии, что предсказал тебе Оракул. Когда захочешь использовать Soul Link, твой настоящий призыв родится с сохранённым прогрессом.",
+ "Congratulations, your purchase was completed successfully": "Поздравляем, покупка успешно завершена",
+ "Congratulations, you unlocked the item": "Поздравляем, вы открыли предмет",
+ "+{n} credits": "+{n} кредитов",
+ "Diamonds claimed": "Алмазы получены",
+ "Your purchase of {n} credits was claimed automatically. The diamonds are already in your account.": "Ваша покупка ({n} кредитов) получена автоматически. Алмазы уже на вашем счёте."
 }

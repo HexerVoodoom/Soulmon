@@ -34,6 +34,7 @@ import { track, TELEMETRY_UNLOCK_REASON, unlockReasonCode } from '../utils/telem
 export type { UnlockReason } from './unlockReason';
 import type { UnlockReason } from './unlockReason';
 import { tx } from '../utils/i18n';
+import { CompraConcluida } from './CompraConcluida';
 
 interface UnlockAccountModalProps {
   language: Language;
@@ -64,6 +65,8 @@ export function UnlockAccountModal({ language, reason, onUnlocked, onClose }: Un
   const isPt = language === 'pt-BR';
   const precoLabel = useUnlockPriceLabel(isPt);
   const [loading, setLoading] = useState<'buy' | 'restore' | null>(null);
+  /** D-31: compra confirmada pelo servidor; o "desbloqueou o item" vem antes do fluxo de quem chamou (que segue no toque). */
+  const [desbloqueado, setDesbloqueado] = useState<Entitlement | null>(null);
   const [message, setMessage] = useState<string | null>(null);
 
   // `unlock_view` NÃO é emitido aqui — ele mudou de lugar, de propósito.
@@ -98,7 +101,7 @@ export function UnlockAccountModal({ language, reason, onUnlocked, onClose }: Un
     setMessage(null);
     const result = await purchase(FULL_UNLOCK_SKU);
     setLoading(null);
-    if (result.ok) { onUnlocked(result.ent); return; }
+    if (result.ok) { setDesbloqueado(result.ent); return; }
     setMessage(result.reason === 'billing-disabled' ? billingDisabledMessage(isPt) : result.reason === 'cancelled'
       ? tx('Compra cancelada.', 'Purchase cancelled.')
       : (isPt
@@ -123,6 +126,8 @@ export function UnlockAccountModal({ language, reason, onUnlocked, onClose }: Un
         ? tx('Essa compra já está vinculada a outra conta Soulmon. Entre com o e-mail que você usou na compra.', 'That purchase is already tied to another Soulmon account. Sign in with the email you bought it with.')
         : tx('Não foi possível restaurar agora.', 'Could not restore right now.'));
   };
+
+  if (desbloqueado) return <CompraConcluida kind="unlock" onClose={() => onUnlocked(desbloqueado)} />;
 
   if (isDesktopStore()) {
     return (

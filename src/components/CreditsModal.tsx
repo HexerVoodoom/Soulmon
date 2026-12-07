@@ -12,6 +12,8 @@ import { fetchEntitlement } from '../utils/entitlements';
 import { isBillingAvailable, useStoreOpen, billingDisabledMessage } from '../utils/playBilling';
 import type { Language } from '../utils/i18n';
 import { tx } from '../utils/i18n';
+import { CompraConcluida } from './CompraConcluida';
+import { compraVista } from '../utils/avisoCompra';
 
 /**
  * CRÉDITOS — a moeda de DINHEIRO REAL, e a única das três que vive no
@@ -45,7 +47,8 @@ interface CreditsModalProps {
   /** Tem um perfil de oráculo salvo (utils/oracle.ts) — só contas 'paid' têm. */
   canReroll: boolean;
   onWatchAd: () => Promise<boolean>;
-  onBuyPack: (pack: CreditPack) => Promise<boolean>;
+  /** Chave da compra confirmada pelo servidor, ou `false`. */
+  onBuyPack: (pack: CreditPack) => Promise<string | false>;
   /** Abre a Nova Leitura (WP5.7). Não cobra nada — é navegação. */
   onReroll: () => void;
   onClose: () => void;
@@ -63,6 +66,8 @@ export function CreditsModal({
   const [busy, setBusy] = useState<string | null>(null);
   const [message, setMessage] = useState<{ text: string; ok: boolean } | null>(null);
   const [confirmingReroll, setConfirmingReroll] = useState(false);
+  /** D-17: só existe depois de o servidor confirmar o crédito. */
+  const [comprado, setComprado] = useState<{ chave: string; n: number } | null>(null);
 
   // Quantos anúncios ainda cabem hoje — vem do SERVIDOR (o cap que vale é o
   // dele). Enquanto não chega, assume o cheio só pra não piscar desabilitado.
@@ -217,7 +222,11 @@ export function CreditsModal({
           credit
           hintMono
           disabled={busy !== null || !billingAvailable}
-          onClick={() => run(pack.id, () => onBuyPack(pack),
+          onClick={() => run(pack.id, async () => {
+            const chave = await onBuyPack(pack);
+            if (chave) setComprado({ chave, n: pack.credits });
+            return !!chave;
+          },
             isPt ? `+${pack.credits} créditos.` : `+${pack.credits} credits.`,
             tx('Compra não concluída.', 'Purchase not completed.'))}
           title={`${pack.credits} ${tx('Créditos', 'Credits')}`}
@@ -268,6 +277,7 @@ export function CreditsModal({
         </p>
       )}
       </div>
+      {comprado && <CompraConcluida kind="credits" amount={comprado.n} onClose={() => { compraVista(comprado.chave); setComprado(null); }} />}
     </ModalSheet>
   );
 }

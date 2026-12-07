@@ -533,6 +533,7 @@ import { FLASK_KEY, FLASK_GIFT, FLASK_GIFT_GRANT, applyFlaskGift } from './utils
 import { applyMemberPack, memberPackGrant } from './utils/memberPack';
 import { planPotionForm, applyPotionForm, potionRefusalText, potionDrawFailText, potionConfirmText, potionConfirmTitle, pedirPocaoComRetomada } from './utils/potionForm';
 import { elementLabel } from './utils/elementLabels';
+import { registrarCompra } from './utils/avisoCompra';
 import { limparPocaoAoEvoluir, craftPotion, canAffordPotion, needsFlask, isPotionUnlocked, essenceThresholdCrossings, limiarDaPocao, POTION_ELEMENT_IDS, VESCA_OFFER_ELEMENT_IDS, readVescaOffered, writeVescaOffered, POTION_COSTS } from './utils/elementPotion';
 // Oferta da Vesca: só monta com 100 essências; a copy dos prédios (→ areaNpcVoice → guildCopy) fica fora da entrada.
 const VescaPotionOffer = lazy(() => import('./components/VescaPotionOffer').then(m => ({ default: m.VescaPotionOffer })));
@@ -5827,13 +5828,16 @@ export default function App() {
     return true;
   }, [syncEntitlement, gameState, refuseDemo]);
 
-  const handleBuyCreditPack = useCallback(async (pack: CreditPack): Promise<boolean> => {
+  /** Devolve a chave da compra confirmada pelo servidor (o pop-up "Compra concluída" e o aviso por carta usam), ou `false`. */
+  const handleBuyCreditPack = useCallback(async (pack: CreditPack): Promise<string | false> => {
     // DEMO LOCAL: nenhuma compra de dinheiro real — a recusa vem ANTES de tocar o billing.
     if (isDemoMode(gameState)) { refuseDemo(); return false; }
     const result = await purchase(pack.id);
     if (!result.ok) return false;
     syncEntitlement(result.ent);
-    return true;
+    const chave = result.orderKey ?? `${pack.id}:${Date.now()}`;
+    registrarCompra(chave, pack.credits);
+    return chave;
   }, [syncEntitlement, gameState, refuseDemo]);
 
   /* ⚰️ D7 + D15 (06/09/2026) — a CURA INSTANTÂNEA por Créditos foi REMOVIDA,

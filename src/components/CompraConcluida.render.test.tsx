@@ -1,0 +1,90 @@
+// @vitest-environment jsdom
+import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
+import { screen, fireEvent, act, cleanup, waitFor } from '@testing-library/react';
+import { render } from '../test/renderTx';
+import { setTxLanguage } from '../utils/i18n';
+import { installDomGlobals } from '../test/renderEnv';
+import { CompraConcluida } from './CompraConcluida';
+import { CreditsModal } from './CreditsModal';
+import { compraVista, cartasLocais, pendentesViramCartas, registrarCompra } from '../utils/avisoCompra';
+
+beforeEach(() => { installDomGlobals(); localStorage.clear(); });
+afterEach(() => cleanup());
+
+vi.mock('../utils/playBilling', async (orig) => ({
+  ...(await orig<typeof import('../utils/playBilling')>()),
+  isBillingAvailable: () => true,
+  useStoreOpen: () => true,
+}));
+vi.mock('../utils/entitlements', async (orig) => ({
+  ...(await orig<typeof import('../utils/entitlements')>()),
+  fetchEntitlement: async () => null,
+}));
+
+describe('CompraConcluida (D-17 / D-31)', () => {
+  it('créditos: luz, confete, quantidade e "Parabéns…"; um toque em qualquer ponto fecha', () => {
+    const onClose = vi.fn();
+    setTxLanguage('pt-BR');
+    render(<CompraConcluida kind="credits" amount={60} onClose={onClose} />);
+    const tela = document.querySelector('[data-compra-concluida="credits"]')!;
+    expect(tela.getAttribute('aria-modal')).toBe('true');
+    expect(tela.querySelector('[data-potion-rays]')).not.toBeNull();
+    expect(tela.querySelectorAll('[data-confete] i').length).toBeGreaterThan(0);
+    expect(tela.querySelector('[data-credit-icon]')).not.toBeNull();
+    expect(screen.getByText('+60 créditos')).toBeTruthy();
+    expect(screen.getByText('Parabéns, sua compra foi concluída com sucesso')).toBeTruthy();
+    fireEvent.click(tela);
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('item desbloqueado (Soul Link): "Parabéns, você desbloqueou o item", sem quantidade; Esc fecha', () => {
+    const onClose = vi.fn();
+    render(<CompraConcluida kind="unlock" onClose={onClose} />);
+    const tela = document.querySelector('[data-compra-concluida="unlock"]')!;
+    expect(screen.getByText('Congratulations, you unlocked the item')).toBeTruthy();
+    expect(tela.querySelector('[data-compra-qtd]')).toBeNull();
+    act(() => { fireEvent.keyDown(tela, { key: 'Escape' }); });
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('CreditsModal: nada no clique; o pop-up só aparece depois de o servidor confirmar', async () => {
+    let confirmar!: (k: string | false) => void;
+    const onBuyPack = vi.fn(() => new Promise<string | false>(r => { confirmar = r; }));
+    render(<CreditsModal language="pt-BR" credits={0} accountTier="paid" canReroll={false}
+      onWatchAd={async () => false} onBuyPack={onBuyPack} onReroll={() => {}} onClose={() => {}} />);
+    fireEvent.click(screen.getAllByText(/^\d+ Créditos$/)[0].closest('button')!);
+    expect(onBuyPack).toHaveBeenCalledTimes(1);
+    expect(document.querySelector('[data-compra-concluida]')).toBeNull();
+    await act(async () => { confirmar(false); });
+    expect(document.querySelector('[data-compra-concluida]')).toBeNull();
+    fireEvent.click(screen.getAllByText(/^\d+ Créditos$/)[0].closest('button')!);
+    await act(async () => { confirmar('tok1'); });
+    await waitFor(() => expect(document.querySelector('[data-compra-concluida="credits"]')).not.toBeNull());
+  });
+});
+
+describe('aviso por carta quando o pop-up não leva OK', () => {
+  it('sem OK → 1 carta com a quantidade; boot de novo → continua 1', () => {
+    registrarCompra('tok1', 60);
+    pendentesViramCartas();
+    pendentesViramCartas();
+    const cartas = cartasLocais();
+    expect(cartas).toHaveLength(1);
+    expect(cartas[0].mid).toBe('compra:tok1');
+    expect(cartas[0].bodyEn).toContain('60');
+    expect(cartas[0].bits).toBe(0);
+  });
+  it('com OK → 0 cartas', () => {
+    registrarCompra('tok2', 300);
+    compraVista('tok2');
+    pendentesViramCartas();
+    expect(cartasLocais()).toHaveLength(0);
+  });
+  it('a mesma compra registrada de novo depois de virar carta não duplica', () => {
+    registrarCompra('tok3', 60);
+    pendentesViramCartas();
+    registrarCompra('tok3', 60);
+    pendentesViramCartas();
+    expect(cartasLocais()).toHaveLength(1);
+  });
+});

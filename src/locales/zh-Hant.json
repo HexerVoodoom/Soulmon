@@ -2277,5 +2277,10 @@
  "Buy credits": "購買 Credits",
  "Mysterious Summon": "神秘召喚獸",
  "No problem, we'll give you a wild summon that will act as a vessel until you choose to use the equipment.": "沒關係，我們會給你一隻野生召喚獸作為容器，直到你決定使用這件裝備。",
- "This wild summon will be of the same element the Oracle foresaw for you. Whenever you want to use the Soul Link, your true summon will be born with your progress saved.": "這隻野生召喚獸將與神諭為你預言的元素相同。當你想使用 Soul Link 時，你真正的召喚獸將帶著已保存的進度誕生。"
+ "This wild summon will be of the same element the Oracle foresaw for you. Whenever you want to use the Soul Link, your true summon will be born with your progress saved.": "這隻野生召喚獸將與神諭為你預言的元素相同。當你想使用 Soul Link 時，你真正的召喚獸將帶著已保存的進度誕生。",
+ "Congratulations, your purchase was completed successfully": "恭喜，您的購買已成功完成",
+ "Congratulations, you unlocked the item": "恭喜，您解鎖了該物品",
+ "+{n} credits": "+{n} 點數",
+ "Diamonds claimed": "鑽石已領取",
+ "Your purchase of {n} credits was claimed automatically. The diamonds are already in your account.": "您購買的 {n} 點數已自動領取。鑽石已在您的帳戶中。"
 }

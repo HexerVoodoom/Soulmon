@@ -126,7 +126,8 @@ export function useMembershipSaleOpen(): boolean | null {
 }
 
 export type PurchaseResult =
-  | { ok: true; ent: Entitlement }
+  /** `orderKey`: id curto e estável da compra (fim do purchaseToken), chave do aviso por carta (D-17). */
+  | { ok: true; ent: Entitlement; orderKey?: string }
   | { ok: false; reason: 'unavailable' | 'cancelled' | 'invalid-purchase' | 'billing-not-configured' | string };
 
 /**
@@ -172,7 +173,7 @@ async function purchaseInterno(productId: string): Promise<PurchaseResult> {
   if (!verified.ok) return { ok: false, reason: verified.reason };
 
   await fecharNaPlay(plugin, purchaseToken, verified.consumeToken);
-  return { ok: true, ent: verified.ent };
+  return { ok: true, ent: verified.ent, orderKey: purchaseToken.slice(-24) };
 }
 
 /** Motivos que dizem "não deu para falar com o servidor/loja agora" — não "esta compra é inválida". */

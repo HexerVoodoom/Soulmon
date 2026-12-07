@@ -2277,5 +2277,10 @@
  "Buy credits": "クレジットを購入",
  "Mysterious Summon": "謎の召喚獣",
  "No problem, we'll give you a wild summon that will act as a vessel until you choose to use the equipment.": "大丈夫。あなたが装備を使うと決めるまで、器となる野生の召喚獣を授けよう。",
- "This wild summon will be of the same element the Oracle foresaw for you. Whenever you want to use the Soul Link, your true summon will be born with your progress saved.": "この野生の召喚獣は、オラクルがあなたに予見したのと同じ属性になる。Soul Link を使いたくなったら、本当の召喚獣が進行状況を引き継いで生まれる。"
+ "This wild summon will be of the same element the Oracle foresaw for you. Whenever you want to use the Soul Link, your true summon will be born with your progress saved.": "この野生の召喚獣は、オラクルがあなたに予見したのと同じ属性になる。Soul Link を使いたくなったら、本当の召喚獣が進行状況を引き継いで生まれる。",
+ "Congratulations, your purchase was completed successfully": "おめでとうございます。購入が完了しました",
+ "Congratulations, you unlocked the item": "おめでとうございます。アイテムを解放しました",
+ "+{n} credits": "+{n} クレジット",
+ "Diamonds claimed": "ダイヤを受け取りました",
+ "Your purchase of {n} credits was claimed automatically. The diamonds are already in your account.": "{n} クレジットの購入は自動で受け取り済みです。ダイヤはすでにアカウントに入っています。"
 }
