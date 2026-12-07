@@ -965,7 +965,7 @@ export function AreaView(props: AreaViewProps) {
                 props.potionContent(() => setEvoSub('menu'))
               ) : open?.id === 'evolucao' && props.potionContent && evoSub === 'evolution' ? (
                 <>
-                  {props.accountTier === 'demo' && props.onSoulLinkBought && props.onUnlock && !isDesktopStore() && (
+                  {!props.demo && props.accountTier === 'demo' && props.onSoulLinkBought && props.onUnlock && !isDesktopStore() && (
                     <SoulLinkCard isPt={language === 'pt-BR'} onUnlocked={props.onSoulLinkBought} onFallback={props.onUnlock} />
                   )}
                   {props.labContent}
