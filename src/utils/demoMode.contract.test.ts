@@ -128,6 +128,7 @@ describe('2. ponto novo sem o predicado reprova', () => {
       'components/UnlockAccountModal.tsx': 'só abre por `setUnlockReason`, que recusa na demo',
       'components/CreditsModal.tsx': 'só abre por `openCredits`, que recusa na demo',
       'components/AccountSection.tsx': 'login em Configurações — a demo troca a seção pelo cartão da demo',
+      'components/SoulLinkCard.tsx': 'só montado pelo `AreaView` com `!props.demo` (a demo nunca vê o card)',
       'components/SoulmonOnboarding.tsx': 'o desbloqueio do portão é ANTES de existir uma demo (a demo pula o onboarding)',
     };
     const chamadores = FONTES.filter(f => /\b(?:spendCredits|claimAdReward|purchaseFullUnlock)\(|\bpurchase\(/.test(lerFonte(f)));

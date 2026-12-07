@@ -9144,6 +9144,7 @@ export default function App() {
                 essences={gameState.essences}
                 accountTier={gameState.accountTier}
                 onUnlock={() => setUnlockReason('shop')}
+                onSoulLinkBought={handleAccountUnlocked}
                 tournament={{
                   saveId,
                   ocultoDaLista: gameState.hideFromPublicList === true,
