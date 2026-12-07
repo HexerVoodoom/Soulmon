@@ -8,7 +8,7 @@ import { ingredienteRelevante, ordenarPorRelevancia } from '../utils/hexsmith';
 import { FLASK_KEY, FLASK_PRICE } from '../utils/potionCosts';
 import { FlaskBuyButton } from './FlaskBuyButton';
 import { ITEM_ART } from '../utils/itemArt';
-import { elementComposition, isPotionUnlocked, canAffordPotion, hasFlask, needsFlask, potionCost, potionIngredients, potionKey, potionListFor, selectedBases, type PotionRecipe } from '../utils/elementPotion';
+import { elementComposition, isPotionUnlocked, canAffordPotion, needsFlask, potionCost, potionIngredients, potionKey, potionListFor, selectedBases, type PotionRecipe } from '../utils/elementPotion';
 import type { Language } from '../utils/i18n';
 import { Icon as UiIcon } from './ui/Icon';
 import { ELEMENTO_NEUTRO_ID } from '../utils/elementoNeutro';
@@ -42,6 +42,8 @@ export interface ElementPotionSheetProps {
 }
 
 const PAGE = 30;
+/** Especial no topo, depois as categorias do Drive na ordem de sempre. */
+const ORDEM_SECOES = ['special', ...ELEMENTO_CATEGORIAS.filter(c => c !== 'special')] as const;
 
 export function ElementPotionSheet({ open, language, essences, inventory, onBuyFlask, onBack, onCraft, unlocked, inline = false }: ElementPotionSheetProps) {
   const isPt = language === 'pt-BR';
@@ -63,6 +65,7 @@ export function ElementPotionSheet({ open, language, essences, inventory, onBuyF
     const n = neutroProgresso(essences, inventory);
     return favoritesFirst([...l, { id: ELEMENTO_NEUTRO_ID, essences: [], potions: [], enoughEssences: n.completo, canCraft: n.completo }], favs);
   }, [essences, inventory, slots, unlocked, favs]);
+  // Chave compartilhada com Bestiário/Dex (DRIVE_ACORDEAO_FECHADOS): os ids `pocao-*` são próprios, mas o storage é um só.
   const { fechados, alternar } = useAcordeaoFechados();
   const setSlot = (i: number, id: string | null) => { setSlots(s => s.map((v, j) => (j === i ? id : v))); setShown(PAGE); setDone(null); };
   const back = () => { if (sel) setSel(null); else onBack(); };
@@ -167,7 +170,7 @@ export function ElementPotionSheet({ open, language, essences, inventory, onBuyF
               <p style={sm2Text} data-potion-none>{t.none}</p>
             ) : (
               <div data-potion-options>
-                {[...ELEMENTO_CATEGORIAS].sort((a, b) => Number(b === 'special') - Number(a === 'special')).map(c => {
+                {ORDEM_SECOES.map(c => {
                   const ids = (c === 'special' ? list : list.slice(0, shown)).filter(r => elementoCategoria(r.id) === c);
                   if (ids.length === 0) return null;
                   return (
@@ -178,7 +181,7 @@ export function ElementPotionSheet({ open, language, essences, inventory, onBuyF
                 })}
               </div>
             )}
-            {list.length > shown && <button type="button" data-potion-more style={sm2Button('outline', false, 'sm')} onClick={() => setShown(n => n + PAGE)}>{t.more}</button>}
+            {list.filter(r => elementoCategoria(r.id) !== 'special').length > shown && <button type="button" data-potion-more style={sm2Button('outline', false, 'sm')} onClick={() => setShown(n => n + PAGE)}>{t.more}</button>}
             <p style={sm2Hint}>{t.note}</p>
           </>
         )}

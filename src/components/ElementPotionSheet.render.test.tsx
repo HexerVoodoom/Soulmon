@@ -4,7 +4,8 @@ import { fireEvent, cleanup } from '@testing-library/react';
 import { render } from '../test/renderTx';
 import { installDomGlobals } from '../test/renderEnv';
 import { ElementPotionSheet } from './ElementPotionSheet';
-import { potionListFor } from '../utils/elementPotion';
+import { potionListFor, needsFlask, canAffordPotion } from '../utils/elementPotion';
+import { BASE_ELEMENT_IDS } from '../utils/elementDex';
 
 beforeEach(() => { installDomGlobals(); });
 afterEach(() => cleanup());
@@ -44,6 +45,15 @@ describe('ElementPotionSheet: lista completa', () => {
     expect(secoes[0]).toBe('pocao-special');
     expect(document.querySelector('[data-acc-section="pocao-special"] [data-potion-item="neutro"]')).not.toBeNull();
     expect(document.querySelector('[data-acc-section="pocao-base"] [data-potion-item="agua"]')).not.toBeNull();
+  });
+  it('06/12: só a BÁSICA exige frasco; Neutro e composta criam sem ele', () => {
+    expect(needsFlask('agua')).toBe(true);
+    expect(canAffordPotion({ agua: 100 }, 'agua', {})).toBe(false);
+    expect(canAffordPotion({ agua: 100 }, 'agua', { soulflask: 1 })).toBe(true);
+    expect(needsFlask('vapor')).toBe(false);
+    expect(needsFlask('neutro')).toBe(false);
+    const ess = { ...Object.fromEntries(BASE_ELEMENT_IDS.map(id => [id, 100])), neutro: 50 };
+    expect(canAffordPotion(ess, 'neutro', {})).toBe(true);
   });
   it('composta: lista a poção de cada base e as essências dela', () => {
     const l = potionListFor({ terra: 100, agua: 100, pantano: 50 }, { 'potion:terra': 1, 'potion:agua': 1, soulflask: 1 }, [], ['pantano']).filter(r => r.potions.length > 0);
