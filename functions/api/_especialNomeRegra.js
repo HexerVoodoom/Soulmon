@@ -46,20 +46,19 @@ const PALAVRAS = [
   'rape', 'rapist', 'cum', 'sex', 'porn', 'anal', 'tits', 'boobs', 'retard', 'fag', 'dyke', 'tranny', 'chink', 'spic', 'kike', 'coon', 'paki',
   'nigger', 'nigga', 'hitler', 'molester', 'pedo',
   // ES (D-13)
-  'mierda', 'pendejo', 'pendeja', 'cabron', 'culero', 'joto', 'marica', 'maricon', 'chingar', 'verga', 'cono', 'zorra', 'gilipollas',
+  'mierda', 'pendejo', 'pendeja', 'cabron', 'culero', 'joto', 'maricon', 'chingar', 'verga', 'zorra', 'gilipollas',
 ];
 /** Raízes longas e sem uso legítimo: valem também dentro do texto sem espaços. */
 const RAIZES = [
   'caralho', 'buceta', 'boceta', 'xoxota', 'xereca', 'punheta', 'arrombad', 'vagabund', 'viado', 'merda', 'pedofil', 'estupr', 'cuzao',
-  // shit/cunt saíram das raízes (D-13): colados barravam Shiitake e Scunthorpe; seguem como palavra inteira.
-  'fuck', 'bitch', 'nigger', 'nigga', 'faggot', 'whore', 'pussy', 'asshole', 'hitler', 'motherfuck', 'cocksuck',
+  'fuck', 'shit', 'bitch', 'cunt', 'nigger', 'nigga', 'faggot', 'whore', 'pussy', 'asshole', 'hitler', 'motherfuck', 'cocksuck',
   'fvck', 'filhodaputa', 'putamadre', 'hijodeputa', 'pendejo', 'chingad', 'gilipolla',
 ];
 /** ru / zh / ja (D-13): a dobra latina não os enxerga; valem como trecho do texto em minúsculas, sem espaço. */
 const RAIZES_OUTROS_ALFABETOS = [
   'сука', 'бляд', 'блят', 'хуй', 'хуё', 'пизд', 'ебат', 'ебан', 'пидор', 'мудак',
   '傻逼', '傻屄', '肏', '操你', '幹你', '干你', '他妈的', '他媽的', '草泥马', '婊子', '屌',
-  'くそ', 'クソ', 'ちんこ', 'チンコ', 'まんこ', 'マンコ', '死ね', 'しね', 'きちがい', 'キチガイ',
+  'クソ', '糞', 'ちんこ', 'チンコ', 'まんこ', 'マンコ', '死ね', 'きちがい', 'キチガイ',
 ];
 const SET_PALAVRAS = new Set(PALAVRAS.map((w) => colapsa(w)));
 const LISTA_RAIZES = RAIZES.map((w) => colapsa(w));
@@ -83,7 +82,8 @@ export function temPalavrao(texto) {
   if (RAIZES_OUTROS_ALFABETOS.some((r) => cru.includes(r))) return true;
   return dobras(texto).some((n) => {
     if (tokens(n).some((t) => SET_PALAVRAS.has(t))) return true;
-    const colado = colapsa(n.replace(/[^a-z]/g, ''));
+    // Palavras legítimas que contêm uma raiz colada (D-13): saem antes da busca.
+    const colado = colapsa(n.replace(/[^a-z]/g, '')).replace(/shitake|scunthorp/g, '');
     return LISTA_RAIZES.some((r) => colado.includes(r));
   });
 }
