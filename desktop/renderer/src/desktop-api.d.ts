@@ -10,8 +10,8 @@ interface SoulmonDesktopApi {
   setInteractive(on: boolean): void;
   openMenu(centerX?: number): void;
   minimizeMenu(): void;
-  petInfo(): Promise<{ appMode: boolean; look: { sprite: string; facesLeft: boolean } | null }>;
-  onPetLook(cb: (look: { sprite: string; facesLeft: boolean }) => void): void;
+  petInfo(): Promise<{ appMode: boolean; look: { sprite: string; facesLeft: boolean; info?: { scale: number; name: string; stageName: string; hearts: number; maxHearts: number; energy: number; maxEnergy: number } } | null }>;
+  onPetLook(cb: (look: { sprite: string; facesLeft: boolean; info?: { scale: number; name: string; stageName: string; hearts: number; maxHearts: number; energy: number; maxEnergy: number } }) => void): void;
   sendPetHome(): void;
   openFullApp(): void;
   quit(): void;

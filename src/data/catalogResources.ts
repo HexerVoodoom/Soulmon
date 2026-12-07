@@ -16,6 +16,7 @@ export const CATALOG_RESOURCE: Readonly<Record<string, CatalogResource>> = {
   'mente-gratidao': 'building:forja.caderno',
   'proposito-refletir-valores': 'building:forja.caderno',
   'criatividade-escrita-livre': 'building:forja.caderno',
+  'proposito-planejar-dia': 'building:forja.caderno',
   'foco-bloco-25min': 'building:forja.oficina',
   'foco-uma-tarefa-por-vez': 'building:forja.oficina',
 };
@@ -28,11 +29,12 @@ export const resourceOfCatalogId = (catalogId: string | null | undefined): Catal
  * Qual formato do Caderno cada hábito linkado abre ("Ir ao Caderno"): gratidão abre o Jornal de gratidão, escrita livre abre a
  * escrita livre. Sem esta ponte a folha abria no formato do dia (bug reportado pelo dono, 23/11/2026).
  */
-export const CATALOG_CADERNO_FORMATO: Readonly<Record<string, 'gratidao' | 'livre' | 'importa'>> = {
+export const CATALOG_CADERNO_FORMATO: Readonly<Record<string, 'gratidao' | 'livre' | 'importa' | 'plano'>> = {
   'mente-gratidao': 'gratidao',
   'proposito-refletir-valores': 'importa',
   'criatividade-escrita-livre': 'livre',
+  'proposito-planejar-dia': 'plano',
 };
 
-export const cadernoFormatoOfCatalogId = (catalogId: string | null | undefined): 'gratidao' | 'livre' | 'importa' | undefined =>
+export const cadernoFormatoOfCatalogId = (catalogId: string | null | undefined): 'gratidao' | 'livre' | 'importa' | 'plano' | undefined =>
   catalogId ? CATALOG_CADERNO_FORMATO[catalogId] : undefined;

@@ -1,0 +1,14 @@
+export declare const GENFAIL_PREFIX: string;
+export declare const GENFAIL_TTL: number;
+export declare const GENFAIL_WRITE_GAP_S: number;
+export declare const ALERT_FAILS: number;
+export declare const ALERT_WAIT_MS: number;
+export declare const ALERT_ACCOUNTS: number;
+export declare const MAX_BODY: number;
+export declare const TIPOS: string[];
+export declare const PLATAFORMAS: string[];
+export function genFailKey(id: string, forma: string): string;
+export function sanitizeGenFail(body: unknown): Record<string, unknown> | null;
+export function mergeGenFail(anterior: any, relato: any, now: number): any;
+export function deveAlertarConta(r: { falhas: number; primeiraEm: number; ultimaEm: number }): boolean;
+export function genFailView(key: string, r: any, now: number): any;

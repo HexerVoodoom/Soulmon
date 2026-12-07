@@ -19,6 +19,7 @@
   import { iniciarMusica } from './utils/musica';
   import { installGlobalCrashHandlers } from './utils/crashReport';
   import { installChunkReloadHandlers } from './utils/recargaPorChunk';
+  import { DesktopSoundModal } from './components/DesktopSoundModal';
   import { BetaClosedGate } from './components/BetaClosedGate';
   import { installEmbedNetworkGuard, isEmbedMode } from './utils/embedMode';
   import { carregarCatalogosNovos } from './utils/catalogosNovosLoader';
@@ -74,6 +75,7 @@
           {/* Beta fechado (release/beta-1): 403 `beta-closed` troca o app pela tela própria. */}
           <BetaClosedGate>
             <App />
+            <DesktopSoundModal />
           </BetaClosedGate>
         </GameStateProvider>
        </UiSkinProvider>

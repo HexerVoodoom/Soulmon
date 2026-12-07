@@ -26,7 +26,7 @@ import { SpriteAnim } from './pixel/SpriteAnim';
 import { FeedBubble } from './home/FeedBubble';
 import { EvolveButton, EVOLVE_BTN_H } from './pixel/EvolveButton';
 import { sm2Button } from './form/FormKit';
-import { useDesktopPet, soltouFora } from '../utils/desktopPet';
+import { useDesktopPet, soltouFora, desktopPetScaleAtual } from '../utils/desktopPet';
 import { type SlotId, PET_TOP_OFFSET, PET_LIFT, PET_BOX, PET_RENDER, STAGE_HEIGHT, GROUND_Y } from '../utils/petStage';
 import { cenaArteCaixa } from '../utils/cenaArte';
 import { PetStageDecor, PetStageToques, PetStageBrilhos } from './PetStageDecor';
@@ -1077,7 +1077,16 @@ export const CompanionHUD = memo(function CompanionHUD({
   const passeio = useDesktopPet();
   // Cristal ou ovo não passeiam.
   const podePassear = passeio.disponivel && !chocando && !emCristal;
-  sairRef.current = () => { if (podePassear && sprite) passeio.passear(sprite, arteOlhaEsquerda); };
+  sairRef.current = () => {
+    if (!podePassear || !sprite) return;
+    passeio.passear(sprite, arteOlhaEsquerda, {
+      scale: desktopPetScaleAtual(evolutionStage),
+      name: petDisplayName || currentStage,
+      stageName: currentStage,
+      hearts: healthPoints, maxHearts: maxHealthPoints,
+      energy: energyPoints, maxEnergy,
+    });
+  };
 
   /* Respiração: 3% (≈2 device px num sprite de 128 = 1 pixel de origem).
      Os 10% de antes eram um salto, não uma respiração. */

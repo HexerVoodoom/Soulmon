@@ -11,7 +11,6 @@ import type { ElementoJornada } from './elementoJornada';
 import { trocarFormaCompleta, type FormaState } from './formaSnapshot';
 import { referenciaDaPocao } from './referenciaVisual';
 import { emptySpriteLibrary, isAccountCapped, isFormCapped, recordSprite, type SpriteEntry, type SpriteLibrary } from './spriteLibrary';
-import { tx } from './i18n';
 
 export type PotionFormRefusal = 'no-stock' | 'no-stage' | 'crystal' | 'no-own-art' | 'same-form' | 'capped';
 
@@ -84,6 +83,18 @@ export function applyPotionForm<T extends PotionFormState>(prev: T, formKey: str
   return { ...trocado, potionElement: element };
 }
 
+/** Título do pop-up (dono 06/12/2026): nomeia o elemento. */
+export function potionConfirmTitle(isPt: boolean, elemento: string): string {
+  return isPt ? `Dar a poção de ${elemento}?` : `Give the ${elemento} potion?`;
+}
+
+/** Texto do pop-up: avisa a cena (cristal → evolução) e que nada é perdido; cancelar não gasta a poção. */
+export function potionConfirmText(isPt: boolean): string {
+  return isPt
+    ? 'Seu Soulmon vira cristal e evolui para esta forma. Mesmo estágio e progresso. A poção só é gasta se você confirmar.'
+    : 'Your Soulmon turns into a crystal and evolves into this form. Same stage and progress. The potion is only spent if you confirm.';
+}
+
 export function potionRefusalText(r: PotionFormRefusal, isPt: boolean): string {
   const t: Record<PotionFormRefusal, [string, string]> = {
     'no-stock': ['Você não tem essa poção.', "You don't have that potion."],
@@ -105,8 +116,34 @@ export function potionDrawFailText(reason: string, isPt: boolean): string {
     budget: ['O ateliê está descansando. Tente mais tarde.', 'The studio is resting. Try later.'],
     pending: ['O desenho ainda está sendo feito. Use a poção de novo em alguns minutos.', 'The drawing is still in progress. Use the potion again in a few minutes.'],
     'paid-required': ['Desenhar uma forma nova pede a conta completa.', 'Drawing a new form needs the full account.'],
+    timeout: ['Está demorando mais que o normal. Tente voltar em breve.', "It's taking longer than usual. Try coming back soon."],
     busy: ['Outro desenho está em andamento. Tente em instantes.', 'Another drawing is in progress. Try again shortly.'],
   };
-  const m = t[reason]?.[isPt ? 0 : 1] ?? tx('A arte não saiu desta vez.', 'The art did not come out this time.');
-  return `${m} ${tx('A poção continua com você.', 'The potion is still yours.')}`;
+  const m = t[reason]?.[isPt ? 0 : 1] ?? (isPt ? 'A nova forma não ficou pronta desta vez.' : "The new form wasn't ready this time.");
+  return `${m} ${isPt ? 'A poção continua com você.' : 'The potion is still yours.'}`;
+}
+
+/** Quantas vezes a cena tenta de novo um pedido derrubado por erro transitório (rede/suspensão do app), dentro do teto de 7 min. */
+export const POCAO_TENTATIVAS_MAX = 3;
+/** Erro que pode passar sozinho (rede, 5xx, 202); os demais (teto, limite, conta) não adianta repetir. */
+export const potionRetentavel = (reason: string): boolean => reason === 'error' || reason === 'pending';
+
+/**
+ * RETOMADA de verdade (QA 06/12/2026): o app suspenso pode derrubar o fetch. Em vez de fechar a cena com aviso, espera o app voltar
+ * (`esperar`) e pede de novo, até `POCAO_TENTATIVAS_MAX` vezes e dentro de `limiteMs`, enquanto a tentativa ainda for a atual (`atual`).
+ */
+export async function pedirPocaoComRetomada<R extends object>(
+  run: () => Promise<R>,
+  o: { agora: () => number; limiteMs: number; atual: () => boolean; esperar: () => Promise<void> },
+): Promise<R> {
+  const t0 = o.agora();
+  let r = await run();
+  for (let i = 1; i < POCAO_TENTATIVAS_MAX; i++) {
+    const reason = 'reason' in r ? String((r as { reason: unknown }).reason) : null;
+    if (reason === null || !potionRetentavel(reason) || !o.atual() || o.agora() - t0 >= o.limiteMs) break;
+    await o.esperar();
+    if (!o.atual()) break;
+    r = await run();
+  }
+  return r;
 }
