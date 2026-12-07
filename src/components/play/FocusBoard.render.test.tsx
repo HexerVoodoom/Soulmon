@@ -362,3 +362,14 @@ describe('chaves esmaecidas e modal do cenário', () => {
     expect(JSON.parse(localStorage.getItem(STORAGE_KEYS.FOCO_JOURNEY_PREFS)!).env).toBe('cavern');
   });
 });
+
+describe('chave dada pelo compromisso do dia (sapo/grilo)', () => {
+  it('conta como ganha no card e fazer a técnica na Oficina não a põe de novo no aparelho', () => {
+    const { container } = render(<FocusBoard language="pt-BR" todayKey={DIA} saveId={ID} onGrants={() => {}} creditedKeys={['brejo']} />);
+    expect(q(container, '[data-focus-card="brejo"]')!.getAttribute('data-has-key')).toBe('true');
+    expect(q(container, '[data-focus-card="elo"]')!.getAttribute('data-has-key')).toBe('false');
+    fireEvent.click(q(container, '[data-focus-card="brejo"]')!);
+    fireEvent.click(q(container, '[data-oficina-take-key]')!);
+    expect(JSON.parse(localStorage.getItem(STORAGE_KEYS.FOCO_JOURNEY_KEYS) ?? '[]')).not.toContain('brejo');
+  });
+});

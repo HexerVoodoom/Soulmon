@@ -49,7 +49,9 @@ const loadPrefs = (): { mode: JourneyMode; env: FocusEnvironmentId } => {
   return { mode: r?.mode === 'p50' ? 'p50' : 'p25', env: isFocusEnvironmentId(r?.env) ? r!.env as FocusEnvironmentId : 'forest' };
 };
 
-export function FocusBoard({ language, todayKey, saveId, tasks = [], petSprite, onCompleteTask = () => {}, onToggleStep = () => {}, onSetIce, onCreateTask, onGrants, onFocusCycle }: {
+export function FocusBoard({ language, todayKey, saveId, tasks = [], petSprite, onCompleteTask = () => {}, onToggleStep = () => {}, onSetIce, onCreateTask, onGrants, onFocusCycle, creditedKeys = [] }: {
+  /** Chaves já dadas hoje pelo compromisso do dia: contam como ganhas e não são dadas de novo. */
+  creditedKeys?: readonly JourneyKeyId[];
   language: Language; todayKey: string; saveId?: string; tasks?: BoardTask[]; petSprite?: string;
   onCompleteTask?: (id: string) => void;
   /** Subtópico de tarefa marcado na lista da sessão: o mesmo handler da Home (`handleToggleTaskStep`). */
@@ -218,7 +220,7 @@ export function FocusBoard({ language, todayKey, saveId, tasks = [], petSprite, 
         onKey: (d, info) => {
           setDraft(d); saveDraft(d);
           if (!keyEarned(k, d, info)) return false;
-          const n = keys.includes(k) ? keys : [...keys, k];
+          const n = keys.includes(k) || creditedKeys.includes(k) ? keys : [...keys, k];
           setKeys(n); saveBoardKeys(n); setOpenCard(null);
           return true;
         },
@@ -258,7 +260,7 @@ export function FocusBoard({ language, todayKey, saveId, tasks = [], petSprite, 
 
       <div data-focus-cards style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 8 }}>
         {JOURNEY_KEYS.map(k => {
-          const got = keys.includes(k);
+          const got = keys.includes(k) || creditedKeys.includes(k);
           return <button key={k} type="button" data-focus-card={k} data-has-key={got} onClick={() => setOpenCard(k)} style={{ ...sheetCard, minHeight: 88, alignItems: 'flex-start', justifyContent: 'space-between', gap: 6, cursor: 'pointer', textAlign: 'left', border: got ? `2px solid ${KEY_COLOR[k]}` : undefined }}>
             <KeyGlyph k={k} size={24} muted={!got} label={isPt ? `${CARD[k].keyPt} — bloqueada` : `${CARD[k].keyEn} — locked`} />
             <span style={{ ...sm2Text, fontWeight: 600 }}>{isPt ? CARD[k].pt : CARD[k].en}</span>

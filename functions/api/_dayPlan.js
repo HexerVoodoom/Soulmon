@@ -14,5 +14,6 @@ export function sanitizeDayPlan(raw) {
   if (typeof r.day !== 'string' || !DAY_RE.test(r.day)) return undefined;
   const offered = cleanIds(r.offered);
   const picked = cleanIds(r.picked).filter((id) => offered.includes(id));
-  return { day: r.day, offered, picked, confirmed: r.confirmed === true };
+  const ok = (v) => typeof v === 'string' && ID_RE.test(v) && picked.includes(v);
+  return { day: r.day, offered, picked, confirmed: r.confirmed === true, ...(ok(r.frogId) ? { frogId: r.frogId } : {}), ...(ok(r.cricketId) ? { cricketId: r.cricketId } : {}) };
 }

@@ -51,7 +51,9 @@ import { TaskMeta } from './TaskMeta';
 import { recursoDaAtividade, passosLinha, irLaLabel, predioDoRecurso } from '../utils/tarefaLink';
 import { cadernoFormatoOfCatalogId } from '../data/catalogResources';
 import { habitCountsOn } from '../utils/habitRhythm';
-import { isHiddenByPlan, type DayPlanView } from '../utils/dayPlan';
+import { isHiddenByPlan, type DayMarks, type DayPlanView } from '../utils/dayPlan';
+import { MARK_KINDS, markId } from '../utils/dayMarks';
+import { markText, MarkIcon } from './dayMarks/markArt';
 import { parseDayValue } from '../utils/taskTriage';
 import { formatarData, localeAtivo } from '../utils/formato';
 import { nivelDe, textoDoNivel } from '../utils/habitoNivel';
@@ -152,7 +154,7 @@ export interface DailyRitualsProps {
   /** Beta-2 (2.4): a meta do dia (`dailyGoalFor`), só para EXIBIR no cabeçalho. */
   goal?: number;
   /** Reafirmar o dia (REGISTRO §66): o que a pessoa não marcou para hoje não aparece (o concluído sempre aparece). `onInvite` define o convite discreto. */
-  dayPlan?: { view: DayPlanView; invite?: boolean; onInvite?: () => void; /** 1ª abertura do dia: o rótulo é "Começar o dia". */ startDay?: boolean };
+  dayPlan?: { view: DayPlanView; invite?: boolean; onInvite?: () => void; /** 1ª abertura do dia: o rótulo é "Começar o dia". */ startDay?: boolean; /** Sapo e grilo de hoje: o ícone aparece na linha do item. */ marks?: DayMarks };
   /** G2 (beta3): na Home o botão do fim da lista vira atalho para as Configurações (a tela `View all` segue pelo gesto). */
   onOpenSettings?: () => void;
   /** beta12 §J: passos de hoje e a meta (das Configurações) para a linha do hábito de caminhar; `null`/ausente = sem permissão ou sem sensor (a linha não mostra nada). */
@@ -303,6 +305,7 @@ export function DailyRituals({
         flipKey={`t:${task.id}`}
         kind="task"
         name={task.name}
+        marks={marksDe(task.id)}
         value={task.completed ? (etapas.length || 1) : feitasEtapas}
         max={Math.max(1, etapas.length || 1)}
         done={task.completed}
@@ -405,7 +408,7 @@ export function DailyRituals({
             onClick={dayPlan.onInvite}
             style={{ ...sm2Button('outline'), width: '100%', margin: '4px 0 8px' }}
           >
-            {dayPlan.startDay ? tx('Começar o dia', 'Start the day') : tx('Montar o meu dia', 'Plan my day')}
+            {dayPlan.startDay ? tx('Começar o dia', 'Start the day') : tx('Comprometer-se com o dia', 'Commit to the day')}
           </button>
         ) : undefined}
       >
@@ -504,6 +507,13 @@ export function DailyRituals({
     </>
   );
 
+  /** Sapo/grilo de hoje na linha (16px, com nome acessível). */
+  function marksDe(id: string | number): ReactNode {
+    const m = dayPlan?.marks;
+    const mine = m ? MARK_KINDS.filter(k => markId(m, k) === String(id)) : [];
+    return mine.length ? mine.map(k => <span key={k} data-ritual-mark={k} role="img" aria-label={markText(k, 'aria')} style={{ display: 'flex', flex: 'none' }}><MarkIcon kind={k} size={16} /></span>) : undefined;
+  }
+
   function renderHabit(activity: Activity & { disponivelHoje: boolean; isComplete: boolean }): ReactNode {
     const etapas = activity.steps ?? [];
     const feitasEtapas = etapas.filter(s => s.completed).length;
@@ -531,6 +541,7 @@ export function DailyRituals({
         action={acao}
         kind="habit"
         name={activity.name}
+        marks={marksDe(activity.id)}
         bonus={!!bonusActivityIds?.includes(activity.id) || weeklyBonusActivityId === activity.id}
         {...nivelDaLinha(activity, language)}
         value={etapas.length > 0 ? feitasEtapas : (activity.isComplete ? 1 : 0)}

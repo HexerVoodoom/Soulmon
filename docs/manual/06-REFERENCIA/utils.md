@@ -5239,3 +5239,10 @@ Conquistas do Drive em 4 degraus (S45, 06/12/2026): `DRIVE_DEGRAUS` (simples 20,
 ### `src/utils/agendaSave.ts` (06/12/2026, Planejar o dia F1)
 
 **Dono de:** o dado puro da grade do dia (`GameState.agenda`): tipos, normalize tolerante, recorrência por dias da semana, skips e o cálculo das atividades de hoje. Sem feito/não feito. Dado sensível (contrato no padrão do Caderno).
+
+### `src/utils/dayMarks.ts` (06/12/2026, Sapo e Grilo no "Comprometer-se com o dia")
+
+**Dono de:** a regra pura do sapo (Eat the Frog, Chave do Brejo `brejo`) e do grilo (2 minutos, Chave Relâmpago `relampago`): `MarkKind`, `MARK_KEY`, `COACH_SAPO_GRILO` (flag em `grants` do tutorial), `markId`/`withMark`, `newMarkKeys` (quais chaves o compromisso AINDA não pagou hoje) e `markKeyGrants` (recibos `key:<id>` para `applyJourneyGrants`).
+**Dados:** `DayPlan.frogId?`/`cricketId?` em `utils/dayPlan.ts` (clamp: o id precisa estar em `picked`; 1 de cada; espelho em `functions/api/_dayPlan.js`, régua de paridade em `dayPlan.parity.test.js`). `focusBoard.ts` ganhou `keyReceiptId`/`keysCreditedOn` (a Oficina lê o mesmo recibo e não dá a chave de novo no dia).
+**Régua:** `src/utils/dayPlan.marks.test.ts`.
+**Regra de negócio:** `docs/specs/SPEC-SAPO-GRILO-COMPROMETER.md` (decisões do dono, 06/12/2026).
