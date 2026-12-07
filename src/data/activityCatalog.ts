@@ -588,7 +588,7 @@ export const ACTIVITY_CATALOG: CatalogItem[] = [
   // -------------------------------------------------------------- propósito
   {
     id: 'proposito-planejar-dia',
-    resource: 'building:forja.caderno',
+    resource: 'agenda',
     kind: 'especifica',
     area: 'proposito',
     category: 'proposito',

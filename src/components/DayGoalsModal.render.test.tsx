@@ -115,7 +115,7 @@ describe('DayGoalsModal em modo "Hoje" (fuse)', () => {
     renderWithCss(<DayGoalsModal candidates={TAREFAS} language="pt-BR" fuse={fuse()} onConfirm={onConfirm} onClose={vi.fn()} />);
     fireEvent.click(screen.getByRole('checkbox', { name: 'Comprar pão' }));
     fireEvent.click(screen.getByRole('button', { name: 'Confirmar' }));
-    expect(onConfirm).toHaveBeenLastCalledWith(['t4'], ['t4']);
+    expect(onConfirm).toHaveBeenLastCalledWith(['t4'], ['t4'], {});
   });
 
   it('a bufada é a MESMA linha das demais (cartão + caixa), sem duplicata da original; só o texto vira negrito dourado', () => {

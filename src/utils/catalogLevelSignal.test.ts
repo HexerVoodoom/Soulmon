@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll } from 'vitest';
-import { lowConstancyStreak, catalogLevelSignal, pickCatalogLevelInviteCandidate } from './catalogLevelSignal';
+import { diasSeguidosAbaixoDaMeta, catalogLevelSignal, pickCatalogLevelInviteCandidate } from './catalogLevelSignal';
 import { emptyRhythm, completeHabit, applyMissedDay, dayKeyOf } from './habitRhythm';
 import type { HabitRhythm } from './habitRhythm';
 import { ACTIVITY_CATALOG } from '../data/activityCatalog';
@@ -11,49 +11,35 @@ function dia(n: number): Date {
   return new Date(HOJE.getTime() - n * 86400000);
 }
 
-describe('lowConstancyStreak', () => {
-  it('rhythm vazio: sem histórico não há sequência de falta', () => {
-    expect(lowConstancyStreak(emptyRhythm(), HOJE, 0.4)).toBe(0);
+describe('diasSeguidosAbaixoDaMeta (SPEC-v5 §3, marcou = cumpriu)', () => {
+  const faltas = (r: HabitRhythm, de: number, ate: number) => { for (let i = de; i <= ate; i++) r = applyMissedDay(r, dayKeyOf(dia(i))); return r; };
+
+  it('sem histórico: 0', () => {
+    expect(diasSeguidosAbaixoDaMeta(emptyRhythm(), HOJE)).toBe(0);
   });
-
-  it('14 dias consecutivos perdidos (sem nenhum feito) contam 14', () => {
-    let r = emptyRhythm();
-    for (let i = 1; i <= 14; i++) r = applyMissedDay(r, dayKeyOf(dia(i)));
-    expect(lowConstancyStreak(r, HOJE, 0.4)).toBeGreaterThanOrEqual(14);
+  it('2 dias devidos seguidos sem cumprir NÃO oferece; 3 oferece (descer)', () => {
+    const dois = faltas(emptyRhythm(), 1, 2);
+    expect(diasSeguidosAbaixoDaMeta(dois, HOJE)).toBe(2);
+    expect(catalogLevelSignal({ currentLevel: 2, rhythm: dois, now: HOJE, levelSetAt: dia(60).toISOString() })).toBeNull();
+    const tres = faltas(emptyRhythm(), 1, 3);
+    expect(diasSeguidosAbaixoDaMeta(tres, HOJE)).toBe(3);
+    expect(catalogLevelSignal({ currentLevel: 2, rhythm: tres, now: HOJE, levelSetAt: dia(60).toISOString() })).toBe('down');
   });
-
-  it('um dia FEITO no meio interrompe a sequência', () => {
-    let r = emptyRhythm();
-    for (let i = 1; i <= 5; i++) r = applyMissedDay(r, dayKeyOf(dia(i)));
-    r = completeHabit(r, dayKeyOf(dia(6)));
-    for (let i = 7; i <= 20; i++) r = applyMissedDay(r, dayKeyOf(dia(i)));
-    // A busca vem de ONTEM para trás; o dia feito (dia 6) para a sequência
-    // antes de alcançar os dias 7..20.
-    expect(lowConstancyStreak(r, HOJE, 0.4)).toBeLessThan(6);
+  it('um dia FEITO no meio zera a contagem', () => {
+    let r = faltas(emptyRhythm(), 1, 2);
+    r = completeHabit(r, dayKeyOf(dia(3)));
+    r = faltas(r, 4, 9);
+    expect(diasSeguidosAbaixoDaMeta(r, HOJE)).toBe(2);
   });
-
-  it('dia protegido por escudo NÃO conta e NÃO quebra a sequência', () => {
-    let r1 = emptyRhythm();
-    for (let i = 1; i <= 10; i++) r1 = applyMissedDay(r1, dayKeyOf(dia(i)));
-    const semEscudo = lowConstancyStreak(r1, HOJE, 0.4);
-
-    let r2 = emptyRhythm();
-    for (let i = 1; i <= 10; i++) {
-      if (i === 5) { r2 = { ...r2, shielded: [...r2.shielded, dayKeyOf(dia(i))] }; continue; }
-      r2 = applyMissedDay(r2, dayKeyOf(dia(i)));
-    }
-    const comEscudo = lowConstancyStreak(r2, HOJE, 0.4);
-    // O dia protegido não deveria reduzir a contagem de falta observada.
-    expect(comEscudo).toBeGreaterThanOrEqual(semEscudo - 1);
+  it('dia protegido por escudo e ausência NÃO contam e NÃO quebram', () => {
+    let r = faltas(emptyRhythm(), 1, 1);
+    r = { ...r, shielded: [...r.shielded, dayKeyOf(dia(2))] }; // escudo
+    r = faltas(r, 4, 5); // o dia 3 fica sem registro: ausência
+    expect(diasSeguidosAbaixoDaMeta(r, HOJE)).toBe(3);
   });
-
-  it('ausência (dia sem NENHUM registro) é perdoada — não quebra nem conta', () => {
-    let r = emptyRhythm();
-    for (let i = 1; i <= 5; i++) r = applyMissedDay(r, dayKeyOf(dia(i)));
-    // dias 6 e 7 ficam sem registro nenhum (ausência) — não estão em done/missed/shielded
-    for (let i = 8; i <= 12; i++) r = applyMissedDay(r, dayKeyOf(dia(i)));
-    const streak = lowConstancyStreak(r, HOJE, 0.4);
-    expect(streak).toBeGreaterThan(0);
+  it('LV1 nunca recebe a oferta de descer', () => {
+    const r = faltas(emptyRhythm(), 1, 10);
+    expect(catalogLevelSignal({ currentLevel: 1, rhythm: r, now: HOJE, levelSetAt: dia(60).toISOString() })).toBeNull();
   });
 });
 
@@ -84,7 +70,7 @@ describe('catalogLevelSignal', () => {
     expect(signal).not.toBe('up');
   });
 
-  it('sugere DESCER com 14 dias consecutivos de baixa constância', () => {
+  it('sugere DESCER com 3 dias devidos seguidos sem cumprir', () => {
     let r = emptyRhythm();
     for (let i = 1; i <= 30; i++) r = applyMissedDay(r, dayKeyOf(dia(i)));
     const signal = catalogLevelSignal({
@@ -102,7 +88,7 @@ describe('catalogLevelSignal', () => {
     expect(signal).toBe('down');
   });
 
-  it('cooldown de 14 dias após recusa bloqueia nova oferta de descer', () => {
+  it('cooldown após recusa bloqueia nova oferta de descer', () => {
     let r = emptyRhythm();
     for (let i = 1; i <= 30; i++) r = applyMissedDay(r, dayKeyOf(dia(i)));
     const signal = catalogLevelSignal({

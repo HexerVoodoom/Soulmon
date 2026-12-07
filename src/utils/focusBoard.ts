@@ -89,3 +89,12 @@ export function applyJourneyGrants<T extends JourneyCreditState>(prev: T, day: s
     journeyCredited: registro.gravar([...registro.cur, ...novos].slice(-80)),
   } as T;
 }
+
+/** Recibo do dia para a chave dada de graça no compromisso (sapo/grilo); fica no MESMO registro `journeyCredited`. */
+export const keyReceiptId = (k: JourneyKeyId): string => `key:${k}`;
+
+/** Chaves já creditadas pelo compromisso no dia `day` (o dia mais novo ou o anterior a ele). */
+export function keysCreditedOn(c: JourneyCredited | undefined, day: string): JourneyKeyId[] {
+  const ids = c?.day === day ? c.ids : c?.older?.day === day ? c.older.ids : [];
+  return ids.filter(id => id.startsWith('key:')).map(id => id.slice(4)).filter(isJourneyKey);
+}

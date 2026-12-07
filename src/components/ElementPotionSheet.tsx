@@ -8,13 +8,15 @@ import { ingredienteRelevante, ordenarPorRelevancia } from '../utils/hexsmith';
 import { FLASK_KEY, FLASK_PRICE } from '../utils/potionCosts';
 import { FlaskBuyButton } from './FlaskBuyButton';
 import { ITEM_ART } from '../utils/itemArt';
-import { elementComposition, isPotionUnlocked, canAffordPotion, hasFlask, potionCost, potionIngredients, potionKey, potionListFor, selectedBases, type PotionRecipe } from '../utils/elementPotion';
+import { elementComposition, isPotionUnlocked, canAffordPotion, needsFlask, potionCost, potionIngredients, potionKey, potionListFor, selectedBases, type PotionRecipe } from '../utils/elementPotion';
 import type { Language } from '../utils/i18n';
 import { Icon as UiIcon } from './ui/Icon';
 import { ELEMENTO_NEUTRO_ID } from '../utils/elementoNeutro';
 import { favoritesFirst, readPotionFavorites, toggleFavorite, writePotionFavorites } from '../utils/potionFavorites';
 import { NEUTRO_POTION_COSTS, neutroProgresso } from '../utils/neutroPotion';
 import { tx } from '../utils/i18n';
+import { Acordeao, useAcordeaoFechados } from './DriveAcordeao';
+import { ELEMENTO_CATEGORIAS, ELEMENTO_CATEGORIA_ROTULO, elementoCategoria } from '../utils/elementoCategoria';
 
 /**
  * POÇÃO DE ELEMENTO (Laboratório > Vesca, 30/10/2026; lista completa 12/11/2026). Mostra TODAS as poções, cada uma com o ícone e, por
@@ -40,6 +42,8 @@ export interface ElementPotionSheetProps {
 }
 
 const PAGE = 30;
+/** Especial no topo, depois as categorias do Drive na ordem de sempre. */
+const ORDEM_SECOES = ['special', ...ELEMENTO_CATEGORIAS.filter(c => c !== 'special')] as const;
 
 export function ElementPotionSheet({ open, language, essences, inventory, onBuyFlask, onBack, onCraft, unlocked, inline = false }: ElementPotionSheetProps) {
   const isPt = language === 'pt-BR';
@@ -59,8 +63,10 @@ export function ElementPotionSheet({ open, language, essences, inventory, onBuyF
     const l = potionListFor(essences, inventory, slots, unlocked);
     if (selectedBases(slots).length > 0) return favoritesFirst(l, favs);
     const n = neutroProgresso(essences, inventory);
-    return favoritesFirst([...l, { id: ELEMENTO_NEUTRO_ID, essences: [], potions: [], enoughEssences: n.completo, canCraft: n.completo && hasFlask(inventory) }], favs);
+    return favoritesFirst([...l, { id: ELEMENTO_NEUTRO_ID, essences: [], potions: [], enoughEssences: n.completo, canCraft: n.completo }], favs);
   }, [essences, inventory, slots, unlocked, favs]);
+  // Chave compartilhada com Bestiário/Dex (DRIVE_ACORDEAO_FECHADOS): os ids `pocao-*` são próprios, mas o storage é um só.
+  const { fechados, alternar } = useAcordeaoFechados();
   const setSlot = (i: number, id: string | null) => { setSlots(s => s.map((v, j) => (j === i ? id : v))); setShown(PAGE); setDone(null); };
   const back = () => { if (sel) setSel(null); else onBack(); };
 
@@ -79,7 +85,8 @@ export function ElementPotionSheet({ open, language, essences, inventory, onBuyF
     flask: tx('Frasco de Alma', 'Soul Flask'),
     locked: tx('Elemento ainda não desbloqueado no Drive', 'Element not yet unlocked in the Drive'),
     lockedHint: tx('Desbloqueie no Drive', 'Unlock in the Drive'),
-    note: tx('Base: 100 essências da própria. Composta: 1 poção de cada base + 50 essências dela. Toda poção gasta também 1 Frasco de Alma.', 'Base: 100 of its own essence. Compound: 1 potion of each base + 50 of its essence. Every potion also uses 1 Soul Flask.'),
+    note: tx('Básica: 100 essências da própria + 1 Frasco de Alma. Composta: 1 poção de cada base + 50 essências dela, sem frasco.', 'Basic: 100 of its own essence + 1 Soul Flask. Compound: 1 potion of each base + 50 of its essence, no flask.'),
+    secTitulo: (c: (typeof ELEMENTO_CATEGORIAS)[number]) => ELEMENTO_CATEGORIA_ROTULO[c][isPt ? 'pt' : 'en'],
     resultTitle: tx('Poção criada', 'Potion created'),
     resultEffect: tx('Use a poção em Arquivos: o Soulmon ganha na hora uma forma alternativa com este elemento.', 'Use the potion in Files: your Soulmon gets an alternative form with this element right away.'),
     close: tx('Fechar', 'Close'),
@@ -162,11 +169,19 @@ export function ElementPotionSheet({ open, language, essences, inventory, onBuyF
             {list.length === 0 ? (
               <p style={sm2Text} data-potion-none>{t.none}</p>
             ) : (
-              <ul data-potion-options style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 8 }}>
-                {list.slice(0, shown).map(row)}
-              </ul>
+              <div data-potion-options>
+                {ORDEM_SECOES.map(c => {
+                  const ids = (c === 'special' ? list : list.slice(0, shown)).filter(r => elementoCategoria(r.id) === c);
+                  if (ids.length === 0) return null;
+                  return (
+                    <Acordeao key={c} id={'pocao-' + c} titulo={t.secTitulo(c)} contagem={String(ids.length)} aberto={!fechados.includes('pocao-' + c)} onToggle={() => alternar('pocao-' + c)}>
+                      <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 8 }}>{ids.map(row)}</ul>
+                    </Acordeao>
+                  );
+                })}
+              </div>
             )}
-            {list.length > shown && <button type="button" data-potion-more style={sm2Button('outline', false, 'sm')} onClick={() => setShown(n => n + PAGE)}>{t.more}</button>}
+            {list.filter(r => elementoCategoria(r.id) !== 'special').length > shown && <button type="button" data-potion-more style={sm2Button('outline', false, 'sm')} onClick={() => setShown(n => n + PAGE)}>{t.more}</button>}
             <p style={sm2Hint}>{t.note}</p>
           </>
         )}
@@ -189,9 +204,9 @@ export function ElementPotionSheet({ open, language, essences, inventory, onBuyF
                 </li>
               ))}
             </ul>
-            <p data-cost-flask style={{ display: 'flex', alignItems: 'center', gap: 10, ...sm2Text }}>
+            {needsFlask(sel) && <p data-cost-flask style={{ display: 'flex', alignItems: 'center', gap: 10, ...sm2Text }}>
               <img src={ITEM_ART[FLASK_KEY]} alt="" aria-hidden="true" width={24} height={24} draggable={false} /><span style={{ flex: 1 }}>{t.flask}</span><span className="sm2-num">1 / {flasks}</span>
-            </p>
+            </p>}
             {potionRows.length > 0 && (
               <ul style={{ listStyle: 'none', margin: '6px 0 0', padding: 0, display: 'grid', gap: 6 }}>
                 {potionRows.map(c => (

@@ -1,0 +1,85 @@
+// @vitest-environment jsdom
+/**
+ * REDIL montado de verdade: saída com stroke dourado (inclusive em água na borda), X no bloqueio, movimento reduzido
+ * e pagamento UMA vez (ao sair com capturas, sem perder a captura em curso).
+ */
+import { describe, it, expect, vi, afterEach } from 'vitest';
+import { act, fireEvent } from '@testing-library/react';
+import { renderWithCss } from '../../test/renderEnv';
+
+vi.mock('../../utils/mente/redil', async (orig) => {
+  const m = await orig<typeof import('../../utils/mente/redil')>();
+  // campo 5x5 quase fechado: o selvagem (centro) só tem UMA saída a bloquear -> um toque captura
+  const quase = () => {
+    const cells = Array<import('../../utils/mente/redil').RedilCell>(25).fill('grass');
+    const wild = 12;
+    return { w: 5, h: 5, cells, blocks: m.neighbors(5, 5, wild).slice(1), wild };
+  };
+  return { ...m, redilForLevel: () => quase(), __quase: quase };
+});
+import { RedilGame } from './RedilGame';
+import { isBorder, neighbors } from '../../utils/mente/redil';
+
+const base = { evolutionStage: 'rookie', language: 'pt-BR' as const };
+const cell = (c: HTMLElement, i: number) => c.querySelector<HTMLButtonElement>(`[data-redil-cell="${i}"]`)!;
+const GOLD = 'rgba(255,205,90,1)';
+const hasGold = (el: Element) => [...el.querySelectorAll('polygon')].some(p => p.getAttribute('stroke') === GOLD);
+
+afterEach(() => { vi.restoreAllMocks(); });
+
+describe('RedilGame', () => {
+  it('toda borda passável (grama) tem stroke dourado; o interior não', () => {
+    const { container } = renderWithCss(<RedilGame {...base} onEarnPoints={vi.fn()} onExit={vi.fn()} />);
+    for (let i = 0; i < 25; i++) {
+      expect(hasGold(cell(container, i))).toBe(isBorder(5, 5, i));
+    }
+  });
+
+  it('o bloqueio do jogador vira a arte de bloqueio (X) e a casa deixa de ser aberta', () => {
+    const { container } = renderWithCss(<RedilGame {...base} onEarnPoints={vi.fn()} onExit={vi.fn()} />);
+    const alvo = neighbors(5, 5, 12)[0];
+    const antes = cell(container, alvo).querySelector('img')!.getAttribute('src');
+    fireEvent.click(cell(container, alvo));
+    const depois = cell(container, alvo).querySelector('img')!.getAttribute('src');
+    expect(depois).toContain('bloqueio');
+    expect(depois).not.toBe(antes);
+    expect(cell(container, alvo).disabled).toBe(true);
+  });
+
+  it('movimento reduzido: o selvagem não quica; sem a preferência, quica', () => {
+    const mm = (matches: boolean) => vi.stubGlobal('matchMedia', (q: string) => ({ matches, media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, onchange: null, dispatchEvent: () => false }));
+    mm(true);
+    const a = renderWithCss(<RedilGame {...base} onEarnPoints={vi.fn()} onExit={vi.fn()} />);
+    const sprite = (c: HTMLElement) => c.querySelector<HTMLImageElement>('div[aria-hidden="true"] img')!;
+    expect(sprite(a.container).style.animation).toBe('none');
+    a.unmount();
+    mm(false);
+    const b = renderWithCss(<RedilGame {...base} onEarnPoints={vi.fn()} onExit={vi.fn()} />);
+    expect(sprite(b.container).style.animation).toContain('redil-bounce');
+    vi.unstubAllGlobals();
+  });
+
+  it('paga UMA vez ao sair, contando a captura em curso e as anteriores', () => {
+    const onEarn = vi.fn(() => 4);
+    const onExit = vi.fn();
+    const { container, getByText } = renderWithCss(<RedilGame {...base} onEarnPoints={onEarn} onExit={onExit} />);
+    const fecha = () => fireEvent.click(cell(container, neighbors(5, 5, 12)[0]));
+    fecha(); // captura 1
+    act(() => { fireEvent.click(container.querySelector('[data-redil-next]')!); });
+    fecha(); // captura 2, ainda sem "Próximo campo"
+    expect(onEarn).not.toHaveBeenCalled();
+    fireEvent.click(getByText('Sair', { selector: 'button' }));
+    expect(onEarn).toHaveBeenCalledTimes(1);
+    expect(onEarn).toHaveBeenCalledWith(4);
+    expect(onExit).toHaveBeenCalledTimes(1);
+  });
+
+  it('sair sem nenhuma captura não paga nada', () => {
+    const onEarn = vi.fn();
+    const onExit = vi.fn();
+    const { getByLabelText } = renderWithCss(<RedilGame {...base} onEarnPoints={onEarn} onExit={onExit} />);
+    fireEvent.click(getByLabelText('Sair'));
+    expect(onExit).toHaveBeenCalledTimes(1);
+    expect(onEarn).not.toHaveBeenCalled();
+  });
+});

@@ -1,6 +1,10 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { Language } from '../utils/i18n';
-import { dayPlanFocusIds, type DayPlanCandidate, type DayPlanFocusSource } from '../utils/dayPlan';
+import { dayPlanFocusIds, type DayMarks, type DayPlanCandidate, type DayPlanFocusSource } from '../utils/dayPlan';
+import { MARK_KINDS, markId, withMark, type MarkKind } from '../utils/dayMarks';
+import { DayMarksTray, DragGhost, useMarkDrag } from './dayMarks/DayMarksTray';
+import { markText, MarkIcon } from './dayMarks/markArt';
+import { GestureCoach } from './GestureCoach';
 import { MAX_DAILY_FOCUS } from '../types/taskModel';
 import type { CatalogItem } from '../types/activityCatalog';
 import { CheckRow, ModalSheet, sm2Button, sm2Hint } from './form/FormKit';
@@ -26,7 +30,9 @@ export interface DayGoalsModalProps {
   /** Já marcadas (reabrir o modal no mesmo dia, antes de confirmar). */
   initiallyPicked?: readonly string[];
   /** `focusIds` só vem preenchido com `fuse` (as tarefas marcadas, até 3). */
-  onConfirm: (pickedIds: string[], focusIds: string[]) => void;
+  onConfirm: (pickedIds: string[], focusIds: string[], marks?: DayMarks) => void;
+  /** Sapo e grilo já gravados hoje (reabrir o modal no mesmo dia). */
+  initialMarks?: DayMarks;
   onClose: () => void;
   /** DEMO: atividades do catálogo oferecidas pré-preenchidas (desmarcadas). Nada é criado sem o toque; as marcadas viram atividade via `onAcceptSuggestions`, que devolve os ids criados. */
   suggestions?: readonly CatalogItem[];
@@ -43,10 +49,12 @@ export interface DayGoalsModalProps {
     onTinyHabit?: (activityId: string) => void;
     /** O "o que costuma atrapalhar?" do onboarding, para a oferta reduzida reconhecê-lo. */
     soulStruggle?: string;
+    /** Tutorial do gesto: `seen` = a flag já está no save; `onSeen` a grava (1º gesto real ou "Pular"). */
+    coach?: { seen: boolean; onSeen: () => void };
   };
 }
 
-export function DayGoalsModal({ candidates, language, initiallyPicked = [], onConfirm, onClose, fuse, suggestions = [], onAcceptSuggestions, mode }: DayGoalsModalProps) {
+export function DayGoalsModal({ candidates, language, initiallyPicked = [], initialMarks = {}, onConfirm, onClose, fuse, suggestions = [], onAcceptSuggestions, mode }: DayGoalsModalProps) {
   const isPt = language === 'pt-BR';
   const [picked, setPicked] = useState<ReadonlySet<string>>(() => new Set(initiallyPicked));
   const toggle = (id: string, on: boolean) => setPicked(prev => {
@@ -54,10 +62,34 @@ export function DayGoalsModal({ candidates, language, initiallyPicked = [], onCo
     if (on) next.add(id); else next.delete(id);
     return next;
   });
+  const [marks, setMarks] = useState<DayMarks>(initialMarks);
+  const [held, setHeld] = useState<MarkKind | null>(null);
+  const [coachOver, setCoachOver] = useState(false);
+  const frogRef = useRef<HTMLButtonElement>(null);
+  const firstRowRef = useRef<HTMLDivElement>(null);
   const buffedIds: ReadonlySet<string> = new Set(fuse && mode !== 'add' && fuse.onTinyHabit ? candidates.filter(c => c.kind === 'habit' && (fuse.plan.tinyOffer ?? []).includes(c.id)).map(c => c.id) : []);
   const habits = candidates.filter(c => c.kind === 'habit' && !buffedIds.has(c.id));
   const tasks = candidates.filter(c => c.kind === 'task');
   const count = candidates.filter(c => picked.has(c.id)).length + suggestions.filter(i => picked.has(`sug:${i.id}`)).length;
+  const withMarks = !!fuse && mode !== 'add';
+  /** Só tarefa do save ou hábito diário, e já marcado: agendada e grade não recebem sapo/grilo. */
+  const eligible = (c: DayPlanCandidate) => c.kind === 'habit' || !!fuse?.taskIds.has(c.id);
+  const markable = (c: DayPlanCandidate) => picked.has(c.id) && eligible(c);
+  const firstEligible = candidates.find(eligible);
+  /** Desmarcar o item tira o ícone dele. */
+  const liveMarks = MARK_KINDS.reduce<DayMarks>((m, k) => { const id = markId(marks, k); return id && candidates.some(c => c.id === id && markable(c)) ? withMark(m, k, id) : m; }, {});
+  const coachTarget = candidates.find(markable) ?? firstEligible;
+  const coachActive = withMarks && !!fuse?.coach && !fuse.coach.seen && !coachOver && !!firstEligible;
+  const endCoach = () => { if (!coachActive) return; setCoachOver(true); fuse?.coach?.onSeen(); };
+  const place = (k: MarkKind, id: string | null) => {
+    setHeld(null);
+    if (id === null) return setMarks(m => withMark(m, k, undefined));
+    const c = candidates.find(x => x.id === id);
+    if (!c || !markable(c)) return;
+    endCoach(); // só um soltar VÁLIDO encerra o tutorial
+    setMarks(m => withMark(m, k, id));
+  };
+  const { drag, begin, suppressClick } = useMarkDrag(place);
   const confirm = async () => {
     const chosen = suggestions.filter(i => picked.has(`sug:${i.id}`));
     const created = chosen.length > 0 && onAcceptSuggestions ? await onAcceptSuggestions([...chosen]) : [];
@@ -65,20 +97,39 @@ export function DayGoalsModal({ candidates, language, initiallyPicked = [], onCo
     // Marcar a versão bufada (hábito com oferta de 5 min) É aceitar: vira a tarefa bônus de hoje, na MESMA linha — sem duplicata
     // da original e sem segunda ação (REGISTRO §474). Cada bufada marcada vira bônus; nenhuma sobrescreve a outra.
     for (const id of ids) if (tinyIds.has(id)) fuse?.onTinyHabit?.(id);
-    onConfirm(ids, fuse ? dayPlanFocusIds(ids, fuse.taskIds, fuse.plan, MAX_DAILY_FOCUS) : []);
+    onConfirm(ids, fuse ? dayPlanFocusIds(ids, fuse.taskIds, fuse.plan, MAX_DAILY_FOCUS) : [], ...(withMarks ? [liveMarks] : []));
   };
   const adding = mode === 'add';
   const tinyIds = buffedIds;
   const buffed = candidates.filter(c => buffedIds.has(c.id));
 
   const row = (c: DayPlanCandidate) => (
-      <div key={c.id} className="sm2-conta-card" data-day-goal={c.id} style={{ padding: '2px 12px' }}>
+      <div key={c.id} ref={coachTarget?.id === c.id ? firstRowRef : undefined} className="sm2-conta-card" data-day-goal={c.id} data-mark-over={drag?.overId === c.id ? 'true' : undefined}
+        style={{ padding: '2px 12px', display: 'flex', alignItems: 'center', gap: 6, outline: drag?.overId === c.id || (held && markable(c)) ? '2px solid var(--sm2-primary)' : undefined }}>
+        <div style={{ flex: 1, minWidth: 0 }}>
         <CheckRow checked={picked.has(c.id)} onChange={on => toggle(c.id, on)}>
           {tinyIds.has(c.id)
             /* A bufada: MESMA linha, caixa e cartão das demais; só o texto muda — negrito e dourado (`gold-ink`, AA nos dois temas). */
             ? <span data-day-goals-bonus style={{ fontWeight: 700, color: 'var(--sm2-gold-ink)' }}>{`${c.name || tx('Esse hábito', 'This habit')} · ${tx('bônus de 5 min', '5-min bonus')}`}</span>
             : <span style={{ fontWeight: 600 }}>{c.name || tx('Sem nome', 'Unnamed')}</span>}
         </CheckRow>
+        </div>
+        {withMarks && MARK_KINDS.map(k => {
+          if (markId(liveMarks, k) === c.id) {
+            return (
+              <button key={k} type="button" data-mark-on={k} aria-label={`${markText(k, 'aria')}. ${tx('Tocar remove', 'Tap to remove')}`} onPointerDown={e => begin(k, e)}
+                onClick={() => { if (!suppressClick.current) place(k, null); }} style={{ background: 'none', border: 0, padding: 0, minWidth: 44, minHeight: 44, display: 'grid', placeItems: 'center', touchAction: 'none' }}>
+                <MarkIcon kind={k} size={20} />
+              </button>
+            );
+          }
+          return held === k && markable(c) ? (
+            <button key={k} type="button" data-mark-apply={k} aria-label={`${markText(k, 'apply')}: ${c.name}`} onClick={() => place(k, c.id)}
+              style={{ background: 'none', border: 0, padding: 0, minWidth: 44, minHeight: 44, display: 'grid', placeItems: 'center' }}>
+              <MarkIcon kind={k} size={20} />
+            </button>
+          ) : null;
+        })}
       </div>
   );
 
@@ -120,6 +171,10 @@ export function DayGoalsModal({ candidates, language, initiallyPicked = [], onCo
             : `Check what you want to do today. Checked tasks become your focus (up to ${MAX_DAILY_FOCUS}).`)
           : tx('Marque o que você quer fazer hoje. O que ficar de fora não aparece na lista e não cobra nada.', 'Check what you want to do today. What stays out is not on your list and costs nothing.')}
       </p>
+      {withMarks && !!firstEligible && (
+        <DayMarksTray ref={frogRef} marks={liveMarks} held={held} suppressClick={suppressClick}
+          onHold={k => { setHeld(h => (h === k ? null : k)); }} onPointerDown={begin} />
+      )}
       {group('habits', tx('Hábitos', 'Habits'), habits)}
       {group('tasks', tx('Tarefas', 'Tasks'), tasks)}
       {!adding && suggestions.length > 0 && (
@@ -150,6 +205,8 @@ export function DayGoalsModal({ candidates, language, initiallyPicked = [], onCo
       <p role="status" aria-live="polite" data-day-goals-count style={sm2Hint}>
         {isPt ? `${count} marcadas` : `${count} checked`}
       </p>
+      <DragGhost drag={drag} />
+      {coachActive && <GestureCoach key={coachTarget?.id} from={frogRef} to={firstRowRef} gesture="drag" onDone={endCoach} text={tx('Arraste o sapo para a tarefa mais difícil do dia', "Drag the frog onto today's hardest task")} />}
     </ModalSheet>
   );
 }

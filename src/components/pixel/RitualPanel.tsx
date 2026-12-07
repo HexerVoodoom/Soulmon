@@ -249,6 +249,8 @@ export interface RitualRowProps {
    * bronze do checkbox (`--sm2-check-fill`). Nenhum texto explicativo na linha (pedido do dono).
    */
   bonus?: boolean;
+  /** Marcadores (sapo/grilo) ao lado do nome. */
+  marks?: ReactNode;
   /** Nível 2 ou 3 do hábito (dono, 02/12/2026): "LV2"/"LV3" À DIREITA do nome, dourado (turquesa se a tarefa é bônus); o nível 1 não mostra nada. Tocar abre `nivelInfo`. */
   nivel?: 2 | 3;
   nivelInfo?: ReactNode;
@@ -280,7 +282,7 @@ export interface RitualRowProps {
 }
 
 export function RitualRow({
-  kind, name, subtitle, value, max, done = false, dimmed = false, haunted = false, bonus = false, nivel, nivelInfo, inert = false,
+  kind, name, subtitle, value, max, done = false, dimmed = false, haunted = false, bonus = false, marks, nivel, nivelInfo, inert = false,
   onToggle, editOnly = false, onEdit, onLongPress, expandable = false, expanded = false, onExpand,
   children, language, toggleLabelPt, toggleLabelEn, flipKey, below, inline, action,
 }: RitualRowProps) {
@@ -308,7 +310,7 @@ export function RitualRow({
   const acionar: (() => void) | undefined = editOnly
     ? onEdit
     : irAoPredio ?? (pai ? onExpand : (done || dimmed || inert ? undefined : onToggle));
-  const nomeSpan = (
+  const nomeBase = (
     <span
       className="sm2-ritual-name"
       title={name}
@@ -321,6 +323,7 @@ export function RitualRow({
       {name}
     </span>
   );
+  const nomeSpan = marks ? <span data-ritual-marks style={{ display: 'flex', alignItems: 'center', gap: 4, minWidth: 0 }}>{nomeBase}{marks}</span> : nomeBase;
   /* O contador vem NA FRENTE do nome, na mesma linha, em turquesa (`primary-ink`); o nome é quem encolhe. */
   const linhaDoNome = (corpo: ReactNode) => (inline && !done ? (
     <span data-ritual-inline-row style={{ display: 'flex', alignItems: 'baseline', gap: 8, minWidth: 0 }}>

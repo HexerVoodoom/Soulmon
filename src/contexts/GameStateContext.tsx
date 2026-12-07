@@ -128,6 +128,7 @@ import { onboardingProfileFrom } from '../utils/catalogOnboarding';
 import { aplicarResetGeral } from '../../functions/api/_resetGeral.js';
 import { applyBetaResetGrant, sanitizeGrants, type Grants } from '../utils/betaResetGrant';
 import { normalizeEntries, type CadernoEntry } from '../utils/cadernoSave';
+import { normalizeAgenda, type AgendaState } from '../utils/agendaSave';
 import { sanitizeEquippedFrame, sanitizeOwnedFrames } from '../utils/frames';
 import { sanitizeEquippedHomeSkin, sanitizeOwnedHomeSkins } from '../utils/homeSkin';
 import { sanitizeOwnedWidgetFrames, sanitizeSelectedWidgetFrame } from '../utils/widgetFrames';
@@ -775,6 +776,11 @@ export interface GameState {
    *  `cadernoSensivel.contract.test.ts`); entra na exportação e some com a exclusão da conta. Nada
    *  rende (sem Bits/XP/selo). Dono: `utils/cadernoSave.ts`. Leitura: `?? []`. */
   caderno?: CadernoEntry[];
+  /** 🗓️ AGENDA DO DIA (06/12/2026, `utils/agendaSave.ts`): a grade "o que fazer em cada horário". Separada de hábitos e tarefas (sem check, sem pontos);
+   *  NÃO é o `dayPlan` acima. DADO SENSÍVEL como o Caderno (nunca em IA/chat/telemetria/perfil/guilda; entra na exportação e some com a exclusão da conta). Leitura: `normalizeAgenda` (ausente = vazia). */
+  agenda?: AgendaState;
+  /** O hábito "Planejar o dia" já foi adotado UMA vez (conta nova e existente); removido, nunca volta. */
+  agendaSeeded?: boolean;
   /** 🖼️ MOLDURAS de avatar (R8, 04/10/2026) — COSMÉTICA (`utils/frames.ts`; nunca vantagem). Posse das de loja/conquista/evento
    *  (as de rank vêm da faixa e não ficam aqui). Leitura: `?? []`. O servidor só confere a FORMA (`functions/api/save.js`). */
   ownedFrames?: string[];
@@ -1861,6 +1867,8 @@ function hydrateSave(rawState: Partial<GameState>): GameState {
         crossings: normalizeCrossings(loadedState.crossings),
         // Caderno: lixo é descartado, teto de 120 × 2000 (`normalizeEntries`); nunca derruba o load.
         caderno: normalizeEntries(loadedState.caderno),
+        agenda: normalizeAgenda(loadedState.agenda),
+        agendaSeeded: loadedState.agendaSeeded === true ? true : undefined,
         // Molduras: lixo é descartado (`utils/frames.ts`), nunca derruba o load; save antigo entra vazio / sem moldura.
         ownedFrames: sanitizeOwnedFrames(loadedState.ownedFrames),
         equippedFrame: sanitizeEquippedFrame(loadedState.equippedFrame),

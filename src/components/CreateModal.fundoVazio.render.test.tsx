@@ -8,19 +8,19 @@ import { renderWithCss, loadAppCss } from '../test/renderEnv';
 afterEach(cleanup);
 
 describe.each(['task', 'habit'] as const)('CreateModal %s: moldura dono + fundo vazio', (kind) => {
-  it('mesma classe dono, classe vazio presente, sem textura nem --sm2-moldura-fundo url', () => {
+  it('pop-up central (título inline), classe vazio presente, sem textura nem --sm2-moldura-fundo url', () => {
     const { container } = renderWithCss(
       <CreateModal isOpen initialKind={kind} onClose={() => {}} onSaveTask={vi.fn()} onSaveActivity={vi.fn()} language="pt-BR" />,
     );
     const m = container.querySelector('[data-moldura-modal]') as HTMLElement;
     expect(m).toBeTruthy();
-    expect(m.className).toContain('sm2-moldura-modal--dono');
-    expect(m.className).toContain('sm2-moldura-modal--vazio');
+    expect(m.className).toContain('sm2-moldura-modal--titulo-inline');
+    expect(m.className).toContain('sm2-moldura-modal--cristal');
     expect(m.className).not.toContain('sm2-moldura-modal--pedra');
     expect(m.getAttribute('data-moldura-fundo')).toBe('vazio');
     expect(m.style.getPropertyValue('--sm2-moldura-fundo')).toBe('none');
     expect(m.style.getPropertyValue('--sm2-moldura-fundo')).not.toMatch(/url\(/);
-    expect(m.querySelector('.sm2-moldura-modal__titulo')?.textContent).toBe(kind === 'task' ? 'Nova tarefa' : 'Novo hábito');
+    expect(m.querySelector('[data-popup-titulo]')?.textContent).toBe(kind === 'task' ? 'Nova tarefa' : 'Novo hábito');
   });
 });
 
