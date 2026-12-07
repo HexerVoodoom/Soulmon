@@ -8,7 +8,7 @@ import { BirthCard } from './BirthCard';
 import { getSpriteForStage } from '../utils/sprites';
 // PROVISÓRIO (01/10/2026): wordmark recortado localmente do original do
 // Gemini, com autorização explícita do dono, até chegar a versão com alfa real.
-import { FUNCTION_NPC_ART } from '../assets/soulmon/npcs';
+import { FUNCTION_NPC_ART, LOT_NPC_ART } from '../assets/soulmon/npcs';
 import { functionNpcVoice } from '../utils/areaNpcVoice';
 import logoUrl from '../assets/brand/final/logo-wordmark.png';
 import { recommendStarterSet } from '../utils/recommend';
@@ -24,7 +24,7 @@ import { PLACEHOLDER_ART } from '../utils/placeholderArt';
 import { CRIACAO_ART } from '../utils/criacaoEvolucaoArt';
 import { ONBOARDING_VELADO as VELADO_BUILD } from './onboarding/sequencia/flag';
 import { isInicioBB, isOnboardingVelado } from '../utils/bbStage';
-import { inicialDoBB } from '../utils/inicioBB';
+import { elementoDoInicial, inicialDoBB } from '../utils/inicioBB';
 import { Mergulho } from './onboarding/mergulho/Mergulho';
 import { useUnlockPriceLabel } from '../utils/priceLabel';
 import { pedirVagaRookie, type RookieExclusivo } from '../utils/freeRookie';
@@ -237,6 +237,8 @@ export type OnboardingCompleteData = {
   soulTestAnswers?: SoulAnswers;
   /** Só com vaga confirmada pelo servidor: o prompt do rookie exclusivo grátis. */
   rookieExclusivo?: RookieExclusivo;
+  /** Recusou o Soul Link sem vaga (D-27): o summon é receptáculo, selvagem do elemento do Oráculo. */
+  receptaculo?: { elemento: string };
   /** O traço (id de `PET_PASSIVES`) que o Soulmon DISSE na apresentação: o App grava este mesmo no save. */
   petPassive?: string;
 } & (
@@ -1590,11 +1592,18 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
           guardarRookiePendente(dadosDaLeitura(testAnswers));
         }
       }
+      let receptaculo: { elemento: string } | undefined;
+      if (!temVaga) {
+        // Leitura falhou: o elemento do inicial, o mesmo que o BB do pool usaria antes do D-27.
+        const elemento = await lerOraculo(dadosDaLeitura(testAnswers)).then(x => x.r.dominantElement, () => elementoDoInicial(demoCharacterId));
+        receptaculo = { elemento };
+      }
       // O trecho do portao acabou. Rascunho velho aqui faria uma instalacao
       // seguinte retomar um portao que esta pessoa ja atravessou.
       clearGateDraft();
       await onComplete({
         rookieExclusivo,
+        receptaculo,
         mode: 'demo',
         userName: nickname.trim(),
         petName: petNameFinal,
@@ -1686,6 +1695,10 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
     setDemoCharacterId(inicialDoBB((authEmail ?? nickname).trim().toLowerCase()));
     setStep(PRONTO_STEP);
   };
+
+  /** Recusou o Soul Link sem vaga do brinde (D-27): o Mysterious Summon explica o receptáculo antes de seguir. */
+  const [receptaculoAberto, setReceptaculoAberto] = useState(false);
+  const recusarSoulLink = () => { if (vaga) escolherGratis(); else { setCompraAberta(false); setReceptaculoAberto(true); } };
 
   /** A demo CONFIRMADA ("Sim"): a Ambra fala de novo e, ao fim dela, o app entra na demo (`finish`). */
   const confirmarDemo = () => {
@@ -2045,8 +2058,20 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
                 {vaga ? tx('Sem o Soul Link agora, você começa com um Soulmon do berçário e a sua forma rookie exclusiva é garantida, sem custo. Ela é desenhada para você uma única vez, na evolução; se o desenho não sair na hora, um inicial pronto fica no lugar até ele chegar.', "Without the Soul Link now, you start with a Soulmon from the nursery and your exclusive rookie form is guaranteed, at no cost. It is drawn for you only once, when you evolve; if the drawing isn't ready then, a ready-made starter holds its place until it arrives.")
                   : tx('Sem o Soul Link agora, você segue com um Soulmon do berçário e a evolução até a forma rookie não custa nada. Se comprar depois, as próximas formas ainda podem ser só suas.', 'Without the Soul Link now, you go on with a Soulmon from the nursery, and evolving to the rookie form costs nothing. If you buy it later, the next forms can still be yours alone.')}
               </p>
-              <PrecoSoulLink isPt={isPt} onComprar={abrirCompra} onRecusar={escolherGratis} />
+              <PrecoSoulLink isPt={isPt} onComprar={abrirCompra} onRecusar={recusarSoulLink} />
               </>}
+              {receptaculoAberto && (
+                <NpcSequence
+                  language={lang}
+                  label={tx('Summon misterioso', 'Mysterious Summon')}
+                  lines={[
+                    tx('Não tem problema, vamos te dar um summon selvagem que funcionará como receptáculo até que você opte por usar o equipamento.', "No problem, we'll give you a wild summon that will act as a vessel until you choose to use the equipment."),
+                    tx('Esse summon selvagem será do mesmo elemento que o Oráculo previu para você. Quando você quiser usar o Soul Link, o seu summon verdadeiro nascerá com o progresso salvo.', 'This wild summon will be of the same element the Oracle foresaw for you. Whenever you want to use the Soul Link, your true summon will be born with your progress saved.'),
+                  ].map(text => ({ speaker: tx('Summon misterioso', 'Mysterious Summon'), art: LOT_NPC_ART['laboratorio:perfil'], text }) satisfies NpcSequenceLine)}
+                  action={<button type="button" data-receptaculo-ok style={{ ...sm2Button('primary'), width: '100%' }} onClick={() => { setReceptaculoAberto(false); escolherGratis(); }}>OK</button>}
+                  onFinish={() => { setReceptaculoAberto(false); escolherGratis(); }}
+                />
+              )}
               {avisoCompra && <p role="alert" style={{ ...alertStyle, marginTop: 16 }}>{avisoCompra}</p>}
               {compraAberta && (
                 <UnlockAccountModal
