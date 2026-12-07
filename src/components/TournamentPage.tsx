@@ -109,7 +109,7 @@ import { RitualDialog } from './ritual/RitualKit';
 import { BackCircleButton } from './ui/BackCircleButton';
 import { useDialogA11y } from '../hooks/useDialogA11y';
 import { GameVisor, VisorSprite, DIALOG_VISOR_W } from './games/GameKit';
-import { sm2Button, sm2Hint, sm2Text, SM2_SHADOW_CARD, ModalSheet, Segment } from './form/FormKit';
+import { sm2Button, sm2Hint, sm2Text, sm2Card, ModalSheet, Segment } from './form/FormKit';
 import { sm2Tag } from './TaskMeta';
 import { bondXP, bondLevelFor, meetsPvpBond, meetsRankedBond, xpToRankedBond, xpForLevel, BOND_RANKED_MIN_LEVEL } from '../utils/bond';
 import tournamentFinal from '../assets/soulmon/bg/tournament-final.png';
@@ -172,12 +172,7 @@ interface TournamentPageProps {
 const emblemNum: React.CSSProperties = { ...emblemStyle, color: 'var(--sm2-gold-ink)' };
 
 /** Card do sistema: mesma superfície da Biblioteca e da Loja. */
-const cardStyle: React.CSSProperties = {
-  backgroundColor: 'var(--sm2-surface)',
-  border: '1px solid var(--sm2-line)',
-  borderRadius: 12,
-  boxShadow: SM2_SHADOW_CARD,
-};
+const cardStyle: React.CSSProperties = sm2Card;
 
 /**
  * Símbolo da faixa (A1, rodada 7): um GLIFO do inventário (`Icon`, sem box — o emoji saiu do modelo). O mapa

@@ -119,7 +119,7 @@ describe('Duelo', () => {
     expect(en.container.querySelector('[data-duelo-poder]')).toBeNull();
   });
 
-  it('mostra a ficha padrão sem skills e o botão abre a luta', () => {
+  it('a folha abre com o banner da arena, a ajuda atrás do "?" e o Fight de cada linha abre a luta', async () => {
     const onStart = vi.fn();
     const { container } = renderWithCss(<DueloSheet arena={ARENA_PROPS} language="pt-BR" evolutionStage="rookie" onStart={onStart} />);
     // I9: só o essencial na folha; a explicação mora atrás do "?".
@@ -134,8 +134,21 @@ describe('Duelo', () => {
     expect(como).toMatch(/torcer/);
     expect(como).toMatch(/anel/);
     expect(como).toMatch(/esquivar/);
-    fireEvent.click(screen.getByRole('button', { name: 'Lutar' }));
+    expect(container.querySelector('[data-arena-banner] [data-visor-pet]')).not.toBeNull(); // o banner (a arena com o Soulmon) mora DENTRO da folha
+    await waitFor(() => expect(container.querySelectorAll('[data-arena-fight]').length).toBe(ARENA_CHOICES));
+    fireEvent.click(container.querySelector('[data-arena-fight="0"]')!);
     expect(onStart).toHaveBeenCalledOnce();
+  });
+
+  it('o aviso da ficha ausente é UMA linha discreta, só quando a ficha não está no aparelho (PT e EN)', () => {
+    const sem = renderWithCss(<DueloSheet arena={ARENA_PROPS} language="pt-BR" evolutionStage="rookie" fichaAusente onStart={() => {}} />);
+    expect(sem.container.querySelector('[data-arena-ficha-ausente]')!.textContent).toMatch(/ficha ainda não está neste aparelho.*par genérico/);
+    sem.unmount();
+    const en = renderWithCss(<DueloSheet arena={ARENA_PROPS} language="en-US" evolutionStage="rookie" fichaAusente onStart={() => {}} />);
+    expect(en.container.querySelector('[data-arena-ficha-ausente]')!.textContent).toMatch(/sheet isn't on this device yet.*generic pair/);
+    en.unmount();
+    const com = renderWithCss(<DueloSheet arena={ARENA_PROPS} language="pt-BR" evolutionStage="rookie" onStart={() => {}} />);
+    expect(com.container.querySelector('[data-arena-ficha-ausente]')).toBeNull();
   });
 
   it('ARENA = você escolhe: ARENA_CHOICES (4) desafios de poder parecido, e a semente do escolhido vai para a luta', async () => {
@@ -144,23 +157,24 @@ describe('Duelo', () => {
     await waitFor(() => expect(container.querySelectorAll('[data-arena-card]').length).toBe(ARENA_CHOICES));
     expect(ARENA_CHOICES).toBe(4);
     expect(container.querySelector('[data-arena-escolha]')!.textContent).not.toMatch(/Você escolhe contra quem lutar/); // folha limpa: só cards, sortear e Lutar
-    expect(screen.getAllByRole('radio')).toHaveLength(ARENA_CHOICES);
+    expect(screen.getAllByRole('listitem')).toHaveLength(ARENA_CHOICES);
+    // Linha como a do Torneio: o ELEMENTO à esquerda, o Fight à direita (a ordem no DOM é a da tela).
+    const linha = container.querySelector('[data-arena-card="0"]') as HTMLElement;
+    expect(linha.firstElementChild!.hasAttribute('data-arena-card-elementos')).toBe(true);
+    expect(linha.lastElementChild!.hasAttribute('data-arena-fight')).toBe(true);
     const last = ARENA_CHOICES - 1;
-    fireEvent.click(container.querySelector(`[data-arena-card="${last}"]`)!);
-    expect(container.querySelector(`[data-arena-card="${last}"]`)!.getAttribute('aria-checked')).toBe('true');
-    expect(container.querySelector('[data-arena-card="0"]')!.getAttribute('aria-checked')).toBe('false');
     expect(container.querySelector('[data-arena-reroll]')!.getAttribute('aria-label')).toMatch(new RegExp(`Sortear outros ${ARENA_CHOICES} adversários`));
-    fireEvent.click(screen.getByRole('button', { name: 'Lutar' }));
-    expect(typeof onStart.mock.calls.at(-1)![0]).toBe('number');
+    fireEvent.click(container.querySelector(`[data-arena-fight="${last}"]`)!);
+    expect(typeof onStart.mock.calls.at(-1)![0]).toBe('number'); // a semente da LINHA em que se tocou
     fireEvent.click(screen.getByRole('button', { name: /Como funciona a Arena/ }));
     expect(document.querySelector('[data-duelo-ajuda]')!.textContent).toContain(`1 de ${ARENA_CHOICES} desafios`);
   });
 
   it('em inglês, também: 4 cards, o rótulo do sorteio e a ajuda saem da constante', async () => {
     const { container } = renderWithCss(<DueloSheet arena={ARENA_PROPS} language="en-US" evolutionStage="rookie" onStart={() => {}} />);
-    expect(screen.getByRole('button', { name: 'Fight' })).toBeTruthy();
     await waitFor(() => expect(container.querySelectorAll('[data-arena-card]').length).toBe(ARENA_CHOICES));
-    expect(screen.getByRole('radiogroup', { name: 'Choose your opponents' })).toBeTruthy();
+    expect(screen.getAllByRole('button', { name: /^Fight/ })).toHaveLength(ARENA_CHOICES);
+    expect(screen.getByRole('list', { name: 'Your opponents' })).toBeTruthy();
     expect(container.querySelector('[data-arena-reroll]')!.getAttribute('aria-label')).toMatch(new RegExp(`Draw ${ARENA_CHOICES} other opponents`));
     fireEvent.click(screen.getByRole('button', { name: /How the Arena works/ }));
     expect(document.querySelector('[data-duelo-ajuda]')!.textContent).toContain(`1 of ${ARENA_CHOICES} challenges`);

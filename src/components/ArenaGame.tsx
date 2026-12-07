@@ -25,7 +25,7 @@
  *
  * ## A superfície (canvas Jogos, DECISÕES §25)
  *
- * A luta é a `BattleStage` em tela cheia; as outras fases (carregando, intro, rodada limpa, fim) são o
+ * A luta é a `BattleStage` em tela cheia; as outras fases (carregando, rodada limpa, fim) são o
  * VISOR 348×160 (`games/GameKit.tsx`). O erro `sem-motor` é `cloud_off` num `role=status` (é rede,
  * não medalha).
  */
@@ -50,17 +50,15 @@ import { entrarNaSuperficie } from '../utils/musica';
 import { fxElementId, prefersReducedMotion, elementStrikeForm, foeStrikeForm, specialLabel, foeSpecialLabel, familiaDoNomeInimigo } from '../utils/combatFx';
 import { meleeImpactOf, chaveDaIdentidade } from '../utils/combate/golpeImpacto';
 import { fighterIdentity } from '../utils/fighterIdentity';
-import { elementoNomeDe } from '../utils/soulProfile/ficha/elementoNome';
 import { autoDefense, defenseRoll, newDefenseSeed } from '../utils/autoDefesa';
 import { Icon } from './ui/Icon';
-import { InfoTip } from './ui/InfoTip';
-import { sm2Button, sm2Text, SM2_SHADOW_CARD } from './form/FormKit';
+import { sm2Text, SM2_SHADOW_CARD } from './form/FormKit';
 import { ResultScreen } from './games/ResultScreen';
 import { RiftResultExtras } from './games/RiftResultExtras';
 import { essenceLedgerRows } from '../utils/resultEssences';
 import { arenaRoundDrops } from '../utils/arenaUltimoAdversario';
 import { ArenaCuraModal } from './games/ArenaCuraModal';
-import { GameRoot, GameHeader, GameVisor, VisorSprite, VisorSparks, StatTag, phaseTitle, phaseLine } from './games/GameKit';
+import { GameRoot, GameHeader, GameVisor, VisorSprite, VisorSparks, phaseLine } from './games/GameKit';
 import { arenaFoesOfSeed, arenaSceneOfSeed } from '../utils/arenaSorteio';
 import { getDungeonEnemySprite, getSpriteForStage } from '../utils/sprites';
 import { usePetScale } from '../hooks/usePetScale';
@@ -94,13 +92,12 @@ import {
 } from '../utils/arena';
 import { mulberry32 } from '../utils/combate/rng';
 import { CHEER, ENERGY_TRIGGER } from '../utils/combate/specials';
-import { hpPoints, statExibido } from '../utils/combate/fight';
+import { hpPoints } from '../utils/combate/fight';
 import type { GroupResult } from '../utils/combate/group';
 import { useGameStateOptional } from '../contexts/GameStateContext';
 import { companheiroDoEstado } from '../utils/companheiroInvocado';
 import { summonsDoGrupo } from './games/SummonLayer';
 import { soulCombatant, type SoulXPState } from '../utils/soulXP';
-import { RewardPreview } from './ui/RewardPreview';
 import { useTalentBonus, useRiftTalents } from '../contexts/useTalentBonus';
 import type { StageSkills } from '../utils/soulProfile/ficha/skills';
 import { fichaStageOf } from '../utils/soulProfile/ficha/stageSkillsFor';
@@ -108,7 +105,7 @@ import type { FichaStage } from '../utils/soulProfile/ficha/types';
 import type { Language } from '../utils/i18n';
 
 type Fase =
-  | 'carregando' | 'sem-motor' | 'intro'
+  | 'carregando' | 'sem-motor'
   | 'luta' | 'rodada-limpa' | 'venceu' | 'perdeu' | 'empatou';
 
 export interface ArenaGameProps {
@@ -245,7 +242,7 @@ export function ArenaGame({
   useEffect(() => {
     let vivo = true;
     loadBestiaryPool()
-      .then(p => { if (vivo) { setPool(p); setFase('intro'); } })
+      .then(p => { if (vivo) { setPool(p); } })
       // O pool é um import dinâmico de ~104 KB. Falhar nele (rede, cache
       // frio, bloqueio) não pode virar tela branca: a Arena diz o que houve e
       // oferece a saída, em vez de ficar girando para sempre.
@@ -285,6 +282,16 @@ export function ArenaGame({
     setDobradoRun([]);
     montarRodada(1, pool);
   }, [pool, montarRodada]);
+
+  // Sem tela de entrada (pedido do dono, 17/11/2026): a luta COMEÇA assim que o bestiário carrega. O convite de Duelo (§458) é pedido aqui,
+  // exatamente como o botão "Entrar na Arena" pedia; sem convite `comecar` devolve o jogador à folha. A guarda de ref impede o pedido
+  // duplo do StrictMode (dois efeitos = dois convites gastos).
+  const largouRef = useRef(false);
+  useEffect(() => {
+    if (!pool || largouRef.current) return;
+    largouRef.current = true;
+    comecar();
+  }, [pool, comecar]);
 
   /** A rodada que o núcleo vai lutar: lê as refs no começo da luta (sempre o estado mais novo). */
   const rodadaDoNucleo = useCallback((): GroupRound => {
@@ -527,66 +534,6 @@ export function ArenaGame({
               : "I could not load the challengers right now. This is usually the connection — try again in a bit."}
           </p>
         </div>
-      )}
-
-      {fase === 'intro' && (
-        <>
-          <GameVisor height={80} scene={cenaDaRun.bg}>
-            <VisorSprite src={petSprite} alt="" style={{ left: '50%', marginLeft: -64, bottom: 8, ...petScaleStyle(petScale) }} data-visor-pet />
-          </GameVisor>
-          {/* A ficha em `.chip.tag` (D-J11): HP/Power/Essence, valor em `ink`. */}
-          <div style={{ display: 'flex', gap: 8, justifyContent: 'center', flexWrap: 'wrap' }}>
-            <StatTag label={isPt ? 'Vida' : 'HP'} value={hpMax} />
-            <StatTag label={isPt ? 'Poder' : 'Power'} value={statExibido(jogador.combatant.atk)} />
-            <StatTag label={isPt ? 'Essência' : 'Essence'} value={isPt ? elementoNomeDe(ident.basico.elemento).pt : elementoNomeDe(ident.basico.elemento).en} />
-          </div>
-
-          {/* A ficha do jogador é o que torna a Arena DELE. Sem ela, o texto
-              diz o porquê em vez de mostrar um par genérico sem explicação. */}
-          {basica && especial ? (
-            <>
-              <p style={phaseLine}>
-                <b style={{ color: 'var(--sm2-ink)', fontWeight: 500 }}>{isPt ? basica.nome.pt : basica.nome.en}</b>
-                {' · '}{isPt ? 'a cada golpe' : 'every strike'}
-              </p>
-              <p style={phaseLine}>
-                <b style={{ color: 'var(--sm2-ink)', fontWeight: 500 }}>{isPt ? especial.nome.pt : especial.nome.en}</b>
-                {' · '}{isPt ? 'com a energia cheia' : 'with full energy'}
-              </p>
-            </>
-          ) : (
-            <p style={phaseLine}>
-              {isPt
-                ? 'Sua ficha ainda não está neste aparelho, então você entra com um par genérico. Abra a página do seu Soulmon uma vez para lutar com as habilidades dele.'
-                : "Your sheet is not on this device yet, so you go in with a generic pair. Open your Soulmon's page once to fight with its own skills."}
-            </p>
-          )}
-
-          {/* A explicação mora atrás do "?" (InfoTip) — nenhum texto explicativo solto (04/10/2026). */}
-          <div style={{ display: 'flex', justifyContent: 'center' }} data-arena-torcida-legenda>
-            <InfoTip language={isPt ? 'pt-BR' : 'en-US'} label={isPt ? 'Como funciona o Duelo' : 'How the Duel works'}>
-              <span style={{ display: 'block' }}>
-                {isPt
-                  ? 'Seu Soulmon luta e se defende sozinho, contra todos ao mesmo tempo. Toque na tela (ou no mascote) para encher a barra de cheer.'
-                  : 'Your Soulmon fights and defends on its own, against all the enemies at once. Tap the screen (or the mascot) to fill the cheer bar.'}
-              </span>
-              <span style={{ display: 'block', marginTop: 6 }}>
-                {isPt
-                  ? 'No especial, toque no anel na hora certa; para esquivar do inimigo, deslize o dedo para o lado.'
-                  : 'On its special, tap the ring at the right moment; to dodge the enemy’s, swipe sideways.'}
-              </span>
-            </InfoTip>
-          </div>
-          <p style={phaseLine}>
-            {isPt
-              ? `${ARENA_ROUNDS} rodadas seguidas, cada uma mais dura. O elemento pesa no dano; perder custa a run, nunca os seus corações.`
-              : `${ARENA_ROUNDS} rounds back to back, each harder. Element weighs on damage; losing costs the run, never your hearts.`}
-          </p>
-          <div style={{ display: 'flex', justifyContent: 'center' }}><RewardPreview mode="before" language={isPt ? 'pt-BR' : 'en-US'} items={[{ kind: 'bits' }]} /></div>
-          <button type="button" onClick={comecar} style={{ ...sm2Button('primary'), width: '100%', maxWidth: 320, alignSelf: 'center' }}>
-            {isPt ? 'Entrar na Arena' : 'Enter the Arena'}
-          </button>
-        </>
       )}
 
       {/* Fim da run: tela padrão (Proposta D). A "rodada limpa" acima é intermediária (a run segue) e fica COMPACTA, inline: não é resultado. */}

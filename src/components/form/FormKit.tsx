@@ -56,6 +56,8 @@ const SR_ONLY: CSSProperties = {
 
 /** As duas sombras do sistema: card (elevação curta) e sheet (vem de baixo). */
 export const SM2_SHADOW_CARD = '0 1px 2px rgba(4, 18, 20, .10), 0 4px 12px rgba(4, 18, 20, .10)';
+/** O cartão de linha das folhas (Torneio, Arena): superfície, borda fina, raio 12 e a sombra do cartão. */
+export const sm2Card = { backgroundColor: 'var(--sm2-surface)', border: '1px solid var(--sm2-line)', borderRadius: 12, boxShadow: SM2_SHADOW_CARD } as const;
 export const SM2_SHADOW_SHEET = '0 -2px 8px rgba(4, 18, 20, .12), 0 -12px 32px rgba(4, 18, 20, .22)';
 
 export const sm2Text: CSSProperties = {
