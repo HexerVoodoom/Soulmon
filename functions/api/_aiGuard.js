@@ -399,7 +399,7 @@ export async function guardAiRequest(request, env, bucket, saveId, units = 1, fo
     auth = a;
   }
 
-  // Beta fechado / allowlist de IA (`_betaAccess.js`): depois da autorização
+  // Beta fechado (`BETA_CLOSED`, `_betaAccess.js`): depois da autorização
   // (o e-mail vem do token verificado), antes de qualquer contador.
   if (betaGate(env, auth, 'ai')) return refuse(403, 'beta-closed');
 
