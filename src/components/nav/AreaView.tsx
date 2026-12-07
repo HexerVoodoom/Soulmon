@@ -499,6 +499,7 @@ export function AreaView(props: AreaViewProps) {
   /* 🎟️ A rodada do Salão é cobrada quando o jogo COMEÇA de fato (depois da pergunta do NPC, se houver): voltar da pergunta
      não gasta rodada. Uma cobrança por abertura (`funChargedRef`); recusa (sem energia) fecha o jogo. */
   const funApi = props.play?.funSession; // `play` é opcional na prática: áreas sem jogos montam sem ele
+  const funNow = funApi?.status(Date.now()); // UMA leitura por render (antes eram 3)
   const funChargedRef = useRef<string | null>(null);
   /* Sem energia: fecha o jogo e devolve à folha do Salão, com o aviso em destaque. */
   const [funRefused, setFunRefused] = useState(false);
@@ -823,7 +824,7 @@ export function AreaView(props: AreaViewProps) {
               gameName={MINIGAME_GATE[game]!.name[language === 'pt-BR' ? 'pt' : 'en']}
               rankings={MINIGAME_GATE[game]!.rankings}
               saveId={props.guild.saveId}
-              tickets={isFunGame(game) ? funApi?.status(Date.now()).count : undefined}
+              tickets={isFunGame(game) && !funNow?.energyMode ? funNow?.count : undefined}
               withDifficulty={!!MINIGAME_GATE[game]!.difficulty}
               pveVsPvp={!!MINIGAME_GATE[game]!.pveVsPvp}
               renderChoices={game === 'match3'
@@ -835,7 +836,7 @@ export function AreaView(props: AreaViewProps) {
           </div>
         )}
         {game && (!MINIGAME_GATE[game] || modeChosen?.game === game) && (
-          <FunTicketCostContext.Provider value={!!funApi && isFunGame(game)}>
+          <FunTicketCostContext.Provider value={!!funApi && isFunGame(game) ? (funNow?.energyMode ? 'energy' : true) : false}>
           <div style={{ position: 'absolute', inset: 0, zIndex: 6000 }}>
           <MolduraDoJogo key={game} game={game} language={language} onBack={exitGame}>
             {game === 'masmorra' && renderMasmorra()}

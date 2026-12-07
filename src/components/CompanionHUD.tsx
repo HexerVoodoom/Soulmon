@@ -26,7 +26,7 @@ import { SpriteAnim } from './pixel/SpriteAnim';
 import { FeedBubble } from './home/FeedBubble';
 import { EvolveButton, EVOLVE_BTN_H } from './pixel/EvolveButton';
 import { sm2Button } from './form/FormKit';
-import { useDesktopPet, soltouFora } from '../utils/desktopPet';
+import { useDesktopPet, soltouFora, desktopPetScaleAtual } from '../utils/desktopPet';
 import { type SlotId, PET_TOP_OFFSET, PET_LIFT, PET_BOX, PET_RENDER, STAGE_HEIGHT, GROUND_Y } from '../utils/petStage';
 import { cenaArteCaixa } from '../utils/cenaArte';
 import { PetStageDecor, PetStageToques, PetStageBrilhos } from './PetStageDecor';
@@ -1077,7 +1077,16 @@ export const CompanionHUD = memo(function CompanionHUD({
   const passeio = useDesktopPet();
   // Cristal ou ovo não passeiam.
   const podePassear = passeio.disponivel && !chocando && !emCristal;
-  sairRef.current = () => { if (podePassear && sprite) passeio.passear(sprite, arteOlhaEsquerda); };
+  sairRef.current = () => {
+    if (!podePassear || !sprite) return;
+    passeio.passear(sprite, arteOlhaEsquerda, {
+      scale: desktopPetScaleAtual(evolutionStage),
+      name: petDisplayName || currentStage,
+      stageName: currentStage,
+      hearts: healthPoints, maxHearts: maxHealthPoints,
+      energy: energyPoints, maxEnergy,
+    });
+  };
 
   /* Respiração: 3% (≈2 device px num sprite de 128 = 1 pixel de origem).
      Os 10% de antes eram um salto, não uma respiração. */
@@ -1701,7 +1710,7 @@ export const CompanionHUD = memo(function CompanionHUD({
               {emCristal && (
                 <span data-pet-cristal={emCristal} role="status" style={{ position: 'absolute', left: '50%', bottom: -8, transform: `translateX(-50%) ${getHorizontalFlip()}`, whiteSpace: 'nowrap', padding: '2px 10px', borderRadius: 999, background: 'rgba(7,20,20,.78)', border: '1px solid var(--sm2-line, #2b4a47)', color: 'var(--sm2-ink, #e8f3f1)', fontFamily: 'var(--sm2-font-text)', fontSize: 'var(--sm2-text-xs, 11px)', fontWeight: 600, pointerEvents: 'none', zIndex: 2 }}>
                   {emCristal === 'falhou'
-                    ? tx('A forma nova não veio desta vez', "The new form didn't come this time")
+                    ? tx('Está demorando mais que o normal', "It's taking longer than usual")
                     : tx('Seu Soulmon está no cristal, evoluindo…', 'Your Soulmon is in the crystal, evolving…')}
                 </span>
               )}

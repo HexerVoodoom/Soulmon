@@ -14,6 +14,7 @@ contextBridge.exposeInMainWorld('soulmonDesktop', {
   sendPetHome: () => ipcRenderer.send('pet-home'),
   /** Barra própria da moldura: 'minimize' | 'close'. */
   windowControl: (action) => ipcRenderer.send('window-control', action),
+  openSound: () => ipcRenderer.send('open-sound'),
   /** Fecha o app inteiro (overlay + menu + bandeja). */
   quit: () => ipcRenderer.send('app-quit'),
   /** Chamado quando uma atualização já foi baixada e será instalada ao sair. */

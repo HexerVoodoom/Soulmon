@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { ENERGY_ICON } from '../../utils/rewardIcons';
 import { EnergyCost } from '../ui/EnergyCost';
+import { FUN_TICKETS_ATIVAS, FUN_ROUND_ENERGY_COST } from '../../utils/funTickets';
 import { BitsIcon } from '../ui/BitsIcon';
 import type { FunTicketStatus } from '../../utils/funTickets';
 import { TicketPanel } from './TicketFan';
@@ -218,6 +219,12 @@ function Badge({ children, style }: { children: ReactNode; style?: CSSProperties
   return <span className="sm2-num" style={{ whiteSpace: 'nowrap', ...style }}>{children}</span>;
 }
 
+/** Custo da rodada no modo energia (dono 06/12/2026): ícone + "1" no cartão; com tickets ligados o painel já informa e some. */
+function CustoRodada() {
+  if (FUN_TICKETS_ATIVAS) return null;
+  return <Badge><EnergyCost amount={FUN_ROUND_ENERGY_COST} size={14} style={{ marginInlineStart: 0 }} /></Badge>;
+}
+
 /** Ganho de cada jogo do Salão, no pergaminho da carta (só constantes dos donos; nada inventado). */
 const ganho = (language: Language) => {
   const isPt = language === 'pt-BR';
@@ -236,6 +243,7 @@ function DinoBadges({ language }: { language: Language }) {
   return (
     <>
       {best > 0 && <Badge>{tx('seu recorde', 'your best')} {best}</Badge>}
+      <CustoRodada />
     </>
   );
 }
@@ -247,6 +255,7 @@ function Match3Badges({ language }: { language: Language }) {
   return (
     <>
       {best > 0 && <Badge>{tx('seu recorde', 'your best')} {best}</Badge>}
+      <CustoRodada />
     </>
   );
 }
@@ -271,7 +280,14 @@ export function SalaoSheet({ language, onStart: abrir, bitsToday, funStatus, onB
      pedido abre assim que o ticket aparece no estado (`pendente`). Recusar não gasta nada. */
   const [buyOpen, setBuyOpen] = useState(!!refused);
   const [pendente, setPendente] = useState<SalaoGame | null>(null);
-  const onStart = (g: SalaoGame) => { if (funStatus && !funStatus(Date.now()).canPlay) { setPendente(g); setBuyOpen(true); return; } abrir(g); };
+  /* S46: modo energia (tickets ocultos). Sem painel nem compra; sem energia, só a frase calma. */
+  const energyMode = !!funStatus && !!funStatus(Date.now()).energyMode;
+  const [semEnergia, setSemEnergia] = useState(!!refused);
+  const onStart = (g: SalaoGame) => {
+    if (funStatus && !funStatus(Date.now()).canPlay) { if (energyMode) { setSemEnergia(true); return; } setPendente(g); setBuyOpen(true); return; }
+    setSemEnergia(false);
+    abrir(g);
+  };
   const canPlayNow = !!funStatus && funStatus(Date.now()).canPlay;
   useEffect(() => { if (pendente && canPlayNow) { const g = pendente; setPendente(null); abrir(g); } }, [pendente, canPlayNow, abrir]);
   const recusarCompra = () => { setBuyOpen(false); setPendente(null); };
@@ -279,8 +295,13 @@ export function SalaoSheet({ language, onStart: abrir, bitsToday, funStatus, onB
   const isPt = language === 'pt-BR';
   return (
     <div data-salao style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sm2-space-4, 16px)' }}>
-      {funStatus && <TicketPanel language={language} status={funStatus} onBuy={onBuyTickets} />}
-      {funStatus && <TicketBuyModal open={buyOpen} language={language} status={funStatus} onBuy={comprar} onClose={recusarCompra} onBought={() => setBuyOpen(false)} />}
+      {funStatus && !energyMode && <TicketPanel language={language} status={funStatus} onBuy={onBuyTickets} />}
+      {energyMode && semEnergia && !canPlayNow && (
+        <p data-salao-no-energy style={{ ...sm2Hint, margin: 0, textAlign: 'center' }}>
+          {isPt ? 'Sem energia para jogar agora. A energia volta com o tempo; que tal uma tarefa, o Ateliê da Mente ou o Refúgio?' : 'No energy to play right now. Energy comes back over time; how about a task, the Mind Atelier or the Refuge?'}
+        </p>
+      )}
+      {funStatus && !energyMode && <TicketBuyModal open={buyOpen} language={language} status={funStatus} onBuy={comprar} onClose={recusarCompra} onBought={() => setBuyOpen(false)} />}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
         <BitsHoje language={language} earned={bitsToday} category="minigames" hideTotal />
         <ModalInfo language={language} label={tx('Como funciona o Salão', 'How the Hall works')} align="right">
@@ -326,12 +347,14 @@ export function SalaoSheet({ language, onStart: abrir, bitsToday, funStatus, onB
           title={tx('Pedra, papel e tesoura', 'Rock, paper, scissors')}
           reward={ganho(language).ppt}
           onPress={() => onStart('ppt')}
+          badges={<CustoRodada />}
         />
         <GameCard
           id="barrage" icon={iconCorrida} dataAttrs={{ 'data-barrage-open': 'true' }}
           title={tx('Chuva de Almas', 'Soul Barrage')}
           reward={ganho(language).barrage}
           onPress={() => onStart('barrage')}
+          badges={<CustoRodada />}
         />
       </GameCardGrid>
     </div>

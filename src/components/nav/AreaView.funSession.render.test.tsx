@@ -39,7 +39,7 @@ function Harness({ energy, tickets = 0 }: { energy: number; tickets?: number }) 
     tournament: {}, evolutionStage: 'rookie', onEarnPoints: () => {},
     play: {
       funSession: {
-        status: (now: number) => funTicketStatus(s, now),
+        status: (now: number) => funTicketStatus(s, now, true),
         onBuy: () => {
           const now = Date.now();
           if (ticketBuyRefusal(s, now)) return false;
@@ -48,8 +48,8 @@ function Harness({ energy, tickets = 0 }: { energy: number; tickets?: number }) 
         },
         onStartRound: () => {
           const now = Date.now();
-          if (funTicketStatus(s, now).count < 1) return false;
-          setS(prev => startFunRound(prev, now));
+          if (funTicketStatus(s, now, true).count < 1) return false;
+          setS(prev => startFunRound(prev, now, true));
           return true;
         },
       },
@@ -87,7 +87,7 @@ describe('tickets dos minijogos: fluxo real no AreaView', () => {
     await toque("[data-ticket-buy-decline]");
     expect(q("[data-ticket-buy-modal]")).toBeNull();
     expect(estado.energyPoints).toBe(2);
-    expect(funTicketStatus(estado, Date.now()).count).toBe(0);
+    expect(funTicketStatus(estado, Date.now(), true).count).toBe(0);
     expect(q("[data-gate-pick]")).toBeNull();
   }, 90000);
 
@@ -97,7 +97,7 @@ describe('tickets dos minijogos: fluxo real no AreaView', () => {
     await toque("[data-ticket-buy-confirm]");
     await achar("[data-gate-pick]");
     expect(estado.energyPoints).toBe(1);
-    expect(funTicketStatus(estado, Date.now()).count).toBe(3);
+    expect(funTicketStatus(estado, Date.now(), true).count).toBe(3);
     expect(q("[data-ticket-buy-modal]")).toBeNull();
   }, 90000);
 
@@ -108,7 +108,7 @@ describe('tickets dos minijogos: fluxo real no AreaView', () => {
     expect(b).toHaveProperty("disabled", true);
     await act(async () => { fireEvent.click(b); });
     expect(estado.energyPoints).toBe(0);
-    expect(funTicketStatus(estado, Date.now()).count).toBe(0);
+    expect(funTicketStatus(estado, Date.now(), true).count).toBe(0);
   }, 90000);
 
   it("com ticket, tocar em Jogar não abre o modal", async () => {
@@ -122,7 +122,7 @@ describe('tickets dos minijogos: fluxo real no AreaView', () => {
     renderWithCss(<Harness energy={2} />);
     await toque('[data-fun-tickets-buy]');
     expect(estado.energyPoints).toBe(1);
-    expect(funTicketStatus(estado, Date.now()).count).toBe(3);
+    expect(funTicketStatus(estado, Date.now(), true).count).toBe(3);
     await vi.waitFor(() => { if (!(q('[data-fun-tickets-buy]') as HTMLButtonElement).disabled) throw new Error('ainda habilitado'); });
     await toque('[data-fun-tickets-buy]');
     expect(estado.energyPoints).toBe(1);
@@ -132,17 +132,17 @@ describe('tickets dos minijogos: fluxo real no AreaView', () => {
     renderWithCss(<Harness energy={2} tickets={3} />);
     await toque('[data-barrage-open]');
     await toque('[data-gate-back]');
-    expect(funTicketStatus(estado, Date.now()).count).toBe(3);
+    expect(funTicketStatus(estado, Date.now(), true).count).toBe(3);
   }, 90000);
 
   it('abrir gasta 1 ticket (3 → 2) e cada "jogar de novo" gasta mais 1 até acabar; sem ticket fecha com aviso', async () => {
     renderWithCss(<Harness energy={2} tickets={3} />);
     await abrirBarrage();
-    expect(funTicketStatus(estado, Date.now()).count).toBe(2);
+    expect(funTicketStatus(estado, Date.now(), true).count).toBe(2);
     await toque('[data-replay]');
-    expect(funTicketStatus(estado, Date.now()).count).toBe(1);
+    expect(funTicketStatus(estado, Date.now(), true).count).toBe(1);
     await toque('[data-replay]');
-    expect(funTicketStatus(estado, Date.now()).count).toBe(0);
+    expect(funTicketStatus(estado, Date.now(), true).count).toBe(0);
     expect(estado.energyPoints).toBe(2); // jogar nunca gasta energia
     await toque('[data-replay]');
     expect(q('[data-stub-game]')).toBeNull();

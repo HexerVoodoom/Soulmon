@@ -5,6 +5,7 @@ import { isDesktopStore } from './desktopStore';
 import { pixelizeBuffer } from './pixelizer';
 import { isSafeSpriteUrl } from './spriteLibrary';
 import { aiFetch } from './aiClient';
+import { CRYSTAL_ATTEMPT_TIMEOUT_MS } from './evolutionCrystal';
 import { UNLOCK_NEEDED_EVENT } from './unlockEvent';
 import { classifyCloudSaveStatus, CLOUD_SAVE_POLICY } from './cloudSave';
 import { toast } from 'sonner';
@@ -208,6 +209,24 @@ export interface RequestSpriteOptions {
   /** Forma pedida pelo uso de uma poção: o servidor não devolve a arte-base recente no lugar da alternativa. */
   pocao?: boolean;
   signal?: AbortSignal;
+  /** Teto de espera do pedido (padrão `SPRITE_REQUEST_TIMEOUT_MS`). A cena da poção usa um menor. */
+  timeoutMs?: number;
+}
+
+/** Sem resposta do servidor depois disto o pedido é abortado (antes ficava pendurado para sempre e prendia o cristal da evolução). */
+export const SPRITE_REQUEST_TIMEOUT_MS = CRYSTAL_ATTEMPT_TIMEOUT_MS;
+
+/**
+ * Sinal que aborta quando passa `ms` OU quando `externo` aborta. Feito à mão (AbortController + setTimeout): `AbortSignal.timeout`/`any` somem em
+ * WebView antigo e, sem eles, o teto simplesmente deixava de existir (QA 06/12/2026). Chame `limpar()` ao terminar.
+ */
+export function sinalComTeto(ms: number, externo?: AbortSignal): { signal: AbortSignal; estourou: () => boolean; limpar: () => void } {
+  const c = new AbortController();
+  let estourou = false;
+  const t = setTimeout(() => { estourou = true; c.abort(); }, ms);
+  const aoExterno = () => c.abort();
+  if (externo?.aborted) c.abort(); else externo?.addEventListener('abort', aoExterno, { once: true });
+  return { signal: c.signal, estourou: () => estourou, limpar: () => { clearTimeout(t); externo?.removeEventListener('abort', aoExterno); } };
 }
 
 /** Chama o backend e devolve a imagem crua (URL/data URL) gerada pela IA. */
@@ -215,7 +234,16 @@ export async function requestSprite(
   prompt: string,
   options: RequestSpriteOptions = {},
 ): Promise<{ image: string; provider?: string; cached?: boolean; credits?: number }> {
-  const { referenceImageUrls, promptFallback, formId, regenerate, regenPaid, pocao, signal } = options;
+  const teto = sinalComTeto(options.timeoutMs ?? SPRITE_REQUEST_TIMEOUT_MS, options.signal);
+  try { return await pedirSprite(prompt, options, teto); } finally { teto.limpar(); }
+}
+
+async function pedirSprite(
+  prompt: string,
+  options: RequestSpriteOptions,
+  teto: ReturnType<typeof sinalComTeto>,
+): Promise<{ image: string; provider?: string; cached?: boolean; credits?: number }> {
+  const { referenceImageUrls, promptFallback, formId, regenerate, regenPaid, pocao, signal, timeoutMs = SPRITE_REQUEST_TIMEOUT_MS } = options;
   // aiFetch acrescenta o saveId e o token — o servidor recusa sem eles
   // (_aiGuard.js). Esta é a rota que custa dinheiro de verdade.
   let res: Response;
@@ -224,9 +252,12 @@ export async function requestSprite(
     res = await aiFetch(
       '/api/generate-sprite',
       { prompt, referenceImageUrls, promptFallback, formId, regenerate: regenerate ? true : undefined, regenPaid: regenPaid ? true : undefined, opId: regenPaid?.opId, pocao: pocao ? true : undefined },
-      { signal },
+      { signal: teto.signal },
     );
   } catch (err) {
+    if (teto.estourou()) console.warn('[sprite] sem resposta em', timeoutMs / 1000, 's', formId);
+    // Estourou o tempo: o servidor está lento/pendurado — é "demora" (status 408, conta no cristal), não rede fora (status 0).
+    if (teto.estourou() && !signal?.aborted) throw new SpriteGenError('error', 408, 'timeout');
     // Rede caiu antes de chegar ao servidor: nada foi cobrado, nada consome
     // teto (`custo-geracao-sprite.md` §6, "offline não consome nada").
     throw new SpriteGenError('error', 0, err instanceof Error ? err.message : 'network error');

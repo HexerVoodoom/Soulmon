@@ -445,7 +445,13 @@ export function ChatBox({
       
       if (useAI) {
         // Try AI response first
-        response = await getAIResponse(userMessage);
+        // Rede de segurança: o aborto de 25 s só cobre o fetch; token do Firebase (`authStateReady`/`getIdToken`)
+        // ou `getBehavior` pendurados deixavam o "..." e o campo travados para sempre.
+        let alarme: ReturnType<typeof setTimeout> | undefined;
+        response = await Promise.race([
+          getAIResponse(userMessage),
+          new Promise<string>(resolve => { alarme = setTimeout(() => resolve(copiaErro(CHAT_ERR.serverError, isPt)), 35000); }),
+        ]).finally(() => clearTimeout(alarme));
       } else {
         // Use keyword-based response
         await new Promise(resolve => setTimeout(resolve, 500 + Math.random() * 1000));

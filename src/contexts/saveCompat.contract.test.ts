@@ -51,6 +51,8 @@ const GAME_STATE = 'soulmon_state_v1';
  * aqui no mesmo PR (e daí em diante também não pode sumir).
  */
 const NOVAS_DESDE_20_10_2026: readonly string[] = [
+  'soulmon-sound-sfx-volume', // 06/12/2026: volume mestre dos efeitos (modal de som do desktop)
+  'soulmon-sound-music-volume', // 06/12/2026: volume mestre da música (modal de som do desktop)
   'soulmon-language-extra', // 01/12/2026: idioma extra escolhido (i18n; nenhum habilitado ainda)
   'soulmon-survey-ack-v1', // 01/12/2026: ack da pesquisa da Vesca à espera do save na nuvem
   'soulmon-rookie-pendente-v1', // 01/12/2026: retomada do rookie grátis (7 dias)
