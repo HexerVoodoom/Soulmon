@@ -65,12 +65,14 @@ export const PRESENTATION_IDLE = 'welcome' as const;
  * 13c. `weekendInvite` — o convite do 1º sábado (`utils/weekendInvite.ts`, 06/12/2026): UMA vez na vida; mesma classe do `stepsInvite` (depois do início de dia, sem gastar o teto; só o Soulmon dormindo o segura);
  * 14. `unlockToast` — balãozinho NÃO bloqueante "<Prédio> desbloqueado no <local>" (nunca sticky: qualquer modal pronto o substitui);
  * 14b. `noticeToast` — balãozinho NÃO bloqueante de um aviso acionável (refeição, Refúgio, termos, triagem, recomeço), 1× por dia cada, o mais leve de todos;
+ * (2a) `valorFeito` — "Quanto você fez?" (SPEC-v5 §3b): como a triagem, só por toque (o "Ajustar" do toast do check).
  * 15. `welcome` — ocioso (o pedido de instalar/notificar decide sozinho se tem algo a dizer; não aparece no início de dia).
  */
 export const PRESENTATION_ORDER = [
   'welcomeTour',
   'homeCoach',
   'triage',
+  'valorFeito',
   'dungeonReturn',
   'feiraEvento',
   'evoStats',

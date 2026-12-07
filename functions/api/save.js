@@ -44,6 +44,7 @@ import { normalizeAgenda } from './_agenda.js';
 import { sanitizeCoachSeen } from './_coachSeen.js';
 import { sanitizeAreaIntrosSeen } from './_areaIntros.js';
 import { sanitizeNightmares } from './_nightmares.js';
+import { clampHabitValores } from './_habitValores.js';
 import { sanitizeFichaJornada, enforceImmutableFicha } from './_fichaJornada.js';
 import { enforceImmutableElementoJornada } from './_elementoJornada.js';
 import { enforceFunTickets } from './_funTickets.js';
@@ -627,6 +628,8 @@ async function onRequestBruto({ request, env }) {
     // Pesadelos (15/10/2026): `fought` so strings, ciclo do sonho bom (`lurkDays` <= 6, `goodDream` booleano, `goodDreams` 0..9999).
     // Espelho de `sanitizeNightmareState` (cliente); nunca recusa o save.
     if ('nightmares' in state) state.nightmares = sanitizeNightmares(state.nightmares);
+    // Valor feito no check (SPEC-v5 §3b): só a forma de `habitRhythms[id].valores`; nunca recusa o save.
+    if ('habitRhythms' in state) state.habitRhythms = clampHabitValores(state.habitRhythms, Date.now());
     // "Gerar de novo" (rodada 5): `spriteLibrary.regenUsed` e so ESPELHO de tela do mes ja usado por forma (o autoritativo e o `ent.aiRegen`,
     // `_spriteRegen.js`); aqui so a FORMA: formas validas -> `AAAA-MM`, o resto some. Espelho de `sanitizeRegenUsed` (cliente). Nunca recusa o save.
     const acervoSprites = state.spriteLibrary;

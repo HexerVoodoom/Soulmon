@@ -301,7 +301,8 @@ import type { PreviewItem } from './components/ui/RewardPreview';
 import { snapshotCompletion, undoCompletion, UNDO_WINDOW_MS } from './utils/completionUndo';
 import { uncompleteTask, uncompleteBlock, uncompleteBlockText } from './utils/taskUncomplete';
 import { markTaskChecked, grantReliefFood, countHauntedMission, settleTaskCompletion } from './utils/taskCompletionPay';
-import { applyHabitCompletion, withHabitCompletion, ACTIVITY_LOG_CAP } from './utils/habitCompletionPay';
+import { applyHabitCompletion, withHabitCompletion, ACTIVITY_LOG_CAP, valorDoCheck } from './utils/habitCompletionPay';
+import { ValorFeitoModal } from './components/ValorFeitoModal';
 import { registrarDiaComTarefa, concederTodosFundador, fundadorPendentes, marcarFundadorAvisados } from './utils/fundador';
 import { aplicarEarlyAccess, assinarEarlyAccess, earlyAccessPendentes, marcarEarlyAccessAvisados } from './utils/earlyAccess';
 import { aplicarNatal, assinarNatal, marcarNatalAvisados, natalPendentes } from './utils/natal';
@@ -409,6 +410,7 @@ const PostponeNudgeSheet = lazy(() => import('./components/PostponeNudgeSheet').
 import {
   completeHabit, emptyRhythm, dayKeyOf, attributeMultiplier, milestoneReached, habitTier,
   constancy, needsIntervention, GOOD_CONSTANCY_RATIO,
+  registrarValor,
 } from './utils/habitRhythm';
 import { normalizeSchedule, weekDaysForSchedule, HABIT_WEIGHT, MAX_DAILY_FOCUS, cheerReached } from './types/taskModel';
 import { equilibrarSemana, valeEquilibrar } from './utils/weekBalance';
@@ -416,10 +418,10 @@ import { needsCatalogOnboarding, markCatalogOnboardingSeen, onboardingProfileFro
 import { marksOfToday, dayPlanView, dayPlanCandidates, dayPlanInvite, needsDayPlan, migrateDayPlan, showDayPlan, confirmDayPlan, isHiddenByPlan, uncommittedCandidates, addToDayPlan, bornTodayIds } from './utils/dayPlan';
 import { activitiesFromCatalogChoice, withoutExisting } from './utils/catalogChoice';
 import { AGENDA_HABIT_CATALOG_ID, EMPTY_AGENDA, adotarHabitoAgenda, agendaSeedAction, type AgendaState } from './utils/agendaSave';
-import { loadCatalog } from './data/catalogoCarga';
+import { loadCatalog, catalogIfLoaded } from './data/catalogoCarga';
 import { pickCatalogLevelInviteCandidate, applyLevelChange } from './utils/catalogLevelSignal';
 import { catalogLevelDownCopy } from './utils/catalogLevel';
-import { nivelDe, subirNivel, adiarConvite, contagemAtributos } from './utils/habitoNivel';
+import { nivelDe, subirNivel, adiarConvite, contagemAtributos, textoMetaNivel } from './utils/habitoNivel';
 
 import type { Schedule, HabitAnchor, Effort } from './types/taskModel';
 import {
@@ -1454,6 +1456,8 @@ export default function App() {
   // "Arrumar a pilha": a fila também é congelada ao abrir — ela encolhe a cada
   // decisão, e recalcular ao vivo faria o contador "3 de 8" mentir.
   const [triageTasks, setTriageTasks] = useState<Task[] | null>(null);
+  // SPEC-v5 §3b: o "Ajustar" do toast do check abre o valor feito do dia.
+  const [valorFeito, setValorFeito] = useState<{ id: string; dia: string; valor: number; meta: number; unidade: string; semLeitura: boolean } | null>(null);
   // O sonho da manhã. NUNCA aparece à noite (ver o efeito lá embaixo).
   const [morningDream, setMorningDream] = useState<{ dream: Dream | null; isNew: boolean } | null>(null);
   // Recomeço de segunda/dia 1: cartão discreto, dispensável nesta sessão sem
@@ -2691,6 +2695,7 @@ export default function App() {
       welcomeTour: welcomeTourOpen,
       homeCoach: coach !== null || coachElegivel, // pronto no MESMO render: um popup (ex.: Fundador) não entra na frente
       triage: Boolean(triageTasks),
+      valorFeito: valorFeito !== null,
       dungeonReturn: dungeonReturnSummary !== null,
       feiraEvento: feiraEvento !== null || feiraLoja !== null,
       levelUp: levelUpOpen,
@@ -2796,6 +2801,7 @@ export default function App() {
         case 'welcomeTour': handleWelcomeTourDone(); break;
         case 'homeCoach': encerrarCoach(); break;
         case 'triage': setTriageTasks(null); break;
+        case 'valorFeito': setValorFeito(null); break;
         case 'dungeonReturn': setDungeonReturnSummary(null); break;
         case 'feiraEvento': setFeiraEvento(null); setFeiraLoja(null); break;
         case 'levelUp': setLevelUpShown(null); break;
@@ -3423,6 +3429,17 @@ export default function App() {
     // que a reversão precisa.
     if (activity && opts?.auto !== true && !(activity.completedToday && activity.lastCompletedDate === today)) {
       ofereceDesfazer(gameState, activity.name);
+      // SPEC-v5 §3b: hábito com meta grava o valor no check; o toast diz qual e oferece "Ajustar".
+      const valor = valorDoCheck(gameState, activityId, today);
+      const meta = activity.catalogId ? catalogIfLoaded()?.[activity.catalogId]?.levels[(activity.level ?? 1) - 1]?.meta : undefined;
+      if (valor !== undefined && meta) {
+        const pt = language === 'pt-BR';
+        const unidade = textoMetaNivel(1, { ...meta, valor: 0 }, pt).replace(/^LV1 · 0 ?/, '');
+        const semLeitura = meta.tipo === 'passos' && valor === meta.valor;
+        toast(`${textoMetaNivel(activity.level ?? 1, { ...meta, valor }, pt)} ${pt ? 'registrados' : 'logged'}`, {
+          action: { label: tx('Ajustar', 'Adjust'), onClick: () => setValorFeito({ id: activityId, dia: today, valor, meta: meta.valor, unidade, semLeitura }) },
+        });
+      }
     }
     // ⭐ Primeira conclusão de uma tarefa bônus: a apresentação, uma vez só.
     if (activity && isBonusActivity(gameState.bonusTask, activityId, today) && !gameState.bonusIntroSeen
@@ -10930,6 +10947,21 @@ export default function App() {
 
       {/* ARRUMAR A PILHA — fila de cartas com quatro saídas grandes. Topo da
           fila de intersticiais: é a única aberta por toque do usuário. */}
+      {interstitial === 'valorFeito' && valorFeito && (
+        <PresentationSlot id="valorFeito" onFail={() => presentation.fail('valorFeito')} fallback={<ScreenSkeleton language={language} variant="overlay" />}>
+          <ValorFeitoModal language={language} valor={valorFeito.valor} meta={valorFeito.meta} unidade={valorFeito.unidade} semLeitura={valorFeito.semLeitura}
+            onClose={() => setValorFeito(null)}
+            onSave={(v) => {
+              const { id, dia } = valorFeito;
+              setGameState(prev => {
+                const r = prev.habitRhythms?.[id];
+                return r ? { ...prev, habitRhythms: { ...prev.habitRhythms, [id]: registrarValor(r, dia, v, Date.now()) } } : prev;
+              });
+              setValorFeito(null);
+              toast(tx('Salvo', 'Saved'));
+            }} />
+        </PresentationSlot>
+      )}
       {interstitial === 'triage' && triageTasks && (
         <PresentationSlot id="triage" onFail={() => presentation.fail('triage')} fallback={<ScreenSkeleton language={language} variant="overlay" />}>
           <TriagePile

@@ -84,6 +84,7 @@ import {
 } from '../utils/playerDay';
 import type { Schedule, HabitAnchor, Effort, TaskStatus } from '../types/taskModel';
 import type { HabitRhythm } from '../utils/habitRhythm';
+import { sanitizeValores } from '../utils/habitRhythm';
 import type { RestState } from '../utils/restWindow';
 import { createRestState, MAX_NIGHTS } from '../utils/restWindow';
 import type { NightmareState } from '../utils/nightmares';
@@ -1328,6 +1329,7 @@ function hydrateRhythm(v: unknown): HabitRhythm {
     // poda dos 120 dias só pode fazê-lo crescer em relação a `done`.
     totalDone: Math.max(done.length, Math.floor(Math.max(0, num(raw.totalDone, 0)))),
     ...(typeof raw.lastCompletedDate === 'string' ? { lastCompletedDate: raw.lastCompletedDate } : {}),
+    ...(raw.valores !== undefined ? { valores: sanitizeValores(raw.valores, Date.now()) } : {}),
   };
 }
 
