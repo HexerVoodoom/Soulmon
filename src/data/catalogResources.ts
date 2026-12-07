@@ -16,7 +16,7 @@ export const CATALOG_RESOURCE: Readonly<Record<string, CatalogResource>> = {
   'mente-gratidao': 'building:forja.caderno',
   'proposito-refletir-valores': 'building:forja.caderno',
   'criatividade-escrita-livre': 'building:forja.caderno',
-  'proposito-planejar-dia': 'building:forja.caderno',
+  'proposito-planejar-dia': 'agenda',
   'foco-bloco-25min': 'building:forja.oficina',
   'foco-uma-tarefa-por-vez': 'building:forja.oficina',
 };
@@ -33,7 +33,6 @@ export const CATALOG_CADERNO_FORMATO: Readonly<Record<string, 'gratidao' | 'livr
   'mente-gratidao': 'gratidao',
   'proposito-refletir-valores': 'importa',
   'criatividade-escrita-livre': 'livre',
-  'proposito-planejar-dia': 'plano',
 };
 
 export const cadernoFormatoOfCatalogId = (catalogId: string | null | undefined): 'gratidao' | 'livre' | 'importa' | 'plano' | undefined =>

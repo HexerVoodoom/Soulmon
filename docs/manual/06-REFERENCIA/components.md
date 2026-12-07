@@ -1524,7 +1524,7 @@ A passagem do fim das perguntas para a cena do cristal (`PRONTO_STEP` do Início
 **04/11/2026 (segurar):** prop `onHoldDoneTask`; segurar (~500 ms, `useLongPress` via `RitualRow.onLongPress`) uma tarefa pendente chama `onEditTask`, uma marcada chama `onHoldDoneTask` (menu "Desmarcar / Editar" no `App`, estorno em `utils/taskUncomplete.ts`). Régua: `DailyRituals.segurar.render.test.tsx`.
 **Dono de:** a LISTA DO DIA da Home — o painel "Daily rituals" (tarefas ativas, hábitos devidos hoje, hábitos fora do dia, concluídas de hoje) e a gaveta "Put aside", sobre o canvas Atividades (identidade, `docs/design/wireframes/atividades/identidade/`, DECISÕES §20). Saiu do `App.tsx` em 20/09/2026.
 **Props principais:** `DailyRitualsProps` — `tasks`, `activities`, `completedTasks`, `habitRhythms`, `hideMetrics`, `language`, `now`, `expanded`/`onExpand`, handlers (`onToggleTask`, `onEditTask`, `onPostponeNudge`, `onEditActivity`, `onToggleActivity`, `onUpdateStep`, `onRestoreTask`, `onCreate`), `ctaLabel`, `emptyMessage`, `variant?: 'panel' | 'home'` (Home B, minimal-ui F2: cabeçalho "Hoje N/M" + botão "+" no lugar do CTA largo; repassado ao `RitualPanel`), `dayComplete?` (o selo "Dia completo", regra da virada `completeDayReached`).
-**Reafirmar o dia (15/10/2026, REGISTRO §66):** prop `dayPlan?` (`view` de `dayPlanView`, `invite?`, `onInvite?`) — o não marcado para hoje não aparece (o concluído de hoje aparece sempre), e com `invite` a lista mostra o botão discreto `data-day-plan-invite` ("Montar o meu dia") que reabre o `DayGoalsModal`; `RitualPanel` ganhou o slot `lead` para isso.
+**Reafirmar o dia (15/10/2026, REGISTRO §66):** prop `dayPlan?` (`view` de `dayPlanView`, `invite?`, `onInvite?`) — o não marcado para hoje não aparece (o concluído de hoje aparece sempre), e com `invite` a lista mostra o botão discreto `data-day-plan-invite` ("Comprometer-se com o dia"; "Começar o dia" na 1ª abertura), e `marks?` (sapo/grilo de hoje: ícone de 16px na linha) que reabre o `DayGoalsModal`; `RitualPanel` ganhou o slot `lead` para isso.
 **Exports:** `DailyRituals(props)` · `frequencyLabel(activity, isPt, diasCurtos)` (veio do `App.tsx`) · `stepsLabel(done, total, isPt)` · `default`.
 **Estado/efeitos relevantes:** nenhum — puramente apresentacional; compõe `RitualPanel`/`RitualRow` (`pixel/RitualPanel.tsx`), `TaskMeta`, `HabitConstancy compact` e `StepRow`. "feitos/total" = devidos hoje + concluídas de hoje (A4): o hábito fora do dia não entra no total, e a tarefa concluída hoje (já em `completedTasks`) continua na lista, riscada e inerte, até a virada. "N/M steps" só com N ≥ 1 (A7).
 **Chamado por:** `src/App.tsx` (`grep -rl "from '.*/DailyRituals'" src`, 20/09/2026).
@@ -2389,7 +2389,7 @@ A TELA do beta fechado, separada do portão para sair do chunk de entrada (`lazy
 ### `src/components/DayGoalsModal.tsx` (15/10/2026, REGISTRO §66)
 **Sync 16/11/2026 (`b0c1e59c..6b7773143`):** aceitar a oferta reduzida vira a TAREFA BÔNUS do dia (rótulo "tarefa bônus", não conclui; `utils/bonusTask.ts`), não mais "conta como feito". **18/11/2026 (§474):** a bufada é a MESMA linha das demais, em negrito e `--sm2-gold-ink`; marcar = aceitar; várias bufadas valem todas.
 **Dono de:** "reafirmar o dia" — o modal CENTRALIZADO (`ModalSheet placement="center"`) com caixas de marcar (a `CheckRow` do kit: rótulo inteiro = alvo de 44, contorno bronze, check turquesa) do que a pessoa JÁ cadastrou e cai hoje (Hábitos / Tarefas). As caixas nascem DESMARCADAS (substitui o "todas marcadas" do 7.3); só o marcado aparece no Hoje. Fechar sem confirmar é permitido (sem cobrança). Apresentacional: quem grava é o `App`.
-**Props principais:** `DayGoalsModalProps` — `candidates: DayPlanCandidate[]` (de `dayPlanCandidates`), `language`, `initiallyPicked?`, `onConfirm(ids, focusIds)`, `onClose()`, `fuse?` (modo **"Hoje"**, 19/10/2026, REGISTRO §111: metas + compromisso num modal só — as TAREFAS marcadas viram o foco do dia, até 3, ontem primeiro por `dayPlanFocusIds`; a oferta reduzida de 5 minutos continua; "Hoje não, obrigado" sempre visível; `plan`, `taskIds`, `onTinyHabit?`, `soulStruggle?`).
+**Props principais:** `DayGoalsModalProps` — `candidates: DayPlanCandidate[]` (de `dayPlanCandidates`), `language`, `initiallyPicked?`, `onConfirm(ids, focusIds, marks?)`, `initialMarks?`, `onClose()`, `fuse?` (modo **"Hoje"**, 19/10/2026, REGISTRO §111: metas + compromisso num modal só — as TAREFAS marcadas viram o foco do dia, até 3, ontem primeiro por `dayPlanFocusIds`; a oferta reduzida de 5 minutos continua; "Hoje não, obrigado" sempre visível; `plan`, `taskIds`, `onTinyHabit?`, `soulStruggle?`, `coach?` — bandeja do sapo e do grilo e tutorial).
 **Exports:** `DayGoalsModal(props)`.
 **Chamado por:** `src/App.tsx` (item `dayGoals` da fila, depois de `catalogOnboarding` e antes de `checkIn`).
 **Régua:** `src/components/DayGoalsModal.render.test.tsx`, `src/utils/dayPlan.test.ts`, `src/components/DailyRituals.dayPlan.render.test.tsx`, `src/utils/dailyReset.dayPlan.test.ts`.
@@ -2504,6 +2504,9 @@ A TELA do beta fechado, separada do portão para sair do chunk de entrada (`lazy
 ### `src/components/mente/ZipGame.tsx`
 **Sync 16/11/2026 (`b0c1e59c..6b7773143`):** "jogar de novo" com a arte do prédio.
 **Dono de:** a tela da Trilha do Pet (minigame da Oficina da Mente, id `zip`); só aplica a regra de `utils/mente/zip.ts`. **Exports:** `ZipGame`.
+
+### `src/components/mente/RedilGame.tsx`
+**Dono de:** a tela do Redil (minigame do Ateliê da Mente, id `redil`, carregado sob demanda); só aplica a regra de `utils/mente/redil.ts`. Bits pagos uma vez no fim da sessão pelo funil do App. Nasce mudo. **Exports:** `RedilGame`.
 
 ### `src/components/play/RogueDungeonPlaceholder.tsx`
 **Dono de:** o ponto de encaixe "em breve" do Calabouço (M3), que a lane M7 troca pelo `RogueDungeon` real. **Exports:** `RogueDungeonPlaceholder({ language })`.
@@ -2893,3 +2896,24 @@ Tela de entrada dos combates (Arena, Calabouço, Fenda Sem Fim, Soul Barrage, Fu
 **Exports:** `SleepBusyPrompt`.
 **Usado por:** `App.tsx` (aberto pelo `handleSleep` quando o Soulmon está numa atividade).
 **Régua:** `src/utils/sleepBusy.test.tsx`.
+
+### `src/components/AgendaSheet.tsx` (06/12/2026, Planejar o dia F1)
+
+**Dono de:** a folha da grade do dia: tocar na faixa cria atividade com a faixa preenchida, sobreposição lado a lado, editar e apagar (este dia = skip, sempre).
+
+### `src/components/dayMarks/DayMarksTray.tsx` (06/12/2026, Sapo e Grilo)
+
+**Dono de:** a bandeja de 2 quadrados de 56px do `DayGoalsModal` com `fuse` (nunca no `mode: 'add'`), o hook `useMarkDrag` (pointer events; toque só arrasta após segurar 150ms) e o `DragGhost`. Alternativa sem arrastar: tocar no quadrado "segura" o sapo/grilo e tocar numa linha marcada aplica.
+**Exports:** `DayMarksTray`, `useMarkDrag`, `DragGhost`.
+**Chamado por:** `src/components/DayGoalsModal.tsx`.
+
+### `src/components/dayMarks/markArt.tsx` (06/12/2026, Sapo e Grilo)
+
+**Dono de:** o ÚNICO ponto da arte e dos textos do sapo e do grilo (`MarkIcon`, `markText`). A arte é PROVISÓRIA (usa a arte das chaves Brejo/Relâmpago) até a P6 entregar os ícones; trocar só aqui.
+**Chamado por:** `DayGoalsModal.tsx`, `DailyRituals.tsx`, `DayMarksTray.tsx`.
+
+### `src/components/GestureCoach.tsx` (06/12/2026, Sapo e Grilo)
+
+**Dono de:** o tutorial de gesto reutilizável: véu a 60% com buracos sobre a origem (`from`) e o destino (`to`), mão em loop de 1,6s (glifo provisório), "Pular" e seta estática com `prefers-reduced-motion`. Não persiste: quem o usa grava a flag (aqui, `grants['coach-sapo-grilo']` via `fuse.coach` do `DayGoalsModal`).
+**Props:** `from`, `to`, `gesture: 'drag' | 'tap'`, `onDone`, `text`.
+**Chamado por:** `src/components/DayGoalsModal.tsx`.

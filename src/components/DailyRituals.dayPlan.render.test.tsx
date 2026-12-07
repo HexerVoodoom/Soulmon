@@ -55,7 +55,7 @@ describe('Hoje com o dia reafirmado', () => {
     const view = dayPlanView({ day: '2026-10-12', offered: [], picked: [], confirmed: true }, ISO, true);
     mount({ view, invite: true, onInvite });
     expect(screen.queryByText('Beber água')).toBeNull();
-    const convite = screen.getByRole('button', { name: 'Montar o meu dia' });
+    const convite = screen.getByRole('button', { name: 'Comprometer-se com o dia' });
     fireEvent.click(convite);
     expect(onInvite).toHaveBeenCalledTimes(1);
   });
@@ -73,8 +73,24 @@ describe('1ª abertura do dia', () => {
     const onInvite = vi.fn();
     const view = dayPlanView({ day: '2026-10-12', offered: [], picked: [], confirmed: true }, ISO, true);
     mount({ view, invite: true, onInvite, startDay: true });
-    expect(screen.queryByRole('button', { name: 'Montar o meu dia' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Comprometer-se com o dia' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Começar o dia' }));
     expect(onInvite).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('Sapo e grilo na linha do Hoje', () => {
+  it('mostra o ícone certo na tarefa e no hábito, com nome acessível; sem marcador, nada', () => {
+    const view = dayPlanView({ day: ISO, offered: ['a1', 't1'], picked: ['a1', 't1'], confirmed: true }, ISO, true);
+    mount({ view, invite: false, marks: { frogId: 't1', cricketId: 'a1' } });
+    const sapo = document.querySelector('[data-ritual-mark="frog"]') as HTMLElement;
+    const grilo = document.querySelector('[data-ritual-mark="cricket"]') as HTMLElement;
+    expect(sapo.getAttribute('aria-label')).toBe('Sapo: a mais difícil, faça primeiro');
+    expect(grilo.getAttribute('aria-label')).toBe('Grilo: leva 2 minutos');
+    expect(sapo.closest('li')!.textContent).toContain('Pagar conta');
+    expect(grilo.closest('li')!.textContent).toContain('Beber água');
+    cleanup();
+    mount({ view, invite: false });
+    expect(document.querySelector('[data-ritual-mark]')).toBeNull();
   });
 });

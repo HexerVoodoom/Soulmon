@@ -665,13 +665,6 @@ export function CreateModal({ isOpen, initialKind = 'habit', presetWeekDays, pre
           {isAtCap ? txt.limitReached : txt.save}
         </button>
       </div>
-      {/* `quiet` + `danger-ink`: o TEXTO de uma ação destrutiva, abaixo e separado do primário. */}
-      {edicao?.onDelete && (
-        <button type="button" onClick={edicao.onDelete}
-          style={{ ...sm2Button('quiet'), width: '100%', marginTop: 8, color: 'var(--sm2-danger-ink)' }}>
-          {tx('Excluir', 'Delete')}
-        </button>
-      )}
       {passoAberto && (
         <p id="sm-create-passo-motivo" ref={motivoRef} tabIndex={-1} data-create-passo-motivo style={{ ...sm2Hint, margin: '8px 0 0', outline: 'none' }}>
           {tx('Salve ou cancele o passo para continuar.', 'Save or cancel the step to continue.')}

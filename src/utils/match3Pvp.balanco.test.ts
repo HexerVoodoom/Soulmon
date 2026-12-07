@@ -36,7 +36,7 @@ describe('balanço PVP x Aventura', () => {
     const adv = taxa(N, i => newCombat(mulberry32(i + 99), ['a', 'b', 'c', 'd', 'e'], 'a', undefined, undefined, { elements: [...M3_TILE_ELEMENTS] }));
     const pvp = taxa(N, i => newPvpCombat(mulberry32(i + 99), [...M3_TILE_ELEMENTS]));
     expect(M3C_PVP_ENEMY_DMG_FACTOR).toBe(1);
-    // Com o bônus de HP do jogador (§488, +120% por decisão do dono em 18/11/2026) o jogador ao acaso vence 58,8% no PVP (N=80; a Aventura segue ~27%). A faixa antiga de 40-47% deixou de valer; faixa atual = medido ±6 pontos.
+    // Bônus de HP do jogador no PVP = +160% (S41, dono 06/12/2026, "PvP mais fácil"; N=120 ao acaso mede 71,7%; esta amostra N=80 fica na faixa 0,64–0,76). A Aventura segue ~27–55%. Antes (+120%) o jogador ao acaso vencia 58,8%.
     expect(pvp).toBeGreaterThanOrEqual(0.64);
     expect(pvp).toBeLessThanOrEqual(0.76);
     expect(adv).toBeGreaterThanOrEqual(0.4);

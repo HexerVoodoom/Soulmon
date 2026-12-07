@@ -33,7 +33,7 @@ export interface LinkableActivity {
   weekDays?: number[];
 }
 
-export type AutoRecurso = 'steps' | 'caderno' | 'foco';
+export type AutoRecurso = 'steps' | 'caderno' | 'foco' | 'agenda';
 
 /** O recurso de uma atividade adotada, ou `undefined`. */
 export const recursoDaAtividade = (a: Pick<LinkableActivity, 'catalogId'>): CatalogResource | undefined => resourceOfCatalogId(a.catalogId);
@@ -43,6 +43,7 @@ export function gatilhoDoRecurso(r: CatalogResource | undefined): AutoRecurso | 
   if (r === 'steps') return 'steps';
   if (r === 'building:forja.caderno') return 'caderno';
   if (r === 'building:forja.oficina') return 'foco';
+  if (r === 'agenda') return 'agenda';
   return null;
 }
 
@@ -90,6 +91,7 @@ export function irLaLabel(recurso: CatalogResource | undefined, language: Langua
   const pt = language === 'pt-BR';
   if (recurso === 'building:forja.caderno') return pt ? 'Ir ao Caderno' : 'Go to the Journal';
   if (recurso === 'building:forja.oficina') return pt ? 'Ir à Oficina do Foco' : 'Go to the Focus Workshop';
+  if (recurso === 'agenda') return pt ? 'Abrir o plano do dia' : 'Open the day plan';
   return null;
 }
 

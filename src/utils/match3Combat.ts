@@ -32,7 +32,9 @@ export const M3C_PVE_ENEMY_HP_FACTOR = 0.5;
 /** HP de cada um dos três inimigos (1→3) do modo desafio do Calabouço (que segue com o time de 3). O último é o mais duro. */
 export const M3C_ENEMY_HP: readonly [number, number, number] = [290, 350, 410].map(h => Math.round(h * M3C_PVE_ENEMY_HP_FACTOR)) as [number, number, number];
 /** AVENTURA (REGISTRO §473): o time ganha um 4º inimigo (o mais duro); os três primeiros são os de sempre. */
-export const M3C_ADVENTURE_ENEMY_HP: readonly number[] = [...M3C_ENEMY_HP, Math.round(470 * M3C_PVE_ENEMY_HP_FACTOR)];
+/** HP-base (antes do fator PVE) do 4º inimigo da Aventura, o mais duro. */
+const M3C_ADVENTURE_LAST_BASE_HP = 470;
+export const M3C_ADVENTURE_ENEMY_HP: readonly number[] = [...M3C_ENEMY_HP, Math.round(M3C_ADVENTURE_LAST_BASE_HP * M3C_PVE_ENEMY_HP_FACTOR)];
 /** Dano por peça limpa (× o multiplicador da cascata). */
 export const M3C_DMG_PER_TILE = 10;
 /**

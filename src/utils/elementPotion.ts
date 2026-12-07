@@ -1,6 +1,6 @@
 /**
  * POÇÃO DE ELEMENTO (30/10/2026) — dono único. No Laboratório (Centro de Evolução) o jogador transforma ESSÊNCIAS em uma poção de um
- * elemento (base ou par). Criar gasta também 1 frasco de alma (30/11/2026). Usar a poção desenha e equipa NA HORA uma forma
+ * elemento (base ou par). Criar uma BÁSICA gasta também 1 frasco de alma (30/11/2026); composta e Neutro NÃO (06/12/2026). Usar a poção desenha e equipa NA HORA uma forma
  * alternativa do estágio atual (`utils/potionForm.ts`).
  *
  * Custos: SÓ aqui (nunca literal em outro arquivo). REGRA DO DONO (08/11/2026, mais barata): base = 100 da própria essência.
@@ -63,8 +63,12 @@ type Inventory = Record<string, number> | undefined;
 
 export const hasFlask = (inventory: Record<string, number> | undefined): boolean => (inventory?.[FLASK_KEY] ?? 0) >= 1;
 
+/** Só a poção BÁSICA (1 elemento base) consome o Frasco de Alma (dono, 06/12/2026). Composta (2–4) e Neutro gastam poções-base + essências, sem frasco. */
+export const needsFlask = (elementId: string): boolean => elementId !== ELEMENTO_NEUTRO_ID && (essenceComposition(elementId)?.length ?? 0) === 1;
+const flaskOk = (elementId: string, inventory: Inventory): boolean => !needsFlask(elementId) || hasFlask(inventory);
+
 export function canAffordPotion(essences: Record<string, number> | undefined, elementId: string, inventory?: Inventory): boolean {
-  if (!hasFlask(inventory)) return false;
+  if (!flaskOk(elementId, inventory)) return false;
   if (elementId === ELEMENTO_NEUTRO_ID) return neutroPlano(essences, inventory) !== null;
   const cost = potionCost(elementId);
   return cost.length > 0
@@ -146,7 +150,7 @@ export function potionRecipe(id: string, essences: Record<string, number> | unde
   const ess = potionCost(id).map(c => ({ id: c.id, have: essences?.[c.id] ?? 0, need: c.qty }));
   const pots = potionIngredients(id).map(c => ({ id: c.id, have: inventory?.[potionKey(c.id)] ?? 0, need: c.qty }));
   const enoughEssences = ess.length > 0 && ess.every(r => r.have >= r.need);
-  return { id, essences: ess, potions: pots, enoughEssences, canCraft: enoughEssences && hasFlask(inventory) && pots.every(r => r.have >= r.need) };
+  return { id, essences: ess, potions: pots, enoughEssences, canCraft: enoughEssences && flaskOk(id, inventory) && pots.every(r => r.have >= r.need) };
 }
 
 /**
@@ -182,8 +186,10 @@ export function craftPotion<T extends PotionState>(prev: T, elementId: string): 
     inv[pk] = (inv[pk] ?? 0) - i.qty;
     if (inv[pk] <= 0) delete inv[pk];
   }
-  inv[FLASK_KEY] -= 1;
-  if (inv[FLASK_KEY] <= 0) delete inv[FLASK_KEY];
+  if (needsFlask(elementId)) {
+    inv[FLASK_KEY] -= 1;
+    if (inv[FLASK_KEY] <= 0) delete inv[FLASK_KEY];
+  }
   const k = potionKey(elementId);
   return { ...gasto, foodInventory: { ...inv, [k]: (inv[k] ?? 0) + 1 } };
 }
