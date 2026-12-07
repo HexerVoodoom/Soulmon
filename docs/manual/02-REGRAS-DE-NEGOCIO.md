@@ -5593,7 +5593,7 @@ original) e [`docs/PLANO-GUILDA.md`](../PLANO-GUILDA.md) (o que o superou);
 - **⚰️ "grupo sem check-in por 4 semanas é apagado"** (`PLANO-COOP.md` §3.4) — nunca foi
   implementado; vale só o `COOP_TTL`, e com Bosque plantado nem ele.
 - **Nome do clã**: ⚰️ D-1 (só `replace/trim/slice`) — hoje `sanitizarNomeDeGuilda`
-  (NFKC, sem `@`, sem contato/URL/rede social, passa por `minimizeForAi`).
+  (NFKC, sem `@`, sem contato/URL/rede social, passa por `minimizeForAi` e, desde D-13 em 07/12/2026, pelo filtro de palavrão `temPalavrao`; o mesmo vale para o apelido).
 
 **O que NÃO faz.** Não mostra quanto cada membro fez. Não manda push de cobrança
 (`guild.semPush.contract.test.js` trava: o Clã nunca notifica). Não paga
