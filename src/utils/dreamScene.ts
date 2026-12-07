@@ -1,7 +1,7 @@
 /**
  * A CENA DO SONHO (S47, 06/12/2026) — dono único da arte e da escolha do item. Mesma geometria do Passeio (`utils/strollScene.ts`:
  * panorama 2:1, chão em 80%, o Soulmon em 25% e a vaga do achado em 75%); a arte vem da P6 em `src/assets/dream/cena-sonho-*.webp`.
- * O ITEM não tem arte nova: é o sonho da noite na coleção (Laboratório > Perfil > Arquivo, `DREAM_CATALOG`), pelo emoji dele.
+ * O ITEM não tem arte nova: é o sonho da noite na coleção (Laboratório > Perfil > Arquivo, `DREAM_CATALOG`), pela arte do card (`DREAM_ART`), com o emoji só de reserva.
  */
 import { DREAM_CATALOG, type Dream, type RestState } from './restWindow';
 import { hashDayKey } from './nightmares';

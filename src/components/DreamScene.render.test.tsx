@@ -5,12 +5,14 @@ import { render, screen, fireEvent, cleanup, act } from '@testing-library/react'
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { DreamScene } from './DreamScene';
+import { setTxLanguage } from '../utils/i18n';
 import { DREAM_CATALOG, createRestState, collectDream } from '../utils/restWindow';
 import { dreamOfNight, dreamSceneArt } from '../utils/dreamScene';
 
-afterEach(() => { cleanup(); vi.useRealTimers(); });
+afterEach(() => { cleanup(); vi.useRealTimers(); setTxLanguage('en-US'); });
 const dream = DREAM_CATALOG[0];
 const montar = (language: 'pt-BR' | 'en-US', onClaim = vi.fn()) => {
+  setTxLanguage(language);
   render(<DreamScene petSprite="x.png" dream={dream} honor={3} seed={1} language={language} onClaim={onClaim} />);
   return onClaim;
 };
@@ -98,5 +100,11 @@ describe('DreamScene — item e cenário por sonho', () => {
   it('cenário próprio do sonho se existir; sem ele, cai nas genéricas pela semente', () => {
     expect(dreamSceneArt(3, 'dream-sem-arte-ainda')).toBe(dreamSceneArt(3));
     expect(dreamSceneArt(3, null)).toBe(dreamSceneArt(3));
+  });
+  it('× e Escape saem a qualquer momento pelo mesmo onClaim', () => {
+    const onClaim = montar('en-US');
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(onClaim).toHaveBeenCalledTimes(2);
   });
 });
