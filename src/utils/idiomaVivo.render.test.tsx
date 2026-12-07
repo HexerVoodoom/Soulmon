@@ -47,7 +47,7 @@ describe('mapeamento do aparelho', () => {
     setExtraLookup(null); delete document.documentElement.dataset.locale;
     await carregarIdiomaExtra('', false, null, lista, ['es-MX'], true);
     expect(document.documentElement.dataset.locale).toBeUndefined();
-    await carregarIdiomaExtra('', false, null, IDIOMAS, ['es-MX'], false);
+    await carregarIdiomaExtra('', false, null, IDIOMAS.map(i => ({ ...i, habilitado: false })), ['es-MX'], false);
     expect(document.documentElement.dataset.locale).toBeUndefined();
     await carregarIdiomaExtra('', false, null, lista, ['es-MX'], false);
     expect(document.documentElement.dataset.locale).toBe('es-419');

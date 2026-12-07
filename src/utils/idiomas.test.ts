@@ -6,14 +6,16 @@ import { IDIOMAS, idiomasHabilitados, sugerirIdioma, type IdiomaExtra } from './
 import es from '../locales/es-419.json';
 
 const lista: IdiomaExtra[] = IDIOMAS.map(i => ({ ...i, habilitado: i.codigo === 'es-419' }));
+const LIGADOS = ['es-419', 'ja-JP', 'zh-Hans', 'zh-Hant', 'ru'];
+const desligados: IdiomaExtra[] = IDIOMAS.map(i => ({ ...i, habilitado: false }));
 
 beforeEach(() => { localStorage.clear(); setExtraLookup(null); delete document.documentElement.dataset.locale; });
 afterEach(() => { setExtraLookup(null); setTxLanguage('en-US'); vi.restoreAllMocks(); });
 
 describe('registro de idiomas', () => {
-  it('em produção todos desabilitados; es-419 chama Español', () => {
-    expect(IDIOMAS.filter(i => i.habilitado)).toEqual([]);
-    expect(idiomasHabilitados()).toEqual([]);
+  it('em produção es-419, ja, zh-Hans, zh-Hant e ru ligados; es-419 chama Español', () => {
+    expect(IDIOMAS.filter(i => i.habilitado).map(i => i.codigo)).toEqual(LIGADOS);
+    expect(idiomasHabilitados().map(i => i.codigo)).toEqual(LIGADOS);
     expect(IDIOMAS.find(i => i.codigo === 'es-419')).toMatchObject({ nome: 'Español', htmlLang: 'es-419' });
     expect(IDIOMAS.map(i => i.codigo)).toEqual(['es-419', 'ja-JP', 'zh-Hans', 'zh-Hant', 'ru', 'fr-FR', 'ko-KR', 'de-DE']);
   });
@@ -23,7 +25,7 @@ describe('registro de idiomas', () => {
     expect(v.filter(x => typeof x !== 'string' || !x.trim())).toEqual([]);
   });
   it('detecção só sugere habilitado e nunca a quem já escolheu', () => {
-    expect(sugerirIdioma(['es-MX', 'en'], idiomasHabilitados(), null)).toBeNull();
+    expect(sugerirIdioma(['es-MX', 'en'], idiomasHabilitados(), null)?.codigo).toBe('es-419');
     expect(sugerirIdioma(['es-MX', 'en'], idiomasHabilitados('es-419'), null)?.codigo).toBe('es-419');
     expect(sugerirIdioma(['es-MX'], idiomasHabilitados('es-419'), 'es-419')).toBeNull();
     expect(sugerirIdioma(['pt-BR'], idiomasHabilitados('es-419'), null)).toBeNull();
@@ -39,7 +41,7 @@ describe('carregarIdiomaExtra', () => {
     expect(document.documentElement.dataset.locale).toBeUndefined();
   });
   it('escolha de idioma desabilitado é ignorada (produção)', async () => {
-    await carregarIdiomaExtra('', false, 'es-419', IDIOMAS);
+    await carregarIdiomaExtra('', false, 'es-419', desligados);
     expect(tx('Salvar', 'Save')).toBe('Save');
   });
   it('habilitado e escolhido: instala dicionário, lang e dataset; chave ausente cai no EN', async () => {
@@ -64,9 +66,9 @@ describe('carregarIdiomaExtra', () => {
     expect(warn).not.toHaveBeenCalled();
   });
   it('?locale força idioma desabilitado só quando liberado', async () => {
-    await carregarIdiomaExtra('?locale=es-419', false, null, IDIOMAS);
+    await carregarIdiomaExtra('?locale=es-419', false, null, desligados);
     expect(document.documentElement.dataset.locale).toBeUndefined();
-    await carregarIdiomaExtra('?locale=es-419', true, null, IDIOMAS);
+    await carregarIdiomaExtra('?locale=es-419', true, null, desligados);
     expect(document.documentElement.dataset.locale).toBe('es-419');
   });
 });

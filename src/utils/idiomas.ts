@@ -3,13 +3,13 @@ import { readLocal, removeLocal, writeLocal } from './safeStorage';
 
 export interface IdiomaExtra { codigo: string; nome: string; habilitado: boolean; htmlLang: string }
 
-/** Lista única dos idiomas além de PT/EN. Só `habilitado: true` aparece no seletor e na detecção (hoje nenhum, em produção). */
+/** Lista única dos idiomas além de PT/EN. Só `habilitado: true` aparece no seletor e na detecção (es-419, ja-JP, zh-Hans, zh-Hant e ru ligados em 07/12/2026). */
 export const IDIOMAS: IdiomaExtra[] = [
-  { codigo: 'es-419', nome: 'Español', habilitado: false, htmlLang: 'es-419' },
-  { codigo: 'ja-JP', nome: '日本語', habilitado: false, htmlLang: 'ja-JP' },
-  { codigo: 'zh-Hans', nome: '简体中文', habilitado: false, htmlLang: 'zh-Hans' },
-  { codigo: 'zh-Hant', nome: '繁體中文', habilitado: false, htmlLang: 'zh-Hant' },
-  { codigo: 'ru', nome: 'Русский', habilitado: false, htmlLang: 'ru' },
+  { codigo: 'es-419', nome: 'Español', habilitado: true, htmlLang: 'es-419' },
+  { codigo: 'ja-JP', nome: '日本語', habilitado: true, htmlLang: 'ja-JP' },
+  { codigo: 'zh-Hans', nome: '简体中文', habilitado: true, htmlLang: 'zh-Hans' },
+  { codigo: 'zh-Hant', nome: '繁體中文', habilitado: true, htmlLang: 'zh-Hant' },
+  { codigo: 'ru', nome: 'Русский', habilitado: true, htmlLang: 'ru' },
   { codigo: 'fr-FR', nome: 'Français', habilitado: false, htmlLang: 'fr-FR' },
   { codigo: 'ko-KR', nome: '한국어', habilitado: false, htmlLang: 'ko-KR' },
   { codigo: 'de-DE', nome: 'Deutsch', habilitado: false, htmlLang: 'de-DE' },
