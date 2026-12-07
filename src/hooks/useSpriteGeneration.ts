@@ -23,7 +23,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { creatureFormId } from '../utils/oracle/base';
 import type { CreatureStage } from '../utils/oracle';
-import { requestSprite, SpriteGenError } from '../utils/spriteGen';
+import { requestSprite, SpriteGenError, sinalComTeto } from '../utils/spriteGen';
 import { runSpriteBatch } from '../utils/spriteRunner';
 import { contaComoFalhaDoCristal, cristalPodeTentar } from '../utils/evolutionCrystal';
 import {
@@ -82,6 +82,8 @@ export interface UseSpriteGenerationArgs {
    * e devolve QUANDO a próxima tentativa é permitida (epoch ms); o hook reavalia nesse momento.
    */
   onCrystalFailure?: (formId: string, kind: string) => number;
+  /** A forma-destino do cristal chegou (apaga o relato de falha do protocolo interno). */
+  onCrystalSuccess?: (formId: string) => void;
   /** Epoch ms antes do qual a forma do cristal NÃO deve ser pedida de novo (persistido no cristal). */
   crystalRetryAt?: number;
 }
@@ -107,6 +109,9 @@ export interface SpriteGenerationStatus {
    */
   potion: (formKey: string, stage: CreatureStage, referencia?: string) => Promise<{ entry: SpriteEntry } | { reason: string }>;
 }
+
+/** Teto da espera da cena da poção: passado isto a cena fecha com o aviso sem culpa e a poção fica (o cristal da evolução nunca pode ficar pendurado). */
+export const POCAO_TIMEOUT_MS = 7 * 60_000;
 
 export function useSpriteGeneration(args: UseSpriteGenerationArgs): SpriteGenerationStatus {
   const { trigger, library, updateLibrary, stages, dayKey, busy, enabled, newborn, crystalRetryAt } = args;
@@ -210,6 +215,7 @@ export function useSpriteGeneration(args: UseSpriteGenerationArgs): SpriteGenera
           // arte chega — antes só zerava no fim do lote inteiro e o nó ficava
           // "carregando" com o sprite já pronto.
           setGenerating(prev => prev.filter(id => id !== formId));
+          if (cristalDe && formId === cristalDe) argsRef.current.onCrystalSuccess?.(formId);
           // A troca do rosto da forma ATUAL é sempre do jogador (§2.3.1) —
           // exceto no nascimento, onde ainda não há história a proteger.
           const éAtual = formId === argsRef.current.trigger.evolutionStage;
@@ -295,18 +301,20 @@ export function useSpriteGeneration(args: UseSpriteGenerationArgs): SpriteGenera
 
   const potion = useCallback(async (formKey: string, stage: CreatureStage, referencia?: string) => {
     if (running.current) return { reason: 'busy' };
+    const limite = sinalComTeto(POCAO_TIMEOUT_MS);
     running.current = true;
     setGenerating([formKey]);
     try {
       const { image, provider } = await requestSprite(stage.imagePrompt, {
-        promptFallback: stage.imagePromptFallback, formId: formKey, referenceImageUrls: referencia ? [referencia] : undefined, pocao: true,
+        promptFallback: stage.imagePromptFallback, formId: formKey, referenceImageUrls: referencia ? [referencia] : undefined, pocao: true, signal: limite.signal,
       });
       return { entry: { url: image, formId: formKey, provider, at: Date.now() } };
     } catch (err) {
-      const reason = err instanceof SpriteGenError ? err.reason : 'error';
+      const reason = limite.estourou() ? 'timeout' : err instanceof SpriteGenError ? err.reason : 'error';
       if (reason === 'form-cap' || reason === 'lifetime-cap') updateLibrary(prev => recordFailure(prev, formKey, reason));
       return { reason };
     } finally {
+      limite.limpar();
       running.current = false;
       setGenerating([]);
       setReavaliar(n => n + 1);
