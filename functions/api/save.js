@@ -44,6 +44,7 @@ import { normalizeAgenda } from './_agenda.js';
 import { sanitizeCoachSeen } from './_coachSeen.js';
 import { sanitizeAreaIntrosSeen } from './_areaIntros.js';
 import { sanitizeNightmares } from './_nightmares.js';
+import { clampDiaAtipico } from './_diaAtipico.js';
 import { sanitizeFichaJornada, enforceImmutableFicha } from './_fichaJornada.js';
 import { enforceImmutableElementoJornada } from './_elementoJornada.js';
 import { enforceFunTickets } from './_funTickets.js';
@@ -627,6 +628,8 @@ async function onRequestBruto({ request, env }) {
     // Pesadelos (15/10/2026): `fought` so strings, ciclo do sonho bom (`lurkDays` <= 6, `goodDream` booleano, `goodDreams` 0..9999).
     // Espelho de `sanitizeNightmareState` (cliente); nunca recusa o save.
     if ('nightmares' in state) state.nightmares = sanitizeNightmares(state.nightmares);
+    // Dia atípico (SPEC-v5 §4.4): só a forma e os limites (2/semana, 1 `poupou`/mês), derivados da lista; nunca recusa o save.
+    if ('diaAtipico' in state) state.diaAtipico = clampDiaAtipico(state.diaAtipico, Date.now());
     // "Gerar de novo" (rodada 5): `spriteLibrary.regenUsed` e so ESPELHO de tela do mes ja usado por forma (o autoritativo e o `ent.aiRegen`,
     // `_spriteRegen.js`); aqui so a FORMA: formas validas -> `AAAA-MM`, o resto some. Espelho de `sanitizeRegenUsed` (cliente). Nunca recusa o save.
     const acervoSprites = state.spriteLibrary;
