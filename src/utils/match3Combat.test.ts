@@ -1,6 +1,6 @@
 /**
  * ELEMENTAL FUSION COMO COMBATE — a regra pura (D-03…D-07, 18/10/2026): dano por elemento, só no inimigo ativo, turnos alternados, placar que vira
- * Bits e o balanço (uma partida típica de ~15–25 jogadas, por simulação com as funções REAIS).
+ * Bits e o balanço (uma partida típica de ~5–13 jogadas, por simulação com as funções REAIS).
  */
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
@@ -10,7 +10,7 @@ import {
   type Board, type Step,
 } from './match3';
 import {
-  M3C_DEFEAT_BONUS, M3C_DMG_PER_TILE, M3C_ENEMY_HP, M3C_MAX_TURNS, M3C_PLAYER_HP,
+  M3C_DEFEAT_BONUS, M3C_DMG_PER_TILE, M3C_ENEMY_HP, M3C_MAX_TURNS, M3C_PLAYER_HP, M3C_PVE_PLAYER_HP,
   M3_HINTS_PER_GAME, M3_HINT_PRICE_BITS, hintAction, M3C_ENEMY_DMG_FACTOR, M3C_MAX_STREAK, m3BoardAdvantage, m3ElementMult, applyEnemySteps, applyPlayerSteps, chooseMove, combatScore, enemyPhase, grantsExtraTurn, newCombat, playTurn, type M3Combat,
 } from './match3Combat';
 import { mulberry32 } from './combate/rng';
@@ -94,8 +94,8 @@ describe('D-06/D-83: turnos alternados — o inimigo da frente MEXE as peças de
     expect(ex.enemyMoves.length).toBeGreaterThanOrEqual(1);
     expect(ex.state.log[0].by).toBe('player');
     expect(ex.state.log.slice(1).every(e => e.by === 'enemy' && e.target === 'player')).toBe(true);
-    expect(ex.state.player.hp).toBeLessThan(M3C_PLAYER_HP);
-    expect(ex.state.taken).toBe(M3C_PLAYER_HP - ex.state.player.hp);
+    expect(ex.state.player.hp).toBeLessThan(M3C_PVE_PLAYER_HP);
+    expect(ex.state.taken).toBe(M3C_PVE_PLAYER_HP - ex.state.player.hp);
     expect(ex.state.turns).toBe(1);
   });
   it('troca válida que NÃO pontua também gasta o turno: o inimigo joga', () => {
@@ -253,11 +253,11 @@ describe('D-07: placar, fim e recompensa derivam do combate', () => {
     }
     return c;
   }
-  it('balanço: o jogador típico leva ~15–25 jogadas (mediana), vence quase sempre e o placar paga dentro do teto', () => {
+  it('balanço: o jogador típico leva ~8–15 jogadas (mediana; PVE encurtado em 06/12/2026, HP inimigo ×0,5), vence quase sempre e o placar paga dentro do teto', () => {
     const ps = Array.from({ length: 21 }, (_, i) => partida(i + 1, true));
     const turnos = ps.map(p => p.turns).sort((a, b) => a - b);
-    expect(turnos[10]).toBeGreaterThanOrEqual(14); // D-83: o inimigo agora joga a melhor troca
-    expect(turnos[10]).toBeLessThanOrEqual(25);
+    expect(turnos[10]).toBeGreaterThanOrEqual(5); // PVE encurtado (S41b): medido 9
+    expect(turnos[10]).toBeLessThanOrEqual(13);
     expect(ps.filter(p => p.outcome === 'win').length).toBeGreaterThanOrEqual(14); // D-83: o inimigo agora joga a melhor troca
     expect(ps.every(p => p.outcome !== 'playing' && p.turns < M3C_MAX_TURNS)).toBe(true);
     for (const p of ps) { expect(combatScore(p)).toBeGreaterThanOrEqual(0); expect(match3Bits(combatScore(p))).toBeLessThanOrEqual(M3_MAX_BITS); }
@@ -267,7 +267,7 @@ describe('D-07: placar, fim e recompensa derivam do combate', () => {
     const tip = med(Array.from({ length: 11 }, (_, i) => partida(i + 1, true).turns));
     const exp = med(Array.from({ length: 11 }, (_, i) => partida(i + 1, false).turns));
     expect(exp).toBeLessThan(tip);
-    expect(exp).toBeGreaterThanOrEqual(8);
+    expect(exp).toBeGreaterThanOrEqual(3);
   });
 });
 

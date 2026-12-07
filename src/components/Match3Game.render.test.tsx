@@ -10,8 +10,9 @@ import { screen, fireEvent, act, cleanup } from '@testing-library/react';
 import { renderWithCss } from '../test/renderEnv';
 import { Match3Game, TURN_BANNER_DELAY_MS } from './Match3Game';
 import { M3_COLS, M3_MAX_BITS, M3_ROWS, match3Bits, newRound, trySwap, validMoves, type Board, type Pos, type Rng } from '../utils/match3';
-import { M3_HINTS_PER_GAME, M3_HINT_PRICE_BITS, M3C_ENEMY_HP, M3C_PLAYER_HP, chooseMove, combatScore, newCombat, playTurn, type M3Combat } from '../utils/match3Combat';
+import { M3_HINTS_PER_GAME, M3_HINT_PRICE_BITS, M3C_ENEMY_HP, M3C_PVE_PLAYER_HP, chooseMove, combatScore, newCombat, playTurn, type M3Combat } from '../utils/match3Combat';
 import { mulberry32 } from '../utils/combate/rng';
+import { mixedElementsForSeed } from '../utils/match3Pvp';
 import { DUNGEON_LINE_SPRITES } from '../utils/sprites';
 import { STORAGE_KEYS } from '../utils/storageKeys';
 
@@ -59,7 +60,7 @@ function montar(over: { language?: 'pt-BR' | 'en-US'; onEarn?: (n: number) => vo
 /** A mesma rodada, jogada pela conta pura (tabuleiro + combate com os MESMOS rngs da tela), para prever o que a tela deve mostrar. */
 function previsao(n: number): { moves: Array<{ a: Pos; b: Pos }>; total: number; boards: Board[]; combates: M3Combat[] } {
   const { board, rng } = newRound(SEED);
-  let c = newCombat(mulberry32(SEED + 99), Object.keys(DUNGEON_LINE_SPRITES), undefined);
+  let c = newCombat(mulberry32(SEED + 99), Object.keys(DUNGEON_LINE_SPRITES), undefined, undefined, undefined, { elements: mixedElementsForSeed(SEED) });
   let b = board;
   let streak = 1;
   const moves: Array<{ a: Pos; b: Pos }> = [];
@@ -193,13 +194,14 @@ describe('jogar', () => {
 /** Joga na tela a partida inteira prevista pela conta pura (a rodada acaba quando um lado cai). */
 async function jogarTudo(p: ReturnType<typeof previsao>) {
   for (let i = 0; i < p.moves.length; i++) await jogarEscolhido(p.moves[i]);
+  await avancar(10_000); // o fim da rodada (banner + resultado) entra depois da última cascata
 }
 
 describe('a rodada', () => {
   it('a rodada acaba quando um lado cai (não por limite de movimentos), paga UMA vez o que o placar diz e mostra o resultado (EN)', async () => {
     const onEarn = vi.fn();
     montar({ onEarn });
-    const p = previsao(60);
+    const p = previsao(300);
     const final = p.combates[p.combates.length - 1];
     expect(final.outcome).not.toBe('playing');
     expect(p.moves.length).toBeGreaterThan(5);
@@ -224,7 +226,7 @@ describe('a rodada', () => {
   it('D-07: o valor pago sai SÓ do placar do combate (dano causado − recebido + bônus), com o teto de Bits', async () => {
     const onEarn = vi.fn();
     montar({ onEarn });
-    const p = previsao(60);
+    const p = previsao(300);
     const c = p.combates[p.combates.length - 1];
     expect(p.total).toBe(Math.max(0, c.dealt - c.taken + c.defeated * 100));
     await jogarTudo(p);
@@ -235,7 +237,7 @@ describe('a rodada', () => {
 
   it('em PT-BR o resultado é em português', async () => {
     montar({ language: 'pt-BR' });
-    const p = previsao(60);
+    const p = previsao(300);
     await jogarTudo(p);
     expect(document.querySelector('[data-m3-end] [data-result-final]')!.textContent).toBe(String(p.total));
     expect(screen.getByRole('button', { name: 'De novo' })).toBeTruthy();
@@ -245,12 +247,12 @@ describe('a rodada', () => {
 
   it('"De novo" começa outra rodada (turno 0, placar 0, HP cheio) e o recorde fica', async () => {
     montar();
-    const p = previsao(60);
+    const p = previsao(300);
     await jogarTudo(p);
     fireEvent.click(document.querySelector('[data-m3-again]')!);
     expect(num('data-m3-turn')).toBe(0);
     expect(num('data-m3-score')).toBe(0);
-    expect(Number(document.querySelector('[data-m3-player]')!.getAttribute('data-m3-hp'))).toBe(M3C_PLAYER_HP);
+    expect(Number(document.querySelector('[data-m3-player]')!.getAttribute('data-m3-hp'))).toBe(M3C_PVE_PLAYER_HP);
     expect(document.querySelector('[data-m3-end]')).toBeNull();
     expect(localStorage.getItem(STORAGE_KEYS.MATCH3_BEST)).toBe(String(p.total));
   });
@@ -274,7 +276,7 @@ describe('D-06: turnos alternados na tela', () => {
     await jogarEscolhido(p.moves[0]);
     const c1 = p.combates[1];
     expect(Number(document.querySelector('[data-m3-player]')!.getAttribute('data-m3-hp'))).toBe(c1.player.hp);
-    expect(c1.player.hp).toBeLessThan(M3C_PLAYER_HP);
+    expect(c1.player.hp).toBeLessThan(M3C_PVE_PLAYER_HP);
     expect(Number(document.querySelector('[data-m3-enemy="1"]')!.getAttribute('data-m3-hp'))).toBe(c1.enemies[0].hp);
     expect(Number(document.querySelector('[data-m3-enemy="2"]')!.getAttribute('data-m3-hp'))).toBe(M3C_ENEMY_HP[1]);
     const aviso = document.querySelector('[data-m3-note]')!.textContent ?? '';
@@ -308,7 +310,7 @@ describe('D-04: a arena', () => {
 
   it('o inimigo ativo muda quando o 1º cai (a marca vai para o 2º)', async () => {
     montar();
-    const p = previsao(60);
+    const p = previsao(300);
     const i = p.combates.findIndex(c => c.active === 1);
     expect(i).toBeGreaterThan(0);
     for (let k = 0; k < i; k++) await jogarEscolhido(p.moves[k]);
