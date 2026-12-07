@@ -58,3 +58,29 @@ describe('cristal em espera', () => {
     expect(requestSprite).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('cristal: falhas que antes não contavam', () => {
+  it('202 pending que esgota as tentativas conta como falha do cristal', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    try {
+      const onCrystalFailure = vi.fn(() => Date.now() + 600_000);
+      requestSprite.mockRejectedValue(new SpriteGenError('pending', 202, 'pending'));
+      montar({ onCrystalFailure });
+      for (let i = 0; i < 40 && onCrystalFailure.mock.calls.length === 0; i++) await vi.advanceTimersByTimeAsync(60_000);
+      expect(onCrystalFailure).toHaveBeenCalledWith('champion-power', 'pending');
+    } finally { vi.useRealTimers(); }
+  });
+  it('forma do cristal sem prompt (lista de alvos vazia) conta como falha do cristal', async () => {
+    const onCrystalFailure = vi.fn(() => Date.now() + 600_000);
+    renderHook(() => useSpriteGeneration({
+      trigger: {
+        evolutionStage: 'rookie', currentBranch: 'harmony', unlockedEvolutions: ['rookie'], evolutionPoints: 999,
+        points: { power: 5, harmony: 0, benevolence: 0 }, reading: { tied: false } as never,
+        crystalFormId: 'champion-power', currentKey: 'rookie',
+      },
+      library: lib, updateLibrary: () => {}, stages: [stages[0]], dayKey: '2026-12-06', busy: false, enabled: true, onCrystalFailure,
+    }));
+    await waitFor(() => expect(onCrystalFailure).toHaveBeenCalledWith('champion-power', 'sem-prompt'));
+    expect(requestSprite).not.toHaveBeenCalled();
+  });
+});
