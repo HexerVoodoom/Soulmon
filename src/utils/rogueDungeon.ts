@@ -120,7 +120,7 @@ export const markPaid = (r: RogueRun): RogueRun => (r.paid ? r : { ...r, paid: t
 // ── Combate: o núcleo v3 existente, 1 luta (mesma montagem de `playSequence`) ────────────────────────────────────────
 
 export interface RogueFoeRef { floor: number; slot: number }
-/** Força do inimigo pelo andar/passo: o slot da escada sobe com o andar e com o chefe (8º), e cada andar soma golpes. */
+/** Força do inimigo pelo andar/passo: o slot da escada sobe com o andar e com o chefe (5º passo do andar), e cada andar soma golpes. */
 export function foeRefFor(step: number): RogueFoeRef {
   const f = floorOf(step);
   const k = stepInFloor(step);

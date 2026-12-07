@@ -69,7 +69,7 @@ describe('RogueDungeon', () => {
     const paths = container.querySelectorAll('[data-rogue-path]');
     expect(paths).toHaveLength(1);
     expect(paths[0].getAttribute('data-rogue-path')).toBe('combat');
-    expect(container.textContent).toContain('Combate');
+    expect(container.textContent).toContain('Chefe');
   });
   it('N7: o Calabouço é um MAPA com os 3 andares como nós e a trilha em SVG; o nó atual leva o Soulmon', () => {
     const saved: RogueRun = { ...emptyRun(D), step: 9 };
@@ -99,6 +99,7 @@ describe('RogueDungeon', () => {
     const b = render(<RogueDungeon language="en-US" todayKey="2026-10-26" saved={saved} onChange={() => {}} combatant={combatant} />);
     expect(b.container.querySelectorAll('[data-rogue-bonus]')).toHaveLength(0);
     expect(b.container.querySelectorAll('[data-rogue-path]')).toHaveLength(3);
+    expect(b.container.querySelector('[data-rogue-path="combat"]')).toBeNull(); // passos 1-4: só puzzle/minigame/mente, nunca combate
   });
   it('fim da incursão paga Bits uma vez e marca pago', () => {
     const onEarn = vi.fn();
