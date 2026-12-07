@@ -654,6 +654,10 @@ Anexos factuais (**registro**, cada um é a foto do código no dia): [plano-melh
 | [design/PROTOCOLO-FALHA-GERACAO.md](../design/PROTOCOLO-FALHA-GERACAO.md) | protocolo interno de falha de geração do cristal (02/12/2026, aprovado 06/12): relato `POST /api/gen-fail`, KV, painel `/gm/falhas`, alerta push; REGISTRO §P5-GEN-FAIL | decisão | `p5` |
 | [design/ARTE-MOLDURAS-REDONDAS-P6.md](../design/ARTE-MOLDURAS-REDONDAS-P6.md) | especificação de arte (29/11/2026) das molduras redondas de avatar: caminhos, canvas 256, abertura circular 176, lista de ids | spec | arte final P6 (30/11/2026) |
 | [design/POCAO-ELEMENTAL-CENA.md](../design/POCAO-ELEMENTAL-CENA.md) | poção elemental: pop-up de confirmação e cena de cristal/evolução (espera da arte, falha, reduced-motion) | spec | pedido do dono 02/12/2026 |
+| [design/habitos/SPEC-v4.md](../design/habitos/SPEC-v4.md) | spec (06/12/2026) do redesenho de hábitos/tarefas: pop-ups no padrão center, convite de nível, campos do diário (PR1–PR3) | spec | vivo |
+| [design/habitos/COPY-v2.md](../design/habitos/COPY-v2.md) | textos PT/EN da spec v4 (chaves leve.*, limite.*, excluir.*) | spec | vivo |
+| [design/habitos/CRITICA-R2.md](../design/habitos/CRITICA-R2.md) | crítica da rodada 2 da spec de hábitos | registro | registro |
+| [design/habitos/PARECER-COMPORTAMENTO-R2.md](../design/habitos/PARECER-COMPORTAMENTO-R2.md) | parecer de comportamento da rodada 2 (por que o convite não pode pressionar) | pesquisa | registro |
 | [design/SKINS-HOME.md](../design/SKINS-HOME.md) | spec (02/12/2026) das skins da Home: registro, obtenção mista, persistência, carga sob demanda, lista de peças para a P6 | spec | proposta |
 | [design/SONHOS-TELA-CHEIA.md](../design/SONHOS-TELA-CHEIA.md) | spec (06/12/2026) do sonho em tela cheia e da escolha sonho/pesadelo por semente (S47, S48), arte necessária e decisões abertas | spec | proposta |
 | [design/ARTE-NATAL.md](../design/ARTE-NATAL.md) | arte do Natal (§P3-NATAL), nomes e origem | spec | final (01/12/2026) |

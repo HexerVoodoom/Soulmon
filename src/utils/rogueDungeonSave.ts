@@ -9,8 +9,7 @@
 export const ROGUE_FLOORS = 3;
 export const ROGUE_PER_FLOOR = 5;
 export const ROGUE_MAX_STEPS = ROGUE_FLOORS * ROGUE_PER_FLOOR; // 15
-export const ROGUE_COMBAT_EVERY = 3; // combate obrigatório no 3º desafio do andar e no último (5º)
-/** Desafios do andar a partir do índice (0-based) em que o inimigo sobe 1 "andar de golpes" e 1 slot (era `k >= 4` com 8 por andar). */
+/** Índice (0-based) do desafio a partir do qual o inimigo sobe 1 "andar de golpes" e 1 slot; só o chefe (último passo) luta, então vale para ele e para a escala do slot (era `k >= 4` com 8 por andar). */
 export const ROGUE_LATE_FROM = 3;
 /** Estrutura ANTERIOR (3×8): só para migrar saves antigos e para o valor por vitória; nunca para jogar. */
 export const ROGUE_LEGACY_STEPS = 24;
@@ -28,10 +27,10 @@ export const BONUS_KINDS: readonly BonusKind[] = ['power', 'vigor', 'heal'];
 /** Cada `power` = +6% ATK, cada `vigor` = +10% HP, cada `heal` = escudo de 15% do HP no próximo combate. */
 /**
  * ESCALA DO INIMIGO nas lutas SEGUIDAS do Calabouço (dono, 28/10/2026: "batalhas fáceis, principalmente as seguidas"): além do andar,
- * o inimigo ganha +1 "andar de golpes" (`dungeonFoe`) a cada `stepsPerFloor` passos da incursão (0 = sem escala, o desenho anterior) e
+ * o inimigo ganha +1 "andar de golpes" (`dungeonFoe`) a cada `stepsPerFloor` passos da incursão (0 = sem escala; hoje 1 = +1 a cada passo, e como só o chefe luta isso vira +1 por andar-chefe já contado em `step`) e
  * `flat` andares fixos. Dono único; medido por `winrateModos.sim.test.ts` (meta: ~60-70% de incursões completas).
  */
-export const ROGUE_FOE_RAMP = { stepsPerFloor: 1.75, flat: 2 } as const; // §457: recalibrada p/ 3×5 (completas 66,5%; eram 70,5% em 3×8; faixa do dono 60-75%)
+export const ROGUE_FOE_RAMP = { stepsPerFloor: 1, flat: 2 } as const; // S38b (06/12/2026): combate só nos 3 chefes; recalibrada de 1,75 para 1 (completas 68,5% por simulação; sem recalibrar dava 100%; faixa do dono 60-75%)
 
 /** §457: cada escolha vale 1,6× (24/15) o que valia, para o poder acumulado no ÚLTIMO passo ficar igual (menos escolhas, mesma força). */
 export const POWER_STEP = 0.096; // era 0,06

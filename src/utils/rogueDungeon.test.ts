@@ -17,10 +17,10 @@ describe('rogueDungeon', () => {
     expect(srv.isRankedGame('rogue-dungeon')).toBe(true);
     expect(srv.scoreIsPlausible('rogue-dungeon', ROGUE_MAX_SCORE + 1)).toBe(false);
   });
-  it('combate obrigatório no 3º e 5º (último) desafio de cada andar', () => {
+  it('combate SÓ no 5º (chefe) de cada andar (S38b)', () => {
     const forced = Array.from({ length: ROGUE_PER_FLOOR }, (_, i) => isForcedCombat(i));
-    expect(forced).toEqual([false, false, true, false, true]);
-    expect(pathsFor(D, 2)).toEqual(['combat']);
+    expect(forced).toEqual([false, false, false, false, true]);
+    expect(pathsFor(D, 4)).toEqual(['combat']);
   });
   it('3 caminhos distintos e determinísticos nos passos livres', () => {
     const a = pathsFor(D, 0);

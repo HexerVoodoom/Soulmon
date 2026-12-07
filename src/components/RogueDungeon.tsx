@@ -60,7 +60,7 @@ const GAME_GOAL_COPY: Record<ChallengeGame, (goal: number) => { en: string; pt: 
 
 /** `descEn`/`descPt` = a linha curta do tipo de desafio mostrada no card. */
 const PATH_COPY: Record<PathKind, { en: string; pt: string; icon: string; descEn: string; descPt: string }> = {
-  combat: { en: 'Combat', pt: 'Combate', icon: 'swords', descEn: 'Fight the floor guardian.', descPt: 'Lute contra o guardião do andar.' },
+  combat: { en: 'Boss', pt: 'Chefe', icon: 'swords', descEn: 'Face the floor boss.', descPt: 'Enfrente o chefe do andar.' },
   puzzle: { en: 'Puzzle', pt: 'Quebra-cabeça', icon: 'grid_view', descEn: 'Solve a logic puzzle.', descPt: 'Resolva um quebra-cabeça de lógica.' },
   minigame: { en: 'Minigame', pt: 'Minigame', icon: 'casino', descEn: 'Beat a quick arcade game.', descPt: 'Vença um jogo rápido de arcade.' },
   explore: { en: 'Mind trial', pt: 'Prova de mente', icon: 'psychology', descEn: 'Test your memory.', descPt: 'Teste sua memória.' },
@@ -333,7 +333,7 @@ export function RogueDungeon({ language, todayKey, saved, onChange, combatant, s
             <div data-rogue-paths style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10, width: '100%' }}>
               <p style={{ ...hudText, textAlign: 'center', fontWeight: 700 }}>
                 {paths.length === 1
-                  ? tx('Um combate bloqueia o caminho.', 'A combat blocks the way.')
+                  ? tx('O chefe do andar bloqueia o caminho.', 'The floor boss blocks the way.')
                   : tx('Escolha seu caminho:', 'Choose your path:')}
               </p>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, justifyContent: 'center', width: '100%' }}>
