@@ -509,6 +509,7 @@ const MessengerSequence = lazy(() => import('./components/MessengerSequence').th
 const MapPage = lazy(() => import('./components/nav/MapPage').then(m => ({ default: m.MapPage })));
 import { rotuloEvoluir } from './components/pixel/EvolveButton';
 const SoulLinkParede = lazy(() => import('./components/SoulLinkParede').then(m => ({ default: m.SoulLinkParede })));
+const CompraConcluida = lazy(() => import('./components/CompraConcluida').then(m => ({ default: m.CompraConcluida })));
 const UnlockAccountModal = lazy(() => import('./components/UnlockAccountModal').then(m => ({ default: m.UnlockAccountModal })));
 const CheckInSheet = lazy(() => import('./components/CheckInSheet').then(m => ({ default: m.CheckInSheet })));
 const ConsentGate = lazyOverlay(() => import('./components/ConsentGate').then(m => ({ default: m.ConsentGate })));
@@ -1920,6 +1921,13 @@ export default function App() {
   }, [demo, refuseDemo]);
   /** D-29: a parede do Champion (Mysterious Summon vendendo o Soul Link). Sem Play (desktop), o convite de sempre explica onde comprar. */
   const [paredeSoulLink, setParedeSoulLink] = useState(false);
+  /** D-32: Soul Link comprado pelo card (parede ou Vesca): a celebração do D-31 e, ao fechar, o ritual que gera a Rookie própria. */
+  const [soulLinkComprado, setSoulLinkComprado] = useState(false);
+  /** Pago já no save: se o ritual for cancelado ou o app fechar, `revelacaoPendente` (Evoluir) reabre o ritual. */
+  const soulLinkPago = useCallback(() => {
+    setGameState(prev => ({ ...prev, accountTier: 'paid' }));
+    setSoulLinkComprado(true);
+  }, [setGameState]);
   const abrirParede = useCallback(() => {
     if (isDesktopStore()) { setUnlockReason('evolve-free'); return; }
     if (demo) { refuseDemo(); return; }
@@ -4284,7 +4292,7 @@ export default function App() {
   const handleEvolveRequest = useCallback(() => {
     // D8 (ONBOARDING_VELADO / Início BB): grátis depois do rookie pede conta paga — abre o convite (também no inicial que nasceu BB).
     if (evolucaoPaga(veladoOn, { accountTier: gameState.accountTier, evolutionStage, unlockedEvolutions })) { abrirParede(); return; }
-    if (revelacaoPendente({ accountTier: gameState.accountTier, demoCharacterId: gameState.demoCharacterId, evolutionStage })) { setUpgradeRitual(true); return; } // pago com inicial: revela o Soulmon dele
+    if (revelacaoPendente({ accountTier: gameState.accountTier, demoCharacterId: gameState.demoCharacterId, evolutionStage, receptaculo: gameState.receptaculo })) { setUpgradeRitual(true); return; } // pago com inicial: revela o Soulmon dele
     if (inicialNaoEvolui(gameState.demoCharacterId, evolutionStage)) return; // os iniciais não evoluem (o BB que vai virar um, sim)
     const { stage: next, branch: nextBranch } = evolutionTarget({
       points: { power: powerPoints, harmony: harmonyPoints, benevolence: benevolencePoints },
@@ -6130,6 +6138,7 @@ export default function App() {
         return revealSprite ? recordSprite(lib ?? emptySpriteLibrary(), revealSprite, { adopt: 'now' }) : lib;
       })(),
       rookieExclusivo: undefined,
+      receptaculo: undefined, // D-32: com o Soul Link o summon deixa de ser receptáculo (a Rookie agora é a própria)
       soulmonMeta: {
         ...prev.soulmonMeta,
         seed: result.seed,
@@ -8810,11 +8819,16 @@ export default function App() {
         {/* Dentro de uma área o título fica no centro do topo: o selo desce para
             baixo da barra em vez de cobri-lo (QA da Guilda L1 #22). */}
         <OfflineSeal language={language} topOffset={area ? 64 : 8} />
+        {soulLinkComprado && (
+          <Suspense fallback={null}>
+            <CompraConcluida kind="unlock" onClose={() => { setSoulLinkComprado(false); handleAccountUnlocked(); }} />
+          </Suspense>
+        )}
         {paredeSoulLink && (
           <Suspense fallback={null}>
             <SoulLinkParede
               language={language === 'pt-BR' ? 'pt-BR' : 'en-US'}
-              onUnlocked={() => { setParedeSoulLink(false); handleAccountUnlocked(); }}
+              onUnlocked={() => { setParedeSoulLink(false); soulLinkPago(); }}
               onFallback={() => { setParedeSoulLink(false); setUnlockReason('evolve-free'); }}
               onClose={() => setParedeSoulLink(false)}
             />
@@ -9171,7 +9185,7 @@ export default function App() {
                 essences={gameState.essences}
                 accountTier={gameState.accountTier}
                 onUnlock={() => setUnlockReason('shop')}
-                onSoulLinkBought={handleAccountUnlocked}
+                onSoulLinkBought={soulLinkPago}
                 tournament={{
                   saveId,
                   ocultoDaLista: gameState.hideFromPublicList === true,
