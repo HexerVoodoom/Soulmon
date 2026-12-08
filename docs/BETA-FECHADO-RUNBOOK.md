@@ -550,6 +550,11 @@ que cada um faz estão em [`BETA-CONTINGENCIA.md`](BETA-CONTINGENCIA.md) §0.
 **A ordem importa.** Se `BETA_CLOSED` for ligado antes da lista estar completa, você e o
 revisor do Google ficam trancados para fora.
 
+> **Estado atual (08/12/2026):** o app foi a público em 07/12/2026 e `BETA_CLOSED` deve ficar **desligado** (estado do ar não medido aqui):
+> sem a flag, ninguém é trancado e a lista `BETA_EMAILS` só decide quem é **beta-full** (plano pago
+> sem compra). Esta fase só volta a valer se o beta for fechado de novo. Regra viva em
+> [`BETA-CONTINGENCIA.md`](BETA-CONTINGENCIA.md) §0.6.
+
 1. **`BETA_EMAILS`** — e-mails separados por vírgula. Coloque **primeiro** o SEU e-mail,
    depois a **conta do revisor** (a de e-mail/senha da Fase 2.2) e por último os
    testadores (o e-mail EXATO com que cada um vai logar, ver `BETA-TESTADORES.md`). No Gmail,
