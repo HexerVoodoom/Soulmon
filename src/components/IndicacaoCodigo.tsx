@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
+import { Capacitor } from '@capacitor/core';
+import { Share } from '@capacitor/share';
 import { getIndicacao } from '../utils/community';
 import { tx } from '../utils/i18n';
 import { Icon } from './ui/Icon';
@@ -45,6 +47,12 @@ export function IndicacaoCodigo({ saveId }: { saveId: string }) {
   };
   const compartilhar = () => {
     const text = mensagemConvite(painel.codigo);
+    const cancelou = (e: unknown) => /cancel|abort/i.test(String((e as Error)?.message ?? e));
+    if (Capacitor.isNativePlatform()) {
+      // shortcut: só texto no app; anexar a imagem pede um file:// no cache (exige @capacitor/filesystem), quando o dono quiser.
+      Share.share({ text }).catch((e: unknown) => { if (!cancelou(e)) falhou(); });
+      return;
+    }
     if (typeof navigator.share !== 'function') { // WebView sem Web Share: a mensagem vai para a área de transferência
       if (!navigator.clipboard) { falhou(); return; }
       navigator.clipboard.writeText(text).then(() => toast(tx('Convite copiado', 'Invite copied')), falhou);

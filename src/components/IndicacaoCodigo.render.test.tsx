@@ -5,11 +5,14 @@ import { render, screen, fireEvent, waitFor, cleanup } from '@testing-library/re
 
 const { toast } = vi.hoisted(() => ({ toast: vi.fn() }));
 vi.mock('sonner', () => ({ toast }));
+const { nativo, shareNativo } = vi.hoisted(() => ({ nativo: { v: false }, shareNativo: vi.fn(async (_o: { text?: string }) => ({})) }));
+vi.mock('@capacitor/core', () => ({ Capacitor: { isNativePlatform: () => nativo.v } }));
+vi.mock('@capacitor/share', () => ({ Share: { share: shareNativo } }));
 vi.mock('../utils/community', () => ({ getIndicacao: async () => ({ codigo: 'ABC123', indicados: 1, meta: 5 }) }));
 
 import { IndicacaoCodigo } from './IndicacaoCodigo';
 
-afterEach(() => { cleanup(); vi.unstubAllGlobals(); toast.mockClear(); });
+afterEach(() => { cleanup(); vi.unstubAllGlobals(); toast.mockClear(); shareNativo.mockClear(); nativo.v = false; });
 
 const T = { timeout: 8000 };
 
@@ -56,5 +59,16 @@ describe('IndicacaoCodigo', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Share invite' }, T));
     expect(writeText.mock.calls[0]?.[0]).toContain('ABC123');
     await waitFor(() => expect(toast).toHaveBeenCalledWith('Invite copied'));
+  });
+
+  it('no app nativo usa o Share do Capacitor com o convite', async () => {
+    nativo.v = true;
+    const share = vi.fn(async () => {});
+    vi.stubGlobal('navigator', { ...navigator, share });
+    render(<IndicacaoCodigo saveId="s" />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Share invite' }, T));
+    await waitFor(() => expect(shareNativo).toHaveBeenCalledTimes(1));
+    expect(shareNativo.mock.calls[0][0].text).toContain('ABC123');
+    expect(share).not.toHaveBeenCalled();
   });
 });
