@@ -831,8 +831,8 @@ export function CreateModal({ isOpen, initialKind = 'habit', presetWeekDays, pre
               : (isPt ? 'Excluir este hábito? O histórico dele some.' : 'Delete this habit? Its history is removed.')}
           </p>
           <div className="sm2-acoes">
-            <button type="button" data-excluir-confirmar onClick={edicao.onDelete} style={{ ...sm2Button('outline'), minHeight: 44, color: 'var(--sm2-danger-ink)' }}>{isPt ? 'Excluir' : 'Delete'}</button>
-            <button type="button" data-excluir-manter onClick={() => setCaixa(null)} style={{ ...sm2Button('outline'), minHeight: 44 }}>{isPt ? 'Manter' : 'Keep'}</button>
+            <button type="button" data-excluir-confirmar onClick={edicao.onDelete} style={sm2Button('danger')}>{isPt ? 'Excluir' : 'Delete'}</button>
+            <button type="button" data-excluir-manter onClick={() => setCaixa(null)} style={sm2Button('outline')}>{isPt ? 'Manter' : 'Keep'}</button>
           </div>
         </section>
       ) : (

@@ -181,7 +181,7 @@ export function BalanceWeekModal({
           <div className="sm2-acoes">
             <button
               type="button"
-              style={{ ...sm2Button('outline') }}
+              style={sm2Button('primary')}
               onClick={() => { onAplicar(proposta.mudancas); onClose(); }}
             >
               {t.aplicar}

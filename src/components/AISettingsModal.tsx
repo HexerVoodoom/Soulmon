@@ -113,7 +113,7 @@ export function AISettingsModal({
       language={language}
       title={tx('Personalidade', 'Personality')}
       footer={
-        /* "Default" `quiet` + "Save" `primary`, lado a lado, MESMA largura
+        /* "Default" `quiet` + "Save" `primary`, D-87: empilhados, Save em cima, MESMA largura
            (canvas Conta, Personalidade). */
         <div className="sm2-acoes">
           <button

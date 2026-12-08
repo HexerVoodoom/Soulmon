@@ -982,7 +982,7 @@ export function EvolutionPath({
               : `Switch to ${confirmDegenerate.name}? No cost: you can switch back any time.`}
           </p>
           <div className="sm2-acoes">
-            <button type="button" onClick={handleDegenerateConfirm} style={{ ...sm2Button('outline') }}>
+            <button type="button" onClick={handleDegenerateConfirm} style={sm2Button('primary')}>
               {tx('Trocar', 'Switch')}
             </button>
             <button type="button" onClick={() => setConfirmDegenerate(null)} style={{ ...sm2Button('outline') }}>
@@ -1014,7 +1014,7 @@ export function EvolutionPath({
                   : `Do you want to degenerate to ${confirmDegenerate.name}? You will lose all progress beyond this stage.`)}
           </p>
           <div className="sm2-acoes">
-            <button type="button" onClick={handleDegenerateConfirm} style={{ ...sm2Button('outline') }}>
+            <button type="button" onClick={handleDegenerateConfirm} style={sm2Button('danger')}>
               {confirmDegenerate.isSecondConfirm
                 ? tx('Sim, degenerar', 'Yes, degenerate')
                 : tx('Confirmar', 'Confirm')}
