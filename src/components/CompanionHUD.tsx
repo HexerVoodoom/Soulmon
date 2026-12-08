@@ -302,6 +302,8 @@ interface CompanionHUDProps {
   /** Evolução manual: botão sobre o pet quando a barra está cheia. */
   canEvolve?: boolean;
   onEvolveRequest?: () => void;
+  /** D-29: rótulo do botão de evoluir (na parede do Champion, "Equipar Soul Link"). */
+  evolveLabel?: string;
   careEvent?: CareEvent | null;
   onCareEventComplete?: () => void;
   useAI: boolean;
@@ -409,6 +411,7 @@ export const CompanionHUD = memo(function CompanionHUD({
   onEvolve,
   canEvolve = false,
   onEvolveRequest,
+  evolveLabel,
   careEvent,
   onCareEventComplete,
   useAI,
@@ -2124,6 +2127,7 @@ export const CompanionHUD = memo(function CompanionHUD({
           <EvolveButton
             language={language === 'pt-BR' ? 'pt-BR' : 'en-US'}
             onClick={onEvolveRequest}
+            label={evolveLabel}
             reducedMotion={reducedMotion}
             style={{ position: 'absolute', zIndex: 30, left: '50%', top: BUBBLE_GAP, transform: 'translateX(-50%)' }}
           />

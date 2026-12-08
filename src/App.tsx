@@ -507,6 +507,8 @@ const DungeonReturnModal = lazy(() => import('./components/DungeonReturnModal').
 const DungeonBusyModal = lazy(() => import('./components/DungeonBusyModal').then(m => ({ default: m.DungeonBusyModal })));
 const MessengerSequence = lazy(() => import('./components/MessengerSequence').then(m => ({ default: m.MessengerSequence })));
 const MapPage = lazy(() => import('./components/nav/MapPage').then(m => ({ default: m.MapPage })));
+import { rotuloEvoluir } from './components/pixel/EvolveButton';
+const SoulLinkParede = lazy(() => import('./components/SoulLinkParede').then(m => ({ default: m.SoulLinkParede })));
 const UnlockAccountModal = lazy(() => import('./components/UnlockAccountModal').then(m => ({ default: m.UnlockAccountModal })));
 const CheckInSheet = lazy(() => import('./components/CheckInSheet').then(m => ({ default: m.CheckInSheet })));
 const ConsentGate = lazyOverlay(() => import('./components/ConsentGate').then(m => ({ default: m.ConsentGate })));
@@ -1916,6 +1918,13 @@ export default function App() {
     if (reason && demo) { refuseDemo(); return; }
     setUnlockReasonRaw(reason);
   }, [demo, refuseDemo]);
+  /** D-29: a parede do Champion (Mysterious Summon vendendo o Soul Link). Sem Play (desktop), o convite de sempre explica onde comprar. */
+  const [paredeSoulLink, setParedeSoulLink] = useState(false);
+  const abrirParede = useCallback(() => {
+    if (isDesktopStore()) { setUnlockReason('evolve-free'); return; }
+    if (demo) { refuseDemo(); return; }
+    setParedeSoulLink(true);
+  }, [demo, refuseDemo, setUnlockReason]);
 
   /* INÍCIO BB (dono, 17/11/2026; `utils/inicioBB.ts`) — o BB de nascimento chega DEPOIS de o jogo abrir (`useBBExclusivo`):
      pago = BB exclusivo (o cristal espera, nunca o do pool); free = pool (D30), pelo elemento do inicial que ele vai virar. */
@@ -1965,8 +1974,8 @@ export default function App() {
   useEffect(() => {
     if (!prontoMasPago || isDesktopStore() || currentView !== 'home' || readFlag(STORAGE_KEYS.PAYWALL_CHAMPION_VISTO)) return;
     writeFlag(STORAGE_KEYS.PAYWALL_CHAMPION_VISTO, true, { silent: true });
-    setUnlockReason('evolve-free');
-  }, [prontoMasPago, currentView, setUnlockReason]);
+    abrirParede();
+  }, [prontoMasPago, currentView, abrirParede]);
   // R1: camada de tela cheia aberta numa área (folha/jogo/duelo) — esconde o topo sobre a cena.
   const [areaLayerOpen, setAreaLayerOpen] = useState(false);
   /** A barrinha do topo (Mapa e prédios): os mesmos corações e energia do HUD do companheiro (`healthPoints`, `settleEnergy`) e as 3 moedas. */
@@ -4274,7 +4283,7 @@ export default function App() {
 
   const handleEvolveRequest = useCallback(() => {
     // D8 (ONBOARDING_VELADO / Início BB): grátis depois do rookie pede conta paga — abre o convite (também no inicial que nasceu BB).
-    if (evolucaoPaga(veladoOn, { accountTier: gameState.accountTier, evolutionStage, unlockedEvolutions })) { setUnlockReason('evolve-free'); return; }
+    if (evolucaoPaga(veladoOn, { accountTier: gameState.accountTier, evolutionStage, unlockedEvolutions })) { abrirParede(); return; }
     if (revelacaoPendente({ accountTier: gameState.accountTier, demoCharacterId: gameState.demoCharacterId, evolutionStage })) { setUpgradeRitual(true); return; } // pago com inicial: revela o Soulmon dele
     if (inicialNaoEvolui(gameState.demoCharacterId, evolutionStage)) return; // os iniciais não evoluem (o BB que vai virar um, sim)
     const { stage: next, branch: nextBranch } = evolutionTarget({
@@ -4306,7 +4315,7 @@ export default function App() {
       const cristalNovo = startCrystalFrozen({ ...prev, elementoJornada: jornada }, libraryOf(prev), next, nextBranch, toque);
       return { ...prev, elementoJornada: jornada, evolutionCrystal: cristalNovo };
     });
-  }, [powerPoints, harmonyPoints, benevolencePoints, evolutionStage, unlockedEvolutions, currentBranch, evolutionPoints, carePatternReading, degeneratedByHP, gameState.demoCharacterId, gameState.accountTier, gameState.soulmonStages, gameState.evolutionCrystal, setUnlockReason, veladoOn]);
+  }, [powerPoints, harmonyPoints, benevolencePoints, evolutionStage, unlockedEvolutions, currentBranch, evolutionPoints, carePatternReading, degeneratedByHP, gameState.demoCharacterId, gameState.accountTier, gameState.soulmonStages, gameState.evolutionCrystal, abrirParede, veladoOn]);
 
   const handleEvolve = useCallback(() => {
     setGameState(prev => {
@@ -8801,6 +8810,16 @@ export default function App() {
         {/* Dentro de uma área o título fica no centro do topo: o selo desce para
             baixo da barra em vez de cobri-lo (QA da Guilda L1 #22). */}
         <OfflineSeal language={language} topOffset={area ? 64 : 8} />
+        {paredeSoulLink && (
+          <Suspense fallback={null}>
+            <SoulLinkParede
+              language={language === 'pt-BR' ? 'pt-BR' : 'en-US'}
+              onUnlocked={() => { setParedeSoulLink(false); handleAccountUnlocked(); }}
+              onFallback={() => { setParedeSoulLink(false); setUnlockReason('evolve-free'); }}
+              onClose={() => setParedeSoulLink(false)}
+            />
+          </Suspense>
+        )}
         {unlockReason && (
           <Suspense fallback={null}>
           <UnlockAccountModal
@@ -9479,6 +9498,7 @@ export default function App() {
                   return !activeCrystal(gameState);
                 })()}
                 onEvolveRequest={handleEvolveRequest}
+                evolveLabel={rotuloEvoluir(evolucaoPaga(veladoOn, gameState))}
                 careEvent={careEvent}
                 onCareEventComplete={handleCareEventComplete}
                 foodInventory={gameState.foodInventory}

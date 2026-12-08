@@ -2282,5 +2282,7 @@
  "Congratulations, you unlocked the item": "Поздравляем, вы открыли предмет",
  "+{n} diamonds": "+{n} алмазов",
  "Diamonds claimed": "Алмазы получены",
- "Your purchase of {n} diamonds was claimed automatically. The diamonds are already in your account.": "Ваша покупка ({n} алмазов) получена автоматически. Алмазы уже на вашем счёте."
+ "Your purchase of {n} diamonds was claimed automatically. The diamonds are already in your account.": "Ваша покупка ({n} алмазов) получена автоматически. Алмазы уже на вашем счёте.",
+ "To evolve further, you need this equipment.": "Чтобы развиваться дальше, тебе нужно это снаряжение.",
+ "Equip Soul Link": "Надеть Soul Link"
 }

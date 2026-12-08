@@ -1573,8 +1573,14 @@ A passagem do fim das perguntas para a cena do cristal (`PRONTO_STEP` do Início
 **Dono de:** o card grande do Soul Link (D-30), primeira coisa do "Ver evolução" da Vesca para conta `demo` (não paga).
 **Exports:** `SOUL_LINK_ARTE` (ponto único da arte, `public/img/soul-link.png`, reserva = cristal apagado) · `SoulLinkCard({ isPt, onUnlocked, onFallback })`.
 **Estado/efeitos relevantes:** `useState` (`busy`, `message`); compra direto pela Play (`purchase(FULL_UNLOCK_SKU)`, mesmo SKU do `UnlockAccountModal`); fora do Android chama `onFallback` (abre o modal de desbloqueio); some com a loja fechada (`useStoreOpen`).
-**Chamado por:** `src/components/nav/AreaView.tsx` (só fora da DEMO LOCAL: `!props.demo`, e fora da loja desktop).
+**Chamado por:** `src/components/nav/AreaView.tsx` (só fora da DEMO LOCAL: `!props.demo`, e fora da loja desktop) e `src/components/SoulLinkParede.tsx`.
 **Régua:** `src/components/SoulLinkCard.render.test.tsx`.
+
+### `src/components/SoulLinkParede.tsx`
+**Dono de:** a parede do Champion (D-29). Com a evolução paga (`evolucaoPaga`) e a barra cheia, o botão de evoluir vira "Equipar Soul Link" (`rotuloEvoluir`, em `pixel/EvolveButton.tsx`; no desktop fica "Evoluir") e o toque abre o Mysterious Summon (`NpcSequence`, arte `LOT_NPC_ART['laboratorio:perfil']`) com a fala "Para evoluir mais, você precisa desse equipamento" e o `SoulLinkCard` como ação.
+**Exports:** `SoulLinkParede({ language, onUnlocked, onFallback, onClose })`.
+**Chamado por:** `src/App.tsx` (`abrirParede`: `handleEvolveRequest` e a abertura automática única `PAYWALL_CHAMPION_VISTO`; desktop cai no `UnlockAccountModal` `evolve-free`; DEMO LOCAL recusa). Compra confirmada = `handleAccountUnlocked`.
+**Régua:** `src/components/SoulLinkParede.render.test.tsx`.
 
 ### `src/components/UnlockAccountModal.tsx`
 **Dono de:** o desbloqueio completo DENTRO do jogo (não só na tela inicial) — o modal de compra e o convite discreto `UnlockNudge`.

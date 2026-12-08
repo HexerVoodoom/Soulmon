@@ -2284,5 +2284,7 @@
  "Congratulations, you unlocked the item": "Felicidades, desbloqueaste el objeto",
  "+{n} diamonds": "+{n} diamantes",
  "Diamonds claimed": "Diamantes recibidos",
- "Your purchase of {n} diamonds was claimed automatically. The diamonds are already in your account.": "Tu compra de {n} diamantes se recibió automáticamente. Los diamantes ya están en tu cuenta."
+ "Your purchase of {n} diamonds was claimed automatically. The diamonds are already in your account.": "Tu compra de {n} diamantes se recibió automáticamente. Los diamantes ya están en tu cuenta.",
+ "To evolve further, you need this equipment.": "Para evolucionar más, necesitas este equipo.",
+ "Equip Soul Link": "Equipar Soul Link"
 }
