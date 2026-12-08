@@ -10151,7 +10151,8 @@ export default function App() {
                   equippedBackground: gameState.equippedBackground ?? null,
                   ownedBackgrounds: gameState.ownedBackgrounds ?? [],
                   homeSkins: HOME_SKINS_ATIVAS ? { owned: [...homeSkinsDoJogador(gameState)], equipped: skinDaHome?.id ?? null } : undefined,
-                  onSave: handleSaveHomeDecor,
+                  // D-93: salvar fecha o menu e cai direto na Home.
+                  onSave: (d, b, s) => { handleSaveHomeDecor(d, b, s); goTo('home'); },
                   onOpenShop: () => { setPendingSheet({ area: 'mercado', lot: 'background' }); goTo(areaView('mercado')); },
                 },
                 widgetFrames: widgetFramePicker,

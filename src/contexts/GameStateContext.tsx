@@ -489,6 +489,8 @@ export interface GameState {
    *  (`functions/api/_especialNomeRegra.js`); este campo reflete a resposta dele. `especialNomeAt` = quando o servidor aceitou. */
   especialNome?: string;
   especialNomeAt?: number;
+  /** D-95: trocas pagas/grátis do nome do Soulmon na Hexsmith (o servidor só deixa subir). */
+  hexPetRenames?: number;
   /** Talento e profissão da ficha por estágio (`ficha/manifestacao.ts`) — o
    *  que o class-system MANIFESTA (fala do pet, jeito na masmorra) sem que a
    *  ficha apareça. Cache pelo mesmo motivo de `soulmonSkills`; preenchido
@@ -1793,6 +1795,7 @@ function hydrateSave(rawState: Partial<GameState>): GameState {
         soulmonManifestacao: sanitizeManifestacao(loadedState.soulmonManifestacao),
         especialNome: typeof loadedState.especialNome === 'string' ? loadedState.especialNome.slice(0, 20) : undefined,
         especialNomeAt: typeof loadedState.especialNomeAt === 'number' && Number.isFinite(loadedState.especialNomeAt) ? loadedState.especialNomeAt : undefined,
+        hexPetRenames: typeof loadedState.hexPetRenames === 'number' && Number.isFinite(loadedState.hexPetRenames) ? loadedState.hexPetRenames : undefined,
         evolutionLocked: loadedState.evolutionLocked === true,
         evolutionCrystal: sanitizeCrystal(loadedState.evolutionCrystal),
         formasAlt: sanitizeFormasAlt(loadedState.formasAlt),

@@ -6,12 +6,15 @@ import { tx } from '../../utils/i18n';
 
 /** Passo com `alvo` avança quando a pessoa toca nele; sem `alvo`, pelo "Continuar". */
 const passos = (): ReadonlyArray<{ alvo?: string; fala: string }> => [
-  { fala: tx('Novidade! Agora você pode trocar o visual da Home com skins. Vou te mostrar.', 'New! You can now change the look of your Home with skins. Let me show you.') },
+  { fala: tx('Novidade! Agora você pode trocar o tema e o visual da Home. Vou te mostrar.', 'New! You can now change the theme and the look of your Home. Let me show you.') },
   { alvo: '[data-profile-avatar-btn]', fala: tx('Toque na sua foto de perfil.', 'Tap your profile picture.') },
+  // D-92 (dono, 08/12): tema claro, depois minimalista, ANTES da skin da Home.
+  { alvo: '[data-segment="tema-light"]', fala: tx('Primeiro o tema: toque em Claro.', 'First the theme: tap Light.') },
+  { alvo: '[data-segment="ui-minimal"]', fala: tx('Agora toque em Minimalista para uma tela mais limpa.', 'Now tap Minimal for a cleaner screen.') },
   { alvo: '[data-edit-home-open]', fala: tx('Toque em Home para editar a sua Home.', 'Tap Home to edit your Home.') },
   { alvo: '[data-edit-skin-option="rosa"]', fala: tx('Escolha a skin Algodão-doce.', 'Pick the Cotton candy skin.') },
   { alvo: '[data-edit-home-save]', fala: tx('Toque em Salvar para equipar.', 'Tap Save to equip it.') },
-  { fala: tx('Pronto! Troque de skin aqui quando quiser.', 'Done! Switch skins here anytime.') },
+  { fala: tx('Pronto! Tema e skin se trocam no perfil quando quiser.', 'Done! Change the theme and skin from your profile anytime.') },
 ];
 
 /** TUTORIAL DA SKIN DA HOME (D-73, 07/12/2026): uma vez, para quem já passou do onboarding. O "visto" (`SKIN_COACH_KEY`) é do App. */

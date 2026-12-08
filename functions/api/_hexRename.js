@@ -9,6 +9,9 @@ import { sanitizarNomeDeGuilda } from './_coop.js';
 
 export const HEX_RENAME_COST = 200;
 export const HEX_RENAME_KINDS = ['pet', 'especial'];
+/** D-95 (08/12/2026): o NOME DO SOULMON sai da conta de Bits. 1ª troca grátis; da 2ª em diante, este tanto de Diamantes (debitado no
+ * entitlement por `save.js`). "Restaurar" (volta ao `baseName`) é sempre grátis e não conta. O contador `hexPetRenames` só sobe (`save.js`). */
+export const HEX_PET_RENAME_DIAMONDS = 30;
 
 const num = (v) => (typeof v === 'number' && Number.isFinite(v) && v > 0 ? v : 0);
 
@@ -17,10 +20,12 @@ const num = (v) => (typeof v === 'number' && Number.isFinite(v) && v > 0 ? v : 0
  * @param {unknown} kind
  * @param {unknown} nomeRaw
  * @param {number} now
- * @returns {{ ok: true, already: boolean, state: Record<string, any> } | { ok: false, reason: 'invalid' | 'rejected' | 'bits' }}
+ * @param {boolean} [restore]  D-95: volta o nome do Soulmon ao `baseName` (grátis, ignora `nomeRaw`)
+ * @returns {{ ok: true, already: boolean, state: Record<string, any>, diamonds?: number } | { ok: false, reason: 'invalid' | 'rejected' | 'bits' }}
  */
-export function renameOnServer(stored, kind, nomeRaw, now = Date.now()) {
+export function renameOnServer(stored, kind, nomeRaw, now = Date.now(), restore = false) {
   if (!HEX_RENAME_KINDS.includes(/** @type {string} */ (kind))) return { ok: false, reason: 'invalid' };
+  if (kind === 'pet') return renamePet(stored, nomeRaw, restore);
   if (typeof nomeRaw !== 'string') return { ok: false, reason: 'invalid' };
   const nome = nomeEspecialValido(nomeRaw);
   if (!nome || sanitizarNomeDeGuilda(nome) !== nome) return { ok: false, reason: 'rejected' };
@@ -38,4 +43,28 @@ export function renameOnServer(stored, kind, nomeRaw, now = Date.now()) {
   if (kind === 'pet') next.soulmonMeta = { ...(stored.soulmonMeta ?? {}), petName: nome };
   else { next.especialNome = nome; next.especialNomeAt = now; }
   return { ok: true, already: false, state: next };
+}
+
+/**
+ * D-95: nome do Soulmon. Grátis na 1ª troca e no restaurar; depois `diamonds` = quanto `save.js` debita antes de gravar.
+ * @param {Record<string, any>} stored
+ * @param {unknown} nomeRaw
+ * @param {boolean} restore
+ * @returns {{ ok: true, already: boolean, state: Record<string, any>, diamonds?: number } | { ok: false, reason: 'invalid' | 'rejected' }}
+ */
+function renamePet(stored, nomeRaw, restore) {
+  const atual = String(stored.soulmonMeta?.petName ?? '');
+  const feitas = num(stored.hexPetRenames);
+  if (restore) {
+    const original = String(stored.soulmonMeta?.baseName ?? '');
+    if (!original) return { ok: false, reason: 'invalid' };
+    if (atual === original || !atual) return { ok: true, already: true, state: stored };
+    return { ok: true, already: false, state: { ...stored, soulmonMeta: { ...stored.soulmonMeta, petName: original } } };
+  }
+  if (typeof nomeRaw !== 'string') return { ok: false, reason: 'invalid' };
+  const nome = nomeEspecialValido(nomeRaw);
+  if (!nome || sanitizarNomeDeGuilda(nome) !== nome) return { ok: false, reason: 'rejected' };
+  if (atual === nome) return { ok: true, already: true, state: stored };
+  const state = { ...stored, hexPetRenames: feitas + 1, soulmonMeta: { ...(stored.soulmonMeta ?? {}), petName: nome } };
+  return feitas > 0 ? { ok: true, already: false, state, diamonds: HEX_PET_RENAME_DIAMONDS } : { ok: true, already: false, state };
 }

@@ -24,6 +24,7 @@ import { lerRevisao, gravarRevisao, esquecerRevisao } from './saveRevision';
 import { publicarEarlyAccess } from './earlyAccess';
 import { publicarNatal } from './natal';
 import { limparEstadoLocalDaConta } from './sessionReset';
+import { chaveDeOp, confirmarOpId, opIdPendente, respostaDefinitiva } from './pendingOpId';
 
 export { lerRevisao, gravarRevisao, esquecerRevisao };
 
@@ -907,7 +908,7 @@ export async function reconcileSaveId(
 
 /** Resultado de renomear na Hexsmith. `nome` = o que o servidor gravou (já normalizado). */
 export type HexRenameOutcome =
-  | { ok: true; already: boolean; nome: string }
+  | { ok: true; already: boolean; nome: string; hexPetRenames?: number; credits?: number }
   | { ok: false; kind: 'offline' | 'saldo' | 'conflict' | 'rejected' | 'server' };
 
 /**
@@ -915,7 +916,7 @@ export type HexRenameOutcome =
  * (`POST /api/save?action=hexRename`). Mesma fila e disciplina de `cloudHexForge`: sobe o estado, age com a revisão resultante,
  * sem rede = não troca (nada é debitado localmente).
  */
-export async function cloudHexRename(saveId: string, state: unknown, kind: 'pet' | 'especial', nome: string): Promise<HexRenameOutcome> {
+export async function cloudHexRename(saveId: string, state: unknown, kind: 'pet' | 'especial', nome: string, restore = false): Promise<HexRenameOutcome> {
   if (ehDemo(state)) return { ok: false, kind: 'server' };
   const anterior = filaDePosts.get(saveId) ?? Promise.resolve();
   const minha = anterior.then(async (): Promise<HexRenameOutcome> => {
@@ -923,18 +924,27 @@ export async function cloudHexRename(saveId: string, state: unknown, kind: 'pet'
     if (!sync.ok) return { ok: false, kind: sync.kind === 'offline' ? 'offline' : sync.kind === 'conflict' ? 'conflict' : 'server' };
     try {
       const base = lerRevisao(saveId);
+      // D-95: a troca paga em Diamantes é idempotente por opId; o MESMO id é reenviado até resposta definitiva (nunca cobra 2x).
+      const chave = chaveDeOp(saveId, 'hexRename', restore ? `${kind}:restore` : `${kind}:${nome}`);
+      const opId = opIdPendente(chave);
+      const corpo = { kind, nome, opId, ...(restore ? { restore: true } : {}), ...(base === null ? {} : { baseRevision: base }) };
       const res = await fetch(`/api/save?id=${saveId}&action=hexRename`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', ...(await authHeaders()) },
-        body: JSON.stringify(base === null ? { kind, nome } : { kind, nome, baseRevision: base }),
+        body: JSON.stringify(corpo),
       });
       const data: unknown = await res.json().catch(() => null);
+      if (res.ok || respostaDefinitiva(res.status, (data as { error?: unknown } | null)?.error)) confirmarOpId(chave, opId);
       if (!res.ok) return { ok: false, kind: res.status === 402 ? 'saldo' : res.status === 409 ? 'conflict' : res.status === 400 ? 'rejected' : 'server' };
       const r = revisaoDoCorpo(data);
       if (r !== undefined && r >= (lerRevisao(saveId) ?? 0)) gravarRevisao(saveId, r);
-      const d = data as { already?: unknown; soulmonMeta?: { petName?: unknown }; especialNome?: unknown } | null;
+      const d = data as { already?: unknown; soulmonMeta?: { petName?: unknown }; especialNome?: unknown; hexPetRenames?: unknown; credits?: unknown } | null;
       const gravado = kind === 'pet' ? d?.soulmonMeta?.petName : d?.especialNome;
-      return { ok: true, already: !!d?.already, nome: typeof gravado === 'string' ? gravado : nome };
+      return {
+        ok: true, already: !!d?.already, nome: typeof gravado === 'string' ? gravado : nome,
+        ...(typeof d?.hexPetRenames === 'number' ? { hexPetRenames: d.hexPetRenames } : {}),
+        ...(typeof d?.credits === 'number' ? { credits: d.credits } : {}),
+      };
     } catch {
       return { ok: false, kind: 'offline' };
     }
