@@ -5740,7 +5740,7 @@ export default function App() {
   /** SKINS DA HOME (§P5-SKIN-HOME, `utils/homeSkin.ts`): cosmética; compra em Bits na Panora e equipar. Interruptor `HOME_SKINS_ATIVAS`. */
   const { setMode: setThemeMode } = useTheme();
   const { setSkin: setUiSkin } = useUiSkin();
-  const padraoDaSkin = useCallback((id: string | null) => aoEquiparHomeSkin(id, () => { setUiSkin('minimal'); setThemeMode('light'); }), [setUiSkin, setThemeMode]);
+  const padraoDaSkin = useCallback((id: string | null) => aoEquiparHomeSkin(gameStateRef.current.equippedHomeSkin ?? null, id, (ui, tema) => { setUiSkin(ui); setThemeMode(tema); }), [setUiSkin, setThemeMode]);
   const handleHomeSkinBuy = useCallback((id: string): boolean => {
     if (isDemoMode(gameState)) { refuseDemo(); return false; }
     if (homeSkinBuyRefusal(gameState, id)) return false;
@@ -5795,7 +5795,7 @@ export default function App() {
       const next = { ...prev, equippedDecor: { ...decor }, equippedBackground: background };
       return skin === undefined ? next : applyHomeSkinEquip(next, skin);
     });
-    if (skin !== undefined && skin !== (gameStateRef.current.equippedHomeSkin ?? null)) padraoDaSkin(skin); // só quando TROCA para a Rosa
+    if (skin !== undefined) padraoDaSkin(skin);
   }, [padraoDaSkin]);
 
   // 💎 Créditos (monetização) — TODA operação de saldo passa pelo SERVIDOR
