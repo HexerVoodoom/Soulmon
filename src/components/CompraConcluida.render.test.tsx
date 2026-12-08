@@ -58,6 +58,10 @@ describe('CompraConcluida (D-17 / D-31)', () => {
     fireEvent.click(screen.getByText('Depois'));
     expect(onDepois).toHaveBeenCalledTimes(1);
     expect(onClose).not.toHaveBeenCalled();
+    fireEvent.keyDown(document.querySelector('[data-compra-concluida]')!, { key: 'Escape' }); // Esc adia, não abre o ritual
+    expect(onDepois).toHaveBeenCalledTimes(2);
+    fireEvent.click(screen.getByText('Fazer o ritual'));
+    expect(onClose).toHaveBeenCalledTimes(1);
     cleanup();
     render(<CompraConcluida kind="credits" amount={1} onClose={onClose} />);
     expect(document.querySelector('[data-compra-depois]')).toBeNull();
