@@ -133,11 +133,24 @@ describe('grade do dia', () => {
   it('pop-up abre por cima da folha; fechar o pop-up mantém a folha aberta (PD-6)', () => {
     renderWithCss(<Harness inicial={{ items: [], skips: [], done: [] }} />);
     fireEvent.click(document.querySelector('[data-agenda-hora="10"]')!);
-    expect(body().getAllByRole('dialog')).toHaveLength(2);
+    expect(body().getAllByRole('dialog', { hidden: true })).toHaveLength(2); // a folha fica inerte por baixo do pop-up
     expect(body().getByRole('dialog', { name: 'Novo compromisso' })).toBeTruthy();
     fireEvent.keyDown(document.body, { key: 'Escape' });
     expect(document.querySelector('[data-agenda-form]')).toBeNull();
     expect(document.querySelector('[data-agenda-grade]')).not.toBeNull();
+  });
+
+  it('caderno v2: capa própria com espiral, (i) e um tema só (não lê o tema do jogador)', () => {
+    document.documentElement.dataset.theme = 'dark';
+    renderWithCss(<Harness inicial={{ items: [], skips: [], done: [] }} />);
+    const folha = body().getByRole('dialog', { name: 'Planejar o dia' });
+    expect(folha.className).toContain('sm2-capa');
+    expect(folha.querySelector('[data-caderno-espiral]')).not.toBeNull();
+    expect(folha.querySelector('.sm2-capa-info button')).not.toBeNull();
+    expect(folha.querySelector('[data-theme]')).toBeNull();
+    fireEvent.click(document.querySelector('[data-agenda-hora="10"]')!);
+    expect(body().getByRole('dialog', { name: 'Novo compromisso' }).querySelector('[data-caderno-espiral]')).not.toBeNull();
+    delete document.documentElement.dataset.theme;
   });
 
   it('arrastar mais de 8px na hora rola e não abre (PD-5)', () => {

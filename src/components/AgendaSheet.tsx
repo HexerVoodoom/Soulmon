@@ -1,8 +1,12 @@
-import { useEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent, type ReactNode } from 'react';
 import { toast } from 'sonner';
-import { CheckRow, Field, ModalSheet, TimeField, AlertLine, sm2Button, sm2Hint, sm2Label } from './form/FormKit';
+import { CheckRow, Field, TimeField, AlertLine, sm2Button, sm2Hint, sm2Label } from './form/FormKit';
 import { CategoryChips, QuandoDias } from './CreateModal';
 import { Icon } from './ui/Icon';
+import { ModalInfo } from './ui/InfoTip';
+import { useDialogA11y } from '../hooks/useDialogA11y';
+import CAPA from '../assets/soulmon/ui/agenda/caderno-capa.webp';
+import ESPIRAL from '../assets/soulmon/ui/agenda/caderno-espiral.webp';
 import type { Language } from '../utils/i18n';
 import { tx } from '../utils/i18n';
 import { localeAtivo } from '../utils/formato';
@@ -26,15 +30,37 @@ const GUTTER = 56; // margem de cobre do caderno
 const COL = 60; // início da coluna dos blocos
 const HOURS = Array.from({ length: 24 }, (_, h) => h);
 const DRAG_PX = 8; // arrastar mais que isso rola e não abre a hora
-const BLOCO_BG = 'color-mix(in srgb, var(--sm2-primary-ink) 14%, var(--sm2-surface))';
-const PASSADO_BG = 'color-mix(in srgb, var(--sm2-surface-2) 70%, var(--sm2-surface))';
-// Arte própria do caderno (outro agente gera). Sem o arquivo, cai nos tokens atuais.
-// Folha de caderno (conceito aprovado 08/12, E:/Soulmon-assets/planejar-dia-caderno/CONCEITO.md): papel, pauta e margem em CSS (`.sm2-caderno`).
-// As 3 peças de arte entram quando existirem; sem elas, a folha fica sem espiral e a ficha sem clipe.
-const ARTE = import.meta.glob<string>('../assets/soulmon/ui/agenda/caderno-{argola,gema,clipe}.webp', { eager: true, query: '?url', import: 'default' });
-const ARGOLA = ARTE['../assets/soulmon/ui/agenda/caderno-argola.webp'];
-const GEMA = ARTE['../assets/soulmon/ui/agenda/caderno-gema.webp'];
-const CLIPE = ARTE['../assets/soulmon/ui/agenda/caderno-clipe.webp'];
+// Caderno v2 (DONO, 08/12; E:/Soulmon-assets/planejar-dia-caderno/v2/CONCEITO.md): tema único claro, não segue o tema do jogador.
+const BLOCO_BG = 'color-mix(in srgb, var(--sm2-primary-ink) 16%, var(--cad-papel))';
+const PASSADO_BG = 'color-mix(in srgb, var(--cad-pauta) 35%, var(--cad-papel))';
+
+/** A capa de couro (9-slice da arte) com X | título | (i) no topo, a folha com espiral no meio e o botão no rodapé. Substitui o ModalSheet aqui. */
+function Capa({ title, onClose, language, info, footer, children, pop, zIndex, dismissOnBackdrop = true }: {
+  title: string; onClose: () => void; language: Language; info?: { label: string; content: ReactNode }; footer: ReactNode; children: ReactNode;
+  pop?: boolean; zIndex: number; dismissOnBackdrop?: boolean;
+}) {
+  const ref = useDialogA11y<HTMLDivElement>(true, onClose);
+  const comecouNoVeu = useRef(false);
+  return (
+    <div data-modal-backdrop className="sm2-sheet-fade sm2-capa-veu" data-pop={pop ? '' : undefined} style={{ zIndex }}
+      onPointerDown={e => { comecouNoVeu.current = e.target === e.currentTarget; }}
+      onClick={e => { if (dismissOnBackdrop && comecouNoVeu.current && e.target === e.currentTarget) onClose(); comecouNoVeu.current = false; }}>
+      <div ref={ref} role="dialog" aria-modal="true" aria-label={title} className="sm2-capa" style={{ borderImageSource: `url(${CAPA})` }}>
+        <div className="sm2-capa-topo">
+          <button type="button" className="sm2-capa-bt" onClick={onClose} aria-label={tx('Fechar', 'Close')}><Icon name="close" size={24} tone="inherit" /></button>
+          <h2 className="sm2-capa-titulo">{title}</h2>
+          {info ? <span className="sm2-capa-info"><ModalInfo language={language} label={info.label}>{info.content}</ModalInfo></span> : <span style={{ width: 44, flex: 'none' }} />}
+        </div>
+        <div className="sm2-capa-folha sm2-caderno">
+          <div aria-hidden data-caderno-espiral className="sm2-capa-espiral" style={{ backgroundImage: `url(${ESPIRAL})` }} />
+          <div aria-hidden className="sm2-capa-furos" />
+          {children}
+        </div>
+        <div className="sm2-capa-pe">{footer}</div>
+      </div>
+    </div>
+  );
+}
 
 interface Draft { id: string; isNew: boolean; name: string; category: ActivityCategory; start: number; end: number; once: boolean; days: number[]; day: string }
 
@@ -52,8 +78,6 @@ export function AgendaSheet({ language, todayIso, agenda, onChange, onConfirm, o
   const [draft, setDraft] = useState<Draft | null>(null);
   const [apagando, setApagando] = useState(false);
   const [tocouTitulo, setTocouTitulo] = useState(false);
-  // A pele com moldura força `data-theme=dark` na casca; o caderno segue o tema do jogador (DONO, 08/12).
-  const temaJogador = typeof document !== 'undefined' && document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
   const gradeRef = useRef<HTMLDivElement>(null);
   const toque = useRef<{ x: number; y: number; moveu: boolean } | null>(null);
   const catApi = useRef({ open: false, close: () => {} });
@@ -116,22 +140,15 @@ export function AgendaSheet({ language, todayIso, agenda, onChange, onConfirm, o
 
   return (
     <>
-      <ModalSheet
-        open
+      <Capa
+        zIndex={120}
         title={tx('Planejar o dia', 'Plan the day')}
         onClose={onClose}
         language={language}
-        maxWidth={480}
+        info={{ label: tx('Planejar o dia', 'Plan the day'), content: tx('Toque numa hora para criar um compromisso. O check vale só para hoje; "Plano ok" conta o hábito do dia.', 'Tap an hour to add an appointment. The check counts only for today; "Plan ok" counts the daily habit.') }}
         footer={<button type="button" data-agenda-ok onClick={() => { onConfirm(); onClose(); }} style={{ ...sm2Button('primary'), width: '100%' }}>{tx('Plano ok', 'Plan ok')}</button>}
       >
-        <div data-agenda-grade ref={gradeRef} className="sm2-caderno" data-theme={temaJogador}>
-          {ARGOLA && (
-            <div aria-hidden data-caderno-espiral style={{ position: 'sticky', top: 0, zIndex: 4, height: 32, background: 'var(--cad-papel)' }}>
-              <div style={{ position: 'absolute', inset: '0 12px 4px 64px', backgroundImage: `url(${ARGOLA})`, backgroundRepeat: 'space no-repeat', backgroundSize: '20px 28px' }} />
-              {GEMA && <img src={GEMA} alt="" width={36} height={36} style={{ position: 'absolute', left: 'calc(50% + 26px)', top: -2, marginLeft: -18 }} />}
-            </div>
-          )}
-
+        <div data-agenda-grade ref={gradeRef} className="sm2-capa-rola">
           <div style={{ position: 'relative' }}>
             <div aria-hidden className="sm2-caderno-margem" style={{ position: 'absolute', left: GUTTER - 2, top: 0, bottom: 0, width: 4 }} />
             {HOURS.map(h => {
@@ -142,7 +159,7 @@ export function AgendaSheet({ language, todayIso, agenda, onChange, onConfirm, o
                   aria-label={`${tx('Novo compromisso', 'New appointment')} ${faixa(h * 60, (h + 1) * 60)}`}
                   style={{
                     display: 'flex', alignItems: 'flex-start', width: '100%', height: ROW_H, boxSizing: 'border-box', padding: '4px 0 0 10px', border: 0, borderTop: '1px solid var(--cad-pauta)', cursor: 'pointer', textAlign: 'left',
-                    scrollMarginTop: ARGOLA ? 32 : 0, opacity: passou ? 0.55 : undefined, color: passou ? 'var(--sm2-muted)' : 'var(--sm2-ink)',
+                    opacity: passou ? 0.55 : undefined, color: passou ? 'var(--sm2-muted)' : 'var(--sm2-ink)',
                     font: '500 16px/20px var(--sm2-font-text)', fontVariantNumeric: 'tabular-nums',
                   }}>
                   <span>{formatHHMM(h * 60)}</span>
@@ -159,7 +176,7 @@ export function AgendaSheet({ language, todayIso, agenda, onChange, onConfirm, o
                 <div key={i.id} data-agenda-bloco={i.id} data-passou={passou ? '' : undefined}
                   style={{
                     position: 'absolute', zIndex: 2, boxSizing: 'border-box', display: 'flex', alignItems: 'flex-start', overflow: 'hidden', paddingRight: 6,
-                    top: (i.start / 60) * ROW_H + 2, height: alt,
+                    top: (i.start / 60) * ROW_H + 1, height: alt,
                     left: `calc(${COL}px + (100% - ${COL + 8}px) * ${l.lane} / ${l.lanes})`, width: `calc((100% - ${COL + 8}px) / ${l.lanes} - ${l.lanes > 1 ? 3 : 0}px)`,
                     borderRadius: 'var(--sm2-radius-sm)', background: passou ? PASSADO_BG : BLOCO_BG,
                     border: `1px solid ${passou ? 'var(--sm2-line)' : 'color-mix(in srgb, var(--sm2-primary-ink) 45%, transparent)'}`, opacity: passou ? 0.7 : undefined,
@@ -170,7 +187,7 @@ export function AgendaSheet({ language, todayIso, agenda, onChange, onConfirm, o
                   </span>
                   <button type="button" data-agenda-editar={i.id} onClick={() => abrir(editar(i))} aria-label={rotulo} title={rotulo}
                     style={{ flex: 1, minWidth: 0, alignSelf: 'stretch', textAlign: 'left', background: 'none', border: 0, padding: '12px 0 0', cursor: 'pointer', color: passou ? 'var(--sm2-muted)' : 'var(--sm2-ink)', font: '500 16px/20px var(--sm2-font-text)' }}>
-                    <span style={{ display: '-webkit-box', WebkitLineClamp: alt >= 68 ? 2 : 1, WebkitBoxOrient: 'vertical', overflow: 'hidden', textDecoration: feito ? 'line-through' : undefined, textDecorationColor: 'var(--sm2-muted)' }}>{i.name}</span>
+                    <span style={{ display: '-webkit-box', WebkitLineClamp: alt >= 76 ? 2 : 1, WebkitBoxOrient: 'vertical', overflow: 'hidden', textDecoration: feito ? 'line-through' : undefined, textDecorationColor: 'var(--sm2-muted)' }}>{i.name}</span>
                     {alt >= 56 && <span style={{ display: 'block', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', font: '400 12px/1.45 var(--sm2-font-text)', color: 'var(--sm2-muted)', fontVariantNumeric: 'tabular-nums' }}>{faixa(i.start, i.end)}</span>}
                   </button>
                 </div>
@@ -186,19 +203,16 @@ export function AgendaSheet({ language, todayIso, agenda, onChange, onConfirm, o
             )}
           </div>
         </div>
-      </ModalSheet>
+      </Capa>
 
       {draft && sched && (
-        <ModalSheet
-          open
-          placement="center"
-          titulo="placa"
+        <Capa
+          pop
           zIndex={130}
           dismissOnBackdrop={false}
           title={draft.isNew ? tx('Novo compromisso', 'New appointment') : tx('Editar compromisso', 'Edit appointment')}
           onClose={fechaForm}
           language={language}
-          maxWidth={480}
           footer={(
             <div style={{ display: 'grid', gap: 8, width: '100%' }}>
               {apagando ? (
@@ -222,8 +236,7 @@ export function AgendaSheet({ language, todayIso, agenda, onChange, onConfirm, o
             </div>
           )}
         >
-          <div data-agenda-form className="sm2-caderno sm2-caderno-ficha" data-theme={temaJogador} style={{ display: 'grid', gap: 4, position: 'relative', marginTop: 6 }}>
-            {CLIPE && <img aria-hidden src={CLIPE} alt="" width={20} height={36} style={{ position: 'absolute', left: '50%', top: -14, marginLeft: -10 }} />}
+          <div data-agenda-form className="sm2-capa-rola sm2-caderno-ficha" style={{ display: 'grid', gap: 4, alignContent: 'start' }}>
             {/* F4: editar um recorrente vale para todas as ocorrências; "só este dia" existe só no Excluir. */}
             {diasOriginais && (
               <p data-agenda-muda style={{ ...sm2Hint, margin: 0, display: 'flex', gap: 6, alignItems: 'center' }}>
@@ -262,7 +275,7 @@ export function AgendaSheet({ language, todayIso, agenda, onChange, onConfirm, o
             {fimIgual && <AlertLine>{tx('O fim precisa ser diferente do início.', 'The end must differ from the start.')}</AlertLine>}
             {cruza && !fimIgual && <p data-agenda-cruza style={{ ...sm2Hint, margin: 0 }}>{tx('Passa da meia-noite: vamos dividir em dois compromissos, até 23:59 e a partir de 00:00 no dia seguinte.', 'Crosses midnight: we will split it in two, up to 23:59 and from 00:00 the next day.')}</p>}
           </div>
-        </ModalSheet>
+        </Capa>
       )}
     </>
   );
