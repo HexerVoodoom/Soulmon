@@ -6,6 +6,17 @@ import { StepsCard } from './StepsCard';
 
 const base = { steps: 1000, available: true, hasPermission: true, onRequestPermission: () => {}, onDismiss: () => {}, onChangeGoal: () => {} };
 
+describe('StepsCard locale do usuário', () => {
+  it('números da meta usam o idioma extra ativo (data-locale), não o par PT/EN fixo', () => {
+    document.documentElement.dataset.locale = 'de-DE';
+    try {
+      const r = renderWithCss(<StepsCard {...base} language="en-US" goal={3000} todayGoal={7000} />);
+      expect(r.container.textContent).toContain('7.000 steps');
+      expect(r.container.textContent).toContain('stays at 7.000');
+    } finally { delete document.documentElement.dataset.locale; }
+  });
+});
+
 describe('StepsCard meta travada', () => {
   it('mostra a frase só quando a meta de hoje difere', () => {
     const a = renderWithCss(<StepsCard {...base} language="en-US" goal={3000} todayGoal={7000} />);
