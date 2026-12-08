@@ -81,11 +81,11 @@ export function EssenceBuySheet({ id, language, credits, owned, busy, onCancel, 
             <p style={row}><span style={sm2Hint}>{tx('Máximo agora', 'Max now')}</span><span className="sm2-num" data-essence-max>{max}</span></p>
           </div>
           {blocked && <p role="status" data-essence-blocked style={{ ...sm2Hint, margin: 0, textAlign: 'center' }}>{reasonText}</p>}
-          <div style={{ display: 'flex', gap: 8 }}>
-            <button type="button" data-purchase-cancel onClick={onCancel} style={{ ...sm2Button('outline'), flex: 1 }}>{tx('Cancelar', 'Cancel')}</button>
-            <button type="button" data-purchase-ok disabled={blocked || !!busy} onClick={() => onConfirm(n)} style={{ ...sm2Button('primary', blocked || !!busy), flex: 1 }}>
+          <div className="sm2-acoes">
+            <button type="button" data-purchase-ok disabled={blocked || !!busy} onClick={() => onConfirm(n)} style={{ ...sm2Button('primary', blocked || !!busy) }}>
               {blocked ? reasonText : (isPt ? `Comprar ${n} · ${total} ${credit(total)}` : `Buy ${n} · ${total} ${credit(total)}`)}
             </button>
+            <button type="button" data-purchase-cancel onClick={onCancel} style={{ ...sm2Button('outline') }}>{tx('Cancelar', 'Cancel')}</button>
           </div>
         </div>
       )}

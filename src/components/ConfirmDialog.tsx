@@ -44,12 +44,12 @@ export function ConfirmDialog({
       footer={
         /* "Cancel" `outline` + "Redo" `primary`, lado a lado, MESMA largura
            (canvas Conta `RefazerRitual`): cancelar é saída, nunca `quiet`. */
-        <div className="sm2-conta-two">
-          <button type="button" onClick={onClose} style={sm2Button('outline')}>
-            {cancelLabel ?? tx('Cancelar', 'Cancel')}
-          </button>
+        <div className="sm2-acoes">
           <button type="button" onClick={onConfirm} style={confirmStyle}>
             {confirmLabel ?? tx('Confirmar', 'Confirm')}
+          </button>
+          <button type="button" onClick={onClose} style={sm2Button('outline')}>
+            {cancelLabel ?? tx('Cancelar', 'Cancel')}
           </button>
         </div>
       }

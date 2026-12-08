@@ -120,7 +120,7 @@ describe('TalentTree', () => {
     expect(document.querySelector('[data-talent-tree]')!.textContent).not.toMatch(/Level|Nível/);
   });
 
-  it('§316c: o modal do nó usa o par PADRÃO do app em linha (Cancelar, Confirmar), sem o CTA do site', () => {
+  it('D-87: o modal do nó usa o par empilhado (Confirmar em cima, Cancelar embaixo), sem o CTA do site', () => {
     abrir({ totalXP: 0 });
     abrirNo('tal-pvp-01');
     const conf = confirmBtn();
@@ -128,9 +128,9 @@ describe('TalentTree', () => {
     expect(conf.hasAttribute('data-cta-button')).toBe(false);
     expect((conf as HTMLElement).style.getPropertyValue('--sm2-btn')).toBe('disabled');
     expect((canc as HTMLElement).style.getPropertyValue('--sm2-btn')).toBe('quiet');
-    expect(canc.compareDocumentPosition(conf) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(conf.compareDocumentPosition(canc) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(conf.parentElement!.hasAttribute('data-cta-stack')).toBe(false);
-    expect((conf.parentElement as HTMLElement).style.display).toBe('flex');
+    expect(conf.parentElement!.classList.contains('sm2-acoes')).toBe(true);
   });
 });
 

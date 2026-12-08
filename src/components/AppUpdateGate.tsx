@@ -45,9 +45,9 @@ export function AppUpdateGate({ language }: { language: Language }) {
       title={tx('Nova versão disponível', 'New version available')}
       maxWidth={340}
       footer={
-        <div style={{ display: 'flex', gap: 8, width: '100%' }}>
-          {!block && <button type="button" onClick={() => setDecision('none')} style={{ ...sm2Button('outline'), flex: 1 }} data-app-update-later>{tx('Depois', 'Later')}</button>}
-          <button type="button" onClick={atualizar} style={{ ...sm2Button('primary'), flex: 1 }} data-app-update-ok>{tx('Atualizar', 'Update')}</button>
+        <div className="sm2-acoes">
+          <button type="button" onClick={atualizar} style={{ ...sm2Button('primary') }} data-app-update-ok>{tx('Atualizar', 'Update')}</button>
+          {!block && <button type="button" onClick={() => setDecision('none')} style={{ ...sm2Button('outline') }} data-app-update-later>{tx('Depois', 'Later')}</button>}
         </div>
       }
     >

@@ -409,9 +409,9 @@ export default function TalentTree({ language = 'pt-BR', bare = false }: { langu
             <p className="sm2-stats-s" style={{ margin: 0 }}>
               {isPt ? `Refazer custa ${custo} Bits e devolve todos os pontos.` : `Rebuilding costs ${custo} Bits and gives every point back.`}
             </p>
-            <div style={{ display: 'flex', gap: 8 }}>
-              <button type="button" style={sm2Button('quiet', false, 'sm')} onClick={() => setConfirmando(false)}>{tx('Agora não', 'Not now')}</button>
+            <div className="sm2-acoes">
               <button type="button" style={sm2Button('primary', false, 'sm')} onClick={refazer}>{tx('Refazer', 'Rebuild')}</button>
+              <button type="button" style={sm2Button('quiet', false, 'sm')} onClick={() => setConfirmando(false)}>{tx('Agora não', 'Not now')}</button>
             </div>
           </div>
         )}
@@ -485,9 +485,9 @@ function TalentModal(p: ModalProps) {
           </div>
         )}
         {/* §316c (13/11/2026, dono): modal branco e pequeno NÃO usa o CTA do site (pesado demais) — o par padrão do app, em linha. */}
-        <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
-          <button type="button" style={sm2Button('quiet', false, 'sm')} data-talent-cancel onClick={p.onCancel}>{tx('Cancelar', 'Cancel')}</button>
+        <div className="sm2-acoes">
           <button type="button" style={sm2Button('primary', !p.pickable || p.qtd <= 0, 'sm')} data-talent-confirm disabled={!p.pickable || p.qtd <= 0} onClick={p.onConfirm}>{tx('Confirmar', 'Confirm')}</button>
+          <button type="button" style={sm2Button('quiet', false, 'sm')} data-talent-cancel onClick={p.onCancel}>{tx('Cancelar', 'Cancel')}</button>
         </div>
       </div>
     </div>

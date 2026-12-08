@@ -303,7 +303,7 @@ describe('Cambista (30/10/2026): abas Bits, Essências e Outros', () => {
     const onBuyEssence = vi.fn(async () => true);
     const { dlg, container } = abrirModal(fogo, { credits: 100, onBuyEssence });
     const btns = [...dlg.querySelectorAll('button[data-purchase-cancel], button[data-purchase-ok]')];
-    expect(btns.map(b => b.hasAttribute('data-purchase-cancel'))).toEqual([true, false]);
+    expect(btns.map(b => b.hasAttribute('data-purchase-cancel'))).toEqual([false, true]); // D-87: Comprar em cima
     fireEvent.click(q(dlg, '[data-purchase-cancel]'));
     expect(onBuyEssence).not.toHaveBeenCalled();
     fireEvent.click(container.querySelector(`[data-essence-row="${fogo}"] [data-essence-buy]`)!);
