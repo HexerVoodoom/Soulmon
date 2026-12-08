@@ -39,6 +39,7 @@
 //   POST guildWarSeek {id, dayKey}         → { state: 'small'|'already'|'waiting'|'done', war }   404 no guild   (a GUERRA: `_guerra.js`)
 //   (A FEIRA: O CHEFE E O DESAFIO — `_feira.js`; DESLIGADA até `FEIRA_CHEFE_DESDE`: antes disso respondem 404 `not available`)
 //   GET  guildFeira          ?id=&dayKey=  → { evento }   404 no guild
+//   POST guildFeiraCheer     {id,dayKey}   → { evento }   D-49: torcida anônima pelos summons do clã (409 no boss)
 //   POST guildFeiraAttack    {id, dayKey}  → { landed, attack:{dmg,seed,seconds,log[]}, boss:{bossId,level,bossHpPct,max,dead}, evento }
 //                                            404 no guild · 409 no boss|boss dead · 429 daily limit
 //   POST guildFeiraClaim     {id, dayKey, k?} → { claimed:{k,level,bossId,receipt,reward:{emblems,bits,sap,trophyId,essences:[],element}} }
@@ -100,7 +101,7 @@ import { converterMisterio } from './_claMisterio.js';
 import { lerEncontro, gravarEncontro, sortearEncontro, resolverEncontro, achadoDoDia, eventoDoDesafio, estadoDoDesafio, ehDesafioK, desafioK } from './_encontro.js';
 import { comprarBuff, vistaDosBuffs, clanTemBuff } from './_buffsCla.js';
 import {
-  feiraLigada, lerEstadoFeira, eventoDaFeira, resumoDaFeira, simularAtaque, fichaDoAtacante, sementeDoServidor,
+  feiraLigada, lerEstadoFeira, eventoDaFeira, torcerPeloCla, resumoDaFeira, simularAtaque, fichaDoAtacante, sementeDoServidor,
   gravarGolpe, marcarFeira, resgatarChefe, iniciarTrilha, entregarTrilha, FIGHT_SECONDS,
 } from './_feira.js';
 import { FEIRA_LOJA_PCT_BUFF, abrirFeiraLoja, feiraLojaDoDia, validarCompraFeiraLoja, marcarCompraFeiraLoja } from './_feiraLoja.js';
@@ -166,6 +167,7 @@ export const GUILD_ACTIONS = Object.freeze({
   guildFeira: 'GET',
   guildFeiraAttack: 'POST',
   guildFeiraClaim: 'POST',
+  guildFeiraCheer: 'POST',
   guildFeiraTrailStart: 'POST',
   guildFeiraTrailDone: 'POST',
   guildFeiraLoja: 'GET',
@@ -830,6 +832,12 @@ export async function handleGuild({ request, env }) {
       estado = estadoDoDesafio(hoje, estado.level);
     }
     if (action === 'guildFeira') return json({ evento: await eventoDaFeira(env, g, id, hoje, estado) });
+    if (action === 'guildFeiraCheer') {
+      // D-49: torcer pelos summons do clã contra o chefe (1x/dia, idempotente, anônima; não mexe no dano).
+      if (estado.phase !== 'boss') return erro('no boss', 409);
+      await torcerPeloCla(env, g.id, estado.k, id, hoje);
+      return json({ evento: await eventoDaFeira(env, g, id, hoje, estado) });
+    }
     if (action === 'guildFeiraAttack') {
       if (estado.phase !== 'boss') return erro(estado.phase === 'rest' && estado.done.lastKind === 'boss' ? 'boss dead' : 'no boss', 409);
       const antes = await lerFeiraHit(env, g.id, estado.k, id);

@@ -30,7 +30,7 @@ const claimRes: FeiraClaim = { k: 0, level: 1, bossId: 'arauto-do-fim', receipt:
 const trailEv: FeiraEvento = { k: 2, kind: 'trail', level: 3, trail: { pending: true, cleared: false, marks: 2 }, gate: 'locked' };
 
 const mk = (over: Partial<FeiraApi> = {}): FeiraApi => ({
-  get: vi.fn(async () => null), attack: vi.fn(async () => attackRes), claim: vi.fn(async () => claimRes),
+  get: vi.fn(async () => null), cheer: vi.fn(async () => ({ ...boss, cheered: true })), attack: vi.fn(async () => attackRes), claim: vi.fn(async () => claimRes),
   start: vi.fn(async () => null), done: vi.fn(async () => ({ reward: { emblems: 1, sap: 3 }, receipt: 'tr-1', evento: null })),
   sleep: vi.fn(async () => {}), ...over,
 });
@@ -266,5 +266,22 @@ describe('copy', () => {
       expect(en, k).not.toMatch(veto);
       expect(pt, k).not.toMatch(veto);
     }
+  });
+});
+
+describe('D-49 torcer pelos summons do clã', () => {
+  it('o botão Torcer chama a API e vira "você torceu hoje"; não ataca', async () => {
+    const api = mk();
+    open(boss, api, 'pt-BR');
+    q('[data-feira-torcer]')!.click();
+    await waitFor(() => expect(q('[data-feira-torci]')!.textContent).toBe(feiraText('pt-BR', 'boss.cheered')));
+    expect(api.cheer).toHaveBeenCalledTimes(1);
+    expect(api.attack).not.toHaveBeenCalled();
+    expect(q('[data-feira-torcer]')).toBeNull();
+  });
+  it('quem foi torcido vê a linha anônima; também depois do golpe do dia', () => {
+    open({ ...boss, canAttack: false, cheeredBy: true }, mk());
+    expect(q('[data-feira-torcido]')!.textContent).toBe(feiraText('en-US', 'boss.cheeredBy'));
+    expect(q('[data-feira-torcer]')).not.toBeNull();
   });
 });
