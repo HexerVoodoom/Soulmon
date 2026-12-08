@@ -55,6 +55,8 @@ import type { ArenaReroll } from '../../utils/arenaSorteio';
 import type { QuestMark } from '../../utils/questMarks';
 import type { FocusLootRequest } from '../../utils/focusExpedition';
 import type { JourneyGrants, JourneyKeyId } from '../../utils/focusJourney';
+import type { DayMarks } from '../../utils/dayPlan';
+import type { MarkKind } from '../../utils/dayMarks';
 import type { FocusLootItem } from '../../utils/focusExpedition';
 export type FocusRewardResult = { accepted: boolean; items: FocusLootItem[]; chancePercent: number };
 import { ScreenSkeleton } from '../ui/ScreenSkeleton';
@@ -206,8 +208,11 @@ export interface PlayHandlers {
   onFocusSessionComplete?: () => void;
   /** §247: recibos pagos pela jornada do foco (o crédito no save é idempotente). */
   onJourneyGrants?: (day: string, grants: JourneyGrants, dungeonKeyDay?: string) => void;
-  /** Chaves que o compromisso do dia (sapo/grilo) já deu hoje: a Oficina não dá a mesma de novo. */
+  /** Chaves já creditadas hoje (recibos antigos do compromisso, antes do D-84): a Oficina não dá a mesma de novo. */
   journeyKeysCredited?: readonly JourneyKeyId[];
+  /** D-84: sapo/grilo de hoje (ids do plano do dia) e a escolha feita na Oficina, que grava o marcador no item. */
+  dayMarks?: DayMarks;
+  onDayMark?: (kind: MarkKind, dayPlanId: string) => void;
   /** beta3 F1: o timer de foco começou — a masmorra desce em background. */
   onFocusStart?: (focusEndsAt?: number) => 'started' | 'busy' | 'no-hp' | 'no-energy';
   /** O timer de foco foi pausado / continuou (novo fim) / cancelado: a descida do foco acompanha. */
@@ -799,7 +804,7 @@ export function AreaView(props: AreaViewProps) {
             )}
             {/* beta3 N8 (26/10/2026): a Oficina abre primeiro a etapa 1 (Prepare to Focus); concluída, libera a etapa 2 (workshop/timer). */}
             {/* §247: a Oficina é o quadro de cards + a jornada (substitui o Preparar → chave → timer). */}
-            {open?.id === 'oficina' && <FocusBoard language={language} todayKey={play.todayKey ?? playerDayIso(new Date(), undefined)} saveId={props.guild.saveId} tasks={play.focusTasks ?? []} petSprite={props.guild.mySprite ?? undefined} onCompleteTask={play.onCompleteFocusTask ?? (() => {})} onToggleStep={play.onToggleFocusStep ?? (() => {})} onSetIce={play.onSetFocusIce} onCreateTask={play.onCreateFocusTask} onGrants={play.onJourneyGrants ?? (() => {})} creditedKeys={play.journeyKeysCredited} onFocusCycle={(taskId) => { props.onDailyEvent?.('foco'); play.onFocusSessionTask?.(taskId); }} />}
+            {open?.id === 'oficina' && <FocusBoard language={language} todayKey={play.todayKey ?? playerDayIso(new Date(), undefined)} saveId={props.guild.saveId} tasks={play.focusTasks ?? []} petSprite={props.guild.mySprite ?? undefined} onCompleteTask={play.onCompleteFocusTask ?? (() => {})} onToggleStep={play.onToggleFocusStep ?? (() => {})} onSetIce={play.onSetFocusIce} onCreateTask={play.onCreateFocusTask} onGrants={play.onJourneyGrants ?? (() => {})} creditedKeys={play.journeyKeysCredited} marks={play.dayMarks} onMark={play.onDayMark} onFocusCycle={(taskId) => { props.onDailyEvent?.('foco'); play.onFocusSessionTask?.(taskId); }} />}
             {open?.id === 'caderno' && <CadernoSheet formatoInicial={cadernoFormatoIni} campos={cadernoCampos} language={language} todayKey={play.todayKey} entries={props.caderno?.entries ?? []} onChange={props.caderno?.onChange ?? (() => {})} />}
             {open?.id === 'fenda' && <MasmorraSheet language={language} bitsToday={play.minigameBitsToday} onStart={() => { setRiftAuto(true); if (props.naMasmorra) { setSheet(null); setGame('masmorra'); } else start('masmorra'); }} onMap={() => { setSheet(null); setRiftMapOpen(true); }} />}
             {/* 23/11/2026 (dono): a folha do Soulsmith abre COM a Vitra (fala + retrato, como na Hexsmith) e a Forja de Alma (ForgeCard, lista de upar) mora DENTRO dela, rolável; o ✕ é o da folha. */}

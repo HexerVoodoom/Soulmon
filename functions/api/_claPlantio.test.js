@@ -5,6 +5,7 @@ import {
   PLANTIO_DIAS, ARVORE_TIER_MAX, migrarEspecie, normalizarPlanta, normalizarMembro, lerPlanta, plantioKey, arvoresKey,
 } from './_claPlantio.js';
 import { diaDeNum, numDia } from './_coop.js';
+import { readMail } from './_mensageiro.js';
 
 const env = () => ({ DIGIAPP_SAVES: fakeKV() });
 const A = 'saveA', B = 'saveB', C = 'saveC';
@@ -259,5 +260,27 @@ describe('plantio: uma por vez (dono, 30/11/2026)', () => {
     await vistaDoPlantio(e, g, A, dia('2026-04-01', PLANTIO_DIAS - 1));
     expect(await vistaDoPlantio(e, g, A, '2027-04-01')).toMatchObject({ planted: false, canPlant: true, upgrade: true });
     expect(await vistaDoPlantio(e, g, A, '2027-06-02')).toMatchObject({ canPlant: true, upgrade: false });
+  });
+});
+
+describe('D-52: a Lilia avisa por carta quando a árvore cresce', () => {
+  const cuidar = async (e, g, d) => {
+    const protetor = protetorDe(g, d);
+    for (const m of g.members.filter(x => x !== protetor)) await regar(e, g, m, d);
+    await proteger(e, g, protetor, d);
+  };
+  const caixa = async (e, id) => (await readMail(e, e.DIGIAPP_SAVES, id)).filter(m => m.kind === 'guild-grove');
+  it('uma carta da Lilia por estágio (1..4) para TODOS os membros, sem repetir na releitura', async () => {
+    const e = env(); const g = grupo([A, B, C]); const ini = '2026-04-01';
+    await plantar(e, g, A, ini);
+    expect(await caixa(e, A)).toEqual([]);
+    for (let i = 0; i < PLANTIO_DIAS; i++) { await cuidar(e, g, dia(ini, i)); await vistaDoPlantio(e, g, A, dia(ini, i + 1)); }
+    await vistaDoPlantio(e, g, B, dia(ini, PLANTIO_DIAS + 1));
+    for (const m of [A, B, C]) {
+      const cartas = await caixa(e, m);
+      expect(cartas.map(c => c.mid.split(':').pop()).sort()).toEqual(['1', '2', '3', '4']);
+      expect(cartas.every(c => c.npc === 'lilia')).toBe(true);
+    }
+    expect((await caixa(e, A)).find(c => c.mid.endsWith(':4')).titlePt).toBe('A árvore do clã amadureceu');
   });
 });

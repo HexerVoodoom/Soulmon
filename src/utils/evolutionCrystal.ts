@@ -73,6 +73,10 @@ export const cristalPodeTentar = (c: Pick<EvolutionCrystal, 'next'>, now: number
 /** Falha de rede que nem chegou ao servidor (`offline`) não é "demora": não conta para o aviso nem para a espera de 10 min. */
 export const contaComoFalhaDoCristal = (kind: string): boolean => kind !== 'offline';
 
+/** Relata ao painel (`/api/gen-fail`)? Da 2ª falha em diante; `sem-prompt` (forma sem prompt = defeito de dado, repetir não cura) já na 1ª.
+ *  `pending` (202 esgotado) é demora do provedor: segue a regra geral, como `error`. D-19, 08/12/2026. */
+export const deveRelatarFalhaCristal = (kind: string, fails: number): boolean => fails >= CRYSTAL_WARN_AFTER_FAILS || (kind === 'sem-prompt' && fails >= 1);
+
 /** Os prédios fechados enquanto ele está no cristal (`area.lote`). */
 export const CRYSTAL_BLOCKED_LOTS: readonly string[] = [
   'exploracao.dungeon', // Masmorra (Calabouço)

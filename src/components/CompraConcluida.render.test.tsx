@@ -4,6 +4,7 @@ import { screen, fireEvent, act, cleanup, waitFor } from '@testing-library/react
 import { render } from '../test/renderTx';
 import { setTxLanguage } from '../utils/i18n';
 import { installDomGlobals } from '../test/renderEnv';
+import { SOUL_LINK_ARTE } from './SoulLinkCard';
 import { CompraConcluida } from './CompraConcluida';
 import { CreditsModal } from './CreditsModal';
 import { UnlockAccountModal } from './UnlockAccountModal';
@@ -44,6 +45,7 @@ describe('CompraConcluida (D-17 / D-31)', () => {
     render(<CompraConcluida kind="unlock" onClose={onClose} />);
     const tela = document.querySelector('[data-compra-concluida="unlock"]')!;
     expect(screen.getByText('Congratulations, you unlocked the item')).toBeTruthy();
+    expect(tela.querySelector('[data-compra-art]')?.getAttribute('src')).toBe(SOUL_LINK_ARTE); // D-32: a arte é o item
     expect(tela.querySelector('[data-compra-qtd]')).toBeNull();
     act(() => { fireEvent.keyDown(tela, { key: 'Escape' }); });
     expect(onClose).toHaveBeenCalledTimes(1);

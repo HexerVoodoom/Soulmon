@@ -260,3 +260,5 @@ export const RESTAURANT_CHEF_ART = {
   snapjaw: npcMercadoRestauranteSnapjaw,
   caldo: npcNCozinheiro,
 } as const;
+/** A Lilia do Grove, remetente da carta de crescimento da árvore do clã (D-52). */
+export const NPC_LILIA_ART = npcHallGrove;

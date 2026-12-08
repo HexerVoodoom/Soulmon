@@ -129,7 +129,10 @@ npx wrangler secret put BETA_CLOSED     # 1
 
 Com `BETA_CLOSED` ligado, quem não está na lista loga mas vê a tela **"O Soulmon está em teste
 fechado"** (PT/EN, com logo e mascote) e não acessa save, IA nem compra (403 `beta-closed`).
-Com a flag desligada e a lista preenchida, **só a IA** exige a lista. Comparação normalizada
+Com a flag desligada o app é **aberto para todos, IA inclusive** (lançamento público na Play, 07/12/2026):
+a lista não tranca mais nenhuma rota e só serve para o **beta-full** (e-mail da lista = plano pago sem compra,
+REGISTRO §98, derivado na leitura). A janela aberta de teste (`OPEN_TEST_UNTIL`, 12–26/11/2026) já fechou sozinha;
+`OPEN_TEST_OFF=1` só importa se a data for reaberta no código. Fonte: `functions/api/_betaAccess.js`, `_betaFull.js`. Comparação normalizada
 (minúsculas, sem espaço). **No Gmail (`gmail.com`/`googlemail.com`) pontos e `+tag` são ignorados**; nos outros domínios o endereço precisa ser idêntico. A trava vale em TODA rota por conta: save, compra, IA, comunidade, guilda, entitlements e push. Exportar e excluir a conta continuam abertos, por serem direito do titular. A tela mostra o e-mail com que a pessoa entrou e tem **Trocar de conta**. Para incluir
 alguém: `secret put BETA_EMAILS` de novo com a lista inteira (vale na hora).
 

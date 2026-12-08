@@ -7545,6 +7545,9 @@ Frase do resultado (sem o nome do rival na vitória) e "Recompensa: {n} de seiva
 - **Decisão:** recompensas do dono (DECISOES-DONO-NOITE-2026-12-07): 100 Bits por indicado, 🌟 no 5º, 🌀 ao convidado; `SOULMON` só no Early Access, sem amigo. O prêmio sai NA HORA do uso do código (não espera dias jogados, como o convite do Natal), com antifraude por rede e por conta.
 - **Alternativa que perdeu:** pagar só depois de 3 dias jogados (molde do Natal). Perdeu porque o dono pediu o amigo adicionado e o pop-up no cadastro.
 - **O que falsifica:** se aparecerem indicadores com muitos indicados de contas que nunca jogam, passar a pagar o indicador só depois de dias jogados.
+
+**§D84-CHAVE-SO-NA-OFICINA (08/12/2026, dono):** a chave do dia sai SÓ na Oficina (Focus Workshop), ao concluir a etapa. Salvar o compromisso do dia não dá mais chave (saíram `newMarkKeys`/`markKeyGrants` de `dayMarks.ts` e o bloco `novasChaves` do `App.tsx`). Na Oficina, sapo e grilo ("dois minutos") são escolha única (radio); escolher não marca como feito. O item marcado hoje (sapo/grilo/chave) já vem escolhido e, ao pegar a chave, o marcador é gravado no item (`markInDayPlan`, sem confirmar o dia). **Alternativa que perdeu:** chave também ao salvar o compromisso. **Rollback:** reverter o PR; sem campo novo no save.
+
 - **D-71 (08/12/2026, dono):** os pontos de Poder/Harmonia/Benevolência de um prato do Restaurante são a SOMA dos pontos das comidas que o compõem (× quantidade), aplicados ao comer (`dishItems.ts › dishPoints`). **Alternativa que perdeu:** prato sem pontos (só fome + efeito). **O que falsifica:** se cozinhar virar o jeito dominante de subir atributo (mais rápido que comer as comidas soltas), rever. Decisão em aberto anotada: prato não dá XP de Vínculo (comer comida solta dá).
 
 ## §D49-TORCIDA-DO-CLA — Torcer pelos summons do clã na Feira (08/12/2026, orquestradora-4; aguarda o dono)

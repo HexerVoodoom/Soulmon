@@ -31,9 +31,9 @@ export interface MailItem {
   /** Só na carta global: qual mini-tutorial ilustra o corpo. */
   tutorial?: 'widget';
   /** NPC remetente: a caixa mostra a imagem dele na carta. Ausente = remetente jogador (sem imagem). */
-  npc?: 'mensageiro' | 'hexsmith';
+  npc?: 'mensageiro' | 'hexsmith' | 'lilia';
 }
-export type MailKind = 'gift' | 'friend-invite' | 'guild-invite' | 'global' | 'guild-war';
+export type MailKind = 'gift' | 'friend-invite' | 'guild-invite' | 'global' | 'guild-war' | 'guild-grove';
 /** O que o servidor entregou num resgate: só o prêmio e o título. */
 export interface MailGrant { mid: string; titlePt?: string; titleEn?: string; bits: number; emblems: number; sparks?: number; credits?: number; item?: string; widgetFrame?: string; avatarFrame?: string }
 export interface MailState { foodInventory?: Record<string, number>; gamePoints?: number; emblems?: number; mailClaimed?: string[]; ownedFurniture?: string[]; ownedBackgrounds?: string[]; ownedFrames?: string[]; credits?: number; accountTier?: 'demo' | 'paid' }
