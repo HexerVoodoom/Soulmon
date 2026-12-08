@@ -2520,7 +2520,7 @@ A TELA do beta fechado, separada do portão para sair do chunk de entrada (`lazy
 **Dono de:** a tela da Trilha do Pet (minigame da Oficina da Mente, id `zip`); só aplica a regra de `utils/mente/zip.ts`. **Exports:** `ZipGame`.
 
 ### `src/components/mente/RedilGame.tsx`
-**Dono de:** a tela do Redil (minigame do Ateliê da Mente, id `redil`, carregado sob demanda); só aplica a regra de `utils/mente/redil.ts`. Bits pagos uma vez no fim da sessão pelo funil do App. Nasce mudo. **Exports:** `RedilGame`.
+**Dono de:** a tela do Hunt (ex-Redil/Pen, renomeado no D-65; minigame do Ateliê da Mente, id interno `redil` mantido pelo save, carregado sob demanda); só aplica a regra de `utils/mente/redil.ts`. Hexágonos chapados em SVG direto no fundo escurecido, sem caixa (D-66: livre verde-turquesa, bloqueio aceso, obstáculo e água em cinza-esverdeado `#64807A` com ≥3:1 contra o fundo medido, saída com contorno amarelo); captura = pulinho + pop-up central "Você conseguiu prender!" com Próximo campo (D-67: enquanto o pop-up está invisível o véu segura o toque e o foco só vai a "Próximo campo" quando ele aparece); fuga ao pisar na borda = pop-up "Ele fugiu" com os Bits recebidos, Jogar de novo (reinicia sem resultado) ou Sair (tela de resultado) (D-69). Bits pagos uma vez por sessão pelo funil do App: ao sair, ou na hora em que o selvagem foge (fechar o app com o pop-up aberto não perde as capturas). Nasce mudo. **Exports:** `RedilGame`.
 
 ### `src/components/play/RogueDungeonPlaceholder.tsx`
 **Dono de:** o ponto de encaixe "em breve" do Calabouço (M3), que a lane M7 troca pelo `RogueDungeon` real. **Exports:** `RogueDungeonPlaceholder({ language })`.
