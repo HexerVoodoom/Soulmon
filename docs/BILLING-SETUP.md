@@ -82,8 +82,8 @@ Arquivos envolvidos:
 
 ## 1. Produtos no Google Play Console
 
-> **Assinatura (01/12/2026, Membership):** três produtos de **assinatura**, um plano base cada, **sem trial**:
-> `soulmon_member_1m` (R$ 19,90/mês), `soulmon_member_6m` (R$ 107,46/6 meses), `soulmon_member_12m` (R$ 191,04/ano).
+> **Assinatura (01/12/2026, Membership; 3 meses em 08/12, D-61):** quatro produtos de **assinatura**, um plano base cada, **sem trial**:
+> `soulmon_member_1m` (R$ 19,90/mês), `soulmon_member_3m` (R$ 56,72/3 meses), `soulmon_member_6m` (R$ 107,46/6 meses), `soulmon_member_12m` (R$ 191,04/ano).
 > Passo a passo na §8. O preço é o do Console; o código não o cobra. A vigência vem da Play
 > (`purchases.subscriptionsv2`), o servidor recebe RTDN em `/api/rtdn` e ela **nunca** é lida por regra de jogo.
 > O trimestral da D10 foi removido (ninguém comprou).
@@ -225,7 +225,7 @@ antes disso — ela é o único freio hoje.
 - [ ] Conta de serviço criada, com permissão financeira e API habilitada
 - [ ] `GOOGLE_PLAY_SERVICE_ACCOUNT` e `ANDROID_PACKAGE_NAME` no Worker (`wrangler secret put`)
 - [x] `google-services.json` do `soulmon-app` com o pacote `com.soulmon` (conferido 11/10/2026); falta só cadastrar os SHA (Runbook Fase 5)
-- [ ] 3 produtos de **assinatura** (`soulmon_member_1m`/`6m`/`12m`) criados (sem trial) e RTDN configurado (§8)
+- [ ] 4 produtos de **assinatura** (`soulmon_member_1m`/`3m`/`6m`/`12m`) criados (sem trial) e RTDN configurado (§8)
 - [ ] Teste de compra, de assinatura e de **Restaurar compras** em licença de teste
 - [ ] Compra testada com **licença de teste** (Play Console → Testes de
       licença) — não use cartão real para testar
@@ -435,6 +435,7 @@ Google → Pub/Sub → POST /api/rtdn (OIDC) → reconsulta a Google → renova/
 | ID do produto (exato) | Plano base (renovação automática) | Preço BRL |
 |---|---|---|
 | `soulmon_member_1m` | 1 mês | R$ 19,90 |
+| `soulmon_member_3m` | 3 meses | R$ 56,72 |
 | `soulmon_member_6m` | 6 meses | R$ 107,46 |
 | `soulmon_member_12m` | 12 meses | R$ 191,04 |
 
@@ -515,13 +516,13 @@ uma custa uma consulta à Google). A trava de unicidade da assinatura usa a tabe
 
 Ordem para quando a Play aprovar. Nada disso precisa de build novo: o plugin nativo já tem `SUBS` (desde antes do `vc21`) e a tela vem pelo Worker.
 
-1. **Produtos** (Monetizar → Assinaturas → Criar): `soulmon_member_1m` (1 mês, R$ 19,90), `soulmon_member_6m` (6 meses, R$ 107,46), `soulmon_member_12m` (12 meses, R$ 191,04). Um plano base cada, renovação automática, **sem ofertas**, carência de 3 dias, reassinatura ligada. **Deixe os três INATIVOS** até o passo 7: com o produto ativo, um app modificado consegue comprar mesmo com a venda fechada (a variável só esconde a tela; o servidor não recusa depois que a Google cobrou).
+1. **Produtos** (Monetizar → Assinaturas → Criar): `soulmon_member_1m` (1 mês, R$ 19,90), `soulmon_member_3m` (3 meses, R$ 56,72), `soulmon_member_6m` (6 meses, R$ 107,46), `soulmon_member_12m` (12 meses, R$ 191,04). Um plano base cada, renovação automática, **sem ofertas**, carência de 3 dias, reassinatura ligada. **Deixe os quatro INATIVOS** até o passo 7: com o produto ativo, um app modificado consegue comprar mesmo com a venda fechada (a variável só esconde a tela; o servidor não recusa depois que a Google cobrou).
 2. **Trimestral:** desativar `soulmon_cosmetic_quarterly` (ninguém comprou).
 3. **Conta de serviço:** conferir "Ver informações financeiras" e "Gerenciar pedidos e assinaturas" (§8.2).
 4. **RTDN:** tópico `play-rtdn`, principal `google-play-developer-notifications@system.gserviceaccount.com` como publicador, conta de push, assinatura Push para `https://soulmon.mateus-sprnd.workers.dev/api/rtdn` com o mesmo *audience* (§8.3); variáveis `RTDN_AUDIENCE` e `RTDN_PUSH_SA_EMAIL` (Production e Preview); no Console, informar o tópico e **enviar a notificação de teste** (deve aparecer `rtdn.test`).
 5. **Banco:** `npx wrangler d1 migrations list soulmon-billing --remote` deve mostrar a `0003_rtdn_messages` aplicada.
 6. **Testador:** Testes de licença → adicionar o e-mail do dono; instalar pela faixa de teste que já existe (build com `vc` ≥ 21).
-7. **Abrir a venda (só quando quiser testar):** ative os 3 produtos no Console e, no Cloudflare → Worker `soulmon` → Variáveis → `MEMBERSHIP_SALE_OPEN` = `true` (Production). Para fechar de novo: desative os produtos e apague a variável (ou `false`). Não usar `wrangler versions secret put`.
+7. **Abrir a venda (só quando quiser testar):** ative os 4 produtos no Console e, no Cloudflare → Worker `soulmon` → Variáveis → `MEMBERSHIP_SALE_OPEN` = `true` (Production). Para fechar de novo: desative os produtos e apague a variável (ou `false`). Não usar `wrangler versions secret put`.
 8. **Roteiro de teste:** §8.5 (assinar, resgatar pacote, cancelar, expirar, conta B com token da A → 409, estorno).
 
 **O merge do código NÃO precisa esperar os produtos:** com a venda fechada a seção some para quem nunca assinou; nenhuma compra é possível e nada muda para o jogador.
@@ -540,7 +541,7 @@ Ordem para quando a Play aprovar. Nada disso precisa de build novo: o plugin nat
 
 ### 8.6 Checklist da assinatura
 
-- [ ] `soulmon_member_1m`, `soulmon_member_6m` e `soulmon_member_12m` criadas, um plano básico cada, **sem oferta/trial**
+- [ ] `soulmon_member_1m`, `soulmon_member_3m`, `soulmon_member_6m` e `soulmon_member_12m` criadas, um plano básico cada, **sem oferta/trial**
 - [ ] Conta de serviço com *ver informações financeiras* + *gerenciar pedidos e assinaturas*
 - [ ] Tópico Pub/Sub + permissão `pubsub.publisher` para `google-play-developer-notifications@system.gserviceaccount.com`
 - [ ] Assinatura push autenticada apontando para `/api/rtdn`

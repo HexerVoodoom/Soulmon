@@ -471,7 +471,7 @@ function streakStart(prev, others, next, tokenChanged, now) {
   return prev && !tokenChanged ? now : start;
 }
 
-const DIAS_DO_PLANO = { '1m': 31, '6m': 186, '12m': 366 };
+const DIAS_DO_PLANO = { '1m': 31, '3m': 93, '6m': 186, '12m': 366 };
 
 /** A cadeia com o período `[fim - plano, fim]` anotado como estornado. Mesmo objeto se já constava. */
 function comEstorno(chain, fim, product) {

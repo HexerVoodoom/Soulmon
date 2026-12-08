@@ -62,11 +62,17 @@ describe('catálogo e rota', () => {
 });
 
 describe('estado', () => {
-  it('só os 3 SKUs tornam membro: o trimestral removido e registro sem product não abrem nada', () => {
+  it('só os 4 SKUs tornam membro: o trimestral removido e registro sem product não abrem nada', () => {
     expect(PRODUCTS.soulmon_cosmetic_quarterly).toBeUndefined();
     const ent = { tier: 'demo', credits: 0, adDate: '', adCount: 0, sub: { rootHash: 'v', until: NOW + DAY } };
     expect(publicView(ent)).toMatchObject({ subActive: false, memberActive: false });
     expect(isMemberActive({}, NOW)).toBe(false);
+  });
+
+  it('plano de 3 meses (D-61): vira membro com rótulo 3m', async () => {
+    const e = env();
+    await apply(e, { product: 'soulmon_member_3m', until: NOW + 90 * DAY });
+    expect(publicView(await readEntitlement(e, ID))).toMatchObject({ subPlan: '3m', memberActive: true });
   });
 
   it('troca de plano: token novo mantém `since`; aviso atrasado do token antigo não mexe', async () => {

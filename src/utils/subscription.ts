@@ -16,7 +16,7 @@ import type { Language } from './i18n';
  */
 
 /** Ids das assinaturas no Play Console (espelham `MEMBER_SKUS` do servidor; paridade em `subscription.test.ts`). */
-export const MEMBER_SKUS = ['soulmon_member_1m', 'soulmon_member_6m', 'soulmon_member_12m'] as const;
+export const MEMBER_SKUS = ['soulmon_member_1m', 'soulmon_member_3m', 'soulmon_member_6m', 'soulmon_member_12m'] as const;
 /** O plano mensal: o que a compra e o link "Gerenciar" usam por padrão. */
 export const SUBSCRIPTION_SKU: string = MEMBER_SKUS[0];
 
