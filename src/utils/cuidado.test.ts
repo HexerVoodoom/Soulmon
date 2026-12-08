@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { concluirSpecial, criarSpecials, deveAbrirCuidado, marcarCuidadoVisto, mostraCheckboxMudo, sanitizeCuidado, silenciarCuidado, CUIDADO_MUDO_MS } from './cuidado';
+import { concluirSpecial, criarSpecials, cuidadoPergunta, deveAbrirCuidado, marcarCuidadoVisto, mostraCheckboxMudo, sanitizeCuidado, silenciarCuidado, CUIDADO_MUDO_MS } from './cuidado';
 import { recordMood, type MoodValue } from './mood';
 import { computeDailyReset } from './dailyReset';
 
@@ -63,5 +63,15 @@ describe('cuidado (D-101): Special', () => {
     const com: any = computeDailyReset({ ...base, cuidado: { pend: 2 } }, { now });
     expect((com.evolutionPoints ?? 0) - (sem.evolutionPoints ?? 0)).toBeGreaterThan(0);
     expect(com.cuidado.pend).toBe(0);
+  });
+});
+
+describe('cuidado (D-101): fala da pergunta', () => {
+  it('com apelido, traz o nome E a pergunta inteira (bug: saía só "Nome, " + caractere de controle)', () => {
+    const f = cuidadoPergunta(' Ana ');
+    expect(f.startsWith('Ana, ')).toBe(true);
+    expect(f).toMatch(/\?$/);
+    expect(f).not.toMatch(/[\u0000-\u001f]/);
+    expect(f.length).toBeGreaterThan(cuidadoPergunta(undefined).length);
   });
 });
