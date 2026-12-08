@@ -92,7 +92,7 @@ export function DreamScene({ petSprite, dream, honor, seed, onClaim }: DreamScen
   const petX = moved ? SCENE_FOUND_X - gapPct : SCENE_PLAYER_X;
   const art = dreamSceneArt(seed, dream?.id);
   const title = tx('Um bom sonho', 'A good dream');
-  const label = dream ? pick(dream, 'label') : (tx('um sonho bom', 'a good dream'));
+  const label = dream ? pick(dream, 'label') : tx('Algo brilhante', 'Something shiny');
   const tr = reduced ? 'none' : `${WALK_MS}ms cubic-bezier(.45,.05,.25,1)`;
   const groundPx = Math.round((SCENE_GROUND_Y / 100) * trackH);
 

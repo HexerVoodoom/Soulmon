@@ -65,7 +65,14 @@ describe('DreamScene', () => {
     vi.useFakeTimers();
     render(<DreamScene dream={null} honor={3} seed={2} language="en-US" onClaim={() => {}} />);
     act(() => { vi.advanceTimersByTime(2700); });
-    expect(document.querySelector('[data-dream-label]')?.textContent).toBe('a good dream');
+    expect(document.querySelector('[data-dream-label]')?.textContent).toBe('Something shiny');
+  });
+  it('sem sonho coletado, PT: "Algo brilhante" (não repete o título)', () => {
+    vi.useFakeTimers();
+    setTxLanguage('pt-BR');
+    render(<DreamScene dream={null} honor={3} seed={2} language="pt-BR" onClaim={() => {}} />);
+    act(() => { vi.advanceTimersByTime(2700); });
+    expect(document.querySelector('[data-dream-label]')?.textContent).toBe('Algo brilhante');
   });
 });
 
