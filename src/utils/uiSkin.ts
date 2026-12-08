@@ -1,6 +1,3 @@
-import { STORAGE_KEYS } from './storageKeys';
-import { readLocal, writeLocal } from './safeStorage';
-
 /**
  * Interface do app: "pele" visual escolhida pelo jogador (`data-ui` no <html>).
  *
@@ -35,12 +32,15 @@ export function molduraDaPele(skin: UiSkin): boolean {
   return skin === 'arte';
 }
 
+/** Interface + tema que cada skin da Home liga ao ser equipada (`null` = a Home de sempre = Padrão). */
+const PADRAO_DA_HOME_SKIN: Record<string, [UiSkin, 'light' | 'dark']> = { rosa: ['minimal', 'light'], padrao: ['arte', 'dark'] };
+
 /**
- * Evento "equipou a skin Rosa da Home": liga minimal + tema claro UMA vez por aparelho.
- * Depois vale a escolha do jogador no menu; re-equipar ou reabrir o app não sobrescreve.
+ * Evento "TROCOU a skin da Home": aplica o padrão de interface + tema da skin nova.
+ * Re-equipar a mesma skin não faz nada; a escolha do menu vale até a próxima troca.
  */
-export function aoEquiparHomeSkin(id: string | null, aplicarPadraoRosa: () => void): void {
-  if (id !== 'rosa' || readLocal(STORAGE_KEYS.ROSA_PADRAO_APLICADO)) return;
-  writeLocal(STORAGE_KEYS.ROSA_PADRAO_APLICADO, '1', { silent: true });
-  aplicarPadraoRosa();
+export function aoEquiparHomeSkin(anterior: string | null, id: string | null, aplicar: (ui: UiSkin, tema: 'light' | 'dark') => void): void {
+  if ((anterior ?? 'padrao') === (id ?? 'padrao')) return;
+  const padrao = PADRAO_DA_HOME_SKIN[id ?? 'padrao'];
+  if (padrao) aplicar(...padrao);
 }
