@@ -139,7 +139,11 @@ describe('guildFeiraTrailDone', () => {
     const { e } = await roda();
     const t = (await J(await start(e, M[1]))).trail;
     vi.setSystemTime(new Date(Date.now() + 60_000));
-    const outra = solucaoDaTrilha(t.game, (t.seed + 777) >>> 0);
+    // D-88: a semente vizinha pode cair na MESMA solução (jogo com poucas respostas); procura uma que dê solução diferente.
+    const certa = JSON.stringify(solucaoDaTrilha(t.game, t.seed));
+    let d = 777;
+    while (t.game !== 'eco' && JSON.stringify(solucaoDaTrilha(t.game, (t.seed + d) >>> 0)) === certa) d += 1;
+    const outra = solucaoDaTrilha(t.game, (t.seed + d) >>> 0);
     const r = await done(e, M[1], t.game === 'eco' ? { score: 1 } : outra);
     expect(r.status).toBe(400);
   });
