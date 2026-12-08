@@ -764,6 +764,20 @@ perguntaram "está no ar?" e nenhuma "tem os secrets?" — a régua do operador 
 `secret list`, não `deployments list`. ⚠️ `AGE_DAY_BASE_UTC` (§2.7) está no git em
 `592e2c14`, **não no ar** até o próximo `cd workers && ../node_modules/.bin/wrangler deploy --config ./wrangler.toml`.
 
+### 3.5b Catálogo remoto: skin da Home, cenário e moldura do widget sem APK (D-48)
+
+Código: `src/utils/catalogoRemoto.ts` (teste `catalogoRemoto.test.ts`). Duas fontes estáticas no Worker, sem rota nova nem mudança no `wrangler.jsonc`:
+`public/catalogo-remoto/manifest.json` (skins da Home e cenários) e `public/widget-frames/manifest.json` (molduras; o app usa as `acquire.type: free`
+que não conhece). O remoto só ACRESCENTA id novo; id que já existe fica com o embutido. Só dados: nomes, cores `#rrggbb`, preço (cenário) e nome
+de arquivo `<nome>.<sha8>.<webp|png>`; o CSS da skin é montado no app. Host fora da allowlist (produção, prévia `<versão>-soulmon...`, localhost)
+= só o embutido. Offline = o último manifesto válido do aparelho. Skin remota é só GRÁTIS (venda exige guardar posse fora do catálogo antes).
+
+Publicar: `node scripts/catalogo-remoto-asset.mjs <arte.webp> [nome]` (copia com hash e imprime o nome) → entrada em `homeSkins`
+(`id`, `name{pt-BR,en}`, `origin:"free"`, `accent`, `bg`, `tintas{ink,muted,line,surface,scrim[,accent,destaque,aba-ink]}`, `arte{fundo,...peças de
+scripts/gerar-skins-home.mjs}`, `thumb`) ou `backgrounds` (`id` `bg-*`, `name`, `price`, `baseColor`, `arte`) → **subir `version`** (rollback e
+`enabled:false` também sobem: versão menor é ignorada) → `npx vitest run src/utils/catalogoRemoto.test.ts` → `npm run build` → PR. Moldura: `scripts/widget-frames-publish.mjs add ... --acquire free`.
+O merge na main publica. Aparece no app na próxima abertura (e já na sessão, para quem abrir a loja depois do download).
+
 ### 3.6 `CACHE_VERSION`
 
 Ao mudar assets estáticos ou HTML de forma incompatível, **bump `CACHE_VERSION`**

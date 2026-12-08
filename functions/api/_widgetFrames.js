@@ -13,9 +13,16 @@
 import { COUNTER_RING, baseDominante } from './_elementoBase.js';
 import { petElementDeSave } from './_duel.js';
 import { EA_MARCOS } from './_earlyAccess.js';
+import manifestoMolduras from '../../public/widget-frames/manifest.json';
 
 /** Skins de concessão (não são de elemento nem à venda): a posse gravada é mantida; só `_earlyAccess.js` concede. */
 export const SKINS_DE_WIDGET = EA_MARCOS.filter((m) => m.campo === 'widgetFramesOwned').map((m) => m.premio);
+
+/** Molduras `free` do manifesto remoto (D-48): sai no mesmo deploy que este Worker, então o embutido no build é o publicado. Tipo pago novo exigiria conferir posse aqui. */
+const MOLDURAS_DO_MANIFESTO = manifestoMolduras.frames.filter((f) => f.acquire?.type === 'free').map((f) => f.id);
+
+/** A moldura escolhida pode ficar no save? (a posse é resolvida no cliente; aqui só o catálogo conhecido). */
+export const isWidgetFrameDoCatalogo = (id) => COUNTER_RING.includes(id) || SKINS_DE_WIDGET.includes(id) || MOLDURAS_DO_MANIFESTO.includes(id);
 
 /** Lista do cliente/gravada reduzida ao catálogo, sem repetição. */
 export function onlyCatalogFrames(raw) {

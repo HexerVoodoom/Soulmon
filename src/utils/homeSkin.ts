@@ -91,6 +91,17 @@ export const HOME_SKINS_VISIVEIS: readonly HomeSkin[] = HOME_SKINS.filter(k => k
 
 export const homeSkinById = (id: unknown): HomeSkin | undefined => HOME_SKINS.find(s => s.id === id);
 
+/** Skins do catálogo remoto (D-48, `catalogoRemoto.ts`): entram liberadas e visíveis. Id que já existe fica com a embutida. Idempotente. */
+export function injetarHomeSkins(skins: readonly HomeSkin[]): void {
+  for (const k of skins) {
+    if (homeSkinById(k.id)) continue;
+    (HOME_SKINS as HomeSkin[]).push(k);
+    (HOME_SKIN_IDS as string[]).push(k.id);
+    (HOME_SKINS_LIBERADAS as Set<string>).add(k.id);
+    if (k.origin !== 'event') (HOME_SKINS_VISIVEIS as HomeSkin[]).push(k);
+  }
+}
+
 /** Só vale o que está no catálogo (o servidor confere só o formato). */
 export const sanitizeEquippedHomeSkin = (raw: unknown): string | null => (homeSkinIdOrNull(raw) && homeSkinById(raw) ? (raw as string) : null);
 export const sanitizeOwnedHomeSkins = (raw: unknown): string[] => clampOwnedHomeSkins(raw).filter(id => !!homeSkinById(id));
