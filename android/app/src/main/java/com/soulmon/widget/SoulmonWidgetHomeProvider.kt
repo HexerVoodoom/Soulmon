@@ -27,8 +27,24 @@ class SoulmonWidgetHomeProvider : AppWidgetProvider() {
     }
 
     override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action == ACTION_TAB) {
+            val wid = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
+            if (wid == AppWidgetManager.INVALID_APPWIDGET_ID) return
+            WidgetRenderer.setHomeTab(context, wid, intent.getStringExtra(EXTRA_TAB) ?: WidgetAgenda.TAB_TODO)
+            WidgetRenderer.renderHome(context, AppWidgetManager.getInstance(context), wid)
+            return
+        }
         if (intent.action != ACTION_CHECK) {
             super.onReceive(context, intent)
+            return
+        }
+        if (intent.getStringExtra(EXTRA_KIND) == WidgetAgenda.KIND_APPT) {
+            // Compromisso de hoje (passado inclusive): marca OU desmarca, só no dia; não paga nada.
+            val ref = intent.getStringExtra(EXTRA_TASK_ID) ?: return
+            val item = WidgetRenderer.homeAgendaItems(context).firstOrNull { it.id == ref } ?: return
+            val kind = if (item.done) WidgetEventQueue.KIND_APPT_UNDONE else WidgetEventQueue.KIND_APPT_DONE
+            WidgetEventQueue.Store.addDone(context, kind, ref, WidgetRenderer.agendaDay(context), System.currentTimeMillis())
+            WidgetRenderer.updateHome(context)
             return
         }
         // Só item que está na lista de HOJE, aberto e sem etapas: a fila nunca recebe id inventado nem lista de ontem.
@@ -44,8 +60,10 @@ class SoulmonWidgetHomeProvider : AppWidgetProvider() {
 
     companion object {
         const val ACTION_CHECK = "com.soulmon.widget.HOME_TASK_CHECK"
+        const val ACTION_TAB = "com.soulmon.widget.HOME_TAB"
+        const val EXTRA_TAB = "com.soulmon.widget.EXTRA_TAB"
         const val EXTRA_TASK_ID = "com.soulmon.widget.EXTRA_TASK_ID"
-        /** `task` ou `habit` ([WidgetHomeTasks.Item.kind]); ausente = `task` (fill-in de antes do adendo). */
+        /** `task`, `habit` ou `appt` (compromisso) ([WidgetHomeTasks.Item.kind]); ausente = `task` (fill-in de antes do adendo). */
         const val EXTRA_KIND = "com.soulmon.widget.EXTRA_KIND"
     }
 }

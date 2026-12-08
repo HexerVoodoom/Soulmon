@@ -33,4 +33,17 @@
     <string name="widget_home_check_mark">Marcar %1$s como feita</string>
     <string name="widget_home_check_done">%1$s: feita</string>
     <string name="widget_home_check_steps">%1$s: abra o jogo para marcar as etapas</string>
+    <string name="widget_home_tab_todo">To Do</string>
+    <string name="widget_home_tab_agenda">Agenda</string>
+    <string name="widget_home_tab_selected">Aba %1$s, selecionada</string>
+    <string name="widget_home_tab_other">Aba %1$s</string>
+    <string name="widget_home_section_tasks">Tarefas</string>
+    <string name="widget_home_section_habits">Hábitos</string>
+    <string name="widget_home_section_earlier">Antes</string>
+    <string name="widget_home_section_next">Próximos</string>
+    <string name="widget_home_agenda_empty">Nada na agenda de hoje.\nToque para planejar o dia</string>
+    <string name="widget_home_agenda_over">Nada mais hoje\nToque para planejar amanhã</string>
+    <string name="widget_home_check_progress">%1$s: %2$s etapas, abra o jogo para marcar</string>
+    <string name="widget_home_appt_mark">Marcar %1$s às %2$s</string>
+    <string name="widget_home_appt_unmark">%1$s às %2$s: feito. Toque para desmarcar</string>
 </resources>

@@ -525,7 +525,18 @@ object WidgetRenderer {
         val prefs = prefsOf(context)
         val petName = prefs.getString("pet_name", "Soulmon") ?: "Soulmon"
         val fresh = WidgetHomeTasks.isFresh(System.currentTimeMillis(), if (prefs.contains("day_ends_at")) prefs.getLong("day_ends_at", 0L) else null)
-        val empty = context.getString(if (fresh) R.string.widget_home_empty_today else R.string.widget_home_empty_stale)
+        val tab = homeTab(context, appWidgetId)
+        val agendaTab = tab == WidgetAgenda.TAB_AGENDA
+        val empty = context.getString(
+            when {
+                !fresh -> R.string.widget_home_empty_stale
+                agendaTab -> R.string.widget_home_agenda_empty
+                else -> R.string.widget_home_empty_today
+            },
+        )
+        val allPast = agendaTab && WidgetAgenda.allPast(homeAgendaItems(context), nowMin())
+        // Agenda abre no primeiro "Próximos" (os de antes ficam acima, rolando).
+        val scrollTo = if (agendaTab) WidgetAgenda.firstNextIndex(homeRows(context, tab)) else 0
         val title = WidgetHomeLayout.textSpec(options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH)).titleSp
         val top = vpetBitmaps(context, WidgetVpet.CAGE)
         val topFallback = vpetCasing(context, prefs.getString("vpet_frame", "")).res
@@ -551,6 +562,40 @@ object WidgetRenderer {
                 PendingIntent.getBroadcast(context, appWidgetId, check, PendingIntent.FLAG_UPDATE_CURRENT or mutable),
             )
             attachClick(context, views)
+            // W-3: abas. O toque troca a aba guardada DESTE widget e redesenha, sem abrir o app.
+            for ((viewId, t, label) in listOf(
+                Triple(R.id.widget_home_tab_todo, WidgetAgenda.TAB_TODO, R.string.widget_home_tab_todo),
+                Triple(R.id.widget_home_tab_agenda, WidgetAgenda.TAB_AGENDA, R.string.widget_home_tab_agenda),
+            )) {
+                val on = t == tab
+                views.setInt(viewId, "setBackgroundResource", if (on) R.drawable.widget_home_tab_on else 0)
+                views.setTextColor(viewId, if (on) Color.parseColor("#F2E3C6") else Color.parseColor("#BFD9D6"))
+                views.setContentDescription(
+                    viewId,
+                    context.getString(if (on) R.string.widget_home_tab_selected else R.string.widget_home_tab_other, context.getString(label)),
+                )
+                val tabIntent = Intent(context, SoulmonWidgetHomeProvider::class.java)
+                    .setAction(SoulmonWidgetHomeProvider.ACTION_TAB)
+                    .setData(Uri.parse("soulmon-widget://tab/$appWidgetId/$t"))
+                    .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
+                    .putExtra(SoulmonWidgetHomeProvider.EXTRA_TAB, t)
+                views.setOnClickPendingIntent(
+                    viewId,
+                    PendingIntent.getBroadcast(context, appWidgetId, tabIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE),
+                )
+            }
+            // Agenda vazia ou encerrada: o toque abre o Planejar o dia (deep link), não só o jogo.
+            views.setViewVisibility(R.id.widget_home_footer, if (allPast) android.view.View.VISIBLE else android.view.View.GONE)
+            if (agendaTab && fresh) {
+                val plan = PendingIntent.getActivity(
+                    context, 1,
+                    Intent(Intent.ACTION_VIEW, Uri.parse(WidgetAgenda.PLAN_DAY_URL)).setPackage(context.packageName).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+                )
+                views.setOnClickPendingIntent(R.id.widget_home_empty, plan)
+                views.setOnClickPendingIntent(R.id.widget_home_footer, plan)
+            }
+            if (scrollTo > 0) views.setScrollPosition(R.id.widget_home_list, scrollTo)
             return views
         }
 
@@ -585,6 +630,34 @@ object WidgetRenderer {
         if (!WidgetHomeTasks.isFresh(System.currentTimeMillis(), dayEndsAt)) return emptyList()
         val items = WidgetHomeTasks.sanitize(WidgetHomeTasks.Json.parse(prefs.getString("tasks_json", null)))
         return WidgetHomeTasks.withPending(items, WidgetEventQueue.pendingDoneKeys(WidgetEventQueue.Store.read(context)))
+    }
+
+    /** Aba Agenda: `agenda_json` do app (só no dia em que foi escrito), com o toque ainda na fila valendo até o app drenar. */
+    fun homeAgendaItems(context: Context): List<WidgetAgenda.Item> {
+        val prefs = prefsOf(context)
+        val dayEndsAt = if (prefs.contains("day_ends_at")) prefs.getLong("day_ends_at", 0L) else null
+        if (!WidgetHomeTasks.isFresh(System.currentTimeMillis(), dayEndsAt)) return emptyList()
+        val items = WidgetAgenda.sanitize(WidgetAgenda.Json.parse(prefs.getString("agenda_json", null)))
+        return WidgetAgenda.withPending(items, WidgetEventQueue.pendingAppt(WidgetEventQueue.Store.read(context), agendaDay(context)))
+    }
+
+    /** O dia dos checks da Agenda: o `playerDayIso` que o app mandou; sem ele (APK/app velho), a data do aparelho. */
+    fun agendaDay(context: Context): String =
+        prefsOf(context).getString("agenda_day", null)?.takeIf { WidgetAgenda.isDay(it) } ?: java.time.LocalDate.now().toString()
+
+    private fun nowMin(): Int = java.time.LocalTime.now().let { it.hour * 60 + it.minute }
+
+    /** As linhas da aba (com títulos de seção). */
+    fun homeRows(context: Context, tab: String): List<WidgetAgenda.Row> =
+        if (tab == WidgetAgenda.TAB_AGENDA) {
+            WidgetAgenda.agendaRows(homeAgendaItems(context), nowMin(), R.string.widget_home_section_earlier, R.string.widget_home_section_next)
+        } else WidgetAgenda.todoRows(homeTaskItems(context), R.string.widget_home_section_tasks, R.string.widget_home_section_habits)
+
+    /** A aba de cada widget (dono: abre na última escolhida). */
+    fun homeTab(context: Context, widgetId: Int): String = WidgetAgenda.normalizeTab(prefsOf(context).getString("home_tab_$widgetId", null))
+
+    fun setHomeTab(context: Context, widgetId: Int, tab: String) {
+        prefsOf(context).edit().putString("home_tab_$widgetId", WidgetAgenda.normalizeTab(tab)).apply()
     }
 
     /** A moldura a desenhar: o arquivo baixado (se valido em disco) e, por baixo, o drawable embutido / padrao. */

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Card da lista do widget grande da Home (D-56): escuro semitransparente, cantos arredondados, sem borda;
+<!-- Card da lista do widget grande da Home (D-56): escuro semitransparente (W-2, 08/12: #071514 a 92%), cantos arredondados, sem borda;
      fica abaixo do V-Pet, que agora flutua sozinho com a moldura escolhida. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <solid android:color="#B30A1E1D" />
+    <solid android:color="#EB071514" />
     <corners android:radius="16dp" />
 </shape>

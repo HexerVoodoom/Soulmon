@@ -19,6 +19,11 @@ object WidgetEventQueue {
     /** Adendo ao §478: hábito do dia. `dayKey` (data local) importa: o app ignora check de ontem. */
     const val KIND_HABIT_DONE = "habit_done"
 
+    /** Compromisso da Agenda (08/12/2026): pôr/tirar o check do dia. Não paga nada; o app aplica com `toggleDone`. */
+    const val KIND_APPT_DONE = "appt_done"
+    const val KIND_APPT_UNDONE = "appt_undone"
+    private fun isAppt(kind: String) = kind == KIND_APPT_DONE || kind == KIND_APPT_UNDONE
+
     /** O evento de cada tipo de linha da lista ([WidgetHomeTasks.Item.kind]). */
     fun eventKindFor(itemKind: String): String? = when (itemKind) {
         WidgetHomeTasks.KIND_TASK -> KIND_TASK_DONE
@@ -39,6 +44,8 @@ object WidgetEventQueue {
     /** Acrescenta o evento, a não ser que a mesma tarefa já esteja na fila (tocar duas vezes = um evento). */
     fun enqueue(events: List<Event>, ev: Event): List<Event> {
         if (!isValidRef(ev.ref)) return events
+        // Compromisso marca e desmarca: o último toque substitui o anterior do mesmo item.
+        if (isAppt(ev.kind)) return (events.filterNot { isAppt(it.kind) && it.ref == ev.ref } + ev).takeLast(MAX_EVENTS)
         if (events.any { it.kind == ev.kind && it.ref == ev.ref }) return events
         return (events + ev).takeLast(MAX_EVENTS)
     }
@@ -59,6 +66,10 @@ object WidgetEventQueue {
                 else -> null
             }
         }.toSet()
+
+    /** Compromissos com toque pendente DE HOJE: id -> feito? (o widget mostra assim até o app drenar). */
+    fun pendingAppt(events: List<Event>, dayKey: String): Map<String, Boolean> =
+        events.filter { isAppt(it.kind) && it.dayKey == dayKey }.associate { it.ref to (it.kind == KIND_APPT_DONE) }
 
     /** Leitura/escrita em SharedPreferences (org.json: só no aparelho, fora do JUnit). */
     object Store {

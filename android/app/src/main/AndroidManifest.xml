@@ -30,6 +30,12 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!-- Widget da Home (08/12/2026): agenda vazia/encerrada abre o Planejar o dia (soulmon://planejar-dia). -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="soulmon" android:host="planejar-dia" />
+            </intent-filter>
 
         </activity>
 
