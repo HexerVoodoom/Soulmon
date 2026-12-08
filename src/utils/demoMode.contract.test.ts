@@ -167,6 +167,8 @@ describe('2. ponto novo sem o predicado reprova', () => {
       'components/home/StrayRecoveryNotice.tsx': 'só lê o status do PRÓPRIO Soulmon (`strayStatus`, exige token de conta); na demo não monta (`disabled={demo}`)',
       'components/NatalSheet.tsx': 'convite de amigo do Natal: só monta com `natal` e `saveId` (o App passa `natal={demo ? undefined : gameState}`); a rota exige token de conta',
       'hooks/useMailbox.ts': 'caixa de cartas (§246): na demo o hook nem lê (`demo` é verdadeiro) e o ícone da Home não monta; toda ação exige token de conta',
+      'components/IndicacaoCodigo.tsx': 'D-72: só monta na aba Amigos da Biblioteca (`laboratorio.biblioteca`, bloqueado na demo); a rota exige token de conta',
+      'components/SoulmonOnboarding.tsx': 'D-72: o código de indicação vai no cadastro, com o saveId da CONTA (`authEmail`); a rota `indicacaoUsar` exige token (denyUnlessOwner)',
       'hooks/useGroveWatch.ts': 'só consulta quem já tem memória de roda no aparelho — a demo não tem (Guilda bloqueada)',
     };
     // Só import de VALOR conta: `import type` não executa nada (fairArt, groveLocal, groveStage, guildCopy e
