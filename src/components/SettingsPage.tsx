@@ -567,7 +567,7 @@ export function SettingsPage({
               if (v === 'en-US' || v === 'pt-BR') { if (idiomaExtra) deixarIdiomaExtra(v); onChangeLanguage(v); }
               else { precarregarIdioma(v); void escolherIdiomaExtra(v); }
             }}
-            style={{ minHeight: 44, fontSize: 16, padding: '0 10px', borderRadius: 'var(--sm2-radius-md)', border: '1px solid var(--sm2-line)', background: 'var(--sm2-surface)', color: 'var(--sm2-ink)' }}
+            style={{ minHeight: 44, fontSize: 'var(--sm2-text-md)', padding: '0 10px', borderRadius: 'var(--sm2-radius-md)', border: '1px solid var(--sm2-line)', background: 'var(--sm2-surface)', color: 'var(--sm2-ink)' }}
           >
             {(['en-US', 'pt-BR'] as Language[]).map(l => <option key={l} value={l}>{getLanguageName(l)}</option>)}
             {idiomasExtras.map(i => <option key={i.codigo} value={i.codigo}>{i.nome}</option>)}

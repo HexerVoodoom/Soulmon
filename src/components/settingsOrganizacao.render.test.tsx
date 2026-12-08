@@ -45,7 +45,8 @@ describe.each([
   it('Soulmon junta aparência, som e avisos, sem virar/voar e sem o texto do jeito', () => {
     render(lang);
     const g = grupo(/^Soulmon/);
-    expect(g.querySelectorAll('[role="radiogroup"]').length).toBeGreaterThanOrEqual(3);
+    expect(g.querySelectorAll('[role="radiogroup"]').length).toBeGreaterThanOrEqual(2); // tema e jeito; o idioma virou <select> (07/12)
+    expect(g.querySelector('select[aria-labelledby="sm-conta-lang-lb"]')).toBeTruthy();
     expect(g.querySelectorAll('[role="switch"]').length).toBeGreaterThanOrEqual(4);
     expect(g.textContent).not.toMatch(/Flip Soulmon|Soulmon flying|Virar Soulmon|Soulmon voando/);
     expect(g.textContent).not.toMatch(/balances yours|equilibra o seu/);
