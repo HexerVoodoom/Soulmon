@@ -281,9 +281,9 @@ npm run db:local
 $env:PUBLIC_TURNSTILE_SITEKEY = "1x00000000000000000000AA"; npm run preview
 ```
 
-Fica em http://localhost:8799/beta/. `.dev.vars` local (fora do git): `TURNSTILE_SECRET=1x0000000000000000000000000000000AA`, `TURNSTILE_HOST=example.com`, `ORIGENS=http://localhost:8799`, `HASH_SALT` qualquer. Se o localhost mostrar o app em vez do site, é service worker antigo nessa porta: remova-o no navegador.
+Fica em http://localhost:8799/. `.dev.vars` local (fora do git): `TURNSTILE_SECRET=1x0000000000000000000000000000000AA`, `TURNSTILE_HOST=example.com`, `ORIGENS=http://localhost:8799`, `HASH_SALT` qualquer. Se o localhost mostrar o app em vez do site, é service worker antigo nessa porta: remova-o no navegador.
 
 
 ## Prévia já publicada (08/11/2026)
 
-A pedido do dono, foi publicada uma prévia (ramo `previa`, noindex, build sem sitekey, formulário sem cadastro): https://previa.soulmon.pages.dev/ (EN em /en/). Para atualizar a prévia: `npx wrangler pages deploy dist --project-name soulmon --branch previa`. A produção (`--branch main`) continua vazia até as chaves reais.
+A pedido do dono, foi publicada uma prévia (ramo `previa`, noindex, build sem sitekey, formulário sem cadastro): https://previa.soulmon.pages.dev/ (EN em /en/). Para atualizar a prévia: `npx wrangler pages deploy dist --project-name soulmon --branch previa`. A produção (`--branch main`) está no ar desde 01/12.
