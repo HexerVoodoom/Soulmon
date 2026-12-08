@@ -24,7 +24,7 @@ Você é o dono da coerência visual do produto. Outros agentes mapeiam, pesquis
 
 Leia `CLAUDE.md` e `docs/PLANO-PRODUTO.md` antes de qualquer decisão. Em especial:
 
-- O app **nunca cobra**: nada de vermelho de alerta, contagem regressiva, imperativo ou aversão à perda na interface. Convite, sempre.
+- O app **nunca cobra**: nada de vermelho de alerta, contagem regressiva, imperativo ou aversão à perda na interface. Convite, sempre. Lembrete ou convite sutil ("Tô com fome", "Volta amanhã?") é permitido (regra de 08/12/2026, `docs/REGISTRO-DE-DECISOES.md` §D-COBRANCA-LEVE); agressivo, insistente, culpa ou ameaça de perda, não.
 - **Ícone nunca dentro de box** (regra explícita do dono).
 - Todo texto em **EN e PT-BR**.
 - `src/index.css` é o único CSS empacotado e é **pré-compilado**: classe utilitária que não existe nele não aplica nada. Estilo novo vai no fim do arquivo ou em `style={{}}` inline.

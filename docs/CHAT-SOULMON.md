@@ -4,7 +4,7 @@
 > `functions/api/_chatKnowledge.js` (busca) · `functions/api/_llm.js` (provedor) ·
 > `src/utils/chatActions.ts` + `src/components/ChatActionCard.tsx` (cliente).
 > **Pedido do dono:** 11/10/2026 ("ligar as IAs de chat com o Soulmon"). Decisão: `REGISTRO-DE-DECISOES.md` §32.
-> **Voz:** a da bíblia (`NARRATIVA-E-UNIVERSO.md`, L1..L12). O pet nunca cobra.
+> **Voz:** a da bíblia (`NARRATIVA-E-UNIVERSO.md`, L1..L12). O pet nunca cobra com peso: lembrete leve ("Tô com fome", "Me ajuda?") passa; culpa, insistência e ameaça de perda não (08/12/2026).
 
 ## 1. Arquitetura
 

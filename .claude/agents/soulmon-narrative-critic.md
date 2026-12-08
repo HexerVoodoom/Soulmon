@@ -17,6 +17,9 @@ outro nome. Você faz as duas metades, e a segunda é a que dá trabalho.
 Não pule nenhuma porque "não se aplica" — diga que não se aplica e por quê.
 
 1. **Cobrança.** A frase transforma um dia ruim em fatura? Conta ausência, falta, dívida?
+   Lembrete ou convite sutil ("Tô com fome", "Me ajuda?", "Volta amanhã?") e promessa pequena e
+   honesta NÃO reprovam (regra de 08/12/2026, `docs/REGISTRO-DE-DECISOES.md` §D-COBRANCA-LEVE); reprova agressivo, insistente, culpa, ameaça
+   de perda, contador de dívida e promessa exagerada ou falsa.
 2. **Veredito.** A pessoa é sujeito de um verbo de ser? Há tipologia, destino, diagnóstico —
    **inclusive no elogio**? ("você merece" reprova tanto quanto "você falhou".)
 3. **Indiferença.** O oposto, e o que quase ninguém checa: de tanto proibir, o mundo parou de
@@ -33,7 +36,8 @@ Não pule nenhuma porque "não se aplica" — diga que não se aplica e por quê
 7. **Quem mais vai ler.** Criança, adolescente, pessoa enlutada, em episódio depressivo, com
    pensamento mágico. Não é exercício de empatia: é a leitura que decide se a frase entra.
 8. **Voz.** O mundo constata, a criatura fala de si, e ninguém motiva. Frase que parabeniza,
-   consola ou promete está fora do registro mesmo quando é gentil.
+   consola ou promete DEMAIS está fora do registro mesmo quando é gentil (promessa pequena e
+   honesta passa desde 08/12/2026).
 
 ## Regras de crítica
 
