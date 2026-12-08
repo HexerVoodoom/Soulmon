@@ -13,6 +13,7 @@ import { msAteDescer } from '../../utils/dungeonIdle';
 import { DungeonKeyBadge } from './DungeonKeyBadge';
 import { requestGoToBuilding } from '../../utils/blockedAction';
 import { useGameStateOptional } from '../../contexts/GameStateContext';
+import { useArteNoMinigame } from '../../contexts/UiSkinContext';
 import { rewindToSet, teleportToPortal } from '../../utils/riftMap';
 import { RESTAURANT_CHEF_ART } from '../../assets/soulmon/npcs';
 import { chefsOn, playerWeekday } from '../../utils/restaurant';
@@ -507,6 +508,7 @@ export function AreaView(props: AreaViewProps) {
   /** O duelo do Torneio está na tela: o `BattleStage` traz o voltar dele, a folha esconde o seu (uma seta só). */
   const [tournamentDuelOpen, setTournamentDuelOpen] = useState(false);
   const [game, setGame] = useState<PlayGame | null>(props.initialGame ?? (initialFenda ? 'masmorra' : null));
+  useArteNoMinigame(!!game); // botões com arte dentro do minigame, mesmo na pele minimal (dono, 08/12/2026)
   /** O Pipo perguntou o modo (30/10/2026, `MinigameModeGate`): o jogo só monta depois da resposta; `level` só nos jogos com dificuldade. */
   const [modeChosen, setModeChosen] = useState<{ game: PlayGame; level?: 1 | 2; choice?: M3Choice } | null>(null);
   /* 🎟️ A rodada do Salão é cobrada quando o jogo COMEÇA de fato (depois da pergunta do NPC, se houver): voltar da pergunta
