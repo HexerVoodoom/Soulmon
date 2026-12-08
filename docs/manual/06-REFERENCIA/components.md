@@ -638,7 +638,8 @@ Uma entrada por módulo não-teste de `src/components` (91 módulos, `find src/c
 **Régua:** `src/components/home/Mochila.render.test.tsx`, `Mochila.filesModal.render.test.tsx` (moldura, disquete com `.exe` e ×N, selecionado, vazio, slots, a11y das abas).
 
 ### `src/components/home/FeedBubble.tsx`
-**Papel:** balão do pet ao comer — mostra a COMIDA dada em 3 estágios (~350 ms cada) e some; sem arte dos estágios mostra só um coração (`ITEM_ART['💗']`), nunca as mãozinhas. Movimento reduzido: estágio 1 e some.
+
+**Papel:** balão do pet ao comer — mostra a COMIDA dada em 3 estágios (~350 ms cada) e some; sem arte dos estágios: prato do Restaurante (`dish:<id>`) mostra a arte do prato (`ITEM_ART`, `data-stage="item"`, D-70 08/12/2026); comida comum mostra só um coração (`ITEM_ART['💗']`), nunca as mãozinhas. Movimento reduzido: estágio 1 e some.
 **Props:** `emoji`, `runKey`, `reducedMotion`, `position`, `onDone`.
 **Estado/efeitos relevantes:** `stage` + timers por `runKey`.
 **Usado por:** `CompanionHUD.tsx` (disparado por `feedAnim`).
