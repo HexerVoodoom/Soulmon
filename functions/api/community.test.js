@@ -420,8 +420,8 @@ describe('community — a FAIXA do Torneio nunca rebaixa (WP4.13 / achado E5)', 
     // D-20: semente fixa. Com a do servidor (aleatória), um EMPATE legítimo (nenhum lado pontua) derrubava o teste às vezes.
     const semente = vi.spyOn(globalThis.crypto, 'getRandomValues').mockImplementation(a => { a.fill(1); return a; });
     const env = envPvp();
-    const res = await onRequest({ request: req('match', { method: 'POST', body: { id: A, opponentId: PID_B } }), env });
-    semente.mockRestore();
+    let res;
+    try { res = await onRequest({ request: req('match', { method: 'POST', body: { id: A, opponentId: PID_B } }), env }); } finally { semente.mockRestore(); }
     expect(res.status).toBe(200);
     const r = await res.json();
     expect(typeof r.won).toBe('boolean');
