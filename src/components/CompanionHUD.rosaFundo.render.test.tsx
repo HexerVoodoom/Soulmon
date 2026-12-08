@@ -23,7 +23,7 @@ afterEach(() => { vi.unstubAllGlobals(); document.documentElement.removeAttribut
 
 const arte = (bg: string) => {
   const el = renderWithCss(<CompanionHUD {...base} equippedBackground={bg} />).container.querySelector('[data-cena-arte]') as HTMLElement;
-  return getComputedStyle(el).backgroundImage || el.style.background;
+  return getComputedStyle(el).backgroundImage;
 };
 
 describe('Rosa: a cena usa o fundo equipado (D-83)', () => {
