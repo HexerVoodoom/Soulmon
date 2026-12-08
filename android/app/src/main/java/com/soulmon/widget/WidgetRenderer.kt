@@ -478,9 +478,9 @@ object WidgetRenderer {
     /**
      * Os 2 quadros do V-Pet (casco + LCD + Soulmon + fala + ícones de estado; o 2º com o Soulmon respirando, D-47) para a
      * geometria [geo], um para cada ImageView do ViewFlipper; `null` sem memória.
-     * Usado pelo Cage, pelo Companheiro e pelo topo do widget grande da Home ([renderHome], com o casco PADRÃO).
+     * Usado pelo Cage, pelo Companheiro e pelo topo do widget grande da Home ([renderHome]).
      */
-    private fun vpetBitmaps(context: Context, geo: WidgetVpet.Layout, defaultCasing: Boolean = false): List<Bitmap>? {
+    private fun vpetBitmaps(context: Context, geo: WidgetVpet.Layout): List<Bitmap>? {
         val prefs = prefsOf(context)
         val spriteId = resolveSprite(
             context,
@@ -498,7 +498,7 @@ object WidgetRenderer {
             prefs.getInt("max_energy_points", 0),
         )
         val poop = prefs.getBoolean("has_poop", false)
-        val casing = if (defaultCasing) Casing(R.drawable.vpet_moldura, null) else vpetCasing(context, prefs.getString("vpet_frame", ""))
+        val casing = vpetCasing(context, prefs.getString("vpet_frame", ""))
         val sleeping = prefs.getBoolean("pet_sleeping", false)
         val bgName = WidgetVpet.bgDrawableName(prefs.getString("vpet_bg", ""))
         val bgRes = if (bgName != null) context.resources.getIdentifier(bgName, "drawable", context.packageName) else 0
@@ -511,10 +511,10 @@ object WidgetRenderer {
     }
 
     /**
-     * WIDGET GRANDE DA HOME (decisão do dono, 18/11/2026), vertical: o V-Pet em cima com o casco PADRÃO (`vpet_moldura`,
-     * "o elemento básico que temos hoje"; sem variante por elemento) e a lista de tarefas de hoje embaixo, com check
-     * ([WidgetHomeTasksService]). Baixo demais (< 220dp) o V-Pet sai e fica só a lista. Tocar no V-Pet ou no título abre o
-     * jogo; o check só marca ([SoulmonWidgetHomeProvider]).
+     * WIDGET GRANDE DA HOME, vertical, desacoplado (D-56): o V-Pet em cima com a moldura e o fundo que o jogador escolheu
+     * (mesmo bitmap do Cage) e, embaixo, um card escuro semitransparente de cantos arredondados com as tarefas e hábitos de
+     * hoje, com check ([WidgetHomeTasksService]). Baixo demais (< 220dp) o V-Pet sai e fica só o card. Tocar no V-Pet ou no
+     * título abre o jogo; o check só marca ([SoulmonWidgetHomeProvider]).
      */
     fun renderHome(
         context: Context,
@@ -527,12 +527,13 @@ object WidgetRenderer {
         val fresh = WidgetHomeTasks.isFresh(System.currentTimeMillis(), if (prefs.contains("day_ends_at")) prefs.getLong("day_ends_at", 0L) else null)
         val empty = context.getString(if (fresh) R.string.widget_home_empty_today else R.string.widget_home_empty_stale)
         val title = WidgetHomeLayout.textSpec(options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH)).titleSp
-        val top = vpetBitmaps(context, WidgetVpet.CAGE, defaultCasing = true)
+        val top = vpetBitmaps(context, WidgetVpet.CAGE)
+        val topFallback = vpetCasing(context, prefs.getString("vpet_frame", "")).res
 
         fun build(withPet: Boolean): RemoteViews {
             val views = RemoteViews(context.packageName, if (withPet) R.layout.widget_soulmon_home else R.layout.widget_soulmon_home_compact)
             if (withPet) {
-                setVpet(views, top, R.drawable.vpet_moldura)
+                setVpet(views, top, topFallback)
             }
             views.setTextViewText(R.id.widget_home_title, petName)
             views.setTextViewTextSize(R.id.widget_home_title, TypedValue.COMPLEX_UNIT_SP, title)

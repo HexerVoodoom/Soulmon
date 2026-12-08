@@ -1,14 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Widget grande da Home (18/11/2026): o V-Pet em cima (mesmo bitmap do Cage: casco padrao vpet_moldura, Soulmon, fala e
-     icones de estado) e a lista de tarefas de hoje embaixo, com check. So LinearLayout/FrameLayout/ImageView/TextView/ListView
+<!-- Widget grande da Home (18/11/2026): o V-Pet em cima (mesmo bitmap do Cage: moldura e fundo escolhidos, Soulmon, fala e
+     icones de estado) e, embaixo, o card escuro semitransparente (D-56) com tarefas e habitos de hoje, com check. So LinearLayout/FrameLayout/ImageView/TextView/ListView
      (RemoteViews, footgun 2). Tocar no V-Pet ou no titulo abre o jogo; o check so marca (WidgetEventQueue). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:padding="6dp"
-    android:background="@drawable/widget_home_panel"
+    android:padding="4dp"
 >
 
     <!-- D-47: 2 quadros (o 2o com o Soulmon respirando), como os ViewFlipper dos widgets pequenos. -->
@@ -35,37 +34,48 @@
             android:src="@drawable/vpet_moldura" />
     </ViewFlipper>
 
-    <TextView
-        android:id="@+id/widget_home_title"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:paddingStart="8dp"
-        android:paddingEnd="8dp"
-        android:paddingTop="4dp"
-        android:paddingBottom="2dp"
-        android:maxLines="1"
-        android:ellipsize="end"
-        android:textColor="#F2E3C6"
-        android:textSize="14sp"
-        android:textStyle="bold" />
-
-    <FrameLayout
+    <!-- D-56: card escuro semitransparente com titulo + tarefas e habitos, separado do V-Pet. -->
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1">
-        <ListView
-            android:id="@+id/widget_home_list"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:divider="@null"
-            android:dividerHeight="0dp" />
+        android:layout_weight="1"
+        android:layout_marginTop="6dp"
+        android:orientation="vertical"
+        android:padding="6dp"
+        android:background="@drawable/widget_home_panel">
+
         <TextView
-            android:id="@+id/widget_home_empty"
+            android:id="@+id/widget_home_title"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:gravity="center"
-            android:padding="8dp"
-            android:textColor="#BFD9D6"
-            android:textSize="13sp" />
-    </FrameLayout>
+            android:layout_height="wrap_content"
+            android:paddingStart="8dp"
+            android:paddingEnd="8dp"
+            android:paddingTop="4dp"
+            android:paddingBottom="2dp"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:textColor="#F2E3C6"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1">
+            <ListView
+                android:id="@+id/widget_home_list"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:divider="@null"
+                android:dividerHeight="0dp" />
+            <TextView
+                android:id="@+id/widget_home_empty"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:padding="8dp"
+                android:textColor="#BFD9D6"
+                android:textSize="13sp" />
+        </FrameLayout>
+    </LinearLayout>
 </LinearLayout>

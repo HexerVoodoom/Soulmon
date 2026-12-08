@@ -28,9 +28,19 @@ describe('widget grande da Home (nativo)', () => {
     expect(info).toMatch(/android:minResizeHeight="\d+dp"/);
   });
 
-  it('moldura = casco V-Pet PADRÃO, sem variante por elemento', () => {
-    expect(renderer).toMatch(/vpetBitmaps\(context, WidgetVpet\.CAGE, defaultCasing = true\)/);
-    expect(layout).toMatch(/@drawable\/vpet_moldura/);
+  it('D-56: V-Pet com a moldura escolhida em cima, lista num card escuro arredondado separado', () => {
+    expect(renderer).toMatch(/vpetBitmaps\(context, WidgetVpet\.CAGE\)/);
+    expect(renderer).not.toMatch(/defaultCasing|setVpet\(views, top, R\.drawable\.vpet_moldura\)/);
+    const compact = ler('res/layout/widget_soulmon_home_compact.xml');
+    const card = ler('res/drawable/widget_home_panel.xml');
+    for (const l of [layout, compact]) {
+      expect(l.match(/@drawable\/widget_home_panel/g)).toHaveLength(1);
+      expect(l).toMatch(/widget_home_panel"[\s\S]*widget_home_title[\s\S]*widget_home_list/);
+      expect(l).not.toMatch(/android:id="@\+id\/widget_root"[^>]*widget_home_panel/);
+    }
+    expect(layout.indexOf('widget_vpet"')).toBeLessThan(layout.indexOf('widget_home_panel'));
+    expect(card).toMatch(/<solid android:color="#(?!FF)[0-9A-F]{2}[0-9A-F]{6}"/);
+    expect(card).toMatch(/<corners android:radius/);
   });
 
   it('o check funciona em todas as versões: ImageView + fill-in, nunca só o checkbox da API 31+', () => {
