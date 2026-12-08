@@ -189,6 +189,10 @@ const EXCECOES: Record<string, { arquivos: string[]; proposta: string }> = {
       'src/components/BBDemorando.tsx',
       'src/utils/entitlements.ts',
       'src/utils/goldenGlitchtama.ts',
+      // 08/12/2026, D-72 (DECISOES-DONO-NOITE-2026-12-07): o Glitchtama é o prêmio do convidado da indicação.
+      'src/components/IndicacaoCodigo.tsx',
+      'src/components/SoulmonOnboarding.tsx',
+      'src/utils/mensageiro.ts',
       'src/utils/memberPack.ts', // 01/12/2026: o Golden vem no pacote mensal da assinatura (§P5-ASSINATURA-2)
       'src/utils/subscription.ts', // divulgação pré-compra nomeia o item (§P5-ASSINATURA-3)
       'src/utils/inicioBB.ts',

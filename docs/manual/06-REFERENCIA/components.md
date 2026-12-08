@@ -1169,6 +1169,9 @@ Os itens e o "x2" vêm de `NivelItens.tsx` (`ListaDeItens`, `ItensDoNivel`).
 **Régua:** nenhuma (`find src/components -maxdepth 1 -name 'HelpModal.*test.ts*'` vazio, 09/09/2026).
 **Avisos do arquivo:** desde `5b91717c` (21/09/2026, copy §6, L10/§16 da bíblia) a frase de abertura diz que o universo é universo — "estes são os nomes dele, e nenhum deles descreve você" — para bloquear a inferência de tipologia ("então eu sou akasha") que a adjacência ficha ↔ respostas ensina; era 7 seções/24 verbetes até 90 palavras, cortado para o que o `GuideModal` NÃO responde; verbete cuja explicação já está na própria tela (indicador de cocô, botão de banho) saiu; nenhuma descrição passa de duas linhas; números sempre de constante, nunca escritos à mão.
 
+### `src/components/IndicacaoCodigo.tsx`
+**Dono de:** D-72 (08/12/2026), o código de indicação de quem joga (o amigo cola no cadastro) e quantos já entraram com ele; o 5º dá o Golden Glitchtama. Lê `getIndicacao` (`utils/community`).
+
 ### `src/components/InstallPrompt.tsx`
 **Dono de:** cartão de instalação da PWA dentro das Configurações — não é modal, nasce numa lista de opções.
 **Props principais:** `InstallPromptProps` — `language?`. `BeforeInstallPromptEvent` (interface local para o evento nativo do navegador).
@@ -1837,6 +1840,7 @@ Era um `<img>` com fallback visual (SVG de erro em base64) remanescente do impor
 **Dono de:** as três peças partilhadas pelos oito rituais (canvas Rituais, DECISÕES §21, D-R1…D-R3): o **diálogo centrado** `.dlg` SIS-06 sobre o scrim literal do `ModalSheet` (`RITUAL_SCRIM` = `rgba(4,18,20,.55)`), o **vidro sem anel** onde o pixel entra (sprite 64/128, cena 96, aventura 48, emblema 64 — sempre múltiplo de 0,5× do nativo) e a **linha rótulo/valor** do relatório (12 `muted` · 14/500 tabular; destaque em tinta `primary-ink`, perda em peso 400 sem sinal). **`semMoldura` (01/12/2026):** o cartão não veste a pele de pedra quando a arte do chamador já é a moldura (pop-up do Pesadelo).
 **Props principais:** `RitualDialogProps` (exportado) — `label?`/`labelledBy?`, `onClose`, `zIndex?` (200 intersticial · 300 cerimônia), `maxWidth?` (380/340/320), `closeLabel?` (× 44; ausente = sem ×), `closeSide?: 'start' | 'end'` (I3: `'start'` padrão = `BackArrow icon="close"` no fluxo, canto superior ESQUERDO acima do título, com `order: -1` para `closeLast` manter o foco por último; `'end'` = X absoluto no canto superior DIREITO, só quando fechar encerra uma atividade — o `NightmareBattle`), `closeLast?` (× por último no foco, E9), `focusContainer?` (foco inicial no container em efeito de layout — o check-in), `veilRole?: 'status'`. `RitualGlassProps` — `width`, `height?`, `align?: 'center'|'end'`. `SpriteGlass` — `spriteUrl`, `size?` (96), `sprite?` (64). `RitualRow` — `label`, `value`, `tone?: 'hi'|'soft'`.
 **Exports:** `RITUAL_SCRIM` · `RitualDialog` · `RitualGlass` · `SpriteGlass` · `RitualRow` · `RitualRowTone` · `ritualLabel` (Rubik 12/500 caixa alta `muted`) · `ritualTitle` (Fredoka 20/600 `ink`).
+**D-42 (08/12/2026):** com a moldura de pedra e SEM `title`, o miolo (`.sm2-moldura-ritual .sm2-moldura-modal__conteudo`) agora tem `padding-top: var(--sm2-moldura-pad-t)` (15u, o mesmo do modo com título): antes a manchete e o × ficavam sob a placa/topo da moldura (visto a 360px no `StepsInviteModal` e no `StepGoalModal`). As variantes `cristal` e `semMoldura` não mudam.
 **Estado/efeitos relevantes:** `useDialogA11y` (trap, Escape = `onClose`, devolução do foco); `useLayoutEffect` para o foco no container quando `focusContainer`.
 **Chamado por:** `src/components/MorningCheckIn.tsx`, `FirstTaskCompletedPopup.tsx`, `DailyReportModal.tsx`, `MorningDream.tsx`, `MilestoneCeremony.tsx` (`grep -rl "ritual/RitualKit" src`, 20/09/2026).
 **Régua:** exercitado pelos testes de render dos chamadores (`MilestoneCeremony.render.test.tsx`, `MorningCheckIn.*.render.test.tsx`, `DailyReportModal.aventura.render.test.tsx`).
@@ -2521,7 +2525,7 @@ A TELA do beta fechado, separada do portão para sair do chunk de entrada (`lazy
 **Dono de:** a tela da Trilha do Pet (minigame da Oficina da Mente, id `zip`); só aplica a regra de `utils/mente/zip.ts`. **Exports:** `ZipGame`.
 
 ### `src/components/mente/RedilGame.tsx`
-**Dono de:** a tela do Redil (minigame do Ateliê da Mente, id `redil`, carregado sob demanda); só aplica a regra de `utils/mente/redil.ts`. Bits pagos uma vez no fim da sessão pelo funil do App. Nasce mudo. **Exports:** `RedilGame`.
+**Dono de:** a tela do Hunt (ex-Redil/Pen, renomeado no D-65; minigame do Ateliê da Mente, id interno `redil` mantido pelo save, carregado sob demanda); só aplica a regra de `utils/mente/redil.ts`. Hexágonos chapados em SVG direto no fundo escurecido, sem caixa (D-66: livre verde-turquesa, bloqueio aceso, obstáculo e água em cinza-esverdeado `#64807A` com ≥3:1 contra o fundo medido, saída com contorno amarelo); captura = pulinho + pop-up central "Você conseguiu prender!" com Próximo campo (D-67: enquanto o pop-up está invisível o véu segura o toque e o foco só vai a "Próximo campo" quando ele aparece); fuga ao pisar na borda = pop-up "Ele fugiu" com os Bits recebidos, Jogar de novo (reinicia sem resultado) ou Sair (tela de resultado) (D-69). Bits pagos uma vez por sessão pelo funil do App: ao sair, ou na hora em que o selvagem foge (fechar o app com o pop-up aberto não perde as capturas). Nasce mudo. **Exports:** `RedilGame`.
 
 ### `src/components/play/RogueDungeonPlaceholder.tsx`
 **Dono de:** o ponto de encaixe "em breve" do Calabouço (M3), que a lane M7 troca pelo `RogueDungeon` real. **Exports:** `RogueDungeonPlaceholder({ language })`.
@@ -2779,7 +2783,7 @@ Modal "Avaliar / Agora nao" mostrado depois da evolucao (App.tsx).
 
 ### `src/components/CompraConcluida.tsx`
 
-**`CompraConcluida` (07/12/2026, D-17/D-31):** `{ kind: 'credits' | 'unlock', amount?, onClose }` — o molde de `PocaoCriada` (classes `sm2-potion-*`). `credits`: ícone da moeda, `data-compra-qtd` "+N diamantes" e "Parabéns, sua compra foi concluída com sucesso"; `unlock`: sigilo `soullink` e "Parabéns, você desbloqueou o item". Montado só depois de `purchase()` voltar `ok` (`CreditsModal`, `UnlockAccountModal`); toque em qualquer ponto, Esc ou voltar fecham.
+**`CompraConcluida` (07/12/2026, D-17/D-31):** `{ kind: 'credits' | 'unlock', amount?, onClose }` — o molde de `PocaoCriada` (classes `sm2-potion-*`). `credits`: ícone da moeda, `data-compra-qtd` "+N diamantes" e "Parabéns, sua compra foi concluída com sucesso"; `unlock`: sigilo `soullink` e "Parabéns, você desbloqueou o item". Montado só depois de `purchase()` voltar `ok` (`CreditsModal`, `UnlockAccountModal`); toque em qualquer ponto, Esc ou voltar fecham. `onDepois?` (08/12/2026, D-32b): botão "Depois"/"Later" (`data-compra-depois`) que fecha SEM seguir para o ritual do Soul Link (com ele, voltar/Esc/toque no fundo também adiam e o CTA vira "Fazer o ritual"/"Do the ritual"); o ritual fica pendente (`revelacaoPendente`) e volta pelo aviso da Home (`data-soullink-ritual-aviso`, "Seu Soul Link espera o ritual", primeiro da fila de avisos, abre o ritual) ou pelo Evoluir.
 
 ### `src/components/ElementosNovosModal.tsx`
 

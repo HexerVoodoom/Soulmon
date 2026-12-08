@@ -213,7 +213,23 @@ describe('WeeklyRetroModal', () => {
       expect(dock.querySelector('[data-cta-button]')).toBeTruthy();
       const css = document.querySelector('style')?.textContent ?? '';
       expect(css).toMatch(/\.rt-scroll\{[^}]*overflow-y:auto/);
-      expect(css).toMatch(/\.rt-root\{position:fixed;top:0;right:0;bottom:0;left:0;height:100vh;height:100dvh/);
+    });
+
+    it('D-15: o dock de chat à mostra fica inerte enquanto a retro está aberta', () => {
+      const main = document.createElement('main');
+      main.innerHTML = '<div class="sm-chat-fixed sm3-dock"><input data-chat /></div>';
+      document.body.appendChild(main);
+      const { unmount } = render(<WeeklyRetroModal {...base} />);
+      expect((main as HTMLElement & { inert: boolean }).inert || main.getAttribute('aria-hidden') === 'true').toBe(true);
+      unmount();
+      main.remove();
+    });
+
+    it('D-15: termina acima do dock de chat da Home, que continua à mostra', () => {
+      render(<WeeklyRetroModal {...base} />);
+      const css = document.querySelector('style')?.textContent ?? '';
+      expect(css).toMatch(/\.rt-root\{position:fixed;top:0;right:0;bottom:calc\(var\(--sm-chatdock-h,0px\) \+ env\(safe-area-inset-bottom,0px\)\);left:0;z-index:240/);
+      expect(css).not.toMatch(/\.rt-root\{[^}]*height:100d?vh/);
     });
   });
 });

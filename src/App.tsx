@@ -76,7 +76,7 @@ import { GamePopups } from './components/GamePopups';
 import { useSpriteGeneration, libraryOf, POCAO_TIMEOUT_MS } from './hooks/useSpriteGeneration';
 import { emptyIncubation, incubationFor, incubationReady } from './utils/spriteTrigger';
 import { relatarFalhaGeracao, limparFalhaGeracao } from './utils/genFailReport';
-import { activeCrystal, registrarFalhaCristal, CRYSTAL_WARN_AFTER_FAILS, crystalPhase, crystalSpriteKey, precisaRookieGratis, semArteNovaDoCristal, startCrystalFrozen, type CrystalPhase } from './utils/evolutionCrystal';
+import { activeCrystal, registrarFalhaCristal, deveRelatarFalhaCristal, crystalPhase, crystalSpriteKey, precisaRookieGratis, semArteNovaDoCristal, startCrystalFrozen, type CrystalPhase } from './utils/evolutionCrystal';
 import { baseFormOfKey, chaveDaFormaEquipada, elementoDaForma, equiparFormaAlt, mapaDeSpritesProprios, registrarFormaAoEvoluir, spriteVisorOf } from './utils/formasAlternativas';
 import { equiparFormaAltEstado, trocarFormaEstado } from './utils/formaEquip';
 import { spriteText } from './utils/spriteCopy';
@@ -120,7 +120,7 @@ import { idiomaEfetivo } from './utils/idiomas';
 import { SoulmonWidget, widgetOwnSpriteUrl, widgetPetName, widgetPetLine, widgetGroveStage, widgetNextTask, widgetDayEndsAt, widgetBgId, widgetTaskList, readWidgetEvents, ackWidgetEvents } from './plugins/SoulmonWidgetPlugin';
 import { applyWidgetEvents, sanitizeApplied, sanitizeWidgetEvents, type WidgetDrainResult } from './utils/widgetEvents';
 import { unlockedAchievements, unlockedLevelKeys, achievementLevels, achievementOfKey, achievementPointsTotal, settleAchievements, contarEvolucao, ACHIEVEMENT_LABELS } from './utils/achievements';
-import { goldenDiasRestantes, goldenBuffAtivo, goldenExpiraEm } from './utils/goldenGlitchtama';
+import { goldenDiasRestantes, goldenBuffAtivo, goldenExpiraEm, converterDouradoEmComum } from './utils/goldenGlitchtama';
 import { useGameState, getMaxHPForStage, type GameState, type Activity, type Task, type Step } from './contexts/GameStateContext';
 import { STORAGE_KEYS } from './utils/storageKeys';
 import { buyGlitchtama, glitchtamaBuyRefusal, glitchtamaBuysLeft, type GlitchtamaBuyRefusal } from './utils/glitchtamaTeste';
@@ -1185,12 +1185,12 @@ export default function App() {
     setGameState(prev => { const pc = activeCrystal(prev); return pc ? { ...prev, evolutionCrystal: registrarFalhaCristal(pc, agora).crystal } : prev; });
     console.warn('[cristal] geração falhou', { forma: formId, tipo: kind, falhas: r.crystal.fails, proxima: new Date(r.crystal.next ?? agora).toISOString() });
     if (r.avisar) toast(tx('Está demorando mais que o normal. Tente voltar em breve.', "It's taking longer than usual. Try coming back soon."));
-    if ((r.crystal.fails ?? 0) >= CRYSTAL_WARN_AFTER_FAILS) void relatarFalhaGeracao(formId, kind, r.crystal.fails ?? 0);
+    if (deveRelatarFalhaCristal(kind, r.crystal.fails ?? 0)) void relatarFalhaGeracao(formId, kind, r.crystal.fails ?? 0);
     return r.crystal.next ?? agora;
   };
   const spriteGen = useSpriteGeneration({
     onCrystalFailure: falhaDoCristal,
-    onCrystalSuccess: (formId) => { if ((activeCrystal(gameStateRef.current)?.fails ?? 0) >= CRYSTAL_WARN_AFTER_FAILS) void limparFalhaGeracao(formId); },
+    onCrystalSuccess: (formId) => { if ((activeCrystal(gameStateRef.current)?.fails ?? 0) >= 1) void limparFalhaGeracao(formId); },
     crystalRetryAt: gameState.evolutionCrystal?.next,
     trigger: {
       evolutionStage: gameState.evolutionStage,
@@ -1324,6 +1324,8 @@ export default function App() {
   const chaveDe = useCallback((formId: string) => chaveDaFormaEquipada(formId, gameState.formasAlt, gameState.formaAltEquipada), [gameState.formasAlt, gameState.formaAltEquipada]);
   /* USAR A POÇÃO (30/11/2026, `utils/potionForm.ts`): confirmação, desenho (se a arte não existe), consumo e equipar numa escrita só. */
   const [pocaoPedida, setPocaoPedida] = useState<string | null>(null);
+  // D-72: tentou usar um 🌟 com outro ativo → pop-up Converter (🌟 → 🌀) / Cancelar. Guarda os dias que faltam.
+  const [douradoConflito, setDouradoConflito] = useState<number | null>(null);
   const pedirPocaoRef = useRef<(key: string) => void>(() => {});
   pedirPocaoRef.current = (key: string) => {
     const p = planPotionForm(gameState, key, temArtePropria);
@@ -4501,10 +4503,7 @@ export default function App() {
         return;
       }
       if (refused === 'golden-active') {
-        const dias = goldenDiasRestantes(gameState.goldenGlitchtamaUsadoEm, agora.getTime());
-        toast(language === 'pt-BR'
-          ? `🌟 O Golden Glitchtama ainda está ativo (${dias} ${dias === 1 ? 'dia' : 'dias'}). O próximo te espera.`
-          : `🌟 Your Golden Glitchtama is still active (${dias} ${dias === 1 ? 'day' : 'days'} left). The next one will wait.`);
+        setDouradoConflito(goldenDiasRestantes(gameState.goldenGlitchtamaUsadoEm, agora.getTime()));
         return;
       }
       if (refused === 'stage-cap' && special.kind === 'chip' && special.reduce) {
@@ -8820,7 +8819,7 @@ export default function App() {
         <OfflineSeal language={language} topOffset={area ? 64 : 8} />
         {soulLinkComprado && (
           <Suspense fallback={null}>
-            <CompraConcluida kind="unlock" onClose={() => { setSoulLinkComprado(false); handleAccountUnlocked(); }} />
+            <CompraConcluida kind="unlock" onClose={() => { setSoulLinkComprado(false); handleAccountUnlocked(); }} onDepois={() => setSoulLinkComprado(false)} />
           </Suspense>
         )}
         {paredeSoulLink && (
@@ -9659,6 +9658,18 @@ export default function App() {
                   && dailyDone < hpSafeToday && !hpBannerDismissed;
 
                 const avisos: { key: string; node: ReactNode }[] = [];
+
+                /* D-32b: Soul Link pago e o ritual ainda não feito (fechou a celebração com "Depois", cancelou ou o app fechou).
+                   Primeiro da fila: é o que a pessoa pagou. Toque abre o ritual; some sozinho quando a Rookie própria nasce. */
+                if (revelacaoPendente(gameState)) avisos.push({
+                  key: 'soulLinkRitual',
+                  node: (
+                    <button type="button" data-soullink-ritual-aviso style={{ ...sm2Button('outline'), width: '100%' }}
+                      onClick={() => { setAvisosAbertos(false); setUpgradeRitual(true); }}>
+                      {isPtA ? 'Seu Soul Link espera o ritual' : 'Your Soul Link awaits the ritual'}
+                    </button>
+                  ),
+                });
 
                 /* ── 0. (PRIMEIRO DIA SAIU DAQUI, 07/10/2026) ─────────────
                    O cartão dos três gestos é uma MISSÃO: vive no menu de
@@ -10621,6 +10632,23 @@ export default function App() {
         confirmLabel={tx('Dar a poção', 'Give potion')}
         onClose={() => { setPocaoPedida(null); setBackpackSignal(1); /* cancelar volta à mochila, como o Cancelar da espera */ }}
         onConfirm={() => { if (pocaoPedida) void usarPocao(pocaoPedida); }}
+      />
+      <ConfirmDialog
+        isOpen={douradoConflito !== null}
+        centered
+        language={language}
+        title={tx('Golden Glitchtama já ativo', 'Golden Glitchtama already active')}
+        message={language === 'pt-BR'
+          ? `Você já tem um Golden Glitchtama ativo (${douradoConflito} ${douradoConflito === 1 ? 'dia' : 'dias'}). Espere ele acabar, ou converta este dourado em um Glitchtama comum.`
+          : `You already have an active Golden Glitchtama (${douradoConflito} ${douradoConflito === 1 ? 'day' : 'days'} left). Wait for it to end, or convert this golden one into a regular Glitchtama.`}
+        confirmLabel={tx('Converter', 'Convert')}
+        cancelLabel={tx('Cancelar', 'Cancel')}
+        onClose={() => setDouradoConflito(null)}
+        onConfirm={() => {
+          setDouradoConflito(null);
+          setGameState(prev => ({ ...prev, foodInventory: converterDouradoEmComum(prev.foodInventory) }));
+          toast(tx('🌟 virou 🌀 na mochila.', '🌟 became 🌀 in your backpack.'));
+        }}
       />
       {pocaoCena && (
         <Suspense fallback={null}>

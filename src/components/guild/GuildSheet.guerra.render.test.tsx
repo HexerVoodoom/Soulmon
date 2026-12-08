@@ -20,6 +20,8 @@ const server = (guild: unknown) => {
     return new Response(JSON.stringify({ guild }), { status: 200 });
   }) as never;
 };
+// D-20: a luta em si (DuelScreen) custa 10–60 s de transform a frio sob carga e estourava o teste; aqui só importa a fiação da folha até o replay.
+vi.mock('../DuelScreen', () => ({ DuelScreen: () => null }));
 beforeEach(() => { try { localStorage.clear(); } catch { /* */ } });
 afterEach(cleanup);
 const base = { saveId: 'x'.repeat(32), language: 'en-US' as const, metaDoDiaCumprida: false };
@@ -57,7 +59,8 @@ describe('GuildSheet room="guerra" (lote Guerra da Arena)', () => {
     const { container } = render(<GuildSheet {...base} room="guerra" />);
     await waitFor(() => expect(container.querySelector('[data-guerra-assistir]')?.textContent).toContain('Watch Battle'));
     fireEvent.click(container.querySelector('[data-guerra-assistir]')!);
-    await waitFor(() => expect(document.querySelector('[data-guild-war-replay]')).not.toBeNull(), { timeout: 20000 });
+    // D-20: a ENTRADA do combate (2 s + "Toque para continuar") segura o replay; toca o continuar como nos irmãos (GuildSheet.cla, ArenaGame.sorteio).
+    await waitFor(() => { document.querySelector<HTMLElement>('[data-continuar]')?.click(); expect(document.querySelector('[data-guild-war-replay]')).not.toBeNull(); }, { timeout: 20000 });
     const chamadas = (globalThis.fetch as any).mock.calls.map((c: any[]) => String(c[0]));
     expect(chamadas.some((u: string) => u.includes('guildWarReplay'))).toBe(true);
     expect(chamadas.some((u: string) => u.includes('guildWarSeek'))).toBe(false);

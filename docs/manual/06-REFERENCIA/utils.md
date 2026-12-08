@@ -881,6 +881,9 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 **Cristal em qualquer chão (REGISTRO §511):** `slotsPermitidos:'chao'` (aditivo em `ShopItem`); `petStage.ts` exporta `CHAO_SLOTS` (`rug`, `floor-left`, `floor-right`), `itemCabeNoSlot(item, slot)` e `slotParaItem(item, slotId)` (no tapete usa a caixa de móvel em pé); `applyDecorEquip` tira o item de outro espaço (um só); `editHome.decorOptionsForSlot`/`slotHoldsDrawnItem` seguem a mesma regra. Sem mudança de contrato do save.
 **Chamado por:** `catalogosNovos.ts`. **Régua:** `src/components/PetStageDecor.cristalFundador.render.test.tsx`, `src/utils/decorLuz.test.ts`.
 
+### `src/utils/frutaArt.ts`
+**Dono de:** a arte (PNG) do fruto de cada espécie do Plantio, fora de `plantSpecies.ts` para não arrastar PNG ao chunk de entrada (`entradaEnxuta.contract.test.ts`).
+
 ### `src/utils/fundador.ts`
 **Dono de:** o Conjunto Fundador (REGISTRO §509): 4 prêmios por dias acumulados com ≥1 tarefa/atividade concluída (1 = Fundo `founder-fundo`, 2 = Moldura `founder-moldura`, 3 = Retrato `founder-retrato`, 5 = Cristal `furn-cristal-fundador`). Módulo PURO e leve (chunk de entrada): toda função devolve o MESMO objeto quando nada muda.
 **Exports:** `FUNDADOR_MARCOS` · `FUNDADOR_PREMIOS` · `FUNDADOR_*_ID` · `concederFundador` (carga: conta existente = `fundadorPremios` ausente + Soulmon criado recebe os 4; cura posse perdida) · `registrarDiaComTarefa` (soma 1 dia novo do jogador e entrega o marco; nunca usa o critério de conta existente) · `concederTodosFundador` (concedente dev do Painel de GM) · `temPremioFundador` · `sanitizeFundador*`.
@@ -2547,6 +2550,7 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 - `RestoreResult` (type) — `| { ok: true; ent: Entitlement } | { ok: false; reason: 'nothing-to-restore' | 'order-in-use' | string }`
 - `function restorePurchases(): Promise<RestoreResult>` — Restaurar compras — reenvia ao servidor tudo que a conta Google possui. Necessário para o usuário que reinstalou o app ou trocou de aparelho recuperar o desbloqueio completo (compra não consumível). Desde `592e2c14` cada compra verificada ok passa por `fecharNaPlay` também; `order-in-use` vira `blocked`.
 **Chamado por:** `src/App.tsx`, `src/components/AccountSection.tsx`, `src/components/CreditsModal.tsx`, `src/components/SoulmonOnboarding.tsx`, `src/components/UnlockAccountModal.tsx`, `src/utils/priceLabel.ts`
+**ITEM_ALREADY_OWNED (08/12/2026, D-32b):** `purchase()` que a Play recusa com `billing-error-7` (a conta já possui o SKU, ex. `soulmon.unlock.full`) não é erro: `jaPossui` pega o comprovante em `getPurchases`, verifica no servidor e fecha na Play como compra nova; sem comprovante ou recusa do servidor devolve o motivo (nunca finge). Régua: `playBilling.jaPossui.test.ts`.
 **Régua:** `playBilling.ackAposVerify.test.ts` (desde `592e2c14` — ack/consume só depois do verify ok; verify falho não fecha nada; plugin sem `acknowledge` não quebra). ⚰️ "nenhuma" até `a6c1cd8a`.
 **Regra de negócio:** Benefício só é concedido depois que o SERVIDOR confirma a compra junto à Google. [02-REGRAS-DE-NEGOCIO.md](../02-REGRAS-DE-NEGOCIO.md).
 
@@ -4719,7 +4723,7 @@ O CORPO da reconciliação, fora do chunk de entrada (orçamento de bytes): `rec
 **Chamado por:** `src/components/mente/ZipGame.tsx`
 
 ### `src/utils/mente/redil.ts`
-**Dono de:** a regra pura do Redil (id `redil`, EN "Pen"; Dolly do BrainGymmer reescrito com Soulmon selvagem, `docs/SPEC-S38B-DUNGEON-BOSS-E-MINIGAME-REDE.md`): campo hexagonal odd-r de 6 vizinhos, 1 bloqueio por turno, o selvagem anda 1 casa por BFS até a borda (empate sorteado), água (casa escura) não entra nem é bloqueável (D-68), obstáculos fixos, captura por isolamento, escape ao pisar na borda; tudo por `rng`.
+**Dono de:** a regra pura do Hunt (ex-Redil/Pen, D-65; id `redil`; Dolly do BrainGymmer reescrito com Soulmon selvagem, `docs/SPEC-S38B-DUNGEON-BOSS-E-MINIGAME-REDE.md`): campo hexagonal odd-r de 6 vizinhos, 1 bloqueio por turno, o selvagem anda 1 casa por BFS até a borda (empate sorteado), água (casa escura) não entra nem é bloqueável (D-68), obstáculos fixos, captura por isolamento, escape ao pisar na borda; tudo por `rng`.
 **Exports:** `REDIL_BITS_PER_CAPTURE = 2`, `REDIL_MAX_BITS = 20`, `redilBits`, `neighbors`, `isBorder`, `wildStep`, `canBlock`, `playTurn`, `redilForLevel`, `RedilBoard`, `RedilCell`, `RedilStatus`.
 **Chamado por:** `src/components/mente/RedilGame.tsx`, `src/components/play/PlaySheets.tsx`
 
@@ -5085,8 +5089,6 @@ Dono da regra "OU ampulheta OU relógio" das criaturas de tempo (§324): `umMoti
 
 ### `src/utils/dishItems.ts`
 **Dono de:** o prato como item da pastinha (16/11/2026, REGISTRO §455): `DISH_PREFIX` (`dish:`), `dishKey`, `isDishKey`, `dishIdOfKey`, `DISH_SPECIAL_ITEMS` (uma entrada de `SPECIAL_ITEMS` por prato, kind `dish`; a arte vem de `itemArt.ts`) e `serveDish` (enche a fome e aplica o efeito do prato; chamada por `applySpecialItem`). Cozinhar só põe o prato aqui (`restaurant.ts › applyCook`); a Feira também guarda aqui (§465).
-
-`dishPoints(d)` (D-71, 08/12/2026): soma dos pontos Poder/Harmonia/Benevolência das comidas do prato; aplicada em `specialItemUse.ts` no ramo `dish`.
 
 ### `src/utils/duelInvites.ts`
 **Dono de:** o convite de Duelo, a "ficha" da Arena livre (16/11/2026, REGISTRO §458): `DUEL_INVITE_MAX` (7), `DUEL_INVITE_INITIAL`, `DUEL_INVITE_PER_ENERGY` (5; `..._PAID` = 7 na conta paga), `DUEL_INVITE_ENERGY_COST`, `DUEL_INVITE_MIN_GAP_MS`, `sanitizeDuelInvites`, `duelInviteCount`, `duelInvitesPerEnergy`, `duelInviteExchangeRefusal`, `exchangeDuelInvites` (1 energia por convites), `spendDuelInvite` (ao começar a run). Espelho no servidor: `functions/api/_duelInvites.js`. **Régua:** `duelInvites*.test.ts` e `duelInvites.parity.test.js`.

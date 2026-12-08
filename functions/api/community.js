@@ -74,6 +74,7 @@ import {
 import { diaBrasilia } from './_earlyAccess.js';
 import { natalAtivo } from './_natal.js';
 import { convitePainel, usarConvite } from './_natalConvite.js';
+import { painelIndicacao, usarCodigo } from './_indicacao.js';
 import { ipHash } from './_ipHash.js';
 import { duelSide, maxLevelFor, simulateDuel, DUEL_PENDING_MS, DUEL_SAVE_MAX_CHARS } from './_duel.js';
 import { HONRA_PONTOS_VITORIA, HONRA_PONTOS_DEFESA, ganhoDePontos, ganhoPorRank } from './_honra.js';
@@ -1729,6 +1730,20 @@ async function handleCommunity(context) {
     if (denied) return denied;
     const r = await usarConvite(env, id, body.code, await ipHash(env, request));
     return r.ok ? json({ ok: true, desde: r.desde }) : json({ error: r.reason }, r.status);
+  }
+  // Indicar amigos (D-72, `_indicacao.js`): meu código e quantos indiquei; usar o código de um amigo ou o promocional.
+  if (action === 'indicacao' && method === 'GET') {
+    const denied = await denyUnlessOwner(id);
+    if (denied) return denied;
+    return json({ ok: true, ...(await painelIndicacao(env, id, await ipHash(env, request))) });
+  }
+  if (action === 'indicacaoUsar' && method === 'POST') {
+    const denied = await denyUnlessOwner(id);
+    if (denied) return denied;
+    const r = await usarCodigo(env, id, body.code, await ipHash(env, request));
+    if (!r.ok) return json({ error: r.reason }, r.status);
+    const { ok: _ok, ...resto } = r;
+    return json({ ok: true, ...resto });
   }
   if (action === 'mailSend' && method === 'POST') {
     if (!env.SEASON_ADMIN_KEY || !secretEquals(body.adminKey, env.SEASON_ADMIN_KEY)) return json({ error: 'unauthorized' }, 401);

@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   activeCrystal, crystalBlocksLot, crystalPhase, crystalRefusalText, sanitizeCrystal, startCrystal,
-  CRYSTAL_ATTEMPT_TIMEOUT_MS, CRYSTAL_BLOCKED_LOTS, CRYSTAL_RETRY_EVERY_MS, contaComoFalhaDoCristal, cristalPodeTentar, registrarFalhaCristal,
+  CRYSTAL_ATTEMPT_TIMEOUT_MS, CRYSTAL_BLOCKED_LOTS, CRYSTAL_RETRY_EVERY_MS, contaComoFalhaDoCristal, cristalPodeTentar, deveRelatarFalhaCristal, registrarFalhaCristal,
 } from './evolutionCrystal';
 import { emptySpriteLibrary, recordFailure, recordSprite } from './spriteLibrary';
 import { spriteBatch } from './spriteTrigger';
@@ -141,6 +141,23 @@ describe('chave congelada do cristal (REGISTRO §404)', () => {
     expect(sanitizeCrystal({ ...c, key: 'champion-harmony' })?.key).toBeUndefined();
     expect(sanitizeCrystal({ ...c, key: 'x@../../y' })?.key).toBeUndefined();
     expect(sanitizeCrystal({ ...c, key: undefined })?.key).toBeUndefined();
+  });
+});
+
+describe('deveRelatarFalhaCristal (D-19)', () => {
+  it("'sem-prompt' relata já na 1ª falha (repetir não cura)", () => {
+    expect(deveRelatarFalhaCristal('sem-prompt', 1)).toBe(true);
+    expect(deveRelatarFalhaCristal('sem-prompt', 0)).toBe(false);
+  });
+  it("'pending' e 'error' só da 2ª em diante", () => {
+    for (const k of ['pending', 'error']) {
+      expect(deveRelatarFalhaCristal(k, 1)).toBe(false);
+      expect(deveRelatarFalhaCristal(k, 2)).toBe(true);
+    }
+  });
+  it("'pending' e 'sem-prompt' contam no cristal", () => {
+    expect(contaComoFalhaDoCristal('pending')).toBe(true);
+    expect(contaComoFalhaDoCristal('sem-prompt')).toBe(true);
   });
 });
 

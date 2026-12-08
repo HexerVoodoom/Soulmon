@@ -7539,7 +7539,8 @@ body[data-modal-open] .sm2-area-back:not([aria-modal="true"] .sm2-area-back):not
 .sm2-moldura-popup-ritual .sm2-moldura-modal__conteudo { overflow-y: auto; padding: 0 0 var(--sm2-moldura-pad-b); }
 .sm2-popup-ritual-corpo { display: flex; flex-direction: column; flex-shrink: 0; gap: 12px; padding: 8px var(--sm2-moldura-pad-x) 0; }
 .sm2-moldura-ritual { overflow: hidden; box-shadow: 0 8px 24px rgba(0, 0, 0, .45); }
-.sm2-moldura-ritual .sm2-moldura-modal__conteudo { gap: 12px; overflow-y: auto; padding-left: calc(var(--u) * 5); padding-right: calc(var(--u) * 5); padding-bottom: calc(var(--u) * 9); }
+/* D-42: sem título o miolo também desce abaixo do topo da moldura (placa + ornamento), senão a manchete e o × somem sob a arte. */
+.sm2-moldura-ritual .sm2-moldura-modal__conteudo { gap: 12px; overflow-y: auto; padding-top: var(--sm2-moldura-pad-t); padding-left: calc(var(--u) * 5); padding-right: calc(var(--u) * 5); padding-bottom: calc(var(--u) * 9); }
 .sm2-moldura-ritual--titulo .sm2-moldura-modal__conteudo { padding-top: calc(var(--u) * 15); padding-right: calc(var(--u) * 3); scrollbar-gutter: stable; }
 .sm2-moldura-ritual--titulo [data-ritual-close-start] { position: absolute; z-index: 4; order: 0; top: calc(var(--u) * 7.9 - 22px); left: calc(var(--u) * 7.8 - 22px); margin: 0 !important; }
 .sm2-moldura-ritual--titulo .sm2-moldura-modal__conteudo > *:not([data-ritual-close-start]) { padding-right: calc(var(--u) * 2); }
@@ -8331,6 +8332,9 @@ html:not([data-ui="minimal"]) .sm2-moldura-modal--correio .sm2-area-back[data-ba
 /* Redil: pulo de casa em casa (arco curto) e quique parado do selvagem. Sem movimento reduzido: o componente nem aplica. */
 @keyframes redil-hop { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-22%); } }
 @keyframes redil-bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4%); } }
+/* Hunt (D-67): pulinho de comemoração ao ser preso. */
+@keyframes redil-caught { 0%, 100% { transform: translateY(0) scale(1); } 40% { transform: translateY(-30%) scale(1.08); } 70% { transform: translateY(0) scale(.96, 1.04); } }
+@keyframes redil-pop-in { from { opacity: 0; } to { opacity: 1; } }
 [data-dream-item] { font-size: calc(var(--dream-item-px) * .8); }
 @keyframes dream-flash { 0% { opacity: 0 } 45% { opacity: 1 } 100% { opacity: 1 } }
 @keyframes dream-unflash { 0% { opacity: 1 } 100% { opacity: 0 } }
