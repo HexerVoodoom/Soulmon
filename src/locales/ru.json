@@ -2196,9 +2196,9 @@
  "Pack": "Набор",
  "Back tomorrow": "Возвращайся завтра",
  "Couldn't confirm. Tap the SAME pack again: it never charges twice.": "Не удалось подтвердить покупку. Нажми ещё раз на ТОТ ЖЕ набор: повторного списания не будет.",
- "Today's limit is reached; your Diamonds were not spent. Back tomorrow.": "Достигнут дневной лимит. Bits не списаны. Возвращайся завтра.",
- "Not enough Diamonds; your Diamonds were not spent.": "Недостаточно Bits. Bits не списаны.",
- "The swap did not go through; your Diamonds were not spent.": "Обмен не состоялся. Bits не списаны.",
+ "Today's limit is reached; your Diamonds were not spent. Back tomorrow.": "Достигнут дневной лимит. Алмазы не списаны. Возвращайся завтра.",
+ "Not enough Diamonds; your Diamonds were not spent.": "Недостаточно алмазов. Алмазы не списаны.",
+ "The swap did not go through; your Diamonds were not spent.": "Обмен не состоялся. Алмазы не списаны.",
  "Write an entry in your journal": "Сделать запись в дневнике",
  " Evolving your own Soulmon raises this ceiling.": " Развитие собственного Soulmon повышает этот предел.",
  "Want to make this lighter for a while?": "Хочешь на время снизить сложность?",
@@ -2285,5 +2285,9 @@
  "Your purchase of {n} diamonds was claimed automatically. The diamonds are already in your account.": "Ваша покупка ({n} алмазов) получена автоматически. Алмазы уже на вашем счёте.",
  "To evolve further, you need this equipment.": "Чтобы развиваться дальше, тебе нужно это снаряжение.",
  "Equip Soul Link": "Надеть Soul Link",
- "Already bought: restore purchase": "Уже купил: восстановить покупку"
+ "Already bought: restore purchase": "Уже купил: восстановить покупку",
+ "{n} Diamonds##plural:one": "{n} алмаз",
+ "{n} Diamonds##plural:few": "{n} алмаза",
+ "{n} Diamonds##plural:many": "{n} алмазов",
+ "{n} Diamonds##plural:other": "{n} алмаза"
 }

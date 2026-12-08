@@ -2,6 +2,7 @@ import type { NpcIntroId } from './buildingIntro';
 import { ALL_SHOP_ITEMS, SPARK_ITEM_EMOJI, SPECIAL_ITEMS } from './shop';
 import { grantGuildTrophy } from './guildClaimLocal';
 import { BETA_AVATAR_FRAME_ID } from './betaTester';
+import { diamondsText } from './currencies';
 /**
  * O MENSAGEIRO (NPC 440, Papus; §241): o crédito das cartas no save. Puro. A fila mora no servidor (`functions/api/_mensageiro.js`);
  * `mailClaimed` guarda o que já foi creditado, então a mesma carta entregue de novo não paga duas vezes.
@@ -97,7 +98,7 @@ export function rewardText(r: { bits: number; emblems: number; sparks?: number; 
   return [
     ...nomes,
     r.avatarFrame ? (isPt ? 'Skin de widget, moldura de avatar de beta tester e acesso vitalício ao Soulmon' : 'Beta tester widget skin, avatar frame and lifetime access to Soulmon') : '',
-    (r.credits ?? 0) > 0 ? `${r.credits} ${isPt ? 'Diamantes' : 'Diamonds'}` : '',
+    (r.credits ?? 0) > 0 ? diamondsText(r.credits ?? 0) : '',
     r.emblems > 0 ? `${r.emblems} ${isPt ? 'de Honra' : 'Honor'}` : '',
     r.bits > 0 ? `${r.bits} Bits` : '',
     (r.sparks ?? 0) > 0 ? `${r.sparks} ${isPt ? 'Faíscas de Alma' : 'Soul Sparks'}` : '',
