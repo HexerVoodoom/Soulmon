@@ -52,7 +52,8 @@ object WidgetVpet {
     fun frameDrawableName(id: String?): String? =
         if (id != null && id in FRAME_ELEMENTS) "moldura_vpet_$id" else null
 
-    private val BG_ID = Regex("^bg-[a-z0-9-]{1,48}$")
+    // Event scenes (beta/early access/founder/natal) have no `bg-` prefix (D-94).
+    private val BG_ID = Regex("^(bg|ea|founder|natal)-[a-z0-9-]{1,48}$")
 
     /** Drawable name of the equipped scene's thumbnail (`vpet_bg_<id with _>`), or null = no background (bad/empty id). */
     fun bgDrawableName(id: String?): String? =

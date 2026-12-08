@@ -91,6 +91,9 @@ class WidgetVpetTest {
 
     @Test fun backgroundDrawableNameIsAllowlisted() {
         assertEquals("vpet_bg_bg_room", WidgetVpet.bgDrawableName("bg-room"))
+        assertEquals("vpet_bg_ea_fundo", WidgetVpet.bgDrawableName("ea-fundo"))
+        assertEquals("vpet_bg_natal_fundo_neve", WidgetVpet.bgDrawableName("natal-fundo-neve"))
+        assertEquals("vpet_bg_founder_fundo", WidgetVpet.bgDrawableName("founder-fundo"))
         assertEquals(null, WidgetVpet.bgDrawableName(""))
         assertEquals(null, WidgetVpet.bgDrawableName("../x"))
         assertEquals(null, WidgetVpet.bgDrawableName("room"))
