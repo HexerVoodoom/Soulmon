@@ -1,5 +1,5 @@
 import { CHIP_BOOST, HEART_HEAL, SPARK_HOME_ENERGY, SPECIAL_ITEMS, type Attr } from './shop';
-import { dishIdOfKey, dishPoints, serveDish } from './dishItems';
+import { dishIdOfKey, serveDish } from './dishItems';
 import { dishById } from './restaurantMenu';
 import type { RestaurantState } from './restaurantState';
 import { resetAlignmentPoints } from './betaResetGrant';
@@ -242,23 +242,7 @@ export function applySpecialItem<T extends SpecialItemState>(
     // cardápio) não chega aqui: `specialRefusal` já o trata como sem catálogo (`SPECIAL_ITEMS` só tem os do cardápio).
     const d = dishById(dishIdOfKey(emoji) ?? '');
     if (!d) return { state: prev };
-    const served = serveDish({ ...prev, energyPoints: prev.energyPoints ?? 0 }, d, now.getTime());
-    // D-71 (dono, 08/12/2026): Poder/Harmonia/Benevolência do prato = SOMA dos pontos das comidas que o compõem (mesma regra de comer cada uma).
-    const p = dishPoints(d);
-    const since = prev.attributesSinceLastEvolution;
-    return {
-      state: {
-        ...served, foodInventory,
-        powerPoints: prev.powerPoints + p.power,
-        harmonyPoints: prev.harmonyPoints + p.harmony,
-        benevolencePoints: prev.benevolencePoints + p.benevolence,
-        attributesSinceLastEvolution: {
-          power: (since?.power ?? 0) + p.power,
-          harmony: (since?.harmony ?? 0) + p.harmony,
-          benevolence: (since?.benevolence ?? 0) + p.benevolence,
-        },
-      },
-    };
+    return { state: { ...serveDish({ ...prev, energyPoints: prev.energyPoints ?? 0 }, d, now.getTime()), foodInventory } };
   }
 
   if (special.kind === 'spark') {

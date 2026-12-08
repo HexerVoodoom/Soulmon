@@ -10,20 +10,6 @@ import { eat, HUNGER_MAX, setEnergy, type HungerState } from './hunger';
 import { MEAL_BUFF_MS, type RestaurantState } from './restaurantState';
 import { DISHES, dishById, type Dish } from './restaurantMenu';
 import type { SpecialItem } from './shop';
-import { FOOD_BY_CATEGORY } from '../constants/labels';
-import { CATEGORY_ATTRIBUTES, type AttributePoints } from '../types/attributes';
-
-/** D-71: pontos de um prato = soma dos pontos de cada comida × quantidade (a comida usa o mesmo lookup de `careRules.feedFood`). */
-export function dishPoints(d: Dish): AttributePoints {
-  const sum: AttributePoints = { power: 0, harmony: 0, benevolence: 0 };
-  for (const [emoji, qty] of Object.entries(d.foods)) {
-    const food = Object.values(FOOD_BY_CATEGORY).find(f => f.emoji === emoji);
-    if (!food) continue;
-    const a = CATEGORY_ATTRIBUTES[food.category];
-    sum.power += a.power * qty; sum.harmony += a.harmony * qty; sum.benevolence += a.benevolence * qty;
-  }
-  return sum;
-}
 
 export const DISH_PREFIX = 'dish:';
 export const dishKey = (dishId: string): string => DISH_PREFIX + dishId;
