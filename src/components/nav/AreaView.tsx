@@ -827,14 +827,14 @@ export function AreaView(props: AreaViewProps) {
         {/* beta3 N7: o Calabouço é um MAPA em tela cheia (não uma folha); fecha de volta à área. */}
         {rogueGate && <Suspense fallback={<ScreenSkeleton language={language} variant="overlay" />}><RogueKeyGate language={language} onClose={close} expired={play.dungeonKeyExpired} onGoToWorkshop={() => { close(); requestGoToBuilding('forja.oficina'); }} /></Suspense>}
         {rogueFull && play.rogue && (
-          <div style={{ position: 'absolute', inset: 0, zIndex: 6000 }}>
+          <div data-theme="dark" style={{ position: 'absolute', inset: 0, zIndex: 6000 }}>
             <EntradaCombate tela="masmorra" language={language} carregar={jaCarregado} onBack={close}>
               <RogueDungeon petBase={props.petBase} language={language} todayKey={play.todayKey ?? playerDayIso(new Date(), undefined)} saved={play.rogue.saved} onChange={play.rogue.onChange} combatant={play.rogue.combatant} saveId={props.guild.saveId} onEarnPoints={(pts) => props.onEarnPoints(pts, 0, 'explorar')} evolutionStage={props.evolutionStage} demoCharacterId={props.demoCharacterId} petName={props.petName} petElement={props.petElement} playerLevel={props.playerLevel} skills={props.skills} onClose={close} onEnemySeen={play.onBestiarySeen} />
             </EntradaCombate>
           </div>
         )}
         {game && MINIGAME_GATE[game] && modeChosen?.game !== game && (
-          <div style={{ position: 'absolute', inset: 0, zIndex: 6000 }}>
+          <div data-theme="dark" style={{ position: 'absolute', inset: 0, zIndex: 6000 }}>
             <MinigameModeGate
               language={language}
               gameName={MINIGAME_GATE[game]!.name[language === 'pt-BR' ? 'pt' : 'en']}
@@ -853,7 +853,7 @@ export function AreaView(props: AreaViewProps) {
         )}
         {game && (!MINIGAME_GATE[game] || modeChosen?.game === game) && (
           <FunTicketCostContext.Provider value={!!funApi && isFunGame(game) ? (funNow?.energyMode ? 'energy' : true) : false}>
-          <div style={{ position: 'absolute', inset: 0, zIndex: 6000 }}>
+          <div data-theme="dark" style={{ position: 'absolute', inset: 0, zIndex: 6000 }}>
           <MolduraDoJogo key={game} game={game} language={language} onBack={exitGame}>
             {game === 'masmorra' && renderMasmorra()}
             {game === 'dino' && (
