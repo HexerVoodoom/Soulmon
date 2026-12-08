@@ -29,7 +29,7 @@ describe('grade do dia', () => {
     const onConfirm = vi.fn();
     renderWithCss(<Harness inicial={cheia} onConfirm={onConfirm} />);
     fireEvent.click(document.querySelector('[data-agenda-hora="7"]')!);
-    fireEvent.change(body().getByLabelText('O que fazer'), { target: { value: 'Mais uma' } });
+    fireEvent.change(body().getByLabelText('Título'), { target: { value: 'Mais uma' } });
     expect((document.querySelector('[data-agenda-salvar]') as HTMLButtonElement).disabled).toBe(true);
     expect(body().getByText(/A agenda está cheia/)).toBeTruthy();
     expect(onConfirm).not.toHaveBeenCalled();
@@ -41,7 +41,7 @@ describe('grade do dia', () => {
     fireEvent.click(document.querySelector('[data-agenda-hora="7"]')!);
     expect((body().getByLabelText('Início') as HTMLInputElement).value).toBe('07:00');
     expect((body().getByLabelText('Fim') as HTMLInputElement).value).toBe('08:00');
-    fireEvent.change(body().getByLabelText('O que fazer'), { target: { value: 'Ir pra escola' } });
+    fireEvent.change(body().getByLabelText('Título'), { target: { value: 'Ir pra escola' } });
     fireEvent.change(body().getByLabelText('Fim'), { target: { value: '09:30' } });
     fireEvent.click(document.querySelector('[data-agenda-salvar]')!);
     expect(ultimo.items).toHaveLength(1);
@@ -50,20 +50,29 @@ describe('grade do dia', () => {
     expect(document.querySelector('[data-agenda-bloco]')).not.toBeNull();
   });
 
+  it('Salvar desativado diz o motivo', () => {
+    renderWithCss(<Harness inicial={{ items: [], skips: [], done: [] }} />);
+    fireEvent.click(document.querySelector('[data-agenda-hora="9"]')!);
+    expect(document.querySelector('[data-agenda-motivo]')!.textContent).toBe('Escreva um título para salvar.');
+    fireEvent.change(body().getByLabelText('Título'), { target: { value: 'X' } });
+    fireEvent.change(body().getByLabelText('Data'), { target: { value: '2026-12-01' } });
+    expect(document.querySelector('[data-agenda-motivo]')!.textContent).toBe('Escolha hoje ou uma data futura.');
+  });
+
   it('fim igual ao início bloqueia o salvar (com aviso), sem travar o resto', () => {
     renderWithCss(<Harness inicial={{ items: [], skips: [], done: [] }} />);
     fireEvent.click(document.querySelector('[data-agenda-hora="9"]')!);
-    fireEvent.change(body().getByLabelText('O que fazer'), { target: { value: 'X' } });
+    fireEvent.change(body().getByLabelText('Título'), { target: { value: 'X' } });
     fireEvent.change(body().getByLabelText('Fim'), { target: { value: '09:00' } });
     expect((document.querySelector('[data-agenda-salvar]') as HTMLButtonElement).disabled).toBe(true);
-    expect(body().getByRole('alert').textContent).toMatch(/diferente do início/);
+    expect(body().getAllByRole('alert').some(a => /diferente do início/.test(a.textContent ?? ''))).toBe(true);
   });
 
   it('fim antes do início cruza a meia-noite: nota na tela e salva em 2 atividades', () => {
     let ultimo: AgendaState = { items: [], skips: [], done: [] };
     renderWithCss(<Harness inicial={{ items: [], skips: [], done: [] }} onState={a => { ultimo = a; }} />);
     fireEvent.click(document.querySelector('[data-agenda-hora="23"]')!);
-    fireEvent.change(body().getByLabelText('O que fazer'), { target: { value: 'Sono' } });
+    fireEvent.change(body().getByLabelText('Título'), { target: { value: 'Sono' } });
     fireEvent.change(body().getByLabelText('Fim'), { target: { value: '07:00' } });
     expect(document.querySelector('[data-agenda-cruza]')).not.toBeNull();
     fireEvent.click(document.querySelector('[data-agenda-salvar]')!);
@@ -83,7 +92,7 @@ describe('grade do dia', () => {
     let ultimo: AgendaState = { items: [], skips: [], done: [] };
     const ag = normalizeAgenda({ items: [item({})] });
     const { unmount } = renderWithCss(<Harness inicial={ag} onState={a => { ultimo = a; }} />);
-    fireEvent.click(document.querySelector('[data-agenda-bloco="a1"]')!);
+    fireEvent.click(document.querySelector('[data-agenda-editar="a1"]')!);
     fireEvent.click(document.querySelector('[data-agenda-apagar]')!);
     fireEvent.click(document.querySelector('[data-agenda-apagar-hoje]')!);
     expect(ultimo.items).toHaveLength(1);
@@ -92,19 +101,77 @@ describe('grade do dia', () => {
     unmount();
     const onConfirm = vi.fn();
     renderWithCss(<Harness inicial={ag} onConfirm={onConfirm} onState={a => { ultimo = a; }} />);
-    fireEvent.click(document.querySelector('[data-agenda-bloco="a1"]')!);
+    fireEvent.click(document.querySelector('[data-agenda-editar="a1"]')!);
     fireEvent.click(document.querySelector('[data-agenda-apagar]')!);
     fireEvent.click(document.querySelector('[data-agenda-apagar-sempre]')!);
     expect(ultimo.items).toEqual([]);
     expect(onConfirm).not.toHaveBeenCalled(); // PD-9: apagar também não marca o hábito
   });
 
-  it('"Plano ok" confirma sem exigir nada; sem nenhum "feito" na tela', () => {
+  it('"Plano ok" confirma sem exigir nada', () => {
     const onConfirm = vi.fn();
     renderWithCss(<Harness inicial={normalizeAgenda({ items: [item({})] })} onConfirm={onConfirm} />);
-    expect(document.querySelector('input[type="checkbox"]')).toBeNull();
     fireEvent.click(document.querySelector('[data-agenda-ok]')!);
     expect(onConfirm).toHaveBeenCalledTimes(1);
+  });
+
+  it('o check marca e desmarca só hoje (agenda.done), não abre a edição e não confirma o hábito', () => {
+    let ultimo: AgendaState = { items: [], skips: [], done: [] };
+    const onConfirm = vi.fn();
+    renderWithCss(<Harness inicial={normalizeAgenda({ items: [item({})] })} onConfirm={onConfirm} onState={a => { ultimo = a; }} />);
+    const check = () => document.querySelector('[data-agenda-check="a1"] input') as HTMLInputElement;
+    fireEvent.click(check());
+    expect(ultimo.done).toEqual([{ id: 'a1', day: SEG }]);
+    expect(check().checked).toBe(true);
+    expect(document.querySelector('[data-agenda-form]')).toBeNull();
+    fireEvent.click(check());
+    expect(ultimo.done).toEqual([]);
+    expect(check().checked).toBe(false);
+    expect(onConfirm).not.toHaveBeenCalled();
+  });
+
+  it('pop-up abre por cima da folha; fechar o pop-up mantém a folha aberta (PD-6)', () => {
+    renderWithCss(<Harness inicial={{ items: [], skips: [], done: [] }} />);
+    fireEvent.click(document.querySelector('[data-agenda-hora="10"]')!);
+    expect(body().getAllByRole('dialog')).toHaveLength(2);
+    expect(body().getByRole('dialog', { name: 'Novo compromisso' })).toBeTruthy();
+    fireEvent.keyDown(document.body, { key: 'Escape' });
+    expect(document.querySelector('[data-agenda-form]')).toBeNull();
+    expect(document.querySelector('[data-agenda-grade]')).not.toBeNull();
+  });
+
+  it('arrastar mais de 8px na hora rola e não abre (PD-5)', () => {
+    renderWithCss(<Harness inicial={{ items: [], skips: [], done: [] }} />);
+    const h = document.querySelector('[data-agenda-hora="10"]')!;
+    fireEvent.pointerDown(h, { clientX: 10, clientY: 10 });
+    fireEvent.pointerMove(h, { clientX: 10, clientY: 40 });
+    fireEvent.click(h);
+    expect(document.querySelector('[data-agenda-form]')).toBeNull();
+    fireEvent.pointerDown(h, { clientX: 10, clientY: 10 });
+    fireEvent.click(h);
+    expect(document.querySelector('[data-agenda-form]')).not.toBeNull();
+  });
+
+  it('data diferente de hoje salva para aquele dia e fica fora da grade de hoje', () => {
+    let ultimo: AgendaState = { items: [], skips: [], done: [] };
+    renderWithCss(<Harness inicial={{ items: [], skips: [], done: [] }} onState={a => { ultimo = a; }} />);
+    fireEvent.click(document.querySelector('[data-agenda-hora="10"]')!);
+    fireEvent.change(body().getByLabelText('Título'), { target: { value: 'Dentista' } });
+    fireEvent.change(body().getByLabelText('Data'), { target: { value: '2026-12-09' } });
+    fireEvent.click(document.querySelector('[data-agenda-salvar]')!);
+    expect(ultimo.items[0]).toMatchObject({ name: 'Dentista', repeat: 'once', day: '2026-12-09' });
+    expect(agendaDoDia(ultimo, SEG)).toEqual([]);
+    expect(document.querySelector('[data-agenda-bloco]')).toBeNull();
+  });
+
+  it('editar um recorrente avisa "Muda em" com os dias e salva para todos', () => {
+    let ultimo: AgendaState = { items: [], skips: [], done: [] };
+    renderWithCss(<Harness inicial={normalizeAgenda({ items: [item({ repeat: [1, 3, 5] })] })} onState={a => { ultimo = a; }} />);
+    fireEvent.click(document.querySelector('[data-agenda-editar="a1"]')!);
+    expect(document.querySelector('[data-agenda-muda]')!.textContent).toContain('Muda em seg, qua e sex.');
+    fireEvent.change(body().getByLabelText('Título'), { target: { value: 'Academia' } });
+    fireEvent.click(document.querySelector('[data-agenda-salvar]')!);
+    expect(ultimo.items).toEqual([expect.objectContaining({ id: 'a1', name: 'Academia', repeat: [1, 3, 5] })]);
   });
 });
 

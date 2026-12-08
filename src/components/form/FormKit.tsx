@@ -538,7 +538,8 @@ export function ModalSheet({
             : framed
               ? { width: '100%', maxWidth, maxHeight: centered ? '88dvh' : '92vh', ...(centered ? { minHeight: 'min(calc(var(--u, 1vw) * 70), 80dvh)' } : null), boxShadow: SM2_SHADOW_SHEET }
               : { width: '100%', maxWidth, maxHeight: centered ? '88dvh' : '92vh', backgroundColor: 'var(--sm2-surface)', borderRadius: centered ? 20 : '20px 20px 0 0', boxShadow: SM2_SHADOW_SHEET }),
-          display: 'flex', flexDirection: 'column', overflow: 'hidden',
+          // F3 (hi-fi Planejar o dia): contexto de empilhamento próprio; sem ele o `::before` z 1 do check da Home atravessava a folha.
+          display: 'flex', flexDirection: 'column', overflow: 'hidden', isolation: 'isolate',
           // REGRA DE MODAL DE NPC (01/12/2026, dono): NPC visível acima, painel em ~metade da tela, o conteúdo rola dentro.
           ...(npcArt ? { flexShrink: 0, maxHeight: '55dvh' } : null),
         }}
