@@ -1,7 +1,7 @@
 /**
  * NÍVEL DO HÁBITO (dono, 02/12/2026): quando a constância é alta, o app convida a dar mais um passo. O nível vai de 1 a 3
  * (`level` da `Activity`; 1 = nada na tela). Cada subida guarda o QUE aumentou (`levelPassos`): nos hábitos do catálogo o passo é o texto do
- * próprio nível; nos criados pela pessoa ela marca numa lista de 3 (intensidade, frequência, duração): UM item ao ir para o nível 2 e até DOIS
+ * próprio nível; nos criados pela pessoa ela marca numa lista de 4 (intensidade, frequência, duração, quantidade): UM item ao ir para o nível 2 e até DOIS
  * ao ir para o nível 3 (pode repetir o do nível 2: vira "x2"), mais uma observação opcional.
  * "Agora não" adia o convite (`nivelAdiadoAte`, dayKey) por `REPERGUNTAR_DIAS`. Funções PURAS: o relógio entra por parâmetro.
  */
@@ -13,8 +13,8 @@ export const NIVEL_MAX = 3;
 export const REPERGUNTAR_DIAS = 10;
 export const OBS_MAX = 200;
 
-export type AtributoNivel = 'intensidade' | 'frequencia' | 'duracao';
-export const ATRIBUTOS_NIVEL: readonly AtributoNivel[] = ['intensidade', 'frequencia', 'duracao'];
+export type AtributoNivel = 'intensidade' | 'frequencia' | 'duracao' | 'quantidade';
+export const ATRIBUTOS_NIVEL: readonly AtributoNivel[] = ['intensidade', 'frequencia', 'duracao', 'quantidade'];
 
 export interface PassoNivel {
   /** O nível ALCANÇADO por este passo (2 ou 3). */
@@ -45,7 +45,7 @@ export function nivelDe(a: Pick<ComNivel, 'level'>): 1 | 2 | 3 {
   return a.level === 2 || a.level === 3 ? a.level : 1;
 }
 
-export const ehAtributo = (x: unknown): x is AtributoNivel => x === 'intensidade' || x === 'frequencia' || x === 'duracao';
+export const ehAtributo = (x: unknown): x is AtributoNivel => x === 'intensidade' || x === 'frequencia' || x === 'duracao' || x === 'quantidade';
 
 /** Quantos itens a pessoa marca ao ALCANÇAR `nivel`: 1 para o nível 2, 2 para o nível 3. */
 export const limiteDeItens = (nivel: 2 | 3): 1 | 2 => (nivel === 2 ? 1 : 2);
@@ -127,6 +127,7 @@ export function rotuloAtributo(attr: AtributoNivel, pt: boolean): string {
     intensidade: ['Intensidade', 'Intensity'],
     frequencia: ['Frequência', 'Frequency'],
     duracao: ['Duração', 'Duration'],
+    quantidade: ['Quantidade', 'Amount'],
   };
   return m[attr][pt ? 0 : 1];
 }
@@ -137,6 +138,7 @@ export function atributoAumentado(attr: AtributoNivel, pt: boolean): string {
     intensidade: ['intensidade aumentada', 'intensity increased'],
     frequencia: ['frequência aumentada', 'frequency increased'],
     duracao: ['duração aumentada', 'duration increased'],
+    quantidade: ['quantidade aumentada', 'amount increased'],
   };
   return m[attr][pt ? 0 : 1];
 }
@@ -147,8 +149,20 @@ export function acaoAtributo(attr: AtributoNivel, pt: boolean): string {
     intensidade: ['Aumentar a intensidade', 'Increase intensity'],
     frequencia: ['Aumentar a frequência', 'Increase frequency'],
     duracao: ['Aumentar a duração', 'Increase duration'],
+    quantidade: ['Aumentar a quantidade', 'Increase amount'],
   };
   return m[attr][pt ? 0 : 1];
+}
+
+/** Exemplo da observação opcional, conforme o item marcado por último (D-45); nada marcado = exemplo de duração. */
+export function exemploObs(attr: AtributoNivel | undefined, pt: boolean): string {
+  const m: Record<AtributoNivel, [string, string]> = {
+    intensidade: ['Ex.: corrida em vez de caminhada', 'E.g. running instead of walking'],
+    frequencia: ['Ex.: 5 dias por semana em vez de 3', 'E.g. 5 days a week instead of 3'],
+    duracao: ['Ex.: 15 min em vez de 10', 'E.g. 15 min instead of 10'],
+    quantidade: ['Ex.: 20 páginas em vez de 10', 'E.g. 20 pages instead of 10'],
+  };
+  return m[attr ?? 'duracao'][pt ? 0 : 1];
 }
 
 export interface ItemDoNivel { atributo: AtributoNivel; texto: string; /** 2 ou mais: o "x2" dourado. */ x: number }

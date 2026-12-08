@@ -653,6 +653,8 @@ export interface ServerSleep {
   s: number;
   /** Offset do aparelho, minutos a leste de UTC (mesmo de `serverMeals`). */
   tz: number;
+  /** D-34: dia local (`YYYY-MM-DD`) em que o dia atípico está disponível; o worker troca o texto só nesse dia. */
+  a?: string;
 }
 
 /**
@@ -663,11 +665,13 @@ export function serverSleep(
   window: RestWindow | null | undefined,
   reminderOn: boolean,
   now: Date,
+  diaAtipico = false,
 ): ServerSleep | null {
   if (!window || !reminderOn) return null;
   const s = parseTime(window.start);
   if (Number.isNaN(s)) return null;
-  return { s, tz: -now.getTimezoneOffset() };
+  const tz = -now.getTimezoneOffset();
+  return { s, tz, ...(diaAtipico ? { a: new Date(now.getTime() + tz * 60_000).toISOString().slice(0, 10) } : {}) };
 }
 
 // ---------------------------------------------------------------------------

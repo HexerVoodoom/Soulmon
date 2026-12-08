@@ -638,7 +638,8 @@ Uma entrada por módulo não-teste de `src/components` (91 módulos, `find src/c
 **Régua:** `src/components/home/Mochila.render.test.tsx`, `Mochila.filesModal.render.test.tsx` (moldura, disquete com `.exe` e ×N, selecionado, vazio, slots, a11y das abas).
 
 ### `src/components/home/FeedBubble.tsx`
-**Papel:** balão do pet ao comer — mostra a COMIDA dada em 3 estágios (~350 ms cada) e some; sem arte dos estágios mostra só um coração (`ITEM_ART['💗']`), nunca as mãozinhas. Movimento reduzido: estágio 1 e some.
+
+**Papel:** balão do pet ao comer — mostra a COMIDA dada em 3 estágios (~350 ms cada) e some; sem arte dos estágios: prato do Restaurante (`dish:<id>`) mostra a arte do prato (`ITEM_ART`, 32 px sem `pixelated`, `data-stage="item"`, D-70 08/12/2026); comida comum mostra só um coração (`ITEM_ART['💗']`), nunca as mãozinhas. Movimento reduzido: estágio 1 e some.
 **Props:** `emoji`, `runKey`, `reducedMotion`, `position`, `onDone`.
 **Estado/efeitos relevantes:** `stage` + timers por `runKey`.
 **Usado por:** `CompanionHUD.tsx` (disparado por `feedAnim`).
@@ -1571,10 +1572,16 @@ A passagem do fim das perguntas para a cena do cristal (`PRONTO_STEP` do Início
 
 ### `src/components/SoulLinkCard.tsx`
 **Dono de:** o card grande do Soul Link (D-30), primeira coisa do "Ver evolução" da Vesca para conta `demo` (não paga).
-**Exports:** `SOUL_LINK_ARTE` (ponto único da arte, `public/img/soul-link.png`, reserva = cristal apagado) · `SoulLinkCard({ isPt, onUnlocked, onFallback })`.
+**Exports:** `SOUL_LINK_ARTE` (ponto único da arte, `public/img/soul-link.png`, reserva = cristal apagado) · `SoulLinkCard({ isPt, onUnlocked, onFallback, naParede? })` (`naParede`, D-29: preço e CTA em cima, arte 96px, sem a dica, link "restaurar compra" = `onFallback`).
 **Estado/efeitos relevantes:** `useState` (`busy`, `message`); compra direto pela Play (`purchase(FULL_UNLOCK_SKU)`, mesmo SKU do `UnlockAccountModal`); fora do Android chama `onFallback` (abre o modal de desbloqueio); some com a loja fechada (`useStoreOpen`).
-**Chamado por:** `src/components/nav/AreaView.tsx` (só fora da DEMO LOCAL: `!props.demo`, e fora da loja desktop).
+**Chamado por:** `src/components/nav/AreaView.tsx` (só fora da DEMO LOCAL: `!props.demo`, e fora da loja desktop) e `src/components/SoulLinkParede.tsx`.
 **Régua:** `src/components/SoulLinkCard.render.test.tsx`.
+
+### `src/components/SoulLinkParede.tsx`
+**Dono de:** a parede do Champion (D-29). Com a evolução paga (`evolucaoPaga`) e a barra cheia, o botão de evoluir vira "Equipar Soul Link" (`rotuloEvoluir`, em `pixel/EvolveButton.tsx`; no desktop fica "Evoluir") e o toque abre o Mysterious Summon (`NpcSequence`, arte `LOT_NPC_ART['laboratorio:perfil']`) com a fala "Para evoluir mais, você precisa desse equipamento" e o `SoulLinkCard` como ação.
+**Exports:** `SoulLinkParede({ language, onUnlocked, onFallback, onClose })`.
+**Chamado por:** `src/App.tsx` (`abrirParede`: `handleEvolveRequest` e a abertura automática única `PAYWALL_CHAMPION_VISTO`; desktop cai no `UnlockAccountModal` `evolve-free`; DEMO LOCAL recusa). Compra confirmada = `handleAccountUnlocked`.
+**Régua:** `src/components/SoulLinkParede.render.test.tsx`.
 
 ### `src/components/UnlockAccountModal.tsx`
 **Dono de:** o desbloqueio completo DENTRO do jogo (não só na tela inicial) — o modal de compra e o convite discreto `UnlockNudge`.
@@ -2593,6 +2600,10 @@ Folha da Poção de Elemento (Laboratório › Centro de Evolução): 3 espaços
 ### `src/components/onboarding/intro/SeletorIdiomaAbertura.tsx`
 **Sync 16/11/2026 (`b0c1e59c..6b7773143`):** o toque escolhe o idioma no `pointerup` mesmo se o dedo mexer; alvo ≥ 48 px e estado pressionado direto no DOM (`data-pressed`, `.sm2-idioma-opcao`).
 **Dono de:** o seletor English/Português que vem antes do opening, só para quem ainda não escolheu o idioma.
+**D-60 (08/12/2026):** cada opção leva bandeira em SVG (`BandeiraIdioma`; país por `bandeiraDoIdioma` em `src/utils/idiomas.ts`): EN = Reino Unido, PT = Brasil, es-419 = Espanha. O modal do onboarding (`SoulmonOnboarding`) usa o mesmo.
+
+### `src/components/BandeiraIdioma.tsx`
+**Dono de:** a bandeira SVG (24×16, decorativa) do seletor de idioma; emoji de bandeira não pinta no Windows.
 
 ### `src/components/onboarding/intro/introGate.ts`
 **Dono de:** as regras de entrada da cinemática (`deveTocarIntro`, `introVista`, `marcarIntroVista`), separadas do componente para o App decidir sem carregá-lo.

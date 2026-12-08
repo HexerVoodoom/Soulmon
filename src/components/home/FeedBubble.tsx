@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { eatStages } from '../../utils/eatArt';
 import { ITEM_ART } from '../../utils/itemArt';
+import { isDishKey } from '../../utils/dishItems';
 
 export const EAT_STAGE_MS = 350;
 
@@ -32,17 +33,20 @@ export function FeedBubble({ emoji, runKey, reducedMotion, position, onDone }: P
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [runKey, emoji, reducedMotion]);
 
-  const src = stages ? stages[stage] : ITEM_ART['💗'];
+  // prato do Restaurante não tem estágios: mostra a arte do prato (D-70), nunca o coração da poção
+  const dishSrc = !stages && isDishKey(emoji) ? ITEM_ART[emoji] : undefined;
+  const src = stages ? stages[stage] : dishSrc ?? ITEM_ART['💗'];
   return (
     <div
       className="absolute z-25 pointer-events-none"
       data-feed-bubble
-      data-stage={stages ? stage + 1 : 'heart'}
+      data-stage={stages ? stage + 1 : dishSrc ? 'item' : 'heart'}
       style={{ left: `${position}%`, top: 'calc(50% - 46px)', transform: 'translateX(-50%)' }}
     >
       <div className="relative bg-white rounded-full px-2 py-0.5 shadow text-lg leading-none">
-        <img src={src} alt="" width={22} height={22}
-          style={{ objectFit: 'contain', imageRendering: 'pixelated', display: 'inline-block', verticalAlign: 'middle',
+        {/* prato: 32 px e sem `pixelated` (arte não é pixel de 22 px; a 22 virava mancha, revisão de design D-70) */}
+        <img src={src} alt="" width={dishSrc ? 32 : 22} height={dishSrc ? 32 : 22}
+          style={{ objectFit: 'contain', imageRendering: dishSrc ? 'auto' : 'pixelated', display: 'inline-block', verticalAlign: 'middle',
             transition: reducedMotion ? 'opacity 300ms' : undefined }} />
         <span className="absolute" style={{ left: '50%', bottom: -5, transform: 'translateX(-50%)', width: 0, height: 0,
           borderLeft: '5px solid transparent', borderRight: '5px solid transparent', borderTop: '5px solid #fff' }} />

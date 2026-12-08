@@ -8,7 +8,7 @@ import { usePrefersReducedMotion } from '../ui/Viewport';
 import { getDungeonEnemySprite } from '../../utils/sprites';
 import { pickEnemy, type EnemyStage } from '../../utils/enemyRoster';
 import { rosterSpriteOf } from '../../utils/novosSoulmon';
-import { canBlock, FIXED, isBorder, playTurn, redilBits, redilForLevel, REDIL_BITS_PER_CAPTURE, REDIL_MAX_BITS, type RedilBoard, type RedilCell, type RedilStatus } from '../../utils/mente/redil';
+import { canBlock, isBorder, playTurn, redilBits, redilForLevel, REDIL_BITS_PER_CAPTURE, REDIL_MAX_BITS, type RedilBoard, type RedilCell, type RedilStatus } from '../../utils/mente/redil';
 import grama from '../../assets/redil/tile-grama.webp';
 import agua from '../../assets/redil/tile-agua.webp';
 import cerca from '../../assets/redil/tile-cerca.webp';
@@ -112,8 +112,8 @@ export function RedilGame({ language, demoCharacterId, onEarnPoints, onExit }: E
                 : 'Tap an open cell to place ONE block. After each block the wild Soulmon moves one cell toward the nearest edge.'}
             </span>
             <span style={{ display: 'block', marginTop: 6 }}>
-              {isPt ? 'Cerque-o, sem caminho até a borda, e ele fica no redil. A água ele atravessa e você não bloqueia; tronco, pedra e cerca já bloqueiam.'
-                : 'Seal every path to the edge and it stays in the pen. It can cross water and you cannot block it; trunks, rocks and fences already block.'}
+              {isPt ? 'Cerque-o, sem caminho até a borda, e ele fica no redil. As casas escuras (água, tronco, pedra e cerca) já bloqueiam.'
+                : 'Seal every path to the edge and it stays in the pen. Dark cells (water, trunks, rocks and fences) already block.'}
             </span>
             <span style={{ display: 'block', marginTop: 6 }}>
               {isPt ? `Cada captura paga ${REDIL_BITS_PER_CAPTURE} Bits, até ${REDIL_MAX_BITS} por sessão.` : `Each capture pays ${REDIL_BITS_PER_CAPTURE} Bits, up to ${REDIL_MAX_BITS} per session.`}
@@ -148,7 +148,7 @@ export function RedilGame({ language, demoCharacterId, onEarnPoints, onExit }: E
           const k = board.cells[i];
           const p = pos(i);
           const open = status === 'playing' && canBlock(board, i);
-          const exit = isBorder(w, h, i) && !FIXED.includes(k) && i !== board.wild && !board.blocks.includes(i); // saída = borda passável (grama ou água)
+          const exit = isBorder(w, h, i) && k === 'grass' && i !== board.wild && !board.blocks.includes(i); // saída = borda de grama livre
           return (
             <button key={i} type="button" data-redil-cell={i} data-redil-open={open ? '' : undefined} aria-label={label(i)} disabled={!open} onClick={() => press(i)}
               style={{ position: 'absolute', left: p.left, top: p.top, width: cw, height: tf, padding: 0, border: 0, background: 'none', cursor: open ? 'pointer' : 'default', touchAction: 'manipulation', overflow: 'visible', clipPath: 'none' }}>

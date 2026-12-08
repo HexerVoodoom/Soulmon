@@ -18,13 +18,14 @@
 //   feiraDone:<gid>              {n, bosses, trails, lastDay}: mistérios concluídos; só cresce (max)
 //   feiraTrail:<gid>:<k>:<save>  desafio pessoal {day, game, seed, startedAt, attempts, clearedDay}
 //   feiraGate:<save>             porta da próxima incursão da pessoa
+//   feiraCheer:<gid>:<k>:<save> dia em que a pessoa torceu pelos summons do clã (D-49)
 //   feiraPart / feiraClaim / feiraRight   direito de participação, recibo do resgate e ponteiro (A-1)
 // ---------------------------------------------------------------------------
 import { kvOrThrow } from './_kv.js';
 import {
   numDia, diaDeNum, membrosAtivos, lerCartoes, fiosDosCartoes,
   FEIRA_TTL, FEIRA_PESSOAL_TTL, FEIRA_TRILHA_TTL,
-  feiraEvtKey, feiraDoneKey, feiraDeadKey, feiraHitKey, feiraTrailKey, feiraClaimKey, feiraPartKey, feiraGateKey, feiraRightKey, feiraTrofeusKey,
+  feiraEvtKey, feiraDoneKey, feiraDeadKey, feiraHitKey, feiraTrailKey, feiraClaimKey, feiraPartKey, feiraGateKey, feiraRightKey, feiraTrofeusKey, feiraCheerKey,
   lerFeiraHit, lerConjunto, unirConjunto, ritmoDaSeiva,
 } from './_coop.js';
 import { somarPontos, somarBitsDesafio, CASA_PTS_FONTE_DIA_MAX } from './_casa.js';
@@ -58,8 +59,8 @@ export const DESEMPENHO_MAX = 1.5;
 /** Piso de membros no cálculo do HP (clã de 1–2 não fica trivial). */
 export const FEIRA_MIN_MEMBROS = 3;
 export const NIVEL_MAX = 20;
-/** Trilha: 30% dos mistérios (o 0 é sempre Chefe). */
-export const TRAIL_PCT = 30;
+/** Trilha: 0% (D-51, dono 07/12/2026: sem desafios na feira; a chance da trilha passou toda para o Chefe). */
+export const TRAIL_PCT = 0;
 /** A trilha sem ninguém cumprir termina sozinha (LV-G3/G9: sem estagnação). */
 export const TRAIL_MAX_DAYS = 3;
 /** Descanso de 1 dia; o mistério seguinte abre 2 dias depois do fim do anterior (decisão do dono). */
@@ -332,7 +333,7 @@ export async function eventoDaFeira(env, g, save, hoje, estado) {
     const meu = await lerFeiraHit(env, g.id, estado.k, save);
     return {
       k: estado.k, kind: 'boss', level: estado.level, bossId: estado.bossId, element: estado.element,
-      bossHpPct: estado.hpPct, canAttack: !meu.days.includes(hoje),
+      bossHpPct: estado.hpPct, canAttack: !meu.days.includes(hoje), ...(await torcidaDoDia(env, g, estado.k, save, hoje)),
     };
   }
   const t = await lerJson(env, feiraTrailKey(g.id, estado.k, save));
@@ -342,6 +343,26 @@ export async function eventoDaFeira(env, g, save, hoje, estado) {
     trail: { pending: !cleared, cleared, marks: estado.marks },
     ...(cleared ? {} : { gate: 'locked' }),
   };
+}
+
+// ── a torcida pelos summons do clã (D-49, 08/12/2026) ──────────────────────
+/**
+ * Quem já viu o chefe torce UMA vez por dia pelos summons dos OUTROS membros. ANÔNIMA como os gestos da roda (LV-G1):
+ * o torcido só sabe que "alguém do clã torceu", nunca quem nem quantos. Sem efeito no dano (é clima, não força).
+ * `cheered` = eu torci hoje; `cheeredBy` = alguém além de mim torceu hoje. Ausente = `false`.
+ */
+export async function torcidaDoDia(env, g, k, save, hoje) {
+  const kvs = kvOrThrow(env);
+  const membros = g.members;
+  const dias = await Promise.all(membros.map(m => kvs.get(feiraCheerKey(g.id, k, m))));
+  const cheered = membros.some((m, i) => m === save && dias[i] === hoje);
+  const cheeredBy = membros.some((m, i) => m !== save && dias[i] === hoje);
+  return { ...(cheered ? { cheered: true } : {}), ...(cheeredBy ? { cheeredBy: true } : {}) };
+}
+
+/** Grava a torcida de hoje (idempotente; escrita SÓ na chave do próprio membro). */
+export async function torcerPeloCla(env, gid, k, save, hoje) {
+  await kvOrThrow(env).put(feiraCheerKey(gid, k, save), hoje, { expirationTtl: FEIRA_PESSOAL_TTL });
 }
 
 /** A vista segura (guildVista): estado e agregados do clã, nunca nada por pessoa. */

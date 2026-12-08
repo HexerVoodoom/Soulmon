@@ -1113,6 +1113,8 @@ export const feiraHitKey = (gid, k, save) => `feiraHit:${gid}:${k}:${save}`;
 export const feiraTrailKey = (gid, k, save) => `feiraTrail:${gid}:${k}:${save}`;
 export const feiraClaimKey = (gid, k, save) => `feiraClaim:${gid}:${k}:${save}`;
 export const feiraPartKey = (gid, k, save) => `feiraPart:${gid}:${k}:${save}`;
+/** D-49: o dia em que a PESSOA torceu pelos summons do clã contra este chefe (`"AAAA-MM-DD"`). Cada um escreve só a sua. */
+export const feiraCheerKey = (gid, k, save) => `feiraCheer:${gid}:${k}:${save}`;
 /** A porta da próxima incursão da PESSOA (trilha cumprida). */
 export const feiraGateKey = save => `feiraGate:${save}`;
 /** Ponteiro do último chefe em que a pessoa bateu (`{ gid, k }`): o direito ao resgate não some com a saída (A-1). */

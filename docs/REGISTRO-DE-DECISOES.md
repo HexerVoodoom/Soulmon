@@ -7545,3 +7545,13 @@ Frase do resultado (sem o nome do rival na vitória) e "Recompensa: {n} de seiva
 - **Decisão:** recompensas do dono (DECISOES-DONO-NOITE-2026-12-07): 100 Bits por indicado, 🌟 no 5º, 🌀 ao convidado; `SOULMON` só no Early Access, sem amigo. O prêmio sai NA HORA do uso do código (não espera dias jogados, como o convite do Natal), com antifraude por rede e por conta.
 - **Alternativa que perdeu:** pagar só depois de 3 dias jogados (molde do Natal). Perdeu porque o dono pediu o amigo adicionado e o pop-up no cadastro.
 - **O que falsifica:** se aparecerem indicadores com muitos indicados de contas que nunca jogam, passar a pagar o indicador só depois de dias jogados.
+- **D-71 (08/12/2026, dono):** os pontos de Poder/Harmonia/Benevolência de um prato do Restaurante são a SOMA dos pontos das comidas que o compõem (× quantidade), aplicados ao comer (`dishItems.ts › dishPoints`). **Alternativa que perdeu:** prato sem pontos (só fome + efeito). **O que falsifica:** se cozinhar virar o jeito dominante de subir atributo (mais rápido que comer as comidas soltas), rever. Decisão em aberto anotada: prato não dá XP de Vínculo (comer comida solta dá).
+
+## §D49-TORCIDA-DO-CLA — Torcer pelos summons do clã na Feira (08/12/2026, orquestradora-4; aguarda o dono)
+
+- **Pedido:** "na Feira, poder torcer pelo summon" (D-49). A torcida de toques ANTES do próprio golpe (`BossCheerPrelude`) já existia.
+- **Leitura adotada (recomendada pela sessão mestre, dono ainda não respondeu):** torcer pelos Soulmon (summons) dos OUTROS membros quando eles enfrentam o chefe. Botão "Torcer pelos Soulmon do clã" na folha da Feira (fase chefe), 1x/dia; servidor grava `feiraCheer:<gid>:<k>:<save>` (rota `guildFeiraCheer`); quem enfrenta o chefe lê "Alguém do clã torceu pelo seu Soulmon hoje."
+- **Desvio da leitura sugerida:** o torcido NÃO vê quem torceu. LV-G1 proíbe dado por pessoa na guilda e os gestos da roda já são anônimos ("Alguém acenou"); a torcida seguiu o mesmo padrão (sem autor, sem contagem).
+- **Alternativas que perderam:** (a) fechar D-49 só com o `BossCheerPrelude`; (b) torcida durante a Missão; (c) torcer pelo companheiro invocado na luta do chefe; torcida com nome do torcedor (fere LV-G1); bônus de dano (mudaria o balanço do HP do chefe).
+- **Sem bônus:** a torcida é só social (clima), não mexe em dano. Bônus pequeno fica como dúvida ao dono.
+- **O que falsifica:** se ninguém tocar no botão em 2 semanas de Feira ligada, ou se o dono quiser ver os nomes, rever.

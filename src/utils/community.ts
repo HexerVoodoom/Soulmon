@@ -970,6 +970,12 @@ export const getGuildFeira = (id: string, tz?: PlayerDayAnchor): Promise<FeiraEv
     .then(r => sanitizeFeiraEvento(r.evento))
     .catch(e => { if (feiraAusente(e) || (e instanceof GuildError && e.kind === 'noGuild')) return null; throw e; });
 
+/** D-49: torcer pelos summons do clã contra o chefe (1x/dia, anônima). 404 `not available` → `null`; 409 sem chefe sobe como `GuildError`. */
+export const cheerGuildFeira = (id: string, tz?: PlayerDayAnchor): Promise<FeiraEvento | null> =>
+  guildCall<{ evento?: unknown }>('guildFeiraCheer', { method: 'POST', body: { id, dayKey: dia(tz) } })
+    .then(r => sanitizeFeiraEvento(r.evento))
+    .catch(e => { if (feiraAusente(e)) return null; throw e; });
+
 /**
  * O ataque do dia. 404 `not available` → `null`. 429 `dailyLimit` (já bateu hoje) e 409 `raidClosed`/`server` (chefe já caiu / sem chefe)
  * sobem como `GuildError` para a folha dizer com calma.
