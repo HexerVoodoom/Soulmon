@@ -474,7 +474,7 @@ async function verifyPlayPurchase(env, { productId, purchaseToken, saveId }) {
     const endpoint = `https://androidpublisher.googleapis.com/androidpublisher/v3/applications/${encodeURIComponent(packageName)}/purchases/products/${encodeURIComponent(productId)}/tokens/${encodeURIComponent(purchaseToken)}`;
     const res = await fetch(endpoint, { headers: { Authorization: `Bearer ${token}` } });
     if (!res.ok) {
-      return { ok: false, reason: "invalid-purchase", status: res.status };
+      return { ok: false, reason: "invalid-purchase", status: res.status, sa: serviceAccount.client_email };
     }
     purchase = await res.json();
   } catch (err2) {
@@ -908,18 +908,18 @@ var EntitlementIlegivelError = class extends Error {
     this.saveIdPrefix = String(saveId).slice(0, 8);
   }
 };
-function respostaEntitlementIlegivel(err2, headers6) {
-  if (err2 instanceof EntitlementOcupadoError) return Response.json({ ok: false, reason: err2.code }, { status: err2.status, headers: headers6 });
+function respostaEntitlementIlegivel(err2, headers7) {
+  if (err2 instanceof EntitlementOcupadoError) return Response.json({ ok: false, reason: err2.code }, { status: err2.status, headers: headers7 });
   if (!(err2 instanceof EntitlementIlegivelError)) return null;
-  return Response.json({ error: err2.code }, { status: err2.status, headers: headers6 });
+  return Response.json({ error: err2.code }, { status: err2.status, headers: headers7 });
 }
 __name(respostaEntitlementIlegivel, "respostaEntitlementIlegivel");
-function comEntitlementLegivel(handler, headers6) {
+function comEntitlementLegivel(handler, headers7) {
   return async (context) => {
     try {
       return await handler(context);
     } catch (err2) {
-      const r = respostaEntitlementIlegivel(err2, headers6);
+      const r = respostaEntitlementIlegivel(err2, headers7);
       if (r) return r;
       throw err2;
     }
@@ -1507,6 +1507,26 @@ async function creditarPremio(env, saveId, amount, markKey, since, tomb) {
   return { ent, granted: true };
 }
 __name(creditarPremio, "creditarPremio");
+var CONQUISTAS_MAX = 64;
+async function grantConquista(env, saveId, amount, key2, teto) {
+  if (!Number.isInteger(amount) || amount <= 0 || typeof key2 !== "string" || !/^[a-z0-9-]{1,32}$/.test(key2) || !Number.isInteger(teto) || teto <= 0) {
+    return { ent: null, granted: false, refused: "invalid" };
+  }
+  const tomb = await readTombstone(env, saveId).catch(() => null);
+  return comTravaDoEnt(env, saveId, async () => {
+    const ent = await readEntitlement(env, saveId);
+    if (tomb || Number(ent.accountDeletedAt) > 0) return { ent: null, granted: false, refused: "deleted" };
+    const reg = Array.isArray(ent.conquistas) ? ent.conquistas : [];
+    if (reg.some((r) => r?.k === key2)) return { ent, granted: false, duplicate: true };
+    const total = reg.reduce((n, r) => n + (Number(r?.n) || 0), 0);
+    if (total + amount > teto || reg.length >= CONQUISTAS_MAX) return { ent, granted: false, refused: "cap" };
+    ent.credits += amount;
+    ent.conquistas = [...reg, { k: key2, n: amount, at: Date.now() }];
+    await writeEntitlement(env, saveId, ent);
+    return { ent, granted: true };
+  }, { esperaMs: ENT_LOCK_ESPERA_LONGA_MS });
+}
+__name(grantConquista, "grantConquista");
 
 // api/_killSwitch.js
 var LIGADO = /^(1|true|yes|on|sim)$/i;
@@ -1552,8 +1572,7 @@ function parseBetaEmails(raw) {
 __name(parseBetaEmails, "parseBetaEmails");
 var isBetaClosed = /* @__PURE__ */ __name((env) => flagOn(env?.BETA_CLOSED), "isBetaClosed");
 function betaRuleApplies(env, tipo) {
-  if (isBetaClosed(env)) return true;
-  return tipo === "ai" && parseBetaEmails(env?.BETA_EMAILS).length > 0;
+  return isBetaClosed(env);
 }
 __name(betaRuleApplies, "betaRuleApplies");
 function betaAllows(env, email, now = Date.now()) {
@@ -2372,6 +2391,320 @@ function redactionCount(redactions) {
   return Object.values(redactions).reduce((a, b) => a + b, 0);
 }
 __name(redactionCount, "redactionCount");
+
+// api/_especialNomeRegra.js
+var ESPECIAL_NOME_MAX = 20;
+var ESPECIAL_NOME_COOLDOWN_MS = 0;
+var LEET = { 0: "o", 1: "i", 3: "e", 4: "a", 5: "s", 7: "t", 8: "b", "@": "a", $: "s", "!": "i", "|": "i", "\u20AC": "e", "\xA3": "l" };
+var HOMOGLIFOS = {
+  \u0430: "a",
+  \u0432: "b",
+  \u0435: "e",
+  \u0451: "e",
+  \u043A: "k",
+  \u043C: "m",
+  \u043D: "h",
+  \u043E: "o",
+  \u0440: "p",
+  \u0441: "c",
+  \u0442: "t",
+  \u0443: "y",
+  \u0445: "x",
+  \u0456: "i",
+  \u0457: "i",
+  \u0458: "j",
+  \u0455: "s",
+  "\u0501": "d",
+  "\u051B": "q",
+  "\u051D": "w",
+  "\u04CF": "i",
+  \u044C: "b",
+  \u0447: "y",
+  \u0448: "w",
+  \u03B1: "a",
+  \u03B2: "b",
+  \u03B3: "y",
+  \u03B5: "e",
+  \u03B6: "z",
+  \u03B7: "n",
+  \u03B9: "i",
+  \u03BA: "k",
+  \u03BC: "u",
+  \u03BD: "v",
+  \u03BF: "o",
+  \u03C1: "p",
+  \u03C3: "o",
+  \u03C4: "t",
+  \u03C5: "u",
+  \u03C7: "x",
+  \u03C9: "w",
+  \u0131: "i",
+  \u0142: "l",
+  \u00F8: "o",
+  \u0111: "d",
+  \u00F0: "d",
+  \u00FE: "p",
+  \u0192: "f",
+  \u0261: "g",
+  \u0251: "a",
+  \u00DF: "ss",
+  \u00E6: "ae",
+  \u0153: "oe"
+};
+var HOMOGLIFOS_ALT = { ...HOMOGLIFOS, \u0443: "u", \u0432: "v", \u043D: "n", \u0440: "r", \u0447: "c", \u044C: "", \u03B3: "g", \u03B7: "h", \u03BD: "n", \u03C5: "y", \u03BC: "m", \u03C3: "s" };
+var colapsa = /* @__PURE__ */ __name((s) => s.replace(/(.)\1+/g, "$1"), "colapsa");
+function dobra(s, mapa) {
+  return String(s ?? "").normalize("NFKC").replace(/[\p{Cf}\p{Cc}]/gu, "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[\s\S]/gu, (c) => mapa[c] ?? LEET[c] ?? c);
+}
+__name(dobra, "dobra");
+var dobras = /* @__PURE__ */ __name((s) => [dobra(s, HOMOGLIFOS), dobra(s, HOMOGLIFOS_ALT)], "dobras");
+var PALAVRAS = [
+  // PT
+  "porra",
+  "puta",
+  "puto",
+  "foda",
+  "fodase",
+  "foder",
+  "fodido",
+  "fodida",
+  "cu",
+  "cuzao",
+  "bosta",
+  "babaca",
+  "otario",
+  "otaria",
+  "retardado",
+  "mongol",
+  "cacete",
+  "piroca",
+  "rola",
+  "pica",
+  "vadia",
+  "piranha",
+  "corno",
+  "estupro",
+  "estuprador",
+  "nazista",
+  "pedofilo",
+  // EN
+  "fuck",
+  "fucker",
+  "fucking",
+  "shit",
+  "bitch",
+  "cunt",
+  "dick",
+  "cock",
+  "pussy",
+  "asshole",
+  "ass",
+  "whore",
+  "slut",
+  "bastard",
+  "nazi",
+  "rape",
+  "rapist",
+  "cum",
+  "sex",
+  "porn",
+  "anal",
+  "tits",
+  "boobs",
+  "retard",
+  "fag",
+  "dyke",
+  "tranny",
+  "chink",
+  "spic",
+  "kike",
+  "coon",
+  "paki",
+  "nigger",
+  "nigga",
+  "hitler",
+  "molester",
+  "pedo",
+  // ES (D-13)
+  "mierda",
+  "pendejo",
+  "pendeja",
+  "cabron",
+  "culero",
+  "joto",
+  "maricon",
+  "chingar",
+  "verga",
+  "zorra",
+  "gilipollas"
+];
+var RAIZES = [
+  "caralho",
+  "buceta",
+  "boceta",
+  "xoxota",
+  "xereca",
+  "punheta",
+  "arrombad",
+  "vagabund",
+  "viado",
+  "merda",
+  "pedofil",
+  "estupr",
+  "cuzao",
+  "fuck",
+  "shit",
+  "bitch",
+  "cunt",
+  "nigger",
+  "nigga",
+  "faggot",
+  "whore",
+  "pussy",
+  "asshole",
+  "hitler",
+  "motherfuck",
+  "cocksuck",
+  "fvck",
+  "filhodaputa",
+  "putamadre",
+  "hijodeputa",
+  "pendejo",
+  "chingad",
+  "gilipolla"
+];
+var RAIZES_OUTROS_ALFABETOS = [
+  "\u0441\u0443\u043A\u0430",
+  "\u0431\u043B\u044F\u0434",
+  "\u0431\u043B\u044F\u0442",
+  "\u0445\u0443\u0439",
+  "\u0445\u0443\u0451",
+  "\u043F\u0438\u0437\u0434",
+  "\u0435\u0431\u0430\u0442",
+  "\u0435\u0431\u0430\u043D",
+  "\u043F\u0438\u0434\u043E\u0440",
+  "\u043C\u0443\u0434\u0430\u043A",
+  "\u50BB\u903C",
+  "\u50BB\u5C44",
+  "\u808F",
+  "\u64CD\u4F60",
+  "\u5E79\u4F60",
+  "\u5E72\u4F60",
+  "\u4ED6\u5988\u7684",
+  "\u4ED6\u5ABD\u7684",
+  "\u8349\u6CE5\u9A6C",
+  "\u5A4A\u5B50",
+  "\u5C4C",
+  "\u30AF\u30BD",
+  "\u7CDE",
+  "\u3061\u3093\u3053",
+  "\u30C1\u30F3\u30B3",
+  "\u307E\u3093\u3053",
+  "\u30DE\u30F3\u30B3",
+  "\u6B7B\u306D",
+  "\u304D\u3061\u304C\u3044",
+  "\u30AD\u30C1\u30AC\u30A4"
+];
+var SET_PALAVRAS = new Set(PALAVRAS.map((w) => colapsa(w)));
+var LISTA_RAIZES = RAIZES.map((w) => colapsa(w));
+function tokens(n, colapsar = true) {
+  const out = [];
+  let solta = "";
+  for (const t of n.split(/[^a-z]+/).filter(Boolean)) {
+    if (t.length === 1) {
+      solta += t;
+      continue;
+    }
+    if (solta) {
+      out.push(solta);
+      solta = "";
+    }
+    out.push(t);
+  }
+  if (solta) out.push(solta);
+  return colapsar ? out.map(colapsa) : out;
+}
+__name(tokens, "tokens");
+function temPalavrao(texto2) {
+  const cru = String(texto2 ?? "").normalize("NFKC").toLowerCase().replace(/[\s\p{P}\p{S}\p{Cf}\p{Cc}]/gu, "");
+  if (RAIZES_OUTROS_ALFABETOS.some((r) => cru.includes(r))) return true;
+  return dobras(texto2).some((n) => {
+    if (tokens(n).some((t) => SET_PALAVRAS.has(t))) return true;
+    const colado = colapsa(n.replace(/[^a-z]/g, "")).replace(/shitake|scunthorp/g, "");
+    return LISTA_RAIZES.some((r) => colado.includes(r));
+  });
+}
+__name(temPalavrao, "temPalavrao");
+var CONTATO_PALAVRAS = new Set([
+  "http",
+  "https",
+  "dot",
+  "ponto",
+  "arroba",
+  "gmail",
+  "hotmail",
+  "outlook",
+  "yahoo",
+  "icloud",
+  "protonmail",
+  "discord",
+  "telegram",
+  "whatsapp",
+  "whats",
+  "wpp",
+  "zap",
+  "insta",
+  "instagram",
+  "tiktok",
+  "twitter",
+  "twitch",
+  "youtube",
+  "snapchat",
+  "facebook",
+  "kwai",
+  "onlyfans",
+  "paypal",
+  "pix",
+  "linktree",
+  "tme",
+  "wame",
+  "fone",
+  "celular",
+  "telefone",
+  "phone",
+  "email",
+  "mail"
+].map(colapsa));
+var CONTATO_RAIZES = ["gmail", "hotmail", "outlook", "whatsapp", "telegram", "instagram", "discord", "tiktok", "onlyfans", "youtube", "facebook", "snapchat", "linktree", "protonmail", "arroba", "http"].map(colapsa);
+var DIGITOS_CONTATO = 6;
+function temContato(texto2) {
+  const bruto = String(texto2 ?? "").normalize("NFKC").replace(/[\p{Cf}\p{Cc}]/gu, "");
+  if (/[@#]/.test(bruto) || /:\/\//.test(bruto)) return true;
+  if (/[\p{L}\p{N}-]+\.(?:com|me|gg|io|net|org|br|tv|ly|app|co|xyz|link|bio)(?![\p{L}\p{N}])/iu.test(bruto)) return true;
+  if ((bruto.match(/\p{Nd}/gu) ?? []).length >= DIGITOS_CONTATO) return true;
+  return dobras(bruto).some((n) => {
+    if (tokens(n).some((t) => CONTATO_PALAVRAS.has(t))) return true;
+    if (tokens(n, false).some((t) => t.includes("www"))) return true;
+    const colado = colapsa(n.replace(/[^a-z]/g, ""));
+    return CONTATO_RAIZES.some((r) => colado.includes(r));
+  });
+}
+__name(temContato, "temContato");
+var alfabeto = /* @__PURE__ */ __name((c) => /\p{Script=Latin}/u.test(c) ? "lat" : /\p{L}/u.test(c) ? "outro" : "", "alfabeto");
+function misturaAlfabetos(texto2) {
+  return texto2.split(" ").some((w) => new Set(Array.from(w).map(alfabeto).filter(Boolean)).size > 1);
+}
+__name(misturaAlfabetos, "misturaAlfabetos");
+function nomeEspecialValido(raw) {
+  if (typeof raw !== "string") return null;
+  const limpo = raw.normalize("NFKC").replace(/\s+/g, " ").trim();
+  if (!limpo || Array.from(limpo).length > ESPECIAL_NOME_MAX) return null;
+  if (!/^[\p{L}\p{N} ]+$/u.test(limpo)) return null;
+  if (misturaAlfabetos(limpo)) return null;
+  if (temPalavrao(limpo) || temContato(limpo)) return null;
+  return limpo;
+}
+__name(nomeEspecialValido, "nomeEspecialValido");
 
 // api/_casa.js
 var CASA_TTL = 86400 * 120;
@@ -4510,6 +4843,7 @@ function sanitizarNomeDeGuilda(raw) {
   if ((limpo.match(/\p{Nd}/gu) ?? []).length > MAX_DIGITOS_NO_NOME) return null;
   const { redactions } = minimizeForAi(limpo, 200);
   if (redactionCount(redactions) > 0) return null;
+  if (temPalavrao(limpo)) return null;
   const nome = Array.from(limpo).slice(0, NOME_MAX).join("").trim();
   return nome || null;
 }
@@ -5249,7 +5583,8 @@ var TIER_CUTS = Object.freeze({
   "dino-1": [0, 300, 800, 1500, 2500, 4e3],
   "dino-2": [0, 300, 800, 1500, 2500, 4e3],
   ppt: [0, 10, 20, 30, 40, 50],
-  match3: [0, 300, 800, 1500, 2500, 4e3],
+  // S41b (06/12/2026): o PVE do Elemental Fusion ficou ~40% mais curto (HP inimigo ×0,5): o placar perfeito caiu de 1920 para 1160 (×0,6); os cortes foram na mesma escala. VIRADA: o ranking mensal de dezembro mistura placares da escala antiga (maiores) e da nova até 31/12; a faixa só vale por mês, então o efeito some em janeiro.
+  match3: [0, 180, 480, 900, 1500, 2400],
   // PVP (HP simétrico): o placar máximo é o HP do jogador + o bônus de 1 inimigo (620), então os cortes são bem menores que os da Aventura. PROPOSTOS, o dono calibra.
   "match3-pvp": [0, 100, 200, 300, 450, 600],
   eco: [0, 4, 6, 8, 10, 13],
@@ -5273,7 +5608,7 @@ var MAX_SCORE_BY_GAME = Object.freeze({
   "soul-barrage": 5e4,
   "soul-barrage-2": 5e4
 });
-var RANK_FAKE_TETO = Object.freeze({ match3: 1100, "match3-pvp": 400 });
+var RANK_FAKE_TETO = Object.freeze({ match3: 660, "match3-pvp": 400 });
 var FAKE_BRUTO_MAX_FATOR = 0.04 + 0.96 * 1.1;
 function escalaFake(game, raw) {
   const teto = RANK_FAKE_TETO[game];
@@ -5854,7 +6189,7 @@ var SIM_ELEMENTO_REVISADO = Object.freeze({
   sim_0170: { de: "industrial", para: "arcano" }
 });
 
-// ../../../nm-cache/node_modules/fflate/esm/browser.js
+// D:/nm-cache/node_modules/fflate/esm/browser.js
 var u8 = Uint8Array;
 var u16 = Uint16Array;
 var i32 = Int32Array;
@@ -7318,8 +7653,17 @@ async function verifiedBetaFull(env, request, saveId) {
   }
 }
 __name(verifiedBetaFull, "verifiedBetaFull");
+var BETA_MEMBER_UNTIL = Date.UTC(2100, 0, 1);
 function betaFullPublicView(view2) {
-  return { ...view2, tier: "paid", provider: view2.provider ?? "beta", betaFull: true };
+  return {
+    ...view2,
+    tier: "paid",
+    provider: view2.provider ?? "beta",
+    betaFull: true,
+    subActive: true,
+    memberActive: true,
+    subUntil: Math.max(Number(view2.subUntil) || 0, BETA_MEMBER_UNTIL)
+  };
 }
 __name(betaFullPublicView, "betaFullPublicView");
 
@@ -9853,7 +10197,7 @@ var NATAL_MARCOS = [
   { premio: "furn-natal-pisca", campo: "ownedFurniture", ganhou: /* @__PURE__ */ __name((c) => c.membro, "ganhou") },
   { premio: "natal-fundo-neve", campo: "ownedBackgrounds", ganhou: /* @__PURE__ */ __name((c) => (c.membro || c.antes.includes("furn-natal-arvore")) && fundoNatalLiberado(c.dias), "ganhou") }
 ];
-async function assinaturaNoNatal(env, saveId, gravado, state, agora) {
+async function assinaturaNoNatal(env, saveId, gravado, state, agora, betaFull = false) {
   const nada = { membro: false, estornado: false };
   const hoje = diaBrasilia(agora);
   if (hoje < "2026-12-15") return nada;
@@ -9864,7 +10208,7 @@ async function assinaturaNoNatal(env, saveId, gravado, state, agora) {
   try {
     const ent = await readEntitlement(env, saveId);
     const estornado = natalEstornado(ent);
-    return { membro: !estornado && isMemberActive(ent, agora), estornado };
+    return { membro: betaFull || !estornado && isMemberActive(ent, agora), estornado };
   } catch (err2) {
     console.warn("natal: entitlement indisponivel", { saveIdPrefix: saveId.slice(0, 8), erro: String(err2?.message ?? err2) });
     return nada;
@@ -10044,267 +10388,6 @@ async function apagarConviteDe(env, saveId) {
   await store.delete(chaveCodigo(await codigoDe(saveId)));
 }
 __name(apagarConviteDe, "apagarConviteDe");
-
-// api/_especialNomeRegra.js
-var ESPECIAL_NOME_MAX = 20;
-var ESPECIAL_NOME_COOLDOWN_MS = 0;
-var LEET = { 0: "o", 1: "i", 3: "e", 4: "a", 5: "s", 7: "t", 8: "b", "@": "a", $: "s", "!": "i", "|": "i", "\u20AC": "e", "\xA3": "l" };
-var HOMOGLIFOS = {
-  \u0430: "a",
-  \u0432: "b",
-  \u0435: "e",
-  \u0451: "e",
-  \u043A: "k",
-  \u043C: "m",
-  \u043D: "h",
-  \u043E: "o",
-  \u0440: "p",
-  \u0441: "c",
-  \u0442: "t",
-  \u0443: "y",
-  \u0445: "x",
-  \u0456: "i",
-  \u0457: "i",
-  \u0458: "j",
-  \u0455: "s",
-  "\u0501": "d",
-  "\u051B": "q",
-  "\u051D": "w",
-  "\u04CF": "i",
-  \u044C: "b",
-  \u0447: "y",
-  \u0448: "w",
-  \u03B1: "a",
-  \u03B2: "b",
-  \u03B3: "y",
-  \u03B5: "e",
-  \u03B6: "z",
-  \u03B7: "n",
-  \u03B9: "i",
-  \u03BA: "k",
-  \u03BC: "u",
-  \u03BD: "v",
-  \u03BF: "o",
-  \u03C1: "p",
-  \u03C3: "o",
-  \u03C4: "t",
-  \u03C5: "u",
-  \u03C7: "x",
-  \u03C9: "w",
-  \u0131: "i",
-  \u0142: "l",
-  \u00F8: "o",
-  \u0111: "d",
-  \u00F0: "d",
-  \u00FE: "p",
-  \u0192: "f",
-  \u0261: "g",
-  \u0251: "a",
-  \u00DF: "ss",
-  \u00E6: "ae",
-  \u0153: "oe"
-};
-var HOMOGLIFOS_ALT = { ...HOMOGLIFOS, \u0443: "u", \u0432: "v", \u043D: "n", \u0440: "r", \u0447: "c", \u044C: "", \u03B3: "g", \u03B7: "h", \u03BD: "n", \u03C5: "y", \u03BC: "m", \u03C3: "s" };
-var colapsa = /* @__PURE__ */ __name((s) => s.replace(/(.)\1+/g, "$1"), "colapsa");
-function dobra(s, mapa) {
-  return String(s ?? "").normalize("NFKC").replace(/[\p{Cf}\p{Cc}]/gu, "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[\s\S]/gu, (c) => mapa[c] ?? LEET[c] ?? c);
-}
-__name(dobra, "dobra");
-var dobras = /* @__PURE__ */ __name((s) => [dobra(s, HOMOGLIFOS), dobra(s, HOMOGLIFOS_ALT)], "dobras");
-var PALAVRAS = [
-  // PT
-  "porra",
-  "puta",
-  "puto",
-  "foda",
-  "fodase",
-  "foder",
-  "fodido",
-  "fodida",
-  "cu",
-  "cuzao",
-  "bosta",
-  "babaca",
-  "otario",
-  "otaria",
-  "retardado",
-  "mongol",
-  "cacete",
-  "piroca",
-  "rola",
-  "pica",
-  "vadia",
-  "piranha",
-  "corno",
-  "estupro",
-  "estuprador",
-  "nazista",
-  "pedofilo",
-  // EN
-  "fuck",
-  "fucker",
-  "fucking",
-  "shit",
-  "bitch",
-  "cunt",
-  "dick",
-  "cock",
-  "pussy",
-  "asshole",
-  "ass",
-  "whore",
-  "slut",
-  "bastard",
-  "nazi",
-  "rape",
-  "rapist",
-  "cum",
-  "sex",
-  "porn",
-  "anal",
-  "tits",
-  "boobs",
-  "retard",
-  "fag",
-  "dyke",
-  "tranny",
-  "chink",
-  "spic",
-  "kike",
-  "coon",
-  "paki",
-  "nigger",
-  "nigga",
-  "hitler",
-  "molester",
-  "pedo"
-];
-var RAIZES = [
-  "caralho",
-  "buceta",
-  "boceta",
-  "xoxota",
-  "xereca",
-  "punheta",
-  "arrombad",
-  "vagabund",
-  "viado",
-  "merda",
-  "pedofil",
-  "estupr",
-  "cuzao",
-  "fuck",
-  "shit",
-  "bitch",
-  "cunt",
-  "nigger",
-  "nigga",
-  "faggot",
-  "whore",
-  "pussy",
-  "asshole",
-  "hitler",
-  "motherfuck",
-  "cocksuck"
-];
-var SET_PALAVRAS = new Set(PALAVRAS.map((w) => colapsa(w)));
-var LISTA_RAIZES = RAIZES.map((w) => colapsa(w));
-function tokens(n, colapsar = true) {
-  const out = [];
-  let solta = "";
-  for (const t of n.split(/[^a-z]+/).filter(Boolean)) {
-    if (t.length === 1) {
-      solta += t;
-      continue;
-    }
-    if (solta) {
-      out.push(solta);
-      solta = "";
-    }
-    out.push(t);
-  }
-  if (solta) out.push(solta);
-  return colapsar ? out.map(colapsa) : out;
-}
-__name(tokens, "tokens");
-function temPalavrao(texto2) {
-  return dobras(texto2).some((n) => {
-    if (tokens(n).some((t) => SET_PALAVRAS.has(t))) return true;
-    const colado = colapsa(n.replace(/[^a-z]/g, ""));
-    return LISTA_RAIZES.some((r) => colado.includes(r));
-  });
-}
-__name(temPalavrao, "temPalavrao");
-var CONTATO_PALAVRAS = new Set([
-  "http",
-  "https",
-  "dot",
-  "ponto",
-  "arroba",
-  "gmail",
-  "hotmail",
-  "outlook",
-  "yahoo",
-  "icloud",
-  "protonmail",
-  "discord",
-  "telegram",
-  "whatsapp",
-  "whats",
-  "wpp",
-  "zap",
-  "insta",
-  "instagram",
-  "tiktok",
-  "twitter",
-  "twitch",
-  "youtube",
-  "snapchat",
-  "facebook",
-  "kwai",
-  "onlyfans",
-  "paypal",
-  "pix",
-  "linktree",
-  "tme",
-  "wame",
-  "fone",
-  "celular",
-  "telefone",
-  "phone",
-  "email",
-  "mail"
-].map(colapsa));
-var CONTATO_RAIZES = ["gmail", "hotmail", "outlook", "whatsapp", "telegram", "instagram", "discord", "tiktok", "onlyfans", "youtube", "facebook", "snapchat", "linktree", "protonmail", "arroba", "http"].map(colapsa);
-var DIGITOS_CONTATO = 6;
-function temContato(texto2) {
-  const bruto = String(texto2 ?? "").normalize("NFKC").replace(/[\p{Cf}\p{Cc}]/gu, "");
-  if (/[@#]/.test(bruto) || /:\/\//.test(bruto)) return true;
-  if (/[\p{L}\p{N}-]+\.(?:com|me|gg|io|net|org|br|tv|ly|app|co|xyz|link|bio)(?![\p{L}\p{N}])/iu.test(bruto)) return true;
-  if ((bruto.match(/\p{Nd}/gu) ?? []).length >= DIGITOS_CONTATO) return true;
-  return dobras(bruto).some((n) => {
-    if (tokens(n).some((t) => CONTATO_PALAVRAS.has(t))) return true;
-    if (tokens(n, false).some((t) => t.includes("www"))) return true;
-    const colado = colapsa(n.replace(/[^a-z]/g, ""));
-    return CONTATO_RAIZES.some((r) => colado.includes(r));
-  });
-}
-__name(temContato, "temContato");
-var alfabeto = /* @__PURE__ */ __name((c) => /\p{Script=Latin}/u.test(c) ? "lat" : /\p{L}/u.test(c) ? "outro" : "", "alfabeto");
-function misturaAlfabetos(texto2) {
-  return texto2.split(" ").some((w) => new Set(Array.from(w).map(alfabeto).filter(Boolean)).size > 1);
-}
-__name(misturaAlfabetos, "misturaAlfabetos");
-function nomeEspecialValido(raw) {
-  if (typeof raw !== "string") return null;
-  const limpo = raw.normalize("NFKC").replace(/\s+/g, " ").trim();
-  if (!limpo || Array.from(limpo).length > ESPECIAL_NOME_MAX) return null;
-  if (!/^[\p{L}\p{N} ]+$/u.test(limpo)) return null;
-  if (misturaAlfabetos(limpo)) return null;
-  if (temPalavrao(limpo) || temContato(limpo)) return null;
-  return limpo;
-}
-__name(nomeEspecialValido, "nomeEspecialValido");
 
 // api/_evoFeed.js
 var EVO_FEED_KEY = "evofeed:v1";
@@ -11158,6 +11241,7 @@ async function onRequestPostBruto2({ request, env }) {
     result = { ok: false, reason: "missing-token" };
   }
   if (!result.ok) {
+    console.log(JSON.stringify({ event: "billing.refused", provider, saveIdPrefix: String(saveId).slice(0, 8), reason: result.reason, status: result.status, sa: "sa" in result ? result.sa : void 0 }));
     return json2(
       { ok: false, reason: result.reason, status: result.status },
       STATUS_BY_REASON[result.reason] ?? 402
@@ -15334,30 +15418,30 @@ async function vistaDaGuilda(env, g, euSave, hoje = (/* @__PURE__ */ new Date())
 }
 __name(vistaDaGuilda, "vistaDaGuilda");
 async function handleGuild({ request, env }) {
-  const json15 = /* @__PURE__ */ __name((obj, status = 200) => Response.json(obj, { status, headers: CORS7 }), "json");
-  if (!kv(env)) return json15({ error: "Storage not bound" }, 500);
+  const json16 = /* @__PURE__ */ __name((obj, status = 200) => Response.json(obj, { status, headers: CORS7 }), "json");
+  if (!kv(env)) return json16({ error: "Storage not bound" }, 500);
   const url = new URL(request.url);
   const pedida = url.searchParams.get("action") ?? "";
   const alias = Object.prototype.hasOwnProperty.call(COOP_ALIASES, pedida);
   const action = alias ? COOP_ALIASES[pedida] : pedida;
   const method = request.method;
-  if (!(action in GUILD_ACTIONS) || GUILD_ACTIONS[action] !== method) return json15({ error: "unknown action" }, 400);
+  if (!(action in GUILD_ACTIONS) || GUILD_ACTIONS[action] !== method) return json16({ error: "unknown action" }, 400);
   const parsed = method === "POST" ? await request.json().catch(() => null) : null;
   const body = parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
   const id = body.id || url.searchParams.get("id");
   const chave = alias ? "group" : "guild";
-  const erro = /* @__PURE__ */ __name((texto2, status, extra = {}) => json15({ error: texto2.replace("{g}", chave), ...extra }, status), "erro");
-  const vista = /* @__PURE__ */ __name((v) => json15({ [chave]: v }), "vista");
+  const erro = /* @__PURE__ */ __name((texto2, status, extra = {}) => json16({ error: texto2.replace("{g}", chave), ...extra }, status), "erro");
+  const vista = /* @__PURE__ */ __name((v) => json16({ [chave]: v }), "vista");
   const montar = /* @__PURE__ */ __name(async (g, eu, dia2) => {
     const cartoes = await lerCartoes(env, g);
     const fechado = await atualizarBosque(env, g, dia2, /* @__PURE__ */ new Date(), fiosDosCartoes(g, cartoes));
     return vistaDaGuilda(env, fechado, eu, dia2, cartoes);
   }, "montar");
   const cartao = /* @__PURE__ */ __name((g) => renovarCartao(env, g.id, id), "cartao");
-  if (!VALID_ID3.test(id || "")) return json15({ error: "invalid id" }, 400);
+  if (!VALID_ID3.test(id || "")) return json16({ error: "invalid id" }, 400);
   const auth = await authorizeSaveAccess(request, env, id);
   if (!auth.ok) {
-    return json15(auth.reason === "account-deleted" ? { error: auth.reason, deletedAt: auth.deletedAt } : { error: auth.reason }, authStatus(auth));
+    return json16(auth.reason === "account-deleted" ? { error: auth.reason, deletedAt: auth.deletedAt } : { error: auth.reason }, authStatus(auth));
   }
   const dia = diaDoJogador(method === "GET" ? url.searchParams.get("dayKey") : body.dayKey);
   if (!dia.ok) return erro("invalid day", 400);
@@ -15401,15 +15485,15 @@ async function handleGuild({ request, env }) {
   }
   __name(entrarNoGrupo, "entrarNoGrupo");
   if (action === "guildDirectory") {
-    if (await grupoDe(env, id, semana)) return json15({ clans: [], pending: null });
+    if (await grupoDe(env, id, semana)) return json16({ clans: [], pending: null });
     const pend = await lerPedido(env, id);
     const pending = pend ? { dirId: pend.dirId, name: (await lerEntrada(env, pend.dirId))?.n ?? null } : null;
     const clans = await listarDiretorio(env, COOP_MAX_MEMBERS, COOP_MAX_LEGADO);
-    return json15({ clans, pending });
+    return json16({ clans, pending });
   }
   if (action === "guildRequestCancel") {
     await apagarPedido(env, id);
-    return json15({ ok: true });
+    return json16({ ok: true });
   }
   if (action === "guildRequest") {
     if (await grupoDe(env, id, semana)) return erro("already in a {g}", 409);
@@ -15421,7 +15505,7 @@ async function handleGuild({ request, env }) {
       return erro("invalid clan", 404);
     }
     const atual = await lerPedido(env, id);
-    if (atual && atual.gid === g.id) return json15({ pending: { dirId, name: g.name } });
+    if (atual && atual.gid === g.id) return json16({ pending: { dirId, name: g.name } });
     if (atual) return erro("request pending", 409, { pending: { dirId: atual.dirId, name: (await lerEntrada(env, atual.dirId))?.n ?? null } });
     if (g.dirClosed === true) return erro("requests closed", 409);
     if (g.members.length >= tetoDoCla(g)) return erro("{g} full", 409);
@@ -15430,7 +15514,7 @@ async function handleGuild({ request, env }) {
     const rid = await idOpacoDoMembro(env, g.id, id);
     const nome = (await getProfile(env, id).catch(() => null))?.name;
     await gravarPedido(env, id, g.id, dirId, rid, typeof nome === "string" ? nome.slice(0, 40) : null);
-    return json15({ pending: { dirId, name: g.name } });
+    return json16({ pending: { dirId, name: g.name } });
   }
   if (action === "guildRequests" || action === "guildRequestDecide" || action === "guildRequestsOpen") {
     const g = await grupoDe(env, id, semana);
@@ -15443,26 +15527,26 @@ async function handleGuild({ request, env }) {
       await gravarGrupo(env, fresco);
       return vista(await montar(rolarSemana(fresco, semana), id, hoje));
     }
-    if (action === "guildRequests") return json15({ requests: await listarPedidos(env, g.id) });
+    if (action === "guildRequests") return json16({ requests: await listarPedidos(env, g.id) });
     const rid = String(body.requestId ?? "");
     const pedido = await lerPedidoNoCla(env, g.id, rid);
     const dele = pedido ? await lerPedido(env, pedido.save) : null;
     if (!pedido || !dele || dele.gid !== g.id) {
       if (idOpacoValido(rid)) await kvOrThrow(env).delete(coopReqInKey(g.id, rid));
-      return json15({ result: "gone", guild: await montar(g, id, hoje) });
+      return json16({ result: "gone", guild: await montar(g, id, hoje) });
     }
     if (body.approve !== true) {
       await apagarPedido(env, pedido.save);
-      return json15({ result: "declined", guild: await montar(g, id, hoje) });
+      return json16({ result: "declined", guild: await montar(g, id, hoje) });
     }
     const ja = await grupoDe(env, pedido.save, semana);
     if (ja) {
       await apagarPedido(env, pedido.save);
-      return json15({ result: ja.id === g.id ? "approved" : "gone", guild: await montar(g, id, hoje) });
+      return json16({ result: ja.id === g.id ? "approved" : "gone", guild: await montar(g, id, hoje) });
     }
     const r = await entrarNoGrupo(g.id, pedido.save);
     if (r.erro) return erro(r.erro, 409);
-    return json15({ result: "approved", guild: await montar(r.g, id, hoje) });
+    return json16({ result: "approved", guild: await montar(r.g, id, hoje) });
   }
   if (action === "guildInvite") {
     const g = await grupoDe(env, id, semana);
@@ -15478,7 +15562,7 @@ async function handleGuild({ request, env }) {
     const gate2 = takeToken("guildInvite", id, GUILD_INVITE_LIMIT);
     if (!gate2.ok) return tooManyRequests(gate2.retryAfter, CORS7);
     if (!await contarConviteDoDia(kvOrThrow(env), "g", id)) return tooManyRequests(segundosAteAmanhaUtc(), CORS7);
-    if (await parBloqueado(kvOrThrow(env), "g", g.id, alvo)) return json15({ invited: true });
+    if (await parBloqueado(kvOrThrow(env), "g", g.id, alvo)) return json16({ invited: true });
     const eu = await getProfile(env, id).catch(() => null);
     const quem = eu && eu.publicHidden !== true && typeof eu.name === "string" ? eu.name.slice(0, 40) : "";
     try {
@@ -15496,7 +15580,7 @@ async function handleGuild({ request, env }) {
       falhaDaCarta("guildInvite", alvo)(err2);
       return erro("try again", 503);
     }
-    return json15({ invited: true });
+    return json16({ invited: true });
   }
   if ((action === "guildCreate" || action === "guildJoin") && (await loadDuelSideWithSprite(env, id)).bbLocked) {
     return erro("bb-locked", 403, { reason: "bb-locked", ...BB_LOCKED_MESSAGE });
@@ -15589,18 +15673,18 @@ async function handleGuild({ request, env }) {
   if (action === "guildWar") {
     const g = await grupoDe(env, id, semana);
     if (!g) return erro("no {g}", 404);
-    return json15({ war: await estadoDaGuerra(env, g.id) });
+    return json16({ war: await estadoDaGuerra(env, g.id) });
   }
   if (action === "guildWarReplay") {
     const g = await grupoDe(env, id, semana);
     if (!g) return erro("no {g}", 404);
-    return json15({ replay: await replayDaGuerra(env, g.id) });
+    return json16({ replay: await replayDaGuerra(env, g.id) });
   }
   if (action === "guildWarSeek") {
     const g = await grupoDe(env, id, semana);
     if (!g) return erro("no {g}", 404);
     const r = await buscarGuerra(env, g, id, hoje, (gid) => lerGrupo(env, gid));
-    return json15({ state: r.state, war: { waiting: r.waiting, last: r.last } });
+    return json16({ state: r.state, war: { waiting: r.waiting, last: r.last } });
   }
   if (action === "guildDonate") {
     const g = await grupoDe(env, id, semana);
@@ -15609,7 +15693,7 @@ async function handleGuild({ request, env }) {
     if (r.invalid) return erro("invalid bits", 400);
     if (r.accepted === 0) return erro("daily limit", 429);
     await cartao(g);
-    return json15({ accepted: r.accepted, guild: await montar(g, id, hoje) });
+    return json16({ accepted: r.accepted, guild: await montar(g, id, hoje) });
   }
   if (action === "guildShopBuy") return erro("gone", 404);
   if (action === "guildBuffBuy") {
@@ -15623,7 +15707,7 @@ async function handleGuild({ request, env }) {
       if (r.reason === "invalid-op") return erro("invalid op", 400);
       return erro(r.reason === "insufficient" ? "not enough bits" : "op reuse", 409);
     }
-    return json15({ repeated: r.repeated, guild: await montar(g, id, hoje) });
+    return json16({ repeated: r.repeated, guild: await montar(g, id, hoje) });
   }
   if (action === "guildSlot") {
     const g = await grupoDe(env, id, semana);
@@ -15645,19 +15729,19 @@ async function handleGuild({ request, env }) {
     const praca = /* @__PURE__ */ __name(async () => vistaDaPraca(env, g.id, id, g.members, ids5, hoje2), "praca");
     const plantio = /* @__PURE__ */ __name(async () => vistaDoPlantio(env, g, id, hoje2), "plantio");
     const conflito = /* @__PURE__ */ __name((r) => erro(r.reason.replace(/-/g, " "), r.reason === "no-plant" ? 404 : 409), "conflito");
-    if (action === "claPraca") return json15({ praca: await praca() });
+    if (action === "claPraca") return json16({ praca: await praca() });
     if (action === "claPracaSlot") {
       if (body.item !== null && typeof body.item !== "string") return erro("invalid item", 400);
       const r = await definirSlotPraca(env, g.id, id, hoje2, body.slot, body.item);
       if (r === void 0) return erro(Number.isInteger(body.slot) && body.slot >= 0 && body.slot < 4 ? "invalid item" : "invalid slot", 400);
-      return json15({ praca: await praca() });
+      return json16({ praca: await praca() });
     }
     if (action === "claPresente") {
       const alvo = typeof body.to === "string" ? salvoDe(body.to) : void 0;
       if (!alvo || alvo === id) return erro("invalid target", 400);
       const r = await enviarPresente(env, g.id, id, alvo, hoje2, void 0, g.members);
       if (!r.ok) return erro("already sent today", 409);
-      return json15({ sent: true, praca: await praca() });
+      return json16({ sent: true, praca: await praca() });
     }
     if (action === "claPresenteClaim") {
       const [de, dia2] = String(body.giftId ?? "").split("|");
@@ -15665,23 +15749,23 @@ async function handleGuild({ request, env }) {
       if (!origem || !dia2) return erro("nothing to claim", 404);
       const r = await resgatarPresente(env, g.id, id, g.members, origem, dia2, hoje2, ids5);
       if (!r.ok) return erro("nothing to claim", 404);
-      return json15({ claimed: { item: r.item, receipt: r.receipt }, praca: await praca() });
+      return json16({ claimed: { item: r.item, receipt: r.receipt }, praca: await praca() });
     }
-    if (action === "claPlantio") return json15({ plantio: await plantio() });
+    if (action === "claPlantio") return json16({ plantio: await plantio() });
     if (action === "claPlantar") {
       const r = await plantar(env, g, id, hoje2);
       if (!r.ok) return conflito(r);
-      return json15({ plantio: await plantio() });
+      return json16({ plantio: await plantio() });
     }
     if (action === "claSortear") {
       const r = await sortear(env, g, id, hoje2);
       if (!r.ok) return conflito(r);
-      return json15({ plantio: await plantio(), task: r.kind });
+      return json16({ plantio: await plantio(), task: r.kind });
     }
     if (action === "claRegar" || action === "claProteger" || action === "claColher") {
       const r = await (action === "claRegar" ? regar : action === "claProteger" ? proteger : colher)(env, g, id, hoje2);
       if (!r.ok) return conflito(r);
-      return json15({ plantio: await plantio(), ...r.fruit ? { fruit: r.fruit, receipt: r.receipt } : {} });
+      return json16({ plantio: await plantio(), ...r.fruit ? { fruit: r.fruit, receipt: r.receipt } : {} });
     }
   }
   if (action.startsWith("guildFeira")) {
@@ -15690,17 +15774,17 @@ async function handleGuild({ request, env }) {
     if (action === "guildFeiraClaim") {
       const pedido = Number.isInteger(body.k) && body.k >= 0 ? body.k : void 0;
       const r = await resgatarChefe(env, g, id, pedido);
-      if (r.ok) return json15({ claimed: r.claimed });
+      if (r.ok) return json16({ claimed: r.claimed });
       if (r.reason === "claimed") return erro("already claimed", 409, { receipt: r.claimed.receipt, claimed: r.claimed });
       return erro("nothing to claim", 404);
     }
-    if (action === "guildFeiraLoja") return json15({ loja: await feiraLojaDoDia(env, id, hoje) });
+    if (action === "guildFeiraLoja") return json16({ loja: await feiraLojaDoDia(env, id, hoje) });
     if (action === "guildFeiraLojaBuy") {
       const r = await validarCompraFeiraLoja(env, id, hoje, typeof body.itemId === "string" ? body.itemId : "");
       if (!r.ok) return erro(r.reason === "no-offer" ? "no offer" : r.reason === "no-item" ? "no item" : r.reason, r.reason === "no-offer" ? 404 : 409);
       if (r.item.type === "hex") return erro("hex item", 409);
       await marcarCompraFeiraLoja(env, id, hoje, r.item.id);
-      return json15({ ok: true, price: r.item.price, item: { id: r.item.id, kind: r.item.kind } });
+      return json16({ ok: true, price: r.item.price, item: { id: r.item.id, kind: r.item.kind } });
     }
     if (!g) return erro("no {g}", 404);
     const cartoes = await lerCartoes(env, g);
@@ -15709,7 +15793,7 @@ async function handleGuild({ request, env }) {
       if (body.k !== desafioK(hoje) || (await lerEncontro(env, id, hoje))?.tipo !== "desafio") return erro("no trail", 409);
       estado2 = estadoDoDesafio(hoje, estado2.level);
     }
-    if (action === "guildFeira") return json15({ evento: await eventoDaFeira(env, g, id, hoje, estado2) });
+    if (action === "guildFeira") return json16({ evento: await eventoDaFeira(env, g, id, hoje, estado2) });
     if (action === "guildFeiraAttack") {
       if (estado2.phase !== "boss") return erro(estado2.phase === "rest" && estado2.done.lastKind === "boss" ? "boss dead" : "no boss", 409);
       const antes = await lerFeiraHit(env, g.id, estado2.k, id);
@@ -15721,7 +15805,7 @@ async function handleGuild({ request, env }) {
       await cartao(g);
       const depois = await lerEstadoFeira(env, g, hoje, { cartoes });
       const morreu = depois.phase !== "boss";
-      return json15({
+      return json16({
         landed: true,
         attack: { dmg: r.dmg, seed: r.seed, seconds: FIGHT_SECONDS, log: r.log },
         boss: { bossId: estado2.bossId, level: estado2.level, bossHpPct: morreu ? 0 : depois.hpPct, max: estado2.hp0, dead: morreu },
@@ -15731,7 +15815,7 @@ async function handleGuild({ request, env }) {
     if (action === "guildFeiraTrailStart") {
       const r = await iniciarTrilha(env, g, id, hoje, estado2);
       if (!r.ok) return erro(r.reason === "already-cleared" ? "already cleared" : "no trail", 409);
-      return json15({ trail: r.trail, evento: estado2.desafio ? eventoDoDesafio(hoje, estado2.level) : await eventoDaFeira(env, g, id, hoje, estado2) });
+      return json16({ trail: r.trail, evento: estado2.desafio ? eventoDoDesafio(hoje, estado2.level) : await eventoDaFeira(env, g, id, hoje, estado2) });
     }
     if (action === "guildFeiraTrailDone") {
       const r = await entregarTrilha(env, g, id, hoje, estado2, body);
@@ -15743,7 +15827,7 @@ async function handleGuild({ request, env }) {
         return erro(r.reason === "no-start" ? "not started" : "no trail", 409);
       }
       await cartao(g);
-      return json15({ cleared: true, reward: r.reward, receipt: r.receipt, evento: estado2.desafio ? eventoDoDesafio(hoje, estado2.level, true) : await eventoDaFeira(env, g, id, hoje, await lerEstadoFeira(env, g, hoje, { cartoes })) });
+      return json16({ cleared: true, reward: r.reward, receipt: r.receipt, evento: estado2.desafio ? eventoDoDesafio(hoje, estado2.level, true) : await eventoDaFeira(env, g, id, hoje, await lerEstadoFeira(env, g, hoje, { cartoes })) });
     }
   }
   if (action === "guildRaidHit") {
@@ -15807,7 +15891,7 @@ async function handleGuild({ request, env }) {
         console.warn("feira: encontro indispon\xEDvel", String(err2));
       }
     }
-    return json15({ landed: true, [chave]: await montar(g, id, hoje), ...evento ? { evento } : {}, ...feiraLoja ? { feiraLoja } : {}, ...achado ? { achado } : {} });
+    return json16({ landed: true, [chave]: await montar(g, id, hoje), ...evento ? { evento } : {}, ...feiraLoja ? { feiraLoja } : {}, ...achado ? { achado } : {} });
   }
   if (action === "guildRewards" || action === "guildClaim") {
     const g = await grupoDe(env, id, semana);
@@ -15852,7 +15936,7 @@ async function handleGuild({ request, env }) {
           misterio = void 0;
         }
       }
-      return json15({ rewards: { pending, scenes, trophyOwned: await conchas() >= RAID_TROPHY_EVERY, trophyId: RAID_TROPHY_ID, ...misterio ? { misterio } : {} } });
+      return json16({ rewards: { pending, scenes, trophyOwned: await conchas() >= RAID_TROPHY_EVERY, trophyId: RAID_TROPHY_ID, ...misterio ? { misterio } : {} } });
     }
     const w = String(body.week ?? "");
     if (!candidatas.includes(w)) return erro("invalid week", 400);
@@ -15880,11 +15964,11 @@ async function handleGuild({ request, env }) {
       trophy = depois > antes && depois % RAID_TROPHY_EVERY === 0;
     }
     if (trophy) await kvOrThrow(env).put(coopClaimKey(id, w), JSON.stringify({ ...gravado, trophy }), { expirationTtl: COOP_CLAIM_TTL });
-    return json15({ claimed: { week: w, outcome: d.outcome, emblems: d.emblems, trophy, trophyId: trophy ? RAID_TROPHY_ID : null, receipt: recibo } });
+    return json16({ claimed: { week: w, outcome: d.outcome, emblems: d.emblems, trophy, trophyId: trophy ? RAID_TROPHY_ID : null, receipt: recibo } });
   }
   if (action === "guildLeave") {
     await coopLeave(env, id);
-    return json15({ ok: true });
+    return json16({ ok: true });
   }
   if (action === "guildRename" || action === "guildNewCode") {
     const g = await grupoDe(env, id, semana);
@@ -15907,7 +15991,7 @@ async function handleGuild({ request, env }) {
     }
     return vista(await montar(rolarSemana(fresco, semana), id, hoje));
   }
-  return json15({ error: "unknown action" }, 400);
+  return json16({ error: "unknown action" }, 400);
 }
 __name(handleGuild, "handleGuild");
 
@@ -18602,6 +18686,342 @@ async function onRequest5({ request, env }) {
 }
 __name(onRequest5, "onRequest");
 
+// api/_elementDex.js
+var ELEMENT_DEX_MAX = 274;
+function sanitizeDefeatedElements(raw) {
+  if (!Array.isArray(raw)) return void 0;
+  const out = [];
+  for (const v of raw) {
+    if (typeof v === "string" && /^[a-z_]{2,24}$/.test(v) && !out.includes(v)) out.push(v);
+    if (out.length >= ELEMENT_DEX_MAX) break;
+  }
+  return out;
+}
+__name(sanitizeDefeatedElements, "sanitizeDefeatedElements");
+
+// api/_driveElements.js
+var DRIVE_BASE = [
+  "fogo",
+  "agua",
+  "terra",
+  "ar",
+  "eletricidade",
+  "arcano",
+  "sombra",
+  "luz",
+  "vileza",
+  "morte",
+  "vida",
+  "vigor",
+  "marcial",
+  "tempo",
+  "som",
+  "gravidade",
+  "espaco",
+  "fada",
+  "industrial",
+  "planta"
+];
+var DRIVE_DUPLOS = [
+  "vapor",
+  "lava",
+  "incendio",
+  "plasma",
+  "fogo_feiticeiro",
+  "fogo_negro",
+  "chama_solar",
+  "fogo_infernal",
+  "chama_azul",
+  "fenix",
+  "fervor",
+  "pantano",
+  "gelo",
+  "agua_viva",
+  "mare",
+  "abismo",
+  "prisma",
+  "acido",
+  "veneno",
+  "nascente",
+  "correnteza",
+  "areia",
+  "magnetismo",
+  "cristal",
+  "obsidiana",
+  "ouro_vivo",
+  "solo_profano",
+  "ossuario",
+  "flora",
+  "tita",
+  "tempestade",
+  "eter",
+  "murmurio",
+  "aurora",
+  "enxofre",
+  "miasma",
+  "alento",
+  "impeto",
+  "fluxo",
+  "trovao_negro",
+  "fulgor",
+  "tormento",
+  "galvanismo",
+  "sinapse",
+  "reflexo",
+  "ocultismo",
+  "runa",
+  "pacto",
+  "alma",
+  "essencia",
+  "encantamento",
+  "crepusculo",
+  "terror",
+  "espectro",
+  "parasita",
+  "assassinio",
+  "heresia",
+  "julgamento",
+  "santidade",
+  "bravura",
+  "praga",
+  "mutacao",
+  "carnificina",
+  "equilibrio",
+  "ceifa",
+  "vitalidade",
+  "forja",
+  "tempera",
+  "aco",
+  "esgrima",
+  "aco_voltaico",
+  "arsenal",
+  "lamina_oculta",
+  "lamina_radiante",
+  "serrilha",
+  "fio_funebre",
+  "lamina_viva",
+  "maestria",
+  "pira_eterna",
+  "erosao",
+  "fossil",
+  "aceleracao",
+  "instante",
+  "cronomancia",
+  "entropia",
+  "eon",
+  "ruina",
+  "ocaso",
+  "florescer",
+  "frenesi",
+  "contratempo",
+  "estrondo",
+  "sonar",
+  "terremoto",
+  "estampido",
+  "trovao",
+  "cantico",
+  "sussurro",
+  "harmonia",
+  "dissonancia",
+  "requiem",
+  "melodia",
+  "brado",
+  "cadencia",
+  "eco",
+  "fornalha_estelar",
+  "voragem",
+  "colapso",
+  "vacuo",
+  "magnetar",
+  "singularidade",
+  "buraco_negro",
+  "halo_gravitacional",
+  "jugo",
+  "implosao",
+  "ancora_vital",
+  "peso_descomunal",
+  "ariete",
+  "dilatacao",
+  "onda_de_choque",
+  "meteoro",
+  "cometa",
+  "asteroide",
+  "estratosfera",
+  "pulsar",
+  "portal",
+  "vazio",
+  "constelacao",
+  "devorador",
+  "nebulosa",
+  "semente_estelar",
+  "gigante_estelar",
+  "lamina_sideral",
+  "continuum",
+  "silencio_cosmico",
+  "dobra",
+  "fogo_fatuo",
+  "orvalho",
+  "circulo_feerico",
+  "brisa_cintilante",
+  "glitter",
+  "feerie",
+  "sonho_sombrio",
+  "arco_iris",
+  "encanto_traicoeiro",
+  "banshee",
+  "coracao",
+  "graca",
+  "lamina_purpurina",
+  "sono_encantado",
+  "cancao_feerica",
+  "leveza",
+  "poeira_estelar",
+  "fornalha",
+  "hidraulica",
+  "mineracao",
+  "pneumatica",
+  "usina",
+  "artificio",
+  "fuligem",
+  "holofote",
+  "poluicao",
+  "ferro_velho",
+  "biomecanica",
+  "exoesqueleto",
+  "armaria",
+  "relojoaria",
+  "britadeira",
+  "prensa",
+  "estacao_orbital",
+  "brinquedo",
+  "queimada",
+  "mangue",
+  "raiz_profunda",
+  "polen",
+  "fotossintese",
+  "druidismo",
+  "fungo",
+  "girassol",
+  "espinheiro",
+  "murcha",
+  "seiva",
+  "carvalho",
+  "bambu",
+  "estacoes",
+  "farfalhar",
+  "trepadeira",
+  "arvore_mundo",
+  "jardim_encantado",
+  "estufa"
+];
+var DRIVE_TRIPLOS = [
+  "pestilencia",
+  "maldicao",
+  "cyber",
+  "geiser",
+  "vulcao",
+  "deserto",
+  "relampago_seco",
+  "supernova",
+  "nevasca",
+  "permafrost",
+  "monsoes",
+  "peste_negra",
+  "coro_dos_afogados",
+  "ossario_vivo",
+  "jardim_eterno",
+  "aurora_boreal",
+  "duelista_temporal",
+  "pulso_cosmico",
+  "sabbat",
+  "hipnose",
+  "materia_escura",
+  "milagre",
+  "memoria",
+  "coral_celeste",
+  "via_lactea",
+  "delirio",
+  "cacador_de_almas",
+  "presagio",
+  "horizonte_de_eventos",
+  "lamina_do_juizo",
+  "bencao_marcial",
+  "arauto",
+  "farol",
+  "carniceiro",
+  "entropia_final",
+  "gladiador",
+  "punho_gravitico",
+  "clareira",
+  "alto_forno",
+  "bencao_feerica",
+  "fantasma",
+  "morto_vivo",
+  "sangue",
+  "furia"
+];
+var DRIVE_QUADRUPLOS = [
+  "avatar_elemental",
+  "titano_forjado",
+  "cataclismo",
+  "sopro_do_dragao",
+  "ragnarok",
+  "genesis",
+  "tempestade_perfeita",
+  "leviata",
+  "senhor_da_praga",
+  "sinfonia_do_caos",
+  "vontade_absoluta",
+  "arquiteto_da_realidade",
+  "ceifador_estelar",
+  "renascimento",
+  "juizo_final",
+  "cavaleiro_absoluto",
+  "floresta_ancestral",
+  "colosso_blindado",
+  "corte_feerica"
+];
+
+// api/_conquistaCreditos.js
+var DRIVE_DEGRAUS = [
+  { n: 1, key: "drive-1", ids: DRIVE_BASE, creditos: 10 },
+  { n: 2, key: "drive-2", ids: DRIVE_DUPLOS, creditos: 15 },
+  { n: 3, key: "drive-3", ids: DRIVE_TRIPLOS, creditos: 0 },
+  { n: 4, key: "drive-4", ids: [...DRIVE_BASE, ...DRIVE_DUPLOS, ...DRIVE_TRIPLOS, ...DRIVE_QUADRUPLOS], creditos: 0 }
+];
+var CONQUISTA_CREDITOS = Object.freeze(Object.fromEntries(DRIVE_DEGRAUS.filter((g) => g.creditos > 0).map((g) => [g.key, g.creditos])));
+var CONQUISTA_CREDITOS_TETO = Object.values(CONQUISTA_CREDITOS).reduce((a, b) => a + b, 0);
+var SAVE_MAX_CHARS = 15e5;
+function driveDegrausAbertos(defeated) {
+  const set = new Set(sanitizeDefeatedElements(defeated) ?? []);
+  return DRIVE_DEGRAUS.filter((g) => g.ids.every((id) => set.has(id))).map((g) => g.n);
+}
+__name(driveDegrausAbertos, "driveDegrausAbertos");
+async function lerDefeated(env, saveId) {
+  const raw = await kvOrThrow(env).get(saveId);
+  if (typeof raw === "string" && raw.length > SAVE_MAX_CHARS) console.warn("conquista.save-too-big", { saveIdPrefix: String(saveId).slice(0, 8), chars: raw.length });
+  if (typeof raw !== "string" || raw.length > SAVE_MAX_CHARS) return void 0;
+  try {
+    return JSON.parse(raw)?.defeatedElements;
+  } catch {
+    return void 0;
+  }
+}
+__name(lerDefeated, "lerDefeated");
+async function claimConquistaCreditos(env, saveId, key2) {
+  if (typeof key2 !== "string" || !Object.hasOwn(CONQUISTA_CREDITOS, key2)) return { ok: false, reason: "unknown-key", status: 400 };
+  const grau = DRIVE_DEGRAUS.find((g) => g.key === key2);
+  const pago = (await readEntitlement(env, saveId)).conquistas;
+  if (Array.isArray(pago) && pago.some((r2) => r2?.k === key2)) return { ok: true, granted: false, duplicate: true, amount: 0, ent: await readEntitlement(env, saveId) };
+  const abertos = driveDegrausAbertos(await lerDefeated(env, saveId));
+  if (!grau || !abertos.includes(grau.n)) return { ok: false, reason: "not-unlocked", status: 409 };
+  const amount = CONQUISTA_CREDITOS[key2];
+  const r = await grantConquista(env, saveId, amount, key2, CONQUISTA_CREDITOS_TETO);
+  if (r.refused) return { ok: false, reason: r.refused, status: r.refused === "deleted" ? 403 : 409 };
+  return { ok: true, granted: r.granted, ...r.duplicate ? { duplicate: true } : {}, amount: r.granted ? amount : 0, ent: r.ent };
+}
+__name(claimConquistaCreditos, "claimConquistaCreditos");
+
 // api/_flaskShop.js
 var FLASK_PRICE = 60;
 var FLASK_GIFT = 3;
@@ -18618,10 +19038,10 @@ __name(claimFlaskGift, "claimFlaskGift");
 
 // api/_memberPack.js
 var MEMBER_PACK_PERIOD_MS = 30 * 864e5;
-async function claimMemberPack(env, saveId, now = Date.now()) {
+async function claimMemberPack(env, saveId, now = Date.now(), betaFull = false) {
   return comTravaDoEnt(env, saveId, async () => {
     const ent = await readEntitlement(env, saveId);
-    if (!isMemberActive(ent, now)) return { ok: false, reason: "not-member" };
+    if (!betaFull && !isMemberActive(ent, now)) return { ok: false, reason: "not-member" };
     const n = Number(ent.memberPack?.n) || 0;
     const at = Number(ent.memberPack?.at) || 0;
     if (n > 0 && now - at < MEMBER_PACK_PERIOD_MS) {
@@ -19042,7 +19462,7 @@ async function onRequestPostBruto3({ request, env }) {
     return json5(r, r.ok || consultar ? 200 : 409);
   }
   if (action === "claim-member-pack") {
-    const r = await claimMemberPack(env, saveId);
+    const r = await claimMemberPack(env, saveId, Date.now(), betaFull);
     if (r.ok && !r.replay) log2("member-pack", saveId, { n: r.n });
     return json5(r, r.ok ? 200 : 403);
   }
@@ -19064,6 +19484,16 @@ async function onRequestPostBruto3({ request, env }) {
     }
     log2("flask-buy", saveId, { price: FLASK_PRICE, admin });
     return json5({ ok: true, qty: 1, price: FLASK_PRICE, ...view2(ent) });
+  }
+  if (action === "claim-conquista") {
+    if (admin) return json5({ ok: false, reason: "admin" }, 403);
+    const r = await claimConquistaCreditos(env, saveId, body?.key);
+    if (!r.ok) {
+      log2("conquista-credits.refused", saveId, { reason: r.reason });
+      return json5({ ok: false, reason: r.reason }, r.status);
+    }
+    if (r.granted) log2("conquista-credits", saveId, { key: body.key, amount: r.amount });
+    return json5({ ok: true, granted: r.granted, amount: r.amount, ...r.duplicate ? { duplicate: true } : {}, ...view2(r.ent) });
   }
   if (action === "buy-recovery") {
     const r = await buyRecovery(env, saveId, body?.kind, body?.opId, { admin });
@@ -19262,6 +19692,20 @@ async function emailHmac(env, email) {
 }
 __name(emailHmac, "emailHmac");
 var existe = /* @__PURE__ */ __name(async (env, orderId) => !!await env.DB.prepare("SELECT save_id FROM order_claims WHERE order_id = ?").bind(orderId).first(), "existe");
+var PROMESSA_MS = 24 * 36e5;
+var GERADOS = "(SELECT COUNT(*) FROM order_claims WHERE order_id >= 'freegen:' AND order_id < 'freegen;' AND save_id = ? AND (expires_at IS NULL OR expires_at > ?))";
+var limiteDeVagas = /* @__PURE__ */ __name((env) => {
+  const n = Math.floor(Number(env?.FREE_ROOKIE_SLOTS));
+  return n > 0 ? n : 0;
+}, "limiteDeVagas");
+async function inserirSeHaVaga(env, orderId, expiresAt, limite) {
+  const agora = Date.now();
+  const r = await env.DB.prepare(
+    `INSERT INTO order_claims (order_id, save_id, claimed_at, expires_at) SELECT ?, ?, ?, ? WHERE ${GERADOS} < ?`
+  ).bind(orderId, SEM_CONTA, agora, expiresAt, SEM_CONTA, agora, limite).run();
+  return (r?.meta?.changes ?? 0) === 1;
+}
+__name(inserirSeHaVaga, "inserirSeHaVaga");
 async function vagaDe(env, email) {
   const h = await emailHmac(env, email);
   return h && env.DB && await existe(env, SLOT + h) ? h : null;
@@ -19275,13 +19719,14 @@ async function reservarVaga(env, request, email, saveId, provider) {
   if (await existe(env, freeTryRow(h, FREEGEN_MAX_TENTATIVAS))) return false;
   if (await existe(env, SLOT + h)) return true;
   if (!podeGanharVaga(email, provider)) return false;
-  const limite = Math.floor(Number(env.FREE_ROOKIE_SLOTS));
-  if (!(limite > 0)) return false;
+  const limite = limiteDeVagas(env);
+  if (!limite) return false;
   if (!(await takeIpQuota(env, request, "freeSlot")).ok) return false;
   try {
+    const agora = Date.now();
     const r = await env.DB.prepare(
-      "INSERT INTO order_claims (order_id, save_id, claimed_at, expires_at) SELECT ?, ?, ?, NULL WHERE (SELECT COUNT(*) FROM order_claims WHERE order_id >= ? AND order_id < ?) < ?"
-    ).bind(SLOT + h, SEM_CONTA, Date.now(), SLOT, "freeslot;", limite).run();
+      `INSERT INTO order_claims (order_id, save_id, claimed_at, expires_at) SELECT ?, ?, ?, NULL WHERE ${GERADOS} + (SELECT COUNT(*) FROM order_claims AS pendentes WHERE order_id >= 'freeslot:' AND order_id < 'freeslot;' AND claimed_at > ? AND NOT EXISTS (SELECT 1 FROM order_claims g WHERE g.order_id = 'freegen:' || substr(pendentes.order_id, 10) AND (g.expires_at IS NULL OR g.expires_at > ?))) < ?`
+    ).bind(SLOT + h, SEM_CONTA, agora, SEM_CONTA, agora, agora - PROMESSA_MS, agora, limite).run();
     return (r?.meta?.changes ?? 0) === 1;
   } catch (err2) {
     if (!ehViolacaoDeChave(err2)) throw err2;
@@ -19309,7 +19754,11 @@ async function reservar2(env, chave, dono) {
   const agora = Date.now();
   await env.DB.prepare("DELETE FROM order_claims WHERE order_id = ? AND expires_at IS NOT NULL AND expires_at <= ?").bind(row, agora).run();
   try {
-    await env.DB.prepare("INSERT INTO order_claims (order_id, save_id, claimed_at, expires_at) VALUES (?, ?, ?, ?)").bind(row, dono, agora, agora + FREEGEN_LEASE_MS).run();
+    if (dono !== SEM_CONTA) {
+      await env.DB.prepare("INSERT INTO order_claims (order_id, save_id, claimed_at, expires_at) VALUES (?, ?, ?, ?)").bind(row, dono, agora, agora + FREEGEN_LEASE_MS).run();
+    } else if (!await inserirSeHaVaga(env, row, agora + FREEGEN_LEASE_MS, limiteDeVagas(env))) {
+      return null;
+    }
   } catch (err2) {
     if (!ehViolacaoDeChave(err2)) throw err2;
     return null;
@@ -21933,19 +22382,6 @@ function sanitizeFocusLoot(raw) {
 }
 __name(sanitizeFocusLoot, "sanitizeFocusLoot");
 
-// api/_elementDex.js
-var ELEMENT_DEX_MAX = 274;
-function sanitizeDefeatedElements(raw) {
-  if (!Array.isArray(raw)) return void 0;
-  const out = [];
-  for (const v of raw) {
-    if (typeof v === "string" && /^[a-z_]{2,24}$/.test(v) && !out.includes(v)) out.push(v);
-    if (out.length >= ELEMENT_DEX_MAX) break;
-  }
-  return out;
-}
-__name(sanitizeDefeatedElements, "sanitizeDefeatedElements");
-
 // api/_libraryAck.js
 var LIBRARY_ACK_MAX = 1e5;
 var ok = /* @__PURE__ */ __name((v) => typeof v === "number" && Number.isInteger(v) && v >= 0 && v <= LIBRARY_ACK_MAX, "ok");
@@ -22055,7 +22491,15 @@ var ACHIEVEMENT_IDS = [
   "dex-fused-50",
   "dex-fused-100",
   "dex-fused-all",
-  "dex-all"
+  "dex-all",
+  "rift-depth",
+  "rift-kills",
+  "forms",
+  "puzzles",
+  "fair-regular",
+  "clan-shop",
+  "focus-prep",
+  "rest-nights"
 ];
 function sanitizeConquistasPagas(raw) {
   if (!Array.isArray(raw)) return void 0;
@@ -22169,9 +22613,54 @@ function sanitizeDayPlan(raw) {
   if (typeof r.day !== "string" || !DAY_RE3.test(r.day)) return void 0;
   const offered = cleanIds(r.offered);
   const picked = cleanIds(r.picked).filter((id) => offered.includes(id));
-  return { day: r.day, offered, picked, confirmed: r.confirmed === true };
+  const ok3 = /* @__PURE__ */ __name((v) => typeof v === "string" && ID_RE3.test(v) && picked.includes(v), "ok");
+  return { day: r.day, offered, picked, confirmed: r.confirmed === true, ...ok3(r.frogId) ? { frogId: r.frogId } : {}, ...ok3(r.cricketId) ? { cricketId: r.cricketId } : {} };
 }
 __name(sanitizeDayPlan, "sanitizeDayPlan");
+
+// api/_agenda.js
+var AGENDA_MAX_ITEMS = 100;
+var AGENDA_MAX_SKIPS = 200;
+var AGENDA_MAX_NAME = 80;
+var DAY_END = 1440;
+var AGENDA_CATEGORIES = ["sono", "corpo", "mente", "foco", "aprendizado", "relacoes", "casa", "financas", "proposito", "criatividade"];
+var ID_RE4 = /^[a-z0-9-]{1,40}$/;
+var DAY_RE4 = /^\d{4}-\d{2}-\d{2}$/;
+var isDay = /* @__PURE__ */ __name((v) => typeof v === "string" && DAY_RE4.test(v), "isDay");
+var isMin = /* @__PURE__ */ __name((v) => typeof v === "number" && Number.isInteger(v) && v >= 0 && v <= DAY_END, "isMin");
+function normalizeAgenda(raw) {
+  const r = raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {};
+  const items = [];
+  const vistos = /* @__PURE__ */ new Set();
+  for (const e of Array.isArray(r.items) ? r.items : []) {
+    if (items.length >= AGENDA_MAX_ITEMS) break;
+    const o = e ?? {};
+    if (typeof o.id !== "string" || !ID_RE4.test(o.id) || vistos.has(o.id)) continue;
+    const name = typeof o.name === "string" ? o.name.trim().slice(0, AGENDA_MAX_NAME) : "";
+    if (!name || !isMin(o.start) || !isMin(o.end) || o.end <= o.start) continue;
+    const category = AGENDA_CATEGORIES.includes(o.category) ? o.category : "proposito";
+    if (o.repeat === "once") {
+      if (!isDay(o.day)) continue;
+      vistos.add(o.id);
+      items.push({ id: o.id, name, category, start: o.start, end: o.end, repeat: "once", day: o.day });
+    } else if (Array.isArray(o.repeat)) {
+      const days = [...new Set(o.repeat.filter((d) => Number.isInteger(d) && d >= 0 && d <= 6))].sort((a, b) => a - b);
+      if (!days.length) continue;
+      vistos.add(o.id);
+      items.push({ id: o.id, name, category, start: o.start, end: o.end, repeat: days });
+    }
+  }
+  const skips = [];
+  const chaves = /* @__PURE__ */ new Set();
+  for (const s of Array.isArray(r.skips) ? r.skips : []) {
+    const o = s ?? {};
+    if (typeof o.id !== "string" || !vistos.has(o.id) || !isDay(o.day) || chaves.has(`${o.id}|${o.day}`)) continue;
+    chaves.add(`${o.id}|${o.day}`);
+    skips.push({ id: o.id, day: o.day });
+  }
+  return { items, skips: skips.slice(-AGENDA_MAX_SKIPS) };
+}
+__name(normalizeAgenda, "normalizeAgenda");
 
 // api/_coachSeen.js
 var COACH_SEEN_MAX = 50;
@@ -22208,9 +22697,70 @@ function sanitizeNightmares(raw) {
   if (r.goodDream === true) out.goodDream = true;
   const n = typeof r.goodDreams === "number" && Number.isFinite(r.goodDreams) ? Math.min(MAX_GOOD_DREAMS, Math.max(0, Math.floor(r.goodDreams))) : 0;
   if (n > 0) out.goodDreams = n;
+  const outs = strs(r.outcomes, 14).filter((x2) => /\|(dream|nightmare)$/.test(x2));
+  if (outs.length) out.outcomes = outs;
   return out;
 }
 __name(sanitizeNightmares, "sanitizeNightmares");
+
+// api/_habitValores.js
+var VALORES_MAX = 60;
+var VALOR_MAX = 99999;
+function sanitizeValores(raw, nowMs) {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
+  const ok3 = [];
+  for (const [k, v] of Object.entries(raw)) {
+    const t = Date.parse(k);
+    if (!/^[A-Z][a-z]{2} [A-Z][a-z]{2} \d{2} \d{4}$/.test(k) || Number.isNaN(t) || new Date(t).toDateString() !== k || t > nowMs + 864e5) continue;
+    if (typeof v !== "number" || !Number.isFinite(v)) continue;
+    ok3.push([k, Math.min(VALOR_MAX, Math.max(0, Math.floor(v))), t]);
+  }
+  ok3.sort((a, b) => a[2] - b[2]);
+  return Object.fromEntries(ok3.slice(-VALORES_MAX).map(([k, v]) => [k, v]));
+}
+__name(sanitizeValores, "sanitizeValores");
+function clampHabitValores(rhythms, nowMs) {
+  if (!rhythms || typeof rhythms !== "object" || Array.isArray(rhythms)) return rhythms;
+  for (const r of Object.values(rhythms)) {
+    if (r && typeof r === "object" && "valores" in r) r.valores = sanitizeValores(r.valores, nowMs);
+  }
+  return rhythms;
+}
+__name(clampHabitValores, "clampHabitValores");
+
+// api/_diaAtipico.js
+var DIA_ATIPICO_MAX = 16;
+var DIA_ATIPICO_POR_SEMANA = 2;
+var DAY_RE5 = /^\d{4}-\d{2}-\d{2}$/;
+var DAY_MS5 = 864e5;
+var diaReal = /* @__PURE__ */ __name((d) => {
+  const t = Date.parse(`${d}T00:00:00Z`);
+  return !Number.isNaN(t) && new Date(t).toISOString().slice(0, 10) === d;
+}, "diaReal");
+function semanaDe2(day2) {
+  const t = Date.parse(`${day2}T00:00:00Z`);
+  const dow = (new Date(t).getUTCDay() + 6) % 7;
+  return new Date(t - dow * DAY_MS5).toISOString().slice(0, 10);
+}
+__name(semanaDe2, "semanaDe");
+function clampDiaAtipico(raw, nowMs) {
+  if (!Array.isArray(raw)) return [];
+  const limite = new Date(nowMs + DAY_MS5).toISOString().slice(0, 10);
+  const ok3 = raw.filter((e) => !!e && typeof e === "object" && typeof e.day === "string" && DAY_RE5.test(e.day) && diaReal(e.day) && e.day <= limite && typeof e.sim === "boolean" && (e.esc === 0 || e.esc === 1 || e.esc === 2)).sort((a, b) => a.day.localeCompare(b.day));
+  const out = [];
+  const dias4 = /* @__PURE__ */ new Set(), semanas = /* @__PURE__ */ new Map(), meses = /* @__PURE__ */ new Set();
+  for (const e of ok3) {
+    const day2 = e.day, sem = semanaDe2(day2);
+    if (dias4.has(day2) || (semanas.get(sem) ?? 0) >= DIA_ATIPICO_POR_SEMANA) continue;
+    dias4.add(day2);
+    semanas.set(sem, (semanas.get(sem) ?? 0) + 1);
+    const poupou = e.poupou === true && !meses.has(day2.slice(0, 7));
+    if (poupou) meses.add(day2.slice(0, 7));
+    out.push({ day: day2, sim: e.sim, esc: e.esc, ...poupou ? { poupou: true } : {}, pts: e.sim ? 2 : 1 });
+  }
+  return out.slice(-DIA_ATIPICO_MAX);
+}
+__name(clampDiaAtipico, "clampDiaAtipico");
 
 // api/_elementoJornada.js
 var ESTAGIOS2 = ["rookie", "champion", "ultimate", "mega", "ultra"];
@@ -22245,7 +22795,7 @@ var FUN_TICKET_MAX = 5;
 var FUN_TICKET_BUY_AT_MOST = FUN_TICKET_MAX - FUN_TICKET_BATCH;
 var FUN_TICKET_TTL_MS = 24 * 60 * 60 * 1e3;
 var FUN_TICKET_MAX_BATCHES = 4;
-var DAY_MS5 = 864e5;
+var DAY_MS6 = 864e5;
 function sanitizeFunTickets(raw) {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return void 0;
   const b = (
@@ -22270,7 +22820,7 @@ function sanitizeFunTickets(raw) {
   return { batches: out.slice(-FUN_TICKET_MAX_BATCHES) };
 }
 __name(sanitizeFunTickets, "sanitizeFunTickets");
-var vivo = /* @__PURE__ */ __name((x2, nowMs) => nowMs - x2.at < FUN_TICKET_TTL_MS && x2.at - nowMs <= DAY_MS5, "vivo");
+var vivo = /* @__PURE__ */ __name((x2, nowMs) => nowMs - x2.at < FUN_TICKET_TTL_MS && x2.at - nowMs <= DAY_MS6, "vivo");
 var soma = /* @__PURE__ */ __name((l) => l.reduce((n, x2) => n + x2.left, 0), "soma");
 function enforceFunTickets(incoming, stored, nowMs = Date.now()) {
   const inc = sanitizeFunTickets(incoming)?.batches ?? [];
@@ -22280,7 +22830,7 @@ function enforceFunTickets(incoming, stored, nowMs = Date.now()) {
     const v = inc.find((i2) => i2.at === x2.at);
     return { at: x2.at, left: v ? Math.min(v.left, x2.left) : x2.left };
   });
-  const novos = inc.filter((i2) => !porAt.has(i2.at) && vivo(i2, nowMs) && i2.at <= nowMs + DAY_MS5);
+  const novos = inc.filter((i2) => !porAt.has(i2.at) && vivo(i2, nowMs) && i2.at <= nowMs + DAY_MS6);
   const novo = novos[novos.length - 1];
   if (novo && novo.left > 0 && soma(merged) <= FUN_TICKET_BUY_AT_MOST && soma(merged) + novo.left <= FUN_TICKET_MAX) merged.push(novo);
   const out = merged.sort((a, b) => a.at - b.at).slice(-FUN_TICKET_MAX_BATCHES);
@@ -22292,7 +22842,7 @@ __name(enforceFunTickets, "enforceFunTickets");
 var DUEL_INVITE_MAX = 7;
 var DUEL_INVITE_INITIAL = 7;
 var DUEL_INVITE_MIN_GAP_MS = 6e4;
-var DAY_MS6 = 864e5;
+var DAY_MS7 = 864e5;
 function sanitizeDuelInvites(raw) {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return void 0;
   const { n, at } = (
@@ -22310,7 +22860,7 @@ function enforceDuelInvites(incoming, stored, nowMs = Date.now()) {
   if (!inc) return sto;
   const base = sto ?? { n: DUEL_INVITE_INITIAL, at: 0 };
   if (inc.n <= base.n) return { n: inc.n, at: base.at };
-  const novo = inc.at > base.at + DUEL_INVITE_MIN_GAP_MS && inc.at <= nowMs + DAY_MS6;
+  const novo = inc.at > base.at + DUEL_INVITE_MIN_GAP_MS && inc.at <= nowMs + DAY_MS7;
   if (!novo) return { n: base.n, at: base.at };
   return { n: Math.min(DUEL_INVITE_MAX, inc.n), at: inc.at };
 }
@@ -22462,8 +23012,8 @@ __name(grantFundadorOnServer, "grantFundadorOnServer");
 var BITS_ORCAMENTO_POR_DIA = 1500;
 var BITS_ORCAMENTO_DIAS = 15;
 var BITS_ORCAMENTO_TETO = BITS_ORCAMENTO_POR_DIA * BITS_ORCAMENTO_DIAS;
-var DAY_MS7 = 864e5;
-var CREDITO_FOLGA_MS = DAY_MS7;
+var DAY_MS8 = 864e5;
+var CREDITO_FOLGA_MS = DAY_MS8;
 var BITS_OBS_TTL_S = 45 * 86400;
 var BITS_OBS_PREFIXO = "bitsobs:";
 var finito = /* @__PURE__ */ __name((v) => typeof v === "number" && Number.isFinite(v), "finito");
@@ -22504,7 +23054,7 @@ function saldoGravado(prev) {
 __name(saldoGravado, "saldoGravado");
 function avaliarOrcamentoDeBits({ antes, depois, orcamento, agora, creditos = 0 }) {
   const decorrido = orcamento ? Math.max(0, agora - orcamento.t) : 0;
-  const cheia = orcamento ? Math.min(BITS_ORCAMENTO_TETO, orcamento.b + BITS_ORCAMENTO_POR_DIA * decorrido / DAY_MS7) : BITS_ORCAMENTO_TETO;
+  const cheia = orcamento ? Math.min(BITS_ORCAMENTO_TETO, orcamento.b + BITS_ORCAMENTO_POR_DIA * decorrido / DAY_MS8) : BITS_ORCAMENTO_TETO;
   if (!finito(antes) || !finito(depois)) return { dentro: true, excedente: 0, orcamentoNovo: { b: cheia, t: agora } };
   const crescimento = Math.max(
     0,
@@ -22542,7 +23092,7 @@ async function medirOrcamentoDeBits({ env, saveId, prev, gamePoints, agora, ehAd
   let r = avaliarOrcamentoDeBits({ antes, depois, orcamento, agora });
   let creditos = 0;
   if (r.excedente > 0) {
-    const desde = (orcamento ? orcamento.t : agora - DAY_MS7) - CREDITO_FOLGA_MS;
+    const desde = (orcamento ? orcamento.t : agora - DAY_MS8) - CREDITO_FOLGA_MS;
     creditos = await creditosDoServidorDesde(env, saveId, desde);
     r = avaliarOrcamentoDeBits({ antes, depois, orcamento, agora, creditos });
   }
@@ -22908,6 +23458,8 @@ async function onRequestBruto2({ request, env }) {
     const state = { ...incoming };
     for (const field of SERVER_OWNED_FIELDS) delete state[field];
     if ("caderno" in state) state.caderno = clampCaderno(state.caderno);
+    if ("agenda" in state) state.agenda = normalizeAgenda(state.agenda);
+    if ("agendaSeeded" in state && state.agendaSeeded !== true) delete state.agendaSeeded;
     if ("journeyCredited" in state) {
       const j = state.journeyCredited;
       const dia = /* @__PURE__ */ __name((d) => d && typeof d === "object" && typeof d.day === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d.day) && Array.isArray(d.ids) ? { day: d.day, ids: [...new Set(d.ids.filter((x2) => typeof x2 === "string" && x2.length > 0 && x2.length <= 60))].slice(-80) } : null, "dia");
@@ -23041,6 +23593,8 @@ async function onRequestBruto2({ request, env }) {
       else delete state.areaIntrosSeen;
     }
     if ("nightmares" in state) state.nightmares = sanitizeNightmares(state.nightmares);
+    if ("habitRhythms" in state) state.habitRhythms = clampHabitValores(state.habitRhythms, Date.now());
+    if ("diaAtipico" in state) state.diaAtipico = clampDiaAtipico(state.diaAtipico, Date.now());
     const acervoSprites = state.spriteLibrary;
     if (acervoSprites && typeof acervoSprites === "object" && !Array.isArray(acervoSprites)) {
       const ru = sanitizeRegenUsed(acervoSprites.regenUsed);
@@ -23184,7 +23738,7 @@ async function onRequestBruto2({ request, env }) {
           }
         }
       }
-      natal = enforceNatal(state, gravado, agora, contados, await assinaturaNoNatal(env, saveId, gravado, state, agora), convidados).info ?? void 0;
+      natal = enforceNatal(state, gravado, agora, contados, await assinaturaNoNatal(env, saveId, gravado, state, agora, (await verifiedBetaFull(env, request, saveId)).betaFull), convidados).info ?? void 0;
     }
     {
       const temSemanal = isPlainObj(state.weeklyMissions) && (state.weeklyMissions.counts !== void 0 || state.weeklyMissions.claimed !== void 0);
@@ -23826,7 +24380,7 @@ __name(onRequestPost14, "onRequestPost");
 // api/top-ai.js
 var BUCKETS = ["chat", "sprite", "transcribe", "suggest"];
 var TOP_N = 20;
-var DAY_RE4 = /^\d{4}-\d{2}-\d{2}$/;
+var DAY_RE6 = /^\d{4}-\d{2}-\d{2}$/;
 var json12 = /* @__PURE__ */ __name((o, status = 200) => Response.json(o, { status, headers: { "Cache-Control": "no-store" } }), "json");
 function ranking(bucket, entradas, limites = AI_LIMITS) {
   const teto = limites[bucket]?.perAccountByTier?.paid ?? limites[bucket]?.perAccount ?? 0;
@@ -23839,7 +24393,7 @@ async function onRequestGet11({ request, env }) {
   if (!gate2.ok) return tooManyRequests(gate2.retryAfter);
   if (!secretEquals(request.headers.get(METRICS_KEY_HEADER) ?? "", env.METRICS_ADMIN_KEY)) return json12({ error: "Unauthorized" }, 401);
   const day2 = new URL(request.url).searchParams.get("day") ?? serverDay();
-  if (!DAY_RE4.test(day2)) return json12({ error: "Invalid day" }, 400);
+  if (!DAY_RE6.test(day2)) return json12({ error: "Invalid day" }, 400);
   if (!kv(env)) return json12({ error: "Unavailable" }, 503);
   const store = kvOrThrow(env);
   const out = {};
@@ -24018,8 +24572,34 @@ firebase.initializeApp(cfg);firebase.auth().onAuthStateChanged(u=>{if(u){botao('
 }
 __name(onRequestGet13, "onRequestGet");
 
-// gm/reviews.js
+// gm/falhas.js
 async function onRequestGet14({ env }) {
+  const nonce = gmNonce();
+  const cfg = { apiKey: env?.FIREBASE_API_KEY || "", authDomain: env?.FIREBASE_AUTH_DOMAIN || "", projectId: env?.FIREBASE_PROJECT_ID || "" };
+  const cfgJson = JSON.stringify(cfg).replace(/</g, "<");
+  const html = `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>GM \xB7 Falhas de gera\xE7\xE3o</title>
+<style>body{font:14px system-ui;margin:16px;background:#14121c;color:#eee}table{border-collapse:collapse;margin-top:14px;width:100%}td,th{padding:6px 10px;border-bottom:1px solid #3a3350;text-align:left}button{padding:8px 14px}</style></head><body>
+<h1>Contas esperando forma</h1><div id="s">Carregando\u2026</div><table id="t" hidden><thead><tr><th>Conta</th><th>Forma</th><th>Tipo</th><th>Falhas</th><th>Esperando</th><th>App</th></tr></thead><tbody id="b"></tbody></table>
+${firebaseScripts(nonce)}
+<script nonce="${nonce}">
+const $=id=>document.getElementById(id);
+const dur=ms=>{const m=Math.round(ms/60000);return m<60?m+' min':Math.floor(m/60)+' h '+(m%60)+' min';};
+async function load(user){const t=await user.getIdToken();const r=await fetch('/api/gen-fail',{headers:{Authorization:'Bearer '+t}});
+if(r.status===403){$('s').textContent='Acesso negado.';return;}if(!r.ok){$('s').textContent='Erro '+r.status;return;}
+const j=await r.json();$('s').textContent=j.itens.length?(j.truncado?'Lista truncada (200).':''):'Nenhuma conta esperando.';$('b').textContent='';
+j.itens.forEach(i=>{const tr=document.createElement('tr');[i.conta,i.forma,i.tipo,i.falhas,dur(i.esperaMs),i.versaoApp+' \xB7 '+i.plataforma].forEach(v=>{const td=document.createElement('td');td.textContent=String(v);tr.appendChild(td);});$('b').appendChild(tr);});
+$('t').hidden=!j.itens.length;}
+const cfg=${cfgJson};
+if(!cfg.apiKey){$('s').textContent='Firebase n\xE3o configurado (FIREBASE_API_KEY / FIREBASE_AUTH_DOMAIN).';}else{
+firebase.initializeApp(cfg);firebase.auth().onAuthStateChanged(u=>{if(u){load(u);}else{$('s').innerHTML='';const b=document.createElement('button');b.textContent='Entrar com Google';b.onclick=()=>firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider());$('s').appendChild(b);}});}
+<\/script></body></html>`;
+  return new Response(html, { headers: gmHeaders(nonce) });
+}
+__name(onRequestGet14, "onRequestGet");
+
+// gm/reviews.js
+async function onRequestGet15({ env }) {
   const nonce = gmNonce();
   const cfg = { apiKey: env?.FIREBASE_API_KEY || "", authDomain: env?.FIREBASE_AUTH_DOMAIN || "", projectId: env?.FIREBASE_PROJECT_ID || "" };
   const cfgJson = JSON.stringify(cfg).replace(/</g, "\\u003c");
@@ -24063,10 +24643,10 @@ $('f').onchange=()=>document.querySelectorAll('.c').forEach(c=>c.hidden=!visivel
 <\/script></body></html>`;
   return new Response(html, { headers: gmHeaders(nonce) });
 }
-__name(onRequestGet14, "onRequestGet");
+__name(onRequestGet15, "onRequestGet");
 
 // gm/rift.js
-async function onRequestGet15({ env }) {
+async function onRequestGet16({ env }) {
   const nonce = gmNonce();
   const cfg = { apiKey: env?.FIREBASE_API_KEY || "", authDomain: env?.FIREBASE_AUTH_DOMAIN || "", projectId: env?.FIREBASE_PROJECT_ID || "" };
   const cfgJson = JSON.stringify(cfg).replace(/</g, "\\u003c");
@@ -24094,10 +24674,10 @@ firebase.initializeApp(cfg);firebase.auth().onAuthStateChanged(u=>{if(u){load(u)
 <\/script></body></html>`;
   return new Response(html, { headers: gmHeaders(nonce) });
 }
-__name(onRequestGet15, "onRequestGet");
+__name(onRequestGet16, "onRequestGet");
 
 // gm/soulmons.js
-async function onRequestGet16({ env }) {
+async function onRequestGet17({ env }) {
   const nonce = gmNonce();
   const cfg = { apiKey: env?.FIREBASE_API_KEY || "", authDomain: env?.FIREBASE_AUTH_DOMAIN || "", projectId: env?.FIREBASE_PROJECT_ID || "" };
   const cfgJson = JSON.stringify(cfg).replace(/</g, "\\u003c");
@@ -24120,7 +24700,7 @@ firebase.initializeApp(cfg);firebase.auth().onAuthStateChanged(u=>{if(u){load(u)
 <\/script></body></html>`;
   return new Response(html, { headers: gmHeaders(nonce) });
 }
-__name(onRequestGet16, "onRequestGet");
+__name(onRequestGet17, "onRequestGet");
 
 // .well-known/assetlinks.json.js
 var DEFAULT_PACKAGE = "com.soulmon";
@@ -24296,6 +24876,11 @@ function completionLoot(seed, nth, env) {
 }
 __name(completionLoot, "completionLoot");
 var emptyLedger = /* @__PURE__ */ __name((day2) => ({ day: day2, items: 0, ess: 0, done: 0, claims: [] }), "emptyLedger");
+function floorLoot(seed, k) {
+  const n = JOURNEY_FOODS.length;
+  return [{ kind: "food", id: JOURNEY_FOODS[((seed ^ Math.imul(k + 7, 2654435761)) >>> 0) % n], qty: 1 }];
+}
+__name(floorLoot, "floorLoot");
 function capLoot(ledger, claimId, items, essRun = 0) {
   if (ledger.claims.includes(claimId)) return { granted: [], ledger };
   let it = ledger.items;
@@ -24366,7 +24951,7 @@ function pagar(fj, razao, now, concluir2) {
     const r = capLoot(razao, id, chestLoot(fj.seed, ch, fj.keys, fj.env), essenciaDaJornada(razao, fj.sid));
     if (r.ledger !== razao) {
       Object.assign(razao, r.ledger);
-      razao.grants[id] = r.granted;
+      razao.grants[id] = r.granted.length ? r.granted : floorLoot(fj.seed, ch.k);
     }
   }
   const doneId = `${fj.sid}:done`;
@@ -24374,7 +24959,7 @@ function pagar(fj, razao, now, concluir2) {
     const nth = razao.done + 1;
     const r = capLoot(razao, doneId, completionLoot(fj.seed, nth, fj.env), essenciaDaJornada(razao, fj.sid));
     Object.assign(razao, r.ledger, { done: nth });
-    razao.grants[doneId] = r.granted;
+    razao.grants[doneId] = r.granted.length ? r.granted : floorLoot(fj.seed, 999);
     concluiu = true;
     if (nth === 1) dungeonKeyDay = fj.day;
   }
@@ -24465,7 +25050,150 @@ async function onRequest10({ request, env }) {
 }
 __name(onRequest10, "onRequest");
 
-// ../.wrangler/tmp/pages-gFtkjb/functionsRoutes-0.03842816476230626.mjs
+// api/_genFail.js
+var GENFAIL_PREFIX = "genfail:";
+var GENFAIL_TTL = 30 * 24 * 60 * 60;
+var GENFAIL_WRITE_GAP_S = 540;
+var ALERT_FAILS = 3;
+var ALERT_WAIT_MS = 60 * 6e4;
+var ALERT_ACCOUNTS = 3;
+var MAX_BODY = 1024;
+var TIPOS2 = ["form-cap", "lifetime-cap", "paid-required", "daily-limit", "budget", "auth", "identity", "offline", "error"];
+var PLATAFORMAS = ["exe", "android", "pwa"];
+var FORMA_RE2 = /^(?:bb|rookie|(?:ultra|(?:champion|ultimate|mega)-(?:power|harmony|benevolence))(?:@[a-z_]{2,24})?)$/;
+var VER_RE3 = /^[0-9A-Za-z.+-]{1,32}$/;
+var ESTAGIOS3 = ["bb", "rookie", "champion", "ultimate", "mega", "ultra"];
+var CAMPOS = ["id", "forma", "estagio", "tipo", "falhas", "versaoApp", "plataforma", "ok"];
+var genFailKey = /* @__PURE__ */ __name((id, forma) => `${GENFAIL_PREFIX}${id}:${forma}`, "genFailKey");
+function sanitizeGenFail(body) {
+  if (!body || typeof body !== "object" || Array.isArray(body)) return null;
+  if (Object.keys(body).some((k) => !CAMPOS.includes(k))) return null;
+  if (typeof body.forma !== "string" || !FORMA_RE2.test(body.forma)) return null;
+  if (body.ok === true) return { forma: body.forma, ok: true };
+  if (body.ok !== void 0) return null;
+  if (!ESTAGIOS3.includes(body.estagio) || !TIPOS2.includes(body.tipo)) return null;
+  const falhas = Number(body.falhas);
+  if (!Number.isInteger(falhas) || falhas < 1 || falhas > 1e4) return null;
+  if (typeof body.versaoApp !== "string" || !VER_RE3.test(body.versaoApp)) return null;
+  if (!PLATAFORMAS.includes(body.plataforma)) return null;
+  return { forma: body.forma, estagio: body.estagio, tipo: body.tipo, falhas, versaoApp: body.versaoApp, plataforma: body.plataforma };
+}
+__name(sanitizeGenFail, "sanitizeGenFail");
+function mergeGenFail(anterior, relato, now) {
+  return {
+    ...relato,
+    falhas: Math.max(relato.falhas, anterior?.falhas ?? 0),
+    primeiraEm: typeof anterior?.primeiraEm === "number" ? anterior.primeiraEm : now,
+    ultimaEm: now
+  };
+}
+__name(mergeGenFail, "mergeGenFail");
+var deveAlertarConta = /* @__PURE__ */ __name((r) => r.falhas >= ALERT_FAILS || r.ultimaEm - r.primeiraEm >= ALERT_WAIT_MS, "deveAlertarConta");
+function genFailView(key2, r, now) {
+  const [id, forma] = key2.slice(GENFAIL_PREFIX.length).split(":");
+  return {
+    conta: String(id).slice(0, 8),
+    forma: r.forma ?? forma,
+    estagio: r.estagio,
+    tipo: r.tipo,
+    falhas: r.falhas,
+    primeiraEm: r.primeiraEm,
+    ultimaEm: r.ultimaEm,
+    esperaMs: Math.max(0, now - r.primeiraEm),
+    versaoApp: r.versaoApp,
+    plataforma: r.plataforma
+  };
+}
+__name(genFailView, "genFailView");
+
+// api/gen-fail.js
+var PROVEDOR_MAX_LEITURAS = 40;
+var JANELA_PROVEDOR_MS = 24 * 36e5;
+var headers6 = { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" };
+var json15 = /* @__PURE__ */ __name((body, status = 200) => Response.json(body, { status, headers: headers6 }), "json");
+async function lerRegistro2(store, key2) {
+  try {
+    return JSON.parse(await store.get(key2) || "null");
+  } catch {
+    return null;
+  }
+}
+__name(lerRegistro2, "lerRegistro");
+async function provedorFora(env, tipo, now) {
+  const page = await kvOrThrow(env).list({ prefix: GENFAIL_PREFIX, limit: PROVEDOR_MAX_LEITURAS });
+  const lidos = await Promise.all(page.keys.map(async (k) => [k.name, await lerRegistro2(kv(env), k.name)]));
+  const contas = /* @__PURE__ */ new Set();
+  for (const [nome, r] of lidos) {
+    if (r?.tipo === tipo && typeof r.ultimaEm === "number" && now - r.ultimaEm <= JANELA_PROVEDOR_MS) contas.add(nome.slice(GENFAIL_PREFIX.length).split(":")[0]);
+  }
+  return contas.size >= ALERT_ACCOUNTS;
+}
+__name(provedorFora, "provedorFora");
+async function onGet({ request, env }) {
+  const gate2 = takeToken("gen-fail-get", clientKey(request), { limit: 30, windowMs: 6e4 });
+  if (!gate2.ok) return tooManyRequests(gate2.retryAfter);
+  if (!(await verifiedAdmin(env, request)).admin) return json15({ error: "forbidden" }, 403);
+  const store = kv(env);
+  if (!store) return json15({ error: "Unavailable" }, 503);
+  const now = Date.now();
+  const page = await kvOrThrow(env).list({ prefix: GENFAIL_PREFIX, limit: 200 });
+  const itens = [];
+  for (const k of page.keys) {
+    const r = await lerRegistro2(store, k.name);
+    if (r && typeof r.primeiraEm === "number") itens.push(genFailView(k.name, r, now));
+  }
+  itens.sort((a, b) => a.primeiraEm - b.primeiraEm);
+  return json15({ itens, truncado: !page.list_complete, now });
+}
+__name(onGet, "onGet");
+async function onPost({ request, env }) {
+  const gate2 = takeToken("gen-fail", clientKey(request), { limit: 20, windowMs: 6e4 });
+  if (!gate2.ok) return tooManyRequests(gate2.retryAfter);
+  const raw = await request.text().catch(() => "");
+  if (raw.length > MAX_BODY) return json15({ error: "too-large" }, 413);
+  let body = null;
+  try {
+    body = JSON.parse(raw);
+  } catch {
+    return json15({ error: "invalid-body" }, 400);
+  }
+  const id = body?.id;
+  if (typeof id !== "string" || !VALID_ID.test(id)) return json15({ error: "invalid-id" }, 400);
+  const relato = sanitizeGenFail(body);
+  if (!relato) return json15({ error: "invalid-body" }, 400);
+  const auth = await requireVerifiedOwner(request, env, id);
+  if (!auth.ok) return json15({ error: auth.reason || "forbidden" }, auth.status || 403);
+  const store = kv(env);
+  if (!store) return json15({ error: "Unavailable" }, 503);
+  const key2 = genFailKey(id, String(relato.forma));
+  if (relato.ok) {
+    await store.delete(key2);
+    return json15({ ok: true, cleared: true });
+  }
+  const rlKey = `genfail-rl:${id}`;
+  if (await store.get(rlKey)) return json15({ ok: true, skipped: "rate" });
+  await store.put(rlKey, "1", { expirationTtl: GENFAIL_WRITE_GAP_S });
+  const now = Date.now();
+  const rec = mergeGenFail(await lerRegistro2(store, key2), relato, now);
+  await store.put(key2, JSON.stringify(rec), { expirationTtl: GENFAIL_TTL });
+  try {
+    if (deveAlertarConta(rec)) await alertAdmin(env, `genfail-${id.slice(0, 8)}`, `forma ${rec.forma} esperando: ${rec.falhas} falhas (${rec.tipo})`);
+    if (rec.falhas === 2 && await provedorFora(env, rec.tipo, now)) await alertAdmin(env, `genfail-provedor-${rec.tipo}`, `${ALERT_ACCOUNTS}+ contas falhando por ${rec.tipo}`);
+  } catch (err2) {
+    console.warn("[gen-fail] alerta falhou", err2?.message);
+  }
+  return json15({ ok: true });
+}
+__name(onPost, "onPost");
+async function onRequest11(ctx) {
+  const m = ctx.request.method;
+  if (m === "GET") return onGet(ctx);
+  if (m === "POST") return onPost(ctx);
+  return json15({ error: "method" }, 405);
+}
+__name(onRequest11, "onRequest");
+
+// ../.wrangler/tmp/pages-bkkr7d/functionsRoutes-0.4461410941096299.mjs
 var routes = [
   {
     routePath: "/api/account",
@@ -24797,25 +25525,32 @@ var routes = [
     modules: [onRequestGet13]
   },
   {
-    routePath: "/gm/reviews",
+    routePath: "/gm/falhas",
     mountPath: "/gm",
     method: "GET",
     middlewares: [],
     modules: [onRequestGet14]
   },
   {
-    routePath: "/gm/rift",
+    routePath: "/gm/reviews",
     mountPath: "/gm",
     method: "GET",
     middlewares: [],
     modules: [onRequestGet15]
   },
   {
-    routePath: "/gm/soulmons",
+    routePath: "/gm/rift",
     mountPath: "/gm",
     method: "GET",
     middlewares: [],
     modules: [onRequestGet16]
+  },
+  {
+    routePath: "/gm/soulmons",
+    mountPath: "/gm",
+    method: "GET",
+    middlewares: [],
+    modules: [onRequestGet17]
   },
   {
     routePath: "/.well-known/assetlinks.json",
@@ -24860,6 +25595,13 @@ var routes = [
     modules: [onRequest10]
   },
   {
+    routePath: "/api/gen-fail",
+    mountPath: "/api",
+    method: "",
+    middlewares: [],
+    modules: [onRequest11]
+  },
+  {
     routePath: "/api/guild",
     mountPath: "/api",
     method: "",
@@ -24889,7 +25631,7 @@ var routes = [
   }
 ];
 
-// ../../../nm-cache/node_modules/path-to-regexp/dist.es2015/index.js
+// D:/nm-cache/node_modules/path-to-regexp/dist.es2015/index.js
 function lexer(str) {
   var tokens2 = [];
   var i2 = 0;
@@ -25215,7 +25957,7 @@ function pathToRegexp(path, keys, options) {
 }
 __name(pathToRegexp, "pathToRegexp");
 
-// ../../../nm-cache/node_modules/wrangler/templates/pages-template-worker.ts
+// D:/nm-cache/node_modules/wrangler/templates/pages-template-worker.ts
 var escapeRegex = /[.+?^${}()|[\]\\]/g;
 function* executeRequest(request) {
   const requestPath = new URL(request.url).pathname;
