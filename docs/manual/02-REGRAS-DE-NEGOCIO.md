@@ -3766,8 +3766,8 @@ settleNight(s, dayKey): se nenhuma região abriu nesta noite e há "Fiz" guardad
 ```
 
 - **Regiões**: 8 (`RegionId`), casa = `HOME_REGION` (`campina`), sempre aberta e sem
-  desafios; as outras 7 têm exatamente 3 desafios de áreas diferentes, `minAge: 13`
-  (`src/data/travessiasCatalog.ts`). "Trocar" escolhe entre os MESMOS 3 — nada sorteia desafio.
+  desafios; as outras 7 têm exatamente 5 desafios de áreas diferentes (D-86, 08/12/2026: +14, ids `-4` e `-5` em cada região, com ícone próprio), `minAge: 13`
+  (`src/data/travessiasCatalog.ts`). "Trocar" escolhe entre os MESMOS 5 da região — nada sorteia desafio.
 - **"Fiz"** (`markDone`) não abre nada na hora: vira `pending`, sem data, nunca expira;
   a região abre no assentamento da noite, no máximo uma por noite. "Deixar pra lá"
   (`dropCrossing`) não custa nada.
@@ -3795,7 +3795,7 @@ settleNight(s, dayKey): se nenhuma região abriu nesta noite e há "Fiz" guardad
 
 **Missões do dia, Marcos de Aventura e a viagem da noite (04/10/2026 — `REGISTRO-DE-DECISOES.md` §21).**
 Mudam a camada das Travessias; o resto do Passeio acima segue.
-- **3 missões por dia, escolhe 1**: `dailyOffer(dayKey, seed)` sorteia 3 das 21 propostas
+- **3 missões por dia, escolhe 1**: `dailyOffer(dayKey, seed)` sorteia 3 das 35 propostas
   (`seed` = id do save; **3 regiões diferentes**, determinístico: reabrir não re-sorteia).
   `pickMission(s, dayKey, seed, region, challenge)` só aceita uma das três e não aceita nada
   depois do "Fiz" de hoje; a escolhida vale só para o dia (`CrossingsState.pickDay`) — no dia

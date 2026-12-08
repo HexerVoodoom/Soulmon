@@ -39,17 +39,27 @@ const TODOS_DESAFIOS = FORA.flatMap(r => r.challenges);
 const textosDoDesafio = (c: (typeof TODOS_DESAFIOS)[number]) => [c.textEn, c.textPt, c.smallEn, c.smallPt];
 
 describe('(a) o catálogo', () => {
-  it('8 regiões; casa sem desafios; as outras com exatamente 3, de áreas distintas', () => {
+  it('8 regiões; casa sem desafios; as outras com exatamente 5, de áreas distintas (D-86)', () => {
     expect(REGIONS).toHaveLength(8);
     expect(new Set(REGIONS.map(r => r.id)).size).toBe(8);
     const casa = REGIONS.find(r => r.id === HOME_REGION)!;
     expect(casa.challenges).toHaveLength(0);
     for (const r of FORA) {
-      expect(r.challenges, r.id).toHaveLength(3);
-      expect(new Set(r.challenges.map(c => c.area)).size, r.id).toBe(3);
+      expect(r.challenges, r.id).toHaveLength(5);
+      expect(new Set(r.challenges.map(c => c.area)).size, r.id).toBe(5);
+      expect(r.challenges.filter(c => c.area === 'social').length, `${r.id} social`).toBeLessThanOrEqual(1);
+      const h = r.challenges.findIndex(c => c.area === 'habito');
+      if (h >= 0) expect(h, `${r.id} hábito por último`).toBe(r.challenges.length - 1);
       expect(r.finds.length, r.id).toBeGreaterThanOrEqual(4);
       expect(r.finds.length, r.id).toBeLessThanOrEqual(6);
     }
+  });
+
+  it('amplitude (regra 2): cada uma das 7 áreas aparece 5 vezes no catálogo (D-86)', () => {
+    const n = new Map<string, number>();
+    for (const c of TODOS_DESAFIOS) n.set(c.area, (n.get(c.area) ?? 0) + 1);
+    expect(n.size).toBe(7);
+    for (const [a, k] of n) expect(k, a).toBe(5);
   });
 
   it('todo desafio tem versão pequena nos dois idiomas e minAge 13 (04 R-1)', () => {
