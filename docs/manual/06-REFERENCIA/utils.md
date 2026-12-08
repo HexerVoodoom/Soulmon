@@ -881,6 +881,9 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 **Cristal em qualquer chão (REGISTRO §511):** `slotsPermitidos:'chao'` (aditivo em `ShopItem`); `petStage.ts` exporta `CHAO_SLOTS` (`rug`, `floor-left`, `floor-right`), `itemCabeNoSlot(item, slot)` e `slotParaItem(item, slotId)` (no tapete usa a caixa de móvel em pé); `applyDecorEquip` tira o item de outro espaço (um só); `editHome.decorOptionsForSlot`/`slotHoldsDrawnItem` seguem a mesma regra. Sem mudança de contrato do save.
 **Chamado por:** `catalogosNovos.ts`. **Régua:** `src/components/PetStageDecor.cristalFundador.render.test.tsx`, `src/utils/decorLuz.test.ts`.
 
+### `src/utils/frutaArt.ts`
+**Dono de:** a arte (PNG) do fruto de cada espécie do Plantio, fora de `plantSpecies.ts` para não arrastar PNG ao chunk de entrada (`entradaEnxuta.contract.test.ts`).
+
 ### `src/utils/fundador.ts`
 **Dono de:** o Conjunto Fundador (REGISTRO §509): 4 prêmios por dias acumulados com ≥1 tarefa/atividade concluída (1 = Fundo `founder-fundo`, 2 = Moldura `founder-moldura`, 3 = Retrato `founder-retrato`, 5 = Cristal `furn-cristal-fundador`). Módulo PURO e leve (chunk de entrada): toda função devolve o MESMO objeto quando nada muda.
 **Exports:** `FUNDADOR_MARCOS` · `FUNDADOR_PREMIOS` · `FUNDADOR_*_ID` · `concederFundador` (carga: conta existente = `fundadorPremios` ausente + Soulmon criado recebe os 4; cura posse perdida) · `registrarDiaComTarefa` (soma 1 dia novo do jogador e entrega o marco; nunca usa o critério de conta existente) · `concederTodosFundador` (concedente dev do Painel de GM) · `temPremioFundador` · `sanitizeFundador*`.

@@ -8,6 +8,7 @@ import { usePrefersReducedMotion } from '../ui/Viewport';
 import { getDungeonEnemySprite } from '../../utils/sprites';
 import { pickEnemy, type EnemyStage } from '../../utils/enemyRoster';
 import { rosterSpriteOf } from '../../utils/novosSoulmon';
+import { Z_ABOVE_BACK } from '../../utils/modalLayer';
 import { canBlock, isBorder, playTurn, redilBits, redilForLevel, REDIL_BITS_PER_CAPTURE, REDIL_MAX_BITS, type RedilBoard, type RedilCell, type RedilStatus } from '../../utils/mente/redil';
 
 /**
@@ -227,7 +228,7 @@ function Popup({ children, title, delay = 0, ...data }: { children: ReactNode; t
   useEffect(() => { if (delay) { const t = setTimeout(() => setShown(true), delay); return () => clearTimeout(t); } }, [delay]);
   useEffect(() => { if (shown) box.current?.querySelector<HTMLElement>('[data-autofocus]')?.focus(); }, [shown]);
   return (
-    <div role="dialog" aria-modal="true" aria-labelledby={id} aria-hidden={shown ? undefined : true} data-shown={shown ? '' : undefined} {...data} style={{ position: 'fixed', inset: 0, zIndex: 20, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16, background: 'rgba(3,14,16,.72)', boxSizing: 'border-box', animation: delay ? `redil-pop-in 240ms ease-out ${delay}ms both` : undefined }}>
+    <div role="dialog" aria-modal="true" aria-labelledby={id} aria-hidden={shown ? undefined : true} data-shown={shown ? '' : undefined} {...data} style={{ position: 'fixed', inset: 0, zIndex: Z_ABOVE_BACK, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16, background: 'rgba(3,14,16,.72)', boxSizing: 'border-box', animation: delay ? `redil-pop-in 240ms ease-out ${delay}ms both` : undefined }}>
       <div ref={box} style={{ pointerEvents: shown ? 'auto' : 'none', width: '100%', maxWidth: 300, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, padding: 20, borderRadius: 'var(--sm2-radius-lg)', background: 'var(--sm2-bg)', border: '1px solid var(--sm2-gold-ink)', boxShadow: '0 12px 32px rgba(0,0,0,.6)' }}>
         <h2 id={id} data-redil-done style={popTitle}>{title}</h2>
         {children}
