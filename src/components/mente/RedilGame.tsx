@@ -16,9 +16,10 @@ import { canBlock, isBorder, playTurn, redilBits, redilForLevel, REDIL_BITS_PER_
  * Os Bits (2 por captura, máx. 20) são pagos UMA vez, no fim. Nasce MUDO (R-NOVA). Perder só encerra a sessão.
  */
 /** D-66 (dono, 07/12): hexágonos chapados direto na tela, sem caixa. Livre = verde-turquesa chapado; bloqueio do jogador (ativado) = brilho
- *  interno mais claro e forte; obstáculo (desativado) = escurecido; borda de saída = contorno amarelo. */
+ *  interno mais claro e forte; obstáculo e água (desativados) = cinza-esverdeado apagado; borda de saída = contorno amarelo.
+ *  `off` medido contra o fundo (minigame-zip-bg sob o véu .6): 3,8:1 na mediana, 3,3:1 no percentil 90 de luminância (alvo 3:1). */
 const HEX = '0,50 25,0 75,0 100,50 75,100 25,100';
-const FILL = { open: '#2BA889', on: '#8FF5D6', off: '#163E38' } as const;
+const FILL = { open: '#2BA889', on: '#8FF5D6', off: '#64807A' } as const;
 const NAME: Record<RedilCell, [string, string]> = {
   grass: ['livre', 'open'], water: ['água', 'water'], tree: ['tronco', 'trunk'], rock: ['pedra', 'rock'], fence: ['cerca', 'fence'],
 };
@@ -75,6 +76,8 @@ export function RedilGame({ language, demoCharacterId, onEarnPoints, onExit }: E
     if (bits > 0) setEarned(onEarnPoints(bits) ?? bits);
   };
   const leave = () => { settle(); onExit(); };
+  // D-69: paga ao entrar em `over`, não no clique: fechar o app com o pop-up aberto não perde as capturas.
+  useEffect(() => { if (over) settle(); }, [over]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const press = (i: number) => {
     if (status !== 'playing' || !canBlock(board, i)) return;
@@ -84,9 +87,8 @@ export function RedilGame({ language, demoCharacterId, onEarnPoints, onExit }: E
     setStatus(r.status);
   };
   const next = () => { const l = level + 1; setLevel(l); setCaptures(c => c + 1); setBoard(redilForLevel(l, Math.random)); setStatus('playing'); setRound(r => r + 1); };
-  const toResult = () => { settle(); setShowResult(true); };
-  // D-69: "Jogar de novo" do pop-up de fuga reinicia direto; as capturas já feitas são pagas antes, sem tela de resultado.
-  const restart = () => { settle(); again(); };
+  const toResult = () => setShowResult(true);
+  // D-69: "Jogar de novo" do pop-up de fuga reinicia direto; as capturas já foram pagas ao entrar em `over`.
   const again = () => { paid.current = false; setShowResult(false); setLevel(1); setCaptures(0); setEarned(0); setBoard(redilForLevel(1, Math.random)); setStatus('playing'); setStarted(false); setRound(r => r + 1); };
 
   const title = 'Hunt'; // D-65: mesmo nome nas duas línguas (pedido do dono)
@@ -165,7 +167,7 @@ export function RedilGame({ language, demoCharacterId, onEarnPoints, onExit }: E
       {status === 'captured' && (
         <Popup data-redil-caught delay={reduced ? 0 : 1100} title={isPt ? 'Você conseguiu prender!' : 'You caught it!'}>
           <p style={{ ...phaseLine, margin: 0, color: '#CFEDE6' }}>{isPt ? `${wild.name} ficou sem caminho até a borda.` : `${wild.name} has no way out to the edge.`}</p>
-          <button type="button" onClick={next} autoFocus style={{ ...sm2Button('primary'), width: '100%' }} data-redil-next>{isPt ? 'Próximo campo' : 'Next field'}</button>
+          <button type="button" onClick={next} data-autofocus style={{ ...sm2Button('primary'), width: '100%' }} data-redil-next>{isPt ? 'Próximo campo' : 'Next field'}</button>
           <button type="button" onClick={leave} style={{ ...sm2Button('outline'), width: '100%' }}>{isPt ? 'Sair' : 'Exit'}</button>
         </Popup>
       )}
@@ -173,7 +175,8 @@ export function RedilGame({ language, demoCharacterId, onEarnPoints, onExit }: E
       {over && !showResult && (
         <Popup data-redil-fled delay={reduced ? 0 : 400} title={isPt ? 'Ele fugiu' : 'It got away'}>
           <p style={{ ...phaseLine, margin: 0, color: '#CFEDE6' }}>{isPt ? `${wild.name} alcançou a borda.` : `${wild.name} reached the edge.`}</p>
-          <button type="button" onClick={restart} autoFocus style={{ ...sm2Button('primary'), width: '100%' }} data-redil-again>{isPt ? 'Jogar de novo' : 'Play again'}</button>
+          {earned > 0 && <p data-redil-paid style={{ ...phaseLine, margin: 0, color: '#E6FFF8', display: 'flex', alignItems: 'center', gap: 6 }}>{isPt ? 'Você recebeu' : 'You got'} <BitsAmount value={earned} sign="+" /></p>}
+          <button type="button" onClick={again} data-autofocus style={{ ...sm2Button('primary'), width: '100%' }} data-redil-again>{isPt ? 'Jogar de novo' : 'Play again'}</button>
           <button type="button" onClick={toResult} style={{ ...sm2Button('outline'), width: '100%' }} data-redil-to-result>{isPt ? 'Sair' : 'Exit'}</button>
         </Popup>
       )}
@@ -218,9 +221,14 @@ const popTitle = { margin: 0, fontSize: 'var(--sm2-text-xl)', fontWeight: 700, c
 /** Pop-up central sobre o fundo escurecido (D-67 captura, D-69 fuga). `delay` deixa ver o pulinho antes. */
 function Popup({ children, title, delay = 0, ...data }: { children: ReactNode; title: string; delay?: number } & Record<`data-${string}`, boolean>) {
   const id = useId();
+  const box = useRef<HTMLDivElement>(null);
+  // D-67: enquanto invisível (delay), o véu já segura o toque no tabuleiro e os botões não respondem; o foco só vai depois que aparece.
+  const [shown, setShown] = useState(delay === 0);
+  useEffect(() => { if (delay) { const t = setTimeout(() => setShown(true), delay); return () => clearTimeout(t); } }, [delay]);
+  useEffect(() => { if (shown) box.current?.querySelector<HTMLElement>('[data-autofocus]')?.focus(); }, [shown]);
   return (
-    <div role="dialog" aria-modal="true" aria-labelledby={id} {...data} style={{ position: 'fixed', inset: 0, zIndex: 20, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16, background: 'rgba(3,14,16,.72)', boxSizing: 'border-box', animation: delay ? `redil-pop-in 240ms ease-out ${delay}ms both` : undefined }}>
-      <div style={{ width: '100%', maxWidth: 300, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, padding: 20, borderRadius: 'var(--sm2-radius-lg)', background: 'var(--sm2-bg)', border: '1px solid var(--sm2-gold-ink)', boxShadow: '0 12px 32px rgba(0,0,0,.6)' }}>
+    <div role="dialog" aria-modal="true" aria-labelledby={id} aria-hidden={shown ? undefined : true} data-shown={shown ? '' : undefined} {...data} style={{ position: 'fixed', inset: 0, zIndex: 20, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16, background: 'rgba(3,14,16,.72)', boxSizing: 'border-box', animation: delay ? `redil-pop-in 240ms ease-out ${delay}ms both` : undefined }}>
+      <div ref={box} style={{ pointerEvents: shown ? 'auto' : 'none', width: '100%', maxWidth: 300, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, padding: 20, borderRadius: 'var(--sm2-radius-lg)', background: 'var(--sm2-bg)', border: '1px solid var(--sm2-gold-ink)', boxShadow: '0 12px 32px rgba(0,0,0,.6)' }}>
         <h2 id={id} data-redil-done style={popTitle}>{title}</h2>
         {children}
       </div>

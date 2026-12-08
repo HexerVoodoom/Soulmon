@@ -99,6 +99,34 @@ describe('RedilGame', () => {
     expect(onEarn).not.toHaveBeenCalled();
   });
 
+  it('D-67: enquanto o pop-up está invisível, os botões não respondem e o foco só vem quando ele aparece', () => {
+    vi.useFakeTimers();
+    const { container } = renderWithCss(<RedilGame {...base} onEarnPoints={vi.fn()} onExit={vi.fn()} />);
+    fireEvent.click(cell(container, neighbors(5, 5, 12)[0]));
+    const doc = container.ownerDocument;
+    const caixa = () => doc.querySelector<HTMLElement>('[data-redil-next]')!.parentElement!;
+    expect(caixa().style.pointerEvents).toBe('none');
+    expect(doc.activeElement).not.toBe(doc.querySelector('[data-redil-next]'));
+    act(() => { vi.advanceTimersByTime(1100); });
+    expect(caixa().style.pointerEvents).toBe('auto');
+    expect(doc.activeElement).toBe(doc.querySelector('[data-redil-next]'));
+    vi.useRealTimers();
+  });
+
+  it('D-69: a fuga paga as capturas na hora (antes de qualquer clique) e o pop-up mostra os Bits', () => {
+    const onEarn = vi.fn(() => 2);
+    const { container } = renderWithCss(<RedilGame {...base} onEarnPoints={onEarn} onExit={vi.fn()} />);
+    const doc = container.ownerDocument;
+    fireEvent.click(cell(container, neighbors(5, 5, 12)[0])); // captura 1
+    act(() => { fireEvent.click(doc.querySelector('[data-redil-next]')!); });
+    fireEvent.click(cell(container, 0)); fireEvent.click(cell(container, 24)); // foge
+    expect(onEarn).toHaveBeenCalledTimes(1);
+    expect(onEarn).toHaveBeenCalledWith(2);
+    expect(doc.querySelector('[data-redil-paid]')!.textContent).toContain('2');
+    fireEvent.click(doc.querySelector('[data-redil-again]')!);
+    expect(onEarn).toHaveBeenCalledTimes(1);
+  });
+
   it('sair sem nenhuma captura não paga nada', () => {
     const onEarn = vi.fn();
     const onExit = vi.fn();
