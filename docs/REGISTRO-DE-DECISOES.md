@@ -7552,7 +7552,7 @@ Frase do resultado (sem o nome do rival na vitória) e "Recompensa: {n} de seiva
 - **Sem bônus:** a torcida é só social (clima), não mexe em dano. Bônus pequeno fica como dúvida ao dono.
 - **O que falsifica:** se ninguém tocar no botão em 2 semanas de Feira ligada, ou se o dono quiser ver os nomes, rever.
 
-## D-53 (08/12/2026): o clã escolhe a árvore do Plantio
+## §D53-ESCOLHER-ARVORE — O clã escolhe a árvore do Plantio (08/12/2026, dono)
 - **Decisão (dono, BACKLOG 07/12):** o "Plantar" abre um modal da Lilia com as 4 árvores (nomes de estação mantidos), cada uma com a árvore, o fruto e o efeito; a escolha vale em qualquer estação. A da estação atual vem pré-escolhida.
 - **Regra preservada:** continua UMA planta por estação e uma por vez; a estação do ciclo é a do dia do plantio. O nível/tier vem das completas da espécie escolhida, e o Bosque cresce na árvore da espécie (`registrarPlantio`).
 - **Alternativas que perderam:** (a) só a espécie da estação (o calendário fixo de 18/10); (b) votação do clã (mais caro, sem pedido).
