@@ -142,11 +142,11 @@ Esperado: termina sem erro e a pasta `dist` fica criada. Use as duas linhas na m
 npx wrangler pages deploy dist --project-name soulmon --branch main
 ```
 
-Esperado no fim: `Deployment complete! Take a peek over at https://<código>.soulmon.pages.dev`. Em 1 a 2 minutos o dono vê no navegador: **https://soulmon.pages.dev/beta/**. Aviso de "commit sujo" não é erro. "Project not found": confira o nome `soulmon` e o login.
+Esperado no fim: `Deployment complete! Take a peek over at https://<código>.soulmon.pages.dev`. Em 1 a 2 minutos o dono vê no navegador: **https://soulmon.pages.dev/**. Aviso de "commit sujo" não é erro. "Project not found": confira o nome `soulmon` e o login.
 
 ## Parte 4. Conferência pós-deploy
 
-1. Abra https://soulmon.pages.dev/beta/ e https://soulmon.pages.dev/beta/en/: carregam, o formulário aparece e a página de privacidade abre.
+1. Abra https://soulmon.pages.dev/ e https://soulmon.pages.dev/en/: carregam, o formulário aparece e a página de privacidade abre.
 2. Cadastre o **seu próprio e-mail**. Esperado: mensagem de sucesso.
 3. Em alguns minutos deve chegar "Nova inscricao no beta" em soulmon.revisor@gmail.com (o aviso não traz o e-mail do inscrito). Veja o spam. Se não chegar, confira `RESEND_API_KEY` e `NOTIFICAR_PARA` e avise a squad.
 4. Defina o HASH_SALT nesta janela (valor guardado na Parte 2.3):
@@ -286,4 +286,4 @@ Fica em http://localhost:8799/beta/. `.dev.vars` local (fora do git): `TURNSTILE
 
 ## Prévia já publicada (08/11/2026)
 
-A pedido do dono, foi publicada uma prévia (ramo `previa`, noindex, build sem sitekey, formulário sem cadastro): https://previa.soulmon.pages.dev/beta/ (EN em /beta/en/). Para atualizar a prévia: `npx wrangler pages deploy dist --project-name soulmon --branch previa`. A produção (`--branch main`) continua vazia até as chaves reais.
+A pedido do dono, foi publicada uma prévia (ramo `previa`, noindex, build sem sitekey, formulário sem cadastro): https://previa.soulmon.pages.dev/ (EN em /en/). Para atualizar a prévia: `npx wrangler pages deploy dist --project-name soulmon --branch previa`. A produção (`--branch main`) continua vazia até as chaves reais.
