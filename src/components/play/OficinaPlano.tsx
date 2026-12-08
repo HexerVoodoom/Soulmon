@@ -55,7 +55,7 @@ const SUGGESTIONS = [
 
 const sectionHead: CSSProperties = { ...sm2Hint, margin: 0, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--sm2-gold-ink)', fontWeight: 600, fontSize: 'var(--sm2-text-xs)' };
 const stackFooter: CSSProperties = { display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 8 };
-const softLink: CSSProperties = { ...sm2Button('quiet'), minHeight: 40, padding: '4px 6px', textDecoration: 'underline', textUnderlineOffset: 3 };
+const softLink: CSSProperties = { ...sm2Button('quiet'), minHeight: 44, padding: '4px 6px', textDecoration: 'underline', textUnderlineOffset: 3 };
 
 /** Uma linha tocável de lista (picker): 44px de alvo, estado em aria-checked, sem ícone em caixa. */
 function PickRow({ role, checked, onClick, children, habit, ...rest }: { role: 'checkbox' | 'radio'; checked: boolean; onClick: () => void; children: React.ReactNode; habit?: React.ReactNode } & Record<string, unknown>) {
@@ -148,7 +148,7 @@ export function OficinaPlano({ language, tasks, initial, keepDraft = false, onSa
         <Field value={draft.name} onChange={e => set('name', e.target.value)} placeholder={tx('Ex.: fechar apresentação', 'e.g. finish presentation')} maxLength={60} />
       </label>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-        <div role="progressbar" aria-label={tx('Progresso do planejamento', 'Planning progress')} aria-valuemin={1} aria-valuemax={STEP_ORDER.length} aria-valuenow={stepNumber(step)} style={{ flex: 1, height: 4, borderRadius: 4, background: 'var(--sm2-border)', overflow: 'hidden' }}>
+        <div role="progressbar" aria-label={tx('Progresso do planejamento', 'Planning progress')} aria-valuemin={1} aria-valuemax={STEP_ORDER.length} aria-valuenow={stepNumber(step)} style={{ flex: 1, height: 4, borderRadius: 4, background: 'var(--sm2-line)', overflow: 'hidden' }}>
           <span className="sm-oficina-bar" style={{ display: 'block', width: `${(stepNumber(step) / STEP_ORDER.length) * 100}%`, height: '100%', background: 'var(--sm2-primary)' }} />
         </div>
         <span style={{ ...sm2Hint, margin: 0, whiteSpace: 'nowrap' }}>{isPt ? `Etapa ${stepNumber(step)} de ${STEP_ORDER.length}` : `Step ${stepNumber(step)} of ${STEP_ORDER.length}`}</span>
@@ -202,7 +202,7 @@ export function OficinaPlano({ language, tasks, initial, keepDraft = false, onSa
           </button>
           {dumpDone && <p role="status" data-oficina-dump-fim style={{ ...sm2Text, margin: 0 }}>{tx('Tempo! Feche a última ideia e siga. O que você escreveu fica guardado na sessão.', "Time's up! Wrap up your last thought and move on. What you wrote stays with the session.")}</p>}
           <label style={{ ...sm2Text, display: 'grid', gap: 4 }}>{tx('O que está na sua cabeça', "What's on your mind")}
-            <textarea data-oficina-dump value={draft.dump} onChange={e => set('dump', e.target.value)} rows={5} maxLength={2000} placeholder={tx('Ex.: responder o Lucas, comprar ração, aquela ideia do projeto…', 'e.g. reply to Lucas, buy pet food, that project idea…')} style={{ ...sm2Text, boxSizing: 'border-box', width: '100%', color: 'var(--sm2-ink)', background: 'var(--sm2-surface)', border: '1px solid var(--sm2-border)', borderRadius: 8, padding: 10 }} />
+            <textarea data-oficina-dump value={draft.dump} onChange={e => set('dump', e.target.value)} rows={5} maxLength={2000} placeholder={tx('Ex.: responder o Lucas, comprar ração, aquela ideia do projeto…', 'e.g. reply to Lucas, buy pet food, that project idea…')} style={{ ...sm2Text, boxSizing: 'border-box', width: '100%', color: 'var(--sm2-ink)', background: 'var(--sm2-surface)', border: '1px solid var(--sm2-line)', borderRadius: 8, padding: 10 }} />
             <span style={{ ...sm2Hint, margin: 0 }}>{tx('Fica só nesta sessão, neste aparelho.', 'Stays in this session, on this device.')}</span>
           </label>
         </div>}

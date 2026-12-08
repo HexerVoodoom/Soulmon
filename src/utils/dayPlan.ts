@@ -229,7 +229,8 @@ export function uncommittedCandidates(plan: DayPlan | undefined, todayIso: strin
 /** D-84: o sapo/grilo escolhido na Oficina vai para o item (que entra no plano de hoje se faltava). Não confirma o dia: o check-in segue igual. */
 export function markInDayPlan(prev: DayPlan | undefined, todayIso: string, kind: 'frog' | 'cricket', id: string): DayPlan {
   const base = prev && prev.day === todayIso ? prev : { day: todayIso, offered: [] as string[], picked: [] as string[], confirmed: false };
-  const plan = { ...base, offered: [...new Set([...base.offered, id])].slice(0, DAY_PLAN_MAX_IDS), picked: [...new Set([...base.picked, id])] };
+  const offered = [...new Set([id, ...base.offered])].slice(0, DAY_PLAN_MAX_IDS);
+  const plan = { ...base, offered, picked: [...new Set([...base.picked, id])].filter(x => offered.includes(x)) };
   return withMarks(plan, kind === 'frog' ? id : base.frogId, kind === 'cricket' ? id : base.cricketId);
 }
 

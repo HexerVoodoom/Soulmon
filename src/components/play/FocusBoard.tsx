@@ -221,7 +221,7 @@ export function FocusBoard({ language, todayKey, saveId, tasks = [], petSprite, 
     const id = k === 'brejo' ? marks.frogId : k === 'relampago' ? marks.cricketId : undefined;
     const found = id && tasks.find(t => !t.completed && (t.id === id || t.id === HABIT_PREFIX + id));
     if (!found) return d;
-    return k === 'brejo' ? (d.frog ? d : { ...d, frog: found.id }) : (d.twoMin.length ? d : { ...d, twoMin: [found.id] });
+    return k === 'brejo' ? { ...d, frog: found.id } : { ...d, twoMin: [found.id] }; // marcador de hoje ganha do rascunho antigo
   };
 
   if (openCard) {
@@ -236,7 +236,7 @@ export function FocusBoard({ language, todayKey, saveId, tasks = [], petSprite, 
           const chosen = k === 'brejo' ? d.frog : k === 'relampago' ? d.twoMin[0] : '';
           if (chosen) onMark?.(k === 'brejo' ? 'frog' : 'cricket', chosen.startsWith(HABIT_PREFIX) ? chosen.slice(HABIT_PREFIX.length) : chosen);
           const n = keys.includes(k) || creditedKeys.includes(k) ? keys : [...keys, k];
-          // O recibo do dia nasce nos DOIS caminhos (Oficina e compromisso): quem vier depois não paga a mesma chave de novo.
+          // Recibo do dia: a chave sai só aqui (D-84); recibo antigo do compromisso impede pagar de novo.
           if (!creditedKeys.includes(k)) onGrants(todayKey, { [keyReceiptId(k)]: [] });
           setKeys(n); saveBoardKeys(n); setOpenCard(null);
           return true;

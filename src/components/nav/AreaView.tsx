@@ -208,7 +208,7 @@ export interface PlayHandlers {
   onFocusSessionComplete?: () => void;
   /** §247: recibos pagos pela jornada do foco (o crédito no save é idempotente). */
   onJourneyGrants?: (day: string, grants: JourneyGrants, dungeonKeyDay?: string) => void;
-  /** Chaves que o compromisso do dia (sapo/grilo) já deu hoje: a Oficina não dá a mesma de novo. */
+  /** Chaves já creditadas hoje (recibos antigos do compromisso, antes do D-84): a Oficina não dá a mesma de novo. */
   journeyKeysCredited?: readonly JourneyKeyId[];
   /** D-84: sapo/grilo de hoje (ids do plano do dia) e a escolha feita na Oficina, que grava o marcador no item. */
   dayMarks?: DayMarks;
