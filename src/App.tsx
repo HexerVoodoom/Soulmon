@@ -5744,13 +5744,11 @@ export default function App() {
   const handleHomeSkinBuy = useCallback((id: string): boolean => {
     if (isDemoMode(gameState)) { refuseDemo(); return false; }
     if (homeSkinBuyRefusal(gameState, id)) return false;
-    let equipou = false;
     setGameState(prev => {
       const { state: comprado, refused } = applyHomeSkinBuy(prev, id);
-      equipou = !refused;
       return refused ? comprado : applyHomeSkinEquip(bumpDailyIn(comprado, 'compra'), id);
     });
-    if (equipou) padraoDaSkin(id);
+    padraoDaSkin(id); // a recusa já saiu acima (`homeSkinBuyRefusal`); o updater roda depois, não dá para ler dele
     return true;
   }, [gameState, refuseDemo, setGameState, padraoDaSkin]);
   const handleHomeSkinEquip = useCallback((id: string | null) => { setGameState(prev => applyHomeSkinEquip(prev, id)); padraoDaSkin(id); }, [setGameState, padraoDaSkin]);
