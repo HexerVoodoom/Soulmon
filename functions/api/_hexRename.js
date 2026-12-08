@@ -45,7 +45,13 @@ export function renameOnServer(stored, kind, nomeRaw, now = Date.now(), restore 
   return { ok: true, already: false, state: next };
 }
 
-/** D-95: nome do Soulmon. Grátis na 1ª troca e no restaurar; depois `diamonds` = quanto `save.js` debita antes de gravar. */
+/**
+ * D-95: nome do Soulmon. Grátis na 1ª troca e no restaurar; depois `diamonds` = quanto `save.js` debita antes de gravar.
+ * @param {Record<string, any>} stored
+ * @param {unknown} nomeRaw
+ * @param {boolean} restore
+ * @returns {{ ok: true, already: boolean, state: Record<string, any>, diamonds?: number } | { ok: false, reason: 'invalid' | 'rejected' }}
+ */
 function renamePet(stored, nomeRaw, restore) {
   const atual = String(stored.soulmonMeta?.petName ?? '');
   const feitas = num(stored.hexPetRenames);
