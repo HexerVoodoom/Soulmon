@@ -48,12 +48,15 @@ const TELAS = ['home', 'combate', 'mapa'];
 const TAREFAS_DEMO = c.tarefas.slice(0, 3);
 const CHECK_SVG = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="m9.5 16.2-4-4 1.6-1.6 2.4 2.4 7.4-7.4 1.6 1.6-9 9Z"/></svg>';
 const MAO_SVG = `<svg viewBox="-1 0 22 15" width="66" height="45" shape-rendering="crispEdges"><g fill="#101418"><rect x='8' y='2' width='11' height='5'/><rect x='2' y='3' width='10' height='11'/><rect x='9' y='5' width='5' height='4'/><rect x='9' y='7' width='5' height='4'/><rect x='9' y='9' width='4' height='4'/><rect x='4' y='1' width='6' height='4'/><rect x='-1' y='2' width='5' height='12'/></g><g fill="#fff"><rect x='9' y='3' width='9' height='3'/><rect x='3' y='4' width='8' height='9'/><rect x='10' y='6' width='3' height='2'/><rect x='10' y='8' width='3' height='2'/><rect x='10' y='10' width='2' height='2'/><rect x='5' y='2' width='4' height='2'/><rect x='0' y='3' width='3' height='10'/></g><g fill="#b8c4cc"><rect x='10' y='8' width='3' height='0.6'/><rect x='10' y='10' width='3' height='0.6'/><rect x='2' y='3' width='1' height='10'/><rect x='4' y='12' width='6' height='1'/></g></svg>`;
+// D-96: menu do topo com as seções da página (âncoras).
+const NAV = {
+  pt: { rotulo: 'Navegação', menu: 'Seções', idioma: 'Idioma', secoes: [['como-funciona', 'Como funciona'], ['seu-soulmon', 'Seu Soulmon'], ['universo', 'Mundo'], ['recursos', 'Em ação'], ['steam', 'Steam'], ['premios', 'Prêmios'], ['perguntas', 'Perguntas']] },
+  en: { rotulo: 'Navigation', menu: 'Sections', idioma: 'Language', secoes: [['como-funciona', 'How it works'], ['seu-soulmon', 'Your Soulmon'], ['universo', 'World'], ['recursos', 'In action'], ['steam', 'Steam'], ['premios', 'Rewards'], ['perguntas', 'FAQ']] },
+}[lang];
 const prod = PRODUCAO[lang];
 const CTA_HREF = PLAY_PUBLICA && PLAY_ABERTA ? PLAY_URL : '#entrar';
 const FAQ = PLAY_PUBLICA ? [...x.faq.itens.map(([q, a]) => { const [p, r] = prod.faq[q] ?? [q, a]; return !PLAY_ABERTA && (q === 'Quando vou ter acesso?' || q === 'When will I get access?') ? [p, prod.breve.quando] : [p, r]; }), prod.steam.faq] : x.faq.itens;
 const PASSO_HREF = ['https://groups.google.com/g/soulmon-testers', 'https://play.google.com/apps/testing/com.soulmon', 'https://play.google.com/store/apps/details?id=com.soulmon'];
-const BANDEIRA_PT = '<svg class="bandeira" viewBox="0 0 28 20" width="34" height="24" aria-hidden="true"><rect width="28" height="20" rx="3" fill="#009c3b"/><path d="M14 2.5 25.5 10 14 17.5 2.5 10Z" fill="#ffdf00"/><circle cx="14" cy="10" r="4.6" fill="#002776"/><path d="M9.6 9.1c3-.9 6.2-.5 8.8 1.2" stroke="#fff" stroke-width=".9" fill="none"/></svg>';
-const BANDEIRA_EN = '<svg class="bandeira" viewBox="0 0 60 40" width="34" height="24" aria-hidden="true"><clipPath id="bq"><rect width="60" height="40" rx="6"/></clipPath><g clip-path="url(#bq)"><rect width="60" height="40" fill="#012169"/><path d="M0 0 60 40M60 0 0 40" stroke="#fff" stroke-width="8"/><path d="M0 0 60 40M60 0 0 40" stroke="#c8102e" stroke-width="3"/><path d="M30 0v40M0 20h60" stroke="#fff" stroke-width="12"/><path d="M30 0v40M0 20h60" stroke="#c8102e" stroke-width="7"/></g></svg>';
 const PLAY = '<svg class="loja-ico" viewBox="0 0 24 26" width="28" height="30" aria-hidden="true"><path fill="#00d7fe" d="M1.2.6 13.4 12.9 1.2 25.2C.8 25 .5 24.5.5 23.9V2C.5 1.4.8.9 1.2.6Z"/><path fill="#00f076" d="M17.6 8.7 13.4 12.9 1.2.6c.4-.3 1-.3 1.6 0Z"/><path fill="#ff3a44" d="M17.6 17.1 2.8 25.3c-.6.3-1.2.3-1.6-.1l12.2-12.3Z"/><path fill="#ffd400" d="m17.6 8.7 4.6 2.6c1.3.7 1.3 2.2 0 2.9l-4.6 2.9-4.2-4.2Z"/></svg>';
 const COLETE: Record<string, Record<string, [string, string][]>> = {
   champion: { poder: [['/sprites/fogo-champion-128.webp', u.els.fogo], ['/sprites/colete/champion/agua.webp', t.colete.nomes.agua], ['/sprites/colete/champion/industrial.webp', t.colete.nomes.industrial]] },
@@ -63,10 +66,34 @@ const COLETE: Record<string, Record<string, [string, string][]>> = {
 <Base lang={lang} titulo={x.titulo} desc={x.desc} alternativa={principal ? t.outraHome : t.outraHome + 'd/'} aqui={principal ? t.home : t.home + 'd/'} canonico={t.home} preload>
   <a class="pular" href="#conteudo">{t.pular}</a>
 
+  <!-- D-96: na primeira visita o idioma vem antes do resto (escolha fica em localStorage) -->
+  <div class="lingua-gate" data-lingua-gate hidden role="dialog" aria-modal="true" aria-labelledby="lingua-h">
+    <div class="lingua-caixa">
+      <img src={b('/marca/logo-160.webp')} width="160" height="120" alt="" />
+      <h2 id="lingua-h"><span lang="en">Choose your language</span><br /><span lang="pt-BR">Escolha o idioma</span></h2>
+      <div class="lingua-ops">
+        <a class="botao primario" href={b('/')} data-lingua="pt" hreflang="pt-BR" lang="pt-BR">Português</a>
+        <a class="botao primario" href={b('/en/')} data-lingua="en" hreflang="en" lang="en">English</a>
+      </div>
+    </div>
+  </div>
+  <script is:inline>(function(){try{if(!localStorage.getItem('soulmon-lang')){var g=document.querySelector('[data-lingua-gate]');g.hidden=false;document.documentElement.style.overflow='hidden';}}catch(e){}})();</script>
+
   <header class="topo" data-topo>
     <a class="topo-logo" href="#topo" aria-label={t.logoTopo}><img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-tarde-src={b('/marca/logo-160.webp')} width="160" height="120" alt="" /></a>
-    <a class="idioma" href={principal ? t.outraHome : t.outraHome + 'd/'} hreflang={t.outraCod} lang={t.outraCod} aria-label={t.outraNome} title={t.outraNome}><Fragment set:html={lang === 'pt' ? BANDEIRA_EN : BANDEIRA_PT} /></a>
+    <nav class="topo-nav" aria-label={NAV.rotulo}>
+      <a class="topo-aba" href={b(lang === 'pt' ? '/press/' : '/en/press/')}>Press release</a>
+      <details class="topo-menu">
+        <summary class="topo-aba">{NAV.menu}</summary>
+        <ul>{NAV.secoes.map(([id, txt]) => <li><a href={`#${id}`}>{txt}</a></li>)}</ul>
+      </details>
+      <select class="idioma-sel" data-idioma aria-label={NAV.idioma}>
+        <option value={b('/')} data-lingua="pt" selected={lang === 'pt'}>PT · Português</option>
+        <option value={b('/en/')} data-lingua="en" selected={lang === 'en'}>EN · English</option>
+      </select>
+    </nav>
   </header>
+  <script is:inline>(function(){var s=document.querySelector('[data-idioma]');function g(l,h){try{localStorage.setItem('soulmon-lang',l);}catch(e){}if(h&&h!==location.pathname)location.href=h;else{var q=document.querySelector('[data-lingua-gate]');if(q){q.hidden=true;document.documentElement.style.overflow='';}}}s.addEventListener('change',function(){var o=s.options[s.selectedIndex];g(o.dataset.lingua,o.value);});document.querySelectorAll('.lingua-gate [data-lingua]').forEach(function(a){a.addEventListener('click',function(ev){ev.preventDefault();g(a.dataset.lingua,a.getAttribute('href'));});});document.querySelectorAll('.topo-menu a').forEach(function(a){a.addEventListener('click',function(){a.closest('details').open=false;});});})();</script>
 
   <!-- 1 · Hero da B, H1 novo e sem a linha de vagas -->
   <section class="cena hero" id="topo" aria-labelledby="hero-h">
