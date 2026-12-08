@@ -39,6 +39,8 @@
     <!-- Widgets G (transparent) and H (V-Pet) -->
     <string name="widget_clear_label">Soulmon</string>
     <string name="widget_clear_description">Your Soulmon straight on the wallpaper, no background</string>
+    <string name="widget_pet_label">Soulmon (pet only)</string>
+    <string name="widget_pet_description">Just your Soulmon; from 1x1 to the whole screen, it grows with the widget</string>
     <string name="widget_vpet_label">Cage</string>
     <string name="widget_vpet_description">Your Soulmon inside a retro screen; wide, takes more room</string>
     <string name="widget_companion_label">Companion</string>

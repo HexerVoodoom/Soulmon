@@ -93,8 +93,19 @@ object WidgetRenderer {
     private fun taskCounter(completed: Int, total: Int): String? =
         if (total > 0 && completed > 0) "$completed/$total" else null
 
-    // Pet-only widget: just the sprite (+ needs-cleaning indicator).
-    fun renderPet(context: Context, mgr: AppWidgetManager, appWidgetId: Int, layoutId: Int) {
+    /**
+     * Pet-only widget (D-99): just the sprite (+ needs-cleaning indicator), from 1x1 to the whole screen.
+     * The ImageViews fill the widget (fitEnd), so the creature grows with it; the bitmap stays at 256 px
+     * (the art is 384) to keep the RemoteViews small. Idle = the 2-frame flipper, the 2nd frame sunk
+     * by 1/24 of the widget height so the breathing is visible at any size.
+     */
+    fun renderPet(
+        context: Context,
+        mgr: AppWidgetManager,
+        appWidgetId: Int,
+        layoutId: Int,
+        options: Bundle = mgr.getAppWidgetOptions(appWidgetId),
+    ) {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         val currentStage = prefs.getString("current_stage", "rookie") ?: "rookie"
         val eggType = prefs.getString("egg_type", "") ?: ""
@@ -102,7 +113,10 @@ object WidgetRenderer {
         val hasPoop = prefs.getBoolean("has_poop", false)
 
         val views = RemoteViews(context.packageName, layoutId)
-        setSprite(context, views, resolveSprite(context, currentStage, eggType, branchType), 32)
+        setSprite(context, views, resolveSprite(context, currentStage, eggType, branchType), 96, 256)
+        val hDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT).takeIf { it > 0 } ?: 40
+        val bobPx = (maxOf(2, hDp / 24) * context.resources.displayMetrics.density).toInt()
+        views.setViewPadding(R.id.widget_sprite_2, 0, bobPx, 0, 0)
         views.setViewVisibility(R.id.widget_poop, if (hasPoop) View.VISIBLE else View.GONE)
         attachClick(context, views)
         mgr.updateAppWidget(appWidgetId, views)
@@ -121,8 +135,8 @@ object WidgetRenderer {
      * folgado no teto do RemoteViews. Se a decodificação falhar (memória), cai no
      * recurso — o widget nunca fica sem criatura.
      */
-    private fun setSprite(context: Context, views: RemoteViews, spriteId: Int, sizeDp: Int) {
-        val bmp = spriteBitmap(context, spriteId, sizeDp)
+    private fun setSprite(context: Context, views: RemoteViews, spriteId: Int, sizeDp: Int, maxPx: Int = Int.MAX_VALUE) {
+        val bmp = spriteBitmap(context, spriteId, sizeDp, maxPx)
         if (bmp != null) {
             views.setImageViewBitmap(R.id.widget_sprite, bmp)
             views.setImageViewBitmap(R.id.widget_sprite_2, bmp)
