@@ -215,6 +215,16 @@ describe('WeeklyRetroModal', () => {
       expect(css).toMatch(/\.rt-scroll\{[^}]*overflow-y:auto/);
     });
 
+    it('D-15: o dock de chat à mostra fica inerte enquanto a retro está aberta', () => {
+      const main = document.createElement('main');
+      main.innerHTML = '<div class="sm-chat-fixed sm3-dock"><input data-chat /></div>';
+      document.body.appendChild(main);
+      const { unmount } = render(<WeeklyRetroModal {...base} />);
+      expect((main as HTMLElement & { inert: boolean }).inert || main.getAttribute('aria-hidden') === 'true').toBe(true);
+      unmount();
+      main.remove();
+    });
+
     it('D-15: termina acima do dock de chat da Home, que continua à mostra', () => {
       render(<WeeklyRetroModal {...base} />);
       const css = document.querySelector('style')?.textContent ?? '';
