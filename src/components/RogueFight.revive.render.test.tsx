@@ -52,15 +52,15 @@ describe('Calabouço — Coraçãozinho na queda', () => {
     expect(fim()?.getAttribute('data-rogue-fight-end')).toBe('lost');
   }, 60_000);
 
-  it('com Coraçãozinho: oferece; esquerda recusa e NÃO gasta', async () => {
+  it('com Coraçãozinho: oferece; de baixo recusa e NÃO gasta', async () => {
     vi.useFakeTimers(); montar({ foodInventory: { '💗': 2 } });
     await ate();
     expect(oferta()).toBeTruthy();
     expect(document.querySelector('[data-revive-count]')!.textContent).toMatch(/2/);
     const b = oferta()!.querySelectorAll('button');
-    expect(b[0].hasAttribute('data-revive-decline')).toBe(true);
-    expect(b[1].hasAttribute('data-revive-confirm')).toBe(true);
-    fireEvent.click(b[0]);
+    expect(b[0].hasAttribute('data-revive-confirm')).toBe(true);
+    expect(b[1].hasAttribute('data-revive-decline')).toBe(true);
+    fireEvent.click(b[1]);
     await avancar(500);
     expect(oferta()).toBeNull();
     expect(fim()?.getAttribute('data-rogue-fight-end')).toBe('lost');

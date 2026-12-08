@@ -175,16 +175,18 @@ export function EditHomeScreen({ language, ownedFurniture, equippedDecor, equipp
       </div>
 
       <div style={{
-        display: 'flex', gap: 12, padding: '12px 16px calc(12px + env(safe-area-inset-bottom, 0px))',
+        padding: '12px 16px calc(12px + env(safe-area-inset-bottom, 0px))',
         borderTop: '1px solid var(--sm2-line)', backgroundColor: 'var(--sm2-surface)', flexShrink: 0,
         maxWidth: 440, width: '100%', boxSizing: 'border-box', alignSelf: 'center',
       }}>
-        <button type="button" data-edit-home-cancel onClick={onClose} style={{ ...sm2Button('outline'), flex: 1 }}>
-          {tx('Cancelar', 'Cancel')}
-        </button>
-        <button type="button" data-edit-home-save onClick={() => (homeSkins ? onSave(draft, bgDraft, skinDraft === HOME_SKIN_PADRAO ? null : skinDraft) : onSave(draft, bgDraft))} disabled={!dirty} style={{ ...sm2Button('primary', !dirty), flex: 1 }}>
-          {tx('Salvar', 'Save')}
-        </button>
+        <div className="sm2-acoes">
+          <button type="button" data-edit-home-save onClick={() => (homeSkins ? onSave(draft, bgDraft, skinDraft === HOME_SKIN_PADRAO ? null : skinDraft) : onSave(draft, bgDraft))} disabled={!dirty} style={sm2Button('primary', !dirty)}>
+            {tx('Salvar', 'Save')}
+          </button>
+          <button type="button" data-edit-home-cancel onClick={onClose} style={sm2Button('outline')}>
+            {tx('Cancelar', 'Cancel')}
+          </button>
+        </div>
       </div>
 
       <ModalSheet open={pickingBg} moldura="dono" fundoVazio title={tx('Cenário', 'Scene')} onClose={() => setPickingBg(false)} language={language} sobreTelas>

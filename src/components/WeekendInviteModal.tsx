@@ -1,6 +1,6 @@
 /**
  * O CONVITE DO FIM DE SEMANA (`utils/weekendInvite.ts`): intersticial `weekendInvite` da fila central. Pop-up no centro, duas saídas
- * do MESMO tamanho lado a lado ("Agora não" sem culpa); sem X e sem Esc: as saídas SÃO os botões (voltar do Android não decide por ninguém).
+ * do MESMO tamanho empilhadas (D-87: "Sim" em cima) ("Agora não" sem culpa); sem X e sem Esc: as saídas SÃO os botões (voltar do Android não decide por ninguém).
  */
 import type { Language } from '../utils/i18n';
 import { useState } from 'react';
@@ -35,9 +35,9 @@ export function WeekendInviteModal({ language, onAccept, onDecline, mode = 'invi
             style={{ ...sm2Text, margin: 0, minHeight: 32, padding: '2px 10px', borderRadius: 999, cursor: 'pointer', border: '1px solid var(--sm2-primary-ink)', background: on ? 'var(--sm2-primary-ink)' : 'transparent', color: on ? 'var(--sm2-bg)' : 'var(--sm2-primary-ink)', fontWeight: 600 }}>{t}</button>;
         })}
       </div>
-      <div className="sm2-conta-two">
-        <button type="button" data-weekend-invite="decline" onClick={onDecline} style={sm2Button('outline')}>{copy.later}</button>
+      <div className="sm2-acoes">
         <button type="button" data-weekend-invite="accept" onClick={() => onAccept(pick)} style={sm2Button('primary')}>{copy.yes}</button>
+        <button type="button" data-weekend-invite="decline" onClick={onDecline} style={sm2Button('outline')}>{copy.later}</button>
       </div>
     </RitualDialog>
   );
