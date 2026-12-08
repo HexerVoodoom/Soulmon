@@ -824,7 +824,7 @@ describe('guard de asset — paleta (magenta/roxo da paleta antiga)', () => {
    * reabrir é um `import btn from '../assets/soulmon/ui/…'` num componente.
    */
   it('ZERO PNG: nenhuma arte de botão (ui/ ou buttons/) é importada por src/', () => {
-    const alvos = [...referenced].filter(f => /^soulmon\/(ui|buttons)\//.test(rel(f)) && rel(f) !== 'soulmon/ui/new-tag.png' && !/^soulmon\/ui\/btn-(especial(-press|-off)?|pv[ep](-press|-off)?|ranking(-press|-off)?|rift(-sec)?(-press|-off)?)\.webp$/.test(rel(f)) && !/^soulmon\/ui\/boss-battle-title(-pt)?\.png$/.test(rel(f)) && rel(f) !== 'soulmon/ui/carta-elemento.webp' && rel(f) !== 'soulmon/ui/cristal-chama.webp' && !/^soulmon\/ui\/moldura\/.+\.webp$/.test(rel(f)) && !/^soulmon\/ui\/files\/.+\.webp$/.test(rel(f)) && !/^soulmon\/ui\/hex-moldura\/.+\.webp$/.test(rel(f)) && !/^soulmon\/ui\/sm2\/.+\.webp$/.test(rel(f)) && !/^soulmon\/ui\/agenda\/caderno-(argola|gema|clipe)\.webp$/.test(rel(f)));
+    const alvos = [...referenced].filter(f => /^soulmon\/(ui|buttons)\//.test(rel(f)) && rel(f) !== 'soulmon/ui/new-tag.png' && !/^soulmon\/ui\/btn-(especial(-press|-off)?|pv[ep](-press|-off)?|ranking(-press|-off)?|rift(-sec)?(-press|-off)?)\.webp$/.test(rel(f)) && !/^soulmon\/ui\/boss-battle-title(-pt)?\.png$/.test(rel(f)) && rel(f) !== 'soulmon/ui/carta-elemento.webp' && rel(f) !== 'soulmon/ui/cristal-chama.webp' && !/^soulmon\/ui\/moldura\/.+\.webp$/.test(rel(f)) && !/^soulmon\/ui\/files\/.+\.webp$/.test(rel(f)) && !/^soulmon\/ui\/hex-moldura\/.+\.webp$/.test(rel(f)) && !/^soulmon\/ui\/sm2\/.+\.webp$/.test(rel(f)) && !/^soulmon\/ui\/agenda\/caderno-(capa|espiral)\.webp$/.test(rel(f)));
     expect(alvos.map(rel), 'arte de botão 9-slice de volta ao bundle — o kit é vetor').toEqual([]);
     // E as pastas não existem mais no repositório (foram para o arquivo de marca).
     // Única exceção (pedido do dono, 01/11/2026): o texto do selo NEW é imagem (`ui/new-tag.png`, `LibraryNewBadge`).
@@ -841,7 +841,7 @@ describe('guard de asset — paleta (magenta/roxo da paleta antiga)', () => {
     // Quinta exceção (pedido do dono, 18/11/2026): o BOTÃO ESPECIAL de compra (`ui/btn-especial{,-press,-off}.webp`, `.sm2-especial`, 3-slice dourado/turquesa).
     // Exceção (pedido do dono, 24/11/2026): as fatias `ui/moldura/npc-{topo,base,lado-e,lado-d}.webp` (moldura FINAL do dono dos modais de NPC/prédio, `.sm2-moldura-modal--dono`) são arte de MOLDURA aprovada, não botão.
     // Quarta exceção (17/11/2026, PR moldura de modais): as fatias WebP da moldura de modal/card (`ui/moldura/`) são arte de MOLDURA, não de botão.
-    // Exceção (DONO, 08/12/2026): `ui/agenda/caderno-{argola,gema,clipe}.webp` são ornamentos da folha de caderno do Planejar o dia, não botão.
+    // Exceção (DONO, 08/12/2026): `ui/agenda/caderno-{capa,espiral}.webp` são a capa e a espiral de caderno do Planejar o dia, não botão.
     expect(fs.existsSync(path.join(ASSETS, 'soulmon/buttons'))).toBe(false);
   });
 });

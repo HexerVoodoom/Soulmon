@@ -8118,6 +8118,34 @@ html:not([data-ui="minimal"]):is([data-theme="dark"], [data-home-skin]) [data-ho
 :root[data-home-skin] [data-home-scroll] .sm3-add > span { color: var(--hs-mais-cor, transparent); font-size: 22px; line-height: 28px; text-align: center; }
 :root[data-home-skin] .sm3-stats { color: var(--hs-ink); text-shadow: none; filter: none; }
 :root[data-home-skin] .sm3-dock .sm3-term { border: 0; border-radius: 0; background: var(--hs-barra-comando, none) center / 100% 100% no-repeat; color: var(--hs-accent); }
+/* Planejar o dia: caderno v2 (DONO 08/12, v2/CONCEITO.md). Tema único claro; capa de couro em 9-slice (fatias @3x medidas na arte: topo/base 216, lados 120). */
+.sm2-capa-veu { position: fixed; inset: 0; background: rgba(4, 18, 20, .55); display: flex; align-items: flex-end; justify-content: center; padding: 8px 4px calc(4px + env(safe-area-inset-bottom, 0px)); box-sizing: border-box; }
+.sm2-capa-veu[data-pop] { align-items: center; padding: 16px 12px; background: rgba(4, 18, 20, .6); }
+.sm2-capa { width: 100%; max-width: 480px; height: 100%; max-height: 900px; box-sizing: border-box; display: flex; flex-direction: column; isolation: isolate; padding: 8px 14px 10px;
+  border: 0 solid transparent; border-image-slice: 216 120 fill; border-image-width: 72px 40px; border-image-repeat: stretch; image-rendering: pixelated; }
+.sm2-capa-veu[data-pop] .sm2-capa { max-width: 336px; height: auto; max-height: 88dvh; }
+.sm2-capa-topo { flex: none; height: 52px; display: flex; align-items: center; gap: 8px; padding: 0 8px; }
+.sm2-capa-bt { width: 44px; height: 44px; flex: none; border-radius: 50%; display: grid; place-items: center; cursor: pointer; color: #E9F5F2; border: 0;
+  background: radial-gradient(circle at 40% 35%, #1f8f86, #0B4F4A); box-shadow: 0 0 0 3px #B0722F, 0 0 0 4px #7A4A1C, 0 2px 4px rgba(0, 0, 0, .5); }
+.sm2-capa-titulo { flex: 1; min-width: 0; margin: 0; text-align: center; font: 600 20px/1.2 var(--sm2-font-display); letter-spacing: .03em; color: #F3DDB5; text-shadow: 0 1px 0 #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sm2-capa-veu[data-pop] .sm2-capa-titulo { font-size: 17px; }
+/* (i) com alvo de toque 44 (crítico). */
+.sm2-capa-info { width: 44px; height: 44px; flex: none; display: grid; place-items: center; color: #F3DDB5; }
+.sm2-capa-info button { min-width: 44px; min-height: 44px; color: inherit !important; opacity: 1 !important; }
+.sm2-capa-folha { flex: 1; min-height: 0; position: relative; margin-top: 12px; display: flex; flex-direction: column; border-radius: 4px; box-shadow: 0 1px 0 rgba(255, 255, 255, .3), 0 3px 8px rgba(0, 0, 0, .35); }
+.sm2-capa-espiral { position: absolute; left: 4px; right: 4px; top: -12px; height: 24px; z-index: 5; background: center / 100% 100% no-repeat; image-rendering: pixelated; pointer-events: none; }
+.sm2-capa-furos { flex: none; height: 14px; background: radial-gradient(circle 2.5px at 7px 7px, #5a4630 2px, transparent 2.6px) 4px 0 / 14px 14px repeat-x; }
+.sm2-capa-rola { flex: 1; min-height: 0; overflow-y: auto; }
+.sm2-capa-pe { flex: none; padding: 12px 20px 4px; --sm2-ink: #F3E9D6; --sm2-muted: #D9CBB0; --sm2-danger-ink: #FFA08C; color: var(--sm2-ink); }
+.sm2-caderno { --cad-papel: #EFE6D2; --cad-pauta: #C9BFA6; --cad-meia: #DAD0B8; --cad-margem: color-mix(in srgb, #B0722F 55%, transparent);
+  --sm2-ink: #2B2118; --sm2-muted: #6A5A47; --sm2-surface: var(--cad-papel); --sm2-surface-2: #F6F0E2; --sm2-line: #A89A80; --sm2-primary-ink: #0B6F68; --sm2-gold-ink: #8A5A2B;
+  background-color: var(--cad-papel); color: var(--sm2-ink); color-scheme: light; }
+.sm2-caderno input::placeholder { color: #9A8A72; opacity: 1; }
+.sm2-caderno .sm2-agenda-hora { background: linear-gradient(90deg, var(--cad-meia) 50%, transparent 0) 58px 32px / 8px 1px repeat-x; }
+.sm2-caderno-margem { border-left: 1px solid var(--cad-margem); border-right: 1px solid var(--cad-margem); box-sizing: border-box; }
+.sm2-caderno-ficha { padding: 8px 14px 12px; background-image: linear-gradient(transparent 31px, var(--cad-meia) 31px); background-size: 100% 32px; }
+.sm2-caderno-ficha label, .sm2-caderno-ficha [data-quando-titulo] { background-color: var(--cad-papel); }
+
 /* MODAL DE RESULTADO DE FORJA (23/11/2026): arte + nome + efeito no popup central; largura vem do `ModalSheet` (<= 328px), nada fixo aqui. */
 .sm2-forja-resultado { display: grid; justify-items: center; gap: var(--sm2-space-2); text-align: center; padding: var(--sm2-space-2) 0; }
 .sm2-forja-resultado-arte { display: inline-flex; align-items: center; justify-content: center; min-width: 56px; min-height: 56px; }
@@ -8369,10 +8397,3 @@ html[data-ui="minimal"] :is(.sm2-corner-link [data-corner-map-icon] > *, [data-m
 /* Planejar o dia (PD-5): a hora clareia enquanto o dedo está nela; abre só ao soltar (AgendaSheet). */
 .sm2-agenda-hora:active { background: color-mix(in srgb, var(--sm2-primary-ink) 14%, var(--sm2-surface)) !important; }
 
-/* Planejar o dia: folha de caderno (conceito 08/12, CONCEITO.md). Papel, pauta e margem dupla só em CSS. */
-.sm2-caderno { --cad-papel: #FBF6EA; --cad-pauta: #BFD3E0; --cad-margem: color-mix(in srgb, var(--sm2-viewport-ring) 55%, transparent); background-color: var(--cad-papel); color: var(--sm2-ink); }
-.sm2-caderno[data-theme="dark"] { --cad-papel: #10292A; --cad-pauta: #2A4D4A; --cad-margem: color-mix(in srgb, var(--sm2-viewport-ring) 80%, transparent); }
-.sm2-caderno .sm2-agenda-hora { background: linear-gradient(90deg, var(--cad-pauta) 50%, transparent 0) 0 32px / 8px 1px repeat-x; }
-.sm2-caderno-margem { border-left: 1px solid var(--cad-margem); border-right: 1px solid var(--cad-margem); box-sizing: border-box; }
-.sm2-caderno-ficha { padding: 8px 10px 6px; border: 1px solid var(--cad-margem); border-radius: 12px; background-image: linear-gradient(transparent 31px, var(--cad-pauta) 31px); background-size: 100% 32px; }
-.sm2-caderno-ficha label, .sm2-caderno-ficha [data-quando-titulo] { background-color: var(--cad-papel); }
