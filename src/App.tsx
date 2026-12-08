@@ -55,7 +55,7 @@ import type { BuildingId } from './utils/gates';
 import { AreaTopBar } from './components/nav/AreaTopBar';
 import { ProfileAvatarButton } from './components/perfil/ProfileAvatarButton';
 import { readyFor } from './utils/presentationQueue';
-import { markCoachSeen, marcarTutorialNestaAbertura } from './utils/coachSeen';
+import { markCoachSeen, marcarSeTutorial, marcarTutorialNestaAbertura } from './utils/coachSeen';
 import { HOME_COACH_KEY, SKIN_COACH_KEY, ensureMeetTask, homeCoachEvent, homeCoachNext, isMeetTask, meetTask, shouldStartHomeCoach, shouldStartSkinCoach, startHomeCoach, type HomeCoachEvent, type HomeCoachState } from './utils/homeCoach';
 import { evolutionStatsDelta, type EvoStatsDelta } from './utils/evolutionStatsDelta';
 import {
@@ -2769,7 +2769,7 @@ export default function App() {
     }),
     // ao MOSTRAR: grava o "visto" (a fila chama uma vez por entrada na tela)
     onShow: id => {
-      if (id === 'welcomeTour' || id === 'homeCoach' || id === 'mapTutorial') marcarTutorialNestaAbertura();
+      marcarSeTutorial(id);
       if (id === 'levelUp' && levelUpEvent) {
         setLevelUpShown(levelUpEvent);
         handleLevelUpDone(levelUpEvent.to);

@@ -64,3 +64,16 @@ describe('um tutorial por abertura', () => {
     expect(h2.shouldStartSkinCoach(p)).toBe(true);
   });
 });
+
+describe('intro de prédio conta como tutorial', () => {
+  it('areaIntro nesta abertura → skin não aparece; item comum não conta', async () => {
+    const p = { coachSeen: [], firstDayIsToday: false, temRosa: true, skinAtual: undefined };
+    vi.resetModules();
+    const a = await import('../../utils/coachSeen');
+    const h = await import('../../utils/homeCoach');
+    a.marcarSeTutorial('levelUp');
+    expect(h.shouldStartSkinCoach(p)).toBe(true);
+    a.marcarSeTutorial('areaIntro');
+    expect(h.shouldStartSkinCoach(p)).toBe(false);
+  });
+});
