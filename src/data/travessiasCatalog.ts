@@ -11,9 +11,9 @@
  * 1. Desafio = UM ato qualitativo fora do cotidiano (primeira vez, lugar novo,
  *    contato, experimentar uma vez o próximo nível de um hábito). Nunca
  *    quantidade, sequência de dias, prazo.
- * 2. A barra sobe por AMPLITUDE: as 7 áreas se espalham 3 vezes cada pelas 7
+ * 2. A barra sobe por AMPLITUDE: as 7 áreas se espalham 5 vezes cada pelas 7
  *    regiões; nenhuma região é maior, mais difícil ou prêmio (bíblia §7.2).
- * 3. Os 3 desafios de uma região são de áreas diferentes, e cada região tem ao
+ * 3. Os 5 desafios de uma região (D-86) são de áreas diferentes, e cada região tem ao
  *    menos uma opção solitária (no máximo UM desafio `social` por região).
  * 4. Versão pequena: ato na vida real, ≤ 10 min, em casa, sem gasto. A do
  *    desafio social NUNCA envolve contato (psicologia R-5).
@@ -115,6 +115,20 @@ export const REGIONS: readonly Region[] = [
         smallEn: '5 minutes reading about something that grows near where you live.',
         smallPt: '5 minutos lendo sobre algo que cresce perto de onde você mora.',
       },
+      {
+        id: 'trv-c-floresta-4', area: 'social', minAge: 13,
+        textEn: 'Asking someone close to you, at home or by message, where a name came from: theirs, a pet’s, a street’s.',
+        textPt: 'Perguntar a alguém próximo, em casa ou por mensagem, de onde veio um nome: o dele, o de um bicho, o de uma rua.',
+        smallEn: '5 minutes writing down where you think your own name came from.',
+        smallPt: '5 minutos escrevendo de onde você acha que veio o seu próprio nome.',
+      },
+      {
+        id: 'trv-c-floresta-5', area: 'habito', minAge: 13,
+        textEn: 'Doing one of your habits once with your other hand, or in the opposite order from usual.',
+        textPt: 'Fazer um dos seus hábitos uma vez com a outra mão, ou na ordem contrária à de sempre.',
+        smallEn: '5 minutes doing one small everyday thing with your other hand.',
+        smallPt: '5 minutos fazendo uma coisinha do dia a dia com a outra mão.',
+      },
     ],
     arrival: {
       id: 'trv-floresta-chegada', emoji: '🌲',
@@ -185,6 +199,20 @@ export const REGIONS: readonly Region[] = [
         smallEn: 'Tasting a combination you have never tried, with something from your kitchen.',
         smallPt: 'Provar uma combinação que você nunca experimentou, com algo da sua cozinha.',
       },
+      {
+        id: 'trv-c-oceano-4', area: 'corpo', minAge: 13,
+        textEn: 'Walking barefoot for a while, somewhere safe, on a ground your feet never feel: grass, sand, a cold floor.',
+        textPt: 'Andar descalço um tempo, num lugar seguro, num chão que seus pés nunca sentem: grama, areia, piso frio.',
+        smallEn: '5 minutes barefoot at home, paying attention to what the floor feels like.',
+        smallPt: '5 minutos descalço em casa, prestando atenção em como é o chão.',
+      },
+      {
+        id: 'trv-c-oceano-5', area: 'aprender', minAge: 13,
+        textEn: 'Learning a few words of a language you have never studied, enough to say good morning and thank you.',
+        textPt: 'Aprender umas palavras de uma língua que você nunca estudou, o bastante para dizer bom dia e obrigado.',
+        smallEn: '5 minutes listening to a language you do not speak and guessing what it says.',
+        smallPt: '5 minutos ouvindo uma língua que você não fala e adivinhando o que ela diz.',
+      },
     ],
     arrival: {
       id: 'trv-oceano-chegada', emoji: '🌊',
@@ -247,6 +275,20 @@ export const REGIONS: readonly Region[] = [
         textPt: 'Passar um bom tempo sem tela, num lugar de que você gosta.',
         smallEn: '5 minutes without a screen, looking at the sky or out of a window.',
         smallPt: '5 minutos sem tela, olhando o céu ou uma janela.',
+      },
+      {
+        id: 'trv-c-deserto-4', area: 'social', minAge: 13,
+        textEn: 'Telling someone close to you, in person or by message, one specific thing they did that stayed with you.',
+        textPt: 'Contar a alguém próximo, pessoalmente ou por mensagem, uma coisa que ele fez e que ficou com você.',
+        smallEn: '5 minutes writing down, just for you, something someone did that stayed with you.',
+        smallPt: '5 minutos escrevendo, só para você, algo que alguém fez e que ficou com você.',
+      },
+      {
+        id: 'trv-c-deserto-5', area: 'criar', minAge: 13,
+        textEn: 'Writing a short poem about the most boring object in the room.',
+        textPt: 'Escrever um poema curto sobre o objeto mais sem graça do cômodo.',
+        smallEn: '5 minutes describing one ordinary object as if it were treasure.',
+        smallPt: '5 minutos descrevendo um objeto comum como se fosse um tesouro.',
       },
       {
         id: 'trv-c-deserto-3', area: 'habito', minAge: 13,
@@ -325,6 +367,20 @@ export const REGIONS: readonly Region[] = [
         smallEn: 'Writing down, just for yourself, something you would like to learn from someone.',
         smallPt: 'Anotar, só para você, algo que gostaria de aprender com alguém.',
       },
+      {
+        id: 'trv-c-picos-4', area: 'mente', minAge: 13,
+        textEn: 'Eating one meal slowly and in silence, as if you were tasting each thing for the first time.',
+        textPt: 'Comer uma refeição devagar e em silêncio, como se provasse cada coisa pela primeira vez.',
+        smallEn: '5 minutes eating one single thing very slowly.',
+        smallPt: '5 minutos comendo uma coisa só, bem devagar.',
+      },
+      {
+        id: 'trv-c-picos-5', area: 'habito', minAge: 13,
+        textEn: 'Explaining one of your habits to someone close to you, at home or by message, the way you would teach it.',
+        textPt: 'Explicar um dos seus hábitos a alguém próximo, em casa ou por mensagem, do jeito que você ensinaria.',
+        smallEn: '5 minutes writing how you would explain one of your habits.',
+        smallPt: '5 minutos escrevendo como você explicaria um dos seus hábitos.',
+      },
     ],
     arrival: {
       id: 'trv-picos-chegada', emoji: '🏔️',
@@ -387,6 +443,20 @@ export const REGIONS: readonly Region[] = [
         textPt: 'Fazer brotar alguma coisa de uma semente ou de uma sobra da sua cozinha.',
         smallEn: 'Putting a bean or a kitchen scrap in a little water to see what happens.',
         smallPt: 'Pôr um feijão ou uma sobra da cozinha num pouco de água para ver o que acontece.',
+      },
+      {
+        id: 'trv-c-pantano-4', area: 'corpo', minAge: 13,
+        textEn: 'Standing on one foot, near a wall, while doing something ordinary like brushing your teeth, and switching sides halfway.',
+        textPt: 'Ficar num pé só, perto de uma parede, enquanto faz uma coisa comum como escovar os dentes, e trocar de lado no meio.',
+        smallEn: '5 minutes standing on one foot near a wall, then the other.',
+        smallPt: '5 minutos num pé só perto de uma parede, depois no outro.',
+      },
+      {
+        id: 'trv-c-pantano-5', area: 'mente', minAge: 13,
+        textEn: 'Writing down, without stopping, every sound you can hear for a while, then reading the list back.',
+        textPt: 'Anotar, sem parar, cada som que você consegue ouvir por um tempo, e depois reler a lista.',
+        smallEn: '5 minutes with your eyes closed, picking out the sounds around you.',
+        smallPt: '5 minutos de olhos fechados, separando os sons à sua volta.',
       },
       {
         id: 'trv-c-pantano-3', area: 'habito', minAge: 13,
@@ -465,6 +535,20 @@ export const REGIONS: readonly Region[] = [
         smallEn: 'Choosing, just for yourself, the memory you would send them.',
         smallPt: 'Escolher, só para você, a lembrança que mandaria para essa pessoa.',
       },
+      {
+        id: 'trv-c-cavernas-4', area: 'casa', minAge: 13,
+        textEn: 'Fixing something at home you keep stepping around: a loose button, a wobbly chair, a stuck drawer.',
+        textPt: 'Consertar em casa aquela coisa que você vive contornando: um botão solto, uma cadeira bamba, uma gaveta emperrada.',
+        smallEn: '5 minutes fixing the smallest broken thing in sight.',
+        smallPt: '5 minutos consertando a menor coisa quebrada que estiver à vista.',
+      },
+      {
+        id: 'trv-c-cavernas-5', area: 'aprender', minAge: 13,
+        textEn: 'Learning the names of the clouds and finding out which ones are in the sky today.',
+        textPt: 'Aprender os nomes das nuvens e descobrir quais estão no céu hoje.',
+        smallEn: '5 minutes reading about one kind of cloud, from a window.',
+        smallPt: '5 minutos lendo sobre um tipo de nuvem, da janela.',
+      },
     ],
     arrival: {
       id: 'trv-cavernas-chegada', emoji: '🕯️',
@@ -527,6 +611,20 @@ export const REGIONS: readonly Region[] = [
         textPt: 'Visitar, de dia, um lugar público antigo perto de você onde nunca entrou, como uma biblioteca, um museu gratuito ou uma praça antiga, sozinho ou com alguém.',
         smallEn: '5 minutes of slow stretching, holding each position still for a moment.',
         smallPt: '5 minutos de alongamento lento, parando um instante em cada posição.',
+      },
+      {
+        id: 'trv-c-gelo-4', area: 'casa', minAge: 13,
+        textEn: 'Cleaning something at home that everyone forgets exists: behind a door, under a sofa, the back of a shelf.',
+        textPt: 'Limpar em casa algo que todo mundo esquece que existe: atrás de uma porta, embaixo do sofá, o fundo de uma prateleira.',
+        smallEn: '5 minutes cleaning the one spot nobody ever looks at.',
+        smallPt: '5 minutos limpando o cantinho para onde ninguém olha.',
+      },
+      {
+        id: 'trv-c-gelo-5', area: 'criar', minAge: 13,
+        textEn: 'Writing a letter to yourself, to open a long time from now.',
+        textPt: 'Escrever uma carta para você mesmo, para abrir daqui a muito tempo.',
+        smallEn: '5 minutes writing a few questions for the person you will be.',
+        smallPt: '5 minutos escrevendo umas perguntas para quem você vai ser.',
       },
       {
         id: 'trv-c-gelo-3', area: 'habito', minAge: 13,
