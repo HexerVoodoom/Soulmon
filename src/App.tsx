@@ -7407,7 +7407,7 @@ export default function App() {
   }, [cadernoGuardado]);
   /* ── PLANEJAR O DIA (06/12/2026, `utils/agendaSave.ts`): a grade do dia e o hábito que a abre ─────────────────────────────────────
      As atividades da grade são separadas de hábitos/tarefas (sem check, sem pontos). O hábito "Planejar o dia" abre a grade e conta como
-     feito 1×/dia quando a pessoa confirma ("Plano ok") ou ajusta algo: o gatilho `agenda` do check automático (mesmo pagamento do toque
+     feito 1×/dia quando a pessoa confirma ("Plano ok"; criar/apagar não marca, PD-9): o gatilho `agenda` do check automático (mesmo pagamento do toque
      manual, sem bônus). Adoção padrão UMA vez por conta (`agendaSeeded`): removido, nunca volta; aviso único, remoção em 1 toque. */
   const [agendaOpen, setAgendaOpen] = useState(false);
   const handleAgenda = useCallback((f: (a: AgendaState) => AgendaState) => {

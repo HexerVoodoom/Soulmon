@@ -14,7 +14,7 @@ import { formatHHMM, parseHHMM } from '../../functions/api/_mealRhythm.js';
  *
  * As atividades daqui são SEPARADAS de hábitos e tarefas: sem check, sem pontos, sem "feito". Sobreposição é livre (blocos lado a
  * lado). O plano de hoje é calculado das atividades (`agendaDoDia`) e aparece pronto. O hábito "Planejar o dia" é o único que
- * pontua: `onConfirm` é chamado em "Plano ok" e em qualquer ajuste (criar/editar/apagar); o pai o marca no máximo 1×/dia.
+ * pontua: `onConfirm` só em "Plano ok" (PD-9: marcar ao criar/apagar abria o check automático sem desfazer no meio do formulário).
  * Sensível (como o Caderno): o nome da atividade nunca sai daqui para IA/telemetria. Apresentacional: quem grava é o pai.
  */
 const ROW_H = AGENDA_ROW_H;
@@ -33,7 +33,7 @@ export function AgendaSheet({ language, todayIso, agenda, onChange, onConfirm, o
   todayIso: string;
   agenda: AgendaState;
   onChange: (f: (a: AgendaState) => AgendaState) => void;
-  /** "Plano ok" ou qualquer ajuste: o pai conta o hábito do dia (idempotente). */
+  /** "Plano ok": o pai conta o hábito do dia (idempotente). */
   onConfirm: () => void;
   onClose: () => void;
 }) {
@@ -60,13 +60,11 @@ export function AgendaSheet({ language, todayIso, agenda, onChange, onConfirm, o
     const item: AgendaItem = { id: draft.id, name: draft.name.trim(), category: draft.category, start: draft.start, end: draft.end, repeat: draft.weekly ? draft.days : 'once', ...(draft.weekly ? {} : { day: todayIso }) };
     onChange(a => splitCrossMidnight(item).reduce(upsertItem, a));
     setDraft(null);
-    onConfirm();
   };
   const apagar = (modo: 'hoje' | 'sempre') => {
     if (!draft) return;
     onChange(a => (modo === 'hoje' ? skipOn(a, draft.id, todayIso) : removeItem(a, draft.id)));
     setDraft(null); setApagando(false);
-    onConfirm();
   };
   const fechaForm = () => { setDraft(null); setApagando(false); };
 
