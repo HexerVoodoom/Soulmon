@@ -89,7 +89,7 @@ export function DayGoalsModal({ candidates, language, initiallyPicked = [], init
     endCoach(); // só um soltar VÁLIDO encerra o tutorial
     setMarks(m => withMark(m, k, id));
   };
-  const { drag, begin, suppressClick } = useMarkDrag(place);
+  const { drag, begin, suppressClick } = useMarkDrag(place, coachActive);
   const confirm = async () => {
     const chosen = suggestions.filter(i => picked.has(`sug:${i.id}`));
     const created = chosen.length > 0 && onAcceptSuggestions ? await onAcceptSuggestions([...chosen]) : [];
