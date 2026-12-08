@@ -461,20 +461,26 @@ object WidgetRenderer {
 
     private fun renderVpetLike(context: Context, mgr: AppWidgetManager, appWidgetId: Int, geo: WidgetVpet.Layout, layoutId: Int) {
         val views = RemoteViews(context.packageName, layoutId)
-        val bmp = vpetBitmap(context, geo)
-        if (bmp != null) views.setImageViewBitmap(R.id.widget_vpet, bmp)
-        else views.setImageViewResource(R.id.widget_vpet, vpetCasing(context, prefsOf(context).getString("vpet_frame", "")).res)
+        setVpet(views, vpetBitmaps(context, geo), vpetCasing(context, prefsOf(context).getString("vpet_frame", "")).res)
         attachClick(context, views)
         mgr.updateAppWidget(appWidgetId, views)
+    }
+
+    /** Os quadros nos 2 ImageViews do ViewFlipper; sem memória, a moldura [fallbackRes] parada nos dois. */
+    private fun setVpet(views: RemoteViews, frames: List<Bitmap>?, fallbackRes: Int) {
+        for ((i, id) in intArrayOf(R.id.widget_vpet, R.id.widget_vpet_2).withIndex()) {
+            if (frames != null) views.setImageViewBitmap(id, frames[i]) else views.setImageViewResource(id, fallbackRes)
+        }
     }
 
     private fun prefsOf(context: Context) = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
     /**
-     * O bitmap do V-Pet (casco + LCD + Soulmon + fala + ícones de estado) para a geometria [geo]; `null` sem memória.
+     * Os 2 quadros do V-Pet (casco + LCD + Soulmon + fala + ícones de estado; o 2º com o Soulmon respirando, D-47) para a
+     * geometria [geo], um para cada ImageView do ViewFlipper; `null` sem memória.
      * Usado pelo Cage, pelo Companheiro e pelo topo do widget grande da Home ([renderHome], com o casco PADRÃO).
      */
-    private fun vpetBitmap(context: Context, geo: WidgetVpet.Layout, defaultCasing: Boolean = false): Bitmap? {
+    private fun vpetBitmaps(context: Context, geo: WidgetVpet.Layout, defaultCasing: Boolean = false): List<Bitmap>? {
         val prefs = prefsOf(context)
         val spriteId = resolveSprite(
             context,
@@ -497,7 +503,8 @@ object WidgetRenderer {
         val bgName = WidgetVpet.bgDrawableName(prefs.getString("vpet_bg", ""))
         val bgRes = if (bgName != null) context.resources.getIdentifier(bgName, "drawable", context.packageName) else 0
         return try {
-            drawVpet(context, geo, spriteId, adaptiveLine(context), food, energy, poop, casing, sleeping, bgRes)
+            val line = adaptiveLine(context)
+            List(2) { drawVpet(context, geo, spriteId, line, food, energy, poop, casing, sleeping, bgRes, it) }
         } catch (e: OutOfMemoryError) {
             null
         }
@@ -520,12 +527,12 @@ object WidgetRenderer {
         val fresh = WidgetHomeTasks.isFresh(System.currentTimeMillis(), if (prefs.contains("day_ends_at")) prefs.getLong("day_ends_at", 0L) else null)
         val empty = context.getString(if (fresh) R.string.widget_home_empty_today else R.string.widget_home_empty_stale)
         val title = WidgetHomeLayout.textSpec(options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH)).titleSp
-        val top = vpetBitmap(context, WidgetVpet.CAGE, defaultCasing = true)
+        val top = vpetBitmaps(context, WidgetVpet.CAGE, defaultCasing = true)
 
         fun build(withPet: Boolean): RemoteViews {
             val views = RemoteViews(context.packageName, if (withPet) R.layout.widget_soulmon_home else R.layout.widget_soulmon_home_compact)
             if (withPet) {
-                if (top != null) views.setImageViewBitmap(R.id.widget_vpet, top) else views.setImageViewResource(R.id.widget_vpet, R.drawable.vpet_moldura)
+                setVpet(views, top, R.drawable.vpet_moldura)
             }
             views.setTextViewText(R.id.widget_home_title, petName)
             views.setTextViewTextSize(R.id.widget_home_title, TypedValue.COMPLEX_UNIT_SP, title)
@@ -620,7 +627,7 @@ object WidgetRenderer {
     private fun drawVpet(
         context: Context, geo: WidgetVpet.Layout, spriteId: Int, line: String,
         food: WidgetVpet.FoodTier, energy: WidgetVpet.EnergyLevel, poop: Boolean, casing: Casing,
-        sleeping: Boolean, bgRes: Int,
+        sleeping: Boolean, bgRes: Int, frame: Int,
     ): Bitmap {
         val raw = BitmapFactory.Options().apply { inScaled = false }
         val out = Bitmap.createBitmap(geo.w, geo.h, Bitmap.Config.ARGB_8888)
@@ -659,12 +666,9 @@ object WidgetRenderer {
         // dark/dim when awake, lit (warm glow) while asleep. Drawn text, no asset needed. In the Cage they go UNDER the casing,
         // in the Companion they stand out in front of it.
         fun creature() {
-            val sp = geo.sprite
-            val side = minOf(sp.w, sp.h)
-            val sx = sp.l + (sp.w - side) / 2
-            val sy = sp.b - side
+            val box = WidgetVpet.creatureBox(geo, frame)
             (WidgetOwnSprite.load(context, 256) ?: BitmapFactory.decodeResource(context.resources, spriteId, raw))?.let {
-                c.drawBitmap(it, null, Rect(sx, sy, sx + side, sy + side), crisp)
+                c.drawBitmap(it, null, Rect(box.l, box.t, box.r, box.b), crisp)
                 it.recycle()
             }
             val zb = geo.sleepZ

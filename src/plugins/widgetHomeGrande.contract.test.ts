@@ -29,7 +29,7 @@ describe('widget grande da Home (nativo)', () => {
   });
 
   it('moldura = casco V-Pet PADRÃO, sem variante por elemento', () => {
-    expect(renderer).toMatch(/vpetBitmap\(context, WidgetVpet\.CAGE, defaultCasing = true\)/);
+    expect(renderer).toMatch(/vpetBitmaps\(context, WidgetVpet\.CAGE, defaultCasing = true\)/);
     expect(layout).toMatch(/@drawable\/vpet_moldura/);
   });
 
