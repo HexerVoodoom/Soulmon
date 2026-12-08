@@ -33,7 +33,7 @@ export function FeiraMisterio({ language, resumo, ocupado, onAbrir, feito = fals
         {feiraText(language, resumo.state === 'boss' ? 'room.boss.go' : 'room.challenge')}
       </button>}
       {/* D-50 (dono, 07/12/2026): chefe enfrentado hoje → o botão fica, inativo, com "volte amanhã"; na virada do dia `feito` cai e ele volta ativo. */}
-      {feito && resumo.state === 'boss' && <button type="button" data-feira-misterio-amanha disabled aria-disabled style={{ ...sm2Button('primary', true, 'sm', { wide: true }), width: '100%' }}>
+      {feito && resumo.state === 'boss' && <button type="button" data-feira-misterio-amanha disabled style={{ ...sm2Button('primary', true, 'sm', { wide: true }), width: '100%' }}>
         {feiraText(language, 'room.boss.amanha')}
       </button>}
     </div>
