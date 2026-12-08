@@ -74,7 +74,7 @@ import {
 import { diaBrasilia } from './_earlyAccess.js';
 import { natalAtivo } from './_natal.js';
 import { convitePainel, usarConvite } from './_natalConvite.js';
-import { painelIndicacao, usarCodigo } from './_indicacao.js';
+import { painelIndicacao, usarCodigo, criarCodigosCriador, relatorioCriador } from './_indicacao.js';
 import { ipHash } from './_ipHash.js';
 import { duelSide, maxLevelFor, simulateDuel, DUEL_PENDING_MS, DUEL_SAVE_MAX_CHARS } from './_duel.js';
 import { HONRA_PONTOS_VITORIA, HONRA_PONTOS_DEFESA, ganhoDePontos, ganhoPorRank } from './_honra.js';
@@ -1740,10 +1740,18 @@ async function handleCommunity(context) {
   if (action === 'indicacaoUsar' && method === 'POST') {
     const denied = await denyUnlessOwner(id);
     if (denied) return denied;
-    const r = await usarCodigo(env, id, body.code, await ipHash(env, request));
+    const r = await usarCodigo(env, id, body.code, await ipHash(env, request), undefined,
+      () => authorizeSaveAccess(request, env, id).then((a) => (a.ok ? { email: a.email, provider: a.provider } : {})));
     if (!r.ok) return json({ error: r.reason }, r.status);
     const { ok: _ok, ...resto } = r;
     return json({ ok: true, ...resto });
+  }
+  // Códigos de criador (D-102): criar em lote e relatório de usos; só admin (`scripts/codigos-criador.mjs`).
+  if ((action === 'criadorCriar' || action === 'criadorRelatorio') && method === 'POST') {
+    if (!env.SEASON_ADMIN_KEY || !secretEquals(body.adminKey, env.SEASON_ADMIN_KEY)) return json({ error: 'unauthorized' }, 401);
+    if (action === 'criadorRelatorio') return json({ ok: true, codigos: await relatorioCriador(env) });
+    if (!Array.isArray(body.codigos) || body.codigos.length === 0 || body.codigos.length > 200) return json({ error: 'invalid codigos' }, 400);
+    return json({ ok: true, ...(await criarCodigosCriador(env, body.codigos)) });
   }
   if (action === 'mailSend' && method === 'POST') {
     if (!env.SEASON_ADMIN_KEY || !secretEquals(body.adminKey, env.SEASON_ADMIN_KEY)) return json({ error: 'unauthorized' }, 401);

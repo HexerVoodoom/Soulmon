@@ -1477,13 +1477,17 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
     setCodigoAviso('');
     try {
       const r = await usarIndicacao(await emailToSaveId(authEmail ?? ''), codigoInd);
-      setCodigoAceito(r.promo
+      setCodigoAceito(r.criador
+        ? tx('Código de {nome} aceito! A geração do seu Rookie é por nossa conta.', 'Code from {nome} accepted! Your Rookie generation is on us.').replace('{nome}', r.nome || tx('criador', 'creator'))
+        : r.promo
         ? tx('Código SOULMON aceito! Um Glitchtama chegou na sua caixa de cartas.', 'SOULMON code accepted! A Glitchtama is waiting in your mailbox.')
         : tx('{nome} foi adicionado à sua lista de amigos. Um Glitchtama chegou na sua caixa de cartas.',
           '{nome} was added to your friends list. A Glitchtama is waiting in your mailbox.').replace('{nome}', r.nome || tx('Seu amigo', 'Your friend')));
     } catch (e) {
       const m = String((e as Error)?.message ?? e);
       setCodigoAviso(/already-used/.test(m) ? tx('Você já usou um código.', 'You already used a code.')
+        : /exhausted/.test(m) ? tx('Esse código já foi usado o máximo de vezes.', 'That code has reached its use limit.')
+        : /not-eligible/.test(m) ? tx('Você já tem o Rookie liberado, então esse código não muda nada.', 'Your Rookie is already unlocked, so this code adds nothing.')
         : /expired/.test(m) ? tx('Esse código promocional valia só no Early Access.', 'That promo code was only valid during Early Access.')
           : /same-network/.test(m) ? tx('Esse código não vale nesta rede (mesma conexão de quem indicou).', 'That code does not work on this network (same connection as the referrer).')
           : /self|cycle|not-allowed/.test(m) ? tx('Esse código não vale para você.', 'That code does not work for you.')
@@ -2059,7 +2063,7 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
               </div>
             ) : (
               <form onSubmit={e => { e.preventDefault(); void inserirCodigo(); }}>
-                <Field id="onb-codigo" type="text" value={codigoInd} autoFocus maxLength={16}
+                <Field id="onb-codigo" type="text" value={codigoInd} autoFocus maxLength={40}
                   aria-label={tx('Código', 'Code')} placeholder={tx('Cole o código aqui', 'Paste the code here')}
                   enterKeyHint="go" aria-invalid={codigoAviso ? true : undefined} aria-describedby={codigoAviso ? 'onb-codigo-erro' : undefined}
                   onChange={e => { setCodigoInd(e.target.value); setCodigoAviso(''); }} />

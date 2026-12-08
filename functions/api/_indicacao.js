@@ -11,6 +11,13 @@
  * Antifraude: 1 código por conta (indicação OU promocional); nunca a si mesmo nem em ciclo; simulado e admin nunca contam; o IP do
  * convidado não pode ser o do indicador nem o de outro indicado dele (hash, `_ipHash.js`; sem `IP_HASH_SALT` a indicação é recusada);
  * no máximo 3 códigos por IP por dia.
+ *
+ * CÓDIGO DE CRIADOR (D-102, dono, 08/12/2026): `SOULMON-<CANAL>` (normalizado sem hífen), criado em lote pelo admin
+ * (`criarCodigosCriador`). Vale `CRIADOR_LIMITE` usos, contados no D1 (`criador:<HMAC do e-mail>`, save_id = `criador:<CÓDIGO>`):
+ * a PK por e-mail impede a mesma pessoa de usar dois códigos, mesmo recriando a conta. Prêmio: vaga do Rookie grátis
+ * (`freeslot:<HMAC>` com save_id `criador`), fora do teto `FREE_ROOKIE_SLOTS`. Quem não aproveitaria o prêmio (pagante, já
+ * tem vaga ou rookie grátis) é recusado SEM gastar uso. Força bruta: `CRIADOR_TENTATIVAS` tentativas por IP por dia,
+ * contadas antes da busca (inválidas também); sem IP não há código de criador.
  */
 import { kvOrThrow } from './_kv.js';
 import { enqueueMail } from './_mensageiro.js';
@@ -19,13 +26,20 @@ import { ligarAmizade } from './_amigos.js';
 import { isSimuladoId } from './_simulados.js';
 import { adminSaveIdsSeguro } from './_rankAdmin.js';
 import { EA_FIM_MS, diaBrasilia } from './_earlyAccess.js';
-import { readEntitlement, writeEntitlement, comTravaDoEnt } from './_entitlements.js';
+import { readEntitlement, writeEntitlement, comTravaDoEnt, requirePaidTier, ehViolacaoDeChave } from './_entitlements.js';
 import { normalizarCodigo } from './_natalConvite.js';
+import { CRIADOR, emailHmac, podeGanharVaga } from './_freeSlot.js';
+import { FREEGEN_MAX_TENTATIVAS, freeTryRow } from './_freeGen.js';
 
 export const INDICA_BITS = 100;
 export const INDICA_META = 5;
 export const PROMO_CODIGO = 'SOULMON';
 const POR_IP_DIA = 3;
+export const CRIADOR_LIMITE = 30;
+export const CRIADOR_TENTATIVAS = 10;
+const chaveCriador = (c) => `criador:code:${c}`;
+/** Código de criador normalizado: `SOULMON` + 2 a 25 caracteres (9+ não colide com o código de amigo de 8). */
+export const ehCodigoCriador = (c) => /^SOULMON[A-Z0-9]{2,25}$/.test(c);
 const TTL = { expirationTtl: 86400 * 400 };
 const ALFABETO = '23456789ABCDEFGHJKMNPQRSTUVWXYZ'; // sem 0/O/1/I/L
 
@@ -68,9 +82,11 @@ const cartaGlitchtama = (mid, agora) => ({
 /**
  * O convidado usa um código (de amigo ou o promocional).
  * @param {string|null} ipH hash do IP (`_ipHash.js`), `null` sem sal
- * @returns {Promise<{ ok: true, promo: true } | { ok: true, promo: false, nome: string, amigo: boolean } | { ok: false, reason: string, status: number }>}
+ * @param {number} [agora]
+ * @param {() => Promise<{email?: string, provider?: string}>} [conta] e-mail e provedor do token verificado (só o código de criador usa)
+ * @returns {Promise<{ ok: true, promo: true } | { ok: true, promo: false, criador: true, nome: string } | { ok: true, promo: false, nome: string, amigo: boolean } | { ok: false, reason: string, status: number }>}
  */
-export async function usarCodigo(env, convidadoId, codigoBruto, ipH, agora = Date.now()) {
+export async function usarCodigo(env, convidadoId, codigoBruto, ipH, agora = Date.now(), conta = async () => ({})) {
   const store = kvOrThrow(env);
   const codigo = normalizarCodigo(codigoBruto);
   if (!codigo) return { ok: false, reason: 'invalid-code', status: 400 };
@@ -86,6 +102,8 @@ export async function usarCodigo(env, convidadoId, codigoBruto, ipH, agora = Dat
     await store.put(chave, String(n + 1), { expirationTtl: 86400 * 2 });
     return false;
   };
+
+  if (ehCodigoCriador(codigo)) return usarCriador(env, store, convidadoId, codigo, ipH, hc, agora, conta);
 
   if (codigo === PROMO_CODIGO) {
     if (agora >= EA_FIM_MS) return { ok: false, reason: 'expired', status: 403 }; // 410 é a lápide de conta no cliente
@@ -166,4 +184,78 @@ export async function apagarIndicacaoDe(env, saveId) {
   await store.delete(chaveOut(h));
   await store.delete(chaveCodigo(await codigoIndicacao(saveId)));
   // `ind:in` fica: apagar e recriar a conta não pode liberar outro código.
+}
+
+/** Código de criador: ver o cabeçalho.
+ * @returns {Promise<{ ok: true, promo: false, criador: true, nome: string } | { ok: false, reason: string, status: number }>} */
+async function usarCriador(env, store, convidadoId, codigo, ipH, hc, agora, conta) {
+  if (!ipH) return { ok: false, reason: 'no-network-id', status: 403 };
+  // shortcut: get+put na KV não é atômico, uma rajada passa um pouco de 10; o teto real é o do D1.
+  const tent = `ind:ctry:${ipH}:${diaBrasilia(agora)}`;
+  const n = Number(await store.get(tent)) || 0;
+  if (n >= CRIADOR_TENTATIVAS) return { ok: false, reason: 'ip-limit', status: 429 };
+  await store.put(tent, String(n + 1), { expirationTtl: 86400 * 2 });
+  const cfg = await lerJson(store, chaveCriador(codigo));
+  if (!cfg) return { ok: false, reason: 'invalid-code', status: 404 };
+  if ((await adminSaveIdsSeguro(env)).has(convidadoId)) return { ok: false, reason: 'not-allowed', status: 403 };
+  const { email, provider } = await conta();
+  const h = podeGanharVaga(email, provider) ? await emailHmac(env, email) : null;
+  if (!h || !env.DB) return { ok: false, reason: 'not-allowed', status: 403 };
+  const db = env.DB;
+  const tem = async (id) => !!(await db.prepare('SELECT 1 AS x FROM order_claims WHERE order_id = ?').bind(id).first());
+  // Prêmio que não serviria não gasta uso do criador.
+  if ((await requirePaidTier(env, convidadoId)).ok || await tem(`freeslot:${h}`) || await tem(`freegen:${h}`)
+    || await tem(`freegen:${convidadoId}`) || await tem(freeTryRow(h, FREEGEN_MAX_TENTATIVAS))) return { ok: false, reason: 'not-eligible', status: 409 };
+  const dono = `criador:${codigo}`;
+  let r;
+  try {
+    // Um lote = uma transação: a vaga só nasce se o uso coube no limite.
+    [r] = await db.batch([
+      db.prepare('INSERT INTO order_claims (order_id, save_id, claimed_at, expires_at) SELECT ?, ?, ?, NULL WHERE (SELECT COUNT(*) FROM order_claims WHERE save_id = ?) < ?')
+        .bind(`criador:${h}`, dono, agora, dono, CRIADOR_LIMITE),
+      db.prepare('INSERT OR IGNORE INTO order_claims (order_id, save_id, claimed_at, expires_at) SELECT ?, ?, ?, NULL WHERE EXISTS (SELECT 1 FROM order_claims WHERE order_id = ? AND save_id = ?)')
+        .bind(`freeslot:${h}`, CRIADOR, agora, `criador:${h}`, dono),
+    ]);
+  } catch (err) {
+    if (!ehViolacaoDeChave(err)) throw err;
+    return { ok: false, reason: 'already-used', status: 409 };
+  }
+  if ((r?.meta?.changes ?? 0) !== 1) return { ok: false, reason: 'exhausted', status: 409 };
+  await store.put(chaveIn(hc), JSON.stringify({ criador: codigo, at: agora }), TTL);
+  return { ok: true, promo: false, criador: true, nome: typeof cfg.nome === 'string' ? cfg.nome : '' };
+}
+
+/**
+ * Admin: cria códigos de criador em lote. Nunca sobrescreve (o código que já existe volta em `existentes`).
+ * @param {any} env @param {Array<{codigo: string, nome?: string}>} lista
+ */
+export async function criarCodigosCriador(env, lista, agora = Date.now()) {
+  const store = kvOrThrow(env);
+  const criados = []; const existentes = []; const invalidos = [];
+  for (const item of lista) {
+    const codigo = normalizarCodigo(item?.codigo);
+    if (!ehCodigoCriador(codigo)) { invalidos.push(String(item?.codigo ?? '')); continue; }
+    if (await store.get(chaveCriador(codigo))) { existentes.push(codigo); continue; }
+    await store.put(chaveCriador(codigo), JSON.stringify({ nome: String(item?.nome ?? '').slice(0, 80), at: agora }));
+    criados.push(codigo);
+  }
+  return { criados, existentes, invalidos, limite: CRIADOR_LIMITE };
+}
+
+/** Admin: usos por código (todos os códigos criados, inclusive com 0 uso). */
+export async function relatorioCriador(env) {
+  const store = kvOrThrow(env);
+  const codigos = [];
+  let cursor;
+  do {
+    const page = await store.list({ prefix: 'criador:code:', cursor });
+    codigos.push(...(page.keys || []).map((k) => k.name.slice('criador:code:'.length)));
+    cursor = page.list_complete ? undefined : page.cursor;
+  } while (cursor);
+  const usos = new Map();
+  if (env.DB) {
+    const { results = [] } = await env.DB.prepare("SELECT save_id, COUNT(*) AS n FROM order_claims WHERE order_id >= 'criador:' AND order_id < 'criador;' GROUP BY save_id").all();
+    for (const row of results) usos.set(String(row.save_id).slice('criador:'.length), Number(row.n));
+  }
+  return codigos.map((codigo) => ({ codigo, usos: usos.get(codigo) ?? 0, limite: CRIADOR_LIMITE }));
 }

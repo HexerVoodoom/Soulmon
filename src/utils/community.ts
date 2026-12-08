@@ -432,7 +432,7 @@ export const getNatalConvite = (id: string) => call<{ ok: true; codigo: string; 
 export const usarNatalConvite = (id: string, code: string) => call<{ ok: true; desde: string }>('natalConviteUsar', { method: 'POST', body: { id, code } });
 /** Indicar amigos (D-72): meu código e quantos indiquei; usar o código de um amigo (vira amigo) ou o promocional SOULMON. */
 export const getIndicacao = (id: string) => call<{ ok: true; codigo: string; indicados: number; meta: number }>('indicacao', { params: { id } });
-export const usarIndicacao = (id: string, code: string) => call<{ ok: true; promo: boolean; nome?: string; amigo?: boolean }>('indicacaoUsar', { method: 'POST', body: { id, code } });
+export const usarIndicacao = (id: string, code: string) => call<{ ok: true; promo: boolean; criador?: boolean; nome?: string; amigo?: boolean }>('indicacaoUsar', { method: 'POST', body: { id, code } });
 
 /** O Mensageiro (§241): a fila de cartas e a confirmação do que já está no save. */
 export const getMail = (id: string) => call<{ mail: MailItem[] }>('mail', { params: { id } });

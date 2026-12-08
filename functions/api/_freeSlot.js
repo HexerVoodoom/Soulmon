@@ -15,6 +15,8 @@ import { FREEGEN_MAX_TENTATIVAS, freeGenKey, freeTryRow } from './_freeGen.js';
 const SLOT = 'freeslot:';
 /** `save_id` das linhas daqui: constante, para a linha não apontar para conta nenhuma. */
 export const SEM_CONTA = 'free-rookie';
+/** `save_id` da vaga dada por código de criador (D-102): fora do teto `FREE_ROOKIE_SLOTS`. */
+export const CRIADOR = 'criador';
 
 /** Uma caixa de entrada = uma pessoa: sem o `+rótulo`; no Gmail, os pontos também não contam. */
 export function emailCanonico(email) {
@@ -99,7 +101,7 @@ export async function reservarVaga(env, request, email, saveId, provider) {
     // Uma instrução só (o D1 serializa escritas). Pendente = `freeslot:<h>` sem `freegen:<h>` há menos de 24 h.
     const agora = Date.now();
     const r = await env.DB.prepare(
-      `INSERT INTO order_claims (order_id, save_id, claimed_at, expires_at) SELECT ?, ?, ?, NULL WHERE ${GERADOS} + (SELECT COUNT(*) FROM order_claims AS pendentes WHERE order_id >= 'freeslot:' AND order_id < 'freeslot;' AND claimed_at > ? AND NOT EXISTS (SELECT 1 FROM order_claims g WHERE g.order_id = 'freegen:' || substr(pendentes.order_id, 10) AND (g.expires_at IS NULL OR g.expires_at > ?))) < ?`,
+      `INSERT INTO order_claims (order_id, save_id, claimed_at, expires_at) SELECT ?, ?, ?, NULL WHERE ${GERADOS} + (SELECT COUNT(*) FROM order_claims AS pendentes WHERE order_id >= 'freeslot:' AND order_id < 'freeslot;' AND pendentes.save_id = '${SEM_CONTA}' AND claimed_at > ? AND NOT EXISTS (SELECT 1 FROM order_claims g WHERE g.order_id = 'freegen:' || substr(pendentes.order_id, 10) AND (g.expires_at IS NULL OR g.expires_at > ?))) < ?`,
     ).bind(SLOT + h, SEM_CONTA, agora, SEM_CONTA, agora, agora - PROMESSA_MS, agora, limite).run();
     return (r?.meta?.changes ?? 0) === 1;
   } catch (err) {
