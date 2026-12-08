@@ -8818,7 +8818,7 @@ export default function App() {
             baixo da barra em vez de cobri-lo (QA da Guilda L1 #22). */}
         <OfflineSeal language={language} topOffset={area ? 64 : 8} />
         {soulLinkComprado && (
-          <Suspense fallback={null}>
+          <Suspense fallback={<ScreenSkeleton language={language} variant="overlay" />}>
             <CompraConcluida kind="unlock" onClose={() => { setSoulLinkComprado(false); handleAccountUnlocked(); }} onDepois={() => setSoulLinkComprado(false)} />
           </Suspense>
         )}
