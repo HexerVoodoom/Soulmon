@@ -28,10 +28,12 @@ export function FrameShelf({ language, currency, balance, owned, onBuy, petEleme
   const isPt = language === 'pt-BR';
   const [confirmando, setConfirmando] = useState<string | null>(null);
   const [aviso, setAviso] = useState<{ id: string; msg: string } | null>(null);
-  const items: FrameDef[] = currency === 'bits' ? FRAMES.filter(f => f.origin === 'shop' && elementShopVisible(f, petElement, owned)) : [];
+  const catalog: FrameDef[] = currency === 'bits' ? FRAMES.filter(f => f.origin === 'shop' && elementShopVisible(f, petElement, owned)) : [];
+  // D-55: o que já é seu não aparece; a recém-comprada fica até sair da aba, para o aviso "comprada" ser visto.
+  const items = catalog.filter(f => !owned.includes(f.id) || aviso?.id === f.id);
 
   if (items.length === 0) {
-    return <p data-frame-shelf-empty style={{ ...sm2Hint, textAlign: 'center', padding: '16px 0', margin: 0 }}>{tx('Nenhuma moldura à venda nesta moeda ainda.', 'No frames for sale in this currency yet.')}</p>;
+    return <p data-frame-shelf-empty style={{ ...sm2Hint, textAlign: 'center', padding: '16px 0', margin: 0 }}>{catalog.length > 0 ? tx('Tudo daqui já é seu.', 'Everything here is already yours.') : tx('Nenhuma moldura à venda nesta moeda ainda.', 'No frames for sale in this currency yet.')}</p>;
   }
 
   return (

@@ -2446,6 +2446,7 @@ A TELA do beta fechado, separada do portão para sair do chunk de entrada (`lazy
 ### `src/components/mercado/FrameShelf.tsx`
 **Dono de:** a prateleira de MOLDURAS de avatar do Mercado (C3, 18/10/2026) — a aba "Molduras" da lojinha da Panora, ao lado de Backgrounds. Lista só as de loja (`origin: 'shop'`, Bits); a aba Honra vem vazia (nenhuma moldura custa Honra). Compra em dois toques (Comprar, Confirmar); a regra é de `utils/frameBuy.ts`.
 **Props principais:** `{ language, currency, balance, owned, onBuy? }`.
+**D-55 (08/12/2026):** moldura já possuída (`owned`) não aparece na vitrine; equipar é no Perfil (`FrameSelector`).
 **Exports:** `FrameShelf(props)`.
 **Chamado por:** `src/components/mercado/MercadoSheets.tsx` (`MercadoStallSheet`, stall `background`).
 **Régua:** `src/components/mercado/MercadoC.render.test.tsx`.
@@ -2680,7 +2681,8 @@ Aviso curto na Home (REGISTRO §213 emenda 2): o Soulmon do jogador está desgar
 **Dono de:** a escolha da moldura do widget V-Pet, em Configurações, usando `src/utils/widgetFrames.ts`.
 
 **Chamado por:** `src/components/SettingsPage.tsx`.
-**Chamado por (conferido):** `src/components/SettingsPage.tsx` (linha "Moldura do widget", dentro de `ModalSheet`) e `src/components/mercado/MercadoSheets.tsx` (aba "Widget" da lojinha de Background). Compra = Play Billing `moldura_<elemento>`; preço sempre de `getLocalizedPrice` (sem plugin/loja fechada = "Indisponível").
+**Chamado por (conferido):** `src/components/SettingsPage.tsx` (linha "Moldura do widget", dentro de `ModalSheet`) e `src/components/mercado/MercadoSheets.tsx` (aba "Widget" da lojinha de Background).
+**D-55 (08/12/2026):** prop `shopOnly` (o Mercado passa): só as trancadas (à venda); some a padrão e as já possuídas; lista vazia = "Tudo daqui já é seu." Usar/trocar fica nas Configurações. Compra = Play Billing `moldura_<elemento>`; preço sempre de `getLocalizedPrice` (sem plugin/loja fechada = "Indisponível").
 
 ### `src/components/mercado/RestauranteSheet.tsx`
 **Sync 16/11/2026 (`b0c1e59c..6b7773143`):** chef do dia, missão do prato e modal Elemento novo; no domingo os dois chefs (tocar um filtra o cardápio dele, `data-restaurante-chef`); o prato feito vai para a pastinha e abre `PratoFeito` (um modal por vez; repetir o mesmo prato só soma).
