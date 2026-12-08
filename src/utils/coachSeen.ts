@@ -12,6 +12,11 @@ export function sanitizeCoachSeen(raw: unknown): string[] {
   return [...new Set(ok)].slice(-COACH_SEEN_MAX);
 }
 
+/** Regra do dono: no máximo UM tutorial por abertura do app. Marca da SESSÃO (memória do módulo, some ao fechar o app). */
+let tutorialNestaAbertura = false;
+export const marcarTutorialNestaAbertura = (): void => { tutorialNestaAbertura = true; };
+export const houveTutorialNestaAbertura = (): boolean => tutorialNestaAbertura;
+
 export function hasSeenCoach(seen: readonly string[] | undefined, key: string): boolean {
   return sanitizeCoachSeen(seen).includes(key);
 }

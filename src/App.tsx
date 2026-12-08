@@ -55,7 +55,7 @@ import type { BuildingId } from './utils/gates';
 import { AreaTopBar } from './components/nav/AreaTopBar';
 import { ProfileAvatarButton } from './components/perfil/ProfileAvatarButton';
 import { readyFor } from './utils/presentationQueue';
-import { markCoachSeen } from './utils/coachSeen';
+import { markCoachSeen, marcarTutorialNestaAbertura } from './utils/coachSeen';
 import { HOME_COACH_KEY, SKIN_COACH_KEY, ensureMeetTask, homeCoachEvent, homeCoachNext, isMeetTask, meetTask, shouldStartHomeCoach, shouldStartSkinCoach, startHomeCoach, type HomeCoachEvent, type HomeCoachState } from './utils/homeCoach';
 import { evolutionStatsDelta, type EvoStatsDelta } from './utils/evolutionStatsDelta';
 import {
@@ -2693,6 +2693,8 @@ export default function App() {
   const encerrarCoach = useCallback(() => setCoach(null), []);
   /* TUTORIAL DA SKIN DA HOME (D-73): UMA vez, depois do dia do onboarding, para quem tem a Rosa e ainda não a usa. "Visto" ao MOSTRAR. */
   const [skinCoachAberto, setSkinCoachAberto] = useState(false);
+  // Onboarding nesta abertura (inclusive user novo) conta como o tutorial da vez.
+  useEffect(() => { if (!hasCompletedOnboarding || !hasCompletedTutorial) marcarTutorialNestaAbertura(); }, [hasCompletedOnboarding, hasCompletedTutorial]);
   const skinCoachElegivel = HOME_SKINS_ATIVAS && !demo && hasCompletedOnboarding && hasCompletedTutorial && !showIntro && currentView === 'home' && !bbNoCristal
     && shouldStartSkinCoach({ coachSeen: gameState.coachSeen, firstDayIsToday: primeiroDiaAtivo, temRosa: homeSkinsDoJogador(gameState).has('rosa'), skinAtual: homeSkinAplicada(gameState)?.id });
   /* PESQUISA DA VESCA (01/12/2026, dono): abre sozinha UMA vez, só beta (o servidor decide), depois da abertura e do cristal, na Home. */
@@ -2767,6 +2769,7 @@ export default function App() {
     }),
     // ao MOSTRAR: grava o "visto" (a fila chama uma vez por entrada na tela)
     onShow: id => {
+      if (id === 'welcomeTour' || id === 'homeCoach' || id === 'mapTutorial') marcarTutorialNestaAbertura();
       if (id === 'levelUp' && levelUpEvent) {
         setLevelUpShown(levelUpEvent);
         handleLevelUpDone(levelUpEvent.to);
@@ -2805,6 +2808,7 @@ export default function App() {
         setGameState(prev => markCoachSeen(prev, HOME_COACH_KEY));
       } else if (id === 'skinCoach') {
         setSkinCoachAberto(true);
+        marcarTutorialNestaAbertura();
         setGameState(prev => markCoachSeen(prev, SKIN_COACH_KEY));
       } else if (id === 'mapTutorial') {
         setMapTutorialShown(true);

@@ -50,3 +50,17 @@ describe('SkinCoach', () => {
     expect(onFim).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('um tutorial por abertura', () => {
+  it('viu outro coach nesta abertura → skin não aparece; próxima abertura → aparece', async () => {
+    vi.resetModules();
+    const p = { coachSeen: [], firstDayIsToday: false, temRosa: true, skinAtual: undefined };
+    const a1 = await import('../../utils/coachSeen');
+    const h1 = await import('../../utils/homeCoach');
+    a1.marcarTutorialNestaAbertura();
+    expect(h1.shouldStartSkinCoach(p)).toBe(false);
+    vi.resetModules();
+    const h2 = await import('../../utils/homeCoach');
+    expect(h2.shouldStartSkinCoach(p)).toBe(true);
+  });
+});
