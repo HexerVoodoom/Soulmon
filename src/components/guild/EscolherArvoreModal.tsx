@@ -11,6 +11,7 @@ import { ARVORE_SRC } from '../../assets/bosque';
 import { FRUIT_ART } from '../../utils/frutaArt';
 import { FRUTO_DECOR } from '../../utils/claCredit';
 import { ESTACAO_DA_ESPECIE } from '../../utils/bosqueArvores';
+import type { PlantioView } from '../../utils/claApi';
 import { PLANT_SPECIES, type PlantSpecies } from '../../utils/plantSpecies';
 import { SHOP_ITEMS } from '../../utils/shop';
 import type { GuildKey } from '../../utils/guildCopy';
@@ -23,11 +24,13 @@ const decorNome = (sp: PlantSpecies, isPt: boolean) => {
   return it ? (isPt ? it.namePt : it.nameEn) : '';
 };
 
-export function EscolherArvoreModal({ open, language, t, daEstacao, ocupado, erro, onClose, onPlantar }: {
+export function EscolherArvoreModal({ open, language, t, daEstacao, offer, ocupado, erro, onClose, onPlantar }: {
   open: boolean;
   language: Language;
   t: ClaT;
   daEstacao: PlantSpecies;
+  /** Por espécie: plantar é "Melhorar" e os Bits do fruto (do servidor, `PlantioView.offer`). */
+  offer?: PlantioView['offer'];
   ocupado: boolean;
   /** Falhou o plantio (rede ou 409): o modal fica aberto com a escolha. */
   erro?: boolean;
@@ -42,7 +45,7 @@ export function EscolherArvoreModal({ open, language, t, daEstacao, ocupado, err
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           {/* CTA em cima (regra do dono). */}
           <button type="button" data-escolher-arvore-plantar disabled={ocupado} aria-busy={ocupado ? true : undefined} onClick={() => onPlantar(escolha)} style={{ ...sm2Button('primary', ocupado, 'md', { wide: true }), width: '100%' }}>
-            {tx('Plantar', 'Plant')} {t(`guild.plantio.especie.${escolha}` as GuildKey)}
+            {offer?.[escolha]?.upgrade ? tx('Melhorar', 'Upgrade') : tx('Plantar', 'Plant')} {t(`guild.plantio.especie.${escolha}` as GuildKey)}
           </button>
           <button type="button" data-escolher-arvore-cancelar disabled={ocupado} onClick={onClose} style={{ ...sm2Button('ghost', ocupado, 'sm', { wide: true }), width: '100%' }}>
             {tx('Agora não', 'Not now')}
@@ -69,7 +72,9 @@ export function EscolherArvoreModal({ open, language, t, daEstacao, ocupado, err
                   {tx('Árvore de', 'Tree of')} {t(`guild.plantio.estacao.${estacao}` as GuildKey).toLowerCase()}{sp === daEstacao ? ` · ${tx('desta estação', 'this season')}` : ''}
                 </span>
                 <span style={{ ...sm2Hint, margin: 0 }} data-escolher-arvore-efeito>
-                  {tx('Madura, dá 1 fruto por semana: Bits + {d}', 'Once grown, 1 fruit a week: Bits + {d}').replace('{d}', decorNome(sp, isPt))}
+                  {offer?.[sp]
+                    ? `${offer[sp]!.upgrade ? `${tx('Nível', 'Level')} ${offer[sp]!.level} · ` : ''}${tx('1 fruto/semana: {b} Bits + {d}', '1 fruit/week: {b} Bits + {d}').replace('{b}', String(offer[sp]!.bits)).replace('{d}', decorNome(sp, isPt))}`
+                    : tx('Madura, dá 1 fruto por semana: Bits + {d}', 'Once grown, 1 fruit a week: Bits + {d}').replace('{d}', decorNome(sp, isPt))}
                 </span>
               </span>
               <img src={FRUIT_ART[sp]} alt={tx('Fruto', 'Fruit')} width={40} height={40} draggable={false} style={{ width: 40, height: 40, objectFit: 'contain' }} />

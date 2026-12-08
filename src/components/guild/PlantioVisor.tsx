@@ -206,7 +206,7 @@ export function SalaPlantio({ saveId, language, t, tz, reducedMotion, onReward, 
         </>
       )}
       {v && escolhendo && (
-        <EscolherArvoreModal open language={language} t={t} daEstacao={v.seasonSpecies ?? v.species} erro={erro} ocupado={ocupado} onClose={() => setEscolhendo(false)}
+        <EscolherArvoreModal open language={language} t={t} daEstacao={v.seasonSpecies ?? v.species} offer={v.offer} erro={erro} ocupado={ocupado} onClose={() => setEscolhendo(false)}
           onPlantar={sp => { void fazer('claPlantar', sp).then(ok => { if (ok) setEscolhendo(false); }); }} />
       )}
       {v && (

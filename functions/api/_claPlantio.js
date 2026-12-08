@@ -350,7 +350,9 @@ export async function vistaDoPlantio(env, g, eu, hoje) {
   const s = await estado(env, g, hoje);
   // `completed`: anos completados por espécie, o mesmo para o clã todo (o app deriva o nível do Bosque daqui).
   const base = { season: s.est.estacao, seasonKey: s.est.key, species: s.est.especie, seasonSpecies: s.est.especie, planted: !!s.planta, completed: await lerCompletas(env, g.id) };
-  base.upgrade = !!base.completed[s.est.especie]?.some(a => a < s.est.ano);
+  // D-53: "Melhorar" olha a espécie PLANTADA (sem planta, a da estação); `offer` dá, por espécie, se melhora e os Bits do fruto.
+  base.offer = Object.fromEntries(ESPECIES.map(sp => { const { nivel, tier } = arvoreDe(base.completed[sp], s.est.ano); return [sp, { upgrade: nivel > 1, level: nivel, bits: frutoDe(sp, tier).bits }]; }));
+  base.upgrade = base.offer[s.planta?.species ?? s.est.especie].upgrade;
   if (!s.planta) return { ...base, canPlant: true, stage: 0, mature: false, level: null, tier: null, today: { waterOk: false, protectedToday: false }, mine: { wateredToday: false, canHarvest: false } };
   const c = s.cresc;
   const mine = s.membro[eu] ?? normalizarMembro(null);
