@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import type { Language } from '../../../utils/i18n';
-import { idiomasDoSeletor } from '../../../utils/idiomas';
+import { bandeiraDoIdioma, idiomasDoSeletor } from '../../../utils/idiomas';
+import { BandeiraIdioma } from '../../BandeiraIdioma';
 
 /** Antes do opening, só para quem ainda não escolheu o idioma (dono, 05/11/2026): escolhe e a abertura toca nesse idioma. Sempre em inglês, como o modal do onboarding.
  *  Alvo >= 48px e estado pressionado no CSS (`.sm2-idioma-opcao`, index.css): o toque precisa responder na hora (bug 13/11/2026). */
@@ -38,7 +39,7 @@ export function SeletorIdiomaAbertura({ onEscolher }: { onEscolher: (l: Language
             onPointerDown={pressionar} onPointerCancel={soltar} onPointerLeave={soltar}
             onPointerUp={e => { soltar(e); if (e.pointerType !== 'mouse' && soltouDentro(e)) escolher(l, extra); }}
             style={{ width: '100%', minHeight: 48, padding: '12px 16px', fontSize: 'var(--sm2-text-md)', color: '#fff', background: 'transparent', border: '1px solid #fff8', borderRadius: 10, cursor: 'pointer' }}>
-            {nome}
+            <BandeiraIdioma pais={bandeiraDoIdioma(cod)} />{nome}
           </button>
         ); })}
       </div>

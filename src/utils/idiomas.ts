@@ -67,3 +67,7 @@ export const idiomaDoAparelho = (aparelho: readonly string[], habilitados: Idiom
 /** Opções do seletor das Configurações: só os habilitados (em preview, também o `?locale=` forçado). */
 export const idiomasDoSeletor = (): IdiomaExtra[] =>
   idiomasHabilitados(import.meta.env.DEV || import.meta.env.VITE_I18N_PREVIEW === '1' ? new URLSearchParams(window.location.search).get('locale') : null);
+
+/** País da bandeira do seletor "Choose your language" (D-60). PT = Brasil; es-419 = Espanha e EN = Reino Unido (dono, 07/12; igual ao site). */
+const PAIS: Record<string, string> = { 'en-US': 'gb', 'pt-BR': 'br', 'es-419': 'es', 'ja-JP': 'jp', 'zh-Hans': 'cn', 'zh-Hant': 'tw', ru: 'ru' };
+export const bandeiraDoIdioma = (codigo: string): string => PAIS[codigo] ?? '';
