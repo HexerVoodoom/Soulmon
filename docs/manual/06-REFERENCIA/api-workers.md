@@ -721,6 +721,9 @@ Espelho servidor de `src/types/categories.ts`: `CATEGORIES`, `LEGACY_CATEGORY_MA
 ### `functions/api/sprite-admin.js` (release/beta-1, gate adversarial C2)
 **Rota:** `POST /api/sprite-admin?action=release-form`, com `X-Metrics-Key` = `METRICS_ADMIN_KEY` (404 sem a variável; `secretEquals`). Corpo `{ id, formId }`. Apaga a arte em cache daquela forma (inclusive no id antigo) e devolve 1 unidade de `aiForms[formId]`; o vitalício não volta. **Script:** `node scripts/liberar-forma.mjs`. **Régua:** `functions/api/spriteAdmin.test.js`, `tests/liberarForma.test.ts`.
 
+### `functions/api/_deltaCredito.js`
+**Dono de:** D-35 (08/12/2026), o delta de crédito de `evolutionPoints` e `foodInventory` num POST /api/save, em modo observação: `deltaCredito(gravado, state)` mede quanto o save cresceu sobre o gravado e marca `acima` dos tetos `DELTA_OBS_EVOLUCAO`/`DELTA_OBS_COMIDA`; nunca altera o save.
+
 ### `functions/api/_dayPlan.js` (15/10/2026, REGISTRO §66)
 **Dono de:** a forma segura do `dayPlan` do save (reafirmar o dia): `sanitizeDayPlan(raw)` — dia ISO `AAAA-MM-DD` obrigatório, `offered`/`picked` como listas de ids `[\w:.-]{1,120}` sem duplicata (teto `DAY_PLAN_MAX_IDS` = 200), `picked ⊆ offered`, `confirmed` booleano estrito; sem forma = ausente (nunca recusa o save). Chamado por `save.js` antes de gravar. **Régua:** `functions/api/dayPlan.parity.test.js` (paridade com `src/utils/dayPlan.ts`), `functions/api/save.dayPlan.test.js`.
 
