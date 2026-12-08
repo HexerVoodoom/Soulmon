@@ -165,7 +165,7 @@ object WidgetRenderer {
         // Sem linha de contador no D (180×40 cabe duas linhas, não três — F1/V6, §30 (b)).
 
         // Same voice as the new widgets (owner, 08/12/2026): the situational line, then the support line.
-        val phrases = listOf(adaptiveLine(context), context.getString(R.string.widget_line_support))
+        val phrases = listOf(adaptiveLine(context), say(context, R.array.widget_say_fine))
         for (i in CHAT_PHRASE_SLOTS.indices) {
             views.setTextViewText(CHAT_PHRASE_SLOTS[i], phrases[i % phrases.size])
         }
@@ -299,6 +299,9 @@ object WidgetRenderer {
         return views
     }
 
+    /** One line from the game's own pool for this situation (owner, 08/12/2026: widget and game speak alike). */
+    private fun say(context: Context, arrayId: Int): String = context.resources.getStringArray(arrayId).random()
+
     private fun adaptiveLine(context: Context): String {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         val task = prefs.getString("next_task", null)
@@ -313,11 +316,11 @@ object WidgetRenderer {
                 total = prefs.getInt("total_tasks", 0),
             )
         ) {
-            WidgetAdaptive.Message.HUNGRY -> context.getString(R.string.widget_line_hungry)
-            WidgetAdaptive.Message.POOP -> context.getString(R.string.widget_line_poop)
+            WidgetAdaptive.Message.HUNGRY -> say(context, R.array.widget_say_hungry)
+            WidgetAdaptive.Message.POOP -> say(context, R.array.widget_say_dirty)
             WidgetAdaptive.Message.TASK -> context.getString(R.string.widget_line_task, task)
-            WidgetAdaptive.Message.DAY_CLOSED -> context.getString(R.string.widget_line_day_closed)
-            WidgetAdaptive.Message.SUPPORT -> context.getString(R.string.widget_line_support)
+            WidgetAdaptive.Message.DAY_CLOSED -> say(context, R.array.widget_say_task)
+            WidgetAdaptive.Message.SUPPORT -> say(context, R.array.widget_say_fine)
         }
     }
 
