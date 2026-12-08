@@ -15,6 +15,22 @@ import { activityDoneOn } from '../hooks/useProgressTracking';
 import type { PlayerDayAnchor } from '../utils/playerDay';
 import { agendaDoDia, isDone, type AgendaState } from '../utils/agendaSave';
 import { playerDayIso } from '../utils/playerDay';
+import { voiceLinesFor, type PetVoiceKind } from '../utils/petVoice';
+import type { VoiceArchetype } from '../utils/soulmonCharacter';
+
+/** Situação do widget → kind da voz do jogo. `pending` tem `%s` (o nome da tarefa). */
+export const WIDGET_VOICE_KINDS = { hungry: 'hungry', dirty: 'dirty', done: 'cheer', default: 'default', pending: 'pending' } as const satisfies Record<string, PetVoiceKind>;
+
+/**
+ * `voiceJson` do widget (dono, 08/12/2026: o widget segue a personalidade): `{pt: {hungry: [...], ...}, en: {...}}` com as falas
+ * do arquétipo (ou do padrão) para as 5 situações do widget. O Kotlin valida (chaves fechadas, só strings, teto de tamanho) e,
+ * ausente, cai nos `string-array` do strings.xml (o padrão).
+ */
+export function widgetVoiceJson(voice: VoiceArchetype): string {
+  const lang = (l: 'pt' | 'en') =>
+    Object.fromEntries(Object.entries(WIDGET_VOICE_KINDS).map(([k, kind]) => [k, voiceLinesFor(kind, voice)[l]]));
+  return JSON.stringify({ pt: lang('pt'), en: lang('en') });
+}
 
 /**
  * O nome que vai para `pet_name` no widget — e é o MESMO da Home.
@@ -279,6 +295,8 @@ export interface DigiWidgetData {
   agendaJson?: string;
   /** `YYYY-MM-DD` do jogador (`widgetAgendaDay`): o dia dos checks da Agenda. */
   agendaDay?: string;
+  /** Falas do widget pela personalidade: `widgetVoiceJson(...)`. Chave NOVA; APK antigo ignora; ausente = strings.xml. */
+  voiceJson?: string;
 }
 
 export interface SoulmonWidgetPlugin {

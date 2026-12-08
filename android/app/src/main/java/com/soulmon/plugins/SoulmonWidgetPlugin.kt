@@ -145,6 +145,10 @@ class SoulmonWidgetPlugin : Plugin() {
         val agendaDay = call.getString("agendaDay") ?: ""
         if (com.soulmon.widget.WidgetAgenda.isDay(agendaDay)) editor.putString("agenda_day", agendaDay) else editor.remove("agenda_day")
 
+        // Falas pela personalidade (08/12/2026): chave NOVA, validada em WidgetVoice.sanitize; ausente ou inválida = remove.
+        val voice = com.soulmon.widget.WidgetVoice.sanitize(call.getString("voiceJson"))
+        if (voice != null) editor.putString("voice_json", voice) else editor.remove("voice_json")
+
         editor.apply()
 
         // O sprite PRÓPRIO (gerado/equipado): baixa/guarda em segundo plano; vazio apaga e volta ao inicial.

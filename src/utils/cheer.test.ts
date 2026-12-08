@@ -38,7 +38,7 @@ describe('WP2.13 — fala do meio do caminho não é marco', () => {
 
   it('nenhuma fala diz quanto falta', () => {
     // O número que falta é a conta que transforma constância em cobrança.
-    for (const l of [...PET_VOICE_LINES.cheer.pt, ...PET_VOICE_LINES.cheer.en]) {
+    for (const l of [...PET_VOICE_LINES.steady.pt, ...PET_VOICE_LINES.steady.en]) {
       expect(l).not.toMatch(/\d/);
       expect(l.toLowerCase()).not.toMatch(/falt|missing|left/);
     }

@@ -314,7 +314,20 @@ object WidgetRenderer {
     }
 
     /** One line from the game's own pool for this situation (owner, 08/12/2026: widget and game speak alike). */
-    private fun say(context: Context, arrayId: Int): String = context.resources.getStringArray(arrayId).random()
+    private fun say(context: Context, arrayId: Int): String {
+        // Personalidade (dono, 08/12/2026): as listas que o app mandou (`voice_json`); sem elas, o padrão do strings.xml.
+        val key = when (arrayId) {
+            R.array.widget_say_hungry -> "hungry"
+            R.array.widget_say_dirty -> "dirty"
+            R.array.widget_say_task -> "done"
+            R.array.widget_say_pending -> "pending"
+            else -> "default"
+        }
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val lang = if (java.util.Locale.getDefault().language == "pt") "pt" else "en"
+        val own = WidgetVoice.lines(prefs.getString("voice_json", null), lang, key)
+        return if (own.isNotEmpty()) own.random() else context.resources.getStringArray(arrayId).random()
+    }
 
     private fun adaptiveLine(context: Context): String {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -332,7 +345,7 @@ object WidgetRenderer {
         ) {
             WidgetAdaptive.Message.HUNGRY -> say(context, R.array.widget_say_hungry)
             WidgetAdaptive.Message.POOP -> say(context, R.array.widget_say_dirty)
-            WidgetAdaptive.Message.TASK -> context.getString(R.string.widget_line_task, task)
+            WidgetAdaptive.Message.TASK -> WidgetVoice.fill(say(context, R.array.widget_say_pending), task.orEmpty())
             WidgetAdaptive.Message.DAY_CLOSED -> say(context, R.array.widget_say_task)
             WidgetAdaptive.Message.SUPPORT -> say(context, R.array.widget_say_fine)
         }

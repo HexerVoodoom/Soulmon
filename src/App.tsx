@@ -118,7 +118,7 @@ import { trocarIdiomaExtra } from './utils/i18nLoader';
 import { TelasPorIdioma, useVersaoIdioma } from './utils/idiomaVivo';
 import { idiomaEfetivo } from './utils/idiomas';
 import { App as CapApp } from '@capacitor/app';
-import { SoulmonWidget, widgetOwnSpriteUrl, widgetPetName, widgetPetLine, widgetGroveStage, widgetNextTask, widgetDayEndsAt, widgetBgId, widgetTaskList, widgetAgendaList, widgetAgendaDay, WIDGET_PLAN_DAY_URL, readWidgetEvents, ackWidgetEvents } from './plugins/SoulmonWidgetPlugin';
+import { SoulmonWidget, widgetOwnSpriteUrl, widgetPetName, widgetPetLine, widgetGroveStage, widgetNextTask, widgetDayEndsAt, widgetBgId, widgetTaskList, widgetAgendaList, widgetAgendaDay, widgetVoiceJson, WIDGET_PLAN_DAY_URL, readWidgetEvents, ackWidgetEvents } from './plugins/SoulmonWidgetPlugin';
 import { applyWidgetEvents, sanitizeApplied, sanitizeWidgetEvents, type WidgetDrainResult } from './utils/widgetEvents';
 import { unlockedAchievements, unlockedLevelKeys, achievementLevels, achievementOfKey, achievementPointsTotal, settleAchievements, contarEvolucao, ACHIEVEMENT_LABELS } from './utils/achievements';
 import { goldenDiasRestantes, goldenBuffAtivo, goldenExpiraEm, converterDouradoEmComum } from './utils/goldenGlitchtama';
@@ -218,7 +218,7 @@ import { contaCotaDeHabitos } from './utils/atividadesLista';
 import { applyShopBuy, shopBuyRefusal } from './utils/shopBuy';
 import { applyFrameBuy, frameBuyRefusal } from './utils/frameBuy';
 import { soulmonDisplayName, notificationPetName } from './utils/petName';
-import { rolledRareCheer, setPetVoiceArchetype, type PetVoiceKind } from './utils/petVoice';
+import { rolledRareCheer, setPetVoiceArchetype, dayVoice, type PetVoiceKind, type PetVoiceDayState } from './utils/petVoice';
 import { soulmonCharacterFor, loadBigFive, type SoulmonCharacter, type TraitPoints } from './utils/soulmonCharacter';
 import {
   emptyFirstDay, markGesture, shouldShowFirstDay, type FirstDayGesture,
@@ -2982,6 +2982,7 @@ export default function App() {
     if (deveCelebrarDiaCompleto({ antes: diaCompletoAntes.current, agora: diaCompletoHoje, ultimoDia: diaCelebrado.current, hoje })) {
       diaCelebrado.current = hoje;
       setCelebrarMeta(true);
+      falar('cheer');
     }
     diaCompletoAntes.current = diaCompletoHoje;
   }, [diaCompletoHoje]);
@@ -3137,6 +3138,8 @@ export default function App() {
       // Z de sono do V-Pet (aceso = dormindo, apagado = acordado) e o cenário equipado atrás do pet. Chaves NOVAS: APK antigo ignora.
       petSleeping: isSleeping,
       vpetBg: widgetBgId(gameState.equippedBackground),
+      // Dono, 08/12/2026: o widget segue a personalidade. As listas do arquétipo vigente; o Kotlin valida e sorteia.
+      voiceJson: widgetVoiceJson(soulmonCharacter.archetype),
     }).catch(() => {});
   }, [gameState.evolutionStage, gameState.currentBranch, gameState.eggType,
       gameState.healthPoints, gameState.maxHealthPoints, gameState.energyPoints,
@@ -3144,7 +3147,7 @@ export default function App() {
       gameState.habitRhythms, gameState.totalXP, gameState.soulmonMeta, grove,
       gameState.hunger, gameState.tasks, gameState.completedTasks, gameState.activities, gameState.dayPlan, gameState.agenda, gameState.playerDayTz,
       gameState.widgetFrame, gameState.widgetFramesOwned, paidWidgetFrames,
-      gameState.demoCharacterId, widgetSpriteUrl, isSleeping, gameState.equippedBackground]);
+      soulmonCharacter.archetype, gameState.demoCharacterId, widgetSpriteUrl, isSleeping, gameState.equippedBackground]);
 
   // Moldura do widget V-Pet LIBERADA NA EVOLUÇÃO (dono, 04/11/2026): quando o Soulmon já evoluiu e o elemento base dele ainda não
   // tem moldura na posse, ela entra. Idempotente (`grantFrameOnEvolution` devolve a mesma referência sem novidade); cobre também quem
@@ -3214,6 +3217,35 @@ export default function App() {
     ),
     [gameState.tasks, gameState.completedTasks, gameState.playerDayTz],
   );
+
+  /* A VOZ DO DIA (dono, 08/12/2026): dia difícil ao abrir, "demorando" e o sorteio
+     humor × progresso (até 2/dia). Decisão pura em `dayVoice`; aqui só o relógio e o
+     contador por dia do jogador, no localStorage do aparelho (fala não vai para o save). */
+  const vozDoDiaRef = useRef({ gameState, dailyDone, dailyTotal, isSleeping });
+  vozDoDiaRef.current = { gameState, dailyDone, dailyTotal, isSleeping };
+  useEffect(() => {
+    const CHAVE = 'soulmon.petVoiceDay';
+    const tick = () => {
+      if (document.hidden) return;
+      const { gameState: g, dailyDone: done, dailyTotal: total, isSleeping: dormindo } = vozDoDiaRef.current;
+      if (dormindo) return;
+      const agora = new Date();
+      const day = playerDayKey(agora, g.playerDayTz);
+      const state = readJson<PetVoiceDayState | null>(CHAVE, null);
+      const hardDay = Object.values(g.habitRhythms ?? {}).some(r => needsIntervention(r, agora))
+        || (g.maxHealthPoints > 0 && g.healthPoints / g.maxHealthPoints <= 0.25);
+      const r = dayVoice({
+        state, day, hour: agora.getHours(), mood: moodFor(g.moodLog, day), done, total, hardDay,
+        pick: Math.random(), chance: 0.2,
+      });
+      if (!r.kind) return;
+      writeLocal(CHAVE, JSON.stringify(r.state));
+      falar(r.kind);
+    };
+    const primeiro = setTimeout(tick, 8000);
+    const id = setInterval(tick, 600000);
+    return () => { clearTimeout(primeiro); clearInterval(id); };
+  }, [falar]);
 
   const getCompanionMessage = (): string => {
     if (gameState.healthPoints <= 1) {
@@ -3293,7 +3325,7 @@ export default function App() {
     if (!tier) {
       // WP2.13 — não é marco, mas pode ser um dos dias em que o pet comenta.
       // Sem toast e sem som: é só uma fala, e o valor dela é ser só isso.
-      if (habitCheerOf(gameState, activityId, todayKey)) falar('cheer');
+      if (habitCheerOf(gameState, activityId, todayKey)) falar('steady');
       return;
     }
     const text = MILESTONE_TEXT[tier];
@@ -4550,8 +4582,8 @@ export default function App() {
       }
       if (refused === 'already-full') {
         // Copy §5.1: a vida cheia recusa PROTEGENDO o item — a fala é da
-        // criatura ("Tô firme. Guarda essa."), kind `steady` de `petVoice.ts`.
-        falar('steady');
+        // criatura. Dono, 08/12/2026: cheio e item recusado falam o mesmo kind (`full`).
+        falar('full');
         return;
       }
 
@@ -6501,6 +6533,8 @@ export default function App() {
     const primeiraDoDia = moodFor(gameState.moodLog, today) === null;
     setGameState(prev => ({ ...prev, moodLog: recordMood(prev.moodLog, today, mood) }));
     if (primeiraDoDia) contarMissao('mood-checkins');
+    // Dono, 08/12/2026: o pet reage NA HORA em que a pessoa registra o humor.
+    falar(`mood${mood}`);
   }, [gameState.moodLog, gameState.playerDayTz]);
 
   /**

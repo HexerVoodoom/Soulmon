@@ -10,28 +10,48 @@
     <!-- Widget F, redimensionavel (REGISTRO 221) -->
     <string name="widget_adaptive_label">Soulmon (redimensionável)</string>
     <string name="widget_adaptive_description">Redimensione: o quadrado mostra seu Soulmon; mais largo ou mais alto ganha uma frase</string>
-    <!-- Same lines as PET_VOICE_LINES (src/utils/petVoice.ts); guard: widgetVozDoJogo.contract.test.ts -->
+    <!-- Default voice (PET_VOICE_LINES, src/utils/petVoiceLines.ts): task = day closed (cheer), fine = default, pending has %s. The app may send the personality lines (voice_json); guard: widgetVozDoJogo.contract.test.ts -->
     <string-array name="widget_say_hungry">
-        <item>Barriga fazendo barulho.</item>
-        <item>Deu fome agora.</item>
-        <item>Tô com fome. Tem comida aí?</item>
+        <item>Tô com fome.</item>
+        <item>Minha barriga tá fazendo barulho.</item>
+        <item>Tem comida aí?</item>
+        <item>Bem que eu comeria alguma coisa.</item>
+        <item>Me dá um lanche?</item>
+        <item>Tô pensando em comida faz tempo.</item>
+        <item>Hora de comer, né?</item>
     </string-array>
     <string-array name="widget_say_dirty">
-        <item>Tem uma coisa ali que não assentou.</item>
-        <item>Tá pegajoso aqui do lado.</item>
-        <item>Água ajudaria.</item>
+        <item>Me ajuda a limpar aqui?</item>
+        <item>Ih, sujou aqui.</item>
+        <item>Dá uma ajuda aqui?</item>
+        <item>Precisa limpar aqui.</item>
+        <item>Fiz sujeira. Limpa comigo?</item>
+        <item>Opa. Tem bagunça aqui.</item>
     </string-array>
     <string-array name="widget_say_task">
-        <item>Mais uma fora da sua cabeça!</item>
-        <item>Você fez. Eu vi.</item>
-        <item>Isso conta, viu?</item>
+        <item>Conseguimos fazer tudo hoje. Excelente.</item>
+        <item>Fechamos o dia. Que bom.</item>
+        <item>Tudo feito hoje. Agora é descansar.</item>
+        <item>Hoje a gente mandou bem.</item>
+        <item>Lista limpa. Excelente.</item>
+        <item>Não sobrou nada. Volta amanhã?</item>
     </string-array>
     <string-array name="widget_say_fine">
-        <item>Tô bem assim.</item>
-        <item>Assentado. Nada faltando.</item>
-        <item>Tá bom aqui.</item>
+        <item>Vamos juntos.</item>
+        <item>Tô aqui com você.</item>
+        <item>Bora?</item>
+        <item>Um passo de cada vez.</item>
+        <item>Comigo, tá?</item>
+        <item>Começa pelo mais fácil.</item>
     </string-array>
-    <string name="widget_line_task">Quando der: %1$s</string>
+    <string-array name="widget_say_pending">
+        <item>%s está pendente.</item>
+        <item>%s?</item>
+        <item>Bora fazer %s?</item>
+        <item>Lembrei de %s.</item>
+        <item>Ainda dá tempo de %s.</item>
+        <item>E %s, vamos?</item>
+    </string-array>
     <!-- Widgets G (transparente) e H (V-Pet) -->
     <string name="widget_clear_label">Soulmon</string>
     <string name="widget_clear_description">Seu Soulmon direto no papel de parede, sem fundo</string>

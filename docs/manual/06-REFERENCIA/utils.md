@@ -2518,6 +2518,14 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 **Régua:** `petVoice.test.ts`
 **Regra de negócio:** A fala rara do pet não é alavanca de nenhum evento — taxa fixa. [02-REGRAS-DE-NEGOCIO.md](../02-REGRAS-DE-NEGOCIO.md).
 
+### `src/utils/petVoiceLines.ts`
+**Dono de:** Os DADOS da voz do pet (08/12/2026): falas padrão por `PetVoiceKind` e as dos 7 arquétipos, geradas de `D:/Orquestracao/FALAS-SOULMON-REESCRITA.md` (aprovado pelo dono). Só dados; a escolha e os cortes do dia (`dayVoice`) moram em `petVoice.ts`.
+**Exports:**
+- `DEFAULT_VOICE_LINES` — falas padrão (neutro) por kind.
+- `ARCHETYPE_VOICE_DATA` — falas por arquétipo; kind ausente cai no padrão.
+**Chamado por:** `src/utils/petVoice.ts`
+**Régua:** `petVoice.test.ts` (tom, diminutivo, `%s`), `petVoice.carater.test.ts` (cobertura)
+
 ### `src/utils/pixelizer.ts`
 **Dono de:** Pipeline de pixelização de imagem (remoção de fundo, paleta, reamostragem) para sprite v-pet.
 **Exports:**
