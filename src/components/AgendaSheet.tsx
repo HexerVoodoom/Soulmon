@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, type PointerEvent as RPointerEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent } from 'react';
 import { toast } from 'sonner';
 import { CheckRow, Field, ModalSheet, TimeField, AlertLine, sm2Button, sm2Hint, sm2Label } from './form/FormKit';
 import { CategoryChips, QuandoDias } from './CreateModal';
@@ -29,10 +29,12 @@ const DRAG_PX = 8; // arrastar mais que isso rola e não abre a hora
 const BLOCO_BG = 'color-mix(in srgb, var(--sm2-primary-ink) 14%, var(--sm2-surface))';
 const PASSADO_BG = 'color-mix(in srgb, var(--sm2-surface-2) 70%, var(--sm2-surface))';
 // Arte própria do caderno (outro agente gera). Sem o arquivo, cai nos tokens atuais.
-const ARTE = import.meta.glob<string>('../assets/soulmon/ui/agenda/agenda-{papel,moldura}.webp', { eager: true, query: '?url', import: 'default' });
-const PAPEL = ARTE['../assets/soulmon/ui/agenda/agenda-papel.webp'];
-const MOLDURA = ARTE['../assets/soulmon/ui/agenda/agenda-moldura.webp'];
-const COBRE = 'color-mix(in srgb, var(--sm2-viewport-ring) 45%, transparent)';
+// Folha de caderno (conceito aprovado 08/12, E:/Soulmon-assets/planejar-dia-caderno/CONCEITO.md): papel, pauta e margem em CSS (`.sm2-caderno`).
+// As 3 peças de arte entram quando existirem; sem elas, a folha fica sem espiral e a ficha sem clipe.
+const ARTE = import.meta.glob<string>('../assets/soulmon/ui/agenda/caderno-{argola,gema,clipe}.webp', { eager: true, query: '?url', import: 'default' });
+const ARGOLA = ARTE['../assets/soulmon/ui/agenda/caderno-argola.webp'];
+const GEMA = ARTE['../assets/soulmon/ui/agenda/caderno-gema.webp'];
+const CLIPE = ARTE['../assets/soulmon/ui/agenda/caderno-clipe.webp'];
 
 interface Draft { id: string; isNew: boolean; name: string; category: ActivityCategory; start: number; end: number; once: boolean; days: number[]; day: string }
 
@@ -50,6 +52,7 @@ export function AgendaSheet({ language, todayIso, agenda, onChange, onConfirm, o
   const [draft, setDraft] = useState<Draft | null>(null);
   const [apagando, setApagando] = useState(false);
   const [tocouTitulo, setTocouTitulo] = useState(false);
+  const gradeRef = useRef<HTMLDivElement>(null);
   const toque = useRef<{ x: number; y: number; moveu: boolean } | null>(null);
   const catApi = useRef({ open: false, close: () => {} });
   const agora = new Date();
@@ -63,6 +66,9 @@ export function AgendaSheet({ language, todayIso, agenda, onChange, onConfirm, o
   const listaDias = (d: readonly number[]) => new Intl.ListFormat(locale, { type: 'conjunction' }).format(d.map(x => weekdayShort(x, language).toLowerCase()));
   const diaMes = (iso: string) => new Intl.DateTimeFormat(locale, { day: '2-digit', month: '2-digit' }).format(new Date(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10)));
 
+
+  // PD-3: abre com a hora atual no topo; o que passou fica acima, apagado.
+  useEffect(() => { gradeRef.current?.querySelector(`[data-agenda-hora="${horaAtual}"]`)?.scrollIntoView?.({ block: 'start' }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const novo = (h: number): Draft => ({ id: newAgendaId(Date.now(), agenda.items.length), isNew: true, name: '', category: 'proposito', start: h * 60, end: h === 23 ? 1439 : (h + 1) * 60, once: true, days: [], day: todayIso });
   const editar = (i: AgendaItem): Draft => ({ id: i.id, isNew: false, name: i.name, category: i.category, start: i.start, end: i.end, once: i.repeat === 'once', days: i.repeat === 'once' ? [] : i.repeat, day: i.day ?? todayIso });
@@ -116,14 +122,15 @@ export function AgendaSheet({ language, todayIso, agenda, onChange, onConfirm, o
         maxWidth={480}
         footer={<button type="button" data-agenda-ok onClick={() => { onConfirm(); onClose(); }} style={{ ...sm2Button('primary'), width: '100%' }}>{tx('Plano ok', 'Plan ok')}</button>}
       >
-        <div data-agenda-grade data-arte={PAPEL ? '' : undefined} style={{
-          borderTop: `1px solid ${COBRE}`,
-          ...(PAPEL ? { backgroundImage: `url(${PAPEL})`, backgroundRepeat: 'repeat-y', backgroundSize: `100% ${ROW_H}px` } : null),
-          ...(MOLDURA ? { borderStyle: 'solid', borderWidth: 16, borderImage: `url(${MOLDURA}) 48 fill / 16px stretch` } : null),
-        }}>
+        <div data-agenda-grade ref={gradeRef} className="sm2-caderno">
+          {ARGOLA && (
+            <div aria-hidden data-caderno-espiral style={{ position: 'sticky', top: 0, zIndex: 4, height: 28, margin: '0 12px 0 64px', backgroundImage: `url(${ARGOLA})`, backgroundRepeat: 'space no-repeat', backgroundSize: '20px 28px' }}>
+              {GEMA && <img src={GEMA} alt="" width={36} height={36} style={{ position: 'absolute', left: '50%', top: -4, marginLeft: -18 }} />}
+            </div>
+          )}
 
           <div style={{ position: 'relative' }}>
-            <div aria-hidden style={{ position: 'absolute', left: GUTTER, top: 0, bottom: 0, width: 1, background: COBRE }} />
+            <div aria-hidden className="sm2-caderno-margem" style={{ position: 'absolute', left: GUTTER - 2, top: 0, bottom: 0, width: 4 }} />
             {HOURS.map(h => {
               const passou = h < horaAtual;
               return (
@@ -131,8 +138,8 @@ export function AgendaSheet({ language, todayIso, agenda, onChange, onConfirm, o
                   onPointerDown={onDown} onPointerMove={onMove} onClick={() => { if (tocou()) abrir(novo(h)); }}
                   aria-label={`${tx('Novo compromisso', 'New appointment')} ${faixa(h * 60, (h + 1) * 60)}`}
                   style={{
-                    display: 'flex', alignItems: 'flex-start', width: '100%', height: ROW_H, boxSizing: 'border-box', padding: '4px 0 0 10px', border: 0, borderTop: '1px solid var(--sm2-line)', cursor: 'pointer', textAlign: 'left',
-                    opacity: passou ? 0.55 : undefined, background: passou ? PASSADO_BG : 'transparent', color: passou ? 'var(--sm2-muted)' : 'var(--sm2-ink)',
+                    display: 'flex', alignItems: 'flex-start', width: '100%', height: ROW_H, boxSizing: 'border-box', padding: '4px 0 0 10px', border: 0, borderTop: '1px solid var(--cad-pauta)', cursor: 'pointer', textAlign: 'left',
+                    opacity: passou ? 0.55 : undefined, color: passou ? 'var(--sm2-muted)' : 'var(--sm2-ink)',
                     font: '500 16px/20px var(--sm2-font-text)', fontVariantNumeric: 'tabular-nums',
                   }}>
                   <span>{formatHHMM(h * 60)}</span>
@@ -212,7 +219,8 @@ export function AgendaSheet({ language, todayIso, agenda, onChange, onConfirm, o
             </div>
           )}
         >
-          <div data-agenda-form style={{ display: 'grid', gap: 12 }}>
+          <div data-agenda-form className="sm2-caderno sm2-caderno-ficha" style={{ display: 'grid', gap: 12, position: 'relative' }}>
+            {CLIPE && <img aria-hidden src={CLIPE} alt="" width={20} height={36} style={{ position: 'absolute', left: '50%', top: -14, marginLeft: -10 }} />}
             {/* F4: editar um recorrente vale para todas as ocorrências; "só este dia" existe só no Excluir. */}
             {diasOriginais && (
               <p data-agenda-muda style={{ ...sm2Hint, margin: 0, display: 'flex', gap: 6, alignItems: 'center' }}>
