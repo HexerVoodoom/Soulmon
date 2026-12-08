@@ -157,7 +157,7 @@ export const M3C_PVP_ENEMY_DMG_FACTOR = 1;
 export const M3C_PVP_PLAYER_HP_BONUS = 1.6;
 
 /** PVE (Aventura/desafio; S41, dono 06/12/2026: "está difícil demais"): bônus de HP do jogador. (S41; revisto no S41b: o HP dos inimigos agora também muda, via `M3C_PVE_ENEMY_HP_FACTOR`, e por isso `M3C_MAX_BITS` e o placar perfeito caem; `M3_POINTS_PER_BIT` compensa o Bits/min.) O boss recebe o HP por parâmetro e não muda. */
-export const M3C_PVE_PLAYER_HP_FACTOR = 0.69; // fração do HP base (era +25% no S41); com o HP inimigo a ×0,5 devolve a mesma taxa de vitória (359 de HP)
+export const M3C_PVE_PLAYER_HP_FACTOR = 0.83; // era 0,69 (359 de HP); dono 08/12/2026 achou "bem difícil": +20% (432 de HP). Recompensa não muda (o Bits sai do HP inimigo).
 export const M3C_PVE_PLAYER_HP: number = Math.round(M3C_PLAYER_HP * M3C_PVE_PLAYER_HP_FACTOR);
 /** HP inicial (e máximo) do jogador no PVP: base + bônus. */
 export const M3C_PVP_PLAYER_HP: number = Math.round(M3C_PLAYER_HP * (1 + M3C_PVP_PLAYER_HP_BONUS));
