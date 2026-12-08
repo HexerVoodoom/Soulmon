@@ -14,6 +14,7 @@ describe('StepGoalModal', () => {
     const { container } = render(<StepGoalModal language="pt-BR" currentGoal={7000} onPick={() => {}} onClose={() => {}} />);
     expect(container.querySelector('[data-step-goal-choice]')?.getAttribute('aria-label')).toBe('Meta diária de passos');
     expect(container.textContent).toContain('Quantos passos por dia?');
+    setTxLanguage('en-US');
   });
 
   it('oferece exatamente 3 mil, 5 mil, 7 mil e 10 mil; a meta atual vem marcada', () => {

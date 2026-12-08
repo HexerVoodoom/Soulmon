@@ -129,8 +129,8 @@ export function StepsCard({
         <span className="sm2-conta-bignum">{formatarNumero(shown, undefined, localeAtivo(isPt))}</span>
         <span className="sm2-num" style={sm2Hint}>
           {isPt
-            ? `de ${shownGoal.toLocaleString(locale)} passos`
-            : `of ${shownGoal.toLocaleString(locale)} steps`}
+            ? `de ${formatarNumero(shownGoal, undefined, locale)} passos`
+            : `of ${formatarNumero(shownGoal, undefined, locale)} steps`}
         </span>
       </div>
 
@@ -155,8 +155,8 @@ export function StepsCard({
           {todayGoal !== undefined && todayGoal !== goal && (
             <span data-step-goal-tomorrow="" style={sm2Hint}>
               {isPt
-                ? `A nova meta vale a partir de amanhã. A de hoje continua ${todayGoal.toLocaleString(locale)}.`
-                : `Your new goal starts tomorrow. Today's stays at ${todayGoal.toLocaleString(locale)}.`}
+                ? `A nova meta vale a partir de amanhã. A de hoje continua ${formatarNumero(todayGoal, undefined, locale)}.`
+                : `Your new goal starts tomorrow. Today's stays at ${formatarNumero(todayGoal, undefined, locale)}.`}
             </span>
           )}
         </div>

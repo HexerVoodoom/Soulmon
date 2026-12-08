@@ -24,6 +24,7 @@ describe('StepsInviteModal', () => {
     expect(document.querySelector('[data-step-goal-choice]')?.getAttribute('aria-label')).toBe('Meta diária de passos');
     expect(document.body.textContent).not.toContain('Daily step goal');
     expect(document.querySelector('[data-step-goal="10000"]')?.textContent).toBe('10.000');
+    setTxLanguage('en-US');
   });
 
   it('é curto: pergunta, uma frase do que é lido, meta e dois botões', () => {
