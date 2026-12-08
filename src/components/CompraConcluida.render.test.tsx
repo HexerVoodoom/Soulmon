@@ -51,6 +51,18 @@ describe('CompraConcluida (D-17 / D-31)', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
+  it('D-32b: "Depois" fecha SEM seguir para o ritual (onClose não roda); sem onDepois não há botão', () => {
+    const onClose = vi.fn(); const onDepois = vi.fn();
+    setTxLanguage('pt-BR');
+    render(<CompraConcluida kind="unlock" onClose={onClose} onDepois={onDepois} />);
+    fireEvent.click(screen.getByText('Depois'));
+    expect(onDepois).toHaveBeenCalledTimes(1);
+    expect(onClose).not.toHaveBeenCalled();
+    cleanup();
+    render(<CompraConcluida kind="credits" amount={1} onClose={onClose} />);
+    expect(document.querySelector('[data-compra-depois]')).toBeNull();
+  });
+
   it('CreditsModal: nada no clique; o pop-up só aparece depois de o servidor confirmar', async () => {
     let confirmar!: (k: string | false) => void;
     const onBuyPack = vi.fn(() => new Promise<string | false>(r => { confirmar = r; }));

@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { CtaButton } from './ui/CtaButton';
+import { sm2Button } from './form/FormKit';
 import { CreditIcon } from './ui/CreditIcon';
 import { SOUL_LINK_ARTE } from './SoulLinkCard';
 import { useBackLayer } from '../utils/backStack';
@@ -12,7 +13,8 @@ import '../styles/lazy/PocaoCriada+PratoFeito.css';
  * ícone grande, texto, OK; classes `sm2-potion-*`). Só é montado DEPOIS de o servidor confirmar a
  * compra (a Play devolve `ok` com o entitlement). Fecha com um toque em qualquer ponto, Esc ou voltar.
  */
-export function CompraConcluida({ kind, amount, onClose }: { kind: 'credits' | 'unlock'; /** Diamantes comprados (kind="credits"). */ amount?: number; onClose: () => void }) {
+export function CompraConcluida({ kind, amount, onClose, onDepois }: { kind: 'credits' | 'unlock'; /** Diamantes comprados (kind="credits"). */ amount?: number; onClose: () => void;
+  /** D-32b: saída que NÃO segue para o ritual (fica pendente; a Home e o Evoluir o retomam). Ausente = só OK. */ onDepois?: () => void }) {
   const ok = useRef<HTMLButtonElement>(null);
   useBackLayer(true, onClose);
   useEffect(() => { ok.current?.focus(); }, []);
@@ -34,6 +36,12 @@ export function CompraConcluida({ kind, amount, onClose }: { kind: 'credits' | '
       )}
       <p role="status" data-compra-texto className="sm2-potion-text">{texto}</p>
       <CtaButton ref={ok} width="auto" data-compra-ok>OK</CtaButton>
+      {onDepois && (
+        <button type="button" data-compra-depois style={{ ...sm2Button('ghost', false, 'sm'), marginTop: 8, color: '#fff' /* mesmo branco do .sm2-potion-text: o véu é escuro nos dois temas */ }}
+          onClick={(e) => { e.stopPropagation(); onDepois(); }}>
+          {tx('Depois', 'Later')}
+        </button>
+      )}
     </div>
   );
   return typeof document === 'undefined' ? node : createPortal(node, document.body);
