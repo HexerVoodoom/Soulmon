@@ -46,7 +46,7 @@ describe('BossCheerPrelude', () => {
 
 describe('FeiraEventoSheet: atacar passa pela torcida', () => {
   const mk = (): FeiraApi => ({
-    get: vi.fn(async () => null), attack: vi.fn(async () => attackRes), claim: vi.fn(async () => null),
+    get: vi.fn(async () => null), cheer: vi.fn(async () => null), attack: vi.fn(async () => attackRes), claim: vi.fn(async () => null),
     start: vi.fn(async () => null), done: vi.fn(async () => null), sleep: vi.fn(async () => {}),
   });
   const abrir = (api: FeiraApi) => render(<FeiraEventoSheet language="en-US" saveId="save-12345" evento={boss} me={me} onClose={() => {}} onCredit={() => {}} api={api} />);

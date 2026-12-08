@@ -22,7 +22,7 @@ import { ResultScreen, type ResultLedgerRow } from '../games/ResultScreen';
 import { essenceIconSrc, essenceName, tallyEssences } from '../../utils/resultEssences';
 import { BOSS_ROSTER, bossArt, bossText } from '../../data/bossRoster';
 import {
-  attackGuildFeira, claimGuildFeira, doneGuildFeiraTrail, getGuildFeira, startGuildFeiraTrail, GuildError,
+  attackGuildFeira, cheerGuildFeira, claimGuildFeira, doneGuildFeiraTrail, getGuildFeira, startGuildFeiraTrail, GuildError,
 } from '../../utils/community';
 import { DESAFIO_K0, FEIRA_TRAIL_MIN_MS, mapFeiraLog, type FeiraAttack, type FeiraClaim, type FeiraEvento, type FeiraSolution, type FeiraTrail, type FeiraTrailDone } from '../../utils/feira';
 import { feiraText, type FeiraKey } from '../../utils/feiraCopy';
@@ -35,6 +35,7 @@ import { tx } from '../../utils/i18n';
 export interface FeiraApi {
   get: (id: string, tz?: PlayerDayAnchor) => Promise<FeiraEvento | null>;
   attack: (id: string, tz?: PlayerDayAnchor, taps?: number[]) => Promise<FeiraAttack | null>;
+  cheer: (id: string, tz?: PlayerDayAnchor) => Promise<FeiraEvento | null>;
   claim: (id: string, k?: number, tz?: PlayerDayAnchor) => Promise<FeiraClaim | null>;
   start: (id: string, tz?: PlayerDayAnchor, k?: number) => Promise<FeiraTrail | null>;
   done: (id: string, s: FeiraSolution, tz?: PlayerDayAnchor, k?: number) => Promise<FeiraTrailDone | null>;
@@ -42,7 +43,7 @@ export interface FeiraApi {
 }
 
 const DEFAULT_API: FeiraApi = {
-  get: getGuildFeira, attack: attackGuildFeira, claim: claimGuildFeira, start: startGuildFeiraTrail, done: doneGuildFeiraTrail,
+  get: getGuildFeira, attack: attackGuildFeira, cheer: cheerGuildFeira, claim: claimGuildFeira, start: startGuildFeiraTrail, done: doneGuildFeiraTrail,
   sleep: ms => new Promise(r => setTimeout(r, ms)),
 };
 
@@ -74,6 +75,8 @@ export function FeiraEventoSheet({ language, saveId, tz, evento: eventoIn, me, o
   const [phase, setPhase] = useState<Phase>('home');
   const [note, setNote] = useState<FeiraKey | null>(null);
   const [busy, setBusy] = useState(false);
+  /** D-49: espera própria da torcida do clã (não troca o texto do Atacar). */
+  const [cheering, setCheering] = useState(false);
   const [attack, setAttack] = useState<FeiraAttack | null>(null);
   const [before, setBefore] = useState(100);
   const [trail, setTrail] = useState<FeiraTrail | null>(null);
@@ -101,6 +104,17 @@ export function FeiraEventoSheet({ language, saveId, tz, evento: eventoIn, me, o
     if (busy || evento.kind !== 'boss') return;
     if (skipReplay) { void doAttack(); return; }
     setNote(null); setPhase('cheer');
+  };
+
+  /** D-49: a torcida pelos summons do clã (anônima, 1x/dia); a resposta é o evento novo, com `cheered`. */
+  const doCheerClan = async () => {
+    if (busy || cheering || evento.kind !== 'boss' || evento.cheered) return;
+    setCheering(true); setNote(null);
+    try {
+      const e = await api.cheer(saveId, tz);
+      if (!alive.current) return;
+      if (e) setEvento(e); else setNote('boss.gone');
+    } catch (e) { if (alive.current) setNote(bossNote(e)); } finally { if (alive.current) setCheering(false); }
   };
 
   const doAttack = async (taps?: number[]) => {
@@ -279,6 +293,10 @@ export function FeiraEventoSheet({ language, saveId, tz, evento: eventoIn, me, o
                 {evento.canAttack && <span style={{ display: 'block', marginTop: 6 }} data-feira-mesmo-dia>{t('boss.sameDay')}</span>}
               </InfoTip>
             </div>
+            {evento.cheeredBy && <p style={{ ...sm2Text, margin: '8px 0 0' }} data-feira-torcido>{t('boss.cheeredBy')}</p>}
+            {evento.cheered
+              ? <p role="status" style={{ ...sm2Hint, margin: '8px 0 0' }} data-feira-torci>{t('boss.cheered')}</p>
+              : <button type="button" disabled={busy || cheering} aria-disabled={busy || cheering ? true : undefined} aria-busy={cheering ? true : undefined} onClick={() => void doCheerClan()} style={{ ...sm2Button('outline', busy || cheering), width: '100%', marginTop: 8 }} data-feira-torcer>{t('boss.cheer')}</button>}
           </div>
         )}
         {phase === 'home' && evento.kind === 'trail' && (
