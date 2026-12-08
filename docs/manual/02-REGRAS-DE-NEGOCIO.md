@@ -1460,7 +1460,7 @@ massa.
 
 **O que NÃO faz.** Não zera `perfectDays` (aplica piso + custo). Não apaga
 tarefas, hábitos, moedas, coleção nem `unlockedEvolutions`. Não se chama morte.
-Não é comprável — não existe cura por Créditos ([§46](#moedas)). O cadeado de
+Não é comprável — não existe cura por Diamantes ([§46](#moedas)). O cadeado de
 evolução não protege contra ela.
 
 **✅ UMA VIRADA COMPLETA ANTES DE RE-EVOLUIR** (decisão do dono **#59**,
@@ -1558,7 +1558,7 @@ jogador lê o elemento e escolhe "Gostei" ou "Me deixa tentar de novo". Tentar d
 novo mostra o dominante original e os candidatos (`elementChoiceCandidates`);
 escolher regera com o MESMO seed e `OracleOverrides.dominantElement`. O
 `requestSprite` só sai no "Gostei": a retentativa não custa cota, imagem nem
-Créditos. Sem campo novo no save. Demo grátis não vê; Nova Leitura e Renascimento
+Diamantes. Sem campo novo no save. Demo grátis não vê; Nova Leitura e Renascimento
 regeram com seed nova e voltam ao elemento lido. Régua:
 `SoulmonOnboarding.elemento.render.test.tsx`.
 
@@ -1608,7 +1608,7 @@ escola, elemento, at, fromStage }`. ⚰️ Até 22/09/2026 eram cinco. A incuba�
 zera porque o `perfectDays` preservado deixa o renascido apto na hora e o
 `since` do champion da vida anterior liberaria a primeira evolução sem espera
 ([§17](#evolucao)). Passam intactos
-pelo spread: Bits, Honra, Créditos, decoração, cenários, sonhos,
+pelo spread: Bits, Honra, Diamantes, decoração, cenários, sonhos,
 `habitRhythms`, `perfectDays`, `totalPerfectDays`, `unlockedEvolutions`,
 tarefas, hábitos, `bornAt`.
 
@@ -1904,7 +1904,7 @@ sugerido — manter é seguir em frente, trocar é digitar por cima. Pontuação
 eixo e prompt de sprite **não aparecem**: vivem na `OraclePage`, que é
 ferramenta de criação e **não tem entrada na navegação**.
 
-**Ler de novo — a "Nova Leitura".** `REROLL_COST_CREDITS` = **50 Créditos**
+**Ler de novo — a "Nova Leitura".** `REROLL_COST_CREDITS` = **50 Diamantes**
 (dinheiro real). ⚰️ **O reroll por sorteio não existe mais** (WP5.7, removido em
 06/09/2026): a semente vinha de uma chamada de aleatório, e é o próprio
 `public/termos.html` que registra a retirada e o motivo — "pagar por um resultado
@@ -4042,7 +4042,7 @@ tem um campo próprio, e são três campos distintos (há teste contando o conju
 |---|---|---|---|---|
 | 💠 Bits | `gamePoints` | **dia completo (100/dia)** + minijogos (Corrida com obstáculos, PPT, Masmorra, Arena e os cinco do Ateliê da Mente — [§54](#minijogos)), estes com teto de **150/dia** (um teto só, compartilhado; a Masmorra paga ×`DUNGEON_BITS_FACTOR`, [§51](#masmorra)) | loja comum, `deepStartCost` da masmorra | save do cliente |
 | 🎖️ Honra (EN *Honor*; ⚰️ o rótulo era "Emblemas" / "Emblems" até 30/09/2026 — `REGISTRO-DE-DECISOES.md` §17) | `emblems` | Torneio (`EMBLEMS_PER_WIN` / `EMBLEMS_PER_LOSS`) e missões semanais | só `TOURNAMENT_ITEMS` | save do cliente |
-| 💎 Créditos | `credits` | **dinheiro real** (ou anúncio, ver abaixo) | reroll, pacotes de Bits (§373), `accountTier:'paid'` | servidor, `ENT_PREFIX` + saveId |
+| 💎 Diamantes | `credits` | **dinheiro real** (ou anúncio, ver abaixo) | reroll, pacotes de Bits (§373), `accountTier:'paid'` | servidor, `ENT_PREFIX` + saveId |
 
 Constantes, todas em `src/utils/currencies.ts` salvo indicação:
 
@@ -4052,18 +4052,18 @@ Constantes, todas em `src/utils/currencies.ts` salvo indicação:
 | `EMBLEMS_PER_LOSS` | 1 | consolo — jogar sempre rende alguma coisa |
 | `BITS_PER_COMPLETE_DAY` (`src/utils/dailyReset.ts`) | 100 | 💠 creditados pela virada a cada **dia completo** (#61/#63, 22/09/2026). Sem teto próprio: o teto é o calendário |
 | `MINIGAME_BITS_PER_DAY` | 150 | teto de 💠 que **os minijogos** podem render num dia do jogador (#61/#63). Ledger `minigameBits {day, earned}` no save |
-| `BITS_PACKS` | 3 pacotes (200 Bits/200 Créditos, 500/460 ~8% off, 1.000/800 ~20% off; §373) | **só nesta direção**; desconto derivado (`bitsPackDiscountPct`); espelho `functions/api/_bitsPacks.js` |
+| `BITS_PACKS` | 3 pacotes (200 Bits/200 Diamantes, 500/460 ~8% off, 1.000/800 ~20% off; §373) | **só nesta direção**; desconto derivado (`bitsPackDiscountPct`); espelho `functions/api/_bitsPacks.js` |
 | `BITS_PACK_DAILY_CAP` | 1000 | Bits por dia do JOGADOR (§386; âncora `playerDayTz` presa em `ent.bitsTz`; sem âncora, UTC), contados no servidor (`ent.bitsBuy`); o pacote só passa se couber inteiro |
-| ⚰️ `CREDIT_TO_BITS` / `BITS_EXCHANGE` | 10 / 1·2·4 Créditos | saíram em §373 (troca livre 1 Crédito = 10 Bits com teto de 25% no cliente) |
+| ⚰️ `CREDIT_TO_BITS` / `BITS_EXCHANGE` | 10 / 1·2·4 Diamantes | saíram em §373 (troca livre 1 Crédito = 10 Bits com teto de 25% no cliente) |
 | `REROLL_COST_CREDITS` (`src/utils/monetization.ts`) | 50 | refazer a leitura do Oráculo |
-| `AD_REWARD_CREDITS` (`functions/api/_entitlements.js`) | 5 | Créditos por anúncio recompensado |
+| `AD_REWARD_CREDITS` (`functions/api/_entitlements.js`) | 5 | Diamantes por anúncio recompensado |
 | `AD_DAILY_CAP` (`functions/api/_entitlements.js`) | 3 | anúncios por dia, contados **no servidor** |
 | `ADS_ENABLED` (`src/utils/monetization.ts`) | `false` | o caminho do anúncio está DESLIGADO no cliente |
 
 **Tier pago sem compra existe, e chama-se cortesia** (desde `42b07bec`, decisão
 #12 do QA geral): `POST /api/entitlements?action=grant` (chave de admin
 `ENTITLEMENTS_ADMIN_KEY`; sem ela a rota não existe) concede `accountTier:'paid'`
-com `provider:'courtesy'`, **zero Créditos** (cortesia abre o portão do Oráculo,
+com `provider:'courtesy'`, **zero Diamantes** (cortesia abre o portão do Oráculo,
 não paga a conta de IA), idempotente por conta e sob teto global
 (`COURTESY_MAX_ACCOUNTS`, padrão 25, contador que só sobe). Existe porque, até a
 Play existir, nenhum humano tem como comprar o tier — e os 10 primeiros
@@ -4144,12 +4144,12 @@ Bits, nunca o retorno do custo em corações"), e um teto de **ganho** é mais
 suave ainda, porque não pode deixar ninguém sem jogar. Régua:
 `src/utils/regrasDeJogo.qaRodada2.test.ts` (bloco `#61/#63`).
 
-**Não existe Bits → Créditos.** A ausência é a regra, e há teste que varre os
+**Não existe Bits → Diamantes.** A ausência é a regra, e há teste que varre os
 exports do módulo procurando qualquer coisa com nome `BITS_TO_CREDIT` /
-`bitsToCredit`. Créditos são a única moeda que libera gerar o pet próprio; um
+`bitsToCredit`. Diamantes são a única moeda que libera gerar o pet próprio; um
 caminho de volta faria minijogo comprar o que só dinheiro real abre.
 
-**Créditos nunca são autoritativos no cliente.** `spendCredits`
+**Diamantes nunca são autoritativos no cliente.** `spendCredits`
 (`src/utils/entitlements.ts`) chama `/api/entitlements?action=spend` e o efeito
 de jogo só acontece se o servidor devolver o saldo novo. O gasto é **idempotente
 por gesto**: o cliente gera um `opId` (`newOpId`, `crypto.randomUUID` com
@@ -4160,7 +4160,7 @@ vez de cobrar de novo.
 **A distinção visual é regra de produto, não estilo.** Bits em família de
 calculadora (`bitsStyle`, `--sm2-font-mono` + `slashed-zero` + `tabular-nums`) e
 **sem ícone nenhum** — a ausência de ícone É a distinção. Honra (`emblems`) em serifa de
-medalha (`emblemStyle`, `--sm2-font-serif`, `EMBLEM_COLOR`). Créditos com o
+medalha (`emblemStyle`, `--sm2-font-serif`, `EMBLEM_COLOR`). Diamantes com o
 ícone `diamond` e `CREDIT_COLOR`. A tinta dos Bits é `--sm2-primary-ink`, e
 isso é **decisão do canvas Loja** (`DECISOES-WIREFRAME.md` §26, D-L11, checkpoint
 do dono 20/09/2026): vence o canvas Jogos (§25), que pedia `ink` — as duas
@@ -4172,7 +4172,7 @@ token por especificidade.
 
 **Dono.** `src/utils/currencies.ts` (modelo, câmbio, aparência) ·
 `functions/api/_entitlements.js` → `spendCredits` / `grantAdReward` /
-`readEntitlement` (o saldo de Créditos) · `src/utils/monetization.ts`
+`readEntitlement` (o saldo de Diamantes) · `src/utils/monetization.ts`
 (`REROLL_COST_CREDITS`, `CREDIT_PACKS`).
 
 **Régua.** `src/utils/currencies.test.ts` (fronteira entre as moedas, câmbio,
@@ -4190,7 +4190,7 @@ revisão — mora em [`REGISTRO-DE-DECISOES.md` §5.4](../REGISTRO-DE-DECISOES.m
 resumido em [`01 §8`](01-VISAO.md#o-modelo-de-monetização). Em uma linha: compra
 única R$ 29,90 **+ assinatura de IA R$ 9,90/mês com 300 mensagens, só texto e
 voz** (chat, sugestões, transcrição); **o sprite fica FORA** (imagem é o custo
-caro); créditos para quem estoura; 1º mês de cortesia para quem comprou o
+caro); diamantes para quem estoura; 1º mês de cortesia para quem comprou o
 desbloqueio; **construir DEPOIS do E0**. ⚠️ **Nada disso muda regra hoje**:
 `monetization.ts` **não tem SKU recorrente** — a ausência é proposital, e está
 declarada no docstring de `FULL_UNLOCK_SKU` — e o que limita custo de IA
@@ -4201,7 +4201,7 @@ moedas; a receita não é moeda.
 - **A Honra é farmável por quem editar o `localStorage`**, e isso é aceito
   *enquanto* a aba de Torneio vender só `bg`/`furniture`. Há teste travando o
   `kind` de todo `TOURNAMENT_ITEMS`; se ele cair, a resposta certa não é
-  afrouxá-lo — é mover a Honra para o servidor, junto dos Créditos.
+  afrouxá-lo — é mover a Honra para o servidor, junto dos Diamantes.
 - **Dois toques no mesmo lote do React** não cobram duas vezes: a recusa é
   reconferida sobre o `prev` (ver [§47](#loja)).
 - **Anúncio**: o teto é do servidor (`grantAdReward` zera `adCount` por
@@ -4210,9 +4210,9 @@ moedas; a receita não é moeda.
 - **`bitsStyle` e `bitsStyleLight` são idênticos de propósito** — o par existe
   porque a cor era escolhida à mão por tema, e os dois exports têm call-site.
 
-**O que NÃO faz.** Não converte Bits em Créditos. Não deixa a Honra comprar na
+**O que NÃO faz.** Não converte Bits em Diamantes. Não deixa a Honra comprar na
 loja comum nem Bits comprar na aba de Torneio (`shopBalanceFor` lê a moeda do
-item). Não guarda o saldo de Créditos no save como verdade — o `credits` do
+item). Não guarda o saldo de Diamantes no save como verdade — o `credits` do
 `GameState` é espelho do servidor. Não usa o mesmo ícone para duas moedas.
 
 **Onde a UI mostra.** `src/components/mercado/MercadoSheets.tsx` (saldo da moeda do segmento
@@ -4311,7 +4311,7 @@ Mercado (minimal-ui F5): **Itens**, **Decoração** e **Background**, cada um co
 abas por moeda, e **Conquistas**. A vitrine é repartida por
 `src/utils/mercadoCatalog.ts` (não é catálogo novo — itens e preços seguem em
 `shop.ts`): `STALL_CURRENCIES` dá as abas de cada lojinha (Itens: Bits +
-Créditos, onde Créditos é só a troca por pacotes `BITS_PACKS` (§373) e `stallItems` devolve
+Diamantes, onde Diamantes é só a troca por pacotes `BITS_PACKS` (§373) e `stallItems` devolve
 lista vazia; Decoração e Background: Bits + Honra); `stallItems` lista só
 itens do `kind` da lojinha **cobrados na moeda da aba**; na aba de Honra só
 cosmético (`isCosmetic` = `bg`/`furniture`); e `isNeverForSale` tira da vitrine
@@ -4476,7 +4476,7 @@ inglês, como o resto daquele arquivo).
 - **Item sem `unlock` está sempre liberado** (`isShopItemUnlocked` devolve `true`
   no primeiro `if`).
 
-**O que NÃO faz.** Não paga Bits, Honra nem Créditos. Não repete: cumprida,
+**O que NÃO faz.** Não paga Bits, Honra nem Diamantes. Não repete: cumprida,
 acabou — é justamente essa finitude que motivou as missões semanais
 ([§50](#missoes-semanais)). Não some da loja quando travada. ⚰️ **Não tem aba
 própria**: a aba Missões da loja não existe mais (a explicação passou a ficar na
@@ -4555,7 +4555,7 @@ tempo.
 - **Semana ilegível** (`isoWeekKey` devolvendo vazio) faz `contarMissao` devolver
   `prev` — nunca grava progresso num balde sem nome.
 
-**O que NÃO faz.** Não paga Bits (a economia já tem sumidouro) nem Créditos
+**O que NÃO faz.** Não paga Bits (a economia já tem sumidouro) nem Diamantes
 (dinheiro real não se ganha jogando). Não expira a Honra já paga. Não muda a
 lista quando o app reabre.
 
@@ -5019,7 +5019,7 @@ POST sparMatch {id, opponentId, taps?, forfeit?, seed?, zone?, off?} → simulat
   e desistência rendem 0. Sem vantagem paga. A Honra é a moeda de sempre (`emblems` no save, a das lojinhas do Mercado, aba Honra): o servidor devolve
   `honor` (e `honorCapped` quando o teto do dia já foi) e o app soma pelo MESMO caminho das outras fontes (`onEarnEmblems`), uma vez (o reenvio não soma).
 - **🎫 Tickets (REGISTRO §282):** todo DIA DO JOGADOR dá **1 ticket grátis = `TREINO_TICKET_MATCHES` (20) partidas COM Honra**; depois delas, o **ticket extra** custa
-  `TREINO_EXTRA_TICKET_BITS` (**30 Bits**; desde §373 o Bit vindo de Crédito também paga, nunca Créditos direto) e vale **+20 partidas SEM Honra**, até `TREINO_EXTRA_TICKETS_MAX` (**3/dia**). Contador no
+  `TREINO_EXTRA_TICKET_BITS` (**30 Bits**; desde §373 o Bit vindo de Crédito também paga, nunca Diamantes direto) e vale **+20 partidas SEM Honra**, até `TREINO_EXTRA_TICKETS_MAX` (**3/dia**). Contador no
   KV (`sparTicket:<id>:<dia>`, leitura tolerante, `sparTicketStatus`); `POST sparBuyTicket {id, phase?, zone?, off?}` em DUAS FASES (#792): `phase:'reserve'` só confere
   o teto e abre `sparReserve:<id>:<dia>` (2 min), o app cobra (`chargeTreinoTicket`, `src/utils/treinoTickets.ts`) e `phase:'confirm'` concede uma vez (sem reserva = 409
   `no reserve`; a confirmação repete só em falha de rede, `confirmSparTicketComRetry`); sem `phase` = contrato antigo (concede direto). `sparStart` recusa 409 `no tickets`
@@ -5399,7 +5399,7 @@ vindo do servidor).
 - **Equipamento** (`src/utils/equipment.ts`): 3 slots (Núcleo=ATK, Carapaça=DEF, Rastro=SPD) × 3 tiers (`TIER_PCT` 0,5/1/1,5%), por loja direta em Bits (`TIER_BITS`; desde §373 também os vindos de Crédito) ou fragmentos (`TIER_FRAGMENTS`; `FRAGMENTS_PER_RUN` = 5 pela run completa da Masmorra). Sem sorteio, sem caixa. Percentual, nunca ponto plano.
 - **Equipamento na Masmorra (PR12a, §2.28 B).** A Masmorra usa o canal por atributo (`dungeonAttrBonus` em `equipment.ts`, hook `useDungeonBonus`): Núcleo = dano dado, Carapaça = o inimigo precisa de mais golpes (dano recebido menor), Rastro = o golpe sai mais cedo; o talento de PvE soma no ATK. É o MESMO teto único de 5% na soma dos três canais. Arena e Pesadelo seguem no canal escalar. Medido (`dungeon.equipamento.test.ts`): razão das médias 4,0% (cheio) e 4,9% (cheio + talento); só DEF 1,4%, só SPD 1,5%. A parede do andar 5 sobe com equipamento (37% sem, 71% cheio com talento; o escalar antigo já dava ~68%) e a habilidade ao concluir vai de 30,2pp para 32,4pp: reportado ao dono, não recalibrado.
 - **Comércio ligado no PR12b (§2.28 C).** Só preço e ganho de moeda, nunca % de combate, dentro do +25%: `tal-com-04` Bolsa com alça = **mochila** (peças guardadas fora dos slots; `BACKPACK_BASE` 3, +1 por grau, máx. 6; a peça que cai num slot vazio não ocupa mochila; cheia, a compra e o "tirar do slot" que iriam para ela são recusados e save antigo acima da capacidade não perde nada; `backpackCapacity`); `tal-com-06` Pergaminho = **+5% por grau (até +15%) nos Bits do dia completo** (`missionBitsGain`, aplicado em `computeDailyReset` sobre os `BITS_PER_COMPLETE_DAY` que o dia já pagava: sem fonte nova, e entra no ganho grátis do dia); `tal-com-07` Moeda coroada (desconto semanal) foi **REMOVIDO em 19/10/2026** (REGISTRO §122, o dono tirou toda promoção do jogo): `sanitizeTalentPicks` poda o id e devolve o ponto, sem descartar o resto. Nenhum campo novo no save (contagem inalterada); o servidor só aceita os ids novos em `talentPicks` (`_talents.js`, paridade travada) e a mochila é regra de cliente, como o resto da procedência dos Bits.
-- **Procedência dos Bits** (`src/utils/bitsOrigin.ts`): `gamePoints` segue um número só; `bitsOrigin` guarda quanto veio de Crédito (`paidLeft`, gasto primeiro em todo gasto) e o que entrou no dia. ⚠️ **§373 (14/11/2026):** nada mais é gateado pela procedência — o Bit vindo de Crédito paga equipamento, Soulsmith, Hexsmith, Feira, ticket e doação; o campo segue escrito (compat e telemetria). A troca Créditos→Bits é por PACOTE no Cambista (`BITS_PACKS`: 200/200, 500/460, 1.000/800), até 1.000 Bits por dia em pacotes, contados NO SERVIDOR (`functions/api/_bitsPacks.js`). ⚰️ O teto de 25% do ganho grátis no cliente (`CREDIT_BITS_CAP_RATIO`) e os pacotes 1/2/4 Créditos = 10/20/40 Bits saíram. O teto de 5% de combate continua sendo o que limita a vantagem paga.
+- **Procedência dos Bits** (`src/utils/bitsOrigin.ts`): `gamePoints` segue um número só; `bitsOrigin` guarda quanto veio de Crédito (`paidLeft`, gasto primeiro em todo gasto) e o que entrou no dia. ⚠️ **§373 (14/11/2026):** nada mais é gateado pela procedência — o Bit vindo de Crédito paga equipamento, Soulsmith, Hexsmith, Feira, ticket e doação; o campo segue escrito (compat e telemetria). A troca Diamantes→Bits é por PACOTE no Cambista (`BITS_PACKS`: 200/200, 500/460, 1.000/800), até 1.000 Bits por dia em pacotes, contados NO SERVIDOR (`functions/api/_bitsPacks.js`). ⚰️ O teto de 25% do ganho grátis no cliente (`CREDIT_BITS_CAP_RATIO`) e os pacotes 1/2/4 Diamantes = 10/20/40 Bits saíram. O teto de 5% de combate continua sendo o que limita a vantagem paga.
 - **Torcida** só na Arena e no Duelo: `CHEER.energyPerDischarge` = 9 na Arena (o maior valor com a torcida sozinha ≤ 25pp de vitória) e `CHEER.pvpEnergyPerDischarge` = 2,5 no Duelo. Masmorra e Pesadelo não têm torcida. Anel e esquiva ficam fora da régua (±25%); `ROLE_SHAPE` também.
 - **Sorteio do inimigo da Arena** é estratificado por elemento (`pickEnemyCreature`): primeiro o elemento, com chance igual entre os que o pool tem, depois uma criatura dentro dele. Sem isso, o corpus de 7.386 criaturas (vida em 18%) tirava ~9pp de vitória de quem usa vida/terra/gravidade.
 - **Elementos do inimigo Ultimate da Arena** (§403, 15/11/2026): o nº de componentes do elemento sai de `ARENA_COMPONENT_WEIGHTS` em `src/utils/arenaComponentes.ts` (Ultimate: base 25 · 2 comp. 55 · 3 comp. 15 · 4 comp. 5; Mega 10/20/50/20, sem uso enquanto a Arena não tiver Mega). O inimigo é um combinado COM ARTE que contém o elemento da run; sem arte no tamanho sorteado, relaxa para o mais próximo (desde o §405, 15/11/2026, os 20 elementos têm Ultimate de 2 componentes: 14 criaturas só-Ultimate em `src/utils/enemyRosterUltimates.ts`). Rookie e Champion não mudam; o elemento não dá poder além do ±1 golpe do confronto. Só a Arena; Masmorra, Fenda e Pesadelo usam `pickEnemy`.
@@ -5430,7 +5430,7 @@ vindo do servidor).
 
 **O que NÃO faz.** Nenhum caminho pago dá talento, ponto, portão ou equipamento; não há sorteio pago; a torcida não vale Crédito; nada disto cobra o jogador (`copy.semFomo`).
 
-**Dono.** `src/utils/combate/` (motor), `src/utils/talents.ts`, `src/utils/equipment.ts`, `src/utils/bitsOrigin.ts`, `src/utils/gates.ts`, `src/utils/arena.ts`, `functions/api/_combate.js`, `_duel.js`, `_talents.js`, `_equipment.js`, `_gates.js`. **Onde a UI mostra:** StatsPage (talentos, "Vínculo N"), Ferreiro do Mercado (`EquipmentCard`, desde 07/10/2026), Arena, Duelo, aba de Créditos.
+**Dono.** `src/utils/combate/` (motor), `src/utils/talents.ts`, `src/utils/equipment.ts`, `src/utils/bitsOrigin.ts`, `src/utils/gates.ts`, `src/utils/arena.ts`, `functions/api/_combate.js`, `_duel.js`, `_talents.js`, `_equipment.js`, `_gates.js`. **Onde a UI mostra:** StatsPage (talentos, "Vínculo N"), Ferreiro do Mercado (`EquipmentCard`, desde 07/10/2026), Arena, Duelo, aba de Diamantes.
 
 ---
 
@@ -5630,7 +5630,7 @@ que ninguém saiba quem bateu quanto.
 | **Marés** | ciclo de 6 semanas | `GUILD_TIDE_WEEKS` = 6. A floração da maré (meta `TIDE_BLOOM_TARGET` = 12 dias-de-clã) é **colhida no estado em que estiver** na virada e vira peça permanente do Bosque (`ornaments`), em três tamanhos descritivos — `petala` (< `TIDE_COROLLA_AT` = 4), `corola`, `floracao` (≥ 12) —, nenhum "pior". Maré sem crescimento não gera peça e **nada é dito**; nenhuma maré falha e nada é resetado. Resolvida na LEITURA (sem cron). |
 | **Gestos** | a roda se cumprimenta | `aceno`, `luz`, `descanso`: fixos, **anônimos**, para a roda inteira, sem texto livre, **um de cada por dia**, sem push (LV-G4). O TIPO recebido só chega com 3+ membros (`GESTO_TIPO_MIN_MEMBROS`; numa roda de 2 o "anônimo" seria quem sobrou) — abaixo disso vem só `gestureReceived: true`. |
 | **Feira** | o fenômeno da semana | uma **rodada por pessoa por dia** (`RAID_ROUNDS_PER_DAY` = 1), a qualquer hora da semana ISO; **sem gate de fio, de meta ou de Vínculo** (G15). HP coletivo `max(ativos, 3) × 45`; dano `10 + 2 × poder do estágio`, ±20%, sorteado NO SERVIDOR (`crypto`) e **nunca devolvido**. Fenômeno por semana, determinístico: `nevoa`/`mare`/`estatica`/`enxame` (tempo da Malha, **nunca inimigo**, sem clã × clã). O cliente vê `aberta`/`dissipada`, o booleano `ferido` (dano ≥ metade), `hitToday` e o desfecho da semana anterior (`dissipada`/`recuou`, `recuou` nunca aponta ninguém). Golpe na semana já terminada só até segunda 12:00 UTC. |
-| **Resgate** | o prêmio | só quem **golpeou** (o direito mora com a pessoa em `coopPart`, e **sobrevive à saída**, A-1). `dissipada` → `RAID_EMBLEMS` = **4** de Honra; `recuou` → `RAID_EMBLEMS_FLOOR` = **2** (G9: quem se esforçou nunca sai de mão vazia). A cada `RAID_TROPHY_EVERY` = **4** Feiras dissipadas resgatadas, uma **Concha da Maré** (`trophy-concha-mare`, decoração no espaço `trophy`; NUNCA vendida, `not-for-sale`). Três semanas de janela. **LV-G6: só Emblemas e cosmético** — nada de coração, Créditos, energia, `perfectDays`, Glitchtama ou vantagem de evolução (`guildReward.contract.test.js`). |
+| **Resgate** | o prêmio | só quem **golpeou** (o direito mora com a pessoa em `coopPart`, e **sobrevive à saída**, A-1). `dissipada` → `RAID_EMBLEMS` = **4** de Honra; `recuou` → `RAID_EMBLEMS_FLOOR` = **2** (G9: quem se esforçou nunca sai de mão vazia). A cada `RAID_TROPHY_EVERY` = **4** Feiras dissipadas resgatadas, uma **Concha da Maré** (`trophy-concha-mare`, decoração no espaço `trophy`; NUNCA vendida, `not-for-sale`). Três semanas de janela. **LV-G6: só Emblemas e cosmético** — nada de coração, Diamantes, energia, `perfectDays`, Glitchtama ou vantagem de evolução (`guildReward.contract.test.js`). |
 | **Cenários do Bosque** | conquista | `bg-guild-<estágio>` para quem firmou **7 dias DISTINTOS** de fio (`STAGE_UNLOCK_DAYS`, não seguidos — LV-G9), até o estágio atual; **ficam com quem sai** (G12), nunca à venda nem no sorteio da masmorra. |
 | **Saída** | um toque | sem confirmação e sem penalidade (LV-G5): o fio ainda não fechado vira contagem anônima do Bosque (a obra nunca regride), os dias distintos de fio viajam com a pessoa (`coopDias`, o relógio dos 7 dias não recomeça) e o resgate pendente continua colhível. |
 
@@ -5682,7 +5682,7 @@ exceção ao congelamento da Camada 3). Auditorias:
 
 **O que NÃO faz.** Sem ranking, sem clã × clã, sem número por pessoa, sem
 barra da semana, sem push (nem widget: `WPG-14` ainda não existe), sem meta que
-"não bateu", sem Glitchtama ou Créditos como prêmio, sem expulsão.
+"não bateu", sem Glitchtama ou Diamantes como prêmio, sem expulsão.
 
 **Divergências abertas** (para o STATUS): G1 aguarda o dono; `PLANO-COOP.md` §3.4
 e §4.2 (grupo inativo apagado, código de uso único) descrevem o que o código não
@@ -6138,7 +6138,7 @@ registraram divergência nenhuma**.
 | # | Onde | O `CLAUDE.md` diz | O código faz | Como conferir |
 |---|---|---|---|---|
 | D1 | tabela 🫶 e 🛒 | o **coraçãozinho** é "comprado na loja ou dropado na masmorra", a 150 Bits | ⚰️ **não é mais vendido** desde 06/09/2026 (D7+D15). Continua existindo e curando por `SPECIAL_ITEMS`; a única fonte é o drop da masmorra | `SHOP_ITEMS.filter(i => i.kind === 'heart').length === 0`; a lápide está no lugar do item em `src/utils/shop.ts` |
-| D2 | tabela 💎 | Créditos gastam em "reroll (50), **cura instantânea (10)** e troca por Bits" | ⚰️ a **cura instantânea não existe** — `utils/instantHeal.ts` foi apagado junto. Restam reroll (`REROLL_COST_CREDITS`) e `BITS_EXCHANGE` | `ls src/utils/instantHeal.ts` falha; a lápide D7+D15 está em `src/App.tsx`, logo ABAIXO de `handleBuyCreditPack`. [`REGISTRO-DE-DECISOES.md`](../REGISTRO-DE-DECISOES.md) §5.4 já registra "REMOVIDA ✅ resolvido" |
+| D2 | tabela 💎 | Diamantes gastam em "reroll (50), **cura instantânea (10)** e troca por Bits" | ⚰️ a **cura instantânea não existe** — `utils/instantHeal.ts` foi apagado junto. Restam reroll (`REROLL_COST_CREDITS`) e `BITS_EXCHANGE` | `ls src/utils/instantHeal.ts` falha; a lápide D7+D15 está em `src/App.tsx`, logo ABAIXO de `handleBuyCreditPack`. [`REGISTRO-DE-DECISOES.md`](../REGISTRO-DE-DECISOES.md) §5.4 já registra "REMOVIDA ✅ resolvido" |
 | D3 | tabela 🛒 | "Loja em ABAS (Itens/Cenários/Mobílias/**Torneio**/Missões)" — cinco | ⚰️ a `ShopModal` (e o `ShopSegment`) saiu na minimal-ui. A loja são **quatro lojinhas** na área Mercado — Itens, Decoração, Background (abas por moeda, `STALL_CURRENCIES`) e Conquistas (abas por `MISSION_CATEGORIES`) — e a loja de Honra mora no Torneio da área Arena (`tournamentShopItems`). O `CLAUDE.md` ainda diz "Na página Atividades (`ShopModal`)" e "Missões (…, aba na loja)" | `ls src/components/ShopModal.tsx` falha; `src/utils/mercadoCatalog.ts` (`MERCADO_STALLS`, `STALL_CURRENCIES`) |
 | D4 | footgun 9, item do Vínculo | o gate de PvP usa "cliente (**`canPvp`**)" | o símbolo **não existe**. O cliente tem `meetsPvpBond` e `xpToPvpBond` (`src/utils/bond.ts`); o servidor decide em `functions/api/community.js` ação `profile`, com `bondLevelOf` de `functions/api/_bond.js` | `grep -rn canPvp src desktop functions` não devolve nada |
 | D5 | tabela ⚔️ | "`getDungeonEnemySprite(tier, petStage)` tira do sorteio a linha que o jogador está usando, pra ninguém encarar um espelho de si mesmo" | a assinatura é `getDungeonEnemySprite(tier, excludeLine)` e `excludeLine` é comparado com **ids de LINHA** (`ignar`…`thalindra`). `buildDungeonWave(level, petStage)` repassa o **estágio de evolução** (`rookie`, `champion-power`…), que nunca casa — **a exclusão não dispara em jogo**. O `demoCharacterId`, que É um id de linha, chega ao `DungeonGame` e é usado só para o sprite do próprio jogador | `grep -n "buildDungeonWave(" src/components/DungeonGame.tsx` e `grep -n "getDungeonEnemySprite" src/utils/dungeon.ts`; a função em si está correta e tem teste (`src/utils/sprites.dungeonRoster.test.ts`, "excludeLine tira a linha do jogador do sorteio") — o defeito é do CHAMADOR |
@@ -6163,7 +6163,7 @@ registraram divergência nenhuma**.
 | D24 | `docs/PLANO-TAREFAS.md` Parte 4 · comentário de `DailyReportModal.tsx` (§43) | "falta a arte das 24 cenas (hoje são emoji)" · "cobertura parcial (12)" | `adventureArt.ts` cobre as 24 e há 24 PNGs em `src/assets/soulmon/adventures` | `grep -c "'adv-" src/utils/adventureArt.ts` → 24 |
 | D25 | comentário de `handleFeed` (`src/App.tsx`, §3) | "Limited to 5 feedings per rolling hour" | `FOOD_LIMIT_PER_HOUR` é derivado de `MAX_STAGE_REQUIREMENT` = 6 | `grep -n "5 feedings" src/App.tsx` |
 | D26 | `REGISTRO-DE-DECISOES.md` §5.6 (§18) | "rota de redenção visível" marcada como não implementada | `applyRedemption`/`redeemed`/`showRedeemed`/`redeemedMark` estão em produção (WP4.19); o que falta é narrativa, não mecânica | `src/utils/redemption.test.ts` |
-| D27 | comentário de `src/utils/currencies.ts` (§46) | cabeçalho ainda diz "Créditos → reroll, cura instantânea" | a cura instantânea foi removida em 06/09/2026 (D7+D15); há lápide em `App.tsx`, `CreditsModal.tsx`, `monetization.ts` e `shop.ts`, mas não aqui | `grep -n "cura instantânea" src/utils/currencies.ts` |
+| D27 | comentário de `src/utils/currencies.ts` (§46) | cabeçalho ainda diz "Diamantes → reroll, cura instantânea" | a cura instantânea foi removida em 06/09/2026 (D7+D15); há lápide em `App.tsx`, `CreditsModal.tsx`, `monetization.ts` e `shop.ts`, mas não aqui | `grep -n "cura instantânea" src/utils/currencies.ts` |
 | D28 | "Arte e nomes" (§22, `01 §8`) | "os três personagens prontos se chamavam … hoje são **Pyraka, Akashai e Nimbrata**" | `PREMADE_CHARACTERS` tem **seis** desde 15/09/2026 (`c11dc49d`, D1 da SQUAD-ARTE): `igni`, `nautilu`, `astrase` entraram com nome de `DUNGEON_LINE_NAMES`. Apurado em 20/09/2026 | `grep -c "^    id: '" src/utils/monetization.ts` → 6 |
 | D29 | comentários de `src/utils/achievements.ts` e `src/utils/emblemArt.ts` (§57-A) | cabeçalhos dizem "As **8** CONQUISTAS" / "os **8** EMBLEMAS" / "guard de instalação (8)", e o teste chama-se "as 8 conquistas têm arte instalada" | `ACHIEVEMENT_IDS` tem **9** ids, há **9** PNGs em `src/assets/soulmon/emblems/` e o próprio teste exige `EMBLEM_COUNT` = **9** (`tasks-100` entrou depois do cabeçalho). O `STATUS.md` de 15/09/2026 também diz "8 emblemas". Apurado em 20/09/2026 | `ls src/assets/soulmon/emblems` → 9 arquivos; `grep -n "EMBLEM_COUNT).toBe" src/utils/achievements.test.ts` |
 | D30 | `CLAUDE.md`, tabela 💠 Bits (§46) | os Bits aparecem "em fonte de calculadora (`bitsStyle` retrô / `bitsStyleLight` tema claro)" — dois estilos, um por tema | os dois exports são **idênticos** e a cor é o token `--sm2-primary-ink` nos dois temas (canvas Loja D-L11, 20/09/2026); não há mais versão por tema | `grep -n "bitsStyleLight" src/utils/currencies.ts` |
@@ -6202,9 +6202,9 @@ de conserto silencioso.
 **A regra.**
 
 1. **Quem é admin.** O e-mail de um ID token Firebase VERIFICADO (assinatura, `aud`, `iss`, `exp`, `email_verified === true`) que esteja em `ADMIN_EMAILS` (secret do Worker; só o NOME aqui, 08 §Entitlements) **e** que seja o dono do `saveId` pedido. Fail-closed: sem `ADMIN_EMAILS`, ou sem `FIREBASE_PROJECT_ID`, ninguém é admin — o `saveId` é calculável a partir do e-mail, então nunca é prova. Dono: `functions/api/_admin.js` (`verifiedAdmin`).
-2. **O que o papel dá** (tudo derivado NA LEITURA, nunca gravado em `ent:<saveId>`): tier efetivo `paid` e Créditos de exibição (`ADMIN_CREDITS_DISPLAY`, não é saldo; `spend` não debita); passa do `requirePaidTier` do gerador; chat na cota paga; tetos POR CONTA de IA de sprite × **3** (`ADMIN_AI_CAP_MULTIPLIER`) **e** um sub-teto mensal próprio de **40** sprites (`ADMIN_SPRITE_MONTHLY_CAP`, contador `ai:sprite:@admin:<mês UTC>`) — o teto global mensal segue intacto e o pior caso do admin é ~R$ 4/mês. Estourar devolve o mesmo 503 do teto global, sem revelar o papel. Nenhuma rota lê ou escreve outro `saveId`; comunidade e clã tratam o admin como jogador comum.
+2. **O que o papel dá** (tudo derivado NA LEITURA, nunca gravado em `ent:<saveId>`): tier efetivo `paid` e Diamantes de exibição (`ADMIN_CREDITS_DISPLAY`, não é saldo; `spend` não debita); passa do `requirePaidTier` do gerador; chat na cota paga; tetos POR CONTA de IA de sprite × **3** (`ADMIN_AI_CAP_MULTIPLIER`) **e** um sub-teto mensal próprio de **40** sprites (`ADMIN_SPRITE_MONTHLY_CAP`, contador `ai:sprite:@admin:<mês UTC>`) — o teto global mensal segue intacto e o pior caso do admin é ~R$ 4/mês. Estourar devolve o mesmo 503 do teto global, sem revelar o papel. Nenhuma rota lê ou escreve outro `saveId`; comunidade e clã tratam o admin como jogador comum.
 3. **No cliente** a flag é só um espelho em memória do `GET /api/entitlements` (`admin === true` literal, `src/utils/adminFlag.ts`): **nunca vai ao save nem ao localStorage**, e rede falha = não-admin. **Quando a consulta roda de novo** (30/09/2026, `src/utils/entitlementSync.ts` › `createEntitlementSync`): ⚰️ antes rodava UMA vez por `saveId`, e uma 1ª resposta sem token do Firebase deixava a sessão não-admin para sempre. Agora `mount`/`auth` (o usuário do Firebase mudou) sempre consultam; `visible` (voltou ao primeiro plano) no máximo a cada `ENTITLEMENT_VISIBLE_MIN_GAP_MS` (30 s); resposta `null` de `mount`/`auth` agenda UM retry após `ENTITLEMENT_RETRY_MS` (2,5 s); resposta de consulta mais velha é descartada. Sem timer recorrente. A segurança não mudou: quem decide é o servidor. Se o corvinho não aparece em produção, procure `admin_denied` no log do Cloudflare (`no-allowlist` = falta `ADMIN_EMAILS`; `not-listed` = e-mail fora da lista; `saveid-mismatch` = consulta antes do login).
-4. **O painel de GM** (`GmPanel`, Configurações — só para admin) chama `src/utils/gmTools.ts`: updaters PUROS e IDEMPOTENTES sobre o save LOCAL — dar saldo (Bits e Honra = `GM_BALANCE` 999999, nunca reduz um saldo maior), desbloquear tudo (cenários, mobílias, evoluções, contadores mínimos das missões permanentes por `Math.max`; NÃO toca `perfectDays`/`totalPerfectDays`), ir para uma das 11 formas, encher cuidados, somar 1/7/30 dias completos. Créditos NÃO (vivem no servidor). O aviso do painel diz que a mudança sobe para a conta inteira (M-2).
+4. **O painel de GM** (`GmPanel`, Configurações — só para admin) chama `src/utils/gmTools.ts`: updaters PUROS e IDEMPOTENTES sobre o save LOCAL — dar saldo (Bits e Honra = `GM_BALANCE` 999999, nunca reduz um saldo maior), desbloquear tudo (cenários, mobílias, evoluções, contadores mínimos das missões permanentes por `Math.max`; NÃO toca `perfectDays`/`totalPerfectDays`), ir para uma das 11 formas, encher cuidados, somar 1/7/30 dias completos. Diamantes NÃO (vivem no servidor). O aviso do painel diz que a mudança sobe para a conta inteira (M-2).
 5. **O corvinho.** Na 1ª abertura como admin (e de novo se um save remoto vier sem o corvo, pois a auto-adoção deixou de ser "uma vez por sessão") o app adota o corvinho automaticamente e SEM VOLTA (`adoptCorvo`, `src/utils/corvoAdocao.ts`, import dinâmico): preserva estágio, HP, energia, atributos, atividades, Bits, Emblemas, `perfectDays`, `unlockedEvolutions`, acervo e `petName`; troca `soulmonStages`, `baseName`, `creature` e zera `demoCharacterId`. São 11 formas (a mesma escada do jogo, ids em `CORVO_FORM_IDS`), arte em `src/assets/soulmon/corvo/`. A linha de arte vem de `spriteLineOf` (`corvoPet.ts`). O widget Android também o desenha (`pet_line`, 03 §widget).
 
 **Não faz.** Não é backdoor: nada disso vale para quem não está em `ADMIN_EMAILS`; não muda regra de jogo para os demais; não concede `accountTier:'paid'` gravado.
@@ -6343,7 +6343,7 @@ Tudo abaixo é o que o código de `b93f75e9` faz. Decisões: `REGISTRO-DE-DECISO
 
 **🎲 Arena livre: sorteio geral e reroll (REGISTRO §180, 28/10/2026; ⚰️ a "Arena por tema" de 27/10).** Dono único: `utils/arenaSorteio.ts`. Os `ARENA_CHOICES` cards (4 desde 14/11/2026, §370; eram 3) saem de um sorteio GERAL: metade das runs do pool base (20 elementos, 1 criatura por elemento), metade do pool dos elementos COMBINADOS (`isComboSeed`); elementos distintos entre os cards quando der e no máximo 1 Desgarrado; o card mostra exatamente a luta (`arenaFoesOfSeed` é a mesma função nos dois lados). **Reroll:** `ARENA_REROLL_FREE_PER_DAY` = 3 grátis por dia do jogador, depois `ARENA_REROLL_PRICES` (15, 30, 45) e 45 fixo, só em Bits (`applyArenaReroll`; nunca Crédito nem Emblema). Save `arenaReroll {day,count}`, espelho monotônico no servidor (`_dayCounters.js`). O cenário é uma das duas arenas do Torneio, fixo durante a run (`arenaSceneOfSeed`).
 
-**🌌 Fenda Sem Fim: score mensal e Crédito como prêmio (REGISTRO §172).** A masmorra aparece como Endless Rift / Fenda Sem Fim (ids de save e arquivos não mudaram), descida **sem teto de profundidade** (nem por Lv nem por Vínculo) e, desde 16/11/2026 (REGISTRO §441), com **limite diário de 30 lutas = 5 andares por dia do jogador** (`DUNGEON_DAILY_FIGHTS`; "o Rift descansa até amanhã", nunca custa coração) além da energia. Score MENSAL (`riftMonth {m,best,claimed}`, mês UTC `YYYY-MM`, reinicia sozinho): a camada mais funda limpa no mês. Faixas (`RIFT_TIERS`, cada uma paga UMA vez por mês): camada 25 → 20 fragmentos do Soulsmith; camada 100 → +100 Bits (pelo funil `creditMinigameBits`, o teto diário de Bits vale); camada 250 (`RIFT_RANKING_FROM`) → entra no ranking mensal `endless-rift`. **Exceção estreita à regra "Créditos só com dinheiro real" ([§46](#moedas)):** o top 3 mensal recebe Créditos 50/25/10, pagos SÓ pelo servidor (`grantRankPrize`); o cliente apenas lê `prize`; simulados nunca recebem. O prêmio só é pago após aprovação do dono em `/gm/rift`. A descida automática segue [§64](#masmorra-fora).
+**🌌 Fenda Sem Fim: score mensal e Crédito como prêmio (REGISTRO §172).** A masmorra aparece como Endless Rift / Fenda Sem Fim (ids de save e arquivos não mudaram), descida **sem teto de profundidade** (nem por Lv nem por Vínculo) e, desde 16/11/2026 (REGISTRO §441), com **limite diário de 30 lutas = 5 andares por dia do jogador** (`DUNGEON_DAILY_FIGHTS`; "o Rift descansa até amanhã", nunca custa coração) além da energia. Score MENSAL (`riftMonth {m,best,claimed}`, mês UTC `YYYY-MM`, reinicia sozinho): a camada mais funda limpa no mês. Faixas (`RIFT_TIERS`, cada uma paga UMA vez por mês): camada 25 → 20 fragmentos do Soulsmith; camada 100 → +100 Bits (pelo funil `creditMinigameBits`, o teto diário de Bits vale); camada 250 (`RIFT_RANKING_FROM`) → entra no ranking mensal `endless-rift`. **Exceção estreita à regra "Diamantes só com dinheiro real" ([§46](#moedas)):** o top 3 mensal recebe Diamantes 50/25/10, pagos SÓ pelo servidor (`grantRankPrize`); o cliente apenas lê `prize`; simulados nunca recebem. O prêmio só é pago após aprovação do dono em `/gm/rift`. A descida automática segue [§64](#masmorra-fora).
 
 **💥 Dificuldade das lutas seguidas (REGISTRO §186).** Masmorra/Fenda e Calabouço ficaram mais duros: `DUNGEON_FLOOR_GROWTH.power` = 0,16 (era 0,11; o `hp` 0,14 não mudou), `JEITO_PADRAO.curaAndar` = 0,185 (era 0,25) e Cozinheiro 0,3 (era 0,35), `DUNGEON_CAP_MARGIN` = 5 (era 6), `ROGUE_FOE_RAMP.stepsPerFloor` = 3,1 (o inimigo do Calabouço ganha um "andar de golpes" a cada 3,1 passos). Medido por `winrateModos.sim.test.ts` (REGISTRO §186): andares 1–3 ≈ 100 %, andar 4 ≈ 66,6 %, andar 5 ≈ 0 %; Calabouço ≈ 70,8 % de incursões completas. A Arena e o Pesadelo não foram tocados. Calabouço roguelike: incursão diária com caminhos, bônus e ranking; bônus com multiplicador PRÓPRIO é exceção do dono (REGISTRO §174).
 
@@ -6392,9 +6392,9 @@ Tudo abaixo é o que o código de `5229b1be` faz. Decisões: `REGISTRO-DE-DECISO
 
 **🌱 Plantio do Grove (30/11/2026, REGISTRO §P-GROVE-BOTAO-UNICO; reverte o plantio automático do L5-D2).** Plantar é toque ("Plantar a próxima árvore", qualquer membro, espécie da estação corrente, uma por estação). Um botão só: sem a meta do dia, "Complete as tarefas" (inativo, Lilia explica); liberado, "Regar o Jardim" ou "Defender o Jardim" pela função do dia do servidor; feito, o botão inativo escreve "Volte amanhã" (os dois inativos com visual desabilitado). Nível da árvore = 1 + anos anteriores em que a espécie completou (`claArvores.completas`, sem TTL; teto 9, tier até 3); incompleta recomeça na etapa 1. No Bosque do app: 1 ano completo = árvore completa, 2 = aperfeiçoada, igual para o clã todo. A árvore da Casa mostra barra com seiva no estágio / meta do próximo (só o agregado do clã). O Mural saiu do Grove.
 
-**💱 Cambista vende essências (§205).** Aba Essências por **Créditos**: base = 1, par = 2, 3+ bases = 3 por unidade; pacote de 5 com 10% off arredondado para baixo (4 / 9 / 13). O servidor calcula o preço e cobra (`POST /api/entitlements?action=buy-essence`, `_essenceShop.js`, `opId` idempotente); trancado (lido do `defeatedElements` gravado) = 403. Limite honesto: a essência mora no save do cliente.
+**💱 Cambista vende essências (§205).** Aba Essências por **Diamantes**: base = 1, par = 2, 3+ bases = 3 por unidade; pacote de 5 com 10% off arredondado para baixo (4 / 9 / 13). O servidor calcula o preço e cobra (`POST /api/entitlements?action=buy-essence`, `_essenceShop.js`, `opId` idempotente); trancado (lido do `defeatedElements` gravado) = 403. Limite honesto: a essência mora no save do cliente.
 
-**🧪 Poção de Elemento (30/11/2026, substitui §206 "só para a próxima evolução").** Criar gasta a receita (e, só na BÁSICA, 1 Frasco de Alma — composta e Neutro não gastam, 06/12/2026; `soulflask`, 60 Créditos no servidor: `buy-flask`; 3 de presente 1x por conta no 1º toque em "Criar poção", com a apresentação da Vesca (`VescaFlaskIntro`; falha tenta no próximo toque; demo não recebe): `claim-flask-gift`). Usar (com confirmação) desenha e equipa NA HORA `<estágio-galho>@<elemento>`, com referência em cadeia (`referenciaDaPocao`: anterior equipada → arte do estágio anterior → mais próxima abaixo → arte atual; sem nenhuma aceita, gera sem); gauge intacto; consome só se a arte saiu (ou já estava no acervo); BB/Rookie recusam; Ultra aceita; tetos de geração valem. Degenerar descarta e volta à original. Dono: `utils/potionForm.ts`.
+**🧪 Poção de Elemento (30/11/2026, substitui §206 "só para a próxima evolução").** Criar gasta a receita (e, só na BÁSICA, 1 Frasco de Alma — composta e Neutro não gastam, 06/12/2026; `soulflask`, 60 Diamantes no servidor: `buy-flask`; 3 de presente 1x por conta no 1º toque em "Criar poção", com a apresentação da Vesca (`VescaFlaskIntro`; falha tenta no próximo toque; demo não recebe): `claim-flask-gift`). Usar (com confirmação) desenha e equipa NA HORA `<estágio-galho>@<elemento>`, com referência em cadeia (`referenciaDaPocao`: anterior equipada → arte do estágio anterior → mais próxima abaixo → arte atual; sem nenhuma aceita, gera sem); gauge intacto; consome só se a arte saiu (ou já estava no acervo); BB/Rookie recusam; Ultra aceita; tetos de geração valem. Degenerar descarta e volta à original. Dono: `utils/potionForm.ts`.
 
 **🥚 Forma BB (§207, §214; Onboarding Velado).** ⚠️ Exceção ao "a árvore nasce em rookie": existe o estágio `bb` ANTES do rookie (`utils/bbStage.ts`, constantes em `types/progression.ts`). HP **1** (um coração; dono, 25/11/2026, era 6; save antigo é aparado para 1 no load, idempotente); sem requisito diário, gauge, perda de coração, dreno de fome/cocô nem folga; evolui para rookie com `bondLevelFor(totalXP) >= 2`. Torneio, Duelo PvP e Guilda recusam o BB com motivo (`bbRefusal` → `'bb-locked'`; servidor em `_duelLoad.js`/`community.js`/`guild.js`, espelho `_velado.js`, paridade `velado.parity.test.js`). `bb` fica FORA de `FORM_REQUIREMENTS`. Interruptor `ONBOARDING_VELADO` (var do Worker; `/api/config` › `onboardingVelado`), **desligado por padrão**. Origem do BB: free = BB do **pool** (280 imagens, `data/bbPool.ts`); quem JÁ ENTRA pagante (entitlement `paid` até o reveal) ganha BB exclusivo gerado (`utils/bbNascimento.ts`, `formId: 'bb'`, espera de 12 s no nascimento). **01/12/2026 (§P5-BB-EXCLUSIVO):** conta completa (pago, beta, admin) nunca recebe o do pool: o cristal espera, avisa e tenta de novo (`hooks/useBBExclusivo`); save com a flag do reset e sem BB próprio troca o do pool pelo exclusivo, em qualquer estágio, uma vez por conta (trava `aiForms.bb` no servidor), fora do teto vitalício (diário e globais valem). Sem identidade (inicial sem `soulmonStages`) não gera: fica o do pool. O nó do bebê fica na árvore depois de evoluir (save com arte `bb` ou nascido BB).
 
@@ -6522,7 +6522,7 @@ Tudo abaixo é o que o código de `6b7773143` faz (363 commits, PRs #977–#998)
 ### 69.1 Moedas, Bits e dinheiro (§276, §281, §283, §287, §372, §373, §384, §386, §393, §456)
 
 - **Bit de Crédito paga tudo (§373, 14/11/2026).** ⚰️ "só Bits GANHOS" (Soulsmith, Hexsmith, Feira, ticket do Treino, doação do clã, equipamento). `bitsOrigin.paidLeft` segue ESCRITO (compat/telemetria; todo gasto consome o pago primeiro) e **não gateia mais nada**; não reintroduza `earnedBits`. A vantagem paga em combate fica limitada pelo teto de 5% (`COMBAT_BONUS_CAP`, [§55-B](#combate-v3)): é ele que segura, não o afrouxe.
-- **Cambista: pacotes no lugar da troca livre.** `BITS_PACKS` (`currencies.ts`; espelho `functions/api/_bitsPacks.js`, paridade `bitsPacks.parity.test.js`): 200 Bits/200 Créditos, 500/460, 1.000/800. Teto `BITS_PACK_DAILY_CAP` = 1.000 Bits por **dia do JOGADOR**, contado no servidor (`POST /api/entitlements?action=buy-bits`; §386: o cliente manda `zone`/`off` de `playerDayTz`, o servidor valida ±1 dia do UTC e prende a âncora em `ent.bitsTz` por 24 h; `replayOnly` reenvia o `opId` pendente). ⚰️ A troca 1 Crédito = 10 Bits (`CREDIT_TO_BITS`/`BITS_EXCHANGE`) saiu; `spend` com `reason:'exchange-bits'` responde 404 `exchange-moved`/`gone` (nunca 410: o app antigo leria como conta excluída; §381) sem debitar. Bits→Créditos continua inexistente.
+- **Cambista: pacotes no lugar da troca livre.** `BITS_PACKS` (`currencies.ts`; espelho `functions/api/_bitsPacks.js`, paridade `bitsPacks.parity.test.js`): 200 Bits/200 Diamantes, 500/460, 1.000/800. Teto `BITS_PACK_DAILY_CAP` = 1.000 Bits por **dia do JOGADOR**, contado no servidor (`POST /api/entitlements?action=buy-bits`; §386: o cliente manda `zone`/`off` de `playerDayTz`, o servidor valida ±1 dia do UTC e prende a âncora em `ent.bitsTz` por 24 h; `replayOnly` reenvia o `opId` pendente). ⚰️ A troca 1 Crédito = 10 Bits (`CREDIT_TO_BITS`/`BITS_EXCHANGE`) saiu; `spend` com `reason:'exchange-bits'` responde 404 `exchange-moved`/`gone` (nunca 410: o app antigo leria como conta excluída; §381) sem debitar. Bits→Diamantes continua inexistente.
 - **Teto de Bits de atividade por categoria (§456, 16/11).** `BITS_PER_CATEGORY_PER_DAY` = 75 (minijogos · explorar · arena; `minigameBits.cat`), além dos 150 gerais. O excedente só corta o Bits, nunca a atividade. A Agulha de bússola (`tal-pve-04`, §393) **eleva o teto diário** em vez de multiplicar o ganho.
 - **Ganhos recalibrados (§372).** `DUNGEON_BITS_FACTOR` = 0,2 (era 0,4; bônus de andar 2/3/4/5/6); Avançado dos minijogos ×1,5 (`bitsForLevel`; era ×2). ⚰️ "+1 Presa por run de Arena vencida" (§372), revogado no §384: o ÚLTIMO adversário da run dropa `ARENA_ULTIMO_DROP_MULT` = 2 vezes a essência (`arenaUltimoAdversario.ts`; o MESMO vetor vai ao updater e ao "Ganhou"; sem contador diário próprio).
 - **Soulsmith (§281):** subir peça custa também `upgradeBitsCost(nível) = round(20 × 1,25^(nível−1))` Bits (`UPGRADE_BITS_BASE`/`_FACTOR`, `forge.ts`). **Hexsmith:** trocar o nome do Soulmon (lápis) ou do especial (chama) custa `HEX_RENAME_COST` = 200 Bits (`hexsmithRename.ts`, §287); fragmentos maiores (§283: elemento 12 · Coroa 70 · Luvas 18).
@@ -6564,7 +6564,7 @@ Tudo abaixo é o que o código de `6b7773143` faz (363 commits, PRs #977–#998)
 - **Clã:** doação 1/dia (50 ou 100) e Buffs do clã no lugar da Loja (§281; ⚰️ `src/utils/guildLoja.ts` e `functions/api/_lojaCla.js`, apagados em `e91c1f8bd`, 10/11/2026); guildas cheias visíveis como "Cheia" e como rival de guerra (§322); o clã aparece sob o nome do jogador e a busca de jogadores é por prefixo (§321). Encontro garantido na volta da Missão (§293/§294); a Missão sobrevive a fechar o app (§367) e o alarme `feira-missao-volta` é de uma vez só (§368).
 - **Convites e cartas.** Convite de amizade e de clã chegam POR CARTA, uma por par, no máximo 20 enviados pendentes por conta (`MAX_OUT`; §358); recusado bloqueia o mesmo par por 7 dias e há teto diário de convites no KV (§388); "Excluir todas lidas" não apaga convite sem resposta e convite não tem "Deletar" (§389); o pop-up do Papus só aparece na 1ª carta da conta (§390); a busca acha quem tem o PvP desligado (§351).
 - **Balões do Soulmon (§333/§383).** `balaoDourado.ts`: três tipos em ordem (`grove`, `rift`, `achado`), um por vez; ficam `BALAO_DOURADO_VISIVEL_MS` = 5 s e, ignorado `BALAO_IGNORADOS_PARA_DISPENSAR` = 2 vezes, dispensa até amanhã; só leva, nunca cobra. Soulmon dormindo não vai a atividade: pergunta "Quer acordá-lo?" antes (§329, `wakeToEnter.ts`).
-- **Servidor honesto (§374, §375, §378, §381).** Falha de leitura do KV no Treino e no reroll vira 5xx, não "zerado"; rotas do Mistério do clã e `guildShopBuy` respondem `404 gone`; a caixa de cartas não é sobrescrita quando o KV falha; o `opId` de gestos de Créditos fica pendente entre toques; a trava dos pacotes de Bits só é solta por quem a pegou; trava única do entitlement e reivindicações atômicas.
+- **Servidor honesto (§374, §375, §378, §381).** Falha de leitura do KV no Treino e no reroll vira 5xx, não "zerado"; rotas do Mistério do clã e `guildShopBuy` respondem `404 gone`; a caixa de cartas não é sobrescrita quando o KV falha; o `opId` de gestos de Diamantes fica pendente entre toques; a trava dos pacotes de Bits só é solta por quem a pegou; trava única do entitlement e reivindicações atômicas.
 
 ### 69.6 Processo e fronteiras
 
