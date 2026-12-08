@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /**
- * REDIL montado de verdade: saída com stroke dourado (inclusive em água na borda), X no bloqueio, movimento reduzido
+ * HUNT (id `redil`) montado de verdade: saída com stroke dourado, bloqueio aceso, movimento reduzido
  * e pagamento UMA vez (ao sair com capturas, sem perder a captura em curso).
  */
 import { describe, it, expect, vi, afterEach } from 'vitest';
@@ -35,14 +35,14 @@ describe('RedilGame', () => {
     }
   });
 
-  it('o bloqueio do jogador vira a arte de bloqueio (X) e a casa deixa de ser aberta', () => {
+  it('o bloqueio do jogador acende (ativado) e a casa deixa de ser aberta', () => {
     const { container } = renderWithCss(<RedilGame {...base} onEarnPoints={vi.fn()} onExit={vi.fn()} />);
     const alvo = neighbors(5, 5, 12)[0];
-    const antes = cell(container, alvo).querySelector('img')!.getAttribute('src');
+    const fill = () => cell(container, alvo).querySelector('polygon')!.getAttribute('fill');
+    const antes = fill();
     fireEvent.click(cell(container, alvo));
-    const depois = cell(container, alvo).querySelector('img')!.getAttribute('src');
-    expect(depois).toContain('bloqueio');
-    expect(depois).not.toBe(antes);
+    expect(cell(container, alvo).hasAttribute('data-redil-blocked')).toBe(true);
+    expect(fill()).not.toBe(antes); // D-66: ativado = brilho mais claro
     expect(cell(container, alvo).disabled).toBe(true);
   });
 
@@ -72,6 +72,31 @@ describe('RedilGame', () => {
     expect(onEarn).toHaveBeenCalledTimes(1);
     expect(onEarn).toHaveBeenCalledWith(4);
     expect(onExit).toHaveBeenCalledTimes(1);
+  });
+
+  it('D-67: prender abre o pop-up central com "você conseguiu prender" e o Próximo campo dentro dele', () => {
+    const { container } = renderWithCss(<RedilGame {...base} onEarnPoints={vi.fn()} onExit={vi.fn()} />);
+    fireEvent.click(cell(container, neighbors(5, 5, 12)[0]));
+    const pop = container.ownerDocument.querySelector('[data-redil-caught]')!;
+    expect(pop.textContent).toContain('Você conseguiu prender');
+    expect(pop.querySelector('[data-redil-next]')).not.toBeNull();
+  });
+
+  it('D-69: fuga abre "Ele fugiu"; jogar de novo reinicia sem resultado, sair mostra o resultado', () => {
+    // o mock dá um campo quase fechado; bloquear outra casa deixa o selvagem ir à borda
+    const onEarn = vi.fn();
+    const { container } = renderWithCss(<RedilGame {...base} onEarnPoints={onEarn} onExit={vi.fn()} />);
+    const doc = container.ownerDocument;
+    const foge = () => { fireEvent.click(cell(container, 0)); fireEvent.click(cell(container, 24)); }; // cantos: o selvagem sai pela casa aberta e chega à borda
+    foge();
+    expect(doc.querySelector('[data-redil-fled]')!.textContent).toContain('Ele fugiu');
+    fireEvent.click(doc.querySelector('[data-redil-again]')!);
+    expect(doc.querySelector('[data-redil-fled]')).toBeNull();
+    expect(doc.querySelector('[data-redil-end]')).toBeNull();
+    foge();
+    fireEvent.click(doc.querySelector('[data-redil-to-result]')!);
+    expect(doc.querySelector('[data-redil-end]')).not.toBeNull();
+    expect(onEarn).not.toHaveBeenCalled();
   });
 
   it('sair sem nenhuma captura não paga nada', () => {
