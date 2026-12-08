@@ -75,8 +75,9 @@ describe('Feira: o dia fechado depois de enfrentar o inimigo', () => {
     expect(sala().querySelector('[data-missao-ver-achado]')).toBeNull();
     // desafio cumprido: nenhum CTA de mandar (o "Investigar" desabilitado é só do dia fechado sem desafio; ver o teste "dia fechado sem desafio")
     expect(sala().querySelector('[data-missao-mandar]')).toBeNull();
-    // nenhuma AÇÃO na sala (o único botão é o "i" da explicação do fenômeno)
-    expect([...sala().querySelectorAll('button')].filter(b => !b.closest('[data-infotip], [data-info-tip]') && !/Como funciona|How the/.test(b.getAttribute('aria-label') ?? '')).length).toBe(0);
+    // D-50: o chefe fica com o botão INATIVO "volte amanhã"; nenhuma outra AÇÃO na sala (fora o "i" da explicação do fenômeno)
+    expect((sala().querySelector('[data-feira-misterio-amanha]') as HTMLButtonElement).disabled).toBe(true);
+    expect([...sala().querySelectorAll('button')].filter(b => !b.disabled && !b.closest('[data-infotip], [data-info-tip]') && !/Como funciona|How the/.test(b.getAttribute('aria-label') ?? '')).length).toBe(0);
     // a fala do mercador mora no "i": fora da tela até tocar
     expect(document.querySelector('[data-feira-npc-hoje]')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: /Como funciona|How the/ }));
