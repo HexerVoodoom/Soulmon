@@ -19,6 +19,7 @@ import { FLASK_KEY } from '../utils/potionCosts';
  * `undefined` — se devolvesse arte, o mapa estaria mentindo.
  */
 import { premiumKey } from '../utils/premiumFood';
+import { NEUTRAL_FOOD_EMOJI } from '../constants/labels';
 import { potionKey, POTION_ELEMENT_IDS } from '../utils/elementPotion';
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
@@ -121,6 +122,7 @@ describe('itens — comidas e especiais ↔ ITEM_ART', () => {
       ...Object.values(FOOD_BY_CATEGORY).map(f => premiumKey(f.emoji)), // comida premium (★) reusa a arte da base
       ...POTION_ELEMENT_IDS.map(potionKey), // Poção de Elemento: a arte é o ícone do elemento
       FLASK_KEY, // Frasco de Alma (30/11/2026): ingrediente de poção
+      NEUTRAL_FOOD_EMOJI, // D-33: comida neutra do dia atípico (fora do FOOD_BY_CATEGORY)
       BOSS_SHARD_KEY, // Fragmento de Boss (moeda do save, não item de mochila): ícone da linha de resultado
       ...Object.keys(DISH_SPECIAL_ITEMS), // prato do Restaurante (`dish:<id>`, §455): item da pastinha com arte própria
       ...Object.values(CHIP_EMOJI), ...Object.values(BIG_CHIP_EMOJI), PRISM_CHIP_EMOJI, TRIPLE_CHIP_EMOJI, ...Object.values(REDUCE_CHIP_EMOJI), HEART_ITEM_EMOJI, GLITCHTAMA_EMOJI, SPARK_ITEM_EMOJI, RESET_POINTS_EMOJI, '🌟', // Golden Glitchtama; Zerador de Pontos do beta (betaResetGrant)
