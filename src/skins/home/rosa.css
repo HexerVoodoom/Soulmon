@@ -99,6 +99,10 @@
 :root[data-home-skin="rosa"] [data-home-scroll] .sm2-ritual-row { min-height: 44px; }
 :root[data-home-skin="rosa"] [data-home-scroll] [data-ritual-check] > span { width: 22px !important; height: 22px !important; border-radius: 6px !important; border-color: var(--rosa-borda) !important; background-color: #fff; }
 :root[data-home-skin="rosa"] [data-home-scroll] .sm2-ritual-name { font-size: 14px; }
+/* D-82: marcado = caixa cheia de rosa com check branco, como na referência. */
+:root[data-home-skin="rosa"] [data-home-scroll] [data-ritual-check][aria-checked="true"] > span { background: linear-gradient(#FD8EA2, #F07A94) !important; border-color: #E8708C !important; }
+:root[data-home-skin="rosa"] [data-home-scroll] [data-ritual-check][aria-checked="true"] > span > * { color: #fff !important; filter: none !important; }
+:root[data-home-skin="rosa"] [data-home-scroll] [data-ritual-check][aria-checked="true"] > span::after { content: none; }
 /* Barra do chat: pílula de borda rosa grossa, ">_" na tinta da skin. */
 :root[data-home-skin="rosa"] .sm3-dock .sm3-term { height: 44px; margin-inline: 5px; box-sizing: border-box; border: 3px solid var(--rosa-borda); border-radius: 999px; background: linear-gradient(#FFF2F7, #FBD3E2); box-shadow: inset 0 2px 4px rgba(255, 255, 255, .95), inset 0 -3px 6px rgba(224, 69, 123, .12), var(--rosa-sombra); color: var(--hs-ink); }
 :root[data-home-skin="rosa"] .sm3-dock :is(.sm3-term-prompt, .sm3-term-cur) { color: var(--hs-ink); font-size: 22px; font-weight: 800; }
