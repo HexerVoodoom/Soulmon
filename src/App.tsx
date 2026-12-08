@@ -337,7 +337,7 @@ import { AoMontar } from './components/AoMontar';
 import type { BitsExchangeOutcome } from './utils/bitsPackCopy';
 import { ArcadeModal } from './components/play/ArcadeModal';
 import type { SalaoGame } from './components/play/PlaySheets';
-import { fetchEntitlement, spendCredits, buyEssence, buyFlask, claimFlaskGift, claimMemberPack, claimConquistaCreditos, claimCuidado, buyRecovery, buyBitsPack, recoverPendingBitsBuys, claimAdReward, resetSpriteLifetimeAfterRebirth, type Entitlement } from './utils/entitlements';
+import { fetchEntitlement, spendCredits, buyEssence, buyFlask, claimFlaskGift, claimMemberPack, claimConquistaCreditos, buyRecovery, buyBitsPack, recoverPendingBitsBuys, claimAdReward, resetSpriteLifetimeAfterRebirth, type Entitlement } from './utils/entitlements';
 import { purchase, reconcileSubscription, reconcilePurchases } from './utils/playBilling';
 import {
   effectiveOwnedFrames, grantFrameOnEvolution, resolveWidgetFrame, setPaidWidgetFramesFromEntitlement, usePaidWidgetFrames,
@@ -5582,11 +5582,7 @@ export default function App() {
     if (!task) return;
     setGameState(prev => ({ ...prev, cuidado: concluirSpecial(prev.cuidado, id as CuidadoKind).state }));
     setCuidadoModal('orgulho');
-    // Diamantes: o servidor decide (1 ciclo a cada 30 dias); fora do ciclo, só os Fragmentos.
-    if (!demo) void claimCuidado(task.k, task.at).then(r => {
-      if (r.ok && r.ent) setGameState(prev => ({ ...prev, credits: r.ent!.credits, accountTier: r.ent!.tier }));
-    });
-  }, [gameState.cuidado, demo]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [gameState.cuidado]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Assinatura cosmética (D10): a vigência fica numa store fora do GameState e SÓ abre a vitrine da assinatura.
   const subscription = useSubscriptionStatus();

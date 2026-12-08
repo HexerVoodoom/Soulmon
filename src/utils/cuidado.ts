@@ -1,8 +1,8 @@
 /**
  * 🫂 CUIDADO COM HUMOR BAIXO + TAREFAS SPECIAL (D-101, spec do DONO de 08/12/2026: `SOULMON-CUIDADO-SPEC.md`).
  *
- * O humor só DISPARA a pergunta; nunca vira pontuação (regra 2 de `utils/mood.ts`). Quem rende Fragmentos e diamantes é CONCLUIR
- * uma tarefa Special, e os diamantes são decididos pelo servidor (`functions/api/_cuidado.js`, 1 ciclo a cada 30 dias).
+ * O humor só DISPARA a pergunta; nunca vira pontuação (regra 2 de `utils/mood.ts`). Quem rende Fragmentos é CONCLUIR
+ * uma tarefa Special (+2, na virada; DONO 08/12: sem Diamantes).
  * Sem diagnóstico, sem prazo, sem penalidade. Funções PURAS.
  */
 import type { MoodEntry } from './mood';
@@ -11,7 +11,7 @@ import { tx } from './i18n';
 export type CuidadoKind = 'amigo' | 'familia' | 'profissional' | 'bemhoje';
 export const CUIDADO_KINDS: readonly CuidadoKind[] = ['amigo', 'familia', 'profissional', 'bemhoje'];
 
-/** Uma tarefa Special aberta. `at` = quando o modal a criou (ms): é a chave do ciclo que o servidor confere. */
+/** Uma tarefa Special aberta. `at` = quando o modal a criou (ms). */
 export interface CuidadoTask { k: CuidadoKind; at: number }
 
 export interface CuidadoState {
@@ -82,7 +82,7 @@ export function criarSpecials(c: CuidadoState | undefined, kinds: readonly Cuida
   return { ...c, tasks };
 }
 
-/** Concluir: some da lista e deixa +2 Fragmentos para a virada. `task` = a removida (para pedir os diamantes ao servidor). */
+/** Concluir: some da lista e deixa +2 Fragmentos para a virada. `task` = a removida. */
 export function concluirSpecial(c: CuidadoState | undefined, k: CuidadoKind): { state: CuidadoState; task?: CuidadoTask } {
   const task = c?.tasks?.find(t => t.k === k);
   if (!task) return { state: c ?? {} };
