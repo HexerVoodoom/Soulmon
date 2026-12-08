@@ -43,7 +43,7 @@ export function DiaAtipicoModal({ language, onAnswer, onClose }: {
             <button type="button" data-atipico-sim onClick={() => setSim(true)} style={{ ...sm2Button('outline'), flex: 1, minHeight: 44 }}>{tx('Sim', 'Yes')}</button>
             <button type="button" data-atipico-nao onClick={() => setSim(false)} style={{ ...sm2Button('outline'), flex: 1, minHeight: 44 }}>{tx('Não', 'No')}</button>
           </div>
-          <button type="button" data-atipico-agora-nao onClick={onClose} style={sm2Button('outline')}>{tx('Agora não', 'Not now')}</button>
+          <button type="button" data-atipico-agora-nao onClick={onClose} style={sm2Button('quiet')}>{tx('Agora não', 'Not now')}</button>
         </div>
       : <div className="sm2-acoes">
           <button type="button" data-atipico-responder aria-disabled={esc === null} onClick={responder} style={sm2Button('primary', esc === null)}>{tx('Responder', 'Answer')}</button>

@@ -1060,7 +1060,7 @@ export function DungeonGame({ evolutionStage, demoCharacterId, petElement, skill
               <p style={{ margin: 0 }} data-revive-count>{isPt ? `Você tem: ${heartsOwned(gs?.foodInventory)}` : `You have: ${heartsOwned(gs?.foodInventory)}`}</p>
               <div className="sm2-acoes">
                 <button type="button" data-revive-confirm onClick={aceitarRevive} style={sm2Button('primary')}>{tx('Usar Coraçãozinho', 'Use Little heart')}</button>
-                <button type="button" data-revive-decline onClick={recusarRevive} style={sm2Button('outline')}>{tx('Não usar', 'Not now')}</button>
+                <button type="button" data-revive-decline onClick={recusarRevive} style={sm2Button('outline')}>{tx('Não usar', "Don't use")}</button>
               </div>
             </div>
           </div>

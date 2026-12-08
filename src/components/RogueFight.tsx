@@ -195,7 +195,7 @@ export function RogueFight({ language, run, step, combatant, skills, petElement,
               <p style={{ margin: 0 }} data-revive-count>{isPt ? `Você tem: ${heartsOwned(inv)}` : `You have: ${heartsOwned(inv)}`}</p>
               <div className="sm2-acoes">
                 <button type="button" data-revive-confirm onClick={aceitar} style={sm2Button('primary')}>{tx('Usar Coraçãozinho', 'Use Little heart')}</button>
-                <button type="button" data-revive-decline onClick={() => setDeclined(true)} style={sm2Button('outline')}>{tx('Não usar', 'Not now')}</button>
+                <button type="button" data-revive-decline onClick={() => setDeclined(true)} style={sm2Button('outline')}>{tx('Não usar', "Don't use")}</button>
               </div>
             </div>
           </div>
@@ -210,7 +210,7 @@ export function RogueFight({ language, run, step, combatant, skills, petElement,
               {won ? (isPt ? `Você venceu ${wildFoeLabel(enemy.stage, true)}!` : `You defeated ${wildFoeLabel(enemy.stage, false)}!`) : (isPt ? `${wildFoeLabel(enemy.stage, true)} venceu.` : `${wildFoeLabel(enemy.stage, false)} won.`)}
             </p>
             {!won && <p style={{ margin: 0, fontSize: 'var(--sm2-text-sm, 14px)' }}>{tx('O dia no Calabouço acaba — volte amanhã.', 'Your dungeon day ends — come back tomorrow.')}</p>}
-            <button type="button" data-rogue-fight-continue onClick={() => report(won, end.hpLeft)} style={{ ...sm2Button('primary'), minHeight: 44 }}>
+            <button type="button" data-rogue-fight-continue onClick={() => report(won, end.hpLeft)} style={sm2Button('primary')}>
               {tx('Continuar', 'Continue')}
             </button>
           </div>
