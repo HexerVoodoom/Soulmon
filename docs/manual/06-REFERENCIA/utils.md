@@ -4066,6 +4066,9 @@ Dono do REGISTRO §209 (31/10/2026): `resetAlignmentPoints` (zera `powerPoints`/
 **Régua:** `src/assets/arteDono20261004.contract.test.ts` (arte 1:1, canvas, abertura vazia), `src/utils/frames.test.ts` (catálogo, cosmética, sanitização, paridade de formato/teto com `functions/api/save.js`), `functions/api/save.frames.test.js`.
 **Save:** `GameState.ownedFrames?: string[]` (`?? []`) e `GameState.equippedFrame?: string | null` (`?? null`) — ver 07-DADOS-E-SAVE.
 
+### `src/utils/catalogoRemoto.ts`
+**Dono de:** o catálogo remoto (D-48): lê `/catalogo-remoto/manifest.json` (skins da Home GRÁTIS e cenários) e `/widget-frames/manifest.json` (molduras `free` novas), valida (só dados: nomes, `#rrggbb`, preço, arquivo `<nome>.<sha8>.<ext>`; host na allowlist), guarda o último válido no aparelho e injeta nos catálogos embutidos (`injetarHomeSkins`, `injetarCenariosNovos`, `injetarCatalogosNovos`, `injetarMoldurasWidgetGratis`); id existente fica com o embutido. **Chamado por:** `main.tsx` (`aplicarCatalogoDoCache` antes do 1º render, `atualizarCatalogoRemoto` em paralelo). **Régua:** `catalogoRemoto.test.ts`. Publicação: `08-INTEGRACOES-E-DEPLOY.md` §3.5b.
+
 ### `src/utils/homeSkinCarga.ts`
 **Dono de:** a carga SOB DEMANDA do CSS de uma skin da Home (`carregarHomeSkin(id)` → `Promise<boolean>`): `import.meta.glob` preguiçoso de `src/skins/home/<id>.css` (gerado por `scripts/gerar-skins-home.mjs`: só variáveis `--hs-*` das peças e a paleta); só a skin ativa baixa e fica fora do JS de entrada (§380). Falha ou id desconhecido = `false`: o `App.tsx` não liga `data-home-skin` e a Home segue como estava. **Chamado por:** `App.tsx`. **Régua:** `homeSkinCarga.test.ts` (CSS gerado, variáveis, arquivos existentes, ícone embutido só na Cobre).
 

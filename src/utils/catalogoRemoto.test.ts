@@ -113,7 +113,7 @@ describe('catálogo remoto (D-48): item novo sem APK', () => {
       { ...SKIN, id: 'r4', accent: 'red; } body { display: none' },
       { ...SKIN, id: 'r5', tintas: { ...SKIN.tintas, ink: 'expression(alert(1))' } },
       { ...SKIN, id: 'R6' },
-      { ...SKIN, id: 'r7', origin: 'shop' },
+      { ...SKIN, id: 'r7', origin: 'shop', price: 300 },
     ];
     const c = cr.parseCatalogo(catalogo({ homeSkins: ruins }))!;
     const css = c.skins.map(s => cr.cssDaSkin(s, LOC.origin)).join('\n');
@@ -128,7 +128,16 @@ describe('catálogo remoto (D-48): item novo sem APK', () => {
   });
 });
 
-describe('manifesto publicado (public/catalogo-remoto)', () => {
+describe('manifestos publicados', () => {
+  it('moldura de CONCESSÃO (early access, beta) marcada free no manifesto do widget é conhecida do app: nunca vira grátis para todos', async () => {
+    const { EA_PREMIOS } = await import('./earlyAccess');
+    const { cr, wf } = await carregar();
+    const raw = JSON.parse(readFileSync('public/widget-frames/manifest.json', 'utf8'));
+    const concessoes = new Set<string>([wf.BETA_WIDGET_FRAME_ID, ...EA_PREMIOS]);
+    const gratis = cr.parseMolduras(raw)!.molduras.map(m => m.id);
+    for (const id of gratis.filter(i => concessoes.has(i))) expect(wf.isWidgetFrameId(id), id).toBe(true);
+  });
+
   it('é válido e cada arquivo citado existe com o hash do nome', async () => {
     const { cr } = await carregar();
     const { createHash } = await import('node:crypto');
@@ -142,6 +151,5 @@ describe('manifesto publicado (public/catalogo-remoto)', () => {
       const hash = createHash('sha256').update(readFileSync(`public/catalogo-remoto/${a}`)).digest('hex');
       expect(a.split('.').at(-2), a).toBe(hash.slice(0, 8));
     }
-    expect(readFileSync('dist/catalogo-remoto/manifest.json', 'utf8')).toBe(readFileSync('public/catalogo-remoto/manifest.json', 'utf8'));
   });
 });

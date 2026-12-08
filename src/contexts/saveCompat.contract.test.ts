@@ -51,6 +51,8 @@ const GAME_STATE = 'soulmon_state_v1';
  * aqui no mesmo PR (e daí em diante também não pode sumir).
  */
 const NOVAS_DESDE_20_10_2026: readonly string[] = [
+  'soulmon-catalogo-remoto', // 07/12/2026: D-48, último manifesto válido do catálogo remoto (skins/cenários)
+  'soulmon-catalogo-remoto-molduras', // 07/12/2026: D-48, idem das molduras grátis do widget
   'soulmon-compra-sem-ok', // 07/12/2026: D-17, compra de Diamantes sem OK no pop-up (vira carta no boot)
   'soulmon-cartas-locais', // 07/12/2026: D-17, cartas locais do aviso de compra
   'soulmon-sound-sfx-volume', // 06/12/2026: volume mestre dos efeitos (modal de som do desktop)

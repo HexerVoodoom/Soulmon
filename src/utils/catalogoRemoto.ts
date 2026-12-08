@@ -41,7 +41,7 @@ const TINTAS = ['ink', 'muted', 'accent', 'line', 'surface', 'scrim', 'destaque'
 const TINTAS_OBRIGATORIAS = ['ink', 'muted', 'line', 'surface', 'scrim'] as const;
 
 export interface SkinRemota {
-  id: string; namePt: string; nameEn: string; origin: 'free' | 'shop'; price?: number; accent: string; bg: string;
+  id: string; namePt: string; nameEn: string; accent: string; bg: string;
   tintas: Partial<Record<(typeof TINTAS)[number], string>>; arte: Partial<Record<(typeof PECAS)[number], string>>; thumb?: string;
 }
 export interface CenarioRemoto { id: string; namePt: string; nameEn: string; price: number; baseColor: string; arte: string }
@@ -72,9 +72,9 @@ function skinDe(v: unknown): SkinRemota | undefined {
   const id = typeof s?.id === 'string' && HOME_SKIN_ID_RE.test(s.id) ? s.id : undefined;
   const accent = hex(s?.accent); const bg = hex(s?.bg);
   if (!s || !id || !n || !accent || !bg) return undefined;
-  const origin = s.origin === 'shop' ? 'shop' : s.origin === 'free' ? 'free' : undefined;
-  const price = preco(s.price);
-  if (!origin || (origin === 'shop' && price === undefined)) return undefined;
+  // shortcut: só skin GRÁTIS (derivada, sem posse gravada). Skin à venda exige antes que `sanitizeOwnedHomeSkins` guarde id fora do catálogo,
+  // senão a compra some do save quando o save carrega sem o catálogo remoto (aparelho novo, offline).
+  if (s.origin !== 'free') return undefined;
   const t = obj(s.tintas) ?? {}; const a = obj(s.arte) ?? {};
   const tintas: SkinRemota['tintas'] = {}; const arte: SkinRemota['arte'] = {};
   for (const k of TINTAS) { const c = hex(t[k]); if (c) tintas[k] = c; }
@@ -82,7 +82,7 @@ function skinDe(v: unknown): SkinRemota | undefined {
   if (TINTAS_OBRIGATORIAS.some(k => !tintas[k])) return undefined;
   for (const k of PECAS) { const f = arq(a[k]); if (f) arte[k] = f; }
   const thumb = arq(s.thumb);
-  return { id, ...n, origin, ...(origin === 'shop' ? { price } : {}), accent, bg, tintas, arte, ...(thumb ? { thumb } : {}) };
+  return { id, ...n, accent, bg, tintas, arte, ...(thumb ? { thumb } : {}) };
 }
 
 function cenarioDe(v: unknown): CenarioRemoto | undefined {
@@ -131,8 +131,7 @@ export function aplicarCatalogo(c: Catalogo | null, m: Molduras | null, origem: 
   if (c) {
     const skins = c.skins.filter(s => !homeSkinById(s.id));
     injetarHomeSkins(skins.map((s): HomeSkin => ({
-      id: s.id, namePt: s.namePt, nameEn: s.nameEn, origin: s.origin, ...(s.price ? { price: s.price } : {}), accent: s.accent, bg: s.bg, arte: true,
-      ...(s.origin === 'free' ? { howPt: 'De todo jogador.', howEn: 'Everyone gets it.' } : {}),
+      id: s.id, namePt: s.namePt, nameEn: s.nameEn, origin: 'free', accent: s.accent, bg: s.bg, arte: true, howPt: 'De todo jogador.', howEn: 'Everyone gets it.',
     })));
     for (const s of skins) {
       registrarSkinRemota(s.id, cssDaSkin(s, origem));
@@ -161,11 +160,11 @@ export function aplicarCatalogoDoCache(loc: Pick<Location, 'hostname' | 'origin'
   aplicarCatalogo(lerCache(STORAGE_KEYS.CATALOGO_REMOTO, parseCatalogo), lerCache(STORAGE_KEYS.CATALOGO_REMOTO_MOLDURAS, parseMolduras), loc.origin);
 }
 
-/** Baixa um manifesto (sem cookie, 8 s, teto de 64 KB). Recusa versão MENOR que a guardada (cache velho de CDN). `null` = fica o que está. */
+/** Baixa um manifesto (sem cookie, 8 s, teto de 64 KB). Recusa versão MENOR que a guardada (cache velho de CDN): rollback e kill-switch SOBEM a version. */
 async function baixar<T extends { version: number }>(url: string, chave: string, parse: (raw: unknown) => T | null, f: typeof fetch): Promise<T | null> {
   try {
     const r = await f(url, { cache: 'no-cache', credentials: 'omit', redirect: 'error', signal: AbortSignal.timeout(8000) });
-    if (!r.ok) return null;
+    if (!r.ok || Number(r.headers.get('content-length')) > MAX_BYTES) return null;
     const corpo = await r.text();
     if (corpo.length > MAX_BYTES) return null;
     const novo = parse(JSON.parse(corpo));
