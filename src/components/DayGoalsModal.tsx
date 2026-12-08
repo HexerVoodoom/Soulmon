@@ -78,7 +78,8 @@ export function DayGoalsModal({ candidates, language, initiallyPicked = [], init
   const firstEligible = candidates.find(eligible);
   /** Desmarcar o item tira o ícone dele. */
   const liveMarks = MARK_KINDS.reduce<DayMarks>((m, k) => { const id = markId(marks, k); return id && candidates.some(c => c.id === id && markable(c)) ? withMark(m, k, id) : m; }, {});
-  const coachTarget = candidates.find(markable) ?? firstEligible;
+  // o texto do tutorial diz "tarefa": aponta uma tarefa antes de um hábito (revisão de design D-40)
+  const coachTarget = candidates.find(c => markable(c) && c.kind === 'task') ?? candidates.find(markable) ?? candidates.find(c => c.kind === 'task' && eligible(c)) ?? firstEligible;
   const coachActive = withMarks && !!fuse?.coach && !fuse.coach.seen && !coachOver && !!firstEligible;
   const endCoach = () => { if (!coachActive) return; setCoachOver(true); fuse?.coach?.onSeen(); };
   const place = (k: MarkKind, id: string | null) => {
