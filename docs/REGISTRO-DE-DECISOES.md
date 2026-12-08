@@ -7538,4 +7538,5 @@ Frase do resultado (sem o nome do rival na vitória) e "Recompensa: {n} de seiva
 - **Alternativa que perdeu:** a skin só pinta (spec de 02/12). Assim a Rosa não chegava perto da referência.
 - **Limites:** nenhuma função some, alvo de toque continua com no mínimo 44 px, a regra fica escopada no id da skin e a Padrão continua idêntica (teste `src/utils/homeSkinRosaLayout.contract.test.ts`).
 - **O que falsifica:** se jogadores se perderem na Home com outra skin (por exemplo, não acharem os medidores), voltar à regra de só pintar.
+- **D-73c (07/12/2026, dono pediu loop com a squad de design):** a Rosa passou a desenhar as molduras em CSS (placa-pílula com laço, botões pêssego, cena de 172 px com borda rosa, painel por seção com aba em pílula, chat em pílula) e ganhou fundo com nuvens e corações e a nuvem com carinha (procedurais, `E:\Soulmon-assets\skins-home\rosa\`). Seis rodadas do `alpha-design-critic` contra a referência; da 3ª em diante, "bem próximo, sem fatal". As peças pintadas antigas da Rosa ficam no disco porque o gerador ainda as referencia, mas a Rosa não as usa.
 
