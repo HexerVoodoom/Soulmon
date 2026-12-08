@@ -60,7 +60,7 @@ export function SkinCarousel({ language, owned, value, onChange }: {
           {...(minha ? { 'data-edit-skin-option': k.id } : { 'data-skin-bloqueada': k.id })}
           {...(emUso ? { 'data-skin-em-uso': '' } : {})}
           onClick={() => onChange(k.id)}
-          style={{ position: 'relative', display: 'block', width: '100%', padding: 0, border: `3px solid ${emUso ? k.accent : 'transparent'}`, borderRadius: 'var(--sm2-radius-lg)', overflow: 'hidden', background: k.bg, cursor: minha ? 'pointer' : 'default', boxSizing: 'border-box' }}>
+          style={{ position: 'relative', display: 'block', width: '100%', padding: 0, border: `3px solid ${emUso ? k.accent : 'transparent'}`, borderRadius: 'var(--sm2-radius-lg)', boxShadow: emUso ? `0 0 12px ${k.accent}` : undefined, overflow: 'hidden', background: k.bg, cursor: minha ? 'pointer' : 'default', boxSizing: 'border-box' }}>
           {thumb && <img src={thumb} alt="" draggable={false} loading="lazy" style={{ display: 'block', width: '100%', height: 'auto', filter: minha ? undefined : 'grayscale(.6) brightness(.7)' }} />}
           {!minha && (
             <span aria-hidden="true" style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', color: '#fff' }}>
