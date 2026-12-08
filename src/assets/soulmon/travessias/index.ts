@@ -1,5 +1,5 @@
 /**
- * ÍCONES DAS TRAVESSIAS (96², pixel art, 21 peças: 7 regiões x 3 desafios) — um por desafio, o arquivo
+ * ÍCONES DAS TRAVESSIAS (96², pixel art, 35 peças: 7 regiões x 5 desafios) — um por desafio, o arquivo
  * leva o próprio id do desafio (`trv-c-<regiao>-<n>.png` ↔ `CrossingChallenge.id`), então a ligação é por
  * id, sem tabela. Id sem arte → `undefined` → o chamador cai no glifo da área da vida (`AreaGlyph`).
  */
