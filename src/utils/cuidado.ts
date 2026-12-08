@@ -94,8 +94,8 @@ export function concluirSpecial(c: CuidadoState | undefined, k: CuidadoKind): { 
 export function cuidadoPergunta(nick: string | undefined): string {
   const n = nick?.trim();
   return n
-    ? tx('{n}, ',
-      "{n}, ").replace('{n}', n)
+    ? tx('{n}, eu percebi que você não está muito bem. Talvez seja importante procurar a ajuda de um amigo, de um familiar ou de um profissional. Você quer ajuda com isso?',
+      "{n}, I noticed you're not doing very well. It might be important to look for help from a friend, a family member or a professional. Do you want help with that?").replace('{n}', n)
     : tx('Eu percebi que você não está muito bem. Talvez seja importante procurar a ajuda de um amigo, de um familiar ou de um profissional. Você quer ajuda com isso?',
       "I noticed you're not doing very well. It might be important to look for help from a friend, a family member or a professional. Do you want help with that?");
 }
