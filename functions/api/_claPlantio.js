@@ -352,7 +352,7 @@ export async function vistaDoPlantio(env, g, eu, hoje) {
   const base = { season: s.est.estacao, seasonKey: s.est.key, species: s.est.especie, seasonSpecies: s.est.especie, planted: !!s.planta, completed: await lerCompletas(env, g.id) };
   // D-53: "Melhorar" olha a espécie PLANTADA (sem planta, a da estação); `offer` dá, por espécie, se melhora e os Bits do fruto.
   base.offer = Object.fromEntries(ESPECIES.map(sp => { const { nivel, tier } = arvoreDe(base.completed[sp], s.est.ano); return [sp, { upgrade: nivel > 1, level: nivel, bits: frutoDe(sp, tier).bits }]; }));
-  base.upgrade = base.offer[s.planta?.species ?? s.est.especie].upgrade;
+  base.upgrade = base.offer[s.planta?.species ?? s.est.especie]?.upgrade ?? false;
   if (!s.planta) return { ...base, canPlant: true, stage: 0, mature: false, level: null, tier: null, today: { waterOk: false, protectedToday: false }, mine: { wateredToday: false, canHarvest: false } };
   const c = s.cresc;
   const mine = s.membro[eu] ?? normalizarMembro(null);
