@@ -95,7 +95,7 @@ export function WidgetFramePicker({ language, data, shopOnly = false }: { langua
         )}
       </div>}
 
-      {shopOnly && rows.length === 0 && <p data-widget-frame-empty style={{ ...sm2Hint, textAlign: 'center', padding: '16px 0', margin: 0 }}>{tx('Tudo daqui já é seu.', 'Everything here is already yours.')}</p>}
+      {shopOnly && rows.length === 0 && <p data-widget-frame-empty style={{ ...sm2Hint, textAlign: 'center', padding: '16px 0', margin: 0 }}>{tx('Tudo daqui já é seu. Para trocar: Configurações › Moldura do widget.', 'Everything here is already yours. To switch: Settings › Widget frame.')}</p>}
       {rows.map(r => {
         const price = prices[r.id];
         const canBuy = isBillingAvailable() && storeOpen === true && typeof price === 'string' && price !== '';
