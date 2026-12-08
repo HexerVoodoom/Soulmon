@@ -49,6 +49,12 @@ allprojects {
             force 'org.jetbrains.kotlin:kotlin-stdlib:2.1.21'
             force 'org.jetbrains.kotlin:kotlin-stdlib-jdk7:2.1.21'
             force 'org.jetbrains.kotlin:kotlin-stdlib-jdk8:2.1.21'
+
+            // Fix 4: @capacitor/filesystem 8.1.6 (ionfilesystem 2.0.0) puxa androidx.core
+            // 1.16, que exige AGP 8.6+; o 8.1.5 cai no 1.15 e quebra o JVM target. Segura
+            // no maior core que o AGP 8.2.1 aceita (ver variables.gradle). Sai ao subir o AGP.
+            force 'androidx.core:core:1.13.1'
+            force 'androidx.core:core-ktx:1.13.1'
         }
     }
 
@@ -66,6 +72,10 @@ allprojects {
                 sourceCompatibility JavaVersion.VERSION_17
                 targetCompatibility JavaVersion.VERSION_17
             }
+        }
+        // @capacitor/filesystem usa jvmToolchain(21) no Kotlin; alinha com o Java 17 acima.
+        proj.tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
+            kotlinOptions.jvmTarget = '17'
         }
     }
 }
