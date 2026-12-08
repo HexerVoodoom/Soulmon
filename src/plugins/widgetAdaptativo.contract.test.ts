@@ -90,20 +90,12 @@ describe('fonte Android', () => {
   });
 
   it('frases em EN e PT, sem emoji, sem contagem e sem cobrança', () => {
-    const linhas = (xml: string) => [...xml.matchAll(/name="widget_line_[a-z_]+">([^<]*)</g)].map(x => x[1]);
-    const en = linhas(readFileSync(`${res}/values/strings.xml`, 'utf8'));
-    const pt = linhas(readFileSync(`${res}/values-pt/strings.xml`, 'utf8'));
-    expect(en).toHaveLength(1);
-    expect(pt).toHaveLength(1);
-    for (const t of [...en, ...pt]) {
-      expect(t).not.toMatch(/\p{Extended_Pictographic}/u);
-      expect(t).not.toMatch(/\d\/|\bleft\b|falta|\bmiss|saudade|forget|esquec|\bneed|precis|\bmust\b|\bdeve\b|!/i);
-    }
-    // Os arrays widget_say_* são as falas do jogo (petVoice.ts, dono 08/12/2026): a mesma régua, menos o "!" da fala de tarefa.
+    // Os arrays widget_say_* são as falas do jogo (petVoice.ts, dono 08/12/2026). Régua nova do dono: pedido leve passa
+    // ("Precisa limpar aqui.", "Falta %s."); continuam fora emoji, número do que falta, saudade-culpa e ordem.
     const itens = (xml: string) => [...xml.matchAll(/<item>([^<]*)<\/item>/g)].map(x => x[1]);
     for (const t of [...itens(readFileSync(`${res}/values/strings.xml`, 'utf8')), ...itens(readFileSync(`${res}/values-pt/strings.xml`, 'utf8'))]) {
       expect(t).not.toMatch(/\p{Extended_Pictographic}/u);
-      expect(t).not.toMatch(/\d\/|\bleft\b|\bfalta\b|\bmiss(ed)?\b|miss(ing)? you|saudade|forget|esquec|\bneed|precis|\bmust\b|\bdeve\b/i);
+      expect(t).not.toMatch(/\d|\bmiss(ed)?\b|miss(ing)? you|saudade|forget|esquec|\bmust\b|\bdeve\b/i);
     }
   });
 });

@@ -1,20 +1,11 @@
 import { describe, it, expect } from 'vitest';
+import { readFileSync } from 'node:fs';
 import { DICAS, proximaDica } from './dicasDeLoading';
-import { ARENA_ROUNDS, ROUND_CLEAR_HEAL } from './arena';
-import { ARENA_ULTIMO_DROP_MULT } from './arenaUltimoAdversario';
-import { REVIVE_HP_FRAC } from './dungeonRevive';
-import { DUNGEON_HP_REGEN_FULL_HOURS, DUNGEON_MIN_HP_TO_ENTER_PCT } from './dungeonIdle';
-import { RUB_HEAL_STEP, RUB_HEAL_DAILY_CAP } from './careRules';
-import { MAX_HEARTS_LOST_PER_DAY } from './dailyReset';
-import { REST_SHIELD_MAX, REST_SHIELD_EARN_EVERY_DAYS } from '../types/taskModel';
-import { SHIELD_ABSORB, DODGE_REDUCE_V3 } from './combate/specials';
-import { NIGHTMARE_KNOBS } from './dungeonFight';
-import { nightmareRewards } from './nightmares';
-
-const pt = (id: string) => DICAS.find(d => d.id === id)!.pt;
+import { BUILDING_PLACE } from './buildingNames';
+import { FOCUS_PLAN_DAILY_CAP } from './focusExpedition';
 
 describe('dicas de loading', () => {
-  it('pelo menos 15 dicas, ids únicos, PT e EN curtas', () => {
+  it('ids únicos, PT e EN curtas', () => {
     expect(DICAS.length).toBeGreaterThanOrEqual(15);
     expect(new Set(DICAS.map(d => d.id)).size).toBe(DICAS.length);
     for (const d of DICAS) for (const s of [d.pt, d.en]) {
@@ -23,21 +14,16 @@ describe('dicas de loading', () => {
     }
   });
 
-  it('cada número escrito nas dicas bate com a constante da regra', () => {
-    expect(pt('arena-rodadas')).toContain(`${ARENA_ROUNDS} rodadas`);
-    expect(pt('arena-rodadas')).toContain(`${ROUND_CLEAR_HEAL * 100}%`);
-    expect(ARENA_ULTIMO_DROP_MULT).toBe(2);
-    expect(pt('coracaozinho')).toContain(`${REVIVE_HP_FRAC * 100}%`);
-    expect(pt('fenda-hp')).toContain(`${DUNGEON_MIN_HP_TO_ENTER_PCT}%`);
-    expect(pt('fenda-hp')).toContain(`${DUNGEON_HP_REGEN_FULL_HOURS} horas`);
-    expect([RUB_HEAL_STEP, RUB_HEAL_DAILY_CAP]).toEqual([0.5, 1]);
-    expect(MAX_HEARTS_LOST_PER_DAY).toBe(1);
-    expect(pt('escudo-descanso')).toContain(`${REST_SHIELD_MAX} escudos`);
-    expect(pt('escudo-descanso')).toContain(`${REST_SHIELD_EARN_EVERY_DAYS} dias`);
-    expect(SHIELD_ABSORB).toEqual({ basic: 1, direct: 0.5, tick: 0.5 });
-    expect(DODGE_REDUCE_V3.bom).toBeGreaterThan(0);
-    expect(NIGHTMARE_KNOBS.guardPerCheer).toBeGreaterThan(0);
-    expect(nightmareRewards('legendary', false)).toEqual({ hearts: 0, energy: 0, bits: 0 });
+  it.each(DICAS.map(d => [d.id, d] as const))('%s: a prova existe no código e o prédio citado é real', (_id, d) => {
+    expect(readFileSync(d.prova.arquivo, 'utf8'), d.prova.arquivo).toContain(d.prova.trecho);
+    if (d.predio) expect(d.pt).toContain(BUILDING_PLACE[d.predio].pt);
+  });
+
+  it('cada número da dica está no trecho de prova (nada inventado)', () => {
+    for (const d of DICAS) for (const n of d.pt.match(/\d+/g) ?? []) {
+      expect(d.prova.trecho, `${d.id}: ${n}`).toContain(n);
+    }
+    expect(FOCUS_PLAN_DAILY_CAP).toBe(2);
   });
 
   it('proximaDica passa por todas antes de repetir', () => {

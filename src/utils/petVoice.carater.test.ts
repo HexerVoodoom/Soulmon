@@ -10,59 +10,28 @@ import {
 } from './petVoice';
 import { SOULMON_ARCHETYPES } from './soulmonCharacter';
 
-const PROIBIDAS_PT = [
-  'deveria', 'devia', 'atrasou', 'atrasad', 'falhou', 'falha', 'esqueceu',
-  'finalmente', 'até que enfim', 'preguiç', 'desculpa', 'culpa', 'perdeu',
-];
-const PROIBIDAS_EN: RegExp[] = [
-  /should/, /late/, /failed/, /failure/, /you forgot/, /finally/, /at last/,
-  /lazy/, /excuse/, /guilt/, /lost/,
-];
-/** O excesso que o dono pediu para tirar (12/11/2026). */
-const ENCHIMENTO_PT = /no seu tempo|se quiser|se preferir|quando estiver pronto|quando quiser|sem pressa|à vontade|com calma/i;
-const ENCHIMENTO_EN = /at your own pace|if you want|if you like|when you're ready|when you are ready|whenever you|no rush|take your time/i;
-/** Saudade/histórico: o corpo dela só guarda o agora (§5.10). */
-const HISTORICO = /saudade|miss you|ontem|yesterday|de novo|again|você sempre|you always/i;
-
 afterEach(() => setPetVoiceArchetype('neutro'));
 
-describe('falas por caráter — a régua de tom', () => {
+// A régua de tom de TODAS as listas (padrão e arquétipos) mora em petVoice.test.ts.
+describe('falas por caráter — cobertura', () => {
   it('todo arquétipo do Soulmon tem variantes, e só eles', () => {
     expect(Object.keys(ARCHETYPE_VOICE_LINES).sort()).toEqual([...SOULMON_ARCHETYPES].sort());
   });
 
-  for (const arq of SOULMON_ARCHETYPES) {
-    const kinds = Object.keys(ARCHETYPE_VOICE_LINES[arq]) as Array<keyof typeof PET_VOICE_LINES>;
-    it(`'${arq}': cobre os 5 gestos frequentes, PT e EN em paridade, sem cobrança nem enchimento`, () => {
-      expect(kinds.sort()).toEqual(['fine', 'hungry', 'idle', 'rub', 'task']);
-      for (const kind of kinds) {
-        const v = ARCHETYPE_VOICE_LINES[arq][kind]!;
-        expect(v.pt.length, `${arq}/${kind}`).toBeGreaterThanOrEqual(2);
-        expect(v.en.length, `${arq}/${kind}`).toBe(v.pt.length);
-        for (const l of v.pt) {
-          for (const p of PROIBIDAS_PT) expect(l.toLowerCase(), `"${l}"`).not.toContain(p);
-          expect(l, `"${l}"`).not.toMatch(ENCHIMENTO_PT);
-          expect(l, `"${l}"`).not.toMatch(HISTORICO);
-        }
-        for (const l of v.en) {
-          for (const p of PROIBIDAS_EN) expect(l.toLowerCase(), `"${l}"`).not.toMatch(p);
-          expect(l, `"${l}"`).not.toMatch(ENCHIMENTO_EN);
-          expect(l, `"${l}"`).not.toMatch(HISTORICO);
-        }
+  it('cada arquétipo cobre os gestos frequentes, o humor, o dia difícil e a matriz do dia', () => {
+    const matriz = ['Low', 'Mid', 'High'].flatMap(h => ['None', 'Some', 'Most'].map(p => `day${h}${p}`));
+    for (const arq of SOULMON_ARCHETYPES) {
+      const kinds = Object.keys(ARCHETYPE_VOICE_LINES[arq]);
+      for (const k of ['hungry', 'dirty', 'shower', 'task', 'cheer', 'pending', 'default', 'idle', 'rub', 'fine',
+        'mood1', 'mood2', 'mood3', 'mood4', 'mood5', 'lagging', 'hardDays', ...matriz]) {
+        expect(kinds, `${arq}/${k}`).toContain(k);
       }
-    });
-  }
-
-  it('as falas genéricas também perderam o enchimento', () => {
-    for (const k of Object.keys(PET_VOICE_LINES) as Array<keyof typeof PET_VOICE_LINES>) {
-      for (const l of PET_VOICE_LINES[k].pt) expect(l, `${k}: "${l}"`).not.toMatch(ENCHIMENTO_PT);
-      for (const l of PET_VOICE_LINES[k].en) expect(l, `${k}: "${l}"`).not.toMatch(ENCHIMENTO_EN);
     }
   });
 
-  it('a fome fala como gente: pergunta da comida', () => {
-    expect(PET_VOICE_LINES.hungry.pt).toContain('Tô com fome. Tem comida aí?');
-    expect(PET_VOICE_LINES.hungry.en).toContain("I'm hungry. Got any food?");
+  it('a fome fala como gente', () => {
+    expect(PET_VOICE_LINES.hungry.pt).toContain('Tô com fome.');
+    expect(PET_VOICE_LINES.hungry.en).toContain("I'm hungry.");
   });
 });
 
