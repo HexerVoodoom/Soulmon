@@ -41,7 +41,7 @@ describe('Restaurante — cardápio', () => {
   });
   it('o teto do sanitizador é o maior valor do cardápio por tipo', () => {
     for (const k of ['atk', 'def', 'spd', 'regen'] as const) {
-      expect(MEAL_BUFF_VALUE_CAP[k]).toBe(Math.max(...DISHES.filter(d => d.effect.kind === k).map(d => d.effect.value)));
+      expect(MEAL_BUFF_VALUE_CAP[k]).toBe(Math.max(...DISHES.filter(d => d.effect.kind === k).map(d => d.effect.value)) + 1); // +1 do Guloso (D-71)
     }
   });
 });
@@ -109,7 +109,7 @@ describe('Restaurante — cozinhar', () => {
   it('sanitizador: lixo vira undefined e valor editado é cortado', () => {
     expect(sanitizeRestaurant('x')).toBeUndefined();
     const r = sanitizeRestaurant({ buff: { dish: 'a', kind: 'atk', value: 50, from: 0, until: 10 ** 12 }, day: '2026-11-02', count: 1 })!;
-    expect(r.buff!.value).toBe(2);
+    expect(r.buff!.value).toBe(3);
     expect(r.buff!.until).toBe(24 * 3_600_000);
     expect(sanitizeRestaurant(r)).toEqual(r);
   });
