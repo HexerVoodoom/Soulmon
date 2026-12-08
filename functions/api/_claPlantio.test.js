@@ -261,6 +261,16 @@ describe('plantio: uma por vez (dono, 30/11/2026)', () => {
     expect(await vistaDoPlantio(e, g, A, '2027-04-01')).toMatchObject({ planted: false, canPlant: true, upgrade: true });
     expect(await vistaDoPlantio(e, g, A, '2027-06-02')).toMatchObject({ canPlant: true, upgrade: false });
   });
+  it('D-53: "Melhorar" olha a espécie PLANTADA, e a oferta dá os Bits do fruto por espécie', async () => {
+    const e = env(); const g = grupo();
+    await plantar(e, g, A, '2026-04-01');
+    await crescer(e, g, '2026-04-01');
+    await vistaDoPlantio(e, g, A, dia('2026-04-01', PLANTIO_DIAS - 1));
+    const v = await vistaDoPlantio(e, g, A, '2027-06-02');
+    expect(v.offer).toMatchObject({ abobora: { upgrade: true, level: 2, bits: 10 }, pinheiro: { upgrade: false, bits: 5 } });
+    await plantar(e, g, A, '2027-06-02', 'abobora');
+    expect(await vistaDoPlantio(e, g, A, '2027-06-02')).toMatchObject({ species: 'abobora', seasonSpecies: 'pinheiro', upgrade: true });
+  });
 });
 
 describe('D-53: o clã escolhe a árvore no modal da Lilia', () => {

@@ -21,4 +21,14 @@ describe('D-53: modal da Lilia para escolher a árvore', () => {
     fireEvent.click(container.ownerDocument.querySelector('[data-escolher-arvore-plantar]')!);
     expect(onPlantar).toHaveBeenCalledWith('pinheiro');
   });
+  it('com a oferta do servidor: o efeito mostra os Bits e a espécie já completa vira "Melhorar"', () => {
+    const offer = { abobora: { upgrade: true, level: 2, bits: 10 }, pinheiro: { upgrade: false, level: 1, bits: 5 } };
+    const { container } = render(<EscolherArvoreModal open language="pt-BR" t={T} daEstacao="pinheiro" offer={offer} ocupado={false} onClose={() => {}} onPlantar={() => {}} />);
+    const d = container.ownerDocument;
+    expect(d.querySelector('[data-escolher-arvore="pinheiro"] [data-escolher-arvore-efeito]')!.textContent).toContain('5 Bits +');
+    expect(d.querySelector('[data-escolher-arvore-plantar]')!.textContent).toMatch(/^Plantar/);
+    fireEvent.click(d.querySelector('[data-escolher-arvore="abobora"]')!);
+    expect(d.querySelector('[data-escolher-arvore="abobora"] [data-escolher-arvore-efeito]')!.textContent).toContain('Nível 2 · 1 fruto/semana: 10 Bits +');
+    expect(d.querySelector('[data-escolher-arvore-plantar]')!.textContent).toMatch(/^Melhorar/);
+  });
 });

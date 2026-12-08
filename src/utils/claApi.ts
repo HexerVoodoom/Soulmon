@@ -134,6 +134,8 @@ export interface PlantioView {
   canDraw: boolean;
   /** Anos em que cada espécie COMPLETOU (do clã). Ausente em servidor antigo. */
   completed?: Partial<Record<PlantSpecies, number[]>>;
+  /** D-53: por espécie, se plantá-la agora é "Melhorar" e quantos Bits o fruto dá. Ausente em servidor antigo. */
+  offer?: Partial<Record<PlantSpecies, { upgrade: boolean; level: number; bits: number }>>;
 }
 
 const int = (v: unknown, lo: number, hi: number): number | null => (typeof v === 'number' && Number.isFinite(v) ? Math.min(hi, Math.max(lo, Math.floor(v))) : null);
@@ -171,6 +173,11 @@ export function sanitizePlantio(raw: unknown): PlantioView | null {
     completed: Object.fromEntries(PLANT_SPECIES.flatMap(s => {
       const l = obj(r.completed)[s];
       return Array.isArray(l) ? [[s, l.filter((a): a is number => Number.isInteger(a) && a >= 2000 && a <= 2200).sort((a, b) => a - b)]] : [];
+    })),
+    offer: Object.fromEntries(PLANT_SPECIES.flatMap(s => {
+      const o = obj(obj(r.offer)[s]);
+      const bits = int(o.bits, 1, 1000);
+      return bits === null ? [] : [[s, { upgrade: o.upgrade === true, level: int(o.level, 1, 99) ?? 1, bits }]];
     })),
   };
 }
