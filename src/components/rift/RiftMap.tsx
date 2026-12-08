@@ -241,9 +241,9 @@ export function RiftMap({ language, save, sprite, saveId, onRewind, onTeleport, 
       </ModalSheet>
       <ModalSheet open={sureNode !== null} onClose={() => setSure(null)} language={language} title={t.sureTitle} maxWidth={380} placement="center" titulo="inline"
         footer={sureNode && (
-          <div className="sm2-conta-two">
-            <button type="button" data-rift-sure-no onClick={() => setSure(null)} style={sm2Button('outline')}>{t.sureNo}</button>
+          <div className="sm2-acoes">
             <button type="button" data-rift-sure-yes onClick={() => { onRewind(sureNode.index); setSure(null); setNote(t.doneNote(sureNode.floors[0])); }} style={sm2Button('primary')}>{t.sureYes}</button>
+            <button type="button" data-rift-sure-no onClick={() => setSure(null)} style={sm2Button('outline')}>{t.sureNo}</button>
           </div>
         )}>
         <p style={{ ...sm2Text, margin: 0 }}>{t.sureBody}</p>

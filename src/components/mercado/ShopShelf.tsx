@@ -563,12 +563,12 @@ export function PurchaseConfirmSheet({ open, language, question, balance, cost, 
           <p style={row}><span style={sm2Hint}>{tx('Saldo agora', 'Balance now')}</span><span className="sm2-num">{balance} {unit}</span></p>
           <p style={row}><span style={sm2Hint}>{tx('Saldo depois', 'Balance after')}</span><span className="sm2-num" data-purchase-after>{Math.max(0, balance - cost)} {unit}</span></p>
         </div>
-        <div style={{ display: 'flex', gap: 8 }}>
-          <button type="button" data-purchase-cancel onClick={onCancel} style={{ ...sm2Button('outline'), flex: 1 }}>
-            {tx('Cancelar', 'Cancel')}
-          </button>
-          <button type="button" data-purchase-ok onClick={onConfirm} style={{ ...sm2Button('primary'), flex: 1 }}>
+        <div className="sm2-acoes">
+          <button type="button" data-purchase-ok onClick={onConfirm} style={{ ...sm2Button('primary') }}>
             {tx('Confirmar', 'Confirm')}
+          </button>
+          <button type="button" data-purchase-cancel onClick={onCancel} style={{ ...sm2Button('outline') }}>
+            {tx('Cancelar', 'Cancel')}
           </button>
         </div>
       </div>

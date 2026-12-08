@@ -981,12 +981,12 @@ export function EvolutionPath({
               ? `Trocar para ${confirmDegenerate.name}? Sem custo: você pode voltar quando quiser.`
               : `Switch to ${confirmDegenerate.name}? No cost: you can switch back any time.`}
           </p>
-          <div style={{ display: 'flex', gap: 8 }}>
-            <button type="button" onClick={() => setConfirmDegenerate(null)} style={{ ...sm2Button('outline'), flex: 1, minWidth: 0, padding: '0 12px' }}>
-              {tx('Cancelar', 'Cancel')}
-            </button>
-            <button type="button" onClick={handleDegenerateConfirm} style={{ ...sm2Button('outline'), flex: 1, minWidth: 0, padding: '0 12px' }}>
+          <div className="sm2-acoes">
+            <button type="button" onClick={handleDegenerateConfirm} style={sm2Button('primary')}>
               {tx('Trocar', 'Switch')}
+            </button>
+            <button type="button" onClick={() => setConfirmDegenerate(null)} style={{ ...sm2Button('outline') }}>
+              {tx('Cancelar', 'Cancel')}
             </button>
           </div>
         </RitualDialog>
@@ -1013,14 +1013,14 @@ export function EvolutionPath({
                   ? `Quer degenerar para ${confirmDegenerate.name}? Você vai perder o progresso além deste estágio.`
                   : `Do you want to degenerate to ${confirmDegenerate.name}? You will lose all progress beyond this stage.`)}
           </p>
-          <div style={{ display: 'flex', gap: 8 }}>
-            <button type="button" onClick={() => setConfirmDegenerate(null)} style={{ ...sm2Button('outline'), flex: 1, minWidth: 0, padding: '0 12px' }}>
-              {tx('Cancelar', 'Cancel')}
-            </button>
-            <button type="button" onClick={handleDegenerateConfirm} style={{ ...sm2Button('outline'), flex: 1, minWidth: 0, padding: '0 12px' }}>
+          <div className="sm2-acoes">
+            <button type="button" onClick={handleDegenerateConfirm} style={sm2Button('danger')}>
               {confirmDegenerate.isSecondConfirm
                 ? tx('Sim, degenerar', 'Yes, degenerate')
                 : tx('Confirmar', 'Confirm')}
+            </button>
+            <button type="button" onClick={() => setConfirmDegenerate(null)} style={{ ...sm2Button('outline') }}>
+              {tx('Cancelar', 'Cancel')}
             </button>
           </div>
         </RitualDialog>
@@ -1038,12 +1038,12 @@ export function EvolutionPath({
           <p style={{ ...sm2Text, margin: 0 }}>
             {tx('Evolução futura ainda não desbloqueada — espiar é spoiler. Ela aparece só nesta sessão e se esconde ao sair da tela.', "A future evolution you haven't unlocked yet — peeking is a spoiler. It shows this session only and hides again when you leave the screen.")}
           </p>
-          <div style={{ display: 'flex', gap: 8 }}>
-            <button type="button" onClick={() => setConfirmReveal(null)} style={{ ...sm2Button('outline'), flex: 1, minWidth: 0, padding: '0 12px' }}>
-              {tx('Cancelar', 'Cancel')}
-            </button>
-            <button type="button" onClick={handleRevealConfirm} style={{ ...sm2Button('primary'), flex: 1, minWidth: 0, padding: '0 12px' }}>
+          <div className="sm2-acoes">
+            <button type="button" onClick={handleRevealConfirm} style={{ ...sm2Button('primary') }}>
               {tx('Sim, revelar', 'Yes, reveal')}
+            </button>
+            <button type="button" onClick={() => setConfirmReveal(null)} style={{ ...sm2Button('outline') }}>
+              {tx('Cancelar', 'Cancel')}
             </button>
           </div>
         </RitualDialog>

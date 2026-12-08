@@ -5605,6 +5605,9 @@ input[type="time"] { color-scheme: light; }
 /* a contagem "N of M": Rubik 500 tabular (`.sm2-num`), nunca 700 sintetizado */
 .sm2-conta-two { display: flex; gap: var(--sm2-space-2); }
 .sm2-conta-two > * { flex: 1; min-width: 0; padding-left: var(--sm2-space-2); padding-right: var(--sm2-space-2); }
+/* D-87 (dono, 08/12/2026): par de botões EMPILHADO — CTA em cima, secundário embaixo, mesma largura, gap fixo, mínimo 48. Ver DESIGN-GUIDE §3.1. */
+.sm2-acoes { display: flex; flex-direction: column; align-items: stretch; gap: var(--sm2-space-2); width: 100%; max-width: 320px; margin-inline: auto; }
+.sm2-acoes > * { width: 100%; min-height: 48px; }
 /* as linhas-botão dos Créditos: card SIS-03 inteiro, 56, título 14/500 + linha 12, `chevron_right` 24 `muted`; inerte por FORMA */
 .sm2-conta-crow {
   box-sizing: border-box; width: 100%;

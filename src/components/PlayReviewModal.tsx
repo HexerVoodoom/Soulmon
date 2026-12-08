@@ -14,9 +14,9 @@ export function PlayReviewModal({ language, onAccept, onLater }: { language: Lan
       title={tx('Seu Soulmon evoluiu!', 'Your Soulmon evolved!')}
       maxWidth={340}
       footer={
-        <div style={{ display: 'flex', gap: 8, width: '100%' }}>
-          <button type="button" onClick={onLater} style={{ ...sm2Button('outline'), flex: 1 }} data-play-review-later>{tx('Agora não', 'Not now')}</button>
-          <button type="button" onClick={onAccept} style={{ ...sm2Button('primary'), flex: 1 }} data-play-review-ok>{tx('Avaliar', 'Rate')}</button>
+        <div className="sm2-acoes">
+          <button type="button" onClick={onAccept} style={{ ...sm2Button('primary') }} data-play-review-ok>{tx('Avaliar', 'Rate')}</button>
+          <button type="button" onClick={onLater} style={{ ...sm2Button('outline') }} data-play-review-later>{tx('Agora não', 'Not now')}</button>
         </div>
       }
     >

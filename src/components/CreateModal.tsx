@@ -651,19 +651,18 @@ export function CreateModal({ isOpen, initialKind = 'habit', presetWeekDays, pre
           <UnlockNudge language={language} reason="task-limit" onOpen={onUnlock} />
         </div>
       )}
-      <div style={{ display: 'flex', gap: 12 }}>
-        <button type="button" onClick={onClose} style={{ ...sm2Button('outline'), flex: 1 }}>{txt.cancel}</button>
-        {/* Save com 1.4 do Cancel (canvas): o primário é o único e é o maior. */}
+      <div className="sm2-acoes">
         <button
           type="button"
           onClick={passoAberto ? () => motivoRef.current?.focus() : handleSave}
           disabled={salvarBloqueado}
           aria-disabled={passoAberto || undefined}
-          style={{ ...sm2Button('primary', salvarBloqueado || passoAberto), flex: 1.4 }}
+          style={{ ...sm2Button('primary', salvarBloqueado || passoAberto) }}
           aria-describedby={passoAberto ? 'sm-create-passo-motivo' : isAtCap ? 'sm-create-cap-hint' : undefined}
         >
           {isAtCap ? txt.limitReached : txt.save}
         </button>
+        <button type="button" onClick={onClose} style={{ ...sm2Button('outline') }}>{txt.cancel}</button>
       </div>
       {passoAberto && (
         <p id="sm-create-passo-motivo" ref={motivoRef} tabIndex={-1} data-create-passo-motivo style={{ ...sm2Hint, margin: '8px 0 0', outline: 'none' }}>
@@ -831,9 +830,9 @@ export function CreateModal({ isOpen, initialKind = 'habit', presetWeekDays, pre
               ? (isPt ? 'Excluir esta tarefa? Ela some.' : 'Delete this task? It is removed.')
               : (isPt ? 'Excluir este hábito? O histórico dele some.' : 'Delete this habit? Its history is removed.')}
           </p>
-          <div style={{ display: 'flex', gap: 12 }}>
-            <button type="button" data-excluir-confirmar onClick={edicao.onDelete} style={{ ...sm2Button('outline'), flex: 1, minHeight: 44, color: 'var(--sm2-danger-ink)' }}>{isPt ? 'Excluir' : 'Delete'}</button>
-            <button type="button" data-excluir-manter onClick={() => setCaixa(null)} style={{ ...sm2Button('outline'), flex: 1, minHeight: 44 }}>{isPt ? 'Manter' : 'Keep'}</button>
+          <div className="sm2-acoes">
+            <button type="button" data-excluir-confirmar onClick={edicao.onDelete} style={sm2Button('danger')}>{isPt ? 'Excluir' : 'Delete'}</button>
+            <button type="button" data-excluir-manter onClick={() => setCaixa(null)} style={sm2Button('outline')}>{isPt ? 'Manter' : 'Keep'}</button>
           </div>
         </section>
       ) : (

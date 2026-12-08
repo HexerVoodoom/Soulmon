@@ -35,13 +35,15 @@ beforeEach(() => {
 });
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
-const botaoSair = (nome: RegExp) => screen.findByRole('button', { name: nome });
+// Frio (1º arquivo do worker) o clique leva >1 s até o botão/alerta: prazo largo para não ficar flaky.
+const T = { timeout: 8000 };
+const botaoSair = (nome: RegExp) => screen.findByRole('button', { name: nome }, T);
 
-describe('Sair da conta', () => {
+describe('Sair da conta', { timeout: 20000 }, () => {
   it('sem pendência: sai direto, apaga o estado da conta e recarrega', async () => {
     renderWithCss(<AccountSection language="pt-BR" />);
     fireEvent.click(await botaoSair(/^Sair da conta$/));
-    await waitFor(() => expect(reload).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(reload).toHaveBeenCalledTimes(1), T);
     expect(signOut).toHaveBeenCalledTimes(1);
     expect(storage.getItem(STORAGE_KEYS.GAME_STATE)).toBeNull();
     expect(storage.getItem(STORAGE_KEYS.SAVE_ID)).toBeNull();
@@ -53,7 +55,7 @@ describe('Sair da conta', () => {
     vi.stubGlobal('fetch', vi.fn(async () => { throw new TypeError('offline'); }));
     renderWithCss(<AccountSection language="pt-BR" />);
     fireEvent.click(await botaoSair(/^Sair da conta$/));
-    const aviso = await screen.findByRole('alert');
+    const aviso = await screen.findByRole('alert', {}, T);
     expect(aviso.textContent).toMatch(/ainda não chegou à nuvem/);
     expect(aviso.textContent).toMatch(/internet/);
     expect(screen.getByRole('button', { name: 'Exportar backup' })).toBeTruthy();
@@ -85,7 +87,7 @@ describe('Sair da conta', () => {
       expect(JSON.parse(await blobs[0].text()).state).toEqual({ totalXP: 321 });
       expect(signOut).not.toHaveBeenCalled(); // exportar não sai
       fireEvent.click(screen.getByRole('button', { name: 'Sair e apagar daqui' }));
-      await waitFor(() => expect(reload).toHaveBeenCalledTimes(1));
+      await waitFor(() => expect(reload).toHaveBeenCalledTimes(1), T);
       expect(storage.getItem(STORAGE_KEYS.GAME_STATE)).toBeNull();
       const copia = JSON.parse(storage.getItem(STORAGE_KEYS.BACKUP_RING)!).copias.at(-1);
       expect(copia.motivo).toBe('logout-sem-sync');
@@ -105,7 +107,7 @@ describe('Sair da conta', () => {
     expect(screen.getByRole('button', { name: 'Export backup' })).toBeTruthy();
     fetchMock.mockImplementation((async () => new Response('{}', { status: 200 })) as never);
     fireEvent.click(screen.getByRole('button', { name: 'Try sending again' }));
-    await waitFor(() => expect(reload).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(reload).toHaveBeenCalledTimes(1), T);
     expect(signOut).toHaveBeenCalledTimes(1);
     expect(storage.getItem(STORAGE_KEYS.GAME_STATE)).toBeNull();
   });
