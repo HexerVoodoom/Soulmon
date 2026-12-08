@@ -7564,3 +7564,6 @@ Frase do resultado (sem o nome do rival na vitória) e "Recompensa: {n} de seiva
 - **Regra preservada:** continua UMA planta por estação e uma por vez; a estação do ciclo é a do dia do plantio. O nível/tier vem das completas da espécie escolhida, e o Bosque cresce na árvore da espécie (`registrarPlantio`).
 - **Alternativas que perderam:** (a) só a espécie da estação (o calendário fixo de 18/10); (b) votação do clã (mais caro, sem pedido).
 - **O que falsifica:** se todo clã sempre planta a mesma árvore (a de melhor decoração), rever o efeito dos frutos.
+## D-61 (08/12/2026) — plano de 3 meses
+- **Decidido (dono, 07/12):** planos mensal, 3, 6 e 12 meses no código; entra `soulmon_member_3m` (`'3m'`, 93 dias). Vitalícia beta (#1612) separada. Produtos na Play Console o dono cria.
+- **Pendente do dono:** preço do 3m (recomendado R$ 56,72 = 5% off) e se 3m/6m ganham bônus próprio (recomendado: não; vale o pacote a cada 30 dias + skins só no 12m). Termos §4b ainda dizem "3 planos" (bump de TERMS_VERSION é decisão do dono).

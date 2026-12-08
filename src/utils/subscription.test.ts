@@ -97,3 +97,12 @@ describe('isPlano12Meses', () => {
     expect(isPlano12Meses({ active: true })).toBe(false);
   });
 });
+
+describe('plano de 3 meses (D-61)', () => {
+  it('o subPlan 3m do servidor passa pela sanitização e vira o SKU soulmon_member_3m', () => {
+    const ent = sanitizeEntitlement({ tier: 'demo', credits: 0, subActive: true, subUntil: Date.now() + 86400000, subPlan: '3m' });
+    expect(ent?.subPlan).toBe('3m');
+    setSubscriptionFromEntitlement(ent);
+    expect(getSubscriptionStatus().sku).toBe('soulmon_member_3m');
+  });
+});
