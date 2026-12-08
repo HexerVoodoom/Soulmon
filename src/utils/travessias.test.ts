@@ -77,10 +77,10 @@ describe('regiões abertas, névoa e oferta', () => {
     expect(mistRegions(s).map(r => r.id)).not.toContain(HOME_REGION);
   });
 
-  it('a oferta é determinística: sempre os mesmos 5 do catálogo', () => {
+  it('a oferta é determinística: sempre os mesmos 6 ou 7 do catálogo (D-86)', () => {
     expect(offerFor(R1)).toBe(R1.challenges);
     expect(offerFor(regionById(R1.id)!).map(c => c.id)).toEqual(offerFor(R1).map(c => c.id));
-    expect(offerFor(R1)).toHaveLength(5);
+    expect([6, 7]).toContain(offerFor(R1).length);
   });
 });
 
