@@ -46,4 +46,12 @@ class WidgetAgendaTest {
         assertEquals(WidgetAgenda.TAB_TODO, WidgetAgenda.normalizeTab(null))
         assertEquals(WidgetAgenda.TAB_AGENDA, WidgetAgenda.normalizeTab("agenda"))
     }
+
+    @Test fun dayShapeAndAllPast() {
+        assertEquals(true, WidgetAgenda.isDay("2026-12-08"))
+        assertEquals(false, WidgetAgenda.isDay("08/12/2026"))
+        assertEquals(true, WidgetAgenda.allPast(listOf(a, b), 1000))
+        assertEquals(false, WidgetAgenda.allPast(listOf(a, b), 720))
+        assertEquals(false, WidgetAgenda.allPast(emptyList(), 720))
+    }
 }

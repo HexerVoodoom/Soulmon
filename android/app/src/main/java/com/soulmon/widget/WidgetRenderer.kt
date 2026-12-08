@@ -534,6 +534,7 @@ object WidgetRenderer {
                 else -> R.string.widget_home_empty_today
             },
         )
+        val allPast = agendaTab && WidgetAgenda.allPast(homeAgendaItems(context), nowMin())
         // Agenda abre no primeiro "Próximos" (os de antes ficam acima, rolando).
         val scrollTo = if (agendaTab) WidgetAgenda.firstNextIndex(homeRows(context, tab)) else 0
         val title = WidgetHomeLayout.textSpec(options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH)).titleSp
@@ -583,6 +584,17 @@ object WidgetRenderer {
                     PendingIntent.getBroadcast(context, appWidgetId, tabIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE),
                 )
             }
+            // Agenda vazia ou encerrada: o toque abre o Planejar o dia (deep link), não só o jogo.
+            views.setViewVisibility(R.id.widget_home_footer, if (allPast) android.view.View.VISIBLE else android.view.View.GONE)
+            if (agendaTab && fresh) {
+                val plan = PendingIntent.getActivity(
+                    context, 1,
+                    Intent(Intent.ACTION_VIEW, Uri.parse(WidgetAgenda.PLAN_DAY_URL)).setPackage(context.packageName).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+                )
+                views.setOnClickPendingIntent(R.id.widget_home_empty, plan)
+                views.setOnClickPendingIntent(R.id.widget_home_footer, plan)
+            }
             if (scrollTo > 0) views.setScrollPosition(R.id.widget_home_list, scrollTo)
             return views
         }
@@ -626,14 +638,19 @@ object WidgetRenderer {
         val dayEndsAt = if (prefs.contains("day_ends_at")) prefs.getLong("day_ends_at", 0L) else null
         if (!WidgetHomeTasks.isFresh(System.currentTimeMillis(), dayEndsAt)) return emptyList()
         val items = WidgetAgenda.sanitize(WidgetAgenda.Json.parse(prefs.getString("agenda_json", null)))
-        return WidgetAgenda.withPending(items, WidgetEventQueue.pendingAppt(WidgetEventQueue.Store.read(context), java.time.LocalDate.now().toString()))
+        return WidgetAgenda.withPending(items, WidgetEventQueue.pendingAppt(WidgetEventQueue.Store.read(context), agendaDay(context)))
     }
+
+    /** O dia dos checks da Agenda: o `playerDayIso` que o app mandou; sem ele (APK/app velho), a data do aparelho. */
+    fun agendaDay(context: Context): String =
+        prefsOf(context).getString("agenda_day", null)?.takeIf { WidgetAgenda.isDay(it) } ?: java.time.LocalDate.now().toString()
+
+    private fun nowMin(): Int = java.time.LocalTime.now().let { it.hour * 60 + it.minute }
 
     /** As linhas da aba (com títulos de seção). */
     fun homeRows(context: Context, tab: String): List<WidgetAgenda.Row> =
         if (tab == WidgetAgenda.TAB_AGENDA) {
-            val now = java.time.LocalTime.now()
-            WidgetAgenda.agendaRows(homeAgendaItems(context), now.hour * 60 + now.minute, R.string.widget_home_section_earlier, R.string.widget_home_section_next)
+            WidgetAgenda.agendaRows(homeAgendaItems(context), nowMin(), R.string.widget_home_section_earlier, R.string.widget_home_section_next)
         } else WidgetAgenda.todoRows(homeTaskItems(context), R.string.widget_home_section_tasks, R.string.widget_home_section_habits)
 
     /** A aba de cada widget (dono: abre na última escolhida). */

@@ -41,7 +41,9 @@
     <string name="widget_home_section_habits">Hábitos</string>
     <string name="widget_home_section_earlier">Antes</string>
     <string name="widget_home_section_next">Próximos</string>
-    <string name="widget_home_agenda_empty">Nada na agenda de hoje.</string>
+    <string name="widget_home_agenda_empty">Nada na agenda de hoje.\nToque para planejar o dia</string>
+    <string name="widget_home_agenda_over">Nada mais hoje\nToque para planejar amanhã</string>
+    <string name="widget_home_check_progress">%1$s: %2$s etapas, abra o jogo para marcar</string>
     <string name="widget_home_appt_mark">Marcar %1$s às %2$s</string>
     <string name="widget_home_appt_unmark">%1$s às %2$s: feito. Toque para desmarcar</string>
 </resources>

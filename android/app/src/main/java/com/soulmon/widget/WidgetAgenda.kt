@@ -54,6 +54,13 @@ object WidgetAgenda {
     /** Onde a lista abre: o primeiro "Próximos" (os de antes ficam acima, rolando). */
     fun firstNextIndex(rows: List<Row>): Int = rows.indexOfFirst { it is Row.Appt && !it.past }.let { if (it > 0) it - 1 else 0 }
 
+    fun isDay(s: String?): Boolean = s != null && Regex("^\\d{4}-\\d{2}-\\d{2}$").matches(s)
+
+    /** Agenda com itens e todos já passaram: o rodapé "Nada mais hoje" aparece. */
+    fun allPast(items: List<Item>, nowMin: Int): Boolean = items.isNotEmpty() && items.all { it.past(nowMin) }
+
+    const val PLAN_DAY_URL = "soulmon://planejar-dia"
+
     fun normalizeTab(tab: String?): String = if (tab == TAB_AGENDA) TAB_AGENDA else TAB_TODO
 
     fun hhmm(min: Int): String = "%02d:%02d".format(min / 60 % 24, min % 60)

@@ -63,14 +63,18 @@ class WidgetHomeTasksService : RemoteViewsService() {
                 context.getString(
                     when {
                         item.done -> R.string.widget_home_check_done
+                        item.lock && item.steps.isNotEmpty() -> R.string.widget_home_check_progress
                         item.lock -> R.string.widget_home_check_steps
                         else -> R.string.widget_home_check_mark
                     },
-                    item.name,
+                    item.name, item.steps,
                 ),
             )
-            // Hábito com etapas: na Home ele fecha pelas etapas, então aqui o aro fica apagado e sem clique.
-            views.setInt(R.id.widget_home_check, "setImageAlpha", if (item.lock) 90 else 255)
+            // Hábito com etapas: na Home ele fecha pelas etapas, então aqui a caixa mostra o progresso ("1/3") e não tem clique.
+            val progress = item.lock && !item.done && item.steps.isNotEmpty()
+            views.setViewVisibility(R.id.widget_home_check_steps, if (progress) android.view.View.VISIBLE else android.view.View.GONE)
+            views.setTextViewText(R.id.widget_home_check_steps, item.steps)
+            views.setInt(R.id.widget_home_check, "setImageAlpha", if (item.lock && !progress) 90 else 255)
             if (item.checkable) {
                 views.setOnClickFillInIntent(
                     R.id.widget_home_check_hit,

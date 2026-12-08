@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import type { GameState } from '../contexts/GameStateContext';
-import { widgetAgendaList, widgetTaskList } from './SoulmonWidgetPlugin';
+import { widgetAgendaDay, widgetAgendaList, widgetTaskList } from './SoulmonWidgetPlugin';
 import { applyWidgetEvents } from '../utils/widgetEvents';
 import { isDone, type AgendaState } from '../utils/agendaSave';
 
@@ -55,5 +55,15 @@ describe('widgetTaskList: seção Hábitos', () => {
     expect(out.find(i => i.id === 't1')?.section).toBeUndefined();
     const h = out.find(i => i.id === 'h1');
     expect(h?.section).toBe('habits');
+  });
+});
+
+describe('extras do wireframe', () => {
+  it('hábito com etapas leva o progresso [feitas, total]', () => {
+    const s = { tasks: [], activities: [{ id: 'h2', name: 'Treino', steps: [{ completed: true }, { completed: false }, { completed: false }] }] } as never;
+    expect(widgetTaskList(s, now).find(i => i.id === 'h2')?.steps).toEqual([1, 3]);
+  });
+  it('agendaDay = dia do jogador (sem âncora, o do aparelho)', () => {
+    expect(widgetAgendaDay({}, now)).toBe('2026-12-08');
   });
 });

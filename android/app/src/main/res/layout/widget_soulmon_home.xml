@@ -111,5 +111,17 @@
                 android:textColor="#BFD9D6"
                 android:textSize="13sp" />
         </FrameLayout>
+        <!-- Agenda com tudo já passado: "Nada mais hoje", toque abre o Planejar o dia. -->
+        <TextView
+            android:id="@+id/widget_home_footer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="44dp"
+            android:gravity="center"
+            android:padding="6dp"
+            android:visibility="gone"
+            android:text="@string/widget_home_agenda_over"
+            android:textColor="#BFD9D6"
+            android:textSize="13sp" />
     </LinearLayout>
 </LinearLayout>

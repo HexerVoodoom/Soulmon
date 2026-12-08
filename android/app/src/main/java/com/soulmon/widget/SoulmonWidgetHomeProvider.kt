@@ -43,7 +43,7 @@ class SoulmonWidgetHomeProvider : AppWidgetProvider() {
             val ref = intent.getStringExtra(EXTRA_TASK_ID) ?: return
             val item = WidgetRenderer.homeAgendaItems(context).firstOrNull { it.id == ref } ?: return
             val kind = if (item.done) WidgetEventQueue.KIND_APPT_UNDONE else WidgetEventQueue.KIND_APPT_DONE
-            WidgetEventQueue.Store.addDone(context, kind, ref, LocalDate.now().toString(), System.currentTimeMillis())
+            WidgetEventQueue.Store.addDone(context, kind, ref, WidgetRenderer.agendaDay(context), System.currentTimeMillis())
             WidgetRenderer.updateHome(context)
             return
         }

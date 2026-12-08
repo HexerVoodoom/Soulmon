@@ -45,7 +45,9 @@
     <string name="widget_home_section_habits">Habits</string>
     <string name="widget_home_section_earlier">Earlier</string>
     <string name="widget_home_section_next">Next</string>
-    <string name="widget_home_agenda_empty">Nothing on today\'s agenda.</string>
+    <string name="widget_home_agenda_empty">Nothing on today\'s agenda.\nTap to plan the day</string>
+    <string name="widget_home_agenda_over">Nothing more today\nTap to plan tomorrow</string>
+    <string name="widget_home_check_progress">%1$s: %2$s steps, open the game to tick them</string>
     <string name="widget_home_appt_mark">Check %1$s at %2$s</string>
     <string name="widget_home_appt_unmark">%1$s at %2$s: done. Tap to uncheck</string>
 </resources>
