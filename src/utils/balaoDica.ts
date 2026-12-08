@@ -118,7 +118,7 @@ export function dicaTexto(tipo: DicaTipo, language: Language): string {
     case 'relaxar': return pt ? 'Estou cansado. Bem que eu poderia usar um relaxamento...' : 'I am tired. I could really use a moment to relax...';
     case 'cochilo': return pt ? 'Estou cansado. Bem que eu poderia tirar um cochilo agora para me recuperar mais rápido.' : 'I am tired. A little nap right now would help me recover faster.';
     case 'fome': return pt ? 'Nossa, estou com fome. De barriga cheia minha energia recupera mais rápido.' : 'Oh, I am hungry. With a full belly my energy comes back faster.';
-    case 'lilia': return pt ? 'A gente poderia visitar a Lilia lá no Grove.' : 'We could visit Lilia over at the Grove.';
+    case 'lilia': return pt ? 'A gente poderia visitar a Lilia lá no Bosque.' : 'We could visit Lilia over at the Grove.';
   }
 }
 

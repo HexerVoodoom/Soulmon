@@ -74,7 +74,7 @@ describe('a aventura aparece — inclusive quando o dia foi ruim', () => {
     // O modo acolhida some com os números de falha; a única coisa boa da tela
     // não pode sumir junto.
     abrir({ welcomeBack: true, daysAway: 5, done: 0 }, {}, false);
-    expect(screen.getByText('Que saudade!')).toBeTruthy();
+    expect(screen.getByText('Que bom te ver!')).toBeTruthy();
     irParaAventura();
     expect(screen.getByText(ACHADO.titlePt)).toBeTruthy();
   });
