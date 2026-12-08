@@ -31,6 +31,9 @@ import { collectGrants, journeyItemsOf, loadFocusSession, saveFocusSession, type
 import { JourneyScreen, KEY_COLOR, KeyGlyph } from './JourneyScreen';
 import { useRequireAwake } from '../WakeToEnter';
 import { tx } from '../../utils/i18n';
+import { HABIT_PREFIX } from '../../utils/focusOrigin';
+import type { DayMarks } from '../../utils/dayPlan';
+import type { MarkKind } from '../../utils/dayMarks';
 
 type BoardTask = { id: string; name: string; completed: boolean; kind?: 'habit'; ice?: Ice; steps?: Array<{ id: string; label: string; completed: boolean }> };
 const CARD: Record<JourneyKeyId, { pt: string; en: string; keyPt: string; keyEn: string }> = {
@@ -49,7 +52,9 @@ const loadPrefs = (): { mode: JourneyMode; env: FocusEnvironmentId } => {
   return { mode: r?.mode === 'p50' ? 'p50' : 'p25', env: isFocusEnvironmentId(r?.env) ? r!.env as FocusEnvironmentId : 'forest' };
 };
 
-export function FocusBoard({ language, todayKey, saveId, tasks = [], petSprite, onCompleteTask = () => {}, onToggleStep = () => {}, onSetIce, onCreateTask, onGrants, onFocusCycle, creditedKeys = [] }: {
+export function FocusBoard({ language, todayKey, saveId, tasks = [], petSprite, onCompleteTask = () => {}, onToggleStep = () => {}, onSetIce, onCreateTask, onGrants, onFocusCycle, creditedKeys = [], marks = {}, onMark }: {
+  /** D-84: sapo/grilo de hoje (já vem escolhido no card) e onde gravar a escolha feita aqui (id do plano do dia, sem `habit:`). */
+  marks?: DayMarks; onMark?: (kind: MarkKind, dayPlanId: string) => void;
   /** Chaves já dadas hoje pelo compromisso do dia: contam como ganhas e não são dadas de novo. */
   creditedKeys?: readonly JourneyKeyId[];
   language: Language; todayKey: string; saveId?: string; tasks?: BoardTask[]; petSprite?: string;
@@ -211,15 +216,25 @@ export function FocusBoard({ language, todayKey, saveId, tasks = [], petSprite, 
   const plan = buildPlan(draft, tasks);
   const left = active ? Math.max(0, JOURNEY_MODES[active.mode].focusMin * 60_000 - focusElapsed(active, Date.now() + delta)) : 0;
 
+  /** Regra da chave (D-84, dono): ao chegar ao card, o item que já leva o sapo/grilo de hoje vem escolhido. */
+  const withDayMark = (k: JourneyKeyId, d: SessionDraft): SessionDraft => {
+    const id = k === 'brejo' ? marks.frogId : k === 'relampago' ? marks.cricketId : undefined;
+    const found = id && tasks.find(t => !t.completed && (t.id === id || t.id === HABIT_PREFIX + id));
+    if (!found) return d;
+    return k === 'brejo' ? (d.frog ? d : { ...d, frog: found.id }) : (d.twoMin.length ? d : { ...d, twoMin: [found.id] });
+  };
+
   if (openCard) {
     const k = openCard;
     return <div data-focus-board-card={k} style={{ display: 'grid', gap: 10 }}>
       <p style={{ ...sm2Hint, margin: 0, display: 'flex', alignItems: 'center', gap: 6 }}><KeyGlyph k={k} size={20} />{isPt ? CARD[k].keyPt : CARD[k].keyEn}</p>
-      <OficinaPlano language={language} tasks={tasks} initial={draft} onSetIce={onSetIce} onCompleteTask={onCompleteTask} onSave={() => {}} onCancel={() => setOpenCard(null)} only={{
+      <OficinaPlano language={language} tasks={tasks} initial={withDayMark(k, draft)} onSetIce={onSetIce} onCompleteTask={onCompleteTask} onSave={() => {}} onCancel={() => setOpenCard(null)} only={{
         step: KEY_OF_STEP[k],
         onKey: (d, info) => {
           setDraft(d); saveDraft(d);
           if (!keyEarned(k, d, info)) return false;
+          const chosen = k === 'brejo' ? d.frog : k === 'relampago' ? d.twoMin[0] : '';
+          if (chosen) onMark?.(k === 'brejo' ? 'frog' : 'cricket', chosen.startsWith(HABIT_PREFIX) ? chosen.slice(HABIT_PREFIX.length) : chosen);
           const n = keys.includes(k) || creditedKeys.includes(k) ? keys : [...keys, k];
           // O recibo do dia nasce nos DOIS caminhos (Oficina e compromisso): quem vier depois não paga a mesma chave de novo.
           if (!creditedKeys.includes(k)) onGrants(todayKey, { [keyReceiptId(k)]: [] });

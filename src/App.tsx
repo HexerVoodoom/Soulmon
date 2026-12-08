@@ -42,9 +42,8 @@ import { useEnergyStatus } from './hooks/useEnergyStatus';
 import { useDungeonReturn } from './hooks/useDungeonReturn';
 import { parseAnnounced, serializeAnnounced, mailPopupToShow, markMessengerIntroSeen } from './utils/mensageiro';
 import { useMailbox } from './hooks/useMailbox';
-import { applyJourneyGrants, keysCreditedOn, loadBoardKeys, saveBoardKeys } from './utils/focusBoard';
-import { COACH_SAPO_GRILO, newMarkKeys, markKeyGrants } from './utils/dayMarks';
-import { markText } from './components/dayMarks/markArt';
+import { applyJourneyGrants, keysCreditedOn } from './utils/focusBoard';
+import { COACH_SAPO_GRILO } from './utils/dayMarks';
 import type { JourneyGrants } from './utils/focusJourney';
 import { hasFocusKeyOrLegacy, grantFocusKey, focusSessionStamp, hasDungeonKey, grantDungeonKey, dungeonKeyExpired, dungeonKeyExpiresAt } from './utils/focusKey';
 import { grantRefugioEnergy, refugioEnergyTaken } from './utils/refugio/energia';
@@ -419,7 +418,7 @@ import {
 import { normalizeSchedule, weekDaysForSchedule, HABIT_WEIGHT, MAX_DAILY_FOCUS, cheerReached } from './types/taskModel';
 import { equilibrarSemana, valeEquilibrar } from './utils/weekBalance';
 import { needsCatalogOnboarding, markCatalogOnboardingSeen, onboardingProfileFrom } from './utils/catalogOnboarding';
-import { marksOfToday, dayPlanView, dayPlanCandidates, dayPlanInvite, needsDayPlan, migrateDayPlan, showDayPlan, confirmDayPlan, isHiddenByPlan, uncommittedCandidates, addToDayPlan, bornTodayIds } from './utils/dayPlan';
+import { marksOfToday, dayPlanView, dayPlanCandidates, dayPlanInvite, needsDayPlan, migrateDayPlan, showDayPlan, confirmDayPlan, isHiddenByPlan, uncommittedCandidates, addToDayPlan, bornTodayIds, markInDayPlan } from './utils/dayPlan';
 import { activitiesFromCatalogChoice, withoutExisting } from './utils/catalogChoice';
 import { AGENDA_HABIT_CATALOG_ID, EMPTY_AGENDA, adotarHabitoAgenda, agendaSeedAction, type AgendaState } from './utils/agendaSave';
 import { loadCatalog, catalogIfLoaded } from './data/catalogoCarga';
@@ -9253,6 +9252,8 @@ export default function App() {
                   dungeonKeyExpired: dungeonKeyExpired(gameState, Date.now()),
                   dungeonKeyExpiresAt: dungeonKeyExpiresAt(gameState, Date.now()),
                   journeyKeysCredited: keysCreditedOn(gameState.journeyCredited, playerDayIso(new Date(), gameState.playerDayTz)),
+                  dayMarks: marksOfToday(gameState.dayPlan, playerDayIso(new Date(), gameState.playerDayTz)),
+                  onDayMark: (kind: 'frog' | 'cricket', id: string) => setGameState(prev => ({ ...prev, dayPlan: markInDayPlan(prev.dayPlan, playerDayIso(new Date(), prev.playerDayTz), kind, id) })),
                   onJourneyGrants: (day: string, grants: JourneyGrants, dungeonKeyDay?: string) => setGameState(prev => applyJourneyGrants(prev, day, grants, dungeonKeyDay)),
                   onFocusSessionComplete: () => setGameState(prev => grantDungeonKey(prev, Date.now())),
                   onFocusPrepared: () => { emitFeat('focusPrepared'); setGameState(prev => grantFocusKey(prev, Date.now())); },
@@ -11222,16 +11223,11 @@ export default function App() {
               const hoje = playerDayIso(agora, gameState.playerDayTz);
               const dia = playerDayKey(agora, gameState.playerDayTz);
               contarMissao('checkins');
-              // Sapo/grilo pagam a chave AO SALVAR, 1 de cada por dia (recibo `key:*` no `journeyCredited`): mover o ícone ou reabrir não paga de novo.
-              const novasChaves = newMarkKeys(marks, gameStateRef.current.journeyCredited, hoje);
-              if (novasChaves.length) {
-                saveBoardKeys([...new Set([...loadBoardKeys(), ...novasChaves])]);
-                for (const k of novasChaves) toast(markText(k === 'brejo' ? 'frog' : 'cricket', 'key'), { id: `mark-key-${k}` });
-              }
-              setGameState(prev => applyJourneyGrants(awardBondXP(
+              // D-84 (dono): a chave do sapo/grilo se pega na Oficina; aqui o compromisso só grava o marcador no item.
+              setGameState(prev => awardBondXP(
                 completeCheckIn({ ...prev, dayPlan: confirmDayPlan(prev.dayPlan, hoje, ids, marks) } as any, focusIds, dia) as any,
                 { kind: 'checkIn' }, dia,
-              ), hoje, markKeyGrants(novasChaves)));
+              ));
               track('checkin_commit', { focus_count: Math.min(focusIds.length, MAX_DAILY_FOCUS) });
               setDayGoalsOpen(false);
             }}
