@@ -90,11 +90,13 @@ describe('grade do dia', () => {
     expect(agendaDoDia(ultimo, SEG)).toEqual([]);
     expect(agendaDoDia(ultimo, '2026-12-14')).toHaveLength(1);
     unmount();
-    renderWithCss(<Harness inicial={ag} onState={a => { ultimo = a; }} />);
+    const onConfirm = vi.fn();
+    renderWithCss(<Harness inicial={ag} onConfirm={onConfirm} onState={a => { ultimo = a; }} />);
     fireEvent.click(document.querySelector('[data-agenda-bloco="a1"]')!);
     fireEvent.click(document.querySelector('[data-agenda-apagar]')!);
     fireEvent.click(document.querySelector('[data-agenda-apagar-sempre]')!);
     expect(ultimo.items).toEqual([]);
+    expect(onConfirm).not.toHaveBeenCalled(); // PD-9: apagar também não marca o hábito
   });
 
   it('"Plano ok" confirma sem exigir nada; sem nenhum "feito" na tela', () => {

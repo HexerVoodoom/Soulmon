@@ -5263,7 +5263,7 @@ Cosméticos do nível 3 das conquistas (S45, 06/12/2026): `CONQUISTA_DECOR` liga
 
 ### `src/utils/agendaSave.ts` (06/12/2026, Planejar o dia F1)
 
-**Dono de:** o dado puro da grade do dia (`GameState.agenda`): tipos, normalize tolerante, recorrência por dias da semana, skips e o cálculo das atividades de hoje. Sem feito/não feito. Dado sensível (contrato no padrão do Caderno).
+**Dono de:** o dado puro da grade do dia (`GameState.agenda`): tipos, normalize tolerante, recorrência por dias da semana, skips, o check por dia (`done: {id, day}[]`, sem pontos) e o cálculo das atividades de hoje. Dado sensível (contrato no padrão do Caderno).
 
 ### `src/utils/dayMarks.ts` (06/12/2026, Sapo e Grilo no "Comprometer-se com o dia")
 

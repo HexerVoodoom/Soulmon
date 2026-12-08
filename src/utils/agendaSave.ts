@@ -133,7 +133,7 @@ export const removeItem = (agenda: AgendaState, id: string): AgendaState =>
 /** Marca/desmarca o compromisso NESSE dia (passado inclusive). */
 export const isDone = (agenda: AgendaState, id: string, day: string): boolean => (agenda.done ?? []).some(d => d.id === id && d.day === day);
 export const toggleDone = (agenda: AgendaState, id: string, day: string): AgendaState =>
-  normalizeAgenda({ ...agenda, done: isDone(agenda, id, day) ? agenda.done.filter(d => !(d.id === id && d.day === day)) : [...(agenda.done ?? []), { id, day }] });
+  normalizeAgenda({ ...agenda, done: isDone(agenda, id, day) ? (agenda.done ?? []).filter(d => !(d.id === id && d.day === day)) : [...(agenda.done ?? []), { id, day }] });
 
 export const newAgendaId = (now: number, n: number): string => `${now.toString(36)}-${(n % 1000).toString(36)}`;
 
