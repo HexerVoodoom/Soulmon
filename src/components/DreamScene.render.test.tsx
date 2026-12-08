@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/** S47: o sonho em tela cheia — anda, acha o item (sonho da coleção), flash, acorda e paga a Honra UMA vez pelo botão. */
+/** S47: o sonho em tela cheia — anda, acha o item (sonho da coleção); ao pegar, flash branco só na saída e paga a Honra UMA vez. */
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, screen, fireEvent, cleanup, act } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
@@ -9,7 +9,7 @@ import { setTxLanguage } from '../utils/i18n';
 import { DREAM_CATALOG, createRestState, collectDream } from '../utils/restWindow';
 import { dreamOfNight, dreamSceneArt } from '../utils/dreamScene';
 
-afterEach(() => { cleanup(); vi.useRealTimers(); setTxLanguage('en-US'); });
+afterEach(() => { cleanup(); vi.useRealTimers(); setTxLanguage('en-US'); Reflect.deleteProperty(window, 'matchMedia'); });
 const dream = DREAM_CATALOG[0];
 const montar = (language: 'pt-BR' | 'en-US', onClaim = vi.fn()) => {
   setTxLanguage(language);
@@ -18,17 +18,39 @@ const montar = (language: 'pt-BR' | 'en-US', onClaim = vi.fn()) => {
 };
 
 describe('DreamScene', () => {
-  it('PT: caminha, mostra o sonho achado, flash e acorda; o botão final colhe uma vez', () => {
+  it('PT: título fixo, acha o sonho; o flash só aparece depois de Pegar e a saída colhe uma vez', () => {
     vi.useFakeTimers();
     const onClaim = montar('pt-BR');
-    expect(document.querySelector('[data-scene-card="walk"]')).not.toBeNull();
+    expect(document.querySelector('[data-scene-title]')?.textContent).toBe('Um bom sonho');
     act(() => { vi.advanceTimersByTime(2700); });
     expect(document.querySelector('[data-dream-label]')?.textContent).toBe(dream.labelPt);
+    expect(document.querySelector('[data-dream-honor]')?.textContent).toBe('+3 de Honra');
+    expect(document.querySelector('[data-dream-flash]')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Pegar' }));
     expect(document.querySelector('[data-dream-flash]')).not.toBeNull();
-    act(() => { vi.advanceTimersByTime(1000); });
-    expect(document.querySelector('[data-dream-honor]')?.textContent).toBe('+3 de Honra');
-    fireEvent.click(screen.getByRole('button', { name: 'Começar o dia' }));
+    expect(onClaim).not.toHaveBeenCalled();
+    act(() => { vi.advanceTimersByTime(1500); });
+    expect(onClaim).toHaveBeenCalledTimes(1);
+  });
+  it('× durante a saída não paga duas vezes', () => {
+    vi.useFakeTimers();
+    const onClaim = montar('en-US');
+    act(() => { vi.advanceTimersByTime(2700); });
+    fireEvent.click(screen.getByRole('button', { name: 'Take it' }));
+    expect(screen.queryByRole('button', { name: 'Close' })).toBeNull();
+    fireEvent.keyDown(window, { key: 'Escape' });
+    act(() => { vi.advanceTimersByTime(1500); });
+    expect(onClaim).toHaveBeenCalledTimes(1);
+  });
+  it('movimento reduzido: saída é um fade simples, sem flash', () => {
+    vi.useFakeTimers();
+    Object.defineProperty(window, 'matchMedia', { configurable: true, value: (q: string) => ({ matches: q.includes('reduce') }) });
+    const onClaim = montar('en-US');
+    act(() => { vi.advanceTimersByTime(10); });
+    fireEvent.click(screen.getByRole('button', { name: 'Take it' }));
+    expect(document.querySelector('[data-dream-flash]')).toBeNull();
+    expect(document.querySelector<HTMLElement>('[data-dream-scene]')!.style.animation).toMatch(/dream-fade-out/);
+    act(() => { vi.advanceTimersByTime(500); });
     expect(onClaim).toHaveBeenCalledTimes(1);
   });
   it('EN: nada de português', () => {
@@ -36,10 +58,8 @@ describe('DreamScene', () => {
     montar('en-US');
     act(() => { vi.advanceTimersByTime(2700); });
     expect(document.querySelector('[data-dream-label]')?.textContent).toBe(dream.labelEn);
-    fireEvent.click(screen.getByRole('button', { name: 'Take it' }));
-    act(() => { vi.advanceTimersByTime(1000); });
-    expect(document.body.textContent).toMatch(/Good morning/);
-    expect(document.body.textContent).not.toMatch(/Honra|sonhando|Bom dia/);
+    expect(document.body.textContent).toMatch(/A good dream/);
+    expect(document.body.textContent).not.toMatch(/Honra|Um bom sonho/);
   });
   it('sem sonho coletado ainda: brilho genérico, sem quebrar', () => {
     vi.useFakeTimers();
@@ -74,20 +94,17 @@ describe('App — fiação do sonho em tela cheia', () => {
 
 describe('DreamScene — orientação', () => {
   const set = (w: number, h: number) => { Object.defineProperty(window, 'innerWidth', { value: w, configurable: true }); Object.defineProperty(window, 'innerHeight', { value: h, configurable: true }); };
-  it('tela deitada ocupa a altura; retrato vira faixa deitada na largura, centrada', () => {
+  it('o cenário ocupa a altura inteira nas duas orientações (em retrato fica mais largo que a tela e a câmera rola)', () => {
     set(800, 360);
     render(<DreamScene dream={null} honor={3} seed={0} language="en-US" onClaim={() => {}} />);
-    let root = document.querySelector<HTMLElement>('[data-dream-scene]')!;
-    expect(root.dataset.orientation).toBe('landscape');
-    expect(root.querySelector<HTMLElement>('[data-scene-track]')!.style.height).toBe('360px');
+    expect(document.querySelector<HTMLElement>('[data-scene-track]')!.style.height).toBe('360px');
     cleanup();
     set(360, 800);
     render(<DreamScene dream={null} honor={3} seed={0} language="en-US" onClaim={() => {}} />);
-    root = document.querySelector<HTMLElement>('[data-dream-scene]')!;
-    expect(root.dataset.orientation).toBe('portrait');
-    const t = root.querySelector<HTMLElement>('[data-scene-track]')!;
-    expect(t.style.height).toBe('180px');
-    expect(t.style.top).toBe('310px');
+    const t = document.querySelector<HTMLElement>('[data-scene-track]')!;
+    expect(t.style.height).toBe('800px');
+    expect(t.style.top).toBe('0px');
+    expect(parseInt(t.style.width, 10)).toBeGreaterThan(360);
   });
 });
 
