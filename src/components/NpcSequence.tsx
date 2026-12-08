@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { TypewriterText } from './ui/TypewriterText';
 import { useDialogA11y } from '../hooks/useDialogA11y';
 import { useBackLayer } from '../utils/backStack';
@@ -62,6 +62,26 @@ export function NpcSequence({ lines, language, onFinish, label, action, closeOnT
 
   useBackLayer(true, skip);
   const dialogRef = useDialogA11y<HTMLDivElement>(true, skip);
+  const textId = useId();
+  const actionRef = useRef<HTMLDivElement>(null);
+  const boxRef = useRef<HTMLDivElement>(null);
+  const [boxH, setBoxH] = useState(0);
+  const showAction = !!action && i >= last;
+  // Com ação na fala final, o foco vai ao 1º controle dela (não ao "Fim da fala"); o leitor lê a fala pelo aria-describedby.
+  useEffect(() => {
+    if (showAction) actionRef.current?.querySelector<HTMLElement>('button:not([disabled]), input:not([disabled])')?.focus();
+  }, [showAction]);
+  // A caixa cresce com a ação (checkboxes, linha de crise): o sprite sobe junto para não ficar coberto (360x800).
+  useLayoutEffect(() => {
+    const el = boxRef.current;
+    if (!el) return;
+    const medir = () => setBoxH(el.offsetHeight);
+    medir();
+    if (typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(medir);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
 
   // Enter/Espaço com o foco fora de um botão (o foco inicial já cai no avançar, mas pode ser perdido): avança.
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
@@ -79,6 +99,7 @@ export function NpcSequence({ lines, language, onFinish, label, action, closeOnT
       role="dialog"
       aria-modal="true"
       aria-label={label ?? line.speaker}
+      aria-describedby={textId}
       data-npc-sequence
       data-step={i}
       onKeyDown={onKeyDown}
@@ -101,7 +122,7 @@ export function NpcSequence({ lines, language, onFinish, label, action, closeOnT
           background: 'none', border: 'none', cursor: 'pointer',
           display: 'flex', alignItems: 'flex-end', justifyContent: 'center',
           /* o NPC termina onde a caixa de texto começa (caixa ~130px + respiro) */
-          boxSizing: 'border-box', paddingBottom: smallArt ? 'calc(26dvh + env(safe-area-inset-bottom, 0px))' : 'calc(138px + env(safe-area-inset-bottom, 0px))',
+          boxSizing: 'border-box', paddingBottom: `max(${smallArt ? 'calc(26dvh + env(safe-area-inset-bottom, 0px))' : 'calc(138px + env(safe-area-inset-bottom, 0px))'}, ${boxH + 8}px)`,
         }}
       >
         <img
@@ -114,7 +135,7 @@ export function NpcSequence({ lines, language, onFinish, label, action, closeOnT
           data-npc-art-small={smallArt ? '' : undefined}
           draggable={false}
           style={{
-            width: smallArt ? 'min(52vw, 34dvh, 240px)' : 'min(135vw, calc(100dvh - 150px))', height: 'auto', maxWidth: 'none', aspectRatio: '1 / 1',
+            width: smallArt ? 'min(52vw, 34dvh, 240px)' : `min(135vw, calc(100dvh - ${Math.max(150, boxH + 20)}px))`, height: 'auto', maxWidth: 'none', aspectRatio: '1 / 1',
             objectFit: 'contain', objectPosition: 'bottom',
             filter: 'drop-shadow(0 8px 14px rgba(0,0,0,.6))',
             pointerEvents: 'none',
@@ -125,6 +146,7 @@ export function NpcSequence({ lines, language, onFinish, label, action, closeOnT
       {/* A janela de texto, embaixo. Não recebe toque (cai no botão de avançar). */}
       <div
         data-npc-textbox
+        ref={boxRef}
         style={{
           position: 'absolute', left: 0, right: 0, bottom: 0, zIndex: 1, pointerEvents: 'none',
           padding: '0 14px calc(18px + env(safe-area-inset-bottom, 0px))',
@@ -147,8 +169,8 @@ export function NpcSequence({ lines, language, onFinish, label, action, closeOnT
           <b data-npc-name style={{ display: 'block', marginBottom: 4, fontSize: 12, letterSpacing: '0.06em', color: 'var(--sm2-balao-nome, var(--sm2-gold-ink))' }}>
             {line.speaker}
           </b>
-          <TypewriterText key={`${i}|${line.text}`} text={line.text} />
-          {action && i >= last && <div data-npc-action style={{ marginTop: 12, pointerEvents: 'auto' }}>{action}</div>}
+          <div id={textId}><TypewriterText key={`${i}|${line.text}`} text={line.text} /></div>
+          {showAction && <div ref={actionRef} data-npc-action style={{ marginTop: 12, pointerEvents: 'auto' }}>{action}</div>}
           {/* Dicas discretas: onde está na sequência e que o toque continua (não é um botão). */}
           <span aria-hidden="true" style={{ position: 'absolute', right: 14, bottom: 8, fontSize: 11, opacity: 0.7, letterSpacing: '0.1em' }}>
             {lines.length > 1 ? `${Math.min(i + 1, lines.length)}/${lines.length}  ` : ''}{i >= last ? '' : '▾'}
