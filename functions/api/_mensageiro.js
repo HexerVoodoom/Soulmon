@@ -24,7 +24,8 @@ export const MAIL_EMBLEMS_MAX = 500;
 /** Faíscas de Alma (✨) que uma carta pode levar (Natal: convite de amigo). */
 export const MAIL_SPARKS_MAX = 5;
 /** Itens (decoração e o fundo do fliperama) que uma carta pode levar de ANEXO (§482). Lista fechada: dado de fora nunca inventa item. */
-export const MAIL_ITEMS = new Set(['furn-arcade-cab', 'bg-arcade']);
+// '🌀'/'🌟': Glitchtamas da indicação (D-72, `_indicacao.js`); entram em `foodInventory`.
+export const MAIL_ITEMS = new Set(['furn-arcade-cab', 'bg-arcade', '🌀', '🌟']);
 
 const texto = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 const inteiro = (v, max) => (typeof v === 'number' && Number.isFinite(v) ? Math.max(0, Math.min(max, Math.floor(v))) : 0);

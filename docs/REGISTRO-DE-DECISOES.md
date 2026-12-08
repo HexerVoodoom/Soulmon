@@ -7540,3 +7540,8 @@ Frase do resultado (sem o nome do rival na vitória) e "Recompensa: {n} de seiva
 - **O que falsifica:** se jogadores se perderem na Home com outra skin (por exemplo, não acharem os medidores), voltar à regra de só pintar.
 - **D-73c (07/12/2026, dono pediu loop com a squad de design):** a Rosa passou a desenhar as molduras em CSS (placa-pílula com laço, botões pêssego, cena de 172 px com borda rosa, painel por seção com aba em pílula, chat em pílula) e ganhou fundo com nuvens e corações e a nuvem com carinha (procedurais, `E:\Soulmon-assets\skins-home\rosa\`). Seis rodadas do `alpha-design-critic` contra a referência; da 3ª em diante, "bem próximo, sem fatal". As peças pintadas antigas da Rosa ficam no disco porque o gerador ainda as referencia, mas a Rosa não as usa.
 
+
+## D-72. Indicar amigos: código no cadastro, prêmio na hora (08/12/2026)
+- **Decisão:** recompensas do dono (DECISOES-DONO-NOITE-2026-12-07): 100 Bits por indicado, 🌟 no 5º, 🌀 ao convidado; `SOULMON` só no Early Access, sem amigo. O prêmio sai NA HORA do uso do código (não espera dias jogados, como o convite do Natal), com antifraude por rede e por conta.
+- **Alternativa que perdeu:** pagar só depois de 3 dias jogados (molde do Natal). Perdeu porque o dono pediu o amigo adicionado e o pop-up no cadastro.
+- **O que falsifica:** se aparecerem indicadores com muitos indicados de contas que nunca jogam, passar a pagar o indicador só depois de dias jogados.
