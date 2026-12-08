@@ -2293,6 +2293,8 @@
  "To evolve further, you need this equipment.": "Para evolucionar más, necesitas este equipo.",
  "Equip Soul Link": "Equipar Soul Link",
  "Already bought: restore purchase": "Ya compré: restaurar compra",
+ "{n} Diamonds##plural:one": "{n} Diamante",
+ "{n} Diamonds##plural:other": "{n} Diamantes",
  "A new version is available": "Hay una nueva versión disponible",
  "Refer a friend": "Invita a un amigo",
  "Copy code": "Copiar código",

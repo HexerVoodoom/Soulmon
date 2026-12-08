@@ -97,7 +97,7 @@ export function rewardText(r: { bits: number; emblems: number; sparks?: number; 
   return [
     ...nomes,
     r.avatarFrame ? (isPt ? 'Skin de widget, moldura de avatar de beta tester e acesso vitalício ao Soulmon' : 'Beta tester widget skin, avatar frame and lifetime access to Soulmon') : '',
-    (r.credits ?? 0) > 0 ? `${r.credits} ${isPt ? 'Diamantes' : 'Diamonds'}` : '',
+    (r.credits ?? 0) > 0 ? `${r.credits} ${isPt ? (r.credits === 1 ? 'Diamante' : 'Diamantes') : (r.credits === 1 ? 'Diamond' : 'Diamonds')}` : '',
     r.emblems > 0 ? `${r.emblems} ${isPt ? 'de Honra' : 'Honor'}` : '',
     r.bits > 0 ? `${r.bits} Bits` : '',
     (r.sparks ?? 0) > 0 ? `${r.sparks} ${isPt ? 'Faíscas de Alma' : 'Soul Sparks'}` : '',

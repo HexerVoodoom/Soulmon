@@ -1,5 +1,7 @@
 import type { CSSProperties } from 'react';
 import { noteFreeBits, type BitsOriginState } from './bitsOrigin';
+import { txPlural } from './i18n';
+import { formatarNumero } from './formato';
 
 // As TRÊS moedas do Soulmon, num lugar só.
 //
@@ -366,4 +368,10 @@ export function creditMinigameBits<T extends MinigameBitsState & BitsOriginState
     gamePoints: (prev.gamePoints ?? 0) + ganho,
     minigameBits: { day: dayKey, earned: minigameBitsToday(prev, dayKey) + ganho, ...(cat ? { cat } : {}) },
   }, ganho, dayKey);
+}
+
+/** "1 Diamante" / "150 Diamantes" no idioma ativo (plural por `Intl.PluralRules`; ru tem one/few/many). */
+export function diamondsText(n: number): string {
+  // txPlural não troca `{n}` em pt-BR/en-US; nos idiomas extras já trocou e o replace não acha nada.
+  return txPlural(n, { one: '{n} Diamante', other: '{n} Diamantes' }, { one: '{n} Diamond', other: '{n} Diamonds' }).replace(/\{n\}/g, formatarNumero(n));
 }
