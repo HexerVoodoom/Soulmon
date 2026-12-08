@@ -15,6 +15,6 @@ export function BandeiraIdioma({ pais }: { pais: string }) {
   if (!corpo) return null;
   return (
     <svg viewBox="0 0 60 40" width="24" height="16" aria-hidden="true" focusable="false"
-      style={{ display: 'inline-block', verticalAlign: 'middle', marginRight: 8, borderRadius: 2, boxShadow: '0 0 0 1px #fff4' }}>{corpo}</svg>
+      style={{ display: 'inline-block', verticalAlign: 'middle', marginInlineEnd: 'var(--sm2-space-2)', borderRadius: 'var(--sm2-radius-sm)', boxShadow: '0 0 0 1px #fff4' }}>{corpo}</svg>
   );
 }
