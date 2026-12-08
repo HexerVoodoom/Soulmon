@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { formatHHMM, parseHHMM } from '../../functions/api/_mealRhythm.js';
 import {
   normalizeAgenda, agendaDoDia, agendaLanes, upsertItem, skipOn, removeItem, agendaSeedAction, adotarHabitoAgenda, weekdayOfDay,
-  splitCrossMidnight, type AgendaItem, type AgendaState,
+  splitCrossMidnight, toggleDone, isDone, type AgendaItem, type AgendaState,
 } from './agendaSave';
 
 const mk = (o: Partial<AgendaItem> = {}): AgendaItem => ({ id: 'a1', name: 'Escola', category: 'aprendizado', start: 420, end: 720, repeat: [1, 2, 3, 4, 5], ...o });
@@ -12,7 +12,7 @@ const DOM = '2026-12-06';
 
 describe('normalizeAgenda', () => {
   it('save antigo sem o campo e lixo viram agenda vazia, sem lançar', () => {
-    for (const v of [undefined, null, 4, 'x', [], { items: 'x' }]) expect(normalizeAgenda(v)).toEqual({ items: [], skips: [] });
+    for (const v of [undefined, null, 4, 'x', [], { items: 'x' }]) expect(normalizeAgenda(v)).toEqual({ items: [], skips: [], done: [] });
   });
   it('descarta o inválido e mantém o válido', () => {
     const r = normalizeAgenda({ items: [mk(), mk({ id: 'b', end: 100 }), mk({ id: 'c', name: ' ' }), mk({ id: 'd', repeat: 'once' }), mk({ id: 'e', repeat: 'once', day: SEG })], skips: [{ id: 'zzz', day: SEG }] });
@@ -127,5 +127,19 @@ describe('adoção do hábito (efeito do App)', () => {
   });
   it('depois de marcado, ou removido pelo usuário, a decisão é "none": não volta', () => {
     expect(agendaSeedAction({ agendaSeeded: true, activities: [] })).toBe('none');
+  });
+});
+
+describe('agenda.done: check do compromisso por dia (PD-9, dono 08/12)', () => {
+  it('marca e desmarca no dia; recorrente volta desmarcado no dia seguinte; excluir limpa', () => {
+    const ag = normalizeAgenda({ items: [mk()] });
+    const id = ag.items[0].id;
+    const marcado = toggleDone(ag, id, SEG);
+    expect(marcado.done).toEqual([{ id, day: SEG }]);
+    expect(isDone(marcado, id, SEG)).toBe(true);
+    expect(isDone(marcado, id, '2026-12-08')).toBe(false);
+    expect(toggleDone(marcado, id, SEG).done).toEqual([]);
+    expect(removeItem(marcado, id).done).toEqual([]);
+    expect(normalizeAgenda({ items: [mk()] }).done).toEqual([]);
   });
 });

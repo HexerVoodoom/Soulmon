@@ -39,7 +39,7 @@ describe('save.js — agenda no save', () => {
     const e2 = mk();
     await postSave(e2, { agenda: 5, agendaSeeded: 'sim' });
     const s2 = JSON.parse(e2.DIGIAPP_SAVES.store.get(ID));
-    expect(s2.agenda).toEqual({ items: [], skips: [] });
+    expect(s2.agenda).toEqual({ items: [], skips: [], done: [] });
     expect('agendaSeeded' in s2).toBe(false);
   });
   it('save sem o campo não ganha o campo', async () => {

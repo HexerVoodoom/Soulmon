@@ -16,6 +16,7 @@ import { formatHHMM, parseHHMM } from '../../functions/api/_mealRhythm.js';
 export const AGENDA_MAX_ITEMS = 100;
 export const AGENDA_MAX_SKIPS = 200;
 export const AGENDA_MAX_NAME = 80;
+export const AGENDA_MAX_DONE = 200;
 export const DAY_END = 1440;
 /** Geometria da grade (a tela e `agendaLanes` concordam nela): 1 h = `AGENDA_ROW_H` px; bloco nunca menor que `AGENDA_MIN_BLOCK_PX`. */
 export const AGENDA_ROW_H = 48;
@@ -31,9 +32,10 @@ export interface AgendaItem {
   repeat: AgendaRepeat; day?: string;
 }
 export interface AgendaSkip { id: string; day: string }
-export interface AgendaState { items: AgendaItem[]; skips: AgendaSkip[] }
+/** `done`: check do compromisso POR DIA (dono, 08/12/2026): recorrente volta desmarcado no dia seguinte; não pontua. O widget lê este campo. */
+export interface AgendaState { items: AgendaItem[]; skips: AgendaSkip[]; done: AgendaSkip[] }
 
-export const EMPTY_AGENDA: AgendaState = { items: [], skips: [] };
+export const EMPTY_AGENDA: AgendaState = { items: [], skips: [], done: [] };
 
 const ID_RE = /^[a-z0-9-]{1,40}$/;
 const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -63,15 +65,20 @@ export function normalizeAgenda(raw: unknown): AgendaState {
       items.push({ id: o.id, name, category, start: o.start, end: o.end, repeat: days });
     }
   }
-  const skips: AgendaSkip[] = [];
+  return { items, skips: diasDeItem(r.skips, vistos).slice(-AGENDA_MAX_SKIPS), done: diasDeItem(r.done, vistos).slice(-AGENDA_MAX_DONE) };
+}
+
+/** Lista `{id, day}` sem lixo, sem repetição e só de itens que existem (pulos e checks). */
+function diasDeItem(raw: unknown, vistos: Set<string>): AgendaSkip[] {
+  const out: AgendaSkip[] = [];
   const chaves = new Set<string>();
-  for (const s of Array.isArray(r.skips) ? r.skips : []) {
+  for (const s of Array.isArray(raw) ? raw : []) {
     const o = (s ?? {}) as Record<string, unknown>;
     if (typeof o.id !== 'string' || !vistos.has(o.id) || !isDay(o.day) || chaves.has(`${o.id}|${o.day}`)) continue;
     chaves.add(`${o.id}|${o.day}`);
-    skips.push({ id: o.id, day: o.day });
+    out.push({ id: o.id, day: o.day });
   }
-  return { items, skips: skips.slice(-AGENDA_MAX_SKIPS) };
+  return out;
 }
 
 /** Dia da semana (0 = domingo) de um `YYYY-MM-DD`, sem fuso. */
@@ -115,14 +122,18 @@ export function agendaLanes(items: readonly AgendaItem[]): Map<string, { lane: n
 /** Cria ou troca um item (mesmo id = substitui); re-normaliza, então o teto e a forma valem sempre. */
 export function upsertItem(agenda: AgendaState, item: AgendaItem): AgendaState {
   const rest = agenda.items.filter(i => i.id !== item.id);
-  return normalizeAgenda({ items: [...rest, item], skips: agenda.skips });
+  return normalizeAgenda({ ...agenda, items: [...rest, item] });
 }
 /** "Só hoje": pula UMA ocorrência (a recorrência segue). */
 export const skipOn = (agenda: AgendaState, id: string, day: string): AgendaState =>
-  normalizeAgenda({ items: agenda.items, skips: [...agenda.skips, { id, day }] });
+  normalizeAgenda({ ...agenda, skips: [...agenda.skips, { id, day }] });
 /** "Sempre": apaga o item e os pulos dele. */
 export const removeItem = (agenda: AgendaState, id: string): AgendaState =>
-  ({ items: agenda.items.filter(i => i.id !== id), skips: agenda.skips.filter(s => s.id !== id) });
+  ({ items: agenda.items.filter(i => i.id !== id), skips: agenda.skips.filter(s => s.id !== id), done: (agenda.done ?? []).filter(s => s.id !== id) });
+/** Marca/desmarca o compromisso NESSE dia (passado inclusive). */
+export const isDone = (agenda: AgendaState, id: string, day: string): boolean => (agenda.done ?? []).some(d => d.id === id && d.day === day);
+export const toggleDone = (agenda: AgendaState, id: string, day: string): AgendaState =>
+  normalizeAgenda({ ...agenda, done: isDone(agenda, id, day) ? agenda.done.filter(d => !(d.id === id && d.day === day)) : [...(agenda.done ?? []), { id, day }] });
 
 export const newAgendaId = (now: number, n: number): string => `${now.toString(36)}-${(n % 1000).toString(36)}`;
 

@@ -25,7 +25,7 @@ afterEach(cleanup);
 
 describe('grade do dia', () => {
   it('agenda cheia (100): nova atividade não salva e avisa, em vez de sumir calada', () => {
-    const cheia = { items: Array.from({ length: 100 }, (_, n) => item({ id: `x${n}`, repeat: [3] })), skips: [] };
+    const cheia = { items: Array.from({ length: 100 }, (_, n) => item({ id: `x${n}`, repeat: [3] })), skips: [], done: [] };
     const onConfirm = vi.fn();
     renderWithCss(<Harness inicial={cheia} onConfirm={onConfirm} />);
     fireEvent.click(document.querySelector('[data-agenda-hora="7"]')!);
@@ -36,8 +36,8 @@ describe('grade do dia', () => {
   });
   it('tocar na faixa 7h–8h abre a criação com a faixa preenchida e editável; salvar cria só-hoje e conta o hábito', () => {
     const onConfirm = vi.fn();
-    let ultimo: AgendaState = { items: [], skips: [] };
-    renderWithCss(<Harness inicial={{ items: [], skips: [] }} onConfirm={onConfirm} onState={a => { ultimo = a; }} />);
+    let ultimo: AgendaState = { items: [], skips: [], done: [] };
+    renderWithCss(<Harness inicial={{ items: [], skips: [], done: [] }} onConfirm={onConfirm} onState={a => { ultimo = a; }} />);
     fireEvent.click(document.querySelector('[data-agenda-hora="7"]')!);
     expect((body().getByLabelText('Início') as HTMLInputElement).value).toBe('07:00');
     expect((body().getByLabelText('Fim') as HTMLInputElement).value).toBe('08:00');
@@ -51,7 +51,7 @@ describe('grade do dia', () => {
   });
 
   it('fim igual ao início bloqueia o salvar (com aviso), sem travar o resto', () => {
-    renderWithCss(<Harness inicial={{ items: [], skips: [] }} />);
+    renderWithCss(<Harness inicial={{ items: [], skips: [], done: [] }} />);
     fireEvent.click(document.querySelector('[data-agenda-hora="9"]')!);
     fireEvent.change(body().getByLabelText('O que fazer'), { target: { value: 'X' } });
     fireEvent.change(body().getByLabelText('Fim'), { target: { value: '09:00' } });
@@ -60,8 +60,8 @@ describe('grade do dia', () => {
   });
 
   it('fim antes do início cruza a meia-noite: nota na tela e salva em 2 atividades', () => {
-    let ultimo: AgendaState = { items: [], skips: [] };
-    renderWithCss(<Harness inicial={{ items: [], skips: [] }} onState={a => { ultimo = a; }} />);
+    let ultimo: AgendaState = { items: [], skips: [], done: [] };
+    renderWithCss(<Harness inicial={{ items: [], skips: [], done: [] }} onState={a => { ultimo = a; }} />);
     fireEvent.click(document.querySelector('[data-agenda-hora="23"]')!);
     fireEvent.change(body().getByLabelText('O que fazer'), { target: { value: 'Sono' } });
     fireEvent.change(body().getByLabelText('Fim'), { target: { value: '07:00' } });
@@ -80,7 +80,7 @@ describe('grade do dia', () => {
   });
 
   it('apagar recorrente: "Este dia" pula a ocorrência; "Sempre" apaga', () => {
-    let ultimo: AgendaState = { items: [], skips: [] };
+    let ultimo: AgendaState = { items: [], skips: [], done: [] };
     const ag = normalizeAgenda({ items: [item({})] });
     const { unmount } = renderWithCss(<Harness inicial={ag} onState={a => { ultimo = a; }} />);
     fireEvent.click(document.querySelector('[data-agenda-bloco="a1"]')!);
