@@ -86,7 +86,7 @@ const COPY = {
   'room.open': ['Open', 'Abrir'],
   'room.challenge': ['Take the challenge', 'Aceitar o desafio'],
   'room.boss.go': ['Face the boss', 'Enfrentar o chefe'],
-  'room.boss.amanha': ['Come back tomorrow', 'Volte amanhã'],
+  'room.boss.amanha': ['Boss faced today · come back tomorrow', 'Chefe enfrentado hoje · volte amanhã'],
 
   // A FALA DO MERCADOR DEPOIS DO DESAFIO (dono, 16/11/2026): o que o jogador achou hoje, o que o clã achou (SÓ o agregado da sala,
   // nunca por pessoa) e o convite a investigar de novo amanhã. Nada de cobrança: o dia está fechado, o resto é convite.
