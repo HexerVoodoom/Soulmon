@@ -519,7 +519,7 @@ export function DailyRituals({
   function marksDe(id: string | number): ReactNode {
     const m = dayPlan?.marks;
     const mine = m ? MARK_KINDS.filter(k => markId(m, k) === String(id)) : [];
-    return mine.length ? mine.map(k => <span key={k} data-ritual-mark={k} role="img" aria-label={markText(k, 'aria')} style={{ display: 'flex', flex: 'none' }}><MarkIcon kind={k} size={16} /></span>) : undefined;
+    return mine.length ? mine.map(k => <span key={k} data-ritual-mark={k} role="img" aria-label={markText(k, 'aria')} style={{ display: 'flex', flex: 'none' }}><MarkIcon kind={k} size={32} /></span>) : undefined;
   }
 
   function renderHabit(activity: Activity & { disponivelHoje: boolean; isComplete: boolean }): ReactNode {

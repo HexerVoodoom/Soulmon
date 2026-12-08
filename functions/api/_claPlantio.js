@@ -33,6 +33,7 @@
 // ---------------------------------------------------------------------------
 import { kvOrThrow } from './_kv.js';
 import { semanaDoDia, numDia, diaDeNum } from './_coop.js';
+import { enqueueMail } from './_mensageiro.js';
 
 export const PLANTIO_TTL = 86400 * 400;
 export const PLANTIO_DIAS = 14;
@@ -62,6 +63,8 @@ export const plantioKey = gid => `claPlantio:${gid}`;
 export const plantioMembroKey = (gid, save) => `claPlantioM:${gid}:${save}`;
 export const protKey = (gid, day) => `claProt:${gid}:${day}`;
 export const arvoresKey = gid => `claArvores:${gid}`;
+/** D-52: o último estágio já avisado por carta (`<season>:<stage>`). Escritor único: `avisarCrescimento`. */
+export const avisoKey = gid => `claPlantioAviso:${gid}`;
 
 const DIA_RE = /^\d{4}-\d{2}-\d{2}$/;
 const parse = raw => { try { return raw ? JSON.parse(raw) : null; } catch { return null; } };
@@ -193,7 +196,36 @@ async function estado(env, g, hoje) {
   else if ((await lerCompletas(env, g.id))[planta.species]?.includes(+planta.season.slice(0, 4))) Object.assign(cresc, { mature: true, cared: PLANTIO_DIAS });
   // Sai de cena só a madura de outra estação que amadureceu DENTRO da própria; a atrasada fica para ser colhida até o próximo plantio.
   if (planta.season !== est.key && cresc.mature && (!cresc.maturedOn || estacaoDoDia(cresc.maturedOn).key === planta.season)) return { est, planta: null };
+  // Aviso é extra: erro de KV/carta nunca derruba regar/proteger/vista.
+  await avisarCrescimento(env, g, planta, estagioDe(cresc)).catch(err => console.warn('plantio: aviso falhou', String(err)));
   return { est, planta, membros, membro, cresc };
+}
+
+/** Estágio 0..4 da planta: 4 = madura; antes, a fração dos `PLANTIO_DIAS` cuidados (teto 3). */
+export const estagioDe = c => (c.mature ? 4 : Math.min(3, Math.floor((c.cared / PLANTIO_DIAS) * 4)));
+
+/**
+ * D-52 (dono, 07/12/2026): a árvore subiu de estágio → a Lilia manda carta a TODOS os membros. Uma vez por estágio
+ * por planta (`avisoKey`); o `mid` estável também deduplica na caixa de cada um. Falha de carta nunca derruba a ação.
+ */
+export async function avisarCrescimento(env, g, planta, stage) {
+  if (stage < 1) return;
+  const marca = `${planta.season}:${stage}`;
+  const kvs = kvOrThrow(env);
+  const ultimo = await kvs.get(avisoKey(g.id));
+  if (ultimo && ultimo.startsWith(`${planta.season}:`) && +ultimo.split(':')[1] >= stage) return;
+  const COPY = {
+    1: ['A árvore do clã brotou', 'The clan tree sprouted', 'A árvore que vocês plantaram no Grove brotou. Obrigada por cuidarem dela. Venham ver! (Lilia)', 'The tree you planted in the Grove has sprouted. Thank you for caring for it. Come see! (Lilia)'],
+    2: ['A árvore do clã ganhou galhos', 'The clan tree grew branches', 'A árvore que vocês plantaram no Grove ganhou galhos. Obrigada por cuidarem dela. Venham ver! (Lilia)', 'The tree you planted in the Grove grew branches. Thank you for caring for it. Come see! (Lilia)'],
+    3: ['A árvore do clã está quase pronta', 'The clan tree is almost grown', 'A árvore que vocês plantaram no Grove está quase pronta. Obrigada por cuidarem dela. Venham ver! (Lilia)', 'The tree you planted in the Grove is almost grown. Thank you for caring for it. Come see! (Lilia)'],
+    4: ['A árvore do clã amadureceu', 'The clan tree is grown', 'A árvore que vocês plantaram no Grove amadureceu. Já dá para colher os frutos. Venham ver! (Lilia)', 'The tree you planted in the Grove is fully grown. Its fruit is ready to harvest. Come see! (Lilia)'],
+  }[stage];
+  await Promise.all(g.members.map(m => enqueueMail(env, kvs, m, {
+    mid: `grove:${g.id}:${marca}`, kind: 'guild-grove', npc: 'lilia', at: Date.now(), bits: 0, emblems: 0,
+    titlePt: COPY[0], titleEn: COPY[1], bodyPt: COPY[2], bodyEn: COPY[3],
+  }).catch(() => false)));
+  // Marca DEPOIS do envio: falha total tenta de novo na próxima leitura; o `mid` evita repetir na caixa.
+  await kvs.put(avisoKey(g.id), marca, { expirationTtl: PLANTIO_TTL });
 }
 
 /** Rega 1x/dia/membro, só com a função 'water' do dia (`funcaoAtribuida`; cliente antigo sem `claSortear` também). `reason`: 'no-plant' | 'grown' | 'no-draw' | 'already-watered'. */
@@ -328,7 +360,7 @@ export async function vistaDoPlantio(env, g, eu, hoje) {
     // Planta que atravessou a estação: a vista descreve a PLANTA (estação, espécie, ano do ciclo dela).
     species: s.planta.species,
     ...(outra ? { season: s.planta.season.slice(5), carriedYear: +s.planta.season.slice(0, 4) } : {}),
-    stage: c.mature ? 4 : Math.min(3, Math.floor((c.cared / PLANTIO_DIAS) * 4)),
+    stage: estagioDe(c),
     mature: c.mature,
     progress: Math.round((c.cared / PLANTIO_DIAS) * 100),
     delayed: c.delays > 0,

@@ -41,8 +41,9 @@ export function inicialNaoEvolui(demoCharacterId: unknown, stage: unknown): bool
  * Conta PAGA que ainda está com um inicial (comprou depois de nascer e não fez o ritual): o inicial não evolui, então a Home
  * mostra o mesmo botão Evoluir com a barra cheia e o toque abre o ritual de revelação (dono, 29/11/2026, spec 13).
  */
-export function revelacaoPendente(s: { accountTier?: 'demo' | 'paid'; demoCharacterId?: unknown; evolutionStage: unknown }): boolean {
-  return s.accountTier === 'paid' && inicialNaoEvolui(s.demoCharacterId, s.evolutionStage);
+export function revelacaoPendente(s: { accountTier?: 'demo' | 'paid'; demoCharacterId?: unknown; evolutionStage: unknown; receptaculo?: { elemento: string } }): boolean {
+  // D-32: o receptáculo pago (Soul Link comprado, ritual ainda não feito) também espera a revelação da Rookie própria.
+  return s.accountTier === 'paid' && (inicialNaoEvolui(s.demoCharacterId, s.evolutionStage) || Boolean(s.receptaculo));
 }
 
 function hash32(s: string): number {

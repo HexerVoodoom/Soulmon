@@ -58,13 +58,13 @@ export function sanitizeMail(m) {
     ...(m.kind === 'guild-invite' && CODE_RE.test(m.guildCode || '') ? { guildCode: m.guildCode } : {}),
     ...(m.kind === 'global' && TUTORIAIS.has(m.tutorial) ? { tutorial: m.tutorial } : {}),
     // NPC remetente (imagem grande na carta). Só o servidor define; jogador remetente = sem NPC.
-    ...(m.kind === 'global' && NPCS.has(m.npc) ? { npc: m.npc } : {}),
+    ...((m.kind === 'global' || m.kind === 'guild-grove') && NPCS.has(m.npc) ? { npc: m.npc } : {}),
   };
 }
-const KINDS = new Set(['gift', 'friend-invite', 'guild-invite', 'global', 'guild-war']);
+const KINDS = new Set(['gift', 'friend-invite', 'guild-invite', 'global', 'guild-war', 'guild-grove']);
 const CODE_RE = /^[A-Z0-9]{4,12}$/;
 const TUTORIAIS = new Set(['widget']);
-const NPCS = new Set(['mensageiro', 'hexsmith']);
+const NPCS = new Set(['mensageiro', 'hexsmith', 'lilia']);
 const PID_RE = /^[a-zA-Z0-9_-]{8,64}$/;
 
 /** Carta antiga (sem título): a primeira frase, cortada. */

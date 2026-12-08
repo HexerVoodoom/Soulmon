@@ -1,6 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { sanitizeDayPlan, confirmDayPlan, showDayPlan, addToDayPlan, marksOfToday } from './dayPlan';
-import { newMarkKeys, markKeyGrants } from './dayMarks';
+import { sanitizeDayPlan, confirmDayPlan, showDayPlan, addToDayPlan, marksOfToday, markInDayPlan } from './dayPlan';
 import { applyJourneyGrants, keysCreditedOn, keyReceiptId } from './focusBoard';
 
 const D = '2026-12-06';
@@ -28,28 +27,17 @@ describe('sapo e grilo no dayPlan', () => {
   });
 });
 
-describe('chaves do compromisso: crédito único por dia', () => {
-  const base = { foodInventory: {}, journeyCredited: undefined as undefined | { day: string; ids: string[] } };
-  it('salvar paga uma vez; mover o ícone e reabrir não paga de novo; no dia seguinte paga', () => {
-    const marks = { frogId: 'a', cricketId: 'b' };
-    const novas = newMarkKeys(marks, base.journeyCredited, D);
-    expect(novas).toEqual(['brejo', 'relampago']);
-    const s1 = applyJourneyGrants(base, D, markKeyGrants(novas));
-    expect(keysCreditedOn(s1.journeyCredited, D)).toEqual(['brejo', 'relampago']);
-    expect(newMarkKeys({ frogId: 'b', cricketId: 'a' }, s1.journeyCredited, D)).toEqual([]);
-    expect(applyJourneyGrants(s1, D, markKeyGrants([]))).toBe(s1);
-    expect(newMarkKeys({ frogId: 'a' }, s1.journeyCredited, '2026-12-07')).toEqual(['brejo']);
+describe('D-84: escolha na Oficina grava o marcador', () => {
+  it('item fora do plano entra em picked sem confirmar o dia; o outro marcador fica', () => {
+    const p0 = confirmDayPlan(undefined, D, ['a'], { cricketId: 'a' });
+    const p1 = markInDayPlan({ ...p0, confirmed: false }, D, 'frog', 'z');
+    expect(p1.picked).toEqual(['a', 'z']);
+    expect(p1.confirmed).toBe(false);
+    expect(marksOfToday(p1, D)).toEqual({ frogId: 'z', cricketId: 'a' });
+    expect(sanitizeDayPlan(JSON.parse(JSON.stringify(p1)))).toEqual(p1);
   });
-  it('só o sapo salvo primeiro; o grilo depois paga só o que falta', () => {
-    const s1 = applyJourneyGrants(base, D, markKeyGrants(newMarkKeys({ frogId: 'a' }, undefined, D)));
-    expect(newMarkKeys({ frogId: 'a', cricketId: 'b' }, s1.journeyCredited, D)).toEqual(['relampago']);
-  });
-});
-
-describe('recibo do dia nos dois caminhos', () => {
-  it('Oficina primeiro (recibo gravado ao ganhar) → compromisso não paga a mesma chave de novo', () => {
-    const base = { foodInventory: {} as Record<string, number>, journeyCredited: undefined as undefined | { day: string; ids: string[] } };
-    const aposOficina = applyJourneyGrants(base, D, { [keyReceiptId('brejo')]: [] });
-    expect(newMarkKeys({ frogId: 'a', cricketId: 'b' }, aposOficina.journeyCredited, D)).toEqual(['relampago']);
+  it('plano de outro dia não herda: nasce o de hoje só com o escolhido', () => {
+    const p = markInDayPlan(confirmDayPlan(undefined, '2026-12-01', ['a'], { frogId: 'a' }), D, 'cricket', 'b');
+    expect(marksOfToday(p, D)).toEqual({ cricketId: 'b' });
   });
 });

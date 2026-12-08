@@ -23,17 +23,17 @@ import { readJson, removeLocal, writeJson } from '../../utils/safeStorage';
 import { STORAGE_KEYS } from '../../utils/storageKeys';
 import { tx } from '../../utils/i18n';
 import {
-  DUMP_MINUTE_OPTIONS, MAX_POOL, MAX_TWO_MIN, STEP_ORDER, buildPlan, canSave, dumpRemaining, lengthLabel,
-  missingToSave, nextStep, normalizeSession, toDraft, prevStep, setFrog, startDump, stepNumber, toggleTwoMin,
+  DUMP_MINUTE_OPTIONS, MAX_POOL, STEP_ORDER, buildPlan, canSave, dumpRemaining, lengthLabel,
+  missingToSave, nextStep, normalizeSession, toDraft, prevStep, setCricket, setFrog, startDump, stepNumber,
   type PlanTask, type SessionDraft, type StepId,
 } from '../../utils/focoSessao';
 
 const STEPS: Record<StepId, { pt: string; en: string; icon: string; infoPt: string; infoEn: string }> = {
   preparar: { pt: 'Preparar o foco', en: 'Prepare to focus', icon: 'task_alt', infoPt: 'Cuide de pequenas necessidades e prepare o espaço antes de começar. Marque apenas o que fizer sentido.', infoEn: 'Take care of small needs and prepare your space before starting. Check only what makes sense.' },
   ritmo: { pt: 'Escolher o ritmo', en: 'Choose a rhythm', icon: 'timer', infoPt: 'Pomodoro (25/5) ou blocos (50/10), e para onde o Soulmon vai enquanto você foca. O timer só começa depois, no card da sessão.', infoEn: 'Pomodoro (25/5) or blocks (50/10), and where Soulmon goes while you focus. The timer only starts later, from the session card.' },
-  'dois-minutos': { pt: 'Regra dos dois minutos', en: 'Two-minute rule', icon: 'bolt', infoPt: `Toque nas tarefas que cabem em cerca de dois minutos (até ${MAX_TWO_MIN}). Elas abrem a lista, como aquecimento.`, infoEn: `Tap the tasks that fit in about two minutes (up to ${MAX_TWO_MIN}). They open your list as a warm-up.` },
+  'dois-minutos': { pt: 'Regra dos dois minutos', en: 'Two-minute rule', icon: 'bolt', infoPt: 'Escolha UMA tarefa ou hábito que cabe em cerca de dois minutos. Ela ganha o grilo e abre a lista, como aquecimento. Escolher não marca como feita.', infoEn: 'Pick ONE task or habit that fits in about two minutes. It gets the cricket and opens your list as a warm-up. Picking does not mark it done.' },
   eisenhower: { pt: 'Prioridades', en: 'Priorities', icon: 'schedule', infoPt: 'Dê nota de 1 a 5 a cada tarefa: tempo, esforço, recompensa e urgência. A lista se ordena sozinha: o que rende e vence logo e custa pouco sobe. Tarefas sem nota ficam no fim. Isto não muda a sua Home.', infoEn: 'Rate each task from 1 to 5: time, effort, reward and urgency. The list orders itself: what pays off, is due soon and costs little rises. Unrated tasks stay at the end. This does not change your Home.' },
-  sapo: { pt: 'O sapo primeiro', en: 'Eat the frog', icon: 'eco', infoPt: 'Escolha a tarefa mais difícil ou mais evitada. Ela vai logo depois dos dois minutos.', infoEn: 'Pick the hardest or most avoided task. It goes right after the two-minute items.' },
+  sapo: { pt: 'O sapo primeiro', en: 'Eat the frog', icon: 'eco', infoPt: 'Escolha UMA tarefa ou hábito, o mais difícil ou mais evitado. Ele ganha o sapo e vai logo depois dos dois minutos. Escolher não marca como feito.', infoEn: 'Pick ONE task or habit, the hardest or most avoided. It gets the frog and goes right after the two-minute item. Picking does not mark it done.' },
   'se-entao': { pt: 'Se… então…', en: 'If… then…', icon: 'flag', infoPt: 'Ligue um gatilho concreto a uma ação que você quer iniciar.', infoEn: 'Connect a concrete cue to an action you want to start.' },
   esvaziar: { pt: 'Descarregar a mente', en: 'Brain dump', icon: 'psychology', infoPt: 'Tirar da cabeça o que ocupa espaço deixa a atenção livre para a sessão. Não precisa organizar nem resolver: só escrever. O que for pendência, anote com um primeiro passo pequeno.', infoEn: 'Getting what takes up space out of your head frees your attention for the session. No need to organize or solve anything: just write. For anything pending, note one small first step.' },
   revisar: { pt: 'Sua lista', en: 'Your list', icon: 'check_circle', infoPt: 'A lista do que você vai fazer, em ordem. Dê um nome e salve; depois é só ativar o Pomodoro.', infoEn: 'What you will do, in order. Name it and save; then just start the Pomodoro.' },
@@ -54,7 +54,8 @@ const SUGGESTIONS = [
 ] as const;
 
 const sectionHead: CSSProperties = { ...sm2Hint, margin: 0, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--sm2-gold-ink)', fontWeight: 600, fontSize: 'var(--sm2-text-xs)' };
-const softLink: CSSProperties = { ...sm2Button('quiet'), minHeight: 40, padding: '4px 6px', textDecoration: 'underline', textUnderlineOffset: 3 };
+const stackFooter: CSSProperties = { display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 8 };
+const softLink: CSSProperties = { ...sm2Button('quiet'), minHeight: 44, padding: '4px 6px', textDecoration: 'underline', textUnderlineOffset: 3 };
 
 /** Uma linha tocável de lista (picker): 44px de alvo, estado em aria-checked, sem ícone em caixa. */
 function PickRow({ role, checked, onClick, children, habit, ...rest }: { role: 'checkbox' | 'radio'; checked: boolean; onClick: () => void; children: React.ReactNode; habit?: React.ReactNode } & Record<string, unknown>) {
@@ -147,7 +148,7 @@ export function OficinaPlano({ language, tasks, initial, keepDraft = false, onSa
         <Field value={draft.name} onChange={e => set('name', e.target.value)} placeholder={tx('Ex.: fechar apresentação', 'e.g. finish presentation')} maxLength={60} />
       </label>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-        <div role="progressbar" aria-label={tx('Progresso do planejamento', 'Planning progress')} aria-valuemin={1} aria-valuemax={STEP_ORDER.length} aria-valuenow={stepNumber(step)} style={{ flex: 1, height: 4, borderRadius: 4, background: 'var(--sm2-border)', overflow: 'hidden' }}>
+        <div role="progressbar" aria-label={tx('Progresso do planejamento', 'Planning progress')} aria-valuemin={1} aria-valuemax={STEP_ORDER.length} aria-valuenow={stepNumber(step)} style={{ flex: 1, height: 4, borderRadius: 4, background: 'var(--sm2-line)', overflow: 'hidden' }}>
           <span className="sm-oficina-bar" style={{ display: 'block', width: `${(stepNumber(step) / STEP_ORDER.length) * 100}%`, height: '100%', background: 'var(--sm2-primary)' }} />
         </div>
         <span style={{ ...sm2Hint, margin: 0, whiteSpace: 'nowrap' }}>{isPt ? `Etapa ${stepNumber(step)} de ${STEP_ORDER.length}` : `Step ${stepNumber(step)} of ${STEP_ORDER.length}`}</span>
@@ -174,9 +175,8 @@ export function OficinaPlano({ language, tasks, initial, keepDraft = false, onSa
           {environmentPicker}
         </div>}
 
-        {step === 'dois-minutos' && (pool.length === 0 ? empty : <div data-oficina-two-min role="group" aria-label={tx('Tarefas de dois minutos', 'Two-minute tasks')} style={{ display: 'grid', gap: 6 }}>
-          <p style={{ ...sm2Hint, margin: 0 }} role="status">{isPt ? `${draft.twoMin.length} de ${MAX_TWO_MIN} escolhidas` : `${draft.twoMin.length} of ${MAX_TWO_MIN} chosen`}</p>
-          {pool.map(t => <PickRow key={t.id} role="checkbox" data-oficina-pick={t.id} checked={draft.twoMin.includes(t.id)} onClick={() => setDraft(d => toggleTwoMin(d, t.id))} habit={habitChip(t)}>{t.name}</PickRow>)}
+        {step === 'dois-minutos' && (pool.length === 0 ? empty : <div data-oficina-two-min role="radiogroup" aria-label={tx('A tarefa de dois minutos', 'The two-minute task')} style={{ display: 'grid', gap: 6 }}>
+          {pool.map(t => <PickRow key={t.id} role="radio" data-oficina-pick={t.id} checked={draft.twoMin.includes(t.id)} onClick={() => setDraft(d => setCricket(d, t.id))} habit={habitChip(t)}>{t.name}</PickRow>)}
         </div>)}
 
         {step === 'eisenhower' && (prioPool.length === 0 ? emptyPrio : <OficinaPrioridades language={language} tasks={prioPool} onSetIce={onSetIce} onComplete={onCompleteTask} />)}
@@ -202,7 +202,7 @@ export function OficinaPlano({ language, tasks, initial, keepDraft = false, onSa
           </button>
           {dumpDone && <p role="status" data-oficina-dump-fim style={{ ...sm2Text, margin: 0 }}>{tx('Tempo! Feche a última ideia e siga. O que você escreveu fica guardado na sessão.', "Time's up! Wrap up your last thought and move on. What you wrote stays with the session.")}</p>}
           <label style={{ ...sm2Text, display: 'grid', gap: 4 }}>{tx('O que está na sua cabeça', "What's on your mind")}
-            <textarea data-oficina-dump value={draft.dump} onChange={e => set('dump', e.target.value)} rows={5} maxLength={2000} placeholder={tx('Ex.: responder o Lucas, comprar ração, aquela ideia do projeto…', 'e.g. reply to Lucas, buy pet food, that project idea…')} style={{ ...sm2Text, boxSizing: 'border-box', width: '100%', color: 'var(--sm2-ink)', background: 'var(--sm2-surface)', border: '1px solid var(--sm2-border)', borderRadius: 8, padding: 10 }} />
+            <textarea data-oficina-dump value={draft.dump} onChange={e => set('dump', e.target.value)} rows={5} maxLength={2000} placeholder={tx('Ex.: responder o Lucas, comprar ração, aquela ideia do projeto…', 'e.g. reply to Lucas, buy pet food, that project idea…')} style={{ ...sm2Text, boxSizing: 'border-box', width: '100%', color: 'var(--sm2-ink)', background: 'var(--sm2-surface)', border: '1px solid var(--sm2-line)', borderRadius: 8, padding: 10 }} />
             <span style={{ ...sm2Hint, margin: 0 }}>{tx('Fica só nesta sessão, neste aparelho.', 'Stays in this session, on this device.')}</span>
           </label>
         </div>}
@@ -223,17 +223,18 @@ export function OficinaPlano({ language, tasks, initial, keepDraft = false, onSa
         ? tx('Dê um nome à sessão, no topo. Depois toque em Salvar sessão de novo.', 'Just add a session name at the top, then tap Save session again.')
         : tx('Escolha aqui para onde o Soulmon vai e toque em Salvar sessão.', 'Choose where Soulmon goes right here, then tap Save session.')}</p>}
       {only && keyMissing && <p role="alert" data-oficina-key-missing style={{ ...sm2Text, margin: 0 }}>{tx('Faça a técnica acima e toque de novo.', 'Do the technique above, then tap again.')}</p>}
-      {only ? <footer style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-        <button type="button" data-oficina-cancel-key onClick={onCancel} style={softLink}>{tx('Cancelar', 'Cancel')}</button>
+      {/* D-87 (dono): ação principal EM CIMA, largura total; as secundárias embaixo, empilhadas com o mesmo espaçamento. */}
+      {only ? <footer style={stackFooter}>
+        <button type="button" data-oficina-take-key onClick={() => setKeyMissing(!only.onKey(draft, { noTasks: false, dumpDone, classified }))} style={sm2Button('primary')}>{tx('Pegar a chave', 'Take the key')}</button>
         {(step === 'eisenhower' ? prioPool.length === 0 : pool.length === 0 && ['dois-minutos', 'sapo'].includes(step)) && <button type="button" data-oficina-no-tasks onClick={() => setKeyMissing(!only.onKey(draft, { noTasks: true, dumpDone, classified }))} style={softLink}>{tx('Não tenho tarefas agora', 'No tasks right now')}</button>}
-        <button type="button" data-oficina-take-key onClick={() => setKeyMissing(!only.onKey(draft, { noTasks: false, dumpDone, classified }))} style={{ ...sm2Button('primary'), marginLeft: 'auto' }}>{tx('Pegar a chave', 'Take the key')}</button>
-      </footer> : <footer style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-        {step !== 'preparar' && <button type="button" data-oficina-back onClick={() => setStep(prevStep(step))} style={softLink}>{tx('Voltar', 'Back')}</button>}
+        <button type="button" data-oficina-cancel-key onClick={onCancel} style={softLink}>{tx('Cancelar', 'Cancel')}</button>
+      </footer> : <footer style={stackFooter}>
         {step !== 'revisar' && <>
+          <button type="button" data-oficina-next onClick={() => setStep(nextStep(step))} style={sm2Button('primary')}>{tx('Próxima etapa', 'Next step')}</button>
           <button type="button" data-oficina-skip onClick={() => setStep(nextStep(step))} style={softLink}>{tx('Pular', 'Skip')}</button>
-          <button type="button" data-oficina-next onClick={() => setStep(nextStep(step))} style={{ ...sm2Button('primary'), marginLeft: 'auto' }}>{tx('Próxima etapa', 'Next step')}</button>
         </>}
-        {step === 'revisar' && <button type="button" data-oficina-save-session onClick={trySave} style={{ ...sm2Button('primary'), marginLeft: 'auto' }}>{tx('Salvar sessão', 'Save session')}</button>}
+        {step === 'revisar' && <button type="button" data-oficina-save-session onClick={trySave} style={sm2Button('primary')}>{tx('Salvar sessão', 'Save session')}</button>}
+        {step !== 'preparar' && <button type="button" data-oficina-back onClick={() => setStep(prevStep(step))} style={softLink}>{tx('Voltar', 'Back')}</button>}
       </footer>}
     </section>
   );

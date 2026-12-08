@@ -11,8 +11,9 @@ const noop = () => {};
 const now = new Date('2026-12-06T12:00:00');
 const crossings = { ...CROSSINGS_EMPTY, active: { region: 'floresta' as const, challenge: 'trv-c-floresta-1' }, pickDay: '2026-12-06', pickAt: now.getTime() - 1000 };
 
-function mount(isPt: boolean, onToggleTask = noop, onEditTask = noop, dayPlan?: { view: { hideAll: boolean; hidden: ReadonlySet<string> } }) {
-  const t = strollHomeTask({ crossings, todayKey: '2026-12-06', now, isPt, title: isPt ? 'Um Jeito Novo de Se Mexer' : 'A New Way to Move' })!;
+function mount(isPt: boolean, onToggleTask = noop, onEditTask = noop, dayPlan?: { view: { hideAll: boolean; hidden: ReadonlySet<string> } }, done = false) {
+  const t0 = strollHomeTask({ crossings, todayKey: '2026-12-06', now, isPt, title: isPt ? 'Um Jeito Novo de Se Mexer' : 'A New Way to Move' })!;
+  const t = { ...t0, completed: done };
   return renderWithCss(
     <DailyRituals tasks={[t]} activities={[]} completedTasks={[]} language={isPt ? 'pt-BR' : 'en-US'} now={now}
       expanded={{}} onExpand={noop} onToggleTask={onToggleTask} onEditTask={onEditTask} onPostponeNudge={noop} onEditActivity={noop}
@@ -33,6 +34,10 @@ describe('Tarefa do Stroll na Home', () => {
   });
   it('D-85: plano do dia de ONTEM (hideAll) não esconde o Stroll recém-escolhido', () => {
     const { container } = mount(false, noop, noop, { view: { hideAll: true, hidden: new Set() } });
+    expect(container.textContent).toContain('Stroll · A New Way to Move');
+  });
+  it('D-85: concluído + plano de ontem (hideAll) continua visível', () => {
+    const { container } = mount(false, noop, noop, { view: { hideAll: true, hidden: new Set() } }, true);
     expect(container.textContent).toContain('Stroll · A New Way to Move');
   });
 });

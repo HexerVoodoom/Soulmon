@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { CtaButton } from './ui/CtaButton';
 import { CreditIcon } from './ui/CreditIcon';
-import { sigilArt } from '../utils/sigilArt';
+import { SOUL_LINK_ARTE } from './SoulLinkCard';
 import { useBackLayer } from '../utils/backStack';
 import { tx } from '../utils/i18n';
 import '../styles/lazy/PocaoCriada+PratoFeito.css';
@@ -19,7 +19,7 @@ export function CompraConcluida({ kind, amount, onClose }: { kind: 'credits' | '
   const texto = kind === 'credits'
     ? tx('Parabéns, sua compra foi concluída com sucesso', 'Congratulations, your purchase was completed successfully')
     : tx('Parabéns, você desbloqueou o item', 'Congratulations, you unlocked the item');
-  const art = kind === 'unlock' ? sigilArt('soullink') : undefined;
+  const art = kind === 'unlock' ? SOUL_LINK_ARTE : undefined; // D-32: o item desbloqueado é o Soul Link (a arte da oferta)
   const node = (
     <div role="dialog" aria-modal="true" aria-label={texto} data-compra-concluida={kind} className="sm2-potion-made" onClick={onClose}
       onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); onClose(); } }}>

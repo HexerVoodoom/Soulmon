@@ -1580,7 +1580,7 @@ A passagem do fim das perguntas para a cena do cristal (`PRONTO_STEP` do Início
 ### `src/components/SoulLinkParede.tsx`
 **Dono de:** a parede do Champion (D-29). Com a evolução paga (`evolucaoPaga`) e a barra cheia, o botão de evoluir vira "Equipar Soul Link" (`rotuloEvoluir`, em `pixel/EvolveButton.tsx`; no desktop fica "Evoluir") e o toque abre o Mysterious Summon (`NpcSequence`, arte `LOT_NPC_ART['laboratorio:perfil']`) com a fala "Para evoluir mais, você precisa desse equipamento" e o `SoulLinkCard` como ação.
 **Exports:** `SoulLinkParede({ language, onUnlocked, onFallback, onClose })`.
-**Chamado por:** `src/App.tsx` (`abrirParede`: `handleEvolveRequest` e a abertura automática única `PAYWALL_CHAMPION_VISTO`; desktop cai no `UnlockAccountModal` `evolve-free`; DEMO LOCAL recusa). Compra confirmada = `handleAccountUnlocked`.
+**Chamado por:** `src/App.tsx` (`abrirParede`: `handleEvolveRequest` e a abertura automática única `PAYWALL_CHAMPION_VISTO`; desktop cai no `UnlockAccountModal` `evolve-free`; DEMO LOCAL recusa). Compra confirmada (parede ou card da Vesca) = D-32: `CompraConcluida kind="unlock"` (pop-up do D-31) e, ao fechar, `handleAccountUnlocked` (ritual do Oráculo: cena do cristal, Rookie própria gerada pela API com o progresso salvo; `accountTier` vira `paid` já na compra; `revelacaoPendente` cobre o receptáculo pago, então ritual cancelado ou app fechado volta pelo Evoluir; `handleUpgradeRevealed` limpa `receptaculo`).
 **Régua:** `src/components/SoulLinkParede.render.test.tsx`.
 
 ### `src/components/UnlockAccountModal.tsx`
@@ -2685,6 +2685,8 @@ O AVISO do Papus (NPC 440) no modal padrão `NpcSequence`, item `messenger` da f
 
 A carta aberta: modal próprio no molde dos modais de NPC (`AreaSheet`: Papus por fora, ✕, Esc, voltar do Android, foco preso e devolvido), por cima da caixa (z 111; a confirmação `ModalSheet` fica acima). Moldura própria do correio (`AreaSheet moldura="correio"`, `.sm2-moldura-modal--correio`: borda de envelope aéreo, etiqueta no título, lacre no ✕, carimbo; vale para a caixa e a carta, e só para elas; lista = envelopes `.sm2-correio-envelope`). Miolo `.sm2-carta` (papel, aba e lacre em CSS + ícones `carta-correio` e `recompensa-pergaminho`); rodapé fixo com a ação principal em `BotaoEspecial` e a outra em `CtaTextButton` embaixo. Só apresenta: as ações vêm do `MailboxSheet`. **Chamado por:** `MailboxSheet.tsx`. **Régua:** `LetterModal.render.test.tsx`.
 
+**Delta 08/12/2026 (D-52):** `CARTA_NPC_ART` ganha `lilia` (`NPC_LILIA_ART` do `assets/soulmon/npcs`), para a carta `guild-grove` de crescimento da árvore do clã, que ganha a ação principal "Ir ao Grove" (`requestGoToBuilding('hall.grove')`; o `App` fecha a caixa ao navegar por esse evento).
+
 ### `src/components/MailboxSheet.tsx`
 **Sync 16/11/2026 (`b0c1e59c..6b7773143`):** props novas `onAnswerInvite(m, decline)` (aceitar/recusar convite de amizade ou de clã: `accepted`/`declined`/`gone`) e `onJoinGuild(m)` ("Entrar no clã" na carta do clã); `deletableRead` não apaga convite (§389); a imagem do NPC (Papus/Hexsmith) e a carta tutorial do widget (`CartaTutorialWidget`).
 
@@ -2932,7 +2934,7 @@ Tela de entrada dos combates (Arena, Calabouço, Fenda Sem Fim, Soul Barrage, Fu
 
 ### `src/components/dayMarks/markArt.tsx` (06/12/2026, Sapo e Grilo)
 
-**Dono de:** o ÚNICO ponto da arte e dos textos do sapo e do grilo (`MarkIcon`, `markText`). A arte é PROVISÓRIA (usa a arte das chaves Brejo/Relâmpago) até a P6 entregar os ícones; trocar só aqui.
+**Dono de:** o ÚNICO ponto da arte e dos textos do sapo e do grilo (`MarkIcon`, `markText`; na linha da Home o ícone é 32 px desde 08/12/2026, D-39). A arte é PROVISÓRIA (usa a arte das chaves Brejo/Relâmpago) até a P6 entregar os ícones; trocar só aqui.
 **Chamado por:** `DayGoalsModal.tsx`, `DailyRituals.tsx`, `DayMarksTray.tsx`.
 
 ### `src/components/GestureCoach.tsx` (06/12/2026, Sapo e Grilo)
