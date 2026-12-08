@@ -1,39 +1,79 @@
 import { useEffect, useState } from 'react';
+import { toast } from 'sonner';
 import { getIndicacao } from '../utils/community';
-import { sm2Button } from './form/FormKit';
+import { tx } from '../utils/i18n';
+import { Icon } from './ui/Icon';
+
+const PLAY_URL = 'https://play.google.com/store/apps/details?id=com.soulmon';
+/** Arte de marketing que já existe (a do link do site); vai junto quando o aparelho aceita arquivo no compartilhamento. */
+const IMAGEM_CONVITE = '/og-image.png';
+
+const botaoIcone = {
+  minWidth: 48, minHeight: 48, padding: 0, border: 'none', background: 'none', cursor: 'pointer',
+  color: 'var(--sm2-ink)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+} as const;
+
+export function mensagemConvite(codigo: string): string {
+  return tx('Vem cuidar de um Soulmon comigo! Entre com o meu código {c} e ganhe um Glitchtama de 1 semana. {u}',
+    'Come raise a Soulmon with me! Join with my code {c} and get a 1-week Glitchtama. {u}')
+    .replace('{c}', codigo).replace('{u}', PLAY_URL);
+}
 
 /** D-72: o código de indicação de quem joga (amigo cola no cadastro) e quantos já entraram com ele (5 = Golden Glitchtama). */
-export function IndicacaoCodigo({ saveId, isPt }: { saveId: string; isPt: boolean }) {
-  const tx = (pt: string, en: string) => (isPt ? pt : en);
+export function IndicacaoCodigo({ saveId }: { saveId: string }) {
   const [painel, setPainel] = useState<{ codigo: string; indicados: number; meta: number } | null>(null);
-  const [copia, setCopia] = useState<'' | 'ok' | 'falhou'>('');
   const [erro, setErro] = useState(false);
+  // A imagem vem antes do toque: buscar depois do clique pode vencer o gesto e o Android recusa o share.
+  const [imagem, setImagem] = useState<File[] | undefined>();
+  useEffect(() => {
+    fetch(IMAGEM_CONVITE).then(r => r.blob()).then(b => {
+      const f = [new File([b], 'soulmon.png', { type: 'image/png' })];
+      if (navigator.canShare?.({ files: f })) setImagem(f);
+    }).catch(() => { /* sem imagem: vai só o texto */ });
+  }, []);
   useEffect(() => {
     let vivo = true;
     getIndicacao(saveId).then(r => { if (vivo) setPainel(r); }).catch(() => { if (vivo) setErro(true); });
     return () => { vivo = false; };
   }, [saveId]);
   if (!painel) return erro ? <p className="sm2-lib-s" style={{ margin: 0 }}>{tx('Não deu para carregar seu código de indicação.', 'Could not load your referral code.')}</p> : null;
+
+  const falhou = () => toast(tx('Copie o código à mão', 'Copy the code manually'));
   const copiar = () => {
-    const fim = (r: 'ok' | 'falhou') => { setCopia(r); setTimeout(() => setCopia(''), 2000); };
-    if (!navigator.clipboard) { fim('falhou'); return; }
-    navigator.clipboard.writeText(painel.codigo).then(() => fim('ok'), () => fim('falhou'));
+    if (!navigator.clipboard) { falhou(); return; }
+    navigator.clipboard.writeText(painel.codigo).then(() => toast(tx('Código copiado', 'Code copied')), falhou);
   };
+  const compartilhar = () => {
+    const text = mensagemConvite(painel.codigo);
+    if (typeof navigator.share !== 'function') { // WebView sem Web Share: a mensagem vai para a área de transferência
+      if (!navigator.clipboard) { falhou(); return; }
+      navigator.clipboard.writeText(text).then(() => toast(tx('Convite copiado', 'Invite copied')), falhou);
+      return;
+    }
+    navigator.share(imagem ? { text, files: imagem } : { text }).catch((e: unknown) => {
+      if ((e as Error)?.name !== 'AbortError') falhou();
+    });
+  };
+
   const feito = painel.indicados >= painel.meta;
   return (
-    <section data-indicacao aria-label={tx('Indique amigos', 'Refer friends')} style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-      <h3 className="sm2-lib-s" style={{ margin: 0, fontWeight: 600 }}>{tx('Indique amigos', 'Refer friends')}</h3>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 8, minHeight: 44 }}>
+    <section data-indicacao aria-label={tx('Indique um amigo', 'Refer a friend')} style={{ display: 'flex', flexDirection: 'column', gap: 4, marginBottom: 12 }}>
+      <h3 className="sm2-lib-s" style={{ margin: 0, fontWeight: 600 }}>{tx('Indique um amigo', 'Refer a friend')}</h3>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 4, minHeight: 48 }}>
         <span className="sm2-lib-s" style={{ flex: 1, color: 'var(--sm2-ink)' }}>
           {tx('Seu código', 'Your code')}: <strong data-indicacao-codigo>{painel.codigo}</strong>
         </span>
-        <button type="button" onClick={copiar} style={sm2Button('outline', false, 'sm')}><span aria-live="polite">{copia === 'ok' ? tx('Copiado', 'Copied') : copia === 'falhou' ? tx('Copie à mão', 'Copy manually') : tx('Copiar', 'Copy')}</span></button>
+        <button type="button" data-indicacao-copiar onClick={copiar} style={botaoIcone} aria-label={tx('Copiar código', 'Copy code')}>
+          <Icon name="content_copy" size={20} tone="inherit" />
+        </button>
+        <button type="button" data-indicacao-compartilhar onClick={compartilhar} style={botaoIcone} aria-label={tx('Compartilhar convite', 'Share invite')}>
+          <Icon name="share" size={20} tone="inherit" />
+        </button>
       </div>
       <p className="sm2-lib-s" data-indicacao-progresso style={{ margin: 0 }}>
         {feito
-          ? tx(`100 Bits por amigo que entrar com ele. ${painel.indicados} indicados: Golden Glitchtama conquistado.`, `100 Bits for each friend who joins with it. ${painel.indicados} referred: Golden Glitchtama earned.`)
-          : tx(`100 Bits por amigo que entrar com ele. ${painel.indicados}/${painel.meta} para um Golden Glitchtama.`,
-            `100 Bits for each friend who joins with it. ${painel.indicados}/${painel.meta} for a Golden Glitchtama.`)}
+          ? tx('100 Bits por amigo que entrar com ele. {n} indicados: Golden Glitchtama conquistado.', '100 Bits for each friend who joins with it. {n} referred: Golden Glitchtama earned.').replace('{n}', String(painel.indicados))
+          : tx('100 Bits por amigo que entrar com ele. {n}/{m} para um Golden Glitchtama.', '100 Bits for each friend who joins with it. {n}/{m} for a Golden Glitchtama.').replace('{n}', String(painel.indicados)).replace('{m}', String(painel.meta))}
       </p>
     </section>
   );

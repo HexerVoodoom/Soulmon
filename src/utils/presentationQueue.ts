@@ -40,6 +40,7 @@ export const PRESENTATION_IDLE = 'welcome' as const;
  * A ORDEM. Do mais urgente ao mais leve (a posição é a prioridade):
  *  1. `welcomeTour` — a boas-vindas do primeiro uso (nada mais faz sentido antes dela);
  *  1b. `homeCoach` — o mini-tutorial da Home com a Ambra (`utils/homeCoach.ts`), só no dia do onboarding; segura a fila até acabar;
+ *  1c. `skinCoach` — o tutorial de trocar a skin da Home (`components/coach/SkinCoach`), UMA vez, depois do dia do onboarding;
  *  2. `triage` — a única aberta por TOQUE do usuário: ele acabou de pedir;
  *  2a. `valorFeito` — "Quanto você fez?" (SPEC-v5 §3b): também só por toque (o "Ajustar" do toast do check);
  *  2b. `feiraEvento` — o chefe/desafio/dia calmo da Feira que a VOLTA da Missão encontra (aviso de gesto, fora do teto; 28/10/2026, `docs/PLANO-FEIRA-CHEFE.md`);
@@ -72,6 +73,7 @@ export const PRESENTATION_IDLE = 'welcome' as const;
 export const PRESENTATION_ORDER = [
   'welcomeTour',
   'homeCoach',
+  'skinCoach',
   'triage',
   'valorFeito',
   'dungeonReturn',

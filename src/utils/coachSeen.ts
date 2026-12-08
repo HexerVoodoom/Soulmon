@@ -12,6 +12,15 @@ export function sanitizeCoachSeen(raw: unknown): string[] {
   return [...new Set(ok)].slice(-COACH_SEEN_MAX);
 }
 
+/** Regra do dono: no máximo UM tutorial por abertura do app. Marca da SESSÃO (memória do módulo, some ao fechar o app). */
+let tutorialNestaAbertura = false;
+export const marcarTutorialNestaAbertura = (): void => { tutorialNestaAbertura = true; };
+/** Itens da fila que contam como "o tutorial da vez" (intro de prédio inclusa, dono 07/12). */
+export const marcarSeTutorial = (id: string): void => {
+  if (id === 'welcomeTour' || id === 'homeCoach' || id === 'mapTutorial' || id === 'areaIntro') tutorialNestaAbertura = true;
+};
+export const houveTutorialNestaAbertura = (): boolean => tutorialNestaAbertura;
+
 export function hasSeenCoach(seen: readonly string[] | undefined, key: string): boolean {
   return sanitizeCoachSeen(seen).includes(key);
 }

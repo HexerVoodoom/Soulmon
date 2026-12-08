@@ -72,30 +72,6 @@ const FORA_DO_ESCOPO_HOJE: readonly string[] = [
   ".sm2-moldura-modal--aco .sm2-moldura-modal__base => hex-moldura/aco-base.webp",
   ".sm2-moldura-modal--aco .sm2-moldura-modal__lado--e => hex-moldura/aco-lado-e.webp",
   ".sm2-moldura-modal--aco .sm2-moldura-modal__lado--d => hex-moldura/aco-lado-d.webp",
-  ".sm3-files .sm3-mochila-abas button::before => files/files-aba.webp",
-  ".sm3-files .sm3-mochila-abas button[data-on]::before => files/files-aba-ativa.webp",
-  ".sm3-item-slot => files/files-slot.webp",
-  ".sm3-item[data-on] .sm3-item-slot => files/files-slot-sel.webp",
-  ".sm3-item-slot[data-disquete] => files/files-disquete.webp",
-  ".sm3-item[data-on] .sm3-item-slot[data-disquete] => files/files-disquete-sel.webp",
-  ".sm2-especial => btn-especial.webp",
-  ".sm2-especial >> &:active:not(:disabled), &[data-especial-state=\"pressed\"]:not(:disabled) => btn-especial-press.webp",
-  ".sm2-especial >> &:disabled => btn-especial-off.webp",
-  ".sm2-especial[data-especial-variant=\"pve\"] => btn-pve.webp",
-  ".sm2-especial[data-especial-variant=\"pve\"]:active:not(:disabled), .sm2-especial[data-especial-variant=\"pve\"][data-especial-state=\"pressed\"]:not(:disabled) => btn-pve-press.webp",
-  ".sm2-especial[data-especial-variant=\"pve\"]:disabled => btn-pve-off.webp",
-  ".sm2-especial[data-especial-variant=\"pvp\"] => btn-pvp.webp",
-  ".sm2-especial[data-especial-variant=\"pvp\"]:active:not(:disabled), .sm2-especial[data-especial-variant=\"pvp\"][data-especial-state=\"pressed\"]:not(:disabled) => btn-pvp-press.webp",
-  ".sm2-especial[data-especial-variant=\"pvp\"]:disabled => btn-pvp-off.webp",
-  ".sm2-especial[data-especial-variant=\"ranking\"] => btn-ranking.webp",
-  ".sm2-especial[data-especial-variant=\"ranking\"]:active:not(:disabled), .sm2-especial[data-especial-variant=\"ranking\"][data-especial-state=\"pressed\"]:not(:disabled) => btn-ranking-press.webp",
-  ".sm2-especial[data-especial-variant=\"ranking\"]:disabled => btn-ranking-off.webp",
-  ".sm2-especial[data-especial-variant=\"rift\"] => btn-rift.webp",
-  ".sm2-especial[data-especial-variant=\"rift\"]:active:not(:disabled), .sm2-especial[data-especial-variant=\"rift\"][data-especial-state=\"pressed\"]:not(:disabled) => btn-rift-press.webp",
-  ".sm2-especial[data-especial-variant=\"rift\"]:disabled => btn-rift-off.webp",
-  ".sm2-especial[data-especial-variant=\"rift-sec\"] => btn-rift-sec.webp",
-  ".sm2-especial[data-especial-variant=\"rift-sec\"]:active:not(:disabled), .sm2-especial[data-especial-variant=\"rift-sec\"][data-especial-state=\"pressed\"]:not(:disabled) => btn-rift-sec-press.webp",
-  ".sm2-especial[data-especial-variant=\"rift-sec\"]:disabled => btn-rift-sec-off.webp",
   ".sm2-moldura-modal__lado--e => moldura/painel-lado-e.webp",
   ".sm2-moldura-modal__lado--d => moldura/painel-lado-d.webp",
   ".sm2-moldura-modal__topo => moldura/painel-topo.webp",
@@ -108,7 +84,7 @@ const FORA_DO_ESCOPO_HOJE: readonly string[] = [
   ".sm2-moldura-modal--cristal .sm2-moldura-modal__placa::before => moldura-cristal/placa-titulo-esq.webp",
   ".sm2-moldura-modal--cristal .sm2-moldura-modal__placa::after => moldura-cristal/placa-titulo-dir.webp",
 ];
-const TETO = 50;
+const TETO = 20;
 
 describe('duas interfaces — arte só sob html:not([data-ui="minimal"])', () => {
   it('AUTOVERIFICAÇÃO: o parser enxerga regras de arte e distingue o escopo', () => {

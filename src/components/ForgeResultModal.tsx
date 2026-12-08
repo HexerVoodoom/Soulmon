@@ -27,9 +27,10 @@ export function ForgeResultModal({ language, title, name, effect, art, onClose, 
   return (
     <ModalSheet open placement="center" titulo="inline" sobreTelas title={title} onClose={onClose} language={language} maxWidth={328}
       footer={(
-        <div className="sm2-forja-resultado-acoes">
-          {primary && <button type="button" data-forge-result-primary style={sm2Button('primary', false, 'md')} onClick={primary.onClick}>{primary.label}</button>}
-          <button type="button" data-forge-result-close style={sm2Button('outline', false, 'md')} onClick={onClose}>{closeLabel}</button>
+        // D-87: empilhados, CTA em cima; sem CTA, o fechar é o único botão (primário).
+        <div className="sm2-acoes">
+          {primary && <button type="button" data-forge-result-primary style={sm2Button('primary')} onClick={primary.onClick}>{primary.label}</button>}
+          <button type="button" data-forge-result-close style={sm2Button(primary ? 'quiet' : 'primary')} onClick={onClose}>{closeLabel}</button>
         </div>
       )}>
       <div data-forge-result className="sm2-forja-resultado" role="status">

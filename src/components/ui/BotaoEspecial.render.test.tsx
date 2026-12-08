@@ -34,9 +34,12 @@ describe('BotaoEspecial (botão de compra, 18/11/2026)', () => {
   it('CSS: 3 estados com arte própria, alvo >= 44, sem all:unset, movimento reduzido só no bloco canônico', () => {
     const css = readFileSync(resolve(__dirname, '../../index.css'), 'utf8');
     const bloco = /^\.sm2-especial \{[\s\S]*?\n\}/m.exec(css)?.[0] ?? '';
-    expect(bloco).toContain('btn-especial.webp');
-    expect(bloco).toContain('btn-especial-press.webp');
-    expect(bloco).toContain('btn-especial-off.webp');
+    // A arte mora fora do bloco, escopada à pele de arte (dono, 08/12/2026: a minimal não usa arte em botão).
+    const arte = css.split(/\r?\n/).filter(l => l.startsWith('html:not([data-ui="minimal"]) .sm2-especial')).join(' ');
+    expect(arte).toContain('btn-especial.webp');
+    expect(arte).toContain('btn-especial-press.webp');
+    expect(arte).toContain('btn-especial-off.webp');
+    expect(bloco).not.toContain('url(');
     expect(bloco).toMatch(/height: 5\d+px/);
     expect(bloco).not.toContain('all: unset');
     expect(bloco).not.toContain('prefers-reduced-motion');

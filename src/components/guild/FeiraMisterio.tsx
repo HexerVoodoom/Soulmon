@@ -32,8 +32,8 @@ export function FeiraMisterio({ language, resumo, ocupado, onAbrir, feito = fals
       {desafio && <button type="button" data-feira-misterio-abrir disabled={ocupado} aria-disabled={ocupado ? true : undefined} onClick={onAbrir} style={{ ...sm2Button('primary', ocupado, 'sm', { wide: true }), width: '100%' }}>
         {feiraText(language, resumo.state === 'boss' ? 'room.boss.go' : 'room.challenge')}
       </button>}
-      {/* D-50 (dono, 07/12/2026): chefe enfrentado hoje → o botão fica, inativo (aria-disabled: segue no Tab e o leitor lê o motivo; contorno em vez do primary apagado, contraste legível), com "volte amanhã"; na virada do dia `feito` cai e ele volta ativo. */}
-      {feito && resumo.state === 'boss' && <button type="button" data-feira-misterio-amanha aria-disabled="true" style={{ ...sm2Button('outline', false, 'sm', { wide: true }), width: '100%', cursor: 'default' }}>
+      {/* D-50 (dono, 07/12/2026): chefe enfrentado hoje → o botão fica, inativo (aria-disabled: segue no Tab e o leitor lê o motivo; veste o inativo da casa: `data-sm2-inativo` + desabilitado do kit, cinza e cursor not-allowed, como o Plantio), com "volte amanhã"; na virada do dia `feito` cai e ele volta ativo. */}
+      {feito && resumo.state === 'boss' && <button type="button" data-feira-misterio-amanha data-sm2-inativo="" aria-disabled="true" style={{ ...sm2Button('outline', true, 'sm', { wide: true }), width: '100%' }}>
         {feiraText(language, 'room.boss.amanha')}
       </button>}
     </div>

@@ -444,7 +444,7 @@ form { display: grid; gap: var(--sb-e-4); width: 100%; }
 .rodape { background: var(--sb-fundo); padding: 32px var(--pad-d) 112px var(--pad-e); display: grid; justify-items: center; gap: 8px; text-align: center; font-size: .9375rem; color: var(--sb-tx-2); border-top: 1px solid var(--sb-linha); }
 .rodape-logo { width: 64px; height: auto; }
 .rodape ul { display: flex; flex-wrap: wrap; gap: 0 20px; justify-content: center; }
-.rodape a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 2px; }
+.rodape a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 0 2px; }
 .rodape a:hover { color: var(--sb-tx); }
 @media (min-width: 1024px) { .rodape { padding-bottom: 32px; } }
 
