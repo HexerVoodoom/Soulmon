@@ -1571,7 +1571,7 @@ A passagem do fim das perguntas para a cena do cristal (`PRONTO_STEP` do Início
 
 ### `src/components/SoulLinkCard.tsx`
 **Dono de:** o card grande do Soul Link (D-30), primeira coisa do "Ver evolução" da Vesca para conta `demo` (não paga).
-**Exports:** `SOUL_LINK_ARTE` (ponto único da arte, `public/img/soul-link.png`, reserva = cristal apagado) · `SoulLinkCard({ isPt, onUnlocked, onFallback })`.
+**Exports:** `SOUL_LINK_ARTE` (ponto único da arte, `public/img/soul-link.png`, reserva = cristal apagado) · `SoulLinkCard({ isPt, onUnlocked, onFallback, naParede? })` (`naParede`, D-29: preço e CTA em cima, arte 96px, sem a dica, link "restaurar compra" = `onFallback`).
 **Estado/efeitos relevantes:** `useState` (`busy`, `message`); compra direto pela Play (`purchase(FULL_UNLOCK_SKU)`, mesmo SKU do `UnlockAccountModal`); fora do Android chama `onFallback` (abre o modal de desbloqueio); some com a loja fechada (`useStoreOpen`).
 **Chamado por:** `src/components/nav/AreaView.tsx` (só fora da DEMO LOCAL: `!props.demo`, e fora da loja desktop) e `src/components/SoulLinkParede.tsx`.
 **Régua:** `src/components/SoulLinkCard.render.test.tsx`.

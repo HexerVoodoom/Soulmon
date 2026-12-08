@@ -30,7 +30,7 @@ export function SoulLinkParede({ language, onUnlocked, onFallback, onClose }: {
         closeOnTap={false}
         /* A janela do NPC é sempre escura: o texto do card segue a tinta do balão, não a do tema. */
         action={<div style={{ '--sm2-ink': 'var(--sm2-balao-ink, #E9F5F2)', '--sm2-muted': 'var(--sm2-balao-ink, #E9F5F2)' } as CSSProperties}>
-          <SoulLinkCard isPt={language === 'pt-BR'} onUnlocked={onUnlocked} onFallback={onFallback} />
+          <SoulLinkCard isPt={language === 'pt-BR'} onUnlocked={onUnlocked} onFallback={onFallback} naParede />
         </div>}
         onFinish={onClose}
       />

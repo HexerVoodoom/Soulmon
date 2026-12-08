@@ -8334,3 +8334,5 @@ html:not([data-ui="minimal"]) .sm2-moldura-modal--correio .sm2-area-back[data-ba
 [data-dream-item] { font-size: calc(var(--dream-item-px) * .8); }
 @keyframes dream-flash { 0% { opacity: 0 } 45% { opacity: 1 } 100% { opacity: 1 } }
 @keyframes dream-unflash { 0% { opacity: 1 } 100% { opacity: 0 } }
+/* D-29: rótulo longo ("Equipar Soul Link") cabe numa linha na placa de 240px. */
+.sm2-evolve-btn[data-label-long] .sm2-evolve-label { white-space: nowrap; font-size: 0.8em; }

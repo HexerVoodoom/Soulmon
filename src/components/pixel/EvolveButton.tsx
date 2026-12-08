@@ -71,6 +71,7 @@ export function EvolveButton({
       type="button"
       onClick={onClick}
       data-evolve-btn
+      data-label-long={rotulo ? '' : undefined}
       data-evolve-art={EVOLVE_BTN_ART ? 'image' : 'css'}
       className="sm2-evolve-btn"
       aria-label={label}
