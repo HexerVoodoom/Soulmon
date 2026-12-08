@@ -226,7 +226,7 @@ export interface PlayHandlers {
 
 /**
  * Os minijogos com a pergunta do Pipo antes de abrir (30/10/2026): ranking no topo + escolha. `difficulty` = Comum | Avançado
- * (a Corrida com obstáculos, o Pedra·Papel·Tesoura e a Chuva de Almas têm); os demais mostram um único "Jogar". Sem ranking/Refúgio/Fenda: sem a pergunta.
+ * (hoje só a Chuva de Almas tem; o PPT perdeu no D-54); os demais mostram um único "Jogar". Sem ranking/Refúgio/Fenda: sem a pergunta.
  */
 const MINIGAME_GATE: Partial<Record<PlayGame, { name: { pt: string; en: string }; rankings: GateRanking[]; difficulty?: boolean; pveVsPvp?: boolean }>> = {
   dino: { name: { pt: 'Corrida com obstáculos', en: 'Obstacle Run' }, rankings: [{ game: 'dino-1' }] },
