@@ -4648,6 +4648,11 @@ O CORPO da reconciliação, fora do chunk de entrada (orçamento de bytes): `rec
 **Dono de:** `src/utils/bosqueArvores.ts` — o nível de cada árvore do Bosque (`nivelDoPlantio`, `registrarPlantio`, `nivelDaArvore`, `aperfeicoadaDisponivel`, `cicloDoDia`, `sanitizeBosqueArvores`): 4 estações (hemisfério sul), 5 níveis; a aperfeiçoada (5) só nasce no ciclo da MESMA estação do ano seguinte à completa, lido do campo `bosqueArvores` do `GameState` e do dia ISO (`playerDayIso`), nunca de relógio solto. `src/utils/bosqueArvoresSave.ts` — só os tipos e `sanitizeBosqueArvores` do que vai ao save, mínimo para o chunk de entrada. `src/utils/plantSpecies.ts` — `PLANT_SPECIES` (abóbora, pinheiro, cerejeira, cacto) e `migrarEspecie` (girassol→cerejeira, melancia→cacto, idempotente), pequeno de propósito para o `claCredit` não arrastar o cliente HTTP ao chunk de entrada.
 **Chamado por:** `src/components/guild/GroveFolha.tsx`, `src/components/guild/PlantioVisor.tsx`, `src/utils/claApi.ts`, `src/utils/claCredit.ts`, `src/contexts/GameStateContext.tsx`, `src/App.tsx`. **Régua:** `src/utils/bosqueArvores.test.ts`, `src/utils/claCredit.test.ts`.
 
+### `src/utils/frutaArt.ts` (07/12/2026, D-53)
+**Dono de:** `FRUIT_ART` — a arte do fruto de cada espécie do Plantio (`plantio/fruit-<especie>.png`). Fora do `plantSpecies.ts` para não levar PNG ao chunk de entrada.
+**Chamado por:** ainda ninguém; o modal de plantio da Lila (D-53) vai consumir.
+**Régua:** `src/utils/frutaArt.test.ts`.
+
 ### `src/utils/focusKey.ts` · `src/utils/focusDescent.ts` (beta3 F1)
 **Dono de:** a chave do foco e a descida em background. `src/utils/focusKey.ts` — `hasFocusKey`/`grantFocusKey` sobre `focusKeyDay` do save (dia do jogador, leitura tolerante); concluir o "Prepare to Focus" (etapa 1 da Oficina do Foco; o antigo prédio `exploracao.preparar` migra para `forja.oficina` (ex-`exploracao.oficina`, #187), N8) dá a chave que libera a etapa 2. `src/utils/focusDescent.ts` — `startFocusDescent`/`focusDescentRefusal`: com o timer de foco rodando, só ABRE o `dungeonAway`; a conta e o retorno são os de sempre.
 **Sincronização 09/11/2026:** a CHAVE DA DUNGEON (REGISTRO §239, 05/11/2026): `DungeonKeyState`, `hasDungeonKey(state, nowMs)`, `grantDungeonKey(prev, nowMs)` — concluir uma sessão na Oficina abre o Calabouço (`dungeonKeyDay`); **§299 (11/11/2026): vale 48 h (dia da conquista + o seguinte, `DUNGEON_KEY_VALID_HOURS`), 1 uso por dia; `dungeonKeyExpired` e `dungeonKeyLastDay` dizem se/até quando**; não acumula; idempotente (já tendo a de hoje, devolve a MESMA referência); quem já tinha incursão andando hoje (`step > 0`) não é trancado no meio.
@@ -4714,7 +4719,7 @@ O CORPO da reconciliação, fora do chunk de entrada (orçamento de bytes): `rec
 **Chamado por:** `src/components/mente/ZipGame.tsx`
 
 ### `src/utils/mente/redil.ts`
-**Dono de:** a regra pura do Redil (id `redil`, EN "Pen"; Dolly do BrainGymmer reescrito com Soulmon selvagem, `docs/SPEC-S38B-DUNGEON-BOSS-E-MINIGAME-REDE.md`): campo hexagonal odd-r de 6 vizinhos, 1 bloqueio por turno, o selvagem anda 1 casa por BFS até a borda (empate sorteado), água atravessável e não bloqueável, obstáculos fixos, captura por isolamento, escape ao pisar na borda; tudo por `rng`.
+**Dono de:** a regra pura do Redil (id `redil`, EN "Pen"; Dolly do BrainGymmer reescrito com Soulmon selvagem, `docs/SPEC-S38B-DUNGEON-BOSS-E-MINIGAME-REDE.md`): campo hexagonal odd-r de 6 vizinhos, 1 bloqueio por turno, o selvagem anda 1 casa por BFS até a borda (empate sorteado), água (casa escura) não entra nem é bloqueável (D-68), obstáculos fixos, captura por isolamento, escape ao pisar na borda; tudo por `rng`.
 **Exports:** `REDIL_BITS_PER_CAPTURE = 2`, `REDIL_MAX_BITS = 20`, `redilBits`, `neighbors`, `isBorder`, `wildStep`, `canBlock`, `playTurn`, `redilForLevel`, `RedilBoard`, `RedilCell`, `RedilStatus`.
 **Chamado por:** `src/components/mente/RedilGame.tsx`, `src/components/play/PlaySheets.tsx`
 
@@ -5080,6 +5085,8 @@ Dono da regra "OU ampulheta OU relógio" das criaturas de tempo (§324): `umMoti
 
 ### `src/utils/dishItems.ts`
 **Dono de:** o prato como item da pastinha (16/11/2026, REGISTRO §455): `DISH_PREFIX` (`dish:`), `dishKey`, `isDishKey`, `dishIdOfKey`, `DISH_SPECIAL_ITEMS` (uma entrada de `SPECIAL_ITEMS` por prato, kind `dish`; a arte vem de `itemArt.ts`) e `serveDish` (enche a fome e aplica o efeito do prato; chamada por `applySpecialItem`). Cozinhar só põe o prato aqui (`restaurant.ts › applyCook`); a Feira também guarda aqui (§465).
+
+`dishPoints(d)` (D-71, 08/12/2026): soma dos pontos Poder/Harmonia/Benevolência das comidas do prato; aplicada em `specialItemUse.ts` no ramo `dish`.
 
 ### `src/utils/duelInvites.ts`
 **Dono de:** o convite de Duelo, a "ficha" da Arena livre (16/11/2026, REGISTRO §458): `DUEL_INVITE_MAX` (7), `DUEL_INVITE_INITIAL`, `DUEL_INVITE_PER_ENERGY` (5; `..._PAID` = 7 na conta paga), `DUEL_INVITE_ENERGY_COST`, `DUEL_INVITE_MIN_GAP_MS`, `sanitizeDuelInvites`, `duelInviteCount`, `duelInvitesPerEnergy`, `duelInviteExchangeRefusal`, `exchangeDuelInvites` (1 energia por convites), `spendDuelInvite` (ao começar a run). Espelho no servidor: `functions/api/_duelInvites.js`. **Régua:** `duelInvites*.test.ts` e `duelInvites.parity.test.js`.

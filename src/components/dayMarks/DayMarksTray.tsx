@@ -10,18 +10,21 @@ export interface MarkDragState { kind: MarkKind; x: number; y: number; overId: s
 /**
  * Arrastar por pointer events. Mouse: começa após 6px. Toque: só depois de segurar 150ms (para não brigar com a rolagem da lista);
  * mexer antes disso cancela. Ao soltar, `onDrop(kind, id da linha sob o dedo | null)`; `null` = fora da lista.
+ * `direto` (tutorial do gesto, D-40): toque arrasta na hora, sem segurar — como o `arrastoDireto` da Mochila no tutorial de dar comida.
  */
-export function useMarkDrag(onDrop: (kind: MarkKind, rowId: string | null) => void) {
+export function useMarkDrag(onDrop: (kind: MarkKind, rowId: string | null) => void, direto = false) {
   const [drag, setDrag] = useState<MarkDragState | null>(null);
   const suppressClick = useRef(false);
   const drop = useRef(onDrop);
   drop.current = onDrop;
+  const diretoRef = useRef(direto);
+  diretoRef.current = direto;
   const unmount = useRef<(() => void) | null>(null);
   useEffect(() => () => unmount.current?.(), []);
 
   const begin = (kind: MarkKind, e: RPointerEvent) => {
     if (e.button > 0) return;
-    const x0 = e.clientX, y0 = e.clientY, t0 = Date.now(), touch = e.pointerType === 'touch';
+    const x0 = e.clientX, y0 = e.clientY, t0 = Date.now(), touch = e.pointerType === 'touch' && !diretoRef.current;
     let active = false;
     const hit = (x: number, y: number) => (document.elementFromPoint?.(x, y) as HTMLElement | null)?.closest<HTMLElement>('[data-day-goal]')?.dataset.dayGoal ?? null;
     const end = () => {

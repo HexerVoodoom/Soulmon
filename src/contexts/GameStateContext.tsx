@@ -1334,6 +1334,8 @@ function hydrateRhythm(v: unknown): HabitRhythm {
     // poda dos 120 dias só pode fazê-lo crescer em relação a `done`.
     totalDone: Math.max(done.length, Math.floor(Math.max(0, num(raw.totalDone, 0)))),
     ...(typeof raw.lastCompletedDate === 'string' ? { lastCompletedDate: raw.lastCompletedDate } : {}),
+    // D-36: sem isto a cadência do escudo zerava a cada load e `earnShield` voltava a dar escudo todo dia.
+    ...(typeof raw.lastShieldAt === 'string' ? { lastShieldAt: raw.lastShieldAt } : {}),
     ...(raw.valores !== undefined ? { valores: sanitizeValores(raw.valores, Date.now()) } : {}),
   };
 }

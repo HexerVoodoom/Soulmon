@@ -86,7 +86,7 @@ Solução sem gerar arte nova, cinco camadas:
 - **Astro estático** com i18n nativo. HTML pronto, JS só onde precisa.
 - **GSAP + ScrollTrigger** (grátis pela licença padrão), carregado depois do hero. **Sem Lenis:** scroll nativo é mais seguro no celular.
 - **Imagens:** AVIF/WebP com `srcset`, nearest para sprites.
-- **Hospedagem:** projeto separado no Cloudflare Pages (`soulmon.pages.dev/beta`), porque o worker do app tem CSP travada por hash e está em produção.
+- **Hospedagem:** projeto separado no Cloudflare Pages (`soulmon.pages.dev`), porque o worker do app tem CSP travada por hash e está em produção.
 - **Repo público:** nada de segredo nem de dado no git. A pasta `site-beta/` tem `package.json` próprio e fica fora dos testes e do build do app.
 
 **Orçamento:** LCP < 2,5 s em 4G lento emulado; JS inicial < 90 KB; peso até a 1ª dobra < 500 KB; CLS < 0,1; Lighthouse a11y ≥ 95. Sem autoplay com som. Vídeos lazy, com poster.

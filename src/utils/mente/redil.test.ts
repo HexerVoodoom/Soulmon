@@ -68,14 +68,26 @@ describe('Redil — regras puras', () => {
     const c = playTurn(b, 2, mulberry32(3)).board;
     expect(canBlock(c, 2)).toBe(false);
   });
-  it('a água é transitável pelo selvagem', () => {
+  it('D-68: o selvagem não pula em casa escura (água): só água até a borda = preso', () => {
     const w = 5, h = 5;
     // só água entre o selvagem e a borda à esquerda; o resto é pedra
     const over: Record<number, RedilCell> = {};
     for (let i = 0; i < w * h; i++) if (i !== 12 && !isBorder(w, h, i)) over[i] = 'rock';
     over[11] = 'water';
     const b = vazio(w, h, over);
-    expect(wildStep(b, () => 0)).toBe(11);
+    expect(wildStep(b, () => 0)).toBeNull();
+    for (let s = 1; s <= 50; s++) {
+      const lv = redilForLevel(1 + (s % 10), mulberry32(s));
+      let board = lv;
+      for (let t = 0; t < 20; t++) {
+        const free = board.cells.map((_, i) => i).filter(i => canBlock(board, i));
+        if (!free.length) break;
+        const r = playTurn(board, free[t % free.length], mulberry32(s + t));
+        expect(r.board.cells[r.board.wild]).toBe('grass');
+        board = r.board;
+        if (r.status !== 'playing') break;
+      }
+    }
   });
   it('é determinístico pela semente e o nível sempre começa com caminho até a borda', () => {
     for (let lv = 1; lv <= 12; lv++) {
