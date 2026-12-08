@@ -85,9 +85,23 @@ export function grantFrameOnEvolution(
   return [...(owned ?? []), el];
 }
 
-/** União da posse: as do save (evolução) + as compradas (servidor). Sem repetição. */
+/** Molduras GRÁTIS do manifesto remoto (D-48, `catalogoRemoto.ts`): de todo jogador, sem posse gravada. */
+const GRATIS_REMOTAS = new Set<string>();
+
+/** Entra uma moldura grátis do manifesto remoto: id novo (o que já existe fica como está), nome e prévia (o próprio PNG remoto). Idempotente. */
+export function injetarMoldurasWidgetGratis(molduras: ReadonlyArray<{ id: string; namePt: string; nameEn: string; url: string }>): void {
+  for (const m of molduras) {
+    if (IDS.has(m.id)) continue;
+    (IDS as Set<string>).add(m.id);
+    (WIDGET_SKIN_NAMES as Record<string, { pt: string; en: string }>)[m.id] = { pt: m.namePt, en: m.nameEn };
+    (PREVIEWS as Record<string, string>)[m.id] = m.url;
+    GRATIS_REMOTAS.add(m.id);
+  }
+}
+
+/** União da posse: as do save (evolução) + as compradas (servidor) + as grátis remotas. Sem repetição. */
 export function effectiveOwnedFrames(saveOwned: readonly string[] | undefined, paid: readonly string[] | undefined): string[] {
-  return sanitizeOwnedWidgetFrames([...(saveOwned ?? []).filter(id => id !== BETA_WIDGET_FRAME_ID), ...(paid ?? [])]);
+  return sanitizeOwnedWidgetFrames([...(saveOwned ?? []).filter(id => id !== BETA_WIDGET_FRAME_ID), ...(paid ?? []), ...GRATIS_REMOTAS]);
 }
 
 /**

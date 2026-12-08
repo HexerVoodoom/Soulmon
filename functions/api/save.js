@@ -9,8 +9,7 @@
 
 import { VALID_ID, readEntitlement, writeEntitlement, publicView, comEntitlementLegivel, comTravaDoEnt } from './_entitlements.js';
 import { goldenConcedidos } from './_memberPack.js';
-import { COUNTER_RING } from './_elementoBase.js';
-import { enforceWidgetFramesOwned, SKINS_DE_WIDGET } from './_widgetFrames.js';
+import { enforceWidgetFramesOwned, isWidgetFrameDoCatalogo } from './_widgetFrames.js';
 import { authorizeSaveAccess, authStatus } from './_auth.js';
 import { betaGate, BETA_CLOSED_MESSAGE } from './_betaAccess.js';
 import { takeIpQuota } from './_ipHash.js';
@@ -513,7 +512,7 @@ async function onRequestBruto({ request, env }) {
     if ('ownedHomeSkins' in state) state.ownedHomeSkins = clampOwnedHomeSkins(state.ownedHomeSkins);
     if ('avatarId' in state) state.avatarId = avatarIdOrNull(state.avatarId);
     if ('ownedFrames' in state) state.ownedFrames = clampOwnedFrames(state.ownedFrames);
-    if ('widgetFrame' in state && !COUNTER_RING.includes(state.widgetFrame) && !SKINS_DE_WIDGET.includes(state.widgetFrame) && state.widgetFrame !== BETA_WIDGET_FRAME) state.widgetFrame = null;
+    if ('widgetFrame' in state && !isWidgetFrameDoCatalogo(state.widgetFrame) && state.widgetFrame !== BETA_WIDGET_FRAME) state.widgetFrame = null;
     // Moldura de beta tester: sem posse no entitlement, o id sai da lista e da equipada.
     if ((state.equippedFrame === BETA_AVATAR_FRAME || state.ownedFrames?.includes?.(BETA_AVATAR_FRAME))
       && !(await readEntitlement(env, saveId)).avatarFrames?.includes(BETA_AVATAR_FRAME)) {

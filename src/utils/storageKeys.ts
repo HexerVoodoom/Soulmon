@@ -21,6 +21,9 @@ export const STORAGE_KEYS = {
   PREFETCH_MODO: 'soulmon-prefetch-modo',
   /** Pedido de avaliação na Play (aparelho): `{accepted?:true,lastAskedAt?:ms}`. Ver `utils/playReview.ts`. */
   PLAY_REVIEW: 'soulmon-play-review',
+  /** Catálogo remoto (aparelho, D-48): o último manifesto VÁLIDO de cada fonte, já filtrado. Ver `utils/catalogoRemoto.ts`. */
+  CATALOGO_REMOTO: 'soulmon-catalogo-remoto',
+  CATALOGO_REMOTO_MOLDURAS: 'soulmon-catalogo-remoto-molduras',
   /** D-17 (aparelho): compras de Créditos confirmadas cujo pop-up ainda não levou OK `{[chave]: créditos}`; cartas locais do aviso. Ver `utils/avisoCompra.ts`. */
   COMPRA_SEM_OK: 'soulmon-compra-sem-ok',
   CARTAS_LOCAIS: 'soulmon-cartas-locais',
