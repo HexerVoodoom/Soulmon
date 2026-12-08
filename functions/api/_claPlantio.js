@@ -224,7 +224,7 @@ export async function avisarCrescimento(env, g, planta, stage) {
     mid: `grove:${g.id}:${marca}`, kind: 'guild-grove', npc: 'lilia', at: Date.now(), bits: 0, emblems: 0,
     titlePt: COPY[0], titleEn: COPY[1], bodyPt: COPY[2], bodyEn: COPY[3],
   }).catch(() => false)));
-  // Marca DEPOIS do envio: falha total tenta de novo na próxima leitura; o `mid` evita repetir na caixa.
+  // Envio best-effort: a marca é gravada mesmo se todas as cartas falharem (sem nova tentativa, decisão do dono 08/12); o `mid` evita repetir na caixa.
   await kvs.put(avisoKey(g.id), marca, { expirationTtl: PLANTIO_TTL });
 }
 
