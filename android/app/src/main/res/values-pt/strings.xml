@@ -10,11 +10,28 @@
     <!-- Widget F, redimensionavel (REGISTRO 221) -->
     <string name="widget_adaptive_label">Soulmon (redimensionável)</string>
     <string name="widget_adaptive_description">Redimensione: o quadrado mostra seu Soulmon; mais largo ou mais alto ganha uma frase</string>
-    <string name="widget_line_hungry">Tô com uma fominha, se você quiser.</string>
-    <string name="widget_line_poop">Um banhinho cairia super bem.</string>
+    <!-- Same lines as PET_VOICE_LINES (src/utils/petVoice.ts); guard: widgetVozDoJogo.contract.test.ts -->
+    <string-array name="widget_say_hungry">
+        <item>Barriga fazendo barulho.</item>
+        <item>Deu fome agora.</item>
+        <item>Tô com fome. Tem comida aí?</item>
+    </string-array>
+    <string-array name="widget_say_dirty">
+        <item>Tem uma coisa ali que não assentou.</item>
+        <item>Tá pegajoso aqui do lado.</item>
+        <item>Água ajudaria.</item>
+    </string-array>
+    <string-array name="widget_say_task">
+        <item>Mais uma fora da sua cabeça!</item>
+        <item>Você fez. Eu vi.</item>
+        <item>Isso conta, viu?</item>
+    </string-array>
+    <string-array name="widget_say_fine">
+        <item>Tô bem assim.</item>
+        <item>Assentado. Nada faltando.</item>
+        <item>Tá bom aqui.</item>
+    </string-array>
     <string name="widget_line_task">Quando der: %1$s</string>
-    <string name="widget_line_day_closed">Isso fecha a lista de hoje. Agora, sossego.</string>
-    <string name="widget_line_support">Aqui com você, um dia de cada vez.</string>
     <!-- Widgets G (transparente) e H (V-Pet) -->
     <string name="widget_clear_label">Soulmon</string>
     <string name="widget_clear_description">Seu Soulmon direto no papel de parede, sem fundo</string>

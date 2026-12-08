@@ -89,7 +89,7 @@ describe('o widget não cobra', () => {
     expect(codigo).not.toMatch(/contextualMessage|CHAT_FIXED_PHRASES|buildChatPhrases/);
     expect(codigo).not.toMatch(/Almost there|Keep it up|Complete day|saudade|Quase lá|Continue assim/);
     expect(codigo).toMatch(/R\.id\.widget_message,\s*adaptiveLine\(context\)/);
-    expect(codigo).toMatch(/listOf\(adaptiveLine\(context\), context\.getString\(R\.string\.widget_line_support\)\)/);
+    expect(codigo).toMatch(/listOf\(adaptiveLine\(context\), say\(context, R\.array\.widget_say_fine\)\)/);
     // Nenhuma frase de pet em string literal no renderer: só via strings.xml.
     expect(codigo).not.toMatch(/setTextViewText\([^)]*"[A-Z][a-z]+ [a-z]/);
   });
