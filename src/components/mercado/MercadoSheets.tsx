@@ -169,7 +169,7 @@ export function MercadoStallSheet(props: MercadoStallProps) {
       {/* 02/12/2026 (dono): a aba Honra só mostra a loja de Honra — missões semanais ficam em Missões. */}
 
       {showWidget ? (
-        <WidgetFramePicker language={language} data={props.widgetFrames!} />
+        <WidgetFramePicker language={language} data={props.widgetFrames!} shopOnly />
       ) : showSkins ? (
         <SkinShelf language={language} balance={points} panel={props.homeSkins!} />
       ) : showFrames ? (

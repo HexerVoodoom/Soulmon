@@ -27,6 +27,14 @@ const item = (id: string) => document.querySelector(`[data-widget-frame-item="${
 beforeEach(() => { billing.available = false; billing.open = true; billing.price = null; });
 
 describe('WidgetFramePicker', () => {
+  it('D-55 shopOnly (Mercado): sem a padrão nem as que já são suas; só as trancadas', () => {
+    renderWithCss(<WidgetFramePicker language="pt-BR" data={data()} shopOnly />);
+    expect(item('default')).toBeNull();
+    expect(item('sombra')).toBeNull();
+    expect(item('fogo')).toBeNull();
+    expect(document.querySelectorAll('[data-widget-frame-item]')).toHaveLength(18);
+  });
+
   it('desenha a padrão + os 20 elementos', () => {
     abrir(data());
     expect(document.querySelectorAll('[data-widget-frame-item]')).toHaveLength(21);

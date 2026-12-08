@@ -18,14 +18,15 @@ import { tx } from '../utils/i18n';
  * (`getLocalizedPrice`): sem plugin (web), loja fechada ou produto ainda não criado no Console, o botão fica "Indisponível" —
  * nunca um preço escrito à mão. A regra de posse e de concessão mora em `utils/widgetFrames.ts` e no servidor.
  */
-export function WidgetFramePicker({ language, data }: { language: Language; data: WidgetFramePickerData }) {
+export function WidgetFramePicker({ language, data, shopOnly = false }: { language: Language; data: WidgetFramePickerData; /** D-55 (Mercado): só o que dá para comprar; usar/trocar fica nas Configurações. */ shopOnly?: boolean }) {
   const isPt = language === 'pt-BR';
-  const rows = widgetFrameRows(data.owned, data.selected, language);
   const storeOpen = useStoreOpen();
   const [prices, setPrices] = useState<Record<string, string | null>>({});
   const [confirming, setConfirming] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [notice, setNotice] = useState<{ id: string; msg: string } | null>(null);
+  // shopOnly: a recém-comprada fica até sair da aba, para o aviso "comprada" ser visto.
+  const rows = widgetFrameRows(data.owned, data.selected, language).filter(r => !shopOnly || r.status === 'locked' || notice?.id === r.id);
 
   // Preço da Play só das trancadas, uma vez por lista de posse (produto inexistente devolve null = indisponível).
   const lockedKey = rows.filter(r => r.status === 'locked').map(r => r.id).join(',');
@@ -84,7 +85,7 @@ export function WidgetFramePicker({ language, data }: { language: Language; data
           : tx('O casco do widget V-Pet. Cada elemento tem o seu: ele vem sozinho quando o Soulmon evolui para esse elemento, ou dá para comprar antes.', 'The V-Pet widget casing. Each element has its own: it comes free when your Soulmon evolves into that element, or you can buy it early.')}
       </p>
 
-      <div data-widget-frame-item="default" style={rowBox}>
+      {!shopOnly && <div data-widget-frame-item="default" style={rowBox}>
         {preview(null)}
         <span style={{ ...sm2Text, flex: 1, minWidth: 0, fontWeight: 500 }}>{tx('Padrão', 'Default')}</span>
         {data.selected === '' ? inUse : (
@@ -92,8 +93,9 @@ export function WidgetFramePicker({ language, data }: { language: Language; data
             {tx('Usar', 'Use')}
           </button>
         )}
-      </div>
+      </div>}
 
+      {shopOnly && rows.length === 0 && <p data-widget-frame-empty style={{ ...sm2Hint, textAlign: 'center', padding: '16px 0', margin: 0 }}>{tx('Tudo daqui já é seu.', 'Everything here is already yours.')}</p>}
       {rows.map(r => {
         const price = prices[r.id];
         const canBuy = isBillingAvailable() && storeOpen === true && typeof price === 'string' && price !== '';
