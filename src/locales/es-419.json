@@ -2284,5 +2284,11 @@
  "Congratulations, you unlocked the item": "Felicidades, desbloqueaste el objeto",
  "+{n} diamonds": "+{n} diamantes",
  "Diamonds claimed": "Diamantes recibidos",
- "Your purchase of {n} diamonds was claimed automatically. The diamonds are already in your account.": "Tu compra de {n} diamantes se recibió automáticamente. Los diamantes ya están en tu cuenta."
+ "Your purchase of {n} diamonds was claimed automatically. The diamonds are already in your account.": "Tu compra de {n} diamantes se recibió automáticamente. Los diamantes ya están en tu cuenta.",
+ "New! You can now change the look of your Home with skins. Let me show you.": "¡Novedad! Ahora puedes cambiar el aspecto de tu Inicio con skins. Te muestro.",
+ "Tap your profile picture.": "Toca tu foto de perfil.",
+ "Tap Home to edit your Home.": "Toca Home para editar tu Inicio.",
+ "Pick the Cotton candy skin.": "Elige la skin Cotton candy.",
+ "Tap Save to equip it.": "Toca Guardar para equiparla.",
+ "Done! Switch skins here anytime.": "¡Listo! Cambia de skin aquí cuando quieras."
 }

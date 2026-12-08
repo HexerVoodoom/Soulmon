@@ -56,7 +56,7 @@ import { AreaTopBar } from './components/nav/AreaTopBar';
 import { ProfileAvatarButton } from './components/perfil/ProfileAvatarButton';
 import { readyFor } from './utils/presentationQueue';
 import { markCoachSeen } from './utils/coachSeen';
-import { HOME_COACH_KEY, ensureMeetTask, homeCoachEvent, homeCoachNext, isMeetTask, meetTask, shouldStartHomeCoach, startHomeCoach, type HomeCoachEvent, type HomeCoachState } from './utils/homeCoach';
+import { HOME_COACH_KEY, SKIN_COACH_KEY, ensureMeetTask, homeCoachEvent, homeCoachNext, isMeetTask, meetTask, shouldStartHomeCoach, shouldStartSkinCoach, startHomeCoach, type HomeCoachEvent, type HomeCoachState } from './utils/homeCoach';
 import { evolutionStatsDelta, type EvoStatsDelta } from './utils/evolutionStatsDelta';
 import {
   type ViewType, type AreaId, buildingDestination, buildingLot, areaOf, menuPageOf, viewBack, areaView, areaLabel, menuPageLabel,
@@ -624,6 +624,7 @@ const EvolvingNoticeModal = lazy(() => import('./components/play/EvolvingNoticeM
 const EvoRecapModal = lazy(() => import('./components/EvoRecapModal').then(m => ({ default: m.EvoRecapModal })));
 const DailyReportModal = lazy(() => import('./components/DailyReportModal').then(m => ({ default: m.DailyReportModal })));
 const WelcomeTour = lazy(() => import('./components/WelcomeTour').then(m => ({ default: m.WelcomeTour })));
+const SkinCoach = lazy(() => import('./components/coach/SkinCoach').then(m => ({ default: m.SkinCoach })));
 const HomeCoach = lazy(() => import('./components/coach/HomeCoach').then(m => ({ default: m.HomeCoach })));
 const MapTutorial = lazy(() => import('./components/MapTutorial').then(m => ({ default: m.MapTutorial })));
 const AreaIntro = lazy(() => import('./components/AreaIntro').then(m => ({ default: m.AreaIntro })));
@@ -2690,6 +2691,10 @@ export default function App() {
     setCoach(startHomeCoach());
   }, [coachElegivel, language, setGameState]);
   const encerrarCoach = useCallback(() => setCoach(null), []);
+  /* TUTORIAL DA SKIN DA HOME (D-73): UMA vez, depois do dia do onboarding, para quem tem a Rosa e ainda não a usa. "Visto" ao MOSTRAR. */
+  const [skinCoachAberto, setSkinCoachAberto] = useState(false);
+  const skinCoachElegivel = HOME_SKINS_ATIVAS && !demo && hasCompletedOnboarding && hasCompletedTutorial && !showIntro && currentView === 'home' && !bbNoCristal
+    && shouldStartSkinCoach({ coachSeen: gameState.coachSeen, firstDayIsToday: primeiroDiaAtivo, temRosa: homeSkinsDoJogador(gameState).has('rosa'), skinAtual: homeSkinAplicada(gameState)?.id });
   /* PESQUISA DA VESCA (01/12/2026, dono): abre sozinha UMA vez, só beta (o servidor decide), depois da abertura e do cristal, na Home. */
   const surveyAutoPronto = useVescaSurveyAuto(!demo && hasCompletedOnboarding && hasCompletedTutorial && !primeiroDiaAtivo
     && toasterMontado && !showIntro && !bbNoCristal && !chocarAberto
@@ -2727,6 +2732,7 @@ export default function App() {
     ready: readyFor(demo || !hasCompletedOnboarding, {
       welcomeTour: welcomeTourOpen,
       homeCoach: coach !== null || coachElegivel, // pronto no MESMO render: um popup (ex.: Fundador) não entra na frente
+      skinCoach: skinCoachAberto || skinCoachElegivel,
       triage: Boolean(triageTasks),
       valorFeito: valorFeito !== null,
       diaAtipico: atipicoAberto,
@@ -2797,6 +2803,9 @@ export default function App() {
       } else if (id === 'homeCoach') {
         // "visto" ao MOSTRAR (`coachSeen`): visto, pulado ou interrompido nunca volta
         setGameState(prev => markCoachSeen(prev, HOME_COACH_KEY));
+      } else if (id === 'skinCoach') {
+        setSkinCoachAberto(true);
+        setGameState(prev => markCoachSeen(prev, SKIN_COACH_KEY));
       } else if (id === 'mapTutorial') {
         setMapTutorialShown(true);
         setGameState(prev => (prev.mapTutorialSeen === true ? prev : { ...prev, mapTutorialSeen: true }));
@@ -2834,6 +2843,7 @@ export default function App() {
       switch (id) {
         case 'welcomeTour': handleWelcomeTourDone(); break;
         case 'homeCoach': encerrarCoach(); break;
+        case 'skinCoach': setSkinCoachAberto(false); break;
         case 'triage': setTriageTasks(null); break;
         case 'valorFeito': setValorFeito(null); break;
         case 'diaAtipico': fecharAtipico(); break;
@@ -10782,6 +10792,11 @@ export default function App() {
               setCoach(s => homeCoachNext(s, de));
             }}
           />
+        </PresentationSlot>
+      )}
+      {interstitial === 'skinCoach' && skinCoachAberto && (
+        <PresentationSlot id="skinCoach" onFail={() => { setSkinCoachAberto(false); presentation.fail('skinCoach'); }} fallback={null}>
+          <SkinCoach language={language} onFim={() => setSkinCoachAberto(false)} />
         </PresentationSlot>
       )}
       {interstitial === 'vescaSurvey' && surveyAutoOpen && (

@@ -2282,5 +2282,11 @@
  "Congratulations, you unlocked the item": "Поздравляем, вы открыли предмет",
  "+{n} diamonds": "+{n} алмазов",
  "Diamonds claimed": "Алмазы получены",
- "Your purchase of {n} diamonds was claimed automatically. The diamonds are already in your account.": "Ваша покупка ({n} алмазов) получена автоматически. Алмазы уже на вашем счёте."
+ "Your purchase of {n} diamonds was claimed automatically. The diamonds are already in your account.": "Ваша покупка ({n} алмазов) получена автоматически. Алмазы уже на вашем счёте.",
+ "New! You can now change the look of your Home with skins. Let me show you.": "Новинка! Теперь можно менять вид Дома с помощью скинов. Сейчас покажу.",
+ "Tap your profile picture.": "Нажмите на фото профиля.",
+ "Tap Home to edit your Home.": "Нажмите Home, чтобы изменить Дом.",
+ "Pick the Cotton candy skin.": "Выберите скин «Cotton candy».",
+ "Tap Save to equip it.": "Нажмите «Сохранить», чтобы применить.",
+ "Done! Switch skins here anytime.": "Готово! Менять скин можно здесь в любой момент."
 }

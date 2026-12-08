@@ -2282,5 +2282,11 @@
  "Congratulations, you unlocked the item": "恭喜，您解锁了该物品",
  "+{n} diamonds": "+{n} 钻石",
  "Diamonds claimed": "钻石已领取",
- "Your purchase of {n} diamonds was claimed automatically. The diamonds are already in your account.": "您购买的 {n} 钻石 已自动领取。钻石已在您的账户中。"
+ "Your purchase of {n} diamonds was claimed automatically. The diamonds are already in your account.": "您购买的 {n} 钻石 已自动领取。钻石已在您的账户中。",
+ "New! You can now change the look of your Home with skins. Let me show you.": "新功能!现在可以用皮肤改变主页的外观了。我来演示一下。",
+ "Tap your profile picture.": "点击你的头像。",
+ "Tap Home to edit your Home.": "点击 Home 来编辑你的主页。",
+ "Pick the Cotton candy skin.": "选择“Cotton candy”皮肤。",
+ "Tap Save to equip it.": "点击“保存”来装备。",
+ "Done! Switch skins here anytime.": "完成!随时可以在这里更换皮肤。"
 }

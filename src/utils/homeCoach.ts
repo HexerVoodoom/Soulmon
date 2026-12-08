@@ -12,6 +12,8 @@ import type { Task } from '../contexts/GameStateContext';
 import { hasSeenCoach } from './coachSeen';
 
 export const HOME_COACH_KEY = 'home:ambra';
+/** O tutorial da skin da Home (`components/coach/SkinCoach`), uma vez para quem já passou do onboarding. */
+export const SKIN_COACH_KEY = 'home:skin';
 
 export const HOME_COACH_STEPS = ['task', 'folder', 'feed', 'energy', 'shower', 'plus', 'later', 'avatar', 'help', 'welcome'] as const;
 export type HomeCoachStep = (typeof HOME_COACH_STEPS)[number];
@@ -40,6 +42,11 @@ export function shouldStartHomeCoach(p: {
   completedSomething: boolean;
 }): boolean {
   return p.firstDayIsToday && !p.completedSomething && !hasSeenCoach(p.coachSeen, HOME_COACH_KEY);
+}
+
+/** Só fora do dia do onboarding, com a Rosa na mão e sem ela equipada, e nunca depois de visto. */
+export function shouldStartSkinCoach(p: { coachSeen: readonly string[] | undefined; firstDayIsToday: boolean; temRosa: boolean; skinAtual: string | undefined }): boolean {
+  return !p.firstDayIsToday && p.temRosa && p.skinAtual !== 'rosa' && !hasSeenCoach(p.coachSeen, SKIN_COACH_KEY);
 }
 
 export const MEET_TASK_NAME = { en: 'Get to know your Soulmon', pt: 'Conheça seu Soulmon' } as const;
