@@ -417,6 +417,9 @@ const COLETE: Record<string, Record<string, [string, string][]>> = {
     <img class="rodape-logo" src={b('/marca/logo-160.webp')} srcset={`${b('/marca/logo-160.webp')} 1x, ${b('/marca/logo-320.webp')} 2x`} width="64" height="48" alt="" loading="lazy" />
     <p>{t.rodape.nota}</p>
     <ul>
+      {PLAY_PUBLICA && PLAY_ABERTA && <li><a href={PLAY_URL} target="_blank" rel="noopener noreferrer" data-sa="d-rodape-play">Google Play</a></li>}
+      <li><a href="https://www.youtube.com/@Soulmon-n5g" target="_blank" rel="noopener noreferrer" data-sa="d-rodape-yt">YouTube</a></li>
+      <li><a href="https://www.instagram.com/soulmon.game/" target="_blank" rel="noopener noreferrer" data-sa="d-rodape-ig">Instagram</a></li>
       {PLAY_PUBLICA && <li><a href={lang === 'pt' ? b('/press/') : b('/en/press/')}>{lang === 'pt' ? 'Imprensa' : 'Press'}</a></li>}
       <li><a href={t.priv}>{t.rodape.priv}</a></li>
       <li><a href={TERMOS} rel="noopener">{t.rodape.termos}</a></li>

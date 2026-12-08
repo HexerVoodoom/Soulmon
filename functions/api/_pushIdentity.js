@@ -83,7 +83,8 @@ export function lembreteDeInscricao(v) {
   const { s, tz } = v;
   if (!Number.isInteger(s) || s < 0 || s > 1439) return undefined;
   if (!Number.isInteger(tz) || tz < -720 || tz > 840 || tz % 15 !== 0) return undefined;
-  return { s, tz };
+  // D-34: `a` = dia local em que o dia atípico está disponível (o worker troca a copy só nesse dia).
+  return { s, tz, ...(typeof v.a === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v.a) ? { a: v.a } : {}) };
 }
 
 /**

@@ -1,7 +1,10 @@
 # Publicar o site do beta: passo a passo
 
 URL final: https://soulmon.pages.dev/ (inglês: https://soulmon.pages.dev/en/). Desde 01/12/2026 o site mora na raiz; /beta/* redireciona (onde este guia citar /beta, leia a raiz).
-Projeto Pages `soulmon`: criado, vazio. Banco D1 `soulmon-beta`: criado, migrações 0001 e 0002 aplicadas (id em `site-beta/wrangler.jsonc`). Nada foi publicado ainda.
+
+Estado 08/12/2026 (D-58): `PLAY_ABERTA = true` em `site-beta/src/lib/fase.ts`; todos os botões de acesso antecipado abrem https://play.google.com/store/apps/details?id=com.soulmon. Rodapé leva Google Play, YouTube (@Soulmon-n5g) e Instagram (@soulmon.game). Publicado no ar em 08/12.
+
+Projeto Pages `soulmon`: no ar. Banco D1 `soulmon-beta`: criado, migrações 0001 e 0002 aplicadas (id em `site-beta/wrangler.jsonc`).
 
 Regra: **só publicar com aval da sessão operacional.** Todos os comandos rodam no PowerShell, dentro de `E:\Projetos\soulmon-site-beta\site-beta`. Um comando por bloco: copie, cole, aperte Enter, espere terminar, só então o próximo.
 
@@ -142,11 +145,11 @@ Esperado: termina sem erro e a pasta `dist` fica criada. Use as duas linhas na m
 npx wrangler pages deploy dist --project-name soulmon --branch main
 ```
 
-Esperado no fim: `Deployment complete! Take a peek over at https://<código>.soulmon.pages.dev`. Em 1 a 2 minutos o dono vê no navegador: **https://soulmon.pages.dev/beta/**. Aviso de "commit sujo" não é erro. "Project not found": confira o nome `soulmon` e o login.
+Esperado no fim: `Deployment complete! Take a peek over at https://<código>.soulmon.pages.dev`. Em 1 a 2 minutos o dono vê no navegador: **https://soulmon.pages.dev/**. Aviso de "commit sujo" não é erro. "Project not found": confira o nome `soulmon` e o login.
 
 ## Parte 4. Conferência pós-deploy
 
-1. Abra https://soulmon.pages.dev/beta/ e https://soulmon.pages.dev/beta/en/: carregam, o formulário aparece e a página de privacidade abre.
+1. Abra https://soulmon.pages.dev/ e https://soulmon.pages.dev/en/: carregam, o formulário aparece e a página de privacidade abre.
 2. Cadastre o **seu próprio e-mail**. Esperado: mensagem de sucesso.
 3. Em alguns minutos deve chegar "Nova inscricao no beta" em soulmon.revisor@gmail.com (o aviso não traz o e-mail do inscrito). Veja o spam. Se não chegar, confira `RESEND_API_KEY` e `NOTIFICAR_PARA` e avise a squad.
 4. Defina o HASH_SALT nesta janela (valor guardado na Parte 2.3):
@@ -281,9 +284,9 @@ npm run db:local
 $env:PUBLIC_TURNSTILE_SITEKEY = "1x00000000000000000000AA"; npm run preview
 ```
 
-Fica em http://localhost:8799/beta/. `.dev.vars` local (fora do git): `TURNSTILE_SECRET=1x0000000000000000000000000000000AA`, `TURNSTILE_HOST=example.com`, `ORIGENS=http://localhost:8799`, `HASH_SALT` qualquer. Se o localhost mostrar o app em vez do site, é service worker antigo nessa porta: remova-o no navegador.
+Fica em http://localhost:8799/. `.dev.vars` local (fora do git): `TURNSTILE_SECRET=1x0000000000000000000000000000000AA`, `TURNSTILE_HOST=example.com`, `ORIGENS=http://localhost:8799`, `HASH_SALT` qualquer. Se o localhost mostrar o app em vez do site, é service worker antigo nessa porta: remova-o no navegador.
 
 
 ## Prévia já publicada (08/11/2026)
 
-A pedido do dono, foi publicada uma prévia (ramo `previa`, noindex, build sem sitekey, formulário sem cadastro): https://previa.soulmon.pages.dev/beta/ (EN em /beta/en/). Para atualizar a prévia: `npx wrangler pages deploy dist --project-name soulmon --branch previa`. A produção (`--branch main`) continua vazia até as chaves reais.
+A pedido do dono, foi publicada uma prévia (ramo `previa`, noindex, build sem sitekey, formulário sem cadastro): https://previa.soulmon.pages.dev/ (EN em /en/). Para atualizar a prévia: `npx wrangler pages deploy dist --project-name soulmon --branch previa`. A produção (`--branch main`) está no ar desde 01/12.
