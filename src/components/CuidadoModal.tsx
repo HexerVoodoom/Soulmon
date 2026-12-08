@@ -35,13 +35,13 @@ export function CuidadoModal({ modo, nick, petName, petArt, language, checkboxMu
           <button type="button" data-cuidado-sim onClick={() => setPasso('escolha')} style={{ ...sm2Button('primary'), flex: 1 }}>{tx('Sim', 'Yes')}</button>
           <button type="button" data-cuidado-nao onClick={() => setPasso('nao')} style={{ ...sm2Button('outline'), flex: 1 }}>{tx('Não', 'No')}</button>
         </div>
-        <p data-cuidado-crise style={{ ...sm2Hint, margin: '8px 0 0', fontSize: 11 }}>{crisisLineText(idiomaSeguranca(language))}</p>
+        <p data-cuidado-crise style={{ ...sm2Hint, margin: '8px 0 0', fontSize: 12 }}>{crisisLineText(idiomaSeguranca(language))}</p>
       </>} />
   );
   if (passo === 'escolha') return (
     <NpcSequence key="e" lines={linha(cuidadoSim())} language={language} closeOnTap={false} onFinish={onClose}
       action={<>
-        <div role="group" style={{ display: 'grid', gap: 6 }}>
+        <div role="group" aria-label={cuidadoSim()} style={{ display: 'grid', gap: 6 }}>
           {CUIDADO_KINDS.map(k => (
             <label key={k} style={{ display: 'flex', alignItems: 'center', gap: 8, minHeight: 44, cursor: 'pointer' }}>
               <input type="checkbox" data-cuidado-kind={k} checked={escolha.includes(k)}
@@ -55,7 +55,7 @@ export function CuidadoModal({ modo, nick, petName, petArt, language, checkboxMu
       </>} />
   );
   if (passo === 'nao') return (
-    <NpcSequence key="n" lines={linha(cuidadoNao())} language={language} closeOnTap={false} onFinish={() => onNao(false)}
+    <NpcSequence key="n" lines={linha(cuidadoNao())} language={language} closeOnTap={false} onFinish={() => onNao(mudo)}
       action={<>
         {checkboxMudo && (
           <label style={{ display: 'flex', alignItems: 'center', gap: 8, minHeight: 44, cursor: 'pointer' }}>
@@ -64,6 +64,7 @@ export function CuidadoModal({ modo, nick, petName, petArt, language, checkboxMu
           </label>
         )}
         {ok(() => onNao(mudo))}
+        <p data-cuidado-crise style={{ ...sm2Hint, margin: '8px 0 0', fontSize: 12 }}>{crisisLineText(idiomaSeguranca(language))}</p>
       </>} />
   );
   return <NpcSequence key="o" lines={linha(cuidadoOrgulho())} language={language} closeOnTap={false} onFinish={onClose} action={ok(onClose)} />;
