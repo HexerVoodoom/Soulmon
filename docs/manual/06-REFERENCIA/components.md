@@ -2674,6 +2674,8 @@ O AVISO do Papus (NPC 440) no modal padrão `NpcSequence`, item `messenger` da f
 
 A carta aberta: modal próprio no molde dos modais de NPC (`AreaSheet`: Papus por fora, ✕, Esc, voltar do Android, foco preso e devolvido), por cima da caixa (z 111; a confirmação `ModalSheet` fica acima). Moldura própria do correio (`AreaSheet moldura="correio"`, `.sm2-moldura-modal--correio`: borda de envelope aéreo, etiqueta no título, lacre no ✕, carimbo; vale para a caixa e a carta, e só para elas; lista = envelopes `.sm2-correio-envelope`). Miolo `.sm2-carta` (papel, aba e lacre em CSS + ícones `carta-correio` e `recompensa-pergaminho`); rodapé fixo com a ação principal em `BotaoEspecial` e a outra em `CtaTextButton` embaixo. Só apresenta: as ações vêm do `MailboxSheet`. **Chamado por:** `MailboxSheet.tsx`. **Régua:** `LetterModal.render.test.tsx`.
 
+**Delta 08/12/2026 (D-52):** `CARTA_NPC_ART` ganha `lilia` (`npc-n-musa.png`, a Lilia do Grove), para a carta `guild-grove` de crescimento da árvore do clã.
+
 ### `src/components/MailboxSheet.tsx`
 **Sync 16/11/2026 (`b0c1e59c..6b7773143`):** props novas `onAnswerInvite(m, decline)` (aceitar/recusar convite de amizade ou de clã: `accepted`/`declined`/`gone`) e `onJoinGuild(m)` ("Entrar no clã" na carta do clã); `deletableRead` não apaga convite (§389); a imagem do NPC (Papus/Hexsmith) e a carta tutorial do widget (`CartaTutorialWidget`).
 

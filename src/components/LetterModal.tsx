@@ -4,6 +4,7 @@ import { AreaSheet } from './nav/AreaSheet';
 import { CartaTutorialWidget } from './CartaTutorialWidget';
 import { NPC_MENSAGEIRO_ART } from '../assets/soulmon/npcs';
 import npcHexsmith from '../assets/soulmon/npcs/npc-forja-hexsmith.png';
+import npcLilia from '../assets/soulmon/npcs/npc-n-musa.png';
 import { CARTA_ART } from '../assets/soulmon/icones-ui/carta';
 import pergaminhoArt from '../assets/soulmon/icones-ui/interacao/recompensa-pergaminho.png';
 import { hasPendingReward, isFriendInvite, isGuildInvite, isGuildWar, mailBody, mailTitle, rewardText, type MailItem } from '../utils/mensageiro';
@@ -11,7 +12,7 @@ import type { Language } from '../utils/i18n';
 import '../styles/lazy/LetterModal.css';
 import { tx } from '../utils/i18n';
 
-const CARTA_NPC_ART = { mensageiro: NPC_MENSAGEIRO_ART, hexsmith: npcHexsmith } as const;
+const CARTA_NPC_ART = { mensageiro: NPC_MENSAGEIRO_ART, hexsmith: npcHexsmith, lilia: npcLilia } as const;
 
 /**
  * A CARTA ABERTA: modal próprio no MESMO molde dos modais de NPC (`AreaSheet`: Papus grande por fora, ✕, Esc, voltar do Android,
