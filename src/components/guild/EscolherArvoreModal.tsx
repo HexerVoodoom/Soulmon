@@ -5,6 +5,7 @@
 import { useState } from 'react';
 import { ModalSheet, sm2Button, sm2Hint, sm2Text } from '../form/FormKit';
 import { NpcSpeech } from '../nav/NpcSpeech';
+import { escolhaCardStyle } from '../ui/EscolhaLinha';
 import { LOT_NPC_ART } from '../../assets/soulmon/npcs';
 import { ARVORE_SRC } from '../../assets/bosque';
 import { FRUIT_ART } from '../../utils/frutaArt';
@@ -22,12 +23,14 @@ const decorNome = (sp: PlantSpecies, isPt: boolean) => {
   return it ? (isPt ? it.namePt : it.nameEn) : '';
 };
 
-export function EscolherArvoreModal({ open, language, t, daEstacao, ocupado, onClose, onPlantar }: {
+export function EscolherArvoreModal({ open, language, t, daEstacao, ocupado, erro, onClose, onPlantar }: {
   open: boolean;
   language: Language;
   t: ClaT;
   daEstacao: PlantSpecies;
   ocupado: boolean;
+  /** Falhou o plantio (rede ou 409): o modal fica aberto com a escolha. */
+  erro?: boolean;
   onClose: () => void;
   onPlantar: (sp: PlantSpecies) => void;
 }) {
@@ -41,7 +44,7 @@ export function EscolherArvoreModal({ open, language, t, daEstacao, ocupado, onC
           <button type="button" data-escolher-arvore-plantar disabled={ocupado} aria-busy={ocupado ? true : undefined} onClick={() => onPlantar(escolha)} style={{ ...sm2Button('primary', ocupado, 'md', { wide: true }), width: '100%' }}>
             {tx('Plantar', 'Plant')} {t(`guild.plantio.especie.${escolha}` as GuildKey)}
           </button>
-          <button type="button" data-escolher-arvore-cancelar onClick={onClose} style={{ ...sm2Button('ghost', false, 'sm', { wide: true }), width: '100%' }}>
+          <button type="button" data-escolher-arvore-cancelar disabled={ocupado} onClick={onClose} style={{ ...sm2Button('ghost', ocupado, 'sm', { wide: true }), width: '100%' }}>
             {tx('Agora não', 'Not now')}
           </button>
         </div>
@@ -50,23 +53,23 @@ export function EscolherArvoreModal({ open, language, t, daEstacao, ocupado, onC
         <img src={LOT_NPC_ART['hall:grove']} alt="" width={64} height={64} draggable={false} style={{ width: 64, height: 64, objectFit: 'contain' }} />
         <NpcSpeech name="Lilia" line={tx('Qualquer árvore cresce em qualquer estação. Escolham a que o clã quer cuidar.', 'Any tree grows in any season. Pick the one the clan wants to tend.')} speakerKey="hall:grove:plantar" />
       </div>
+      {erro && <p role="alert" className="sm2-lib-alert" data-escolher-arvore-erro>{t('guild.cla.erro')}</p>}
       <div role="radiogroup" aria-label={tx('Árvores', 'Trees')} style={{ display: 'grid', gap: 8 }}>
         {PLANT_SPECIES.map(sp => {
           const sel = sp === escolha;
           const estacao = ESTACAO_DA_ESPECIE[sp];
           return (
-            <button key={sp} type="button" role="radio" aria-checked={sel} data-escolher-arvore={sp} onClick={() => setEscolha(sp)}
-              style={{ display: 'grid', gridTemplateColumns: '64px 1fr 40px', alignItems: 'center', gap: 10, minHeight: 72, padding: 8, textAlign: 'left',
-                borderRadius: 12, cursor: 'pointer', background: sel ? 'var(--sm2-surface-2, rgba(110,255,251,0.12))' : 'transparent',
-                border: `2px solid ${sel ? 'var(--sm2-primary, #6EFFFB)' : 'var(--sm2-line, rgba(255,255,255,0.15))'}` }}>
+            <button key={sp} type="button" role="radio" aria-checked={sel} disabled={ocupado} data-escolher-arvore={sp} onClick={() => setEscolha(sp)}
+              style={{ ...escolhaCardStyle, display: 'grid', gridTemplateColumns: '64px 1fr 40px', alignItems: 'center', gap: 8, textAlign: 'left', cursor: 'pointer',
+                ...(sel ? { background: 'var(--sm2-primary-soft)', borderColor: 'var(--sm2-primary-ink)' } : {}) }}>
               <img src={ARVORE_SRC[estacao][3]} alt="" width={64} height={64} draggable={false} style={{ width: 64, height: 64, objectFit: 'contain' }} />
               <span style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
                 <strong style={{ ...sm2Text, fontWeight: 700 }}>{t(`guild.plantio.especie.${sp}` as GuildKey)}</strong>
                 <span style={{ ...sm2Hint, margin: 0 }}>
-                  {t(`guild.plantio.estacao.${estacao}` as GuildKey)}{sp === daEstacao ? ` · ${tx('desta estação', 'this season')}` : ''}
+                  {tx('Árvore de', 'Tree of')} {t(`guild.plantio.estacao.${estacao}` as GuildKey).toLowerCase()}{sp === daEstacao ? ` · ${tx('desta estação', 'this season')}` : ''}
                 </span>
                 <span style={{ ...sm2Hint, margin: 0 }} data-escolher-arvore-efeito>
-                  {isPt ? `Fruto: Bits + ${decorNome(sp, true)}, toda semana` : `Fruit: Bits + ${decorNome(sp, false)}, every week`}
+                  {tx('Madura, dá 1 fruto por semana: Bits + {d}', 'Once grown, 1 fruit a week: Bits + {d}').replace('{d}', decorNome(sp, isPt))}
                 </span>
               </span>
               <img src={FRUIT_ART[sp]} alt={tx('Fruto', 'Fruit')} width={40} height={40} draggable={false} style={{ width: 40, height: 40, objectFit: 'contain' }} />

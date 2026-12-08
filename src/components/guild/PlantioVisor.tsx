@@ -164,10 +164,11 @@ export function SalaPlantio({ saveId, language, t, tz, reducedMotion, onReward, 
   const fazer = async (acao: PlantioAction, especie?: PlantSpecies) => {
     if (acao === 'claRegar') iniciarChuva();
     const r = await agir(() => actPlantio(acao, saveId, tz, especie));
-    if (!r) return;
+    if (!r) return false;
     if (r.plantio) setView(r.plantio);
     if (r.fruit) onReward(r.fruit.receipt, fruitRewards(r.fruit.id, r.fruit.bits));
     onAnnounce(t(ACOES_OK[acao]));
+    return true;
   };
 
   const gs = useGameStateOptional()?.gameState;
@@ -205,8 +206,8 @@ export function SalaPlantio({ saveId, language, t, tz, reducedMotion, onReward, 
         </>
       )}
       {v && escolhendo && (
-        <EscolherArvoreModal open language={language} t={t} daEstacao={v.species} ocupado={ocupado} onClose={() => setEscolhendo(false)}
-          onPlantar={sp => { void fazer('claPlantar', sp).then(() => setEscolhendo(false)); }} />
+        <EscolherArvoreModal open language={language} t={t} daEstacao={v.seasonSpecies ?? v.species} erro={erro} ocupado={ocupado} onClose={() => setEscolhendo(false)}
+          onPlantar={sp => { void fazer('claPlantar', sp).then(ok => { if (ok) setEscolhendo(false); }); }} />
       )}
       {v && (
         <>

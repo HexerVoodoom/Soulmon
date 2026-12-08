@@ -102,6 +102,8 @@ export type PlantSeason = (typeof PLANT_SEASONS)[number];
 export interface PlantioView {
   season: PlantSeason;
   species: PlantSpecies;
+  /** D-53: a espécie da estação ATUAL (pré-escolha do modal da Lilia); `species` descreve a planta. */
+  seasonSpecies?: PlantSpecies;
   planted: boolean;
   canPlant: boolean;
   /** O botão de plantar melhora uma árvore desta estação que já completou. */
@@ -146,6 +148,7 @@ export function sanitizePlantio(raw: unknown): PlantioView | null {
   const mine = obj(r.mine);
   return {
     season, species,
+    ...((PLANT_SPECIES as readonly unknown[]).includes(r.seasonSpecies) ? { seasonSpecies: r.seasonSpecies as PlantSpecies } : {}),
     planted: r.planted === true,
     canPlant: r.canPlant === true,
     upgrade: r.upgrade === true,
