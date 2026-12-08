@@ -26,10 +26,9 @@
   --hs-mais-cor: var(--hs-accent); /* o "+" é texto: a arte da Cobre já o traz */
 }
 /* ROSA (D-73b/D-73c, dono 07/12/2026: a skin PODE reposicionar; referência gratis-rosa-fofinha.png). Medidores e cuidados SAEM da cena
-   para uma faixa logo abaixo, a cena é a cerejeira (sobrepõe o cenário do jogador só com a Rosa), a missão do dia vira pílula com o "+" ao
+   para uma faixa logo abaixo, a cena tem o MESMO tamanho e posição da Padrão (D-79) e mostra o fundo equipado (D-83), a missão do dia vira pílula com o "+" ao
    lado, cada seção da lista vira um painel com aba de laço/coração. As molduras são CSS (bordas e brilho), não as peças pintadas. */
 :root[data-home-skin="rosa"] {
-  --sm3-cena-h: 172px;
   --hs-moldura-topo: none; --hs-moldura-base: none; --hs-medalhao: none; --hs-placa: none; --hs-cena-moldura: none; --hs-painel-stats: none;
   --hs-lista-painel: none; --hs-aba: none; --hs-barra-comando: none; --hs-btn-mais: none;
   --hs-btn-mapa: none; --hs-btn-carta: none; --hs-btn-missao: none; --hs-btn-missao-vazio: none;
@@ -59,13 +58,11 @@
 :root[data-home-skin="rosa"] :is(.sm2-corner-link [data-corner-map-icon], [data-mail-link] [data-mail-icon], [data-missions-link]:not([data-missions-row="0"]) > span) {
   box-sizing: border-box; border: 2px solid var(--rosa-borda-escura); border-radius: 10px; background: var(--rosa-pessego) !important; box-shadow: var(--rosa-sombra), inset 0 1px 0 #fff;
 }
-/* Cena: cerejeira clara numa moldura arredondada branca com brilho rosa; sem o pé esmaecido (a moldura fecha a cena). */
+/* Cena: mesma caixa da Padrão (D-79) e o fundo que o jogador equipou (D-83); só a moldura arredondada branca com brilho rosa é da Rosa. */
 :root[data-home-skin="rosa"] .sm3-home-sticky { padding-bottom: 50px; }
 :root[data-home-skin="rosa"] .sm3-home-sticky .sm3-cena { overflow: visible; }
-:root[data-home-skin="rosa"] .sm3-cena .sm3-cena-viewport { clip-path: inset(0 6px round 18px); }
-:root[data-home-skin="rosa"] .sm3-cena::after { inset: 0 6px; border: 2px solid var(--rosa-borda-media); border-radius: 18px; border-image: none; box-shadow: inset 0 0 0 3px #fff, 0 0 0 1.5px #fff, 0 4px 14px rgba(224, 69, 123, .28); }
-:root[data-home-skin="rosa"] [data-cena-arte] { background-image: url('../../assets/backgrounds/bg-cerejeira-bosque-de-cerejeiras.webp') !important; top: 0 !important; bottom: 0 !important; height: auto !important; background-size: auto 128% !important; background-position: 12% 0 !important; -webkit-mask-image: none !important; mask-image: none !important; }
-:root[data-home-skin="rosa"] .sm3-cena[data-cena-pintada] [data-sleep-veil] { -webkit-mask-image: none; mask-image: none; }
+:root[data-home-skin="rosa"] .sm3-cena .sm3-cena-viewport { clip-path: inset(0 round 18px); }
+:root[data-home-skin="rosa"] .sm3-cena::after { inset: 0; border: 2px solid var(--rosa-borda-media); border-radius: 18px; border-image: none; box-shadow: inset 0 0 0 3px #fff, 0 0 0 1.5px #fff, 0 4px 14px rgba(224, 69, 123, .28); }
 /* Faixa de medidores (pílula) e cuidados (quadrados pêssego de 44 px) logo abaixo da cena. */
 :root[data-home-skin="rosa"] .sm3-home-sticky :is(.sm3-stats, .sm3-cuidar) { bottom: -47px; }
 :root[data-home-skin="rosa"] .sm3-home-sticky .sm3-stats { left: 8px; height: 36px; margin-bottom: 4px; padding: 0 6px; gap: 6px; box-sizing: border-box; border: 2px solid var(--rosa-borda-clara); border-radius: 999px; background: var(--rosa-perola); box-shadow: var(--rosa-sombra), inset 0 1px 0 #fff; }

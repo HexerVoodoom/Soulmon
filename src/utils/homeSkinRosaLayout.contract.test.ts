@@ -8,7 +8,7 @@ const regras = rosa.split('}').map(r => r.trim()).filter(r => r.includes('{'));
 describe('skin Rosa: layout da referência', () => {
   it('traz as mudanças de layout (D-73b/D-73c)', () => {
     expect(rosa).toMatch(/:is\(\.sm3-stats, \.sm3-cuidar\) \{ bottom: -47px/);
-    expect(rosa).toContain('bg-cerejeira-bosque-de-cerejeiras.webp');
+    expect(rosa).not.toMatch(/--sm3-cena-h|data-cena-arte|bg-cerejeira/); // D-79/D-83: mesma caixa da Padrão, fundo equipado
     expect(rosa).toMatch(/\.sm3-hoje-titulo \{[^}]*border-radius: 999px/);
     for (const f of ['laco', 'coracao', 'nuvem-carinha']) {
       expect(rosa).toContain(`rosa/${f}.webp`);
