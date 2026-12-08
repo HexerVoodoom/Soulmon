@@ -39,10 +39,11 @@ describe('ElementPotionSheet: lista completa', () => {
     expect(document.querySelector('[data-filter]')).toBeNull();
     expect(document.querySelector('[data-neutro-potion]')).toBeNull();
   });
-  it('06/12: o Neutro fica na seção Especial, NO TOPO, e não pede frasco', () => {
+  it('08/12 (regra 1): a seção Especial vem POR ÚLTIMO, depois de Base e dos compostos', () => {
     render(<ElementPotionSheet {...base} essences={{ agua: 100 }} inventory={{}} unlocked={['agua', 'neutro']} onCraft={() => {}} />);
     const secoes = [...document.querySelectorAll('[data-acc-section]')].map(e => e.getAttribute('data-acc-section'));
-    expect(secoes[0]).toBe('pocao-special');
+    expect(secoes[0]).toBe('pocao-base');
+    expect(secoes[secoes.length - 1]).toBe('pocao-special');
     expect(document.querySelector('[data-acc-section="pocao-special"] [data-potion-item="neutro"]')).not.toBeNull();
     expect(document.querySelector('[data-acc-section="pocao-base"] [data-potion-item="agua"]')).not.toBeNull();
   });
@@ -52,8 +53,22 @@ describe('ElementPotionSheet: lista completa', () => {
     expect(canAffordPotion({ agua: 100 }, 'agua', { soulflask: 1 })).toBe(true);
     expect(needsFlask('vapor')).toBe(false);
     expect(needsFlask('neutro')).toBe(false);
-    const ess = { ...Object.fromEntries(BASE_ELEMENT_IDS.map(id => [id, 100])), neutro: 50 };
-    expect(canAffordPotion(ess, 'neutro', {})).toBe(true);
+    const pots = Object.fromEntries(BASE_ELEMENT_IDS.map(id => [`potion:${id}`, 1]));
+    expect(canAffordPotion({ neutro: 50 }, 'neutro', pots)).toBe(true);
+  });
+  it('08/12 (regra 3): básica mostra o frasco no custo; sem frasco, Criar desabilitado e o texto diz o que falta', () => {
+    render(<ElementPotionSheet {...base} essences={{ agua: 100 }} inventory={{}} unlocked={['agua']} onCraft={() => {}} />);
+    const item = document.querySelector('[data-potion-item="agua"]')!;
+    expect(item.querySelector('[data-ing-flask]')!.textContent).toContain('Falta 1 Frasco de Alma');
+    expect(item.querySelector('[data-ing-flask]')!.textContent).toContain('0/1');
+    expect((item.querySelector('[data-potion-create]') as HTMLButtonElement).disabled).toBe(true);
+    expect(document.querySelector('[data-potion-item="vapor"] [data-ing-flask]')).toBeNull();
+  });
+  it('08/12 (regra 2): linha do Neutro diz 1 poção de cada base, sem a troca por 100 essências', () => {
+    render(<ElementPotionSheet {...base} essences={{}} inventory={{}} unlocked={['neutro']} onCraft={() => {}} />);
+    const txt = document.querySelector('[data-ing-neutro-bases]')!.textContent!;
+    expect(txt).toContain('1 poção de cada elemento base');
+    expect(txt).not.toMatch(/100|essências ou/);
   });
   it('composta: lista a poção de cada base e as essências dela', () => {
     const l = potionListFor({ terra: 100, agua: 100, pantano: 50 }, { 'potion:terra': 1, 'potion:agua': 1, soulflask: 1 }, [], ['pantano']).filter(r => r.potions.length > 0);
