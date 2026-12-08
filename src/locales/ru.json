@@ -2285,5 +2285,15 @@
  "To evolve further, you need this equipment.": "Чтобы развиваться дальше, тебе нужно это снаряжение.",
  "Equip Soul Link": "Надеть Soul Link",
  "Already bought: restore purchase": "Уже купил: восстановить покупку",
- "A new version is available": "Доступна новая версия"
+ "A new version is available": "Доступна новая версия",
+ "Refer a friend": "Пригласи друга",
+ "Copy code": "Скопировать код",
+ "Share invite": "Поделиться приглашением",
+ "Code copied": "Код скопирован",
+ "Copy the code manually": "Скопируй код вручную",
+ "Invite copied": "Приглашение скопировано",
+ "Come raise a Soulmon with me! Join with my code {c} and get a 1-week Glitchtama. {u}": "Расти Soulmon вместе со мной! Войди с моим кодом {c} и получи Glitchtama на 1 неделю. {u}",
+ "100 Bits for each friend who joins with it. {n} referred: Golden Glitchtama earned.": "100 Bits за каждого друга, который войдёт с ним. Приглашено: {n}. Golden Glitchtama получен.",
+ "100 Bits for each friend who joins with it. {n}/{m} for a Golden Glitchtama.": "100 Bits за каждого друга, который войдёт с ним. {n}/{m} до Golden Glitchtama.",
+ "Could not load your referral code.": "Не удалось загрузить код приглашения."
 }

@@ -2285,5 +2285,15 @@
  "To evolve further, you need this equipment.": "要繼續進化，你需要這件裝備。",
  "Equip Soul Link": "裝備 Soul Link",
  "Already bought: restore purchase": "已購買：恢復購買",
- "A new version is available": "有新版本可用"
+ "A new version is available": "有新版本可用",
+ "Refer a friend": "邀請好友",
+ "Copy code": "複製邀請碼",
+ "Share invite": "分享邀請",
+ "Code copied": "已複製邀請碼",
+ "Copy the code manually": "請手動複製邀請碼",
+ "Invite copied": "已複製邀請",
+ "Come raise a Soulmon with me! Join with my code {c} and get a 1-week Glitchtama. {u}": "和我一起養 Soulmon 吧！用我的邀請碼 {c} 加入，即可獲得 1 週的 Glitchtama。{u}",
+ "100 Bits for each friend who joins with it. {n} referred: Golden Glitchtama earned.": "每位用此碼加入的好友得 100 Bits。已邀請 {n} 人：已獲得 Golden Glitchtama。",
+ "100 Bits for each friend who joins with it. {n}/{m} for a Golden Glitchtama.": "每位用此碼加入的好友得 100 Bits。{n}/{m} 可得 Golden Glitchtama。",
+ "Could not load your referral code.": "無法載入你的邀請碼。"
 }

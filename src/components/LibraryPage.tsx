@@ -575,7 +575,7 @@ export function LibraryPage({ saveId, friends, canGiftToday = false, onFriendsCh
         </div>
       )}
       {tab === 'friends' && addMsg && <p role="status" className="sm2-lib-s" data-friend-add-msg style={{ margin: 0 }}>{addMsg}</p>}
-      {tab === 'friends' && <IndicacaoCodigo saveId={saveId} isPt={isPt} />}
+      {tab === 'friends' && <IndicacaoCodigo saveId={saveId} />}
 
       {/* ── Convites recebidos (§242): a amizade só nasce quando a pessoa aceita ── */}
       {tab === 'friends' && social && social.incoming.length > 0 && (

@@ -2287,5 +2287,15 @@
  "To evolve further, you need this equipment.": "Para evolucionar más, necesitas este equipo.",
  "Equip Soul Link": "Equipar Soul Link",
  "Already bought: restore purchase": "Ya compré: restaurar compra",
- "A new version is available": "Hay una nueva versión disponible"
+ "A new version is available": "Hay una nueva versión disponible",
+ "Refer a friend": "Invita a un amigo",
+ "Copy code": "Copiar código",
+ "Share invite": "Compartir invitación",
+ "Code copied": "Código copiado",
+ "Copy the code manually": "Copia el código a mano",
+ "Invite copied": "Invitación copiada",
+ "Come raise a Soulmon with me! Join with my code {c} and get a 1-week Glitchtama. {u}": "¡Ven a criar un Soulmon conmigo! Entra con mi código {c} y gana un Glitchtama de 1 semana. {u}",
+ "100 Bits for each friend who joins with it. {n} referred: Golden Glitchtama earned.": "100 Bits por cada amigo que entre con él. {n} invitados: Golden Glitchtama conseguido.",
+ "100 Bits for each friend who joins with it. {n}/{m} for a Golden Glitchtama.": "100 Bits por cada amigo que entre con él. {n}/{m} para un Golden Glitchtama.",
+ "Could not load your referral code.": "No se pudo cargar tu código de invitación."
 }

@@ -2285,5 +2285,15 @@
  "To evolve further, you need this equipment.": "これ以上進化するには、この装備が必要です。",
  "Equip Soul Link": "Soul Linkを装備",
  "Already bought: restore purchase": "購入済み：購入を復元",
- "A new version is available": "新しいバージョンが利用可能です"
+ "A new version is available": "新しいバージョンが利用可能です",
+ "Refer a friend": "友だちを招待",
+ "Copy code": "コードをコピー",
+ "Share invite": "招待を共有",
+ "Code copied": "コードをコピーしました",
+ "Copy the code manually": "コードを手動でコピーしてください",
+ "Invite copied": "招待文をコピーしました",
+ "Come raise a Soulmon with me! Join with my code {c} and get a 1-week Glitchtama. {u}": "一緒にSoulmonを育てよう！招待コード {c} で始めると、1週間のGlitchtamaがもらえるよ。{u}",
+ "100 Bits for each friend who joins with it. {n} referred: Golden Glitchtama earned.": "このコードで参加した友だち1人につき100 Bits。招待{n}人：Golden Glitchtama獲得。",
+ "100 Bits for each friend who joins with it. {n}/{m} for a Golden Glitchtama.": "このコードで参加した友だち1人につき100 Bits。Golden Glitchtamaまで {n}/{m}。",
+ "Could not load your referral code.": "招待コードを読み込めませんでした。"
 }
