@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { EarningGameProps } from './types';
 import { sm2Button } from '../form/FormKit';
 import { sceneBackground } from '../../utils/fxPackArt';
@@ -11,14 +11,14 @@ import { rosterSpriteOf } from '../../utils/novosSoulmon';
 import { canBlock, isBorder, playTurn, redilBits, redilForLevel, REDIL_BITS_PER_CAPTURE, REDIL_MAX_BITS, type RedilBoard, type RedilCell, type RedilStatus } from '../../utils/mente/redil';
 
 /**
- * REDIL (id `redil`) — cerque o Soulmon selvagem antes que ele alcance a borda. A regra é de `utils/mente/redil.ts`; aqui só tela.
+ * HUNT (ex-Redil; id interno `redil`) — cerque o Soulmon selvagem antes que ele alcance a borda. A regra é de `utils/mente/redil.ts`; aqui só tela.
  * Uma sessão = capturas em sequência (cada uma abre um campo mais difícil); a sessão acaba quando um selvagem escapa.
  * Os Bits (2 por captura, máx. 20) são pagos UMA vez, no fim. Nasce MUDO (R-NOVA). Perder só encerra a sessão.
  */
 /** D-66 (dono, 07/12): hexágonos chapados direto na tela, sem caixa. Livre = verde-turquesa chapado; bloqueio do jogador (ativado) = brilho
  *  interno mais claro e forte; obstáculo (desativado) = escurecido; borda de saída = contorno amarelo. */
 const HEX = '0,50 25,0 75,0 100,50 75,100 25,100';
-const FILL = { open: '#2BA889', on: '#8FF5D6', off: '#0E2A26' } as const;
+const FILL = { open: '#2BA889', on: '#8FF5D6', off: '#163E38' } as const;
 const NAME: Record<RedilCell, [string, string]> = {
   grass: ['livre', 'open'], water: ['água', 'water'], tree: ['tronco', 'trunk'], rock: ['pedra', 'rock'], fence: ['cerca', 'fence'],
 };
@@ -53,7 +53,7 @@ export function RedilGame({ language, demoCharacterId, onEarnPoints, onExit }: E
   }, [stage, level, demoCharacterId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const { w, h } = board;
-  // Tile isométrico 128×120: a face de cima é um hexágono de topo plano (largura cw, altura tf) e a parede cai por baixo.
+  // Hexágono de topo plano chapado: largura cw, altura tf.
   const vp = useViewport();
   // cabe na largura E na altura úteis (320x568 inclusive); abaixo do mínimo a malha rola dentro do painel
   const cw = Math.max(MIN_CW, Math.floor(Math.min((Math.min(vp.W, 420) - 16 - 2 * PAD) / (0.75 * w + 0.25), (vp.H - HUD_H - 2 * PAD) / (0.64 * (h + 0.5)))));
@@ -155,7 +155,7 @@ export function RedilGame({ language, demoCharacterId, onEarnPoints, onExit }: E
         {/* O selvagem é UM elemento solto: desliza de casa em casa (pulo em arco curto) e quica parado (idle). Movimento reduzido: sem pulo e sem quique. */}
         <div key={round} aria-hidden="true" style={{ position: 'absolute', left: pos(board.wild).left, top: pos(board.wild).top, width: cw, height: tf, zIndex: 5, pointerEvents: 'none', transition: reduced ? 'none' : 'left 260ms ease-in-out, top 260ms ease-in-out' }}>
           <div key={board.wild} style={{ position: 'absolute', inset: 0, animation: reduced || !started ? 'none' : `redil-hop 260ms ease-in-out` }}>
-            <img src={wild.sprite} alt="" draggable={false} style={{ position: 'absolute', left: Math.round((cw - wildSize) / 2), top: Math.round(tf / 2 - wildSize / 2), width: wildSize, height: wildSize, objectFit: 'contain', filter: 'drop-shadow(0 0 3px #000) drop-shadow(0 3px 2px rgba(0,0,0,.6))', animation: reduced ? 'none' : status === 'captured' ? 'redil-caught 520ms ease-in-out 3' : 'redil-bounce 1.1s ease-in-out infinite' }} />
+            <img src={wild.sprite} alt="" draggable={false} style={{ position: 'absolute', left: Math.round((cw - wildSize) / 2), top: Math.round(tf / 2 - wildSize / 2), width: wildSize, height: wildSize, objectFit: 'contain', filter: 'drop-shadow(0 0 3px #000) drop-shadow(0 3px 2px rgba(0,0,0,.6))', animation: reduced ? 'none' : status === 'captured' ? 'redil-caught 520ms ease-in-out 2' : 'redil-bounce 1.1s ease-in-out infinite' }} />
           </div>
         </div>
         </div>
@@ -163,18 +163,17 @@ export function RedilGame({ language, demoCharacterId, onEarnPoints, onExit }: E
       </div>
 
       {status === 'captured' && (
-        <Popup data-redil-caught delay={reduced ? 0 : 900}>
-          <h2 data-redil-done style={popTitle}>{isPt ? 'Você conseguiu prender!' : 'You caught it!'}</h2>
+        <Popup data-redil-caught delay={reduced ? 0 : 1100} title={isPt ? 'Você conseguiu prender!' : 'You caught it!'}>
           <p style={{ ...phaseLine, margin: 0, color: '#CFEDE6' }}>{isPt ? `${wild.name} ficou sem caminho até a borda.` : `${wild.name} has no way out to the edge.`}</p>
-          <button type="button" onClick={next} style={{ ...sm2Button('primary'), width: '100%' }} data-redil-next>{isPt ? 'Próximo campo' : 'Next field'}</button>
+          <button type="button" onClick={next} autoFocus style={{ ...sm2Button('primary'), width: '100%' }} data-redil-next>{isPt ? 'Próximo campo' : 'Next field'}</button>
           <button type="button" onClick={leave} style={{ ...sm2Button('outline'), width: '100%' }}>{isPt ? 'Sair' : 'Exit'}</button>
         </Popup>
       )}
 
       {over && !showResult && (
-        <Popup data-redil-fled>
-          <h2 style={popTitle}>{isPt ? 'Ele fugiu' : 'It got away'}</h2>
-          <button type="button" onClick={restart} style={{ ...sm2Button('primary'), width: '100%' }} data-redil-again>{isPt ? 'Jogar de novo' : 'Play again'}</button>
+        <Popup data-redil-fled delay={reduced ? 0 : 400} title={isPt ? 'Ele fugiu' : 'It got away'}>
+          <p style={{ ...phaseLine, margin: 0, color: '#CFEDE6' }}>{isPt ? `${wild.name} alcançou a borda.` : `${wild.name} reached the edge.`}</p>
+          <button type="button" onClick={restart} autoFocus style={{ ...sm2Button('primary'), width: '100%' }} data-redil-again>{isPt ? 'Jogar de novo' : 'Play again'}</button>
           <button type="button" onClick={toResult} style={{ ...sm2Button('outline'), width: '100%' }} data-redil-to-result>{isPt ? 'Sair' : 'Exit'}</button>
         </Popup>
       )}
@@ -204,13 +203,11 @@ export function RedilGame({ language, demoCharacterId, onEarnPoints, onExit }: E
 
       {!over && (
         <div style={{ display: 'flex', gap: 8 }}>
-          {(
-            <p style={{ ...phaseLine, margin: 0, flex: 1, textAlign: 'center', fontSize: 'var(--sm2-text-md)', fontWeight: 600, color: '#E6FFF8', textShadow: '0 1px 3px #000' }}>
+          <p style={{ ...phaseLine, margin: 0, flex: 1, textAlign: 'center', fontSize: 'var(--sm2-text-md)', fontWeight: 600, color: '#E6FFF8', textShadow: '0 1px 3px #000' }}>
               {!started
                 ? (isPt ? 'Bloqueie casas até ele não alcançar a borda dourada.' : 'Block cells so it cannot reach the gold edge.')
                 : <>{isPt ? 'Bloqueios' : 'Blocks'}: {board.blocks.length}</>}
             </p>
-          )}
         </div>
       )}
     </GameRoot>
@@ -219,10 +216,12 @@ export function RedilGame({ language, demoCharacterId, onEarnPoints, onExit }: E
 
 const popTitle = { margin: 0, fontSize: 'var(--sm2-text-xl)', fontWeight: 700, color: '#E6FFF8', textAlign: 'center' } as const;
 /** Pop-up central sobre o fundo escurecido (D-67 captura, D-69 fuga). `delay` deixa ver o pulinho antes. */
-function Popup({ children, delay = 0, ...data }: { children: ReactNode; delay?: number } & Record<`data-${string}`, boolean>) {
+function Popup({ children, title, delay = 0, ...data }: { children: ReactNode; title: string; delay?: number } & Record<`data-${string}`, boolean>) {
+  const id = useId();
   return (
-    <div role="dialog" aria-modal="true" {...data} style={{ position: 'fixed', inset: 0, zIndex: 20, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16, background: 'rgba(3,14,16,.72)', boxSizing: 'border-box', animation: delay ? `redil-pop-in 240ms ease-out ${delay}ms both` : undefined }}>
-      <div style={{ width: '100%', maxWidth: 300, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, padding: 20, borderRadius: 'var(--sm2-radius-lg, 16px)', background: 'rgba(6,23,26,.96)', border: '1px solid rgba(200,150,80,.45)', boxShadow: '0 12px 32px rgba(0,0,0,.6)' }}>
+    <div role="dialog" aria-modal="true" aria-labelledby={id} {...data} style={{ position: 'fixed', inset: 0, zIndex: 20, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16, background: 'rgba(3,14,16,.72)', boxSizing: 'border-box', animation: delay ? `redil-pop-in 240ms ease-out ${delay}ms both` : undefined }}>
+      <div style={{ width: '100%', maxWidth: 300, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, padding: 20, borderRadius: 'var(--sm2-radius-lg)', background: 'var(--sm2-bg)', border: '1px solid var(--sm2-gold-ink)', boxShadow: '0 12px 32px rgba(0,0,0,.6)' }}>
+        <h2 id={id} data-redil-done style={popTitle}>{title}</h2>
         {children}
       </div>
     </div>
