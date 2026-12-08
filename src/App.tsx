@@ -5744,11 +5744,13 @@ export default function App() {
   const handleHomeSkinBuy = useCallback((id: string): boolean => {
     if (isDemoMode(gameState)) { refuseDemo(); return false; }
     if (homeSkinBuyRefusal(gameState, id)) return false;
+    let equipou = false;
     setGameState(prev => {
       const { state: comprado, refused } = applyHomeSkinBuy(prev, id);
+      equipou = !refused;
       return refused ? comprado : applyHomeSkinEquip(bumpDailyIn(comprado, 'compra'), id);
     });
-    padraoDaSkin(id);
+    if (equipou) padraoDaSkin(id);
     return true;
   }, [gameState, refuseDemo, setGameState, padraoDaSkin]);
   const handleHomeSkinEquip = useCallback((id: string | null) => { setGameState(prev => applyHomeSkinEquip(prev, id)); padraoDaSkin(id); }, [setGameState, padraoDaSkin]);
