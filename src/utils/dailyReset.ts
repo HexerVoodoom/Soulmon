@@ -996,7 +996,7 @@ function computeDailyResetCore<T extends Record<string, any>>(prev: T, opts: Dai
   // 🔥 + bônus de retorno da semana (`utils/weeklyRetro.ts`): mesma via, mesma natureza; expira sozinho pela janela.
   const bonusTaskGain = bonusTaskGaugeBonus((prev as any).bonusTask, prev.activities as any, yesterdayString)
     + weeklyBonusGaugeBonus(prev.weeklyBonus, prev.activities, yesterdayString)
-    // 🫂 Tarefas Special (D-101, `utils/cuidado.ts`): +2 por Special concluída, acumulados em `cuidado.pend`; a virada paga e zera.
+    // Tarefas Special (D-101, `utils/cuidado.ts`): +2 por Special concluída, acumulados em `cuidado.pend`; a virada paga e zera.
     + (prev.cuidado?.pend ?? 0);
   const specialBonus = specialMissionBonus + bonusTaskGain;
   const gaugeGainBase = gaugeContribution(dailyDone, prev.evolutionStage) + specialBonus;

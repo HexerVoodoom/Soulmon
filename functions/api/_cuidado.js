@@ -1,4 +1,4 @@
-// 🫂 TAREFAS SPECIAL (D-101): espelho da forma de `src/utils/cuidado.ts` no save. Sem moeda: o servidor não guarda nada de cuidado.
+// TAREFAS SPECIAL (D-101): espelho da forma de `src/utils/cuidado.ts` no save. Sem moeda: o servidor não guarda nada de cuidado.
 
 export const CUIDADO_KINDS = ['amigo', 'familia', 'profissional', 'bemhoje'];
 

@@ -1566,6 +1566,9 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 **Chamado por:** `src/components/EvolutionPath.tsx`, `src/components/EvolutionCeremony.tsx`, `src/components/EvolutionGaugeMini.tsx`.
 **Régua:** `src/utils/soulFragment.test.ts` (vocabulário sem cobrança; save antigo vira fragmentos 1:1, idempotente; por esforço com teto).
 
+### `src/utils/cuidado.ts` (08/12/2026, D-101)
+**Dono de:** o cuidado com humor baixo e as tarefas Special. `deveAbrirCuidado` (5 últimos registros de humor = 1, 1 modal/dia, silêncio de 7 dias, não pergunta com Special aberta), `criarSpecials`/`concluirSpecial` (+2 Fragmentos em `cuidado.pend`, pagos na virada por `computeDailyReset`), `sanitizeCuidado` (espelho em `functions/api/_cuidado.js`) e as falas ditadas pelo DONO. Sem Diamantes (DONO, 08/12). Humor nunca vira pontuação: só dispara a pergunta.
+
 ### `src/utils/bonusTask.ts`
 **Dono de:** a TAREFA BÔNUS (13/11/2026). Aceitar a oferta reduzida (never miss twice) NÃO conclui mais o hábito: ele vira a tarefa bônus do dia (`GameState.bonusTask = { day, activityId }`). Concluída no próprio dia, rende `BONUS_TASK_GAUGE_WEIGHT` (+1) Fragmento de Alma ACIMA do teto diário, somado na virada (`computeDailyReset`, junto do bônus da missão especial); a virada limpa o campo, então paga uma vez só. O servidor não valida `evolutionPoints`.
 **Exports:** `BonusTaskState` · `BonusTaskSave` · `BONUS_TASK_GAUGE_WEIGHT` · `bonusTaskList` · `sanitizeBonusTask` · `addBonusTask` · `bonusActivityIdsOf` · `isBonusActivity` · `bonusTaskGaugeBonus`. **18/11/2026 (REGISTRO §474):** `GameState.bonusTask` é uma LISTA (save antigo com objeto único vira lista de 1); várias bônus no mesmo dia, +1 por bônus concluído.

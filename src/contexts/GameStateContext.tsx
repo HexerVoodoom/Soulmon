@@ -1049,7 +1049,7 @@ export interface GameState {
    * acima do teto diário, na virada (que limpa o campo).
    */
   bonusTask?: BonusTaskState[];
-  /** 🫂 Cuidado com humor baixo + tarefas Special (D-101, `utils/cuidado.ts`). Ausente = nada aberto, modal nunca visto. */
+  /** Cuidado com humor baixo + tarefas Special (D-101, `utils/cuidado.ts`). Ausente = nada aberto, modal nunca visto. */
   cuidado?: CuidadoState;
   /** 🔥 Bônus de retorno da semana (utils/weeklyRetro.ts, 16/11/2026): o hábito mais difícil da semana passada rende +1 Fragmento por dia concluído, de segunda a domingo. */
   weeklyBonus?: WeeklyBonusState;

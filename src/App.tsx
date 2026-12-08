@@ -5567,7 +5567,7 @@ export default function App() {
     return () => { off = true; timers.forEach(clearTimeout); };
   }, [driveChaves, demo, hasCompletedOnboarding]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  /* 🫂 CUIDADO (D-101, `utils/cuidado.ts`): ao registrar o humor e ao abrir o app no dia, se os 5 últimos registros são o pior humor.
+  /* CUIDADO (D-101, `utils/cuidado.ts`): ao registrar o humor e ao abrir o app no dia, se os 5 últimos registros são o pior humor.
      No máximo 1 modal por dia (`cuidado.dia` gravado ao abrir). */
   const [cuidadoModal, setCuidadoModal] = useState<null | 'pergunta' | 'orgulho'>(null);
   useEffect(() => {

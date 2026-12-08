@@ -174,7 +174,7 @@ export interface DailyRitualsProps {
   bonusActivityIds?: readonly string[];
   /** 🔥 Id do hábito com o BÔNUS DE RETORNO da semana (`utils/weeklyRetro.ts`): o mesmo selo (título em bronze) da tarefa bônus. */
   weeklyBonusActivityId?: string;
-  /** 🫂 Tarefas Special (D-101, `utils/cuidado.ts`): seção própria ACIMA de tarefas e hábitos, só com item; dourada, execução única. */
+  /** Tarefas Special (D-101, `utils/cuidado.ts`): seção própria ACIMA de tarefas e hábitos, só com item; dourada, execução única. */
   specials?: readonly { id: string; name: string }[];
   onToggleSpecial?: (id: string) => void;
 }

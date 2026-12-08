@@ -57,7 +57,7 @@ describe('cuidado (D-101): Special', () => {
     }
   });
   it('o humor sozinho não muda a virada; os Fragmentos pendentes entram e zeram', () => {
-    const base: any = { activities: [], tasks: [], completedTasks: [], evolutionStage: 'rookie', healthPoints: 3, lastResetDate: new Date('2026-08-04T12:00:00').toDateString() };
+    const base: any = { activities: [], tasks: [], completedTasks: [], healthPoints: 3, maxHealthPoints: 3, energyPoints: 10, perfectDays: 0, totalXP: 0, powerPoints: 0, harmonyPoints: 0, benevolencePoints: 0, evolutionStage: 'rookie', unlockedEvolutions: ['rookie'], degeneratedByHP: false, currentBranch: 'harmony', lastDayWasPerfect: false, maxActivityCap: 6, attributesSinceLastEvolution: { power: 0, harmony: 0, benevolence: 0 }, lastResetDate: new Date('2026-08-04T12:00:00').toDateString() };
     const now = new Date('2026-08-05T12:00:00');
     const sem: any = computeDailyReset({ ...base }, { now });
     const com: any = computeDailyReset({ ...base, cuidado: { pend: 2 } }, { now });
