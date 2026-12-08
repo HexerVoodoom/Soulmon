@@ -107,7 +107,7 @@ describe('Plantio / Jardim (L5-D2)', () => {
     expect(container.querySelector('[data-guild-bosque-entrar]')!.getAttribute('aria-label')).toBe('Entrar no bosque');
   });
 
-  it('terra vazia: nada se planta sozinho; "Plant the next tree" planta no toque', async () => {
+  it('terra vazia: nada se planta sozinho; "Plant the next tree" abre a Lilia e planta a árvore escolhida (D-53)', async () => {
     let atual: any = plantio({ species: 'cerejeira' });
     mockServer({
       claPlantio: () => ({ json: { plantio: atual } }),
@@ -118,8 +118,13 @@ describe('Plantio / Jardim (L5-D2)', () => {
     expect(container.querySelector('[data-plantio-plantar]')!.textContent).toMatch(/Plant the next tree/);
     expect(calls.some(c => c.action === 'claPlantar')).toBe(false);
     fireEvent.click(container.querySelector('[data-plantio-plantar]')!);
+    await waitFor(() => expect(document.querySelector('[data-escolher-arvore-plantar]')).not.toBeNull());
+    expect(calls.some(c => c.action === 'claPlantar')).toBe(false);
+    fireEvent.click(document.querySelector('[data-escolher-arvore="pinheiro"]')!);
+    fireEvent.click(document.querySelector('[data-escolher-arvore-plantar]')!);
     await waitFor(() => expect(container.querySelector('[data-plantio-planta]')).not.toBeNull());
     expect(calls.filter(c => c.action === 'claPlantar')).toHaveLength(1);
+    expect(calls.find(c => c.action === 'claPlantar')!.body.species).toBe('pinheiro');
     expect(container.querySelector('[data-plantio-plantar]')).toBeNull();
   });
 

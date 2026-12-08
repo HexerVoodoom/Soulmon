@@ -166,14 +166,18 @@ async function registrarCompleta(env, gid, planta) {
   await kvOrThrow(env).put(arvoresKey(gid), JSON.stringify({ ...raw, completas }));
 }
 
-/** Planta a espécie da estação de `hoje`. `reason`: 'already-planted' (já há planta desta estação) | 'not-grown' (a última ainda cresce). */
-export async function plantar(env, g, save, hoje) {
+/**
+ * Planta a espécie ESCOLHIDA (D-53, modal da Lilia; inválida ou ausente = a da estação de `hoje`). A estação do ciclo segue
+ * sendo a de `hoje` (uma planta por estação). `reason`: 'already-planted' (já há planta desta estação) | 'not-grown' (a última ainda cresce).
+ */
+export async function plantar(env, g, save, hoje, escolha) {
   const { est, planta: atual, cresc } = await estado(env, g, hoje);
   if (atual && atual.season === est.key) return { ok: false, reason: 'already-planted' };
   if (atual && !cresc.mature) return { ok: false, reason: 'not-grown' };
   const gid = g.id;
-  const { nivel, tier } = arvoreDe((await lerCompletas(env, gid))[est.especie], est.ano);
-  const planta = { v: 1, season: est.key, species: est.especie, plantedDay: hoje, by: save, nivel, tier };
+  const especie = ESPECIES.includes(escolha) ? escolha : est.especie;
+  const { nivel, tier } = arvoreDe((await lerCompletas(env, gid))[especie], est.ano);
+  const planta = { v: 1, season: est.key, species: especie, plantedDay: hoje, by: save, nivel, tier };
   await kvOrThrow(env).put(plantioKey(gid), JSON.stringify(planta), { expirationTtl: PLANTIO_TTL });
   return { ok: true, planta };
 }
@@ -345,7 +349,7 @@ function tarefaDe(g, m, eu, hoje, c) {
 export async function vistaDoPlantio(env, g, eu, hoje) {
   const s = await estado(env, g, hoje);
   // `completed`: anos completados por espécie, o mesmo para o clã todo (o app deriva o nível do Bosque daqui).
-  const base = { season: s.est.estacao, seasonKey: s.est.key, species: s.est.especie, planted: !!s.planta, completed: await lerCompletas(env, g.id) };
+  const base = { season: s.est.estacao, seasonKey: s.est.key, species: s.est.especie, seasonSpecies: s.est.especie, planted: !!s.planta, completed: await lerCompletas(env, g.id) };
   base.upgrade = !!base.completed[s.est.especie]?.some(a => a < s.est.ano);
   if (!s.planta) return { ...base, canPlant: true, stage: 0, mature: false, level: null, tier: null, today: { waterOk: false, protectedToday: false }, mine: { wateredToday: false, canHarvest: false } };
   const c = s.cresc;
@@ -354,7 +358,8 @@ export async function vistaDoPlantio(env, g, eu, hoje) {
   return {
     ...base, canPlant: outra && c.mature,
     // Planta que atravessou a estação: a vista descreve a PLANTA (estação, espécie, ano do ciclo dela).
-    ...(outra ? { season: s.planta.season.slice(5), species: s.planta.species, carriedYear: +s.planta.season.slice(0, 4) } : {}),
+    species: s.planta.species,
+    ...(outra ? { season: s.planta.season.slice(5), carriedYear: +s.planta.season.slice(0, 4) } : {}),
     stage: estagioDe(c),
     mature: c.mature,
     progress: Math.round((c.cared / PLANTIO_DIAS) * 100),

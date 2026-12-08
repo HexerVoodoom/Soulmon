@@ -54,14 +54,16 @@ export function nivelDoPlantio(v: Pick<PlantioView, 'planted' | 'mature' | 'stag
  * Registra o que a vista do plantio de `dia` mostra. Só vale se a vista é da estação de `dia`.
  * Completar (4) pela 1ª vez grava `completaEm`; amadurecer de novo em ciclo POSTERIOR grava `perfeitaEm`.
  */
-export function registrarPlantio(base: BosqueArvores, v: Pick<PlantioView, 'planted' | 'mature' | 'stage' | 'season' | 'completed' | 'carriedYear'>, dia: string): BosqueArvores {
+export function registrarPlantio(base: BosqueArvores, v: Pick<PlantioView, 'planted' | 'mature' | 'stage' | 'season' | 'completed' | 'carriedYear'> & { species?: PlantSpecies }, dia: string): BosqueArvores {
   const prev = somarCompletas(base, v.completed);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(dia)) return prev; // só ISO (`playerDayIso`); `toDateString` não tem ciclo
   // A planta que atravessou a estação grava na árvore DELA, no ciclo dela.
   const { estacao, ano: ciclo } = v.carriedYear !== undefined ? { estacao: v.season, ano: v.carriedYear } : cicloDoDia(dia);
   const lvl = nivelDoPlantio(v);
   if (lvl === 0 || v.season !== estacao) return prev;
-  const antes = prev[estacao];
+  // D-53: a espécie é escolhida; a árvore que cresce no Bosque é a DELA (o ciclo segue o da estação).
+  const slot = v.species ? ESTACAO_DA_ESPECIE[v.species] : estacao;
+  const antes = prev[slot];
   const mesmoCiclo = antes?.ciclo === ciclo;
   const next: ArvoreSalva = {
     nivel: mesmoCiclo ? Math.max(antes!.nivel, lvl) : lvl,
@@ -75,7 +77,7 @@ export function registrarPlantio(base: BosqueArvores, v: Pick<PlantioView, 'plan
     else if (ciclo > next.completaEm && next.perfeitaEm === undefined) next.perfeitaEm = ciclo;
   }
   if (antes && antes.nivel === next.nivel && antes.ciclo === next.ciclo && antes.completaEm === next.completaEm && antes.perfeitaEm === next.perfeitaEm) return prev;
-  return { ...prev, [estacao]: next };
+  return { ...prev, [slot]: next };
 }
 
 /** 1º ano completado = completa (4); um ano posterior = aperfeiçoada (5). Nunca apaga o que o save já tem. */

@@ -30,7 +30,7 @@
 //   POST claPresente  {id, dayKey, to}     → { sent: true, praca }   404 no guild · 400 invalid target · 409 already sent today
 //   POST claPresenteClaim {id, dayKey, giftId} → { claimed:{item,receipt}, praca }   404 nothing to claim
 //   GET  claPlantio   ?id=&dayKey=         → { plantio }   404 no guild   (o PLANTIO: `_claPlantio.js`)
-//   POST claPlantar|claRegar|claProteger|claColher {id, dayKey} → { plantio, fruit? }
+//   POST claPlantar|claRegar|claProteger|claColher {id, dayKey} → { plantio, fruit? }   (claPlantar aceita `species`, D-53)
 //   POST claSortear {id, dayKey} → { plantio, task:'water'|'protect' } (a função do dia, atribuída pelo servidor: 1 'protect' por clã/dia; aditivo)
 //        409 already planted|already watered|already protected|already harvested|not grown|grown · 404 no plant
 //   GET  claMisterio / POST claMisterioEnviar|Tarefa|Claim → 404 `gone` (LÁPIDE 14/11/2026, §374: o Mistério saiu do app em
@@ -784,7 +784,7 @@ export async function handleGuild({ request, env }) {
     }
     if (action === 'claPlantio') return json({ plantio: await plantio() });
     if (action === 'claPlantar') {
-      const r = await plantar(env, g, id, hoje);
+      const r = await plantar(env, g, id, hoje, body?.species);
       if (!r.ok) return conflito(r);
       return json({ plantio: await plantio() });
     }

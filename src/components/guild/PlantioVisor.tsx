@@ -32,6 +32,7 @@ import stage3 from '../../assets/soulmon/plantio/plant-stage-3.png';
 import { ARVORE_SRC, PANORAMA_SRC } from '../../assets/bosque';
 import { LOT_NPC_ART } from '../../assets/soulmon/npcs';
 import { NpcSpeech } from '../nav/NpcSpeech';
+import { EscolherArvoreModal } from './EscolherArvoreModal';
 import { tendGate, tendFalaLilia } from '../../utils/groveTend';
 import { ESTACAO_DA_ESPECIE, ESTACOES_BOSQUE, nivelDaArvore, nivelDoPlantio, registrarPlantio, type BosqueArvores, type EstacaoBosque } from '../../utils/bosqueArvores';
 import { SPRITES } from './GroveVisor';
@@ -159,13 +160,15 @@ export function SalaPlantio({ saveId, language, t, tz, reducedMotion, onReward, 
   const mostrarAviso = () => { setAviso(true); clearTimeout(timers.current.aviso); timers.current.aviso = setTimeout(() => setAviso(false), AVISO_MS); };
   const iniciarChuva = () => { setChuva(true); clearTimeout(timers.current.chuva); timers.current.chuva = setTimeout(() => setChuva(false), CHUVA_MS); };
 
-  const fazer = async (acao: PlantioAction) => {
+  const [escolhendo, setEscolhendo] = useState(false);
+  const fazer = async (acao: PlantioAction, especie?: PlantSpecies) => {
     if (acao === 'claRegar') iniciarChuva();
-    const r = await agir(() => actPlantio(acao, saveId, tz));
-    if (!r) return;
+    const r = await agir(() => actPlantio(acao, saveId, tz, especie));
+    if (!r) return false;
     if (r.plantio) setView(r.plantio);
     if (r.fruit) onReward(r.fruit.receipt, fruitRewards(r.fruit.id, r.fruit.bits));
     onAnnounce(t(ACOES_OK[acao]));
+    return true;
   };
 
   const gs = useGameStateOptional()?.gameState;
@@ -189,7 +192,7 @@ export function SalaPlantio({ saveId, language, t, tz, reducedMotion, onReward, 
   const v: PlantioView | null = view;
   const especie = v ? t(`guild.plantio.especie.${v.species}` as GuildKey) : '';
   const botaoPlantar = v?.canPlant && (
-    <button type="button" data-plantio-plantar disabled={ocupado} aria-disabled={ocupado ? true : undefined} aria-busy={ocupado ? true : undefined} onClick={() => { requireAwake('hall.grove', () => { void fazer('claPlantar'); }); }} style={{ ...sm2Button('primary', ocupado, 'sm', { wide: true }), width: '100%' }}>
+    <button type="button" data-plantio-plantar disabled={ocupado} aria-disabled={ocupado ? true : undefined} aria-busy={ocupado ? true : undefined} onClick={() => { requireAwake('hall.grove', () => setEscolhendo(true)); }} style={{ ...sm2Button('primary', ocupado, 'sm', { wide: true }), width: '100%' }}>
       <Icon name="add" size={20} />{t(v.upgrade ? 'guild.plantio.melhorar' : 'guild.plantio.plantar')}
     </button>
   );
@@ -201,6 +204,10 @@ export function SalaPlantio({ saveId, language, t, tz, reducedMotion, onReward, 
           <p role="alert" className="sm2-lib-alert" data-plantio-erro>{t('guild.cla.erro')}</p>
           <button type="button" onClick={() => void recarregar(false)} style={{ ...sm2Button('outline', false, 'sm', { wide: true }), width: '100%' }}><Icon name="refresh" size={20} />{t('guild.erro.tentar')}</button>
         </>
+      )}
+      {v && escolhendo && (
+        <EscolherArvoreModal open language={language} t={t} daEstacao={v.seasonSpecies ?? v.species} erro={erro} ocupado={ocupado} onClose={() => setEscolhendo(false)}
+          onPlantar={sp => { void fazer('claPlantar', sp).then(ok => { if (ok) setEscolhendo(false); }); }} />
       )}
       {v && (
         <>
