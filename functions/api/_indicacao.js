@@ -46,7 +46,8 @@ async function indicadosDe(store, hv) {
   return Promise.all((page.keys || []).map((k) => lerJson(store, k.name).then((v) => v ?? {})));
 }
 
-/** Painel de quem indica: código (grava o índice na 1ª vez), quantos indicados e a meta do dourado. */
+/** Painel de quem indica: código (grava o índice na 1ª vez), quantos indicados e a meta do dourado.
+ * @param {any} env @param {string} saveId @param {string|null} [ipH] */
 export async function painelIndicacao(env, saveId, ipH = null) {
   const store = kvOrThrow(env);
   const codigo = await codigoIndicacao(saveId);
@@ -122,9 +123,9 @@ export async function usarCodigo(env, convidadoId, codigoBruto, ipH, agora = Dat
   await store.put(chaveOk(hv, hc), JSON.stringify({ ip: ipH }), TTL);
   // Reconta DEPOIS de gravar: dois códigos juntos não pulam o 5º.
   if ((await indicadosDe(store, hv)).length >= INDICA_META) await concederDourado(env, store, deId, hv, agora);
-  const r = await ligarAmizade(env, convidadoId, deId).catch(() => ({ erro: 'falha' }));
-  await store.put(chaveIn(hc), JSON.stringify({ de: deId, at: agora, ip: ipH, amigo: r.ok === true }), TTL);
-  return { ok: true, promo: false, nome: typeof perfilDe.name === 'string' ? perfilDe.name : '', amigo: r.ok === true };
+  const amigo = await ligarAmizade(env, convidadoId, deId).then((r) => 'ok' in r && r.ok === true, () => false);
+  await store.put(chaveIn(hc), JSON.stringify({ de: deId, at: agora, ip: ipH, amigo }), TTL);
+  return { ok: true, promo: false, nome: typeof perfilDe.name === 'string' ? perfilDe.name : '', amigo };
 }
 
 /** 5 indicados: 1 Golden, uma vez por conta. A marca no `ent` vem antes da carta (é ela que libera o 🌟 no teto do save). */
