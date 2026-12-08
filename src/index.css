@@ -8361,3 +8361,6 @@ html[data-ui="minimal"] :is(.sm2-corner-link [data-corner-map-icon] > *, [data-m
 @keyframes dream-unflash { 0% { opacity: 1 } 100% { opacity: 0 } }
 /* D-29: rótulo longo ("Equipar Soul Link") na placa de 240px; se outro idioma não couber numa linha, quebra em duas em vez de cortar. */
 .sm2-evolve-btn[data-label-long] .sm2-evolve-label { font-size: 0.8em; line-height: 1.1; text-align: center; text-wrap: balance; }
+
+/* Planejar o dia (PD-5): a hora clareia enquanto o dedo está nela; abre só ao soltar (AgendaSheet). */
+.sm2-agenda-hora:active { background: color-mix(in srgb, var(--sm2-primary-ink) 14%, var(--sm2-surface)) !important; }

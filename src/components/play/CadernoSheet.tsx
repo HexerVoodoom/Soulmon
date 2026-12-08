@@ -131,10 +131,6 @@ export function CadernoSheet({ language, todayKey, entries, onChange, formatoIni
         <div data-caderno-livre style={{ gridColumn: '1 / -1', display: 'flex' }}>
           <Segment selected={formato === 'livre'} onSelect={() => { setFormato('livre'); mudou(); }} label={isPt ? FORMATO.livre.pt : FORMATO.livre.en} />
         </div>
-        {/* `plano` (3 prioridades) segue aqui no Caderno; o hábito "Planejar o dia" agora abre a grade do dia (06/12/2026, dono). */}
-        <div data-caderno-plano style={{ gridColumn: '1 / -1', display: 'flex' }}>
-          <Segment selected={formato === 'plano'} onSelect={() => { setFormato('plano'); mudou(); }} label={isPt ? FORMATO.plano.pt : FORMATO.plano.en} />
-        </div>
       </div>
 
       <div data-caderno-form style={{ ...sheetCard }}>

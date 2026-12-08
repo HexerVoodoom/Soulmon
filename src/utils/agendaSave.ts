@@ -19,7 +19,7 @@ export const AGENDA_MAX_NAME = 80;
 export const AGENDA_MAX_DONE = 200;
 export const DAY_END = 1440;
 /** Geometria da grade (a tela e `agendaLanes` concordam nela): 1 h = `AGENDA_ROW_H` px; bloco nunca menor que `AGENDA_MIN_BLOCK_PX`. */
-export const AGENDA_ROW_H = 48;
+export const AGENDA_ROW_H = 64;
 export const AGENDA_MIN_BLOCK_PX = 44;
 const MIN_BLOCK_MIN = Math.ceil((AGENDA_MIN_BLOCK_PX * 60) / AGENDA_ROW_H);
 
