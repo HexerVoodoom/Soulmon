@@ -11,14 +11,29 @@
     android:background="@drawable/widget_home_panel"
 >
 
-    <ImageView
-        android:id="@+id/widget_vpet"
+    <!-- D-47: 2 quadros (o 2o com o Soulmon respirando), como os ViewFlipper dos widgets pequenos. -->
+    <ViewFlipper
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:adjustViewBounds="true"
-        android:scaleType="fitCenter"
-        android:contentDescription="@string/widget_vpet_content"
-        android:src="@drawable/vpet_moldura" />
+        android:autoStart="true"
+        android:flipInterval="450">
+        <ImageView
+            android:id="@+id/widget_vpet"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:adjustViewBounds="true"
+            android:scaleType="fitCenter"
+            android:contentDescription="@string/widget_vpet_content"
+            android:src="@drawable/vpet_moldura" />
+        <ImageView
+            android:id="@+id/widget_vpet_2"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:adjustViewBounds="true"
+            android:scaleType="fitCenter"
+            android:contentDescription="@null"
+            android:src="@drawable/vpet_moldura" />
+    </ViewFlipper>
 
     <TextView
         android:id="@+id/widget_home_title"
