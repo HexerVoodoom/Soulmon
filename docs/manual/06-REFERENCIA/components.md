@@ -1500,6 +1500,7 @@ A passagem do fim das perguntas para a cena do cristal (`PRONTO_STEP` do Início
 **Avisos do arquivo:** perdeu a moldura própria (ONDA 2) — era `sm-px-card` aninhado dentro do painel do hábito, três molduras para dizer "subitem"; hoje o recuo e o marcador dizem isso.
 
 ### `src/components/StepsCard.tsx`
+**O4 steps2 (08/12/2026):** os números da meta ("de 7.000 passos", "continua 7.000") usam `localeAtivo(isPt)`: o idioma extra do usuário (`data-locale`) vence o par fixo pt-BR/en-US.
 **Dono de:** o cartão opcional de Passos — apresentação pura de `utils/steps.ts`, sem estado de falha nem cobrança.
 **Props principais:** `StepsCardProps` (exportado) — contagem de passos, meta, `available` (se há sensor), callbacks de consentimento/dispensa.
 **Exports:** `StepsCardProps` (interface) · `StepsCard(props)` · `default`.
@@ -2131,6 +2132,7 @@ Cadeado dos prédios trancados por Vínculo (Tarefa A, 07/10/2026): `LockGlyph` 
 
 
 ### `src/components/StepGoalModal.tsx`
+**O4 steps2 (08/12/2026):** chama `setTxLanguage(language)` no render: o `tx()` global podia estar em inglês quando o modal montava, e "Daily step goal" saía na tela PT.
 **Dono de:** o modalzinho da meta de passos ao ADOTAR o hábito de caminhar (REGISTRO §413): 3.000 / 5.000 / 7.000 / 10.000 (`STEP_GOAL_OPTIONS`); escolher grava `stepGoal`, fechar não muda nada.
 **Exports:** `StepGoalModal`.
 **Chamado por:** `src/App.tsx` (lazy, aberto por `commitHabitCreate` quando o item tem recurso `steps`).
@@ -2149,6 +2151,7 @@ Cadeado dos prédios trancados por Vínculo (Tarefa A, 07/10/2026): `LockGlyph` 
 **Régua:** `src/components/weekendInvite.render.test.tsx`.
 
 ### `src/components/StepsInviteModal.tsx`
+**O4 steps2 (08/12/2026):** chama `setTxLanguage(language)` no render (mesmo motivo do `StepGoalModal`: "Daily step goal" em inglês na tela PT). Cabe a 360x640 com fonte 1,3x (print em `E:\Soulmon-assets\prints-qa\O4-STEPS2`).
 **Dono de:** o convite curto da contagem de passos (REGISTRO §283), intersticial `stepsInvite` da fila central: pergunta sim/não do MESMO peso, meta escolhível, sem X.
 **Exports:** `StepsInviteModal`, `StepsInviteModalProps`.
 **Chamado por:** `src/App.tsx`

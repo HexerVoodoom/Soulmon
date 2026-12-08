@@ -8,6 +8,14 @@ import { StepGoalModal } from './StepGoalModal';
 afterEach(cleanup);
 
 describe('StepGoalModal', () => {
+  it('em PT o rótulo da meta é PT mesmo com o tx global em inglês', async () => {
+    const { setTxLanguage } = await import('../utils/i18n');
+    setTxLanguage('en-US');
+    const { container } = render(<StepGoalModal language="pt-BR" currentGoal={7000} onPick={() => {}} onClose={() => {}} />);
+    expect(container.querySelector('[data-step-goal-choice]')?.getAttribute('aria-label')).toBe('Meta diária de passos');
+    expect(container.textContent).toContain('Quantos passos por dia?');
+  });
+
   it('oferece exatamente 3 mil, 5 mil, 7 mil e 10 mil; a meta atual vem marcada', () => {
     const { container } = render(<StepGoalModal language="pt-BR" currentGoal={7000} onPick={() => {}} onClose={() => {}} />);
     const valores = Array.from(container.querySelectorAll('[data-step-goal]')).map(b => Number(b.getAttribute('data-step-goal')));

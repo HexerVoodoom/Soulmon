@@ -118,7 +118,7 @@ export function StepsCard({
   const shownGoal = todayGoal ?? goal;
   const ratio = stepsGoalProgress(steps, shownGoal);
   const shown = Math.max(0, Math.floor(steps || 0));
-  const locale = isPt ? 'pt-BR' : 'en-US';
+  const locale = localeAtivo(isPt); // idioma extra do usuário (data-locale) vence o par PT/EN fixo
 
   return (
     <Card embedded={embedded} title={tx('Passos de hoje', "Today's steps")}>
