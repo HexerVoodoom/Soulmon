@@ -59,7 +59,7 @@ export const ITEM_ART: Record<string, string> = {
   '🍚': foodRice,
   '🍕': foodPizza,
   '🍭': foodCandy,
-  '🫓': foodNeutra, // D-33: comida neutra do dia atípico (NEUTRAL_FOOD_EMOJI)
+  '🥖': foodNeutra, // D-33: comida neutra do dia atípico (NEUTRAL_FOOD_EMOJI)
   // Especiais (utils/shop.ts — CHIP_EMOJI / HEART_ITEM_EMOJI / GLITCHTAMA_EMOJI)
   '👊': itemChipPower,
   '🎶': itemChipHarmony,

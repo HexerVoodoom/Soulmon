@@ -18,7 +18,7 @@
 | #1606 | PR5 dia atípico no cliente: `DiaAtipicoModal` (fila `diaAtipico`), proteção na virada (ileso e `poupou` sem gastar escudo, `protectDaySemGastar`), `pts` no medidor sob o teto, lembrete de dormir web trocado pela pergunta (silencioso, `diaAtipicoCopy`), usos em Configurações |
 
 ## Pendências reais
-- **PR5b, comida neutra do dia atípico (BACKLOG, 07/12):** item novo sem categoria e sem atributo (SPEC-v5 §4.3) = arte (fila `docs/ASSETS-A-GERAR.md`), nome, inventário e chave aceita pelo servidor. **Feito em 08/12 (D-33):** `🫓` Pão simples, +1 por dia atípico respondido.
+- **PR5b, comida neutra do dia atípico (BACKLOG, 07/12):** item novo sem categoria e sem atributo (SPEC-v5 §4.3) = arte (fila `docs/ASSETS-A-GERAR.md`), nome, inventário e chave aceita pelo servidor. **Feito em 08/12 (D-33):** `🥖` Pão simples, +1 por dia atípico respondido.
 - **Push do dia atípico no worker/alarme nativo:** hoje só o poll web troca o lembrete pela pergunta; o worker não sabe o que foi marcado e é deploy manual.
 - **Delta de crédito:** o servidor não limita `evolutionPoints`/`foodInventory` em nenhum caminho (pendência de economia, corpo do #1599).
 - Desmarcar com valor 0 não existe. `hydrateRhythm` descarta `lastShieldAt` (pré-existente).
