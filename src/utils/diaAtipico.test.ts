@@ -70,7 +70,7 @@ describe('dia atípico na virada (SPEC-v5 §4.3)', () => {
   it('D-33: dia atípico respondido rende +1 comida neutra (sem atributo); dia sem resposta, nada', () => {
     expect(virar([{ day: '2026-08-04', sim: false, esc: 0, pts: 1 }], 0).foodInventory).toEqual({ [NEUTRAL_FOOD_EMOJI]: 1 });
     expect(virar([], 0).foodInventory?.[NEUTRAL_FOOD_EMOJI]).toBeUndefined();
-    const fed = feedFood({ ...estado([], 0), foodInventory: { [NEUTRAL_FOOD_EMOJI]: 1 }, hunger: 0 } as any, NEUTRAL_FOOD_EMOJI, [], Date.now());
+    const fed = feedFood({ ...estado([], 0), foodInventory: { [NEUTRAL_FOOD_EMOJI]: 1 }, hunger: 0 } as any, NEUTRAL_FOOD_EMOJI, [], NOW);
     expect(fed.refused).toBeUndefined();
     expect([fed.state.powerPoints, fed.state.harmonyPoints, fed.state.benevolencePoints]).toEqual([0, 0, 0]);
   });
