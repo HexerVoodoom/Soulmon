@@ -1580,7 +1580,7 @@ A passagem do fim das perguntas para a cena do cristal (`PRONTO_STEP` do Início
 ### `src/components/SoulLinkParede.tsx`
 **Dono de:** a parede do Champion (D-29). Com a evolução paga (`evolucaoPaga`) e a barra cheia, o botão de evoluir vira "Equipar Soul Link" (`rotuloEvoluir`, em `pixel/EvolveButton.tsx`; no desktop fica "Evoluir") e o toque abre o Mysterious Summon (`NpcSequence`, arte `LOT_NPC_ART['laboratorio:perfil']`) com a fala "Para evoluir mais, você precisa desse equipamento" e o `SoulLinkCard` como ação.
 **Exports:** `SoulLinkParede({ language, onUnlocked, onFallback, onClose })`.
-**Chamado por:** `src/App.tsx` (`abrirParede`: `handleEvolveRequest` e a abertura automática única `PAYWALL_CHAMPION_VISTO`; desktop cai no `UnlockAccountModal` `evolve-free`; DEMO LOCAL recusa). Compra confirmada = `handleAccountUnlocked`.
+**Chamado por:** `src/App.tsx` (`abrirParede`: `handleEvolveRequest` e a abertura automática única `PAYWALL_CHAMPION_VISTO`; desktop cai no `UnlockAccountModal` `evolve-free`; DEMO LOCAL recusa). Compra confirmada (parede ou card da Vesca) = D-32: `CompraConcluida kind="unlock"` (pop-up do D-31) e, ao fechar, `handleAccountUnlocked` (ritual do Oráculo: cena do cristal, Rookie própria gerada pela API com o progresso salvo; `handleUpgradeRevealed` limpa `receptaculo` e só então `accountTier='paid'` libera o Evoluir).
 **Régua:** `src/components/SoulLinkParede.render.test.tsx`.
 
 ### `src/components/UnlockAccountModal.tsx`

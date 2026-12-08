@@ -509,6 +509,7 @@ const MessengerSequence = lazy(() => import('./components/MessengerSequence').th
 const MapPage = lazy(() => import('./components/nav/MapPage').then(m => ({ default: m.MapPage })));
 import { rotuloEvoluir } from './components/pixel/EvolveButton';
 const SoulLinkParede = lazy(() => import('./components/SoulLinkParede').then(m => ({ default: m.SoulLinkParede })));
+const CompraConcluida = lazy(() => import('./components/CompraConcluida').then(m => ({ default: m.CompraConcluida })));
 const UnlockAccountModal = lazy(() => import('./components/UnlockAccountModal').then(m => ({ default: m.UnlockAccountModal })));
 const CheckInSheet = lazy(() => import('./components/CheckInSheet').then(m => ({ default: m.CheckInSheet })));
 const ConsentGate = lazyOverlay(() => import('./components/ConsentGate').then(m => ({ default: m.ConsentGate })));
@@ -1920,6 +1921,8 @@ export default function App() {
   }, [demo, refuseDemo]);
   /** D-29: a parede do Champion (Mysterious Summon vendendo o Soul Link). Sem Play (desktop), o convite de sempre explica onde comprar. */
   const [paredeSoulLink, setParedeSoulLink] = useState(false);
+  /** D-32: Soul Link comprado pelo card (parede ou Vesca): a celebração do D-31 e, ao fechar, o ritual que gera a Rookie própria. */
+  const [soulLinkComprado, setSoulLinkComprado] = useState(false);
   const abrirParede = useCallback(() => {
     if (isDesktopStore()) { setUnlockReason('evolve-free'); return; }
     if (demo) { refuseDemo(); return; }
@@ -6130,6 +6133,7 @@ export default function App() {
         return revealSprite ? recordSprite(lib ?? emptySpriteLibrary(), revealSprite, { adopt: 'now' }) : lib;
       })(),
       rookieExclusivo: undefined,
+      receptaculo: undefined, // D-32: com o Soul Link o summon deixa de ser receptáculo (a Rookie agora é a própria)
       soulmonMeta: {
         ...prev.soulmonMeta,
         seed: result.seed,
@@ -8810,11 +8814,16 @@ export default function App() {
         {/* Dentro de uma área o título fica no centro do topo: o selo desce para
             baixo da barra em vez de cobri-lo (QA da Guilda L1 #22). */}
         <OfflineSeal language={language} topOffset={area ? 64 : 8} />
+        {soulLinkComprado && (
+          <Suspense fallback={null}>
+            <CompraConcluida kind="unlock" onClose={() => { setSoulLinkComprado(false); handleAccountUnlocked(); }} />
+          </Suspense>
+        )}
         {paredeSoulLink && (
           <Suspense fallback={null}>
             <SoulLinkParede
               language={language === 'pt-BR' ? 'pt-BR' : 'en-US'}
-              onUnlocked={() => { setParedeSoulLink(false); handleAccountUnlocked(); }}
+              onUnlocked={() => { setParedeSoulLink(false); setSoulLinkComprado(true); }}
               onFallback={() => { setParedeSoulLink(false); setUnlockReason('evolve-free'); }}
               onClose={() => setParedeSoulLink(false)}
             />
@@ -9171,7 +9180,7 @@ export default function App() {
                 essences={gameState.essences}
                 accountTier={gameState.accountTier}
                 onUnlock={() => setUnlockReason('shop')}
-                onSoulLinkBought={handleAccountUnlocked}
+                onSoulLinkBought={() => setSoulLinkComprado(true)}
                 tournament={{
                   saveId,
                   ocultoDaLista: gameState.hideFromPublicList === true,
