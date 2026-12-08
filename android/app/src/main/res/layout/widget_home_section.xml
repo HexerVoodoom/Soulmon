@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Título de seção da lista do widget da Home (Tasks / Habits, Earlier / Next). -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_home_section"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:paddingStart="12dp"
+    android:paddingTop="8dp"
+    android:paddingBottom="2dp"
+    android:textAllCaps="true"
+    android:letterSpacing="0.08"
+    android:textColor="#D9A05B"
+    android:textSize="11sp"
+    android:textStyle="bold" />

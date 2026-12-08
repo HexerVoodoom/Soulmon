@@ -138,6 +138,9 @@ class SoulmonWidgetPlugin : Plugin() {
         // (`WidgetHomeTasks.sanitize`); ausente ou vazia = remove (o widget mostra o estado sem lista).
         val tasks = WidgetHomeTasks.sanitize(WidgetHomeTasks.Json.parse(call.getString("tasksJson")))
         if (tasks.isNotEmpty()) editor.putString("tasks_json", WidgetHomeTasks.Json.toJson(tasks)) else editor.remove("tasks_json")
+        // Aba Agenda (08/12/2026): os compromissos de hoje. Chave NOVA; ausente ou vazia = remove.
+        val agenda = com.soulmon.widget.WidgetAgenda.sanitize(com.soulmon.widget.WidgetAgenda.Json.parse(call.getString("agendaJson")))
+        if (agenda.isNotEmpty()) editor.putString("agenda_json", com.soulmon.widget.WidgetAgenda.Json.toJson(agenda)) else editor.remove("agenda_json")
 
         editor.apply()
 

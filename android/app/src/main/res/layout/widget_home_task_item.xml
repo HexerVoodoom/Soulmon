@@ -18,6 +18,15 @@
             android:contentDescription="@null"
             android:src="@drawable/widget_home_check_off" />
     </FrameLayout>
+    <!-- Horário do compromisso (aba Agenda); some nas tarefas. -->
+    <TextView
+        android:id="@+id/widget_home_time"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:paddingEnd="8dp"
+        android:visibility="gone"
+        android:textColor="#BFD9D6"
+        android:textSize="13sp" />
     <TextView
         android:id="@+id/widget_home_task_name"
         android:layout_width="0dp"

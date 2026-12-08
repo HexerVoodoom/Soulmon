@@ -17,6 +17,7 @@
 import type { GameState, Task } from '../contexts/GameStateContext';
 import { applyTaskCompletion } from './taskCompletionPay';
 import { applyHabitCompletion } from './habitCompletionPay';
+import { isDone, normalizeAgenda, toggleDone } from './agendaSave';
 
 /** `YYYY-MM-DD` do aparelho: o mesmo `LocalDate.now()` que o Kotlin grava em `dayKey`. */
 export function localIsoDay(d: Date): string {
@@ -97,6 +98,13 @@ export function applyWidgetEvents<S extends GameState>(state: S, events: WidgetE
       if (next === s) continue; // já feito hoje (no app ou noutro evento)
       s = next;
       paid.push({ kind: 'habit', id: hab.id, name: hab.name, category: hab.category as Task['category'], relief: false, premium: false });
+      continue;
+    }
+    if (ev.kind === 'appt_done' || ev.kind === 'appt_undone') {
+      // Compromisso: só o check do dia do toque (`dayKey`); não paga nada (dono, 08/12/2026). Pôr/tirar, nunca inverter às cegas.
+      const agenda = normalizeAgenda(s.agenda);
+      if (!ev.dayKey || !agenda.items.some(i => i.id === ev.ref) || isDone(agenda, ev.ref, ev.dayKey) === (ev.kind === 'appt_done')) continue;
+      s = { ...s, agenda: toggleDone(agenda, ev.ref, ev.dayKey) };
       continue;
     }
     if (ev.kind !== 'task_done') continue;

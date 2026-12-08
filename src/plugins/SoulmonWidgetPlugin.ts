@@ -13,6 +13,8 @@ import { activityBucket, taskIsForToday } from '../utils/atividadesLista';
 import { habitCountsOn } from '../utils/habitRhythm';
 import { activityDoneOn } from '../hooks/useProgressTracking';
 import type { PlayerDayAnchor } from '../utils/playerDay';
+import { agendaDoDia, isDone, type AgendaState } from '../utils/agendaSave';
+import { localIsoDay } from '../utils/widgetEvents';
 
 /**
  * O nome que vai para `pet_name` no widget — e é o MESMO da Home.
@@ -125,7 +127,7 @@ const WIDGET_TASK_LINE_MAX = 40;
  * específicos, que no save são `Activity`), id, nome curto, feita ou não, e `lock` (hábito com etapas: na Home ele fecha
  * pelas etapas, então o widget mostra sem check). Nunca peso, prazo ou recompensa.
  */
-export interface WidgetTaskItem { id: string; kind: 'task' | 'habit'; name: string; done: boolean; lock?: true }
+export interface WidgetTaskItem { id: string; kind: 'task' | 'habit'; name: string; done: boolean; lock?: true; section?: 'habits' }
 
 type WidgetActivity = {
   id: string; name?: string; steps: Array<{ completed?: boolean }>; completedToday?: boolean; lastCompletedDate?: string;
@@ -165,6 +167,7 @@ export function widgetTaskList(
   }).filter(x => x.devido);
   const item = (x: (typeof devidos)[number]): WidgetTaskItem => ({
     id: String(x.a.id), kind: 'habit', name: linha(x.a.name), done: x.isComplete, ...(x.a.steps.length > 0 ? { lock: true as const } : {}),
+    ...(activityBucket(x.a) === 'habit' ? { section: 'habits' as const } : {}),
   });
   const agendadas = devidos.filter(x => activityBucket(x.a) === 'scheduled');
   const habitos = devidos.filter(x => activityBucket(x.a) === 'habit');
@@ -178,6 +181,20 @@ export function widgetTaskList(
   ]
     .filter((t, i, arr) => t.name && arr.findIndex(x => x.kind === t.kind && x.id === t.id) === i)
     .slice(0, WIDGET_TASK_LIST_MAX);
+}
+
+/** Uma linha da aba Agenda do widget: compromisso de HOJE (minutos desde 00:00) e o check do dia. O Kotlin decide "passou" pela hora dele. */
+export interface WidgetAgendaItem { id: string; name: string; start: number; end: number; done: boolean }
+
+/** `agendaJson` do widget: os compromissos de hoje, por horário (`agendaDoDia`), com o check POR DIA (`isDone`). */
+export function widgetAgendaList(state: { agenda?: AgendaState }, now: Date): WidgetAgendaItem[] {
+  const day = localIsoDay(now);
+  const ag = state.agenda;
+  if (!ag) return [];
+  return agendaDoDia(ag, day).slice(0, WIDGET_TASK_LIST_MAX).map(i => ({
+    id: i.id, name: i.name.replace(/\s+/g, ' ').trim().slice(0, WIDGET_TASK_LINE_MAX), start: i.start, end: i.end,
+    done: isDone(ag, i.id, day),
+  }));
 }
 
 /** A próxima meia-noite do aparelho: o mesmo dia de `useProgressTracking` (`toDateString`). */
@@ -252,6 +269,8 @@ export interface DigiWidgetData {
   vpetBg?: string;
   /** Widget grande da Home: `JSON.stringify(widgetTaskList(...))`. Chave NOVA; APK antigo ignora; ausente = o plugin remove. */
   tasksJson?: string;
+  /** Aba Agenda do widget grande: `JSON.stringify(widgetAgendaList(...))`. Chave NOVA; APK antigo ignora. */
+  agendaJson?: string;
 }
 
 export interface SoulmonWidgetPlugin {

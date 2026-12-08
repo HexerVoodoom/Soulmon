@@ -17,7 +17,7 @@ object WidgetHomeTasks {
     const val KIND_TASK = "task"
     const val KIND_HABIT = "habit"
 
-    data class Item(val id: String, val name: String, val done: Boolean, val kind: String = KIND_TASK, val lock: Boolean = false) {
+    data class Item(val id: String, val name: String, val done: Boolean, val kind: String = KIND_TASK, val lock: Boolean = false, val habitSection: Boolean = false) {
         /** Tarefa e hábito podem ter o mesmo id: a chave é tipo + id. */
         val key get() = "$kind:$id"
         /** O check grava algo na fila: aberto e sem etapas. */
@@ -47,7 +47,7 @@ object WidgetHomeTasks {
                 val arr = JSONArray(json)
                 (0 until arr.length()).mapNotNull { i ->
                     val o = arr.optJSONObject(i) ?: return@mapNotNull null
-                    Item(o.optString("id", ""), o.optString("name", ""), o.optBoolean("done", false), o.optString("kind", KIND_TASK), o.optBoolean("lock", false))
+                    Item(o.optString("id", ""), o.optString("name", ""), o.optBoolean("done", false), o.optString("kind", KIND_TASK), o.optBoolean("lock", false), o.optString("section", "") == "habits")
                 }
             } catch (e: Exception) {
                 emptyList()
@@ -59,6 +59,7 @@ object WidgetHomeTasks {
             for (it in items) {
                 val o = JSONObject().put("id", it.id).put("name", it.name).put("done", it.done).put("kind", it.kind)
                 if (it.lock) o.put("lock", true)
+                if (it.habitSection) o.put("section", "habits")
                 arr.put(o)
             }
             return arr.toString()
