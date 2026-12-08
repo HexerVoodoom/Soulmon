@@ -35,6 +35,8 @@
     <!-- Widgets G (transparente) e H (V-Pet) -->
     <string name="widget_clear_label">Soulmon</string>
     <string name="widget_clear_description">Seu Soulmon direto no papel de parede, sem fundo</string>
+    <string name="widget_pet_label">Soulmon (só o pet)</string>
+    <string name="widget_pet_description">Só o seu Soulmon; de 1x1 até a tela toda, ele cresce junto com o widget</string>
     <string name="widget_vpet_label">Cage</string>
     <string name="widget_vpet_description">Seu Soulmon numa tela retrô; largo, ocupa mais espaço</string>
     <string name="widget_companion_label">Companheiro</string>

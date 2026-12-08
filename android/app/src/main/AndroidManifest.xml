@@ -169,7 +169,7 @@
         <!-- WIDGET C — pet only -->
         <receiver
             android:name=".widget.SoulmonWidgetPetProvider"
-            android:label="Soulmon Pet"
+            android:label="@string/widget_pet_label"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
