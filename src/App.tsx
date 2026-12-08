@@ -3960,7 +3960,7 @@ export default function App() {
   /** 💠 Fragmentos de Alma que HOJE já rende (prévia da virada): peso feito até o teto + a tarefa bônus concluída. */
   const fragmentosHoje = gaugeContribution(dailyDone, gameState.evolutionStage)
     + bonusTaskGaugeBonus(gameState.bonusTask, gameState.activities, new Date().toDateString());
-  const [doneTag, setDoneTag] = useState<{ id: number; name: string; snapshot: ReturnType<typeof snapshotCompletion> & { tasks?: unknown; completedTasks?: unknown }; xp0: number; bits0: number; frag0: number; gain: PreviewItem[] | null; fragments?: number } | null>(null);
+  const [doneTag, setDoneTag] = useState<{ id: number; name: string; snapshot: ReturnType<typeof snapshotCompletion> & { tasks?: unknown; completedTasks?: unknown; cuidado?: GameState['cuidado'] }; xp0: number; bits0: number; frag0: number; gain: PreviewItem[] | null; fragments?: number } | null>(null);
   const fragmentosHojeRef = useRef(fragmentosHoje);
   fragmentosHojeRef.current = fragmentosHoje;
   const ofereceDesfazer = useCallback((antes: GameState, nomeDoHabito: string, comTarefas = false) => {
@@ -5577,12 +5577,21 @@ export default function App() {
     setGameState(prev => ({ ...prev, cuidado: marcarCuidadoVisto(prev.cuidado, hoje) }));
     setCuidadoModal('pergunta');
   }, [gameState.moodLog, gameState.cuidado, gameState.playerDayTz, cuidadoModal, demo, hasCompletedOnboarding]); // eslint-disable-line react-hooks/exhaustive-deps
+  const specialDesfazerRef = useRef<{ name: string; cuidado: GameState['cuidado'] } | null>(null);
   const handleToggleSpecial = useCallback((id: string) => {
     const { task } = concluirSpecial(gameState.cuidado, id as CuidadoKind);
     if (!task) return;
+    specialDesfazerRef.current = { name: cuidadoNome(task.k), cuidado: gameState.cuidado };
     setGameState(prev => ({ ...prev, cuidado: concluirSpecial(prev.cuidado, id as CuidadoKind).state }));
     setCuidadoModal('orgulho');
-  }, [gameState.cuidado]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [gameState.cuidado]);
+  /* Desfazer da Special: o mesmo toast de 5 s das tarefas comuns (#57), aberto quando a fala de orgulho fecha (antes ela cobriria o toast). */
+  const fecharCuidadoModal = () => {
+    const d = specialDesfazerRef.current;
+    specialDesfazerRef.current = null;
+    if (d) setDoneTag({ id: Date.now(), name: d.name, snapshot: { ...snapshotCompletion(gameState), cuidado: d.cuidado }, xp0: gameState.totalXP ?? 0, bits0: gameState.gamePoints ?? 0, frag0: fragmentosHojeRef.current, gain: null });
+    setCuidadoModal(null);
+  }; // eslint-disable-line react-hooks/exhaustive-deps
 
   // Assinatura cosmética (D10): a vigência fica numa store fora do GameState e SÓ abre a vitrine da assinatura.
   const subscription = useSubscriptionStatus();
@@ -10955,7 +10964,7 @@ export default function App() {
           checkboxMudo={mostraCheckboxMudo(gameState.cuidado)}
           onCriar={(kinds) => { setGameState(prev => ({ ...prev, cuidado: criarSpecials(prev.cuidado, kinds, Date.now()) })); setCuidadoModal(null); }}
           onNao={(mudo) => { if (mudo) setGameState(prev => ({ ...prev, cuidado: silenciarCuidado(prev.cuidado, Date.now()) })); setCuidadoModal(null); }}
-          onClose={() => setCuidadoModal(null)}
+          onClose={fecharCuidadoModal}
         />
       )}
       {interstitial === 'areaIntro' && areaIntroShown !== null && (
@@ -11458,7 +11467,7 @@ export default function App() {
             onUndo={() => {
               const snap = doneTag.snapshot;
               setGameState(prev => {
-                const volta = undoCompletion(prev, snap);
+                const volta = { ...undoCompletion(prev, snap), ...('cuidado' in snap ? { cuidado: snap.cuidado } : {}) };
                 return 'tasks' in snap ? { ...volta, tasks: snap.tasks as GameState['tasks'], completedTasks: snap.completedTasks as GameState['completedTasks'] } : volta;
               });
               setDoneTag(null);

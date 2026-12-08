@@ -28,6 +28,7 @@ Uma entrada por módulo não-teste de `src/components` (91 módulos, `find src/c
 
 ### `src/components/CuidadoModal.tsx` (08/12/2026, D-101)
 Modal de cuidado sobre o `NpcSequence`, com o Soulmon do jogador: pergunta (Sim/Não + `crisisLineText`), escolha das Special (`CheckRow`), Não (checkbox de 7 dias a partir da 2ª vez) e a fala de orgulho ao concluir uma Special. Regras em `utils/cuidado.ts`.
+Ao fechar a fala de orgulho, abre o toast "Desfazer" de 5 s das tarefas comuns (`CompletionTag`, #57), que devolve a Special e os +2 Fragmentos (`cuidado` no snapshot). O `NpcSequence`, quando há `action` na fala final, põe o foco inicial no 1º controle dela, descreve o diálogo pela fala (`aria-describedby`) e sobe o sprite pela altura medida da caixa de texto (não fica coberto em 360x800).
 
 ### `src/components/BugReportRow.tsx`
 **Dono de:** o item "Reportar bug" de Configurações › Ajuda (29/11/2026): besouro + `FeedbackModal` com Bug marcado, envio por `/api/feedback`.

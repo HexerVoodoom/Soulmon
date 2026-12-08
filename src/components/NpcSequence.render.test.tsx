@@ -23,6 +23,14 @@ const LINES: NpcSequenceLine[] = [
 const q = (c: HTMLElement, sel: string) => c.querySelector(sel) as HTMLElement | null;
 
 describe('NpcSequence', () => {
+  it('com ação na fala final, o foco inicial cai no 1º controle dela e o diálogo é descrito pela fala', () => {
+    const { container } = render(<NpcSequence lines={[LINES[0]]} language="pt-BR" onFinish={() => {}} closeOnTap={false}
+      action={<button type="button" data-x>Sim</button>} />);
+    expect(document.activeElement).toBe(q(container, '[data-x]'));
+    const dlg = q(container, '[role="dialog"]')!;
+    expect(document.getElementById(dlg.getAttribute('aria-describedby')!)!.textContent).toContain('Primeira fala.');
+  });
+
   it('toque em qualquer lugar avança; a troca de fala troca o NPC; o toque na última fecha ("done")', () => {
     const onFinish = vi.fn();
     const { container } = render(<NpcSequence lines={LINES} language="pt-BR" onFinish={onFinish} />);
