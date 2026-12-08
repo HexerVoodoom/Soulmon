@@ -271,6 +271,9 @@ describe('D-53: o clã escolhe a árvore no modal da Lilia', () => {
     const e2 = env();
     expect((await plantar(e2, g, A, '2026-04-02', 'girassol')).planta.species).toBe('abobora');
     expect((await plantar(env(), g, A, '2026-04-02')).planta.species).toBe('abobora');
+  });
+});
+
 describe('D-52: a Lilia avisa por carta quando a árvore cresce', () => {
   const cuidar = async (e, g, d) => {
     const protetor = protetorDe(g, d);
