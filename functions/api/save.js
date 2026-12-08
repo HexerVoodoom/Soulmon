@@ -45,6 +45,7 @@ import { sanitizeAreaIntrosSeen } from './_areaIntros.js';
 import { sanitizeNightmares } from './_nightmares.js';
 import { clampHabitValores } from './_habitValores.js';
 import { clampDiaAtipico } from './_diaAtipico.js';
+import { sanitizeCuidado } from './_cuidado.js';
 import { sanitizeFichaJornada, enforceImmutableFicha } from './_fichaJornada.js';
 import { enforceImmutableElementoJornada } from './_elementoJornada.js';
 import { enforceFunTickets } from './_funTickets.js';
@@ -643,6 +644,8 @@ async function onRequestBruto({ request, env }) {
     if ('habitRhythms' in state) state.habitRhythms = clampHabitValores(state.habitRhythms, Date.now());
     // Dia atípico (SPEC-v5 §4.4): só a forma e os limites (2/semana, 1 `poupou`/mês), derivados da lista; nunca recusa o save.
     if ('diaAtipico' in state) state.diaAtipico = clampDiaAtipico(state.diaAtipico, Date.now());
+    // Tarefas Special (D-101): só a forma. Espelho de `sanitizeCuidado` (cliente); nunca recusa o save. Diamantes não passam por aqui.
+    if ('cuidado' in state) { const q = sanitizeCuidado(state.cuidado); if (q) state.cuidado = q; else delete state.cuidado; }
     // "Gerar de novo" (rodada 5): `spriteLibrary.regenUsed` e so ESPELHO de tela do mes ja usado por forma (o autoritativo e o `ent.aiRegen`,
     // `_spriteRegen.js`); aqui so a FORMA: formas validas -> `AAAA-MM`, o resto some. Espelho de `sanitizeRegenUsed` (cliente). Nunca recusa o save.
     const acervoSprites = state.spriteLibrary;

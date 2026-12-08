@@ -233,6 +233,21 @@ export async function claimConquistaCreditos(key: string): Promise<{ ok: true; g
   } catch { return { ok: false, reason: 'network' }; }
 }
 
+/** 🫂 TAREFA SPECIAL (D-101, `claim-cuidado`): o servidor decide se a Special `k` do ciclo `at` paga diamantes (1 ciclo a cada 30 dias). */
+export async function claimCuidado(k: string, at: number): Promise<{ ok: true; granted: boolean; amount: number; ent?: Entitlement } | { ok: false; reason: string }> {
+  const id = currentSaveId();
+  if (!id) return { ok: false, reason: 'no-save' };
+  try {
+    const res = await fetch('/api/entitlements?action=claim-cuidado', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', ...(await authHeaders()) }, body: JSON.stringify({ id, k, at }),
+    });
+    const data = await res.json().catch(() => null);
+    if (!res.ok || data?.ok !== true) return { ok: false, reason: typeof data?.reason === 'string' ? data.reason : 'error' };
+    const ent = entDaResposta(data);
+    return { ok: true, granted: data.granted === true, amount: Number(data.amount) || 0, ...(ent ? { ent } : {}) };
+  } catch { return { ok: false, reason: 'network' }; }
+}
+
 /** Pacote mensal da assinatura: o servidor diz o número do pacote do período (repetir é seguro). */
 export async function claimMemberPack(): Promise<{ ok: true; n: number } | { ok: false; reason: string }> {
   const id = currentSaveId();

@@ -65,6 +65,7 @@ import {
   VALID_ID, publicView, spendCredits, grantAdReward, auditRefunds,
   grantCourtesy, COURTESY_PROVIDER, resetSpriteLifetimeOnRebirth, readEntitlement, comEntitlementLegivel } from './_entitlements.js';
 import { claimConquistaCreditos } from './_conquistaCreditos.js';
+import { claimCuidado } from './_cuidado.js';
 import { garantirVitalicio } from './_betaTester.js';
 import { authorizeSaveAccess, authStatus } from './_auth.js';
 import { isPlayPurchaseVoided, isSteamPurchaseVoided, isSteamOwnershipVoided } from './_billing.js';
@@ -355,6 +356,15 @@ async function onRequestPostBruto({ request, env }) {
     if (!r.ok) { log('conquista-credits.refused', saveId, { reason: r.reason }); return json({ ok: false, reason: r.reason }, r.status); }
     if (r.granted) log('conquista-credits', saveId, { key: body.key, amount: r.amount });
     return json({ ok: true, granted: r.granted, amount: r.amount, ...(r.duplicate ? { duplicate: true } : {}), ...view(r.ent) });
+  }
+
+  if (action === 'claim-cuidado') {
+    // 🫂 TAREFA SPECIAL (D-101, `_cuidado.js`): o corpo diz QUAL Special e de qual ciclo; valor e janela de 30 dias são do servidor.
+    if (admin) return json({ ok: false, reason: 'admin' }, 403);
+    const r = await claimCuidado(env, saveId, body?.k, body?.at);
+    if (!r.ok) return json({ ok: false, reason: r.reason }, 403);
+    log(r.granted ? 'cuidado-credits' : 'cuidado-credits.refused', saveId, r.granted ? { amount: r.amount } : { reason: r.reason });
+    return json({ ok: true, granted: r.granted, amount: r.granted ? r.amount : 0, ...view(r.ent) });
   }
 
   if (action === 'buy-recovery') {
