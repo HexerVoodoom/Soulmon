@@ -163,14 +163,18 @@ async function registrarCompleta(env, gid, planta) {
   await kvOrThrow(env).put(arvoresKey(gid), JSON.stringify({ ...raw, completas }));
 }
 
-/** Planta a espécie da estação de `hoje`. `reason`: 'already-planted' (já há planta desta estação) | 'not-grown' (a última ainda cresce). */
-export async function plantar(env, g, save, hoje) {
+/**
+ * Planta a espécie ESCOLHIDA (D-53, modal da Lilia; inválida ou ausente = a da estação de `hoje`). A estação do ciclo segue
+ * sendo a de `hoje` (uma planta por estação). `reason`: 'already-planted' (já há planta desta estação) | 'not-grown' (a última ainda cresce).
+ */
+export async function plantar(env, g, save, hoje, escolha) {
   const { est, planta: atual, cresc } = await estado(env, g, hoje);
   if (atual && atual.season === est.key) return { ok: false, reason: 'already-planted' };
   if (atual && !cresc.mature) return { ok: false, reason: 'not-grown' };
   const gid = g.id;
-  const { nivel, tier } = arvoreDe((await lerCompletas(env, gid))[est.especie], est.ano);
-  const planta = { v: 1, season: est.key, species: est.especie, plantedDay: hoje, by: save, nivel, tier };
+  const especie = ESPECIES.includes(escolha) ? escolha : est.especie;
+  const { nivel, tier } = arvoreDe((await lerCompletas(env, gid))[especie], est.ano);
+  const planta = { v: 1, season: est.key, species: especie, plantedDay: hoje, by: save, nivel, tier };
   await kvOrThrow(env).put(plantioKey(gid), JSON.stringify(planta), { expirationTtl: PLANTIO_TTL });
   return { ok: true, planta };
 }
@@ -322,7 +326,8 @@ export async function vistaDoPlantio(env, g, eu, hoje) {
   return {
     ...base, canPlant: outra && c.mature,
     // Planta que atravessou a estação: a vista descreve a PLANTA (estação, espécie, ano do ciclo dela).
-    ...(outra ? { season: s.planta.season.slice(5), species: s.planta.species, carriedYear: +s.planta.season.slice(0, 4) } : {}),
+    species: s.planta.species,
+    ...(outra ? { season: s.planta.season.slice(5), carriedYear: +s.planta.season.slice(0, 4) } : {}),
     stage: c.mature ? 4 : Math.min(3, Math.floor((c.cared / PLANTIO_DIAS) * 4)),
     mature: c.mature,
     progress: Math.round((c.cared / PLANTIO_DIAS) * 100),

@@ -180,8 +180,8 @@ export interface FruitHarvest { id: string; tier: number; bits: number; receipt:
 export interface PlantioResult { plantio: PlantioView | null; fruit: FruitHarvest | null }
 
 /** Planta, rega, protege ou colhe. 409 (já feito) chega como `GuildError` com `status` 409. */
-export const actPlantio = (action: PlantioAction, id: string, tz?: PlayerDayAnchor): Promise<PlantioResult> =>
-  guildCall<{ plantio?: unknown; fruit?: unknown; receipt?: unknown }>(action, { method: 'POST', body: { id, dayKey: dia(tz) } }).then(r => {
+export const actPlantio = (action: PlantioAction, id: string, tz?: PlayerDayAnchor, species?: PlantSpecies): Promise<PlantioResult> =>
+  guildCall<{ plantio?: unknown; fruit?: unknown; receipt?: unknown }>(action, { method: 'POST', body: { id, dayKey: dia(tz), ...(species ? { species } : {}) } }).then(r => {
     const f = obj(r.fruit);
     const receipt = receiptOf(r.receipt);
     const bits = int(f.bits, 0, 1000);

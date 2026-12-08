@@ -1,0 +1,79 @@
+/**
+ * D-53 (dono, 07/12/2026): a Lilia pergunta QUAL árvore o clã planta. Todas as espécies do Plantio, cada uma com a arte da
+ * árvore, o fruto e o que ele rende (Bits + a decoração de `FRUTO_DECOR`). A da estação vem marcada. Só escolhe: plantar é de quem chama.
+ */
+import { useState } from 'react';
+import { ModalSheet, sm2Button, sm2Hint, sm2Text } from '../form/FormKit';
+import { NpcSpeech } from '../nav/NpcSpeech';
+import { LOT_NPC_ART } from '../../assets/soulmon/npcs';
+import { ARVORE_SRC } from '../../assets/bosque';
+import { FRUIT_ART } from '../../utils/frutaArt';
+import { FRUTO_DECOR } from '../../utils/claCredit';
+import { ESTACAO_DA_ESPECIE } from '../../utils/bosqueArvores';
+import { PLANT_SPECIES, type PlantSpecies } from '../../utils/plantSpecies';
+import { SHOP_ITEMS } from '../../utils/shop';
+import type { GuildKey } from '../../utils/guildCopy';
+import type { ClaT } from './claUi';
+import type { Language } from '../../utils/i18n';
+import { tx } from '../../utils/i18n';
+
+const decorNome = (sp: PlantSpecies, isPt: boolean) => {
+  const it = SHOP_ITEMS.find(i => i.id === FRUTO_DECOR[sp]);
+  return it ? (isPt ? it.namePt : it.nameEn) : '';
+};
+
+export function EscolherArvoreModal({ open, language, t, daEstacao, ocupado, onClose, onPlantar }: {
+  open: boolean;
+  language: Language;
+  t: ClaT;
+  daEstacao: PlantSpecies;
+  ocupado: boolean;
+  onClose: () => void;
+  onPlantar: (sp: PlantSpecies) => void;
+}) {
+  const [escolha, setEscolha] = useState<PlantSpecies>(daEstacao);
+  const isPt = language === 'pt-BR';
+  return (
+    <ModalSheet open={open} title={tx('Qual árvore plantar?', 'Which tree to plant?')} onClose={onClose} language={language}
+      footer={
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          {/* CTA em cima (regra do dono). */}
+          <button type="button" data-escolher-arvore-plantar disabled={ocupado} aria-busy={ocupado ? true : undefined} onClick={() => onPlantar(escolha)} style={{ ...sm2Button('primary', ocupado, 'md', { wide: true }), width: '100%' }}>
+            {tx('Plantar', 'Plant')} {t(`guild.plantio.especie.${escolha}` as GuildKey)}
+          </button>
+          <button type="button" data-escolher-arvore-cancelar onClick={onClose} style={{ ...sm2Button('ghost', false, 'sm', { wide: true }), width: '100%' }}>
+            {tx('Agora não', 'Not now')}
+          </button>
+        </div>
+      }>
+      <div style={{ display: 'flex', alignItems: 'flex-end', gap: 8, marginBottom: 12 }}>
+        <img src={LOT_NPC_ART['hall:grove']} alt="" width={64} height={64} draggable={false} style={{ width: 64, height: 64, objectFit: 'contain' }} />
+        <NpcSpeech name="Lilia" line={tx('Qualquer árvore cresce em qualquer estação. Escolham a que o clã quer cuidar.', 'Any tree grows in any season. Pick the one the clan wants to tend.')} speakerKey="hall:grove:plantar" />
+      </div>
+      <div role="radiogroup" aria-label={tx('Árvores', 'Trees')} style={{ display: 'grid', gap: 8 }}>
+        {PLANT_SPECIES.map(sp => {
+          const sel = sp === escolha;
+          const estacao = ESTACAO_DA_ESPECIE[sp];
+          return (
+            <button key={sp} type="button" role="radio" aria-checked={sel} data-escolher-arvore={sp} onClick={() => setEscolha(sp)}
+              style={{ display: 'grid', gridTemplateColumns: '64px 1fr 40px', alignItems: 'center', gap: 10, minHeight: 72, padding: 8, textAlign: 'left',
+                borderRadius: 12, cursor: 'pointer', background: sel ? 'var(--sm2-surface-2, rgba(110,255,251,0.12))' : 'transparent',
+                border: `2px solid ${sel ? 'var(--sm2-primary, #6EFFFB)' : 'var(--sm2-line, rgba(255,255,255,0.15))'}` }}>
+              <img src={ARVORE_SRC[estacao][3]} alt="" width={64} height={64} draggable={false} style={{ width: 64, height: 64, objectFit: 'contain' }} />
+              <span style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                <strong style={{ ...sm2Text, fontWeight: 700 }}>{t(`guild.plantio.especie.${sp}` as GuildKey)}</strong>
+                <span style={{ ...sm2Hint, margin: 0 }}>
+                  {t(`guild.plantio.estacao.${estacao}` as GuildKey)}{sp === daEstacao ? ` · ${tx('desta estação', 'this season')}` : ''}
+                </span>
+                <span style={{ ...sm2Hint, margin: 0 }} data-escolher-arvore-efeito>
+                  {isPt ? `Fruto: Bits + ${decorNome(sp, true)}, toda semana` : `Fruit: Bits + ${decorNome(sp, false)}, every week`}
+                </span>
+              </span>
+              <img src={FRUIT_ART[sp]} alt={tx('Fruto', 'Fruit')} width={40} height={40} draggable={false} style={{ width: 40, height: 40, objectFit: 'contain' }} />
+            </button>
+          );
+        })}
+      </div>
+    </ModalSheet>
+  );
+}
