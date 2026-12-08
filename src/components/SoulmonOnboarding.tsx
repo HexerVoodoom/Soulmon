@@ -72,7 +72,8 @@ import {
 } from '../utils/auth';
 import { resolveLanguage, setTxLanguage, type Language, tx } from '../utils/i18n';
 import { trocarIdiomaExtra } from '../utils/i18nLoader';
-import { idiomasDoSeletor } from '../utils/idiomas';
+import { bandeiraDoIdioma, idiomasDoSeletor } from '../utils/idiomas';
+import { BandeiraIdioma } from './BandeiraIdioma';
 import { track, flush as flushTelemetry, onboardingStepCode, TELEMETRY_FUNNEL, TELEMETRY_PURCHASE_REASON, revealDurationBucket, unlockReasonCode } from '../utils/telemetry';
 import { UnlockAccountModal } from './UnlockAccountModal';
 import { RevealContaNaoPaga } from './RevealContaNaoPaga';
@@ -1826,7 +1827,7 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
             <button key={cod} type="button" lang={lang}
               style={{ ...sm2Button('primary'), width: '100%' }}
               onClick={() => { if (cod === 'pt-BR' || cod === 'en-US') escolherInicial(cod); else { escolherInicial('en-US'); void trocarIdiomaExtra(cod); } }}>
-              {nome}
+              <BandeiraIdioma pais={bandeiraDoIdioma(cod)} />{nome}
             </button>
           ))}
         </div>

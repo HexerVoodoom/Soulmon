@@ -2593,6 +2593,10 @@ Folha da Poção de Elemento (Laboratório › Centro de Evolução): 3 espaços
 ### `src/components/onboarding/intro/SeletorIdiomaAbertura.tsx`
 **Sync 16/11/2026 (`b0c1e59c..6b7773143`):** o toque escolhe o idioma no `pointerup` mesmo se o dedo mexer; alvo ≥ 48 px e estado pressionado direto no DOM (`data-pressed`, `.sm2-idioma-opcao`).
 **Dono de:** o seletor English/Português que vem antes do opening, só para quem ainda não escolheu o idioma.
+**D-60 (08/12/2026):** cada opção leva bandeira em SVG (`BandeiraIdioma`; país por `bandeiraDoIdioma` em `src/utils/idiomas.ts`): EN = Reino Unido, PT = Brasil, es-419 = Espanha. O modal do onboarding (`SoulmonOnboarding`) usa o mesmo.
+
+### `src/components/BandeiraIdioma.tsx`
+**Dono de:** a bandeira SVG (24×16, decorativa) do seletor de idioma; emoji de bandeira não pinta no Windows.
 
 ### `src/components/onboarding/intro/introGate.ts`
 **Dono de:** as regras de entrada da cinemática (`deveTocarIntro`, `introVista`, `marcarIntroVista`), separadas do componente para o App decidir sem carregá-lo.
