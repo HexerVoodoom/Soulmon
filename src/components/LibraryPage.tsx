@@ -25,6 +25,7 @@ import { lazy, Suspense, useEffect, useState } from 'react';
 import { opponentSprite } from '../utils/opponentArt';
 import { isSafeSpriteSrc } from '../utils/spriteLibrary';
 import { mensagemFalhaConvite } from '../utils/amizadeErro';
+import { IndicacaoCodigo } from './IndicacaoCodigo';
 import { listPlayers, getPlayer, getFriendForms, getFriendSide, addFriend, removeFriend, sendGift, answerFriendInvite, getFriendsState, markFriendsSeen, type DirectoryPlayer, type FriendsState } from '../utils/community';
 import type { FriendTrainerProps } from './FriendTraining';
 import type { DuelSide } from '../utils/combate/duel';
@@ -574,6 +575,7 @@ export function LibraryPage({ saveId, friends, canGiftToday = false, onFriendsCh
         </div>
       )}
       {tab === 'friends' && addMsg && <p role="status" className="sm2-lib-s" data-friend-add-msg style={{ margin: 0 }}>{addMsg}</p>}
+      {tab === 'friends' && <IndicacaoCodigo saveId={saveId} isPt={isPt} />}
 
       {/* ── Convites recebidos (§242): a amizade só nasce quando a pessoa aceita ── */}
       {tab === 'friends' && social && social.incoming.length > 0 && (

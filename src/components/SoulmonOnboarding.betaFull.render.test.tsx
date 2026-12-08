@@ -57,6 +57,7 @@ describe('BETA-FULL na tela do ovo', () => {
     fireEvent.click(screen.getByText(TERMOS));
     fireEvent.click(screen.getByText('I am 18 or older'));
     fireEvent.click(btn('Continue'));
+    fireEvent.click(btn("I don't")); // D-72: "Tem um código?"
     await atravessarPerguntasIniciais(false);
     await act(async () => { await vi.advanceTimersByTimeAsync(0); });
   }

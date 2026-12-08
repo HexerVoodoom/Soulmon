@@ -120,7 +120,7 @@ import { idiomaEfetivo } from './utils/idiomas';
 import { SoulmonWidget, widgetOwnSpriteUrl, widgetPetName, widgetPetLine, widgetGroveStage, widgetNextTask, widgetDayEndsAt, widgetBgId, widgetTaskList, readWidgetEvents, ackWidgetEvents } from './plugins/SoulmonWidgetPlugin';
 import { applyWidgetEvents, sanitizeApplied, sanitizeWidgetEvents, type WidgetDrainResult } from './utils/widgetEvents';
 import { unlockedAchievements, unlockedLevelKeys, achievementLevels, achievementOfKey, achievementPointsTotal, settleAchievements, contarEvolucao, ACHIEVEMENT_LABELS } from './utils/achievements';
-import { goldenDiasRestantes, goldenBuffAtivo, goldenExpiraEm } from './utils/goldenGlitchtama';
+import { goldenDiasRestantes, goldenBuffAtivo, goldenExpiraEm, converterDouradoEmComum } from './utils/goldenGlitchtama';
 import { useGameState, getMaxHPForStage, type GameState, type Activity, type Task, type Step } from './contexts/GameStateContext';
 import { STORAGE_KEYS } from './utils/storageKeys';
 import { buyGlitchtama, glitchtamaBuyRefusal, glitchtamaBuysLeft, type GlitchtamaBuyRefusal } from './utils/glitchtamaTeste';
@@ -1324,6 +1324,8 @@ export default function App() {
   const chaveDe = useCallback((formId: string) => chaveDaFormaEquipada(formId, gameState.formasAlt, gameState.formaAltEquipada), [gameState.formasAlt, gameState.formaAltEquipada]);
   /* USAR A POÇÃO (30/11/2026, `utils/potionForm.ts`): confirmação, desenho (se a arte não existe), consumo e equipar numa escrita só. */
   const [pocaoPedida, setPocaoPedida] = useState<string | null>(null);
+  // D-72: tentou usar um 🌟 com outro ativo → pop-up Converter (🌟 → 🌀) / Cancelar. Guarda os dias que faltam.
+  const [douradoConflito, setDouradoConflito] = useState<number | null>(null);
   const pedirPocaoRef = useRef<(key: string) => void>(() => {});
   pedirPocaoRef.current = (key: string) => {
     const p = planPotionForm(gameState, key, temArtePropria);
@@ -4501,10 +4503,7 @@ export default function App() {
         return;
       }
       if (refused === 'golden-active') {
-        const dias = goldenDiasRestantes(gameState.goldenGlitchtamaUsadoEm, agora.getTime());
-        toast(language === 'pt-BR'
-          ? `🌟 O Golden Glitchtama ainda está ativo (${dias} ${dias === 1 ? 'dia' : 'dias'}). O próximo te espera.`
-          : `🌟 Your Golden Glitchtama is still active (${dias} ${dias === 1 ? 'day' : 'days'} left). The next one will wait.`);
+        setDouradoConflito(goldenDiasRestantes(gameState.goldenGlitchtamaUsadoEm, agora.getTime()));
         return;
       }
       if (refused === 'stage-cap' && special.kind === 'chip' && special.reduce) {
@@ -10633,6 +10632,23 @@ export default function App() {
         confirmLabel={tx('Dar a poção', 'Give potion')}
         onClose={() => { setPocaoPedida(null); setBackpackSignal(1); /* cancelar volta à mochila, como o Cancelar da espera */ }}
         onConfirm={() => { if (pocaoPedida) void usarPocao(pocaoPedida); }}
+      />
+      <ConfirmDialog
+        isOpen={douradoConflito !== null}
+        centered
+        language={language}
+        title={tx('Golden Glitchtama já ativo', 'Golden Glitchtama already active')}
+        message={language === 'pt-BR'
+          ? `Você já tem um Golden Glitchtama ativo (${douradoConflito} ${douradoConflito === 1 ? 'dia' : 'dias'}). Espere ele acabar, ou converta este dourado em um Glitchtama comum.`
+          : `You already have an active Golden Glitchtama (${douradoConflito} ${douradoConflito === 1 ? 'day' : 'days'} left). Wait for it to end, or convert this golden one into a regular Glitchtama.`}
+        confirmLabel={tx('Converter', 'Convert')}
+        cancelLabel={tx('Cancelar', 'Cancel')}
+        onClose={() => setDouradoConflito(null)}
+        onConfirm={() => {
+          setDouradoConflito(null);
+          setGameState(prev => ({ ...prev, foodInventory: converterDouradoEmComum(prev.foodInventory) }));
+          toast(tx('🌟 virou 🌀 na mochila.', '🌟 became 🌀 in your backpack.'));
+        }}
       />
       {pocaoCena && (
         <Suspense fallback={null}>

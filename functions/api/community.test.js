@@ -105,6 +105,9 @@ const ACOES_COM_ATOR = [
   { action: 'coopJoin', method: 'POST', body: { id: VITIMA, code: 'ABCDEFGH' } },
   { action: 'coopCheckin', method: 'POST', body: { id: VITIMA } },
   { action: 'coopLeave', method: 'POST', body: { id: VITIMA } },
+  // D-72: indicar amigos.
+  { action: 'indicacao', method: 'GET', params: { id: VITIMA } },
+  { action: 'indicacaoUsar', method: 'POST', body: { id: VITIMA, code: 'ABCDEFGH' } },
 ];
 
 describe('community — nenhuma ação age em nome de outro sem autorização', () => {

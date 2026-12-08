@@ -47,3 +47,14 @@ export function aplicarBuffGolden(ganho: number, carry: number, ativo: boolean):
   const bonus = Math.floor(total + 1e-9);
   return { bonus, carry: Math.max(0, total - bonus) };
 }
+
+/**
+ * D-72 (dono, 07/12/2026): com um 🌟 ativo, o pop-up oferece CONVERTER um 🌟 da pastinha em 🌀 (nunca o contrário).
+ * Sem 🌟 no estoque devolve o MESMO objeto. Puro.
+ */
+export function converterDouradoEmComum(inv: Record<string, number>): Record<string, number> {
+  const n = Math.floor(inv[GOLDEN_GLITCHTAMA_EMOJI] ?? 0);
+  if (n <= 0) return inv;
+  const { [GOLDEN_GLITCHTAMA_EMOJI]: _g, ...resto } = inv;
+  return { ...resto, ...(n > 1 ? { [GOLDEN_GLITCHTAMA_EMOJI]: n - 1 } : {}), '🌀': (inv['🌀'] ?? 0) + 1 };
+}

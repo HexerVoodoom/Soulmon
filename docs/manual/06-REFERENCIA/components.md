@@ -1169,6 +1169,9 @@ Os itens e o "x2" vêm de `NivelItens.tsx` (`ListaDeItens`, `ItensDoNivel`).
 **Régua:** nenhuma (`find src/components -maxdepth 1 -name 'HelpModal.*test.ts*'` vazio, 09/09/2026).
 **Avisos do arquivo:** desde `5b91717c` (21/09/2026, copy §6, L10/§16 da bíblia) a frase de abertura diz que o universo é universo — "estes são os nomes dele, e nenhum deles descreve você" — para bloquear a inferência de tipologia ("então eu sou akasha") que a adjacência ficha ↔ respostas ensina; era 7 seções/24 verbetes até 90 palavras, cortado para o que o `GuideModal` NÃO responde; verbete cuja explicação já está na própria tela (indicador de cocô, botão de banho) saiu; nenhuma descrição passa de duas linhas; números sempre de constante, nunca escritos à mão.
 
+### `src/components/IndicacaoCodigo.tsx`
+**Dono de:** D-72 (08/12/2026), o código de indicação de quem joga (o amigo cola no cadastro) e quantos já entraram com ele; o 5º dá o Golden Glitchtama. Lê `getIndicacao` (`utils/community`).
+
 ### `src/components/InstallPrompt.tsx`
 **Dono de:** cartão de instalação da PWA dentro das Configurações — não é modal, nasce numa lista de opções.
 **Props principais:** `InstallPromptProps` — `language?`. `BeforeInstallPromptEvent` (interface local para o evento nativo do navegador).

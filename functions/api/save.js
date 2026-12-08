@@ -61,6 +61,7 @@ import { enforceFundador, grantFundadorOnServer } from './_fundador.js';
 import { enforceEarlyAccess, diaBrasilia } from './_earlyAccess.js';
 import { enforceNatal, natalConcede, assinaturaNoNatal } from './_natal.js';
 import { avaliarConvidado, convidadosDeNatal } from './_natalConvite.js';
+import { ligarAmizadePendente } from './_indicacao.js';
 import { presentesDeNatal } from './_amigos.js';
 import { clientKey, takeToken, tooManyRequests } from './_rateLimit.js';
 import { deltaCredito } from './_deltaCredito.js';
@@ -746,6 +747,7 @@ async function onRequestBruto({ request, env }) {
       }
       natal = enforceNatal(state, gravado, agora, contados, await assinaturaNoNatal(env, saveId, gravado, state, agora, (await verifiedBetaFull(env, request, saveId)).betaFull), convidados).info ?? undefined;
     }
+    await ligarAmizadePendente(env, saveId); // D-72: amizade da indicação que ficou pendente no cadastro (nunca lança)
     // Missoes validadas no servidor (12/11/2026, REGISTRO §307, `_missionEvents.js`): semanais journal-days / focus-days / gift-sent e a diaria
     // d-presente so contam o que o servidor confirmou (entrada do Caderno salva, jornada do foco concluida com recibo, presente aceito).
     // O journal e registrado AQUI (as entradas vem neste POST), antes da conferencia; o resto ja foi gravado pelas rotas dos eventos.
