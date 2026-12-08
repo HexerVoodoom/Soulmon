@@ -55,6 +55,17 @@ export function essenceDropsOfFoe(foe: { elements?: readonly (string | undefined
   return [...ids].map(id => ({ id, qty }));
 }
 
+/**
+ * D-90 (dono, 08/12/2026): na AVENTURA do Match Tree cada inimigo DERROTADO (hp <= 0) deixa 1 essência, vencendo ou não.
+ * `dropsOf` = os drops normais do inimigo; vale só o primeiro elemento, com qty 1.
+ */
+export function essenceOnePerDefeated<T extends { hp: number }>(enemies: readonly T[], dropsOf: (e: T) => readonly EssenceDrop[]): EssenceDrop[] {
+  return enemies.flatMap(e => {
+    const first = e.hp <= 0 ? dropsOf(e)[0] : undefined;
+    return first ? [{ id: first.id, qty: 1 }] : [];
+  });
+}
+
 /** Forma segura (espelho exato de `sanitizeEssences` do servidor): chaves `[a-z_]{2,24}`, valores inteiros 1..teto, no máx. 271 chaves. */
 export function sanitizeEssences(raw: unknown): Record<string, number> {
   const out: Record<string, number> = {};

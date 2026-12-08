@@ -172,8 +172,6 @@ export function ArenaGame({
   const [bitsGanhos, setBitsGanhos] = useState(0);
   /** Essências que a run rendeu (as mesmas creditadas por `onElementsDefeated`): entram no livro "Ganhou". */
   const [essenciasRun, setEssenciasRun] = useState<EssenceDrop[]>([]);
-  /** §384: o que o ÚLTIMO adversário entregou, já em dobro (vazio = run não vencida ou sem drop): a linha "×2" do "Ganhou". */
-  const [dobradoRun, setDobradoRun] = useState<EssenceDrop[]>([]);
   const [rodada, setRodada] = useState(1);
   const [inimigos, setInimigos] = useState<ArenaEnemy[]>([]);
   const [pontos, setPontos] = useState(0);
@@ -293,7 +291,6 @@ export function ArenaGame({
     setPontos(0);
     setRodada(1);
     setBitsGanhos(0);
-    setDobradoRun([]);
     montarRodada(1, pool);
   }, [pool, montarRodada]);
 
@@ -366,11 +363,13 @@ export function ArenaGame({
       playVictory();
       const ids = inimigosRef.current.flatMap(e => dexIdsOfFoe(e));
       if (ids.length > 0) {
-        // §384: na última rodada, o último adversário dropa em dobro. O MESMO vetor vai para o updater e para o "Ganhou".
-        const { drops, dobrados } = arenaRoundDrops(inimigosRef.current.map(e => essenceDropsOfFoe(e, e.dropTier)), rodadaRef.current >= ARENA_ROUNDS);
+        // §384: na última rodada, o último adversário dropa em dobro.
+        // D-91 (dono, 08/12): o dobro é creditado, mas a tela mostra o valor normal, sem aviso.
+        const porInimigo = inimigosRef.current.map(e => essenceDropsOfFoe(e, e.dropTier));
+        const { drops } = arenaRoundDrops(porInimigo, rodadaRef.current >= ARENA_ROUNDS);
         elementsDefeatedRef.current?.(ids, drops);
-        if (elementsDefeatedRef.current && drops.length > 0) setEssenciasRun(prev => [...prev, ...drops]);
-        if (elementsDefeatedRef.current && dobrados.length > 0) setDobradoRun(dobrados);
+        const visiveis = porInimigo.flat();
+        if (elementsDefeatedRef.current && visiveis.length > 0) setEssenciasRun(prev => [...prev, ...visiveis]);
       }
       setPontos(p => p + inimigosRef.current.reduce((s, e) => s + e.points, 0));
       setFase('rodada-limpa');
@@ -581,7 +580,7 @@ export function ArenaGame({
               ? tx('Vocês caíram juntos. Não custou nenhum coração, só a run.', 'You both held your ground. It cost no hearts, only the run.')
               : tx('Não custou nenhum coração, só a run. Ele está recuperando o fôlego.', 'It cost no hearts, only the run. He is catching his breath.')}
           hero={{ label: tx('Rodadas vencidas', 'Rounds cleared'), value: fase === 'venceu' ? ARENA_ROUNDS : Math.max(0, rodada - 1) }}
-          ledger={[{ key: 'bits', kind: 'bits', value: fase === 'venceu' ? bitsGanhos : 0 }, ...essenceLedgerRows(essenciasRun), ...(fase === 'venceu' && dobradoRun.length > 0 ? [{ key: 'arena-last-double', kind: 'text' as const, label: tx('Último adversário: drop em dobro ×2', 'Last opponent: double drop ×2') }] : [])]}
+          ledger={[{ key: 'bits', kind: 'bits', value: fase === 'venceu' ? bitsGanhos : 0 }, ...essenceLedgerRows(essenciasRun)]}
           emptyLedgerLine={tx('Rodada leve, sem Bits desta vez.', 'A light round, no Bits this time.')}
           petSrc={petSprite}
           opponentSrc={sprites[sprites.length - 1]}
