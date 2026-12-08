@@ -96,6 +96,16 @@ object WidgetVpet {
         Layout(COMPANION_SIZE, COMPANION_SIZE, casingY, spriteBox, textBox, row, z, true)
     }
 
+    /** Breathing of the summon (D-47): frame 1 is this many px shorter, same as the 2dp `paddingTop` of the small widgets. */
+    const val BREATH = 8
+
+    /** Square creature box of frame 0 (rest) or 1 (breath): largest square in `l.sprite`, centred, standing on its floor. */
+    fun creatureBox(l: Layout, frame: Int): Box {
+        val side = minOf(l.sprite.w, l.sprite.h) - frame * BREATH
+        val x = l.sprite.l + (l.sprite.w - side) / 2
+        return Box(x, l.sprite.b - side, x + side, l.sprite.b)
+    }
+
     /** The LCD opening of a layout, in bitmap coordinates. */
     fun screenOf(l: Layout) = Box(SCREEN_L, SCREEN_T + l.casingY, SCREEN_R, SCREEN_B + l.casingY)
 

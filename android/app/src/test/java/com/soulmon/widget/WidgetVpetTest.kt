@@ -157,4 +157,15 @@ class WidgetVpetTest {
         assertTrue(2 * step + WidgetVpet.ICON <= comp.iconRow.w)
         assertTrue(comp.sleepZ.l >= comp.sprite.l && comp.sleepZ.r <= comp.sprite.r && comp.sleepZ.t >= comp.sprite.t)
     }
+
+    @Test fun breathFrameStaysOnTheFloorInsideTheRestBox() {
+        for (l in listOf(WidgetVpet.CAGE, WidgetVpet.COMPANION)) {
+            val rest = WidgetVpet.creatureBox(l, 0)
+            val breath = WidgetVpet.creatureBox(l, 1)
+            assertEquals(rest.b, breath.b)
+            assertEquals(rest.w - WidgetVpet.BREATH, breath.w)
+            assertEquals(breath.w, breath.h)
+            assertTrue(breath.l >= rest.l && breath.r <= rest.r && breath.t > rest.t)
+        }
+    }
 }
