@@ -6,6 +6,8 @@ vi.mock('../../utils/eatArt', () => ({
   eatStages: (e: string) => (e === '🍎' ? ['a1.png', 'a2.png', 'a3.png'] : null),
 }));
 import { FeedBubble } from './FeedBubble';
+import { ITEM_ART } from '../../utils/itemArt';
+import { dishKey } from '../../utils/dishItems';
 
 beforeEach(() => vi.useFakeTimers());
 afterEach(() => vi.useRealTimers());
@@ -36,5 +38,12 @@ describe('FeedBubble', () => {
     const { container } = render(<FeedBubble emoji="🥩" runKey={1} reducedMotion={false} position={50} onDone={() => {}} />);
     expect(container.querySelector('[data-feed-bubble]')!.getAttribute('data-stage')).toBe('heart');
     expect(container.querySelector('img')!.getAttribute('src')).not.toMatch(/a\d\.png/);
+  });
+  it('prato do Restaurante: mostra a arte do prato, não o coração (D-70)', () => {
+    const key = dishKey('salada-viva');
+    const { container } = render(<FeedBubble emoji={key} runKey={1} reducedMotion={false} position={50} onDone={() => {}} />);
+    expect(ITEM_ART[key]).toBeTruthy();
+    expect(container.querySelector('[data-feed-bubble]')!.getAttribute('data-stage')).toBe('item');
+    expect(container.querySelector('img')!.getAttribute('src')).toBe(ITEM_ART[key]);
   });
 });
