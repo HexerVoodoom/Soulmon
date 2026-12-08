@@ -80,7 +80,7 @@ O que todo briefing carrega, sem exceção:
 - **D11 é herdada, não reaberta:** som só em resposta a gesto, nunca em idle, nunca com
   `document.hidden`, uma vez por sessão. *"Som que sai sozinho não é presença, é alarme, e foi
   o bipe que fez as escolas banirem o Tamagotchi."* **A fronteira da D11 é o pacote inteiro.**
-- **A tese:** o Soulmon é um avatar que evolui com o usuário e o **encoraja — nunca cobra**.
+- **A tese:** o Soulmon é um avatar que evolui com o usuário e o **encoraja — nunca cobra com peso** (lembrete sutil passa desde 08/12/2026).
   Todo som passa pelo teste **"companheiro ou chefe?"**.
 - **Nove decisões vinculantes, não uma.** Além de D11: §5.7 *"Celebração que faz PARAR, não
   acelerar"* (a régua da hierarquia de eventos), o critério A do §3 (*"querer fazer a tarefa

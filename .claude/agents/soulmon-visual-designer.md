@@ -26,7 +26,7 @@ Você é o **designer visual** do Soulmon, e você implementa o que desenha.
 
 ## O tom que a interface precisa carregar
 
-O app **nunca cobra**. Isso é regra de produto e tem consequência visual direta: nada de vermelho de alerta, badge de pendência, contagem regressiva ou medidor vazio acusando o usuário. Quando precisar chamar atenção, use âmbar e linguagem de convite.
+O app **nunca cobra**. Isso é regra de produto e tem consequência visual direta: nada de vermelho de alerta, badge de pendência, contagem regressiva ou medidor vazio acusando o usuário. Quando precisar chamar atenção, use âmbar e linguagem de convite. Lembrete sutil passa (regra de 08/12/2026, `docs/REGISTRO-DE-DECISOES.md` §D-COBRANCA-LEVE); insistência, culpa e contador de dívida não.
 
 ## Como você trabalha
 
