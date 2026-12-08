@@ -327,10 +327,18 @@ describe('missões diárias: 3 propostas, escolhe 1 (04/10/2026)', () => {
     expect(D.filter(d => ids(d, 'x') !== ids(d, 'y')).length).toBeGreaterThan(30);
   });
 
-  it('com o tempo, as 35 propostas aparecem (D-86) (nenhuma fica inalcançável) e as 7 regiões são cenário', () => {
+  it('com o tempo, as 45 propostas aparecem (D-86) (nenhuma fica inalcançável) e as 7 regiões são cenário', () => {
     const vistas = new Set<string>();
     for (const dia of dias(400)) dailyOffer(dia, 's').forEach(m => vistas.add(m.challenge.id));
-    expect(vistas.size).toBe(35);
+    expect(vistas.size).toBe(45);
+  });
+
+  it('sorteio: os 10 Strolls de 08/12/2026 entram no sorteio do dia (D-86)', () => {
+    const novos = ['trv-c-floresta-6', 'trv-c-oceano-6', 'trv-c-deserto-6', 'trv-c-deserto-7', 'trv-c-picos-6',
+      'trv-c-pantano-6', 'trv-c-pantano-7', 'trv-c-cavernas-6', 'trv-c-gelo-6', 'trv-c-gelo-7'];
+    const vistas = new Set<string>();
+    for (const dia of dias(400)) dailyOffer(dia, 'd86').forEach(m => vistas.add(m.challenge.id));
+    for (const id of novos) expect(vistas.has(id), id).toBe(true);
   });
 
   it('pickMission só aceita uma das três do dia; escolhida NÃO se troca (M4); depois do "Fiz", não', () => {

@@ -1318,3 +1318,18 @@ Arte própria declarada em `PET_BACKGROUNDS`. Spec usada:
 - Cena: "Feira de Lanternas" / "Lantern Fair": tendas de feira à noite sob fios de lanternas, uma banca de mercador com mercadorias, caminho livre no centro; sem personagens, sem texto.
 - Câmera e linguagem iguais às dos outros `bg-mission-*`; chão livre com horizonte em 74%; base escura (amostrar `baseColor` nos 5% de baixo).
 - Identidade: acento turquesa discreto (1 ou 2 cristais/lanternas), cobre e folhas leves; sem engrenagem.
+
+## Ícones dos 10 Strolls novos (D-86, 08/12/2026)
+
+Hoje caem no glifo da área (`TravessiaIcon`). Mesmo padrão dos 14 do PR #1648 (ChatGPT, alfa real, 96²), nome = id em `src/assets/soulmon/travessias/`. Ao instalar, tirar o id de `SEM_ARTE` em `travessias.art.test.ts`.
+
+- `trv-c-floresta-6` Café da Manhã na Janta
+- `trv-c-oceano-6` Foto de uma Coisa Comum
+- `trv-c-deserto-6` O Caminho Mais Longo
+- `trv-c-deserto-7` A Prateleira da Biblioteca
+- `trv-c-picos-6` Almoço em Outro Lugar
+- `trv-c-pantano-6` A Dica de Alguém Conhecido
+- `trv-c-pantano-7` Uma Música em Outra Língua
+- `trv-c-cavernas-6` A Outra Mão
+- `trv-c-gelo-6` Um Elogio em Voz Alta
+- `trv-c-gelo-7` Só pra Você

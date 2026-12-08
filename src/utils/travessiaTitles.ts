@@ -52,6 +52,16 @@ export const TRAVESSIA_TITLES: Record<string, { en: string; pt: string }> = {
   'trv-c-pantano-5': { en: 'Every Sound in Earshot', pt: 'Todo Som ao Redor' },
   'trv-c-gelo-4': { en: 'The Spot Nobody Looks At', pt: 'O Canto que Ninguém Vê' },
   'trv-c-gelo-5': { en: 'A Letter Forward', pt: 'Uma Carta para a Frente' },
+  'trv-c-floresta-6': { en: 'Breakfast for Dinner', pt: 'Café da Manhã na Janta' },
+  'trv-c-cavernas-6': { en: 'The Other Hand', pt: 'A Outra Mão' },
+  'trv-c-pantano-6': { en: 'A Tip from Someone You Know', pt: 'A Dica de Alguém Conhecido' },
+  'trv-c-picos-6': { en: 'Lunch Somewhere Else', pt: 'Almoço em Outro Lugar' },
+  'trv-c-deserto-6': { en: 'The Long Way Home', pt: 'O Caminho Mais Longo' },
+  'trv-c-gelo-6': { en: 'A Compliment Out Loud', pt: 'Um Elogio em Voz Alta' },
+  'trv-c-pantano-7': { en: 'A Song in Another Language', pt: 'Uma Música em Outra Língua' },
+  'trv-c-oceano-6': { en: 'A Photo of Something Ordinary', pt: 'Foto de uma Coisa Comum' },
+  'trv-c-gelo-7': { en: 'Just for You', pt: 'Só pra Você' },
+  'trv-c-deserto-7': { en: 'The Library Shelf', pt: 'A Prateleira da Biblioteca' },
 };
 
 /** O título de uma proposta no idioma, ou `null` se ela não tiver um. */
