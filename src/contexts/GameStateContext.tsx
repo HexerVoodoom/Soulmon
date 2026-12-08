@@ -1,5 +1,6 @@
 import { sanitizeGlitchtamaBuy } from '../utils/glitchtamaTeste';
 import { sanitizeBonusTask, type BonusTaskState } from '../utils/bonusTask';
+import { sanitizeCuidado, type CuidadoState } from '../utils/cuidado';
 import { sanitizeWeeklyBonus, sanitizeStageByWeek, type WeeklyBonusState, type StageWeekEntry } from '../utils/weeklyRetro';
 import { sanitizeGlitchtamaUsadoEm, sanitizeGlitchtamaCarry } from '../utils/glitchtamaBuff';
 import { sanitizeGoldenUsadoEm, sanitizeGoldenCarry } from '../utils/goldenGlitchtama';
@@ -1048,6 +1049,8 @@ export interface GameState {
    * acima do teto diário, na virada (que limpa o campo).
    */
   bonusTask?: BonusTaskState[];
+  /** Cuidado com humor baixo + tarefas Special (D-101, `utils/cuidado.ts`). Ausente = nada aberto, modal nunca visto. */
+  cuidado?: CuidadoState;
   /** 🔥 Bônus de retorno da semana (utils/weeklyRetro.ts, 16/11/2026): o hábito mais difícil da semana passada rende +1 Fragmento por dia concluído, de segunda a domingo. */
   weeklyBonus?: WeeklyBonusState;
   /** dayKey da segunda cuja retrospectiva já foi mostrada. */
@@ -1996,6 +1999,7 @@ function hydrateSave(rawState: Partial<GameState>): GameState {
         steps: hydrateSteps(loadedState.steps),
         specialMission: sanitizeSpecialMission(loadedState.specialMission),
         bonusTask: sanitizeBonusTask(loadedState.bonusTask),
+        cuidado: sanitizeCuidado(loadedState.cuidado),
         weeklyBonus: sanitizeWeeklyBonus(loadedState.weeklyBonus),
         lastWeeklyRetroDate: str(loadedState.lastWeeklyRetroDate),
         stageByWeek: sanitizeStageByWeek(loadedState.stageByWeek),

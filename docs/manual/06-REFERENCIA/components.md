@@ -26,6 +26,9 @@ Uma entrada por módulo não-teste de `src/components` (91 módulos, `find src/c
 
 ---
 
+### `src/components/CuidadoModal.tsx` (08/12/2026, D-101)
+Modal de cuidado sobre o `NpcSequence`, com o Soulmon do jogador: pergunta (Sim/Não + `crisisLineText`), escolha das Special (`CheckRow`), Não (checkbox de 7 dias a partir da 2ª vez) e a fala de orgulho ao concluir uma Special. Regras em `utils/cuidado.ts`.
+
 ### `src/components/BugReportRow.tsx`
 **Dono de:** o item "Reportar bug" de Configurações › Ajuda (29/11/2026): besouro + `FeedbackModal` com Bug marcado, envio por `/api/feedback`.
 **Exports:** `BugReportRow(props)`.

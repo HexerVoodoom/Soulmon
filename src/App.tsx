@@ -218,6 +218,8 @@ import { contaCotaDeHabitos } from './utils/atividadesLista';
 import { applyShopBuy, shopBuyRefusal } from './utils/shopBuy';
 import { applyFrameBuy, frameBuyRefusal } from './utils/frameBuy';
 import { soulmonDisplayName, notificationPetName } from './utils/petName';
+import { CuidadoModal } from './components/CuidadoModal';
+import { concluirSpecial, criarSpecials, cuidadoNome, deveAbrirCuidado, marcarCuidadoVisto, mostraCheckboxMudo, silenciarCuidado, type CuidadoKind } from './utils/cuidado';
 import { rolledRareCheer, setPetVoiceArchetype, dayVoice, type PetVoiceKind, type PetVoiceDayState } from './utils/petVoice';
 import { soulmonCharacterFor, loadBigFive, type SoulmonCharacter, type TraitPoints } from './utils/soulmonCharacter';
 import {
@@ -5565,6 +5567,23 @@ export default function App() {
     return () => { off = true; timers.forEach(clearTimeout); };
   }, [driveChaves, demo, hasCompletedOnboarding]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  /* CUIDADO (D-101, `utils/cuidado.ts`): ao registrar o humor e ao abrir o app no dia, se os 5 últimos registros são o pior humor.
+     No máximo 1 modal por dia (`cuidado.dia` gravado ao abrir). */
+  const [cuidadoModal, setCuidadoModal] = useState<null | 'pergunta' | 'orgulho'>(null);
+  useEffect(() => {
+    if (cuidadoModal || demo || !hasCompletedOnboarding) return;
+    const hoje = playerDayKey(new Date(), gameState.playerDayTz);
+    if (!deveAbrirCuidado(gameState.cuidado, gameState.moodLog, hoje, Date.now())) return;
+    setGameState(prev => ({ ...prev, cuidado: marcarCuidadoVisto(prev.cuidado, hoje) }));
+    setCuidadoModal('pergunta');
+  }, [gameState.moodLog, gameState.cuidado, gameState.playerDayTz, cuidadoModal, demo, hasCompletedOnboarding]); // eslint-disable-line react-hooks/exhaustive-deps
+  const handleToggleSpecial = useCallback((id: string) => {
+    const { task } = concluirSpecial(gameState.cuidado, id as CuidadoKind);
+    if (!task) return;
+    setGameState(prev => ({ ...prev, cuidado: concluirSpecial(prev.cuidado, id as CuidadoKind).state }));
+    setCuidadoModal('orgulho');
+  }, [gameState.cuidado]); // eslint-disable-line react-hooks/exhaustive-deps
+
   // Assinatura cosmética (D10): a vigência fica numa store fora do GameState e SÓ abre a vitrine da assinatura.
   const subscription = useSubscriptionStatus();
   /* Pacote mensal da assinatura: o servidor dá o número do período; o save marca o que já recebeu. */
@@ -10060,6 +10079,8 @@ export default function App() {
                   )}
                   <DailyRituals
                     bonusActivityIds={bonusActivityIdsOf(gameState.bonusTask, new Date().toDateString())}
+                    specials={(gameState.cuidado?.tasks ?? []).map(t => ({ id: t.k, name: cuidadoNome(t.k) }))}
+                    onToggleSpecial={handleToggleSpecial}
                     weeklyBonusActivityId={weeklyBonusActivityToday(gameState.weeklyBonus, new Date().toDateString())}
                     tasks={homeTasks}
                     activities={gameState.activities}
@@ -10923,6 +10944,19 @@ export default function App() {
         <PresentationSlot id="vescaSurvey" onFail={() => presentation.fail('vescaSurvey')} fallback={null}>
           <VescaSurveyDoor language={language} onAutoClose={closeSurveyAuto} />
         </PresentationSlot>
+      )}
+      {cuidadoModal && (
+        <CuidadoModal
+          modo={cuidadoModal}
+          nick={userName}
+          petName={soulmonDisplayName(gameState.soulmonMeta) || 'Soulmon'}
+          petArt={displaySprite(spriteVisor, gameState.evolutionStage)?.url ?? getSpriteForStage(gameState.evolutionStage, petLine)}
+          language={language}
+          checkboxMudo={mostraCheckboxMudo(gameState.cuidado)}
+          onCriar={(kinds) => { setGameState(prev => ({ ...prev, cuidado: criarSpecials(prev.cuidado, kinds, Date.now()) })); setCuidadoModal(null); }}
+          onNao={(mudo) => { if (mudo) setGameState(prev => ({ ...prev, cuidado: silenciarCuidado(prev.cuidado, Date.now()) })); setCuidadoModal(null); }}
+          onClose={() => setCuidadoModal(null)}
+        />
       )}
       {interstitial === 'areaIntro' && areaIntroShown !== null && (
         <PresentationSlot id="areaIntro" onFail={() => presentation.fail('areaIntro')} fallback={null}>

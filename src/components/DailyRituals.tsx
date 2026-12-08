@@ -174,6 +174,9 @@ export interface DailyRitualsProps {
   bonusActivityIds?: readonly string[];
   /** 🔥 Id do hábito com o BÔNUS DE RETORNO da semana (`utils/weeklyRetro.ts`): o mesmo selo (título em bronze) da tarefa bônus. */
   weeklyBonusActivityId?: string;
+  /** Tarefas Special (D-101, `utils/cuidado.ts`): seção própria ACIMA de tarefas e hábitos, só com item; dourada, execução única. */
+  specials?: readonly { id: string; name: string }[];
+  onToggleSpecial?: (id: string) => void;
 }
 
 /** Distância mínima (px) e razão horizontal/vertical do gesto que abre `View all`. */
@@ -184,7 +187,7 @@ export function DailyRituals({
   tasks, activities, completedTasks, habitRhythms, playerDayTz, language, now,
   expanded, onExpand, onToggleTask, onToggleTaskStep, onEditTask, onHoldDoneTask, onPostponeNudge,
   onEditActivity, onToggleActivity, onUpdateStep, onRestoreTask, onCreate, ctaLabel, emptyMessage,
-  variant = 'panel', dayComplete = false, goal, dayPlan, onOpenSettings, stepsInfo, onGoToBuilding, onOpenAgenda, bonusActivityIds, weeklyBonusActivityId,
+  variant = 'panel', dayComplete = false, goal, dayPlan, onOpenSettings, stepsInfo, onGoToBuilding, onOpenAgenda, bonusActivityIds, weeklyBonusActivityId, specials, onToggleSpecial,
 }: DailyRitualsProps) {
   const isPt = language === 'pt-BR';
   /* Beta-2 (2.1/2.3): a Home mostra SÓ o que é de hoje, em `Tasks` e `Habits`.
@@ -404,7 +407,7 @@ export function DailyRituals({
         ctaLabel={ctaLabel}
         onCta={onCreate}
         /* Vazio de VERDADE: nada cadastrado — um hábito fora do dia ainda é lista. */
-        emptyMessage={ativas.length + atividades.length + feitasHoje.length === 0 ? emptyMessage : undefined}
+        emptyMessage={ativas.length + atividades.length + feitasHoje.length + (specials?.length ?? 0) === 0 ? emptyMessage : undefined}
         variant={variant}
         dayComplete={dayComplete}
         goal={goal}
@@ -420,6 +423,21 @@ export function DailyRituals({
           </button>
         ) : undefined}
       >
+        {specials && specials.length > 0 && onToggleSpecial && secao('Special', 'special')}
+        {onToggleSpecial && specials?.map(sp => (
+          <RitualRow
+            key={`sp-${sp.id}`}
+            kind="task"
+            name={sp.name}
+            value={0}
+            max={1}
+            bonus
+            onToggle={() => onToggleSpecial(sp.id)}
+            language={language}
+            toggleLabelPt={`Marcar tarefa como concluída: ${sp.name}`}
+            toggleLabelEn={`Mark task as completed: ${sp.name}`}
+          />
+        ))}
         {(tarefas.length > 0 || feitasHoje.length > 0 || agendadasHoje.length > 0) && secao(tTasks, 'tasks')}
         {tarefas.map(task => renderTask(task))}
         {agendadasHoje.filter(a => !a.isComplete).map(activity => renderHabit(activity))}

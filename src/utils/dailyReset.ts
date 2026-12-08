@@ -995,7 +995,9 @@ function computeDailyResetCore<T extends Record<string, any>>(prev: T, opts: Dai
   // Somada ao `specialBonus` — mesma natureza (fora do selo, do coração e de `dailyDone`) e mesmos buffs.
   // 🔥 + bônus de retorno da semana (`utils/weeklyRetro.ts`): mesma via, mesma natureza; expira sozinho pela janela.
   const bonusTaskGain = bonusTaskGaugeBonus((prev as any).bonusTask, prev.activities as any, yesterdayString)
-    + weeklyBonusGaugeBonus(prev.weeklyBonus, prev.activities, yesterdayString);
+    + weeklyBonusGaugeBonus(prev.weeklyBonus, prev.activities, yesterdayString)
+    // Tarefas Special (D-101, `utils/cuidado.ts`): +2 por Special concluída, acumulados em `cuidado.pend`; a virada paga e zera.
+    + (prev.cuidado?.pend ?? 0);
   const specialBonus = specialMissionBonus + bonusTaskGain;
   const gaugeGainBase = gaugeContribution(dailyDone, prev.evolutionStage) + specialBonus;
   /* 🌀 Buff do Glitchtama (10/11/2026): +10% sobre o GANHO deste crédito (tarefas + missão especial), só com o buff ativo na virada.
@@ -1347,6 +1349,7 @@ function computeDailyResetCore<T extends Record<string, any>>(prev: T, opts: Dai
     ...(specialMissionBonus > 0 && prev.specialMission ? { specialMission: markSpecialMissionCredited(prev.specialMission, [yesterdayString, playerDayKey(diaJulgado, prev.playerDayTz)]) } : {}),
     // A tarefa bônus vale só para o dia dela: a virada a encerra (paga ou não), então nunca paga duas vezes.
     ...((prev as any).bonusTask ? { bonusTask: undefined } : {}),
+    ...(prev.cuidado?.pend ? { cuidado: { ...prev.cuidado, pend: 0 } } : {}),
     lastResetDate: now.toDateString(),
     evolutionStage: newEvolutionStage,
     poopEventsScheduled: [],
