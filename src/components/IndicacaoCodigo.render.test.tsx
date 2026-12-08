@@ -5,14 +5,16 @@ import { render, screen, fireEvent, waitFor, cleanup } from '@testing-library/re
 
 const { toast } = vi.hoisted(() => ({ toast: vi.fn() }));
 vi.mock('sonner', () => ({ toast }));
-const { nativo, shareNativo } = vi.hoisted(() => ({ nativo: { v: false }, shareNativo: vi.fn(async (_o: { text?: string }) => ({})) }));
+const { nativo, shareNativo } = vi.hoisted(() => ({ nativo: { v: false }, shareNativo: vi.fn(async (_o: { text?: string; files?: string[] }) => ({})) }));
 vi.mock('@capacitor/core', () => ({ Capacitor: { isNativePlatform: () => nativo.v } }));
 vi.mock('@capacitor/share', () => ({ Share: { share: shareNativo } }));
+const { writeFile } = vi.hoisted(() => ({ writeFile: vi.fn(async (_o: unknown) => ({ uri: 'file:///cache/soulmon-convite.png' })) }));
+vi.mock('@capacitor/filesystem', () => ({ Directory: { Cache: 'CACHE' }, Filesystem: { writeFile } }));
 vi.mock('../utils/community', () => ({ getIndicacao: async () => ({ codigo: 'ABC123', indicados: 1, meta: 5 }) }));
 
 import { IndicacaoCodigo } from './IndicacaoCodigo';
 
-afterEach(() => { cleanup(); vi.unstubAllGlobals(); toast.mockClear(); shareNativo.mockClear(); nativo.v = false; });
+afterEach(() => { cleanup(); vi.unstubAllGlobals(); toast.mockClear(); shareNativo.mockClear(); writeFile.mockClear(); nativo.v = false; });
 
 const T = { timeout: 8000 };
 
@@ -61,14 +63,28 @@ describe('IndicacaoCodigo', () => {
     await waitFor(() => expect(toast).toHaveBeenCalledWith('Invite copied'));
   });
 
-  it('no app nativo usa o Share do Capacitor com o convite', async () => {
+  it('no app nativo usa o Share do Capacitor com o convite e a imagem do cache', async () => {
     nativo.v = true;
+    vi.stubGlobal('fetch', vi.fn(async () => ({ blob: async () => new Blob(['x'], { type: 'image/png' }) })));
     const share = vi.fn(async () => {});
     vi.stubGlobal('navigator', { ...navigator, share });
     render(<IndicacaoCodigo saveId="s" />);
     fireEvent.click(await screen.findByRole('button', { name: 'Share invite' }, T));
     await waitFor(() => expect(shareNativo).toHaveBeenCalledTimes(1));
     expect(shareNativo.mock.calls[0][0].text).toContain('ABC123');
+    expect(shareNativo.mock.calls[0][0].files).toEqual(['file:///cache/soulmon-convite.png']);
     expect(share).not.toHaveBeenCalled();
+  });
+
+  it('no app nativo, se gravar a imagem falha, manda só o texto e registra no log', async () => {
+    nativo.v = true;
+    writeFile.mockRejectedValueOnce(new Error('disco'));
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    render(<IndicacaoCodigo saveId="s" />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Share invite' }, T));
+    await waitFor(() => expect(shareNativo).toHaveBeenCalledTimes(1));
+    expect(shareNativo.mock.calls[0][0].files).toBeUndefined();
+    expect(warn).toHaveBeenCalled();
+    warn.mockRestore();
   });
 });
