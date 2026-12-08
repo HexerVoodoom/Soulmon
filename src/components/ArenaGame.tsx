@@ -363,7 +363,7 @@ export function ArenaGame({
       playVictory();
       const ids = inimigosRef.current.flatMap(e => dexIdsOfFoe(e));
       if (ids.length > 0) {
-        // §384: na última rodada, o último adversário dropa em dobro. O MESMO vetor vai para o updater e para o "Ganhou".
+        // §384: na última rodada, o último adversário dropa em dobro.
         // D-91 (dono, 08/12): o dobro é creditado, mas a tela mostra o valor normal, sem aviso.
         const porInimigo = inimigosRef.current.map(e => essenceDropsOfFoe(e, e.dropTier));
         const { drops } = arenaRoundDrops(porInimigo, rodadaRef.current >= ARENA_ROUNDS);
