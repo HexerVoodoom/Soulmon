@@ -2931,7 +2931,7 @@ Tela de entrada dos combates (Arena, Calabouço, Fenda Sem Fim, Soul Barrage, Fu
 
 ### `src/components/dayMarks/markArt.tsx` (06/12/2026, Sapo e Grilo)
 
-**Dono de:** o ÚNICO ponto da arte e dos textos do sapo e do grilo (`MarkIcon`, `markText`). A arte é PROVISÓRIA (usa a arte das chaves Brejo/Relâmpago) até a P6 entregar os ícones; trocar só aqui.
+**Dono de:** o ÚNICO ponto da arte e dos textos do sapo e do grilo (`MarkIcon`, `markText`; na linha da Home o ícone é 32 px desde 08/12/2026, D-39). A arte é PROVISÓRIA (usa a arte das chaves Brejo/Relâmpago) até a P6 entregar os ícones; trocar só aqui.
 **Chamado por:** `DayGoalsModal.tsx`, `DailyRituals.tsx`, `DayMarksTray.tsx`.
 
 ### `src/components/GestureCoach.tsx` (06/12/2026, Sapo e Grilo)

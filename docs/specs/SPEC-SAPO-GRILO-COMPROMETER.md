@@ -98,3 +98,10 @@ Não confundir com "Planejar o dia" (a grade de horários, `docs/discovery/plane
 
 ## Dependências
 - #1541 (Começar o dia), que está empilhado sobre o #1540, precisa entrar antes. O rótulo novo do convite mexe na mesma linha (`DailyRituals.tsx:405`).
+
+
+## Revisão D-84 / D-39 (08/12/2026, dono)
+- A chave NÃO é mais creditada ao salvar o compromisso: é pega no card da Oficina (Eat the frog / Dois minutos). Ao abrir o card, o item que já leva o sapo/grilo de hoje vem escolhido.
+- Os dois cards são escolha única (radio), tarefa ou hábito; escolher não marca como feito. A escolha grava o marcador no item (`markInDayPlan`), que entra no plano do dia se faltava.
+- Botões da folha do card: ação principal em cima, largura total; secundárias embaixo (D-87).
+- D-39: o ícone na linha da Home passou de 16 para 32 px (a arte é 64 px, sem corte).
