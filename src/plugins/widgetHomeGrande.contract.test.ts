@@ -30,7 +30,7 @@ describe('widget grande da Home (nativo)', () => {
 
   it('D-56: V-Pet com a moldura escolhida em cima, lista num card escuro arredondado separado', () => {
     expect(renderer).toMatch(/vpetBitmaps\(context, WidgetVpet\.CAGE\)/);
-    expect(renderer).not.toMatch(/defaultCasing/);
+    expect(renderer).not.toMatch(/defaultCasing|setVpet\(views, top, R\.drawable\.vpet_moldura\)/);
     const compact = ler('res/layout/widget_soulmon_home_compact.xml');
     const card = ler('res/drawable/widget_home_panel.xml');
     for (const l of [layout, compact]) {
@@ -39,7 +39,7 @@ describe('widget grande da Home (nativo)', () => {
       expect(l).not.toMatch(/android:id="@\+id\/widget_root"[^>]*widget_home_panel/);
     }
     expect(layout.indexOf('widget_vpet"')).toBeLessThan(layout.indexOf('widget_home_panel'));
-    expect(card).toMatch(/<solid android:color="#[0-9A-F]{2}[0-9A-F]{6}"/);
+    expect(card).toMatch(/<solid android:color="#(?!FF)[0-9A-F]{2}[0-9A-F]{6}"/);
     expect(card).toMatch(/<corners android:radius/);
   });
 
