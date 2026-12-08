@@ -16,6 +16,7 @@ import guerraArt from '../../assets/brand/combate/loading-guerra.webp';
 import bosqueArt from '../../assets/brand/combate/loading-bosque.webp';
 import pesadeloArt from '../../assets/brand/combate/loading-pesadelo.webp';
 import '../../styles/lazy/EntradaCombate.css';
+import { useArteNoMinigame } from '../../contexts/UiSkinContext';
 
 const ARTE = { arena: arenaArt, masmorra: masmorraArt, fenda: fendaArt, barrage: barrageArt, fusion: fusionArt, guerra: guerraArt, bosque: bosqueArt, pesadelo: pesadeloArt };
 
@@ -38,6 +39,7 @@ export function EntradaCombate({ tela, language, carregar, onBack, children }: {
   onBack?: () => void;
   children: ReactNode;
 }) {
+  useArteNoMinigame();
   const [passou, setPassou] = useState(false);
   const [continuar, setContinuar] = useState<(() => void) | null>(null);
   const [montou, setMontou] = useState(false);

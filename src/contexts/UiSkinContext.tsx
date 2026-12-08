@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useEffect, useCallback, useMemo, type ReactNode } from 'react';
+import { createContext, useContext, useState, useEffect, useLayoutEffect, useCallback, useMemo, type ReactNode } from 'react';
 import { STORAGE_KEYS } from '../utils/storageKeys';
 import { readLocal, writeLocal } from '../utils/safeStorage';
 import { DEFAULT_UI_SKIN, molduraDaPele, parseUiSkin, type UiSkin } from '../utils/uiSkin';
@@ -52,4 +52,18 @@ export function useUiSkinOpcional(): UiSkinContextValue | null {
 export function useMolduraAtiva(): boolean {
   const ctx = useContext(UiSkinContext);
   return molduraDaPele(ctx ? ctx.skin : DEFAULT_UI_SKIN);
+}
+
+/**
+ * Minigame (dono, 08/12/2026): dentro do jogo os botões MANTÊM a arte mesmo com a pele minimal. Enquanto `ativo`, o `<html>` vai para
+ * `data-ui="arte"` (o CSS da arte é escopado por `html:not([data-ui="minimal"])`) e volta ao valor anterior ao sair. A preferência salva não muda.
+ */
+export function useArteNoMinigame(ativo = true): void {
+  useLayoutEffect(() => {
+    if (!ativo) return;
+    const html = document.documentElement;
+    const antes = html.dataset.ui;
+    html.dataset.ui = 'arte';
+    return () => { if (antes === undefined) delete html.dataset.ui; else html.dataset.ui = antes; };
+  }, [ativo]);
 }
