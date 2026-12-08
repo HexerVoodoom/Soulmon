@@ -32,6 +32,10 @@ const plugin = readFileSync(
 const semComentarios = (fonte: string) =>
   fonte.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
 
+/** Cobrança pesada: culpa, ameaça de perda, insistência (frase repetida), promessa exagerada. */
+const COBRANCA_PESADA =
+  /morr(er|endo)|\bdie\b|dying|perder tudo|lose (everything|it all)|abandon|culpa|your fault|(\S+ \S+!) \1|garant|guarantee|nunca mais|never again/i;
+
 describe('o widget não cobra', () => {
   const codigo = semComentarios(renderer);
 
@@ -46,9 +50,17 @@ describe('o widget não cobra', () => {
   it('não trata HP baixo como alarme', () => {
     // O HP representa o cuidado que a pessoa teve consigo mesma; um ⚠️ ali
     // converte culpa (reparável) em vergonha (motiva desinstalar).
-    expect(codigo).not.toMatch(/Cuide de mim/);
-    expect(codigo).not.toMatch(/I need some care/);
     expect(codigo).not.toMatch(/⚠️/);
+    expect(codigo).not.toMatch(COBRANCA_PESADA);
+  });
+
+  it('régua de 08/12/2026: lembrete leve passa, cobrança pesada é barrada', () => {
+    // Dono: "cuide de mim", "tô com fome" passam; culpa, ameaça de perda,
+    // insistência e promessa exagerada não (REGISTRO §D-COBRANCA-LEVE).
+    for (const leve of ['Cuide de mim', 'I need some care', 'Tô com fome', 'Me ajuda?', 'Volta amanhã?'])
+      expect(leve).not.toMatch(COBRANCA_PESADA);
+    for (const pesada of ['Vou morrer sem você', "You'll lose everything", 'Por que você me abandonou?', 'Volta agora! Volta agora!', 'Guaranteed to change your life'])
+      expect(pesada).toMatch(COBRANCA_PESADA);
   });
 
   it('não lê percentual cru nem escudo — as duas chaves vetadas', () => {
