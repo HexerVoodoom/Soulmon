@@ -10,38 +10,32 @@ const bases = (q: number) => Object.fromEntries(BASE_ELEMENT_IDS.map(b => [b, q]
 const cheio = () => ({ ...bases(100), neutro: 50 });
 const st = (over: Record<string, unknown> = {}) => ({ defeatedElements: ['neutro'], essences: cheio() as Record<string, number>, essenceSpent: {} as Record<string, number>, foodInventory: { soulflask: 1 } as Record<string, number>, ...over });
 
-describe('poção do Neutro (REGISTRO §452)', () => {
-  it('progresso: x de 20 bases e neutro x/50; poção-base vale no lugar das 100 essências', () => {
-    const p = neutroProgresso({ ...bases(100), [BASE_ELEMENT_IDS[0]]: 10, neutro: 20 }, { [potionKey(BASE_ELEMENT_IDS[0])]: 1 });
-    expect(p.basesFeitas).toBe(20);
-    expect(p.bases[0].via).toBe('pocao');
-    expect(p.neutro).toBe(20);
-    expect(p.completo).toBe(false);
-    expect(neutroProgresso(bases(100)).completo).toBe(false);
-    expect(neutroProgresso(cheio()).completo).toBe(true);
+const pocoes = (q: number) => Object.fromEntries(BASE_ELEMENT_IDS.map(b => [potionKey(b), q]));
+describe('poção do Neutro (regra do dono 08/12/2026: 1 poção de cada base + 50 neutras)', () => {
+  it('progresso conta só poções-base; essência base não substitui mais', () => {
+    expect(neutroProgresso(cheio()).basesFeitas).toBe(0);
+    expect(neutroProgresso(cheio()).completo).toBe(false);
+    const p = neutroProgresso({ neutro: 20 }, { ...pocoes(1), [potionKey(BASE_ELEMENT_IDS[0])]: 0 });
+    expect(p.basesFeitas).toBe(19);
+    expect(neutroProgresso({ neutro: 50 }, pocoes(1)).completo).toBe(true);
   });
-  it('recusa sem consumir: falta 1 essência base, ou neutro 49, ou Neutro desconhecido', () => {
-    for (const prev of [st({ essences: { ...cheio(), [BASE_ELEMENT_IDS[3]]: 99 } }), st({ essences: { ...cheio(), neutro: 49 } }), st({ defeatedElements: [] })]) {
+  it('recusa sem consumir: falta 1 poção base, ou neutro 49, ou Neutro desconhecido', () => {
+    const inv = pocoes(1);
+    for (const prev of [st({ foodInventory: { ...inv, [potionKey(BASE_ELEMENT_IDS[3])]: 0 } }), st({ essences: { neutro: 49 }, foodInventory: inv }), st({ defeatedElements: [], foodInventory: inv })]) {
       expect(craftPotion(prev, 'neutro')).toBe(prev);
     }
   });
-  it('mistura por elemento: consome essência onde basta e a poção onde não', () => {
-    const [a, ...resto] = BASE_ELEMENT_IDS;
-    const prev = st({ essences: { ...cheio(), [a]: 0 }, foodInventory: { [potionKey(a)]: 2, soulflask: 1 } });
+  it('consome 1 poção de cada base do estoque e 50 neutras; essências base ficam intactas', () => {
+    const prev = st({ essences: { ...cheio(), neutro: 80 }, foodInventory: { ...pocoes(1), [potionKey(BASE_ELEMENT_IDS[0])]: 2 } });
     expect(canAffordPotion(prev.essences, 'neutro', prev.foodInventory)).toBe(true);
     const n = craftPotion(prev, 'neutro');
     expect(n.foodInventory[potionKey('neutro')]).toBe(1);
-    expect(n.foodInventory[potionKey(a)]).toBe(1);
-    expect(n.essences.neutro ?? 0).toBe(0);
-    expect(resto.every(b => (n.essences[b] ?? 0) === 0)).toBe(true);
-    expect(n.essenceSpent.neutro).toBe(50);
-  });
-  it('NÃO exige nada dos compostos e com saldo sobrando só desconta o custo', () => {
-    const prev = st({ essences: { ...cheio(), neutro: 80, [BASE_ELEMENT_IDS[0]]: 130 } });
-    const n = craftPotion(prev, 'neutro');
+    expect(n.foodInventory[potionKey(BASE_ELEMENT_IDS[0])]).toBe(1);
+    expect(BASE_ELEMENT_IDS.slice(1).every(b => n.foodInventory[potionKey(b)] === undefined)).toBe(true);
     expect(n.essences.neutro).toBe(30);
-    expect(n.essences[BASE_ELEMENT_IDS[0]]).toBe(30);
-    expect(neutroPlano(cheio())!.essences).toHaveLength(21);
+    expect(BASE_ELEMENT_IDS.every(b => n.essences[b] === 100)).toBe(true);
+    expect(n.essenceSpent.neutro).toBe(50);
+    expect(neutroPlano({ neutro: 50 }, pocoes(1))!.potions).toHaveLength(20);
   });
   it('save antigo: potion:neutro vale, potion:pesadelo não', () => {
     expect(isPotionKey('potion:neutro')).toBe(true);

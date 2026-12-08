@@ -42,8 +42,8 @@ export interface ElementPotionSheetProps {
 }
 
 const PAGE = 30;
-/** Especial no topo, depois as categorias do Drive na ordem de sempre. */
-const ORDEM_SECOES = ['special', ...ELEMENTO_CATEGORIAS.filter(c => c !== 'special')] as const;
+/** Categorias do Drive na ordem de sempre: Base, compostos e o Especial por último (dono, 08/12/2026). */
+const ORDEM_SECOES = ELEMENTO_CATEGORIAS;
 
 export function ElementPotionSheet({ open, language, essences, inventory, onBuyFlask, onBack, onCraft, unlocked, inline = false }: ElementPotionSheetProps) {
   const isPt = language === 'pt-BR';
@@ -83,9 +83,10 @@ export function ElementPotionSheet({ open, language, essences, inventory, onBuyF
     confirmBtn: tx('Confirmar', 'Confirm'),
     made: tx('Poção criada! Está em Arquivos.', 'Potion created! It is in Files.'),
     flask: tx('Frasco de Alma', 'Soul Flask'),
+    noFlask: tx('Falta 1 Frasco de Alma', 'Missing 1 Soul Flask'),
     locked: tx('Elemento ainda não desbloqueado no Drive', 'Element not yet unlocked in the Drive'),
     lockedHint: tx('Desbloqueie no Drive', 'Unlock in the Drive'),
-    note: tx('Básica: 100 essências da própria + 1 Frasco de Alma. Composta: 1 poção de cada base + 50 essências dela, sem frasco.', 'Basic: 100 of its own essence + 1 Soul Flask. Compound: 1 potion of each base + 50 of its essence, no flask.'),
+    note: tx('Básica: 100 essências da própria + 1 Frasco de Alma. Composta: 1 poção de cada base + 50 essências dela, sem frasco. Especial: 1 poção de cada base + 50 essências neutras.', 'Basic: 100 of its own essence + 1 Soul Flask. Compound: 1 potion of each base + 50 of its essence, no flask. Special: 1 potion of each base + 50 Neutral essence.'),
     secTitulo: (c: (typeof ELEMENTO_CATEGORIAS)[number]) => ELEMENTO_CATEGORIA_ROTULO[c][isPt ? 'pt' : 'en'],
     resultTitle: tx('Poção criada', 'Potion created'),
     resultEffect: tx('Use a poção em Arquivos: o Soulmon ganha na hora uma forma alternativa com este elemento.', 'Use the potion in Files: your Soulmon gets an alternative form with this element right away.'),
@@ -125,7 +126,7 @@ export function ElementPotionSheet({ open, language, essences, inventory, onBuyF
         <ul className="sm2-pocao-ing">
           {r.id === ELEMENTO_NEUTRO_ID && (() => { const n = neutroProgresso(essences, inventory); return (
             <>
-              <li data-ing-neutro-bases data-ok={n.basesFeitas === n.basesTotal ? 'true' : 'false'}><span style={{ flex: 1 }}>{isPt ? `Bases completas (${NEUTRO_POTION_COSTS.eachBase} essências ou 1 poção cada)` : `Bases complete (${NEUTRO_POTION_COSTS.eachBase} essence or 1 potion each)`}</span><span className="sm2-num">{n.basesFeitas}/{n.basesTotal}</span></li>
+              <li data-ing-neutro-bases data-ok={n.basesFeitas === n.basesTotal ? 'true' : 'false'}><span style={{ flex: 1 }}>{tx('1 poção de cada elemento base', '1 potion of each base element')}</span><span className="sm2-num">{n.basesFeitas}/{n.basesTotal}</span></li>
               <li data-ing-neutro-essence data-ok={n.neutro >= n.neutroNeed ? 'true' : 'false'}><Icon id={ELEMENTO_NEUTRO_ID} size={24} /><span style={{ flex: 1 }}>{essenceName(ELEMENTO_NEUTRO_ID, isPt)}</span><span className="sm2-num">{Math.min(n.neutro, n.neutroNeed)}/{n.neutroNeed}</span></li>
             </>
           ); })()}
@@ -134,6 +135,11 @@ export function ElementPotionSheet({ open, language, essences, inventory, onBuyF
               {art(p.id, false)}<span style={{ flex: 1 }}>{t.potionOf(p.id)}</span><span className="sm2-num">{p.have}/{p.need}</span>
             </li>
           ))}
+          {needsFlask(r.id) && (
+            <li data-ing-flask data-ok={flasks >= 1 ? 'true' : 'false'}>
+              <img src={ITEM_ART[FLASK_KEY]} alt="" aria-hidden="true" width={24} height={24} draggable={false} /><span style={{ flex: 1 }}>{flasks >= 1 ? t.flask : t.noFlask}</span><span className="sm2-num">{Math.min(flasks, 1)}/1</span>
+            </li>
+          )}
           {r.essences.map(e => (
             <li key={`e-${e.id}`} data-ing-essence={e.id} data-ok={e.have >= e.need ? 'true' : 'false'}>
               <Icon id={e.id} size={24} /><span style={{ flex: 1 }}>{essenceName(e.id, isPt)}</span><span className="sm2-num">{e.have}/{e.need}</span>
@@ -192,7 +198,7 @@ export function ElementPotionSheet({ open, language, essences, inventory, onBuyF
             <p style={sm2Hint}>{t.confirmQ}</p>
             {ehNeutro && (
               <ul data-neutro-resumo style={{ listStyle: 'none', margin: '8px 0 0', padding: 0, display: 'grid', gap: 6, ...sm2Text }}>
-                <li>{isPt ? `Cada elemento base: ${NEUTRO_POTION_COSTS.eachBase} essências ou 1 poção` : `Each base element: ${NEUTRO_POTION_COSTS.eachBase} essence or 1 potion`}</li>
+                <li>{tx('1 poção de cada elemento base (sai do estoque)', '1 potion of each base element (taken from your stock)')}</li>
                 <li>{isPt ? `${NEUTRO_POTION_COSTS.neutroEssence} essências do Neutro` : `${NEUTRO_POTION_COSTS.neutroEssence} Neutral essence`}</li>
               </ul>
             )}
