@@ -76,7 +76,7 @@ import { GamePopups } from './components/GamePopups';
 import { useSpriteGeneration, libraryOf, POCAO_TIMEOUT_MS } from './hooks/useSpriteGeneration';
 import { emptyIncubation, incubationFor, incubationReady } from './utils/spriteTrigger';
 import { relatarFalhaGeracao, limparFalhaGeracao } from './utils/genFailReport';
-import { activeCrystal, registrarFalhaCristal, CRYSTAL_WARN_AFTER_FAILS, crystalPhase, crystalSpriteKey, precisaRookieGratis, semArteNovaDoCristal, startCrystalFrozen, type CrystalPhase } from './utils/evolutionCrystal';
+import { activeCrystal, registrarFalhaCristal, deveRelatarFalhaCristal, crystalPhase, crystalSpriteKey, precisaRookieGratis, semArteNovaDoCristal, startCrystalFrozen, type CrystalPhase } from './utils/evolutionCrystal';
 import { baseFormOfKey, chaveDaFormaEquipada, elementoDaForma, equiparFormaAlt, mapaDeSpritesProprios, registrarFormaAoEvoluir, spriteVisorOf } from './utils/formasAlternativas';
 import { equiparFormaAltEstado, trocarFormaEstado } from './utils/formaEquip';
 import { spriteText } from './utils/spriteCopy';
@@ -1185,12 +1185,12 @@ export default function App() {
     setGameState(prev => { const pc = activeCrystal(prev); return pc ? { ...prev, evolutionCrystal: registrarFalhaCristal(pc, agora).crystal } : prev; });
     console.warn('[cristal] geração falhou', { forma: formId, tipo: kind, falhas: r.crystal.fails, proxima: new Date(r.crystal.next ?? agora).toISOString() });
     if (r.avisar) toast(tx('Está demorando mais que o normal. Tente voltar em breve.', "It's taking longer than usual. Try coming back soon."));
-    if ((r.crystal.fails ?? 0) >= CRYSTAL_WARN_AFTER_FAILS) void relatarFalhaGeracao(formId, kind, r.crystal.fails ?? 0);
+    if (deveRelatarFalhaCristal(kind, r.crystal.fails ?? 0)) void relatarFalhaGeracao(formId, kind, r.crystal.fails ?? 0);
     return r.crystal.next ?? agora;
   };
   const spriteGen = useSpriteGeneration({
     onCrystalFailure: falhaDoCristal,
-    onCrystalSuccess: (formId) => { if ((activeCrystal(gameStateRef.current)?.fails ?? 0) >= CRYSTAL_WARN_AFTER_FAILS) void limparFalhaGeracao(formId); },
+    onCrystalSuccess: (formId) => { if ((activeCrystal(gameStateRef.current)?.fails ?? 0) >= 1) void limparFalhaGeracao(formId); },
     crystalRetryAt: gameState.evolutionCrystal?.next,
     trigger: {
       evolutionStage: gameState.evolutionStage,
