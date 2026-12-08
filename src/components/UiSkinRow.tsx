@@ -18,7 +18,7 @@ function UiSkinRowInner({ language }: { language: Language }) {
       <span className="sm2-conta-rg-lb" id="sm-conta-ui-lb">{tx('Interface', 'Interface')}</span>
       <div role="radiogroup" aria-labelledby="sm-conta-ui-lb" className="sm2-conta-rg-seg">
         {opcoes.map(o => (
-          <Segment key={o.k} tonal selected={skin === o.k} onSelect={() => setSkin(o.k)} label={o.l} />
+          <Segment key={o.k} tonal alvo={`ui-${o.k}`} selected={skin === o.k} onSelect={() => setSkin(o.k)} label={o.l} />
         ))}
       </div>
     </div>

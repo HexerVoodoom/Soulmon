@@ -325,9 +325,11 @@ export function Chip({
  * TABS/nav, não do segmento.
  */
 export function Segment({
-  selected, onSelect, label, hint, ariaLabel, tonal = false, onPreview,
+  selected, onSelect, label, hint, ariaLabel, tonal = false, onPreview, alvo,
 }: {
   selected: boolean;
+  /** Vira `data-segment` (alvo de tutorial, ex.: D-92 da Ambra). */
+  alvo?: string;
   onSelect: () => void;
   label: ReactNode;
   hint?: string;
@@ -346,6 +348,7 @@ export function Segment({
       role="radio"
       aria-checked={selected}
       aria-label={ariaLabel}
+      data-segment={alvo}
       onClick={onSelect}
       onPointerEnter={onPreview}
       onFocus={onPreview}

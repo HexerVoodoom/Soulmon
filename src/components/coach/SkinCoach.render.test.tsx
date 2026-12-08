@@ -23,16 +23,16 @@ describe('SkinCoach', () => {
     expect(shouldStartSkinCoach({ ...base, coachSeen: [], temRosa: false })).toBe(false);
   });
 
-  it('em 360px percorre avatar → Home → Rosa → Salvar pelos toques reais e acaba', () => {
+  it('em 360px percorre avatar → Claro → Minimalista → Home → Rosa → Salvar pelos toques reais e acaba (D-92)', () => {
     Object.defineProperty(window, 'innerWidth', { value: 360, configurable: true });
     document.body.innerHTML = `
-      <button data-profile-avatar-btn></button><button data-edit-home-open></button>
+      <button data-profile-avatar-btn></button><button data-segment="tema-light"></button><button data-segment="ui-minimal"></button><button data-edit-home-open></button>
       <button data-edit-skin-option="rosa"></button><button data-edit-home-save></button>`;
     const onFim = vi.fn();
     render(<SkinCoach language="pt-BR" onFim={onFim} />);
-    expect(texto()).toMatch(/skins/);
+    expect(texto()).toMatch(/tema/);
     fireEvent.click(q('[data-coach-continuar]')!);
-    for (const sel of ['[data-profile-avatar-btn]', '[data-edit-home-open]', '[data-edit-skin-option="rosa"]', '[data-edit-home-save]']) {
+    for (const sel of ['[data-profile-avatar-btn]', '[data-segment="tema-light"]', '[data-segment="ui-minimal"]', '[data-edit-home-open]', '[data-edit-skin-option="rosa"]', '[data-edit-home-save]']) {
       expect(q('[data-coach-luva]')).not.toBeNull();
       const antes = texto();
       fireEvent.click(q(sel)!);

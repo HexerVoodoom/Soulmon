@@ -10,13 +10,13 @@ import { installDomGlobals } from '../../test/renderEnv';
 import { GameStateProvider, useGameState } from '../../contexts/GameStateContext';
 import { STORAGE_KEYS } from '../../utils/storageKeys';
 import { ALL_ELEMENT_IDS } from '../../utils/elementDex';
-import { HEX_RENAME_COST, hexRenameClean, hexRenameRefusal, applyServerHexRename } from '../../utils/hexsmithRename';
+import { HEX_RENAME_COST, HEX_PET_RENAME_DIAMONDS, hexRenameClean, hexRenameRefusal, applyServerHexRename } from '../../utils/hexsmithRename';
 import HexsmithSheet from './HexsmithSheet';
 
-const renomeiaServidor = vi.fn(async (_s: string, _g: unknown, _k: string, nome: string): Promise<{ ok: true; already: boolean; nome: string } | { ok: false; kind: string }> => ({ ok: true, already: false, nome }));
+const renomeiaServidor = vi.fn(async (_s: string, _g: unknown, _k: string, nome: string, _restore?: boolean): Promise<{ ok: true; already: boolean; nome: string; hexPetRenames?: number; credits?: number } | { ok: false; kind: string }> => ({ ok: true, already: false, nome }));
 vi.mock('../../utils/cloudSave', () => ({
   cloudHexForge: async () => ({ ok: false, kind: 'server' }),
-  cloudHexRename: (s: string, g: unknown, k: string, n: string) => renomeiaServidor(s, g, k, n),
+  cloudHexRename: (s: string, g: unknown, k: string, n: string, r?: boolean) => renomeiaServidor(s, g, k, n, r),
   cloudSave: () => Promise.resolve({ ok: true }),
   cloudSaveComRetry: () => Promise.resolve({ ok: true }),
   emailToSaveId: async () => 'x',
@@ -61,14 +61,18 @@ describe('Hexsmith: renomear', () => {
     expect(hexRenameRefusal(gs, 'pet', 'A'.repeat(21))).toBe('invalid');
     expect(hexRenameRefusal(gs, 'pet', 'Brasa')).toBe('same');
     expect(hexRenameRefusal(gs, 'especial', 'Brasa')).toBeUndefined();
-    expect(hexRenameRefusal({ ...gs, gamePoints: HEX_RENAME_COST - 1 }, 'pet', 'Novo')).toBe('bits');
+    expect(hexRenameRefusal({ ...gs, gamePoints: HEX_RENAME_COST - 1 }, 'especial', 'Novo')).toBe('bits');
     // §373: Bits de Crédito também pagam
-    expect(hexRenameRefusal({ ...gs, gamePoints: 1000, bitsOrigin: { day: 'x', free: 0, fromCredits: 1000, paidLeft: 1000 } }, 'pet', 'Novo')).toBeUndefined();
+    expect(hexRenameRefusal({ ...gs, gamePoints: 1000, bitsOrigin: { day: 'x', free: 0, fromCredits: 1000, paidLeft: 1000 } }, 'especial', 'Novo')).toBeUndefined();
+    // D-95: nome do Soulmon não usa Bits; 1ª grátis, depois Diamantes
+    expect(hexRenameRefusal({ ...gs, gamePoints: 0 }, 'pet', 'Novo')).toBeUndefined();
+    expect(hexRenameRefusal({ ...gs, hexPetRenames: 1, credits: HEX_PET_RENAME_DIAMONDS - 1 }, 'pet', 'Novo')).toBe('diamonds');
+    expect(hexRenameRefusal({ ...gs, hexPetRenames: 1, credits: HEX_PET_RENAME_DIAMONDS }, 'pet', 'Novo')).toBeUndefined();
   });
 
   it('o custo aparece no modal e o botão só habilita com texto válido', () => {
     abrir();
-    act(() => { fireEvent.click(q('[data-hex-rename="pet"]')); });
+    act(() => { fireEvent.click(q('[data-hex-rename="especial"]')); });
     expect(q('[data-hex-rename-cost]').textContent).toContain(String(HEX_RENAME_COST));
     const go = q('[data-hex-rename-go]') as HTMLButtonElement;
     digitar('Caralho');
@@ -77,18 +81,19 @@ describe('Hexsmith: renomear', () => {
     expect(go.disabled).toBe(false);
   });
 
-  it('lápis: pede confirmação antes de gastar; confirmar chama o servidor e debita 200 Bits, trocando só o nome do Soulmon', async () => {
+  it('lápis (D-95): 1ª troca grátis com o aviso do preço seguinte; não gasta Bits e troca só o nome do Soulmon', async () => {
     abrir();
     act(() => { fireEvent.click(q('[data-hex-rename="pet"]')); });
     digitar('Brasa Viva');
     await click(q('[data-hex-rename-go]'));
     expect(renomeiaServidor).not.toHaveBeenCalled();
     expect(estado().bits).toBe(1000);
-    expect(q('[data-hex-rename-confirm]').textContent).toContain(String(HEX_RENAME_COST));
+    expect(q('[data-hex-rename-cost]').textContent).toMatch(/Grátis/);
+    expect(q('[data-hex-rename-confirm]').textContent).toContain(`depois disso custará ${HEX_PET_RENAME_DIAMONDS} diamantes`);
     await click(q('[data-hex-rename-yes]'));
     expect(renomeiaServidor).toHaveBeenCalledTimes(1);
-    expect(renomeiaServidor.mock.calls[0].slice(2)).toEqual(['pet', 'Brasa Viva']);
-    expect(estado()).toMatchObject({ bits: 1000 - HEX_RENAME_COST, pet: 'Brasa Viva' });
+    expect(renomeiaServidor.mock.calls[0].slice(2, 4)).toEqual(['pet', 'Brasa Viva']);
+    expect(estado()).toMatchObject({ bits: 1000, pet: 'Brasa Viva' });
     expect(estado().esp).toBeUndefined();
   });
 
@@ -98,13 +103,13 @@ describe('Hexsmith: renomear', () => {
     digitar('Raio Solar');
     await click(q('[data-hex-rename-go]'));
     await click(q('[data-hex-rename-yes]'));
-    expect(renomeiaServidor.mock.calls[0].slice(2)).toEqual(['especial', 'Raio Solar']);
+    expect(renomeiaServidor.mock.calls[0].slice(2)).toEqual(['especial', 'Raio Solar', false]);
     expect(estado()).toMatchObject({ bits: 1000 - HEX_RENAME_COST, esp: 'Raio Solar' });
   });
 
   it('saldo insuficiente: botão desabilitado e nada é debitado', () => {
     abrir({ gamePoints: HEX_RENAME_COST - 1 });
-    act(() => { fireEvent.click(q('[data-hex-rename="pet"]')); });
+    act(() => { fireEvent.click(q('[data-hex-rename="especial"]')); });
     digitar('Brasa Viva');
     expect((q('[data-hex-rename-go]') as HTMLButtonElement).disabled).toBe(true);
     expect(q('[data-hex-rename-refusal="bits"]')).toBeTruthy();
@@ -125,7 +130,21 @@ describe('Hexsmith: renomear', () => {
 
   it('applyServerHexRename nunca deixa saldo negativo e `already` não debita', () => {
     const base = { gamePoints: 50, soulmonMeta: { baseName: 'X' } };
-    expect(applyServerHexRename(base, 'pet', 'Novo', true).gamePoints).toBe(0);
+    expect(applyServerHexRename(base, 'especial', 'Novo', true).gamePoints).toBe(0);
+    expect(applyServerHexRename(base, 'pet', 'Novo', true, 0, { hexPetRenames: 2, credits: 10 })).toMatchObject({ gamePoints: 50, hexPetRenames: 2, credits: 10 });
     expect(applyServerHexRename({ ...base, gamePoints: 500 }, 'especial', 'Novo', false).gamePoints).toBe(500);
+  });
+
+  it('D-95: 2ª troca mostra 30 Diamantes; Restaurar pede confirmação e volta ao nome original', async () => {
+    abrir({ hexPetRenames: 1, credits: 100, soulmonMeta: { baseName: 'Fagulha', petName: 'Brasa' } });
+    act(() => { fireEvent.click(q('[data-hex-rename="pet"]')); });
+    expect(q('[data-hex-rename-cost]').textContent).toContain(String(HEX_PET_RENAME_DIAMONDS));
+    await click(q('[data-hex-rename-restore]'));
+    expect(renomeiaServidor).not.toHaveBeenCalled();
+    expect(q('[data-hex-rename-restore-confirm]').textContent).toMatch(/não tem retorno/);
+    renomeiaServidor.mockImplementationOnce(async () => ({ ok: true, already: false, nome: 'Fagulha' }));
+    await click(q('[data-hex-rename-restore-yes]'));
+    expect(renomeiaServidor.mock.calls[0].slice(2)).toEqual(['pet', '', true]);
+    expect(estado().pet).toBe('Fagulha');
   });
 });

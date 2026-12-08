@@ -12,8 +12,10 @@ import { spendBits } from './equipment';
 /** Preço de UMA troca de nome (Bits). Fácil de mudar: é só este número (e o espelho no servidor). */
 export const HEX_RENAME_COST = 200;
 export const HEX_RENAME_MAX = ESPECIAL_NOME_MAX;
+/** D-95: nome do Soulmon = 1ª troca grátis, depois este tanto de Diamantes (espelho de `functions/api/_hexRename.js`). Restaurar é grátis. */
+export const HEX_PET_RENAME_DIAMONDS = 30;
 export type HexRenameKind = 'pet' | 'especial';
-export type HexRenameRefusal = 'empty' | 'invalid' | 'same' | 'bits';
+export type HexRenameRefusal = 'empty' | 'invalid' | 'same' | 'bits' | 'diamonds';
 
 /** O nome limpo (trim + espaços colapsados) ou `null` se vazio/inválido (forma, contato, palavrão PT/EN). */
 export function hexRenameClean(raw: string): string | null {
@@ -26,7 +28,12 @@ interface RenameState extends BitsOriginState {
   especialNome?: string;
   especialNomeAt?: number;
   soulmonMeta?: { baseName?: string; petName?: string } | null;
+  hexPetRenames?: number;
+  credits?: number;
 }
+
+/** D-95: quantos Diamantes a PRÓXIMA troca do nome do Soulmon custa (0 = a 1ª, grátis). */
+export const petRenameDiamonds = (state: RenameState): number => ((state.hexPetRenames ?? 0) > 0 ? HEX_PET_RENAME_DIAMONDS : 0);
 
 /** Por que NÃO dá para trocar (o botão fica desabilitado e o texto aparece); `undefined` = pode. */
 export function hexRenameRefusal(state: RenameState, kind: HexRenameKind, raw: string): HexRenameRefusal | undefined {
@@ -35,14 +42,22 @@ export function hexRenameRefusal(state: RenameState, kind: HexRenameKind, raw: s
   if (!nome) return 'invalid';
   const atual = kind === 'pet' ? state.soulmonMeta?.petName ?? '' : state.especialNome ?? '';
   if (nome === atual) return 'same';
+  if (kind === 'pet') return (state.credits ?? 0) < petRenameDiamonds(state) ? 'diamonds' : undefined;
   if (spendableBits(state) < HEX_RENAME_COST) return 'bits';
   return undefined;
 }
 
-/** Aplica no save local o que o SERVIDOR confirmou (nome + débito). `paid` falso = já estava assim, nada a debitar. */
-export function applyServerHexRename<T extends RenameState>(prev: T, kind: HexRenameKind, nome: string, paid: boolean, at: number = Date.now()): T {
-  let next: T = paid ? spendBits(prev, Math.min(prev.gamePoints ?? 0, HEX_RENAME_COST)) : prev;
-  if (kind === 'pet') next = { ...next, soulmonMeta: { ...(next.soulmonMeta ?? {}), petName: nome } };
-  else next = { ...next, especialNome: nome, especialNomeAt: at };
-  return next;
+/** Aplica no save local o que o SERVIDOR confirmou (nome + débito). `paid` falso = já estava assim, nada a debitar.
+ * Nome do Soulmon (D-95): sem Bits; `server` traz o contador e o saldo de Diamantes que o servidor gravou. */
+export function applyServerHexRename<T extends RenameState>(prev: T, kind: HexRenameKind, nome: string, paid: boolean, at: number = Date.now(),
+  server: { hexPetRenames?: number; credits?: number } = {}): T {
+  if (kind === 'pet') {
+    return {
+      ...prev, soulmonMeta: { ...(prev.soulmonMeta ?? {}), petName: nome },
+      ...(server.hexPetRenames === undefined ? {} : { hexPetRenames: server.hexPetRenames }),
+      ...(server.credits === undefined ? {} : { credits: server.credits }),
+    };
+  }
+  const next: T = paid ? spendBits(prev, Math.min(prev.gamePoints ?? 0, HEX_RENAME_COST)) : prev;
+  return { ...next, especialNome: nome, especialNomeAt: at };
 }

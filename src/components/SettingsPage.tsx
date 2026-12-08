@@ -538,7 +538,7 @@ export function SettingsPage({
               { k: 'dark' as const, l: tx('Escuro', 'Dark') },
               { k: 'system' as const, l: tx('Sistema', 'System') },
             ]).map(o => (
-              <Segment key={o.k} tonal selected={themeMode === o.k} onSelect={() => setThemeMode(o.k)} label={o.l} />
+              <Segment key={o.k} tonal alvo={`tema-${o.k}`} selected={themeMode === o.k} onSelect={() => setThemeMode(o.k)} label={o.l} />
             ))}
           </div>
         </div>
