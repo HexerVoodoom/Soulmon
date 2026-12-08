@@ -10,7 +10,7 @@ export const MEAL_BUFF_MS = MEAL_BUFF_HOURS * 3_600_000;
 
 export type MealBuffKind = 'atk' | 'def' | 'spd' | 'regen';
 /** O maior valor do cardápio por tipo (teste trava contra `DISHES`): save editado não compra +50%. */
-export const MEAL_BUFF_VALUE_CAP: Readonly<Record<MealBuffKind, number>> = { atk: 2, def: 2, spd: 2, regen: 40 };
+export const MEAL_BUFF_VALUE_CAP: Readonly<Record<MealBuffKind, number>> = { atk: 3, def: 3, spd: 3, regen: 41 }; // maior do cardápio + 1 do Guloso (D-71)
 
 export interface MealBuff { dish: string; kind: MealBuffKind; value: number; from: number; until: number }
 /** `GameState.restaurant`: o buff ativo (um por vez) e quantos pratos no dia do jogador. */

@@ -41,7 +41,7 @@ describe('Restaurante — cardápio', () => {
   });
   it('o teto do sanitizador é o maior valor do cardápio por tipo', () => {
     for (const k of ['atk', 'def', 'spd', 'regen'] as const) {
-      expect(MEAL_BUFF_VALUE_CAP[k]).toBe(Math.max(...DISHES.filter(d => d.effect.kind === k).map(d => d.effect.value)));
+      expect(MEAL_BUFF_VALUE_CAP[k]).toBe(Math.max(...DISHES.filter(d => d.effect.kind === k).map(d => d.effect.value)) + 1); // +1 do Guloso (D-71)
     }
   });
 });
