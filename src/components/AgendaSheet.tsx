@@ -186,7 +186,7 @@ export function AgendaSheet({ language, todayIso, agenda, onChange, onConfirm, o
                     <CheckRow checked={feito} onChange={() => onChange(a => toggleDone(a, i.id, todayIso))}><span className="sm2-sr-only">{rotulo}</span></CheckRow>
                   </span>
                   <button type="button" data-agenda-editar={i.id} onClick={() => abrir(editar(i))} aria-label={rotulo} title={rotulo}
-                    style={{ flex: 1, minWidth: 0, alignSelf: 'stretch', textAlign: 'left', background: 'none', border: 0, padding: '12px 0 0', cursor: 'pointer', color: passou ? 'var(--sm2-muted)' : 'var(--sm2-ink)', font: '500 16px/20px var(--sm2-font-text)' }}>
+                    style={{ flex: 1, minWidth: 0, alignSelf: 'stretch', display: 'flex', flexDirection: 'column', justifyContent: 'flex-start', textAlign: 'left', background: 'none', border: 0, padding: '12px 0 0', cursor: 'pointer', color: passou ? 'var(--sm2-muted)' : 'var(--sm2-ink)', font: '500 16px/20px var(--sm2-font-text)' }}>
                     <span style={{ display: '-webkit-box', WebkitLineClamp: alt >= 76 ? 2 : 1, WebkitBoxOrient: 'vertical', overflow: 'hidden', textDecoration: feito ? 'line-through' : undefined, textDecorationColor: 'var(--sm2-muted)' }}>{i.name}</span>
                     {alt >= 56 && <span style={{ display: 'block', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', font: '400 12px/1.45 var(--sm2-font-text)', color: 'var(--sm2-muted)', fontVariantNumeric: 'tabular-nums' }}>{faixa(i.start, i.end)}</span>}
                   </button>
