@@ -559,14 +559,19 @@ export function SettingsPage({
         )}
         <div className="sm2-conta-rg">
           <span className="sm2-conta-rg-lb" id="sm-conta-lang-lb">{t.settings.language}</span>
-          <div role="radiogroup" aria-labelledby="sm-conta-lang-lb" className="sm2-conta-rg-seg">
-            {(['en-US', 'pt-BR'] as Language[]).map(l => (
-              <Segment key={l} tonal selected={language === l && !idiomaExtra} onSelect={() => { if (idiomaExtra) deixarIdiomaExtra(l); onChangeLanguage(l); }} label={getLanguageName(l)} />
-            ))}
-            {idiomasExtras.map(i => (
-              <Segment key={i.codigo} tonal selected={idiomaExtra === i.codigo} onPreview={() => precarregarIdioma(i.codigo)} onSelect={() => { void escolherIdiomaExtra(i.codigo); }} label={i.nome} />
-            ))}
-          </div>
+          <select
+            aria-labelledby="sm-conta-lang-lb"
+            value={idiomaExtra ?? language}
+            onChange={e => {
+              const v = e.target.value;
+              if (v === 'en-US' || v === 'pt-BR') { if (idiomaExtra) deixarIdiomaExtra(v); onChangeLanguage(v); }
+              else { precarregarIdioma(v); void escolherIdiomaExtra(v); }
+            }}
+            style={{ minHeight: 44, fontSize: 16, padding: '0 10px', borderRadius: 10, border: '1px solid var(--sm2-line)', background: 'var(--sm2-surface)', color: 'var(--sm2-ink)' }}
+          >
+            {(['en-US', 'pt-BR'] as Language[]).map(l => <option key={l} value={l}>{getLanguageName(l)}</option>)}
+            {idiomasExtras.map(i => <option key={i.codigo} value={i.codigo}>{i.nome}</option>)}
+          </select>
         </div>
 
         {/* D11: som só por gesto; o app funciona 100 % mudo. "Música" é UMA preferência

@@ -33,6 +33,8 @@ export const STORAGE_KEYS = {
   THEME: 'soulmon-theme',
   /** Pele da interface: 'arte' (padrão) | 'minimal'. Ver `utils/uiSkin.ts`. */
   UI_SKIN: 'soulmon-ui-skin',
+  /** Marca que o padrão da skin Rosa (minimal + claro) já foi aplicado uma vez neste aparelho. Ver `utils/uiSkin.ts`. */
+  ROSA_PADRAO_APLICADO: 'soulmon-rosa-padrao-aplicado',
   LANGUAGE: 'soulmon-language',
   /** Idioma extra escolhido (código de `utils/idiomas.ts`); vazio = PT/EN de `LANGUAGE`. */
   LANGUAGE_EXTRA: 'soulmon-language-extra',

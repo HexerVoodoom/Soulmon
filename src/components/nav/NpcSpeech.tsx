@@ -46,16 +46,16 @@ function NpcSpeechInner({ name, line, speakerKey }: { name: string; line: string
         flex: 1, minWidth: 0, position: 'relative', zIndex: 1,
         margin: '0 0 8px',
         padding: '10px 12px',
-        background: 'rgba(15,42,41,.96)',
+        background: 'var(--sm2-balao-fundo, rgba(15,42,41,.96))',
         border: '2px solid var(--sm2-gold-fill)',
         borderRadius: '14px 14px 14px 2px',
         font: '500 13px/1.35 var(--sm2-font-text)',
-        color: '#E9F5F2',
+        color: 'var(--sm2-balao-ink, #E9F5F2)',
         boxShadow: '0 6px 14px rgba(0,0,0,.45)',
         pointerEvents: done ? 'none' : 'auto',
       }}
     >
-      <b style={{ display: 'block', marginBottom: 4, fontSize: 12, letterSpacing: '0.06em', color: 'var(--sm2-gold-ink)' }}>
+      <b style={{ display: 'block', marginBottom: 4, fontSize: 12, letterSpacing: '0.06em', color: 'var(--sm2-balao-nome, var(--sm2-gold-ink))' }}>
         {name}
       </b>
       <TypewriterText key={line} text={line} instant={skip} onDone={() => setDone(true)} />

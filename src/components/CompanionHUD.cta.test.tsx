@@ -126,7 +126,7 @@ describe('CompanionHUD — o balão de fala e o CTA de evolução', () => {
     fireEvent.click(screen.getByAltText('rookie'));
     const texto = screen.getByText(FALA_ENERGIZED);
     // §57: o balão virou balão de verdade (borda + sombra); fundo translúcido deixava o texto ilegível sobre cenário claro/escuro.
-    expect(texto.parentElement!.style.background).toBe('var(--sm2-surface)');
+    expect(texto.parentElement!.style.background).toBe('var(--sm2-balao-fundo, var(--sm2-surface))') // claro: branco (--sm2-balao-fundo); escuro: a superfície de antes;
     expect(texto.style.opacity).toBe('');
   });
 

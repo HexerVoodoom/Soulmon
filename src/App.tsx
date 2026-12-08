@@ -662,6 +662,9 @@ import { WakeToEnterProvider } from './components/WakeToEnter';
 import { CreateChoicePopup } from './components/CreateChoicePopup';
 import { HabitOverRecommendedPopup } from './components/HabitOverRecommendedPopup';
 import { formatarData, localeAtivo } from './utils/formato';
+import { useTheme } from './contexts/ThemeContext';
+import { useUiSkin } from './contexts/UiSkinContext';
+import { aoEquiparHomeSkin } from './utils/uiSkin';
 const EvoBanner = lazy(() => import('./components/EvoBanner'));
 const getGuildWarReplay = (...a: Parameters<typeof import('./utils/community').getGuildWarReplay>) => import('./utils/community').then(m => m.getGuildWarReplay(...a));
 const fetchEvoFeed = () => import('./utils/community').then(m => m.getEvoFeed());
@@ -5735,6 +5738,9 @@ export default function App() {
   }, []);
 
   /** SKINS DA HOME (§P5-SKIN-HOME, `utils/homeSkin.ts`): cosmética; compra em Bits na Panora e equipar. Interruptor `HOME_SKINS_ATIVAS`. */
+  const { setMode: setThemeMode } = useTheme();
+  const { setSkin: setUiSkin } = useUiSkin();
+  const padraoDaSkin = useCallback((id: string | null) => aoEquiparHomeSkin(id, () => { setUiSkin('minimal'); setThemeMode('light'); }), [setUiSkin, setThemeMode]);
   const handleHomeSkinBuy = useCallback((id: string): boolean => {
     if (isDemoMode(gameState)) { refuseDemo(); return false; }
     if (homeSkinBuyRefusal(gameState, id)) return false;
@@ -5742,9 +5748,10 @@ export default function App() {
       const { state: comprado, refused } = applyHomeSkinBuy(prev, id);
       return refused ? comprado : applyHomeSkinEquip(bumpDailyIn(comprado, 'compra'), id);
     });
+    padraoDaSkin(id);
     return true;
-  }, [gameState, refuseDemo, setGameState]);
-  const handleHomeSkinEquip = useCallback((id: string | null) => setGameState(prev => applyHomeSkinEquip(prev, id)), [setGameState]);
+  }, [gameState, refuseDemo, setGameState, padraoDaSkin]);
+  const handleHomeSkinEquip = useCallback((id: string | null) => { setGameState(prev => applyHomeSkinEquip(prev, id)); padraoDaSkin(id); }, [setGameState, padraoDaSkin]);
   const skinDaHome = homeSkinAplicada(gameState);
   const painelSkins: HomeSkinsPanel | undefined = HOME_SKINS_ATIVAS
     ? { posse: [...homeSkinsDoJogador(gameState)], equipada: skinDaHome?.id ?? HOME_SKIN_PADRAO, onBuy: handleHomeSkinBuy, onEquip: handleHomeSkinEquip }
@@ -5788,7 +5795,8 @@ export default function App() {
       const next = { ...prev, equippedDecor: { ...decor }, equippedBackground: background };
       return skin === undefined ? next : applyHomeSkinEquip(next, skin);
     });
-  }, []);
+    if (skin !== undefined && skin !== (gameStateRef.current.equippedHomeSkin ?? null)) padraoDaSkin(skin); // só quando TROCA para a Rosa
+  }, [padraoDaSkin]);
 
   // 💎 Créditos (monetização) — TODA operação de saldo passa pelo SERVIDOR
   // (utils/entitlements.ts). O `credits` do GameState é só espelho pra UI;
