@@ -1,8 +1,11 @@
 import { isDesktopStore } from '../utils/desktopStore';
 import { useState, useEffect, useRef } from 'react';
-import { AlertLine, sm2Button, sm2Hint } from './form/FormKit';
+import { AlertLine, sm2ButtonSimples as simples, sm2Hint } from './form/FormKit';
 import { InfoTip } from './ui/InfoTip';
 import { Icon } from './ui/Icon';
+import { IndicacaoCodigo } from './IndicacaoCodigo';
+import { readLocal } from '../utils/safeStorage';
+import { STORAGE_KEYS } from '../utils/storageKeys';
 import { CreditIcon } from './ui/CreditIcon';
 import { CREDIT_COLOR } from '../utils/currencies';
 import type { Language } from '../utils/i18n';
@@ -148,9 +151,12 @@ export function AccountSection({ language, onEntitlementChange, onSignedIn }: Ac
      que não existe. Quem não comprou não ganha selo nenhum (Demo não é
      conquista); o convite de compra mora nos seis pontos do `UnlockNudge`. */
   const isFull = ent?.tier === 'paid';
+  const saveId = readLocal(STORAGE_KEYS.SAVE_ID);
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+      {/* D-72: o código de indicação no topo; a rota exige token de conta, então só com sessão. */}
+      {authEmail && saveId && <IndicacaoCodigo saveId={saveId} />}
       {/* Chave: valor (D-K3/D-K4) — a palavra ("Full"/"Demo") em Rubik 500; os
           Créditos = `diamond` 20 FILL em `credit-ink` + o número em `ink` mono
           `tabular-nums`: a única moeda com ícone, porque é dinheiro real. */}
@@ -180,7 +186,7 @@ export function AccountSection({ language, onEntitlementChange, onSignedIn }: Ac
           onClick={handleGoogle}
           disabled={signingIn}
           data-google-signin
-          style={{ ...sm2Button('primary', signingIn), width: '100%' }}
+          style={{ ...simples('primary', signingIn), width: '100%' }}
         >
           {signingIn
             ? tx('Entrando…', 'Signing in…')
@@ -193,7 +199,7 @@ export function AccountSection({ language, onEntitlementChange, onSignedIn }: Ac
       {/* G9 → I13: o que o botão faz (devolve o que já foi pago na conta da
           loja; não cobra nada) mora atrás do "?" ao lado dele. */}
       {!isDesktopStore() && <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-        <button type="button" onClick={handleRestore} disabled={restoring} style={{ ...sm2Button('outline', restoring), flex: 1, minWidth: 0 }}>
+        <button type="button" onClick={handleRestore} disabled={restoring} style={{ ...simples('outline', restoring), flex: 1, minWidth: 0 }}>
           {restoring
             ? tx('Restaurando…', 'Restoring…')
             : tx('Restaurar compras', 'Restore purchases')}
@@ -203,7 +209,7 @@ export function AccountSection({ language, onEntitlementChange, onSignedIn }: Ac
         </InfoTip>
       </div>}
       {isAuthConfigured() && authEmail && saida !== 'falhou' && (
-        <button type="button" onClick={handleSignOut} disabled={saida !== 'idle'} style={{ ...sm2Button('quiet', saida !== 'idle'), width: '100%' }}>
+        <button type="button" onClick={handleSignOut} disabled={saida !== 'idle'} style={{ ...simples('quiet', saida !== 'idle'), width: '100%' }}>
           {saida === 'sincronizando'
             ? tx('Salvando na nuvem…', 'Saving to the cloud…')
             : saida === 'saindo'
@@ -218,21 +224,21 @@ export function AccountSection({ language, onEntitlementChange, onSignedIn }: Ac
               ? `${saidaOffline ? 'Parece que a internet não está ajudando agora. ' : ''}Seu progresso mais recente ainda não chegou à nuvem. Se sair, o que só está neste aparelho será apagado.`
               : `${saidaOffline ? "Looks like the connection isn't cooperating right now. " : ''}Your latest progress hasn't reached the cloud yet. If you sign out, what's only on this device will be erased.`}
           </AlertLine>
-          <button type="button" onClick={handleExportBackup} data-signout-export style={{ ...sm2Button('primary'), width: '100%' }}>
+          <button type="button" onClick={handleExportBackup} data-signout-export style={{ ...simples('primary'), width: '100%' }}>
             {tx('Exportar backup', 'Export backup')}
           </button>
-          <button type="button" onClick={handleSignOut} style={{ ...sm2Button('outline'), width: '100%' }}>
+          <button type="button" onClick={handleSignOut} style={{ ...simples('outline'), width: '100%' }}>
             {tx('Tentar enviar de novo', 'Try sending again')}
           </button>
           <button
             type="button"
             data-signout-anyway
             onClick={() => { void sairDeVez(true); }}
-            style={{ ...sm2Button('quiet'), width: '100%' }}
+            style={{ ...simples('quiet'), width: '100%' }}
           >
             {tx('Sair e apagar daqui', 'Sign out and erase here')}
           </button>
-          <button type="button" onClick={() => setSaida('idle')} style={{ ...sm2Button('quiet'), width: '100%' }}>
+          <button type="button" onClick={() => setSaida('idle')} style={{ ...simples('quiet'), width: '100%' }}>
             {tx('Ficar na conta', 'Stay signed in')}
           </button>
         </div>
