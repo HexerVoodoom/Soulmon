@@ -36,9 +36,9 @@ export function NivelNoEditar({ habito, language, onChange }: { habito: ComNivel
         <ListaDeItens nivel={n as 2 | 3} marcados={marcados} anteriores={contagemAtributos(habito, n)} isPt={isPt} onChange={setMarcados} />
         <label style={sm2Label} htmlFor="sm-nivel-edit-obs">{tx('Observação (opcional)', 'Note (optional)')}</label>
         <Field id="sm-nivel-edit-obs" type="text" autoComplete="off" maxLength={OBS_MAX} value={obs} onChange={e => setObs(e.target.value)} />
-        <div style={{ display: 'flex', gap: 8 }}>
-          <button type="button" data-nivel-salvar onClick={salvar} style={{ ...sm2Button('primary'), flex: 1 }}>{tx('Salvar passo', 'Save step')}</button>
-          <button type="button" onClick={() => setEditando(false)} style={{ ...sm2Button('outline'), flex: 1 }}>{tx('Cancelar', 'Cancel')}</button>
+        <div className="sm2-acoes">
+          <button type="button" data-nivel-salvar onClick={salvar} style={sm2Button('primary')}>{tx('Salvar passo', 'Save step')}</button>
+          <button type="button" onClick={() => setEditando(false)} style={sm2Button('outline')}>{tx('Cancelar', 'Cancel')}</button>
         </div>
       </section>
     );

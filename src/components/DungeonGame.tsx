@@ -921,11 +921,11 @@ export function DungeonGame({ evolutionStage, demoCharacterId, petElement, skill
                   {isPt ? `Contei até ${DUNGEON_AWAY_MAX_HOURS} h de descida por vez; o resto do tempo fica para a próxima.` : `I count up to ${DUNGEON_AWAY_MAX_HOURS} h of descent at a time; the rest waits for next time.`}
                 </p>
               )}
-              <div style={{ display: 'flex', gap: 8 }}>
-                <button type="button" onClick={verDescida} data-dungeon-away-continue style={{ ...sm2Button('primary'), flex: 1, minWidth: 0, padding: '0 8px' }}>
+              <div className="sm2-acoes">
+                <button type="button" onClick={verDescida} data-dungeon-away-continue style={sm2Button('primary')}>
                   {tx('Ver a descida', 'Watch the descent')}
                 </button>
-                <button type="button" onClick={retirar} data-dungeon-retire style={{ ...sm2Button('outline'), flex: 1, minWidth: 0, padding: '0 8px' }}>
+                <button type="button" onClick={retirar} data-dungeon-retire style={sm2Button('outline')}>
                   {tx('Retirar da Fenda', 'Take him out of the Rift')}
                 </button>
               </div>
@@ -1058,9 +1058,9 @@ export function DungeonGame({ evolutionStage, demoCharacterId, petElement, skill
                 {tx('Usar um Coraçãozinho para ele voltar com metade da vida e seguir a luta?', 'Use a Little heart to bring him back with half his HP and keep fighting?')}
               </p>
               <p style={{ margin: 0 }} data-revive-count>{isPt ? `Você tem: ${heartsOwned(gs?.foodInventory)}` : `You have: ${heartsOwned(gs?.foodInventory)}`}</p>
-              <div style={{ display: 'flex', gap: 8 }}>
-                <button type="button" data-revive-decline onClick={recusarRevive} style={{ ...sm2Button('outline'), flex: 1, minHeight: 44 }}>{tx('Não usar', 'Not now')}</button>
-                <button type="button" data-revive-confirm onClick={aceitarRevive} style={{ ...sm2Button('primary'), flex: 1, minHeight: 44 }}>{tx('Usar Coraçãozinho', 'Use Little heart')}</button>
+              <div className="sm2-acoes">
+                <button type="button" data-revive-confirm onClick={aceitarRevive} style={sm2Button('primary')}>{tx('Usar Coraçãozinho', 'Use Little heart')}</button>
+                <button type="button" data-revive-decline onClick={recusarRevive} style={sm2Button('outline')}>{tx('Não usar', 'Not now')}</button>
               </div>
             </div>
           </div>

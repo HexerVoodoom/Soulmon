@@ -193,9 +193,9 @@ export function RogueFight({ language, run, step, combatant, skills, petElement,
               <p style={{ margin: 0, fontWeight: 700 }}>{tx('Seu Soulmon caiu', 'Your Soulmon went down')}</p>
               <p style={{ margin: 0 }}>{tx('Usar um Coraçãozinho para ele voltar com metade da vida e seguir a luta?', 'Use a Little heart to bring him back with half his HP and keep fighting?')}</p>
               <p style={{ margin: 0 }} data-revive-count>{isPt ? `Você tem: ${heartsOwned(inv)}` : `You have: ${heartsOwned(inv)}`}</p>
-              <div style={{ display: 'flex', gap: 8 }}>
-                <button type="button" data-revive-decline onClick={() => setDeclined(true)} style={{ ...sm2Button('outline'), flex: 1, minHeight: 44 }}>{tx('Não usar', 'Not now')}</button>
-                <button type="button" data-revive-confirm onClick={aceitar} style={{ ...sm2Button('primary'), flex: 1, minHeight: 44 }}>{tx('Usar Coraçãozinho', 'Use Little heart')}</button>
+              <div className="sm2-acoes">
+                <button type="button" data-revive-confirm onClick={aceitar} style={sm2Button('primary')}>{tx('Usar Coraçãozinho', 'Use Little heart')}</button>
+                <button type="button" data-revive-decline onClick={() => setDeclined(true)} style={sm2Button('outline')}>{tx('Não usar', 'Not now')}</button>
               </div>
             </div>
           </div>

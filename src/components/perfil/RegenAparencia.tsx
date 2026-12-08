@@ -76,7 +76,6 @@ function noticeText(n: RegenNotice, isPt: boolean): string {
 const pairStyle: CSSProperties = { display: 'flex', gap: 12 };
 const figStyle: CSSProperties = { flex: 1, minWidth: 0, margin: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 };
 const imgStyle: CSSProperties = { width: '100%', maxWidth: 140, aspectRatio: '1 / 1', objectFit: 'contain', imageRendering: 'pixelated', borderRadius: 'var(--sm2-radius-md)', backgroundColor: 'var(--sm2-surface)', border: '1px solid var(--sm2-line)' };
-const btnRow: CSSProperties = { display: 'flex', gap: 8, flexWrap: 'wrap' };
 
 export function RegenAparencia({ language, state, currentUrl, newUrl }: RegenAparenciaProps) {
   const isPt = language === 'pt-BR';
@@ -97,9 +96,9 @@ export function RegenAparencia({ language, state, currentUrl, newUrl }: RegenApa
           ))}
         </div>
         <p style={{ ...sm2Hint, margin: 0 }}>{L(T.chooseHint)}</p>
-        <div style={btnRow}>
-          <button type="button" data-regen-keep style={{ ...sm2Button('outline'), flex: 1 }} onClick={state.keepCurrent}>{L(T.keep)}</button>
-          <button type="button" data-regen-use style={{ ...sm2Button('primary'), flex: 1 }} onClick={state.useNew}>{L(T.use)}</button>
+        <div className="sm2-acoes">
+          <button type="button" data-regen-use style={sm2Button('primary')} onClick={state.useNew}>{L(T.use)}</button>
+          <button type="button" data-regen-keep style={sm2Button('outline')} onClick={state.keepCurrent}>{L(T.keep)}</button>
         </div>
       </div>
     );
@@ -118,9 +117,9 @@ export function RegenAparencia({ language, state, currentUrl, newUrl }: RegenApa
       {state.confirming ? (
         <>
           <p style={{ ...sm2Text, margin: 0 }}>{L(T.confirmAsk)}</p>
-          <div style={btnRow}>
-            <button type="button" data-regen-no style={{ ...sm2Button('quiet'), flex: 1 }} onClick={state.cancel}>{L(T.confirmNo)}</button>
-            <button type="button" data-regen-yes style={{ ...sm2Button('primary'), flex: 1 }} onClick={state.confirm}>{L(T.confirmYes)}</button>
+          <div className="sm2-acoes">
+            <button type="button" data-regen-yes style={sm2Button('primary')} onClick={state.confirm}>{L(T.confirmYes)}</button>
+            <button type="button" data-regen-no style={sm2Button('outline')} onClick={state.cancel}>{L(T.confirmNo)}</button>
           </div>
         </>
       ) : av === 'no-credits' && isDesktopStore() ? (
