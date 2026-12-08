@@ -51,7 +51,9 @@ Testes de paridade que existem e que você roda: `desktop/renderer/src/cloudSync
 - **Chave nova no bridge Android = chave; chave existente não muda de nome nem de tipo.**
   Parar de escrever não apaga o que já está no aparelho — o plugin **remove** a chave vetada.
 - **O widget não cobra** (`widgetSemCobranca.contract.test.ts`): nenhum placar de "N de M",
-  nenhum "cuide de mim", nenhum percentual, nenhum escudo exposto.
+  nenhum percentual, nenhum escudo exposto, nada de culpa, ameaça de perda, insistência ou
+  promessa exagerada (`COBRANCA_PESADA`). Lembrete leve ("cuide de mim", "tô com fome") é
+  permitido desde 08/12/2026 (REGISTRO §D-COBRANCA-LEVE).
 - **Toda string de UI nasce em EN com o par PT** — `aria-label` e texto de push incluídos.
   String só em PT reprova.
 - **Toda ação tem rótulo; ordem de foco é conferível; `prefers-reduced-motion` reduz o
