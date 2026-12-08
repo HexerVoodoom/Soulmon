@@ -2550,6 +2550,7 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 - `RestoreResult` (type) — `| { ok: true; ent: Entitlement } | { ok: false; reason: 'nothing-to-restore' | 'order-in-use' | string }`
 - `function restorePurchases(): Promise<RestoreResult>` — Restaurar compras — reenvia ao servidor tudo que a conta Google possui. Necessário para o usuário que reinstalou o app ou trocou de aparelho recuperar o desbloqueio completo (compra não consumível). Desde `592e2c14` cada compra verificada ok passa por `fecharNaPlay` também; `order-in-use` vira `blocked`.
 **Chamado por:** `src/App.tsx`, `src/components/AccountSection.tsx`, `src/components/CreditsModal.tsx`, `src/components/SoulmonOnboarding.tsx`, `src/components/UnlockAccountModal.tsx`, `src/utils/priceLabel.ts`
+**ITEM_ALREADY_OWNED (08/12/2026, D-32b):** `purchase()` que a Play recusa com `billing-error-7` (a conta já possui o SKU, ex. `soulmon.unlock.full`) não é erro: `jaPossui` pega o comprovante em `getPurchases`, verifica no servidor e fecha na Play como compra nova; sem comprovante ou recusa do servidor devolve o motivo (nunca finge). Régua: `playBilling.jaPossui.test.ts`.
 **Régua:** `playBilling.ackAposVerify.test.ts` (desde `592e2c14` — ack/consume só depois do verify ok; verify falho não fecha nada; plugin sem `acknowledge` não quebra). ⚰️ "nenhuma" até `a6c1cd8a`.
 **Regra de negócio:** Benefício só é concedido depois que o SERVIDOR confirma a compra junto à Google. [02-REGRAS-DE-NEGOCIO.md](../02-REGRAS-DE-NEGOCIO.md).
 

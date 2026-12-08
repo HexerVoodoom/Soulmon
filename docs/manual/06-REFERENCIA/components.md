@@ -2778,7 +2778,7 @@ Modal "Avaliar / Agora nao" mostrado depois da evolucao (App.tsx).
 
 ### `src/components/CompraConcluida.tsx`
 
-**`CompraConcluida` (07/12/2026, D-17/D-31):** `{ kind: 'credits' | 'unlock', amount?, onClose }` — o molde de `PocaoCriada` (classes `sm2-potion-*`). `credits`: ícone da moeda, `data-compra-qtd` "+N diamantes" e "Parabéns, sua compra foi concluída com sucesso"; `unlock`: sigilo `soullink` e "Parabéns, você desbloqueou o item". Montado só depois de `purchase()` voltar `ok` (`CreditsModal`, `UnlockAccountModal`); toque em qualquer ponto, Esc ou voltar fecham.
+**`CompraConcluida` (07/12/2026, D-17/D-31):** `{ kind: 'credits' | 'unlock', amount?, onClose }` — o molde de `PocaoCriada` (classes `sm2-potion-*`). `credits`: ícone da moeda, `data-compra-qtd` "+N diamantes" e "Parabéns, sua compra foi concluída com sucesso"; `unlock`: sigilo `soullink` e "Parabéns, você desbloqueou o item". Montado só depois de `purchase()` voltar `ok` (`CreditsModal`, `UnlockAccountModal`); toque em qualquer ponto, Esc ou voltar fecham. `onDepois?` (08/12/2026, D-32b): botão "Depois"/"Later" (`data-compra-depois`) que fecha SEM seguir para o ritual do Soul Link (com ele, voltar/Esc/toque no fundo também adiam e o CTA vira "Fazer o ritual"/"Do the ritual"); o ritual fica pendente (`revelacaoPendente`) e volta pelo aviso da Home (`data-soullink-ritual-aviso`, "Seu Soul Link espera o ritual", primeiro da fila de avisos, abre o ritual) ou pelo Evoluir.
 
 ### `src/components/ElementosNovosModal.tsx`
 

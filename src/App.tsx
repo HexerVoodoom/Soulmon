@@ -8820,7 +8820,7 @@ export default function App() {
         <OfflineSeal language={language} topOffset={area ? 64 : 8} />
         {soulLinkComprado && (
           <Suspense fallback={null}>
-            <CompraConcluida kind="unlock" onClose={() => { setSoulLinkComprado(false); handleAccountUnlocked(); }} />
+            <CompraConcluida kind="unlock" onClose={() => { setSoulLinkComprado(false); handleAccountUnlocked(); }} onDepois={() => setSoulLinkComprado(false)} />
           </Suspense>
         )}
         {paredeSoulLink && (
@@ -9659,6 +9659,18 @@ export default function App() {
                   && dailyDone < hpSafeToday && !hpBannerDismissed;
 
                 const avisos: { key: string; node: ReactNode }[] = [];
+
+                /* D-32b: Soul Link pago e o ritual ainda não feito (fechou a celebração com "Depois", cancelou ou o app fechou).
+                   Primeiro da fila: é o que a pessoa pagou. Toque abre o ritual; some sozinho quando a Rookie própria nasce. */
+                if (revelacaoPendente(gameState)) avisos.push({
+                  key: 'soulLinkRitual',
+                  node: (
+                    <button type="button" data-soullink-ritual-aviso style={{ ...sm2Button('outline'), width: '100%' }}
+                      onClick={() => { setAvisosAbertos(false); setUpgradeRitual(true); }}>
+                      {isPtA ? 'Seu Soul Link espera o ritual' : 'Your Soul Link awaits the ritual'}
+                    </button>
+                  ),
+                });
 
                 /* ── 0. (PRIMEIRO DIA SAIU DAQUI, 07/10/2026) ─────────────
                    O cartão dos três gestos é uma MISSÃO: vive no menu de
