@@ -52,6 +52,8 @@ export function AgendaSheet({ language, todayIso, agenda, onChange, onConfirm, o
   const [draft, setDraft] = useState<Draft | null>(null);
   const [apagando, setApagando] = useState(false);
   const [tocouTitulo, setTocouTitulo] = useState(false);
+  // A pele com moldura força `data-theme=dark` na casca; o caderno segue o tema do jogador (DONO, 08/12).
+  const temaJogador = typeof document !== 'undefined' && document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
   const gradeRef = useRef<HTMLDivElement>(null);
   const toque = useRef<{ x: number; y: number; moveu: boolean } | null>(null);
   const catApi = useRef({ open: false, close: () => {} });
@@ -122,10 +124,11 @@ export function AgendaSheet({ language, todayIso, agenda, onChange, onConfirm, o
         maxWidth={480}
         footer={<button type="button" data-agenda-ok onClick={() => { onConfirm(); onClose(); }} style={{ ...sm2Button('primary'), width: '100%' }}>{tx('Plano ok', 'Plan ok')}</button>}
       >
-        <div data-agenda-grade ref={gradeRef} className="sm2-caderno">
+        <div data-agenda-grade ref={gradeRef} className="sm2-caderno" data-theme={temaJogador}>
           {ARGOLA && (
-            <div aria-hidden data-caderno-espiral style={{ position: 'sticky', top: 0, zIndex: 4, height: 28, margin: '0 12px 0 64px', backgroundImage: `url(${ARGOLA})`, backgroundRepeat: 'space no-repeat', backgroundSize: '20px 28px' }}>
-              {GEMA && <img src={GEMA} alt="" width={36} height={36} style={{ position: 'absolute', left: '50%', top: -4, marginLeft: -18 }} />}
+            <div aria-hidden data-caderno-espiral style={{ position: 'sticky', top: 0, zIndex: 4, height: 32, background: 'var(--cad-papel)' }}>
+              <div style={{ position: 'absolute', inset: '0 12px 4px 64px', backgroundImage: `url(${ARGOLA})`, backgroundRepeat: 'space no-repeat', backgroundSize: '20px 28px' }} />
+              {GEMA && <img src={GEMA} alt="" width={36} height={36} style={{ position: 'absolute', left: 'calc(50% + 26px)', top: -2, marginLeft: -18 }} />}
             </div>
           )}
 
@@ -139,7 +142,7 @@ export function AgendaSheet({ language, todayIso, agenda, onChange, onConfirm, o
                   aria-label={`${tx('Novo compromisso', 'New appointment')} ${faixa(h * 60, (h + 1) * 60)}`}
                   style={{
                     display: 'flex', alignItems: 'flex-start', width: '100%', height: ROW_H, boxSizing: 'border-box', padding: '4px 0 0 10px', border: 0, borderTop: '1px solid var(--cad-pauta)', cursor: 'pointer', textAlign: 'left',
-                    opacity: passou ? 0.55 : undefined, color: passou ? 'var(--sm2-muted)' : 'var(--sm2-ink)',
+                    scrollMarginTop: ARGOLA ? 32 : 0, opacity: passou ? 0.55 : undefined, color: passou ? 'var(--sm2-muted)' : 'var(--sm2-ink)',
                     font: '500 16px/20px var(--sm2-font-text)', fontVariantNumeric: 'tabular-nums',
                   }}>
                   <span>{formatHHMM(h * 60)}</span>
@@ -219,7 +222,7 @@ export function AgendaSheet({ language, todayIso, agenda, onChange, onConfirm, o
             </div>
           )}
         >
-          <div data-agenda-form className="sm2-caderno sm2-caderno-ficha" style={{ display: 'grid', gap: 12, position: 'relative' }}>
+          <div data-agenda-form className="sm2-caderno sm2-caderno-ficha" data-theme={temaJogador} style={{ display: 'grid', gap: 4, position: 'relative', marginTop: 6 }}>
             {CLIPE && <img aria-hidden src={CLIPE} alt="" width={20} height={36} style={{ position: 'absolute', left: '50%', top: -14, marginLeft: -10 }} />}
             {/* F4: editar um recorrente vale para todas as ocorrências; "só este dia" existe só no Excluir. */}
             {diasOriginais && (
