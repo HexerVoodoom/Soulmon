@@ -93,11 +93,9 @@ describe('o mistério (tipo, nível, chefe)', () => {
   it('o mistério 0 é SEMPRE chefe', () => {
     for (let i = 0; i < 300; i++) expect(kindDoMisterio(`gid${i}`, 0)).toBe('boss');
   });
-  it('~30% dos demais são Trilha, determinístico em (gid, k)', () => {
-    let trilhas = 0, n = 0;
-    for (let g = 0; g < 100; g++) for (let k = 1; k <= 30; k++) { n++; if (kindDoMisterio(`g${g}`, k) === 'trail') trilhas++; }
-    expect(trilhas / n).toBeGreaterThan((TRAIL_PCT - 4) / 100);
-    expect(trilhas / n).toBeLessThan((TRAIL_PCT + 4) / 100);
+  it('D-51: sem Trilha, todo mistério é Chefe (a chance do desafio passou para o Chefe)', () => {
+    expect(TRAIL_PCT).toBe(0);
+    for (let g = 0; g < 100; g++) for (let k = 1; k <= 30; k++) expect(kindDoMisterio(`g${g}`, k)).toBe('boss');
     expect(kindDoMisterio('abc', 5)).toBe(kindDoMisterio('abc', 5));
   });
   it('nível = 1 + mistérios concluídos, teto 20', () => {

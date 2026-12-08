@@ -58,8 +58,8 @@ export const DESEMPENHO_MAX = 1.5;
 /** Piso de membros no cálculo do HP (clã de 1–2 não fica trivial). */
 export const FEIRA_MIN_MEMBROS = 3;
 export const NIVEL_MAX = 20;
-/** Trilha: 30% dos mistérios (o 0 é sempre Chefe). */
-export const TRAIL_PCT = 30;
+/** Trilha: 0% (D-51, dono 07/12/2026: sem desafios na feira; a chance da trilha passou toda para o Chefe). */
+export const TRAIL_PCT = 0;
 /** A trilha sem ninguém cumprir termina sozinha (LV-G3/G9: sem estagnação). */
 export const TRAIL_MAX_DAYS = 3;
 /** Descanso de 1 dia; o mistério seguinte abre 2 dias depois do fim do anterior (decisão do dono). */
