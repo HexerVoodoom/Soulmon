@@ -14,6 +14,9 @@ describe('revelação pendente do pago com inicial', () => {
     expect(revelacaoPendente({ ...base, accountTier: 'demo' })).toBe(false);
     expect(revelacaoPendente({ ...base, demoCharacterId: undefined })).toBe(false);
     expect(revelacaoPendente({ ...base, evolutionStage: 'bb' })).toBe(false);
+    // D-32: receptáculo com o Soul Link pago e o ritual por fazer
+    expect(revelacaoPendente({ ...base, demoCharacterId: undefined, receptaculo: { elemento: 'fogo' } })).toBe(true);
+    expect(revelacaoPendente({ ...base, demoCharacterId: undefined, receptaculo: { elemento: 'fogo' }, accountTier: 'demo' })).toBe(false);
   });
   it('o Centro de Evolução convida a revelar em vez de dizer que ele fica como é', () => {
     expect(APP).toMatch(/revelacaoPendente=\{revelacaoPendente\(gameState\)\}/);
