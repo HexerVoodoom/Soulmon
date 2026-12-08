@@ -205,7 +205,8 @@ export function* fightSteps(
   const hitsOn = (me: Fighter, foe: Fighter) => hitsToKnockOut(me.c, foe.c) / u;
   const fxOf = (f: Fighter, foe: Fighter): FighterFx => ({
     nAtk: f.nAtk, nVuln: f.nVuln, nSpd: f.nSpd, shield: f.shield, shieldHits: f.shield * hitsOn(foe, f),
-    dot: f.dots.reduce((n, d) => n + d.left, 0),
+    // D-97: o ataque do companheiro não marca DoT no inimigo (a cena mostra o golpe do companheiro).
+    dot: f.dots.reduce((n, d) => (d.comp ? n : n + d.left), 0),
     ...(f.nSil > EPS ? { nSil: f.nSil } : {}), ...(f.nSlow + f.nDrag > EPS ? { nSlow: f.nSlow + f.nDrag } : {}), ...(f.nHot > 0 ? { hot: f.nHot } : {}),
     ...(f.nGuard > EPS ? { nGuard: f.nGuard } : {}), ...(f.nWeak > EPS ? { nWeak: f.nWeak } : {}),
     ...(f.invoca ? compFx(foe.dots.reduce((n, d) => (d.src === f && d.comp ? n + d.left : n), 0)) : {}),

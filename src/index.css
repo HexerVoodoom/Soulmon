@@ -7648,6 +7648,10 @@ html:not([data-ui="minimal"]) .sm2-moldura-card__base { bottom: 0; height: calc(
 .sm2-vit-pop[data-horizontal] .sm2-vit-opts { grid-template-columns: 1fr 1fr; }
 .sm2-vit-pop[data-horizontal] .sm2-vit-card { padding: var(--sm2-space-2); gap: var(--sm2-space-1); }
 @keyframes sm-summon-flash{0%{opacity:0;transform:scale(.6)}35%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.15)}}
+/* D-97: golpe do companheiro (o wrapper já espelha: dx positivo = rumo ao oponente) */
+@keyframes sm-summon-lunge{0%,100%{transform:translateX(0)}45%{transform:translateX(var(--sm-summon-dx))}}
+@keyframes sm-summon-recoil{0%,100%{transform:translateX(0)}30%{transform:translateX(-4px) scale(1.06)}}
+@keyframes sm-summon-shot{0%{opacity:0;transform:translate(0,0) scale(.6)}15%{opacity:1}100%{opacity:.9;transform:translate(var(--sm-summon-dx),var(--sm-summon-dy)) scale(1.2)}}
 
 /* MOLDURA DE POPUP 'CRISTAL' (23/11/2026, arte do P6 aprovada pelo dono): popup central (`ModalSheet placement=center`) sem folha/cipó de prédio.
    9-slice de UMA imagem (cantos 22% = 225/1024, lados lisos; cristais só em topo-esq e baixo-dir) + placa de título de bronze como peça separada (3 partes).
