@@ -369,19 +369,19 @@ describe('Arena em grupo — derrota, empate e vitória (sem custo, texto neutro
       expect(await ate(() => document.querySelector('[data-result-title]') !== null)).toBe(true);
       return { onEarn, onDefeated, ledger: document.querySelector('[data-result-ledger]')?.textContent ?? '' };
     };
-    it('run vencida: a rodada final entrega o drop do chefe em dobro, e o "Ganhou" mostra ×2 e o mesmo total que foi aplicado', async () => {
+    it('run vencida: a rodada final entrega o drop do chefe em dobro, e o "Ganhou" mostra o valor normal, sem aviso (D-91)', async () => {
       const r = await vencer();
       expect(r.onEarn).toHaveBeenCalledWith(50, 0); // os Bits não mudam
       expect(r.onDefeated).toHaveBeenCalledTimes(5);
       const final = r.onDefeated.mock.calls[4][1] as Array<{ id: string; qty: number }>;
       expect(final.length).toBeGreaterThan(0);
       for (const d of final) expect(d.qty % 2).toBe(0); // a rodada 5 é só o chefe: tudo dele veio ×2
-      expect(r.ledger).toMatch(/Último adversário: drop em dobro ×2/);
-      expect(r.ledger).not.toMatch(/Todos derrotados|Presa/);
-      // mostrado = aplicado: a soma das linhas de essência é a soma do que foi para o updater
+      expect(r.ledger).not.toMatch(/em dobro|Último adversário|Todos derrotados|Presa/);
+      // D-91: mostrado = aplicado menos a metade extra do chefe (a tela mostra o drop normal dele)
       const aplicado = r.onDefeated.mock.calls.flatMap(c => (c[1] ?? []) as Array<{ qty: number }>).reduce((s, d) => s + d.qty, 0);
+      const extra = final.reduce((s, d) => s + d.qty / 2, 0);
       const mostrado = [...document.querySelectorAll('[data-result-essence]')].reduce((s, el) => s + Number(el.textContent?.replace('×', '')), 0);
-      expect(mostrado).toBe(aplicado);
+      expect(mostrado).toBe(aplicado - extra);
     });
     it('derrota: nenhuma linha ×2', async () => {
       H.playerHp = 0.0001;
