@@ -15,7 +15,9 @@ export const SOUL_LINK_ARTE = '/img/soul-link.png';
  * Comprar chama a Play direto (o mesmo SKU do UnlockAccountModal); fora do
  * Android, `onFallback` abre o modal de desbloqueio, que explica onde comprar.
  */
-export function SoulLinkCard({ isPt, onUnlocked, onFallback }: { isPt: boolean; onUnlocked: (ent: Entitlement) => void; onFallback: () => void }) {
+export function SoulLinkCard({ isPt, onUnlocked, onFallback, naParede = false }: { isPt: boolean; onUnlocked: (ent: Entitlement) => void; onFallback: () => void;
+  /** D-29: dentro da fala do Mysterious Summon: CTA e preço em cima, sem a dica (a fala já diz), arte menor e saída para restaurar. */
+  naParede?: boolean }) {
   const preco = useUnlockPriceLabel(isPt);
   const lojaAberta = useStoreOpen();
   const lojaFechada = isBillingAvailable() && lojaAberta === false;
@@ -37,11 +39,29 @@ export function SoulLinkCard({ isPt, onUnlocked, onFallback }: { isPt: boolean; 
         + (result.reason && /^[a-z0-9-]{3,40}$/.test(result.reason) ? ` (${result.reason})` : ''));
   };
 
+  const tam = naParede ? 96 : 160;
   return (
     <section data-soul-link-card className="sm2-soul-link-card">
-      <img src={SOUL_LINK_ARTE} alt="" aria-hidden="true" width={160} height={160}
+      {naParede ? <>
+      <p data-soul-link-preco style={{ ...sm2Text, fontWeight: 700, textAlign: 'center', margin: 0 }}>{preco}</p>
+      <button type="button" data-soul-link-comprar style={{ ...sm2Button('primary', busy, 'lg'), width: '100%' }} disabled={busy} aria-busy={busy || undefined} onClick={comprar}>
+        {busy ? tx('Abrindo a Google Play…', 'Opening Google Play…') : tx('Comprar o Soul Link', 'Buy the Soul Link')}
+      </button>
+      {message && <AlertLine>{message}</AlertLine>}
+      <img src={SOUL_LINK_ARTE} alt="" aria-hidden="true" width={tam} height={tam}
         onError={e => { e.currentTarget.onerror = null; e.currentTarget.src = PLACEHOLDER_ART.dormant; }}
-        style={{ display: 'block', width: 160, height: 160, objectFit: 'contain', margin: '0 auto' }} />
+        style={{ display: 'block', width: tam, height: tam, objectFit: 'contain', margin: '0 auto' }} />
+      <p style={{ ...sm2Text, fontWeight: 700, textAlign: 'center', margin: 0 }}>Soul Link</p>
+      {naParede && (
+        <button type="button" data-soul-link-restaurar onClick={onFallback}
+          style={{ ...sm2Hint, background: 'none', border: 0, textDecoration: 'underline', cursor: 'pointer', minBlockSize: 44, justifySelf: 'center' }}>
+          {tx('Já comprei: restaurar compra', 'Already bought: restore purchase')}
+        </button>
+      )}
+      </> : <>
+      <img src={SOUL_LINK_ARTE} alt="" aria-hidden="true" width={tam} height={tam}
+        onError={e => { e.currentTarget.onerror = null; e.currentTarget.src = PLACEHOLDER_ART.dormant; }}
+        style={{ display: 'block', width: tam, height: tam, objectFit: 'contain', margin: '0 auto' }} />
       <p style={{ ...sm2Text, fontWeight: 700, textAlign: 'center', margin: 0 }}>Soul Link</p>
       <p style={{ ...sm2Hint, textAlign: 'center', margin: 0 }}>
         {tx('Para evoluir além da forma rookie, o seu Soulmon precisa do Soul Link.', 'To evolve past the rookie form, your Soulmon needs the Soul Link.')}
@@ -51,6 +71,7 @@ export function SoulLinkCard({ isPt, onUnlocked, onFallback }: { isPt: boolean; 
         {busy ? tx('Abrindo a Google Play…', 'Opening Google Play…') : tx('Comprar o Soul Link', 'Buy the Soul Link')}
       </button>
       {message && <AlertLine>{message}</AlertLine>}
+      </>}
     </section>
   );
 }

@@ -28,6 +28,7 @@
  */
 import type { CSSProperties } from 'react';
 import { tx } from '../../utils/i18n';
+import { isDesktopStore } from '../../utils/desktopStore';
 
 const artMods =import.meta.glob('../../assets/icons/evoluir-btn.png', {
   eager: true,
@@ -53,6 +54,7 @@ export function EvolveButton({
   onClick,
   reducedMotion,
   style,
+  label: rotulo,
 }: {
   language: 'pt-BR' | 'en-US';
   onClick?: () => void;
@@ -60,13 +62,16 @@ export function EvolveButton({
   reducedMotion: boolean;
   /** Posição (quem monta decide onde ele mora). */
   style?: CSSProperties;
+  /** Outro rótulo (D-29: "Equipar Soul Link" na parede do Champion). */
+  label?: string;
 }) {
-  const label = tx('Evoluir', 'Evolve');
+  const label = rotulo ?? tx('Evoluir', 'Evolve');
   return (
     <button
       type="button"
       onClick={onClick}
       data-evolve-btn
+      data-label-long={rotulo ? '' : undefined}
       data-evolve-art={EVOLVE_BTN_ART ? 'image' : 'css'}
       className="sm2-evolve-btn"
       aria-label={label}
@@ -85,3 +90,6 @@ export function EvolveButton({
     </button>
   );
 }
+
+/** O rótulo do botão de evoluir: na parede do Champion ele vira "Equipar Soul Link" (D-29); no desktop (sem Play), fica "Evoluir". */
+export const rotuloEvoluir = (paga: boolean): string | undefined => (paga && !isDesktopStore() ? tx('Equipar Soul Link', 'Equip Soul Link') : undefined);

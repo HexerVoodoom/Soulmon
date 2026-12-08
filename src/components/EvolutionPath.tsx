@@ -32,7 +32,7 @@
 import { isDesktopStore, noSalesLine } from '../utils/desktopStore';
 import { EvolutionRing } from './EvolutionRing';
 import { emphasizeSoulFragment } from './ui/SoulFragmentTerm';
-import { EvolveButton } from './pixel/EvolveButton';
+import { EvolveButton, rotuloEvoluir } from './pixel/EvolveButton';
 import { useState, useMemo, useEffect, useRef, type CSSProperties } from 'react';
 import { SoulNode, type SoulNodeVisual } from './evolution/SoulNode';
 import { NODE_SIZE } from './evolution/nodeArt';
@@ -1261,6 +1261,7 @@ export function EvolutionPath({
             <EvolveButton
               language={isPt ? 'pt-BR' : 'en-US'}
               onClick={onEvolveRequest}
+              label={rotuloEvoluir(evolucaoPaga)}
               reducedMotion={movimentoReduzido}
               style={{ alignSelf: 'center', marginTop: 4 }}
             />
