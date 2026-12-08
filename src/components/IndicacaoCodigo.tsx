@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
+import { Capacitor } from '@capacitor/core';
+import { Share } from '@capacitor/share';
+import { Directory, Filesystem } from '@capacitor/filesystem';
 import { getIndicacao } from '../utils/community';
 import { tx } from '../utils/i18n';
 import { Icon } from './ui/Icon';
@@ -12,6 +15,23 @@ const botaoIcone = {
   minWidth: 48, minHeight: 48, padding: 0, border: 'none', background: 'none', cursor: 'pointer',
   color: 'var(--sm2-ink)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
 } as const;
+
+/** O plugin de share do app só anexa arquivo por file://: grava a arte no cache e devolve a URI; falhou = só texto, com log. */
+async function imagemNoCache(): Promise<string | undefined> {
+  try {
+    const blob = await (await fetch(IMAGEM_CONVITE)).blob();
+    const data = await new Promise<string>((ok, erro) => {
+      const fr = new FileReader();
+      fr.onload = () => ok(String(fr.result).split(',')[1] ?? '');
+      fr.onerror = () => erro(fr.error);
+      fr.readAsDataURL(blob);
+    });
+    return (await Filesystem.writeFile({ path: 'soulmon-convite.png', data, directory: Directory.Cache })).uri;
+  } catch (e) {
+    console.warn('[indicacao] imagem do convite não foi junto', e);
+    return undefined;
+  }
+}
 
 export function mensagemConvite(codigo: string): string {
   return tx('Vem cuidar de um Soulmon comigo! Entre com o meu código {c} e ganhe um Glitchtama de 1 semana. {u}',
@@ -45,6 +65,12 @@ export function IndicacaoCodigo({ saveId }: { saveId: string }) {
   };
   const compartilhar = () => {
     const text = mensagemConvite(painel.codigo);
+    const cancelou = (e: unknown) => /cancel|abort/i.test(String((e as Error)?.message ?? e));
+    if (Capacitor.isNativePlatform()) {
+      void imagemNoCache().then(uri => Share.share(uri ? { text, files: [uri] } : { text }))
+        .catch((e: unknown) => { if (!cancelou(e)) falhou(); });
+      return;
+    }
     if (typeof navigator.share !== 'function') { // WebView sem Web Share: a mensagem vai para a área de transferência
       if (!navigator.clipboard) { falhou(); return; }
       navigator.clipboard.writeText(text).then(() => toast(tx('Convite copiado', 'Invite copied')), falhou);
