@@ -34,7 +34,7 @@ describe('grade do dia', () => {
     expect(body().getByText(/A agenda está cheia/)).toBeTruthy();
     expect(onConfirm).not.toHaveBeenCalled();
   });
-  it('tocar na faixa 7h–8h abre a criação com a faixa preenchida e editável; salvar cria só-hoje e conta o hábito', () => {
+  it('tocar na faixa 7h–8h abre a criação com a faixa preenchida e editável; salvar cria só-hoje e NÃO marca o hábito (PD-9: o check automático sem desfazer travava e deixava feito)', () => {
     const onConfirm = vi.fn();
     let ultimo: AgendaState = { items: [], skips: [] };
     renderWithCss(<Harness inicial={{ items: [], skips: [] }} onConfirm={onConfirm} onState={a => { ultimo = a; }} />);
@@ -46,7 +46,7 @@ describe('grade do dia', () => {
     fireEvent.click(document.querySelector('[data-agenda-salvar]')!);
     expect(ultimo.items).toHaveLength(1);
     expect(ultimo.items[0]).toMatchObject({ name: 'Ir pra escola', start: 420, end: 570, repeat: 'once', day: SEG });
-    expect(onConfirm).toHaveBeenCalledTimes(1);
+    expect(onConfirm).not.toHaveBeenCalled();
     expect(document.querySelector('[data-agenda-bloco]')).not.toBeNull();
   });
 
