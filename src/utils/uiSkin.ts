@@ -1,3 +1,6 @@
+import { STORAGE_KEYS } from './storageKeys';
+import { readLocal, writeLocal } from './safeStorage';
+
 /**
  * Interface do app: "pele" visual escolhida pelo jogador (`data-ui` no <html>).
  *
@@ -30,4 +33,14 @@ export function parseUiSkin(raw: unknown): UiSkin {
 /** Esta pele desenha as molduras de arte (modais, folhas, telas)? Só a 'arte'; a 'minimal' é a folha lisa em CSS. */
 export function molduraDaPele(skin: UiSkin): boolean {
   return skin === 'arte';
+}
+
+/**
+ * Evento "equipou a skin Rosa da Home": liga minimal + tema claro UMA vez por aparelho.
+ * Depois vale a escolha do jogador no menu; re-equipar ou reabrir o app não sobrescreve.
+ */
+export function aoEquiparHomeSkin(id: string | null, aplicarPadraoRosa: () => void): void {
+  if (id !== 'rosa' || readLocal(STORAGE_KEYS.ROSA_PADRAO_APLICADO)) return;
+  writeLocal(STORAGE_KEYS.ROSA_PADRAO_APLICADO, '1', { silent: true });
+  aplicarPadraoRosa();
 }

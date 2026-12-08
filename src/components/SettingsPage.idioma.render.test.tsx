@@ -35,3 +35,13 @@ describe('Configurações › idioma', () => {
     expect(screen.getByText('Français')).toBeTruthy();
   });
 });
+
+describe('Configurações › idioma é dropdown', () => {
+  it('um <select> com todos os idiomas e o atual marcado', () => {
+    montar();
+    const sel = document.querySelector('select[aria-labelledby="sm-conta-lang-lb"]') as HTMLSelectElement;
+    expect(sel).toBeTruthy();
+    expect(Array.from(sel.options).map(o => o.value)).toEqual(['en-US', 'pt-BR', 'es-419', 'ja-JP', 'zh-Hans', 'zh-Hant', 'ru']);
+    expect(sel.value).toBe('en-US');
+  });
+});
