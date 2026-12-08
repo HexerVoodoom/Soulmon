@@ -10444,7 +10444,7 @@ export default function App() {
         <Suspense fallback={null}>
           <VescaPotionOffer language={language} elementId={vescaAtual} elementIds={vescaQueue} key={vescaAtual}
             flasks={gameState.foodInventory[FLASK_KEY] ?? 0} onBuyFlask={handleBuyFlask}
-            onMake={(id) => { if (!canAffordPotion(gameState.essences, id, gameState.foodInventory)) { if (needsFlask(id) && !gameState.foodInventory[FLASK_KEY]) toast(tx('Falta 1 Frasco de Alma (Laboratório > Criar poção).', 'You need 1 Soul Flask (Laboratory > Create potion).')); return false; } setGameState(prev => craftPotion(prev, id)); return true; }}
+            onMake={(id) => { if (!canAffordPotion(gameState.essences, id, gameState.foodInventory)) return needsFlask(id) && !gameState.foodInventory[FLASK_KEY] ? tx('Falta 1 Frasco de Alma (Laboratório > Criar poção).', 'You need 1 Soul Flask (Laboratory > Create potion).') : tx('Faltam essências ou ingredientes para esta poção.', 'Not enough essences or ingredients for this potion.'); } setGameState(prev => craftPotion(prev, id)); return true; }}
             onDismiss={() => { writeVescaOffered(new Set([...readVescaOffered(), ...vescaQueueRef.current])); setVescaQueue([]); }} />
         </Suspense>
       )}
