@@ -16,7 +16,7 @@
 import { describe, it, expect, vi, beforeAll, beforeEach, afterEach } from 'vitest';
 import worker, { previousSeasonBrt, sleepNotifFor, cedeAoRitmo, mealNotifFor } from './push-scheduler.js';
 import { lembreteDeInscricao } from '../functions/api/_pushIdentity.js';
-import { sleepReminderCopy } from '../functions/api/_pushCopy.js';
+import { sleepReminderCopy, diaAtipicoCopy } from '../functions/api/_pushCopy.js';
 
 /**
  * Token de registro com a FORMA de um real. Era `'t'` até 09/09/2026, e virou
@@ -460,6 +460,13 @@ describe('push-scheduler — LEMBRETE DE DEITAR no push (P-01)', () => {
   const S = (hh, mm) => hh * 60 + mm;
   const sub = (s, tz, extra = {}) => ({ petName: 'Bito', language: 'en-US', sleep: { s, tz }, ...extra });
 
+  it('D-34: com o dia atípico disponível HOJE, o push traz a pergunta; outro dia, o lembrete normal', () => {
+    const hoje = { petName: 'Bito', language: 'pt-BR', sleep: { s: S(23, 0), tz: -180, a: '2026-10-12' } };
+    expect(sleepNotifFor(hoje, local(22, 30, -180))).toEqual(diaAtipicoCopy('Bito', 'pt-BR'));
+    const ontem = { ...hoje, sleep: { ...hoje.sleep, a: '2026-10-11' } };
+    expect(sleepNotifFor(ontem, local(22, 30, -180))).toEqual(sleepReminderCopy('Bito', 'pt-BR'));
+  });
+
   it('janela 23:00 -> alvo 22:30 -> dispara no tick 22:30 (BRT), e só nele', () => {
     const c = sleepNotifFor(sub(S(23, 0), -180), local(22, 30, -180));
     expect(c).toEqual(sleepReminderCopy('Bito', 'en-US'));
@@ -539,4 +546,18 @@ describe('_pushIdentity — lembreteDeInscricao', () => {
     [null], [undefined], ['x'], [{}], [{ s: 1440, tz: 0 }], [{ s: -1, tz: 0 }], [{ s: 1.5, tz: 0 }],
     [{ s: '60', tz: 0 }], [{ s: 60, tz: 7 }], [{ s: 60, tz: 900 }], [{ s: 60, tz: -780 }], [{ s: 60 }],
   ])('rejeita %j', (v) => { expect(lembreteDeInscricao(v)).toBeUndefined(); });
+});
+
+describe('D-34: o dia atípico viaja na inscrição', () => {
+  it('serverSleep leva `a` = dia local só quando disponível; lembreteDeInscricao preserva e valida', async () => {
+    const { serverSleep } = await import('../src/utils/restWindow');
+    const { lembreteDeInscricao } = await import('../functions/api/_pushIdentity.js');
+    const now = new Date();
+    const w = { start: '23:00', end: '07:00' };
+    const com = serverSleep(w, true, now, true);
+    expect(com.a).toBe(new Date(now.getTime() + com.tz * 60_000).toISOString().slice(0, 10));
+    expect(serverSleep(w, true, now)).not.toHaveProperty('a');
+    expect(lembreteDeInscricao(com)).toEqual(com);
+    expect(lembreteDeInscricao({ s: 60, tz: 0, a: 'lixo' })).toEqual({ s: 60, tz: 0 });
+  });
 });
