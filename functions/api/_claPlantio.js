@@ -192,7 +192,8 @@ async function estado(env, g, hoje) {
   else if ((await lerCompletas(env, g.id))[planta.species]?.includes(+planta.season.slice(0, 4))) Object.assign(cresc, { mature: true, cared: PLANTIO_DIAS });
   // Sai de cena só a madura de outra estação que amadureceu DENTRO da própria; a atrasada fica para ser colhida até o próximo plantio.
   if (planta.season !== est.key && cresc.mature && (!cresc.maturedOn || estacaoDoDia(cresc.maturedOn).key === planta.season)) return { est, planta: null };
-  await avisarCrescimento(env, g, planta, estagioDe(cresc));
+  // Aviso é extra: erro de KV/carta nunca derruba regar/proteger/vista.
+  await avisarCrescimento(env, g, planta, estagioDe(cresc)).catch(err => console.warn('plantio: aviso falhou', String(err)));
   return { est, planta, membros, membro, cresc };
 }
 
@@ -209,15 +210,18 @@ export async function avisarCrescimento(env, g, planta, stage) {
   const kvs = kvOrThrow(env);
   const ultimo = await kvs.get(avisoKey(g.id));
   if (ultimo && ultimo.startsWith(`${planta.season}:`) && +ultimo.split(':')[1] >= stage) return;
-  await kvs.put(avisoKey(g.id), marca, { expirationTtl: PLANTIO_TTL });
-  const madura = stage === 4;
+  const COPY = {
+    1: ['A árvore do clã brotou', 'The clan tree sprouted', 'A árvore que vocês plantaram no Grove brotou. Obrigada por cuidarem dela. Venham ver! (Lilia)', 'The tree you planted in the Grove has sprouted. Thank you for caring for it. Come see! (Lilia)'],
+    2: ['A árvore do clã ganhou galhos', 'The clan tree grew branches', 'A árvore que vocês plantaram no Grove ganhou galhos. Obrigada por cuidarem dela. Venham ver! (Lilia)', 'The tree you planted in the Grove grew branches. Thank you for caring for it. Come see! (Lilia)'],
+    3: ['A árvore do clã está quase pronta', 'The clan tree is almost grown', 'A árvore que vocês plantaram no Grove está quase pronta. Obrigada por cuidarem dela. Venham ver! (Lilia)', 'The tree you planted in the Grove is almost grown. Thank you for caring for it. Come see! (Lilia)'],
+    4: ['A árvore do clã amadureceu', 'The clan tree is grown', 'A árvore que vocês plantaram no Grove amadureceu. Já dá para colher os frutos. Venham ver! (Lilia)', 'The tree you planted in the Grove is fully grown. Its fruit is ready to harvest. Come see! (Lilia)'],
+  }[stage];
   await Promise.all(g.members.map(m => enqueueMail(env, kvs, m, {
     mid: `grove:${g.id}:${marca}`, kind: 'guild-grove', npc: 'lilia', at: Date.now(), bits: 0, emblems: 0,
-    titlePt: madura ? 'A árvore do clã amadureceu' : 'A árvore do clã cresceu',
-    titleEn: madura ? 'The clan tree is grown' : 'The clan tree grew',
-    bodyPt: madura ? 'A árvore que vocês plantaram no Grove amadureceu. Já dá para colher os frutos. Venha ver!' : 'A árvore que vocês plantaram no Grove cresceu mais um pouco. Obrigada por cuidarem dela. Venha ver!',
-    bodyEn: madura ? 'The tree you planted in the Grove is fully grown. Its fruit is ready to harvest. Come see!' : 'The tree you planted in the Grove grew a little more. Thank you for caring for it. Come see!',
+    titlePt: COPY[0], titleEn: COPY[1], bodyPt: COPY[2], bodyEn: COPY[3],
   }).catch(() => false)));
+  // Marca DEPOIS do envio: falha total tenta de novo na próxima leitura; o `mid` evita repetir na caixa.
+  await kvs.put(avisoKey(g.id), marca, { expirationTtl: PLANTIO_TTL });
 }
 
 /** Rega 1x/dia/membro, só com a função 'water' do dia (`funcaoAtribuida`; cliente antigo sem `claSortear` também). `reason`: 'no-plant' | 'grown' | 'no-draw' | 'already-watered'. */

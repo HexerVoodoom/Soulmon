@@ -4982,7 +4982,7 @@ export default function App() {
 
   /* Aviso padrao de acao bloqueada (09/11/2026): o lugar tocavel do "pode ser obtido em" pede a navegacao por evento. */
   useEffect(() => {
-    const ir = (e: Event) => { const b = (e as CustomEvent<BuildingId>).detail; if (b) handleMaterialGoTo(b); };
+    const ir = (e: Event) => { const b = (e as CustomEvent<BuildingId>).detail; if (b) { setMailOpen(false); handleMaterialGoTo(b); } };
     window.addEventListener(GO_TO_BUILDING_EVENT, ir);
     return () => window.removeEventListener(GO_TO_BUILDING_EVENT, ir);
   }, [handleMaterialGoTo]);
