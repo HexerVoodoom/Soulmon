@@ -78,4 +78,9 @@ describe('convite para hábito criado pela pessoa', () => {
   it('nível 3 não convida', () => {
     expect(pickCatalogLevelInviteCandidate([act({ level: 3 })], { h1: rit(21) }, AGORA, undefined)).toBeNull();
   });
+
+  it('D-44: quantidade é item válido e aparece no histórico', () => {
+    const a = subirNivel({}, { atributos: ['quantidade'] }, AGORA);
+    expect(textoDoNivel({ level: 2, levelPassos: a.levelPassos }, false).itens).toEqual([{ atributo: 'quantidade', texto: 'amount increased', x: 1 }]);
+  });
 });

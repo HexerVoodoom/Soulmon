@@ -1,7 +1,7 @@
 import { useEffect, useId, useState, type ReactNode } from 'react';
 import { ModalSheet, Field, sm2Button, sm2Hint, sm2Label, sm2Text } from '../form/FormKit';
 import { catalogLevelDownCopy } from '../../utils/catalogLevel';
-import { OBS_MAX, limiteDeItens, type AtributoNivel, type ContagemAtributos } from '../../utils/habitoNivel';
+import { OBS_MAX, exemploObs, limiteDeItens, type AtributoNivel, type ContagemAtributos } from '../../utils/habitoNivel';
 import { ListaDeItens } from '../NivelItens';
 import type { CatalogItem } from '../../types/activityCatalog';
 import { tx } from '../../utils/i18n';
@@ -128,7 +128,7 @@ export function CatalogLevelInviteModal({
         <ListaDeItens nivel={proximo} marcados={marcados} anteriores={anteriores} isPt={isPt} onChange={setMarcados} />
         <label style={sm2Label} htmlFor="sm-nivel-obs">{tx('Observação (opcional)', 'Note (optional)')}</label>
         <Field id="sm-nivel-obs" type="text" autoComplete="off" maxLength={OBS_MAX} value={obs} onChange={e => setObs(e.target.value)}
-          placeholder={tx('Ex.: 15 min em vez de 10', 'E.g. 15 min instead of 10')} />
+          placeholder={exemploObs(marcados[marcados.length - 1], isPt)} />
       </div>
     </ModalSheet>
   );
