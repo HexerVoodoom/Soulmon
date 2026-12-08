@@ -108,11 +108,8 @@ export function moodSummary(
      registrados" devolve o que ela mesma marcou, e a 2ª oração é o limite 2
      dito em voz alta. O que sai é só a avaliação; a regra 3 do cabeçalho (o
      app DEVOLVE algo) continua valendo. */
-  if (avg <= 2) {
-    return isPt
-      ? 'Seus últimos dias foram registrados como pesados. O Soulmon guarda isso e não faz nada com isso.'
-      : 'Your last few days were logged as heavy. Soulmon keeps that and does nothing with it.';
-  }
+  // Dias pesados: sem frase (pedido do dono 08/12).
+  if (avg <= 2) return null;
   if (avg >= 4) {
     return isPt
       ? 'Seus últimos dias têm sido bons. Vale reparar no que anda funcionando.'
