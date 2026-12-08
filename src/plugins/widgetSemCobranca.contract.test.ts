@@ -83,10 +83,15 @@ describe('o widget não cobra', () => {
     expect(codigo).not.toMatch(/✨/);
   });
 
-  it('a escada é só EN e sem emoji (13.18, D-F3)', () => {
-    // As frases PT com emoji do fabricante eram o que o widget dizia até 20/09/2026.
-    expect(codigo).not.toMatch(/saudade|Quase lá|Continue assim|Dia perfeito|Um dia de cada vez/);
-    expect(codigo).toMatch(/"Complete day!"/);
+  it('widgets A e D falam com a voz do widget novo: strings.xml (PT+EN), sem placar (dono, 08/12/2026)', () => {
+    // A escada só-EN ("Almost there!", "Keep it up!") e o pool fixo do chat saíram:
+    // todo widget escolhe a frase em `adaptiveLine` (WidgetAdaptive.selectMessage).
+    expect(codigo).not.toMatch(/contextualMessage|CHAT_FIXED_PHRASES|buildChatPhrases/);
+    expect(codigo).not.toMatch(/Almost there|Keep it up|Complete day|saudade|Quase lá|Continue assim/);
+    expect(codigo).toMatch(/R\.id\.widget_message,\s*adaptiveLine\(context\)/);
+    expect(codigo).toMatch(/listOf\(adaptiveLine\(context\), context\.getString\(R\.string\.widget_line_support\)\)/);
+    // Nenhuma frase de pet em string literal no renderer: só via strings.xml.
+    expect(codigo).not.toMatch(/setTextViewText\([^)]*"[A-Z][a-z]+ [a-z]/);
   });
 });
 

@@ -41,7 +41,6 @@ object WidgetRenderer {
         val currentStage = prefs.getString("current_stage", "rookie") ?: "rookie"
         val completedTasks = prefs.getInt("completed_tasks", 0)
         val totalTasks = prefs.getInt("total_tasks", 0)
-        val hp = prefs.getInt("hp", 100)
         val eggType = prefs.getString("egg_type", "") ?: ""
         val branchType = prefs.getString("branch_type", "data") ?: "data"
         val vertical = layoutId == R.layout.widget_soulmon_vertical
@@ -78,13 +77,7 @@ object WidgetRenderer {
             }
             views.setTextViewText(
                 R.id.widget_message,
-                contextualMessage(
-                    completedTasks,
-                    totalTasks,
-                    hp,
-                    prefs.getBoolean("needs_intervention", false),
-                    if (prefs.contains("habit_steady")) prefs.getBoolean("habit_steady", false) else null,
-                ),
+                adaptiveLine(context),
             )
         }
         attachClick(context, views)
@@ -158,28 +151,6 @@ object WidgetRenderer {
         R.id.widget_phrase_4, R.id.widget_phrase_5
     )
 
-    /* ⚰️ "Don't forget about me today!" SAIU (PRINCÍPIOS §12, veto registrado no
-       STATUS): é a frase de culpa por excelência — o pet cobrando presença. Teto do pool
-       ~22 caracteres (§30 (c), copy com o `redator-ux`); o `ellipsize` do layout é só a rede. */
-    /* 22/09/2026 (QA rodada 2, `02-narrativa` §3): "You're my favorite partner!"
-       SAIU — L1 (pessoa como sujeito de "ser", no elogio) e `partner` é o termo
-       da franquia para o humano (bíblia §12 ⚠️). "Let's tackle our tasks
-       together?" (L2, criatura falando de tarefas como interface), "Together
-       we're stronger!" (slogan; "stronger" contradiz §5.8 — muda o corpo, não a
-       força), "I'm rooting for you!" (§13: não motiva) e "Ready to evolve
-       today?" (cutucada; o widget não sabe se a barra está cheia) saíram junto. */
-    private val CHAT_FIXED_PHRASES = listOf(
-        "Glad you're back!",
-        "Want company?",
-        "Same road, you and me.",
-        // "I missed you!" saiu em 22/09/2026 (QA rodada 1 §4.2, L11): a criatura
-        // nunca sente por causa da ausência da pessoa. Reação ao AGORA, não ao tempo.
-        "Here when you are.",
-        "You can always count on me!",
-        "Good to see you!",
-        "Side by side."
-    )
-
     // Widget D (chat, 180×40): criatura a 32 + nome + frases girando.
     fun renderChat(context: Context, mgr: AppWidgetManager, appWidgetId: Int, layoutId: Int) {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -187,46 +158,20 @@ object WidgetRenderer {
         val currentStage = prefs.getString("current_stage", "rookie") ?: "rookie"
         val eggType = prefs.getString("egg_type", "") ?: ""
         val branchType = prefs.getString("branch_type", "data") ?: "data"
-        val completed = prefs.getInt("completed_tasks", 0)
-        val total = prefs.getInt("total_tasks", 0)
-        val hp = prefs.getInt("hp", 100)
 
         val views = RemoteViews(context.packageName, layoutId)
         setSprite(context, views, resolveSprite(context, currentStage, eggType, branchType), 32)
         views.setTextViewText(R.id.widget_pet_name, petName)
         // Sem linha de contador no D (180×40 cabe duas linhas, não três — F1/V6, §30 (b)).
 
-        val phrases = buildChatPhrases(currentStage, completed, total, hp)
+        // Same voice as the new widgets (owner, 08/12/2026): the situational line, then the support line.
+        val phrases = listOf(adaptiveLine(context), context.getString(R.string.widget_line_support))
         for (i in CHAT_PHRASE_SLOTS.indices) {
             views.setTextViewText(CHAT_PHRASE_SLOTS[i], phrases[i % phrases.size])
         }
 
         attachClick(context, views)
         mgr.updateAppWidget(appWidgetId, views)
-    }
-
-    private fun buildChatPhrases(stage: String, completed: Int, total: Int, hp: Int): List<String> {
-        // Mesma régua da `contextualMessage`: o pet fala com a pessoa, não lê
-        // o placar dela. "N task(s) left, let's go!" saiu na auditoria de
-        // 06/09/2026 — contar o que falta, na tela inicial, é cobrança.
-        val contextual = mutableListOf<String>()
-        // HP baixo: "I miss you..." saiu em 22/09/2026 (L11 + L6 — ligava saudade ao
-        // placar de HP). "Quiet day. Me too." saiu no mesmo dia (QA R2): a frase
-        // era o exemplo permitido da L11, mas o GATILHO é HP baixo — o placar do
-        // dia em que a meta não foi cumprida — e ali vira atribuição ("quiet day"
-        // afirma como foi o dia da pessoa). A criatura fala de si (§13).
-        if (hp <= 20) contextual.add("Resting close to the ground today.")
-        // (o ramo "digiegg" saiu junto com os nomes da Bandai: a árvore nasce
-        //  em rookie desde `types/progression.ts`, não existe estágio de ovo)
-        when {
-            total == 0 -> contextual.add("Let's add a task?")
-            // "We crushed it today! ✨" saiu (D-F3 sem emoji; L12 nomeia o ato, não elogia a pessoa).
-            completed >= total -> contextual.add("That closed a stretch.")
-            else -> contextual.add("Whenever you're ready, I'm here.")
-        }
-        val result = (contextual + CHAT_FIXED_PHRASES.shuffled()).toMutableList()
-        while (result.size < CHAT_PHRASE_SLOTS.size) result.add(CHAT_FIXED_PHRASES.random())
-        return result.take(CHAT_PHRASE_SLOTS.size)
     }
 
     private val SCREEN_HEART_IDS = intArrayOf(
@@ -996,61 +941,4 @@ object WidgetRenderer {
      * `-1` é AUSÊNCIA de dado (app antigo, sem hábito) e cai no texto de
      * sempre — nunca em "0%".
      */
-    private fun contextualMessage(
-        completed: Int,
-        total: Int,
-        hp: Int,
-        needsIntervention: Boolean = false,
-        habitSteady: Boolean? = null,
-    ): String {
-        /*
-         * ⚠️ Esta função foi reescrita na auditoria de 06/09/2026, e o motivo
-         * precisa ficar aqui porque a tentação de reverter é grande.
-         *
-         * Ela dizia "⚠️ Cuide de mim!" com HP baixo e "📋 $completed de $total
-         * feitas" no fim da escada. As duas são COBRANÇA, e o widget é a
-         * superfície mais exposta do telefone — vista dezenas de vezes por dia,
-         * sem que a pessoa tenha decidido abrir nada. É o `Save your streak!`
-         * do Duolingo em tom baixo, e a spec do dossiê mandou REMOVER, não
-         * acrescentar.
-         *
-         * O caso do "N de M feitas" é o mais instrutivo: ele só aparece quando
-         * a razão é BAIXA, ou seja, exatamente no dia em que a pessoa menos
-         * conseguiu. O placar aparece para quem está perdendo.
-         *
-         * A régua da reescrita: nada que conte o que falta, nada que peça, e
-         * a voz é do PET falando com a pessoa — não do app lendo a própria UI.
-         */
-        // A escada é SÓ EM INGLÊS (REGISTRO 13.18 — o widget não tem idioma) e SEM
-        // emoji (D-F3: o RemoteViews não tem fonte de ícone e o emoji é do fabricante;
-        // no visor a frase lê sozinha). As 7 frases são a copy do canvas Fora do app
-        // (Escada.dc.html), sujeita ao `redator-ux` (V7/X5).
-        // HP baixo nunca é alarme: o HP representa o cuidado que a pessoa teve
-        // consigo mesma, e um ⚠️ ali converte culpa em vergonha. Também não é
-        // saudade da criatura ("I've been missing you" saiu em 22/09/2026, L11):
-        // a frase fica no presente, ao lado da pessoa.
-        // "Quiet day. Me too." saiu em 22/09/2026 (QA R2): frase certa, gatilho
-        // errado — no placar de HP ela afirma como foi o dia da pessoa.
-        if (hp <= 20) return "Resting close to the ground today."
-        // Quem faltou duas vezes seguidas precisa da porta pequena, não do placar.
-        if (needsIntervention) return "Today, just five minutes?"
-        if (total == 0) {
-            // Sem tarefa hoje, a FAIXA de constância ainda tem o que dizer —
-            // e ela é uma faixa, nunca o percentual (ver `habit_steady`).
-            // "You've been steady" saiu em 22/09/2026 (L1: pessoa como sujeito de
-            // verbo de ser, no elogio). O sujeito passa para o ritmo.
-            if (habitSteady == true) return "The rhythm held."
-            return "One day at a time"
-        }
-        val ratio = if (total > 0) completed.toDouble() / total else 0.0
-        return when {
-            // "Complete day", nunca "perfeito" (regra P5, 07/09): o dia completo é o
-            // combinado cumprido, não uma nota.
-            ratio >= 1.0 -> "Complete day!"
-            ratio >= 0.7 -> "Almost there!"
-            ratio >= 0.4 -> "Keep it up!"
-            // O degrau de baixo NÃO conta o que falta. Começar já é o passo.
-            else -> "You started — that already counts"
-        }
-    }
 }

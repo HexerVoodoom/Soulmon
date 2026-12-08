@@ -106,8 +106,8 @@ export function useCareSystem({
               ispt ? '🚽 Hora de limpar!' : '🚽 Bathroom time!',
               {
                 body: ispt
-                  ? 'Seu Soulmon fez cocô! Dê um banho para limpar. 🚿'
-                  : 'Your Soulmon pooped! Give it a shower to clean up. 🚿',
+                  ? 'Um banho resolve. 🚿'
+                  : 'A quick shower does it. 🚿',
                 tag: `poop-event-${index}`,
               },
             );
