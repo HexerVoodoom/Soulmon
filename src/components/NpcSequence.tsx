@@ -135,16 +135,16 @@ export function NpcSequence({ lines, language, onFinish, label, action, closeOnT
           style={{
             width: '100%', maxWidth: 520, boxSizing: 'border-box', minHeight: 112,
             padding: '12px 16px 14px',
-            background: 'rgba(15,42,41,.96)',
+            background: 'var(--sm2-balao-fundo, rgba(15,42,41,.96))',
             border: '2px solid var(--sm2-gold-fill)',
             borderRadius: 16,
             boxShadow: '0 8px 22px rgba(0,0,0,.5)',
-            color: '#E9F5F2',
+            color: 'var(--sm2-balao-ink, #E9F5F2)',
             font: '500 15px/1.4 var(--sm2-font-text)',
             position: 'relative', whiteSpace: 'pre-line',
           }}
         >
-          <b data-npc-name style={{ display: 'block', marginBottom: 4, fontSize: 12, letterSpacing: '0.06em', color: 'var(--sm2-gold-ink)' }}>
+          <b data-npc-name style={{ display: 'block', marginBottom: 4, fontSize: 12, letterSpacing: '0.06em', color: 'var(--sm2-balao-nome, var(--sm2-gold-ink))' }}>
             {line.speaker}
           </b>
           <TypewriterText key={`${i}|${line.text}`} text={line.text} />

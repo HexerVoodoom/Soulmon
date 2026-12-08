@@ -2462,6 +2462,7 @@ select:focus-visible {
 :root[data-home-skin="noite-estrelada"] { --sm2-viewport-accent: #F2C75C; --sm2-home-skin-bg: #10143a; }
 :root[data-home-skin="minimal"] { --sm2-viewport-accent: #3FD6C6; --sm2-home-skin-bg: #0b1514; }
 :root[data-home-skin] .sm2-home-bg { background-color: var(--sm2-home-skin-bg); }
+:root[data-home-skin] { --sm2-check-fill: var(--hs-accent, var(--sm2-gold-fill)); } /* checkbox da Home na tinta da skin (D-73) */
 :root[data-home-skin] .sm2-home-bg::after { opacity: 0; }
 /* TEMA CLARO (dono, 01/12/2026): a página é lisa e opaca, sem a textura de circuito. */
 [data-theme="light"] :is(.sm2-home-bg, .sm-pet-sticky) { background-color: var(--sm2-home-marfim); }
@@ -7800,6 +7801,27 @@ html:not([data-ui="minimal"]) .sm2-moldura-card__base { bottom: 0; height: calc(
   font-variant-numeric: lining-nums tabular-nums;
   color: var(--sm2-viewport-ink);
 }
+/* TEMA CLARO (D-tema-claro, 07/12/2026): barrinha de moedas clara e balões de fala brancos com tinta escura (AA).
+   Só no `html` claro: folhas e visor forçam `data-theme="dark"` no miolo, então o escopo é a raiz. O escuro não muda (os balões caem no fallback do `var()`). */
+html[data-theme="light"] {
+  --sm2-balao-fundo: #FFFFFF;
+  --sm2-balao-ink: #0E2422; /* 15,9:1 sobre branco */
+  --sm2-balao-nome: #8A5A2B; /* 5,9:1 sobre branco */
+  --sm2-balao-linha: #DCE9E6;
+}
+html[data-theme="light"] .sm2-topbar {
+  --sm2-topbar-fundo: #F1F7F5;
+  --sm2-viewport-ink: #0E2422;
+  background-image: linear-gradient(var(--sm2-topbar-fundo), var(--sm2-topbar-fundo));
+  filter: drop-shadow(0 2px 4px rgba(14, 36, 34, 0.18));
+}
+html[data-theme="light"] .sm2-topbar__in {
+  border-image: none;
+  border: 1px solid #C68642;
+  border-radius: 10px;
+  padding: 0 calc(var(--sm2-topbar-cap) - 1px);
+  background: #FFFFFF;
+}
 /* SUGESTÃO DE LIMITE DE HÁBITOS (`HabitOverRecommendedPopup.tsx`, 24/11/2026): texto + 2 botões no mesmo bottom sheet do escolhedor; só tokens. */
 .sm2-escolhedor__txt { margin: 0; text-align: center; color: var(--sm2-ink); font-family: var(--sm2-font-text); font-size: var(--sm2-text-md); line-height: 1.45; overflow-wrap: anywhere; }
 .sm2-escolhedor__txt ~ .sm2-escolhedor__op { padding-block: var(--sm2-space-2); line-height: 1.25; }
@@ -8129,6 +8151,7 @@ html:not([data-ui="minimal"]) .sm2-moldura-modal--correio .sm2-area-back[data-ba
 /* Centro de Evolução (P5): menu de 2 botões dentro da folha do prédio; nome da forma com o cadeado à direita; o desfazer do traço centrado sob a árvore. */
 .sm2-lab-choice { display: grid; gap: var(--sm2-space-2); padding-block: var(--sm2-space-2); }
 .sm2-lab-choice > button { inline-size: 100%; }
+.sm2-soul-link-card { display: grid; gap: var(--sm2-space-2); padding: var(--sm2-space-3); margin-block-end: var(--sm2-space-3); border: 1px solid var(--sm2-primary-ink); border-radius: var(--sm2-radius-lg); }
 .sm2-evo-namerow { flex-wrap: wrap; gap: var(--sm2-space-2); position: relative; inline-size: 100%; display: flex; align-items: center; justify-content: center; padding-inline: 48px; box-sizing: border-box; }
 .sm2-evo-lock { position: absolute; inset-inline-end: 0; inset-block-start: 50%; transform: translateY(-50%); min-inline-size: 44px; min-block-size: 44px; display: inline-flex; align-items: center; justify-content: center; padding: 0; border: 0; background: none; box-shadow: none; color: var(--sm2-ink-muted, var(--sm2-ink)); cursor: pointer; }
 .sm2-evo-lock[aria-pressed="true"] { color: var(--sm2-primary-ink); }

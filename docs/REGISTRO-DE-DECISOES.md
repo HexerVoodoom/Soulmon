@@ -7532,3 +7532,13 @@ Frase do resultado (sem o nome do rival na vitória) e "Recompensa: {n} de seiva
 
 **§P6-SONHO-BALEIA, proibição (07/12/2026, P6):** baleia e peixe entraram na lista de proibidos das cenas de sonho; a whale-sky seria refeita sem baleia (mar de nuvens com sanfona). Lanterna só na lantern-river.
 **§P6-SONHO-BALEIA, reversão (07/12/2026, dono):** o dono quer a baleia de volta. Baleia e peixe saem dos proibidos e a whale-sky segue com a v3 (com baleia; critic aprovou, peixe-pipa no topo é fixável). Lanterna fica tolerada fora da lantern-river quando é o tema da cena (ex.: firefly-jar). A entrada anterior fica como registro. **Alternativa que perdeu:** whale-sky v6 sem baleia. **Rollback:** voltar a cena v6 de `E:\Soulmon-assets\sonho\cena-whale-sky-v6.webp`.
+
+## §D73-SKIN-LAYOUT — Skin da Home pode mudar o layout (07/12/2026, dono)
+- **Decisão:** uma skin da Home pode reposicionar elementos, não só pintar. A primeira a usar isso é a Rosa, que segue a referência `E:\Soulmon-assets\skins-home\gratis\gratis-rosa-fofinha.png`: medidores e cuidados ficam fora da cena, a cena mostra a cerejeira, a missão do dia vira pílula e as abas ganham laço e coração.
+- **Alternativa que perdeu:** a skin só pinta (spec de 02/12). Assim a Rosa não chegava perto da referência.
+- **Limites:** nenhuma função some, alvo de toque continua com no mínimo 44 px, a regra fica escopada no id da skin e a Padrão continua idêntica (teste `src/utils/homeSkinRosaLayout.contract.test.ts`).
+- **O que falsifica:** se jogadores se perderem na Home com outra skin (por exemplo, não acharem os medidores), voltar à regra de só pintar.
+- **D-73c (07/12/2026, dono pediu loop com a squad de design):** a Rosa passou a desenhar as molduras em CSS (placa-pílula com laço, botões pêssego, cena de 172 px com borda rosa, painel por seção com aba em pílula, chat em pílula) e ganhou fundo com nuvens e corações e a nuvem com carinha (procedurais, `E:\Soulmon-assets\skins-home\rosa\`). Seis rodadas do `alpha-design-critic` contra a referência; da 3ª em diante, "bem próximo, sem fatal". As peças pintadas antigas da Rosa ficam no disco porque o gerador ainda as referencia, mas a Rosa não as usa.
+
+
+- **D-71 (08/12/2026, dono):** os pontos de Poder/Harmonia/Benevolência de um prato do Restaurante são a SOMA dos pontos das comidas que o compõem (× quantidade), aplicados ao comer (`dishItems.ts › dishPoints`). **Alternativa que perdeu:** prato sem pontos (só fome + efeito). **O que falsifica:** se cozinhar virar o jeito dominante de subir atributo (mais rápido que comer as comidas soltas), rever. Decisão em aberto anotada: prato não dá XP de Vínculo (comer comida solta dá).

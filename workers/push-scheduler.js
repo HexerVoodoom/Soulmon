@@ -22,7 +22,7 @@
 import { sendWebPush } from './webpush.js';
 import { isAllowedPushEndpoint } from '../functions/api/_pushTargets.js';
 import { getFcmAccessToken, sendFcmPush } from './fcm.js';
-import { pushCopy, mealInviteCopy, mealPushKind, sleepReminderCopy, poopPushCopy } from '../functions/api/_pushCopy.js';
+import { pushCopy, mealInviteCopy, mealPushKind, sleepReminderCopy, diaAtipicoCopy, poopPushCopy } from '../functions/api/_pushCopy.js';
 import {
   MEAL_KEYS, MEAL_TICK_CRON, MEAL_STEP_MIN, mealAtTick, localMinutes, inRestArc, tickOf,
 } from '../functions/api/_mealRhythm.js';
@@ -178,7 +178,7 @@ export function sleepNotifFor(sub, date) {
   if (tickOf(localMinutes(date, sleep.tz)) !== tickAlvo) return null;
   if (ageDaysOf(sub, date) === 0) return null;
   if (suprimidoHoje(sub, 'sleep', date, sleep.tz)) return null;
-  return sleepReminderCopy(sub.petName, sub.language);
+  return (sleep.a === dayKeyLocal(date, sleep.tz) ? diaAtipicoCopy : sleepReminderCopy)(sub.petName, sub.language);
 }
 
 /** A passada do cron é de 30 min (`MEAL_STEP_MIN`). */

@@ -60,7 +60,7 @@ describe('CatalogLevelInviteModal — direction=up (SPEC-v5 PR2)', () => {
     renderWithCss(<CatalogLevelInviteModal isOpen direction="up" itemName="Caminhar" language="pt-BR" onAccept={onAccept} onDecline={vi.fn()} />);
     fireEvent.click(screen.getByRole('button', { name: 'Subir para LV2' }));
     expect(onAccept).not.toHaveBeenCalled();
-    expect(screen.getAllByRole('checkbox')).toHaveLength(3);
+    expect(screen.getAllByRole('checkbox')).toHaveLength(4);
     expect(document.querySelector('[data-nivel-limite]')!.textContent).toBe('Escolha 1 coisa para manter');
     const subir = screen.getByRole('button', { name: 'Subir para LV2' });
     expect(subir.getAttribute('aria-disabled')).toBe('true');
@@ -85,6 +85,22 @@ describe('CatalogLevelInviteModal — direction=up (SPEC-v5 PR2)', () => {
     expect((screen.getByLabelText(/Aumentar a duração/) as HTMLInputElement).disabled).toBe(true);
     fireEvent.click(screen.getByRole('button', { name: 'Subir para LV3' }));
     expect(onAccept).toHaveBeenCalledWith({ atributos: ['intensidade', 'frequencia'], obs: '' });
+  });
+
+  it('D-44/D-45: 4ª opção "quantidade" salva, e o exemplo da observação segue a opção marcada', () => {
+    const onAccept = vi.fn();
+    renderWithCss(<CatalogLevelInviteModal isOpen direction="up" itemName="Ler" language="pt-BR" onAccept={onAccept} onDecline={vi.fn()} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Subir para LV2' }));
+    const obs = () => (screen.getByLabelText(/Observação/) as HTMLInputElement).placeholder;
+    const casos: [RegExp, string][] = [
+      [/Aumentar a intensidade/, 'Ex.: corrida em vez de caminhada'],
+      [/Aumentar a frequência/, 'Ex.: 5 dias por semana em vez de 3'],
+      [/Aumentar a duração/, 'Ex.: 15 min em vez de 10'],
+      [/Aumentar a quantidade/, 'Ex.: 20 páginas em vez de 10'],
+    ];
+    for (const [rotulo, ex] of casos) { fireEvent.click(screen.getByLabelText(rotulo)); expect(obs()).toBe(ex); }
+    fireEvent.click(screen.getByRole('button', { name: 'Subir para LV2' }));
+    expect(onAccept).toHaveBeenCalledWith({ atributos: ['quantidade'], obs: '' });
   });
 
   it('hábito do catálogo: mostra Hoje/Novo e aceita em UM toque, sem escolha de atributo', () => {

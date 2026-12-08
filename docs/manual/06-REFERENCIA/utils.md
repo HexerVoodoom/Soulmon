@@ -4066,6 +4066,9 @@ Dono do REGISTRO §209 (31/10/2026): `resetAlignmentPoints` (zera `powerPoints`/
 **Régua:** `src/assets/arteDono20261004.contract.test.ts` (arte 1:1, canvas, abertura vazia), `src/utils/frames.test.ts` (catálogo, cosmética, sanitização, paridade de formato/teto com `functions/api/save.js`), `functions/api/save.frames.test.js`.
 **Save:** `GameState.ownedFrames?: string[]` (`?? []`) e `GameState.equippedFrame?: string | null` (`?? null`) — ver 07-DADOS-E-SAVE.
 
+### `src/utils/catalogoRemoto.ts`
+**Dono de:** o catálogo remoto (D-48): lê `/catalogo-remoto/manifest.json` (skins da Home GRÁTIS e cenários) e `/widget-frames/manifest.json` (molduras `free` novas), valida (só dados: nomes, `#rrggbb`, preço, arquivo `<nome>.<sha8>.<ext>`; host na allowlist), guarda o último válido no aparelho e injeta nos catálogos embutidos (`injetarHomeSkins`, `injetarCenariosNovos`, `injetarCatalogosNovos`, `injetarMoldurasWidgetGratis`); id existente fica com o embutido. **Chamado por:** `main.tsx` (`aplicarCatalogoDoCache` antes do 1º render, `atualizarCatalogoRemoto` em paralelo). **Régua:** `catalogoRemoto.test.ts`. Publicação: `08-INTEGRACOES-E-DEPLOY.md` §3.5b.
+
 ### `src/utils/homeSkinCarga.ts`
 **Dono de:** a carga SOB DEMANDA do CSS de uma skin da Home (`carregarHomeSkin(id)` → `Promise<boolean>`): `import.meta.glob` preguiçoso de `src/skins/home/<id>.css` (gerado por `scripts/gerar-skins-home.mjs`: só variáveis `--hs-*` das peças e a paleta); só a skin ativa baixa e fica fora do JS de entrada (§380). Falha ou id desconhecido = `false`: o `App.tsx` não liga `data-home-skin` e a Home segue como estava. **Chamado por:** `App.tsx`. **Régua:** `homeSkinCarga.test.ts` (CSS gerado, variáveis, arquivos existentes, ícone embutido só na Cobre).
 
@@ -4716,7 +4719,7 @@ O CORPO da reconciliação, fora do chunk de entrada (orçamento de bytes): `rec
 **Chamado por:** `src/components/mente/ZipGame.tsx`
 
 ### `src/utils/mente/redil.ts`
-**Dono de:** a regra pura do Redil (id `redil`, EN "Pen"; Dolly do BrainGymmer reescrito com Soulmon selvagem, `docs/SPEC-S38B-DUNGEON-BOSS-E-MINIGAME-REDE.md`): campo hexagonal odd-r de 6 vizinhos, 1 bloqueio por turno, o selvagem anda 1 casa por BFS até a borda (empate sorteado), água atravessável e não bloqueável, obstáculos fixos, captura por isolamento, escape ao pisar na borda; tudo por `rng`.
+**Dono de:** a regra pura do Redil (id `redil`, EN "Pen"; Dolly do BrainGymmer reescrito com Soulmon selvagem, `docs/SPEC-S38B-DUNGEON-BOSS-E-MINIGAME-REDE.md`): campo hexagonal odd-r de 6 vizinhos, 1 bloqueio por turno, o selvagem anda 1 casa por BFS até a borda (empate sorteado), água (casa escura) não entra nem é bloqueável (D-68), obstáculos fixos, captura por isolamento, escape ao pisar na borda; tudo por `rng`.
 **Exports:** `REDIL_BITS_PER_CAPTURE = 2`, `REDIL_MAX_BITS = 20`, `redilBits`, `neighbors`, `isBorder`, `wildStep`, `canBlock`, `playTurn`, `redilForLevel`, `RedilBoard`, `RedilCell`, `RedilStatus`.
 **Chamado por:** `src/components/mente/RedilGame.tsx`, `src/components/play/PlaySheets.tsx`
 
@@ -5082,6 +5085,8 @@ Dono da regra "OU ampulheta OU relógio" das criaturas de tempo (§324): `umMoti
 
 ### `src/utils/dishItems.ts`
 **Dono de:** o prato como item da pastinha (16/11/2026, REGISTRO §455): `DISH_PREFIX` (`dish:`), `dishKey`, `isDishKey`, `dishIdOfKey`, `DISH_SPECIAL_ITEMS` (uma entrada de `SPECIAL_ITEMS` por prato, kind `dish`; a arte vem de `itemArt.ts`) e `serveDish` (enche a fome e aplica o efeito do prato; chamada por `applySpecialItem`). Cozinhar só põe o prato aqui (`restaurant.ts › applyCook`); a Feira também guarda aqui (§465).
+
+`dishPoints(d)` (D-71, 08/12/2026): soma dos pontos Poder/Harmonia/Benevolência das comidas do prato; aplicada em `specialItemUse.ts` no ramo `dish`.
 
 ### `src/utils/duelInvites.ts`
 **Dono de:** o convite de Duelo, a "ficha" da Arena livre (16/11/2026, REGISTRO §458): `DUEL_INVITE_MAX` (7), `DUEL_INVITE_INITIAL`, `DUEL_INVITE_PER_ENERGY` (5; `..._PAID` = 7 na conta paga), `DUEL_INVITE_ENERGY_COST`, `DUEL_INVITE_MIN_GAP_MS`, `sanitizeDuelInvites`, `duelInviteCount`, `duelInvitesPerEnergy`, `duelInviteExchangeRefusal`, `exchangeDuelInvites` (1 energia por convites), `spendDuelInvite` (ao começar a run). Espelho no servidor: `functions/api/_duelInvites.js`. **Régua:** `duelInvites*.test.ts` e `duelInvites.parity.test.js`.

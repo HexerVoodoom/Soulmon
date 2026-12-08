@@ -638,7 +638,8 @@ Uma entrada por módulo não-teste de `src/components` (91 módulos, `find src/c
 **Régua:** `src/components/home/Mochila.render.test.tsx`, `Mochila.filesModal.render.test.tsx` (moldura, disquete com `.exe` e ×N, selecionado, vazio, slots, a11y das abas).
 
 ### `src/components/home/FeedBubble.tsx`
-**Papel:** balão do pet ao comer — mostra a COMIDA dada em 3 estágios (~350 ms cada) e some; sem arte dos estágios mostra só um coração (`ITEM_ART['💗']`), nunca as mãozinhas. Movimento reduzido: estágio 1 e some.
+
+**Papel:** balão do pet ao comer — mostra a COMIDA dada em 3 estágios (~350 ms cada) e some; sem arte dos estágios: prato do Restaurante (`dish:<id>`) mostra a arte do prato (`ITEM_ART`, `data-stage="item"`, D-70 08/12/2026); comida comum mostra só um coração (`ITEM_ART['💗']`), nunca as mãozinhas. Movimento reduzido: estágio 1 e some.
 **Props:** `emoji`, `runKey`, `reducedMotion`, `position`, `onDone`.
 **Estado/efeitos relevantes:** `stage` + timers por `runKey`.
 **Usado por:** `CompanionHUD.tsx` (disparado por `feedAnim`).
@@ -1460,7 +1461,7 @@ Os itens e o "x2" vêm de `NivelItens.tsx` (`ListaDeItens`, `ItensDoNivel`).
 
 ### `src/components/onboarding/mergulho/Mergulho.tsx`
 
-A passagem do fim das perguntas para a cena do cristal (`PRONTO_STEP` do Início BB, montada por baixo): vídeo inline com poster (som só se o app permitir e o navegador aceitar) → um flash turquesa claro (`FLASH_SOBE_MS`, depois `FLASH_DESCE_MS`) → `onFim`. A arte da oferta tem ponto único em `SOUL_LINK_ARTE` (`SoulmonOnboarding.tsx`, `public/img/soul-link.png`, reserva = cristal apagado). `MERGULHO_ARQUIVO` é o único ponto do arquivo (`public/video/onboarding-mergulho.mp4` e `.webp`, ainda não entregues). "Pular" sublinhado no canto superior direito. Movimento reduzido ou offline = só o flash; erro, autoplay recusado, `MERGULHO_ESPERA_MS` sem tocar ou `MERGULHO_TETO_MS` = flash. **Régua:** `src/components/SoulmonOnboarding.inicioBB.render.test.tsx`.
+A passagem do fim das perguntas para a cena do cristal (`PRONTO_STEP` do Início BB, montada por baixo): vídeo inline com poster (som só se o app permitir e o navegador aceitar) → um flash turquesa claro (`FLASH_SOBE_MS`, depois `FLASH_DESCE_MS`) → `onFim`. A arte da oferta tem ponto único em `SOUL_LINK_ARTE` (`SoulLinkCard.tsx`, `public/img/soul-link.png`, reserva = cristal apagado). `MERGULHO_ARQUIVO` é o único ponto do arquivo (`public/video/onboarding-mergulho.mp4` e `.webp`, ainda não entregues). "Pular" sublinhado no canto superior direito. Movimento reduzido ou offline = só o flash; erro, autoplay recusado, `MERGULHO_ESPERA_MS` sem tocar ou `MERGULHO_TETO_MS` = flash. **Régua:** `src/components/SoulmonOnboarding.inicioBB.render.test.tsx`.
 
 ### `src/components/OnboardingOvo.tsx`
 **Dono de:** a tela do OVO-CRISTAL do onboarding (REGISTRO §81, 15/10/2026; cena refeita em 03/11/2026, revisão visual P1+P2 aprovada pelo dono), o fim do ritual de perguntas: a cena pintada (`CRIACAO_ART.bg`) com o cristal ASSENTADO no altar e o halo de runas respirando; o cristal é a folha `CRIACAO_ART.crack` em 3 níveis (`nivelDaRachadura`: 0, 1 a partir de 2 toques, 2 com 5 toques ou comprado); cada toque balança e solta as lascas (`fxTouch`, substitui a palavra "crack"); antes do 1º toque um pulso convida. `data-ovo-arte` segue `dormant` → `forming` (3º toque). Com `OVO_TOQUES_PARA_BOTOES` (5) toques mostra "Conhecer o seu Soulmon" (o ÚNICO primário — a compra fica visível ANTES do "Chocar", decisão do dono) e "Me empreste um Soulmon guia" (link discreto sublinhado, alvo 44); com `comprado` mostra só "Chocar". Também a luz do "Chocar" (`LuzBranca`, nome mantido: agora turquesa `LUZ_COR` + estrela `CRIACAO_ART.hatchLight`, disco que expande do meio e fade out) e o relógio dela (`useLuzDeChocar`). A espera `GENERATING` do `SoulmonOnboarding` mostra `CRIACAO_ART.crystalOpen` (o cristal já aberto).
@@ -1568,6 +1569,13 @@ A passagem do fim das perguntas para a cena do cristal (`PRONTO_STEP` do Início
 
 ### `src/components/UiSkinRow.tsx` (24/11/2026)
 **Dono de:** a linha "Interface" (Padrão com arte / Minimalista) de Configurações › Aparência. **Props:** `language`, `enabled?` (padrão `UI_SKIN_OPTION_ENABLED`; desligada não renderiza nem lê o contexto). **Chamado por:** `src/components/SettingsPage.tsx`. **Régua:** `src/components/UiSkinRow.render.test.tsx`.
+
+### `src/components/SoulLinkCard.tsx`
+**Dono de:** o card grande do Soul Link (D-30), primeira coisa do "Ver evolução" da Vesca para conta `demo` (não paga).
+**Exports:** `SOUL_LINK_ARTE` (ponto único da arte, `public/img/soul-link.png`, reserva = cristal apagado) · `SoulLinkCard({ isPt, onUnlocked, onFallback })`.
+**Estado/efeitos relevantes:** `useState` (`busy`, `message`); compra direto pela Play (`purchase(FULL_UNLOCK_SKU)`, mesmo SKU do `UnlockAccountModal`); fora do Android chama `onFallback` (abre o modal de desbloqueio); some com a loja fechada (`useStoreOpen`).
+**Chamado por:** `src/components/nav/AreaView.tsx` (só fora da DEMO LOCAL: `!props.demo`, e fora da loja desktop).
+**Régua:** `src/components/SoulLinkCard.render.test.tsx`.
 
 ### `src/components/UnlockAccountModal.tsx`
 **Dono de:** o desbloqueio completo DENTRO do jogo (não só na tela inicial) — o modal de compra e o convite discreto `UnlockNudge`.

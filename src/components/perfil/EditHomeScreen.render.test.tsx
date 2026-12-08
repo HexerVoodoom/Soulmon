@@ -141,20 +141,20 @@ describe('Editar Home', () => {
     expect(slides[0]).toBe('padrao');
     expect(slides).toHaveLength(HOME_SKINS_VISIVEIS.length); // o carrossel segue o catálogo visível, não um número fixo
     expect(slides).not.toContain('origami'); // reservada para evento: fora do carrossel
-    expect(document.querySelector('[data-skin-bloqueada="floresta"]')?.textContent).toBe('lock'); // bloqueada: só imagem e cadeado (a ligatura do ícone), sem texto
+    expect(slides).toEqual(['padrao', 'rosa']); // D-73: só as liberadas
     expect(document.querySelector('[data-skin-nome]')?.textContent).toBe('Padrão'); // só o nome, embaixo
-    expect(document.querySelector('[data-edit-skin-option="floresta"]')).toBeNull(); // bloqueada não se escolhe
     expect(document.querySelector('[data-skin-em-uso]')).not.toBeNull(); // a Padrão é a escolhida
-    fireEvent.click(document.querySelector('[data-edit-skin-option="minimal"]')!);
+    fireEvent.click(document.querySelector('[data-edit-skin-option="rosa"]')!);
     expect(onSave).not.toHaveBeenCalled();
     fireEvent.click(document.querySelector('[data-edit-home-save]')!);
-    expect(onSave).toHaveBeenCalledWith(expect.anything(), BG, 'minimal');
+    expect(onSave).toHaveBeenCalledWith(expect.anything(), BG, 'rosa');
   });
   it('carrossel: setas andam e a Padrão salva como null', () => {
-    const { onSave } = setup({ homeSkins: { owned: ['padrao', 'rosa', 'minimal'], equipped: 'minimal' } });
+    const { onSave } = setup({ homeSkins: { owned: ['padrao', 'rosa'], equipped: 'rosa' } });
     expect(document.querySelector('[data-edit-home-save]')).toHaveProperty('disabled', true); // nada mudou
-    fireEvent.click(document.querySelector('[data-skin-seta="prox"]')!);
-    expect(document.querySelector('[data-skin-seta="ant"]')).toHaveProperty('disabled', false);
+    expect(document.querySelector('[data-skin-seta="prox"]')).toHaveProperty('disabled', true); // abre na Rosa, a última
+    fireEvent.click(document.querySelector('[data-skin-seta="ant"]')!);
+    expect(document.querySelector('[data-skin-nome]')?.textContent).toBe('Padrão');
     fireEvent.click(document.querySelector('[data-edit-skin-option="padrao"]')!);
     fireEvent.click(document.querySelector('[data-edit-home-save]')!);
     expect(onSave).toHaveBeenCalledWith(expect.anything(), BG, null);

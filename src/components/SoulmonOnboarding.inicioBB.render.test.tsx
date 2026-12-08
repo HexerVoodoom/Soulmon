@@ -86,6 +86,7 @@ describe('Início BB — o fim do onboarding', () => {
       'This is the only chance to see an exclusive baby form: it is only drawn now, at birth.');
     expect(document.querySelector('[data-soul-link-depois]')?.textContent).toContain('Soulmon from the nursery');
     expect(document.querySelector('[data-soul-link-termos]')?.textContent).toMatch(/(BRL|US\$) .*one-time purchase/);
+    expect(document.body.textContent).not.toMatch(/never makes your creature stronger/i); // D-43
     expect(btn(/^Buy the Soul Link — (BRL|US\$)/)).toBeTruthy();
     expect(btn('Not now')).toBeTruthy();
     expect(document.querySelector('[data-ovo]')).toBeNull();
@@ -99,6 +100,7 @@ describe('Início BB — o fim do onboarding', () => {
     expect(document.querySelector('[data-inicio-bb-aviso]')?.textContent).toBe(
       'Esta é a única oportunidade de ver uma forma bebê exclusiva: ela só é desenhada agora, no nascimento.');
     expect(document.querySelector('[data-soul-link-termos]')?.textContent).toMatch(/R\$ .*compra única/);
+    expect(document.body.textContent).not.toMatch(/nunca deixa sua criatura mais forte/); // D-43
     expect(btn(/^Comprar o Soul Link — R\$/)).toBeTruthy();
     expect(btn('Agora não')).toBeTruthy();
   });

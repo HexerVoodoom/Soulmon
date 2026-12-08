@@ -128,7 +128,7 @@ import { buyGlitchtama, glitchtamaBuyRefusal, glitchtamaBuysLeft, type Glitchtam
 import { markAccepted, markAsked, parsePlayReview, shouldAskReview, REVIEW_MIN_VISIBLE_MS } from './utils/playReview';
 import { stageLevelIndex as playReviewLevelIndex } from './utils/evolutionForecast';
 import { SoulmonReview } from './plugins/SoulmonReviewPlugin';
-import { PlayReviewModal } from './components/PlayReviewModal';
+const PlayReviewModal = lazy(() => import('./components/PlayReviewModal').then(m => ({ default: m.PlayReviewModal })));
 import { AppUpdateGate } from './components/AppUpdateGate';
 import { buildEvoRecap, parseEvoRecapSnapshot, serializeEvoRecapSnapshot, type EvoRecap } from './utils/evoRecap';
 import { parseRitualOpen, serializeRitualOpen } from './utils/atividadesLista';
@@ -273,7 +273,7 @@ import { startGuildMission, isMissionAway, msUntilReturn } from './utils/guildMi
 import { dreamOfNight, dreamSceneSeed } from './utils/dreamScene';
 import { recordedOutcome, recordOutcome, sleepOutcome, outcomeSeed, goalFraction } from './utils/sleepOutcome';
 import { soulmonBusyKind, scheduledSleepDue, type BusyKind } from './utils/sleepBusy';
-import { SleepBusyPrompt } from './components/SleepBusyPrompt';
+const SleepBusyPrompt = lazy(() => import('./components/SleepBusyPrompt').then(m => ({ default: m.SleepBusyPrompt })));
 import { recordFeiraDesafio, feiraDesafioStatus, readFeiraDesafio } from './utils/feiraDesafio';
 import { recordFeiraVolta, markFeiraVoltaSeen, readFeiraVolta, feiraVoltaPendente } from './utils/feiraVolta';
 import { scheduleFeiraVolta, cancelFeiraVolta } from './utils/feiraNotificacao';
@@ -302,8 +302,8 @@ import { snapshotCompletion, undoCompletion, UNDO_WINDOW_MS } from './utils/comp
 import { uncompleteTask, uncompleteBlock, uncompleteBlockText } from './utils/taskUncomplete';
 import { markTaskChecked, grantReliefFood, countHauntedMission, settleTaskCompletion } from './utils/taskCompletionPay';
 import { applyHabitCompletion, withHabitCompletion, ACTIVITY_LOG_CAP, valorDoCheck } from './utils/habitCompletionPay';
-import { ValorFeitoModal } from './components/ValorFeitoModal';
-import { DiaAtipicoModal } from './components/DiaAtipicoModal';
+const ValorFeitoModal = lazy(() => import('./components/ValorFeitoModal').then(m => ({ default: m.ValorFeitoModal })));
+const DiaAtipicoModal = lazy(() => import('./components/DiaAtipicoModal').then(m => ({ default: m.DiaAtipicoModal })));
 import { deveOferecerDiaAtipico, registrarDiaAtipico, usosNaSemana, DIA_ATIPICO_POR_SEMANA } from './utils/diaAtipico';
 import type { MetaNivel } from './types/activityCatalog';
 import { registrarDiaComTarefa, concederTodosFundador, fundadorPendentes, marcarFundadorAvisados } from './utils/fundador';
@@ -662,6 +662,9 @@ import { WakeToEnterProvider } from './components/WakeToEnter';
 import { CreateChoicePopup } from './components/CreateChoicePopup';
 import { HabitOverRecommendedPopup } from './components/HabitOverRecommendedPopup';
 import { formatarData, localeAtivo } from './utils/formato';
+import { useTheme } from './contexts/ThemeContext';
+import { useUiSkin } from './contexts/UiSkinContext';
+import { aoEquiparHomeSkin } from './utils/uiSkin';
 const EvoBanner = lazy(() => import('./components/EvoBanner'));
 const getGuildWarReplay = (...a: Parameters<typeof import('./utils/community').getGuildWarReplay>) => import('./utils/community').then(m => m.getGuildWarReplay(...a));
 const fetchEvoFeed = () => import('./utils/community').then(m => m.getEvoFeed());
@@ -5735,6 +5738,9 @@ export default function App() {
   }, []);
 
   /** SKINS DA HOME (§P5-SKIN-HOME, `utils/homeSkin.ts`): cosmética; compra em Bits na Panora e equipar. Interruptor `HOME_SKINS_ATIVAS`. */
+  const { setMode: setThemeMode } = useTheme();
+  const { setSkin: setUiSkin } = useUiSkin();
+  const padraoDaSkin = useCallback((id: string | null) => aoEquiparHomeSkin(gameStateRef.current.equippedHomeSkin ?? null, id, (ui, tema) => { setUiSkin(ui); setThemeMode(tema); }), [setUiSkin, setThemeMode]);
   const handleHomeSkinBuy = useCallback((id: string): boolean => {
     if (isDemoMode(gameState)) { refuseDemo(); return false; }
     if (homeSkinBuyRefusal(gameState, id)) return false;
@@ -5742,9 +5748,10 @@ export default function App() {
       const { state: comprado, refused } = applyHomeSkinBuy(prev, id);
       return refused ? comprado : applyHomeSkinEquip(bumpDailyIn(comprado, 'compra'), id);
     });
+    padraoDaSkin(id); // a recusa já saiu acima (`homeSkinBuyRefusal`); o updater roda depois, não dá para ler dele
     return true;
-  }, [gameState, refuseDemo, setGameState]);
-  const handleHomeSkinEquip = useCallback((id: string | null) => setGameState(prev => applyHomeSkinEquip(prev, id)), [setGameState]);
+  }, [gameState, refuseDemo, setGameState, padraoDaSkin]);
+  const handleHomeSkinEquip = useCallback((id: string | null) => { setGameState(prev => applyHomeSkinEquip(prev, id)); padraoDaSkin(id); }, [setGameState, padraoDaSkin]);
   const skinDaHome = homeSkinAplicada(gameState);
   const painelSkins: HomeSkinsPanel | undefined = HOME_SKINS_ATIVAS
     ? { posse: [...homeSkinsDoJogador(gameState)], equipada: skinDaHome?.id ?? HOME_SKIN_PADRAO, onBuy: handleHomeSkinBuy, onEquip: handleHomeSkinEquip }
@@ -5788,7 +5795,8 @@ export default function App() {
       const next = { ...prev, equippedDecor: { ...decor }, equippedBackground: background };
       return skin === undefined ? next : applyHomeSkinEquip(next, skin);
     });
-  }, []);
+    if (skin !== undefined) padraoDaSkin(skin);
+  }, [padraoDaSkin]);
 
   // 💎 Créditos (monetização) — TODA operação de saldo passa pelo SERVIDOR
   // (utils/entitlements.ts). O `credits` do GameState é só espelho pra UI;
@@ -9144,6 +9152,7 @@ export default function App() {
                 essences={gameState.essences}
                 accountTier={gameState.accountTier}
                 onUnlock={() => setUnlockReason('shop')}
+                onSoulLinkBought={handleAccountUnlocked}
                 tournament={{
                   saveId,
                   ocultoDaLista: gameState.hideFromPublicList === true,
@@ -10707,7 +10716,7 @@ export default function App() {
 
       <AppUpdateGate language={language} />
 
-      {playReviewOpen && <PlayReviewModal language={language} onAccept={playReviewAccept} onLater={playReviewLater} />}
+      {playReviewOpen && <Suspense fallback={null}><PlayReviewModal language={language} onAccept={playReviewAccept} onLater={playReviewLater} /></Suspense>}
 
       {/* Notification Manager */}
       <Suspense fallback={null}>
@@ -11360,9 +11369,11 @@ export default function App() {
       <AoMontar avisar={setToasterMontado} />
     </div>
       {sleepBusyAsk && (
-        <SleepBusyPrompt open language={language} kind={sleepBusyAsk}
-          onSchedule={() => { sleepAfterBusyRef.current = true; setSleepBusyAsk(null); }}
-          onLater={() => setSleepBusyAsk(null)} />
+        <Suspense fallback={null}>
+          <SleepBusyPrompt open language={language} kind={sleepBusyAsk}
+            onSchedule={() => { sleepAfterBusyRef.current = true; setSleepBusyAsk(null); }}
+            onLater={() => setSleepBusyAsk(null)} />
+        </Suspense>
       )}
     </WakeToEnterProvider>
     </TelasPorIdioma>

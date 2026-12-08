@@ -19,6 +19,9 @@ import { chefsOn, playerWeekday } from '../../utils/restaurant';
 import { restaurantNpcVoice } from '../../utils/restaurantCopy';
 import { lotIndicators } from '../../utils/lotIndicators';
 import { AreaSheet } from './AreaSheet';
+import { SoulLinkCard } from '../SoulLinkCard';
+import { isDesktopStore } from '../../utils/desktopStore';
+import type { Entitlement } from '../../utils/entitlements';
 import { ModalSheet, sm2Button } from '../form/FormKit';
 import { mercadoLots, arenaLots, laboratorioLots, hallLots, type MercadoLotId, type LaboratorioLotId } from '../../utils/areaSheetCopy';
 import { AREA_BG, MERCADO_LOT_ART, ARENA_LOT_ART, PLAY_AREA_BG, EXPLORACAO_LOT_ART, FORJA_LOT_ART, FORJA_BG, JOGOS_LOT_ART, LABORATORIO_LOT_ART, HALL_LOT_ART, HALL_BG, LABORATORIO_BG } from '../../assets/soulmon/areas';
@@ -301,6 +304,8 @@ export interface AreaViewProps {
   essences?: Record<string, number>;
   accountTier?: 'demo' | 'paid';
   onUnlock?: () => void;
+  /** D-30: compra do Soul Link confirmada pelo servidor (o card do "Ver evolução"). */
+  onSoulLinkBought?: (ent: Entitlement) => void;
   /** D-16: o Mercado abre a lojinha de Background já na aba Frames (a moldura trancada do Perfil leva até lá). One-shot por montagem. */
   initialStallKind?: 'frames';
   /** D-58: as missões da semana e o Resgatar, no topo da aba Honra do Mercado. */
@@ -959,7 +964,12 @@ export function AreaView(props: AreaViewProps) {
               ) : open?.id === 'evolucao' && props.potionContent && evoSub === 'potion' ? (
                 props.potionContent(() => setEvoSub('menu'))
               ) : open?.id === 'evolucao' && props.potionContent && evoSub === 'evolution' ? (
-                props.labContent
+                <>
+                  {!props.demo && props.accountTier === 'demo' && props.onSoulLinkBought && props.onUnlock && !isDesktopStore() && (
+                    <SoulLinkCard isPt={language === 'pt-BR'} onUnlocked={props.onSoulLinkBought} onFallback={props.onUnlock} />
+                  )}
+                  {props.labContent}
+                </>
               ) : props.labContent}
             </>
           )}

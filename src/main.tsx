@@ -23,6 +23,7 @@
   import { BetaClosedGate } from './components/BetaClosedGate';
   import { installEmbedNetworkGuard, isEmbedMode } from './utils/embedMode';
   import { carregarCatalogosNovos } from './utils/catalogosNovosLoader';
+  import { aplicarCatalogoDoCache, atualizarCatalogoRemoto } from './utils/catalogoRemoto';
   import { carregarIdiomaExtra } from './utils/i18nLoader';
   import { comPrazo, esperar, restaDoMinimo } from './utils/loadingMinimo';
   import { preloadDaTela } from './utils/preloadImage';
@@ -67,7 +68,11 @@
       createRoot(document.getElementById('root')!).render(<m.DesktopGoogleLogin />);
       document.getElementById('splash')?.remove();
     });
-  } else void Promise.all([carregarCatalogosNovos(), carregarIdiomaExtra(), esperar(restaDoMinimo(0, performance.now()))]).then(() => { createRoot(document.getElementById("root")!).render(
+  } else void Promise.all([carregarCatalogosNovos(), carregarIdiomaExtra(), esperar(restaDoMinimo(0, performance.now()))]).then(() => {
+    // Catálogo remoto (D-48): o guardado entra antes do save ser lido; o da rede chega em paralelo, sem atrasar a abertura.
+    aplicarCatalogoDoCache();
+    if (!isEmbedMode()) void atualizarCatalogoRemoto();
+    createRoot(document.getElementById("root")!).render(
     <ErrorBoundary>
       <ThemeProvider>
        <UiSkinProvider>
