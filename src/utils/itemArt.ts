@@ -17,6 +17,7 @@ import foodJuice from '../assets/soulmon/items/food-juice.png';
 import foodRice from '../assets/soulmon/items/food-rice.png';
 import foodPizza from '../assets/soulmon/items/food-pizza.png';
 import foodCandy from '../assets/soulmon/items/food-candy.png';
+import foodNeutra from '../assets/soulmon/items/food-neutra.png';
 import itemChipPower from '../assets/soulmon/items/item-chip-power.png';
 import itemChipHarmony from '../assets/soulmon/items/item-chip-harmony.png';
 import itemChipBenevolence from '../assets/soulmon/items/item-chip-benevolence.png';
@@ -58,6 +59,7 @@ export const ITEM_ART: Record<string, string> = {
   '🍚': foodRice,
   '🍕': foodPizza,
   '🍭': foodCandy,
+  '🫓': foodNeutra, // D-33: comida neutra do dia atípico (NEUTRAL_FOOD_EMOJI)
   // Especiais (utils/shop.ts — CHIP_EMOJI / HEART_ITEM_EMOJI / GLITCHTAMA_EMOJI)
   '👊': itemChipPower,
   '🎶': itemChipHarmony,

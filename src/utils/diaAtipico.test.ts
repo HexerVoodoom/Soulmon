@@ -2,6 +2,8 @@ import { describe, it, expect } from 'vitest';
 import { deveOferecerDiaAtipico, registrarDiaAtipico, protecaoDoDia, usosNaSemana, type DiaAtipico } from './diaAtipico';
 import { computeDailyReset, restWeekKeyFor } from './dailyReset';
 import { emptyRhythm } from './habitRhythm';
+import { NEUTRAL_FOOD_EMOJI } from '../constants/labels';
+import { feedFood } from './careRules';
 
 const NOW = Date.parse('2026-12-10T23:00:00Z');
 const base = { lista: [] as DiaAtipico[], day: '2026-12-09', nadaMarcado: true, inicioJanela: '23:00', minutosAgora: 22 * 60 + 40 };
@@ -65,6 +67,13 @@ describe('dia atípico na virada (SPEC-v5 §4.3)', () => {
   const virar = (d: DiaAtipico[], shields: number): any => computeDailyReset(estado(d, shields) as any, { now: QUARTA } as any);
   const y = ONTEM.toDateString();
 
+  it('D-33: dia atípico respondido rende +1 comida neutra (sem atributo); dia sem resposta, nada', () => {
+    expect(virar([{ day: '2026-08-04', sim: false, esc: 0, pts: 1 }], 0).foodInventory).toEqual({ [NEUTRAL_FOOD_EMOJI]: 1 });
+    expect(virar([], 0).foodInventory?.[NEUTRAL_FOOD_EMOJI]).toBeUndefined();
+    const fed = feedFood({ ...estado([], 0), foodInventory: { [NEUTRAL_FOOD_EMOJI]: 1 }, hunger: 0 } as any, NEUTRAL_FOOD_EMOJI, [], Date.now());
+    expect(fed.refused).toBeUndefined();
+    expect([fed.state.powerPoints, fed.state.harmonyPoints, fed.state.benevolencePoints]).toEqual([0, 0, 0]);
+  });
   it('ileso: protege sem escudo e sem gastar', () => {
     const s = virar([{ day: '2026-08-04', sim: true, esc: 2, pts: 2 }], 0);
     expect(s.habitRhythms.h1.shielded).toContain(y);

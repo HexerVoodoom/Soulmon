@@ -5277,6 +5277,7 @@ Cosméticos do nível 3 das conquistas (S45, 06/12/2026): `CONQUISTA_DECOR` liga
 
 ### `src/utils/diaAtipico.ts`
 **Dono de:** a lista `diaAtipico` do save (SPEC-v5 §4, dia atípico) e a forma que ela pode ter; contadores (2 por semana seg–dom, 1 `poupou` por mês civil) são DERIVADOS da lista, nunca guardados. Espelho no servidor: `functions/api/_diaAtipico.js` (paridade travada em `diaAtipico.parity.test.js`).
+**Delta 08/12/2026 (D-33, SPEC-v5 §4.3):** o dia atípico respondido (`pts > 0`) rende, na virada (`dailyReset.ts`), +1 **comida neutra** `NEUTRAL_FOOD_EMOJI` = `🫓` (`constants/labels.ts`), "Pão simples"/"Plain Bread" (`ItemsWindow`), arte `items/food-neutra.png` (`ITEM_ART`). Fora de `FOOD_BY_CATEGORY`: `feedFood` dá zero atributo, só sobe a fome; entra na aba Comida da Mochila. Servidor: `save.js` não filtra chaves de `foodInventory`, então a chave já é aceita (o teto anti-fraude do inventário segue para o PR6 da SPEC). Régua: `diaAtipico.test.ts`.
 **Exports:**
 - `DiaAtipico` — `{ day, sim, esc: 0|1|2, poupou?, pts: 1|2 }`.
 - `DIA_ATIPICO_MAX = 16`, `DIA_ATIPICO_POR_SEMANA = 2`.
