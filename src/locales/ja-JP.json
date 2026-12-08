@@ -2318,7 +2318,6 @@
  "Edit appointment": "予定を編集",
  "Delete a repeating appointment": "繰り返す予定を削除",
  "Delete \"{nome}\"? It repeats {dias}.": "「{nome}」を削除しますか？{dias} に繰り返します。",
- "Just today": "今日だけ",
  "Always": "すべて",
  "Keep": "残す",
  "Delete appointment": "予定を削除",
@@ -2331,5 +2330,6 @@
  "Date": "日付",
  "The end must differ from the start.": "終了は開始と違う時刻にしてください。",
  "Crosses midnight: we will split it in two, up to 23:59 and from 00:00 the next day.": "日付をまたぎます：23:59までと翌日00:00からの2つに分けます。",
- "Pick today or a future date.": "今日か未来の日付を選んでください。"
+ "Pick today or a future date.": "今日か未来の日付を選んでください。",
+ "This day": "この日だけ"
 }

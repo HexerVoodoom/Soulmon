@@ -2321,7 +2321,6 @@
  "Edit appointment": "Editar cita",
  "Delete a repeating appointment": "Eliminar una cita que se repite",
  "Delete \"{nome}\"? It repeats {dias}.": "¿Eliminar \"{nome}\"? Se repite {dias}.",
- "Just today": "Solo hoy",
  "Always": "Siempre",
  "Keep": "Mantener",
  "Delete appointment": "Eliminar cita",
@@ -2334,5 +2333,6 @@
  "Date": "Fecha",
  "The end must differ from the start.": "El fin debe ser distinto del inicio.",
  "Crosses midnight: we will split it in two, up to 23:59 and from 00:00 the next day.": "Pasa de la medianoche: la dividiremos en dos, hasta las 23:59 y desde las 00:00 del día siguiente.",
- "Pick today or a future date.": "Elige hoy o una fecha futura."
+ "Pick today or a future date.": "Elige hoy o una fecha futura.",
+ "This day": "Este día"
 }

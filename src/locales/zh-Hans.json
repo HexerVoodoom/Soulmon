@@ -2318,7 +2318,6 @@
  "Edit appointment": "编辑日程",
  "Delete a repeating appointment": "删除重复的日程",
  "Delete \"{nome}\"? It repeats {dias}.": "删除“{nome}”？它在{dias}重复。",
- "Just today": "仅今天",
  "Always": "全部",
  "Keep": "保留",
  "Delete appointment": "删除日程",
@@ -2331,5 +2330,6 @@
  "Date": "日期",
  "The end must differ from the start.": "结束时间必须与开始时间不同。",
  "Crosses midnight: we will split it in two, up to 23:59 and from 00:00 the next day.": "跨过午夜：将拆分为两段，到 23:59 为止，以及次日 00:00 开始。",
- "Pick today or a future date.": "请选择今天或之后的日期。"
+ "Pick today or a future date.": "请选择今天或之后的日期。",
+ "This day": "这一天"
 }

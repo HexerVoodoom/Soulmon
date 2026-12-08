@@ -2321,7 +2321,6 @@
  "Edit appointment": "Изменить встречу",
  "Delete a repeating appointment": "Удалить повторяющуюся встречу",
  "Delete \"{nome}\"? It repeats {dias}.": "Удалить «{nome}»? Она повторяется: {dias}.",
- "Just today": "Только сегодня",
  "Always": "Всегда",
  "Keep": "Оставить",
  "Delete appointment": "Удалить встречу",
@@ -2334,5 +2333,6 @@
  "Date": "Дата",
  "The end must differ from the start.": "Конец должен отличаться от начала.",
  "Crosses midnight: we will split it in two, up to 23:59 and from 00:00 the next day.": "Переходит через полночь: разделим на две части — до 23:59 и с 00:00 следующего дня.",
- "Pick today or a future date.": "Выберите сегодня или будущую дату."
+ "Pick today or a future date.": "Выберите сегодня или будущую дату.",
+ "This day": "Этот день"
 }

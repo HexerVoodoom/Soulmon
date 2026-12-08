@@ -2318,7 +2318,6 @@
  "Edit appointment": "編輯行程",
  "Delete a repeating appointment": "刪除重複的行程",
  "Delete \"{nome}\"? It repeats {dias}.": "刪除「{nome}」？它在{dias}重複。",
- "Just today": "僅今天",
  "Always": "全部",
  "Keep": "保留",
  "Delete appointment": "刪除行程",
@@ -2331,5 +2330,6 @@
  "Date": "日期",
  "The end must differ from the start.": "結束時間必須與開始時間不同。",
  "Crosses midnight: we will split it in two, up to 23:59 and from 00:00 the next day.": "跨過午夜：將拆成兩段，到 23:59 為止，以及隔天 00:00 開始。",
- "Pick today or a future date.": "請選擇今天或之後的日期。"
+ "Pick today or a future date.": "請選擇今天或之後的日期。",
+ "This day": "這一天"
 }
