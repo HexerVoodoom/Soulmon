@@ -26,7 +26,7 @@ object WidgetAgenda {
 
     fun sanitize(items: List<Item>): List<Item> =
         items.asSequence()
-            .map { it.copy(id = it.id.trim(), name = it.name.replace(Regex("\s+"), " ").trim().take(WidgetHomeTasks.MAX_NAME)) }
+            .map { it.copy(id = it.id.trim(), name = it.name.replace(Regex("\\s+"), " ").trim().take(WidgetHomeTasks.MAX_NAME)) }
             .filter { it.id.isNotEmpty() && it.id.length <= WidgetHomeTasks.MAX_ID && it.name.isNotEmpty() && it.start in 0..1440 && it.end in 0..1440 }
             .distinctBy { it.id }
             .sortedBy { it.start }
