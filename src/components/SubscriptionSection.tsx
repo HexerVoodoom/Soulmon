@@ -1,6 +1,6 @@
 import { isDesktopStore } from '../utils/desktopStore';
 import { useEffect, useState } from 'react';
-import { sm2Button, sm2Hint, sm2Text } from './form/FormKit';
+import { sm2ButtonSimples, sm2Hint, sm2Text } from './form/FormKit';
 import type { Language } from '../utils/i18n';
 import { isBillingAvailable, getSubscriptionOffer, purchaseSubscription, useStoreOpen, useMembershipSaleOpen, billingDisabledMessage, type SubscriptionOffer } from '../utils/playBilling';
 import { formatarData, localeAtivo } from '../utils/formato';
@@ -131,7 +131,7 @@ export function SubscriptionSection({ language }: { language: Language }) {
           <div role="radiogroup" aria-label={tx('Plano', 'Plan')} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             {aVenda.map(id => (
               <button key={id} type="button" role="radio" aria-checked={id === sku} data-subscription-plan={id} onClick={() => setEscolhido(id)} disabled={busy}
-                style={{ ...sm2Button(id === sku ? 'primary' : 'outline'), width: '100%', display: 'flex', justifyContent: 'space-between', gap: 8 }}>
+                style={{ ...sm2ButtonSimples(id === sku ? 'primary' : 'outline'), width: '100%', display: 'flex', justifyContent: 'space-between', gap: 8 }}>
                 <span>{isPt ? PLANOS[id].pt : PLANOS[id].en}</span>
                 <span>{offers![id].price}</span>
               </button>
@@ -140,7 +140,7 @@ export function SubscriptionSection({ language }: { language: Language }) {
           <div data-subscription-disclosure style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
             {disclosure.map(line => <p key={line} style={{ ...sm2Hint, margin: 0 }}>{line}</p>)}
           </div>
-          <button type="button" data-subscription-subscribe onClick={subscribe} disabled={busy} style={{ ...sm2Button('primary', busy), width: '100%' }}>
+          <button type="button" data-subscription-subscribe onClick={subscribe} disabled={busy} style={{ ...sm2ButtonSimples('primary', busy), width: '100%' }}>
             {busy
               ? tx('Abrindo a Google Play…', 'Opening Google Play…')
               : (isPt ? `Assinar por ${offer!.price}` : `Subscribe for ${offer!.price}`)}
@@ -154,7 +154,7 @@ export function SubscriptionSection({ language }: { language: Language }) {
           href={manageSubscriptionUrl(status.sku)}
           target="_blank"
           rel="noopener noreferrer"
-          style={{ ...sm2Button('outline'), width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none', boxSizing: 'border-box' }}
+          style={{ ...sm2ButtonSimples('outline'), width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none', boxSizing: 'border-box' }}
         >
           {tx('Gerenciar assinatura', 'Manage subscription')}
         </a>

@@ -5,6 +5,7 @@
 import { useState } from 'react';
 import { ModalSheet, sm2Button, sm2Hint, sm2Text } from '../form/FormKit';
 import { NpcSpeech } from '../nav/NpcSpeech';
+import { Icon } from '../ui/Icon';
 import { escolhaCardStyle } from '../ui/EscolhaLinha';
 import { LOT_NPC_ART } from '../../assets/soulmon/npcs';
 import { ARVORE_SRC } from '../../assets/bosque';
@@ -64,10 +65,14 @@ export function EscolherArvoreModal({ open, language, t, daEstacao, offer, ocupa
           return (
             <button key={sp} type="button" role="radio" aria-checked={sel} disabled={ocupado} data-escolher-arvore={sp} onClick={() => setEscolha(sp)}
               style={{ ...escolhaCardStyle, display: 'grid', gridTemplateColumns: '64px 1fr 40px', alignItems: 'center', gap: 8, textAlign: 'left', cursor: 'pointer',
-                ...(sel ? { background: 'var(--sm2-primary-soft)', borderColor: 'var(--sm2-primary-ink)' } : {}) }}>
+                ...(sel ? { background: 'var(--sm2-primary-soft)', borderColor: 'var(--sm2-primary-ink)', borderWidth: 3 } : {}) }}>
               <img src={ARVORE_SRC[estacao][3]} alt="" width={64} height={64} draggable={false} style={{ width: 64, height: 64, objectFit: 'contain' }} />
               <span style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                <strong style={{ ...sm2Text, fontWeight: 700 }}>{t(`guild.plantio.especie.${sp}` as GuildKey)}</strong>
+                {/* A escolha não depende só da cor: borda grossa + ✓ (retro de design 08/12). */}
+                <strong style={{ ...sm2Text, fontWeight: 700, display: 'flex', alignItems: 'center', gap: 4 }}>
+                  {sel && <Icon name="check_circle" size={20} fill={1} tone="primary" />}
+                  {t(`guild.plantio.especie.${sp}` as GuildKey)}
+                </strong>
                 <span style={{ ...sm2Hint, margin: 0 }}>
                   {tx('Árvore de', 'Tree of')} {t(`guild.plantio.estacao.${estacao}` as GuildKey).toLowerCase()}{sp === daEstacao ? ` · ${tx('desta estação', 'this season')}` : ''}
                 </span>

@@ -6366,10 +6366,10 @@ html:not([data-ui="minimal"]) .sm2-moldura-modal--ranking .sm2-moldura-modal__la
 }
 .sm3-files .sm3-mochila-abas button::before {
   content: ''; position: absolute; inset: 0; z-index: -1; border-style: solid; border-width: 0 calc(44px * 64 / 107);
-  border-image: url('./assets/soulmon/ui/files/files-aba.webp') 0 64 fill / 0 calc(44px * 64 / 107) stretch;
 }
+html:not([data-ui="minimal"]) .sm3-files .sm3-mochila-abas button::before { border-image: url('./assets/soulmon/ui/files/files-aba.webp') 0 64 fill / 0 calc(44px * 64 / 107) stretch; }
 .sm3-files .sm3-mochila-abas button[data-on] { color: var(--sm2-viewport-accent); }
-.sm3-files .sm3-mochila-abas button[data-on]::before { border-image-source: url('./assets/soulmon/ui/files/files-aba-ativa.webp'); }
+html:not([data-ui="minimal"]) .sm3-files .sm3-mochila-abas button[data-on]::before { border-image-source: url('./assets/soulmon/ui/files/files-aba-ativa.webp'); }
 .sm3-files .sm3-mochila-abas button[data-on]::after { display: none; }
 .sm3-files .sm3-mochila-abas button:focus-visible { outline-color: var(--sm2-viewport-accent); }
 .sm3-files .sm3-mochila-painel { position: relative; flex: 1; min-height: 120px; overflow-y: auto; overscroll-behavior: contain; padding: 2px 2px 8px; }
@@ -6378,11 +6378,12 @@ html:not([data-ui="minimal"]) .sm2-moldura-modal--ranking .sm2-moldura-modal__la
 /* SLOT (arte aprovada) e DISQUETE (só comida; o rótulo foi escurecido para o painel). O selecionado troca pela versão "-sel" da mesma peça. */
 .sm3-item-slot {
   position: relative; display: block; width: 100%; aspect-ratio: 256 / 242; flex-shrink: 0;
-  background: url('./assets/soulmon/ui/files/files-slot.webp') center / 100% 100% no-repeat;
+  background: center / 100% 100% no-repeat;
 }
-.sm3-item[data-on] .sm3-item-slot { background-image: url('./assets/soulmon/ui/files/files-slot-sel.webp'); }
-.sm3-item-slot[data-disquete] { background-image: url('./assets/soulmon/ui/files/files-disquete.webp'); }
-.sm3-item[data-on] .sm3-item-slot[data-disquete] { background-image: url('./assets/soulmon/ui/files/files-disquete-sel.webp'); }
+html:not([data-ui="minimal"]) .sm3-item-slot { background-image: url('./assets/soulmon/ui/files/files-slot.webp'); }
+html:not([data-ui="minimal"]) .sm3-item[data-on] .sm3-item-slot { background-image: url('./assets/soulmon/ui/files/files-slot-sel.webp'); }
+html:not([data-ui="minimal"]) .sm3-item-slot[data-disquete] { background-image: url('./assets/soulmon/ui/files/files-disquete.webp'); }
+html:not([data-ui="minimal"]) .sm3-item[data-on] .sm3-item-slot[data-disquete] { background-image: url('./assets/soulmon/ui/files/files-disquete-sel.webp'); }
 .sm3-files .sm3-item {
   min-height: 0; gap: 2px; padding: 0; border: 0; border-radius: 8px; background: none; color: var(--sm2-viewport-ink);
   font-family: var(--sm2-font-mono); font-weight: 600;
@@ -7336,32 +7337,35 @@ button.sm2-hex-row {
 .sm2-especial {
   box-sizing: border-box; position: relative; display: inline-flex; align-items: center; justify-content: center; height: 56px; min-width: 44px; /* altura FIXA: as pontas só batem com a arte a 56 px */
   margin: 0; padding: 0 var(--sm2-space-2); cursor: pointer; background: transparent;
-  border-style: solid; border-width: 0 40px; border-image: url('./assets/soulmon/ui/btn-especial.webp') 0 110 0 110 fill / 0 40px stretch;
+  border-style: solid; border-width: 0 40px;
   border-image-outset: 0;
   color: #FBF1D2; font-family: var(--sm2-font-text); font-size: var(--sm2-text-md); white-space: nowrap; font-weight: 700; line-height: 1;
   text-shadow: 0 1px 0 rgba(0, 0, 0, .65);
   transition: transform var(--sm2-dur-tap) var(--sm2-ease);
   &[data-especial-width="full"] { width: 100%; }
   &[data-especial-width="auto"] { min-width: 200px; }
-  &:active:not(:disabled), &[data-especial-state="pressed"]:not(:disabled) { transform: translateY(2px); border-image-source: url('./assets/soulmon/ui/btn-especial-press.webp'); }
+  &:active:not(:disabled), &[data-especial-state="pressed"]:not(:disabled) { transform: translateY(2px); }
   &:focus-visible { outline: 2px solid var(--sm2-primary-ink); outline-offset: 2px; filter: drop-shadow(0 0 2px #F2C25B); }
-  &:disabled { cursor: not-allowed; border-image-source: url('./assets/soulmon/ui/btn-especial-off.webp'); color: #C9D2D0; transform: none; }
+  &:disabled { cursor: not-allowed; color: #C9D2D0; transform: none; }
 }
-.sm2-especial[data-especial-variant="pve"] { border-image-source: url('./assets/soulmon/ui/btn-pve.webp'); }
-.sm2-especial[data-especial-variant="pve"]:active:not(:disabled), .sm2-especial[data-especial-variant="pve"][data-especial-state="pressed"]:not(:disabled) { border-image-source: url('./assets/soulmon/ui/btn-pve-press.webp'); }
-.sm2-especial[data-especial-variant="pve"]:disabled { border-image-source: url('./assets/soulmon/ui/btn-pve-off.webp'); }
-.sm2-especial[data-especial-variant="pvp"] { border-image-source: url('./assets/soulmon/ui/btn-pvp.webp'); }
-.sm2-especial[data-especial-variant="pvp"]:active:not(:disabled), .sm2-especial[data-especial-variant="pvp"][data-especial-state="pressed"]:not(:disabled) { border-image-source: url('./assets/soulmon/ui/btn-pvp-press.webp'); }
-.sm2-especial[data-especial-variant="pvp"]:disabled { border-image-source: url('./assets/soulmon/ui/btn-pvp-off.webp'); filter: saturate(.35); } /* a faixa vermelha não pode ler como erro quando travado */
-.sm2-especial[data-especial-variant="ranking"] { border-image-source: url('./assets/soulmon/ui/btn-ranking.webp'); }
-.sm2-especial[data-especial-variant="ranking"]:active:not(:disabled), .sm2-especial[data-especial-variant="ranking"][data-especial-state="pressed"]:not(:disabled) { border-image-source: url('./assets/soulmon/ui/btn-ranking-press.webp'); }
-.sm2-especial[data-especial-variant="ranking"]:disabled { border-image-source: url('./assets/soulmon/ui/btn-ranking-off.webp'); }
-.sm2-especial[data-especial-variant="rift"] { border-image-source: url('./assets/soulmon/ui/btn-rift.webp'); }
-.sm2-especial[data-especial-variant="rift"]:active:not(:disabled), .sm2-especial[data-especial-variant="rift"][data-especial-state="pressed"]:not(:disabled) { border-image-source: url('./assets/soulmon/ui/btn-rift-press.webp'); }
-.sm2-especial[data-especial-variant="rift"]:disabled { border-image-source: url('./assets/soulmon/ui/btn-rift-off.webp'); }
-.sm2-especial[data-especial-variant="rift-sec"] { border-image-source: url('./assets/soulmon/ui/btn-rift-sec.webp'); }
-.sm2-especial[data-especial-variant="rift-sec"]:active:not(:disabled), .sm2-especial[data-especial-variant="rift-sec"][data-especial-state="pressed"]:not(:disabled) { border-image-source: url('./assets/soulmon/ui/btn-rift-sec-press.webp'); }
-.sm2-especial[data-especial-variant="rift-sec"]:disabled { border-image-source: url('./assets/soulmon/ui/btn-rift-sec-off.webp'); }
+html:not([data-ui="minimal"]) .sm2-especial { border-image: url('./assets/soulmon/ui/btn-especial.webp') 0 110 0 110 fill / 0 40px stretch; }
+html:not([data-ui="minimal"]) .sm2-especial:active:not(:disabled), html:not([data-ui="minimal"]) .sm2-especial[data-especial-state="pressed"]:not(:disabled) { border-image-source: url('./assets/soulmon/ui/btn-especial-press.webp'); }
+html:not([data-ui="minimal"]) .sm2-especial:disabled { border-image-source: url('./assets/soulmon/ui/btn-especial-off.webp'); }
+html:not([data-ui="minimal"]) .sm2-especial[data-especial-variant="pve"] { border-image-source: url('./assets/soulmon/ui/btn-pve.webp'); }
+html:not([data-ui="minimal"]) .sm2-especial[data-especial-variant="pve"]:active:not(:disabled), html:not([data-ui="minimal"]) .sm2-especial[data-especial-variant="pve"][data-especial-state="pressed"]:not(:disabled) { border-image-source: url('./assets/soulmon/ui/btn-pve-press.webp'); }
+html:not([data-ui="minimal"]) .sm2-especial[data-especial-variant="pve"]:disabled { border-image-source: url('./assets/soulmon/ui/btn-pve-off.webp'); }
+html:not([data-ui="minimal"]) .sm2-especial[data-especial-variant="pvp"] { border-image-source: url('./assets/soulmon/ui/btn-pvp.webp'); }
+html:not([data-ui="minimal"]) .sm2-especial[data-especial-variant="pvp"]:active:not(:disabled), html:not([data-ui="minimal"]) .sm2-especial[data-especial-variant="pvp"][data-especial-state="pressed"]:not(:disabled) { border-image-source: url('./assets/soulmon/ui/btn-pvp-press.webp'); }
+html:not([data-ui="minimal"]) .sm2-especial[data-especial-variant="pvp"]:disabled { border-image-source: url('./assets/soulmon/ui/btn-pvp-off.webp'); filter: saturate(.35); } /* a faixa vermelha não pode ler como erro quando travado */
+html:not([data-ui="minimal"]) .sm2-especial[data-especial-variant="ranking"] { border-image-source: url('./assets/soulmon/ui/btn-ranking.webp'); }
+html:not([data-ui="minimal"]) .sm2-especial[data-especial-variant="ranking"]:active:not(:disabled), html:not([data-ui="minimal"]) .sm2-especial[data-especial-variant="ranking"][data-especial-state="pressed"]:not(:disabled) { border-image-source: url('./assets/soulmon/ui/btn-ranking-press.webp'); }
+html:not([data-ui="minimal"]) .sm2-especial[data-especial-variant="ranking"]:disabled { border-image-source: url('./assets/soulmon/ui/btn-ranking-off.webp'); }
+html:not([data-ui="minimal"]) .sm2-especial[data-especial-variant="rift"] { border-image-source: url('./assets/soulmon/ui/btn-rift.webp'); }
+html:not([data-ui="minimal"]) .sm2-especial[data-especial-variant="rift"]:active:not(:disabled), html:not([data-ui="minimal"]) .sm2-especial[data-especial-variant="rift"][data-especial-state="pressed"]:not(:disabled) { border-image-source: url('./assets/soulmon/ui/btn-rift-press.webp'); }
+html:not([data-ui="minimal"]) .sm2-especial[data-especial-variant="rift"]:disabled { border-image-source: url('./assets/soulmon/ui/btn-rift-off.webp'); }
+html:not([data-ui="minimal"]) .sm2-especial[data-especial-variant="rift-sec"] { border-image-source: url('./assets/soulmon/ui/btn-rift-sec.webp'); }
+html:not([data-ui="minimal"]) .sm2-especial[data-especial-variant="rift-sec"]:active:not(:disabled), html:not([data-ui="minimal"]) .sm2-especial[data-especial-variant="rift-sec"][data-especial-state="pressed"]:not(:disabled) { border-image-source: url('./assets/soulmon/ui/btn-rift-sec-press.webp'); }
+html:not([data-ui="minimal"]) .sm2-especial[data-especial-variant="rift-sec"]:disabled { border-image-source: url('./assets/soulmon/ui/btn-rift-sec-off.webp'); }
 /* Texto dos botões de MODO/RANKING (pve/pvp/ranking, 18/11/2026, dono): o MESMO tamanho do CTA (`--sm2-text-lg`, 20 px) onde cabe; em tela estreita encolhe
    até `--sm2-text-md` (16 px) em vez de cortar, e o rótulo invade um pouco as pontas lisas da placa (margem negativa) para ocupar o espaço dela. */
 .sm2-especial[data-especial-variant="pve"], .sm2-especial[data-especial-variant="pvp"], .sm2-especial[data-especial-variant="ranking"], .sm2-especial[data-especial-variant="rift"], .sm2-especial[data-especial-variant="rift-sec"] { font-size: clamp(var(--sm2-text-md), 4.8vw, var(--sm2-text-lg)); }
@@ -8016,13 +8020,13 @@ html:not([data-ui="minimal"]) .sm2-moldura-modal--correio .sm2-area-back[data-ba
   transform: none !important;
   background: center / 100% 100% no-repeat;
 }
-:is([data-theme="dark"], [data-home-skin]) .sm2-corner-link [data-corner-map-icon] { background-image: var(--hs-btn-mapa, url('./assets/backgrounds/home-btn-mapa.webp')); }
-:is([data-theme="dark"], [data-home-skin]) [data-mail-link] [data-mail-icon] { background-image: var(--hs-btn-carta, url('./assets/backgrounds/home-btn-carta.webp')); }
+html:not([data-ui="minimal"]):is([data-theme="dark"], [data-home-skin]) .sm2-corner-link [data-corner-map-icon] { background-image: var(--hs-btn-mapa, url('./assets/backgrounds/home-btn-mapa.webp')); }
+html:not([data-ui="minimal"]):is([data-theme="dark"], [data-home-skin]) [data-mail-link] [data-mail-icon] { background-image: var(--hs-btn-carta, url('./assets/backgrounds/home-btn-carta.webp')); }
 :is([data-theme="dark"], [data-home-skin]) [data-mail-link] [data-mail-icon] > :not([data-mail-dot]),
 :is([data-theme="dark"], [data-home-skin]) .sm2-corner-link [data-corner-map-icon] > * { visibility: var(--hs-icone-vis, hidden); }
-:is([data-theme="dark"], [data-home-skin]) [data-missions-link]:not([data-missions-row="0"]) > span { background-image: var(--hs-btn-missao-vazio, url('./assets/backgrounds/home-btn-vazio.webp')); }
+html:not([data-ui="minimal"]):is([data-theme="dark"], [data-home-skin]) [data-missions-link]:not([data-missions-row="0"]) > span { background-image: var(--hs-btn-missao-vazio, url('./assets/backgrounds/home-btn-vazio.webp')); }
 :is([data-theme="dark"], [data-home-skin]) [data-missions-link]:not([data-missions-row="0"]) > span > * { transform: scale(.8); flex: none; }
-:is([data-theme="dark"], [data-home-skin]) [data-missions-link][data-mission-mark-home="available"]:not([data-missions-row="0"]) > span { background-image: var(--hs-btn-missao, url('./assets/backgrounds/home-btn-missao.webp')); }
+html:not([data-ui="minimal"]):is([data-theme="dark"], [data-home-skin]) [data-missions-link][data-mission-mark-home="available"]:not([data-missions-row="0"]) > span { background-image: var(--hs-btn-missao, url('./assets/backgrounds/home-btn-missao.webp')); }
 :is([data-theme="dark"], [data-home-skin]) [data-missions-link][data-mission-mark-home="available"]:not([data-missions-row="0"]) > span > * { visibility: var(--hs-icone-vis, hidden); }
 
 /* ── PAINEL DE STATUS (y 298–331) e os 3 botões (32×32, y 300–332) ────────── */
@@ -8050,13 +8054,13 @@ html:not([data-ui="minimal"]) .sm2-moldura-modal--correio .sm2-area-back[data-ba
   border-radius: var(--sm2-radius-sm);
   background: center / 100% 100% no-repeat;
 }
-:is([data-theme="dark"], [data-home-skin]) .sm3-cuidado[data-cuidado="mochila"] { background-image: var(--hs-btn-mochila, url('./assets/backgrounds/home-btn-mochila.webp')); }
-:is([data-theme="dark"], [data-home-skin]) .sm3-cuidado[data-cuidado="banho"] { background-image: var(--hs-btn-banho, url('./assets/backgrounds/home-btn-banho.webp')); }
-:is([data-theme="dark"], [data-home-skin]) .sm3-cuidado[data-cuidado="dormir"] { background-image: var(--hs-btn-luz, url('./assets/backgrounds/home-btn-luz.webp')); }
+html:not([data-ui="minimal"]):is([data-theme="dark"], [data-home-skin]) .sm3-cuidado[data-cuidado="mochila"] { background-image: var(--hs-btn-mochila, url('./assets/backgrounds/home-btn-mochila.webp')); }
+html:not([data-ui="minimal"]):is([data-theme="dark"], [data-home-skin]) .sm3-cuidado[data-cuidado="banho"] { background-image: var(--hs-btn-banho, url('./assets/backgrounds/home-btn-banho.webp')); }
+html:not([data-ui="minimal"]):is([data-theme="dark"], [data-home-skin]) .sm3-cuidado[data-cuidado="dormir"] { background-image: var(--hs-btn-luz, url('./assets/backgrounds/home-btn-luz.webp')); }
 :is([data-theme="dark"], [data-home-skin]) .sm3-cuidado > img,
 :is([data-theme="dark"], [data-home-skin]) .sm3-cuidado > svg { visibility: var(--hs-icone-vis, hidden); }
 /* Dormindo o botão precisa dizer "apagada": moldura vazia + o glifo do app. */
-:is([data-theme="dark"], [data-home-skin]) .sm3-cuidado[data-cuidado="dormir"][data-on] { background-image: var(--hs-btn-cuidado-vazio, url('./assets/backgrounds/home-btn-cuidado-vazio.webp')); box-shadow: 0 0 8px color-mix(in srgb, var(--sm2-viewport-ink) 50%, transparent); }
+html:not([data-ui="minimal"]):is([data-theme="dark"], [data-home-skin]) .sm3-cuidado[data-cuidado="dormir"][data-on] { background-image: var(--hs-btn-cuidado-vazio, url('./assets/backgrounds/home-btn-cuidado-vazio.webp')); box-shadow: 0 0 8px color-mix(in srgb, var(--sm2-viewport-ink) 50%, transparent); }
 :is([data-theme="dark"], [data-home-skin]) .sm3-cuidado[data-cuidado="dormir"][data-on] > img { visibility: visible; width: 26px; height: 26px; }
 :is([data-theme="dark"], [data-home-skin]) .sm3-cuidado-inerte { outline: 1px dashed var(--sm2-viewport-ink); outline-offset: 1px; }
 
@@ -8065,9 +8069,8 @@ html:not([data-ui="minimal"]) .sm2-moldura-modal--correio .sm2-area-back[data-ba
   width: 28px;
   height: 28px;
   border: 0;
-  color: transparent;
-  background: var(--hs-btn-mais, url('./assets/backgrounds/home-btn-mais.webp')) center / 100% 100% no-repeat;
 }
+html:not([data-ui="minimal"]):is([data-theme="dark"], [data-home-skin]) [data-home-scroll] .sm3-add > span { color: transparent; background: var(--hs-btn-mais, url('./assets/backgrounds/home-btn-mais.webp')) center / 100% 100% no-repeat; }
 :is([data-theme="dark"], [data-home-skin]) .sm3-dock.sm-chat-fixed {
   padding: 6px calc(6px + clamp(0px, 100vw - 360px, 19px)) calc(18px + env(safe-area-inset-bottom, 0px)) 6px;
   background: none;
@@ -8222,7 +8225,22 @@ html:not([data-ui="minimal"]) .sm2-moldura-modal--correio .sm2-area-back[data-ba
 [data-element-cell][data-last="1"], [data-bestiary-open][data-last="1"] { outline: 2px solid var(--sm2-primary-ink); outline-offset: -2px; border-radius: var(--sm2-radius-sm); }
 
 /* >>> UI MINIMAL */
-/* CSS da pele minimal (`html[data-ui="minimal"]`) mora SÓ aqui, sem arte (url/--arte/border-image). Hoje vazio: a minimal é a base de tokens. */
+/* CSS da pele minimal (`html[data-ui="minimal"]`) mora SÓ aqui, sem arte (url/--arte/border-image).
+   Dono, 08/12/2026: na minimal NENHUM botão usa arte, nos dois temas. Os botões cuja arte não era escopada por
+   `html:not([data-ui="minimal"])` (placa do `BotaoEspecial`, abas e slots de Files) viram aqui os botões em CSS do kit; os da Home
+   são ícones e voltam a ser só o glifo (ícone nunca em box). */
+html[data-ui="minimal"] .sm2-especial {
+  border: 0; border-radius: var(--sm2-radius-md); padding: 0 20px;
+  background-color: var(--sm2-primary-fill); color: var(--sm2-on-primary); text-shadow: none;
+}
+html[data-ui="minimal"] .sm2-especial:is(:active, [data-especial-state="pressed"]):not(:disabled) { background-color: var(--sm2-primary-deep); }
+html[data-ui="minimal"] .sm2-especial[data-especial-variant="rift-sec"] { background-color: var(--sm2-surface); color: var(--sm2-ink); box-shadow: inset 0 0 0 1px var(--sm2-muted); }
+html[data-ui="minimal"] .sm2-especial:disabled { background-color: var(--sm2-surface-2); color: var(--sm2-muted); box-shadow: none; }
+html[data-ui="minimal"] .sm3-files .sm3-mochila-abas button::before { border: 0; border-radius: var(--sm2-radius-md); background-color: var(--sm2-surface); box-shadow: inset 0 0 0 1px var(--sm2-muted); }
+html[data-ui="minimal"] .sm3-files .sm3-mochila-abas button[data-on]::before { background-color: var(--sm2-primary-soft); box-shadow: inset 0 0 0 2px var(--sm2-primary-ink); }
+html[data-ui="minimal"] .sm3-item-slot { background-color: var(--sm2-surface-2); border-radius: var(--sm2-radius-md); }
+html[data-ui="minimal"] .sm3-item[data-on] .sm3-item-slot { box-shadow: inset 0 0 0 2px var(--sm2-primary-ink); }
+html[data-ui="minimal"] :is(.sm2-corner-link [data-corner-map-icon] > *, [data-mail-link] [data-mail-icon] > *, [data-missions-link] > span > *, .sm3-cuidado > img, .sm3-cuidado > svg) { visibility: visible !important; }
 /* <<< UI MINIMAL */
 
 /* TELAS DE LOADING SAZONAIS e ABERTURA (29/11/2026): TELA CHEIA em qualquer proporção. A arte 9:16 cobre a tela; o corte
@@ -8341,5 +8359,6 @@ html:not([data-ui="minimal"]) .sm2-moldura-modal--correio .sm2-area-back[data-ba
 [data-dream-item] { font-size: calc(var(--dream-item-px) * .8); }
 @keyframes dream-flash { 0% { opacity: 0 } 45% { opacity: 1 } 100% { opacity: 1 } }
 @keyframes dream-fade-out { 0% { opacity: 1 } 100% { opacity: 0 } }
-/* D-29: rótulo longo ("Equipar Soul Link") cabe numa linha na placa de 240px. */
-.sm2-evolve-btn[data-label-long] .sm2-evolve-label { white-space: nowrap; font-size: 0.8em; }
+@keyframes dream-unflash { 0% { opacity: 1 } 100% { opacity: 0 } }
+/* D-29: rótulo longo ("Equipar Soul Link") na placa de 240px; se outro idioma não couber numa linha, quebra em duas em vez de cortar. */
+.sm2-evolve-btn[data-label-long] .sm2-evolve-label { font-size: 0.8em; line-height: 1.1; text-align: center; text-wrap: balance; }

@@ -40,6 +40,6 @@ describe('balanço PVP x Aventura', () => {
     expect(pvp).toBeGreaterThanOrEqual(0.64);
     expect(pvp).toBeLessThanOrEqual(0.76);
     expect(adv).toBeGreaterThanOrEqual(0.4);
-    expect(adv).toBeLessThanOrEqual(0.7);
+    expect(adv).toBeLessThanOrEqual(0.8); // 08/12/2026 (dono, "bem difícil"): HP do jogador PVE ×0,69 → ×0,83 leva a amostra a 73,8%
   });
 });

@@ -236,12 +236,14 @@ export default function HexsmithSheet({ language = 'pt-BR', sprite: spriteProp, 
         const it = parseHexItem(resultado);
         if (!it) return null;
         const nome = hexValueName(it.slot, it.value, isPt);
+        // Porta vazia: `applyServerHexForge` já equipa o forjado, então não há o que oferecer além de OK.
+        const jaEquipado = hx.equipped[it.slot] === resultado;
         return (
           <ForgeResultModal language={language as Language} title={tx(HEX_UI.resultTitle, isPt)} name={nome}
             effect={hexLegend(it.slot, it.value, isPt) ?? tx(HEX_SLOT_COPY[it.slot].effect, isPt)}
             art={<SlotFace slot={it.slot} value={it.value} size={ICON_OWNED} />}
-            closeLabel={tx(HEX_UI.resultClose, isPt)}
-            primary={{ label: tx(HEX_UI.equipNow, isPt), onClick: () => { setGameState((prev) => equipHexItem(prev, resultado)); setResultado(null); } }}
+            closeLabel={tx(jaEquipado ? HEX_UI.resultOk : HEX_UI.resultLater, isPt)}
+            primary={jaEquipado ? undefined : { label: tx(HEX_UI.equipNow, isPt), onClick: () => { setGameState((prev) => equipHexItem(prev, resultado)); setResultado(null); } }}
             onClose={() => setResultado(null)} />
         );
       })()}

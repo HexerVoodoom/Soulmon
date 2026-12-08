@@ -39,17 +39,10 @@ describe('check-in de humor', () => {
     expect(moodSummary(log, 'pt-BR')).toBeNull();
   });
 
-  it('acolhe uma semana pesada em vez de cobrar', () => {
+  it('semana pesada não gera frase (pedido do dono 08/12)', () => {
     let log: ReturnType<typeof recordMood> = [];
     for (let i = 1; i <= 5; i++) log = recordMood(log, D(i), 1);
-    const s = moodSummary(log, 'pt-BR')!;
-    expect(s).toMatch(/pesados/i);
-    // Reconhece, não manda: nada de imperativo nem de "você deveria".
-    expect(s).not.toMatch(/você precisa|tente |faça |deveria|vamos lá/i);
-    // L9 (21/09/2026): devolve o que a pessoa REGISTROU, nunca afirma sobre
-    // ela ("têm sido pesados" era o app afirmando).
-    expect(s).toMatch(/registrados/i);
-    expect(s).not.toMatch(/têm sido pesados/i);
+    expect(moodSummary(log, 'pt-BR')).toBeNull();
   });
 
   it('não normaliza nem nega (L9 nas duas direções)', () => {

@@ -2866,6 +2866,10 @@ Modal "Avaliar / Agora nao" mostrado depois da evolucao (App.tsx).
 
 **Dono de:** o coach mark genérico: véu com furo no alvo (ref ou seletor, opcional), luva, fala do NPC em lista, Pular/Esc, sinal de avanço (`avancou`) e Continuar quando o alvo não aparece. NÃO grava nada. **Régua:** `src/components/coach/CoachMark.render.test.tsx`.
 
+### `src/components/coach/SkinCoach.tsx` (07/12/2026)
+
+**Dono de:** o tutorial da skin da Home (Ambra): avatar → Home → Algodão-doce → Salvar, uma vez para quem já passou do onboarding e não usa a Rosa (`shouldStartSkinCoach` em `utils/homeCoach.ts`). **Régua:** `src/components/coach/SkinCoach.render.test.tsx`.
+
 ### `src/components/coach/LuvaApontando.tsx`
 
 **Dono de:** a mãozinha de luva branca (arte em `assets/soulmon/coach/`: apontar; arrastar no passo de arrasto).

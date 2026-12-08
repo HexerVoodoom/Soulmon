@@ -58,7 +58,7 @@ beforeEach(() => {
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
 describe('Hexsmith: modal de resultado', () => {
-  it('servidor confirma: abre UM modal com nome, efeito, X e acoes; Equipar agora equipa e fecha', async () => {
+  it('servidor confirma, porta vazia: o forjado JA sai equipado, entao so OK (sem Equipar agora)', async () => {
     abrirHex();
     await forjar();
     expect(modais().length).toBe(1);
@@ -67,16 +67,28 @@ describe('Hexsmith: modal de resultado', () => {
     expect(q('[data-forge-result-effect]').textContent).toBeTruthy();
     expect(q('[data-popup-titulo]').textContent).toBe('HEX forjado');
     expect(q('.sm2-popup-fechar')).not.toBeNull();
-    expect(q('[data-forge-result-close]').textContent).toBe('Fechar');
+    expect(hexEstado().equipped.garra).toBe('garra:agua');
+    expect(q('[data-forge-result-primary]')).toBeNull();
+    expect(q('[data-forge-result-close]').textContent).toBe('OK');
+    click(q('[data-forge-result-close]'));
+    expect(modais().length).toBe(0);
+  });
+  it('D-87: porta ocupada = Equipar agora em cima, Depois embaixo, empilhados (.sm2-acoes); Equipar troca', async () => {
+    abrirHex('pt-BR', { owned: ['garra:fogo'], equipped: { garra: 'garra:fogo' } });
+    await forjar();
+    const btns = [...document.querySelectorAll('.sm2-acoes > button')];
+    expect(btns.map(b => b.textContent)).toEqual(['Equipar agora', 'Depois']);
+    expect(btns[0].hasAttribute('data-forge-result-primary')).toBe(true);
     await act(async () => { fireEvent.click(q('[data-forge-result-primary]')); });
     expect(modais().length).toBe(0);
     expect(hexEstado().equipped.garra).toBe('garra:agua');
   });
-  it('Fechar nao troca o HEX ja equipado; EN traduz', async () => {
+  it('Depois nao troca o HEX ja equipado; EN traduz', async () => {
     abrirHex('en-US', { owned: ['garra:fogo'], equipped: { garra: 'garra:fogo' } });
     await forjar();
     expect(q('[data-popup-titulo]').textContent).toBe('HEX forged');
     expect(q('[data-forge-result-primary]').textContent).toBe('Equip now');
+    expect(q('[data-forge-result-close]').textContent).toBe('Later');
     click(q('[data-forge-result-close]'));
     expect(modais().length).toBe(0);
     expect(hexEstado().equipped.garra).toBe('garra:fogo');

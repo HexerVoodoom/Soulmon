@@ -172,6 +172,9 @@ export function sm2Button(
   return { ...base, border: '1px solid var(--sm2-muted)', backgroundColor: 'var(--sm2-surface)', color: 'var(--sm2-ink)' };
 }
 
+/** Dono 08/12: botão simples (tela Sua conta), sem placa de arte. `sm` marca `--sm2-btn-chip`, que o CSS da arte exclui; a altura volta a 48. */
+export const sm2ButtonSimples = (variant: Sm2ButtonVariant, disabled = false): CSSProperties => ({ ...sm2Button(variant, disabled, 'sm'), minHeight: 48 });
+
 /**
  * Campo de texto/data/hora. Nativo, e não o `Input` do shadcn: aquele sorteia
  * `id`/`name` a cada montagem (o que quebra `htmlFor`) e traz

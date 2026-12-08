@@ -70,7 +70,8 @@ export function EntradaCombate({ tela, language, carregar, onBack, children }: {
     </div>
   );
   return (
-    <>
+    // Minigame é sempre no tema escuro (dono, 08/12/2026): o atributo redefine os tokens `[data-theme]` só aqui dentro.
+    <div data-theme="dark" style={{ display: 'contents' }}>
       {passou && (
         <Suspense fallback={null}>
           {children}
@@ -84,6 +85,6 @@ export function EntradaCombate({ tela, language, carregar, onBack, children }: {
         </div>,
         document.body,
       )}
-    </>
+    </div>
   );
 }

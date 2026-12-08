@@ -1,7 +1,7 @@
 import { DIA_ATIPICO_POR_SEMANA } from '../utils/diaAtipico';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
-  ActionRow, ModalSheet, Disclosure, Field, GroupCard, Segment, SwitchRow, TimeField, sm2Button, sm2Hint, sm2Text,
+  ActionRow, ModalSheet, Disclosure, Field, GroupCard, Segment, SwitchRow, TimeField, sm2ButtonSimples, sm2Hint, sm2Text,
 } from './form/FormKit';
 import { Icon } from './ui/Icon';
 import { InfoTip } from './ui/InfoTip';
@@ -461,7 +461,7 @@ export function SettingsPage({
               type="button"
               onClick={handleRestore}
               disabled={!restoreInput.trim() || restoreStatus === 'loading'}
-              style={{ ...sm2Button('outline', !restoreInput.trim() || restoreStatus === 'loading'), marginTop: 8, width: '100%' }}
+              style={{ ...sm2ButtonSimples('outline', !restoreInput.trim() || restoreStatus === 'loading'), marginTop: 8, width: '100%' }}
             >
               {restoreStatus === 'loading'
                 ? tx('Restaurando…', 'Restoring…')
