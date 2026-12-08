@@ -1479,8 +1479,8 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
       const r = await usarIndicacao(await emailToSaveId(authEmail ?? ''), codigoInd);
       setCodigoAceito(r.promo
         ? tx('Código SOULMON aceito! Um Glitchtama chegou na sua caixa de cartas.', 'SOULMON code accepted! A Glitchtama is waiting in your mailbox.')
-        : tx(`${r.nome || 'Seu amigo'} foi adicionado à sua lista de amigos. Um Glitchtama chegou na sua caixa de cartas.`,
-          `${r.nome || 'Your friend'} was added to your friends list. A Glitchtama is waiting in your mailbox.`));
+        : tx('{nome} foi adicionado à sua lista de amigos. Um Glitchtama chegou na sua caixa de cartas.',
+          '{nome} was added to your friends list. A Glitchtama is waiting in your mailbox.').replace('{nome}', r.nome || tx('Seu amigo', 'Your friend')));
     } catch (e) {
       const m = String((e as Error)?.message ?? e);
       setCodigoAviso(/already-used/.test(m) ? tx('Você já usou um código.', 'You already used a code.')
