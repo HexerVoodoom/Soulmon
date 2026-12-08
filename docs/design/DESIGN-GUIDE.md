@@ -50,6 +50,8 @@ Levantamento (código, 22/11/2026): **~718 `<button` em 223 arquivos .tsx**; ~13
 
 **Hierarquia:** 1 CTA principal por tela (modal conta como tela própria: `CtaButton` só no `ModalFrame` de prédio, `sm2Button` em folha avulsa) → secundária = `CtaTextButton` (ao lado de CtaButton) ou o par `primary`+`outline` (sem CtaButton) → terciária = `quiet`/`ghost`.
 
+**Par de botões (D-87, dono, 08/12/2026):** dois botões de ação num modal/folha ficam EMPILHADOS, nunca lado a lado: a ação principal (CTA) em cima, a secundária (cancelar/depois/agora não) embaixo. Contêiner `.sm2-acoes` (`index.css`): coluna, largura igual nos dois, gap fixo `--sm2-space-2` (8 px), largura máx. 320 px centrada, altura mínima 48 px (o tamanho `md`). Destrutivo: a ação destrutiva fica em cima com a variante `danger` (não `primary`). Dentro da pilha use o tamanho `md` (nada de `sm`/`minHeight` inline, que vencem o mínimo). Exceções aceitas: botão pequeno de compra dentro de card (Buy), stepper −/+, segmento de escolha (tarefa/hábito), paginador Voltar/Próximo, aceitar/recusar por linha de lista, controles dentro de minijogo. Lista das telas e das exceções no PR do D-87. `.sm2-conta-two` (lado a lado) fica só no consentimento de passos (StepsCard/StepsInviteModal, mesmo peso de propósito); o resto migra para `.sm2-acoes`. Confirmação de volta irreversível (Fenda "Sem volta") = `danger`.
+
 **Estados (todas as categorias):** padrão · hover (só desktop) · pressed · foco visível · desabilitado (`--sm2-surface-2` + `--sm2-muted`) · ocupado (`sm2-kit-btn-busy`, só `PixelButton`). CtaButton tem arte por estado; `sm2Button` marca `--sm2-btn:<variant|disabled>` para o CSS do pressed. Alvo ≥ 44 travado por `alvo44.test.tsx`.
 
 **Do / Don't:** use `--sm2-on-primary` sobre `primary-fill`, nunca `primary-ink` · não coloque `CtaButton` em modal/popup pequeno · não crie botão novo com `all: unset` · a ação principal sempre tem rótulo; o resto pode ser só ícone com `aria-label`.
@@ -119,6 +121,7 @@ Regras:
 3. Medidas que a arte impõe (pads, caps, largura de gema) viram tokens com valor por pele; peças com `<img>` escolhem a peça num único ponto (mapa por pele), nunca `if` espalhado.
 
 ## 8. Changelog
+- 2026-12-08 — D-87: regra do par de botões empilhado (CTA em cima, `.sm2-acoes`, gap 8, mínimo 48); ver §3.1.
 - 2026-11-29 — dono aposentou o CTA de canos e folhas (`.sm2-cta`, `btn-cta*`): o CTA principal e a compra usam a mesma placa dourada; o tom `acao` deixou de existir. O custo à vista no rótulo é o que marca a compra. EVOLVE fica fora (arte própria).
 - 2026-11-24 — duas interfaces, fase 1: chave `data-ui="arte"|"minimal"` + contexto + opção em Configurações (atrás de flag) + guard de CSS; nenhum visual mudou.
 - 2026-11-24 (noite) — decisões do dono (REGISTRO §524, §525): borda longa do popup cristal = variante A (faixa turquesa lisa fina, sem fio de bronze), quinas geradas pelo dono; título de modal central INLINE sem placa e ✕ glifo à direita em ~22 modais, margem externa 16 px; as folhas de baixo (`AreaSheet`/`SheetFrame`) AINDA usam a placa (está desenhada na arte) até existir arte de topo sem placa.

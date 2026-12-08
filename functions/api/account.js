@@ -123,6 +123,7 @@ import { rkKeyFor } from './_rankings.js';
 import { coopLeave, grupoDe, coopOfKey, coopCkKey, coopFioKey, coopMemKey, lerFio, apagarClaims, lerGolpes, semanaDe, semanasDeClaim, coopClaimKey, lerConjunto, coopScenesKey, coopShellKey, coopPartKey, lerDiasCarregados, exportarFeiraDaPessoa } from './_coop.js';
 import { apagarPedido } from './_claDiretorio.js';
 import { apagarConviteDe } from './_natalConvite.js';
+import { apagarIndicacaoDe } from './_indicacao.js';
 import { nickFoldKeyDaChave } from './_profile.js';
 import { EVO_FEED_KEY, EVO_FEED_BLOB_TTL_S, readFeed, purgeFeedOf } from './_evoFeed.js';
 
@@ -657,7 +658,7 @@ function plan(c, saveId) {
       // em `sobrevive` (5 anos, justificativa fiscal que não se aplica a licença).
       ...c.steamLicenseKeys,
     ].filter(Boolean),
-    minimiza: c.entitlement ? [`${ENT_PREFIX}${saveId} — usage (AI, ads), the paid tier, the Credits balance, the survey mark (ent.survey) and purchase details are removed (a purchase is not restored after deletion); only the AI counters and the owner courtesy stay`] : [],
+    minimiza: c.entitlement ? [`${ENT_PREFIX}${saveId} — usage (AI, ads), the paid tier, the Diamonds balance, the survey mark (ent.survey) and purchase details are removed (a purchase is not restored after deletion); only the AI counters and the owner courtesy stay`] : [],
     // Sobrevive o comprovante de COMPRA (Play/cortesia). A licença Steam saiu
     // desta lista em 22/09/2026 e passou para `apaga` (#54).
     sobrevive: Array.isArray(c.entitlement?.consumedOrders)
@@ -879,6 +880,7 @@ async function handleDeleteConfirm(env, saveId, body) {
   // §243: convites, presentes do dia, histórico de presentes e marca da migração de amizades (convite alheio que cite esta conta some na leitura: o perfil não existe mais).
   for (const k of [`freq:${saveId}`, `gsent:${saveId}`, `gnote:${saveId}`, `gmir:${saveId}`]) await tentar(k, () => store.delete(k));
   await tentar('natal-convite', () => apagarConviteDe(env, saveId)); // §P3-NATAL-CONVITE: registros por hash do save
+  await tentar('indicacao', () => apagarIndicacaoDe(env, saveId)); // D-72: código e índice de quem indica
   if (c.pidIndexed) await tentar(`pid:${c.pid}`, () => store.delete(`pid:${c.pid}`));
   if (c.profile) await tentar(`profile:${saveId}`, () => store.delete(`profile:${saveId}`));
 

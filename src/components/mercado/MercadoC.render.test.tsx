@@ -161,10 +161,19 @@ describe('C3 - Panora: Molduras / Backgrounds separados, Bits / Honra dentro', (
     expect(document.querySelector('[data-frame-shelf-empty]')).toBeTruthy();
   });
 
-  it('moldura já tida mostra "Yours"', () => {
+  it('D-55: recém-comprada continua na linha com o aviso; possuída de antes some', () => {
+    const { rerender } = renderWithCss(<MercadoStallSheet {...base} stall="background" onBuyFrame={() => true} />);
+    fireEvent.click(screen.getByRole('tab', { name: 'Frames' }));
+    fireEvent.click(document.querySelector(`[data-frame-buy="${shopFrame.id}"]`)!);
+    fireEvent.click(document.querySelector(`[data-frame-confirm="${shopFrame.id}"]`)!);
+    rerender(<MercadoStallSheet {...base} stall="background" onBuyFrame={() => true} ownedFrames={[shopFrame.id]} />);
+    expect(document.querySelector(`[data-frame-item="${shopFrame.id}"] [data-frame-owned]`)).toBeTruthy();
+  });
+
+  it('D-55: moldura já tida não aparece na vitrine', () => {
     renderWithCss(<MercadoStallSheet {...base} stall="background" ownedFrames={[shopFrame.id]} />);
     fireEvent.click(screen.getByRole('tab', { name: 'Frames' }));
-    expect(document.querySelector(`[data-frame-item="${shopFrame.id}"] [data-frame-owned]`)).toBeTruthy();
+    expect(document.querySelector(`[data-frame-item="${shopFrame.id}"]`)).toBeNull();
   });
 
   it('decoração não tem a aba Frames', () => {

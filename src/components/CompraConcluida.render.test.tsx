@@ -4,6 +4,7 @@ import { screen, fireEvent, act, cleanup, waitFor } from '@testing-library/react
 import { render } from '../test/renderTx';
 import { setTxLanguage } from '../utils/i18n';
 import { installDomGlobals } from '../test/renderEnv';
+import { SOUL_LINK_ARTE } from './SoulLinkCard';
 import { CompraConcluida } from './CompraConcluida';
 import { CreditsModal } from './CreditsModal';
 import { UnlockAccountModal } from './UnlockAccountModal';
@@ -44,9 +45,26 @@ describe('CompraConcluida (D-17 / D-31)', () => {
     render(<CompraConcluida kind="unlock" onClose={onClose} />);
     const tela = document.querySelector('[data-compra-concluida="unlock"]')!;
     expect(screen.getByText('Congratulations, you unlocked the item')).toBeTruthy();
+    expect(tela.querySelector('[data-compra-art]')?.getAttribute('src')).toBe(SOUL_LINK_ARTE); // D-32: a arte é o item
     expect(tela.querySelector('[data-compra-qtd]')).toBeNull();
     act(() => { fireEvent.keyDown(tela, { key: 'Escape' }); });
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('D-32b: "Depois" fecha SEM seguir para o ritual (onClose não roda); sem onDepois não há botão', () => {
+    const onClose = vi.fn(); const onDepois = vi.fn();
+    setTxLanguage('pt-BR');
+    render(<CompraConcluida kind="unlock" onClose={onClose} onDepois={onDepois} />);
+    fireEvent.click(screen.getByText('Depois'));
+    expect(onDepois).toHaveBeenCalledTimes(1);
+    expect(onClose).not.toHaveBeenCalled();
+    fireEvent.keyDown(document.querySelector('[data-compra-concluida]')!, { key: 'Escape' }); // Esc adia, não abre o ritual
+    expect(onDepois).toHaveBeenCalledTimes(2);
+    fireEvent.click(screen.getByText('Fazer o ritual'));
+    expect(onClose).toHaveBeenCalledTimes(1);
+    cleanup();
+    render(<CompraConcluida kind="credits" amount={1} onClose={onClose} />);
+    expect(document.querySelector('[data-compra-depois]')).toBeNull();
   });
 
   it('CreditsModal: nada no clique; o pop-up só aparece depois de o servidor confirmar', async () => {

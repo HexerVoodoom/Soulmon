@@ -60,6 +60,7 @@ import { nivelDe, textoDoNivel } from '../utils/habitoNivel';
 import { catalogIfLoaded } from '../data/catalogoCarga';
 import { ItensDoNivel } from './NivelItens';
 import { tx } from '../utils/i18n';
+import { isStrollTaskId } from '../utils/strollHomeTask';
 
 /** Seção do link "Ir ao Caderno": `formato:nível` (LV = nº de campos do jornal, SPEC-v5 §1; sem nível = LV1). */
 const cadernoSecao = (a: Activity) => {
@@ -232,7 +233,8 @@ export function DailyRituals({
   const ativas = tasks
     .filter(t => isActive(t))
     .sort((a, b) => Number(a.completed && !congelados.has(`t:${a.id}`)) - Number(b.completed && !congelados.has(`t:${b.id}`)));
-  const oculto = (id: string) => !!dayPlan && isHiddenByPlan(dayPlan.view, String(id));
+  // D-85: a tarefa do Stroll é derivada (fora de `tasks`, logo fora do `bornToday`); escolhida agora, nunca a esconde o plano de ontem.
+  const oculto = (id: string) => !!dayPlan && !isStrollTaskId(String(id)) && isHiddenByPlan(dayPlan.view, String(id));
   const tarefas = ativas.filter(t => taskIsForToday(t, now)).filter(t => t.completed || !oculto(t.id));
   const guardadas = tasks.filter(t => !isActive(t));
   /* Concluídas HOJE (já fora de `tasks`, no histórico). Uma tarefa que acabou
@@ -517,7 +519,7 @@ export function DailyRituals({
   function marksDe(id: string | number): ReactNode {
     const m = dayPlan?.marks;
     const mine = m ? MARK_KINDS.filter(k => markId(m, k) === String(id)) : [];
-    return mine.length ? mine.map(k => <span key={k} data-ritual-mark={k} role="img" aria-label={markText(k, 'aria')} style={{ display: 'flex', flex: 'none' }}><MarkIcon kind={k} size={16} /></span>) : undefined;
+    return mine.length ? mine.map(k => <span key={k} data-ritual-mark={k} role="img" aria-label={markText(k, 'aria')} style={{ display: 'flex', flex: 'none' }}><MarkIcon kind={k} size={32} /></span>) : undefined;
   }
 
   function renderHabit(activity: Activity & { disponivelHoje: boolean; isComplete: boolean }): ReactNode {

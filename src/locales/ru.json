@@ -490,7 +490,6 @@
  "The tide absorbed yesterday. Nothing was charged. It comes back on Monday.": "Прилив поглотил вчерашний день. Ничего не списано. Всё вернётся в понедельник.",
  "The tide gave a little back. New week.": "Прилив немного вернул. Началась новая неделя.",
  "Nothing found is gone. The way back is the same way.": "Всё найденное осталось с тобой. Обратный путь тот же.",
- "The ember steadied.": "Уголёк стал ровнее.",
  "It went hungry for a long while and lost half a heart. Eating helps it recover.": "Он долго голодал и потерял половину сердца. Еда поможет ему восстановиться.",
  "Hearts restored. All good.": "Сердца восстановлены. Всё в порядке.",
  "Start the day": "Начать день",
@@ -2288,5 +2287,8 @@
  "Tap Home to edit your Home.": "Нажмите Home, чтобы изменить Дом.",
  "Pick the Cotton candy skin.": "Выберите скин «Cotton candy».",
  "Tap Save to equip it.": "Нажмите «Сохранить», чтобы применить.",
- "Done! Switch skins here anytime.": "Готово! Менять скин можно здесь в любой момент."
+ "Done! Switch skins here anytime.": "Готово! Менять скин можно здесь в любой момент.",
+ "To evolve further, you need this equipment.": "Чтобы развиваться дальше, тебе нужно это снаряжение.",
+ "Equip Soul Link": "Надеть Soul Link",
+ "Already bought: restore purchase": "Уже купил: восстановить покупку"
 }

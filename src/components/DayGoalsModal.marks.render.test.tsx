@@ -119,6 +119,18 @@ describe('tutorial do gesto', () => {
     mount({ fuse: fuse({ coach: { seen: true, onSeen } }) });
     expect(document.querySelector('[data-gesture-coach]')).toBeNull();
   });
+  it('D-40: no tutorial o gesto é imitável — arrastar com o dedo na hora (sem segurar) aplica o sapo e encerra', () => {
+    const onSeen = vi.fn();
+    mount({ fuse: fuse({ coach: { seen: false, onSeen } }) });
+    marcar('Pagar conta');
+    (document as unknown as { elementFromPoint: () => Element }).elementFromPoint = () => document.querySelector('[data-day-goal="t1"]')!;
+    fireEvent.pointerDown(sq('frog'), { clientX: 5, clientY: 5, pointerType: 'touch', button: 0 });
+    fireEvent(window, new MouseEvent('pointermove', { clientX: 60, clientY: 60 }));
+    fireEvent(window, new MouseEvent('pointerup', { clientX: 60, clientY: 60 }));
+    expect(document.querySelector('[data-mark-on="frog"]')).toBeTruthy();
+    expect(onSeen).toHaveBeenCalledTimes(1);
+    expect(document.querySelector('[data-gesture-coach]')).toBeNull();
+  });
   it('só um soltar VÁLIDO encerra (tocar no quadrado ou aplicar em item desmarcado não); aplicar em item marcado encerra', () => {
     const onSeen = vi.fn();
     mount({ fuse: fuse({ coach: { seen: false, onSeen } }) });

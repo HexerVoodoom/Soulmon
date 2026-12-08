@@ -155,7 +155,7 @@ describe('tickets dos minijogos: fluxo real no AreaView', () => {
     expect(ler('DinoGame.tsx')).toContain('if (onReplayRound && !onReplayRound()) return; start(1, true);');
     expect(ler('SoulBarrage.tsx')).toContain('if (onReplayRound && !onReplayRound()) return; start();');
     expect(ler('Match3Game.tsx')).toContain('if (onReplayRound && !onReplayRound()) return; restart();');
-    expect(ler('RPSGame.tsx').match(/if \(onReplayRound && !onReplayRound\(\)\) return; setLevel\(/g)).toHaveLength(2);
+    expect(ler('RPSGame.tsx').match(/if \(onReplayRound && !onReplayRound\(\)\) return; setLevel\(/g)).toHaveLength(1); // D-54: só o "Jogar" (comum) sobrou
     const area = ler('nav/AreaView.tsx');
     expect(area.match(/onReplayRound=\{replayRound\}/g)).toHaveLength(4);
   });

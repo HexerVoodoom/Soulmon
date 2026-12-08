@@ -23,6 +23,7 @@ import {
 } from './habitRhythm';
 import { wakeDueTasks } from './taskTriage';
 import { protecaoDoDia, type DiaAtipico } from './diaAtipico';
+import { NEUTRAL_FOOD_EMOJI } from '../constants/labels';
 import { playerDayIso } from './playerDay';
 import { ensureSeasonProgress, applySeasonMedal } from './seasons';
 import { awardBondXP, bondLevelFor } from './bond';
@@ -1338,6 +1339,8 @@ function computeDailyResetCore<T extends Record<string, any>>(prev: T, opts: Dai
     maxHealthPoints: newMaxHP,
     perfectDays: newPerfectDays,
     evolutionPoints: newEvolutionPoints,
+    // D-33 (SPEC-v5 §4.3): o dia atípico respondido rende +1 comida neutra, uma vez (a virada julga o dia uma vez só).
+    ...(ptsDiaAtipico > 0 ? { foodInventory: { ...prev.foodInventory, [NEUTRAL_FOOD_EMOJI]: (prev.foodInventory?.[NEUTRAL_FOOD_EMOJI] ?? 0) + 1 } } : {}),
     ...(prev.megaPoints !== undefined || newMegaPoints > 0 ? { megaPoints: newMegaPoints } : {}),
     ...((prev as any).glitchtamaCarry !== undefined || buffGlitch.carry > 0 ? { glitchtamaCarry: buffGlitch.carry } : {}),
     ...((prev as any).goldenGlitchtamaCarry !== undefined || buffGolden.carry > 0 ? { goldenGlitchtamaCarry: buffGolden.carry } : {}),

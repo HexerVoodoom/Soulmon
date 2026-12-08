@@ -56,6 +56,7 @@ function passarTermos(pt = false) {
     : 'I have read and agree to the Terms of Use and the Privacy Policy'));
   fireEvent.click(screen.getByText(pt ? 'Tenho 18 anos ou mais' : 'I am 18 or older'));
   fireEvent.click(btn(pt ? 'Continuar' : 'Continue'));
+  { const nao = screen.queryByRole('button', { name: pt ? 'Não tenho' : "I don't" }); if (nao) fireEvent.click(nao); } // D-72: "Tem um código?" (só com e-mail)
 }
 
 beforeAll(async () => { await import('../utils/oracle/familias'); await import('../utils/oracle/motor'); await import('../utils/soulProfile'); }, 120_000);

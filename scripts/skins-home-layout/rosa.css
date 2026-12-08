@@ -1,8 +1,7 @@
 /* ROSA (D-73b/D-73c, dono 07/12/2026: a skin PODE reposicionar; referência gratis-rosa-fofinha.png). Medidores e cuidados SAEM da cena
-   para uma faixa logo abaixo, a cena é a cerejeira (sobrepõe o cenário do jogador só com a Rosa), a missão do dia vira pílula com o "+" ao
+   para uma faixa logo abaixo, a cena tem o MESMO tamanho e posição da Padrão (D-79) e mostra o fundo equipado (D-83) cortado 42 px antes da base, onde a Padrão põe os medidores (dono 07/12), a missão do dia vira pílula com o "+" ao
    lado, cada seção da lista vira um painel com aba de laço/coração. As molduras são CSS (bordas e brilho), não as peças pintadas. */
 :root[data-home-skin="rosa"] {
-  --sm3-cena-h: 172px;
   --hs-moldura-topo: none; --hs-moldura-base: none; --hs-medalhao: none; --hs-placa: none; --hs-cena-moldura: none; --hs-painel-stats: none;
   --hs-lista-painel: none; --hs-aba: none; --hs-barra-comando: none; --hs-btn-mais: none;
   --hs-btn-mapa: none; --hs-btn-carta: none; --hs-btn-missao: none; --hs-btn-missao-vazio: none;
@@ -32,19 +31,17 @@
 :root[data-home-skin="rosa"] :is(.sm2-corner-link [data-corner-map-icon], [data-mail-link] [data-mail-icon], [data-missions-link]:not([data-missions-row="0"]) > span) {
   box-sizing: border-box; border: 2px solid var(--rosa-borda-escura); border-radius: 10px; background: var(--rosa-pessego) !important; box-shadow: var(--rosa-sombra), inset 0 1px 0 #fff;
 }
-/* Cena: cerejeira clara numa moldura arredondada branca com brilho rosa; sem o pé esmaecido (a moldura fecha a cena). */
-:root[data-home-skin="rosa"] .sm3-home-sticky { padding-bottom: 50px; }
+/* Cena: mesma caixa da Padrão (D-79) e o fundo que o jogador equipou (D-83); só a moldura arredondada branca com brilho rosa é da Rosa. */
+:root[data-home-skin="rosa"] .sm3-home-sticky { padding-bottom: 8px; }
 :root[data-home-skin="rosa"] .sm3-home-sticky .sm3-cena { overflow: visible; }
-:root[data-home-skin="rosa"] .sm3-cena .sm3-cena-viewport { clip-path: inset(0 6px round 18px); }
-:root[data-home-skin="rosa"] .sm3-cena::after { inset: 0 6px; border: 2px solid var(--rosa-borda-media); border-radius: 18px; border-image: none; box-shadow: inset 0 0 0 3px #fff, 0 0 0 1.5px #fff, 0 4px 14px rgba(224, 69, 123, .28); }
-:root[data-home-skin="rosa"] [data-cena-arte] { background-image: url('../../assets/backgrounds/bg-cerejeira-bosque-de-cerejeiras.webp') !important; top: 0 !important; bottom: 0 !important; height: auto !important; background-size: auto 128% !important; background-position: 12% 0 !important; -webkit-mask-image: none !important; mask-image: none !important; }
-:root[data-home-skin="rosa"] .sm3-cena[data-cena-pintada] [data-sleep-veil] { -webkit-mask-image: none; mask-image: none; }
+:root[data-home-skin="rosa"] .sm3-cena .sm3-cena-viewport { clip-path: inset(0 0 42px round 18px); }
+:root[data-home-skin="rosa"] .sm3-cena::after { inset: 0 0 42px; border: 2px solid var(--rosa-borda-media); border-radius: 18px; border-image: none; box-shadow: inset 0 0 0 3px #fff, 0 0 0 1.5px #fff, 0 4px 14px rgba(224, 69, 123, .28); }
 /* Faixa de medidores (pílula) e cuidados (quadrados pêssego de 44 px) logo abaixo da cena. */
-:root[data-home-skin="rosa"] .sm3-home-sticky :is(.sm3-stats, .sm3-cuidar) { bottom: -47px; }
+:root[data-home-skin="rosa"] .sm3-home-sticky :is(.sm3-stats, .sm3-cuidar) { bottom: -5px; }
 :root[data-home-skin="rosa"] .sm3-home-sticky .sm3-stats { left: 8px; height: 36px; margin-bottom: 4px; padding: 0 6px; gap: 6px; box-sizing: border-box; border: 2px solid var(--rosa-borda-clara); border-radius: 999px; background: var(--rosa-perola); box-shadow: var(--rosa-sombra), inset 0 1px 0 #fff; }
 :root[data-home-skin="rosa"] .sm3-stats .sm2-num { font-size: 15px; color: var(--hs-ink); }
 :root[data-home-skin="rosa"] .sm3-stats [data-low] .sm2-num { color: #C2185B; }
-:root[data-home-skin="rosa"] .sm3-home-sticky .sm3-cuidar { right: 6px; bottom: -48px; gap: 2px; }
+:root[data-home-skin="rosa"] .sm3-home-sticky .sm3-cuidar { right: 6px; bottom: -6px; gap: 2px; }
 :root[data-home-skin="rosa"] .sm3-cuidar .sm3-cuidado { width: 44px; height: 44px; position: relative; isolation: isolate; border: 0; background: none; box-shadow: none; }
 /* Alvo de 44 px; o quadrado pintado tem 38 (como na referência). */
 :root[data-home-skin="rosa"] .sm3-cuidar .sm3-cuidado::before { content: ""; position: absolute; inset: 3px; z-index: -1; border: 2px solid var(--rosa-borda-escura); border-radius: 11px; background: var(--rosa-pessego); box-shadow: var(--rosa-sombra), inset 0 1px 0 #fff; }
@@ -75,6 +72,10 @@
 :root[data-home-skin="rosa"] [data-home-scroll] .sm2-ritual-row { min-height: 44px; }
 :root[data-home-skin="rosa"] [data-home-scroll] [data-ritual-check] > span { width: 22px !important; height: 22px !important; border-radius: 6px !important; border-color: var(--rosa-borda) !important; background-color: #fff; }
 :root[data-home-skin="rosa"] [data-home-scroll] .sm2-ritual-name { font-size: 14px; }
+/* D-82: marcado = caixa cheia de rosa com check branco, como na referência. */
+:root[data-home-skin="rosa"] [data-home-scroll] [data-ritual-check][aria-checked="true"] > span { background: linear-gradient(#FD8EA2, #F07A94) !important; border-color: #E8708C !important; }
+:root[data-home-skin="rosa"] [data-home-scroll] [data-ritual-check][aria-checked="true"] > span > * { color: #fff !important; filter: none !important; }
+:root[data-home-skin="rosa"] [data-home-scroll] [data-ritual-check][aria-checked="true"] > span::after { content: none; }
 /* Barra do chat: pílula de borda rosa grossa, ">_" na tinta da skin. */
 :root[data-home-skin="rosa"] .sm3-dock .sm3-term { height: 44px; margin-inline: 5px; box-sizing: border-box; border: 3px solid var(--rosa-borda); border-radius: 999px; background: linear-gradient(#FFF2F7, #FBD3E2); box-shadow: inset 0 2px 4px rgba(255, 255, 255, .95), inset 0 -3px 6px rgba(224, 69, 123, .12), var(--rosa-sombra); color: var(--hs-ink); }
 :root[data-home-skin="rosa"] .sm3-dock :is(.sm3-term-prompt, .sm3-term-cur) { color: var(--hs-ink); font-size: 22px; font-weight: 800; }

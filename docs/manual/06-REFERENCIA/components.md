@@ -638,7 +638,8 @@ Uma entrada por módulo não-teste de `src/components` (91 módulos, `find src/c
 **Régua:** `src/components/home/Mochila.render.test.tsx`, `Mochila.filesModal.render.test.tsx` (moldura, disquete com `.exe` e ×N, selecionado, vazio, slots, a11y das abas).
 
 ### `src/components/home/FeedBubble.tsx`
-**Papel:** balão do pet ao comer — mostra a COMIDA dada em 3 estágios (~350 ms cada) e some; sem arte dos estágios mostra só um coração (`ITEM_ART['💗']`), nunca as mãozinhas. Movimento reduzido: estágio 1 e some.
+
+**Papel:** balão do pet ao comer — mostra a COMIDA dada em 3 estágios (~350 ms cada) e some; sem arte dos estágios: prato do Restaurante (`dish:<id>`) mostra a arte do prato (`ITEM_ART`, 32 px sem `pixelated`, `data-stage="item"`, D-70 08/12/2026); comida comum mostra só um coração (`ITEM_ART['💗']`), nunca as mãozinhas. Movimento reduzido: estágio 1 e some.
 **Props:** `emoji`, `runKey`, `reducedMotion`, `position`, `onDone`.
 **Estado/efeitos relevantes:** `stage` + timers por `runKey`.
 **Usado por:** `CompanionHUD.tsx` (disparado por `feedAnim`).
@@ -1168,6 +1169,9 @@ Os itens e o "x2" vêm de `NivelItens.tsx` (`ListaDeItens`, `ItensDoNivel`).
 **Régua:** nenhuma (`find src/components -maxdepth 1 -name 'HelpModal.*test.ts*'` vazio, 09/09/2026).
 **Avisos do arquivo:** desde `5b91717c` (21/09/2026, copy §6, L10/§16 da bíblia) a frase de abertura diz que o universo é universo — "estes são os nomes dele, e nenhum deles descreve você" — para bloquear a inferência de tipologia ("então eu sou akasha") que a adjacência ficha ↔ respostas ensina; era 7 seções/24 verbetes até 90 palavras, cortado para o que o `GuideModal` NÃO responde; verbete cuja explicação já está na própria tela (indicador de cocô, botão de banho) saiu; nenhuma descrição passa de duas linhas; números sempre de constante, nunca escritos à mão.
 
+### `src/components/IndicacaoCodigo.tsx`
+**Dono de:** D-72 (08/12/2026), o código de indicação de quem joga (o amigo cola no cadastro) e quantos já entraram com ele; o 5º dá o Golden Glitchtama. Lê `getIndicacao` (`utils/community`).
+
 ### `src/components/InstallPrompt.tsx`
 **Dono de:** cartão de instalação da PWA dentro das Configurações — não é modal, nasce numa lista de opções.
 **Props principais:** `InstallPromptProps` — `language?`. `BeforeInstallPromptEvent` (interface local para o evento nativo do navegador).
@@ -1499,6 +1503,7 @@ A passagem do fim das perguntas para a cena do cristal (`PRONTO_STEP` do Início
 **Avisos do arquivo:** perdeu a moldura própria (ONDA 2) — era `sm-px-card` aninhado dentro do painel do hábito, três molduras para dizer "subitem"; hoje o recuo e o marcador dizem isso.
 
 ### `src/components/StepsCard.tsx`
+**O4 steps2 (08/12/2026):** os números da meta ("de 7.000 passos", "continua 7.000") usam `localeAtivo(isPt)`: o idioma extra do usuário (`data-locale`) vence o par fixo pt-BR/en-US.
 **Dono de:** o cartão opcional de Passos — apresentação pura de `utils/steps.ts`, sem estado de falha nem cobrança.
 **Props principais:** `StepsCardProps` (exportado) — contagem de passos, meta, `available` (se há sensor), callbacks de consentimento/dispensa.
 **Exports:** `StepsCardProps` (interface) · `StepsCard(props)` · `default`.
@@ -1571,10 +1576,16 @@ A passagem do fim das perguntas para a cena do cristal (`PRONTO_STEP` do Início
 
 ### `src/components/SoulLinkCard.tsx`
 **Dono de:** o card grande do Soul Link (D-30), primeira coisa do "Ver evolução" da Vesca para conta `demo` (não paga).
-**Exports:** `SOUL_LINK_ARTE` (ponto único da arte, `public/img/soul-link.png`, reserva = cristal apagado) · `SoulLinkCard({ isPt, onUnlocked, onFallback })`.
+**Exports:** `SOUL_LINK_ARTE` (ponto único da arte, `public/img/soul-link.png`, reserva = cristal apagado) · `SoulLinkCard({ isPt, onUnlocked, onFallback, naParede? })` (`naParede`, D-29: preço e CTA em cima, arte 96px, sem a dica, link "restaurar compra" = `onFallback`).
 **Estado/efeitos relevantes:** `useState` (`busy`, `message`); compra direto pela Play (`purchase(FULL_UNLOCK_SKU)`, mesmo SKU do `UnlockAccountModal`); fora do Android chama `onFallback` (abre o modal de desbloqueio); some com a loja fechada (`useStoreOpen`).
-**Chamado por:** `src/components/nav/AreaView.tsx` (só fora da DEMO LOCAL: `!props.demo`, e fora da loja desktop).
+**Chamado por:** `src/components/nav/AreaView.tsx` (só fora da DEMO LOCAL: `!props.demo`, e fora da loja desktop) e `src/components/SoulLinkParede.tsx`.
 **Régua:** `src/components/SoulLinkCard.render.test.tsx`.
+
+### `src/components/SoulLinkParede.tsx`
+**Dono de:** a parede do Champion (D-29). Com a evolução paga (`evolucaoPaga`) e a barra cheia, o botão de evoluir vira "Equipar Soul Link" (`rotuloEvoluir`, em `pixel/EvolveButton.tsx`; no desktop fica "Evoluir") e o toque abre o Mysterious Summon (`NpcSequence`, arte `LOT_NPC_ART['laboratorio:perfil']`) com a fala "Para evoluir mais, você precisa desse equipamento" e o `SoulLinkCard` como ação.
+**Exports:** `SoulLinkParede({ language, onUnlocked, onFallback, onClose })`.
+**Chamado por:** `src/App.tsx` (`abrirParede`: `handleEvolveRequest` e a abertura automática única `PAYWALL_CHAMPION_VISTO`; desktop cai no `UnlockAccountModal` `evolve-free`; DEMO LOCAL recusa). Compra confirmada (parede ou card da Vesca) = D-32: `CompraConcluida kind="unlock"` (pop-up do D-31) e, ao fechar, `handleAccountUnlocked` (ritual do Oráculo: cena do cristal, Rookie própria gerada pela API com o progresso salvo; `accountTier` vira `paid` já na compra; `revelacaoPendente` cobre o receptáculo pago, então ritual cancelado ou app fechado volta pelo Evoluir; `handleUpgradeRevealed` limpa `receptaculo`).
+**Régua:** `src/components/SoulLinkParede.render.test.tsx`.
 
 ### `src/components/UnlockAccountModal.tsx`
 **Dono de:** o desbloqueio completo DENTRO do jogo (não só na tela inicial) — o modal de compra e o convite discreto `UnlockNudge`.
@@ -1830,6 +1841,7 @@ Era um `<img>` com fallback visual (SVG de erro em base64) remanescente do impor
 **Dono de:** as três peças partilhadas pelos oito rituais (canvas Rituais, DECISÕES §21, D-R1…D-R3): o **diálogo centrado** `.dlg` SIS-06 sobre o scrim literal do `ModalSheet` (`RITUAL_SCRIM` = `rgba(4,18,20,.55)`), o **vidro sem anel** onde o pixel entra (sprite 64/128, cena 96, aventura 48, emblema 64 — sempre múltiplo de 0,5× do nativo) e a **linha rótulo/valor** do relatório (12 `muted` · 14/500 tabular; destaque em tinta `primary-ink`, perda em peso 400 sem sinal). **`semMoldura` (01/12/2026):** o cartão não veste a pele de pedra quando a arte do chamador já é a moldura (pop-up do Pesadelo).
 **Props principais:** `RitualDialogProps` (exportado) — `label?`/`labelledBy?`, `onClose`, `zIndex?` (200 intersticial · 300 cerimônia), `maxWidth?` (380/340/320), `closeLabel?` (× 44; ausente = sem ×), `closeSide?: 'start' | 'end'` (I3: `'start'` padrão = `BackArrow icon="close"` no fluxo, canto superior ESQUERDO acima do título, com `order: -1` para `closeLast` manter o foco por último; `'end'` = X absoluto no canto superior DIREITO, só quando fechar encerra uma atividade — o `NightmareBattle`), `closeLast?` (× por último no foco, E9), `focusContainer?` (foco inicial no container em efeito de layout — o check-in), `veilRole?: 'status'`. `RitualGlassProps` — `width`, `height?`, `align?: 'center'|'end'`. `SpriteGlass` — `spriteUrl`, `size?` (96), `sprite?` (64). `RitualRow` — `label`, `value`, `tone?: 'hi'|'soft'`.
 **Exports:** `RITUAL_SCRIM` · `RitualDialog` · `RitualGlass` · `SpriteGlass` · `RitualRow` · `RitualRowTone` · `ritualLabel` (Rubik 12/500 caixa alta `muted`) · `ritualTitle` (Fredoka 20/600 `ink`).
+**D-42 (08/12/2026):** com a moldura de pedra e SEM `title`, o miolo (`.sm2-moldura-ritual .sm2-moldura-modal__conteudo`) agora tem `padding-top: var(--sm2-moldura-pad-t)` (15u, o mesmo do modo com título): antes a manchete e o × ficavam sob a placa/topo da moldura (visto a 360px no `StepsInviteModal` e no `StepGoalModal`). As variantes `cristal` e `semMoldura` não mudam.
 **Estado/efeitos relevantes:** `useDialogA11y` (trap, Escape = `onClose`, devolução do foco); `useLayoutEffect` para o foco no container quando `focusContainer`.
 **Chamado por:** `src/components/MorningCheckIn.tsx`, `FirstTaskCompletedPopup.tsx`, `DailyReportModal.tsx`, `MorningDream.tsx`, `MilestoneCeremony.tsx` (`grep -rl "ritual/RitualKit" src`, 20/09/2026).
 **Régua:** exercitado pelos testes de render dos chamadores (`MilestoneCeremony.render.test.tsx`, `MorningCheckIn.*.render.test.tsx`, `DailyReportModal.aventura.render.test.tsx`).
@@ -2123,6 +2135,7 @@ Cadeado dos prédios trancados por Vínculo (Tarefa A, 07/10/2026): `LockGlyph` 
 
 
 ### `src/components/StepGoalModal.tsx`
+**O4 steps2 (08/12/2026):** chama `setTxLanguage(language)` no render: o `tx()` global podia estar em inglês quando o modal montava, e "Daily step goal" saía na tela PT.
 **Dono de:** o modalzinho da meta de passos ao ADOTAR o hábito de caminhar (REGISTRO §413): 3.000 / 5.000 / 7.000 / 10.000 (`STEP_GOAL_OPTIONS`); escolher grava `stepGoal`, fechar não muda nada.
 **Exports:** `StepGoalModal`.
 **Chamado por:** `src/App.tsx` (lazy, aberto por `commitHabitCreate` quando o item tem recurso `steps`).
@@ -2141,6 +2154,7 @@ Cadeado dos prédios trancados por Vínculo (Tarefa A, 07/10/2026): `LockGlyph` 
 **Régua:** `src/components/weekendInvite.render.test.tsx`.
 
 ### `src/components/StepsInviteModal.tsx`
+**O4 steps2 (08/12/2026):** chama `setTxLanguage(language)` no render (mesmo motivo do `StepGoalModal`: "Daily step goal" em inglês na tela PT). Cabe a 360x640 com fonte 1,3x (print em `E:\Soulmon-assets\prints-qa\O4-STEPS2`).
 **Dono de:** o convite curto da contagem de passos (REGISTRO §283), intersticial `stepsInvite` da fila central: pergunta sim/não do MESMO peso, meta escolhível, sem X.
 **Exports:** `StepsInviteModal`, `StepsInviteModalProps`.
 **Chamado por:** `src/App.tsx`
@@ -2432,6 +2446,7 @@ A TELA do beta fechado, separada do portão para sair do chunk de entrada (`lazy
 ### `src/components/mercado/FrameShelf.tsx`
 **Dono de:** a prateleira de MOLDURAS de avatar do Mercado (C3, 18/10/2026) — a aba "Molduras" da lojinha da Panora, ao lado de Backgrounds. Lista só as de loja (`origin: 'shop'`, Bits); a aba Honra vem vazia (nenhuma moldura custa Honra). Compra em dois toques (Comprar, Confirmar); a regra é de `utils/frameBuy.ts`.
 **Props principais:** `{ language, currency, balance, owned, onBuy? }`.
+**D-55 (08/12/2026):** moldura já possuída (`owned`) não aparece na vitrine; equipar é no Perfil (`FrameSelector`).
 **Exports:** `FrameShelf(props)`.
 **Chamado por:** `src/components/mercado/MercadoSheets.tsx` (`MercadoStallSheet`, stall `background`).
 **Régua:** `src/components/mercado/MercadoC.render.test.tsx`.
@@ -2445,6 +2460,9 @@ A TELA do beta fechado, separada do portão para sair do chunk de entrada (`lazy
 **Chamado por:** `GuildSheet.tsx`. **Régua:** `src/components/PlayerSearch.render.test.tsx` (convite de um toque, largura única dos botões de linha), `GuildSheet.render.test.tsx` (botão simples na largura da ficha, clã cheio); servidor: `functions/api/guild.convite.test.js`.
 
 ### `src/components/guild/PracaVisor.tsx`, `PlantioVisor.tsx`, `MisterioVisor.tsx` e `claUi.tsx` (18/10/2026, prédios do clã)
+**Delta 08/12/2026 (D-53):** o "Plantar" do Plantio não planta direto: abre o `EscolherArvoreModal.tsx` (a Lilia, `ModalSheet`), com as 4 espécies (`PLANT_SPECIES`) em `radiogroup`, cada uma com a árvore (`ARVORE_SRC[estação][3]`), o nome, a estação (a da estação atual marcada e pré-escolhida), o fruto (`FRUIT_ART`) e o efeito ("Fruto: Bits + <decoração de `FRUTO_DECOR`>, toda semana"). CTA "Plantar <espécie>" em cima, "Agora não" embaixo. A escolha vai em `actPlantio('claPlantar', id, tz, species)`. Régua: `EscolherArvoreModal.render.test.tsx`, `GuildSheet.cla.render.test.tsx`.
+
+**Delta 08/12/2026 (D-53, follow-up):** o `EscolherArvoreModal` recebe `offer` (`PlantioView.offer`): o efeito de cada árvore mostra o número de Bits do fruto ("Nível 2 · 1 fruto/semana: 10 Bits + …"; o "Nível N" só quando melhora) e o CTA vira "Melhorar <espécie>" quando a escolhida já completou num ano anterior.
 **Sync 16/11/2026 (`b0c1e59c..6b7773143`) — `PlantioVisor.tsx`:** o Bosque entra livre; CUIDAR (regar/defender) e LUTAR na defesa perguntam com o Soulmon dormindo (`useRequireAwake`, §329); o plantio da estação não pergunta.
 **Dono de:** os três visores do clã e o encanamento comum. `src/components/guild/PracaVisor.tsx` (`PracaVisor`, `SalaPraca`, `PRACA_VISOR_HEIGHT`): 4 slots de decoração e o presente diário. `src/components/guild/PlantioVisor.tsx` (`PlantioVisor`, `SalaPlantio`, `PLANTIO_VISOR_HEIGHT`): o plantio coletivo. `src/components/guild/MisterioVisor.tsx` (`MisterioVisor`, `SalaMisterio`, `MISTERIO_VISOR_HEIGHT`): o mistério diário. `src/components/guild/claUi.tsx` (`ClaT`, `ClaOnReward`, `ClaSalaProps`, `decorName`, `rewardText`, `useClaBuilding`): tipos e ganchos que as três salas dividem. Onde moram (§141): a Praça no Clan Hall, o Plantio na sala do Grove e o Mistério na sala da Feira (`room="feira"`, cartão `guild.feira.predios.titulo`).
 **Chamado por:** `src/components/guild/GuildSheet.tsx`. **Régua:** `src/components/guild/GuildSheet.cla.render.test.tsx`.
@@ -2513,7 +2531,7 @@ A TELA do beta fechado, separada do portão para sair do chunk de entrada (`lazy
 **Dono de:** a tela da Trilha do Pet (minigame da Oficina da Mente, id `zip`); só aplica a regra de `utils/mente/zip.ts`. **Exports:** `ZipGame`.
 
 ### `src/components/mente/RedilGame.tsx`
-**Dono de:** a tela do Redil (minigame do Ateliê da Mente, id `redil`, carregado sob demanda); só aplica a regra de `utils/mente/redil.ts`. Bits pagos uma vez no fim da sessão pelo funil do App. Nasce mudo. **Exports:** `RedilGame`.
+**Dono de:** a tela do Hunt (ex-Redil/Pen, renomeado no D-65; minigame do Ateliê da Mente, id interno `redil` mantido pelo save, carregado sob demanda); só aplica a regra de `utils/mente/redil.ts`. Hexágonos chapados em SVG direto no fundo escurecido, sem caixa (D-66: livre verde-turquesa, bloqueio aceso, obstáculo e água em cinza-esverdeado `#64807A` com ≥3:1 contra o fundo medido, saída com contorno amarelo); captura = pulinho + pop-up central "Você conseguiu prender!" com Próximo campo (D-67: enquanto o pop-up está invisível o véu segura o toque e o foco só vai a "Próximo campo" quando ele aparece); fuga ao pisar na borda = pop-up "Ele fugiu" com os Bits recebidos, Jogar de novo (reinicia sem resultado) ou Sair (tela de resultado) (D-69). Bits pagos uma vez por sessão pelo funil do App: ao sair, ou na hora em que o selvagem foge (fechar o app com o pop-up aberto não perde as capturas). Nasce mudo. **Exports:** `RedilGame`.
 
 ### `src/components/play/RogueDungeonPlaceholder.tsx`
 **Dono de:** o ponto de encaixe "em breve" do Calabouço (M3), que a lane M7 troca pelo `RogueDungeon` real. **Exports:** `RogueDungeonPlaceholder({ language })`.
@@ -2593,6 +2611,10 @@ Folha da Poção de Elemento (Laboratório › Centro de Evolução): 3 espaços
 ### `src/components/onboarding/intro/SeletorIdiomaAbertura.tsx`
 **Sync 16/11/2026 (`b0c1e59c..6b7773143`):** o toque escolhe o idioma no `pointerup` mesmo se o dedo mexer; alvo ≥ 48 px e estado pressionado direto no DOM (`data-pressed`, `.sm2-idioma-opcao`).
 **Dono de:** o seletor English/Português que vem antes do opening, só para quem ainda não escolheu o idioma.
+**D-60 (08/12/2026):** cada opção leva bandeira em SVG (`BandeiraIdioma`; país por `bandeiraDoIdioma` em `src/utils/idiomas.ts`): EN = Reino Unido, PT = Brasil, es-419 = Espanha. O modal do onboarding (`SoulmonOnboarding`) usa o mesmo.
+
+### `src/components/BandeiraIdioma.tsx`
+**Dono de:** a bandeira SVG (24×16, decorativa) do seletor de idioma; emoji de bandeira não pinta no Windows.
 
 ### `src/components/onboarding/intro/introGate.ts`
 **Dono de:** as regras de entrada da cinemática (`deveTocarIntro`, `introVista`, `marcarIntroVista`), separadas do componente para o App decidir sem carregá-lo.
@@ -2659,7 +2681,8 @@ Aviso curto na Home (REGISTRO §213 emenda 2): o Soulmon do jogador está desgar
 **Dono de:** a escolha da moldura do widget V-Pet, em Configurações, usando `src/utils/widgetFrames.ts`.
 
 **Chamado por:** `src/components/SettingsPage.tsx`.
-**Chamado por (conferido):** `src/components/SettingsPage.tsx` (linha "Moldura do widget", dentro de `ModalSheet`) e `src/components/mercado/MercadoSheets.tsx` (aba "Widget" da lojinha de Background). Compra = Play Billing `moldura_<elemento>`; preço sempre de `getLocalizedPrice` (sem plugin/loja fechada = "Indisponível").
+**Chamado por (conferido):** `src/components/SettingsPage.tsx` (linha "Moldura do widget", dentro de `ModalSheet`) e `src/components/mercado/MercadoSheets.tsx` (aba "Widget" da lojinha de Background).
+**D-55 (08/12/2026):** prop `shopOnly` (o Mercado passa): só as trancadas (à venda); some a padrão e as já possuídas; lista vazia = "Tudo daqui já é seu." Usar/trocar fica nas Configurações. Compra = Play Billing `moldura_<elemento>`; preço sempre de `getLocalizedPrice` (sem plugin/loja fechada = "Indisponível").
 
 ### `src/components/mercado/RestauranteSheet.tsx`
 **Sync 16/11/2026 (`b0c1e59c..6b7773143`):** chef do dia, missão do prato e modal Elemento novo; no domingo os dois chefs (tocar um filtra o cardápio dele, `data-restaurante-chef`); o prato feito vai para a pastinha e abre `PratoFeito` (um modal por vez; repetir o mesmo prato só soma).
@@ -2672,6 +2695,8 @@ O AVISO do Papus (NPC 440) no modal padrão `NpcSequence`, item `messenger` da f
 ### `src/components/LetterModal.tsx`
 
 A carta aberta: modal próprio no molde dos modais de NPC (`AreaSheet`: Papus por fora, ✕, Esc, voltar do Android, foco preso e devolvido), por cima da caixa (z 111; a confirmação `ModalSheet` fica acima). Moldura própria do correio (`AreaSheet moldura="correio"`, `.sm2-moldura-modal--correio`: borda de envelope aéreo, etiqueta no título, lacre no ✕, carimbo; vale para a caixa e a carta, e só para elas; lista = envelopes `.sm2-correio-envelope`). Miolo `.sm2-carta` (papel, aba e lacre em CSS + ícones `carta-correio` e `recompensa-pergaminho`); rodapé fixo com a ação principal em `BotaoEspecial` e a outra em `CtaTextButton` embaixo. Só apresenta: as ações vêm do `MailboxSheet`. **Chamado por:** `MailboxSheet.tsx`. **Régua:** `LetterModal.render.test.tsx`.
+
+**Delta 08/12/2026 (D-52):** `CARTA_NPC_ART` ganha `lilia` (`NPC_LILIA_ART` do `assets/soulmon/npcs`), para a carta `guild-grove` de crescimento da árvore do clã, que ganha a ação principal "Ir ao Grove" (`requestGoToBuilding('hall.grove')`; o `App` fecha a caixa ao navegar por esse evento).
 
 ### `src/components/MailboxSheet.tsx`
 **Sync 16/11/2026 (`b0c1e59c..6b7773143`):** props novas `onAnswerInvite(m, decline)` (aceitar/recusar convite de amizade ou de clã: `accepted`/`declined`/`gone`) e `onJoinGuild(m)` ("Entrar no clã" na carta do clã); `deletableRead` não apaga convite (§389); a imagem do NPC (Papus/Hexsmith) e a carta tutorial do widget (`CartaTutorialWidget`).
@@ -2765,7 +2790,7 @@ Modal "Avaliar / Agora nao" mostrado depois da evolucao (App.tsx).
 
 ### `src/components/CompraConcluida.tsx`
 
-**`CompraConcluida` (07/12/2026, D-17/D-31):** `{ kind: 'credits' | 'unlock', amount?, onClose }` — o molde de `PocaoCriada` (classes `sm2-potion-*`). `credits`: ícone da moeda, `data-compra-qtd` "+N diamantes" e "Parabéns, sua compra foi concluída com sucesso"; `unlock`: sigilo `soullink` e "Parabéns, você desbloqueou o item". Montado só depois de `purchase()` voltar `ok` (`CreditsModal`, `UnlockAccountModal`); toque em qualquer ponto, Esc ou voltar fecham.
+**`CompraConcluida` (07/12/2026, D-17/D-31):** `{ kind: 'credits' | 'unlock', amount?, onClose }` — o molde de `PocaoCriada` (classes `sm2-potion-*`). `credits`: ícone da moeda, `data-compra-qtd` "+N diamantes" e "Parabéns, sua compra foi concluída com sucesso"; `unlock`: sigilo `soullink` e "Parabéns, você desbloqueou o item". Montado só depois de `purchase()` voltar `ok` (`CreditsModal`, `UnlockAccountModal`); toque em qualquer ponto, Esc ou voltar fecham. `onDepois?` (08/12/2026, D-32b): botão "Depois"/"Later" (`data-compra-depois`) que fecha SEM seguir para o ritual do Soul Link (com ele, voltar/Esc/toque no fundo também adiam e o CTA vira "Fazer o ritual"/"Do the ritual"); o ritual fica pendente (`revelacaoPendente`) e volta pelo aviso da Home (`data-soullink-ritual-aviso`, "Seu Soul Link espera o ritual", primeiro da fila de avisos, abre o ritual) ou pelo Evoluir.
 
 ### `src/components/ElementosNovosModal.tsx`
 
@@ -2920,7 +2945,7 @@ Tela de entrada dos combates (Arena, Calabouço, Fenda Sem Fim, Soul Barrage, Fu
 
 ### `src/components/dayMarks/markArt.tsx` (06/12/2026, Sapo e Grilo)
 
-**Dono de:** o ÚNICO ponto da arte e dos textos do sapo e do grilo (`MarkIcon`, `markText`). A arte é PROVISÓRIA (usa a arte das chaves Brejo/Relâmpago) até a P6 entregar os ícones; trocar só aqui.
+**Dono de:** o ÚNICO ponto da arte e dos textos do sapo e do grilo (`MarkIcon`, `markText`; na linha da Home o ícone é 32 px desde 08/12/2026, D-39). A arte é PROVISÓRIA (usa a arte das chaves Brejo/Relâmpago) até a P6 entregar os ícones; trocar só aqui.
 **Chamado por:** `DayGoalsModal.tsx`, `DailyRituals.tsx`, `DayMarksTray.tsx`.
 
 ### `src/components/GestureCoach.tsx` (06/12/2026, Sapo e Grilo)

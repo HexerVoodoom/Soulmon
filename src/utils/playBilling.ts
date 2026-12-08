@@ -166,6 +166,7 @@ async function purchaseInterno(productId: string): Promise<PurchaseResult> {
     // "Compra cancelada." (20/10/2026: testadora com cartão de teste aprovado via "cancelada" e ninguém via o motivo).
     if (import.meta.env.DEV) console.warn('[billing] purchase aborted:', err);
     const msg = String((err as { message?: unknown } | null)?.message ?? err ?? '');
+    if (msg === 'billing-error-7') return jaPossui(plugin, productId); // ITEM_ALREADY_OWNED: quem já comprou não fica travado
     return { ok: false, reason: msg === '' || msg === 'cancelled' ? 'cancelled' : msg };
   }
 
@@ -174,6 +175,25 @@ async function purchaseInterno(productId: string): Promise<PurchaseResult> {
 
   await fecharNaPlay(plugin, purchaseToken, verified.consumeToken);
   return { ok: true, ent: verified.ent, orderKey: purchaseToken.slice(-24) };
+}
+
+/**
+ * A Play diz que a conta Google JÁ possui o SKU (ITEM_ALREADY_OWNED, ex.: `soulmon.unlock.full` comprado antes,
+ * reinstalação, ack que falhou). Não é erro: pega o comprovante que a Play guarda e manda ao SERVIDOR, que decide
+ * como numa compra nova (concede uma vez por pedido). Sem comprovante ou recusa → devolve o motivo, nunca finge.
+ */
+async function jaPossui(plugin: BillingPlugin, productId: string): Promise<PurchaseResult> {
+  try {
+    const { purchases } = (await plugin.getPurchases?.()) ?? {};
+    const p = purchases?.find(x => x.productId === productId);
+    if (!p) return { ok: false, reason: 'billing-error-7' };
+    const verified = await verificarComReenvio(productId, p.purchaseToken);
+    if (!verified.ok) return { ok: false, reason: verified.reason };
+    await fecharNaPlay(plugin, p.purchaseToken, verified.consumeToken);
+    return { ok: true, ent: verified.ent, orderKey: p.purchaseToken.slice(-24) };
+  } catch {
+    return { ok: false, reason: 'billing-error-7' };
+  }
 }
 
 /** Motivos que dizem "não deu para falar com o servidor/loja agora" — não "esta compra é inválida". */

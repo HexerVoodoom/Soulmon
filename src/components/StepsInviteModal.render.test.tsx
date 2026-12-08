@@ -17,6 +17,16 @@ function montar(language: 'en-US' | 'pt-BR' = 'en-US') {
 }
 
 describe('StepsInviteModal', () => {
+  it('rótulo da meta segue a prop language, mesmo com o tx global ainda em inglês', async () => {
+    const { setTxLanguage } = await import('../utils/i18n');
+    setTxLanguage('en-US');
+    montar('pt-BR');
+    expect(document.querySelector('[data-step-goal-choice]')?.getAttribute('aria-label')).toBe('Meta diária de passos');
+    expect(document.body.textContent).not.toContain('Daily step goal');
+    expect(document.querySelector('[data-step-goal="10000"]')?.textContent).toBe('10.000');
+    setTxLanguage('en-US');
+  });
+
   it('é curto: pergunta, uma frase do que é lido, meta e dois botões', () => {
     montar('pt-BR');
     expect(screen.getByRole('dialog').getAttribute('aria-label')).toBe('Quer usar a contagem de passos?');

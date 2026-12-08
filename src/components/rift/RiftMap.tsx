@@ -229,21 +229,21 @@ export function RiftMap({ language, save, sprite, saveId, onRewind, onTeleport, 
       {note && <p role="status" data-rift-map-note style={{ ...sm2Text, position: 'absolute', left: 16, right: 16, bottom: saveId ? 96 : 16, margin: 0, padding: '10px 14px', borderRadius: 12, background: 'rgba(8,18,20,.95)', border: '1px solid rgba(80,200,190,.35)', color: '#e6f4f1', textAlign: 'center' }}>{note}</p>}
       <ModalSheet open={askNode !== null} onClose={() => setAsk(null)} language={language} title={t.askTitle} maxWidth={380} placement="center" titulo="inline"
         footer={askNode && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: '100%' }}>
+          <div className="sm2-acoes">
             <button type="button" data-rift-ask-yes onClick={() => {
               // o nó logo abaixo do portal: "Descer" é seguir adiante, sem o "Sem volta" (que é de quem recua)
               setSure(askNode.index); setAsk(null);
-            }} style={{ ...sm2Button('primary'), width: '100%' }}>{t.askYes}</button>
-            <button type="button" data-rift-ask-no onClick={() => setAsk(null)} style={{ ...sm2Button('outline'), width: '100%' }}>{t.askNo}</button>
+            }} style={sm2Button('primary')}>{t.askYes}</button>
+            <button type="button" data-rift-ask-no onClick={() => setAsk(null)} style={sm2Button('outline')}>{t.askNo}</button>
           </div>
         )}>
         {askNode && <p style={{ ...sm2Text, margin: 0 }}>{t.askBody(askNode.label, riftSetName(elName(askNode.element, isPt), isPt))}</p>}
       </ModalSheet>
       <ModalSheet open={sureNode !== null} onClose={() => setSure(null)} language={language} title={t.sureTitle} maxWidth={380} placement="center" titulo="inline"
         footer={sureNode && (
-          <div className="sm2-conta-two">
+          <div className="sm2-acoes">
+            <button type="button" data-rift-sure-yes onClick={() => { onRewind(sureNode.index); setSure(null); setNote(t.doneNote(sureNode.floors[0])); }} style={sm2Button('danger')}>{t.sureYes}</button>
             <button type="button" data-rift-sure-no onClick={() => setSure(null)} style={sm2Button('outline')}>{t.sureNo}</button>
-            <button type="button" data-rift-sure-yes onClick={() => { onRewind(sureNode.index); setSure(null); setNote(t.doneNote(sureNode.floors[0])); }} style={sm2Button('primary')}>{t.sureYes}</button>
           </div>
         )}>
         <p style={{ ...sm2Text, margin: 0 }}>{t.sureBody}</p>

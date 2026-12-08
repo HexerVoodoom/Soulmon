@@ -62,9 +62,9 @@ describe('Masmorra — Coraçãozinho na queda', () => {
     expect(oferta()).toBeTruthy();
     expect(document.querySelector('[data-revive-count]')!.textContent).toMatch(/2/);
     const botoes = oferta()!.querySelectorAll('button');
-    expect(botoes[0].hasAttribute('data-revive-decline')).toBe(true); // esquerda = recusar
-    expect(botoes[1].hasAttribute('data-revive-confirm')).toBe(true); // direita = confirmar
-    fireEvent.click(botoes[0]);
+    expect(botoes[0].hasAttribute('data-revive-confirm')).toBe(true); // D-87: em cima = confirmar
+    expect(botoes[1].hasAttribute('data-revive-decline')).toBe(true); // embaixo = recusar
+    fireEvent.click(botoes[1]);
     await avancar(1000);
     expect(oferta()).toBeNull();
     expect(document.querySelector('[data-dungeon-ended]')).toBeTruthy();

@@ -15,7 +15,7 @@ import { sm2Button, sm2Hint, sm2Text } from './form/FormKit';
 import { RitualDialog, ritualTitle } from './ritual/RitualKit';
 import { InfoTip } from './ui/InfoTip';
 import { formatarNumero, localeAtivo } from '../utils/formato';
-import { tx } from '../utils/i18n';
+import { setTxLanguage, tx } from '../utils/i18n';
 
 export interface StepsInviteModalProps {
   language: Language;
@@ -30,6 +30,7 @@ export interface StepsInviteModalProps {
 const noop = () => {};
 
 export function StepsInviteModal({ language, initialGoal = DEFAULT_STEP_GOAL, onAccept, onDecline }: StepsInviteModalProps) {
+  setTxLanguage(language); // `tx()` segue a prop (o intersticial pode montar antes do App sincronizar): sem isso, rótulo em inglês na tela PT
   const isPt = language === 'pt-BR';
   const copy = stepsConsentCopy(language);
   const [goal, setGoal] = useState<number>(initialGoal);

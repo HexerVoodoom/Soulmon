@@ -14,6 +14,18 @@ describe('FeiraMisterio: um botão', () => {
     expect(botoes().length).toBe(1);
     expect(botoes()[0].textContent).toBe('Face the boss');
   });
+  it('D-50: chefe já enfrentado hoje → botão inativo "volte amanhã"; no dia seguinte (feito=false) ativo de novo', () => {
+    const resumo = { state: 'boss' as const, level: 3, bossId: 'arauto-do-fim', bossHpPct: 60 };
+    render(<FeiraMisterio language="pt-BR" resumo={resumo} ocupado={false} onAbrir={() => {}} feito />);
+    expect(botoes().length).toBe(1);
+    expect(botoes()[0].textContent).toBe('Chefe enfrentado hoje · volte amanhã');
+    expect((botoes()[0] as HTMLButtonElement).disabled).toBe(false); // focável: segue no Tab
+    expect(botoes()[0].getAttribute('aria-disabled')).toBe('true');
+    cleanup();
+    render(<FeiraMisterio language="pt-BR" resumo={resumo} ocupado={false} onAbrir={() => {}} feito={false} />);
+    expect(botoes()[0].textContent).toBe('Enfrentar o chefe');
+    expect((botoes()[0] as HTMLButtonElement).disabled).toBe(false);
+  });
   it('trilha: um botão; descanso: nenhum (a ação, se houver, é Investigar na sala)', () => {
     render(<FeiraMisterio language="pt-BR" resumo={{ state: 'trail', level: 2, marks: 1 }} ocupado={false} onAbrir={() => {}} />);
     expect(botoes().length).toBe(1);

@@ -151,7 +151,7 @@ describe('o catálogo do servidor não concede nada de jogo pela assinatura', ()
     const cliente = await import('../utils/subscription');
     expect([...cliente.MEMBER_SKUS]).toEqual(MEMBER_SKUS);
     const subs = Object.entries(PRODUCTS).filter(([, p]) => p.kind === 'subscription');
-    expect(subs.map(([id]) => id)).toEqual(['soulmon_member_1m', 'soulmon_member_6m', 'soulmon_member_12m']);
+    expect(subs.map(([id]) => id)).toEqual(['soulmon_member_1m', 'soulmon_member_3m', 'soulmon_member_6m', 'soulmon_member_12m']);
     for (const [, p] of subs) expect(p).toMatchObject({ grantTier: null, grantCredits: 0 });
   });
 });
@@ -201,7 +201,7 @@ describe('documentação e textos jurídicos', () => {
   it('BILLING-SETUP traz o passo a passo do Console e as envs do RTDN', () => {
     const doc = read('docs/BILLING-SETUP.md');
     for (const s of [
-      'soulmon_member_1m', 'soulmon_member_6m', 'soulmon_member_12m', 'RTDN_AUDIENCE', 'RTDN_PUSH_SA_EMAIL', 'pubsub.publisher',
+      'soulmon_member_1m', 'soulmon_member_3m', 'soulmon_member_6m', 'soulmon_member_12m', 'RTDN_AUDIENCE', 'RTDN_PUSH_SA_EMAIL', 'pubsub.publisher',
       'google-play-developer-notifications@system.gserviceaccount.com', '/api/rtdn', 'free trial',
       'migrations apply',
     ]) expect(doc, s).toContain(s);

@@ -25,6 +25,7 @@ import { COUNTER_RING } from './_elementoBase.js';
  */
 export const SUB_PLANS = {
   soulmon_member_1m: '1m',
+  soulmon_member_3m: '3m',
   soulmon_member_6m: '6m',
   soulmon_member_12m: '12m',
 };

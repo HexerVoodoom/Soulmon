@@ -61,7 +61,8 @@ describe('04/11/2026: aba Widget (moldura do widget V-Pet) na lojinha de Backgro
     fireEvent.click(abas[2]);
     expect(document.querySelector('[data-widget-frame-picker]')).toBeTruthy();
     expect(document.querySelector('[data-shop-shelf]')).toBeNull();
-    expect(document.querySelector('[data-widget-frame-item="fogo"] [data-widget-frame-use]')).toBeTruthy();
+    // D-55: no Mercado a que já é sua não aparece (usar/trocar fica nas Configurações).
+    expect(document.querySelector('[data-widget-frame-item="fogo"]')).toBeNull();
   });
 });
 

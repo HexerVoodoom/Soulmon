@@ -24,7 +24,8 @@ export const MAIL_EMBLEMS_MAX = 500;
 /** Faíscas de Alma (✨) que uma carta pode levar (Natal: convite de amigo). */
 export const MAIL_SPARKS_MAX = 5;
 /** Itens (decoração e o fundo do fliperama) que uma carta pode levar de ANEXO (§482). Lista fechada: dado de fora nunca inventa item. */
-export const MAIL_ITEMS = new Set(['furn-arcade-cab', 'bg-arcade']);
+// '🌀'/'🌟': Glitchtamas da indicação (D-72, `_indicacao.js`); entram em `foodInventory`.
+export const MAIL_ITEMS = new Set(['furn-arcade-cab', 'bg-arcade', '🌀', '🌟']);
 
 const texto = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 const inteiro = (v, max) => (typeof v === 'number' && Number.isFinite(v) ? Math.max(0, Math.min(max, Math.floor(v))) : 0);
@@ -58,13 +59,13 @@ export function sanitizeMail(m) {
     ...(m.kind === 'guild-invite' && CODE_RE.test(m.guildCode || '') ? { guildCode: m.guildCode } : {}),
     ...(m.kind === 'global' && TUTORIAIS.has(m.tutorial) ? { tutorial: m.tutorial } : {}),
     // NPC remetente (imagem grande na carta). Só o servidor define; jogador remetente = sem NPC.
-    ...(m.kind === 'global' && NPCS.has(m.npc) ? { npc: m.npc } : {}),
+    ...((m.kind === 'global' || m.kind === 'guild-grove') && NPCS.has(m.npc) ? { npc: m.npc } : {}),
   };
 }
-const KINDS = new Set(['gift', 'friend-invite', 'guild-invite', 'global', 'guild-war']);
+const KINDS = new Set(['gift', 'friend-invite', 'guild-invite', 'global', 'guild-war', 'guild-grove']);
 const CODE_RE = /^[A-Z0-9]{4,12}$/;
 const TUTORIAIS = new Set(['widget']);
-const NPCS = new Set(['mensageiro', 'hexsmith']);
+const NPCS = new Set(['mensageiro', 'hexsmith', 'lilia']);
 const PID_RE = /^[a-zA-Z0-9_-]{8,64}$/;
 
 /** Carta antiga (sem título): a primeira frase, cortada. */

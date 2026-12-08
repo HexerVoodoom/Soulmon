@@ -130,7 +130,7 @@ export function NotificationManager({
       window.removeEventListener('storage', reler);
     };
   }, []);
-  const sleepPayload = enabled ? serverSleep(restWindow, sleepOn, new Date()) : null;
+  const sleepPayload = enabled ? serverSleep(restWindow, sleepOn, new Date(), diaAtipicoDisponivel) : null;
   const sleepKey = JSON.stringify(sleepPayload);
   const sleepPushRef = useRef(sleepPayload !== null);
   sleepPushRef.current = sleepPayload !== null;

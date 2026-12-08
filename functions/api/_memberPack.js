@@ -31,7 +31,7 @@ export async function claimMemberPack(env, saveId, now = Date.now(), betaFull = 
   });
 }
 
-/** Quantos Golden o servidor já concedeu a esta conta: a compensação do bebê genérico + um por pacote mensal. */
+/** Quantos Golden o servidor já concedeu a esta conta: a compensação do bebê genérico + um por pacote mensal + o de 5 indicações (D-72). */
 export function goldenConcedidos(ent) {
-  return (ent?.bbDourado === true ? 1 : 0) + (Number(ent?.memberPack?.n) || 0);
+  return (ent?.bbDourado === true ? 1 : 0) + (Number(ent?.memberPack?.n) || 0) + (ent?.indicacaoGolden === 1 ? 1 : 0);
 }

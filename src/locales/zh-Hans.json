@@ -490,7 +490,6 @@
  "The tide absorbed yesterday. Nothing was charged. It comes back on Monday.": "昨日的一切已被潮汐吸收。没有扣除任何东西。周一恢复。",
  "The tide gave a little back. New week.": "潮汐带回了一些东西。新的一周开始了。",
  "Nothing found is gone. The way back is the same way.": "已发现的一切都还在。回去的路依然相同。",
- "The ember steadied.": "火花稳定下来了。",
  "It went hungry for a long while and lost half a heart. Eating helps it recover.": "它饿了很久，失去了一半爱心。进食有助于恢复。",
  "Hearts restored. All good.": "爱心已恢复。一切正常。",
  "Start the day": "开始今天",
@@ -2288,5 +2287,8 @@
  "Tap Home to edit your Home.": "点击 Home 来编辑你的主页。",
  "Pick the Cotton candy skin.": "选择“Cotton candy”皮肤。",
  "Tap Save to equip it.": "点击“保存”来装备。",
- "Done! Switch skins here anytime.": "完成!随时可以在这里更换皮肤。"
+ "Done! Switch skins here anytime.": "完成!随时可以在这里更换皮肤。",
+ "To evolve further, you need this equipment.": "要继续进化，你需要这件装备。",
+ "Equip Soul Link": "装备 Soul Link",
+ "Already bought: restore purchase": "已购买：恢复购买"
 }

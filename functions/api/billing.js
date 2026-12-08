@@ -16,7 +16,7 @@
 //        { id, orderId }                          → créditos (microtransação)
 //        { id, ticket }                           → tier pago (posse do app)
 //
-//   POST /api/billing?action=verify   { id, productId: 'soulmon_member_{1m,6m,12m}', purchaseToken }
+//   POST /api/billing?action=verify   { id, productId: 'soulmon_member_{1m,3m,6m,12m}', purchaseToken }
 //        → ASSINATURA (D10 + Membership; vale o produto que a GOOGLE devolve): verifica em `purchases.subscriptionsv2`, vínculo de conta
 //          sempre exigido, claim da raiz da cadeia linkedPurchaseToken, vigência = a da Google,
 //          acknowledge no servidor. Responde { ok, tier, credits, adsLeft, subActive, subUntil, subPlan, subSince, memberActive }.

@@ -1,5 +1,5 @@
 import { RankingPanel } from './RankingPanel';
-import { difficultyLabel, bitsForLevel } from '../utils/minigameDifficulty';
+import { bitsForLevel } from '../utils/minigameDifficulty';
 import { lotIconArt, lotIconName } from '../utils/lotIcons';
 import type { GameChallenge } from '../utils/gameChallenge';
 import { useState, useRef, useEffect } from 'react';
@@ -199,12 +199,9 @@ export function RPSGame({ evolutionStage, demoCharacterId, language, onEarnPoint
       {!level ? (
         <>
         <div style={{ display: 'flex', justifyContent: 'center' }}><RewardPreview mode="before" language={isPt ? 'pt-BR' : 'en-US'} items={[{ kind: 'bits', amount: MATCH_POINTS }]} /></div>
-        <div role="group" aria-label={tx('Dificuldade', 'Difficulty')} style={{ display: 'flex', gap: 8, marginTop: 'auto', marginBottom: 'auto' }}>
-          <button type="button" data-rps-start={1} onClick={() => { if (onReplayRound && !onReplayRound()) return; setLevel(1); }} style={{ ...sm2Button('outline', false, 'lg'), flex: 1, minWidth: 0, minHeight: 64, padding: '0 8px' }}>
-            {difficultyLabel(1, isPt)}
-          </button>
-          <button type="button" data-rps-start={2} onClick={() => { if (onReplayRound && !onReplayRound()) return; setLevel(2); }} style={{ ...sm2Button('primary', false, 'lg'), flex: 1, minWidth: 0, minHeight: 64, padding: '0 8px' }}>
-            {difficultyLabel(2, isPt)}
+        <div style={{ display: 'flex', gap: 8, marginTop: 'auto', marginBottom: 'auto' }}>
+          <button type="button" data-rps-start={1} onClick={() => { if (onReplayRound && !onReplayRound()) return; setLevel(1); }} style={{ ...sm2Button('primary', false, 'lg'), flex: 1, minWidth: 0, minHeight: 64, padding: '0 8px' }}>
+            {tx('Jogar', 'Play')}
           </button>
         </div>
         </>

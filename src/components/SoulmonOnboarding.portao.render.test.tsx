@@ -133,6 +133,8 @@ describe('portão de identidade', () => {
     ir('I am 18 or older');
     expect(btn('Continue').disabled).toBe(false);
     botao('Continue');
+    expect(screen.getByText('Got a code?')).toBeTruthy(); // D-72
+    botao("I don't");
     // Depois dos Termos vem o NICKNAME (1ª pergunta); só então a Ambra se apresenta.
     expect(document.querySelector('[data-npc-sequence]')).toBeNull();
     expect(screen.getByText('What should we call you?')).toBeTruthy();
@@ -150,6 +152,8 @@ describe('portão de identidade', () => {
     await screen.findByText('Before we start');
     aceitarERevelarIdade();
     botao('Continue');
+    expect(screen.getByText('Got a code?')).toBeTruthy(); // D-72
+    botao("I don't");
     const gravado = JSON.parse(localStorage.getItem(STORAGE_KEYS.GATE_DRAFT) ?? 'null');
     expect(gravado?.consent?.termsVersion).toBe(TERMS_VERSION);
   });
@@ -163,6 +167,8 @@ describe('portão de identidade', () => {
     await screen.findByText('Before we start');
     aceitarERevelarIdade();
     botao('Continue');
+    expect(screen.getByText('Got a code?')).toBeTruthy(); // D-72
+    botao("I don't");
     passarApresentacaoDaAmbra();
     expect(screen.getByText('What should we call you?')).toBeTruthy();
   });

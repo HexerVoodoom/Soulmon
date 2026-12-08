@@ -49,8 +49,9 @@ const FLAME_CENTER = Math.round(FLAME_H * 0.5);
 /** Quanto do cristal visível fica DENTRO do card (a metade de baixo). */
 const FLAME_INSIDE = Math.round(FLAME_H * 0.375);
 
+// D-15: a retro termina ACIMA do dock de chat da Home (pedido do dono: o campo de chat aparece com o resumo aberto).
 const CSS = `
-.rt-root{position:fixed;top:0;right:0;bottom:0;left:0;height:100vh;height:100dvh;z-index:240;display:flex;flex-direction:column;overflow:hidden;
+.rt-root{position:fixed;top:0;right:0;bottom:calc(var(--sm-chatdock-h,0px) + env(safe-area-inset-bottom,0px));left:0;z-index:240;display:flex;flex-direction:column;overflow:hidden;
   background:rgba(2,16,15,.7);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:${INK};box-sizing:border-box}
 .rt-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
   padding:max(20px,env(safe-area-inset-top)) 16px 20px;box-sizing:border-box}
@@ -60,7 +61,7 @@ const CSS = `
   padding:${FLAME_INSIDE + 10}px 16px 20px;display:flex;flex-direction:column;gap:16px}
 .rt-art{position:absolute;left:50%;top:0;width:${FLAME_H}px;height:${FLAME_H}px;margin-left:-${FLAME_H / 2}px;margin-top:-${FLAME_CENTER}px;pointer-events:none}
 .rt-seal{width:44px;height:44px;flex:none;filter:drop-shadow(0 0 8px rgba(77,240,220,.55))}
-.rt-dock{flex:none;padding:10px 16px max(12px,env(safe-area-inset-bottom));background:rgba(2,16,15,.55);border-top:1px solid rgba(77,240,220,.18)}
+.rt-dock{flex:none;padding:10px 16px 12px;background:rgba(2,16,15,.55);border-top:1px solid rgba(77,240,220,.18)}
 .rt-dock-in{max-width:440px;margin:0 auto}
 .rt-bonus-head{display:flex;align-items:center;gap:10px}
 .rt-in{animation:rt-up .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d,0s)}

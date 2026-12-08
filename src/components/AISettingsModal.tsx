@@ -113,18 +113,18 @@ export function AISettingsModal({
       language={language}
       title={tx('Personalidade', 'Personality')}
       footer={
-        /* "Default" `quiet` + "Save" `primary`, lado a lado, MESMA largura
+        /* "Default" `quiet` + "Save" `primary`, D-87: empilhados, Save em cima, MESMA largura
            (canvas Conta, Personalidade). */
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <button type="button" onClick={() => setS(defaultSettings)} style={{ ...sm2Button('quiet'), flex: 1 }}>
-            {tx('Padrão', 'Default')}
-          </button>
+        <div className="sm2-acoes">
           <button
             type="button"
             onClick={() => { onSave(s); onClose(); }}
-            style={{ ...sm2Button('primary'), flex: 1 }}
+            style={{ ...sm2Button('primary') }}
           >
             {tx('Salvar', 'Save')}
+          </button>
+          <button type="button" onClick={() => setS(defaultSettings)} style={{ ...sm2Button('quiet') }}>
+            {tx('Padrão', 'Default')}
           </button>
         </div>
       }

@@ -8,9 +8,10 @@ import { STEP_GOAL_OPTIONS } from '../utils/steps';
 import { sm2Button, sm2Hint, sm2Text } from './form/FormKit';
 import { RitualDialog, ritualTitle } from './ritual/RitualKit';
 import { formatarNumero, localeAtivo } from '../utils/formato';
-import { tx } from '../utils/i18n';
+import { setTxLanguage, tx } from '../utils/i18n';
 
 export function StepGoalModal({ language, currentGoal, onPick, onClose }: { language: Language; currentGoal: number; onPick: (goal: number) => void; onClose: () => void }) {
+  setTxLanguage(language); // `tx()` segue a prop, como no `StepsInviteModal`
   const isPt = language === 'pt-BR';
   const title = tx('Quantos passos por dia?', 'How many steps a day?');
   return (

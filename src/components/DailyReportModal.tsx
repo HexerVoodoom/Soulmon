@@ -269,11 +269,6 @@ export function DailyReportModal({ report, adventure, adventureIsNew = false, st
   if (!welcome && report.degenerated) {
     heartNotes.push(tx('Nada do que foi descoberto saiu. O caminho de volta é o mesmo caminho.', 'Nothing found is gone. The way back is the same way.'));
   }
-  // Copy §2.3, linha de apoio do dia completo: o exemplo literal ✅ da §13.
-  // Nomeia o ato e o efeito na Malha (L12); o mérito fica de fora.
-  if (!welcome && report.wasPerfect) {
-    taskNotes.push(tx('A fagulha firmou.', 'The ember steadied.'));
-  }
   // Dia completo = TAREFAS cumpridas (`completeDayReached`); a energia/comida não entra. A dica antiga "encher a energia fecha o dia
   // completo" era resíduo de antes de 11/10/2026 e dizia o contrário da regra: removida (pedido do dono, 14/10/2026).
   // A fome (REGISTRO §45): conta o fato, em voz de produto, e aponta o que ajuda — sem culpa.

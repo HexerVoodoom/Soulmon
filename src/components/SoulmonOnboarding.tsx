@@ -65,14 +65,16 @@ import type { StarterId } from '../utils/sprites';
 import { DEMO_BOND_LEVEL } from '../utils/demoMode';
 import { fetchBetaFull, fetchEntitlement } from '../utils/entitlements';
 import { isEmbedMode } from '../utils/embedMode';
-import { checarContaExcluidaNoLogin, restaurarContaNoLogin } from '../utils/cloudSave';
+import { checarContaExcluidaNoLogin, restaurarContaNoLogin, emailToSaveId } from '../utils/cloudSave';
+import { usarIndicacao } from '../utils/community';
 import { formatBirthDate, maskBirthDate, parseBirthDate } from '../utils/birthDate';
 import {
   isAuthConfigured, getCurrentEmail, entrarComGoogle, type AuthErro,
 } from '../utils/auth';
 import { resolveLanguage, setTxLanguage, type Language, tx } from '../utils/i18n';
 import { trocarIdiomaExtra } from '../utils/i18nLoader';
-import { idiomasDoSeletor } from '../utils/idiomas';
+import { bandeiraDoIdioma, idiomasDoSeletor } from '../utils/idiomas';
+import { BandeiraIdioma } from './BandeiraIdioma';
 import { track, flush as flushTelemetry, onboardingStepCode, TELEMETRY_FUNNEL, TELEMETRY_PURCHASE_REASON, revealDurationBucket, unlockReasonCode } from '../utils/telemetry';
 import { UnlockAccountModal } from './UnlockAccountModal';
 import { RevealContaNaoPaga } from './RevealContaNaoPaga';
@@ -543,6 +545,9 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
   const DEMO_LOCAL_PICK = -13;
   // O HORÁRIO DE DORMIR (dono, 25/11/2026): era um modal da Home; mora entre as forças e o ponto de partida (telemetria 51, código novo; `onboardingStepCode`).
   const SLEEP_STEP = -16;
+  // D-72 (dono, 07/12/2026): "Tem um código?" (indicação de amigo ou o promocional SOULMON), logo depois dos Termos de quem
+  // acabou de entrar com o e-mail. Id -17 fica FORA da telemetria (`onboardingStepCode` devolve null acima do teto) e do rascunho.
+  const CODIGO_STEP = -17;
   /** A ordem do onboarding ANTES da escolha grátis/próprio — é o trecho que o
    *  rascunho do portão (`gateDraft.ts`) sabe retomar. */
   const QUIZ_STEPS = ORACLE_QUESTIONS.map((_, i) => QUIZ_START + i);
@@ -1456,8 +1461,40 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
   const aoAceitarTermos = () => {
     if (!podeAutenticar) return;
     if (!consent) setConsent(buildConsentRecord());
-    setStep(depoisDoAceite());
+    // Sem e-mail (auth não configurada) não há saveId para o servidor validar o código: segue direto.
+    setStep(authEmail ? CODIGO_STEP : depoisDoAceite());
   };
+
+  // D-72: código de indicação. `null` = ainda não respondeu "Tenho"/"Não tenho".
+  const [temCodigo, setTemCodigo] = useState<boolean | null>(null);
+  const [codigoInd, setCodigoInd] = useState('');
+  const [codigoAviso, setCodigoAviso] = useState('');
+  const [codigoOcupado, setCodigoOcupado] = useState(false);
+  const [codigoAceito, setCodigoAceito] = useState<string | null>(null);
+  const inserirCodigo = async () => {
+    if (!codigoInd.trim() || codigoOcupado) return;
+    setCodigoOcupado(true);
+    setCodigoAviso('');
+    try {
+      const r = await usarIndicacao(await emailToSaveId(authEmail ?? ''), codigoInd);
+      setCodigoAceito(r.promo
+        ? tx('Código SOULMON aceito! Um Glitchtama chegou na sua caixa de cartas.', 'SOULMON code accepted! A Glitchtama is waiting in your mailbox.')
+        : tx('{nome} foi adicionado à sua lista de amigos. Um Glitchtama chegou na sua caixa de cartas.',
+          '{nome} was added to your friends list. A Glitchtama is waiting in your mailbox.').replace('{nome}', r.nome || tx('Seu amigo', 'Your friend')));
+    } catch (e) {
+      const m = String((e as Error)?.message ?? e);
+      setCodigoAviso(/already-used/.test(m) ? tx('Você já usou um código.', 'You already used a code.')
+        : /expired/.test(m) ? tx('Esse código promocional valia só no Early Access.', 'That promo code was only valid during Early Access.')
+          : /same-network/.test(m) ? tx('Esse código não vale nesta rede (mesma conexão de quem indicou).', 'That code does not work on this network (same connection as the referrer).')
+          : /self|cycle|not-allowed/.test(m) ? tx('Esse código não vale para você.', 'That code does not work for you.')
+            : /ip-limit/.test(m) ? tx('Muitos códigos desta rede hoje. Tente amanhã.', 'Too many codes from this network today. Try tomorrow.')
+              : /invalid-code/.test(m) ? tx('Código não encontrado. Confira e tente de novo.', 'Code not found. Check it and try again.')
+                : tx('Não deu para conferir agora. Tente de novo.', 'Could not check it right now. Try again.'));
+    } finally {
+      setCodigoOcupado(false);
+    }
+  };
+  const seguirDoCodigo = () => { setCodigoAceito(null); setTemCodigo(null); setCodigoAviso(''); setStep(depoisDoAceite()); };
 
   /* O portão não tem mais muro de idade próprio: com uma CAIXA, quem não tem
      a idade mínima simplesmente não a marca, e sem ela nenhuma conta nasce
@@ -1826,7 +1863,7 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
             <button key={cod} type="button" lang={lang}
               style={{ ...sm2Button('primary'), width: '100%' }}
               onClick={() => { if (cod === 'pt-BR' || cod === 'en-US') escolherInicial(cod); else { escolherInicial('en-US'); void trocarIdiomaExtra(cod); } }}>
-              {nome}
+              <BandeiraIdioma pais={bandeiraDoIdioma(cod)} />{nome}
             </button>
           ))}
         </div>
@@ -2005,6 +2042,41 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
               {tx('Continuar', 'Continue')}
             </button>
             {!podeAutenticar && <p style={{ ...sm2Hint, marginTop: 12, textAlign: 'center' }}>{faltaParaAutenticar}</p>}
+          </StepShell>
+        )}
+
+        {step === CODIGO_STEP && (
+          <StepShell title={tx('Tem um código?', 'Got a code?')}
+            hint={tx('Código de um amigo ou promocional.', 'A friend code or a promo code.')}>
+            {temCodigo !== true ? (
+              <div style={{ display: 'flex', gap: 12, marginTop: 8 }}>
+                <button type="button" data-codigo-tenho style={{ ...sm2Button('primary'), flex: 1 }} onClick={() => setTemCodigo(true)}>
+                  {tx('Tenho', 'I have one')}
+                </button>
+                <button type="button" data-codigo-nao style={{ ...sm2Button('outline'), flex: 1 }} onClick={seguirDoCodigo}>
+                  {tx('Não tenho', "I don't")}
+                </button>
+              </div>
+            ) : (
+              <form onSubmit={e => { e.preventDefault(); void inserirCodigo(); }}>
+                <Field id="onb-codigo" type="text" value={codigoInd} autoFocus maxLength={16}
+                  aria-label={tx('Código', 'Code')} placeholder={tx('Cole o código aqui', 'Paste the code here')}
+                  enterKeyHint="go" aria-invalid={codigoAviso ? true : undefined} aria-describedby={codigoAviso ? 'onb-codigo-erro' : undefined}
+                  onChange={e => { setCodigoInd(e.target.value); setCodigoAviso(''); }} />
+                {codigoAviso && <p id="onb-codigo-erro" role="alert" style={{ ...sm2Hint, marginTop: 8 }}>{codigoAviso}</p>}
+                <button type="submit" data-codigo-inserir aria-busy={codigoOcupado || undefined} style={{ ...sm2Button('primary', !codigoInd.trim() || codigoOcupado), width: '100%', marginTop: 16 }}
+                  disabled={!codigoInd.trim() || codigoOcupado}>
+                  {codigoOcupado ? tx('Conferindo…', 'Checking…') : tx('Inserir código', 'Enter code')}
+                </button>
+                <button type="button" style={{ ...sm2Button('quiet'), width: '100%', marginTop: 8 }} onClick={seguirDoCodigo}>
+                  {tx('Seguir sem código', 'Continue without a code')}
+                </button>
+              </form>
+            )}
+            <ConfirmDialog isOpen={codigoAceito !== null} centered language={lang}
+              onClose={seguirDoCodigo} onConfirm={seguirDoCodigo}
+              title={tx('Código aceito', 'Code accepted')} message={codigoAceito ?? ''}
+              confirmLabel={tx('Continuar', 'Continue')} cancelLabel={tx('Fechar', 'Close')} />
           </StepShell>
         )}
 

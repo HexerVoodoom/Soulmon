@@ -14,7 +14,7 @@ import {
 const BETA_MEMBER_UNTIL = Date.UTC(2100, 0, 1);
 
 /**
- * Soulmon Membership, dentro de "Sua conta": três planos (mensal, 6 e 12 meses).
+ * Soulmon Membership, dentro de "Sua conta": quatro planos (mensal, 3, 6 e 12 meses).
  *
  * O que a tela precisa dizer ANTES da compra (política de assinaturas da Play):
  * o preço (o do ProductDetails, na moeda de quem olha — nunca escrito à mão), de
@@ -28,6 +28,7 @@ const BETA_MEMBER_UNTIL = Date.UTC(2100, 0, 1);
  */
 const PLANOS: Record<string, { pt: string; en: string }> = {
   soulmon_member_1m: { pt: '1 mês', en: '1 month' },
+  soulmon_member_3m: { pt: '3 meses', en: '3 months' },
   soulmon_member_6m: { pt: '6 meses', en: '6 months' },
   soulmon_member_12m: { pt: '12 meses', en: '12 months' },
 };

@@ -5,11 +5,10 @@
  * Tudo aqui é PURO e determinístico pela semente (`rng`); a tela só desenha.
  *
  * Grade "odd-q" (topo plano, colunas ímpares descidas meio passo), índice = linha * w + coluna. É a mesma malha hexagonal de 6 vizinhos das coordenadas
- * axiais; o deslocamento só poupa a conversão. Água: o selvagem atravessa, o jogador não bloqueia. Tronco/pedra/cerca: fixos, já bloqueiam.
+ * axiais; o deslocamento só poupa a conversão. Água (casa escura): o selvagem NÃO entra e o jogador não bloqueia (D-68, dono 07/12). Tronco/pedra/cerca: fixos, já bloqueiam.
  */
 export type Rng = () => number;
 export type RedilCell = 'grass' | 'water' | 'tree' | 'rock' | 'fence';
-export const FIXED: readonly RedilCell[] = ['tree', 'rock', 'fence'];
 
 export interface RedilBoard {
   w: number;
@@ -48,7 +47,8 @@ export const isBorder = (w: number, h: number, i: number): boolean => {
   return r === 0 || r === h - 1 || c === 0 || c === w - 1;
 };
 
-const passable = (b: RedilBoard, i: number): boolean => !FIXED.includes(b.cells[i]) && !b.blocks.includes(i);
+/** Onde o selvagem pisa: só grama livre. A água é casa escura na tela e o dono a lê como bloco (D-68). */
+const wildCanEnter = (b: RedilBoard, i: number): boolean => b.cells[i] === 'grass' && !b.blocks.includes(i);
 
 /** Próximo passo do selvagem: BFS até a borda mais próxima, empate sorteado. `null` = sem caminho (preso). */
 export function wildStep(b: RedilBoard, rng: Rng): number | null {
@@ -64,7 +64,7 @@ export function wildStep(b: RedilBoard, rng: Rng): number | null {
     const next: number[] = [];
     for (const i of frontier) {
       // vizinhos em ordem sorteada: desempata entre caminhos de mesmo tamanho
-      const ns = neighbors(b.w, b.h, i).filter(n => passable(b, n) && !prev.has(n));
+      const ns = neighbors(b.w, b.h, i).filter(n => wildCanEnter(b, n) && !prev.has(n));
       for (let k = ns.length - 1; k > 0; k--) { const j = Math.floor(rng() * (k + 1)); [ns[k], ns[j]] = [ns[j], ns[k]]; }
       for (const n of ns) { prev.set(n, i); next.push(n); }
     }

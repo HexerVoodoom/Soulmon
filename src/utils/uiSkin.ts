@@ -31,3 +31,16 @@ export function parseUiSkin(raw: unknown): UiSkin {
 export function molduraDaPele(skin: UiSkin): boolean {
   return skin === 'arte';
 }
+
+/** Interface + tema que cada skin da Home liga ao ser equipada (`null` = a Home de sempre = Padrão). */
+const PADRAO_DA_HOME_SKIN: Record<string, [UiSkin, 'light' | 'dark']> = { rosa: ['minimal', 'light'], padrao: ['arte', 'dark'] };
+
+/**
+ * Evento "TROCOU a skin da Home": aplica o padrão de interface + tema da skin nova.
+ * Re-equipar a mesma skin não faz nada; a escolha do menu vale até a próxima troca.
+ */
+export function aoEquiparHomeSkin(anterior: string | null, id: string | null, aplicar: (ui: UiSkin, tema: 'light' | 'dark') => void): void {
+  if ((anterior ?? 'padrao') === (id ?? 'padrao')) return;
+  const padrao = PADRAO_DA_HOME_SKIN[id ?? 'padrao'];
+  if (padrao) aplicar(...padrao);
+}

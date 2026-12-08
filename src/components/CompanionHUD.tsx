@@ -302,6 +302,8 @@ interface CompanionHUDProps {
   /** Evolução manual: botão sobre o pet quando a barra está cheia. */
   canEvolve?: boolean;
   onEvolveRequest?: () => void;
+  /** D-29: rótulo do botão de evoluir (na parede do Champion, "Equipar Soul Link"). */
+  evolveLabel?: string;
   careEvent?: CareEvent | null;
   onCareEventComplete?: () => void;
   useAI: boolean;
@@ -409,6 +411,7 @@ export const CompanionHUD = memo(function CompanionHUD({
   onEvolve,
   canEvolve = false,
   onEvolveRequest,
+  evolveLabel,
   careEvent,
   onCareEventComplete,
   useAI,
@@ -1926,7 +1929,7 @@ export const CompanionHUD = memo(function CompanionHUD({
               style={{
                 cursor: 'pointer', position: 'relative', width: 'fit-content', maxWidth: '80%',
                 left: `${x}%`, transform: `translateX(-${x}%)`,
-                background: 'var(--sm2-surface)', border: '1px solid var(--sm2-line)',
+                background: 'var(--sm2-balao-fundo, var(--sm2-surface))', border: '1px solid var(--sm2-balao-linha, var(--sm2-line))',
                 borderRadius: 'var(--sm2-radius-md)', padding: '6px 10px',
                 boxShadow: '0 2px 8px color-mix(in srgb, var(--sm2-ink) 18%, transparent)',
               }}
@@ -1934,7 +1937,7 @@ export const CompanionHUD = memo(function CompanionHUD({
               <p
                 className="break-words"
                 style={{
-                  margin: 0, fontFamily: 'var(--sm2-font-text)', fontSize: 'var(--sm2-text-sm)', lineHeight: 1.3, color: 'var(--sm2-ink)', textAlign: 'left',
+                  margin: 0, fontFamily: 'var(--sm2-font-text)', fontSize: 'var(--sm2-text-sm)', lineHeight: 1.3, color: 'var(--sm2-balao-ink, var(--sm2-ink))', textAlign: 'left',
                   overflowWrap: 'anywhere',
                   display: '-webkit-box', WebkitBoxOrient: 'vertical', WebkitLineClamp: 3, overflow: 'hidden',
                 }}
@@ -1948,8 +1951,8 @@ export const CompanionHUD = memo(function CompanionHUD({
                 data-pet-bubble-tail
                 style={{
                   position: 'absolute', bottom: -6, left: `clamp(16px, ${x}%, calc(100% - 16px))`, marginLeft: -5,
-                  width: 10, height: 10, background: 'var(--sm2-surface)',
-                  borderRight: '1px solid var(--sm2-line)', borderBottom: '1px solid var(--sm2-line)',
+                  width: 10, height: 10, background: 'var(--sm2-balao-fundo, var(--sm2-surface))',
+                  borderRight: '1px solid var(--sm2-balao-linha, var(--sm2-line))', borderBottom: '1px solid var(--sm2-balao-linha, var(--sm2-line))',
                   transform: 'rotate(45deg)',
                 }}
               />
@@ -2124,6 +2127,7 @@ export const CompanionHUD = memo(function CompanionHUD({
           <EvolveButton
             language={language === 'pt-BR' ? 'pt-BR' : 'en-US'}
             onClick={onEvolveRequest}
+            label={evolveLabel}
             reducedMotion={reducedMotion}
             style={{ position: 'absolute', zIndex: 30, left: '50%', top: BUBBLE_GAP, transform: 'translateX(-50%)' }}
           />

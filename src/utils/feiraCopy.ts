@@ -25,6 +25,9 @@ const COPY = {
   'boss.shared': ['The whole clan wears it down together. It never heals.', 'O clã inteiro vai desgastando junto. Ele nunca se recupera.'],
   'boss.sameDay': ['Win today: by tomorrow it escapes.', 'Vença hoje: amanhã ele escapa.'],
   'boss.today': ['Your turn today is done. It comes back tomorrow.', 'A sua vez de hoje já foi. Ela volta amanhã.'],
+  'boss.cheer': ['Cheer for the clan’s Soulmon', 'Torcer pelos Soulmon do clã'],
+  'boss.cheered': ['You cheered for the clan’s Soulmon today. Whoever faces the boss will see it.', 'Você torceu pelos Soulmon do clã hoje. Quem enfrentar o chefe vai ver.'],
+  'boss.cheeredBy': ['Someone in the clan cheered for your Soulmon today.', 'Alguém do clã torceu pelo seu Soulmon hoje.'],
   'boss.gone': ['The way is open. Nothing to fight right now.', 'O caminho está aberto. Nada para enfrentar agora.'],
   'boss.offline': ['No connection right now. Nothing was spent, try again in a moment.', 'Sem conexão agora. Nada foi gasto, tente de novo daqui a pouco.'],
   'boss.error': ['Something got stuck. Nothing was spent, try again in a moment.', 'Algo travou. Nada foi gasto, tente de novo daqui a pouco.'],
@@ -86,6 +89,7 @@ const COPY = {
   'room.open': ['Open', 'Abrir'],
   'room.challenge': ['Take the challenge', 'Aceitar o desafio'],
   'room.boss.go': ['Face the boss', 'Enfrentar o chefe'],
+  'room.boss.amanha': ['Boss faced today · come back tomorrow', 'Chefe enfrentado hoje · volte amanhã'],
 
   // A FALA DO MERCADOR DEPOIS DO DESAFIO (dono, 16/11/2026): o que o jogador achou hoje, o que o clã achou (SÓ o agregado da sala,
   // nunca por pessoa) e o convite a investigar de novo amanhã. Nada de cobrança: o dia está fechado, o resto é convite.

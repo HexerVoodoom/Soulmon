@@ -37,19 +37,19 @@ export function ConfirmDialog({
   const lang = language ?? resolveLanguage(readLocal(STORAGE_KEYS.LANGUAGE));
   const isPt = lang === 'pt-BR';
 
-  const confirmStyle = sm2Button(destructive ? 'outline' : 'primary');
+  const confirmStyle = sm2Button(destructive ? 'danger' : 'primary');
 
   return (
     <ModalSheet open={isOpen} moldura="dono" fundoVazio {...(centered ? { placement: 'center' as const, titulo: 'inline' as const } : {})} onClose={onClose} language={lang} title={title} maxWidth={420} dismissOnBackdrop={!destructive}
       footer={
-        /* "Cancel" `outline` + "Redo" `primary`, lado a lado, MESMA largura
+        /* "Cancel" `outline` + "Redo" `primary`, D-87: empilhados, CTA em cima (destrutivo = `danger`), MESMA largura
            (canvas Conta `RefazerRitual`): cancelar é saída, nunca `quiet`. */
-        <div className="sm2-conta-two">
-          <button type="button" onClick={onClose} style={sm2Button('outline')}>
-            {cancelLabel ?? tx('Cancelar', 'Cancel')}
-          </button>
+        <div className="sm2-acoes">
           <button type="button" onClick={onConfirm} style={confirmStyle}>
             {confirmLabel ?? tx('Confirmar', 'Confirm')}
+          </button>
+          <button type="button" onClick={onClose} style={sm2Button('outline')}>
+            {cancelLabel ?? tx('Cancelar', 'Cancel')}
           </button>
         </div>
       }

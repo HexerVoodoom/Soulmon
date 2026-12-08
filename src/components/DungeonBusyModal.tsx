@@ -69,24 +69,24 @@ export function DungeonBusyModal({ open, acao, language, onRetire, onGo, onClose
       maxWidth={420}
       footer={
         irLa && !confirmando ? (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: '100%' }}>
-            <button type="button" onClick={onGo} style={{ ...sm2Button('primary'), width: '100%' }} data-dungeon-busy-go>{tx('Ir à Fenda', 'Go to the Rift')}</button>
-            <button type="button" onClick={() => setConfirmando(true)} style={{ ...sm2Button('outline'), width: '100%', minHeight: 44, fontSize: 'var(--sm2-text-xs, 12px)' }} data-dungeon-busy-bring>{tx('Trazer de volta', 'Bring him back')}</button>
+          <div className="sm2-acoes">
+            <button type="button" onClick={onGo} style={sm2Button('primary')} data-dungeon-busy-go>{tx('Ir à Fenda', 'Go to the Rift')}</button>
+            <button type="button" onClick={() => setConfirmando(true)} style={sm2Button('outline')} data-dungeon-busy-bring>{tx('Trazer de volta', 'Bring him back')}</button>
           </div>
         ) : irLa ? (
-          <div className="sm2-conta-two">
-            <button type="button" onClick={() => setConfirmando(false)} style={sm2Button('outline')} data-dungeon-busy-keep>{tx('Deixar lá', 'Leave him there')}</button>
+          <div className="sm2-acoes">
             <button type="button" onClick={onRetire} disabled={busy} style={sm2Button('primary', busy)} data-dungeon-busy-retire>{tx('Trazer de volta', 'Bring him back')}</button>
+            <button type="button" onClick={() => setConfirmando(false)} style={sm2Button('outline')} data-dungeon-busy-keep>{tx('Deixar lá', 'Leave him there')}</button>
           </div>
         ) : emMissao ? (
           <button type="button" onClick={onClose} style={{ ...sm2Button('primary'), width: '100%' }} data-dungeon-busy-ok>{tx('Entendi', 'Got it')}</button>
         ) : (
-          <div className="sm2-conta-two">
-            <button type="button" onClick={onClose} style={sm2Button('outline')} data-dungeon-busy-keep>
-              {tx('Deixar lá', 'Leave him there')}
-            </button>
+          <div className="sm2-acoes">
             <button type="button" onClick={onRetire} disabled={busy} style={sm2Button('primary', busy)} data-dungeon-busy-retire>
               {tx('Retirar da Fenda', 'Take him out of the Rift')}
+            </button>
+            <button type="button" onClick={onClose} style={sm2Button('outline')} data-dungeon-busy-keep>
+              {tx('Deixar lá', 'Leave him there')}
             </button>
           </div>
         )

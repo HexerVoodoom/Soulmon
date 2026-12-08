@@ -36,7 +36,7 @@ export function strollHomeTask({ crossings, todayKey, now, isPt, title }: Stroll
     completed: feito,
     effort: 1,
     status: 'open',
-    // Sempre "nascida hoje": a reafirmação do dia (`dayPlan`) nunca a esconde.
+    // O `bornToday` do plano do dia não a vê (fica fora de `tasks`): quem a protege do plano de ontem é o `isStrollTaskId` em DailyRituals (D-85).
     createdAt: now.toISOString(),
   };
 }

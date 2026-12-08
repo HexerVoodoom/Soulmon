@@ -83,6 +83,8 @@ export function toggleTwoMin(d: SessionDraft, id: string): SessionDraft {
 
 /** Tocar no sapo de novo o solta. */
 export const setFrog = (d: SessionDraft, id: string): SessionDraft => ({ ...d, frog: d.frog === id ? '' : id });
+/** D-84 (dono, 08/12/2026): o grilo também é escolha única na Oficina — UMA tarefa/hábito leva o atributo. */
+export const setCricket = (d: SessionDraft, id: string): SessionDraft => ({ ...d, twoMin: d.twoMin.length === 1 && d.twoMin[0] === id ? [] : [id] });
 
 /** As tarefas abertas CLASSIFICADAS (têm `ice`), da maior pontuação para a menor (desempate em `sortByIce`). Hábito nunca entra. */
 export function iceOrder(tasks: readonly PlanTask[]): Array<PlanTask & { ice: Ice; score: number }> {

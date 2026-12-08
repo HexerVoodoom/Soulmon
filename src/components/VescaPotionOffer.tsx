@@ -48,12 +48,12 @@ export function VescaPotionOffer({ language, elementId, elementIds, onMake, flas
   return (
     <ModalSheet open moldura="dono" fundoVazio sobreTelas npcArt={lotNpcArt('laboratorio', 'evolucao')} title={vesca} onClose={close} language={language}
       footer={(
-        // §316c (13/11/2026, dono): popup branco pequeno volta ao par padrão do app, em linha (sem o CTA do site).
-        <div style={{ display: 'flex', gap: 10, justifyContent: 'center' }}>
-          <button type="button" data-vesca-later style={sm2Button('quiet')} onClick={close}>{tx('Depois', 'Later')}</button>
+        // D-46 (dono, 08/12/2026): empilhados e centrados, CTA em cima (regra D-87, `.sm2-acoes`).
+        <div className="sm2-acoes">
           {!grupo && <button type="button" data-vesca-make style={sm2Button('primary')} onClick={() => { if (onMake(elementId) !== false) setMade(elementId); }}>
             {tx('Fazer a poção', 'Make the potion')}
           </button>}
+          <button type="button" data-vesca-later style={sm2Button('quiet')} onClick={close}>{tx('Depois', 'Later')}</button>
         </div>
       )}>
       <div data-vesca-offer className="sm2-nova-corpo" style={{ display: 'grid', gap: 10, justifyItems: 'center', textAlign: 'center' }}>

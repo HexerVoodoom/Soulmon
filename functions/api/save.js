@@ -9,8 +9,7 @@
 
 import { VALID_ID, readEntitlement, writeEntitlement, publicView, comEntitlementLegivel, comTravaDoEnt } from './_entitlements.js';
 import { goldenConcedidos } from './_memberPack.js';
-import { COUNTER_RING } from './_elementoBase.js';
-import { enforceWidgetFramesOwned, SKINS_DE_WIDGET } from './_widgetFrames.js';
+import { enforceWidgetFramesOwned, isWidgetFrameDoCatalogo } from './_widgetFrames.js';
 import { authorizeSaveAccess, authStatus } from './_auth.js';
 import { betaGate, BETA_CLOSED_MESSAGE } from './_betaAccess.js';
 import { takeIpQuota } from './_ipHash.js';
@@ -62,8 +61,10 @@ import { enforceFundador, grantFundadorOnServer } from './_fundador.js';
 import { enforceEarlyAccess, diaBrasilia } from './_earlyAccess.js';
 import { enforceNatal, natalConcede, assinaturaNoNatal } from './_natal.js';
 import { avaliarConvidado, convidadosDeNatal } from './_natalConvite.js';
+import { ligarAmizadePendente } from './_indicacao.js';
 import { presentesDeNatal } from './_amigos.js';
 import { clientKey, takeToken, tooManyRequests } from './_rateLimit.js';
+import { deltaCredito } from './_deltaCredito.js';
 import { medirOrcamentoDeBits, registrarObservacao, metaDoOrcamentoGravada, metaDoSaldo } from './_bitsOrcamento.js';
 
 const CORS = {
@@ -513,7 +514,7 @@ async function onRequestBruto({ request, env }) {
     if ('ownedHomeSkins' in state) state.ownedHomeSkins = clampOwnedHomeSkins(state.ownedHomeSkins);
     if ('avatarId' in state) state.avatarId = avatarIdOrNull(state.avatarId);
     if ('ownedFrames' in state) state.ownedFrames = clampOwnedFrames(state.ownedFrames);
-    if ('widgetFrame' in state && !COUNTER_RING.includes(state.widgetFrame) && !SKINS_DE_WIDGET.includes(state.widgetFrame) && state.widgetFrame !== BETA_WIDGET_FRAME) state.widgetFrame = null;
+    if ('widgetFrame' in state && !isWidgetFrameDoCatalogo(state.widgetFrame) && state.widgetFrame !== BETA_WIDGET_FRAME) state.widgetFrame = null;
     // Moldura de beta tester: sem posse no entitlement, o id sai da lista e da equipada.
     if ((state.equippedFrame === BETA_AVATAR_FRAME || state.ownedFrames?.includes?.(BETA_AVATAR_FRAME))
       && !(await readEntitlement(env, saveId)).avatarFrames?.includes(BETA_AVATAR_FRAME)) {
@@ -746,6 +747,7 @@ async function onRequestBruto({ request, env }) {
       }
       natal = enforceNatal(state, gravado, agora, contados, await assinaturaNoNatal(env, saveId, gravado, state, agora, (await verifiedBetaFull(env, request, saveId)).betaFull), convidados).info ?? undefined;
     }
+    await ligarAmizadePendente(env, saveId); // D-72: amizade da indicação que ficou pendente no cadastro (nunca lança)
     // Missoes validadas no servidor (12/11/2026, REGISTRO §307, `_missionEvents.js`): semanais journal-days / focus-days / gift-sent e a diaria
     // d-presente so contam o que o servidor confirmou (entrada do Caderno salva, jornada do foco concluida com recibo, presente aceito).
     // O journal e registrado AQUI (as entradas vem neste POST), antes da conferencia; o resto ja foi gravado pelas rotas dos eventos.
@@ -963,6 +965,13 @@ async function onRequestBruto({ request, env }) {
           await writeEntitlement(env, saveId, atual);
         }
       }).catch(err => console.warn('save: uso do Golden não registrado, save segue', { saveIdPrefix: saveId.slice(0, 8), erro: String(err?.message ?? err) }));
+    }
+    // D-35, MODO OBSERVAÇÃO (`_deltaCredito.js`): só registra crescimento grande de evolutionPoints/foodInventory; nunca altera o save.
+    if (typeof prev?.value === 'string') {
+      try {
+        const d = deltaCredito(JSON.parse(prev.value), state);
+        if (d.acima) console.warn('save: delta de crédito acima do teto (só observação)', { saveIdPrefix: saveId.slice(0, 8), evolucao: d.evolucao, comida: d.comida });
+      } catch { /* instrumentação: save gravado ilegível não derruba o save novo */ }
     }
     if (orcamento?.observacao) {
       console.warn('save: crescimento de Bits acima do orçamento (só observação)', { saveIdPrefix: saveId.slice(0, 8), excedente: orcamento.observacao.excedente });

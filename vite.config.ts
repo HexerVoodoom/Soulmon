@@ -88,6 +88,16 @@ export default defineConfig({
             './src/utils/npcMissions.ts',
             './src/assets/soulmon/icones-ui/interacao.ts',
             './src/assets/soulmon/ui/moldura/fundos.ts',
+            // 07/12/2026 (bundle-enxuto): tabela de arte dos ícones de elemento (glob eager de ~154 PNGs) e os
+            // dados dos elementos combinados/curados que ela lê, e os rótulos de essência. Mesmo critério acima.
+            './src/utils/elementIconArt.ts',
+            './src/utils/elementosCurados.ts',
+            './src/utils/elementosLote1.data.ts',
+            './src/utils/elementosLote2.data.ts',
+            './src/utils/elementosLote3.data.ts',
+            './src/utils/elementosLote4.data.ts',
+            './src/utils/elementosLote5.data.ts',
+            './src/utils/soulProfile/essenceLabels.ts',
           ],
         },
       },

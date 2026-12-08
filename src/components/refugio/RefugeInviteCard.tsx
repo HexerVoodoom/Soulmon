@@ -35,12 +35,12 @@ export function RefugeInviteCard({ language, onShown, onAccept, onDismiss }: {
       <p style={{ ...sm2Text, margin: '0 0 10px' }}>
         {tx('Vou passar uns minutos no Refúgio, só respirando. Vem comigo.', "I'm spending a few minutes in the Refuge, just breathing. Come with me.")}
       </p>
-      <div style={{ display: 'flex', gap: 8 }}>
-        <button type="button" data-refugio-convite-dispensar style={{ ...sm2Button('outline'), flex: 1 }} onClick={onDismiss}>
-          {tx('Hoje não', 'Not today')}
-        </button>
-        <button type="button" data-refugio-convite-aceitar style={{ ...sm2Button('primary'), flex: 1 }} onClick={onAccept}>
+      <div className="sm2-acoes">
+        <button type="button" data-refugio-convite-aceitar style={{ ...sm2Button('primary') }} onClick={onAccept}>
           {tx('Respirar com o Soulmon', 'Breathe with Soulmon')}
+        </button>
+        <button type="button" data-refugio-convite-dispensar style={{ ...sm2Button('outline') }} onClick={onDismiss}>
+          {tx('Hoje não', 'Not today')}
         </button>
       </div>
     </section>

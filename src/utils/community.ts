@@ -430,6 +430,9 @@ export async function resgatarPresentes(id: string): Promise<{ gifts: GiftItem[]
 /** Convite de amigo do Natal (§P3-NATAL-CONVITE): meu código e andamento; usar o código de outro (uma vez por conta). */
 export const getNatalConvite = (id: string) => call<{ ok: true; codigo: string; validos: number; pendentes: number; meta: number }>('natalConvite', { params: { id } });
 export const usarNatalConvite = (id: string, code: string) => call<{ ok: true; desde: string }>('natalConviteUsar', { method: 'POST', body: { id, code } });
+/** Indicar amigos (D-72): meu código e quantos indiquei; usar o código de um amigo (vira amigo) ou o promocional SOULMON. */
+export const getIndicacao = (id: string) => call<{ ok: true; codigo: string; indicados: number; meta: number }>('indicacao', { params: { id } });
+export const usarIndicacao = (id: string, code: string) => call<{ ok: true; promo: boolean; nome?: string; amigo?: boolean }>('indicacaoUsar', { method: 'POST', body: { id, code } });
 
 /** O Mensageiro (§241): a fila de cartas e a confirmação do que já está no save. */
 export const getMail = (id: string) => call<{ mail: MailItem[] }>('mail', { params: { id } });
@@ -966,6 +969,12 @@ export const getGuildFeira = (id: string, tz?: PlayerDayAnchor): Promise<FeiraEv
   guildCall<{ evento?: unknown }>('guildFeira', { params: { id, dayKey: dia(tz) } })
     .then(r => sanitizeFeiraEvento(r.evento))
     .catch(e => { if (feiraAusente(e) || (e instanceof GuildError && e.kind === 'noGuild')) return null; throw e; });
+
+/** D-49: torcer pelos summons do clã contra o chefe (1x/dia, anônima). 404 `not available` → `null`; 409 sem chefe sobe como `GuildError`. */
+export const cheerGuildFeira = (id: string, tz?: PlayerDayAnchor): Promise<FeiraEvento | null> =>
+  guildCall<{ evento?: unknown }>('guildFeiraCheer', { method: 'POST', body: { id, dayKey: dia(tz) } })
+    .then(r => sanitizeFeiraEvento(r.evento))
+    .catch(e => { if (feiraAusente(e)) return null; throw e; });
 
 /**
  * O ataque do dia. 404 `not available` → `null`. 429 `dailyLimit` (já bateu hoje) e 409 `raidClosed`/`server` (chefe já caiu / sem chefe)

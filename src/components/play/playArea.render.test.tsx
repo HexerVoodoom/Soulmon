@@ -360,9 +360,11 @@ describe('Jogos — os três prédios', () => {
     const start = await achar(container, '[data-ppt-start]');
     expect(getByRole('dialog', { name: 'Salão de Jogos' }).textContent).toContain('5 Bits');
     fireEvent.click(start);
-    // O Pipo pergunta o modo antes do jogo (30/10/2026): Comum começa a partida.
-    fireEvent.click(await achar(container, '[data-gate-pick="1"]'));
+    // D-54: o Pipo só mostra "Ver ranking" e "Jogar" (sem Avançado); Jogar começa no modo comum.
+    expect(container.querySelector('[data-gate-pick="2"]')).toBeNull();
+    fireEvent.click(await achar(container, '[data-gate-play]'));
     await achar(container, '[data-jogo="rps"]');
+    expect(recebidas.rps.initialLevel).toBe(1);
     expect(recebidas.rps.onEarnPoints).toBe(p.onEarnPoints);
   });
 

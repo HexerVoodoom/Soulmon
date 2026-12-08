@@ -77,10 +77,10 @@ describe('regiões abertas, névoa e oferta', () => {
     expect(mistRegions(s).map(r => r.id)).not.toContain(HOME_REGION);
   });
 
-  it('a oferta é determinística: sempre os mesmos 3 do catálogo', () => {
+  it('a oferta é determinística: sempre os mesmos 5 do catálogo', () => {
     expect(offerFor(R1)).toBe(R1.challenges);
     expect(offerFor(regionById(R1.id)!).map(c => c.id)).toEqual(offerFor(R1).map(c => c.id));
-    expect(offerFor(R1)).toHaveLength(3);
+    expect(offerFor(R1)).toHaveLength(5);
   });
 });
 
@@ -327,10 +327,10 @@ describe('missões diárias: 3 propostas, escolhe 1 (04/10/2026)', () => {
     expect(D.filter(d => ids(d, 'x') !== ids(d, 'y')).length).toBeGreaterThan(30);
   });
 
-  it('com o tempo, as 21 propostas aparecem (nenhuma fica inalcançável) e as 7 regiões são cenário', () => {
+  it('com o tempo, as 35 propostas aparecem (D-86) (nenhuma fica inalcançável) e as 7 regiões são cenário', () => {
     const vistas = new Set<string>();
     for (const dia of dias(400)) dailyOffer(dia, 's').forEach(m => vistas.add(m.challenge.id));
-    expect(vistas.size).toBe(21);
+    expect(vistas.size).toBe(35);
   });
 
   it('pickMission só aceita uma das três do dia; escolhida NÃO se troca (M4); depois do "Fiz", não', () => {

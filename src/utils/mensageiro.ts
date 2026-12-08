@@ -1,5 +1,5 @@
 import type { NpcIntroId } from './buildingIntro';
-import { ALL_SHOP_ITEMS, SPARK_ITEM_EMOJI } from './shop';
+import { ALL_SHOP_ITEMS, SPARK_ITEM_EMOJI, SPECIAL_ITEMS } from './shop';
 import { grantGuildTrophy } from './guildClaimLocal';
 import { BETA_AVATAR_FRAME_ID } from './betaTester';
 /**
@@ -31,9 +31,9 @@ export interface MailItem {
   /** Só na carta global: qual mini-tutorial ilustra o corpo. */
   tutorial?: 'widget';
   /** NPC remetente: a caixa mostra a imagem dele na carta. Ausente = remetente jogador (sem imagem). */
-  npc?: 'mensageiro' | 'hexsmith';
+  npc?: 'mensageiro' | 'hexsmith' | 'lilia';
 }
-export type MailKind = 'gift' | 'friend-invite' | 'guild-invite' | 'global' | 'guild-war';
+export type MailKind = 'gift' | 'friend-invite' | 'guild-invite' | 'global' | 'guild-war' | 'guild-grove';
 /** O que o servidor entregou num resgate: só o prêmio e o título. */
 export interface MailGrant { mid: string; titlePt?: string; titleEn?: string; bits: number; emblems: number; sparks?: number; credits?: number; item?: string; widgetFrame?: string; avatarFrame?: string }
 export interface MailState { foodInventory?: Record<string, number>; gamePoints?: number; emblems?: number; mailClaimed?: string[]; ownedFurniture?: string[]; ownedBackgrounds?: string[]; ownedFrames?: string[]; credits?: number; accountTier?: 'demo' | 'paid' }
@@ -51,7 +51,9 @@ export function sanitizeMailClaimed(raw: unknown): string[] | undefined {
 export function applyMail<T extends MailState>(prev: T, mail: MailItem): T {
   if (prev.mailClaimed?.includes(mail.mid)) return prev;
   // O fundo do fliperama entra em `ownedBackgrounds`; o resto em `ownedFurniture` (só ids de `GUILD_ITEMS`, `grantGuildTrophy`), junto da marca `mailClaimed`: uma vez só.
+  // Glitchtamas da indicação (D-72): item de pastinha, +1 em `foodInventory`.
   const comItem = !mail.item ? prev
+    : SPECIAL_ITEMS[mail.item] ? { ...prev, foodInventory: { ...(prev.foodInventory ?? {}), [mail.item]: (prev.foodInventory?.[mail.item] ?? 0) + 1 } }
     : mail.item === 'bg-arcade' ? (prev.ownedBackgrounds?.includes(mail.item) ? prev : { ...prev, ownedBackgrounds: [...(prev.ownedBackgrounds ?? []), mail.item] })
       : grantGuildTrophy(prev, mail.item);
   // Moldura de beta tester: entra na posse do save (o servidor confere contra o entitlement ao gravar).
@@ -60,7 +62,7 @@ export function applyMail<T extends MailState>(prev: T, mail: MailItem): T {
   return {
     ...comItem,
     ...moldura,
-    ...((mail.sparks ?? 0) > 0 ? { foodInventory: { ...(prev.foodInventory ?? {}), [SPARK_ITEM_EMOJI]: (prev.foodInventory?.[SPARK_ITEM_EMOJI] ?? 0) + Math.floor(mail.sparks ?? 0) } } : {}),
+    ...((mail.sparks ?? 0) > 0 ? { foodInventory: { ...(comItem.foodInventory ?? {}), [SPARK_ITEM_EMOJI]: (comItem.foodInventory?.[SPARK_ITEM_EMOJI] ?? 0) + Math.floor(mail.sparks ?? 0) } } : {}),
     gamePoints: (prev.gamePoints ?? 0) + Math.max(0, mail.bits),
     emblems: (prev.emblems ?? 0) + Math.max(0, mail.emblems),
     mailClaimed: [...(prev.mailClaimed ?? []), mail.mid].slice(-CLAIMED_MAX),
@@ -89,7 +91,7 @@ export const mailBody = (m: MailItem, isPt: boolean): string => (isPt ? m.bodyPt
 /** Ex.: "6 de Honra e 10 Bits". Vazio se não há item. */
 export function rewardText(r: { bits: number; emblems: number; sparks?: number; credits?: number; item?: string; items?: readonly string[]; avatarFrame?: string }, isPt: boolean): string {
   const nomes = [...(r.items ?? (r.item ? [r.item] : []))].map(id => {
-    const it = ALL_SHOP_ITEMS.find(i => i.id === id);
+    const it = ALL_SHOP_ITEMS.find(i => i.id === id) ?? SPECIAL_ITEMS[id];
     return it ? (isPt ? it.namePt : it.nameEn) : '';
   }).filter(Boolean);
   return [

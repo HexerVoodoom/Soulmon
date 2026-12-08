@@ -395,9 +395,9 @@ export function MenteSheet({ language, onStart, bitsToday }: {
     },
     {
       id: 'redil',
-      title: isPt ? 'Redil' : 'Pen',
+      title: 'Hunt',
       asks: isPt ? 'Pede: antecipar o próximo passo' : 'Asks: plan ahead',
-      detail: isPt ? 'Um Soulmon selvagem corre para a borda do campo. Bloqueie uma casa por turno até cercá-lo.' : 'A wild Soulmon runs for the edge of the field. Block one cell per turn until it is penned.',
+      detail: isPt ? 'Um Soulmon selvagem corre para a borda do campo. Bloqueie uma casa por turno até cercá-lo.' : 'A wild Soulmon runs for the edge of the field. Block one cell per turn until it is trapped.',
       max: REDIL_MAX_BITS,
     },
   ];

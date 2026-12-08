@@ -100,3 +100,11 @@ describe('anos completados do clã (servidor)', () => {
     expect(registrarPlantio(save, vista({ abobora: [2027] }), '2027-10-01')).toBe(save);
   });
 });
+
+describe('D-53: espécie escolhida cresce na árvore DELA', () => {
+  it('cerejeira plantada no outono sobe a árvore da primavera, não a do outono', () => {
+    const s = registrarPlantio({}, { ...v('outono', 2), species: 'cerejeira' as const }, '2026-04-10');
+    expect(s.primavera?.nivel).toBe(3);
+    expect(s.outono).toBeUndefined();
+  });
+});

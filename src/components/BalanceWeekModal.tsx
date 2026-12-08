@@ -178,16 +178,16 @@ export function BalanceWeekModal({
 
           {/* "Not now" com o MESMO peso de "Go ahead" (D-A5, 02 §36: saída de
               primeira classe) — os dois `outline`: a folha mostra, não decide. */}
-          <div style={{ display: 'flex', gap: 8 }}>
-            <button type="button" style={{ ...sm2Button('outline'), flex: 1 }} onClick={onClose}>
-              {t.agoraNao}
-            </button>
+          <div className="sm2-acoes">
             <button
               type="button"
-              style={{ ...sm2Button('outline'), flex: 1 }}
+              style={sm2Button('outline')}
               onClick={() => { onAplicar(proposta.mudancas); onClose(); }}
             >
               {t.aplicar}
+            </button>
+            <button type="button" style={{ ...sm2Button('outline') }} onClick={onClose}>
+              {t.agoraNao}
             </button>
           </div>
         </>

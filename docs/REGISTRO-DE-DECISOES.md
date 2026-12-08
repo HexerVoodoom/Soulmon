@@ -7540,3 +7540,30 @@ Frase do resultado (sem o nome do rival na vitória) e "Recompensa: {n} de seiva
 - **O que falsifica:** se jogadores se perderem na Home com outra skin (por exemplo, não acharem os medidores), voltar à regra de só pintar.
 - **D-73c (07/12/2026, dono pediu loop com a squad de design):** a Rosa passou a desenhar as molduras em CSS (placa-pílula com laço, botões pêssego, cena de 172 px com borda rosa, painel por seção com aba em pílula, chat em pílula) e ganhou fundo com nuvens e corações e a nuvem com carinha (procedurais, `E:\Soulmon-assets\skins-home\rosa\`). Seis rodadas do `alpha-design-critic` contra a referência; da 3ª em diante, "bem próximo, sem fatal". As peças pintadas antigas da Rosa ficam no disco porque o gerador ainda as referencia, mas a Rosa não as usa.
 
+
+## D-72. Indicar amigos: código no cadastro, prêmio na hora (08/12/2026)
+- **Decisão:** recompensas do dono (DECISOES-DONO-NOITE-2026-12-07): 100 Bits por indicado, 🌟 no 5º, 🌀 ao convidado; `SOULMON` só no Early Access, sem amigo. O prêmio sai NA HORA do uso do código (não espera dias jogados, como o convite do Natal), com antifraude por rede e por conta.
+- **Alternativa que perdeu:** pagar só depois de 3 dias jogados (molde do Natal). Perdeu porque o dono pediu o amigo adicionado e o pop-up no cadastro.
+- **O que falsifica:** se aparecerem indicadores com muitos indicados de contas que nunca jogam, passar a pagar o indicador só depois de dias jogados.
+
+**§D84-CHAVE-SO-NA-OFICINA (08/12/2026, dono):** a chave do dia sai SÓ na Oficina (Focus Workshop), ao concluir a etapa. Salvar o compromisso do dia não dá mais chave (saíram `newMarkKeys`/`markKeyGrants` de `dayMarks.ts` e o bloco `novasChaves` do `App.tsx`). Na Oficina, sapo e grilo ("dois minutos") são escolha única (radio); escolher não marca como feito. O item marcado hoje (sapo/grilo/chave) já vem escolhido e, ao pegar a chave, o marcador é gravado no item (`markInDayPlan`, sem confirmar o dia). **Alternativa que perdeu:** chave também ao salvar o compromisso. **Rollback:** reverter o PR; sem campo novo no save.
+
+- **D-71 (08/12/2026, dono):** os pontos de Poder/Harmonia/Benevolência de um prato do Restaurante são a SOMA dos pontos das comidas que o compõem (× quantidade), aplicados ao comer (`dishItems.ts › dishPoints`). **Alternativa que perdeu:** prato sem pontos (só fome + efeito). **O que falsifica:** se cozinhar virar o jeito dominante de subir atributo (mais rápido que comer as comidas soltas), rever. Decisão em aberto anotada: prato não dá XP de Vínculo (comer comida solta dá).
+
+## §D49-TORCIDA-DO-CLA — Torcer pelos summons do clã na Feira (08/12/2026, orquestradora-4; aguarda o dono)
+
+- **Pedido:** "na Feira, poder torcer pelo summon" (D-49). A torcida de toques ANTES do próprio golpe (`BossCheerPrelude`) já existia.
+- **Leitura adotada (recomendada pela sessão mestre, dono ainda não respondeu):** torcer pelos Soulmon (summons) dos OUTROS membros quando eles enfrentam o chefe. Botão "Torcer pelos Soulmon do clã" na folha da Feira (fase chefe), 1x/dia; servidor grava `feiraCheer:<gid>:<k>:<save>` (rota `guildFeiraCheer`); quem enfrenta o chefe lê "Alguém do clã torceu pelo seu Soulmon hoje."
+- **Desvio da leitura sugerida:** o torcido NÃO vê quem torceu. LV-G1 proíbe dado por pessoa na guilda e os gestos da roda já são anônimos ("Alguém acenou"); a torcida seguiu o mesmo padrão (sem autor, sem contagem).
+- **Alternativas que perderam:** (a) fechar D-49 só com o `BossCheerPrelude`; (b) torcida durante a Missão; (c) torcer pelo companheiro invocado na luta do chefe; torcida com nome do torcedor (fere LV-G1); bônus de dano (mudaria o balanço do HP do chefe).
+- **Sem bônus:** a torcida é só social (clima), não mexe em dano. Bônus pequeno fica como dúvida ao dono.
+- **O que falsifica:** se ninguém tocar no botão em 2 semanas de Feira ligada, ou se o dono quiser ver os nomes, rever.
+
+## §D53-ESCOLHER-ARVORE — O clã escolhe a árvore do Plantio (08/12/2026, dono)
+- **Decisão (dono, BACKLOG 07/12):** o "Plantar" abre um modal da Lilia com as 4 árvores (nomes de estação mantidos), cada uma com a árvore, o fruto e o efeito; a escolha vale em qualquer estação. A da estação atual vem pré-escolhida.
+- **Regra preservada:** continua UMA planta por estação e uma por vez; a estação do ciclo é a do dia do plantio. O nível/tier vem das completas da espécie escolhida, e o Bosque cresce na árvore da espécie (`registrarPlantio`).
+- **Alternativas que perderam:** (a) só a espécie da estação (o calendário fixo de 18/10); (b) votação do clã (mais caro, sem pedido).
+- **O que falsifica:** se todo clã sempre planta a mesma árvore (a de melhor decoração), rever o efeito dos frutos.
+## D-61 (08/12/2026) — plano de 3 meses
+- **Decidido (dono, 07/12):** planos mensal, 3, 6 e 12 meses no código; entra `soulmon_member_3m` (`'3m'`, 93 dias). Vitalícia beta (#1612) separada. Produtos na Play Console o dono cria.
+- **Pendente do dono:** preço do 3m (recomendado R$ 56,72 = 5% off) e se 3m/6m ganham bônus próprio (recomendado: não; vale o pacote a cada 30 dias + skins só no 12m). Termos §4b ainda dizem "3 planos" (bump de TERMS_VERSION é decisão do dono).

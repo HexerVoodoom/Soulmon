@@ -38,6 +38,20 @@ export const TRAVESSIA_TITLES: Record<string, { en: string; pt: string }> = {
   'trv-c-gelo-1': { en: 'Where It Came From', pt: 'De Onde Isso Veio' },
   'trv-c-gelo-2': { en: 'Old Doors, Open', pt: 'Portas Antigas, Abertas' },
   'trv-c-gelo-3': { en: 'A Habit, Somewhere New', pt: 'Um Hábito em Lugar Novo' },
+  'trv-c-floresta-4': { en: 'Where a Name Came From', pt: 'De Onde Vem um Nome' },
+  'trv-c-floresta-5': { en: 'A Habit, Backwards', pt: 'Um Hábito ao Contrário' },
+  'trv-c-oceano-4': { en: 'Barefoot, on Purpose', pt: 'Descalço de Propósito' },
+  'trv-c-oceano-5': { en: 'Good Morning, Elsewhere', pt: 'Bom Dia em Outra Língua' },
+  'trv-c-picos-4': { en: 'A Meal in Slow Motion', pt: 'Uma Refeição em Câmera Lenta' },
+  'trv-c-picos-5': { en: 'A Habit, Explained', pt: 'Um Hábito Explicado' },
+  'trv-c-cavernas-4': { en: 'The Fix You Keep Stepping Around', pt: 'O Conserto Adiado' },
+  'trv-c-cavernas-5': { en: 'Names for the Clouds', pt: 'Nome de Nuvem' },
+  'trv-c-deserto-4': { en: 'Something That Stayed', pt: 'Algo que Ficou' },
+  'trv-c-deserto-5': { en: 'An Ode to Something Dull', pt: 'Ode a uma Coisa Sem Graça' },
+  'trv-c-pantano-4': { en: 'One Foot Down', pt: 'Num Pé Só' },
+  'trv-c-pantano-5': { en: 'Every Sound in Earshot', pt: 'Todo Som ao Redor' },
+  'trv-c-gelo-4': { en: 'The Spot Nobody Looks At', pt: 'O Canto que Ninguém Vê' },
+  'trv-c-gelo-5': { en: 'A Letter Forward', pt: 'Uma Carta para a Frente' },
 };
 
 /** O título de uma proposta no idioma, ou `null` se ela não tiver um. */

@@ -29,7 +29,7 @@ export type FeiraTrailGame = (typeof FEIRA_TRAIL_GAMES)[number];
 
 /** O evento que a VOLTA da Missão encontra (ou que a folha relê). */
 export type FeiraEvento =
-  | { k: number; kind: 'boss'; level: number; bossId: string; element: string; bossHpPct: number; canAttack: boolean }
+  | { k: number; kind: 'boss'; level: number; bossId: string; element: string; bossHpPct: number; canAttack: boolean; /** D-49: eu torci hoje pelos summons do clã. */ cheered?: boolean; /** D-49: alguém do clã (anônimo) torceu hoje. */ cheeredBy?: boolean }
   | { k: number; kind: 'trail'; level: number; trail: { pending: boolean; cleared: boolean; marks: number }; /** Informativo: NUNCA trava a Missão. */ gate: 'locked' | null }
   | { k: number; kind: 'rest'; level: number; claimable: boolean; claimK: number | null };
 
@@ -41,7 +41,7 @@ export function sanitizeFeiraEvento(raw: unknown): FeiraEvento | null {
   if (r.kind === 'boss') {
     const bossId = slug(r.bossId);
     if (!bossId) return null;
-    return { k, kind: 'boss', level, bossId, element: slug(r.element) ?? 'neutro', bossHpPct: pct(r.bossHpPct), canAttack: r.canAttack === true };
+    return { k, kind: 'boss', level, bossId, element: slug(r.element) ?? 'neutro', bossHpPct: pct(r.bossHpPct), canAttack: r.canAttack === true, ...(r.cheered === true ? { cheered: true } : {}), ...(r.cheeredBy === true ? { cheeredBy: true } : {}) };
   }
   if (r.kind === 'trail') {
     const t = obj(r.trail) ?? {};
