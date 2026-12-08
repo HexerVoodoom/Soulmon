@@ -18,8 +18,9 @@ describe('FeiraMisterio: um botão', () => {
     const resumo = { state: 'boss' as const, level: 3, bossId: 'arauto-do-fim', bossHpPct: 60 };
     render(<FeiraMisterio language="pt-BR" resumo={resumo} ocupado={false} onAbrir={() => {}} feito />);
     expect(botoes().length).toBe(1);
-    expect(botoes()[0].textContent).toBe('Volte amanhã');
-    expect((botoes()[0] as HTMLButtonElement).disabled).toBe(true);
+    expect(botoes()[0].textContent).toBe('Chefe enfrentado hoje · volte amanhã');
+    expect((botoes()[0] as HTMLButtonElement).disabled).toBe(false); // focável: segue no Tab
+    expect(botoes()[0].getAttribute('aria-disabled')).toBe('true');
     cleanup();
     render(<FeiraMisterio language="pt-BR" resumo={resumo} ocupado={false} onAbrir={() => {}} feito={false} />);
     expect(botoes()[0].textContent).toBe('Enfrentar o chefe');
