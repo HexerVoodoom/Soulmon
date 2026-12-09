@@ -7,6 +7,8 @@ export interface DiaAtipico { day: string; sim: boolean; esc: 0 | 1 | 2; poupou?
 
 export const DIA_ATIPICO_MAX = 16;
 export const DIA_ATIPICO_POR_SEMANA = 2;
+/** Pop-up (só ele; o push de deitar segue 30 min antes) abre desde 2 h antes do início da janela de sono. */
+export const DIA_ATIPICO_ANTECEDENCIA_MIN = 120;
 
 const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
 const DAY_MS = 86400000;
@@ -45,15 +47,15 @@ export function sanitizeDiaAtipico(raw: unknown, nowMs: number): DiaAtipico[] {
 /** Usos da semana (seg-dom) do dia. */
 export const usosNaSemana = (lista: readonly DiaAtipico[], day: string) => lista.filter(e => semanaDe(e.day) === semanaDe(day)).length;
 
-/** O pop-up abre? Só no dia sem nada marcado, sem resposta ainda, com uso na semana, a partir do lembrete de dormir (30 min antes
- *  da janela) e antes da meia-noite: depois dela o dia julgado já é outro. Janela que começa de madrugada não oferece. */
+/** O pop-up abre? Só no dia sem nada marcado, sem resposta ainda, com uso na semana, a partir de 2 h antes do início da janela de sono
+ *  (`DIA_ATIPICO_ANTECEDENCIA_MIN`) e antes da meia-noite: depois dela o dia julgado já é outro. Janela que começa de madrugada não oferece. */
 export function deveOferecerDiaAtipico(p: {
   lista: readonly DiaAtipico[]; day: string; nadaMarcado: boolean; inicioJanela: string | null; minutosAgora: number;
 }): boolean {
   if (!p.nadaMarcado || p.lista.some(e => e.day === p.day) || usosNaSemana(p.lista, p.day) >= DIA_ATIPICO_POR_SEMANA) return false;
   const m = /^(\d{2}):(\d{2})$/.exec(p.inicioJanela ?? '');
   if (!m) return false;
-  const lembrete = Number(m[1]) * 60 + Number(m[2]) - 30;
+  const lembrete = Number(m[1]) * 60 + Number(m[2]) - DIA_ATIPICO_ANTECEDENCIA_MIN;
   return lembrete >= 12 * 60 && p.minutosAgora >= lembrete;
 }
 

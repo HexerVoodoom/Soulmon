@@ -9,9 +9,20 @@ const NOW = Date.parse('2026-12-10T23:00:00Z');
 const base = { lista: [] as DiaAtipico[], day: '2026-12-09', nadaMarcado: true, inicioJanela: '23:00', minutosAgora: 22 * 60 + 40 };
 
 describe('dia atípico: quando o pop-up abre (SPEC-v5 §4.2)', () => {
-  it('a partir do lembrete (30 min antes da janela), sem nada marcado', () => {
+  it('a partir de 2 h antes da janela, sem nada marcado', () => {
     expect(deveOferecerDiaAtipico(base)).toBe(true);
-    expect(deveOferecerDiaAtipico({ ...base, minutosAgora: 22 * 60 + 29 })).toBe(false);
+    expect(deveOferecerDiaAtipico({ ...base, minutosAgora: 21 * 60 })).toBe(true); // 23:00 - 2h: dentro, na borda
+    expect(deveOferecerDiaAtipico({ ...base, minutosAgora: 20 * 60 + 59 })).toBe(false); // antes da janela de 2 h
+  });
+  it('janela às 23:59: abre às 21:59, e depois da meia-noite não', () => {
+    const b = { ...base, inicioJanela: '23:59' };
+    expect(deveOferecerDiaAtipico({ ...b, minutosAgora: 21 * 60 + 58 })).toBe(false);
+    expect(deveOferecerDiaAtipico({ ...b, minutosAgora: 21 * 60 + 59 })).toBe(true);
+    expect(deveOferecerDiaAtipico({ ...b, minutosAgora: 0 })).toBe(false);
+  });
+  it('janela de tarde (14:00) abre ao meio-dia; janela que começaria antes disso, não', () => {
+    expect(deveOferecerDiaAtipico({ ...base, inicioJanela: '14:00', minutosAgora: 12 * 60 })).toBe(true);
+    expect(deveOferecerDiaAtipico({ ...base, inicioJanela: '13:59', minutosAgora: 13 * 60 })).toBe(false);
   });
   it('algo marcado, já respondido ou sem uso na semana: não abre', () => {
     expect(deveOferecerDiaAtipico({ ...base, nadaMarcado: false })).toBe(false);
