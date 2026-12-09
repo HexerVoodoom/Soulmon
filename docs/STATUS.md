@@ -1,5 +1,9 @@
 # Status do Soulmon — registro vivo
 
+> ## 09/12/2026 — Manual sincronizado com a main (`docs/manual-lote*`, PRs #1722 a lote 4)
+> - **Feito:** delta `34c8a1b0..b8482dd4` em 4 lotes (Hunt/Hoje/criador/widgets; MAPA, VISAO, DISCUSSOES; identidade, components, utils, desktop, hooks; arquitetura, dados/save, integrações, api-workers, fila de apresentação). Todos carimbados por doc-verificador; `.sincronizado.json` avançado. Ressalvas honestas no cabeçalho do `utils.md` (141 módulos de mudança só interna não relidos) e do `components.md` (trocas de texto `tx()` não cobertas).
+> - **Divergências abertas (dono):** `SPEC-v5.md` citada no código do dia atípico e inexistente (só a v4); D-48 e D-102 sem decisão própria no REGISTRO (D-102 colide com a §131); 💗 no pacote mensal da assinatura x linha vermelha #13 e `ASSINATURA-SPEC.md`; `FILA-DE-MODAIS.md` ainda lista `restSetup`.
+
 > ## 01/12/2026 — Runbook de produção (`docs/RUNBOOK-PRODUCAO.md`)
 > - **Feito:** deploys (Workers Builds vs dist commitado), segredos por nome, troca da `SEASON_ADMIN_KEY` e o bloqueio de versão de prévia (incidente 00:16–00:45), RTDN pendente, site na raiz, tamanho do JS de entrada (§380) e o passo a passo do dist.
 > - **Em aberto (dono):** produtos de assinatura na Play, Pub/Sub do RTDN, e conferir se as duas `SEASON_ADMIN_KEY` batem (só aparece no fechamento de temporada).
