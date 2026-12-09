@@ -36,7 +36,7 @@ const dock: CSSProperties = {
 };
 const heading: CSSProperties = {
   position: 'absolute', left: 20, right: 64, top: 'calc(env(safe-area-inset-top, 0px) + 18px)', zIndex: 4, margin: 0,
-  color: '#fff', fontSize: 34, lineHeight: 1.1, fontWeight: 700, textAlign: 'left', textShadow: '0 2px 12px rgba(0,0,0,.55)',
+  color: '#fff', fontSize: 'var(--sm2-text-2xl)', lineHeight: 1.1, fontWeight: 700, textAlign: 'left', textShadow: '0 2px 12px rgba(0,0,0,.55)',
 };
 const panel: CSSProperties = {
   padding: 12, display: 'flex', flexDirection: 'column', gap: 4,
