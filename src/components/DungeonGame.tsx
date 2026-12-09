@@ -1,3 +1,4 @@
+import { typeOfStage } from '../utils/typeAdvantage';
 import { efeitoElementoPve } from '../utils/combate/elementEffects';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useHexOverrides } from '../hooks/useHexOverrides';
@@ -235,6 +236,7 @@ export function DungeonGame({ evolutionStage, demoCharacterId, petElement, skill
   const rift = useRiftTalents(); // Tarefa B: cura entre andares, Bits e escudo de largada (fora do canal de 5%: não são % de combate)
   const ident = useMemo(() => hexIdentity(fighterIdentity(par, petElement), hx), [par, petElement, hx]);
   const jogador = useMemo<DungeonPlayerCfg>(() => ({
+    tipo: typeOfStage(evolutionStage), // D-110
     combatant: soulCombatant(estado, bonusTalento),
     family: hexFamily(dungeonFamily(par?.especial), hx),
     efeitoElemento: efeitoElementoPve(hexFamily(dungeonFamily(par?.especial), hx), ident.especial.elemento, hx),

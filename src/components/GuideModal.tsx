@@ -533,6 +533,12 @@ export function GuideModal({ isOpen, onClose, language = 'en-US' }: GuideModalPr
           </p>
           <p style={para}>
             {L(
+              'O tipo do caminho também conta em todo combate: Harmonia vence Benevolência, Benevolência vence Poder e Poder vence Harmonia. Vale um golpe a mais ou a menos, soma com o elemento (no máximo dois golpes) e o Rookie, sem caminho, fica neutro. O inimigo da Arena, da Masmorra e do Combina 3 tem tipo sorteado por partida.',
+              'Path type counts in every fight: Harmony beats Benevolence, Benevolence beats Power and Power beats Harmony. It is worth one hit more or less, stacks with the element (two hits at most), and a Rookie with no path stays neutral. Foes in the Arena, Dungeon and Combine 3 get a type drawn per run.',
+            )}
+          </p>
+          <p style={para}>
+            {L(
               'Elementos contam na Arena, no Combina 3 e na Guerra de Guildas (metade do efeito; não nos Duelos do Torneio). Elemento que contra-ataca: um golpe a menos ("Super eficiente!"); o inverso, um a mais. Sem elemento, nada muda.',
               'Elements count in the Arena, Combine 3 and the Guild War (half effect there; not Tournament Duels). A countering element lands one hit sooner ("Super effective!"); the reverse takes one more. No element, no change.',
             )}

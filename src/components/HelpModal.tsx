@@ -87,6 +87,12 @@ const TERMS: Term[] = [
     descPt: `Vínculo N é o seu nível como pessoa que cuida (até ${TALENT_POINTS_MAX}); cada um rende um ponto de talento. Lv N é o do Soulmon. A Ranqueada abre no Vínculo ${GATES.ranqueada.minBond}.`,
   },
   {
+    // D-110 (dono, 09/12/2026): tipo do caminho, ±1 golpe, soma com o elemento até ±2.
+    icon: '🔺', en: 'Type advantage', pt: 'Vantagem de tipo',
+    descEn: 'Harmony beats Benevolence, Benevolence beats Power, Power beats Harmony: one hit more or less, added to the element (two hits at most). A Rookie with no path is neutral.',
+    descPt: 'Harmonia vence Benevolência, Benevolência vence Poder, Poder vence Harmonia: um golpe a mais ou a menos, somado ao elemento (no máximo dois). Rookie, sem caminho, é neutro.',
+  },
+  {
     // Vantagem elemental (dono, 27/10/2026): Arena, Combina 3 e Guerra usam o mesmo ±1 golpe exibido; selo "Super eficiente!" / "Pouco eficiente".
     icon: '⚔️', en: 'Element advantage', pt: 'Vantagem elemental',
     descEn: `Arena, Combine 3 and Guild War (half effect there; not Tournament Duels): a countering element lands one hit sooner ("Super effective!"); the reverse, one later. No element, no change.`,

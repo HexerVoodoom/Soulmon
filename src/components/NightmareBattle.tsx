@@ -39,6 +39,7 @@
  * misturaria duas economias que a regra mantém separadas. O que não podia continuar duplicado era a
  * MECÂNICA, e essa agora tem dono: `utils/dungeonFight.ts` + `useGroupBattle` + `BattleStage`.
  */
+import { typeOfStage } from '../utils/typeAdvantage';
 import { efeitoElementoPve } from '../utils/combate/elementEffects';
 import { useHexOverrides } from '../hooks/useHexOverrides';
 import { hexFamily, hexIdentity } from '../utils/hexsmith';
@@ -160,6 +161,7 @@ export function NightmareBattle({
   const hx = useHexOverrides(); // 🔣 Hexsmith: o que os itens equipados reescrevem
   const ident = useMemo(() => hexIdentity(fighterIdentity(par, petElement), hx), [par, petElement, hx]);
   const jogador = useMemo<DungeonPlayerCfg>(() => ({
+    tipo: typeOfStage(petStage), // D-110
     combatant: soulCombatant(estado, bonusTalento),
     family: hexFamily(dungeonFamily(par?.especial), hx),
     efeitoElemento: efeitoElementoPve(hexFamily(dungeonFamily(par?.especial), hx), ident.especial.elemento, hx),

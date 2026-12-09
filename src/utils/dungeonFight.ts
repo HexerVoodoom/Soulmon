@@ -23,6 +23,8 @@ import { nightmareFoe, nightmareSlots } from './nightmares';
 import { jeitoParaPve, JEITO_PADRAO, type JeitoNaMasmorra, type JeitoPve } from './profissaoMasmorra';
 import type { Combatant } from './combate/curve';
 import type { FightSide } from './combate/fight';
+import type { BranchType } from '../types/attributes';
+import { foeWithAdvantage, pickFoeType, typeAdvantage } from './typeAdvantage';
 import { groupFightSteps, type GroupEvent, type GroupResult } from './combate/group';
 import type { AttrBonus } from './combate/bonus';
 import { combatantAt, type StatWeights } from './combate/level';
@@ -46,6 +48,8 @@ export interface DungeonPlayerCfg {
   startShield?: number;
   /** §228: elemento do especial para a regra nova. Só a medição passa enquanto `EFEITOS_PVE_LIGADOS` for `false`. */
   efeitoElemento?: string;
+  /** D-110: tipo (caminho) do jogador; o do inimigo é sorteado pela semente da luta. Ausente = neutro (simulações de equilíbrio). */
+  tipo?: BranchType | null;
   /** §228: usa os botões próprios do Pesadelo. */
   pesadelo?: boolean;
   /** COMPANHEIRO INVOCADO (PR 2): a criatura do evocador (`companheiroDoEstado`); ausente/`null` = o especial roda como sempre. */
@@ -92,7 +96,7 @@ export function dungeonFight(p: DungeonPlayerCfg, foe: FightSide, seed: number, 
   let pending = 0;
   return {
     player: dungeonPlayerSide(p, opening),
-    foes: [foe],
+    foes: [foeWithAdvantage(foe, typeAdvantage(p.tipo, p.tipo ? pickFoeType(seed, 0) : null))],
     seed,
     hitScale(who, n) {
       if (who === 0) {

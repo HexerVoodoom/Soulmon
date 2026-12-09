@@ -108,6 +108,12 @@ const FICHA_STAGES = ['rookie', 'champion', 'ultimate', 'mega', 'ultra'];
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 
 /** Estágio da ficha (os dois bebês caem em `rookie`), igual a `fichaStageOf` do app. */
+/** D-110: o caminho da forma ('champion-power' -> 'power'); rookie/ausente = null (neutro). Leitura tolerante. */
+const tipoDoSave = (state) => {
+  const b = typeof state?.evolutionStage === 'string' ? state.evolutionStage.split('-')[1] : '';
+  return b === 'power' || b === 'harmony' || b === 'benevolence' ? b : null;
+};
+
 export function fichaStageOf(evolutionStage) {
   const nivel = typeof evolutionStage === 'string' ? evolutionStage.split('-')[0] : '';
   return FICHA_STAGES.includes(nivel) ? nivel : 'rookie';
@@ -257,7 +263,7 @@ export function duelSide(save, opts = {}) {
   const elEspecialOrig = pet.neutro ? null : (pet.el ?? idElemento(skills?.especial?.elementoId));
   const comItemDeIdentidade = Boolean(hx.specialFamily || hx.specialElement || hx.basicElement);
   // `cheerScale` (PR7b, `tal-pvp-05`): o rendimento da torcida do Duelo do LADO de quem tem o nó (1 sem ele).
-  return { combatant, special: specialOf(family, hx.specialEffect), cheerScale: talentCheerScale(state.talentPicks, bondLvl), startEnergy: talentStartEnergy(state.talentPicks, bondLvl), dotResist: talentDotResist(state.talentPicks, bondLvl), fx: { basica, especial, familia: especial ? family : null, ...(hx.specialEffect ? { efeito: hx.specialEffect } : {}), lex, elBasica: hx.basicElement ?? elBasicaOrig, elEspecial: hx.specialElement ?? elEspecialOrig, ...(hx.defenseElement ? { elDefesa: hx.defenseElement } : {}), ...(typeof state.simMagia === 'boolean' ? { magia: state.simMagia } : {}), ...(!hx.basicElement && pet.base ? { elVantagem: pet.base } : {}), ...(comItemDeIdentidade ? { orig: { familia: especial ? familyFicha : null, elBasica: elBasicaOrig, elEspecial: elEspecialOrig } } : {}), ...(hx.strike ? { golpe: hx.strike } : {}), ...(hx.specialStrike ? { golpeEsp: hx.specialStrike } : {}) } };
+  return { combatant, special: specialOf(family, hx.specialEffect), cheerScale: talentCheerScale(state.talentPicks, bondLvl), startEnergy: talentStartEnergy(state.talentPicks, bondLvl), dotResist: talentDotResist(state.talentPicks, bondLvl), fx: { basica, especial, ...(tipoDoSave(state) ? { tipo: tipoDoSave(state) } : {}), familia: especial ? family : null, ...(hx.specialEffect ? { efeito: hx.specialEffect } : {}), lex, elBasica: hx.basicElement ?? elBasicaOrig, elEspecial: hx.specialElement ?? elEspecialOrig, ...(hx.defenseElement ? { elDefesa: hx.defenseElement } : {}), ...(typeof state.simMagia === 'boolean' ? { magia: state.simMagia } : {}), ...(!hx.basicElement && pet.base ? { elVantagem: pet.base } : {}), ...(comItemDeIdentidade ? { orig: { familia: especial ? familyFicha : null, elBasica: elBasicaOrig, elEspecial: elEspecialOrig } } : {}), ...(hx.strike ? { golpe: hx.strike } : {}), ...(hx.specialStrike ? { golpeEsp: hx.specialStrike } : {}) } };
 }
 
 /** Só o combatente (a forma curta de `duelSide`). */
@@ -284,7 +290,8 @@ export function duelSeed(...parts) {
  */
 export function simulateDuel({ me, opp, seed, taps, elementScale = 0 }) {
   // Vantagem elemental (dono, 27/10/2026): o golpe basico de cada lado contra o elemento do outro move +-1 golpe exibido. So a Guerra de Guildas passa `elementScale` 0,5; Torneio/Duelo ranqueado passa 0 (padrao) e luta sem elemento (REGISTRO 177).
-  const { meCombatant, oppCombatant } = elementScale > 0 ? aplicarElementosDuelo(me, opp, elementScale) : { meCombatant: me.combatant, oppCombatant: opp.combatant };
+  // D-110: o tipo (caminho da forma) vale em todo PvP, escala 1, mesmo com o elemento desligado (escala 0).
+  const { meCombatant, oppCombatant } = aplicarElementosDuelo(me, opp, elementScale);
   const g = fightSteps(
     { combatant: meCombatant, special: me.special, dotResist: me.dotResist, invoca: me.invoca },
     { combatant: oppCombatant, special: opp.special, dotResist: opp.dotResist, invoca: opp.invoca },

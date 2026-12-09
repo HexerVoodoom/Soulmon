@@ -327,3 +327,25 @@ describe('COMPANHEIRO INVOCADO: o espelho do servidor e igual ao nucleo do app',
     }
   });
 });
+
+describe('D-110: tipo (caminho) no PvP', () => {
+  it('servidor e cliente dão o mesmo resultado com fx.tipo, em todo PvP (escala 0 inclusive), e o tipo muda a luta', () => {
+    const tipos = ['power', 'harmony', 'benevolence', undefined];
+    let mudou = 0;
+    for (let s = 0; s < 60; s++) {
+      const L = levelApp.RULER_LEVELS[s % 15];
+      const base = { me: sideSrv(L, BUILDS[s % 4], FAMILIES[s % 7]), opp: sideSrv(L, BUILDS[(s >> 2) % 4], FAMILIES[(s >> 3) % 7]) };
+      const me = { ...base.me, fx: { tipo: tipos[s % 4] } };
+      const opp = { ...base.opp, fx: { tipo: tipos[(s * 3 + 1) % 4] } };
+      for (const elementScale of [0, 0.5]) {
+        const a = duelApp.simulatePvp({ me, opp, seed: s * 17 + 3, elementScale });
+        const b = duelSrv.simulateDuel({ me, opp, seed: s * 17 + 3, elementScale });
+        const { fx: _fx, ...aSemFx } = a;
+        expect(b).toEqual(aSemFx);
+      }
+      const neutro = duelSrv.simulateDuel({ ...base, seed: s * 17 + 3 });
+      if (JSON.stringify(neutro) !== JSON.stringify(duelSrv.simulateDuel({ me, opp, seed: s * 17 + 3 }))) mudou++;
+    }
+    expect(mudou).toBeGreaterThan(0);
+  });
+});

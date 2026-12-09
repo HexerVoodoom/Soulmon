@@ -1,3 +1,5 @@
+import { typeOfStage } from '../utils/typeAdvantage';
+import type { BranchType } from '../types/attributes';
 import { RankingPanel } from './RankingPanel';
 import { BotaoEspecial } from './ui/BotaoEspecial';
 import { ResultScreen } from './games/ResultScreen';
@@ -153,7 +155,12 @@ const bossFor = (sd: number, challenge: unknown, allowed: boolean): BossRound | 
 function freshSeed(): number { return Math.floor(Math.random() * 2 ** 31); }
 
 /** O combate de uma rodada a partir da semente (o rng do tabuleiro NÃO é tocado: os dois têm fluxo próprio). */
-function combatFor(sd: number, playerLine: string | undefined, level?: number, pvp?: PvpFoe, petElement?: string, boss?: BossRound | null, challenge?: unknown, adventureElement?: string): { combat: M3Combat; rng: Rng; elements: readonly string[] } {
+function combatFor(sd: number, playerLine: string | undefined, level?: number, pvp?: PvpFoe, petElement?: string, boss?: BossRound | null, challenge?: unknown, adventureElement?: string, tipo?: BranchType | null): { combat: M3Combat; rng: Rng; elements: readonly string[] } {
+  const r = combatForBase(sd, playerLine, level, pvp, petElement, boss, challenge, adventureElement);
+  // D-110: tipo do jogador e semente do tipo dos inimigos só nos modos PvE (Aventura/desafio); PvP e boss ficam como estão.
+  return tipo && !pvp && !boss ? { ...r, combat: { ...r.combat, playerTipo: tipo, tipoSeed: sd } } : r;
+}
+function combatForBase(sd: number, playerLine: string | undefined, level?: number, pvp?: PvpFoe, petElement?: string, boss?: BossRound | null, challenge?: unknown, adventureElement?: string): { combat: M3Combat; rng: Rng; elements: readonly string[] } {
   // BOSS: UM inimigo com o HP do jogador, os 6 elementos fixos (vale na Aventura e no PvP).
   if (boss) return { combat: newBossCombat(mulberry32(sd + 99), undefined, petElement), rng: mulberry32(sd ^ 0x5eed), elements: M3_TILE_ELEMENTS };
   // PVP (§473): os 6 elementos básicos FIXOS e UM inimigo com o HP do jogador.
@@ -177,7 +184,7 @@ function Match3Round({ pvp: pvpProp, adventureElement, onReplayRound, language, 
   const first = useMemo(() => {
     const sd = seed ?? freshSeed();
     const boss = bossFor(sd, challenge, bossAllowed);
-    return { sd, boss, round: newRound(sd), battle: combatFor(sd, demoCharacterId, playerLevel, pvpProp, petBase ?? petElement, boss, challenge, adventureElement) };
+    return { sd, boss, round: newRound(sd), battle: combatFor(sd, demoCharacterId, playerLevel, pvpProp, petBase ?? petElement, boss, challenge, adventureElement, typeOfStage(evolutionStage)) };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [seed, demoCharacterId, playerLevel, pvpProp]);
   const [boss, setBoss] = useState<BossRound | null>(first.boss);
@@ -695,7 +702,7 @@ function Match3Round({ pvp: pvpProp, adventureElement, onReplayRound, language, 
     setBossIntro(!!nb);
     setRulesOpen(false);
     setClock(BOSS_CLOCK_MS);
-    const c = combatFor(sd, demoCharacterId, playerLevel, pvpProp, petBase ?? petElement, nb, challenge, adventureElement);
+    const c = combatFor(sd, demoCharacterId, playerLevel, pvpProp, petBase ?? petElement, nb, challenge, adventureElement, typeOfStage(evolutionStage));
     setElements(c.elements);
     boardRef.current = r.board;
     rngRef.current = r.rng;

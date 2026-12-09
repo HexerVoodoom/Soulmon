@@ -91,10 +91,22 @@ export function vantagemElemental(atacante, defensor) {
  * +-1 golpe exibido x `escala` (`elementHits`, mesma conta da Arena; a Guerra usa 0,5) no bonus de dano de quem bate. HP, ATK, DEF e SPD ficam como
  * estao e o teto `COMBAT_BONUS_CAP` nao e tocado (o selo e modificador de golpe, nao bonus de atributo). Sem elemento = neutro.
  */
+/** D-110: ciclo de tipos (mesmo do PPT): Harmonia > Benevolencia > Poder > Harmonia. +1/-1/0; sem tipo ou igual = 0. Espelho de `typeAdvantage` (src/utils/typeAdvantage.ts). */
+const TIPO_VENCE = { harmony: 'benevolence', benevolence: 'power', power: 'harmony' };
+export function vantagemTipo(atk, def) {
+  if (!Object.prototype.hasOwnProperty.call(TIPO_VENCE, atk) || !Object.prototype.hasOwnProperty.call(TIPO_VENCE, def) || atk === def) return 0;
+  return TIPO_VENCE[atk] === def ? 1 : -1;
+}
+
 export function aplicarElementosDuelo(me, opp, escala = 1) {
   // Hexsmith (01/11/2026): a Couraca troca o elemento que DEFENDE (`elDefesa`); sem ela vale o do basico.
   const advMe = vantagemElemental(me.fx?.elVantagem ?? me.fx?.elBasica, opp.fx?.elDefesa ?? opp.fx?.elVantagem ?? opp.fx?.elBasica);
   const advOpp = vantagemElemental(opp.fx?.elVantagem ?? opp.fx?.elBasica, me.fx?.elDefesa ?? me.fx?.elVantagem ?? me.fx?.elBasica);
-  const com = (c, adv) => (adv === 0 ? c : { ...c, bonus: (1 + c.bonus) / (1 - (escala * adv) / 10) - 1 });
-  return { meCombatant: com(me.combatant, advMe), oppCombatant: com(opp.combatant, advOpp) };
+  // D-110: o TIPO soma em golpes com escala 1 em todo PvP (o elemento mantem a `escala` dele); o total tem teto +-2.
+  const tipoMe = vantagemTipo(me.fx?.tipo, opp.fx?.tipo);
+  const com = (c, advEl, advTipo) => {
+    const adv = Math.max(-2, Math.min(2, escala * advEl + advTipo));
+    return adv === 0 ? c : { ...c, bonus: (1 + c.bonus) / (1 - adv / 10) - 1 };
+  };
+  return { meCombatant: com(me.combatant, advMe, tipoMe), oppCombatant: com(opp.combatant, advOpp, -tipoMe) };
 }
