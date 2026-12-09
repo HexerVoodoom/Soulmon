@@ -53,7 +53,7 @@
         android:id="@+id/widget_stage"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Rookie"
+        android:text="@string/widget_stage_rookie"
         android:textSize="12sp"
         android:fontFeatureSettings="tnum"
         android:textColor="#AAB6B4"

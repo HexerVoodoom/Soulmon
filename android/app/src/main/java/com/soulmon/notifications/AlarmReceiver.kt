@@ -31,7 +31,7 @@ class AlarmReceiver : BroadcastReceiver() {
         val notificationManager =
             context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
-        createChannelIfNeeded(notificationManager)
+        createChannelIfNeeded(context, notificationManager)
 
         // O TOQUE: sem `contentIntent` o Android não faz NADA ao tocar (nem o `setAutoCancel` age) — era o defeito de
         // 29/11/2026. `getActivity` direto (trampoline por receiver é bloqueado no Android 12+); a `MainActivity` é
@@ -78,15 +78,15 @@ class AlarmReceiver : BroadcastReceiver() {
         }
     }
 
-    private fun createChannelIfNeeded(manager: NotificationManager) {
+    private fun createChannelIfNeeded(context: Context, manager: NotificationManager) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             if (manager.getNotificationChannel(CHANNEL_ID) == null) {
                 val channel = NotificationChannel(
                     CHANNEL_ID,
-                    "Soulmon Alarms",
+                    context.getString(R.string.alarm_channel_name),
                     NotificationManager.IMPORTANCE_HIGH
                 ).apply {
-                    description = "Alarm notifications for Soulmon tasks"
+                    description = context.getString(R.string.alarm_channel_description)
                 }
                 manager.createNotificationChannel(channel)
             }

@@ -89,4 +89,15 @@
     <string name="widget_home_check_progress">%1$s: %2$s steps, open the game to tick them</string>
     <string name="widget_home_appt_mark">Check %1$s at %2$s</string>
     <string name="widget_home_appt_unmark">%1$s at %2$s: done. Tap to uncheck</string>
+    <string name="widget_stage_rookie">Awakened</string>
+    <string name="widget_stage_champion">Ascendant</string>
+    <string name="widget_stage_ultimate">Transcendent</string>
+    <string name="widget_stage_mega">Apotheosis</string>
+    <string name="widget_stage_ultra">Zenith</string>
+    <string name="widget_full_label">Soulmon</string>
+    <string name="widget_vertical_label">Soulmon Vertical</string>
+    <string name="widget_chat_label">Soulmon Chat</string>
+    <string name="widget_screen_label">Soulmon Screen</string>
+    <string name="alarm_channel_name">Soulmon Alarms</string>
+    <string name="alarm_channel_description">Alarm notifications for Soulmon tasks</string>
 </resources>

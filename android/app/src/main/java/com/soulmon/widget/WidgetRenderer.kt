@@ -53,10 +53,10 @@ object WidgetRenderer {
         if (vertical) {
             views.setTextViewText(
                 R.id.widget_stage,
-                if (counter != null) "${stageLabel(currentStage)} · $counter" else stageLabel(currentStage),
+                if (counter != null) "${stageLabel(context, currentStage)} · $counter" else stageLabel(context, currentStage),
             )
         } else {
-            views.setTextViewText(R.id.widget_stage, stageLabel(currentStage))
+            views.setTextViewText(R.id.widget_stage, stageLabel(context, currentStage))
             if (counter != null) {
                 views.setViewVisibility(R.id.widget_tasks, View.VISIBLE)
                 views.setTextViewText(R.id.widget_tasks, counter)
@@ -945,13 +945,14 @@ object WidgetRenderer {
      * no `else`. Trinta nomes de terceiro no APK para descrever criaturas que
      * o app não tem mais.
      */
-    private fun stageLabel(stage: String): String = when (stage.substringBefore('-')) {
-        "rookie" -> "Rookie"
-        "champion" -> "Champion"
-        "ultimate" -> "Ultimate"
-        "mega" -> "Mega"
-        "ultra" -> "Ultra"
-        else -> stage.replaceFirstChar { it.uppercase() }
+    // Nomes do jogo (STAGE_NAMES em src/utils/oracle/base.ts), nunca os nomes internos.
+    private fun stageLabel(context: Context, stage: String): String = when (stage.substringBefore('-')) {
+        "rookie" -> context.getString(R.string.widget_stage_rookie)
+        "champion" -> context.getString(R.string.widget_stage_champion)
+        "ultimate", "perfeito" -> context.getString(R.string.widget_stage_ultimate)
+        "mega" -> context.getString(R.string.widget_stage_mega)
+        "ultra" -> context.getString(R.string.widget_stage_ultra)
+        else -> context.getString(R.string.widget_stage_rookie)
     }
 
     /**

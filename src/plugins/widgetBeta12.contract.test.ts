@@ -127,9 +127,9 @@ describe('A2/A3 › receivers, rótulos e tamanhos', () => {
     expect(receivers.length).toBe(11); // 10 receivers + o WidgetHomeTasksService (a regex pega todo .widget.*)
   });
 
-  it('rótulos: Cage (pt e en) para o widget com moldura; Companheiro/Companion para o 3º', () => {
+  it('rótulos: Cage (en) e Gaiola (pt) para o widget com moldura; Companheiro/Companion para o 3º', () => {
     expect(read(`${main}/res/values/strings.xml`)).toContain('<string name="widget_vpet_label">Cage</string>');
-    expect(read(`${main}/res/values-pt/strings.xml`)).toContain('<string name="widget_vpet_label">Cage</string>');
+    expect(read(`${main}/res/values-pt/strings.xml`)).toContain('<string name="widget_vpet_label">Gaiola</string>');
     expect(read(`${main}/res/values/strings.xml`)).toContain('<string name="widget_companion_label">Companion</string>');
     expect(read(`${main}/res/values-pt/strings.xml`)).toContain('<string name="widget_companion_label">Companheiro</string>');
   });
