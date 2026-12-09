@@ -59,11 +59,14 @@ Uma linha só, e ela cabe nas regras que já existem:
   DINHEIRO REAL e liberam a criatura autoral. Dar Créditos por assinatura é
   fazer a criatura autoral virar aluguel, e o `CLAUDE.md` é explícito: é a
   única coisa que uma compra verificada concede.
-- **Qualquer benefício de CUIDADO.** Nem cura, nem escudo, nem teto maior, nem
-  perdão extra. O Sprint 2 fechou os dois caminhos pelos quais dinheiro comprava
+- **Qualquer benefício de CUIDADO, salvo a exceção abaixo.** Nem escudo, nem teto
+  maior, nem perdão extra, nem cura avulsa. **Exceção decidida pelo dono em
+  09/12/2026 (REGISTRO §P5-ASSINATURA-CORACAO):** o pacote mensal entrega 2 💗
+  por 30 dias de assinatura ativa, e só isso; o 💗 continua fora das lojas. O Sprint 2 fechou os dois caminhos pelos quais dinheiro comprava
   coração (D7 e D15) justamente para a frase *"pagar nunca deixa sua criatura
   mais forte"* poder existir na tela de compra. Uma assinatura que devolva
-  qualquer um deles apaga essa frase.
+  qualquer um deles, fora o 💗 do pacote, apaga essa frase; a frase da tela de compra
+  não pode prometer que o pacote não cura.
 
 ## O que mudou no código
 

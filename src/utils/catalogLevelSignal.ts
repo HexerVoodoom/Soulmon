@@ -32,7 +32,7 @@ import { podeReperguntar } from './habitoNivel';
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 /**
- * Dias DEVIDOS seguidos (de ontem para trás) em que a pessoa NÃO cumpriu — dia `missed` (SPEC-v5 §3). Perdoados, que não contam nem quebram:
+ * Dias DEVIDOS seguidos (de ontem para trás) em que a pessoa NÃO cumpriu — dia `missed` (SPEC-v4 §4). Perdoados, que não contam nem quebram:
  *  - dia protegido por escudo (`shielded`) — contá-lo contra a pessoa anularia a proteção;
  *  - dia sem registro (nem `done`, nem `missed`, nem `shielded`): ausência (o app não sabe se foi um dia ruim ou só não abriu).
  * "Cumprir" = atingir a `meta` do nível (PR3b): dia `done` com valor registrado < meta conta como abaixo; `done` sem valor (legado)

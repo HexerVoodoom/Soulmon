@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/** P2/PR4 (SPEC-v5 §1): no hábito de jornal, LV1/2/3 = 1/2/3 campos, e [Guardar] só com TODOS preenchidos. */
+/** P2/PR4 (SPEC-v4 §6): no hábito de jornal, LV1/2/3 = 1/2/3 campos, e [Guardar] só com TODOS preenchidos. */
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { screen, fireEvent, cleanup } from '@testing-library/react';
 import { render } from '../../test/renderTx';
