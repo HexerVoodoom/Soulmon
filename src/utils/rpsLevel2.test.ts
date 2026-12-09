@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { freshInventory, spendPiece, petPick, remainingTypes, totalPieces } from './rpsLevel2';
+import { freshInventory, spendPiece, petPick, remainingTypes, totalPieces, rpsBeats } from './rpsLevel2';
 
 describe('PPT nível 2', () => {
   it('começa com 3 de cada e gasta uma peça por jogada', () => {
@@ -17,5 +17,14 @@ describe('PPT nível 2', () => {
     for (const r of [0, 0.5, 0.99]) expect(petPick(inv, () => r)).toBe(1);
     expect(remainingTypes(inv)).toEqual([1]);
     expect(petPick([0, 0, 0])).toBeNull();
+  });
+  it('D-109: ciclo dos tipos Harmonia > Benevolência > Poder > Harmonia (0 Poder, 1 Benevolência, 2 Harmonia)', () => {
+    expect(rpsBeats(2, 1)).toBe(true);
+    expect(rpsBeats(1, 0)).toBe(true);
+    expect(rpsBeats(0, 2)).toBe(true);
+    expect(rpsBeats(1, 2)).toBe(false);
+    expect(rpsBeats(0, 1)).toBe(false);
+    expect(rpsBeats(2, 0)).toBe(false);
+    expect(([0, 1, 2] as const).filter(h => rpsBeats(h, h))).toEqual([]);
   });
 });

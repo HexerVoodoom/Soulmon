@@ -5149,7 +5149,7 @@ jogo — exceto o recorde da Corrida com obstáculos (`dinoBest`), que alimenta 
 
 | Jogo | Regra | Pagamento |
 |---|---|---|
-| ✊ PPT (`src/components/RPSGame.tsx`) | pedra-papel-tesoura contra o pet; primeiro a 3 rodadas leva a partida; só modo comum desde D-54 (08/12/2026) | `MATCH_POINTS` = **5 Bits por vitória de partida** — plano e modesto, porque o jogo é de sorte |
+| ✊ PPT (`src/components/RPSGame.tsx`) | pedra-papel-tesoura contra o pet, mas as 3 jogadas são os 3 TIPOS (D-109, 09/12/2026): Poder (pedra) · Benevolência (papel) · Harmonia (tesoura), ciclo Harmonia vence Benevolência vence Poder vence Harmonia (`rpsBeats`, `utils/rpsLevel2.ts`); ícones `icon-attr-*`; é só do minijogo: o combate não tem vantagem por tipo (a vantagem é por ELEMENTO, `elementAdvantage` em `arena.ts`); primeiro a 3 rodadas leva a partida; só modo comum desde D-54 (08/12/2026) | `MATCH_POINTS` = **5 Bits por vitória de partida** — plano e modesto, porque o jogo é de sorte |
 | 🏃 Corrida com obstáculos (EN *Obstacle Run*; ⚰️ até 30/09/2026 "Corrida do Dino" / "Dino Runner"; `src/components/DinoGame.tsx`) | corrida lateral; o score cresce `dt × 10` e os obstáculos endurecem com o tempo — ossos e cristais de fogo frio, 4 faixas de tamanho (`OBSTACLE_TIERS`, entram aos 0/20/45/75 s) com 3 variantes cada, sorteadas no spawn, cada uma com a própria caixa de colisão medida | `floor(score / 100)` Bits por run |
 
 A Corrida com obstáculos também chama `onScore(score)` → `handleDinoScore` no `src/App.tsx`, que

@@ -9,7 +9,7 @@ import type { CSSProperties } from 'react';
 import rpsScene from '../assets/soulmon/bg/minigame-rps.png';
 import type { Language } from '../utils/i18n';
 import { sm2Button, sm2Hint, sm2Text } from './form/FormKit';
-import { freshInventory, spendPiece, petPick, totalPieces } from '../utils/rpsLevel2';
+import { freshInventory, spendPiece, petPick, totalPieces, rpsBeats } from '../utils/rpsLevel2';
 import type { RpsInventory } from '../utils/rpsLevel2';
 import { ResultScreen } from './games/ResultScreen';
 import { SCENE_BG } from '../utils/fxPackArt';
@@ -18,7 +18,7 @@ import { getSpriteForStage } from '../utils/sprites';
 
 /**
  * Rodada 4 (26/10/2026, N4): ao entrar só há o fechar e dois CTAs, "Easy" (nível 1, sem limite de
- * peças) e "Normal" (nível 2, 3 de cada); a jogada é por ÍCONE (pedra/papel/tesoura), sem texto.
+ * peças) e "Normal" (nível 2, 3 de cada); a jogada é por ÍCONE (Poder/Benevolência/Harmonia), sem texto.
  * Layout em três faixas: em cima o Soulmon do jogador (que é o adversário) e, no Normal, as peças
  * que lhe restam; no meio o campo do duelo; embaixo as peças que restam ao usuário (só no Normal)
  * e os botões de ícone.
@@ -29,31 +29,24 @@ import { getSpriteForStage } from '../utils/sprites';
  * Canvas Jogos (DECISÕES §25, D-J10): o placar em Rubik `tabular-nums`; o
  * VISOR 348×144 com a cena `minigame-rps` em `cover`, as duas mãos 128² a 64
  * frente a frente e "VS" em Silkscreen 14 sobre placa — a única palavra pixel
- * da tela, DENTRO do vidro; as três jogadas como chips de TEXTO 44 (as mãos
- * em PNG só aparecem no vidro); "Rematch"/"Exit" no fim. O sprite do pet
+ * da tela, DENTRO do vidro; as três jogadas como botões de ÍCONE (os tipos); "Rematch"/"Exit" no fim. O sprite do pet
  * saiu da cena: o duelo é entre as mãos (o pet é quem joga do outro lado).
  */
-type Hand = 0 | 1 | 2; // rock, paper, scissors
-import handRock from '../assets/soulmon/icons/games/hand-rock.png';
-import handPaper from '../assets/soulmon/icons/games/hand-paper.png';
-import handScissors from '../assets/soulmon/icons/games/hand-scissors.png';
+type Hand = 0 | 1 | 2; // Poder (pedra), Benevolência (papel), Harmonia (tesoura)
+import iconPoder from '../assets/soulmon/icons/icon-attr-poder.png';
+import iconBenevolencia from '../assets/soulmon/icons/icon-attr-benevolencia.png';
+import iconHarmonia from '../assets/soulmon/icons/icon-attr-harmonia.png';
 import { emitFeat } from '../utils/feats';
 import { tx } from '../utils/i18n';
 
-/* As tres PECAS do jogo. Eram emoji do SISTEMA (✊ ✋ ✌️) — os controles
-   primarios do minijogo desenhados por outra pessoa, com outra grade e outra
-   paleta, dentro do visor. Estava contado como divida de arte nomeada no
-   comentario abaixo e em `docs/BACKLOG-ARTE-GERAR.md` (A11); agora e arte
-   nossa, na paleta do kit.
-
-   O nome NAO some junto com o emoji: emoji carrega nome acessivel embutido
-   ("raised fist"), `<img>` nao carrega nada. Cada peca leva o proprio rotulo
-   em PT e EN, senao a troca de arte teria custado a leitura por voz dos tres
-   unicos botoes desta tela. */
+/* As tres jogadas sao os 3 TIPOS do jogo (icon-attr-*, 128px). Mapeamento (a logica de vitoria `h vence h-1` nao mudou): 0 Poder = pedra,
+   1 Benevolencia = papel, 2 Harmonia = tesoura. Ciclo: Harmonia > Benevolencia > Poder > Harmonia.
+   Ponto unico de troca de arte: o campo `art` de cada item. Cada peca leva o proprio rotulo PT/EN
+   (nome acessivel do botao; `<img>` nao carrega nome). */
 const HANDS = [
-  { art: handRock, pt: 'Pedra', en: 'Rock' },
-  { art: handPaper, pt: 'Papel', en: 'Paper' },
-  { art: handScissors, pt: 'Tesoura', en: 'Scissors' },
+  { art: iconPoder, pt: 'Poder', en: 'Power' },
+  { art: iconBenevolencia, pt: 'Benevolência', en: 'Benevolence' },
+  { art: iconHarmonia, pt: 'Harmonia', en: 'Harmony' },
 ] as const;
 export const MATCH_POINTS = 5;
 export const WINS_NEEDED = 3;
@@ -116,7 +109,7 @@ export function RPSGame({ evolutionStage, demoCharacterId, language, onEarnPoint
         // ja escreve "Empate!". Som para nada acontecer e ruido.
         setRoundMsg(tx('Empate!', 'Draw!'));
       } else {
-        const playerWon = (hand === 0 && pet === 2) || (hand === 1 && pet === 0) || (hand === 2 && pet === 1);
+        const playerWon = rpsBeats(hand, pet);
         if (playerWon) {
           pw += 1; setPlayerWins(pw);
           setRoundMsg(tx('Você venceu a rodada!', 'You won the round!'));
@@ -155,7 +148,7 @@ export function RPSGame({ evolutionStage, demoCharacterId, language, onEarnPoint
     setLevel(null);
   };
 
-  /** Inventário de um lado: 3 fileiras (pedra/papel/tesoura) de 3 peças; usada = escurecida. */
+  /** Inventário de um lado: 3 fileiras (Poder/Benevolência/Harmonia) de 3 peças; usada = escurecida. */
   const inventoryRow = (inv: RpsInventory, who: string) => (
     <div role="group" aria-label={who} style={{ display: 'flex', gap: 10, justifyContent: 'center', alignItems: 'center' }}>
       <span style={{ ...sm2Hint, minWidth: 44, textAlign: 'right' }}>{who}</span>
@@ -198,6 +191,12 @@ export function RPSGame({ evolutionStage, demoCharacterId, language, onEarnPoint
 
       {!level ? (
         <>
+        <p data-rps-rule style={{
+          ...sm2Hint, margin: '0 auto', textAlign: 'center', padding: '6px 10px', color: 'var(--sm2-viewport-ink)',
+          backgroundColor: 'color-mix(in srgb, var(--sm2-viewport-bg) 78%, transparent)', borderRadius: 'var(--sm2-radius-sm)',
+        }}>
+          {tx('Harmonia vence Benevolência, Benevolência vence Poder, Poder vence Harmonia.', 'Harmony beats Benevolence, Benevolence beats Power, Power beats Harmony.')}
+        </p>
         <div style={{ display: 'flex', justifyContent: 'center' }}><RewardPreview mode="before" language={isPt ? 'pt-BR' : 'en-US'} items={[{ kind: 'bits', amount: MATCH_POINTS }]} /></div>
         <div style={{ display: 'flex', gap: 8, marginTop: 'auto', marginBottom: 'auto' }}>
           <button type="button" data-rps-start={1} onClick={() => { if (onReplayRound && !onReplayRound()) return; setLevel(1); }} style={{ ...sm2Button('primary', false, 'lg'), flex: 1, minWidth: 0, minHeight: 64, padding: '0 8px' }}>
@@ -254,6 +253,15 @@ export function RPSGame({ evolutionStage, demoCharacterId, language, onEarnPoint
             {matchOver ? null : (
               <>
                 {level === 2 && inventoryRow(youInv, tx('Você', 'You'))}
+                <div data-rps-legend role="img" aria-label={tx('Harmonia vence Benevolência, Benevolência vence Poder, Poder vence Harmonia.', 'Harmony beats Benevolence, Benevolence beats Power, Power beats Harmony.')}
+                  style={{ display: 'flex', gap: 6, justifyContent: 'center', alignItems: 'center', color: 'var(--sm2-viewport-ink)' }}>
+                  {[2, 1, 0, 2].map((h, k) => (
+                    <span key={k} aria-hidden="true" style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                      <img src={HANDS[h].art} alt="" width={20} height={20} style={{ imageRendering: 'pixelated' }} />
+                      {k < 3 && <span style={{ ...sm2Hint, color: 'inherit' }}>›</span>}
+                    </span>
+                  ))}
+                </div>
                 <div style={{ display: 'flex', gap: 16, justifyContent: 'center' }}>
                   {HANDS.map((h, i) => {
                     const off = thinking || (level === 2 && youInv[i] <= 0);

@@ -1,4 +1,4 @@
-/** PPT nível 2: cada lado tem 3 pedras, 3 papéis e 3 tesouras; peça jogada fica usada. Funções puras. */
+/** PPT nível 2: cada lado tem 3 peças de cada tipo (0 Poder, 1 Benevolência, 2 Harmonia); peça jogada fica usada. Funções puras. */
 export type RpsHand = 0 | 1 | 2;
 export type RpsInventory = [number, number, number];
 export const RPS_PIECES_PER_TYPE = 3;
@@ -17,3 +17,5 @@ export function petPick(inv: RpsInventory, rng: () => number = Math.random): Rps
   if (!opts.length) return null;
   return opts[Math.min(opts.length - 1, Math.floor(rng() * opts.length))];
 }
+/** Ciclo dos tipos (D-109): 0 Poder, 1 Benevolência, 2 Harmonia. Harmonia > Benevolência > Poder > Harmonia = cada mão vence a de índice anterior. */
+export const rpsBeats = (a: RpsHand, b: RpsHand): boolean => (a + 2) % 3 === b;
