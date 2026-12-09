@@ -1,7 +1,9 @@
 # Referência — `src/components`
 
-> **Dono:** doc-redator-referencia · **Data:** 16/11/2026 (sincronização `b0c1e59c..6b7773143`, 363 commits, PRs #977–#998: companheiro invocado (`SummonLayer`), Rift infinito (`RiftMap`), convite de Duelo, Feira de verdade (`FeiraLojaSheet`), Passeio sem timer, retrospectiva de segunda (`WeeklyRetroModal`), tarefa bônus, Ultra só com as 3 Megas, poção do Neutro, Prato feito, Bits por categoria; ver a seção "Sync 16/11/2026" no fim e as entradas novas) ; anterior: 09/11/2026 (sincronização `5229b1be..62f204e1b`, 271 commits: árvore de evolução em 3 caminhos + modal "Degenerar para…" (`EvolutionPath`, `FormasAlternativasSheet`), `EstagioIcone`, HP base no duelo (`hpExibidoPvp`/`statExibido`), corte `ranged` que cresce (`BattleStage`), masmorra por elemento + poções + ponto de retorno de 2 camadas (`DungeonGame`, `DungeonPotionsModal`), Fenda, Amigos/Selvagens (`LibraryPage`), Soulsmith/Vitra (`SoulsmithSheet`, `ForgeCard` mapa), ⚰️ `OficinaSheet` e `PrepararFocoSheet` (jornada do Foco: `FocusBoard`/`JourneyScreen`), `App.tsx`; as entradas dos componentes novos já existiam) ; anterior: 02/11/2026 (sincronização `8649fa426..5229b1be`: exports novos/alterados de `CompanionHUD`, `EvoRecapModal`, `BattleStage`, `useGroupBattle`, `Mochila`, `MercadoSheets`, `npcScale` e lápide de `EvolutionLight`; as entradas dos arquivos novos já existiam) ; anterior: 29/10/2026 (sincronização `f3acead1..15624b69b`, parcial: módulos novos e apagados) ; anterior: 11/10/2026 (delta `e71061b8..f3acead1`: componentes novos (`LevelUpOverlay`, `BuildingIntro`, `WelcomeTour`, `EvolutionGaugeMini`, `MealInviteCard`, `ForgeCard`, `CasaVisor`) com entrada); anterior: 07/10/2026 (sincronização `e3d55bb8..e71061b8`, Combate v3 PR1–PR18, prédios, missões, avatar: HomeMenuSheet ⚰️, PR18 em TorcidaKit/BattleStage, exports novos); anterior: 01/10/2026 (delta `bcfe7ca6..e3d55bb8`, PRs #189–#197, arte da rodada 3: `Corrida com obstáculos` (`DinoGame`/`PlaySheets`/`StatsPage`/`AreaView`) e `Honra` (`TournamentPage`, `MercadoSheets`, `ShopShelf`, `MapPage`, `HelpModal`, `RebirthModal`, `GmPanel`) — REGISTRO §17; arte nova em `DinoGame` (variantes), `TournamentPage` (`TierMark`), `RebirthModal` (ovo), `CompanionHUD` (mochila e sol), `FeiraVisor` (tipo × estado), `GroveVisor`/`GroveMilestoneCeremony`/`GuildOwnedShelf` (cenário pintado), `AreaView` (`HALL_BG`/`LABORATORIO_BG`), jogos da mente e do Refúgio (`visorScenes`)); anterior: 30/09/2026 (delta `cfe27cc7..3532ccf5`: `PasseioSheet` (entrada do PR conferida); `AreaView` (lote `passeio`, prop `passeio`), `CompanionHUD` (`walkingTo`), `DailyReportModal` (`adventure` como `Pick`), `AdventureDiary` (`findAnyById`), `GuideModal`/`HelpModal` (Passeio e Travessias), `App.tsx` (7076 linhas, 89 handlers, assentamento da noite)); anterior: 30/09/2026 (delta `ae366480..5edfcfba`: Ateliê da Mente/Refúgio/Salão em `AreaView`+`PlaySheets`, `DuelScreen` no `TournamentPage`, convite ao Refúgio e `createEntitlementSync` no `App`, `supportLine` no `ChatBox`, `cityLabel(city, isPt)`, `#pt` nos links de termos, `DUNGEON_BITS_FACTOR` no `clearBonus`, minijogos mudos); anterior: 30/09/2026 (sincronização `8e6d0d9a..ae366480`: `AreaTopBar` `covered`, `AreaView` `onLayerChange`); anterior: 29/09/2026 (sincronização da Guilda completa, delta `38c3ccb5..b657a340`: `guild/FeiraVisor.tsx`, `guild/GroveVisor.tsx`, `guild/GroveMilestoneCeremony.tsx` e `mercado/GuildOwnedShelf.tsx` NOVOS; `guild/GuildSheet.tsx` reescrito; `CoopPanel.tsx` vira reexport; `App.tsx`, `AreaView.tsx`, `AreaScene.tsx`, `AreaSheet.tsx`, `MercadoSheets.tsx`, `GuideModal.tsx`, `HelpModal.tsx`, `LibraryPage.tsx` reconferidos); anterior: delta `cf8a851d..38c3ccb5`: `guild/GuildSheet.tsx` NOVO; `nav/AreaSheet.tsx` com `lotNpcVoice`/`useBackLayer`) · **Estado:** verificado em 29/10/2026 por doc-verificador (sincronização f3acead1..15624b69b, SÓ as entradas tocadas — novas `evoRecap`/`CompletionTag`/`EvoRecapModal`/`RewardPreview` e lápides `GuerraClaSheet`/`RestWindowCard`/`UndoToast`, conferidas símbolo a símbolo contra o fonte; papéis redator/verificador exercidos na mesma sessão; o restante do delta, ~100 módulos com exports alterados, NÃO foi reconferido); anterior: verificado em 01/10/2026 por doc-redator-referencia (delta `bcfe7ca6..e3d55bb8`, só as entradas tocadas, conferidas símbolo a símbolo contra o fonte em `e3d55bb8`; sem verificador independente nesta rodada — `wc -l src/App.tsx` → 7076, `grep -c "const handle[A-Za-z0-9_]* *="` → 89, `grep -c "useState("` → 40); anterior: verificado em 30/09/2026 por doc-verificador (delta `ae366480..5edfcfba` — `wc -l src/App.tsx` → 7008; `grep -c "useState("` → 40; `grep -c "lazy("` → 20; `grep -c "const handle[A-Za-z0-9_]* *="` → 88 e a lista = `grep -o` do fonte; `grep -n "key: '"` → 11 avisos, `termos` último; `grep -rl "types'"` em `mente/`+`refugio/` → 6; exports de `AreaView.tsx`/`PlaySheets.tsx`/`supportLine.ts` e props de `DuelScreen`/`TournamentPage`/`AreaTopBar`/`CityPicker`/`DungeonGame` (`clearBonus` × `DUNGEON_BITS_FACTOR` = 0,4 → 4/6/8/10/12) lidos no fonte; corrigidos: 'o 8º e último item', '19 lazy', três handlers ausentes da lista, `#en` do Sobre sem lápide, comando `grep -l` sem `-r`, `Depende de` de `mente/types.ts`); anterior: verificado em 29/09/2026 por doc-verificador (entradas tocadas); anterior: 28/09/2026 (sincronização do delta `25fd3c41..f465d266`, PR #131: `PetPage` repassa `dominantElement` ao card de classe); anterior: 28/09/2026 (sincronização do delta `1d9e278d..8110efc5`: `AreaScene` perdeu o NPC anfitrião fixo; `AreaSheet` ganhou altura fixa 2/3 da tela, `lotId`/`language` e NPC por sub-loja via `lotNpcArt`); anterior: 27/09/2026 (sincronização do delta `c510c7e4..2336e4e7`: aviso da `OraclePage` corrigido para o D-B1); anterior: 27/09/2026 (sincronização do delta `78ef5367..c510c7e4`, correções pós-F3 da minimal-ui: `CornerLink` (prop `icon: 'mapa' | 'home'`, arte em pixel no lugar do glifo) e `MapPage` (a pílula `chip-moeda` em 9-slice no saldo); anterior: 24/09/2026 (fechamento F6 da minimal-ui: `ItemsWindow.tsx` perdeu a tela (só `getFoodName`/`getFoodDesc`), `MapPage`/`CornerLink`/`AreaSheet`/`AreaScene`/`AreaTopBar` atualizados, "Chamado por" de `ArenaGame`/`DinoGame`/`DungeonGame`/`RPSGame`/`Icon`/`NavGlyphs` trocados de `ActivitiesPage`/`BottomNav` para `AreaView`/`nav/*`); anterior: 22/09/2026 (5ª sincronização do dia, delta `89554b5d..c7bca6d`: `SoulmonOnboarding.tsx` — ⚰️ `FAVORITE_STEP` não renderiza nada, `favoriteCreature`/`skipFavorite` saíram do estado e do `writeOracleDraft`, degrau pulado nos dois sentidos, constante e `ORACLE_DRAFT_VERSION` mantidas de propósito; anterior: 22/09/2026 (3ª sincronização do dia, delta `cd66940f..cf6315e1`: `App.tsx` **6384 linhas** e **81** handlers (`handleDungeonFloorCleared` entrou), mais o bloco da execução das respostas (`ofereceDesfazer`, os 6 emissores de `BondEvent`, a trava #59, o teto de Bits, `rebirth-reset`, `missionPerfectDays`); `DungeonGame.tsx` **577 linhas** e a prop nova `onFloorCleared`; `ActivitiesPage.tsx` **306 linhas** repassando-a; `UndoToast.tsx` já entrou em `cf6315e1`; anterior: 2ª sincronização do dia: delta `a6c1cd8a..592e2c14`, QA Rodada 2 — ⚰️ `figma/ImageWithFallback.tsx` apagado; `CompanionHUD`/`EvolutionPath` `onError` no sprite próprio e falas do fallback em `PET_VOICE_LINES`; `FeedbackLink` `BUILD_ID`; `GameTutorialFlow` `falhaIa`; `MorningCheckIn` âncora visível; `SettingsPage` Termos; `SoulmonOnboarding` `aposAutenticar` + região viva; `FormKit.ActionRow` `language`/sr-only; `RitualPanel` `aria-disabled`; `App.tsx` `termsNoticePrimeiraVez`/selo/`PostponeNudgeSheet` ids/trilha por estado))) · **Estado:** verificado em 28/09/2026 por doc-verificador (delta `25fd3c41..f465d266` — passagens tocadas conferidas símbolo a símbolo contra o fonte; anterior: verificado em 28/09/2026 por doc-verificador (delta `1d9e278d..8110efc5` — entradas de `AreaScene` e `AreaSheet` conferidas símbolo a símbolo contra o fonte: ausência do bloco `data-area-npc` em `AreaScene.tsx`; `height`, `data-area-sheet-npc-zone`, `data-area-sheet-npc-line`, props `lotId`/`language`/`npcArt` em `AreaSheet.tsx`; `lotNpcArt`/`LOT_NPC_ART`/`PLACEHOLDER_NPC_ART` em `src/assets/soulmon/npcs/index.ts`); anterior: verificado em 27/09/2026 por doc-verificador (delta `78ef5367..c510c7e4` — as duas entradas conferidas contra `CornerLink.tsx` e `MapPage.tsx`; a entrada de `PixelIcon` já tinha entrado com `c510c7e4` e foi reconferida); anterior: verificado em 24/09/2026 por doc-verificador (minimal-ui F1–F6 em HEAD `78ef5367` — entradas alteradas e pastas `arena/`, `home/`, `mercado/`, `nav/`, `play/` conferidas símbolo a símbolo: `wc -l src/App.tsx` → 6659, `useState(` → 37, `lazy(` → 19, handlers → 81 (lista = `grep -o` do fonte), `CompanionHUD` → 66; lápides por `git log --diff-filter=D`: `BottomNav` `292533a6`, `ActivitiesPage` `708fa034`, `ShopModal` `ac631987`); anterior: verificado em 22/09/2026 por doc-verificador (delta `89554b5d..c7bca6d` — conferido no fonte: nenhum `step === FAVORITE_STEP` renderiza, `useState`/`setFavoriteCreature`/`setSkipFavorite` ausentes, `writeOracleDraft` sem as duas chaves, e o `OracleInput` sem `favoriteCreature`); anterior: verificado em 22/09/2026 por doc-verificador (delta `cd66940f..cf6315e1` — `wc -l` refeito nos três arquivos, `grep -c "const handle[A-Za-z0-9_]* *=" src/App.tsx` → 81, e cada símbolo citado conferido no fonte); anterior: verificado em 22/09/2026 por doc-verificador (delta `a6c1cd8a..592e2c14` — as entradas acima conferidas símbolo a símbolo contra o fonte; anterior no mesmo dia: delta `f4086ce0..a6c1cd8a`, QA Rodada 1 — seções tocadas conferidas símbolo a símbolo contra o fonte: `App.tsx` (`widgetPetName`, `limparOrigemDaUrl`, `changed`), `CompanionHUD.tsx` (`getFoodName`), `FeedbackLink.tsx` (`__APP_VERSION__`, `originLabel`), `GameTutorialFlow.tsx`, `ItemsWindow.tsx` (`getFoodName` exportado), `NotificationManager.tsx`, `SettingsPage.tsx` (Sobre/Ajuda), `SoulmonOnboarding.tsx` (`avisoContaExcluida`), `TermsUpdateBanner.tsx` (`changed`, `region`), `form/FormKit.tsx` (`mailto:`); anterior: delta `f02a3166..4a8b8049`, execução das respostas #11–#39 — `App.tsx`, `ChatBox.tsx`, `CompanionHUD.tsx`, `ErrorBoundary.tsx`, `FeedbackLink.tsx`, `NotificationManager.tsx`, ⚰️ `SettingsModal.tsx`, `SettingsPage.tsx`, `TermsUpdateBanner.tsx`; anterior: entradas `src/App.tsx`, `src/components/SettingsModal.tsx` e `src/components/SettingsPage.tsx`, delta `5ac3d351..8d318529`, som/S16 + grupo Som; o resto: mecânico completo; delta `dc72579e..9875477b` conferido símbolo a símbolo, sha a sha)
+> **Dono:** doc-redator-referencia · **Data:** 09/12/2026 (sincronização `34c8a1b0..cde933cf`, lote 3); anterior: 16/11/2026 (sincronização `b0c1e59c..6b7773143`, 363 commits, PRs #977–#998: companheiro invocado (`SummonLayer`), Rift infinito (`RiftMap`), convite de Duelo, Feira de verdade (`FeiraLojaSheet`), Passeio sem timer, retrospectiva de segunda (`WeeklyRetroModal`), tarefa bônus, Ultra só com as 3 Megas, poção do Neutro, Prato feito, Bits por categoria; ver a seção "Sync 16/11/2026" no fim e as entradas novas) ; anterior: 09/11/2026 (sincronização `5229b1be..62f204e1b`, 271 commits: árvore de evolução em 3 caminhos + modal "Degenerar para…" (`EvolutionPath`, `FormasAlternativasSheet`), `EstagioIcone`, HP base no duelo (`hpExibidoPvp`/`statExibido`), corte `ranged` que cresce (`BattleStage`), masmorra por elemento + poções + ponto de retorno de 2 camadas (`DungeonGame`, `DungeonPotionsModal`), Fenda, Amigos/Selvagens (`LibraryPage`), Soulsmith/Vitra (`SoulsmithSheet`, `ForgeCard` mapa), ⚰️ `OficinaSheet` e `PrepararFocoSheet` (jornada do Foco: `FocusBoard`/`JourneyScreen`), `App.tsx`; as entradas dos componentes novos já existiam) ; anterior: 02/11/2026 (sincronização `8649fa426..5229b1be`: exports novos/alterados de `CompanionHUD`, `EvoRecapModal`, `BattleStage`, `useGroupBattle`, `Mochila`, `MercadoSheets`, `npcScale` e lápide de `EvolutionLight`; as entradas dos arquivos novos já existiam) ; anterior: 29/10/2026 (sincronização `f3acead1..15624b69b`, parcial: módulos novos e apagados) ; anterior: 11/10/2026 (delta `e71061b8..f3acead1`: componentes novos (`LevelUpOverlay`, `BuildingIntro`, `WelcomeTour`, `EvolutionGaugeMini`, `MealInviteCard`, `ForgeCard`, `CasaVisor`) com entrada); anterior: 07/10/2026 (sincronização `e3d55bb8..e71061b8`, Combate v3 PR1–PR18, prédios, missões, avatar: HomeMenuSheet ⚰️, PR18 em TorcidaKit/BattleStage, exports novos); anterior: 01/10/2026 (delta `bcfe7ca6..e3d55bb8`, PRs #189–#197, arte da rodada 3: `Corrida com obstáculos` (`DinoGame`/`PlaySheets`/`StatsPage`/`AreaView`) e `Honra` (`TournamentPage`, `MercadoSheets`, `ShopShelf`, `MapPage`, `HelpModal`, `RebirthModal`, `GmPanel`) — REGISTRO §17; arte nova em `DinoGame` (variantes), `TournamentPage` (`TierMark`), `RebirthModal` (ovo), `CompanionHUD` (mochila e sol), `FeiraVisor` (tipo × estado), `GroveVisor`/`GroveMilestoneCeremony`/`GuildOwnedShelf` (cenário pintado), `AreaView` (`HALL_BG`/`LABORATORIO_BG`), jogos da mente e do Refúgio (`visorScenes`)); anterior: 30/09/2026 (delta `cfe27cc7..3532ccf5`: `PasseioSheet` (entrada do PR conferida); `AreaView` (lote `passeio`, prop `passeio`), `CompanionHUD` (`walkingTo`), `DailyReportModal` (`adventure` como `Pick`), `AdventureDiary` (`findAnyById`), `GuideModal`/`HelpModal` (Passeio e Travessias), `App.tsx` (7076 linhas, 89 handlers, assentamento da noite)); anterior: 30/09/2026 (delta `ae366480..5edfcfba`: Ateliê da Mente/Refúgio/Salão em `AreaView`+`PlaySheets`, `DuelScreen` no `TournamentPage`, convite ao Refúgio e `createEntitlementSync` no `App`, `supportLine` no `ChatBox`, `cityLabel(city, isPt)`, `#pt` nos links de termos, `DUNGEON_BITS_FACTOR` no `clearBonus`, minijogos mudos); anterior: 30/09/2026 (sincronização `8e6d0d9a..ae366480`: `AreaTopBar` `covered`, `AreaView` `onLayerChange`); anterior: 29/09/2026 (sincronização da Guilda completa, delta `38c3ccb5..b657a340`: `guild/FeiraVisor.tsx`, `guild/GroveVisor.tsx`, `guild/GroveMilestoneCeremony.tsx` e `mercado/GuildOwnedShelf.tsx` NOVOS; `guild/GuildSheet.tsx` reescrito; `CoopPanel.tsx` vira reexport; `App.tsx`, `AreaView.tsx`, `AreaScene.tsx`, `AreaSheet.tsx`, `MercadoSheets.tsx`, `GuideModal.tsx`, `HelpModal.tsx`, `LibraryPage.tsx` reconferidos); anterior: delta `cf8a851d..38c3ccb5`: `guild/GuildSheet.tsx` NOVO; `nav/AreaSheet.tsx` com `lotNpcVoice`/`useBackLayer`) · **Estado:** verificado em 29/10/2026 por doc-verificador (sincronização f3acead1..15624b69b, SÓ as entradas tocadas — novas `evoRecap`/`CompletionTag`/`EvoRecapModal`/`RewardPreview` e lápides `GuerraClaSheet`/`RestWindowCard`/`UndoToast`, conferidas símbolo a símbolo contra o fonte; papéis redator/verificador exercidos na mesma sessão; o restante do delta, ~100 módulos com exports alterados, NÃO foi reconferido); anterior: verificado em 01/10/2026 por doc-redator-referencia (delta `bcfe7ca6..e3d55bb8`, só as entradas tocadas, conferidas símbolo a símbolo contra o fonte em `e3d55bb8`; sem verificador independente nesta rodada — `wc -l src/App.tsx` → 7076, `grep -c "const handle[A-Za-z0-9_]* *="` → 89, `grep -c "useState("` → 40); anterior: verificado em 30/09/2026 por doc-verificador (delta `ae366480..5edfcfba` — `wc -l src/App.tsx` → 7008; `grep -c "useState("` → 40; `grep -c "lazy("` → 20; `grep -c "const handle[A-Za-z0-9_]* *="` → 88 e a lista = `grep -o` do fonte; `grep -n "key: '"` → 11 avisos, `termos` último; `grep -rl "types'"` em `mente/`+`refugio/` → 6; exports de `AreaView.tsx`/`PlaySheets.tsx`/`supportLine.ts` e props de `DuelScreen`/`TournamentPage`/`AreaTopBar`/`CityPicker`/`DungeonGame` (`clearBonus` × `DUNGEON_BITS_FACTOR` = 0,4 → 4/6/8/10/12) lidos no fonte; corrigidos: 'o 8º e último item', '19 lazy', três handlers ausentes da lista, `#en` do Sobre sem lápide, comando `grep -l` sem `-r`, `Depende de` de `mente/types.ts`); anterior: verificado em 29/09/2026 por doc-verificador (entradas tocadas); anterior: 28/09/2026 (sincronização do delta `25fd3c41..f465d266`, PR #131: `PetPage` repassa `dominantElement` ao card de classe); anterior: 28/09/2026 (sincronização do delta `1d9e278d..8110efc5`: `AreaScene` perdeu o NPC anfitrião fixo; `AreaSheet` ganhou altura fixa 2/3 da tela, `lotId`/`language` e NPC por sub-loja via `lotNpcArt`); anterior: 27/09/2026 (sincronização do delta `c510c7e4..2336e4e7`: aviso da `OraclePage` corrigido para o D-B1); anterior: 27/09/2026 (sincronização do delta `78ef5367..c510c7e4`, correções pós-F3 da minimal-ui: `CornerLink` (prop `icon: 'mapa' | 'home'`, arte em pixel no lugar do glifo) e `MapPage` (a pílula `chip-moeda` em 9-slice no saldo); anterior: 24/09/2026 (fechamento F6 da minimal-ui: `ItemsWindow.tsx` perdeu a tela (só `getFoodName`/`getFoodDesc`), `MapPage`/`CornerLink`/`AreaSheet`/`AreaScene`/`AreaTopBar` atualizados, "Chamado por" de `ArenaGame`/`DinoGame`/`DungeonGame`/`RPSGame`/`Icon`/`NavGlyphs` trocados de `ActivitiesPage`/`BottomNav` para `AreaView`/`nav/*`); anterior: 22/09/2026 (5ª sincronização do dia, delta `89554b5d..c7bca6d`: `SoulmonOnboarding.tsx` — ⚰️ `FAVORITE_STEP` não renderiza nada, `favoriteCreature`/`skipFavorite` saíram do estado e do `writeOracleDraft`, degrau pulado nos dois sentidos, constante e `ORACLE_DRAFT_VERSION` mantidas de propósito; anterior: 22/09/2026 (3ª sincronização do dia, delta `cd66940f..cf6315e1`: `App.tsx` **6384 linhas** e **81** handlers (`handleDungeonFloorCleared` entrou), mais o bloco da execução das respostas (`ofereceDesfazer`, os 6 emissores de `BondEvent`, a trava #59, o teto de Bits, `rebirth-reset`, `missionPerfectDays`); `DungeonGame.tsx` **577 linhas** e a prop nova `onFloorCleared`; `ActivitiesPage.tsx` **306 linhas** repassando-a; `UndoToast.tsx` já entrou em `cf6315e1`; anterior: 2ª sincronização do dia: delta `a6c1cd8a..592e2c14`, QA Rodada 2 — ⚰️ `figma/ImageWithFallback.tsx` apagado; `CompanionHUD`/`EvolutionPath` `onError` no sprite próprio e falas do fallback em `PET_VOICE_LINES`; `FeedbackLink` `BUILD_ID`; `GameTutorialFlow` `falhaIa`; `MorningCheckIn` âncora visível; `SettingsPage` Termos; `SoulmonOnboarding` `aposAutenticar` + região viva; `FormKit.ActionRow` `language`/sr-only; `RitualPanel` `aria-disabled`; `App.tsx` `termsNoticePrimeiraVez`/selo/`PostponeNudgeSheet` ids/trilha por estado))) · **Estado:** verificado em 28/09/2026 por doc-verificador (delta `25fd3c41..f465d266` — passagens tocadas conferidas símbolo a símbolo contra o fonte; anterior: verificado em 28/09/2026 por doc-verificador (delta `1d9e278d..8110efc5` — entradas de `AreaScene` e `AreaSheet` conferidas símbolo a símbolo contra o fonte: ausência do bloco `data-area-npc` em `AreaScene.tsx`; `height`, `data-area-sheet-npc-zone`, `data-area-sheet-npc-line`, props `lotId`/`language`/`npcArt` em `AreaSheet.tsx`; `lotNpcArt`/`LOT_NPC_ART`/`PLACEHOLDER_NPC_ART` em `src/assets/soulmon/npcs/index.ts`); anterior: verificado em 27/09/2026 por doc-verificador (delta `78ef5367..c510c7e4` — as duas entradas conferidas contra `CornerLink.tsx` e `MapPage.tsx`; a entrada de `PixelIcon` já tinha entrado com `c510c7e4` e foi reconferida); anterior: verificado em 24/09/2026 por doc-verificador (minimal-ui F1–F6 em HEAD `78ef5367` — entradas alteradas e pastas `arena/`, `home/`, `mercado/`, `nav/`, `play/` conferidas símbolo a símbolo: `wc -l src/App.tsx` → 6659, `useState(` → 37, `lazy(` → 19, handlers → 81 (lista = `grep -o` do fonte), `CompanionHUD` → 66; lápides por `git log --diff-filter=D`: `BottomNav` `292533a6`, `ActivitiesPage` `708fa034`, `ShopModal` `ac631987`); anterior: verificado em 22/09/2026 por doc-verificador (delta `89554b5d..c7bca6d` — conferido no fonte: nenhum `step === FAVORITE_STEP` renderiza, `useState`/`setFavoriteCreature`/`setSkipFavorite` ausentes, `writeOracleDraft` sem as duas chaves, e o `OracleInput` sem `favoriteCreature`); anterior: verificado em 22/09/2026 por doc-verificador (delta `cd66940f..cf6315e1` — `wc -l` refeito nos três arquivos, `grep -c "const handle[A-Za-z0-9_]* *=" src/App.tsx` → 81, e cada símbolo citado conferido no fonte); anterior: verificado em 22/09/2026 por doc-verificador (delta `a6c1cd8a..592e2c14` — as entradas acima conferidas símbolo a símbolo contra o fonte; anterior no mesmo dia: delta `f4086ce0..a6c1cd8a`, QA Rodada 1 — seções tocadas conferidas símbolo a símbolo contra o fonte: `App.tsx` (`widgetPetName`, `limparOrigemDaUrl`, `changed`), `CompanionHUD.tsx` (`getFoodName`), `FeedbackLink.tsx` (`__APP_VERSION__`, `originLabel`), `GameTutorialFlow.tsx`, `ItemsWindow.tsx` (`getFoodName` exportado), `NotificationManager.tsx`, `SettingsPage.tsx` (Sobre/Ajuda), `SoulmonOnboarding.tsx` (`avisoContaExcluida`), `TermsUpdateBanner.tsx` (`changed`, `region`), `form/FormKit.tsx` (`mailto:`); anterior: delta `f02a3166..4a8b8049`, execução das respostas #11–#39 — `App.tsx`, `ChatBox.tsx`, `CompanionHUD.tsx`, `ErrorBoundary.tsx`, `FeedbackLink.tsx`, `NotificationManager.tsx`, ⚰️ `SettingsModal.tsx`, `SettingsPage.tsx`, `TermsUpdateBanner.tsx`; anterior: entradas `src/App.tsx`, `src/components/SettingsModal.tsx` e `src/components/SettingsPage.tsx`, delta `5ac3d351..8d318529`, som/S16 + grupo Som; o resto: mecânico completo; delta `dc72579e..9875477b` conferido símbolo a símbolo, sha a sha)
 > **Sincronização 09/12/2026 (`34c8a1b0..3990a1eb3`, lote 1):** exports reconferidos no arquivo e entradas ajustadas em DayGoalsModal, DiaAtipicoModal, DreamScene, StrollNowScene, StrollScene, WidgetFramePicker, CartaTutorialWidget, mente/RedilGame, mente/huntTileArt, nav/StrollQuestLine, play/StrollFind, IndicacaoCodigo; lápides de IntroWelcomePill, TelaDoMes, SoulsmithSheet, RestSetupModal. Estado recarimbado pelo doc-verificador (lote 1).
+> **Sincronização 09/12/2026 (`34c8a1b0..cde933cf`, lote 3):** exports reconferidos no arquivo para todo `src/components` tocado (novo = adicionado/removido por `git diff` de `export`); entradas novas: `guild/EscolherArvoreModal.tsx`, `nav/SpecialMissionCard.tsx`, `perfil/RegenAparencia.tsx`; lápides `BuildingIntro`, `nav/HomeFeedbackButton`; remoções avisadas em `CompanionHUD` (`HOME_PET_SIZE`) e `PasseioSheet` (`achado`). Os ~265 arquivos só com troca de texto para `tx()`/`formatarNumero` NÃO tiveram a entrada reescrita (sem mudança de contrato).
+> **Estado:** escrito em 09/12/2026 por doc-redator-referencia, verificado em 09/12/2026 por doc-verificador (lote 3, `src/components`).
 > **Estado:** verificado em 09/12/2026 por doc-verificador (lote 1: delta 34c8a1b0..3990a1eb3, áreas Hunt/DreamScene/Hoje/dia atípico/codigos de criador/Strolls/widgets/voz; demais áreas do delta pendentes); anterior: verificado em 16/11/2026 por doc-verificador (escopo: amostra de alto risco da sincronização `b0c1e59c..6b7773143` — constantes, exports, contagens de `App.tsx`, entradas novas e apagadas, símbolo por símbolo contra `6b7773143`; as linhas "Sync" de só texto/estilo NÃO foram reconferidas; 1 correção: `SLEEP_ENERGY_REGEN_BONUS` é ×1,5, não "o dobro").
 > **Verificado em 09/11/2026 por doc-verificador** (delta `5229b1be..62f204e1b`: símbolos, caminhos e contagens do delta conferidos contra o código).
 > **Estado:** verificado em 30/09/2026 por doc-mantenedor (delta `cfe27cc7..3532ccf5`, só as passagens tocadas, conferidas símbolo a símbolo contra o fonte em `3532ccf5` — `utils/travessias.ts`, `utils/travessiasSave.ts`, `types/travessias.ts`, `PasseioSheet.tsx`, `adventure.ts` › `adventureOfNight`, `playAreaLots.ts`, `CompanionHUD` › `walkingTo`, `GameStateContext` › `crossings`; sem verificador independente — subagentes `doc-*` não registrados); anterior: verificado em 30/09/2026 por doc-mantenedor (sem verificador independente nesta sessão: verificação própria, símbolo a símbolo por `grep` contra o fonte — `_admin.js`, `gmTools.ts`, `corvoAdocao.ts`, `AreaTopBar.tsx`, `npcScale.ts`, `attributes.ts`; só as seções tocadas; delta `8e6d0d9a..ae366480`); anterior: verificado em 29/09/2026 por doc-mantenedor (sem a ferramenta Agent nesta sessão: verificação própria, símbolo a símbolo por `grep` contra o fonte — exports de `_coop.js`/`guild.js`/`_profile.js`, módulos novos de `src/`, constantes e chaves de KV; delta `38c3ccb5..b657a340`, só as seções tocadas; `docsManual`/`docsSemMentira` verdes)
@@ -133,6 +135,8 @@ Ao fechar a fala de orgulho, abre o toast "Desfazer" de 5 s das tarefas comuns (
 **Chamado por:** `src/App.tsx` (intersticial `catalogLevelInvite`, gatilho real via `utils/catalogLevelSignal.ts` → `pickCatalogLevelInviteCandidate` — CAT-7 fechado).
 **Régua:** `src/components/catalog/CatalogLevelInviteModal.render.test.tsx`.
 
+**Sync 09/12/2026 (`34c8a1b0..cde933cf`):** novo export `EscolhaNivel` (`{ atributos?: AtributoNivel[]; obs?: string }`): o que a pessoa escolheu ao aceitar o convite de nível.
+
 ### `src/components/AccountSection.tsx`
 **Dono de:** bloco "Conta & compras" dentro do grupo "Sua conta" da `SettingsPage` — sair da conta e restaurar compras.
 **Props principais:** `AccountSectionProps` — `language`, `onEntitlementChange?(ent: Entitlement)`.
@@ -184,6 +188,8 @@ Ao fechar a fala de orgulho, abre o toast "Desfazer" de 5 s das tarefas comuns (
 **Energia (PR3b, Combate v3):** a energia vem do evento do núcleo ("uma barra, um uso"); a barra de cheer (`CHEER_TAPS_FULL` = 24, no máximo 16 toques por janela de 3 s) despeja uma descarga que o núcleo recolhe por `cheerDrain`; só o chefe mostra barra de energia nos inimigos. Energia cheia = o `cast` PAUSA o relógio e o anel devolve o multiplicador do especial; o `cast` do inimigo abre a esquiva. A explicação da intro mora atrás de um `InfoTip`.
 **Avisos do arquivo:** ⚠️ as constantes de balanço (`ARENA_FOES` etc.) são MEDIDAS por `_sim/cv3-medir/grupo.ts` — recalibrar por ele, nunca à mão (risco R1: power do DoT 0,85→1,1 vai de 56% a 79%). Sem `Math.random`: a luta é função da semente.
 **Sync 09/11/2026 (`5229b1be..62f204e1b`):** `onRunEnd(outcome)` (uma vez por run — o `App` re-sorteia o trio), `ladder` (congelado no começo da run, `runLadderRef`), `petBase`, `onEarnPoints` devolvendo os Bits creditados; entre rodadas abre `ArenaCuraModal`; o "Poder" mostrado é `statExibido(atk)` (atributos ×10 só na tela); essências da run entram no livro "Ganhou" (`essenceLedgerRows`); velocidade por `useBattleSpeed`.
+
+**Sync 09/12/2026 (`34c8a1b0..cde933cf`):** novo export `artesDaRodada(seed, n, ladder, level)`: as URLs da rodada `n` (cenário da run + sprites dos inimigos, por `spriteDoInimigo`) com o MESMO sorteio de `montarRodada`; serve à pré-carga da rodada N+1.
 
 ### `src/components/BalanceWeekModal.tsx`
 **Dono de:** tela de confirmação de "Equilibrar minha semana" (P4) — mostra antes/depois de uma proposta de redistribuição e só aplica com confirmação explícita.
@@ -290,6 +296,8 @@ Ao fechar a fala de orgulho, abre o toast "Desfazer" de 5 s das tarefas comuns (
 **Exports:** `rewardIcon(kind, materialId?, size?)`, `RewardChip`.
 **Chamado por:** `src/components/nav/DailyMissionList.tsx`, cartões de missão de NPC.
 **Régua:** `src/components/nav/npcMissionCards.render.test.tsx`.
+
+**Sync 09/12/2026 (`34c8a1b0..cde933cf`):** novo export `RewardPill({ children })` (dono, 02/12/2026): a pílula da recompensa (ícone + valor) em toda missão (diária, semanal, conquista); `data-reward-pill`.
 
 ### `src/components/nav/DailyMissionBoard.tsx` (20/10/2026)
 **Sync 16/11/2026 (`b0c1e59c..6b7773143`):** prop `onDoneStroll` (concluir o passeio escolhido direto da linha).
@@ -525,6 +533,8 @@ Ao fechar a fala de orgulho, abre o toast "Desfazer" de 5 s das tarefas comuns (
 **Imports novos:** `dailyOffer`/`pickMission`/`doneToday`/`crossingYield` de `utils/travessias`, `InfoTip`, `MissionMark`.
 **Achado de ontem (15/10/2026, REGISTRO §66):** prop `achado?` (`PasseioAchado` = `adventure`/`isNew`/`stroll`); com ela a folha abre com a seção `data-passeio-achado` ("Da aventura de ontem") desenhada pelo `StrollFind` — o mesmo achado do resumo do dia, no contexto do passeio. O `App` só a entrega enquanto o relatório é recente (≤ 2 dias).
 
+**Sync 09/12/2026 (`34c8a1b0..cde933cf`):** ⚠️ a prop `achado?` e o tipo `PasseioAchado` FORAM REMOVIDOS: a folha não renderiza mais a seção `data-passeio-achado` (o parágrafo "Achado de ontem" acima é histórico); props atuais: `language`, `crossings`, `onChange`, `todayKey`, `seed?`, `now?`, `onDone`, `onPicked`.
+
 ### `src/components/play/OficinaPlano.tsx`
 **Sync 16/11/2026 (`b0c1e59c..6b7773143`):** a matriz de Eisenhower saiu (`QUADRANTS`, `setQuadrant`, `matrixOrder`); a etapa é Prioridades (`OficinaPrioridades`, ICE); box da sessão só com a tarefa escolhida.
 **Dono de:** o planejamento da sessão da Oficina em ETAPAS (10/10/2026): preparar → ritmo/ambiente → regra dos 2 minutos (picker tocável, até 5) → **Prioridades** (ICE, §313: monta `OficinaPrioridades`; era a Matriz de Eisenhower) → sapo (um só) → se-então (com sugestões) → brain dump (tempo 3/5/10 min por timestamp) → lista organizada. Cada etapa tem "Pular" (avança sem apagar nada). Só desenha e coleta; a regra é de `utils/focoSessao`. **Exports:** `OficinaPlano({ language, tasks, initial, onSave, onCancel, only?, onSetIce?, onCompleteTask? })` (`onSetIce` grava/limpa `Task.ice`; `only.onKey` recebe também `classified`). Não conclui nem reordena tarefa do jogo. Barra de etapas = classe `sm-oficina-bar` (reduced-motion no bloco canônico).
@@ -632,6 +642,8 @@ Ao fechar a fala de orgulho, abre o toast "Desfazer" de 5 s das tarefas comuns (
 **Régua:** `src/components/nav/areaShell.render.test.tsx`.
 **Acessibilidade (Guilda L1 #24):** o foco/`aria-modal` passou para `useDialogA11y` (foco inicial no fechar, Tab preso, fundo `inert`, Escape, foco DEVOLVIDO ao lote que abriu); o botão de fechar tem 44 px e o corpo respeita `safe-area-inset-bottom`.
 
+**Sync 09/12/2026 (`34c8a1b0..cde933cf`):** novo export `MOLDURA_MODAL` = `true`: moldura da folha (fatiamento vertical, arte aprovada, PLANO-MOLDURAS-MODAIS); `false` volta ao card liso.
+
 ### `src/components/home/Mochila.tsx`
 **Modal Files (18/11/2026, dono; referência `ref3-cristal-chama-ESCOLHIDA.jpg`):** com `MOLDURA_MODAL` (de `nav/AreaSheet`) a folha é um `ModalFrame` com a classe `sm2-moldura-modal--files`, que troca as peças pela arte aprovada de `src/assets/soulmon/ui/files/` (topo com encaixe do cristal e dois discos, base, laterais, abas em 3 fatias, slot, disquete; LEIA-ME da pasta). Cristal-chama (`.sm3-files-cristal`) no encaixe do topo; X redondo (`.sm3-files-fechar`, 44 px) no disco esquerdo; título central; o "i" é o `ModalFrame info` no disco direito ("Como usar um item"). Abas `tablist/tab/tabpanel` com foco itinerante e setas/Home/End. Grade de 4 slots, completada por slots vazios decorativos (`slotsVazios`, mínimo 8). COMIDA (comum, prato, premium: `ehDisquete`) vira DISQUETE com a arte no rótulo (escurecido) e `X.exe` + `×N` embaixo; selecionado = `files-disquete-sel`; chip, especiais e materiais usam o slot com a arte do item (`files-slot`/`-sel`). Kill-switch `MOLDURA_MODAL = false` volta à folha lisa (o "i" volta ao cabeçalho). CSS: bloco "MODAL FILES" em `src/index.css`; token novo `--sm2-viewport-accent` (turquesa claro sobre o vidro, igual nos dois temas).
 **Sync 16/11/2026 (`b0c1e59c..6b7773143`):** prop `extras { fragments?, bossShards? }` (Fragmento do Soulsmith e de Boss na aba Materiais, com balão "Encontrado em/Usar em"); sem Essências na Bolsa (só no Laboratório › Arquivo); comida e chip aparecem como arquivo `.exe` (`getFileName`) e o prato feito vai para a pastinha.
@@ -642,6 +654,8 @@ Ao fechar a fala de orgulho, abre o toast "Desfazer" de 5 s das tarefas comuns (
 **Exports:** `Mochila(props)`, `MochilaProps`, `ehDisquete(emoji)`, `slotsVazios(n, colunas?, minimo?)`, `USAR_TRAVA_MS` (400 ms: dois toques em "Usar" dentro dela gastam um item só), `mochilaTabs(inv)`, `pontoSobre(x, y, rect, folga?)`, `DRAG_THRESHOLD_PX`, `DROP_SLOP_PX`, `MochilaAba`.
 **Chamado por:** `src/components/CompanionHUD.tsx`.
 **Régua:** `src/components/home/Mochila.render.test.tsx`, `Mochila.filesModal.render.test.tsx` (moldura, disquete com `.exe` e ×N, selecionado, vazio, slots, a11y das abas).
+
+**Sync 09/12/2026 (`34c8a1b0..cde933cf`):** novo export `LONG_PRESS_MS` = 300: toque longo parado que arma o arrasto com o dedo (o resto é rolagem da lista).
 
 ### `src/components/home/FeedBubble.tsx`
 
@@ -730,6 +744,8 @@ Ao fechar a fala de orgulho, abre o toast "Desfazer" de 5 s das tarefas comuns (
 **Régua:** nenhuma (`find src/components -maxdepth 1 -name 'CareSystem.*test.ts*'` vazio, 09/09/2026).
 **Avisos do arquivo:** ⚠️ `scheduleCareEvents` é código morto sem consumidor (`grep -rn "scheduleCareEvents" src` só acha a própria definição, 09/09/2026) e usa `new Date().toDateString()` — o dia do APARELHO, não `playerDayKey` — não reative sem migrar para `src/utils/playerDay.ts`; `getCareMessage` foi removida de propósito (era cobrança factualmente errada) e o comentário adverte para não recriá-la sem uma linha de contexto.
 
+**Sync 09/12/2026 (`34c8a1b0..cde933cf`):** novo export `poopFramePx(petPx)`: lado do quadro do cocô = 40% do porte do Soulmon, em múltiplos de 32 px (mínimo 32; pixel inteiro em tela 2x). `CARE_X_PCT` = 55 (x do cocô/comida: 66% caía sobre o botão da mochila).
+
 ### `src/components/ChatPanel.tsx`
 
 **Dono de:** o painel do chat da beta12 (meia tela estilo WhatsApp e tela cheia com o sprite no canto); recebe a barra de digitar do `ChatBox` e a lista de até 20 mensagens da sessão (`role="log"`). Decisões em `docs/beta12/DECISOES-C.md`.
@@ -773,6 +789,8 @@ Ao fechar a fala de orgulho, abre o toast "Desfazer" de 5 s das tarefas comuns (
 **Régua:** `src/components/CompanionHUD.render.test.tsx`, `.cta.test.tsx`, `.reacao.render.test.tsx`, `.scanline.render.test.tsx`, `.sintonia-fade.render.test.tsx`, `.vinculo.render.test.tsx`, `.voz.render.test.tsx`; também tocado por `src/components/sintonia-chiado.render.test.tsx` e `src/components/som-presenca-d11.render.test.tsx`.
 **Avisos do arquivo:** ⚠️ `digivolutionSegments*`/`requiredDays` SAÍRAM das props em 03/09/2026 — eram três fontes para o mesmo número, nenhuma lida; quem precisa do gate de evolução lê `FORM_REQUIREMENTS[…].required`; `PET_RENDER` não pode ser redeclarado aqui (footgun 9) — sempre importado de `utils/petStage.ts`; escala do sprite é sempre múltiplo inteiro de 128 (guard no teste de render — lado não múltiplo reabre borrão de pixel art). Desde `a2ded861` (21/09/2026) as falas de `fullSignal` (recusa de comida) e `healCapSignal` (teto de carinho) NÃO moram mais inline aqui — vêm de `petVoiceLine('full' | 'healCap', …)` (`utils/petVoice.ts`), alcançadas pelo teste de tom. **Desde `592e2c14` (QA Rodada 2, `07-simulacao-jogo-r2` §2.9) a ESCADA DE FALLBACK do toque e do ócio também saiu daqui** (duas cópias inline — ⚰️ `'Me limpa!'`, `'Me alimenta!'`, `'Me alimenta por favor!'`, `'Cheio de energia!'`, `'Preciso de comida!'`… — a única fala que o jogador que menos faz ouvia, e era pedido imperativo): hoje `petVoiceLine('dirty' | 'hungry' | 'energized' | 'fine' | 'peckish' | 'starving', isPt, Math.random())`, por `careEvent.type` e faixas de `ratio` (≥ 1 / ≥ 0,6 / ≥ 0,1 / resto); os testes de render casam por `kind`, nunca por literal. **`onError` no sprite próprio (`592e2c14`, `02b-design-i18n-estados-r2` E2):** `ownSpriteUrl` é URL de rede (acervo) — offline ou com o cache do provedor fora, o `<img>` falhava e o visor ficava QUEBRADO; hoje `spriteQuebrado` guarda a URL que falhou e o visor cai em `getSpriteForStage(evolutionStage, demoCharacterId)`; URL nova (regeneração) tenta de novo. O flash de evolução usa `--sm2-viewport-bg`/`--sm2-viewport-ink` (⚰️ `#2dd4bf` sobre branco/70 dava ~1,6:1 — L1). Desde `66e32d43` (R2-4) o `SpriteAnim` do sono usa `ANIM_ART.sleepZLight` quando `isDarkBackground(equippedBackground)` (`utils/backgrounds.ts`), senão `ANIM_ART.sleepZ`.
 **Sync 09/11/2026 (`5229b1be..62f204e1b`):** o pé e a sombra do pet seguem a escala REAL desenhada (`PET_DRAWN_SCALE` = 1): o `scale` do `<img>` não aplicava (React escreve "0.25px"), então a sombra ficava escondida atrás do corpo e o Soulmon parecia flutuar; ligar o `scale` de verdade é decisão à parte (muda o tamanho de todos os bichos).
+
+**Sync 09/12/2026 (`34c8a1b0..cde933cf`):** ⚠️ `HOME_PET_SIZE` (0,7) FOI REMOVIDO: o porte do Soulmon na Home é só `usePetScale(...)` (`petScale`, que vale 1 com o sprite `forming`), repassado a `useGroundDrop`; a menção "uns 30% menor" acima é histórica.
 
 ### `src/components/ConsentGate.tsx`
 
@@ -854,6 +872,8 @@ Comprar Frasco de Alma (02/12/2026, dono): botão só com o ícone do frasco, `x
 **Régua:** `src/components/CreateModal.presets.render.test.tsx`.
 **Avisos do arquivo:** Quick-Add e formulário completo abertos ao mesmo tempo eram a maior fonte de poluição visual do app — por isso o formulário fica atrás de "mais opções"; os blocos de campo são exportados porque há três usos reais (não abstração antecipada).
 
+**Sync 09/12/2026 (`34c8a1b0..cde933cf`):** novos exports `EdicaoDoItem` (interface: o que o formulário precisa para EDITAR em vez de criar — `campos`, `agenda`, `umaVez`, `converte`, `diasEditaveis`, `topo`, `nivel`; usada por `EditModal` e `TaskEditModal`) e `QuandoDias({ sched, language, disabled })` ("Quando": título com "Marcar todos" e os 7 quadrados, igual na criação e na edição).
+
 ### `src/components/CreditsModal.tsx`
 **Dono de:** modal da moeda Créditos (dinheiro real) — comprar pacote, assistir anúncio recompensado, reroll do oráculo.
 **Props principais:** `CreditsModalProps` — `language`, `credits`, `accountTier: 'demo'|'paid'`, e (não totalmente listado no trecho lido) se há perfil de oráculo salvo.
@@ -890,6 +910,8 @@ Comprar Frasco de Alma (02/12/2026, dono): botão só com o ícone do frasco, `x
 **Chamado por:** `src/components/nav/AreaView.tsx` (lote Corrida com obstáculos da Exploração, minimal-ui F5; ⚰️ até então `ActivitiesPage.tsx`) (24/09/2026).
 **Régua:** nenhuma (`find src/components -maxdepth 1 -name 'DinoGame.*test.ts*'` vazio, 09/09/2026).
 **Avisos do arquivo:** fronteira retrô interna ao arquivo — DENTRO do `<canvas>` é território diegético/retrô e não migra para o kit `--sm2-*`; FORA é chrome em Material Symbols; `expand_less` (não `arrow_upward`) no botão de pular porque `arrow_upward` não está no subset da fonte (`src/styles/tokens.md`) e renderizaria vazio.
+
+**Sync 09/12/2026 (`34c8a1b0..cde933cf`):** novos exports da revanche (S42, 06/12/2026): `REMATCH_START_FRACTION` = 0,2 e `REMATCH_RAMP_S` = 10; `rematchSpeedAt(t, finalSpeed)` recomeça a 20% da velocidade FINAL da corrida anterior e sobe linear até a velocidade normal (`runSpeedAt`) em ~10 s. Sair do jogo zera (o valor vive só na tela montada).
 
 ### `src/components/DuelScreen.tsx`
 **Sync 16/11/2026 (`b0c1e59c..6b7773143`):** companheiro invocado em cena (`companheiroTurnos` = `FighterFx.comp` de cada lado; `summonsDoGrupo`); o tipo do básico sai da identidade SEM Coroa/Amuleto/Garra (`fighterIdentitySemItensFromFx`, `tipoDoBasicoPvp`, §332); os números dos ticks de DoT entram no começo da ação do golpe seguinte (`sceneTimeOf`, §334); o especial usa o `impacto` do especial do oponente quando há.
@@ -961,6 +983,8 @@ Sobrepõe o `bitsCap` do `ResultExtrasContext` com o teto diário efetivo da Fen
 **Quem chama:** `ArenaGame`, `DungeonGame` e `NightmareBattle` (a Masmorra e o Pesadelo, com 1 inimigo por luta, desde o PR4 — o `usePveBattle` foi apagado).
 **Régua:** `ArenaGame.torcida.render.test.tsx`, `DungeonGame.defesaAuto.render.test.tsx` e `NightmareBattle.render.test.tsx` (instrumentam a entrada do núcleo por `vi.mock`); `arena.semRandom.contract.test.ts` e `dungeon.v3.test.ts` (sem `Math.random`).
 
+**Sync 09/12/2026 (`34c8a1b0..cde933cf`):** novo export `COMP_STRIKE_TAIL_MS` = 250: pausa de apresentação depois do 2º golpe do companheiro no Pesadelo (só visual: o relógio da luta segue parado).
+
 ### `src/components/games/useMiraFlash.ts`
 **Dono de:** o marcador do ALVO POR TOQUE (dono, 03/11/2026): o anel tracejado dourado aparece só por 1 s depois do toque num inimigo e some; a escolha continua valendo (`aria-pressed`). Tocar de novo reacende. Estático, então vale igual com movimento reduzido.
 **Exports:** `MIRA_FLASH_MS` (1000) · `useMiraFlash()` → `[foe | null, flash(foe)]`.
@@ -1008,6 +1032,8 @@ Sobrepõe o `bitsCap` do `ResultExtrasContext` com o teto diário efetivo da Fen
 ### `src/components/NivelItens.tsx`
 **Dono de:** a lista de 3 itens do nível (caixa de seleção com limite; limite 1 troca ao marcar outro) e a exibição dos itens com o "x2" dourado. **Chamado por:** `CatalogLevelInviteModal`, `NivelNoEditar`, `DailyRituals` (tooltip).
 
+**Sync 09/12/2026 (`34c8a1b0..cde933cf`):** exports: `MultiplicadorX({ x })` (o "x2" do nível em dourado; `null` abaixo de 2), `ItensDoNivel({ itens })` (os itens aumentados do hábito, um por linha; tooltip e tela Editar) e `ListaDeItens({ nivel, marcados, anteriores, isPt, onChange })` (caixas para escolher os itens a aumentar, até `limiteDeItens(nivel)`; o já aumentado volta com o "x2").
+
 ### `src/components/NivelNoEditar.tsx`
 **Dono de:** o nível do hábito na tela Editar (02/12/2026): abaixo do nome, "LV2"/"LV3" + o que aumentou + a observação, com o botãozinho de editar (muda atributo e observação do nível atual). Nível 1 não mostra nada.
 Os itens e o "x2" vêm de `NivelItens.tsx` (`ListaDeItens`, `ItensDoNivel`).
@@ -1052,6 +1078,8 @@ Os itens e o "x2" vêm de `NivelItens.tsx` (`ListaDeItens`, `ItensDoNivel`).
 **Chamado por:** `src/main.tsx` (`grep -rl "from '.*/ErrorBoundary'" src`, 09/09/2026).
 **Régua:** `src/components/ErrorBoundary.feedback.render.test.tsx` (2 casos, desde `42b07bec`). ⚰️ "nenhuma" até então.
 **Avisos do arquivo:** nenhum.
+
+**Sync 09/12/2026 (`34c8a1b0..cde933cf`):** novo export `ErrorBoundaryRecarga = { fn }`: gancho que o `App` preenche com a função de recarga; em chunk de deploy antigo (HTML no lugar do JS) o `componentDidCatch` chama `recargaPorChunkFaltante(error, ErrorBoundaryRecarga.fn)`, limpa SW/caches, recarrega 1x e marca `recarregando`; no 2º erro mostra a tela de erro.
 
 ### `src/components/EvoTrail.tsx` — ⚰️ apagado em `7ea27825`
 **Dono de (histórico):** a trilha de evolução resumida na Home (nós serpenteantes ao lado do painel de rituais) — atalho para a página de Evolução real. Saiu da Home no canvas Atividades (DECISÕES §20): o painel "Daily rituals" (`DailyRituals.tsx`) tomou o espaço, e o atalho para a árvore de Evolução deixou de ter um resumo próprio ali (`grep -n "EvoTrail" src/App.tsx` só acha o comentário que registra a saída).
@@ -1226,6 +1254,8 @@ Os itens e o "x2" vêm de `NivelItens.tsx` (`ListaDeItens`, `ItensDoNivel`).
 **Chamado por:** `src/components/LibraryPage.tsx` (lazy), na aba Amigos.
 **Régua:** `src/components/LibraryPage.amigos.render.test.tsx`.
 
+**Sync 09/12/2026 (`34c8a1b0..cde933cf`):** novo export `friendTrainingOpp(friend, real?)`: a ficha REAL do amigo (decisão do dono, 17/11/2026) quando o servidor a entregou (`combatant` e `special` presentes); senão o lado comum de `friendTrainingSide`. A prop `friendSide?: DuelSide | null` leva essa ficha.
+
 ### `src/components/LibraryPage.tsx`
 **Sync 16/11/2026 (`b0c1e59c..6b7773143`):** a busca do "Convidar" vira `usePlayerSearch`/`PlayerSearch` (acha quem está com o PvP desligado, §351); a memória de Biblioteca vem de `useLibraryMemory` (`seen`, `formsMap`, `markSeen`, `record`); portão do Soulmon dormindo (`useRequireAwake`); nome do clã por baixo do jogador (`PlayerName`).
 **Dono de:** a Biblioteca — diretório de jogadores, amigos e o painel cooperativo, com quatro estados explícitos (carregando/vazio/erro/sem rede).
@@ -1339,6 +1369,8 @@ Os itens e o "x2" vêm de `NivelItens.tsx` (`ListaDeItens`, `ItensDoNivel`).
 **Régua:** nenhuma (`find src/components -maxdepth 1 -name 'PetStageDecor.*test.ts*'` vazio, 09/09/2026).
 **Avisos do arquivo:** espaço vazio é vazio — sem contorno tracejado nem "+" convidando a comprar; um item por espaço, na caixa em px do slot; nada aparece em cenário incompatível (a loja avisa ao equipar, o item não some em silêncio); tudo fica atrás do pet.
 
+**Sync 09/12/2026 (`34c8a1b0..cde933cf`):** novos exports: `DRAW_ORDER` (`wall` primeiro, depois `SLOT_ORDER`), `PetStageToques` (botões invisíveis sobre as peças que abrem algo: `furn-arcade-cab` → `onOpenArcade`, `furn-el-sombra` → `onOpenProfile`) e `PetStageBrilhos` (luz das peças `DECOR_LUZ`: `noite` acende quando dorme, `sempre` é redesenhada acima do véu; `atras` separa a camada de `ATRAS_DO_PET`).
+
 ### `src/components/PixelFrame.tsx`
 **Dono de:** a moldura decorativa de cantos (cano de cobre + trepadeira + cristal) desenhada como pixel art em SVG (`<rect>` 1×1, `shape-rendering: crispEdges`).
 **Props principais:** nenhuma prop — módulo autocontido, sem interface exportada.
@@ -1442,6 +1474,8 @@ Os itens e o "x2" vêm de `NivelItens.tsx` (`ListaDeItens`, `ItensDoNivel`).
 **Avisos do arquivo:** era ONZE cartões empilhados na ordem histórica de implementação — hoje nove grupos (`grep -c "<Group title=" src/components/SettingsPage.tsx` → 9, 21/09/2026; ⚰️ "cinco" era a contagem de 09/09/2026); o que é avançado (código de recuperação, restauração manual) vive atrás de revelação. Delta `ae366480..5edfcfba`: os `ActionRow` de Termos e Política apontam `#pt` em PT e a página pura em EN (⚰️ `#en`); ⚠️ a `Régua` acima ainda diz "Termos PT/EN com `#en`": `SettingsPage.sobre.render.test.tsx` já afirma `#pt` em PT, mas o título do `describe` e do `it` EN seguem falando em "âncora `#en`" — rótulo de teste defasado, o código manda.
 **Sync 09/11/2026 (`5229b1be..62f204e1b`):** `profile.editHome` (linha "Editar Home" → `EditHomeScreen` em tela cheia) e `profile.widgetFrames` (linha "Moldura do widget" → `ModalSheet` com `WidgetFramePicker`); sem a prop a linha não existe. `profile.petElement` alimenta as molduras exclusivas de elemento. A política de privacidade subiu a `PRIVACY_VERSION = '2026-11-09'` (`utils/consent.ts`; passos pelo Health Connect, só o total do dia e só com opt-in): o bump faz quem aceitou a anterior rever o aviso de re-aceite.
 
+**Sync 09/12/2026 (`34c8a1b0..cde933cf`):** novo export `SHOWS_STUDY_CARDS` = `false`: "Meus cartões de estudo" OCULTO por enquanto (dono, 30/11/2026); para reabrir, vire a flag.
+
 ### `src/components/SoulTestItem.tsx`
 **Dono de:** desenha UMA pergunta do teste de personalidade (Likert/escolha forçada/cenário) — usado tanto no onboarding quanto na `OraclePage`.
 **Props principais:** `SoulTestItemProps` — `item: Item`, resposta atual, callback de resposta, `optionStyle?` (agora com padrão `choiceStyle` de `form/FormKit.tsx`, em vez de exigir que todo chamador passasse o próprio estilo).
@@ -1482,6 +1516,8 @@ A passagem do fim das perguntas para a cena do cristal (`PRONTO_STEP` do Início
 **Chamado por:** `src/components/SoulmonOnboarding.tsx` (passo `CHOICE_STEP`).
 **Régua:** `src/components/SoulmonOnboarding.ovo.render.test.tsx`, `src/components/OnboardingOvo.crack.render.test.tsx` (cena, níveis, lascas, convite, hierarquia compra-antes-de-chocar, luz turquesa); helpers `src/test/ovoOnboarding.ts`.
 **Avisos do arquivo:** jsdom não anima: os testes conferem o NOME da animação escolhida, não quadros. Arte: `src/assets/soulmon/criacao-evolucao/` via `utils/criacaoEvolucaoArt.ts` (folhas fatiadas por projeção de alfa, células iguais alinhadas pela base).
+
+**Sync 09/12/2026 (`34c8a1b0..cde933cf`):** novo export `OVO_CSS` (string com os `@keyframes` `sm-ovo-*` e `sm-luz-*` do ovo e da luz de Chocar), injetada por quem renderiza o ovo.
 
 ### `src/components/OraclePage.tsx`
 **Dono de:** ferramenta interna de criação — a "metade da criação" do oráculo: elementos/papéis/alinhamentos/reinos, teste de personalidade, geração de prompts de sprite. Não tem entrada na navegação do jogo.
@@ -1543,6 +1579,8 @@ A passagem do fim das perguntas para a cena do cristal (`PRONTO_STEP` do Início
 **Chamado por:** `src/App.tsx` (`grep -rl "from '.*/DailyRituals'" src`, 20/09/2026).
 **Régua:** `src/components/pixel/RitualPanel.render.test.tsx`, `src/components/dailyList.sm2.render.test.tsx`, `src/components/TaskMeta.render.test.tsx` (o caminho `App → DailyRituals → TaskMeta` do `onPostponeNudge`).
 **Avisos do arquivo:** esmaecer é TINTA (`muted`), nunca `opacity` — na linha, na gaveta e no `<details>`; `someday`/`dropped` ficam na gaveta, nunca na lista; o selo da linha é o TIPO (`task_alt`/`event_repeat`), não a categoria.
+
+**Sync 09/12/2026 (`34c8a1b0..cde933cf`):** novo export `diasDaTarefa(t, now)`: tarefa "uma vez" cai no dia da data dela; sem data (ou vencida) é de hoje; com data a 7 dias ou mais não entra em dia nenhum (`[]`).
 
 ### `src/components/TaskMeta.tsx`
 **Dono de:** a faixa de metadados de uma tarefa (assombrada/atrasada/parada/adiada) — a diferença entre ALERTA e CONVITE, sem vermelho de cobrança.
@@ -1615,6 +1653,12 @@ A passagem do fim das perguntas para a cena do cristal (`PRONTO_STEP` do Início
 **Chamado por:** `src/App.tsx` (intersticial `areaIntro`).
 **Régua:** `src/components/AreaIntro.render.test.tsx`, `src/components/filaDeAvisos.contract.test.ts`.
 **Avisos do arquivo:** só fecha por gesto; muda e sem recompensa; não grava nada (o "visto" é de quem monta, ao MOSTRAR).
+
+### `src/components/BuildingIntro.tsx`
+⚰️ **Apagado em `c686fc590` (29/11/2026, PR #1301):** a intro por lote (26) deu lugar a `AreaIntro.tsx` (uma por prédio, 7, na 1ª visita).
+
+### `src/components/nav/HomeFeedbackButton.tsx`
+⚰️ **Apagado em `fd8d8716e` (29/11/2026, PR #1370):** o besouro saiu da Home e virou o item "Reportar bug" da Ajuda (`BugReportRow.tsx`).
 
 ### `src/components/MapTutorial.tsx`
 **Dono de:** o tutorial do mapa (14/10/2026, pedido do dono): monta as falas a partir de `MAP_TOUR_STEPS` (uma de abertura com o corvo + uma por área, com o NPC da área e a lista dos prédios) e entrega à `NpcSequence`.
@@ -1703,6 +1747,8 @@ A passagem do fim das perguntas para a cena do cristal (`PRONTO_STEP` do Início
 **Régua:** `src/components/evolution/nodeArt.render.test.tsx`.
 **Avisos do arquivo:** a troca SVG→PNG foi FEITA em 18/08/2026 — arte gerada e recortada por algoritmo, medida contra `src/assets/assets.contract.test.ts` (0,00% magenta, 0,6–2,2% cinza, teto 5%, 12–23% de transparência real); hierarquia visual CRESCENTE em presença (locked→forecast→reached→current) carrega o significado sem depender só de cor.
 
+**Sync 09/12/2026 (`34c8a1b0..cde933cf`):** novos exports: `SoulNodeSlot` (1–5, o aro do estágio), `medidasDoSlot(slot, furo?, caixa?)` (onde o PNG fica para o miolo cair no centro do nó e quanto o aro passa da caixa em cima e embaixo) e `slotDaForma(formId)` (champion → 2, ultimate → 3, mega → 4, ultra → 5, demais → 1).
+
 ### `src/components/figma/ImageWithFallback.tsx` — ⚰️ apagado em `592e2c14` (22/09/2026, QA Rodada 2)
 Era um `<img>` com fallback visual (SVG de erro em base64) remanescente do import do Figma, sem consumidor desde 09/09/2026. O fallback de sprite que o app precisava de verdade entrou por `onError` dentro de `CompanionHUD.tsx`/`EvolutionPath.tsx` (E2), sem componente genérico. A pasta `src/components/figma/` deixou de existir.
 
@@ -1725,6 +1771,8 @@ Era um `<img>` com fallback visual (SVG de erro em base64) remanescente do impor
 **Régua:** nenhuma direta (`find src/components/form -maxdepth 1 -name 'FormKit.*test.ts*'` vazio, 09/09/2026); exercitado indiretamente por todos os `.render.test.tsx` das telas que o usam.
 **Avisos do arquivo:** `Field` é nativo, não o `Input` do shadcn (aquele sorteia `id`/`name` a cada montagem, quebrando `htmlFor`, e traz `--foreground`/`--background` presos ao tema claro); tudo por `style` inline, nada por classe utilitária nova (Tailwind pré-compilado — classe fora do `index.css` não aplica nada, footgun 1); `ModalSheet` vem de baixo de propósito (o polegar alcança).
 
+**Sync 09/12/2026 (`34c8a1b0..cde933cf`):** novo export `sm2ButtonSimples(variant, disabled?)` (dono, 08/12/2026): botão simples da tela Sua conta, sem placa de arte (`sm2Button(..., 'sm')` + `minHeight: 48`; o `sm` marca `--sm2-btn-chip`, que o CSS da arte exclui).
+
 ### `src/components/pixel/HomeHud.tsx`
 **Dono de:** o HUD do topo da Home — marca à esquerda, medidores segmentados de HP/Energia/Bits abaixo, sob o orçamento de 5 leituras numéricas (`PLANO-DESIGN` §5.1).
 **Props principais:** `HomeHudProps` — HP, energia, Bits, `language`, `focusSealed?`, `leading?: ReactNode` (B2, 02/10/2026 — slot na ponta ESQUERDA, onde o `App` põe o botão do menu só ícone), `trailing?: ReactNode` (ponta direita, reserva o espaço do link do Mapa, que é `fixed` no topo) e `petName?` (B1 — só o nome do Soulmon, ao lado do logo).
@@ -1742,6 +1790,8 @@ Era um `<img>` com fallback visual (SVG de erro em base64) remanescente do impor
 **Chamado por:** `src/components/CompanionHUD.tsx`.
 **Régua:** `src/components/CompanionHUD.cta.test.tsx`, `CompanionHUD.render.test.tsx`.
 **Avisos do arquivo:** rótulo é texto vivo PT/EN (alvo ≥ 44, `aria-label`); a regra de movimento reduzido mora no bloco canônico do `index.css`.
+
+**Sync 09/12/2026 (`34c8a1b0..cde933cf`):** novos exports: `EVOLVE_BTN_PRESS_ART` (arte do botão afundado, P6, 29/11/2026; o CSS a troca no `:active` por `--sm2-evolve-press`; pré-carregada) e `rotuloEvoluir(paga)` (na parede do Champion o rótulo vira "Equipar Soul Link" — D-29; no desktop, sem Play, fica `undefined` = "Evoluir").
 
 ### `src/components/pixel/PixelKit.tsx`
 **Dono de:** os primitivos de UI da direção visual pixel (`docs/ui-refs/SPEC-UI-PIXEL.md`) — botão, painel, barra segmentada, checkbox, abas, chip, tag, switch, medidor, slot.
@@ -1862,6 +1912,8 @@ Era um `<img>` com fallback visual (SVG de erro em base64) remanescente do impor
 **Informação (18/11/2026):** a arte já traz o ornamento "i" no canto superior direito; o modal NÃO desenha ícone próprio. Abre um `ModalInfoSlotProvider` com o encaixe `.sm2-moldura-modal__info` sobre o ornamento (unidade `--u`); todo `InfoTip`/`ModalInfo` dentro dele se registra e vira UM botão transparente (`.sm2-info-hit`, ≥ 44 px, `aria-label`) com painel único (uma seção por info). Sem info, sem botão.
 **Exports:** `ModalFrame`, `ModalFrameProps`.
 **Chamado por:** `src/components/nav/AreaSheet.tsx`.
+
+**Sync 09/12/2026 (`34c8a1b0..cde933cf`):** novo export `useModalArea()`: o elemento da área útil do modal (contexto), para quem precisa medir ou portar dentro dele.
 
 ### `src/components/ui/SheetFrame.tsx`
 **Dono de:** a MOLDURA da FOLHA DE BAIXO da Home (etapa 3, 17/11/2026): o `ModalFrame` sem base (haste de cima com cantos, placa e (i); laterais até a borda da tela; alça por CSS, provisório), sempre em tema escuro. Também guarda os kill-switches `MOLDURA_HOME_FOLHAS` e `MOLDURA_HOME_DIALOGOS`. Visual em `.sm2-moldura-sheet` (`index.css`).
@@ -2177,6 +2229,8 @@ Cadeado dos prédios trancados por Vínculo (Tarefa A, 07/10/2026): `LockGlyph` 
 **Chamado por:** `src/components/nav/CornerLink.tsx` e o `AreaTopBar`.
 **Régua:** `src/components/nav/nav.render.test.tsx`.
 
+**Sync 09/12/2026 (`34c8a1b0..cde933cf`):** novo export `CORNER_ICON_SCALE` = 1,375: escala do ícone pelado da Home (Mapa e Caixa de cartas); 32 × 1,375 = 44 px visíveis. Dono único: Mapa e carta leem daqui (17/11/2026).
+
 ### `src/components/ui/BotaoEspecial.tsx`
 
 **Dono de:** o botão ESPECIAL (compra desde 18/11/2026; CTA principal via `CtaButton` desde 29/11/2026): placa dourada em pedra turquesa escura, 3-slice por `border-image` (pontas de 110 px na arte, 40 px na tela; miolo liso estica), um WebP por estado (`assets/soulmon/ui/btn-especial{,-press,-off}.webp`, 580x146, alfa real, sem texto, pintado no ChatGPT). **Exports:** `BotaoEspecial({ width?: 'full'|'auto', variant?: 'dourado'|'pve'|'pvp', ...button })` (variantes de 18/11/2026: `pve` = Aventura/Amistoso, `pvp` = PvP/Ranqueada; arte `btn-pve*.webp` e `btn-pvp*.webp`) (`forwardRef`; rótulo e `EnergyCost` vêm como `children`). Visual único em `.sm2-especial` (`index.css`; reduced-motion no bloco canônico). **Usos:** "Comprar 3 tickets" (`TicketPanel` do Salão e confirmação do `TicketBuyModal`) e "Comprar convites" (`ComprarConvites` do `DueloSheet`). A compra não mudou. Outras ações seguem `CtaButton`/`sm2-kit-btn`.
@@ -2271,6 +2325,8 @@ Cadeado dos prédios trancados por Vínculo (Tarefa A, 07/10/2026): `LockGlyph` 
 **Chamado por:** `src/App.tsx`, `src/components/nav/AreaView.tsx`.
 **Régua:** `src/components/nav/playPrefetch.test.tsx`.
 
+**Sync 09/12/2026 (`34c8a1b0..cde933cf`):** novo export `loadRedilGame` (`import('../mente/RedilGame')`), ao lado de `loadZipGame`, `loadPatchesGame` e `loadSeloGame`.
+
 ### `src/components/nav/NpcSpeech.tsx`
 **Dono de:** o balão de fala do NPC na folha do lote (I1, 02/10/2026): nome + fala digitada (`TypewriterText`). Desde a rodada 7 (J2) a digitação é só da PRIMEIRA vez que aquele NPC (`speakerKey` = `area:lote`) fala neste aparelho — a lista fica em `STORAGE_KEYS.NPC_FALA_VISTA`; depois a fala aparece inteira. Sem `speakerKey` sempre digita. Monta de novo a cada abertura da folha e não bloqueia o resto; enquanto fala aceita toque (completa sem fechar a folha), depois volta a ser transparente ao toque. Mantém `data-area-sheet-npc-line` (o CSS de viewport baixa depende dele).
 **Props principais:** `name`, `line`, `speakerKey?`.
@@ -2311,6 +2367,22 @@ Removido a pedido do dono (a folha com texto e botão intermediários não volta
 Desde 20/10/2026 exporta `buildingQuestEntries` (cartões no `DailyMissionBoard`) e `nameOf`. Histórico: seção "Dos prédios"/"Buildings" da `MissionsSheet` (import dinâmico): a missão do dia de cada prédio
 aberto, o botão de pegar o material e o inventário. Recebe `{state, day, bondLevel, onClaim}`;
 não escreve estado por conta própria. `AreaView` ganhou `buildingMarks` e `onVisitBuilding`.
+
+### `src/components/nav/SpecialMissionCard.tsx` (REGISTRO §106)
+**Dono de:** a missão especial do dia (passos ou deitar na janela de descanso), só apresentação: nasce MUDA (nenhum som), sem Resgatar (o gauge é creditado sozinho na virada), tom calmo, sem "!" nem contagem regressiva.
+**Exports:**
+- `specialMissionCopy(kind, done, language, goal)` — título e descrição por tipo (`steps`/`rest`) e estado; a meta é formatada por `formatarNumero`.
+- `SpecialMissionProps` — `language`, `state`, `stepsToday`, `stepGoal`, `tomorrowKind`.
+- `specialMissionEntries(props)` — `MissionEntry[]` para o quadro da aba Diárias: o cartão (`MissionCard`, recompensa "Vale `SPECIAL_MISSION_GAUGE_WEIGHT` hábito diário", concluída = `claimed`) + a dica de amanhã; `[]` sem `state`.
+- `SpecialMissionCard(props)` — a lista de um item só (`data-special-mission-wrap`); `null` sem entradas.
+**Chamado por:** `nav/DailyMissionBoard.tsx`, `nav/MissionsSheet.tsx`.
+**Régua:** `nav/SpecialMissionCard.render.test.tsx`, `utils/specialMissions.fiacao.test.ts`.
+
+### `src/components/perfil/RegenAparencia.tsx` (Laboratório › Centro de Evolução, REGISTRO §34b)
+**Dono de:** o cartão "Gerar a aparência de novo": um sorteio PAGO da imagem da forma atual com o mesmo prompt (`SPRITE_REGEN_COST_CREDITS` Diamantes, 1 por forma por mês, só conta paga; devolvido se o desenho não sair). Nasceu no Perfil e mudou para o Laboratório em 27/10/2026. Cópia sem cobrança nem culpa; "manter a atual" é saída tão boa quanto a outra.
+**Exports:** `RegenAparenciaProps` (`language`, `state` = `RegenAparencia` de `hooks/useRegenAparencia`, `currentUrl?`, `newUrl?`) · `RegenAparencia(props)` — por `state.availability`: `hidden` → `null`; `choosing` → a atual e a nova lado a lado (`isSafeSpriteSrc`) com "Usar a nova" (`data-regen-use`) / "Manter a atual" (`data-regen-keep`); demais → texto, regras, aviso (`state.notice`: mês usado, ocupado, sem Diamantes, conta não paga…) e o botão (`data-regen-ask`; confirmação `data-regen-yes`/`-no`; sem Diamantes no desktop vira só texto).
+**Chamado por:** `src/App.tsx` (`regenAparencia`).
+**Régua:** `perfil/RegenAparencia.render.test.tsx`, `perfil/regenAparencia.lugar.contract.test.ts`.
 
 ### `src/components/EvolutionGaugeMini.tsx`
 **Sync 16/11/2026 (`b0c1e59c..6b7773143`):** com a barra do Ultra travada (`v.locked`) a Home mostra "Libere as N Megas para abrir o Ultra · x/N" (`data-evo-gauge-mini-locked`) em vez da barra.
@@ -2476,6 +2548,14 @@ A TELA do beta fechado, separada do portão para sair do chunk de entrada (`lazy
 **Dono de:** os três visores do clã e o encanamento comum. `src/components/guild/PracaVisor.tsx` (`PracaVisor`, `SalaPraca`, `PRACA_VISOR_HEIGHT`): 4 slots de decoração e o presente diário. `src/components/guild/PlantioVisor.tsx` (`PlantioVisor`, `SalaPlantio`, `PLANTIO_VISOR_HEIGHT`): o plantio coletivo. `src/components/guild/MisterioVisor.tsx` (`MisterioVisor`, `SalaMisterio`, `MISTERIO_VISOR_HEIGHT`): o mistério diário. `src/components/guild/claUi.tsx` (`ClaT`, `ClaOnReward`, `ClaSalaProps`, `decorName`, `rewardText`, `useClaBuilding`): tipos e ganchos que as três salas dividem. Onde moram (§141): a Praça no Clan Hall, o Plantio na sala do Grove e o Mistério na sala da Feira (`room="feira"`, cartão `guild.feira.predios.titulo`).
 **Chamado por:** `src/components/guild/GuildSheet.tsx`. **Régua:** `src/components/guild/GuildSheet.cla.render.test.tsx`.
 
+**Sync 09/12/2026 (`34c8a1b0..cde933cf`):** `PlantioVisor.tsx` exporta `CHUVA_MS` = 1500 (duração da chuva de regar) e `AVISO_MS` = 2500 (aviso na cena); a escolha da espécie é do `EscolherArvoreModal.tsx` (entrada própria).
+
+### `src/components/guild/EscolherArvoreModal.tsx` (08/12/2026, D-53)
+**Dono de:** a escolha da árvore que o clã planta: a Lilia pergunta "Qual árvore plantar?" e lista todas as espécies de `PLANT_SPECIES` com a arte da árvore (`ARVORE_SRC`), o fruto (`FRUIT_ART`) e o que ele rende (Bits + a decoração de `FRUTO_DECOR`); a da estação vem marcada. Só escolhe: plantar é de quem chama.
+**Exports:** `EscolherArvoreModal({ open, language, t, daEstacao, offer?, ocupado, erro?, onClose, onPlantar })` — `ModalSheet` com `radiogroup` (`data-escolher-arvore={sp}`, selecionada com borda grossa + ✓, não só cor); CTA no rodapé (`data-escolher-arvore-plantar`: "Melhorar" quando `offer[sp].upgrade`, senão "Plantar") e "Agora não"; `offer` (`PlantioView.offer`) dá o nível e os Bits do fruto por espécie, sem ele mostra o texto genérico; `erro` mantém o modal aberto com o aviso (`data-escolher-arvore-erro`).
+**Chamado por:** `guild/PlantioVisor.tsx`.
+**Régua:** `guild/EscolherArvoreModal.render.test.tsx`.
+
 ### `src/components/guild/GroveFolha.tsx` e `src/components/guild/GroveVisor.tsx` (18/10/2026, o panorama do Bosque)
 **Exports:** `GroveFolha` (default e nomeado), `OnPlantio`; `GroveVisor`, `SLOTS_X`. A folha é o diálogo de tela cheia (`createPortal`, `useDialogA11y`, `useBackLayer`) que o botão "Entrar no bosque" do Salão da Guilda abre, sob demanda (`lazy` no `GuildSheet`): lê o plantio do clã (`getPlantio`) e junta ao pico guardado no save. O `GroveVisor` é a pintura de ~3 telas de largura com rolagem horizontal (deslize, arrastar com mouse, setas do teclado movem UMA tela, `prefers-reduced-motion` salta sem animar) e 4 lugares, um por estação, cada um com a árvore no nível atual ou o lugar vazio. Sem `image-rendering: pixelated`. O Bosque só se alcança pelo Hall (teste de fonte em `GroveVisor.render.test.tsx`).
 **Chamado por:** `src/components/guild/GuildSheet.tsx` (sala `bosque`). **Régua:** `src/components/guild/GroveVisor.render.test.tsx`, `GuildSheet.render.test.tsx`.
@@ -2595,6 +2675,8 @@ Folha da Poção de Elemento (Laboratório › Centro de Evolução): 3 espaços
 **Sync 16/11/2026 (`b0c1e59c..6b7773143`):** prop `elementIds?` (várias poções ofertadas de uma vez; `onMake` pode devolver `false`); lista as ainda não feitas (`feitas`) e a poção criada abre `PocaoCriada`.
 **Dono de:** a pergunta da Vesca ("Fazer a poção" / "Depois") quando a essência de um elemento base cruza 100 (§250). Só apresenta; quem decide quando abrir é o `App.tsx` (`essenceThresholdCrossings`) e a regra/custo vivem em `utils/elementPotion.ts`.
 
+**Sync 09/12/2026 (`34c8a1b0..cde933cf`):** novos exports `FlaskIntroStatus` (`pending | given | already | failed`) e `VescaFlaskIntro({ language, status, onClose })`: a apresentação da Vesca no 1º toque em "Criar poção" (30/11/2026); quem pede o presente de frascos é o `App`, aqui só a fala (`data-vesca-intro={status}`).
+
 ### `src/components/MercGuildSheet.tsx`
 **Sync 16/11/2026 (`b0c1e59c..6b7773143`):** só texto: "Feito. Amanhã tem mais."
 **Dono de:** a ficha da Guilda dos Mercenários (missão do dia, "Sim, fiz"); o BB fica de fora e só vê o convite para voltar depois.
@@ -2630,6 +2712,8 @@ Folha da Poção de Elemento (Laboratório › Centro de Evolução): 3 espaços
 
 ### `src/components/onboarding/intro/introGate.ts`
 **Dono de:** as regras de entrada da cinemática (`deveTocarIntro`, `introVista`, `marcarIntroVista`), separadas do componente para o App decidir sem carregá-lo.
+
+**Sync 09/12/2026 (`34c8a1b0..cde933cf`):** novos exports (dono, 01/12/2026): `ABERTURA_GERAL_KEY` = `'abertura:geral'` (chave em `coachSeen`, por conta) e `deveTocarAberturaGeral(onboardingCompleto, coachSeen)`: conta com onboarding feito vê o opening UMA vez, por conta (save) ou por aparelho (`STORAGE_KEYS.ABERTURA_GERAL_VISTA`).
 
 ### `src/components/onboarding/intro/copy.ts`
 **Dono de:** as legendas EN/PT da cinemática, 9 planos.
@@ -2733,6 +2817,8 @@ Portão do Calabouço sem a chave do dia: Bastion (NPC 412) no modal padrão `Np
 
 O resumo ao encerrar a sessão de foco (spec 15.2, 29/11/2026): tarefa, focos, itens, essências e a chave do Calabouço; só exibe o que os recibos já pagaram. Tocar na tarefa durante a jornada pergunta "Você concluiu essa tarefa?" e depois "Deseja encerrar a sessão?" (15.3, `JourneyScreen` + `EndSessionModal`). **Régua:** `FocusBoard.render.test.tsx`, `FocusTaskDock.render.test.tsx`.
 
+**Sync 09/12/2026 (`34c8a1b0..cde933cf`):** `FocusSummaryData` (`taskName?`, `items: JourneyItem[]`, `cycles`, `key`) agora é exportada.
+
 ### `src/components/play/FocusBoard.tsx` · `src/components/play/JourneyScreen.tsx` · `src/components/play/FocusTaskDock.tsx` · `src/components/play/journeyArt.ts`
 **Sync 16/11/2026 (`b0c1e59c..6b7773143`) — `JourneyScreen.tsx`:** export `JOURNEY_LEAVE_MS` (900 ms: o mapa se dissolve na cor da sala de descanso); props `collected`, `focusTaskId`, `tasks`, `onToggleTask`, `onToggleStep` (`FocusTaskDock`); tela sempre acordada só com o timer rodando; achados saem do baú do mapa para o baú do canto.
 **Sync 16/11/2026 (`b0c1e59c..6b7773143`) — `journeyArt.ts`:** exports novos `OASIS_ART` (arte da sala de descanso por ambiente, por glob `oasis-*`), `OasisTone`, `OASIS_TONE`; `ARRIVAL_ART` saiu (§315).
@@ -2751,6 +2837,8 @@ A Oficina do Foco desde §247: card Sessão + 6 cards de chave (as técnicas de 
 ### `src/components/play/EndSessionModal.tsx` (23/11/2026 — 15.3)
 
 `EndSessionModal({ language, onYes, onNo })`: popup central (`ModalSheet`, título inline, ✕) «Deseja encerrar a sessão?» / «Do you want to end the session?» com Não e Sim (`data-end-session-no/-yes`). Aberto por Encerrar (`JourneyScreen`) e Concluir a missão (`RestRoom`); Sim chama `onEnd`/`onFinish`; Não, ✕ e Esc só fecham. **Régua:** `FocusBoard.render.test.tsx`.
+
+**Sync 09/12/2026 (`34c8a1b0..cde933cf`):** novo export `JOURNEY_MODAL_Z` = 260: acima da Jornada e da sala de descanso (z 210); sem isso o Sim/Não abria atrás e a tela parecia travada (bug do dono, 02/12/2026).
 
 ### `src/components/play/EvolvingNoticeModal.tsx` (29/11/2026)
 
@@ -2771,6 +2859,8 @@ A Oficina do Foco desde §247: card Sessão + 6 cards de chave (as técnicas de 
 ### `src/components/AppUpdateGate.tsx`
 
 Modal de atualizacao do app NATIVO (11/11/2026; so web, sem APK novo). Le `App.getInfo().build` + `/api/app-config` e usa `decideUpdate`: 'block' (sem fechar, so "Atualizar") ou 'suggest' ("Depois", 1x por abertura). Web/desktop nunca mostram; erro/sem rede = nada. "Atualizar" = `SoulmonReview.openStore()` (market://, fallback https). Montado em `App.tsx`.
+
+**Sync 09/12/2026 (`34c8a1b0..cde933cf`):** novo export `UpdateBlockScreen({ onUpdate })`: tela cheia (`role="alertdialog"`, `z-index` 10000, fundo `splashHexsmith`) "Uma nova versão está disponível" com um único botão "Atualizar" (`data-app-update-ok`); sem fechar nem voltar, o único caminho é a loja (atualização obrigatória).
 
 ### `src/components/PlayReviewModal.tsx`
 
@@ -2816,6 +2906,8 @@ Modal "Avaliar / Agora nao" mostrado depois da evolucao (App.tsx).
 
 ### `src/components/games/SummonLayer.tsx`
 **Dono de:** o sprite do companheiro invocado na cena (16/11/2026, REGISTRO §449): `SummonLayer({ summons, me, foes, reduced })` desenha a criatura um pouco à frente de quem invocou enquanto o contador real `FighterFx.comp` for maior que zero (nenhum timer decide a presença; só a saída suave de 200 ms). Exports: `StageSummon` (`side`, `creature`, `turns`), `SUMMON_SIZE`, `SUMMON_ADVANCE`, `summonPlace`, `summonsDoGrupo`. Sem sprite para a criatura = não desenha. Usado por `BattleStage`.
+
+**Sync 09/12/2026 (`34c8a1b0..cde933cf`):** novos exports (D-97): `SUMMON_ATK_MS` = 420 (duração do golpe do companheiro), `SUMMON_RANGED` (conjunto das criaturas que atacam à distância) e `summonAttackKind(creature)` → `'melee' | 'ranged'`.
 ### `src/components/NeutroPotionPanel.tsx` ⚰️ apagado em 17/11/2026 (§468)
 **Dono de (histórico):** o painel da poção do Neutro no Centro de Evolução (16/11/2026, REGISTRO §452): `NeutroPotionPanel` mostra o progresso por elemento base (`neutroProgresso`, `NEUTRO_POTION_COSTS`) e o botão de forjar; textos em `NEUTRO_PANEL_COPY`. A regra mora em `utils/neutroPotion.ts`.
 
@@ -2833,6 +2925,8 @@ Modal "Avaliar / Agora nao" mostrado depois da evolucao (App.tsx).
 **Exports:** `reviewCopy(language)` (textos PT/EN e o texto de cada `ReviewRequestError`: `network`, `cooldown`, `limit`, `server`, `no-sprite`) · `reviewResultMessage(language, finished)` (o conserto vence: `consertado` → "atualizado"; `sem-problema` → "tudo certo"; senão "ainda não conseguimos consertar") · `ReviewRowState` (`active`, `team?`, `sending`, `error`, `reviewable`, `onRequest(motivo?)`) · `ReviewSoulmonRow({ language, review? })` (sem `review` não renderiza; usa `ActionRow` com `disabled` e `ModalSheet` do motivo) · `ReviewResultModal({ language, message, onClose })` (aviso de conclusão, uma vez por conclusão).
 **Chamado por:** `src/components/SettingsPage.tsx` (prop `review`), `src/App.tsx` (monta `ReviewResultModal` com o resultado do `useReviewWatcher`).
 **Régua:** `src/hooks/useReviewWatcher.test.tsx`. Servidor e hook: `api-workers.md` e `hooks-contexts-types.md`.
+
+**Sync 09/12/2026 (`34c8a1b0..cde933cf`):** novo export `ReviewResultFromReport({ language, finished, onClose })`: o aviso de conclusão a partir do resultado bruto (`reviewResultMessage`), para o `App` carregá-lo por `import()` (mensagem e modal vivem juntos); delega a `ReviewResultModal`.
 
 ### `src/components/guild/GuildBuffs.tsx` (10/11/2026; manual em 16/11/2026)
 **Dono de:** o painel dos Buffs do clã na sala do Salão (`data-guild-room="buffs"`), que SUBSTITUI a Loja do clã (`GuildLoja`, apagada). O tesouro é um número do CLÃ; cada Buff vale para a roda inteira por `BUFF_DIAS` (7) dias; só o anfitrião (`euPosso`) compra, os demais veem o que está ativo. Sem saldo o botão só descansa (nenhuma frase cobra); o preço aqui é exibição, o servidor cobra o dele (`utils/guildBuffs.ts`, `functions/api/_buffsCla.js`).
@@ -2877,6 +2971,8 @@ Modal "Avaliar / Agora nao" mostrado depois da evolucao (App.tsx).
 ### `src/components/coach/CoachMark.tsx` (25/11/2026)
 
 **Dono de:** o coach mark genérico: véu com furo no alvo (ref ou seletor, opcional), luva, fala do NPC em lista, Pular/Esc, sinal de avanço (`avancou`) e Continuar quando o alvo não aparece. NÃO grava nada. **Régua:** `src/components/coach/CoachMark.render.test.tsx`.
+
+**Sync 09/12/2026 (`34c8a1b0..cde933cf`):** novos exports de tipo `CoachAlvo` (ref, seletor CSS ou lista de seletores em ordem de preferência — o 1º que existir) e `CoachMarkProps` (`alvo?`, `npc`, `falas`, `language`, `onPular`, `onAvancar`, `avancou`…).
 
 ### `src/components/coach/SkinCoach.tsx` (07/12/2026)
 
@@ -2928,6 +3024,8 @@ Tela de entrada dos combates (Arena, Calabouço, Fenda Sem Fim, Soul Barrage, Fu
 **Dono de:** a tela de dicas dos carregamentos longos de combate: só depois de `LIMIAR_DICAS_MS`, sem segurar nada, mesma dica em carregamentos emendados.
 **Chamado por:** `ArenaGame.tsx`, `RogueDungeon.tsx`, `App.tsx` (Sonho bom). **Régua:** `loading/LoadingComDicas.render.test.tsx`.
 
+**Sync 09/12/2026 (`34c8a1b0..cde933cf`):** novos exports: `resetarLoadingComDicas()` (zera a espera, o segurar e o "continuar" — para teste), `esperarLoadingNaTela()` (a mesma saída para esperas que não são `Suspense`: promessa que segura o mínimo, ou resolvida) e `SeguraMinimo` (componente que lança a promessa de `segurar()` na 1ª montagem enquanto o mínimo de tela não passou).
+
 ### `src/components/ui/RetratoRedondo.tsx`
 
 **Dono de:** o retrato circular de um Soulmon com a moldura medalhão do dono (Torneio, busca, comunidade, chat).
@@ -2950,6 +3048,8 @@ Tela de entrada dos combates (Arena, Calabouço, Fenda Sem Fim, Soul Barrage, Fu
 **Usado por:** `App.tsx` (aberto pelo `handleSleep` quando o Soulmon está numa atividade).
 **Régua:** `src/utils/sleepBusy.test.tsx`.
 
+**Sync 09/12/2026 (`34c8a1b0..cde933cf`):** `SleepBusyPromptProps` (`open`, `language`, `kind: BusyKind`, `onSchedule`, `onLater`) agora é exportada; o prompt é um `ModalSheet` centrado com "Agendar" (`data-sleep-busy-schedule`) e "Depois" (`data-sleep-busy-later`).
+
 ### `src/components/AgendaSheet.tsx` (06/12/2026, Planejar o dia F1)
 
 **Dono de:** a folha da grade do dia: tocar na faixa cria atividade com a faixa preenchida, sobreposição lado a lado, editar e apagar (este dia = skip, sempre).
@@ -2959,6 +3059,8 @@ Tela de entrada dos combates (Arena, Calabouço, Fenda Sem Fim, Soul Barrage, Fu
 **Dono de:** a bandeja de 2 quadrados de 56px do `DayGoalsModal` com `fuse` (nunca no `mode: 'add'`), o hook `useMarkDrag` (pointer events; toque só arrasta após segurar 150ms) e o `DragGhost`. Alternativa sem arrastar: tocar no quadrado "segura" o sapo/grilo e tocar numa linha marcada aplica.
 **Exports:** `DayMarksTray`, `useMarkDrag`, `DragGhost`.
 **Chamado por:** `src/components/DayGoalsModal.tsx`.
+
+**Sync 09/12/2026 (`34c8a1b0..cde933cf`):** novo export de tipo `MarkDragState` (`{ kind, x, y, overId }`): o estado do arrasto devolvido por `useMarkDrag`.
 
 ### `src/components/dayMarks/markArt.tsx` (06/12/2026, Sapo e Grilo)
 
