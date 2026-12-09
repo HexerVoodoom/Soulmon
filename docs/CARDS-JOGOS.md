@@ -15,7 +15,7 @@ Cores: `match3` violeta · `dino` laranja de pôr do sol · `ppt` carmim · `bar
 | id | jogo (PT / EN) | menu | conceito da ilustração |
 |---|---|---|---|
 | `dino` | Corrida com obstáculos / Obstacle Run | Salão | Soulmon pequeno saltando sobre raízes e pedras rúnicas numa trilha de floresta ao luar, rastro de faíscas turquesa. |
-| `ppt` | Pedra, papel e tesoura / Rock, paper, scissors | Salão | Três sigilos flutuando sobre um toco de árvore — pedra de cristal, folha dobrada, tesoura de galhos — diante de um Soulmon curioso. |
+| `ppt` | Pedra, papel e tesoura / Rock, paper, scissors | Salão | Três sigilos flutuando sobre um toco de árvore — o triângulo de Poder, a árvore de mãos abertas da Benevolência, a espiral da Harmonia — diante de um Soulmon curioso. |
 | `match3` | Elemental Fusion | Salão | Gemas elementais (fogo, água, folha, cristal) alinhando-se numa grade mística e explodindo em luz turquesa. |
 | `barrage` | Chuva de Almas / Soul Barrage | Salão | Soulmon flutuando num céu noturno desviando de chuva de orbes espirituais, disparando um feixe suave. |
 | `eco` | Eco do Pet / Pet's Echo | Mente | Soulmon diante de quatro cristais que acendem em sequência, ondas de som visíveis no ar. |

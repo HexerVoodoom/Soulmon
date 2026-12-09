@@ -12,12 +12,14 @@ describe('RPSGame (rodada 4, N4)', () => {
     expect(screen.queryByText('Advanced')).toBeNull();
     expect(container.querySelector('[data-rps-start="2"]')).toBeNull();
     expect(container.querySelector('[data-rps-hand]')).toBeNull();
+    expect(container.querySelector('[data-rps-rule]')?.textContent).toContain('Harmony beats Benevolence, Benevolence beats Power, Power beats Harmony');
     fireEvent.click(screen.getByText('Play'));
     expect(container.querySelector('[data-rps-top]')).not.toBeNull();
     expect(container.querySelectorAll('[data-piece]').length).toBe(0);
     const hands = container.querySelectorAll('[data-rps-hand]');
     expect(hands.length).toBe(3);
     hands.forEach(h => expect((h.textContent ?? '').trim()).toBe(''));
+    expect([...hands].map(h => h.getAttribute('aria-label'))).toEqual(['Power', 'Benevolence', 'Harmony']);
     expect(container.querySelector('audio')).toBeNull();
     unmount();
   });
