@@ -106,7 +106,7 @@ export function DayGoalsModal({ candidates, language, initiallyPicked = [], init
 
   const row = (c: DayPlanCandidate) => (
       <div key={c.id} ref={coachTarget?.id === c.id ? firstRowRef : undefined} className="sm2-conta-card" data-day-goal={c.id} data-mark-over={drag?.overId === c.id ? 'true' : undefined}
-        style={{ padding: '2px 12px', display: 'flex', alignItems: 'center', gap: 6, outline: drag?.overId === c.id || (held && markable(c)) ? '2px solid var(--sm2-primary)' : undefined }}>
+        style={{ padding: '2px 12px', display: 'flex', flexDirection: 'row', alignItems: 'center', gap: 6, outline: drag?.overId === c.id || (held && markable(c)) ? '2px solid var(--sm2-primary)' : undefined }}>
         <div style={{ flex: 1, minWidth: 0 }}>
         <CheckRow checked={picked.has(c.id)} onChange={on => toggle(c.id, on)}>
           {tinyIds.has(c.id)
@@ -144,9 +144,13 @@ export function DayGoalsModal({ candidates, language, initiallyPicked = [], init
   return (
     <ModalSheet
       open
-      title={adding ? tx('Comprometer-me com uma tarefa', 'Commit to a task') : fuse ? tx('Hoje', 'Today') : tx('Metas de hoje', "Today's goals")}
+      title={adding ? tx('Comprometer-me com uma tarefa', 'Commit to a task') : fuse ? tx('Meu compromisso de hoje', 'My commitment today') : tx('Metas de hoje', "Today's goals")}
       onClose={onClose}
       dismissOnBackdrop={false}
+      fixedTop={withMarks && !!firstEligible ? (
+        <DayMarksTray ref={frogRef} marks={liveMarks} held={held} suppressClick={suppressClick}
+          onHold={k => { setHeld(h => (h === k ? null : k)); }} onPointerDown={begin} />
+      ) : undefined}
       placement="center"
       language={language}
       maxWidth={420}
@@ -163,18 +167,12 @@ export function DayGoalsModal({ candidates, language, initiallyPicked = [], init
         </>
       )}
     >
-      <p style={sm2Hint}>
-        {adding
-          ? tx('Marque o que você quer fazer hoje. O que já está no seu compromisso não aparece aqui e não sai de lá.', "Check what you want to do today. What you already committed to isn't listed here and stays committed.")
-          : fuse
-          ? (isPt
-            ? `Marque o que você quer fazer hoje. As tarefas marcadas viram seu foco (até ${MAX_DAILY_FOCUS}).`
-            : `Check what you want to do today. Checked tasks become your focus (up to ${MAX_DAILY_FOCUS}).`)
-          : tx('Marque o que você quer fazer hoje. O que ficar de fora não aparece na lista e não cobra nada.', 'Check what you want to do today. What stays out is not on your list and costs nothing.')}
-      </p>
-      {withMarks && !!firstEligible && (
-        <DayMarksTray ref={frogRef} marks={liveMarks} held={held} suppressClick={suppressClick}
-          onHold={k => { setHeld(h => (h === k ? null : k)); }} onPointerDown={begin} />
+      {!fuse && (
+        <p style={sm2Hint}>
+          {adding
+            ? tx('Marque o que você quer fazer hoje. O que já está no seu compromisso não aparece aqui e não sai de lá.', "Check what you want to do today. What you already committed to isn't listed here and stays committed.")
+            : tx('Marque o que você quer fazer hoje. O que ficar de fora não aparece na lista e não cobra nada.', 'Check what you want to do today. What stays out is not on your list and costs nothing.')}
+        </p>
       )}
       {group('habits', tx('Hábitos', 'Habits'), habits)}
       {group('tasks', tx('Tarefas', 'Tasks'), tasks)}
