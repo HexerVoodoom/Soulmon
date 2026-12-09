@@ -5696,7 +5696,8 @@ Dono do REGISTRO §209 (31/10/2026): `resetAlignmentPoints` (zera `powerPoints`/
 - `RESPEC_STEP` (const) — 0,1; passo do desconto de respec por grau.
 - `START_ENERGY_STEP` (const) — 3 de energia do especial por grau (PvP); teto `START_ENERGY_MAX`.
 - `DOT_RESIST_STEP` (const) — 0,06 de resistência a dano contínuo por grau; teto `DOT_RESIST_MAX`.
-- `HEAL_BOOST_STEP`, `HEAL_BOOST_MAX` (const) — 0,005 por grau, teto 0,015 (cura).
+- `HEAL_BOOST_STEP` (const) — 0,005 por grau.
+- `HEAL_BOOST_MAX` (const) — 0,015, o teto da cura.
 - `RIFT_BITS_CAP_STEP`, `RIFT_BITS_CAP_MAX` (const) — +10 Bits por grau no TETO diário de Bits da Fenda/Masmorra/Arena, teto 30 (§393; o antigo multiplicador +3% foi revogado).
 - `START_SHIELD_STEP`, `START_SHIELD_MAX` (const) — 0,01 de escudo inicial (grau único, teto 0,01).
 - `START_ENERGY_MAX`, `DOT_RESIST_MAX` (const) — re-export de `combate/specials` (9 e 0,18), lidos pelo espelho do servidor.
