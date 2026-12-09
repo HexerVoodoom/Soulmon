@@ -215,7 +215,7 @@ export function RedilGame({ language, demoCharacterId, onEarnPoints, onExit }: E
             <div data-redil-leap aria-hidden="true" style={{ position: 'relative', width: '100%', height: 190 }}>
               {(caught.length ? caught : [wild]).slice(-14).map((c, n) => (
                 <img key={n} data-redil-leaper src={c.sprite} alt="" draggable={false}
-                  style={{ position: 'absolute', left: `${4 + ((n * 53 + 17) % 70)}%`, top: `${((n * 37 + 11) % 62)}%`, width: 56, height: 56, objectFit: 'contain', filter: 'drop-shadow(0 3px 2px rgba(0,0,0,.6))', animation: reduced ? 'none' : `redil-leap ${700 + ((n * 97) % 400)}ms ease-in-out ${(n * 137) % 900}ms infinite` }} />
+                  style={{ position: 'absolute', left: `${4 + ((n * 53 + 17) % 70)}%`, top: `${25 + ((n * 37 + 11) % 37)}%`, width: 56, height: 56, objectFit: 'contain', filter: 'drop-shadow(0 3px 2px rgba(0,0,0,.6))', animation: reduced ? 'none' : `redil-leap ${700 + ((n * 97) % 400)}ms ease-in-out ${(n * 137) % 900}ms infinite` }} />
               ))}
             </div>
             <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 8, fontSize: 'var(--sm2-text-md)', color: '#E6FFF8' }}>
