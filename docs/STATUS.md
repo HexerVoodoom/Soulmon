@@ -1,5 +1,9 @@
 # Status do Soulmon — registro vivo
 
+> ## 09/12/2026 — SPEC-v5 escrita (`docs/spec-v5`)
+> - **Feito:** `docs/design/habitos/SPEC-v5.md` reconstruída do código, dos testes e dos PRs, com os números de seção que o código já cita (§1, §2, §3, §3b, §4.1 a §4.4, §5, §8); registrada no `00-MAPA`, no doc 10 (§20.3) e no REGISTRO (`§SPEC-V5-ESCRITA`). Substitui a decisão anterior do mesmo dia de apontar as citações para a v4.
+> - **Em aberto (dono):** conferir a SPEC-v5. Marcado "a confirmar": o que há em Configurações além da linha de usos do dia atípico, a copy do §8, a numeração do §1 e do §5, e se há métricas e riscos próprios.
+
 > ## 09/12/2026 — Manual sincronizado com a main (`docs/manual-lote*`, PRs #1722 a lote 4)
 > - **Feito:** delta `34c8a1b0..b8482dd4` em 4 lotes (Hunt/Hoje/criador/widgets; MAPA, VISAO, DISCUSSOES; identidade, components, utils, desktop, hooks; arquitetura, dados/save, integrações, api-workers, fila de apresentação). Todos carimbados por doc-verificador; `.sincronizado.json` avançado. Ressalvas honestas no cabeçalho do `utils.md` (141 módulos de mudança só interna não relidos) e do `components.md` (trocas de texto `tx()` não cobertas).
 > - **Divergências fechadas (dono, 09/12/2026, PR `docs/diverg-fechar`):** (1) os 2 💗 do pacote mensal ficam; #13, `ASSINATURA-SPEC.md` e o aviso do `01-VISAO` revistos, decisão em `§P5-ASSINATURA-CORACAO`. (2) `SPEC-v5.md` nunca existiu: as citações que a v4 cobre (campos do jornal por nível, oferta de leveza, convite de subir) apontam para `SPEC-v4.md`; as que só a v5 teria (meta por nível §2, "Quanto você fez?" §3b, dia atípico §4/§5/§8) ficam como estão, listadas no PR. (3) D-48 (`§D48-CATALOGO-REMOTO`) e D-102 (`§D102B-CODIGO-CRIADOR`, sem colidir com a §131) ganharam entrada própria no REGISTRO. Segue aberto: `FILA-DE-MODAIS.md` ainda lista `restSetup`.
