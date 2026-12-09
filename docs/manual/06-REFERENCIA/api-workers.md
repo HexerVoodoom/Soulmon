@@ -1044,5 +1044,8 @@ Ids dos elementos do Drive por degrau (`DRIVE_BASE` 20, `DRIVE_DUPLOS` 190, `DRI
 ### `functions/api/_habitValores.js`
 **Dono de:** o espelho no servidor de `sanitizeValores` (`src/utils/habitRhythm.ts`, SPEC-v5 §3b). `save.js` passa `habitRhythms` por `clampHabitValores(rhythms, nowMs)`: só `valores` de cada ritmo na forma (chave `toDateString` real e não futura, inteiro 0..`VALOR_MAX`, as últimas `VALORES_MAX`); nunca recusa o save. Paridade em `habitValores.parity.test.js`.
 
+### `functions/api/_cuidado.js` (08/12/2026, D-101)
+Espelho de `sanitizeCuidado` (`src/utils/cuidado.ts`) aplicado ao campo `cuidado` em `save.js`; só a forma, nunca recusa o save. O servidor não guarda nada de cuidado. Paridade: `cuidado.parity.test.js`.
+
 ### `functions/api/_diaAtipico.js`
 **Dono de:** o espelho no servidor de `src/utils/diaAtipico.ts` (SPEC-v5 §4.4). `save.js` passa `state.diaAtipico` por `clampDiaAtipico(raw, nowMs)`: só a forma e os limites; nunca recusa o save. Exports: `DIA_ATIPICO_MAX`, `DIA_ATIPICO_POR_SEMANA`, `semanaDe`, `clampDiaAtipico`.

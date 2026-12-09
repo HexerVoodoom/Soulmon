@@ -117,7 +117,8 @@ import { type Language, useTranslation, resolveLanguage, setTxLanguage, tx } fro
 import { trocarIdiomaExtra } from './utils/i18nLoader';
 import { TelasPorIdioma, useVersaoIdioma } from './utils/idiomaVivo';
 import { idiomaEfetivo } from './utils/idiomas';
-import { SoulmonWidget, widgetOwnSpriteUrl, widgetPetName, widgetPetLine, widgetGroveStage, widgetNextTask, widgetDayEndsAt, widgetBgId, widgetTaskList, readWidgetEvents, ackWidgetEvents } from './plugins/SoulmonWidgetPlugin';
+import { App as CapApp } from '@capacitor/app';
+import { SoulmonWidget, widgetOwnSpriteUrl, widgetPetName, widgetPetLine, widgetGroveStage, widgetNextTask, widgetDayEndsAt, widgetBgId, widgetTaskList, widgetAgendaList, widgetAgendaDay, widgetVoiceJson, WIDGET_PLAN_DAY_URL, readWidgetEvents, ackWidgetEvents } from './plugins/SoulmonWidgetPlugin';
 import { applyWidgetEvents, sanitizeApplied, sanitizeWidgetEvents, type WidgetDrainResult } from './utils/widgetEvents';
 import { unlockedAchievements, unlockedLevelKeys, achievementLevels, achievementOfKey, achievementPointsTotal, settleAchievements, contarEvolucao, ACHIEVEMENT_LABELS } from './utils/achievements';
 import { goldenDiasRestantes, goldenBuffAtivo, goldenExpiraEm, converterDouradoEmComum } from './utils/goldenGlitchtama';
@@ -217,7 +218,9 @@ import { contaCotaDeHabitos } from './utils/atividadesLista';
 import { applyShopBuy, shopBuyRefusal } from './utils/shopBuy';
 import { applyFrameBuy, frameBuyRefusal } from './utils/frameBuy';
 import { soulmonDisplayName, notificationPetName } from './utils/petName';
-import { rolledRareCheer, setPetVoiceArchetype, type PetVoiceKind } from './utils/petVoice';
+import { CuidadoModal } from './components/CuidadoModal';
+import { concluirSpecial, criarSpecials, cuidadoNome, deveAbrirCuidado, marcarCuidadoVisto, mostraCheckboxMudo, silenciarCuidado, type CuidadoKind } from './utils/cuidado';
+import { rolledRareCheer, setPetVoiceArchetype, dayVoice, type PetVoiceKind, type PetVoiceDayState } from './utils/petVoice';
 import { soulmonCharacterFor, loadBigFive, type SoulmonCharacter, type TraitPoints } from './utils/soulmonCharacter';
 import {
   emptyFirstDay, markGesture, shouldShowFirstDay, type FirstDayGesture,
@@ -535,7 +538,7 @@ import { FLASK_KEY, FLASK_GIFT, FLASK_GIFT_GRANT, applyFlaskGift } from './utils
 import { applyMemberPack, memberPackGrant } from './utils/memberPack';
 import { planPotionForm, applyPotionForm, potionRefusalText, potionDrawFailText, potionConfirmText, potionConfirmTitle, pedirPocaoComRetomada } from './utils/potionForm';
 import { elementLabel } from './utils/elementLabels';
-import { registrarCompra } from './utils/avisoCompra';
+import { registrarCompra, ritualPendente, ritualConcluido, haRitualPendente } from './utils/avisoCompra';
 import { limparPocaoAoEvoluir, craftPotion, canAffordPotion, needsFlask, isPotionUnlocked, essenceThresholdCrossings, limiarDaPocao, POTION_ELEMENT_IDS, VESCA_OFFER_ELEMENT_IDS, readVescaOffered, writeVescaOffered, POTION_COSTS } from './utils/elementPotion';
 // Oferta da Vesca: só monta com 100 essências; a copy dos prédios (→ areaNpcVoice → guildCopy) fica fora da entrada.
 const VescaPotionOffer = lazy(() => import('./components/VescaPotionOffer').then(m => ({ default: m.VescaPotionOffer })));
@@ -2007,7 +2010,8 @@ export default function App() {
   const [areaAtividade, setAreaAtividade] = useState<boolean | undefined>(undefined);
   // J1 (rodada 7): o chunk das áreas (e a folha de jogar) sobe em tempo ocioso — o toque não espera a rede.
   useAreaViewPrefetch();
-  const [upgradeRitual, setUpgradeRitual] = useState(false);
+  // D-31: ritual pago que não terminou (app fechou no meio ou cancelou) → roda de novo nesta abertura.
+  const [upgradeRitual, setUpgradeRitual] = useState(haRitualPendente);
   // Booleanos, e não os arrays: dependendo de `unlockedEvolutions`/
   // `completedTasks` o efeito re-rodava a cada setGameState (a identidade do
   // array muda sempre), reiniciando o timer abaixo antes de ele disparar — o
@@ -2981,6 +2985,7 @@ export default function App() {
     if (deveCelebrarDiaCompleto({ antes: diaCompletoAntes.current, agora: diaCompletoHoje, ultimoDia: diaCelebrado.current, hoje })) {
       diaCelebrado.current = hoje;
       setCelebrarMeta(true);
+      falar('cheer');
     }
     diaCompletoAntes.current = diaCompletoHoje;
   }, [diaCompletoHoje]);
@@ -3128,20 +3133,24 @@ export default function App() {
       nextTaskName: widgetNextTask(gameState as never, new Date(), dailyDone, dailyTotal),
       // Widget grande da Home (18/11/2026): as tarefas de hoje (id, nome curto, feita). Chave NOVA; APK antigo ignora.
       tasksJson: JSON.stringify(widgetTaskList(gameState, new Date())),
+      agendaJson: JSON.stringify(widgetAgendaList(gameState, new Date())),
+      agendaDay: widgetAgendaDay(gameState, new Date()),
       dayEndsAtMs: widgetDayEndsAt(new Date()),
       // Moldura do widget V-Pet: o escolhido SE ainda é do jogador, senão '' (casco padrão). Arquivo ausente no APK = padrão também.
       vpetFrame: resolveWidgetFrame(gameState.widgetFrame, effectiveOwnedFrames(gameState.widgetFramesOwned, paidWidgetFrames)),
       // Z de sono do V-Pet (aceso = dormindo, apagado = acordado) e o cenário equipado atrás do pet. Chaves NOVAS: APK antigo ignora.
       petSleeping: isSleeping,
       vpetBg: widgetBgId(gameState.equippedBackground),
+      // Dono, 08/12/2026: o widget segue a personalidade. As listas do arquétipo vigente; o Kotlin valida e sorteia.
+      voiceJson: widgetVoiceJson(soulmonCharacter.archetype),
     }).catch(() => {});
   }, [gameState.evolutionStage, gameState.currentBranch, gameState.eggType,
       gameState.healthPoints, gameState.maxHealthPoints, gameState.energyPoints,
       gameState.poopEventsShown, gameState.poopEventsCompleted, dailyDone, dailyTotal,
       gameState.habitRhythms, gameState.totalXP, gameState.soulmonMeta, grove,
-      gameState.hunger, gameState.tasks, gameState.completedTasks, gameState.activities, gameState.dayPlan,
+      gameState.hunger, gameState.tasks, gameState.completedTasks, gameState.activities, gameState.dayPlan, gameState.agenda, gameState.playerDayTz,
       gameState.widgetFrame, gameState.widgetFramesOwned, paidWidgetFrames,
-      gameState.demoCharacterId, widgetSpriteUrl, isSleeping, gameState.equippedBackground]);
+      soulmonCharacter.archetype, gameState.demoCharacterId, widgetSpriteUrl, isSleeping, gameState.equippedBackground]);
 
   // Moldura do widget V-Pet LIBERADA NA EVOLUÇÃO (dono, 04/11/2026): quando o Soulmon já evoluiu e o elemento base dele ainda não
   // tem moldura na posse, ela entra. Idempotente (`grantFrameOnEvolution` devolve a mesma referência sem novidade); cobre também quem
@@ -3211,6 +3220,35 @@ export default function App() {
     ),
     [gameState.tasks, gameState.completedTasks, gameState.playerDayTz],
   );
+
+  /* A VOZ DO DIA (dono, 08/12/2026): dia difícil ao abrir, "demorando" e o sorteio
+     humor × progresso (até 2/dia). Decisão pura em `dayVoice`; aqui só o relógio e o
+     contador por dia do jogador, no localStorage do aparelho (fala não vai para o save). */
+  const vozDoDiaRef = useRef({ gameState, dailyDone, dailyTotal, isSleeping });
+  vozDoDiaRef.current = { gameState, dailyDone, dailyTotal, isSleeping };
+  useEffect(() => {
+    const CHAVE = 'soulmon.petVoiceDay';
+    const tick = () => {
+      if (document.hidden) return;
+      const { gameState: g, dailyDone: done, dailyTotal: total, isSleeping: dormindo } = vozDoDiaRef.current;
+      if (dormindo) return;
+      const agora = new Date();
+      const day = playerDayKey(agora, g.playerDayTz);
+      const state = readJson<PetVoiceDayState | null>(CHAVE, null);
+      const hardDay = Object.values(g.habitRhythms ?? {}).some(r => needsIntervention(r, agora))
+        || (g.maxHealthPoints > 0 && g.healthPoints / g.maxHealthPoints <= 0.25);
+      const r = dayVoice({
+        state, day, hour: agora.getHours(), mood: moodFor(g.moodLog, day), done, total, hardDay,
+        pick: Math.random(), chance: 0.2,
+      });
+      if (!r.kind) return;
+      writeLocal(CHAVE, JSON.stringify(r.state));
+      falar(r.kind);
+    };
+    const primeiro = setTimeout(tick, 8000);
+    const id = setInterval(tick, 600000);
+    return () => { clearTimeout(primeiro); clearInterval(id); };
+  }, [falar]);
 
   const getCompanionMessage = (): string => {
     if (gameState.healthPoints <= 1) {
@@ -3290,7 +3328,7 @@ export default function App() {
     if (!tier) {
       // WP2.13 — não é marco, mas pode ser um dos dias em que o pet comenta.
       // Sem toast e sem som: é só uma fala, e o valor dela é ser só isso.
-      if (habitCheerOf(gameState, activityId, todayKey)) falar('cheer');
+      if (habitCheerOf(gameState, activityId, todayKey)) falar('steady');
       return;
     }
     const text = MILESTONE_TEXT[tier];
@@ -3923,7 +3961,7 @@ export default function App() {
   /** 💠 Fragmentos de Alma que HOJE já rende (prévia da virada): peso feito até o teto + a tarefa bônus concluída. */
   const fragmentosHoje = gaugeContribution(dailyDone, gameState.evolutionStage)
     + bonusTaskGaugeBonus(gameState.bonusTask, gameState.activities, new Date().toDateString());
-  const [doneTag, setDoneTag] = useState<{ id: number; name: string; snapshot: ReturnType<typeof snapshotCompletion> & { tasks?: unknown; completedTasks?: unknown }; xp0: number; bits0: number; frag0: number; gain: PreviewItem[] | null; fragments?: number } | null>(null);
+  const [doneTag, setDoneTag] = useState<{ id: number; name: string; snapshot: ReturnType<typeof snapshotCompletion> & { tasks?: unknown; completedTasks?: unknown; cuidado?: GameState['cuidado'] }; xp0: number; bits0: number; frag0: number; gain: PreviewItem[] | null; fragments?: number } | null>(null);
   const fragmentosHojeRef = useRef(fragmentosHoje);
   fragmentosHojeRef.current = fragmentosHoje;
   const ofereceDesfazer = useCallback((antes: GameState, nomeDoHabito: string, comTarefas = false) => {
@@ -4547,8 +4585,8 @@ export default function App() {
       }
       if (refused === 'already-full') {
         // Copy §5.1: a vida cheia recusa PROTEGENDO o item — a fala é da
-        // criatura ("Tô firme. Guarda essa."), kind `steady` de `petVoice.ts`.
-        falar('steady');
+        // criatura. Dono, 08/12/2026: cheio e item recusado falam o mesmo kind (`full`).
+        falar('full');
         return;
       }
 
@@ -5530,6 +5568,32 @@ export default function App() {
     return () => { off = true; timers.forEach(clearTimeout); };
   }, [driveChaves, demo, hasCompletedOnboarding]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  /* CUIDADO (D-101, `utils/cuidado.ts`): ao registrar o humor e ao abrir o app no dia, se os 5 últimos registros são o pior humor.
+     No máximo 1 modal por dia (`cuidado.dia` gravado ao abrir). */
+  const [cuidadoModal, setCuidadoModal] = useState<null | 'pergunta' | 'orgulho'>(null);
+  useEffect(() => {
+    if (cuidadoModal || demo || !hasCompletedOnboarding) return;
+    const hoje = playerDayKey(new Date(), gameState.playerDayTz);
+    if (!deveAbrirCuidado(gameState.cuidado, gameState.moodLog, hoje, Date.now())) return;
+    setGameState(prev => ({ ...prev, cuidado: marcarCuidadoVisto(prev.cuidado, hoje) }));
+    setCuidadoModal('pergunta');
+  }, [gameState.moodLog, gameState.cuidado, gameState.playerDayTz, cuidadoModal, demo, hasCompletedOnboarding]); // eslint-disable-line react-hooks/exhaustive-deps
+  const specialDesfazerRef = useRef<{ name: string; cuidado: GameState['cuidado'] } | null>(null);
+  const handleToggleSpecial = useCallback((id: string) => {
+    const { task } = concluirSpecial(gameState.cuidado, id as CuidadoKind);
+    if (!task) return;
+    specialDesfazerRef.current = { name: cuidadoNome(task.k), cuidado: gameState.cuidado };
+    setGameState(prev => ({ ...prev, cuidado: concluirSpecial(prev.cuidado, id as CuidadoKind).state }));
+    setCuidadoModal('orgulho');
+  }, [gameState.cuidado]);
+  /* Desfazer da Special: o mesmo toast de 5 s das tarefas comuns (#57), aberto quando a fala de orgulho fecha (antes ela cobriria o toast). */
+  const fecharCuidadoModal = () => {
+    const d = specialDesfazerRef.current;
+    specialDesfazerRef.current = null;
+    if (d) setDoneTag({ id: Date.now(), name: d.name, snapshot: { ...snapshotCompletion(gameState), cuidado: d.cuidado }, xp0: gameState.totalXP ?? 0, bits0: gameState.gamePoints ?? 0, frag0: fragmentosHojeRef.current, gain: null });
+    setCuidadoModal(null);
+  }; // eslint-disable-line react-hooks/exhaustive-deps
+
   // Assinatura cosmética (D10): a vigência fica numa store fora do GameState e SÓ abre a vitrine da assinatura.
   const subscription = useSubscriptionStatus();
   /* Pacote mensal da assinatura: o servidor dá o número do período; o save marca o que já recebeu. */
@@ -6104,6 +6168,7 @@ export default function App() {
     track('purchase', { reason: unlockReasonCode(unlockReason ?? 'task-limit') });
     flushTelemetry();
     syncEntitlement(ent);
+    ritualPendente();
   }, [syncEntitlement]);
   // Depois do toque no "Parabéns, você desbloqueou o item" (D-31): as cerimônias.
   const handleAccountUnlocked = useCallback(() => {
@@ -6123,6 +6188,7 @@ export default function App() {
     revealSprite?: { url: string; formId: string; at: number },
   ) => {
     setUpgradeRitual(false);
+    ritualConcluido();
     const GENERIC_LINES = STARTER_IDS;
     const genericLine = GENERIC_LINES[hashString(String(result.seed)) % GENERIC_LINES.length];
     writeLocal(STORAGE_KEYS.EGG_TYPE, genericLine);
@@ -6498,6 +6564,8 @@ export default function App() {
     const primeiraDoDia = moodFor(gameState.moodLog, today) === null;
     setGameState(prev => ({ ...prev, moodLog: recordMood(prev.moodLog, today, mood) }));
     if (primeiraDoDia) contarMissao('mood-checkins');
+    // Dono, 08/12/2026: o pet reage NA HORA em que a pessoa registra o humor.
+    falar(`mood${mood}`);
   }, [gameState.moodLog, gameState.playerDayTz]);
 
   /**
@@ -7407,9 +7475,16 @@ export default function App() {
   }, [cadernoGuardado]);
   /* ── PLANEJAR O DIA (06/12/2026, `utils/agendaSave.ts`): a grade do dia e o hábito que a abre ─────────────────────────────────────
      As atividades da grade são separadas de hábitos/tarefas (sem check, sem pontos). O hábito "Planejar o dia" abre a grade e conta como
-     feito 1×/dia quando a pessoa confirma ("Plano ok") ou ajusta algo: o gatilho `agenda` do check automático (mesmo pagamento do toque
+     feito 1×/dia quando a pessoa confirma ("Plano ok"; criar/apagar não marca, PD-9): o gatilho `agenda` do check automático (mesmo pagamento do toque
      manual, sem bônus). Adoção padrão UMA vez por conta (`agendaSeeded`): removido, nunca volta; aviso único, remoção em 1 toque. */
   const [agendaOpen, setAgendaOpen] = useState(false);
+  // Widget da Home (08/12/2026): agenda vazia/encerrada abre aqui por `soulmon://planejar-dia` (app fechado ou já aberto).
+  useEffect(() => {
+    const abre = (url?: string) => { if (url?.startsWith(WIDGET_PLAN_DAY_URL)) setAgendaOpen(true); };
+    void CapApp.getLaunchUrl().then(r => abre(r?.url)).catch(() => {});
+    const h = CapApp.addListener('appUrlOpen', e => abre(e.url));
+    return () => { void h.then(x => x.remove()).catch(() => {}); };
+  }, []);
   const handleAgenda = useCallback((f: (a: AgendaState) => AgendaState) => {
     setGameState(prev => ({ ...prev, agenda: f(prev.agenda ?? EMPTY_AGENDA) }));
   }, [setGameState]);
@@ -10016,6 +10091,8 @@ export default function App() {
                   )}
                   <DailyRituals
                     bonusActivityIds={bonusActivityIdsOf(gameState.bonusTask, new Date().toDateString())}
+                    specials={(gameState.cuidado?.tasks ?? []).map(t => ({ id: t.k, name: cuidadoNome(t.k) }))}
+                    onToggleSpecial={handleToggleSpecial}
                     weeklyBonusActivityId={weeklyBonusActivityToday(gameState.weeklyBonus, new Date().toDateString())}
                     tasks={homeTasks}
                     activities={gameState.activities}
@@ -10141,7 +10218,8 @@ export default function App() {
                   equippedBackground: gameState.equippedBackground ?? null,
                   ownedBackgrounds: gameState.ownedBackgrounds ?? [],
                   homeSkins: HOME_SKINS_ATIVAS ? { owned: [...homeSkinsDoJogador(gameState)], equipped: skinDaHome?.id ?? null } : undefined,
-                  onSave: handleSaveHomeDecor,
+                  // D-93: salvar fecha o menu e cai direto na Home.
+                  onSave: (d, b, s) => { handleSaveHomeDecor(d, b, s); goTo('home'); },
                   onOpenShop: () => { setPendingSheet({ area: 'mercado', lot: 'background' }); goTo(areaView('mercado')); },
                 },
                 widgetFrames: widgetFramePicker,
@@ -10369,7 +10447,7 @@ export default function App() {
         <Suspense fallback={null}>
           <VescaPotionOffer language={language} elementId={vescaAtual} elementIds={vescaQueue} key={vescaAtual}
             flasks={gameState.foodInventory[FLASK_KEY] ?? 0} onBuyFlask={handleBuyFlask}
-            onMake={(id) => { if (!canAffordPotion(gameState.essences, id, gameState.foodInventory)) { if (needsFlask(id) && !gameState.foodInventory[FLASK_KEY]) toast(tx('Falta 1 Frasco de Alma (Laboratório > Criar poção).', 'You need 1 Soul Flask (Laboratory > Create potion).')); return false; } setGameState(prev => craftPotion(prev, id)); return true; }}
+            onMake={(id) => { if (!canAffordPotion(gameState.essences, id, gameState.foodInventory)) { return needsFlask(id) && !gameState.foodInventory[FLASK_KEY] ? tx('Falta 1 Frasco de Alma (Laboratório > Criar poção).', 'You need 1 Soul Flask (Laboratory > Create potion).') : tx('Faltam essências ou ingredientes para esta poção.', 'Not enough essences or ingredients for this potion.'); } setGameState(prev => craftPotion(prev, id)); return true; }}
             onDismiss={() => { writeVescaOffered(new Set([...readVescaOffered(), ...vescaQueueRef.current])); setVescaQueue([]); }} />
         </Suspense>
       )}
@@ -10879,6 +10957,19 @@ export default function App() {
           <VescaSurveyDoor language={language} onAutoClose={closeSurveyAuto} />
         </PresentationSlot>
       )}
+      {cuidadoModal && (
+        <CuidadoModal
+          modo={cuidadoModal}
+          nick={userName}
+          petName={soulmonDisplayName(gameState.soulmonMeta) || 'Soulmon'}
+          petArt={displaySprite(spriteVisor, gameState.evolutionStage)?.url ?? getSpriteForStage(gameState.evolutionStage, petLine)}
+          language={language}
+          checkboxMudo={mostraCheckboxMudo(gameState.cuidado)}
+          onCriar={(kinds) => { setGameState(prev => ({ ...prev, cuidado: criarSpecials(prev.cuidado, kinds, Date.now()) })); setCuidadoModal(null); }}
+          onNao={(mudo) => { if (mudo) setGameState(prev => ({ ...prev, cuidado: silenciarCuidado(prev.cuidado, Date.now()) })); setCuidadoModal(null); }}
+          onClose={fecharCuidadoModal}
+        />
+      )}
       {interstitial === 'areaIntro' && areaIntroShown !== null && (
         <PresentationSlot id="areaIntro" onFail={() => presentation.fail('areaIntro')} fallback={null}>
           <AreaIntro area={areaIntroShown} language={language} onFinish={() => setAreaIntroShown(null)} />
@@ -11379,7 +11470,7 @@ export default function App() {
             onUndo={() => {
               const snap = doneTag.snapshot;
               setGameState(prev => {
-                const volta = undoCompletion(prev, snap);
+                const volta = { ...undoCompletion(prev, snap), ...('cuidado' in snap ? { cuidado: snap.cuidado } : {}) };
                 return 'tasks' in snap ? { ...volta, tasks: snap.tasks as GameState['tasks'], completedTasks: snap.completedTasks as GameState['completedTasks'] } : volta;
               });
               setDoneTag(null);

@@ -32,6 +32,10 @@ const plugin = readFileSync(
 const semComentarios = (fonte: string) =>
   fonte.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
 
+/** Cobrança pesada: culpa, ameaça de perda, insistência (frase repetida), promessa exagerada. */
+const COBRANCA_PESADA =
+  /morr(er|endo)|\bdie\b|dying|perder tudo|lose (everything|it all)|abandon|culpa|your fault|(\S+ \S+!) \1|garant|guarantee|nunca mais|never again/i;
+
 describe('o widget não cobra', () => {
   const codigo = semComentarios(renderer);
 
@@ -46,9 +50,17 @@ describe('o widget não cobra', () => {
   it('não trata HP baixo como alarme', () => {
     // O HP representa o cuidado que a pessoa teve consigo mesma; um ⚠️ ali
     // converte culpa (reparável) em vergonha (motiva desinstalar).
-    expect(codigo).not.toMatch(/Cuide de mim/);
-    expect(codigo).not.toMatch(/I need some care/);
     expect(codigo).not.toMatch(/⚠️/);
+    expect(codigo).not.toMatch(COBRANCA_PESADA);
+  });
+
+  it('régua de 08/12/2026: lembrete leve passa, cobrança pesada é barrada', () => {
+    // Dono: "cuide de mim", "tô com fome" passam; culpa, ameaça de perda,
+    // insistência e promessa exagerada não (REGISTRO §D-COBRANCA-LEVE).
+    for (const leve of ['Cuide de mim', 'I need some care', 'Tô com fome', 'Me ajuda?', 'Volta amanhã?'])
+      expect(leve).not.toMatch(COBRANCA_PESADA);
+    for (const pesada of ['Vou morrer sem você', "You'll lose everything", 'Por que você me abandonou?', 'Volta agora! Volta agora!', 'Guaranteed to change your life'])
+      expect(pesada).toMatch(COBRANCA_PESADA);
   });
 
   it('não lê percentual cru nem escudo — as duas chaves vetadas', () => {
@@ -83,10 +95,15 @@ describe('o widget não cobra', () => {
     expect(codigo).not.toMatch(/✨/);
   });
 
-  it('a escada é só EN e sem emoji (13.18, D-F3)', () => {
-    // As frases PT com emoji do fabricante eram o que o widget dizia até 20/09/2026.
-    expect(codigo).not.toMatch(/saudade|Quase lá|Continue assim|Dia perfeito|Um dia de cada vez/);
-    expect(codigo).toMatch(/"Complete day!"/);
+  it('widgets A e D falam com a voz do widget novo: strings.xml (PT+EN), sem placar (dono, 08/12/2026)', () => {
+    // A escada só-EN ("Almost there!", "Keep it up!") e o pool fixo do chat saíram:
+    // todo widget escolhe a frase em `adaptiveLine` (WidgetAdaptive.selectMessage).
+    expect(codigo).not.toMatch(/contextualMessage|CHAT_FIXED_PHRASES|buildChatPhrases/);
+    expect(codigo).not.toMatch(/Almost there|Keep it up|Complete day|saudade|Quase lá|Continue assim/);
+    expect(codigo).toMatch(/R\.id\.widget_message,\s*adaptiveLine\(context\)/);
+    expect(codigo).toMatch(/listOf\(adaptiveLine\(context\), say\(context, R\.array\.widget_say_fine\)\)/);
+    // Nenhuma frase de pet em string literal no renderer: só via strings.xml.
+    expect(codigo).not.toMatch(/setTextViewText\([^)]*"[A-Z][a-z]+ [a-z]/);
   });
 });
 

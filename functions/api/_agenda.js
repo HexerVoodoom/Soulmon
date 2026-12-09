@@ -2,6 +2,7 @@
 export const AGENDA_MAX_ITEMS = 100;
 export const AGENDA_MAX_SKIPS = 200;
 export const AGENDA_MAX_NAME = 80;
+export const AGENDA_MAX_DONE = 200;
 const DAY_END = 1440;
 /** Espelho de LIFE_AREAS (src/types/categories.ts); há teste de paridade. */
 export const AGENDA_CATEGORIES = ['sono', 'corpo', 'mente', 'foco', 'aprendizado', 'relacoes', 'casa', 'financas', 'proposito', 'criatividade'];
@@ -32,13 +33,17 @@ export function normalizeAgenda(raw) {
       items.push({ id: o.id, name, category, start: o.start, end: o.end, repeat: days });
     }
   }
-  const skips = [];
+  return { items, skips: diasDeItem(r.skips, vistos).slice(-AGENDA_MAX_SKIPS), done: diasDeItem(r.done, vistos).slice(-AGENDA_MAX_DONE) };
+}
+
+function diasDeItem(raw, vistos) {
+  const out = [];
   const chaves = new Set();
-  for (const s of Array.isArray(r.skips) ? r.skips : []) {
+  for (const s of Array.isArray(raw) ? raw : []) {
     const o = s ?? {};
     if (typeof o.id !== 'string' || !vistos.has(o.id) || !isDay(o.day) || chaves.has(`${o.id}|${o.day}`)) continue;
     chaves.add(`${o.id}|${o.day}`);
-    skips.push({ id: o.id, day: o.day });
+    out.push({ id: o.id, day: o.day });
   }
-  return { items, skips: skips.slice(-AGENDA_MAX_SKIPS) };
+  return out;
 }

@@ -25,7 +25,8 @@ lugar — copy nova que contradiz copy velha é defeito, não versão.
    `aria-label` de checkbox e no título do push das 22h, para quem tinha escolhido inglês.
 2. **A criatura não usa emoji na fala** (`speak()` remove; `speakRaw()` preserva). Frases
    curtas, sobre o que ela sente ou vê.
-3. **O mundo constata.** Não elogia esforço, não consola, não motiva, não promete. Quando não
+3. **O mundo constata.** Não elogia esforço, não consola, não motiva, não promete demais (promessa
+   pequena e honesta e convite leve passam (regra de 08/12/2026, `docs/REGISTRO-DE-DECISOES.md` §D-COBRANCA-LEVE)). Quando não
    há o que dizer, ele cala — silêncio é frase válida neste universo.
 4. **Nenhuma frase tem a pessoa como sujeito de um verbo de ser**, nem no elogio (L1).
 5. **O ato pode ser nomeado; a pessoa e o mérito, não** (L12). *"Isso fechou um trecho. A

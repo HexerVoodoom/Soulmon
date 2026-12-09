@@ -34,12 +34,13 @@ interface AgendaState {
   skips: { id: string; day: string }[];            // exceção do dia: "hoje não" numa recorrente (teto 200, poda > 14 dias)
   overrides: { id: string; day: string; start: HHMM; end: HHMM }[]; // ajuste só do dia (D-07 "ajusta")
   confirmedDay?: string;            // D-07: último dia que o jogador confirmou o plano
+  done: { id: string; day: string }[];             // check do compromisso POR DIA (dono, 08/12/2026; teto 200; sem pontos; o widget lê)
 }
 ```
 
 - **Fonte da verdade:** `items` + `skips` + `overrides`. **Derivado:** "atividades de hoje" = função pura `agendaDoDia(state, dayKey)` (recorrentes do dia da semana + `once` do dia − skips, aplicando overrides). Nada derivado vai ao save.
 - **Sobreposição (D-04):** não é invariante; a grade apenas empilha em colunas (layout lane por interseção). Nada valida conflito.
-- **D-08 (não é task):** item da agenda não tem `completed`. Não entra em `tasks`/`activities`, não conta na meta do dia, não aparece no `dayPlan` de reafirmação.
+- **D-08 (não é task):** item da agenda não tem `completed` (o check por dia mora em `done`, 08/12/2026). Não entra em `tasks`/`activities`, não conta na meta do dia, não aparece no `dayPlan` de reafirmação.
 - **D-01 (sugerido a todos):** "Planejar o dia" é o *hábito* que dá a recompensa (D-09 = igual a task). Adoção por padrão = semear o hábito no onboarding e, para contas existentes, uma migração única idempotente com marca (`agendaSeeded: true`) — remover o hábito não ressemeia.
 - **Migração:** aditiva. Cliente `sanitizeAgenda(loadedState.agenda)` no hydrate; servidor `functions/api/_agenda.js` espelhando tetos/regex em `save.js` (mesmo bloco do `dayPlan`), com teste de paridade. Precisa entrar no `saveCompat.contract.test.ts`, na exportação de dados e na exclusão da conta. **Ponto de não retorno:** nenhum; remover o campo é só ignorá-lo.
 - **Sensibilidade:** nomes de compromisso são dado pessoal; tratar como o Caderno (fora de IA/telemetria/perfil público). Sugestão: contrato igual a `cadernoSensivel.contract.test.ts`.

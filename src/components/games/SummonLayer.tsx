@@ -7,7 +7,7 @@
  * Custo de rede: 1 PNG por companheiro VISÍVEL, só enquanto está em cena (`loading="lazy"`, `decoding="async"`); sem preload.
  * `prefers-reduced-motion` (e o avanço rápido): entra e sai sem transição.
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { spriteDoCompanheiro } from '../../assets/soulmon/companheiros';
 
@@ -28,6 +28,11 @@ export const SUMMON_ADVANCE = 0.65;
 /** Subida leve (profundidade), SEMPRE para cima: o companheiro do inimigo não desce sobre a barra de HP do jogador. */
 export const SUMMON_LIFT = 0.02;
 const OUT_MS = 200;
+/** D-97: duração do golpe do companheiro (investida ou disparo). */
+export const SUMMON_ATK_MS = 420;
+/** D-97: criaturas que atacam À DISTÂNCIA (magia/projétil); as outras investem corpo a corpo. */
+export const SUMMON_RANGED: ReadonlySet<string> = new Set(['falcao', 'coruja', 'fenix_menor', 'fada', 'anjo_menor', 'espectro', 'olho_vil', 'imp', 'demonio_maior', 'arauto_elfico', 'slime_cristalino', 'sombra_rastejante']);
+export const summonAttackKind = (creature: string | null | undefined): 'melee' | 'ranged' => (creature && SUMMON_RANGED.has(creature) ? 'ranged' : 'melee');
 /** O sprite sai em OUT_MS, mas o clarao de saida dura o dobro: so desmonta depois dele. */
 const UNMOUNT_MS = OUT_MS * 2;
 
@@ -47,7 +52,18 @@ export function summonPlace(from: SpotLike, to: SpotLike): { x: number; y: numbe
 
 function SummonSprite({ summon, from, to, reduced, z }: { summon: StageSummon; from: SpotLike; to: SpotLike; reduced: boolean; z: number }) {
   const src = spriteDoCompanheiro(summon.creature);
-  const present = summon.turns > 0 && !!src;
+  // D-97: cada turno a menos no contador é um golpe do companheiro; o último golpe segura a saída até a animação acabar.
+  const prevTurns = useRef(summon.turns);
+  const [atk, setAtk] = useState(0);
+  useEffect(() => {
+    const before = prevTurns.current;
+    prevTurns.current = summon.turns;
+    if (reduced || summon.turns >= before) return undefined;
+    setAtk((n) => n + 1);
+    const tm = setTimeout(() => setAtk(0), SUMMON_ATK_MS);
+    return () => clearTimeout(tm);
+  }, [summon.turns, reduced]);
+  const present = (summon.turns > 0 || atk > 0) && !!src;
   const [mounted, setMounted] = useState(present);
   const [shown, setShown] = useState(false);
   const [flashKind, setFlashKind] = useState<'in' | 'out' | null>(null);
@@ -80,13 +96,27 @@ function SummonSprite({ summon, from, to, reduced, z }: { summon: StageSummon; f
     background: 'radial-gradient(ellipse at 50% 60%, #fff 0%, rgba(255,255,255,.85) 30%, rgba(255,255,255,0) 70%)',
     animation: `sm-summon-flash ${OUT_MS * 2}ms ease-out both`,
   };
+  const kind = summonAttackKind(summon.creature);
+  const dist = Math.abs(to.x - p.x) - p.size / 2;
+  const shot: CSSProperties = {
+    position: 'absolute', left: p.x - 6, top: p.y - p.size * 0.6 - 6, width: 12, height: 12, borderRadius: '50%', zIndex: z + 1, pointerEvents: 'none',
+    background: 'radial-gradient(circle, #fff 0%, rgba(255,255,255,.7) 45%, rgba(255,255,255,0) 70%)',
+    ['--sm-summon-dx' as string]: `${(p.flip ? -1 : 1) * Math.max(0, dist)}px`, ['--sm-summon-dy' as string]: `${to.y - to.size * 0.5 - (p.y - p.size * 0.6)}px`,
+    animation: `sm-summon-shot ${SUMMON_ATK_MS}ms ease-in both`,
+  } as CSSProperties;
+  const lunge: CSSProperties = atk > 0 && kind === 'melee'
+    ? { ['--sm-summon-dx' as string]: `${Math.max(0, dist) * 0.6}px`, animation: `sm-summon-lunge ${SUMMON_ATK_MS}ms ease-in-out both` } as CSSProperties
+    : atk > 0 ? { animation: `sm-summon-recoil ${SUMMON_ATK_MS}ms ease-out both` } : {};
   return (
     <>
-      <div data-stage-summon={String(summon.side)} data-stage-summon-turns={summon.turns} style={style}>
+      <div data-stage-summon={String(summon.side)} data-stage-summon-turns={summon.turns} data-stage-summon-attack={atk > 0 ? kind : undefined} style={style}>
+        <div key={atk} style={{ width: '100%', height: '100%', ...lunge }}>
         {/* Mesmo "bounce" idle do Soulmon (squash a partir dos pés); o espelho fica no wrapper. */}
         <img src={src} alt="" aria-hidden="true" loading="lazy" decoding="async" draggable={false} className="sm-bs-bounce"
           style={{ display: 'block', width: '100%', height: '100%', objectFit: 'contain', imageRendering: 'pixelated', ['--sm-idle-dur' as string]: summon.side === 'me' ? '1.05s' : '1.25s' } as CSSProperties} />
+        </div>
       </div>
+      {atk > 0 && kind === 'ranged' && <div key={`shot-${atk}`} aria-hidden="true" data-stage-summon-shot style={shot} />}
       {!reduced && flashKind && <div key={flashKind} aria-hidden="true" data-stage-summon-flash={flashKind} style={flash} />}
     </>
   );

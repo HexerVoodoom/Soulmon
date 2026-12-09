@@ -161,8 +161,18 @@ export const HEX_RENAME_COPY = {
     invalid: p('Use only letters, numbers and spaces, no bad words.', 'Use só letras, números e espaço, sem palavrões.'),
     same: p('That is already the current name.', 'Esse já é o nome atual.'),
     bits: p('Not enough Bits yet.', 'Ainda faltam Bits.'),
+    diamonds: p('Not enough Diamonds yet.', 'Ainda faltam diamantes.'),
   },
   readonlyHint: p('Change it at the Hexsmith.', 'Troque na Hexsmith.'),
+  // D-95: nome do Soulmon (1ª troca grátis, depois Diamantes; restaurar grátis). Textos ditados pelo dono.
+  petFree: p('Free', 'Grátis'),
+  petFirstAsk: p('The first change is free; after that it will cost {n} Diamonds.', 'A primeira troca é gratuita; depois disso custará {n} diamantes.'),
+  petPaidAsk: p('Spend {n} Diamonds to change the name?', 'Gastar {n} diamantes para trocar o nome?'),
+  petFreeYes: p('Yes, change', 'Sim, trocar'),
+  restore: p('Restore', 'Restaurar'),
+  restoreAsk: p('This will bring back the original name; it cannot be undone.', 'Essa ação vai voltar ao nome original; ela não tem retorno.'),
+  restoreYes: p('Yes, restore', 'Sim, restaurar'),
+  noDiamonds: p('The server did not find enough Diamonds. Nothing was charged.', 'O servidor não encontrou diamantes suficientes. Nada foi cobrado.'),
 } as const;
 
 /**

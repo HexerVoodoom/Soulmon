@@ -22,8 +22,8 @@ export interface VescaPotionOfferProps {
   elementId: string | null;
   /** Todos os elementos na fila agora (16/11/2026): 2+ = UM pop-up em lista, sem spam. Ausente = só `elementId`. */
   elementIds?: readonly string[];
-  /** `false` = não deu para fazer (sem saldo): a tela de "criada" não aparece. */
-  onMake: (elementId: string) => boolean | void;
+  /** `false` ou texto = não deu para fazer: a tela de "criada" não aparece e o motivo (texto) vai DENTRO do modal (D-46: o toast ficava atrás). */
+  onMake: (elementId: string) => boolean | string | void;
   /** Frascos de Alma no inventário (02/12/2026, dono): mostrados no modal; com 0, destaque e a compra. Ausente = não mostra. */
   flasks?: number;
   onBuyFlask?: () => Promise<unknown>;
@@ -34,6 +34,8 @@ export function VescaPotionOffer({ language, elementId, elementIds, onMake, flas
   const isPt = language === 'pt-BR';
   const [made, setMade] = useState<string | null>(null);
   const [feitas, setFeitas] = useState<readonly string[]>([]);
+  const [erro, setErro] = useState<string | null>(null);
+  const fazer = (id: string) => { const r = onMake(id); if (r === false || typeof r === 'string') setErro(typeof r === 'string' ? r : tx('Não deu para fazer a poção agora.', 'Could not brew the potion now.')); else { setErro(null); setMade(id); } };
   if (!elementId) return null;
   const lista = (elementIds && elementIds.length > 1 ? elementIds : [elementId]).filter(i => !feitas.includes(i));
   if (!made && elementIds && elementIds.length > 1 && lista.length === 0) { onDismiss(); return null; }
@@ -50,7 +52,7 @@ export function VescaPotionOffer({ language, elementId, elementIds, onMake, flas
       footer={(
         // D-46 (dono, 08/12/2026): empilhados e centrados, CTA em cima (regra D-87, `.sm2-acoes`).
         <div className="sm2-acoes">
-          {!grupo && <button type="button" data-vesca-make style={sm2Button('primary')} onClick={() => { if (onMake(elementId) !== false) setMade(elementId); }}>
+          {!grupo && <button type="button" data-vesca-make style={sm2Button('primary')} onClick={() => fazer(elementId)}>
             {tx('Fazer a poção', 'Make the potion')}
           </button>}
           <button type="button" data-vesca-later style={sm2Button('quiet')} onClick={close}>{tx('Depois', 'Later')}</button>
@@ -64,7 +66,7 @@ export function VescaPotionOffer({ language, elementId, elementIds, onMake, flas
               {lista.map(id => (
                 <li key={id} data-vesca-item={id} style={{ display: 'flex', alignItems: 'center', gap: 10, minHeight: 44 }}>
                   <Icon id={id} size={24} /><span style={{ ...sm2Text, flex: 1, textAlign: 'left' }}>{elName(id, isPt)}</span>
-                  <button type="button" data-vesca-make={id} style={sm2Button('primary')} onClick={() => { if (onMake(id) !== false) setMade(id); }}>{tx('Fazer a poção', 'Make the potion')}</button>
+                  <button type="button" data-vesca-make={id} style={sm2Button('primary')} onClick={() => fazer(id)}>{tx('Fazer a poção', 'Make the potion')}</button>
                 </li>
               ))}
             </ul>
@@ -73,6 +75,7 @@ export function VescaPotionOffer({ language, elementId, elementIds, onMake, flas
         {!grupo && (potionArt(elementId) ? <img src={potionArt(elementId)} alt="" aria-hidden="true" width={64} height={64} draggable={false} data-vesca-potion-art /> : <Icon id={elementId} size={32} />)}
         {!grupo && <p style={sm2Text}>{isPt ? `Você já juntou ${limiar} essências de ${el}. Quer que eu faça a poção agora?` : `You have gathered ${limiar} ${el} essences. Shall I brew the potion now?`}</p>}
         {!grupo && <p style={sm2Hint}>{isPt ? `Gasta ${limiar} essências e 1 Frasco de Alma (Laboratório > Criar poção). Se preferir, faça depois.` : `Costs ${limiar} essences and 1 Soul Flask (Laboratory > Create potion). You can also do it later.`}</p>}
+        {erro && <p role="alert" data-vesca-erro style={{ ...sm2Text, color: 'var(--sm2-danger-ink)', fontWeight: 600, margin: 0 }}>{erro}</p>}
         {flasks !== undefined && (
           <div data-vesca-flasks={flasks} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, flexWrap: 'wrap', ...sm2Text, ...(flasks === 0 ? { color: 'var(--sm2-danger-ink)', fontWeight: 600 } : null) }}>
             <img src={ITEM_ART[FLASK_KEY]} alt="" aria-hidden="true" width={28} height={28} draggable={false} />

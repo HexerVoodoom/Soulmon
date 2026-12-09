@@ -272,7 +272,7 @@ describe('Cambista (30/10/2026): abas Bits, Essências e Outros', () => {
     const qty = q(dlg, '[data-essence-qty]') as HTMLInputElement;
     fireEvent.change(qty, { target: { value: '1000' } });
     expect(qty.getAttribute('aria-valuenow')).toBe('1000');
-    expect(q(dlg, '[data-essence-total]').textContent).toBe('7600 Diamonds');
+    expect(q(dlg, '[data-essence-total]').textContent).toBe('7,600 Diamonds');
   });
 
   it('Essências: o máximo respeita o saldo e o teto de estoque; + desabilita no limite', () => {

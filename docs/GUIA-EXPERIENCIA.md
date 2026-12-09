@@ -452,10 +452,12 @@ fica listada na seção H.
 - **Tom sempre Finch, nunca Duolingo-guilt.** O "Você abandonou o Duo 😢"
   funciona lá por ser meme; aqui quebraria a essência.
 - **Auditar a copy dos pushes contra a régua** (relatório 01, lição 15): toda
-  notificação é o PET falando algo que ajuda, nunca o app cobrando.
+  notificação é o PET falando algo que ajuda, nunca o app cobrando com peso
+  (lembrete leve como "Tô com fome" passa desde 08/12/2026, REGISTRO §D-COBRANCA-LEVE).
 - **Win-back tem fim**: D5–D7 ("guardou uma surpresa" — e **entregar** de
   verdade), D14 ("sem cobrança: ele está bem e sente saudade") e depois disso
-  **silêncio**.
+  **silêncio**. Desde 08/12/2026 as duas podem ser convite leve ("Volta amanhã?");
+  insistência, terceira mensagem, culpa e ameaça de perda continuam fora.
 - **Com <~1.000 usuários ativos, A/B é fantasia** (relatório 07, §7). Sequência
   certa: telemetria → 5 entrevistas moderadas + pós-churn → fake doors → A/B só
   acima de 2–3k por braço.
@@ -531,8 +533,9 @@ fica listada na seção H.
 16. **Nunca conteúdo aleatório vendido**; se um dia houver, publicar as
     probabilidades (Princípio 2).
 17. **Nunca notificação de culpa ou medo** ("ele está morrendo sem você"), nunca
-    a voz do pet usada para cobrar, nunca estado negativo no widget (no máximo
-    "com saudade").
+    a voz do pet usada para cobrar com peso, nunca estado negativo no widget.
+    Lembrete leve na voz do pet ("cuide de mim", "tô com fome") é permitido desde
+    08/12/2026; culpa, insistência e ameaça de perda não.
 18. **Nunca escassez artificial com janela de horas** — janela de DIAS ou nada.
 19. **Nunca segundo pet simultâneo.** Coleção é de formas vividas e sonhos.
 20. **Nunca mostrar contagem de dias NÃO perfeitos** — perfeccionistas e pessoas

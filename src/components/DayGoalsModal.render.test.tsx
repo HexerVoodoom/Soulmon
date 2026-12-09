@@ -94,10 +94,10 @@ describe('DayGoalsModal em modo "Hoje" (fuse)', () => {
 
   it('é UM modal "Hoje" (metas + foco), com "Hoje não, obrigado" sempre visível', () => {
     renderWithCss(<DayGoalsModal candidates={TAREFAS} language="pt-BR" fuse={fuse()} onConfirm={vi.fn()} onClose={vi.fn()} />);
-    expect(screen.getByRole('dialog', { name: 'Hoje' })).toBeTruthy();
+    expect(screen.getByRole('dialog', { name: 'Meu compromisso de hoje' })).toBeTruthy();
     expect(screen.getAllByRole('dialog')).toHaveLength(1);
     expect(screen.getByRole('button', { name: 'Hoje não, obrigado' })).toBeTruthy();
-    expect(document.body.textContent).toMatch(/viram seu foco \(até 3\)/);
+    expect(document.body.textContent).not.toMatch(/viram seu foco/);
   });
 
   it('confirmar devolve as metas marcadas E o foco: só TAREFAS, ontem primeiro, no máximo 3; hábito nunca entra no foco', () => {
@@ -156,7 +156,7 @@ describe('DayGoalsModal em modo "Hoje" (fuse)', () => {
     const onClose = vi.fn();
     const onConfirm = vi.fn();
     renderWithCss(<DayGoalsModal candidates={TAREFAS} language="en-US" fuse={fuse()} onConfirm={onConfirm} onClose={onClose} />);
-    expect(screen.getByRole('dialog', { name: 'Today' })).toBeTruthy();
+    expect(screen.getByRole('dialog', { name: 'My commitment today' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Not today, thanks' }));
     expect(onClose).toHaveBeenCalled();
     expect(onConfirm).not.toHaveBeenCalled();

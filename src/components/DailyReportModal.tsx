@@ -228,7 +228,7 @@ export function DailyReportModal({ report, adventure, adventureIsNew = false, st
      RECOLHE, nunca "volta"/"regride" (§17 #11). O ramo `welcome` continua com
      a família do `welcomeBack.ts`, por decisão 3 do dono (faixas mantidas). */
   const headline = welcome
-    ? tx('Que saudade!', 'I missed you!')
+    ? tx('Que bom te ver!', 'Good to see you!')
     : report.degenerated
       ? tx('Ele recolheu para uma forma que se sustenta com menos.', 'The pattern drew back into a form that holds with less.')
       : report.wasPerfect

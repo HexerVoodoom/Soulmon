@@ -43,6 +43,8 @@ describe('bandeja', () => {
     expect(document.querySelector('[data-mark-apply="frog"][aria-label="Marcar como sapo: Reunião"]')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Marcar como sapo: Pagar conta' }));
     expect(document.querySelector('[data-mark-on="frog"]')).toBeTruthy();
+    // D-39: 2x o ícone antigo (20 → 40), dentro do alvo de 44px, sem cortar
+    expect(document.querySelector('[data-mark-on="frog"] [data-mark-icon]')!.getAttribute('width')).toBe('40');
     expect(screen.getByText('1/1')).toBeTruthy();
     ok();
     expect(onConfirm.mock.calls[0][2]).toEqual({ frogId: 't1' });

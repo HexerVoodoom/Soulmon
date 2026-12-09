@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { applyEssences, applyEssencesAway, essenceDropOfFoe, essenceName, essenceQtyOfBoss, essenceQtyOfStage, sanitizeEssences, ESSENCE_AWAY_DAILY_CAP } from './essences';
+import { applyEssences, applyEssencesAway, essenceDropOfFoe, essenceName, essenceOnePerDefeated, essenceQtyOfBoss, essenceQtyOfStage, sanitizeEssences, ESSENCE_AWAY_DAILY_CAP } from './essences';
 import { applyEnemyDefeated } from './dungeonKill';
 import { ENEMY_ROSTER } from './enemyRoster';
 import { ALL_ELEMENT_IDS } from './elementDex';
@@ -57,4 +57,12 @@ describe('essências dos elementos', () => {
     expect(applyEssences<{ essences?: Record<string, number> }>({}, [{ id: 'juizo_final', qty: 9 }]).essences).toEqual({ juizo_final: 9 });
     expect(ALL_ELEMENT_IDS).not.toContain('juizo_final');
   });
+});
+
+describe('essenceOnePerDefeated (D-90)', () => {
+  const drop = () => [{ id: 'fogo', qty: 3 }, { id: 'neutro', qty: 3 }];
+  it('nenhum derrotado: 0', () => { expect(essenceOnePerDefeated([{ hp: 5 }, { hp: 1 }], drop)).toEqual([]); });
+  it('parcial: 1 por derrotado', () => { expect(essenceOnePerDefeated([{ hp: 0 }, { hp: 4 }, { hp: -1 }, { hp: 2 }], drop)).toEqual([{ id: 'fogo', qty: 1 }, { id: 'fogo', qty: 1 }]); });
+  it('todos: 4 inimigos dão 4', () => { expect(essenceOnePerDefeated([0, 0, 0, 0].map(hp => ({ hp })), drop).reduce((s, d) => s + d.qty, 0)).toBe(4); });
+  it('sem drop do inimigo: nada', () => { expect(essenceOnePerDefeated([{ hp: 0 }], () => [])).toEqual([]); });
 });

@@ -7,7 +7,7 @@ vi.mock('../../assets/soulmon/companheiros', () => ({
   spriteDoCompanheiro: (id: string | null | undefined) => (id === 'lobo' ? 'lobo-teste.png' : undefined),
 }));
 
-import { SummonLayer, summonPlace, summonsDoGrupo, SUMMON_SIZE } from './SummonLayer';
+import { SummonLayer, summonPlace, summonsDoGrupo, summonAttackKind, SUMMON_SIZE, SUMMON_ATK_MS } from './SummonLayer';
 import { BattleStage, type StageFighter } from './BattleStage';
 
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
@@ -70,5 +70,26 @@ describe('render', () => {
     const com = render(<BattleStage {...base} me={eu} foes={[rival]} summon={[{ side: 'me', creature: 'lobo', turns: 3 }]} />);
     await act(async () => {});
     expect(com.container.querySelector('[data-stage-summon="me"]')).not.toBeNull();
+  });
+});
+
+describe('D-97: golpe do companheiro', () => {
+  it('corpo a corpo ou a distancia pela criatura', () => {
+    expect(summonAttackKind('lobo')).toBe('melee');
+    expect(summonAttackKind('fada')).toBe('ranged');
+    expect(summonAttackKind(null)).toBe('melee');
+  });
+  it('cada turno a menos anima o golpe; o ultimo segura a saida ate o golpe acabar', () => {
+    vi.useFakeTimers();
+    const { container, rerender } = render(<SummonLayer summons={[{ side: 'me', creature: 'lobo', turns: 2 }]} me={me} foes={foes} reduced={false} />);
+    expect(container.querySelector('[data-stage-summon-attack]')).toBeNull();
+    rerender(<SummonLayer summons={[{ side: 'me', creature: 'lobo', turns: 1 }]} me={me} foes={foes} reduced={false} />);
+    expect(container.querySelector('[data-stage-summon-attack="melee"]')).not.toBeNull();
+    rerender(<SummonLayer summons={[{ side: 'me', creature: 'lobo', turns: 0 }]} me={me} foes={foes} reduced={false} />);
+    expect(container.querySelector('[data-stage-summon="me"]')).not.toBeNull();
+    act(() => { vi.advanceTimersByTime(SUMMON_ATK_MS + 10); });
+    act(() => { vi.advanceTimersByTime(1000); });
+    expect(container.querySelector('[data-stage-summon="me"]')).toBeNull();
+    vi.useRealTimers();
   });
 });

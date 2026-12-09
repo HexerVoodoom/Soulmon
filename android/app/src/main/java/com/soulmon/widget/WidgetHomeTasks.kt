@@ -17,7 +17,7 @@ object WidgetHomeTasks {
     const val KIND_TASK = "task"
     const val KIND_HABIT = "habit"
 
-    data class Item(val id: String, val name: String, val done: Boolean, val kind: String = KIND_TASK, val lock: Boolean = false) {
+    data class Item(val id: String, val name: String, val done: Boolean, val kind: String = KIND_TASK, val lock: Boolean = false, val habitSection: Boolean = false, val steps: String = "") {
         /** Tarefa e hábito podem ter o mesmo id: a chave é tipo + id. */
         val key get() = "$kind:$id"
         /** O check grava algo na fila: aberto e sem etapas. */
@@ -47,11 +47,18 @@ object WidgetHomeTasks {
                 val arr = JSONArray(json)
                 (0 until arr.length()).mapNotNull { i ->
                     val o = arr.optJSONObject(i) ?: return@mapNotNull null
-                    Item(o.optString("id", ""), o.optString("name", ""), o.optBoolean("done", false), o.optString("kind", KIND_TASK), o.optBoolean("lock", false))
+                    Item(o.optString("id", ""), o.optString("name", ""), o.optBoolean("done", false), o.optString("kind", KIND_TASK), o.optBoolean("lock", false), o.optString("section", "") == "habits", stepsOf(o.optJSONArray("steps")))
                 }
             } catch (e: Exception) {
                 emptyList()
             }
+        }
+
+        /** `[feitas, total]` do app vira "1/3" (o que a caixa mostra); forma errada = vazio. */
+        private fun stepsOf(a: JSONArray?): String {
+            if (a == null || a.length() != 2) return ""
+            val d = a.optInt(0, -1); val t = a.optInt(1, -1)
+            return if (t in 1..99 && d in 0..t) "$d/$t" else ""
         }
 
         fun toJson(items: List<Item>): String {
@@ -59,6 +66,8 @@ object WidgetHomeTasks {
             for (it in items) {
                 val o = JSONObject().put("id", it.id).put("name", it.name).put("done", it.done).put("kind", it.kind)
                 if (it.lock) o.put("lock", true)
+                if (it.habitSection) o.put("section", "habits")
+                if (it.steps.isNotEmpty()) it.steps.split("/").let { p -> o.put("steps", JSONArray().put(p[0].toInt()).put(p[1].toInt())) }
                 arr.put(o)
             }
             return arr.toString()

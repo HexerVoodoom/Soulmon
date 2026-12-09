@@ -60,10 +60,8 @@ export function StepsInviteModal({ language, initialGoal = DEFAULT_STEP_GOAL, on
 
       <p style={{ ...sm2Hint, margin: 0 }}>{copy.privacy}</p>
 
-      <div className="sm2-conta-two">
-        <button type="button" data-steps-invite="decline" disabled={busy} onClick={onDecline} style={sm2Button('outline')}>
-          {copy.decline}
-        </button>
+      {/* D-42 (dono, 08/12/2026): empilhados como no resto do app (regra D-87, `.sm2-acoes`), CTA em cima. */}
+      <div className="sm2-acoes">
         <button
           type="button"
           data-steps-invite="accept"
@@ -72,6 +70,9 @@ export function StepsInviteModal({ language, initialGoal = DEFAULT_STEP_GOAL, on
           style={sm2Button('primary')}
         >
           {copy.accept}
+        </button>
+        <button type="button" data-steps-invite="decline" disabled={busy} onClick={onDecline} style={sm2Button('outline')}>
+          {copy.decline}
         </button>
       </div>
     </RitualDialog>

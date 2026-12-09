@@ -326,7 +326,7 @@ export function tirednessMessage(level: TirednessLevel, language: string): strin
     case 'tired':
       return pt ? 'Que dia cheio, hein? A gente descansa junto.' : 'Busy day, huh? Let us rest together.';
     default:
-      return pt ? 'To do jeitinho de sempre, pertinho de voce.' : 'Same as always, right here with you.';
+      return pt ? 'Tô do jeitinho de sempre, pertinho de você.' : 'Same as always, right here with you.';
   }
 }
 
@@ -389,8 +389,8 @@ export function needsAttention(state: PetNeedsState, now: Date): PetWish[] {
   if (stock > 0 && hungerAt(state.hunger, now.getTime()) < HUNGER_FED_MIN) {
     return [{
       kind: 'feed',
-      en: 'I am a little hungry, if you feel like it.',
-      pt: 'To com uma fominha, se voce quiser.',
+      en: "I'm a little hungry, if you feel like it.",
+      pt: 'Tô com uma fominha, se você quiser.',
     }];
   }
 

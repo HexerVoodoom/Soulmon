@@ -325,9 +325,11 @@ export function Chip({
  * TABS/nav, não do segmento.
  */
 export function Segment({
-  selected, onSelect, label, hint, ariaLabel, tonal = false, onPreview,
+  selected, onSelect, label, hint, ariaLabel, tonal = false, onPreview, alvo,
 }: {
   selected: boolean;
+  /** Vira `data-segment` (alvo de tutorial, ex.: D-92 da Ambra). */
+  alvo?: string;
   onSelect: () => void;
   label: ReactNode;
   hint?: string;
@@ -346,6 +348,7 @@ export function Segment({
       role="radio"
       aria-checked={selected}
       aria-label={ariaLabel}
+      data-segment={alvo}
       onClick={onSelect}
       onPointerEnter={onPreview}
       onFocus={onPreview}
@@ -421,12 +424,14 @@ export function CheckRow({
  * Foco preso, Escape fecha e o foco volta para quem abriu (`useDialogA11y`).
  */
 export function ModalSheet({
-  open, title, onClose, language, children, footer, maxWidth = 480, closeSide = 'start', onBack, info, dismissOnBackdrop, placement = 'bottom', sobreTelas = false, zIndex = 120, titulo = 'inline', fundo, moldura, titleNode, fundoVazio, npcArt,
+  open, title, onClose, language, children, footer, maxWidth = 480, closeSide = 'start', onBack, info, dismissOnBackdrop, placement = 'bottom', sobreTelas = false, zIndex = 120, titulo = 'inline', fundo, moldura, titleNode, fundoVazio, npcArt, fixedTop,
 }: {
   /** 24/11/2026 (dono): só na folha de BAIXO com moldura. `'dono'` = a moldura final (`.sm2-moldura-modal--dono`, arte `moldura/npc-*`): placa teal, ✕ CENTRADO no medalhão esquerdo, (i) no ornamento direito. O padrão não muda. */
   moldura?: 'dono';
   /** 24/11/2026 (dono): fundo VAZIO (turquesa escuro liso, sem pedra/runas/lote) nas folhas/popups com moldura. Classe `sm2-moldura-modal--vazio`. */
   fundoVazio?: boolean;
+  /** Faixa FIXA entre o título e a área rolável (ex.: peças arrastáveis que não podem sair da tela); só o `children` rola. */
+  fixedTop?: ReactNode;
   /** Conteúdo rico do título inline (ex.: nome + clã); `title` segue como texto simples. */
   titleNode?: ReactNode;
   /** 24/11/2026: só no popup central com moldura. URL de UM tile só, grande (cover, sem repetir), em opacidade baixa atrás do conteúdo. */
@@ -538,7 +543,8 @@ export function ModalSheet({
             : framed
               ? { width: '100%', maxWidth, maxHeight: centered ? '88dvh' : '92vh', ...(centered ? { minHeight: 'min(calc(var(--u, 1vw) * 70), 80dvh)' } : null), boxShadow: SM2_SHADOW_SHEET }
               : { width: '100%', maxWidth, maxHeight: centered ? '88dvh' : '92vh', backgroundColor: 'var(--sm2-surface)', borderRadius: centered ? 20 : '20px 20px 0 0', boxShadow: SM2_SHADOW_SHEET }),
-          display: 'flex', flexDirection: 'column', overflow: 'hidden',
+          // F3 (hi-fi Planejar o dia): contexto de empilhamento próprio; sem ele o `::before` z 1 do check da Home atravessava a folha.
+          display: 'flex', flexDirection: 'column', overflow: 'hidden', isolation: 'isolate',
           // REGRA DE MODAL DE NPC (01/12/2026, dono): NPC visível acima, painel em ~metade da tela, o conteúdo rola dentro.
           ...(npcArt ? { flexShrink: 0, maxHeight: '55dvh' } : null),
         }}
@@ -609,13 +615,18 @@ export function ModalSheet({
             inalcançável exatamente no controle que conclui a tarefa.
             Vale nos dois casos: com rodapé, ele carrega a folga; sem rodapé,
             ela vai para o fim do conteúdo rolável. */}
+        {fixedTop && (
+          <div data-modal-fixed-top style={{ flexShrink: 0, padding: framed && centered ? 'calc(var(--sm2-moldura-pad-t) + 8px) calc(var(--sm2-moldura-pad-x) + 4px) 0' : '4px 18px 0' }}>
+            {fixedTop}
+          </div>
+        )}
         <div
           style={{
             overflowY: 'auto', ...(framed ? { flex: 1, minHeight: 0 } : null),
             /* Moldura dono (folha de baixo): a rolagem COMEÇA abaixo da placa de título (`--sm2-moldura-pad-t`, como o `AreaSheet`), então o 1º campo
                nunca fica atrás dela, nem rolando nem com o teclado aberto; o `padding-top` é só o respiro. */
             ...(donoSheet ? { marginTop: 'var(--sm2-moldura-pad-t)' } : null),
-            padding: framed && centered
+            padding: fixedTop ? (framed && centered ? '14px calc(var(--sm2-moldura-pad-x) + 4px) 20px' : '14px 18px 18px') : framed && centered
               /* Popup central com moldura: o respiro vem dos tokens da moldura (texto não encosta na placa nem nas bordas). */
               ? 'calc(var(--sm2-moldura-pad-t) + 8px) calc(var(--sm2-moldura-pad-x) + 4px) 20px'
               : footer

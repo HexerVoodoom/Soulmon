@@ -41,7 +41,6 @@ object WidgetRenderer {
         val currentStage = prefs.getString("current_stage", "rookie") ?: "rookie"
         val completedTasks = prefs.getInt("completed_tasks", 0)
         val totalTasks = prefs.getInt("total_tasks", 0)
-        val hp = prefs.getInt("hp", 100)
         val eggType = prefs.getString("egg_type", "") ?: ""
         val branchType = prefs.getString("branch_type", "data") ?: "data"
         val vertical = layoutId == R.layout.widget_soulmon_vertical
@@ -54,10 +53,10 @@ object WidgetRenderer {
         if (vertical) {
             views.setTextViewText(
                 R.id.widget_stage,
-                if (counter != null) "${stageLabel(currentStage)} · $counter" else stageLabel(currentStage),
+                if (counter != null) "${stageLabel(context, currentStage)} · $counter" else stageLabel(context, currentStage),
             )
         } else {
-            views.setTextViewText(R.id.widget_stage, stageLabel(currentStage))
+            views.setTextViewText(R.id.widget_stage, stageLabel(context, currentStage))
             if (counter != null) {
                 views.setViewVisibility(R.id.widget_tasks, View.VISIBLE)
                 views.setTextViewText(R.id.widget_tasks, counter)
@@ -78,13 +77,7 @@ object WidgetRenderer {
             }
             views.setTextViewText(
                 R.id.widget_message,
-                contextualMessage(
-                    completedTasks,
-                    totalTasks,
-                    hp,
-                    prefs.getBoolean("needs_intervention", false),
-                    if (prefs.contains("habit_steady")) prefs.getBoolean("habit_steady", false) else null,
-                ),
+                adaptiveLine(context),
             )
         }
         attachClick(context, views)
@@ -100,8 +93,19 @@ object WidgetRenderer {
     private fun taskCounter(completed: Int, total: Int): String? =
         if (total > 0 && completed > 0) "$completed/$total" else null
 
-    // Pet-only widget: just the sprite (+ needs-cleaning indicator).
-    fun renderPet(context: Context, mgr: AppWidgetManager, appWidgetId: Int, layoutId: Int) {
+    /**
+     * Pet-only widget (D-99): just the sprite (+ needs-cleaning indicator), from 1x1 to the whole screen.
+     * The ImageViews fill the widget (fitEnd), so the creature grows with it; the bitmap stays at 256 px
+     * (the art is 384) to keep the RemoteViews small. Idle = the 2-frame flipper, the 2nd frame sunk
+     * by 1/24 of the widget height so the breathing is visible at any size.
+     */
+    fun renderPet(
+        context: Context,
+        mgr: AppWidgetManager,
+        appWidgetId: Int,
+        layoutId: Int,
+        options: Bundle = mgr.getAppWidgetOptions(appWidgetId),
+    ) {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         val currentStage = prefs.getString("current_stage", "rookie") ?: "rookie"
         val eggType = prefs.getString("egg_type", "") ?: ""
@@ -109,7 +113,10 @@ object WidgetRenderer {
         val hasPoop = prefs.getBoolean("has_poop", false)
 
         val views = RemoteViews(context.packageName, layoutId)
-        setSprite(context, views, resolveSprite(context, currentStage, eggType, branchType), 32)
+        setSprite(context, views, resolveSprite(context, currentStage, eggType, branchType), 96, 256)
+        val hDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT).takeIf { it > 0 } ?: 40
+        val bobPx = (maxOf(2, hDp / 24) * context.resources.displayMetrics.density).toInt()
+        views.setViewPadding(R.id.widget_sprite_2, 0, bobPx, 0, 0)
         views.setViewVisibility(R.id.widget_poop, if (hasPoop) View.VISIBLE else View.GONE)
         attachClick(context, views)
         mgr.updateAppWidget(appWidgetId, views)
@@ -128,8 +135,8 @@ object WidgetRenderer {
      * folgado no teto do RemoteViews. Se a decodificação falhar (memória), cai no
      * recurso — o widget nunca fica sem criatura.
      */
-    private fun setSprite(context: Context, views: RemoteViews, spriteId: Int, sizeDp: Int) {
-        val bmp = spriteBitmap(context, spriteId, sizeDp)
+    private fun setSprite(context: Context, views: RemoteViews, spriteId: Int, sizeDp: Int, maxPx: Int = Int.MAX_VALUE) {
+        val bmp = spriteBitmap(context, spriteId, sizeDp, maxPx)
         if (bmp != null) {
             views.setImageViewBitmap(R.id.widget_sprite, bmp)
             views.setImageViewBitmap(R.id.widget_sprite_2, bmp)
@@ -158,28 +165,6 @@ object WidgetRenderer {
         R.id.widget_phrase_4, R.id.widget_phrase_5
     )
 
-    /* ⚰️ "Don't forget about me today!" SAIU (PRINCÍPIOS §12, veto registrado no
-       STATUS): é a frase de culpa por excelência — o pet cobrando presença. Teto do pool
-       ~22 caracteres (§30 (c), copy com o `redator-ux`); o `ellipsize` do layout é só a rede. */
-    /* 22/09/2026 (QA rodada 2, `02-narrativa` §3): "You're my favorite partner!"
-       SAIU — L1 (pessoa como sujeito de "ser", no elogio) e `partner` é o termo
-       da franquia para o humano (bíblia §12 ⚠️). "Let's tackle our tasks
-       together?" (L2, criatura falando de tarefas como interface), "Together
-       we're stronger!" (slogan; "stronger" contradiz §5.8 — muda o corpo, não a
-       força), "I'm rooting for you!" (§13: não motiva) e "Ready to evolve
-       today?" (cutucada; o widget não sabe se a barra está cheia) saíram junto. */
-    private val CHAT_FIXED_PHRASES = listOf(
-        "Glad you're back!",
-        "Want company?",
-        "Same road, you and me.",
-        // "I missed you!" saiu em 22/09/2026 (QA rodada 1 §4.2, L11): a criatura
-        // nunca sente por causa da ausência da pessoa. Reação ao AGORA, não ao tempo.
-        "Here when you are.",
-        "You can always count on me!",
-        "Good to see you!",
-        "Side by side."
-    )
-
     // Widget D (chat, 180×40): criatura a 32 + nome + frases girando.
     fun renderChat(context: Context, mgr: AppWidgetManager, appWidgetId: Int, layoutId: Int) {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -187,46 +172,20 @@ object WidgetRenderer {
         val currentStage = prefs.getString("current_stage", "rookie") ?: "rookie"
         val eggType = prefs.getString("egg_type", "") ?: ""
         val branchType = prefs.getString("branch_type", "data") ?: "data"
-        val completed = prefs.getInt("completed_tasks", 0)
-        val total = prefs.getInt("total_tasks", 0)
-        val hp = prefs.getInt("hp", 100)
 
         val views = RemoteViews(context.packageName, layoutId)
         setSprite(context, views, resolveSprite(context, currentStage, eggType, branchType), 32)
         views.setTextViewText(R.id.widget_pet_name, petName)
         // Sem linha de contador no D (180×40 cabe duas linhas, não três — F1/V6, §30 (b)).
 
-        val phrases = buildChatPhrases(currentStage, completed, total, hp)
+        // Same voice as the new widgets (owner, 08/12/2026): the situational line, then the support line.
+        val phrases = listOf(adaptiveLine(context), say(context, R.array.widget_say_fine))
         for (i in CHAT_PHRASE_SLOTS.indices) {
             views.setTextViewText(CHAT_PHRASE_SLOTS[i], phrases[i % phrases.size])
         }
 
         attachClick(context, views)
         mgr.updateAppWidget(appWidgetId, views)
-    }
-
-    private fun buildChatPhrases(stage: String, completed: Int, total: Int, hp: Int): List<String> {
-        // Mesma régua da `contextualMessage`: o pet fala com a pessoa, não lê
-        // o placar dela. "N task(s) left, let's go!" saiu na auditoria de
-        // 06/09/2026 — contar o que falta, na tela inicial, é cobrança.
-        val contextual = mutableListOf<String>()
-        // HP baixo: "I miss you..." saiu em 22/09/2026 (L11 + L6 — ligava saudade ao
-        // placar de HP). "Quiet day. Me too." saiu no mesmo dia (QA R2): a frase
-        // era o exemplo permitido da L11, mas o GATILHO é HP baixo — o placar do
-        // dia em que a meta não foi cumprida — e ali vira atribuição ("quiet day"
-        // afirma como foi o dia da pessoa). A criatura fala de si (§13).
-        if (hp <= 20) contextual.add("Resting close to the ground today.")
-        // (o ramo "digiegg" saiu junto com os nomes da Bandai: a árvore nasce
-        //  em rookie desde `types/progression.ts`, não existe estágio de ovo)
-        when {
-            total == 0 -> contextual.add("Let's add a task?")
-            // "We crushed it today! ✨" saiu (D-F3 sem emoji; L12 nomeia o ato, não elogia a pessoa).
-            completed >= total -> contextual.add("That closed a stretch.")
-            else -> contextual.add("Whenever you're ready, I'm here.")
-        }
-        val result = (contextual + CHAT_FIXED_PHRASES.shuffled()).toMutableList()
-        while (result.size < CHAT_PHRASE_SLOTS.size) result.add(CHAT_FIXED_PHRASES.random())
-        return result.take(CHAT_PHRASE_SLOTS.size)
     }
 
     private val SCREEN_HEART_IDS = intArrayOf(
@@ -354,6 +313,22 @@ object WidgetRenderer {
         return views
     }
 
+    /** One line from the game's own pool for this situation (owner, 08/12/2026: widget and game speak alike). */
+    private fun say(context: Context, arrayId: Int): String {
+        // Personalidade (dono, 08/12/2026): as listas que o app mandou (`voice_json`); sem elas, o padrão do strings.xml.
+        val key = when (arrayId) {
+            R.array.widget_say_hungry -> "hungry"
+            R.array.widget_say_dirty -> "dirty"
+            R.array.widget_say_task -> "done"
+            R.array.widget_say_pending -> "pending"
+            else -> "default"
+        }
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val lang = if (java.util.Locale.getDefault().language == "pt") "pt" else "en"
+        val own = WidgetVoice.lines(prefs.getString("voice_json", null), lang, key)
+        return if (own.isNotEmpty()) own.random() else context.resources.getStringArray(arrayId).random()
+    }
+
     private fun adaptiveLine(context: Context): String {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         val task = prefs.getString("next_task", null)
@@ -368,11 +343,11 @@ object WidgetRenderer {
                 total = prefs.getInt("total_tasks", 0),
             )
         ) {
-            WidgetAdaptive.Message.HUNGRY -> context.getString(R.string.widget_line_hungry)
-            WidgetAdaptive.Message.POOP -> context.getString(R.string.widget_line_poop)
-            WidgetAdaptive.Message.TASK -> context.getString(R.string.widget_line_task, task)
-            WidgetAdaptive.Message.DAY_CLOSED -> context.getString(R.string.widget_line_day_closed)
-            WidgetAdaptive.Message.SUPPORT -> context.getString(R.string.widget_line_support)
+            WidgetAdaptive.Message.HUNGRY -> say(context, R.array.widget_say_hungry)
+            WidgetAdaptive.Message.POOP -> say(context, R.array.widget_say_dirty)
+            WidgetAdaptive.Message.TASK -> WidgetVoice.fill(say(context, R.array.widget_say_pending), task.orEmpty())
+            WidgetAdaptive.Message.DAY_CLOSED -> say(context, R.array.widget_say_task)
+            WidgetAdaptive.Message.SUPPORT -> say(context, R.array.widget_say_fine)
         }
     }
 
@@ -525,7 +500,18 @@ object WidgetRenderer {
         val prefs = prefsOf(context)
         val petName = prefs.getString("pet_name", "Soulmon") ?: "Soulmon"
         val fresh = WidgetHomeTasks.isFresh(System.currentTimeMillis(), if (prefs.contains("day_ends_at")) prefs.getLong("day_ends_at", 0L) else null)
-        val empty = context.getString(if (fresh) R.string.widget_home_empty_today else R.string.widget_home_empty_stale)
+        val tab = homeTab(context, appWidgetId)
+        val agendaTab = tab == WidgetAgenda.TAB_AGENDA
+        val empty = context.getString(
+            when {
+                !fresh -> R.string.widget_home_empty_stale
+                agendaTab -> R.string.widget_home_agenda_empty
+                else -> R.string.widget_home_empty_today
+            },
+        )
+        val allPast = agendaTab && WidgetAgenda.allPast(homeAgendaItems(context), nowMin())
+        // Agenda abre no primeiro "Próximos" (os de antes ficam acima, rolando).
+        val scrollTo = if (agendaTab) WidgetAgenda.firstNextIndex(homeRows(context, tab)) else 0
         val title = WidgetHomeLayout.textSpec(options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH)).titleSp
         val top = vpetBitmaps(context, WidgetVpet.CAGE)
         val topFallback = vpetCasing(context, prefs.getString("vpet_frame", "")).res
@@ -551,6 +537,40 @@ object WidgetRenderer {
                 PendingIntent.getBroadcast(context, appWidgetId, check, PendingIntent.FLAG_UPDATE_CURRENT or mutable),
             )
             attachClick(context, views)
+            // W-3: abas. O toque troca a aba guardada DESTE widget e redesenha, sem abrir o app.
+            for ((viewId, t, label) in listOf(
+                Triple(R.id.widget_home_tab_todo, WidgetAgenda.TAB_TODO, R.string.widget_home_tab_todo),
+                Triple(R.id.widget_home_tab_agenda, WidgetAgenda.TAB_AGENDA, R.string.widget_home_tab_agenda),
+            )) {
+                val on = t == tab
+                views.setInt(viewId, "setBackgroundResource", if (on) R.drawable.widget_home_tab_on else 0)
+                views.setTextColor(viewId, if (on) Color.parseColor("#F2E3C6") else Color.parseColor("#BFD9D6"))
+                views.setContentDescription(
+                    viewId,
+                    context.getString(if (on) R.string.widget_home_tab_selected else R.string.widget_home_tab_other, context.getString(label)),
+                )
+                val tabIntent = Intent(context, SoulmonWidgetHomeProvider::class.java)
+                    .setAction(SoulmonWidgetHomeProvider.ACTION_TAB)
+                    .setData(Uri.parse("soulmon-widget://tab/$appWidgetId/$t"))
+                    .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
+                    .putExtra(SoulmonWidgetHomeProvider.EXTRA_TAB, t)
+                views.setOnClickPendingIntent(
+                    viewId,
+                    PendingIntent.getBroadcast(context, appWidgetId, tabIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE),
+                )
+            }
+            // Agenda vazia ou encerrada: o toque abre o Planejar o dia (deep link), não só o jogo.
+            views.setViewVisibility(R.id.widget_home_footer, if (allPast) android.view.View.VISIBLE else android.view.View.GONE)
+            if (agendaTab && fresh) {
+                val plan = PendingIntent.getActivity(
+                    context, 1,
+                    Intent(Intent.ACTION_VIEW, Uri.parse(WidgetAgenda.PLAN_DAY_URL)).setPackage(context.packageName).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+                )
+                views.setOnClickPendingIntent(R.id.widget_home_empty, plan)
+                views.setOnClickPendingIntent(R.id.widget_home_footer, plan)
+            }
+            if (scrollTo > 0) views.setScrollPosition(R.id.widget_home_list, scrollTo)
             return views
         }
 
@@ -585,6 +605,34 @@ object WidgetRenderer {
         if (!WidgetHomeTasks.isFresh(System.currentTimeMillis(), dayEndsAt)) return emptyList()
         val items = WidgetHomeTasks.sanitize(WidgetHomeTasks.Json.parse(prefs.getString("tasks_json", null)))
         return WidgetHomeTasks.withPending(items, WidgetEventQueue.pendingDoneKeys(WidgetEventQueue.Store.read(context)))
+    }
+
+    /** Aba Agenda: `agenda_json` do app (só no dia em que foi escrito), com o toque ainda na fila valendo até o app drenar. */
+    fun homeAgendaItems(context: Context): List<WidgetAgenda.Item> {
+        val prefs = prefsOf(context)
+        val dayEndsAt = if (prefs.contains("day_ends_at")) prefs.getLong("day_ends_at", 0L) else null
+        if (!WidgetHomeTasks.isFresh(System.currentTimeMillis(), dayEndsAt)) return emptyList()
+        val items = WidgetAgenda.sanitize(WidgetAgenda.Json.parse(prefs.getString("agenda_json", null)))
+        return WidgetAgenda.withPending(items, WidgetEventQueue.pendingAppt(WidgetEventQueue.Store.read(context), agendaDay(context)))
+    }
+
+    /** O dia dos checks da Agenda: o `playerDayIso` que o app mandou; sem ele (APK/app velho), a data do aparelho. */
+    fun agendaDay(context: Context): String =
+        prefsOf(context).getString("agenda_day", null)?.takeIf { WidgetAgenda.isDay(it) } ?: java.time.LocalDate.now().toString()
+
+    private fun nowMin(): Int = java.time.LocalTime.now().let { it.hour * 60 + it.minute }
+
+    /** As linhas da aba (com títulos de seção). */
+    fun homeRows(context: Context, tab: String): List<WidgetAgenda.Row> =
+        if (tab == WidgetAgenda.TAB_AGENDA) {
+            WidgetAgenda.agendaRows(homeAgendaItems(context), nowMin(), R.string.widget_home_section_earlier, R.string.widget_home_section_next)
+        } else WidgetAgenda.todoRows(homeTaskItems(context), R.string.widget_home_section_tasks, R.string.widget_home_section_habits)
+
+    /** A aba de cada widget (dono: abre na última escolhida). */
+    fun homeTab(context: Context, widgetId: Int): String = WidgetAgenda.normalizeTab(prefsOf(context).getString("home_tab_$widgetId", null))
+
+    fun setHomeTab(context: Context, widgetId: Int, tab: String) {
+        prefsOf(context).edit().putString("home_tab_$widgetId", WidgetAgenda.normalizeTab(tab)).apply()
     }
 
     /** A moldura a desenhar: o arquivo baixado (se valido em disco) e, por baixo, o drawable embutido / padrao. */
@@ -897,13 +945,14 @@ object WidgetRenderer {
      * no `else`. Trinta nomes de terceiro no APK para descrever criaturas que
      * o app não tem mais.
      */
-    private fun stageLabel(stage: String): String = when (stage.substringBefore('-')) {
-        "rookie" -> "Rookie"
-        "champion" -> "Champion"
-        "ultimate" -> "Ultimate"
-        "mega" -> "Mega"
-        "ultra" -> "Ultra"
-        else -> stage.replaceFirstChar { it.uppercase() }
+    // Nomes do jogo (STAGE_NAMES em src/utils/oracle/base.ts), nunca os nomes internos.
+    private fun stageLabel(context: Context, stage: String): String = when (stage.substringBefore('-')) {
+        "rookie" -> context.getString(R.string.widget_stage_rookie)
+        "champion" -> context.getString(R.string.widget_stage_champion)
+        "ultimate", "perfeito" -> context.getString(R.string.widget_stage_ultimate)
+        "mega" -> context.getString(R.string.widget_stage_mega)
+        "ultra" -> context.getString(R.string.widget_stage_ultra)
+        else -> context.getString(R.string.widget_stage_rookie)
     }
 
     /**
@@ -923,61 +972,4 @@ object WidgetRenderer {
      * `-1` é AUSÊNCIA de dado (app antigo, sem hábito) e cai no texto de
      * sempre — nunca em "0%".
      */
-    private fun contextualMessage(
-        completed: Int,
-        total: Int,
-        hp: Int,
-        needsIntervention: Boolean = false,
-        habitSteady: Boolean? = null,
-    ): String {
-        /*
-         * ⚠️ Esta função foi reescrita na auditoria de 06/09/2026, e o motivo
-         * precisa ficar aqui porque a tentação de reverter é grande.
-         *
-         * Ela dizia "⚠️ Cuide de mim!" com HP baixo e "📋 $completed de $total
-         * feitas" no fim da escada. As duas são COBRANÇA, e o widget é a
-         * superfície mais exposta do telefone — vista dezenas de vezes por dia,
-         * sem que a pessoa tenha decidido abrir nada. É o `Save your streak!`
-         * do Duolingo em tom baixo, e a spec do dossiê mandou REMOVER, não
-         * acrescentar.
-         *
-         * O caso do "N de M feitas" é o mais instrutivo: ele só aparece quando
-         * a razão é BAIXA, ou seja, exatamente no dia em que a pessoa menos
-         * conseguiu. O placar aparece para quem está perdendo.
-         *
-         * A régua da reescrita: nada que conte o que falta, nada que peça, e
-         * a voz é do PET falando com a pessoa — não do app lendo a própria UI.
-         */
-        // A escada é SÓ EM INGLÊS (REGISTRO 13.18 — o widget não tem idioma) e SEM
-        // emoji (D-F3: o RemoteViews não tem fonte de ícone e o emoji é do fabricante;
-        // no visor a frase lê sozinha). As 7 frases são a copy do canvas Fora do app
-        // (Escada.dc.html), sujeita ao `redator-ux` (V7/X5).
-        // HP baixo nunca é alarme: o HP representa o cuidado que a pessoa teve
-        // consigo mesma, e um ⚠️ ali converte culpa em vergonha. Também não é
-        // saudade da criatura ("I've been missing you" saiu em 22/09/2026, L11):
-        // a frase fica no presente, ao lado da pessoa.
-        // "Quiet day. Me too." saiu em 22/09/2026 (QA R2): frase certa, gatilho
-        // errado — no placar de HP ela afirma como foi o dia da pessoa.
-        if (hp <= 20) return "Resting close to the ground today."
-        // Quem faltou duas vezes seguidas precisa da porta pequena, não do placar.
-        if (needsIntervention) return "Today, just five minutes?"
-        if (total == 0) {
-            // Sem tarefa hoje, a FAIXA de constância ainda tem o que dizer —
-            // e ela é uma faixa, nunca o percentual (ver `habit_steady`).
-            // "You've been steady" saiu em 22/09/2026 (L1: pessoa como sujeito de
-            // verbo de ser, no elogio). O sujeito passa para o ritmo.
-            if (habitSteady == true) return "The rhythm held."
-            return "One day at a time"
-        }
-        val ratio = if (total > 0) completed.toDouble() / total else 0.0
-        return when {
-            // "Complete day", nunca "perfeito" (regra P5, 07/09): o dia completo é o
-            // combinado cumprido, não uma nota.
-            ratio >= 1.0 -> "Complete day!"
-            ratio >= 0.7 -> "Almost there!"
-            ratio >= 0.4 -> "Keep it up!"
-            // O degrau de baixo NÃO conta o que falta. Começar já é o passo.
-            else -> "You started — that already counts"
-        }
-    }
 }

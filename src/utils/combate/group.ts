@@ -230,7 +230,7 @@ export function* groupFightSteps(
       const atk = f === pl ? target() : pl;
       return {
         nAtk: f.nAtk, nVuln: f.nVuln, nSpd: f.nSpd, shield: f.shield,
-        shieldHits: atk ? f.shield * hitsOn(atk, f) : 0, dot: f.dots.reduce((n, d) => n + d.left, 0),
+        shieldHits: atk ? f.shield * hitsOn(atk, f) : 0, dot: f.dots.reduce((n, d) => (d.comp ? n : n + d.left), 0),
         ...(f.nSil > EPS ? { nSil: f.nSil } : {}), ...(f.nSlow + f.nDrag > EPS ? { nSlow: f.nSlow + f.nDrag } : {}), ...(f.nHot > 0 ? { hot: f.nHot } : {}),
         ...(f.nGuard > EPS ? { nGuard: f.nGuard } : {}), ...(f.nWeak > EPS ? { nWeak: f.nWeak } : {}),
         ...(f.invoca ? compFx(all.reduce((n, x) => n + x.dots.reduce((m, d) => (d.src === f && d.comp ? m + d.left : m), 0), 0)) : {}),

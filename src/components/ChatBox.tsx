@@ -243,13 +243,13 @@ export function ChatBox({
     switch (category) {
       case 'greeting':
         return pt
-          ? pick([`Oi! Como você tá hoje?`, `Ei! Que bom te ver!`, `Olá! Tudo bem por aí?`, `Oi, parceiro!`, `Opa! Você apareceu!`, `Eaí! Como foi o dia?`])
-          : pick([`Hello! How are you today?`, `Hey! Good to see you!`, `Hi! All good over there?`, `Hello, partner!`, `Yo! You showed up!`, `Hey! How was your day?`]);
+          ? pick([`Oi! Como você tá hoje?`, `Ei! Que bom te ver!`, `Olá! Tudo bem por aí?`, `Opa! Você apareceu!`, `Eaí! Como foi o dia?`])
+          : pick([`Hello! How are you today?`, `Hey! Good to see you!`, `Hi! All good over there?`, `Yo! You showed up!`, `Hey! How was your day?`]);
       case 'farewell':
         // Sem "não suma!": culpa por ir embora contradiz o perdão de ausência.
         return pt
-          ? pick([`Até mais!`, `Tchau! Vou ficar por aqui.`, `Até logo, parceiro!`, `Vai com calma!`, `Volta quando der.`])
-          : pick([`See you!`, `Bye! I'll be around.`, `Later, partner!`, `Take it easy!`, `Come back whenever.`]);
+          ? pick([`Até mais!`, `Tchau! Vou ficar por aqui.`, `Até logo!`, `Vai com calma!`, `Volta quando der.`])
+          : pick([`See you!`, `Bye! I'll be around.`, `Later!`, `Take it easy!`, `Come back whenever.`]);
       case 'feeling':
         if (mood === 'happy') return pt ? pick([`Muito bem!`, `Ótimo!`, `Tô radiante!`, `Feliz demais!`]) : pick([`Very happy!`, `Great!`, `Feeling amazing!`, `So happy!`]);
         if (mood === 'tired') return pt ? pick([`Meio cansado...`, `*bocejo*`, `Preciso de energia!`]) : pick([`A bit tired...`, `*yawn*`, `Need some energy!`]);
@@ -259,7 +259,7 @@ export function ChatBox({
       case 'compliment':
         return pt ? pick([`Obrigado!`, `Que fofo!`, `Aww!`, `Você também!`, `Hehe!`]) : pick([`Thank you!`, `How sweet!`, `Aww!`, `You too!`, `Hehe!`]);
       case 'affection':
-        return pt ? pick([`Também te amo!`, `Eu também!`, `Aww!`, `Você é o melhor!`]) : pick([`Love you too!`, `Me too!`, `Aww!`, `You're the best!`]);
+        return pt ? pick([`Também te amo!`, `Eu também!`, `Aww!`, `Fico feliz!`]) : pick([`Love you too!`, `Me too!`, `Aww!`, `That makes me happy!`]);
       case 'food':
         // Antes respondia "Complete tasks!" — o pet transformava conversa
         // casual em cobrança de produtividade.

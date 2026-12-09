@@ -7,7 +7,7 @@
 // escreve. Sem isso, bastava editar o localStorage para virar assinante ou se
 // dar créditos infinitos.
 
-import { VALID_ID, readEntitlement, writeEntitlement, publicView, comEntitlementLegivel, comTravaDoEnt } from './_entitlements.js';
+import { VALID_ID, readEntitlement, writeEntitlement, publicView, comEntitlementLegivel, comTravaDoEnt, spendCredits } from './_entitlements.js';
 import { goldenConcedidos } from './_memberPack.js';
 import { enforceWidgetFramesOwned, isWidgetFrameDoCatalogo } from './_widgetFrames.js';
 import { authorizeSaveAccess, authStatus } from './_auth.js';
@@ -45,6 +45,7 @@ import { sanitizeAreaIntrosSeen } from './_areaIntros.js';
 import { sanitizeNightmares } from './_nightmares.js';
 import { clampHabitValores } from './_habitValores.js';
 import { clampDiaAtipico } from './_diaAtipico.js';
+import { sanitizeCuidado } from './_cuidado.js';
 import { sanitizeFichaJornada, enforceImmutableFicha } from './_fichaJornada.js';
 import { enforceImmutableElementoJornada } from './_elementoJornada.js';
 import { enforceFunTickets } from './_funTickets.js';
@@ -427,15 +428,24 @@ async function onRequestBruto({ request, env }) {
     let stored;
     try { stored = JSON.parse(prev.value); } catch { stored = null; }
     if (!stored || typeof stored !== 'object' || Array.isArray(stored)) return Response.json({ error: 'no-save' }, { status: 404, headers: CORS });
-    const r = renameOnServer(stored, body?.kind, body?.nome);
+    const r = renameOnServer(stored, body?.kind, body?.nome, Date.now(), body?.restore === true);
     if (!r.ok) return Response.json({ error: r.reason }, { status: r.reason === 'bits' ? 402 : 400, headers: CORS });
-    const campos = (st) => ({ gamePoints: st.gamePoints, bitsOrigin: st.bitsOrigin, soulmonMeta: st.soulmonMeta, especialNome: st.especialNome, especialNomeAt: st.especialNomeAt });
+    const campos = (st) => ({ gamePoints: st.gamePoints, bitsOrigin: st.bitsOrigin, soulmonMeta: st.soulmonMeta, especialNome: st.especialNome, especialNomeAt: st.especialNomeAt, hexPetRenames: st.hexPetRenames });
     if (r.already) return Response.json({ ok: true, already: true, revision: cur, ...campos(stored) }, { headers: CORS });
+    // D-95: da 2ª troca do nome do Soulmon em diante, Diamantes do entitlement (mesmo opId = mesmo débito). Sem saldo = 402 e nada grava.
+    let credits;
+    if (r.diamonds) {
+      // Troca paga sem revisão = duas abas poderiam cobrar 2x e uma gravação se perder.
+      if (!(Number.isInteger(base) && base >= 0)) return Response.json({ error: 'conflict', revision: cur }, { status: 409, headers: CORS });
+      const ent = await spendCredits(env, saveId, r.diamonds, body?.opId);
+      if (!ent) return Response.json({ error: 'diamonds' }, { status: 402, headers: CORS });
+      credits = ent.credits;
+    }
     const serialized = JSON.stringify(r.state);
     const h = await sha256Hex(serialized);
     const f = firstSeenMeta(prev.metadata).f ?? Date.now();
     await kvOrThrow(env).put(saveId, serialized, { expirationTtl: SAVE_TTL_SECONDS, metadata: { t: Date.now(), f, r: cur + 1, h, ...metaDoOrcamentoGravada(prev.metadata), ...metaDoSaldo(r.state.gamePoints) } });
-    return Response.json({ ok: true, already: false, revision: cur + 1, ...campos(r.state) }, { headers: CORS });
+    return Response.json({ ok: true, already: false, revision: cur + 1, ...campos(r.state), ...(credits === undefined ? {} : { credits }) }, { headers: CORS });
   }
 
   // ITEM DA HEXSMITH NA FEIRA DE VERDADE (10/11/2026, `_feiraLoja.js`): `POST ?id=&action=hexFair { itemId, dayKey, baseRevision? }`.
@@ -634,6 +644,8 @@ async function onRequestBruto({ request, env }) {
     if ('habitRhythms' in state) state.habitRhythms = clampHabitValores(state.habitRhythms, Date.now());
     // Dia atípico (SPEC-v5 §4.4): só a forma e os limites (2/semana, 1 `poupou`/mês), derivados da lista; nunca recusa o save.
     if ('diaAtipico' in state) state.diaAtipico = clampDiaAtipico(state.diaAtipico, Date.now());
+    // Tarefas Special (D-101): só a forma. Espelho de `sanitizeCuidado` (cliente); nunca recusa o save. Diamantes não passam por aqui.
+    if ('cuidado' in state) { const q = sanitizeCuidado(state.cuidado); if (q) state.cuidado = q; else delete state.cuidado; }
     // "Gerar de novo" (rodada 5): `spriteLibrary.regenUsed` e so ESPELHO de tela do mes ja usado por forma (o autoritativo e o `ent.aiRegen`,
     // `_spriteRegen.js`); aqui so a FORMA: formas validas -> `AAAA-MM`, o resto some. Espelho de `sanitizeRegenUsed` (cliente). Nunca recusa o save.
     const acervoSprites = state.spriteLibrary;
@@ -705,6 +717,12 @@ async function onRequestBruto({ request, env }) {
         const ignorados = pedidos.filter((id) => typeof id === 'string' && !state.hexsmith.owned.includes(id));
         if (ignorados.length) console.warn('save: HEX fora da posse gravada ignorado', { saveIdPrefix: saveId.slice(0, 8), ignorados: ignorados.slice(0, 10) });
       }
+    }
+    // D-95: o contador de trocas do nome do Soulmon só sobe (zerar no cliente daria a troca grátis de novo).
+    if (typeof prev?.value === 'string' && prev.value.includes('"hexPetRenames"')) {
+      let g;
+      try { g = JSON.parse(prev.value).hexPetRenames; } catch { g = 0; }
+      if (typeof g === 'number' && g > (typeof state.hexPetRenames === 'number' ? state.hexPetRenames : 0)) state.hexPetRenames = g;
     }
     // Conjunto Fundador (23/11/2026, `_fundador.js`): dias nunca diminuem, ids de prêmio em UNIÃO com o gravado (cliente antigo pode regravar sem o campo).
     {

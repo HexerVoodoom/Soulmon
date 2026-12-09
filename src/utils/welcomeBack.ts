@@ -56,8 +56,8 @@ export function absenceBucket(days: number): AbsenceBucket {
 const LINES: Record<AbsenceBucket, { pt: string[]; en: string[] }> = {
   // Volta imediata: nem é reencontro. Fica com a saudação de sempre.
   0: {
-    pt: ['Você voltou!', 'Oi! Senti sua falta.', 'Que bom te ver!', 'Oi oi! Tudo bem?'],
-    en: ['You came back!', 'Hi! I missed you.', 'Good to see you!', 'Hey hey! How are you?'],
+    pt: ['Você voltou!', 'Oi! Que bom, você aqui.', 'Que bom te ver!', 'Oi oi! Tudo bem?'],
+    en: ['You came back!', "Hi! Nice, you're here.", 'Good to see you!', 'Hey hey! How are you?'],
   },
   1: {
     pt: ['Você voltou! Guardei tudo como estava.', 'Oi! Estava aqui, na mesma.'],

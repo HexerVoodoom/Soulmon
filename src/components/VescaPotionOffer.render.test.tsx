@@ -71,3 +71,19 @@ describe('VescaPotionOffer: frascos de Alma', () => {
     expect(document.querySelector('[data-vesca-flasks]')).toBeNull();
   });
 });
+
+describe('VescaPotionOffer: sem saldo (D-46)', () => {
+  it('motivo aparece DENTRO do modal e a tela de criada não abre', () => {
+    render(<VescaPotionOffer language="pt-BR" elementId="fogo" flasks={0} onMake={() => 'Falta 1 Frasco de Alma'} onDismiss={() => {}} />);
+    fireEvent.click(document.querySelector('[data-vesca-make]')!);
+    const erro = document.querySelector('[data-vesca-offer] [data-vesca-erro]')!;
+    expect(erro.textContent).toBe('Falta 1 Frasco de Alma');
+    expect(erro.getAttribute('role')).toBe('alert');
+    expect(document.querySelector('[data-pocao-criada]')).toBeNull();
+  });
+  it('false sem texto também avisa', () => {
+    render(<VescaPotionOffer language="pt-BR" elementId="fogo" onMake={() => false} onDismiss={() => {}} />);
+    fireEvent.click(document.querySelector('[data-vesca-make]')!);
+    expect(document.querySelector('[data-vesca-erro]')).not.toBeNull();
+  });
+});

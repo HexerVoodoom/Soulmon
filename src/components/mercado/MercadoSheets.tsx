@@ -22,7 +22,7 @@ import { PET_BACKGROUNDS } from '../../utils/backgrounds';
 import { MiniGlass } from '../ui/MiniGlass';
 import { PixelIcon } from '../ui/PixelIcon';
 import { STATUS_ICON_ART } from '../../assets/soulmon/icones-ui/interacao';
-import { CREDIT_COLOR, type CurrencyId } from '../../utils/currencies';
+import { CREDIT_COLOR, diamondsText, type CurrencyId } from '../../utils/currencies';
 import type { Language } from '../../utils/i18n';
 import { elementsMatchingBases, isPotionUnlocked } from '../../utils/elementPotion';
 import { ESSENCE_ELEMENT_IDS } from '../../utils/elementDex';
@@ -552,7 +552,7 @@ export function CambistaSheet({ language, credits, onExchangeCredits, onRecoverP
                       type="button"
                       data-essence-buy
                       disabled={buyingEss}
-                      aria-label={isPt ? `Comprar ${name}, ${essenceUnitPrice(id)} ${essenceUnitPrice(id) === 1 ? 'Diamante' : 'Diamantes'} cada` : `Buy ${name}, ${essenceUnitPrice(id)} ${essenceUnitPrice(id) === 1 ? 'Diamond' : 'Diamonds'} each`}
+                      aria-label={isPt ? `Comprar ${name}, ${diamondsText(essenceUnitPrice(id))} cada` : `Buy ${name}, ${diamondsText(essenceUnitPrice(id))} each`}
                       onClick={() => setPendingEss(id)}
                       style={{ ...sm2Button('outline', buyingEss), flexShrink: 0, padding: '4px 10px', gap: 4 }}
                     >

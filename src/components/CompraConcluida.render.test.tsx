@@ -8,7 +8,7 @@ import { SOUL_LINK_ARTE } from './SoulLinkCard';
 import { CompraConcluida } from './CompraConcluida';
 import { CreditsModal } from './CreditsModal';
 import { UnlockAccountModal } from './UnlockAccountModal';
-import { compraVista, cartasLocais, pendentesViramCartas, registrarCompra } from '../utils/avisoCompra';
+import { compraVista, cartasLocais, pendentesViramCartas, registrarCompra, ritualPendente, ritualConcluido, haRitualPendente } from '../utils/avisoCompra';
 
 beforeEach(() => { installDomGlobals(); localStorage.clear(); });
 afterEach(() => cleanup());
@@ -128,5 +128,27 @@ describe('aviso por carta quando o pop-up não leva OK', () => {
     registrarCompra('tok3', 60);
     pendentesViramCartas();
     expect(cartasLocais()).toHaveLength(1);
+  });
+});
+
+describe('D-31: a flag do ritual só sai quando o ritual TERMINA', () => {
+  /** O boot do App: `useState(haRitualPendente)`; só `handleUpgradeRevealed` chama `ritualConcluido`. */
+  const boot = haRitualPendente;
+  it('abriu o ritual e fechou o app no meio → volta na abertura seguinte', () => {
+    ritualPendente();
+    expect(boot()).toBe(true); // abriu
+    expect(boot()).toBe(true); // reabriu sem terminar
+  });
+  it('cancelou o ritual → volta na abertura seguinte', () => {
+    ritualPendente();
+    expect(boot()).toBe(true); // onCancel só fecha a tela, não mexe na flag
+    expect(boot()).toBe(true);
+  });
+  it('terminou o ritual → não volta mais', () => {
+    ritualPendente();
+    expect(boot()).toBe(true);
+    ritualConcluido();
+    expect(boot()).toBe(false);
+    expect(boot()).toBe(false);
   });
 });

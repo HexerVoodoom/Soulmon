@@ -1,6 +1,7 @@
 import { CHIP_BOOST, HEART_HEAL, SPARK_HOME_ENERGY, SPECIAL_ITEMS, type Attr } from './shop';
 import { dishIdOfKey, dishPoints, serveDish } from './dishItems';
 import { dishById } from './restaurantMenu';
+import { hasPassive } from './passives';
 import type { RestaurantState } from './restaurantState';
 import { resetAlignmentPoints } from './betaResetGrant';
 import { glitchtamaBuffAtivo } from './glitchtamaBuff';
@@ -130,6 +131,8 @@ export interface SpecialItemState {
   playerDayTz?: PlayerDayAnchor;
   /** 🍽️ Buff de prato (`restaurantState`): `serveDish` grava aqui ao usar um prato de combate/regeneração. */
   restaurant?: RestaurantState;
+  /** Traço do pet: o Guloso muda o prato (D-71). */
+  petPassive?: string;
 }
 
 function pointsOf(state: SpecialItemState, a: Attr): number {
@@ -242,9 +245,10 @@ export function applySpecialItem<T extends SpecialItemState>(
     // cardápio) não chega aqui: `specialRefusal` já o trata como sem catálogo (`SPECIAL_ITEMS` só tem os do cardápio).
     const d = dishById(dishIdOfKey(emoji) ?? '');
     if (!d) return { state: prev };
-    const served = serveDish({ ...prev, energyPoints: prev.energyPoints ?? 0 }, d, now.getTime());
-    // D-71 (dono, 08/12/2026): Poder/Harmonia/Benevolência do prato = SOMA dos pontos das comidas que o compõem (mesma regra de comer cada uma).
-    const p = dishPoints(d);
+    const guloso = hasPassive(prev.petPassive, 'guloso');
+    const served = serveDish({ ...prev, energyPoints: prev.energyPoints ?? 0 }, d, now.getTime(), guloso);
+    // D-71 (dono, 08/12/2026): (comidas + essência/material) ÷ 2, para cima; Guloso soma +1 no dominante e +1 no efeito.
+    const p = dishPoints(d, guloso);
     const since = prev.attributesSinceLastEvolution;
     return {
       state: {

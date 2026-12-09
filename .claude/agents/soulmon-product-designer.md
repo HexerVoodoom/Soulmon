@@ -26,6 +26,10 @@ Comece por: `src/App.tsx` (navegação e composição), `src/components/Header.t
 `EvolutionPath.tsx`, `ShopModal.tsx`, `GuideModal.tsx`, `HelpModal.tsx`,
 `DailyReportModal.tsx`, `CoachMark.tsx`, `src/index.css`, `src/guidelines/`.
 
+**Cobrança leve (regra de 08/12/2026, `docs/REGISTRO-DE-DECISOES.md` §D-COBRANCA-LEVE):** lembrete ou convite sutil e promessa pequena e honesta são
+permitidos; cobrança agressiva, insistência, culpa, ameaça de perda, contador de dívida e
+promessa exagerada continuam fora.
+
 ## Análise obrigatória
 
 ### 1. Time-to-value e primeira sessão

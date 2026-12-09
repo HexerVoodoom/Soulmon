@@ -131,7 +131,7 @@ function HintTip({ language, label, children }: { language: Language; label: str
 }
 
 /** "Quando": título com "Marcar todos" à direita e os 7 quadrados (spec 3.5). O mesmo na criação e na edição. */
-function QuandoDias({ sched, language, disabled = false }: { sched: HabitScheduleState; language: Language; disabled?: boolean }) {
+export function QuandoDias({ sched, language, disabled = false }: { sched: { weekDays: number[]; setWeekDays: (d: number[]) => void; toggleWeekDay: (d: number) => void }; language: Language; disabled?: boolean }) {
   const isPt = language === 'pt-BR';
   const titulo = tx('Quando', 'When');
   return (

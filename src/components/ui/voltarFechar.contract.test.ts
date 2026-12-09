@@ -37,6 +37,7 @@ const TABELA: Record<string, Classe> = {
   'components/AdventureDiary.tsx': 'base-esquerda', // modal de tela cheia (rodada 7, I7): ✕ no topo ESQUERDO
   'components/home/Mochila.tsx': 'base-esquerda',
   'components/RankingModal.tsx': 'base-esquerda',
+  'components/AgendaSheet.tsx': 'base-esquerda', // caderno v2: capa própria, ✕ no topo ESQUERDO da capa (folha e pop-up)
   'components/TalentTreeEntry.tsx': 'base-esquerda', // árvore de talentos em tela cheia: só a árvore, o ✕ no topo ESQUERDO e o Refazer embaixo
   'components/mercado/ShopItemSheet.tsx': 'base-esquerda', // lightbox: ✕ no topo ESQUERDO
   'components/ElementosNovosModal.tsx': 'base-esquerda', // a carta: ✕ no topo ESQUERDO (BackArrow close)

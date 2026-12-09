@@ -942,7 +942,9 @@ parentes). Já é regra de código (`CLAUDE.md`, "Arte e nomes").
 ## 13. Voz e tom
 
 **O mundo** fala em 2ª pessoa, presente, curto, concreto. Ele constata. Não
-elogia esforço, não consola, não motiva, não promete. Quando não há o que dizer,
+elogia esforço, não consola, não motiva, não promete demais (promessa pequena e honesta
+e convite leve, como "Volta amanhã?", passam desde 08/12/2026; ver `REGISTRO-DE-DECISOES.md`
+§D-COBRANCA-LEVE). Quando não há o que dizer,
 ele **cala** — silêncio é uma frase válida neste universo.
 
 **A criatura** fala pouco, em frases curtas, sobre o que ela está sentindo ou

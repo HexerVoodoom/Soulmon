@@ -128,21 +128,21 @@ export default function HexsmithSheet({ language = 'pt-BR', sprite: spriteProp, 
     return v ? elName(v, isPt) : tx(HEX_UI.original, isPt);
   };
 
-  // 11/11/2026: renomear é do SERVIDOR (valida, debita HEX_RENAME_COST e grava o nome numa escrita); sem rede, não troca.
-  const rename = async (kind: HexRenameKind, nome: string) => {
+  // 11/11/2026: renomear é do SERVIDOR (valida, cobra — especial: HEX_RENAME_COST Bits; Soulmon: D-95, 1ª grátis e depois Diamantes — e grava o nome numa escrita); sem rede, não troca.
+  const rename = async (kind: HexRenameKind, nome: string, restore = false) => {
     if (isDemoMode(gs)) { setAviso(demoRefusalText(isPt)); return; }
     if (forjando) return;
     const saveId = readLocal(STORAGE_KEYS.SAVE_ID);
     if (!saveId) { setAviso(tx(HEX_RENAME_COPY.offline, isPt)); return; }
     setForjando(true);
     setAviso(tx(HEX_RENAME_COPY.working, isPt));
-    const r = await cloudHexRename(saveId, gs, kind, nome);
+    const r = await cloudHexRename(saveId, gs, kind, nome, restore);
     setForjando(false);
     if (!r.ok) {
-      setAviso(tx(r.kind === 'offline' ? HEX_RENAME_COPY.offline : r.kind === 'saldo' ? HEX_RENAME_COPY.noFunds : r.kind === 'rejected' ? HEX_RENAME_COPY.rejected : HEX_RENAME_COPY.failed, isPt));
+      setAviso(tx(r.kind === 'offline' ? HEX_RENAME_COPY.offline : r.kind === 'saldo' ? (kind === 'pet' ? HEX_RENAME_COPY.noDiamonds : HEX_RENAME_COPY.noFunds) : r.kind === 'rejected' ? HEX_RENAME_COPY.rejected : HEX_RENAME_COPY.failed, isPt));
       return;
     }
-    setGameState((prev) => applyServerHexRename(prev, kind, r.nome, !r.already));
+    setGameState((prev) => applyServerHexRename(prev, kind, r.nome, !r.already, Date.now(), r));
     setAviso(null);
     setRenomear(null);
   };
@@ -222,7 +222,7 @@ export default function HexsmithSheet({ language = 'pt-BR', sprite: spriteProp, 
       {renomear && (
         <HexRenameModal key={renomear} kind={renomear} language={language as Language} gs={gs} aviso={aviso} ocupado={forjando}
           atual={renomear === 'pet' ? gs.soulmonMeta?.petName ?? '' : gs.especialNome ?? ''}
-          onClose={() => { setRenomear(null); setAviso(null); }} onConfirm={(nome) => void rename(renomear, nome)} />
+          onClose={() => { setRenomear(null); setAviso(null); }} onConfirm={(nome) => void rename(renomear, nome)} onRestore={() => void rename('pet', '', true)} />
       )}
 
       {open && (

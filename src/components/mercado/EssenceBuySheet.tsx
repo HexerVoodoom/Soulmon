@@ -7,6 +7,7 @@ import { essenceName, ESSENCE_MAX_PER_ELEMENT } from '../../utils/essences';
 import { essenceMaxBuy, essencePackPrice, essenceUnitPrice } from '../../utils/essenceShop';
 import type { Language } from '../../utils/i18n';
 import { tx } from '../../utils/i18n';
+import { diamondsText } from '../../utils/currencies';
 
 /**
  * CAMBISTA (§479) — confirmação de compra de essência com SELETOR DE QUANTIDADE. Aqui (e só aqui) a pessoa vê
@@ -31,7 +32,6 @@ export function EssenceBuySheet({ id, language, credits, owned, busy, onCancel, 
   const n = max === 0 ? 0 : Math.min(Math.max(1, qty), max);
   const total = id && n > 0 ? essencePackPrice(id, n) : 0;
   const name = id ? essenceName(id, isPt) : '';
-  const credit = (v: number) => (isPt ? (v === 1 ? 'Diamante' : 'Diamantes') : (v === 1 ? 'Diamond' : 'Diamonds'));
   const set = (v: number) => { setQty(Math.min(Math.max(1, Math.floor(v) || 1), Math.max(1, max))); setDraft(null); };
   const step: CSSProperties = { ...sm2Button('outline'), minWidth: 48, width: 48, padding: 0, flexShrink: 0 };
   const row: CSSProperties = { ...sm2Text, margin: 0, display: 'flex', justifyContent: 'space-between', gap: 12 };
@@ -77,13 +77,13 @@ export function EssenceBuySheet({ id, language, credits, owned, busy, onCancel, 
             <button type="button" data-essence-plus aria-label={tx('Aumentar quantidade', 'Increase quantity')} disabled={blocked || n >= max} onClick={() => set(n + 1)} style={step}>+</button>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-            <p style={row}><span style={sm2Hint}>{tx('Custo total', 'Total cost')}</span><span className="sm2-num" data-essence-total>{total} {credit(total)}</span></p>
+            <p style={row}><span style={sm2Hint}>{tx('Custo total', 'Total cost')}</span><span className="sm2-num" data-essence-total>{diamondsText(total)}</span></p>
             <p style={row}><span style={sm2Hint}>{tx('Máximo agora', 'Max now')}</span><span className="sm2-num" data-essence-max>{max}</span></p>
           </div>
           {blocked && <p role="status" data-essence-blocked style={{ ...sm2Hint, margin: 0, textAlign: 'center' }}>{reasonText}</p>}
           <div className="sm2-acoes">
             <button type="button" data-purchase-ok disabled={blocked || !!busy} onClick={() => onConfirm(n)} style={{ ...sm2Button('primary', blocked || !!busy) }}>
-              {blocked ? reasonText : (isPt ? `Comprar ${n} · ${total} ${credit(total)}` : `Buy ${n} · ${total} ${credit(total)}`)}
+              {blocked ? reasonText : (isPt ? `Comprar ${n} · ${diamondsText(total)}` : `Buy ${n} · ${diamondsText(total)}`)}
             </button>
             <button type="button" data-purchase-cancel onClick={onCancel} style={{ ...sm2Button('outline') }}>{tx('Cancelar', 'Cancel')}</button>
           </div>

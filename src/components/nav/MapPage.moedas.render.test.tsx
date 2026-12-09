@@ -24,7 +24,7 @@ describe('MapPage: dica das moedas', () => {
     fireEvent.click(screen.getByRole('button', { name: /Honra — como conseguir/ }));
     expect(screen.getByRole('note').textContent).toMatch(/Torneio/);
     fireEvent.pointerDown(document.body);
-    fireEvent.click(screen.getByRole('button', { name: /Diamantes — como conseguir/ }));
+    fireEvent.click(screen.getByRole('button', { name: /1 Diamante — como conseguir/ }));
     expect(screen.getByRole('note').textContent).toMatch(/dinheiro real/);
   });
   it('fecha sozinha em 4 s e ao tocar fora', () => {

@@ -52,7 +52,11 @@ abandono em massa. O Soulmon fica com a primeira metade.
   hoje). Contexto vai como **enum/inteiro**, nunca string livre.
 - **Push é em nome do pet e nunca cobra.** O nudge das 21h ("está preocupado!
   Complete suas tarefas antes de dormir") foi removido de propósito — não volta.
+  Lembrete leve em nome do pet ("Tô com fome", "Volta amanhã?") NÃO é veto (regra de 08/12/2026, `docs/REGISTRO-DE-DECISOES.md` §D-COBRANCA-LEVE);
+  veto é culpa, insistência, repetição, ameaça de perda ou contador de dívida.
 - **Win-back tem duas mensagens e depois silêncio.** Quem sumiu não é perseguido.
+  Desde 08/12/2026 as duas podem ser convite leve ("Volta amanhã?"); insistência, terceira
+  mensagem, culpa e ameaça de perda continuam vetadas.
 - `bondLevel` **nunca** é persistido — sempre `bondLevelFor(totalXP)`.
 - Fala do pet: curta, fofa, **sem emoji** (o `speak()` remove; `speakRaw()`
   preserva e existe para um caso só).

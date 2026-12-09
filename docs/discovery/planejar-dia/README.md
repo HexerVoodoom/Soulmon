@@ -24,7 +24,7 @@ F0 dados existentes + consulta das hipóteses → F1 grade + recorrência (G) �
 - Escopo: pedido completo em fases (F1 grade + recorrência → F2 ícone + visão do dia → F3 notificação → F4 agenda), medindo entre elas.
 - Agenda: conta Google com agenda "Soulmon" separada (`calendar.app.created`) para escrever + `freebusy` para ler ocupado/livre, sem títulos.
 - Padrão: conta nova e existente já vêm com o hábito adotado, aviso único, remover com 1 toque, removido nunca volta. Notificação e agenda desligadas até o jogador ligar.
-- Recorrência aparece pronta, sem confirmação obrigatória. O hábito conta como feito quando o jogador abre o plano do dia e confirma ou ajusta algo, 1x/dia.
+- Recorrência aparece pronta, sem confirmação obrigatória. O hábito conta como feito quando o jogador abre o plano do dia e confirma ("Plano ok"), 1x/dia; criar ou apagar compromisso não marca (PD-9, 08/12/2026).
 - Medição: contadores agregados sem conteúdo (n.º de blocos, dias com plano, task feita dentro de uma faixa) liberados.
 - Bônus: nenhum por enquanto.
 - PR #1563 (3 prioridades no Caderno): mantido junto com a grade.

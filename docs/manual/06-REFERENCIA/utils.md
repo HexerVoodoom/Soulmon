@@ -30,7 +30,7 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 
 ### `src/utils/avisoCompra.ts`
 
-**D-17 (07/12/2026):** compra de Créditos confirmada pelo servidor fica pendente (`registrarCompra(chave, n)`, `STORAGE_KEYS.COMPRA_SEM_OK`) até o OK do pop-up (`compraVista`). No boot, `pendentesViramCartas` transforma cada pendente em UMA carta local (`mid` `compra:<chave>`, idempotente; `STORAGE_KEYS.CARTAS_LOCAIS`) que `useMailbox` mistura à caixa; `cartasLocais`, `marcarCartaLocalLida`, `apagarCartaLocal`, `isCartaLocal`. Só aviso: sem anexo. Carta do aparelho, não do servidor.
+**D-17 (07/12/2026):** compra de Créditos confirmada pelo servidor fica pendente (`registrarCompra(chave, n)`, `STORAGE_KEYS.COMPRA_SEM_OK`) até o OK do pop-up (`compraVista`). No boot, `pendentesViramCartas` transforma cada pendente em UMA carta local (`mid` `compra:<chave>`, idempotente; `STORAGE_KEYS.CARTAS_LOCAIS`) que `useMailbox` mistura à caixa; `cartasLocais`, `marcarCartaLocalLida`, `apagarCartaLocal`, `isCartaLocal`. Só aviso: sem anexo. Carta do aparelho, não do servidor. D-31: `ritualPendente` na confirmação do Soul Link, `haRitualPendente` no boot do App (o ritual do oráculo roda 1x se o app fechou com o pop-up aberto), `ritualIniciado` ao abrir o ritual.
 
 ### `src/utils/accountData.ts`
 **Dono de:** Cliente das rotas de CONTA (`functions/api/account.js`): exportação e exclusão dos dados que o servidor guarda — só transporta, o contrato é do servidor.
@@ -1566,6 +1566,9 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 **Chamado por:** `src/components/EvolutionPath.tsx`, `src/components/EvolutionCeremony.tsx`, `src/components/EvolutionGaugeMini.tsx`.
 **Régua:** `src/utils/soulFragment.test.ts` (vocabulário sem cobrança; save antigo vira fragmentos 1:1, idempotente; por esforço com teto).
 
+### `src/utils/cuidado.ts` (08/12/2026, D-101)
+**Dono de:** o cuidado com humor baixo e as tarefas Special. `deveAbrirCuidado` (5 últimos registros de humor = 1, 1 modal/dia, silêncio de 7 dias, não pergunta com Special aberta), `criarSpecials`/`concluirSpecial` (+2 Fragmentos em `cuidado.pend`, pagos na virada por `computeDailyReset`), `sanitizeCuidado` (espelho em `functions/api/_cuidado.js`) e as falas ditadas pelo DONO. Sem Diamantes (DONO, 08/12). Humor nunca vira pontuação: só dispara a pergunta.
+
 ### `src/utils/bonusTask.ts`
 **Dono de:** a TAREFA BÔNUS (13/11/2026). Aceitar a oferta reduzida (never miss twice) NÃO conclui mais o hábito: ele vira a tarefa bônus do dia (`GameState.bonusTask = { day, activityId }`). Concluída no próprio dia, rende `BONUS_TASK_GAUGE_WEIGHT` (+1) Fragmento de Alma ACIMA do teto diário, somado na virada (`computeDailyReset`, junto do bônus da missão especial); a virada limpa o campo, então paga uma vez só. O servidor não valida `evolutionPoints`.
 **Exports:** `BonusTaskState` · `BonusTaskSave` · `BONUS_TASK_GAUGE_WEIGHT` · `bonusTaskList` · `sanitizeBonusTask` · `addBonusTask` · `bonusActivityIdsOf` · `isBonusActivity` · `bonusTaskGaugeBonus`. **18/11/2026 (REGISTRO §474):** `GameState.bonusTask` é uma LISTA (save antigo com objeto único vira lista de 1); várias bônus no mesmo dia, +1 por bônus concluído.
@@ -2517,6 +2520,14 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 **Chamado por:** `src/App.tsx`, `src/components/CompanionHUD.tsx`, `src/components/CompanionHUD.voz.render.test.tsx`
 **Régua:** `petVoice.test.ts`
 **Regra de negócio:** A fala rara do pet não é alavanca de nenhum evento — taxa fixa. [02-REGRAS-DE-NEGOCIO.md](../02-REGRAS-DE-NEGOCIO.md).
+
+### `src/utils/petVoiceLines.ts`
+**Dono de:** Os DADOS da voz do pet (08/12/2026): falas padrão por `PetVoiceKind` e as dos 7 arquétipos, geradas de `D:/Orquestracao/FALAS-SOULMON-REESCRITA.md` (aprovado pelo dono). Só dados; a escolha e os cortes do dia (`dayVoice`) moram em `petVoice.ts`.
+**Exports:**
+- `DEFAULT_VOICE_LINES` — falas padrão (neutro) por kind.
+- `ARCHETYPE_VOICE_DATA` — falas por arquétipo; kind ausente cai no padrão.
+**Chamado por:** `src/utils/petVoice.ts`
+**Régua:** `petVoice.test.ts` (tom, diminutivo, `%s`), `petVoice.carater.test.ts` (cobertura)
 
 ### `src/utils/pixelizer.ts`
 **Dono de:** Pipeline de pixelização de imagem (remoção de fundo, paleta, reamostragem) para sprite v-pet.
@@ -5263,7 +5274,7 @@ Cosméticos do nível 3 das conquistas (S45, 06/12/2026): `CONQUISTA_DECOR` liga
 
 ### `src/utils/agendaSave.ts` (06/12/2026, Planejar o dia F1)
 
-**Dono de:** o dado puro da grade do dia (`GameState.agenda`): tipos, normalize tolerante, recorrência por dias da semana, skips e o cálculo das atividades de hoje. Sem feito/não feito. Dado sensível (contrato no padrão do Caderno).
+**Dono de:** o dado puro da grade do dia (`GameState.agenda`): tipos, normalize tolerante, recorrência por dias da semana, skips, o check por dia (`done: {id, day}[]`, sem pontos) e o cálculo das atividades de hoje. Dado sensível (contrato no padrão do Caderno).
 
 ### `src/utils/dayMarks.ts` (06/12/2026, Sapo e Grilo no "Comprometer-se com o dia")
 

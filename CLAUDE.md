@@ -58,6 +58,8 @@ via `language === 'pt-BR'`).
 > engajamento) e o plano em fases que saiu dele. A **essência declarada** está lá e
 > rege as decisões de regra: o Soulmon é um avatar que evolui COM o usuário e o
 > encoraja — nunca um cobrador.
+>
+> **Cobrança leve é permitida (regra de 08/12/2026, `docs/REGISTRO-DE-DECISOES.md` §D-COBRANCA-LEVE):** lembrete ou convite sutil ("Tô com fome", "Me ajuda?", "Volta amanhã?") e promessa pequena e honesta PASSAM. Continua **proibido:** cobrança agressiva, insistência/repetição, culpa, ameaça de perda, contador de dívida, promessa exagerada ou falsa. Guardas e críticos não vetam o que é sutil.
 
 > **`docs/REGISTRO-DE-DECISOES.md`** consolida, por tema, cada escolha de produto
 > ao lado da evidência que a sustentou, da alternativa que perdeu e do gatilho
