@@ -72,15 +72,29 @@ describe('RedilGame', () => {
     spy.mockRestore();
   });
 
-  it('arte real: cada casa desenha as imagens dos tiles (sem SVG), o bloqueio soma a marca e a borda passável fica em ouro só no código', () => {
+  it('arte real: cada casa desenha as imagens dos tiles, o bloqueio soma a marca e só a borda passável ganha o contorno dourado', () => {
     art.on = true;
     const { container } = renderWithCss(<RedilGame {...base} onEarnPoints={vi.fn()} onExit={vi.fn()} />);
-    expect(container.querySelector('[data-redil-board] svg')).toBeNull();
+    // sem a arte da saída, só a borda passável leva o contorno dourado (SVG fino); o resto é imagem pura
+    expect(container.querySelectorAll('[data-redil-board] svg').length).toBe(16 - 0);
+    for (let i = 0; i < 25; i++) expect(cell(container, i).querySelectorAll('svg').length).toBe(isBorder(5, 5, i) ? 1 : 0);
     const alvo = neighbors(5, 5, 12)[0];
     expect(cell(container, alvo).querySelectorAll('img')).toHaveLength(0 + 1);
     fireEvent.click(cell(container, alvo));
     expect(cell(container, alvo).querySelectorAll('img')).toHaveLength(2); // inativo + bloqueio
     for (let i = 0; i < 25; i++) expect(cell(container, i).querySelector('img')!.getAttribute('src')).toMatch(/tile-/);
+  });
+
+  it('D-108: com a arte real o buraco é casa SEM tile (nenhuma imagem) e a tela final não desenha o tabuleiro', async () => {
+    art.on = true;
+    const m = await import('../../utils/mente/redil');
+    const cells = Array<import('../../utils/mente/redil').RedilCell>(25).fill('active');
+    cells[8] = 'hole';
+    const spy = vi.spyOn(m, 'redilForLevel').mockReturnValue({ w: 5, h: 5, cells, blocks: [], wild: 12 });
+    const { container } = renderWithCss(<RedilGame {...base} onEarnPoints={vi.fn()} onExit={vi.fn()} />);
+    expect(cell(container, 8).querySelectorAll('img')).toHaveLength(0);
+    expect(cell(container, 7).querySelectorAll('img')).toHaveLength(1);
+    spy.mockRestore();
   });
 
   it('H8: o sprite do selvagem tem ~1,6x a largura da casa', () => {
@@ -100,6 +114,19 @@ describe('RedilGame', () => {
     fireEvent.click(doc.querySelector('[data-redil-to-result]')!);
     const linha = [...doc.querySelectorAll('[data-redil-end] div')].find(d => d.textContent?.startsWith('Bloqueios'))!;
     expect(linha.textContent).toBe('Bloqueios13') // o campo do mock já nasce com 5 bloqueios: (5+1) + (5+2); só o último daria 7;
+  });
+
+  it('D-108: a tela final mostra o placar "capturou X de Y" e um Soulmon saltando por captura', () => {
+    const { container } = renderWithCss(<RedilGame {...base} onEarnPoints={vi.fn()} onExit={vi.fn()} />);
+    const doc = container.ownerDocument;
+    fireEvent.click(cell(container, neighbors(5, 5, 12)[0])); // captura 1
+    act(() => { fireEvent.click(doc.querySelector('[data-redil-next]')!); });
+    fireEvent.click(cell(container, 0)); fireEvent.click(cell(container, 24)); // foge no campo 2
+    fireEvent.click(doc.querySelector('[data-redil-to-result]')!);
+    expect(doc.querySelector('[data-redil-score]')!.textContent).toBe('Você capturou 1 de 2');
+    const saltadores = doc.querySelectorAll<HTMLImageElement>('[data-redil-leaper]');
+    expect(saltadores).toHaveLength(1);
+    expect(saltadores[0].style.animation).toContain('redil-leap');
   });
 
   it('H7: a ajuda explica que prender = sem caminho até a borda, mesmo com casas livres', async () => {

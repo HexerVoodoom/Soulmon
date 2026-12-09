@@ -1,5 +1,10 @@
 # Status do Soulmon — registro vivo
 
+> ## 09/12/2026 — Hunt 9×9, tile maior e tela final com os capturados saltando (D-108, `feat/d108-hunt-9x9`)
+> - **Feito:** tabuleiro 9×9 (era 9×13); casa ~47 px de largura em 360 (os prints têm 37) e 34 px de altura; 15 a 17 obstáculos fixos por campo em todo nível, dificuldade por composição e espalhamento (recalibrado pela análise dos 6 prints do Dolly, tabela na SPEC-S38B §2); contorno dourado da saída também com a arte real; tela final "capturou X de Y" com os Soulmons capturados saltando. Decisão e alternativa que perdeu (9×13) em `§D108-HUNT-9X9`.
+> - **Tile ativo liso (pedido do dono):** `tile-ativo.webp` trocado pela versão sem a malha turquesa na face (processamento, sem IA; fonte `E:\Soulmon-assets\hunt-tilesinal2	ile-ativo-liso.webp`, registro em `registro.jsonl`); legível contra o inativo (escuro) e o superativo (estrela brilhante, que não depende das linhas).
+> - **Decisões do dono aplicadas (modal):** obstáculo fixo = buraco (casa sem tile), 14 a 16 por campo; tela final com campo limpo e Sair secundário; casa esticada na vertical (razão 0,94, ~44 px de toque, arte 25:16 distorcida).
+> - **Não verificado:** toque com dedo real; gosto visual da distorção do tile.
 > ## 09/12/2026 — D-109: Pedra-Papel-Tesoura com os 3 tipos
 > - **Feito:** as jogadas do PPT passam a ser Poder (pedra) · Benevolência (papel) · Harmonia (tesoura), com os ícones `icon-attr-*` que já existiam; ciclo Harmonia > Benevolência > Poder > Harmonia (`rpsBeats`); regra escrita na tela de entrada; nome acessível PT/EN em cada botão. Combate: NÃO há vantagem por tipo (só por elemento), então NÃO entrou frase de loading.
 > - **Em aberto:** bônus de tipo no combate = D-110 (a criar com a mestra); só então entra a frase de loading. Legenda do ciclo visível durante a jogada.

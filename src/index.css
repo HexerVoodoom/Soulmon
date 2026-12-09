@@ -8386,6 +8386,7 @@ html[data-ui="minimal"] :is(.sm2-corner-link [data-corner-map-icon] > *, [data-m
 @keyframes redil-hop { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-22%); } }
 @keyframes redil-bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4%); } }
 /* Hunt (D-67): pulinho de comemoração ao ser preso. */
+@keyframes redil-leap { 0%, 100% { transform: translateY(0) scale(1, .94); } 45% { transform: translateY(-46px) scale(.96, 1.06); } 75% { transform: translateY(0) scale(1.04, .94); } }
 @keyframes redil-caught { 0%, 100% { transform: translateY(0) scale(1); } 40% { transform: translateY(-30%) scale(1.08); } 70% { transform: translateY(0) scale(.96, 1.04); } }
 @keyframes redil-pop-in { from { opacity: 0; } to { opacity: 1; } }
 [data-dream-item] { font-size: calc(var(--dream-item-px) * .8); }
