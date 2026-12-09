@@ -4734,8 +4734,8 @@ O CORPO da reconciliação, fora do chunk de entrada (orçamento de bytes): `rec
 **Chamado por:** `src/components/mente/ZipGame.tsx`
 
 ### `src/utils/mente/redil.ts`
-**Dono de:** a regra pura do Hunt (ex-Redil/Pen, D-65; id `redil`; Dolly do BrainGymmer reescrito com Soulmon selvagem, `docs/SPEC-S38B-DUNGEON-BOSS-E-MINIGAME-REDE.md`): campo hexagonal odd-r de 6 vizinhos, 1 bloqueio por turno, o selvagem anda 1 casa por BFS até a borda (empate sorteado), água (casa escura) não entra nem é bloqueável (D-68), obstáculos fixos, captura por isolamento, escape ao pisar na borda; tudo por `rng`.
-**Exports:** `REDIL_BITS_PER_CAPTURE = 2`, `REDIL_MAX_BITS = 20`, `redilBits`, `neighbors`, `isBorder`, `wildStep`, `canBlock`, `playTurn`, `redilForLevel`, `RedilBoard`, `RedilCell`, `RedilStatus`.
+**Dono de:** a regra pura do Hunt (ex-Redil/Pen, D-65; id `redil`; Dolly do BrainGymmer reescrito com Soulmon selvagem, `docs/SPEC-S38B-DUNGEON-BOSS-E-MINIGAME-REDE.md`): campo hexagonal odd-r de 6 vizinhos, 1 bloqueio por turno, o selvagem anda 1 casa por BFS até a borda (empate sorteado), quatro tipos de casa (revisão 09/12: ativa, inativa, superativa não bloqueável mas pisável, buraco só no interior; D-68: inativa e buraco não entram), tabuleiro 9×13 com o selvagem a ≥4 passos da borda, níveis balanceados por simulação com um bot guloso, captura por isolamento, escape ao pisar na borda; tudo por `rng`.
+**Exports:** `REDIL_BITS_PER_CAPTURE = 2`, `REDIL_MAX_BITS = 20`, `redilBits`, `neighbors`, `isBorder`, `wildStep`, `canBlock`, `playTurn`, `redilForLevel`, `distToBorder`, `redilBotMove`, `botWins`, `RedilBoard`, `RedilCell`, `RedilStatus`.
 **Chamado por:** `src/components/mente/RedilGame.tsx`, `src/components/play/PlaySheets.tsx`
 
 ### `src/utils/rankings.ts`
