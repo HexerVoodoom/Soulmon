@@ -1,7 +1,7 @@
 # Visão — o que o Soulmon é, para quem, e o que ele nunca pode virar
 
-> **Dono:** doc-redator-regras · **Data:** 16/11/2026 (delta `b0c1e59c..6b7773143`: §8 o Bit vindo de Crédito paga tudo e a vantagem paga é segurada só pelo teto de 5% do combate; §10 adendo de 16/11/2026 — identidade de arte revista, Health Connect, Rift sem limite diário, companheiro invocado, catraca anti-slop; nenhuma linha vermelha numerada mudou); anterior: 30/09/2026 (delta `3532ccf5..bcfe7ca6`: §10: as MIS-13..MIS-16 das Travessias respondidas pelo dono; nenhuma linha vermelha mudou); anterior: 30/09/2026 (delta `cfe27cc7..3532ccf5`: §10: a terceira exceção da Camada 3 (Passeio + Travessias) passa de decidida a IMPLEMENTADA; nenhuma linha vermelha mudou); anterior: 30/09/2026 (delta `4a894f90..cfe27cc7`: §10 adendo de 30/09/2026 ganha a terceira exceção da Camada 3 — Passeio + Travessias, decidida e não implementada; nenhuma linha vermelha mudou); anterior: 30/09/2026 (delta `ae366480..5edfcfba`: §3 a língua principal passa a ser o inglês e o público é global; §10 adendo de 30/09/2026 — inglês primeiro, os três prédios como segunda exceção da Camada 3, balanço, duelo fantasma; nenhuma linha vermelha mudou); anterior: 29/09/2026 (Camada 3: a exceção da Guilda no §10); anterior: 22/09/2026 (4ª sincronização do dia, delta `fadb1167..89554b5d`: §10 ganhou o adendo de 22/09/2026 — alocação de elemento ⏸️ parqueada para a v2.0 (decisão do dono) com o código inerte na `main`, e o CI parado como pendência já registrada; nenhuma linha vermelha mudou; anterior: 3ª sincronização do dia, delta `cd66940f..cf6315e1`: §8 ganhou a camada recorrente DECIDIDA (#55 — assinatura de IA, sprite fora, construir depois do E0, ponteiro para `REGISTRO-DE-DECISOES.md` §5.4) e §9b nasceu (plataformas suportadas, #49/#69) — as duas passagens entraram no próprio `cf6315e1` e foram conferidas aqui; anterior: 2ª sincronização do dia, delta `a6c1cd8a..592e2c14`: §7 relido — nenhuma linha mudou de estado; a simulação da QA Rodada 2 só gerou perguntas ao dono, não regra) · **Estado:** verificado em 24/09/2026 por doc-verificador (código em `78ef5367` — adendo da §10 de 24/09: `ShopModal.tsx` apagado, `ItemsWindow` só exporta helpers para a `Mochila` (não é mais tela), `INCUBATION_MIN_MS` = 30 min, âncoras `#loja`/`#evolucao` existem no `02`); anterior: verificado em 22/09/2026 por doc-verificador (delta `fadb1167..89554b5d` — o adendo da §10 conferido contra `docs/STATUS.md` § "22/09/2026 — alocação de ELEMENTO" (parqueamento, CI: seis runs/três workflows, #48), contra o cabeçalho de parqueamento da spec e contra o fonte: nenhum chamador passa `plano` (`grep -rn 'buildFicha(' src` → só fonte e testes)); anterior: verificado em 22/09/2026 por doc-verificador (delta `cd66940f..cf6315e1` — §8 conferido contra o docstring de `FULL_UNLOCK_SKU` em `src/utils/monetization.ts` e `grep -rn 'subscription\|recorrente' src/utils/monetization.ts` → nenhum SKU recorrente; §9b contra `PERGUNTAS-DO-DONO.md` #49/#69); anterior: verificado em 22/09/2026 por doc-verificador (delta `a6c1cd8a..592e2c14` — §7 conferido contra `ls src/*.contract.test.ts`; anterior no mesmo dia: delta `f4086ce0..a6c1cd8a`, QA Rodada 1 — §7 linha 15 (a #15 passa a "por teste": `src/copy.semFomo.contract.test.ts` existe e varre o que a linha diz) e a contagem 13/8 conferidas contra `ls src/*.contract.test.ts` e o cabeçalho do guard; anterior: delta `f02a3166..4a8b8049`, execução das respostas #11–#39 — §3 tabela do público (18+ é ICP, primeiro usuário), §7 linha 16 e §10 adendo (Camada 3 congelada, cobrança web depois) conferidos contra `REGISTRO-DE-DECISOES.md` e `PERGUNTAS-DO-DONO.md`; anterior: delta `15164e4c..7e5d0ba9`: §7 "A bíblia narrativa obedece às 21" e §10 conferidos contra `REGISTRO-DE-DECISOES.md` §14.1–§14.4, `NARRATIVA-PROPOSTAS.md` e `src/narrativa.contract.test.ts` — P1/P2/P5/P8/P9/P10 fechadas, `EXCECOES`, faixas de `welcomeBack`, trava de crise; verificação anterior: último item do adendo da §10, delta `5ac3d351..8d318529`, som/S16 + chaves na `SettingsPage`; o resto: sincronizado com `9875477b`, delta `dc72579e..9875477b`: decisões do dono no `REGISTRO-DE-DECISOES.md` §14, copy da bíblia em tela, trava de crise no chat — só nas §7 e §10; verificação anterior do delta `2580b73a..dc72579e`: 21/09/2026)
-> **Estado:** verificado em 16/11/2026 por doc-verificador (sincronizado até 6b7773143)
+> **Dono:** doc-redator-regras · **Data:** 09/12/2026 (delta `34c8a1b0..cde933cf`: §1/§7 a cobrança LEVE passa a ser permitida (§D-COBRANCA-LEVE, 08/12/2026) sem tocar nenhuma das 21 linhas vermelhas; §8 a assinatura Membership (`soulmon_member_1m`/`3m`/`6m`/`12m`) está no código, o trimestral saiu, e o pacote mensal inclui 💗 (⚠️ tensão com a #13); §10 adendo de 09/12/2026 — regra fundamental de modal, lançamento em janeiro, reset geral de 01/12; nenhuma linha vermelha numerada mudou); anterior: 16/11/2026 (delta `b0c1e59c..6b7773143`: §8 o Bit vindo de Crédito paga tudo e a vantagem paga é segurada só pelo teto de 5% do combate; §10 adendo de 16/11/2026 — identidade de arte revista, Health Connect, Rift sem limite diário, companheiro invocado, catraca anti-slop; nenhuma linha vermelha numerada mudou); anterior: 30/09/2026 (delta `3532ccf5..bcfe7ca6`: §10: as MIS-13..MIS-16 das Travessias respondidas pelo dono; nenhuma linha vermelha mudou); anterior: 30/09/2026 (delta `cfe27cc7..3532ccf5`: §10: a terceira exceção da Camada 3 (Passeio + Travessias) passa de decidida a IMPLEMENTADA; nenhuma linha vermelha mudou); anterior: 30/09/2026 (delta `4a894f90..cfe27cc7`: §10 adendo de 30/09/2026 ganha a terceira exceção da Camada 3 — Passeio + Travessias, decidida e não implementada; nenhuma linha vermelha mudou); anterior: 30/09/2026 (delta `ae366480..5edfcfba`: §3 a língua principal passa a ser o inglês e o público é global; §10 adendo de 30/09/2026 — inglês primeiro, os três prédios como segunda exceção da Camada 3, balanço, duelo fantasma; nenhuma linha vermelha mudou); anterior: 29/09/2026 (Camada 3: a exceção da Guilda no §10); anterior: 22/09/2026 (4ª sincronização do dia, delta `fadb1167..89554b5d`: §10 ganhou o adendo de 22/09/2026 — alocação de elemento ⏸️ parqueada para a v2.0 (decisão do dono) com o código inerte na `main`, e o CI parado como pendência já registrada; nenhuma linha vermelha mudou; anterior: 3ª sincronização do dia, delta `cd66940f..cf6315e1`: §8 ganhou a camada recorrente DECIDIDA (#55 — assinatura de IA, sprite fora, construir depois do E0, ponteiro para `REGISTRO-DE-DECISOES.md` §5.4) e §9b nasceu (plataformas suportadas, #49/#69) — as duas passagens entraram no próprio `cf6315e1` e foram conferidas aqui; anterior: 2ª sincronização do dia, delta `a6c1cd8a..592e2c14`: §7 relido — nenhuma linha mudou de estado; a simulação da QA Rodada 2 só gerou perguntas ao dono, não regra) · **Estado:** verificado em 24/09/2026 por doc-verificador (código em `78ef5367` — adendo da §10 de 24/09: `ShopModal.tsx` apagado, `ItemsWindow` só exporta helpers para a `Mochila` (não é mais tela), `INCUBATION_MIN_MS` = 30 min, âncoras `#loja`/`#evolucao` existem no `02`); anterior: verificado em 22/09/2026 por doc-verificador (delta `fadb1167..89554b5d` — o adendo da §10 conferido contra `docs/STATUS.md` § "22/09/2026 — alocação de ELEMENTO" (parqueamento, CI: seis runs/três workflows, #48), contra o cabeçalho de parqueamento da spec e contra o fonte: nenhum chamador passa `plano` (`grep -rn 'buildFicha(' src` → só fonte e testes)); anterior: verificado em 22/09/2026 por doc-verificador (delta `cd66940f..cf6315e1` — §8 conferido contra o docstring de `FULL_UNLOCK_SKU` em `src/utils/monetization.ts` e `grep -rn 'subscription\|recorrente' src/utils/monetization.ts` → nenhum SKU recorrente; §9b contra `PERGUNTAS-DO-DONO.md` #49/#69); anterior: verificado em 22/09/2026 por doc-verificador (delta `a6c1cd8a..592e2c14` — §7 conferido contra `ls src/*.contract.test.ts`; anterior no mesmo dia: delta `f4086ce0..a6c1cd8a`, QA Rodada 1 — §7 linha 15 (a #15 passa a "por teste": `src/copy.semFomo.contract.test.ts` existe e varre o que a linha diz) e a contagem 13/8 conferidas contra `ls src/*.contract.test.ts` e o cabeçalho do guard; anterior: delta `f02a3166..4a8b8049`, execução das respostas #11–#39 — §3 tabela do público (18+ é ICP, primeiro usuário), §7 linha 16 e §10 adendo (Camada 3 congelada, cobrança web depois) conferidos contra `REGISTRO-DE-DECISOES.md` e `PERGUNTAS-DO-DONO.md`; anterior: delta `15164e4c..7e5d0ba9`: §7 "A bíblia narrativa obedece às 21" e §10 conferidos contra `REGISTRO-DE-DECISOES.md` §14.1–§14.4, `NARRATIVA-PROPOSTAS.md` e `src/narrativa.contract.test.ts` — P1/P2/P5/P8/P9/P10 fechadas, `EXCECOES`, faixas de `welcomeBack`, trava de crise; verificação anterior: último item do adendo da §10, delta `5ac3d351..8d318529`, som/S16 + chaves na `SettingsPage`; o resto: sincronizado com `9875477b`, delta `dc72579e..9875477b`: decisões do dono no `REGISTRO-DE-DECISOES.md` §14, copy da bíblia em tela, trava de crise no chat — só nas §7 e §10; verificação anterior do delta `2580b73a..dc72579e`: 21/09/2026)
+> **Estado:** verificado em 09/12/2026 por doc-verificador (sincronizado até `cde933cf`; anterior: verificado em 16/11/2026 até 6b7773143)
 > **Verificação:** `npx vitest run src/utils/currencies.test.ts src/utils/monetization.fronteira.test.ts src/utils/restWindow.test.ts src/utils/passives.test.ts src/utils/bond.test.ts src/utils/habitRhythm.test.ts src/hooks/useDailyReset.test.ts src/plugins/widgetSemCobranca.contract.test.ts` — são os testes que travam, em código, as linhas vermelhas citadas aqui. Toda contagem deste doc traz, na própria linha, o comando que a mediu em 09/09/2026.
 > **Não cobre:** as regras de jogo em si (→ `02-REGRAS-DE-NEGOCIO.md`), telas e navegação (→ `03-FLUXO-DE-TELAS.md`), identidade visual (→ `04-IDENTIDADE-VISUAL.md`), arquitetura, deploy e integrações (→ `05-ARQUITETURA.md`, `08-INTEGRACOES-E-DEPLOY.md`), o histórico das decisões (→ `09-HISTORICO.md`, `10-DISCUSSOES-E-DECISOES.md`).
 > **Precedência:** código > teste > `CLAUDE.md` > este documento. Onde discordarem, o código está certo e este doc tem defeito.
@@ -42,6 +42,18 @@ Três elementos, nenhum decorativo (mesma fonte):
 | 1 | **Unicidade** — pipeline oráculo → class-system → bestiário → sprite por IA entrega um pet que ninguém mais tem | [`docs/ORACULO.md`](../ORACULO.md), `src/utils/oracle.ts`, `src/utils/soulProfile/pipeline.ts` |
 | 2 | **Acoplamento com esforço real** — todo parâmetro ou é alimentado por tarefa cumprida, ou gasta recurso que veio de tarefa cumprida | é o critério **B**, [§5](#os-quatro-criterios) |
 | 3 | **A cláusula negativa** — "nem score": o jeito mais comum de virar cobrador não é punir, é *medir* | é a origem das proibições #14 e #21, [§7](#as-linhas-vermelhas) |
+
+> ⚠️ **Nuance de 08/12/2026 (§D-COBRANCA-LEVE, dono):** a cláusula "nunca um
+> cobrador" **não** proíbe mais todo lembrete. Lembrete ou convite leve e sutil
+> ("Tô com fome", "Me ajuda?", "Volta amanhã?") e promessa pequena e honesta
+> **passam**. Continua **proibido**: cobrança agressiva, insistência ou
+> repetição, culpa, ameaça de perda, contador de dívida, promessa exagerada ou
+> falsa. ⚰️ O veto absoluto a qualquer cobrança ou promessa valeu até 08/12/2026.
+> Alcance: a regra e o critério de revisão (`CLAUDE.md`, `NARRATIVA-E-UNIVERSO.md`
+> §13, `CHAT-SOULMON.md`, os agentes de copy, design, guarda e crítico). **Código e
+> réguas não mudaram** (`widgetSemCobranca.contract.test.ts`, win-back com 2
+> mensagens). Falsifica: lembrete sutil que gere culpa relatada, desinstalação ou
+> pedido para silenciar — aí volta o veto naquele ponto.
 
 E o que ele **nunca deve virar**, na mesma fonte: app que tranca cuidado atrás
 de paywall recorrente; app de métricas de desempenho; gacha (o pet é
@@ -329,6 +341,12 @@ Do arquivo do guarda (`.claude/agents/soulmon-guarda-linha-vermelha.md`):
 5. Se o usuário visse o mecanismo por dentro, se sentiria manipulado?
 6. Isto cabe na frase da tese, dita em voz alta, sem constrangimento?
 
+> **Desde 08/12/2026 o guarda e os críticos não vetam o que é sutil** (cobrança
+> leve, §1 e §D-COBRANCA-LEVE). Isto **não** abre exceção a nenhuma das 21: a #15
+> (FOMO que tira), a #14, a #19 e a #21 seguem inteiras, e a régua
+> `src/copy.semFomo.contract.test.ts` não mudou. A pergunta 1 acima continua: o
+> lembrete leve convida à tarefa, nunca vira "querer a notificação".
+
 > **O guarda recusa nos DOIS sentidos**: punição que cobra **e** perdão que
 > esvazia. *"Se num parecer você nunca disse 'isto perdoa demais', você só está
 > fazendo metade do trabalho."*
@@ -371,9 +389,30 @@ alternativas que perderam e os gatilhos de revisão está em
 lá, não o estado. ⚰️ Até esta data a camada recorrente aqui descrita era
 "estação cosmética" — **o conteúdo mudou para IA de texto/voz**.
 
-**Nada disto está implementado**: `monetization.ts` não tem SKU recorrente e o
-que vale hoje é o teto por tier (`_aiGuard.js` › `AI_LIMITS.chat`, demo 30 /
-paid 120 por dia).
+⚠️ **A camada recorrente que existe no código em 09/12/2026 é a MEMBERSHIP, não a
+de IA** (REGISTRO `§P5-ASSINATURA-1..5`, 01/12/2026, dono): quatro planos no código —
+`soulmon_member_1m`, `3m`, `6m` e `12m` (o `3m` entrou na D-61, 08/12/2026; a
+`§P5-ASSINATURA-1` e a `-3` ainda dizem "três"; `src/utils/subscription.ts`,
+`SubscriptionSection`, em Configurações › Sua conta; preço sempre o da Play, na
+moeda do país). ⚰️ O trimestral `soulmon_cosmetic_quarterly` (D10) **saiu sem
+legado** (ninguém comprou). Qualquer plano abre a vitrine cosmética (`bg`/
+`furniture`); vigência vem só da Google; não há tier nem Crédito por assinatura;
+membro não compra outro plano no app (troca na Play); excluir a conta fica
+**bloqueado** enquanto o plano renova. Há **pacote mensal** decidido pelo
+servidor (`claim-member-pack`, `src/utils/memberPack.ts`): por 30 dias de
+assinatura ativa, 1 Golden Glitchtama, 2 💗 e 2 Faíscas de Alma. A assinatura de
+**IA** (#55, R$ 9,90/mês) segue sem SKU em `monetization.ts`; o que vale para IA
+hoje é o teto por tier (`_aiGuard.js` › `AI_LIMITS.chat`, demo 20 / paid 100 por
+dia).
+
+⚠️ **PENDENTE DO DONO — tensão com a proibição #13:** o pacote mensal entrega 💗
+(cura de coração) a quem paga. A `docs/ASSINATURA-SPEC.md` lista "qualquer
+benefício de CUIDADO — nem cura, nem escudo" como proibido justamente para a
+frase "pagar nunca deixa sua criatura mais forte" poder existir. O código e o
+REGISTRO §P5-ASSINATURA-2 entregam o 💗; a #13 e a spec dizem o contrário. Não
+está registrado que o dono tenha pesado as duas coisas juntas. Linha vermelha
+**não suavizada** aqui: a #13 continua escrita como está e a divergência fica
+aberta até o dono decidir.
 
 ### As três moedas, e a fronteira que nunca se cruza
 
@@ -670,6 +709,28 @@ O que está aberto e **depende do dono** está na seção 3 de
 - **Dado de saúde de fora: a intenção da regra ficou mais estreita** (§283, dono, 20/10/2026, executada em 10/11/2026). O Google Fit continua proibido; o **Health Connect** é permitido SÓ com opt-in explícito, SÓ leitura (`READ_STEPS`) e SÓ o total de passos do dia. A linha desta Visão sobre o sensor se mantém: passo nunca pontua sozinho, quem não tem sensor não fica em desvantagem, sem cobrança. `PRIVACY_VERSION` = `'2026-11-09'` foi publicada antes do recurso.
 - **Rift sem limite diário** (§451): quem freia a descida é só a energia, e a regeneração ficou mais lenta (80 min). Perder continua sem custar coração. **Companheiro invocado** ligado (§459): cosmético de combate sem vantagem paga. **Retrospectiva de segunda** (§431) no lugar do cartão semanal: descreve a semana e devolve um bônus ao hábito mais difícil, nunca um veredito ([`02` §38/§69](02-REGRAS-DE-NEGOCIO.md#delta-2026-11-16)).
 - **Catraca anti-slop** (§379): `npm run antislop:check` impede que o `slop-scan` suba; subir o baseline é decisão do dono. Janela de teste aberta até 26/11/2026 (§317): todo e-mail verificado entra como licenciado no beta.
+- Nenhuma das 21 linhas vermelhas numeradas mudou nesta passagem.
+
+### Adendo de 09/12/2026
+
+- **Regra fundamental do dono (18/11/2026, `CLAUDE.md`): dúvida sempre em modal.**
+  Toda dúvida ou confirmação ao dono vai SÓ por modal (`AskUserQuestion`, até 4 por
+  chamada, recomendada primeiro, cada pergunta autocontida), nunca em texto corrido.
+  Agente que não abre modal devolve a dúvida à sessão principal e, até lá, decide
+  pela opção mais segura e registra. `docs/PERGUNTAS-DO-DONO.md` é só registro,
+  nunca canal de pergunta. É regra de processo, não de produto.
+- **Cobrança leve permitida (08/12/2026)**: ver §1 e a nota no §7. Nenhuma das 21
+  mudou; muda o critério de revisão de copy.
+- **Lançamento (REGISTRO, pedidos de 25/11/2026):** o teste fechado da Play
+  terminou em 26/11; pre-season em dezembro, lançamento em janeiro; versão Steam
+  para o dia 01. Isso substitui o "teste fechado" do estado de 20/10/2026 acima.
+- **Reset geral de 01/12/2026** (`§P5-RESET-GERAL`): todo save anterior a
+  01/12 00:00 (BRT) volta ao ovo (BB) com Vínculo e talentos zerados; formas
+  desbloqueadas, Bits, itens e essências ficam. Reversão pelo `prereset:<saveId>`.
+  Quem usou o app antes ganha prêmios de beta tester (skin de widget, moldura de
+  avatar, acesso à versão completa sem Créditos). Regra de jogo, não linha vermelha.
+- **Membership** no ar no código (§8 acima), com a tensão aberta entre o 💗 do
+  pacote mensal e a #13.
 - Nenhuma das 21 linhas vermelhas numeradas mudou nesta passagem.
 
 ---
