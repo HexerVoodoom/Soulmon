@@ -137,6 +137,16 @@ jobs:
             ./gradlew assembleDebug --no-daemon
           fi
 
+      - name: Diag values.xml sem name
+        if: failure()
+        run: |
+          f=android/app/build/intermediates/incremental/debug/mergeDebugResources/merged.dir/values/values.xml
+          python3 - "$f" <<'PY'
+          import sys,xml.etree.ElementTree as E
+          for e in E.parse(sys.argv[1]).getroot():
+              if 'name' not in e.attrib: print('NONAME',e.tag,e.attrib,(e.text or '')[:80],[c.tag for c in e][:5])
+          PY
+
       - name: Print APK signing certificate
         run: |
           APKSIGNER="$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner 2>/dev/null | sort -V | tail -1)"
