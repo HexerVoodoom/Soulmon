@@ -316,7 +316,7 @@ export function DailyRituals({
         flipKey={`t:${task.id}`}
         kind="task"
         name={task.name}
-        marks={marksDe(task.id)}
+        marks={marksDe(task.id, task.completed)}
         value={task.completed ? (etapas.length || 1) : feitasEtapas}
         max={Math.max(1, etapas.length || 1)}
         done={task.completed}
@@ -534,10 +534,10 @@ export function DailyRituals({
   );
 
   /** Sapo/grilo de hoje na linha (16px, com nome acessível). */
-  function marksDe(id: string | number): ReactNode {
+  function marksDe(id: string | number, done = false): ReactNode {
     const m = dayPlan?.marks;
     const mine = m ? MARK_KINDS.filter(k => markId(m, k) === String(id)) : [];
-    return mine.length ? mine.map(k => <span key={k} data-ritual-mark={k} role="img" aria-label={markText(k, 'aria')} style={{ display: 'flex', flex: 'none' }}><MarkIcon kind={k} size={32} /></span>) : undefined;
+    return mine.length ? mine.map(k => <span key={k} data-ritual-mark={k} role="img" aria-label={markText(k, 'aria')} style={{ display: 'flex', flex: 'none' }}><MarkIcon kind={k} size={32} done={done} /></span>) : undefined;
   }
 
   function renderHabit(activity: Activity & { disponivelHoje: boolean; isComplete: boolean }): ReactNode {
@@ -567,7 +567,7 @@ export function DailyRituals({
         action={acao}
         kind="habit"
         name={activity.name}
-        marks={marksDe(activity.id)}
+        marks={marksDe(activity.id, activity.isComplete)}
         bonus={!!bonusActivityIds?.includes(activity.id) || weeklyBonusActivityId === activity.id}
         {...nivelDaLinha(activity, language)}
         value={etapas.length > 0 ? feitasEtapas : (activity.isComplete ? 1 : 0)}
