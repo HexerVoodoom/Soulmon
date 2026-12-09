@@ -8,7 +8,7 @@ import { widgetVoiceJson, WIDGET_VOICE_KINDS } from './SoulmonWidgetPlugin';
 const itens = (xml: string, nome: string) => {
   const m = new RegExp(`<string-array name="widget_say_${nome}"[^>]*>([\\s\\S]*?)</string-array>`).exec(xml);
   expect(m, nome).not.toBeNull();
-  return [...m![1].matchAll(/<item>([^<]*)<\/item>/g)].map((x) => x[1].replace(/\'/g, "'"));
+  return [...m![1].matchAll(/<item>([^<]*)<\/item>/g)].map((x) => x[1].replace(/\\'/g, "'"));
 };
 const en = readFileSync('android/app/src/main/res/values/strings.xml', 'utf8');
 const pt = readFileSync('android/app/src/main/res/values-pt/strings.xml', 'utf8');
