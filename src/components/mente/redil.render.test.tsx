@@ -17,6 +17,12 @@ vi.mock('../../utils/mente/redil', async (orig) => {
   };
   return { ...m, redilForLevel: () => quase(), __quase: quase };
 });
+// A arte real existe no repo: os testes do desenho SVG (fallback) desligam a arte; o teste "arte real" a liga.
+const art = vi.hoisted(() => ({ on: false }));
+vi.mock('./huntTileArt', async (orig) => {
+  const m = await orig<typeof import('./huntTileArt')>();
+  return { ...m, huntTileArt: (t: import('./huntTileArt').HuntTile) => (art.on ? m.huntTileArt(t) : undefined) };
+});
 import { RedilGame } from './RedilGame';
 import { isBorder, neighbors } from '../../utils/mente/redil';
 
@@ -25,7 +31,7 @@ const cell = (c: HTMLElement, i: number) => c.querySelector<HTMLButtonElement>(`
 const GOLD = 'rgba(255,205,90,1)';
 const hasGold = (el: Element) => [...el.querySelectorAll('polygon')].some(p => p.getAttribute('stroke') === GOLD);
 
-afterEach(() => { vi.restoreAllMocks(); });
+afterEach(() => { vi.restoreAllMocks(); art.on = false; });
 
 describe('RedilGame', () => {
   it('toda borda passável (ativa) tem stroke dourado; o interior não', () => {
@@ -64,6 +70,17 @@ describe('RedilGame', () => {
     expect(cell(container, 6).disabled).toBe(true);
     expect(cell(container, 11).disabled).toBe(false);
     spy.mockRestore();
+  });
+
+  it('arte real: cada casa desenha as imagens dos tiles (sem SVG), o bloqueio soma a marca e a borda passável fica em ouro só no código', () => {
+    art.on = true;
+    const { container } = renderWithCss(<RedilGame {...base} onEarnPoints={vi.fn()} onExit={vi.fn()} />);
+    expect(container.querySelector('[data-redil-board] svg')).toBeNull();
+    const alvo = neighbors(5, 5, 12)[0];
+    expect(cell(container, alvo).querySelectorAll('img')).toHaveLength(0 + 1);
+    fireEvent.click(cell(container, alvo));
+    expect(cell(container, alvo).querySelectorAll('img')).toHaveLength(2); // inativo + bloqueio
+    for (let i = 0; i < 25; i++) expect(cell(container, i).querySelector('img')!.getAttribute('src')).toMatch(/tile-/);
   });
 
   it('H8: o sprite do selvagem tem ~1,6x a largura da casa', () => {
