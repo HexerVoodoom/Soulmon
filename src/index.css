@@ -8390,6 +8390,7 @@ html[data-ui="minimal"] :is(.sm2-corner-link [data-corner-map-icon] > *, [data-m
 @keyframes redil-pop-in { from { opacity: 0; } to { opacity: 1; } }
 [data-dream-item] { font-size: calc(var(--dream-item-px) * .8); }
 @keyframes dream-flash { 0% { opacity: 0 } 45% { opacity: 1 } 100% { opacity: 1 } }
+@keyframes dream-fade-out { 0% { opacity: 1 } 100% { opacity: 0 } }
 @keyframes dream-unflash { 0% { opacity: 1 } 100% { opacity: 0 } }
 /* D-29: rótulo longo ("Equipar Soul Link") na placa de 240px; se outro idioma não couber numa linha, quebra em duas em vez de cortar. */
 .sm2-evolve-btn[data-label-long] .sm2-evolve-label { font-size: 0.8em; line-height: 1.1; text-align: center; text-wrap: balance; }
