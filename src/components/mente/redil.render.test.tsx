@@ -97,6 +97,16 @@ describe('RedilGame', () => {
     spy.mockRestore();
   });
 
+  it('D-108b: os pés do sprite caem sobre a face do tile (centro a 44% da altura + 15%), horizontalmente centrado', () => {
+    const { container } = renderWithCss(<RedilGame {...base} onEarnPoints={vi.fn()} onExit={vi.fn()} />);
+    const c = cell(container, 12);
+    const cw = parseFloat(c.style.width), tf = parseFloat(c.style.height);
+    const sprite = container.querySelector<HTMLImageElement>('div[aria-hidden="true"] img')!;
+    const size = parseFloat(sprite.style.width);
+    expect(parseFloat(sprite.style.top) + 0.9 * size).toBeCloseTo(tf * 0.59, -1);
+    expect(parseFloat(sprite.style.left) + size / 2).toBeCloseTo(cw / 2, -1);
+  });
+
   it('H8: o sprite do selvagem tem ~1,6x a largura da casa', () => {
     const { container } = renderWithCss(<RedilGame {...base} onEarnPoints={vi.fn()} onExit={vi.fn()} />);
     const cw = parseFloat(cell(container, 12).style.width);
