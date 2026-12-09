@@ -10,6 +10,7 @@ import '../styles/b.css';
 import '../styles/d.css';
 import { existsSync } from 'node:fs';
 import { b } from '../lib/base';
+import { bandeira } from '../lib/bandeiras';
 import Mapa from './Mapa.astro';
 import Cria from './Cria.astro';
 import midia from '../content/midia.json';
@@ -72,8 +73,8 @@ const COLETE: Record<string, Record<string, [string, string][]>> = {
       <img src={b('/marca/logo-160.webp')} width="160" height="120" alt="" />
       <h2 id="lingua-h"><span lang="en">Choose your language</span><br /><span lang="pt-BR">Escolha o idioma</span></h2>
       <div class="lingua-ops">
-        <a class="botao primario" href={b('/')} data-lingua="pt" hreflang="pt-BR" lang="pt-BR">Português</a>
-        <a class="botao primario" href={b('/en/')} data-lingua="en" hreflang="en" lang="en">English</a>
+        <a class="botao primario" href={b('/')} data-lingua="pt" hreflang="pt-BR" lang="pt-BR"><Fragment set:html={bandeira('pt')} /> Português</a>
+        <a class="botao primario" href={b('/en/')} data-lingua="en" hreflang="en" lang="en"><Fragment set:html={bandeira('en', 'bq-gate')} /> English</a>
       </div>
     </div>
   </div>
@@ -87,6 +88,7 @@ const COLETE: Record<string, Record<string, [string, string][]>> = {
         <summary class="topo-aba">{NAV.menu}</summary>
         <ul>{NAV.secoes.map(([id, txt]) => <li><a href={`#${id}`}>{txt}</a></li>)}</ul>
       </details>
+      <span class="idioma-bandeira"><Fragment set:html={bandeira(lang === 'pt' ? 'pt' : 'en', 'bq-topo')} /></span>
       <select class="idioma-sel" data-idioma aria-label={NAV.idioma}>
         <option value={b('/')} data-lingua="pt" selected={lang === 'pt'}>PT · Português</option>
         <option value={b('/en/')} data-lingua="en" selected={lang === 'en'}>EN · English</option>
