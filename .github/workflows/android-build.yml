@@ -143,8 +143,10 @@ jobs:
           f=android/app/build/intermediates/incremental/debug/mergeDebugResources/merged.dir/values/values.xml
           python3 - "$f" <<'PY'
           import sys,xml.etree.ElementTree as E
-          for e in E.parse(sys.argv[1]).getroot():
-              if 'name' not in e.attrib: print('NONAME',e.tag,e.attrib,(e.text or '')[:80],[c.tag for c in e][:5])
+          for p in E.parse(sys.argv[1]).getroot().iter():
+              for e in p:
+                  if 'name' not in e.attrib and e.tag not in ('item',): print('NONAME',p.tag,p.attrib,e.tag,e.attrib)
+                  if e.tag=='item' and 'name' not in e.attrib and p.tag in ('style','declare-styleable'): print('NONAME',p.tag,p.attrib,e.tag,e.attrib)
           PY
 
       - name: Print APK signing certificate
