@@ -1,5 +1,10 @@
 # Status do Soulmon — registro vivo
 
+> ## 09/12/2026 — Hunt 9×9, tile maior e tela final com os capturados saltando (D-108, `feat/d108-hunt-9x9`)
+> - **Feito:** tabuleiro 9×9 (era 9×13); casa ~47 px de largura em 360 (os prints têm 37) e 34 px de altura; 15 a 17 obstáculos fixos por campo em todo nível, dificuldade por composição e espalhamento (recalibrado pela análise dos 6 prints do Dolly, tabela na SPEC-S38B §2); contorno dourado da saída também com a arte real; tela final "capturou X de Y" com os Soulmons capturados saltando. Decisão e alternativa que perdeu (9×13) em `§D108-HUNT-9X9`.
+> - **Tile ativo liso (pedido do dono):** `tile-ativo.webp` trocado pela versão sem a malha turquesa na face (processamento, sem IA; fonte `E:\Soulmon-assets\hunt-tilesinal2	ile-ativo-liso.webp`, registro em `registro.jsonl`); legível contra o inativo (escuro) e o superativo (estrela brilhante, que não depende das linhas).
+> - **Não verificado / em aberto (dono):** gosto visual da tela final e do tile maior; o alvo de toque na vertical é 34 px (<44): o hexágono não cresce sem sobrepor o vizinho.
+
 > ## 09/12/2026 — SPEC-v5 escrita (`docs/spec-v5`)
 > - **Feito:** `docs/design/habitos/SPEC-v5.md` reconstruída do código, dos testes e dos PRs, com os números de seção que o código já cita (§1, §2, §3, §3b, §4.1 a §4.4, §5, §8); registrada no `00-MAPA`, no doc 10 (§20.3) e no REGISTRO (`§SPEC-V5-ESCRITA`). Substitui a decisão anterior do mesmo dia de apontar as citações para a v4.
 > - **Em aberto (dono):** conferir a SPEC-v5. Marcado "a confirmar": o que há em Configurações além da linha de usos do dia atípico, a copy do §8, a numeração do §1 e do §5, e se há métricas e riscos próprios.

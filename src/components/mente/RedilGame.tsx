@@ -27,7 +27,8 @@ const NAME: Record<RedilCell, [string, string]> = {
 };
 const PAD = 6; // respiro em volta da malha
 const HUD_H = 200; // cabeçalho + status + rodapé (medido em 360x800)
-const MIN_CW = 38; // alvo de toque mínimo; em tela baixa o tabuleiro rola
+const MIN_CW = 40; // D-108: tile maior (47 px em 360, os prints têm 37); mínimo em 320 de largura
+const ROW = 0.72; // altura da casa / largura: 0,64 era a razão da arte (25:16); 0,72 dá ~34 px de toque com 9 linhas sobrando altura
 const useViewport = () => {
   const get = () => ({ W: typeof window === 'undefined' ? 360 : window.innerWidth, H: typeof window === 'undefined' ? 800 : window.innerHeight });
   const [vp, setVp] = useState(get);
@@ -56,12 +57,13 @@ export function RedilGame({ language, demoCharacterId, onEarnPoints, onExit }: E
   }, [stage, level, demoCharacterId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const { w, h } = board;
+  const [caught, setCaught] = useState<{ sprite: string; name: string }[]>([]); // D-108: os capturados da partida saltam na tela final
   const [doneBlocks, setDoneBlocks] = useState(0); // bloqueios dos campos já fechados (H9: o resultado soma a sessão toda)
   // Hexágono de topo plano chapado: largura cw, altura tf.
   const vp = useViewport();
   // cabe na largura E na altura úteis (320x568 inclusive); abaixo do mínimo a malha rola dentro do painel
-  const cw = Math.max(MIN_CW, Math.floor(Math.min((Math.min(vp.W, 420) - 16 - 2 * PAD) / (0.75 * w + 0.25), (vp.H - HUD_H - 2 * PAD) / (0.64 * (h + 0.5)))));
-  const tf = Math.round(cw * 0.64);
+  const cw = Math.max(MIN_CW, Math.floor(Math.min((Math.min(vp.W, 420) - 16 - 2 * PAD) / (0.75 * w + 0.25), (vp.H - HUD_H - 2 * PAD) / (ROW * (h + 0.5)))));
+  const tf = Math.round(cw * ROW);
   const wildSize = Math.round(cw * 1.6); // H8: ~1,6x a casa (era 3x e cobria as vizinhas); o sprite tem margem transparente; centrado no hexágono
   const bw = Math.round(cw * (0.75 * (w - 1) + 1));
   const bh = tf * h + Math.round(tf / 2);
@@ -88,11 +90,12 @@ export function RedilGame({ language, demoCharacterId, onEarnPoints, onExit }: E
     const r = playTurn(board, i, Math.random);
     setBoard(r.board);
     setStatus(r.status);
+    if (r.status === 'captured') setCaught(c => [...c, wild]);
   };
   const next = () => { const l = level + 1; setDoneBlocks(n => n + board.blocks.length); setLevel(l); setCaptures(c => c + 1); setBoard(redilForLevel(l, Math.random)); setStatus('playing'); setRound(r => r + 1); };
   const toResult = () => setShowResult(true);
   // D-69: "Jogar de novo" do pop-up de fuga reinicia direto; as capturas já foram pagas ao entrar em `over`.
-  const again = () => { paid.current = false; setShowResult(false); setLevel(1); setCaptures(0); setDoneBlocks(0); setEarned(0); setBoard(redilForLevel(1, Math.random)); setStatus('playing'); setStarted(false); setRound(r => r + 1); };
+  const again = () => { paid.current = false; setShowResult(false); setLevel(1); setCaptures(0); setDoneBlocks(0); setCaught([]); setEarned(0); setBoard(redilForLevel(1, Math.random)); setStatus('playing'); setStarted(false); setRound(r => r + 1); };
 
   const title = 'Hunt'; // D-65: mesmo nome nas duas línguas (pedido do dono)
   const label = (i: number): string => {
@@ -139,7 +142,7 @@ export function RedilGame({ language, demoCharacterId, onEarnPoints, onExit }: E
         <BitsAmount value={redilBits(total)} sign="+" />
       </div>
 
-      <div style={{ flex: '1 1 0', minHeight: 0, overflowY: 'auto', overscrollBehavior: 'contain', display: 'flex', justifyContent: 'center', alignItems: 'flex-start' }}>
+      <div style={{ flex: '1 1 0', minHeight: 0, overflowY: 'auto', overscrollBehavior: 'contain', display: 'flex', justifyContent: 'center', alignItems: 'safe center' }}>
       <div data-redil-board role="group" aria-label={isPt ? 'Campo hexagonal. Toque numa casa livre para bloquear.' : 'Hex field. Tap an open cell to block it.'}
         style={{ flex: 'none', padding: PAD, boxSizing: 'content-box', width: bw, height: bh, position: 'relative' }}>
         <div style={{ position: 'relative', width: bw, height: bh }}>
@@ -157,6 +160,11 @@ export function RedilGame({ language, demoCharacterId, onEarnPoints, onExit }: E
                 <>
                   <img src={huntTileArt(base)} alt="" draggable={false} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none' }} />
                   {blocked && huntTileArt('bloqueio') && <img src={huntTileArt('bloqueio')} alt="" draggable={false} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none' }} />}
+                  {exit && !huntTileArt('saida') && ( // sem a arte da saída: contorno dourado em código (a ajuda fala em "borda dourada")
+                    <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', overflow: 'visible', pointerEvents: 'none' }}>
+                      <polygon points={HEX} transform="translate(5 4) scale(.9 .84)" fill="none" stroke="rgba(255,205,90,1)" strokeWidth={2.5} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+                    </svg>
+                  )}
                   {exit && huntTileArt('saida') && <img src={huntTileArt('saida')} alt="" draggable={false} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none' }} />}
                 </>
               ) : (
@@ -203,7 +211,13 @@ export function RedilGame({ language, demoCharacterId, onEarnPoints, onExit }: E
         <div data-redil-end style={{ position: 'fixed', inset: 0, zIndex: 20, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'space-between', padding: '24px 16px max(16px, env(safe-area-inset-bottom))', background: 'rgba(6,23,26,.96)', boxSizing: 'border-box' }}>
           <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 14, width: '100%', maxWidth: 320 }}>
             <h2 style={{ margin: 0, fontSize: 'var(--sm2-text-xl)', fontWeight: 700, color: '#E6FFF8', textAlign: 'center' }}>{isPt ? 'O selvagem foi embora' : 'The wild one got away'}</h2>
-            <img src={wild.sprite} alt="" aria-hidden="true" draggable={false} style={{ width: 'min(60%, 180px)', height: 'auto', aspectRatio: '1 / 1', objectFit: 'contain', imageRendering: 'pixelated' }} />
+            <p data-redil-score className="sm2-num" style={{ margin: 0, fontSize: 'var(--sm2-text-lg)', fontWeight: 600, color: '#CFEDE6', textAlign: 'center' }}>{isPt ? `Você capturou ${total} de ${level}` : `You captured ${total} out of ${level}`}</p>
+            <div data-redil-leap aria-hidden="true" style={{ position: 'relative', width: '100%', height: 190 }}>
+              {(caught.length ? caught : [wild]).slice(-14).map((c, n) => (
+                <img key={n} data-redil-leaper src={c.sprite} alt="" draggable={false}
+                  style={{ position: 'absolute', left: `${4 + ((n * 53 + 17) % 70)}%`, top: `${((n * 37 + 11) % 62)}%`, width: 56, height: 56, objectFit: 'contain', filter: 'drop-shadow(0 3px 2px rgba(0,0,0,.6))', animation: reduced ? 'none' : `redil-leap ${700 + ((n * 97) % 400)}ms ease-in-out ${(n * 137) % 900}ms infinite` }} />
+              ))}
+            </div>
             <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 8, fontSize: 'var(--sm2-text-md)', color: '#E6FFF8' }}>
               {[
                 [isPt ? 'Capturas' : 'Captures', <span key="c" className="sm2-num">{total}</span>],
