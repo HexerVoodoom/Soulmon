@@ -57,7 +57,7 @@
     <string name="widget_clear_description">Seu Soulmon direto no papel de parede, sem fundo</string>
     <string name="widget_pet_label">Soulmon (só o pet)</string>
     <string name="widget_pet_description">Só o seu Soulmon; de 1x1 até a tela toda, ele cresce junto com o widget</string>
-    <string name="widget_vpet_label">Cage</string>
+    <string name="widget_vpet_label">Gaiola</string>
     <string name="widget_vpet_description">Seu Soulmon numa tela retrô; largo, ocupa mais espaço</string>
     <string name="widget_companion_label">Companheiro</string>
     <string name="widget_companion_description">Seu Soulmon GRANDE numa tela retrô; cabe em 2x2 ou 3x3</string>
@@ -85,4 +85,15 @@
     <string name="widget_home_check_progress">%1$s: %2$s etapas, abra o jogo para marcar</string>
     <string name="widget_home_appt_mark">Marcar %1$s às %2$s</string>
     <string name="widget_home_appt_unmark">%1$s às %2$s: feito. Toque para desmarcar</string>
+    <string name="widget_stage_rookie">Desperto</string>
+    <string name="widget_stage_champion">Ascendente</string>
+    <string name="widget_stage_ultimate">Transcendente</string>
+    <string name="widget_stage_mega">Apoteose</string>
+    <string name="widget_stage_ultra">Zênite</string>
+    <string name="widget_full_label">Soulmon</string>
+    <string name="widget_vertical_label">Soulmon Vertical</string>
+    <string name="widget_chat_label">Soulmon Conversa</string>
+    <string name="widget_screen_label">Soulmon Tela</string>
+    <string name="alarm_channel_name">Alarmes do Soulmon</string>
+    <string name="alarm_channel_description">Alarmes das tarefas do Soulmon</string>
 </resources>
