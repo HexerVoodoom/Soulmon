@@ -1,5 +1,9 @@
 # Status do Soulmon — registro vivo
 
+> ## 09/12/2026 — D-98: sapo e grilo com ícone de depois
+> - **Feito:** `src/assets/day-marks/sapo-depois.png` e `grilo-depois.png` (arte aprovada pelo dono); `MarkIcon` ganhou `done`, e a linha do Hoje (`DailyRituals`, tarefa `completed` / hábito `isComplete`) troca o ícone ao concluir. Teste em `DailyRituals.dayPlan.render.test.tsx`.
+> - **Fora:** o modal Hoje e a bandeja seguem com o ícone de antes (ainda não há conclusão ali); a linha de concluída do histórico (`renderDoneTask`) não mostra marcador.
+
 > ## 09/12/2026 — SPEC-v5 escrita (`docs/spec-v5`)
 > - **Feito:** `docs/design/habitos/SPEC-v5.md` reconstruída do código, dos testes e dos PRs, com os números de seção que o código já cita (§1, §2, §3, §3b, §4.1 a §4.4, §5, §8); registrada no `00-MAPA`, no doc 10 (§20.3) e no REGISTRO (`§SPEC-V5-ESCRITA`). Substitui a decisão anterior do mesmo dia de apontar as citações para a v4.
 > - **Em aberto (dono):** conferir a SPEC-v5. Marcado "a confirmar": o que há em Configurações além da linha de usos do dia atípico, a copy do §8, a numeração do §1 e do §5, e se há métricas e riscos próprios.

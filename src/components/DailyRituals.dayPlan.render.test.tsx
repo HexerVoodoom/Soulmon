@@ -95,4 +95,20 @@ describe('Sapo e grilo na linha do Hoje', () => {
     mount({ view, invite: false });
     expect(document.querySelector('[data-ritual-mark]')).toBeNull();
   });
+
+  it('D-98: concluída troca o ícone do sapo/grilo pelo de depois', () => {
+    const view = dayPlanView({ day: ISO, offered: ['a1', 't1'], picked: ['a1', 't1'], confirmed: true }, ISO, true);
+    const src = (k: string) => (document.querySelector(`[data-ritual-mark="${k}"] [data-mark-icon]`) as HTMLImageElement);
+    mount({ view, invite: false, marks: { frogId: 't1', cricketId: 'a1' } });
+    const antes = src('frog').getAttribute('src');
+    expect(src('frog').hasAttribute('data-mark-done')).toBe(false);
+    cleanup();
+    mount({ view, invite: false, marks: { frogId: 't1', cricketId: 'a1' } }, { tasks: [{ ...conta, completed: true }] });
+    expect(src('frog').hasAttribute('data-mark-done')).toBe(true);
+    expect(src('frog').getAttribute('src')).not.toBe(antes);
+    cleanup();
+    const feita = { ...agua, completedToday: true, lastCompletedDate: TERCA.toDateString() } as unknown as Activity;
+    mount({ view, invite: false, marks: { frogId: 't1', cricketId: 'a1' } }, { activities: [feita, alongar] });
+    expect(src('cricket').hasAttribute('data-mark-done')).toBe(true);
+  });
 });
