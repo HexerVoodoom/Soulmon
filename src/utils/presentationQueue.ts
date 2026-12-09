@@ -61,7 +61,7 @@ export const PRESENTATION_IDLE = 'welcome' as const;
  *  9. `levelUp` (celebração), 10. `evolveTask` ("crie mais atividades" depois de evoluir), 11. `groveMilestone`;
  *  ── FORA do início de dia ──
  * 11b. `vescaSurvey` — a pesquisa da Vesca abrindo sozinha UMA vez (só beta; 01/12/2026): fora do teto; só o Soulmon dormindo, a abertura e o cristal a seguram (o App só diz pronto depois deles);
- * 11c. `diaAtipico` — "Foi um dia atípico?" (SPEC-v5 §4.2): à noite, no lembrete de dormir, sem nada marcado e com uso na semana; "Agora não" adia sem gastar;
+ * 11c. `diaAtipico` — "Foi um dia atípico?" (SPEC-v5 §4.2): à noite, desde 2 h antes da janela de sono, sem nada marcado e com uso na semana; "Agora não" adia sem gastar;
  * 12. `catalogLevelInvite`, 13. (o antigo `restSetup` virou passo do onboarding), convite: só numa abertura sem nada do início de dia;
  * 13b. `stepsInvite` — o convite curto da contagem de passos (só no app Android com contador e SÓ depois do onboarding; REGISTRO §283): na PRIMEIRA entrada,
  *     mesmo com início de dia (spec do dono, 29/11/2026): entra depois dele, sem gastar o teto; só o Soulmon dormindo o segura;
