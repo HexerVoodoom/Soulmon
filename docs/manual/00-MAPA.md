@@ -662,6 +662,7 @@ Anexos factuais (**registro**, cada um é a foto do código no dia): [plano-melh
 | [design/POCAO-ELEMENTAL-CENA.md](../design/POCAO-ELEMENTAL-CENA.md) | poção elemental: pop-up de confirmação e cena de cristal/evolução (espera da arte, falha, reduced-motion) | spec | pedido do dono 02/12/2026 |
 | [design/habitos/SPEC-v4.md](../design/habitos/SPEC-v4.md) | spec (06/12/2026) do redesenho de hábitos/tarefas: pop-ups no padrão center, convite de nível, campos do diário (PR1–PR3) | spec | vivo |
 | [design/habitos/SPEC-v5.md](../design/habitos/SPEC-v5.md) | spec (reconstruída do código em 09/12/2026, a conferir com o dono) de meta por nível, valor feito ("Quanto você fez?"), jornal com campos obrigatórios, convite/leveza e dia atípico; continua a v4 | spec | vivo |
+| [design/SPEC-D110-VANTAGEM-POR-TIPO.md](../design/SPEC-D110-VANTAGEM-POR-TIPO.md) | spec (09/12/2026, números do dono por modal) da vantagem por TIPO no combate: ciclo Harmonia > Benevolência > Poder, ±1 golpe, soma com elemento teto ±2, PvE com tipo sorteado; implementação pendente | plano | vivo |
 | [design/habitos/COPY-v2.md](../design/habitos/COPY-v2.md) | textos PT/EN da spec v4 (chaves leve.*, limite.*, excluir.*) | spec | vivo |
 | [design/habitos/CRITICA-R2.md](../design/habitos/CRITICA-R2.md) | crítica da rodada 2 da spec de hábitos | registro | registro |
 | [design/habitos/PARECER-COMPORTAMENTO-R2.md](../design/habitos/PARECER-COMPORTAMENTO-R2.md) | parecer de comportamento da rodada 2 (por que o convite não pode pressionar) | pesquisa | registro |
