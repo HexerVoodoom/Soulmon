@@ -30,10 +30,10 @@ Por isso a §2 **não copia regra**: propõe uma mecânica própria dentro do me
 **Jogo:** um Soulmon SELVAGEM (sorteado do mesmo roster dos inimigos da Arena, nunca o pet do jogador) anda num tabuleiro hexagonal. A cada turno o jogador bloqueia UMA casa; depois o selvagem anda 1 casa. Vence quem fechar todos os caminhos até a borda antes de ele chegar nela.
 - **Tabuleiro:** malha hexagonal "odd-q" (topo plano) de **9 colunas × 13 linhas** (`REDIL_COLS`, `REDIL_ROWS`). O selvagem nasce no centro e a no mínimo 4 passos de qualquer borda (`REDIL_MIN_START_DIST`). Borda = linha 0, última linha, coluna 0 ou última coluna.
 - **Quatro tipos de tile** (`RedilCell`):
-  - **ativo** (`active`): casa livre; o selvagem anda e o jogador pode bloquear;
-  - **inativo** (`inactive`): bloqueado (fixo, ou colocado pelo jogador em `blocks`); o selvagem não pisa;
-  - **superativo** (`super`): casa fixa que o jogador NÃO bloqueia e onde o selvagem pisa normalmente (é o brilho do tabuleiro: vale como casa livre garantida para ele);
-  - **buraco** (`hole`): vazio só no interior (nunca é borda); age como inativo e não pode ser bloqueado.
+  - **ativo** (`active`): o selvagem anda e o jogador pode desativá-lo;
+  - **inativo** (`inactive`): o selvagem não anda (fixo, ou desativado pelo jogador em `blocks`);
+  - **superativo** (`super`): o selvagem anda e o jogador NÃO pode desativá-lo (casa fixa; é o brilho do tabuleiro);
+  - **buraco** (`hole`): o selvagem não anda; só no interior (nunca é borda) e não pode ser desativado.
 - **Turno e IA:** o selvagem faz uma busca em largura até a borda alcançável mais próxima e dá o primeiro passo dessa rota; empate entre rotas é sorteado. É SEMPRE a melhor rota (sem aleatoriedade "nervosa").
 - **Derrota (fuga):** o Soulmon que chega na borda foge e a sessão acaba. **Captura:** não existe mais caminho até a borda (mesmo com casas livres em volta).
 - **Níveis** (`redilForLevel`): o nível 1 tem 10 a 14 inativos, 3 a 5 buracos e 1 a 2 superativos; cada nível seguinte tira 1 inativo, até o piso de 6 (`REDIL_INACTIVE_FLOOR`). O sorteio só aceita campos que um jogador-bot guloso consegue vencer (3 sementes no nível 1, 2 nos níveis 2-3, 1 nos 4-5, livre do 6 em diante) e com a distância inicial até a borda >= 4.
