@@ -23,15 +23,26 @@ Por isso a §2 **não copia regra**: propõe uma mecânica própria dentro do me
 - **Compat:** sem campo novo no save (a regra vive em `pathsFor`/`isForcedCombat`); uma incursão salva no meio do dia só muda a partir do próximo passo (sorteio por dia+passo). Rollback = reverter o PR.
 - Tamanho: 1 PR pequeno em `rogueDungeon.ts` + `RogueDungeon.tsx` (rótulo "Chefe/Boss"), testes `rogueDungeon*`/`qa.masmorraFoco` atualizados e a recalibração. Aceite: passos 1–4 sem combate; 5º passo = boss; score máx 33; taxa de conclusão simulada 60–75%.
 
-## 2. Item (b) — minigame de planejamento (proposta, nome provisório "Redil" / *Fold*)
+## 2. Item (b) — minigame Hunt (id `redil`) — ATUALIZADO em 09/12/2026
 
-**Ideia (própria):** num campo em grade pequena (6×6), 4–6 criaturinhas Soulmon "errantes" (as de `DUNGEON_LINE_SPRITES`, nunca o pet do jogador) andam por regras **visíveis e previsíveis** (ex.: cada uma segue uma rota circular ou foge 1 casa da cerca mais próxima). O jogador, **antes de começar o relógio**, posiciona um número limitado de **cercas/cabos** e escolhe a ordem em que fecha as pontas; depois assiste à rodada e vê quantas criaturas ficaram presas no redil. Várias rodadas, dificuldade crescente (mais criaturas, menos cercas). O mérito é **planejar a ordem e a posição**, não reflexo.
-- Identidade Soulmon: cercas são cabos de cobre com cristal turquesa discreto (UI/jogo = categoria "USAR" da regra de identidade); as criaturas mantêm o elemento delas, sem motivo de identidade nelas. Sem ovelha, sem cenário nem arte do BrainGymmer: nada de arte/marca de terceiro.
-- Sessão: 3 min, 5 rodadas, sem pressão de tempo por ação (alinha com o produto: não cobra).
-- **Recompensa dentro dos tetos:** só Bits, na categoria "jogos" (`BITS_PER_CATEGORY_PER_DAY` = 75, e o teto geral `MINIGAME_BITS_PER_DAY` = 150): ex. 2 Bits por criatura presa, máx. 20 por sessão, excedente só corta o Bits (REGISTRO §456). Sem Honra, sem Créditos, sem item. Nada novo de Bits fora dos tetos.
-- Catálogo: entra como desafio do Calabouço em `CHALLENGE_POOL.puzzle` (ao lado de Zip/Selo) e, se o dono quiser, também como card do hub de jogos; id novo `redil`; nasce **mudo** (R-NOVA, sons só por gesto); entrada por energia **zero** (como os outros minijogos), diário contado em `minigameBits.cat`.
-- Escopo técnico: componente novo + função pura de simulação (determinística por semente, para teste), sem save novo (melhor pontuação pode reaproveitar o contador de recordes dos jogos). PT+EN.
-- Fora do escopo: ranking, PvP, loja, arte nova de criatura.
+> A proposta original desta seção (Redil 6×6, várias criaturas errantes, cercas posicionadas antes do relógio) **não foi o que se construiu**: o código seguiu as regras que o dono ditou depois (inspiradas no Dolly) e foi revisado no PR #1719 (revisão em `D:\Orquestracao\HUNT-REVISAO.md`). Esta seção descreve o jogo ATUAL. Fonte da verdade: `src/utils/mente/redil.ts` (regra pura), `src/components/mente/RedilGame.tsx` (tela), `src/components/mente/huntTileArt.ts` (arte). O nome na tela é "Hunt"; o id interno segue `redil`.
+
+**Jogo:** um Soulmon SELVAGEM (sorteado do mesmo roster dos inimigos da Arena, nunca o pet do jogador) anda num tabuleiro hexagonal. A cada turno o jogador bloqueia UMA casa; depois o selvagem anda 1 casa. Vence quem fechar todos os caminhos até a borda antes de ele chegar nela.
+- **Tabuleiro:** malha hexagonal "odd-q" (topo plano) de **9 colunas × 13 linhas** (`REDIL_COLS`, `REDIL_ROWS`). O selvagem nasce no centro e a no mínimo 4 passos de qualquer borda (`REDIL_MIN_START_DIST`). Borda = linha 0, última linha, coluna 0 ou última coluna.
+- **Quatro tipos de tile** (`RedilCell`):
+  - **ativo** (`active`): o selvagem anda e o jogador pode desativá-lo;
+  - **inativo** (`inactive`): o selvagem não anda (fixo, ou desativado pelo jogador em `blocks`);
+  - **superativo** (`super`): o selvagem anda e o jogador NÃO pode desativá-lo (casa fixa; é o brilho do tabuleiro);
+  - **buraco** (`hole`): o selvagem não anda; só no interior (nunca é borda) e não pode ser desativado.
+- **Turno e IA:** o selvagem faz uma busca em largura até a borda alcançável mais próxima e dá o primeiro passo dessa rota; empate entre rotas é sorteado. É SEMPRE a melhor rota (sem aleatoriedade "nervosa").
+- **Derrota (fuga):** o Soulmon que chega na borda foge e a sessão acaba. **Captura:** não existe mais caminho até a borda (mesmo com casas livres em volta).
+- **Níveis** (`redilForLevel`): o nível 1 tem 10 a 14 inativos, 3 a 5 buracos e 1 a 2 superativos; cada nível seguinte tira 1 inativo, até o piso de 6 (`REDIL_INACTIVE_FLOOR`). O sorteio só aceita campos que um jogador-bot guloso consegue vencer (3 sementes no nível 1, 2 nos níveis 2-3, 1 nos 4-5, livre do 6 em diante) e com a distância inicial até a borda >= 4.
+- **Recompensa:** 2 Bits por captura, máx. 20 por sessão (`REDIL_BITS_PER_CAPTURE`, `REDIL_MAX_BITS`), pagos UMA vez pelo funil do App, dentro dos 75/dia da categoria jogos. Sem Honra, Créditos ou item. Nasce **mudo** (R-NOVA).
+- **Catálogo:** card do Ateliê da Mente (`MenteGame` em `PlaySheets.tsx`, id `redil`, energia zero). Não entrou no `CHALLENGE_POOL.puzzle` do Calabouço.
+- **Arte dos tiles:** `src/assets/soulmon/minigames/hunt/tile-<nome>.webp`, **200×128** (25:16), topo plano, fundo transparente. Nomes: `tile-ativo`, `tile-inativo`, `tile-bloqueio` (cabo de cobre por cima do inativo), `tile-superativo`, `tile-faltante`, `tile-destaque`, `tile-saida`. Basta soltar o arquivo na pasta (`huntTileArt.ts`); sem o arquivo, a tela desenha placeholders em SVG. **Estado em 09/12/2026: arte real instalada (plataformas turquesa levemente tecnológicas, ChatGPT, alfa real) para `tile-ativo`, `tile-inativo` (plataforma desligada), `tile-superativo`, `tile-bloqueio` (cruz de cabos de cobre sobre o inativo) e `tile-faltante`; `tile-destaque` e `tile-saida` seguem em SVG no código (contorno dourado da saída).**
+- **Capa do card:** `src/assets/soulmon/cards/redil.webp`, **600×800** (3:4). **Arte real instalada em 09/12/2026.** Conceito em `docs/CARDS-JOGOS.md`.
+- Identidade Soulmon: cabo de cobre e cristal turquesa só na capa e nos tiles, de forma discreta; o selvagem vem do roster e não leva nada.
+- Fora do escopo: ranking, PvP, loja.
 
 ## 3. Decisões do dono (modal)
 Já decididas em 02/12: (b) o dono descreverá as regras do Dolly — o Redil só começa depois; recompensa do minigame ≤ 20 Bits/sessão (2 por criatura), dentro dos 75/dia, só Bits.

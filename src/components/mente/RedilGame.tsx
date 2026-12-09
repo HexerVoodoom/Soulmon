@@ -149,16 +149,15 @@ export function RedilGame({ language, demoCharacterId, onEarnPoints, onExit }: E
           const open = status === 'playing' && canBlock(board, i);
           const blocked = board.blocks.includes(i);
           const exit = isBorder(w, h, i) && (k === 'active' || k === 'super') && i !== board.wild && !blocked; // saída = borda passável
-          const art = (t: HuntTile) => huntTileArt(t);
           const base: HuntTile = blocked || k === 'inactive' ? 'inativo' : k === 'active' ? 'ativo' : k === 'super' ? 'superativo' : 'faltante';
           return (
             <button key={i} type="button" data-redil-cell={i} data-redil-kind={k} data-redil-open={open ? '' : undefined} data-redil-blocked={blocked ? '' : undefined} aria-label={label(i)} disabled={!open} onClick={() => press(i)}
               style={{ position: 'absolute', left: p.left, top: p.top, width: cw, height: tf, padding: 0, border: 0, background: 'none', cursor: open ? 'pointer' : 'default', touchAction: 'manipulation', overflow: 'visible', clipPath: 'none' }}>
-              {art(base) ? (
+              {huntTileArt(base) ? (
                 <>
-                  <img src={art(base)} alt="" draggable={false} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none' }} />
-                  {blocked && art('bloqueio') && <img src={art('bloqueio')} alt="" draggable={false} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none' }} />}
-                  {exit && art('saida') && <img src={art('saida')} alt="" draggable={false} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none' }} />}
+                  <img src={huntTileArt(base)} alt="" draggable={false} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none' }} />
+                  {blocked && huntTileArt('bloqueio') && <img src={huntTileArt('bloqueio')} alt="" draggable={false} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none' }} />}
+                  {exit && huntTileArt('saida') && <img src={huntTileArt('saida')} alt="" draggable={false} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none' }} />}
                 </>
               ) : (
                 <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', overflow: 'visible', pointerEvents: 'none' }}>
