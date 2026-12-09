@@ -538,7 +538,7 @@ import { FLASK_KEY, FLASK_GIFT, FLASK_GIFT_GRANT, applyFlaskGift } from './utils
 import { applyMemberPack, memberPackGrant } from './utils/memberPack';
 import { planPotionForm, applyPotionForm, potionRefusalText, potionDrawFailText, potionConfirmText, potionConfirmTitle, pedirPocaoComRetomada } from './utils/potionForm';
 import { elementLabel } from './utils/elementLabels';
-import { registrarCompra } from './utils/avisoCompra';
+import { registrarCompra, ritualPendente, ritualConcluido, haRitualPendente } from './utils/avisoCompra';
 import { limparPocaoAoEvoluir, craftPotion, canAffordPotion, needsFlask, isPotionUnlocked, essenceThresholdCrossings, limiarDaPocao, POTION_ELEMENT_IDS, VESCA_OFFER_ELEMENT_IDS, readVescaOffered, writeVescaOffered, POTION_COSTS } from './utils/elementPotion';
 // Oferta da Vesca: só monta com 100 essências; a copy dos prédios (→ areaNpcVoice → guildCopy) fica fora da entrada.
 const VescaPotionOffer = lazy(() => import('./components/VescaPotionOffer').then(m => ({ default: m.VescaPotionOffer })));
@@ -2010,7 +2010,8 @@ export default function App() {
   const [areaAtividade, setAreaAtividade] = useState<boolean | undefined>(undefined);
   // J1 (rodada 7): o chunk das áreas (e a folha de jogar) sobe em tempo ocioso — o toque não espera a rede.
   useAreaViewPrefetch();
-  const [upgradeRitual, setUpgradeRitual] = useState(false);
+  // D-31: ritual pago que não terminou (app fechou no meio ou cancelou) → roda de novo nesta abertura.
+  const [upgradeRitual, setUpgradeRitual] = useState(haRitualPendente);
   // Booleanos, e não os arrays: dependendo de `unlockedEvolutions`/
   // `completedTasks` o efeito re-rodava a cada setGameState (a identidade do
   // array muda sempre), reiniciando o timer abaixo antes de ele disparar — o
@@ -6167,6 +6168,7 @@ export default function App() {
     track('purchase', { reason: unlockReasonCode(unlockReason ?? 'task-limit') });
     flushTelemetry();
     syncEntitlement(ent);
+    ritualPendente();
   }, [syncEntitlement]);
   // Depois do toque no "Parabéns, você desbloqueou o item" (D-31): as cerimônias.
   const handleAccountUnlocked = useCallback(() => {
@@ -6186,6 +6188,7 @@ export default function App() {
     revealSprite?: { url: string; formId: string; at: number },
   ) => {
     setUpgradeRitual(false);
+    ritualConcluido();
     const GENERIC_LINES = STARTER_IDS;
     const genericLine = GENERIC_LINES[hashString(String(result.seed)) % GENERIC_LINES.length];
     writeLocal(STORAGE_KEYS.EGG_TYPE, genericLine);
