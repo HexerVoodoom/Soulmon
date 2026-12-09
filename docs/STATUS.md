@@ -3,6 +3,9 @@
 > ## 09/12/2026 — D-109: Pedra-Papel-Tesoura com os 3 tipos
 > - **Feito:** as jogadas do PPT passam a ser Poder (pedra) · Benevolência (papel) · Harmonia (tesoura), com os ícones `icon-attr-*` que já existiam; ciclo Harmonia > Benevolência > Poder > Harmonia (`rpsBeats`); regra escrita na tela de entrada; nome acessível PT/EN em cada botão. Combate: NÃO há vantagem por tipo (só por elemento), então NÃO entrou frase de loading.
 > - **Em aberto:** bônus de tipo no combate = D-110 (a criar com a mestra); só então entra a frase de loading. Legenda do ciclo visível durante a jogada.
+> ## 09/12/2026 — D-98: sapo e grilo com ícone de depois
+> - **Feito:** `src/assets/day-marks/sapo-depois.png` e `grilo-depois.png` (arte aprovada pelo dono); `MarkIcon` ganhou `done`, e a linha do Hoje (`DailyRituals`, tarefa `completed` / hábito `isComplete`) troca o ícone ao concluir. Teste em `DailyRituals.dayPlan.render.test.tsx`.
+> - **Fora:** o modal Hoje e a bandeja seguem com o ícone de antes (ainda não há conclusão ali); a linha de concluída do histórico (`renderDoneTask`) não mostra marcador.
 
 > ## 09/12/2026 — SPEC-v5 escrita (`docs/spec-v5`)
 > - **Feito:** `docs/design/habitos/SPEC-v5.md` reconstruída do código, dos testes e dos PRs, com os números de seção que o código já cita (§1, §2, §3, §3b, §4.1 a §4.4, §5, §8); registrada no `00-MAPA`, no doc 10 (§20.3) e no REGISTRO (`§SPEC-V5-ESCRITA`). Substitui a decisão anterior do mesmo dia de apontar as citações para a v4.
