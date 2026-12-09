@@ -55,7 +55,7 @@ describe('código de criador no cadastro', () => {
     fireEvent.change(campo, { target: { value: 'SOULMON-NOMEDOCANALGRANDE' } });
     expect(campo.value).toBe('SOULMON-NOMEDOCANALGRANDE');
     await act(async () => { botao('Enter code'); });
-    expect(estado.codigos).toEqual(['SOULMON-NOMEDOCANALGRANDE']);
+    await waitFor(() => expect(estado.codigos).toEqual(['SOULMON-NOMEDOCANALGRANDE']));
     expect(await screen.findByText('Code from Nookrium accepted! Your Rookie generation is on us.')).toBeTruthy();
   });
   it('código esgotado mostra o motivo', async () => {
