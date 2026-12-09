@@ -65,7 +65,7 @@ import { avaliarConvidado, convidadosDeNatal } from './_natalConvite.js';
 import { ligarAmizadePendente } from './_indicacao.js';
 import { presentesDeNatal } from './_amigos.js';
 import { clientKey, takeToken, tooManyRequests } from './_rateLimit.js';
-import { deltaCredito } from './_deltaCredito.js';
+import { deltaCredito, aplicarTeto } from './_deltaCredito.js';
 import { medirOrcamentoDeBits, registrarObservacao, metaDoOrcamentoGravada, metaDoSaldo } from './_bitsOrcamento.js';
 
 const CORS = {
@@ -894,6 +894,12 @@ async function onRequestBruto({ request, env }) {
           if (n > 0) state.foodInventory['🌟'] = n; else delete state.foodInventory['🌟'];
         }
       }
+    }
+    // D-35 (dono, 09/12): crédito de evolutionPoints/foodInventory limitado a gravado+teto por save (clamp); o resto do save é aceito.
+    if (typeof prev?.value === 'string') {
+      try {
+        if (aplicarTeto(JSON.parse(prev.value), state)) console.warn('save: crédito cortado no teto (D-35)', { saveIdPrefix: saveId.slice(0, 8) });
+      } catch { /* gravado ilegível: sem base, não corta */ }
     }
     // JSON aninhado fundo cabe no teto de bytes mas estoura a pilha em `JSON.stringify` (RangeError → exceção solta/500): recusa 400.
     let serialized;

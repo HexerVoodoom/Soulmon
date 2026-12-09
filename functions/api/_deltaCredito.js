@@ -16,3 +16,24 @@ export function deltaCredito(gravado, state) {
   const comida = Math.max(0, totalComida(state?.foodInventory) - totalComida(gravado.foodInventory));
   return { evolucao, comida, acima: evolucao > DELTA_OBS_EVOLUCAO || comida > DELTA_OBS_COMIDA };
 }
+
+/** D-35 (dono, 09/12): CLAMP. Muta `state`: evolutionPoints grava só até gravado+teto; comida cresce no máx. `teto` unidades (por item, na ordem das chaves). Retorna se cortou. */
+export function aplicarTeto(gravado, state) {
+  if (!gravado || typeof gravado !== 'object' || !state || typeof state !== 'object') return false;
+  let cortou = false;
+  const d = deltaCredito(gravado, state);
+  if (d.evolucao > DELTA_OBS_EVOLUCAO) { state.evolutionPoints = n(gravado.evolutionPoints) + DELTA_OBS_EVOLUCAO; cortou = true; }
+  if (d.comida > DELTA_OBS_COMIDA) {
+    let sobra = DELTA_OBS_COMIDA;
+    const ant = gravado.foodInventory && typeof gravado.foodInventory === 'object' ? gravado.foodInventory : {};
+    for (const k of Object.keys(state.foodInventory)) {
+      const antes = n(ant[k]);
+      const cresce = Math.max(0, n(state.foodInventory[k]) - antes);
+      const ok = Math.min(cresce, sobra);
+      sobra -= ok;
+      if (ok < cresce) { if (antes + ok > 0) state.foodInventory[k] = antes + ok; else delete state.foodInventory[k]; }
+    }
+    cortou = true;
+  }
+  return cortou;
+}
