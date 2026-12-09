@@ -143,10 +143,14 @@ jobs:
           f=android/app/build/intermediates/incremental/debug/mergeDebugResources/merged.dir/values/values.xml
           python3 - "$f" <<'PY'
           import sys,xml.etree.ElementTree as E
+          import collections
+          c=collections.Counter()
           for p in E.parse(sys.argv[1]).getroot().iter():
               for e in p:
-                  if 'name' not in e.attrib and e.tag not in ('item',): print('NONAME',p.tag,p.attrib,e.tag,e.attrib)
-                  if e.tag=='item' and 'name' not in e.attrib and p.tag in ('style','declare-styleable'): print('NONAME',p.tag,p.attrib,e.tag,e.attrib)
+                  if 'name' not in e.attrib and 'xliff' not in e.tag and e.tag!='eat-comment':
+                      c[(p.tag,e.tag,tuple(sorted(e.attrib)))]+=1
+                      if c[(p.tag,e.tag,tuple(sorted(e.attrib)))]<3: print('NONAME',p.tag,p.attrib,e.tag,e.attrib,(e.text or '')[:50])
+          print('NONAMECOUNT',dict(c))
           PY
 
       - name: Print APK signing certificate
