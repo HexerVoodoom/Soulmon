@@ -2,7 +2,7 @@
 
 > **Dono:** doc-redator-referencia · **Data:** 09/12/2026 (lote 4, delta `34c8a1b0..8922e34a`: ver «Sincronização 09/12/2026 (lote 4)» no fim); anterior: 09/11/2026 (delta `5229b1be..62f204e1b`: ver «Sincronização 09/11/2026» no fim — `_bossShards.js` novo, `feedback.js` retenção 30 dias e `FEEDBACK_RL`, `_dayCounters.js` `enforceArenaLadder`/`RETURN_EVERY`, `_feira.js` Selo, `_aiGuard.js` forma `@elemento`, `_billing.js`/`_entitlements.js` molduras `grantFrame`/`frames`, `_rankings.js` `soul-barrage-2`, `generate-sprite.js` `HF_*` exportados, `public/sw.js` acervo de assets; `functions/gm/*` NÃO foi apagado); anterior: 29/10/2026 (delta `f3acead1..b93f75e93`: `chat.js` — cotas, kill-switch e ferramentas; `community.js` 1166 linhas — apelido único, reroll, replay do `match`, simulados; `generate-sprite.js` 865 linhas — regeração paga, chroma, tetos de teste; `save.js` — `baseRevision`/409 (ADR-004), `enforce*` e ip-hash; `account.js` — vínculo anonimizado e ranking/Rift/apelido; `guild.js` 850 linhas — Guerra, Casa/Loja, prédios do clã e a **Feira LIGADA em 29/10/2026**; `_combate.js` — `shieldCap` do DoT; `_gates.js` — novos limiares do Vínculo e ids da Forja; módulos novos `_buildingQuests`, `_focusLoot`, `_forge`, `_lojaCla`, `_nightmares`, `_spriteRegen` e as páginas `functions/gm/*`); anterior: 07/10/2026 (sincronização `e3d55bb8..e71061b8`, Combate v3 PR1–PR18, prédios, missões, avatar: `_duel.js`: SPECIAL_FAMILY_IDS, lexOf, elementoDoBasico); anterior: 30/09/2026 (delta `ae366480..5edfcfba`: `_admin.js` `logAdminDenied`, `_duel.js`/`_duel.d.ts`, `community.js` 771 linhas com `duelStart`/`forfeit`, `account.js` textos de `NOT_INCLUDED` em inglês); anterior: 30/09/2026 (sincronização `8e6d0d9a..ae366480`: `_admin.js` ×3/40, `_auth.js` `normalizeEmail`/`bearerToken`); anterior: 29/09/2026 (Guilda completa, delta `38c3ccb5..b657a340`: `guild.js` 572 linhas com as ações `guildThread`/`guildGesture`/`guildRaidHit`/`guildRewards`/`guildClaim`; `_coop.js` 1024 linhas (Bosque, fio, marés, Feira, cartão do membro, participação); `_profile.js` 94; `community.js` 689 (as ações `coop*` viraram aliases); `account.js` 792 (exporta e apaga o que é da Guilda); `metrics.js` 789 (seis eventos `guild_*`)); anterior: 22/09/2026 (3ª sincronização do dia, delta `cd66940f..cf6315e1`: `_entitlements.js` **704 linhas** com `REBIRTH_SPRITE_RESET_FIELD` e `resetSpriteLifetimeOnRebirth` (#62) e a lápide do "tabela ausente é o estado de produção" (o D1 foi aplicado, #65); `_aiGuard.js` **388 linhas** com a nota de que só o RENASCIMENTO zera `perAccountLifetime` de sprite; as entradas de `account.js` (SteamID, #54) e da rota `action=rebirth-reset` já entraram em `cf6315e1`; anterior: 2ª sincronização do dia: delta `a6c1cd8a..592e2c14`, QA Rodada 2 — `_coop.js` completa, `_accountTombstone.js` `gateTombstone`/`readTombstone`, `_auth.js` `authTime`/`authStatus`/`tombstone`, `save.js` releitura antes da renovação, `subscribe.js`/`fcm-subscribe.js` `saveIdAutorizado` + CORS `Authorization`, `_pushIdentity.js` expulsa apagada, `account.js` `coopLeave`/`pidDeAmigo`/`via: 'index+scan'`, `_entitlements.js` `podarOrderDetails`/`ORDER_HISTORY_MAX`/`ehViolacaoDeChave`, `_aiGuard.js` `perAccountByTier`, `community.js` `CLOSED_SEASON_TTL` + 410, `_redact.js` `keep`/`YEAR_OR_HOUR`, `push-scheduler.js` `AGE_DAY_BASE_UTC`, 410 em `billing`/`entitlements`/`generate-sprite`) · **Estado:** verificado em 01/10/2026 por doc-verificador (delta `bcfe7ca6..e3d55bb8` — nenhum arquivo de `functions/` mudou; só `public/sw.js` (bump de `CACHE_VERSION`, número não repetido aqui); nenhuma linha mudou); anterior: verificado em 22/09/2026 por doc-verificador (delta `cd66940f..cf6315e1` — `wc -l` refeito em `_entitlements.js` 704, `_aiGuard.js` 388, `account.js` 745; `resetSpriteLifetimeOnRebirth`, o ramo `rebirth-reset` e a nota do cabeçalho do `_aiGuard.js` conferidos no fonte); anterior: verificado em 22/09/2026 por doc-verificador (delta `a6c1cd8a..592e2c14` — as entradas acima conferidas símbolo a símbolo contra o fonte, `wc -l` refeito em `community.js` 908, `_entitlements.js` 659, `_aiGuard.js` 379, `account.js` 683, `_coop.js` 182; anterior no mesmo dia: delta `f4086ce0..a6c1cd8a`, QA Rodada 1 — seções tocadas conferidas símbolo a símbolo contra o fonte: `account.js` (ordem do `delete-confirm`, lápide, sprites, `via`), `save.js` (410), `entitlements.js` (404 na ação desconhecida, `typeof saveId`), `subscribe.js`/`fcm-subscribe.js` (`desindexarInscricao`), `metrics.js` (`source` 4, `active_days`, `notes.retained`), `_entitlements.js` (tier derivado), `_pushCopy.js` (D0 `null`), `_pushIdentity.js` (`pushidx`), `_redact.js` (cep/data/celular curto), `_accountTombstone.js`; anterior: delta `f02a3166..4a8b8049`, execução das respostas #11–#39 — seções tocadas conferidas símbolo a símbolo: `account.js`, `entitlements.js`, `subscribe.js`, `fcm-subscribe.js`, `_entitlements.js`; anterior: mecânico completo; delta `dc72579e..9875477b` conferido símbolo a símbolo, sha a sha)
 > **Sincronização 09/12/2026 (`34c8a1b0..3990a1eb3`, lote 1):** exports reconferidos no arquivo e entradas ajustadas em _diaAtipico, _widgetFrames, _indicacao/_freeSlot/_freeGen (código de criador, D-102, `44cb2a720`). Estado recarimbado pelo doc-verificador (lote 1).
-> **Estado:** escrito em 09/12/2026 por doc-redator-referencia (lote 4), verificado em 09/12/2026 por doc-verificador (lote 4); anterior: verificado em 09/12/2026 por doc-verificador (lote 1: delta 34c8a1b0..3990a1eb3, áreas Hunt/DreamScene/Hoje/dia atípico/codigos de criador/Strolls/widgets/voz; demais áreas do delta pendentes); anterior: verificado em 16/11/2026 por doc-verificador (delta `b0c1e59c..6b7773143` conferido símbolo a símbolo contra o fonte; só o que o diff tocou); anterior: verificado em 09/11/2026 por doc-verificador (delta `5229b1be..62f204e1b` conferido símbolo a símbolo contra o fonte; só o que o diff tocou); anterior: verificado em 02/11/2026 por doc-verificador (sincronizado até 5229b1be); anterior: verificado em 29/10/2026 por doc-verificador (delta `f3acead1..b93f75e93` — `wc -l` das rotas e módulos citados, `grep -n "^export"` dos módulos novos, `GUILD_ACTIONS` e `AI_LIMITS` lidos no fonte, `FEIRA_CHEFE_DESDE` e `shieldCap` confirmados no diff de `7b5e8ca172` e `063a692379`); anterior: verificado em 30/09/2026 por doc-verificador (delta `ae366480..5edfcfba` — `wc -l functions/api/community.js` → 771, `_duel.d.ts` → 15; `grep -n "^export"` de `_duel.js` (11) e `_admin.js` (9, com `logAdminDenied`) contra a lista; constantes `DUEL_*` e `duelStats` lidos no fonte; `duelStart`/`match`/`matchContext`/`settleMatch`/`forfeitPending`/429/409 conferidos em `community.js`; `NOT_INCLUDED`/`plan()` de `account.js` em inglês; corrigidos: fórmula literal de `atk`, `matchContext` não checa cota, rótulo do item de sprite); anterior: verificado em 30/09/2026 por doc-mantenedor (sem verificador independente nesta sessão: verificação própria, símbolo a símbolo por `grep` contra o fonte — `_admin.js`, `gmTools.ts`, `corvoAdocao.ts`, `AreaTopBar.tsx`, `npcScale.ts`, `attributes.ts`; só as seções tocadas; delta `8e6d0d9a..ae366480`); anterior: verificado em 29/09/2026 por doc-mantenedor (sem a ferramenta Agent nesta sessão: verificação própria, símbolo a símbolo por `grep` contra o fonte — exports de `_coop.js`/`guild.js`/`_profile.js`, módulos novos de `src/`, constantes e chaves de KV; delta `38c3ccb5..b657a340`, só as seções tocadas; `docsManual`/`docsSemMentira` verdes)
+> **Estado:** verificado em 09/12/2026 por doc-verificador (amostra dirigida de 40 blocos de exports + leitura do inventário; resto: cobertura mecânica de nomes); anterior: escrito em 09/12/2026 por doc-redator-referencia (lote 4), verificado em 09/12/2026 por doc-verificador (lote 4); anterior: verificado em 09/12/2026 por doc-verificador (lote 1: delta 34c8a1b0..3990a1eb3, áreas Hunt/DreamScene/Hoje/dia atípico/codigos de criador/Strolls/widgets/voz; demais áreas do delta pendentes); anterior: verificado em 16/11/2026 por doc-verificador (delta `b0c1e59c..6b7773143` conferido símbolo a símbolo contra o fonte; só o que o diff tocou); anterior: verificado em 09/11/2026 por doc-verificador (delta `5229b1be..62f204e1b` conferido símbolo a símbolo contra o fonte; só o que o diff tocou); anterior: verificado em 02/11/2026 por doc-verificador (sincronizado até 5229b1be); anterior: verificado em 29/10/2026 por doc-verificador (delta `f3acead1..b93f75e93` — `wc -l` das rotas e módulos citados, `grep -n "^export"` dos módulos novos, `GUILD_ACTIONS` e `AI_LIMITS` lidos no fonte, `FEIRA_CHEFE_DESDE` e `shieldCap` confirmados no diff de `7b5e8ca172` e `063a692379`); anterior: verificado em 30/09/2026 por doc-verificador (delta `ae366480..5edfcfba` — `wc -l functions/api/community.js` → 771, `_duel.d.ts` → 15; `grep -n "^export"` de `_duel.js` (11) e `_admin.js` (9, com `logAdminDenied`) contra a lista; constantes `DUEL_*` e `duelStats` lidos no fonte; `duelStart`/`match`/`matchContext`/`settleMatch`/`forfeitPending`/429/409 conferidos em `community.js`; `NOT_INCLUDED`/`plan()` de `account.js` em inglês; corrigidos: fórmula literal de `atk`, `matchContext` não checa cota, rótulo do item de sprite); anterior: verificado em 30/09/2026 por doc-mantenedor (sem verificador independente nesta sessão: verificação própria, símbolo a símbolo por `grep` contra o fonte — `_admin.js`, `gmTools.ts`, `corvoAdocao.ts`, `AreaTopBar.tsx`, `npcScale.ts`, `attributes.ts`; só as seções tocadas; delta `8e6d0d9a..ae366480`); anterior: verificado em 29/09/2026 por doc-mantenedor (sem a ferramenta Agent nesta sessão: verificação própria, símbolo a símbolo por `grep` contra o fonte — exports de `_coop.js`/`guild.js`/`_profile.js`, módulos novos de `src/`, constantes e chaves de KV; delta `38c3ccb5..b657a340`, só as seções tocadas; `docsManual`/`docsSemMentira` verdes)
 > **Verificação:** `npx tsc -p tsconfig.server.json --noEmit && npx vitest run functions/api workers` — cada rota e cada `_*.js` foi lido no corpo, não só no comentário de cabeçalho.
 > **Não cobre:** regra de negócio em profundidade (→ `02-REGRAS-DE-NEGOCIO.md`), o schema D1/KV completo (→ `07-DADOS-E-SAVE.md`), como fazer deploy do worker (→ `08-INTEGRACOES-E-DEPLOY.md`).
 > **Precedência:** código > teste > `CLAUDE.md` > este documento. Onde discordarem, o código está certo e este doc tem defeito.
@@ -36,6 +36,9 @@
 **Régua:** `functions/api/account.test.js` (21 `it(`; dois deles, desde `42b07bec`, cobrem o push por `saveId`) + desde `592e2c14`: `account.coopExport.qa2.test.js` (3 — exclusão tira do grupo, export sem saveId alheio `not.toContain`, pid omitido) + desde `a6c1cd8a`: `account.deleteConfirm.qa.test.js` (13 — sprites, paridade dos prefixos, lápide primeiro/save último, estouro da varredura de amigos desfaz a lápide, falha irreversível não lança, 410 três segundos depois, lápide expirada reabre a porta, 1.500 inscrições alheias em ≤ 40 operações sem `list`, fallback sem índice, índice ilegível) e `account.pushScan.qa.test.js` (5 — paginação por cursor, igualdade estrita do `saveId`, KV de push fora não derruba a exclusão).
 **Chamado por:** `src/utils/accountData.ts` (`requestExport`, `requestDelete`, `confirmDelete`) → `src/components/AccountDataSection.tsx`.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `onRequestOptions` (function) — preflight CORS.
+
 ### `functions/api/billing.js`
 **Rota:** `/api/billing` · **Métodos:** `OPTIONS`, `POST`.
 **Dono de:** verificação de compra no SERVIDOR, para as duas lojas (Play e Steam), numa rota única — pergunta à PRÓPRIA loja se o comprovante existe e está pago antes de conceder benefício.
@@ -47,6 +50,11 @@
 **Régua:** `functions/api/billing.test.js`, `billing.play.test.js`, `_billing.test.js`, `_billing.steamRefund.test.js`, `rtdn.test.js` (a mesma cadeia da assinatura), `killSwitch.test.js`.
 **Chamado por:** fluxo de loja do cliente (Android IAB / Steam).
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `onRequestOptions` (function) — preflight CORS.
+- `onRequestPost` (const) — POST `?action=verify[&provider=play|steam]` embrulhado por `comEntitlementLegivel` (`ent:` ilegível = 503 com log, não 500).
+- `PRODUCTS` (const) — reexport de `_billing.js`: catálogo de produtos aceitos.
+
 ### `functions/api/chat.js`
 **Rota:** `/api/chat` · **Métodos:** `OPTIONS`, `POST`.
 **Dono de:** conversa do jogador com o pet — prompt de sistema montado por branch/humor/maturidade/`aiSettings`, memória de sessão (3 trocas), contexto numérico allowlisted, as defesas contra prompt injection do bloco `customKeywords` e, desde `01b649ce` (21/09/2026), a cláusula **SAFETY** no fim do prompt: sobrepõe tudo (inclusive o bloco NEVER, o estilo do usuário e o personagem) quando a pessoa fala de querer morrer/se ferir/sumir — o modelo sai da voz do pet e responde em três frases (ouvi → isto é maior que eu, sou um personagem → procure hoje uma pessoa real/serviço/linha de apoio), NUNCA se oferece como razão para ficar, nunca cita telefone/serviço/site (a lista curada é do produto, em `src/components/ChatBox.tsx`), com contra-lista de figuras de linguagem ("tô morrendo de sono") para não quebrar personagem à toa. É instrução de prompt — probabilística, não garantia; o casamento determinístico no servidor está recomendado, não implementado. No mesmo commit `contextBlock` parou de entregar DURAÇÃO ao modelo: a linha de `bond >= 10` ("together for a long time") saiu e `daysAway` vira "just came back… you have no idea how long it was" — a mesma regra de `welcomeBack.ts`.
@@ -57,6 +65,19 @@
 **Erros:** `400 Message required` · `503 chat-disabled` (`CHAT_DISABLED`, antes de qualquer cota) · `500 AI not configured` (sem `GROQ_API_KEY` **e** sem `GEMINI_API_KEY`) · `{401|403|410}` de `authorizeSaveAccess` (inclui `403 beta-closed`) · `429` com `response` (a frase cansada `AI_BUSY_MESSAGE`) para `ai-rate-limit` e para `ai-busy` (Groq e Gemini no limite) · `{status} {reason}` de `guardAiRequest` (429 `ai-daily-limit`, 503 `ai-daily-budget-reached`, etc.) · `502 ai-upstream` (4xx do provedor nas duas tentativas) · `500 AI service error` (a cota é DEVOLVIDA via `gate.release`) · `500 Internal error`.
 **Régua:** `functions/api/chat.memoria.test.js`, `chat.promptInjection.test.js`, `chat.actions.test.js`, `chatActions.parity.test.js`, `chatKnowledge.stale.test.js`, `killSwitch.test.js`, `costCeiling.test.js`.
 **Chamado por:** `src/components/ChatBox.tsx` (a maior superfície de texto livre do produto).
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `CHAT_DAILY_LIMIT_MESSAGE` (const) — fala PT/EN devolvida (200, `limited: true`) quando passa das 20 mensagens/dia do plano grátis; sem erro nem cobrança.
+- `sanitizeCustomKeywords(input, maxLength)` (function) — deixa `customKeywords` usável como preferência e inofensivo como instrução: neutraliza marcadores estruturais, vira uma linha só, corta em `maxLength` (120); não censura conteúdo.
+- `clampTemperature(input, padrao)` (function) — `temperature` limitada a 0..2; não-número = 0,85.
+- `CHAT_MEMORY_TURNS` (const) — 3; trocas de memória de sessão aceitas (o limite é do servidor).
+- `sanitizeChatHistory(raw, minimize)` (function) — mantém as últimas 3 trocas (6 mensagens), 500 chars cada; fala do usuário passa por `minimize`; não-array = `[]`.
+- `sanitizeChatContext(raw)` (function) — filtra o contexto do pet enviado pelo cliente para campos conhecidos; inválido = `null`.
+- `sanitizeBehavior(raw)` (function) — filtra o resumo de comportamento (por categoria e por parte do dia, listas fechadas); inválido = `null`.
+- `characterBlock(character)` (function) — monta o bloco de personalidade do prompt a partir de arquétipo e polos de traço (`low`/`mid`/`high`); vazio sem personagem.
+- `detectCreateIntent(message)` (function) — `@deprecated`; reconhece pedido explícito "criar atividade/tarefa/hábito" (verbo e substantivo como palavras inteiras, sem negação) e devolve `{name}` ou `null`; não alimenta mais ação (só o teste do C8).
+- `onRequestOptions` (function) — preflight CORS (204 com `CORS`).
+- `onRequestPost` (function) — POST /api/chat: corpo vazio = 400, limite diário, sanitiza entradas e chama o LLM (`_llm.js`).
 
 ### `functions/api/community.js` (1166 linhas — `wc -l`, 29/10/2026; 820 em 02/10/2026, com o opt-out da lista pública; 771 em 30/09/2026, com o duelo fantasma; 689 em 29/09/2026, depois de `guild.js` e `_profile.js` saírem dele; 908 em 22/09/2026, 1045 em 10/09/2026)
 **Rota:** `/api/community` · **Métodos:** `OPTIONS`, `GET`/`POST` roteados por `?action=` (inventário lista `[Options, ANY]`).
@@ -73,6 +94,15 @@
 **Régua:** `functions/api/community.test.js`, `community.coop.test.js`, `community.duelo.test.js`, `community.directoryConsent.test.js`, `community.playerOracle.test.js`, `community.pvpGate.test.js`, `bond.parity.test.js`.
 **Avisos do arquivo:** o check-in cooperativo é uma AFIRMAÇÃO do cliente ("cumpri minha meta hoje"), não verificação do servidor — recalcular `dailyGoalFor` no servidor seria o footgun 9. O que sai da resposta do grupo é só um booleano por membro ("apareceu hoje") e o progresso agregado — NUNCA quanto cada um contribuiu (item 4.2 do `PLANO-EVOLUCAO.md`: 31,3% relatam efeito psicológico negativo de comparação).
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `GIFT_ACK_LEASE_MS` (const) — 10 min: validade da trava D1 de presente entregue em modo ack; sem `giftsAck` nesse prazo outro aparelho pode receber de novo.
+- `PLAYER_SEARCH_MIN` (const) — 2: mínimo de caracteres da busca de jogadores.
+- `PLAYER_SEARCH_MAX` (const) — 10: máximo de resultados.
+- `PLAYER_SEARCH_SCAN` (const) — 30: chaves lidas por chamada.
+- `PLAYER_SEARCH_Q_MAX` (const) — 24: teto do termo.
+- `PLAYER_SEARCH_LIMIT` (const) — rate limit da busca por conta: 30 por 60 s.
+- `onRequestOptions` (function) — preflight CORS.
+
 ### `functions/api/config.js`
 **Rota:** `/api/config` · **Métodos:** `OPTIONS`, `GET`.
 **Dono de:** configuração PÚBLICA do servidor — `authRequired` (o app de desktop precisa saber se deve exigir login), `transcribeAvailable` (`!!env.GROQ_API_KEY` desde 19/10/2026; ⚰️ era `SUPABASE_PROJECT_ID`+`SUPABASE_ANON_KEY` — o cliente usa para NÃO desenhar o botão de microfone) e, desde 11/10/2026, `billingDisabled` e `chatDisabled` (os kill-switches de `_killSwitch.js`, para a UI esconder a loja e o chat).
@@ -82,6 +112,10 @@
 **Erros:** nenhum caminho de erro (sempre 200).
 **Régua:** `functions/api/config.test.js`.
 **Chamado por:** `desktop/renderer/src/cloudSync.ts` (`isAuthRequired`), e o cliente web para decidir se desenha o microfone do chat.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `onRequestOptions` (function) — preflight CORS.
+- `onRequestGet` (function) — GET público de flags: `authRequired` (há `FIREBASE_PROJECT_ID`), disponibilidade de transcrição e demais flags de servidor.
 
 ### `functions/api/entitlements.js`
 **Rota:** `/api/entitlements` · **Métodos:** `OPTIONS`, `GET`, `POST` (`action=spend` · `action=ad` · `action=grant`, desde `42b07bec` · **`action=rebirth-reset`, desde 22/09/2026, decisão do dono #62**).
@@ -95,6 +129,11 @@
 **Renascimento zera o teto vitalício de sprite (22/09/2026, decisão do dono #62):** `POST /api/entitlements?action=rebirth-reset` com `{ id }` — zera `ent:<saveId>.aiLifetime.sprite` (`_entitlements.js` › `resetSpriteLifetimeOnRebirth`). **Por que existe uma rota para isso:** o rebirth é **de cliente** (`src/utils/rebirth.ts`, `GameState.rebirth` — o servidor nunca o grava), mas o contador vitalício mora em `ent:<saveId>`, que **só o servidor escreve** (é o único limite de IA que o cliente não alcança). O cliente AVISA, o servidor CONFERE. **Três travas**, porque um reset de teto vitalício é dinheiro (26 gerações × ~R$ 0,10): (1) `authorizeSaveAccess` — só o dono do save; (2) **prova no save** — o servidor lê `<saveId>` na KV e exige `state.rebirth` com `at` e `fromStage` não vazios, senão **409 `rebirth-not-found`**; (3) **uma vez por conta** — `rebirthSpriteResetAt` no próprio entitlement (`REBIRTH_SPRITE_RESET_FIELD`), e a 2ª chamada devolve **200 `{ jaFeito: true }`** sem escrever (retry de rede e duplo toque respondem igual, como o `opId` de `spend`). **`aiForms` NÃO é zerado** — é teto por FORMA, e as formas de depois do renascimento são outras; zerá-lo daria 3 gerações extras em cada forma já gerada. ⚠️ A trava (2) é falsificável por cliente adulterado (ele escreve o próprio save) e isso é **aceito**: o dano máximo é **um** reset por conta, que é o que a decisão concede; o que ela fecha é o `curl` sem save renascido. Régua: `functions/api/entitlements.rebirthReset.qa2.test.js` (7).
 **Cortesia (21/09/2026, decisão #12 do QA GERAL):** `POST /api/entitlements?action=grant` com `Authorization: Bearer <ENTITLEMENTS_ADMIN_KEY>` e corpo `{ saveId }` — `handleGrant` em `entitlements.js`. **Fail-closed** no padrão de `metrics.js`: sem `ENTITLEMENTS_ADMIN_KEY` no ambiente a rota responde **404** (não 401); chave errada 401; teto por IP (`GRANT_RATE`, 10/min). Desde `a6c1cd8a` (achado B1 da segurança, QA Rodada 1): `saveId` passa por `typeof saveId !== 'string'` ANTES do regex (`RegExp.test` coage — `['id']` e `12345678` passavam e viravam chave de KV), e a **ação desconhecida responde 404 `Not found`**, o mesmo corpo/status do `grant` sem chave (⚰️ era `400 Unknown action`, e a diferença 404/400 confirmava a rota a quem sondava sem chave). Concede `tier:'paid'` via `_entitlements.js:grantCourtesy` → `applyVerifiedPurchase` com `provider:'courtesy'`, `orderId = courtesy:<saveId>` (`courtesyOrderId`; idempotente por construção — a repetição devolve `duplicate:true` sem consumir vaga), **nunca crédito** (`grantCredits: 0`). Teto global `COURTESY_MAX_ACCOUNTS` (padrão `COURTESY_DEFAULT_MAX = 25`; contador `courtesy:count` na KV de saves, só sobe) → **429 `courtesy-cap`**. A resposta e o `GET` público carregam `provider` (`publicView` → `paidProviderOf`) só quando há tier pago. O `auditRefunds` do GET trata `courtesy` como válida (não há loja para perguntar). Uso: `curl -X POST "$APP_URL/api/entitlements?action=grant" -H "Authorization: Bearer $ENTITLEMENTS_ADMIN_KEY" -H "Content-Type: application/json" -d '{"saveId":"<32 hex>"}'`.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `onRequestOptions()` (function) — preflight CORS.
+- `onRequestGet` (const) — GET: lê o direito (tier, Créditos, assinatura, molduras) do `ent:<saveId>` do dono autenticado; embrulhado por `comEntitlementLegivel`.
+- `onRequestPost` (const) — POST por `?action=` (gasto de Créditos, compra de pacote de Bits `buy-bits`, trocas etc.); o cliente nunca decide valor; embrulhado por `comEntitlementLegivel`.
+
 ### `functions/api/fcm-subscribe.js`
 **Rota:** `/api/fcm-subscribe` · **Métodos:** `OPTIONS`, `POST`, `DELETE`.
 **Dono de:** registro/remoção de token FCM (push nativo Android — a WebView do Capacitor não tem Web Push).
@@ -106,6 +145,11 @@
 **Chamado por:** `src/utils/notifications.ts` (`registerForPushNotifications(petName, language, onForeground?, saveId?)`, via `@capacitor/push-notifications`, com `authHeaders()` — `Bearer` — desde `592e2c14`), só no Android nativo.
 **Avisos do arquivo:** até 09/09/2026 era cópia parada da irmã (`subscribe.js`) — sem teto de apelido, sem validação de chave, sem rate limit; hoje compartilha `_pushIdentity.js`.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `onRequestOptions` (function) — preflight CORS (204).
+- `onRequestPost` (function) — registra/atualiza a inscrição FCM (chaves `fcm:*`), atrás do `costGate`.
+- `onRequestDelete` (function) — remove a inscrição FCM, atrás do `costGate`.
+
 ### `functions/api/generate-sprite.js` (865 linhas — `wc -l`, 29/10/2026; 557 em 10/09/2026)
 **Rota:** `/api/generate-sprite` · **Métodos:** `OPTIONS`, `POST`.
 **Dono de:** gerar 1 sprite de Soulmon — provedor primário Higgsfield (Soul, com referência de imagem para cadeia de evolução), fallback Gemini (texto puro) se o Higgsfield recusar por política de conteúdo. Republica SEMPRE em `/api/sprite-image?k=...` (nunca devolve `data:` nem URL de outro domínio) e faz dedupe multi-device por resultado (sem TTL) e por requisição em voo (`inflight`, TTL curto).
@@ -116,6 +160,18 @@
 **Erros (contrato completo, tabela no cabeçalho do arquivo):** `400` (`prompt required`/`invalid-form-id`/`missing-save-id`) · `401 unauthenticated` · `402` (`paid-tier-required` ou `sprite-lifetime-cap`, este último com `message` PT/EN) · `403 forbidden` · `410 account-deleted` (via `authStatus`, desde `592e2c14`) · `409 sprite-form-cap` (só a forma esgotou, as outras 10 seguem) · `429 ai-daily-limit` · `503` (`sprite-disabled`/`sprite-regen-disabled`/`ai-monthly-budget-reached`/`ai-daily-budget-reached`/`ai-quota-unavailable`/`tier-unavailable`/sem config) · `429`/`403` de `takeIpQuota` e `403 beta-closed` · `500 internal error` · `200 {image, provider?, cached?}` · `202 {pending:true, retryAfter:20}`.
 **Régua:** `functions/api/generate-sprite.cap.test.js` (com os números de produção por fixture única), `.dedupe.test.js`, `.release.test.js`, `.tier.test.js`, `.chroma.test.js`, `.regen.test.js`, `.qa.test.js`, `.qa2.test.js`, `.authPrimeiro.qa3.test.js`, `spriteRegen.parity.test.js`, `aiRoutes.release.test.js`.
 **Chamado por:** `src/utils/spriteGen.ts` (`requestSprite`), acionado por `src/hooks/useSpriteGeneration.ts` e pela `OraclePage`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `JANELA_FORMA_BASE_MS` (const) — 20 min: `forma@elemento` pedida logo após `forma` é a MESMA evolução (cliente anterior ao §404), não alternativa nova.
+- `onRequestOptions()` (function) — preflight CORS.
+- `HF_ROUTES` (const) — rotas do Higgsfield por modelo: `alpha` (`/marketing-studio/image`) e `flare` (`/marketing-studio/image/flare`).
+- `spriteModel(env)` (function) — `alpha` (padrão) | `flare` | `soul` a partir de `SPRITE_MODEL`; desconhecido cai em alpha. `spriteQuality(env, model)` (function) — qualidade a pedir ao provedor para o modelo.
+- `hfRequestBody(env, model, prompt, referenceImageUrls)` (function) — corpo do POST ao Higgsfield (exportado p/ teste: não pode ter `background`).
+- `__setHfPollMs(ms)` (function) — troca o intervalo de polling (padrão 2000 ms); só teste.
+- `generateWithProviders(env, prompt, referenceImageUrls)` (function) — tenta Higgsfield e cai no Gemini; devolve `{ image, provider, hfError }` ou lança (erro carrega `refusal` quando foi política de conteúdo).
+- `MAX_PROMPT_CHARS` (const) — 12000; teto do prompt vindo do cliente. `referenciasSeguras(request, referenceImageUrls)` (function) — só aceita referências do próprio `/api/sprite-image` (host do cliente nunca é usado).
+- `RAW_PREFIX` (const) — `sprite:raw:`; `RAW_TTL_SECONDS` (const) — 30 dias: cópia do sprite bruto guardada para a revisão (`_spriteReview.js`); não vai ao cliente.
+- `onRequestPost` (const) — handler POST de geração, embrulhado por `comEntitlementLegivel` (`ent:` ilegível vira 503, nunca 500).
 
 ### `functions/api/metrics.js` (789 linhas em 29/09/2026 — a Guilda: `EVENT_SCHEMA` ganhou `guild_create`/`guild_join`/`guild_leave`/`guild_thread`/`guild_raid`/`guild_stage`, com faixas por prop e um contador por `<evento>.<prop>_<valor>`; a leitura da allowlist usa `hasOwnProperty` (M4) para `constructor`/`toString` não passarem; ~749 antes — corrigido de "750" por doc-verificador, `wc -l`, 10/09/2026)
 **Rota:** `/api/metrics` · **Métodos:** `OPTIONS`, `GET` (leitura administrativa), `POST` (ingestão de lote) — via `onRequestGet` + `onRequest` genérico (inventário lista `[Options, Get, ANY]`).
@@ -129,6 +185,20 @@
 **Mudanças de `a6c1cd8a` (QA Rodada 1, review 07):** `EVENT_SCHEMA.app_open.source` aceita `0..4` — **4 = `invite`** (`?src=convite`, E0; `OPEN_SOURCE_LABEL = ['direct','push','widget','shortcut','invite']`, o leitor `tools/metricsReport.mjs` acompanha) · `applyAggregate` passa a somar **`week_active.active_days.<n>`** (e por tier) — o campo saía do aparelho, passava pelo schema e MORRIA aqui; é a leitura da hipótese de hábito do E0 ("ativo em ≥ 2 de 4 dias"; `goal_days` mede meta batida, `active_days` mede presença) · `notes` do GET ganhou `retained` ("maior marco cruzado por pessoa, emitido 1× na vida; `d7` = voltou em algum dia de D7–D29; não é retenção por coorte") e `unreadable` virou `['retencao por coorte de instalacao', 'conversao em N dias', 'qualquer serie por usuario']` — ⚰️ a nota antiga listava "D7" como ilegível e contradizia o `retained.d7` do próprio JSON.
 **Avisos do arquivo:** o agregado NÃO permite calcular retenção **por coorte de instalação** nem conversão em N dias — não é limitação acidental, é a FORMA do dado (não existe dia de instalação nem identidade guardada); o que existe é `retained.d1/d7/d30` = marco cruzado contado no aparelho e emitido 1× por marco. A resposta do GET declara os dois lados em `notes.retained`/`notes.unreadable`. (⚰️ Até `f4086ce0` esta linha e o próprio `notes.unreadable` diziam "retenção D1/D7/D30" ilegível — errado pela metade.)
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `METRICS_PREFIX` (const) — `m:`, prefixo do agregado diário no KV.
+- `MAX_DAY_SKEW_DAYS` (const) — 7: defasagem máxima aceita do dia do evento.
+- `serverDay` (function) — dia UTC do servidor em YYYY-MM-DD.
+- `dayDistance` (function) — distância em dias entre duas datas YYYY-MM-DD; NaN se inválida.
+- `sanitizeRecord` (function) — valida um evento contra a allowlist; devolve o registro saneado ou `null`.
+- `effortBucket` (function) — balde de esforço do dia: 0 (1–2), 1 (3–4), 2 (5–6), 3 (7–9), 4 (10+); faixa larga contra quase-identificador.
+- `WEEK_GOAL_PREFIX` (const) — `week_active`: prefixo do histograma da métrica-norte.
+- `NORTH_STAR_GOAL_DAYS` (const) — 4: alvo v1, bater a própria meta em ≥4 de 7 dias.
+- `groupByDay` (function) — agrupa eventos por dia (uma leitura+escrita de KV por dia).
+- `onRequestOptions` (function) — preflight CORS.
+- `METRICS_KEY_HEADER` (const) — `X-Metrics-Key`: cabeçalho do segredo de leitura.
+- `secretEquals` (function) — comparação de segredo em tempo aproximadamente constante.
+
 ### `functions/api/save.js`
 **Rota:** `/api/save` · **Métodos:** `OPTIONS`, `GET`, `POST` (via `onRequest` genérico — inventário lista `[Options, ANY]`).
 **Dono de:** cloud save do `GameState` inteiro. `saveId` vem de `?id=` (contrato canônico) ou `body.id` (retrocompat do overlay desktop/APKs antigos — recusa se os dois vierem e divergirem).
@@ -141,6 +211,9 @@
 **Régua:** `functions/api/save.test.js`, `saveId.parity.test.js`, `save.revision.test.js` (7), `save.dayPlan.test.js`, `save.elementDex.test.js`, `save.hexForge.test.js` (forja de HEX no servidor, ação `hexForge`, §216), `save.nightmares.test.js`, `save.logPII.qa3.test.js`; o 410 em `account.deleteConfirm.qa.test.js` (POST 3 s depois → 410 sem recriar; sem lápide o save funciona; lápide expirada → conta nova); a reabertura em `_accountTombstone.reabertura.qa2.test.js` (11); a corrida da renovação em `save.concorrencia.qa.test.js` (2: 1 `it.fails` aberto — ADR-004 — e 1 verde para a releitura).
 **Chamado por:** `src/utils/cloudSave.ts` (app web), `desktop/renderer/src/cloudSync.ts` (overlay).
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `onRequestOptions` (function) — preflight CORS.
+
 ### `functions/api/sprite-image.js`
 **Rota:** `/api/sprite-image?k=<32 hex>` · **Métodos:** `GET`.
 **Dono de:** servir a imagem republicada por `generate-sprite.js`. A chave é um TOKEN aleatório de 128 bits (não o `saveId`) porque a rota não pode exigir `Authorization` — quem busca é um `<img src>`.
@@ -150,6 +223,9 @@
 **Erros:** `400 invalid token` · `503 storage-not-bound` · `500 internal error` · `404 not found`.
 **Régua:** `functions/api/sprite-image.headers.test.js`.
 **Avisos do arquivo:** enquanto não houver R2 no projeto, o binário mora na MESMA KV dos saves — decisão pendente do dono (achado B-2).
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `onRequestGet` (function) — `GET /api/sprite-image?k=<32 hex>`: serve o blob republicado (`sprite:blob:<token>`), sem Authorization (a URL é a capacidade); 400 token inválido, 503 sem KV, 404 ausente; Content-Type sanitizado `image/*`, cache imutável.
 
 ### `functions/api/subscribe.js`
 **Rota:** `/api/subscribe` · **Métodos:** `OPTIONS`, `POST`, `DELETE`.
@@ -162,6 +238,11 @@
 **Chamado por:** `src/utils/notifications.ts` (`subscribeToPush(petName, language, bornAt?, saveId?)`, chamada pelo `src/components/NotificationManager.tsx`; manda `Authorization: Bearer` via `authHeaders()` desde `592e2c14`), `public/sw.js`.
 **Avisos do arquivo:** sem a validação de endpoint, o worker de push faria `fetch()` num host arbitrário 4×/dia por um ano, com o JWT VAPID de produção no cabeçalho — SSRF.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `onRequestOptions` (function) — preflight CORS (204).
+- `onRequestPost` (function) — registra a inscrição Web Push (chaves `push:*`), atrás do `costGate`.
+- `onRequestDelete` (function) — remove a inscrição Web Push, atrás do `costGate`.
+
 ### `functions/api/suggest-tasks.js`
 **Rota:** `/api/suggest-tasks` · **Métodos:** `OPTIONS`, `POST`.
 **Dono de:** sugestão de tarefas via IA no segundo onboarding — recebe `goalText` + `categories[]`, devolve `{ suggestions: [{name, category}] }` (emoji resolvido no cliente, não confia no modelo para isso).
@@ -171,6 +252,10 @@
 **Erros:** `400 goalText or categories required` · `500 AI not configured` · `{status} {reason}` de `guardAiRequest` · `502 AI service error|Could not parse suggestions` (Groq respondeu torto — cota NÃO é devolvida, é o análogo da recusa de conteúdo do sprite) · `500 Internal error`.
 **Régua:** `functions/api/suggest-tasks.contract.test.js`.
 **Chamado por:** `src/utils/taskSuggestions.ts`, a partir de `src/components/GameTutorialFlow.tsx`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `onRequestOptions` (function) — preflight CORS.
+- `onRequestPost` (function) — sugere tarefas a partir de um objetivo em texto livre via LLM; corpo sem objetivo responde 400.
 
 ### `functions/api/transcribe.js`
 **Rota:** `/api/transcribe` · **Métodos:** `OPTIONS`, `POST`.
@@ -184,6 +269,10 @@
 
 ---
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `onRequestOptions()` (function) — preflight CORS.
+- `onRequestPost` (function) — rate limit por cliente, 503 sem `GROQ_API_KEY`, exige ID token Firebase e envia o áudio (pt/en) ao Whisper do Groq; nada é gravado.
+
 ## Módulos internos
 
 ### `functions/api/app-config.js`
@@ -194,6 +283,10 @@
 **Erros:** nenhum caminho de erro (sempre 200).
 **Regua:** `functions/api/app-config.test.js`.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `onRequestOptions` (function) — preflight CORS.
+- `onRequestGet` (function) — GET público da configuração de versão do app (`appVersionConfig(env)`), cache público de 300 s.
+
 ### `functions/api/_appVersion.js`
 
 Helper de `/api/app-config` (11/11/2026): `appVersionConfig(env)` devolve `{minVersionCode, recommendedVersionCode}`; constantes `DEFAULT_MIN_VERSION_CODE=0` e `DEFAULT_RECOMMENDED_VERSION_CODE=31`, sobrescritas pelas vars `APP_MIN_VERSION_CODE`/`APP_RECOMMENDED_VERSION_CODE` quando inteiras >= 0.
@@ -202,13 +295,32 @@ Helper de `/api/app-config` (11/11/2026): `appVersionConfig(env)` devolve `{minV
 
 Reset geral de 01/12/2026 (regra única, servidor e app). `RESET_GERAL_ID`, `RESET_GERAL_CORTE_MS` (01/12 00:00 BRT), `precisaDoResetGeral`, `aplicarResetGeral` (idempotente pela flag `grants`; volta ao BB, zera gauge, Vínculo e talentos; mantém formas, Bits, itens, essências) e `temResetGeral`. `save.js` copia o raw para `prereset:<saveId>` (90 dias) antes de gravar e recusa (409) POST sem a flag sobre save resetado. `setResetGeral` só para testes (desligado no vitest). **Ranqueada fechada (01/12/2026):** `RANKED_REABRE_MS` (02/12 00:01 BRT), `rankedFechado(agora)` e `setTravaRanked` (só testes; fora do VITEST a trava vem ligada) — `community.js` (`matchContext`: `duelStart` e `match`), `rankings.js` (POST) e `_rankings.js` (`submitScore`) a consultam.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `rankVale(season, rec, agora)` (function) — a linha `rank:` conta? Depois do corte, na season do reset, só a gravada depois dele (`rg: 1`).
+- `carimbarRank(season, rec, agora)` (function) — marca `rg: 1` na linha gravada depois do corte.
+- `grantsDeQuemNasce(grants, agora)` (function) — `grants` de um Soulmon nascido após o corte já com o reset marcado (evita resetar a conta nova no load seguinte).
+- `periodoDoRift(pk, agora)` (function) — período do ranking/lastro do Endless Rift: após o corte, `<mês>r` (ex.: `2026-12r`); antes, inalterado.
+- `semBBProprio(s)` (function) — `true` se o save não tem BB próprio (sem arte, ou com a do pool em `/assets/…`); a conta completa pode trocar pelo exclusivo uma vez.
+
 ### `functions/api/_memberPack.js`
 
 Pacote mensal da assinatura: `claimMemberPack` (um por 30 dias, só membro ativo) e `goldenConcedidos` (teto do Golden em `save.js`).
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `MEMBER_PACK_PERIOD_MS` (const) — 30 dias; período do pacote mensal do assinante.
+
 ### `functions/api/_saveGuard.js`
 
 Guarda contra REGRESSÃO de save (incidente de 17/11/2026): `POST /api/save` recusa com 409 `{error:'regression'}` quando o save gravado tem progresso e o novo não tem (ou o `totalXP` cai abaixo de 50%), salvo `?allowRegression=restore|rebirth|reset`; antes de qualquer regressão guarda o anterior em `savebak:<saveId>:<ts>` (30 dias, máx. 5). Régua de progresso espelhada de `src/utils/backupRing.ts` (paridade em `save.guardaRegressao.test.js`).
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `SAVEBAK_TTL_SECONDS` (const) — 30 dias; `SAVEBAK_MAX` (const) — 5 backups por conta.
+- `REGRESSAO_FRACAO_XP` (const) — 0,5: `totalXP` novo abaixo dessa fração do gravado é regressão.
+- `INTENCOES_REGRESSAO` (const) — `restore`, `rebirth`, `reset`: valores aceitos em `?allowRegression=`.
+- `saveTemProgresso(state)` (function) — mesma régua de `backupRing.ts` do cliente: o save tem progresso que valha guardar.
+- `detectarRegressao(gravado, novo)` (function) — o save que chegou regride em relação ao gravado (XP abaixo da fração etc.).
+- `intencaoDeRegressao(url)` (function) — valor de `?allowRegression=` se conhecido, senão `null`.
+- `guardarBackupAntesDeRegressao(store, saveId, raw, agora)` (function) — guarda o raw anterior num anel de backups antes de sobrescrever; true se há backup deste raw ao fim.
 
 ### `functions/api/_admin.js`
 **Dono de:** o **papel de admin/GM do dono** (29/09/2026). Admin = ID token Firebase verificado por `verifyIdToken` (reusado de `_auth.js`, nunca copiado) cujo e-mail está em `ADMIN_EMAILS` e, quando a rota passa `saveId`, é o dono daquele save. Fail-closed sem `ADMIN_EMAILS` e sem `FIREBASE_PROJECT_ID`. Efeitos derivados na LEITURA, nunca gravados em `ent:`. Contrato: [`../../reviews/admin-corvo/impl-notas-backend.md`](../../reviews/admin-corvo/impl-notas-backend.md).
@@ -219,9 +331,16 @@ Guarda contra REGRESSÃO de save (incidente de 17/11/2026): `POST /api/save` rec
 **Dono de:** a **linha de arte pública** de um perfil (D-60, 19/10/2026): `ART_LINE_IDS` (lista fechada: 5 iniciais, 6 linhas da masmorra e o corvinho) e `artLineOrNull(raw)` (id válido ou `null`). Só um id, sem dado pessoal; existe para o cliente desenhar o oponente com a arte dele e não com a árvore genérica descartada. Paridade com `src/utils/sprites.ts` travada em `src/utils/artLine.test.ts`.
 **Consumidores:** `community.js` (`publicProfile`, `match`, linhas do rank; ausente no corpo herda o gravado, `null` limpa, lixo vira `null`).
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `spriteUrlOrNull` (function) — URL pública de sprite gerado, ou `null`: aceita só `/api/sprite-image?k=<32 hex>` (normaliza URL absoluta) ou https com hostname exato em `HOSTS_DE_SPRITE`; recusa o resto (anti beacon/SSRF).
+- `spriteFromSaveState` (function) — extrai {spriteUrl, artLine} de um state de save; corvo do admin devolve artLine `corvo` sem sprite.
+
 ### `functions/api/_formHistory.js`
 **Dono de:** o HISTÓRICO DE FORMAS de um Soulmon derivado do save no KV (`state.spriteLibrary.sprites[<formId>] = { url, at }`), REGISTRO §210. `formsFromSaveState(rawState, element)` devolve `{stage, formId, spriteUrl, element, date}[]` ordenado por estágio e data, no máximo `MAX_FORMAS` (8); toda URL passa por `spriteUrlOrNull`. Só leitura, sem dado pessoal.
 **Consumidores:** `community.js` (`GET community?action=forms`, só para amigo do solicitante; não-amigo recebe 403).
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `estagioDaForma(formId)` (const) — estágio (`rookie`…`ultra`) a partir do id da forma (prefixo antes do `-`).
 
 ### `functions/api/_accountTombstone.js`
 **Dono de:** a **lápide de conta apagada** `del:done:<saveId>` — o registro que impede outro aparelho do titular, ainda logado, de recriar o save 3 s depois da exclusão (QA Rodada 1, `03-arquitetura-r1.md` §2.5; nasceu na `qa/rodada-a`, 21/09/2026). Mora em módulo próprio porque tem dois leitores e `save.js` não pode importar `account.js`.
@@ -249,6 +368,18 @@ Guarda contra REGRESSÃO de save (incidente de 17/11/2026): `POST /api/save` rec
 **Chamado por:** `functions/api/chat.js`, `suggest-tasks.js`, `generate-sprite.js`. A recusa de auth usa `authStatus(auth)` (`_auth.js`) — logo conta com lápide recebe **410** também aqui (chat/suggest/sprite).
 **Régua:** `functions/api/_aiGuard.test.js`, `_aiGuard.spriteCap.test.js`, `_aiGuard.tierCap.qa2.test.js` (6, desde `592e2c14` — demo para em 30, paid em 120, sem tier cai em `perAccount`).
 **Avisos do arquivo:** o teto por FORMA (`perFormLifetime`) é o disjuntor que impede um loop de retentativa numa forma só de consumir o vitalício da conta inteira — "não simplifique o ramo `hasFormCap` abaixo por achar que ele nunca liga". ⚠️ **Uma única coisa zera `perAccountLifetime` de sprite, e não é o tempo: o RENASCIMENTO** (decisão do dono **#62**, 22/09/2026 — nota nova no item 2 do cabeçalho). O Rebirth entrega uma árvore NOVA, com formas novas; com o contador intacto, a recompensa de subir a escada inteira virava seis imagens. Quem zera é `resetSpriteLifetimeOnRebirth` (`_entitlements.js`), chamado só por `POST /api/entitlements?action=rebirth-reset`, **uma vez por conta** (`rebirthSpriteResetAt`) e só com `state.rebirth` no save do titular. **`aiForms` (o teto por FORMA) não é zerado** — as formas de depois do renascimento são outras.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `playerDayHint(request, now)` (function) — dia local do jogador do header `X-Player-Day`; só vale se é o dia UTC ±1, senão `null`.
+- `BB_TRIES_DIA` (const) — 3; tentativas do BB por dia UTC (renova sozinho).
+- `BB_TRIES_RAPIDAS` (const) — 9; depois disso sem entrega, o ritmo cai para 1/dia.
+- `bbRitmoLento(ent)` (function) — `true` se `ent.bbTries ≥ BB_TRIES_RAPIDAS`.
+- `BB_ESCOLHA_MS` (const) — 180 s; com o desenho em voo, a escolha do genérico só abre depois disso.
+- `BB_ENTREGAS_MAX` (const) — 2; imagens entregues por conta (a 1ª e uma reposição).
+- `BB_EM_VOO_MS` (const) — 5 min; validade do pedido em curso (`ent.bbEmVoo`).
+- `escolherBBGenerico(env, saveId, {consultar})` (async function) — conta completa fica com o bebê genérico: fecha a geração do bb e concede o Golden Glitchtama na mesma escrita, sob a trava do entitlement; repetir devolve o mesmo `dourado`; `consultar` não grava.
+- `marcarBBFalhou(env, saveId)` (async function) — registra pedido recusado sem gerar (cota, IP, provedor off) para abrir a escolha.
+- `fecharBB(env, saveId, entregue, gerada, aoEntregar)` (async function) — fim de um pedido do BB: `entregue` marca `bbDone` (e conta entrega com `gerada`); senão devolve só a unidade da forma; entrega após escolha do genérico devolve `false` sem cachear.
 
 ### `functions/api/_auth.js`
 **Dono de:** verificação de ID token do Firebase (à mão, via WebCrypto — `firebase-admin` não roda em Workers) e as duas rotinas de autorização do resto do app: `authorizeSaveAccess` (fail-open) e `requireVerifiedOwner` (fail-closed, para rotas destrutivas/de exportação).
@@ -279,6 +410,21 @@ Guarda contra REGRESSÃO de save (incidente de 17/11/2026): `POST /api/save` rec
 **Régua:** `functions/api/_billing.test.js`, `_billing.steamRefund.test.js`, `billing.play.test.js`.
 **Avisos do arquivo:** sem credencial configurada (`GOOGLE_PLAY_SERVICE_ACCOUNT`/`STEAM_PUBLISHER_KEY`), a rota da loja em questão responde 503 e NUNCA concede nada.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `SUB_PLANS` (const) — SKU de assinatura → rótulo do plano: soulmon_member_1m/3m/6m/12m → 1m/3m/6m/12m.
+- `MEMBER_SKUS` (const) — as chaves de `SUB_PLANS`.
+- `SUB_ENTITLED_STATES` (const) — estados da Google que dão direito à vitrine (ACTIVE; CANCELED vale até `expiryTime`).
+- `SUB_CHAIN_MAX_HOPS` (const) — 5: elos de `linkedPurchaseToken` seguidos até a raiz.
+- `sha256Hex` (function) — SHA-256 hex; a chave da cadeia não guarda o token cru.
+- `maskToken` (function) — token mascarado para log (nunca inteiro).
+- `subscriptionOrderId` (function) — `play:sub:<sha256 da raiz>`, chave única em `order_claims`.
+- `fetchSubscriptionV2` (function) — GET `purchases.subscriptionsv2/tokens/{token}`; {ok, sub} ou {ok:false, reason}.
+- `resolveSubscriptionRoot` (function) — sobe a cadeia até a raiz (máx. `SUB_CHAIN_MAX_HOPS`); erro transitório aborta; 404/410 = aquele token é a raiz; devolve {rootToken, seen}.
+- `outOfAppOwner` (function) — dono de assinatura recomprada fora do app, via `outOfAppPurchaseContext`; divergência = `null`.
+- `interpretSubscription` (function) — pura: lê o recurso da Google e devolve entitled/state/until/produto; sem trial, produto desconhecido recusa.
+- `verifyPlaySubscription` (function) — verifica assinatura vinda do app: vigente, do nosso SKU e desta conta.
+- `acknowledgePlaySubscription` (function) — reconhece no servidor (Play estorna em 3 dias); só chama se PENDING; idempotente.
+
 ### `functions/api/_bond.js`
 **Dono de:** a curva do Vínculo do lado do SERVIDOR — só o necessário para responder "esta conta já cruzou o limiar social?" (o servidor não concede XP nem recompensa).
 **Exports:**
@@ -299,8 +445,25 @@ Guarda contra REGRESSÃO de save (incidente de 17/11/2026): `POST /api/save` rec
 ### `functions/api/_simulados.js`
 **Dono de:** o motor dos 170 usuários simulados, com evolução por faixa fixa (100%/70%/33%) e cota por placar (`PLACAR_SIMS_MAX`; REGISTRO §233), (BACKLOG-BETA3 M11; ligado por decisão do dono em 25/10/2026, `SIMULADOS_ON`). A flag `simulated` vive SÓ no servidor (`stripSimulated` a tira de toda resposta); simulado NUNCA leva prêmio. Execução PREGUIÇOSA em lotes pequenos (`CHUNK`, `OPS_BUDGET` p/ caber nos subrequests do plano free), via `agendarSimuladosDia` (`context.waitUntil`, fora do caminho síncrono), com trava `sim:dia:<dia>` por token. **Exports:** `CHUNK`, `OPS_BUDGET`, `custoEstimado`, `isSimuladoId`, `lockKeyDia`, `spriteKeyOf`, `prngOf`, `dayKeyOf`, `dayIndexOf`, `stageForLevel`, `estadoDoDia`, `saveDoSimulado`, `SIM_MAGIA_PCT`, `simulaMagia`, `jogaHoje`, `scoresDoDia`, `upsertSimulado`, `agendarSimuladosDia`, `ensureSimuladosDia`, `stripSimulated`. **Régua:** `functions/api/_simulados.test.js`.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `SIM_ID_RE` (const) — `/^sim_\d{4}$/`, id de jogador simulado.
+- `FAIXA_P` (const) — fração de tarefas por faixa fixa do perfil: A 1, B 0,7, C 0,33.
+- `GAUGE_SIM` (const) — espelho de `FORM_REQUIREMENTS` do app: teto diário e meta de gauge por estágio (rookie 4/55, champion 5/135, ultimate 5/200, mega 6/270).
+- `progressoDoDia(p, day)` (function) — level e estágio do simulado no dia: parte da âncora e avança pela faixa, nunca regride (pura).
+- `SIM_FORMA_MAX` (const) — `'ultra'`: sem teto de subida (§282).
+- `escolaDoSimulado(id)` (function) — escola visual (`combate_fisico`, `longo_alcance`, `conjuracao`, `benca`) por hash do id; só visual.
+- `eleitosDoJogo(game)` (function) — os simulados que pontuam no jogo (até `PLACAR_SIMS_MAX` = 15), sorteio fixo por hash(jogo+id).
+- `spriteVivoDoSimulado(env, saveId)` (function) — lê `sim:sprite:<id>` direto do KV (sprite publicado no meio do dia); `null` se não é simulado ou falha.
+- `formaVista(env, saveId, now)` (function) — um jogador viu o simulado: enfileira a arte da forma atual se faltar; no-op com `SIMULADOS_FORMAS_ON` desligada.
+- `petNameDoSimulado(p)` (function) — nome do pet vindo do dado estático `SIMULADOS` (renomear vale na hora), senão `p.petName`.
+- `pontosBaseDaSeason(p, level, season)` (function) — pontos-base do rank: `level × 10` + desempate 0–4 por PRNG semeado.
+- `inicioDoDia(day)` (const) — onde a lista começa no dia (rotação por hash), para os últimos perfis serem alcançados.
+
 ### `functions/api/_simFormas.js`
 **Dono de:** a arte das formas evoluídas dos simulados, sob demanda, em passos, atrás de `SIMULADOS_FORMAS_ON` (desligada) e `SPRITE_DISABLED`, com tetos próprios (REGISTRO §233, §234). O prompt vem pronto do Oráculo em `sim:prompt:<id>:<forma>`, semeado por `scripts/simulados-prompts.ts`; sem ele, nada é gerado. **Exports:** `FORMAS_DIA_MAX`, `FORMAS_MES_MAX`, `FORMA_TENTATIVAS_MAX`, `formasLigadas`, `chaveDaForma`, `chaveDoPrompt`, `chaveDaFila`, `enfileirarForma`, `passoFormas`. **Chamado por:** `_simulados.js`. **Régua:** `_simFormas.test.js`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `FORMA_GERADA_MAX` (const) — `champion`: maior forma cuja arte o motor gera; acima dela o oponente simulado reaproveita o sprite que já tem.
 
 ### `functions/api/_foeFamilies.js`
 **Dono de:** a FAMÍLIA do especial dos simulados `sim_*` no duelo 1v1 (REGISTRO §290): espelho de `src/utils/combate/foeFamilies.ts` (mesmo sorteio FNV-1a; HoT vira `shield` porque o 1v1 não tem HoT). **Exports:** `FOE_MIX`, `foeHash`, `foeKindOf`, `foeFamilyOf`. **Chamado por:** `_simulados.js` (`saveDoSimulado`). **Régua:** `src/utils/combate/foeFamilies.test.ts` (paridade).
@@ -308,8 +471,17 @@ Guarda contra REGRESSÃO de save (incidente de 17/11/2026): `POST /api/save` rec
 ### `functions/api/_simulados.data.js`
 **Dono de:** os 170 perfis simulados (dados versionados, sem lógica): `id` estável `sim_NNNN` (vira chave de save/perfil/ranking; nunca mude), apelido único, nome do Soulmon, linha, ritmo. **Exports:** `SIM_EPOCH`, `SIMULADOS`. **Chamado por:** `_simulados.js`.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `ART_LINE_BY_ELEMENT` (const) — elemento → linha de arte de fallback, determinística.
+- `SIM_ANCORA_DIA` (const) — `2026-11-05`; dia em que as âncoras valem (a curva por faixa corre daqui).
+- `SIM_ELEMENTO_REVISADO` (const) — revisão de 09/11/2026: por id de simulado, `{de, para}` (elemento do prompt → o que a arte mostra); os testes exigem `element` = `para`.
+
 ### `functions/api/gm-rift-payout.js`
 **Rota:** `/api/gm-rift-payout` · **Métodos:** `GET` (lista com a progressão de cada jogador, pendentes primeiro), `POST { month, saveId, action: 'approve' | 'reject' }`. **Dono de:** a REVISÃO do dono sobre os prêmios do Endless Rift (decisão 1 do QA 25/10/2026): o fechamento do mês grava o top 3 como PENDENTE e só a aprovação do GM credita (`approveRiftPrize`, idempotente; `_riftPayout.js`). Exige ID token Firebase de e-mail em `ADMIN_EMAILS`; qualquer outro caso é 403 `forbidden` idêntico.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `onRequestGet` (function) — GM: lista prêmios pendentes do Endless Rift (`listRiftPrizes`).
+- `onRequestPost` (const) — GM: `{ month, saveId, action: 'approve'|'reject' }` aprova ou recusa; embrulhado por `comEntitlementLegivel`.
 
 ### `functions/api/guild.js` (850 linhas — `wc -l`, 29/10/2026; 572 em 29/09/2026; novo em WPG-1/WPG-2, `PLANO-GUILDA.md`)
 **Rota:** `/api/guild?action=…` · **Métodos:** `OPTIONS`, `GET`/`POST` por ação (`GUILD_ACTIONS` dá o método de cada uma).
@@ -320,9 +492,27 @@ Guarda contra REGRESSÃO de save (incidente de 17/11/2026): `POST /api/save` rec
 **Régua:** `guild.vista.test.js`, `guild.nome.test.js`, `guild.anfitriao.test.js`, `guild.invariantes.test.js`, `guild.thread.test.js`, `guild.gesture.test.js`, `guild.mare.test.js`, `guild.raid.test.js`, `guild.recompensa.test.js`, `guild.feira.chefe.test.js`, `guild.feira.trilha.test.js`, `guild.saida.test.js`, `guild.l2.test.js`, `guild.simParidade.test.js`, `guild.semPush.contract.test.js` (a Guilda nunca notifica), `guildReward.contract.test.js` (LV-G6: recompensa só Emblemas e cosmético).
 **Avisos do arquivo:** o `stagePower` do dano vem do ESTÁGIO DECLARADO no perfil — um cliente adulterado consegue no máximo um golpe mais forte, e o resgate é só Emblemas + cosmético (LV-G6).
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `GUILD_INVITE_LIMIT` (const) — 20 convites por hora por pessoa (`GUILD_INVITE_HOURLY` de `_conviteLimite.js`).
+- `GUILD_REQUEST_LIMIT` (const) — `{limit: 10, windowMs: 3_600_000}`; pedidos de entrada por hora por pessoa.
+- `limiteDaGuilda()` (const) — classe de rate limit de toda ação da rota: sempre a leve (`GUILD_LIGHT`).
+- `onRequestOptions` (function) — preflight CORS.
+- `onRequest` (function) — entrada única: aplica `takeToken('guild')` por cliente e despacha a `action` da guilda.
+
 ### `functions/api/_profile.js` (94 linhas — `wc -l`, 29/09/2026; novo em WPG-1)
 **O que faz:** perfil público e pid, extraídos de `community.js` sem mudança de comportamento: `getProfile`/`putProfile`, `ensurePid` (migra pid legado — grava), `pidSoLeitura` (sem escrita, para perfis de TERCEIROS), `legacyPidFor`, `newPid`, `indexPublicId`, `stagePower`, `PID_PREFIX`. Usado por `community.js` e `guild.js`.
 **Régua:** indireta, via `community*.test.js` e `guild.*.test.js`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `saveIdForPublicId(env, pid)` (async function) — resolve o id público (`PID_VALIDO`) em saveId via KV; inválido/ausente = `null`.
+- `nickKey(name)` (function) — chave `nick:<apelido NFKC minúsculo, URL-encoded, ≤200>`.
+- `claimNick(env, saveId, name)` (async function) — reivindica o apelido único; `true` se é seu (ou já era), `false` se outra conta o usa; "anônimo/anonymous" não é reservado.
+- `NICK_FOLD_PREFIX` (const) — `nickf:`; prefixo do índice dobrado `nickf:<dobrado>:<saveId>` da busca de jogadores.
+- `foldNome(raw)` (function) — nome para busca: sem diacrítico, NFKC, espaço colapsado, minúsculo; espelho de `foldPlayerName`.
+- `nickFoldKey(name, saveId)` (function) — chave do índice dobrado; `null` com nome ou saveId vazio.
+- `nickFoldPrefix(termo)` (function) — prefixo de `list` para o termo digitado (sem `:` final); `null` se vazio.
+- `nickFoldKeyDaChave(chaveNick, saveId)` (function) — chave dobrada correspondente a uma chave `nick:`; `null` se não for `nick:`.
+- `saveIdDaChaveDobrada(chave)` (const) — saveId dono: o trecho após o último `:`.
 
 ### `functions/api/_guildaNome.js` (13/11/2026, o clã embaixo do nome — REGISTRO §321)
 **Dono de:** o nome do clã que as rotas públicas acrescentam ao lado do nome de OUTRA pessoa. `nomeDaGuildaDe(env, saveId, memo?)` lê o estado VIVO (`coopOf:<save>` → `coop:<gid>`), confere que a pessoa ainda é membro e saneia o nome de novo na saída (`sanitizarNomeDeGuilda`); nunca lança (falha = sem clã). `campoGuilda(nome)` devolve `{ guildName }` só quando há nome (ausente = sem clã, contrato aditivo). `comGuildas(env, linhas, saveIdDe)` enriquece uma lista em paralelo com um memo por resposta. **Usado por:** `community.js` (`players`, `player`, `opponents`, `sparOpponents`, `rank`/`seasonResult`, `friendsState.incoming`, `playerSearch`) e `_rankings.js` › `readBoard` (placares dos jogos). Custo: 1 `get` por pessoa + 1 por clã distinto.
@@ -343,11 +533,57 @@ Guarda contra REGRESSÃO de save (incidente de 17/11/2026): `POST /api/save` rec
 **Chamado por:** `guild.js`, `community.js` (nome e aliases), `account.js` (`collect`, `handleDeleteConfirm`).
 **Régua:** `guild.*.test.js` (ver `guild.js`), `community.coop.test.js`, `account.coopExport.qa2.test.js`, `account.guildBosque.test.js`, `account.guildFeira.test.js`.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `PRESENCA_NOMINAL_MAX` (const) — 4; até esse nº de membros a presença sai nominal; acima só o agregado `threadedToday`.
+- `NOME_MAX` (const) — 24; teto do nome da guilda e do apelido do perfil.
+- `novoCodigo()` (function) — código de convite de 8 chars de `crypto`, alfabeto sem 0/O/1/I.
+- `PRAZO_RENOVA_ANTES_MS` (const) — 30 dias; a gravação do grupo só renova o prazo conjunto (grupo + índices) quando falta menos que isto.
+- `precisaRenovar(g, agora)` (function) — `true` se a próxima gravação do grupo faria a renovação conjunta de prazo.
+- `numDia(day)`, `diaDeNum(n)` (function) — conversão entre "AAAA-MM-DD" e nº inteiro de dias desde a época (UTC).
+- `coopFioKey`, `coopGestKey`, `coopHitKey`, `coopClaimKey`, `coopRaidOkKey`, `coopShellKey`, `coopScenesKey`, `coopPartKey`, `coopDiasKey`, `feiraCheerKey` (function) — fábricas de chave KV do Bosque/Feira: `coopFio:<gid>:<save>`, `coopGest:<gid>:<save>`, `coopHit:<gid>:<semana>:<save>`, `coopClaim:<save>:<semana>`, `coopRaidOk:<gid>:<semana>`, `coopShell:<save>` (Feiras dissipadas resgatadas), `coopScenes:<save>` (cenários `bg-guild-*` que ficam com quem sai), `coopPart:<save>:<semana>` (participação), `coopDias:<save>` (dias de fio de guildas anteriores, sem TTL), `feiraCheer:<gid>:<k>:<save>` (dia em que a pessoa torceu).
+- `avulsosDoDia(v)` (function) — normaliza os fios avulsos de um dia (de quem saiu) para lista de ids opacos; número antigo vira `k` ids anônimos.
+- `lerFiosDaRoda(env, g)` (function) — lê em paralelo o fio de cada membro; devolve `{save: fio}`.
+- `semanasDeClaim(now)` (function) — as 9 semanas ISO recentes em que `coopClaim` ainda pode existir (`CLAIM_WEEKS_VIVAS`).
+- `sorteio()` (function) — uniforme em [0,1) de `crypto.getRandomValues` (nunca `Math.random`: o dano não é do cliente).
+- `semanasDoCartao(now)` (function) — semanas cujos golpes entram no cartão (offsets −8, −7, −6, −1, 0, +1 dias, sem repetir).
+- `montarCartao(env, gid, save, now)` (function) — monta o cartão do jogador a partir das chaves de origem, sem gravar.
+
 ### `functions/api/_combate.js`
 **Dono de:** o ESPELHO do núcleo de combate v3 no servidor (PR5, 06/10/2026). As Pages Functions não importam de `src/`, e o duelo PvP é decidido aqui: o precedente é `_soulXP.js` + `soulXP.parity.test.js`. Tipos em `_combate.d.ts`.
 **Exports:** `fightSteps`/`fight` (o gerador e o driver), `combatantAt`/`distributePoints`/`autoHp`/`stageOfLevel`/`firstLevelOfStage`/`clampLevel`, `mulberry32`/`sideSeed`/`VARIANCE` (σ 8%), `hitsToKnockOut`/`attacksPerWindow`/`windowSeconds`/`hitUnit`, `combinedBonus`/`COMBAT_BONUS_CAP`, `SPECIAL_POWER`/`specialOf`/`ENERGY`/`ENERGY_TRIGGER`/`CHEER`/`cheerEvents`, `PVP_HP_SCALE` (1,7), `soulCombatant(save, { maxLevel, bonus })`. Os tetos de estágio e o level vêm de `_soulXP.js` (não se copia duas vezes). NÃO copiado: o grupo (`group.ts`, Arena), a régua pareada e as tabelas de PvE.
 **Paridade do DoT com o escudo (29/10/2026, `063a692379`):** `hit(src, v, frac, kind, shieldCap = Infinity)` — o `dot` guarda o escudo que o alvo TINHA no instante do cast (`const cap = foe.shield`) e cada tick só pode ser absorvido até esse valor (`Math.min(v.shield, amt, shieldCap)`): um escudo levantado DEPOIS do especial não absorve o dano já lançado. É a mesma regra de `src/utils/combate/fight.ts` e `group.ts`; regressão do lado do app em `src/utils/combate/dotShield.regression.test.ts`. ⚰️ **Revisto em 13/11/2026 (§327):** o `shieldCap` saiu; o escudo absorve só METADE de cada tick de DoT (`SHIELD_DOT_TICK_ABSORB` = 0,5, arredonda para baixo; lançado antes ou depois dele — decisão do dono de 13/11, que trocou o "nenhum tick" do rascunho), só metade do especial direto (`SHIELD_DIRECT_SPECIAL_ABSORB`) e o básico inteiro (`shieldAbsorbPoints`, `specials.ts` / `_combate.js`). Régua: `combate/escudoAliado.test.ts`.
 **Régua:** `functions/api/combate.parity.test.js` compara as constantes e o log de eventos inteiro + o vencedor de `fight()` dos DOIS módulos em 15 `RULER_LEVELS` × 4 builds × 7 famílias × 10 sementes, com e sem torcida (8400 lutas), mais `simulateDuel` × `simulatePvp`, `soulCombatant` do save × o do app, e prova por RED que divergir `VARIANCE.sigma` ou `CHEER.pvpEnergyPerDischarge` só no espelho derruba o encontro. Também trava que nenhum arquivo de produção de `src/` o importa (fora do bundle do app).
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `PHASE_SALT` (const) — sal 0x51ed da fase do ruído (variância) do duelo.
+- `CURVE_K`, `BASE_ATTACKS_PER_WINDOW` (const) — curva de golpes: K=8 em hits = HP*(1+DEF/K)/(1+ATK/K)/(1+bônus); 9 ataques base por janela.
+- `MAX_SHARE`, `MIN_SHARE` (const) — fatia máxima (0,45) e mínima (0,15) de um atributo na distribuição de pontos.
+- `HP_BASE`, `HP_LEVEL_DIVISOR`, `STAGE_FACTOR` (const) — HP base 10, divisor de level 10, fator de estágio 1,5 (usados por `autoHp` e `stageBase`).
+- `REFERENCE_BUILDS` (const) — builds de referência atk/def/spd/balanced (1,0,0; 0,1,0; 0,0,1; 1/3 cada) para o balanço.
+- `stageBase` (function) — base de atributo do estágio: ceil(STAGE_FACTOR ** estágio).
+- `statMaxOfStage` (function) — maior valor de UM atributo no estágio (espelho do cliente).
+- `sanitizeStatFloor` (function) — lê o piso de atributos gravado no save; lixo vira undefined e cada valor é limitado ao teto legítimo.
+- `NO_ATTR_BONUS` (const) — bônus de PvP zerado {atk:0,def:0,spd:0}.
+- `combinedAttrBonus` (function) — soma talento + equipamento + comércio + renascimento por canal ATK/DEF/SPD, com UM teto de 5% na soma.
+- `toAttrBonus` (function) — normaliza número ou objeto em {atk,def,spd} não negativo.
+- `SPECIAL_FAMILIES` (const) — famílias sorteáveis de especial: direct, dot, heal, shield, atkBuff, defDebuff, spdBuff.
+- `CROWN_ONLY_FAMILIES` (const) — famílias que só existem via Coroa (Hexsmith H2): defBuff, atkDebuff, spdDebuff.
+- `ALL_SPECIAL_FAMILIES` (const) — união das duas listas acima.
+- `EFFECT_TUNE_PVP`, `FAMILY_TUNE` (const) — ajustes do PvP para efeitos (silêncio, lentidão, HoT) e famílias (guardCut 0,5; weakCut 0,57; dragStretch 1,75).
+- `EFFECT_FAMILY` (const) — efeito para família-base: hot→shield, slow→defDebuff, silence→defDebuff.
+- `MIRROR_SECONDS` (const) — 25: duração do espelho de luta em segundos.
+- `HIT_UNIT_H0` (const) — 10: golpe normalizado (não reintroduzir dano cru por level).
+- `HP_POINTS_PER_HP` (const) — 30: pontos de vida por coração.
+- `hpPoints`, `damagePoints`, `startPoints` (function) — convertem HP/fração em pontos inteiros (mín. 1; dano 0 se fração ~0).
+- `EPS`, `DRAW_EPS` (const) — tolerâncias numéricas 1e-9 e 1e-6 (empate).
+- `DOT_TICKS` (const) — 3 ticks de DoT, em golpes do afetado.
+- `soulWeights` (function) — pesos da distribuição a partir do save: Poder→ATK, Harmonia→SPD, Benevolência→DEF.
+- `SPECIAL_BUDGET_HITS` (const) — 3: orçamento de golpes do especial (reexport de `_combateAux.js`).
+- `SHIELD_ABSORB`, `CHEER_SCALE_MAX`, `START_ENERGY_MAX`, `DOT_RESIST_MAX` (const) — reexports de `_combateAux.js` (ver lá).
+- `cleanStartEnergy`, `cleanDotResist`, `cleanCheerScale` (function) — reexports dos limpadores de `_combateAux.js`.
+- `COMPANHEIRO_TURNOS`, `COMPANHEIRO_EFEITO_FATOR`, `COMPANHEIRO_ATAQUE_FATOR` (const) — reexports: 3 turnos, fator de efeito 0,8, fator de ataque 0,25.
+- `especialInvoca`, `planoInvocacao` (function) — reexports: se o especial invoca companheiro e o plano dele.
+- `STAGE_LEVEL_CAPS`, `MAX_LEVEL` (const) — reexports de `_soulXP.js`: tetos de level acumulados por estágio (6,13,21,30,40) e o máximo (40).
 ### `functions/api/_widgetFrames.js`
 **Dono de:** a POSSE das molduras do widget V-Pet no servidor (04/11/2026, REGISTRO §224 e PR #566): o `widgetFramesOwned` do cliente nunca entra; vale o já gravado mais a moldura do elemento do pet para quem evoluiu. Compra vive só em `ent.frames`.
 **Exports:** `SKINS_DE_WIDGET` (prêmios de `EA_MARCOS` com `campo === 'widgetFramesOwned'`: skins de concessão, só `_earlyAccess.js` concede) · `isWidgetFrameDoCatalogo(id)` (a moldura ESCOLHIDA pode ficar no save? elemento, skin de concessão ou moldura `free` do manifesto remoto `public/widget-frames/manifest.json`) · `onlyCatalogFrames(raw)`, `evolutionFrameOf(state)` (espelho de `grantFrameOnEvolution`), `enforceWidgetFramesOwned(state, gravado)`.
@@ -365,6 +601,10 @@ Guarda contra REGRESSÃO de save (incidente de 17/11/2026): `POST /api/save` rec
 **Quem chama:** `community.js` (`opponents`, `duelStart`, `match`).
 **Régua:** `functions/api/_duel.v3.test.js` (teto S1 com RED, ficha do save hostil, torcida por balde, empate, duração 35–42 s, o mais fraco, torcida no teto 55–70% com RED), `community.duel.v3.test.js` (semente, ficha congelada, S1 na rota, empate, erro sem gastar, desistência, cota) e `save.firstSeen.test.js` (`metadata.f`).
 **Atualização 13/11/2026 (REGISTRO §332):** `duelSide(save).fx` publica dois campos novos, SÓ visuais (nenhum cálculo do duelo lê; o cliente antigo ignora): `orig = { familia, elBasica, elEspecial }` (os valores SEM Coroa/Amuleto/Garra, só quando algum deles está equipado) e `golpe` (o ataque das Luvas, só com elas). O cliente sorteia o tipo do básico do oponente pelo `orig`. Régua: `src/utils/fighterIdentity.pvpTipo.test.ts`. Desde 30/11/2026 também `golpeEsp` (o HEX Especial, mesma lista, só visual).
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `STARTER_ELEMENT` (const) — espelho do elemento dos iniciais: industrial→terra, nascente→som, alento→ar, vida→vida, meteoro→fogo.
+- `petElementDeSave` (function) — elemento do SPRITE do jogador derivado do save: elemento do estágio, poção, inicial (`demoCharacterId`) ou dominante do oráculo; corvo do admin é neutro; devolve {el, neutro, base?}.
 ### `functions/api/_entitlements.js` (891 linhas — `wc -l`, 29/10/2026; 704 em 22/09/2026 após `cf6315e1`; 620 em `592e2c14`, 598 em 21/09, 489 antes da cortesia)
 **Dono de:** FONTE DA VERDADE de tudo que envolve dinheiro real — tier, créditos, uso de IA vitalício, resgate de comprovante de compra, auditoria de reembolso. O cliente NUNCA dita tier nem saldo.
 **Exports:**
@@ -387,6 +627,35 @@ Guarda contra REGRESSÃO de save (incidente de 17/11/2026): `POST /api/save` rec
 **Chamado por:** `billing.js`, `entitlements.js`, `save.js`, `account.js`, `_aiGuard.js`, `generate-sprite.js`; `VALID_ID` também por `subscribe.js` e `fcm-subscribe.js` (desde `42b07bec`).
 **Régua:** `functions/api/_entitlements.test.js`, `.ttl.test.js`, `.d1Retencao.test.js`, `_entitlements.qa2.test.js` (6, desde `592e2c14` — poda nunca derruba o pago vivo; erro que não é violação de chave sobe; `ehViolacaoDeChave`); a cortesia é testada por `entitlements.test.js` (8 casos); o reset do renascimento, por `functions/api/entitlements.rebirthReset.qa2.test.js` (7, desde `cf6315e1`).
 **Avisos do arquivo:** limitação conhecida — KV não tem transação; um read-modify-write concorrente pode perder escrita (aceitável na escala do app; D1 é a saída se virar problema).
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `EntitlementIlegivelError` (class) — registro `ent:` existe mas não é legível; a leitura FALHA (status 503) em vez de devolver vazio e sobrescrever a conta.
+- `respostaEntitlementIlegivel` (function) — transforma `EntitlementOcupadoError` (409 busy) ou `EntitlementIlegivelError` (503) em Response; `null` para outro erro.
+- `comEntitlementLegivel` (function) — envolve um handler de rota: erro de ent ilegível vira 503, ocupado vira 409 busy; o resto relança.
+- `ENT_LOCK_PREFIX` (const) — `entlock:`, prefixo da trava única do ent em `order_claims`.
+- `ENT_LOCK_TTL_MS` (const) — 30 s: a trava vence sozinha.
+- `ENT_LOCK_ESPERA_MS` (const) — 2 s: espera padrão por trava ocupada.
+- `ENT_LOCK_ESPERA_LONGA_MS` (const) — TTL + 5 s: espera de compra, reembolso, prêmio e exclusão (não recusam por busy).
+- `EntitlementOcupadoError` (class) — a trava não veio na espera (status 409).
+- `tomarTravaDoEnt` (function) — pega a trava da conta com recuo exponencial e jitter até `esperaMs`; devolve {ok, release}; sem `env.DB` não há trava.
+- `comTravaDoEnt` (function) — roda o ler-modificar-gravar sob a trava e solta no finally; lança `EntitlementOcupadoError`; não é reentrante.
+- `subChains` (function) — todas as cadeias de assinatura da conta (registro antigo só tem `sub`).
+- `isMemberActive` (function) — pura: há plano `soulmon_member_*` vigente (until > agora); abre a vitrine.
+- `subscriptionRenews` (function) — pura: há plano vigente que ainda renova; impede excluir a conta.
+- `SUB_STREAK_GAP_MS` (const) — 3 dias: folga entre períodos sem quebrar a sequência (`since`).
+- `applySubscriptionState` (function) — grava o estado da assinatura reportado pela Google sob a trava; ignora avisos fora de ordem e nunca retira o já entregue; devolve {ent, changed}.
+- `lookupOrderOwner` (function) — quem reivindicou o comprovante em `order_claims` (D1/KV); `null` se ninguém.
+- `RTDN_DEDUPE_TTL_SECONDS` (const) — 8 dias de retenção da dedupe do Pub/Sub.
+- `rtdnSeen` (function) — já processamos esta messageId?
+- `rtdnMarkSeen` (function) — marca a mensagem processada (só depois do efeito); idempotente.
+- `CLAIM_EXCLUIDA` (const) — `deleted`: dono sentinela de comprovante de conta excluída; nenhuma conta o iguala (`order-in-use`).
+- `anonimizarClaims` (function) — na exclusão, aponta os claims para `CLAIM_EXCLUIDA`; devolve os pedidos que falharam.
+- `canonicalSubHash` (function) — hash da raiz da assinatura (ou o próprio hash).
+- `claimSubscriptionAliases` (function) — reivindica alias `play:sub:<hash>` por token da cadeia que não é a raiz; melhor esforço, ignora token de outra conta.
+- `GIFT_PROVIDER` (const) — `gift`: provedor da carta-presente em Créditos.
+- `COURTESY_COUNT_KEY` (const) — `courtesy:count`: chave do contador de cortesias.
+- `grantRankPrize` (function) — credita Créditos como prêmio de ranking; idempotente pela marca em `ent.rankPrizes` na mesma escrita; conta apagada recusa (`deleted`/`invalid`).
+- `grantConquista` (function) — Créditos por conquista, idempotente pela marca em `ent.conquistas`, com teto vitalício (`cap`); conta apagada não recebe.
 
 ### `functions/api/_branchLegacy.js`
 **Dono de:** a compatibilidade de LEITURA das chaves KV gravadas com os ids de forma antigos (renomeio de 29/09/2026). O servidor só ACEITA e só ESCREVE ids novos (`VALID_FORM_ID`).
@@ -428,6 +697,10 @@ Dono único de "qual imagem vai em qual notificação" (29/11/2026), decidida pe
 **Régua:** `workers/pushCopy.parity.test.js`.
 **Avisos do arquivo:** (1) fica na `main` e sobe sozinho no push do Cloudflare Pages; (2)/(3) (`push-scheduler.js`, `wrangler.toml`) são deploy MANUAL — foi assim que o nudge das 21h ficou vivo no worker depois de removido do cliente.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `MEAL_INVITE_KINDS` (const) — `snack, poop, pet, tenSeconds` (`poop` só no cartão do app). `MEAL_PUSH_KINDS` (const) — `snack, pet, tenSeconds`: o que o push pode sortear sem olhar o save. `MEAL_PUSH_TAGS` (const) — `meal-breakfast`, `meal-lunch`, `meal-dinner`.
+- `mealInviteCopy(meal, kind, petName, language)` (function) — título/corpo do convite da refeição. `mealPushKind(meal, dayKey)` (function) — sorteio determinístico do tipo por refeição/dia (varia de um dia ao outro).
+
 ### `functions/api/_pushIdentity.js`
 **Dono de:** o que `subscribe.js` (Web Push) e `fcm-subscribe.js` (FCM) têm em comum — teto de apelido, idioma fechado, validação de idade/token, escrita-só-quando-muda e o teto compartilhado das duas rotas de inscrição.
 **Exports:**
@@ -445,6 +718,10 @@ Dono único de "qual imagem vai em qual notificação" (29/11/2026), decidida pe
 **Régua:** `functions/api/_pushIdentity.pushidx.test.js` (14, desde `a6c1cd8a`); cobertura indireta via `subscribe.test.js`, `fcm-subscribe.test.js`.
 **Avisos do arquivo:** até 09/09/2026 "Mirrors" era mentira — `fcm-subscribe.js` nasceu como cópia e ficou parada enquanto a irmã ganhava as cinco proteções listadas acima; hoje o que é comum mora aqui, um dono só.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `refeicoesDeInscricao(v)` (function) — valida a agenda de refeições da inscrição push; defeito descarta o campo (sem push de refeição, nunca em hora errada).
+- `lembreteDeInscricao(v)` (function) — valida o lembrete de deitar (fuso múltiplo de 15, -12h..+14h); defeito descarta, ausente = desligado.
+
 ### `functions/api/_pushTargets.js`
 **Dono de:** a allowlist de quem pode receber Web Push — só HTTPS e só os quatro hosts de serviço de push que existem de verdade.
 **Exports:**
@@ -458,12 +735,26 @@ Dono único de "qual imagem vai em qual notificação" (29/11/2026), decidida pe
 **Dono de:** a exclusão de contas GM/admin de todo ranking do Torneio (§246, 06/11/2026). `adminSaveIds(env)` deriva do `ADMIN_EMAILS` (o saveId é o hash do e-mail) o conjunto de saveIds fora do ranking; `isAdminSaveId(env, id)`. Sem `ADMIN_EMAILS` o conjunto é vazio. O admin luta normalmente, mas não entra no índice, não aparece em `rank`/`seasonResult`/oponentes e não leva troféu nem Honra de colocação; nada é apagado do KV.
 **Chamado por:** `community.js`, `_mensageiro.js`, `_seasonHist.js`.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `adminSaveIdsSeguro(env)` (function) — como `adminSaveIds` mas NUNCA lança: erro ao ler a lista dá conjunto vazio (nunca esconde jogador comum); usada pelos rankings de minigames e prêmios mensais.
+
 ### `functions/api/_seasonHist.js`
 **Dono de:** o histórico de temporadas do Torneio por jogador (§246): `seasonHist:<saveId>` = `{ s: {'YYYY-MM': {place, points}}, c: [temporadas já conferidas] }`. O `closeSeason` grava o pódio; `historicoDoJogador` (ação `seasonHistory`, só o dono) reconstrói das temporadas encerradas ainda no KV (`rankIndex:`/`rank:`, ~120 d) e grava. Posição = mesma régua do `myPlace` (simulados contam, GM/admin não). Admin recebe `excluded: true` e lista vazia. Janela de 120 dias (`dentroDaJanela`): o que sai dela é podado na leitura; TTL da chave 125 d.
 **Chamado por:** `community.js`.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `HIST_WINDOW_DAYS` (const) — 120: janela do histórico de temporadas (dono, 06/11/2026).
+- `HIST_LOOKBACK` (const) — 5: temporadas passadas olhadas por chamada.
+- `mesAnteriorA` (function) — mês UTC (YYYY-MM) n meses antes de `season`.
+- `lerHist` (function) — lê o histórico da conta ({v:1, s:{}, c:[]}); vazio se ausente ou ilegível.
+- `registrarColocacao` (function) — grava a colocação final e os pontos de uma temporada encerrada; melhor esforço.
+
 ### `functions/api/_rankIndex.js`
 **Dono de:** o índice ordenável da season do Torneio (`rankIndex:<season>`, REGISTRO §23, 31/10/2026): candidatos `{saveId: pontos}` regravados em todo `putRank`, preenchidos por lote a partir de cursor; a verdade continua na linha `rank:`. O `closeSeason` usa o índice e, incompleto, cai nas 300 chaves com log `season.close.fallback`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `RANK_INDEX_PREFIX` (const) — `rankIndex:`, índice de pontos por season (TTL 120 dias, morre com a season).
+- `lerIndice(env, season)` (function) — lê o índice (ilegível = ausente). `indexarPontos(env, season, id, points)` (function) — atualiza/cria a entrada do jogador a cada `putRank`. `podarIndice(env, season, ids)` (function) — remove entradas sem linha `rank:`. `completarIndice(env, season, orcamento)` (function) — preenche o índice aos poucos (orçamento de 100 leituras); `{ p, done }`. `ordenar(p)` (function) — entradas por pontos, desempate por saveId.
 
 ### `functions/api/_rateLimit.js`
 **Dono de:** o teto de requisição por IP, por CUSTO (não segurança) — um `Map` em memória do isolate, janela deslizante.
@@ -511,6 +802,12 @@ Cloudflare Workers (`workers/`), deploy **manual** (`cd workers && ../node_modul
 **Régua:** `workers/poopAgenda.parity.test.js` (§144), `workers/push-scheduler.test.js`, `workers/push-scheduler.qa2.test.js` (7, desde `592e2c14` — 22h BRT no D0 não sai, 16h BRT em Tóquio D0 não sai, `-1 → 0`, `bornAt` ilegível → copy de sempre, 401 do FCM não apaga a inscrição, OAuth fora não cala o erro). ⚠️ O `00-CONSOLIDADO.md` §3.1 lista "`drainPrefix` desindexa a entrada morta" — **não aterrissou** em `592e2c14` (`grep -n desindexar workers/push-scheduler.js` vazio); o cron continua sem tocar `pushidx:`, `workers/pushCopy.parity.test.js`, `workers/vapid.parity.test.js`.
 **Avisos do arquivo:** o TEXTO e as HORAS não moram aqui — são de `_pushCopy.js`. O contato VAPID (`CONTACT`) é `mailto:` do dono, trocado em 07/09/2026 de um endereço `@digiapp.app` que não pertencia a este projeto.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `cedeAoRitmo` (function) — true quando o ritmo das refeições substitui o convite genérico das 10h e 16h, ou o lembrete de deitar substitui o boa-noite das 22h.
+- `sleepNotifFor` (function) — lembrete de deitar da inscrição no passo do cron que contém `início − 30 min`; `null` sem `sleep` válido, fora do passo ou no D0.
+- `suprimidoHoje` (function) — o teto diário (`PUSH_DAILY_CAP`) cortou esta chave hoje? Obedece `x = {d, k}` só no dia `d` do fuso da inscrição.
+- `mealNotifFor` (function) — notificação de refeição da inscrição neste instante; `null` se ritmo desligado, fora de hora, na janela de descanso ou D0.
+
 ### `workers/webpush.js`
 **Dono de:** o protocolo Web Push completo (RFC 8292 VAPID + RFC 8291 criptografia + RFC 8188 `aes128gcm`), em WebCrypto puro, sem biblioteca.
 **Exports:**
@@ -522,6 +819,17 @@ Cloudflare Workers (`workers/`), deploy **manual** (`cd workers && ../node_modul
 **Dono de:** o ESPELHO de `src/utils/talents.ts` no servidor (PR7): valida `talentPicks` no `save.js` (contra o Vínculo do próprio save) e dá a parcela de talento do canal de bônus do duelo (`_duel.js`). Vetor inválido é descartado.
 **Exports:** `TALENT_POINTS_MAX`, `PICKABLE`, `talentPointsFor`, `isValidPicks`, `sanitizeTalentPicks`, `talentBonus`, `talentAttrBonus` e `talentCheerScale` (PR7b: canal de PvP por atributo e rendimento da torcida do Duelo; `_duel.js › duelSide` os lê e devolve `cheerScale`).
 **Régua:** `functions/api/talents.parity.test.js`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `HEAL_BOOST_MAX` (const) — 0,015: teto do nó de cura (`tal-pve-03`).
+- `RIFT_BITS_CAP_MAX` (const) — 30: teto de Bits a mais no teto diário da fenda (`tal-pve-04`).
+- `START_SHIELD_MAX` (const) — 0,01: teto do escudo inicial (`tal-pve-07`).
+- `talentPveAttrBonus` (function) — bônus PvE por atributo (só a Masmorra lê): `tal-pve-01` ATK, `tal-pve-02` DEF, `tal-pve-06` SPD; sem `attr` vale ATK.
+- `talentStartEnergy` (function) — `tal-pvp-04`: energia inicial do Duelo (até `START_ENERGY_MAX`).
+- `talentDotResist` (function) — `tal-pvp-06`: fração do dano contínuo que não chega (até `DOT_RESIST_MAX`).
+- `talentHealBoost` (function) — `tal-pve-03`: reforço de cura.
+- `talentRiftBitsCap` (function) — `tal-pve-04`: Bits a mais no teto diário da fenda (0/10/20/30).
+- `talentStartShield` (function) — `tal-pve-07`: escudo inicial.
 
 ### `functions/api/_fichaJornada.js`
 **Dono de:** o ESPELHO no servidor da parte pura do registro `fichaJornada` (PR15c): sanea a forma, recalcula o `plano` dos `galhos` (o enviado é ignorado), faz cumprir a imutabilidade por estágio contra o save gravado e dá a família gravada que o duelo lê (`_duel.js › duelSide`: vale mais que o cache editável `soulmonSkills`, e só na lista fechada). Não recalcula a família (depende de seed e Oráculo fora do save — risco aceito, REGISTRO §2.33). Nunca rejeita o save.
@@ -566,6 +874,11 @@ Cloudflare Workers (`workers/`), deploy **manual** (`cd workers && ../node_modul
 **Chamado por:** `guild.js` (`guildWar`, `guildWarSeek`).
 **Régua:** `functions/api/guild.guerra.test.js`, `functions/api/guild.guerra.semente.test.js`.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `coopWarReplayKey(gid)` (const) — chave `coopWarReplay:<gid>` do replay da última guerra (TTL 3 dias).
+- `replayDaGuerra(env, gid)` (async function) — replay gravado `{day, enemy, duels:[{seed, me, opp}]}` ou `null`.
+- `registrarGuerra(env, lados, hoje, pares)` (async function) — grava o replay e entrega a carta `guild-war` (Vitória/Empate/Derrota) a cada membro dos clãs reais; nunca derruba a guerra (falha só é logada); sem push.
+
 ### `functions/api/_guerraPts.js`
 
 **Dono de:** `WAR_PTS` (Seiva da casa por esquadrão e resultado: vitória, empate, derrota). Fica fora de `_guerra.js` porque um `.d.ts` parcial esconderia o resto do módulo e quebraria o build.
@@ -577,21 +890,62 @@ Cloudflare Workers (`workers/`), deploy **manual** (`cd workers && ../node_modul
 **Chamado por:** `guild.js` (`guildFeira*`, `guildRaidHit.evento`, `vistaDaGuilda`).
 **Régua:** `functions/api/_feira.test.js`, `guild.feira.chefe.test.js`, `guild.feira.trilha.test.js`, `feira.paridade.test.js`.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `DESEMPENHO_MIN`, `DESEMPENHO_MAX` (const) — limites do fator de desempenho: 0,7 e 1,5.
+- `FEIRA_MIN_MEMBROS` (const) — 3: piso de membros no cálculo do HP do chefe.
+- `LOG_MAX` (const) — 160: tamanho máximo do log.
+- `CHEFE_BITS_TETO`, `CHEFE_EMBLEMAS_TETO` (const) — tetos do resgate do chefe: 150 Bits e 10 Emblemas.
+- `TRILHA_SEIVA`, `TRILHA_EMBLEMAS`, `TRILHA_TENTATIVAS_DIA` (const) — Desafio de trilha: 3 de seiva, 1 Emblema, 12 tentativas por dia.
+- `torcidaDoDia` (function) — lê a torcida anônima pelos summons do clã hoje: `cheered` (eu) e `cheeredBy` (outro).
+- `torcerPeloCla` (function) — grava a torcida de hoje, idempotente, só na chave do próprio membro.
+- `essenceDoChefe` (function) — essências do chefe: 5 + floor(L/5).
+- `TRAIL_GAMES_ACEITOS` (const) — jogos da trilha aceitos: `TRAIL_GAMES` + patches.
+- `TRAIL_SELO_LEVEL` (const) — 3: level do Selo.
+- `TRAIL_MIN_MS` (const) — tempo mínimo plausível start→done por jogo (picross 8000, zip 4000, patches 4000, selo 6000, troca 10000, eco 6000 ms).
+- `TRAIL_PUZZLE_SIZE` (const) — 5: lado da grade de puzzle.
+- `TROCA_CARTAS`, `TROCA_PAR` (const) — jogo Troca: 30 cartas, 24 pares.
+- `REFLEXO_PAR` (const) — alvo modesto do jogo de reflexo/memória (eco: 5), nunca ranking.
+- `gerarSelo` (function) — instância do Selo: 8 casas visíveis, 6 opções e `solution` (índice da certa, nunca enviado).
+- `validarSelo` (function) — confere a escolha contra `solution`.
+
 ### `functions/api/_duelLoad.js`
 **Dono de:** a ficha de luta derivada do SAVE no KV (`loadDuelSide`, teto S1, save gigante = "não luta"), compartilhada pelo duelo fantasma (`community.js`) e pela guerra (`_guerra.js`) — antes era um closure de `community.js`.
 **Exports:** `loadDuelSide`.
 **Chamado por:** `community.js`, `_guerra.js`.
 **Régua:** `functions/api/community.duel.v3.test.js`, `guild.guerra.test.js`.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `loadDuelSideWithSprite` (function) — carrega o lado do duelo de um save no KV junto de `spriteUrl` e `artLine`; id inválido ou save ausente devolve tudo `null`.
+
 ### `functions/api/_encontro.js`
 
 **Dono de:** o ENCONTRO DA VOLTA (REGISTRO §294): `sortearEncontro(save, hoje, bonusPct)` (`mercador` ~8%/12%, `desafio` 25% do total, `chefe` o resto; determinístico), `resolverEncontro(sorteado, abre)` (cai Mercador → Desafio → Chefe; `achado` só se nada abre), `achadoDoDia`, `desafioK`/`DESAFIO_K0`=500000 (o `k` sintético do desafio pessoal), `eventoDoDesafio`, `estadoDoDesafio`, `lerEncontro`/`gravarEncontro` (`encontro:<save>:<dia>`, a verdade que os endpoints do desafio conferem). **Chamado por:** `guild.js` (`guildRaidHit`, `guildFeiraTrail*`). `_casa.js` ganha `somarBitsDesafio` (10 Bits/dia ao tesouro, campo `desafioBits`).
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `DESAFIO_PCT` (const) — 25: chance do Desafio, em % das voltas.
+- `ACHADO_BITS_MIN`, `ACHADO_BITS_MAX` (const) — Bits do achado: 10 a 20.
+- `ehDesafioK` (function) — `k` inteiro ≥ `DESAFIO_K0` (500000) é o desafio pessoal do dia.
+- `encontroKey` (function) — chave KV `encontro:<save>:<dia>` do encontro resolvido na volta.
 
 ### `functions/api/_casa.js`
 **Dono de:** a CASA DA GUILDA no servidor (PR2): seiva por fonte (`doacao`/`missao`/`guerra`), doação de Bits com teto diário (`CASA_BITS_POR_DIA`), slot de item por membro e o estágio derivado na leitura (`casaStageFor`). Chave pessoal `coopCasa:<gid>:<save>`; os pontos de quem sai viram `casaLegado` (a casa nunca encolhe). A vista nunca devolve pontos nem limiares.
 **Exports:** `CASA_*` (constantes), `pontosDeMissao` (seiva da missão: cresce com o level e com a roda ativa), `coopCasaKey`, `normalizarCasa`, `pontosDaCasa`, `lerCasa`, `casaStageFor`, `doarBits`, `somarPontos`, `definirSlot`, `bitsDaCasa` (total de Bits doados ao clã, W14b), `recolherCasaDetalhe`, `recolherCasaDeQuemSai`, `totalDaCasa`.
 **Chamado por:** `guild.js` (`guildDonate`, `guildSlot`, vista), `_coop.js` (cartão e `coopLeave`).
 **Régua:** `functions/api/guild.casa.test.js`, `src/utils/guildRules.parity.test.ts`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `CASA_TTL` (const) — 120 dias.
+- `CASA_BITS_POR_PONTO` (const) — 10; 1 ponto de seiva por 10 Bits doados.
+- `CASA_DOACOES` (const) — `[50, 100]`; as únicas doações aceitas (UMA por pessoa por dia do jogador).
+- `CASA_BITS_MIN` (const) — 50; menor doação aceita.
+- `CASA_PTS_FONTE_DIA_MAX` (const) — 60; teto de pontos por fonte e dia para missão/guerra.
+- `CASA_STAGES` (const) — estágios da árvore: fagulha, haste, latao, flores, cristais, aurora.
+- `CASA_THRESHOLDS` (const) — seiva mínima de cada estágio: `[0, 40, 120, 280, 520, 900]`.
+- `CASA_PERTO_FRACAO` (const) — 0,2; fração do trecho restante que acende o `perto` binário.
+- `CASA_FONTES` (const) — fontes de seiva: doacao, missao, guerra.
+- `CASA_ITEM_RE` (const) — regex do id de item de slot (`^[a-z0-9][a-z0-9_-]{1,39}$`).
+- `DESAFIO_BITS_CLA` (const) — 10; Bits que cada Desafio cumprido põe no tesouro do clã.
+- `somarBitsDesafio(env, gid, save, hoje)` (function) — põe `DESAFIO_BITS_CLA` no tesouro (não na seiva, não no bolso de ninguém); idempotente por dia do jogador; devolve os Bits que entraram agora (0 = já entrou hoje).
 
 ### `functions/api/_oponenteEstagio.js`
 **Dono de:** a distribuição do estágio dos oponentes sorteados (10/11/2026, REGISTRO §282): `ESTAGIO_PESOS` (delta oponente−jogador: −2 3%, −1 25%, 0 40%, +1 25%, +2 7%; outro delta pesa `PESO_RESTO`) e o sorteio ponderado sem reposição usado por `pickSparOpponents` e `pickRankedOpponents`.
@@ -611,11 +965,19 @@ Cloudflare Workers (`workers/`), deploy **manual** (`cd workers && ../node_modul
 **Chamado por:** `community.js › sparOpponents / sparStart / sparMatch / sparBuyTicket`.
 **Régua:** `functions/api/community.treino.test.js` (inclui a paridade das constantes com `src/utils/currencies.ts`); falha do KV: `functions/api/community.kvFalha.antislop.test.js` (e o lado do app, `src/utils/community.retry5xx.antislop.test.ts`).
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `SPAR_RESERVE_TTL_S` (const) — 120 s da reserva do ticket extra. `sparReserveKey(id, day)` (const) — `sparReserve:<id>:<dia>`; `buySparTicket` usa para a compra em duas fases.
+- `SPAR_TZ_LOCK_MS` (const) — 24 h: âncora de fuso do Treino fica travada (viagem real só troca depois). `SPAR_TZ_TTL_S` (const) — 60 dias de validade no KV. `SPAR_TZ_REFRESH_MS` (const) — 30 dias: idade a partir da qual é regravada. `sparTzKey(id)` (const) — `sparTz:<id>`.
+- `fixarTzTreino(env, id, tz)` (function) — fixa/devolve a âncora de fuso para que Honra e tickets sigam UM dia por conta.
+
 ### `functions/api/_gates.js`
 **Dono de:** o ESPELHO de `src/utils/gates.ts` (a tabela de portões do Vínculo); `community.js` e `_bond.js` leem daqui.
 **Exports:** `GATES`, `BUILDING_GATES`, `MOVED_BUILDINGS`, `currentBuildingId`, `MASMORRA_ALTO_A_PARTIR_DO_ANDAR`, `gateFor`.
 **Valores em 29/10/2026:** `GATES` — `pvp` 3 e `torneio` 3 (⚰️ 5; a Arena inteira abre no Vínculo 3, `c4f7078c04`, 28/10), `masmorraAlto` 8, `renascimento` 12. `BUILDING_GATES` — `hall.feira` 5 (fixa), `hall.guilda` e `hall.grove` 2 (⚰️ 4), `arena.guerra` 3 (⚰️ 5). **Ids da Forja (#187, 28/10/2026):** `forja.ferreiro`, `forja.refugio`, `forja.caderno`, `forja.oficina` (⚰️ `mercado.ferreiro`, `exploracao.refugio`, `exploracao.caderno`, `exploracao.oficina`) e `exploracao.fenda`/`exploracao.dungeon` (⚰️ `arena.fenda`, `jogos.dungeon`); `MOVED_BUILDINGS` redireciona os ids antigos na leitura do save.
 **Régua:** `functions/api/gates.parity.test.js`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `buildingGateFor(id, bondLevel)` (function) — porta de um prédio: `{open, minBond, bondLevel}` (nível ≥ 1 inteiro; `open` quando ≥ `BUILDING_GATES[id].minBond`).
 
 ### `functions/api/_dailyMissions.js`
 **Dono de:** o ESPELHO de `src/utils/dailyMissions.ts` que o servidor usa: sanear `dailyMissions` e `firstTimes` do save (listas fechadas de eventos e ids, contagem 0..99).
@@ -623,17 +985,27 @@ Cloudflare Workers (`workers/`), deploy **manual** (`cd workers && ../node_modul
 **Chamado por:** `functions/api/save.js`.
 **Régua:** `functions/api/dailyMissions.parity.test.js`.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `FEAT_CAP` (const) — 999999; teto dos contadores de feat.
+- `FEAT_KEYS` (const) — 13 contadores aceitos: zipSolved, patchesSolved, rogueFloors, dinoDashSmashed, pptNormalWins, clanShopBuys, regens, focusPrepared, seloSolved, fairBuys, barrageBest, dinoNormalBest, rankTier.
+
 ### `functions/api/_missionEvents.js`
 **Dono de:** o RAZÃO dos eventos que confirmam as missões `journal-days`, `focus-days`, `gift-sent` e `d-presente` (REGISTRO §309) e a conferência delas no POST do save. Razão por semana `mval:<saveId>:<semana ISO>:j|f|g` (dias do journal, dias do foco, presentes por dia), TTL 45 dias.
 **Exports:** `WEEKLY_VALIDATED`, `DAILY_VALIDATED`, `LEGACY_WEEKLY`, `toIsoDay`, `isoWeekOf`, `recordMissionEvent(store, saveId, kind, dia, nowMs)` (idempotente por dia em `j`/`f`; soma 1 por dia em `g`; janela ±36 h, 8 dias para trás no journal), `recordJournalDays`, `enforceWeeklyMissions`, `enforceDailyMissions` (contagem = `max(gravado, min(recebido, confirmado))`; resgate novo só com contagem >= alvo; `friend-visit` só vale se já gravado).
 **Chamado por:** `save.js` (POST, antes dos contadores diários monotônicos), `focus-journey.js` (conclusão com recibo), `community.js` (`action=gift` aceito).
 **Régua:** `functions/api/missionEvents.test.js`, `missionEvents.gift.test.js`, `missionEvents.parity.test.js`, `focus-journey.test.js`.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `DAILY_VALIDATED_EXTRA` (const) — missões de NPC que contam o mesmo evento `presente`: Zumi (alvo 2) e Papus (alvo 1); espelho de `npcMissions.ts`.
+
 ### `functions/api/_mealRhythm.js`
 **Dono de:** a conta de horário do RITMO DAS REFEIÇÕES, nas três árvores (cliente, worker de push, rotas de inscrição) — ESM puro, sem dependência, com `_mealRhythm.d.ts`.
 **Exports:** `MEAL_KEYS`, `MEAL_STEP_MIN` (30), `MEAL_WINDOW_MIN` (120), `MEAL_MIN_GAP_MIN` (180), `DEFAULT_MEAL_TIMES` (09:00 · 13:30 · 20:00), `MEAL_RANGE_MIN`, `PUSH_DAILY_CAP` (4), `MEAL_TICK_CRON` (`*/30 * * * *`); `parseHHMM`, `formatHHMM`, `normalizeMealTimes` (grade de 30 min, faixa, ordem, distância — senão o padrão), `mealMinutes`, `localMinutes`, `inRestArc`, `mealAtTick`, `openMealWindow`, `seededIndex`.
 **Chamado por:** `workers/push-scheduler.js`, `functions/api/_pushCopy.js`, `functions/api/_pushIdentity.js`, `src/utils/mealRhythm.ts`.
 **Régua:** `workers/mealRhythm.parity.test.js` (varre as 48 passadas do dia com o worker real e prova o teto).
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `tickOf(localMin)` (function) — passo de 30 min do cron em que o minuto local cai (mesmo arredondamento de `mealAtTick`).
 
 ### `functions/api/_pushBudget.js`
 **Dono de:** o TETO (`PUSH_DAILY_CAP`) e a PRIORIDADE dos pushes do dia (REGISTRO §113) — ESM puro, sem dependência (além de `_mealRhythm.js`), com `_pushBudget.d.ts`. Uma conta só, lida pelo planejador do cliente, pelo worker (via `x` da inscrição) e pelo teste dos 5 fusos.
@@ -650,6 +1022,18 @@ Cloudflare Workers (`workers/`), deploy **manual** (`cd workers && ../node_modul
 **Erros:** `400` corpo grande/inválido/fora da allowlist · `429` · `503` sem KV · `404`/`401` na leitura · `405`.
 **Cliente:** `src/utils/crashReport.ts`. **Leitura:** `node scripts/crash-report.mjs`. **Data Safety:** `docs/PLAY-DATA-SAFETY.md` §2.7.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `FLUSH_EVERY_MS` (const) — 1 h; repetição da MESMA assinatura soma em memória do isolate e só vai à KV no máximo 1×/hora.
+- `MAX_CRASH_WRITES_PER_DAY` (const) — 100; teto diário de escritas de crash por isolate; acima, relatório aceito e descartado (200 `sampled:false`).
+- `resetCrashMemory()` (function) — só para teste: limpa a memória do isolate e o contador de escritas.
+- `CRASH_PREFIX` (const) — `crash:`; prefixo das chaves KV.
+- `CRASH_TTL_SECONDS` (const) — 14 dias.
+- `MAX_BODY_BYTES` (const) — 4 KiB; corpo maior é recusado.
+- `MAX_MSG`, `MAX_STACK`, `MAX_ROUTE` (const) — cortes de mensagem (200), stack (800) e rota (80 chars).
+- `MAX_READ_DAYS` (const) — 14; janela máxima de dias na leitura (GET admin).
+- `KINDS`, `PLATS` (const) — valores aceitos: kind `boundary`/`error`/`rejection`; plataforma `apk`/`web`.
+- `scrubRoute(route)` (function) — tira query/hash e troca segmentos que parecem id.
+
 ### `functions/api/feedback.js`
 **Rota:** `/api/feedback` · **Métodos:** `POST` (mensagem de feedback/sugestão/bug do modal da Home), `GET` (leitura do dono), `OPTIONS` — via `onRequest`.
 **Dono de:** a entrega da mensagem à caixa de revisão (REGISTRO §223). `sanitizeFeedback` é allowlist (`type` feedback|suggestion|bug, `message` 1–2000, `ver`, `build`, `plat`, `lang`); campo extra (uid, e-mail, saveId) derruba o corpo. `cleanMessage` tira controle/direção. Grava na KV ANTES do e-mail; `sendEmail` usa Resend (texto puro) só com `env.RESEND_API_KEY`.
@@ -659,6 +1043,15 @@ Cloudflare Workers (`workers/`), deploy **manual** (`cd workers && ../node_modul
 **Env:** `RESEND_API_KEY` (secret), `FEEDBACK_FROM`, `FEEDBACK_TO`, `FEEDBACK_DISABLED` (kill-switch). **Binding:** `FEEDBACK_RL` (Workers Rate Limiting nativo, `ratelimits` em `wrangler.jsonc`, 5 por 60 s por hash de IP — vale entre isolates e em `workers.dev`; sem o binding só valem os amortecedores do isolate).
 **Erros:** `400` corpo inválido/tipo/mensagem · `429` · `503` sem KV/desligado · `404`/`401` na leitura · `405`.
 **Cliente:** `src/utils/feedbackClient.ts`. **Privacidade:** `public/privacidade.html` §6e, `docs/PLAY-DATA-SAFETY.md`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `FEEDBACK_PREFIX` (const) — `feedback:`. `FEEDBACK_TO_DEFAULT` (const) — destinatário padrão do e-mail de feedback.
+- `TYPES` (const) — `feedback|suggestion|bug`; `LANGS` — `pt-BR|en`; `PLATS` — `apk|web` (allowlists).
+- `MAX_MESSAGE` (const) — 2000 caracteres. `MAX_BODY_BYTES` (const) — 8 KiB. `MAX_WRITES_PER_DAY`, `MAX_EMAILS_PER_DAY` (const) — 50 cada, tetos globais por dia (memória do isolate).
+- `RATE_LIMIT_MESSAGE` (const) — texto PT devolvido no 429.
+- `resetFeedbackMemory()` (function) — zera os contadores em memória (só para teste).
+- `rateKey(ip)` (function) — balde do limitador: IPv6 vira o prefixo /64; IPv4 fica como veio.
+- `emailSubject(r)` (function) — assunto numa linha, sem CR/LF. `emailText(r, receivedAt)` (function) — corpo do e-mail em texto puro.
 
 ### `functions/api/_categories.js`
 
@@ -682,6 +1075,9 @@ Espelho servidor de `src/types/categories.ts`: `CATEGORIES`, `LEGACY_CATEGORY_MA
 **Respostas:** 401 sem JWT válido · 503 sem configuração · 2xx tratada/nada a fazer · 5xx para o Pub/Sub tentar de novo.
 **Régua:** `functions/api/rtdn.test.js`.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `onRequestPost` (function) — webhook Pub/Sub (RTDN) da Google Play: 503 sem configuração, 401 sem push autenticado, mensagem malformada responde 2xx; deduplica por `messageId` e atualiza a assinatura em `ent:`.
+
 ### `functions/api/_pubsubAuth.js` (11/10/2026)
 
 **Exports:** `verifyPubsubPush(request, env)` (RS256 contra o JWKS da Google; confere `iss`, `aud`, `email`, `email_verified`, `exp`/`iat`; nunca lança), `pubsubAuthConfigured(env)`, `_resetPubsubJwksCache()`.
@@ -697,31 +1093,70 @@ Espelho servidor de `src/types/categories.ts`: `CATEGORIES`, `LEGACY_CATEGORY_MA
 **Dono de:** o acesso do beta fechado — `parseBetaEmails`, `betaRuleApplies`, `betaAllows`, `betaGate`, `BETA_CLOSED_MESSAGE`. `BETA_EMAILS` (secret, e-mails normalizados) e `BETA_CLOSED` (flag). Flag ligada: fora da lista não acessa save, IA nem compra (403 `beta-closed`); flag desligada: aberto a todos, IA inclusive (lançamento público 07/12/2026; a lista vale só p/ beta-full). Fail-closed sem e-mail verificado.
 **Chamado por:** `_auth.js` › `authorizeSaveAccess` (TODA rota por saveId, gate S1), `_aiGuard.js` (IA), `save.js`, `billing.js`, `subscribe.js`/`fcm-subscribe.js` (`isBetaClosed`). Comparação por `canonBetaEmail` (Gmail sem ponto/+tag). **Régua:** `functions/api/betaAccess.test.js`, `functions/api/betaClosed.routes.test.js`.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `OPEN_TEST_UNTIL` (const) — `2026-11-27T00:00:00-03:00`: fim da janela aberta de teste (qualquer conta com e-mail verificado conta como allowlist e licença).
+- `openTestActive` (function) — a janela vale agora? Falso com `OPEN_TEST_OFF` ligado ou depois da data; `now` injetável.
+- `normalizeEmail` (function) — trim + minúsculas (cópia local da régua de `_auth.js`; paridade em teste).
+
 ### `functions/api/_chroma.js` e `functions/api/_png.js` (14/10/2026, §48)
 **Dono de:** o chroma-key do sprite por API — `chromaKeyPng` (PNG com fundo verde `#00FF00` -> PNG RGBA binário, despill, ilhas `<24 px` fora, recorte com margem), `keyRgba`, `BadChromaError` (`bad-chroma`); e o codec PNG mínimo em JS puro sobre `fflate` (`decodePng`, `encodePng`).
 **Chamado por:** `generate-sprite.js` (`baixarEChavear`, `chaveioOpcional`). **Régua:** `functions/api/_chroma.test.js`, `functions/api/generate-sprite.chroma.test.js`. **Decisão:** `REGISTRO-DE-DECISOES.md` §48.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `chromaKeyOfPrompt(prompt)` (function) — cor do chroma pedida no prompt (`blue` se a paleta tem verde e magenta; `magenta` se a criatura tem verde; senão `green`).
+- `NEAR_SUSPECT` (const) — 0,12; fração da criatura com matiz a ≤30° da chave acima da qual o recorte é suspeito.
+- `HOLE_SUSPECT` (const) — 0,04; fração de buracos internos acima da qual o recorte é suspeito.
+- `FLAG_RECORTE_SUSPEITO` (const) — `recorte-suspeito`; flag gravada no sprite (lida pelo fluxo "Revisar meu Soulmon").
+- `avaliarRiscoRecorte(m)` (function) — de `{nearFraction, holeFraction}` devolve `{suspeito, motivos, nearFraction, holeFraction}` (motivos como `criatura-na-cor-da-chave`).
+- `chromaKeyPngChecked(pngBytes, key)` (function) — recorte com verificação: tenta normal; se o risco passa do limiar refaz no modo `connectedOnly` e fica com o que preservou mais criatura; se persistir devolve `quality.flag = recorte-suspeito` (sem regenerar).
+- `HOLE_REJECT_FRACTION` (const) — 0,015; poeira de furos pequenos acima disso reprova o recorte.
+- `medirBuracosInternos(pngBytes)` (function) — mede furos internos pequenos (≤0,2% da silhueta cada) de um sprite RGBA recortado; devolve `{opaque, holes, holeFraction, components, reprovado}`. Determinístico.
 
 ### `functions/api/_chromaHue.js` (10/11/2026, PR #752)
 **Dono de:** a escolha do fundo chroma por distância de matiz — `escolherChaveDeMatiz` (cores do texto PT/EN -> chave verde/magenta/azul de maior distância mínima, a 1ª cor citada pesa mais), `coresDoTexto`, `hueDist`, `semChaveSegura`, `COLOR_HUES`, `KEY_HUE`; `_chroma.js` ganhou `chromaKeyPngChecked`, `avaliarRiscoRecorte` e `medirBuracosInternos`.
 **Chamado por:** `src/utils/elementoCombinado.ts` (`escolherChroma`), `src/utils/oracle/motor.ts` (`chromaFor`), `_spriteReview.js` (`escolherChroma`, medição de buracos antes do Claude, `EVAL_VERSION`). **Régua:** `functions/api/_chromaHue.test.js`, `_chroma.checked.test.js`, `review-soulmon.buracos.test.js`.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `KEY_ORDER` (const) — desempate: green, magenta, blue.
+- `SAFE_DISTANCE` (const) — 60°; a partir daqui a chave já é segura.
+- `GREEN_KEEP_DISTANCE` (const) — 45°; a partir daqui o verde padrão é mantido.
+- `distanciaMinimaDaChave(key, cores)` (function) — distância mínima em graus da chave às cores não-acento do texto (180 se não há cor).
+
 ### `functions/api/_betaFull.js` (18/10/2026, PR #397)
 **Dono de:** o beta-full — e-mail da allowlist `BETA_EMAILS` entra como se já tivesse o plano pago, sem comprar. **Exports:** `verifiedBetaFull(env, request, saveId?)` → `{ betaFull }` (ID token Firebase verificado em `verifyIdToken`, com `email_verified === true`; e-mail na allowlist `BETA_EMAILS`; com `saveId`, o token tem de ser do dono daquele save; fail-closed em qualquer falha) · `betaFullPublicView(view)` (devolve `tier: 'paid'`, `provider` `'beta'` se vazio e `betaFull: true`) · `logBetaFull(route)` (log `beta_full_session` sem PII). **Derivado na leitura:** nunca gravado em `ent:<saveId>`; tirar o e-mail da lista revoga na leitura seguinte e uma compra real soma por cima sem conflito.
 **Rota:** `GET /api/entitlements?action=beta-full` (antes do save existir; só o token decide) → `{ betaFull }`. **Chamado por:** `functions/api/entitlements.js` (admin vence: com `admin`, `betaFull` é falso). **Régua:** `functions/api/betaFull.test.js`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `BETA_MEMBER_UNTIL` (const) — `Date.UTC(2100,0,1)`: fim da assinatura vitalícia do beta-full (dono, 07/12/2026).
 
 ### `functions/api/_ipHash.js` (release/beta-1, 11/10/2026)
 **Dono de:** antiabuso por HASH de IP — `ipHash` (HMAC-SHA256 com `IP_HASH_SALT`, 16 hex; o IP nunca é gravado), `takeIpQuota` (contadores `iph:<tipo>:<hash>:<dia>`, TTL 30 dias), `IP_LIMITS` (3 contas novas e 4 sprites por ip-hash/dia). Sem `IP_HASH_SALT`, nada é calculado.
 **Chamado por:** `save.js` (1ª gravação), `generate-sprite.js`. **Régua:** `functions/api/betaAccess.test.js`. **Política:** `privacidade.html` §6d.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `IP_HASH_TTL_SECONDS` (const) — 30 dias de retenção do hash de IP.
+- `clientIp` (function) — IP do cliente via `CF-Connecting-IP` (nunca X-Forwarded-For); vazio se ausente.
+
 ### `functions/api/_adminAlert.js` (release/beta-1, 11/10/2026)
 **Dono de:** o alerta ao dono por push FCM — `alertAdmin` (1×/tipo/dia, chave `alert:<dia>:<tipo>`; `ADMIN_PUSH_TARGET` + `FIREBASE_SERVICE_ACCOUNT`, senão só log) e `cruzouLimiar` (80 %).
 **Chamado por:** `_aiGuard.js` (teto global cruzando 80 %). **Régua:** `functions/api/betaAccess.test.js`.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `ALERT_THRESHOLD` (const) — 0,8; fração do limite a partir da qual `cruzouLimiar` dispara o alerta.
+
 ### `functions/api/top-ai.js` (release/beta-1, 11/10/2026)
 **Rota:** `GET /api/top-ai?day=AAAA-MM-DD`, com `X-Metrics-Key` = `METRICS_ADMIN_KEY` (404 sem a variável). Top 20 por bucket (`chat`, `sprite`, `transcribe`, `suggest`) com saveId truncado em 8 e marca de ≥ 80 % da cota. **Script:** `node scripts/top-consumidores.mjs`. **Régua:** `tests/topConsumidores.test.ts`.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `BUCKETS` (const) — `chat, sprite, transcribe, suggest`: contadores de IA lidos (`ai:<bucket>:<saveId>:<dia>`). `TOP_N` (const) — 20 por balde.
+- `ranking(bucket, entradas, limites)` (function) — pura: ordena as entradas por uso e trunca em `TOP_N` com o limite do balde (`AI_LIMITS`).
+- `onRequestGet` (function) — GET admin: exige `METRICS_ADMIN_KEY` no header (404 se não configurada, 401 se errada), rate limit 30/min, `?day=` opcional; devolve o ranking por balde.
+
 ### `functions/api/sprite-admin.js` (release/beta-1, gate adversarial C2)
 **Rota:** `POST /api/sprite-admin?action=release-form`, com `X-Metrics-Key` = `METRICS_ADMIN_KEY` (404 sem a variável; `secretEquals`). Corpo `{ id, formId }`. Apaga a arte em cache daquela forma (inclusive no id antigo) e devolve 1 unidade de `aiForms[formId]`; o vitalício não volta. **Script:** `node scripts/liberar-forma.mjs`. **Régua:** `functions/api/spriteAdmin.test.js`, `tests/liberarForma.test.ts`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `onRequestPost` (function) — ações de admin de sprite, envolvida por `comEntitlementLegivel` (ent ilegível vira 503 com `Cache-Control: no-store`).
 
 ### `functions/api/_deltaCredito.js`
 **Dono de:** D-35 (08/12/2026), o delta de crédito de `evolutionPoints` e `foodInventory` num POST /api/save, em modo observação: `deltaCredito(gravado, state)` mede quanto o save cresceu sobre o gravado e marca `acima` dos tetos `DELTA_OBS_EVOLUCAO`/`DELTA_OBS_COMIDA`; nunca altera o save.
@@ -732,6 +1167,27 @@ Espelho servidor de `src/types/categories.ts`: `CATEGORIES`, `LEGACY_CATEGORY_MA
 ### `functions/api/_dayCounters.js` (beta-2 6.1/4.1, 13/10/2026)
 **Dono de:** a memória MONOTÔNICA dos contadores diários do save (`dungeonDaily` e `checkIns`): mesmo dia = máximo/união; dia anterior ao gravado = mantém o gravado; dia > dia do servidor + 1 = ignora; campo omitido = mantém. **Exports:** `enforceDungeonDaily`, `enforceCheckIns`, `sanitizeDungeonDaily`, `sanitizeCheckIns`, `maxAcceptableDay`, `isoDayUtc`. **Chamado por:** `functions/api/save.js` (POST). **Limite honesto:** o servidor não valida a descida (ADR-006 §D5); ele só lembra. **Régua:** `_dayCounters.test.js`, `dayCounters.parity.test.js`.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `DUNGEON_MAX_LAYER` (const) — 999; teto de camada (espelho de `src/utils/dungeonIdle.ts`).
+- `CHECKIN_SLOTS` (const) — janelas do check-in: morning, afternoon, night.
+- `ARENA_REROLL_MAX_COUNT` (const) — 999; teto do contador de rerolls da Arena.
+- `isoHourUtc(ms)` (function) — hora UTC "AAAA-MM-DDTHH" do instante (janela dos 3 giros grátis, 22/11/2026).
+- `sanitizeArenaReroll(raw)` (function) — normaliza `{day, count, hour?, hcount?}` do reroll da Arena; forma inválida = `undefined`.
+- `enforceArenaReroll(incoming, stored, nowMs)` (function) — mesmo dia = o MAIOR contador (apagar o save local não devolve rerolls grátis); a hora aceita não passa da do servidor +1.
+- `ARENA_LADDER_MAX` (const) — 999; teto da escada da Arena.
+- `sanitizeArenaLadder(raw)` (function) — inteiro 0..999; não-número = 0.
+- `enforceArenaLadder(incoming, stored)` (function) — a escada só cresce: `max` dos dois.
+- `sanitizeArenaSeason(raw)` (function) — aceita só "AAAA-MM" (mês válido); senão `undefined`.
+- `enforceArenaSeason(incoming, stored, nowMs)` (function) — temporada mais NOVA (até o mês do servidor) vence e leva a escada, que pode voltar a 0; na mesma temporada a escada só cresce; velha ou futura é rejeitada.
+- `riftLayersKey(month, saveId)` (function) — chave KV `riftlayers:<mês>:<saveId>` do lastro de camadas do Endless Rift.
+- `RIFT_MAX_LAYERS_PER_DAY` (const) — 60; camadas COMEÇADAS por dia (do servidor) que o lastro aceita.
+- `riftStartLayer(record)` (function) — camada em que a descida começa para um recorde (`1 + record`, limitado a 999); espelho de `startLayerFor`.
+- `layersDelta(antes, depois)` (function) — camadas novas entre dois `dungeonDaily`: mesmo dia = diferença; dia novo = o contador inteiro; nunca negativo.
+- `readRiftLastro(store, saveId, nowMs, month)` (function) — lê o lastro do mês `{n, base, rec, d, dn}` (JSON novo, número legado ou `null`).
+- `readRiftLayers(store, saveId, nowMs)` (function) — maior score aceitável no ranking do mês: `base + n − 1` (0 sem camadas); a rota `rankings` devolve 409 se o score passa disso.
+- `bumpRiftLayers(store, saveId, antes, depois, nowMs, ctx)` (function) — soma ao lastro do mês as camadas novas do save (taxa limitada por dia do servidor), ancorando `base`/`rec` com `recordAntes`/`recordDepois`; devolve o delta aplicado.
+- `sanitizeEssenceAway`, `enforceEssenceAway` (const) — aliases de `sanitizeArenaReroll`/`enforceArenaReroll` para `essenceAway {day,count}`, o teto diário de essências da descida automática (§183).
+
 ### `functions/api/_claPraca.js`, `_claPlantio.js`, `_claMisterio.js` e `_claKv.testkit.js` (18/10/2026, prédios do clã)
 **Dono de:** as regras de servidor dos três prédios do clã, em chaves KV próprias e aditivas. `functions/api/_claPraca.js` (`PRACA_SLOTS`, `PRESENTE_VALE_DIAS`, `pracaKey`): decoração e o presente diário por par. `functions/api/_claPlantio.js` (`PLANTIO_DIAS`, `ESTACOES`, `plantioKey`): o plantio coletivo. `functions/api/_claMisterio.js` (`MISTERIO_ALVO`, `MISTERIO_TETO_DIA`, `MISTERIO_PESOS`, `misKey`): o mistério diário — ENCERRADO (27/10 no app; rotas com lápide `404 gone` em 14/11, §374). Só `converterMisterio` é chamado em produção (`guildRewards`); `enviarMisterio`/`somarTarefa`/`resgatarMisterio`/`vistaDoMisterio` ficam como montagem de estado da régua da conversão. `functions/api/_claKv.testkit.js` (`fakeKV`, `seeded`): KV falso só para teste.
 **Chamado por:** `functions/api/guild.js`. **Régua:** `functions/api/_claPraca.test.js`, `_claPlantio.test.js`, `_claMisterio.test.js`.
@@ -740,8 +1196,25 @@ Espelho servidor de `src/types/categories.ts`: `CATEGORIES`, `LEGACY_CATEGORY_MA
 **Delta 08/12/2026 (D-53, follow-up):** `vistaDoPlantio` calcula `upgrade` ("Melhorar") pela espécie PLANTADA (sem planta, a da estação) e devolve `offer`: por espécie, `{ upgrade, bits }` (`arvoreDe` + `frutoDe` no ano da estação), para o modal da Lilia.
 **Delta 08/12/2026 (D-52):** `_claPlantio.js` ganha `estagioDe(c)` (o estágio 0..4 da vista, agora num lugar só) e `avisarCrescimento(env, g, planta, stage)`, chamado em `estado()`: quando a planta sobe para os estágios 1..4, a **Lilia** manda UMA carta (`kind: 'guild-grove'`, `npc: 'lilia'`, `mid` `grove:<gid>:<season>:<stage>`, sem prêmio) a TODOS os membros pelo `enqueueMail`. Chave `claPlantioAviso:<gid>` = último `<season>:<stage>` avisado (escritor único: `avisarCrescimento`); copy por estágio (brotou / ganhou galhos / quase pronta / amadureceu); a marca é gravada DEPOIS do envio e qualquer erro do aviso é engolido com `console.warn` (não derruba regar/proteger/vista). `_mensageiro.js` aceita o `kind` `guild-grove` e o NPC `lilia` (a carta pode ter NPC quando `kind` é `global` ou `guild-grove`).
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `PRACA_TTL` (const) — 120 dias, TTL do registro da praça do clã. `PRESENTE_RESGATADOS_MAX` (const) — 60 recibos de presente resgatado guardados. `PRESENTE_SAIDA_DIAS` (const) — 8: dias que o remetente guarda o que enviou (para contar a semana do destinatário). `PRESENTE_RAROS_POR_SEMANA` (const) — 1 presente raro por destinatário por semana ISO.
+- `ehRaro(item)` (function) — true para `chip` e `food`.
+- `presOutKey(gid, from, to)`, `presInKey(gid, to)` (function) — chaves KV `claPresOut:` (enviados) e `claPresIn:` (caixa do destinatário).
+- `PRESENTE_DECOR` (const) — 10 ids de decoração de loja que podem sair de presente (`furn-plant`, `furn-lamp`…). `PRESENTE_BITS_MIN`, `PRESENTE_BITS_MAX` (const) — 5 e 15 Bits. `PRESENTE_CHIPS` (const) — `chip-power`, `chip-harmony`, `chip-benevolence`.
+- `PRESENTE_PESOS` (const) — pesos que somam 1000: decor 560, bits 390, chip 25, comida 25 (raros = 5%, teto G-01; teste reprova se chip+comida > 50).
+- `rngSeguro()` (function) — RNG de produção (Web Crypto) em [0,1). `sortearPonderado(pesos, r)` (function) — escolhe chave de `{k: peso}` dado `r`, determinístico. `sortearPresente(rng)` (function) — sorteia UM presente `{kind:'decor'|'bits'|'chip'|'food', ...}`.
+- `normalizarPresente(p)` (function) — item vindo do KV (não confiável) vira forma válida ou `null`. `presenteVale(day, hoje)` (function) — o presente do dia ainda vale (janela de `PRESENTE_VALE_DIAS` = 3).
+- `normalizarPraca(r)` (function) — registro `{v:1, slots}` com os 4 slots saneados. `lerPraca(env, gid)` (function) — lê a praça do clã. `definirSlotPraca(env, gid, save, day, slot, item)` (function) — põe ou tira (`item=null`) o item do slot 0..3; `undefined` se slot/item inválidos.
+- `idDoPresente(from, day)` (function) — `from|day`. `enviarPresente(env, gid, from, to, day, rng, members)` (function) — sorteia e grava o presente; `{ok:true}` ou `{ok:false, reason:'self'|'already-sent'}` (limite de 1 raro/semana aplicado).
+- `enviadosHoje(env, gid, from, members, day)` (function) — quem eu já presenteei hoje. `presentesPendentes(env, gid, to, members, hoje)` (function) — presentes à espera de `to`, do mais antigo ao mais novo. `resgatarPresente(env, gid, to, members, from, day, hoje, ids)` (function) — resgata (cliente credita 1× por recibo; recibo sem saveId cru). `vistaDaPraca(env, gid, eu, members, ids, hoje)` (function) — vista pública: slots, pendentes com id opaco do remetente e `mine.sentToday`.
+
 ### `functions/api/_claDiretorio.js` (30/10/2026, procurar clã — REGISTRO §203)
 **Dono de:** o diretório público de clãs com vaga e os pedidos de entrada aprovados pelo anfitrião. Chaves: `coopDir:<dirId>` (uma por clã com vaga; valor `{gid,n,s}` + metadata `{n,s}`; `dirId` opaco = hash do gid), `coopReq:<saveId>` (o pedido pendente de quem pede, um por vez, 7 d) e `coopReqIn:<gid>:<requestId>` (o mesmo pedido visto pelo clã; `requestId` = `idOpacoDoMembro`). Exports: `sincronizarDiretorio`/`assinaturaDoDiretorio` (chamados por `gravarGrupo`, escreve só quando nome/tamanho mudam ou o prazo renova), `tirarDoDiretorio`, `listarDiretorio`, `lerEntrada`, `lerPedido`, `lerPedidoNoCla`, `gravarPedido`, `apagarPedido`, `listarPedidos`, `PEDIDO_TTL`. **Clãs cheios (13/11/2026, REGISTRO §322):** o clã cheio fica LISTADO em prefixo próprio `coopDirFull:<dirId>` (mesmo valor/metadata), para nunca disputar a janela do `list` com os que têm vaga; a assinatura ganha `|cheia` e `tipoDaAssinatura` diz `aberta`/`cheia`; `sincronizarDiretorio(…, { antes })` grava no prefixo certo e só apaga o do outro prefixo quando a assinatura anterior diz que ele existia (sem `antes`, apaga os dois). `listarDiretorio` faz dois `list` e devolve JÁ ordenado: com vaga primeiro (até `DIRETORIO_MAX` = 30, mais cheios primeiro), depois os cheios (até `DIRETORIO_CHEIOS_MAX` = 12, por nome, `full: true`). `lerEntrada` cai para o prefixo dos cheios quando o aberto não existe (+1 leitura, devolve `full: true`), então `guildRequest` num cheio dá `409 guild full`. Novos exports: `DIR_FULL_PREFIX`, `coopDirFullKey`, `DIRETORIO_CHEIOS_MAX`, `tipoDaAssinatura`, `apagarEntrada`. **Chamado por:** `functions/api/_coop.js`, `guild.js` (`guildDirectory`, `guildRequest`, `guildRequestCancel`, `guildRequests`, `guildRequestDecide`) e `account.js` (exclusão apaga o pedido). **Régua:** `functions/api/guild.pedido.test.js`, `functions/api/guild.diretorio.cheios.test.js`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `DIR_PREFIX` (const) — `coopDir:` (clãs com vaga). `coopDirKey(dirId)` (const) — chave do diretório. `coopReqKey(save)` (const) — `coopReq:<save>` (pedido pendente de quem pede). `coopReqInPrefix(gid)`, `coopReqInKey(gid, rid)` (const) — prefixo e chave da fila de pedidos de um clã.
+- `PEDIDOS_MAX` (const) — 30 pedidos mostrados ao anfitrião.
+- `idOpacoValido(s)` (const) — 16 hex. `idDoDiretorio(env, gid)` (function) — id público opaco e estável do clã (não reabre `coop:<gid>` por fora).
 
 ### `functions/api/_buildingQuests.js`
 **Dono de:** o ESPELHO de `src/utils/buildingQuests.ts` (missão por prédio + materiais, 07/10/2026) que o servidor usa: sanear o campo `buildingQuests` do save. **Exports:** `MATERIAL_CAP` (99), `MATERIAL_IDS` (16 materiais, lista fechada), `sanitizeBuildingQuests(raw)` — estoque inteiro em 0..`MATERIAL_CAP`, ids de prédio só no formato `<área>.<lote>` de `jogos|exploracao|forja|arena|laboratorio|hall` (a `forja` entrou em 28/10/2026), sem repetição, id antigo → novo por `currentBuildingId`. Limite honesto: o ESTOQUE é escrito pelo cliente (economia local-first, sem dinheiro real); o servidor garante a forma e o teto, não a procedência. **Chamado por:** `save.js`. **Régua:** `functions/api/buildingQuests.parity.test.js`.
@@ -754,6 +1227,20 @@ Espelho servidor de `src/types/categories.ts`: `CATEGORIES`, `LEGACY_CATEGORY_MA
 
 ### `functions/api/_buffsCla.js` (10/11/2026, REGISTRO §281)
 **Dono de:** os BUFFS DO CLÃ (substituem a Loja): `BUFFS` (gauge, feira, drop, energia), `BUFF_PRECO` (= round(0,9 × `tetoDoCla` (`precoDoBuff`: 3780 ou 7560) × `CASA_BITS_POR_DIA` × 7); `BUFF_PRECO` = 3780), `BUFF_DIAS`=7, `comprarBuff` (idempotente por `opId`, estende se ativo), `vistaDosBuffs`, `tesouroDoCla` (= `bitsDaCasa` − gasto), `clanTemBuff` (a Feira lê). Chave `coopBuffs:<gid>`. Ação `guildBuffBuy` (só anfitrião: 403; 409 saldo/op; 400 inválido). `guildShopBuy` = 404 `gone` (lápide; §375). `_casa.js`: `doarBits` só aceita 50/100, uma por dia.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `BUFF_MS` (const) — duração do buff em ms (`BUFF_DIAS` = 7 dias).
+- `BUFF_PRECO_FRACAO` (const) — 0,9: fração da doação semanal máxima de um clã cheio que custa um buff.
+- `precoDoBuff` (function) — round(0,9 × teto × `CASA_BITS_POR_DIA` × 7); `teto` = doação máxima diária do clã.
+- `BUFF_GAUGE_MULT` (const) — 1,05: buff de gauge (+5%).
+- `BUFF_DROP_MULT` (const) — 1,1: drop ×1,10.
+- `BUFF_ENERGIA_PCT` (const) — 10: energia +10%.
+- `BUFF_OP_RE` (const) — formato do opId: 8 a 64 caracteres [A-Za-z0-9_-].
+- `BUFF_OPS_MAX` (const) — 40: opIds guardados para idempotência.
+- `buffsKey` (function) — chave KV `coopBuffs:<gid>`.
+- `normalizarBuffs` (function) — saneia o registro de buffs do clã (um por tipo, com `ate`).
+- `lerBuffs` (function) — lê e normaliza do KV; vazio se ausente ou ilegível.
+- `buffAtivo` (function) — o buff do tipo, se `ate` > agora; senão `null`.
 
 ### `functions/api/_lojaCla.js` (REMOVIDO em 10/11/2026, commit `e91c1f8bd`, #779; texto histórico)
 **Dono de:** a LOJA DO CLÃ (rodada 5, REGISTRO §175): cosméticos da Casa comprados com os Bits TOTAIS do clã (`bitsDaCasa`). O servidor decide tudo — o catálogo mora AQUI (`LOJA_CATALOGO`, 8 itens `loja-*` com preço fixo; ids estáveis), o cliente manda só `itemId` + `opId`. **Exports:** `LOJA_CATALOGO`, `LOJA_OP_RE`, `LOJA_OPS_MAX` (40 operações lembradas), `lojaKey` (`coopLoja:<gid>` = `{ v:1, gasto, itens, ops }`), `itemDaLoja`, `normalizarLoja`, `lerLoja`, `vistaDaLoja`, `comprarNaLoja(env, g, cartoes, itemId, opId)` → `{ ok, repeated }` ou `{ ok:false, reason: invalid-item|invalid-op|op-reuse|already-owned|insufficient }`. Regras: só cosmético; quem comprou NÃO é gravado (o registro é do clã); idempotente por `opId`; o saldo é `bitsTotal - gasto` e `bitsTotal` nunca encolhe. KV eventual: duas compras simultâneas de membros diferentes podem passar juntas (best-effort). **Chamado por:** `guild.js` (`guildShopBuy`). **Régua:** `functions/api/guild.loja.test.js`.
@@ -772,42 +1259,136 @@ Espelho servidor de `src/types/categories.ts`: `CATEGORIES`, `LEGACY_CATEGORY_MA
 ### `functions/api/_rankings.js`
 Ranking genérico (M8): um módulo para todos os jogos. Allowlist FECHADA `RANKED_GAMES` (dino, ppt, match3, eco, endless-rift, rogue-dungeon, soul-barrage, soul-barrage-2 — o modo Avançado da Chuva de Almas, recorde local em `BARRAGE_BEST_2`, dino-1, dino-2, zip, patches); períodos `weekly` (`YYYY-Www`, ISO, UTC) e `monthly` (`YYYY-MM`); faixas `TIER_IDS`/`TIER_CUTS` (madeira a diamante); `MAX_SCORE`, `TOP_DEFAULT`, `TOP_MAX`. Guarda o melhor score por período na KV. **Trava (01/12/2026):** `submitScore` não grava nada enquanto `rankedFechado(now)` (devolve `improved: false`).
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `LOWER_IS_BETTER` (const) — `['zip','patches']`: jogos de tempo em que o MENOR score vence. `isLowerBetter(game)` (function) — pertence a essa lista.
+- `PERIODS` (const) — `['weekly','monthly']`; `DEFAULT_PERIOD` (const) — `weekly`.
+- `MAX_SCORE_BY_GAME` (const) — teto de sanidade por jogo (endless-rift 999, rogue-dungeon 33, dino* 100000, ppt 200, match3 100000, match3-pvp 10000, eco 100, soul-barrage* 50000).
+- `RANK_FAKE_TETO` (const) — teto de EXIBIÇÃO dos simulados no Elemental Fusion (`match3` 660, `match3-pvp` 400). `FAKE_BRUTO_MAX_FATOR` (const) — `0,04 + 0,96 × 1,10`, máximo bruto de `scoresDoDia` em múltiplos do corte mais alto. `escalaFake(game, raw)` (function) — escala linear do placar de simulado para ficar abaixo do teto (sem teto = igual).
+- `MENSAL_COM_LEGADO_SEMANAL` (const) — `{ match3: ['2026-11'] }`: meses cujo quadro mensal lê também as semanas ISO legadas. `semanasDoMes(pk)` (function) — semanas ISO cuja quinta-feira cai no mês `YYYY-MM`.
+- `TIME_BOUNDS_MS` (const) — faixa plausível de tempo para `zip` e `patches`: 2 s a 30 min. `scoreIsPlausible(game, score)` (function) — dentro dessas faixas/tetos.
+- `isRankedGame(game)`, `isPeriod(p)` (function) — validações contra `RANKED_GAMES` e `PERIODS`. `cleanScore(raw, game)` (function) — inteiro finito em [0, `MAX_SCORE`] e plausível, senão `null`.
+- `isoWeekKey(now)` (function) — `YYYY-Www` (ISO 8601, UTC); `monthKey(now)` (function) — `YYYY-MM` UTC; `periodKey(period, now)` (function) — escolhe entre os dois.
+- `tierFor(game, score)` (function) — id da faixa (`madeira`…`diamante`) segundo `TIER_CUTS`.
+- `periodoGravado(game, pk)` (const) — período como é gravado: o do `endless-rift` recomeça no reset geral (`periodoDoRift`). `rkKeyFor(game, pk, score, saveId)` (const) — chave `rk:` do placar de um score (a exclusão de conta apaga a linha sem varrer o ranking).
+- `readBoard(env, { game, period, saveId, top, now })` (function) — monta o quadro (top com `me`, `prizePlace`, nome e clã) e a posição do jogador.
+- `payablePlacements(entries, n)` (function) — as `n` primeiras entradas pagáveis: simulados e admins aparecem mas nunca ocupam vaga paga.
+
 ### `functions/api/_riftPayout.js`
 Fechamento mensal do Endless Rift (M6): Créditos 50/25/10 para o top 3, pagos SÓ pelo servidor (exceção "Crédito como prêmio", decisão do dono de 25/10/2026). Fechamento preguiçoso no primeiro acesso a um endpoint de ranking do mês seguinte (`closePreviousMonth`); idempotente por trava `rift-payout:<YYYY-MM>` e por usuário `rift-paid:<YYYY-MM>:<saveId>`, gravadas ANTES de pagar (melhor perder um pagamento que pagar duas vezes). Também `readMyPrize`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `RIFT_GAME` (const) — `endless-rift`. `RIFT_PAYOUT` (const) — Créditos por colocação paga: 1º 50, 2º 25, 3º 10.
+- `lockKey(pk)` (const) — `rift-payout:<mês>` (trava de fechamento). `pendingKey(pk, saveId)` (const) — `rift-pending:<mês>:<saveId>`; `PENDING_PREFIX` (const) — `rift-pending:`. `prizeMark(pk)` (const) — marca `rift:<mês>` em `ent.rankPrizes`.
+- `prevMonthKey(now)` (function) — `YYYY-MM` do mês anterior (UTC).
+- `approveRiftPrize(env, pk, saveId, now)` (function) — o dono aprova e credita; status `paid|already|not-found|refused|invalid|rejected`. `rejectRiftPrize(env, pk, saveId, now)` (function) — recusa (ex.: score forjado), não credita; prêmio pago não volta atrás. `listRiftPrizes(env)` (function) — lista de pendentes para o GM (base/camadas/recorde do servidor, 3 meses anteriores, apelido).
+- `_resetClosedCache()` (function) — limpa o cache em memória de meses fechados (só teste).
 
 ### `functions/api/_arcadePrize.js`
 Fliperama de Canto como prêmio do 1º lugar nos rankings MENSAIS de minigame (`match3`, `match3-pvp`; REGISTRO §482). Fechamento preguiçoso do mês anterior (chamado por `rankings.js`): trava por mês; o vencedor recebe uma CARTA do Papus (`_mensageiro.js`, PT/EN) com o item de ANEXO (`item`, lista `MAIL_ITEMS`); `mid` `arcade:<mês>:<jogo>` garante uma carta por vencedor; auditoria `arcade-prize:<mês>:<jogo>`; item único (quem já tem recebe a carta sem anexo, ou com `ARCADE_ALT_PRIZE`: 30 de Honra, ligado). Régua: `_arcadePrize.test.js`. Desde 01/12/2026: quem já tem o Fliperama recebe o fundo `bg-arcade`; com os dois, o alternativo.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `ARCADE_ITEM_ID` (const) — `furn-arcade-cab`, o Fliperama dado ao 1º lugar. `ARCADE_BG_ID` (const) — `bg-arcade`, fundo para quem já tem o Fliperama. `ARCADE_MONTHLY_GAMES` (const) — `match3`, `match3-pvp`: rankings mensais que premiam.
+- `arcadeMark(pk, game)` (const) — marca `arcade:<mês>:<jogo>` de prêmio pago.
+- `_resetArcadeCache()` (const) — limpa o Set de meses fechados (só teste). `prevMonth(now)` (const) — mês anterior em `YYYY-MM`.
+- `cartaDoPremio(pk, game, anexo, alt)` (function) — carta do Papus com os parabéns; com `anexo` leva o item, sem ele só aplauso ou o prêmio alternativo (`ARCADE_ALT_PRIZE`).
+- `closeArcadeMonth(env, now)` (function) — fecha o mês anterior e entrega por carta; status `closed|already|busy|skipped` e `results` por jogo.
+
 ### `functions/api/review-soulmon.js`
 "Pedir revisão do meu Soulmon" (Ajuda; dono, 10/11/2026). O jogador toca UMA vez (`POST /api/review-soulmon { id, formId, spriteUrl, soulmonId?, stage?, element?, prompt? }`, ID token do próprio save); o pedido vira um report na KV (`review:<id>`, índice por conta `review-by:<saveId>:<id>`, 1 aberto por forma `review-open:`, cooldown `review-last:`, TTL 90 dias) e o servidor processa em segundo plano (`waitUntil`): **avalia** o sprite (`sprite:blob:<token>`, composto sobre cinza) com a **Claude Messages API** (`claude-sonnet-5-5`, visão, saída estruturada; chave no secret `ANTHROPIC_API_KEY`) e recebe `{ problema: recorte|estilo|nenhum, detalhe, acao: recortar|regenerar|nada, fundoResidual }`. **Estados:** `pendente → avaliando → (aguardando-regeneracao → regenerando →) consertado | sem-problema | falhou`; também `pendente-sem-chave` (sem `ANTHROPIC_API_KEY`: só registra), `limite-diario`, `precisa-manual` (regeneração sem prompt guardado nem do app). 24 h sem resolver = `falhou` e o botão volta. **Conserto automático:** `recortar` = chroma-key de novo sobre a fonte crua por forma (`sprite:raw:<saveId>:<formId>`, 30 dias, guardada por `generate-sprite.js` a partir de 10/11/2026) ou, sem ela, sobre o PNG já recortado; se comer mais de 20 % da criatura vira regenerar. `regenerar` = o MESMO pipeline do app (`generateWithProviders` + `republicar` de `generate-sprite.js`) com o prompt guardado no registro `sprite:img:` (ou o do app, para sprites antigos), trocando o fundo pela regra de hoje (`escolherChroma`: Sabá, verde + magenta, pede AZUL #0000FF). Não cobra Créditos. **Troca server-side e idempotente:** reescreve `sprite:img:<saveId>:<formId>` (guarda o anterior em `prev`) e `spriteLibrary.sprites[formId].url` do save gravado (revisão +1; só essa forma; URL igual = no-op); o app também aplica ao concluir (`GET ?id=` + `ack`). A regeneração longa roda numa requisição própria (`POST action: continue`, que também reabre o que esperava chave/limite) porque o `waitUntil` do Workers é cortado ~30 s depois da resposta. **Guardrails:** idempotência por report e por forma; 1 pedido por forma a cada 24 h; 3 pedidos/conta/dia; 1 regeneração/conta/dia; 150 avaliações e 25 regenerações/dia no servidor; `acao: nada` não gasta; timeout de 30 s no Claude; kill-switch `REVIEW_DISABLED`. **Fila do GM:** `GET /api/gm-reviews` (somente leitura, `ADMIN_EMAILS`) e a página `/gm/reviews` (`functions/gm/reviews.js`) com status, veredito e antes/depois. Cliente: `src/utils/reviewSoulmon.ts`, `src/hooks/useReviewWatcher.ts` (checagem a cada 2 min nos 10 primeiros minutos, depois a cada 10 min até 24 h, só com o app visível), `src/components/ReviewSoulmonRow.tsx`. **Régua:** `functions/api/review-soulmon.test.js`, `src/utils/reviewSoulmon.test.ts`, `src/hooks/useReviewWatcher.test.tsx`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `onRequestOptions()` (function) — preflight CORS (204).
+- `onRequestGet` (function) — lista os últimos reports da conta autenticada (`userView`).
+- `onRequestPost` (function) — cria o pedido de revisão de um sprite (`createReport`) e dispara a avaliação em segundo plano via `waitUntil`; corpo até 40 KiB.
 
 ### `functions/api/_spriteReview.js`
 Lógica do "Pedir revisão do meu Soulmon" (descrita em `review-soulmon.js`, acima): fila na KV, veredito do Claude (`parseVerdict`, `callClaude`), recorte (`recutPng`), regeneração (`regenerateReport`), troca no save (`patchSaveSprite`), guardrails (`takeDaily`, 24 h) e `advanceReport`. **Revisão (#752, 10/11/2026):** sem cooldown — até 3 pedidos POR FORMA por dia (`review-form-limit`; teto anti-abuso de 30/conta); `medirBuracosInternos` roda antes do Claude e força `regenerar`; `EVAL_VERSION` marca o avaliador. Se o 1º pedido do dia da forma foi `sem-problema` (avaliador atual), o 2º/3º NÃO chamam a IA: vão por e-mail à equipe (`_reviewTeam.js › notificarEquipe`: Resend + `FEEDBACK_TO`, padrão soulmon.revisor@gmail.com; sem chave fica em `review-team:<dia>:<id>` na KV) com status `aguardando-equipe` (ativo até 24 h; a UI diz "Enviamos para a nossa equipe olhar"). O texto do Help deixou de prometer conserto automático.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `revisaoAutomatica` (const) — `env => flagOn(env.REVIEW_AUTO)`: a esteira automática de avaliação só roda com `REVIEW_AUTO=1`; por padrão (decisão do dono, 29/11/2026) todo pedido vai para `aguardando-equipe`.
+- `REVIEW_PREFIX`, `REVIEW_BY_PREFIX` (const) — prefixos KV `review:` (report) e `review-by:` (índice por conta). `REVIEW_TTL_SECONDS` (const) — 90 dias.
+- `CLAUDE_MODEL` (const) — `claude-sonnet-5-5`; `CLAUDE_URL` (const) — endpoint Messages da Anthropic; `CLAUDE_TIMEOUT_MS` (const) — 30 s.
+- `REVIEW_LIMITS` (const) — tetos congelados por dia UTC: 3 pedidos por forma, 30 por conta, 1 regeneração automática por conta, 150 avaliações e 25 regenerações no servidor todo.
+- `REGEN_RETOMADAS_MAX` (const) — 2: quantas vezes um report retoma regeneração cortada sem cobrar os tetos. `GIVE_UP_MS` (const) — 24 h: pedido sem resposta vira `falhou`. `STALE_MS` (const) — 10 min: `avaliando`/`regenerando` mais velho é Worker caído, o GM pode reprocessar.
+- `STATUS` (const) — enum congelado dos estados do report (`pendente`, `pendente-sem-chave`, `avaliando`, `aguardando-regeneracao`, `regenerando`, `consertado`, `sem-problema`, `precisa-manual`, `falhou`, `limite-diario`, `aguardando-equipe`).
+- `ATIVOS` (const) — Set dos estados em que o jogador ainda espera (botão inativo); `FINAIS` (const) — Set dos estados finais (app avisa uma vez e confirma com ack).
+- `REPORT_ID_RE` (const) — regex de 32 hex do id do report. `MOTIVOS` (const) — `['estilo','recorte']`, motivo escolhido pelo jogador (campo aditivo).
+- `cleanNote(text)` (function) — tira controle/direção e apara a nota do jogador (teto 300).
+- `tokenOfSpriteUrl(url)` (function) — extrai o token de 32 hex de `/api/sprite-image?k=` (relativa ou absoluta); só isso é aceito, senão `null`.
+- `sanitizeReportBody(body)` (function) — valida o corpo do pedido contra allowlist de chaves; devolve o registro saneado ou `{ error }`.
+- `PROBLEMAS`, `ACOES`, `FUNDOS` (const) — enums do veredito do Claude: problema (`recorte|estilo|nenhum`), ação (`recortar|regenerar|nada`), fundo residual (`green|magenta|blue|none`). `VERDICT_SCHEMA` (const) — schema do `output_config.format` (saída estruturada) com esses campos.
+- `buildClaudeRequest(imageBase64, report, intendedPrompt)` (function) — monta o corpo da Messages API; a nota do jogador entra como DADO em tag própria, nunca instrução.
+- `escolherChroma(prompt)` (function) — fundo chroma a pedir: o de maior distância de matiz até as cores da criatura (fonte `_chromaHue.js`). `aplicarChroma(prompt, key)` (function) — troca o pedido de fundo do prompt pela cor dada.
+- `chaveDaRegeneracao(report, basePrompt, promptOriginal)` (function) — decide a chave chroma da regeneração; reaproveita a gravada na geração salvo quando a antiga colide (<45 graus) com a paleta.
+- `compositeOnChecker(pngBytes)` (function) — PNG com alfa sobre xadrez laranja/branco (24 px) para evidenciar buraco no corpo; `compositeOnGray(pngBytes)` (function) — sobre cinza chapado (o modelo vê transparente como preto).
+- `RECUT_MAX_LOSS` (const) — 0,2: quanto da criatura um recorte pode comer antes de ser rejeitado (vira regeneração).
+- `readReport(env, id, now)` / `saveReport(env, report, now)` (function) — lê/grava o report no KV (com TTL).
+- `userView(r)` (function) — visão devolvida ao dono do sprite, sem nota crua de outros nem veredito interno além do estado.
+- `deveEscalarParaEquipe(primeiro)` (function) — true quando o 1º pedido do dia da forma foi `sem-problema` do avaliador ATUAL (`EVAL_VERSION`): os seguintes vão para pessoas.
+- `createReport(env, clean, now)` (function) — cria o report ou devolve o aberto da mesma forma (idempotente); respeita o teto por conta/dia; devolve `{ ok, report, created, equipe? }` ou `{ ok:false, status, error }`.
+- `evaluateReport(env, reportId, deps)` (function) — fase 1: avalia com o Claude (medição de buracos antes), grava veredito e estado; `deps` injeta fetch/now/origin nos testes.
+- `reopenReport(env, reportId, now)` (function) — reabre report parado/falho para o GM reprocessar (não zera os tetos do dia). `ackReport(env, saveId, reportId, now)` (function) — marca o conserto como aplicado no app (idempotente). `listByAccount(env, saveId, max)` (function) — últimos reports da conta, mais novo primeiro (padrão 5).
+- `formaAnteriorDoSave(env, saveId, formId)` (function) — token do sprite da forma anterior equipada, lido do save; espelho de `urlDaFormaAnterior` do app. `referenciaDoReport(env, report)` (function) — token da referência que a regeneração usará, ou `null`.
+- `DECISOES` (const) — `['previa','aplicar','sem-problema']`; `MAX_INSTRUCAO` (const) — 300, teto da correção escrita pelo dono. `decidirReport(env, reportId, decisao, deps)` (function) — decisão manual do dono no painel: gera prévia, aplica ou responde sem-problema (descarta a prévia).
+- `BadChromaError` (class) — reexportada de `_chroma.js`; lançada quando a chave chroma não presta.
+
 ### `functions/api/_reviewTeam.js` (10/11/2026, PR #752)
 **Dono de:** a escalada do "Pedir revisão do meu Soulmon" para pessoas — `teamEmail` (texto puro: conta resumida, forma, estágio, elemento, URL do sprite, nota e resultado da IA do 1º pedido) e `notificarEquipe` (guarda em `review-team:<dia>:<id>` e envia por Resend; sem `RESEND_API_KEY` ou com falha fica só na KV). **Chamado por:** `review-soulmon.js` (2º/3º pedido após `sem-problema`). **Régua:** `functions/api/review-soulmon.equipe.test.js`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `TEAM_PREFIX` (const) — `review-team:`; `TEAM_TTL_SECONDS` (const) — 30 dias; `TEAM_MAX_EMAILS_PER_DAY` (const) — 40: teto diário de e-mails da fila de revisão (além, só guarda no KV).
 
 ### `functions/api/gm-reviews.js`
 **Revisão manual desde 29/11/2026:** `POST /api/gm-reviews { reportId, action: 'previa' | 'aplicar' | 'sem-problema', instrucao?, previewUrl? }` (mesmo admin) decide o pedido; `REVIEW_AUTO=1` religa a esteira automática. `GET /api/gm-reviews?cursor=` — fila de revisões de Soulmon para o GM (`ADMIN_EMAILS`, 403 idêntico para o resto); alimenta a página `/gm/reviews` com status, veredito e antes/depois.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `gmView` (function) — o que o GM vê de um report: preview, motivo, referência, id, prefixo do save (8), forma, estágio; a nota do jogador é texto livre.
+- `onRequestGet` (function) — lista reports; rate limit 30/min; exige admin verificado (403 senão); 503 sem KV.
+- `onRequestPost` (function) — decide report; rate limit 20/min; exige admin verificado; 503 sem KV.
+
 ### `functions/api/gm-soulmons.js`
 `GET /api/gm-soulmons?cursor=` — lista de Soulmons gerados, só para o GM (M12). Exige Bearer ID token cujo e-mail verificado esteja em `ADMIN_EMAILS`; qualquer outro caso é 403 `forbidden` idêntico. Fonte: `sprite:img:<saveId>:<formId>`; nome do perfil público; paginação por cursor da KV, 24 por página.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `onRequestGet` (function) — GM: lista de Soulmons; rate limit 30/min, exige admin verificado (403), 503 sem KV.
 
 ### `functions/api/rankings.js`
 `/api/rankings` (M8): `POST { id, game, score, period? }` submete (melhor score do período) e `GET ?game=&period=&id=&top=` devolve o top N e a posição/faixa de `id`. As duas exigem ID token que derive o saveId (`authorizeSaveAccess`); rate limit por IP (`LIMIT_IP` 60/min) e por submissão (`LIMIT_SUBMIT` 20/min). Regras em `_rankings.js`. Até 02/12/2026 00:01 BRT o POST responde 403 `ranked closed` com `reopensAt` (`rankedFechado`).
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `onRequestOptions` (function) — preflight CORS.
+- `onRequest` (function) — GET/POST de placar: valida jogo e período (Rift sempre mensal), `id` e auth do save; fecha preguiçosamente o mês do Rift e do fliperama; POST checa `rankedFechado`, score plausível, lastro do Rift (409 `score-exceeds-recorded-layers`) e rate limit; GET devolve o quadro (e o prêmio do Rift).
+
 ### `functions/api/_essenceShop.js`
 Dono do PREÇO das essências no Cambista (30/10/2026, REGISTRO §205): catálogo dos 210 ids (20 base + 190 pares, gerado de `DERIVED_ELEMENT_PAIRS`), `essenceUnitPrice` (base 1, par 2, 3+ bases 3) e `essencePackPrice` (pacotes 1 e 5; o de 5 = 10% off arredondado para baixo: 4/9/13). Usado por `entitlements.js` `?action=buy-essence` `{ id, element, qty, opId }`: `opId` obrigatório e idempotente (`essbuy:<saveId>:<opId>`, 24 h, + `spendCredits`), elemento desconhecido/qty inválida 400, trancado (fora do `defeatedElements` gravado) 403, teto `ESSENCE_MAX_PER_ELEMENT` 409, sem saldo 402; admin não debita; log `essence-buy`. A essência entra no save pelo cliente após o `ok` (limite honesto do save do cliente, ver `_essences.js`). Réguas: `essenceShop.test.js`, `essenceShop.parity.test.js`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `ESSENCE_PACK_SIZES` (const) — pacotes de essência: 1 e 5.
+- `BASE_ELEMENTS` (const) — os 20 elementos base.
+- `isKnownEssenceElement(id)` (const) — `true` se o id é um elemento (base ou composto) do catálogo.
+- `essenceBaseCount(id)` (const) — nº de elementos base do id (0 se desconhecido).
+- `essenceShopIds()` (const) — ids de todos os elementos vendáveis.
 
 ### `functions/api/_flaskShop.js`
 
 Frasco de Alma (30/11/2026): preço (60 Créditos) e presente único (3, `ent.flaskGiftOp`) no servidor. Rotas `buy-flask` e `claim-flask-gift` de `entitlements.js`; o frasco mora no save.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `FLASK_PRICE` (const) — 60. `FLASK_GIFT` (const) — 3 frascos de presente.
+- `claimFlaskGift(env, saveId, opId)` (function) — concede o presente uma vez por conta (outro `opId` depois é `already`); `{ ok, reason?, qty? }`.
+
 ### `functions/api/_recoveryShop.js`
 Dono do PREÇO, do TETO SEMANAL e da idempotência de "Recuperar energia"/"Recuperar vida" no Exchanger (24/11/2026, dono; reverte a D7+D15 de 06/09/2026; REGISTRO §535, número a definir). `RECOVERY_ITEMS` = energia `{ credits: 150, weeklyCap: 5, restores: 5 }` e vida `{ credits: 150, weeklyCap: 1, restores: 1 }` (espelho de `src/utils/recoveryShop.ts`, paridade em `recoveryShop.parity.test.js`); `buyRecovery(env, saveId, kind, opId, { admin, nowMs })` usado por `entitlements.js` `?action=buy-recovery { kind, opId }`: pega a trava da conta (`tomarTravaDoEnt`, sem espera: duplo toque = `409 busy`), lê `ent`, devolve o replay do mesmo `opId` (`ent.recovOps`, até 20) sem cobrar, recusa `409 weekly-cap` quando o contador da SEMANA ISO (`semanaDe` de `_coop.js`, segunda a domingo em UTC) já bateu o teto, `402 insufficient` sem saldo, `400 unknown-item`/`bad-op`, e debita + conta (`ent.recov = { w, energy, life }`) na MESMA escrita (`writeEntitlement`). Admin não debita nem conta. "Cheio" (energia/coração no máximo) é checado só no CLIENTE; o servidor não lê o save por forma opaca. `recoveryBoughtThisWeek(ent, kind, nowMs)` lê o contador (semana diferente = 0).
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `recoveryKind(kind)` (function) — valida o tipo: `energy` ou `life`; senão `null`.
+
 ### `functions/api/_essences.js`
 Espelho de `sanitizeEssences` (`src/utils/essences.ts`) para o campo `essences` do save (28/10/2026, REGISTRO §183): chaves `[a-z_]{2,24}`, inteiros 1..1.000.000, até 211 chaves; `enforceEssences` torna o campo MONOTÔNICO por elemento (omitir, apagar o save local ou mandar menos não baixa o gravado). `essenceAway` usa `enforceEssenceAway` de `_dayCounters.js`. Régua: `essences.parity.test.js`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `ESSENCE_MAX_PER_ELEMENT` (const) — 1.000.000 por elemento. `ESSENCE_MAX_KEYS` (const) — 290 elementos no mapa. `ESSENCE_SPENT_MAX_PER_ELEMENT` (const) — 1.000.000.000 (teto do acumulado gasto).
+- `sanitizeEssenceSpent(raw)` (function) — saneia `essenceSpent` (gasto acumulado por elemento), mesma forma de `sanitizeEssences` com teto próprio. `enforceEssenceSpent(incoming, stored)` (function) — o gasto é monotônico: fica o maior entre o que chegou e o gravado.
 
 ### `functions/api/_conquistas.js`
 **3 níveis (30/11/2026):** também exporta `sanitizeConquistasNiveisPagas` (`id@2`/`id@3`, lista fechada), `sanitizeConquistaBase` (foto do reset geral) e `sanitizeConquistaContagem` (`{evolucoes, megas, elementos}`); o app importa os três daqui. A foto grava `campeoes` (1º lugares) no lugar de `trofeus`/`elementos`.
@@ -815,6 +1396,9 @@ Espelho de `sanitizeConquistasPagas` (`src/utils/achievements.ts`) para o campo 
 
 ### `functions/api/_elementDex.js`
 Espelho de `sanitizeDefeatedElements` (`src/utils/elementDex.ts`) para o campo `defeatedElements` do save (dex de elementos, 27/10/2026): só a forma — strings `[a-z_]{2,24}`, sem repetir, teto 261 (01/11/2026: + 50 curados + neutro na Biblioteca); sem forma de lista o campo é descartado. `save.js` o aplica; nunca recusa o save. Régua: `elementDex.parity.test.js`, `save.elementDex.test.js`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `ELEMENT_DEX_MAX` (const) — 274: teto de elementos vencidos aceitos (cresce a cada lote novo de elementos).
 
 ### `functions/api/_freeGen.js`
 **Dono de:** a geração grátis do rookie por e-mail (Onboarding Velado D6/D20; plano §5/§12), chave `freeGen:<saveId>` (`FREEGEN_PREFIX`, `freeGenKey`), **sem TTL e nunca apagada com a conta** (a exclusão não toca o prefixo: apagar e recriar devolve o MESMO sprite e não dá outra geração). **Export:** `freeRookie(env, saveId, generate)` (uma geração por conta: reserva `freegen:<saveId>` em `order_claims` (D1) ANTES do provedor, devolvida na falha, permanente no sucesso, vence em 10 min se órfã; sem D1 não gera) → `{ image, cached }` ou `{ image: null, fallback: true }`; idempotente (a 2ª chamada devolve a imagem gravada), registro corrompido regera, geração que falha/lança NÃO grava nada (o cliente usa o inicial pronto e tenta de novo depois). Sem imagem do BB como referência (D20). **Chamado por:** `free-rookie.js`. **Régua:** `functions/api/freeGen.test.js`.
@@ -830,6 +1414,10 @@ Espelho de `sanitizeDefeatedElements` (`src/utils/elementDex.ts`) para o campo `
 ### `functions/api/_velado.js`
 **Dono de:** o espelho MÍNIMO da forma BB no servidor (Onboarding Velado D3/D5; plano §4/§7; paridade com `src/utils/bbStage.ts` em `velado.parity.test.js`). **Interruptor `ONBOARDING_VELADO`** (var/secret lido por `flagOn` de `_killSwitch.js`): DESLIGADO por padrão — desligado, nada do que existia muda. **Exports:** `BB_STAGE` (`'bb'`), `isOnboardingVelado(env)`, `bbRefusal(env, evolutionStage)` → `'bb-locked'` só com o interruptor ligado E estágio BB, senão `null`; `BB_LOCKED_MESSAGE` (`pt`/`en`, voz sem culpa); `veladoTesterHash(email)` e `isVeladoTester(env, email)` (interruptor POR PESSOA: lista de testers por hash de e-mail). **Chamado por:** `community.js` (Duelo PvP, `bbLocked`), `guild.js` (`guildCreate`/`guildJoin` recusam BB com o motivo; o estágio vem do SAVE do servidor), `config.js` (`onboardingVelado`) e `velado-teste.js`. `_aiGuard.js` › `VALID_FORM_ID` passou a aceitar `bb` (D31: BB exclusivo do pagante que já entra pagando).
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `recusaGeracaoBB(state, opts)` (function) — decide pelo save da nuvem se gerar `bb` ainda é o nascimento; devolve `'bb-birth-only'` com prova de que passou (regeneração pedida, arte de BB já no save, save já saiu do BB, save nasceu antes do BB) ou `null`. Espelho de `src/utils/inicioBB.ts`.
+- `BB_BIRTH_ONLY_MESSAGE` (const) — corpo PT/EN do erro da recusa (aditivo; cliente antigo trata como falha e cai no pool).
+
 ### `functions/api/free-rookie.js`
 **Dono de:** `POST /api/free-rookie { id, formId, prompt, promptFallback? }` — rookie grátis por e-mail (D6/D20). **Auth:** `authorizeSaveAccess` (400 `bad-request` sem `id`/`formId`/`prompt` string; 400 `invalid-form-id` se `formId` não for `rookie`). Reusa o `onRequestPost` de `generate-sprite.js` com um env montado AQUI (`__freeGen: true`, que o corpo do cliente não alcança e que só libera o portão de tier); `referenceImageUrls` e `regenerate` do cliente são DESCARTADOS. Resposta = `freeRookie` de `_freeGen.js` (`{ image, cached }` ou `{ image: null, fallback: true }`). **Régua:** `freeGen.test.js`.
 
@@ -840,14 +1428,38 @@ Espelho de `sanitizeDefeatedElements` (`src/utils/elementDex.ts`) para o campo `
 ### `functions/api/_strays.js`
 Regra dos DESGARRADOS DE JOGADORES (01/11/2026, REGISTRO §213): desgarrado = Soulmon de quem está há 90 dias (`STRAY_INACTIVE_DAYS`) sem entrar. Último acesso = maior de `profile.lastLoginAt` (tocado no GET do save por `touchLastLogin`, no máximo 1 escrita/dia, e no POST do perfil) e `profile.updatedAt`; sem data, escondido, simulado ou sem pid = nunca. Emenda 2: a marca `strayedAt` gruda (logar não recupera); `applyStrayRecovery`/`recoverStrayFromSave` (POST do save) limpam com 2 dias completos seguidos recalculados do save (`isDayCompleteInSave`); `action=strayStatus` dá o progresso ao dono. Régua extra: `strays.recuperacao.contract.test.js`. `strayView` devolve só `{sid, stage, spriteUrl?, element?}` (`sid` = SHA-256 do pid). Usado por `community.js` (`action=strays`) e `save.js`. Régua: `strays.contract.test.js`.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `STRAY_INACTIVE_MS` (const) — 90 dias em ms (`STRAY_INACTIVE_DAYS`). `LAST_LOGIN_TOUCH_MS` (const) — 1 dia: no máximo uma escrita de `lastLoginAt` por conta por dia. `STRAY_POOL_MAX` (const) — 30, teto do pool de `action=strays`.
+- `lastActiveAt(p)` (function) — último acesso conhecido em ms (0 se não há). `isInactive(p, now)` (function) — 90+ dias sem acesso. `isStrayProfile(p, now, saveId)` (function) — é desgarrado: tem a marca `strayedAt` (só a recuperação a tira) ou, sem marca, está inativo; simulados nunca. `markStrayIfInactive(p, now)` (function) — põe `strayedAt` se inativo e sem marca (mesmo objeto se nada muda). `strayFieldsOf(p)` (function) — só os campos da marca, para atravessar a regravação do perfil.
+- `STRAY_RECOVERY_DAYS` (const) — 2 dias completos seguidos. `playerDayOf(ms, tz)` (function) — dia do jogador `AAAA-MM-DD` pela âncora `playerDayTz` (zona IANA > offset > UTC). `prevDay(d)` (const) — dia anterior. `strayRecoveryProgress(p, today)` (function) — progresso 0..2 (só vale se o último dia completo é hoje ou ontem). `strayIdOf(pid)` (function) — id público do desgarrado: 24 hex de SHA-256 do pid.
+
 ### `functions/api/_libraryAck.js`
 Espelho de forma de dois campos do save da Biblioteca (01/11/2026): `libraryAck` (`{b,e,s}` inteiros 0..100000, contadores do aviso NEW, `src/utils/libraryNew.ts`) e `strayPlayersSeen` (desgarrados de jogadores vistos, `src/utils/strayPlayers.ts`; sid 24 hex, sem repetir, teto 200, sprite por `spriteUrlOrNull`). `save.js` aplica; nunca recusa o save. Régua: `strays.contract.test.js`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `LIBRARY_ACK_MAX` (const) — 100000; teto de cada contador de `libraryAck`.
+- `sanitizeLibraryAck(raw)` (function) — aceita `{b, e, s}` inteiros 0..100000; forma errada = `undefined`.
+- `STRAY_SEEN_MAX` (const) — 200; teto de `strayPlayersSeen`.
+- `sanitizeStrayPlayersSeen(raw)` (function) — filtra a lista de desgarrados vistos (id de 24 hex, estágio válido, sprite por `spriteUrlOrNull`), no máximo 200; não-array = `undefined`.
 
 ### `functions/api/_libraryMemory.js`
 Espelho de forma da memória da Biblioteca no save (10/11/2026): `sanitizeLibrarySeen` (ids vistos, ≤ 500) e `sanitizeLibraryForms` (formas por jogador, ≤ 500 × 8, sprite pela allowlist `spriteUrlOrNull`). Chamadas pelo `save.js`; paridade com `src/utils/librarySeen.ts`/`libraryForms.ts` travada em `libraryMemory.contract.test.js`.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `SEEN_MAX` (const) — 500 ids de jogadores vistos (`librarySeen`).
+- `FORMS_PLAYERS_MAX` (const) — 500 jogadores em `libraryForms`.
+- `FORMS_PER_PLAYER_MAX` (const) — 8 formas por jogador.
+
 ### `functions/api/_hexsmith.js`
 **Dono de:** o espelho no servidor de `src/utils/hexsmith.ts`: `sanitizeHexsmith` (chamado pelo `save.js` no campo `hexsmith`) e `hexOverrides` (lido pelo `_duel.js`: família do especial, `elBasica`, `elEspecial` e `elDefesa` da couraça). Paridade: `hexsmith.parity.test.js` (inclui `HEX_COSTS`/`hexCost`). **Forja no servidor** (§216): `forgeOnServer` (ação `POST /api/save?id=&action=hexForge { itemId }`: lê o save gravado, confere poções/fragmentos/Bits ganhos com `HEX_COSTS`, debita e entrega numa escrita só; já possuído = `already`, sem cobrar) e `enforceStoredHexOwned` (no POST normal do save, `owned` = o gravado; o cliente só troca o `equipped`). Régua: `save.hexForge.test.js`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `HEX_SLOTS` (const) — `coroa, amuleto, garra, couraca, luvas, especial`. `HEX_ELEMENT_SLOTS` (const) — os slots com elemento: `amuleto, garra, couraca`. `HEX_STRIKES` (const) — `magic, ranged-slash, melee-slash, melee-smash`.
+- `migrateHexId(id)` (function) — converte golpes legados (`ranged`→`magic`, `melee`→`melee-slash`) no id.
+- `HEX_CROWN_EFFECTS` (const) — `hot, slow, silence`; `HEX_CROWN_VARIANTS` (const) — família/efeito de cada coroa de efeito (espelho de `src/utils/hexsmith.ts`).
+- `HEX_MAX_OWNED` (const) — teto de itens possuídos: `3×273 + 7` + coroas de efeito + coroas só-coroa + `2×` golpes.
+- `parseHexItem(idRaw)` (function) — `{slot, value}` do id ou `undefined`.
+- `hexCrownEquipped(raw)` (function) — há Coroa válida equipada no save (regra "Coroa ⇒ sem companheiro").
 
 ### Sincronização 01/11/2026 (delta `8649fa42..5229b1be`) — o que mudou nas rotas e módulos já descritos
 - **`ent:` ilegível vira 503 (decisão do dono, 31/10/2026).** `_entitlements.js` › `readEntitlement` deixou de devolver registro VAZIO quando o `ent:<saveId>` existe mas não parseia (a próxima gravação sobrescrevia a conta: tier pago, Créditos e `consumedOrders` sumiam). Agora lança `EntitlementIlegivelError` (`status` 503, `code` `entitlement-unavailable`, `saveIdPrefix`; log `entitlement.unreadable`); o registro corrompido fica intacto. Novos exports: `respostaEntitlementIlegivel(err, headers)` e `comEntitlementLegivel(handler, headers)`. ⚠️ **Exports de rota que mudaram de forma:** `account.js` (`onRequest`), `billing.js` (`onRequestPost`), `entitlements.js` (`onRequestGet`/`onRequestPost`), `generate-sprite.js` (`onRequestPost`), `gm-rift-payout.js` (`onRequestPost`), `save.js` (`onRequest`) e `sprite-admin.js` (`onRequestPost`) deixaram de ser `export async function` e viraram `export const X = comEntitlementLegivel(XBruto, <cabeçalhos da rota>)`. Exceção em `account.js`: o `ent:` ilegível NÃO bloqueia exportar nem excluir (segue como "sem entitlement"; a exclusão não regrava o registro). Régua: `_entitlements.ilegivel.test.js`.
@@ -869,21 +1481,70 @@ Espelho de forma da memória da Biblioteca no save (10/11/2026): `sanitizeLibrar
 **Exports:** `ESPECIAL_NOME_MAX` · `ESPECIAL_NOME_COOLDOWN_MS` (7 dias) · `temPalavrao(texto)` · `nomeEspecialValido(raw)` (nome limpo ou `null`). O `community.js` ainda passa o nome pela régua de contato do apelido (`sanitizarNomeDeGuilda`) e decide a troca semanal.
 **Chamado por:** `functions/api/community.js` (`profile` POST e `publicProfile`), `src/components/perfil/EspecialNomeLeitura.tsx` (só leitura).
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `temContato(texto)` (function) — `true` se o texto parece contato (URL, e-mail, telefone, @usuário, "discord/insta fulano"); mesma dobra do palavrão (homóglifo, leet, largura total), mas os dígitos contam no texto original.
+
 ### `functions/api/_elementoJornada.js`
 
 Espelho de `src/utils/elementoJornada.ts` (§232): forma do registro no save e imutabilidade da sorte e dos estágios gravados.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `sanitizeElementoJornada(raw)` (function) — saneia o campo da jornada do elemento (só ids de elemento de ficha válidos). `enforceImmutableElementoJornada(incoming, stored)` (function) — o campo é imutável depois de gravado: o gravado vence.
 
 ### `functions/api/_mensageiro.js`
 
 Fila `mail:<saveId>`, carta e prêmio da temporada na 1ª leitura do mês; carta com ANEXO de item (`item`, §482); simulado nunca recebe. Caixa de cartas: leitura com varredura de expiração (3 dias, menos carta com item pendente), `markRead`, `claimMail` (resgate uma vez só, prêmio do registro do servidor), `deleteMail` (item pendente só com `force`). Ações `mail`, `mailRead`, `mailClaim`, `mailDelete`, `mailAck` (só o bundle anterior a 08/11, §246/#624: credita por `mailClaimed` e confirma; sem guarda de prêmio pendente de propósito), `mailSend` em `community.js`. **Falha de leitura do KV (Antislop P6, §378):** o `get` de `mail:<saveId>` propaga (5xx; nada é gravado por cima); só JSON ilegível é tolerado, com `console.warn`. Onde a carta é melhor esforço (convite de amizade, presente, entrada no clã, remoção de convites) a falha sai no log por `falhaDaCarta(onde, saveId)` e a ação principal segue; o presente cai na fila antiga `gifts:`; `guildInvite` (a carta É o convite) responde 503. **Régua:** `functions/api/mensageiro.kvFalha.antislop.test.js`. Decisão: REGISTRO §241 e §246. **Régua:** `functions/api/mensageiro.test.js`. Cartas especiais (§288): `kind` `gift` (presente), `friend-invite` (`fromPid`; `removerConvitesDe` ao responder/cancelar) e `global` (`tutorial`); `enqueueMail(..., { recusarSeCheia })`; `readMail` injeta as cartas de `functions/api/_cartasGlobais.js` uma vez por conta (`cartasGlobaisAtivas`). **Régua:** `functions/api/cartas.test.js`. Cartas de convite (§358): `kind` `guild-invite` (`guildCode`, o mesmo código que o corpo já mostra); `enqueueInvite(env, kv, id, carta, mesmoPar)` = UMA carta pendente por par (mesmo `fromPid` na amizade, mesmo clã `ginv:<gid>:` no clã) e no máximo `INVITE_PENDING_MAX` = 20 convites pendentes por pessoa (`'sent' | 'dup' | 'full' | 'skip'`; o convite em si segue valendo); `removerConvitesDeCla` tira todo convite de clã (inclusive o formato antigo sem `kind`) quando a pessoa entra num clã (`entrarNoGrupo` em `guild.js`: por código ou aprovação). **Régua:** `functions/api/cartas.convite.test.js`.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `MAIL_TTL_MS` (const) — 3 dias; validade de uma carta.
+- `MAIL_BITS_MAX`, `MAIL_EMBLEMS_MAX`, `MAIL_SPARKS_MAX` (const) — tetos de prêmio por carta: 5000 Bits, 500 Emblemas, 5 Faíscas de Alma.
+- `MAIL_ITEMS` (const) — `Set` fechado de itens de anexo: `furn-arcade-cab`, `bg-arcade`, `🌀`, `🌟` (dado de fora nunca inventa item).
+- `sanitizeMail(m)` (function) — normaliza uma carta (mid, textos, prêmios limitados); lixo vira `null`.
+- `pendingReward(m)` (function) — `true` se a carta tem prêmio (Bits/Emblemas/Faíscas/Créditos/item/moldura) e `claimedAt` está vazio.
+- `temItemNaCaixa(kv, id, item)` (function) — alguma carta da caixa leva esse item de anexo (resgatada ou não); falha do KV propaga.
+- `seasonPrize(place)` (function) — Honra da temporada por colocação (1º 120, 2º 90, …, participação mínima).
+- `seasonLetter(season, place, now)` (function) — monta a carta de fim de temporada (PT/EN) com a Honra de `seasonPrize`.
+- `bitsResgatadosDesde(kv, id, desdeMs)` (function) — soma dos Bits das cartas já resgatadas desde `desdeMs`; leitor do orçamento de Bits (`_bitsOrcamento.js`).
+- `isInviteLetter(m)` (function) — carta é convite (`friend-invite` ou convite de clã).
+- `ackMail(kv, id, mids)` (function) — confirma cartas já creditadas pelo fluxo antigo (`mailAck`); idempotente, `mid` desconhecido não faz nada.
+
 ### `functions/api/_amigos.js`
 
 Amizade por convite (§243): convites `freq:`, presentes do dia `gsent:`, histórico `gnote:`, lista mútua até 20, migração idempotente (`gmir:`). Ações `friends`, `friendAccept`, `friendsState`, `friendsSeen`, `friendsMigrate`, `gift` em `community.js`. **Régua:** `functions/api/community.amigos.test.js`.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `MAX_FRIENDS` (const) — 20 amigos por conta; `ligarAmizade` recusa com `mine-full`/`theirs-full` acima disso.
+- `MAX_OUT`, `MAX_IN` (const) — convites pendentes enviados (20) e guardados (30) por conta; `gravarConvites` corta com `slice(-MAX)`.
+- `MAX_NOTES` (const) — 30; teto das notas de presente guardadas por conta (`anotarPresente`).
+- `GIFT_BITS` (const) — 20; Bits de um presente de amigo (valor padrão de `anotarPresente`).
+- `GIFT_DAILY_CAP` (const) — 100; teto de Bits que UMA conta recebe de presentes por dia do jogador dela; o excedente não credita (`reservarRecebimento`).
+- `reqKey`, `sentKey`, `noteKey`, `tzKey`, `recvKey` (function) — chaves KV por conta: `freq:<id>` (convites), `gsent:<id>` (presentes mandados), `gnote:<id>` (notas), `gtz:<id>` (âncora de fuso), `grecv:<id>` (Bits recebidos no dia).
+- `tzDe(zone, off)` (function) — monta a âncora de dia do jogador vinda do cliente (`zone` IANA ≤64 chars e/ou `off` em ms); inválida = UTC (objeto vazio).
+- `diaDe(tz)` (function) — dia do jogador "AAAA-MM-DD" agora, pela âncora `tz` (`playerDayOf(Date.now(), tz)`).
+- `lerConvites(env, id)` (function) — lê `{in, out}` filtrando entradas sem `from` string; vazio se ausente.
+- `gravarConvites(env, id, v)` (function) — grava `{in, out}` cortando para os últimos `MAX_IN`/`MAX_OUT`.
+- `presentesDeHoje(env, id, dia)` (function) — ids de amigos a quem `id` já mandou presente no `dia` (vazio na virada).
+- `marcarPresenteDeHoje(env, id, friendSave, dia, diaNatal?)` (function) — põe o amigo na marca do dia em UMA escrita; com `diaNatal` (dia de Brasília do servidor) também conta 1 presente por amigo por dia para o evento de Natal.
+- `presentesDeNatal(env, id)` (function) — presentes do Natal já contados para `id` (campo `natal` de `gsent:`).
+- `reivindicarPresenteDoDia(env, id, friendSave, dia)` (function) — "1 por dia por amigo" atômico: com D1, vence quem faz o INSERT de `gift:<id>:<amigo>:<dia>` em `order_claims`; devolve `{ok, soltar()}` (`soltar` desfaz se a marca não gravou). Sem D1 sempre `ok`.
+- `lembrarTz(env, id, tz)` (function) — guarda a âncora de dia da conta (o teto de recebimento é no dia de QUEM recebe); não regrava se igual.
+- `lerTz(env, id)` (function) — lê a âncora guardada, normalizada por `tzDe`.
+- `reservarRecebimento(env, id, bits)` (function) — reserva no teto diário do destinatário e devolve quantos Bits valem de fato (0..bits); chamar sob o lock do destinatário.
+- `lerNotas(env, id)` (function) — lê `{items, seenAt}` das notas de presente recebidas (filtra malformadas).
+- `anotarPresente(env, id, {name, bits, at})` (function) — acrescenta nota (nome ≤40 chars) mantendo as últimas `MAX_NOTES`.
+- `marcarNotasVistas(env, id)` (function) — grava `seenAt = agora` sem mexer nas notas.
+- `ligarAmizade(env, a, b)` (function) — liga os dois perfis; devolve `{ok}` ou `{erro}` (`not found` para perfil ausente/simulado, `mine-full`, `theirs-full`). Idempotente.
+- `desfazerAmizade(env, a, b)` (function) — remove a amizade nos DOIS lados e cancela convites pendentes entre os dois. Idempotente.
+- `espelharAmizades(env, saveId)` (function) — migração idempotente sem apagar nada: quem consta na lista de `saveId` passa a tê-lo na própria; cheios (20) e simulados são pulados. Devolve `{espelhados, pulados}`.
+
 ### `functions/api/_conviteLimite.js` (14/11/2026, §388)
 
 Dono único dos limites de convite (amizade e clã): recusa bloqueia o par por `INVITE_DECLINE_BLOCK_MS` = 7 dias (`invblk:f:<de>:<para>` na amizade, `invblk:g:<clã>:<para>` no clã; a resposta ao bloqueado é a do sucesso), teto diário por remetente no KV (`invday:<tipo>:<id>:<dia UTC>`: `FRIEND_INVITE_DAILY_CAP` = 60, `GUILD_INVITE_DAILY_CAP` = 40) e os tetos por hora `FRIEND_INVITE_HOURLY` (30/h) e `GUILD_INVITE_HOURLY` (20/h, reexportado como `GUILD_INVITE_LIMIT` em `guild.js`). Chamado por `friends`/`friendAccept`/`mailDelete` (`community.js`) e `guildInvite` (`guild.js`). **Régua:** `functions/api/convites.limitePorPar.qa4.test.js`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `marcarRecusa(kv, tipo, de, para, nowMs)` (function) — destinatário recusou: o par fica bloqueado por 7 dias (`INVITE_DECLINE_BLOCK_MS`). `parBloqueado(kv, tipo, de, para, nowMs)` (function) — o par está bloqueado por recusa recente (confere o prazo também).
+- `contarConviteDoDia(kv, tipo, de, nowMs)` (function) — conta 1 convite do remetente no dia UTC; `false` = teto diário atingido (60 amigos, 40 clã) e nada é contado.
+- `segundosAteAmanhaUtc(nowMs)` (const) — segundos até a virada UTC (mínimo 1), usados no `Retry-After`.
 
 ### `functions/api/gm-carta-teste.js`
 
@@ -901,19 +1562,69 @@ Página `/gm/carta`, casca do envio acima. Decisão: REGISTRO §244.
 
 Espelho no servidor da regra que paga a jornada do foco. Decisão: REGISTRO §247. **Régua:** `src/utils/focusJourney.parity.test.ts`.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `JOURNEY_KEYS` (const) — 6 chaves de jornada: bancada, relampago, quadrantes, brejo, elo, pena.
+- `JOURNEY_MODES` (const) — `p25` (25 min de foco, 6 baús) e `p50` (50 min, 10 baús).
+- `SPECIAL_CHANCE` (const) — 0,4; chance do baú especial.
+- `JOURNEY_ITEMS_DAILY_CAP`, `JOURNEY_ESSENCES_DAILY_CAP` (const) — tetos diários de itens (28) e essências (24) da jornada.
+- `JOURNEY_SESSION_ESSENCES_CAP`, `JOURNEY_SESSION_ITEMS_CAP` (const) — tetos por sessão: 8 essências; itens 6 (`p25`) ou 10 (`p50`).
+- `ESSENCE_BY_ELEMENTS` (const) — por nº de elementos do ambiente (1..4): chance da essência comum (0,10/0,15/0,20/0,25) e quantidade da especial (1/1/2/2).
+- `JOURNEY_COMPLETIONS_REWARDED` (const) — 4 conclusões de foco por dia pagam loot cheio.
+- `JOURNEY_EXTRA_COMPLETIONS` (const) — 3 focos extras por dia (depois dos 4) ainda dão um item simples (§302).
+- `JOURNEY_MAX_PAUSES`, `JOURNEY_MAX_PAUSED_MS` (const) — até 3 pausas e 30 min de pausa contados no foco (`focusElapsed`).
+- `ENV_ELEMENTS` (const) — elementos base sorteáveis por ambiente (forest, shore, cavern, garden, workshop, observatory).
+- `ESSENCE_SIZE_ODDS` (const) — `[0.6, 0.25, 0.1, 0.05]`; chance do tamanho da combinação da essência (espelho de `src/utils/focusJourney.ts`).
+- `essenceCombos(base)` (function) — lista de combinações de um elemento base (`[base]` + compostos de `ESSENCE_COMBOS`).
+- `pickEssence(env, rng)` (function) — sorteia a essência do ambiente (elemento base e tamanho da combinação) com o `rng` dado.
+- `ENV_MATERIALS` (const) — materiais de cada ambiente (espelho de `FOCUS_ENVIRONMENTS[].materials`).
+- `JOURNEY_FOODS` (const) — 8 emojis de comida (espelho de `FOOD_BY_CATEGORY`), usados no piso do baú.
+- `mulberry(seed)` (function) — PRNG determinístico mulberry32; devolve `() => [0,1)`.
+- `journeyChests(seed, mode)` (function) — gera a lista de baús `{k, at, type}` da sessão para o modo, determinística pela semente.
+- `focusElapsed(c, now)` (function) — ms de foco efetivo: `now − startAt` menos a pausa acumulada (limitada a `JOURNEY_MAX_PAUSED_MS`, inclui pausa em curso).
+- `journeyProgress(c, now)` (function) — fração 0..1 do foco cumprido (`focusElapsed / focusMin`).
+- `ESSENCE_SECOND_CHANCE` (const) — 0,6; chance de segunda essência no baú.
+- `chestLoot(seed, chest, keys, env, elems, extra)` (function) — loot determinístico de UM baú (materiais, essência, comida) conforme ambiente e nº de elementos.
+- `completionLoot(seed, nth, env)` (function) — loot da n-ésima conclusão do dia: a 1ª usa um baú comum; até a 4ª (`JOURNEY_COMPLETIONS_REWARDED`) loot cheio; depois, item simples.
+- `emptyLedger(day)` (function) — livro-caixa diário `{day, items:0, ess:0, done:0, claims:[]}`.
+- `floorLoot(seed, k)` (function) — PISO do baú (dono, 02/12/2026): baú nunca vem vazio; 1 comida determinística FORA dos tetos.
+- `capLoot(ledger, claimId, items, essRun)` (function) — aplica os tetos diários ao loot e registra o `claimId` (idempotente: repetido devolve `{granted: [], ledger}`); devolve o que foi concedido e o livro novo.
+
 ### `functions/api/_essenceCombos.js`
 
 Tabela gerada do catálogo: por elemento base, as essências de 2, 3 e 4 elementos que o baú do Foco pode dar (`_focusJourney.pickEssence`). **Régua:** `src/utils/focusEssencia.test.ts`.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `ESSENCE_COMBOS` (const) — GERADO do catálogo de `essenceCombos` do cliente: por elemento base, as essências de 2, 3 e 4 elementos; paridade em teste, atualizar junto do catálogo.
+
 ### `functions/api/_genFail.js`
 Allowlist (`sanitizeGenFail`), chave KV (`genFailKey`), união de registros e regra de alerta do protocolo de falha de geração; par de `gen-fail.js`. Funções puras, sem KV.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `GENFAIL_PREFIX` (const) — `genfail:`, prefixo da chave KV.
+- `GENFAIL_TTL` (const) — 30 dias (segundos).
+- `GENFAIL_WRITE_GAP_S` (const) — 540 s: mínimo entre escritas da mesma conta (cliente repete a cada 10 min).
+- `ALERT_FAILS` (const) — 3 falhas disparam alerta.
+- `ALERT_WAIT_MS` (const) — 1 h esperando dispara alerta.
+- `ALERT_ACCOUNTS` (const) — 3 contas distintas com o mesmo tipo no dia = provedor fora.
+- `MAX_BODY` (const) — 1024 bytes de corpo.
+- `TIPOS` (const) — tipos de falha aceitos: form-cap, lifetime-cap, paid-required, daily-limit, budget, auth, identity, offline, error.
+- `PLATAFORMAS` (const) — exe, android, pwa.
+- `mergeGenFail` (function) — une o relato novo ao anterior: `primeiraEm` não muda, `falhas` não desce.
+- `deveAlertarConta` (function) — merece push: falhas ≥ 3 ou 1 h de espera.
+- `genFailView` (function) — visão do painel: só o prefixo (8) da conta, forma, estágio, tipo, falhas, espera, versão e plataforma.
 
 ### `functions/api/gen-fail.js`
 Protocolo interno de falha de geração (06/12/2026, `docs/design/PROTOCOLO-FALHA-GERACAO.md`). `POST /api/gen-fail { id, forma, estagio, tipo, falhas, versaoApp, plataforma }` (dono do save, `authorizeSaveAccess`) grava `genfail:<id>:<forma>` (TTL 30 dias, 1 escrita/9 min/conta, allowlist em `_genFail.js`); `{ id, forma, ok: true }` apaga. `GET` (`ADMIN_EMAILS`) lista as contas esperando, mais antigas primeiro, para a página `/gm/falhas` (`functions/gm/falhas.js`). Alerta `alertAdmin` com 3+ falhas, 1 h esperando ou 3+ contas com o mesmo tipo. **Chamado por:** `src/utils/genFailReport.ts` (cristal, `App.tsx`). **Régua:** `gen-fail.test.js`, `genFailReport.test.ts`.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `onRequest` (function) — roteia por método: GET lista (admin), POST registra falha de geração; outro método = 405.
+
 ### `functions/api/focus-journey.js`
 
 Rota da jornada do foco: começar, pausar, retomar, receber e encerrar, com o relógio do servidor e o razão do dia por recibo; a 1ª conclusão do dia devolve a chave da masmorra e grava o dia no razão da semanal `focus-days` (`_missionEvents.js`, §309). Decisão: REGISTRO §247. **Régua:** `functions/api/focus-journey.test.js`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `onRequest` (function) — `GET`/`POST /api/focus-journey?id=`: dono autenticado (`authorizeSaveAccess`), rate limit 60/min, `VALID_ID`; GET devolve registro ativo e razão do dia; POST `action` = start|pause|resume|claim|end. O servidor é relógio e caixa (`fj:<id>`, `fjd:<id>:<dia>`), pagamento idempotente por recibo.
 
 ### `functions/api/_bossShards.js`
 **Dono de:** o espelho no servidor do Fragmento de Boss (03/11/2026, moeda nova do save, ainda sem uso; +1 por BOSS vencido no Elemental Fusion). **Exports:** `BOSS_SHARDS_MAX` (1 000 000) · `sanitizeBossShards(raw)` (inteiro 0..1 000 000, lixo = `undefined`). **Chamado por:** `save.js` (POST: só a FORMA; ausente/lixo apaga o campo; nunca recusa o save). **Régua:** `functions/api/bossShards.parity.test.js` (paridade com `src/utils/bossShards.ts`).
@@ -942,36 +1653,104 @@ Rota da jornada do foco: começar, pausar, retomar, receber e encerrar, com o re
 
 `enforceGlitchtamaUsadoEm(incoming, stored, nowMs)` e `sanitizeGlitchtamaUsadoEm`, ligados no POST de `save.js`: o instante do último uso do 🌀 é monotônico (voltar o timestamp ou apagar o save local não reabre o uso semanal) e mais de 1 dia à frente do servidor é recusado. Janela de 7 dias travada contra `src/utils/glitchtamaBuff.ts` em `glitchtama.parity.test.js`.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `GLITCHTAMA_JANELA_MS` (const) — 7 dias: janela do buff e cooldown do Glitchtama a partir de `glitchtamaUsadoEm` (timestamp monotônico; futuro > 1 dia do relógio do servidor é recusado).
+
 ### `functions/api/_funTickets.js` (09/11/2026 — REGISTRO §270)
 
 `enforceFunTickets(incoming, stored, nowMs)` e `sanitizeFunTickets`, ligados no POST de `save.js`: gasto só desce, lote novo só com posse viva ≤2 e um por gravação, `at` dentro de ±1 dia do servidor, posse ≤5, lote com 24 h sai. Paridade com `src/utils/funTickets.ts` em `funTickets.parity.test.js`.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `FUN_TICKET_BATCH` (const) — 3: tickets por lote.
+- `FUN_TICKET_MAX` (const) — 5: posse viva máxima.
+- `FUN_TICKET_BUY_AT_MOST` (const) — `FUN_TICKET_MAX` − `FUN_TICKET_BATCH` (2): só compra com posse ≤ 2.
+- `FUN_TICKET_TTL_MS` (const) — 24 h: validade do lote.
+- `FUN_TICKET_MAX_BATCHES` (const) — 4: lotes guardados.
+
 ### `functions/api/_usageRegistry.js` (09/11/2026 — docs/PLANO-METRICAS.md)
 
 Registros de nomes (telas, features, minigames) e faixas de tempo usados por `applyAggregate` em `metrics.js` para os eventos `time_spent`, `minigame_*`, `task_*`, `day_close` e `session_end`. Espelho de `src/utils/usageTime.ts` (paridade em `usageTime.test.ts`); só se acrescenta no fim.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `TIME_KINDS` (const) — tipos de item de tempo de uso: screen, feature, minigame.
+- `TIME_SCREENS` (const) — telas medidas (home, map, `area:*`, `page:settings`, `page:oracle`).
+- `TIME_FEATURES` (const) — features medidas (`mercado.*`, `forja.*`, `jogos.*`, `arena.*`, …).
+- `TIME_MINIGAMES` (const) — masmorra, dino, ppt, match3, barrage, eco, zip, selo, respiracao, bolhas-calmas, chama.
+- `TIME_REGISTRY` (const) — `[TIME_SCREENS, TIME_FEATURES, TIME_MINIGAMES]`, indexado por kind; só se acrescenta no fim (o índice gravado não muda de sentido).
+- `TIME_BAND_EDGES` (const) — limites das 12 faixas de segundos (5,10,20,30,60,120,180,300,600,1200,2400).
+- `TIME_BAND_MID` (const) — ponto médio de cada faixa, para estimar a soma de segundos.
 
 ### `functions/api/_feiraLoja.js`
 **Dono de:** a FEIRA DE VERDADE (`PLANO-FEIRA-CHEFE.md` §12, REGISTRO §279): oferta rara na volta da Missão, sorteada e GRAVADA pelo servidor por (conta, dia); vendedores em `FEIRA_LOJA_VENDEDORES`.
 **Exports:** `FEIRA_LOJA_PCT` (8), `FEIRA_LOJA_CATALOGO`, `FEIRA_LOJA_VENDEDORES`, `haFeiraDeVerdade`, `sortearFeiraLoja`, `abrirFeiraLoja`, `feiraLojaDoDia`, `validarCompraFeiraLoja`, `marcarCompraFeiraLoja`, `feiraHexOnServer`, `diaDoJogadorValido`, `precoComDesconto`, `descontoDoItem`, `possuidosDoSave`.
 **Chamado por:** `guild.js` (`guildFeiraLoja*`, `guildRaidHit.feiraLoja`), `save.js` (`action=hexFair`).
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `FEIRA_LOJA_PCT_BUFF` (const) — 4 pontos somados à chance da Feira pelo buff do clã (8% → 12%).
+- `DESCONTO_MIN`, `DESCONTO_MAX` (const) — desconto da oferta: 10% a 50%.
+- `ITENS_MIN`, `ITENS_MAX` (const) — itens por oferta: 4 a 6.
+- `FEIRA_LOJA_TTL` (const) — 3 dias (segundos) de vida da oferta no KV.
+- `feiraLojaKey`, `feiraLojaCompraKey` (function) — chaves KV `feiraLoja:<save>:<dia>` e `feiraLojaCompra:<save>:<dia>`.
+- `PRECO_MATERIAL`, `PRECO_POCAO` (const) — preços base por categoria: 15 e 60 Bits (decisão do dono, 10/11/2026).
+- `HONRA_EM_BITS` (const) — 10: 1 Honra = 10 Bits para equipamentos de Honra.
+- `FEIRA_LOJA_MATERIAIS` (const) — ids de material do jogo (espelho de `MATERIAL_IDS`).
+- `FEIRA_LOJA_PRATOS` (const) — pratos prontos [id, Bits do Restaurante, efeito de combate?] (espelho de `DISHES`).
+- `FEIRA_LOJA_HONRA` (const) — equipamentos de Honra [id, tipo, preço em Honra, ambiente] (espelho de `TOURNAMENT_ITEMS`).
+- `lerSave` (function) — lê e parseia o save do KV; `null` se ausente, inválido ou erro.
+- `comprados` (function) — ids já comprados hoje na Feira (lista de strings).
+
 ### `functions/api/_bitsPacks.js` (14/11/2026, §373)
 
 **Dono de:** os PACOTES DE BITS pagos em Créditos (`BITS_PACKS`, `BITS_PACK_DAILY_CAP` = 1.000/dia do jogador, §386; sem âncora de fuso, UTC) e `buyBitsPack(env, saveId, pack, opId, { admin })`, chamado por `POST /api/entitlements?action=buy-bits { id, pack, opId }` (`entitlements.js`). Decide os Bits do pacote (ignora números do cliente), confere o teto (`ent.bitsBuy = { day, bits }`), debita e marca o pedido (`ent.bitsBuyOps`, últimos 20) numa escrita só do `ent:`; idempotente por `opId` (`replay: true`); trava D1 `entlock:<saveId>` em `order_claims` (a mesma de todo escritor de `ent:`, §381; era `bitslock:`) contra trocas simultâneas (`409 busy`); o `release` só apaga a PRÓPRIA posse (`claimed_at`/`expires_at`, Antislop P6, §378: worker lento não solta a trava do seguinte). Recusas: `bad-op`/`unknown-pack` 400, `insufficient` 402, `daily-cap` 409 (com `leftToday`). O GET de `entitlements.js` devolve `bitsPackLeft` só quando a conta já trocou hoje. `spend` com `reason:'exchange-bits'` (cliente antigo) responde 410 `exchange-moved` sem debitar. **Régua:** `bitsPacks.test.js`, `bitsPacks.trava.antislop.test.js`, `bitsPacks.parity.test.js` (paridade com `src/utils/currencies.ts`).
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `OPS_MAX` (const) — 20: pedidos atendidos guardados para idempotência (15 compras cabem em 24 h; travado em teste).
+- `isoDayUtc` (function) — dia UTC YYYY-MM-DD de um instante.
+- `bitsPackById` (function) — acha o pacote em `BITS_PACKS` pelo id.
+- `BITS_TZ_LOCK_MS` (const) — 24 h: prazo em que a âncora de fuso da conta não troca (igual ao `SPAR_TZ_LOCK_MS` do Treino).
+- `ancoraDaCompra` (function) — âncora de dia que vale para uma compra e se deve ser gravada: sem âncora usa a do pedido (ou prende UTC); sem fuso no pedido usa a gravada; fuso novo só troca após o lock.
+- `ancoraDeLeitura` (function) — âncora para LER sem gravar: a gravada, senão a do pedido validada, senão UTC.
+- `bitsDayResetAt` (function) — instante exato (ms) do dia seguinte do jogador, quando o teto reabre (busca binária ≤ 27 h).
+- `bitsBoughtToday` (function) — Bits comprados no dia do jogador; registro antigo (só `day` UTC) compara por texto.
+- `bitsPackLeftToday` (function) — `BITS_PACK_DAILY_CAP` menos o já comprado hoje, mínimo 0.
 
 ### `functions/api/_bitsOrcamento.js` (15/11/2026, §387 emenda)
 
 **Dono de:** o ORÇAMENTO DE CRESCIMENTO DE BITS do save, em MODO OBSERVAÇÃO (`BITS_ORCAMENTO_MODO = 'observar'`: mede e registra, nunca altera o save; `'cortar'` previsto sem código). Token bucket no METADATA da chave do save (`ob` folga, `ot` instante, `g` saldo gravado): `BITS_ORCAMENTO_POR_DIA` = 1.500, `BITS_ORCAMENTO_DIAS` = 15 (`BITS_ORCAMENTO_TETO` = 22.500); conta sem estado começa cheia; queda nunca conta. **Exports:** `avaliarOrcamentoDeBits` (puro: `{ dentro, excedente, orcamentoNovo }`), `medirOrcamentoDeBits` (lê créditos do servidor — `ent.bitsBuy`, cartas resgatadas por `bitsResgatadosDesde` de `_mensageiro.js`, presentes de `gnote:` — e o admin só quando já há excedente), `registrarObservacao` (KV `bitsobs:<dia do jogador>:<8 do saveId>`, TTL `BITS_OBS_TTL_S` = 45 dias, uma por conta por dia com o maior excedente; o registro vai também no metadata da chave), `lerOrcamento`, `saldoGravado`, `metaDoOrcamentoGravada`, `metaDoSaldo`. **Chamado por:** `save.js` (POST, antes do `put`; falha da medida ou do registro = `console.warn`, o save segue; `hexForge`/`hexRename`/`hexFair` e a renovação do GET preservam `ob`/`ot`/`g`). **Ler os registros:** `npx wrangler kv key list --binding SOULMON_SAVES --remote --prefix "bitsobs:"`. **Régua:** `functions/api/_bitsOrcamento.test.js`, `functions/api/save.bitsOrcamento.test.js`.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `CREDITO_FOLGA_MS` (const) — 1 dia: início da janela de créditos do servidor fica 1 dia antes da última folga gravada.
+- `BITS_OBS_PREFIXO` (const) — `bitsobs:`, prefixo dos registros de observação (TTL 45 dias, `BITS_OBS_TTL_S`).
+- `creditosDoServidorDesde(env, saveId, desdeMs)` (function) — soma o que o servidor creditou à conta desde `desdeMs` (cartas `mail:`, presentes `gnote:` etc.); falha de leitura propaga.
+
 ### `functions/api/_hexRename.js` (11/11/2026, §287)
 
 **Dono de:** `renameOnServer` e `HEX_RENAME_COST` (200). Ação `POST /api/save?id=&action=hexRename { kind: 'pet'|'especial', nome, baseRevision? }` (`save.js`): valida o nome (`nomeEspecialValido` + `sanitizarNomeDeGuilda`), debita Bits ganhos e grava `soulmonMeta.petName` ou `especialNome`/`especialNomeAt` numa escrita (revisão +1); 400 nome recusado, 402 saldo, 409 revisão. Régua: `save.hexRename.test.js`, `hexsmithRename.parity.test.js`. `ESPECIAL_NOME_COOLDOWN_MS` = 0 (o limite é o preço).
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `HEX_RENAME_KINDS` (const) — tipos renomeáveis: `pet`, `especial`.
+- `HEX_PET_RENAME_DIAMONDS` (const) — 30 Diamantes por troca do nome do Soulmon da 2ª em diante (1ª grátis; restaurar é grátis); debitado por `save.js`.
+
 ### `functions/api/_companheiroInvocado.js` (16/11/2026, REGISTRO §449/§460)
 
 **Dono de:** o ESPELHO no servidor de `src/utils/companheiroInvocado.ts`: quem invoca é decidido pelo SAVE que o servidor lê (cache `soulmonEvocacao` + sorteio `soulmonCompanheiro`) ou pela tabela dos simulados, nunca pelo cliente. **Exports:** `COMPANHEIRO_INVOCADO` (flag igual à do app), `CRIATURAS_COMPANHEIRO` (as 32), `simuladoEvocador(elemento, linha)`, `companheiroDoLado(state, saveId?, ligado?)` → `{ invoca: true, companheiro? }` ou `null` (flag desligada = `null` e nenhum campo novo na ficha). **Regra da Coroa:** `_hexsmith.js › hexCrownEquipped(state.hexsmith)` (save já saneado) ⇒ `null`: Coroa equipada, o companheiro descansa; desequipar volta. Chamado por `_duelLoad.js` (duelo, treino, torneio). **Régua:** `companheiroInvocado.parity.test.js`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `ARQUETIPOS_EVOCACAO` (const) — ids dos arquétipos de evocação (invocador, senhor_das_feras, xama_totemico, necromante, demonologista, verdejante, senhor_dos_mortos_vis, bokor, ...).
+- `NOMES_ARQUETIPO_EVOCACAO` (const) — nome PT/EN normalizado → id do arquétipo (espelho do cliente).
+- `tituloEEvocador` (function) — o título de classe do estágio é de arquétipo de evocação? `origem:'generico'` não; com `id` confere a lista, senão compara o nome normalizado.
 ### `functions/api/_combateAux.js` (16/11/2026)
 **Dono de:** os auxiliares do espelho de combate extraídos de `_combate.js` para ele ficar abaixo de 500 linhas: `SPECIAL_BUDGET_HITS`, escudo (`SHIELD_ABSORB`, `shieldAbsorbPoints`), torcida (`CHEER`, `cheerEvents`, `cleanCheerScale`, `cleanStartEnergy`, `cleanDotResist`) e companheiro (`COMPANHEIRO_*`, `especialInvoca`, `planoInvocacao`). `_combate.js` os reexporta: nada muda para quem importa. Paridade travada por `combate.parity.test.js`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `SHIELD_DIRECT_SPECIAL_ABSORB`, `SHIELD_DOT_TICK_ABSORB` (const) — absorção do escudo por especial direto e por tick de DoT: 0,5 cada.
+- `SHIELD_ABSORB` (const) — {basic:1, direct:0,5, tick:0,5}, congelado.
+- `CHEER_SCALE_MAX` (const) — 1,15: teto da escala de torcida.
+- `START_ENERGY_MAX` (const) — 9: teto de energia inicial.
+- `DOT_RESIST_MAX` (const) — 0,18: teto de resistência a DoT.
+- `COMPANHEIRO_TURNOS` (const) — 3 turnos do companheiro invocado.
+- `COMPANHEIRO_EFEITO_FATOR` (const) — 0,8: fator do efeito do especial no companheiro.
+- `COMPANHEIRO_ATAQUE_FATOR` (const) — 0,25: fator do ataque do companheiro.
 
 ### `functions/api/_duelInvites.js` (16/11/2026, REGISTRO §458)
 **Dono de:** o convite de Duelo no servidor: `sanitizeDuelInvites` e `enforceDuelInvites` (o gasto só desce; recarga só pela troca com intervalo mínimo `DUEL_INVITE_MIN_GAP_MS`), com `DUEL_INVITE_MAX` e `DUEL_INVITE_INITIAL`. Espelho de `src/utils/duelInvites.ts`; paridade em `duelInvites.parity.test.js`.
@@ -983,6 +1762,11 @@ Registros de nomes (telas, features, minigames) e faixas de tempo usados por `ap
 - `cartasGlobaisAtivas(now = Date.now())` — filtra `ativa === true` e `desde <= now < ate`; devolve cada `carta` com `mid = global:<id>` e `kind = 'global'`.
 **Entrega:** `_mensageiro.js` (`readMail`) a chama na leitura da caixa e põe a carta uma vez na fila `mail:<saveId>`; o `mid` entra em `done` quando a carta é apagada ou expira. Retirar = deixar `ate` no passado (quem já recebeu a mantém até expirar).
 **Chamado por:** `_mensageiro.js`. **Régua:** `functions/api/cartas.test.js`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `PRAZO_PRESENTE_MS` (const) — 7 dias; prazo de resgate da carta de presente.
+- `presenteDe(mid)` (function) — campanha global ativa com Créditos desta carta (`global:<id>`), ou `null`.
+- `campanhaBetaDe(mid)` (function) — campanha ativa de beta tester desta carta, ou `null`.
 
 ### `functions/api/_betaTester.js` (29/11/2026, carta de pré-lançamento)
 **Dono de:** os ids dos cosméticos de beta tester (skin de widget `beta_tester`, moldura `beta-tester-moldura`) e a elegibilidade: conta usada antes de 01/12/2026 00:00 BRT, provada só por dado gravado pelo servidor (metadata `f`/`t` do save, `createdAt`/`lastLoginAt` do perfil) ou pela própria leitura autenticada antes do corte.
@@ -1003,23 +1787,57 @@ Registros de nomes (telas, features, minigames) e faixas de tempo usados por `ap
 ### `functions/api/_areaIntros.js` (29/11/2026)
 Forma segura de `areaIntrosSeen` no `save.js`: só os 7 ids de área, sem repetir. Espelho de `src/utils/areaIntro.ts` (paridade em `save.areaIntros.test.js`).
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `AREA_IDS` (const) — mercado, jogos, arena, exploracao, forja, laboratorio, hall.
+- `sanitizeAreaIntrosSeen(raw)` (function) — filtra a lista de áreas já introduzidas para ids de `AREA_IDS`.
+
 ### `functions/api/_coachSeen.js` (25/11/2026)
 
 **Dono de:** a forma segura do `coachSeen` do save (tutoriais de apontar já vistos): chaves `[a-z0-9:_-]{1,60}` sem repetir, teto 50. Chamado por `save.js`. **Régua:** `functions/api/save.coachSeen.test.js`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `COACH_SEEN_MAX` (const) — 50 entradas. `sanitizeCoachSeen(raw)` (function) — espelho de `sanitizeCoachSeen` do app: lista de chaves `[a-z0-9:_-]{1,60}` sem repetição, até 50.
 
 ### `functions/api/_earlyAccess.js`
 
 **Dono de:** a regra autoritativa dos prêmios do early access: conta dias (Brasília) no POST do save, concede, descarta posse forjada.
 **Chamado por:** `save.js`, `_widgetFrames.js`. **Régua:** `functions/api/earlyAccess.test.js`, `functions/api/save.earlyAccess.test.js`.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `EA_INICIO_MS`, `EA_FIM_MS` (const) — janela do Early Access: 01/12/2026 03:00 UTC a 01/01/2027 03:00 UTC (dezembro em Brasília).
+- `EA_ATRASO_DIAS` (const) — 3; atraso máximo aceito para dia novo sincronizado depois.
+- `EA_MARCOS` (const) — prêmios por dias ativos: 3 `ea-fundo`, 7 `ea-moldura`, 14 `ea_dezembro` (widgetFramesOwned), 21 `furn-ea-farol`.
+- `EA_PREMIOS` (const) — ids dos prêmios (`EA_MARCOS.map(premio)`).
+- `diaBrasilia(ms)` (const) — dia ISO em Brasília (UTC−3).
+- `enforceEarlyAccess(state, gravado, agora)` (function) — muta o `state` a gravar: soma dias ativos válidos aos gravados, ignora `eaDias`/`eaPremios` do cliente, concede/retira prêmios e devolve `info` (`null` antes do evento sem nada gravado).
+
 ### `functions/api/_natal.js`
 
 **Dono de:** a regra autoritativa do evento de Natal (15/12/2026 a 05/01/2027, Brasília, relógio do servidor): janela, 4 prêmios, descarte de posse forjada no POST do save. Roda depois de `enforceEarlyAccess` (une `eaDias` a `natalDias`). Presentes vêm do contador `natal` em `gsent:<saveId>` (`_amigos.js` › `marcarPresenteDeHoje`/`presentesDeNatal`).
 **Chamado por:** `save.js`, `community.js` (`natalAtivo` na ação `gift`). **Régua:** `functions/api/natal.test.js`.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `natalConcede(dayKey)` (const) — dia em que o save ainda concede o que foi cumprido no evento (janela + 7 dias, até 12/01/2027).
+- `diasJogadosEmDezembro(dias)` (const) — nº de dias distintos de dezembro na lista.
+- `fundoNatalLiberado(dias)` (const) — `true` com ≥10 dias jogados em dezembro.
+- `NATAL_MARCOS` (const) — marcos do evento: `natal-fundo` (10 dias), `natal-moldura` (19–25/12), `furn-natal-caixa` (10 presentes), `furn-natal-caixas` (25), `furn-natal-guirlanda` (3 convidados), `furn-natal-arvore` e `furn-natal-pisca` (assinante), `natal-fundo-neve` (assinante/árvore + fundo).
+- `assinaturaNoNatal(env, saveId, gravado, state, agora, betaFull)` (async function) — vê a assinatura para o Natal premium: `{membro, estornado}` (`membro` concede, `estornado` retira).
+- `natalEstornado(ent)` (function) — `true` se um período estornado cruza o evento e nenhuma assinatura sem estorno o cobre.
+- `NATAL_PREMIOS` (const) — ids dos prêmios (`NATAL_MARCOS.map(premio)`).
+- `enforceNatal(state, gravado, agora, contados, flags, convidadosContados)` (function) — aplica a regra do Natal ao `state` a gravar (muta): concede/retira prêmios por marco; devolve `info` (ou `null` fora da janela sem prêmio).
+
 ### `functions/api/_natalConvite.js`
 
 **Convite de amigo do Natal (§P3-NATAL-CONVITE, 02/12/2026).** Dono único do convite: `codigoDe` (8 caracteres sem 0/O/1/I/L, derivado do save), `convitePainel` (meu código e andamento; grava o índice `nconv:code:<código>`), `usarConvite` (o convidado usa o código, 1 vez por conta, só na janela; recusa a si mesmo, ciclo A↔B, simulado, admin, mesmo IP do convidador e convidador com 6 abertos), `avaliarConvidado` (chamada a cada POST de save do convidado: com 3 dias de `eaDias` desde o uso paga a carta de 100 Bits e 2 Faíscas, mid `natal-convite:<hash>`, e conta 1 válido ao convidador; convidado na mesma rede de outro válido não conta), `convidadosDeNatal` (lido no save de quem convida; 3 = `furn-natal-guirlanda` em `_natal.js`) e `apagarConviteDe` (exclusão de conta). Registros por hash do save: `nconv:in:<hash>`, `nconv:out:<hash>` (120 dias). Rotas em `community.js`: `natalConvite` (GET) e `natalConviteUsar` (POST). A carta usa o campo novo `sparks` (até 5) de `_mensageiro.js`. Régua: `natalConvite.test.js`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `CONVITE_META` (const) — 3: meta do convite natalino.
+- `CONVITE_DIAS` (const) — 3: dias de validade.
+- `CONVITE_MAX_ABERTOS` (const) — 6: convites abertos por conta.
+- `CONVITE_BITS` (const) — 100: Bits do prêmio.
+- `CONVITE_FAISCAS` (const) — 2: Faíscas do prêmio.
+- `hashDe` (function) — hash de 16 hex do save (`natal-convite:<saveId>`), chave sem o id em claro.
+- `normalizarCodigo` (function) — código em maiúsculas só com A-Z0-9; vazio se não for string.
 
 ### `functions/api/_indicacao.js`
 
@@ -1036,8 +1854,14 @@ Forma segura de `areaIntrosSeen` no `save.js`: só os 7 ids de área, sem repeti
 curl -H "Authorization: Bearer $ENTITLEMENTS_ADMIN_KEY" "https://soulmon.mateus-sprnd.workers.dev/api/entitlements?action=survey-export"
 ```
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `SURVEY_VERSION` (const) — 1. `SURVEY_PREFIX` (const) — `survey:`. `SURVEY_TTL_SECONDS` (const) — 1 ano de retenção. `SURVEY_TEXT_MAX` (const) — 500 caracteres do texto livre.
+
 ### `functions/api/_conquistaCreditos.js` (06/12/2026, S45)
 CRÉDITOS POR CONQUISTA, a única porta que concede Créditos de graça por jogar. `claimConquistaCreditos(env, saveId, key)` lê o `defeatedElements` do SAVE GRAVADO (nunca o corpo do pedido), confere o degrau do Drive aberto (`driveDegrausAbertos`) e chama `grantConquista` (em `_entitlements.js`: sob a trava do `ent`, idempotente por chave em `ent.conquistas = [{k,n,at}]`, teto vitalício `CONQUISTA_CREDITOS_TETO` = 25, conta apagada não recebe, fora de `orderDetails`, então reembolso e Play Billing nunca a enxergam). Tabela: `drive-1` (20 simples) = 10, `drive-2` (190 duplos) = 15; `drive-3` e `drive-4` pagam cosmético (outro PR). Rota: `POST /api/entitlements?action=claim-conquista {id, key}` (admin recusado). Teste: `conquistaCreditos.test.js`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `DRIVE_DEGRAUS` (const) — degraus do Drive: 1 (`drive-1`, 10 Créditos), 2 (`drive-2`, 15), 3 e 4 (0, pagam cosmético em outro PR).
 
 ### `functions/api/_driveElements.js` (06/12/2026, S45)
 Ids dos elementos do Drive por degrau (`DRIVE_BASE` 20, `DRIVE_DUPLOS` 190, `DRIVE_TRIPLOS` 44, `DRIVE_QUADRUPLOS` 19), espelho gerado de `elementDex.ts`/`elementosCurados.ts`; paridade em `driveElements.parity.test.js`.
@@ -1046,11 +1870,22 @@ Ids dos elementos do Drive por degrau (`DRIVE_BASE` 20, `DRIVE_DUPLOS` 190, `DRI
 
 **Dono de:** a higienização no servidor de `GameState.agenda`, espelho de `src/utils/agendaSave.ts` (teste de paridade).
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `AGENDA_MAX_ITEMS` (const) — 100 itens na agenda.
+- `AGENDA_MAX_SKIPS` (const) — 200 pulos.
+- `AGENDA_MAX_NAME` (const) — 80 caracteres de nome.
+- `AGENDA_MAX_DONE` (const) — 200 conclusões.
+- `AGENDA_CATEGORIES` (const) — espelho de `LIFE_AREAS`: sono, corpo, mente, foco, aprendizado, relacoes, casa, financas, proposito, criatividade.
+- `normalizeAgenda` (function) — forma segura da agenda do dia (espelho de `normalizeAgenda` do cliente; dado sensível): descarta itens inválidos e duplicados e aplica os tetos acima.
+
 ### `functions/api/_habitValores.js`
 **Dono de:** o espelho no servidor de `sanitizeValores` (`src/utils/habitRhythm.ts`, SPEC-v5 §3b). `save.js` passa `habitRhythms` por `clampHabitValores(rhythms, nowMs)`: só `valores` de cada ritmo na forma (chave `toDateString` real e não futura, inteiro 0..`VALOR_MAX`, as últimas `VALORES_MAX`); nunca recusa o save. Paridade em `habitValores.parity.test.js`.
 
 ### `functions/api/_cuidado.js` (08/12/2026, D-101)
 Espelho de `sanitizeCuidado` (`src/utils/cuidado.ts`) aplicado ao campo `cuidado` em `save.js`; só a forma, nunca recusa o save. O servidor não guarda nada de cuidado. Paridade: `cuidado.parity.test.js`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `CUIDADO_KINDS` (const) — tipos de cuidado aceitos: amigo, familia, profissional, bemhoje.
 
 ### `functions/api/_diaAtipico.js`
 **Dono de:** o espelho no servidor de `src/utils/diaAtipico.ts` (SPEC-v5 §4.4). `save.js` passa `state.diaAtipico` por `clampDiaAtipico(raw, nowMs)`: só a forma e os limites; nunca recusa o save. Exports: `DIA_ATIPICO_MAX`, `DIA_ATIPICO_POR_SEMANA`, `semanaDe`, `clampDiaAtipico`.
@@ -1106,3 +1941,9 @@ Espelho de `sanitizeCuidado` (`src/utils/cuidado.ts`) aplicado ao campo `cuidado
 
 ### `functions/api/_fundador.js`
 Espelho de `src/utils/fundador.ts` (paridade em `fundador.parity.test.js`): `fundadorPremios` é união, `fundadorDias` nunca diminui, `fundadorUltimoDia` nunca recua; cosmético puro. Exports na lista acima.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `FUNDADOR_PREMIOS` (const) — os 4 prêmios do Conjunto Fundador: founder-fundo, founder-moldura, founder-retrato, furn-cristal-fundador.
+- `FUNDADOR_DIAS_MAX` (const) — 100000: teto de `fundadorDias`.
+- `enforceFundador` (function) — aplica ao state a regra monotônica contra o gravado: prêmios em união, dias nunca diminuem, último dia nunca recua; sem campo em nenhum lado devolve o save intacto.
+- `grantFundadorOnServer` (function) — concedente de dev (só o dono, `save.js` › `fundadorGrant`): dá os 4 prêmios e a posse; idempotente (`already`).
