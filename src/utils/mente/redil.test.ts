@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { mulberry32 } from '../oracle/base';
-import { redilForLevel, playTurn, wildStep, neighbors, isBorder, canBlock, redilBits, distToBorder, redilBotMove, REDIL_MAX_BITS, REDIL_COLS, REDIL_ROWS, type RedilBoard, type RedilCell } from './redil';
+import { botWins, redilForLevel, playTurn, wildStep, neighbors, isBorder, canBlock, redilBits, distToBorder, redilBotMove, REDIL_MAX_BITS, REDIL_COLS, REDIL_ROWS, type RedilBoard, type RedilCell } from './redil';
 
 const vazio = (w = 5, h = 5, over: Record<number, RedilCell> = {}): RedilBoard => {
   const cells = Array<RedilCell>(w * h).fill('active');
@@ -115,6 +115,12 @@ describe('Redil — regras puras', () => {
   it('espalhamento cresce com o nível: no 1 os buracos ficam a até 3 passos do selvagem; do 5 em diante alguns caem mais longe', () => {
     const longe = (lv: number) => { let t = 0; for (let sd = 1; sd <= 40; sd++) { const b = redilForLevel(lv, mulberry32(sd)); b.cells.forEach((c, i) => { if (c === 'hole' && Math.hypot((i % 9) - 4, Math.floor(i / 9) - 4) > 3.5) t++; }); } return t; };
     expect(longe(6)).toBeGreaterThan(longe(1));
+  });
+  it('D-108b: todo campo, inclusive do nível 6 em diante, é vencível pelo bot guloso (alguma semente do selvagem o prende)', () => {
+    for (const lv of [6, 9, 12]) for (let sd = 1; sd <= 8; sd++) {
+      const b = redilForLevel(lv, mulberry32(sd * 17 + lv));
+      expect(Array.from({ length: 40 }, (_, k) => k).some(k => botWins(b, mulberry32(k + 1)))).toBe(true);
+    }
   });
   it('superativa: o selvagem pisa nela, o jogador não a bloqueia; buraco nunca é borda nem entrada', () => {
     const b = vazio(5, 5, { 11: 'super', 13: 'hole' });
