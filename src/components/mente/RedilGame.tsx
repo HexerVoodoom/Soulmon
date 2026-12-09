@@ -10,19 +10,20 @@ import { pickEnemy, type EnemyStage } from '../../utils/enemyRoster';
 import { rosterSpriteOf } from '../../utils/novosSoulmon';
 import { Z_ABOVE_BACK } from '../../utils/modalLayer';
 import { canBlock, isBorder, playTurn, redilBits, redilForLevel, REDIL_BITS_PER_CAPTURE, REDIL_MAX_BITS, type RedilBoard, type RedilCell, type RedilStatus } from '../../utils/mente/redil';
+import { huntTileArt, type HuntTile } from './huntTileArt';
 
 /**
  * HUNT (ex-Redil; id interno `redil`) — cerque o Soulmon selvagem antes que ele alcance a borda. A regra é de `utils/mente/redil.ts`; aqui só tela.
  * Uma sessão = capturas em sequência (cada uma abre um campo mais difícil); a sessão acaba quando um selvagem escapa.
  * Os Bits (2 por captura, máx. 20) são pagos UMA vez, no fim. Nasce MUDO (R-NOVA). Perder só encerra a sessão.
  */
-/** D-66 (dono, 07/12): hexágonos chapados direto na tela, sem caixa. Livre = verde-turquesa chapado; bloqueio do jogador (ativado) = brilho
- *  interno mais claro e forte; obstáculo e água (desativados) = cinza-esverdeado apagado; borda de saída = contorno amarelo.
- *  `off` medido contra o fundo (minigame-zip-bg sob o véu .6): 3,8:1 na mediana, 3,3:1 no percentil 90 de luminância (alvo 3:1). */
+/** Placeholders em SVG até a arte chegar (`huntTileArt.ts`). Revisão 09/12: o brilho é do SUPERATIVO; o livre é "vivo" (verde-turquesa
+ *  chapado), o inativo/bloqueado é escuro, o buraco é um vazio com borda rachada; o bloqueio do jogador leva um cabo de cobre. */
 const HEX = '0,50 25,0 75,0 100,50 75,100 25,100';
-const FILL = { open: '#2BA889', on: '#8FF5D6', off: '#64807A' } as const;
+const FILL = { active: '#2BA889', inactive: '#33403D', hole: '#040B0A', super: '#8FF5D6' } as const;
+const COPPER = '#D08A4E';
 const NAME: Record<RedilCell, [string, string]> = {
-  grass: ['livre', 'open'], water: ['água', 'water'], tree: ['tronco', 'trunk'], rock: ['pedra', 'rock'], fence: ['cerca', 'fence'],
+  active: ['livre', 'open'], inactive: ['inativa', 'inactive'], super: ['superativa, não bloqueável', 'super, cannot be blocked'], hole: ['buraco', 'hole'],
 };
 const PAD = 6; // respiro em volta da malha
 const HUD_H = 200; // cabeçalho + status + rodapé (medido em 360x800)
@@ -55,12 +56,13 @@ export function RedilGame({ language, demoCharacterId, onEarnPoints, onExit }: E
   }, [stage, level, demoCharacterId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const { w, h } = board;
+  const [doneBlocks, setDoneBlocks] = useState(0); // bloqueios dos campos já fechados (H9: o resultado soma a sessão toda)
   // Hexágono de topo plano chapado: largura cw, altura tf.
   const vp = useViewport();
   // cabe na largura E na altura úteis (320x568 inclusive); abaixo do mínimo a malha rola dentro do painel
   const cw = Math.max(MIN_CW, Math.floor(Math.min((Math.min(vp.W, 420) - 16 - 2 * PAD) / (0.75 * w + 0.25), (vp.H - HUD_H - 2 * PAD) / (0.64 * (h + 0.5)))));
   const tf = Math.round(cw * 0.64);
-  const wildSize = Math.round(cw * 3.0); // o sprite tem margem transparente; centrado no hexágono
+  const wildSize = Math.round(cw * 1.6); // H8: ~1,6x a casa (era 3x e cobria as vizinhas); o sprite tem margem transparente; centrado no hexágono
   const bw = Math.round(cw * (0.75 * (w - 1) + 1));
   const bh = tf * h + Math.round(tf / 2);
   const pos = (i: number) => { const c = i % w; return { left: Math.round(c * 0.75 * cw), top: Math.floor(i / w) * tf + (c % 2 ? Math.round(tf / 2) : 0) }; };
@@ -87,10 +89,10 @@ export function RedilGame({ language, demoCharacterId, onEarnPoints, onExit }: E
     setBoard(r.board);
     setStatus(r.status);
   };
-  const next = () => { const l = level + 1; setLevel(l); setCaptures(c => c + 1); setBoard(redilForLevel(l, Math.random)); setStatus('playing'); setRound(r => r + 1); };
+  const next = () => { const l = level + 1; setDoneBlocks(n => n + board.blocks.length); setLevel(l); setCaptures(c => c + 1); setBoard(redilForLevel(l, Math.random)); setStatus('playing'); setRound(r => r + 1); };
   const toResult = () => setShowResult(true);
   // D-69: "Jogar de novo" do pop-up de fuga reinicia direto; as capturas já foram pagas ao entrar em `over`.
-  const again = () => { paid.current = false; setShowResult(false); setLevel(1); setCaptures(0); setEarned(0); setBoard(redilForLevel(1, Math.random)); setStatus('playing'); setStarted(false); setRound(r => r + 1); };
+  const again = () => { paid.current = false; setShowResult(false); setLevel(1); setCaptures(0); setDoneBlocks(0); setEarned(0); setBoard(redilForLevel(1, Math.random)); setStatus('playing'); setStarted(false); setRound(r => r + 1); };
 
   const title = 'Hunt'; // D-65: mesmo nome nas duas línguas (pedido do dono)
   const label = (i: number): string => {
@@ -114,8 +116,12 @@ export function RedilGame({ language, demoCharacterId, onEarnPoints, onExit }: E
                 : 'Tap an open cell to place ONE block. After each block the wild Soulmon moves one cell toward the nearest edge.'}
             </span>
             <span style={{ display: 'block', marginTop: 6 }}>
-              {isPt ? 'Cerque-o, sem caminho até a borda, e ele fica preso. As casas escuras (água, tronco, pedra e cerca) já bloqueiam.'
-                : 'Seal every path to the edge and it is caught. Dark cells (water, trunks, rocks and fences) already block.'}
+              {isPt ? 'Cerque-o: se não sobrar NENHUM caminho até a borda dourada, ele está preso, mesmo que ainda tenha casas livres ao redor. Se ele pisar na borda, foge.'
+                : 'Seal him in: if NO path to the gold edge is left, he is caught, even with open cells around him. If he steps on the edge, he escapes.'}
+            </span>
+            <span style={{ display: 'block', marginTop: 6 }}>
+              {isPt ? 'Casa viva e lisa: livre, você pode bloquear. Casa brilhante: superativa, ele pisa nela e você NÃO bloqueia. Casa escura: inativa. Buraco: vazio, ninguém pisa. Bloqueio seu: casa escura com um cabo de cobre.'
+                : 'Flat vivid cell: open, you can block it. Glowing cell: super, he can step on it and you can NOT block it. Dark cell: inactive. Hole: empty, no one steps on it. Your block: a dark cell with a copper cable.'}
             </span>
             <span style={{ display: 'block', marginTop: 6 }}>
               {isPt ? `Cada captura paga ${REDIL_BITS_PER_CAPTURE} Bits, até ${REDIL_MAX_BITS} por sessão.` : `Each capture pays ${REDIL_BITS_PER_CAPTURE} Bits, up to ${REDIL_MAX_BITS} per session.`}
@@ -142,16 +148,28 @@ export function RedilGame({ language, demoCharacterId, onEarnPoints, onExit }: E
           const p = pos(i);
           const open = status === 'playing' && canBlock(board, i);
           const blocked = board.blocks.includes(i);
-          const exit = isBorder(w, h, i) && k === 'grass' && i !== board.wild && !blocked; // saída = borda de grama livre
+          const exit = isBorder(w, h, i) && (k === 'active' || k === 'super') && i !== board.wild && !blocked; // saída = borda passável
+          const art = (t: HuntTile) => huntTileArt(t);
+          const base: HuntTile = blocked || k === 'inactive' ? 'inativo' : k === 'active' ? 'ativo' : k === 'super' ? 'superativo' : 'faltante';
           return (
-            <button key={i} type="button" data-redil-cell={i} data-redil-open={open ? '' : undefined} data-redil-blocked={blocked ? '' : undefined} aria-label={label(i)} disabled={!open} onClick={() => press(i)}
+            <button key={i} type="button" data-redil-cell={i} data-redil-kind={k} data-redil-open={open ? '' : undefined} data-redil-blocked={blocked ? '' : undefined} aria-label={label(i)} disabled={!open} onClick={() => press(i)}
               style={{ position: 'absolute', left: p.left, top: p.top, width: cw, height: tf, padding: 0, border: 0, background: 'none', cursor: open ? 'pointer' : 'default', touchAction: 'manipulation', overflow: 'visible', clipPath: 'none' }}>
-              <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', overflow: 'visible', pointerEvents: 'none' }}>
-                <polygon points={HEX} transform="translate(4 4) scale(.92)" fill={blocked ? FILL.on : k === 'grass' ? FILL.open : FILL.off}
-                  stroke={exit ? 'rgba(255,205,90,1)' : 'none'} strokeWidth={exit ? 3 : 0} strokeLinejoin="round" vectorEffect="non-scaling-stroke"
-                  style={blocked ? { filter: 'drop-shadow(0 0 6px rgba(160,255,225,.9))' } : undefined} />
-                {blocked && <polygon points={HEX} transform="translate(22 22) scale(.56)" fill="#E9FFF8" opacity={.75} />}
-              </svg>
+              {art(base) ? (
+                <>
+                  <img src={art(base)} alt="" draggable={false} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none' }} />
+                  {blocked && art('bloqueio') && <img src={art('bloqueio')} alt="" draggable={false} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none' }} />}
+                  {exit && art('saida') && <img src={art('saida')} alt="" draggable={false} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none' }} />}
+                </>
+              ) : (
+                <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', overflow: 'visible', pointerEvents: 'none' }}>
+                  <polygon points={HEX} transform="translate(4 4) scale(.92)" fill={blocked ? FILL.inactive : FILL[k]}
+                    stroke={exit ? 'rgba(255,205,90,1)' : k === 'hole' ? '#1B2B28' : 'none'} strokeWidth={exit ? 3 : k === 'hole' ? 2 : 0} strokeLinejoin="round" vectorEffect="non-scaling-stroke"
+                    style={k === 'super' ? { filter: 'drop-shadow(0 0 6px rgba(160,255,225,.9))' } : undefined} />
+                  {k === 'super' && <polygon points={HEX} transform="translate(22 22) scale(.56)" fill="#E9FFF8" opacity={.75} />}
+                  {k === 'hole' && <polygon points={HEX} transform="translate(26 26) scale(.48)" fill="#000" opacity={.85} />}
+                  {blocked && <path data-redil-cable="" d="M30 70 Q50 30 70 70 M34 50 H66" fill="none" stroke={COPPER} strokeWidth={5} strokeLinecap="round" vectorEffect="non-scaling-stroke" />}
+                </svg>
+              )}
             </button>
           );
         })}
@@ -191,7 +209,7 @@ export function RedilGame({ language, demoCharacterId, onEarnPoints, onExit }: E
               {[
                 [isPt ? 'Capturas' : 'Captures', <span key="c" className="sm2-num">{total}</span>],
                 [isPt ? 'Campo' : 'Field', <span key="f" className="sm2-num">{level}</span>],
-                [isPt ? 'Bloqueios' : 'Blocks', <span key="b" className="sm2-num">{board.blocks.length}</span>],
+                [isPt ? 'Bloqueios' : 'Blocks', <span key="b" className="sm2-num">{doneBlocks + board.blocks.length}</span>],
                 [isPt ? 'Recompensa' : 'Reward', <BitsAmount key="r" value={earned} sign="+" />],
               ].map(([l, v], n) => (
                 <div key={n} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '6px 4px', borderBottom: '1px solid rgba(200,150,80,.3)' }}><span>{l}</span>{v}</div>

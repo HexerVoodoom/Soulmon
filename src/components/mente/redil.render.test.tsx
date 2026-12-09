@@ -11,7 +11,7 @@ vi.mock('../../utils/mente/redil', async (orig) => {
   const m = await orig<typeof import('../../utils/mente/redil')>();
   // campo 5x5 quase fechado: o selvagem (centro) só tem UMA saída a bloquear -> um toque captura
   const quase = () => {
-    const cells = Array<import('../../utils/mente/redil').RedilCell>(25).fill('grass');
+    const cells = Array<import('../../utils/mente/redil').RedilCell>(25).fill('active');
     const wild = 12;
     return { w: 5, h: 5, cells, blocks: m.neighbors(5, 5, wild).slice(1), wild };
   };
@@ -28,22 +28,67 @@ const hasGold = (el: Element) => [...el.querySelectorAll('polygon')].some(p => p
 afterEach(() => { vi.restoreAllMocks(); });
 
 describe('RedilGame', () => {
-  it('toda borda passável (grama) tem stroke dourado; o interior não', () => {
+  it('toda borda passável (ativa) tem stroke dourado; o interior não', () => {
     const { container } = renderWithCss(<RedilGame {...base} onEarnPoints={vi.fn()} onExit={vi.fn()} />);
     for (let i = 0; i < 25; i++) {
       expect(hasGold(cell(container, i))).toBe(isBorder(5, 5, i));
     }
   });
 
-  it('o bloqueio do jogador acende (ativado) e a casa deixa de ser aberta', () => {
+  it('o bloqueio do jogador escurece e ganha o cabo de cobre; a casa deixa de ser aberta', () => {
     const { container } = renderWithCss(<RedilGame {...base} onEarnPoints={vi.fn()} onExit={vi.fn()} />);
     const alvo = neighbors(5, 5, 12)[0];
     const fill = () => cell(container, alvo).querySelector('polygon')!.getAttribute('fill');
     const antes = fill();
+    expect(cell(container, alvo).querySelector('[data-redil-cable]')).toBeNull();
     fireEvent.click(cell(container, alvo));
     expect(cell(container, alvo).hasAttribute('data-redil-blocked')).toBe(true);
-    expect(fill()).not.toBe(antes); // D-66: ativado = brilho mais claro
+    expect(fill()).not.toBe(antes);
+    expect(cell(container, alvo).querySelector('[data-redil-cable]')).not.toBeNull(); // H4/D: o bloqueio do jogador se distingue do inativo fixo
     expect(cell(container, alvo).disabled).toBe(true);
+  });
+
+  it('H4: ativa, inativa, superativa e buraco têm visuais distintos; só a superativa brilha; superativa e buraco não são tocáveis', async () => {
+    const m = await import('../../utils/mente/redil');
+    const cells = Array<import('../../utils/mente/redil').RedilCell>(25).fill('active');
+    cells[6] = 'inactive'; cells[7] = 'super'; cells[8] = 'hole';
+    const spy = vi.spyOn(m, 'redilForLevel').mockReturnValue({ w: 5, h: 5, cells, blocks: [], wild: 12 });
+    const { container } = renderWithCss(<RedilGame {...base} onEarnPoints={vi.fn()} onExit={vi.fn()} />);
+    const poly = (i: number) => cell(container, i).querySelector('polygon')!;
+    const fills = [11, 6, 7, 8].map(i => poly(i).getAttribute('fill'));
+    expect(new Set(fills).size).toBe(4);
+    expect(poly(7).getAttribute('style') ?? '').toContain('drop-shadow');
+    for (const i of [11, 6, 8]) expect(poly(i).getAttribute('style') ?? '').not.toContain('drop-shadow');
+    expect(cell(container, 7).disabled).toBe(true);
+    expect(cell(container, 8).disabled).toBe(true);
+    expect(cell(container, 6).disabled).toBe(true);
+    expect(cell(container, 11).disabled).toBe(false);
+    spy.mockRestore();
+  });
+
+  it('H8: o sprite do selvagem tem ~1,6x a largura da casa', () => {
+    const { container } = renderWithCss(<RedilGame {...base} onEarnPoints={vi.fn()} onExit={vi.fn()} />);
+    const cw = parseFloat(cell(container, 12).style.width);
+    const sprite = container.querySelector<HTMLImageElement>('div[aria-hidden="true"] img')!;
+    expect(parseFloat(sprite.style.width) / cw).toBeGreaterThan(1.5);
+    expect(parseFloat(sprite.style.width) / cw).toBeLessThan(1.7);
+  });
+
+  it('H9: a tela de resultado soma os bloqueios da sessão inteira, não só do último campo', () => {
+    const { container } = renderWithCss(<RedilGame {...base} onEarnPoints={vi.fn()} onExit={vi.fn()} />);
+    const doc = container.ownerDocument;
+    fireEvent.click(cell(container, neighbors(5, 5, 12)[0])); // campo 1: 6 bloqueios no total, captura
+    act(() => { fireEvent.click(doc.querySelector('[data-redil-next]')!); });
+    fireEvent.click(cell(container, 0)); fireEvent.click(cell(container, 24)); // campo 2: 7, foge
+    fireEvent.click(doc.querySelector('[data-redil-to-result]')!);
+    const linha = [...doc.querySelectorAll('[data-redil-end] div')].find(d => d.textContent?.startsWith('Bloqueios'))!;
+    expect(linha.textContent).toBe('Bloqueios13') // o campo do mock já nasce com 5 bloqueios: (5+1) + (5+2); só o último daria 7;
+  });
+
+  it('H7: a ajuda explica que prender = sem caminho até a borda, mesmo com casas livres', async () => {
+    const { container, getByLabelText } = renderWithCss(<RedilGame {...base} onEarnPoints={vi.fn()} onExit={vi.fn()} />);
+    fireEvent.click(getByLabelText('Como se joga'));
+    expect(container.ownerDocument.body.textContent).toContain('NENHUM caminho até a borda dourada');
   });
 
   it('movimento reduzido: o selvagem não quica; sem a preferência, quica', () => {
