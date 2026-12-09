@@ -120,14 +120,14 @@ export function DayGoalsModal({ candidates, language, initiallyPicked = [], init
             return (
               <button key={k} type="button" data-mark-on={k} aria-label={`${markText(k, 'aria')}. ${tx('Tocar remove', 'Tap to remove')}`} onPointerDown={e => begin(k, e)}
                 onClick={() => { if (!suppressClick.current) place(k, null); }} style={{ background: 'none', border: 0, padding: 0, minWidth: 44, minHeight: 44, display: 'grid', placeItems: 'center', touchAction: 'none' }}>
-                <MarkIcon kind={k} size={20} />
+                <MarkIcon kind={k} size={40} />
               </button>
             );
           }
           return held === k && markable(c) ? (
             <button key={k} type="button" data-mark-apply={k} aria-label={`${markText(k, 'apply')}: ${c.name}`} onClick={() => place(k, c.id)}
               style={{ background: 'none', border: 0, padding: 0, minWidth: 44, minHeight: 44, display: 'grid', placeItems: 'center' }}>
-              <MarkIcon kind={k} size={20} />
+              <MarkIcon kind={k} size={40} />
             </button>
           ) : null;
         })}
