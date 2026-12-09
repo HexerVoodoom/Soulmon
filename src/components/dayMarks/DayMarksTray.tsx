@@ -64,7 +64,7 @@ interface TrayProps {
 export const DayMarksTray = forwardRef<HTMLButtonElement, TrayProps>(function DayMarksTray({ marks, held, onHold, onPointerDown, suppressClick }, frogRef) {
   return (
     <section data-day-marks-tray aria-label={tx('Sapo e grilo', 'Frog and cricket')} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-      <p style={{ ...sm2Hint, margin: 0 }}>{held ? tx('Toque numa tarefa marcada.', 'Tap a checked task.') : tx('Arraste para uma tarefa (opcional)', 'Drag onto a task (optional)')}</p>
+      {held && <p style={{ ...sm2Hint, margin: 0 }}>{tx('Toque numa tarefa marcada.', 'Tap a checked task.')}</p>}
       <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
         {MARK_KINDS.map(k => {
           const applied = !!markId(marks, k);
