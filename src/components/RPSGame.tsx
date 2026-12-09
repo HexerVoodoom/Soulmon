@@ -253,6 +253,15 @@ export function RPSGame({ evolutionStage, demoCharacterId, language, onEarnPoint
             {matchOver ? null : (
               <>
                 {level === 2 && inventoryRow(youInv, tx('Você', 'You'))}
+                <div data-rps-legend role="img" aria-label={tx('Harmonia vence Benevolência, Benevolência vence Poder, Poder vence Harmonia.', 'Harmony beats Benevolence, Benevolence beats Power, Power beats Harmony.')}
+                  style={{ display: 'flex', gap: 6, justifyContent: 'center', alignItems: 'center', color: 'var(--sm2-viewport-ink)' }}>
+                  {[2, 1, 0, 2].map((h, k) => (
+                    <span key={k} aria-hidden="true" style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                      <img src={HANDS[h].art} alt="" width={20} height={20} style={{ imageRendering: 'pixelated' }} />
+                      {k < 3 && <span style={{ ...sm2Hint, color: 'inherit' }}>›</span>}
+                    </span>
+                  ))}
+                </div>
                 <div style={{ display: 'flex', gap: 16, justifyContent: 'center' }}>
                   {HANDS.map((h, i) => {
                     const off = thinking || (level === 2 && youInv[i] <= 0);

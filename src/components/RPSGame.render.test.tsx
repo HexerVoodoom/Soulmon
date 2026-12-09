@@ -20,6 +20,7 @@ describe('RPSGame (rodada 4, N4)', () => {
     expect(hands.length).toBe(3);
     hands.forEach(h => expect((h.textContent ?? '').trim()).toBe(''));
     expect([...hands].map(h => h.getAttribute('aria-label'))).toEqual(['Power', 'Benevolence', 'Harmony']);
+    expect(container.querySelector('[data-rps-legend]')?.getAttribute('aria-label')).toContain('Harmony beats Benevolence');
     expect(container.querySelector('audio')).toBeNull();
     unmount();
   });
