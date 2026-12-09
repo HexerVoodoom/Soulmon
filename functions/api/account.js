@@ -408,8 +408,8 @@ const NOT_INCLUDED = [
   },
   {
     what: 'ord:<orderId>',
-    'pt-BR': 'O vínculo entre um comprovante de compra e a conta que o resgatou NÃO é apagado, mas fica ANÔNIMO: o servidor guarda só o número do pedido da loja, marcado como "conta excluída" (sem e-mail e sem identificador da conta), por 5 anos. É o que impede que um mesmo comprovante vire várias contas pagas. Consequência: se você excluir a conta e criar outra (mesmo com o mesmo e-mail), a compra antiga NÃO volta — o desbloqueio e os Créditos são pagos de novo.',
-    en: 'The link between a purchase receipt and the account that redeemed it is NOT deleted, but it becomes ANONYMOUS: the server keeps only the store order number, marked "account deleted" (no email and no account identifier), for 5 years. It is what stops one receipt from becoming several paid accounts. Consequence: if you delete your account and create another (even with the same email), the old purchase does NOT come back — the unlock and Credits are paid for again.',
+    'pt-BR': 'O vínculo entre um comprovante de compra e a conta que o resgatou NÃO é apagado, mas fica ANÔNIMO: o servidor guarda só o número do pedido da loja, marcado como "conta excluída" (sem e-mail e sem identificador da conta), por 5 anos. É o que impede que um mesmo comprovante vire várias contas pagas. Consequência: se você excluir a conta e criar outra (mesmo com o mesmo e-mail), a compra antiga NÃO volta — o desbloqueio e os Diamantes são pagos de novo.',
+    en: 'The link between a purchase receipt and the account that redeemed it is NOT deleted, but it becomes ANONYMOUS: the server keeps only the store order number, marked "account deleted" (no email and no account identifier), for 5 years. It is what stops one receipt from becoming several paid accounts. Consequence: if you delete your account and create another (even with the same email), the old purchase does NOT come back — the unlock and Diamonds are paid for again.',
   },
   {
     what: 'del:done:<saveId> (deletion marker)',
