@@ -3,7 +3,7 @@
 > **Dono:** doc-redator-referencia · **Data:** 09/12/2026 (sincronização `5229b1be..62f204e1b`, rascunho até o doc-verificador: entradas NOVAS `combate/duel.ts` e `criacaoEvolucaoArt.ts`; linhas **Sincronização 09/11/2026** nas entradas com export novo ou regra mudada — `arena.ts` (escada, formas paralelas), `combate/fight.ts` (`statExibido`/`hpExibidoPvp`), `combate/level.ts` (`StatFloor`), `dungeonIdle.ts` (`DUNGEON_RETURN_EVERY`), `combatArt.ts` (`combatSceneBgDaCamada`), `enemyRoster*.ts` (kinds `paralelo`/`forma`), `consent.ts` (`PRIVACY_VERSION` `2026-11-09`), `dungeonAway.ts` (poções), `storageKeys.ts`, entre outras; os ~45 módulos com mudança só interna NÃO foram reconferidos); anterior: 29/10/2026 (sincronização `f3acead1..15624b69b`, parcial: módulos novos e apagados) ; anterior: 11/10/2026 (delta `e71061b8..f3acead1`: exports de `dailyReset`, `careRules`, `taskTriage`, `habitRhythm`, `poopDrain`, `specialItemUse`, `sonsAssets`, `trilha`, `monetization`, `shop` reconferidos em nível de nome; entradas novas já existiam); anterior: 07/10/2026 (sincronização `e3d55bb8..e71061b8`, Combate v3 PR1–PR18, prédios, missões, avatar: exports novos (sons do combate, ficha, missionLive, dailyReset, cloudSave…), PR18 em combatFx); anterior: 01/10/2026 (delta `bcfe7ca6..e3d55bb8`, arte rodada 3, PRs #189–#197: entradas NOVAS `visorScenes.ts`, `dueloArt.ts`, `lineFullArt.ts`; exports reconferidos em `adventureArt.ts` (postais `trv-*`), `areaNpcVoice.ts` (`functionNpcVoice`, `extraNpcVoice`, falas do ROSTER), `areaSheetCopy.ts` (`top` 54%/78%), `backgrounds.ts` (arte pintada do Bosque, `bg-campina`/`bg-cavernas`), `currencies.ts` (Honra), `decorArt.ts` (Concha real), `dungeonScenes.ts` (5 cenas pintadas), `fairArt.ts` (tipo × estado, `fairFenomenoId`), `guildCopy.ts`, `missions.ts`, `playAreaLots.ts`, `soulProfile/essenceLabels.ts` (`essenceEn`, `COMBO_EN`)); anterior: 30/09/2026 (delta `3532ccf5..bcfe7ca6`: `consent.ts` › `TERMS_VERSION` = `2026-09-30`); anterior: 30/09/2026 (delta `cfe27cc7..3532ccf5`: `travessias.ts`/`travessiasSave.ts` (entradas do PR conferidas), `adventure.ts` (`adventureOfNight`, exceção à regra 4), `playAreaLots.ts` (lote `passeio`), `areaNpcVoice.ts` (`exploracao:passeio`)); anterior: 30/09/2026 (sincronização `8e6d0d9a..ae366480`: ids `harmony`, aviso do widget do corvo); anterior: 29/09/2026 (sincronização da Guilda completa, delta `38c3ccb5..b657a340`: `fairArt.ts`, `groveLocal.ts`, `groveStage.ts`, `guildClaimLocal.ts`, `guildCopyCore.ts` NOVOS; `guildCopy.ts`/`guildRules.ts` reescritos; exports reconferidos em `community.ts`, `shop.ts`, `shopBuy.ts`, `backgrounds.ts`, `decorArt.ts`, `storageKeys.ts`, `telemetry.ts`, `areaNpcVoice.ts`, `areaSheetCopy.ts`); anterior: delta `cf8a851d..38c3ccb5`: `backStack.ts` NOVO; exports reconferidos em `areaNpcVoice.ts` (`lotNpcVoice`), `areaSheetCopy.ts` (`laboratorioLots`/`hallLots`), `chatSafety.ts` (`crisisLineText`), `androidBack.ts`, `oracle.ts` (compensações por caminho, `FAMILIA_PESO`, `RITUAL_REALM_SCALE`), `rebirth.ts` (`herancaDoCiclo`), `bestiary/select.ts` (`GRUPO_PESO`)); anterior: 28/09/2026 (sincronização do delta `f465d266..cf8a851d`, PR #133: `oracle.ts` (`RITUAL_ELEMENT_SCALE`/`RITUAL_ALIGNMENT_SCALE` novos), `bestiary/select.ts` (`especieDe` novo), `axes.ts`, `ficha/buildSheet.ts`, `ritualAnswers.ts`, `pipeline.ts`); anterior: 28/09/2026 (sincronização do delta `25fd3c41..f465d266`, PR #131: `oracle.ts` `companionName`; `ficha/classTitle.ts` `dominantElement` opcional; `ficha/fromInput.ts` `FichaESkills.dominantElement`; `ficha/capture.ts` ganhou régua; `pipeline.ts`); anterior: 28/09/2026 (sincronização do delta `83a9aac6..25fd3c41`, PR #129: `soulProfile/axes.ts` — `ALIGNMENT_ELEMENT_AFFINITY`, o caminho passa a pesar sobre o elemento); anterior: 28/09/2026 (sincronização do delta `8110efc5..83a9aac6`, PR #127: `oracle.ts` — `OracleInput.bestiaryLineageNomes` (novo), `pickFamilies` ganhou `bestiaryFamilyHint`, ponte interna `bestiaryFamilyIds`; `bestiary/select.ts` — `scoreCreature` com os 4 bônus dobrados (`FAMILIA_BONUS`/`BIOMA_BONUS`/`HOSTILIDADE_BONUS`/`TAMANHO_BONUS` = 4/4/3/3) e ponte `humanoide`↔`biologia`; `pipeline.ts` — `generateOracleComplete` monta e repassa `bestiaryLineageNomes`); anterior: 27/09/2026 (sincronização do delta `8fbf6990..1d9e278d`: `soulProfile/bestiary/select.ts` — pool 630→**732** por conta dos arquétipos genéricos de fantasia, `scripts/bestiario-arquetipos-genericos.mjs` (NOVO, fora do inventário de `src/utils`, citado por vizinhança) — Gigante/Autômato/Espectro/Limo/Aberração/Morto-Vivo cobrindo as seis famílias que `REALM_TO_FAMILIAS` esperava e não tinham criatura; nasceu de um pedido do dono vetado por PI, decisão em `docs/REGISTRO-DE-DECISOES.md` §15; `pipeline.ts` régua atualizada para pool 732); anterior: 27/09/2026 (sincronização do delta `2336e4e7..8fbf6990`: `soulProfile/bestiary/select.ts` — pool 617→**630** por conta da ponte sintética de elementos, `scripts/bestiario-ponte-elementos.mjs` (NOVO, fora do inventário de `src/utils`, citado por vizinhança), e a curadoria de conteúdo `scripts/bestiario-curadoria.mjs`; régua atualizada para `curadoria.contract.test.ts`); anterior: 27/09/2026 (sincronização do delta `c510c7e4..2336e4e7`: `OracleInput.bestiaryInspiration.nome` e o D-B1 em `pipeline.ts`; `Incubation.notified` ⚰️; `bestiario-procedencia.mjs` registrado como exceção fora do inventário); anterior: 27/09/2026 (sincronização do delta `78ef5367..c510c7e4`, correções pós-F3 da minimal-ui: a cobertura do cabeçalho RE-MEDIDA: 120/120 de 09/09 → **139/139** de 24/09 (o último a entrar foi `androidBack.ts`); anterior: 24/09/2026 (fechamento F6 da minimal-ui: entrada nova `src/navigation.ts`; `areaSheetCopy.ts` sem placeholder; "Chamado por" de `currencies`, `i18n`, `itemArt`, `shop`, `ficha/skills`, `ficha/types` sem `ActivitiesPage`/`BottomNav`/`ShopModal`/`ItemsWindow`); anterior: 22/09/2026 (5ª sincronização do dia, delta `89554b5d..c7bca6d`: `oracleDraft.ts` (⚰️ `favoriteCreature`/`skipFavorite` fora de `OracleDraft`, versão NÃO bumpada), `soulProfile/axes.ts` (os três avisos de recalibragem), `ficha/buildSheet.ts` (`DOMINANT_SCHOOL_LEAD` + régua `escolaFidelidade.test.ts`), `ficha/classTitle.ts` (`melhorArquetipo` por identidade + régua `classeOcorrencia.test.ts`); anterior: 22/09/2026 (3ª sincronização do dia, delta `cd66940f..cf6315e1` (execução das 32 respostas do dono): `currencies.ts` (`MINIGAME_BITS_PER_DAY`, `MinigameBitsCharge`/`MinigameBitsState`, `minigameBitsToday`, `remainingMinigameBits`, `creditMinigameBits` + por que o teto é em Bits/dia), `dailyReset.ts` (`podeEvoluirDepoisDaQueda`, `BITS_PER_COMPLETE_DAY`), `habitRhythm.ts` (`isWeekClosingDay`, `habitCountsForHeartsOn`), `missions.ts` (`missionPerfectDays` em `MissionState`), `entitlements.ts` (`resetSpriteLifetimeAfterRebirth`), `poopDrain.ts` (as três travas novas + os campos de `PoopDrainState`), `specialItemUse.ts` (o 🌀 escreve `missionPerfectDays`); `completionUndo.ts` já entrou em `cf6315e1`; anterior: 2ª sincronização do dia: delta `a6c1cd8a..592e2c14`, QA Rodada 2 — `cloudSave.ts` `checarContaExcluidaNoLogin`/`LeituraNuvem.excluidaEm`/`reconcileSaveId` `'excluida'`/`CONFLICT_BACKUP`, `community.ts` 410, `notifications.ts` `Authorization`, `playBilling.ts` `fecharNaPlay`, `telemetry.ts` fila sanitizada, `termsNotice.ts` `'both'`, `taskSuggestions.ts` `suggestTasksResult`, `trilha.ts` `MotivoDePausa`/`trilhaPausada`, `bond.ts`/`dailyReset.ts` `perfectDay` emitido, `petVoice.ts` 6 kinds, `chatSafety.ts` EN, `storageKeys.ts` `TERMS_NOTICE_SHOWN`))) · **Estado:** verificado em 29/10/2026 por doc-verificador (sincronização f3acead1..15624b69b, SÓ as entradas tocadas — novas `evoRecap`/`CompletionTag`/`EvoRecapModal`/`RewardPreview` e lápides `GuerraClaSheet`/`RestWindowCard`/`UndoToast`, conferidas símbolo a símbolo contra o fonte; papéis redator/verificador exercidos na mesma sessão; o restante do delta, ~100 módulos com exports alterados, NÃO foi reconferido); anterior: verificado em 27/09/2026 por doc-verificador (delta `2336e4e7..8fbf6990` — pool.json medido: 630 criaturas, 13 com `_ponte`, eletricidade/marcial/sombra 5/5/5, 84 `Variado` = 55 "Venenoso" de modificador ambíguo + 29 sem modificador geográfico; símbolos dos dois scripts por grep; âncoras conferidas; `curadoria.contract.test.ts` verde); anterior: verificado em 27/09/2026 por doc-verificador (delta `78ef5367..c510c7e4` — `node scripts/docs-inventario.mjs` → 139 módulos em `src/utils`, e o `comm` do inventário contra os `### ` do doc não devolveu nenhum faltando; a entrada de `androidBack.ts` (que entrou com `7b4819e6`) conferida símbolo a símbolo); anterior: verificado em 24/09/2026 por doc-verificador (HEAD `78ef5367`, entradas alteradas: `areaNpcVoice`, `areaSheetCopy`, `mercadoCatalog`, `playAreaLots`, `missions`, `dailyReset`, `dungeon`, `rebirth`, `spriteTrigger`, `shop`, `backgrounds`, `decorArt` — exports conferidos contra `^export` de cada fonte, "Chamado por" contra `grep -rlE "from '[^']*/<módulo>'" src` (sem testes), `INCUBATION_MIN_MS` 30 min, `HEART_DROP_CHANCE` 0.05, Vesca no fonte; **corrigido aqui**: régua de `spriteTrigger` ganhou `spriteTrigger.esperaMinima.test.ts` e `spriteBirth.contract.test.ts`); anterior: verificado em 22/09/2026 por doc-verificador (delta `89554b5d..c7bca6d` — cada símbolo citado conferido no fonte (`ANCHOR_BASE` 45, `ANCHOR_GAIN` 4.2, os dois fatores 0.55 de `vileza`, o ×40 e o −20 de `sombra`, `DOMINANT_SCHOOL_LEAD` 1.15 e o ramo `suporte` → `benca`/`maldicao`, `hashString(chave) % ordenada.length` com `localeCompare` por `id`) e as quatro réguas por `ls`; `readOracleDraft` não lê mais as duas chaves); anterior: verificado em 22/09/2026 por doc-verificador (delta `fadb1167..89554b5d` — a entrada de `buildSheet.ts` conferida contra o fonte (exports `ALLOC_FRACTION`/`ElementPlan`, 6º parâmetro `plano`) e as réguas contra os arquivos; **corrigido aqui**: a linha da régua dizia que o T-PISO "diverge de propósito" e hoje diz que ele REPROVOU (49,7 % contra a régua de ≥95 % da §10.2, não movida; `PISO_MEDIDO_ESTRITO`/`PISO_MEDIDO_NAO_DESASTRE` são piso de regressão)); anterior: verificado em 22/09/2026 por doc-verificador (delta `a6c1cd8a..592e2c14` — as entradas acima conferidas símbolo a símbolo contra o fonte; anterior no mesmo dia: delta `f4086ce0..a6c1cd8a`, QA Rodada 1 — seções tocadas conferidas símbolo a símbolo contra o fonte: `accountData.ts` (`REVOKE_PUSH_TIMEOUT_MS`), `chatSafety.ts` (`normalizarParaLexico`), `cloudSave.ts` (`deleted`/`reagirContaExcluida`/`mensagemContaExcluida`), `consent.ts` (versões 2026-09-22), `notifications.ts` (`unregisterFromPushNotifications`), `storageKeys.ts` (`ACCOUNT_DELETED_NOTICE`), `telemetry.ts` (`invite`, `limparOrigemDaUrl`, `drainHiddenTelemetry`, `MAX_HIDDEN`), `termsNotice.ts` (`qualDocMudou`); anterior: delta `f02a3166..4a8b8049`, execução das respostas #11–#39 — `accountData.ts`, `achievements.ts`, `emblemArt.ts`, `monetization.ts`, `notifications.ts`, `storageKeys.ts`, `termsNotice.ts`; anterior: delta `9f4e5a7a..f9faf7a7`, QA geral — só `consent.ts`, conferido por grep; anterior: delta `dc72579e..9875477b`); a devolução de `welcomeBack.ts` foi fechada pelo doc-mantenedor com a evidência do próprio verificador (`f3654076`, §14.3) e reconferida; entradas de `audioBus.ts`, `loudness.ts`, `sonsAssets.ts`, `sounds.ts` e `trilha.ts` verificadas em 21/09/2026 por doc-verificador sobre `5ac3d351..8d318529` (carimbo anterior, sobre `dc72579e`: verificado em 21/09/2026 por doc-verificador, mecânico completo; descrição por amostra dirigida de 15 módulos)
 > **Sincronização 09/12/2026 (`34c8a1b0..3990a1eb3`, lote 1):** exports reconferidos no arquivo e entradas ajustadas em diaAtipico, dreamScene, mente/redil, strollHomeTask, widgetEvents, widgetFrames (entrada completa de exports); lápide de generateCharacterUses. Lote 3 (09/12/2026): ver Estado. Estado recarimbado pelo doc-verificador (lote 1).
 > **Sincronização 09/12/2026 (lote 4, `34c8a1b0..cde933cf`):** 123 módulos ganharam o bloco "Exports acrescentados" (515 exports novos, entre eles `agendaSave`, `arenaReroll`/`arenaLadder`/`arenaCounters`, `earlyAccess`, `natal`, `fundador`, `focusJourney`, `riftMap`, `homeSkin`, `habitoNivel`, `inicioBB`, `mente/redil`, `potionForm`); valores corrigidos: `DUEL_INVITE_PER_ENERGY` 3, `HEX_MAX_OWNED` 840, `M3_POINTS_PER_BIT` 160, `M3C_PLAYER_HP` 520, `M3C_ENEMY_HP` 145/175/205, `REDUCE_CHIP_BOOST` 6, `MINIGAME_BITS_PER_DAY` 180, `TERMS_VERSION`/`PRIVACY_VERSION` `2026-12-02`, pesos de `ARENA_COMPONENT_WEIGHTS`, `ELEMENT_DEX_MAX` 274.
-> **Estado:** verificado em 09/12/2026 por doc-verificador (escrito pelo doc-redator-referencia, lote 4: cruzamento mecânico de TODOS os `export` do delta `34c8a1b0..cde933cf` contra cada entrada: 0 exports faltando; descrições dos exports acrescentados = comentário do fonte, ou corpo lido para ~75 deles; existência e export dos 515 conferidos por script; 1 constante e as listadas na linha de valores corrigidos conferidas contra o fonte; ~147 linhas "sem comentário no fonte" seguem como assinatura honesta; os módulos de `src/utils` cuja mudança foi só INTERNA, sem export novo, removido ou de valor alterado, NÃO foram relidos corpo a corpo); anterior: lote 3 de 09/12/2026 (redator; subscription, rogueDungeonSave/elementoIds e potionForm reconferidos também pelo verificador no lote 4)(lote 3: entrada nova genFailReport; reconferidos subscription, rogueDungeonSave/elementoIds, potionForm; os demais módulos de src/utils com exports alterados no delta 34c8a1b0..HEAD NÃO foram reconferidos símbolo a símbolo); anterior: verificado em 09/12/2026 por doc-verificador (lote 1: delta 34c8a1b0..3990a1eb3, áreas Hunt/DreamScene/Hoje/dia atípico/codigos de criador/Strolls/widgets/voz; demais áreas do delta pendentes); anterior: verificado em 16/11/2026 por doc-verificador (escopo: as linhas Sincronização 16/11/2026 de `forge.ts`, `forgeActions.ts`, `forgeCopy.ts`, `spriteRegen.ts`, `guildLoja.ts` e a entrada nova `reviewSoulmon.ts`, contra `6b7773143`; sem correção); anterior: verificado em 09/11/2026 por doc-verificador (escopo: as entradas NOVAS e as linhas Sincronização 09/11/2026, símbolo por símbolo contra `62f204e1b`; os ~45 módulos com mudança só interna NÃO foram reconferidos); anterior: verificado em 02/11/2026 por doc-verificador (sincronizado até 5229b1be); anterior: verificado em 01/10/2026 por doc-redator-referencia (delta `bcfe7ca6..e3d55bb8`; sem verificador independente — exports conferidos contra `^export` de cada fonte, "Chamado por" de `visorScenes`/`dueloArt`/`lineFullArt` por `grep -rlE "from '[^']*/<módulo>'" src`, contagens de PNG por `find`); anterior: verificado em 30/09/2026 por doc-mantenedor (delta `3532ccf5..bcfe7ca6`, só as passagens tocadas, conferidas contra o fonte em `bcfe7ca6` — `consent.ts` › `TERMS_VERSION`/`PRIVACY_VERSION`, `public/termos.html` §8 e "Last updated"/"Última atualização", `PERGUNTAS-DO-DONO.md` MIS-13..MIS-16, `REGISTRO-DE-DECISOES.md` §5.6; sem verificador independente — subagentes `doc-*` não registrados); anterior: verificado em 30/09/2026 por doc-mantenedor (delta `cfe27cc7..3532ccf5`, só as passagens tocadas, conferidas símbolo a símbolo contra o fonte em `3532ccf5` — `utils/travessias.ts`, `utils/travessiasSave.ts`, `types/travessias.ts`, `PasseioSheet.tsx`, `adventure.ts` › `adventureOfNight`, `playAreaLots.ts`, `CompanionHUD` › `walkingTo`, `GameStateContext` › `crossings`; sem verificador independente — subagentes `doc-*` não registrados); anterior: verificado em 30/09/2026 por doc-verificador (delta `ae366480..5edfcfba` — entradas alteradas conferidas símbolo a símbolo contra o fonte: `areaNpcVoice` (`LOT_NPC_VOICE` `jogos:mente`/`jogos:refugio`, nomes, `Tuska`), `subscribeAuthState`, `community.ts` (`Opponent.duel`, `MatchResult.duel`/`forfeit`, `startDuel`, `playMatch`), `dungeon.ts` (`DUNGEON_BITS_FACTOR`, `points`, `DEEP_START_BASE_COST`=16, régua), `playerDayIso`, `playAreaLots`, `STORAGE_KEYS` (52 por `grep -c`), `cityName`, `DUNGEON_LINE_NAMES`, `nameEn` de `backgrounds.ts`/`bond.ts`/`shop.ts`; listas `Chamado por` de `auth`/`community`/`playerDay` refeitas por `grep`; exports de `entitlementSync` completados); anterior: verificado em 30/09/2026 por doc-mantenedor (sem verificador independente nesta sessão: verificação própria, símbolo a símbolo por `grep` contra o fonte — `_admin.js`, `gmTools.ts`, `corvoAdocao.ts`, `AreaTopBar.tsx`, `npcScale.ts`, `attributes.ts`; só as seções tocadas; delta `8e6d0d9a..ae366480`); anterior: verificado em 29/09/2026 por doc-mantenedor (sem a ferramenta Agent nesta sessão: verificação própria, símbolo a símbolo por `grep` contra o fonte — exports de `_coop.js`/`guild.js`/`_profile.js`, módulos novos de `src/`, constantes e chaves de KV; delta `38c3ccb5..b657a340`, só as seções tocadas; `docsManual`/`docsSemMentira` verdes); anterior: verificado em 29/09/2026 por doc-verificador (delta `cf8a851d..38c3ccb5` — entradas tocadas conferidas símbolo a símbolo contra o fonte; anterior: delta `f465d266..cf8a851d` — passagens tocadas conferidas contra o fonte e contra as medições do PR; anterior: verificado em 28/09/2026 por doc-verificador (delta `25fd3c41..f465d266` — passagens tocadas conferidas símbolo a símbolo contra o fonte; anterior: verificado em 28/09/2026 por doc-verificador (delta `83a9aac6..25fd3c41` — entrada de `axes.ts` conferida símbolo a símbolo); anterior: verificado em 28/09/2026 por doc-verificador (delta `8110efc5..83a9aac6` — as três entradas conferidas símbolo a símbolo contra `src/utils/oracle.ts`, `src/utils/soulProfile/bestiary/select.ts` e `src/utils/soulProfile/pipeline.ts`: export/não-export de `bestiaryFamilyIds`/`BIOLOGIA_TO_FAMILY_IDS`/`FAMILIA_TO_FAMILY_IDS` checado no fonte antes de listar); anterior: verificado em 27/09/2026 por doc-verificador (delta `8fbf6990..1d9e278d`).
+> **Estado:** verificado em 09/12/2026 por doc-verificador (amostra dirigida de 40 blocos de exports + leitura do inventário; resto: cobertura mecânica de nomes); anterior: verificado em 09/12/2026 por doc-verificador (escrito pelo doc-redator-referencia, lote 4: cruzamento mecânico de TODOS os `export` do delta `34c8a1b0..cde933cf` contra cada entrada: 0 exports faltando; descrições dos exports acrescentados = comentário do fonte, ou corpo lido para ~75 deles; existência e export dos 515 conferidos por script; 1 constante e as listadas na linha de valores corrigidos conferidas contra o fonte; ~147 linhas "sem comentário no fonte" seguem como assinatura honesta; os módulos de `src/utils` cuja mudança foi só INTERNA, sem export novo, removido ou de valor alterado, NÃO foram relidos corpo a corpo); anterior: lote 3 de 09/12/2026 (redator; subscription, rogueDungeonSave/elementoIds e potionForm reconferidos também pelo verificador no lote 4)(lote 3: entrada nova genFailReport; reconferidos subscription, rogueDungeonSave/elementoIds, potionForm; os demais módulos de src/utils com exports alterados no delta 34c8a1b0..HEAD NÃO foram reconferidos símbolo a símbolo); anterior: verificado em 09/12/2026 por doc-verificador (lote 1: delta 34c8a1b0..3990a1eb3, áreas Hunt/DreamScene/Hoje/dia atípico/codigos de criador/Strolls/widgets/voz; demais áreas do delta pendentes); anterior: verificado em 16/11/2026 por doc-verificador (escopo: as linhas Sincronização 16/11/2026 de `forge.ts`, `forgeActions.ts`, `forgeCopy.ts`, `spriteRegen.ts`, `guildLoja.ts` e a entrada nova `reviewSoulmon.ts`, contra `6b7773143`; sem correção); anterior: verificado em 09/11/2026 por doc-verificador (escopo: as entradas NOVAS e as linhas Sincronização 09/11/2026, símbolo por símbolo contra `62f204e1b`; os ~45 módulos com mudança só interna NÃO foram reconferidos); anterior: verificado em 02/11/2026 por doc-verificador (sincronizado até 5229b1be); anterior: verificado em 01/10/2026 por doc-redator-referencia (delta `bcfe7ca6..e3d55bb8`; sem verificador independente — exports conferidos contra `^export` de cada fonte, "Chamado por" de `visorScenes`/`dueloArt`/`lineFullArt` por `grep -rlE "from '[^']*/<módulo>'" src`, contagens de PNG por `find`); anterior: verificado em 30/09/2026 por doc-mantenedor (delta `3532ccf5..bcfe7ca6`, só as passagens tocadas, conferidas contra o fonte em `bcfe7ca6` — `consent.ts` › `TERMS_VERSION`/`PRIVACY_VERSION`, `public/termos.html` §8 e "Last updated"/"Última atualização", `PERGUNTAS-DO-DONO.md` MIS-13..MIS-16, `REGISTRO-DE-DECISOES.md` §5.6; sem verificador independente — subagentes `doc-*` não registrados); anterior: verificado em 30/09/2026 por doc-mantenedor (delta `cfe27cc7..3532ccf5`, só as passagens tocadas, conferidas símbolo a símbolo contra o fonte em `3532ccf5` — `utils/travessias.ts`, `utils/travessiasSave.ts`, `types/travessias.ts`, `PasseioSheet.tsx`, `adventure.ts` › `adventureOfNight`, `playAreaLots.ts`, `CompanionHUD` › `walkingTo`, `GameStateContext` › `crossings`; sem verificador independente — subagentes `doc-*` não registrados); anterior: verificado em 30/09/2026 por doc-verificador (delta `ae366480..5edfcfba` — entradas alteradas conferidas símbolo a símbolo contra o fonte: `areaNpcVoice` (`LOT_NPC_VOICE` `jogos:mente`/`jogos:refugio`, nomes, `Tuska`), `subscribeAuthState`, `community.ts` (`Opponent.duel`, `MatchResult.duel`/`forfeit`, `startDuel`, `playMatch`), `dungeon.ts` (`DUNGEON_BITS_FACTOR`, `points`, `DEEP_START_BASE_COST`=16, régua), `playerDayIso`, `playAreaLots`, `STORAGE_KEYS` (52 por `grep -c`), `cityName`, `DUNGEON_LINE_NAMES`, `nameEn` de `backgrounds.ts`/`bond.ts`/`shop.ts`; listas `Chamado por` de `auth`/`community`/`playerDay` refeitas por `grep`; exports de `entitlementSync` completados); anterior: verificado em 30/09/2026 por doc-mantenedor (sem verificador independente nesta sessão: verificação própria, símbolo a símbolo por `grep` contra o fonte — `_admin.js`, `gmTools.ts`, `corvoAdocao.ts`, `AreaTopBar.tsx`, `npcScale.ts`, `attributes.ts`; só as seções tocadas; delta `8e6d0d9a..ae366480`); anterior: verificado em 29/09/2026 por doc-mantenedor (sem a ferramenta Agent nesta sessão: verificação própria, símbolo a símbolo por `grep` contra o fonte — exports de `_coop.js`/`guild.js`/`_profile.js`, módulos novos de `src/`, constantes e chaves de KV; delta `38c3ccb5..b657a340`, só as seções tocadas; `docsManual`/`docsSemMentira` verdes); anterior: verificado em 29/09/2026 por doc-verificador (delta `cf8a851d..38c3ccb5` — entradas tocadas conferidas símbolo a símbolo contra o fonte; anterior: delta `f465d266..cf8a851d` — passagens tocadas conferidas contra o fonte e contra as medições do PR; anterior: verificado em 28/09/2026 por doc-verificador (delta `25fd3c41..f465d266` — passagens tocadas conferidas símbolo a símbolo contra o fonte; anterior: verificado em 28/09/2026 por doc-verificador (delta `83a9aac6..25fd3c41` — entrada de `axes.ts` conferida símbolo a símbolo); anterior: verificado em 28/09/2026 por doc-verificador (delta `8110efc5..83a9aac6` — as três entradas conferidas símbolo a símbolo contra `src/utils/oracle.ts`, `src/utils/soulProfile/bestiary/select.ts` e `src/utils/soulProfile/pipeline.ts`: export/não-export de `bestiaryFamilyIds`/`BIOLOGIA_TO_FAMILY_IDS`/`FAMILIA_TO_FAMILY_IDS` checado no fonte antes de listar); anterior: verificado em 27/09/2026 por doc-verificador (delta `8fbf6990..1d9e278d`).
 > **Verificação:** `npx vitest run src/docsManual.contract.test.ts` (item c — cobertura) + os testes listados em **Régua** de cada módulo.
 > **Não cobre:** o CONTEÚDO das regras de jogo em profundidade (→ [02-REGRAS-DE-NEGOCIO.md](../02-REGRAS-DE-NEGOCIO.md)); componentes, hooks, contexts, types, plugins, constants, `functions/api`, `workers/` e `desktop/` (→ os outros docs de `06-REFERENCIA/`).
 > **Precedência:** código > teste > `CLAUDE.md` > este documento. Onde discordarem, o código está certo e este doc tem defeito.
@@ -110,6 +110,10 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 **Chamado por:** `components/perfil/EditHomeScreen.tsx`.
 **Régua:** `src/components/perfil/EditHomeScreen.render.test.tsx`.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `ownedBackgroundOptions(ownedBackgrounds, equipped)` (function) — cenários que a pessoa TEM e que o jogo ainda desenha (aposentado/desconhecido não entra); o equipado entra sempre, primeiro.
+- `slotHoldsDrawnItem(slot, draft, backgroundId)` (function) — o espaço tem uma peça que a Home DESENHA neste cenário? Id guardado que não cabe ou não existe conta como espaço livre.
+
 ### `src/utils/elementoDoOraculo.ts`
 **Dono de:** validar o id do oráculo (27/10/2026, REGISTRO §150 revisto): o alias `planta`→`vida` / `industrial`→`aco` foi APAGADO; planta e industrial passam como são (ícone, FX, cenário e criatura próprios).
 **Exports:**
@@ -141,6 +145,11 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 - `const ARENA_FIGHT_BITS: number = CLASS_FLAVOR.medium.points;` — constante. Bits de UM combate de Arena de classe média na escada base (REGISTRO §473): a recompensa por vitória do PvP do Elemental Fusion é esta, não um número novo.
 - `const arenaChefeUltraLiberado = (ladder: unknown, playerLevel: number): boolean => sanitizeArenaLadder(ladder) >= ARENA_CHEFE_ULT…` — função. As vitórias e o estágio do jogador liberam o chefe Ultra?
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `arenaFoeFormKey` (const) — chave da forma para os ajustes do dono: a do bestiário; chefe Ultra = `<espécie>-ultra`.
+- `ARENA_CHEFE_ULTRA_MIN_LADDER` (const) 32 — vitórias na temporada exigidas (e jogador Mega/Ultra) para o chefe Ultra aparecer. `ARENA_CHEFE_ULTRA_CHANCE` (const) 0,25 — chance na rodada 5 já liberada. `ARENA_CHEFE_ULTRA_MULT` (const) — `{hp: 1,5, power: 1,25}` sobre o chefe comum.
+- `ARENA_CHEFES_ULTRA_NOVOS` (const) — 5 linhas com Ultra novo: vibri, voltrix, chronib, runix, kenjo. `ARENA_CHEFES_ULTRA` (const) — as 7 espécies elegíveis: 2 do elenco do Oráculo + os 5 novos (`id`, `element`, `elements`, `name`).
+
 ### `src/utils/arenaUltimoAdversario.ts`
 **Dono de:** o bônus da Arena (dono, 14/11/2026, REGISTRO §384): na rodada final (`ARENA_ROUNDS`), o ÚLTIMO adversário dropa `ARENA_ULTIMO_DROP_MULT` (2)× a essência dele, em toda run vencida, sem teto diário próprio (o teto por elemento de `applyEssences` segue). ⚰️ Substitui `arenaClearBonus.ts`/`arenaClearBonusCopy.ts` (§372, +1 Presa 1×/dia), apagados.
 **Exports:** `ARENA_ULTIMO_DROP_MULT`, `arenaRoundDrops(porInimigo, ultimaRodada)` → `{ drops, dobrados }` (pura; `drops` é o vetor que vai para o updater e para o "Ganhou").
@@ -158,6 +167,9 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 - `arenaRerollsThisHour` — reexport. reexport (ver o módulo de origem).
 - `ARENA_REROLL_MAX_COUNT` — reexport. reexport (ver o módulo de origem).
 - `ArenaReroll` — reexport. reexport (ver o módulo de origem).
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `ArenaReroll` (type) — re-export (type) de `arenaReroll.ts`: o registro do "Draw again" da Arena (dia + hora UTC).
 
 ### `src/utils/catalogosNovos.ts`
 
@@ -199,10 +211,17 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 **Exports acrescentados na sincronização 09/12/2026 (lote 4; descrição = comentário do fonte; existência e export conferidos por script em 09/12/2026 por doc-verificador):**
 - `type ArenaWeightRow = EnemyStage | 'ultra';` — tipo. PESOS por estágio para o nº de componentes do elemento do inimigo (1 = elemento base).
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `ArenaComponentCount` (type) — `1 | 2 | 3 | 4` componentes. `ArenaComponentPlan` (interface) — `want` sorteado, tamanho entregue e escolha.
+- `planArenaChampion` (function) — champion da Arena pela tabela §232: sorteia nº de componentes (35/60/5/0), vizinho com arte cobre célula vazia; `undefined` = elemento base.
+
 ### `src/utils/arenaTema.ts`
 **Dono de:** a tabela elemento → domínio de cenário (27/10/2026). A regra "a Arena é do tema do jogador" foi REVOGADA em 28/10/2026 (REGISTRO §180): nada na Arena chama este arquivo; fica sem uso, com os 17 domínios de arte instalados.
 **Exports:** `ARENA_DOMINIOS`, `DOMINIO_DO_ELEMENTO_BASE`, `arenaTemaElementos`, `dominioDoElemento`, `ARENA_CENARIOS_POR_DOMINIO`, `arenaVarianteDaRodada`.
 **Régua:** `arenaTema.test.ts`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `ArenaDominio` (type) — união dos itens de `ARENA_DOMINIOS`.
 ### `src/utils/atividadesLista.ts`
 **Dono de:** quem aparece onde na lista de atividades (beta-2, itens 2.1 a 2.3): `Habit` (todo dia) × `Scheduled` (recorrência em dias específicos) para a tela `View all`, "tarefa de hoje" (sem `startDate` no futuro) para a Home, e o estado aberto/recolhido das linhas com filhos (aberta enquanto há pendente, recolhida quando todos concluem; a escolha manual vale só para o mesmo estado de conclusão) com seu parse/serialização no aparelho (`STORAGE_KEYS.RITUAL_OPEN`). Puro; a recorrência continua lida por `normalizeSchedule`/`habitCountsOn`.
 **Exports:**
@@ -214,6 +233,10 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 **Chamado por:** `src/App.tsx`, `src/components/DailyRituals.tsx`
 **Régua:** `atividadesLista.test.ts`, `components/DailyRituals.todas.render.test.tsx`
 **Regra de negócio:** Home só de hoje; `View all` com tudo; pai nunca conclui direto. [02-REGRAS-DE-NEGOCIO.md](../02-REGRAS-DE-NEGOCIO.md).
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `consomeCotaDeHabito(a)` (function) — a atividade ocupa a cota de hábitos? Tarefa (para o dono) não gasta vaga; valor que não é objeto conta como hábito (lado conservador).
+- `contaCotaDeHabitos(activities)` (function) — quantas atividades da lista ocupam a cota de hábitos.
 
 ### `src/utils/audioBus.ts`
 **Dono de:** O BARRAMENTO DE ÁUDIO (run `som-01`, Fase 2): sub-mix por categoria, limitador e ducking, substituindo o `AudioContext`-por-chamada de `sounds.ts`.
@@ -247,6 +270,9 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 - `function definirVolumeEfeitos(v: number): void` — função; grava o volume mestre dos efeitos (`SOUND_SFX_VOLUME`, limitado à faixa 0..1, sem emitir evento) e, se o barramento já existe, reaplica o ganho de cada categoria.
 - `function volumeMusica(): number` — função. Volume mestre da música (tema + combate), 0..1.
 - `function definirVolumeMusica(v: number): void` — função; grava o volume mestre da música (`SOUND_MUSIC_VOLUME`) e, com o barramento criado, põe o ganho da trilha em `volumeMusica()` (0 se a música está desligada) e o do tema em `volumeMusica()`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `retomarContexto` (function) — retoma o `AudioContext` suspenso (`resume()`); não faz nada sem barramento, com aba oculta, ou se já está `running`/`closed`; D11 intacta (só existe contexto depois de um gesto).
 
 ### `src/utils/audioFile.ts`
 **Dono de:** A extensão do arquivo de áudio pelo mime REAL gravado (webm, ogg, mp4, m4a, mp3, wav; padrão webm).
@@ -293,6 +319,11 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 **Régua:** nenhuma (`ls src/utils/backgrounds*.test.ts` vazio, 21/09/2026).
 **Exports acrescentados na sincronização 09/12/2026 (lote 4; descrição = comentário do fonte; existência e export conferidos por script em 09/12/2026 por doc-verificador):**
 - `function injetarCenariosNovos(cenarios: ReadonlyArray<{ id: string; namePt: string; nameEn: string; css: string; baseColor: strin…` — função. Cenários novos de tema/elemento (04/11/2026): pintura 1200×648 WebP, chão em 74% (o prompt pede a linha em 74%).
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `GUILD_SCENES_RETIRED_IDS` (const) — set dos cenários `bg-guild-*` ainda fora do jogo (D-26; os 5 voltaram com arte nova). `GUILD_SCENES_RETIRED` (const) — algum ainda aposentado?
+- `isGuildScene` (const) — id começa com `bg-guild-`. `isGuildSceneRetired` (const) — está no set de aposentados.
+- `visibleBackground` (function) — cenário a desenhar a partir do campo equipado: aposentado = `null`; o save não é tocado.
 
 ### `src/utils/bond.ts`
 **Dono de:** O Nível de Vínculo: a trilha unificadora de XP que soma todos os sistemas de cuidado (`docs/PLANO-PRODUTO.md`, Parte 4). ⚠️ Desde o combate v3 (PR7, 06/10/2026) o Vínculo é também o level do usuário (1 ponto de talento por Vínculo, portões em `gates.ts`): o invariante 3 "recompensas só cosméticas" foi reescrito (REGISTRO §24 item 1); o catálogo `BOND_REWARDS` segue cosmético.
@@ -342,6 +373,15 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 **Régua:** `bond.recompensas.test.ts`, `bond.test.ts`, `bond.wiring.test.ts`, `bond.diaCompleto.test.ts` (4, desde `592e2c14` — a virada com dia completo soma exatamente `XP_PERFECT_DAY`; sem, não toca; nível continua derivado; a virada nunca desce `totalXP`, nem na degeneração).
 **Regra de negócio:** O Nível de Vínculo: XP por evento de cuidado, com teto diário suave e escada de recompensas. [02-REGRAS-DE-NEGOCIO.md](../02-REGRAS-DE-NEGOCIO.md).
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `XP_STEP_FRACTION` (const) — 0,1: fração do XP da tarefa dada por subtarefa concluída (tarefa com subtarefas fica +10%..+50% acima da simples); XP de Vínculo, não peso de esforço.
+- `XP_STEP_MAX_PAID` (const) — 5: máximo de subtarefas que pagam XP por tarefa (depois o XP só para).
+- `XP_MEAL_INVITE` (const) — 5: XP por atender o convite do ritmo das refeições (1× por refeição, máx. 3/dia).
+- `BOND_RANKED_MIN_LEVEL` (const) — Vínculo mínimo da Ranqueada do Torneio (`GATES.ranqueada.minBond`); única porta que ainda tem limite por level (12/11/2026).
+- `meetsRankedBond` (function) — true se o XP total já abre a Ranqueada.
+- `xpToRankedBond` (function) — XP que falta para a Ranqueada abrir (0 se já abriu, nunca negativo).
+- `awardStepXP` (function) — dá o XP de uma subtarefa que acabou de ir a feita (idempotência por transição, dentro do updater); devolve estado e contador novo, e para ao bater `XP_STEP_MAX_PAID`.
+
 ### `src/utils/branchMigration.ts`
 **Dono de:** a migração dos ids de CAMINHO renomeados em 29/09/2026 (vírus→poder, dado→harmonia, vacina→benevolência) — o único arquivo de código que ainda conhece os ids antigos, e nem ele os soletra inteiros.
 **Exports:**
@@ -350,6 +390,9 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 **Chamado por:** `src/contexts/GameStateContext.tsx` (`hydrateSave` — localStorage e nuvem), `src/utils/cloudSave.ts` (`adoptCloudSave`), `desktop/renderer/src/cloudSync.ts` (`fetchRemoteSnapshot`, `normalizeForRules`) — importado, nunca copiado (footgun 9).
 **Régua:** `branchMigration.test.ts` (fixtures de save antigo nas 9 formas), `branchRename.contract.test.ts` (nenhum id antigo fora daqui), `functions/api/branchLegacy.parity.test.js`.
 **Regra de negócio:** decisão do dono de 29/09/2026, `REGISTRO-DE-DECISOES.md` §14.5.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `NewBranch` (type) — `'power' | 'harmony' | 'benevolence'`.
 
 ### `src/utils/careCaps.ts`
 **Dono de:** Onde os tetos de cuidado (carinho, comida) moram no save — migração e higienização, nunca a regra.
@@ -496,6 +539,15 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 - `interface CloudSaveOpts { allowRegression?: IntencaoRegressao }` — tipo; opções das gravações na nuvem: só `allowRegression?: IntencaoRegressao`.
 - `async function cloudHexRename(saveId: string, state: unknown, kind: 'pet' | 'especial', nome: string, restore = false): Promise<H…` — função. RENOMEAR NA HEXSMITH (11/11/2026): o servidor valida o nome, debita 'HEX_RENAME_COST' Bits e grava o nome numa escrita ('POST /api/save?action=hexRename').
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `__resetEnviosEmDuvida` (function) — só para teste: zera fila de POSTs e envios em dúvida.
+- `HexFairOutcome` (type) — resultado da compra Hexsmith na Feira: `{ok:true, already, price}` ou `{ok:false, kind:'offline'|'saldo'|'conflict'|'server'|'gone'}`.
+- `cloudHexFair` (function) — compra de item da Hexsmith na Feira de verdade (`POST /api/save?action=hexFair`): sobe o estado local, compra contra a oferta sorteada pelo servidor, mesma fila de `cloudHexForge`; sem rede não compra.
+- `HexRenameOutcome` (type) — resultado de renomear na Hexsmith: `{ok:true, already, nome, hexPetRenames?, credits?}` ou `{ok:false, kind:'offline'|'saldo'|'conflict'|'rejected'|'server'}`.
+- `lerRevisao` (function) — reexport de `saveRevision`: lê a revisão conhecida do save desse saveId.
+- `gravarRevisao` (function) — reexport: grava a revisão (base do POST condicional).
+- `esquecerRevisao` (function) — reexport: apaga a revisão gravada.
+
 ### `src/utils/collectionDates.ts`
 **Dono de:** Registra a data em que um item de coleção (forma, sonho, achado) foi obtido pela primeira vez.
 **Exports:**
@@ -528,6 +580,12 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 - ⚠️ As quatro regras da demo (salva só local, sem XP, sem compras, sem PvP) são do DONO: "ela salva localmente em cache apenas, não ganha XP, não faz compras e não entra em PvP". Nenhum ponto compara `demoLocal` à mão (a régua reprova).
 **Regra de negócio:** A demo local — [02-REGRAS-DE-NEGOCIO.md](../02-REGRAS-DE-NEGOCIO.md), fluxo em [03-FLUXO-DE-TELAS.md](../03-FLUXO-DE-TELAS.md).
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `isDemoBlockedView` (function) — views que a demo ignora no `goTo`: `page:settings`, `page:evolution`, `evolution`.
+- `isDemoHiddenLot` (function) — lote escondido na demo: `laboratorio` + `evolucao`.
+- `setDemoNetworkOff` (function) — liga/desliga o guard único de rede da demo (instala um wrapper de `window.fetch` que barra `/api/*`).
+- `isDemoNetworkOff` (function) — o guard de rede da demo está ligado?
+
 ### `src/utils/demoStart.ts`
 **Dono de:** Montar o save da demo local e sair dela (07/10/2026) — a parte do `demoMode.ts` que precisa de `bond.ts` e do catálogo de iniciais.
 **Exports:**
@@ -538,6 +596,10 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 **Chamado por:** `src/App.tsx`, `src/utils/demoMode.test.ts`, `src/contexts/GameStateContext.demoLocal.test.tsx`
 **Régua:** `demoMode.test.ts`, `GameStateContext.demoLocal.test.tsx`.
 **Regra de negócio:** A demo local — [02-REGRAS-DE-NEGOCIO.md](../02-REGRAS-DE-NEGOCIO.md).
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `keepDemoVitalsFull` (function) — na demo (portfólio) mantém vida e energia cheias e fome no máximo; devolve a mesma referência quando já está tudo cheio.
+- `localizeDemoActivities` (function) — traduz o nome das atividades semente da demo para o idioma atual; não toca hábito renomeado pela pessoa; devolve o mesmo array se nada muda.
 
 ### `src/utils/embedMode.ts`
 **Dono de:** O predicado `isEmbedMode()` — "estou em `/embed`, embutido no portfólio do dono?" (11/10/2026). Módulo FOLHA. O critério é o caminho EXATO `/embed` (não `/embed/`, que não casa a regra de `public/_headers`), o mesmo que `public/sw.js` enxerga.
@@ -612,6 +674,45 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 - `interface GuildWarReplay { enemy: string; duels: Array<{ seed: number; me: DuelSide; opp: DuelSide }> }` — tipo. O replay da guerra de clã (22/11/2026): a semente e as duas fichas de cada confronto, como o servidor gravou.
 - `const getGuildWarReplay = (id: string): Promise<GuildWarReplay | null> =>` — função; lê `guildWarReplay`; filtra os duelos com `seed` numérico finito, corta o nome do inimigo em 24 caracteres e devolve `null` se não sobra nenhum duelo.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `reserveNickname` (function) — reserva o apelido (único, sem diferenciar maiúsculas) via POST `nickname`; lança `Error('name taken')` se outra conta já o usa.
+- `suggestNames` (function) — sugestões de nomes do diretório por prefixo (GET `names`; no máximo 8, só nomes).
+- `isFalhaDeRede` (function) — true para falha de TRANSPORTE (TypeError, `request failed (5xx)`, corpo ilegível); erro de decisão do servidor não conta.
+- `MATCH_RETRY_DELAYS_MS` (const) — recuos de nova tentativa `[1000, 3000]` ms dos envios de duelo/treino.
+- `playMatchComRetry` (function) — `playMatch` com a semente do duelo e retentativas com recuo SÓ para falha de rede.
+- `getSparOpponents` (function) — GET `sparOpponents`: oponentes do Treino (Sparring) por faixa de Vínculo + estado dos tickets do dia.
+- `startSpar` (function) — POST `sparStart`: abre a luta de Treino contra um oponente; devolve `seed`, os dois lados (`DuelSide`) e os tickets.
+- `buySparTicket` (function) — POST `sparBuyTicket`: ticket EXTRA do Treino (+20 partidas sem Honra; servidor limita a 3/dia); `phase` `'reserve'`/`'confirm'`; o chamador só cobra os Bits se vier `ok`.
+- `confirmSparTicketComRetry` (function) — repete a CONFIRMAÇÃO do ticket (depois dos 30 Bits cobrados) com recuo só para falha de rede; a reserva vale 2 min e concede uma vez só (repetição pós-sucesso volta 409 `no reserve`).
+- `SparResult` (interface) — resposta da partida de Treino: `won`/`draw`/`outcome`, placares, `honor` (0, 1 ou 2, decidida e limitada no servidor) e flag de teto do dia atingido.
+- `playSpar` (function) — POST `sparMatch`: envia taps/desistência/semente e devolve o `SparResult`.
+- `playSparComRetry` (function) — `playSpar` com a semente e retentativas com recuo só para falha de rede.
+- `SeasonHistoryEntry` (interface) — uma temporada ENCERRADA em que o jogador jogou: `season`, `place` (colocação final), `points`.
+- `SeasonHistory` (interface) — histórico do PRÓPRIO jogador: `seasons`, `best`, `last` (mês anterior; `null` = não jogou ou venceu no KV), `lastSeason`, flag de GM/admin (fora do ranking).
+- `getSeasonHistory` (function) — GET `seasonHistory` do próprio id.
+- `GiftItem` (interface) — presente na fila do servidor: `from`, `bits`, `at`, `gid` opcional.
+- `enviarGiftsAck` (function) — `giftsAck` em lotes de 50 ids; falha de rede é engolida (o próximo resgate reenvia).
+- `resgatarPresentes` (function) — resgate com ack (L03-01): devolve `{gifts, confirmar}`; `confirmar()` registra os gids como pendentes (`giftsCredited.ts`) e o ack só sai depois que um save ok prova o crédito; gid já confirmado não recredita; servidor antigo (sem `ack`) = comportamento antigo.
+- `GuildCasa` (interface) — a casa do clã como o cliente a conhece: `nivel` (`CasaStageId`), `nivelIndex`, `perto` binário, `progresso` agregado, `bitsTotal` do clã, `slots` de item, `buffs` (saldo/preço/ativos/`euPosso`), `mine` (slot e `capReached`). Nunca doação por pessoa.
+- `guildCall` (function) — chamada genérica à API de guilda (`action`, método, params, body) com auth; erros viram `GuildError` com `kind`.
+- `GuildInviteResult` (type) — estado do convite de clã: `sent`, `member`, `inGuild`, `full`, `notFound`, `rate`, `offline`, `login`, `error`.
+- `inviteToGuild` (function) — `guildInvite`: manda ao convidado (pid público) uma carta do Papus com nome e código do clã; devolve um estado, nunca lança.
+- `hitGuildRaidEvento` (function) — mesma rodada da Missão, mas devolve também `evento` (Feira do Chefe), `feiraLoja` e `achado` higienizados; `evento` é `null` com a Feira desligada.
+- `getGuildFeira` (function) — evento de hoje da Feira (reabrir a folha); `null` = Feira desligada/servidor antigo/sem roda.
+- `attackGuildFeira` (function) — ataque do dia ao Chefe (`taps` de torcida por balde de 3 s); 404 vira `null`, 429 `dailyLimit` e 409 sobem como `GuildError`.
+- `claimGuildFeira` (function) — resgate do abate, idempotente; o 409 `alreadyClaimed` devolve o MESMO recibo.
+- `startGuildFeiraTrail` (function) — começa o Desafio de hoje (servidor gera a instância e o relógio do piso de tempo).
+- `doneGuildFeiraTrail` (function) — entrega a solução do Desafio; 400/409/429 sobem como `GuildError`.
+- `donateToGuild` (function) — doa Bits à CASA; devolve `accepted` (o que o servidor aceitou dentro do teto do dia) e a vista do clã; o chamador desconta SÓ `accepted`.
+- `buyGuildBuff` (function) — compra buff do clã com o tesouro (só anfitrião); manda só `buffId` + `opId`, repetir o `opId` não cobra de novo.
+- `setGuildSlot` (function) — põe (ou tira, com `null`) o item do SEU slot na casa; um item por pessoa.
+- `WarOutcome` (type) — desfecho de um confronto da guerra: `win` | `draw` | `loss`.
+- `WarSeekState` (type) — resposta da busca de guerra: `small` | `already` | `waiting` | `done`.
+- `sanitizeWar` (function) — higieniza o estado da guerra (`waiting` com `size`, `last` com dia/desfecho/duelos/tamanho/nome do inimigo); lixo vira vazio.
+- `seekGuildWar` (function) — `guildWarSeek`: procura guilda rival do MESMO tamanho; devolve `state` (padrão `waiting`) e `war` higienizado.
+- `getGuildFeiraLoja` (function) — a loja da Feira de verdade de hoje; `null` = sem feira/desligada/servidor antigo.
+- `buyGuildFeiraLoja` (function) — compra de item do Mercado na feira: o servidor confere oferta e limite de 1 e devolve o PREÇO (`{price}`); o cliente debita esse preço.
+
 ### `src/utils/minigameDifficulty.ts`
 **Dono de:** o rótulo da dificuldade dos minijogos — Comum/Avançado (PT) e Common/Advanced (EN), dono 30/10/2026; os ids e valores de save (1/2) não mudaram.
 **Sincronização 09/11/2026:** `ADVANCED_BITS_FACTOR` (2): o modo Avançado paga ×2 Bits na Corrida e na Pedra·Papel·Tesoura (pedido do dono 03/11/2026); o teto diário de Bits dos minijogos continua valendo.
@@ -623,6 +724,12 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 **Exports:** tipos `BolhasMode`, `BubbleKind`, `Bubble`, `Staircase`; `BOLHAS_FOCO_DURATION_MS`, `BOLHAS_WISP_RATIO`, `BOLHAS_MAX_BITS` (8), `BOLHAS_POINTS_PER_BIT` (6), `BOLHAS_START_INTERVAL_MS`/`_MIN_`/`_MAX_`, `BOLHAS_CALMA_INTERVAL_MS`, `BOLHAS_CALMA_RISE_MS`, `STAIRCASE_WINDOW`/`_MIN_SAMPLES`/`_FAST_ABOVE`/`_SLOW_BELOW`; `initialStaircase`, `recordOutcome`, `riseMsFor`, `spawnBubble` (calma nunca gera fiapo), `bubbleProgress`, `hasEscaped`, `timeLeftMs`, `bolhasBits(score)`.
 **Chamado por:** `src/components/mente/BolhasGame.tsx`, `src/components/play/PlaySheets.tsx`.
 **Régua:** `src/utils/mente/bolhas.test.ts`, `src/components/mente/ecoBolhas.render.test.tsx`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `BOLHAS_MIN_INTERVAL_MS`, `BOLHAS_MAX_INTERVAL_MS` (const) — 500 ms e 1400 ms: intervalo entre bolhas no ritmo normal.
+- `STAIRCASE_MIN_SAMPLES` (const) — 6 amostras mínimas antes de a escada adaptativa mudar o ritmo.
+- `STAIRCASE_FAST_ABOVE` (const) — 0,9: acerto acima disto acelera.
+- `STAIRCASE_SLOW_BELOW` (const) — 0,75: acerto abaixo disto desacelera.
 
 ### `src/utils/mente/eco.ts`
 **Dono de:** Eco do Pet (Ateliê da Mente, 30/09/2026): a sequência de 4 pedras que cresce 1 por acerto (e o modo reverso), a checagem do toque, a velocidade de reprodução e o pagamento pelo maior eco.
@@ -653,6 +760,9 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 **Exports:** tipos `Forma`, `Lugar`, `TrocaRule`, `TrocaSide`, `ArtTier`, `TrocaCard`, `TrocaState`, `SortResult`, `Rng`; `TROCA_SESSION_MS`, `TROCA_DECK_SIZE` (30), `TROCA_SWITCH_MIN`/`_MAX` (5/8), `TROCA_MAX_BITS` (6, derivado de `TROCA_DECK_SIZE`/`TROCA_CORRECT_PER_BIT`), `TROCA_CORRECT_PER_BIT` (5), `TROCA_CONFLICT_RATIO`; `trocaBits`, `sideFor`, `isCorrect`, `isConflict`, `buildDeck`, `nextSwitchAfter`, `initialTrocaState`, `applySort`, `trocaOver`, `seededRng`.
 **Chamado por:** `src/components/mente/TrocaGame.tsx`, `src/components/play/PlaySheets.tsx`.
 **Régua:** `src/utils/mente/troca.test.ts`, `src/components/mente/trocaPicross.render.test.tsx`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `TROCA_SWITCH_MAX` (const) — 8: teto de trocas de regra por sessão do jogo Troca.
 
 ### `src/utils/refugio/convite.ts`
 **Dono de:** o convite ao Refúgio (30/09/2026): quando aparece (humor do dia 1–2, 1×/dia do jogador, 3 dias de intervalo depois de exibido, 7 de silêncio após 2 dispensas seguidas) e o estado no save (só datas e contagem de dispensas, nunca o humor).
@@ -689,6 +799,10 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 **Dono de:** o ícone de cada prédio na pílula do mapa (03/11/2026, dono: a placa de madeira saiu; ficou pílula escura com ícone + nome). Só nomes do subset do `Icon`.
 **Exports:** `LOT_ICON` (`area:lote` → nome do ícone) · `lotIconName(areaId, lotId)` (fallback `home`).
 **Quem chama:** `components/nav/AreaScene.tsx`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `LOT_ICON_ART` (const) — arte PNG 96² do prédio na pílula do mapa, por chave `<área>:<lote>` (ex.: `mercado:itens`).
+- `lotIconArt` (const) — arte do prédio por `(areaId, lotId)`; `undefined` se não houver.
 ### `src/utils/resultEssences.ts`
 **Dono de:** as essências na tela de resultado (04/11/2026, dono): junta os drops da partida por id e os entrega como linhas `kind: 'essence'` do livro "Ganhou" do `ResultScreen`. Puro; não credita nada (quem credita é `applyEssences`).
 **Exports:** `tallyEssences(drops)` · `essenceLedgerRows(drops)` · `essenceIconSrc(id)` · `essenceName` (reexport).
@@ -699,6 +813,10 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 **Exports:** `EvoEvent` · `parseEvoStage` · `isEvoStep` · `sanitizeEvoEvents` · `evoKey` · `evoText` · `enqueueEvo`.
 **Quem chama:** `components/EvoBanner.tsx`.
 **Régua:** `src/utils/evoFeed.test.ts`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `EVO_MAX_AGE_MS` (const) — 1 h: aviso mais velho não é "acabou de evoluir" e não entra na faixa.
+- `freshEvoEvents(events, lastSeenAt, now, ownName?)` (function) — eventos do feed que ainda valem: mais novos que o último visto, com no máximo 1 h, e que não são da própria conta.
 ### `src/utils/lotIndicators.ts`
 **Dono de:** os indicadores "há o que gastar" sobre os prédios do mapa (04/11/2026, dono): Soulsmith com aprimoramento possível (`forgeReadySlots`) e Santuário do Vínculo com pontos de talento livres (`talentPointsFree`). Puro, só lê o save.
 **Exports:** `LotIndicatorId` · `forgeReadySlots(gs)` · `talentPointsFree(gs)` · `lotIndicators(gs)`.
@@ -709,6 +827,9 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 **Exports:** `DAILY_EVENT_BUILDING` · `lotMissionMarks(input)` · `LotCoinId` · `LOT_COIN_RULES` (lista tipada; hoje só o Refúgio: energia do dia não tomada e energia abaixo do máximo) · `lotCoins(state, nowMs)`.
 **Quem chama:** `App.tsx` (props `buildingMarks`/`buildingCoins` do `AreaView`).
 **Régua:** `src/utils/lotMarks.test.ts`, `src/components/nav/AreaView.marcasAcima.render.test.tsx`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `LotMarkInput` (interface) — entrada das marcas dos lotes do mapa: `buildings` (marcas de missão de prédio, o Caderno), a marca do Passeio e demais sinais.
 ### `src/utils/resultExtras.ts`
 **Dono de:** os extras da tela de resultado (03/11/2026, dono): a barra de Bits do dia (só com o teto em 100%) e a linha da missão do dia do jogo que acabou. Puro; o `App` monta e entrega pelo contexto.
 **Exports:** `buildResultExtras(state, day, bondLevel, isPt)` · tipos `ResultExtras`, `ResultMission`.
@@ -717,10 +838,16 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 **Dono de:** o coliseu EXCLUSIVO do Torneio por faixa (03/11/2026, dono). Faixa sem arte cai na maior abaixo que tem; Mestre/Grão-Mestre usam o Diamante.
 **Exports:** `coliseuSceneFor(tierId)` · `coliseuTierOf(tierId)` · `COLISEU_TIERS`.
 **Quem chama:** `components/TournamentPage.tsx` (prop `scene` do `DuelScreen`).
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `ColiseuTier` (type) — faixa do Coliseu (`madeira, bronze, prata, ouro, platina…`), de `COLISEU_TIERS`.
 ### `src/utils/refugio/energia.ts`
 **Dono de:** a energia do Refúgio (02/11/2026, pedido do dono): concluir UMA atividade (respiração inteira ou 30 bolhas calmas) devolve metade da energia máxima, 1× por dia do jogador somando as duas. Sem número nem aviso na tela.
 **Exports:** `REFUGIO_ENERGY_FRACTION` (0,5) · `REFUGIO_BUBBLES_TO_COMPLETE` (30) · `sanitizeRefugioEnergyDay` (leitura tolerante de `refugioEnergyDay`) · `refugioEnergyTaken` · `grantRefugioEnergy` (puro, idempotente; passa por `setEnergy`, que limita ao máximo).
 **Chamado por:** `src/App.tsx` (`onRefugioComplete`), `src/contexts/GameStateContext.tsx`, `src/components/mente/BolhasGame.tsx`. **Régua:** `src/utils/refugio/energia.test.ts`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `RefugioEnergyState` (interface) — fatia do save: fome (`HungerState`) + `refugioEnergyDay` e `playerDayTz`.
 
 ### `src/utils/refugio/respiracao.ts`
 **Dono de:** Respirar com o Soulmon (Refúgio, 30/09/2026): os ritmos (calma 4-0-6, quadrada 4-4-4-4), as durações de 1 a 3 min arredondadas para ciclos inteiros e a fase de um instante. Não mede nada e não tem pagamento.
@@ -733,6 +860,13 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 **Exports:** tipos `ChamaFase`, `ChamaSegmento`, `ChamaMomento`; `CHAMA_DURACOES_MIN`, `CHAMA_DURACAO_PADRAO`, `CHAMA_BITS`, constantes de fase; `ciclosPara`, `roteiro`, `sessaoMs`, `faseEm`, `chamaVisivel`, `premioDevido`, `diaLocal`, `textoFase`.
 **Chamado por:** `src/components/refugio/ChamaGame.tsx`.
 **Régua:** `src/utils/refugio/chama.test.ts`, `src/components/refugio/chama.render.test.tsx`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `CHEGADA_S` (const) — 20 s: fase de chegada da sessão da chama.
+- `OLHAR_S` (const) — 60 s: cada fase de olhar.
+- `FECHAR_S` (const) — 40 s: cada fase de fechar os olhos.
+- `REPOUSO_MIN_S` (const) — 30 s: repouso final mínimo.
+- `FECHO_S` (const) — 10 s: fecho. A sessão = chegada + N×(olhar+fechar) + repouso + fecho, com N pelo tempo total.
 
 ### `src/utils/refugio/sinoChama.ts`
 **Dono de:** o sino suave sintetizado e a vibração curta das trocas de fase da Chama; respeita `isMuted` e `isVibrateOn`.
@@ -867,6 +1001,19 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 **Exports acrescentados na sincronização 09/12/2026 (lote 4; descrição = comentário do fonte; existência e export conferidos por script em 09/12/2026 por doc-verificador):**
 - `function diamondsText(n: number): string` — função. "1 Diamante" / "150 Diamantes" no idioma ativo (plural por 'Intl.PluralRules'; ru tem one/few/many).
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `BitsPack` (type) — um elemento de `BITS_PACKS` (pacote de Bits comprável com Créditos).
+- `BitsPackId` (type) — `BitsPack['id']`.
+- `SPAR_HONOR_MAX`, `SPAR_HONOR_DAILY_CAP` (const) — 2 de Honra por vitória no Treino e teto 20/dia; espelho de `functions/api/_treino.js` só para a prévia da tela (vale o `honor` do servidor; paridade em `community.treino.test.js`).
+- `BitsCategory` (type) — `'minigames'|'explorar'|'arena'`, as categorias que pagam Bits com teto próprio (§456).
+- `BITS_CATEGORIES` (const) — a lista das três categorias.
+- `BITS_PER_CATEGORY_PER_DAY` (const) — 75 Bits/dia por categoria, além do teto geral `MINIGAME_BITS_PER_DAY` (150).
+- `sanitizeBitsCat(raw)` (function) — normaliza o `cat` do save: só chaves conhecidas, só números finitos ≥ 0; ausente/lixo = `undefined`.
+- `minigameBitsCategoryToday(state, dayKey, category)` (function) — Bits já creditados HOJE numa categoria (dia diferente ou save antigo = 0).
+- `bitsCategoryCap(extraCap?)` (function) — teto da categoria: 75 + `extraCap` (Agulha de bússola, §393).
+- `minigameBitsGrantedIn(already, categoryAlready, amount, extraCap?)` (function) — Bits efetivamente creditáveis: o menor entre teto geral e da categoria; recusa suave (corta só o excedente, o resto da recompensa segue).
+- `minigameBitsCap(extraCap?)` (function) — teto geral diário = `MINIGAME_BITS_PER_DAY` + `extraCap` válido (nunca abaixo da base).
+
 ### `src/utils/dailyReset.ts`
 **Dono de:** A VIRADA DO DIA: cálculo de HP perdido, meta do dia, degeneração e redenção — a função pura que o hook de reset chama.
 **Exports:**
@@ -906,6 +1053,10 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 **Régua:** `dailyReset.escudos.test.ts`, `dailyReset.test.ts`
 **Regra de negócio:** A virada do dia: perda de HP, meta do dia, degeneração e a rota de redenção. [02-REGRAS-DE-NEGOCIO.md](../02-REGRAS-DE-NEGOCIO.md).
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `degeneratedEvolutionPoints` (function) — pontos do gauge após a degeneração: piso = metade do gauge do estágio novo, custo = `DEGENERATION_PERFECT_DAYS_COST` dias de teto diário do estágio novo; usada pela virada e por `handleDegenerate`.
+- `settlePendingRollover` (function) — roda a virada pendente (`computeDailyReset`) antes de escrever no dia; sem virada pendente devolve o MESMO objeto.
+
 ### `src/utils/decorPrices.ts`
 
 **O que faz:** tabela da decoração de Bits: preço antigo, faixa (×2/×3/×5) e motivo. O preço vivo mora em `utils/shop.ts`.
@@ -920,12 +1071,18 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 
 **Régua:** `src/utils/decorPrices.test.ts`.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `CosmeticElement` (interface) — item cosmético com `element?`: só aparece à venda para quem tem Soulmon daquele elemento (par conta como cada componente).
+
 ### `src/utils/decorRules.ts`
 **Dono de:** a regra REAL da decoração dita ao jogador (D2, 02/10/2026): limite de peças e por que uma peça não aparece no cenário atual.
 **Exports:** `DECOR_MAX_TOTAL`, `decorBlockReason(item, bg)`, `decorReasonText(reason, isPt)`, `decorRuleText(isPt)`, `DecorBlockReason`.
 **Chamado por:** `src/components/mercado/ShopShelf.tsx`
 **Régua:** `src/utils/decorRules.test.ts`, `src/components/mercado/MercadoConfirmar.render.test.tsx`.
 **Regra de negócio:** 1 peça por espaço do palco (`SLOT_ORDER`), até 5 ao mesmo tempo; equipar é livre, a restrição é de exibição (sem cenário, cenário `void`, espaço que o cenário não oferece, `fits` indoor/outdoor). Regras de composição de arte, não de economia; a alternativa que perdeu ("qualquer peça em qualquer fundo") está em `REGISTRO-DE-DECISOES.md` §19.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `decorFitLabel` (function) — pílula "interno/externo" da peça (I6): `fits` ausente = `any`; devolve `{fit, text}` PT/EN.
 
 ### `src/utils/decorLuz.ts`
 **Dono de:** Quais peças de decoração emitem luz, onde fica o halo e se apagam (`luz`), acendem (`noite`) ou nunca apagam (`sempre`, Cristal Fundador) quando o pet dorme.
@@ -1079,6 +1236,9 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 **Exports acrescentados na sincronização 09/12/2026 (lote 4; descrição = comentário do fonte; existência e export conferidos por script em 09/12/2026 por doc-verificador):**
 - `const ARENA_BANNER_ATIVO = false;` — constante. Banner de ilustração no topo do modal da Arena (DueloSheet).
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `sceneBackground` (function) — `background` de tela cheia: degradê turquesa escuro embaixo sobre a cena `SCENE_BG[key]`.
+
 ### `src/utils/gainArt.ts`
 **Dono de:** peças estáticas de ganho (96²) e movimento (64²) da entrega 2, dentro do visor — `GAIN_ART` (perfectDay, levelup, chest, confetti, evolutionBurst, focusSeal, heal) e `MOVE_ART` (dustPuff, speedLines, jumpArc, landImpact, sleepZ, wakeStretch, poof).
 **Chamado por:** `components/EvolutionCeremony.tsx` (`evolutionBurst` de `GAIN_ART`); os demais momentos seguem listados no cabeçalho do arquivo, sem chamador ainda.
@@ -1123,6 +1283,9 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 **Exports:** `TORCIDA_TAPS_FULL` (16, o do duelo e da Arena — de `_duel.js`; era 8 até a rodada 5/I10) · `TORCIDA_PVE_TAPS_FULL` (8, o gauge antigo do PvE, sem chamador de UI desde o PR4: a Masmorra e o Pesadelo NÃO têm torcida) · `TORCIDA_BASE_FRAC` (0,5 do `dmg` do estágio = golpe-base) · `TORCIDA_PVE_SPECIAL_MULT` (3, decisão do dono 02/10/2026 — TORC-1) · `torcidaTap(taps, full?)` · `torcidaFill(taps, full?)` · `torcidaCheio(taps, full?)` (`full` padrão = PvE) · `torcidaStrike(petDmg, taps, dmgReduction)` → `{ dmg, special, tapsLeft }` · `TIMING_CHEER_ENABLED` (reexport, `false`).
 **Quem chama:** `NightmareBattle`, `DungeonGame`, `DuelScreen` (`torcidaTap`), `TorcidaKit`.
 **Régua:** `src/utils/torcida.test.ts` — a torcida só soma (gauge vazio ou parcial dá o golpe-base, nunca menos).
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `TorcidaStrike` (interface) — golpe da torcida: `dmg`, `special` (gauge cheio gasto), `tapsLeft`.
 
 ### `src/utils/combate/alvo.ts`
 **Dono de:** ALVO POR TOQUE (03/11/2026, dono): quem o jogador mira numa luta contra vários inimigos. O inimigo tocado vira o alvo a partir do PRÓXIMO golpe; se ele cai (ou a escolha é inválida), volta a regra automática de sempre (o 1º vivo). Sem escolha o resultado é idêntico ao de antes — não muda dano nem balanço.
@@ -1201,6 +1364,9 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 **Régua:** `src/utils/combate/combate.test.ts` (gates 2, 3, 4, 7 e 8) e `combate.v11.test.ts` (regressão 300/300, fightSteps ≡ fight, golpe normalizado, sorte por estágio, ganchos).
 **HP INTEIRO (30/10/2026, REGISTRO §192, espelhado em `functions/api/_combate.js`):** o núcleo ainda raciocina em frações 0..1, mas todo lutador tem `hpPoints(hp)` pontos inteiros e TODA mudança de vida é arredondada a eles: `HP_POINTS_PER_HP` (30) · `hpPoints(hp)` (= max(1, round(hp·30)); o máximo que as telas mostram) · `damagePoints(frac, pts)` (golpe que causa dano tira no mínimo 1 ponto; 0 se não causa) · `startPoints(frac, pts)` (início em pontos inteiros, ≥ 1; acima de 1 é permitido — o chefe da Feira). `FightEvent` carrega os pontos que saíram da BARRA; cura e escudo também são pontos inteiros; 0 ponto = nocaute na hora.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `compFx` (const) — `{comp: n}` só quando `n > 0` (sem companheiro, eventos ficam byte a byte iguais).
+
 ### `src/utils/combate/mixAtaques.test.ts`
 **Dono de:** a régua do mix {à distância, corpo a corpo} × {corte, splash} dos inimigos (REGISTRO §282): as 4 combinações entre 18% e 32% no elenco da Masmorra/Fenda e nas 17 criaturas da Arena (`foeStrikeForm`, `FORMA_MELEE_PCT` em `combatFx.ts`). Só teste.
 
@@ -1262,6 +1428,9 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 **Chamado por:** ninguém ainda (só a régua).
 **Régua:** `src/utils/combate/combate.test.ts` (gate 5 + prova de vermelho com dot ×1,5) e `group.test.ts` (AC7).
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `GroupRunResult` (interface) — resultado de uma run do grupo: `won`, `total` (s, só se venceu). `AreaDelta` (interface) — diferença área vs. single: `dWin` (pp) e tempo médio das vitórias.
+
 ### `src/utils/combate/elementEffects.ts`
 **Dono de:** a tabela `(família, elemento do especial) -> efeito` (REGISTRO §228). `direct` nunca tem efeito; derivado herda do primeiro componente com par na família.
 **Dano contínuo por elemento (01/12/2026, §P-DOT-4-VISUAIS):** `DOT_POR_ELEMENTO` liga os 20 elementos base aos 4 visuais do `dot` (`queimadura`, `veneno`, `sangramento`, `maldicaoContinua`); só aparência, sem regra nova no núcleo. `EfeitoElemento` ganhou `sangramento` e `maldicaoContinua`. Régua: `dotVisual.test.ts` (os 273).
@@ -1269,6 +1438,11 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 - `efeitoDoEspecial(family, elemento)`, `efeitoVisivel(family, elemento, mecanicaLigada?)`, `EFEITOS_COM_MECANICA` (const), tipo `EfeitoElemento`.
 - `comEfeitoDoElemento(sp, elemento, pesadelo?, masmorra?)` — §334: com `masmorra` a cura contínua leva `effectTuneMasmorra()` (`dungeonPlayerSide` liga fora do Pesadelo).
 **Régua:** `src/utils/combate/elementEffects.test.ts`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `elementoDaCoroa` (const) — chave de elemento da Coroa de efeito: `PREFIXO_COROA + efeito`.
+- `EFEITOS_PVE_LIGADOS` (const) — regras de efeito ligadas em PvE (§228): as que passam no gate ±3pp.
+- `efeitoElementoPve` (function) — elemento que a tela passa ao simulador, só se a regra do par está ligada; a Coroa prevalece sobre o Amuleto; PvP nunca chama.
 
 ### `src/utils/combate/foeFamilies.ts`
 **Dono de:** o ESPECIAL DOS INIMIGOS (REGISTRO §290): sorteio determinístico por chave (FNV-1a) do tipo de especial de selvagens da Arena e do Endless Rift/Masmorra e dos simulados. Champion em diante: 50% dano direto e ~10% de cada outro (buff, DoT, cura, HoT, debuff); Rookie: 75% direto e ~5% de cada. O especial que o JOGADOR escolhe não passa aqui; o Pesadelo fica fora. HoT = `shield` + `effect: 'hot'` (só núcleo de grupo; no 1v1 vira `shield`). DoT e HoT dos inimigos levam `OVER_TIME_BONUS` (1,15). **Exports:** `FoeKind`, `FOE_MIX`, `foeHash`, `foeKindOf`, `foeSpecialOf`, `foeFamilyOf`. **Chamado por:** `arena.ts` (`arenaFoe`/`arenaFoeSides` com `mix`), `dungeon.ts` (`buildDungeonWave`). **Espelho:** `functions/api/_foeFamilies.js`. **Régua:** `src/utils/combate/foeFamilies.test.ts`.
@@ -1288,6 +1462,26 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 **Chamado por:** `combate/fight.ts`, `combate/group.ts`, `combate/ruler.ts`.
 **Régua:** `src/utils/combate/combate.test.ts` (gate 5) e `combate.v11.test.ts`.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `CROWN_ONLY_FAMILIES` (const) — `defBuff`, `atkDebuff`, `spdDebuff`: famílias que só existem via Coroa da Hexsmith (não sorteáveis).
+- `ALL_SPECIAL_FAMILIES` (const) — sorteáveis + coroa; base do tipo `SpecialFamily`.
+- `DrawnFamily` (type) — as 7 famílias sorteáveis (`SPECIAL_FAMILIES`).
+- `isSpecialFamily` (const) — type guard: string que pertence a `ALL_SPECIAL_FAMILIES`.
+- `SPECIAL_POWER_PVE` (const) — poder por família no PvE (tabela do spike anterior ao ajuste do 1v1; `direct/dot/heal/shield` 1, `atkBuff`/`defDebuff` 1,01, `spdBuff` 1,82…); separado de `SPECIAL_POWER` do PvP (§325).
+- `EFFECT_TUNE_PVP` (const) — afinação dos efeitos no PvP (`silenceHits 1, silenceKeep 1, slowScale 0,3, slowKeep 0,8, hotScale 1,05`); vem da simulação de `hexsmith.efeitosPvp.test.ts`.
+- `FAMILY_TUNE` (const) — corte por golpe das famílias novas: `guardCut 0,5`, `weakCut 0,57`, `spdDebuffScale 1`, `dragStretch 1,75`.
+- `EFFECT_FAMILY` (const) — efeito → família-base (a Coroa de efeito só vale sobre ela; p.ex. `hot`→`shield`, `slow`→`defDebuff`).
+- `specialOfPve` (function) — monta o `Special` com o poder do PvE (`SPECIAL_POWER_PVE`); usado por Arena/Masmorra/Pesadelo/inimigos.
+- `PveEngine` (type) — `'arena' | 'dungeon' | 'pesadelo'`: motor PvE para o multiplicador por motor.
+- `CHEER_SCALE_MAX` (const) — 1,15: teto de escala de talento sobre o ganho da torcida do PvP (espelho em `_combate.js`).
+- `START_ENERGY_MAX` (const) — 9: teto da energia inicial do especial dada por talento (`tal-pvp-04`).
+- `DOT_RESIST_MAX` (const) — 0,18: teto de resistência a DoT por talento (`tal-pvp-06`).
+- `cleanStartEnergy` (function) — higieniza: número finito clampado em [0, `START_ENERGY_MAX`], senão 0.
+- `START_SHIELD_MAX` (const) — 0,01: fração máxima de HP de escudo inicial por talento (`tal-pve-07`).
+- `cleanStartShield` (function) — clamp em [0, `START_SHIELD_MAX`], senão 0.
+- `cleanDotResist` (function) — clamp em [0, `DOT_RESIST_MAX`], senão 0.
+- `cleanCheerScale` (function) — clamp em [1, `CHEER_SCALE_MAX`], senão 1 (nunca reduz nem explode o ganho).
+
 ### `src/utils/combatFx.ts`
 **Dono de:** a ARTE e o RITMO das ações visuais da cena de combate (`games/BattleStage.tsx`, 02/10/2026, rodada 5/I10): qual figura de skill do elemento (`fx-<id>-<estado>`) entra em cada ação e quanto tempo dura. Não decide regra de jogo.
 **Dano contínuo (01/12/2026):** `StatusFxKind` ganhou `sangramento` (glifo e folha do DoT genérico, forma `⸽`, "Bleeding"/"Sangramento"); a maldição de dano contínuo é `maldicao` com `StatusVariant` `continua` (mesma arte e rótulo). `withRealFx` escolhe o selo do DoT pelo efeito do elemento de quem o aplicou; em `useGroupBattle` o DoT que o Soulmon recebe usa o elemento do último inimigo que o lançou.
@@ -1302,6 +1496,41 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 **Exports acrescentados na sincronização 09/12/2026 (lote 4; descrição = comentário do fonte; existência e export conferidos por script em 09/12/2026 por doc-verificador):**
 - `const STATUS_FX_KINDS: readonly StatusFxKind[] = ['buff', 'debuff', 'maldicao', 'dot', 'queimadura', 'veneno', 'sangramento', 'si…` — constante; sem comentário no fonte (assinatura acima; ler o corpo).
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `fxArtId` (function) — id do elemento cuja arte `fxFrame` de fato devolve para o estado (cai em `neutro`/fallback quando falta arte); é o id que vale para a direção da arte (`fxFacing.ts`).
+- `opponentElementFor` (function) — elemento do oponente de um duelo: o que o perfil público publica (se casa `^[a-z][a-z0-9_-]{0,31}$`); sem ele, `neutro`, nunca hash/sorteio.
+- `dungeonEnemyElement` (function) — elemento de inimigo da masmorra/pesadelo: o `element` da criatura nova; sem ele, o do roster pela chave do `stage`; linhas antigas seguem com o elemento sorteado pelo estágio.
+- `dungeonFoeSpecialLabel` (function) — selo do especial do inimigo: o nome da tabela das criaturas novas (`especial`); sem ele, o nome por regra (`foeSpecialLabel`).
+- `ELEMENT_STRIKE_FORM` (const) — tabela elemento → `{basica, especial}` com a forma do golpe (`melee`/`ranged`); dono único do `kind` das skills de quem não tem ficha (inimigos, fantasma do duelo, pet sem ficha). Cobre 17 base + `aco` + neutro.
+- `FORMA_MELEE_PCT` (const) — 50: % de golpes corpo a corpo entre elementos fora da tabela (sorteio estável por elemento+papel).
+- `ELEMENT_STRIKE_FALLBACK` (const) — `{basica:'ranged', especial:'ranged'}`: forma quando nada resolve.
+- `FOE_MELEE_BASICA` (const) — set `agua, vida, som, ar, luz, tempo`: básicas que passam a corpo a corpo só no inimigo de PvE (REGISTRO §282).
+- `foeStrikeForm` (function) — forma do golpe de inimigo de PvE: override do dono (`ataqueTipoOverride(formKey)`) manda no básico; depois `FOE_MELEE_BASICA`; senão `elementStrikeForm`.
+- `pesadeloGolpe` (function) — golpe do inimigo do Pesadelo por onda: uma das 4 combinações {ranged,melee}×{corte,concussão}, estável por hash de `pesadelo|onda`. Só visual.
+- `elementStrikeForm` (function) — elemento+papel → forma do golpe; tabela, senão sorteio estável com `FORMA_MELEE_PCT`.
+- `skillStrikeForm` (function) — skill da ficha → forma do golpe pela escola (`SCHOOL_STRIKE_FORM`); sem escola cai no elemento.
+- `StrikeFighter` (interface) — lutador para `fighterStrikeForm`: `skill?.escolaId` e `element`.
+- `fighterStrikeForm` (function) — dono único da forma do golpe de um lutador: com ficha manda a escola; sem ficha, o elemento.
+- `SPECIAL_LABEL` (const) — `{en:'SPECIAL!', pt:'ESPECIAL!'}`: rótulo padrão do cast do especial.
+- `specialLabel` (function) — selo do cast: nome próprio da `StageSkill` especial (segue a família efetiva, p.ex. Coroa da Hexsmith); sem ficha, `SPECIAL_LABEL`.
+- `foeSpecialLabel` (function) — nome do especial de inimigo: recompõe o nome exato do léxico quando o servidor publica o id; senão nome por seed/elemento/família (lazy `nomeEspecial`, sem rede nem IA).
+- `specialLeadMs`, `specialTailMs` (function) — encenação do especial: `lead` = intro + impacto; `tail` = resto depois da batida. Só apresentação; `reduced` encurta.
+- `StatusFxDef` (interface) — definição visual de um efeito de status (glifo do HUD por variante etc.).
+- `FamilyStatus` (interface) — que efeito uma família deixa e em quem (`self` ou `foe`), com `kind` e `variant`.
+- `CURSE_SCHOOL` (const) — `'maldicao'`: escola cujo debuff de defesa vira o selo de MALDIÇÃO.
+- `isCurseSpecial` (function) — true quando família `defDebuff` e escola `maldicao`.
+- `statusFxOfFamily` (function) — efeito que uma família deixa (ou `null`); com a escola, o `defDebuff` da maldição vira o selo de maldição.
+- `STATUS_LOOP_FRAME_PX` (const) — 128: lado do quadro das folhas `*-loop-sheet` usado pelos recortes.
+- `LoopCrop` (interface) — recorte `{x,y,w,h}` da arte útil dentro do quadro de 128 px.
+- `STATUS_LOOP_MAX_TALL` (const) — 1,5: a altura usada do recorte é no máximo 1,5× a largura.
+- `statusLoopCropSide` (const) — lado do marcador: `max(w, min(h, w×1,5))`.
+- `StageStatus` (interface) — efeito no lutador como a cena desenha: `kind`, `variant?`, `turns` (o que falta).
+- `statusTurnsFor` (function) — duração em turnos pelo orçamento do especial: `dot` 3, `heal` 1, demais `max(1, round(SPECIAL_BUDGET_HITS×power))`.
+- `StatusPolarity` (type) — `'buff' | 'debuff'` (buff = buff/cura/hot/escudo; marcador vai ao canto de baixo à direita).
+- `DuelSpecial` (interface) — especial de um lado do Duelo: família + poder + escola/elemento que decidem o selo.
+- `familiaDoNomeInimigo` (function) — re-export de `soulProfile/ficha/nomeEspecial`: família do especial do inimigo a partir do nome.
+- `SCHOOL_STRIKE_FORM` (const) — usado por `skillStrikeForm`/`fighterStrikeForm` (escola → forma por papel); mora em `soulProfile/ficha/strikeForm`, aqui só importado (citado no cabeçalho).
+
 ### `src/utils/feira.ts`
 **Dono de:** o lado CLIENTE da Feira do Chefe (`PLANO-FEIRA-CHEFE.md`; servidor em `functions/api/_feira.js`), puro: tipos e sanitizadores do `evento` (boss/trail/rest), do resumo da vista (`guild.feira`), do ataque, do resgate e da instância/solução da trilha (dado do servidor nunca é confiável; nada por membro tem onde caber); `mapFeiraLog` (log do servidor `a/c/t` → `FightEvent` da `BossFightScreen`, determinístico); `FEIRA_TRAIL_MIN_MS` (espelho do piso de tempo do servidor); `feiraShownKey`/`feiraEventoAbre` (a fila só abre o que tem o que fazer). INERTE: sem `evento` os sanitizadores devolvem `null`.
 **Sincronização 09/11/2026:** `feiraEnergyAt(prev, next, t)` — a ENERGIA de exibição (0..`ENERGY_TRIGGER` = 100) no instante `t`, RECONSTRUÍDA dos `cast` (o registro do servidor não traz energia): sobe de 0 até cheia exatamente no próximo especial (dono 04/11/2026: a luta da Feira mostra a barra de especial como Arena/Duelo). `SeloPanelIn`/`SeloInstance` — tipos da instância do desafio do selo (grade + opções).
@@ -1309,6 +1538,22 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 **Chamado por:** `utils/community.ts`, `App.tsx`, `components/guild/Feira*`.
 **Régua:** `src/utils/feira.test.ts`.
 **Virada do dia:** `nextPlayerDayStart(now, anchor)` — o próximo instante em que o dia do jogador vira (meia-noite na âncora do save; sem âncora, a do aparelho): a Missão/Chefe/Desafio são 1×/dia, então "quando volta a ter ação" é esta virada. Pura (`now` por parâmetro).
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `FeiraTrailGame` (type) — jogo da trilha da Feira: `picross|zip|selo|troca|eco|patches` (`patches` só para trilha já aberta; o servidor não sorteia mais).
+- `FeiraLogEntry` (interface) — linha do registro do servidor: `k` a=ataque/c=conjuro/t=dano contínuo, `t` tempo, `s` lado 0/1, `f` fração.
+- `FeiraReward` (interface) — prêmio de um crédito: `emblems, bits, sap` (seiva), `trophyId`, `element`, `essences[]`.
+- `ZipInstance` (interface) — puzzle Zip: `{size, numbers[]}`.
+- `PatchClueIn` (interface) — pista de Colcha: `{cell, area, shape: square|tall|wide|any}`.
+- `PatchesInstance` (interface) — puzzle Colcha: `{size, clues[]}`.
+- `PicrossInstance` (interface) — puzzle Picross: `{size, rows[][], cols[][]}`.
+- `TrocaCardIn` (interface) — carta da Troca: `forma` young/grown, `lugar` sky/cave, `rule` forma/lugar, `art`.
+- `TrocaInstance` (interface) — `{deck: TrocaCardIn[]}`.
+- `EcoInstance` (interface) — `{par}` (pares do Eco).
+- `FeiraSolution` (type) — solução no formato que `guildFeiraTrailDone` confere: `{path}` | `{rects}` | `{choice}` | `{cells}`.
+- `Achado` (interface) — achado de último recurso da volta: `{bits}` (Bits pessoais pequenos; recibo do dia creditado UMA vez).
+- `sanitizeAchado(raw)` (function) — higieniza a resposta; inválido = `null`.
+- `DESAFIO_K0` (const) — 500000: de onde começa o `k` do desafio sintético da volta (o servidor usa `k` ≥ isto para o Desafio do Mercador).
 
 ### `src/utils/feiraCopy.ts`
 **Dono de:** a copy da Feira do Chefe, `[en, pt]` (EN primeiro) no padrão de `guildCopy.ts`, mas FORA da tabela `GUILD_COPY` de propósito (essa veta "boss"/"chefe"/dígitos). Tom caloroso, sem cobrança; a régua própria está em `FeiraEventoSheet.render.test.tsx`.
@@ -1380,6 +1625,11 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 **Chamado por:** `src/utils/soulmonOverrides.ts`.
 **Régua:** `src/utils/soulmonOverrides.test.ts`.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `ATAQUE_TIPO_OVERRIDE_DATA` (const) — tipo do ataque BÁSICO de cada forma escolhido pelo dono na Tabela de Soulmons (291 formas); chave = chave da forma (ex.: `embrit-ultimate` → `melee_corte`).
+- `FLUTUA_DATA` (const) — formas desenhadas um pouco acima do chão no combate (coluna `flutua`); hoje lista vazia.
+- `FLIP_DATA` (const) — formas espelhadas na horizontal (coluna `flip`); hoje lista vazia.
+
 ### `src/utils/soulmonOverrides.ts`
 **Dono de:** os ajustes do dono POR FORMA vindos da Tabela de Soulmons (REGISTRO §333, 13/11/2026). Chave = chave do bestiário (`<id>-<estágio>`; ultra = `<id>-ultra`).
 **Exports:**
@@ -1406,6 +1656,9 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 **Cenário próprio do elemento fundido (30/10/2026; +151 compostos `.webp` 450×800 em 11/11/2026, `tools/instalar-cenarios-masmorra-compostos.py`, cores em `combatArtElementoMedias2.data.ts`):** `combate/elemento/<id>.{png,webp}` (glob) vem ANTES do `bg-<base>`; `sceneBgDoElemento` é o núcleo puro. `combatArtElementoMedias.data.ts` (cor média por id) é GERADO por `tools/instalar-cenarios-elemento.py`, que lê sempre `E:/Soulmon-assets/gerados-2026-10-29/combate-elementos/` (idempotente).
 **Mudou (30/10/2026):** ⚰️ `combatShadow` e as imagens `combate/sombra-clara.png`/`sombra-escura.png` (a plataforma sob os pés) saíram do módulo; a assinatura de cor do elemento vem de `elementVisual.data.ts` (CIELAB → hex com luminosidade mínima). `bg-` base próprio de `fada`, `industrial` e `planta` (o fallback de domínio só vale para save sem a arte).
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `combatDomainSceneBg(dominio, variante?)` (function) — `background` shorthand CSS do cenário `variante` (0..2) de um domínio; `undefined` se o domínio é nulo ou não tem arte instalada.
+
 ### `src/utils/combatArtElementoMedias2.data.ts`
 **Dono de:** a cor média dos 151 cenários compostos de 11/11/2026 (`ELEMENTO_BG_MEAN_V2`). GERADO por `tools/instalar-cenarios-masmorra-compostos.py`; `combatArt.ts` mescla com `ELEMENTO_BG_MEAN`.
 
@@ -1420,11 +1673,21 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 **Quem chama:** `games/useGroupBattle.ts`, `DungeonGame`, `NightmareBattle`, `ArenaGame`, `utils/arena.ts` (a tabela do anel e da esquiva), `TorcidaKit`.
 **Régua:** `src/utils/energia.test.ts` — o modelo, o anel e a esquiva (determinísticos pela semente; as tabelas são as do núcleo). A simulação da Masmorra e do Pesadelo mora em `dungeon.v3.test.ts` e `nightmares.v3.test.ts`; a da Arena, em `arena.v3.test.ts`.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `CheerTap` (interface) — `{meter, discharged}`: resultado de um toque na barra de Cheer.
+- `RING_FROM` (const) 2,4 e `RING_TO` (const) 0,5 — escala do anel ao nascer e ao encostar no alvo. `RING_OTIMO_MS` (const) 120 e `RING_BOM_MS` (const) 320 — janelas de ÓTIMO e BOM ao redor do impacto.
+- `RingSpec` (interface) — `{ms, targetMs}` do anel. `DODGE_OTIMO_MS` (const) 500 — último trecho antes do impacto em que a esquiva é ÓTIMA. `DodgeSpec` (interface) — `castMs`, `flightMs`, `impactMs`.
+
 ### `src/utils/autoDefesa.ts`
 **Dono de:** a DEFESA AUTOMÁTICA do pet (TORC-3, 02/10/2026): o dono tirou a esquiva por `TimingBar`; o Soulmon se defende sozinho na Masmorra, no Pesadelo e no Duelo da Arena. Devolve a precisão equivalente da barra (0..1), então a conta de dano de cada modo não muda.
 **Exports:** `TIMING_DODGE_ENABLED` (`false` — a barra e o ramo antigo ficam guardados atrás dela) · `AUTO_DEF_MEAN` (0,70) · `AUTO_DEF_SPREAD` (0,25) · `AUTO_DEF_PERFECT` (0,92) · `AUTO_DEF_PARTIAL` (0,6) · `defenseRoll(seed, n)` (sorteio determinístico) · `autoDefense(roll, { bonus, perfect })` → `{ acc, outcome }` · `jeitoDefesaBonus(jeito)` · `newDefenseSeed()`.
 **Quem chama:** `DungeonGame`, `NightmareBattle`, `ArenaGame`.
 **Régua:** `src/utils/autoDefesa.test.ts` (regra pura, determinismo, paridade com `sampleAcc` da Arena), `DungeonGame.defesaAuto.render.test.tsx`, `NightmareBattle.render.test.tsx`, `ArenaGame.torcida.render.test.tsx`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `DefenseOutcome` (type) — `'esquiva' | 'parcial' | 'cheio'`.
+- `AutoDefenseOptions` (interface) — `bonus` (ajuste do jeito da profissão) e `perfect` (limiar da esquiva perfeita; padrão `AUTO_DEF_PERFECT`).
+- `AutoDefenseResult` (interface) — `{acc (precisão 0..1 nas fórmulas de dano), outcome}`.
 
 ### `src/utils/dungeonFight.ts`
 
@@ -1434,6 +1697,14 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 **Exports:** `dungeonFight(jogador, inimigo, semente)` → `{ player, foes, seed, hitScale, castScale }` · `dungeonPlayerSide`, `dungeonFightSeed`, `dungeonFamily` · `playSequence`, `ladderRefs`, `nightmareRefs`, `simulateDungeonRunV3`, `simulateNightmareV3`, `nightmareFight`, `NIGHTMARE_KNOBS`, `simulateNightmareScenario`, `SCENARIO_FULL`, `SCENARIO_NONE` (o motor dos gates de `dungeon.v3.test.ts`/`nightmares.v3.test.ts`; habilidade `nenhuma`/`media`/`boa` e torcida `nenhum`/`teto`) · tipos `DungeonPlayerCfg`, `DungeonFight`, `SequenceConfig`, `SequenceResult`, `DungeonRunResult`.
 **Quem chama:** `DungeonGame`, `NightmareBattle`, os testes v3.
 **Régua:** `src/utils/dungeon.v3.test.ts`, `src/utils/nightmares.v3.test.ts`, `src/utils/profissaoMasmorra.v3.test.ts`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `DungeonSkill` (type) — alias de `ArenaSkill` (habilidade usada na luta).
+- `DungeonSlotRef` (interface) — um inimigo da sequência: `{slot, floor, nightmare?}` (`nightmare` = força própria do pesadelo).
+- `NightmareKnobs` (interface) — botões do pesadelo (a "sombra"): `basic` (multiplicador dos golpes básicos), `ring` (multiplicador do especial por nota do anel), `guardPerCheer`/`guardMax` (fração de dano barrada por descarga de torcida, e teto), multiplicador do dano do próprio pesadelo.
+- `NIGHTMARE_FOE_DAMAGE_FACTOR` (const) — 0,75: o inimigo do Pesadelo causa 25% menos dano (§392, dono 15/11/2026); só `nightmareFight` lê, Masmorra e Arena não.
+- `NIGHTMARE_OPENING_WINDOW_S` (const) — 1,2 s de janela de abertura do Pesadelo; cliente (`NightmareBattle`) e simulação leem o mesmo valor.
+- `CHEER_EVERY_S` (const) — 6 s entre descargas de torcida no cenário-padrão (24 toques a 16 por 3 s levam 4,5 s; um tocador confortável, 6).
 
 ### `src/utils/dungeon.ts`
 **02/10/2026 (E2):** `canBuyDeepStart(nível, bits, alcançado)` e `buyDeepStart(...)` só liberam até o nível já CUMPRIDO (`getDungeonReached`/`recordDungeonReached`, chave `DUNGEON_REACHED`, não reseta na semana; só concluir a descida grava) — não dá para pular pagando (`REGISTRO-DE-DECISOES` §20).
@@ -1478,6 +1749,26 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 - `function passPortalLayer<T extends DungeonDailyState>(prev: T, nowMs: number): T` — função. Atravessa uma camada de PORTAL (sem combate): NÃO gasta energia, mas conta como camada do dia (o lastro do ranking no servidor é a contagem).
 - `interface DungeonHpRecord { frac: number; at: number; deadAt?: number }` — tipo. Quando o HP chega a zero a descida PARA e abre a pausa de 'DUNGEON_DEATH_COOLDOWN_MS': 'deadAt' guarda o instante (S44).
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `DungeonHpState` (interface) — fatia do save com `dungeonHp` (HP persistente da masmorra).
+- `DUNGEON_ENERGY_PER_LAYER` (const) — energia gasta ao COMEÇAR cada camada: 1.
+- `DUNGEON_MAX_LAYER` (const) — a camada mais funda que existe: 999.
+- `comfortLayers` (function) — camadas atravessadas na dificuldade do andar 1 por Lv, curva quadrática (Lv 1 → 0, Lv 6 → 16, Lv 13 → 95, Lv 21 → 263, Lv 30 → 552, Lv 40 → 999).
+- `effectiveFloor` (function) — o "andar" que o núcleo de combate enxerga para a camada: 1 + max(0, camada − 1 − `comfortLayers(level)`).
+- `sanitizeDepthRecord` (function) — higieniza o recorde de profundidade: inteiro em [0, 999].
+- `canPayLayer` (function) — a energia atual paga a próxima camada?
+- `layersAffordable` (function) — quantas camadas a energia de agora paga.
+- `sanitizeDungeonDaily` (function) — higieniza `dungeonDaily {day, layers}` (dia ISO, camadas 0..999); lixo vira `undefined`.
+- `dungeonDayOf` (function) — o dia que vale para o contador: nunca anterior ao do registro (relógio que volta não reabre o dia).
+- `layersToday` (function) — camadas já começadas HOJE (estatística, sem teto).
+- `LayerRefusal` (type) — `'no-energy'` (único motivo desde o §451).
+- `LayerState` (interface) — fatia do save de `spendLayer`: `energyPoints`, `evolutionStage`, `hunger`, `energyClock` + contador diário.
+- `layerRefusal` (function) — por que a próxima camada não começa (energia de agora, regeneração acertada); `undefined` = pode.
+- `spendLayer` (function) — porta ÚNICA para começar uma camada: reconfere a recusa sobre `prev`, gasta a energia por `setEnergy` e conta a camada do dia; recusa devolve a MESMA referência.
+- `DUNGEON_DEPTH_MARKS` (const) — marcos de profundidade (recorde, 1× na vida) e fragmentos do Soulsmith: 5→5, 10→10, 25→15, 50→20, 100→30 e os demais (250/500/999) no fonte; material, nunca Bits.
+- `depthMarksCrossed` (function) — marcos que um recorde novo cruza (`antigo` < marco ≤ `novo`).
+- `recordLayerCleared` (function) — registra camada limpa: sobe o recorde (nunca desce) e devolve `{next, marks}`; idempotente.
+
 ### `src/utils/dungeonReturnSummary.ts`
 
 **Dono de:** o resumo da volta SOZINHA do Soulmon da Fenda (descida que acabou fora da tela). **Exports:** `DungeonReturnSummary` (`layers`, `bits`, `fragments`, `hearts`, `glitchtama`, `ended`), `sanitizeDungeonReturnSummary` (leitura tolerante: save antigo não tem o campo, lixo vira `undefined`). Mora no save (`dungeonReturnPending`) até o jogador fechar o aviso; fechar o app não o perde. **Chamado por:** `DungeonReturnModal`, `useDungeonReturn`, `GameStateContext`.
@@ -1501,9 +1792,17 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 **Exports acrescentados na sincronização 09/12/2026 (lote 4; descrição = comentário do fonte; existência e export conferidos por script em 09/12/2026 por doc-verificador):**
 - `function passRiftPortal<T extends GameState & RiftMonthState>(prev: T, layer: number, nowMs: number, dayKey: string): { next: T; …` — função. Atravessa o PORTAL da camada 'layer' (puro): conta no contador do dia, sobe o recorde, paga os marcos de profundidade e as faixas do mês.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `emptyAwayReport` (const) — relatório zerado da descida fora da tela a partir de `fromLayer` e do recorde (`ended: null`).
+- `applyRiftLayerPaid` (function) — aplica uma camada limpa do Rift (`applyRiftLayer`); se houver tiers novos, entra fragmentos direto e Bits pelo funil `creditMinigameBits` (teto diário); devolve `{next, bits, fragments}` com o que de fato entrou.
+- `ApplyAwayOptions` (interface) — opções da conta de quem ficou fora: `heartsLeft?` (corações que o teto diário ainda deixa cair, padrão 0) e `retire?` (retirar da masmorra: acerta o rendimento e o Soulmon volta).
+
 ### `src/utils/dungeonRewards.ts`
 
 **Dono de:** as recompensas PURAS da masmorra que o `App` e a descida fora do app compartilham: `applyEnemyDefeated` (abate + bestiário; moveu para `dungeonKill.ts` no §497), `applyFloorCleared` (Vínculo), `applyMilestoneItem` (a recompensa da run no marco: Vínculo, `dungeonRunsCompleted`, fragmentos da run; o 🌀 saiu daqui em 05/11/2026 e mora em `utils/glitchtamaDrop.ts`: 1%/marco, 1/semana), `countWeeklyMission`. Módulo leve (o `App` o importa de forma estática). **Chamado por:** `App.tsx` (`handleDungeonEnemyDefeated`, `handleDungeonFloorCleared`, `handleGlitchtama`) e `utils/dungeonAway.ts`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `applyBestiarySeen` (function) — registra inimigo visto sem abate no `bestiary` (chave `<id>-<estágio>`); no-op idempotente se vazio/já visto.
 
 ### `src/utils/dungeonKill.ts`
 
@@ -1513,6 +1812,11 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 
 **Dono de:** o drop RARO do 🌀 Glitchtama no marco da masmorra (05/11/2026, REGISTRO §227): `GLITCHTAMA_DROP_CHANCE` (1%), `GLITCHTAMA_DROPS_PER_WEEK` (1), `glitchtamaDropFor` (marco + teto semanal + sorteio injetável), `aplicarDropDoMarco` (aplica +1 e grava o registro, reconferindo o teto), `glitchtamaDroppedThisWeek` e `sanitizeGlitchtamaDrop` (leitura segura do campo `glitchtamaDrop` do save). A semana é a do dia do jogador (`weekMondayOf` de `premiumFood.ts`). **Chamado por:** `DungeonGame.tsx` (sorteio com `Math.random`), `App.tsx` (`handleGlitchtama`), `dungeonAway.ts` (sorteio semeado por seed e camada) e `GameStateContext.tsx` (sanitização). **Régua:** `glitchtamaDrop.test.ts`, `DungeonGame.marco.render.test.tsx`, `dungeonAway.test.ts`.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `GlitchtamaDropRecord` (interface) — registro no save: semana (segunda `YYYY-MM-DD`) do último drop e quantos caíram nela.
+- `GlitchtamaDropClock` (interface) — fatia do save: `glitchtamaDrop` + `playerDayTz`.
+- `glitchtamaDraw` (function) — RNG semeado (mulberry32) do marco `layer` da descida; tela e descida fora do app dão a mesma resposta.
+
 ### `src/utils/dungeonElementos.ts`
 
 **Dono de:** a masmorra temática (REGISTRO §249): cada elemento ocupa 2 camadas; ordem base → 2 → 3 → 4 componentes, com volta ao começo. **Exports:** `ELEMENTOS_DA_MASMORRA`, `elementoDaCamada`, `componentesDoElemento`, `CAMADAS_POR_ELEMENTO`, `CAMADAS_DO_CICLO`. **Chamado por:** `dungeonAway.ts` (`dungeonWaveOf`), `DungeonGame`. **Régua:** `dungeonElementos.test.ts`.
@@ -1521,38 +1825,78 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 
 **Dono de:** as poções de cura que o jogador deixa com o Soulmon ao sair da masmorra (REGISTRO §249): estoque `dungeonPotions` no save, idempotente, devolvido quando a descida acaba. **Exports:** `HEAL_POTIONS`, `deixarPocoes`, `devolverPocoes`, `recolherPocoes`, `gastarUmaDoEstoque`, `pocoesDoJogador`, `healPotionsOwned`, `potionsTotal`, `sanitizeDungeonPotions`. **Chamado por:** `dungeonAway.ts`, `DungeonGame`, `GameStateContext`. **Régua:** `dungeonPotions.test.ts`.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `PotionStock` (type) — estoque de poções da masmorra `Record<string, number>`.
+
 ### `src/utils/dungeonRevive.ts`
 
 **Dono de:** o 2º uso do Coraçãozinho (revive na queda, 50% do HP, REGISTRO §191) e a Faísca de Alma (`✨`, que NÃO é de luta: usada nos Arquivos restaura a energia da Home — `SPARK_HOME_ENERGY` em `shop.ts`, aplicada por `specialItemUse.ts`). **Exports:** `canOfferRevive`, `consumeOne`/`addOne` (inventário imutável), `reviveSeed`, `reviveStart`, `heartsOwned`/`sparksOwned`, `rollSparkDrop`, `REVIVE_HP_FRAC`. **Chamado por:** `DungeonGame`. **Régua:** `dungeonRevive.test.ts`, `DungeonGame.revive.render.test.tsx`.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `SPARK_DROP_CHANCE` (const) — chance de a Faísca cair por inimigo derrotado, sem teto diário: 0,02 (era 4%, §451).
+- `SPARK_ITEM_EMOJI` (const) — reexport: emoji do item Faísca na pastinha.
+
 ### `src/utils/dungeonDrops.ts`
 
 **Dono de:** a fila do modalzinho de drop da Masmorra (REGISTRO §36). **Exports:** `pushDrop(fila, tipo, qtd, velocidade, id)` (mesmo item soma; em 3× tudo vira um modal), `popDrop`, `dropName`, `dropTitle`, `DropKind` (`heart`/`glitchtama`/`fragments`/`spark`). **Chamado por:** `DungeonGame`, `games/DropNotice`. **Régua:** `dungeonDrops.test.ts`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `DropLine` (interface) — `{kind, qty}`. `DropGroup` (interface) — modal de drop: `id` + linhas (várias quando coalescido).
 
 ### `src/utils/match3.ts`
 
 **Dono de:** a lógica pura do Elemental Fusion, o jogo de combinar peças do Salão (REGISTRO §36). **Exports:** `M3_COLS`/`M3_ROWS` (7×7), `M3_KINDS` (6), `M3_MOVES` (20), `M3_TILE_ELEMENTS` (`fogo`/`agua`/`terra`/`vida`/`ar`/`luz`, ícones de `utils/elementIconArt`), `findRuns`, `validMoves`/`hasMoves`, `newBoard`/`newRound(seed)`, `shuffleBoard`, `resolveBoard` (limpa, cai, preenche, cascata; peça especial de linha de 4+), `trySwap` (beta-2, 9.2: a troca entre vizinhas é LIVRE — vale pontue ou não, devolve `scored`; só `far`/`empty` são inválidas e não gastam movimento; a tela gasta 1 movimento por troca válida), `bestMove`, `chainMultiplier` (×1, ×1,5, ×2…), `match3Bits` (1 por `M3_POINTS_PER_BIT` = 160, teto `M3_MAX_BITS` = 8). Determinístico por semente (`mulberry32`; um teste trava `Math.random`). **Régua:** `match3.test.ts` e a linha "Elemental Fusion" de `mente/balanco.test.ts`. **Chamado por:** `Match3Game`, `PlaySheets`. ⚠️ Desde 18/10/2026 cada `Step` traz `kinds` (o tipo de cada peça de `cleared`, mesma ordem) — é daí que o combate tira o elemento do dano; `M3_MOVES` segue exportado mas a rodada **não** acaba mais por movimentos (ver `match3Combat.ts`).
 **Sincronização 09/11/2026:** `BoardRules` (regras de tabuleiro do BOSS, `match3Boss.ts`; todas opcionais — ausentes = o jogo de sempre) e `adjacentSpecials(b)` (as peças especiais encostadas umas nas outras, regra 6 do BOSS, sem repetir casa).
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `M3_TILE_NAMES` (const) — nome PT/EN dos 6 tipos de peça (Fogo, Água, Terra, Vida, Ar, Luz) para leitor de tela e legenda.
+- `specialClearsRow` (function) — a peça especial limpa a linha (`row` ou `both`)?
+- `specialClearsCol` (function) — a peça especial limpa a coluna (`col` ou `both`)?
+- `Tile` (interface) — peça `{k, sp?, wild?, stone?}`; `wild` = Quartzo da alma (BOSS 7, combina com qualquer e explode 3×3), `stone` = petrificada (BOSS 10).
+- `Pos` (interface) — posição `{r, c}`.
+- `Rng` (type) — gerador `() => number`.
+- `cloneBoard` (function) — cópia profunda do tabuleiro.
+- `POINTS_PER_TILE` (const) — 10 pontos por peça removida.
+- `SwapResult` (type) — resultado da troca: `{ok:false, reason:'far'|'empty'}` ou `{ok:true, swapped, steps, board, score, reshuffled, scored}`.
+
 ### `src/utils/elementVisual.data.ts`
 
 **Dono de:** a assinatura visual de cada ícone de elemento (`[L, a, b, opaco]`: cor dominante em CIELAB, média ponderada pelo alfa, sem contorno quase-preto nem quase-branco). É GERADO por `scripts/element-visual.py`; rode o script de novo quando entrar ícone novo (há teste que falha se faltar assinatura). Quem lê: `match3Cores.ts › m3DeltaE` (a leitura pela cor média; a pela dominante vem de `elementDominante.data.ts`). Régua: `utils/match3PvpDistintos.test.ts`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `ELEMENT_VISUAL` (const) — GERADO por `scripts/element-visual.py`: assinatura visual de cada ícone de elemento `[L, a, b (CIELAB), fração opaca]`; alimenta o sorteio de cores do match-3.
 
 ### `src/utils/elementDominante.data.ts`
 
 **Dono de:** a cor DOMINANTE `[L, a, b]` (CIELAB) de cada ícone de elemento (maior de 3 grupos k-means com croma ≥ 12; complementa a cor MÉDIA de `elementVisual.data.ts`). É GERADO por `scripts/element-dominante.py`; rode junto com `scripts/element-visual.py` quando entrar ícone novo (há teste que falha se as duas tabelas divergirem). Quem lê: `match3Cores.ts › m3DeltaE`. Régua: `utils/match3Cores.test.ts`.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `ELEMENT_DOMINANTE` (const) — GERADO por `scripts/element-dominante.py` (não editar à mão): cor DOMINANTE de cada ícone de elemento em CIELAB `[L, a, b]`; complementa `elementVisual.data.ts` (cor média).
+
 ### `src/utils/elementPaleta.data.ts`
 
 **Dono de:** a PALETA de cada ícone de elemento: até 4 cores dominantes `[L, a, b, peso%]` (CIELAB, k-means de semente fixa). É GERADO por `scripts/element-paleta.py` (rode junto com os outros scripts de `element-*` quando entrar ícone novo). Quem lê: `match3Cores.ts › m3DeltaEPaleta`. Só entra pelo Match-3 (chunk preguiçoso). Régua: `utils/match3Cores.test.ts`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `ELEMENT_PALETA` (const) — GERADO por `scripts/element-paleta.py`: até 4 cores dominantes `[L, a, b, peso%]` por ícone de elemento.
 
 ### `src/utils/elementSilhueta.data.ts`
 
 **Dono de:** a SILHUETA de cada ícone de elemento: máscara 16x16 (alfa >= 50%) em 64 dígitos hex. É GERADO por `scripts/element-silhueta.py`. Quem lê: `match3Cores.ts › m3Silhueta` (IoU). Só entra pelo Match-3. Régua: `utils/match3Cores.test.ts`.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `ELEMENT_SILHUETA` (const) — GERADO por `scripts/element-silhueta.py`: máscara 16×16 (alfa ≥ 50%) de cada ícone de elemento, 64 hex por elemento.
+
 ### `src/utils/match3Cores.ts`
 
 **Dono de:** quais ícones de elemento podem dividir o MESMO tabuleiro do Elemental Fusion PVP (REGISTRO §400, pedido do dono de 15/11/2026). **Exports:** `M3_MIN_DELTA_E` (24), `M3_DELTA_E_STEP` (2), `M3_PARES_PROIBIDOS`/`m3ParProibido(a, b)` (lista curada, simétrica, nunca relaxa), `m3DeltaE(a, b)` (o maior entre o CIEDE2000 da cor média e o da dominante; sem assinatura = `Infinity`), `ciede2000`, `pickM3Distinct(order, n, base)` (guloso sobre uma ordem já embaralhada; `base` = ΔE ou `Partial<M3Limiares>`; só os limiares medidos relaxam; devolve `{ elements, limiar, relaxado }`). REGISTRO §402 (3 rodadas a mais): `M3_MIN_DELTA_E_PALETA` (10) e `m3DeltaEPaleta`, `M3_MIN_DELTA_E_DALTONICO` (8) e `m3DeltaEDaltonico`/`simulaDaltonismo`, `M3_MAX_SILHUETA` (0,80) com `m3Silhueta`/`m3DeltaBrilho`/`m3SilhuetaConfunde`, `m3Conflito(a, b, limiares)` e `M3_LIMIARES`. Quem chama: `match3Pvp.ts › pickDistinctPvpElements`. O Normal (6 fixos) não usa. Régua: `utils/match3Cores.test.ts`, `utils/match3PvpDistintos.test.ts`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `M3_COR_PROXIMA_SILHUETA` (const) — 32: ΔE abaixo do qual forma quase igual só conflita se a cor também for próxima (rodada 2).
+- `M3_MAX_DELTA_BRILHO` (const) — 3: |ΔL| abaixo do qual a luminosidade média é considerada igual e o piso de silhueta cai.
+- `M3_FOLGA_SILHUETA_BRILHO` (const) — 0,1: quanto o piso de silhueta cai nesse caso.
+- `M3_SILHUETA_STEP` (const) — 0,02: quanto o piso de silhueta sobe a cada rodada de relaxamento.
+- `M3Sorteio` (interface) — resultado do sorteio das peças: `elements`, `limiar` de ΔE com que fechou e `relaxado`.
 
 ### `src/utils/match3Pvp.ts`
 
@@ -1566,6 +1910,9 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 - `function simulatedFoe(level: number, rng: Rng): { foe: PvpFoe; entry: RosterEntry }` — função. Jogador simulado de reserva (sem rede, pool vazio): arte de criatura do roster, no level do jogador, pelo 'rng'.
 - `function pvpRewards(won: boolean): { bits: number; honor: number }` — função. O que UMA partida de PVP rende (§473, "equivalente à Arena"): vitória = 'ARENA_FIGHT_BITS' Bits (o combate médio do Duelo da Arena) + Honra de vitória do Torneio; derrota = só a Honra de consolo (perder nunca custa nada; a Arena também não paga na derrota).
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `PvpCandidate` (interface) — candidato a oponente como a rota `opponents` devolve (só o que o pareamento lê): `{duel?: {level} | null}`.
+
 ### `src/utils/match3Escolha.ts`
 
 **Dono de:** a regra PURA da escolha de 3 do Elemental Fusion (REGISTRO §488). **Exports:** `M3_CHOICES` (3), `M3_REDRAWS_PER_VISIT` (1, grátis — a regra do Torneio ranqueado), `adventureElementPool()` (elementos do pool misturado que têm criatura no roster), `adventureChoices(screenSeed)` (3 elementos distintos + semente de partida por opção; o time de 4 cai daquele elemento via `newCombat(..., { element })`), `pvpChoices(screenSeed, opponents, myLevel, artOf)` (boss decidido antes = só a linha do boss; senão até 3 jogadores da rota, sem demo, sementes sem boss), `isDemoOpponent(o)`, tipos `M3Choice`/`M3AdventureChoice`/`M3PvpChoice`. Determinístico (`mulberry32`). Régua: `utils/match3Escolha.test.ts`.
@@ -1575,6 +1922,19 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 ### `src/utils/match3Powers.ts`
 
 **Dono de:** a conta PURA dos poderes por elemento do Elemental Fusion (D-100, REGISTRO §123): de onde sai o poder de um combo e qual dano mostrar. **Exports:** `comboOrigin(step, kind, closers)` (a célula da troca que entrou no combo; em cascata, a célula do meio das peças do tipo), `powerShots(step, events, closers)` (um `PowerShot` por evento de dano do passo: elemento, `dmg`, alvo, célula de origem). O dano NÃO é recalculado: vem dos eventos que `match3Combat` já gravou, então o número na tela é o aplicado. **D-102 (REGISTRO §131):** `PowerShot.big` (combo 4+), as constantes `FX_*` (aura 450 ms, viagem 950 ms, burst 420 ms, número 800 ms, poder 56/84 px, 2 pistas, teto 2500 ms) e `planFx(count, lanes, now, windowStart)` — o agendador puro (pistas livres, versão `quick` na cascata longa, nunca passa do teto). **Chamado por:** `Match3Game` (chunk lazy do jogo). **Régua:** `match3Powers.test.ts` e `Match3Game.render.test.tsx`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `FX_AURA_MS` (const) — 450 ms: aura no atacante.
+- `FX_TRAVEL_MS` (const) — 950 ms: viagem do poder em arco.
+- `FX_BURST_MS` (const) — 420 ms: burst no alvo.
+- `FX_NUM_MS` (const) — 800 ms: número de dano.
+- `FX_ORB_PX`, `FX_ORB_PX_BIG` (const) — 70 px e 105 px (combinação de 4+): tamanho do poder em voo (D-103, +25%).
+- `FX_LANES` (const) — 2: poderes simultâneos (aura + voo); o resto espera pista livre ou sai na versão rápida.
+- `FX_CAP_MS` (const) — 2500 ms: teto de duração dos efeitos de um lado da jogada.
+- `FX_QUICK_MS` (const) — igual a `FX_NUM_MS`: versão rápida (só burst + número) para cascata longa.
+- `FX_FULL_MS` (const) — aura + viagem + número: figura completa.
+- `FX_STAGGER_MS` (const) — 90 ms de atraso entre dois poderes do mesmo passo.
+- `FxSlot` (interface) — agenda de um poder: `mode` (`full`|`quick`), início em ms absolutos etc.
 
 ### `src/utils/match3Combat.ts`
 
@@ -1592,17 +1952,57 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 - `const M3C_PVP_ENEMY_HP: number = M3C_PLAYER_HP;` — constante. PVP (REGISTRO §473, dono 17/11/2026): o HP do único inimigo é o MESMO do jogador (duelo simétrico; era a soma do time do Normal).
 - `const M3C_MAX_BITS: number = match3Bits(M3C_ADVENTURE_ENEMY_HP.reduce((a, b) => a + b, 0) + M3C_ADVENTURE_ENEMY_HP.length * M3C_D…` — constante. Teto REAL de Bits por partida de Aventura (placar perfeito: todo HP inimigo, nenhum dano recebido).
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `M3Element` (type) — id de elemento (string) das peças e dos inimigos.
+- `M3C_MAX_STREAK` (const) — 3: máximo de jogadas seguidas de um lado (combinação de 4+ dá vez extra).
+- `M3C_ENEMY_DMG_FACTOR` (const) — 0,2: alavanca de equilíbrio; dano dos combos do inimigo = fórmula do jogador × este fator.
+- `m3ElementMult` (function) — multiplicador de dano por vantagem elemental (mesma da Arena/Duelo): `1/elementHits(adv)` (≈×1,111 vantagem, ×0,909 desvantagem).
+- `m3BoardAdvantage` (function) — selo da tela: vantagem líquida (-1/0/1) das peças do jogador contra o inimigo ativo; mesmo cálculo do dano.
+- `M3Fighter` (interface) — `{hp, max}`.
+- `M3Enemy` (interface) — `M3Fighter` + `element`, `line?` (arte) e dados de roster/level.
+- `M3Event` (interface) — um golpe do combate: `by` ('player'|'enemy'), elemento e dano.
+- `M3Outcome` (type) — `'playing' | 'win' | 'loss'`.
+- `M3Combat` (interface) — estado do combate: jogador, inimigos (4 na Aventura, 3 no desafio, 1 no PVP/boss), ativo, resultado.
+- `newPvpCombat` (function) — combate 1×1 de PVP: um inimigo com elemento sorteado entre os 6 da partida (ou o do sprite do oponente), `roster` quando é NPC.
+- `grantsExtraTurn` (const) — true se a jogada criou peça especial (combinação de 4+): vale rodada extra.
+- `chooseMove` (function) — melhor troca do tabuleiro (IA inimiga e dica do jogador): maior pontuação com sonda de semente fixa; empate = primeira em `validMoves`; `null` sem jogada.
+- `applyEnemySteps` (function) — aplica os passos da cascata do inimigo no jogador (mesma conta do jogador × fator do inimigo), um evento por elemento.
+- `EnemyMove` (interface) — troca do inimigo inteira para a tela animar: casas `a`/`b`, tabuleiro trocado, passos, tabuleiro final, `reshuffled`.
+- `enemyPhase` (function) — vez do inimigo da frente: uma troca (a melhor), outra se combinar 4+, até `M3C_MAX_STREAK`; devolve estado, tabuleiro e movimentos.
+- `M3Exchange` (interface) — resultado de uma troca do jogador: novo estado, tabuleiro final etc.
+- `M3_HINTS_PER_GAME` (const) — 3 dicas por partida.
+- `M3_HINT_PRICE_BITS` (const) — 3 Bits por dica extra.
+- `hintAction` (function) — o que o botão de dica faz: `'use'` (há usos), `'buy'` (acabaram, saldo cobre o preço), `'blocked'`.
+
 ### `src/utils/match3Boss.ts`
 
 **Dono de:** o BOSS raro do Elemental Fusion (03/11/2026): 3% das partidas normais (PvE/PvP, nunca o desafio do Calabouço) viram BOSS pela semente (`isBossMatch`). Um inimigo com o HP do jogador (`newBossCombat`, roster de estágio final) e 3 regras de `BOSS_RULES` (`drawBossRules`; 1×2 e 4×5 nunca juntas). Regras de tabuleiro viram `BoardRules` de `match3.ts` (`bossBoardRules`: cruz, especiais vizinhos, quartzo coringa, gravidade invertida); pedras = `petrify`; dano (mesmo elemento, inverso, sequência de diferentes, cascata crescente, maré) = `bossTurn` → multiplicador de `applyPlayerSteps`; especial sem vez extra = `noExtra` de `playTurn`; relógio = `clockTick`/`passTurn`. Sem `Math.random`. **Régua:** `match3Boss.test.ts`. **Chamado por:** `Match3Game`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `BOSS_CHANCE` (const) — 0,03, chance de uma partida ser boss.
+- `BossRuleId` (type) — 12 regras: same-element, inverse, diverse-chain, cross, no-extra, neighbor-specials, soul-quartz, rising-cascade, elemental-tide, corrupted-stones, short-clock, inverted-gravity. `BossRuleInfo` (interface) — id + nome/linha PT e EN. `bossRuleInfo` (const) — acha a info pelo id.
+- `BOSS_WILD_CHANCE` (const) — 0,04, chance de peça nova nascer Quartzo da alma. `BOSS_ROSTER_LEVEL` (const) — 99, level do roster do boss (arte mais imponente).
+- `BossTrack` (interface) — memória das regras de dano entre jogadas: `last`, `streak`, `chain`. `newBossTrack` (const) — track zerado.
+- `BOSS_SAME_STEP` (const) 0,25 e `BOSS_SAME_CAP` (const) 4 — passo e teto da regra same-element. `BOSS_INVERSE_MULT` (const) 0,5 — multiplicador da regra inverse. `BOSS_DIVERSE_STEP` (const) 0,2 — passo de diverse-chain. `BOSS_CASCADE_STEP` (const) 0,25 — passo de rising-cascade.
+- `BOSS_TIDE_MULT` (const) 2 e `BOSS_TIDE_EVERY` (const) 3 — dano da maré e a cada quantos turnos muda de elemento.
+- `attackKind` (function) — elemento do golpe: tipo com mais peças no 1º passo (empate = menor `k`); sem passo = `undefined`.
+- `tideKind` (function) — elemento da maré no turno `turns`, pela semente, mudando a cada `BOSS_TIDE_EVERY`.
+- `bossTurnOpts` (function) — opções de `playTurn` da jogada: `mult`, regras de tabuleiro e `noExtra`.
+- `BOSS_STONES_PER_TURN` (const) — 3 pedras por turno (corrupted-stones). `BOSS_CLOCK_MS` (const) — 15000 ms do relógio da regra short-clock.
 
 ### `src/utils/bossShards.ts`
 
 **Dono de:** o Fragmento de Boss (EN Boss Shard), moeda nova sem uso ainda: campo `bossShards` do save, `sanitizeBossShards` (leitura tolerante) e `addBossShards`. Espelho: `functions/api/_bossShards.js` (paridade em `bossShards.parity.test.js`). **Chamado por:** `GameStateContext` e `App`.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `BOSS_SHARDS_MAX` (const) — 1.000.000, teto de Fragmentos de Boss no save.
+
 ### `src/utils/gameStories.ts`
 
 **Dono de:** o contexto narrativo dos 7 minijogos (D-01, 18/10/2026): quem, por quê e o objetivo, em 1–2 frases PT/EN na voz da bíblia (`GAME_STORIES`, `gameStory(id, language)`, `GAME_STORY_IDS`). Sem promessa de efeito cognitivo, sem veredito, sem vermelho/"errou"; o Refúgio é calmo, sem combate. **Chamado por:** `games/GameKit.tsx` (`GameStory`, `data-game-story`), renderizado em `Match3Game`, `mente/{Eco,Bolhas,Troca,Picross,Revisao}Game` e `refugio/RespiracaoGame`. **Régua:** `components/games/gameStory.render.test.tsx`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `GameStoryId` (type) — id de história de minijogo: match3, eco, bolhas, troca, picross, revisao, respiracao.
 
 ### `src/utils/dungeonScenes.ts`
 **Dono de:** Cenários da Masmorra (os 5 andares clássicos, hoje **5 cenas pintadas** 1080×1920 desde 30/09/2026, rodada 3) e o sorteio de cenas por run.
@@ -1620,6 +2020,10 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 **Chamado por:** `src/components/DungeonGame.tsx` (`buildRunScenes`/`sceneForFloor`), `src/components/ArenaGame.tsx` (`ARENA_SCENE`), `src/components/DinoGame.tsx` (`DINO_SCENE`), `src/components/NightmareBattle.tsx` (`NIGHTMARE_SCENE`)
 **Régua:** nenhuma (`ls src/utils/dungeonScenes*.test.ts` vazio).
 **Regra de negócio:** Cada andar da Masmorra sorteia um cenário pintado diferente por run. [02-REGRAS-DE-NEGOCIO.md](../02-REGRAS-DE-NEGOCIO.md).
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `ARENA_BG_SCENES` (const) — cenas exclusivas da Arena: Night Arena, Elder Colosseum e `ARENA_FOSSO_SCENE` (saíram do sorteio da masmorra em 03/11/2026).
+- `RUN_SCENE_POOL` (const) — pool do sorteio da masmorra: só cenas verticais 9:16 (`SPIRIT_BG_SCENES` sem as da Arena); régua em `dungeonScenes.verticais.test.ts`.
 
 ### `src/utils/rogueBonusArt.ts`
 **Dono de:** o ícone de cada bônus da incursão roguelike (Calabouço diário), arte P2-02 96² em `assets/soulmon/dungeon-rogue/`.
@@ -1665,6 +2069,16 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 - `type RecoveryBuyResult =` — tipo; sem comentário no fonte (assinatura acima; ler o corpo).
 - `async function buyRecovery(kind: 'energy' | 'life', opIdExplicito?: string): Promise<RecoveryBuyResult>` — função. EXCHANGER (24/11/2026) — "Recuperar energia"/"Recuperar vida" por Créditos NO SERVIDOR ('buy-recovery').
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `fetchBetaFull` (function) — pergunta ao servidor (`?action=beta-full`, só o token do login) se o beta libera tudo; falha/offline/sem login = `false`.
+- `noteBitsPackLeft` (function) — guarda em memória quanto do teto diário de pacotes de Bits resta e até quando vale (`resetAt` ou fim do dia UTC) e avisa os assinantes.
+- `bitsPackLeftToday` (function) — Bits ainda comprável hoje segundo o último eco do servidor; `null` se nada foi dito.
+- `subscribeBitsPackLeft` (function) — registra listener do eco acima; devolve o cancelamento.
+- `BitsPackBuyResult` (type) — resultado da compra de pacote: sucesso (com `ent?` e `confirmar` que só fecha o pendente depois de os Bits entrarem no estado, §386) ou recusa.
+- `BitsDayTz` (interface) — âncora do dia do jogador (`zone?`, `offsetMs?`) enviada como `zone`/`off` para o teto de 1.000/dia virar à meia-noite dele.
+- `BitsPackReplay` (interface) — pacote já entregue que a rede escondeu: `{pack, bits, ent?, confirmar}`; creditar `bits` e chamar `confirmar`.
+- `recoverPendingBitsBuys` (function) — reenvia as compras de Bits pendentes da conta com `replayOnly`; atendido = replay (Bits uma vez), `no-op`/recusa definitiva fecham, rede/5xx/`busy` mantêm para a próxima.
+
 ### `src/utils/evolutionGauge.ts`
 **Dono de:** o GAUGE DE EVOLUÇÃO (decisão do dono, 11/10/2026) — o critério de evolução que substituiu `perfectDays`. Peso de esforço (hábito = 1, tarefa = effort 1–3), creditado na virada (`computeDailyReset`) com teto diário = `FORM_REQUIREMENTS[estágio].required`, nunca decresce por dia ruim, zera ao evoluir. Meta por estágio = `FORM_REQUIREMENTS[…].gauge` (55/135/200; no mega, `ULTRA_PATIENCE_POINTS` = 270). Migração de save: `perfectDays` → mesma fração da barra (arredonda para cima). A queda usa `degeneratedEvolutionPoints` (em `dailyReset.ts`).
 **Exports:** `dailyGaugeCap`, `gaugeGoalFor`, `gaugeContribution`, `creditGauge`, `gaugeFull`, `gaugePointsLeft`, `migrateEvolutionPoints`, `hydrateEvolutionPoints`, `gaugeView`, `GaugeView`.
@@ -1672,6 +2086,10 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 **Régua:** `src/utils/evolutionGauge.test.ts` (regra, migração, simulação leve/médio/intenso).
 **Exports acrescentados na sincronização 09/12/2026 (lote 4; descrição = comentário do fonte; existência e export conferidos por script em 09/12/2026 por doc-verificador):**
 - `function pontosAoMudarDeEstagio( prev: { evolutionStage: string; evolutionPoints?: number; megaPoints?: number }, novoEstagio: st…` — função. Pontos ao trocar de estágio: guarda os dias de Mega (banco) ao descer e os devolve ao voltar a uma Mega.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `gaugeTravadaPelasMegas` (function) — no mega, a barra acumula mas não conta cheia até as três megas estarem liberadas.
+- `aplicarBuffClaGauge` (function) — +5% do buff do clã no ganho do dia, arredondado e nunca acima do teto diário do estágio; sem buff devolve o ganho.
 
 ### `src/utils/evolutionStatsDelta.ts`
 **Dono de:** o antes → depois dos atributos de combate do Soulmon numa evolução (05/11/2026). Puro e sem fórmula própria: lê `soulCombatant` (ATK/DEF/SPD, o mesmo da luta) e `hpPoints(combatant.hp)` (a Vida que a Arena mostra) para o save de antes e o de depois; o bônus de talento/equipamento fica de fora (igual nos dois lados). O delta nunca é negativo: o piso do REGISTRO §229 (`evoStatFloor`) impede a queda de 1 ponto de Defesa/Velocidade que o reset de §209 causava em Ultimate→Mega e Mega→Ultra.
@@ -1694,6 +2112,12 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 - `const contaComoFalhaDoCristal = (kind: string): boolean => kind !== 'offline';` — função. Falha de rede que nem chegou ao servidor ('offline') não é "demora": não conta para o aviso nem para a espera de 10 min.
 - `const deveRelatarFalhaCristal = (kind: string, fails: number): boolean => fails >= CRYSTAL_WARN_AFTER_FAILS || (kind === 'sem-pro…` — função. Relata ao painel ('/api/gen-fail')? Da 2ª falha em diante; 'sem-prompt' (forma sem prompt = defeito de dado, repetir não cura) já na 1ª.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `CrystalPhaseInput` (interface) — entrada da fase do cristal: `crystal`, `library`, `canGenerate` (o save gera arte própria? sem árvore/demo/corvo = não), `generating` (formas sendo desenhadas), `now`, e a escolha "seguir sem a arte nova".
+- `CrystalKeyState` (interface) — o que a chave do cristal lê do save (`evolutionCrystal?` e o registro de elemento da jornada).
+- `crystalSpriteKey(state, library)` (function) — chave de acervo da forma-destino do cristal (`forma` ou `forma@elemento`); `null` sem cristal ativo; congelada no toque (`EvolutionCrystal.key`).
+- `startCrystalFrozen(state, library, to, branch, now)` (function) — cria o cristal do toque já com a chave de acervo congelada (REGISTRO §404); `elementoJornada` do state já traz o elemento da forma-destino.
+
 ### `src/utils/formasAlternativas.ts`
 **Dono de:** as FORMAS ALTERNATIVAS (05/11/2026, dono) — puro. Cada forma (menos rookie/bb) guarda os elementos já desbloqueados (`formasAlt`, o 1º é a original) e qual está equipado (`formaAltEquipada`). A arte da alternativa mora no acervo na chave `forma@elemento` (aceita pelo servidor em `VALID_FORM_ID`); a forma desenhada antes desta lista existir pede arte nova na volta e fica como `original`. `spriteVisorOf` é a visão de EXIBIÇÃO do acervo (a alternativa equipada ocupa a chave da forma). Cosmético: não muda regra nenhuma.
 **Exports:** `FormasAlt` · `FormaAltEquipada` · `ALT_OCULTAS` · `ALT_ORIGINAL` · `formaTemAlternativas` · `sanitizeFormasAlt` · `sanitizeFormaAltEquipada` · `elementoDaForma` · `altSpriteKey` · `baseFormOfKey` · `registrarFormaAoEvoluir` · `equiparFormaAlt` · `spriteVisorOf` · `ocultasDaForma`.
@@ -1702,11 +2126,19 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 **Exports acrescentados na sincronização 09/12/2026 (lote 4; descrição = comentário do fonte; existência e export conferidos por script em 09/12/2026 por doc-verificador):**
 - `const TEXTO_POCAO =` — constante. Texto único da poção: mochila ('elementPotion.ts') e modal das formas (dono, 01/12/2026).
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `elementoEquipavelComArte` (function) — elemento a equipar ao entrar numa forma: o pedido/equipado se tem arte, senão o primeiro com arte.
+- `chaveDaFormaEquipada` (const) — chave de acervo da forma equipada (`estágio` ou `estágio@elemento`); toda ação sobre a arte usa ela.
+- `mapaDeSpritesProprios` (function) — mapa forma -> url entregue a `setOwnSprites`; forma sem arte usa a alternativa, nunca cai na Rookie.
+
 ### `src/utils/formaSnapshot.ts`
 **Dono de:** a FOTO POR FORMA (09/11/2026, dono, REGISTRO §257) — pura. Ao sair de uma forma guarda poção, elemento do nível e skills do nível (`formaSnapshots`); ao entrar aplica a foto. Queda (manual ou por HP) volta ao elemento da forma em que cai; troca lateral e forma alternativa equipam elemento, ataque básico e especial. Forma sem foto (save antigo) só limpa a poção na queda.
 **Exports:** `FormaSnapshot` · `FormaSnapshots` · `FormaState` · `chaveDaForma` · `capturarForma` · `trocarFormaCompleta` · `aoDescerDeForma` · `sanitizeFormaSnapshots`.
 **Chamado por:** `src/App.tsx`, `src/contexts/GameStateContext.tsx`, `src/utils/dailyReset.ts`.
 **Régua:** `src/utils/formaSnapshot.test.ts`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `forcarOriginal` (function) — se a forma `original` está equipada e a pessoa já usou poção, força o elemento base (sem poção); sem poção nenhuma é no-op.
 
 ### `src/utils/strollDiscovery.ts`
 **Dono de:** a DESCOBERTA do Passeio (05/11/2026, dono) — pura. Todo dia com Passeio o Soulmon topa com UM Soulmon do `ENEMY_ROSTER` que o jogador ainda não viu (`bestiary`); aleatório e determinístico por (`dayKey`, Drive atual), garantido enquanto restar algum. O Corvinho segue `RAVEN_SPAWN_CHANCE` (1/1000) e só vem fora disso se for o último que falta. Não grava nada: quem chama grava a chave em `bestiary` no OK.
@@ -1822,6 +2254,9 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 **Chamado por:** `src/components/CompanionHUD.tsx`, `src/components/DungeonGame.tsx`, `src/components/NightmareBattle.tsx`
 **Régua:** nenhuma (`ls src/utils/fxArt*.test.ts` vazio).
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `SPARK_ART` (const) — D-70: três faíscas de luz avulsas `{g, m, p}` (grande/média/pequena, alfa real 96²) usadas por `VisorSparks`.
+
 ### `src/utils/gateDraft.ts`
 **Dono de:** Rascunho do portão de e-mail (identidade) do onboarding, salvo antes do envio do link mágico.
 **Exports:**
@@ -1877,6 +2312,9 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 **Chamado por:** `src/utils/entitlements.ts` (`abrirGesto`).
 **Régua:** `src/utils/pendingOpId.antislop.test.ts`.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `pendentesComPrefixo(prefixo, agora?)` (function) — gestos PENDENTES cuja chave começa com `prefixo` (ex.: `${saveId}|bits|`), como `{chave, item, op}` (`item` = o que vem depois do prefixo), para reenviar ao reabrir (§386: pacote de Bits que a rede derrubou depois do débito); vencidos (24 h) não aparecem.
+
 ### `src/utils/guildMission.ts`
 **Dono de:** a MISSÃO da guilda no aparelho (PR3): a ida do Solmon (`GuildMissionState`, `GUILD_MISSION_MINUTES` = 30), quando ele está fora da Home e quando é hora de voltar. A trava real (1 volta por dia do jogador) e o valor da rodada são do servidor (`guildRaidHit`).
 **Exports:** `GUILD_MISSION_MINUTES`, `GuildMissionState`, `startGuildMission`, `normalizeGuildMission`, `isMissionAway`, `msUntilReturn`. ⚰️ `isMissionDue` (só o teste usava; removida no Antislop P6, 14/11/2026).
@@ -1890,6 +2328,11 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 **15/10/2026 (REGISTRO §67):** os 17 novos Soulmon por elemento base (Rookie + Champion, arte `assets/soulmon/novos/<elemento>-<estágio>.png`, 256²) nos encontros comuns da masmorra. NÃO substituem `DUNGEON_LINE_SPRITES` (personagens prontos, sombras do Pesadelo, NPCs, Elemental Fusion e bosque seguem nas 9 linhas antigas); ultimate/mega da escada também.
 **Exports:** `NOVOS_SOULMON` (17: `id`, `line` poder/harmonia/benevolencia, `element`, `rookie`/`champion` `{name, sprite}`, `basico`/`especial` `{pt, en}`) · `novoSoulmonById` · `novoSoulmonOfStage(stage)` (`<id>-<tier>` → criatura) · `getDungeonEncounter(tier, used, rng, legacy)` (sorteio do slot sem repetir na onda; cai no `legacy` quando nenhuma criatura tem a forma), `novoPreferenceOfTier`, `FORMAS_ALTAS_ART`; `NovoSoulmon` ganhou `sprite(stage)`/`name(stage)` · tipos `NovoSoulmon`, `NovoAttack`, `DungeonEncounter`. **Chamado por:** `dungeon.ts` (`buildDungeonWave`). `combatFx.ts` ganhou `dungeonEnemyElement` e `dungeonFoeSpecialLabel` (elemento e selo do especial do inimigo; `DungeonGame`/`NightmareBattle`).
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `rosterSpriteOf` (function) — sprite de uma entrada do roster (mascote, ramo, paralelo, forma, base, api ou combinado) ou `undefined` sem arte.
+- `novoDataOfStage` (function) — reexport: dados do novo Soulmon por estágio.
+- `novoHasForm` (function) — reexport: o novo Soulmon tem essa forma?
+
 ### `src/utils/nightmareElement.ts`
 **Dono de:** o ELEMENTO `pesadelo` (REGISTRO §67): exclusivo da mecânica do Pesadelo, matchup neutro e o encaixe da arte (PNG em `src/assets/soulmon/pesadelo/`: `el-pesadelo.png` e `fx-pesadelo-{cast,aura,slash,impact,defended,orb}.png`). Desde 15/10/2026 a arte está instalada (gerada proceduralmente, `scripts/gerar-pesadelo-arte.py`, `hasNightmareFx() = true`, REGISTRO §68); sem os PNG, `fxElementId`/`fxFrame` caem no FX procedural (`neutro`).
 **Exports:** `NIGHTMARE_ELEMENT`, `nightmareMatchup`, `nightmareFx`, `hasNightmareFx`, `nightmareIcon`.
@@ -1902,6 +2345,9 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 **Chamado por:** `src/components/DinoGame.tsx` (`drawShadowObstacle`), `src/utils/nightmares.ts` (`buildNightmareWave`), `src/components/NightmareBattle.tsx`.
 **Régua:** `src/utils/nightmareShadows.test.ts`.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `ShadowStage` (type) — degrau da sombra: `rookie | champion | ultimate | mega`.
+
 ### `src/utils/guildHouse.ts`
 **Dono de:** a regra do ITEM NA CASA DA GUILDA (guilda-lancamento PR2): item posto no slot sai de `ownedFurniture` e de `equippedDecor` e vive em `guildDonatedItem`; tirar (ou perder a guilda) o devolve.
 **Exports:** `applyGuildSlot` (pura e idempotente: mesmo slot, mesma referência), `donatableItems`, `GuildHouseSaveSlice`.
@@ -1913,6 +2359,15 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 **Exports:** `GROVE_WALKERS_MAX` · `BUBBLE_MIN_MS` · `BUBBLE_SPAN_MS` · `BUBBLE_PHRASES` (8) · `GroveWalker` (interface) · `groveWalkers(guild)` · `nextBubbleDelay(rand)` · `pickBubble(walkers, randWho, randWhat)`.
 **Chamado por:** `components/guild/GroveWalkers.tsx`.
 **Régua:** `src/utils/groveWalkers.test.ts`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `WALK_SLOW` (const) — 2,5: multiplicador da duração da travessia no Bosque (D-105; 14..26 s → 35..65 s).
+- `STAND_GAPS_X` (const) — x (%) das 3 clareiras entre as árvores: 25,8 / 48,8 / 72.
+- `STAND_DX` (const) — 3,5: afastamento lateral de cada lado da clareira.
+- `STAND_ROWS_Y` (const) — y (%) dos dois degraus de profundidade: 77 e 85.
+- `StandSlot` (interface) — slot `{x, y}`.
+- `STAND_SLOTS` (const) — os 12 slots fixos por prioridade (fundo de cada clareira, centro primeiro, antes da frente); posição só função do índice.
+- `groveStandSlots` (function) — slot de cada walker: o próprio jogador (`own`) fica no primeiro, os outros nos seguintes por ordem de chegada.
 
 ### `src/utils/groveTend.ts`
 **Dono de:** a regra de CUIDAR do Bosque no card único (27/10/2026): aguar/defender só liberam com a meta do dia cumprida (a mesma regra que autorizava o fio: `dailyDone >= heartGoalFor`, calculada no App e recebida como `metaDoDiaCumprida`/`fioGoal`); a conta de quantas restam, a linha curta antes do toque e a fala de Lilia (nomes quando restam até 2, contagem quando mais). A copy mora aqui e não em `guildCopy` porque a régua sem cobrança da Guilda veta "faltam" para quem não veio; aqui é a tarefa da própria pessoa. Regra só no cliente (o servidor de `claRegar`/`claProteger` não confere a meta).
@@ -1945,11 +2400,22 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 **Chamado por:** `components/guild/GuildSheet.tsx`, `components/GuideModal.tsx`, `components/HelpModal.tsx`, `components/mercado/GuildOwnedShelf.tsx`, `utils/areaSheetCopy.ts`, `utils/areaNpcVoice.ts`.
 **Régua:** `src/components/guild/guildSemCobranca.contract.test.ts` (varre a tabela contra o vocabulário vetado LV-G1..G10, sem dígito literal e sem `{n}` no agregado).
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `type GroveMarcoStage` (type) — reexportado de `guildCopyCore.ts`, junto de `groveStageName` e `groveMarcoText`.
+
 ### `src/utils/guildRules.ts`
 **Dono de:** as constantes da Guilda que o cliente precisa saber, ESPELHADAS do servidor (`functions/api/_coop.js`) — o cliente não decide teto, só desenha; existem para a copy (`{n}`) e a defesa da vista.
 **Exports:** `GUILD_MAX_MEMBERS` (6) · `GUILD_LEGACY_MAX_MEMBERS` (12, teto do clã antigo e maior roda desenhada) · `GUILD_PRESENCE_NOMINAL_MAX` (4) · `GUILD_NAME_MAX` (24) · `GUILD_CODE_LENGTH` (8) · `GUILD_CODE_FORBIDDEN` · `normalizeGuildCode(raw)` · `GROVE_STAGES`/`GroveStageId` (`clareira`, `ramagem`, `copa`, `mata`, `bosque-antigo`) · `GUILD_GESTURES`/`GuildGesture` (`aceno`, `luz`, `descanso`) · `TIDE_SIZES`/`TideSize` (`petala`, `corola`, `floracao`) · `RAID_EMBLEMS` (4) · `RAID_EMBLEMS_FLOOR` (2) · `RAID_TROPHY_EVERY` (4) · `RAID_TROPHY_ID` (`trophy-concha-mare`) · `GUILD_TIDE_WEEKS` (6) · `RAID_PHENOMENA`/`RaidPhenomenon` (`nevoa`, `mare`, `estatica`, `enxame`).
 **Chamado por:** `utils/guildCopy.ts`, `utils/groveStage.ts`, `utils/community.ts`, `components/guild/GuildSheet.tsx`.
 **Régua:** `src/utils/guildRules.parity.test.ts` (lê o fonte do servidor e reprova se divergir) e `src/utils/guildNoSave.contract.test.ts`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `CASA_STAGES` (const) — estágios da Casa: fagulha, haste, latao, flores, cristais, aurora (espelho de `_casa.js`).
+- `CasaStageId` (type) — id de estágio.
+- `CASA_BITS_POR_PONTO` (const) — 10 Bits = 1 ponto de seiva.
+- `CASA_BITS_POR_DIA` (const) — 100: teto do dia = a maior doação (uma doação por dia do jogador).
+- `CASA_BITS_MIN` (const) — 50: doação mínima.
+- `CASA_DOACOES` (const) — as únicas doações aceitas: 50 e 100 Bits.
 
 ### `src/utils/categoryExamples.ts`
 **Dono de:** O exemplo do campo de nome por categoria (spec 3.2, 22/11/2026): `Exemplo: …` / `Example: …`, só como placeholder (campo vazio); a dica de sintaxe da captura rápida saiu.
@@ -1971,6 +2437,9 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 **Avisos do arquivo:**
 - ⚠️ Família X-6, instância 3 — a falha estava DECLARADA por escrito no próprio comentário antigo ('a decisão é tomada fora, o updater só escreve'). Desde 24/11/2026 só o demo é truncado (teto duro `activityCapFor`); o pagante recebe o lote inteiro e `habitOverRecommended` (mesmo arquivo) diz se o App deve PERGUNTAR (número do estágio = sugestão).
 **Regra de negócio:** O teto DURO de hábitos ativos é só do modo grátis (o mesmo teto do Rookie); para o pagante o número do estágio é sugestão. [02-REGRAS-DE-NEGOCIO.md](../02-REGRAS-DE-NEGOCIO.md).
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `habitCapPartialText` (function) — aviso PT/EN quando o teto cortou a seleção múltipla ("Limite atingido: entraram X de N hábitos"); `null` se entrou tudo.
 
 ### `src/utils/habitRhythm.ts`
 **Dono de:** O motor de CONSTÂNCIA dos hábitos: 'N das últimas 7', escudos automáticos, marcos de maturidade.
@@ -2009,6 +2478,9 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 - `function registrarValor(rhythm: HabitRhythm, dayKey: string, valor: number, nowMs: number): HabitRhythm` — função. Grava o valor feito no dia (pura).
 - `function protectDaySemGastar(rhythm: HabitRhythm, dayKey: string): HabitRhythm` — função. Dia atípico (SPEC-v5 §4.3, 'utils/diaAtipico.ts'): o dia entra em 'shielded' SEM gastar escudo.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `weekChip` (function) — chip "N de M" da semana para um hábito: alvo pelo `Schedule` (`weekdays` = nº de dias da recorrência; `timesPerWeek` = a meta), `null` para `everyNDays`; sem streak que zera.
+
 ### `src/utils/recommend.ts`
 **Dono de:** O recomendador do onboarding — starter set do catálogo de atividades (docs/PLANO-CATALOGO-ATIVIDADES.md §3).
 **Exports:**
@@ -2016,6 +2488,9 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 - `STARTER_EFFORT_BUDGET`, `STARTER_MAX_PER_AREA` — as constantes do orçamento inicial.
 **Chamado por:** (pendente de ligação na UI — F3 do plano); hoje só `src/utils/recommend.test.ts`.
 **Régua:** `src/utils/recommend.test.ts`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `RecommendProfile` (interface) — perfil de entrada da recomendação: `areas`, `struggles`, `strengths`.
 
 ### `src/utils/catalogLevel.ts`
 **Dono de:** A sugestão (nunca aplicação automática) de subir/descer nível de um item do catálogo (docs/PLANO-CATALOGO-ATIVIDADES.md §4).
@@ -2026,11 +2501,22 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 **Chamado por:** (pendente de ligação em `EvolveTaskModal` — F4 do plano); hoje só `src/utils/catalogLevel.test.ts`.
 **Régua:** `src/utils/catalogLevel.test.ts`.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `LEVEL_UP_WINDOW_DAYS` (const) — 21: janela sobre a qual `suggestLevelChange` calcula o `ratio` para sugerir subir de nível (não a de hábito comum).
+- `LEVEL_DOWN_COOLDOWN_DAYS` (const) — 14: dias sem reoferecer "deixar mais leve" depois de uma recusa (a recusa não gera registro nem penalidade).
+- `LevelSuggestion` (type) — `'up' | 'down' | null`.
+- `LevelProgressInput` (interface) — entrada da sugestão: `currentLevel`, `optInOnly` (item de protocolo de TCC nunca sobe) e o histórico do item.
+
 ### `src/utils/catalogOnboarding.ts`
 **Dono de:** a flag de "uma vez só" do convite do catálogo (F3, docs/PLANO-CATALOGO-ATIVIDADES.md), gravada no SAVE (`catalogOnboardingSeenAt`), nunca no localStorage.
 **Exports:** `needsCatalogOnboarding(state)` — precisa mostrar o convite? · `markCatalogOnboardingSeen(state, now)` — grava a flag, idempotente.
 **Chamado por:** `src/App.tsx` (condição de entrada do intersticial `catalogOnboarding`).
 **Régua:** `src/utils/catalogOnboarding.test.ts`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `CatalogOnboardingState` (interface) — recorte do save: `catalogOnboardingSeenAt?` (a flag "uma vez só" mora no SAVE, não no localStorage).
+- `OnboardingProfile` (interface) — `{strengths: string[], struggles: string[]}` escolhidos no onboarding.
+- `onboardingProfileFrom(choice)` (function) — monta o perfil a partir da escolha (limpa com `Array.isArray`, pois a nuvem pode trazer qualquer coisa); sem escolha nenhuma devolve `undefined` ("não respondido").
 
 ### `src/utils/habitoNivel.ts`
 **Dono de:** o NÍVEL do hábito (dono, 02/12/2026): `level` 1–3 da `Activity` (1 = nada na tela), o que aumentou em cada subida (`levelPassos`: lista de 3 itens, intensidade, frequência e duração, com caixa de seleção: UM item para ir ao nível 2 e até DOIS para o nível 3, e o item repetido vira "x2" dourado; + observação opcional de até 200 caracteres; hábito do catálogo usa o texto do nível) e o adiamento do convite (`nivelAdiadoAte`). Funções puras, relógio por parâmetro.
@@ -2064,6 +2550,10 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 **Régua:** `src/utils/catalogLevelSignal.test.ts`.
 **Exports acrescentados na sincronização 09/12/2026 (lote 4; descrição = comentário do fonte; existência e export conferidos por script em 09/12/2026 por doc-verificador):**
 - `function metaNumerica(item: CatalogItem | undefined, nivel: number): number | undefined` — função. A meta que o valor feito no check mede (min, qtd, passos); 'campos' e sem meta = undefined.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `CatalogLevelSignalInput` (interface) — entrada do sinal de nível do catálogo: `currentLevel`, `optInOnly?`, `rhythm` (HabitRhythm), `now`, `levelSetAt?` (ISO de quando entrou no nível; ausente = ainda não elegível a SUBIR), `lastDownDeclineAt?` (ISO da última recusa de "deixar mais leve").
+- `CatalogLinkedActivity` (interface) — hábito genérico o bastante para ler `catalogId`, `level`, `catalogLevelSetAt`, `catalogLevelDeclinedAt`, `createdAt` (hábito sem catálogo: só convite de subir) sem importar o tipo `Activity` (evita ciclo com o `GameStateContext`).
 
 ### `src/utils/formato.ts`
 **Dono de:** a formatação por idioma com `Intl` (número, data, hora, lista, plural), com cache de instâncias por locale+opções. `localeAtivo()` = idioma extra ativo (`<html data-locale>`) > `pt-BR` se o app está em PT > `en-US`.
@@ -2154,6 +2644,10 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 **Dono de:** a lista local de ids de jogadores já vistos na Biblioteca (`STORAGE_KEYS.LIBRARY_SEEN`), 28/10/2026. A Biblioteca (ao abrir a ficha) e o Torneio (ao enfrentar) marcam pelo MESMO caminho; o simulado é tratado como jogador real (o cliente nunca recebe a flag `simulated`).
 **Exports:** `readSeenIds`, `addSeenId` (pura, idempotente), `markSeenId` (grava; tolera lixo e storage indisponível).
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `SEEN_MAX` (const) 500 — teto de ids vistos (espelho `_libraryMemory.js`). `ID_JOGADOR` (const) — regex `[A-Za-z0-9_.:-]{1,64}`.
+- `sanitizeSeenIds` (function) — lista crua -> ids seguros, sem repetir, no máx. `SEEN_MAX` (ficam os recentes). `unionSeenIds` (function) — união idempotente de listas. `addSeenToState` (function) — marca id no estado; já visto/inválido devolve o MESMO objeto.
+
 ### `src/utils/libraryNpcs.ts`
 **Dono de:** Catálogo dos NPCs da tela Biblioteca.
 **Exports:**
@@ -2168,11 +2662,17 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 **Chamado por:** `src/components/nav/AreaScene.tsx`, `src/components/nav/AreaSheet.tsx` (`lotNpcVoice`).
 **Régua:** `src/components/nav/areaShell.render.test.tsx` (indireta, via `AreaScene`).
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `FUNCTION_NPC_VOICE` (const) — nome e fala PT/EN dos NPCs de função (`onboarding` Ambra, `oraculo`, `cuidados`).
+
 ### `src/utils/areaSheetCopy.ts`
 **Dono de:** a copy dos lotes das áreas — o rótulo do lote único de Laboratório e Hall (`areaDemoLot`; o texto de placeholder do molde F4 saiu no fechamento F6) e, desde F5 (24/09/2026), os lotes REAIS do Mercado (Itens, Decoração, Background, Conquistas) e da Arena (Torneio, Duelo): rótulo PT/EN, nome acessível e posição em % da cena, tirada dos mocks aprovados. Desde 30/09/2026 as posições seguem as clareiras medidas dos fundos pintados (`fundos-v2/MANIFEST.md`): no Laboratório os lotes `evolucao`/`pet` descem de `top` 42% para **54%**; no Hall o `guilda` desce de 72% para **78%** (o `top` é o pé do lote, `translate(-50%, -80%)` no `AreaScene`).
 **Exports:** `areaDemoLot(id, language)`, `mercadoLots(language)`, `arenaLots(language)`, `laboratorioLots(language)` e `hallLots(language)` (desde 29/09/2026 — Laboratório: `evolucao`/`pet`/`stats`; Hall: `biblioteca`/`amigos`/`guilda`), `MercadoLotId`, `ArenaLotId` (`'torneio' | 'duelo' | 'feira'` — o lote da Arena é a **Feira** (`guild.lote.feira.*`); `'guilda'` foi só um passo intermediário e hoje é o lote do Hall), `LaboratorioLotId`, `HallLotId`.
 **Chamado por:** `src/components/nav/AreaView.tsx`.
 **Régua:** nenhuma direta (`ls src/utils/areaSheetCopy*.test.ts` vazio) — coberta indiretamente pelos testes de `App.tsx`/`areaShell.render.test.tsx`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `sectionBuildingLabel` (function) — rótulo PT/EN dos prédios sem lote no mapa (moram dentro de outro lote), ex.: `laboratorio.pet` "Arquivo (no Perfil)"; `undefined` se não é um deles.
 
 ### `src/navigation.ts`
 **Dono de:** o grafo de navegação da minimal-ui (F1, 23/09/2026) — as duas telas de topo (`home`, `map`), as 6 áreas do Mapa (`area:<id>`) e as páginas do menu da Home (`page:<id>`), e o "voltar" como função pura, UMA para o voltar da tela, o `popstate` e o botão do Android (footgun 9).
@@ -2205,12 +2705,18 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 **Chamado por:** `src/components/nav/AreaTopBar.tsx` e `src/components/ui/BackCircleButton.tsx`.
 **Régua:** `src/utils/modalDepth.render.test.tsx` (0/1/2 modais, reabilita, sem vazamento) e `src/components/guild/GroveFolha.voltar.render.test.tsx` (portal sobre a folha do Salão: voltar habilitado, fecha por toque e pelo voltar do sistema; o de baixo segue esmaecido).
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `useModalDepth()` (function) — hook: quantos modais estão abertos agora, reativo (re-renderiza ao abrir/fechar); base do gate ocioso (`hooks/useOcioso`).
+
 ### `src/utils/playAreaLots.ts`
 
 > **#187 (28/10/2026):** `playAreaLots.ts` exporta `forjaLots` (Soulsmith, Oficina do Foco, Caderno, Refúgio) e `exploracaoLots` passa a ser Passeio + Fenda Sem Fim + Calabouço; `jogosLots` perde o Calabouço. `navigation.ts` ganha `BUILDING_HOME`/`buildingLot`; `gates.ts` › `MOVED_BUILDINGS` ganha os ids antigos; `areaSheetCopy.ts` ganha `sectionBuildingLabel`.
 **Dono de:** a copy e a posição dos lotes das áreas de jogar (minimal-ui F5) — Exploração (`masmorra` 27%/36% e, desde `3532ccf5`, `passeio` "Passeio"/"Stroll" 70%/58% — ⚰️ a Masmorra foi o único prédio entre os dois merges de 30/09/2026) e Jogos (`salao` "Salão de Jogos", `mente` "Ateliê da Mente", `refugio` "Refúgio", posições 27%/42%, 72%/42%, 50%/72%): rótulo PT/EN, rótulo acessível e o centro da base em % da cena, tirados dos mocks aprovados. ⚰️ O lote único "Pedra, papel e tesoura" (`ppt`) e o lote `dino` da Exploração não existem mais: PPT e a Corrida com obstáculos (pasta/ids `dino` mantidos) moraram no Salão. Os três prédios repetem o arranjo de três construções do Laboratório e do Hall (`docs/BENCHMARK-MINIJOGOS.md` §6).
 **Exports:** `ExploracaoLotId`, `JogosLotId` (types), `exploracaoLots(language)`, `jogosLots(language)`. Desde `3532ccf5` `ExploracaoLotId` = `'masmorra' | 'passeio'` (⚰️ só `masmorra` entre os dois merges de 30/09/2026) e Jogos tem os três prédios `salao` / `mente` / `refugio` (a Corrida mudou para o Salão).
 **Chamado por:** `src/components/nav/AreaView.tsx`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `ForjaLotId` (type) — lotes da Forja: oficina, caderno, refugio, ferreiro, hexsmith.
 
 ### `src/assets/soulmon/mapa/zonas.ts`
 
@@ -2264,6 +2770,11 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 **Avisos do arquivo:**
 - ⚠️ DONO ÚNICO dos números de loudness — nada aqui é redeclarado em `sounds.ts`, `audioBus.ts` ou teste (footgun 9); quem precisa de alvo importa daqui.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `ALVO_MASTERIZACAO_MUSICA_LUFS_S` (const) — -28,0 LUFS-S: nível de masterização do arquivo da música-tema (fato do arquivo, só muda se for remasterizado; NÃO é o alvo de reprodução).
+- `GANHO_MUSICA_DB` (const) — ganho de reprodução da música = `ALVO_TRILHA_LUFS_S` (-16) − masterização; DERIVADO, nunca digitado.
+- `OFFSET_MUSICA_EM_COMBATE_DB` (const) — -3,0 dB aplicados à música em combate para não cobrir o golpe do Arcade; resultado fica no degrau do Arcade (há teste).
+
 ### `src/utils/memories.ts`
 **Dono de:** Marcos de tempo junto ('memórias') a mostrar no relatório diário.
 **Exports:**
@@ -2288,6 +2799,9 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 **Exports:** `MissionRankState` (`ready`|`claimed`|`open`), `missionsInQueueOrder(items, stateOf)`, `layoutMissionBoard(items, stateOf, isSpecial)`, `boardHasDivider(layout)`.
 **Chamado por:** `nav/DailyMissionBoard.tsx`, `nav/FirstTimesList.tsx`, `mercado/ShopShelf.tsx` (semanais), `mercado/MercadoSheets.tsx` (conquistas).
 **Régua:** `src/utils/missionOrder.test.ts`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `MissionBoardLayout` (interface) — ordem do quadro: `top` (especiais ainda não concluídas, em ordem de fila) e as demais (normais prontas, abertas e, por fim, todas as concluídas).
 
 ### `src/utils/questMarks.ts`
 **Dono de:** a regra PURA das marcas "!" (disponível/em andamento) e "?" (pronta) de todo local de missão: ícone do canto da Home, lote do Passeio, Torneio, Conquistas do Mercado. "Pronta" é derivada do estado (semanal cumprida e não paga; permanente cumprida com o cenário não comprado) — sem campo no save. Com as duas, vale o "?".
@@ -2314,6 +2828,12 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 - ⚠️ **`mission-perfect-30` lê `missionPerfectDays`, não `totalPerfectDays`** (decisão do dono #41/#60, 22/09/2026): a MISSÃO segue contando o 🌀 Glitchtama; quem deixou de contá-lo é `utils/achievements.ts`. São duas perguntas diferentes — "você cumpriu 30 dias?" × "você acumulou 30 marcas?" — e por isso são dois contadores, em vez de um número com dois significados. Quem monta o objeto usa `?? totalPerfectDays`: save anterior à decisão não tem o campo, e ali o vitalício antigo JÁ incluía os 🌀, então a missão nunca anda para trás.
 **Regra de negócio:** Missões permanentes liberam a compra dos 6 cenários exclusivos da loja. [02-REGRAS-DE-NEGOCIO.md](../02-REGRAS-DE-NEGOCIO.md).
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `needsClaim(m)` (function) — só conquistas COM cenário (`bgReward`) pedem Resgatar; as de reconhecimento já nascem resolvidas.
+- `sanitizeMissionsClaimed(raw)` (function) — higieniza o "resgatado" (load e servidor): só ids do catálogo, sem repetição; ausente/lixo = `undefined`.
+- `completedMissionIds(missionProgress)` (function) — ids já cumpridos agora; é a MIGRAÇÃO (save antigo vira "já resgatado", ninguém perde item liberado).
+- `hasUnclaimedMission(missionProgress, claimed)` (function) — há conquista cumprida e não resgatada? (marca "?" do ícone; `claimed` indefinido = false).
+
 ### `src/utils/unlockEvent.ts`
 **Dono de:** o NOME do evento que pede ao `App` para abrir o desbloqueio de conta (`UNLOCK_NEEDED_EVENT` = `soulmon:unlock-needed`). Módulo minúsculo de propósito: `spriteGen.ts` puxa o pixelizador e não pode entrar no chunk de entrada só para o `App` saber o nome de um evento.
 **Exports:** `UNLOCK_NEEDED_EVENT`.
@@ -2334,12 +2854,18 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 **Sincronização 09/11/2026:** `PetElementState` (entrada: `demoCharacterId`, `potionElement`, `evolutionStage`, `elementoJornada`, `soulmonMeta`…) e `petBaseOf(state)` — a base nº 1 gravada para o estágio, que decide a vantagem elemental (§232); `undefined` quando o elemento não vem do registro (vale a base dominante de sempre).
 **Exports:** `STARTER_ELEMENT` (`industrial`→terra, `nascente`→som, `alento`→ar, `vida`→vida, `meteoro`→fogo), `STARTER_ALIGNMENT` (Poder/Harmonia/Benevolência), `starterElementOf(id)`, `petElementOf(state)` (o elemento de combate do pet: o do inicial, senão `soulmonMeta.dominantElement`; usado pelo `App` em Arena/Masmorra/Pesadelo/Torneio/aura).
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `StarterElement` (type) — `terra | som | ar | vida | fogo`. `StarterAlignment` (type) — `poder | harmonia | benevolencia`.
+
 ### `src/utils/spriteElement.ts`
 **Dono de:** a regra "um sprite tem UM elemento, em todo lugar" (dono, 30/10/2026) — dados puros, sem import de PNG. Tabela e evidência em [`ELEMENTO-POR-SPRITE.md`](../../ELEMENTO-POR-SPRITE.md); guardado por `spriteElement.contract.test.ts`.
 **Exports:** `SPRITE_ELEMENT` (chaves `novo:`/`cmb:`/`api:`/`starter:`/`line:`/`boss:`/`desafiante:` → elemento), `LINE_ELEMENT`, `LINE_BOSS_ART`, `DESAFIANTE_ELEMENT`, `BOSS_ELEMENT` (1º id do catálogo, decisão do dono), `spriteElementOf(key)`, `lineElementOf(line)`, `rosterEntryElement(e)` (fundido = id fundido; vantagem soma os componentes).
 
 ### `src/utils/starterSkills.ts`
 **Dono de:** o par básica/especial dos iniciais (`StageSkills` sintético, 1 elemento + 1 escola por inicial, `STARTER_SCHOOL`). `starterSkillsFor(id)`. Puxa o motor da ficha: só por `import()` dinâmico (o `App` grava em `soulmonSkills` uma vez).
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `STARTER_MOVES` (const) — nomes PT/EN do básico e do especial de cada inicial (industrial, nascente, alento, vida, meteoro).
 
 ### `src/utils/monetization.ts`
 **Dono de:** Tier de conta, personagens pré-prontos do modo demo, pacotes de crédito e o portão único de criação de atividade.
@@ -2429,6 +2955,15 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 **Régua:** `nightmares.test.ts`
 **Regra de negócio:** Combate a pesadelos: 1 por noite registrada, cura no máximo meio coração. [02-REGRAS-DE-NEGOCIO.md](../02-REGRAS-DE-NEGOCIO.md).
 **Assinatura da noite:** `nightmareNightSignature(rest, key)` — string estável do que `nightmaresFor` lê da noite `key` (`key|onTime|sleptAt|wokeAt`, ou `key|-` sem noite); serve de dependência para memoizar a oferta (muda quando a noite chega/muda, não durante a luta).
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `tierIndex(tier)` (function) — posição do tier em `LADDER_TIERS`.
+- `NIGHTMARE_MIN_SLEEP_HOURS` (const) — 6 h de sono mínimas para o pesadelo abrir (dono, 20/10/2026).
+- `sleptEnoughForNightmare(night)` (function) — a noite tem `sleptAt` e `wokeAt` e dura ≥ 6 h? Sem as duas pontas: não.
+- `hashDayKey(key)` (function) — FNV-1a de 32 bits da chave do dia; semente determinística do sabor da onda.
+- `NIGHTMARE_INTRO_TITLE` (const) — título do convite do pesadelo {en: "Oh no, a nightmare!", pt} (D-69; única fala da tela além de nome, descrição e botão).
+- `nightmareFlavorShort(rarity, language)` (function) — descrição de uma frase do convite, por raridade do sonho, EN/PT-BR.
+- `NightmareEnd` (type) — fim do pesadelo: `'extinct' | 'faded'`.
 
 ### `src/utils/nightmareWake.ts`
 **Dono de:** QUANDO o pesadelo (ou o sonho bom) abre: o portão do acordar, a qualquer hora (REGISTRO §149). SE há pesadelo continua em `nightmares.ts`.
@@ -2554,6 +3089,17 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 - `mulberry32` — reexport. reexport (ver o módulo de origem).
 - `pick` — reexport. reexport (ver o módulo de origem).
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `VOWELS` (const) — `Set` A/E/I/O/U da numerologia.
+- `CHINESE_ANIMALS` (const) — os 12 animais do horóscopo chinês: `{name: LText, en, traits: LText[]}` (Rato … Porco).
+- `CHINESE_ELEMENTS` (const) — os 5 elementos chineses (Madeira, Fogo, Terra, Metal, Água) como `LText`.
+- `ZODIAC_ELEMENT_ROLE` (const) — elemento zodiacal → função (fogo=fisico, terra=tanque, ar=alcance, água=suporte).
+- `MODALITY_ROLE` (const) — modalidade → função (cardinal=fisico, fixo=tanque, mutável=suporte).
+- `CHINESE_ANIMAL_ROLE` (const) — função por animal chinês (índice = ordem do animal).
+- `CHINESE_ELEMENT_MAP` (const) — elemento chinês → elemento do jogo: planta, fogo, terra, industrial, água.
+- `ZODIAC_ELEMENT_ALIGNMENT` (const) — elemento zodiacal → alinhamento (fogo=poder, terra/ar=harmonia, água=benevolência).
+- `CHINESE_ANIMAL_ALIGNMENT` (const) — alinhamento por animal chinês (índice = ordem; Rato=harmonia, Tigre=poder, Coelho=benevolência…).
+
 ### `src/utils/oracle/base.ts`
 **Dono de:** o núcleo LEVE do Oráculo que o chunk de entrada importa — hash/RNG semeado, id da forma no motor do jogo, nomes de estágio e ficha dos elementos. Extraído de `oracle.ts` em 04/10/2026 (rodada 6, perf): sem isso o Rollup mantinha no `index-*.js` ~25 KB de tabelas que só chunks preguiçosos usam.
 **Exports:**
@@ -2591,6 +3137,21 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 **Regra de negócio:** é o dono único do prompt de sprite e da cláusula anti-franquia; nunca importar estaticamente do chunk de entrada. [02-REGRAS-DE-NEGOCIO.md](../02-REGRAS-DE-NEGOCIO.md).
 **Forma BB:** `BB_LEVEL_BLOCK` — o bloco de prompt do estágio Baby ("a tiny newborn baby creature, very round and chubby…"), usado na geração da forma BB do Onboarding Velado.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `FAMILIA_PESO` (const) — peso de sorteio por família de criatura (calibrado por simulação, seed 20260928, para nivelar raridade; exportado mutável só para o script de calibração).
+- `ELEMENT_PALETTES` (const) — por elemento, pool de frases de paleta/textura em inglês para o prompt (sorteio semeado).
+- `ALIGNMENT_ACCENT` (const) — cor de acento por alinhamento (`poder` red, `harmonia` cyan, `benevolencia` com dourado raro).
+- `accentFor` (function) — acento do alinhamento; na benevolência o detalhe dourado (`goldTrim`) sai se a paleta já é amarela ou o elemento é luz.
+- `ELEMENT_SECONDARY_HUE` (const) — 2ª cor de cada elemento base, usada quando há elemento secundário.
+- `chromaFor` (function) — cor do chroma (`green | magenta | blue`) mais distante em matiz das cores da criatura (planta conta verde).
+- `NEUTRAL_FACE_CLAUSE` (const) — cláusula de rosto neutro e pouco detalhe (decisão do dono 15/10/2026), em todo estágio e nas duas variantes.
+- `SpritePromptArgs` (type) — argumentos do compositor de prompt: conceito, cores, acento, bloco de nível, `favoriteCreature?` etc.
+- `composeSpritePromptLegacy` (function) — backup do estilo de prompt anterior a 14/10/2026, sem alteração de texto.
+- `SpritePromptStyle` (type) — `'v-pet' | 'legacy'`.
+- `DEFAULT_SPRITE_PROMPT_STYLE` (const) — `'v-pet'` (trocável por `VITE_SPRITE_PROMPT_STYLE` ou argumento `style`).
+- `VPET_TEMPLATE` (const) — blocos do prompt v-pet (abertura com/sem referências de franquia, cláusulas, estilo, acabamento); cada campo é um botão de ajuste.
+- `composeSpritePromptVPet` (function) — monta o prompt de sprite no estilo v-pet a partir de `VPET_TEMPLATE`.
+
 ### `src/utils/rebirthGate.ts`
 **Dono de:** SÓ a regra de elegibilidade do Renascimento, sem a ficha do class-system (que `rebirth.ts` puxa, ~28 KB).
 **Exports:**
@@ -2622,6 +3183,10 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 **Régua:** `oracle/formas.test.ts`
 **Regra de negócio:** itens novos SEMPRE no fim; motivo de elemento não vira motivo de reino. [02-REGRAS-DE-NEGOCIO.md](../02-REGRAS-DE-NEGOCIO.md).
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `CHAMPION_MORPHS_EXTRA` (const) — formas corporais extras de champion (PT + descrição EN + tags), ex. quadrúpede esguio.
+- `PERFECT_MORPHS_EXTRA` (const) — formas extras do estágio perfeito (centauro, multi-braços, serpentiforme).
+
 ### `src/utils/oracle/formasReino.ts`
 **Dono de:** motivos de REINO (clima/habitat, NARRATIVA 7.2; Mega leva o pool `mass`) e o crescimento por PAPEL no Champion (`ROLE_METAMORPHS_EXTRA`). Só dado.
 **Exports:**
@@ -2651,6 +3216,9 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 - `ORACLE_DRAFT_FORBIDDEN_KEYS` — As chaves que NUNCA podem aparecer num rascunho. Há teste travando.
 **Chamado por:** `src/components/SoulmonOnboarding.copyRitual.render.test.tsx`, `src/components/SoulmonOnboarding.rascunho.render.test.tsx`, `src/components/SoulmonOnboarding.tsx`
 **Régua:** `oracleDraft.test.ts`
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `cidadeValida` (function) — valida a cidade para o mapa astral: precisa de nome, fuso e coordenadas finitas, senão `null`.
 
 ### `src/utils/pardonReason.ts`
 **Dono de:** Qual perdão de HP agiu na virada (D-27), para o relatório diário contar.
@@ -2784,6 +3352,11 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 - `interface DayVoiceInput` — tipo; sem comentário no fonte (assinatura acima; ler o corpo).
 - `function dayVoice(i: DayVoiceInput): { kind: PetVoiceKind | null; state: PetVoiceDayState }` — função. O que o pet diz neste tick, e o estado seguinte.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `setPetVoiceArchetype(a)` (function) — define o arquétipo de voz corrente; nulo/desconhecido cai em `'neutro'`.
+- `getPetVoiceArchetype()` (function) — devolve o arquétipo de voz corrente.
+- `ARCHETYPE_VOICE_LINES` (const) — expõe a tabela interna de falas por arquétipo (`ARCHETYPE_LINES`) só para o teste varrer o tom de todas as variantes.
+
 ### `src/utils/petVoiceLines.ts`
 **Dono de:** Os DADOS da voz do pet (08/12/2026): falas padrão por `PetVoiceKind` e as dos 7 arquétipos, geradas de `D:/Orquestracao/FALAS-SOULMON-REESCRITA.md` (aprovado pelo dono). Só dados; a escolha e os cortes do dia (`dayVoice`) moram em `petVoice.ts`.
 **Exports:**
@@ -2834,6 +3407,15 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 - `function useMembershipSaleOpen(): boolean | null` — função. A venda da assinatura está aberta ('MEMBERSHIP_SALE_OPEN')? 'null' = ainda consultando; falha de rede = fechada.
 - `async function reconcileSubscription(productIds: readonly string[]): Promise<Entitlement | null>` — função. Reconcilia a assinatura na abertura do app: 'queryPurchases(SUBS)' → servidor.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `isStoreOpen` (function) — loja aberta? Só consulta `/api/config` quando há plugin (Android); `billingDisabled` fecha a compra NOVA (restaurar continua valendo).
+- `billingDisabledMessage` (function) — texto PT/EN da loja fechada (igual ao do servidor, `_killSwitch.js`).
+- `useStoreOpen` (function) — hook para esconder botões de compra nova; `null` = ainda consultando, `false` sem plugin.
+- `reconcilePurchases` (function) — reconcilia compras da Play (`getPurchases`) com o servidor; uma execução por vez, `null` se não há plugin ou há compra em curso.
+- `SubscriptionOffer` (interface) — oferta base da assinatura: `price` formatado e `period` ISO 8601.
+- `getSubscriptionOffer` (function) — preço e período REAIS da Play para o produto; `null` quando não dá para saber (web, plugin antigo, produto inexistente) — a UI então não oferece a compra.
+- `purchaseSubscription` (function) — assina; `ok:true` só depois do servidor confirmar com a Google.
+
 ### `src/utils/playerDay.ts`
 **Dono de:** O DIA DO JOGADOR: fuso fixo gravado no save, a chave canônica que substitui `new Date().toDateString()`.
 **Exports:**
@@ -2864,6 +3446,9 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 **Chamado por:** `src/hooks/usePlayerSearch.ts`, `src/components/PlayerSearch.tsx`, `src/components/guild/GuildInviteSheet.tsx`, `src/components/LibraryPage.tsx`.
 **Régua:** `src/utils/playerSearch.test.ts` (paridade da dobra com o servidor, mínimo de 2, prefixo sem acento/caixa, saneamento sem campo privado e teto de 10); o servidor: `functions/api/community.playerSearch.test.js`.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `PlayerSearchErrorKind` (type) — por que a busca falhou: `offline | rate | login | server` (cada um com a sua frase).
+
 ### `src/utils/poopDrain.ts`
 **Dono de:** O dreno de coração por cocô não limpo — teto diário, pausa dormindo, banho zera.
 **Exports:**
@@ -2888,6 +3473,9 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 - ⚠️ `PoopDrainState` ganhou `lastDayReport`, `evolutionStage`, `currentBranch` e um índice livre para o que `saveDaysLived` lê. **Nenhum campo novo no save** (linha vermelha #20): todos já viajavam nele. Opcionais, e a ausência sempre cai do lado de NÃO cobrar.
 - ⚠️ **O que NÃO entrou, e segue com o dono:** o teto do DIA compartilhado entre virada e dreno (o dono respondeu a #58b sem ele).
 **Regra de negócio:** O dreno de cocô respeita o mesmo teto diário e os mesmos perdões da virada — desde 22/09/2026 inclusive carência de save novo, rampa de retorno e piso da raiz —, exceto a folga semanal. [02-REGRAS-DE-NEGOCIO.md](../02-REGRAS-DE-NEGOCIO.md) §8.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `pendingPoopEvent` (function) — o cocô sujo que deve estar na tela (primeiro por índice entre agendados não mostrados/concluídos) ou `null`; `requestTime` = horário agendado, a chave de `cleanPoop({at})`.
 
 ### `src/utils/priceLabel.ts`
 **Dono de:** Rótulo de preço com moeda explícita (nunca só 'R$') e os hooks que trocam para o preço real do Play.
@@ -3003,6 +3591,25 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 **Exports acrescentados na sincronização 09/12/2026 (lote 4; descrição = comentário do fonte; existência e export conferidos por script em 09/12/2026 por doc-verificador):**
 - `function nightsTotalOf(rest: Pick<RestState, 'nights' | 'nightsTotal'> | undefined): number` — função. Noites na janela, vitalício; sem o campo (save antigo), as 'onTime' que ainda estão no histórico.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `SLEEP_REMINDER_EVENT` (const) — nome do evento de `window` (`soulmon:sleep-reminder-changed`) que as Configurações disparam ao ligar/desligar o lembrete de deitar.
+- `ServerSleep` (interface) — campo `sleep` da inscrição de push: início da janela em minutos desde 00:00 locais (`s`), offset do aparelho (`tz`) e dia atípico (D-34).
+- `serverSleep` (function) — monta o `ServerSleep` (mesmo fuso de `serverMeals`) ou `null` sem janela/lembrete desligado.
+- `isInArmPeriod` (function) — `at` cai entre `REST_WINDOW_GRACE_MIN` antes do início da janela e o início (exclusive)?
+- `ArmedNightDecision` (type) — decisão sobre a noite armada: `none` | `clear` | `record` (com `sleptAt`, `wokeAt`, `window`).
+- `armMark` (function) — serializa a marca da noite armada `{at,start,end}` em JSON.
+- `parseArmedMark` (function) — lê a marca nova (JSON) ou antiga (só ISO); `null` = lixo.
+- `reconcileSleepHours` (function) — reconcilia as horas do sono automático (chaves locais) com a janela do save: chave ausente semeia o storage sem mexer no save; presentes e válidas valem.
+- `ARMED_NIGHT_MAX_AGE_MS` (const) — 24 h: idade máxima do fim da janela após a qual a marca velha é só descartada.
+- `decideArmedNight` (function) — o que fazer com a marca armada agora (`none`/`clear`/`record`); idempotente, noite já registrada nunca é sobrescrita.
+- `shouldWakeOnOpen` (function) — ao abrir o app com o pet dormindo FORA da janela: acorda só se o sono começou dentro da janela/tolerância (sesta manual não é desfeita).
+- `autoSleepStart` (function) — início NOMINAL do sono automático (a janela, não o instante de abrir); fora da janela devolve `at`.
+- `decideMissedWindowNight` (function) — REGISTRO §189: janela inteira passada com o app fechado conta a noite (só a mais recente ≤ 24 h, `lastActiveIso` anterior ao início, nunca sobre noite registrada); devolve `{sleptAt, wokeAt}` ou `null`.
+- `nightWakeAt` (function) — quando o pet acordou com o app fechado: o que vier primeiro, agora ou o fim da janela.
+- `NIGHT_ENERGY_BONUS` (const) — energia que a manhã de uma noite `onTime` devolve: 1.
+- `nightEnergyGain` (function) — energia a pagar AGORA: só noite `onTime` da manhã de hoje (dia do jogador), 1×/dia, sem passar de `max`; sem noite = 0.
+- `stampNightBonus` (function) — carimba `nightBonusDay` (chamar só se `nightEnergyGain` > 0).
+
 ### `src/utils/rituals.ts`
 **Dono de:** Os rituais — check-in, relatório semanal e Fresh Start (Parte 2.4 do `docs/PLANO-TAREFAS.md`).
 **Exports:**
@@ -3058,6 +3665,10 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 **Régua:** `safeStorage.guard.test.ts`
 **Avisos do arquivo:**
 - ⚠️ Este comentário dizia 'origem COMPARTILHADA com o DigiApp' — falso desde a migração; a URL de produção é própria e `localStorage` é por origem.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `listLocalKeys()` (function) — todas as chaves do localStorage por `length`/`key`; storage ilegível = `[]` (quem varre, como `sessionReset`, soma às chaves que conhece, então a lista vazia nunca esconde chave).
+- `readFlagOr(key, fallback)` (function) — lê booleano que nasce num valor: só `'true'`/`'false'` explícitos valem; ausente ou storage ilegível = `fallback`.
 
 ### `src/utils/seasons.ts`
 **Dono de:** Estações do ano — o calendário sem battle pass (Parte 4 do `docs/PLANO-PRODUTO.md`) — funções puras.
@@ -3128,6 +3739,19 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 - `function injetarConcessoes(itens: readonly ShopItem[]): void` — função. Entra o cosmético de concessão (nunca à venda) no catálogo resolvível.
 - `function isFoodKey(key: string): boolean` — função. COMIDA (comum, premium ou prato): usar fecha a Mochila (dono, 30/11/2026).
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `BIG_CHIP_BOOST` (const) — 6: pontos de tipo do Chip Maior.
+- `PRISM_CHIP_BOOST` (const) — 2: pontos do Prisma em cada tipo (reparte 2/2/2).
+- `BIG_CHIP_EMOJI` (const) — emoji do Chip Maior por atributo: power 🥊, harmony 🎼, benevolence 💞.
+- `PRISM_CHIP_EMOJI` (const) — `🔷`.
+- `TRIPLE_CHIP_BOOST` (const) — 9: pontos em CADA atributo do Chip Triplo (saiu da loja; quem tem segue usando).
+- `TRIPLE_CHIP_EMOJI` (const) — `💠`.
+- `TRIPLE_CHIP_PRICE` (const) — 2400 Bits (preço antigo).
+- `BIG_CHIP_PRICE` (const) — 840 Bits (D-96).
+- `SUBSCRIPTION_QUARTER` (const) — `'2026-Q4'`: trimestre da vitrine da assinatura (`unlock.kind:'subscription'`).
+- `SUBSCRIPTION_ITEMS` (const) — itens `bg`/`furniture` da assinatura (ex.: `bg-sub-2026q4-lago`), fora de `SHOP_ITEMS`; nunca comprável com moeda.
+- `isSubscriptionReward` (const) — true se o `id` está em `SUBSCRIPTION_ITEMS`.
+
 ### `src/utils/shopBuy.ts`
 **Dono de:** A COMPRA na loja aplicada ao `prev`, com recusa reconferida sobre o estado real (achado X-6).
 **Exports:**
@@ -3157,6 +3781,9 @@ Cobertura: +7 em 05/10/2026 (`combate/*`: `bonus`, `curve`, `fight`, `level`, `r
 **Exports:** `PerfilInput`, `Perfil`, `MainAttr` (tipos) · `buildPerfil`, `atributoPrincipal`, `nivelDoEquipamento`, `fichaStageOf` · `PERFIL_ATRIBUTO`, `PERFIL_FORMA`, `PERFIL_EFEITO` (rótulos PT/EN).
 **Chamado por:** `src/components/perfil/SoulmonPerfil.tsx`.
 **Régua:** `src/utils/soulmonPerfil.test.ts`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `PERFIL_IMPACTO` (const) — texto PT/EN curto do IMPACTO de cada campo do perfil no jogo (só o que a regra do código faz): `atributo` (força = golpes mais pesados, resistência = menos dano, agilidade = ataques mais rápidos) e `equipamento` (peças do Soulsmith dão bônus pequeno; nenhuma fonte passa do teto).
 
 ### `src/utils/soulProfile/astrology/chart.ts`
 **Dono de:** Cálculo do mapa astral real (posições, aspectos, ângulos, casas Placidus) via astronomy-engine.
@@ -3309,6 +3936,9 @@ dominância populacional — por isso ±15%. Régua nova:
 **Aviso do arquivo (22/09/2026):** `DOMINANT_SCHOOL_LEAD` = **1,15** (constante interna, não exportada) é um **piso de liderança**: a escola do papel DOMINANTE (`ROLE_TO_ESCOLA[oracle.dominantRole]`; em `suporte`, `benca` ou `maldicao` conforme `bencaFraction`/`maldicaoFraction`) passa a valer pelo menos 1,15× a maior rival antes do `apportion`. Sem ele a soma de fatias era estruturalmente viciada — `fisico` e `tanque` apontam os dois para `combate_fisico` e a fatia de `suporte` é rachada entre duas escolas —, e `combate_fisico` dominava **100 %** das fichas medidas: fidelidade papel→escola de **0 %** para `alcance`, `magico` e `suporte`. 1,15 e não mais: a liderança fica inequívoca depois do arredondamento e as outras escolas continuam visíveis na ficha. O piso **não** achata a população — quem decide a frequência das escolas continua sendo a distribuição de PAPÉIS.
 **Regra de negócio:** O Renascimento multiplica o orçamento da ficha em todos os estágios (1.5×, nunca 2×). A alocação manual de elemento (`ALLOC_FRACTION`, `ElementPlan`) é código **PARQUEADO PARA A v2.0** (decisão do dono, 22/09/2026) — inerte: nenhum chamador passa `plano`, sem campo no save, sem tela. A profissão nunca enxerga o `plano` (recalcula a escala rookie automática quando ele existe), para que mover uma barra não re-role o ofício. [02-REGRAS-DE-NEGOCIO.md](../02-REGRAS-DE-NEGOCIO.md).
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `ROLE_SCHOOL_BY_ALIGNMENT` (const) — papel x caminho -> escola de skill; cada papel mantém a sua na maioria dos caminhos (medido: toda escola dominante entre 11% e 21%).
+
 ### `src/utils/soulProfile/ficha/capture.ts`
 **Dono de:** Poder de captura e a lista de criaturas capturáveis do class-system para uma ficha.
 **Exports:**
@@ -3346,6 +3976,9 @@ dominância populacional — por isso ±15%. Régua nova:
 - `function computeClassTitlesAllStages( fichaByStage: Record<string, Ficha>, dominantElement?: string): Promise<Record<string, ClassTitle>>` — `computeClassTitle` pra todos os estágios de uma vez.
 **Chamado por:** `src/components/PetPage.tsx` (passa o `dominantElement` de `buildFichaESkills`), `src/contexts/GameStateContext.tsx` (só o tipo), `src/utils/soulProfile/pipeline.ts`
 **Régua:** `classTitle.test.ts` (inclui, desde 28/09/2026, a concordância bio × card do rookie), `classeOcorrencia.test.ts` (quantas das 79 classes o jogo realmente usa)
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `arquetipoIdDoTitulo` (function) — id do arquétipo de um `ClassTitle` do cache: usa `id`, ou casa o NOME (PT/EN, sem acento, com/sem "Aspirante a"); genérico ou desconhecido = `undefined`.
 
 ### `src/utils/soulProfile/ficha/companheiro.ts`
 **Dono de:** O nome PT+EN do companheiro capturado e a redução do resultado de `capture.ts` ao que se MOSTRA (Fase 3 do Oráculo, decisão 2 do `docs/PLANO-ORACULO.md` §9: companheiro visível e nomeado).
@@ -3387,6 +4020,10 @@ dominância populacional — por isso ±15%. Régua nova:
 **Régua:** `manifestacao.test.ts` (65/65 talentos com fala, 11/11 profissões com jeito, tom, higienização).
 **Regra de negócio:** Ficha invisível; só o id e a palavra pronta saem daqui. [02-REGRAS-DE-NEGOCIO.md](../02-REGRAS-DE-NEGOCIO.md).
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `Manifestacao` (type) — re-export de `manifestacaoSave.ts`: `Record<FichaStage, ManifestacaoDoEstagio>`, a forma gravada no save.
+- `ManifestacaoDoEstagio` (interface) — re-export: `{talento, profissao, profissaoNome {pt,en}}` por estágio (talento de maior rank; profissão decidida no rookie; nome do ofício resolvido aqui). O sanitizador `sanitizeManifestacao` vem do mesmo re-export.
+
 ### `src/utils/soulProfile/ficha/realEngine.ts`
 **Dono de:** Monta o `Personagem` real do class-system e roda a progressão sobre ele.
 **Exports:**
@@ -3416,11 +4053,21 @@ dominância populacional — por isso ±15%. Régua nova:
 **Chamado por:** `src/components/nav/AreaView.tsx`, `src/components/arena/DueloSheet.tsx` (⚰️ antes `ActivitiesPage.tsx`, minimal-ui F5), `src/components/ArenaGame.render.test.tsx`, `src/components/ArenaGame.tsx`, `src/components/PetPage.tsx`, `src/contexts/GameStateContext.tsx`, `src/utils/arena.ts`, `src/utils/soulProfile/ficha/fromInput.ts`, `src/utils/soulProfile/ficha/realSkillPower.ts`, `src/utils/soulProfile/index.ts`, `src/utils/soulProfile/pipeline.ts`
 **Régua:** `src/utils/soulProfile/ficha/nomeEspecial.test.ts` (especial novo por estágio) e `src/utils/soulProfile/ficha/skills.area.test.ts`.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `NOMES_BASICA` (const) — substantivos da habilidade BÁSICA por escola (`{pt,en}`, sorteio determinístico); o ESPECIAL tem léxico, família e nome próprios em `nomeEspecial.ts` (PR9).
+
 ### `src/utils/soulProfile/ficha/estabilidadeFamilia.ts`
 **Dono de:** A regra da família ESTÁVEL do especial (PR14, decisão do dono 07/10/2026): ela só é sorteada de novo quando o PERFIL muda forte (elemento dominante ou galho Poder/Harmonia/Benevolência dominante), com limiares nomeados em `LIMIARES` e teto de troca `TETO_TAXA_TROCA` (25% por evolução). Elemento e skill seguem recalculados a cada estágio. Puro, sem relógio.
 **Exports:** `LIMIARES`, `TETO_TAXA_TROCA`, `perfilMudouForte`, `elementoMudouDeVerdade`, `galhoMudouDeVerdade`, `familiasDaJornada(entrada)`, `proximaFamilia(anterior, perfilAnterior, perfilAtual, base)` (PR15a: UM passo da jornada, sem recalcular as anteriores; `familiasDaJornada` é feita dele), `BaseFamilia`, `PerfilEstagio`.
 **Chamado por:** `src/utils/soulProfile/ficha/skills.ts` (`buildAllStageSkills`), `src/utils/soulProfile/ficha/comportamento.ts` (`evoluirFicha`).
 **Régua:** `src/utils/soulProfile/ficha/estabilidadeFamilia.test.ts`, `src/utils/soulProfile/ficha/nomeEspecial.test.ts`, `src/utils/soulProfile/ficha/comportamento.test.ts`
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `Galho` (type) — `poder | harmonia | benevolencia`. `GALHOS` (const) — os três em ordem.
+- `elementoDominanteDe` (function) — elemento de maior peso, empate pelo id; `null` se nenhum.
+- `galhoDominanteDe` (function) — galho dominante + margem sobre o segundo + fatias; `null` sem pontos.
+- `mesmaLinhagem` (function) — mesmo elemento ou par que contém o outro (refina, não troca de perfil).
+- `EntradaJornada` (interface) — entrada: `seedKey`, escolas por estágio e perfis. `FamiliaDaJornada` (interface) — família do especial por estágio e `trocou`.
 
 ### `src/utils/soulProfile/ficha/comportamento.ts`
 **Dono de:** A ficha que REAGE ao comportamento do jogador na evolução (PR15a, decisões do dono 07/10/2026): o que ele fez no estágio que termina (`attributesSinceLastEvolution`, a janela) vira um plano de elementos BASE que pesa `PESO_COMPORTAMENTO` do orçamento de elementos do estágio SEGUINTE (valor no fonte; o renascido segue com `ALLOC_FRACTION` em `buildSheet.ts`). Só mexe na DIREÇÃO, nunca no ORÇAMENTO (regra #16): o plano é normalizado (a janela ×10 dá a mesma ficha) e abaixo de `MIN_AMOSTRA` pontos é nulo — a ficha é então a de `buildFicha` sem plano, bit a bit; sem estágio anterior (rookie) também. Só ids BASE: o par continua exclusivo da cascata. Puro, sem save, relógio nem rede — a integração é o PR15b e o espelho no servidor o PR15c.
@@ -3442,6 +4089,11 @@ dominância populacional — por isso ±15%. Régua nova:
 
 **Régua:** `src/utils/fichaJornada.test.ts`
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `GalhosGravados` (interface) — `{power, harmony, benevolence}` gravados da janela do estágio anterior.
+- `EstagioJornada` (interface) — registro de um estágio: `galhos` (janela anterior capturada na evolução, fonte única da derivação), `at` (dia do jogador), `plano?` e `familia?` (espelhos derivados).
+- `ESTAGIOS_COM_JANELA` (const) — `champion, ultimate, mega, ultra`: só estes têm estágio anterior (o rookie nasce sem comportamento).
+
 ### `src/utils/soulProfile/ficha/nomeEspecial.ts`
 **Dono de:** A família do efeito e o nome próprio do ESPECIAL de cada estágio (PR9), por regra determinística: sem IA e sem rede, o perfil não sai do aparelho. Cada estágio gera um NOME novo; a família é estável (PR14).
 **Exports:**
@@ -3453,12 +4105,32 @@ dominância populacional — por isso ±15%. Régua nova:
 **Chamado por:** `src/utils/soulProfile/ficha/skills.ts`, `src/utils/combatFx.ts`.
 **Régua:** `src/utils/soulProfile/ficha/nomeEspecial.test.ts`, `src/components/especial.pr9.screens.test.tsx`
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `EfeitoDeNome` (type) — efeito de Coroa que tem léxico próprio: `'hot'` | `'slow'` | `'silence'`.
+- `SUBSTANTIVOS_EFEITO` (const) — 8 substantivos PT/EN próprios para `slow` e `silence` (`hot` usa o léxico de `heal`).
+- `lexicoDoEfeito` (function) — léxico válido para (família efetiva, efeito): `hot` → cura; `slow`/`silence` → o próprio; senão o da família.
+- `SUBSTANTIVOS_LEGADO` (const) — substantivos cujo texto mudou na auditoria de 16/11/2026 (heal 4 "Rapture"→"Êxtase", spdBuff 7 "Flurry"→"Torvelinho"); o índice não muda.
+- `nomeAtualDoEspecial` (function) — leitura tolerante: troca o texto antigo de um substantivo renomeado pelo atual (pela tabela, por índice).
+- `nomeParaFamilia` (function) — recompõe o nome do especial no léxico da família efetiva (Coroa da Hexsmith troca a família), mantendo o mesmo índice; nome do jogador passa intacto.
+- `familiaDoNomeInimigo` (function) — família do NOME de um especial de inimigo: cura ao longo do tempo (`shield` + `hot`) conta como `heal`.
+- `EntradaEspecial` (interface) — entrada do gerador do especial (escola, elemento, tendência etc.).
+- `EntradaNome` (interface) — entrada do nome: família, elemento, elemento da básica, `seedKey`, estágio, efeito.
+- `LexNome` (interface) — ID do nome (PR9b): `n` índice do substantivo e `f` formato (0 "Substantivo de X", 1 "X Substantivo" em EN, 2 dois elementos).
+- `SUBSTANTIVOS_POR_FAMILIA` (const) — 8 substantivos por família (o servidor valida o índice contra este número).
+- `efeitoDoNome` (function) — o efeito de Coroa só vale sobre a família-base (hot→shield; slow/silence→defDebuff); fora disso o nome segue a família.
+- `comporNome` (function) — ÚNICA função que escreve o nome a partir do ID (gerador e oponente do PvP).
+- `nomeEscolhidoDoEspecial` (function) — sorteia (seed) o substantivo e o formato e devolve `{nome, lex}`; `evitarEn` tira nomes já usados.
+- `nomeDeLexico` (function) — recompõe no aparelho o nome do especial de um lado do PvP a partir do `fx.lex` publicado; qualquer coisa fora da lista fechada devolve `null`.
+
 ### `src/utils/soulProfile/ficha/elementoNome.ts`
 **Dono de:** O nome PT/EN de um elemento (base ou par derivado) e a lista fechada dos conhecidos (PR9b); saiu de `skills.ts`, que o re-exporta, para o nome do especial do oponente no PvP resolver sem puxar a ficha.
 **Exports:**
 - `elementoNomeDe(id: string): TextoPar` e `elementoConhecido(id: unknown): boolean`.
 **Chamado por:** `src/utils/soulProfile/ficha/skills.ts`, `src/utils/soulProfile/ficha/nomeEspecial.ts`.
 **Régua:** `functions/api/duel.nome.test.js`
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `baseDominanteDoElemento` (function) — base dominante de um elemento: do par pelos `pesos` (empate ou sem pesos = 1º componente da receita), do curado = 1º da receita; id desconhecido devolve ele mesmo. Dono único da escolha de base de par.
 
 ### `src/utils/soulProfile/ficha/strikeForm.ts`
 **Dono de:** A tabela escola × papel → forma do golpe (`SCHOOL_STRIKE_FORM`), tirada de `combatFx.ts` no PR9 para `StageSkill.forma` não puxar a arte de FX. `combatFx` a re-exporta.
@@ -3475,6 +4147,9 @@ dominância populacional — por isso ±15%. Régua nova:
 - `stageSkillsFor(skills, evolutionStage): StageSkills | undefined` — o `skills?.[stage]` da Arena, igual em Masmorra, Pesadelo e Duelo.
 **Chamado por:** `src/components/ArenaGame.tsx`, `src/components/DuelScreen.tsx`, `src/components/DungeonGame.tsx`, `src/components/NightmareBattle.tsx`, `src/components/TournamentPage.tsx`.
 **Régua:** `src/components/strikeForm.pr1b.screens.test.tsx`
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `skillsTemFamilia` (function) — o cache de skills do save já tem a família do especial, `lex` e escola válida em todos os estágios? Senão é recalculado.
 
 ### `src/utils/soulProfile/ficha/types.ts`
 **Dono de:** Tipos da ficha de personagem: elementos, escolas, recursos, profissões, criaturas, gerações.
@@ -3770,6 +4445,12 @@ dominância populacional — por isso ±15%. Régua nova:
 **Chamado por:** `src/utils/sounds.ts` (`assetPronto`, `prepararAssets`, `tocarBuffer`), `src/utils/trilha.ts` (`carregarAsset`, `CAMADAS_DA_TRILHA`)
 **Régua:** `sfxCombateLivres.contract.test.ts` (os 7 samples: arquivo, hash, WebM/Opus, ≤ 40 KB, fonte/licença CC0 por arquivo, Attributions, loudness/pico, sample = padrão e procedural = fallback, mudo); `sonsAssets.contract.test.ts` (hash e bytes nas duas direções com `public/sounds/` e `docs/Attributions.md`; soma ≤ 300 KB; nada em `PRECACHE_URLS`; nenhum `import` de `.webm` em `src/`; as camadas têm a mesma `duracaoS`, múltiplo inteiro do compasso de 100 BPM (2,4 s); sem número de loudness no manifesto)
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `CROSSFADE_MUSICA_S` (const) — 1,2 s de crossfade entre músicas ao trocar de superfície.
+- `FormatoDoTema` (interface) — um formato do tema: `url`, `mime`, `sha256`, `bytes` (hash S9, bytes S6; streaming num `<audio>`).
+- `ManifestoDeMusica` (interface) — o que o player de streaming precisa de uma música: nome, `duracaoS`, `pausaEntreVoltasS` e formatos.
+- `MusicaDeCombate` (type) — chave de `MUSICAS_DE_COMBATE`.
+
 ### `src/utils/revealEscolha.ts`
 **Dono de:** Os candidatos da "Escolha outro lado" do passo `ELEMENT_DECIDE` (20/10/2026, REGISTRO §157). Função pura: sem rede, sem `Math.random`.
 **Exports:**
@@ -3810,6 +4491,11 @@ dominância populacional — por isso ±15%. Régua nova:
 **Exports acrescentados na sincronização 09/12/2026 (lote 4; descrição = comentário do fonte; existência e export conferidos por script em 09/12/2026 por doc-verificador):**
 - `function playWindChime(variacao = 0): void { tocarParciais('playWindChime', parciaisSinoDeVento(variacao)); }` — função. Sino de vento da decoração ('variacao' escolhe uma das badaladas).
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `playRewardPop(pitch?)` (function) — bolha que estoura na revelação de recompensa; `pitch` = semitons acima da nota-base (o cronograma sobe um por ícone, com teto); sintetizado por parciais pela R-EX do `audioBus`.
+- `playCoinRoll()` (function) — rajada de tiques do odômetro (~120 ms); quem repete é o cronograma, em passo maior que a janela da R-EX.
+- `playCoinLand()` (function) — o "ding" de quando o contador pousa no valor.
+
 ### `src/utils/keepAwake.ts`
 
 Tela acordada na jornada do Foco (REGISTRO §304). `useKeepAwake(active): boolean` pede `navigator.wakeLock.request('screen')` (ou o plugin Capacitor `KeepAwake`, se registrado), reaquisita no `visibilitychange`, solta ao desativar/desmontar e engole rejeição; devolve se há suporte. `keepAwakeSupported()`. Consumidor: `components/play/JourneyScreen.tsx`. **Régua:** `FocusTaskDock.render.test.tsx`.
@@ -3818,18 +4504,76 @@ Tela acordada na jornada do Foco (REGISTRO §304). `useKeepAwake(active): boolea
 **Dono de:** o timer da Oficina do Foco e o registro dos "foquei" (04/10/2026). O tempo é um timestamp (`endAt`): `startPhase`, `pause`, `resume`, `remainingMs`, `settle`, `formatClock`; modos `FOCO_MODES` (25/5, 50/10), pausa longa a cada 4 focos no 25/5 (`isLongBreak`); `normalizeTimer`/`normalizeSessions` higienizam o storage; `recordSession` soma por dia (guarda `KEEP_DAYS`); `armEndNotice`/`fireEndNotice` avisam ao fim (notificação local só com permissão JÁ concedida, nunca a pede, + vibração curta).
 **Chaves:** `STORAGE_KEYS.FOCO_TIMER`, `FOCO_SESSIONS`, `FOCO_VIBRATE` — só do aparelho, fora do save. `isVibrateOn`/`setVibrateOn`: a vibração ao fim é LIGADA por padrão (interruptor em Configurações).
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `FocoModeId` (type) — `'p25' | 'p50'`. `FocoPhase` (type) — `'focus' | 'break'`. `FocoMode` (interface) — `focusMin`, `breakMin`, `longMin` (25/5/15 e 50/10/20 em `FOCO_MODES`).
+- `LONG_BREAK_EVERY` (const) — pausa longa depois de cada 4 focos do dia no modo 25/5.
+- `FocoTimer` (interface) — timer persistido: `phaseId` (chave de idempotência), `expeditionId?`, fase, modo, instantes.
+- `loadTimer` (const) — lê e normaliza o timer do localStorage. `saveTimer` (function) — grava, ou apaga com `null`.
+- `FocoDays` (type) — `Record<dia, {n, min}>`. `sessionsToday` (const) — focos do dia. `loadSessions` / `saveSessions` (const) — leitura normalizada e gravação do registro (guarda 14 dias).
+- `EndNoticeCopy` (interface) — `{title, body}` do aviso de fim. `disarmEndNotice` (function) — cancela o aviso de fim agendado.
+
 ### `src/utils/focusOrigin.ts`
 **Dono de:** a ORIGEM do que a Focus Workshop lista (01/11/2026): `focusTasksFor` (tarefas abertas + concluídas hoje + hábitos do dia como `habit:<id>`, `kind: 'habit'`) e `focusCheckTarget` (o ✓ da Oficina conclui a tarefa, o hábito simples ou todas as etapas abertas do hábito com etapas, via `handleCompleteSteps` no App). Puro. **Régua:** `components/play/OficinaOrigem.sync.render.test.tsx`.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `HABIT_PREFIX` (const) — `'habit:'`: prefixo do id de foco que vem de hábito.
+- `FocusTask` (type) — tarefa de foco `{id, name, completed, kind?:'habit', ice?, steps?}`.
+- `habitDone` (function) — hábito feito no dia: com subitens, todos concluídos; sem, `completedToday` e `lastCompletedDate === dayKey` (`toDateString`).
+- `FocusCheckTarget` (type) — alvo do check no foco: tarefa, hábito, subitens (`stepIds`) ou `null`.
+
 ### `src/utils/iceScore.ts`
 **Dono de:** a regra pura das **Prioridades** (modelo ICE adaptado, 12/11/2026, REGISTRO §313). `Ice { tempo, esforco, recompensa, urgencia }`, cada nota um inteiro de 1 a 5 (Tempo 1 rápido/5 demorado; Esforço 1 fácil/5 pesado; Recompensa 1 pouca/5 muita; Urgência 1 sem pressa/5 vence logo). **`iceScore(i) = (recompensa × urgência) ÷ (esforço × tempo)`**, decimal, de 0,04 a 25 (notas fora da faixa são presas em 1..5; nunca NaN). `sanitizeIce(raw)`: lixo/incompleto/fora de 1..5 → `undefined` (tarefa "não classificada"; é o que `hydrateTask` e `focusTasksFor` usam). `sortByIce(items)`: classificadas primeiro, maior pontuação primeiro; empate estável = maior urgência → maior recompensa → menor esforço → ordem de entrada (criação); as não classificadas ficam no FIM na ordem de entrada; não muta a entrada. `formatIceScore(score, isPt)`: vírgula em PT, ponto em EN. A pontuação NÃO é gravada no save (só as 4 notas em `Task.ice`). **Régua:** `iceScore.test.ts`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `ICE_FIELDS` (const) — campos da nota ICE: `tempo`, `esforco`, `recompensa`, `urgencia`.
+- `IceField` (type) — união dos campos acima.
+- `ICE_MIN`, `ICE_MAX` (const) — 1 e 5: faixa válida (inteiro) de cada nota.
 
 ### `src/utils/focoSessao.ts`
 **Dono de:** a máquina de estados PURA da sessão da Oficina (10/10/2026): `STEP_ORDER` (ordem das etapas), `toggleTwoMin`/`setFrog`/`setCricket` (D-84: na tela o grilo é escolha única, como o sapo), `iceOrder` (tarefas abertas classificadas por pontuação ICE; §313), `buildPlan` (a lista organizada: dois minutos → sapo → pontuação ICE; sem nota não entra sozinha; o item leva `score`). ⚰️ `setQuadrant`/`matrixOrder` e as etiquetas Fazer/Agendar/Delegar/Deixar de lado saíram em 12/11/2026; `SessionDraft.matrix` é LEGADO (lido, ignorado, nunca apagado), `startDump`/`dumpRemaining` (brain dump por timestamp), `saveSession`/`markDone`/`completeSession`/`canCompleteSession` (exige plano, nunca contagem de tarefas), `normalizeSession`/`normalizeHistory`/`recordDone`. Só LÊ `{id,name,completed}` das tarefas: nunca muda a ordem da Home. **Chaves:** `FOCO_WORKSHOP_PLAN` (sessão atual) e `FOCO_WORKSHOPS` (registro mínimo das concluídas) — aparelho, fora do save. **Régua:** `focoSessao.test.ts`.
 **Hábitos no plano e botão que explica:** `PlanTask.kind?: 'habit'` (hábito de hoje que entrou na escolha; id `habit:<id>`, montado no App) e `PlanTag` ganhou `'habit'` (a leitura tolerante do plano aceita a tag). `missingToSave(d)` devolve o que falta para salvar (`'name'` | `'environment'` | `null`); `canSave` agora é `missingToSave(d) === null` (a folha diz o que falta e leva ao campo).
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `StepId` (type) — id de passo do assistente de sessão (elemento de `STEP_ORDER`).
+- `QUADRANTS` (const) — LEGADO (matriz de Eisenhower, aposentada 12/11/2026): `'do'|'schedule'|'delegate'|'drop'`, só para ler rascunho/sessão antiga (campo `matrix`).
+- `MAX_TWO_MIN` (const) — 5; máximo de itens de "2 minutos".
+- `MAX_POOL` (const) — 40; máximo de itens no pool de tarefas.
+- `DUMP_MINUTE_OPTIONS` (const) — `[3, 5, 10]` minutos de despejo mental oferecidos.
+- `DEFAULT_DUMP_MINUTES` (const) — 5.
+- `MAX_NAME` (const) — 60 caracteres do nome da sessão.
+- `MAX_TEXT` (const) — 2000 caracteres de texto livre.
+- `PlanItem` (interface) — item da lista organizada: `{id, name, tags, score?}` (score ICE congelado ao salvar).
+- `FocoSession` (interface) — sessão salva: rascunho + `id`, `day`, `status` ready/completed, `completedCycles`, `plan` congelado, `doneIds`.
+- `emptyDraft()` (function) — rascunho vazio (modo `p25`, sem nome nem ambiente).
+- `stepNumber(id)` (function) — posição 1-based do passo.
+- `nextStep(id)`, `prevStep(id)` (function) — passo seguinte/anterior, travando nas pontas.
+- `skipStep` (function) — alias de `nextStep`: pular avança sem tocar no rascunho.
+- `dumpMs(minutes)` (function) — minutos → ms, limitado a 1–30 min (inválido cai em 5).
+- `toDraft(session)` (function) — reabre uma sessão salva como rascunho editável.
+- `lengthLabel(mode)` (function) — rótulo "foco/pausa" do modo (ex.: "25/5").
+- `DoneSession` (interface) — registro mínimo de sessão concluída: `{id, day, name}` (sem total nem placar).
+- `HISTORY_KEEP` (const) — 20 sessões concluídas guardadas.
+- `doneToday(list, day)` (function) — filtra as concluídas do dia.
+
 ### `src/utils/focusExpedition.ts`
 **Dono de:** (+ `rollPlanLoot`/`FOCUS_PLAN_DAILY_CAP` = 2: concluir uma sessão rende 1 item, recibo `plan:<id>`, dentro do teto de 8) seis ambientes Pomodoro, quatro materiais possíveis por ambiente, sorteio de comida, chance progressiva do item extra e ledger diário (teto combinado de oito itens). `applyFocusLoot` é idempotente por evento, soma materiais ao estoque de `buildingQuests` e comidas ao inventário normal; `sanitizeFocusLoot` limita a forma do campo persistido. A paridade e o clamp do servidor ficam em `functions/api/_focusLoot.js`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `FOCUS_ENVIRONMENTS` (const) — 6 ambientes de foco (`forest`, `shore`, `cavern`, `garden`, `workshop`, `observatory`), cada um com nome PT/EN, ícone e 4 materiais.
+- `FocusEnvironmentId` (type) — união dos ids de `FOCUS_ENVIRONMENTS`.
+- `FocusLootLedger` (type) — recibo diário no save: `{day, items, claims[]}`.
+- `FocusLootState` (type) — fatia do estado que o sorteio toca: `foodInventory`, `buildingQuests?`, `focusLoot?`.
+- `FocusLootItem` (type) — item sorteado: `kind` (`material`|`food`), `id`, ícone, nomes PT/EN.
+- `FocusLootRoll` (type) — resultado do sorteio: `primary`, `extra?` e `chancePercent` do extra.
+- `FocusLootRequest` (type) — pedido de crédito: `{day, environment, sessionId, eventId}`.
+- `FOCUS_LOOT_DAILY_CAP` (const) — 8: teto de itens de foco por dia.
+- `FOCUS_PLAN_EVENT_PREFIX` (const) — `'plan:'`: prefixo do recibo do planejamento (`plan:<sessionId>`; uma sessão paga uma vez).
+- `FOCUS_EXTRA_BASE_CHANCE` (const) — 0,05: chance base do item extra.
+- `FOCUS_EXTRA_CHANCE_PER_CYCLE` (const) — 0,05 por ciclo concluído.
+- `FOCUS_EXTRA_MAX_CHANCE` (const) — 0,25: teto da chance do extra.
+- `isFocusEnvironmentId` (function) — type guard para os ids de ambiente.
+- `focusExtraChance` (function) — chance do extra: `min(0,25, 0,05 + ciclos×0,05)`.
+- `rollFocusLoot` (function) — sorteia o item principal (4 materiais do ambiente + 1 slot de comida, pesos iguais) e o extra conforme `focusExtraChance`; `random` injetável.
 
 ### `src/utils/dayWake.ts` (19/10/2026, REGISTRO §110)
 **Dono de:** ACORDAR O SOULMON (D-66/D-67), a regra PURA: `dayWakePending({ active, today, wokeDay, bornToday })` (1ª abertura de CADA dia, para todos: sem a marca de hoje o pet aparece dormindo na Home), `WAKE_BLOCKED_ACTIONS` (a lista EXATA do que o aviso segura: `WAKE_BLOCKED_PET` = alimentar, banho, carinho, brincar; `WAKE_BLOCKED_GAMES` = Masmorra + minijogos do Salão e do Ateliê da Mente; o Refúgio não), `WAKE_NEVER_BLOCKED` (concluir tarefa/hábito, navegar, criar…), `isBlockedUntilWake(action, pending)`, `didCompleteToday(save, now)` + `wakesByCompletion(pending, concluiuHoje)` (concluir QUALQUER tarefa/hábito acorda sozinho — lido do save, então vale também para widget e overlay de desktop) e `wakeWarning(isPt)` (aviso curto + atalho "Acordar", sem culpa/medo/cobrança). É estado de APRESENTAÇÃO: não toca `isSleeping` (dreno, cocô, janela de descanso), nem o save. A marca mora no aparelho (`STORAGE_KEYS.DAY_WOKE`).
@@ -3837,11 +4581,22 @@ Tela acordada na jornada do Foco (REGISTRO §304). `useKeepAwake(active): boolea
 **Régua:** `src/utils/dayWake.test.ts` (lista exata, os 3 caminhos de conclusão, K-20: dreno/cocô/noite sem registro intocados).
 **Regra de negócio:** `docs/REGISTRO-DE-DECISOES.md` §110. Nada cobra: acordar não custa nem paga; não acordar não pune.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `WAKE_ALL_ACTIONS` (const) — ações que seguram até acordar o pet: pet (`feed, shower, pet, play`) e jogos (`masmorra, dino, ppt, match3, barrage, eco, bolhas, troca, picross, revisao, zip, patches, selo, redil`); informativo (a regra é "concluir sempre acorda").
+- `WakeBlockedAction` (type) — elemento de `WAKE_ALL_ACTIONS`.
+- `DayWakeInput` (interface) — entrada de `dayWakePending`: `active` (passou do onboarding/tutorial), `today` (dia do jogador), `wokeDay` (último dia acordado neste aparelho; `null` = nunca), `bornToday?` (nascido hoje não dorme).
+- `CompletionState` (interface) — recorte estrutural do save que diz se algo foi concluído HOJE: `activities[]` com `completedToday?`, `lastCompletedDate?`, `steps?` (aceita o `GameState` inteiro).
+
 ### `src/utils/wakeToEnter.ts` (13/11/2026, REGISTRO §329)
 **Dono de:** SOULMON DORMINDO NÃO VAI A ATIVIDADE, a regra PURA. "Dormindo" = `isAsleep({ isSleeping, dayWakePending })` (o sono real OU o "Acordar" do dia, o que a Home desenha). `SLEEP_BLOCKED_LOTS` (prédios cuja ENTRADA já é a atividade e perguntam na porta: só `exploracao.dungeon`), `SLEEP_ACTION_LOTS` (emenda do dono, 13/11: folhas com parte de leitura que entram livres e perguntam no botão de lutar/agir, checado no toque: `arena.duelo`, `arena.torneio`, `arena.guerra`, `exploracao.fenda`, `exploracao.passeio`, `forja.oficina`, `hall.feira`, `hall.grove`), `SLEEP_BLOCKED_GAMES` (= `WAKE_BLOCKED_GAMES` de `dayWake.ts`, sem cópia: Masmorra + minijogos do Salão e do Ateliê), `SLEEP_BLOCKED_ACTIONS` (`treino` com amigo, `missao` da guilda), `SLEEP_NEVER_BLOCKED` (Home, Mapa, lojas, Laboratório inteiro, Biblioteca, Forja de equipar/Caderno/Refúgio, folhas do Salão/Ateliê/Clã, Refúgio, tarefa/hábito, a Vesca e a Hexsmith; todo prédio de `BUILDING_GATES` está em EXATAMENTE uma das três listas de prédio). `needsWakeToEnter(entry, sinais)`, `entryNeedsSoulmon(entry)` (porta OU ação), `lotEntryAsks(entry)` (só a porta), `sleepBlocksLot(area, lote, sinais)` (tocar o prédio pergunta?) e `wakePromptCopy(isPt, realSleep)` (a pergunta do dono; a linha do efeito só no sono real: energia recarrega mais rápido dormindo e a borra não aparece; acordado, volta ao ritmo de sempre).
 **Chamado por:** `src/components/WakeToEnter.tsx` (provedor + pergunta), `src/components/nav/AreaView.tsx` (`lotEntryAsks` no `gated` e na folha inicial).
 **Régua:** `src/utils/wakeToEnter.test.ts`, `src/components/WakeToEnter.render.test.tsx`.
 **Regra de negócio:** `docs/REGISTRO-DE-DECISOES.md` §329. Não cria custo nem penalidade; só diz o que o sono real já faz.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `WakeEntry` (type) — `string`: entrada que pode perguntar — `área.lote`, id de jogo (`PlayGame`) ou uma das `SLEEP_BLOCKED_ACTIONS`.
+- `SleepSignals` (interface) — `{isSleeping, dayWakePending}`: sono real e à espera do "Acordar" do início do dia; `isAsleep` os une.
+- `WakePromptCopy` (interface) — textos do aviso "acordar para entrar": `title`, `question`, `effect` (o que acordar muda; só no sono real; `null` = nada), `note` (dormindo não faz atividades, S43), `wake`, `later`.
 
 ### `src/utils/dayPlan.ts` (15/10/2026, REGISTRO §66)
 **Dono de:** a regra PURA de "reafirmar o dia": `DayPlan { day, offered[], picked[], confirmed }` (um objeto no save, `GameState.dayPlan`), `sanitizeDayPlan` (cliente; o servidor espelha em `functions/api/_dayPlan.js`, paridade em `functions/api/dayPlan.parity.test.js`), `dayPlanCandidates` (o que cabe perguntar: hábitos devidos hoje, agendadas que caem hoje e tarefas abertas de hoje, sem duplicar e sem o já feito), `dayPlanView`/`isHiddenByPlan` (esconde `offered − picked`; plano de outro dia esconde tudo de hoje, menos o nascido hoje — `bornTodayIds`, §371), `hiddenOnDay` (a virada não julga o não marcado), `needsDayPlan`, `dayPlanInvite`, `migrateDayPlan` (save sem plano = hoje já reafirmado), `showDayPlan` ("visto" ao mostrar; o nascido hoje entra já marcado, §371) e `confirmDayPlan`. Sem React, sem storage, sem `Date` implícito.
@@ -3852,6 +4607,13 @@ Tela acordada na jornada do Foco (REGISTRO §304). `useKeepAwake(active): boolea
 - `interface DayMarks { frogId?: string; cricketId?: string }` — tipo. Os marcadores do dia (sapo = a mais difícil; grilo = leva 2 minutos).
 - `function marksOfToday(plan: DayPlan | undefined, todayIso: string): DayMarks` — função. Marcadores valendo HOJE (plano de outro dia não herda nada).
 - `function markInDayPlan(prev: DayPlan | undefined, todayIso: string, kind: 'frog' | 'cricket', id: string): DayPlan` — função. D-84: o sapo/grilo escolhido na Oficina vai para o item (que entra no plano de hoje se faltava).
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `DAY_PLAN_MAX_IDS` (const) — 200 ids por lista (anti-save-forjado; espelho `_dayPlan.js`).
+- `DayPlanView` (interface) — o que a Home precisa: `hideAll` e `hidden` (set). `DAY_PLAN_VIEW_OPEN` (const) — visão aberta: nada escondido.
+- `hiddenForDayKey` (function) — ids escondidos no dia, pelo dia do jogador (converte a chave local pela âncora `playerDayTz`).
+- `DayPlanCandidate` (interface) — meta marcável: `id`, `name`, `kind` habit|task. `DayPlanFocusSource` (interface) — `carryOver` e `suggestedFocus` do motor do check-in.
+- `dayPlanFocusIds` (function) — escolhe quem entra no foco do "Hoje": só tarefas, pendências de ontem, sugestão do motor, resto na ordem marcada, até `max`. Pura.
 
 ### `src/utils/cadernoSave.ts`
 **Dono de:** o dado do Caderno (04/10/2026), a parte PURA (sem rede): `CadernoEntry`, tetos `MAX_CHARS` (2000) e `MAX_ENTRIES` (120), `normalizeEntries` (load do `GameState.caderno`), `addEntry`, `removeEntry`, `mergeEntries`, `formatoDoDia` e a migração da chave legada (`loadLegacyEntries`/`clearLegacy`, `soulmon-caderno`). Dado SENSÍVEL: nunca em IA/telemetria (`cadernoSensivel.contract.test.ts`). Paridade de tetos com `functions/api/save.js` (`clampCaderno`).
@@ -3872,6 +4634,15 @@ Tela acordada na jornada do Foco (REGISTRO §304). `useKeepAwake(active): boolea
 **Chamado por:** `src/App.tsx` (import dinâmico, só quando o save já mexeu no mapa), `src/components/play/PasseioSheet.tsx`, `src/components/AdventureDiary.tsx` (`findAnyById`).
 **Régua:** `src/utils/travessias.test.ts`, `src/utils/travessias.contract.test.ts`.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `crossingRegions` (function) — toda região fora a casa, na ordem do catálogo (o modal "todas").
+- `doneToday` (function) — o "Fiz" de hoje já foi dado (`doneDay === dayKey`)?
+- `crossingYield` (function) — o que um "Fiz" muda no mapa: `'abre'` (região na névoa), `'guardada'` (já na fila) ou `'aberta'`.
+- `strollOfDay` (function) — a missão do Passeio cumprida na noite `crossDay` (do `log`): `{challenge, region}` ou `null`.
+- `strollSummary` (function) — título da missão e nome do destino na língua pedida, para o resumo "From Yesterday's Adventure".
+- `missionLive` (function) — reexport de `travessiasSave`: a missão está viva?
+- `MissionMark` (type) — reexport: marca da missão.
+
 ### `src/data/travessiasViagens.ts`
 **Dono de:** a copy da VIAGEM DA NOITE e dos Marcos (04/10/2026, `REGISTRO` §21): `VIAGENS` (3 historinhas por região com desafio, 21 no total, ids `trv-<região>-volta-N`, 1ª pessoa do pet, 2–3 frases, PT/EN) e `MARCO_POSTAIS` (3 postais cosméticos aos 5/10/20 Marcos, `trv-marco-N`). Mesmo tipo `RegionFind` do catálogo; sem arte própria ainda (cai no emoji).
 **Exports:** `VIAGENS`, `MARCO_POSTAIS`.
@@ -3890,6 +4661,11 @@ Tela acordada na jornada do Foco (REGISTRO §304). `useKeepAwake(active): boolea
 **Chamado por:** `src/contexts/GameStateContext.tsx` (load), `src/App.tsx`, `src/utils/travessias.ts` (reexporta).
 **Régua:** `src/utils/travessias.test.ts` (inclui `REGION_IDS` = ids do catálogo).
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `StrollLineState` (type) — estado da linha do passeio no dia: `'point'` (ainda não concluído), `'ready'` (concluído, falta resgatar), `'claimed'`.
+- `strollLineState` (function) — deriva o estado de `doneDay`/`claimDay` contra o dia do jogador.
+- `claimStroll` (function) — marca o resgate do dia (`claimDay`); só vale com o passeio concluído hoje, idempotente (2ª chamada devolve o mesmo objeto) e não paga nada (o pagamento saiu no `markDone`).
+
 ### `src/utils/tema.ts`
 **Dono de:** a música-TEMA "Stone Hall Decay" (S17, decisão do dono de 07/10/2026): um `<audio>` em streaming ligado por `createMediaElementSource` ao `busTema` do `audioBus` (sob o `duckGeral`). A preferência NASCE ligada (`STORAGE_KEYS.SOUND_THEME_OFF` guarda o desligado); o som só COMEÇA no primeiro gesto da sessão (`pointerup`/`touchend`/`keydown`/`click`, ouvintes instalados por `armarTemaNoPrimeiroGesto()` no `main.tsx`) — nunca autoplay cego (D11); `play()` recusado rearma. Para por motivo (`sono`/`descanso`/`mudo`, repassados por `pausarTrilha`/`retomarTrilha`) e em `document.hidden`; `isMuted()` impede o início. Formato por `canPlayType` (WebM/Opus, depois M4A) com uma troca em caso de erro; ao acabar, descansa `TEMA_DO_JOGO.pausaEntreVoltasS` (30 s) e volta com fade-in. Não declara alvo de loudness (o arquivo foi mestrado no alvo da trilha de `loudness.ts`).
 **Exports:**
@@ -3901,6 +4677,10 @@ Tela acordada na jornada do Foco (REGISTRO §304). `useKeepAwake(active): boolea
 **Chamado por:** `src/main.tsx` (`armarTemaNoPrimeiroGesto`), `src/components/IntroScreen.tsx` (`iniciarTemaNoGesto`, `temaIniciado`, `temaPreferido`), `src/utils/trilha.ts` (repasse de pausa/retomada; `ligarTrilha` desliga o tema), `src/components/SettingsPage.tsx` (⚰️ switch "Música-tema/Theme music"; desde 19/10/2026 é o switch único "Música/Music", §129).
 **Depende de:** `audioBus.ts` (`garantirBarramento`), `sonsAssets.ts` (`TEMA_DO_JOGO`), `sounds.ts` (`isMuted`), `safeStorage.ts`, `storageKeys.ts`.
 **Régua:** `src/utils/tema.test.ts`, `sonsAssets.contract.test.ts`, `settingsSom.render.test.tsx`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `MotivoDoTema` (type) — motivos que pausam o tema: os `MotivoDePausa` mais `'cena'` (superfície de combate; crossfade em vez de corte).
+- `definirTemaEmCombate` (function) — o diretor avisa que a superfície é de combate: o tema continua, mais baixo, e rampa por `CROSSFADE_MUSICA_S`.
 
 ### `src/utils/trilha.ts`
 ⚰️ 20/10/2026 (§136): removido o motor do loop de 2 camadas (e os arquivos `trilha-base`/`trilha-ritmo`); o módulo fica para consentimento e pausas. O texto abaixo sobre o loop é histórico.
@@ -3915,6 +4695,10 @@ Tela acordada na jornada do Foco (REGISTRO §304). `useKeepAwake(active): boolea
 **Chamado por:** `src/App.tsx` (`pausarTrilha`/`retomarTrilha` nos efeitos de `isSleeping` e da janela de descanso e em `handleToggleSound`), `src/components/SettingsPage.tsx` (`ligarTrilha`/`desligarTrilha`/`trilhaPreferida`; ⚰️ o `SettingsModal.tsx` que também os chamava foi apagado em `4a8b8049`), `src/utils/sounds.ts` (`aoGestoSonoro`)
 **Régua:** `src/components/settingsSom.render.test.tsx` (desde `980bc84c`: o toque em "Trilha" na `SettingsPage` liga e desliga a chave própria — `trilhaPreferida()` vai a `true` e volta a `false`); `src/utils/trilha.e0.test.ts` (5, desde `592e2c14` — dormir para/acordar retoma; pet já dormindo, o 1º gesto não religa; desligar o mudo dormindo não acorda; janela de descanso é motivo próprio; retomar sem gesto na sessão não toca; ⚰️ "nenhuma para E0" até `a6c1cd8a`); o ponto de loop comum das camadas é travado por `sonsAssets.contract.test.ts`; o valor de `TRIM_TRILHA_POR_CAMADAS_DB` não tem teste (`grep -n TRIM_TRILHA src/utils/*.test.ts` vazio em 21/09/2026) — **régua: nenhuma**
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `faixaPedidaAgora()` (function) — devolve a faixa que o diretor pediu (`FaixaDaTrilha` = só `'loop'`, ou `null`); o loop saiu em 20/10/2026, então o pedido só é guardado e nada toca por aqui.
+- `trilhaConsentida()` (function) — o jogador consentiu (por gesto em Configurações) nesta sessão? Lê a flag de sessão posta por `ligarTrilha`.
+
 ### `src/utils/elementPotion.ts`
 **Sincronização 12/11/2026 (§311):** `PotionFilter`/`POTION_FILTERS` (all, can, enough, base, composite), `potionRecipe(id, essences, inventory)` (receita com TEM/PRECISA por essência e por poção-base; `canCraft`) e `potionListFor(essences, inventory, bases, filter, unlocked)` (lista completa, criáveis primeiro) — a lista da Vesca (`ElementPotionSheet`).
 **Sincronização 09/11/2026:** `POTION_MAX_COMPONENTS` (4: curados têm até 4 bases), `potionIngredients(elementId)` (a poção de CADA base componente, ids únicos; base = nada), `readVescaOffered()`/`writeVescaOffered(ids)` (elementos que a Vesca já ofereceu, por aparelho, para não repetir o modal) e o filtro por bases (E) — `selectedBases(selected)`, `compositionHasBases(comp, selected)`, `elementMatchesBases(id, selected)`: a composição contém TODAS as bases escolhidas; sem escolha passa tudo; composição desconhecida só passa sem escolha.
@@ -3926,13 +4710,49 @@ Dono único da Poção de Elemento (30/10/2026): custos (`POTION_COSTS`: base 10
 - `function limparPocaoAoEvoluir<T extends { potionElement?: string }>(prev: T): T` — função. Na evolução o elemento de poção da forma anterior não passa adiante (volta ao da jornada).
 - `function devolverPocaoPendente<T extends { foodInventory: Record<string, number>; evolutionCrystal?: { to: string; key?: string }…` — função. Save com poção PENDENTE do modelo antigo ('evolutionPotion', até 30/11/2026): ela volta ao inventário (sem gastar frasco) e o campo some.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `POTION_MAX_BASES` (const) — 3 slots de elemento base preenchidos pelo jogador.
+- `isPotionElement` (const) — type guard: elemento do catálogo de essências ou o Neutro (o Pesadelo não tem poção).
+- `potionKey` (const) — chave de item da poção: `POTION_PREFIX + id`. `isPotionKey` (const) — guard da chave. `potionElementOfKey` (const) — id do elemento de uma chave, ou `undefined`.
+- `elementComposition` (function) — ids dos elementos base de um elemento (base = ele; par = 2 componentes); `undefined` se desconhecido.
+- `potionCostFor` (function) — custo em essências: base 100 da própria; composto 50 do composto; `[]` se inválido.
+- `potionCost` (function) — custo da poção de um elemento pela composição dele.
+- `canAffordPotion` (function) — confere frasco e essências (Neutro tem plano próprio) contra o saldo.
+- `limiarDaPocao` (function) — essências do próprio elemento que liberam a oferta da Vesca: base 100; composto e Neutro 50; `undefined` = sem poção.
+- `POTION_ELEMENT_IDS` (const) — elementos com poção: os do catálogo + Neutro por último. `VESCA_OFFER_ELEMENT_IDS` (const) — só os BASE, os que a Vesca oferece.
+- `PotionRecipeRow` (interface) — `{id, have, need}` de uma essência. `PotionRecipe` (interface) — receita: id, linhas de essência e dados para a tela.
+- `isPotionUnlocked` (const) — o elemento já foi vencido (dex da Biblioteca)?
+- `sanitizeElementId` (const) — leitura tolerante: só id de poção válido, senão `undefined`.
+- `curarPocaoOrfa` (function) — migração: `potionElement` que não é da forma equipada atual é descartado; sem equipado, mantém; `original` equipada mantém.
+- `POTION_SPECIAL_ITEMS` (const) — entradas de `SPECIAL_ITEMS`, uma por elemento do catálogo e o Neutro.
+- `POTION_PREFIX` (const) — reexport de `potionCosts.ts`: `'potion:'`.
+
 ### `src/utils/betaResetGrant.ts`
 
 Dono do REGISTRO §209 (31/10/2026): `resetAlignmentPoints` (zera `powerPoints`/`harmonyPoints`/`benevolencePoints` — usado no commit da evolução em `handleEvolve` e pelo item), o Zerador de Pontos 🔄 (`RESET_POINTS_EMOJI`, kind `reset` em `SPECIAL_ITEMS`), a concessão única do beta (`applyBetaResetGrant`, chamada no fim de `hydrateSave`; flag `grants.resetBHP_beta_2026_10`; `BETA_RESET_CUTOFF` 02/11/2026 por `bornAt`), `sanitizeGrants` e a linha do recap (`pointsResetLine`). Só cliente — o servidor não valida pontos nem inventário.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `BETA_RESET_GRANT` (const) — `'resetBHP_beta_2026_10'`: id da concessão única do reset do beta.
+- `POINTS_RESET_LINE` (const) — linha PT/EN do recap da evolução e da Ajuda: os pontos de Benevolência, Harmonia e Poder recomeçam do zero para a próxima forma (§209).
+
 ### `src/utils/libraryForms.ts`
 **Dono de:** as FORMAS JÁ VISTAS dos Soulmon de outros jogadores na Biblioteca (REGISTRO §210, 31/10/2026): `{ [idDoJogador]: SeenForm[] }` na chave `STORAGE_KEYS.LIBRARY_FORMS`, só no aparelho (não vai no save em nuvem). Dedupe por estágio + URL, no máximo 8 formas por criatura, URL só de host permitido (`isSafeSpriteSrc`), leitura tolerante a lixo; junta com o histórico do amigo vindo de `community.js?action=forms`.
 **Consumidores:** `LibraryPage.tsx` (grava a forma atual ao carregar a lista e abre o modal com todas).
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `MAX_FORMS_PER_PLAYER` (const) — 8 formas guardadas por jogador.
+- `sanitizeForm(raw)` (function) — forma crua (storage/servidor/perfil) → `SeenForm` segura ou `null`.
+- `sortForms(forms)` (function) — ordem de exibição: estágio (rookie→ultra), depois data.
+- `mergeForms(existing, incoming)` (function) — junta sem duplicar (mesma forma = estágio+URL; fica a data mais antiga e o elemento já conhecido), higieniza, ordena e limita; pura e idempotente.
+- `readAllForms()` (function) — lê o mapa inteiro do localStorage (`LIBRARY_FORMS`); lixo vira `{}`.
+- `MAX_PLAYERS_FORMS` (const) — 500 jogadores com formas no save.
+- `sanitizeFormsMap(raw)` (function) — mapa cru → `{id: SeenForm[]}` seguro (≤500 jogadores, ids seguros, ≤8 formas cada).
+- `unionFormsMaps(...maps)` (function) — união de mapas (o 1º manda), por jogador via `mergeForms`; idempotente.
+- `recordFormsInState(prev, id, incoming)` (function) — grava formas de `id` no estado; nada mudou = mesmo objeto (não dispara save em nuvem).
+- `readFormsOf(id)` (function) — formas vistas de um jogador (`[]` se nenhuma).
+- `recordForms(id, incoming)` (function) — grava no localStorage juntando ao que havia; devolve a lista; no-op se nada mudou.
+- `formStageLabel(stage, isPt)` (function) — nome do estágio PT/EN com o caminho ("Champion · Power"); id desconhecido volta como veio.
+- `isCurrentForm(f, current)` (function) — é a forma atual (mesmo estágio e mesma arte)?
 
 ### `src/utils/preloadImage.ts`
 **Dono de:** a pré-carga (download + `decode`) de imagem antes de ela entrar na tela (§P-PRECARGA-ROUND). Erro silencioso.
@@ -3954,6 +4774,9 @@ Dono do REGISTRO §209 (31/10/2026): `resetAlignmentPoints` (zera `powerPoints`/
 - `PREMIUM_SPECIAL_ITEMS` — uma entrada de `SPECIAL_ITEMS` por comida de categoria ("Maçã premium" / "Premium Apple").
 **Chamado por:** `src/utils/careRules.ts`, `src/utils/specialItemUse.ts`, `src/utils/shop.ts`, `src/utils/itemArt.ts`, `src/App.tsx`, `src/components/home/Mochila.tsx`
 **Régua:** `taskSteps.rule.test.ts`, `subitens.render.test.tsx`
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `PremiumClock` (interface) — recorte do save que o relógio da comida premium lê: `{premiumFood?, playerDayTz?}`.
 ### `src/utils/musica.ts`
 **Dono de:** O DIRETOR DE MÚSICA (11/10/2026, `docs/SOM.md` §10): a tabela superfície → faixa e o apply com crossfade. ⚠️ (19/10/2026, `SOM.md` §12) a tabela agora é: casa = tema "Stone Hall Decay"; masmorra, arena, torneio e duelo = "Stone Hall Combat" (`'combate'`); pesadelo = "Stone Hall Nightmare" (`'pesadelo'`). O lobby do Torneio NÃO é combate: sem o −3 dB; as lutas têm −3 dB. ⚰️ "masmorra = loop", "dungeon theme", "pvp theme", a faixa derivada da Arena e o terror procedural saíram, sem fallback. ⚰️ O interruptor "Música de combate" e o fallback para o tema saíram (§129, 19/10/2026): o interruptor único "Música" cobre Home, combate e Pesadelo, e desligado = silêncio em todas. Não toca nada, não tem número de loudness: manda o `tema.ts` (motivo de pausa `cena`), o `musicaDeCombate.ts` e o `trilha.ts` (`pedirFaixa`).
 **Sincronização 09/11/2026:** `Superficie` ganhou `respiracao` e `chama` (faixa própria cada, 04/11/2026) e `chefe-minigame` (boss do Elemental Fusion e boss especial da Chuva de Almas: por ora usa a faixa `combate`, com o degrau de combate ligado; quando a `chefe-adrenalina` do dono chegar só a linha do mapa muda). As superfícies calmas `respiracao` e `chama` não têm o degrau de combate.
@@ -3987,6 +4810,9 @@ Dono do REGISTRO §209 (31/10/2026): `resetAlignmentPoints` (zera `powerPoints`/
 **Chamado por:** `src/components/DuelScreen.tsx`
 **Régua:** `src/utils/specialGate.test.ts`, `src/components/DuelScreen.especialEmSerie.render.test.tsx`, `src/components/games/useGroupBattle.especialEmSerie.contract.test.ts`
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `FasePortao` (type) — `lead | tail`. `PassoDoPortao` (interface) — `{portao, relogioS, ...}`: relógio parado enquanto o portão existe. `EventoDeLuta` (interface) — mínimo estrutural de evento do núcleo (`kind`, `t`, `side`).
+
 ### `src/utils/specialItemUse.ts`
 **Dono de:** O USO de item especial (glitchtama, coraçãozinho, chip) aplicado ao `prev` — dono único, distinto de `careUpdaters.ts`.
 **Sincronização 09/11/2026:** `REDUCE_CHIPS_PER_STAGE` (3) e `reduceChipsUsedThisStage(state)` — limite PRÓPRIO dos chips de redução, que NÃO soma com o dos que aumentam (3 + 3 no mesmo estágio); registro `chipsReduceStage`, vale só para o estágio gravado nele (mesmo molde de `chipsStage`).
@@ -4005,6 +4831,9 @@ Dono do REGISTRO §209 (31/10/2026): `resetAlignmentPoints` (zera `powerPoints`/
 - ⚠️ Existe separado de `careUpdaters.ts` porque item especial não tem TETO (aquele arquivo guarda tetos). `perfectDays`/`totalPerfectDays`/`CHIP_BOOST` alimentam evolução e o teto de geração de sprite — a extração é aritmeticamente idêntica ao inline anterior.
 - ✅ **O 🌀 escreve `missionPerfectDays`, não `totalPerfectDays`** (decisão do dono #41/#60, 22/09/2026). ⚰️ Até então ele somava no vitalício que `achievements.ts` lê, e o perfil medido — zero hábitos, uma run de masmorra por dia — terminava 90 dias com `totalPerfectDays = 90` e **nenhum** dia completo real, abrindo `perfect-day` e `dias-completos-30` sem nunca ter cumprido uma meta; e `dias-completos-30` é justamente a conquista que substituiu `tasks-100` para deixar de premiar CONTAGEM (linha vermelha #16). `perfectDays` (o que a escada consome) **não** mudou. A leitura é `prev.missionPerfectDays ?? prev.totalPerfectDays ?? 0`.
 **Regra de negócio:** O uso de item especial (glitchtama tem teto de 1/dia — a espinha da progressão do Ultra). [02-REGRAS-DE-NEGOCIO.md](../02-REGRAS-DE-NEGOCIO.md).
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `sanitizeChipsStage` (function) — higieniza `chipsStage {stage, used}` do save (idempotente); ausente/lixo = `undefined` (0 usados).
 
 ### `src/utils/spriteCopy.ts`
 **Dono de:** Microcopy PT/EN da geração incremental de sprite (`spec-geracao-incremental.md` §7) — linguagem diegética, nunca técnica.
@@ -4035,6 +4864,14 @@ Dono do REGISTRO §209 (31/10/2026): `resetAlignmentPoints` (zera `powerPoints`/
 **Exports acrescentados na sincronização 09/12/2026 (lote 4; descrição = comentário do fonte; existência e export conferidos por script em 09/12/2026 por doc-verificador):**
 - `const SPRITE_REQUEST_TIMEOUT_MS = CRYSTAL_ATTEMPT_TIMEOUT_MS;` — constante. Sem resposta do servidor depois disto o pedido é abortado (antes ficava pendurado para sempre e prendia o cristal da evolução).
 - `function sinalComTeto(ms: number, externo?: AbortSignal): { signal: AbortSignal; estourou: () => boolean; limpar: () => void }` — função. Sinal que aborta quando passa 'ms' OU quando 'externo' aborta.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `avisarRecusaDeSprite` (function) — toast único por código de recusa (`RECUSAS_COM_AVISO`), na língua salva; false se já avisou ou não é recusa conhecida.
+- `AVISO_CONTA_NAO_PAGA` (const) — texto calmo PT/EN da recusa por conta não paga, com a ação "Unlock/Desbloquear".
+- `avisarContaNaoPaga` (function) — avisa UMA vez por sessão que a geração parou por conta não paga e oferece o desbloqueio.
+- `_resetAvisoContaNaoPaga` (function) — só para teste.
+- `_resetAvisosDeSprite` (function) — só para teste.
+- `PAID_TIER_REQUIRED` (const) — `'paid-tier-required'`: o 402 do servidor para conta não paga (`requirePaidTier`, `generate-sprite.js`).
 
 ### `src/utils/spriteDoPerfil.ts`
 **Dono de:** qual sprite o perfil público publica (Torneio, Biblioteca, Bosque do Clã): a do estágio atual, senão a última já alcançada; nunca a primeira do acervo.
@@ -4079,17 +4916,32 @@ Dono do REGISTRO §209 (31/10/2026): `resetAlignmentPoints` (zera `powerPoints`/
 **Avisos do arquivo:**
 - ⚠️ Reverter e re-sintonizar NÃO consomem o teto de tentativas — nenhuma função de adoção toca `attempts`.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `discardNewSprite(lib, formId)` (function) — "Manter a atual" depois de "Gerar de novo": descarta a sprite NOVA e volta à anterior guardada em `previousSprites`; só age com a escolha aberta (`pendingTune` da forma + anterior guardada), senão devolve o mesmo acervo; guarda só UMA versão anterior; não toca em `failures` nem `regenUsed` (a cota do mês não volta).
+
 ### `src/utils/frameShopNav.ts`
 **Dono de:** o pedido "abrir Mercado > Frames" a partir do Perfil (D-16, 19/10/2026): `OPEN_FRAME_SHOP_EVENT` e `requestOpenFrameShop()` (evento de janela; a moldura não se compra no Editar perfil). **Chamado por:** `ProfileEditor`; **ouvido por:** `App` (`goTo` + `pendingSheet`).
 
 ### `src/utils/opponentArt.ts`
 **Dono de:** a arte do oponente (D-60, 19/10/2026): `resolveOpponentLine`, `opponentSprite`, `opponentIcon`, `isKnownArtLine`. Usa a `artLine` do perfil; sem ela (perfil antigo) cai num inicial atual por hash estável do id — nunca na árvore genérica `SOULMON_SPRITES`. **Chamado por:** `TournamentPage`, `LibraryPage`, `PlayerDetailModal`.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `OpponentArtSource` (interface) — o que um oponente/perfil público traz para a arte: `artLine?` (id da linha), `spriteUrl?` (sprite gerado, validado por `isSafeSpriteSrc`), `stage`, `id?` (só semeia o stand-in de perfil antigo).
+- `normalizePublicSpriteUrl(raw)` (function) — normaliza URL do próprio endpoint `/api/sprite-image?k=<32hex>` para caminho de raiz same-origin; não-string/inválida = `null`.
+
 ### `src/utils/showerPlacement.ts`
 **Dono de:** onde fica o chuveirinho do banho na Home (D-11, 19/10/2026): `showerPlacement({ footY, spriteBox, size, zoom, airLiftPx?, margin? })` — sobre a cabeça, nunca acima do topo visível do palco depois do zoom da cena (`CENA_ZOOM`), com ou sem altitude; devolve também onde as gotas nascem. Mesma geometria do Z do sono. Puro. **Chamado por:** `CompanionHUD` (bloco `isShowering`). **Régua:** `utils/showerPlacement.test.ts`.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `ShowerInput` (interface) — entrada do posicionamento do chuveiro: `footY`, `spriteBox`, lado do chuveiro, zoom e margem (px a partir do topo da caixa do sprite).
+- `ShowerPlacement` (interface) — saída: `top`, `dropTop` (onde as gotas nascem) e `screenTop` (topo na tela, ≥ margem).
+
 ### `src/utils/sleepZ.ts`
 **Dono de:** onde fica o Z do sono na Home (14/10/2026): `sleepZPlacement({ footY, spriteBox, size, zoom, airLiftPx?, margin? })` — ao lado da cabeça, nunca acima do topo visível do palco depois do zoom da cena (`CENA_ZOOM`), com ou sem altitude. Puro. **Chamado por:** `CompanionHUD` (bloco `isSleeping`). **Régua:** `utils/sleepZ.test.ts`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `SleepZInput` (interface) — entrada do posicionamento do "Z" do sono: `footY` (pés do sprite no grupo), lado da caixa do sprite e demais medidas em px do grupo (sem zoom, salvo `margin`).
+- `SleepZPlacement` (interface) — resultado: `top` do Z no grupo e deslocamento horizontal a partir do centro do pet.
 
 ### `src/utils/spritePose.ts`
 **Dono de:** a pose do sprite — `SpritePose = { flipX, altitude: 'ground' | 'air' }`, a sanitização (lixo -> chão, sem espelho), a conta do espelho do passeio (`mirrorSprite`, em que `flipX` inverte a "frente" da arte), a frase de direção do prompt de geração (`SPRITE_FACING_PROMPT`: arte virada à DIREITA) e o ÚNICO ponto de escrita, `applySpritePose(patch)`. Vale na home e no overlay do desktop; combate fica de fora (o palco fixa os lados).
@@ -4141,6 +4993,13 @@ Dono do REGISTRO §209 (31/10/2026): `resetAlignmentPoints` (zera `powerPoints`/
 **Avisos do arquivo:** só o DESENHO encolhe — hitbox do Dino, alvos de toque e linha do chão não mudam; retratos e cerimônias (`EvolutionCeremony`, `EvolutionPath`, `LevelUpOverlay`, `BirthCard`, `MemoriesCard`…) ficam fora de propósito. Alvo de estágio nunca se escreve à mão em tela.
 **Pé conhecido:** `knownBottomOf(url)` (pé visível 0..1 ou `null`: primeiro a tabela medida do PNG empacotado, `spriteFeetTable.ts`, síncrona; depois a medição de runtime; tenta o nome com e sem o hash de 8 caracteres do Vite) e `groundDropPx(url, scale, size)` (quantos px descer o sprite para o pé visível cair na borda de baixo da caixa, onde está a sombra; 0 enquanto o pé não é conhecido).
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `FAILED_FILL` (const) — 1: preenchimento assumido quando a medição falha (conservador: sprite pode sair pequeno, nunca enorme).
+- `DEFAULT_BOTTOM` (const) — 0,94: onde o pé do bicho cai no canvas quando não medido.
+- `visibleBottomOf` (function) — base visível já medida (0..1) da URL; sem medida = `DEFAULT_BOTTOM`.
+- `feetShiftPx` (function) — px (+ = baixo) para o pé visível tocar a plataforma, preso a ±45% do tamanho.
+- `bottomFromRGBA` (function) — última linha com alfa > 16 ÷ altura; sem pixel opaco = `DEFAULT_BOTTOM`.
+
 ### `src/utils/sprites.ts`
 **Dono de:** O filtro de tonalidade do modo demo (WP1.12) e o resolvedor de sprite por estágio/linha.
 **Exports:**
@@ -4160,6 +5019,15 @@ Dono do REGISTRO §209 (31/10/2026): `resetAlignmentPoints` (zera `powerPoints`/
 **Régua:** `sprites.dungeonRoster.test.ts`, `sprites.umQuadro.contract.test.ts` (D5: cada `lines/*.png` tem UM único sprite, nunca spritesheet — projeção de alfa detecta tira de N quadros num arquivo só).
 **Regra de negócio:** O nome de cada linha jogável mora num lugar só — evita a masmorra e a Biblioteca divergirem no nome. [02-REGRAS-DE-NEGOCIO.md](../02-REGRAS-DE-NEGOCIO.md).
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `OWN_LINE_SPRITES` (const) — sprites das linhas próprias `kaelen`, `thalindra`, `igni`, `astrase` (4 estágios cada: rookie/champion/ultimate/mega).
+- `LegacyPremadeId` (type) — ids antigos de personagem pronto (`kaelen, orrin, thalindra, igni, nautilu, astrase`); junto com `StarterId` forma `DemoCharacterId`.
+- `LEFT_FACING_LINES` (const) — linhas cuja arte de perfil olha para a esquerda (`igni`, `kaelen`, corvo); linha nova com perfil deve declarar aqui.
+- `LEFT_FACING_STARTERS` (const) — iniciais com arte virada à esquerda; vazio desde 20/10/2026 (mecanismo mantido).
+- `spriteUrlFacesLeft` (function) — true se a URL é arte de perfil esquerdo (precisa do espelho inverso); sprite próprio gerado conta como direita.
+- `setOwnSprites` (function) — registra o mapa de sprites próprios da conta (e um fallback).
+- `getLineSpriteForStage` (function) — sprite da LINHA (arte de estoque) para o estágio, ignorando o sprite gerado da conta; usado para desenhar outro jogador (`opponentArt.ts`) sem vazar a arte do logado.
+
 ### `src/utils/specialMissions.ts`
 **Dono de:** a missão especial diária (passos ou deitar na janela): tipo do dia, cumprimento, estado, bônus de gauge da virada e saneamento do save. Funções puras, sem `Date.now`.
 **Exports:**
@@ -4175,6 +5043,9 @@ Dono do REGISTRO §209 (31/10/2026): `resetAlignmentPoints` (zera `powerPoints`/
 **Chamado por:** `src/utils/dailyReset.ts`, `src/App.tsx`, `src/components/nav/SpecialMissionCard.tsx`
 **Régua:** `specialMissions.test.ts`, `specialMissions.reset.test.ts`, `specialMissions.fiacao.test.ts`, `components/nav/SpecialMissionCard.render.test.tsx`
 **Regra de negócio:** Missão especial diária, 1 hábito no gauge, fora do selo. [02-REGRAS-DE-NEGOCIO.md](../02-REGRAS-DE-NEGOCIO.md#missao-especial).
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `specialMissionGoal` (function) — meta do dia: a travada no estado (`goal`), senão a atual saneada (`sanitizeStepGoal`).
 
 ### `src/utils/steps.ts`
 **Dono de:** Contador de passos opcional, leve, com degradação graciosa — camada fina sobre `@capgo/capacitor-pedometer`.
@@ -4197,6 +5068,9 @@ Dono do REGISTRO §209 (31/10/2026): `resetAlignmentPoints` (zera `powerPoints`/
 **Chamado por:** `src/App.tsx`, `src/components/StepsCard.tsx`, `src/contexts/GameStateContext.tsx`
 **Régua:** `steps.test.ts`
 **Regra de negócio:** Contador de passos opcional — meta de referência, não médica; sem sensor não há dado nenhum. [02-REGRAS-DE-NEGOCIO.md](../02-REGRAS-DE-NEGOCIO.md).
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `applyHealthTotal` (function) — aplica o total do dia do Health Connect: dentro do mesmo dia `today` só cresce, outro dia começa do total lido; `baseline` 0.
 
 ### `src/utils/storageKeys.ts`
 **Dono de:** Todas as chaves de `localStorage` — o prefixo é `soulmon-` desde 07/09/2026 (era `digiapp-`).
@@ -4269,6 +5143,12 @@ Dono do REGISTRO §209 (31/10/2026): `resetAlignmentPoints` (zera `powerPoints`/
 **Régua:** `taskTriage.test.ts`
 **Regra de negócio:** Tarefa = execução: foco (3/dia), sobrecarga é só aviso, nunca bloqueio. [02-REGRAS-DE-NEGOCIO.md](../02-REGRAS-DE-NEGOCIO.md).
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `allStepsDone(task)` (function) — todos os subitens feitos e há ao menos um.
+- `completeTaskStep(tasks, taskId, stepId)` (function) — marca um subitem de tarefa; não desmarca (mesmo contrato das etapas de hábito) e NÃO conclui a tarefa (quem fecha é o caminho de conclusão, que paga comida e Vínculo).
+- `nextOccurrence(task, ...)` (function) — recria a tarefa repetida para a próxima ocorrência, contada da CONCLUSÃO (sumir meses devolve uma só); guardada como adormecida até a data (`wakeOn`); subitens voltam desmarcados.
+- `wakeDueTasks(tasks, now)` (function) — acorda as tarefas guardadas pela repetição cuja data chegou; idempotente.
+
 ### `src/utils/telemetry.ts`
 **Dono de:** A allowlist de eventos e props da telemetria — nada de texto livre, opt-out, fila com teto local.
 **Exports:**
@@ -4333,6 +5213,9 @@ Dono do REGISTRO §209 (31/10/2026): `resetAlignmentPoints` (zera `powerPoints`/
 - `const FIRST_OVERFLOW_STEP = -16;` — constante. 25/11/2026: a faixa entre os positivos e a base acabou (só sobrava o código 46, que já teve outro dono).
 - `const MAX_ONBOARDING_STEP_CODE = 51;` — constante; sem comentário no fonte (assinatura acima; ler o corpo).
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `K_USAGE` (const) — `'soulmon-telemetry-usage'`: chave do acumulado de tempo de uso (`utils/usageTime.ts`); apagada no opt-out, como a fila.
+
 ### `src/utils/tinyOffer.ts`
 **Dono de:** A oferta reduzida do 'never miss twice' — eco curto da resposta de dificuldade do onboarding.
 **Exports:**
@@ -4345,6 +5228,9 @@ Dono do REGISTRO §209 (31/10/2026): `resetAlignmentPoints` (zera `powerPoints`/
 ### `src/utils/seasonHistoryView.ts`
 **Dono de:** a vista do histórico de temporadas do Torneio (pílula "Última temporada" e modal, §246). Puro: `placeLabel` (1º / 1st·2nd·3rd), `seasonMonthLabel` (mês em UTC), `prevSeasonKey`, `buildSeasonHistoryView` (vista do `seasonHistory` do servidor só da janela de 120 dias, `dentroDaJanela`; troféus do save não entram; `excluded` de GM/admin zera tudo).
 **Chamado por:** `src/components/TournamentPage.tsx`
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `HIST_WINDOW_DAYS` (const) — 120: janela do histórico (temporadas que terminaram há no máximo 120 dias; mesma regra do servidor).
 
 ### `src/utils/tournamentSeason.ts`
 **Dono de:** A janela sexta–domingo da rodada semanal do Torneio — ritual, nunca tranca.
@@ -4378,6 +5264,12 @@ Dono do REGISTRO §209 (31/10/2026): `resetAlignmentPoints` (zera `powerPoints`/
 **Exports:** `TournamentNpc` (interface: `id`, `namePt`, `nameEn`, `art`) · `TOURNAMENT_NPCS` · `function npcAtk(atk: number): number`.
 **Chamado por:** `src/components/TournamentPage.tsx` (lista vazia de oponentes → os três cartões; `startTraining(npc)`).
 **Régua:** `src/components/TournamentPage.r8.render.test.tsx`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `NpcTier` (type) — `'rookie'|'champion'|'ultimate'|'mega'`, estágio de arte do desafiante.
+- `TOURNAMENT_NPC_ART` (const) — arte própria por estágio de cada desafiante (id `npc-*`).
+- `tournamentNpcSprite(npc, stage)` (function) — sprite do desafiante no estágio do jogador (cartão e luta usam a mesma função); desconhecido/ultra → mega; sem arte própria → `starter`.
+- `NPC_LEVEL_GAP`, `NPC_ATK_HANDICAP`, `npcCombatant`, `npcSide` (const/function) — re-exports de `combate/duel`: NPC equilibrado do MESMO level do jogador com pequeno handicap de ataque; aceite = vitória do jogador entre 55% e 75% em cada level (`combate/duel.test.ts`).
 
 ### `src/utils/frames.ts`
 **Dono de:** o catálogo de MOLDURAS de avatar (R8, 04/10/2026) — COSMÉTICA pura, nunca vantagem. Origens: `rank` (uma por degrau da escada; Madeira…Diamante pela faixa lifetime, Mestre/Grão-Mestre só com o lugar ocupado), `shop` (Bits, `price`), `achievement`, `event`. Arte (04/10/2026): `FRAME_ART` (glob de `assets/soulmon/molduras/*.png`, o nome do arquivo é o id; as 14 têm arte), normalizada em `FRAME_ART_CANVAS` = 192 com abertura `FRAME_ART_OPENING` = 96; o `look` (anel CSS) fica de fallback.
@@ -4471,6 +5363,9 @@ Dono do REGISTRO §209 (31/10/2026): `resetAlignmentPoints` (zera `powerPoints`/
 **Régua:** nenhuma específica (cobertura indireta: `ecoBolhas.render.test.tsx`, `revisaoRespiracao.render.test.tsx`).
 **Regra de negócio:** nenhuma — só arte.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `REFUGIO_SCENE_SUAVE` (const) — fundo do Refúgio (Respiração): degradês vetoriais, sem bitmap. `ATELIE_SCENE_SUAVE` (const) — fundo do Ateliê (Eco, Revisão): só degradês.
+
 ### `src/utils/weekBalance.ts`
 **Dono de:** 'Equilibrar minha semana' (P4 de `product/soulmon-01/balance/carga-diaria.md`) — propõe redistribuir hábitos de recorrência fixa.
 **Exports:**
@@ -4515,6 +5410,14 @@ Dono do REGISTRO §209 (31/10/2026): `resetAlignmentPoints` (zera `powerPoints`/
 **Chamado por:** `src/App.tsx`, `src/components/nav/AreaView.tsx`, `src/components/nav/DailyMissionList.tsx`, `src/components/nav/MissionsSheet.tsx`, `src/contexts/GameStateContext.tsx`
 **Régua:** `dailyMissions.fiacao.test.ts`, `dailyMissions.test.ts`
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `DAILY_MISSION_IDS` (const) — ids do pool de missões diárias (espelhado no servidor, `dailyMissions.parity.test.js`). `DAILY_EVENTS` (const) — eventos distintos que alimentam o pool.
+- `DailyClaimable` (interface) — fatia do estado lida pelo resgate: `dailyMissions` e `buildingQuests`.
+- `FirstTime` (interface) — "primeira vez": id, prédio, material de prêmio. `FIRST_TIME_IDS` (const) — ids do catálogo. `FirstTimesState` (interface) — `{done[], claimed[]}`. `FIRST_TIMES_EMPTY` (const) — estado vazio.
+- `firstTimesFor` (function) — primeiras vezes que o Vínculo já abriu. `markFirst` (function) — marca cumprida; idempotente (mesma referência). `markFirstForEvent` (function) — marca as que o evento diário alimenta.
+- `firstStatus` (function) — `available | ready | claimed`. `claimFirst` (function) — resgata 1 primeira vez pronta e paga 1 material (até o teto); pura e idempotente. `firstTimesMark` (function) — `'ready'` se há algo a resgatar, nunca "!".
+- `seedFirstTimes` (function) — save antigo: tudo que o Vínculo abre vira cumprido e resgatado, sem pagar. `sanitizeFirstTimes` (function) — só ids do catálogo, sem repetir, `claimed` implica `done`; migra `visit:hall.*` para `visit:laboratorio.*`.
+
 ### `src/utils/weeklyMissions.ts`
 **Dono de:** As 3 missões SEMANAIS sorteadas deterministicamente, pagas em Emblemas.
 **Exports:**
@@ -4535,6 +5438,10 @@ Dono do REGISTRO §209 (31/10/2026): `resetAlignmentPoints` (zera `powerPoints`/
 - ⚠️ NENHUMA missão semanal premia CONTAGEM DE TAREFAS — proibição escrita do `CLAUDE.md`, é a mais fácil de furar sem perceber.
 **Regra de negócio:** Nenhuma missão semanal premia contagem de tarefas — proibição escrita. [02-REGRAS-DE-NEGOCIO.md](../02-REGRAS-DE-NEGOCIO.md).
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `WEEKLY_FIXED` (const) — sempre na semana: `journal-days`, `focus-days` (3x/semana). `WEEKLY_ONCE_PER_DAY` (const) — as que contam no máximo 1x por dia.
+- `bumpWeeklyDay` (function) — soma 1 só se ainda não contou em `dia`; senão devolve o MESMO `p`.
+
 ### `src/utils/buildingIntro.ts`
 **Dono de:** a ordem de DESBLOQUEIO de prédio por Vínculo (balão `UnlockToast`) e o sanitizador da lista legada `buildingIntrosSeen` (hoje usada pelo "visto" do mensageiro, `npc.mensageiro`). Puro. As apresentações por lote saíram em 29/11/2026 (`areaIntro.ts`).
 **Exports:** `BUILDING_INTRO_ORDER` (derivada de `BUILDING_GATES`) · `isBuildingId` · `NPC_INTRO_IDS`/`NpcIntroId` · `buildingsUnlockedBetween(prev, cur)` · `seedBuildingIntrosSeen(bond)` / `sanitizeBuildingIntrosSeen(raw, bond)`.
@@ -4552,6 +5459,10 @@ Dono do REGISTRO §209 (31/10/2026): `resetAlignmentPoints` (zera `powerPoints`/
 **Chamado por:** `src/hooks/usePresentationQueue.ts`, `src/App.tsx` (só a ordem/ids).
 **Régua:** `src/utils/presentationQueue.test.ts`, `src/hooks/usePresentationQueue.test.tsx`, `src/components/filaDeAvisos.contract.test.ts`.
 **Regra de negócio:** nenhuma de jogo — só decide quem se apresenta primeiro. Inventário: `docs/FILA-DE-MODAIS.md`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `INERT_READY` (const) — `PresentationReady` congelado e vazio: na demo a fila fica inerte.
+- `readyFor` (function) — devolve `INERT_READY` na demo, senão o `ready` recebido.
 
 ### `src/utils/buildingNames.ts`
 **Dono de:** o NOME de cada prédio do Mapa (EN + PT-BR).
@@ -4585,6 +5496,12 @@ Dono do REGISTRO §209 (31/10/2026): `resetAlignmentPoints` (zera `powerPoints`/
 **Chamado por:** `src/components/WelcomeTour.tsx`, `src/App.tsx`.
 **Régua:** `src/components/WelcomeTour.render.test.tsx`.
 **Regra de negócio:** nenhuma — apresenta as regras de [02-REGRAS-DE-NEGOCIO.md](../02-REGRAS-DE-NEGOCIO.md) (dia completo, evolução manual) sem decidir nenhuma.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `TOUR_GUIDE_NAME_PT` (const) — `'Soulmon misterioso'`. `tourGuideName` (function) — nome do guia pelo idioma.
+- `LocalizedText` (interface) — `{en, pt?}`; sem `pt` cai no inglês. `TourAreaRow` (interface) — `{name, line}` de um prédio no cartão da área. `TourStep` (interface) — passo: `id`, `part` 1|2, `title`, `speech`, `areas?`.
+- `MAP_TOUR_AREA_ORDER` (const) — ordem dos cartões: laboratorio, mercado, arena, jogos, exploracao, forja, hall. `MAP_TOUR_STEPS` (const) — passos da Parte 2, um cartão por área, uma linha por prédio.
+- `sanitizeMapTutorialSeen`, `needsMapTutorial` (function) — reexportados de `welcomeTourGate.ts` (regras de entrada, sem a copy).
 
 ### `src/utils/welcomeBack.ts`
 **Dono de:** A fala de boas-vindas ao retorno, por faixa de dias de ausência.
@@ -4633,6 +5550,9 @@ Dono do REGISTRO §209 (31/10/2026): `resetAlignmentPoints` (zera `powerPoints`/
 - `function hasRealSoulmon(state: (CorvoCarrier & { soulmonStages?: unknown[] }) | null | undefined): boolean` — função. O save já tem uma criatura do oráculo (não demo, com estágios)? Essa nunca é trocada sozinha.
 - `function shouldAutoAdoptCorvo( state: (CorvoCarrier & { soulmonStages?: unknown[] }) | null | undefined,` — função. A auto-adoção do corvo pode rodar? Só para a dona do corvo, só sobre save vazio/demo.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `CorvoFormId` (type) — id de forma do Corvo (chaves de `CORVO_SPRITES`: `rookie`, `champion-*` etc.).
+
 ### `src/utils/corvoAdocao.ts`
 **Dono de:** a ADOÇÃO do corvinho, fora do chunk de entrada (import dinâmico no `App.tsx`, G1).
 **Exports:** `CORVO_STAGES`, `CORVO_BASE_NAME`, `function corvoFormName(id, language): string`, `function adoptCorvo(prev)` — PURA e idempotente.
@@ -4646,6 +5566,9 @@ Dono do REGISTRO §209 (31/10/2026): `resetAlignmentPoints` (zera `powerPoints`/
 **Chamado por:** `src/App.tsx`, `src/contexts/GameStateContext.tsx`, `src/utils/missions.ts`, `src/utils/gmTools.ts`.
 **Régua:** `src/utils/feats.test.ts`; espelho do servidor `functions/api/_dailyMissions.js` travado por `dailyMissions.parity.test.js`.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `RANK_TIER_ORDER` (const) — ordem das faixas de ranking: madeira, bronze, prata, ouro, platina, diamante (índice 0–5, para `rankTier`).
+
 ### `src/utils/gmTools.ts`
 **Dono de:** as ações do painel de GM como updaters PUROS sobre o save local.
 **Exports:**
@@ -4655,6 +5578,11 @@ Dono do REGISTRO §209 (31/10/2026): `resetAlignmentPoints` (zera `powerPoints`/
 **Régua:** `src/utils/gmTools.test.ts`.
 **Regra de negócio:** nunca reduz saldo/contador maior; Créditos ficam no servidor; missões permanentes cumpridas por contadores vitalícios MÍNIMOS (`Math.max`), sem tocar `perfectDays`/`totalPerfectDays`.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `GmUnlockState` (interface) — fatia do estado que as ferramentas de GM de desbloqueio leem/escrevem: cenários e móveis possuídos, `unlockedEvolutions`, contadores (`dungeonKills`, `dungeonRunsCompleted`, `dinoBest`, `missionPerfectDays`), `feats`.
+- `GmFormState` (interface) — fatia para trocar de forma: `evolutionStage`, `currentBranch`, `unlockedEvolutions`, HP e energia.
+- `GmCareState` (interface) — fatia para ferramentas de cuidado: estágio, HP/energia e as listas de cocô (`poopEvents*`, `poopPenaltyClockAt`).
+
 ### `src/utils/personality.ts`
 **Dono de:** a personalidade do chat DERIVADA das forças/dificuldades do onboarding (G7, 01/10/2026).
 **Exports:** `derivePersonality(profile)`, `personalityProfileFromSave(state)`, `chatSettingsFor(profile, stored, character?)` (beta12: o 3º argumento é o caráter do teste, que ajusta o tom e segue ao chat; o veto não muda), `FALLBACK_PERSONALITY`, `VULNERABLE_STRUGGLES`, `CHALLENGE_ANCHORS`, `STRUGGLE_WEIGHT`.
@@ -4662,12 +5590,28 @@ Dono do REGISTRO §209 (31/10/2026): `resetAlignmentPoints` (zera `powerPoints`/
 **Régua:** `src/utils/personality.test.ts`.
 **Regra de negócio:** ansiedade/perfeccionismo/cansaço nunca recebem `challenging`; desafio só com disciplina/persistência; perfil vazio = `casual` + `supportive`. Lê `gameState.onboardingProfile`. Racional em `docs/PERSONALIDADE-DERIVADA.md`.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `PersonalityTone` (type) — `casual | energetic | calm | playful`.
+- `PersonalityMotivation` (type) — `encouraging | challenging | supportive | balanced`.
+- `PersonalityEmoji` (type) — `low | medium`.
+- `PersonalityProfile` (interface) — o que o onboarding guarda (forças, lutas…), mesma forma do `RecommendProfile` sem as áreas.
+- `DerivedPersonality` (interface) — voz derivada: `tone`, `motivationStyle`, `emojiIntensity`, `source` (`derived` ou `fallback` quando faltou sinal).
+- `ChatPersonalitySettings` (interface) — o que o chat recebe: personalidade derivada + o que a pessoa já tinha guardado (instruções livres, criatividade); `emojiIntensity` aceita `none..high`.
+
 ### `src/utils/soulmonCharacter.ts`
 **Dono de:** o CARÁTER do Soulmon (beta12, B1/B2): Big Five do teste do onboarding → arquétipo de personalidade (complementar por dimensão, ou similar), com o veto de vulnerabilidade de `personality.ts`. Função pura; o jogador nunca vê o tipo, só ouve o jeito.
 **Exports:** `soulmonCharacterFor(input)`, `soulmonValue(dim, score, mode)`, `loadBigFive(answers)` (import dinâmico do `scoreProfile`), `sanitizeVoiceMode`, `isVulnerable`, `SOULMON_ARCHETYPES`, `NPC_ONLY_ARCHETYPES`, `ALL_ARCHETYPES`, `SAFE_ARCHETYPES`, `MIN_ANSWERS_FOR_CHARACTER`, `NEUTRAL_CHARACTER`, `DEFAULT_VOICE_MODE`, tipos `SoulmonVoiceMode`, `SoulmonCharacter`, `Archetype`, `VoiceArchetype`.
 **Chamado por:** `src/App.tsx`, `src/utils/petVoice.ts` (só tipo), `src/data/npcFichas.ts` (só tipo).
 **Régua:** `src/utils/soulmonCharacter.test.ts`, `src/utils/petVoice.carater.test.ts`, `src/utils/voiceModeSettings.contract.test.ts`.
 **Regra de negócio:** sem teste (menos de 10 respostas) = neutro; COMPLEMENTAR (padrão) = espelho por dimensão, exceto neuroticismo (nunca acima do neutro); SIMILAR = a mesma personalidade do jogador; ansiedade/perfeccionismo/cansaço restringem às vozes acolhedor/calmo/curioso/brincalhão nos dois modos. Mapa em `docs/design/PERSONALIDADE-BIG-FIVE.md`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `BigFiveDim` (type) — as 5 dimensões do Big Five (openness, conscientiousness, extraversion, agreeableness, neuroticism); a 6ª do teste (Honestidade-Humildade) não entra.
+- `BIG_FIVE_DIMS` (const) — a lista das 5 dimensões.
+- `TraitPole` (type) — polo de um traço: `'low'|'mid'|'high'`.
+- `SoulmonArchetype` (type) — arquétipo de voz: acolhedor, brincalhão, calmo, animado, direto, curioso, mentor (`SOULMON_ARCHETYPES`).
+- `TraitPoints` (type) — `Partial<Record<string, number>>` de pontos por traço (0–100).
+- `CharacterInput` (interface) — entrada do personagem: `traitPoints?` (de `scoreProfile`; ausente = sem teste), `answered?` (menos que o mínimo = neutro), `mode?`, `struggles?` (dificuldades do onboarding, decidem o veto).
 
 ### `src/utils/notificationDefault.ts`
 **Dono de:** o padrão LIGADO da preferência de notificações (G6, 01/10/2026), condicionado à permissão do sistema.
@@ -4726,10 +5670,44 @@ Dono do REGISTRO §209 (31/10/2026): `resetAlignmentPoints` (zera `powerPoints`/
 
 **Delta 13/11/2026 (REGISTRO §319):** `EXPLORACAO_CHAVE_BOX` — a caixa (% da imagem, medida de `LOT_PINTADO`) da chave do Calabouço no mapa da Exploração.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `LOT_HIT_INSET` (const) — fração da caixa opaca que NÃO recebe toque por lote (esq, topo, dir, base), ex. `arena:torneio`, `arena:duelo`, `hall:guilda`, `laboratorio:biblioteca`; a arte fica inteira, só o alvo encolhe.
+- `LOT_LABEL_OFFSET` (const) — deslocamento do rótulo (px x/y) por lote para não ficar atrás do vizinho ou sair da tela.
+- `lotHitBounds` (function) — caixa de TOQUE do sprite: a opaca menos `LOT_HIT_INSET`.
+- `lotLabelOffset` (function) — offset do rótulo do lote (`[0,0]` se não há).
+- `lotLabelLift` (function) — quanto o rótulo sobe (% da largura do lote) para colar na base desenhada: faixa transparente abaixo da arte menos 2.
+- `MAPA_ARTE_LARGURA` (const) — 821 px: largura da arte `bg-mapa.png`.
+- `MAPA_FOLGA_ESQ_PX` (const) — 26 px de folga esquerda da arte do mapa.
+- `MAPA_FOLGA_DIR_PX` (const) — 0 px de folga direita.
+- `MAPA_AJUSTE_ESCALA` (const) — 1,03: o palco do mapa cresce ancorado à direita para simetria lateral (11/11/2026).
+- `mapaFolgasAjustadas` (function) — folgas esquerda/direita (fração da largura) depois do ajuste; negativa = sangra para fora.
+
 ### `src/utils/talents.ts`
 **Dono de:** a árvore de talentos do USUÁRIO (Combate v3 / PR7): o Vínculo é o level dele, 1 ponto por Vínculo (até `TALENT_POINTS_MAX` = 20), 3 caminhos (Duelo/PvP, Fenda/PvE, Comércio), árvore que nunca fecha. Persistido SÓ `talentPicks: string[]` (um id por grau; `fuzz2` sobe de 103 para 104). Vetor malformado é DESCARTADO inteiro, nunca corrigido; já o que só viola PRÉ-REQUISITO (Tarefa B, `requires`/`requiresAny`, grafo em `talentLayout.ts`) é PODADO por replay (cliente e servidor), devolvendo os pontos. O bônus de combate entra pelo canal único `combate/bonus.ts` (teto único de 5%); o Comércio só mexe em preço/moeda; respec SEMPRE pago em Bits. PR7b (§2.25): o canal de PvP é POR ATRIBUTO (`attr` ATK/DEF/SPD em `tal-pvp-01/02/03`; `talentAttrBonus`) com o MESMO teto de 5% na SOMA dos três (`combinedAttrBonus`); `tal-pvp-05` (Mão aberta, `cheerBoost`: +5% por grau no rendimento da torcida do Duelo, até `CHEER_SCALE_MAX`) e `tal-com-05` (Balança, `respecOne`: refazer UM ponto por vez, em Bits ganhos) foram REDESENHADOS dentro das linhas vermelhas e entram na árvore.
 **Exports:** `TALENT_TREE`, `TALENT_BY_ID`, `TALENT_POINTS_MAX`, `CHEER_STEP`, `AttrKey`, `talentAttrBonus`, `talentCheerScale`, `canRespecOne`, `respecOneCost`, `applyRespecOne`, `talentPointsFor`, `isValidPicks`, `sanitizeTalentPicks`, `canPick`, `pickTalent`, `pointsLeft`, `talentBonus(picks, bondLevel, scope)`, `respecCost`, `respecDiscount`, `applyRespec`, `pickableTreeCost`, `fullTreeCost`, `prereqsMet`, `missingPrereqs`, `canTakeBack`, `ranksOf`, `talentStartEnergy`, `talentDotResist`, `talentHealBoost`, `talentRiftBits`, `talentStartShield` (os oito nós que estavam "em breve" entraram: largada de energia, resistência a dano contínuo, Coroa nos três canais, cura entre andares, Bits da fenda, Pesadelo, Arco de luz e escudo de largada; tetos e medição em `src/utils/talents.efeitos.test.ts`).
 **Régua:** `src/utils/talents.test.ts` (régua de teto 5% por razão das médias), `functions/api/talents.parity.test.js`, bloco "PR7" de `src/copy.semFomo.contract.test.ts`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `TalentPath` (type) — caminho da árvore: `'pvp' | 'pve' | 'comercio'`.
+- `TalentEffect` (type) — união discriminada por `kind` do efeito de um nó: `combatBonus` (scope pvp/pve/nightmare, perRank, attr atk/def/spd), `cheerBoost`, `respecOne`, `equipPrice`, `fragmentGain`, `backpack`, `missionBits`, `respecDiscount`, `startEnergy`, `dotResist`, `allAttr`, `healBoost`, `riftBitsCap`, `startShield`, `pendente` (nó ainda sem efeito ligado).
+- `TalentReq` (type) — pré-requisito: `{id, rank}` (o nó `id` precisa de ao menos `rank` graus).
+- `TalentNode` (type) — nó da árvore: `id`, `path`, `tier` (1–3, só visual), `maxRank`, `effect`, `requires`/`requiresAny` opcionais.
+- `PVP_STEP`, `PVE_STEP`, `NIGHTMARE_STEP`, `ARC_STEP`, `CROWN_STEP` (const) — passo por grau dos nós de combate: 0,004 · 0,006 · 0,004 · 0,004 · 0,002 (fração; PVP_STEP = 0,4%).
+- `RESPEC_STEP` (const) — 0,1; passo do desconto de respec por grau.
+- `START_ENERGY_STEP` (const) — 3 de energia do especial por grau (PvP); teto `START_ENERGY_MAX`.
+- `DOT_RESIST_STEP` (const) — 0,06 de resistência a dano contínuo por grau; teto `DOT_RESIST_MAX`.
+- `HEAL_BOOST_STEP`, `HEAL_BOOST_MAX` (const) — 0,005 por grau, teto 0,015 (cura).
+- `RIFT_BITS_CAP_STEP`, `RIFT_BITS_CAP_MAX` (const) — +10 Bits por grau no TETO diário de Bits da Fenda/Masmorra/Arena, teto 30 (§393; o antigo multiplicador +3% foi revogado).
+- `START_SHIELD_STEP`, `START_SHIELD_MAX` (const) — 0,01 de escudo inicial (grau único, teto 0,01).
+- `START_ENERGY_MAX`, `DOT_RESIST_MAX` (const) — re-export de `combate/specials` (9 e 0,18), lidos pelo espelho do servidor.
+- `RETIRED_TALENT_ID` (const) — `'tal-com-07'` (Moeda coroada), removido; save que o tinha só perde o ponto.
+- `isPickable(node)` (function) — só nó com efeito ligado (não `pendente`) pode ser comprado.
+- `talentPveAttrBonus(picks, bondLevel)` (function) — bônus PvE por canal ATK/DEF/SPD (`AttrBonus`) para a Masmorra; Pesadelo (`tal-pve-05`) não entra; sem `attr` vale ATK; Vínculo inválido = 0.
+- `talentRiftBitsCap(picks, bondLevel)` (function) — Bits a mais no teto diário da Fenda (`tal-pve-04`): 0, 10, 20 ou 30.
+- `RESPEC_COST_PER_POINT` (const) — 25 Bits por ponto gasto no respec (default da squad; dono não fixou).
+- `RespecState` (interface) — `{talentPicks?, gamePoints}`, o recorte do estado que o respec lê/escreve.
+- `RespecResult<T>` (type) — resultado do respec total: `ok` + novo estado + custo, ou recusa `'nothing' | 'no-bits'`.
+- `RespecOneResult<T>` (type) — resultado de tirar um grau: `ok` ou recusa `'locked' | 'not-picked' | 'needed' | 'no-bits'`.
 
 ### `src/utils/gates.ts`
 **Dono de:** a tabela ÚNICA de portões do Vínculo (Arena/PvP, Torneio, andares altos da Masmorra, Renascimento). Nenhum outro arquivo compara `bondLevel >= N` (teste de grep em `gates.test.ts`). O Vínculo nunca é pago.
@@ -4737,16 +5715,35 @@ Dono do REGISTRO §209 (31/10/2026): `resetAlignmentPoints` (zera `powerPoints`/
 **Régua:** `src/utils/gates.test.ts`, `functions/api/gates.parity.test.js`.
 **Onboarding Velado (D4):** `BB_EVOLVE_MIN_BOND` (2) e `bbEvolveGate(bondLevel)` (`{ open, minBond, bondLevel }`) — o Vínculo que habilita a cerimônia de evoluir de BB para rookie; mora aqui (dono único das comparações de Vínculo) mas FORA de `GATES` (não é portão de recurso, não entra em `gatesOpenedBetween`, sem espelho no servidor). Novo portão `forja.hexsmith` (`minBond: 2`, mesmo do Soulsmith; 01/11/2026).
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `GateRule` (interface) — `{minBond}`: Vínculo mínimo para abrir um prédio.
+- `GateResult` (interface) — `{open, minBond, bondLevel}`.
+- `BuildingId` (type) — id estável de prédio `<área>.<lote>` (ex.: `mercado.itens`, `forja.hexsmith`, `laboratorio.evolucao`); save e testes os citam.
+- `MOVED_BUILDINGS` (const) — tabela única id antigo → novo (ex.: `arena.feira` → `hall.feira`); sanitizadores de save aplicam na leitura, idempotente; espelho em `functions/api/_gates.js`.
+- `currentBuildingId(x)` (function) — traduz id antigo para o atual; qualquer outro valor passa igual.
+- `BUILDING_GATES` (const) — Vínculo mínimo por prédio; desde 12/11/2026 tudo abre no Vínculo 1, exceto a ranqueada (5); vale na ENTRADA, nada aberto fecha no meio.
+- `BUILDINGS_ALWAYS_OPEN` (const) — prédios de entrada (Itens, Evolução, Refúgio, Passeio, Fenda) que nunca bloqueiam (teste exige `minBond` 1).
+- `buildingGateFor(id, bondLevel)` (function) — o prédio abre neste Vínculo? (`bondLevel` ausente/lixo = 1).
+- `areaMinBond(area)` (function) — Vínculo da área no Mapa = o do prédio mais cedo (só trava se todos travam).
+- `areaLockedAt(area, bondLevel)` (function) — Vínculo que falta para abrir a área, ou `null` se abre ou não há `bondLevel`.
+- `buildingLockLine(minBond, language)` (function) — aviso neutro PT/EN ao tocar prédio trancado (sem cobrança nem urgência).
+
 ### `src/utils/levelUp.ts`
 **Dono de:** a regra do display de LEVEL UP (11/10/2026), funções PURAS. O nível nunca vai ao save (`bondLevelFor(totalXP)`); o save guarda só `lastCelebratedLevel` (o último nível que a pessoa JÁ VIU). O evento é a diferença entre os dois — por isso sobrevive a fechar o app, e vários níveis de uma vez viram UM `{from,to}`. Save sem o campo recebe a linha de base (o nível de agora) em vez de celebrar o passado; demo não celebra.
 **Exports:** `levelUpPending`, `levelUpBaseline`, `sanitizeCelebratedLevel`, `levelUpGains` (ponto de talento via `talentPointsFor`, recompensas via `bondRewardFor`, portões via `gatesOpenedBetween` — nada calculado aqui), `MAX_REWARDS_SHOWN`, `LevelUpEvent`, `LevelUpGains`.
 **Chamado por:** `src/App.tsx` (fila de intersticiais), `src/contexts/GameStateContext.tsx` (higiene do campo), `src/components/LevelUpOverlay.tsx`.
 **Régua:** `src/utils/levelUp.test.ts`.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `applyLevelUpCelebrated` (function) — ao registrar o nível celebrado, enche a energia (até o máximo do estágio) e o HP da masmorra; corações não; idempotente (mesma referência); sem `lastCelebratedLevel` não restaura.
+
 ### `src/utils/levelUpArt.ts`
 **Dono de:** a fronteira de troca da arte OPCIONAL do level up (`src/assets/soulmon/levelup/levelup-{banner,burst,frame}.png`, via `import.meta.glob` eager); sem o PNG devolve `undefined` e o overlay desenha tudo de forma procedural. Pacote de geração: `docs/ASSETS-A-GERAR.md` §16 e `src/assets/soulmon/levelup/INSTALAR.md`.
 **Sincronização 09/11/2026:** `bondUpArt(fase, isPt)` (`entrada`/`laco`/`fixo`), `BOND_UP_W` (342), `BOND_UP_H` (256), `BOND_UP_ENTRADA_MS` (1500: soma dos 15 quadros; depois entra o `laco`) — a animação de subida do Laço.
 **Exports:** `levelUpArt`, `LevelUpSlot`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `LEVELUP_CHEVRON` (const) — URL do chevron do level up (96², exibido a 48).
 
 ### `src/utils/lazyOverlay.tsx`
 **Dono de:** a casca `lazyOverlay(load)` das sobreposições condicionais do `App` (banner, toast, folha, cartão): `React.lazy` + `Suspense` sem fallback visível, mesma API do componente. Existe para tirar essas peças do JS de entrada (orçamento de bytes).
@@ -4757,6 +5754,10 @@ Dono do REGISTRO §209 (31/10/2026): `resetAlignmentPoints` (zera `powerPoints`/
 **Exports:** `LAYOUT_NODES`, `LAYOUT_EDGES`, `LAYOUT_BY_ID`, `BOARD`, `RINGS`, `NODE_SIZE`, `HUB`, `HUB_POINT`, `ARM_ANGLE`, `pointOf`, `neighborIn`.
 **Régua:** `src/utils/talentLayout.test.ts` (sem ciclo, alcançável, 20 pontos nunca fecham, pré-requisito de 1 e de 2 nós, save legado).
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `LayoutNode` (interface) — nó do mapa de talentos `{id, path, x, y}`.
+- `LayoutEdge` (interface) — aresta `{from, to, any}`.
+
 ### `src/utils/talentArt.ts`
 **Dono de:** o carregamento sob demanda (`import.meta.glob` lazy) da arte da árvore de talentos; peça ausente devolve `null` e a tela cai no fallback de texto.
 **Exports:** `loadTalentArt`, `talentArtNames`.
@@ -4766,10 +5767,21 @@ Dono do REGISTRO §209 (31/10/2026): `resetAlignmentPoints` (zera `powerPoints`/
 **Exports:** `TALENT_COPY`, `TalentCopy`.
 **Régua:** bloco "PR7" de `src/copy.semFomo.contract.test.ts` e `src/utils/talents.test.ts` (todo nó tem texto).
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `talentEffectLine` (function) — linha PT/EN do que o ponto de talento muda (números das mesmas constantes de `talents.ts`), só para nós de combate/Fenda; `null` sem linha.
+
 ### `src/utils/equipment.ts`
 **Dono de:** o EQUIPAMENTO do Soulmon (Combate v3 / PR8, decisões do dono §2.14 M3 e §2.26): 3 slots (Núcleo=ATK, Carapaça=DEF, Rastro=SPD), 3 tiers (9 itens), bônus PERCENTUAL, aquisição por Bits (desde §373 também os vindos de Crédito) ou fragmentos, SEM sorteio. O bônus entra pelo canal único de 5% (`combate/bonus.ts`: PvP por atributo em `combinedAttrBonus`, fenda como soma em `combinedBonus`). O Comércio só mexe em preço (`tal-com-01`; o desconto semanal `tal-com-07` saiu em 19/10/2026, REGISTRO §122), em ganho de moeda (fragmentos `tal-com-02`; Bits do dia completo `tal-com-06`, até +25%) e na capacidade da mochila (`tal-com-04`, PR12b). Persistido só `equipment: { owned, equipped, fragments }`; slot forjado é descartado peça a peça. Preços e percentuais são defaults da squad. Espelho no servidor: `functions/api/_equipment.js`.
 **Exports:** `EQUIP_CATALOG`, `EQUIP_BY_ID`, `EQUIP_SLOTS`, `SLOT_ATTR`, `TIER_PCT`, `TIER_BITS`, `TIER_FRAGMENTS`, `FRAGMENTS_MAX`, `EMPTY_EQUIPMENT`, `sanitizeEquipment`, `equipAttrBonus`, `equipScalar`, `dungeonAttrBonus`, `backpackCapacity`, `backpackUsed`, `backpackHasRoom`, `missionBitsGain`, `equipPriceDiscount`, `fragmentGain`, `discounted`, `equipPrice`, `equipBuyRefusal`, `applyEquipBuy`, `applyEquip`, `applyUnequip`, `addFragments`, `spendBits`.
 **Régua:** `src/utils/equipment.test.ts`, `functions/api/equipment.parity.test.js`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `EquipSlot` (type) — `'nucleo' | 'carapaca' | 'rastro'`. `EquipAttr` (type) — `'atk' | 'def' | 'spd'` (nucleo=atk, carapaca=def, rastro=spd).
+- `FRAGMENTS_PER_RUN` (const) — 5 fragmentos por run completa da Masmorra, antes do Comércio.
+- `EquipItem` (interface) — peça: `id`, `slot`, `tier` 1-3, `pct` do atributo, preço em `bits` e `fragments`. `EquipmentState` (interface) — `owned`, `equipped` por slot, `fragments`.
+- `PRICE_STEP` (const) 0,04 — desconto por grau de `tal-com-01`. `FRAGMENT_GAIN_STEP` (const) 0,05 — ganho de fragmento por grau de `tal-com-02`. `COMMERCE_GAIN_CAP` (const) 0,25 — teto do ganho do Comércio.
+- `BACKPACK_BASE` (const) 3 e `BACKPACK_STEP` (const) 1 — mochila: 3 base, +1 por grau de `tal-com-04`. `MISSION_BITS_STEP` (const) 0,05 — Bits do dia completo por grau de `tal-com-06`.
+- `EquipBuyState` (interface) — fatia do estado da compra: `gamePoints`, `bitsOrigin`, `equipment`. `EquipRefusal` (type) — `unknown | already-owned | no-funds | no-fragments | backpack-full`. `EquipPay` (type) — `'bits' | 'fragments'`.
 
 ### `src/utils/blockedAction.ts`
 **Dono de:** o TEXTO do aviso de ação bloqueada (09/11/2026): `explainBlocked(motivo, isPt)` é pura e devolve título, linhas (o que falta, com quantidade) e as fontes tocáveis. Tipos: `energia`, `recursos`, `missao`, `ticket`, `nivel`, `espera`, `limite`, `demo`, `outro`. A navegação vai por evento (`GO_TO_BUILDING_EVENT`, ouvido pelo `App` › `handleMaterialGoTo`).
@@ -4781,8 +5793,16 @@ Dono do REGISTRO §209 (31/10/2026): `resetAlignmentPoints` (zera `powerPoints`/
 **Exports:** `BitsOrigin`, `normalizeOrigin`, `sanitizeBitsOrigin`, `spendableBits`, `noteFreeBits`, `noteCreditBits`, `spendBitsPaidFirst`, `spendBitsIfCovered` (⚰️ §373: `CREDIT_BITS_CAP_RATIO`, `CREDIT_CAP_REFERENCE_FREE`, `earnedBits`, `creditExchangeRoom`, `applyCreditExchange`, `spendEarnedBits`).
 **Régua:** `src/utils/equipment.test.ts` (blocos 4 e 6).
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `BitsOriginState` (interface) — recorte do save: `{gamePoints?, bitsOrigin?}`.
+
 ### `src/utils/bitsPackCopy.ts` (14/11/2026, §373)
 **Dono de:** os textos DERIVADOS dos pacotes de Bits do Cambista: `bitsPackDiscountLabel` ("~8% off", a mesma etiqueta em PT/EN, de `bitsPackDiscountPct`), `bitsPackBrlEstimate` ("cerca de R$ X", só pt-BR, pelo Crédito mais barato de `CREDIT_PACKS`; o preço real é o da Play), `cheapestCreditBrl` e `bitsPackName` (Bolsinha/Bolsa/Baú · Pouch/Purse/Chest). Lido por `CreditExchange` (`components/mercado/ShopShelf.tsx`). **Régua:** `src/utils/currencies.test.ts`, `MercadoSheets.render.test.tsx`, `MercadoConfirmar.render.test.tsx`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `BitsExchangeOutcome` (type) — resultado da troca: `{ok:true, bits}` ou `{ok:false, reason, leftToday?}`.
+- `bitsPackBlockedLabel` (function) — por que o pacote está desabilitado, dentro da célula: "Volta amanhã" se passa do que resta hoje, "Faltam N" se faltam Créditos; `null` = disponível.
+- `bitsExchangeFailText` (function) — a única mensagem de troca sem Bits: motivo não definitivo manda tocar no MESMO pacote (não cobra duas vezes), `daily-cap` avisa que os Créditos não foram gastos.
 
 ### `src/utils/equipArt.ts`
 **Dono de:** a arte do equipamento (PR8b), carregada SOB DEMANDA (`import.meta.glob` lazy) dos 13 ícones já instalados em `assets/soulmon/combate-v3/equip` (sem arte nova). Peça ausente = `null` e a tela cai no texto.
@@ -4793,6 +5813,9 @@ Dono do REGISTRO §209 (31/10/2026): `resetAlignmentPoints` (zera `powerPoints`/
 **Dono de:** os TEXTOS do equipamento (EN/PT-BR; PR8b), fora do chunk de entrada porque só a `EquipmentCard` (`lazy`) os lê: nome dos slots e dos itens (lapidação crescente, nunca raridade), atributo de cada slot e o motivo neutro de cada recusa de compra.
 **Exports:** `SLOT_COPY`, `ATTR_COPY`, `itemName`, `refusalText`.
 **Régua:** `src/components/EquipmentCard.render.test.tsx`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `EquipCopy` (interface) — `{pt, en}`: texto bilíngue de equipamento.
 
 
 ## `src/utils/buildingQuests.ts` (07/10/2026)
@@ -4847,12 +5870,28 @@ Textos das recusas do Soulsmith (EN/PT); só a tela lazy os lê. Sincronização
 **Régua:** `src/utils/mealRhythm.test.ts`, `src/utils/mealRhythm.contract.test.ts`, `workers/mealRhythm.parity.test.js`.
 **Regra de negócio:** [02-REGRAS-DE-NEGOCIO.md](../02-REGRAS-DE-NEGOCIO.md) (notificações) · decisão no `REGISTRO-DE-DECISOES.md` (ritmo das refeições).
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `deviceMinutes(now)` (function) — minutos desde 00:00 no relógio do APARELHO (a refeição é onde a pessoa está).
+- `restArc(window)` (function) — `[início, fim]` da janela de descanso em minutos, ou `null` sem janela.
+- `MealGateInput` (interface) — entrada do portão de refeição: `settings?, record?, restWindow?, isSleeping?, playerDayTz?`.
+- `MicroActionContext` (interface) — o que a Home tem de real para pedir micro-ação: `poopPending`, `canFeed` (comida comum + janela horária + energia com espaço), `canPet?` (carinho sempre possível).
+- `ServerMeals` (interface) — campo `meals` da inscrição de push: `{t: number[], tz, rest?}` (horários, fuso, janela de descanso).
+- `POOP_AFTER_MEAL_FROM_H`, `POOP_AFTER_MEAL_TO_H` (const) — janela pós-refeição do cocô: 0,25 h a 1,75 h depois do horário.
+- `POOP_MIN_GAP_H` (const) — 4 h de distância mínima entre os dois cocôs quando o dia acordado é curto.
+- `POOP_SLEEP_MARGIN_H` (const) — 0,75 h: o 2º cocô cai sempre ao menos isto antes do sono.
+- `DailyPoopPlanOptions` (interface) — opções de `planDailyPoops`: `earliest` (7h; 10h com Madrugador), `latest` (15h), `times?`, `restWindow?`, `aligned` (ritmo das refeições ligado: prefere o pós-refeição).
+
 ### `src/utils/petPushEvents.ts`
 **Dono de:** o PLANEJADOR dos pushes do dia (REGISTRO §113/§114): fome ao cruzar 60 (só com comida na pastinha), energia cheia (1×/dia), cocô (a agenda do save, nunca na janela de descanso), progresso (≤1×/dia, só no fechamento, só se sobrar vaga) — somados a refeições, lembrete de deitar, convites de hora fixa e carta de NPC sob `PUSH_DAILY_CAP` (4). Funções PURAS (`nowMs` por parâmetro). Nada aqui lê desempenho (meta, HP, tarefas): o corte é por tipo e hora.
 **Exports:** `planDayPushes(input)` → `{ day, kept, dropped, serverSkip }`; `serverSkipPayload(plan)` (o campo `x`/`skip` da inscrição) e `ServerSkip`; `serverPoopPayload(plan, tzOffsetMin)` (o campo `poop` da inscrição, §144: instantes dos cocôs futuros do dia que ficaram no teto) e `ServerPoop`; `PetPushLedger`, `rollLedger`, `ledgerWithPlan`, `sanitizeLedger` (o que já saiu hoje, no `localStorage`); `progressSlotMinute`; `localDayStart/End/Key`; tipos `PetPushInput`, `PetPushState`, `PlannedPush`, `PushCandidate`.
 **Chamado por:** `src/components/NotificationManager.tsx` (APK: alarme local por evento; PWA aberta: timer), `src/utils/notifications.ts` (tipo `ServerSkip`).
 **Régua:** `src/utils/petPushEvents.test.ts`, `workers/pushBudget.parity.test.js`.
 **Regra de negócio:** `REGISTRO-DE-DECISOES.md` §113 (push ligado por padrão, eventos, teto) e §114 (cocô 2×/dia).
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `localDayEnd` (function) — início do dia local seguinte (seguro com horário de verão).
+- `localDayKey` (function) — `YYYY-MM-DD` local, mesmo formato do `dayKeyLocal` do worker.
+- `PetPushPlan` (interface) — plano do dia: `day`, `kept` (pushes que ficam, por hora), `dropped` (cortados pelo teto) e `serverSkip` (chaves `breakfast/lunch/dinner/sleep` que o worker não deve mandar hoje).
 
 ### `src/utils/prefetchOnboarding.ts`
 **Dono de:** o pré-download em segundo plano durante o onboarding (REGISTRO §514): escolhe o modo pela rede (Wi-Fi = tudo; resto = essencial), monta a fila a partir de `/prefetch-index.json` dentro do orçamento de quota e provoca os `fetch` (o SW guarda no `ASSET_CACHE`).
@@ -4870,6 +5909,9 @@ Textos das recusas do Soulsmith (EN/PT); só a tela lazy os lê. Sincronização
 **Dono de:** o envio do modal de feedback da Home a `POST /api/feedback`. Só tipo, texto e diagnóstico não pessoal (versão, build, plataforma, idioma); `Authorization` só quando há login (limite por conta no servidor).
 **Exports:** `FeedbackType`, `FEEDBACK_TYPES`, `FEEDBACK_MAX` (2000), `buildFeedbackPayload(type, message, language)`, `sendFeedback(type, message, language, fetchImpl?)` → `{ ok, delivered }` ou `{ ok: false, reason: invalid | rate | server | network }`; nunca lança.
 **Quem usa:** `components/BugReportRow.tsx`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `FeedbackResult` (type) — resultado do envio de feedback: `{ok:true, delivered:'email'|'stored'}` ou `{ok:false, reason:'invalid'|'rate'|'server'|'network', retryAfter?}`.
 
 ### `src/utils/recargaPorChunk.ts`
 
@@ -4889,6 +5931,14 @@ Chunk velho depois de deploy: `installChunkReloadHandlers` (chamado em `main.tsx
 - `reportCrash(kind, reason, opts?)` — respeita `isTelemetryEnabled()`, `CRASH_SAMPLE_RATE`, `MAX_PER_SESSION` e um envio por assinatura; nunca lança.
 - `installGlobalCrashHandlers()` — `error` + `unhandledrejection`, idempotente; chamado em `main.tsx` antes do render. O `ErrorBoundary` chama `reportCrash('boundary', …)`.
 **Quem usa:** `main.tsx`, `components/ErrorBoundary.tsx`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `CRASH_ENDPOINT` (const) — `'/api/crash'`.
+- `MAX_MSG`, `MAX_STACK`, `MAX_ROUTE` (const) — truncagens do relatório: mensagem 200, stack 800, rota 80 caracteres.
+- `CrashKind` (type) — origem: `'boundary'|'error'|'rejection'`.
+- `isNoise(msg)` (function) — true para ruído que não é falha do app (não vale relatório).
+- `resetCrashReporterForTest()` (function) — só teste: limpa o conjunto de já enviados.
+- `resetInstalledForTest()` (function) — só teste: zera a flag de handlers instalados.
 
 ### `src/utils/dayKeyParse.ts`
 **Dono de:** ler uma chave de dia como dia LOCAL. `parseDayKeyLocal(key)` aceita `YYYY-MM-DD` (que `new Date(str)` leria como UTC e, no Brasil, daria o dia anterior — F1 do beta-play-01) e a forma de `toDateString`; ilegível → `null`.
@@ -4937,9 +5987,27 @@ Chunk velho depois de deploy: `installChunkReloadHandlers` (chamado em `main.tsx
 **Dono de:** o FIM DE SESSÃO — `encerrarSessao({motivo})` (cópia de segurança → revoga push → `signOut` → apaga o estado local da conta → zera assinatura/admin em memória → recarrega na entrada), `sincronizarAntesDeSair()` (tenta enviar o save pendente; falha = a tela avisa e oferece "Exportar backup", nunca apaga em silêncio), `SOBREVIVEM_AO_LOGOUT` (allowlist do que é do APARELHO: idioma, tema, som, consentimento/id de telemetria, avisos de Termos, rastro forense `soulmon-reconcile-backup`), `chavesDaConta()`, `sessaoEncerrando()` (o `GameStateContext` não regrava nem sobe depois do logout), `marcarMudancaPendente`/`marcarSincronizado` (chave `soulmon-sync-pending`, persistida), `baixarBackupLocal`. **Por quê:** "Sair da conta" só chamava `signOut` e o login seguinte subia o save da conta anterior para a conta nova.
 **Chamado por:** `components/AccountSection.tsx` (Sair da conta), `components/AccountDataSection.tsx` (exclusão de conta, sem reload até "Voltar ao início"), `utils/betaClosed.ts` (`trocarContaBetaFechado`), `utils/cloudSave.ts` (`reagirContaExcluida`), `contexts/GameStateContext.tsx`. Os quatro caminhos usam a MESMA função. **Régua:** `src/utils/sessionReset.contract.test.ts` (allowlist travada, toda chave decidida, só este módulo apaga save/identidade), `sessionReset.test.ts`, `sessionReset.cenarios.test.ts` (A→B→A + controle), `src/components/AccountSection.signout.render.test.tsx`.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `MotivoSaida` (type) — `'logout'` | `'beta-closed'` | `'account-deleted'`.
+- `PREFIXO_DO_APP` (const) — regex `^(soulmon|digiapp)[-_]` das chaves do app; chave alheia nunca é tocada.
+- `limparEstadoLocalDaConta` (function) — apaga o estado local da conta (chaves do app menos a allowlist); síncrono, devolve as chaves tentadas.
+- `congelarGravacoes` (function) — liga o flag de "encerrando" para o provider não regravar o estado antigo (usada pela restauração de backup antes do reload).
+- `__resetSessaoEncerrando` (function) — só para teste: desliga o flag.
+- `versaoAtual` (function) — lê o contador de mutações (ancora o ack de presentes ao save que carrega o crédito, L03-01).
+- `temSyncPendente` (function) — há mudança local ainda não enviada (`SYNC_PENDING === '1'`)?
+- `SYNC_ANTES_DE_SAIR_TIMEOUT_MS` (const) — 10.000 ms: teto da sincronização antes de sair.
+- `ResultadoSyncAntesDeSair` (type) — `{estado:'ok'}` ou `{estado:'falhou', offline}`.
+- `guardarCopiaDeSeguranca` (function) — grava cópia do save local onde o suporte procura; false se não há save.
+- `montarBackupLocal` (function) — conteúdo do "Exportar backup": `{nome, json}` do save local, ou `null`.
+- `EncerrarSessaoOpts` (interface) — opções de `encerrarSessao`: `motivo`, `copiaDeSeguranca` (padrão sim, salvo exclusão de conta), `revogarPush` (padrão sim), `recarregar`.
+- `irParaEntradaDoApp` (function) — destino do "Sair": troca a entrada do `history` pela Home sem query/hash e recarrega (cai no portão de login); nunca lança.
+
 ### `src/utils/saveQuarantine.ts` (fix/qa-servidor-persistencia, 20/10/2026 — REGISTRO §158)
 **Dono de:** a QUARENTENA do save local — `quarentenarSaveLocal(cru, motivo)` grava em `STORAGE_KEYS.SAVE_QUARANTINE` o texto do `GAME_STATE` que não virou estado (ou o local atrasado antes de adotar a nuvem), corte em 1.000.000 caracteres (50.000 se a cota negar), idempotente, nunca lança.
 **Quem usa:** `contexts/GameStateContext.tsx` (inicializador, carga degradada L08-01/L08-02). Módulo próprio para não ser apanhado pelos `vi.mock('../utils/cloudSave')`. **Régua:** `src/contexts/GameStateContext.l08corrupcao.qa.test.tsx`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `QUARENTENA_MAX_CHARS` (const) — 1.000.000 de chars guardados do save cru; acima corta e marca `cortado: true`.
 
 ### `src/utils/saveRevision.ts` (fix/qa-revisao-restaurar, 21/10/2026 — REGISTRO §163, ADR-004)
 
@@ -4949,35 +6017,92 @@ A revisão do save na nuvem que este aparelho viu por último: `lerRevisao(saveI
 
 `decidirReconciliacao({ motivo: '409' | 'boot' | 'visivel', leitura, revisaoLocal, pendente, revisaoMinima? })` → `'adotar' | 'liberar' | 'esperar' | 'excluida' | 'ignorar'`. Função pura: no 409 a nuvem encontrada é adotada (o provider guarda o local no anel antes), vazia libera, indeterminada espera; no boot/volta à tela só adota revisão MAIOR sem mudança pendente. `revisaoMinima` (só no 409): leitura com revisão menor que a do 409 = `esperar` (réplica atrasada do KV). Nunca olha XP. **Quem usa:** `utils/saveReconcileRun.ts`. **Régua:** `src/utils/saveReconcile.test.ts`, `src/contexts/GameStateContext.revision409.test.tsx`.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `MotivoReconciliacao` (type) — `409 | boot | visivel`. `DecisaoReconciliacao` (type) — `adotar | liberar | esperar | excluida | ignorar`.
+
 ### `src/utils/giftsCredited.ts` (L03-01, 21/10/2026)
 
 Conjunto local `soulmon-gifts-credited-v1` dos presentes de amigos já creditados: `{confirmados, pendentes:[{gid, aPartirDaVersao, sessao}]}` (lista de strings antiga = confirmados). `registrarPendentes(gids)` (chamado por `confirmar()` de `resgatarPresentes`, `aPartirDaVersao = versaoAtual()+1`), `confirmarAteVersao(v)` (save ok de versão >= → confirmados + `enviarGiftsAck`), `descartarPendentes()` (adoção da nuvem 409/D2, chamada por `saveReconcileRun.ts`), `lerCreditados`/`gravarCreditados`. O ack só sai com o crédito na nuvem. Residual: presente legado sem `gid` (índice na fila); com D1 o descartado volta após o lease de 10 min.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `EstadoCreditados` (interface) — registro de presentes já creditados: `confirmados` (ids) e `pendentes` (aguardando confirmação do servidor).
 
 ### `src/utils/saveReconcileRun.ts` (fix/qa-revisao-restaurar, 21/10/2026 — REGISTRO §163, ADR-004)
 
 O CORPO da reconciliação, fora do chunk de entrada (orçamento de bytes): `reconciliarComNuvem(ctx)` (lê a nuvem, aplica `decidirReconciliacao`, guarda o local no anel/quarentena, grava a revisão, aplica o estado e avisa), `lerParaSairDaCargaDegradada(ctx)` (L08), `instalarLeituraD2(ctx)` (boot e volta de ≥ 5 min escondido) e `repetirComRecuo(passo)` (até 4 repetições, 30 s dobrando). Recebe do provider, por parâmetro, o estado atual, `hidratar`, `aplicar` e os refs — não importa o provider, e o provider o carrega por UM `import()`. R-1: só `aplicar` toca o estado, nunca o callback do POST. **Quem usa:** `contexts/GameStateContext.tsx`. **Régua:** `src/contexts/GameStateContext.revision409.test.tsx`, `src/contexts/GameStateContext.l08corrupcao.qa.test.tsx`.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `ContextoReconciliacao` (interface) — tudo que o provider passa à reconciliação: `motivo`, `revisaoMinima` (409), `estadoAtual`, aplicar nuvem→estado etc.; nada daqui importa o provider (R-1: o callback do POST nunca chama `setGameState`).
+
 ### `src/utils/backupRing.ts` (fix/qa-srv-l08-backup, 20/10/2026 — REGISTRO §158)
 **Dono de:** o ANEL de cópias de segurança — `lerAnel()` (tolerante), `empurrarNoAnel()` (até 3, idempotente, encolhe sob cota, nunca lança), `preservarConflictBackup()` (empurra o `CONFLICT_BACKUP` atual antes de sobrescrevê-lo) e `saveTemProgresso()` (a régua que `saveTemOnboardingConcluido` usa).
 **Quem usa:** `utils/sessionReset.ts` (`guardarCopiaDeSeguranca`), `utils/cloudSave.ts` (adoção e reconciliação). Não importa `cloudSave` nem `sessionReset` (sem ciclo). **Régua:** `src/utils/backupRing.l08.qa.test.ts`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `ANEL_FORMATO` (const) — `'soulmon-backup-ring-v1'`. `ANEL_MAX` (const) 3 — cópias no anel (a mais nova por último). `CopiaDoAnel` (interface) — `saveId`, `salvoEm`, `motivo`, `state`.
 
 ### `src/utils/backupRestore.ts` (fix/qa-restaurar-backup, 21/10/2026 — L08-04)
 **Dono de:** "Restaurar backup" — `listarCopiasDoAparelho()` (anel, quarentena legível e vaga da adoção), `lerArquivoDeBackup(texto)` (erro nomeado `json|formato|estado`, nunca lança), `restaurarCopia(state)` (ordem fixa: valida; guarda o atual no anel; com conta lê a nuvem — `indeterminado` = `'sem-rede'` e `excluida` = `'excluida'` sem trocar nada, cópia da nuvem no anel ou `'sem-copia'`, grava a revisão lida; então `congelarGravacoes()` de `sessionReset`, grava o local — `'storage'` sem reload, app precisa ser reaberto —, sobe com `baseRevision` e retenta 1x no 409; não troca `SAVE_ID`; falha de upload não desfaz o local) e os textos sem número (`resumoDaCopia`, `origemDaCopia`, `dataDaCopia`).
 **Quem usa:** `components/RestoreBackupSection.tsx`. **Régua:** `src/utils/backupRestore.test.ts`.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `FonteDaCopia` (type) — `anel | quarentena | conflito | arquivo`. `CopiaDoAparelho` (interface) — cópia listável: `id`, `fonte`, `salvoEm` (ISO ou ''), `motivo`, `saveId`, `state`.
+- `ErroDeArquivo` (type) — `json | formato | estado`. `LeituraDeArquivo` (type) — `{ok:true, copia}` ou `{ok:false, erro}`. `ResultadoRestauracao` (type) — `ok | invalido | sem-copia | storage | sem-rede | excluida`.
+- `ARQUIVO_FORMATO` (const) — `'soulmon-local-backup-v1'`. `RestaurarOpts` (interface) — `{agora?}` injetável para teste.
+
 ### `src/utils/betaClosed.ts` (release/beta-1, 11/10/2026)
 **Dono de:** o veredito "beta fechado" da sessão — `detectBetaClosed(res)` (403 `beta-closed` marca), `markBetaClosed`, `isBetaClosedNow`, `useBetaClosed`. Nada persiste.
 **Quem usa:** `utils/cloudSave.ts` (`cloudSave`, `lerNuvem`), `components/BetaClosedGate.tsx`. **Régua:** `src/utils/betaClosed.render.test.tsx`.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `_resetBetaClosed` (function) — só para teste: reabre e notifica os ouvintes com `false`.
+- `trocarContaBetaFechado` (function) — "Trocar de conta" na tela do beta fechado: `encerrarSessao` com motivo `beta-closed` e cópia de segurança, depois recarrega; não grava nada no servidor.
+
 ### `src/utils/hungerPenalty.ts` (14/10/2026 — REGISTRO §45)
 **Dono de:** a PENALIDADE DE FOME — faminto (fome < 20) por 12 h CONTÍNUAS = −0,5 coração; comer zera. Pura, `now` por parâmetro. A âncora é `starvingSince(hunger)` (`hunger.ts`); `hungerPenalty {since, paid, unreported}` no save impede a cobrança dupla ao reabrir; máx. 2 perdas por retorno (o excedente é perdoado); mínimo do dreno de cocô (piso 1 só na raiz; fora dela a fome pode zerar a vida). **Exports:** `applyHungerPenalty` (mesma referência sem janela nova), `starvingWindows`, `msToNextHungerLoss`, `sanitizeHungerPenalty`, as constantes. **Chamado por:** `App.tsx` (no tick da energia), `dailyReset` (lê e zera `unreported` para o resumo). **Régua:** `hungerPenalty.test.ts`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `HUNGER_PENALTY_WINDOW_HOURS` (const) 12 e `HUNGER_PENALTY_WINDOW_MS` (const) — horas contínuas de fome para cada perda.
+- `HUNGER_PENALTY_HEARTS` (const) 0,5 — coração perdido por janela. `HUNGER_PENALTY_MAX_PER_RETURN` (const) 2 — máximo de perdas por retorno de ausência. `HUNGER_PENALTY_ROOT_FLOOR` (const) 1 — piso de HP na raiz da árvore.
+- `HungerPenaltyRecord` (interface) — o que fica no save: `since` (âncora da fome) e `paid` (janelas já resolvidas). `HungerPenaltyState` (interface) — fatia do estado que a regra lê (HP, estágio, ramo...).
 
 ### `src/utils/hunger.ts` (beta-2 3.4/3.5, 13/10/2026 — REGISTRO §40)
 **Dono de:** a FOME e o relógio de regeneração da ENERGIA. Funções puras, `now` em ms por parâmetro. A fome (0–100) desce por timestamp (`HUNGER_FULL_TO_EMPTY_HOURS` 14 h) e só sobe comendo (`HUNGER_PER_FOOD` 40; premium `HUNGER_PER_PREMIUM` 100, recusada a partir de `HUNGER_PREMIUM_REFUSE_AT` 80); a energia regenera 1 unidade a cada `ENERGY_REGEN_MINUTES` (60 desde 26/10/2026, era 120; REGISTRO §176) a 100% — bem alimentado (fome ≥ 60) 100%, mediano (≥ 20) 50%, faminto 0% (interrompida). O progresso até a próxima unidade (`energyClock.carry`, em ponto-ms inteiros) mora no save. **Exports:** `settleEnergy` (acerta até `now`; devolve a MESMA referência sem unidade nova), `setEnergy` (a porta ÚNICA para gastar/ganhar energia fora da regeneração: acerta, aplica e reposiciona o relógio), `eat` (acerta com a fome de ANTES e só então sobe a fome; nunca toca a energia), `energyStatus` (o que a Home mostra: energia, fome, faixa, velocidade, modo e `msToNext` projetado com a queda de faixa), `tickEnergy`/`tickTime` (o tick da Home: com o Soulmon na masmorra congela em `dungeonAway.since`, a conta de quem ficou fora regenera ao longo da linha do tempo), `hungerAt`, `tierOf`, `regenPoints`, `sanitizeHunger`, `sanitizeEnergyClock`, `formatEnergyEta`, as constantes. **Chamado por:** `careRules.feedFood`, `specialItemUse` (premium), `petNeeds.play`, `levelUp`, `dailyReset` (zera a energia SEM reiniciar o relógio), `dungeonIdle.spendLayer`, `checkIns`, `App.tsx` (acerto a cada 15 s), `hooks/useEnergyStatus`. **Régua:** `hunger.test.ts` (aceite: comer não dá energia, velocidade por faixa, timer = motor, fatiar o tempo não muda o total, exploits) e `hunger.balanco.test.ts` (a curva fome × energia contra o orçamento do REGISTRO §30). `msToFullEnergy(state, now)` — ms até a energia ENCHER (projeta a fome descendo; `0` cheia, `null` não enche sem comer): base do push "energia cheia" (§113).
 **Sincronização 09/11/2026:** buff de regeneração do prato do Restaurante: `RegenBoost` (`{ from, until, pct }`: `pct` a MAIS de velocidade entre `from` e `until`) e `regenBoostOf(s)` (só a FORMA; a validade é a janela). `hungryFrom(rec)` — o instante (ms) em que a fome fica abaixo de "bem alimentado" (`HUNGER_FED_MIN`), a mesma régua de `needsAttention`; `null` sem registro. O widget guarda o INSTANTE, não o nível, para acertar com o app fechado.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `HUNGER_MAX` (const) — 100: fome cheia.
+- `HUNGER_FAIR_MIN` (const) — 20: fome mínima para ser mediano; abaixo é faminto (regeneração para).
+- `REGEN_FED_PCT`, `REGEN_FAIR_PCT`, `REGEN_STARVING_PCT` (const) — velocidade da regeneração por faixa, em % da cheia: 100 / 50 / 0.
+- `SLEEP_ENERGY_REGEN_BONUS` (const) — 1,5: multiplicador da regeneração com o pet dormindo (REGISTRO §177); faminto segue 0.
+- `UNIT_POINTS` (const) — ponto-ms de UMA unidade de energia (`ENERGY_REGEN_MINUTES`×min×100).
+- `HungerTier` (type) — `'fed' | 'fair' | 'starving'`.
+- `HungerRecord` (interface) — registro no save: `{v, at}` (nível medido e instante).
+- `HungerState` (interface) — fatia do estado que o motor lê/escreve: `energyPoints`, `evolutionStage?`, `hunger?`, `energyClock?`.
+- `speedPct` (function) — % de velocidade da regeneração da faixa.
+- `starvingSince` (function) — instante (do registro) em que o pet ficou faminto, ou `null`; âncora da penalidade de 12 h (`hungerPenalty.ts`).
+- `paidArrivalVitals` (function) — vitais de nascimento do Soulmon pago: energia máxima de rookie, fome 0, relógio novo (`now` por parâmetro).
+- `hungerTierAt` (const) — faixa da fome do registro no instante `t`.
+- `clanRegenBoost` (function) — buff do clã "Descanso rápido" (+`BUFF_ENERGIA_PCT`% na janela do buff) ou `undefined`; multiplica tudo.
+- `maxEnergyOf` (const) — energia máxima pelo estágio (`getMaxEnergyForStage`).
+- `setSleeping` (function) — registra no `energyClock` que o pet dorme/acordou, acertando a regeneração até `now`; devolve o mesmo `prev` se nada muda. Só o `isSleeping` real conta.
+- `EnergyMode` (type) — `'full' | 'regen' | 'slow' | 'paused'`: estado do timer da energia.
+- `hungerLevelOf` (const) — nível de 3 da fome: fed 3, fair 2, starving 1.
+- `hungerDisplayLevel` (const) — nível mostrado: como `hungerLevelOf`, mas fome exatamente 0 mostra 0/3.
+- `formatEnergyCountdown` (function) — "H:MM:SS" ou "M:SS", arredondando segundos para cima.
+
 ### `src/utils/checkIns.ts` (beta-2 4.1, 13/10/2026 — REGISTRO §40)
 **Dono de:** os três check-ins do dia (manhã/tarde/noite) sobre as janelas do ritmo das refeições. **Exports:** `CHECKIN_SLOTS`, `CHECKIN_REWARDS` (manhã = fome +30 · tarde = 10 Bits · noite = 10 de XP de Vínculo), `availableCheckIn`, `checkInWindows` (horário e estado de cada janela, para a folha `CheckInSheet`), `claimCheckIn` (recusa reconferida sobre o `prev`; devolve a MESMA referência), `currentSlot`, `claimedToday`, `checkInDayOf`, `sanitizeCheckIns`. Recompensa única por janela por DIA DO JOGADOR (fuso fixo do save); relógio que volta não reabre; sem sequência nem contador de perdidos; nenhuma leitura de desempenho. **Chamado por:** `App.tsx` (`resgatarCheckIn`), `MealInviteCard`. **Régua:** `checkIns.test.ts`; servidor: `functions/api/_dayCounters.js`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `CHECKINS_ENABLED` (const) — interruptor único dos check-ins de janela; `false` (oculto desde 14/10/2026): nenhuma janela disponível e `claimCheckIn` devolve o mesmo `prev`; save e servidor intactos.
+- `MORNING_COMMITMENT_ENABLED` (const) — interruptor próprio do Compromisso da Manhã (`MorningCheckIn`); `false` (REGISTRO §53), independente de `CHECKINS_ENABLED`.
+- `__setCheckInsEnabledForTest` (function) — só para teste: força o interruptor (`undefined` restaura).
+- `CheckInSlot` (type) — `'morning' | 'afternoon' | 'night'`.
+- `CheckInRecord` (interface) — registro no save: `{day, claimed[]}`; sem histórico nem sequência.
+- `CheckInState` (interface) — fatia do save que os check-ins leem/escrevem (`checkIns`, `playerDayTz`, `mealRhythm`, energia/fome/Bits/XP).
+- `CheckInWindowStatus` (type) — `'claimed' | 'open' | 'upcoming' | 'missed'`.
+- `CheckInWindow` (interface) — janela de hoje `{slot, from, to|null, status}`; `to` é `null` na noite.
 ### `src/utils/dayHearts.ts` (beta-2, 13/10/2026)
 **Dono de:** a fileira de corações do resumo do dia (`heartStrip`: total, quebrados, inteiros — meio coração perdido conta como um quebrado) e da regra "a animação de quebra toca uma vez" (`shouldPlayHeartBreak`, lida de `lastDayReport.heartsAnimSeen`).
 **Exports:** `DEFAULT_HEARTS`, `HeartStrip`, `heartStrip`, `shouldPlayHeartBreak`.
@@ -5007,9 +6132,24 @@ O CORPO da reconciliação, fora do chunk de entrada (orçamento de bytes): `rec
 **Exports acrescentados na sincronização 09/12/2026 (lote 4, `claApi.ts`; descrição = comentário do fonte; existência e export conferidos por script em 09/12/2026 por doc-verificador):**
 - `const actPlantio = (action: PlantioAction, id: string, tz?: PlayerDayAnchor, species?: PlantSpecies): Promise<PlantioResult> =>` — função. Planta, rega, protege ou colhe.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `PracaSlot` (interface) — lugar da praça: `slot`, `item|null`, `by` (id opaco), `mine`. `PracaGift` (interface) — presente: `id`, `from`, `day`, `item`. `PracaView` (interface) — slots, presentes e `sentToday`.
+- `setPracaSlot` (const) — POST `claPracaSlot`: põe (ou tira, com `null`) item no slot 0..3.
+- `sendPresente` (const) — POST `claPresente`: presente diário a um membro; 409 = já enviou hoje.
+- `PracaClaim` (interface) — `{reward, receipt, praca}`. `claimPresente` (const) — POST `claPresenteClaim`; o crédito no save é do chamador, uma vez por `receipt`.
+- `PLANT_SEASONS` (const) — primavera, verao, outono, inverno. `PlantSeason` (type) — união delas.
+- `PlantioView` (interface) — estado do plantio (estação, espécie, estágio, rega, proteção). `sanitizePlantio` (function) — higieniza resposta do servidor (migra espécie legada); `null` se inválida. `getPlantio` (const) — GET `claPlantio`.
+- `FruitHarvest` (interface) — colheita: `id`, `tier`, `bits`, `receipt`.
+- `PLANT_SPECIES`, `ESPECIE_LEGADO`, `migrarEspecie`, `type PlantSpecies` (const/type) — reexportados de `plantSpecies.ts`: espécies válidas, mapa legado, migração de id antigo e o tipo.
+
 ### `src/utils/bosqueArvores.ts`, `src/utils/bosqueArvoresSave.ts` e `src/utils/plantSpecies.ts` (18/10/2026, as 4 árvores do Bosque)
 **Dono de:** `src/utils/bosqueArvores.ts` — o nível de cada árvore do Bosque (`nivelDoPlantio`, `registrarPlantio`, `nivelDaArvore`, `aperfeicoadaDisponivel`, `cicloDoDia`, `sanitizeBosqueArvores`): 4 estações (hemisfério sul), 5 níveis; a aperfeiçoada (5) só nasce no ciclo da MESMA estação do ano seguinte à completa, lido do campo `bosqueArvores` do `GameState` e do dia ISO (`playerDayIso`), nunca de relógio solto. `src/utils/bosqueArvoresSave.ts` — só os tipos e `sanitizeBosqueArvores` do que vai ao save, mínimo para o chunk de entrada. **D-53 (08/12/2026):** `registrarPlantio` grava na árvore da ESPÉCIE plantada (`ESTACAO_DA_ESPECIE[v.species]`), não na da estação do ciclo. `src/utils/plantSpecies.ts` — `PLANT_SPECIES` (abóbora, pinheiro, cerejeira, cacto) e `migrarEspecie` (girassol→cerejeira, melancia→cacto, idempotente), pequeno de propósito para o `claCredit` não arrastar o cliente HTTP ao chunk de entrada.
 **Chamado por:** `src/components/guild/GroveFolha.tsx`, `src/components/guild/PlantioVisor.tsx`, `src/utils/claApi.ts`, `src/utils/claCredit.ts`, `src/contexts/GameStateContext.tsx`, `src/App.tsx`. **Régua:** `src/utils/bosqueArvores.test.ts`, `src/utils/claCredit.test.ts`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `estacaoDoMes` (function) — estação do hemisfério sul pelo mês (1–12): mar–mai outono, jun–ago inverno, set–nov primavera, dez–fev verão.
+- `ESPECIE_DA_ESTACAO` (const) — espécie da árvore de cada estação: outono `abobora`, inverno `pinheiro`, primavera `cerejeira`, verão `cacto`.
+- `ESTACOES_BOSQUE` (const) — re-export de `bosqueArvoresSave`: a lista das estações do Bosque.
 
 ### `src/utils/frutaArt.ts` (07/12/2026, D-53)
 **Dono de:** `FRUIT_ART` — a arte do fruto de cada espécie do Plantio (`plantio/fruit-<especie>.png`). Fora do `plantSpecies.ts` para não levar PNG ao chunk de entrada.
@@ -5023,15 +6163,37 @@ O CORPO da reconciliação, fora do chunk de entrada (orçamento de bytes): `rec
 **Delta 13/11/2026 (REGISTRO §319):** `dungeonKeyExpiresAt(state, nowMs)` — instante em que a chave do Calabouço deixa de valer (meia-noite do jogador depois de `dungeonKeyLastDay`; trava legada = virada de hoje; sem chave = `null`). É o relógio do mapa da Exploração (`DungeonKeyBadge`).
 **Descida do foco (`focusDescent.ts`, 05–09/11/2026):** `FocusDescentRefusal` (`'busy' | 'no-hp' | 'no-energy'`), `focusDescentRefusal(state, nowMs)` (recusa se o Soulmon já está na masmorra ou há missão de clã em curso, se o HP está abaixo do mínimo ou se falta energia), `startFocusDescent(prev, nowMs, seed?, focusEndsAt?)` (paga a 1ª camada e grava `dungeonAway` com `until` = fim do timer; jogador = `soulCombatant` do save SEM bônus de talento, família `direct`; a camada inicial é `startLayerFor(recorde, teto)`, ou seja, de volta ao ponto de retorno de 2 em 2 camadas; recusa devolve a MESMA referência), `isFocusDescent(state)` (a descida em curso tem `until`; a manual nunca tem), `pauseFocusDescent(prev, nowMs)` (congela em `pausedAt`) e `resumeFocusDescent(prev, nowMs, focusEndsAt?)` (o tempo parado não conta: `since` anda junto; novo `until`).
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `FocusKeyState` (interface) — `{focusKeyDay?, playerDayTz?}`. `sanitizeFocusKeyDay` (function) — só `AAAA-MM-DD`, senão `undefined`.
+- `hasFocusKeyOrLegacy` (function) — chave de hoje OU sessão `ready` do dia (compat pré-beta3).
+- `focusSessionStamp` (function) — extrai `{status, day}` da sessão guardada com o mesmo portão de `normalizeSession`, sem importar a Oficina.
+
 ### `src/utils/rpsLevel2.ts`
 **Dono de:** `src/utils/rpsLevel2.ts` — PPT nível 2: 3 pedras, 3 papéis e 3 tesouras por lado, peça usada some; funções puras.
 **Chamado por:** o minijogo de PPT. (`plantioDefesa.ts`, a defesa do jardim pelo motor da Masmorra, saiu em 30/10/2026: o servidor decide e o `GroveRaidFight` luta.)
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `RpsHand` (type) — mão: `0 | 1 | 2` (pedra, papel, tesoura).
+- `RpsInventory` (type) — tupla `[number, number, number]` de peças restantes por mão.
+- `RPS_PIECES_PER_TYPE` (const) — 3 peças de cada mão por lado.
+- `freshInventory` (const) — inventário cheio `[3,3,3]`.
+- `spendPiece` (const) — devolve novo inventário com 1 peça a menos da mão (piso 0).
+- `remainingTypes` (const) — mãos que ainda têm peça.
+- `totalPieces` (const) — soma das peças.
+- `petPick` (function) — escolha do inimigo entre as mãos que lhe restam (`rng` injetável); `null` sem peças.
 
 
 ### `src/utils/endlessRift.ts`
 **Dono de:** o placar MENSAL do Endless Rift (a antiga masmorra, nome visível "Endless Rift"/"Fenda Sem Fim"; ids de save e arquivos não mudaram): score = camada mais funda limpa no mês UTC, faixas de recompensa 25/100/250 (uma vez por mês cada) e a entrada no ranking a partir da camada 250.
 **Exports:** `RIFT_GAME_ID = 'endless-rift'`, `RiftTier`/`RIFT_TIERS`, `RIFT_RANKING_FROM = 250`, `RiftMonth`/`RiftMonthState`, `riftMonthKey(nowMs)`, `sanitizeRiftMonth(raw)` (leitura tolerante).
 **Régua:** o prêmio em Créditos do top 3 é pago só pelo servidor (`functions/api/_riftPayout.js`).
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `riftProgress(m)` (function) — progresso NOVO do mês: camadas além do ponto de retomada (`base`); sem `base` = a própria camada; `best` ≤ 0 = 0.
+- `currentRiftMonth(raw, nowMs)` (function) — registro `RiftMonth` do mês de agora (chave UTC `YYYY-MM`); mês velho/ausente reinicia em zero.
+- `riftBestThisMonth(state, nowMs)` (function) — melhor camada do mês corrente.
+- `applyRiftLayer(prev, layer, nowMs)` (function) — registra uma camada limpa no mês; idempotente (a mesma camada não paga de novo); devolve `{next, newTiers}` com as faixas cruzadas agora (cada uma paga uma vez por mês).
+- `riftTierTotals(tiers)` (function) — soma `{fragments, bits}` das faixas.
 
 ### `src/utils/estagioPorHp.ts`
 **Dono de:** a coerência estágio × HP do inimigo (11/11/2026, REGISTRO §284): a forma exibida de um inimigo sorteado nunca fica abaixo da faixa do HP que ele tem. Pisos em pontos de HP exibidos, tirados do `autoHp` por estágio (ponto médio entre o último level de um estágio e o primeiro do seguinte): champion ≈ 622, ultimate ≈ 1.327, mega ≈ 2.666, ultra ≈ 5.138.
@@ -5045,6 +6207,10 @@ O CORPO da reconciliação, fora do chunk de entrada (orçamento de bytes): `rec
 **Ramos evoluídos (04/11/2026, REGISTRO §220):** `kind: 'ramo'`, 120 entradas (40 ramos × champion/ultimate/mega) no fim de `ENEMY_ROSTER`. `pickEnemy` dá `RAMO_CHANCE` (1/3) do estágio a eles, com 1 só `rng`; `opts.semRamos` e level infinito os tiram do sorteio.
 **Corvo neutro (31/10/2026, REGISTRO §206):** `RosterEntry.kind` ganhou `'mascote'`, e `element` passa a ser o id FUNDIDO nos combinados (slug da arte; `elements` guarda os dois componentes — a tabela de vantagem é só das bases). `RAVEN_ENTRY` (id `corvo`, "Corvinho", elemento `neutro`, forma única, `artFile: 'corvo-neutro'`) entra no fim de `ENEMY_ROSTER`, fora de todo pool comum: aparece só por `withRaven(rng, pick, raven)` com chance `RAVEN_SPAWN_CHANCE` = 1/1000 por sorteio de inimigo. Os combinados também vêm dos lotes curados (`elementosLote1/2/3.data.ts`, trios e 4 componentes: os 2 primeiros mandam nos golpes).
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `maxEnemyStageForLevel` (function) — maior estágio de arte liberado para o level (rookie se inválido). `capEnemyStage` (function) — rebaixa o estágio pedido ao teto do level.
+- `pickEnemyDoConjunto` (function) — sorteio do Rift (§445): estágio fixo e elemento do conjunto; busca as criaturas do elemento, depois a melhor forma dele, sem falhar.
+
 ### `src/utils/enemyRosterArt.ts`
 **Dono de:** a URL da arte dos 138 rookies combinados (`import.meta.glob` eager devolve só a URL; síncrono porque a onda da masmorra é montada sem await). **Exports:** `COMBINADOS_ART` (chave `NNN-slug`), `INIMIGOS_API_ART`, `RAMOS_ART` (chave `<elemento>/<ramo>-<estágio>`, §220).
 **Sincronização 09/11/2026:** `FORMAS_ART` (150 formas champion/ultimate/mega dos combinados 212-261, chave `NNN-slug-<estágio>`) e `PARALELOS_ART` (10 formas paralelas, chave `<id>-<estágio>`), de 09/11/2026, junto de `RAMOS_ART` (chave = `RosterEntry.artFile`).
@@ -5057,8 +6223,15 @@ O CORPO da reconciliação, fora do chunk de entrada (orçamento de bytes): `rec
 **Dono de:** os 138 rookies de elemento combinado como dados puros (gerado de `assets/soulmon/novos-arquivo/manifest.json`): `[número, slug, nome, elemento 1, elemento 2]`; o elemento de combate é o 1º. **Exports:** `COMBINADOS_DATA`.
 **Sincronização 09/11/2026:** `PARALELOS_DATA` (09/11/2026: a versão alternativa do Champion e do Ultimate da linha de fogo em 5 elementos; tupla `[id, elemento do sprite, componentes, elemento DOS GOLPES, champion, ultimate]`; só entram no sorteio quando o elemento é pedido) e `RAMOS_INIMIGOS_DATA` (os 40 ramos evoluídos como inimigos, §220).
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `INIMIGOS_DUO_DATA` (const) — tabela de inimigos de par de elementos: `[id, elemento do par, componentes, golpes de, nome rookie, nome champion, nome ultimate]`; arte em `assets/soulmon/inimigos-api/`.
+- `ELENCO_ORACULO_DATA` (const) — tabela do elenco do Oráculo: `[id, elemento fundido, componentes, golpes de, nome rookie, {ramo: [champion, ultimate, mega]}, …]`; golpes da criatura base do tema.
+
 ### `src/utils/wildFoeLabel.ts`
 **Dono de:** o rótulo exibido de todo Soulmon sem dono (inimigo de masmorra/Fenda/Calabouço; NPC, Torneio, Arena e PVP ficam de fora): estágios menores = "Soulmon selvagem"/"Wild Soulmon"; ultimate/mega/ultra (e o chefe de andar) = "Soulmon desgarrado"/"Stray Soulmon". Decisão do dono, 27/10/2026: nenhum nome próprio na tela; id/arte/chave do bestiário não mudam. **Exports:** `WILD_FOE_STRONG_STAGES`, `wildFoeLabel(tier, isPt)` (aceita estágio puro ou chave `<id>-<estágio>`). No bestiário a célula vista mostra `#<nº da coleção>`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `isStrayFoe` (function) — true se o estágio do inimigo (sufixo depois do último `-`) está em `WILD_FOE_STRONG_STAGES`: é Desgarrado; mesma regra do rótulo.
 
 ### `src/utils/enemyRosterData.ts` (RAMOS_INIMIGOS_DATA)
 **Dono de (acréscimo 04/11/2026, §220):** os 40 ramos evoluídos: `[id da criatura, elemento, ramo, nome champion, nome ultimate, nome mega]`. Nomes gerados, renomeáveis sem migração.
@@ -5071,15 +6244,49 @@ O CORPO da reconciliação, fora do chunk de entrada (orçamento de bytes): `rec
 **Exports:** `PATCHES_MAX_BITS = 10`, `PATCHES_MIN_SIZE = 4`, `PATCHES_MAX_SIZE = 8`, `PatchShape`, `Rect`, `PatchClue`, `patchesBits`, `patchesForLevel`, `placeRect`, `rectBetween`, `rectHas`, `validatePatches`, `seededRng`.
 **Chamado por:** `src/components/mente/PatchesGame.tsx`
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `PatchesPuzzle` (interface) — puzzle: `size`, `clues` e uma `solution` de retângulos garantida.
+- `patchesSizeForLevel` (function) — lado da grade pelo nível: `min(PATCHES_MAX_SIZE, PATCHES_MIN_SIZE + floor((nível−1)/2))`.
+- `shapeOf` (function) — forma de um retângulo: `square`, `tall` ou `wide`.
+- `randomPartition` (function) — particiona a grade em retângulos por cortes guilhotina aleatórios (alvo ≈ área/(3..4,5)).
+- `generatePatches` (function) — gera puzzle do tamanho pedido (clampado) com solução garantida: a partição nasce antes das pistas.
+- `rectCells` (function) — índices lineares das células de um retângulo.
+- `rectsOverlap` (function) — true se dois retângulos se sobrepõem.
+
 ### `src/utils/mente/selo.ts`
 **Dono de:** a regra pura do Selo Faltante: gerador semeado de matrizes, 6 opções balanceadas, escada de 7 níveis e pagamento.
 **Exports:** `seloForLevel`, `seloStep`, `seloBits`, `seloRuleCount`, `samePanel`, constantes `SELO_*`.
 **Chamado por:** `src/components/mente/SeloGame.tsx`
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `SELO_ROUND` (const) — 8: matrizes por rodada.
+- `SELO_MAX_BITS` (const) — 10: teto de Bits por rodada (o funil do App ainda aplica o teto diário).
+- `SELO_MIN_LEVEL`, `SELO_MAX_LEVEL` (const) — 1 e 7: faixa de nível do enigma.
+- `SELO_UP_AFTER` (const) — 3: acertos seguidos para subir de nível (cada erro desce; escada 3-acima/1-abaixo ≈ 79% de acerto).
+- `SELO_OPTIONS` (const) — 6: opções de resposta por matriz.
+- `SELO_SHAPES` (const) — 5 formas (círculo, triângulo, quadrado, losango, hexágono).
+- `SELO_MAX_COUNT` (const) — 6: pontos de 1 a 6.
+- `SELO_DIRS` (const) — 8: direções da gema (45° cada).
+- `SELO_FILLS` (const) — 3: vazio, metade, cheio.
+- `SELO_MARKS` (const) — 16: 4 marcas no anel (máscara de bits).
+- `SeloAttr` (type) — atributo de um painel: `shape | count | dir | fill | marks`.
+- `SELO_ATTRS` (const) — lista dos 5 atributos acima.
+- `SeloRule` (type) — regra que governa um atributo: `const | progression | distribution | arith | xor`.
+- `SeloPanel` (interface) — um painel da matriz: um número por atributo (`shape, count, dir, fill, marks`).
+- `SeloPuzzle` (interface) — enigma gerado: `level`, `grid` de 9 painéis (o `grid[8]` é a resposta, escondida pela tela) e as opções.
+- `seededRng` (function) — re-export do PRNG semeado de `mente/eco`.
+
 ### `src/utils/mente/zip.ts`
 **Dono de:** a regra pura da Trilha do Pet (id `zip`, EN "Pet Trail"): um caminho único que passa pelos números em ordem e preenche todas as casas. O gerador monta o caminho hamiltoniano primeiro; todo puzzle tem solução.
 **Exports:** `ZIP_MAX_BITS = 10`, `ZIP_MIN_SIZE = 4`, `ZIP_MAX_SIZE = 8`, `ZipPuzzle`, `zipSizeForLevel`, `zipBits`, `zipForLevel`, `validateZip`, `canStep`, `areAdjacent`.
 **Chamado por:** `src/components/mente/ZipGame.tsx`
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `serpentinePath` (function) — caminho em serpente (sempre existe), espelhado/transposto ao acaso: rede de segurança do gerador.
+- `randomHamiltonianPath` (function) — caminho hamiltoniano aleatório (DFS + Warnsdorff, orçamento de nós, grade ímpar começa na cor majoritária); cai na serpente.
+- `zipNumberCount` (function) — quantos números a grade leva: `min(size+2, max(3, floor(size*1.2)))`.
+- `generateZip` (function) — puzzle do tamanho pedido (limitado a `ZIP_MIN_SIZE`..`ZIP_MAX_SIZE`) com solução garantida: o caminho nasce antes dos números.
+- `seededRng` (function) — reexport do RNG semeado.
 
 ### `src/utils/mente/redil.ts`
 **Dono de:** a regra pura do Hunt (ex-Redil/Pen, D-65; id `redil`; Dolly do BrainGymmer reescrito com Soulmon selvagem, `docs/SPEC-S38B-DUNGEON-BOSS-E-MINIGAME-REDE.md`): campo hexagonal odd-r de 6 vizinhos, 1 bloqueio por turno, o selvagem anda 1 casa por BFS até a borda (empate sorteado), quatro tipos de casa (revisão 09/12: ativa, inativa, superativa não bloqueável mas pisável, buraco só no interior; D-68: inativa e buraco não entram), tabuleiro 9×13 com o selvagem a ≥4 passos da borda, níveis balanceados por simulação com um bot guloso, captura por isolamento, escape ao pisar na borda; tudo por `rng`.
@@ -5092,6 +6299,10 @@ O CORPO da reconciliação, fora do chunk de entrada (orçamento de bytes): `rec
 **Exports:** `RankedGame` (dino, ppt, match3, eco, endless-rift, rogue-dungeon, soul-barrage), `RankingPeriod`, `RankingTierId`, `RankingRow`, `RankingMe`, `RankingBoard`, `SubmitResult`, `RANKING_TIER_NAMES`, `submitScore`, `fetchRanking`.
 **Chamado por:** `src/components/RankingPanel.tsx`
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `TIME_RANKED_GAMES` (const) — jogos de tempo (menor é melhor): zip, patches. `isTimeRanked` (const) — o jogo é de tempo?
+- `TIME_RANK_SIZE` (const) 6 — grade em que o tempo vale para o ranking. `formatRankTime` (function) — `m:ss.d` de um tempo em ms.
+
 ### `src/utils/rogueDungeon.ts`
 **Dono de:** a lógica pura do Calabouço roguelike (M7, prédio `exploracao.dungeon` (ex-`jogos.dungeon`, #187)): incursão do dia de 3 andares × 5 desafios (15 passos; eram 3×8, REGISTRO §457); a cada passo 1 de 3 caminhos (combate/puzzle/minigame/exploração, semente = dia + passo), combate obrigatório a cada 3 passos e no fim do andar; bônus só valem na incursão; perder combate encerra o dia. Score = desafios vencidos + 3 por andar (máx. 33, espelho de `_rankings.js`).
 **Sincronização 09/11/2026:** recuperação depois de uma derrota (§239: a derrota NÃO encerra mais o dia): `rogueHpNow(r, now)` (vida agora, no mesmo ritmo da Fenda), `rogueRestMs(r, now)` (ms até poder lutar de novo; 0 = pode), `settleRest(r, now)` (grava a vida recuperada ao voltar à luta; sem recuperação em curso devolve a mesma referência).
@@ -5100,10 +6311,33 @@ O CORPO da reconciliação, fora do chunk de entrada (orçamento de bytes): `rec
 **Exports acrescentados na sincronização 09/12/2026 (lote 4; descrição = comentário do fonte; existência e export conferidos por script em 09/12/2026 por doc-verificador):**
 - `const isForcedCombat = (step: number): boolean => stepInFloor(step) === ROGUE_PER_FLOOR - 1;` — função. S38b (dono, 06/12/2026): combate SÓ no chefe — o último desafio (5º) de cada andar.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `isFinished(run)` (function) — incursão acabou: `over` ou passo ≥ 15 (`ROGUE_MAX_STEPS`).
+- `floorOf(step)` (function) — andar (1–3) do passo (5 passos por andar).
+- `floorsCleared(run)` (function) — andares inteiros já passados (conta o passo, ganhando ou errando).
+- `applyBonus(run, kind)` (function) — aplica a escolha de bônus (poder/vigor/escudo) pendente; sem `bonusPending` devolve a mesma referência.
+- `startChallenge(run, kind)` (function) — entra em desafio que não é combate: grava `pending`; combate resolve na hora, sem pending; incursão acabada/bônus pendente = no-op.
+- `consumePending(run)` (function) — voltou a incursão com desafio em curso (saiu sem terminar): o passo é consumido como derrota; sem pending, mesma referência.
+- `cancelChallenge(run)` (function) — saiu por falha de carga (rede/chunk): desfaz o `pending` SEM gastar o passo.
+- `markPaid(run)` (function) — marca `paid` (prêmio já pago), idempotente.
+- `RogueFoeRef` (interface) — `{floor, slot}` do inimigo de um passo.
+- `foeRefFor(step)` (function) — força do inimigo pelo andar/passo: slot da escada sobe com o andar e com o chefe (5º passo do andar).
+- `simulateRogueCombat(run, step, combatant)` (function) — simula UMA luta contra o inimigo do passo, com os bônus da incursão por cima do `soulCombatant`.
+- `ChallengeGame` (type) — jogos de desafio: `match3|dino|rps|zip|patches|selo|eco|barrage` (`patches` saiu do sorteio em 04/11/2026; fica no tipo para incursões antigas).
+- `LightKind` (type) — caminho que não é combate (`puzzle|minigame|explore`).
+- `CHALLENGE_POOL` (const) — jogos sorteáveis por caminho: puzzle = Zip/Selo; minigame = Elemental Fusion/Obstacle Run/PPT/Soul Barrage; explore = Eco.
+- `RogueChallenge` (interface) — `{kind, game, goal}` do desafio sorteado.
+- `goalFor(game, floor)` (function) — meta do jogo no andar (cresce com o andar; match3 = vencer 1 inimigo; zip/patches = 1 puzzle).
+- `challengeFor(day, step, kind)` (function) — desafio determinístico por dia+passo+caminho.
+- `rogueFightSetup(run, step, combatant)` (function) — mesma configuração de `simulateRogueCombat`, entregue a `RogueFight` para mostrar a luta; pura e determinística (reabrir o passo dá a mesma luta).
+
 ### `src/utils/groveRaid.ts`
 **Dono de:** o ataque ao Bosque como LUTA de verdade (§204, 30/10/2026): formação de 3 pragas (`groveRaidLineup`, determinística pela semente; a 3ª é champion), a rodada do núcleo v3 contra os 3 slots fáceis do andar 1 ao mesmo tempo (`groveRaidRound`), a simulação sem cena (`simulateGroveRaid`) e o desfecho (`groveRaidOutcome`: só vitória protege, perder custa 0). O servidor segue dono do sorteio e da proteção (`_claPlantio.js`).
 **Exports:** `GROVE_RAID_FOES`, `groveRaidLineup`, `GroveRaidRound`, `groveRaidRound`, `simulateGroveRaid`, `groveRaidOutcome`.
 **Chamado por:** `src/components/guild/PlantioVisor.tsx`, `src/components/guild/GroveRaidFight.tsx`
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `GROVE_RAID_PACE` (const) — 1,5: os dois lados batem mais forte, então a taxa de vitória não muda e a luta do Grove Raid cai para ~2/3 do tempo (~54 s → ~36 s medidos em `groveRaid.test.ts`); não mexe em vida nem golpes.
 
 ### `src/utils/temaInimigos.ts`
 **Dono de:** `temaInimigos.ts` — os inimigos TEMÁTICOS em dados puros (§204): `GROVE_RAIDERS` (5 pragas do Bosque) e `BARRAGE_ROSTER` (6 criaturas de espaço da Soul Barrage renovada), cada uma com UM elemento (`spriteElement` › `tema:<id>`), forma e golpes próprios; `kind: 'api'`, fora do `ENEMY_ROSTER`. A arte mora em `temaInimigosArt.ts` (entrada própria logo abaixo).
@@ -5129,14 +6363,59 @@ O CORPO da reconciliação, fora do chunk de entrada (orçamento de bytes): `rec
 **Exports:** `FIELD_W`, `FIELD_H`, `PLAYER_R`, `PLAYER_SIZE`, `PLAYER_Y`, `PLAYER_SPEED`, `START_LIVES`, `INVULN_SECONDS`, `barrageBits` e o estado/passo da simulação.
 **Chamado por:** `src/components/SoulBarrage.tsx`
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `BARRAGE_ELEMENT` (const) — elemento fixo da Barrage: `'espaco'`; o elenco inimigo é o `BARRAGE_ROSTER` filtrado por ele (sem mega).
+- `SHOT_EVERY` (const) — intervalo do tiro automático do jogador: 0,22 s. `SHOT_DRAW` (const) — tamanho do desenho do tiro (jogador e inimigo): 34.
+- `ENEMY_SIZE_BY_STAGE` (const) — desenho/hitbox por estágio: rookie 60, champion 76, ultimate 92, mega 92. `ENEMY_SIZE` (const) — o do rookie (60).
+- `ENEMY_R` (const) — raio de colisão do rookie (22). `ENEMY_R_BY_STAGE` (const) — raio por estágio: 22/29/36/36.
+- `BASE_Y` (const) — linha da base (`FIELD_H - 16`): inimigo que chega nela tira 1 vida e some.
+- `MAX_ENEMIES` (const) — 10 inimigos em campo. `MAX_PLAYER_SHOTS` (const) — 40 tiros do jogador. `MAX_ENEMY_SHOTS` (const) — 60 tiros inimigos.
+- `BARRAGE_POINTS_PER_BIT` (const) — 1 Bit a cada 100 pontos (mesma conta da Corrida com obstáculos).
+- `Rng` (interface) — função `() => number`, o sorteador injetado. `Enemy` (interface) — inimigo vivo: posição, velocidade, hp/maxHp, `fireIn`, `entry` do roster, estágio, pontos, tamanho/raio.
+- `SPECIAL_BOSS_SIZE` (const) — desenho do chefe especial: 190. `SPECIAL_BOSS_R` (const) — raio do chefe especial: 78.
+- `BarrageState` (interface) — estado mutável da partida (t, fase, score, vidas, invulnerabilidade, posição, inimigos, tiros, carga do especial, `over`).
+- `StepEvents` (interface) — o que um passo devolveu: `hit`, `kills`, `phaseUp`, `over`, `leaked`, e as flags de chefe (`bossSpawned`, `bossSpecial`, `bossDefeated`, `blocked`).
+- `clamp` (const) — limita `v` a `[lo, hi]`.
+- `newBarrage` (function) — estado inicial: fase 1, `START_LIVES`, jogador no centro, listas vazias.
+- `phaseAt` (const) — fase pelo tempo: `1 + floor(t / PHASE_SECONDS)`.
+- `stageOdds` (function) — chance de champion (0 antes da fase 2; 10% +4pp/fase, teto 30%) e ultimate (0 antes da fase 3; 4% +2pp/fase, teto 14%).
+- `pickWaveStage` (function) — sorteia o estágio de uma vaga da leva com `stageOdds`; rookie é o resto.
+- `STAGE_HP` (const) — vida por estágio: rookie 2, champion 6, ultimate 11, mega 11.
+- `difficultyAt` (const) — curvas por fase, todas com teto: descida até 120 px/s, intervalo entre levas mín. 2,4 s, leva de até 6 inimigos.
+- `stepBarrage` (function) — avança a simulação `dt` s (clampado a 0,05) seguindo `targetX/targetY`; muta o estado e devolve `StepEvents`.
+
 ### `src/utils/demoDaySuggestions.ts` (beta3, demo)
 **Dono de:** as sugestões do "Plan my day" na DEMO. `demoDaySuggestions` chama `recommendStarterSet` (`src/utils/recommend.ts`) sobre o `ACTIVITY_CATALOG`, prioriza a área do `soulGoal` e, sem foco, devolve de 3 a 5 atividades fáceis e variadas, sem repetir o que já está na lista. As sugestões nascem desmarcadas: só o que o jogador marca vira atividade (`commitHabitCreate`, que respeita o teto da demo).
 **Chamado por:** `src/components/DayGoalsModal.tsx`. **Régua:** `src/components/DayGoalsModal.demoSuggestions.render.test.tsx`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `areasFromSoulGoal(soulGoal)` (function) — áreas de vida (`LifeArea[]`) inferidas dos rótulos do `soulGoal` (texto em minúsculas) para priorizar a sugestão do dia no modo demo; sem foco, conjunto inicial variado. Só PROPÕE, quem cria é o toque do jogador.
 
 ### `src/utils/dungeonBase.ts` · `src/utils/nightmareWave.ts` · `src/utils/rogueDungeonSave.ts` · `src/utils/soulProfile/ficha/elementoIds.ts` (beta3, perf do bundle)
 **Dono de:** as partes LEVES que saíram de módulos pesados para tirar o roster, o motor de combate e a tabela de elementos do JS de entrada (régua `src/deploy/orcamentoDeBytes.contract.test.ts`). `dungeonBase.ts` — regras e constantes da masmorra sem o roster (`dungeon.ts` ficou só com `buildDungeonWave`). `nightmareWave.ts` — `buildNightmareWave`, sorteada dentro do chunk lazy do pesadelo. `rogueDungeonSave.ts` — `sanitizeRogueRun`, o tipo `RogueRun` e as constantes do Calabouço, lidos pelo `GameStateContext` sem puxar o motor. `elementoIds.ts` — lista leve dos ids de elemento usada por `elementoDoOraculo`; idêntica a `DERIVED_ELEMENT_PAIRS` (régua `elementoIds.test.ts`).
 **Sincronização 09/11/2026:** `ROGUE_FOE_RAMP` (`{ stepsPerFloor: 1, flat: 2 }` desde S38b, 06/12/2026, recalibrada de 1,75 para 1; era `3,1 / 0`; ~68,5% de incursões completas por simulação): escala do inimigo nas lutas SEGUIDAS do Calabouço (dono 28/10/2026) — +1 "andar de golpes" a cada `stepsPerFloor` passos da incursão; medida por `winrateModos.sim.test.ts`. `over` virou ⚰️ (§239: combate perdido não encerra mais o dia; só lê save antigo) e `RogueRun` ganhou `hp`/`hpAt` (vida da incursão: `hpOf`, recuperação em `rogueDungeon.ts` › `rogueHpNow`). Constantes: `ROGUE_FLOORS` (3), `ROGUE_PER_FLOOR` (5, REGISTRO §457: era 8), `ROGUE_MAX_STEPS` (15), `ROGUE_LATE_FROM` (3), `ROGUE_LEGACY_STEPS` (24, só migra save 3×8 e valora a vitória: cada uma vale 24/15 = 1,6), `ROGUE_SAVE_VERSION` (2; `sanitizeRogueRun` converte o save sem `v` proporcionalmente, uma vez), `ROGUE_FLOOR_BONUS` (3), `ROGUE_MAX_SCORE` (33, espelho de `functions/api/_rankings.js`); `POWER_STEP` 0,096, `VIGOR_STEP` 0,16, `HEAL_SHIELD` 0,15; `PATH_KINDS`/`BONUS_KINDS`, `emptyRun(day)`, `sanitizeRogueRun(raw)`. ⚠️ `ROGUE_COMBAT_EVERY` não existe mais: o combate só ocorre nos 3 chefes. `elementoIds.ts`: `IDS_DOS_CURADOS` (os 63 curados de `ELEMENTOS_CURADOS`: 50 dos lotes 1–3, 6 do lote 4, 4 do lote 5 e 3 promovidos; elementos de 3 e 4 componentes, REGISTRO §232), `IDS_DOS_PARES` e `elementoConhecidoLeve(id)` (o id está na lista fechada: bases + pares + curados), travados por `elementoIds.test.ts`.
 **Chamado por:** `src/App.tsx`, `src/contexts/GameStateContext.tsx`, `src/utils/rogueDungeon.ts`, `src/utils/dungeonFight.ts`, `src/utils/nightmares.ts`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `DungeonEnemy` (interface) — inimigo da masmorra: `name`, `stage` (chave de sprite), `sprite`, `points` (Bits ao derrotar), `slot` (0..5), `floor` e o lado de combate v3 (`FightSide`).
+- `EnemyTier` (type) — `'baby-i'|'baby-ii'|'rookie'|'champion'|'ultimate'|'mega'`.
+- `LADDER_TIERS` (const) — a escada de tiers em ordem (do mais fraco ao mais forte), 6 inimigos por andar.
+- `HEART_DROP_CHANCE` (const) — 0,05 de chance base de coraçãozinho por inimigo.
+- `TIER_POINTS` (const) — Bits base por tier: 2/3/4/6/9/13, antes da escala por andar.
+- `DUNGEON_SLOTS` (const) — coeficientes `{hp, power, special?}` por slot da escada; SENSÍVEIS: só mude re-medindo (`dungeon.v3.test.ts`).
+- `DUNGEON_FLOOR_GROWTH` (const) — crescimento por andar: HP × (1 + 0,14·(f−1)), força × (1 + 0,16·(f−1)).
+- `DUNGEON_MIN_HITS` (const) — 3; piso F2: o inimigo mais fraco leva ao menos 3 golpes visíveis do atacante mais forte.
+- `DungeonFoeKnobs` (interface) — botões só dos gates de teste (multiplicam HP etc.); o jogo nunca os usa.
+- `dungeonFoe(L, slot, floor, knobs?)` (function) — o inimigo como `FightSide` relativo ao level `L` do jogador (espelho balanceado × slot × crescimento do andar), com HP mínimo pelo piso de 3 golpes.
+- `enemyKey(tier, line)` (function) — chave do bestiário `<linha>-<tier>`.
+- `DUNGEON_BITS_FACTOR` (const) — 0,2 (desde 14/11/2026, §372; era 0,4); fator dos Bits de inimigo e de bônus de andar (2/3/4/5/6 nos 5 primeiros).
+- `getDungeonBest()` (function) — melhor placar do aparelho (`STORAGE_KEYS.DUNGEON_BEST`).
+- `recordDungeonScore(score)` (function) — grava e devolve o máximo entre o recorde e `score`.
+- `heartDropChance(bonusChance, nowMs)` (function) — chance por inimigo = (base + passiva) × 1,10 com o buff "Achados" do clã ativo; único cálculo (jogo ao vivo e descida sozinha).
+- `rollDungeonHeartDrop(bonusChance?)` (function) — sorteia coraçãozinho respeitando o teto diário (`HEART_DROP_DAILY_CAP`, por `toDateString` do aparelho); true se caiu.
+- `dungeonHeartsLeftToday()` (function) — corações que a masmorra ainda pode soltar hoje.
+- `noteDungeonHeartDrops(n)` (function) — anota `n` corações soltos na descida sozinha no mesmo registro do teto diário.
+- `clearBonus(floor)` (function) — Bits por limpar uma camada: round((10 + 5·(floor−1)) × `DUNGEON_BITS_FACTOR`); dono único (tela e descida idle).
 
 ## Buffs do clã (10/11/2026) — substituem a Loja do Clã (REGISTRO §281)
 
@@ -5158,6 +6437,9 @@ O CORPO da reconciliação, fora do chunk de entrada (orçamento de bytes): `rec
 **Sincronização 09/11/2026:** `MindTutorialGame` (`MindGameId | 'patches'`): a Colcha guarda os passos de tutorial dela para o Calabouço legado.
 **Chamado por:** `src/contexts/GameStateContext.tsx`, `src/App.tsx`, `src/components/nav/AreaView.tsx`. **Régua:** `src/components/mente/mindTutorial.render.test.tsx`.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `MIND_GAME_IDS` (const) — jogos da Oficina da Mente: eco, zip, selo (a Colcha saiu).
+
 ### `src/utils/elementLabels.ts`
 
 Rótulos dos 20 elementos base (`BASE_ELEMENT_LABELS_EN`, `elementLabel(id, isPt)`). Módulo leve, sem combate: `arena.ts` re-exporta daqui, e `essences.ts` importa direto — é o que impede o overlay desktop (via `specialItemUse` → `elementPotion` → `essences`) de arrastar o motor da Arena e o `class-system`.
@@ -5168,11 +6450,21 @@ Rótulos dos 20 elementos base (`BASE_ELEMENT_LABELS_EN`, `elementLabel(id, isPt
 **Biblioteca (01/11/2026):** `ELEMENT_DEX_MAX` passa de 210 para **261** (inclui os curados de `elementosCurados.ts`; **hoje 274**, `ELEMENT_DEX_MAX` no fonte); `LIBRARY_ELEMENT_IDS` (dex + curados) · `isLibraryElement(id)` · `dexIdsOfFoe(foe)` (os ids do dex que vencer este inimigo libera).
 (O catálogo da "Dono de" acima, 20 base + 190 derivados = 210, vale até 31/10/2026; a Biblioteca soma os curados e o teto é 261.)
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `BASE_ELEMENT_IDS` (const) — os 20 elementos base (`CLASS_ELEMENT_ORDER`).
+- `DERIVED_ELEMENT_IDS` (const) — ids dos derivados (`DERIVED_ELEMENT_PAIRS`).
+- `isDexElement` (const) — type guard: id conhecido do dex.
+- `elementComponents` (const) — os dois componentes de um derivado; `undefined` para base/desconhecido.
+- `dexUnlockedSet` (const) — conjunto dos ids que contam no dex da Biblioteca (catálogo + curados), deduplicado.
+
 ### `src/utils/essenceShop.ts`
 **Dono de:** o preço EXIBIDO das essências no Cambista (30/10/2026, REGISTRO §205) — `ESSENCE_PACK_SIZES` (1 e 5), `essenceUnitPrice` (base 1, par 2, 3+ bases 3, pela `elementComposition`), `essencePackPrice` (5 = 10% off arredondado para baixo). Quem cobra é o servidor (`functions/api/_essenceShop.js`, paridade em `essenceShop.parity.test.js`); a chamada é `buyEssence` em `utils/entitlements.ts`.
 **Exports acrescentados na sincronização 09/12/2026 (lote 4; descrição = comentário do fonte; existência e export conferidos por script em 09/12/2026 por doc-verificador):**
 - `type EssenceBuyLimit = 'ok' | 'cap' | 'credits';` — tipo; sem comentário no fonte (assinatura acima; ler o corpo).
 - `function essenceMaxBuy(id: string, credits: number, owned: number, cap: number): { max: number; reason: EssenceBuyLimit }` — função. Quantas essências a pessoa pode comprar AGORA: min(teto de estoque − posse, o que o saldo paga); sem limite por compra.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `EssencePackSize` (type) — tamanhos de pacote de essência: `1 | 5`.
 
 
 ### `src/utils/recoveryShop.ts`
@@ -5189,6 +6481,11 @@ Espelho do cliente de `functions/api/_recoveryShop.js` (24/11/2026, dono): `RECO
 - `function essenceOnePerDefeated<T extends { hp: number }>(enemies: readonly T[], dropsOf: (e: T) => readonly EssenceDrop[]): Essen…` — função. D-90 (dono, 08/12/2026): na AVENTURA do Match Tree cada inimigo DERROTADO (hp <= 0) deixa 1 essência, vencendo ou não.
 - `const ESSENCE_MAX_KEYS = 290;` — constante. Sanidade: cabe o catálogo inteiro (210 + curados) + 'pesadelo' + 'neutro', com folga (régua em 'focusEssencia.test.ts').
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `ESSENCE_MAX_PER_ELEMENT` (const) — teto por elemento no save: 1.000.000 (sanidade).
+- `ESSENCE_BY_STAGE` (const) — quantidade por estágio do inimigo: rookie 1, champion 2, ultimate 3, mega 3 (desconhecido = 1).
+- `ehEssenciaColetavel` (function) — o id deixa essência ao cair: elementos do catálogo ou o `neutro` do Corvo.
+
 ### `src/utils/elementDexMatchups.ts`
 **Dono de:** forte contra / fraco contra de um elemento do dex (`elementMatchups`), pelo anel de `arena.ts` e, para derivado, pela base dominante. Separado do `elementDex.ts` para o dex leve não puxar o `arena.ts` para o `App`. **Chamado por:** `ElementDex.tsx`. **Régua:** `elementDex.test.ts`.
 
@@ -5196,11 +6493,26 @@ Espelho do cliente de `functions/api/_recoveryShop.js` (24/11/2026, dono): `RECO
 **Dono de:** onde o Soulmon desgarrado aparece como OPONENTE (27/10/2026): a semente de run da Arena que vira Desgarrado (`isStraySeed`, 12%), os `ARENA_CHOICES` cards com no máximo um (`arenaCardSeeds(draw, n)`, `n` obrigatório desde §370) e o Desgarrado do dia que preenche o Torneio sem par (`strayForTournament`, estável por conta+dia). Determinístico, nunca `Math.random`. **Chamado por:** `DueloSheet.tsx`, `ArenaGame.tsx`, `TournamentPage.tsx`. **Régua:** `strayFoes.test.ts`.
 **Sincronização 09/11/2026:** `STRAY_RAMOS` — os ramos evoluídos ULTIMATE/MEGA também podem ser o Desgarrado do Torneio (§221, 04/11/2026; champion fica de fora).
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `STRAY_SEED_CHANCE` (const) — 0,12: chance de a semente de uma run da Arena ser de Desgarrado.
+- `COMBO_SEED_CHANCE` (const) — 0,5: chance de uma run comum (não Desgarrada) sortear o pool de elementos combinados.
+- `isComboSeed` (const) — true se a semente da run usa rookies de elemento combinado (puro; Desgarrado nunca é combinado).
+- `STRAY_ROSTER` (const) — entradas do roster de inimigos que são Desgarrados (`isStrayFoe`) do tipo rookie/base.
+
 ### `src/utils/rewardReveal.ts`
 **Dono de:** o cronograma PURO da revelação de recompensa (sem relógio, sem som, sem DOM): `rewardTimeline(steps)` devolve os eventos `pop`/`roll`/`tick`/`land` com o instante de cada um (ícones a cada ~250 ms, escadas a 200 ms, odômetro de 900 ms), `pitchStep` (o "pop" sobe um semitom por ícone, com teto), `odometerDigits` e `reelLoops`. Todo par de eventos sonoros fica FORA da janela de coincidência da R-EX (120 ms). **Chamado por:** `hooks/useRewardReveal.ts`, `components/ui/RewardPop.tsx`. **Régua:** `rewardReveal.test.ts`.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `POP_STAGGER_MS` (const) 250 — intervalo entre ícones do livro. `STAIRS_STAGGER_MS` (const) 200 — entre escadas da Fenda.
+- `ROLL_MS` (const) 900 — duração do odômetro. `ROLL_DELAY_MS` (const) 160 — espera após o ícone estourar. `ROLL_TICK_MS` (const) 140 — passo do tique (> janela R-EX de 120 ms). `LAND_GAP_MS` (const) 160 — folga entre o último tique e o "ding".
+- `GAP_SONORO_MIN_MS` (const) 130 — folga sonora mínima entre eventos. `PITCH_MAX_STEPS` (const) 8 — notas que o "pop" sobe (um semitom por ícone).
+- `RevealStep` (interface) — passo: `key`, `roll?`, `after?`, `silent?`. `RevealEvent` (type) — evento `pop | roll | tick | land` com `at`. `RevealTimeline` (interface) — `events`, `popAt` por passo e o fim.
+
 ### `src/utils/rewardIcons.ts`
 **Dono de:** o resolvedor ÚNICO de ícone e nome das recompensas nas telas de resultado: `rewardItemLabel` (o coração da mochila é o "Item de recuperar vida" / "Healing item"), `rewardItemIconSync`/`useRewardItemIcon` (coração e Glitchtama por `ITEM_ART`; fragmento do Soulsmith sob demanda por `equipArt`), `STAIRS_ICON`, `ENERGY_ICON` e `RECORD_SEAL_ICON` (PROVISÓRIO: o troféu dourado; a arte final `icon-record-seal.png` entra trocando UMA linha de import). **Chamado por:** `games/ResultScreen.tsx`, `DungeonGame.tsx`, `DungeonReturnModal.tsx`. **Régua:** `components/games/ResultScreen.reveal.render.test.tsx`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `RewardItemKind` (type) — alias de `DropKind` (tipo de item de recompensa).
 
 ### `src/utils/sonsRecompensa.ts`
 **Dono de:** a ESPECIFICAÇÃO em dados (lista de parciais `sine`/`triangle`) dos três sons da revelação de recompensa — `playRewardPop`, `playCoinRoll`, `playCoinLand`, categoria `arcade`. `sounds.ts` toca a lista no `AudioContext`; o teste de loudness a renderiza em Node e mede o LUFS-M para calibrar o offset de `loudness.ts`. NÃO OUVIDO (sem escuta humana). **Chamado por:** `utils/sounds.ts`. **Régua:** `sonsRecompensa.loudness.test.ts`.
@@ -5208,10 +6520,33 @@ Espelho do cliente de `functions/api/_recoveryShop.js` (24/11/2026, dono): `RECO
 - `const SINO_VARIACOES = SINO_NOTAS.length;` — constante; sem comentário no fonte (assinatura acima; ler o corpo).
 - `function parciaisSinoDeVento(variacao = 0): Parcial[]` — função; sem comentário no fonte (assinatura acima; ler o corpo).
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `ATAQUE_S` (const) — ataque da envoltória dos parciais: 0,005 s.
+- `PISO` (const) — piso da envoltória (0,0001).
+- `GANHO_NOMINAL_RECOMPENSA` (const) — 0,12: ganho nominal comum a todos os parciais; o offset de `loudness.ts` o leva ao alvo da categoria.
+- `semitom` (function) — razão de frequência de `n` semitons (2^(n/12)).
+- `parciaisPop` (function) — "pop" de bolha: seno de 70%→100% da nota (base 620 Hz) + harmônico fraco; cada ícone sobe `pitch` semitons.
+- `parciaisTique` (function) — rajada de 4 "tic" de triângulo (30 ms entre si, ~120 ms), estilo caça-níquel.
+- `parciaisDing` (function) — "ding" de pouso: sino de 3 parciais senoidais (1568, 3136, 784 Hz), queda de ~420 ms.
+- `duracaoDe` (function) — duração total (s) de uma lista de parciais.
+
 ### `src/utils/bbStage.ts`
 **Dono de:** a forma BB, estágio ANTES do rookie (Onboarding Velado, REGISTRO §207): HP máx 1, sem requisito diário, evolui quando `bondLevelFor(totalXP) >= 2`, `bbRefusal` para torneio/duelo/guilda, `sanitizeStageId` e o interruptor `isOnboardingVelado`.
 
 **Delta 17/11/2026 (REGISTRO §472, Início BB):** `isInicioBB`/`setInicioBB` (ligado por padrão; `VITE_INICIO_BB=false` desliga no build) e `bbNoNascimento()` (Início BB OU o interruptor): `initialStageForNewSave` devolve `bb` para TODO save novo; o motor do oráculo monta `creature.bbPrompts` com `bbNoNascimento()`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `setVeladoTester` (function) — interruptor por pessoa (`/api/velado-teste`); só `true` liga.
+- `setOnboardingVelado` (function) — liga o `ONBOARDING_VELADO` vindo do servidor (`/api/config`); só `true` liga.
+- `isBBStage` (function) — o estágio é o BB (`BB_STAGE`)?
+- `bbEvolveReady` (function) — o BB já pode evoluir? (Vínculo derivado de `totalXP`, ausente = 1; usa `bbEvolveGate`.)
+- `BBFeature` (type) — `'torneio' | 'duelo' | 'guilda'`.
+- `BBRefusal` (type) — `'bb-locked' | null`.
+- `BB_LOCKED_BUILDINGS` (const) — prédios trancados ao BB: `arena.torneio`, `arena.duelo`, `hall.guilda`.
+- `bbRefusalText` (function) — frase PT/EN da recusa ("Seu Velado ainda está pequeno demais...").
+- `BB_STAGE` (const) — reexport: id do estágio BB.
+- `BB_MAX_HP` (const) — reexport: HP máximo do BB.
+- `BB_EVOLVE_MIN_BOND` (const) — reexport: Vínculo mínimo para o BB evoluir.
 
 ### `src/utils/inicioBB.ts`
 **Dono de:** o começo novo (Início BB, REGISTRO §472, 17/11/2026): `nasceuBB` (o save tem `bb` em `unlockedEvolutions`, sem campo novo), `evolucaoPaga` (D8 para quem nasceu BB: BB → rookie grátis, rookie → champion pede conta paga; delega a `evolutionPaywalled`), `inicialNaoEvolui` (os 5 iniciais não evoluem, exceto o BB que vira um), `inicialDoBB` (o inicial do grátis, determinístico pela conta) e `elementoDoInicial` (filtra o sorteio do BB do pool), e o marcador POR APARELHO "ainda vai chocar" (`STORAGE_KEYS.BB_NASCIMENTO`: `sanitizeBBNascimento`, `lerBBNascimento`, `gravarBBNascimento`, `limparBBNascimento`, `aguardandoChocar`, `prontoParaChocar`) e `recusaGeracaoBB` (BB personalizado só no nascimento; espelho de `functions/api/_velado.js`, que `generate-sprite.js` aplica com 409 `bb-birth-only`). `identidadeDoBB` (prompts do nascimento ou derivados do rookie; sem nenhum = não gera) e `bbExclusivoPendente` (01/12/2026). **Chamado por:** `App.tsx` (nascimento, pedido do BB depois de o jogo abrir, chocar em tela cheia, botão/convite de evoluir), `components/EvolutionPath.tsx`, `components/SoulmonOnboarding.tsx` (`inicialDoBB`). **Régua:** `inicioBB.test.ts`, `components/ChocarBB.render.test.tsx`, `components/SoulmonOnboarding.inicioBB.render.test.tsx`. `revelacaoPendente` (29/11/2026): conta paga ainda com inicial; a Home mostra Evoluir e abre o ritual.
@@ -5227,8 +6562,14 @@ Espelho do cliente de `functions/api/_recoveryShop.js` (24/11/2026, dono): `RECO
 **Exports acrescentados na sincronização 09/12/2026 (lote 4; descrição = comentário do fonte; existência e export conferidos por script em 09/12/2026 por doc-verificador):**
 - `async function gerarBBPeloPipeline(prompt: string, promptFallback: string, referencia?: string): Promise<string>` — função. O pipeline de sprite de sempre ('generate-sprite', tetos do servidor), com 'formId: 'bb''.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `BBPrompts` (interface) — `{imagePrompt, imagePromptFallback}` do sprite do BB.
+
 ### `src/utils/evolutionPaywall.ts`
 **Dono de:** a regra única do D8: conta grátis evolui BB para rookie de graça; a partir de rookie, evoluir exige conta paga.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `evolutionPaywalled` (function) — true só se o Velado está ligado, a conta é `demo` e o estágio não é BB (evoluir pede conta paga); a geração de sprite já exige conta paga no servidor.
 
 ### `src/utils/freeRookie.ts`
 **Dono de:** `pedirFreeRookie`: POST `/api/free-rookie`, devolve a imagem do rookie grátis por e-mail ou `null` (o chamador usa o inicial pronto). `semRookieGratis(lib)`: na revelação paga, tira a arte grátis do `rookie` do acervo (01/12/2026).
@@ -5240,20 +6581,52 @@ Espelho do cliente de `functions/api/_recoveryShop.js` (24/11/2026, dono): `RECO
 ### `src/utils/mercMission.ts`
 **Dono de:** a Guilda dos Mercenários do onboarding velado (plano §11): missão do dia (tarefa de UM dia do catálogo próprio `src/data/mercTarefas.ts`, com benefício PT/EN; `tarefaDaMissao` e `renovarMercPendente` trocam a proposta pendente fora da regra, §245), `sanitizeMercMission` e a pergunta de honestidade; campo de save `mercMission`.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `MERC_TIPO` (const) — atributo de cada Ordem: filtrador→benevolence, tecelao→harmony, rompente→power.
+- `MERC_NOME` (const) — nome do líder e da Ordem (PT/EN): Vithor, Pim, Thassia.
+- `MERC_RETRATO` (const) — arquivos de retrato placeholder por Ordem (`lider-*.png`); ausente = silhueta nomeada.
+- `mercPool` (function) — tarefas elegíveis da Ordem (passam no porteiro: um dia, sem frequência, sem promessa de saúde, com benefício PT/EN), ordenadas por id.
+- `sortearMerc` (function) — sorteio determinístico por dia do jogador + Ordem (FNV-1a); reabrir o app não troca a missão.
+- `pontosMerc` (function) — pontos de tipo: 3 se `effort` 1, senão 5.
+- `MercRecusa` (type) — recusa de escolher: `'bb'` | `'ja-escolheu'` | `'sem-atividade'`.
+- `mercDeHoje` (function) — a missão de HOJE (de outro dia = `null`, renova sem castigo).
+- `escolherMerc` (function) — escolhe a Ordem do dia; recusa BB, 2ª escolha no dia e Ordem sem atividade; pura.
+- `darPontosDeTipo` (function) — soma pontos de tipo pelo mesmo caminho do `feedFood`: totais + `attributesSinceLastEvolution`.
+- `concluirMerc` (function) — "Sim, fiz": fecha a missão de hoje e paga uma vez (idempotente).
+- `MERC_ORDENS` (const) — reexport: as Ordens (`filtrador`, `tecelao`, `rompente`).
+- `MercOrdem` (type) — reexport: id de Ordem.
+- `MercMissionState` (interface) — reexport: `GameState.mercMission` `{day, ordem, activityId, done}`.
+
 ### `src/utils/mercMissionSave.ts`
 **Dono de:** os tipos de `mercMission` e o `sanitizeMercMission` sem o catálogo de atividades, para a entrada (`GameStateContext`) não puxar o `mercMission.ts` inteiro. Espelho: `functions/api/_mercMission.js`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `MercOrdem` (type) — `filtrador | tecelao | rompente`. `MERC_ORDENS` (const) — as três. `MercMissionState` (interface) — `{day, ordem, activityId, done}`.
 
 ### `src/utils/elementosLote1.data.ts`
 **Dono de:** o lote 1 dos 50 elementos curados do class-system (30/10/2026). Dados puros `[número, slug, nome, elem1 dominante, elem2, elem3]`; sem arte própria, cai no rookie do elemento dominante.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `COMBINADOS_LOTE1_DATA` (const) — lote 1 dos elementos curados combinados (30/10/2026): linhas `[número, slug, nome, elemento 1 (dominante), 2, 3]`; dados puros.
+
 ### `src/utils/elementosLote2.data.ts`
 **Dono de:** o lote 2 dos 50 elementos curados, no mesmo formato do lote 1.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `COMBINADOS_LOTE2_DATA` (const) — linhas `[num, id, nome, …componentes]` dos elementos combinados do lote 2 (a partir de 229, ex.: `materia_escura`); sem arte própria cai no rookie da base dominante.
 
 ### `src/utils/elementosLote3.data.ts`
 **Dono de:** o lote 3 dos 50 elementos curados, no mesmo formato do lote 1.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `COMBINADOS_LOTE3_DATA` (const) — lote 3 de elementos combinados (números 246–261; lote 1 = 212–228, lote 2 = 229–245): tuplas `[número, id, nome, elem 1, elem 2, elem 3, elem 4]` (ex.: `avatar_elemental` = fogo+água+terra+ar). Sem arte própria ainda: `enemyRosterArt.ts` cai para o rookie da criatura base do elemento dominante.
+
 ### `src/utils/elementosLote4.data.ts`
 **Dono de:** o lote 4 dos elementos curados (nº 262-267: Clareira Sagrada, Alto-Forno, Bênção Feérica, Floresta Ancestral, Colosso Blindado, Corte Feérica) e `CURADOS_PROMOVIDOS_DATA` (Pestilência, Maldição, Cyber, nº 205-207). **Chamado por:** `elementosCurados.ts`, `enemyRoster.ts`, `enemyRosterArt.ts`, `spriteElement.ts`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `Lote4Row` (type) — linha de dados `[número, slug, nome do Soulmon, elemento 1 (dominante), elemento 2, elemento 3, (elemento 4)]`.
+- `COMBINADOS_LOTE4_DATA` (const) — lote 4 de elementos combinados (números 262–267: 3 trios e 3 quádruplos); dados puros, sem arte própria ainda.
 
 ### `src/utils/elementosLote5.data.ts`
 **Dono de:** o lote 5 dos elementos curados (nº 268-271, P5, 23/11/2026, REGISTRO §500): 4 trios, `[número, id, nome PROVISÓRIO do Soulmon, dominante, comp. 2, comp. 3]`: `fantasma` (morte, vida, tempo), `morto_vivo` (morte, vida, vileza), `sangue` (vida, vileza, água), `furia` (fogo, vigor, vileza). O 1º componente é o dominante (golpes, arte de reserva, vantagem). **Também dono de:** `FORMAS_LOTE5_DATA` (`[arte do rookie, nome do champion, nome do ultimate]`, os 8 nomes aprovados pelo dono em 23/11/2026, REGISTRO §510), lido por `buildFormasLote5` em `enemyRoster.ts` (champion e ultimate, kind `forma`, depois dos 4 rookies, no FIM de tudo). **Chamado por:** `elementosCurados.ts`, `enemyRoster.ts` (`buildLote5`, no FIM do roster para não deslocar o #N do Bestiário), `enemyRosterArt.ts`, `spriteElement.ts`. Espelhos do servidor: `_duel.js`, `_elementoBase.js`, `_essenceShop.js`, `_elementDex.js`. **Régua:** `elementosLote5.test.ts`.
@@ -5275,14 +6648,48 @@ Espelho do cliente de `functions/api/_recoveryShop.js` (24/11/2026, dono): `RECO
 **Sincronização 09/11/2026:** os curados passaram de 50 para 59 (os 50 dos lotes 1–3, os 6 do lote 4 de `elementosLote4.data.ts` — planta, industrial e fada — e os 3 trios promovidos 205–207: Pestilência, Maldição, Cyber; 05/11/2026, emenda ao §232). Os promovidos não geram roster (já existem). Nomes novos de cenário/elemento: `clareira`, `alto_forno`, `bencao_feerica`, `floresta_ancestral`, `colosso_blindado`, `corte_feerica`, `pestilencia`, `maldicao`, `cyber`.
 **Sincronização 23/11/2026 (P5, §500):** de 59 para 63, com os 4 trios do lote 5 (`fantasma`, `morto_vivo`, `sangue`, `furia`; ver `elementosLote5.data.ts`). `ELEMENT_DEX_MAX` 270 para 274 (cliente e servidor).
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `ElementoCurado` (interface) — `{num, id, componentes[]}` de um elemento curado.
+- `ELEMENTOS_CURADOS` (const) — os elementos curados: combinados dos lotes 1–4 (`COMBINADOS_LOTE*_DATA`) mais os trios promovidos (205–207); os promovidos não geram roster.
+- `CURATED_ELEMENT_IDS` (const) — ids dos 63 curados (205–207 e 212–271) e, por último, `neutro` (corvo).
+- `isCuratedElement` (const) — type guard: id curado (ou `neutro`).
+- `curatedComponents` (const) — componentes de um curado, ou `undefined`.
+- `CURATED_ELEMENT_NAMES` (const) — nomes próprios PT/EN por id (ex.: `geiser` Gêiser/Geyser, `vulcao` Vulcão/Volcano).
+- `curatedElementName` (function) — nome exibido no idioma; fallback do slug só para id fora da tabela (teste proíbe).
+
 ### `src/utils/libraryNew.ts`
 **Dono de:** o aviso de entrada nova na Biblioteca (01/11/2026): `GameState.libraryAck = {b,e,s}` (tamanhos de bestiary/defeatedElements/strayPlayersSeen na última abertura), o que é NEW (`libraryNewKeys`/`libraryNewCount`), a abertura que grava o visto (`ackLibrary`) e o texto exato do aviso. Save antigo nasce sem NEW retroativo. **Chamado por:** `App.tsx`, `LibraryPage.tsx`, `GameStateContext.tsx`. **Régua:** `libraryNew.test.ts`, `LibraryNewBadge.render.test.tsx`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `LibraryAck` (interface) — `{b, e, s}`: quantas entradas de bestiário, elementos e desgarrados o jogador já viu (para o selo NEW); espelho de forma em `functions/api/_libraryAck.js`.
+- `LibraryLists` (interface) — listas lidas do save: `bestiary`, `defeatedElements`, `strayPlayersSeen`.
+- `LIBRARY_ACK_MAX` (const) — 100000, teto de cada contador.
+- `libraryLengths(lists)` (function) — os tamanhos atuais das três listas como `LibraryAck`.
+- `sanitizeLibraryAck(raw, lists)` (function) — forma segura; ausente/lixo = tamanhos atuais (sem retroativo); contador maior que a lista é cortado no tamanho dela.
+- `LibraryNewKeys` (interface) — chaves novas por seção (`bestiary`, `elements`, `strays`: `Set`) mais `total`.
+- `LIBRARY_NEW_TEXT` (const) — texto exato do aviso "A new entry has been recorded to the library" (dono, 01/11/2026), igual para 1 ou várias, sem contagem.
+- `LIBRARY_NEW_BADGE` (const) — `'NEW'`.
 
 ### `src/utils/strayPlayers.ts`
 **Dono de:** o lado cliente dos desgarrados de JOGADORES (REGISTRO §213): forma do pool de `community?action=strays` e o registro do que a pessoa viu (`GameState.strayPlayersSeen`, só cresce). Nos encontros: `strayPlayerEncounter.ts`. **Chamado por:** `strayPlayerEncounter.ts`, `App.tsx`, `GameStateContext.tsx`. **Régua:** `strayPlayers.test.ts`.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `StrayPlayer` (interface) — jogador desgarrado: `{sid, stage, spriteUrl?, element?}`.
+- `StrayPlayerSeen` (interface) — `StrayPlayer` + `at` (AAAA-MM-DD em que foi visto).
+- `STRAY_SEEN_MAX` (const) — 200 no registro do save (o mais antigo fica; o novo além do teto não entra).
+- `sanitizeStrayPlayer(raw)` (function) — forma segura de um desgarrado (sid hex de 24, URL só de host permitido); `null` = descartado.
+- `sanitizeStrayPool(raw)` (function) — o pool do servidor, saneado e sem repetição.
+- `sanitizeStrayPlayersSeen(raw)` (function) — registro do save: forma + `at`, sem repetir `sid`, teto 200; lixo = lista vazia.
+- `recordStrayPlayerSeen(prev, s, day)` (function) — registra que a pessoa viu o desgarrado; idempotente (já visto ou teto = mesmo objeto), só acrescenta no fim.
+- `strayPlayerForTournament(pool, saveId, dayKey)` (function) — o desgarrado do dia no Torneio vazio, estável por conta e dia; pool vazio = nenhum.
+
 ### `src/utils/strayPlayerEncounter.ts`
 **Dono de:** o desgarrado de JOGADOR nos encontros (REGISTRO §213 emenda): chance determinística de 1/40 por chave de encontro (`strayPlayerForEncounter`), o pool da sessão (`loadStrayPool`), o hook `useStrayPlayerEncounters` (arte/rótulo por cima do inimigo) e o receptor do "visto" registrado pelo App. Nunca no Torneio. **Chamado por:** `DungeonGame.tsx`, `RogueFight.tsx`, `Match3Game.tsx`, `ArenaGame.tsx`, `App.tsx`. **Régua:** `strayPlayerEncounter.test.ts`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `STRAY_PLAYER_ENCOUNTER_CHANCE` (const) — 1/40 dos encontros elegíveis (com pool não vazio).
+- `resetStrayPoolForTests` (function) — só para teste: injeta ou zera o pool.
+- `setStrayPlayerSeenHandler` (function) — o App registra quem grava o "visto"; devolve o desregistro.
 
 ### `src/utils/hexsmith.ts`
 **Dono de:** as regras da Hexsmith (Forja). Cinco slots (`HEX_SLOTS`: coroa = família do especial, amuleto = elemento do especial, garra = elemento do básico, couraça = elemento de defesa, luvas = tipo do ataque básico, só visual); ids `slot:valor` (`parseHexItem`, `hexValuesOf`); custo `hexCost`/`HEX_COSTS` (poções do próprio elemento ou fragmentos + Bits GANHOS); `hexForgeRefusal`/`forgeHexItem`/`equipHexItem`/`unequipHexSlot` (posse só cresce, um por slot); `applyServerHexForge` (aplica no estado local a forja que o servidor confirmou, §216: a tela forja por `cloudSave.ts` › `cloudHexForge`, nunca localmente); `sanitizeHexsmith`; e a leitura para o combate: `hexOverrides`, `hexFamily`, `hexArenaElements` (base dominante), `hexIdentity` (visual). Espelho: `functions/api/_hexsmith.js` (`hexsmith.parity.test.js`). Desde 30/11/2026 há o 6º slot `especial` (visual do golpe especial, `HexOverrides.specialStrike`; `comGolpeEspecial` em `fighterIdentity.ts`).
@@ -5295,10 +6702,27 @@ Espelho do cliente de `functions/api/_recoveryShop.js` (24/11/2026, dono): `RECO
 - `function ingredienteRelevante(ing: IngredienteOrdenavel, relevantes: ReadonlySet<string>): boolean` — função. O ingrediente é prioritário? Só poção/fragmento COM elemento, e esse elemento está entre os relevantes.
 - `function ordenarPorRelevancia<T>(itens: readonly T[], relevante: (item: T) => boolean): T[]` — função. Partição estável: os itens para os quais 'relevante' é verdadeiro vêm primeiro; a ordem relativa de cada grupo não muda.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `HEX_CROWN_EFFECTS` (const) — coroas de efeito: hot, slow, silence. `HexCrownEffect` (type) — união. `isCrownEffect` (const) — guard.
+- `HEX_CROWN_VARIANTS` (const) — efeito -> família-base + efeito (hot=shield, slow/silence=defDebuff).
+- `HEX_CROWN_VALUES` (const) — todos os valores da Coroa: famílias, efeitos e famílias só de Coroa, ordem estável.
+- `hexCrownEquipped` (function) — há Coroa equipada e válida no save? (regra "Coroa equipada = companheiro descansa").
+
 ### `src/utils/hexsmithCopy.ts`
 **Dono de:** os textos EN/PT-BR da tela da Hexsmith (`components/hex/HexsmithSheet.tsx`): rótulos dos slots, código hex e motivos de recusa em tom de convite.
 **Exports:** `tx(par, isPt)` · `HEX_SLOT_COPY` (nome, porta, efeito e linha de cada slot) · `hexName(value, isPt)` (`HEX de X` / `X HEX`) · `HEX_FAMILY_COPY` · `HEX_STRIKE_COPY` · `hexRefusalText(r, isPt, el?)` (o motivo que desabilita "Forjar", em tom de convite: onde se consegue o que falta) · `HEX_UI` (rótulos da tela, incluindo as mensagens de forja offline/falha/sem saldo — "nada foi cobrado"). Regras e números vêm de `hexsmith.ts`; nada de literal de regra aqui.
 **Chamado por:** `src/components/hex/HexsmithSheet.tsx`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `HEX_CROWN_EFFECT_COPY` (const) — por efeito de Coroa (`hot`, `slow`, `silence`…): `{name, desc}` PT/EN honesto sobre o que faz e onde.
+- `HEX_CROWN_FAMILY_DESC` (const) — descrição PT/EN de cada família de Coroa (as 7 sorteáveis + as 3 novas).
+- `hexCrownValueDesc` (function) — o que a Coroa faz (efeito ou família); `undefined` para valor desconhecido (ex.: o original da ficha).
+- `hexCrownValueCopy` (function) — nome legível do valor de uma Coroa; `undefined` se desconhecido.
+- `HEX_STRIKE_LEGEND` (const) — legenda PT/EN do ataque das Luvas por `HexStrike` (alcance + acabamento).
+- `HEX_RENAME_COPY` (const) — textos de renomear na Hexsmith (11/11/2026): lápis = nome do Soulmon (`pet`), chama = nome do especial.
+- `potionHowTo` (function) — dica "como conseguir" a poção do elemento (essências de inimigos + Vesca; composto = 1 poção de cada base + essências), em PT/EN.
+- `hexCostHowTo` (function) — tooltip de como obter fragmentos (Masmorra, a cada profundidade nova) ou Bits.
+- `hexCostTipLabel` (function) — rótulo do tooltip ("Como conseguir fragmentos/Bits").
 
 ### `src/utils/soulProfile/ficha/especialNome.ts`
 **Dono de:** aplicar o nome do especial escolhido pelo jogador POR CIMA da ficha, em leitura (REGISTRO §222): o cache `soulmonSkills` do save não é reescrito; sem nome, devolve a própria ficha.
@@ -5346,6 +6770,28 @@ Dono da regra do elemento combinado por estágio (§232): tabela de chances, sor
 - `const PROMPT_ROOT_EXTRA: Readonly<Record<string, string>> =` — constante. Extra SÓ do Rookie (root) de um elemento (dono, 23/11/2026): o Hemolisk (sangue) nasce como um Tarrasque bebê.
 - `const ehElementoDeTempo = (id: string): boolean => id !== 'fantasma' && (essenceComposition(id) ?? []).includes('tempo');` — função. O FANTASMA (morte+vida+tempo) leva 'tempo' só como componente: não é elemento de tempo para o motivo de ampulheta/relógio (dono, 23/11/2026, REGISTRO §507).
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `motivoTempoDoElemento(id)` (function) — motivo de tempo (ampulheta/relógio) do elemento: pela marca explícita, senão pelos componentes (areia/ruína/decadência → ampulheta; mecânico/velocidade → relógio); misto, neutro ou `tempo` puro → `undefined`.
+- `PALAVRA_CHAVE_BASE` (const) — palavras-chave por elemento base; todo componente de um combinado precisa de uma nas pistas do prompt (terra tem 3 formas).
+- `pistaTerraDe(id)` (function) — escolhe, pelo hash do id, uma das 3 formas da terra.
+- `nomeiaBase(texto, base)` (function) — o descritor em minúsculas nomeia o componente `base` por alguma palavra-chave.
+- `TETO_PISTAS` (const) — 260 caracteres para forma+paleta no prompt de sprite.
+- `pistasVisuaisDoElemento(id)` (function) — pistas visuais (forma+paleta) derivadas dos prompts dos assets; combinados completam uma pista por componente; `undefined` sem prompt-fonte.
+- `CHANCES_POR_ESTAGIO` (const) — % de 1, 2, 3 e 4 componentes por estágio (tabela aprovada pelo dono; rookie = 95/5/0/0).
+- `sorteDaChave(chave)` (function) — sorte 0..1 determinística (mulberry32 do hash de `chave|complexidade`).
+- `componentesPorSorte(u, stage)` (function) — nº de componentes (1–4) que a sorte dá no estágio; `u` maior = mais complexo.
+- `escolherElemento(base, k, u, afinidades?)` (function) — elemento de `k` componentes mais perto da leitura contendo `base`; desempate estável pela sorte; sem candidato desce um k; devolve `{id, k}`.
+- `registrarElementoDoEstagio(atual, ...)` (function) — grava o elemento do estágio na jornada; IMUTÁVEL e idempotente (estágio já gravado devolve a mesma referência).
+- `ChromaKey` (type) — `'green' | 'magenta' | 'blue'`.
+- `chromaDoPrompt(prompt)` (function) — cor de chroma que o prompt pede (#0000FF → blue, #FF00FF → magenta, senão green).
+- `escolherChroma(prompt)` (function) — chroma seguro: a cor que não domina o prompt (a recorte lê a cor do próprio prompt em `_chroma.js`).
+- `semChromaSeguro(prompt)` (function) — true se o círculo cromático está cheio (nenhuma chave a ≥30° das cores); listar para o dono.
+- `aplicarChroma(prompt, key)` (function) — troca o pedido de fundo do prompt para a cor dada.
+- `stagesComElemento(stages, jornada)` (function) — injeta nos prompts de estágio o tema (poção/combinado), as pistas visuais do elemento e o fundo chroma coerente; só gerações futuras.
+- `pocoesDoEstado(s)` (function) — a poção que entra no prompt por estágio (a ativa vale para a forma atual); sem ela, `undefined`.
+- `elementoParaGerar(novoDominante, jornada, baseAtual)` (function) — elemento base do "Gerar personagem": com leitura nova do Oráculo usa o dominante novo (a jornada é da criatura antiga); sem leitura nova nada muda.
+- `formasDasPocoes(s)` (function) — de qual forma é a poção de `pocoesDoEstado`: a forma atual.
+
 ### `src/utils/elementoDescritoresStore.ts`
 
 Ponteiro minúsculo da tabela de descritores de elemento (`elementoDescritores.data.ts`, ~50 KB) e do `_chromaHue.js`, que vivem atrás de `import()` fora do chunk de entrada (REGISTRO §497). `carregarDescritoresElemento()` (idempotente) é disparada no boot pelo `App`; a geração de sprite só liga com a tabela carregada. Nos testes o `setupFiles` (`vitest.setup.descritores.ts`) já a registra. **Régua:** `elementoCombinado.test.ts`, `elementoDescritores.test.ts`.
@@ -5361,14 +6807,50 @@ Ponteiro minúsculo da tabela de descritores de elemento (`elementoDescritores.d
 
 Forma leve do registro `GameState.elementoJornada`, lida por `petElementOf`. Espelho: `functions/api/_elementoJornada.js`.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `ElementoDoEstagio` (interface) — elemento do Soulmon num estágio: `id` (base, par ou curado) e `base` (a base nº 1, que decide a vantagem elemental).
+- `ElementoJornada` (interface) — registro no save: `v: 1`, `u` (a sorte do Soulmon em [0,1), fixa) e `estagios` (por estágio da ficha, `ElementoDoEstagio`).
+- `sanitizeElementoJornada` (function) — higieniza o que vem de disco/nuvem; fora da forma = `undefined`.
+- `elementoDoEstagioAtual` (function) — registro do estágio atual (pelo `getStageLevel`), se a regra já vale para ele; senão `undefined`.
+
 ### `src/utils/restaurant.ts`
 **Dono de:** a regra do Restaurante do Mercado (05/11/2026, `docs/RESTAURANTE.md`) — `DISHES` (12 pratos), `chefsOn`/`menuOn`/`playerWeekday` (seg/qua/sex Snapjaw, ter/qui/sáb Caldo, domingo os dois), `cookRefusal`/`applyCook` (debita comidas, extra e Bits, enche a fome por `eat`, energia por `setEnergy` ou buff de 24 h), `DISHES_PER_DAY`. Régua: `restaurant.test.ts`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `dishesToday` (function) — pratos já cozinhados hoje (dia do jogador); 0 se o registro é de outro dia.
+- `CookState` (interface) — fatia do save que o cozinhar lê/escreve: fome, `foodInventory`, `gamePoints`, `bitsOrigin`, `essences`/`essenceSpent`, `buildingQuests` etc.
+- `CookRefusal` (type) — motivo de recusa: `unknown` | `not-today` | `daily-cap` | `no-food` | `no-extra` | `no-bits`.
+- `extraOwned` (function) — quanto o jogador tem do extra do prato (essência em `essences`, material em `buildingQuests.materials`).
+- `applyFeiraDish` (function) — prato PRONTO da Feira de verdade: paga o preço da oferta (Bits pagos primeiro) e põe `dish:<id>` em Files (não serve na hora); sem chef do dia nem teto de pratos; recusa `unknown`/`no-bits`.
+- `dishById` (function) — reexport de `restaurantMenu`: busca o prato do cardápio pelo id.
+- `isCombatEffect` (function) — reexport: true se o efeito do prato é `atk`/`def`/`spd`.
+- `ENERGY_DISH_PRICE_MULT` (const) — reexport: multiplicador de preço do prato de energia (1,5).
+- `ChefId` (type) — reexport: `'snapjaw' | 'caldo'`.
+- `Dish` (interface) — reexport: prato do cardápio (chef, efeito, preço, extras).
+- `DishEffect` (type) — reexport: efeito do prato, `energy` ou buff (`atk`/`def`/`spd`/`regen`) com valor.
+- `DishExtra` (type) — reexport: ingrediente extra, essência (`id`, `qty`) ou material.
+- `MEAL_BUFF_HOURS` (const) — reexport de `restaurantState`: duração do buff de prato, 24 h.
+- `MEAL_BUFF_VALUE_CAP` (const) — reexport: teto de valor por tipo de buff (atk/def/spd 3, regen 41).
+- `activeMealBuff` (function) — reexport: o buff de prato ATIVO em `now`, ou `undefined`.
+- `mealAttrBonus` (function) — reexport: canal de combate do prato em fração (3 = 0,03), entra pelo `combinedAttrBonus`; regen não entra.
+- `sanitizeRestaurant` (function) — reexport: higieniza `GameState.restaurant` (valor do buff limitado ao cardápio); lixo vira `undefined`.
+- `MealBuff` (interface) — reexport: buff ativo `{dish, kind, value, from, until}`.
+- `MealBuffKind` (type) — reexport: `'atk' | 'def' | 'spd' | 'regen'`.
+- `RestaurantState` (interface) — reexport: `GameState.restaurant` (buff ativo, dia e contagem de pratos).
 
 ### `src/utils/restaurantState.ts`
 **Dono de:** o estado leve do Restaurante no save (`RestaurantState`, `sanitizeRestaurant`, `MEAL_BUFF_VALUE_CAP`, `activeMealBuff`, `mealAttrBonus` — o buff de combate entra pelo `combinedAttrBonus`). Lido pelo `GameStateContext` e pelo `useTalentBonus`.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `MEAL_BUFF_HOURS` (const) — duração de todo buff de prato: 24 h.
+- `MEAL_BUFF_MS` (const) — a mesma duração em ms.
+- `MealBuffKind` (type) — `'atk' | 'def' | 'spd' | 'regen'`.
+
 ### `src/utils/restaurantCopy.ts`
 **Dono de:** os textos do Restaurante (EN + PT): `CHEF_VOICE`, `SUNDAY_LINE`, `effectText`, `refusalText`, `COMBAT_NOTE`. Só texto.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `restaurantNpcVoice` (function) — nome e fala do NPC do Restaurante: um chef (o do dia) ou os dois do domingo lado a lado; PT/EN; sem chefs cai em `snapjaw`.
 
 ### `src/utils/mensageiro.ts`
 
@@ -5381,6 +6863,29 @@ Crédito idempotente das cartas do Mensageiro no save (`mailClaimed`), separaç�
 - `const hasPendingReward = (m: MailItem): boolean => (m.bits > 0 || m.emblems > 0 || (m.sparks ?? 0) > 0 || (m.credits ?? 0) > 0 ||…` — função. Tem item a resgatar.
 - `function rewardText(r: { bits: number; emblems: number; sparks?: number; credits?: number; item?: string; items?: readonly string…` — função. Ex.: "6 de Honra e 10 Bits".
 - `function sumGrants(list: readonly { bits: number; emblems: number; sparks?: number; credits?: number; item?: string; avatarFrame?…` — função. O total do pop-up do "Resgatar tudo".
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `sanitizeMailClaimed` (function) — higieniza `mailClaimed` do save: strings 1..80 chars, únicas, últimos `CLAIMED_MAX`; lixo vira `undefined`.
+- `applyMail` (function) — credita a carta (item/bits/honra/etc.) no save; idempotente por `mid` (carta já creditada devolve a MESMA referência).
+- `isFriendInvite` (function) — carta `friend-invite` com `fromPid` (convite de amizade respondível).
+- `isUnread` (function) — carta nova = não lida e não resgatada.
+- `hasNewMail` (function) — algum `isUnread` na lista (bolinha vermelha da Home).
+- `sortMail` (function) — ordena mais nova primeiro (`at` decrescente), sem mutar.
+- `mailTitle` (function) — título PT/EN da carta; cai em "Carta do Papus"/"Letter from Papus".
+- `mailBody` (function) — corpo PT/EN da carta.
+- `unclaimedInSave` (function) — cartas já entregues pelo servidor (`claimedAt`) que o save ainda não registrou (app fechou entre resgate e crédito); recreditar é seguro.
+- `applyGrants` (function) — aplica no save o que o servidor entregou (`MailGrant[]`), via `applyMail`; idempotente por `mid`.
+- `markClaimed` (function) — reflete o resgate na lista local: `read: true` e `claimedAt`.
+- `isInviteLetter` (function) — carta de convite (amizade, clã, ou clã antigo com `mid` `ginv:`); espelho do servidor (§389).
+- `deletableRead` (function) — o que "Excluir todas lidas" apaga: lidas, sem item pendente e que não são convite.
+- `parseAnnounced` (function) — lê a lista CSV de `mid` já anunciados (últimos 50).
+- `serializeAnnounced` (function) — serializa `mid`s únicos (últimos 50) em CSV.
+- `toAnnounce` (function) — cartas novas que o Papus ainda não anunciou neste aparelho.
+- `MESSENGER_INTRO_ID` (const) — `'npc.mensageiro'`: id do "visto" do pop-up do Papus em `buildingIntrosSeen` (§390).
+- `messengerIntroSeen` (function) — o pop-up já foi visto nesta conta? Marca no save, anúncio local ou carta já lida/resgatada contam como visto; o erro seguro é NÃO abrir.
+- `markMessengerIntroSeen` (function) — grava o "visto" no array; idempotente (já visto devolve a MESMA referência).
+- `mailPopupToShow` (function) — cartas que o pop-up anuncia AGORA: só na 1ª vez da conta; depois nenhuma (só a bolinha).
+- `announceLine` (function) — fala curta do Papus (1 carta ou N) PT/EN.
 
 ### `src/utils/focusJourney.ts`
 
@@ -5401,6 +6906,25 @@ Regra pura da jornada do foco: baús pela seed, relógio sem pausas, loot por ch
 - `function chestLoot(seed: number, chest: JourneyChest, keys: readonly string[], env: FocusEnvironmentId, elems = ENV_ELEMENTS[env]…` — função. O que um baú dá. Especial sem a chave dá o comum (D-2).
 - `function capLoot(ledger: JourneyLedger, claimId: string, items: readonly JourneyItem[], /** Essência que ESTA jornada já recebeu.…` — função. Aplica os tetos do dia: corta o que passa e devolve o que entrou + o razão novo.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `JOURNEY_KEYS` (const) — as 6 chaves da jornada, uma por técnica de preparo: bancada, relampago, quadrantes, brejo, elo, pena. `JourneyKeyId` (type) — união delas.
+- `KEY_OF_STEP` (const) — mapa chave -> passo antigo de `focoSessao` (preparar, dois-minutos, eisenhower, sapo, se-entao, esvaziar). `isJourneyKey` (const) — type guard de chave válida.
+- `JOURNEY_MODES` (const) — modos: p25 = 25 min/6 baús, p50 = 50 min/10 baús. `JourneyMode` (type) — `'p25' | 'p50'`.
+- `SPECIAL_CHANCE` (const) — 0,4, chance de baú especial no sorteio.
+- `JOURNEY_COMPLETIONS_REWARDED` (const) — 4 focos por dia com prêmio completo. `JOURNEY_EXTRA_COMPLETIONS` (const) — 3 focos extras depois disso, que ainda dão 1 item simples (§302).
+- `JOURNEY_MAX_PAUSES` (const) — 3 pausas por foco. `JOURNEY_MAX_PAUSED_MS` (const) — 30 min de pausa contabilizada; além disso o tempo volta a contar.
+- `JOURNEY_FOODS` (const) — 8 comidas na ordem fixa igual à do servidor (`_focusJourney.js`); a ordem alimenta o sorteio.
+- `mulberry` (function) — PRNG determinístico mulberry32 a partir de uma semente.
+- `journeyChests` (function) — baús da jornada: posição `at` (0..1) e tipo, só pela seed e modo.
+- `JourneyClock` (interface) — relógio: `startAt`, `pausedMs`, `pausedAt|null`, `mode`.
+- `focusElapsed` (function) — tempo de foco decorrido sem as pausas (pausa limitada a `JOURNEY_MAX_PAUSED_MS`).
+- `focusEndAt` (function) — instante em que o foco acaba; `null` em pausa. Dono do aviso de descanso.
+- `journeyProgress` (function) — progresso 0..1 do foco.
+- `completionLoot` (function) — prêmio da n-ésima conclusão do dia: a 1ª dá baú comum (a chave da masmorra é de fora); até a 4ª, prêmio completo; depois, item simples.
+- `emptyLedger` (const) — razão do dia zerada (`items`, `ess`, `done`, `claims`).
+- `JourneyGrants` (type) — itens que o servidor já pagou no dia, por recibo.
+- `TrailPoint` (interface) — ponto `{x, y}` da trilha. `trailSpine` (function) — espinha da trilha (x 0..1, y em blocos) determinística pela seed. `trailAt` (function) — ponto na fração `f` do comprimento, por interpolação linear.
+
 ### `src/utils/focusBoard.ts` · `src/utils/focusJourneyApi.ts`
 **Sincronização 09/11/2026:** cliente de `/api/focus-journey` (§247; o servidor é o relógio e o caixa). Tipos `ActiveJourney` (`sid`, `seed`, `mode`, `env`, `keys`, `day`, `startAt`, `pausedMs`, `pausedAt`, `pauses`) e `JourneyResponse` (`active`, `ledger`, `grants`, `previous` = recibos do dia anterior no GET, `dungeonKeyDay`, `now`, `error`); `journeyState(saveId, day)`, `journeyStart(saveId, { mode, env, keys, day })`, `journeyAction(saveId, 'pause' | 'resume' | 'claim' | 'end')`. Chamado por `components/play/FocusBoard.tsx` e `components/play/JourneyScreen.tsx`.
 
@@ -5412,9 +6936,17 @@ O quadro da Oficina: critério de cada chave (`keyEarned`), chaves da sessão no
 - `interface JourneyCredited extends JourneyCreditedDay { older?: JourneyCreditedDay }` — tipo. O dia mais novo já creditado e o anterior a ele: um recibo de ontem que chega depois do de hoje ainda é reconhecido.
 - `function sanitizeJourneyCredited(raw: unknown): JourneyCredited | undefined` — função. Lixo → 'undefined'.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `loadBoardKeys()` (function) — chaves da sessão em preparo lidas do localStorage (`FOCO_JOURNEY_KEYS`; só do aparelho — ao começar a verdade passa a ser o servidor); lixo vira lista vazia.
+- `saveBoardKeys(keys)` (function) — grava as chaves em preparo no localStorage (`silent`, sem aviso de falha).
+- `JourneyCreditState` (interface) — recorte do save que o crédito da jornada lê/escreve: `essences?`, `foodInventory`, `buildingQuests?`, `journeyCredited?`, `dungeonKeyDay?`.
+
 ### `src/utils/treinoTickets.ts` (10/11/2026 — REGISTRO §280)
 
 Tickets do Treino (aba Sparring do Torneio): 20 partidas COM Honra grátis por dia do jogador (`TREINO_TICKET_MATCHES`) e ticket extra de 30 Bits (`TREINO_EXTRA_TICKET_BITS`) = +20 sem Honra, máx. 3/dia (`TREINO_EXTRA_TICKETS_MAX`). O contador mora no servidor; aqui ficam as constantes espelhadas, `sanitizeTreinoTickets`, `treinoBuyRefusal` (`max-extras`/`no-bits`) e `chargeTreinoTicket` (cobra do saldo, o pago primeiro, reconfere sobre o `prev`). Chamado por `App.tsx` e `TournamentPage`. Régua: `treinoTickets.test.ts` e `community.treino.tickets.test.js`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `TreinoBuyRefusal` (type) — `'max-extras' | 'no-bits'`.
 
 ### `src/utils/funTickets.ts` (09/11/2026 — REGISTRO §270)
 
@@ -5423,29 +6955,73 @@ Tickets dos minijogos do Salão (substituem a sessão de `funSession.ts`). Funç
 - `const FUN_TICKETS_ATIVAS = false;` — constante. S46 (dono, 06/12/2026): cada rodada de minijogo gasta 1 ENERGIA direto e o sistema de tickets fica OCULTO (não apagado).
 - `const FUN_ROUND_ENERGY_COST = 1;` — constante. Custo em energia de UMA rodada no modo energia.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `FUN_TICKET_COST` (const) — 1: energia por compra de lote.
+- `FUN_TICKET_BATCH` (const) — 3: tickets por lote comprado.
+- `FUN_TICKET_PER_ROUND` (const) — 1: tickets gastos por partida (o "x1" do botão).
+- `FUN_TICKET_MAX` (const) — 5: teto de tickets vivos.
+- `FUN_TICKET_BUY_AT_MOST` (const) — 2 (`MAX − BATCH`): só compra com no máximo 2 tickets.
+- `FUN_TICKET_TTL_MS` (const) — 24 h: validade de um lote.
+- `FUN_TICKET_MAX_BATCHES` (const) — 4: lotes guardados no save (folga para lixo).
+- `TicketBatch` (interface) — lote: `{at, left}` (instante da compra em ms e tickets restantes).
+- `FunTicketState` (interface) — estado que o módulo lê: `HungerState` + `funTickets?`.
+- `liveBatches` (function) — lotes ainda válidos agora (dentro do TTL; relógio anterior à compra não vale).
+- `TicketBuyRefusal` (type) — `'has-tickets' | 'no-energy'`.
+- `ticketBuyRefusal` (function) — recusa de compra: `has-tickets` se já há mais que 2 vivos; `no-energy` se a energia (já acertada) não cobre `FUN_TICKET_COST`; senão `undefined`.
+- `FunTicketStatus` (interface) — leitura para a tela: `count`, `msLeft` até o lote que vence primeiro etc.
+- `formatHms` (function) — "H:MM:SS"/"M:SS" de ms, arredondando segundos para cima.
+
 ### `src/utils/modalLayer.ts` (09/11/2026)
 
 Modal sempre acima do voltar da página. `syncModalFlag` liga/desliga `body[data-modal-open]` conforme exista `aria-modal`/`role=dialog` visível no DOM; `watchModalLayer` (montado no `App`) observa o DOM com um `MutationObserver` e chama o sync por frame. O CSS (`index.css`) esmaece e desativa os `.sm2-area-back` da PÁGINA enquanto o flag existe; o voltar dentro do próprio modal fica de fora. `Z_ABOVE_BACK` (60) é o piso de z-index dos overlays (o voltar é 45). Régua: `modalLayer.test.ts`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `MODAL_SELECTOR` (const) — `[aria-modal="true"], [role="dialog"], [role="alertdialog"]`; o observador único liga `body[data-modal-open]` ao achar um.
 
 ### `src/utils/usageTime.ts` (09/11/2026 — docs/PLANO-METRICAS.md)
 
 Tempo de uso por tela/feature/minigame, agregado e sem ID por pessoa: `setActive(kind, name)` acumula segundos do dia no aparelho (pausa em segundo plano), `flushUsageDays` manda um `time_spent` por par com a FAIXA do total quando o dia fecha, `trackMinigame` emite `minigame_start`/`minigame_end`, `installUsageTime` liga a pausa e a sessão (`session_end`). Opt-out apaga o acumulado (`K_USAGE`). Registros de nomes espelhados em `functions/api/_usageRegistry.js`.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `TimeKind` (type) — `screen | feature | minigame`. `TIME_KINDS` (const) — as três, na ordem do registro.
+- `TIME_SCREENS`, `TIME_FEATURES`, `TIME_MINIGAMES` (const) — nomes fechados rastreados (telas `home`, `map`, `area:*`, `page:*`; recursos `mercado.itens` etc.; 11 minijogos). `TIME_REGISTRY` (const) — as três listas indexadas por tipo.
+- `TIME_BAND_EDGES` (const) — 11 limites em segundos (5 ... 2400) das 12 faixas. `TIME_BAND_MID` (const) — ponto médio de cada faixa.
+- `timeBand` (function) — faixa 0..11 de um total em segundos. `timeItemIndex` (function) — índice de (tipo, nome) no registro, ou -1.
+- `clearUsageTime` (function) — apaga tudo (opt-out). `noteMinigameOutcome` (function) — a tela de resultado marca vitória/derrota (0|1); sem partida rastreada, não faz nada. `resetUsageTimeForTest` (function) — só para teste.
+
 ### `src/utils/appUpdate.ts`
 
 Decisao pura do modal de atualizacao (11/11/2026): `decideUpdate(installed, cfg)` -> `'block'` (< minVersionCode) | `'suggest'` (< recommendedVersionCode) | `'none'`; `parseAppConfig`, `parseInstalledBuild`. Dado ausente/invalido = `'none'` (fail-open). Regua: `appUpdate.test.ts`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `AppVersionConfig` (interface) — `{minVersionCode, recommendedVersionCode}` vindo do servidor.
+- `UpdateDecision` (type) — `'block' | 'suggest' | 'none'` (instalada < mínima bloqueia; < recomendada sugere; dado ausente/inválido = `none`, fail-open).
 
 ### `src/utils/playReview.ts`
 
 Pedido de avaliacao na Play a cada evolucao (09/11/2026): `parsePlayReview`, `shouldAskReview` (so evolucao para cima, nunca depois de aceitar), `markAsked`, `markAccepted`, `storeUrl`. Estado em `STORAGE_KEYS.PLAY_REVIEW`.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `PlayReviewState` (interface) — `{accepted?: true, lastAskedAt?}`, só no aparelho. `PLAY_PACKAGE` (const) — `'com.soulmon'`. `REVIEW_MIN_VISIBLE_MS` (const) 800 — abaixo disso a tela do Google não apareceu e cai no link da loja.
+
 ### `src/utils/glitchtamaTeste.ts`
 
 EXCECAO DE TESTE temporaria (10/11/2026): flag `GLITCHTAMA_TESTE_ON`; o Desfeito vende 1 por 1 Bit (3 compras/dia, `glitchtamaBuy` no save). Funcoes: `buyGlitchtama`, `glitchtamaBuyRefusal`, `glitchtamaBuysLeft`, `sanitizeGlitchtamaBuy`.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `GLITCHTAMA_TESTE_PRECO_BITS` (const) — preço do Glitchtama de teste: 1 Bit.
+- `GLITCHTAMA_TESTE_COMPRAS_POR_DIA` (const) — 3 compras por dia do jogador.
+- `GlitchtamaBuyState` (interface) — fatia do save da compra: `gamePoints`, `foodInventory`, `glitchtamaBuy`, `playerDayTz` + origem dos Bits.
+- `GlitchtamaBuyRefusal` (type) — `'off' | 'bits' | 'daily-cap'`.
+- `glitchtamaBoughtToday` (function) — compras de hoje (dia do jogador); outro dia = 0.
+
 ### `src/utils/glitchtamaBuff.ts` (10/11/2026 — REGISTRO §276)
 
 Buff semanal do 🌀 Glitchtama, funções PURAS: janela de 7 dias a partir de `glitchtamaUsadoEm` (`glitchtamaBuffAtivo`, `glitchtamaExpiraEm`, `glitchtamaDiasRestantes`; relógio que volta continua dentro da janela), saneamento do save (`sanitizeGlitchtamaUsadoEm`, `sanitizeGlitchtamaCarry`) e `aplicarBuffGlitchtama` (+10% sobre o ganho, fração no carry). Usado por `specialItemUse.ts` (recusa `weekly-cap`), `dailyReset.ts` (único ponto onde o +10% entra), `GameStateContext.tsx` (hidratação) e `App.tsx`/`EvolutionPath.tsx` (UI). Espelho no servidor: `functions/api/_glitchtama.js`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `GLITCHTAMA_JANELA_MS` (const) — janela/cooldown do buff: 7 dias em ms.
+- `GLITCHTAMA_BUFF_PCT` (const) — +10% na progressão durante a janela.
 
 ### `src/utils/materialGuide.ts` (10/11/2026 — REGISTRO §272)
 
@@ -5453,9 +7029,17 @@ O guia da aba Materiais da Mochila: para cada material de prédio, ONDE consegui
 
 **Atualização 12/11/2026 (REGISTRO §308):** formato ENXUTO — `sources` é só a lista de lugares ("Encontrado em Caderno, Expedições do Foco" / "Found at …") e `uses` só os lugares de uso via `usePlacesOfMaterial` ("Usar em Soulsmith, Restaurante" / "Use …"); a Mochila põe os rótulos em negrito. As Essências saíram de `EXTRA_MATERIALS` (e `Mochila` não recebe mais `extras.essences`): moram só no Laboratório › Arquivo (`EssencesSection`).
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `ExtraMaterialId` (type) — `'soulsmith-fragment' | 'boss-shard'`. `ExtraMaterialDef` (interface) — id, ícone e nomes PT/EN do recurso extra.
+- `MaterialGuide` (interface) — `sources` ("Found at"), `uses` e flag de sem uso. `expeditionsOf` (function) — expedições do Foco que dão o material. `usesOfMaterial` (function) — peças do Soulsmith (principal/apoio) e pratos que usam o material.
+- `guideOfMaterial` (function) — guia de um material de prédio (fontes, usos, frase da missão). `guideOfExtra` (function) — guia dos recursos extras. `buildingOfMaterial` (const) — prédio dono do material (tabela `MATERIAL_BUILDING`).
+
 ### `src/utils/formaEquip.ts` (10/11/2026)
 
 Redutores puros do modal de formas, usados pelo `App` e pelo teste de tela: `equiparFormaAltEstado` (equipar uma forma do estágio; a escolha explícita do jogador vale sempre) e `trocarFormaEstado` (troca lateral + elemento equipado da forma de destino numa transição só, via `trocarFormaCompleta`). Régua: `EvolutionPath.equiparForma.render.test.tsx`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `EstadoDeForma` (type) — estado que o equipar forma lê/escreve: `FormaState` + `formasAlt`, `formaAltEquipada`, `spriteLibrary`, `unlockedEvolutions`.
 
 ### `src/utils/elementoTextos.data.ts` (23/11/2026, P5)
 **Dono de:** os textos dos 20 elementos BASE no modal do dex (descrição do elemento + parágrafo conceitual), em PT e EN, aprovados pelo dono em 23/11/2026 (`docs/TEXTOS-ELEMENTOS-ARCANOS-FINAL.md`). `TEXTOS_ELEMENTO_BASE` (id → `{pt, en}`) e `textoDoElementoBase(id, isPt)`. O arcano de cada texto é metadado só do doc e não aparece no app. Combinados, curados, neutro e os 4 do lote 5 não têm texto próprio (`undefined`). Só `ElementDex` importa (fora da entrada). Régua: `src/components/ElementDex.textos.render.test.tsx`.
@@ -5464,9 +7048,22 @@ Redutores puros do modal de formas, usados pelo `App` e pelo teste de tela: `equ
 
 Tabela GERADA de descritores visuais por elemento (`forma` + `paleta`, em inglês), derivada dos prompts-fonte dos assets: os 20 elementos base de `docs/ASSETS-A-GERAR.md` (motivo da moldura + paleta) e combinados do `registro.jsonl` (FX por elemento). Elemento sem prompt-fonte não está na tabela (o prompt leva só o nome). Lida por `pistasVisuaisDoElemento` (`elementoCombinado.ts`); o verde é permitido e o fundo chroma troca para magenta (`escolherChroma`). Régua: `elementoDescritores.test.ts`.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `DescritorElemento` (interface) — `{forma?, paleta?}` em inglês. `DESCRITORES_ELEMENTO` (const) — descritor visual por elemento (~70% próprio, ~30% componentes); editado à mão.
+
 ### `src/utils/feiraLoja.ts`
 **Dono de:** o lado CLIENTE da Feira de verdade: tipos, `sanitizeFeiraLoja`, `feiraLojaAbre`, `feiraLojaShownKey`, compra local ao preço da oferta (`applyFeiraLojaBuy`) e entrega da Hexsmith (`applyServerFeiraHex`).
 **Chamado por:** `utils/community.ts`, `App.tsx`, `components/guild/FeiraLojaSheet.tsx`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `FEIRA_LOJA_VENDORS` (const) — os 8 vendedores sorteados hoje: mercado, colheita, aranha, hexsmith, morcego, salamandra, vitra, serpente.
+- `FeiraLojaVendor` (type) — id de vendedor.
+- `FEIRA_LOJA_VENDOR_NAMES` (const) — nome e fala PT/EN de cada vendedor.
+- `FeiraLojaKind` (type) — `chip | furniture | bg | hex | material | potion | dish`.
+- `FeiraLojaType` (type) — `shop | hex | material | potion | dish` (quem cobra: `shop` o cliente, `hex` o servidor).
+- `FeiraLojaItem` (interface) — oferta `{id, type, kind, price (final), was, pct (10..50), bought}`.
+- `feiraLojaRef` (function) — id sem o prefixo de tipo (`material:ore` → `ore`).
+- `shopItemOnOffer` (function) — o item de `shop.ts` com o preço da oferta e moeda Bits; `null` se a oferta não é `shop` ou não existe.
 
 ### `src/utils/hexsmithRename.ts` (11/11/2026, §287)
 
@@ -5476,6 +7073,9 @@ Tabela GERADA de descritores visuais por elemento (`forma` + `paleta`, em inglê
 - `const petRenameDiamonds = (state: RenameState): number => ((state.hexPetRenames ?? 0) > 0 ? HEX_PET_RENAME_DIAMONDS : 0);` — função. D-95: quantos Diamantes a PRÓXIMA troca do nome do Soulmon custa (0 = a 1ª, grátis).
 - `type HexRenameRefusal = 'empty' | 'invalid' | 'same' | 'bits' | 'diamonds';` — tipo; sem comentário no fonte (assinatura acima; ler o corpo).
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `HexRenameKind` (type) — o que se renomeia no Hexsmith: `'pet' | 'especial'`.
+
 ### `src/utils/focusJourneyCamera.ts` · `src/utils/focusSession.ts` · `src/utils/materialIcons.ts` · `src/utils/journeyItemInfo.ts` (12/11/2026 — REGISTRO §300)
 
 `journeyCamera({ petY, blocks, screenW, screenH, clockBottom, margin?, lookahead? })` devolve o `vbTop` do SVG da jornada: segue o bicho e garante o topo do sprite abaixo do card do relógio (`petTopPx` mede; `JOURNEY_TOP_PAD` é o teto extra). `focusSession.ts`: `FocusSessionState { taskId, taskName, collected, cycles }`, `loadFocusSession`/`saveFocusSession` (`soulmon-foco-session`, aparelho). `materialIconSrc(id)` resolve os slots `src/assets/soulmon/icons/materiais/<id>.(webp|png)`; `journeyItemInfo`, `mergeItems`, `totalQty` descrevem e somam itens. **Régua:** `focusJourneyCamera.test.ts`, `journeyItemInfo.test.ts`.
@@ -5483,30 +7083,73 @@ Tabela GERADA de descritores visuais por elemento (`forma` + `paleta`, em inglê
 - `const journeyItemsOf = (grants: JourneyGrants, sid: string, menos: ReadonlySet<string>): JourneyItem[] =>` — função. O que os recibos de uma jornada pagaram, fora os de 'menos'.
 - `function collectGrants(s: FocusSessionState, grants: JourneyGrants, sid?: string): FocusSessionState` — função. Liga a jornada 'sid' à sessão e soma em 'collected' os recibos dela ainda não somados.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `JOURNEY_BLOCK_H` (const) — 200 unidades do SVG por bloco do mapa.
+- `JOURNEY_VIEW_BLOCKS` (const) — 1,2 blocos visíveis (altura visível = 1,2 × 200).
+- `JOURNEY_SPRITE` (const) — 22 unidades: altura do sprite do Soulmon (a mesma do `<image>`).
+- `JOURNEY_CLOCK_MARGIN` (const) — 24 px de folga entre a base do card do relógio e o topo do sprite.
+- `JOURNEY_LOOKAHEAD` (const) — 0,3 bloco que a câmera olha adiante do bicho ao proteger o card.
+- `JourneyCameraInput` (interface) — entrada da câmera: `petY` (0..blocks), `blocks`, `screenW`, `screenH`, `clockBottom` (px), `margin?`, `lookahead?`.
+- `journeyScale(screenW, screenH)` (function) — escala SVG→px do `xMidYMid slice` (a MAIOR entre largura e altura) e o corte `cropTop` centralizado.
+
 ### `src/utils/focusRest.ts` · `src/utils/focusNotify.ts` (12/11/2026 — REGISTRO §301)
 
 `focusRest.ts`: `REST_MIN` (`p25: 5`, `p50: 10`), `RestState { startedAt, mode, env, items, key }`, `restEndsAt/restLeftMs/restOver`, `restFromFocusEnd(focusEnd, delta, now, rest)` (o descanso nasce no FIM do foco, corrigido pelo relógio do servidor, nunca no futuro), `normalizeRest/loadRest/saveRest` (`soulmon-foco-rest`, aparelho, descarta > 12 h) e `alarmClock(at)` ("HH:mm" arredondado PARA CIMA). `focusJourney.ts` ganhou `focusEndAt(clock)` (nulo em pausa). `focusNotify.ts`: `scheduleFocusAlarm(kind, at, language)` / `cancelFocusAlarm(kind)` para `'focus-end'` («Hora do descanso») e `'rest-end'` («O descanso acabou»): alarme nativo `SoulmonAlarm` no APK, timer + `showNotification` na web (só em segundo plano e com permissão). **Régua:** `focusRest.test.ts`, `focusNotify.test.ts`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `REST_STALE_MS` (const) — 12 h; descanso esquecido há mais que isso é descartado.
 
 ### `src/utils/atividadeEmCurso.ts`
 
 **`atividadeEmCurso` (12/11/2026, §306):** `atividadeEmCurso(sinais) → 'area' | 'masmorra' | 'foco' | 'modal' | null`, `estaOcioso`, `focoEmAndamento`, `ATIVIDADE_AREAS` (`arena`, `jogos`, `exploracao`). Puro; dono único do que conta como "atividade em curso".
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `MotivoAtividade` (type) — por que há atividade em curso: `'area' | 'masmorra' | 'foco' | 'modal'`.
+- `SinaisAtividade` (interface) — entradas da decisão: `view`, `naMasmorra`, `foco` (status do timer guardado ou `null`) e `modais` (quantos abertos).
+
 ### `src/utils/balaoDourado.ts`
 
 **Balões dourados (beta12 §G, 12/11/2026):** `BALAO_TIPOS` (`grove`, `rift`, `achado`, na ordem de prioridade), `balaoKey(tipo, dia)` (`balaoDourado:<tipo>:<AAAA-MM-DD>`), `foiDispensado`, `dispensar(reg, tipo, dia)` (grava o dia e solta as chaves de outros dias; idempotente devolve o MESMO objeto), `sanitizeBalaoDourado`, `escolherBalao(presentes, reg, dia)` (um por vez), `balaoDouradoText` e `balaoDouradoAria` (PT-BR e EN, sem cobrança). O registro vive no save (`GameState.balaoDourado`). **Régua:** `balaoDourado.test.ts`, `CompanionHUD.balaoDourado.render.test.tsx`, `balaoDouradoETarefaLink.contract.test.ts`.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `BalaoTipo` (type) — tipo de balão dourado (de `BALAO_TIPOS`: Bosque sob ataque, Fenda, achado da volta).
+- `BALAO_PRIORIDADE` (const) — ordem de prioridade: Bosque sob ataque > Fenda > achado da volta (G6).
+- `BalaoDispensados` (type) — registro persistido `Record<string, true>` (chave `balaoDourado:<tipo>:<dia>`).
+- `BALAO_DOURADO_VISIVEL_MS` (const) — 5000 ms: tempo na tela antes de sumir sozinho (§383).
+- `BALAO_IGNORADOS_PARA_DISPENSAR` (const) — 2: sumiços sem toque no mesmo dia que dispensam o balão até o dia seguinte.
+- `BalaoIgnorados` (type) — contagem de ignorados por aparelho, `Record<string, number>`; só o dia corrente sobrevive.
+- `sanitizeBalaoIgnorados` (function) — leitura tolerante: só chaves de tipos conhecidos, inteiros 1..99.
+- `registrarIgnorado` (function) — conta 1 ignorado de `tipo` em `dia` (descarta outros dias); devolve `{reg, dispensa}`, `dispensa` = chegou ao limite.
+
 ### `src/utils/balaoDica.ts`
 
 **Balões de dica do Soulmon (§333, 13/11/2026):** falas de contexto que ensinam uma regra verdadeira. `DICA_TIPOS` na ordem de prioridade: `relaxar` (DOURADO, leva a `forja.refugio`), `fome` (comum), `cochilo` (comum), `lilia` (DOURADO, leva a `hall.grove`). `dicasPresentes(entrada)` decide as condições: energia baixa = `ENERGIA_BAIXA_FRACAO` (20 %) do máximo ou menos; `relaxar` = cansado E o Refúgio dá energia agora (prédio aberto + `!refugioEnergyTaken` + energia não cheia, a régua da moeda de `lotMarks.ts`); `cochilo` = cansado, Refúgio sem energia e NÃO faminto (faminto a regeneração é 0, e o bônus de sono multiplica 0); `fome` = abaixo de `HUNGER_FED_MIN`, com ou sem comida na pastinha (dono, 13/11: aparece mesmo de pastinha vazia; a entrada não tem mais `temComida`; a fala é a mesma nos dois casos porque não pede nada, só diz a fome e a regra verdadeira); `lilia` = meta do dia cumprida (`fioMetaCumprida`) + Grove aberto no Vínculo + `bosqueCuidavel` do servidor. `escolherDica(presentes, vistas, now, 'dourada'|'comum')`, `emCooldown` (`DICA_COOLDOWN_MS`: relaxar 6 h, fome 4 h, cochilo 6 h, lilia 8 h; relógio que voltou não prende), `marcarVista`, `sanitizeDicaVistas`, `dicaTexto`/`dicaAria` (PT-BR e EN), `DICA_DESTINO`, `DICA_DOURADA_VISIVEL_MS` (45 s: a dica dourada NÃO é persistente). O registro de aparições mora no aparelho (`STORAGE_KEYS.BALAO_DICAS_VISTAS`), não no save. **Régua:** `balaoDica.test.ts`, `useBalaoDica.test.tsx`, `CompanionHUD.dica.render.test.tsx`, `balaoDouradoETarefaLink.contract.test.ts` (bloco §333).
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `DicaTipo` (type) — `'relaxar' | 'fome' | 'cochilo' | 'lilia'`.
+- `DicaDouradaTipo` (type) — `'relaxar' | 'lilia'`: as dicas que viram balão dourado.
+- `DICA_PRIORIDADE` (const) — ordem: o que devolve energia na hora > o que destrava a regeneração > cochilo > as demais (= `DICA_TIPOS`).
+- `DicaEntrada` (interface) — entrada do seletor: `presente`, `energia`/`energiaMax`, `fome`, `refugioDaEnergia`, `metaDoDia`, `groveAberto`, `bosqueCuidavel`.
+- `energiaBaixa` (const) — true se `max > 0` e a energia está no limiar baixo (`ENERGIA_BAIXA` × max).
+- `ehDicaDourada` (const) — type guard: `relaxar` ou `lilia`.
 
 ### `src/utils/tarefaLink.ts`
 
 **Tarefas linkadas a recursos (beta12 §J, 12/11/2026):** `recursoDaAtividade` (via `catalogId` + `data/catalogResources.ts`), `gatilhoDoRecurso` (`steps` / `caderno` / `foco`), `atividadesParaAutoCheck(gatilho, args)` (hábito adotado, devido hoje, não feito, sem chave do dia; passos exigem permissão, registro de hoje e meta batida), `registrarAuto` / `jaFezAuto` / `chaveAuto` (`<AAAA-MM-DD>|<id>`, `GameState.tarefaAuto`), `progressoDePassos`, `passosLinha`, `irLaLabel`, `autoTagText` / `autoTagAria`. Passo nunca pontua sozinho: o check dá o que o toque manual dá. **Régua:** `tarefaLink.test.ts`, `catalogResources.contract.test.ts`, `DailyRituals.recurso.render.test.tsx`, `NoticeToast.taskTag.render.test.tsx`.
 **Exports acrescentados na sincronização 09/12/2026 (lote 4; descrição = comentário do fonte; existência e export conferidos por script em 09/12/2026 por doc-verificador):**
 - `type AutoRecurso = 'steps' | 'caderno' | 'foco' | 'agenda';` — tipo; sem comentário no fonte (assinatura acima; ler o corpo).
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `LinkableActivity` (interface) — mínimo de uma atividade lida: `id`, `name`, `catalogId?`. `predioDoRecurso` (const) — id do prédio de um recurso `building:*`, ou `null`.
+- `sanitizeTarefaAuto` (function) — só chaves `AAAA-MM-DD|id`, últimas 40; vazio = `undefined`. `passosDeHoje` (function) — passos de hoje (0 se o registro é de outro dia).
+- `AutoCheckArgs` (interface) — argumentos da checagem automática: atividades, ritmos, `tarefaAuto`, passos.
 ### `src/utils/motivoTempo.ts` (13/11/2026)
 
 Dono da regra "OU ampulheta OU relógio" das criaturas de tempo (§324): `umMotivoDeTempo` troca a outra família no prompt e põe a cláusula negativa `Time motif: …` (idempotente), `motivoTempoPorSemente` (hash estável), `motivosNoTexto`. A variante por elemento mora em `elementoCombinado.ts › motivoTempoDoElemento`. **Chamado por:** `src/utils/oracle/motor.ts`, `src/utils/elementoCombinado.ts`. **Régua:** `motivoTempo.test.ts`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `MotivoTempo` (type) — `ampulheta | relogio`. `MOTIVO_TEMPO_EN` (const) — `hourglass` / `clockwork dial`.
+- `CLAUSULA_TEMPO_INICIO` (const) — `'Time motif:'`, início fixo da cláusula. `clausulaTempo` (const) — cláusula do prompt: no máximo UM motivo pequeno, nunca os dois. `semClausulaTempo` (const) — remove a cláusula do prompt.
 
 ### `src/utils/elementUnlockOnEvolve.ts`
 **Dono de:** `applyElementUnlockOnEvolve` (15/11/2026, §396): na evolução, o elemento efetivo da forma nova (`petElementOf`) passa por `applyElementsDefeated`. Idempotente; composto libera só o composto. **Chamado por:** `App.tsx › handleEvolve`. **Régua:** `elementUnlockOnEvolve.test.ts`.
@@ -5514,8 +7157,16 @@ Dono da regra "OU ampulheta OU relógio" das criaturas de tempo (§324): `umMoti
 ### `src/utils/elementoNovoModal.ts`
 **Dono de:** `elementosNovos` (o que ainda não foi avisado), `elementoRetroativo` (Soulmon atual com elemento fora do dex; no máximo 1), o gate de atividade `emAtividade` + `elementoNovoPodeAbrir(descobertoEmAtividade, view)` (a carta só abre no fim da atividade; §401), `componentesDoElemento` (receita do elemento para a fileira da carta), `todasVistas` (libera o OK), `ELEMENTO_NOVO_MAX_LOTE`, o texto EN/PT da carta (sem frase de poção) e `paginaDeTotal` ("1 de N").
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `ELEMENTO_NOVO_COPY` (const) — textos PT/EN do modal "elemento novo" (fechar, etc.).
+- `passoDoToque(x, largura, deslocamento)` (function) — passo do toque no carrossel estilo stories: 1 = próximo (metade direita), -1 = anterior, 0 = não foi toque (arrasto > 10 px ou largura ≤ 0).
+- `ELEMENTO_NEUTRO_ID` (const) — re-export do id do elemento Neutro (o do Corvo, sem componentes; REGISTRO §211): a carta diz isso em vez de deixar a fileira vazia.
+
 ### `src/utils/dificuldadeEstagio.ts`
 **Dono de:** a regra de dificuldade por estágio (16/11/2026, REGISTRO §232 como peso do sorteio de inimigos): peças puras `sortearContagem`, `celulaMaisProxima`, `agruparPorContagem`, `escolherCelula`, `chancesDoEstagio`, `contagemDaEntrada` e a curva de profundidade (`PROFUNDIDADE_DEGRAUS`, `degrausDeProfundidade`, `estagioPorProfundidade`). O sorteio que junta tudo mora em `enemyRoster.ts` (`pickEnemy({ tabela: true })`). Tabela de chances: `CHANCES_POR_ESTAGIO` de `elementoCombinado.ts`. **Régua:** `dificuldadeEstagio*.test.ts`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `CONTAGENS` (const) — `[1, 2, 3, 4]`, nº de componentes de elemento.
 
 ### `src/utils/formasPacoteA.data.ts`
 **Dono de:** `FORMAS_PACOTE_A_DATA` (16/11/2026, REGISTRO §439): dados puros `[artFile do rookie, estágios novos]` das formas do pacote A (combinação de 2 elementos → champion, 3 → ultimate, 4 → mega). Arte em `assets/soulmon/novos-arquivo/combinados-formas/`. **Régua:** `novosSoulmon.test.ts`.
@@ -5523,9 +7174,31 @@ Dono da regra "OU ampulheta OU relógio" das criaturas de tempo (§324): `umMoti
 ### `src/utils/weeklyRetro.ts`
 **Dono de:** a regra da retrospectiva de segunda (16/11/2026, REGISTRO §431): semana anterior segunda a domingo, hábito mais difícil (`pickHardest`), bônus de retorno (`makeWeeklyBonus`, `isWeeklyBonusOn`, `weeklyBonusGaugeBonus`), qualidade da semana (`retroQuality`, `overallHabitRate`), forma por semana (`recordWeekStage`, `evolvedLastWeek`) e `needsWeeklyRetro`. Funções puras, todo tempo entra por parâmetro. **Régua:** `weeklyRetro*.test.ts`.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `WEEKLY_BONUS_GAUGE_WEIGHT` (const) — 1 Fragmento de Alma extra, acima do teto diário, por dia concluído com o bônus ativo.
+- `STAGE_BY_WEEK_CAP` (const) — 3 semanas de forma guardadas no save (atual, passada e uma de folga).
+- `WeeklyBonusState` (interface) — bônus semanal: `{activityId, from, until}` (`toDateString` da segunda e do domingo).
+- `StageWeekEntry` (interface) — `{week, stage}`: estágio na semana (`toDateString` da segunda).
+- `RetroActivity`, `RetroTask` (interface) — recortes mínimos de atividade (`id,name?,emoji?`) e tarefa concluída (`id,name?,completedAt?`) lidos pelo retro.
+- `RetroState` (interface) — recorte do save lido pelo retro: `activities`, `habitRhythms`, `completedTasks`, `lastWeeklyRetroDate`, `stageByWeek`.
+- `RetroHabitLine` (interface) — linha por hábito do retro: `id,name,emoji`, `done` (escudo conta como feito), `due` (dias devidos registrados).
+- `mondayOf(d)` (function) — segunda-feira 00:00 local da semana de `d`.
+- `lastWeekRange(now)` (function) — `{from, to}`: segunda e domingo da semana anterior.
+- `RetroQuality` (type) — `'good'|'medium'|'bad'`.
+- `RETRO_QUALITY_GOOD` (const) — 0,7: taxa geral mínima (inclusive) para semana "boa".
+- `RETRO_QUALITY_MEDIUM` (const) — 0,4: mínimo (inclusive) para "média"; abaixo é "ruim".
+- `weeklyBonusActivityToday(b, today)` (function) — id do hábito com bônus ativo hoje (selo da Home) ou `undefined`.
+- `sanitizeWeeklyBonus(v)` (function) — higieniza o bônus vindo do save; inválido = `undefined`.
+- `sanitizeStageByWeek(v)` (function) — higieniza a lista `stageByWeek` (não-array = `undefined`).
+
 ### `src/utils/companheiroInvocado.ts`
 **Dono de:** a regra "quem tem companheiro em combate" e o cache por estágio `soulmonEvocacao` (16/11/2026, REGISTRO §442/§460). `eEvocador(estagio, { arquetipoId, escolaDominante })` (arquétipo em `ARQUETIPOS_EVOCACAO` OU escola dominante = Evocação), `companheiroDoEstagio`, `criaturaConhecida` (uma das 32 de `CRIATURAS_COMPANHEIRO`), `sanitizeEvocacao`/`migrarEvocacao` (o primeiro valor de cada estágio vence), e a ÚNICA porta das telas de luta: `companheiroAtivo(estagio, criaturaId, cache, hexsmith?, ligado?)` e `companheiroDoEstado(estado, ligado?)`.
 **Exports:** `COMPANHEIRO_INVOCADO` (flag única) · `ARQUETIPOS_EVOCACAO` · `ESCOLA_EVOCACAO` · `CRIATURAS_COMPANHEIRO` · tipos `EvocacaoDoEstagio`, `EvocacaoEstagio`, `EvocacaoPorEstagio`, `EstadoComCompanheiro`. **REGRA DA COROA (decisão do dono, 16/11/2026):** Coroa da Hexsmith equipada troca o especial pelo da Coroa e a invocação descansa (`companheiroAtivo` devolve `null`); desequipar devolve a invocação. A Hexsmith nunca liga/desliga o gatilho `eEvocador`; este módulo lê `hexsmith.ts › hexCrownEquipped` e a Hexsmith nunca importa este módulo (sem ciclo). Espelho: `functions/api/_companheiroInvocado.js`. **Régua:** `companheiroInvocado.test.ts`, `hexsmith.coroasEfeito.test.ts`, `functions/api/companheiroInvocado.parity.test.js`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `NOMES_ARQUETIPO_EVOCACAO` (const) — mapa nome PT/EN (sem acento, minúsculo) → id dos arquétipos de evocação (invocador, senhor_das_feras, xama_totemico, necromante, demonologista, verdejante, senhor_dos_mortos_vis, bokor, escriba_do_pacto), para ler o título do save sem puxar o motor da ficha.
+- `tituloEEvocador` (function) — o título de classe do save é de arquétipo de evocação (pleno ou diluído)? Genérico = não.
+- `aplicarEvocacao` (function) — aplica o cache derivado de evocação ao estado; devolve a MESMA referência se nada muda; `soulmonCompanheiro` só entra se ainda não há (primeiro valor vence).
 
 ### `src/utils/companheiroInvocadoLinhas.ts`
 **Dono de:** o gatilho do companheiro para quem não tem ficha (16/11/2026): simulados por escola derivada do elemento + linha (`PAPEL_POR_ELEMENTO`, `escolaDoSimulado`, `eEvocadorPorLinha`), NPCs chefes nomeados por lista explícita (`CHEFES_NOMEADOS_INVOCAM`, `eNpcInvocador`), a criatura fixa por `hash(id)` (`criaturaPorId`, `companheiroDoSimulado`, `companheiroDoNpc`) e `COMPANHEIROS_POR_COMBATENTE` (1 por combatente na Arena em grupo). Tudo atrás da flag de `companheiroInvocado.ts`. Simulado não tem Hexsmith: a regra da Coroa não o toca. **Régua:** `companheiroInvocado.test.ts`.
@@ -5538,6 +7211,10 @@ Dono da regra "OU ampulheta OU relógio" das criaturas de tempo (§324): `umMoti
 
 ### `src/utils/riftSets.ts`
 **Dono de:** o mapa profundidade → conjunto do Rift infinito (16/11/2026, REGISTRO §445): `riftSetOfLayer`, `riftWavePlan`, `isMiniBossLayer`, `isMiniBossFight`, `RIFT_STAGE_BY_COUNT` (estágio dos comuns e do mini-boss por nº de elementos base), `RIFT_ULTRA_COUNT`, `RIFT_MINIBOSS_EXTRA_FLOORS`, `RIFT_MINIBOSS_SLOT`, `RIFT_SET_COUNT`; tipos `RiftCount`, `RiftSet`, `RiftWavePlan`. Puro; o servidor não monta onda, não há espelho.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `riftFloorName` (const) — nome do andar dentro do conjunto: "Fogo 1" / "Fogo 2" (1º e 2º andar do elemento).
+- `riftSetName` (const) — nome do conjunto inteiro no mapa: "Fogo 1 e 2" / "Fire 1 & 2".
 
 ### `src/utils/soulProfile/ficha/evocacaoPorEstagio.ts`
 **Dono de:** a ponte ficha → cache `soulmonEvocacao` (16/11/2026): `escolaDominanteComEvocacao(ficha)` (argmax sobre todas as escolas, Evocação incluída; empate = ordem canônica) e `derivarEvocacao(fichaByStage, classTitles?)` (veredito `evocador` + arquétipo por estágio, via `eEvocador`). Pura. **Régua:** `evocacaoPorEstagio*.test.ts`.
@@ -5557,6 +7234,10 @@ Dono da regra "OU ampulheta OU relógio" das criaturas de tempo (§324): `umMoti
 **Exports acrescentados na sincronização 09/12/2026 (lote 4; descrição = comentário do fonte; existência e export conferidos por script em 09/12/2026 por doc-verificador):**
 - `const DUEL_INVITE_BUY_MAX_COUNT = 2;` — constante. Só a UI: "Comprar convites" aparece com 2 ou menos convites (pedido do dono, 17/11/2026).
 - `function podeComprarConvites(count: number): boolean` — função; `count <= DUEL_INVITE_BUY_MAX_COUNT`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `DuelInviteState` (interface) — recorte do save: `HungerState` + `duelInvites?` + `accountTier?`.
+- `DuelInviteRefusal` (type) — recusa da compra de convite: `'full'` (estoque cheio) ou `'no-energy'`.
 
 ### `src/utils/elementoNeutro.ts`
 **Dono de:** `ELEMENTO_NEUTRO_ID` (`'neutro'`), o id do elemento Neutro (o do Corvo; REGISTRO §211). Folha sem imports: o dex, as essências e a poção leem daqui.
@@ -5602,6 +7283,13 @@ Dono da regra "OU ampulheta OU relógio" das criaturas de tempo (§324): `umMoti
 - `function riftNodeY(index: number): number` — função. y do nó 'index' em px (o 1º nó em cima; a descida vai para baixo).
 - `const RIFT_MAP_HEIGHT = riftNodeY(RIFT_SET_COUNT - 1) + RIFT_MAP_PAD;` — constante. A altura total do mapa em px (um ciclo de conjuntos + portais + folgas).
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `RIFT_MAP_NODE_GAP` (const) — 132 px entre nós. `RIFT_MAP_TILE_RATIO` (const) — 1920/1080, proporção do tile do fundo.
+- `RiftNodeState` (type) — `visited | current | locked`. `RiftMapNode` (interface) — nó com tudo que a tela precisa (índice do conjunto, elemento, estado).
+- `riftNodeX` (function) — x do nó (0..1): seno com fase por índice em faixa segura, determinístico. `riftMapNode` (function) — monta o nó `index` a partir do save.
+- `RiftPt` (interface) — `{x,y}`. `RiftBezier` (interface) — curva cúbica `p0, c1, c2, p1`. `riftTangent` (function) — tangente Catmull-Rom + ondulação no nó `i`, igual para o trecho que chega e o que sai.
+- `RiftRewindRefusal` (type) — `busy | locked | invalid`: por que não dá para voltar ao nó.
+
 ### `src/utils/riftMapCopy.ts`
 **Dono de:** os textos do mapa de andares do Rift (REGISTRO §462; tom calmo, nunca cobrança): `riftMapCopy(language)` e o tipo `RiftMapCopy` (título, voltar, rótulos de andar e aria dos nós).
 **Exports acrescentados na sincronização 09/12/2026 (lote 4; descrição = comentário do fonte; existência e export conferidos por script em 09/12/2026 por doc-verificador):**
@@ -5616,6 +7304,13 @@ Dono da regra "OU ampulheta OU relógio" das criaturas de tempo (§324): `umMoti
 - `checkReviews(onApplyFix, fetch, now)` — UMA checagem: empurra o que está parado há > 60 s, aplica o conserto (`consertado` com `afterUrl`) via `onApplyFix`, confirma com `ack` e devolve `{reports, finished}`.
 **Chamado por:** `App.tsx`, `components/ReviewSoulmonRow.tsx`, `hooks/useReviewWatcher.ts`
 **Régua:** `reviewSoulmon.test.ts`
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `ReviewSnapshot` (interface) — o que o jogador envia ao pedir revisão da forma equipada: `formId` (chave de acervo), `spriteUrl`, `soulmonId?`, `stage?`, `element?` e a URL da forma anterior como referência visual para o servidor redesenhar.
+- `ReviewStatus` (type) — estado do pedido no servidor: `pendente, pendente-sem-chave, avaliando, aguardando-regeneracao, regenerando, consertado, sem-problema, precisa-manual, falhou, limite-diario, aguardando-equipe`.
+- `ReviewMotivo` (type) — motivo escolhido: `'estilo' | 'recorte'` (campo aditivo no POST).
+- `ReviewReport` (interface) — pedido como o servidor o tem: `id, formId, status, createdAt, updatedAt?, afterUrl, applied, cooldownUntil?`.
+- `ReviewCheck` (interface) — resultado de uma checagem: `reports` (`null` = não deu para ler) e `finished` (concluídos ainda não avisados; o app avisa UMA vez e confirma com `ack`).
 
 ## Sync 17/11/2026 (`6b7773143..65ba36dc7`, REGISTRO §467–§470)
 

@@ -3,7 +3,7 @@
 > **Dono:** doc-redator-referencia · **Data:** 09/12/2026 (sincronização `34c8a1b0..cde933cf`, lote 3); anterior: 16/11/2026 (sincronização `b0c1e59c..6b7773143`, 363 commits, PRs #977–#998: companheiro invocado (`SummonLayer`), Rift infinito (`RiftMap`), convite de Duelo, Feira de verdade (`FeiraLojaSheet`), Passeio sem timer, retrospectiva de segunda (`WeeklyRetroModal`), tarefa bônus, Ultra só com as 3 Megas, poção do Neutro, Prato feito, Bits por categoria; ver a seção "Sync 16/11/2026" no fim e as entradas novas) ; anterior: 09/11/2026 (sincronização `5229b1be..62f204e1b`, 271 commits: árvore de evolução em 3 caminhos + modal "Degenerar para…" (`EvolutionPath`, `FormasAlternativasSheet`), `EstagioIcone`, HP base no duelo (`hpExibidoPvp`/`statExibido`), corte `ranged` que cresce (`BattleStage`), masmorra por elemento + poções + ponto de retorno de 2 camadas (`DungeonGame`, `DungeonPotionsModal`), Fenda, Amigos/Selvagens (`LibraryPage`), Soulsmith/Vitra (`SoulsmithSheet`, `ForgeCard` mapa), ⚰️ `OficinaSheet` e `PrepararFocoSheet` (jornada do Foco: `FocusBoard`/`JourneyScreen`), `App.tsx`; as entradas dos componentes novos já existiam) ; anterior: 02/11/2026 (sincronização `8649fa426..5229b1be`: exports novos/alterados de `CompanionHUD`, `EvoRecapModal`, `BattleStage`, `useGroupBattle`, `Mochila`, `MercadoSheets`, `npcScale` e lápide de `EvolutionLight`; as entradas dos arquivos novos já existiam) ; anterior: 29/10/2026 (sincronização `f3acead1..15624b69b`, parcial: módulos novos e apagados) ; anterior: 11/10/2026 (delta `e71061b8..f3acead1`: componentes novos (`LevelUpOverlay`, `BuildingIntro`, `WelcomeTour`, `EvolutionGaugeMini`, `MealInviteCard`, `ForgeCard`, `CasaVisor`) com entrada); anterior: 07/10/2026 (sincronização `e3d55bb8..e71061b8`, Combate v3 PR1–PR18, prédios, missões, avatar: HomeMenuSheet ⚰️, PR18 em TorcidaKit/BattleStage, exports novos); anterior: 01/10/2026 (delta `bcfe7ca6..e3d55bb8`, PRs #189–#197, arte da rodada 3: `Corrida com obstáculos` (`DinoGame`/`PlaySheets`/`StatsPage`/`AreaView`) e `Honra` (`TournamentPage`, `MercadoSheets`, `ShopShelf`, `MapPage`, `HelpModal`, `RebirthModal`, `GmPanel`) — REGISTRO §17; arte nova em `DinoGame` (variantes), `TournamentPage` (`TierMark`), `RebirthModal` (ovo), `CompanionHUD` (mochila e sol), `FeiraVisor` (tipo × estado), `GroveVisor`/`GroveMilestoneCeremony`/`GuildOwnedShelf` (cenário pintado), `AreaView` (`HALL_BG`/`LABORATORIO_BG`), jogos da mente e do Refúgio (`visorScenes`)); anterior: 30/09/2026 (delta `cfe27cc7..3532ccf5`: `PasseioSheet` (entrada do PR conferida); `AreaView` (lote `passeio`, prop `passeio`), `CompanionHUD` (`walkingTo`), `DailyReportModal` (`adventure` como `Pick`), `AdventureDiary` (`findAnyById`), `GuideModal`/`HelpModal` (Passeio e Travessias), `App.tsx` (7076 linhas, 89 handlers, assentamento da noite)); anterior: 30/09/2026 (delta `ae366480..5edfcfba`: Ateliê da Mente/Refúgio/Salão em `AreaView`+`PlaySheets`, `DuelScreen` no `TournamentPage`, convite ao Refúgio e `createEntitlementSync` no `App`, `supportLine` no `ChatBox`, `cityLabel(city, isPt)`, `#pt` nos links de termos, `DUNGEON_BITS_FACTOR` no `clearBonus`, minijogos mudos); anterior: 30/09/2026 (sincronização `8e6d0d9a..ae366480`: `AreaTopBar` `covered`, `AreaView` `onLayerChange`); anterior: 29/09/2026 (sincronização da Guilda completa, delta `38c3ccb5..b657a340`: `guild/FeiraVisor.tsx`, `guild/GroveVisor.tsx`, `guild/GroveMilestoneCeremony.tsx` e `mercado/GuildOwnedShelf.tsx` NOVOS; `guild/GuildSheet.tsx` reescrito; `CoopPanel.tsx` vira reexport; `App.tsx`, `AreaView.tsx`, `AreaScene.tsx`, `AreaSheet.tsx`, `MercadoSheets.tsx`, `GuideModal.tsx`, `HelpModal.tsx`, `LibraryPage.tsx` reconferidos); anterior: delta `cf8a851d..38c3ccb5`: `guild/GuildSheet.tsx` NOVO; `nav/AreaSheet.tsx` com `lotNpcVoice`/`useBackLayer`) · **Estado:** verificado em 29/10/2026 por doc-verificador (sincronização f3acead1..15624b69b, SÓ as entradas tocadas — novas `evoRecap`/`CompletionTag`/`EvoRecapModal`/`RewardPreview` e lápides `GuerraClaSheet`/`RestWindowCard`/`UndoToast`, conferidas símbolo a símbolo contra o fonte; papéis redator/verificador exercidos na mesma sessão; o restante do delta, ~100 módulos com exports alterados, NÃO foi reconferido); anterior: verificado em 01/10/2026 por doc-redator-referencia (delta `bcfe7ca6..e3d55bb8`, só as entradas tocadas, conferidas símbolo a símbolo contra o fonte em `e3d55bb8`; sem verificador independente nesta rodada — `wc -l src/App.tsx` → 7076, `grep -c "const handle[A-Za-z0-9_]* *="` → 89, `grep -c "useState("` → 40); anterior: verificado em 30/09/2026 por doc-verificador (delta `ae366480..5edfcfba` — `wc -l src/App.tsx` → 7008; `grep -c "useState("` → 40; `grep -c "lazy("` → 20; `grep -c "const handle[A-Za-z0-9_]* *="` → 88 e a lista = `grep -o` do fonte; `grep -n "key: '"` → 11 avisos, `termos` último; `grep -rl "types'"` em `mente/`+`refugio/` → 6; exports de `AreaView.tsx`/`PlaySheets.tsx`/`supportLine.ts` e props de `DuelScreen`/`TournamentPage`/`AreaTopBar`/`CityPicker`/`DungeonGame` (`clearBonus` × `DUNGEON_BITS_FACTOR` = 0,4 → 4/6/8/10/12) lidos no fonte; corrigidos: 'o 8º e último item', '19 lazy', três handlers ausentes da lista, `#en` do Sobre sem lápide, comando `grep -l` sem `-r`, `Depende de` de `mente/types.ts`); anterior: verificado em 29/09/2026 por doc-verificador (entradas tocadas); anterior: 28/09/2026 (sincronização do delta `25fd3c41..f465d266`, PR #131: `PetPage` repassa `dominantElement` ao card de classe); anterior: 28/09/2026 (sincronização do delta `1d9e278d..8110efc5`: `AreaScene` perdeu o NPC anfitrião fixo; `AreaSheet` ganhou altura fixa 2/3 da tela, `lotId`/`language` e NPC por sub-loja via `lotNpcArt`); anterior: 27/09/2026 (sincronização do delta `c510c7e4..2336e4e7`: aviso da `OraclePage` corrigido para o D-B1); anterior: 27/09/2026 (sincronização do delta `78ef5367..c510c7e4`, correções pós-F3 da minimal-ui: `CornerLink` (prop `icon: 'mapa' | 'home'`, arte em pixel no lugar do glifo) e `MapPage` (a pílula `chip-moeda` em 9-slice no saldo); anterior: 24/09/2026 (fechamento F6 da minimal-ui: `ItemsWindow.tsx` perdeu a tela (só `getFoodName`/`getFoodDesc`), `MapPage`/`CornerLink`/`AreaSheet`/`AreaScene`/`AreaTopBar` atualizados, "Chamado por" de `ArenaGame`/`DinoGame`/`DungeonGame`/`RPSGame`/`Icon`/`NavGlyphs` trocados de `ActivitiesPage`/`BottomNav` para `AreaView`/`nav/*`); anterior: 22/09/2026 (5ª sincronização do dia, delta `89554b5d..c7bca6d`: `SoulmonOnboarding.tsx` — ⚰️ `FAVORITE_STEP` não renderiza nada, `favoriteCreature`/`skipFavorite` saíram do estado e do `writeOracleDraft`, degrau pulado nos dois sentidos, constante e `ORACLE_DRAFT_VERSION` mantidas de propósito; anterior: 22/09/2026 (3ª sincronização do dia, delta `cd66940f..cf6315e1`: `App.tsx` **6384 linhas** e **81** handlers (`handleDungeonFloorCleared` entrou), mais o bloco da execução das respostas (`ofereceDesfazer`, os 6 emissores de `BondEvent`, a trava #59, o teto de Bits, `rebirth-reset`, `missionPerfectDays`); `DungeonGame.tsx` **577 linhas** e a prop nova `onFloorCleared`; `ActivitiesPage.tsx` **306 linhas** repassando-a; `UndoToast.tsx` já entrou em `cf6315e1`; anterior: 2ª sincronização do dia: delta `a6c1cd8a..592e2c14`, QA Rodada 2 — ⚰️ `figma/ImageWithFallback.tsx` apagado; `CompanionHUD`/`EvolutionPath` `onError` no sprite próprio e falas do fallback em `PET_VOICE_LINES`; `FeedbackLink` `BUILD_ID`; `GameTutorialFlow` `falhaIa`; `MorningCheckIn` âncora visível; `SettingsPage` Termos; `SoulmonOnboarding` `aposAutenticar` + região viva; `FormKit.ActionRow` `language`/sr-only; `RitualPanel` `aria-disabled`; `App.tsx` `termsNoticePrimeiraVez`/selo/`PostponeNudgeSheet` ids/trilha por estado))) · **Estado:** verificado em 28/09/2026 por doc-verificador (delta `25fd3c41..f465d266` — passagens tocadas conferidas símbolo a símbolo contra o fonte; anterior: verificado em 28/09/2026 por doc-verificador (delta `1d9e278d..8110efc5` — entradas de `AreaScene` e `AreaSheet` conferidas símbolo a símbolo contra o fonte: ausência do bloco `data-area-npc` em `AreaScene.tsx`; `height`, `data-area-sheet-npc-zone`, `data-area-sheet-npc-line`, props `lotId`/`language`/`npcArt` em `AreaSheet.tsx`; `lotNpcArt`/`LOT_NPC_ART`/`PLACEHOLDER_NPC_ART` em `src/assets/soulmon/npcs/index.ts`); anterior: verificado em 27/09/2026 por doc-verificador (delta `78ef5367..c510c7e4` — as duas entradas conferidas contra `CornerLink.tsx` e `MapPage.tsx`; a entrada de `PixelIcon` já tinha entrado com `c510c7e4` e foi reconferida); anterior: verificado em 24/09/2026 por doc-verificador (minimal-ui F1–F6 em HEAD `78ef5367` — entradas alteradas e pastas `arena/`, `home/`, `mercado/`, `nav/`, `play/` conferidas símbolo a símbolo: `wc -l src/App.tsx` → 6659, `useState(` → 37, `lazy(` → 19, handlers → 81 (lista = `grep -o` do fonte), `CompanionHUD` → 66; lápides por `git log --diff-filter=D`: `BottomNav` `292533a6`, `ActivitiesPage` `708fa034`, `ShopModal` `ac631987`); anterior: verificado em 22/09/2026 por doc-verificador (delta `89554b5d..c7bca6d` — conferido no fonte: nenhum `step === FAVORITE_STEP` renderiza, `useState`/`setFavoriteCreature`/`setSkipFavorite` ausentes, `writeOracleDraft` sem as duas chaves, e o `OracleInput` sem `favoriteCreature`); anterior: verificado em 22/09/2026 por doc-verificador (delta `cd66940f..cf6315e1` — `wc -l` refeito nos três arquivos, `grep -c "const handle[A-Za-z0-9_]* *=" src/App.tsx` → 81, e cada símbolo citado conferido no fonte); anterior: verificado em 22/09/2026 por doc-verificador (delta `a6c1cd8a..592e2c14` — as entradas acima conferidas símbolo a símbolo contra o fonte; anterior no mesmo dia: delta `f4086ce0..a6c1cd8a`, QA Rodada 1 — seções tocadas conferidas símbolo a símbolo contra o fonte: `App.tsx` (`widgetPetName`, `limparOrigemDaUrl`, `changed`), `CompanionHUD.tsx` (`getFoodName`), `FeedbackLink.tsx` (`__APP_VERSION__`, `originLabel`), `GameTutorialFlow.tsx`, `ItemsWindow.tsx` (`getFoodName` exportado), `NotificationManager.tsx`, `SettingsPage.tsx` (Sobre/Ajuda), `SoulmonOnboarding.tsx` (`avisoContaExcluida`), `TermsUpdateBanner.tsx` (`changed`, `region`), `form/FormKit.tsx` (`mailto:`); anterior: delta `f02a3166..4a8b8049`, execução das respostas #11–#39 — `App.tsx`, `ChatBox.tsx`, `CompanionHUD.tsx`, `ErrorBoundary.tsx`, `FeedbackLink.tsx`, `NotificationManager.tsx`, ⚰️ `SettingsModal.tsx`, `SettingsPage.tsx`, `TermsUpdateBanner.tsx`; anterior: entradas `src/App.tsx`, `src/components/SettingsModal.tsx` e `src/components/SettingsPage.tsx`, delta `5ac3d351..8d318529`, som/S16 + grupo Som; o resto: mecânico completo; delta `dc72579e..9875477b` conferido símbolo a símbolo, sha a sha)
 > **Sincronização 09/12/2026 (`34c8a1b0..3990a1eb3`, lote 1):** exports reconferidos no arquivo e entradas ajustadas em DayGoalsModal, DiaAtipicoModal, DreamScene, StrollNowScene, StrollScene, WidgetFramePicker, CartaTutorialWidget, mente/RedilGame, mente/huntTileArt, nav/StrollQuestLine, play/StrollFind, IndicacaoCodigo; lápides de IntroWelcomePill, TelaDoMes, SoulsmithSheet, RestSetupModal. Estado recarimbado pelo doc-verificador (lote 1).
 > **Sincronização 09/12/2026 (`34c8a1b0..cde933cf`, lote 3):** exports reconferidos no arquivo para todo `src/components` tocado (novo = adicionado/removido por `git diff` de `export`); entradas novas: `guild/EscolherArvoreModal.tsx`, `nav/SpecialMissionCard.tsx`, `perfil/RegenAparencia.tsx`; lápides `BuildingIntro`, `nav/HomeFeedbackButton`; remoções avisadas em `CompanionHUD` (`HOME_PET_SIZE`) e `PasseioSheet` (`achado`). Os ~265 arquivos só com troca de texto para `tx()`/`formatarNumero` NÃO tiveram a entrada reescrita (sem mudança de contrato).
-> **Estado:** escrito em 09/12/2026 por doc-redator-referencia, verificado em 09/12/2026 por doc-verificador (lote 3, `src/components`).
+> **Estado:** verificado em 09/12/2026 por doc-verificador (amostra dirigida de 40 blocos de exports + leitura do inventário; resto: cobertura mecânica de nomes); anterior: escrito em 09/12/2026 por doc-redator-referencia, verificado em 09/12/2026 por doc-verificador (lote 3, `src/components`).
 > **Estado:** verificado em 09/12/2026 por doc-verificador (lote 1: delta 34c8a1b0..3990a1eb3, áreas Hunt/DreamScene/Hoje/dia atípico/codigos de criador/Strolls/widgets/voz; demais áreas do delta pendentes); anterior: verificado em 16/11/2026 por doc-verificador (escopo: amostra de alto risco da sincronização `b0c1e59c..6b7773143` — constantes, exports, contagens de `App.tsx`, entradas novas e apagadas, símbolo por símbolo contra `6b7773143`; as linhas "Sync" de só texto/estilo NÃO foram reconferidas; 1 correção: `SLEEP_ENERGY_REGEN_BONUS` é ×1,5, não "o dobro").
 > **Verificado em 09/11/2026 por doc-verificador** (delta `5229b1be..62f204e1b`: símbolos, caminhos e contagens do delta conferidos contra o código).
 > **Estado:** verificado em 30/09/2026 por doc-mantenedor (delta `cfe27cc7..3532ccf5`, só as passagens tocadas, conferidas símbolo a símbolo contra o fonte em `3532ccf5` — `utils/travessias.ts`, `utils/travessiasSave.ts`, `types/travessias.ts`, `PasseioSheet.tsx`, `adventure.ts` › `adventureOfNight`, `playAreaLots.ts`, `CompanionHUD` › `walkingTo`, `GameStateContext` › `crossings`; sem verificador independente — subagentes `doc-*` não registrados); anterior: verificado em 30/09/2026 por doc-mantenedor (sem verificador independente nesta sessão: verificação própria, símbolo a símbolo por `grep` contra o fonte — `_admin.js`, `gmTools.ts`, `corvoAdocao.ts`, `AreaTopBar.tsx`, `npcScale.ts`, `attributes.ts`; só as seções tocadas; delta `8e6d0d9a..ae366480`); anterior: verificado em 29/09/2026 por doc-mantenedor (sem a ferramenta Agent nesta sessão: verificação própria, símbolo a símbolo por `grep` contra o fonte — exports de `_coop.js`/`guild.js`/`_profile.js`, módulos novos de `src/`, constantes e chaves de KV; delta `38c3ccb5..b657a340`, só as seções tocadas; `docsManual`/`docsSemMentira` verdes)
@@ -128,6 +128,9 @@ Ao fechar a fala de orgulho, abre o toast "Desfazer" de 5 s das tarefas comuns (
 **Chamado por:** `src/App.tsx` (substitui a abertura direta do `CreateModal` pelo botão "+" — `handleAddNewActivity`).
 **Régua:** `src/components/catalog/CatalogBrowserModal.render.test.tsx`, `CatalogBrowserModal.teto.render.test.tsx`.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `dominantCategoryOfArea` (function) — categoria com mais itens na área (empate: a primeira do catálogo); `null` sem itens; dá os pontos da área (`CATEGORY_ATTRIBUTES`).
+
 ### `src/components/catalog/CatalogLevelInviteModal.tsx`
 **Dono de:** o convite de subir/descer nível de um item do catálogo (F4, `utils/catalogLevel.ts`). A6 da revisão de psicologia: o convite de descer nunca mostra "descer" nem "Nível 1" (`catalogLevelDownCopy`), botões com peso visual igual.
 **02/12/2026:** agora é um `ModalSheet` (antes `RitualDialog`). SUBIR tem dois passos no MESMO pop-up: "Sim"/"Agora não" e o plano (hábito do catálogo: texto do próximo nível; hábito criado pela pessoa: lista de 3 itens com caixa de seleção (1 para o nível 2, até 2 para o nível 3; item repetido com o "x2" dourado) + observação opcional). "Agora não" adia 10 dias (`utils/habitoNivel.ts`).
@@ -235,6 +238,11 @@ Ao fechar a fala de orgulho, abre o toast "Desfazer" de 5 s das tarefas comuns (
 **Chamado por:** `src/components/nav/AreaView.tsx` (lazy).
 **Régua:** `src/components/mente/trocaPicross.render.test.tsx`; a fiação em `src/components/play/playArea.render.test.tsx`.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `gridWidthFor` (function) — largura da grade com as pistas para uma janela de `viewportW` px.
+- `cellSizeFor` (function) — célula de 44 (até 7×7) ou 30 px, encolhida só o necessário para caber em `gridW`.
+- `clueColFor` (function) — largura da coluna de pistas: `gridW − n × cellSizeFor`.
+
 ### `src/components/mente/RevisaoGame.tsx`
 **Dono de:** Revisão da Malha — início (cartões para hoje), lista (criar/editar/apagar com confirmação), sessão (pet pergunta → mostrar resposta → Lembrei / Ainda não). Grava a cada resposta via `onReviewChange`. Delta `bcfe7ca6..e3d55bb8` (01/10/2026): o `GameVisor` ganhou o fundo `ATELIE_SCENE`.
 **Exports:** `RevisaoGame(props: EarningGameProps & { review; onReviewChange; todayKey })`.
@@ -261,8 +269,14 @@ Ao fechar a fala de orgulho, abre o toast "Desfazer" de 5 s das tarefas comuns (
 
 **Dono de:** o mapa da Guilda dos Mercenários: cinco prédios pintados no fundo (`GUILDA_PREDIOS`); as três Ordens abrem o líder em `MercGuildSheet` (folha `AreaSheet`: a missão primeiro, depois Aceito ou Vou pensar), Remendados e Desfeitos abrem só o NPC. A entrada é secreta: `MapPage` › `onSecretoGuilda`, segurar o cristal por 3 s.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `GuildaPredio` (type) — id de prédio do mapa da Guilda: `MercOrdem | 'remendados' | 'desfeitos'`.
+
 ### `src/components/nav/npcGiver.ts` (12/11/2026 — REGISTRO §314)
 **Dono de:** quem passa a missão no cartão da lista do dia: `giverOf(chave, language)` devolve nome curto e retrato do NPC (`LOT_NPC_VOICE`/`LOT_NPC_ART`, Papus, Nuri) e `npcKeyOfBuilding` dá a chave do anfitrião de um prédio. **Chamado por:** `DailyMissionList.tsx`. **Régua:** `npcMissionCards.render.test.tsx`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `MissionGiver` (interface) — NPC que dá a missão: `{ name, art }`.
 
 ### `src/components/nav/lotHalo.ts`
 **Dono de:** o HALO PRETO dos prédios (20/10/2026, REGISTRO §140): `lotArtFilter({ locked?, accent? })` devolve o `filter` único dos sprites de lote — contorno preto (`LOT_HALO_BLACK`) + sombra de chão; trancado = cinza (`LOT_LOCKED_FILTER`) com o mesmo halo; `LOT_HALO_ACCENT` é o acento claro do Caderno. **Chamado por:** `AreaScene` e `MapPage`. **Régua:** `lotHalo.contract.test.ts` (as 6 áreas, abertos e trancados; só o `AreaScene` desenha sprite de lote).
@@ -299,6 +313,9 @@ Ao fechar a fala de orgulho, abre o toast "Desfazer" de 5 s das tarefas comuns (
 
 **Sync 09/12/2026 (`34c8a1b0..cde933cf`):** novo export `RewardPill({ children })` (dono, 02/12/2026): a pílula da recompensa (ícone + valor) em toda missão (diária, semanal, conquista); `data-reward-pill`.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `RewardKind` (type) — o que a missão paga: `'bits' | 'xp' | 'credits' | 'material'` (`material` leva id).
+
 ### `src/components/nav/DailyMissionBoard.tsx` (20/10/2026)
 **Sync 16/11/2026 (`b0c1e59c..6b7773143`):** prop `onDoneStroll` (concluir o passeio escolhido direto da linha).
 **Dono de:** o QUADRO da aba Diárias (seção "Hoje"/"Today", lazy): UM `<ul data-daily-board>` com a especial do dia, o Passeio, as missões de prédio e as diárias, na ordem de `layoutMissionBoard` — rótulo "Special mission"/"Missão especial" + especial aberta no topo, linha fina (`data-mission-divider`), prontas, abertas e, no fim, as resgatadas (REGISTRO §132).
@@ -319,11 +336,21 @@ Ao fechar a fala de orgulho, abre o toast "Desfazer" de 5 s das tarefas comuns (
 **Chamado por:** `src/components/nav/MissionsSheet.tsx`.
 **Régua:** `src/components/nav/missionsMenu.render.test.tsx`.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `allFirstTimesClaimed` (function) — `true` quando todas as primeiras vezes do nível de Vínculo foram resgatadas (a seção some).
+
 ### `src/components/nav/npcScale.ts`
 **Dono de:** a escala do NPC na folha do lote — `NPC_SCALE = 1.4` (pedido do dono, 29/09/2026), sobre o teto de largura anterior de 46% (`NPC_BASE_MAX_WIDTH_PCT`); a altura segue limitada pela zona de 1/3 da tela. ⚰️ `NPC_PORTRAIT_ZOOM` (1,4×) saiu em 07/10/2026 (o zoom era do avatar, não do NPC do mapa): o NPC tem o tamanho de antes e `NPC_BASE_UNDER_SHEET` (0,04 da altura da arte) é quanto da base entra sob a folha. Segue o `AVATAR_PORTRAIT_ZOOM` 1,3 nas miniaturas de avatar (`AvatarImg`, já recortadas em círculo).
 **Exports:** `NPC_SCALE`, `NPC_BASE_MAX_WIDTH_PCT`, `NPC_MAX_WIDTH_PCT`, `NPC_BASE_UNDER_SHEET`, `AVATAR_PORTRAIT_ZOOM`, `AVATAR_PORTRAIT_ORIGIN`, `NpcFrame` (`zoom`, `underSheet`, `flushLeft`), `NPC_FRAME_OVERRIDES` (enquadramento por NPC, chave `areaId:lotId`, 01/11/2026, Hexsmith) e `npcFrameFor(areaId?, lotId?)` (devolve o override ou `undefined` = enquadramento padrão).
 **Chamado por:** `src/components/nav/AreaSheet.tsx`, `src/components/ui/AvatarImg.tsx`.
 **Régua:** `src/components/nav/areaShell.render.test.tsx`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `NPC_TOP_PAD_PX` (const) — 18: respiro do topo da zona do NPC sobre o `safe-area-inset-top` (fonte única; o `AreaSheet` só lê).
+- `NPC_TOP_TRIM_KEEP` (const) — 0,012: folga mínima que o topo da cabeça mantém ao subir o retrato.
+- `NPC_TOP_TRIM_MAX` (const) — 0,5: teto da margem vazia medida.
+- `npcTopTrimCached` (function) — lê do cache por `src` a margem vazia já medida (`undefined` se não medida).
+- `measureNpcTopTrim` (function) — mede no alfa (canvas) a margem vazia do topo da arte (0–1 da altura); cacheia; sem canvas devolve 0.
 
 ### `src/components/nav/sheetKit.ts`
 **Dono de:** o CARD de dentro de uma folha de lote (01/10/2026, I1/I2 da navegação do dono) — toda opção escolhível dentro de uma folha (jogo do Salão/Ateliê/Refúgio, proposta e região de Travessia) é um bloco com fundo `surface-2`, traço `line`, raio `radius-md` e respiro `space-3` entre vizinhos, nunca uma linha com filete. Só tokens existentes (`04-IDENTIDADE-VISUAL.md` §4).
@@ -341,6 +368,9 @@ Ao fechar a fala de orgulho, abre o toast "Desfazer" de 5 s das tarefas comuns (
 **Régua:** `src/components/arena/arenaSheets.render.test.tsx`.
 **Sync 09/11/2026 (`5229b1be..62f204e1b`):** props `runs?` (`ArenaReroll`: runs do dia — cada run terminada re-sorteia os cards de graça, `arenaCards(..., runsDone)`) e `ladder?` (escada Rookie > Champion > Ultimate, §222): `arenaFoesOfSeed(seed, ARENA_ROUNDS, ladder)` e o selo "Desgarrado" vem de `arenaRunIsStray`.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `ArenaRerollProps` (interface) — dados do reroll da Arena: `dayIso` (dia do jogador, semente dos cards e virada dos grátis), `saveId` e contadores.
+
 ### `src/components/arena/GuerraClaSheet.tsx` — ⚰️ apagado
 
 ⚰️ **Apagado em `99881459d` (19/10/2026).** Era a folha do lote Guerra de Clãs da Arena (NPC + parágrafo que mandava ao Salão do Clã); o `AreaView` não a monta mais. A guerra 4×4 vive no servidor (`functions/api/_guerra.js`).
@@ -352,6 +382,11 @@ Ao fechar a fala de orgulho, abre o toast "Desfazer" de 5 s das tarefas comuns (
 **Exports:** `MercadoStallSheet(props)`, `MercadoStallProps`, `ConquistasSheet(props)`, `CambistaSheet(props)` / `CambistaSheetProps` (`language`, `credits`, `onExchangeCredits`, `accountTier?`, `onUnlock?`, `unlockedElements?`, `essences?`, `onBuyEssence?`), `CambistaTab` (`bits` | `essences` | `other`), `CAMBISTA_TABS`. Desde a Guilda os segmentos Background e Decoração abrem com o `GuildOwnedShelf` ("Do bosque", só equipa) antes dos ~20 cenários da loja.
 **Chamado por:** `src/components/nav/AreaView.tsx` (lazy, dentro do `AreaSheet` do Mercado).
 **Régua:** `src/components/mercado/MercadoSheets.render.test.tsx`, `src/utils/mercadoCatalog.test.ts`, `src/components/ofertaDoisCanais.contract.test.ts`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `CurrencyPills` (function) — pílulas de moeda em `tablist` (Bits / Honra); ícone decorativo e tinta própria por moeda.
+- `StallKind` (type) — abas da lojinha de Background: `'backgrounds' | 'frames' | 'skins' | 'widget'`.
+- `STALL_KIND_ORDER` (const) — ordem das abas: backgrounds, frames, skins, widget.
 
 ### `src/components/mercado/ShopShelf.tsx`
 **Sync 16/11/2026 (`b0c1e59c..6b7773143`):** prop `discounts?: Record<id, {was, pct}>` (Feira de verdade: os `items` já trazem o preço FINAL; `data-shop-discount`); `CreditExchange` vira os 3 pacotes de Bits do Cambista (`data-bits-pack`, `onExchangeCredits(packId)`, `onRecoverPending`, `onGetCredits`, §373/§386).
@@ -376,6 +411,9 @@ Ao fechar a fala de orgulho, abre o toast "Desfazer" de 5 s das tarefas comuns (
 **Chamado por:** `src/components/mercado/ShopShelf.tsx` (`DecorFitTag` também no card da peça).
 **Régua:** `src/components/mercado/ShopItemSheet.render.test.tsx`.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `ItemLightbox` (function) — visualização ampliada de chip/mobília (8.2): arte grande sobre fundo escurecido; props `open`, `item`, `name`, `language`, `onClose`.
+
 ### `src/components/nav/AreaView.tsx`
 **Sync 16/11/2026 (`b0c1e59c..6b7773143`):** props/fiações novas: `arena.invites` (convites de Duelo), marcação do hábito de foco adotado ao concluir a sessão (`habit:<id>`), Prioridades (ICE) por tarefa, criar tarefa a partir do modal de escolha do foco, `dungeonKeyExpiresAt` (chave 48 h, §299), atividade rodando agora (portão da carta "Elemento novo"), atalho e reenvio do Cambista (§386), concluir o Passeio na hora, `RiftMap` em tela cheia (§462) e a pergunta "Acordar" do Soulmon dormindo (`SLEEP_BLOCKED_LOTS`, §329).
 **Dono de:** UMA área do Mapa inteira (minimal-ui F5, 24/09/2026) — a `AreaScene`, o lote aberto (`AreaSheet`, estado LOCAL; o `App` monta com `key` da view, então trocar de área fecha a folha) e o conteúdo: no Mercado as 4 lojinhas (fundo, arte dos lotes e os vendedores de `STALL_NPC_ART`), na Arena o Torneio (`TournamentPage` com a loja de Emblemas) e o Duelo (`DueloSheet` → `ArenaGame` em tela cheia); na Exploração a Masmorra e a Corrida com obstáculos (⚰️ "Corrida do Dino"; o id de jogo `dino` não mudou), em Jogos o Pedra, papel e tesoura (folhas-porta de `play/PlaySheets.tsx` → `DungeonGame`/`DinoGame`/`RPSGame` em tela cheia, com os handlers de `play`); no Laboratório a folha com as abas Evolução/Soulmon/Stats (`labContent`, montado no `App`) e no Hall a Biblioteca (`hallContent`, `LibraryPage` `embedded`). Consolidado das PRs #117 e #118. Entra por `lazy()` no `App` para ficar fora do chunk de entrada (orçamento de bytes, decisão #31). Não decide regra: compra, troca, partida e luta chegam prontas por props.
@@ -386,6 +424,9 @@ Ao fechar a fala de orgulho, abre o toast "Desfazer" de 5 s das tarefas comuns (
 **Exports:** `AreaView(props)`, `AreaViewProps`, `PlayHandlers`, `LabTab`, **`PlayGame`** (novo como export: `'masmorra' | SalaoGame | MenteGame | RefugioGame`, os tipos de `play/PlaySheets`; ⚰️ era `'masmorra' | 'dino' | 'ppt'` e não exportado). **Delta `ae366480..5edfcfba` (30/09/2026, os três prédios de Jogos):** os lotes de Jogos abrem `SalaoSheet`/`MenteSheet`/`RefugioSheet` (lazy; ⚰️ `DinoSheet`/`PptSheet` não são mais lazy-importados aqui — entram dentro do `SalaoSheet`); a folha da Masmorra recebe `bitsToday`; `MenteSheet` recebe `reviewDue = dueCards(review, todayKey).length`. `PlayHandlers` ganhou `todayKey?` (dia do JOGADOR; sem ele cai no dia UTC do aparelho), `review?`/`onReviewChange?` (os cartões da Revisão, que moram em `GameState.review`; sem eles, `REVIEW_EMPTY`) e `minigameBitsToday?`. `AreaViewProps` ganhou `initialGame?: PlayGame` e `onInitialGameConsumed?` — abre um jogo direto ao montar (o convite ao Refúgio abre `respiracao`), one-shot: o `useState` do jogo nasce de `props.initialGame` e um efeito de montagem chama `onInitialGameConsumed`. Jogos em tela cheia novos, lazy: `EcoGame`, `BolhasGame` (`mode="foco"` paga; `"calma"`, id `bolhas-calmas`, NÃO recebe `onEarnPoints`), `TrocaGame`, `PicrossGame` (`todayKey`), `RevisaoGame` (`todayKey`/`review`/`onReviewChange`) e `RespiracaoGame` (sem `onEarnPoints`: "não pagam, não pontuam"); todos recebem um `base` comum (`evolutionStage`, `demoCharacterId`, `language`, `onExit`). A prop `guild` mudou de forma com a Guilda completa: `{ saveId, metaDoDiaCumprida, playerDayTz?, fioGoal?, mySprite?, onClaimed?, onScenes?, accountTier?, onUnlock?, onLogin? }` — o **Hall** abre o `GuildSheet room="salao"` (lote `guilda`) e a **Arena** abre `room="feira"` (lote `feira`, no lugar do antigo `guilda` da Arena; `GUILDA_LOT_ART` deixou de ser usado ali).
 **Chamado por:** `src/App.tsx` (lazy).
 **Régua:** `src/components/nav/areaShell.render.test.tsx` (o molde), `src/components/mercado/MercadoSheets.render.test.tsx`, `src/components/arena/arenaSheets.render.test.tsx`, `src/components/play/playArea.render.test.tsx`, `src/components/nav/areaLabHall.render.test.tsx`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `FocusRewardResult` (type) — `{ accepted, items: FocusLootItem[], chancePercent }` do prêmio de foco.
 
 ### `src/components/guild/BossCheerPrelude.tsx`
 **Dono de:** a torcida do Chefe da Feira (dono, 30/10/2026): tela antes do golpe (cena parada, mascote, barra), até 30 s ou "Go!"; os toques vão em baldes de 3 s para `guildFeiraAttack`, e o servidor (`simularAtaque`) os aplica de forma determinística — sem toques, resultado idêntico ao de antes.
@@ -462,6 +503,9 @@ Ao fechar a fala de orgulho, abre o toast "Desfazer" de 5 s das tarefas comuns (
 **Chamado por:** `guild/GroveVisor.tsx`, `guild/GroveCena.tsx`.
 **Régua:** `guild/GroveWalkers.render.test.tsx`, `utils/groveWalkers.test.ts`.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `GroveWalkersProps` (interface) — `language`, `guild` (só `members`), `mySprite` e ganchos dos sprites que andam no panorama.
+
 ### `src/components/guild/GuerraVisor.tsx`
 **Dono de:** o visor da GUERRA de guilda (PR4): o esquadrão da roda (até 4) de um lado e, do outro, silhuetas pálidas do esquadrão rival (a mesma quantidade) sobre o cenário `bg-arena-spotlight`. Os rivais são só silhueta de propósito: o servidor nunca manda estágio, linha nem nome de pessoa de outra guilda (LV-G10).
 **Exports:** `GuerraVisor(props)`, `GUERRA_VISOR_HEIGHT` (176).
@@ -474,6 +518,21 @@ Ao fechar a fala de orgulho, abre o toast "Desfazer" de 5 s das tarefas comuns (
 **Exports:** `GroveVisor(props)`, `GROVE_VISOR_HEIGHT` (176).
 **Chamado por:** `src/components/guild/GuildSheet.tsx`.
 **Régua:** `src/utils/groveStage.test.ts` (a lógica), `src/components/guild/GuildSheet.render.test.tsx`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `CENA_W`, `CENA_H` (const) — dimensão do panorama v2 do Bosque em px da imagem: 1700 × 1129.
+- `CLAREIRAS` (const) — caixa medida (x0/x1/y0/y1, px da imagem) da clareira de terra batida de cada estação (outono, inverno, primavera, verão); o teste a remede na imagem.
+- `SLOTS_X` (const) — centro X de cada clareira em % da largura da cena, derivado de `CLAREIRAS`.
+- `chaoY` (function) — Y do chão da árvore em % da altura: 78 % da altura da clareira da estação.
+- `ESCALA_CENA` (const) — 1: a cena ocupa a altura útil inteira (panorama de ~3,3 telas).
+- `OCUPACAO_COMPLETA` (const) — 0,9: a árvore completa (nível 4) mede 90 % da largura da clareira.
+- `SPRITES` (const) — medidas do export de cada árvore (px do sprite): caixa `H` e largura/altura dos níveis 4 e 5 (`w4`,`w5`,`h4`,`h5`).
+- `kSprite` (function) — px da cena por px do sprite, para o nível 4 medir `OCUPACAO_COMPLETA` da clareira.
+- `alturaCaixa` (function) — altura da caixa do sprite em % da altura útil (`H × kSprite / CENA_H × ESCALA_CENA`).
+- `CRIATURA_Y` (const) — 86: onde as criaturas pisam (% da altura), abaixo do chão de qualquer clareira.
+- `SPRITE_PANORAMA` (const) — escala inteira dos sprites que andam pelo panorama: `own` 96 (o seu), `other` 64 (dos outros).
+- `FAIXA_Y` (const) — 2,5: cada uma das 3 faixas de profundidade desce isto (% da altura); a mais funda pisa em `CRIATURA_Y`.
+- `GroveVisorProps` (interface) — props do visor: `language`, `guild` (size/members/bosque), `mySprite`, nível por estação (0 = vazio, 1..5) e demais ganchos do visor.
 
 ### `src/components/guild/GuildSheet.tsx`
 **Sync 16/11/2026 (`b0c1e59c..6b7773143`):** `missao.onVerAchado` (reabre o que a volta achou, `utils/feiraVolta.ts`); botão "Convidar" abre `GuildInviteSheet` (§321); `GuildBuffs` substitui a Loja do clã (`GuildLoja` apagado); o saldo da doação é o inteiro (o Bit de Crédito também doa, §373); Guerra e Feira entram livres, BUSCAR guerra/RODADA do chefe/MANDAR perguntam com o Soulmon dormindo (§329); "Tentar de novo" só texto ao lado do CTA (§316c).
@@ -504,6 +563,9 @@ Ao fechar a fala de orgulho, abre o toast "Desfazer" de 5 s das tarefas comuns (
 ### `src/components/ui/EscolhaLinha.tsx`
 **Emenda 01/12/2026:** a recompensa (`reward`) fica na coluna do nome, abaixo do detalhe, e não ao lado do botão: em 360 px ela esmagava o nome e empurrava o "Fight" para fora. Vale para Torneio, Arena aberta e Fusão.
 **Dono de:** a linha "escolha 1 de N" extraída do Torneio (§488): mini-visor à esquerda, nome/detalhe, recompensa e botão de ação (primary `sm` com `wide: true` = leva a arte; alvo 44 px, `minWidth` 96, rótulo visível contido no nome acessível) — e o botão `SortearNovos`. **Exports:** `EscolhaLinha(props)`, `SortearNovos(props)`, `escolhaCardStyle`. **Chamado por:** `TournamentPage.tsx` (Ranqueada e Treino), `arena/DueloSheet.tsx` (Arena livre, §489) e `play/Match3Escolha.tsx`. `SortearNovos` aceita `ariaLabel` e rótulo em nó (a Arena põe o custo num `span`). Sem CSS novo (estilos inline com tokens do kit).
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `EscolhaLinhaProps` (interface) — `lead` (arte, normalmente `MiniGlass` 64), `title` e demais campos da linha de escolha.
 
 ### `src/components/play/GameCard.tsx`
 **Dono de:** a carta de jogo dentro da MOLDURA de card (`CardFrame`; arte ou placeholder procedural no vão, nome na placa, descrição opcional no pergaminho — o Salão passa só o título; selos fora do botão) e a grade de 2 colunas usadas pelas folhas `SalaoSheet`, `MenteSheet` e `RefugioSheet`. A arte é `src/assets/soulmon/cards/<id>.webp` (`docs/CARDS-JOGOS.md`).
@@ -542,6 +604,9 @@ Ao fechar a fala de orgulho, abre o toast "Desfazer" de 5 s das tarefas comuns (
 
 ### `src/components/play/OficinaPrioridades.tsx`
 **Dono de:** a etapa/card **Prioridades** (12/11/2026, REGISTRO §313; substitui a Matriz de Eisenhower): `OficinaPrioridades({ language, tasks, onSetIce?, onComplete? })` lista TODAS as tarefas abertas (hábito fica de fora), ordenadas por `sortByIce` (maior pontuação no topo; sem nota no fim com o chip «Classificar»); cada linha tem o ✓ (conclui pela origem), o nome, a pontuação em destaque discreto e os 4 valores em chips curtos. Tocar na linha abre `IceSheet` — um `ModalSheet` (modalDepth/Voltar) com 4 seletores 1–5 (`role=radiogroup`, alvo ≥ 48 px, legenda do 1 e do 5 em `ICE_COPY`), a pontuação ao vivo e «Salvar»/«Tirar a classificação». Só desenha e coleta; a conta é de `utils/iceScore`. Não muda a ordem da Home. **Régua:** `OficinaPrioridades.render.test.tsx`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `PrioTask` (interface) — tarefa da oficina: `id`, `name`, `completed`, `kind?: 'habit'`, `ice?`.
 
 ### `src/components/play/OficinaTags.tsx`
 **Sync 16/11/2026 (`b0c1e59c..6b7773143`):** perdeu os rótulos da matriz de Eisenhower.
@@ -582,6 +647,9 @@ Ao fechar a fala de orgulho, abre o toast "Desfazer" de 5 s das tarefas comuns (
 **Chamado por:** `src/App.tsx` (só com `currentView === 'home'`).
 **Régua:** `src/components/nav/avisos.render.test.tsx`.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `AVISOS_LINK_ENABLED` (const) — `false`: o link de avisos (selo-ponto) está desligado.
+
 ### `src/components/nav/AvisosSheet.tsx`
 **Dono de:** a folha (`ModalSheet`) dos avisos do dia, na ordem da fila de prioridade da Home (a fila não mudou, só o lugar onde é lida); o check-in da janela entra por ela. Fecha sozinha quando o último aviso some.
 **Props principais:** `open`, `language`, `items` (`{ key, node }[]`), `onClose`.
@@ -603,6 +671,9 @@ Ao fechar a fala de orgulho, abre o toast "Desfazer" de 5 s das tarefas comuns (
 **Exports:** `MissionsSheet(props)`.
 **Chamado por:** `src/App.tsx`.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `MissionsTab` (type) — `'daily' | 'weekly' | 'achievements'`.
+
 ### `src/components/ui/Celebration.tsx`
 **Dono de:** a celebração curta (rodada 7, M5) — 12 faíscas CSS, ~1,3 s, uma vez, decorativa (`aria-hidden`). Em `prefers-reduced-motion` o CSS (`.sm2-celebrate`, bloco canônico) a esconde.
 **Props principais:** `fixed?` (sobre a tela, para a meta do dia), `onDone?`.
@@ -617,6 +688,9 @@ Ao fechar a fala de orgulho, abre o toast "Desfazer" de 5 s das tarefas comuns (
 **Chamado por:** `games/ResultScreen.tsx`, `ui/Celebration.tsx`, `Match3Game.tsx`, `EvolutionCeremony.tsx`, `DuelScreen.tsx`.
 **Régua:** `src/components/games/fxPack.render.test.tsx`.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `BannerSet` (type) — `'epic' | 'game'`: conjunto de banners do desfecho do `ResultScreen`.
+
 ### `src/components/nav/AreaScene.tsx`
 **Sync 16/11/2026 (`b0c1e59c..6b7773143`):** props novas `onNoticeClose` (X do aviso: sem ele o aviso é só texto) e `palco` (camada extra no palco da imagem: a chave do Calabouço na Exploração, `DungeonKeyBadge`).
 **Dono de:** o MOLDE de uma área do Mapa (minimal-ui F4) — fundo de cena e "lotes" (construções clicáveis, posicionadas em % sobre a cena). ⚠️ **Decisão do dono, 28/09/2026: não existe mais NPC anfitrião fixo no rodapé da cena.** Cada lote tem o NPC dele próprio, mostrado só dentro da folha que abre ao tocá-lo (`AreaSheet`, via `lotNpcArt`) — a `AreaScene` não desenha NPC nem balão de fala nenhum. Não decide o conteúdo de cada folha — isso é do `AreaView`.
@@ -626,6 +700,9 @@ Ao fechar a fala de orgulho, abre o toast "Desfazer" de 5 s das tarefas comuns (
 **Chamado por:** `src/components/nav/AreaView.tsx`.
 **Régua:** `src/components/nav/areaShell.render.test.tsx`.
 **Delta 13/11/2026 (REGISTRO §319):** prop `palco?: ReactNode`, desenhada DENTRO do palco da imagem (só com prédios pintados), em % da arte; a Exploração passa a `DungeonKeyBadge`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `lotZIndex` (function) — pura: z-index do lote pelo `top` (`max(1, 100 − round(top))`; sem `top` legível = 1), para o rótulo de baixo não ser coberto.
 
 ### `src/components/nav/DungeonKeyBadge.tsx` (13/11/2026 — REGISTRO §319)
 **Dono de:** a chave do Calabouço no mapa da Exploração: com a chave valendo, o ícone `recompensa-chave.png` (arte do dono, `icones-ui/interacao`) + o relógio até ela expirar (`formatEnergyCountdown`, anda de 1 em 1 s), na caixa `EXPLORACAO_CHAVE_BOX` (ponte entre Passeio e Calabouço). Sem chave ou relógio zerado: não desenha nada. Só visual (sem toque); `role="img"` com o rótulo falado em h/min.
@@ -657,12 +734,19 @@ Ao fechar a fala de orgulho, abre o toast "Desfazer" de 5 s das tarefas comuns (
 
 **Sync 09/12/2026 (`34c8a1b0..cde933cf`):** novo export `LONG_PRESS_MS` = 300: toque longo parado que arma o arrasto com o dedo (o resto é rolagem da lista).
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `MochilaAbaVista` (type) — abas visíveis: as de estoque (`MochilaAba`) + `'materiais'` (somente leitura).
+- `isFoodKey` (function) — reexportado de `utils/shop`: diz se a chave é de comida.
+
 ### `src/components/home/FeedBubble.tsx`
 
 **Papel:** balão do pet ao comer — mostra a COMIDA dada em 3 estágios (~350 ms cada) e some; sem arte dos estágios: prato do Restaurante (`dish:<id>`) mostra a arte do prato (`ITEM_ART`, 32 px sem `pixelated`, `data-stage="item"`, D-70 08/12/2026); comida comum mostra só um coração (`ITEM_ART['💗']`), nunca as mãozinhas. Movimento reduzido: estágio 1 e some.
 **Props:** `emoji`, `runKey`, `reducedMotion`, `position`, `onDone`.
 **Estado/efeitos relevantes:** `stage` + timers por `runKey`.
 **Usado por:** `CompanionHUD.tsx` (disparado por `feedAnim`).
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `EAT_STAGE_MS` (const) — 350: duração de cada etapa da animação de comer.
 
 ### `src/components/home/statTips.ts`
 **Sync 16/11/2026 (`b0c1e59c..6b7773143`):** a dica da energia cita a velocidade ×1,5 dormindo (`SLEEP_ENERGY_REGEN_BONUS`).
@@ -751,6 +835,11 @@ Ao fechar a fala de orgulho, abre o toast "Desfazer" de 5 s das tarefas comuns (
 **Dono de:** o painel do chat da beta12 (meia tela estilo WhatsApp e tela cheia com o sprite no canto); recebe a barra de digitar do `ChatBox` e a lista de até 20 mensagens da sessão (`role="log"`). Decisões em `docs/beta12/DECISOES-C.md`.
 
 **Chamado por:** `src/components/ChatBox.tsx`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `ChatModo` (type) — `'barra' | 'meia' | 'cheia'`.
+- `ChatMsg` (interface) — mensagem: `id`, `de` (`'user' | 'pet'`), `texto`.
+- `CHAT_MSGS_VISIVEIS` (const) — 20: mensagens que a tela guarda e mostra (§F.11).
 
 ### `src/components/ChatBox.tsx`
 **Sync 16/11/2026 (`b0c1e59c..6b7773143`):** props novas: `onUserMessage` (qualquer mensagem enviada conta para a missão "Conte como você está se sentindo", sem olhar o conteúdo; não dispara na resposta local da ponte nem sem rede), `focusRequest` (`Date.now()` do toque; só vale 4 s) e o sprite equipado no canto da tela cheia; o painel passa a ser o `ChatPanel`; qualquer diálogo que entra no documento tira o painel de cena; `fecharChat` em `useCallback` (§439).
@@ -913,6 +1002,11 @@ Comprar Frasco de Alma (02/12/2026, dono): botão só com o ícone do frasco, `x
 
 **Sync 09/12/2026 (`34c8a1b0..cde933cf`):** novos exports da revanche (S42, 06/12/2026): `REMATCH_START_FRACTION` = 0,2 e `REMATCH_RAMP_S` = 10; `rematchSpeedAt(t, finalSpeed)` recomeça a 20% da velocidade FINAL da corrida anterior e sobe linear até a velocidade normal (`runSpeedAt`) em ~10 s. Sair do jogo zera (o valor vive só na tela montada).
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `dinoPetMirrored` (function) — `artFacesLeft(stage, demoCharacterId)`: a corrida corre para a direita, então arte de perfil esquerdo é espelhada.
+- `RUN_SPEED_START`, `RUN_SPEED_ACCEL`, `RUN_SPEED_CAP` (const) — velocidade da corrida: 260 inicial, +24 por segundo, teto 1300 (`runSpeedAt`).
+- `DASH_START_CHARGES` (const) — 5: cargas de dash do nível 2.
+
 ### `src/components/DuelScreen.tsx`
 **Sync 16/11/2026 (`b0c1e59c..6b7773143`):** companheiro invocado em cena (`companheiroTurnos` = `FighterFx.comp` de cada lado; `summonsDoGrupo`); o tipo do básico sai da identidade SEM Coroa/Amuleto/Garra (`fighterIdentitySemItensFromFx`, `tipoDoBasicoPvp`, §332); os números dos ticks de DoT entram no começo da ação do golpe seguinte (`sceneTimeOf`, §334); o especial usa o `impacto` do especial do oponente quando há.
 **Dono de:** a TELA do duelo fantasma do Torneio. Os pets lutam sozinhos e o dono torce. Só anima: quem decide é o servidor (`match`), e a regra é `functions/api/_duel.js` sobre o núcleo v3.
@@ -921,6 +1015,9 @@ Comprar Frasco de Alma (02/12/2026, dono): botão só com o ícone do frasco, `x
 **Quem chama:** `TournamentPage` (`fight` chama `startDuel`; o treino monta as fichas locais com `soulCombatant` e `npcSide`; o × antes do fim chama `leaveDuel` = derrota). Sair antes do fim NÃO entrega o resultado depois.
 **Régua:** `src/components/DuelScreen.render.test.tsx` e `TournamentPage.duelo.v3.render.test.tsx`. Nasce muda (R-NOVA).
 **Sync 09/11/2026 (`5229b1be..62f204e1b`):** **HP base no duelo** (`hpExibidoPvp`, `utils/combate/fight.ts`): o máximo mostrado (`maxHpOf`) é o HP base da Arena, não o inflado do PvP (`PVP_HP_SCALE` saiu daqui) — só exibição; a simulação e o servidor seguem iguais. Props novas: `scene?` (CSS `background`; o Torneio passa o coliseu da faixa, `coliseuSceneFor`; ausente = `DUEL_SCENE.bg`, sem `sceneElement`) e `oppEspecialNome?` (nome do especial do oponente, público e já filtrado no servidor). O fim da luta mostra `ResultBanner` (victory/defeat/draw, `ui/SpriteFx.tsx`); `me` leva `stageIcon` (ícone de estágio na placa) e o impacto do golpe vem de `meleeImpactOf`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `DuelScreenProps` (interface) — `scene?` (CSS `background` da arena), fichas dos dois lados como o servidor mandou em `duelStart`, e ganchos da luta.
 ### `src/components/GuildWarReplay.tsx`
 **Dono de:** o "Assistir" da Guerra de clãs (22/11/2026, P4/C): reproduz os duelos de uma guerra já resolvida, um depois do outro, com `DuelScreen observar` e silhuetas neutras (nunca nome nem estágio de outra guilda).
 **Exports:** `GuildWarReplay({ replay, onClose })`.
@@ -976,6 +1073,11 @@ Sobrepõe o `bitsCap` do `ResultExtrasContext` com o teto diário efetivo da Fen
 **Régua:** `src/components/games/BattleStage.test.tsx` (layout em números; o que cada ação desenha; escudo no lugar do impacto; movimento reduzido); `ArenaGame.torcida.render.test.tsx`, `DuelScreen.render.test.tsx`. Nasce muda (R-NOVA); keyframes `sm-bs-*` em `src/index.css` (e as regras de movimento reduzido no bloco canônico).
 **Sync 09/11/2026 (`5229b1be..62f204e1b`):** `StageFighter.stageIcon?` (id da forma → `EstagioIcone` antes do nome na placa; cai em `stage` no inimigo; bebê/ausente = sem ícone). `StageAction.impacto?: ImpactoMelee` (corpo a corpo: `concussao` troca o corte pelo splash) e `cut?` — o golpe `ranged` vira CORTE (lâmina que viaja até o alvo) quando `cut` ou `impacto === 'corte'` (decidido por elemento, 08/11): a lâmina/projétil **nasce pequena e cresce** (~0 → 100%) nos dois sentidos pela escala de perspectiva de `projectileScaleRange` (`utils/combate/projetilEscala.ts`, `--s0`/`--s1`, classe `sm-bs-persp`); o loop de status ganhou `lento`, `queimadura`, `veneno` em `LOOP_PRIORITY`; `useMiraFlash` pisca o anel de mira.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `strikeFormOf` (function) — forma do golpe: a do `kind`, ou no especial a da skill (`strike`, padrão `'ranged'`).
+- `ORB_PX`, `ORB_PX_SPECIAL` (const) — tamanho da esfera à distância: 60 px no básico, 150 no especial.
+- `SLASH_SCALE`, `SLASH_SCALE_SPECIAL` (const) — escala do corte físico: 0,95 no básico, 1,75 no especial; o `fxScale` da tela multiplica.
+
 ### `src/components/games/useGroupBattle.ts`
 **Sync 16/11/2026 (`b0c1e59c..6b7773143`):** devolve `summon: readonly number[]` (turnos do companheiro de cada lutador; o contador real `FighterFx.comp`; índice 0 = pet, 1+i = inimigo; `SEM_COMPANHEIRO` é a mesma referência vazia sempre).
 **Dono de:** o RELÓGIO da luta em GRUPO da Arena no núcleo v3 (PR3b): consome os eventos de `groupFightSteps` (`attack`/`tick`/`ko`/`cast`) no relógio do núcleo, em segundos. A animação do golpe começa `impactMs` antes e o número e a barra mudam NO IMPACTO; evento novo com a animação rodando a CORTA no impacto; o especial em área desenha o hit em todos os alvos do mesmo instante; o `cast` do pet PAUSA o relógio (anel) e o do inimigo abre a esquiva; a torcida vira descarga por `cheerDrain`.
@@ -984,6 +1086,9 @@ Sobrepõe o `bitsCap` do `ResultExtrasContext` com o teto diário efetivo da Fen
 **Régua:** `ArenaGame.torcida.render.test.tsx`, `DungeonGame.defesaAuto.render.test.tsx` e `NightmareBattle.render.test.tsx` (instrumentam a entrada do núcleo por `vi.mock`); `arena.semRandom.contract.test.ts` e `dungeon.v3.test.ts` (sem `Math.random`).
 
 **Sync 09/12/2026 (`34c8a1b0..cde933cf`):** novo export `COMP_STRIKE_TAIL_MS` = 250: pausa de apresentação depois do 2º golpe do companheiro no Pesadelo (só visual: o relógio da luta segue parado).
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `RAPIDO_RING_GRADE` (const) — `'bom'`: nota fixa do especial do pet no modo rápido (speed > 1).
 
 ### `src/components/games/useMiraFlash.ts`
 **Dono de:** o marcador do ALVO POR TOQUE (dono, 03/11/2026): o anel tracejado dourado aparece só por 1 s depois do toque num inimigo e some; a escolha continua valendo (`aria-pressed`). Tocar de novo reacende. Estático, então vale igual com movimento reduzido.
@@ -1002,6 +1107,9 @@ Sobrepõe o `bitsCap` do `ResultExtrasContext` com o teto diário efetivo da Fen
 **Exports:** `RING_TAG` · `DODGE_TAG` · `PERSONAL_TAG`.
 **Quem chama:** `ArenaGame`, `DungeonGame`, `NightmareBattle` (um dono só para as três telas).
 **Régua:** `ArenaGame.torcida.render.test.tsx`, `DungeonGame.defesaAuto.render.test.tsx`, `NightmareBattle.render.test.tsx`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `ELEMENT_ADVANTAGE_TAG` (const) — selos PT/EN da vantagem elemental (só ±1): `up` "Super eficiente!"/"Super effective!", `down` "Pouco eficiente"/"Not very effective".
 
 ### `src/components/games/PveMechanics.tsx`
 **Dono de:** o DESENHO e o gesto das duas mecânicas ativas do PvE (04/10/2026) — a regra (notas, multiplicadores, janelas) é de `utils/energia.ts`. `SpecialRing` é o anel que encolhe sobre o alvo (estilo Pokémon GO): desenhado por JS (intervalo curto), não por CSS, porque é a mecânica essencial e o `prefers-reduced-motion` não pode congelá-la (WCAG 2.3.3); um toque QUALQUER na tela (ou o botão do alvo, para teclado) para o anel e dá a nota; sem toque vale `ruim` depois de um respiro. `DodgeButtons` são as setas de cada lado do pet (alternativa por toque/teclado ao deslize).
@@ -1256,6 +1364,9 @@ Os itens e o "x2" vêm de `NivelItens.tsx` (`ListaDeItens`, `ItensDoNivel`).
 
 **Sync 09/12/2026 (`34c8a1b0..cde933cf`):** novo export `friendTrainingOpp(friend, real?)`: a ficha REAL do amigo (decisão do dono, 17/11/2026) quando o servidor a entregou (`combatant` e `special` presentes); senão o lado comum de `friendTrainingSide`. A prop `friendSide?: DuelSide | null` leva essa ficha.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `TrainingFriend` (interface) — parte pública de um amigo usada no treino (`action=player`): estende `OpponentArtSource` com `name`, `petName?`, `element?`.
+
 ### `src/components/LibraryPage.tsx`
 **Sync 16/11/2026 (`b0c1e59c..6b7773143`):** a busca do "Convidar" vira `usePlayerSearch`/`PlayerSearch` (acha quem está com o PvP desligado, §351); a memória de Biblioteca vem de `useLibraryMemory` (`seen`, `formsMap`, `markSeen`, `record`); portão do Soulmon dormindo (`useRequireAwake`); nome do clã por baixo do jogador (`PlayerName`).
 **Dono de:** a Biblioteca — diretório de jogadores, amigos e o painel cooperativo, com quatro estados explícitos (carregando/vazio/erro/sem rede).
@@ -1338,6 +1449,11 @@ Os itens e o "x2" vêm de `NivelItens.tsx` (`ListaDeItens`, `ItensDoNivel`).
 **Dono de:** o balãozinho de aviso acionável da Home (REGISTRO §56): não é modal, some sozinho em `NOTICE_TOAST_MS` (8 s) e o toque abre a folha de Avisos.
 **Exports:** `NOTICE_TOAST_MS` · `NOTICE_TOAST_KEYS` (`refeicao`, `refugio`, `termos`, `triagem`, `recomeco`) · `NoticeToastKey` · `pickNoticeKey(presentes, vistos)` (puro: o primeiro ainda não visto) · `noticeToastText(key, language)` · `NoticeToast({ noticeKey, language, onOpen, onDone })`.
 **Chamado por:** `src/App.tsx`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `NOTICE_ONCE_KEYS` (const) — avisos mostrados uma única vez na vida: `['termos']` (§56); os demais seguem 1×/dia.
+- `parseNoticeSeen` (function) — pura: `<dia>|<chave>,<chave>` → chaves vistas neste dia (outro dia/lixo = nenhuma).
+- `recordNoticeShown` (function) — pura: devolve o que gravar ao mostrar uma chave (registro do dia e, se de uma vez, o "sempre").
 
 ### `src/components/NotificationManager.tsx`
 **Dono de:** o agendamento em memória de toasts/notificações locais (nudges de hábito, boa noite, lembrete de deitar) — não decide texto/hora (isso é `functions/api/_pushCopy.js`).
@@ -1496,6 +1612,9 @@ Os itens e o "x2" vêm de `NivelItens.tsx` (`ListaDeItens`, `ItensDoNivel`).
 **Delta 15/10/2026 (REGISTRO §81):** depois dos Termos entra a `NpcSequence` da Ambra (`AMBRA_INTRO`, -14; só para quem ainda não gravou o passo do nome); o fim das perguntas é o `OvoCristal` (`CHOICE_STEP`, -7) — ⚰️ saíram a escolha grátis/completo, o REVEAL DEMO (-4), o `REGISTER` da demo e `handleUnlockFull`; o primário abre o `UnlockAccountModal` (`reason="ovo"`, `aoComprar` -> `comprado`), o secundário abre `DEMO_PICK` ("Soulmon guia") + `ConfirmDialog` e, no "Sim", `AMBRA_DEMO` (-15) e `finish()` (`mode: 'demo'`); "Chocar" dispara `useLuzDeChocar` e, coberta a tela, entra o passo 1 do ritual pago. Régua nova: `.ovo.render.test.tsx`; `.gratis.render.test.tsx` removido.
 **Avisos do arquivo:** ⚰️ **`FAVORITE_STEP` não renderiza mais nada desde 22/09/2026** — o degrau "Qual sua criatura favorita?" saiu do ritual (decisão do dono: o jogador só insere texto que vai para o prompt depois do Renascimento), e com ele os estados `favoriteCreature`/`skipFavorite` e o campo homônimo do `OracleInput` montado aqui. A **constante continua valendo 5**: `utils/oracleDraft.ts` persiste o `step`, então renumerar mandaria quem retomou um rascunho para a tela errada. O degrau é pulado nos dois sentidos (`next()` em `FAVORITE_STEP − 1` → `QUIZ_START`; `back()` em `QUIZ_START` → `FAVORITE_STEP − 1`) e o inicializador de `step` desvia para `QUIZ_START` o rascunho antigo parado nele. `ORACLE_DRAFT_VERSION` **não subiu**, de propósito. As 6 perguntas do ritual continuam sendo `ORACLE_QUESTIONS`; o teste psicométrico de 20 itens é bifurcação sem volta, decidida ANTES do reveal; modo `upgrade` roda o MESMO ritual sem intro/cadastro e troca só a criatura (estágio/atividades/Bits/histórico continuam). **Conta excluída (desde `a6c1cd8a`, adendo 11; reescrito em `592e2c14`, QA Rodada 2 F1/A1/A2):** `avisoContaExcluida` (`useState` com inicializador que lê E apaga `STORAGE_KEYS.ACCOUNT_DELETED_NOTICE`, uma vez) — e, **novo, o portão com lápide ANTES do onboarding**: `aposAutenticar(mail?)` (chamado pelos dois logins, senha e Google) roda `checarContaExcluidaNoLogin` (`cloudSave.ts`); conta com lápide → **não entra no "porquê"**: apaga a notice, mostra o aviso, limpa o e-mail e volta a `IDENTITY_STEP`. A R1 só descobria a lápide DEPOIS de criar conta nova sob o mesmo saveId (410 → wipe → loop — FATAL). Acessibilidade: a região `<div aria-live="polite" aria-atomic data-account-deleted-live>` existe VAZIA na primeira pintura e o texto entra pós-montagem (`avisoAnunciado`, `setTimeout(0)`) — senão o leitor de tela não anuncia; com aviso, renderiza `<section aria-labelledby="sm2-conta-excluida-titulo" data-account-deleted-notice>` com cabeçalho "Conta excluída"/"Account deleted" e a frase de `mensagemContaExcluida` com a data (⚰️ `<p role="status">` sem cabeçalho, sem saída — "se não foi você" agora tem texto). Idioma por `resolveLanguage`.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `SOUL_LINK_ARTE` (const) — reexporta a arte do elo da alma (`SOUL_LINK_ARTE`).
+
 ### `src/components/ChocarBB.tsx`
 **Dono de:** o CHOCAR do BB em tela cheia (Início BB, REGISTRO §472, 17/11/2026). A Home o abre quando a arte do BB já está no acervo e o aparelho tem o marcador "ainda vai chocar" (`utils/inicioBB.ts`). Mesma cena e rachadura do `OvoCristal`: a pessoa toca `OVO_TOQUES_PARA_BOTOES` vezes, a luz turquesa cobre a tela e o BB aparece; a apresentação (`NpcSequence` com as falas de `soulmonIntroLines`) só entra com a imagem CARREGADA (pré-carga com `Image`). Arte que não carrega: "Continuar" sem apresentação.
 **Props principais:** `ChocarBB({ language, spriteUrl, nome, falas, onDone })` — só apresentação; o `App` grava o "chocou" (`limparBBNascimento`).
@@ -1581,6 +1700,11 @@ A passagem do fim das perguntas para a cena do cristal (`PRONTO_STEP` do Início
 **Avisos do arquivo:** esmaecer é TINTA (`muted`), nunca `opacity` — na linha, na gaveta e no `<details>`; `someday`/`dropped` ficam na gaveta, nunca na lista; o selo da linha é o TIPO (`task_alt`/`event_repeat`), não a categoria.
 
 **Sync 09/12/2026 (`34c8a1b0..cde933cf`):** novo export `diasDaTarefa(t, now)`: tarefa "uma vez" cai no dia da data dela; sem data (ou vencida) é de hoje; com data a 7 dias ou mais não entra em dia nenhum (`[]`).
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `AllLine` (interface) — linha da lista "todos": `key`, `kind` (task/habit), `name`, `preview`, `days`, `foraDeHoje`, `onEdit`.
+- `filterAndSortLines` (function) — pura: busca sem acento/caixa + filtro de dia, em ordem alfabética.
+- `groupLines` (function) — pura: separa `{ tasks, habits }` mantendo a ordem (D-07).
 
 ### `src/components/TaskMeta.tsx`
 **Dono de:** a faixa de metadados de uma tarefa (assombrada/atrasada/parada/adiada) — a diferença entre ALERTA e CONVITE, sem vermelho de cobrança.
@@ -1815,6 +1939,10 @@ Era um `<img>` com fallback visual (SVG de erro em base64) remanescente do impor
 **Régua:** `src/components/pixel/RitualPanel.render.test.tsx`.
 **Avisos do arquivo:** coluna única até 768px (duas colunas só a partir daí, e nem isso é feito aqui); nome do item trunca com `…` + `title` completo, nunca altura dependente de texto; sem ícone não sobra caixa vazia (quadro de cobre em volta do ícone saiu por direção do dono); a coluna de texto inteira é o botão de editar.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `checkBoxStyle` (function) — `CSSProperties` da caixa de check por forma: marcado, parcial (`mixed`, contorno bronze) ou vazio tracejado (`dashed`, inerte).
+- `CheckMark` (function) — check turquesa com glow baixo; só existe marcado.
+
 ### `src/components/pixel/SpriteAnim.tsx`
 **Papel:** spritesheet quadro a quadro DENTRO do visor — tira horizontal de N células avançada por `background-position` em `steps(N)`; `prefers-reduced-motion` mostra o último quadro (`.sm-sheet` no bloco único de movimento reduzido do `index.css`).
 **Props:** `sheet` (`AnimSheet` de `utils/animArt.ts`), `size`, `durationMs`, `loop`, `style`, `className`.
@@ -1826,6 +1954,10 @@ Era um `<img>` com fallback visual (SVG de erro em base64) remanescente do impor
 **Props:** `value`, `max`, `label`, `style`.
 **Usado por:** `CompanionHUD.tsx` (HP e energia no canto do palco, `data-visor-hud`).
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `VISOR_BAR_CAP`, `VISOR_BAR_STEP`, `VISOR_BAR_SEG` (const) — geometria lógica 1× da barra: tampa 6, passo 7, segmento 6.
+- `visorBarWidth` (function) — largura 1× para um `max`: `CAP + STEP × max + CAP`.
+
 ### `src/components/games/GameKit.tsx`
 **Dono de:** as peças partilhadas dos minijogos pelo canvas Jogos (DECISÕES §25, D-J3…D-J8): a página que toma a tela (`GameRoot`, `data-game-root`, reserva embaixo a faixa do link de canto `--sm-corner-h` — B2; ⚰️ era `--sm-bottomnav-h`, a barra que saiu na minimal-ui F1), o chrome vetor (`GameHeader`: Fredoka 20 ou Rubik 14/500 na run + linha 12 `muted` + × 44 pelado, o PRIMEIRO interativo), o **visor de jogo** (`GameVisor`: `Viewport` a 2× de 174 lógicos = 348 CSS px, cena em `cover` com `image-rendering: auto`, filhos absolutos dentro), o sprite 256² a 128/64 (`VisorSprite`, `flip` = de frente para o pet, idle `.sm-battle-idle`), o FX 128² a 1×/0,5× (`VisorFx`, chave EMOJI de `FX_ART`), as barras de HP fora do vidro (`HpBars` sobre `PixelMeter`: "You" ciano, o outro `gold-fill` — nunca ❤️/vermelho), o popup do golpe (`FxPopup`: `role=status` com o FX num `MiniGlass` 64 + título 14/500 + detalhe 12 `muted`, mesma tinta em "PERFECT!" e "Too slow!"), a etiqueta 24 com valor em `ink` (`StatTag`) e os estilos de fase (`phaseTitle`/`phaseLine`).
 **Exports:** `GAME_VISOR_W` (174) · `DIALOG_VISOR_W` (144) · `GameRoot` · `GameHeader` · `GameVisor` · `VisorSprite` (prop `hop`: contador de acertos → pulinho de 300 ms, classe `.sm-visor-hop`, usado por `EcoGame` e `BolhasGame`; 04/10/2026) · `VisorFx` · `HpBars` · `FxPopup` · `StatTag` · `phaseTitle` · `phaseLine`.
@@ -1835,6 +1967,10 @@ Era um `<img>` com fallback visual (SVG de erro em base64) remanescente do impor
 **Régua:** exercitado por `ArenaGame.render.test.tsx` (a raiz `data-game-root` é a MESMA da Masmorra).
 **Avisos do arquivo:** tudo por `style` inline (footgun 1); `scene` é o shorthand `background` de `utils/dungeonScenes.ts` (`url(...) center/cover` ou pilha de gradientes) — nunca `backgroundColor`, e sem misturar com `backgroundSize`/`backgroundPosition` (aviso do React em re-render); o FX de derrota/faísca vai sempre na caixa do OUTRO, nunca sobre o pet (X1 da crítica).
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `GameStory` (function) — contexto narrativo do minijogo (D-01): 1–2 frases por `GameStoryId`, logo abaixo do `GameHeader`; `compact` = linha menor.
+- `VisorSparks` (function) — fagulhas decorativas (`aria-hidden`, sem animação, suavizadas) à direita na caixa do outro, nunca sobre o pet.
+
 ### `src/components/games/ResultScreen.tsx`
 **Sync 16/11/2026 (`b0c1e59c..6b7773143`):** prop `playAgainArt` (PNG do prédio no botão "jogar de novo", no lugar do glifo); `noteMinigameOutcome` (métricas); o "jogar de novo" dos jogos do Salão mostra o ticket (`useFunTicketCost`).
 **Dono de:** a tela de resultado PADRÃO de todo minijogo (Proposta D, dono, 27/10/2026; `product/resultado-padrao/`): visor com o Soulmon reagindo ao desfecho (`win`/`record` alegre, `calm`, `tired`; classes `.sm-result-*` no fim do `index.css`), título Cinzel + frase, UMA métrica-herói (32 px; 7+ dígitos cai para 24), selo dourado só no recorde, faixa opcional (a célula "Melhor" some no recorde), livro "Ganhou" com uma moeda por linha (`BitsAmount`, Honra em serifa dourada, itens) e dock fixo (jogar de novo + sair). Revelação em degraus (~2,6 s), toque pula, `prefers-reduced-motion` = estado final no 1º quadro; região viva `role=status` existe vazia antes do conteúdo. Mudo (R-NOVA). Não conhece regra de recompensa nem de recorde: quem chama passa os dados prontos.
@@ -1843,6 +1979,11 @@ Era um `<img>` com fallback visual (SVG de erro em base64) remanescente do impor
 **Chamado por:** `DungeonGame.tsx` (fase `ended`), `Match3Game.tsx`, `ArenaGame.tsx` (fim da run; a "rodada limpa" fica compacta inline), `TournamentPage.tsx` (`ResultDialog`), `RogueDungeon.tsx`, `DinoGame.tsx`, `SoulBarrage.tsx`, `RPSGame.tsx`, `mente/EcoGame.tsx`, `mente/ZipGame.tsx`, `mente/PatchesGame.tsx`. Fora: `NightmareBattle.tsx` (desfecho narrativo, sem métrica).
 **Régua:** `games/ResultScreen.render.test.tsx`.
 **Avisos do arquivo:** os `data-*` das telas antigas que testes leem entram por `rootAttrs`/`lineAttrs`/`againAttrs`; o valor final do herói fica sempre no DOM (`data-result-final`); hero/selo/faixa/livro/notas são `aria-hidden` porque o resumo único vai pela região viva.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `ResultDeepest` (interface) — destaque "mais fundo até hoje": `{ label, value }`.
+- `ResultStat` (interface) — estatística em destaque: `key`, `label`, `value`, `icon?`.
+- `ResultPool` (interface) — variante `boss` (Feira do Chefe): barra do pool do clã descendo, antes/depois do golpe (só agregado).
 
 ### `src/components/pixel/TimingBar.tsx`
 **Dono de:** a mecânica de timing de todo combate do Soulmon — marcador vaivém, `onStop` devolve precisão 0..1; quem interpreta o número é cada jogo.
@@ -1924,6 +2065,9 @@ Era um `<img>` com fallback visual (SVG de erro em base64) remanescente do impor
 **Dono de:** a MOLDURA de card (arte, nome, descrição e recompensa sobre topo/base fixos); visual em `.sm2-moldura-card` (`index.css`).
 **Exports:** `CardFrame`.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `CardFrameProps` (interface) — estende `HTMLAttributes<div>` sem `title`: `art` (vão de arte), nome na placa dourada, descrição, pílula de recompensa; pele `minimal` = cartão liso.
+
 ### `src/components/ui/TelaMoldura.tsx`
 **Dono de:** a moldura de TELA CHEIA como decoração solta (fundo por baixo do conteúdo, moldura por cima, nada intercepta toque); reusa as classes `.sm2-moldura-tela` + `.sm2-moldura-modal__*`.
 **Props:** `tela`, `title`, `infoSlotRef?` (encaixe do botão "i" sobre o ornamento da arte; `GameRoot` liga o provedor). Só o botão recebe toque; o resto é `aria-hidden`.
@@ -1980,6 +2124,10 @@ Era um `<img>` com fallback visual (SVG de erro em base64) remanescente do impor
 **Usado por:** `nav/AreaView.tsx` (a porta do Calabouço e a folha inicial do atalho, o "Lutar" da Arena livre, o `start` dos jogos — que inclui o "Descer" da Fenda), `TournamentPage.tsx` (lutar, treino, desgarrado), `guild/GuildSheet.tsx` (Buscar guerra, rodada da Feira, mandar o Soulmon na missão), `guild/PlantioVisor.tsx` (cuidar e lutar no Grove), `play/PasseioSheet.tsx` (escolher a missão), `play/FocusBoard.tsx` (Começar jornada), `LibraryPage.tsx` (Treinar com amigo). Desde a emenda de 13/11 as folhas entram livres e o botão de dentro pergunta no toque.
 **Régua:** `WakeToEnter.render.test.tsx`.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `WakeToEnterPromptProps` (interface) — props do prompt: `open`, `language`, sono real e ganchos de confirmar/cancelar.
+- `WakeToEnterProviderProps` (interface) — estende `SleepSignals`: `language`, `onWake` (o `handleSleep` do App, só com o Soulmon dormindo) e filhos.
+
 ### `src/components/ui/BitsAmount.tsx`
 **Dono de:** o ÚNICO componente que mostra um valor de Bits (D-62, 19/10/2026, REGISTRO §105): ícone de Bits (`BitsIcon`, 16 px por padrão) + número em `bitsStyle`; a palavra "Bits" só para leitor de tela (`sm2-sr-only`). **Régua:** `ui/BitsAmount.render.test.tsx` (Bits sempre pelo componente; as três moedas nunca com a mesma tinta).
 
@@ -2027,12 +2175,19 @@ Era um `<img>` com fallback visual (SVG de erro em base64) remanescente do impor
 ### `src/components/EvoBanner.tsx`
 **Dono de:** a faixa de evoluções logo abaixo da linha do voltar (04/11/2026, dono): feed global + aviso local da própria evolução, em fila, sem bloquear toque; movimento reduzido fica parado. **Usado em:** `App.tsx` (`lazy`). **Régua:** `EvoBanner.render.test.tsx`.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `EvoBannerProps` (interface) — `language`, `stage` (quando SOBE, o aviso local nasce) e ganchos.
+
 ### `src/components/TalentTreeEntry.tsx`
 **Sync 16/11/2026 (`b0c1e59c..6b7773143`):** o botão é `CtaButton` com o rótulo "Árvore de talentos".
 **Dono de:** a entrada da árvore de talentos na `StatsPage` (04/11/2026, dono): cartão com os pontos livres e botão que abre a árvore em TELA CHEIA. **Usado em:** `StatsPage.tsx`. **Régua:** `TalentTreeEntry.render.test.tsx`.
 
 ### `src/components/forge/VitraMap.tsx`
 **Dono de:** o layout do Soulsmith em mapa de chakras (04/11/2026, dono): figura de vidro soprado (`vitra-mapa.png`, 852x1846, em TELA CHEIA; sem fallback em SVG) e os três chakras com o balão abaixo do anel. Só layout; as regras ficam em `ForgeCard.tsx`. **Usado em:** `ForgeCard.tsx` (`view="map"`). **Régua:** `ForgeCard.mapa.render.test.tsx`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `CHAKRA` (const) — centro (`x`,`y` em % do palco 1024×1365) e `side:'below'` de cada `EquipSlot` (nucleo, carapaca, rastro, …), medido nos anéis de `vitra-palco-3x4.webp`.
+- `VitraChakra` (interface) — dado de um chakra: `slot`, `pieceId`, `label` e estado da peça.
 
 ### `src/components/nav/LotIndicator.tsx`
 **Dono de:** o disco com ícone dourado "há o que gastar" sobre o prédio (04/11/2026, dono). **Usado em:** `nav/AreaScene.tsx` (camada de marcas), `TalentTreeEntry.tsx`. Regra de quando acende: `src/utils/lotIndicators.ts`.
@@ -2235,6 +2390,9 @@ Cadeado dos prédios trancados por Vínculo (Tarefa A, 07/10/2026): `LockGlyph` 
 
 **Dono de:** o botão ESPECIAL (compra desde 18/11/2026; CTA principal via `CtaButton` desde 29/11/2026): placa dourada em pedra turquesa escura, 3-slice por `border-image` (pontas de 110 px na arte, 40 px na tela; miolo liso estica), um WebP por estado (`assets/soulmon/ui/btn-especial{,-press,-off}.webp`, 580x146, alfa real, sem texto, pintado no ChatGPT). **Exports:** `BotaoEspecial({ width?: 'full'|'auto', variant?: 'dourado'|'pve'|'pvp', ...button })` (variantes de 18/11/2026: `pve` = Aventura/Amistoso, `pvp` = PvP/Ranqueada; arte `btn-pve*.webp` e `btn-pvp*.webp`) (`forwardRef`; rótulo e `EnergyCost` vêm como `children`). Visual único em `.sm2-especial` (`index.css`; reduced-motion no bloco canônico). **Usos:** "Comprar 3 tickets" (`TicketPanel` do Salão e confirmação do `TicketBuyModal`) e "Comprar convites" (`ComprarConvites` do `DueloSheet`). A compra não mudou. Outras ações seguem `CtaButton`/`sm2-kit-btn`.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `BotaoEspecialProps` (interface) — estende `ButtonHTMLAttributes`: `width` (`full` padrão | `auto`); rótulo e custo vêm como `children`; sem texto na arte.
+
 ### `src/components/ui/HonorIcon.tsx`
 
 **Dono de:** o ícone da HONRA (a medalha, `assets/soulmon/icones-ui/moeda-emblema.png`, alfa real): par do `CreditIcon` e do `BitsIcon` nas 3 pílulas iguais do HUD de moedas do Mapa (24/11/2026). **Exports:** `HonorIcon({ size = 20, label?, className?, style? })` (decorativo por padrão; com `label` vira imagem nomeada). **Quem usa:** `MapPage` (pílula de Honra). **Régua:** só a arte da medalha; largura, fundo e gap da pílula são do `index.css` (`.sm2-moeda*`), não do ícone.
@@ -2263,6 +2421,11 @@ Cadeado dos prédios trancados por Vínculo (Tarefa A, 07/10/2026): `LockGlyph` 
 | `VescaPotionOffer` | Depois + Fazer a poção | botão padrão do app em linha (`sm2Button('quiet')` + `sm2Button('primary')`) |
 | `ConfirmDialog` e demais confirmações pequenas | Sim/Não | nunca usaram `CtaButton`; seguem em linha |
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `CtaButtonProps` (interface) — estende `ButtonHTMLAttributes`: `width` (`full` padrão | `auto`) e demais opções do botão-placa.
+- `FILL_REST_MS` (const) — 180: pausa no estado cheio antes de `onFillComplete`.
+- `CtaTextButtonProps` (interface) — estende `ButtonHTMLAttributes`: `width` (`auto` padrão | `full`) e `fundo` (`claro` | `escuro`).
+
 ### `src/components/ui/InfoTip.tsx`
 **Sync 16/11/2026 (`b0c1e59c..6b7773143`):** prop `trigger?: ReactNode` (gatilho próprio no lugar do "i") e o tooltip aberto registra camada de voltar (`useBackLayer`).
 **Dono de:** o "?" PADRÃO do app (pedido do dono, 02/10/2026): todo texto explicativo sai da tela e vira um "?" em círculo (glifo `help`, pelado) que abre um tooltip.
@@ -2288,6 +2451,9 @@ Cadeado dos prédios trancados por Vínculo (Tarefa A, 07/10/2026): `LockGlyph` 
 **Uso:** `<CristalChama />` dentro do corpo de um modal com `--u`; maior e pulsando: `<CristalChama tamanho={22} topo={-18} pulsar />`. CSS: `.sm2-cristal-chama` em `src/index.css`.
 **Chamado por:** `src/components/home/Mochila.tsx` (modal Files).
 **Régua:** `src/components/ui/CristalChama.render.test.tsx`, `src/components/home/Mochila.filesModal.render.test.tsx`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `CristalChamaProps` (interface) — `tamanho` em `u` (padrão 17), distância do topo do pai em `u` (padrão -14) e afins.
 
 ### `src/components/ui/BitsIcon.tsx`
 **Dono de:** a moeda dos Bits (I4, 02/10/2026) — o PONTO ÚNICO de troca de arte. Detecta `src/assets/icons/bits.png` por `import.meta.glob`; sem o arquivo, desenha uma moeda pixel 8×8 provisória (aro `primary-ink`, miolo `gold-ink`, barra gravada) com tokens de cor. Decorativa (`aria-hidden`) salvo quando recebe `label`.
@@ -2326,6 +2492,9 @@ Cadeado dos prédios trancados por Vínculo (Tarefa A, 07/10/2026): `LockGlyph` 
 **Régua:** `src/components/nav/playPrefetch.test.tsx`.
 
 **Sync 09/12/2026 (`34c8a1b0..cde933cf`):** novo export `loadRedilGame` (`import('../mente/RedilGame')`), ao lado de `loadZipGame`, `loadPatchesGame` e `loadSeloGame`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `loadMatch3Game`, `loadChamaGame` (const) — importadores dinâmicos de `Match3Game` e `refugio/ChamaGame`, para pré-carregar.
 
 ### `src/components/nav/NpcSpeech.tsx`
 **Dono de:** o balão de fala do NPC na folha do lote (I1, 02/10/2026): nome + fala digitada (`TypewriterText`). Desde a rodada 7 (J2) a digitação é só da PRIMEIRA vez que aquele NPC (`speakerKey` = `area:lote`) fala neste aparelho — a lista fica em `STORAGE_KEYS.NPC_FALA_VISTA`; depois a fala aparece inteira. Sem `speakerKey` sempre digita. Monta de novo a cada abertura da folha e não bloqueia o resto; enquanto fala aceita toque (completa sem fechar a folha), depois volta a ser transparente ao toque. Mantém `data-area-sheet-npc-line` (o CSS de viewport baixa depende dele).
@@ -2461,6 +2630,10 @@ A TELA do beta fechado, separada do portão para sair do chunk de entrada (`lazy
 
 **Dono de:** a TELA do Elemental Fusion (Salão de Jogos, REGISTRO §36). **Exports:** `Match3Game(props: EarningGameProps & { seed? })`. **Entrada (26/10/2026; 30/10: o portão `MinigameModeGate` já pergunta PvE | PvP e passa `initialMode`, que pula o seletor de dentro):** com `rankSaveId` e sem `challenge` e sem `initialMode`, o jogo abre com DUAS opções — Normal (a rodada de sempre) e PVP (1 contra 1, oponente de `getOpponents` pareado por level, NPC de reserva sem rede, 6 elementos sorteados por partida, sem ranking nem recorde, mesmas recompensas); sem `rankSaveId` abre o Normal direto. O ícone de elemento do Soulmon (jogador e oponente) cresceu (32/26 px). Tabuleiro `role="grid"` com foco rotativo (setas, Enter/Espaço), arrasto, dica, cascata animada passo a passo (movimento reduzido: sem animação), recorde no aparelho (`STORAGE_KEYS.MATCH3_BEST`), `onEarnPoints(bits)` UMA vez no fim da rodada. **Assets:** os ícones de elemento `el-fogo`/`el-agua`/`el-terra`/`el-vida`/`el-ar`/`el-luz` (`utils/elementIconArt`). **Chamado por:** `nav/AreaView.tsx` (lazy; `game === 'match3'`). **D-99/D-100 (19/10/2026):** jogador em cima à esquerda, time inimigo embaixo à direita (`data-m3-pos`); ao fechar um combo sai da célula dele o ícone do elemento até o alvo e o número do dano (o do log do combate) aparece no alvo — `PowerFx`, Web Animations, mudo; movimento reduzido: sem viagem, número direto. **D-102 (20/10/2026):** o combo ganha ritmo — a AURA do especial (`fxFrame(el,'aura')` + `sm-bs-pop`, a mesma do `BattleStage`) acende ~0,45 s no atacante (você ou o inimigo ativo), depois o poder (arte `orb`, 56 px; 84 px nos combos 4+) viaja ~0,95 s em arco com 2 de rastro, e no alvo há burst (arte `impact` + anel; onda extra nos 4+), tremida curta e o número maior (30 px; 36 nos 4+). Agenda em `match3Powers.planFx` (2 pistas, teto de 2,5 s por lado da jogada; cascata longa → versão rápida só com burst + número). A lógica não espera o efeito. Movimento reduzido: sem aura nem viagem, flash estático + número. **Régua:** `Match3Game.render.test.tsx`.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `TURN_BANNER_DELAY_MS` (const) — 900: pausa entre o fim da ação e o banner de turno (sem banner com movimento reduzido).
+- `Match3Props` (interface) — estende `EarningGameProps`: modo já escolhido (`'pve'`/`'pvp'`), `onReplayRound` e demais ganchos.
+
 ### `src/components/DungeonPotionsModal.tsx`
 
 **Dono de:** o modal "Poções para o Soulmon" (REGISTRO §249), aberto por `DungeonGame` ao sair com a descida viva: por tipo de cura, de 0 a todas. **Chamado por:** `DungeonGame`. **Lógica em:** `utils/dungeonPotions.ts`.
@@ -2478,11 +2651,17 @@ A TELA do beta fechado, separada do portão para sair do chunk de entrada (`lazy
 
 **Dono de:** a PLACA DE MADEIRA "Na masmorra" / "In Dungeon" + o tempo de retorno (beta-2 6.2) que fica no lugar do pet na Home (só a arte `placa-madeira.png` 60×35 em escala inteira 2× — `<img>` pixelated, sem border-image, sem ícone; caixa fixa 120 × 70; texto xs na área lisa). **Exports:** `DungeonSign({ language, onTap, returnInMs })`, `SIGN_W`, `SIGN_H`, `SIGN_ART_W/H`, `SIGN_SCALE`. **Chamado por:** `CompanionHUD` (prop `naMasmorra`). **Régua:** `home/DungeonSign.render.test.tsx`.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `SIGN_ART_H` (const) — 35: altura da arte da plaquinha da masmorra.
+
 ### `src/components/home/DemoExitButton.tsx` (20/10/2026)
 **Dono de:** o botão SAIR DA DEMO fixo no canto inferior esquerdo (acima da barra do chat), só na demo local. Toque duplo: o 1º troca o rótulo por "Tocar de novo para sair" por 3 s; o 2º chama `leaveDemo` (apaga o save local e volta ao portão demo/login). Existe porque a saída de Configurações é inalcançável na demo (`isDemoBlockedView('page:settings')`). **Exports:** `DemoExitButton({ language, onLeave })`. **Chamado por:** `App` (`demo && hasCompletedOnboarding`, `onLeave={handleLeaveDemo}`).
 
 ### `src/components/home/EnergyTimer.tsx` (beta-2 3.4)
 **Dono de:** a CONTAGEM REGRESSIVA ao vivo da próxima energia, que mora DENTRO da dica da energia (abre ao tocar no raio; REGISTRO §43 — não há mais timer fixo na faixa). `H:MM:SS` com hora, `M:SS` sem (`formatEnergyCountdown`), 1 s; `paused` mostra "pausada"; `full` não renderiza. `aria-live="polite"` só no rótulo (o número é `aria-hidden`). Sem relógio próprio — ancora no `msToNext` de `energyStatus` e desconta o decorrido. **Exports:** `EnergyTimer`. **Chamado por:** `CompanionHUD` (dica `energy`, prop `energyInfo`).
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `HungerTimer` (function) — contagem ao vivo na dica da fome até cair de nível; `msToDrop === null` (já faminto) = só o estado.
 
 ### `src/components/home/HungerIndicator.tsx` (beta-2 3.5)
 **Dono de:** o indicador de fome da Home (ícone de carne + três marcas cheias/contorno = nível 3/2/1 de 3, 14/10/2026; o estado não depende de cor; tocar abre a dica da FOME com `HungerTimer`, a contagem ao vivo até cair de nível, e o impacto na energia). Props simples (`tier`, `value?`, `language`). **Exports:** `HungerIndicator`. **Chamado por:** `CompanionHUD` (prop `energyInfo`). Contrato: `docs/FRENTE-B-REGRAS-BETA2.md`.
@@ -2536,6 +2715,9 @@ A TELA do beta fechado, separada do portão para sair do chunk de entrada (`lazy
 **Sync 16/11/2026 (`b0c1e59c..6b7773143`):** os clãs cheios (§322) vêm DEPOIS, em seção própria, com o selo "Cheia" e sem botão de pedir.
 **Dono de:** `ProcurarCla` (sem clã: lista de clãs com vaga com nome e "n de max", "Pedir para entrar", pendente com "Cancelar pedido") e `PedidosDeEntrada` (só o anfitrião, na ficha do clã: Recusar à esquerda, Aceitar à direita; sem pedido = silêncio). Cada peça carrega o próprio dado por `utils/community.ts` (`getGuildDirectory`, `requestToJoinGuild`, `cancelGuildRequest`, `getGuildJoinRequests`, `decideGuildRequest`); copy em `utils/guildCopy.ts` (`guild.procurar.*`, `guild.pedidos.*`). Desde 13/11/2026 (REGISTRO §322) os clãs CHEIOS aparecem depois dos com vaga, sob "Clãs cheios" (`guild.procurar.cheiosTitulo`), com nome, "12 de 12" e a etiqueta "Cheia"/"Full" (`guild.procurar.cheia`, `sm2-kit-tag`, `data-guild-cheia`), SEM botão de pedir; "Nenhum clã com lugar" passa a olhar só os com vaga. **Chamado por:** `GuildSheet.tsx`. **Régua:** `ClaProcurar.render.test.tsx`.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `AceitarPedidos` (function) — chave "Aceitar pedidos" (só o anfitrião): desligado, o clã some da lista; props `saveId`, `t`, `tz`, `aberto`, `onGuild`.
+
 ### `src/components/guild/GuildInviteSheet.tsx` (13/11/2026, convidar para o clã — REGISTRO §321)
 **Dono de:** a folha "Convidar para o clã", aberta pelo botão "Convidar" do Salão (`GuildSheet`, ficha do clã; botão SIMPLES do kit `sm2-kit-btn sm2-kit-btn-md sm2-kit-btn-primary sm2-guild-btn`, largura total como os outros botões da ficha, sem a arte do `CtaButton` — decisão do dono de 13/11; com o clã cheio o botão fica apagado com o porquê). O botão de cada linha tem largura FIXA (`.sm2-guild-invite-btn`, 11,5rem, no máx. 42vw, alvo >= 44 px): "Convidar", "Já está na roda", "Já tem clã" e "Convite enviado" ocupam a mesma coluna; rótulo longo quebra em 2 linhas. É um `RitualDialog` com `PlayerSearch` e UM toque por linha (`inviteToGuild` de `utils/community.ts` → `POST /api/guild?action=guildInvite`): o convidado recebe uma carta do Papus com o nome e o código do clã. Cada linha guarda o próprio desfecho (enviado / já está na roda / já tem clã / clã cheio / muitos convites / sem rede / erro); quem já tem clã nasce sem botão ativo. Copy em `utils/guildCopy.ts` (`guild.convidar.*`). O foco volta ao botão ao fechar.
 **Chamado por:** `GuildSheet.tsx`. **Régua:** `src/components/PlayerSearch.render.test.tsx` (convite de um toque, largura única dos botões de linha), `GuildSheet.render.test.tsx` (botão simples na largura da ficha, clã cheio); servidor: `functions/api/guild.convite.test.js`.
@@ -2566,6 +2748,9 @@ A TELA do beta fechado, separada do portão para sair do chunk de entrada (`lazy
 **Chamado por:** `src/App.tsx` e as folhas do Play. **Régua:** nenhuma específica; a regra da chave é de `src/utils/focusKey.ts`.
 ⚰️ `PrepararFocoSheet` foi apagada em `5b3c6105b` (08/11/2026, §247): a chave do Calabouço agora vem de concluir a jornada do Foco (`focusKey.ts`, `FocusBoard`/`JourneyScreen`); sem ela o portão abre `RogueKeyGate`.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `dungeonReturnReason` (function) — frase PT/EN do motivo da volta por `ended` (`hp`, `retired`, …); cada fim tem a sua.
+
 
 ### `src/components/BestiaryCollection.tsx`
 **Sync 16/11/2026 (`b0c1e59c..6b7773143`):** o título de cada estágio usa `STAGE_NAMES` (nome do jogo, nunca Rookie/Champion/Ultimate/Mega); `ultimate` mostra o nome `perfeito`.
@@ -2591,6 +2776,9 @@ A TELA do beta fechado, separada do portão para sair do chunk de entrada (`lazy
 **Dono de:** a tela do prédio `exploracao.dungeon` (ex-`jogos.dungeon`, #187) (Calabouço, M7 + N7): um MAPA em tela cheia (cenário de `DUNGEON_SCENES`, 3 nós = os 3 andares numa trilha SVG, o Soulmon no nó atual) com a folha de baixo para escolher 1 de 3 caminhos e 1 de 3 bônus; o combate é uma luta visível (`RogueFight`) e os demais desafios são os jogos reais em modo desafio. Regras em `utils/rogueDungeon.ts`. Não é o Endless Rift (`DungeonGame.tsx`). **Exports:** `RogueDungeonProps`, `RogueDungeon`. **Usa:** `RogueFight`.
 **Sync 09/11/2026 (`5229b1be..62f204e1b`):** a derrota agora PAGA o que a incursão rendeu (`paidWon` evita pagar de novo) e deixa o Soulmon em descanso (`rogueRestMs`/`settleRest`, aviso "Volte em …" via `formatarEspera`; a incursão espera, §239); `bitsPagos` = o creditado após o teto diário; nova prop `petBase` (repassada ao `Match3Game`) e o minijogo `selo` (`SeloGame`, lazy) entrou no sorteio de desafios; `onEarnPoints` devolve `number | void`.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `FLOOR_ICON_ART` (const) — arte provisória do nó de cada andar (1 porta, 2 escada, 3 baú).
+
 ### `src/components/RogueFight.tsx`
 **Sync 16/11/2026 (`b0c1e59c..6b7773143`):** luta com companheiro invocado (string estável, não refaz a rodada) e efeito do especial da Hexsmith; impacto do básico por `ident.basico.impacto`.
 **Dono de:** a luta do Calabouço em cena (N7): a `BattleStage` com o núcleo v3 decidindo pela semente de `rogueFightSetup`, relógio de `useGroupBattle` com especial automático, avanço rápido 1×/3× e o cartão de fim ("Continuar"). Sair no meio conta como derrota. Superfície muda (nenhum som novo). **Exports:** `RogueFightProps`, `RogueFight`. **Chamado por:** `RogueDungeon`.
@@ -2599,6 +2787,9 @@ A TELA do beta fechado, separada do portão para sair do chunk de entrada (`lazy
 ### `src/components/guild/GroveRaidFight.tsx`
 **Sync 16/11/2026 (`b0c1e59c..6b7773143`):** companheiro invocado (`companheiroDoEstado`, `summonsDoGrupo`), efeito do especial da Hexsmith e `foeStrikeForm` na luta do Bosque.
 **Dono de:** a luta do Bosque em cena (§204): `BattleStage` + `useGroupBattle` com torcida, anel e esquiva contra as 3 pragas de `groveRaidLineup`; cartão de fim ("Continuar"); sair = derrota sem custo. Superfície muda. **Exports:** `GroveRaidFightProps`, `GroveRaidFight`. **Chamado por:** `PlantioVisor` (lazy).
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `GROVE_RAID_SCENE` (const) — CSS `background` da cena da luta: panorama a 40% 88% / auto 230%, sem repetir, sobre `#1d3a2a`.
 
 ### `src/components/SoulBarrage.tsx`
 **Sync 16/11/2026 (`b0c1e59c..6b7773143`):** Bits da run por `bitsForLevel(barrageBits(score), level)` e `advancedFactorLabel` no texto; "jogar de novo" com a arte do prédio.
@@ -2636,6 +2827,12 @@ A TELA do beta fechado, separada do portão para sair do chunk de entrada (`lazy
 **Dono de:** o tutorial de primeira vez dos jogos do Ateliê da Mente: 4 passos curtos por jogo (EN+PT), demonstrações em CSS (quadro fixo com movimento reduzido), "Próximo"/"Pular"/"Entendi, jogar"; reabre sob demanda pelo "Ver o tutorial" do "Como se joga" sem gravar nada. Vive no chunk lazy de cada jogo. O modo desafio do Calabouço não o recebe.
 **Chamado por:** `EcoGame.tsx`, `ZipGame.tsx`, `PatchesGame.tsx`. **Régua:** `mindTutorial.render.test.tsx`.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `MindTutorialProp` (interface) — contrato `{ seen, onShown }` que o App injeta nos jogos (ausente = sem tutorial automático).
+- `useMindTutorial` (function) — estado do tutorial: abre sozinho se `seen === false`, grava ao mostrar (`onShown` uma vez) e `show()` reabre sem gravar.
+- `MindTutorialScreen` (function) — tela do tutorial no lugar da rodada; o × sai do jogo (props `game`, `title`, `language`, `evolutionStage`, `onExit`, `onDone`).
+- `MindTutorialLink` (function) — botão "Como se joga" (o "i") que reabre o tutorial.
+
 ### `src/components/DriveAcordeao.tsx`
 **Dono de:** o accordion do Drive (extraído do `BestiaryCollection` em 23/11/2026): `Acordeao({ id, titulo, contagem?, aberto, onToggle })` (cabeçalho-botão com `aria-expanded`/`aria-controls`, corpo `hidden`) e `useAcordeaoFechados()` (ids fechados no storage). **Chamado por:** `BestiaryCollection.tsx`, `ElementDex.tsx`. **Régua:** `BestiaryCollection.acordeao.render.test.tsx`, `ElementDex.drive.render.test.tsx`.
 
@@ -2665,17 +2862,26 @@ A TELA do beta fechado, separada do portão para sair do chunk de entrada (`lazy
 
 Dono único da UI do filtro de elementos base: 3 campos de dropdown lado a lado (borda arredondada, "Select"; 1ª opção do menu é "Clear"). Usado pela Poção de Elemento e pelas Essências do Cambista; a regra (E entre as bases) é `elementsMatchingBases` em `utils/elementPotion.ts`. Exporta também `elName`, `ElementIcon`, `emptySlots`.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `ElementBaseSlotsProps` (interface) — `slots` (`string | null`[]), `isPt`, `onChange(índice, valor)` (`null` limpa) e afins.
+
 ### `src/components/ElementPotionSheet.tsx`
 **Sync 16/11/2026 (`b0c1e59c..6b7773143`):** a folha lista TODAS as poções (ícone + "tem/precisa" por ingrediente), filtro por 3 espaços de elemento base (E) + status (`POTION_FILTERS`: todas, posso criar, essências suficientes, base, composta), paginada em 30 (`PAGE`); as criáveis vêm primeiro; o Neutro tem painel próprio (`NeutroPotionPanel`, `ELEMENTO_NEUTRO_ID`, `NEUTRO_POTION_COSTS`).
 
 Folha da Poção de Elemento (Laboratório › Centro de Evolução): 3 espaços de base, lista filtrada (E) só do que o jogador paga (elemento ainda não desbloqueado na Biblioteca aparece como "???" e não se cria — `isPotionUnlocked`), confirmação com custo e `onCraft`. Regras em `utils/elementPotion.ts`. Avisa (aviso da poção na espera e nota) que vale só para a próxima evolução; depois o Soulmon volta ao elemento da pontuação. **30/11/2026:** a folha mostra o saldo de Frascos de Alma com compra confirmada (60 Créditos); o 1º toque em "Criar poção" abre a `VescaFlaskIntro` (em `VescaPotionOffer.tsx`) e entrega os 3 de presente; usar a poção (Arquivos) abre confirmação e desenha a forma alternativa na hora (`utils/potionForm.ts`), sem poção pendente.
 **Sync 09/11/2026 (`5229b1be..62f204e1b`):** prop nova `inventory` (`foodInventory`): o elemento COMPOSTO consome 1 poção de cada base dele além das essências (`potionIngredients`/`potionKey`), mostradas em linhas `data-cost-potion` "n / possuídas"; `affordablePotionElements`/`canAffordPotion` recebem o inventário. Custo base 100 da própria essência; composto 50 dele (`POTION_COSTS`, §249/§250); a oferta da Vesca (`VescaPotionOffer`) é a porta de entrada.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `ElementPotionSheetProps` (interface) — `open`, `language`, `essences` e ganchos (`onCraft`); regras e custos em `utils/elementPotion.ts`.
+
 ### `src/components/VescaPotionOffer.tsx`
 **Sync 16/11/2026 (`b0c1e59c..6b7773143`):** prop `elementIds?` (várias poções ofertadas de uma vez; `onMake` pode devolver `false`); lista as ainda não feitas (`feitas`) e a poção criada abre `PocaoCriada`.
 **Dono de:** a pergunta da Vesca ("Fazer a poção" / "Depois") quando a essência de um elemento base cruza 100 (§250). Só apresenta; quem decide quando abrir é o `App.tsx` (`essenceThresholdCrossings`) e a regra/custo vivem em `utils/elementPotion.ts`.
 
 **Sync 09/12/2026 (`34c8a1b0..cde933cf`):** novos exports `FlaskIntroStatus` (`pending | given | already | failed`) e `VescaFlaskIntro({ language, status, onClose })`: a apresentação da Vesca no 1º toque em "Criar poção" (30/11/2026); quem pede o presente de frascos é o `App`, aqui só a fala (`data-vesca-intro={status}`).
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `VescaPotionOfferProps` (interface) — `language`, `elementId`, lista de elementos na fila (2+ = um pop-up em lista) e ganchos de aceitar/recusar.
 
 ### `src/components/MercGuildSheet.tsx`
 **Sync 16/11/2026 (`b0c1e59c..6b7773143`):** só texto: "Feito. Amanhã tem mais."
@@ -2687,20 +2893,50 @@ Folha da Poção de Elemento (Laboratório › Centro de Evolução): 3 espaços
 ### `src/components/onboarding/etapas/EtapaDuelo.tsx`
 **Dono de:** a etapa do duelo do onboarding (cena 7, D16), totalmente local, sem servidor nem recompensa; compõe `dueloLogic`.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `EtapaDueloProps` (interface) — `onDone`, `language?` (`'pt-BR' | 'en'`), `playerSprite?` (BB do jogador; placeholder se ausente).
+
 ### `src/components/onboarding/etapas/EtapaPuzzle.tsx`
 **Dono de:** a etapa do puzzle (cena 4, D13): meta mínima de trocas que formam linha e o passo a passo.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `PUZZLE_META_LINHAS` (const) — 3: trocas que formaram linha para concluir a cena 4.
+- `PUZZLE_ERROS_PARA_AJUDA` (const) — 4: trocas seguidas sem linha até entrar o passo a passo.
+- `puzzleEstado` (function) — pura: dado `{ acertos, erros }` e `scored`, devolve novos contadores, `meta` e `ajuda`.
 
 ### `src/components/onboarding/etapas/EtapaTarefa.tsx`
 **Dono de:** a etapa em que o jogador cria e conclui a primeira tarefa pelo caminho normal do App (cena 6).
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `TarefaMin` (interface) — tarefa mínima: `{ id, name, completed }`.
+
 ### `src/components/onboarding/etapas/dueloLogic.ts`
 **Dono de:** a lógica pura do duelo do onboarding (dupla jogador + BB contra o Desfeito).
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `DueloActor` (type) — inimigo que ataca: `'desfeito' | 'pesadelo'`.
+- `DueloVictim` (type) — vítima do contra-ataque: `'anciao' | 'anciaoSoulmon'` (sempre o lado do ancião).
+- `DueloState` (interface) — HP de `anciao`, `anciaoSoulmon`, `desfeito`, `pesadelo` e `turn`.
+- `DUELO_MAX` (const) — HP inicial: ancião 60, Soulmon do ancião 60, Desfeito 45, pesadelo 45.
+- `DUELO_CUT_FRACTION` (const) — 1/3: a luta corta quando o HP total do inimigo cai a esta fração.
+- `duelStart` (function) — estado inicial: `DUELO_MAX` com `turn: 0`.
+- `enemyHp`, `enemyMaxHp` (function) — HP atual (desfeito + pesadelo) e máximo (45 + 45) do inimigo.
+- `duelCut` (function) — `true` quando `enemyHp ≤ ceil(enemyMaxHp × DUELO_CUT_FRACTION)`.
+- `duelPlayerStrike` (function) — golpe da dupla: dano 9–11 (por `turn % 3`), alterna Desfeito/pesadelo, devolve o mesmo estado se já cortou.
+- `duelFoeStrike` (function) — contra-ataque de 5 de dano alternando vítima (ancião / Soulmon do ancião); HP nunca zera (piso 1); devolve `{ state, victim, by }`.
 
 ### `src/components/onboarding/etapas/tipos.ts`
 **Dono de:** o contrato dos slots do player: toda etapa recebe `onDone`.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `EtapaProps` (interface) — contrato dos slots: `onDone` obrigatório, `language?`.
+- `NovaTarefa` (interface) — o que o `GameTutorialFlow` entrega: `name`, `category`, `emoji`, `kind` (`'task' | 'habit'`).
+
 ### `src/components/onboarding/intro/IntroCinematica.tsx`
 **Dono de:** o opening "A Parede" (primeira abertura de quem é novo, antes do login, independe do ONBOARDING_VELADO); vídeo ausente = tela preta com legendas.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `introVista`, `marcarIntroVista`, `deveTocarIntro` (function) — reexportadas de `./introGate`: lê a flag da intro vista; grava as flags de intro e abertura geral; decide tocar só se o onboarding não está completo e a intro não foi vista.
 
 ### `src/components/onboarding/intro/SeletorIdiomaAbertura.tsx`
 **Sync 16/11/2026 (`b0c1e59c..6b7773143`):** o toque escolhe o idioma no `pointerup` mesmo se o dedo mexer; alvo ≥ 48 px e estado pressionado direto no DOM (`data-pressed`, `.sm2-idioma-opcao`).
@@ -2718,8 +2954,17 @@ Folha da Poção de Elemento (Laboratório › Centro de Evolução): 3 espaços
 ### `src/components/onboarding/intro/copy.ts`
 **Dono de:** as legendas EN/PT da cinemática, 9 planos.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `PlanoIntro` (interface) — plano da cinemática: `s` (duração em segundos), `en`, `pt`.
+- `PLANOS_INTRO` (const) — os planos de "A Parede" (~35 s no total desde a v3 de 04/11/2026).
+
 ### `src/components/onboarding/sequencia/SequenciaOnboarding.tsx`
 **Dono de:** a sequência do onboarding do Velado (ponto de entrada; "Rever a história" ignora o interruptor).
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `CHAVE_CAMINHO` (const) — chave de armazenamento local `soulmon-onboarding-caminho` da escolha da bifurcação (cena 5, cosmética).
+- `lerCaminho` (function) — lê `CHAVE_CAMINHO` (`string | null`).
+- `SequenciaOnboardingProps` (interface) — `language`, `slots?` (`SlotRenderers`) e ganchos de conclusão.
 
 ### `src/components/onboarding/sequencia/SequenciaReal.tsx`
 **Dono de:** `SequenciaReal`: a sequência do onboarding com as ligações reais (`SLOTS_REAIS`) num módulo só, que o App carrega `lazy` para levar Match3Game/BattleStage para fora da entrada.
@@ -2727,33 +2972,95 @@ Folha da Poção de Elemento (Laboratório › Centro de Evolução): 3 espaços
 ### `src/components/onboarding/sequencia/SequenciaPlayer.tsx`
 **Dono de:** o player de cenas e quadros; slots das etapas interativas, stub quando ausentes.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `SlotStub` (function) — slot provisório (`data-testid slot-stub-<id>`) que só avança; as frentes o substituem via `slots`.
+- `SequenciaPlayerProps` (interface) — `quadros`, `language`, `slots?` e ganchos de fim/escolha.
+
 ### `src/components/onboarding/sequencia/assets.ts`
 **Dono de:** o mapa central de arte da sequência (arquivo ausente = silhueta nomeada).
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `AssetKey` (type) — união dos ids de asset do onboarding (fundos `bg-*`, NPCs `velado-*`, vídeos `video-*`).
+- `AssetDef` (interface) — definição: `arquivo` esperado, `cenas` onde aparece, `tipo` e `url` opcional.
+- `ASSETS` (const) — tabela `AssetKey` → `AssetDef`; ausente = o player desenha silhueta/retângulo nomeado.
+- `arteOnboarding` (function) — URL de um arquivo de `src/assets/soulmon/onboarding/` (`undefined` se ausente).
+- `urlDoAsset` (function) — `ASSETS[k].url` ou, na falta, `arteOnboarding(arquivo)`.
 
 ### `src/components/onboarding/sequencia/cenas.ts`
 **Dono de:** a definição das cenas 0–9.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `CENA_2` (const) — cena 2: tela preta, o ancião fala no escuro, clareia na mão estendida (3 quadros).
+- `CENA_3` (const) — cena 3: fuga (quadro com glitch + vídeo `video-fuga`).
+- `SLOT_PUZZLE`, `SLOT_TAREFA`, `SLOT_DUELO` (const) — quadros-slot das cenas 4, 6 e 7; as outras frentes fornecem o componente.
+- `CENA_5` (const) — bifurcação: fala + escolha cosmética (`BIFURCACAO`).
+- `CENA_8` (const) — resgate: vídeo `video-resgate` + quadros com clarão na lanterna-granada.
+- `CENA_9` (const) — apresentação da CORE e saída para a Home (2 quadros).
+- `SEQUENCIA_VELADO` (const) — cenas 2–9 concatenadas na ordem (0–1 são do ritual/nascimento atuais).
+
 ### `src/components/onboarding/sequencia/copy.ts`
 **Dono de:** o roteiro do ancião Remendado.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `ROTEIRO` (const) — falas bilíngues por cena (`c0`, `c2`, …) como `Bilingue[]`.
+- `BIFURCACAO` (const) — pergunta "Qual caminho?" e `opcoes` da escolha da cena 5 (ex.: `luz`).
+- `BERCO` (const) — título e legenda da cena 1 (o berço revelado, D18).
+- `ANCIAO` (const) — nome do NPC: `The Elder` / `O Ancião`.
+- `UI` (const) — rótulos do player (Pular, Continuar, Rever a história, …).
 
 ### `src/components/onboarding/sequencia/flag.ts`
 **Dono de:** o interruptor do onboarding do Velado, desligado por padrão.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `onboardingVeladoLigado` (function) — `true` com `VITE_ONBOARDING_VELADO=true` no build (ou chave de armazenamento local em dev).
+- `ONBOARDING_VELADO` (const) — resultado de `onboardingVeladoLigado()` na carga; desligado por padrão.
+
 ### `src/components/onboarding/sequencia/logic.ts`
 **Dono de:** a lógica pura de quadros: avançar e pular a fala (D12), nunca a etapa interativa.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `proximo` (function) — índice do quadro seguinte: `min(i+1, length)`; `length` = fim.
+- `aposPular` (function) — Pular (D12): vai ao próximo quadro interativo depois de `i` ou ao fim.
 
 ### `src/components/onboarding/sequencia/slotsReais.tsx`
 **Dono de:** o que o App liga às etapas reais (tarefa, alimentar, puzzle, duelo).
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `LigacoesOnboarding` (interface) — o que o App liga às etapas reais (tarefas, `maxActivities`, `onCreateTask`, …); slots estáveis leem daqui.
+- `LigacoesOnboardingContext` (const) — contexto React (`null` por padrão) que carrega `LigacoesOnboarding`.
+- `SlotTarefa` (function) — slot da tarefa (D24): cria a tarefa e, ao terminar, alimenta.
+- `SLOTS_REAIS` (const) — `SlotRenderers` com `puzzle`, `tarefa` e `duelo` reais.
+
 ### `src/components/onboarding/sequencia/types.ts`
 **Dono de:** os tipos de props que toda frente encaixa num slot.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `Bilingue` (interface) — texto `{ en, pt }`.
+- `SlotId` (type) — `'puzzle' | 'tarefa' | 'duelo'`.
+- `SlotProps` (interface) — props de toda frente num slot: `language` e `onDone(resultado?)`.
+- `SlotRenderers` (type) — mapa parcial `SlotId` → componente de `SlotProps`.
+- `Efeito` (type) — `'glitch' | 'clarao'`.
+- `QuadroCena` (interface) — quadro `tipo:'cena'`: fundo/preto, npc, fala, efeito, música, parallax, transição preta.
+- `QuadroVideo` (interface) — quadro `tipo:'video'`: vídeo mudo (`AssetKey`), fala e efeito opcionais.
+- `QuadroEscolha` (interface) — quadro `tipo:'escolha'`: pergunta bilíngue e `opcoes` `{ id, rotulo }`.
+- `QuadroSlot` (interface) — quadro `tipo:'slot'` que aponta um `SlotId`.
+- `Quadro` (type) — união dos quatro quadros.
+- `ehInterativo` (function) — `true` para slot e escolha: os quadros que o Pular não pula (D12).
 
 
 ### `src/components/LibraryNewBadge.tsx`
 Selo "NEW" (`NewBadge`, tokens `--sm2-gold-fill`/`--sm2-on-gold`, classe `.sm2-new-badge`) e o aviso discreto de entrada nova na Biblioteca (`useLibraryNewNotice`: um toast de id fixo, o mesmo para 1 ou várias entradas). Regra em `utils/libraryNew.ts`. Régua: `LibraryNewBadge.render.test.tsx`.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `LibraryNewNoticeContent` (function) — conteúdo do aviso (toast) de entrada nova na Biblioteca, com `NewBadge`.
+- `LIBRARY_NEW_TOAST_ID` (const) — `'library-new-entry'`: id do toast.
+
 ### `src/components/home/StrayRecoveryNotice.tsx`
 Aviso curto na Home (REGISTRO §213 emenda 2): o Soulmon do jogador está desgarrado e volta com todas as tarefas do dia em 2 dias seguidos, com o progresso 0/2, 1/2 (`community?action=strayStatus`, só o dono). Classe `.sm2-lib-alert` (âmbar). Não monta na demo.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `StrayStatus` (interface) — `{ stray, progress, needed }` devolvido pelo servidor.
+- `strayRecoveryText` (function) — frase PT/EN âmbar: dias seguidos de tarefas completas para trazer o Soulmon desgarrado de volta (`n/needed`, com `n` limitado).
 
 
 ### `src/components/hex/HexsmithSheet.tsx`
@@ -2762,6 +3069,10 @@ Aviso curto na Home (REGISTRO §213 emenda 2): o Soulmon do jogador está desgar
 **Navegação (23/11/2026, §503):** o ✕ é só o do modal principal (`AreaSheet moldura="aco"`, fecha tudo; fica apagado com tela por cima). O painel de Porta (`SlotPanel`, `ModalSheet onBack={onClose}`) e o `HexRenameModal` são telas internas: Voltar desfaz UM nível e o voltar do sistema também (`useBackLayer`). Desde 24/11/2026 (revoga o medalhão de 23/11): ✕ SEMPRE à esquerda (fecha tudo) e (i) SEMPRE à direita (a Porta registra a descrição dela), nas mesmas posições do mapa e vivos; o Voltar (`BackCircleButton`) mora no corpo da tela interna. Ingredientes: poção/fragmento do elemento relevante sobem ao topo (`ordenarPorRelevancia`, `utils/hexsmith.ts`; Bits fora da regra); a linha "Forja"/"Filtre por até 3 elementos base" saiu (fica "Você tem X Bits"). Contrato: `hex/HexsmithVoltar.render.test.tsx` (360/375/412 px).
 **Botão Equipar/Desequipar (23/11/2026, §503, aprovado pelo dono):** UM botão com texto ÚNICO que nomeia a ação: livre = "Equipar/Equip" (`sm2-kit-btn-primary`), equipado = "Desequipar/Unequip" (`sm2-kit-btn-outline`); `aria-label` = "ação: nome" (sem "(Equipado)"). "Equipado" virou SELO (`.sm2-hex-seal`, `data-hex-seal`, aria-hidden, `primary-ink` sobre `primary-soft`) ao lado do nome; cartão equipado com borda de 2px `primary-ink` (`data-on`). Sem modal: `<span class="sm2-sr-only" role="status" data-hex-equip-status>` anuncia "X: equipado/desequipado". Layout: < 400 px o botão vai à linha própria, largura total, 48 px; ≥ 400 px ao lado, 112 px fixos. Sem estado bloqueado/busy (item possuído nunca é recusado; equipar é síncrono). Contrato: `HexsmithSheet.render.test.tsx`. O trecho abaixo sobre "✓ Equipped + Unequip" em duas linhas está superado.
 **Itens possuídos (13/11/2026, §323):** cada HEX possuído tem UM botão grande na linha (`.sm2-kit-btn.sm2-hex-equip-btn`, alvo 56 px, `data-state="idle|equipped"`): "Equip"/"Equipar" (`data-hex-equip`, `equipHexItem`, troca se já há outro) ⇄ "✓ Equipped" + "Unequip"/"Desequipar" (`data-hex-unequip`, `unequipHexSlot`). A linha "Empty the Port" (`HEX_UI.clear`, `data-hex-clear`) saiu; o texto novo é `HEX_UI.unequip`. **Coroa por família:** `SlotFace` resolve a coroa com valor por `resolveHexCrownArt(familia)` (`assets/soulmon/hex/index.ts`: `coroa-<familia>.png`, fallback `slot-coroa.png`; `data-hex-crown` no `<img>`). Arte nova entra só soltando o PNG na pasta. **Régua:** `HexsmithSheet.render.test.tsx`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `HexsmithSheetProps` (interface) — props da folha: `language?`, `sprite?` (sprite atual do Soulmon) e demais ganchos do Hexsmith.
+- `hexValueName` (function) — nome legível do valor de um item HEX (elemento, família da coroa ou alcance do golpe), PT/EN.
 
 ### `src/components/hex/HexSlotGlyph.tsx`
 **Dono de:** os glifos SVG de cada tipo de encaixe da Hexsmith, usados enquanto a arte de `src/assets/soulmon/hex/` não existe.
@@ -2852,6 +3163,13 @@ A Oficina do Foco desde §247: card Sessão + 6 cards de chave (as técnicas de 
 
 `TicketFan` (os tickets em leque), `TicketPanel` (leque + contagem + validade + comprar), `TicketCost` (ticketzinho "x1" dos botões), `TicketArt` (arte; SVG provisório enquanto `TICKET_IMG` é `null`) e `FunTicketCostContext` (o `ResultScreen` mostra o x1 no "Jogar de novo"). **Chamado por:** `PlaySheets.tsx`, `MinigameModeGate.tsx`, `AreaView.tsx`, `games/ResultScreen.tsx`.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `useFunTicketCost` (function) — hook que lê o contexto do custo do ticket de diversão: `boolean | 'energy'`.
+- `TICKET_FAN_LONG_DVH` (const) — 11: lado maior do bilhete em `dvh`.
+- `TICKET_FAN_PIVOT_DVH` (const) — 7: altura da mão (pivô) em `dvh`, medida do pé da zona.
+- `TICKET_FAN_STEP_DEG` (const) — 10: passo angular entre bilhetes do leque.
+- `FanArt` (interface) — o que o leque desenha: `src`, `portrait` (arte em pé, gira 90°), `ratio`, `max`, `unit`, `attr`; o convite de Duelo reaproveita o leque.
+
 ### `src/components/play/TicketBuyModal.tsx` (15/11/2026 — REGISTRO §395)
 
 `TicketBuyModal` (o modal "sem ticket, quer comprar?": `ModalSheet` centralizado, a arte do ticket metade dentro/metade fora da borda de cima por portal, "Cada partida gasta x1", Comprar 3 tickets / Agora não) e `TICKET_BUY_ART_W`. **Chamado por:** `PlaySheets.tsx` (`SalaoSheet`).
@@ -2869,6 +3187,10 @@ Modal "Avaliar / Agora nao" mostrado depois da evolucao (App.tsx).
 ### `src/components/guild/FeiraLojaSheet.tsx`
 **Dono de:** a folha da Feira de verdade (vendedor + `ShopShelf` com desconto + Hexsmith sem ingrediente), montada pela fila na vaga `feiraEvento`.
 **Props principais:** `{ language, saveId, loja, points, ownership, getState, onBuyShop, onHexBought, onClose }`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `FeiraLojaApi` (interface) — API injetada: `buy(id, itemId, tz?)` → `{ price } | null` e `hexFair(id, state, itemId, dayKey)` → `HexFairOutcome`.
+- `FeiraLojaSheetProps` (interface) — props da folha: `language`, `saveId`, `tz?` e demais ganchos da Feira.
 
 ### `src/components/hex/HexRenameButton.tsx`
 
@@ -2904,10 +3226,16 @@ Modal "Avaliar / Agora nao" mostrado depois da evolucao (App.tsx).
 ### `src/components/ui/SoulFlameAnim.tsx`
 **`SoulFlameAnim` (16/11/2026):** `{ height?, cycleSeconds?, className?, style? }` — a chama da alma turquesa dentro de um cristal, folha de 8 quadros em grade 4x2 (`FLAME_SHEET_COLS`, `FLAME_SHEET_ROWS`, `FLAME_SHEET_FRAMES`, `FRAME_ASPECT`) tocada por CSS `steps`; parada no quadro 1 com `prefers-reduced-motion`.
 
+**Exports adicionais (cobertura 09/12/2026):**
+- `SoulFlameAnimProps` (interface) — `height` em px (a largura sai do quadro), duração do ciclo em segundos e afins.
+
 ### `src/components/games/SummonLayer.tsx`
 **Dono de:** o sprite do companheiro invocado na cena (16/11/2026, REGISTRO §449): `SummonLayer({ summons, me, foes, reduced })` desenha a criatura um pouco à frente de quem invocou enquanto o contador real `FighterFx.comp` for maior que zero (nenhum timer decide a presença; só a saída suave de 200 ms). Exports: `StageSummon` (`side`, `creature`, `turns`), `SUMMON_SIZE`, `SUMMON_ADVANCE`, `summonPlace`, `summonsDoGrupo`. Sem sprite para a criatura = não desenha. Usado por `BattleStage`.
 
 **Sync 09/12/2026 (`34c8a1b0..cde933cf`):** novos exports (D-97): `SUMMON_ATK_MS` = 420 (duração do golpe do companheiro), `SUMMON_RANGED` (conjunto das criaturas que atacam à distância) e `summonAttackKind(creature)` → `'melee' | 'ranged'`.
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `SUMMON_LIFT` (const) — 0,02: subida leve (sempre para cima) do companheiro do inimigo, para não cair sobre a barra de HP do jogador.
 ### `src/components/NeutroPotionPanel.tsx` ⚰️ apagado em 17/11/2026 (§468)
 **Dono de (histórico):** o painel da poção do Neutro no Centro de Evolução (16/11/2026, REGISTRO §452): `NeutroPotionPanel` mostra o progresso por elemento base (`neutroProgresso`, `NEUTRO_POTION_COSTS`) e o botão de forjar; textos em `NEUTRO_PANEL_COPY`. A regra mora em `utils/neutroPotion.ts`.
 
@@ -2916,6 +3244,9 @@ Modal "Avaliar / Agora nao" mostrado depois da evolucao (App.tsx).
 
 ### `src/components/arena/conviteDueloArt.ts`
 **Dono de:** a arte do convite de Duelo (REGISTRO §458): `conviteDueloArt(language)` devolve o papiro `convite-duelo-96-*` por idioma, ou `undefined` se o arquivo faltar (a folha só não mostra o papiro, nunca quebra).
+
+**Exports adicionais (cobertura 09/12/2026):**
+- `conviteDueloFan` (function) — `FanArt` do leque de convites da Arena (arte em pé, 96/144, teto `max`, unidade convite/invite); `undefined` sem arte.
 
 ### `src/components/rift/RiftMap.tsx`
 **Dono de:** a tela do mapa de andares do Rift infinito (16/11/2026, REGISTRO §462): `RiftMap` (`RiftMapProps`) desenha os nós e o caminho do `utils/riftMap.ts`, rola até o andar atual e deixa voltar a um conjunto já visitado (`riftRewindRefusal` explica a recusa). Só leitura do plano; o estado vive no save do Rift.
@@ -3083,3 +3414,7 @@ Tela de entrada dos combates (Arena, Calabouço, Fenda Sem Fim, Soul Barrage, Fu
 
 ### `src/components/DiaAtipicoModal.tsx`
 **Dono de:** o pop-up "Foi um dia atípico?" (SPEC-v5 §4.2, PR5), item `diaAtipico` da `presentationQueue`: Sim/Não com o mesmo peso, a escala de 3 níveis (`radiogroup`) e a frase do dono. "Agora não" adia sem gastar uso. Só responde (`onAnswer` → `registrarDiaAtipico` no `App`); o efeito é da virada (`dailyReset.ts`). Registrado em `docs/FILA-DE-MODAIS.md`.
+
+## Convenção de texto de interface: `tx()` (medida em 09/12/2026)
+
+Todo texto de UI dos componentes passa por `tx(pt, en, ctx?)` de `src/utils/i18n.ts` (ver `13-IDIOMAS.md`), não mais pelo ternário `language === 'pt-BR' ? … : …`. As migrações em lote C2.x/D1 (PRs #1542 a #1551) trocaram os ternários em cerca de 270 arquivos; as entradas deste doc que ainda dizem "PT/EN por ternário" descrevem o comportamento (dois idiomas), não a forma do código. Medidas: `grep -rlE "\btx\(" src/components --include=*.tsx --include=*.ts` (sem testes) → 272 arquivos; ternários `language === 'pt-BR' ?` que restam em `src/components` → 14 arquivos (`grep -rlE "language === 'pt-BR' \?" src/components --include=*.tsx`). Regra: texto novo nasce em `tx()` e entra nos dicionários (`13-IDIOMAS.md`).
