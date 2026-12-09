@@ -5951,3 +5951,6 @@ O dono confirmou que o D17 está cumprido pelo que já existe: nascimento só `r
 ## Manual: sincronização parcial, lote 1 (09/12/2026)
 - Feito: delta `34c8a1b0..3990a1eb3` (857 commits, ~1900 arquivos) em lotes. Lote 1 cobre Hunt (Redil), DreamScene, modal Hoje, dia atípico, códigos de criador, Strolls, widgets e voz nova nos docs 02, 03, 05, 07, 08 e 06-REFERENCIA (components, utils, api-workers, plugins-constants); verificado pelo doc-verificador.
 - Pendente: demais áreas do delta (00-MAPA, 04, 10, 12, resto do 06 e 08); `.sincronizado.json` NÃO avança até o último lote. Guards vitest não rodaram no worktree (junction sem `.bin`).
+
+## 09/12/2026 — Manual fechado (sem seção parcial)
+`06-REFERENCIA/{utils,components,api-workers}.md`: todo export de todo módulo tem menção (blocos "Exports adicionais"; medido por script, 0 ausentes); `04-IDENTIDADE-VISUAL.md`: inventário do `index.css` por blocos (leitura integral por 4 leitores) e divergências corrigidas; convenção `tx()` registrada em components.md. SPEC-v5 conferida pelo dono (REGISTRO §SPEC-V5-CONFERIDA). Verificação: amostra de 40 blocos, 0 erros; ~300 blocos só com cobertura mecânica de nomes.

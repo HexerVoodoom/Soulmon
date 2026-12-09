@@ -1,6 +1,6 @@
 # SPEC v5 - Hábitos com meta, valor feito e dia atípico (reconstrução)
 
-STATUS: **RECONSTRUÍDA em 09/12/2026 a partir do código, dos testes e dos PRs; o dono deve conferir.** Não é a spec original (ela nunca foi escrita em arquivo). Continuação da `SPEC-v4.md`: onde as duas divergem, vale a v5 (que é o que o código faz). Os números de seção são os que o código já cita (`SPEC-v5 §N`). Onde não achei fonte clara, está escrito "a confirmar com o dono". Precedência: código > teste > este doc.
+STATUS: **RECONSTRUÍDA em 09/12/2026 a partir do código, dos testes e dos PRs; conferida pelo dono em 09/12/2026.** Não é a spec original (ela nunca foi escrita em arquivo). Continuação da `SPEC-v4.md`: onde as duas divergem, vale a v5 (que é o que o código faz). Os números de seção são os que o código já cita (`SPEC-v5 §N`). Os pontos que estavam "a confirmar" foram decididos pelo dono em 09/12/2026 (REGISTRO §SPEC-V5-CONFERIDA). Precedência: código > teste > este doc.
 
 Fontes: PRs #1580 (PR2), #1596 (PR3), #1599 (PR6), #1602 (PR3b), #1606 (PR5), #1615 (PR4), #1673 (D-33), #1718; `docs/REGISTRO-DE-DECISOES.md` (§HAB-PR2-CONVITE, §HAB-PR4-JORNAL); `docs/handoff/P2-home.md`.
 
@@ -68,14 +68,14 @@ Duas vezes por semana a pessoa pode dizer que o dia foi atípico. A resposta pro
 
 - Linha em Configurações: "Dia atípico: {n} de 2 nesta semana." (n = usos que restam); com 0: "Você já usou os 2 desta semana.". Prop `diaAtipicoRestam`; ausente = linha escondida.
 - Textos da resposta do pop-up (§4.2, frase final): "Muito satisfeito": "Tudo bem, imprevistos acontecem. Parece que seu dia foi bom apesar disso, então seu soulmon passará ileso."; demais: "Isso acontece, não se preocupe. Amanhã é um novo dia."; se `poupou`: "Como você tem tido um bom progresso, sua proteção não vai ser gasta hoje.".
-- Mais nada em Configurações (sem botão para desligar o dia atípico): **a confirmar com o dono** se deve existir.
+- Mais nada em Configurações (SEM botão para desligar o dia atípico; decisão do dono, 09/12/2026).
 
 ## 8. Textos (copy)
 
 A copy do dia atípico, do valor feito e da linha de meta está nos componentes (`DiaAtipicoModal.tsx`, `ValorFeitoModal.tsx`), em `functions/api/_pushCopy.js` (`diaAtipicoCopy`) e em `textoMetaNivel`, todos PT/EN, e foi descrita nas seções acima. Texto do pop-up de abertura: "Às vezes a rotina não cabe no dia. Tudo bem.". `nivel.meta` (§2/§8) é o campo `levels[n].meta`.
-- **A confirmar com o dono:** se havia uma tabela de copy própria (a `COPY-v2.md` cobre só a v4) e se os textos acima são os aprovados; o `SPEC-v5 §8` do código só cita "copy" sem mais detalhe.
+- Os textos do código são a copy APROVADA (decisão do dono, 09/12/2026).
 
 ## Seções citadas sem fonte clara
 
-- **§6 e §7** (não são citadas no código; a v4 tem as suas): **a confirmar com o dono** se a v5 deveria ter métricas e riscos próprios. Aqui valem os da v4 §8/§9 como [hipótese].
-- Numeração: a ordem §1 (jornal), §2, §3, §3b, §4, §5, §8 foi deduzida das citações. **A confirmar com o dono** se o §1 era mesmo o jornal e se o §5 incluía algo além de Configurações.
+- **§6 e §7** (não são citadas no código; a v4 tem as suas): a v5 herda a v4 §8/§9 (decisão do dono, 09/12/2026); deixam de ser [hipótese].
+- Numeração: a ordem §1 (jornal), §2, §3, §3b, §4, §5, §8 foi deduzida das citações. A numeração deduzida fica valendo (decisão do dono, 09/12/2026). A v5 SUBSTITUI a v4 nas citações.
