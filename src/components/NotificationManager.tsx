@@ -159,10 +159,10 @@ export function NotificationManager({
     return planDayPushes({
       nowMs, petName, language, enabled, isSleeping,
       ageDays: dias === null ? null : dias - 1,
-      restWindow, mealRhythm, sleepReminderOn: sleepOn, state: ps,
+      restWindow, mealRhythm, sleepReminderOn: sleepOn, diaAtipico: diaAtipicoDisponivel, state: ps,
       ledger: sanitizeLedger(readJson<unknown>(STORAGE_KEYS.PUSH_EVENT_LEDGER, null)),
     });
-  }, [planKey, planTick]);
+  }, [planKey, planTick, diaAtipicoDisponivel]);
   const skipPayload = enabled && plan ? serverSkipPayload(plan) : null;
   const skipKey = JSON.stringify(skipPayload);
   /* A AGENDA DE COCÔ do dia (REGISTRO §144): os instantes dos cocôs que ainda vão aparecer hoje, para

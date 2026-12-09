@@ -35,7 +35,7 @@ import {
 import type { EnergyClock, HungerRecord } from './hunger';
 import {
   energyFullCopy, hungerInviteCopy, mealInviteCopy, mealPushKind, poopPushCopy, progressCopy, pushCopy,
-  sleepReminderCopy,
+  sleepReminderCopy, diaAtipicoCopy,
 } from '../../functions/api/_pushCopy.js';
 import type { PushCopy } from '../../functions/api/_pushCopy.js';
 import { mealMinutes } from '../../functions/api/_mealRhythm.js';
@@ -114,6 +114,8 @@ export interface PetPushInput {
   mealRhythm?: MealRhythmSettings;
   /** Lembrete de deitar ligado (a janela é a de `restWindow`). */
   sleepReminderOn: boolean;
+  /** Dia atípico disponível: o lembrete de deitar traz a pergunta (mesmo texto do worker). */
+  diaAtipico?: boolean;
   state: PetPushState;
   ledger?: PetPushLedger;
   cap?: number;
@@ -229,7 +231,7 @@ export function planDayPushes(inp: PetPushInput): PetPushPlan {
   if (inp.sleepReminderOn && sleepStart !== null) {
     const t = at(dayStart, (sleepStart - 30 + 1440) % 1440);
     // Já passou E o teto o tinha cortado: não saiu, então nem é candidato nem conta.
-    if (!(t <= now && skipped.has('sleep'))) push('sleep', 'sleep', t, sleepReminderCopy(name, lang), true, t <= now);
+    if (!(t <= now && skipped.has('sleep'))) push('sleep', 'sleep', t, (inp.diaAtipico ? diaAtipicoCopy : sleepReminderCopy)(name, lang), true, t <= now);
   }
   // Convites de hora fixa (10h/16h/22h): só para quem NÃO tem o ritmo; cedem como no worker (`cedeAoRitmo`).
   // São inevitáveis (o worker os manda para todos): contam no teto, não se cortam.

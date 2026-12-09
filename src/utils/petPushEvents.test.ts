@@ -1,3 +1,4 @@
+import { diaAtipicoCopy, sleepReminderCopy } from '../../functions/api/_pushCopy.js';
 import { describe, it, expect } from 'vitest';
 import {
   ledgerWithPlan, localDayKey, localDayStart, planDayPushes, progressSlotMinute, rollLedger, sanitizeLedger,
@@ -253,5 +254,15 @@ describe('§144 — agenda de cocô do dia na inscrição de push', () => {
   it('o cocô sobrevive ao teto: com refeições + lembrete + fome + energia, os 2 cocôs ficam', () => {
     const p = poop([at(10), at(18)], { state: { ...base().state, poopEventsScheduled: [at(10), at(18)], hunger: hungerCrossing(at(12)), energyPoints: 4 } });
     expect(serverPoopPayload(p, -180)?.t).toHaveLength(2);
+  });
+});
+
+describe('D-34 alarme de deitar com dia atipico', () => {
+  const sleepBody = (diaAtipico?: boolean) => planDayPushes(base({ diaAtipico })).kept.find(p => p.id === 'sleep')?.body;
+  it('traz o texto do dia atipico quando disponivel', () => {
+    expect(sleepBody(true)).toBe(diaAtipicoCopy('Bito', 'en-US').body);
+  });
+  it('sem dia atipico segue o lembrete de deitar', () => {
+    expect(sleepBody(false)).toBe(sleepReminderCopy('Bito', 'en-US').body);
   });
 });
