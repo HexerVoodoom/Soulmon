@@ -142,7 +142,6 @@ describe('Redil — regras puras', () => {
   };
   it('balanceamento por simulação: nível 1 vencível na grande maioria; níveis altos mais difíceis', () => {
     const l1 = taxaVitoria(1, 150), l5 = taxaVitoria(5, 150), l9 = taxaVitoria(9, 150);
-    console.log('taxas de vitória (jogador guloso):', { l1, l5, l9 });
     expect(l1).toBeGreaterThanOrEqual(0.85);
     expect(l5).toBeLessThan(l1);
     expect(l9).toBeLessThan(l5);
