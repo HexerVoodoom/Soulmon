@@ -176,7 +176,7 @@ describe('o duelo (`_duel.js`) é o do cliente (`combate/duel.ts`)', () => {
     }
   });
 
-  it('simulateDuel com elementos (`fx.elBasica`): eventos, vencedor e placar iguais ao cliente, e só a Guerra (escala 0,5) muda a luta', () => {
+  it('simulateDuel com elementos (`fx.elBasica`): eventos, vencedor e placar iguais ao cliente, e o elemento (escala 0,5, o padrão) muda a luta', () => {
     const els = ['fogo', 'planta', 'vigor', 'agua', 'vapor', 'lava', 'luz', 'tempo', undefined];
     let mudou = 0;
     for (let s = 0; s < 90; s++) {
@@ -189,10 +189,10 @@ describe('o duelo (`_duel.js`) é o do cliente (`combate/duel.ts`)', () => {
       const { fx: _fx, ...aSemFx } = a;
       expect(b).toEqual(aSemFx);
       const neutro = duelSrv.simulateDuel({ ...base, seed: s * 31 + 7 });
-      // Torneio/Duelo (escala 0, o padrão): elemento NÃO muda a luta, nos dois lados.
-      expect(duelSrv.simulateDuel({ me, opp, seed: s * 31 + 7 })).toEqual(neutro);
+      // O padrão é 0,5 em todo PvP (dono, 09/12/2026); 0 explícito desliga o elemento.
+      expect(duelSrv.simulateDuel({ me, opp, seed: s * 31 + 7 })).toEqual(b);
       expect(duelSrv.simulateDuel({ me, opp, seed: s * 31 + 7, elementScale: 0 })).toEqual(neutro);
-      expect(duelApp.simulatePvp({ me, opp, seed: s * 31 + 7 }).winner).toBe(neutro.winner);
+      expect(duelApp.simulatePvp({ me, opp, seed: s * 31 + 7 }).winner).toBe(b.winner);
       if (duelApp.duelElementAdvantage(me.fx.elBasica, opp.fx.elBasica) !== 0 && JSON.stringify(neutro) !== JSON.stringify(b)) mudou++;
     }
     expect(mudou).toBeGreaterThan(0);

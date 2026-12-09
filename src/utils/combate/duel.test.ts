@@ -133,7 +133,7 @@ describe('Vantagem elemental na Guerra de Guildas (dono, 27/10/2026): ±0,5 golp
     expect(contra).toBeLessThan(neutro - 0.1);
     expect(favor + contra).toBeCloseTo(2 * neutro, 0);
   });
-  it('escala 0 (Torneio/Duelo): o elemento não muda NADA', () => {
+  it('escala 0 explícita: o elemento não muda NADA', () => {
     expect(vitorias('fogo', 'planta', 0)).toBe(vitorias(undefined, undefined, 0));
     expect(vitorias('planta', 'fogo', 0)).toBe(vitorias(undefined, undefined, 0));
   });

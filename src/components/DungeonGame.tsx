@@ -54,7 +54,7 @@ import {
   getDungeonBest, recordDungeonScore, LADDER_TIERS,
   type DungeonEnemy,
 } from '../utils/dungeon';
-import { dungeonFamily, dungeonFight, dungeonFightSeed, dungeonPlayerSide, type DungeonPlayerCfg } from '../utils/dungeonFight';
+import { dungeonFamily, dungeonFight, dungeonFightSeed, dungeonFoeTipo, dungeonPlayerSide, type DungeonPlayerCfg } from '../utils/dungeonFight';
 import { CHEER, ENERGY_TRIGGER } from '../utils/combate/specials';
 import { hpPoints } from '../utils/combate/fight';
 import { CHEER_TAPS_FULL } from '../utils/energia';
@@ -875,7 +875,7 @@ export function DungeonGame({ evolutionStage, demoCharacterId, petElement, skill
             cheerPending: pronto ? (battle.meter / CHEER_TAPS_FULL) * (CHEER.energyPerDischarge / ENERGY_TRIGGER) : 0,
           }}
           foes={[{
-            key: `${floor}-${enemyIdx}`, sprite: wildPlayer?.spriteUrl ?? enemy.sprite, stage: enemy.stage, name: wildPlayer ? wildFoeLabel('rookie', isPt) : wildFoeLabel(enemy.stage, isPt), hp: Math.round(Math.max(0, foeHpFrac) * foeMax), maxHp: foeMax,
+            key: `${floor}-${enemyIdx}`, sprite: wildPlayer?.spriteUrl ?? enemy.sprite, stage: enemy.stage, caminho: dungeonFoeTipo(dungeonFightSeed(runSeedRef.current, enemy.floor, enemy.slot)), name: wildPlayer ? wildFoeLabel('rookie', isPt) : wildFoeLabel(enemy.stage, isPt), hp: Math.round(Math.max(0, foeHpFrac) * foeMax), maxHp: foeMax,
             element: enemyEl, down: foeHpFrac <= 1e-9,
             // só quem tem especial (o mega) mostra a barra de energia
             energy: enemy.foe.special && pronto ? (battle.foeEnergy[0] ?? 0) / ENERGY_TRIGGER : undefined,

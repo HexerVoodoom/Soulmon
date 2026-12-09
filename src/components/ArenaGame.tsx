@@ -68,7 +68,7 @@ import { getDungeonEnemySprite, getSpriteForStage } from '../utils/sprites';
 import { usePetScale } from '../hooks/usePetScale';
 import { petScaleStyle } from '../utils/spriteScale';
 import { novoSoulmonById, rosterSpriteOf } from '../utils/novosSoulmon';
-import { combineAdvantage, typeAdvantage, typeOfStage } from '../utils/typeAdvantage';
+import { combineAdvantage, pickFoeType, typeAdvantage, typeOfStage } from '../utils/typeAdvantage';
 import { RAVEN_ENTRY, rosterEntryOfKey } from '../utils/enemyRoster';
 import { COMBINADOS_ART, INIMIGOS_API_ART } from '../utils/enemyRosterArt';
 import {
@@ -468,7 +468,7 @@ export function ArenaGame({
           foes={inimigos.map((e, i) => {
             const max = hpPoints(foesLado[i].combatant.hp);
             return {
-              key: i, sprite: wildPlayers[i]?.spriteUrl ?? sprites[i], stage: e.tier, name: nomeDe(e, i), hp: Math.round(Math.max(0, foesHp(i)) * max), maxHp: max,
+              key: i, sprite: wildPlayers[i]?.spriteUrl ?? sprites[i], stage: e.tier, caminho: pickFoeType(runSeedRef.current, (rodada - 1) * 10 + i), name: nomeDe(e, i), hp: Math.round(Math.max(0, foesHp(i)) * max), maxHp: max,
               element: fxElementId(e.element ?? e.elements[0]), down: foesHp(i) <= 1e-9,
               // só quem tem especial (o chefe e, §222, toda forma acima de Rookie) mostra a barra de energia
               energy: foesLado[i].special && pronto ? (batalha.foeEnergy[i] ?? 0) / ENERGY_TRIGGER : undefined,

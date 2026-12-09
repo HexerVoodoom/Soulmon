@@ -2331,5 +2331,9 @@
  "The end must differ from the start.": "終了は開始と違う時刻にしてください。",
  "Crosses midnight: we will split it in two, up to 23:59 and from 00:00 the next day.": "日付をまたぎます：23:59までと翌日00:00からの2つに分けます。",
  "Pick today or a future date.": "今日か未来の日付を選んでください。",
- "This day": "この日だけ"
+ "This day": "この日だけ",
+ "Harmony beats Benevolence, Benevolence beats Power and Power beats Harmony.": "調和は慈愛に勝ち、慈愛は力に勝ち、力は調和に勝つ。",
+ "Path type counts in every fight: Harmony beats Benevolence, Benevolence beats Power and Power beats Harmony. It is worth one hit more or less, stacks with the element (two hits at most), and a Rookie with no path stays neutral. Foes in the Arena, Dungeon and Combine 3 get a type drawn per run.": "進化の道のタイプはすべての戦闘で効果があります。調和は慈愛に、慈愛は力に、力は調和に勝ちます。1発分の有利・不利になり、属性と合算されます（最大2発分）。道のないRookieは中立です。アリーナ、ダンジョン、コンバイン3の敵のタイプはプレイごとに抽選されます。",
+ "Type advantage": "タイプ相性",
+ "Harmony beats Benevolence, Benevolence beats Power, Power beats Harmony: one hit more or less, added to the element (two hits at most). A Rookie with no path is neutral.": "調和は慈愛に、慈愛は力に、力は調和に勝ちます。1発分の有利・不利で、属性と合算（最大2発分）。道のないRookieは中立です。"
 }

@@ -288,9 +288,9 @@ export function duelSeed(...parts) {
  * (`'me' | 'opp' | 'draw'`) e a fração de vida de cada lado no PRIMEIRO nocaute (o placar).
  * @returns {{ events: any[], winner: 'me' | 'opp' | 'draw', hpMe: number, hpOpp: number, timeMe: number, timeOpp: number }}
  */
-export function simulateDuel({ me, opp, seed, taps, elementScale = 0 }) {
-  // Vantagem elemental (dono, 27/10/2026): o golpe basico de cada lado contra o elemento do outro move +-1 golpe exibido. So a Guerra de Guildas passa `elementScale` 0,5; Torneio/Duelo ranqueado passa 0 (padrao) e luta sem elemento (REGISTRO 177).
-  // D-110: o tipo (caminho da forma) vale em todo PvP, escala 1, mesmo com o elemento desligado (escala 0).
+export function simulateDuel({ me, opp, seed, taps, elementScale = 0.5 }) {
+  // Vantagem elemental: o golpe basico de cada lado contra o elemento do outro move +-0,5 golpe em TODO PvP (dono, 09/12/2026; revoga o
+  // "Torneio/Duelo sem elemento" do REGISTRO §177). D-110: o tipo (caminho da forma) soma com escala 1; total com teto +-2.
   const { meCombatant, oppCombatant } = aplicarElementosDuelo(me, opp, elementScale);
   const g = fightSteps(
     { combatant: meCombatant, special: me.special, dotResist: me.dotResist, invoca: me.invoca },

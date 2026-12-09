@@ -25,8 +25,9 @@
  * Som (PR18, pedido do dono): o golpe básico, o especial e a vitória têm som próprio (`docs/SOM.md` §3.1) — o golpe e o
  * especial são disparados AQUI (`playAttack`/`playSpecial`); a torcida e o resto seguem mudos (R-NOVA).
  */
+import { ATTR_LABEL, type BranchType } from '../../types/attributes';
 import { elementIcon } from '../../utils/elementIconArt';
-import { EstagioIcone } from '../ui/EstagioIcone';
+import { EstagioIcone, formaComIcone } from '../ui/EstagioIcone';
 import { formStageLabel } from '../../utils/libraryForms';
 
 /** O rótulo do ícone de estágio da plaquinha; sem forma (ovo, tier de bicho selvagem) não há ícone nem rótulo. */
@@ -73,6 +74,8 @@ export interface StageFighter {
   name: string;
   /** Id da forma (ex. `mega-power`) só para o ÍCONE de estágio antes do nome (09/11/2026); bebê/ausente = sem ícone. Cai em `stage` (inimigo). */
   stageIcon?: string;
+  /** D-110: tipo sorteado do inimigo de PvE; tinge o ícone de estágio com a cor do caminho. */
+  caminho?: BranchType;
   hp: number;
   maxHp: number;
   /** Id de elemento (qualquer um; sem arte cai no neutro). */
@@ -347,7 +350,9 @@ function FighterBars({ fighter, spot, tone, numeric, barsH, fieldW, isPt }: {
         <span style={{ fontSize: 12, lineHeight: 1.2, color: 'var(--sm2-ink)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
           {/* QA r4: nome acessível = estágio + caminho ("Apotheosis · Power"), pelo dono único `formStageLabel`; antes era aria-hidden e o
               vizinho só dizia o nome do lutador. Sem mudança visual. */}
-          <EstagioIcone forma={fighter.stageIcon ?? fighter.stage} size={16} label={estagioRotulo(fighter.stageIcon ?? fighter.stage, isPt)} />
+          {fighter.caminho
+            ? <EstagioIcone forma={formaComIcone(fighter.stage)} caminho={fighter.caminho} size={16} label={ATTR_LABEL[fighter.caminho][isPt ? 'pt' : 'en']} />
+            : <EstagioIcone forma={fighter.stageIcon ?? fighter.stage} size={16} label={estagioRotulo(fighter.stageIcon ?? fighter.stage, isPt)} />}
           <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis' }}>{fighter.name}</span>
         </span>
         {numeric && (

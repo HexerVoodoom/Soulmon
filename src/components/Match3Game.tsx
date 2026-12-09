@@ -1,4 +1,6 @@
-import { typeOfStage } from '../utils/typeAdvantage';
+import { EstagioIcone } from './ui/EstagioIcone';
+import { ATTR_LABEL } from '../types/attributes';
+import { pickFoeType, typeOfStage } from '../utils/typeAdvantage';
 import type { BranchType } from '../types/attributes';
 import { RankingPanel } from './RankingPanel';
 import { BotaoEspecial } from './ui/BotaoEspecial';
@@ -158,7 +160,7 @@ function freshSeed(): number { return Math.floor(Math.random() * 2 ** 31); }
 function combatFor(sd: number, playerLine: string | undefined, level?: number, pvp?: PvpFoe, petElement?: string, boss?: BossRound | null, challenge?: unknown, adventureElement?: string, tipo?: BranchType | null): { combat: M3Combat; rng: Rng; elements: readonly string[] } {
   const r = combatForBase(sd, playerLine, level, pvp, petElement, boss, challenge, adventureElement);
   // D-110: tipo do jogador e semente do tipo dos inimigos só nos modos PvE (Aventura/desafio); PvP e boss ficam como estão.
-  return tipo && !pvp && !boss ? { ...r, combat: { ...r.combat, playerTipo: tipo, tipoSeed: sd } } : r;
+  return !pvp && !boss ? { ...r, combat: { ...r.combat, tipoSeed: sd, ...(tipo ? { playerTipo: tipo } : {}) } } : r;
 }
 function combatForBase(sd: number, playerLine: string | undefined, level?: number, pvp?: PvpFoe, petElement?: string, boss?: BossRound | null, challenge?: unknown, adventureElement?: string): { combat: M3Combat; rng: Rng; elements: readonly string[] } {
   // BOSS: UM inimigo com o HP do jogador, os 6 elementos fixos (vale na Aventura e no PvP).
@@ -840,7 +842,7 @@ function Match3Round({ pvp: pvpProp, adventureElement, onReplayRound, language, 
           const isActive = combat.outcome === 'playing' && combat.active === i;
           const down = e.hp <= 0;
           const icon = elementIcon(e.element);
-          const nome = `${enemyName},${elementName(e.element, isPt)}${isActive ? tx(', ativo', ', active') : ''}${down ? tx(', recuou', ', stepped back') : ''}`;
+          const nome = `${enemyName},${elementName(e.element, isPt)}${combat.tipoSeed !== undefined ? `,${ATTR_LABEL[pickFoeType(combat.tipoSeed, i)][isPt ? 'pt' : 'en']}` : ''}${isActive ? tx(', ativo', ', active') : ''}${down ? tx(', recuou', ', stepped back') : ''}`;
           const preAuraSrc = enemyAura && enemyAura.activeIndex === i ? fxFrame(enemyAura.element, 'aura') : undefined;
           const preAuraPx = Math.round(enemyPx * AURA_SCALE);
           const podeMirar = !pvp && combat.enemies.length > 1 && combat.outcome === 'playing' && !down;
@@ -866,6 +868,7 @@ function Match3Round({ pvp: pvpProp, adventureElement, onReplayRound, language, 
               <p aria-hidden="true" style={{ ...sm2Hint, whiteSpace: 'nowrap', display: 'flex', alignItems: 'center', gap: 2 }}>
                 <span>{isActive ? '▸' : ''}</span>
                 {icon && <img src={icon} alt="" draggable={false} width={EL_ICON_ENEMY} height={EL_ICON_ENEMY} data-m3-enemy-element-icon style={{ imageRendering: 'pixelated' }} />}
+                {combat.tipoSeed !== undefined && <EstagioIcone forma="rookie" caminho={pickFoeType(combat.tipoSeed, i)} size={EL_ICON_ENEMY} />}
               </p>
               <div style={{ position: 'relative', width: enemyPx, height: enemyPx, maxWidth: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 {preAuraSrc && (

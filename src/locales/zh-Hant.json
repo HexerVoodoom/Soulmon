@@ -2331,5 +2331,9 @@
  "The end must differ from the start.": "結束時間必須與開始時間不同。",
  "Crosses midnight: we will split it in two, up to 23:59 and from 00:00 the next day.": "跨過午夜：將拆成兩段，到 23:59 為止，以及隔天 00:00 開始。",
  "Pick today or a future date.": "請選擇今天或之後的日期。",
- "This day": "這一天"
+ "This day": "這一天",
+ "Harmony beats Benevolence, Benevolence beats Power and Power beats Harmony.": "和諧勝仁愛，仁愛勝力量，力量勝和諧。",
+ "Path type counts in every fight: Harmony beats Benevolence, Benevolence beats Power and Power beats Harmony. It is worth one hit more or less, stacks with the element (two hits at most), and a Rookie with no path stays neutral. Foes in the Arena, Dungeon and Combine 3 get a type drawn per run.": "進化之路的類型在所有戰鬥中生效：和諧勝仁愛，仁愛勝力量，力量勝和諧。相當於多一擊或少一擊，與元素疊加（最多兩擊），沒有路線的 Rookie 為中立。競技場、地城和三消中敵人的類型每局隨機抽取。",
+ "Type advantage": "類型相剋",
+ "Harmony beats Benevolence, Benevolence beats Power, Power beats Harmony: one hit more or less, added to the element (two hits at most). A Rookie with no path is neutral.": "和諧勝仁愛，仁愛勝力量，力量勝和諧：多一擊或少一擊，與元素疊加（最多兩擊）。沒有路線的 Rookie 為中立。"
 }

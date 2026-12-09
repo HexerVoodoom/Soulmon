@@ -82,6 +82,9 @@ export interface DungeonFight {
   castScale(i: { who: number; ring: RingGrade | null; dodge: DodgeGrade | null }): number;
 }
 
+/** D-110: tipo do inimigo da luta de semente `seed` (a mesma conta da tela e da descida automática). */
+export const dungeonFoeTipo = (seed: number): BranchType => pickFoeType(seed, 0);
+
 /** Core seed of the fight `slot` of the floor `floor` of the run `runSeed`. */
 export const dungeonFightSeed = (runSeed: number, floor: number, slot: number): number => (runSeed * 977 + floor * 13 + slot) | 0;
 
@@ -96,7 +99,7 @@ export function dungeonFight(p: DungeonPlayerCfg, foe: FightSide, seed: number, 
   let pending = 0;
   return {
     player: dungeonPlayerSide(p, opening),
-    foes: [foeWithAdvantage(foe, typeAdvantage(p.tipo, p.tipo ? pickFoeType(seed, 0) : null))],
+    foes: [foeWithAdvantage(foe, typeAdvantage(p.tipo, dungeonFoeTipo(seed)))],
     seed,
     hitScale(who, n) {
       if (who === 0) {
