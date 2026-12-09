@@ -28,7 +28,7 @@ const NAME: Record<RedilCell, [string, string]> = {
 const PAD = 6; // respiro em volta da malha
 const HUD_H = 200; // cabeçalho + status + rodapé (medido em 360x800)
 const MIN_CW = 40; // D-108: tile maior (47 px em 360, os prints têm 37); mínimo em 320 de largura
-const ROW = 0.72; // altura da casa / largura: 0,64 era a razão da arte (25:16); 0,72 dá ~34 px de toque com 9 linhas sobrando altura
+const ROW = 0.94; // altura da casa / largura: a arte é 25:16 (0,64) e é esticada na vertical p/ dar ~44 px de toque (decisão do dono, D-108)
 const useViewport = () => {
   const get = () => ({ W: typeof window === 'undefined' ? 360 : window.innerWidth, H: typeof window === 'undefined' ? 800 : window.innerHeight });
   const [vp, setVp] = useState(get);
@@ -158,7 +158,7 @@ export function RedilGame({ language, demoCharacterId, onEarnPoints, onExit }: E
               style={{ position: 'absolute', left: p.left, top: p.top, width: cw, height: tf, padding: 0, border: 0, background: 'none', cursor: open ? 'pointer' : 'default', touchAction: 'manipulation', overflow: 'visible', clipPath: 'none' }}>
               {huntTileArt(base) ? (
                 <>
-                  <img src={huntTileArt(base)} alt="" draggable={false} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none' }} />
+                  {base !== 'faltante' && <img src={huntTileArt(base)} alt="" draggable={false} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none' }} />} {/* buraco = casa SEM tile */}
                   {blocked && huntTileArt('bloqueio') && <img src={huntTileArt('bloqueio')} alt="" draggable={false} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none' }} />}
                   {exit && !huntTileArt('saida') && ( // sem a arte da saída: contorno dourado em código (a ajuda fala em "borda dourada")
                     <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', overflow: 'visible', pointerEvents: 'none' }}>
@@ -208,7 +208,7 @@ export function RedilGame({ language, demoCharacterId, onEarnPoints, onExit }: E
       )}
 
       {over && showResult && (
-        <div data-redil-end style={{ position: 'fixed', inset: 0, zIndex: 20, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'space-between', padding: '24px 16px max(16px, env(safe-area-inset-bottom))', background: 'rgba(6,23,26,.96)', boxSizing: 'border-box' }}>
+        <div data-redil-end style={{ position: 'fixed', inset: 0, zIndex: 20, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'space-between', padding: '24px 16px max(40px, calc(env(safe-area-inset-bottom) + 24px))', background: 'linear-gradient(#244a2c, #1b3a22)', boxSizing: 'border-box' }}>
           <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 14, width: '100%', maxWidth: 320 }}>
             <h2 style={{ margin: 0, fontSize: 'var(--sm2-text-xl)', fontWeight: 700, color: '#E6FFF8', textAlign: 'center' }}>{isPt ? 'O selvagem foi embora' : 'The wild one got away'}</h2>
             <p data-redil-score className="sm2-num" style={{ margin: 0, fontSize: 'var(--sm2-text-lg)', fontWeight: 600, color: '#CFEDE6', textAlign: 'center' }}>{isPt ? `Você capturou ${total} de ${level}` : `You captured ${total} out of ${level}`}</p>
@@ -231,7 +231,7 @@ export function RedilGame({ language, demoCharacterId, onEarnPoints, onExit }: E
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: '100%', maxWidth: 320 }}>
             <button type="button" onClick={again} data-redil-end-again style={{ ...sm2Button('primary'), width: '100%' }}>{isPt ? 'Jogar de novo' : 'Play again'}</button>
-            <button type="button" onClick={leave} style={{ ...sm2Button('outline'), width: '100%' }}>{isPt ? 'Sair' : 'Exit'}</button>
+            <button type="button" onClick={leave} style={{ ...sm2Button('ghost'), width: '100%' }}>{isPt ? 'Sair' : 'Exit'}</button>
           </div>
         </div>
       )}

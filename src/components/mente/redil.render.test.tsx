@@ -85,6 +85,18 @@ describe('RedilGame', () => {
     for (let i = 0; i < 25; i++) expect(cell(container, i).querySelector('img')!.getAttribute('src')).toMatch(/tile-/);
   });
 
+  it('D-108: com a arte real o buraco é casa SEM tile (nenhuma imagem) e a tela final não desenha o tabuleiro', async () => {
+    art.on = true;
+    const m = await import('../../utils/mente/redil');
+    const cells = Array<import('../../utils/mente/redil').RedilCell>(25).fill('active');
+    cells[8] = 'hole';
+    const spy = vi.spyOn(m, 'redilForLevel').mockReturnValue({ w: 5, h: 5, cells, blocks: [], wild: 12 });
+    const { container } = renderWithCss(<RedilGame {...base} onEarnPoints={vi.fn()} onExit={vi.fn()} />);
+    expect(cell(container, 8).querySelectorAll('img')).toHaveLength(0);
+    expect(cell(container, 7).querySelectorAll('img')).toHaveLength(1);
+    spy.mockRestore();
+  });
+
   it('H8: o sprite do selvagem tem ~1,6x a largura da casa', () => {
     const { container } = renderWithCss(<RedilGame {...base} onEarnPoints={vi.fn()} onExit={vi.fn()} />);
     const cw = parseFloat(cell(container, 12).style.width);

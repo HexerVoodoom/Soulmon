@@ -93,10 +93,10 @@ export function playTurn(b: RedilBoard, cell: number, rng: Rng): { board: RedilB
 export const REDIL_COLS = 9;
 export const REDIL_ROWS = 9;
 export const REDIL_MIN_START_DIST = 4;
-/** Obstáculos fixos por campo (inativas + buracos + superativas): 15..17 em TODOS os níveis (os prints do Dolly têm 15, 15, 17, 16, 15 de 81 casas).
- *  A dificuldade sobe pela COMPOSIÇÃO e pelo ESPALHAMENTO: buracos 1 -> 4 (nível = nº, teto 4), superativas 1 (níveis 1-3) -> 2, e a fração de
- *  obstáculos soltos pelo campo todo (inclusive na borda) sobe 25% por nível; o resto fica a até 3 passos do selvagem, onde forma paredes parciais. */
-export const REDIL_OBSTACLES = [15, 17] as const;
+/** Obstáculos fixos por campo (buracos + superativas): 14..16 em TODOS os níveis (os prints do Dolly têm 15 a 17 de 81 casas). Decisão do dono (D-108):
+ *  o obstáculo fixo é BURACO (casa sem tile); as inativas só existem como bloqueio do jogador. A dificuldade sobe pelo ESPALHAMENTO: superativas 1 (níveis 1-3) -> 2 e a
+ *  fração de buracos soltos pelo campo todo sobe 25% por nível; o resto fica a até 3 passos do selvagem, onde forma paredes parciais. Buracos nunca na borda. */
+export const REDIL_OBSTACLES = [14, 16] as const;
 
 /** Passos até a borda mais próxima (Infinity = sem caminho). */
 export function distToBorder(b: RedilBoard): number {
@@ -146,19 +146,15 @@ export function redilForLevel(level: number, rng: Rng, w = REDIL_COLS, h = REDIL
   for (const i of [...ring]) for (const n of neighbors(w, h, i)) if (!d1.has(n) && !ring.has(n)) ring.add(n); // 3 passos
   const runs = level === 1 ? 3 : level <= 3 ? 2 : level <= 5 ? 1 : 0;
   for (let attempt = 0; attempt < 300; attempt++) {
-    const holes = Math.min(4, level);
     const supers = level < 4 ? 1 : 2;
-    const inactive = pick(...REDIL_OBSTACLES) - holes - supers;
+    const holes = pick(...REDIL_OBSTACLES) - supers; // D-108: obstáculo fixo = buraco (casa sem tile)
     const cells: RedilCell[] = Array(w * h).fill('active');
     const shuffled = (xs: number[]) => { for (let k = xs.length - 1; k > 0; k--) { const j = Math.floor(rng() * (k + 1)); [xs[k], xs[j]] = [xs[j], xs[k]]; } return xs; };
-    const all = Array.from({ length: w * h }, (_, i) => i);
-    const inner = shuffled(all.filter(i => !keep.has(i) && !isBorder(w, h, i)));
-    inner.slice(0, holes).forEach(i => { cells[i] = 'hole'; });
-    inner.slice(holes, holes + supers).forEach(i => { cells[i] = 'super'; });
-    const far = Math.round(inactive * Math.min(1, (level - 1) * 0.25)); // soltas pelo campo todo (borda incluída)
-    const freeNear = shuffled(all.filter(i => cells[i] === 'active' && ring.has(i)));
-    freeNear.slice(0, inactive - far).forEach(i => { cells[i] = 'inactive'; });
-    shuffled(all.filter(i => cells[i] === 'active' && !keep.has(i))).slice(0, far).forEach(i => { cells[i] = 'inactive'; });
+    const inner = Array.from({ length: w * h }, (_, i) => i).filter(i => !keep.has(i) && !isBorder(w, h, i));
+    shuffled(inner.filter(i => !ring.has(i))).slice(0, supers).forEach(i => { cells[i] = 'super'; });
+    const far = Math.round(holes * Math.min(1, (level - 1) * 0.25)); // soltos pelo campo todo
+    shuffled(inner.filter(i => ring.has(i) && cells[i] === 'active')).slice(0, holes - far).forEach(i => { cells[i] = 'hole'; });
+    shuffled(inner.filter(i => cells[i] === 'active')).slice(0, far).forEach(i => { cells[i] = 'hole'; });
     const b: RedilBoard = { w, h, cells, blocks: [], wild: center };
     if (distToBorder(b) >= REDIL_MIN_START_DIST && Array.from({ length: runs }, (_, k) => k).every(k => botWins(b, lcg(attempt * 7 + k + 1)))) return b;
   }

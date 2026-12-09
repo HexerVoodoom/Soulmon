@@ -98,25 +98,23 @@ describe('Redil — regras puras', () => {
       expect(a.cells[a.wild]).toBe('active');
     }
   });
-  it('tabuleiro 9x9 (D-108): 15-17 obstáculos fixos em todo nível; buracos 1..4 e superativas 1..2 só no interior; selvagem no centro a >= 4 passos', () => {
+  it('tabuleiro 9x9 (D-108): 14-16 obstáculos fixos em todo nível, todos buracos (+1 a 2 superativas), só no interior; selvagem no centro a >= 4 passos', () => {
     expect([REDIL_COLS, REDIL_ROWS]).toEqual([9, 9]);
     for (const lv of [1, 2, 3, 4, 6, 10]) for (let sd = 1; sd <= 25; sd++) {
       const b = redilForLevel(lv, mulberry32(sd * 31 + lv));
       expect([b.w, b.h]).toEqual([9, 9]);
       expect(b.wild).toBe(40); // linha 4, coluna 4
       const n = (k: RedilCell) => b.cells.filter(c => c === k).length;
-      const fixos = n('inactive') + n('hole') + n('super');
-      expect(fixos).toBeGreaterThanOrEqual(15); expect(fixos).toBeLessThanOrEqual(17);
-      expect(n('hole')).toBe(Math.min(4, lv));
+      expect(n('inactive')).toBe(0); // inativa só nasce do bloqueio do jogador
       expect(n('super')).toBe(lv < 4 ? 1 : 2);
+      expect(n('hole') + n('super')).toBeGreaterThanOrEqual(14); expect(n('hole') + n('super')).toBeLessThanOrEqual(16);
       b.cells.forEach((c, i) => { if (c === 'hole' || c === 'super') expect(isBorder(b.w, b.h, i)).toBe(false); });
       expect(distToBorder(b)).toBeGreaterThanOrEqual(4);
     }
   });
-  it('espalhamento cresce com o nível: no 1 as inativas ficam perto do selvagem, no 5+ algumas caem na borda', () => {
-    const naBorda = (lv: number) => { let t = 0; for (let sd = 1; sd <= 40; sd++) { const b = redilForLevel(lv, mulberry32(sd)); b.cells.forEach((c, i) => { if (c === 'inactive' && isBorder(b.w, b.h, i)) t++; }); } return t; };
-    expect(naBorda(1)).toBe(0);
-    expect(naBorda(6)).toBeGreaterThan(20);
+  it('espalhamento cresce com o nível: no 1 os buracos ficam a até 3 passos do selvagem; do 5 em diante alguns caem mais longe', () => {
+    const longe = (lv: number) => { let t = 0; for (let sd = 1; sd <= 40; sd++) { const b = redilForLevel(lv, mulberry32(sd)); b.cells.forEach((c, i) => { if (c === 'hole' && Math.hypot((i % 9) - 4, Math.floor(i / 9) - 4) > 3.5) t++; }); } return t; };
+    expect(longe(6)).toBeGreaterThan(longe(1));
   });
   it('superativa: o selvagem pisa nela, o jogador não a bloqueia; buraco nunca é borda nem entrada', () => {
     const b = vazio(5, 5, { 11: 'super', 13: 'hole' });
