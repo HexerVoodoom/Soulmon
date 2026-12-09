@@ -55,12 +55,6 @@ allprojects {
             // no maior core que o AGP 8.2.1 aceita (ver variables.gradle). Sai ao subir o AGP.
             force 'androidx.core:core:1.13.1'
             force 'androidx.core:core-ktx:1.13.1'
-
-            // Fix 5 (D-114): ionfilesystem 2.0.0 puxa activity-ktx 1.10.1, cujo values.xml
-            // faz o aapt2 do AGP 8.2.1 estourar NPE em :app:mergeDebugResources. Segura no
-            // mesmo 1.8.2 de variables.gradle. Sai ao subir o AGP.
-            force 'androidx.activity:activity:1.8.2'
-            force 'androidx.activity:activity-ktx:1.8.2'
         }
     }
 
