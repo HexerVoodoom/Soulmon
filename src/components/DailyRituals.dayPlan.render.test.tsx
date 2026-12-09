@@ -89,6 +89,8 @@ describe('Sapo e grilo na linha do Hoje', () => {
     expect(grilo.getAttribute('aria-label')).toBe('Grilo: leva 2 minutos');
     expect(sapo.closest('li')!.textContent).toContain('Pagar conta');
     expect(grilo.closest('li')!.textContent).toContain('Beber água');
+    // D-39: na Home o ícone é 32px (2x os 16 de antes)
+    for (const m of [sapo, grilo]) expect(m.querySelector('[data-mark-icon]')!.getAttribute('width')).toBe('32');
     cleanup();
     mount({ view, invite: false });
     expect(document.querySelector('[data-ritual-mark]')).toBeNull();
