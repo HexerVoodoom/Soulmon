@@ -62,7 +62,7 @@ import { ItensDoNivel } from './NivelItens';
 import { tx } from '../utils/i18n';
 import { isStrollTaskId } from '../utils/strollHomeTask';
 
-/** Seção do link "Ir ao Caderno": `formato:nível` (LV = nº de campos do jornal, SPEC-v5 §1; sem nível = LV1). */
+/** Seção do link "Ir ao Caderno": `formato:nível` (LV = nº de campos do jornal, SPEC-v4 §6; sem nível = LV1). */
 const cadernoSecao = (a: Activity) => {
   const f = cadernoFormatoOfCatalogId(a.catalogId);
   return f && f !== 'plano' ? `${f}:${nivelDe(a)}` : f;

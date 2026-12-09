@@ -14,7 +14,7 @@
  *    atual há pelo menos `LEVEL_MIN_DAYS` (21) dias — Lally 2010: mediana de
  *    66 dias até a automaticidade, então não acelerar demais. **Nunca** para
  *    item `optInOnly` (mais frequência não é progresso em TCC de autoajuda).
- *  - Descer (SPEC-v5 §3, 06/12/2026): oferta gentil (nunca punição, nunca "descer"/"Nível 1" na tela — ver `catalogLevelDownCopy`)
+ *  - Descer (SPEC-v4 §4, 06/12/2026): oferta gentil (nunca punição, nunca "descer"/"Nível 1" na tela — ver `catalogLevelDownCopy`)
  *    depois de `LEVEL_DOWN_MISSED_DAYS` (3) dias DEVIDOS seguidos sem cumprir. Dias perdoados (ausência, escudo, dia ileso) NÃO contam —
  *    é obrigação de quem chama excluí-los antes de somar `lowConstancyDays`. Até o PR3b (valor feito no check) "cumprir" = marcar.
  *  - Nunca as duas ao mesmo tempo, e nunca fora do intervalo [1,3].

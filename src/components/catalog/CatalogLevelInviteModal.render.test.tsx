@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 /**
  * A6 da revisão de psicologia: o convite de descer NUNCA mostra "descer" nem
- * "Nível 1"/"Level 1" na tela, em nenhum idioma. E o convite de SUBIR (SPEC-v5 PR2): pop-up central, 1 toque no catálogo, 2 passos no hábito criado.
+ * "Nível 1"/"Level 1" na tela, em nenhum idioma. E o convite de SUBIR (SPEC-v4 §3 B1/B2): pop-up central, 1 toque no catálogo, 2 passos no hábito criado.
  */
 import { describe, it, expect, vi } from 'vitest';
 import { screen, fireEvent } from '@testing-library/react';
@@ -38,7 +38,7 @@ describe('CatalogLevelInviteModal — direction=down', () => {
   });
 });
 
-describe('CatalogLevelInviteModal — direction=up (SPEC-v5 PR2)', () => {
+describe('CatalogLevelInviteModal — direction=up (SPEC-v4 §3 B1/B2)', () => {
   it('é pop-up central com título inline, foco no título, "Subir para LV2" e "Agora não"', () => {
     renderWithCss(<CatalogLevelInviteModal isOpen direction="up" itemName="Caminhar" language="pt-BR" onAccept={vi.fn()} onDecline={vi.fn()} />);
     expect(screen.getByRole('dialog')).toBeTruthy();

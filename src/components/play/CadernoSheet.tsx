@@ -66,7 +66,7 @@ const areaStyle: CSSProperties = {
 export function CadernoSheet({ language, todayKey, entries, onChange, formatoInicial, campos }: {
   /** O formato com que a folha abre (o link do hábito: gratidão, escrita livre); sem ele vale o sugerido do dia. */
   formatoInicial?: CadernoFormato;
-  /** Nível do hábito de jornal que abriu a folha (LV1/2/3 = 1/2/3 campos, todos obrigatórios para guardar; SPEC-v5 §1). */
+  /** Nível do hábito de jornal que abriu a folha (LV1/2/3 = 1/2/3 campos, todos obrigatórios para guardar; SPEC-v4 §6). */
   campos?: number;
   language: Language; todayKey?: string;
   entries: CadernoEntry[];

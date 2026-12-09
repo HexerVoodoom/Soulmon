@@ -45,7 +45,7 @@ deixe passar um **nono perdão** sem que ela esteja respondida.
 - **Nunca percentual cru de constância na UI.**
 - **Prestígio some em silêncio.** A aura de WP2.2 desaparece sem toast, sem
   texto de perda, sem nada. Prestígio que anuncia a própria queda vira punição.
-- **Nunca vender proteção contra punição** (escudo não entra em loja, nunca).
+- **Nunca vender proteção contra punição** (escudo não entra em loja, nunca). Exceção nomeada (09/12/2026, REGISTRO §P5-ASSINATURA-CORACAO): os 2 💗 do pacote mensal da assinatura; nada além disso.
 - `MAX_DAILY_FOCUS === 3` e `ABSENCE_FORGIVENESS_DAYS === 2` são literais
   travados em teste. Ver o teste sendo editado é sinal vermelho.
 - Chaves do bridge do widget: **só acrescentar** (APK antigo lê as antigas).

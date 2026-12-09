@@ -564,7 +564,7 @@ export function AreaView(props: AreaViewProps) {
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   // #187: um atalho a `laboratorio.pet` (Arquivo) abre o Perfil JÁ na seção Arquivo — a visita do prédio do Arquivo conta como antes.
   /* O link do hábito ("Ir ao Caderno") traz o formato em `initialSection`; vale só para a abertura vinda dele. */
-  /* Do hábito de jornal vem `formato:nível` (o nível = nº de campos obrigatórios, SPEC-v5 §1). */
+  /* Do hábito de jornal vem `formato:nível` (o nível = nº de campos obrigatórios, SPEC-v4 §6). */
   const [cadernoSecFormato, cadernoSecNivel] = (props.initialSheet === 'caderno' ? props.initialSection ?? '' : '').split(':');
   const [cadernoFormatoIni] = useState<'gratidao' | 'livre' | 'importa' | 'plano' | undefined>(() => (cadernoSecFormato === 'gratidao' || cadernoSecFormato === 'livre' || cadernoSecFormato === 'importa' || cadernoSecFormato === 'plano' ? cadernoSecFormato : undefined));
   const [cadernoCampos] = useState(() => (cadernoSecNivel ? Number(cadernoSecNivel) || undefined : undefined));
