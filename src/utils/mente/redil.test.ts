@@ -1,9 +1,9 @@
 import { describe, it, expect } from 'vitest';
 import { mulberry32 } from '../oracle/base';
-import { redilForLevel, playTurn, wildStep, neighbors, isBorder, canBlock, redilBits, REDIL_MAX_BITS, type RedilBoard, type RedilCell } from './redil';
+import { redilForLevel, playTurn, wildStep, neighbors, isBorder, canBlock, redilBits, distToBorder, redilBotMove, REDIL_MAX_BITS, REDIL_COLS, REDIL_ROWS, type RedilBoard, type RedilCell } from './redil';
 
 const vazio = (w = 5, h = 5, over: Record<number, RedilCell> = {}): RedilBoard => {
-  const cells = Array<RedilCell>(w * h).fill('grass');
+  const cells = Array<RedilCell>(w * h).fill('active');
   for (const [i, k] of Object.entries(over)) cells[Number(i)] = k;
   return { w, h, cells, blocks: [], wild: Math.floor(h / 2) * w + Math.floor(w / 2) };
 };
@@ -59,21 +59,22 @@ describe('Redil — regras puras', () => {
     const r = playTurn(quase, ns[0], mulberry32(2));
     expect(r.status).toBe('captured');
   });
-  it('jogada inválida não muda nada: água, fixo, o próprio selvagem e casa já bloqueada', () => {
-    const b = vazio(5, 5, { 0: 'water', 1: 'tree' });
+  it('jogada inválida não muda nada: buraco, inativa, SUPERATIVA, o próprio selvagem e casa já bloqueada', () => {
+    const b = vazio(5, 5, { 0: 'hole', 1: 'inactive', 3: 'super' });
     expect(canBlock(b, 0)).toBe(false);
     expect(canBlock(b, 1)).toBe(false);
+    expect(canBlock(b, 3)).toBe(false);
     expect(canBlock(b, b.wild)).toBe(false);
     expect(playTurn(b, 0, mulberry32(3))).toEqual({ board: b, status: 'playing', valid: false });
     const c = playTurn(b, 2, mulberry32(3)).board;
     expect(canBlock(c, 2)).toBe(false);
   });
-  it('D-68: o selvagem não pula em casa escura (água): só água até a borda = preso', () => {
+  it('D-68: o selvagem não pula em casa escura (buraco): só buraco até a borda = preso', () => {
     const w = 5, h = 5;
     // só água entre o selvagem e a borda à esquerda; o resto é pedra
     const over: Record<number, RedilCell> = {};
-    for (let i = 0; i < w * h; i++) if (i !== 12 && !isBorder(w, h, i)) over[i] = 'rock';
-    over[11] = 'water';
+    for (let i = 0; i < w * h; i++) if (i !== 12 && !isBorder(w, h, i)) over[i] = 'inactive';
+    over[11] = 'hole';
     const b = vazio(w, h, over);
     expect(wildStep(b, () => 0)).toBeNull();
     for (let s = 1; s <= 50; s++) {
@@ -83,7 +84,7 @@ describe('Redil — regras puras', () => {
         const free = board.cells.map((_, i) => i).filter(i => canBlock(board, i));
         if (!free.length) break;
         const r = playTurn(board, free[t % free.length], mulberry32(s + t));
-        expect(r.board.cells[r.board.wild]).toBe('grass');
+        expect(['active', 'super']).toContain(r.board.cells[r.board.wild]);
         board = r.board;
         if (r.status !== 'playing') break;
       }
@@ -94,14 +95,58 @@ describe('Redil — regras puras', () => {
       const a = redilForLevel(lv, mulberry32(lv * 7));
       expect(a).toEqual(redilForLevel(lv, mulberry32(lv * 7)));
       expect(wildStep(a, () => 0)).not.toBeNull();
-      expect(a.cells[a.wild]).toBe('grass');
+      expect(a.cells[a.wild]).toBe('active');
     }
   });
-  it('dificuldade progressiva: menos obstáculos fixos a cada nível até o piso', () => {
-    const n = (lv: number) => redilForLevel(lv, mulberry32(5)).cells.filter(c => c === 'tree' || c === 'rock' || c === 'fence').length;
-    expect(n(1)).toBeGreaterThan(n(8));
-    expect(n(12)).toBe(n(30));
+  it('tabuleiro 9x13: nível 1 tem 10-14 inativas, 3-5 buracos (só no interior), 1-2 superativas; selvagem a >= 4 passos', () => {
+    for (let sd = 1; sd <= 60; sd++) {
+      const b = redilForLevel(1, mulberry32(sd));
+      expect([b.w, b.h]).toEqual([REDIL_COLS, REDIL_ROWS]);
+      const n = (k: RedilCell) => b.cells.filter(c => c === k).length;
+      expect(n('inactive')).toBeGreaterThanOrEqual(10); expect(n('inactive')).toBeLessThanOrEqual(14);
+      expect(n('hole')).toBeGreaterThanOrEqual(3); expect(n('hole')).toBeLessThanOrEqual(5);
+      expect(n('super')).toBeGreaterThanOrEqual(1); expect(n('super')).toBeLessThanOrEqual(2);
+      b.cells.forEach((c, i) => { if (c === 'hole' || c === 'super') expect(isBorder(b.w, b.h, i)).toBe(false); });
+      expect(distToBorder(b)).toBeGreaterThanOrEqual(4);
+    }
   });
+  it('dificuldade progressiva: menos inativas a cada nível até o piso de 6', () => {
+    const n = (lv: number, sd = 5) => redilForLevel(lv, mulberry32(sd)).cells.filter(c => c === 'inactive').length;
+    let a1 = 0, a8 = 0;
+    for (let sd = 1; sd <= 40; sd++) { a1 += n(1, sd); a8 += n(8, sd); }
+    expect(a1).toBeGreaterThan(a8);
+    expect(n(20)).toBe(6);
+    expect(n(30)).toBe(6);
+  });
+  it('superativa: o selvagem pisa nela, o jogador não a bloqueia; buraco nunca é borda nem entrada', () => {
+    const b = vazio(5, 5, { 11: 'super', 13: 'hole' });
+    expect(canBlock(b, 11)).toBe(false);
+    expect(canBlock(b, 13)).toBe(false);
+    const solo: RedilBoard = { ...vazio(5, 5, { 6: 'inactive', 7: 'inactive', 8: 'inactive', 13: 'inactive', 17: 'inactive', 11: 'super' }), blocks: [] };
+    expect(wildStep(solo, () => 0)).toBe(11); // única saída é pela superativa (11)
+  });
+  const guloso = (b: RedilBoard): number => redilBotMove(b)!;
+  const taxaVitoria = (lv: number, n: number): number => {
+    let ganhou = 0;
+    for (let sd = 1; sd <= n; sd++) {
+      let b = redilForLevel(lv, mulberry32(sd * 31 + lv));
+      const rng = mulberry32(sd);
+      for (let t = 0; t < 120; t++) {
+        const r = playTurn(b, guloso(b), rng);
+        b = r.board;
+        if (r.status === 'captured') { ganhou++; break; }
+        if (r.status === 'escaped') break;
+      }
+    }
+    return ganhou / n;
+  };
+  it('balanceamento por simulação: nível 1 vencível na grande maioria; níveis altos mais difíceis', () => {
+    const l1 = taxaVitoria(1, 150), l5 = taxaVitoria(5, 150), l9 = taxaVitoria(9, 150);
+    console.log('taxas de vitória (jogador guloso):', { l1, l5, l9 });
+    expect(l1).toBeGreaterThanOrEqual(0.85);
+    expect(l5).toBeLessThan(l1);
+    expect(l9).toBeLessThan(l5);
+  }, 60_000);
   it('recompensa: 2 Bits por captura, no máximo 20 por sessão', () => {
     expect(redilBits(0)).toBe(0);
     expect(redilBits(3)).toBe(6);

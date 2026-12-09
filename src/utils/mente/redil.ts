@@ -1,14 +1,17 @@
 /**
- * REDIL (id `redil`) — minigame de planejamento (pedido do dono, S38b b; regras em `docs/SPEC-S38B-DUNGEON-BOSS-E-MINIGAME-REDE.md`).
- * Um Soulmon SELVAGEM anda num campo hexagonal. A cada turno o jogador coloca UM bloqueio; depois o selvagem anda 1 casa pelo caminho
- * mais curto até a borda (empate sorteado). Ele escapou ao pisar na borda; foi preso quando não há mais caminho até a borda.
+ * HUNT (id `redil`) — minigame de planejamento (pedido do dono, S38b b; revisão 09/12/2026 em `D:\Orquestracao\HUNT-REVISAO.md`).
+ * Um Soulmon SELVAGEM anda num campo hexagonal. A cada turno o jogador desativa UMA casa; depois o selvagem anda 1 casa pelo caminho
+ * mais curto até a borda (empate sorteado; SEMPRE a melhor rota). Ele escapou ao pisar na borda; foi preso quando não há mais caminho até a borda.
  * Tudo aqui é PURO e determinístico pela semente (`rng`); a tela só desenha.
  *
- * Grade "odd-q" (topo plano, colunas ímpares descidas meio passo), índice = linha * w + coluna. É a mesma malha hexagonal de 6 vizinhos das coordenadas
- * axiais; o deslocamento só poupa a conversão. Água (casa escura): o selvagem NÃO entra e o jogador não bloqueia (D-68, dono 07/12). Tronco/pedra/cerca: fixos, já bloqueiam.
+ * Grade "odd-q" (topo plano, colunas ímpares descidas meio passo), índice = linha * w + coluna. Quatro tipos de casa:
+ *  active   livre: o selvagem anda e o jogador pode bloquear;
+ *  inactive bloqueada (fixa, ou colocada pelo jogador em `blocks`);
+ *  super    fixa que o jogador NÃO bloqueia, mas o selvagem pisa normalmente;
+ *  hole     buraco, só no interior (nunca é borda): age como inativa.
  */
 export type Rng = () => number;
-export type RedilCell = 'grass' | 'water' | 'tree' | 'rock' | 'fence';
+export type RedilCell = 'active' | 'inactive' | 'super' | 'hole';
 
 export interface RedilBoard {
   w: number;
@@ -47,8 +50,8 @@ export const isBorder = (w: number, h: number, i: number): boolean => {
   return r === 0 || r === h - 1 || c === 0 || c === w - 1;
 };
 
-/** Onde o selvagem pisa: só grama livre. A água é casa escura na tela e o dono a lê como bloco (D-68). */
-const wildCanEnter = (b: RedilBoard, i: number): boolean => b.cells[i] === 'grass' && !b.blocks.includes(i);
+/** Onde o selvagem pisa: casa ativa ou superativa, não bloqueada (D-68: nunca em inativa nem buraco). */
+const wildCanEnter = (b: RedilBoard, i: number): boolean => (b.cells[i] === 'active' || b.cells[i] === 'super') && !b.blocks.includes(i);
 
 /** Próximo passo do selvagem: BFS até a borda mais próxima, empate sorteado. `null` = sem caminho (preso). */
 export function wildStep(b: RedilBoard, rng: Rng): number | null {
@@ -74,7 +77,7 @@ export function wildStep(b: RedilBoard, rng: Rng): number | null {
 }
 
 export const canBlock = (b: RedilBoard, cell: number): boolean =>
-  cell >= 0 && cell < b.cells.length && b.cells[cell] === 'grass' && cell !== b.wild && !b.blocks.includes(cell);
+  cell >= 0 && cell < b.cells.length && b.cells[cell] === 'active' && cell !== b.wild && !b.blocks.includes(cell);
 
 /** Um turno: o bloqueio entra, depois o selvagem anda (ou fica preso). Jogada inválida devolve o mesmo tabuleiro. */
 export function playTurn(b: RedilBoard, cell: number, rng: Rng): { board: RedilBoard; status: RedilStatus; valid: boolean } {
@@ -86,28 +89,75 @@ export function playTurn(b: RedilBoard, cell: number, rng: Rng): { board: RedilB
   return { board, status: isBorder(b.w, b.h, step) ? 'escaped' : 'playing', valid: true };
 }
 
-/** Tabuleiro do nível: `REDIL_COLS`×`REDIL_ROWS` (8×17) com obstáculos fixos (inclusive na borda, onde fecham saídas); a cada nível entram menos, até o piso. Sempre começa com caminho até a borda. */
-export const REDIL_FIXED_START = 30;
-export const REDIL_FIXED_FLOOR = 12;
-/** Malha vertical (mais linhas que colunas) para aproveitar a tela 9:16; configurável. */
-export const REDIL_COLS = 8;
-export const REDIL_ROWS = 17;
+/** Tabuleiro 9×13; o selvagem nasce no centro (>= 4 passos de qualquer borda). */
+export const REDIL_COLS = 9;
+export const REDIL_ROWS = 13;
+export const REDIL_MIN_START_DIST = 4;
+/** Inativas fixas: nível 1 sorteia 10..14; cada nível seguinte tira 1, até o piso. Buracos: 3..5. Superativas: 1..2 por nível. */
+export const REDIL_INACTIVE_FLOOR = 6;
 
+/** Passos até a borda mais próxima (Infinity = sem caminho). */
+export function distToBorder(b: RedilBoard): number {
+  const seen = new Set([b.wild]);
+  let fr = [b.wild];
+  for (let d = 0; fr.length; d++) {
+    if (d > 0 && fr.some(i => isBorder(b.w, b.h, i))) return d;
+    const nx: number[] = [];
+    for (const i of fr) for (const n of neighbors(b.w, b.h, i)) if (wildCanEnter(b, n) && !seen.has(n)) { seen.add(n); nx.push(n); }
+    fr = nx;
+  }
+  return Infinity;
+}
+
+/** Jogador "razoável" (guloso): bloqueia a casa que mais afasta o selvagem da borda (captura, se der); empate = a mais perto dele. `null` = nada a bloquear. */
+export function redilBotMove(b: RedilBoard): number | null {
+  let best: number | null = null, bd = -1, bp = -Infinity;
+  for (let i = 0; i < b.cells.length; i++) {
+    if (!canBlock(b, i)) continue;
+    const d = distToBorder({ ...b, blocks: [...b.blocks, i] });
+    const perto = -Math.hypot((i % b.w) - (b.wild % b.w), (Math.floor(i / b.w) - Math.floor(b.wild / b.w)) * 0.8);
+    if (d > bd || (d === bd && perto > bp)) { bd = d; bp = perto; best = i; }
+  }
+  return best;
+}
+/** O bot prende o selvagem deste tabuleiro? (selvagem sorteado pela `rng`). */
+export function botWins(b: RedilBoard, rng: Rng): boolean {
+  for (let t = 0; t < b.cells.length; t++) {
+    const m = redilBotMove(b);
+    if (m === null) return false;
+    const r = playTurn(b, m, rng);
+    if (r.status !== 'playing') return r.status === 'captured';
+    b = r.board;
+  }
+  return false;
+}
+/** Semente curta e determinística para os testes do gerador (não depende do `rng` do jogador, que não deve ser consumido de forma diferente). */
+const lcg = (seed: number): Rng => { let a = seed >>> 0; return () => ((a = (Math.imul(a, 1664525) + 1013904223) >>> 0) / 4294967296); };
+
+/** Nível 1 só vale se o bot vence 3 vezes (sementes diferentes); 2-3, 2; 4-5, 1; do 6 em diante o sorteio é livre (mais difícil). */
 export function redilForLevel(level: number, rng: Rng, w = REDIL_COLS, h = REDIL_ROWS): RedilBoard {
-  const scale = (w * h) / 63; // obstáculos calibrados em 9x7
-  const fixed = Math.round(Math.max(REDIL_FIXED_FLOOR, REDIL_FIXED_START - 2 * (level - 1)) * scale);
+  const pick = (lo: number, hi: number) => lo + Math.floor(rng() * (hi - lo + 1));
   const center = Math.floor(h / 2) * w + Math.floor(w / 2);
   const keep = new Set([center, ...neighbors(w, h, center)]);
-  for (let attempt = 0; attempt < 50; attempt++) {
-    const cells: RedilCell[] = Array(w * h).fill('grass');
-    const free = Array.from({ length: w * h }, (_, i) => i).filter(i => !keep.has(i));
-    for (let k = free.length - 1; k > 0; k--) { const j = Math.floor(rng() * (k + 1)); [free[k], free[j]] = [free[j], free[k]]; }
-    const kinds: RedilCell[] = ['tree', 'rock', 'fence'];
-    free.slice(0, fixed).forEach((i, n) => { cells[i] = kinds[n % 3]; });
-    free.slice(fixed, fixed + Math.round(3 * scale)).forEach(i => { cells[i] = 'water'; });
+  const d1 = new Set(keep), ring = new Set<number>();
+  for (const i of [...d1]) for (const n of neighbors(w, h, i)) if (!d1.has(n)) ring.add(n); // 2 passos
+  for (const i of [...ring]) for (const n of neighbors(w, h, i)) if (!d1.has(n) && !ring.has(n)) ring.add(n); // 3 passos
+  const runs = level === 1 ? 3 : level <= 3 ? 2 : level <= 5 ? 1 : 0;
+  for (let attempt = 0; attempt < 300; attempt++) {
+    const inactive = Math.max(REDIL_INACTIVE_FLOOR, pick(10, 14) - (level - 1));
+    const holes = pick(3, 5);
+    const supers = pick(1, 2);
+    const cells: RedilCell[] = Array(w * h).fill('active');
+    const shuffled = (xs: number[]) => { for (let k = xs.length - 1; k > 0; k--) { const j = Math.floor(rng() * (k + 1)); [xs[k], xs[j]] = [xs[j], xs[k]]; } return xs; };
+    const inner = shuffled(Array.from({ length: w * h }, (_, i) => i).filter(i => !keep.has(i) && !isBorder(w, h, i)));
+    inner.slice(0, holes).forEach(i => { cells[i] = 'hole'; });
+    inner.slice(holes, holes + supers).forEach(i => { cells[i] = 'super'; });
+    // fixas a 2-3 passos do selvagem: formam paredes parciais que o jogador completa (espalhadas pelo campo todo a vitória do bot cai de ~49% para ~17%; ver simulação em redil.test.ts)
+    const rest = shuffled(Array.from({ length: w * h }, (_, i) => i).filter(i => cells[i] === 'active' && ring.has(i)));
+    rest.slice(0, inactive).forEach(i => { cells[i] = 'inactive'; });
     const b: RedilBoard = { w, h, cells, blocks: [], wild: center };
-    if (wildStep(b, () => 0) !== null) return b;
+    if (distToBorder(b) >= REDIL_MIN_START_DIST && Array.from({ length: runs }, (_, k) => k).every(k => botWins(b, lcg(attempt * 7 + k + 1)))) return b;
   }
-  console.warn('redilForLevel: 50 tentativas sem tabuleiro com saída; devolvendo campo vazio');
-  return { w, h, cells: Array(w * h).fill('grass'), blocks: [], wild: center };
+  console.warn('redilForLevel: 300 tentativas sem tabuleiro com saída; devolvendo campo vazio');
+  return { w, h, cells: Array(w * h).fill('active'), blocks: [], wild: center };
 }
