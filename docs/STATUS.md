@@ -5932,3 +5932,7 @@ O dono confirmou que o D17 está cumprido pelo que já existe: nascimento só `r
 - Feito: Vesca oferece só poção base; Centro de Evolução sem filtros de status e com o Neutro como última linha comum; companheiro invocado lê o título de classe do save quando falta o cache (cliente + servidor + paridade). Capturas PT/EN em E:\Soulmon-assets\_lote-17-11esca-evolucao\previas\.
 - Pendente: confirmar com a Maslin real em produção (não verificado aqui).
 
+
+## Manual: sincronização parcial, lote 1 (09/12/2026)
+- Feito: delta `34c8a1b0..3990a1eb3` (857 commits, ~1900 arquivos) em lotes. Lote 1 cobre Hunt (Redil), DreamScene, modal Hoje, dia atípico, códigos de criador, Strolls, widgets e voz nova nos docs 02, 03, 05, 07, 08 e 06-REFERENCIA (components, utils, api-workers, plugins-constants); verificado pelo doc-verificador.
+- Pendente: demais áreas do delta (00-MAPA, 04, 10, 12, resto do 06 e 08); `.sincronizado.json` NÃO avança até o último lote. Guards vitest não rodaram no worktree (junction sem `.bin`).
