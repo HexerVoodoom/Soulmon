@@ -52,6 +52,7 @@ import { artLineOrNull, spriteUrlOrNull } from './_artLine.js';
 import { RANKED_GAMES, TIER_CUTS, MAX_SCORE_BY_GAME, submitScore } from './_rankings.js';
 import { SIMULADOS, SIM_EPOCH, SIM_ANCORA_DIA } from './_simulados.data.js';
 import { enfileirarForma, passoFormas } from './_simFormas.js';
+import { temNomeProibido } from './_nomeProibido.js';
 
 const DAY_MS = 86_400_000;
 /**
@@ -308,10 +309,12 @@ export async function upsertSimulado(env, p, day, now = new Date()) {
   const criadoEm = dayStart(SIM_EPOCH) - p.daysPlaying * DAY_MS;
   // `createdAt` do simulado segue o dado (`daysPlaying`): perfil gravado com conta mais velha que o dado diz é corrigido uma vez.
   const idadeCoerente = prev?.simulated !== true || prev.createdAt === criadoEm;
-  if (idadeCoerente && prev?.simulated === true && prev.simSig === sig && now.getTime() - Number(prev.simAt || 0) < PROFILE_REFRESH_MS) {
+  // Apelido vetado já gravado em produção: não é preservado; `claimNick` solta a reserva antiga ao reservar a nova.
+  const manterNome = prev?.simulated === true && !!prev.name && !temNomeProibido(prev.name);
+  if (idadeCoerente && manterNome && prev.simSig === sig && now.getTime() - Number(prev.simAt || 0) < PROFILE_REFRESH_MS) {
     return { wrote: false, name: prev.name };
   }
-  const name = prev?.simulated === true && prev.name ? prev.name : (await reservarApelido(env, p)) ?? p.nick;
+  const name = manterNome ? prev.name : (await reservarApelido(env, p)) ?? p.nick;
   const pid = prev?.pid || pidDeterministico(p.id);
   const lifetimeBase = Math.round(p.skill * p.skill * 1300 + e.level * 6);
   const peso = (alvo) => (p.line === alvo ? 40 + e.level * 6 : 10 + e.level * 2);
