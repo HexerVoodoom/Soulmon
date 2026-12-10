@@ -318,22 +318,22 @@ export function PatchesGame({ language, evolutionStage, demoCharacterId, onEarnP
         />
       )}
 
-      {!(solved && !challenge) && <div style={{ display: 'flex', gap: 8 }}>
-        {solved ? (
-          <>
-            <button type="button" onClick={onExit} style={{ ...sm2Button('outline'), flex: 1, minWidth: 0, padding: '0 8px' }}>
-              {tx('Sair', 'Exit')}
-            </button>
-            <button type="button" onClick={next} style={{ ...sm2Button('primary'), flex: 1, minWidth: 0, padding: '0 8px' }} data-patches-next>
-              {tx('Próxima colcha', 'Next patchwork')}
-            </button>
-          </>
-        ) : (
+      {!(solved && !challenge) && (solved ? (
+        <div className="sm2-acoes">
+          <button type="button" onClick={next} style={sm2Button('primary')} data-patches-next>
+            {tx('Próxima colcha', 'Next patchwork')}
+          </button>
+          <button type="button" onClick={onExit} style={sm2Button('outline')}>
+            {tx('Sair', 'Exit')}
+          </button>
+        </div>
+      ) : (
+        <div style={{ display: 'flex', gap: 8 }}>
           <button type="button" onClick={() => setRects([])} disabled={rects.length === 0} style={{ ...sm2Button('outline'), flex: 1 }} data-patches-clear>
             {tx('Limpar tudo', 'Clear all')}
           </button>
-        )}
-      </div>}
+        </div>
+      ))}
     </GameRoot>
   );
 }

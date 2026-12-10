@@ -350,12 +350,12 @@ export function PicrossGame({ language, onEarnPoints, onExit, todayKey }: Earnin
             {isPt ? `Você revelou: ${pattern.namePt}` : `You revealed: ${pattern.nameEn}`}
           </p>
           <p style={phaseLine}><BitsReveal value={earned} /></p>
-          <div style={{ display: 'flex', gap: 8 }}>
-            <button type="button" onClick={onExit} style={{ ...sm2Button('outline'), flex: 1, minWidth: 0, padding: '0 8px' }}>
-              {tx('Sair', 'Exit')}
-            </button>
-            <button type="button" onClick={() => setPicking(true)} style={{ ...sm2Button('primary'), flex: 1, minWidth: 0, padding: '0 8px' }}>
+          <div className="sm2-acoes">
+            <button type="button" onClick={() => setPicking(true)} style={sm2Button('primary')}>
               {tx('Outros', 'More')}
+            </button>
+            <button type="button" onClick={onExit} style={sm2Button('outline')}>
+              {tx('Sair', 'Exit')}
             </button>
           </div>
         </>

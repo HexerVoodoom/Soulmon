@@ -258,9 +258,9 @@ export function ChamaGame({ language, evolutionStage, demoCharacterId, onExit, o
             </p>
           )}
           {pago > 0 && <p data-chama-bits style={{ margin: 0 }}><BitsAmount value={pago} sign="+" /></p>}
-          <div style={{ display: 'flex', gap: 8, width: '100%' }}>
-            <button type="button" onClick={onExit} style={{ ...sm2Button('outline'), flex: 1, minWidth: 0, color: '#dff7f3' }}>{closeLabel}</button>
-            <button type="button" onClick={() => setTela('setup')} style={{ ...sm2Button('primary'), flex: 1, minWidth: 0 }}>{tx('De novo', 'Again')}</button>
+          <div className="sm2-acoes">
+            <button type="button" onClick={() => setTela('setup')} style={sm2Button('primary')}>{tx('De novo', 'Again')}</button>
+            <button type="button" onClick={onExit} style={{ ...sm2Button('outline'), color: '#dff7f3' }}>{closeLabel}</button>
           </div>
         </div>
       </GameRoot>

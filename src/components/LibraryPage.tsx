@@ -952,8 +952,7 @@ export function LibraryPage({ saveId, friends, canGiftToday = false, onFriendsCh
               ? tx('A amizade acaba para vocês dois.', 'The friendship ends for both of you.')
               : tx('Para voltar, vocês precisam de um novo convite.', 'To be friends again you need a new invite.')}
           </p>
-          <div style={{ display: 'flex', gap: 8 }}>
-            <button type="button" onClick={() => setConfirmRemove(null)} style={{ ...sm2Button('outline', false, 'sm', { wide: true }), flex: 1 }}>{tx('Cancelar', 'Cancel')}</button>
+          <div className="sm2-acoes">
             <button
               type="button"
               data-remove-confirm
@@ -963,10 +962,11 @@ export function LibraryPage({ saveId, friends, canGiftToday = false, onFriendsCh
                 setConfirmRemove(null);
                 await toggleFriend(alvo);
               }}
-              style={{ ...sm2Button('primary', false, 'sm', { wide: true }), flex: 1 }}
+              style={sm2Button('danger', false, 'md', { wide: true })}
             >
               {confirmRemove.step === 1 ? tx('Continuar', 'Continue') : tx('Remover', 'Remove')}
             </button>
+            <button type="button" onClick={() => setConfirmRemove(null)} style={sm2Button('outline', false, 'md', { wide: true })}>{tx('Cancelar', 'Cancel')}</button>
           </div>
         </RitualDialog>
       )}

@@ -17,9 +17,9 @@ export function EndSessionModal({ language, onYes, onNo, pergunta = 'encerrar' }
   return (
     <ModalSheet open placement="center" titulo="inline" sobreTelas zIndex={JOURNEY_MODAL_Z} title={titulo} onClose={onNo} language={language} maxWidth={328}
       footer={(
-        <div className="sm2-encerrar-acoes">
-          <button type="button" data-end-session-no className="sm2-kit-btn sm2-kit-btn-md sm2-kit-btn-outline" onClick={onNo}>{tx('Não', 'No')}</button>
+        <div className="sm2-acoes">
           <button type="button" data-end-session-yes className="sm2-kit-btn sm2-kit-btn-md sm2-kit-btn-primary" onClick={onYes}>{tx('Sim', 'Yes')}</button>
+          <button type="button" data-end-session-no className="sm2-kit-btn sm2-kit-btn-md sm2-kit-btn-outline" onClick={onNo}>{tx('Não', 'No')}</button>
         </div>
       )}>
       {tarefa
