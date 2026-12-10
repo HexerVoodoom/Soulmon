@@ -42,7 +42,7 @@ const MATERIAL_COPY: Record<MaterialId, { pt: string; en: string; icon: string }
 };
 const FOOD_ITEMS: FocusLootItem[] = UNIQUE_FOODS.map(food => ({
   kind: 'food', id: food.emoji, icon: food.emoji,
-  namePt: ({ '🥩': 'Proteína', '🥗': 'Salada', '🍎': 'Maçã', '☕': 'Café', '🧃': 'Suco', '🍚': 'Arroz', '🍕': 'Pizza', '🍭': 'Doce' } as Record<string, string>)[food.emoji] ?? food.name,
+  namePt: ({ '🥩': 'Proteína', '🥗': 'Salada', '🍎': 'Maçã', '☕': 'Café', '🧃': 'Suco', '🍚': 'Arroz', '🍕': 'Pizza', '🍭': 'Doce', '🥜': 'Castanhas', '🍯': 'Mel' } as Record<string, string>)[food.emoji] ?? food.name,
   nameEn: food.name,
 }));
 

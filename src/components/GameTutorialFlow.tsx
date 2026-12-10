@@ -6,6 +6,7 @@ import { Viewport } from './ui/Viewport';
 import { Chip, sm2Button, sm2Hint, sm2Label, sm2Text, sm2TitleStyle } from './form/FormKit';
 import type { Language } from '../utils/i18n';
 import type { ActivityCategory } from '../types/attributes';
+import { CategoryChips } from './CreateModal';
 import { orderCategoriesForGoal } from '../utils/goalToCategory';
 import { CATEGORY_ICONS, categoryLabel } from '../types/category-icons';
 import { demoTintFilter } from '../utils/sprites';
@@ -157,6 +158,7 @@ export function GameTutorialFlow({
   const [falhaIa, setFalhaIa] = useState<'offline' | 'error' | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [kind, setKind] = useState<'task' | 'habit'>('task');
+  const [categoria, setCategoria] = useState<ActivityCategory>(); // D-119: sem padrão
 
   const toggleCat = (cat: ActivityCategory) => {
     setSelectedCats(prev => {
@@ -202,12 +204,12 @@ export function GameTutorialFlow({
     setKind('task');
   };
 
-  const canFinish = selected !== null && (kind === 'task' || remaining > 0);
+  const canFinish = selected !== null && !!categoria && (kind === 'task' || remaining > 0);
 
   const handleFinish = () => {
     if (!selected || !canFinish) return;
     const item = suggestions.find(s => s.name === selected);
-    if (item) onComplete({ ...item, kind });
+    if (item && categoria) onComplete({ ...item, category: categoria, emoji: categoria === item.category ? item.emoji : CATEGORY_ICONS[categoria], kind });
   };
 
   /**
@@ -439,6 +441,7 @@ export function GameTutorialFlow({
                   <button type="button" aria-pressed={kind === 'habit'} onClick={() => setKind('habit')} style={{ ...sm2Button(kind === 'habit' ? 'primary' : 'outline'), flex: 1 }}>{tx('Hábito recorrente', 'Recurring habit')}</button>
                 </div>
                 {kind === 'habit' && remaining === 0 && <p role="status" style={sm2Hint}>{tx('O limite de hábitos deste estágio foi atingido; escolha tarefa única.', 'This stage’s habit limit is reached; choose a one-time task.')}</p>}
+                <CategoryChips dropdown category={categoria} setCategory={setCategoria} isPt={isPt} />
                 <div style={{ flex: 1 }} />
                 <button type="button" style={{ ...sm2Button('primary', !canFinish), width: '100%' }} disabled={!canFinish} onClick={handleFinish}>
                   {tx('Começar', 'Start')}

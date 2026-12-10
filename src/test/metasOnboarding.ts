@@ -59,12 +59,21 @@ function escolherPrimeira(pt: boolean): void {
   clicarContinuar(pt);
 }
 
+/** D-119: nada se cria sem categoria. Abre o drop-down e escolhe a opção `indice` (padrão: a 1ª). */
+export function escolherCategoria(indice = 0): void {
+  const campo = document.querySelector('[data-cat-select]');
+  if (!campo) return;
+  fireEvent.click(campo);
+  fireEvent.click(document.querySelectorAll('[data-cat-list] [role=option]')[indice]);
+}
+
 /** Áreas → dificuldades → forças → sono → ponto de partida, e para na 1ª pergunta de nascimento (Faixa E: o nome completo). */
 export function responderMetas(pt = false): void {
   escolherPrimeira(pt); // o que melhorar
   escolherPrimeira(pt); // o que atrapalha
   escolherPrimeira(pt); // forças
   clicarContinuar(pt);  // horário de dormir (já vem preenchido)
+  escolherCategoria();  // a tarefa já vem escrita e pede categoria
   clicarContinuar(pt);  // ponto de partida (tudo vem marcado)
 }
 

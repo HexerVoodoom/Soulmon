@@ -117,6 +117,22 @@ na própria linha do catálogo, campo `evidence.note`).
   referência para manter o cartão do catálogo com "por que funciona" em 1
   linha, sem jargão.
 
+## Paridade entre os tipos (D-119, 09/12/2026)
+
+Nove itens novos para os três tipos terem o mesmo número de sugestões e a mesma soma de pontos. **NÃO conferidos por busca nesta rodada** (citados de memória, só trabalhos conhecidos; ler o original antes de qualquer uso fora do app). Tamanhos de efeito não aparecem.
+
+| Item | Nível | Referência | Achado |
+|---|---|---|---|
+| Explicar com as próprias palavras | B | Dunlosky et al. 2013 | Autoexplicação classificada como técnica de utilidade moderada. |
+| Misturar tipos de exercício | B | Dunlosky et al. 2013 | Prática intercalada, utilidade moderada. |
+| Agradecer a alguém | B | Kumar & Epley 2018, *Psychological Science* | Quem agradece subestima o efeito positivo em quem recebe. |
+| Arrumar a cama | C | Lally et al. 2010 | Repetição em contexto estável leva à automaticidade; não é sobre a cama. |
+| Lavar a louça depois de comer | C | Gardner, Lally & Wardle 2012, *Br. J. General Practice* | Hábito se forma repetindo com gatilho de contexto; não é sobre louça. |
+| Cuidar de uma planta | B | Lee et al. 2015, *J. Physiological Anthropology* | Experimento pequeno: lidar com planta de interior reduziu estresse frente a tarefa no computador. |
+| Um passo num objetivo que é seu | B | Sheldon & Elliot 1999, *JPSP* | Metas autoconcordantes recebem mais esforço sustentado. |
+| Anotar um avanço | B | Harkin et al. 2016, *Psychological Bulletin* | Meta-análise: monitorar o progresso favorece atingir a meta. |
+| Ajudar uma causa | B | Jenkinson et al. 2013, *BMC Public Health* | Revisão: voluntariado associado a bem-estar (evidência de coortes; ensaios não confirmam). |
+
 ## Criatividade (categoria nova, 11/11/2026)
 
 Linha vermelha: sem promessa clínica, de saúde ou de foco; a copy fala em ideias e perspectiva. Vetos do catálogo mantidos (nada de dieta, jejum, peso, sono por duração, tratamento). ATENÇÃO: autores, ano, periódico e o achado central de cada estudo abaixo foram conferidos por busca em 11/11/2026 (resumos e bases, sem ler o texto completo); tamanhos de efeito NÃO foram conferidos e por isso não aparecem. Osborn 1953 é um livro clássico, não conferido por busca. Reconferir no texto original antes de qualquer uso fora do app (item sem fonte conferível sai).

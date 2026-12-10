@@ -1333,3 +1333,10 @@ Hoje caem no glifo da área (`TravessiaIcon`). Mesmo padrão dos 14 do PR #1648 
 - `trv-c-cavernas-6` A Outra Mão
 - `trv-c-gelo-6` Um Elogio em Voz Alta
 - `trv-c-gelo-7` Só pra Você
+
+## Comidas de Finanças e Propósito (D-119, 09/12/2026) — placeholder instalado
+
+`src/assets/soulmon/items/food-nuts.png` e `food-honey.png` são placeholders. Gerar 96×96, alfa real, pixel art no mesmo traço das outras comidas (`food-rice.png`). Opcional: 3 estágios de mordida em `items/eat/nuts-1|2|3.png` e `honey-1|2|3.png` (sem eles a bolha mostra o coração).
+
+- `food-nuts.png`: "pixel art game item icon, a small handful of mixed nuts (almond, hazelnut, walnut), warm browns, 1px dark outline, transparent background, no text, no gears; at most one tiny discreet Soulmon touch (a small turquoise glint)".
+- `food-honey.png`: "pixel art game item icon, a small glass jar of golden honey with a cork lid, 1px dark outline, transparent background, no text, no gears; at most one tiny discreet Soulmon touch (a copper string around the neck)".

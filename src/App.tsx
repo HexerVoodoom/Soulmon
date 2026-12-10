@@ -4154,7 +4154,8 @@ export default function App() {
       const novos: Task[] = picks.map((p, i) => ({
         id: `task-${stamp}-${i}`,
         name: p.name,
-        category: (p.category ?? parent?.category ?? 'Personal') as ActivityCategory,
+        // D-119: o passo herda a categoria que o jogador escolheu na tarefa-mãe.
+        category: (parent?.category ?? p.category) as ActivityCategory,
         emoji: p.emoji,
         completed: false,
         // Esforço 1 é a razão de existir da decomposição: o gargalo era
@@ -4206,7 +4207,9 @@ export default function App() {
    * para a pessoa não perder o que digitou.
    */
   const handleQuickAdd = useCallback((r: QuickAddResult): boolean => {
-    const categoria = (r.category ?? 'foco') as ActivityCategory;
+    // D-119: sem categoria escolhida pelo jogador, nada se cria (não existe padrão).
+    const categoria = r.category;
+    if (!categoria) return false;
     const emoji = CATEGORY_ICONS[categoria];
     const agora = new Date().toISOString();
 
@@ -9418,7 +9421,7 @@ export default function App() {
                   onFocusSessionTask: (taskId?: string) => { if (taskId?.startsWith('habit:')) autoCheck('foco', [taskId.slice('habit:'.length)]); },
                   /* Prioridades (ICE): só grava `ice` na tarefa; a ordem da Home não muda. */
                   onSetFocusIce: (taskId: string, ice: Ice | null) => setGameState(prev => ({ ...prev, tasks: prev.tasks.map(t => { if (t.id !== taskId) return t; const { ice: _old, ...rest } = t; return ice ? { ...rest, ice } : rest; }) })),
-                  onCreateFocusTask: (name: string) => handleQuickAdd({ kind: 'task', name, tokens: [] }),
+                  onCreateFocusTask: (name: string, category: ActivityCategory) => handleQuickAdd({ kind: 'task', name, category, tokens: [] }),
                   onFocusReward: (request: FocusLootRequest, completedCycles: number) => {
                     const roll = rollFocusLoot(request.environment, completedCycles);
                     const preview = applyFocusLoot(gameState, request, roll);

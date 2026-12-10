@@ -64,7 +64,7 @@ export function FocusBoard({ language, todayKey, saveId, tasks = [], petSprite, 
   /** Prioridades: grava (ou limpa, com `null`) as 4 notas ICE na tarefa. */
   onSetIce?: (taskId: string, ice: Ice | null) => void;
   /** Cria uma tarefa na hora (o modal de escolha oferece isso quando não há tarefa aberta). `false` = não coube. */
-  onCreateTask?: (name: string) => boolean;
+  onCreateTask?: (name: string, category: import('../../types/categories').ActivityCategory) => boolean;
   onGrants: (day: string, grants: JourneyGrants, dungeonKeyDay?: string) => void;
   /** Um foco terminou de verdade: a missão do dia conta o evento (REGISTRO §52). Leva o id da tarefa ESCOLHIDA na sessão (`habit:<id>` = hábito): o App marca o hábito de foco adotado que a sessão usou (beta12 §J, Q5). */
   onFocusCycle?: (taskId?: string) => void;

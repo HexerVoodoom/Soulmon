@@ -4,6 +4,7 @@ import { screen, fireEvent, cleanup } from '@testing-library/react';
 import { render } from '../test/renderTx';
 import { ChatActionCard } from './ChatActionCard';
 import type { CreateAction } from '../utils/chatActions';
+import { escolherCategoria } from '../test/metasOnboarding';
 
 afterEach(cleanup);
 
@@ -22,9 +23,11 @@ describe('ChatActionCard — o modelo propõe, a pessoa decide', () => {
     expect(onConfirm).not.toHaveBeenCalled();
   });
 
-  it('Criar chama onConfirm com a ação', () => {
+  it('D-119: sem categoria escolhida não cria; Criar chama onConfirm com a ação e a categoria da pessoa', () => {
     const onConfirm = vi.fn();
     render(<ChatActionCard action={habito} isPt onConfirm={onConfirm} onDismiss={() => {}} />);
+    expect((screen.getByRole('button', { name: 'Criar' }) as HTMLButtonElement).disabled).toBe(true);
+    escolherCategoria(1); // Corpo
     fireEvent.click(screen.getByRole('button', { name: 'Criar' }));
     expect(onConfirm).toHaveBeenCalledWith(habito);
   });
@@ -36,6 +39,7 @@ describe('ChatActionCard — o modelo propõe, a pessoa decide', () => {
     fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Drink <b>water</b>' } });
     fireEvent.click(screen.getByRole('button', { name: 'Save name' }));
     expect(screen.getByText(/Create habit “Drink b water \/b”/)).toBeTruthy();
+    escolherCategoria(1);
     fireEvent.click(screen.getByRole('button', { name: 'Create' }));
     const enviado = onConfirm.mock.calls[0][0];
     expect(enviado.habit.name).not.toMatch(/[<>]/);

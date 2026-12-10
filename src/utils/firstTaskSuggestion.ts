@@ -12,6 +12,7 @@
  *  - sem prazo, sem foco, sem alarme: nasce `open` e não cobra nada;
  *  - texto vazio = sem tarefa (a pessoa pode recusar).
  */
+import { CATEGORY_ICONS } from '../types/category-icons';
 import type { LifeArea } from '../types/activityCatalog';
 import type { ActivityCategory } from '../types/attributes';
 
@@ -50,9 +51,9 @@ export function suggestFirstTask(areas: LifeArea[], isPt: boolean): FirstTaskDra
 
 /** O rascunho que SAI do onboarding: o texto da pessoa vence a sugestão;
  *  vazio/espaços devolve `null` (sem tarefa). */
-export function firstTaskFrom(text: string, areas: LifeArea[], isPt: boolean): FirstTaskDraft | null {
+export function firstTaskFrom(text: string, areas: LifeArea[], isPt: boolean, category: ActivityCategory | undefined): FirstTaskDraft | null {
   const name = text.trim().slice(0, 80);
-  if (!name) return null;
+  if (!name || !category) return null; // D-119: a categoria é escolha da pessoa
   const base = suggestFirstTask(areas, isPt);
-  return { ...base, name };
+  return { name, category, emoji: category === base.category ? base.emoji : CATEGORY_ICONS[category] };
 }

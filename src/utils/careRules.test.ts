@@ -119,10 +119,9 @@ describe('alimentar', () => {
   });
 
   it('totalXP cresce 10 por ponto de atributo ganho', () => {
-    // 🥩 = corpo → { power: 2, harmony: 1, benevolence: 0 }: duas colunas diferentes de zero
-    // (nenhuma comida alcançável por emoji tem as três: ☕ resolve para foco), então trocar
-    // o `+` entre power e harmony por `-` mudaria o total.
-    const r = feedFood(estado({ foodInventory: { '🥩': 1 }, totalXP: 100 }), '🥩', [], 0);
+    // ☕ = foco → { power: 2, harmony: 1, benevolence: 0 }: duas colunas diferentes de zero,
+    // então trocar o `+` entre power e harmony por `-` mudaria o total.
+    const r = feedFood(estado({ foodInventory: { '☕': 1 }, totalXP: 100 }), '☕', [], 0);
     expect(r.state.powerPoints).toBe(2);
     expect(r.state.harmonyPoints).toBe(1);
     expect(r.state.benevolencePoints).toBe(0);

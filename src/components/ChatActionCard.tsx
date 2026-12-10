@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { sm2Button } from './form/FormKit';
-import { describeAction, renameAction, type CreateAction } from '../utils/chatActions';
+import { describeAction, renameAction, withCategory, type CreateAction } from '../utils/chatActions';
 import { tx } from '../utils/i18n';
+import { CategoryChips } from './CreateModal';
+import type { ActivityCategory } from '../types/categories';
 
 /**
  * O CARTÃO DE CONFIRMAÇÃO das ações propostas pelo chat.
@@ -25,6 +27,8 @@ export function ChatActionCard({
   const [current, setCurrent] = useState<CreateAction>(action);
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(action.type === 'create_habit' ? action.habit.name : action.task.name);
+  // D-119: a categoria que o modelo propôs não vale como padrão; quem escolhe é a pessoa.
+  const [category, setCategory] = useState<ActivityCategory>();
   const nameNow = current.type === 'create_habit' ? current.habit.name : current.task.name;
 
   const applyEdit = () => {
@@ -59,6 +63,7 @@ export function ChatActionCard({
       ) : (
         <p style={{ margin: 0 }} aria-live="polite">{describeAction(current, isPt)}</p>
       )}
+      <CategoryChips dropdown category={category} setCategory={setCategory} isPt={isPt} />
       <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', flexWrap: 'wrap' }}>
         <button type="button" onClick={onDismiss} style={sm2Button('quiet', false, 'sm')}>
           {tx('Agora não', 'Not now')}
@@ -72,7 +77,7 @@ export function ChatActionCard({
             {tx('Editar', 'Edit')}
           </button>
         )}
-        <button type="button" onClick={() => onConfirm(current)} disabled={editing} style={sm2Button('primary', editing, 'sm')}>
+        <button type="button" onClick={() => category && onConfirm(withCategory(current, category))} disabled={editing || !category} style={sm2Button('primary', editing || !category, 'sm')}>
           {tx('Criar', 'Create')}
         </button>
       </div>

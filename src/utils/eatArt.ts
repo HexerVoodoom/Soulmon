@@ -9,6 +9,7 @@ const FILES = import.meta.glob('../assets/soulmon/items/eat/*.png', { eager: tru
 export const EAT_FOOD_KEY: Record<string, string> = {
   '🥩': 'protein', '🥗': 'salad', '🍎': 'apple', '☕': 'coffee',
   '🧃': 'juice', '🍚': 'rice', '🍕': 'pizza', '🍭': 'candy',
+  '🥜': 'nuts', '🍯': 'honey',
 };
 
 /** [estágio1, estágio2, estágio3] ou null se a comida não tem os 3 PNGs. */

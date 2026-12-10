@@ -4,6 +4,8 @@
  * É um `ModalSheet`: cuida de modalDepth (a tela de trás esmaece) e do Voltar.
  */
 import { useEffect, useRef, useState } from 'react';
+import { CategoryChips } from '../CreateModal';
+import type { ActivityCategory } from '../../types/categories';
 import { Field, ModalSheet, sm2Button, sm2Hint, sm2Text } from '../form/FormKit';
 import { checkBoxStyle, CheckMark, pickRowStyle } from '../pixel/RitualPanel';
 import type { Language } from '../../utils/i18n';
@@ -16,18 +18,19 @@ export function FocusTaskPicker({ language, tasks, initialId, busy, onClose, onP
   /** Confirma a tarefa que vira a da sessão. */
   onPick: (task: DockTask) => void;
   /** Cria uma tarefa na hora (devolve `false` se não coube). A nova aparece em `tasks` e é escolhida sozinha. */
-  onCreate?: (name: string) => boolean;
+  onCreate?: (name: string, category: ActivityCategory) => boolean;
 }) {
   const isPt = language === 'pt-BR';
   const open = tasks.filter(t => !t.completed);
   const [sel, setSel] = useState<string | null>(initialId && open.some(t => t.id === initialId) ? initialId : (open.length === 1 ? open[0].id : null));
   const [name, setName] = useState('');
+  const [category, setCategory] = useState<ActivityCategory>();
   const [note, setNote] = useState<string | null>(null);
   const chosen = open.find(t => t.id === sel) ?? null;
   const create = () => {
     const n = name.trim();
-    if (!n || !onCreate) return;
-    if (onCreate(n)) { setName(''); setNote(null); } else setNote(tx('Não coube mais uma tarefa agora.', "There's no room for another task right now."));
+    if (!n || !category || !onCreate) return;
+    if (onCreate(n, category)) { setName(''); setCategory(undefined); setNote(null); } else setNote(tx('Não coube mais uma tarefa agora.', "There's no room for another task right now."));
   };
   const prevCount = useRef(open.length);
   const lastId = open.length ? open[open.length - 1].id : null;
@@ -58,8 +61,9 @@ export function FocusTaskPicker({ language, tasks, initialId, busy, onClose, onP
         </div>}
         {onCreate && <form data-focus-pick-new style={{ display: 'flex', gap: 8, alignItems: 'center' }} onSubmit={e => { e.preventDefault(); create(); }}>
           <Field aria-label={tx('Nova tarefa', 'New task')} value={name} maxLength={120} placeholder={tx('Nova tarefa', 'New task')} onChange={e => setName(e.target.value)} style={{ flex: 1 }} />
-          <button type="submit" data-focus-pick-add disabled={!name.trim()} style={{ ...sm2Button('outline', !name.trim()), minHeight: 44 }}>{tx('Criar', 'Add')}</button>
+          <button type="submit" data-focus-pick-add disabled={!name.trim() || !category} style={{ ...sm2Button('outline', !name.trim() || !category), minHeight: 44 }}>{tx('Criar', 'Add')}</button>
         </form>}
+        {onCreate && name.trim() && <CategoryChips dropdown category={category} setCategory={setCategory} isPt={isPt} />}
         {note && <p role="status" style={{ ...sm2Hint, margin: 0 }}>{note}</p>}
       </div>
     </ModalSheet>

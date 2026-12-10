@@ -33,9 +33,29 @@ describe('D — balanceamento de atributos por categoria', () => {
     expect(tot).toEqual({ power: 10, harmony: 10, benevolence: 10 });
   });
 
-  it('caráter: corpo, foco e criatividade pendem a Poder; nenhuma categoria passa de 2 num tipo', () => {
-    for (const c of ['corpo', 'foco', 'criatividade'] as const) expect(CATEGORY_ATTRIBUTES[c].power, c).toBe(2);
-    for (const c of cats) for (const k of ['power', 'harmony', 'benevolence'] as const) expect(CATEGORY_ATTRIBUTES[c][k], c).toBeLessThanOrEqual(2);
+  it('3 perfis puros, as 6 combinações 2+1 uma vez cada e 1 neutra (D-119)', () => {
+    const perfis = cats.map(c => { const a = CATEGORY_ATTRIBUTES[c]; return `${a.power}${a.harmony}${a.benevolence}`; }).sort();
+    expect(perfis).toEqual(['300', '030', '003', '210', '201', '120', '021', '102', '012', '111'].sort());
+    expect(CATEGORY_ATTRIBUTES.corpo.power).toBe(3);
+    expect(CATEGORY_ATTRIBUTES.mente.harmony).toBe(3);
+    expect(CATEGORY_ATTRIBUTES.relacoes.benevolence).toBe(3);
+    expect(CATEGORY_ATTRIBUTES.financas).toEqual({ power: 1, harmony: 1, benevolence: 1 });
+  });
+});
+
+describe('D-119 — o catálogo é parelho entre os três tipos (neutros à parte)', () => {
+  const tipos = ['power', 'harmony', 'benevolence'] as const;
+  const itens = ACTIVITY_CATALOG.filter(i => new Set(tipos.map(k => CATEGORY_ATTRIBUTES[i.category][k])).size > 1);
+  const dominante = (i: (typeof itens)[number]) => tipos.reduce((a, b) => (CATEGORY_ATTRIBUTES[i.category][b] > CATEGORY_ATTRIBUTES[i.category][a] ? b : a));
+
+  it('mesmo número de itens por tipo dominante', () => {
+    const n = tipos.map(k => itens.filter(i => dominante(i) === k).length);
+    expect(n).toEqual([n[0], n[0], n[0]]);
+  });
+
+  it('mesma soma de pontos por tipo', () => {
+    const p = tipos.map(k => itens.reduce((s, i) => s + CATEGORY_ATTRIBUTES[i.category][k], 0));
+    expect(p).toEqual([p[0], p[0], p[0]]);
   });
 });
 

@@ -5,6 +5,7 @@
  * a criatura no vidro, o objetivo pré-preenchido, "Suggest tasks with AI" vivo,
  * sugestão além do teto inerte por forma, teto em `role=status`.
  */
+import { escolherCategoria } from '../test/metasOnboarding';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { screen, fireEvent, act, cleanup } from '@testing-library/react';
 import { renderWithCss } from '../test/renderEnv';
@@ -83,6 +84,7 @@ describe('GameTutorialFlow — identidade do canvas', () => {
         const onComplete = montar({ soulGoal: 'be healthier' });
         await act(async () => { fireEvent.click(btn("Let's start")); });
         expect(document.querySelector('[data-selected-activity]')?.textContent, String(modo)).toBeTruthy();
+        escolherCategoria();
         fireEvent.click(btn('Start'));
         expect(onComplete, String(modo)).toHaveBeenCalledWith(expect.objectContaining({ kind: 'task' }));
       } finally { falha = null; }

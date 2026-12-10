@@ -16,10 +16,11 @@ describe('primeira tarefa do onboarding (11/10/2026)', () => {
     expect(suggestFirstTask([], false).name).toMatch(/small thing/);
   });
   it('o texto da pessoa vence a sugestão; vazio = sem tarefa', () => {
-    expect(firstTaskFrom('  Ligar pro médico ', ['corpo'], true)?.name).toBe('Ligar pro médico');
-    expect(firstTaskFrom('   ', ['corpo'], true)).toBeNull();
+    expect(firstTaskFrom('  Ligar pro médico ', ['corpo'], true, 'corpo')?.name).toBe('Ligar pro médico');
+    expect(firstTaskFrom('   ', ['corpo'], true, 'corpo')).toBeNull();
+    expect(firstTaskFrom('Ligar', ['corpo'], true, undefined)).toBeNull(); // D-119: sem categoria escolhida
   });
   it('limita o nome a 80 caracteres', () => {
-    expect(firstTaskFrom('x'.repeat(200), [], false)?.name.length).toBe(80);
+    expect(firstTaskFrom('x'.repeat(200), [], false, 'foco')?.name.length).toBe(80);
   });
 });

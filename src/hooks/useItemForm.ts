@@ -56,11 +56,10 @@ export function chaveDoItem(item: unknown): string {
   return typeof id === 'string' || typeof id === 'number' ? `id:${id}` : 'item';
 }
 
-const DEFAULT_CATEGORIES: ActivityCategory[] = [...ACTIVITY_CATEGORIES];
 
-export function useItemForm({ isOpen, initialData, defaultCategory = DEFAULT_CATEGORIES[0] }: UseItemFormProps) {
+export function useItemForm({ isOpen, initialData, defaultCategory }: UseItemFormProps) {
   const [name, setName] = useState('');
-  const [category, setCategory] = useState<ActivityCategory>(defaultCategory);
+  const [category, setCategory] = useState<ActivityCategory | undefined>(defaultCategory);
   const [steps, setSteps] = useState<Step[]>([]);
   const [hasDeadline, setHasDeadline] = useState(false);
   const [deadlineDate, setDeadlineDate] = useState('');

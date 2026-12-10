@@ -137,6 +137,12 @@ export function renameAction<T extends CreateAction>(a: T, newName: string): T |
     : ({ ...a, task: { ...a.task, name: n } } as T);
 }
 
+export function withCategory(a: CreateAction, category: ActivityCategory): CreateAction {
+  return a.type === 'create_habit'
+    ? { ...a, habit: { ...a.habit, category } }
+    : { ...a, task: { ...a.task, category } };
+}
+
 export function buildHabit(a: CreateHabitAction, emoji: string, weekDaysFor: (s: Schedule) => number[], id = `activity-${Date.now()}`): Activity {
   return {
     id,

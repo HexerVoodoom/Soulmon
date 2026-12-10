@@ -62,7 +62,7 @@ function Capa({ title, onClose, language, info, footer, children, pop, zIndex, d
   );
 }
 
-interface Draft { id: string; isNew: boolean; name: string; category: ActivityCategory; start: number; end: number; once: boolean; days: number[]; day: string }
+interface Draft { id: string; isNew: boolean; name: string; category?: ActivityCategory; start: number; end: number; once: boolean; days: number[]; day: string }
 
 export function AgendaSheet({ language, todayIso, agenda, onChange, onConfirm, onClose }: {
   language: Language;
@@ -96,7 +96,7 @@ export function AgendaSheet({ language, todayIso, agenda, onChange, onConfirm, o
   // PD-3: abre com a hora atual no topo; o que passou fica acima, apagado.
   useEffect(() => { gradeRef.current?.querySelector(`[data-agenda-hora="${horaAtual}"]`)?.scrollIntoView?.({ block: 'start' }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const novo = (h: number): Draft => ({ id: newAgendaId(Date.now(), agenda.items.length), isNew: true, name: '', category: 'proposito', start: h * 60, end: h === 23 ? 1439 : (h + 1) * 60, once: true, days: [], day: todayIso });
+  const novo = (h: number): Draft => ({ id: newAgendaId(Date.now(), agenda.items.length), isNew: true, name: '', start: h * 60, end: h === 23 ? 1439 : (h + 1) * 60, once: true, days: [], day: todayIso });
   const editar = (i: AgendaItem): Draft => ({ id: i.id, isNew: false, name: i.name, category: i.category, start: i.start, end: i.end, once: i.repeat === 'once', days: i.repeat === 'once' ? [] : i.repeat, day: i.day ?? todayIso });
   const abrir = (d: Draft) => { setDraft(d); setTocouTitulo(false); setApagando(false); };
   const original = draft && !draft.isNew ? agenda.items.find(i => i.id === draft.id) : undefined;
@@ -107,14 +107,16 @@ export function AgendaSheet({ language, todayIso, agenda, onChange, onConfirm, o
   const fimIgual = !!draft && draft.end === draft.start;
   const semDias = !!draft && !draft.once && draft.days.length === 0;
   const semData = !!draft && draft.once && !(draft.day >= todayIso);
-  const podeSalvar = !!draft && !semTitulo && !fimIgual && !cheia && !semDias && !semData;
+  const semCategoria = !!draft && draft.isNew && !draft.category; // D-119
+  const podeSalvar = !!draft && !semCategoria && !semTitulo && !fimIgual && !cheia && !semDias && !semData;
   const motivo = cheia ? tx('Agenda cheia.', 'Plan full.') : semTitulo ? tx('Escreva um título para salvar.', 'Write a title to save.')
     : fimIgual ? tx('Ajuste o horário para salvar.', 'Adjust the time to save.') : semDias ? tx('Escolha pelo menos um dia.', 'Pick at least one day.')
-    : semData ? tx('Escolha hoje ou uma data futura.', 'Pick today or a future date.') : null;
+    : semData ? tx('Escolha hoje ou uma data futura.', 'Pick today or a future date.')
+    : semCategoria ? tx('Escolha uma categoria para salvar.', 'Pick a category to save.') : null;
 
   const salvar = () => {
     if (!draft || !podeSalvar) return;
-    const item: AgendaItem = { id: draft.id, name: draft.name.trim(), category: draft.category, start: draft.start, end: draft.end, repeat: draft.once ? 'once' : draft.days, ...(draft.once ? { day: draft.day } : {}) };
+    const item: AgendaItem = { id: draft.id, name: draft.name.trim(), category: draft.category as ActivityCategory, start: draft.start, end: draft.end, repeat: draft.once ? 'once' : draft.days, ...(draft.once ? { day: draft.day } : {}) };
     onChange(a => splitCrossMidnight(item).reduce(upsertItem, a));
     toast(draft.once && draft.day !== todayIso ? tx('Salvo para {data}', 'Saved for {data}').replace('{data}', diaMes(draft.day)) : tx('Compromisso salvo', 'Appointment saved'), { id: 'agenda-salvo' });
     setDraft(null);
