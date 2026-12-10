@@ -7618,3 +7618,9 @@ Decisões do dono por modal sobre `docs/design/habitos/SPEC-v5.md`: (1) §5 Conf
 - **Também no mesmo PR (dono):** a descida automática (`awayPlayerCfg` lê o estágio do instantâneo), o ícone do tipo no inimigo PvE (`EstagioIcone` com a cor do caminho) e a dica/guia/glossário nos idiomas extras. O selo "Super eficiente / Pouco eficiente" reflete o `adv` somado na Arena e no Combina 3.
 - **Alternativa que perdeu:** tipo dentro do `COMBAT_BONUS_CAP` (de atributo, não de matchup) e tipo só no PvP.
 - **O que falsifica:** variância por run no PvE incomodar (a ressalva da spec §6), ou o dono querer o tipo só em escala do elemento.
+
+## D-113 (09/12/2026): entrada de volta ao orçamento sem subir teto
+
+Decisão do dono em modal: mover mais folhas de dados para o chunk `dados-entrada` (não subir o limite). Build limpo da main:
+JS 1.089.599 para 1.040.028 B; CSS 267.079 para 266.736 B (4 regras sem uso apagadas). **Não reduz o 1º carregamento**
+(`modulepreload`). A folga do CSS ficou em 267 B: o próximo CSS novo paga com `src/styles/lazy/`.
