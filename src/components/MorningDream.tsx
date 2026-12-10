@@ -37,7 +37,7 @@ export interface MorningDreamProps {
   /** F2 (dono, 01/10/2026): a decoração gêmea da cena, que o sonho DEU
    *  (`utils/dreamDecorTwin.ts`). Ausente = a cena não tem gêmeo. */
   decor?: { namePt: string; nameEn: string };
-  /** "Equipar" ao lado do "Bom dia!" — existe SEMPRE que há `decor`; equipa
+  /** "Equipar" abaixo do "Bom dia!" — existe SEMPRE que há `decor`; equipa
    *  na hora e fecha. Ausente = sem botão. */
   onEquip?: () => void;
 }
@@ -129,16 +129,16 @@ export function MorningDream({ open, dream, isNew, language, onClose, decor, onE
         </p>
       )}
 
-      {/* "Equipar" AO LADO do "Bom dia!" (F2), sempre que a cena deu decoração. */}
-      <div style={{ paddingTop: 4, display: 'flex', gap: 8 }}>
+      {/* "Bom dia!" em cima, "Equipar" embaixo (dono, 10/12/2026, D-87), sempre que a cena deu decoração. */}
+      <div style={{ paddingTop: 4, display: 'flex', flexDirection: 'column', gap: 8 }}>
+        <button type="button" onClick={onClose} style={sm2Button('primary')}>
+          {tx('Bom dia!', 'Good morning!')}
+        </button>
         {onEquip && (
-          <button type="button" onClick={onEquip} data-dream-equip style={{ ...sm2Button('outline'), flex: 1, minWidth: 0 }}>
+          <button type="button" onClick={onEquip} data-dream-equip style={sm2Button('outline')}>
             {tx('Equipar', 'Equip')}
           </button>
         )}
-        <button type="button" onClick={onClose} style={{ ...sm2Button('primary'), flex: 1, minWidth: 0 }}>
-          {tx('Bom dia!', 'Good morning!')}
-        </button>
       </div>
     </RitualDialog>
   );

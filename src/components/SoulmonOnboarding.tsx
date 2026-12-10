@@ -2058,11 +2058,11 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
           <StepShell title={tx('Tem um código?', 'Got a code?')}
             hint={tx('Código de um amigo ou promocional.', 'A friend code or a promo code.')}>
             {temCodigo !== true ? (
-              <div style={{ display: 'flex', gap: 12, marginTop: 8 }}>
-                <button type="button" data-codigo-tenho style={{ ...sm2Button('primary'), flex: 1 }} onClick={() => setTemCodigo(true)}>
+              <div className="sm2-acoes" style={{ marginTop: 8 }}>
+                <button type="button" data-codigo-tenho style={sm2Button('primary')} onClick={() => setTemCodigo(true)}>
                   {tx('Tenho', 'I have one')}
                 </button>
-                <button type="button" data-codigo-nao style={{ ...sm2Button('outline'), flex: 1 }} onClick={seguirDoCodigo}>
+                <button type="button" data-codigo-nao style={sm2Button('outline')} onClick={seguirDoCodigo}>
                   {tx('Não tenho', "I don't")}
                 </button>
               </div>

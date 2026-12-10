@@ -265,27 +265,25 @@ export function ZipGame({ language, evolutionStage, demoCharacterId, onEarnPoint
         />
       )}
 
-      {!(solved && !challenge) && <div style={{ display: 'flex', gap: 8 }}>
-        {solved ? (
-          <>
-            <button type="button" onClick={onExit} style={{ ...sm2Button('outline'), flex: 1, minWidth: 0, padding: '0 8px' }}>
-              {tx('Sair', 'Exit')}
-            </button>
-            <button type="button" onClick={next} style={{ ...sm2Button('primary'), flex: 1, minWidth: 0, padding: '0 8px' }} data-zip-next>
-              {tx('Próxima trilha', 'Next trail')}
-            </button>
-          </>
-        ) : (
-          <>
-            <button type="button" onClick={undo} disabled={path.length === 0} style={{ ...sm2Button('outline'), flex: 1, minWidth: 0, padding: '0 8px' }} data-zip-undo>
-              {tx('Voltar um passo', 'Step back')}
-            </button>
-            <button type="button" onClick={restart} disabled={path.length === 0} style={{ ...sm2Button('outline'), flex: 1, minWidth: 0, padding: '0 8px' }} data-zip-restart>
-              {tx('Recomeçar', 'Restart')}
-            </button>
-          </>
-        )}
-      </div>}
+      {!(solved && !challenge) && (solved ? (
+        <div className="sm2-acoes">
+          <button type="button" onClick={next} style={sm2Button('primary')} data-zip-next>
+            {tx('Próxima trilha', 'Next trail')}
+          </button>
+          <button type="button" onClick={onExit} style={sm2Button('outline')}>
+            {tx('Sair', 'Exit')}
+          </button>
+        </div>
+      ) : (
+        <div style={{ display: 'flex', gap: 8 }}>
+          <button type="button" onClick={undo} disabled={path.length === 0} style={{ ...sm2Button('outline'), flex: 1, minWidth: 0, padding: '0 8px' }} data-zip-undo>
+            {tx('Voltar um passo', 'Step back')}
+          </button>
+          <button type="button" onClick={restart} disabled={path.length === 0} style={{ ...sm2Button('outline'), flex: 1, minWidth: 0, padding: '0 8px' }} data-zip-restart>
+            {tx('Recomeçar', 'Restart')}
+          </button>
+        </div>
+      ))}
     </GameRoot>
   );
 }

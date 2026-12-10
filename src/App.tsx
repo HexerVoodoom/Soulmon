@@ -9914,20 +9914,20 @@ export default function App() {
                     }}
                   >
                     <p style={{ ...sm2Text, margin: '0 0 10px' }}>{pushPrimingLine(language === 'pt-BR')}</p>
-                    <div style={{ display: 'flex', gap: 8 }}>
+                    <div className="sm2-acoes">
                       <button
                         type="button"
-                        style={{ ...sm2Button('outline'), flex: 1 }}
-                        onClick={dispensarPriming}
-                      >
-                        {tx('Agora não', 'Not now')}
-                      </button>
-                      <button
-                        type="button"
-                        style={{ ...sm2Button('primary'), flex: 1 }}
+                        style={sm2Button('primary')}
                         onClick={() => { dispensarPriming(); void handleToggleNotifications(); }}
                       >
                         {tx('Pode sim', 'Yes, please')}
+                      </button>
+                      <button
+                        type="button"
+                        style={sm2Button('outline')}
+                        onClick={dispensarPriming}
+                      >
+                        {tx('Agora não', 'Not now')}
                       </button>
                     </div>
                   </section>
@@ -9945,7 +9945,7 @@ export default function App() {
                     <div className="sm2-notice">
                       <p className="sm2-notice-title">{recomecoA.title}</p>
                       <p className="sm2-notice-body">{recomecoA.body}</p>
-                      <div className="sm2-notice-actions">
+                      <div className="sm2-acoes">
                         <button type="button" className="sm-btn" style={{ fontSize: 12, padding: '10px 14px' }} onClick={handleFreshStart}>
                           {isPtA ? 'Recomeçar' : 'Start fresh'}
                         </button>
