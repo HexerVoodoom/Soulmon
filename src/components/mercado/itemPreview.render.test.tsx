@@ -3,14 +3,13 @@
  * Beta-2 (frente D) — 8.1 e 8.2.
  *  · 8.1: a descrição do chip é UMA linha: efeito + valor ("+3 Power" / "+3 Poder"); preço, compra e inventário intactos.
  *  · 8.2: a miniatura de TODO item abre a pré-visualização ampliada (a dos cenários): na folha do item (chip/mobília) e nas
- *    prateleiras "Da sua roda" e "Do trimestre" — e abrir a prévia NUNCA equipa, compra nem resgata.
+ *    prateleira "Do trimestre" — e abrir a prévia NUNCA equipa, compra nem resgata.
  */
 import { describe, it, expect, vi } from 'vitest';
-import { screen, fireEvent, within } from '@testing-library/react';
+import { fireEvent, within } from '@testing-library/react';
 import { renderWithCss } from '../../test/renderEnv';
 import { MercadoStallSheet } from './MercadoSheets';
 import { SHOP_ITEMS, SPECIAL_ITEMS, CHIP_BOOST, SUBSCRIPTION_ITEMS } from '../../utils/shop';
-import { RAID_TROPHY_ID } from '../../utils/guildRules';
 
 const base = {
   language: 'en-US' as 'en-US' | 'pt-BR', points: 900, emblems: 12,
@@ -80,20 +79,6 @@ describe('8.2 — a miniatura abre a pré-visualização', () => {
     fireEvent.click(zoom);
     expect(document.querySelector('[data-bg-lightbox]')).not.toBeNull();
     expect(document.querySelector('[data-item-lightbox]')).toBeNull();
-  });
-
-  it('"Da sua roda": a miniatura abre a prévia e NÃO equipa; o corpo do card segue equipando', () => {
-    const onEquipFurniture = vi.fn();
-    abrir({ stall: 'decoracao', ownedFurniture: [RAID_TROPHY_ID], onEquipFurniture });
-    const thumb = document.querySelector(`[data-guild-owned="furniture"] [data-thumb-preview="${RAID_TROPHY_ID}"]`) as HTMLElement;
-    expect(thumb).not.toBeNull();
-    fireEvent.click(thumb);
-    expect(onEquipFurniture).not.toHaveBeenCalled();
-    expect(document.querySelector('[data-item-lightbox]')).not.toBeNull();
-    fireEvent.click(screen.getAllByRole('button', { name: 'Back' }).at(-1)!);
-    expect(document.querySelector('[data-item-lightbox]')).toBeNull();
-    fireEvent.click(document.querySelector(`[data-guild-owned-item="${RAID_TROPHY_ID}"]`)!);
-    expect(onEquipFurniture).toHaveBeenCalledWith(RAID_TROPHY_ID, 'trophy');
   });
 
   it('"Do trimestre": a miniatura abre a prévia e NÃO resgata nem equipa', () => {

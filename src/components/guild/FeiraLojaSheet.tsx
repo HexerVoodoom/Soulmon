@@ -98,7 +98,8 @@ export function FeiraLojaSheet({ language, saveId, tz, loja: lojaIn, points, own
   const hexOffers = loja.items.filter(i => i.type === 'hex');
   /** Materiais, poções e pratos prontos: linhas próprias (não são `ShopItem`). */
   const otherOffers = loja.items.filter(i => i.type === 'material' || i.type === 'potion' || i.type === 'dish');
-  const allYours = loja.items.every(i => i.bought);
+  const owned = [...(ownership.ownedBackgrounds ?? []), ...(ownership.ownedFurniture ?? [])];
+  const allYours = loja.items.every(i => i.bought || (i.type === 'shop' && owned.includes(i.id)));
 
   const errorKey = (e: unknown): FeiraKey => {
     if (e instanceof GuildError) {
@@ -210,6 +211,8 @@ export function FeiraLojaSheet({ language, saveId, tz, loja: lojaIn, points, own
             say={say}
             flash={flash}
             hideDecorRule
+            // A folha tem a própria frase, no fim, quando não sobra nada.
+            moreBelow
             discounts={discounts}
           />
         )}

@@ -31,8 +31,7 @@ import { essenceUnitPrice } from '../../utils/essenceShop';
 import { RECOVERY_ITEMS, recoveryBlock, type RecoveryKind } from '../../utils/recoveryShop';
 import { EssenceBuySheet } from './EssenceBuySheet';
 import { ElementBaseSlots, ElementIcon, emptySlots } from '../ElementBaseSlots';
-import { GuildOwnedShelf } from './GuildOwnedShelf';
-import { SubscriptionShelf } from './SubscriptionShelf';
+import { SubscriptionShelf, subscriptionPending } from './SubscriptionShelf';
 import { FrameShelf } from './FrameShelf';
 import { SkinShelf, type HomeSkinsPanel } from './SkinShelf';
 import { WidgetFramePicker } from '../WidgetFramePicker';
@@ -184,7 +183,7 @@ export function MercadoStallSheet(props: MercadoStallProps) {
       ) : (
         <ShopShelf
           language={language}
-          // B1: cenário de conquista só se compra no prédio Conquistas; aqui só aparece se já é seu (para equipar).
+          // B1: cenário de conquista só se compra no prédio Conquistas; já tido não aparece (D-55).
           items={stallItems(stall, cur).filter(i => (i.unlock?.kind !== 'mission' || props.ownedBackgrounds.includes(i.id) || (props.ownedFurniture ?? []).includes(i.id))
             && elementShopVisible(i, props.petElement, [...props.ownedBackgrounds, ...(props.ownedFurniture ?? [])]))}
           currency={cur}
@@ -194,14 +193,8 @@ export function MercadoStallSheet(props: MercadoStallProps) {
           say={say}
           flash={flash}
           hideDecorRule
-          afterOwned={!showFrames && !showWidget && (stall === 'background' || stall === 'decoracao') ? (
-            <GuildOwnedShelf
-              language={language}
-              kind={stall === 'background' ? 'bg' : 'furniture'}
-              ownership={props}
-              actions={props}
-            />
-          ) : undefined}
+          moreBelow={cur === 'bits' && (stall === 'background' || stall === 'decoracao')
+            && subscriptionPending(stall === 'background' ? 'bg' : 'furniture', props).length > 0}
           atEnd={cur === 'bits' && !showFrames && !showWidget && (stall === 'background' || stall === 'decoracao') ? (
             <SubscriptionShelf
               language={language}
