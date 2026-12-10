@@ -3,7 +3,7 @@ import { TypewriterText } from './ui/TypewriterText';
 import { useDialogA11y } from '../hooks/useDialogA11y';
 import { useBackLayer } from '../utils/backStack';
 import type { Language } from '../utils/i18n';
-import { tx } from '../utils/i18n';
+import { tx, setTxLanguage } from '../utils/i18n';
 
 /** Uma fala: quem fala, a arte do NPC (a que já existe em `assets/soulmon/npcs`) e o texto. */
 export interface NpcSequenceLine {
@@ -43,6 +43,7 @@ export function NpcSequence({ lines, language, onFinish, label, action, closeOnT
   /** A apresentação do PRÓPRIO Soulmon (25/11/2026, "zoom out"): o sprite não ocupa a tela como um NPC. */
   smallArt?: boolean;
 }) {
+  setTxLanguage(language); // tx() dos rótulos segue a prop (D-41: 'Skip' em inglês no fluxo PT)
   const isPt = language === 'pt-BR';
   const [i, setI] = useState(0);
   const finished = useRef(false);
