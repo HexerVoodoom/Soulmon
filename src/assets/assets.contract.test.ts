@@ -311,7 +311,8 @@ describe('guard de asset — xadrez de transparência assado', () => {
   const alvos = [...referenced].filter(f => PIXEL_ART.test(rel(f)));
 
   it('o escopo do guard não está vazio (senão ele passaria por omissão)', () => {
-    expect(alvos.length).toBeGreaterThan(30);
+    // 10/12/2026: os 3 `icon-attr-*` saíram do bundle (o PPT passou a usar brasões em vetor).
+    expect(alvos.length).toBeGreaterThan(25);
   });
 
   it('nenhuma arte de UI importada por src/ tem xadrez assado', async () => {

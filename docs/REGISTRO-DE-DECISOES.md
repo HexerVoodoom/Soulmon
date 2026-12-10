@@ -7655,3 +7655,8 @@ JS 1.089.599 para 1.040.028 B; CSS 267.079 para 266.736 B (4 regras sem uso apag
 - **Decisão:** no dia vale 1 sapo OU até 3 grilos; concluir o marcado dá ingrediente (não prato); o 1º chef cozinha o prato do sapo (3 sapos), o 2º o dos grilos (9), domingo os dois; sapo = +5% XP de Vínculo no não marcado por 12 h, grilo = +5% de recuperação de energia por 12 h; mesmo prato renova, pratos diferentes coexistem; nada de combate (o "+1 ataque" não existe).
 - **Escolhas de implementação (revisáveis):** receita proposta aguardando aprovação; o +5% vale na conclusão (tarefa e hábito), não no XP de subitem; "desmarcar" devolve o ingrediente se ainda não foi gasto; o Guloso não aumenta os 5%; os dois pratos não são vendidos na Feira.
 - **O que falsifica:** quase ninguém juntar 3 sapos / 9 grilos em uma semana de uso.
+
+## §PPT-BRASOES (10/12/2026, dono)
+- **Decisão:** no Pedra-papel-tesoura sai o visor com "VS"; a escolha de cada lado fica sobre as plataformas do fundo; as três jogadas são brasões em triângulo com setas (quem vence → quem perde) que são os botões. Brasão = glifo e cores da árvore de evolução (`BrasaoAtributo`, `ARVORE_COR`).
+- **Visual:** aguarda aprovação do dono antes do merge.
+- **Rollback:** reverter o PR (nenhum save muda).
