@@ -18,3 +18,12 @@ export function limparUtm(utm) {
   }
   return saida;
 }
+
+// Link de saída com a UTM da visita. A Play ignora utm_* soltos: a origem da instalação só vai em `referrer`.
+export function linkComUtm(href, utm) {
+  const url = new URL(href);
+  const tags = new URLSearchParams(Object.entries(utm).map(([k, v]) => ['utm_' + k, String(v)]));
+  for (const [k, v] of tags) url.searchParams.set(k, v);
+  if (url.hostname === 'play.google.com' && url.pathname === '/store/apps/details' && String(tags)) url.searchParams.set('referrer', String(tags));
+  return url.toString();
+}
