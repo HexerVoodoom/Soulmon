@@ -43,6 +43,17 @@ describe('SkinCoach', () => {
     expect(onFim).toHaveBeenCalledTimes(1);
   });
 
+  it('D-74: o passo da skin descreve o que o dedo aponta (a prévia rosa) e dá o nome, em PT e EN', () => {
+    for (const [language, fala] of [['pt-BR', /prévia rosa.*Algodão-doce/], ['en-US', /pink preview.*Cotton candy/]] as const) {
+      document.body.innerHTML = `<button data-profile-avatar-btn></button><button data-segment="tema-light"></button><button data-segment="ui-minimal"></button><button data-edit-home-open></button><button data-edit-skin-option="rosa"></button>`;
+      const r = render(<SkinCoach language={language} onFim={() => {}} />);
+      fireEvent.click(q('[data-coach-continuar]')!);
+      for (const sel of ['[data-profile-avatar-btn]', '[data-segment="tema-light"]', '[data-segment="ui-minimal"]', '[data-edit-home-open]']) fireEvent.click(q(sel)!);
+      expect(texto()).toMatch(fala);
+      r.unmount();
+    }
+  });
+
   it('Pular encerra', () => {
     const onFim = vi.fn();
     render(<SkinCoach language="en-US" onFim={onFim} />);
