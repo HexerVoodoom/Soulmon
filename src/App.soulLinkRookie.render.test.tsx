@@ -31,6 +31,9 @@ window.matchMedia ??= ((q: string) => ({
   matches: false, media: q, onchange: null, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, dispatchEvent: () => false,
 })) as unknown as typeof window.matchMedia;
 vi.stubGlobal('fetch', vi.fn(() => new Promise<Response>(() => {})));
+// Meio-dia: à noite o pet dorme e o botão Evoluir some.
+vi.useFakeTimers({ toFake: ['Date'] });
+vi.setSystemTime(new Date(2026, 11, 9, 12, 0, 0));
 afterEach(() => { cleanup(); localStorage.clear(); requestSprite.mockReset(); requestSprite.mockImplementation(chegou); });
 
 const SELVAGEM = 'https://x.test/selvagem.png';
