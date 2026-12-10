@@ -1068,6 +1068,7 @@ escrever não apaga o que já está no aparelho.
 | `soulmonVoiceMode` | `complementar` (padrão) ou `similar` (beta12 B2); em `similar` o veto de vulnerabilidade prevalece | `utils/soulmonCharacter.ts` |
 | `bonusTask`, `bonusIntroSeen` | tarefa bônus do dia (13/11): +1 Fragmento acima do teto, limpa na virada; modal de apresentação visto uma vez | `utils/bonusTask.ts` |
 | `weeklyBonus`, `lastWeeklyRetroDate`, `stageByWeek` | retrospectiva semanal (16/11): bônus de retorno (+1 Fragmento por dia concluído do hábito mais difícil), segunda já mostrada, forma no início de cada semana (últimas 3) | `utils/weeklyRetro.ts` |
+| `lastMonthlyRetro` | mês (`YYYY-MM`) cuja retrospectiva mensal já foi mostrada | — |
 
 Mudanças de comportamento de campo que já existia: o reroll da Arena sorteia `ARENA_CHOICES` cartas (4 desde o §370), e o push do ritmo de refeições agora vem LIGADO por padrão (`DEFAULT_MEAL_RHYTHM`; antes desligado, opt-in).
 

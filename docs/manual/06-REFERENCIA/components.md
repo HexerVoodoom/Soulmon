@@ -3418,3 +3418,6 @@ Tela de entrada dos combates (Arena, Calabouço, Fenda Sem Fim, Soul Barrage, Fu
 ## Convenção de texto de interface: `tx()` (medida em 09/12/2026)
 
 Todo texto de UI dos componentes passa por `tx(pt, en, ctx?)` de `src/utils/i18n.ts` (ver `13-IDIOMAS.md`), não mais pelo ternário `language === 'pt-BR' ? … : …`. As migrações em lote C2.x/D1 (PRs #1542 a #1551) trocaram os ternários em cerca de 270 arquivos; as entradas deste doc que ainda dizem "PT/EN por ternário" descrevem o comportamento (dois idiomas), não a forma do código. Medidas: `grep -rlE "\btx\(" src/components --include=*.tsx --include=*.ts` (sem testes) → 272 arquivos; ternários `language === 'pt-BR' ?` que restam em `src/components` → 14 arquivos (`grep -rlE "language === 'pt-BR' \?" src/components --include=*.tsx`). Regra: texto novo nasce em `tx()` e entra nos dicionários (`13-IDIOMAS.md`).
+
+### `src/components/MonthlyRetroModal.tsx`
+**`MonthlyRetroModal`:** `MonthlyRetroModalProps` — retrospectiva do mês, com o visual da semanal (`RETRO_CSS`), até 3 números (nenhum em zero), o hábito mais constante e "Compartilhar meu mês" (o nome do hábito não vai na imagem). Fechar grava `lastMonthlyRetro` e arma o pedido de avaliação da Play. Régua: `MonthlyRetroModal.render.test.tsx`.

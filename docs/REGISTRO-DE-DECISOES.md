@@ -7632,3 +7632,10 @@ JS 1.089.599 para 1.040.028 B; CSS 267.079 para 266.736 B (4 regras sem uso apag
 - Nada se cria sem o jogador escolher a categoria.
 - **Alternativa que perdeu:** teto de 2 por tipo (§298) e categoria padrão na captura rápida (`foco`).
 - **O que falsifica:** a exigência de categoria derrubar a criação (telemetria `task_created`) ou o onboarding.
+
+
+## §RETRO-MENSAL — Retrospectiva do mês (09/12/2026, dono em modal)
+- **Decisão:** resumo enxuto do mês anterior (hábitos cumpridos, tarefas pontuais, dias com algo feito, hábito mais constante), sem bônus nem comparação; abre na Home nos dias 1 a 7, uma vez por mês, e cede a vez à semanal; card compartilhável já na primeira versão (cumpre §13.4: nenhum campo em zero). Fechar pede a avaliação da Play pela regra do D-117 (1 por dia).
+- **Suposições:** o nome do hábito fica fora da imagem compartilhada (texto pessoal); se o dia 7 for segunda, a janela vai até o dia 8.
+- **Alternativas que perderam:** mostrar a evolução do mês (campo novo de forma no save), só no dia 1, card depois.
+- **O que falsifica:** a retrospectiva ser fechada sem ler ou ninguém compartilhar.

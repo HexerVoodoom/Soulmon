@@ -7669,3 +7669,12 @@ Cosméticos do nível 3 das conquistas (S45, 06/12/2026): `CONQUISTA_DECOR` liga
 - `combineAdvantage` (const) — elemento + tipo em golpes, teto ±2 (`TYPE_ADVANTAGE_CAP`).
 - `pickFoeType` (function) — tipo do inimigo de PvE por `mulberry32` (semente da run + índice).
 - `foeWithAdvantage` (function) — aplica a vantagem à vida e ao dano do inimigo.
+
+### `src/utils/monthlyRetro.ts`
+**Dono de:** a regra da retrospectiva mensal (§RETRO-MENSAL): `monthlyRetro` conta o mês anterior, `needsMonthlyRetro` decide a abertura (dias 1 a 7, uma vez por mês, a semanal tem a frente; `MONTHLY_RETRO_LAST_DAY`). Régua: `monthlyRetro.test.ts`.
+
+### `src/utils/monthlyShareCard.ts`
+**Dono de:** o desenho em canvas do card compartilhável do mês (`desenharCardDoMes`).
+
+### `src/utils/shareImage.ts`
+**Dono de:** `blobNoCache`, grava um `Blob` no cache do Capacitor para o plugin Share anexar (usado por `IndicacaoCodigo` e `MonthlyRetroModal`).

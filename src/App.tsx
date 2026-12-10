@@ -111,6 +111,7 @@ import { type CareEvent } from './components/CareSystem';
 import { FORM_REQUIREMENTS, getStageLevel, canSelectWeekdays, getMaxEnergyForStage } from './types/progression';
 import { gaugeFull, pontosAoMudarDeEstagio, gaugeContribution, gaugeGoalFor } from './utils/evolutionGauge';
 import { addBonusTask, bonusActivityIdsOf, bonusTaskGaugeBonus, isBonusActivity } from './utils/bonusTask';
+import { monthlyRetro, needsMonthlyRetro } from './utils/monthlyRetro';
 import { weeklyBonusActivityToday, weeklyRetro, needsWeeklyRetro, makeWeeklyBonus, recordWeekStage, evolvedLastWeek, mondayOf } from './utils/weeklyRetro';
 import { glitchtamaDiasRestantes, glitchtamaExpiraEm, glitchtamaBuffAtivo } from './utils/glitchtamaBuff';
 import { type Language, useTranslation, resolveLanguage, setTxLanguage, tx } from './utils/i18n';
@@ -684,6 +685,7 @@ const SoulmonOnboarding = lazy(() => import('./components/SoulmonOnboarding').th
 const EarlyAccessAvisoModal = lazy(() => import('./components/EarlyAccessAvisoModal').then(m => ({ default: m.EarlyAccessAvisoModal })));
 const FundadorAvisoModal = lazy(() => import('./components/FundadorAvisoModal').then(m => ({ default: m.FundadorAvisoModal })));
 const WeeklyRetroModal = lazy(() => import('./components/WeeklyRetroModal').then(m => ({ default: m.WeeklyRetroModal })));
+const MonthlyRetroModal = lazy(() => import('./components/MonthlyRetroModal').then(m => ({ default: m.MonthlyRetroModal })));
 const BalanceWeekModal = lazy(() => import('./components/BalanceWeekModal').then(m => ({ default: m.BalanceWeekModal })));
 const EditModal = lazy(() => import('./components/EditModal').then(m => ({ default: m.EditModal })));
 const TaskEditModal = lazy(() => import('./components/TaskEditModal').then(m => ({ default: m.TaskEditModal })));
@@ -2697,7 +2699,7 @@ export default function App() {
   /* Aviso do Conjunto Fundador (item `fundador` da fila): pendentes = ganhos e ainda não avisados. Fechar grava SÓ o que estava na tela (idempotente, aditivo). */
   const fundadorPend = fundadorPendentes(gameState);
   const fundadorPodeAbrir = hasCompletedOnboarding && !showIntro && !isDemoMode(gameState) && currentView === 'home' && !bonusIntroOpen
-    && (retroFechada || !needsWeeklyRetro(gameState, new Date())) && fundadorPend.length > 0;
+    && (retroFechada || !needsWeeklyRetro(gameState, new Date())) && !needsMonthlyRetro(gameState, new Date()) && fundadorPend.length > 0;
   /** Um modal por prêmio, na ordem Fundo → Moldura → Retrato → Cristal: fechar grava SÓ o id da tela; o próximo abre em seguida (mesmo item da fila). */
   const fecharFundadorAviso = useCallback((id: string) => setGameState(prev => marcarFundadorAvisados(prev, [id])), [setGameState]);
   /* Prêmios do early access: o servidor confirma na resposta do save; aqui só se aplica (do save DESTA conta) e se avisa uma vez. */
@@ -2705,7 +2707,7 @@ export default function App() {
   useEffect(() => assinarNatal((id, info) => { if (id === saveId) setGameState(prev => aplicarNatal(prev, info)); }), [saveId, setGameState]);
   const eaPend = [...earlyAccessPendentes(gameState), ...natalPendentes(gameState)]; // Natal (§P3-NATAL) usa o mesmo item da fila
   const eaPodeAbrir = hasCompletedOnboarding && !showIntro && !isDemoMode(gameState) && currentView === 'home' && !bonusIntroOpen
-    && (retroFechada || !needsWeeklyRetro(gameState, new Date())) && eaPend.length > 0;
+    && (retroFechada || !needsWeeklyRetro(gameState, new Date())) && !needsMonthlyRetro(gameState, new Date()) && eaPend.length > 0;
   const fecharEaAviso = useCallback((id: string) => setGameState(prev => marcarNatalAvisados(marcarEarlyAccessAvisados(prev, [id]), [id])), [setGameState]);
   /* Só quem acabou o onboarding HOJE e ainda não concluiu nada; espera o BB sair do cristal e a Home estar na tela. */
   const coachElegivel = !demo && hasCompletedOnboarding && hasCompletedTutorial && !showIntro && currentView === 'home' && !bbNoCristal
@@ -11511,6 +11513,20 @@ export default function App() {
               spritePrev={prevStage ? spriteDe(prevStage) : null}
               petName={soulmonDisplayName(gameState.soulmonMeta) || undefined}
               onClose={() => { handleCloseWeeklyRetro(); askPlayReview(); }}
+            />
+          </Suspense>
+        );
+      })()}
+      {hasCompletedOnboarding && !showIntro && !isDemoMode(gameState) && currentView === 'home' && needsMonthlyRetro(gameState, new Date()) && (() => {
+        const retro = monthlyRetro(gameState, new Date());
+        return (
+          <Suspense fallback={null}>
+            <MonthlyRetroModal
+              language={language}
+              retro={retro}
+              sprite={displaySprite(spriteVisor, gameState.evolutionStage)?.url ?? getSpriteForStage(gameState.evolutionStage, petLine)}
+              petName={soulmonDisplayName(gameState.soulmonMeta) || undefined}
+              onClose={() => { setGameState(prev => ({ ...prev, lastMonthlyRetro: retro.month })); askPlayReview(); }}
             />
           </Suspense>
         );

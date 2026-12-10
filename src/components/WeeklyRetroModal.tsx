@@ -50,7 +50,7 @@ const FLAME_CENTER = Math.round(FLAME_H * 0.5);
 const FLAME_INSIDE = Math.round(FLAME_H * 0.375);
 
 // D-15: a retro termina ACIMA do dock de chat da Home (pedido do dono: o campo de chat aparece com o resumo aberto).
-const CSS = `
+export const RETRO_CSS = `
 .rt-root{position:fixed;top:0;right:0;bottom:calc(var(--sm-chatdock-h,0px) + env(safe-area-inset-bottom,0px));left:0;z-index:240;display:flex;flex-direction:column;overflow:hidden;
   background:rgba(2,16,15,.7);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:${INK};box-sizing:border-box}
 .rt-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
@@ -234,7 +234,7 @@ function WeeklyRetroDialog({ language, retro, spriteNow, spritePrev, petName, on
 
   const body = (
     <div ref={dialogRef} className="rt-root" role="dialog" aria-modal="true" data-dialog-top data-retro-dialog aria-label={tx('Retrospectiva da semana', 'Week in review')}>
-      <style>{CSS}</style>
+      <style>{RETRO_CSS}</style>
       {evo}
       {step === 'main' && (
         <>
