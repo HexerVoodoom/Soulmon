@@ -266,21 +266,21 @@ function fire(s: BarrageState, e: Enemy, rng: Rng) {
  * Avança a simulação `dt` segundos (clampado) e devolve o que aconteceu. Muta `s`.
  * `targetX` = onde o dedo/mouse está (o Soulmon segue com velocidade máxima, nunca teleporta).
  */
-export function stepBarrage(s: BarrageState, dtRaw: number, targetX: number, level: number, rng: Rng, targetY?: number): StepEvents {
+export function stepBarrage(s: BarrageState, dtRaw: number, targetX: number, rng: Rng, targetY?: number): StepEvents {
   const ev: StepEvents = { hit: false, kills: 0, phaseUp: false, over: false, leaked: 0 };
   if (s.over) return { ...ev, over: true };
   const dt = clamp(dtRaw, 0, 0.05);
   s.t += dt;
   s.scroll += dt * 60;
   const ph = phaseAt(s.t);
-  if (ph > s.phase) { s.phase = ph; ev.phaseUp = true; s.score += 50; if (level === 2) s.charge = Math.min(SPECIAL_COST, s.charge + 20); }
+  if (ph > s.phase) { s.phase = ph; ev.phaseUp = true; s.score += 50; s.charge = Math.min(SPECIAL_COST, s.charge + 20); }
   const d = difficultyAt(s.phase);
 
   // jogador
   const dx = clamp(targetX, PLAYER_SIZE / 2, FIELD_W - PLAYER_SIZE / 2) - s.px;
   const step = PLAYER_SPEED * dt;
   s.px += Math.abs(dx) <= step ? dx : Math.sign(dx) * step;
-  if (level === 2 && targetY !== undefined) {
+  if (targetY !== undefined) {
     const dy = clamp(targetY, PLAYER_MIN_Y, FIELD_H - PLAYER_SIZE / 2 - 4) - s.py;
     s.py += Math.abs(dy) <= step ? dy : Math.sign(dy) * step;
   }
@@ -371,14 +371,14 @@ export function stepBarrage(s: BarrageState, dtRaw: number, targetX: number, lev
   s.shots = s.shots.filter(b => b.y > -500);
   if (s.boss && s.boss.hp <= 0) {
     s.score += BOSS_POINTS; s.kills += 1; ev.kills += 1; ev.bossDefeated = true;
-    if (level === 2) s.charge = Math.min(SPECIAL_COST, s.charge + BOSS_POINTS / 2);
+    s.charge = Math.min(SPECIAL_COST, s.charge + BOSS_POINTS / 2);
     s.boss = null; s.enemyShots = [];
   }
   const alive: Enemy[] = [];
   for (const e of s.enemies) {
     if (e.hp > 0) { alive.push(e); continue; }
     s.score += e.points; s.kills += 1; ev.kills += 1;
-    if (level === 2) s.charge = Math.min(SPECIAL_COST, s.charge + e.points);
+    s.charge = Math.min(SPECIAL_COST, s.charge + e.points);
   }
   s.enemies = alive;
 

@@ -13,4 +13,4 @@
     android:resizeMode="horizontal|vertical"
     android:widgetCategory="home_screen"
     android:description="@string/widget_companion_description"
-    android:previewImage="@drawable/widget_preview_vpet" />
+    android:previewImage="@drawable/widget_preview_companion" />

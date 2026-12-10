@@ -1,4 +1,4 @@
-// Tipos de `_simulados.data.js`, para `scripts/simulados-prompts.ts` e seu teste.
+// Tipos de `_simulados.data.js`, para os testes em TS.
 export type Simulado = {
   id: string; nick: string; petName: string; line: 'poder' | 'harmonia' | 'benevolencia'; element: string; artLine: string;
   faixa: 'A' | 'B' | 'C'; ancora: { estagio: 'rookie' | 'champion' | 'ultimate' | 'mega' | 'ultra'; pontos: number };

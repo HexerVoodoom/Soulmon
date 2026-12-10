@@ -231,13 +231,12 @@ export interface PlayHandlers {
 }
 
 /**
- * Os minijogos com a pergunta do Pipo antes de abrir (30/10/2026): ranking no topo + escolha. `difficulty` = Comum | Avançado
- * (hoje só a Chuva de Almas tem; o PPT perdeu no D-54); os demais mostram um único "Jogar". Sem ranking/Refúgio/Fenda: sem a pergunta.
+ * Os minijogos com a pergunta do Pipo antes de abrir (30/10/2026): ranking no topo + um "Jogar" (a Fusão Elemental escolhe Aventura | PvP). Sem ranking/Refúgio/Fenda: sem a pergunta.
  */
-const MINIGAME_GATE: Partial<Record<PlayGame, { name: { pt: string; en: string }; rankings: GateRanking[]; difficulty?: boolean; pveVsPvp?: boolean }>> = {
+const MINIGAME_GATE: Partial<Record<PlayGame, { name: { pt: string; en: string }; rankings: GateRanking[]; pveVsPvp?: boolean }>> = {
   dino: { name: { pt: 'Corrida com obstáculos', en: 'Obstacle Run' }, rankings: [{ game: 'dino-1' }] },
   ppt: { name: { pt: 'Pedra · Papel · Tesoura', en: 'Rock · Paper · Scissors' }, rankings: [{ game: 'ppt' }] },
-  barrage: { name: { pt: 'Chuva de Almas', en: 'Soul Barrage' }, difficulty: true, rankings: [{ game: 'soul-barrage', label: 'Comum' }, { game: 'soul-barrage-2', label: 'Avançado' }] },
+  barrage: { name: { pt: 'Chuva de Almas', en: 'Soul Barrage' }, rankings: [{ game: 'soul-barrage-2' }] },
   match3: { name: { pt: 'Fusão Elemental', en: 'Elemental Fusion' }, pveVsPvp: true, rankings: [{ game: 'match3', label: { pt: 'Aventura', en: 'Adventure' }, period: 'monthly' }, { game: 'match3-pvp', label: { pt: 'PvP', en: 'PvP' }, period: 'monthly' }] },
   eco: { name: { pt: 'Eco do Pet', en: "Pet's Echo" }, rankings: [{ game: 'eco' }] },
   zip: { name: { pt: 'Trilha do Pet', en: 'Pet Trail' }, rankings: [{ game: 'zip' }] },
@@ -843,7 +842,6 @@ export function AreaView(props: AreaViewProps) {
               rankings={MINIGAME_GATE[game]!.rankings}
               saveId={props.guild.saveId}
               tickets={isFunGame(game) && !funNow?.energyMode ? funNow?.count : undefined}
-              withDifficulty={!!MINIGAME_GATE[game]!.difficulty}
               pveVsPvp={!!MINIGAME_GATE[game]!.pveVsPvp}
               renderChoices={game === 'match3'
                 ? (level: 1 | 2, pick: (c: M3Choice) => void) => <Match3Escolha language={language} mode={level === 2 ? 'pvp' : 'adventure'} saveId={props.guild.saveId} playerLevel={props.playerLevel} onFight={pick} />
@@ -863,11 +861,10 @@ export function AreaView(props: AreaViewProps) {
                 evolutionStage={props.evolutionStage}
                 demoCharacterId={props.demoCharacterId}
                 language={language}
-                initialLevel={1}
+                autoStart
                 onEarnPoints={(pts) => { const creditado = props.onEarnPoints(pts); props.onDailyEvent?.('dino'); return creditado; }}
                 onScore={play.onDinoScore}
                 onReplayRound={replayRound}
-                petElement={props.petElement}
                 rankSaveId={props.guild.saveId}
                 onExit={exitGame}
               />
@@ -878,7 +875,6 @@ export function AreaView(props: AreaViewProps) {
                 demoCharacterId={props.demoCharacterId}
                 petElement={props.petElement}
                 playerLevel={props.playerLevel}
-                initialLevel={modeChosen?.level}
                 onReplayRound={replayRound}
                 specialFamily={props.skills?.[props.evolutionStage as FichaStage]?.especial.familia}
                 language={language}

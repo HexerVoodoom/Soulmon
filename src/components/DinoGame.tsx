@@ -12,10 +12,8 @@ import { readNumber, writeLocal } from '../utils/safeStorage';
 import type { Language } from '../utils/i18n';
 import { sm2Button } from './form/FormKit';
 import { ResultScreen } from './games/ResultScreen';
-import { bitsForLevel } from '../utils/minigameDifficulty';
 import { GameRoot, GameHeader, GAME_VISOR_W, phaseTitle, phaseLine, gameExitConfirm } from './games/GameKit';
 import { BitsAmount } from './ui/BitsAmount';
-import { fxFrame } from '../utils/combatFx';
 import { DINO_SCENE } from '../utils/dungeonScenes';
 import { idlePose, runPose, type PetPose } from '../utils/petBounce';
 import obstacle1 from '../assets/soulmon/dino/dino-obstacle-1.png';
@@ -36,27 +34,15 @@ import obstacleR3 from '../assets/soulmon/dino/dino-obstacle-r4-3.png';
 import obstacleR4 from '../assets/soulmon/dino/dino-obstacle-r4-4.png';
 import obstacleR5 from '../assets/soulmon/dino/dino-obstacle-r4-5.png';
 import obstacleR6 from '../assets/soulmon/dino/dino-obstacle-r4-6.png';
-import dashGem1 from '../assets/soulmon/dino/dash-gem-1.png';
-import dashGem2 from '../assets/soulmon/dino/dash-gem-2.png';
-import dashGem3 from '../assets/soulmon/dino/dash-gem-3.png';
-import dashGem4 from '../assets/soulmon/dino/dash-gem-4.png';
-import dashPickup from '../assets/soulmon/dino/dash-pickup.png';
-import dashPickupSpent from '../assets/soulmon/dino/dash-pickup-spent.png';
-import dashSpark from '../assets/soulmon/dino/dash-spark.png';
+import dinoFundoRupestre from '../assets/soulmon/dino/dino-fundo-rupestre.png';
 import dinoPlatMedia from '../assets/soulmon/dino/dino-plat-media.png';
 import groundStrip from '../assets/soulmon/dino/dino-ground-strip.png';
-import parallaxFar from '../assets/soulmon/dino/dino-parallax-far.png';
 import { emitFeat } from '../utils/feats';
 import { tx } from '../utils/i18n';
 /* Rodada 4 (N2): o porte reduzido por estágio vale só na Home e nos combates; no minigame o bicho tem o tamanho cheio. */
 const PET_SCALE_MINIGAME = 1;
 
 /**
- * Rodada 4 (26/10/2026, N3): ao entrar só há o fechar e dois CTAs, "Easy" (nível 1) e "Normal"
- * (nível 2); tocar já começa (sem seletor de nível nem "Start"). O dash é um CAMPO DE FORÇA: a
- * `aura` do poder à distância do elemento (`fx-<el>-aura`) em volta do personagem, acompanhando-o.
- * O coletável do nível 2 é o cristal `defended` do elemento. Os obstáculos cresceram ~40%.
- *
  * Corrida com obstáculos (EN Obstacle Run; até 30/09/2026 "Corrida do Dino" / "Dino
  * Runner" — o id `dino`, a pasta `dino/` e as chaves de save NÃO mudaram) — endless
  * runner starring the pet. Obstacles are bones and cold-fire crystals (tema da rodada 3,
@@ -123,9 +109,13 @@ const OBSTACLE_TIERS: { from: number; size: number; variants: ObstacleArt[] }[] 
 // desenhados a 1× (D-J4): a faixa do chão 384×48 e o parallax 512×128.
 const GROUND_H = 48;
 const GROUND_W = 384;
-const PARALLAX_H = 128;
-const PARALLAX_W = 512;
-const PARALLAX_SPEED = 0.25;    // fração da velocidade do chão
+const BG_SPEED = 0.1;           // fundo rupestre (S45): camada mais lenta que o parallax; arte 684×567, repete em X
+const BG_W = 684, BG_H = 567;
+function drawBgLayer(ctx: CanvasRenderingContext2D, bg: HTMLImageElement | null, w: number, h: number, off: number) {
+  if (!bg?.complete || !bg.naturalWidth) return;
+  const bw = Math.round(BG_W * h / BG_H), st = -((off % bw) + bw) % bw;
+  for (let x = st; x < w; x += bw) ctx.drawImage(bg, x, 0, bw + 1, h);
+}
 // TELA CHEIA (rodada 7 · J3, 04/10/2026): o campo ocupa tudo entre o cabeçalho e o "Pular" —
 // sangra até as bordas, sem o anel do visor. O tamanho mínimo é o vidro de antes (348×192);
 // acima disso o canvas acompanha o campo (ResizeObserver) e o chão desce com ele. A física e o
@@ -150,19 +140,17 @@ export const rematchSpeedAt = (t: number, finalSpeed: number): number => {
   const k = Math.min(1, Math.max(0, t / REMATCH_RAMP_S));
   return from + (runSpeedAt(t) - from) * k;
 };
-// Nível 2: dash, cargas, coletável e plataformas suspensas.
-export const DASH_START_CHARGES = 5;
-const DASH_TIME = 0.2, DASH_MULT = 3, DASH_PUSH = 40;
-const PLAT_H = 70, PLAT_W = 260, PLAT_THICK = 8;
-const PICKUP_EVERY = 7;
-type Plat = { x: number };
-type Pickup = { x: number; h: number; v: number };
-/** Coletado há pouco: o cristal "gasto" sobe e some, com a fagulha por cima (só visual; ~0,35 s). */
-type Spent = { x: number; h: number; t: number };
-const GEM_SRCS = [dashGem1, dashGem2, dashGem3, dashGem4];
-const SPENT_TIME = 0.35;
-// Plataforma (arte aprovada do dono, S45): desenhada a PLAT_W de largura (escala PLAT_W/PLAT_SRC_W), só a laje — os pendentes passariam do chão. A face de cima fica em `PLAT_H`.
-const PLAT_SRC_Y = 0, PLAT_SRC_H = 108, PLAT_SRC_W = 408, PLAT_TUFT = 8; // dino-plat-media 408×212: só laje+faixa de cobre (linhas 0..108); cristais pendentes ficam de fora
+// Plataformas suspensas (arte aprovada em 06/12): caminho de cima opcional, de mão única (só pousa descendo).
+export const JUMP_VY = 660, GRAVITY = 1900;
+export const PLAT_H = 70, PLAT_W = 260;
+const PLAT_SRC_W = 408, PLAT_SRC_H = 108, PLAT_TUFT = 8; // dino-plat-media 408×212: só a laje (linhas 0..108)
+/** Folga depois da borda, em segundos de corrida: cobre a queda e um pulo dado na própria borda (~0,79 s). */
+export const PLAT_EXIT_S = 0.9;
+/** Justiça: obstáculo que nasceria na saída de uma plataforma não nasce. Tudo anda junto, então a posição relativa não muda depois do spawn. */
+export const blocksPlatformExit = (obstacleX: number, platX: number, speed: number): boolean => {
+  const rel = obstacleX - (platX + PLAT_W);
+  return rel > -90 && rel < speed * PLAT_EXIT_S + 46;
+};
 /** Mantém só os itens que passam em `keep`, SEM criar array novo (o loop de 60 fps não gera lixo para o GC). */
 function keepIf<T>(list: T[], keep: (x: T) => boolean): void {
   let w = 0;
@@ -170,9 +158,8 @@ function keepIf<T>(list: T[], keep: (x: T) => boolean): void {
   list.length = w;
 }
 
-function newRun(level: 1 | 2, rampFrom?: number) {
-  return { rampFrom, h: 0, vy: 0, obstacles: [] as { x: number; size: number; tier: number; v: number }[], speed: RUN_SPEED_START, t: 0, spawnIn: 1.1, score: 0, gx: 0, px: 0, dust: [] as Dust[], sinceLand: 9, dustIn: 0, wasAir: false,
-    level, charges: DASH_START_CHARGES, dashT: 0, plats: [] as Plat[], pickups: [] as Pickup[], spent: [] as Spent[], platIn: 3, pickIn: PICKUP_EVERY, floor: 0 };
+function newRun(rampFrom?: number) {
+  return { rampFrom, h: 0, vy: 0, obstacles: [] as { x: number; size: number; tier: number; v: number; jumped?: boolean }[], plats: [] as { x: number }[], platIn: 3, floor: 0, speed: RUN_SPEED_START, t: 0, spawnIn: 1.1, score: 0, gx: 0, bx: 0, dust: [] as Dust[], sinceLand: 9, dustIn: 0, wasAir: false };
 }
 
 /** Poeira dos pés: quadradinhos de 2–3 px (grade nítida), poucos, 3 cores do visor. */
@@ -204,6 +191,11 @@ function drawDust(ctx: CanvasRenderingContext2D, list: Dust[], colors: string[])
   }
   ctx.globalAlpha = 1;
 }
+/** Plataformas vão ATRÁS dos obstáculos: a laje nunca esconde o que está no chão. */
+function drawPlats(ctx: CanvasRenderingContext2D, img: HTMLImageElement | null, plats: { x: number }[], groundY: number) {
+  if (!img?.complete || !img.naturalWidth) return;
+  for (const p of plats) ctx.drawImage(img, 0, 0, PLAT_SRC_W, PLAT_SRC_H, Math.round(p.x), groundY - PLAT_H - PLAT_TUFT, PLAT_W, Math.round(PLAT_SRC_H * PLAT_W / PLAT_SRC_W));
+}
 /** Desenha o pet com a pose (origem nos pés, centro da base); sprite sempre nítido. */
 function drawPet(ctx: CanvasRenderingContext2D, img: HTMLImageElement, groundY: number, h: number, pose: PetPose, mirror = false, vis = 1) {
   ctx.save();
@@ -216,16 +208,14 @@ function drawPet(ctx: CanvasRenderingContext2D, img: HTMLImageElement, groundY: 
   ctx.restore();
 }
 
-export function DinoGame({ evolutionStage, demoCharacterId, language, onEarnPoints, onScore, onExit, rankSaveId, petElement, challenge, initialLevel, onReplayRound }: {
-  /** Dificuldade já escolhida na pergunta do NPC (`MinigameModeGate`): começa direto, sem os CTAs de dentro. */
+export function DinoGame({ evolutionStage, demoCharacterId, language, onEarnPoints, onScore, onExit, rankSaveId, challenge, autoStart, onReplayRound }: {
   /** Sessão de diversão (`utils/funSession.ts`): jogar de novo conta uma rodada. `false` = sem energia (o AreaView fecha o jogo). Ausente = sem custo. */
   onReplayRound?: () => boolean;
-  initialLevel?: 1 | 2;
+  /** O NPC já perguntou "Jogar" (`MinigameModeGate`): começa direto, sem o botão de dentro. */
+  autoStart?: boolean;
   /** Modo desafio (Calabouço): vence ao atingir `goal` de score; sem Bits/recorde/ranking. */
   challenge?: GameChallenge;
   rankSaveId?: string;
-  /** Elemento dominante do Soulmon: o dash mostra o golpe físico `fx-<el>-slash` dele. */
-  petElement?: string;
   evolutionStage: string;
   /** Modo demo (utils/monetization.ts): personagem pré-pronto — sobrepõe o sprite do pet (nunca dos obstáculos). */
   demoCharacterId?: string;
@@ -246,19 +236,8 @@ export function DinoGame({ evolutionStage, demoCharacterId, language, onEarnPoin
   petScaleRef.current = PET_SCALE_MINIGAME;
   const tierImgsRef = useRef<HTMLImageElement[][]>([]);
   const groundImgRef = useRef<HTMLImageElement | null>(null);
-  /** Campo de força do dash: a aura do poder à distância do elemento. */
-  const fieldImgRef = useRef<HTMLImageElement | null>(null);
-  /** Arte do nível 2 (R4-03 / P2-09, 28/10/2026): 4 cargas de dash, o cristal gasto, a fagulha e a laje da plataforma. */
-  const dashArtRef = useRef<{ gems: HTMLImageElement[]; spent: HTMLImageElement; spark: HTMLImageElement; plat: HTMLImageElement } | null>(null);
-  useEffect(() => {
-    const load = (src: string | undefined) => { if (!src) return null; const i = new Image(); i.src = src; return i; };
-    fieldImgRef.current = load(fxFrame(petElement, 'aura'));
-  }, [petElement]);
-  useEffect(() => {
-    const mk = (src: string) => { const i = new Image(); i.src = src; return i; };
-    dashArtRef.current = { gems: GEM_SRCS.map(mk), spent: mk(dashPickupSpent), spark: mk(dashSpark), plat: mk(dinoPlatMedia) };
-  }, []);
-  const parallaxImgRef = useRef<HTMLImageElement | null>(null);
+  const bgImgRef = useRef<HTMLImageElement | null>(null);
+  const platImgRef = useRef<HTMLImageElement | null>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   /** Tamanho do campo em px de CSS (= px do canvas, escala 1× nítida). */
   const [stage, setStage] = useState({ w: VISOR_W, h: STAGE_MIN_H });
@@ -302,9 +281,7 @@ export function DinoGame({ evolutionStage, demoCharacterId, language, onEarnPoin
   const petMirror = dinoPetMirrored(evolutionStage, demoCharacterId);
 
   // Physics/game state lives in a ref — the loop never re-renders React.
-  const g = useRef(newRun(1));
-  /** Nível da partida que ACABOU (o ranking é por nível; a tela de fim só oferece Easy/Normal). */
-  const chargesElRef = useRef<HTMLSpanElement>(null);
+  const g = useRef(newRun());
 
   useEffect(() => {
     const pet = new Image();
@@ -318,7 +295,8 @@ export function DinoGame({ evolutionStage, demoCharacterId, language, onEarnPoin
       return img;
     }));
     const ground = new Image(); ground.src = groundStrip; groundImgRef.current = ground;
-    const far = new Image(); far.src = parallaxFar; parallaxImgRef.current = far;
+    const bg = new Image(); bg.src = dinoFundoRupestre; bgImgRef.current = bg;
+    const plat = new Image(); plat.src = dinoPlatMedia; platImgRef.current = plat;
     // O quadro parado do vidro antes de começar: chão, parallax e o pet na
     // linha dos pés — a criatura pequena esperando, não um vidro vazio.
     // Parado (antes de começar / depois de perder) o pet respira — a curva da Home
@@ -334,7 +312,8 @@ export function DinoGame({ evolutionStage, demoCharacterId, language, onEarnPoin
       ctx.imageSmoothingEnabled = false;
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       const strip = (img: HTMLImageElement, off: number, y: number, w: number, h: number) => { const st = -((off % w) + w) % w; for (let x = st; x < canvas.width; x += w) ctx.drawImage(img, x, y, w, h); };
-      if (far.complete && far.naturalWidth) strip(far, s.px, groundYRef.current - PARALLAX_H, PARALLAX_W, PARALLAX_H);
+      drawBgLayer(ctx, bg, canvas.width, canvas.height, s.bx);
+      drawPlats(ctx, plat, s.plats, groundYRef.current);
       for (const o of s.obstacles) {
         const img = tierImgsRef.current[o.tier]?.[o.v];
         if (!img?.complete || !img.naturalWidth) continue;
@@ -346,7 +325,7 @@ export function DinoGame({ evolutionStage, demoCharacterId, language, onEarnPoin
         drawPet(ctx, pet, groundYRef.current, 0, pose, petMirror, petScaleRef.current);
       }
     };
-    for (const img of [pet, ground, far]) img.addEventListener('load', drawStatic);
+    for (const img of [pet, ground, bg]) img.addEventListener('load', drawStatic);
     drawStatic();
     let raf = 0;
     let lastDraw = 0;
@@ -357,7 +336,7 @@ export function DinoGame({ evolutionStage, demoCharacterId, language, onEarnPoin
       drawStatic();
     };
     raf = requestAnimationFrame(idleLoop);
-    return () => { cancelAnimationFrame(raf); for (const img of [pet, ground, far]) img.removeEventListener('load', drawStatic); };
+    return () => { cancelAnimationFrame(raf); for (const img of [pet, ground, bg]) img.removeEventListener('load', drawStatic); };
   }, [evolutionStage, demoCharacterId, petMirror]);
 
   const jump = useCallback(() => {
@@ -365,32 +344,23 @@ export function DinoGame({ evolutionStage, demoCharacterId, language, onEarnPoin
     const s = g.current;
     if (s.h <= 0 || s.floor > 0) {
       s.floor = 0;
-      s.vy = 660;
+      s.vy = JUMP_VY;
       try { navigator.vibrate?.(8); } catch { /* noop */ }
     }
   }, []);
 
-  const dash = useCallback(() => {
-    if (phaseRef.current !== 'playing') return;
-    const s = g.current;
-    if (s.level !== 2 || s.charges <= 0 || s.dashT > 0) return;
-    s.charges -= 1;
-    s.dashT = DASH_TIME;
-    try { navigator.vibrate?.(8); } catch { /* noop */ }
-  }, []);
-
   /** Velocidade em que a última corrida terminou (só a revanche lê; some ao sair). */
   const finalSpeed = useRef(0);
-  const start = (lv: 1 | 2, rematch = false) => {
-    g.current = newRun(lv, rematch && finalSpeed.current > 0 ? finalSpeed.current : undefined);
+  const start = (rematch = false) => {
+    g.current = newRun(rematch && finalSpeed.current > 0 ? finalSpeed.current : undefined);
     setEarned(0);
     setPhase('playing');
   };
   const autoStarted = useRef(false);
   useEffect(() => {
-    if (!initialLevel || autoStarted.current) return;
+    if (!autoStart || autoStarted.current) return;
     autoStarted.current = true;
-    start(initialLevel);
+    start();
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
@@ -428,28 +398,21 @@ export function DinoGame({ evolutionStage, demoCharacterId, language, onEarnPoin
       s.score += dt * 10;
 
       // Jump physics
-      const wasDashing = s.dashT > 0;
-      if (s.dashT > 0) s.dashT = Math.max(0, s.dashT - dt);
-      const dashing = s.dashT > 0 || wasDashing;
-      const mv = s.speed * (s.dashT > 0 ? DASH_MULT : 1);
-      const px0 = DINO_X + 8, px1 = DINO_X + DINO_S - 10;
+      const onPlat = (p: { x: number }) => DINO_X + DINO_S - 10 > p.x && DINO_X + 8 < p.x + PLAT_W;
+      const mv = s.speed;
       if (s.h > 0 || s.vy > 0) {
         const prevH = s.h;
-        s.vy -= 1900 * dt;
+        s.vy -= GRAVITY * dt;
         s.h = Math.max(0, s.h + s.vy * dt);
         if (s.h === 0) s.vy = 0;
-        // Plataforma suspensa: pousa por cima (só descendo), caminho alternativo do nível 2.
-        if (s.vy <= 0 && prevH >= PLAT_H - 1 && s.h <= PLAT_H && s.plats.some(p => px1 > p.x && px0 < p.x + PLAT_W)) {
-          s.h = PLAT_H; s.vy = 0; s.floor = PLAT_H;
-        }
+        if (s.vy <= 0 && prevH >= PLAT_H - 1 && s.h <= PLAT_H && s.plats.some(onPlat)) { s.h = PLAT_H; s.vy = 0; s.floor = PLAT_H; }
       }
-      if (s.floor > 0 && !s.plats.some(p => px1 > p.x && px0 < p.x + PLAT_W)) s.floor = 0; // saiu da borda: cai
+      if (s.floor > 0 && !s.plats.some(onPlat)) s.floor = 0; // saiu da borda: cai
 
       // Poeira: uma lufada a cada passada no chão; maior no pouso. Só desenho — não
       // mexe em física, colisão, pontuação nem tempo.
       const air = (s.h > 0 || s.vy > 0) && s.floor === 0;
       s.sinceLand += dt;
-      if (s.floor > 0) { s.wasAir = false; }
       if (s.wasAir && !air) {
         s.sinceLand = 0;
         if (!reduced) spawnDust(s.dust, DINO_X + 10, GROUND - 1, s.speed, 4);
@@ -461,110 +424,48 @@ export function DinoGame({ evolutionStage, demoCharacterId, language, onEarnPoin
       }
       stepDust(s.dust, dt);
 
+      s.platIn -= dt;
+      if (s.platIn <= 0) { s.plats.push({ x: canvas.width + 20 }); s.platIn = 4 + Math.random() * 4; }
+      for (const p of s.plats) p.x -= mv * dt;
+      keepIf(s.plats, p => p.x + PLAT_W > -10);
+
       // Obstacles — tier can also roll one level below for variety
       s.spawnIn -= dt;
       if (s.spawnIn <= 0) {
         const maxTier = currentTier();
         const tier = maxTier > 0 && Math.random() < 0.35 ? maxTier - 1 : maxTier;
         const v = Math.floor(Math.random() * OBSTACLE_TIERS[tier].variants.length);
-        s.obstacles.push({ x: canvas.width + 20, size: OBSTACLE_TIERS[tier].size, tier, v });
+        const x = canvas.width + 20;
+        if (!s.plats.some(p => blocksPlatformExit(x, p.x, runSpeedAt(s.t + 3)))) s.obstacles.push({ x, size: OBSTACLE_TIERS[tier].size, tier, v });
         s.spawnIn = (0.95 + Math.random() * 0.85) * (340 / s.speed) + 0.34;
-      }
-      if (s.level === 2) {
-        s.platIn -= dt;
-        if (s.platIn <= 0) { s.plats.push({ x: canvas.width + 20 }); s.platIn = 4 + Math.random() * 4; }
-        s.pickIn -= dt;
-        if (s.pickIn <= 0) {
-          // coletável: às vezes sobre uma plataforma (recompensa do caminho de cima), às vezes no ar
-          const onTop = Math.random() < 0.5;
-          // o coletável de cima nasce SEMPRE sobre uma plataforma (não flutua sozinho): nasce uma, se não há uma ali
-          if (onTop && !s.plats.some(p => Math.abs(p.x - (canvas.width + 20)) < PLAT_W)) s.plats.push({ x: canvas.width + 20 });
-          s.pickups.push({ x: canvas.width + 20 + PLAT_W / 2, h: onTop ? PLAT_H + 22 : 30, v: Math.floor(Math.random() * GEM_SRCS.length) });
-          s.pickIn = PICKUP_EVERY + Math.random() * 3;
-        }
-        for (const p of s.plats) p.x -= mv * dt;
-        for (const k of s.pickups) k.x -= mv * dt;
-        keepIf(s.plats, p => p.x + PLAT_W > -10);
-        for (const f of s.spent) { f.t += dt; f.x -= mv * dt; }
-        keepIf(s.spent, f => f.t < SPENT_TIME);
-        // coleta (mutação in-place: sem array novo por frame)
-        keepIf(s.pickups, k => {
-          if (k.x <= -20) return false;
-          const hit = k.x + 12 > px0 && k.x - 4 < px1 + (dashing ? DASH_PUSH : 0) && k.h + 12 > s.h && k.h - 12 < s.h + DINO_S;
-          if (hit) { s.charges += 1; s.spent.push({ x: k.x, h: k.h, t: 0 }); }
-          return !hit;
-        });
       }
       for (const o of s.obstacles) o.x -= mv * dt;
       keepIf(s.obstacles, o => o.x + o.size > -10);
       s.gx += mv * dt;
-      s.px += mv * dt * PARALLAX_SPEED;
+      s.bx += mv * dt * BG_SPEED;
 
       // Collision (AABB with generous padding — sprites have transparent margins)
       const dTop = GROUND - DINO_S - s.h + 10;
       const dBot = GROUND - s.h - 2;
-      const dL = DINO_X + 8, dR = DINO_X + DINO_S - 10 + (s.dashT > 0 ? DASH_PUSH : 0);
+      const dL = DINO_X + 8, dR = DINO_X + DINO_S - 10;
       for (const o of s.obstacles) {
         const { hit: [hl, hr], top } = OBSTACLE_TIERS[o.tier].variants[o.v];
         const oL = o.x + o.size * hl + 2, oR = o.x + o.size * hr - 2, oT = GROUND - o.size * (1 - top) + 6;
         if (dR > oL && dL < oR && dBot > oT && dTop < GROUND) {
-          if (s.dashT > 0) { // o dash destrói o obstáculo atingido
-            o.x = -1000;
-            emitFeat('dinoDashSmashed');
-            if (!reduced) spawnDust(s.dust, Math.max(0, oL), GROUND - 4, s.speed, 4);
-            continue;
-          }
           dead = true; break;
         }
+        // Ficou para trás sem bater = pulado. A chave `dinoDashSmashed` é a antiga: manter preserva o progresso salvo.
+        if (!o.jumped && oR <= dL) { o.jumped = true; emitFeat('dinoDashSmashed'); }
       }
-      keepIf(s.obstacles, o => o.x > -500);
 
       // Draw — fundo distante, obstáculos, chão, pet (ordem de profundidade)
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      const far = parallaxImgRef.current;
-      if (far?.complete) drawStrip(far, s.px, GROUND - PARALLAX_H, PARALLAX_W, PARALLAX_H);
+      drawBgLayer(ctx, bgImgRef.current, canvas.width, canvas.height, s.bx);
+      drawPlats(ctx, platImgRef.current, s.plats, GROUND);
       for (const o of s.obstacles) {
         const img = tierImgsRef.current[o.tier]?.[o.v];
         if (!img?.complete) continue;
         ctx.drawImage(img, o.x, GROUND - o.size, o.size, o.size);
-      }
-      if (s.level === 2) {
-        const art = dashArtRef.current;
-        for (const p of s.plats) {
-          const y = GROUND - PLAT_H - PLAT_THICK;
-          if (art?.plat.complete && art.plat.naturalWidth) {
-            // laje (linhas PLAT_SRC_Y..+PLAT_SRC_H da arte) esticada à largura de colisão; os tufos de musgo
-            // sobem PLAT_TUFT acima da face onde o pet pisa
-            const k = PLAT_W / PLAT_SRC_W;
-            ctx.drawImage(art.plat, 0, PLAT_SRC_Y, PLAT_SRC_W, PLAT_SRC_H, Math.round(p.x), GROUND - PLAT_H - PLAT_TUFT, PLAT_W, Math.round(PLAT_SRC_H * k));
-          } else {
-            ctx.fillStyle = dustColors[2]; ctx.fillRect(Math.round(p.x), y, PLAT_W, PLAT_THICK);
-            ctx.fillStyle = dustColors[1]; ctx.fillRect(Math.round(p.x), y, PLAT_W, 3);
-          }
-        }
-        for (const f of s.spent) {
-          if (!art?.spent.complete || !art.spent.naturalWidth) continue;
-          const u = f.t / SPENT_TIME;
-          ctx.save();
-          ctx.globalAlpha = 1 - u;
-          ctx.drawImage(art.spent, Math.round(f.x - 22), Math.round(GROUND - f.h - 22 - (reduced ? 0 : u * 14)), 44, 44);
-          if (art.spark.complete && art.spark.naturalWidth) {
-            const sz = Math.round(30 + u * 34);
-            ctx.drawImage(art.spark, Math.round(f.x - sz / 2), Math.round(GROUND - f.h - sz / 2), sz, sz);
-          }
-          ctx.restore();
-        }
-        for (const k of s.pickups) {
-          const gem = art?.gems[k.v];
-          if (gem?.complete && gem.naturalWidth) {
-            // carga de dash (128² quase sem margem): 44 px com o centro no ponto do coletável
-            const bob = reduced ? 0 : Math.sin(s.t * 5 + k.x * 0.05) * 2;
-            ctx.drawImage(gem, Math.round(k.x - 22), Math.round(GROUND - k.h - 22 + bob), 44, 44);
-          } else {
-            ctx.fillStyle = dustColors[1]; ctx.fillRect(Math.round(k.x - 8), Math.round(GROUND - k.h - 8), 16, 16);
-            ctx.fillStyle = dustColors[0]; ctx.fillRect(Math.round(k.x - 4), Math.round(GROUND - k.h - 4), 8, 8);
-          }
-        }
       }
       const ground = groundImgRef.current;
       if (ground?.complete) drawStrip(ground, s.gx, canvas.height - GROUND_H, GROUND_W, GROUND_H);
@@ -574,23 +475,8 @@ export function DinoGame({ evolutionStage, demoCharacterId, language, onEarnPoin
       drawDust(ctx, s.dust, dustColors);
       if (pet?.complete) {
         const pose = runPose({ t: s.t, speed: s.speed, h: s.h, vy: s.vy, sinceLand: s.sinceLand, reduced });
-        ctx.save();
-        if (s.dashT > 0) ctx.translate(DASH_PUSH, 0);
         drawPet(ctx, pet, GROUND, s.h, pose, petMirror, petScaleRef.current);
-        ctx.restore();
       }
-      const field = fieldImgRef.current;
-      if (s.dashT > 0 && field?.complete && field.naturalWidth) {
-        // campo de força: a aura do elemento centrada no personagem, acompanhando-o (mesmo deslocamento do dash)
-        const sz = 140;
-        const body = DINO_S * petScaleRef.current;
-        ctx.save();
-        ctx.imageSmoothingEnabled = false;
-        ctx.globalAlpha = 0.65 + 0.35 * (s.dashT / DASH_TIME);
-        ctx.drawImage(field, DINO_X + DASH_PUSH + DINO_S / 2 - sz / 2, GROUND - s.h - body / 2 - sz / 2, sz, sz);
-        ctx.restore();
-      }
-      if (chargesElRef.current) chargesElRef.current.textContent = String(s.charges);
       if (scoreElRef.current) scoreElRef.current.textContent = String(Math.floor(s.score));
 
       const ch = challengeRef.current;
@@ -601,7 +487,7 @@ export function DinoGame({ evolutionStage, demoCharacterId, language, onEarnPoin
       // Game over
       const score = Math.floor(s.score);
       finalSpeed.current = s.speed;
-      const pts = bitsForLevel(Math.floor(score / 100), s.level);
+      const pts = Math.floor(score / 100);
       setFinalScore(score);
       setPrevBest(readNumber(STORAGE_KEYS.DINO_BEST, 0));
       // O que a tela mostra é o que entrou: o funil devolve o creditado (teto diário), não o pedido.
@@ -613,7 +499,7 @@ export function DinoGame({ evolutionStage, demoCharacterId, language, onEarnPoin
       // C-11 (decisão do dono, 30/09/2026): vencer um minijogo NÃO é concluir
       // uma tarefa — pela R-CAT a categoria vem do EVENTO, e `playTaskComplete`
       // é a categoria de conclusão. Fica mudo até existir a categoria arcade.
-      if (s.level === 2) emitFeat('dinoNormalBest', score);
+      emitFeat('dinoNormalBest', score);
       onScore(score);
       setBest(prev => {
         const nb = Math.max(prev, score);
@@ -628,11 +514,10 @@ export function DinoGame({ evolutionStage, demoCharacterId, language, onEarnPoin
 
     const onKey = (e: KeyboardEvent) => {
       if (e.code === 'Space' || e.code === 'ArrowUp') { e.preventDefault(); jump(); }
-      if (e.code === 'ShiftLeft' || e.code === 'ShiftRight' || e.code === 'KeyX') { e.preventDefault(); dash(); }
     };
     window.addEventListener('keydown', onKey);
     return () => { cancelAnimationFrame(raf); window.removeEventListener('keydown', onKey); };
-  }, [phase, paused, hidden, jump, dash, onEarnPoints, onScore, petMirror]);
+  }, [phase, paused, hidden, jump, onEarnPoints, onScore, petMirror]);
 
   return (
     <GameRoot style={{ paddingTop: 'calc(env(safe-area-inset-top, 0px) + 10px)' }}>
@@ -641,7 +526,7 @@ export function DinoGame({ evolutionStage, demoCharacterId, language, onEarnPoin
         sub={<span className="sm2-num">{tx('Recorde', 'Best')} {best}</span>}
         language={language}
         infoLabel={tx('Como se joga', 'How to play')}
-        info={tx('Pule os inimigos! Eles ficam mais fortes com o tempo. 100 de score = 1 Bit (2 no Avançado). Avançado: Dash (Shift/X) cria um campo de força que destrói obstáculos; pegue o cristal para +1 carga', 'Jump the enemies! They get scarier over time. 100 score = 1 Bit (2 in Advanced). Advanced: Dash (Shift/X) raises a force field that smashes obstacles; grab the crystal for +1 charge')}
+        info={tx('Pule os inimigos! Eles ficam mais fortes com o tempo. 100 de score = 1 Bit', 'Jump the enemies! They get scarier over time. 100 score = 1 Bit')}
         closeLabel={tx('Sair', 'Exit')}
         onClose={onExit}
         exitConfirm={phase === 'playing' ? gameExitConfirm(isPt, 'da corrida') : undefined}
@@ -684,16 +569,11 @@ export function DinoGame({ evolutionStage, demoCharacterId, language, onEarnPoin
         >
           <span ref={scoreElRef}>0</span>
         </span>
-        {g.current.level === 2 && phase === 'playing' && (
-          <span aria-live="off" className="sm2-num" style={{ position: 'absolute', right: 8, top: 8, padding: '2px 6px', zIndex: 2, fontFamily: 'var(--sm2-font-pixel)', fontSize: 'var(--sm2-text-sm)', color: 'var(--sm2-viewport-ink)', backgroundColor: 'color-mix(in srgb, var(--sm2-viewport-bg) 78%, transparent)', borderRadius: 'var(--sm2-radius-sm)' }}>
-            <img src={dashPickup} alt="" width={16} height={16} style={{ imageRendering: 'pixelated', verticalAlign: '-3px', marginRight: 4 }} />Dash <span ref={chargesElRef}>{DASH_START_CHARGES}</span>
-          </span>
-        )}
       </div>
 
 
       {phase === 'ready' && (
-        <button type="button" data-dino-start={1} onClick={() => start(1)}
+        <button type="button" data-dino-start={1} onClick={() => start()}
           style={{ ...sm2Button('primary', false, 'lg'), width: '100%', minHeight: 64 }}>
           {tx('Correr', 'Run')}
         </button>
@@ -719,7 +599,7 @@ export function DinoGame({ evolutionStage, demoCharacterId, language, onEarnPoin
           petSrc={getSpriteForStage(evolutionStage, demoCharacterId, 256)}
           scene={DINO_SCENE.bg}
           playAgainLabel={tx('Correr de novo', 'Run again')}
-          onPlayAgain={() => { if (onReplayRound && !onReplayRound()) return; start(1, true); }}
+          onPlayAgain={() => { if (onReplayRound && !onReplayRound()) return; start(true); }}
           homeLabel={tx('Sair', 'Exit')}
           onHome={onExit}
           below={<RankingPanel key={finalScore} game="dino-1" saveId={rankSaveId} language={language} score={finalScore} />}
@@ -740,17 +620,6 @@ export function DinoGame({ evolutionStage, demoCharacterId, language, onEarnPoin
       >
         {tx('Pular', 'Jump')}
       </button>
-        {g.current.level === 2 && (
-          <button
-            type="button"
-            onPointerDown={dash}
-            disabled={phase !== 'playing'}
-            aria-label="Dash"
-            style={{ ...sm2Button('primary', phase !== 'playing', 'lg'), minHeight: 64, flex: 1, touchAction: 'manipulation', userSelect: 'none' }}
-          >
-            Dash
-          </button>
-        )}
       </div>
       )}
     </GameRoot>

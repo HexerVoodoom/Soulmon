@@ -1024,7 +1024,7 @@ Comprar Frasco de Alma (02/12/2026, dono): botão só com o ícone do frasco, `x
 **Chamado por:** `App.tsx` (lazy), aberto pelo botão "Assistir" da carta `guild-war` do `MailboxSheet`. Só mostra: o resultado vem do servidor (`functions/api/_guerra.js`, `replayDaGuerra`) e não muda; nasce muda (R-NOVA).
 
 ### `src/components/games/BrasaoAtributo.tsx`
-Brasão de Poder/Harmonia/Benevolência (10/12/2026): glifo de `AlignmentIcons` e cores da árvore de evolução (`ARVORE_COR`, `CAMINHO_COR`), em SVG. Usado pelo `RPSGame` (botões, plataformas, peças).
+Brasão de Poder/Harmonia/Benevolência (10/12/2026): arte v6 em PNG 256 px (`src/assets/soulmon/rps/`). Usado pelo `RPSGame` (botões, plataformas, peças).
 **Régua:** `src/components/RPSGame.render.test.tsx`.
 
 ### `src/components/games/ArenaCuraModal.tsx`

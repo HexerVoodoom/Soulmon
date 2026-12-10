@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Pet only (D-99): 1x1 ate a tela toda. previewLayout (Android 12+) mostra o proprio layout no seletor. -->
+<!-- Pet only (D-99): 1x1 ate a tela toda. Miniatura propria no seletor. -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:minWidth="40dp"
     android:minHeight="40dp"
@@ -11,8 +11,7 @@
     android:targetCellHeight="1"
     android:updatePeriodMillis="0"
     android:initialLayout="@layout/widget_soulmon_pet"
-    android:previewLayout="@layout/widget_soulmon_pet"
     android:resizeMode="horizontal|vertical"
     android:widgetCategory="home_screen"
     android:description="@string/widget_pet_description"
-    android:previewImage="@drawable/sprite_starter_nascente" />
+    android:previewImage="@drawable/widget_preview_pet" />

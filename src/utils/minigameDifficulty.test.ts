@@ -26,8 +26,8 @@ describe('Bits do modo Avançado (×1,5 desde 14/11/2026)', () => {
     expect(bitsForLevel(MATCH_POINTS, 1)).toBe(MATCH_POINTS);
   });
 
-  it('Corrida, PPT e Barragem pagam o Avançado por `bitsForLevel` (sem conta própria × fator, que zeraria/arredondaria diferente)', () => {
-    for (const f of ['DinoGame.tsx', 'RPSGame.tsx', 'SoulBarrage.tsx']) {
+  it('PPT e Barragem pagam o Avançado por `bitsForLevel` (sem conta própria × fator, que zeraria/arredondaria diferente)', () => {
+    for (const f of ['RPSGame.tsx', 'SoulBarrage.tsx']) {
       const src = readFileSync(resolve(__dirname, '../components', f), 'utf8');
       expect(src, f).toMatch(/bitsForLevel\(/);
       expect(src, f).not.toMatch(/\*\s*ADVANCED_BITS_FACTOR|ADVANCED_BITS_FACTOR\s*:/);

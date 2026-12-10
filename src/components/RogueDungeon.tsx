@@ -225,7 +225,7 @@ export function RogueDungeon({ language, todayKey, saved, onChange, combatant, s
   const renderGame = (g: ChallengeGame) => {
     switch (g) {
       case 'match3': return <Match3Game {...gameProps} petName={petName} petElement={petElement} petBase={petBase} playerLevel={playerLevel} />;
-      case 'dino': return <DinoGame {...gameProps} onScore={() => {}} petElement={petElement} />;
+      case 'dino': return <DinoGame {...gameProps} onScore={() => {}} />;
       case 'rps': return <RPSGame {...gameProps} />;
       case 'zip': return <ZipGame {...gameProps} />;
       case 'patches': return <PatchesGame {...gameProps} />;
