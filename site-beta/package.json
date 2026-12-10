@@ -9,6 +9,7 @@
     "preview": "npm run build && npm run pages",
     "db:local": "wrangler d1 migrations apply DB --local --persist-to .wrangler/state",
     "test": "vitest run",
+    "metricas": "node scripts/metricas.mjs",
     "exportar": "node scripts/exportar.mjs",
     "limpar-antigos": "node scripts/limpar-antigos.mjs",
     "remover": "node scripts/remover.mjs",

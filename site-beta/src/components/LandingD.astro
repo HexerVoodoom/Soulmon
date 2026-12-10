@@ -96,7 +96,7 @@ const COLETE: Record<string, Record<string, [string, string][]>> = {
       </select>
     </nav>
   </header>
-  <script is:inline>(function(){var s=document.querySelector('[data-idioma]');function g(l,h){try{localStorage.setItem('soulmon-lang',l);}catch(e){}if(h&&h!==location.pathname)location.href=h;else{var q=document.querySelector('[data-lingua-gate]');if(q){q.hidden=true;document.documentElement.style.overflow='';}}}s.addEventListener('change',function(){var o=s.options[s.selectedIndex];g(o.dataset.lingua,o.value);});document.querySelectorAll('.lingua-gate [data-lingua]').forEach(function(a){a.addEventListener('click',function(ev){ev.preventDefault();g(a.dataset.lingua,a.getAttribute('href'));});});document.querySelectorAll('.topo-menu a').forEach(function(a){a.addEventListener('click',function(){a.closest('details').open=false;});});})();</script>
+  <script is:inline>(function(){var s=document.querySelector('[data-idioma]');function g(l,h){try{localStorage.setItem('soulmon-lang',l);}catch(e){}if(h&&h!==location.pathname)location.href=h+location.search;else{var q=document.querySelector('[data-lingua-gate]');if(q){q.hidden=true;document.documentElement.style.overflow='';}}}s.addEventListener('change',function(){var o=s.options[s.selectedIndex];g(o.dataset.lingua,o.value);});document.querySelectorAll('.lingua-gate [data-lingua]').forEach(function(a){a.addEventListener('click',function(ev){ev.preventDefault();g(a.dataset.lingua,a.getAttribute('href'));});});document.querySelectorAll('.topo-menu a').forEach(function(a){a.addEventListener('click',function(){a.closest('details').open=false;});});})();</script>
 
   <!-- 1 · Hero da B, H1 novo e sem a linha de vagas -->
   <section class="cena hero" id="topo" aria-labelledby="hero-h">

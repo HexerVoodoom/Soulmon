@@ -256,7 +256,7 @@ export default function HexsmithSheet({ language = 'pt-BR', sprite: spriteProp, 
  * cheia; vazia, a mesma arte apagada (`data-empty`). Sem arte na pasta → glifo SVG (fallback). Coroa COM família → a coroa
  * daquela família (`resolveHexCrownArt`: `coroa-<familia>.png`, e sem ela a coroa única); a porta vazia segue na coroa única.
  */
-function SlotFace({ slot, value, size }: { slot: HexSlot; value?: string; size: number }) {
+export function SlotFace({ slot, value, size }: { slot: HexSlot; value?: string; size: number }) {
   if (value && HEX_ELEMENT_SLOTS.includes(slot)) {
     const chip = resolveHexChipArt(value);
     if (chip) return <img src={chip} alt="" aria-hidden="true" width={size} height={size} draggable={false} data-hex-chip={value} />;

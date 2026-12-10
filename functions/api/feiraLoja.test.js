@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import {
-  FEIRA_LOJA_PCT, FEIRA_LOJA_VENDEDORES, FEIRA_LOJA_CATALOGO, FEIRA_LOJA_HONRA, PRECO_MATERIAL, PRECO_POCAO, HONRA_EM_BITS, FEIRA_LOJA_PRATOS, DESCONTO_MIN, DESCONTO_MAX, ITENS_MIN, ITENS_MAX,
+  FEIRA_LOJA_PCT, FEIRA_LOJA_VENDEDORES, FEIRA_LOJA_PRATELEIRA, FEIRA_LOJA_CATALOGO, FEIRA_LOJA_HONRA, PRECO_MATERIAL, PRECO_POCAO, HONRA_EM_BITS, FEIRA_LOJA_PRATOS, DESCONTO_MIN, DESCONTO_MAX, ITENS_MIN, ITENS_MAX,
   haFeiraDeVerdade, sortearFeiraLoja, precoComDesconto, abrirFeiraLoja, feiraLojaDoDia, validarCompraFeiraLoja,
   marcarCompraFeiraLoja, feiraHexOnServer, possuidosDoSave, diaDoJogadorValido, feiraLojaKey,
 } from './_feiraLoja.js';
@@ -290,3 +290,20 @@ describe('as rotas guildFeiraLoja e guildFeiraLojaBuy', () => {
     expect((await chamar(off, 'guildFeiraLoja', { id: conta, dayKey: dia }, 'GET')).status).toBe(404);
   });
 });
+
+describe('cada mercador vende uma categoria só sua (dono, 10/12/2026)', () => {
+  const ativos = FEIRA_LOJA_VENDEDORES.filter(v => v.ativo && !v.hex);
+  const doVendedor = v => FEIRA_LOJA_PRATELEIRA.filter(v.pool);
+  it('nenhum item está em duas prateleiras e nenhum mercador fica vazio', () => {
+    const ids = ativos.flatMap(v => doVendedor(v).map(i => i.id));
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const v of ativos) expect(doVendedor(v).length, v.id).toBeGreaterThanOrEqual(ITENS_MIN);
+    // a Hexsmith (única com `hex`) tem prateleira própria, fora do catálogo
+    expect(FEIRA_LOJA_PRATELEIRA.some(i => i.tipo === 'hex')).toBe(false);
+  });
+  it('a categoria (origem + tipo) de um mercador não aparece em outro', () => {
+    const cats = ativos.flatMap(v => [...new Set(doVendedor(v).map(i => `${i.origem}:${i.tipo}`))]);
+    expect(new Set(cats).size).toBe(cats.length);
+  });
+});
+

@@ -10,4 +10,4 @@
     android:resizeMode="horizontal|vertical"
     android:widgetCategory="home_screen"
     android:widgetFeatures="hide_from_picker"
-    android:previewImage="@drawable/widget_preview" />
+    android:previewImage="@drawable/widget_preview_soulmon" />

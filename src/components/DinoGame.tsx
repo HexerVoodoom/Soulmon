@@ -35,6 +35,7 @@ import obstacleR4 from '../assets/soulmon/dino/dino-obstacle-r4-4.png';
 import obstacleR5 from '../assets/soulmon/dino/dino-obstacle-r4-5.png';
 import obstacleR6 from '../assets/soulmon/dino/dino-obstacle-r4-6.png';
 import dinoFundoRupestre from '../assets/soulmon/dino/dino-fundo-rupestre.png';
+import dinoPlatMedia from '../assets/soulmon/dino/dino-plat-media.png';
 import groundStrip from '../assets/soulmon/dino/dino-ground-strip.png';
 import { emitFeat } from '../utils/feats';
 import { tx } from '../utils/i18n';
@@ -139,6 +140,17 @@ export const rematchSpeedAt = (t: number, finalSpeed: number): number => {
   const k = Math.min(1, Math.max(0, t / REMATCH_RAMP_S));
   return from + (runSpeedAt(t) - from) * k;
 };
+// Plataformas suspensas (arte aprovada em 06/12): caminho de cima opcional, de mão única (só pousa descendo).
+export const JUMP_VY = 660, GRAVITY = 1900;
+export const PLAT_H = 70, PLAT_W = 260;
+const PLAT_SRC_W = 408, PLAT_SRC_H = 108, PLAT_TUFT = 8; // dino-plat-media 408×212: só a laje (linhas 0..108)
+/** Folga depois da borda, em segundos de corrida: cobre a queda e um pulo dado na própria borda (~0,79 s). */
+export const PLAT_EXIT_S = 0.9;
+/** Justiça: obstáculo que nasceria na saída de uma plataforma não nasce. Tudo anda junto, então a posição relativa não muda depois do spawn. */
+export const blocksPlatformExit = (obstacleX: number, platX: number, speed: number): boolean => {
+  const rel = obstacleX - (platX + PLAT_W);
+  return rel > -90 && rel < speed * PLAT_EXIT_S + 46;
+};
 /** Mantém só os itens que passam em `keep`, SEM criar array novo (o loop de 60 fps não gera lixo para o GC). */
 function keepIf<T>(list: T[], keep: (x: T) => boolean): void {
   let w = 0;
@@ -147,7 +159,7 @@ function keepIf<T>(list: T[], keep: (x: T) => boolean): void {
 }
 
 function newRun(rampFrom?: number) {
-  return { rampFrom, h: 0, vy: 0, obstacles: [] as { x: number; size: number; tier: number; v: number }[], speed: RUN_SPEED_START, t: 0, spawnIn: 1.1, score: 0, gx: 0, bx: 0, dust: [] as Dust[], sinceLand: 9, dustIn: 0, wasAir: false };
+  return { rampFrom, h: 0, vy: 0, obstacles: [] as { x: number; size: number; tier: number; v: number; jumped?: boolean }[], plats: [] as { x: number }[], platIn: 3, floor: 0, speed: RUN_SPEED_START, t: 0, spawnIn: 1.1, score: 0, gx: 0, bx: 0, dust: [] as Dust[], sinceLand: 9, dustIn: 0, wasAir: false };
 }
 
 /** Poeira dos pés: quadradinhos de 2–3 px (grade nítida), poucos, 3 cores do visor. */
@@ -178,6 +190,11 @@ function drawDust(ctx: CanvasRenderingContext2D, list: Dust[], colors: string[])
     ctx.fillRect(Math.round(d.x), Math.round(d.y), d.size, d.size);
   }
   ctx.globalAlpha = 1;
+}
+/** Plataformas vão ATRÁS dos obstáculos: a laje nunca esconde o que está no chão. */
+function drawPlats(ctx: CanvasRenderingContext2D, img: HTMLImageElement | null, plats: { x: number }[], groundY: number) {
+  if (!img?.complete || !img.naturalWidth) return;
+  for (const p of plats) ctx.drawImage(img, 0, 0, PLAT_SRC_W, PLAT_SRC_H, Math.round(p.x), groundY - PLAT_H - PLAT_TUFT, PLAT_W, Math.round(PLAT_SRC_H * PLAT_W / PLAT_SRC_W));
 }
 /** Desenha o pet com a pose (origem nos pés, centro da base); sprite sempre nítido. */
 function drawPet(ctx: CanvasRenderingContext2D, img: HTMLImageElement, groundY: number, h: number, pose: PetPose, mirror = false, vis = 1) {
@@ -220,6 +237,7 @@ export function DinoGame({ evolutionStage, demoCharacterId, language, onEarnPoin
   const tierImgsRef = useRef<HTMLImageElement[][]>([]);
   const groundImgRef = useRef<HTMLImageElement | null>(null);
   const bgImgRef = useRef<HTMLImageElement | null>(null);
+  const platImgRef = useRef<HTMLImageElement | null>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   /** Tamanho do campo em px de CSS (= px do canvas, escala 1× nítida). */
   const [stage, setStage] = useState({ w: VISOR_W, h: STAGE_MIN_H });
@@ -278,6 +296,7 @@ export function DinoGame({ evolutionStage, demoCharacterId, language, onEarnPoin
     }));
     const ground = new Image(); ground.src = groundStrip; groundImgRef.current = ground;
     const bg = new Image(); bg.src = dinoFundoRupestre; bgImgRef.current = bg;
+    const plat = new Image(); plat.src = dinoPlatMedia; platImgRef.current = plat;
     // O quadro parado do vidro antes de começar: chão, parallax e o pet na
     // linha dos pés — a criatura pequena esperando, não um vidro vazio.
     // Parado (antes de começar / depois de perder) o pet respira — a curva da Home
@@ -294,6 +313,7 @@ export function DinoGame({ evolutionStage, demoCharacterId, language, onEarnPoin
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       const strip = (img: HTMLImageElement, off: number, y: number, w: number, h: number) => { const st = -((off % w) + w) % w; for (let x = st; x < canvas.width; x += w) ctx.drawImage(img, x, y, w, h); };
       drawBgLayer(ctx, bg, canvas.width, canvas.height, s.bx);
+      drawPlats(ctx, plat, s.plats, groundYRef.current);
       for (const o of s.obstacles) {
         const img = tierImgsRef.current[o.tier]?.[o.v];
         if (!img?.complete || !img.naturalWidth) continue;
@@ -322,8 +342,9 @@ export function DinoGame({ evolutionStage, demoCharacterId, language, onEarnPoin
   const jump = useCallback(() => {
     if (phaseRef.current !== 'playing') return;
     const s = g.current;
-    if (s.h <= 0) {
-      s.vy = 660;
+    if (s.h <= 0 || s.floor > 0) {
+      s.floor = 0;
+      s.vy = JUMP_VY;
       try { navigator.vibrate?.(8); } catch { /* noop */ }
     }
   }, []);
@@ -377,16 +398,20 @@ export function DinoGame({ evolutionStage, demoCharacterId, language, onEarnPoin
       s.score += dt * 10;
 
       // Jump physics
+      const onPlat = (p: { x: number }) => DINO_X + DINO_S - 10 > p.x && DINO_X + 8 < p.x + PLAT_W;
       const mv = s.speed;
       if (s.h > 0 || s.vy > 0) {
-        s.vy -= 1900 * dt;
+        const prevH = s.h;
+        s.vy -= GRAVITY * dt;
         s.h = Math.max(0, s.h + s.vy * dt);
         if (s.h === 0) s.vy = 0;
+        if (s.vy <= 0 && prevH >= PLAT_H - 1 && s.h <= PLAT_H && s.plats.some(onPlat)) { s.h = PLAT_H; s.vy = 0; s.floor = PLAT_H; }
       }
+      if (s.floor > 0 && !s.plats.some(onPlat)) s.floor = 0; // saiu da borda: cai
 
       // Poeira: uma lufada a cada passada no chão; maior no pouso. Só desenho — não
       // mexe em física, colisão, pontuação nem tempo.
-      const air = s.h > 0 || s.vy > 0;
+      const air = (s.h > 0 || s.vy > 0) && s.floor === 0;
       s.sinceLand += dt;
       if (s.wasAir && !air) {
         s.sinceLand = 0;
@@ -399,13 +424,19 @@ export function DinoGame({ evolutionStage, demoCharacterId, language, onEarnPoin
       }
       stepDust(s.dust, dt);
 
+      s.platIn -= dt;
+      if (s.platIn <= 0) { s.plats.push({ x: canvas.width + 20 }); s.platIn = 4 + Math.random() * 4; }
+      for (const p of s.plats) p.x -= mv * dt;
+      keepIf(s.plats, p => p.x + PLAT_W > -10);
+
       // Obstacles — tier can also roll one level below for variety
       s.spawnIn -= dt;
       if (s.spawnIn <= 0) {
         const maxTier = currentTier();
         const tier = maxTier > 0 && Math.random() < 0.35 ? maxTier - 1 : maxTier;
         const v = Math.floor(Math.random() * OBSTACLE_TIERS[tier].variants.length);
-        s.obstacles.push({ x: canvas.width + 20, size: OBSTACLE_TIERS[tier].size, tier, v });
+        const x = canvas.width + 20;
+        if (!s.plats.some(p => blocksPlatformExit(x, p.x, runSpeedAt(s.t + 3)))) s.obstacles.push({ x, size: OBSTACLE_TIERS[tier].size, tier, v });
         s.spawnIn = (0.95 + Math.random() * 0.85) * (340 / s.speed) + 0.34;
       }
       for (const o of s.obstacles) o.x -= mv * dt;
@@ -423,11 +454,14 @@ export function DinoGame({ evolutionStage, demoCharacterId, language, onEarnPoin
         if (dR > oL && dL < oR && dBot > oT && dTop < GROUND) {
           dead = true; break;
         }
+        // Ficou para trás sem bater = pulado. A chave `dinoDashSmashed` é a antiga: manter preserva o progresso salvo.
+        if (!o.jumped && oR <= dL) { o.jumped = true; emitFeat('dinoDashSmashed'); }
       }
 
       // Draw — fundo distante, obstáculos, chão, pet (ordem de profundidade)
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       drawBgLayer(ctx, bgImgRef.current, canvas.width, canvas.height, s.bx);
+      drawPlats(ctx, platImgRef.current, s.plats, GROUND);
       for (const o of s.obstacles) {
         const img = tierImgsRef.current[o.tier]?.[o.v];
         if (!img?.complete) continue;

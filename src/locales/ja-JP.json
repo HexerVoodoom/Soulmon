@@ -2334,9 +2334,19 @@
   "Choose a category": "カテゴリを選ぶ",
   "Pick a category to save.": "保存するにはカテゴリを選んでください。",
   "Pick a category for the task, or clear the text.": "タスクのカテゴリを選ぶか、文字を消してください。",
+ "Merchant": "商人",
+ "I picked some tonics from my garden bed. Fair price.": "わたしの畑でトニックを摘んできたの。お手頃よ。",
+ "I carry scenes from many roads in my pack.": "荷物の中に、いくつもの旅路の景色があるよ。",
+ "I wove and fitted every piece for your little home.": "あなたの小さなおうちのために、一つずつ織って仕立てたの。",
+ "The embers did the work. No ingredients today, just Bits.": "熾火がもう仕事を済ませたわ。今日は素材いらず、Bitsだけ。",
+ "I found some materials out there. All cleaned up, fair price.": "あちこちで素材を見つけたよ。きれいにして、適正価格だ。",
+ "Fresh out of the oven. Ready dishes, no ingredients.": "焼きたてだよ。できあがりの料理で、素材はいらないよ。",
+ "I brewed element potions. They cost less today.": "属性ポーションを煮出したの。今日はお安くするわ。",
+ "Pieces of honor, no rush. Here they go for Bits.": "名誉の品です、ごゆっくり。ここではBitsでどうぞ。",
  "Jump the enemies! They get scarier over time. 100 score = 1 Bit": "敵をジャンプでよけよう！時間がたつほど手ごわくなる。スコア100 = 1 Bit",
  "Special ready": "必殺技の準備完了",
  "Special charging": "必殺技チャージ中",
  "Runner": "ランナー",
- "Score 500 in the Obstacle Run": "障害物ランでスコア500を達成する"
+ "Score 500 in the Obstacle Run": "障害物ランでスコア500を達成する",
+ "Jump over 30 obstacles in the Obstacle Run": "障害物ランで障害物を30個飛び越える"
 }
