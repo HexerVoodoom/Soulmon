@@ -94,3 +94,22 @@
 .ea-arte .vb-chama { inset: 0; margin: auto; width: min(100%, 252px); aspect-ratio: 1; }
 .ea-arte .vb-chama[hidden] { display: none; }
 @media (prefers-reduced-motion: reduce) { .ea-modal[open] { animation: none; } }
+
+/* Grid da página (dono, 10/12). A D não tem barra lateral: margens iguais, senão tudo fica 4 a 12 px fora do centro. */
+:root:has(main.vd) { --sb-margem-esq: var(--sb-margem-dir); }
+/* Um só respiro vertical no desktop; Como funciona e Colete seguem compactos (cabem numa dobra). */
+@media (min-width: 768px) { .vd > section:not(#como-funciona, #colete) { padding-block: var(--sb-secao-y); } }
+/* FAQ em 2 colunas: as 4 linhas fixas da B criavam 4 colunas tortas com 13 perguntas. */
+.vd .faq-lista { max-width: 64rem; margin-inline: auto; }
+@media (min-width: 1024px) { .vd .faq-lista { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: none; grid-auto-flow: row; } }
+.vd .faq-priv { text-align: center; }
+.topo-aba { white-space: nowrap; }
+
+/* Sobre mim + IA: coluna de leitura central. */
+.vd-sobre-caixa { max-width: 40rem; margin-inline: auto; display: grid; gap: var(--sb-e-4); }
+.vd-sobre-caixa > * { margin: 0; }
+.vd-sobre-caixa h3 { margin-top: var(--sb-e-5); }
+.vd-sobre-caixa .vd-sobre-nota { font-size: var(--sb-t-legal); color: var(--sb-tx-2); }
+
+/* Celular: o seletor de idioma passava da borda; fechado mostra só "PT"/"EN". */
+@media (max-width: 479px) { .idioma-sel { width: 4rem; flex: none; } }
