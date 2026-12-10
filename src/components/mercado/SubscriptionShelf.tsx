@@ -35,6 +35,15 @@ const row: CSSProperties = {
 };
 const mainBtn: CSSProperties = { flex: 1, minWidth: 0, alignSelf: 'stretch', display: 'flex', alignItems: 'center', gap: 10, padding: 0, border: 'none', background: 'none', textAlign: 'left', cursor: 'pointer', font: 'inherit', color: 'inherit' };
 
+/** O que o conjunto ainda mostra (D-55: o já resgatado sai). */
+export function subscriptionPending(kind: 'bg' | 'furniture', ownership: Pick<ShopOwnership, 'ownedBackgrounds' | 'ownedFurniture' | 'subscriptionActive' | 'petElement'>): ShopItem[] {
+  const owned = [...ownership.ownedBackgrounds, ...ownership.ownedFurniture];
+  return SUBSCRIPTION_ITEMS.filter(i => i.kind === kind && !owned.includes(i.id)
+    && elementShopVisible(i, ownership.petElement, owned)
+    // Steam: sem o anúncio da assinatura; só o que já está liberado.
+    && (!isDesktopStore() || ownership.subscriptionActive === true));
+}
+
 export function SubscriptionShelf({ language, kind, ownership, actions }: {
   language: Language;
   kind: 'bg' | 'furniture';
@@ -42,16 +51,11 @@ export function SubscriptionShelf({ language, kind, ownership, actions }: {
   actions: Pick<ShopActions, 'onClaimSubscription'>;
 }) {
   const isPt = language === 'pt-BR';
-  const items = SUBSCRIPTION_ITEMS.filter(i => i.kind === kind
-    && elementShopVisible(i, ownership.petElement, [...ownership.ownedBackgrounds, ...ownership.ownedFurniture]))
-    // Steam: sem o anúncio da assinatura; só o que já é seu ou já está liberado.
-    .filter(i => !isDesktopStore() || ownership.subscriptionActive === true
-      || ownership.ownedBackgrounds.includes(i.id) || ownership.ownedFurniture.includes(i.id));
   const [said, setSaid] = useState('');
   /** 8.2 - a miniatura abre a pre-visualizacao (a mesma dos cenarios da loja). */
   const [preview, setPreview] = useState<ShopItem | null>(null);
   // D-55: o já resgatado sai do Mercado; a seção fica enquanto houver o aviso do resgate.
-  const shown = items.filter(i => !(kind === 'bg' ? ownership.ownedBackgrounds : ownership.ownedFurniture).includes(i.id));
+  const shown = subscriptionPending(kind, ownership);
   if (shown.length === 0 && !said) return null;
 
   const active = ownership.subscriptionActive === true;

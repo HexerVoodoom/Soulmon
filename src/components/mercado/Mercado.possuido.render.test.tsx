@@ -55,3 +55,11 @@ describe('D-55: a prateleira (Feira do clã) também não mostra o possuído', (
     expect(container.textContent).not.toMatch(/already yours|equip/i);
   });
 });
+
+describe('D-55: "Tudo daqui já é seu" só quando não há mais nada', () => {
+  const props = { language: 'en-US' as const, items: [furn], currency: 'bits' as const, balance: 0, ownership: { ...base, ownedFurniture: [furn.id] }, actions: base, say: () => {}, flash: null };
+  it('some quando há itens abaixo', () => {
+    expect(renderWithCss(<ShopShelf {...props} moreBelow />).container.textContent).not.toMatch(/already yours/i);
+    expect(renderWithCss(<ShopShelf {...props} />).container.textContent).toMatch(/already yours/i);
+  });
+});

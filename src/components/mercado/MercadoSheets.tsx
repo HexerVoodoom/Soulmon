@@ -31,7 +31,7 @@ import { essenceUnitPrice } from '../../utils/essenceShop';
 import { RECOVERY_ITEMS, recoveryBlock, type RecoveryKind } from '../../utils/recoveryShop';
 import { EssenceBuySheet } from './EssenceBuySheet';
 import { ElementBaseSlots, ElementIcon, emptySlots } from '../ElementBaseSlots';
-import { SubscriptionShelf } from './SubscriptionShelf';
+import { SubscriptionShelf, subscriptionPending } from './SubscriptionShelf';
 import { FrameShelf } from './FrameShelf';
 import { SkinShelf, type HomeSkinsPanel } from './SkinShelf';
 import { WidgetFramePicker } from '../WidgetFramePicker';
@@ -193,6 +193,8 @@ export function MercadoStallSheet(props: MercadoStallProps) {
           say={say}
           flash={flash}
           hideDecorRule
+          moreBelow={cur === 'bits' && (stall === 'background' || stall === 'decoracao')
+            && subscriptionPending(stall === 'background' ? 'bg' : 'furniture', props).length > 0}
           atEnd={cur === 'bits' && !showFrames && !showWidget && (stall === 'background' || stall === 'decoracao') ? (
             <SubscriptionShelf
               language={language}

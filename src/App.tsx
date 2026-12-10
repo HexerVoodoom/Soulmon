@@ -100,7 +100,7 @@ import { crossingsTouchMap, missionMark, strollLineState, claimStroll } from './
 import { strollHomeTask, isStrollTaskId } from './utils/strollHomeTask';
 import { clearLegacy, loadLegacyEntries, mergeEntries, type CadernoEntry } from './utils/cadernoSave';
 import { carregarHomeSkin } from './utils/homeSkinCarga';
-import { HOME_SKINS_ATIVAS, HOME_SKIN_PADRAO, applyHomeSkinBuy, applyHomeSkinEquip, homeSkinAplicada, homeSkinBuyRefusal, homeSkinsDoJogador } from './utils/homeSkin';
+import { HOME_SKINS_ATIVAS, applyHomeSkinBuy, applyHomeSkinEquip, homeSkinAplicada, homeSkinBuyRefusal, homeSkinsDoJogador } from './utils/homeSkin';
 import type { HomeSkinsPanel } from './components/mercado/SkinShelf';
 import { sanitizeEquippedFrame } from './utils/frames';
 import { CROSSINGS_EMPTY, HOME_REGION, type CrossingsState } from './types/travessias';
@@ -5844,10 +5844,9 @@ export default function App() {
     padraoDaSkin(id); // a recusa já saiu acima (`homeSkinBuyRefusal`); o updater roda depois, não dá para ler dele
     return true;
   }, [gameState, refuseDemo, setGameState, padraoDaSkin]);
-  const handleHomeSkinEquip = useCallback((id: string | null) => { setGameState(prev => applyHomeSkinEquip(prev, id)); padraoDaSkin(id); }, [setGameState, padraoDaSkin]);
   const skinDaHome = homeSkinAplicada(gameState);
   const painelSkins: HomeSkinsPanel | undefined = HOME_SKINS_ATIVAS
-    ? { posse: [...homeSkinsDoJogador(gameState)], equipada: skinDaHome?.id ?? HOME_SKIN_PADRAO, onBuy: handleHomeSkinBuy, onEquip: handleHomeSkinEquip }
+    ? { posse: [...homeSkinsDoJogador(gameState)], onBuy: handleHomeSkinBuy }
     : undefined;
   useEffect(() => {
     const el = document.documentElement;
@@ -10220,7 +10219,7 @@ export default function App() {
                   homeSkins: HOME_SKINS_ATIVAS ? { owned: [...homeSkinsDoJogador(gameState)], equipped: skinDaHome?.id ?? null } : undefined,
                   // D-93: salvar fecha o menu e cai direto na Home.
                   onSave: (d, b, s) => { handleSaveHomeDecor(d, b, s); goTo('home'); },
-                  onOpenShop: () => { setPendingSheet({ area: 'mercado', lot: 'background' }); goTo(areaView('mercado')); },
+                  onOpenShop: () => { setPendingSheet({ area: 'mercado', lot: 'decoracao' }); goTo(areaView('mercado')); },
                 },
                 widgetFrames: widgetFramePicker,
               }}

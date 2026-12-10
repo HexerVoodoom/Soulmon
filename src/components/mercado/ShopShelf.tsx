@@ -227,7 +227,7 @@ export interface ShopActions {
  * recusa item de outra moeda (ele seria julgado contra o saldo errado).
  */
 export function ShopShelf({
-  language, items, currency, balance, ownership, actions, say, flash, emptyHint, hideDecorRule = false, discounts, atEnd,
+  language, items, currency, balance, ownership, actions, say, flash, emptyHint, hideDecorRule = false, discounts, atEnd, moreBelow = false,
 }: {
   language: Language;
   items: ShopItem[];
@@ -242,6 +242,8 @@ export function ShopShelf({
   hideDecorRule?: boolean;
   /** P3 7.2: conjunto da assinatura, depois da lista à venda. */
   atEnd?: ReactNode;
+  /** Há mais coisa abaixo da lista: não dizer "Tudo daqui já é seu". */
+  moreBelow?: boolean;
   /** A FEIRA DE VERDADE (10/11/2026): preço cheio e % de desconto por id; os `items` já trazem o preço FINAL. Sem isto, nada muda. */
   discounts?: Record<string, { was: number; pct: number }>;
 }) {
@@ -409,7 +411,7 @@ export function ShopShelf({
         ? <p style={{ ...sm2Hint, textAlign: 'center', padding: '16px 0', margin: 0 }}>{emptyHint ?? (tx('Nada por aqui ainda.', 'Nothing here yet.'))}</p>
         : (
           <>
-            {forSale.length === 0
+            {forSale.length === 0 && !moreBelow
               ? <p style={{ ...sm2Hint, textAlign: 'center', padding: '16px 0', margin: 0 }}>{tx('Tudo daqui já é seu.', 'Everything here is already yours.')}</p>
               : forSale.map(renderItem)}
             {atEnd}

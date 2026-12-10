@@ -3,6 +3,7 @@
  * D-55: o possuído saiu do Mercado; cenário e decoração se equipam em Editar Home (Configurações › Perfil).
  * Inclui o que a Guilda deu e não se compra (`bg-guild-*`, Concha da Maré) e o conjunto da assinatura.
  */
+import { readFileSync } from 'node:fs';
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { fireEvent, cleanup } from '@testing-library/react';
 import { renderWithCss } from '../../test/renderEnv';
@@ -105,5 +106,25 @@ describe('Concha da Maré: conquista, nunca compra', () => {
   it('a compra de item comum continua funcionando (a trava é só da conquista)', () => {
     const chip = SHOP_ITEMS.find(i => i.kind === 'chip')!;
     expect(shopBuyRefusal({ gamePoints: chip.price, foodInventory: {} }, chip)).toBeUndefined();
+  });
+});
+
+describe('D-55: o possuído que não cabe continua visível em Editar Home', () => {
+  const sofa = ALL_SHOP_ITEMS.find(i => i.kind === 'furniture' && i.fits === 'indoor')!;
+  const aberto = Object.keys(PET_BACKGROUNDS).find(id => PET_BACKGROUNDS[id].setting === 'outdoor')!;
+
+  it('lista a peça com o porquê; sem cenário não diz que "o cenário não aceita"', () => {
+    abrir({ equippedBackground: aberto, ownedFurniture: [sofa.id] });
+    expect(document.querySelector(`[data-edit-home-waiting-item="${sofa.id}"]`)).not.toBeNull();
+    expect(document.querySelector('[data-edit-home-waiting]')!.textContent).toContain('não aceita estas peças');
+    cleanup();
+    abrir({ equippedBackground: null, ownedFurniture: [sofa.id] });
+    expect(document.querySelector(`[data-edit-home-waiting-item="${sofa.id}"]`)).not.toBeNull();
+    expect(document.body.textContent).not.toMatch(/cenário não aceita/);
+    expect(document.body.textContent).toContain('escolher um cenário');
+  });
+
+  it('"Ver a loja de Decoração" abre a lojinha de Decoração', () => {
+    expect(readFileSync('src/App.tsx', 'utf8')).toContain("onOpenShop: () => { setPendingSheet({ area: 'mercado', lot: 'decoracao' })");
   });
 });
