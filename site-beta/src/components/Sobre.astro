@@ -1,0 +1,50 @@
+---
+// Sobre mim + uso de IA (dono, 10/12). A frase sobre dados segue public/privacidade.html do app (§1 e §2): mudou lá, mudar aqui.
+import { TERMOS, type Lang } from '../i18n/textos';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const x = {
+  pt: {
+    h2: 'Sobre mim',
+    eu: [
+      'Sou dev solo, brasileiro, psicólogo com foco em desempenho e também em TDAH, e designer há mais de 12 anos.',
+      'O Soulmon começou como um projeto pessoal. Ele me ajudou muito, então fui expandindo e aperfeiçoando a ideia ao longo dos anos para ajudar mais gente e dar vida a este universo. As inspirações vêm de Digimon, de Pokémon e de práticas meditativas orientais e indígenas.',
+    ],
+    marcas: 'Digimon e Pokémon são marcas dos seus donos. O Soulmon é independente e não tem ligação com elas.',
+    h3: 'Sobre o uso de IA',
+    ia: [
+      'Também sou pesquisador em arte, tecnologia e inovação, e o Soulmon é um espaço para explorar formas de usar IA a favor da saúde mental e do lazer. Ela está no núcleo do jogo: é o que permite que cada jogador tenha um personagem criado só para ele.',
+      'Esse personagem sai das suas respostas e dos seus dados de nascimento. Nome completo, data, hora e local de nascimento ficam no seu aparelho e não são enviados aos nossos servidores nem à IA. Na sua conta ficam salvos as respostas do questionário e o personagem criado.',
+      'O projeto tem mais de 6 anos de desenvolvimento. Como trabalho sozinho, a IA me permitiu acelerar e refinar o produto, e tive o cuidado de analisar o projeto inteiro para evitar AI slop.',
+      'Não sou a favor de a IA substituir o trabalho de artistas e de devs. Mesmo assim, usei IA massivamente para revisar o projeto e criar assets. Quando o Soulmon der retorno financeiro, quero montar uma equipe humana para levar o que já foi criado mais longe, de forma autêntica e com a qualidade que sonho.',
+    ],
+    priv: 'Política de privacidade do app',
+  },
+  en: {
+    h2: 'About me',
+    eu: [
+      "I'm a solo developer from Brazil, a psychologist focused on performance and also on ADHD, and I've been a designer for more than 12 years.",
+      'Soulmon started as a personal project. It helped me a lot, so over the years I kept expanding and refining the idea to help more people and bring this universe to life. It is inspired by Digimon, Pokémon, and Eastern and Indigenous meditative practices.',
+    ],
+    marcas: 'Digimon and Pokémon are trademarks of their owners. Soulmon is independent and not affiliated with them.',
+    h3: 'About the use of AI',
+    ia: [
+      "I'm also a researcher in art, technology and innovation, and Soulmon is a place to explore ways of using AI in favor of mental health and leisure. It sits at the core of the game: it is what lets every player have a character made just for them.",
+      'That character comes from your answers and your birth details. Your full name and your date, time and place of birth stay on your device and are not sent to our servers or to the AI. Your account keeps your questionnaire answers and the character that was created.',
+      'The project has more than 6 years of development behind it. Since I work alone, AI let me speed up and refine the product, and I took care to go through the whole project to avoid AI slop.',
+      "I'm not in favor of AI replacing the work of artists and developers. Still, I did use AI massively to review my project and create assets. Once Soulmon pays off financially, I want to build a human team to take what already exists further, authentically and with the quality I dream of.",
+    ],
+    priv: 'App privacy policy',
+  },
+}[lang];
+---
+<section class="calmo vd-sobre" id="sobre" aria-labelledby="sobre-h">
+  <div class="vd-sobre-caixa">
+    <h2 id="sobre-h">{x.h2}</h2>
+    {x.eu.map((p) => <p>{p}</p>)}
+    <p class="vd-sobre-nota">{x.marcas}</p>
+    <h3>{x.h3}</h3>
+    {x.ia.map((p) => <p>{p}</p>)}
+    <p><a href={TERMOS.replace('termos.html', 'privacidade.html')} rel="noopener">{x.priv}</a></p>
+  </div>
+</section>
