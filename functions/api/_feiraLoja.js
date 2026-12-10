@@ -146,14 +146,14 @@ export const FEIRA_LOJA_CATALOGO = Object.freeze([
  * `pool` escolhe de onde saem os itens do Mercado; `hex` = a prateleira e da Hexsmith (so Bits, sem ingredientes).
  */
 export const FEIRA_LOJA_VENDEDORES = Object.freeze([
-  { id: 'mercado', file: 'src/assets/avatares/ativo-mercado.webp', tipo: 'itens', peso: 18, ativo: true, hex: false, pool: i => i.origem === 'mercado' && i.tipo === 'chip' },
-  { id: 'colheita', file: 'src/assets/soulmon/npcs/npc-n-colheita.png', tipo: 'backgrounds', peso: 16, ativo: true, hex: false, pool: i => i.origem === 'mercado' && i.tipo === 'bg' },
-  { id: 'aranha', file: 'src/assets/avatares/extra-aranha-fiandeira-b.webp', tipo: 'decoracao', peso: 16, ativo: true, hex: false, pool: i => i.origem === 'mercado' && i.tipo === 'furniture' },
-  { id: 'hexsmith', file: 'src/assets/soulmon/npcs/npc-forja-hexsmith.png', tipo: 'hexsmith', peso: 6, ativo: true, hex: true, pool: () => false },
-  { id: 'morcego', file: 'src/assets/avatares/cavernas-morcego-sabio-eco.webp', tipo: 'materiais', peso: 12, ativo: true, hex: false, pool: i => i.tipo === 'material' },
-  { id: 'salamandra', file: 'src/assets/avatares/fogo-salamandra-cozinheira.webp', tipo: 'comidas', peso: 12, ativo: true, hex: false, pool: i => i.tipo === 'dish' },
-  { id: 'vitra', file: 'src/assets/dominios/industrial/npcs/npc-industrial-espirito-forno-vidraceiro.png', tipo: 'pocoes', peso: 12, ativo: true, hex: false, pool: i => i.tipo === 'potion' },
-  { id: 'serpente', file: 'src/assets/soulmon/npcs/npc-n-serpentePlumadaForma.png', tipo: 'honra', peso: 8, ativo: true, hex: false, pool: i => i.origem === 'honra' },
+  { id: 'mercado', file: 'src/assets/soulmon/npcs/npc-feira-mercado.png', tipo: 'itens', peso: 18, ativo: true, hex: false, pool: i => i.origem === 'mercado' && i.tipo === 'chip' },
+  { id: 'colheita', file: 'src/assets/soulmon/npcs/npc-feira-colheita.png', tipo: 'backgrounds', peso: 16, ativo: true, hex: false, pool: i => i.origem === 'mercado' && i.tipo === 'bg' },
+  { id: 'aranha', file: 'src/assets/soulmon/npcs/npc-feira-aranha.png', tipo: 'decoracao', peso: 16, ativo: true, hex: false, pool: i => i.origem === 'mercado' && i.tipo === 'furniture' },
+  { id: 'hexsmith', file: 'src/assets/soulmon/npcs/npc-feira-hexsmith.png', tipo: 'hexsmith', peso: 6, ativo: true, hex: true, pool: () => false },
+  { id: 'morcego', file: 'src/assets/soulmon/npcs/npc-feira-morcego.png', tipo: 'materiais', peso: 12, ativo: true, hex: false, pool: i => i.tipo === 'material' },
+  { id: 'salamandra', file: 'src/assets/soulmon/npcs/npc-feira-salamandra.png', tipo: 'comidas', peso: 12, ativo: true, hex: false, pool: i => i.tipo === 'dish' },
+  { id: 'vitra', file: 'src/assets/soulmon/npcs/npc-feira-vitra.png', tipo: 'pocoes', peso: 12, ativo: true, hex: false, pool: i => i.tipo === 'potion' },
+  { id: 'serpente', file: 'src/assets/soulmon/npcs/npc-feira-serpente.png', tipo: 'honra', peso: 8, ativo: true, hex: false, pool: i => i.origem === 'honra' },
   // Fica FORA (peso 0): a saida especial (saida com recompensa melhor) pede um sistema novo de oferta sobre o sistema de viagens (nao ha multiplicador de recompensa).
   { id: 'sacerdotisa', file: 'src/assets/soulmon/npcs/npc-f-sacerdotisa.png', tipo: 'saida-especial', peso: 0, ativo: false, hex: false, pool: () => false },
 ]);
@@ -181,7 +181,7 @@ export const FEIRA_LOJA_HONRA = Object.freeze([
   ['furniture-podium', 'furniture', 55, 'any'], ['bg-arena-spotlight', 'bg', 70, ''],
 ]);
 
-const CATALOGO = [
+export const FEIRA_LOJA_PRATELEIRA = [
   ...FEIRA_LOJA_CATALOGO.map(([id, tipo, preco, fits]) => ({ id, tipo, preco, fits, origem: 'mercado' })),
   ...FEIRA_LOJA_HONRA.map(([id, tipo, honra, fits]) => ({ id, tipo, preco: Number(honra) * HONRA_EM_BITS, fits, origem: 'honra' })),
   ...FEIRA_LOJA_MATERIAIS.map(m => ({ id: `material:${m}`, tipo: 'material', preco: PRECO_MATERIAL, fits: '', origem: 'bits' })),
@@ -236,7 +236,7 @@ export function sortearFeiraLoja(save, hoje, possuidos = new Set(), bonusPct = 0
   const quer = ITENS_MIN + (hash32(`feiraLoja:${semente}:n`) % (ITENS_MAX - ITENS_MIN + 1));
   const escolhidos = vendedor.hex
     ? ordenar(candidatosHex().filter(livres), semente, 'hex').slice(0, quer)
-    : ordenar(CATALOGO.filter(vendedor.pool).filter(livres), semente, 'item').slice(0, quer);
+    : ordenar(FEIRA_LOJA_PRATELEIRA.filter(vendedor.pool).filter(livres), semente, 'item').slice(0, quer);
   if (escolhidos.length === 0) return null;
   const items = escolhidos.map(i => {
     const pct = descontoDoItem(semente, i.id);
