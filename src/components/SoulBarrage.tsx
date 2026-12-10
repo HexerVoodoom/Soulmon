@@ -354,15 +354,18 @@ export function SoulBarrage({ evolutionStage, demoCharacterId, petElement, playe
             onPointerUp={e => e.stopPropagation()}
             onClick={e => { if (e.detail === 0) fireSpecial(); /* teclado */ }}
             aria-label={ready ? tx('Especial pronto', 'Special ready') : `${tx('Especial carregando', 'Special charging')} ${charge}%`}
-            style={{ ...sm2Button('primary'), position: 'absolute', right: 10, bottom: 10, minWidth: 96, minHeight: 48, touchAction: 'none', overflow: 'hidden', cursor: ready ? 'pointer' : 'default',
-              background: `linear-gradient(to right, color-mix(in srgb, var(--sm2-accent, #3fd0c9) ${ready ? 100 : 45}%, var(--sm2-viewport-bg)) ${charge}%, color-mix(in srgb, var(--sm2-viewport-bg) 80%, transparent) ${charge}%)${BARRAGE_ART.specialBar ? `, url(${BARRAGE_ART.specialBar}) center/100% 100% no-repeat` : ''}`,
-              border: ready ? '2px solid var(--sm2-viewport-ink)' : '1px solid var(--sm2-viewport-ring)', boxShadow: ready ? '0 0 12px var(--sm2-accent, #3fd0c9)' : 'none',
-              color: ready ? 'var(--sm2-viewport-bg)' : 'var(--sm2-viewport-ink)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', lineHeight: 1.1 }}
+            // sem `sm2Button`: a arte da skin cobria o enchimento.
+            style={{ position: 'absolute', right: 10, bottom: 10, minWidth: 104, minHeight: 52, padding: '4px 10px', touchAction: 'none', overflow: 'hidden', cursor: ready ? 'pointer' : 'default',
+              fontFamily: 'inherit', fontWeight: 700, borderRadius: 'var(--sm2-radius-sm)', backgroundColor: 'var(--sm2-viewport-bg)', color: 'var(--sm2-viewport-ink)',
+              border: ready ? '2px solid var(--sm2-viewport-ink)' : '2px solid var(--sm2-viewport-ring)', boxShadow: ready ? '0 0 14px var(--sm2-accent, #3fd0c9)' : 'none',
+              display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', lineHeight: 1.1 }}
           >
-            <span>{tx('Especial', 'Special')}</span>
+            <span aria-hidden="true" data-barrage-fill style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: `${charge}%`, background: 'var(--sm2-accent, #3fd0c9)', opacity: ready ? 0.6 : 0.4 }} />
+            {BARRAGE_ART.specialBar && <img src={BARRAGE_ART.specialBar} alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }} />}
+            <span style={{ position: 'relative' }}>{tx('Especial', 'Special')}</span>
             {ready
-              ? <span data-barrage-doubletap style={{ fontSize: 'var(--sm2-text-xs, 11px)' }}>{tx('Toque duplo', 'Double tap')}</span>
-              : <span className="sm2-num" style={{ fontSize: 'var(--sm2-text-xs, 11px)' }}>{charge}%</span>}
+              ? <span data-barrage-doubletap style={{ position: 'relative', fontSize: 'var(--sm2-text-xs, 11px)' }}>{tx('Toque duplo', 'Double tap')}</span>
+              : <span className="sm2-num" style={{ position: 'relative', fontSize: 'var(--sm2-text-xs, 11px)' }}>{charge}%</span>}
           </button>
         )}
       </div>
