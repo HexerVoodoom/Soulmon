@@ -36,7 +36,7 @@ import itemGlitchtama from '../assets/soulmon/items/item-glitchtama.png';
 import itemGlitchtamaGolden from '../assets/soulmon/items/item-glitchtama-golden.png';
 import bossShard from '../assets/soulmon/items/boss-shard.png';
 import { FOOD_BY_CATEGORY } from '../constants/labels';
-import { DISHES } from './restaurantMenu';
+import { ALL_DISHES } from './restaurantMenu';
 import { dishKey } from './dishItems';
 import { dishArt } from './dishArt';
 import { premiumKey } from './premiumFood';
@@ -103,7 +103,7 @@ for (const id of POTION_ELEMENT_IDS) {
 }
 
 // Prato do Restaurante (16/11/2026): a arte pixel do prato (`dishArt`); prato sem PNG ainda fica sem arte (a Mochila mostra só o nome).
-for (const d of DISHES) {
+for (const d of ALL_DISHES) {
   const art = dishArt(d.id);
   if (art) ITEM_ART[dishKey(d.id)] = art;
 }

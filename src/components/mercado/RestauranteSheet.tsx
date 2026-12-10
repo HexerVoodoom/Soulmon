@@ -23,6 +23,7 @@ import { RESTAURANT_CHEF_ART } from '../../assets/soulmon/npcs';
 import { CHEF_VOICE, COMBAT_NOTE, effectText, refusalText } from '../../utils/restaurantCopy';
 import { PratoFeito } from '../PratoFeito';
 import { dishKey } from '../../utils/dishItems';
+import { MarkIcon } from '../dayMarks/markArt';
 import type { Language } from '../../utils/i18n';
 import { tx } from '../../utils/i18n';
 
@@ -73,8 +74,8 @@ export function RestauranteSheet({ language }: { language: Language }) {
         flash={flash}
         language={language}
         idle={isPt
-          ? `Todo prato vai para Arquivos; ao usar, enche a fome inteira e dá um reforço. Um reforço por vez; até ${DISHES_PER_DAY} pratos por dia. ${COMBAT_NOTE.pt}`
-          : `Every dish goes to Files; when used it fills hunger all the way and gives a boost. One boost at a time; up to ${DISHES_PER_DAY} dishes a day. ${COMBAT_NOTE.en}`}
+          ? `Todo prato vai para Arquivos; ao usar, enche a fome inteira e dá um reforço. Um reforço de 24 h por vez (os do sapo e do grilo correm à parte); até ${DISHES_PER_DAY} pratos por dia. ${COMBAT_NOTE.pt}`
+          : `Every dish goes to Files; when used it fills hunger all the way and gives a boost. One 24h boost at a time (frog and cricket ones run alongside); up to ${DISHES_PER_DAY} dishes a day. ${COMBAT_NOTE.en}`}
       />
       {chefs.length > 1 && (
         <div data-restaurante-chefs role="group" aria-label={tx('Chefs de domingo', 'Sunday chefs')} style={{ display: 'flex', gap: 8 }}>
@@ -133,6 +134,12 @@ export function RestauranteSheet({ language }: { language: Language }) {
                       </span>
                     );
                   })}
+                  {d.marks && (
+                    <span data-dish-mark={d.marks.kind} style={{ display: 'inline-flex', alignItems: 'center', gap: 4, opacity: (gameState.markKitchen?.[d.marks.kind] ?? 0) >= d.marks.qty ? 1 : 0.55 }}>
+                      <MarkIcon kind={d.marks.kind} size={ING} />
+                      {d.marks.kind === 'frog' ? tx('Sapos', 'Frogs') : tx('Grilos', 'Crickets')} <span className="sm2-num">{gameState.markKitchen?.[d.marks.kind] ?? 0}/{d.marks.qty}</span>
+                    </span>
+                  )}
                   <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, opacity: has >= d.extra.qty ? 1 : 0.55 }}>
                     {extraIcon(d)}
                     {extraName(d)} <span className="sm2-num">{has}/{d.extra.qty}</span>

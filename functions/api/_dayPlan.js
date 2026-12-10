@@ -15,5 +15,8 @@ export function sanitizeDayPlan(raw) {
   const offered = cleanIds(r.offered);
   const picked = cleanIds(r.picked).filter((id) => offered.includes(id));
   const ok = (v) => typeof v === 'string' && ID_RE.test(v) && picked.includes(v);
-  return { day: r.day, offered, picked, confirmed: r.confirmed === true, ...(ok(r.frogId) ? { frogId: r.frogId } : {}), ...(ok(r.cricketId) ? { cricketId: r.cricketId } : {}) };
+  // D-115: 1 sapo OU até 3 grilos; `cricketId` (formato antigo) é lido como lista de 1.
+  const crickets = [...new Set((Array.isArray(r.cricketIds) ? r.cricketIds : [r.cricketId]).filter(ok))].slice(0, 3);
+  const marks = ok(r.frogId) ? { frogId: r.frogId } : crickets.length ? { cricketIds: crickets } : {};
+  return { day: r.day, offered, picked, confirmed: r.confirmed === true, ...marks };
 }

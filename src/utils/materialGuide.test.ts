@@ -45,8 +45,8 @@ describe('guia dos materiais: onde conseguir e para que serve (derivado do códi
     const semUso = MATERIAL_IDS.filter(id => usesOfMaterial(id, true).length === 0).sort();
     expect(semUso).toEqual(['cipher', 'essence', 'ink', 'keepsake', 'page', 'prism']);
   });
-  it('os 2 recursos extras (sem Essências: ficam só no Arquivo) têm fonte e uso reais', () => {
-    expect(EXTRA_MATERIALS.map(x => x.id)).toEqual(['soulsmith-fragment', 'boss-shard']);
+  it('os 4 recursos extras (sem Essências: ficam só no Arquivo) têm fonte e uso reais', () => {
+    expect(EXTRA_MATERIALS.map(x => x.id)).toEqual(['soulsmith-fragment', 'boss-shard', 'mark-frog', 'mark-cricket']);
     const frag = guideOfExtra('soulsmith-fragment', true);
     expect(frag.sources).toMatch(/Fenda/);
     expect(frag.uses).toEqual(['Soulsmith']);

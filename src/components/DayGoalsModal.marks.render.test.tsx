@@ -50,8 +50,8 @@ describe('bandeja', () => {
     expect(onConfirm.mock.calls[0][2]).toEqual({ frogId: 't1' });
   });
 
-  it('mover: aplicar em outro item troca; tocar no ícone remove; o grilo vale em hábito', () => {
-    const onConfirm = mount({ fuse: fuse({ taskIds: new Set(['t1']) }) });
+  it('sapo OU grilos: marcar grilo tira o sapo; tocar no ícone remove', () => {
+    const onConfirm = mount();
     marcar('Pagar conta'); marcar('Beber água');
     fireEvent.click(sq('frog'));
     fireEvent.click(screen.getByRole('button', { name: 'Marcar como sapo: Pagar conta' }));
@@ -60,9 +60,13 @@ describe('bandeja', () => {
     expect(document.querySelectorAll('[data-mark-on="frog"]')).toHaveLength(1);
     fireEvent.click(sq('cricket'));
     fireEvent.click(screen.getByRole('button', { name: 'Marcar como grilo: Beber água' }));
-    fireEvent.click(document.querySelector('[data-mark-on="frog"]')!);
+    expect(document.querySelector('[data-mark-on="frog"]')).toBeNull();
+    fireEvent.click(sq('cricket'));
+    fireEvent.click(screen.getByRole('button', { name: 'Marcar como grilo: Pagar conta' }));
+    expect(screen.getByText('2/3')).toBeTruthy();
+    fireEvent.click(document.querySelector('[data-day-goal="h1"] [data-mark-on="cricket"]')!);
     ok();
-    expect(onConfirm.mock.calls[0][2]).toEqual({ cricketId: 'h1' });
+    expect(onConfirm.mock.calls[0][2]).toEqual({ cricketIds: ['t1'] });
   });
 
   it('desmarcar o item tira o ícone dele', () => {

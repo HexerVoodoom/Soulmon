@@ -1950,3 +1950,6 @@ Espelho de `src/utils/fundador.ts` (paridade em `fundador.parity.test.js`): `fun
 - `FUNDADOR_DIAS_MAX` (const) — 100000: teto de `fundadorDias`.
 - `enforceFundador` (function) — aplica ao state a regra monotônica contra o gravado: prêmios em união, dias nunca diminuem, último dia nunca recua; sem campo em nenhum lado devolve o save intacto.
 - `grantFundadorOnServer` (function) — concedente de dev (só o dono, `save.js` › `fundadorGrant`): dá os 4 prêmios e a posse; idempotente (`already`).
+
+### `functions/api/_markKitchen.js` (10/12/2026, D-115)
+**Dono de:** o espelho do sanitizador de `markKitchen`, chamado por `save.js`. **Régua:** `functions/api/markKitchen.parity.test.js`.

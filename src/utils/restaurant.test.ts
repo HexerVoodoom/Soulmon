@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
-  DISHES, DISHES_PER_DAY, MEAL_BUFF_VALUE_CAP, applyCook, chefsOn, cookRefusal, menuOn, isCombatEffect, mealAttrBonus, sanitizeRestaurant,
+  ALL_DISHES, DISHES, DISHES_PER_DAY, MEAL_BUFF_VALUE_CAP, applyCook, chefsOn, cookRefusal, menuOn, isCombatEffect, mealAttrBonus, sanitizeRestaurant,
   type CookState,
 } from './restaurant';
 import { HUNGER_MAX, hungerAt, regenPoints, settleEnergy, UNIT_POINTS, energyStatus } from './hunger';
@@ -29,7 +29,7 @@ describe('Restaurante — cardápio', () => {
   it('seg/qua/sex Snapjaw, ter/qui/sáb Caldo, domingo os dois com o cardápio inteiro', () => {
     expect([1, 3, 5].map(chefsOn)).toEqual([['snapjaw'], ['snapjaw'], ['snapjaw']]);
     expect([2, 4, 6].map(chefsOn)).toEqual([['caldo'], ['caldo'], ['caldo']]);
-    expect(menuOn(0)).toHaveLength(DISHES.length);
+    expect(menuOn(0)).toHaveLength(ALL_DISHES.length);
     expect(menuOn(1).every(d => d.chef === 'snapjaw')).toBe(true);
   });
   it('todo prato usa 2+ comidas e um extra; combate só com material (nada que se compre com Crédito)', () => {

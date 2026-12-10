@@ -1,5 +1,8 @@
 ﻿# Assets a gerar — lista completa, por família, com uso, formato e prompt
 
+## ENTREGUE — pratos do sapo e do grilo (10/12/2026, D-115)
+`pratos/prato-sapo-assado.png` e `pratos/prato-espetinho-de-grilo.png` instalados (128×128, alfa; fonte em `E:/Soulmon-assets/pratos/`). Ingredientes: ícones `day-marks/sapo.png` e `grilo.png`.
+
 ## ESTADO 24/11/2026 — feito x falta (REGISTRO §524, §525, §528, §531)
 **Instalado (mergeado):** borda A do popup cristal e quinas geradas pelo dono (`popup-cristal-1024`, #1201 e #1208); fundo B do Fundador (#1207) e chama centrada (#1195); moldura do dono nos modais de NPC e prédio (`ui/moldura/npc-*.webp`, #1209); backgrounds, cenários de combate e cenários de caminho dos 4 elementos e botões `sm2` 9+12 peças (#1188). Os 7 ícones de criatividade e as cenas do Focus estão no #1215 (ABERTO em 24/11; só contam como instalados depois do merge).
 **Falta:** (1) topo sem placa para as folhas de baixo (`AreaSheet`/`SheetFrame`), que seguem com a placa desenhada na arte; (2) cenas do Focus refeitas em vista de cima (top-down) com mais tecnologia Soulmon (6 cenas); (3) FX de combate dos 4 elementos: o dono achou pixelado, a P6 confere peça a peça contra os do jogo e regenera só o pior; (4) ícones de hábitos (35 só emoji). Não confundir: os 12 sprites de Soulmon estão aprovados (#1158).

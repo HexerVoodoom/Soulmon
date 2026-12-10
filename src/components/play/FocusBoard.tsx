@@ -218,8 +218,8 @@ export function FocusBoard({ language, todayKey, saveId, tasks = [], petSprite, 
 
   /** Regra da chave (D-84, dono): ao chegar ao card, o item que já leva o sapo/grilo de hoje vem escolhido. */
   const withDayMark = (k: JourneyKeyId, d: SessionDraft): SessionDraft => {
-    const id = k === 'brejo' ? marks.frogId : k === 'relampago' ? marks.cricketId : undefined;
-    const found = id && tasks.find(t => !t.completed && (t.id === id || t.id === HABIT_PREFIX + id));
+    const ids = k === 'brejo' ? [marks.frogId] : k === 'relampago' ? (marks.cricketIds ?? []) : [];
+    const found = tasks.find(t => !t.completed && ids.some(id => id && (t.id === id || t.id === HABIT_PREFIX + id)));
     if (!found) return d;
     return k === 'brejo' ? { ...d, frog: found.id } : { ...d, twoMin: [found.id] }; // marcador de hoje ganha do rascunho antigo
   };

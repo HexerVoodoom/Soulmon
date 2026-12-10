@@ -27,10 +27,11 @@ import { bumpDailyIn } from './dailyMissions';
 import { countWeeklyMission } from './dungeonRewards';
 import type { WeeklyMissionProgress } from './weeklyMissions';
 import type { RestaurantState } from './restaurantState';
+import type { MarkKitchen } from './markKitchen';
 
-import { DISHES, dishById, type ChefId, type Dish, type DishExtra } from './restaurantMenu';
+import { ALL_DISHES, dishById, type ChefId, type Dish, type DishExtra } from './restaurantMenu';
 import { dishKey } from './dishItems';
-export { DISHES, dishById, isCombatEffect, ENERGY_DISH_PRICE_MULT, type ChefId, type Dish, type DishEffect, type DishExtra } from './restaurantMenu';
+export { DISHES, MARK_DISHES, ALL_DISHES, dishById, isCombatEffect, ENERGY_DISH_PRICE_MULT, type ChefId, type Dish, type DishEffect, type DishExtra } from './restaurantMenu';
 export { MEAL_BUFF_HOURS, MEAL_BUFF_VALUE_CAP, activeMealBuff, mealAttrBonus, sanitizeRestaurant, type MealBuff, type MealBuffKind, type RestaurantState } from './restaurantState';
 
 // ── constantes (defaults propostos; o dono decide) ──────────────────────────────────────────────────────────────────────
@@ -53,7 +54,7 @@ export function chefsOn(weekday: number): ChefId[] {
 
 export const menuOn = (weekday: number): Dish[] => {
   const chefs = chefsOn(weekday);
-  return DISHES.filter(d => chefs.includes(d.chef));
+  return ALL_DISHES.filter(d => chefs.includes(d.chef));
 };
 
 // ── o estado no save ──────────────────────────────────────────────────────────────────────────────────────────────────
@@ -73,6 +74,7 @@ export interface CookState extends HungerState {
   essenceSpent?: Record<string, number>;
   buildingQuests?: BuildingQuestState;
   restaurant?: RestaurantState;
+  markKitchen?: MarkKitchen;
   playerDayTz?: PlayerDayAnchor;
   /** Missão semanal "cook-dish" (15/11/2026): conta 1 por prato COZINHADO (não a Feira). */
   weeklyMissions?: WeeklyMissionProgress;
@@ -91,6 +93,7 @@ export function cookRefusal(s: CookState, dishId: string, now: number): CookRefu
   if (dishesToday(s, now) >= DISHES_PER_DAY) return 'daily-cap';
   for (const [emoji, n] of Object.entries(d.foods)) if ((s.foodInventory?.[emoji] ?? 0) < n) return 'no-food';
   if (extraOwned(s, d.extra) < d.extra.qty) return 'no-extra';
+  if (d.marks && (s.markKitchen?.[d.marks.kind] ?? 0) < d.marks.qty) return 'no-extra';
   if ((s.gamePoints ?? 0) < d.bits) return 'no-bits';
   return undefined;
 }
@@ -110,6 +113,7 @@ export function applyCook<T extends CookState>(prev: T, dishId: string, now: num
     if (left > 0) foodInventory[emoji] = left; else delete foodInventory[emoji];
   }
   let s: T = { ...prev, foodInventory };
+  if (d.marks) s = { ...s, markKitchen: { ...s.markKitchen!, [d.marks.kind]: s.markKitchen![d.marks.kind] - d.marks.qty } };
   // extra
   if (d.extra.type === 'essence') {
     const next = spendEssences(s, [{ id: d.extra.id, qty: d.extra.qty }]);

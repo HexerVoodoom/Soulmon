@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import type { Language } from '../utils/i18n';
 import { dayPlanFocusIds, type DayMarks, type DayPlanCandidate, type DayPlanFocusSource } from '../utils/dayPlan';
-import { MARK_KINDS, markId, withMark, type MarkKind } from '../utils/dayMarks';
+import { addMark, hasMark, markIds, MARK_KINDS, removeMark, type MarkKind } from '../utils/dayMarks';
 import { DayMarksTray, DragGhost, useMarkDrag } from './dayMarks/DayMarksTray';
 import { markText, MarkIcon } from './dayMarks/markArt';
 import { GestureCoach } from './GestureCoach';
@@ -77,18 +77,22 @@ export function DayGoalsModal({ candidates, language, initiallyPicked = [], init
   const markable = (c: DayPlanCandidate) => picked.has(c.id) && eligible(c);
   const firstEligible = candidates.find(eligible);
   /** Desmarcar o item tira o ícone dele. */
-  const liveMarks = MARK_KINDS.reduce<DayMarks>((m, k) => { const id = markId(marks, k); return id && candidates.some(c => c.id === id && markable(c)) ? withMark(m, k, id) : m; }, {});
+  const liveMarks = MARK_KINDS.reduce<DayMarks>((m, k) => markIds(marks, k).reduce((acc, id) => (candidates.some(c => c.id === id && markable(c)) ? addMark(acc, k, id) : acc), m), {});
   // o texto do tutorial diz "tarefa": aponta uma tarefa antes de um hábito (revisão de design D-40)
   const coachTarget = candidates.find(c => markable(c) && c.kind === 'task') ?? candidates.find(markable) ?? candidates.find(c => c.kind === 'task' && eligible(c)) ?? firstEligible;
   const coachActive = withMarks && !!fuse?.coach && !fuse.coach.seen && !coachOver && !!firstEligible;
   const endCoach = () => { if (!coachActive) return; setCoachOver(true); fuse?.coach?.onSeen(); };
+  /** Linha de onde o ícone está sendo arrastado (mover um grilo tira o da origem); `null` = veio da bandeja. */
+  const movingFrom = useRef<string | null>(null);
   const place = (k: MarkKind, id: string | null) => {
     setHeld(null);
-    if (id === null) return setMarks(m => withMark(m, k, undefined));
+    const from = movingFrom.current;
+    movingFrom.current = null;
+    if (id === null) return from ? setMarks(m => removeMark(m, k, from)) : undefined;
     const c = candidates.find(x => x.id === id);
     if (!c || !markable(c)) return;
     endCoach(); // só um soltar VÁLIDO encerra o tutorial
-    setMarks(m => withMark(m, k, id));
+    setMarks(m => addMark(from ? removeMark(m, k, from) : m, k, id));
   };
   const { drag, begin, suppressClick } = useMarkDrag(place, coachActive);
   const confirm = async () => {
@@ -116,10 +120,10 @@ export function DayGoalsModal({ candidates, language, initiallyPicked = [], init
         </CheckRow>
         </div>
         {withMarks && MARK_KINDS.map(k => {
-          if (markId(liveMarks, k) === c.id) {
+          if (hasMark(liveMarks, k, c.id)) {
             return (
-              <button key={k} type="button" data-mark-on={k} aria-label={`${markText(k, 'aria')}. ${tx('Tocar remove', 'Tap to remove')}`} onPointerDown={e => begin(k, e)}
-                onClick={() => { if (!suppressClick.current) place(k, null); }} style={{ background: 'none', border: 0, padding: 0, minWidth: 44, minHeight: 44, display: 'grid', placeItems: 'center', touchAction: 'none' }}>
+              <button key={k} type="button" data-mark-on={k} aria-label={`${markText(k, 'aria')}. ${tx('Tocar remove', 'Tap to remove')}`} onPointerDown={e => { movingFrom.current = c.id; begin(k, e); }}
+                onClick={() => { if (!suppressClick.current) { movingFrom.current = c.id; place(k, null); } }} style={{ background: 'none', border: 0, padding: 0, minWidth: 44, minHeight: 44, display: 'grid', placeItems: 'center', touchAction: 'none' }}>
                 <MarkIcon kind={k} size={40} />
               </button>
             );
@@ -147,15 +151,18 @@ export function DayGoalsModal({ candidates, language, initiallyPicked = [], init
       title={adding ? tx('Comprometer-me com uma tarefa', 'Commit to a task') : fuse ? tx('Meu compromisso de hoje', 'My commitment today') : tx('Metas de hoje', "Today's goals")}
       onClose={onClose}
       dismissOnBackdrop={false}
-      fixedTop={withMarks && !!firstEligible ? (
-        <DayMarksTray ref={frogRef} marks={liveMarks} held={held} suppressClick={suppressClick}
-          onHold={k => { setHeld(h => (h === k ? null : k)); }} onPointerDown={begin} />
-      ) : undefined}
       placement="center"
       language={language}
       maxWidth={420}
       footer={(
         <>
+          {/* D-115: a escolha de sapo OU grilos fica num quadro próprio ABAIXO da lista, fixo (não rola com ela). */}
+          {withMarks && !!firstEligible && (
+            <div className="sm2-conta-card" style={{ padding: 10, marginBottom: 8 }}>
+              <DayMarksTray ref={frogRef} marks={liveMarks} held={held} suppressClick={suppressClick}
+                onHold={k => { setHeld(h => (h === k ? null : k)); }} onPointerDown={(k, e) => { movingFrom.current = null; begin(k, e); }} />
+            </div>
+          )}
           <button type="button" data-day-goals-confirm onClick={confirm} style={{ ...sm2Button('primary'), width: '100%' }}>
             {tx('Confirmar', 'Confirm')}
           </button>
@@ -164,6 +171,8 @@ export function DayGoalsModal({ candidates, language, initiallyPicked = [], init
               {tx('Hoje não, obrigado', 'Not today, thanks')}
             </button>
           )}
+          {/* depois do quadro na árvore: o coach mede o `frogRef` num layout effect, que precisa do ref já preso. */}
+          {coachActive && <GestureCoach key={coachTarget?.id} from={frogRef} to={firstRowRef} gesture="drag" onDone={endCoach} text={tx('Arraste o sapo para a tarefa mais difícil do dia', "Drag the frog onto today's hardest task")} />}
         </>
       )}
     >
@@ -205,7 +214,6 @@ export function DayGoalsModal({ candidates, language, initiallyPicked = [], init
         {isPt ? `${count} marcadas` : `${count} checked`}
       </p>
       <DragGhost drag={drag} />
-      {coachActive && <GestureCoach key={coachTarget?.id} from={frogRef} to={firstRowRef} gesture="drag" onDone={endCoach} text={tx('Arraste o sapo para a tarefa mais difícil do dia', "Drag the frog onto today's hardest task")} />}
     </ModalSheet>
   );
 }

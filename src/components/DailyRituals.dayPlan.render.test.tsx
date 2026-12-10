@@ -82,7 +82,7 @@ describe('1ª abertura do dia', () => {
 describe('Sapo e grilo na linha do Hoje', () => {
   it('mostra o ícone certo na tarefa e no hábito, com nome acessível; sem marcador, nada', () => {
     const view = dayPlanView({ day: ISO, offered: ['a1', 't1'], picked: ['a1', 't1'], confirmed: true }, ISO, true);
-    mount({ view, invite: false, marks: { frogId: 't1', cricketId: 'a1' } });
+    mount({ view, invite: false, marks: { frogId: 't1', cricketIds: ['a1'] } });
     const sapo = document.querySelector('[data-ritual-mark="frog"]') as HTMLElement;
     const grilo = document.querySelector('[data-ritual-mark="cricket"]') as HTMLElement;
     expect(sapo.getAttribute('aria-label')).toBe('Sapo: a mais difícil, faça primeiro');
@@ -99,16 +99,16 @@ describe('Sapo e grilo na linha do Hoje', () => {
   it('D-98: concluída troca o ícone do sapo/grilo pelo de depois', () => {
     const view = dayPlanView({ day: ISO, offered: ['a1', 't1'], picked: ['a1', 't1'], confirmed: true }, ISO, true);
     const src = (k: string) => (document.querySelector(`[data-ritual-mark="${k}"] [data-mark-icon]`) as HTMLImageElement);
-    mount({ view, invite: false, marks: { frogId: 't1', cricketId: 'a1' } });
+    mount({ view, invite: false, marks: { frogId: 't1', cricketIds: ['a1'] } });
     const antes = src('frog').getAttribute('src');
     expect(src('frog').hasAttribute('data-mark-done')).toBe(false);
     cleanup();
-    mount({ view, invite: false, marks: { frogId: 't1', cricketId: 'a1' } }, { tasks: [{ ...conta, completed: true }] });
+    mount({ view, invite: false, marks: { frogId: 't1', cricketIds: ['a1'] } }, { tasks: [{ ...conta, completed: true }] });
     expect(src('frog').hasAttribute('data-mark-done')).toBe(true);
     expect(src('frog').getAttribute('src')).not.toBe(antes);
     cleanup();
     const feita = { ...agua, completedToday: true, lastCompletedDate: TERCA.toDateString() } as unknown as Activity;
-    mount({ view, invite: false, marks: { frogId: 't1', cricketId: 'a1' } }, { activities: [feita, alongar] });
+    mount({ view, invite: false, marks: { frogId: 't1', cricketIds: ['a1'] } }, { activities: [feita, alongar] });
     expect(src('cricket').hasAttribute('data-mark-done')).toBe(true);
   });
 });
