@@ -4,7 +4,7 @@ import { describe, it, expect, afterEach } from 'vitest';
 import { cleanup } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
 import { renderWithCss } from '../../test/renderEnv';
-import { RitualRow } from '../../components/pixel/RitualPanel';
+import { RitualRow } from './RitualPanel';
 
 afterEach(() => { cleanup(); document.documentElement.removeAttribute('data-home-skin'); });
 
