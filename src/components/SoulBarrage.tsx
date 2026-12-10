@@ -361,8 +361,8 @@ export function SoulBarrage({ evolutionStage, demoCharacterId, petElement, playe
               display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', lineHeight: 1.1 }}
           >
             <img src={BARRAGE_ART.vazio} alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }} />
-            {/* o miolo da arte vai de 20% a 80% da altura: a carga enche só ele */}
-            <img src={BARRAGE_ART.pronto} alt="" data-barrage-fill style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', clipPath: ready ? 'none' : `inset(${80 - charge * 0.6}% 8% 20% 22%)` }} />
+            {/* o miolo da arte vai de 22% a 92% da largura e de 20% a 80% da altura: a carga enche só ele, da esquerda para a direita */}
+            <img src={BARRAGE_ART.pronto} alt="" data-barrage-fill style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', clipPath: ready ? 'none' : `inset(20% ${78 - charge * 0.7}% 20% 22%)` }} />
             <span style={{ position: 'relative' }}>{tx('Especial', 'Special')}</span>
             {ready
               ? <span data-barrage-doubletap style={{ position: 'relative', fontSize: 'var(--sm2-text-xs, 11px)' }}>{tx('Toque duplo', 'Double tap')}</span>
