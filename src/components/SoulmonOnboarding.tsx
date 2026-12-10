@@ -585,6 +585,8 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
     // do onboarding vazio, sem título, sem botão e sem saída — o mesmo dano
     // que o comentário do piso `1` em `back()` descreve. Segue para a 1ª
     // pergunta do ritual, que é para onde ele iria de qualquer jeito.
+    // Rascunho anterior ao D-119: o ritual retomado pulava o ponto de partida e a 1ª tarefa sumia sem a categoria.
+    if (gate && !gate.firstTaskCat && gate.firstTaskText !== '') return STARTER_STEP;
     return draft.step === FAVORITE_STEP ? QUIZ_START : draft.step;
   });
   /** Adendo 11 (21/09/2026): o servidor respondeu 410 `account-deleted` e
@@ -1041,7 +1043,8 @@ export function SoulmonOnboarding({ onComplete, mode = 'onboarding', onRevealed,
   // gravado é a própria escolha (a leitura demo é refeita num toque). Nas
   // telas de conta o passo gravado é o que já estava: remontar no portão não
   // pode apagar a posição que a retomada vai procurar.
-  const noPortao = !isUpgrade && flow !== 'oracle' && step !== AGE_BLOCK;
+  // O ponto de partida grava mesmo no ritual retomado: senão a categoria escolhida ali se perde no próximo reload.
+  const noPortao = !isUpgrade && (flow !== 'oracle' || step === STARTER_STEP) && step !== AGE_BLOCK;
   const passoGravado = PRE_ESCOLHA.includes(step)
     ? step
     : flow === 'demo' ? CHOICE_STEP : gate?.step;

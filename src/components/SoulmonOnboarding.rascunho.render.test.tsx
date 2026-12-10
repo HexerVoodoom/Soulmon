@@ -17,6 +17,7 @@ import { renderWithCss, installFakeStorage } from '../test/renderEnv';
 import { SoulmonOnboarding } from './SoulmonOnboarding';
 import { STORAGE_KEYS } from '../utils/storageKeys';
 import { writeOracleDraft, clearOracleDraft } from '../utils/oracleDraft';
+import { writeGateDraft } from '../utils/gateDraft';
 import { PREMADE_CHARACTERS } from '../utils/monetization';
 import { atravessarPerguntasIniciais } from '../test/metasOnboarding';
 import { abrirGuias } from '../test/ovoOnboarding';
@@ -77,5 +78,12 @@ describe('SoulmonOnboarding — rascunho do ritual (WP1.7)', () => {
     // 07/09/2026 — o primeiro passo passou a ser o portão de identidade; a
     // tela de intro deixou de existir e a marca virou o cabeçalho dele.
     expect(screen.getByText('Before we start')).toBeTruthy();
+  });
+  it('D-119: rascunho antigo (portão sem a categoria da 1ª tarefa) volta ao ponto de partida, e a tarefa não some', () => {
+    writeOracleDraft(rascunho);
+    writeGateDraft({ soulGoal: '', soulStruggle: '', consent: rascunho.consent, areas: ['sono'], struggles: [], strengths: [], step: 4 });
+    renderWithCss(<SoulmonOnboarding onComplete={async () => {}} />);
+    expect(document.getElementById('sm-first-task')).toBeTruthy();
+    expect(screen.getByRole('combobox')).toBeTruthy();
   });
 });
