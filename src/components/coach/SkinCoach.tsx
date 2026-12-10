@@ -12,7 +12,7 @@ const passos = (): ReadonlyArray<{ alvo?: string; fala: string }> => [
   { alvo: '[data-segment="tema-light"]', fala: tx('Primeiro o tema: toque em Claro.', 'First the theme: tap Light.') },
   { alvo: '[data-segment="ui-minimal"]', fala: tx('Agora toque em Minimalista para uma tela mais limpa.', 'Now tap Minimal for a cleaner screen.') },
   { alvo: '[data-edit-home-open]', fala: tx('Toque em Home para editar a sua Home.', 'Tap Home to edit your Home.') },
-  { alvo: '[data-edit-skin-option="rosa"]', fala: tx('Escolha a skin Algodão-doce.', 'Pick the Cotton candy skin.') },
+  { alvo: '[data-edit-skin-option="rosa"]', fala: tx('Toque na prévia rosa: é a skin Algodão-doce.', 'Tap the pink preview to pick the Cotton candy skin.') },
   { alvo: '[data-edit-home-save]', fala: tx('Toque em Salvar para equipar.', 'Tap Save to equip it.') },
   { fala: tx('Pronto! Tema e skin se trocam no perfil quando quiser.', 'Done! Change the theme and skin from your profile anytime.') },
 ];

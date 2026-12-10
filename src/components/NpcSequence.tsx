@@ -107,7 +107,7 @@ export function NpcSequence({ lines, language, onFinish, label, action, closeOnT
       className="sm2-sheet-fade"
       style={{
         position: 'fixed', inset: 0, zIndex: 200, overflow: 'hidden',
-        background: 'radial-gradient(120% 90% at 50% 38%, rgba(20,58,56,.96) 0%, rgba(4,16,18,.98) 70%)',
+        background: 'radial-gradient(120% 90% at 50% 38%, rgb(20,58,56) 0%, rgb(4,16,18) 70%)',
         userSelect: 'none', WebkitTapHighlightColor: 'transparent',
       }}
     >
@@ -191,7 +191,7 @@ export function NpcSequence({ lines, language, onFinish, label, action, closeOnT
           minWidth: 44, minHeight: 44, padding: '0 14px', boxSizing: 'border-box',
           display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
           background: 'none', border: 'none', cursor: 'pointer',
-          color: 'rgba(233,245,242,.72)', font: '500 13px/1 var(--sm2-font-text)', letterSpacing: '0.04em',
+          color: '#E9F5F2', font: '500 13px/1 var(--sm2-font-text)', letterSpacing: '0.04em',
         }}
       >
         {closeOnTap ? tx('Pular', 'Skip') : <span aria-hidden="true" style={{ fontSize: 'var(--sm2-text-lg)' }}>×</span>}
