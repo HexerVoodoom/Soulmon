@@ -7610,6 +7610,6 @@ Decisões do dono por modal sobre `docs/design/habitos/SPEC-v5.md`: (1) §5 Conf
 - **Combate:** não existe vantagem por tipo; a vantagem é por elemento (`arena.ts:60`, `arenaCounters.ts:40`, `match3Combat.ts:55`). Criar o triângulo no combate é regra de jogo, decisão do dono; por isso nenhuma frase de loading nova.
 
 ## §D55-POSSUIDO-FORA-DO-MERCADO — Equipar cenário e decoração é em Editar Home (09/12/2026, dono, backlog D-55)
-- **Decisão (modal):** o Mercado não mostra o que a pessoa já tem (saem "Já são seus", a seção do Bosque e as linhas "Equipar" da assinatura). Cenário e decoração se equipam e desequipam em Configurações › Perfil › Home (`EditHomeScreen`), ao lado de moldura e widget. Revoga o H7 e a parte "Already yours no topo" da §122 e do P3 7.2. A loja da Feira não mudou.
+- **Decisão (modal):** o Mercado não mostra o que a pessoa já tem (saem "Já são seus", a seção do Bosque e as linhas "Equipar" da assinatura). Cenário e decoração se equipam e desequipam em Configurações › Perfil › Home (`EditHomeScreen`), ao lado de moldura e widget. Revoga o H7 e a parte "Already yours no topo" da §122 e do P3 7.2. Vale também na loja da Feira (clã). Sem linha "Para equipar" nas lojas (dono, modal).
 - **Alternativa que perdeu:** manter a seção no Mercado como segundo lugar de equipar.
 - **O que falsifica:** jogador comprar e não achar onde equipar.

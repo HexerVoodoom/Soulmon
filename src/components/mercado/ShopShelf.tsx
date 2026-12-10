@@ -46,10 +46,7 @@ import { tx } from '../../utils/i18n';
  * ─── Estados por FORMA, nunca por alfa (D-L6…D-L9) ────────────────────────
  *   · travado    → borda tracejada `muted`, véu no vidro, tag "locked",
  *                  `aria-disabled`, fora do Tab;
- *   · equipado   → anel 2px `primary-ink` por FORA do vidro + tag
- *                  `check_circle` na coluna de texto;
- *   · comprado   → "Equip" outline dentro do card, na seção "Já são seus" do
- *                  topo (Feira) — no Mercado nem aparece (`hideOwned`, D-55);
+ *   · comprado   → não aparece (D-55);
  *   · sem saldo  → preço em tinta `muted`; no toque abre o "como conseguir"
  *                  (`HowToEarnSheet`, H8 de 01/10/2026). Nunca `danger`.
  *
@@ -230,7 +227,7 @@ export interface ShopActions {
  * recusa item de outra moeda (ele seria julgado contra o saldo errado).
  */
 export function ShopShelf({
-  language, items, currency, balance, ownership, actions, say, flash, emptyHint, hideDecorRule = false, hideOwned = false, discounts, atEnd,
+  language, items, currency, balance, ownership, actions, say, flash, emptyHint, hideDecorRule = false, discounts, atEnd,
 }: {
   language: Language;
   items: ShopItem[];
@@ -243,8 +240,6 @@ export function ShopShelf({
   emptyHint?: string;
   /** A lojinha de Decoração já desenha a regra no topo da folha. */
   hideDecorRule?: boolean;
-  /** D-55 (Mercado): o possuído não aparece; equipar é em Configurações › Home (`EditHomeScreen`). */
-  hideOwned?: boolean;
   /** P3 7.2: conjunto da assinatura, depois da lista à venda. */
   atEnd?: ReactNode;
   /** A FEIRA DE VERDADE (10/11/2026): preço cheio e % de desconto por id; os `items` já trazem o preço FINAL. Sem isto, nada muda. */
@@ -265,10 +260,7 @@ export function ShopShelf({
   const isOwned = (item: ShopItem) =>
     (item.kind === 'bg' && ownedBackgrounds.includes(item.id))
     || (item.kind === 'furniture' && ownedFurniture.includes(item.id));
-  // H7 (01/10/2026, navegação do dono): o que a pessoa JÁ TEM (comprado, ou
-  // ganho — o sofá da escada do Vínculo, a Concha da Feira) não aparece mais
-  // À VENDA. Continua alcançável para equipar, numa seção própria no topo.
-  const owned = shelf.filter(isOwned);
+  // D-55: o que a pessoa já tem não aparece (Mercado e Feira); equipar é em Configurações › Home (`EditHomeScreen`).
   const forSale = shelf.filter(i => !isOwned(i));
 
   const buy = (item: ShopItem) => {
@@ -304,14 +296,13 @@ export function ShopShelf({
     return `${isPt ? m.descPt : m.descEn}${prog}`;
   };
 
-  const art = (item: ShopItem, locked: boolean, selected: boolean) => {
-    const ring: CSSProperties = selected ? { boxShadow: '0 0 0 2px var(--sm2-primary-ink)' } : {};
+  const art = (item: ShopItem, locked: boolean) => {
     const veil = locked && <span aria-hidden="true" className="sm2-shop-veil" />;
     if (item.kind === 'bg') {
       const bg = PET_BACKGROUNDS[item.id];
       const src = BG_THUMBS[item.id] ?? bgImage(bg?.css);
       return (
-        <MiniGlass size={GLASS_ITEM} style={{ width: GLASS_BG_W, height: GLASS_BG_H, ...ring }}>
+        <MiniGlass size={GLASS_ITEM} style={{ width: GLASS_BG_W, height: GLASS_BG_H }}>
           {src
             ? <img src={src} alt="" width={GLASS_BG_W} height={GLASS_BG_H} className="sm2-shop-bg" />
             : <span aria-hidden="true" style={{ position: 'absolute', inset: 0, background: bg?.css }} />}
@@ -323,7 +314,7 @@ export function ShopShelf({
     // Peça de CHÃO fica a 1× (textura; o vidro recorta), o resto a 0,85× (era 0,5×: "minúsculas", dono 04/11/2026).
     const scale = item.slot === 'rug' ? 1 : 0.85;
     return (
-      <MiniGlass size={GLASS_ITEM} style={ring}>
+      <MiniGlass size={GLASS_ITEM}>
         {png
           ? (isReduceChipKey(item.icon)
             ? <span className="sm3-item-arte sm2-shop-reduce" data-reduce style={{ position: 'absolute', inset: 0, width: 'auto', height: 'auto' }}>
@@ -338,13 +329,6 @@ export function ShopShelf({
 
   const renderItem = (item: ShopItem) => {
     const unlocked = isShopItemUnlocked(item, missionProgress, false, missionClaimed);
-    const isEquippable = item.kind === 'bg' || item.kind === 'furniture';
-    const ownedList = item.kind === 'bg' ? ownedBackgrounds : item.kind === 'furniture' ? ownedFurniture : [];
-    const owned = isEquippable && ownedList.includes(item.id);
-    const equippedId = item.kind === 'bg' ? equippedBackground
-      : item.kind === 'furniture' && item.slot ? (equippedDecor[item.slot] ?? null)
-      : null;
-    const equipped = owned && equippedId === item.id;
     const stageBg = equippedBackground ? PET_BACKGROUNDS[equippedBackground] : null;
     // D2 (02/10/2026): o MOTIVO de a peça não aparecer no cenário atual, na linha do item.
     const blocked = item.kind === 'furniture' ? decorBlockReason(item, stageBg) : null;
@@ -355,10 +339,6 @@ export function ShopShelf({
 
     // I5 (02/10/2026): o toque abre a FOLHA DO ITEM; comprar/equipar vivem nela.
     const action = unlocked ? () => setPicked(item) : undefined;
-
-    const status = owned
-      ? (equipped ? (tx('Equipado', 'Equipped')) : (tx('Equipar', 'Equip')))
-      : null;
 
     const sub = !unlocked ? lockLine(item)
       : (isPt ? item.descPt : item.descEn);
@@ -373,7 +353,7 @@ export function ShopShelf({
         aria-disabled={unlocked ? undefined : true}
         tabIndex={unlocked ? undefined : -1}
         aria-label={unlocked
-          ? `${name} — ${owned ? status : `${item.price} ${isEmblem ? (tx('Honra', 'Honor')) : 'Bits'}`}`
+          ? `${name} — ${item.price} ${isEmblem ? (tx('Honra', 'Honor')) : 'Bits'}`
           : `${name} — ${tx('bloqueado', 'locked')}: ${lockLine(item)}`}
         style={{
           display: 'flex', alignItems: 'center', gap: 10, width: '100%',
@@ -386,7 +366,7 @@ export function ShopShelf({
           transition: 'box-shadow var(--sm2-dur-tap) var(--sm2-ease)',
         }}
       >
-        {art(item, !unlocked, equipped)}
+        {art(item, !unlocked)}
 
         <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
           <span style={{ ...sm2Text, fontWeight: 500, color: unlocked ? 'var(--sm2-ink)' : 'var(--sm2-muted)', overflow: 'hidden', display: '-webkit-box', WebkitBoxOrient: 'vertical', WebkitLineClamp: 2, overflowWrap: 'anywhere' }} title={name}>{name}</span>
@@ -394,12 +374,6 @@ export function ShopShelf({
           {sub && <span style={sm2Hint}>{sub}</span>}
           {unlocked && blocked && (
             <span data-decor-reason={blocked} style={{ ...sm2Hint, color: 'var(--sm2-gold-ink)' }}>{decorReasonText(blocked, isPt)}</span>
-          )}
-          {equipped && (
-            <span style={{ ...shopTagStyle, alignSelf: 'flex-start', marginTop: 2, color: 'var(--sm2-primary-ink)' }}>
-              <Icon name="check_circle" size={ICON_TAG} fill={1} tone="primary" />
-              {status}
-            </span>
           )}
         </span>
 
@@ -409,10 +383,6 @@ export function ShopShelf({
             <PixelIcon src={STATUS_ICON_ART.cadeado} size={ICON_TAG} />
             {tx('bloqueado', 'locked')}
           </span>
-        ) : owned ? (
-          !equipped && (
-            <span style={{ ...sm2Button('outline', false, 'sm'), padding: '0 12px', flex: 'none' }}>{status}</span>
-          )
         ) : isEmblem ? (
           <span className="sm2-num" style={{ ...emblemNum, display: 'inline-flex', alignItems: 'baseline', gap: 4, whiteSpace: 'nowrap', flex: 'none', color: affordable ? emblemNum.color : 'var(--sm2-muted)' }}>
             {item.price}<span style={unitStyle}>{tx('Honra', 'Honor')}</span>
@@ -439,13 +409,6 @@ export function ShopShelf({
         ? <p style={{ ...sm2Hint, textAlign: 'center', padding: '16px 0', margin: 0 }}>{emptyHint ?? (tx('Nada por aqui ainda.', 'Nothing here yet.'))}</p>
         : (
           <>
-            {/* REGISTRO §122 (19/10/2026): sem seção de promoção/"For sale". O que a pessoa já tem fica numa seção própria no topo (H7); o resto é a lista normal. */}
-            {!hideOwned && owned.length > 0 && (
-              <section data-shop-owned aria-label={tx('Já são seus', 'Already yours')} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sm2-space-2, 8px)' }}>
-                <h3 style={groupHead}>{tx('Já são seus', 'Already yours')}</h3>
-                {owned.map(renderItem)}
-              </section>
-            )}
             {forSale.length === 0
               ? <p style={{ ...sm2Hint, textAlign: 'center', padding: '16px 0', margin: 0 }}>{tx('Tudo daqui já é seu.', 'Everything here is already yours.')}</p>
               : forSale.map(renderItem)}
@@ -457,15 +420,11 @@ export function ShopShelf({
         language={language}
         currency={currency}
         balance={balance}
-        owned={!!picked && isOwned(picked)}
-        equipped={!!picked && isOwned(picked) && (picked.kind === 'bg' ? equippedBackground === picked.id : picked.slot ? equippedDecor[picked.slot] === picked.id : false)}
+        owned={false}
+        equipped={false}
         onClose={() => setPicked(null)}
         onBuy={it => { setPicked(null); buy(it); }}
-        onEquip={it => {
-          const eq = it.kind === 'bg' ? equippedBackground === it.id : it.slot ? equippedDecor[it.slot] === it.id : false;
-          setPicked(null);
-          if (it.kind === 'bg') actions.onEquip(eq ? null : it.id); else if (it.slot) actions.onEquipFurniture(eq ? null : it.id, it.slot);
-        }}
+        onEquip={() => {}}
         bitsPrice={(v, dim) => <Bits value={v} dim={dim} />}
         emblemPrice={(v, dim) => (
           <span className="sm2-num" style={{ ...emblemNum, display: 'inline-flex', alignItems: 'baseline', gap: 4, whiteSpace: 'nowrap', color: dim ? 'var(--sm2-muted)' : emblemNum.color }}>

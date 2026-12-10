@@ -193,7 +193,6 @@ export function MercadoStallSheet(props: MercadoStallProps) {
           say={say}
           flash={flash}
           hideDecorRule
-          hideOwned
           atEnd={cur === 'bits' && !showFrames && !showWidget && (stall === 'background' || stall === 'decoracao') ? (
             <SubscriptionShelf
               language={language}

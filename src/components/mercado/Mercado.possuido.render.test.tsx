@@ -4,6 +4,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { renderWithCss } from '../../test/renderEnv';
 import { MercadoStallSheet } from './MercadoSheets';
 import { FrameShelf } from './FrameShelf';
+import { ShopShelf } from './ShopShelf';
 import { WidgetFramePicker } from '../WidgetFramePicker';
 import { SHOP_ITEMS } from '../../utils/shop';
 import { FRAMES } from '../../utils/frames';
@@ -42,5 +43,15 @@ describe('D-55: possuído não aparece como comprável', () => {
   it('widget: as possuídas somem da vitrine (shopOnly)', () => {
     renderWithCss(<WidgetFramePicker language="en-US" shopOnly data={{ owned: ['fogo'], selected: '', onSelect: vi.fn(), onBuy: vi.fn(async () => ({ ok: true as const })) }} />);
     expect(document.querySelector('[data-widget-frame-item="fogo"]')).toBeNull();
+  });
+});
+
+describe('D-55: a prateleira (Feira do clã) também não mostra o possuído', () => {
+  it('sem "Já são seus" nem Equipar', () => {
+    const { container } = renderWithCss(<ShopShelf language="en-US" items={[bg, furn]} currency="bits" balance={9999}
+      ownership={{ ...base, ownedFurniture: [furn.id] }} actions={base} say={() => {}} flash={null} />);
+    expect(container.querySelector(`[data-shop-item="${furn.id}"]`)).toBeNull();
+    expect(container.querySelector(`[data-shop-item="${bg.id}"]`)).not.toBeNull();
+    expect(container.textContent).not.toMatch(/already yours|equip/i);
   });
 });
