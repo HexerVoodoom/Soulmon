@@ -35,7 +35,7 @@ import { buyGuildFeiraLoja, dia, GuildError } from '../../utils/community';
 import { cloudHexFair, type HexFairOutcome } from '../../utils/cloudSave';
 import { HEX_SLOT_COPY, tx as hexTx } from '../../utils/hexsmithCopy';
 import { parseHexItem } from '../../utils/hexsmith';
-import { hexValueName } from '../hex/HexsmithSheet';
+import { SlotFace, hexValueName } from '../hex/HexsmithSheet';
 import type { PlayerDayAnchor } from '../../utils/playerDay';
 import type { Language } from '../../utils/i18n';
 
@@ -254,6 +254,7 @@ export function FeiraLojaSheet({ language, saveId, tz, loja: lojaIn, points, own
             <p style={{ ...sm2Hint, margin: 0 }}>{t('loja.hexNote')}</p>
             {hexOffers.map(o => (
               <div key={o.id} data-feira-loja-hex-item={o.id} style={{ display: 'flex', alignItems: 'center', gap: 10, minHeight: 56, padding: '8px 12px', border: '1px solid var(--sm2-line)', borderRadius: 'var(--sm2-radius-lg)', backgroundColor: 'var(--sm2-surface)' }}>
+                {(p => p && <SlotFace slot={p.slot} value={p.value} size={32} />)(parseHexItem(o.id))}
                 <span style={{ ...sm2Text, flex: 1, minWidth: 0, fontWeight: 500 }}>{hexLabel(o)}</span>
                 <span style={{ display: 'inline-flex', flexDirection: 'column', alignItems: 'flex-end', gap: 2 }}>
                   <span style={sm2Hint}>{t('loja.off', { pct: o.pct })}</span>

@@ -181,7 +181,7 @@ export const FEIRA_LOJA_HONRA = Object.freeze([
   ['furniture-podium', 'furniture', 55, 'any'], ['bg-arena-spotlight', 'bg', 70, ''],
 ]);
 
-const CATALOGO = [
+export const FEIRA_LOJA_PRATELEIRA = [
   ...FEIRA_LOJA_CATALOGO.map(([id, tipo, preco, fits]) => ({ id, tipo, preco, fits, origem: 'mercado' })),
   ...FEIRA_LOJA_HONRA.map(([id, tipo, honra, fits]) => ({ id, tipo, preco: Number(honra) * HONRA_EM_BITS, fits, origem: 'honra' })),
   ...FEIRA_LOJA_MATERIAIS.map(m => ({ id: `material:${m}`, tipo: 'material', preco: PRECO_MATERIAL, fits: '', origem: 'bits' })),
@@ -236,7 +236,7 @@ export function sortearFeiraLoja(save, hoje, possuidos = new Set(), bonusPct = 0
   const quer = ITENS_MIN + (hash32(`feiraLoja:${semente}:n`) % (ITENS_MAX - ITENS_MIN + 1));
   const escolhidos = vendedor.hex
     ? ordenar(candidatosHex().filter(livres), semente, 'hex').slice(0, quer)
-    : ordenar(CATALOGO.filter(vendedor.pool).filter(livres), semente, 'item').slice(0, quer);
+    : ordenar(FEIRA_LOJA_PRATELEIRA.filter(vendedor.pool).filter(livres), semente, 'item').slice(0, quer);
   if (escolhidos.length === 0) return null;
   const items = escolhidos.map(i => {
     const pct = descontoDoItem(semente, i.id);
