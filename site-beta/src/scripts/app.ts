@@ -1,6 +1,6 @@
 // JS inicial do site. GSAP só entra por import dinâmico, em ciclo.ts.
 import { proximoSorteio } from '../lib/sorteio';
-import { limparUtm } from '../../functions/_lib/utm.js'; // mesma allowlist do servidor
+import { limparUtm, linkComUtm } from '../../functions/_lib/utm.js'; // mesma allowlist do servidor
 import { SECOES, refCategoria } from '../../functions/_lib/evento.js';
 const $ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector<T>(s);
 const $$ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => [...r.querySelectorAll<T>(s)];
@@ -185,7 +185,7 @@ function passoAPasso() {
 function utmNosLinks() {
   const u = utm(); const chaves = Object.keys(u) as ('source' | 'medium' | 'campaign')[]; if (!chaves.length) return;
   for (const a of $$<HTMLAnchorElement>('a[href^="https://groups.google.com"], a[href^="https://play.google.com"]')) {
-    try { const url = new URL(a.href); for (const k of chaves) url.searchParams.set('utm_' + k, String(u[k])); a.href = url.toString(); } catch { /* link intacto */ }
+    try { a.href = linkComUtm(a.href, u); } catch { /* link intacto */ }
   }
 }
 
