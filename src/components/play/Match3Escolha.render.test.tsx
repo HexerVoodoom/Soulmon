@@ -150,7 +150,7 @@ describe('MinigameModeGate com a lista (Salão)', () => {
     const onPick = vi.fn();
     render(
       <MinigameModeGate<M3Choice>
-        language="pt-BR" gameName="Fusão Elemental" saveId="abc" withDifficulty={false} pveVsPvp rankings={[{ game: 'match3' }]}
+        language="pt-BR" gameName="Fusão Elemental" saveId="abc" pveVsPvp rankings={[{ game: 'match3' }]}
         renderChoices={(level, pick) => <Match3Escolha language="pt-BR" mode={level === 2 ? 'pvp' : 'adventure'} saveId="abc" onFight={pick} />}
         onPick={onPick} onBack={() => {}}
       />,

@@ -137,7 +137,7 @@ export const MISSIONS: Mission[] = [
     // 04/11/2026: o Selo Faltante substitui a Colcha; as já montadas continuam contando (mesmo id e mesmo prêmio).
     progress: s => (s.feats?.patchesSolved ?? 0) + (s.feats?.seloSolved ?? 0) },
   { id: 'mission-dino-normal-500', category: 'games', icon: '⚡', iconName: 'timer', target: 500, bgReward: 'bg-mission-corrida',
-    namePt: 'Corrida no Normal', nameEn: 'Normal Runner', descPt: 'Faça 500 de score na Corrida com obstáculos no Normal', descEn: 'Score 500 in the Obstacle Run on Normal',
+    namePt: 'Corredor', nameEn: 'Runner', descPt: 'Faça 500 de score na Corrida com obstáculos', descEn: 'Score 500 in the Obstacle Run',
     progress: s => s.feats?.dinoNormalBest ?? 0 },
   { id: 'mission-dino-dash-30', category: 'games', icon: '💨', iconName: 'bolt', target: 30, bgReward: 'bg-mission-campo',
     namePt: 'Campo de força', nameEn: 'Force Field', descPt: 'Destrua 30 obstáculos com o dash (Normal)', descEn: 'Smash 30 obstacles with the dash (Normal)',
