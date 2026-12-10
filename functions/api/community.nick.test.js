@@ -97,3 +97,20 @@ describe('apelido unico e sugestoes', () => {
     expect(JSON.parse(env.DIGIAPP_SAVES.store.get(`profile:${BRUNO}`)).element).toBe('fire');
   });
 });
+
+describe('D-13a: palavrao no apelido de perfil', () => {
+  const nomeGravado = (env) => JSON.parse(env.DIGIAPP_SAVES.store.get(`profile:${BRUNO}`)).name;
+  it.each(['porra', 'Fuck', 'Sol Caralho'])('nickname recusa %s e nao reserva', async (name) => {
+    const env = mundo();
+    const r = await post(env, 'nickname', BRUNO, { name });
+    expect(r.status).toBe(400);
+    expect((await r.json()).nameRejected).toBe(true);
+    expect([...env.DIGIAPP_SAVES.store.keys()].filter(k => k.startsWith('nick'))).toEqual([]);
+  });
+  it.each(['porra', 'Fuck', 'Sol Caralho'])('profile descarta %s, mantem o anterior e avisa', async (name) => {
+    const env = mundo();
+    const r = await post(env, 'profile', BRUNO, { name, pvpEnabled: true });
+    expect((await r.json()).nameRejected).toBe(true);
+    expect(nomeGravado(env)).toBe('Bruno');
+  });
+});

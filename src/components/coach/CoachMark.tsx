@@ -4,7 +4,7 @@ import { LuvaApontando } from './LuvaApontando';
 import { sm2Button } from '../form/FormKit';
 import type { Language } from '../../utils/i18n';
 import '../../styles/lazy/CoachMark.css';
-import { tx } from '../../utils/i18n';
+import { tx, setTxLanguage } from '../../utils/i18n';
 
 /** O alvo: uma ref, um seletor CSS ou uma lista de seletores em ordem de preferência (o 1º que existir). */
 export type CoachAlvo = RefObject<HTMLElement | null> | string | readonly string[];
@@ -60,6 +60,7 @@ const LUVA = 56;
 export function CoachMark({
   alvo, npc, falas, language, onPular, onAvancar, avancou = false, continuar, bloqueia = true, esperaMs = 2500, rotuloContinuar, noTopo = false,
 }: CoachMarkProps) {
+  setTxLanguage(language); // tx() dos rótulos segue a prop (D-41: 'Skip' em inglês no fluxo PT)
   const isPt = language === 'pt-BR';
   const [i, setI] = useState(0);
   const [caixa, setCaixa] = useState<Caixa | null>(null);

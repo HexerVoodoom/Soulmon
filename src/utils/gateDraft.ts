@@ -41,6 +41,7 @@
  *
  * Funções puras sobre o storage, como as do `oracleDraft`.
  */
+import { CATEGORY_ATTRIBUTES, type ActivityCategory } from '../types/attributes';
 import { readJson, writeJson, removeLocal } from './safeStorage';
 import { STORAGE_KEYS } from './storageKeys';
 import { normalizeConsent, type ConsentRecord } from './consent';
@@ -82,6 +83,9 @@ export interface GateDraft {
   testAnswers?: SoulAnswers;
   /** Itens do ponto de partida que a pessoa DESMARCOU. */
   starterOff?: string[];
+  /** D-119: a 1ª tarefa e a categoria escolhida (sem elas o reload voltava ao ponto de partida). */
+  firstTaskText?: string;
+  firstTaskCat?: ActivityCategory;
   /** O passo do horário de dormir (25/11/2026); opcionais na leitura, sem trocar a versão. */
   sleepStart?: string;
   sleepEnd?: string;
@@ -132,6 +136,8 @@ export function readGateDraft(): GateDraft | null {
     starterOff: Array.isArray(d.starterOff)
       ? d.starterOff.filter((x): x is string => typeof x === 'string').slice(0, 20)
       : [],
+    firstTaskText: typeof d.firstTaskText === 'string' ? d.firstTaskText.slice(0, 80) : undefined,
+    firstTaskCat: d.firstTaskCat && Object.hasOwn(CATEGORY_ATTRIBUTES, d.firstTaskCat) ? d.firstTaskCat : undefined,
     sleepStart: typeof d.sleepStart === 'string' ? d.sleepStart.slice(0, 5) : undefined,
     sleepEnd: typeof d.sleepEnd === 'string' ? d.sleepEnd.slice(0, 5) : undefined,
     fullName: typeof d.fullName === 'string' ? d.fullName.slice(0, 80) : '',
@@ -179,7 +185,7 @@ function itensValidos(v: unknown): SoulAnswers {
 
 export function writeGateDraft(
   dados: Pick<GateDraft, 'soulGoal' | 'soulStruggle' | 'consent' | 'areas' | 'struggles' | 'strengths'
-    | 'step' | 'nickname' | 'answers' | 'testAnswers' | 'starterOff'
+    | 'step' | 'nickname' | 'answers' | 'testAnswers' | 'starterOff' | 'firstTaskText' | 'firstTaskCat'
     | 'fullName' | 'birthDate' | 'birthDateText' | 'birthTime' | 'birthCity' | 'timeUnknown' | 'sleepStart' | 'sleepEnd'>,
   now: Date = new Date(),
 ): boolean {
@@ -198,6 +204,8 @@ export function writeGateDraft(
       ...(dados.answers !== undefined ? { answers: dados.answers } : {}),
       ...(dados.testAnswers !== undefined ? { testAnswers: dados.testAnswers } : {}),
       ...(dados.starterOff !== undefined ? { starterOff: dados.starterOff } : {}),
+      ...(dados.firstTaskText !== undefined ? { firstTaskText: dados.firstTaskText.slice(0, 80) } : {}),
+      ...(dados.firstTaskCat !== undefined ? { firstTaskCat: dados.firstTaskCat } : {}),
       ...(dados.sleepStart !== undefined ? { sleepStart: dados.sleepStart } : {}),
       ...(dados.sleepEnd !== undefined ? { sleepEnd: dados.sleepEnd } : {}),
       ...(dados.fullName !== undefined ? { fullName: dados.fullName.slice(0, 80) } : {}),

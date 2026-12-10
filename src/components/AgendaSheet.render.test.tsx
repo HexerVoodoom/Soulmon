@@ -9,6 +9,7 @@ import { AgendaSheet } from './AgendaSheet';
 import { DailyRituals } from './DailyRituals';
 import { agendaDoDia, normalizeAgenda, type AgendaState, type AgendaItem } from '../utils/agendaSave';
 import { atividadesParaAutoCheck } from '../utils/tarefaLink';
+import { escolherCategoria } from '../test/metasOnboarding';
 import type { Activity } from '../contexts/GameStateContext';
 
 const SEG = '2026-12-07'; // segunda
@@ -43,6 +44,7 @@ describe('grade do dia', () => {
     expect((body().getByLabelText('Fim') as HTMLInputElement).value).toBe('08:00');
     fireEvent.change(body().getByLabelText('Título'), { target: { value: 'Ir pra escola' } });
     fireEvent.change(body().getByLabelText('Fim'), { target: { value: '09:30' } });
+    if (/Escolha uma categoria|Choose a category/.test(document.querySelector('[data-cat-select]')?.textContent ?? '')) escolherCategoria(); // D-119
     fireEvent.click(document.querySelector('[data-agenda-salvar]')!);
     expect(ultimo.items).toHaveLength(1);
     expect(ultimo.items[0]).toMatchObject({ name: 'Ir pra escola', start: 420, end: 570, repeat: 'once', day: SEG });
@@ -75,6 +77,7 @@ describe('grade do dia', () => {
     fireEvent.change(body().getByLabelText('Título'), { target: { value: 'Sono' } });
     fireEvent.change(body().getByLabelText('Fim'), { target: { value: '07:00' } });
     expect(document.querySelector('[data-agenda-cruza]')).not.toBeNull();
+    if (/Escolha uma categoria|Choose a category/.test(document.querySelector('[data-cat-select]')?.textContent ?? '')) escolherCategoria(); // D-119
     fireEvent.click(document.querySelector('[data-agenda-salvar]')!);
     expect(ultimo.items.map(i => [i.start, i.end]).sort()).toEqual([[0, 420], [1380, 1439]]);
   });
@@ -171,6 +174,7 @@ describe('grade do dia', () => {
     fireEvent.click(document.querySelector('[data-agenda-hora="10"]')!);
     fireEvent.change(body().getByLabelText('Título'), { target: { value: 'Dentista' } });
     fireEvent.change(body().getByLabelText('Data'), { target: { value: '2026-12-09' } });
+    if (/Escolha uma categoria|Choose a category/.test(document.querySelector('[data-cat-select]')?.textContent ?? '')) escolherCategoria(); // D-119
     fireEvent.click(document.querySelector('[data-agenda-salvar]')!);
     expect(ultimo.items[0]).toMatchObject({ name: 'Dentista', repeat: 'once', day: '2026-12-09' });
     expect(agendaDoDia(ultimo, SEG)).toEqual([]);
@@ -183,6 +187,7 @@ describe('grade do dia', () => {
     fireEvent.click(document.querySelector('[data-agenda-editar="a1"]')!);
     expect(document.querySelector('[data-agenda-muda]')!.textContent).toContain('Muda em seg, qua e sex.');
     fireEvent.change(body().getByLabelText('Título'), { target: { value: 'Academia' } });
+    if (/Escolha uma categoria|Choose a category/.test(document.querySelector('[data-cat-select]')?.textContent ?? '')) escolherCategoria(); // D-119
     fireEvent.click(document.querySelector('[data-agenda-salvar]')!);
     expect(ultimo.items).toEqual([expect.objectContaining({ id: 'a1', name: 'Academia', repeat: [1, 3, 5] })]);
   });

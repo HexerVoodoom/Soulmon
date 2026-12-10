@@ -1,5 +1,9 @@
 # Status do Soulmon — registro vivo
 
+> ## 09/12/2026 — D-119: categorias (`feat/d119-categorias`)
+> - **Feito:** tabela P/H/B nova (3 puras, 6 combinações 2+1, finanças neutra; 10/10/10); 9 itens no catálogo (14 por tipo dominante, mesma soma); finanças come 🥜 Castanhas e propósito 🍯 Mel; nenhuma criação com categoria padrão. Sem migração. `§D119-CATEGORIAS`.
+> - **Em aberto:** arte final das duas comidas (placeholder; `ASSETS-A-GERAR.md`); fontes dos 9 itens não conferidas por busca; a Jornada de foco segue sorteando só as 8 comidas antigas (mudar exige cliente e servidor juntos).
+
 > ## 09/12/2026 — Hunt D-108b: bot valida TODO campo e sprite centrado na face (`feat/d108b-hunt-centro`)
 > - **Feito:** `redilForLevel` exige que o bot guloso vença também do nível 6 em diante (1 execução; sem tentativa válida em 300, cai para o nível anterior); o sprite do selvagem estava espremido pelo `max-width:100%` global (caixa de 1 casa de largura) e deslocado ~12 px para a esquerda: agora `maxWidth:none`, centro horizontal e pés medidos pelo alfa do sprite e posicionados na FACE do tile (centro a 44% da altura da arte + 15%). Capturas antes/depois em `E:\Soulmon-assets\hunt-tiles\d108\` (4-centro-antes, 5/6-centro-depois). Dono: Sair `ghost` e tile 47×44 mantidos.
 > - **Não verificado:** os Soulmons capturados da tela final não têm tile (saltam livres); toque real.
@@ -12,6 +16,12 @@
 > ## 09/12/2026 — D-109: Pedra-Papel-Tesoura com os 3 tipos
 > - **Feito:** as jogadas do PPT passam a ser Poder (pedra) · Benevolência (papel) · Harmonia (tesoura), com os ícones `icon-attr-*` que já existiam; ciclo Harmonia > Benevolência > Poder > Harmonia (`rpsBeats`); regra escrita na tela de entrada; nome acessível PT/EN em cada botão. Combate: NÃO há vantagem por tipo (só por elemento), então NÃO entrou frase de loading.
 > - **Em aberto:** bônus de tipo no combate = D-110 (a criar com a mestra); só então entra a frase de loading. Legenda do ciclo visível durante a jogada.
+> ## 10/12/2026 — Retrospectiva mensal (`feat/retro-mensal`, §RETRO-MENSAL)
+> - **Feito:** modal do mês anterior (dias 1 a 7), card compartilhável, avaliação da Play ao fechar; save ganha `lastMonthlyRetro`.
+> - **Não verificado:** compartilhamento num aparelho Android real. `D:
+m-cache
+ode_modules` está incompleto (46 pastas).
+
 > ## 09/12/2026 — D-98: sapo e grilo com ícone de depois
 > - **Feito:** `src/assets/day-marks/sapo-depois.png` e `grilo-depois.png` (arte aprovada pelo dono); `MarkIcon` ganhou `done`, e a linha do Hoje (`DailyRituals`, tarefa `completed` / hábito `isComplete`) troca o ícone ao concluir. Teste em `DailyRituals.dayPlan.render.test.tsx`.
 > - **Fora:** o modal Hoje e a bandeja seguem com o ícone de antes (ainda não há conclusão ali); a linha de concluída do histórico (`renderDoneTask`) não mostra marcador.
@@ -5963,3 +5973,6 @@ O dono confirmou que o D17 está cumprido pelo que já existe: nascimento só `r
 
 ## 09/12/2026 — Manual fechado (sem seção parcial)
 `06-REFERENCIA/{utils,components,api-workers}.md`: todo export de todo módulo tem menção (blocos "Exports adicionais"; medido por script, 0 ausentes); `04-IDENTIDADE-VISUAL.md`: inventário do `index.css` por blocos (leitura integral por 4 leitores) e divergências corrigidas; convenção `tx()` registrada em components.md. SPEC-v5 conferida pelo dono (REGISTRO §SPEC-V5-CONFERIDA). Verificação: amostra de 40 blocos, 0 erros; ~300 blocos só com cobertura mecânica de nomes.
+
+## 09/12/2026 — D-110 vantagem por tipo no combate (branch `feat/d110-tipo`)
+- `src/utils/typeAdvantage.ts` + PvP (cliente `duel.ts`, servidor `_elementoBase.js`/`_duel.js`, paridade) + Arena, Combina 3 e `dungeonFight`. 2ª rodada (dono): em todo PvP tipo e elemento valem 0,09 golpe cada (revoga parte do §177), `dungeonAway`, ícone do tipo no inimigo PvE e traduções. Registro: `REGISTRO-DE-DECISOES.md` §D110.

@@ -652,7 +652,7 @@ export const TOURNAMENT_ITEMS: ShopItem[] = [
  * então nem uma chamada direta a `handleShopBuy` os compra. O único caminho é o
  * resgate da Feira (`guildClaim` → `trophyId`), que os põe em `ownedFurniture`.
  * Entram em `ALL_SHOP_ITEMS` para o palco resolver o id e a folha "da sua roda"
- * (`components/mercado/GuildOwnedShelf.tsx`) poder equipá-los.
+ * (`components/perfil/EditHomeScreen.tsx`) poder equipá-los.
  *
  * Concha da Maré (`trophy-concha-mare`): a maré deixa uma concha no Bosque a cada
  * `RAID_TROPHY_EVERY` Feiras dissipadas — nomeia o ATO da roda, nunca uma pessoa.

@@ -4,6 +4,7 @@ import { describe, it, expect, vi, afterEach } from 'vitest';
 import { screen, fireEvent, cleanup } from '@testing-library/react';
 import { renderWithCss } from '../test/renderEnv';
 import { CreateModal } from './CreateModal';
+import { escolherCategoria } from '../test/metasOnboarding';
 
 const abrir = (language: 'pt-BR' | 'en-US' = 'pt-BR', initialKind: 'habit' | 'task' = 'task') => {
   const onSaveActivity = vi.fn();
@@ -14,7 +15,7 @@ const abrir = (language: 'pt-BR' | 'en-US' = 'pt-BR', initialKind: 'habit' | 'ta
   return { onSaveActivity, onSaveTask };
 };
 const quadrados = () => Array.from(document.querySelectorAll<HTMLButtonElement>('.sm2-day-square'));
-const nome = () => fireEvent.change(document.getElementById('sm-quick-add')!, { target: { value: 'Ler' } });
+const nome = () => { fireEvent.change(document.getElementById('sm-quick-add')!, { target: { value: 'Ler' } }); escolherCategoria(); };
 const salvar = () => screen.getByRole('button', { name: /^(Salvar|Save)$/ }) as HTMLButtonElement;
 
 afterEach(cleanup);

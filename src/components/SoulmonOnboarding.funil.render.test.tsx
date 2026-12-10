@@ -22,7 +22,7 @@ import { renderWithCss, installFakeStorage } from '../test/renderEnv';
 import { SoulmonOnboarding } from './SoulmonOnboarding';
 import { PREMADE_CHARACTERS } from '../utils/monetization';
 import { abrirGuias, entrarNaDemoPeloOvo, tocarOvo, escolherGuiaEConfirmar } from '../test/ovoOnboarding';
-import { responderNome, ateAsMetas, atravessarPerguntasIniciais, responderNascimento, responderPerguntas, passarApresentacaoDaAmbra } from '../test/metasOnboarding';
+import { responderNome, ateAsMetas, atravessarPerguntasIniciais, responderNascimento, responderPerguntas, passarApresentacaoDaAmbra, escolherCategoria } from '../test/metasOnboarding';
 import { ORACLE_QUESTIONS } from '../utils/oracle';
 import { items as SOUL_TEST_ITEMS } from '../utils/soulProfile/personality/questions';
 
@@ -277,6 +277,7 @@ describe('01/10/2026 — fechar no meio e voltar de onde parou', () => {
     fireEvent.click(btn('Continue'));
     fireEvent.change(screen.getByLabelText('Sleeps'), { target: { value: '22:15' } }); // horário de dormir
     fireEvent.click(btn('Continue'));
+    escolherCategoria(); // D-119: a tarefa sugerida pede categoria
     fireEvent.click(btn('Continue'));
     responderNascimento();
     entrarNaDemoPeloOvo();

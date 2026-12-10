@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback, useMemo, useRef, useId, useSyncExtern
 import type { ReactNode } from 'react';
 import { Icon } from './components/ui/Icon';
 import { lazyOverlay } from './utils/lazyOverlay';
-import { watchModalLayer } from './utils/modalLayer';
+import { syncModalFlag, watchModalLayer } from './utils/modalLayer';
 import { ScreenSkeleton } from './components/ui/ScreenSkeleton';
 import { OfflineSeal } from './components/ui/OfflineSeal';
 import { toast } from 'sonner';
@@ -100,7 +100,7 @@ import { crossingsTouchMap, missionMark, strollLineState, claimStroll } from './
 import { strollHomeTask, isStrollTaskId } from './utils/strollHomeTask';
 import { clearLegacy, loadLegacyEntries, mergeEntries, type CadernoEntry } from './utils/cadernoSave';
 import { carregarHomeSkin } from './utils/homeSkinCarga';
-import { HOME_SKINS_ATIVAS, HOME_SKIN_PADRAO, applyHomeSkinBuy, applyHomeSkinEquip, homeSkinAplicada, homeSkinBuyRefusal, homeSkinsDoJogador } from './utils/homeSkin';
+import { HOME_SKINS_ATIVAS, applyHomeSkinBuy, applyHomeSkinEquip, homeSkinAplicada, homeSkinBuyRefusal, homeSkinsDoJogador } from './utils/homeSkin';
 import type { HomeSkinsPanel } from './components/mercado/SkinShelf';
 import { sanitizeEquippedFrame } from './utils/frames';
 import { CROSSINGS_EMPTY, HOME_REGION, type CrossingsState } from './types/travessias';
@@ -111,6 +111,7 @@ import { type CareEvent } from './components/CareSystem';
 import { FORM_REQUIREMENTS, getStageLevel, canSelectWeekdays, getMaxEnergyForStage } from './types/progression';
 import { gaugeFull, pontosAoMudarDeEstagio, gaugeContribution, gaugeGoalFor } from './utils/evolutionGauge';
 import { addBonusTask, bonusActivityIdsOf, bonusTaskGaugeBonus, isBonusActivity } from './utils/bonusTask';
+import { monthlyRetro, needsMonthlyRetro } from './utils/monthlyRetro';
 import { weeklyBonusActivityToday, weeklyRetro, needsWeeklyRetro, makeWeeklyBonus, recordWeekStage, evolvedLastWeek, mondayOf } from './utils/weeklyRetro';
 import { glitchtamaDiasRestantes, glitchtamaExpiraEm, glitchtamaBuffAtivo } from './utils/glitchtamaBuff';
 import { type Language, useTranslation, resolveLanguage, setTxLanguage, tx } from './utils/i18n';
@@ -125,7 +126,7 @@ import { goldenDiasRestantes, goldenBuffAtivo, goldenExpiraEm, converterDouradoE
 import { useGameState, getMaxHPForStage, type GameState, type Activity, type Task, type Step } from './contexts/GameStateContext';
 import { STORAGE_KEYS } from './utils/storageKeys';
 import { buyGlitchtama, glitchtamaBuyRefusal, glitchtamaBuysLeft, type GlitchtamaBuyRefusal } from './utils/glitchtamaTeste';
-import { markAccepted, markAsked, parsePlayReview, shouldAskReview, REVIEW_MIN_VISIBLE_MS } from './utils/playReview';
+import { canAskReview, isFirstDayComplete, isSecondDayFirstTask, isStageUp, markAccepted, markAsked, markDay2, parsePlayReview, REVIEW_MIN_VISIBLE_MS } from './utils/playReview';
 import { stageLevelIndex as playReviewLevelIndex } from './utils/evolutionForecast';
 import { SoulmonReview } from './plugins/SoulmonReviewPlugin';
 const PlayReviewModal = lazy(() => import('./components/PlayReviewModal').then(m => ({ default: m.PlayReviewModal })));
@@ -684,6 +685,7 @@ const SoulmonOnboarding = lazy(() => import('./components/SoulmonOnboarding').th
 const EarlyAccessAvisoModal = lazy(() => import('./components/EarlyAccessAvisoModal').then(m => ({ default: m.EarlyAccessAvisoModal })));
 const FundadorAvisoModal = lazy(() => import('./components/FundadorAvisoModal').then(m => ({ default: m.FundadorAvisoModal })));
 const WeeklyRetroModal = lazy(() => import('./components/WeeklyRetroModal').then(m => ({ default: m.WeeklyRetroModal })));
+const MonthlyRetroModal = lazy(() => import('./components/MonthlyRetroModal').then(m => ({ default: m.MonthlyRetroModal })));
 const BalanceWeekModal = lazy(() => import('./components/BalanceWeekModal').then(m => ({ default: m.BalanceWeekModal })));
 const EditModal = lazy(() => import('./components/EditModal').then(m => ({ default: m.EditModal })));
 const TaskEditModal = lazy(() => import('./components/TaskEditModal').then(m => ({ default: m.TaskEditModal })));
@@ -2697,7 +2699,7 @@ export default function App() {
   /* Aviso do Conjunto Fundador (item `fundador` da fila): pendentes = ganhos e ainda não avisados. Fechar grava SÓ o que estava na tela (idempotente, aditivo). */
   const fundadorPend = fundadorPendentes(gameState);
   const fundadorPodeAbrir = hasCompletedOnboarding && !showIntro && !isDemoMode(gameState) && currentView === 'home' && !bonusIntroOpen
-    && (retroFechada || !needsWeeklyRetro(gameState, new Date())) && fundadorPend.length > 0;
+    && (retroFechada || !needsWeeklyRetro(gameState, new Date())) && !needsMonthlyRetro(gameState, new Date()) && fundadorPend.length > 0;
   /** Um modal por prêmio, na ordem Fundo → Moldura → Retrato → Cristal: fechar grava SÓ o id da tela; o próximo abre em seguida (mesmo item da fila). */
   const fecharFundadorAviso = useCallback((id: string) => setGameState(prev => marcarFundadorAvisados(prev, [id])), [setGameState]);
   /* Prêmios do early access: o servidor confirma na resposta do save; aqui só se aplica (do save DESTA conta) e se avisa uma vez. */
@@ -2705,7 +2707,7 @@ export default function App() {
   useEffect(() => assinarNatal((id, info) => { if (id === saveId) setGameState(prev => aplicarNatal(prev, info)); }), [saveId, setGameState]);
   const eaPend = [...earlyAccessPendentes(gameState), ...natalPendentes(gameState)]; // Natal (§P3-NATAL) usa o mesmo item da fila
   const eaPodeAbrir = hasCompletedOnboarding && !showIntro && !isDemoMode(gameState) && currentView === 'home' && !bonusIntroOpen
-    && (retroFechada || !needsWeeklyRetro(gameState, new Date())) && eaPend.length > 0;
+    && (retroFechada || !needsWeeklyRetro(gameState, new Date())) && !needsMonthlyRetro(gameState, new Date()) && eaPend.length > 0;
   const fecharEaAviso = useCallback((id: string) => setGameState(prev => marcarNatalAvisados(marcarEarlyAccessAvisados(prev, [id]), [id])), [setGameState]);
   /* Só quem acabou o onboarding HOJE e ainda não concluiu nada; espera o BB sair do cristal e a Home estar na tela. */
   const coachElegivel = !demo && hasCompletedOnboarding && hasCompletedTutorial && !showIntro && currentView === 'home' && !bbNoCristal
@@ -3026,28 +3028,45 @@ export default function App() {
     setEvoStatsShown(p);
   }, [gameState.evolutionStage]);
 
-  // Pedido de avaliação na Play: a CADA evolução de estágio (para cima), depois da cerimônia e do modal de atributos; nunca
-  // depois de aceitar (decisão do dono, 09/11/2026). Fica pendente numa ref até a tela ficar livre.
+  // Pedido de avaliação na Play (momentos e limite em `utils/playReview.ts`). Fica pendente numa ref até a tela ficar livre.
   const [playReviewOpen, setPlayReviewOpen] = useState(false);
   const playReviewPendingRef = useRef(false);
+  const readPlayReview = () => parsePlayReview(readLocal(STORAGE_KEYS.PLAY_REVIEW));
+  const savePlayReview = (st: ReturnType<typeof parsePlayReview>) => writeLocal(STORAGE_KEYS.PLAY_REVIEW, JSON.stringify(st), { silent: true });
+  const askPlayReview = () => {
+    if (!demo && hasCompletedOnboarding && !isDesktopStore()) playReviewPendingRef.current = true;
+  };
   const playReviewPrevStageRef = useRef(gameState.evolutionStage);
   useEffect(() => {
     const prev = playReviewPrevStageRef.current;
     playReviewPrevStageRef.current = gameState.evolutionStage;
-    if (prev === gameState.evolutionStage || demo || !hasCompletedOnboarding) return;
-    if (!isDesktopStore() && shouldAskReview(parsePlayReview(readLocal(STORAGE_KEYS.PLAY_REVIEW)), playReviewLevelIndex(prev), playReviewLevelIndex(gameState.evolutionStage))) {
-      playReviewPendingRef.current = true;
-    }
-  }, [gameState.evolutionStage, demo, hasCompletedOnboarding]);
+    if (isStageUp(playReviewLevelIndex(prev), playReviewLevelIndex(gameState.evolutionStage))) askPlayReview();
+  }, [gameState.evolutionStage]);
+  // Só na TRANSIÇÃO dentro da sessão: abrir o app com o dia já feito não pede.
+  const playReviewDayRef = useRef({ complete: diaCompletoHoje, done: dailyDone });
   useEffect(() => {
-    if (playReviewPendingRef.current && evolutionCeremony === null && evoStatsShown === null && presentation.current === 'welcome') {
-      playReviewPendingRef.current = false;
-      setPlayReviewOpen(true);
-    }
+    const antes = playReviewDayRef.current;
+    playReviewDayRef.current = { complete: diaCompletoHoje, done: dailyDone };
+    if (demo || !hasCompletedOnboarding) return;
+    const today = playerDayKey(new Date(), gameState.playerDayTz);
+    const salvo = readPlayReview();
+    const st = markDay2(salvo, gameState.firstDay?.day, today);
+    if (st !== salvo) savePlayReview(st);
+    if (rolloverPending) return;
+    if (isFirstDayComplete(gameState.firstDay?.day, today, !antes.complete && diaCompletoHoje)
+      || isSecondDayFirstTask(st, today, antes.done === 0 && dailyDone > 0)) askPlayReview();
+  }, [diaCompletoHoje, dailyDone, demo, hasCompletedOnboarding, rolloverPending, gameState.firstDay?.day]);
+  useEffect(() => {
+    // `syncModalFlag`: há modal no DOM (inclusive os de fora da fila, como a retrospectiva)?
+    if (!playReviewPendingRef.current || evolutionCeremony !== null || evoStatsShown !== null || presentation.current !== 'welcome' || syncModalFlag()) return;
+    playReviewPendingRef.current = false;
+    const st = readPlayReview();
+    if (!canAskReview(st, Date.now())) return;
+    savePlayReview(markAsked(st, Date.now())); // conta ao MOSTRAR: fechar o app no meio não libera outro no dia
+    setPlayReviewOpen(true);
   });
   const playReviewLater = () => {
     setPlayReviewOpen(false);
-    writeLocal(STORAGE_KEYS.PLAY_REVIEW, JSON.stringify(markAsked(parsePlayReview(readLocal(STORAGE_KEYS.PLAY_REVIEW)), Date.now())), { silent: true });
   };
   const playReviewAccept = () => {
     setPlayReviewOpen(false);
@@ -4154,7 +4173,8 @@ export default function App() {
       const novos: Task[] = picks.map((p, i) => ({
         id: `task-${stamp}-${i}`,
         name: p.name,
-        category: (p.category ?? parent?.category ?? 'Personal') as ActivityCategory,
+        // D-119: o passo herda a categoria que o jogador escolheu na tarefa-mãe.
+        category: (parent?.category ?? p.category) as ActivityCategory,
         emoji: p.emoji,
         completed: false,
         // Esforço 1 é a razão de existir da decomposição: o gargalo era
@@ -4206,7 +4226,9 @@ export default function App() {
    * para a pessoa não perder o que digitou.
    */
   const handleQuickAdd = useCallback((r: QuickAddResult): boolean => {
-    const categoria = (r.category ?? 'foco') as ActivityCategory;
+    // D-119: sem categoria escolhida pelo jogador, nada se cria (não existe padrão).
+    const categoria = r.category;
+    if (!categoria) return false;
     const emoji = CATEGORY_ICONS[categoria];
     const agora = new Date().toISOString();
 
@@ -5846,10 +5868,9 @@ export default function App() {
     padraoDaSkin(id); // a recusa já saiu acima (`homeSkinBuyRefusal`); o updater roda depois, não dá para ler dele
     return true;
   }, [gameState, refuseDemo, setGameState, padraoDaSkin]);
-  const handleHomeSkinEquip = useCallback((id: string | null) => { setGameState(prev => applyHomeSkinEquip(prev, id)); padraoDaSkin(id); }, [setGameState, padraoDaSkin]);
   const skinDaHome = homeSkinAplicada(gameState);
   const painelSkins: HomeSkinsPanel | undefined = HOME_SKINS_ATIVAS
-    ? { posse: [...homeSkinsDoJogador(gameState)], equipada: skinDaHome?.id ?? HOME_SKIN_PADRAO, onBuy: handleHomeSkinBuy, onEquip: handleHomeSkinEquip }
+    ? { posse: [...homeSkinsDoJogador(gameState)], onBuy: handleHomeSkinBuy }
     : undefined;
   useEffect(() => {
     const el = document.documentElement;
@@ -9422,7 +9443,7 @@ export default function App() {
                   onFocusSessionTask: (taskId?: string) => { if (taskId?.startsWith('habit:')) autoCheck('foco', [taskId.slice('habit:'.length)]); },
                   /* Prioridades (ICE): só grava `ice` na tarefa; a ordem da Home não muda. */
                   onSetFocusIce: (taskId: string, ice: Ice | null) => setGameState(prev => ({ ...prev, tasks: prev.tasks.map(t => { if (t.id !== taskId) return t; const { ice: _old, ...rest } = t; return ice ? { ...rest, ice } : rest; }) })),
-                  onCreateFocusTask: (name: string) => handleQuickAdd({ kind: 'task', name, tokens: [] }),
+                  onCreateFocusTask: (name: string, category: ActivityCategory) => handleQuickAdd({ kind: 'task', name, category, tokens: [] }),
                   onFocusReward: (request: FocusLootRequest, completedCycles: number) => {
                     const roll = rollFocusLoot(request.environment, completedCycles);
                     const preview = applyFocusLoot(gameState, request, roll);
@@ -10225,7 +10246,7 @@ export default function App() {
                   homeSkins: HOME_SKINS_ATIVAS ? { owned: [...homeSkinsDoJogador(gameState)], equipped: skinDaHome?.id ?? null } : undefined,
                   // D-93: salvar fecha o menu e cai direto na Home.
                   onSave: (d, b, s) => { handleSaveHomeDecor(d, b, s); goTo('home'); },
-                  onOpenShop: () => { setPendingSheet({ area: 'mercado', lot: 'background' }); goTo(areaView('mercado')); },
+                  onOpenShop: () => { setPendingSheet({ area: 'mercado', lot: 'decoracao' }); goTo(areaView('mercado')); },
                 },
                 widgetFrames: widgetFramePicker,
               }}
@@ -11495,7 +11516,21 @@ export default function App() {
               spriteNow={spriteDe(gameState.evolutionStage)}
               spritePrev={prevStage ? spriteDe(prevStage) : null}
               petName={soulmonDisplayName(gameState.soulmonMeta) || undefined}
-              onClose={handleCloseWeeklyRetro}
+              onClose={() => { handleCloseWeeklyRetro(); askPlayReview(); }}
+            />
+          </Suspense>
+        );
+      })()}
+      {hasCompletedOnboarding && !showIntro && !isDemoMode(gameState) && currentView === 'home' && needsMonthlyRetro(gameState, new Date()) && (() => {
+        const retro = monthlyRetro(gameState, new Date());
+        return (
+          <Suspense fallback={null}>
+            <MonthlyRetroModal
+              language={language}
+              retro={retro}
+              sprite={displaySprite(spriteVisor, gameState.evolutionStage)?.url ?? getSpriteForStage(gameState.evolutionStage, petLine)}
+              petName={soulmonDisplayName(gameState.soulmonMeta) || undefined}
+              onClose={() => { setGameState(prev => ({ ...prev, lastMonthlyRetro: retro.month })); askPlayReview(); }}
             />
           </Suspense>
         );

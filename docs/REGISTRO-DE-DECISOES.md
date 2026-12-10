@@ -7609,3 +7609,40 @@ Decisões do dono por modal sobre `docs/design/habitos/SPEC-v5.md`: (1) §5 Conf
 - **O que falsifica:** o dono querer outra rotação (muda só a ordem do `HANDS`), ou teste com jogadores mostrar que os 3 ícones de atributo são difíceis de distinguir em 64 px. Nome do jogo ("Pedra, Papel, Tesoura") mantido; renomear é decisão do dono.
 - **Dono (09/12/2026, modal):** legenda do ciclo (3 ícones e setas) também durante a jogada; nome do jogo mantido; `hand-paper`/`hand-scissors` apagados e o wireframe PPT passou aos `icon-attr-*` (dono, mesmo dia); bônus de tipo no combate será o item D-110, fora deste PR.
 - **Combate:** não existe vantagem por tipo; a vantagem é por elemento (`arena.ts:60`, `arenaCounters.ts:40`, `match3Combat.ts:55`). Criar o triângulo no combate é regra de jogo, decisão do dono; por isso nenhuma frase de loading nova.
+
+## §D55-POSSUIDO-FORA-DO-MERCADO — Equipar cenário e decoração é em Editar Home (09/12/2026, dono, backlog D-55)
+- **Decisão (modal):** o Mercado não mostra o que a pessoa já tem (saem "Já são seus", a seção do Bosque e as linhas "Equipar" da assinatura). Cenário e decoração se equipam e desequipam em Configurações › Perfil › Home (`EditHomeScreen`), ao lado de moldura e widget. Revoga o H7 e a parte "Already yours no topo" da §122 e do P3 7.2. Vale também na loja da Feira (clã). Sem linha "Para equipar" nas lojas (dono, modal).
+- **Alternativa que perdeu:** manter a seção no Mercado como segundo lugar de equipar.
+- **O que falsifica:** jogador comprar e não achar onde equipar.
+
+Complemento (09/12/2026): vale também para skin da Home; loja sem linha de dica; peça que não cabe no cenário aparece listada em Editar Home; "Tudo daqui já é seu" só quando não sobra nada na tela.
+
+## §D110-VANTAGEM-TIPO — Vantagem por tipo (caminho da forma) no combate (09/12/2026, dono, backlog D-110)
+- **Decisão:** o tipo do Soulmon é o caminho da forma (`power`/`harmony`/`benevolence`; Rookie sem caminho = neutro). Ciclo do PPT (D-109): Harmonia > Benevolência > Poder > Harmonia. Vale ±1 golpe exibido (`elementHits`, h0 = 10), soma com o elemento em golpes com teto ±2 (`combineAdvantage`), fora do `COMBAT_BONUS_CAP`. Dono: `src/utils/typeAdvantage.ts`; espelho do PvP em `functions/api/_elementoBase.js` (`vantagemTipo`, `aplicarElementosDuelo`) com paridade em `combate.parity.test.js`. PvE: o tipo do inimigo é sorteado por `mulberry32` (`pickFoeType(semente, índice)`), uniforme; ligado na Arena (`arenaFoeWithElement`), Combina 3 (`m3ElementMult`, só Aventura/desafio) e `dungeonFight` (Masmorra, Pesadelo, Calabouço roguelike). Sem `tipo` na config do jogador = neutro, então as simulações de equilíbrio não mudam.
+- **PvP (dono, modal, 09/12/2026, calibração):** em TODO PvP (Duelo, Torneio, Treino, Guerra) **tipo e elemento valem 0,09 golpe cada** (`PVP_TYPE_SCALE`/`PVP_ELEMENT_SCALE`). Alvo do dono: ~58% a favor com um matchup, ~66% com os dois. PvE segue ±1 (teto ±2). **Revoga a parte do §177** que desligava o elemento no Torneio/Duelo. Alternativas que perderam: tipo 1 + elemento 0,5; tipo 0,5 + elemento 0,25 (85,2% só com tipo); 0,075 cada (58,0 / 63,3).
+- **Medição** (`combate/duel.test.ts`, 300 lutas, mesmo level 5..44, build balanced): neutro 53,7% · só tipo ou só elemento a favor 59,3% / contra 49,0% · os dois a favor 65,7% / contra 36,7% · tipo a favor com elemento contra 53,7%.
+- **Sem tipo:** Combina 3 PvP e chefe, ataque ao Bosque, Chefe da Feira.
+- **Também no mesmo PR (dono):** a descida automática (`awayPlayerCfg` lê o estágio do instantâneo), o ícone do tipo no inimigo PvE (`EstagioIcone` com a cor do caminho) e a dica/guia/glossário nos idiomas extras. O selo "Super eficiente / Pouco eficiente" reflete o `adv` somado na Arena e no Combina 3.
+- **Alternativa que perdeu:** tipo dentro do `COMBAT_BONUS_CAP` (de atributo, não de matchup) e tipo só no PvP.
+- **O que falsifica:** variância por run no PvE incomodar (a ressalva da spec §6), ou o dono querer o tipo só em escala do elemento.
+
+## D-113 (09/12/2026): entrada de volta ao orçamento sem subir teto
+
+Decisão do dono em modal: mover mais folhas de dados para o chunk `dados-entrada` (não subir o limite). Build limpo da main:
+JS 1.089.599 para 1.040.028 B; CSS 267.079 para 266.736 B (4 regras sem uso apagadas). **Não reduz o 1º carregamento**
+(`modulepreload`). A folga do CSS ficou em 267 B: o próximo CSS novo paga com `src/styles/lazy/`.
+
+## §D119-CATEGORIAS — Pontos por categoria com perfis puros, catálogo parelho, comida própria e criação sem padrão (09/12/2026, dono, backlog D-119)
+- **Decisão:** P/H/B: corpo 3/0/0, mente 0/3/0, relações 0/0/3, foco 2/1/0, criatividade 2/0/1, aprendizado 1/2/0, sono 0/2/1, propósito 1/0/2, casa 0/1/2, finanças 1/1/1. **Revoga o teto de 2 por tipo do §298.** Pontos já acumulados não mudam.
+- Catálogo ganha 9 itens (nenhum removido ou recategorizado) até os três tipos dominantes terem o mesmo número de itens e a mesma soma, finanças à parte.
+- Finanças e propósito ganham comida própria (🥜, 🍯); ☕/🍚 já no inventário valem foco/casa.
+- Nada se cria sem o jogador escolher a categoria.
+- **Alternativa que perdeu:** teto de 2 por tipo (§298) e categoria padrão na captura rápida (`foco`).
+- **O que falsifica:** a exigência de categoria derrubar a criação (telemetria `task_created`) ou o onboarding.
+
+
+## §RETRO-MENSAL — Retrospectiva do mês (09/12/2026, dono em modal)
+- **Decisão:** resumo enxuto do mês anterior (hábitos cumpridos, tarefas pontuais, dias com algo feito, hábito mais constante), sem bônus nem comparação; abre na Home nos dias 1 a 7, uma vez por mês, e cede a vez à semanal; card compartilhável já na primeira versão (cumpre §13.4: nenhum campo em zero). Fechar pede a avaliação da Play pela regra do D-117 (1 por dia).
+- **Suposições:** o nome do hábito fica fora da imagem compartilhada (texto pessoal); se o dia 7 for segunda, a janela vai até o dia 8.
+- **Alternativas que perderam:** mostrar a evolução do mês (campo novo de forma no save), só no dia 1, card depois.
+- **O que falsifica:** a retrospectiva ser fechada sem ler ou ninguém compartilhar.

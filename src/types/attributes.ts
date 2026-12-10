@@ -27,23 +27,21 @@ export const ABSOLUTE_TYPE = { id: 'absoluto', pt: 'Absoluto', en: 'Absolute' } 
 
 /**
  * Pontos por atividade concluída em cada categoria (Poder/Harmonia/Benevolência).
- * REGRA (11/11/2026, decisão do dono): toda categoria soma 3 e o conjunto é EXATAMENTE equilibrado
- * (Poder 10 · Harmonia 10 · Benevolência 10, 10 categorias x 3 = 30). Corpo, foco, criatividade e propósito
- * pendem a Poder (2); sono, mente e aprendizado a Harmonia (2); relações e casa a Benevolência (2); finanças 1/1/1.
- * Nenhuma categoria passa de 2 em um tipo.
- * Travado por `types/categories.contract.test.ts`.
+ * REGRA (D-119, dono, 09/12/2026; REGISTRO §D119-CATEGORIAS, revoga o teto de 2 do §298): toda categoria soma 3 e o conjunto
+ * é equilibrado (10/10/10): 3 perfis puros (corpo P, mente H, relações B), as 6 combinações 2+1 uma vez cada e 1 neutra (finanças).
+ * Sem migração: pontos já acumulados no save não mudam. Travado por `types/categories.contract.test.ts`.
  */
 export const CATEGORY_ATTRIBUTES: Record<ActivityCategory, AttributePoints> = {
-  sono:         { power: 0, harmony: 2, benevolence: 1 },
-  corpo:        { power: 2, harmony: 1, benevolence: 0 },
-  mente:        { power: 0, harmony: 2, benevolence: 1 },
-  foco:         { power: 2, harmony: 0, benevolence: 1 },
+  corpo:        { power: 3, harmony: 0, benevolence: 0 },
+  mente:        { power: 0, harmony: 3, benevolence: 0 },
+  relacoes:     { power: 0, harmony: 0, benevolence: 3 },
+  foco:         { power: 2, harmony: 1, benevolence: 0 },
+  criatividade: { power: 2, harmony: 0, benevolence: 1 },
   aprendizado:  { power: 1, harmony: 2, benevolence: 0 },
-  relacoes:     { power: 0, harmony: 1, benevolence: 2 },
+  sono:         { power: 0, harmony: 2, benevolence: 1 },
+  proposito:    { power: 1, harmony: 0, benevolence: 2 },
   casa:         { power: 0, harmony: 1, benevolence: 2 },
   financas:     { power: 1, harmony: 1, benevolence: 1 },
-  proposito:    { power: 2, harmony: 0, benevolence: 1 },
-  criatividade: { power: 2, harmony: 0, benevolence: 1 },
 };
 
 export const XP_THRESHOLDS = {

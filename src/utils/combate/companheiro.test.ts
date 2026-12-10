@@ -153,3 +153,27 @@ describe('CALIBRACAO: a vantagem total fica perto do especial normal e nunca aci
     }
   });
 });
+
+describe('D-97: o ataque do companheiro nao marca DoT no inimigo', () => {
+  // `dot` fica de fora: o veneno dele e DoT de verdade e deve aparecer
+  const familias = SPECIAL_FAMILIES.filter((f) => f !== 'heal' && f !== 'dot');
+  it('1v1: com o companheiro atacando, o selo de DoT do inimigo fica em 0', () => {
+    for (const fam of familias) {
+      const r = jogar(lado(10, fam, 'balanced', true), alvo(10), 7);
+      expect(r.fx.some((p) => (p[0].comp ?? 0) > 0), fam).toBe(true);
+      expect(Math.max(...r.fx.map((p) => p[1].dot)), fam).toBe(0);
+    }
+  });
+  it('grupo: idem para todos os inimigos', () => {
+    for (const fam of familias) {
+      const g = groupFightSteps(
+        { combatant: combatantAt(18, REFERENCE_BUILDS.balanced), special: specialOfPve(fam), area: 'single', invoca: true },
+        [alvo(18), alvo(18)], { seed: 31, withFx: true, fairStart: true },
+      );
+      const eventos: GroupEvent[] = [];
+      for (let r = g.next(); !r.done; r = g.next(1)) eventos.push(r.value);
+      expect(eventos.some((e) => (e.fx?.[0].comp ?? 0) > 0), fam).toBe(true);
+      expect(Math.max(...eventos.flatMap((e) => e.fx?.slice(1).map((f) => f.dot) ?? [])), fam).toBe(0);
+    }
+  });
+});

@@ -14,8 +14,8 @@ export const FOOD_BY_CATEGORY: Record<ActivityCategory, FoodItem> = {
   aprendizado:  { name: 'Apple',    emoji: '🍎', category: 'aprendizado' },
   relacoes:     { name: 'Pizza',    emoji: '🍕', category: 'relacoes' },
   casa:         { name: 'Rice',     emoji: '🍚', category: 'casa' },
-  financas:     { name: 'Coffee',   emoji: '☕', category: 'financas' },
-  proposito:    { name: 'Rice',     emoji: '🍚', category: 'proposito' },
+  financas:     { name: 'Nuts',     emoji: '🥜', category: 'financas' },
+  proposito:    { name: 'Honey',    emoji: '🍯', category: 'proposito' },
   criatividade: { name: 'Candy',    emoji: '🍭', category: 'criatividade' },
 };
 
@@ -25,7 +25,7 @@ export const FOOD_BY_CATEGORY: Record<ActivityCategory, FoodItem> = {
  */
 export const NEUTRAL_FOOD_EMOJI = '🥖';
 
-/** As 8 comidas distintas (10 categorias dividem 8 comidas/artes: `financas` come Café e `proposito`, Arroz). */
+/** As 10 comidas distintas, uma por categoria (D-119). A Jornada de foco (`JOURNEY_FOODS`) segue sorteando só as 8 antigas. */
 export const UNIQUE_FOODS: FoodItem[] = Object.values(FOOD_BY_CATEGORY).filter((f, i, a) => a.findIndex(g => g.emoji === f.emoji) === i);
 
 export const CATEGORY_EMOJIS: Record<ActivityCategory, string> = {

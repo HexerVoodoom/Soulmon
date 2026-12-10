@@ -11,28 +11,28 @@ const base = (key: string, petPassive?: string) => ({
 }) as unknown as SpecialItemState;
 
 describe('D-71: pontos do prato = (comidas + essência/material) ÷ 2, para cima', () => {
-  it('Salada Viva: 2🥗 + 1🧃 + 2 planta = 0/8/3 → 0/4/2', () => {
-    expect(dishPoints(dishById('salada-viva')!)).toEqual({ power: 0, harmony: 4, benevolence: 2 });
+  it('Salada Viva: 2🥗 + 1🧃 + 2 planta = 0/10/1 → 0/5/1', () => {
+    expect(dishPoints(dishById('salada-viva')!)).toEqual({ power: 0, harmony: 5, benevolence: 1 });
   });
   it('🍚 conta como casa (0/1/2): Tigela do Bosque 2🍚 + 1🍎 + 3 vida = 1/4/7 → 1/2/4', () => {
     expect(dishPoints(dishById('tigela-do-bosque')!)).toEqual({ power: 1, harmony: 2, benevolence: 4 });
   });
   it('Guloso: +1 no atributo dominante', () => {
-    expect(dishPoints(dishById('caldo-de-brasa')!)).toEqual({ power: 3, harmony: 2, benevolence: 1 });
-    expect(dishPoints(dishById('caldo-de-brasa')!, true)).toEqual({ power: 4, harmony: 2, benevolence: 1 });
+    expect(dishPoints(dishById('caldo-de-brasa')!)).toEqual({ power: 4, harmony: 1, benevolence: 1 });
+    expect(dishPoints(dishById('caldo-de-brasa')!, true)).toEqual({ power: 5, harmony: 1, benevolence: 1 });
   });
   it('comer o prato soma os pontos no save e grava o buff', () => {
     const key = dishKey('caldo-de-brasa');
     const next = applySpecialItem(base(key), key, now).state;
-    expect([next.powerPoints, next.harmonyPoints, next.benevolencePoints]).toEqual([8, 7, 6]);
-    expect(next.attributesSinceLastEvolution).toEqual({ power: 4, harmony: 3, benevolence: 2 });
+    expect([next.powerPoints, next.harmonyPoints, next.benevolencePoints]).toEqual([9, 6, 6]);
+    expect(next.attributesSinceLastEvolution).toEqual({ power: 5, harmony: 2, benevolence: 2 });
     expect(next.restaurant?.buff?.value).toBe(2);
     expect(next.foodInventory[key]).toBeUndefined();
   });
   it('Guloso comendo prato: +1 no dominante e +1 no efeito (buff e energia)', () => {
     const key = dishKey('caldo-de-brasa');
     const next = applySpecialItem(base(key, 'guloso'), key, now).state;
-    expect(next.powerPoints).toBe(9);
+    expect(next.powerPoints).toBe(10);
     expect(next.restaurant?.buff?.value).toBe(3);
     const ek = dishKey('cha-de-orvalho');
     const sem = applySpecialItem(base(ek), ek, now).state.energyPoints ?? 0;

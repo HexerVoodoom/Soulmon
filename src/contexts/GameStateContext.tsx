@@ -1057,6 +1057,8 @@ export interface GameState {
   weeklyBonus?: WeeklyBonusState;
   /** dayKey da segunda cuja retrospectiva já foi mostrada. */
   lastWeeklyRetroDate?: string;
+  /** Mês (`YYYY-MM`) cuja retrospectiva mensal já foi mostrada (`utils/monthlyRetro.ts`). */
+  lastMonthlyRetro?: string;
   /** A forma do Soulmon no início de cada semana (últimas 3): é daqui que sai "evoluiu na semana". */
   stageByWeek?: StageWeekEntry[];
   /** O modal de apresentação da tarefa bônus já foi visto (mostrado uma vez só). */
@@ -2005,6 +2007,7 @@ function hydrateSave(rawState: Partial<GameState>): GameState {
         cuidado: sanitizeCuidado(loadedState.cuidado),
         weeklyBonus: sanitizeWeeklyBonus(loadedState.weeklyBonus),
         lastWeeklyRetroDate: str(loadedState.lastWeeklyRetroDate),
+        lastMonthlyRetro: str(loadedState.lastMonthlyRetro),
         stageByWeek: sanitizeStageByWeek(loadedState.stageByWeek),
         bonusIntroSeen: loadedState.bonusIntroSeen === true ? true : undefined,
         stepGoal: loadedState.stepGoal === undefined ? undefined : sanitizeStepGoal(loadedState.stepGoal),

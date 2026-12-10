@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { escolherCategoria } from '../../test/metasOnboarding';
 import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
 import { act, cleanup, fireEvent, waitFor } from '@testing-library/react';
 import { render } from '../../test/renderTx';
@@ -163,7 +164,10 @@ describe('escolher a tarefa e o baú da sessão (§300)', () => {
     expect(document.querySelector('[data-focus-picker-empty]')).not.toBeNull();
     fireEvent.change(document.querySelector('[data-focus-pick-new] input')!, { target: { value: 'Estudar inglês' } });
     fireEvent.click(document.querySelector('[data-focus-pick-add]')!);
-    expect(onCreateTask).toHaveBeenCalledWith('Estudar inglês');
+    expect(onCreateTask).not.toHaveBeenCalled(); // D-119: falta a categoria
+    escolherCategoria();
+    fireEvent.click(document.querySelector('[data-focus-pick-add]')!);
+    expect(onCreateTask).toHaveBeenCalledWith('Estudar inglês', 'sono');
   });
   it('fechar o modal (Voltar) não começa a jornada', async () => {
     const { container } = render(<FocusBoard language="pt-BR" todayKey={DIA} saveId={ID} tasks={TASKS} onGrants={() => {}} />);

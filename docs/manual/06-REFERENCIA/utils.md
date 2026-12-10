@@ -5948,7 +5948,7 @@ Chunk velho depois de deploy: `installChunkReloadHandlers` (chamado em `main.tsx
 ### Chat agente (11/10/2026) — `src/utils/chatActions.ts`, `src/utils/chatBehavior.ts`, `src/utils/spritePose.ts`
 
 **`src/utils/chatActions.ts`** — a 2ª validação (cliente) das ações propostas pelo chat e a construção de `Activity`/`Task` a partir delas.
-**Exports:** `parseChatAction`, `parseChatActions`, `describeAction`, `renameAction`, `buildHabit`, `buildTask`, `isCreateAction`, `MAX_CHAT_ACTIONS`.
+**Exports:** `parseChatAction`, `parseChatActions`, `describeAction`, `renameAction`, `buildHabit`, `buildTask`, `withCategory` (D-119: grava a categoria escolhida no cartão), `isCreateAction`, `MAX_CHAT_ACTIONS`.
 **Chamado por:** `src/components/ChatBox.tsx`, `src/components/ChatActionCard.tsx`, `src/App.tsx` (`handleChatCreate`).
 **Régua:** `src/utils/chatActions.test.ts`, `functions/api/chatActions.parity.test.js` (paridade com `_chatActions.js`).
 **Regra:** [`docs/CHAT-SOULMON.md`](../../CHAT-SOULMON.md).
@@ -7000,7 +7000,7 @@ Decisao pura do modal de atualizacao (11/11/2026): `decideUpdate(installed, cfg)
 
 ### `src/utils/playReview.ts`
 
-Pedido de avaliacao na Play a cada evolucao (09/11/2026): `parsePlayReview`, `shouldAskReview` (so evolucao para cima, nunca depois de aceitar), `markAsked`, `markAccepted`, `storeUrl`. Estado em `STORAGE_KEYS.PLAY_REVIEW`.
+Pedido de avaliacao na Play (09/11/2026; D-117): `parsePlayReview`, `canAskReview` (1 por dia, nunca depois de aceitar), `isStageUp`, `markDay2`, `isFirstDayComplete`, `isSecondDayFirstTask`, `markAsked`, `markAccepted`, `storeUrl`. Estado em `STORAGE_KEYS.PLAY_REVIEW`.
 
 **Exports adicionais (cobertura 09/12/2026):**
 - `PlayReviewState` (interface) — `{accepted?: true, lastAskedAt?}`, só no aparelho. `PLAY_PACKAGE` (const) — `'com.soulmon'`. `REVIEW_MIN_VISIBLE_MS` (const) 800 — abaixo disso a tela do Google não apareceu e cai no link da loja.
@@ -7660,3 +7660,21 @@ Cosméticos do nível 3 das conquistas (S45, 06/12/2026): `CONQUISTA_DECOR` liga
 - `registrarDiaAtipico(lista, { day, sim, esc, temEscudo }, nowMs)` — grava a resposta (o uso conta aqui); `poupou` = "mais ou menos" com algum escudo e o mês livre.
 - `protecaoDoDia(lista, day)` — `'ileso'` | `'poupou'` | `null`; lido pela virada (`dailyReset.ts`), que protege o dia via `protectDaySemGastar` (`habitRhythm.ts`) e soma o `pts` do dia ao peso do medidor (`creditGauge`, mesmo teto diário).
 **Sync 09/12/2026 (`3990a1eb3`):** `DIA_ATIPICO_ANTECEDENCIA_MIN = 120` — o pop-up (`DiaAtipicoModal`) abre desde 2 h antes do início da janela de sono; o push de deitar segue 30 min antes.
+
+### `src/utils/typeAdvantage.ts`
+**Dono de:** `src/utils/typeAdvantage.ts` — D-110, vantagem por TIPO (caminho da forma) no combate; funções puras. Espelho do PvP em `functions/api/_elementoBase.js`.
+**Chamado por:** `arena.ts`, `match3Combat.ts`, `dungeonFight.ts`, `combate/duel.ts`, `ArenaGame.tsx`.
+- `typeOfStage` (const) — caminho do id da forma (`champion-power` → `power`); Rookie = `null`.
+- `typeAdvantage` (function) — `+1`/`-1`/`0` pelo ciclo do PPT; sem tipo ou tipo igual = 0.
+- `combineAdvantage` (const) — elemento + tipo em golpes, teto ±2 (`TYPE_ADVANTAGE_CAP`).
+- `pickFoeType` (function) — tipo do inimigo de PvE por `mulberry32` (semente da run + índice).
+- `foeWithAdvantage` (function) — aplica a vantagem à vida e ao dano do inimigo.
+
+### `src/utils/monthlyRetro.ts`
+**Dono de:** a regra da retrospectiva mensal (§RETRO-MENSAL): `monthlyRetro` conta o mês anterior, `needsMonthlyRetro` decide a abertura (dias 1 a 7, uma vez por mês, a semanal tem a frente; `MONTHLY_RETRO_LAST_DAY`). Régua: `monthlyRetro.test.ts`.
+
+### `src/utils/monthlyShareCard.ts`
+**Dono de:** o desenho em canvas do card compartilhável do mês (`desenharCardDoMes`).
+
+### `src/utils/shareImage.ts`
+**Dono de:** `blobNoCache`, grava um `Blob` no cache do Capacitor para o plugin Share anexar (usado por `IndicacaoCodigo` e `MonthlyRetroModal`).

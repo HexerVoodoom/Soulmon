@@ -1068,6 +1068,7 @@ escrever não apaga o que já está no aparelho.
 | `soulmonVoiceMode` | `complementar` (padrão) ou `similar` (beta12 B2); em `similar` o veto de vulnerabilidade prevalece | `utils/soulmonCharacter.ts` |
 | `bonusTask`, `bonusIntroSeen` | tarefa bônus do dia (13/11): +1 Fragmento acima do teto, limpa na virada; modal de apresentação visto uma vez | `utils/bonusTask.ts` |
 | `weeklyBonus`, `lastWeeklyRetroDate`, `stageByWeek` | retrospectiva semanal (16/11): bônus de retorno (+1 Fragmento por dia concluído do hábito mais difícil), segunda já mostrada, forma no início de cada semana (últimas 3) | `utils/weeklyRetro.ts` |
+| `lastMonthlyRetro` | mês (`YYYY-MM`) cuja retrospectiva mensal já foi mostrada | — |
 
 Mudanças de comportamento de campo que já existia: o reroll da Arena sorteia `ARENA_CHOICES` cartas (4 desde o §370), e o push do ritmo de refeições agora vem LIGADO por padrão (`DEFAULT_MEAL_RHYTHM`; antes desligado, opt-in).
 
@@ -1088,7 +1089,7 @@ Mudanças de comportamento de campo que já existia: o reroll da Arena sorteia `
 - `hexFair` (`_feiraLoja.js`): confere que o item está na OFERTA de hoje (sorteada e gravada pelo servidor), ainda não comprado, tipo `hex`; debita só o preço da oferta em Bits ganhos; 404 `no-offer`, 409 recusa, 402 sem saldo; exige `feiraLigada(env)`.
 - No POST normal, novos limpadores/conferências (monotônicos, nunca confiam no cliente): `sanitizeLibrarySeen`/`sanitizeLibraryForms` (`_libraryMemory.js`); `enforceWeeklyMissions`/`enforceDailyMissions` (`_missionEvents.js`, §307: semanais journal-days/focus-days/gift-sent e a diária `d-presente` só contam o que o servidor confirmou; sem o razão, o que veio de novo é descartado e volta ao gravado); `enforceFunTickets`; `enforceDuelInvites` (gasto só desce, aumento só com carimbo novo, teto 7); `enforceGlitchtamaUsadoEm` (o instante só anda para a frente: apagar o save local não devolve o uso semanal).
 - **Orçamento de Bits** (§387, `_bitsOrcamento.js`, MODO OBSERVAÇÃO): mede o crescimento de `gamePoints` entre gravações, escreve `g`/`ob`/`ot` no `metadata` do KV e registra o excedente; não altera o save nem recusa nada (decisão marcada para 28/11/2026). Falha dele é engolida: o save segue.
-- **Delta de crédito** (D-35, `_deltaCredito.js`, MODO OBSERVAÇÃO): mede o crescimento de `evolutionPoints` e do total de `foodInventory` sobre o save gravado e loga `delta de crédito acima do teto` acima de `DELTA_OBS_EVOLUCAO`/`DELTA_OBS_COMIDA`; não altera o save. Cortar é decisão do dono.
+- **Delta de crédito** (D-35, `_deltaCredito.js`, CLAMP, dono 09/12): `evolutionPoints` e o total de `foodInventory` crescem no máximo `DELTA_OBS_EVOLUCAO`/`DELTA_OBS_COMIDA` por POST sobre o gravado; o excesso é cortado (log `crédito cortado no teto`) e o resto do save é aceito. Isentos: conta nova, gravado sem `evolutionPoints` e `?allowRegression=restore`. O hash `h` do metadata é o do estado ANTES do corte (reenvio idempotente).
 
 **Não coberto neste delta:** a tabela campo a campo de §2 não foi reescrita (os campos acima são o delta); chaves de `localStorage` fora de `storageKeys.ts`; o formato exato do `metadata` `g`/`ob`/`ot`.
 
@@ -1126,7 +1127,7 @@ Regra de sempre (§2.12-E/F/G): servidor só higieniza a FORMA e nunca recusa o 
 | **Arena** | `arenaSeason` (AAAA-MM, UTC) entra junto de `arenaLadder` em `enforceArenaSeason` (a escada volta a 0 na virada do mês) | `_dayCounters.js` |
 | **Conquistas em 3 níveis** | `conquistasNiveisPagas`, `conquistaBase`, `conquistaContagem` saneados na forma; lixo = campo removido | `_conquistas.js` |
 | **Pequenos** | `coachSeen` e `areaIntrosSeen` (listas curtas, teto 50 no primeiro); `habitRhythms[id].valores` (`clampHabitValores`); `diaAtipico` (Delta do lote 1); `cuidado` (D-101, `sanitizeCuidado`); `equippedHomeSkin`/`ownedHomeSkins` (`homeSkinIdOrNull`, `clampOwnedHomeSkins`); `journeyCredited` ganha `older` (o dia anterior, só se mais antigo que o `day`); `widgetFrame` aceita qualquer moldura do catálogo (`isWidgetFrameDoCatalogo`) ou a de beta; moldura de beta tester (`BETA_AVATAR_FRAME`) sem posse no entitlement sai do save e é devolvida ao save que a perdeu; Caderno aceita o formato `importa` | `_coachSeen.js`, `_areaIntros.js`, `_habitValores.js`, `_diaAtipico.js`, `_cuidado.js`, `_homeSkins.js`, `_widgetFrames.js`, `_betaTester.js` |
-| **Observação** | `deltaCredito` (D-35) só loga `delta de crédito acima do teto`; nunca altera o save | `_deltaCredito.js` |
+| **Teto de crédito** | D-35: corta `evolutionPoints`/`foodInventory` em gravado+teto (isentos: restore de backup e gravado sem `evolutionPoints`) | `_deltaCredito.js` |
 
 As respostas de sucesso do POST ganharam `earlyAccess` e `natal` quando existem (também no `duplicate: true`).
 

@@ -68,6 +68,7 @@ import { getDungeonEnemySprite, getSpriteForStage } from '../utils/sprites';
 import { usePetScale } from '../hooks/usePetScale';
 import { petScaleStyle } from '../utils/spriteScale';
 import { novoSoulmonById, rosterSpriteOf } from '../utils/novosSoulmon';
+import { combineAdvantage, pickFoeType, typeAdvantage, typeOfStage } from '../utils/typeAdvantage';
 import { RAVEN_ENTRY, rosterEntryOfKey } from '../utils/enemyRoster';
 import { COMBINADOS_ART, INIMIGOS_API_ART } from '../utils/enemyRosterArt';
 import {
@@ -77,6 +78,7 @@ import {
   ROUND_CLEAR_HEAL,
   arenaFoeCastScale,
   arenaFoeSides,
+  arenaFoeTipo,
   arenaPlayerCastScale,
   arenaPlayerHitScale,
   arenaElementsFor,
@@ -229,6 +231,7 @@ export function ArenaGame({
     area: especial?.area?.tipo === 'circulo' ? 'area' : 'single',
     escolaBasica: basica?.escolaId ?? 'combate_fisico',
     // MECÂNICA da vantagem elemental (arena.ts, tabela só das 17 bases): o elemento do SPRITE manda (a identidade, que já é o `petElement`); só sem ele a base da ficha decide.
+    tipo: typeOfStage(evolutionStage), // D-110
     elements: hexArenaElements(arenaElementsFor(petElement && petElement !== 'neutro' ? (petBase ? { basica: petBase, especial: petBase } : {}) : { basica: basica?.elementoId, especial: especial?.elementoId }, ident, atributos), hx),
   }), [hx, petElement, petBase, estado, gs, bonusTalento, especial?.familia, especial?.escolaId, especial?.area?.tipo, basica?.escolaId, basica?.elementoId, especial?.elementoId, ident, atributos]);
   const jogadorRef = useRef(jogador);
@@ -345,7 +348,8 @@ export function ArenaGame({
       // Vantagem elemental (30/10/2026, dono): sai JUNTO DO DANO no inimigo atingido — a mesma conta do combate (`elementAdvantage`).
       advantageTag: (foe: number, sp: boolean) => {
         const alvo = inimigosRef.current[foe];
-        const adv = alvo ? elementAdvantage((sp ? p.elements?.especial : p.elements?.basica) ?? '', alvo.elements) : 0;
+        const el = alvo ? elementAdvantage((sp ? p.elements?.especial : p.elements?.basica) ?? '', alvo.elements) : 0;
+        const adv = Math.sign(combineAdvantage(el, alvo ? typeAdvantage(p.tipo, arenaFoeTipo(p, rodadaRef.current - 1, foe, runSeedRef.current)) : 0)); // D-110: o selo reflete o adv somado
         return adv === 1 ? ELEMENT_ADVANTAGE_TAG[lang].up : adv === -1 ? ELEMENT_ADVANTAGE_TAG[lang].down : undefined;
       },
     };
@@ -464,7 +468,7 @@ export function ArenaGame({
           foes={inimigos.map((e, i) => {
             const max = hpPoints(foesLado[i].combatant.hp);
             return {
-              key: i, sprite: wildPlayers[i]?.spriteUrl ?? sprites[i], stage: e.tier, name: nomeDe(e, i), hp: Math.round(Math.max(0, foesHp(i)) * max), maxHp: max,
+              key: i, sprite: wildPlayers[i]?.spriteUrl ?? sprites[i], stage: e.tier, caminho: pickFoeType(runSeedRef.current, (rodada - 1) * 10 + i), name: nomeDe(e, i), hp: Math.round(Math.max(0, foesHp(i)) * max), maxHp: max,
               element: fxElementId(e.element ?? e.elements[0]), down: foesHp(i) <= 1e-9,
               // só quem tem especial (o chefe e, §222, toda forma acima de Rookie) mostra a barra de energia
               energy: foesLado[i].special && pronto ? (batalha.foeEnergy[i] ?? 0) / ENERGY_TRIGGER : undefined,

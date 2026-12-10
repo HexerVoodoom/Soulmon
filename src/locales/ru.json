@@ -2334,5 +2334,12 @@
  "The end must differ from the start.": "Конец должен отличаться от начала.",
  "Crosses midnight: we will split it in two, up to 23:59 and from 00:00 the next day.": "Переходит через полночь: разделим на две части — до 23:59 и с 00:00 следующего дня.",
  "Pick today or a future date.": "Выберите сегодня или будущую дату.",
- "This day": "Этот день"
+ "This day": "Этот день",
+ "Harmony beats Benevolence, Benevolence beats Power and Power beats Harmony.": "Гармония побеждает Доброту, Доброта побеждает Силу, а Сила побеждает Гармонию.",
+ "Path type counts too: Harmony beats Benevolence, Benevolence beats Power and Power beats Harmony. In the Arena, the Dungeon and Combine 3 against the computer it is worth one hit more or less and stacks with the element (two hits at most); the foe type is drawn per run. In Duels, the Tournament, Training and the Guild War it gives only a small edge. Combine 3 against a player or a boss, the Grove attack and the Fair Boss have no type. A Rookie with no path stays neutral.": "Тип пути тоже учитывается: Гармония побеждает Доброту, Доброта побеждает Силу, а Сила побеждает Гармонию. На Арене, в Подземелье и в «Комбо 3» против компьютера это один удар больше или меньше, он складывается со стихией (не более двух ударов), а тип врага выбирается случайно в каждом забеге. В Дуэлях, Турнире, Тренировке и Войне гильдий это лишь небольшое преимущество. В «Комбо 3» против игрока или босса, при атаке на Рощу и у Босса ярмарки типа нет. Rookie без пути нейтрален.",
+ "Type advantage": "Преимущество типа",
+ "Harmony beats Benevolence, Benevolence beats Power, Power beats Harmony. Against the computer (Arena, Dungeon, Combine 3) it is worth one hit, added to the element (two at most); in Duels, Tournament, Training and War, only a small edge. Combine 3 against a player or boss, the Grove attack and the Fair Boss have no type. A Rookie with no path is neutral.": "Гармония побеждает Доброту, Доброта побеждает Силу, Сила побеждает Гармонию. Против компьютера (Арена, Подземелье, «Комбо 3») это один удар вместе со стихией (не более двух); в Дуэлях, Турнире, Тренировке и Войне — лишь небольшое преимущество. В «Комбо 3» против игрока или босса, при атаке на Рощу и у Босса ярмарки типа нет. Rookie без пути нейтрален.",
+  "Choose a category": "Выберите категорию",
+  "Pick a category to save.": "Выберите категорию, чтобы сохранить.",
+  "Pick a category for the task, or clear the text.": "Выберите категорию задачи или сотрите текст."
 }

@@ -33,6 +33,8 @@ const FOOD_NAMES: Record<string, { en: string; pt: string; descEn: string; descP
   '🧃': { en: 'Juice',       pt: 'Suco',       descEn: 'Freshly squeezed tropical fruit juice',              descPt: 'Suco de fruta tropical espremido na hora'             },
   '🍚': { en: 'Rice',        pt: 'Arroz',      descEn: 'Simple steamed rice, steady fuel for the day',       descPt: 'Arroz cozido simples, energia constante pro dia'      },
   '🍕': { en: 'Pizza',       pt: 'Pizza',      descEn: 'A warm, cheesy slice — best shared with friends',    descPt: 'Uma fatia quente e queijuda, melhor compartilhada'    },
+  '🥜': { en: 'Nuts',        pt: 'Castanhas',  descEn: 'A handful of crunchy nuts, saved for later',           descPt: 'Um punhado de castanhas crocantes, guardadas pra depois' },
+  '🍯': { en: 'Honey',       pt: 'Mel',        descEn: 'A little jar of golden honey, slow and sweet',         descPt: 'Um potinho de mel dourado, doce e sem pressa'         },
   '🥖': { en: 'Plain Bread', pt: 'Pão simples', descEn: 'A gift for your unusual day. Fills the belly, no bonus', descPt: 'Presente do seu dia atípico. Mata a fome, sem bônus' },
   '🍭': { en: 'Candy',       pt: 'Doce',       descEn: 'A colorful lollipop bursting with sweet flavor',     descPt: 'Uma bala colorida cheia de sabor doce'               },
   '📚': { en: 'EduPack',     pt: 'Edu-Pack',   descEn: 'Packed with nutrients that feed a curious mind',     descPt: 'Cheio de nutrientes que alimentam a mente curiosa'   },

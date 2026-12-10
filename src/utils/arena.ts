@@ -24,6 +24,8 @@ import { escolaSkillSegura, type EscolaSkillId, type RecursoId } from './soulPro
 import type { StageSkills } from './soulProfile/ficha/skills';
 import type { Combatant } from './combate/curve';
 import { elementHits } from './combate/curve';
+import type { BranchType } from '../types/attributes';
+import { combineAdvantage, pickFoeType, typeAdvantage } from './typeAdvantage';
 import type { FightSide } from './combate/fight';
 import { comEfeitoDoElemento } from './combate/elementEffects';
 import { foeSpecialOf } from './combate/foeFamilies';
@@ -513,6 +515,8 @@ export interface ArenaPlayerCfg {
   escolaBasica?: EscolaSkillId;
   /** Absent = neutral element (what the balance sample measures). */
   elements?: ArenaElements;
+  /** D-110: tipo (caminho da forma) do jogador. Ausente/null = neutro (as simulações de equilíbrio não passam). */
+  tipo?: BranchType | null;
   /** §228: elemento do especial para a regra nova. Só a medição passa enquanto `EFEITOS_PVE_LIGADOS` for `false`. */
   efeitoElemento?: string;
   /** COMPANHEIRO INVOCADO (PR 2): a criatura do evocador (`companheiroDoEstado`); ausente/`null` = o especial roda como sempre. */
@@ -544,14 +548,19 @@ export function arenaPlayerHitScale(p: ArenaPlayerCfg): number {
  * shrinks or grows the foe's damage bonus.
  */
 export function arenaFoeSides(p: ArenaPlayerCfg, r: number, foeElements?: readonly (readonly string[])[], ladder = 0, ultraChefe = false, mixSeed?: number): FightSide[] {
-  return ARENA_ROUND_COMP[r].map((cls, i) => arenaFoeWithElement(arenaFoe(p.combatant.level, cls, r, ladder, p.combatant.bonus, ultraChefe, mixSeed === undefined ? undefined : { seed: mixSeed, i }), p, foeElements?.[i]));
+  return ARENA_ROUND_COMP[r].map((cls, i) => arenaFoeWithElement(arenaFoe(p.combatant.level, cls, r, ladder, p.combatant.bonus, ultraChefe, mixSeed === undefined ? undefined : { seed: mixSeed, i }), p, foeElements?.[i], arenaFoeTipo(p, r, i, mixSeed)));
 }
 
+/** D-110: tipo do inimigo `i` da rodada `r` (semente da run); sem tipo do jogador = neutro (undefined). */
+export const arenaFoeTipo = (p: ArenaPlayerCfg, r: number, i: number, mixSeed?: number): BranchType | undefined => (p.tipo ? pickFoeType(mixSeed ?? 0, r * 10 + i) : undefined);
+
 /** One foe with the element matchup applied (see `arenaFoeSides`); neutral when there is no element on either side. */
-export function arenaFoeWithElement(f: FightSide, p: ArenaPlayerCfg, fe: readonly string[] | undefined): FightSide {
-  if (!p.elements || !fe || fe.length === 0) return f;
-  const mine = elementAdvantage(p.elements.basica, fe);
-  const theirs = elementAdvantage(fe[0], [p.elements.attrs.principal, p.elements.attrs.secundario]);
+export function arenaFoeWithElement(f: FightSide, p: ArenaPlayerCfg, fe: readonly string[] | undefined, foeTipo?: BranchType | null): FightSide {
+  const t = typeAdvantage(p.tipo, foeTipo); // D-110: soma ao elemento, teto +-2
+  const hasEl = !!p.elements && !!fe && fe.length > 0;
+  if (!hasEl && t === 0) return f;
+  const mine = combineAdvantage(hasEl ? elementAdvantage(p.elements!.basica, fe!) : 0, t);
+  const theirs = combineAdvantage(hasEl ? elementAdvantage(fe![0], [p.elements!.attrs.principal, p.elements!.attrs.secundario]) : 0, -t);
   return {
     ...f,
     combatant: {

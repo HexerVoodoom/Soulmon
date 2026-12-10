@@ -4,6 +4,7 @@ import { ModalSheet, sm2Button, sm2Hint, sm2Text } from '../form/FormKit';
 import { BackArrow } from '../ui/BackArrow';
 import { Icon } from '../ui/Icon';
 import { PetStageDecor } from '../PetStageDecor';
+import { ALL_SHOP_ITEMS } from '../../utils/shop';
 import { useDialogA11y } from '../../hooks/useDialogA11y';
 import { PET_BACKGROUNDS, visibleBackground } from '../../utils/backgrounds';
 import { DECOR_SLOTS, STAGE_HEIGHT, decorRenderBox, slotBoxStyle, type SlotId } from '../../utils/petStage';
@@ -23,7 +24,7 @@ import { tx } from '../../utils/i18n';
  *
  * Tudo é RASCUNHO local: `onSave` recebe o mapa final (o App grava em `equippedDecor`, o mesmo campo da loja) e
  * `onClose` descarta. O pet fica de fora de propósito — a tela é sobre o cenário, e o pet taparia o centro do chão.
- * O cenário também é rascunho: um controle num canto livre do retângulo abre a lista dos cenários que a pessoa tem.
+ * O cenário também é rascunho: um controle num canto livre do retângulo abre a lista dos cenários que a pessoa tem (mais "Vazio" para desequipar). D-55: é aqui que se equipa o que o Mercado já não mostra.
  * Todo espaço que o cenário oferece leva marcador, com ou sem peça (peça que não é desenhada conta como livre).
  */
 export interface EditHomeProps {
@@ -62,6 +63,9 @@ export function EditHomeScreen({ language, ownedFurniture, equippedDecor, equipp
   const dirty = !decorEqual(draft, equippedDecor) || bgDraft !== savedBackground || (!!homeSkins && skinDraft !== (homeSkins.equipped ?? HOME_SKIN_PADRAO));
   const bgOptions = ownedBackgroundOptions(ownedBackgrounds, savedBackground);
   const nothingOwned = ownedFittingCount(equippedBackground, ownedFurniture) === 0 && Object.keys(draft).length === 0;
+  // D-55: o Mercado esconde o possuído, então a peça que não cabe aqui precisa aparecer nesta tela.
+  const fitting = new Set(slots.flatMap(s => decorOptionsForSlot(s, equippedBackground, ownedFurniture).map(i => i.id)));
+  const waiting = ALL_SHOP_ITEMS.filter(i => i.kind === 'furniture' && ownedFurniture.includes(i.id) && !fitting.has(i.id));
   const slotName = (s: SlotId) => (isPt ? DECOR_SLOTS[s].namePt : DECOR_SLOTS[s].nameEn);
   const options = picking ? decorOptionsForSlot(picking, equippedBackground, ownedFurniture) : [];
   const title = tx('Editar Home', 'Edit Home');
@@ -88,7 +92,9 @@ export function EditHomeScreen({ language, ownedFurniture, equippedDecor, equipp
         <p style={{ ...sm2Hint, margin: 0, textAlign: 'center', maxWidth: 420 }}>
           {slots.length > 0
             ? tx('Toque num ponto para pôr uma peça, ou numa peça para trocá-la.', 'Tap a dot to place an item, or an item to swap it.')
-            : tx('Este cenário não aceita decoração. Toque no quadrado do canto para escolher outro.', "This scene doesn't take decoration. Tap the square in the corner to pick another.")}
+            : bg
+              ? tx('Este cenário não aceita decoração. Toque no quadrado do canto para escolher outro.', "This scene doesn't take decoration. Tap the square in the corner to pick another.")
+              : tx('Toque no quadrado do canto para escolher um cenário.', 'Tap the square in the corner to pick a scene.')}
         </p>
 
         {/* O retângulo da Home: mesma altura do palco real, mesma ancoragem dos espaços. */}
@@ -172,6 +178,26 @@ export function EditHomeScreen({ language, ownedFurniture, equippedDecor, equipp
             )}
           </div>
         )}
+
+        {waiting.length > 0 && (
+          <div data-edit-home-waiting style={{ width: '100%', maxWidth: 440 }}>
+            <p style={{ ...sm2Hint, margin: '0 0 4px' }}>
+              {bg
+                ? tx('Este cenário não aceita estas peças. Elas esperam outro cenário.', "This scene doesn't take these items. They wait for another scene.")
+                : tx('Sem cenário, estas peças ficam guardadas.', 'With no scene, these items stay stored.')}
+            </p>
+            <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
+              {waiting.map(it => (
+                <li key={it.id} data-edit-home-waiting-item={it.id} style={{ display: 'flex', alignItems: 'center', gap: 12, minHeight: 48 }}>
+                  {DECOR_ART[it.id]
+                    ? <img src={DECOR_ART[it.id]} alt="" width={40} height={40} style={{ objectFit: 'contain', imageRendering: 'pixelated' }} />
+                    : <span aria-hidden style={{ width: 40, textAlign: 'center' }}>{it.icon}</span>}
+                  <span style={sm2Text}>{isPt ? it.namePt : it.nameEn}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
       </div>
 
       <div style={{
@@ -192,6 +218,16 @@ export function EditHomeScreen({ language, ownedFurniture, equippedDecor, equipp
       <ModalSheet open={pickingBg} moldura="dono" fundoVazio title={tx('Cenário', 'Scene')} onClose={() => setPickingBg(false)} language={language} sobreTelas>
         <div className="sm2-nova-corpo">
         <ul data-edit-bg-options style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
+          <li>
+            <OptionRow
+              dataKey="empty"
+              attr="data-edit-bg-option"
+              selected={!bgDraft}
+              label={tx('Vazio', 'Empty')}
+              onClick={() => { setBgDraft(null); setPickingBg(false); }}
+              leading={<span aria-hidden style={{ width: 40, height: 40, borderRadius: 8, boxSizing: 'border-box', border: '2px dashed var(--sm2-muted)' }} />}
+            />
+          </li>
           {bgOptions.map(id => {
             const b = PET_BACKGROUNDS[id];
             return (

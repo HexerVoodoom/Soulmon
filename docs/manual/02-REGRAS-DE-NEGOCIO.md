@@ -1088,14 +1088,16 @@ atributo, e o atributo escolhe o galho da próxima evolução.
 
 1. **Concluir** uma atividade rende uma comida da categoria dela —
    `foodForCompletedTask(inventory, category)` com `FOOD_BY_CATEGORY`
-   (`src/constants/labels.ts`): Fitness 🥩 · Health 🥗 · Study 🍎 · Work ☕ ·
-   Wellness 🧃 · Discipline 🍚 · Social 🍕 · Creativity 🍭.
+   (`src/constants/labels.ts`), uma por categoria (D-119): sono 🧃 · corpo 🥩 · mente 🥗 · foco ☕ · aprendizado 🍎 ·
+   relações 🍕 · casa 🍚 · finanças 🥜 · propósito 🍯 · criatividade 🍭.
 2. **Comer** (`feedFood`) soma `CATEGORY_ATTRIBUTES[categoria]`
    (`src/types/attributes.ts`) em `powerPoints`/`harmonyPoints`/`benevolencePoints`,
    soma o mesmo em `attributesSinceLastEvolution`, enche a fome (a energia não muda) e
    `totalXP += (soma dos três) × 10`.
-   Ex.: Study `{power 0, harmony 3, benevolence 1}`; Creativity `{3,1,0}`;
-   Discipline `{0,1,3}`.
+   Pontos P/H/B (D-119, §D119-CATEGORIAS): corpo 3/0/0 · mente 0/3/0 · relações 0/0/3 · foco 2/1/0 · criatividade 2/0/1 ·
+   aprendizado 1/2/0 · sono 0/2/1 · propósito 1/0/2 · casa 0/1/2 · finanças 1/1/1 (total 10/10/10, sem migração de pontos).
+   **Criação (D-119):** nenhum caminho cria tarefa/hábito com categoria padrão; o jogador escolhe (modal de criação, Agenda,
+   foco, cartão do chat, tutorial, tarefa do onboarding). Item curado (catálogo, demo, Stroll) traz a categoria do próprio item.
 3. **O traço Guloso** soma `GULOSO_BONUS_ATTR` (1) **no atributo que a comida já
    favorece**; empate vai para `harmony`, o meio-termo da árvore ([§19](#tracos)).
 4. **O galho** sai de `evolutionTarget` → `resolveBranch(points, reading,
@@ -6334,7 +6336,7 @@ Tudo abaixo é o que o código de `b93f75e9` faz. Decisões: `REGISTRO-DE-DECISO
 
 **⚔️ DoT × escudo (29/10/2026, dono: "quando solta especial, tem que dar o dano de cara").** No motor de combate (`utils/combate/fight.ts`, `group.ts`, espelho `functions/api/_combate.js`), o especial `dot` resolve em 3 ticks; cada tick agora só pode ser absorvido pelo escudo que o alvo tinha **no instante do cast** (`shieldCap`). Um escudo que o inimigo conjura DEPOIS do especial não absorve os ticks que sobram (golpes posteriores continuam absorvidos). O especial direto já resolvia no cast. Régua: `combate/dotShield.regression.test.ts`. ⚰️ **Revisto em 13/11/2026 (§327):** o `shieldCap` saiu; o escudo absorve só METADE de cada tick de DoT (`SHIELD_DOT_TICK_ABSORB` = 0,5, arredonda para baixo; lançado antes ou depois dele — decisão do dono de 13/11, que trocou o "nenhum tick" do rascunho), só metade do especial direto (`SHIELD_DIRECT_SPECIAL_ABSORB`) e o básico inteiro (`shieldAbsorbPoints`, `specials.ts` / `_combate.js`). Régua: `combate/escudoAliado.test.ts`.
 
-**🔥 Vantagem elemental (REGISTRO §177).** O selo "Super/Pouco eficiente" mexe no dano da **Arena** (como antes), do **Combina 3** (`match3Combat.ts`: dano ×`1/elementHits`) e da **Guerra de Clãs** a **meio efeito** (`elementScale: 0.5` em `_guerra.js`); o **Torneio/Duelo ranqueado é NEUTRO** (`elementScale: 0`, o padrão de `simulateDuel`/`simulatePvp`) e o selo saiu do `DuelScreen`. Os simulados lutam com o golpe básico do PRÓPRIO elemento (§182). Paridade: `combate.parity.test.js`.
+**🔥 Vantagem elemental (REGISTRO §177; revisto em §D110, 09/12/2026: em TODO PvP o elemento e o tipo do caminho valem ±0,09 golpe cada; no PvE cada um ±1, teto ±2).** O selo "Super/Pouco eficiente" mexe no dano da **Arena** (como antes), do **Combina 3** (`match3Combat.ts`: dano ×`1/elementHits`) e de **todo PvP** (Torneio, Duelo, Treino e Guerra) a **0,09 golpe** (`elementScale` 0,09, o padrão de `simulateDuel`/`simulatePvp`); o `DuelScreen` não tem selo. Os simulados lutam com o golpe básico do PRÓPRIO elemento (§182). Paridade: `combate.parity.test.js`.
 
 **🎪 Feira: o Chefe e o Desafio, LIGADOS em 29/10/2026 (REGISTRO §179).** ⚠️ O registro foi escrito com a liga "DESLIGADA"; o commit `7b5e8ca172` ligou: `FEIRA_CHEFE_DESDE` = `'2026-10-29'` (`functions/api/_feira.js`; a variável de ambiente de mesmo nome manda sobre a constante). A Missão da Feira não mudou (30 min fora, 1×/dia). **Na volta**, o clã encontra um mistério sorteado de forma determinística por clã: **Chefe** (o mistério 0 é sempre Chefe; `TRAIL_PCT` = 0 desde 08/12/2026, D-51: todo mistério é Chefe, sem Desafio/Trilha novo; a chance do NPC mercador raro, `FEIRA_LOJA_PCT` = 8, não mudou). O Chefe tem HP compartilhado que NUNCA regenera, acumula entre membros e dias, um ataque por dia por pessoa re-simulado no servidor (`FIGHT_SECONDS` = 30); nível máximo `NIVEL_MAX` = 20 e o Arauto do Fim só a partir de `ARAUTO_NIVEL_MIN` = 15. Abatido → 1 dia de descanso e o próximo abre `SPAWN_GAP_DIAS` (2) dias depois. Resgate do abate por pessoa, idempotente por recibo (tetos `CHEFE_BITS_TETO` = 150 Bits e `CHEFE_EMBLEMAS_TETO` = 10 Emblemas, mais seiva da Casa e troféu); a essência do chefe é `essenceQtyOfBoss` (5..9). **O Desafio (só as trilhas que já estavam abertas antes do D-51) só rende seiva da Casa** (`TRILHA_SEIVA` = 3, `TRILHA_EMBLEMAS` = 1) e não mexe na vida do chefe. Cliente: `utils/feira.ts`, `feiraCredit.ts` (diamante UMA vez por recibo), `FeiraEventoSheet`; item `feiraEvento` na fila de apresentação. O prédio (`hall.feira`) abre no Vínculo 5. Régua: testes de `_feira.js` e de `feira.ts`.
 
@@ -6570,7 +6572,7 @@ Tudo abaixo é o que o código de `6b7773143` faz (363 commits, PRs #977–#998)
 ### 69.6 Processo e fronteiras
 
 - **Catraca anti-slop (§379):** `npm run antislop:check` compara o `slop-scan` com `.antislop/baseline.txt` e sai com 1 se algum sinal SUBIU; o baseline só desce; subir exige decisão do dono. Não está ligada a CI nem a hook.
-- **Embed do portfólio (§360):** sem termo, sem abertura e SEM NENHUM DADO saindo (`embedGates.ts`). **Tempo de uso (`usageTime.ts`):** agregado no aparelho, sem série por pessoa. **Avaliação na Play** depois de cada evolução (`playReview.ts`). **Música × sono (§271):** acordado toca, dormindo toca a trilha calma.
+- **Embed do portfólio (§360):** sem termo, sem abertura e SEM NENHUM DADO saindo (`embedGates.ts`). **Tempo de uso (`usageTime.ts`):** agregado no aparelho, sem série por pessoa. **Avaliação na Play** (`playReview.ts`): a cada evolução, no 1º dia ao completar o dia, no 2º dia de uso na 1ª tarefa concluída e ao fechar a retrospectiva semanal; no máximo 1 pedido por dia, nunca depois de aceitar, nunca no desktop. **Música × sono (§271):** acordado toca, dormindo toca a trilha calma.
 - **Identidade de arte (§275, revista em 09/11/2026):** os motivos Soulmon valem só em UI, prédios/NPCs/mapas e site; criatura, FX e ícone de elemento seguem o elemento (`docs/REGRA-IDENTIDADE-SOULMON.md`). Ícone de estágio SEMPRE colorido (cor do caminho; creme sem caminho; §369/§394; dono `types/attributes.ts`).
 
 **Régua.** `bitsPacks.parity.test.js`, `combate.parity.test.js`, `hexsmith.motor.parity.test.js`, `funTickets.parity.test.js`, `weeklyRetro.test.ts`, `dungeonIdle.profundidade.test.ts`, `EstagioIcone.guard.test.ts`, `usageTime.test.ts`.

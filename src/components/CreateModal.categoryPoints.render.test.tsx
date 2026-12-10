@@ -9,12 +9,12 @@ import { categoryLabel } from '../types/category-icons';
 import { useState } from 'react';
 
 function Harness({ isPt }: { isPt: boolean }) {
-  const [c, setC] = useState<ActivityCategory>('corpo');
+  const [c, setC] = useState<ActivityCategory>('foco');
   return <><CategoryChips category={c} setCategory={setC} isPt={isPt} /><StrengthensLine category={c} isPt={isPt} /></>;
 }
 
 describe('caixa de atributos: zero cinza, positivo em negrito, +2 em destaque', () => {
-  it('corpo (2/1/0): Poder destacado, Harmonia em negrito, Benevolência cinza', () => {
+  it('foco (2/1/0): Poder destacado, Harmonia em negrito, Benevolência cinza', () => {
     render(<Harness isPt={false} />);
     const box = screen.getByTestId('category-points');
     const power = box.querySelector('[data-attr="power"]') as HTMLElement;
